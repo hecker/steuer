@@ -1,6 +1,6 @@
 ---
 name: umsatzsteuer-voranmeldung
-description: Umsatzsteuer-Voranmeldung (UStVA) für 2025, 2026 oder 2027 vorbereiten, mit Abgabefristen und Sondervorauszahlung für die Dauerfristverlängerung. Belege und Kontoauszug zu Buchungen machen, mit dem Rechenkern rechnen, Ergebnis erklären und durch „Mein ELSTER“ führen. Verwenden bei „Voranmeldung“, „UStVA“, „Umsatzsteuer für März“, „Vorsteuer“, „Nullmeldung“, „Dauerfristverlängerung“, „§ 13b“.
+description: Umsatzsteuer-Voranmeldung (UStVA) für 2025, 2026 oder 2027 vorbereiten, mit Abgabefristen und Sondervorauszahlung für die Dauerfristverlängerung. Belege und Kontoauszug zu Buchungen machen, mit dem Rechenkern rechnen, Ergebnis erklären und durch „Mein ELSTER“ führen. Verwenden bei „Voranmeldung“, „UStVA“, „Umsatzsteuer für März“, „Vorsteuer“, „Nullmeldung“, „Dauerfristverlängerung“, „§ 13b“, „Zusammenfassende Meldung“, „ZM“.
 ---
 
 # Umsatzsteuer-Voranmeldung
@@ -89,7 +89,7 @@ Will der Mensch die Zahlen selbst ansehen, geht das mit `pnpm app <Datenordner>`
 - Steht in den Hinweisen „Bitte klären“, frag zuerst danach. Bis dahin können Zeitraum und Frist falsch sein: Führ nicht durch ELSTER.
 - Alle Hinweise des Programms weitergeben, dazu deine offenen Punkte und zutreffende Einträge aus „Nicht unterstützt“.
 - Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
-- Kennzahl 21 oder 41: Zusätzlich ist eine Zusammenfassende Meldung beim Bundeszentralamt für Steuern nötig. Dieses Werkzeug erstellt sie nicht.
+- Kennzahl 21 oder 41: Zusätzlich ist eine Zusammenfassende Meldung beim Bundeszentralamt für Steuern nötig, mit eigener Frist. Siehe Schritt 7.
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig.
 
@@ -110,9 +110,24 @@ Sieht die Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde
 
 **Nullmeldung:** Auch ohne Umsätze ist die Meldung abzugeben. Welche Eingabe ELSTER dafür verlangt, ist hier nicht amtlich belegt. Bitte der Prüfung im Formular folgen.
 
-Zum Schluss: Sobald die Zahlung auf dem Kontoauszug steht, als Buchung `umsatzsteuer` ergänzen. Die EÜR braucht sie.
+Sobald die Zahlung auf dem Kontoauszug steht, als Buchung `umsatzsteuer` ergänzen. Die EÜR braucht sie.
 
-## 7. Dauerfristverlängerung und Sondervorauszahlung
+## 7. Zusammenfassende Meldung
+
+Nur bei Umsätzen mit Firmen in anderen EU-Ländern (`eu-leistung`, `eu-lieferung`), nicht bei Kleinunternehmern.
+
+```sh
+pnpm steuern zm ~/Steuern/2026/buchungen-2026.json --zeitraum 2026-Q1
+```
+
+- Nenn zuerst die Frist. Sie ist eine andere als bei der Voranmeldung, und eine Dauerfristverlängerung gilt hier nicht.
+- Bei Waren fragt das Programm nach dem Vorjahr. Lass dir die Summen je Quartal geben und trag sie in `zusammenfassendeMeldung` ein, siehe `docs/buchungsdatei.md`. Schätz nichts.
+- Frag, ob Waren freiwillig je Monat gemeldet werden, ob es Dreiecksgeschäfte oder ein Lager im EU-Ausland gibt und ob Dienstleistungen im Land des Kunden steuerfrei sind.
+- Steht beim Abgleich „WEICHT AB“, nicht senden, sondern den Fehler melden, siehe `AGENTS.md`. Steht dort „offen“, bricht die Voranmeldung für diesen Zeitraum ab: Klär zuerst die Frage in den Hinweisen. Gib alles weiter, was mit „Offen“ oder „Bitte klären“ beginnt. Steht unter „Eintragen“ „offen“, runde nicht selbst.
+- Ob die USt-IdNrn. gültig sind, prüft der Mensch beim [Bundeszentralamt](https://www.bzst.de/DE/Unternehmen/Umsatzsteuer/ZusammenfassendeMeldung/zusammenfassendemeldung_node.html).
+- Das Formular „Zusammenfassende Meldung“ gibt es in „Mein ELSTER“. Je Zeile USt-IdNr., Betrag und Art übernehmen. Absenden tut der Mensch.
+
+## 8. Dauerfristverlängerung und Sondervorauszahlung
 
 Nur wenn jemand einen Monat mehr Zeit will oder schon hat. Bei Meldung je Quartal genügt der Antrag, er gilt weiter. Bei Meldung je Monat ist jedes Jahr eine Sondervorauszahlung nötig, meist bis zum 10. Februar. Das Programm rechnet sie für 2027.
 

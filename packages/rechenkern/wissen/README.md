@@ -17,6 +17,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Umsatzsteuer: Ob ein Kleinunternehmer, der im Jahr nach der Gründung zur normalen Besteuerung wechselt, ab 2027 jeden Monat melden muss. Das Programm weist darauf hin.
 - Umsatzsteuer: Ob Gründer mit nur steuerfreien Umsätzen jeden Monat melden, wenn sie nur Steuer nach § 13b UStG oder für Waren aus dem EU-Ausland schulden. Das Programm weist darauf hin.
 - Umsatzsteuer: Bis wann bei Beginn nach Januar die Meldung je Monat wegen eines hohen Überschusses gewählt werden kann (§ 18 Abs. 2a UStG). Das Gesetz nennt nur den 10. Februar. Das Programm weist darauf hin.
+- Zusammenfassende Meldung: Ob Cent abgeschnitten oder gerundet werden. Das Formular nimmt nur ganze Euro. Das Programm zeigt den Betrag mit Cent und lässt die Eintragung offen.
+- Zusammenfassende Meldung: In welchen Zeitraum eine Ware gehört, wenn die Rechnung vor der Lieferung kommt, und ob weiter je Monat zu melden ist, wenn die Summe nur zwischendurch über 50.000 € lag. Das Programm nimmt den Tag der Rechnung und bleibt beim Monat, beides mit Hinweis.
 - EÜR: Ob eine Lastschrift nach dem 10. Januar noch zum Vorjahr zählt, wenn der 10. Januar auf ein Wochenende fällt. Das Programm nimmt dann den Tag der Abbuchung und weist darauf hin.
 - Umsatzsteuer: Über welchen Zeitraum die private Nutzung eines Computers versteuert wird, wenn er in der Einkommensteuer nur ein Jahr Nutzungsdauer hat. Der Zeitraum ist deshalb anzugeben. Bei Geräten unter 500 € netto nimmt das Programm den Kaufmonat.
 - EÜR: In welche Zeile die anteilige Abschreibung eines privaten Geräts gehört. Das Programm nimmt die übrigen Betriebsausgaben.

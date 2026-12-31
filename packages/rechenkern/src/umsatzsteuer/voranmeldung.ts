@@ -170,7 +170,7 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
   if (offen(false)) hinweise.push(`Ist-Versteuerung: noch nicht bezahlt und deshalb nicht enthalten: ${offen(false)}.`);
   if (offen(true)) hinweise.push(`Gutschriften, noch nicht zurückgezahlt oder verrechnet und deshalb nicht enthalten: ${offen(true)}.`);
   if (vorhanden("21") || vorhanden("41")) {
-    hinweise.push("Für Umsätze in Kennzahl 21 und 41 ist zusätzlich eine Zusammenfassende Meldung an das Bundeszentralamt für Steuern nötig. Sie wird nicht unterstützt.");
+    hinweise.push("Für Umsätze in Kennzahl 21 und 41 ist zusätzlich eine Zusammenfassende Meldung an das Bundeszentralamt für Steuern nötig, mit eigener Frist. „pnpm steuern zm“ stellt sie zusammen.");
   }
 
   const abgabe = abgabepflicht(firma, zeitraum, EIGENE_STEUERFELDER.some(vorhanden), nullmeldung, vorauszahlungCent);

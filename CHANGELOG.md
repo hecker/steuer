@@ -14,6 +14,7 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 - Holding: Reicht eine Rechnung bis 800 € in das nächste Jahr, musst du jetzt eine steuerliche Wahl angeben (`wahlrechte`). Vorher hat das Programm solche Kosten immer verteilt. Mit `verteilen` bleibt das Ergebnis gleich.
 - Holding: Hat Konto 1600 aus dem Vorjahr einen Saldo, ist `abgrenzungNurHandelsbilanz` Pflicht.
 - Holding: Eine Rechnung darf in mehreren Teilen bezahlt sein (`zahlungen`).
+- Neu: `pnpm steuern zm` stellt für 2025 bis 2027 die Zusammenfassende Meldung für Umsätze mit Firmen in anderen EU-Ländern zusammen, nennt die Frist und vergleicht mit Kennzahl 21 und 41. Voranmeldung und EÜR rechnen wie vorher.
 
 - Voranmeldung: Sie geht jetzt auch für 2027. EÜR und Holding brechen für 2027 weiter ab.
 - Neu: `pnpm steuern fristen` sagt, ob je Monat oder je Quartal zu melden ist, und nennt alle Abgabetage. `pnpm steuern sondervorauszahlung` rechnet den Betrag für die Dauerfristverlängerung 2027.

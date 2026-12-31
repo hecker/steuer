@@ -199,10 +199,27 @@ export interface Umsatzsteuerangaben {
   sondervorauszahlungVorjahr: Cent | null;
 }
 
+/** Monate als "JJJJ-MM", beide eingeschlossen. bis null: gilt weiter */
+export interface Zeitspanne {
+  seit: string;
+  bis: string | null;
+}
+
+/** Angaben für die Zusammenfassende Meldung, die sich nicht aus den Buchungen des Jahres ergeben */
+export interface ZmAngaben {
+  /** Waren in andere EU-Länder je Quartal des Vorjahres. null: nicht angegeben */
+  warenVorjahr: readonly { zeitraum: string; betrag: Cent }[] | null;
+  /** freiwillig je Monat statt je Quartal (§ 18a Abs. 1 Satz 4 UStG) */
+  warenMonatlich: Zeitspanne | null;
+  /** Leistungen im eigenen Monat statt im letzten Monat des Quartals (§ 18a Abs. 3 UStG) */
+  leistungenMonatlich: Zeitspanne | null;
+}
+
 /** Geprüfte einfache Buchführung eines Jahres. Entsteht nur durch `leseBuchhaltung`. */
 export interface Buchhaltung {
   jahr: number;
   firma: Firma;
   buchungen: readonly Buchung[];
   umsatzsteuerangaben?: Umsatzsteuerangaben | null;
+  zusammenfassendeMeldung?: ZmAngaben | null;
 }

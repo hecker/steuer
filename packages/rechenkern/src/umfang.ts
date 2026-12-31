@@ -6,6 +6,7 @@ import { AUSSCHLUESSE } from "./holding/format.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
+import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 
 export interface Umfang {
   titel: string;
@@ -40,6 +41,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
   {
+    titel: "Zusammenfassende Meldung für Umsätze in andere EU-Länder",
+    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH",
+    jahre: unterstuetzteJahre("zusammenfassende-meldung"),
+    nichtUnterstuetzt: ZM_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
     titel: "EÜR (Gewinn für das Finanzamt)",
     fuerWen: "Einzelunternehmen und Freiberufler",
     jahre: unterstuetzteJahre("euer"),
@@ -57,7 +65,6 @@ export const umfang = (): readonly Umfang[] => [
 
 export const NIE_ENTHALTEN: readonly string[] = [
   "Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer",
-  "Zusammenfassende Meldung",
   "Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind",
   "Personengesellschaften, z. B. GbR",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung, E-Bilanz-Datei",

@@ -1,5 +1,6 @@
 import {
-  type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Voranmeldung, type Voranmeldungspflicht, alsText, tagAlsText, umfang,
+  type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
+  alsText, tagAlsText, umfang,
 } from "@steuern/rechenkern";
 
 type Spalten = readonly string[];
@@ -84,6 +85,37 @@ export function sondervorauszahlungText(s: Sondervorauszahlung): string {
     ...liste("Rechenweg:", s.rechenweg),
     ...liste("Hinweise:", s.hinweise),
     ...nichtUnterstuetzt(s.nichtUnterstuetzt),
+    ...SCHLUSS,
+    "",
+  ].join("\n");
+}
+
+export function zmText(z: ZusammenfassendeMeldung): string {
+  return [
+    `Zusammenfassende Meldung ${z.zeitraum.bezeichnung}: ${z.firma}`,
+    "",
+    z.abgabe.grund,
+    ...(z.grundRhythmus ? [z.grundRhythmus] : []),
+    ...z.meldungen.flatMap((m) => (!m.noetig ? (z.abgabe.noetig ? ["", `${m.bezeichnung}: keine Umsätze, keine Meldung.`] : []) : [
+      "", `Meldung für ${m.bezeichnung}`,
+      `Frist: ${tagAlsText(m.frist.faellig)}${m.frist.verschobenWegen ? ` (der ${tagAlsText(m.frist.gesetzlich)} ist kein Werktag: ${m.frist.verschobenWegen})` : ""}, ohne Dauerfristverlängerung`,
+      "",
+      ...tabelle(
+        ["USt-IdNr.", "Art", "Kennzeichen", "Betrag", "Eintragen"],
+        [...m.zeilen.map((x) => [x.ustId, x.art === "ware" ? "Ware" : "Leistung", x.kennzeichen, alsText(x.betragCent), x.eingabe ?? "offen"]), ["Summe", "", "", alsText(m.summeCent), ""]],
+        [2, 3, 4],
+      ),
+    ])),
+    ...(z.abgleich.length === 0 ? [] : [
+      "", "Abgleich mit der Voranmeldung, ganzes Quartal, Buchung für Buchung",
+      ...tabelle(
+        ["Voranmeldung für", "Kz", "Meldung", "Voranmeldung", "dort eingetragen", ""],
+        z.abgleich.map((a) => [a.voranmeldung, a.kennzahl, alsText(a.meldungCent), a.voranmeldungCent === null ? "offen" : alsText(a.voranmeldungCent), a.eingetragenCent === null ? "offen" : alsText(a.eingetragenCent), a.stimmt === null ? "offen, siehe Hinweise" : a.stimmt ? "stimmt" : `WEICHT AB: ${a.abweichend.join(", ")}`]),
+        [1, 2, 3, 4],
+      ),
+    ]),
+    ...liste("Hinweise:", z.hinweise),
+    ...nichtUnterstuetzt(z.nichtUnterstuetzt),
     ...SCHLUSS,
     "",
   ].join("\n");

@@ -56,6 +56,22 @@ Nur nötig für `pnpm steuern fristen` und `pnpm steuern sondervorauszahlung`. F
 | `voranmeldungenVorjahr` | Kennzahl 83 je Voranmeldung, z. B. `{"2026-01": "120,00", "2026-02": "-15,00"}` oder `{"2026-Q1": "300,00"}`. Alle Zeiträume ab Beginn, auch Nullmeldungen. Fehlende Zeiträume und solche vor dem Beginn nennt das Programm. |
 | `sondervorauszahlungVorjahr` | Kennzahl 39 aus dem Dezember des Vorjahres, `"0,00"` wenn es keine gab |
 
+## `zusammenfassendeMeldung`
+
+Nur nötig, wenn du Waren an Firmen in anderen EU-Ländern verkaufst. Steht neben `firma`. Das Programm fragt danach, wenn es die Angaben braucht.
+
+```json
+"zusammenfassendeMeldung": {
+  "warenVorjahr": {"2025-Q1": "0,00", "2025-Q2": "0,00", "2025-Q3": "12000,00", "2025-Q4": "50000,00"}
+}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `warenVorjahr` | Summe der Waren in andere EU-Länder je Quartal des Vorjahres, ohne Dienstleistungen, nach Abzug von Gutschriften. Es zählt die Summe am Ende des Quartals. Lag eines der vier vorigen Quartale über 50.000 €, meldest du je Monat. Quartale aus diesem Jahr rechnet das Programm aus den Buchungen, ohne Buchungen gelten sie als 0. |
+| `warenMonatlich` | nur wenn du freiwillig je Monat meldest: erster Monat, z. B. `{"seit": "2026-01"}`, nach einem Widerruf auch der letzte als `bis` |
+| `leistungenMonatlich` | nur wenn du Waren je Monat meldest und Dienstleistungen im eigenen Monat statt im letzten Monat des Quartals: `{"seit": "2026-01"}` |
+
 ## Jede Buchung
 
 `id` (eindeutig), `art` und `text` sind Pflicht. `beleg` (z. B. Dateiname) und `notiz` sind freie Zusatzangaben.
@@ -112,6 +128,7 @@ Für die Voranmeldung zählt, wann sich der Betrag ändert, nicht das Datum der 
 - **Gutschrift wird verrechnet:** Zieht ihr sie von einer anderen Rechnung ab, statt Geld zu überweisen, ist `zahlungsdatum` der Tag, an dem die Verrechnung erklärt wird (Abschnitt 13.6 Abs. 1 Satz 12). Die andere Rechnung buchst du ungekürzt.
 - **Rechnung zum Teil bezahlt:** Ist der Nachlass höchstens so hoch wie der offene Rest, gilt er als offen. Sonst lege zwei Buchungen an, eine für den offenen Rest und eine für die Rückzahlung.
 - **Nachlass, bevor die Rechnung da ist:** Zieh ihn gleich in der Buchung der Rechnung ab und lege keine eigene Buchung an. Vorher gibt es keine Vorsteuer, die sinken könnte.
+- Für die Zusammenfassende Meldung gelten dieselben Tage.
 - Bei Ist-Versteuerung zählt für deine Einnahmen mit 19 % oder 7 % immer `zahlungsdatum`.
 
 Fehlt die Angabe und hängt der Zeitraum davon ab, fragt das Programm danach.

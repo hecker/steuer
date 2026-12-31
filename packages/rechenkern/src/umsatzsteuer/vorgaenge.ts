@@ -26,7 +26,7 @@ type Tage = Pick<Vorgang, "datum" | "oder" | "aenderung">;
  * Nachlass, Gutschrift, Rückgabe: Es zählt der Tag der Änderung, nie der Beleg (§ 17 Abs. 1 Satz 8, § 18b Satz 4 UStG).
  * Schon gezahltes Entgelt mindert erst die Rückzahlung (UStAE 17.1 Abs. 2 Satz 3). Für Umsatzsteuer, Vorsteuer, Erwerb und § 13b gleich (§ 17 Abs. 1 Satz 2 und 5).
  */
-function korrekturtag(b: Einnahme | Ausgabe | Anlage): Tage {
+export function korrekturtag(b: Einnahme | Ausgabe | Anlage): Tage {
   if (b.rechnungBezahlt) return { datum: b.zahlungsdatum, ...(b.zahlungsdatum && b.zahlungsdatum < b.leistungsdatum && { aenderung: b.leistungsdatum }) };
   if (b.rechnungBezahlt === false) return { datum: b.leistungsdatum };
   return b.zahlungsdatum === b.leistungsdatum ? { datum: b.leistungsdatum } : { datum: b.leistungsdatum, oder: b.zahlungsdatum };
@@ -45,7 +45,7 @@ export function frageNachRueckzahlung(ids: readonly string[]): string {
 const liste = (ids: readonly string[]): string => [...new Set(ids)].map((id) => `„${id}“`).join(", ");
 
 /** Rechnungstag, spätestens Ende des Monats nach der Leistung (§ 13 Abs. 1 Nr. 6, § 13b Abs. 2, § 18b UStG). */
-function rechnungSpaetestensFolgemonat(b: { rechnungsdatum: Tag; leistungsdatum: Tag }): Tag {
+export function rechnungSpaetestensFolgemonat(b: { rechnungsdatum: Tag; leistungsdatum: Tag }): Tag {
   return frueherer(b.rechnungsdatum, monatsende(b.leistungsdatum, 1));
 }
 

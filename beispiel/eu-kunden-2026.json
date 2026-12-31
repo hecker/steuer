@@ -1,0 +1,24 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {
+    "name": "Keramikwerkstatt Beispiel (erfunden)",
+    "rechtsform": "einzelunternehmen",
+    "umsatzsteuer": "ist",
+    "voranmeldung": "quartal",
+    "dauerfristverlaengerung": true
+  },
+  "zusammenfassendeMeldung": {
+    "warenVorjahr": { "2025-Q1": "0,00", "2025-Q2": "0,00", "2025-Q3": "12000,00", "2025-Q4": "50000,00" }
+  },
+  "buchungen": [
+    { "id": "e01", "art": "einnahme", "text": "Glasurberatung für Hotel in Wien", "steuerfall": "eu-leistung", "ustIdKunde": "ATU12345678", "netto": "1200,00", "rechnungsdatum": "2026-01-30", "leistungsdatum": "2026-01-28", "zahlungsdatum": "2026-02-10" },
+    { "id": "e02", "art": "einnahme", "text": "Workshop-Konzept für Hotel in Wien", "steuerfall": "eu-leistung", "ustIdKunde": "ATU12345678", "netto": "800,00", "rechnungsdatum": "2026-04-02", "leistungsdatum": "2026-03-27", "zahlungsdatum": "2026-04-15" },
+    { "id": "e03", "art": "einnahme", "text": "Entwurf für Galerie in Lyon", "steuerfall": "eu-leistung", "ustIdKunde": "FR12345678901", "netto": "650,00", "rechnungsdatum": "2026-02-20", "leistungsdatum": "2026-02-18", "zahlungsdatum": "2026-03-01" },
+    { "id": "e04", "art": "einnahme", "text": "Geschirr für Hotel in Wien", "steuerfall": "eu-lieferung", "ustIdKunde": "ATU12345678", "netto": "20000,00", "rechnungsdatum": "2026-04-08", "leistungsdatum": "2026-03-30", "zahlungsdatum": "2026-04-28" },
+    { "id": "e05", "art": "einnahme", "text": "Fliesen für Galerie in Lyon", "steuerfall": "eu-lieferung", "ustIdKunde": "FR12345678901", "netto": "35000,00", "rechnungsdatum": "2026-05-12", "leistungsdatum": "2026-05-11", "zahlungsdatum": "2026-06-05" },
+    { "id": "e06", "art": "einnahme", "text": "Beratung zu den Fliesen", "steuerfall": "eu-leistung", "ustIdKunde": "FR12345678901", "netto": "500,00", "rechnungsdatum": "2026-05-29", "leistungsdatum": "2026-05-28", "zahlungsdatum": "2026-06-05" },
+    { "id": "e07", "art": "einnahme", "text": "Nachlass auf den Entwurf vom Februar", "steuerfall": "eu-leistung", "ustIdKunde": "FR12345678901", "netto": "-100,00", "korrektur": true, "rechnungsdatum": "2026-06-10", "leistungsdatum": "2026-06-10", "zahlungsdatum": "2026-06-10" },
+    { "id": "e08", "art": "einnahme", "text": "Vasen für Hotel in Wien", "steuerfall": "eu-lieferung", "ustIdKunde": "ATU12345678", "netto": "3000,00", "rechnungsdatum": "2026-06-16", "leistungsdatum": "2026-06-15", "zahlungsdatum": null }
+  ]
+}
