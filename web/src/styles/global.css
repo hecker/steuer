@@ -132,14 +132,37 @@ a:hover {
   text-decoration: none;
 }
 
-.kopf a:first-child {
+.kopf > a {
   font-weight: 500;
+}
+
+.kopf nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.kopf [aria-current] {
+  text-decoration: underline;
+}
+
+main:focus {
+  outline: none;
 }
 
 .fuss {
   padding-block: 1.5rem 3rem;
   border-top: 1px solid var(--linie);
   color: var(--leise);
+}
+
+.fuss p {
+  flex-basis: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.fuss p a {
+  padding: 0;
+  text-decoration: underline 1px var(--figur);
 }
 
 .verweis {
@@ -182,6 +205,63 @@ section {
   gap: 0.5rem;
 }
 
+.uebersicht summary {
+  width: fit-content;
+  padding-block: 0.4rem;
+  cursor: pointer;
+}
+
+.uebersicht ul {
+  padding-top: 0.6rem;
+}
+
+.bild {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--linie);
+  border-radius: 0.75rem;
+}
+
+.code {
+  position: relative;
+  min-width: 0;
+}
+
+.code pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--linie);
+  border-radius: 0.75rem;
+  font: 0.71875rem/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.code code {
+  font: inherit;
+}
+
+.code:has(button:not([hidden])) pre {
+  padding-right: 6rem;
+}
+
+.code button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--grund);
+  color: var(--leise);
+  font: 0.8125rem/1.5 Geist, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.code button:hover {
+  color: var(--akzent);
+}
+
 .brotkrumen ol {
   display: flex;
   flex-wrap: wrap;
@@ -201,7 +281,7 @@ section {
   display: grid;
   gap: 2rem;
   max-width: 40rem;
-  padding-block: 2.5rem 4rem;
+  padding-block: 0 4rem;
 }
 
 .liste li {
@@ -310,6 +390,11 @@ address {
 }
 
 @media (max-width: 27rem) {
+  .kopf,
+  .kopf nav {
+    column-gap: 1rem;
+  }
+
   th,
   td {
     padding-right: 0.5rem;

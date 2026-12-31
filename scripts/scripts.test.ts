@@ -124,3 +124,10 @@ test("Lizenzen: jedes ausgelieferte Paket ist geprüft", () => {
   assert.deepEqual(fremd.filter((name) => !(name in AUSGELIEFERT)), [],
     "Lizenz prüfen, auch die der mitgebrachten Pakete („pnpm licenses list --prod“), dann in AUSGELIEFERT eintragen. Werkzeuge, die nicht ausgeliefert werden, gehören in devDependencies.");
 });
+
+test("Website: Die gezeigte Ausgabe ist der Anfang der echten", () => {
+  const befehl = /'pnpm steuern (ustva .+)'/.exec(readFileSync(join(wurzel, "web/src/pages/index.astro"), "utf8"))![1]!;
+  const ausgabe = execFileSync(process.execPath, ["packages/cli/src/main.ts", ...befehl.split(" ")], { cwd: wurzel, encoding: "utf8" });
+  const gezeigt = readFileSync(join(wurzel, "web/src/lib/beispiel.txt"), "utf8").replaceAll("\r\n", "\n");
+  assert.ok(ausgabe.startsWith(gezeigt), "web/src/lib/beispiel.txt passt nicht mehr zur Ausgabe des Befehls auf der Startseite.");
+});

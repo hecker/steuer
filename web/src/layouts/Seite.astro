@@ -16,6 +16,7 @@ const { titel, beschreibung, noindex = false, vorschau = 'start', artikel } = As
 const pfad = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1')
 const canonical = new URL(pfad, Astro.site).href
 const vorschaubild = new URL(`/vorschau/${vorschau}.png`, Astro.site).href
+const haupt = [['Ratgeber', '/ratgeber'], ['Fristen', '/fristen']] as const
 const fontFace = `@font-face{font-family:Geist;src:url(${schrift}) format("woff2");font-weight:100 900;font-display:swap}`
 ---
 
@@ -51,12 +52,20 @@ const fontFace = `@font-face{font-family:Geist;src:url(${schrift}) format("woff2
     <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
     <header class="kopf">
       <a href="/">{config.name}</a>
-      {config.githubSichtbar && <a href={config.githubUrl}>GitHub</a>}
+      <nav aria-label="Hauptmenü">
+        {
+          haupt.map(([name, ziel]) => (
+            <a href={ziel} aria-current={pfad === ziel ? 'page' : undefined}>
+              {name}
+            </a>
+          ))
+        }
+        {config.githubSichtbar && <a href={config.githubUrl}>GitHub</a>}
+      </nav>
     </header>
-    <main id="inhalt"><slot /></main>
+    <main id="inhalt" tabindex="-1"><slot /></main>
     <footer class="fuss">
-      <a href="/ratgeber">Ratgeber</a>
-      <a href="/fristen">Fristen 2027</a>
+      <p>Ein Werkzeug zum Selbermachen, keine Steuerberatung. <a href="/#grenzen">Grenzen</a></p>
       <a href="/warum">Warum steuern.dev</a>
       <a href="/impressum">Impressum</a>
       <a href="/datenschutz">Datenschutz</a>

@@ -1,11 +1,20 @@
 ---
 import Abschnitt from '../components/Abschnitt.astro'
+import Code from '../components/Code.astro'
 import Daten from '../components/Daten.astro'
 import FehlerhafteVersionen from '../components/FehlerhafteVersionen.astro'
 import Kopf from '../components/kopf/Kopf.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
+import breit from '../bilder/app-breit.webp'
+import schmal from '../bilder/app-schmal.webp'
+import ausgabe from '../lib/beispiel.txt?raw'
 import { feste, website } from '../lib/seiten'
+
+const einrichten = `git clone ${config.githubUrl}.git
+cd steuern
+pnpm install`
+const voranmeldung = 'pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3'
 ---
 
 <Seite titel={feste.start.titel} beschreibung={feste.start.beschreibung}>
@@ -18,21 +27,49 @@ import { feste, website } from '../lib/seiten'
   <Abschnitt titel="Das kannst du damit machen">
     <dl class="paare">
       <div>
-        <dt>Voranmeldung</dt>
+        <dt><a href="/ratgeber/umsatzsteuer-voranmeldung-selber-machen">Voranmeldung</a></dt>
         <dd>Umsatzsteuer für Selbstständige, UG und GmbH</dd>
       </div>
       <div>
-        <dt>EÜR</dt>
+        <dt><a href="/ratgeber/euer-selber-machen">EÜR</a></dt>
         <dd>Gewinn für Selbstständige</dd>
       </div>
       <div>
-        <dt>Kleine Holding</dt>
+        <dt><a href="/ratgeber/holding-jahresabschluss-selber-machen">Kleine Holding</a></dt>
         <dd>
           Jahresabschluss, Körperschaftsteuer und Gewerbesteuer für eine GmbH oder UG mit einem Gesellschafter, ohne
           Umsätze und Angestellte, mit Beteiligungen nur in Deutschland. Für die E-Bilanz brauchst du ein Zusatzprogramm.
         </dd>
       </div>
     </dl>
+  </Abschnitt>
+
+  <Abschnitt titel="Ausprobieren" id="ausprobieren">
+    {
+      config.githubSichtbar && (
+        <Fragment>
+          <p>Du brauchst Git, Node.js ab 22.18 und pnpm.</p>
+          <Code text={einrichten} name="Befehle zum Einrichten" kopieren />
+        </Fragment>
+      )
+    }
+    <p>Voranmeldung für eine erfundene Firma rechnen:</p>
+    <Code text={voranmeldung} name="Befehl für die Voranmeldung" kopieren />
+    <Code text={ausgabe} name="Ausgabe, gekürzt" />
+    <p>Dieselbe Firma in der App, die nur auf deinem Rechner läuft:</p>
+    <Code text="pnpm app --beispiel" name="Befehl für die App" kopieren />
+    <picture>
+      <source media="(max-width: 40rem)" srcset={schmal.src} width={schmal.width} height={schmal.height} />
+      <img
+        class="bild"
+        src={breit.src}
+        width={breit.width}
+        height={breit.height}
+        loading="lazy"
+        decoding="async"
+        alt="Übersicht der App für ein erfundenes Fotostudio. Als Nächstes: Umsatzsteuer 3. Quartal 2026, bis 12.10.2026, 476,92 € zahlen."
+      />
+    </picture>
   </Abschnitt>
 
   <Abschnitt titel="So läuft es">
@@ -44,7 +81,7 @@ import { feste, website } from '../lib/seiten'
           Antigravity, für die Holding nur Claude Code.
           {
             config.githubSichtbar && (
-              <a href={`${config.githubUrl}#installation`}>Die Anleitung steht auf GitHub.</a>
+              <a class="verweis" href={`${config.githubUrl}#installation`}>Die Anleitung steht auf GitHub.</a>
             )
           }
         </dd>
@@ -69,17 +106,17 @@ import { feste, website } from '../lib/seiten'
   <Abschnitt titel="Grenzen" id="grenzen">
     <dl class="paare">
       <div>
-        <dt>Deine Daten</dt>
-        <dd>
-          Was dein KI-Agent liest, geht an dessen Anbieter, zum Beispiel Anthropic, xAI oder Google. Die Server können in
-          den USA stehen.
-        </dd>
-      </div>
-      <div>
         <dt>Steuerberatung</dt>
         <dd>
           Das Werkzeug ist keine Steuerberatung. Bei Überschuldung, Betriebsprüfung, Umwandlung oder Geschäften im Ausland
           sollte jemand draufschauen.
+        </dd>
+      </div>
+      <div>
+        <dt>Deine Daten</dt>
+        <dd>
+          Was dein KI-Agent liest, geht an dessen Anbieter, zum Beispiel Anthropic, xAI oder Google. Die Server können in
+          den USA stehen.
         </dd>
       </div>
       <div>
