@@ -1,6 +1,6 @@
 # Website steuern.dev
 
-Statische Seite mit Astro. Skripte gibt es nur auf der Startseite, für die Figur und die Knöpfe zum Kopieren. Ohne JavaScript bleibt das Ruhebild stehen und die Knöpfe fehlen. Eigenes `package.json`, eigener pnpm-Arbeitsbereich und eigenes Lockfile, damit niemand für das Rechenprogramm die Pakete der Website installieren muss.
+Statische Seite mit Astro. Skripte gibt es nur auf der Startseite, für die Figur und die Knöpfe zum Kopieren, und auf `/warum` für die Karikatur. Ohne JavaScript bleibt das Ruhebild stehen, die Knöpfe und die Karikatur fehlen. Eigenes `package.json`, eigener pnpm-Arbeitsbereich und eigenes Lockfile, damit niemand für das Rechenprogramm die Pakete der Website installieren muss.
 
 ```sh
 cd web
@@ -21,3 +21,4 @@ pnpm test     # Kopfbereich in Chromium, WebKit und Firefox, dazu Raster und Gr�
 - **Vorlagen:** Sobald es `src/pages/vorlagen` gibt, erscheint der Link in der Fußzeile von selbst.
 - **Hosting:** Cloudflare Workers mit statischen Dateien (`wrangler.jsonc`), nur von Hand nach `pnpm build`. `pnpm wrangler deploy` stellt die Seite unter steuern.dev live, eine Vorschau geht nur mit `pnpm wrangler deploy --env vorschau --name <name>`. Das Cloudflare-Konto steht nicht im Repo: Vor dem Deploy die Umgebungsvariable `CLOUDFLARE_ACCOUNT_ID` setzen, die ID zeigt `pnpm wrangler whoami`. Auf `workers.dev` sendet `public/_headers` immer `noindex`. Die `Content-Security-Policy` dort lässt nur eigene Dateien zu.
 - **Figur:** Glas, Deckel und Tresen in `src/lib/kopf/`. Der Deckel dreht sich nur bei Klick, Tipp, Enter oder Leertaste, `test/deckel.test.ts` zählt die Drehungen. `LANG_FAELLE=1 pnpm test` prüft die langen Fälle, zum Beispiel 60 Sekunden Ruhe. Gezeichnet mit dem Kern von [Hairline](https://github.com/lucasmarkes/hairline) (MIT), siehe `src/hairline/`.
+- **Karikatur:** `src/components/Karikatur.astro` und `src/lib/karikatur.ts`, eigene Zeichnung ohne Foto oder fremde Vorlage. Sie gehört nur in den Absatz über die Bierdeckel-Idee auf `/warum`: nicht auf die Startseite, in Vorschaubilder oder Werbung, ohne Worte in seinem Namen und ohne Partei. `test/karikatur.test.ts` prüft Maus, Tastatur und Tipp.

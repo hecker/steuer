@@ -2,6 +2,7 @@
 import Abschnitt from '../components/Abschnitt.astro'
 import { config } from '../config'
 import Daten from '../components/Daten.astro'
+import Karikatur from '../components/Karikatur.astro'
 import Seite from '../layouts/Seite.astro'
 import { adresse, autor, feste, website } from '../lib/seiten'
 ---
@@ -31,12 +32,14 @@ import { adresse, autor, feste, website } from '../lib/seiten'
   </div>
 
   <Abschnitt titel="Der Bierdeckel">
-    <p>
-      2003 skizzierte der CDU-Politiker Friedrich Merz auf einem Bierdeckel ein stark vereinfachtes Steuersystem.<a
-        href="#quelle-1">[1]</a
-      > Umgesetzt wurde es nicht, und es gab Kritik: Besserverdienende würden am meisten profitieren, dem Staat würden Einnahmen
-      fehlen.<a href="#quelle-2">[2]</a>
-    </p>
+    <Karikatur zu="merz">
+      <p>
+        2003 skizzierte der CDU-Politiker <span id="merz">Friedrich Merz</span> auf einem Bierdeckel ein stark vereinfachtes Steuersystem.<a
+          href="#quelle-1">[1]</a
+        > Umgesetzt wurde es nicht, und es gab Kritik: Besserverdienende würden am meisten profitieren, dem Staat würden Einnahmen
+        fehlen.<a href="#quelle-2">[2]</a>
+      </p>
+    </Karikatur>
     <p>
       Uns gefällt das Bild: ein paar Zeilen, eine Summe, fertig. Eine Reform fordern wir nicht. steuern.dev gehört zu keiner
       Partei, und kein Politiker ist beteiligt oder unterstützt es.

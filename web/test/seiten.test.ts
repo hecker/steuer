@@ -49,6 +49,8 @@ for (const width of BREITEN)
 
 /** Grenzen in Kilobyte, unkomprimiert. Der Server liefert Text komprimiert, die Zahl hängt so nicht vom Server ab. */
 const GRENZEN = { html: 40, skripte: 0, bilder: 0, schrift: 35, anfragen: 3 }
+/** Nur hier kommt das kleine Skript der Karikatur dazu. */
+const WARUM = { ...GRENZEN, skripte: 3, anfragen: 4 }
 const STARTSEITE = { html: 145, skripte: 30, bilder: 70, schrift: 35, anfragen: 9 }
 
 test('Größe, eigene Dateien und ruhiges Laden', async ({ page: erste, browser, baseURL }) => {
@@ -82,7 +84,7 @@ test('Größe, eigene Dateien und ruhiges Laden', async ({ page: erste, browser,
     if (process.env.ZEIGEN) console.log(pfad, JSON.stringify(Object.fromEntries(Object.entries(kb).map(([k, v]) => [k, +v.toFixed(1)]))), 'CLS', verschoben.toFixed(3))
     expect(fremd, `${pfad}: fremde Adressen`).toEqual([])
     expect(verschoben, `${pfad}: Verschiebung beim Laden`).toBeLessThan(0.02)
-    const grenzen = pfad === '/' ? STARTSEITE : GRENZEN
+    const grenzen = pfad === '/' ? STARTSEITE : pfad === '/warum' ? WARUM : GRENZEN
     for (const [name, grenze] of Object.entries(grenzen)) expect(kb[name as keyof typeof kb], `${pfad}: ${name}`).toBeLessThanOrEqual(grenze)
     await page.close()
   }
