@@ -149,8 +149,8 @@ export interface Buchungsvorschlag {
     rechnungsdatum?: Tag;
     leistungsdatum?: Tag;
     korrektur?: true;
-    /** Nur bei einem negativen Teil einer normalen Rechnung */
-    rechnungBezahlt?: false;
+    /** Pfand oder Rabatt in einer normalen Rechnung */
+    negativerTeil?: true;
     vorsteuerabzug?: false;
     /** Nur, wenn das Programm ihn der Rechnung entnehmen kann. Der Mensch bestätigt ihn. */
     steuerfall?: AusgabeFall;

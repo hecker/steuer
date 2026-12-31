@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pruefeRechnung, pruefeRechnungsformat } from "../src/index.ts";
-import { IST, ausgabe, kz, ustva } from "./hilfe.ts";
+import { leseBuchhaltung, pruefeRechnung, pruefeRechnungsformat } from "../src/index.ts";
+import { IST, ausgabe, bricht, datei, euer, kz, ustva } from "./hilfe.ts";
 import { EINFACH, type Probe, cii, fehlt, felder, gesperrt, pruefe } from "./rechnunghilfe.ts";
 
 /** 1.000,00 € zu 19 %: Steuer 190,00, brutto 1.190,00 */
@@ -195,6 +195,8 @@ test("Anzahlung nur im Freitext: kein Vorschlag bis zur Antwort", () => {
     "Schlussrechnung zum Auftrag 7, zahlbar bei Erhalt, es gelten unsere AGB", "Diese Rechnung ist die Schlussrechnung", "Dies ist keine Schlussrechnung, sondern eine Abschlagsrechnung", "Mit dieser Schlussrechnung rechnen wir ab",
     "Bei Teilrechnungen gilt der Zahlungsplan. Abzüglich Anzahlung 500 EUR", "Sie haben bereits 500 EUR angezahlt", "abzügl. Abschlagszahlungen lt. Aufstellung", "Schlussabrechnung Bauvorhaben Nord",
     "Folgende Abschlagsrechnungen wurden gestellt: AR-1, AR-2", "Restzahlung nach Anzahlung", "Ihre Anzahlung wird mit dieser Rechnung verrechnet",
+    "Abzüglich 1. Abschlag 500 EUR", "Abzüglich 1. Abschlag 500 EUR vom 01.02.2026", "./. 1. Abschlag 500,00 EUR", "Abschlag vom 01.02.2026 500 EUR", "1. Abschlag 500,00 EUR bezahlt am 01.02.2026", "Abschlag 1 und 2 sind verrechnet", "1. und 2. Abschlag erhalten",
+    "Anzahlungsbetrag 500 EUR", "abzgl. Vorauszahlungsbetrag", "Vorschusszahlung 500 EUR erhalten", "Abzüglich Kostenvorschuss", "Vorabzahlung 500 EUR", "Abzüglich bereits gezahlter 500 EUR", "30 % Anzahlung", "Abzüglich An-\nzahlung 500 EUR",
   ]) {
     for (const summen of [S, { ...S, bezahlt: "1190.00", zahlbar: "0.00" }]) {
       const p = mitNotiz(notiz, summen);
@@ -203,7 +205,7 @@ test("Anzahlung nur im Freitext: kein Vorschlag bis zur Antwort", () => {
     }
     assert.equal(pruefe({ ...GROSS, bedingungen: notiz }).vorsteuerVorschlagCent, 0, notiz);
   }
-  for (const name of ["Abzüglich Anzahlung 500 EUR vom 01.02.2026", "abzgl. Akontorechnung AR-1", "Schlussrechnung Umbau", "Abschlagsrechnung 3 Rohbau", "Bereits geleistete Anzahlung"]) {
+  for (const name of ["Abzüglich Anzahlung 500 EUR vom 01.02.2026", "abzgl. Akontorechnung AR-1", "Schlussrechnung Umbau", "Abschlagsrechnung 3 Rohbau", "Bereits geleistete Anzahlung", "Anzahlung 500 EUR vom 01.02.2026", "Anzahlung Website 30 %", "Abschlag 2", "2. Abschlag Rohbau", "abzgl. 1. Abschlag 500 EUR"]) {
     assert.equal(pruefe({ ...GROSS, positionen: [{ preis: "1000.00", netto: "1000.00" }, { preis: "0.00", netto: "0.00", name }] }).vorsteuerVorschlagCent, 0, name);
   }
 });
@@ -227,11 +229,13 @@ test("Sätze aus AGB und Artikelnamen sperren nicht, eine Regel führt höchsten
   for (const notiz of [
     "Dies ist keine Schlussrechnung", "Es ist keine Anzahlung nötig", "Abzüglich 2 % Skonto, keine Anzahlung nötig", "Teilzahlung möglich", "Teilzahlung in 3 Raten zu 400 EUR möglich", "Teillieferung", "Zahlbar ohne Abzug in 14 Tagen",
     "Abschlagszahlungen nach § 632a BGB", "Bei Aufträgen über 5.000 EUR bitten wir um eine Anzahlung von 30 %", "Wir liefern nach Eingang der Anzahlung", "Abzüglich 5 % Abschlag",
+    "Abschlag von 5 % bei Abholung", "Abzüglich Abschlag von 3 % für Selbstabholer", "Preis ohne Abschlag", "Ein Abschlag ist bei Sonderanfertigungen nicht möglich", "Ab einem Auftragswert von 5.000 EUR berechnen wir 50 % Anzahlung.",
+    "Zahlung per Vorkasse, Betrag dankend erhalten",
   ]) {
     assert.equal(mitNotiz(notiz).vorsteuerVorschlagCent, 19000, notiz);
     assert.deepEqual(offen(notiz), [], notiz);
   }
-  for (const name of ["Modul Abschlagsrechnung", "Schlussrechnung-Vorlage", "Software: Anzahlungen verrechnen", "Handbuch Teilrechnungen", "Vorlage Anzahlungsrechnung"]) {
+  for (const name of ["Modul Abschlagsrechnung", "Schlussrechnung-Vorlage", "Software: Anzahlungen verrechnen", "Handbuch Teilrechnungen", "Vorlage Anzahlungsrechnung", "Formularblock Schlussrechnung A4", "Lizenz Rechnungsmodul inkl. Anzahlungsrechnung 2026", "Erstellung Ihrer Schlussrechnung 2025", "Nebenkosten Endabrechnung 2025", "Abschlag Listenpreis 5 %", "Golfkurs Abschlag und Putten"]) {
     assert.deepEqual([pruefe({ ...GROSS, positionen: [{ preis: "1000.00", netto: "1000.00", name }] })].map((p) => [p.vorsteuerVorschlagCent, p.fragen]), [[19000, []]], name);
   }
 });
@@ -247,11 +251,61 @@ test("Negativer Teil einer normalen Rechnung: keine Fragen zu einer ursprünglic
   const p = pruefe(GEMISCHT);
   assert.deepEqual([p.fragen, p.vorsteuerVorschlagCent], [[], 17600]);
   assert.doesNotMatch(JSON.stringify([p.fragen, p.hinweise]), /ursprüngliche/);
-  const [, pfand] = p.buchungsvorschlaege;
-  assert.deepEqual([pfand?.buchung.korrektur, pfand?.buchung.rechnungBezahlt, pfand?.buchung.leistungsdatum, pfand?.nochOffen], [true, false, "2026-03-05", ["steuerfall", "kategorie", "zahlungsdatum"]]);
-  // Leistung am 30.03., Rechnung am 02.04.2026: Beide Teile zählen im 2. Quartal, auch wenn erst im Juli bezahlt wird.
-  const spaet = pruefe({ ...GEMISCHT, lieferung: "2026-03-30", datum: "2026-04-02" }).buchungsvorschlaege.map((b) => ({ ...b.buchung, kategorie: "uebrige", zahlungsdatum: "2026-07-01" }));
-  assert.deepEqual([kz(ustva("2026-Q1", IST, spaet))["66"], kz(ustva("2026-Q2", IST, spaet))["66"]], [undefined, "176,00"]);
+  const [rest, pfand] = p.buchungsvorschlaege;
+  assert.deepEqual([pfand?.buchung.negativerTeil, pfand?.buchung.korrektur, pfand?.buchung.leistungsdatum, pfand?.nochOffen], [true, undefined, rest?.buchung.leistungsdatum, rest?.nochOffen]);
+});
+
+/** Bucht alle Teile einer Rechnung, wie der Mensch sie bestätigt: überall dieselben Tage. */
+const gebucht = (p: Probe, antwort: Record<string, unknown>) => pruefe(p).buchungsvorschlaege.map((b) => ({ ...b.buchung, kategorie: "uebrige", zahlungsdatum: null, ...antwort }));
+/** Eine Kennzahl für Februar, März und April 2026 */
+const jeMonat = (kennzahl: string, buchungen: Record<string, unknown>[]) => ["2026-02", "2026-03", "2026-04"].map((m) => kz(ustva(m, { ...IST, voranmeldung: "monat" }, buchungen))[kennzahl] ?? "");
+
+test("Negativer Teil zählt immer im selben Monat wie der Rest der Rechnung", () => {
+  // Vorsteuer 190,00 − 14,00 = 176,00
+  const vorkasse = { lieferung: "2026-04-10", datum: "2026-03-20" };
+  assert.deepEqual(jeMonat("66", gebucht({ ...GEMISCHT, ...vorkasse }, { zahlungsdatum: "2026-03-25" })), ["", "176,00", ""]);
+  assert.deepEqual(jeMonat("66", gebucht({ ...GEMISCHT, lieferung: "2026-02-10", datum: "2026-03-05" }, {})), ["", "176,00", ""]);
+  assert.deepEqual(jeMonat("66", gebucht({ ...GEMISCHT, lieferung: "2026-04-02", datum: "2026-04-03" }, { zahlungsdatum: "2026-03-25" })), ["", "", "176,00"]);
+  // Kleinbetrag ohne Leistungsdatum: 100,00 zu 19 % = 19,00 und −20,00 zu 7 % = −1,40, zusammen 17,60. Der Mensch trägt den 27.02. ein.
+  const klein: Probe = {
+    lieferung: null, datum: "2026-03-05", positionen: [{ preis: "100.00", netto: "100.00" }, { menge: "-1", preis: "20.00", netto: "-20.00", satz: "7" }],
+    steuern: [{ netto: "100.00", steuer: "19.00" }, { netto: "-20.00", steuer: "-1.40", satz: "7" }], summen: { positionen: "80.00", netto: "80.00", steuer: "17.60", brutto: "97.60", zahlbar: "97.60" },
+  };
+  assert.deepEqual(jeMonat("66", gebucht(klein, { leistungsdatum: "2026-02-27" })), ["", "17,60", ""]);
+
+  // Ohne deutsche Steuer: 1.000 − 100 = 900, 19 % = 171,00
+  const ausland = (land: string, kat: string, tage: Probe): Probe => ({
+    verkaeufer: { land, ustId: land === "FR" ? "FR12345678901" : null }, ...tage,
+    positionen: [{ preis: "1000.00", netto: "1000.00", kat, satz: "0" }, { menge: "-1", preis: "100.00", netto: "-100.00", kat: "Z", satz: "0" }],
+    steuern: [{ netto: "1000.00", steuer: "0.00", kat, satz: "0", grund: "Reverse charge" }, { netto: "-100.00", steuer: "0.00", kat: "Z", satz: "0" }],
+    summen: { positionen: "900.00", netto: "900.00", steuer: "0.00", brutto: "900.00", zahlbar: "900.00" },
+  });
+  const spaeteRechnung = { lieferung: "2026-02-10", datum: "2026-04-15" };
+  for (const [land, kat, tage, steuerfall, zahlungsdatum, erwartet] of [
+    ["FR", "AE", vorkasse, "13b-eu-19", "2026-03-25", { 46: ["", "900", ""], 47: ["", "171,00", ""], 67: ["", "171,00", ""] }],
+    ["FR", "AE", { lieferung: "2026-02-10", datum: "2026-03-05" }, "13b-eu-19", null, { 46: ["900", "", ""], 67: ["171,00", "", ""] }],
+    ["US", "AE", spaeteRechnung, "13b-drittland-19", null, { 84: ["", "900", ""], 85: ["", "171,00", ""], 67: ["", "171,00", ""] }],
+    ["FR", "K", spaeteRechnung, "eu-erwerb-19", null, { 89: ["", "900", ""], 61: ["", "171,00", ""] }],
+    ["FR", "K", vorkasse, "eu-erwerb-19", null, { 89: ["", "900", ""], 61: ["", "171,00", ""] }],
+  ] as const) {
+    const teile = gebucht(ausland(land, kat, tage), { steuerfall, zahlungsdatum });
+    assert.equal(teile.length, 2);
+    for (const [k, soll] of Object.entries(erwartet)) assert.deepEqual(jeMonat(k, teile), soll, `${steuerfall} ${k}`);
+  }
+});
+
+test("Negativer Teil mit anderen Tagen als der Rest: Das Programm fragt und rechnet nicht", () => {
+  const [rest, pfand] = gebucht(GEMISCHT, { zahlungsdatum: "2026-03-10" });
+  for (const anders of [{ zahlungsdatum: null }, { leistungsdatum: "2026-04-10" }, { rechnungsdatum: "2026-04-10" }]) {
+    bricht(() => ustva("2026-Q1", IST, [{ ...rest }, { ...pfand, ...anders }]), /dieselben Tage/);
+  }
+  bricht(() => ustva("2026-Q1", IST, [{ ...pfand }]), /dieselben Tage/);
+  bricht(() => ustva("2026-Q1", IST, [{ ...rest }, { ...pfand, netto: "200,00", steuer: "14,00" }]), /negativ/);
+  bricht(() => ustva("2026-Q1", IST, [{ ...rest }, { ...pfand, korrektur: true }]), /negativerTeil/);
+  // Kein Hinweis auf einen „Tag der Änderung“. EÜR: Kosten 1.000 − 200 = 800,00, Vorsteuer 176,00.
+  const gelesen = leseBuchhaltung(datei(2026, IST, [{ ...rest }, { ...pfand }]));
+  assert.doesNotMatch(gelesen.hinweise.join(" "), /Tag der Änderung/);
+  assert.equal(euer(2026, IST, [{ ...rest }, { ...pfand }]).gewinnCent, -97600);
 });
 
 test("Negativer Teil einer Rechnung mit fehlender Angabe: beide Teile ohne Vorsteuer, zusammen 0,00", () => {

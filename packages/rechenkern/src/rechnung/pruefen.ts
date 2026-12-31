@@ -3,7 +3,7 @@
  * Drei Dinge bleiben getrennt: Datei nicht lesbar (Abbruch in lesen.ts), Rechenfehler, fehlende Pflichtangabe.
  * Ob eine Rechnung steuerlich reicht, entscheidet das Programm nicht. Es sagt, was fehlt.
  */
-import { type Tag, istTag, jahrVon, spaeterer, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, istTag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
@@ -312,37 +312,34 @@ function schlageVor({ rechnung: r, leistungUnklar }: Lesung, saetze: Readonly<Re
   const von = herkunft(r.verkaeufer.land);
   const text = `${r.verkaeufer.name ?? "Rechnung"}${r.nummer ? `, Rechnung ${r.nummer}` : ""}`.slice(0, 120);
   const vorauszahlung = VORAUSZAHLUNG.has(r.artSchluessel ?? "");
-  const vorschlag = (cent: Cent, betraege: Pick<Buchungsvorschlag["buchung"], "netto" | "steuer">, faelle: AusgabeFall[], kategorie: string | null, ohneAbzug = false, steuerfall = faelle.length === 1 ? faelle[0] : undefined): Buchungsvorschlag => {
-    const korrektur = cent < 0;
-    // Pfand oder Rabatt in einer normalen Rechnung zählt am selben Tag wie ihr Rest. Bei Leistungen aus der EU ist das der Tag der Leistung (§ 13b Abs. 1 UStG).
-    const abzug = korrektur && !gutschrift;
-    const bis = vorauszahlung || leistungUnklar || (korrektur && gutschrift) ? null : r.leistung?.bis ?? null;
-    const leistungsdatum = bis && abzug && r.rechnungsdatum && !(kategorie === "AE" && von === "eu") ? spaeterer(bis, r.rechnungsdatum) : bis;
+  const vorschlag = (cent: Cent, betraege: Pick<Buchungsvorschlag["buchung"], "netto" | "steuer">, faelle: AusgabeFall[], ohneAbzug = false, steuerfall = faelle.length === 1 ? faelle[0] : undefined): Buchungsvorschlag => {
+    const korrektur = cent < 0 && gutschrift;
+    const leistungsdatum = vorauszahlung || leistungUnklar || korrektur ? null : r.leistung?.bis ?? null;
     return {
       buchung: {
         art: "ausgabe", text, ...(steuerfall ? { steuerfall } : {}), ...betraege,
         // Eine Korrektur verringert die Vorsteuer aus der ursprünglichen Rechnung, auch wenn ihr eine Angabe fehlt.
-        ...(ohneAbzug && !(korrektur && gutschrift) ? { vorsteuerabzug: false } : {}), ...(korrektur ? { korrektur: true } : {}), ...(abzug ? { rechnungBezahlt: false } : {}),
+        ...(ohneAbzug && !korrektur ? { vorsteuerabzug: false } : {}), ...(korrektur ? { korrektur: true } : {}), ...(cent < 0 && !gutschrift ? { negativerTeil: true } : {}),
         ...(r.rechnungsdatum ? { rechnungsdatum: r.rechnungsdatum } : {}), ...(leistungsdatum ? { leistungsdatum } : {}),
       },
       moeglicheSteuerfaelle: faelle,
-      nochOffen: ["steuerfall", "kategorie", "zahlungsdatum", ...(leistungsdatum ? [] : ["leistungsdatum"]), ...(korrektur && gutschrift ? ["rechnungBezahlt", ...(betraege.steuer === undefined ? [] : ["vorsteuerabzug"])] : [])],
+      nochOffen: ["steuerfall", "kategorie", "zahlungsdatum", ...(leistungsdatum ? [] : ["leistungsdatum"]), ...(korrektur ? ["rechnungBezahlt", ...(betraege.steuer === undefined ? [] : ["vorsteuerabzug"])] : [])],
     };
   };
   const eingabe = (cent: Cent): string => alsEingabe(cent * minus || 0);
-  const ohneSteuer = (zeilen: readonly Steuerzeile[]): Buchungsvorschlag[] => zeilen.filter((z) => z.nettoCent).map((z) => vorschlag((z.nettoCent ?? 0) * minus, { netto: eingabe(z.nettoCent ?? 0) }, moeglicheFaelle(z.kategorie, von), z.kategorie));
+  const ohneSteuer = (zeilen: readonly Steuerzeile[]): Buchungsvorschlag[] => zeilen.filter((z) => z.nettoCent).map((z) => vorschlag((z.nettoCent ?? 0) * minus, { netto: eingabe(z.nettoCent ?? 0) }, moeglicheFaelle(z.kategorie, von)));
   if (nurOhneVorsteuer) {
     const mitSteuer = r.steuerzeilen.filter((z) => z.kategorie === MIT_STEUER);
     const cent = summe(mitSteuer.map((z) => (z.nettoCent ?? 0) + (z.steuerCent ?? 0)));
     return [
       ...ohneSteuer(r.steuerzeilen.filter((z) => z.kategorie !== MIT_STEUER)),
-      ...(cent === 0 ? [] : [vorschlag(cent * minus, { netto: eingabe(cent) }, moeglicheFaelle(MIT_STEUER, von), MIT_STEUER, false, "ohne-umsatzsteuer")]),
+      ...(cent === 0 ? [] : [vorschlag(cent * minus, { netto: eingabe(cent) }, moeglicheFaelle(MIT_STEUER, von), false, "ohne-umsatzsteuer")]),
     ];
   }
   return r.steuerzeilen.flatMap((z): Buchungsvorschlag[] => {
     if (z.kategorie !== MIT_STEUER) return ohneSteuer([z]);
     if (!z.nettoCent || z.steuerCent === null) return [];
-    return [vorschlag(z.nettoCent * minus, { netto: eingabe(z.nettoCent), steuer: eingabe(z.steuerCent) }, [z.satz === String(saetze["inland-19"]) ? "inland-19" : "inland-7"], MIT_STEUER, unvollstaendig)];
+    return [vorschlag(z.nettoCent * minus, { netto: eingabe(z.nettoCent), steuer: eingabe(z.steuerCent) }, [z.satz === String(saetze["inland-19"]) ? "inland-19" : "inland-7"], unvollstaendig)];
   });
 }
 
@@ -379,7 +376,7 @@ export function pruefeRechnung(xml: string, angaben: Rechnungsangaben = {}): Rec
   if (fehlende.length > 0) hinweise.push(`Es fehlen Angaben. Bitte den Aussteller um eine berichtigte Rechnung. ${korrektur ? "Die Vorsteuer aus der ursprünglichen Rechnung sinkt trotzdem, wenn sich der Preis geändert hat." : "Bis dahin gibt es keinen Vorschlag mit Vorsteuer."}`);
   if (fehlende.some((f) => f.fundstelle === ZEITPUNKT)) hinweise.push("Zum Zeitpunkt der Leistung gibt es Ausnahmen, z. B. für Dauerrechnungen wie Miete (UStAE 14.5 Abs. 17) oder wenn klar ist, dass im Monat der Rechnung geleistet wurde (UStAE 15.2a Abs. 1a Satz 8). Ob eine greift, entscheidet das Programm nicht.");
   if (korrektur && buchungsvorschlaege.length === 0) hinweise.push("Ist die ursprüngliche Rechnung schon mit Vorsteuer gebucht? Dann ist sie vielleicht zu hoch, bis diese Gutschrift geklärt und gebucht ist.");
-  if (buchungsvorschlaege.some((b) => b.buchung.rechnungBezahlt === false)) hinweise.push("Ein Teil der Rechnung ist negativ, z. B. Pfand oder Rabatt mit eigenem Steuersatz. Er steht als eigene Buchung da und gehört zu derselben Rechnung.");
+  if (buchungsvorschlaege.some((b) => b.buchung.negativerTeil)) hinweise.push("Ein Teil der Rechnung ist negativ, z. B. Pfand oder Rabatt mit eigenem Steuersatz. Er steht als eigene Buchung da und gehört zu derselben Rechnung. Trag bei allen Teilen dieselben Tage ein.");
   if (angaben.weitereXmlAnhaenge) hinweise.push(`In der PDF ${angaben.weitereXmlAnhaenge === 1 ? "steckt noch eine XML-Datei" : `stecken noch ${angaben.weitereXmlAnhaenge} XML-Dateien`}. Das Programm hat nur die Rechnungsdaten gelesen. Gehört der Rest zu einer anderen Rechnung?`);
   if (ohneVorsteuer && !gesperrt) hinweise.push("Der Vorschlag nimmt den vollen Betrag als Ausgabe ohne Vorsteuer. Ist es doch deutsche Umsatzsteuer, gehören Netto und Steuer aus der Rechnung in die Buchung.");
   if (rechnung.summen.bruttoCent === 0) hinweise.push("Die Rechnung lautet auf 0,00 €. Dafür braucht es keine Buchung.");

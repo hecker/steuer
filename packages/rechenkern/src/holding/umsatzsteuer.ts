@@ -135,7 +135,7 @@ export function umsatzsteuerfall(h: Holding, v: Kosten): Umsatzsteuerfall {
     const buchungen = teile(v, leistungsdatum).map(({ datum, von, bis }): Ausgabe => ({
       art: "ausgabe", id: `${v.text} (${tagAlsText(v.datum)})`, text: v.text, beleg: null, notiz: null, steuerfall, vorsteuerabzug, leistungsdatum,
       netto: anteil(netto, bis, v.betrag) - anteil(netto, von, v.betrag), steuer: anteil(steuer, bis, v.betrag) - anteil(steuer, von, v.betrag),
-      rechnungsdatum: v.datum, zahlungsdatum: datum, kategorie: "uebrige", empfaenger: null, zahlbetrag: null, korrektur: false, rechnungBezahlt: null, wiederkehrend: null, gemischteNutzung: null,
+      rechnungsdatum: v.datum, zahlungsdatum: datum, kategorie: "uebrige", empfaenger: null, negativerTeil: false, zahlbetrag: null, korrektur: false, rechnungBezahlt: null, wiederkehrend: null, gemischteNutzung: null,
     }));
     return vorgaengeAusBuchungen({ jahr: h.jahr, firma: alsFirma(h), buchungen });
   };

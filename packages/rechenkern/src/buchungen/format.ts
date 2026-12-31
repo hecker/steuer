@@ -142,6 +142,8 @@ export interface Ausgabe extends Eingang {
   art: "ausgabe";
   kategorie: Kategorie;
   empfaenger: string | null;
+  /** Pfand oder Rabatt mit eigenem Steuersatz in einer normalen Rechnung. Der Betrag ist negativ, es gelten dieselben Tage und Regeln wie für den Rest der Rechnung. */
+  negativerTeil: boolean;
   gemischteNutzung: GemischteKosten | null;
 }
 

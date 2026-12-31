@@ -25,7 +25,7 @@ Es heißt nie, dass eine Rechnung „ungültig“ ist. Ob sie steuerlich reicht,
 | --- | --- |
 | 19 % und 7 %, Rabatte, Zuschläge | gerechnet und vorgeschlagen |
 | Gutschrift des Verkäufers | negativer Vorschlag mit `korrektur`, auch wenn eine Pflichtangabe fehlt: Die Vorsteuer aus der ursprünglichen Rechnung sinkt trotzdem (§ 17 Abs. 1 UStG). Du ergänzt Tag der Änderung, `rechnungBezahlt` und ob du damals Vorsteuer abgezogen hast. Siehe [Nachlässe und Gutschriften](buchungsdatei.md#nachlässe-und-gutschriften). |
-| Normale Rechnung mit negativem Teil, z. B. Pfand oder Rabatt mit eigenem Steuersatz | eigene Buchung mit `korrektur` und `"rechnungBezahlt": false`, die unverändert dazugehört. Fehlt eine Pflichtangabe, gilt `"vorsteuerabzug": false` für alle Teile. |
+| Normale Rechnung mit negativem Teil, z. B. Pfand oder Rabatt mit eigenem Steuersatz | eigene Buchung mit `"negativerTeil": true`. Trag dort dieselben Tage ein wie beim Rest, dann zählt beides im selben Zeitraum. Fehlt eine Pflichtangabe, gilt `"vorsteuerabzug": false` für alle Teile. |
 | steuerfrei, Kleinunternehmer | Vorschlag `ohne-umsatzsteuer` |
 | Verkäufer im Ausland ohne deutsche Steuer (§ 13b, EU-Ware) | Vorschlag mit mehreren möglichen Steuerfällen, du wählst |
 | Verkäufer im Ausland mit Steuer, Versicherungsteuer | keine Vorsteuer, Betrag samt Steuer als Ausgabe, Frage. Teile ohne Steuer (§ 13b) bekommen einen eigenen Vorschlag. |
