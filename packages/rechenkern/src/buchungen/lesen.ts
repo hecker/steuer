@@ -15,7 +15,7 @@ import { pruefeZusammenhang } from "./zusammenhang.ts";
 const RUNDUNG_CENT = 2;
 
 /** Länderkürzel der USt-IdNr. im übrigen Gemeinschaftsgebiet. Griechenland ist EL. */
-const EU_LAENDER = "AT|BE|BG|CY|CZ|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK";
+export const EU_LAENDER = "AT|BE|BG|CY|CZ|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK";
 /** XI (Nordirland) gilt nur beim Handel mit Waren als EU. */
 const UST_ID = { "eu-leistung": new RegExp(`^(${EU_LAENDER})[A-Z0-9+*]{2,12}$`), "eu-lieferung": new RegExp(`^(${EU_LAENDER}|XI)[A-Z0-9+*]{2,12}$`) };
 

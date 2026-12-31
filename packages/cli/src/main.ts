@@ -1,12 +1,15 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
   SteuernFehler, berechneEuer, berechneHolding, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
-  bestimmeVoranmeldungspflicht, leseBuchhaltung, leseHolding, saldenlisteCsv,
+  bestimmeVoranmeldungspflicht, leseBetrag, leseBuchhaltung, leseHolding, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
 } from "@steuern/rechenkern";
 import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
 import { holdingText } from "./ausgabe-holding.ts";
+import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
+import { PDF_GRENZEN, istPdf, rechnungsdatenAusPdf } from "./pdf.ts";
+import { xmlAlsText } from "./xmltext.ts";
 
 const HILFE = `Aufruf:
   pnpm steuern pruefen <datei>
@@ -16,6 +19,7 @@ const HILFE = `Aufruf:
   pnpm steuern zm      <datei> --zeitraum 2026-Q1 [--json]
   pnpm steuern euer    <datei> [--json]
   pnpm steuern holding <datei> [--json | --saldenliste]
+  pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
   pnpm steuern umfang                      was unterstützt ist und was nicht
 
 Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
@@ -23,6 +27,9 @@ fristen: Meldung je Monat oder Quartal, mit allen Abgabetagen des Jahres.
 sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
 zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Frist.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
+rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
+  --bild-brutto: Brutto, das du im Bild der Rechnung siehst. Wird mit den Daten verglichen.
+  --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
 Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md.
 `;
 
@@ -53,7 +60,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false } },
+      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -72,13 +79,44 @@ function holding(inhalt: string, { json, saldenliste }: { json: boolean; saldenl
   return json ? alsJson(abschluss) : holdingText(abschluss) + FUSS;
 }
 
+interface Rechnungswerte { json: boolean; "bild-brutto"?: string | undefined; rechnungsdatum?: string | undefined; leistungsdatum?: string | undefined }
+
+function rechnung(datei: string, werte: Rechnungswerte): string {
+  const { json, rechnungsdatum, leistungsdatum } = werte;
+  const eingabe = werte["bild-brutto"];
+  const bild = eingabe === undefined ? undefined : leseBetrag(eingabe);
+  if (bild === null) throw new Aufruffehler("--bild-brutto braucht einen Betrag wie 1385,56, ohne Punkt und Währung.");
+  if ((rechnungsdatum === undefined) !== (leistungsdatum === undefined)) throw new Aufruffehler("Bitte --rechnungsdatum und --leistungsdatum zusammen angeben.");
+
+  const pfad = eingabepfad(datei);
+  let bytes: Buffer;
+  try {
+    if (statSync(pfad).size > PDF_GRENZEN.bytes) throw new SteuernFehler("Datei nicht lesbar: Sie ist zu groß.");
+    bytes = readFileSync(pfad);
+  } catch (fehler) {
+    if (fehler instanceof SteuernFehler) throw fehler;
+    throw new SteuernFehler(`Die Datei „${pfad}“ lässt sich nicht lesen. Gibt es sie?`);
+  }
+  const pdf = istPdf(bytes);
+  const daten = pdf ? rechnungsdatenAusPdf(bytes) : { daten: bytes, weitereXml: 0 };
+  if (rechnungsdatum !== undefined && leistungsdatum !== undefined) {
+    if (daten) throw new Aufruffehler("--rechnungsdatum und --leistungsdatum gibt es nur bei einer PDF ohne Rechnungsdaten. Diese Datei hat welche.");
+    const ergebnis = pruefeRechnungsformat({ rechnungsdatum, leistungsdatum, ...(bild === undefined ? {} : { bruttoCent: bild }) });
+    return json ? alsJson(ergebnis) : rechnungsformatText(ergebnis) + FUSS;
+  }
+  if (!daten) throw new SteuernFehler("Diese PDF enthält keine Rechnungsdaten. Das Programm liest ihren Text nicht und rät keine Beträge. Ob eine einfache PDF noch reicht, zeigt derselbe Befehl mit --rechnungsdatum und --leistungsdatum.");
+  const ergebnis = pruefeRechnung(xmlAlsText(daten.daten), { weitereXmlAnhaenge: daten.weitereXml, ...(bild === undefined ? {} : { bildBruttoCent: bild }) });
+  if (pdf && bild === undefined) ergebnis.hinweise.unshift("Das Bild der PDF liest das Programm nicht. Vergleiche es mit den Daten: Gib das Brutto aus dem Bild mit --bild-brutto an.");
+  return json ? alsJson(ergebnis) : rechnungText(ergebnis) + FUSS;
+}
+
 function starte(args: string[]): string {
   const { values, positionals } = argumente(args);
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "euer", "holding"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler("Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "euer", "holding", "rechnung"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -86,7 +124,9 @@ function starte(args: string[]): string {
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“.");
   if (values.json && values.saldenliste) throw new Aufruffehler("Bitte nur --json oder nur --saldenliste angeben.");
+  if (befehl !== "rechnung" && [values["bild-brutto"], values.rechnungsdatum, values.leistungsdatum].some((w) => w !== undefined)) throw new Aufruffehler("--bild-brutto, --rechnungsdatum und --leistungsdatum gibt es nur bei „rechnung“.");
   if (befehl === "holding") return holding(lies(datei), values);
+  if (befehl === "rechnung") return rechnung(datei, values);
 
   const { buchhaltung, hinweise, klaeren } = leseBuchhaltung(lies(datei));
   if (befehl === "pruefen") {

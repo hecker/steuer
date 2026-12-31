@@ -11,6 +11,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `eu-kunden-2026.json` | Keramikwerkstatt mit Firmenkunden in Wien und Lyon, Zusammenfassende Meldung |
 | `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
 | `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
+| `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -45,6 +46,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - 1. Quartal: Wien 1.200 + 800 = 2.000 €, Lyon 650 €, zusammen **2.650 €** wie in Kennzahl 21. Der 25.04. ist ein Samstag, Frist: **27.04.2026**.
 - 2. Quartal: Das Geschirr ist Ende März geliefert, aber im April berechnet und zählt im April. 20.000 € + 35.000 € = **55.000 €** im Mai, also über 50.000 €. Meldung für April und Mai bis **25.06.2026**.
 - Juni: Vasen 3.000 €. Dazu die Leistungen des Quartals: Beratung 500 € − Nachlass 100 € = 400 €. Der 25.07. ist ein Samstag, Frist: **27.07.2026**.
+
+**E-Rechnung:** 3 × 120,00 € = 360,00 €, minus 10 % Rabatt 36,00 € = 324,00 € netto. 19 % = 61,56 €, brutto **385,56 €**.
 
 **Fotostudio, Voranmeldungen 2026:**
 
