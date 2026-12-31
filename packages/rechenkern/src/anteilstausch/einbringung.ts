@@ -1,27 +1,24 @@
 /** Voraussetzungen für den Buchwert beim Anteilstausch (§ 21 Abs. 1 Satz 2 UmwStG) */
 import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
-import { type Cent, alsText, prozent } from "../gemeinsam/geld.ts";
+import { alsText } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import type { Einbringung } from "./format.ts";
+import { hoechsteGegenleistung } from "./gewinn.ts";
 import { type Fundstelle, fundstelle } from "./quellen.ts";
 
 export interface Voraussetzung {
   punkt: string;
-  stand: "erfuellt" | "nicht-erfuellt" | "offen";
+  stand: "erfuellt" | "zum-teil" | "nicht-erfuellt" | "offen";
   text: string;
   quelle: Fundstelle;
 }
 
 export interface Buchwert {
-  /** offen: Mindestens eine Angabe fehlt */
-  ergebnis: "moeglich" | "nicht-moeglich" | "offen";
+  /** offen: Mindestens eine Angabe fehlt. nur-zum-teil: Die Gegenleistung ist zu hoch, es gilt ein Zwischenwert mit Sperrfrist. */
+  ergebnis: "moeglich" | "nur-zum-teil" | "nicht-moeglich" | "offen";
   voraussetzungen: Voraussetzung[];
 }
-
-/** So viel darf neben den neuen Anteilen fließen: 25 % des Buchwerts oder 500.000 €, nie mehr als der Buchwert */
-export const hoechsteGegenleistung = (buchwert: Cent, wissen: Wissen): Cent =>
-  Math.max(prozent(buchwert, wissen.wert("gegenleistungProzent")), Math.min(wissen.wert("gegenleistungBetrag"), buchwert));
 
 function antrag(e: Einbringung, heute: Tag): Pick<Voraussetzung, "stand" | "text"> {
   const { antragGestellt: gestellt, schlussbilanzAbgegeben: bilanz } = e;
@@ -43,7 +40,7 @@ export function pruefeBuchwert(e: Einbringung, heute: Tag, wissen: Wissen): Buch
     {
       punkt: "Neue Anteile", quelle: fundstelle(wissen, "umwstg21", "Abs. 1 Satz 1"),
       ...(e.neueAnteile === "ja" ? { stand: "erfuellt", text: "Die Holding gibt dafür neue Anteile aus." }
-        : e.neueAnteile === "nein" ? { stand: "nicht-erfuellt", text: "Ohne neue Anteile an der Holding ist es kein Anteilstausch. Eine reine Einlage oder ein Verkauf wird sofort besteuert." }
+        : e.neueAnteile === "nein" ? { stand: "nicht-erfuellt", text: "Ohne neue Anteile an der Holding ist es kein Anteilstausch. Eine reine Einlage oder ein Verkauf wird sofort besteuert. Kamen die Anteile als Aufgeld zu einer Bargründung oder Kapitalerhöhung dazu, reicht das aber (Erlass Rn. E 20.09): Dann „ja“ eintragen." }
           : { stand: "offen", text: "Nicht bekannt, ob die Holding neue Anteile ausgegeben hat. Das steht im Notarvertrag." }),
     },
     {
@@ -57,7 +54,7 @@ export function pruefeBuchwert(e: Einbringung, heute: Tag, wissen: Wissen): Buch
       punkt: "Gegenleistung neben den Anteilen", quelle: fundstelle(wissen, "umwstg21", "Abs. 1 Satz 2 Nr. 2"),
       ...(e.sonstigeGegenleistung <= grenze
         ? { stand: "erfuellt", text: e.sonstigeGegenleistung === 0 ? `Keine. Erlaubt wären höchstens ${alsText(grenze)}.` : `${alsText(e.sonstigeGegenleistung)}, erlaubt sind höchstens ${alsText(grenze)}.` }
-        : { stand: "nicht-erfuellt", text: `${alsText(e.sonstigeGegenleistung)} sind mehr als die erlaubten ${alsText(grenze)}. Dann geht nur ein Teil zum Buchwert, der Rest wird sofort besteuert. Das rechnet das Programm nicht.` }),
+        : { stand: "zum-teil", text: `${alsText(e.sonstigeGegenleistung)} sind mehr als die erlaubten ${alsText(grenze)}. Nur ein Teil geht zum Buchwert über. Ein Teil des Gewinns ist sofort zu versteuern, für den Rest gelten Sperrfrist und Nachweis.` }),
     },
     {
       punkt: "Wert der Anteile", quelle: fundstelle(wissen, "erlass", "Rn. 21.09"),
@@ -68,7 +65,7 @@ export function pruefeBuchwert(e: Einbringung, heute: Tag, wissen: Wissen): Buch
   ];
   // Ein fehlender Wert macht den Buchwert nicht fraglich, es fehlt nur die Rechnung.
   const entscheidend = voraussetzungen.filter((v) => !(v.punkt === "Wert der Anteile" && v.stand === "offen"));
-  const ergebnis = entscheidend.some((v) => v.stand === "nicht-erfuellt") ? "nicht-moeglich" : entscheidend.some((v) => v.stand === "offen") ? "offen" : "moeglich";
+  const ergebnis = entscheidend.some((v) => v.stand === "nicht-erfuellt") ? "nicht-moeglich" : entscheidend.some((v) => v.stand === "offen") ? "offen" : entscheidend.some((v) => v.stand === "zum-teil") ? "nur-zum-teil" : "moeglich";
   return { ergebnis, voraussetzungen };
 }
 
@@ -76,7 +73,7 @@ export const TYPISCHE_FEHLER: readonly string[] = [
   "Anteile in die Holding einlegen, ohne dass sie neue Anteile ausgibt.",
   "Den Antrag auf den Buchwert vergessen oder erst nach der Steuerbilanz stellen. Der Buchwert in der Handelsbilanz ersetzt ihn nicht.",
   "Rückwirkend einbringen wollen. Beim Anteilstausch zählt nur der Tag des wirklichen Übergangs.",
-  "Neben den Anteilen ein zu hohes Darlehen oder Geld vereinbaren.",
+  "Neben den Anteilen ein zu hohes Darlehen oder Geld vereinbaren. Ein Teil wird sofort besteuert, die Sperrfrist gilt trotzdem.",
   "Den Wert am Tag der Einbringung nicht festhalten.",
   "Den Nachweis bis 31. Mai vergessen. Er geht an das Finanzamt des Gründers, der Antrag auf den Buchwert an das der Holding.",
 ];

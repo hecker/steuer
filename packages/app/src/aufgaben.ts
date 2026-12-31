@@ -40,11 +40,12 @@ function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
     ];
   }
   if (datei.art === "anteilstausch") {
-    const { versaeumnis, naechste } = datei.ergebnis;
+    const { buchwert, versaeumnis, naechste } = datei.ergebnis;
+    if (buchwert.ergebnis === "nicht-moeglich") return [{ ...leer, art: "klaeren", dringlichkeit: "klaeren", titel: "Anteilstausch: Buchwert klären" }];
     const nachweis = (tag: Tag): string => `Nachweis zur Sperrfrist, Stichtag ${tagAlsText(tag)}`;
     return [
-      ...(versaeumnis ? [{ ...leer, art: "nachweis" as const, dringlichkeit: "klaeren" as const, titel: `${nachweis(versaeumnis.stichtag)} fehlt`, bis: versaeumnis.frist }] : []),
-      ...(naechste ? [{ ...leer, art: "nachweis" as const, dringlichkeit: naechste.stand === "kuenftig" ? "spaeter" as const : "offen" as const, titel: nachweis(naechste.stichtag), bis: naechste.frist }] : []),
+      ...(versaeumnis?.faelle ?? []).map((f): Aufgabe => ({ ...leer, art: "nachweis", dringlichkeit: "klaeren", titel: `${nachweis(f.stichtag)} ${f.stand === "verspaetet" ? "kam zu spät" : f.stand === "abgelehnt" ? "nicht anerkannt" : "fehlt"}`, bis: f.frist })),
+      ...(naechste ? [{ ...leer, art: "nachweis" as const, dringlichkeit: heute <= naechste.stichtag ? "spaeter" as const : "offen" as const, titel: `${nachweis(naechste.stichtag)}${naechste.stand === "abgegeben" ? ", klären, ob noch nötig" : ""}`, bis: naechste.frist }] : []),
     ];
   }
   const meldungen = datei.voranmeldungen.flatMap(({ stand, voranmeldung, zeitraum, gebuchtCent }): Aufgabe[] => {

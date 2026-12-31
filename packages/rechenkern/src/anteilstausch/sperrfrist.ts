@@ -33,7 +33,11 @@ export function sperrfrist(uebergang: Tag, heute: Tag, wissen: Wissen): Sperrfri
   };
 }
 
-export type Nachweisstand = "erbracht" | "verspaetet" | "zu-frueh" | "fehlt" | "faellig" | "kuenftig";
+/**
+ * verspaetet: zu spät und offen, ob das Finanzamt ihn berücksichtigt. anerkannt, abgelehnt: zu spät und darüber entschieden.
+ * abgegeben: Vor dem Stichtag wurde für alle Anteile die Steuer schon ausgelöst.
+ */
+export type Nachweisstand = "erbracht" | "verspaetet" | "anerkannt" | "abgelehnt" | "zu-frueh" | "fehlt" | "faellig" | "kuenftig" | "abgegeben";
 
 export interface Nachweisfrist {
   nr: number;
@@ -57,7 +61,7 @@ export interface Nachweisfrist {
 }
 
 function standVon(n: Nachweis | undefined, stichtag: Tag, frist: Tag, heute: Tag): Nachweisstand {
-  if (n) return n.eingegangen <= stichtag ? "zu-frueh" : n.eingegangen <= frist ? "erbracht" : "verspaetet";
+  if (n) return n.eingegangen <= stichtag ? "zu-frueh" : n.eingegangen <= frist ? "erbracht" : ({ ja: "anerkannt", nein: "abgelehnt", unklar: "verspaetet" } as const)[n.vomFinanzamtBeruecksichtigt];
   return heute <= stichtag ? "kuenftig" : heute <= frist ? "faellig" : "fehlt";
 }
 

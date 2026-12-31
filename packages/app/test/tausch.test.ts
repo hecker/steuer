@@ -32,6 +32,22 @@ test("Anteilstausch: Seite mit Fristen, Schritten und denselben Hinweisen wie de
   assert.doesNotMatch(text, /Für 2027 liegt noch keine Datei/);
 });
 
+const mit = (einbringung: object, rest: object = {}): string => { const d = JSON.parse(BEISPIEL); return JSON.stringify({ ...d, ...rest, einbringung: { ...d.einbringung, ...einbringung } }); };
+
+test("Anteilstausch: Ein verspäteter Nachweis bleibt bei den Aufgaben, mit Spanne auf der Seite", async (t) => {
+  const inhalt = mit({}, { nachweise: [{ stichtag: "2027-03-02", eingegangen: "2027-08-01", beleg: null }] });
+  assert.deepEqual(aufgaben(ladeBestand(ordner(inhalt), "2027-09-01").dateien, "2027-09-01").jetzt[0]?.titel, "Nachweis zur Sperrfrist, Stichtag 02.03.2027 kam zu spät");
+  const { text } = await (await starte(t, ordner(inhalt), "2027-09-01")).seite("/");
+  assert.match(text.replace(/<[^>]+>/g, ""), /Wenn der späte Nachweis nicht zählt[\s\S]*Einbringungsgewinn II: 0,00 € bis 700\.000,00 €, davon steuerpflichtig 0,00 € bis 420\.000,00 €/);
+});
+
+test("Anteilstausch: Zwischenwert mit Fristen, und ohne Buchwert eine Aufgabe", async (t) => {
+  const { text } = await (await starte(t, ordner(mit({ sonstigeGegenleistung: "60000,00" })), "2026-12-31")).seite("/");
+  assert.match(text.replace(/<[^>]+>/g, ""), /Buchwert nur zum Teil möglich\. Sperrfrist bis 02\.03\.2033[\s\S]*Gewinn für 2026: 40\.000,00 € bis 42\.500,00 €/);
+  const ohne = ordner(mit({ neueAnteile: "nein" }));
+  assert.deepEqual(aufgaben(ladeBestand(ohne, "2026-12-31").dateien, "2026-12-31").jetzt.map((a) => a.titel), ["Anteilstausch: Buchwert klären"]);
+});
+
 test("Anteilstausch: kaputte Datei wird gemeldet, auch unter anderem Namen", async (t) => {
   const app = await starte(t, ordner(BEISPIEL.replace('"nennbetrag": "17500,00"', '"nennbetrag": "17500"'), "tausch.json"));
   assert.match((await app.seite("/")).text, /lässt sich nicht auswerten[\s\S]*nennbetrag/);

@@ -7,6 +7,8 @@ import type { Nachweisfrist } from "./sperrfrist.ts";
 
 export interface Schreiben {
   stichtage: Tag[];
+  /** Mindestens eine Frist ist vorbei */
+  ueberfaellig: boolean;
   /** Vorher ist der Stichtag noch nicht vorbei und lässt sich nicht bestätigen. */
   fruehestens: Tag;
   spaetestens: Tag;
@@ -19,7 +21,7 @@ export interface Schreiben {
 
 export const WEG_ELSTER: readonly string[] = [
   "Prüf beide Texte, ersetz alles in eckigen Klammern und lass die Holding die Bestätigung unterschreiben.",
-  "Speichere die Bestätigung und die aktuelle Gesellschafterliste der GmbH als PDF.",
+  "Speichere die Bestätigung und die Gesellschafterliste der GmbH als PDF. Sie muss den Stand am Stichtag zeigen. Gab es zwischen mehreren Stichtagen eine neue Liste, häng jede an.",
   "Melde dich in „Mein ELSTER“ mit deinem eigenen Zugang an, nicht mit dem der Holding. Öffne unter den Formularen „Anträge und Nachrichten“ und dort „Sonstige Nachricht an das Finanzamt“.",
   "Wähl das Finanzamt und die Steuernummer deiner Einkommensteuer. Füg den Brief ein und häng die PDFs an.",
   "Prüf alles und sende es selbst. Speichere danach die Bestätigung, die „Mein ELSTER“ anzeigt, und trag den Tag bei „nachweise“ ein.",
@@ -27,7 +29,7 @@ export const WEG_ELSTER: readonly string[] = [
 ];
 
 /** null, wenn nichts mehr nachzuweisen ist. Ein Text, wenn die Vorlage nicht passt. */
-export function nachweisschreiben(t: Anteilstausch, fristen: readonly Nachweisfrist[], schritte: readonly Schrittpruefung[], heute: Tag): Schreiben | string | null {
+export function nachweisschreiben(t: Anteilstausch, fristen: readonly Nachweisfrist[], schritte: readonly Schrittpruefung[], zumBuchwert: boolean, heute: Tag): Schreiben | string | null {
   const erreicht = fristen.filter((f) => ["fehlt", "faellig", "zu-frueh"].includes(f.stand));
   const naechster = fristen.find((f) => f.stand === "kuenftig");
   const dafuer = erreicht.length > 0 ? erreicht : naechster ? [naechster] : [];
@@ -44,6 +46,7 @@ export function nachweisschreiben(t: Anteilstausch, fristen: readonly Nachweisfr
   const anteile = `Geschäftsanteile an der ${t.gesellschaft} im Nennbetrag von zusammen ${alsText(e.nennbetrag)}`;
   return {
     stichtage: dafuer.map((f) => f.stichtag),
+    ueberfaellig: erster.frist < heute,
     fruehestens: plusTage(letzter.stichtag, 1),
     spaetestens: erster.frist,
     brief: `An das Finanzamt [Finanzamt deiner Einkommensteuer]
@@ -55,17 +58,19 @@ Nachweis nach § 22 Abs. 3 UmwStG ${zum}
 
 Sehr geehrte Damen und Herren,
 
-am ${tagAlsText(e.uebergang)} habe ich ${anteile} gegen neue Anteile zum Buchwert in die ${t.holding} eingebracht (Anteilstausch, § 21 UmwStG, Notarvertrag vom ${tagAlsText(e.vertrag)}).
+am ${tagAlsText(e.uebergang)} habe ich ${anteile} gegen neue Anteile${zumBuchwert ? " zum Buchwert" : ""} in die ${t.holding} eingebracht (Anteilstausch, § 21 UmwStG, Notarvertrag vom ${tagAlsText(e.vertrag)}).
 
 ${ablauf} waren diese Anteile und alle darauf beruhenden Anteile unverändert der ${t.holding} als wirtschaftlicher Eigentümerin zuzurechnen. Ich bin weiterhin an der ${t.holding} beteiligt.
 
 Als Nachweis füge ich bei:
 1. Bestätigung der ${t.holding}
-2. Gesellschafterliste der ${t.gesellschaft}
+2. Gesellschafterliste der ${t.gesellschaft}, Stand ${tage.join(", ")}
 
 Bitte bestätigen Sie mir den Eingang.
 
 Mit freundlichen Grüßen
+
+[Unterschrift, wenn du den Brief mit der Post schickst]
 ${t.gruender}
 `,
     bestaetigung: `Bestätigung der ${t.holding}

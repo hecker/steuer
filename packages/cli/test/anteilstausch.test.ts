@@ -52,10 +52,24 @@ test("Anteilstausch: Fehlender Nachweis steht als Warnung da, mit Folge und Ausw
   assert.match(stdout, /gelten als am 02\.03\.2022 veräußert[\s\S]*700\.000,00 €[\s\S]*Das ist noch möglich:\n- Den Nachweis sofort nachreichen/);
 });
 
+test("Anteilstausch: Verspäteter Nachweis mit Spanne, zu hohe Gegenleistung mit Zwischenwert", () => {
+  const spaet = cli("anteilstausch", geaendert((d) => {
+    Object.assign(d.einbringung, { vertrag: "2022-02-01", uebergang: "2022-03-01", antragGestellt: "2022-06-10" });
+    // Frist zum ersten Stichtag: 31.05.2023. Der zweite Nachweis fehlt.
+    Object.assign(d, { schritte: [], nachweise: [{ stichtag: "2023-03-01", eingegangen: "2023-06-01", beleg: null }] });
+  })).stdout;
+  assert.match(spaet, /ACHTUNG: Zu spät angekommen: Nachweis zum 01\.03\.2023\.[\s\S]*Spanne: Einbringungsgewinn II 600\.000,00 € bis 700\.000,00 €, davon steuerpflichtig 360\.000,00 € bis 420\.000,00 €/);
+  // Buchwert 17.500, daneben 60.000: Ansatz 60.000, sofort 42.500 oder nach Kosten 40.000. Rest 720.000 − 2.500 − 60.000 = 657.500
+  const zuViel = cli("anteilstausch", geaendert((d) => { d.einbringung["sonstigeGegenleistung"] = "60000,00"; d.schritte = []; })).stdout;
+  assert.match(zuViel, /nur ZUM TEIL möglich[\s\S]*Sofort zu versteuernder Gewinn +40\.000,00 € bis 42\.500,00 €[\s\S]*Sperrfrist: 03\.03\.2026[\s\S]*= 657\.500,00 €/);
+});
+
 test("Anteilstausch: Vorlage für den Brief, ohne Senden", () => {
   const { status, stdout } = cli("anteilstausch", versaeumt(), "--schreiben");
   assert.equal(status, 0);
   assert.match(stdout, /Nachweis nach § 22 Abs\. 3 UmwStG zu den Stichtagen 01\.03\.2023, 01\.03\.2024/);
+  assert.match(stdout, /Schick die fehlenden Nachweise jetzt/);
+  assert.match(stdout, /Stand 01\.03\.2023, 01\.03\.2024/);
   assert.match(stdout, /Bestätigung der Sandkorn Holding GmbH/);
   assert.match(stdout, /Sonstige Nachricht an das Finanzamt/);
   assert.match(stdout, /sendet nichts/);

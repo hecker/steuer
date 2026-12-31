@@ -639,25 +639,34 @@ ${nichtEnthalten(a.nichtUnterstuetzt)}`);
 // ---------- Anteilstausch ----------
 
 const NACHWEISSTAND: Record<Nachweisstand, string> = {
-  erbracht: "erbracht", verspaetet: "zu spät, bitte klären", "zu-frueh": "zu früh, noch einmal schicken", fehlt: "fehlt", faellig: "jetzt schicken", kuenftig: "kommt noch",
+  erbracht: "erbracht", verspaetet: "zu spät, bitte klären", anerkannt: "zu spät, aber anerkannt", abgelehnt: "zu spät, nicht anerkannt", abgegeben: "Anteile schon abgegeben, klären", "zu-frueh": "zu früh, noch einmal schicken", fehlt: "fehlt", faellig: "jetzt schicken", kuenftig: "kommt noch",
 };
 const URTEIL: Record<Urteil, string> = { schaedlich: "Schädlich", unschaedlich: "Unschädlich", "vorher-klaeren": "Vorher klären" };
+
+const SPERRE = { "nicht-moeglich": "Buchwert nach diesen Angaben nicht möglich", "nur-zum-teil": "Buchwert nur zum Teil möglich", offen: null, moeglich: null } as const;
+
+/** Ein Betrag, oder beide Enden, wenn offen ist, welcher gilt */
+const vonBis = (von: Cent, bis: Cent, feldVon: string, feldBis: string): Html => (von === bis ? geld(bis, feldBis) : html`${geld(von, feldVon)} bis ${geld(bis, feldBis)}`);
 
 export function anteilstausch(r: Rahmen, d: Tausch): Html {
   const t = d.ergebnis;
   const v = t.versaeumnis;
-  return geruest(r, "Anteilstausch", d, null, html`${titelblock("Anteile in der Holding", t.sperrfrist ? `Sperrfrist bis ${tagAlsText(t.sperrfrist.ende)}${t.sperrfrist.stand === "vorbei" ? ", vorbei" : ""}` : "Buchwert nach diesen Angaben nicht möglich")}
-${t.sperrfrist && abschnitt("Nächster Schritt", aufgabenblock([d], r.bestand.heute, null))}
+  const z = t.zwischenwert;
+  const bis = t.sperrfrist && `Sperrfrist bis ${tagAlsText(t.sperrfrist.ende)}${t.sperrfrist.stand === "vorbei" ? ", vorbei" : ""}`;
+  return geruest(r, "Anteilstausch", d, null, html`${titelblock("Anteile in der Holding", [SPERRE[t.buchwert.ergebnis], bis].filter(Boolean).join(". "))}
+${abschnitt("Nächster Schritt", aufgabenblock([d], r.bestand.heute, null))}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
-${v && abschnitt("Wenn der Nachweis wirklich fehlt", html`<div data-fremd>${punkte(v.folgen)}</div>${v.gewinn && html`<p>Einbringungsgewinn II: ${geld(v.gewinn.gewinnCent, "tausch.versaeumnis.gewinnCent")}, davon steuerpflichtig ${geld(v.gewinn.steuerpflichtigCent, "tausch.versaeumnis.steuerpflichtigCent")}.</p>`}<h3>Das ist noch möglich</h3><div data-fremd>${punkte(v.nochMoeglich)}</div>`)}
+${v && abschnitt(v.sicher ? "Wenn der Nachweis wirklich fehlt" : "Wenn der späte Nachweis nicht zählt", html`<div data-fremd>${punkte(v.folgen)}</div>${v.gewinn && v.steuerpflichtig && html`<p>Einbringungsgewinn II: ${vonBis(v.gewinn.von, v.gewinn.bis, "tausch.versaeumnis.gewinn.von", "tausch.versaeumnis.gewinn.bis")}, davon steuerpflichtig ${vonBis(v.steuerpflichtig.von, v.steuerpflichtig.bis, "tausch.versaeumnis.steuerpflichtig.von", "tausch.versaeumnis.steuerpflichtig.bis")}.</p>`}<h3>Das ist noch möglich</h3><div data-fremd>${punkte(v.nochMoeglich)}</div>`)}
+${z && abschnitt("Sofort zu versteuern", html`<p>Die Gegenleistung ist um ${geld(z.uebersteigendCent, "tausch.zwischenwert.uebersteigendCent")} zu hoch. Die Holding setzt die Anteile deshalb mit ${geld(z.ansatzCent, "tausch.zwischenwert.ansatzCent")} an.</p>
+<p>Gewinn für ${d.jahr}: ${vonBis(z.sofortNachKostenCent, z.sofortVorKostenCent, "tausch.zwischenwert.sofortNachKostenCent", "tausch.zwischenwert.sofortVorKostenCent")}, davon steuerpflichtig ${vonBis(z.sofortSteuerpflichtigNachKostenCent, z.sofortSteuerpflichtigVorKostenCent, "tausch.zwischenwert.sofortSteuerpflichtigNachKostenCent", "tausch.zwischenwert.sofortSteuerpflichtigVorKostenCent")}.</p>`)}
 ${t.nachweise.length > 0 && abschnitt("Nachweise", html`<table><thead><tr><th scope="col">Stichtag</th><th scope="col">Frist</th><th scope="col">Stand</th></tr></thead>
-<tbody>${t.nachweise.map((n) => html`<tr><th scope="row">${datum(n.stichtag)}</th><td>${datum(n.frist)}</td><td>${n.stand === "fehlt" ? html`<span class="warnung">fehlt</span>` : NACHWEISSTAND[n.stand]}</td></tr>`)}</tbody></table>`)}
-${t.jahre.length > 0 && abschnitt("Wenn die Holding verkauft", html`<p>${t.werte ? "So viel vom Wertzuwachs versteuert der Gründer rückwirkend, wenn die Holding alle eingebrachten Anteile verkauft." : "Je vollem Jahr fällt ein Siebtel weg. Für Beträge fehlt der Wert am Tag der Einbringung."}</p>
+<tbody>${t.nachweise.map((n) => html`<tr><th scope="row">${datum(n.stichtag)}</th><td>${datum(n.frist)}</td><td>${n.stand === "fehlt" || n.stand === "verspaetet" || n.stand === "abgelehnt" ? html`<span class="warnung">${NACHWEISSTAND[n.stand]}</span>` : NACHWEISSTAND[n.stand]}</td></tr>`)}</tbody></table>`)}
+${t.jahre.length > 0 && abschnitt("Wenn die Holding verkauft", html`<p>${t.werte ? "So viel vom Wertzuwachs versteuert der Gründer rückwirkend, wenn die Holding alle eingebrachten Anteile verkauft." : "Je vollem Jahr fällt ein Siebtel weg. Beträge fehlen, siehe Hinweise."}</p>
 <table><thead><tr><th scope="col">Bis</th>${t.werte ? html`<th scope="col" class="zahl">Gewinn</th><th scope="col" class="zahl">Steuerpflichtig</th>` : html`<th scope="col">Zu versteuern</th>`}</tr></thead>
 <tbody>${t.jahre.map((j) => html`<tr><th scope="row">${datum(j.bis)}</th>${j.gewinn ? html`<td class="zahl">${geld(j.gewinn.gewinnCent, `tausch.jahr.${j.nr}.gewinnCent`)}</td><td class="zahl">${geld(j.gewinn.steuerpflichtigCent, `tausch.jahr.${j.nr}.steuerpflichtigCent`)}</td>` : html`<td>${j.siebtel}/7</td>`}</tr>`)}</tbody></table>`)}
 ${t.schritte.length > 0 && abschnitt("Eingetragene Schritte", html`<ul class="zeilen">${t.schritte.map((s, i) => html`<li><h3 data-fremd>${s.titel}, ${datum(s.am)}</h3><p><strong>${URTEIL[s.urteil]}.</strong> <span data-fremd>${s.grund}</span></p>${s.folgen.length > 0 && html`<div data-fremd>${punkte(s.folgen)}</div>`}
-${s.gewinn && html`<p>Einbringungsgewinn II: ${geld(s.gewinn.gewinnCent, `tausch.schritt.${i}.gewinnCent`)}, davon steuerpflichtig ${geld(s.gewinn.steuerpflichtigCent, `tausch.schritt.${i}.steuerpflichtigCent`)}.</p>`}<p class="leise" data-fremd>${s.quellen.map((q) => q.text).join("; ")}</p></li>`)}</ul>`)}
-${abschnitt("Voraussetzungen für den Buchwert", html`<div data-fremd>${punkte(t.buchwert.voraussetzungen.map((x) => `${x.punkt}: ${{ erfuellt: "ja", "nicht-erfuellt": "nein", offen: "offen" }[x.stand]}. ${x.text}`))}</div>`)}
+${s.gewinn && html`<p>Einbringungsgewinn II: ${geld(s.gewinn.gewinnCent, `tausch.schritt.${i}.gewinnCent`)}, davon steuerpflichtig ${geld(s.gewinn.steuerpflichtigCent, `tausch.schritt.${i}.steuerpflichtigCent`)}.</p>`}${s.hoechstens && html`<p>Im ungünstigsten Fall: Einbringungsgewinn II bis ${geld(s.hoechstens.gewinnCent, `tausch.schritt.${i}.hoechstens.gewinnCent`)}, davon steuerpflichtig ${geld(s.hoechstens.steuerpflichtigCent, `tausch.schritt.${i}.hoechstens.steuerpflichtigCent`)}.</p>`}<p class="leise" data-fremd>${s.quellen.map((q) => q.text).join("; ")}</p></li>`)}</ul>`)}
+${abschnitt("Voraussetzungen für den Buchwert", html`<div data-fremd>${punkte(t.buchwert.voraussetzungen.map((x) => `${x.punkt}: ${{ erfuellt: "ja", "zum-teil": "nur zum Teil", "nicht-erfuellt": "nein", offen: "offen" }[x.stand]}. ${x.text}`))}</div>`)}
 ${t.hinweise.length > 0 && abschnitt("Hinweise", html`<div data-fremd>${punkte(t.hinweise)}</div>`)}
 ${t.offeneRechtsfragen.length > 0 && abschnitt("Offene Rechtsfragen", html`<div data-fremd>${punkte(t.offeneRechtsfragen)}</div>`)}
 ${t.schreiben && abschnitt("Brief an das Finanzamt", html`<p>Die Vorlage liefert der Befehl <code>pnpm steuern anteilstausch</code> mit <code>--schreiben</code>.</p>`)}

@@ -45,7 +45,10 @@ function erwartet(pfad: string): Felder {
     // Hängt am heutigen Tag. Der Befehl kennt nur den echten, die App im Test einen festen.
     const t = berechneAnteilstausch(inhalt, "2026-10-05");
     for (const j of t.jahre) if (j.gewinn) felder.set(`tausch.jahr.${j.nr}.gewinnCent`, j.gewinn.gewinnCent).set(`tausch.jahr.${j.nr}.steuerpflichtigCent`, j.gewinn.steuerpflichtigCent);
-    t.schritte.forEach((s, i) => { if (s.gewinn) felder.set(`tausch.schritt.${i}.gewinnCent`, s.gewinn.gewinnCent).set(`tausch.schritt.${i}.steuerpflichtigCent`, s.gewinn.steuerpflichtigCent); });
+    t.schritte.forEach((s, i) => {
+      if (s.gewinn) felder.set(`tausch.schritt.${i}.gewinnCent`, s.gewinn.gewinnCent).set(`tausch.schritt.${i}.steuerpflichtigCent`, s.gewinn.steuerpflichtigCent);
+      if (s.hoechstens) felder.set(`tausch.schritt.${i}.hoechstens.gewinnCent`, s.hoechstens.gewinnCent).set(`tausch.schritt.${i}.hoechstens.steuerpflichtigCent`, s.hoechstens.steuerpflichtigCent);
+    });
     return felder;
   }
   if (roh.format.startsWith("steuern-holding")) {

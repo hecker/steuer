@@ -147,9 +147,10 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 
 - Einbringung eines Betriebs, einer Einzelfirma oder aus einem Betriebsvermögen
 - Gründer, Holding oder GmbH im Ausland
-- Ansatz über dem Buchwert, auch wenn neben den neuen Anteilen zu viel Geld oder ein zu hohes Darlehen fließt
+- Ansatz über dem Buchwert, den die Holding freiwillig gewählt hat
 - Weiterrechnen, nachdem Anteile verschenkt, vererbt oder weiter eingebracht wurden
 - Anteile mit Treuhand, Option oder Rückkaufrecht, bei denen unklar ist, wem sie wirtschaftlich gehören
+- Verkaufte Bezugsrechte und Wert, der auf Anteile anderer übergegangen ist
 - Bewertung der GmbH: Den Wert schätzt das Programm nie
 - Deine persönliche Steuer, Zinsen, Kirchensteuer und die Steuer der Holding
 - Verträge, Beschlüsse und die Arbeit von Notariat und Handelsregister
@@ -159,7 +160,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Die Anteile lagen vor der Einbringung in einem Betriebsvermögen, nicht im Privatvermögen.
 - Eingebracht hat kein Mensch, sondern eine Gesellschaft, z. B. eine GbR oder eine andere GmbH.
 - Gründer, Holding oder GmbH saß bei der Einbringung im Ausland, oder ein anderer Staat durfte den Gewinn aus den Anteilen besteuern.
-- Die Holding hat die Anteile in ihrer Steuerbilanz mit mehr als dem Buchwert angesetzt.
+- Die Holding hat die Anteile in ihrer Steuerbilanz freiwillig mit mehr als dem Buchwert angesetzt, nicht nur wegen einer zu hohen Gegenleistung.
 - Für die Anteile lief schon vorher eine Sperrfrist, z. B. aus einer früheren Einbringung oder Umwandlung.
 - Zusammen mit den Anteilen wurde ein Betrieb oder ein Teil davon eingebracht.
 - Die Anteile sind an verschiedenen Tagen auf die Holding übergegangen. Dann braucht jeder Tag eine eigene Datei.

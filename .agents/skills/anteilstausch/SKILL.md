@@ -49,14 +49,16 @@ Frag nach, auch wenn es selbstverständlich scheint:
 
 - Wann gingen die Anteile wirtschaftlich über? Das kann ein anderer Tag sein als der Vertrag.
 - Hat die Holding neue Anteile ausgegeben? Gab es daneben Geld oder ein Darlehen?
+- Was hat der Gründer insgesamt für die Anteile gezahlt, auch später in die Kapitalrücklage?
 - Wurde der Buchwert **beantragt**? Der Buchwert in der Handelsbilanz ist kein Antrag. Such das Schreiben selbst in den Unterlagen.
-- Ist seit der Einbringung etwas passiert: Verkauf, Schenkung, neue Investoren, Rückzahlung von Einlagen, Umwandlung, Umzug?
+- Ist seit der Einbringung etwas passiert: Verkauf, Schenkung, neue Investoren in GmbH oder Holding, Wandeldarlehen, Rückzahlung von Einlagen, Umwandlung, Spaltung, Insolvenz, Löschung, Darlehensverzicht, Verpfändung, Umzug?
 
 ## 3. Datei schreiben
 
 Lies zuerst `docs/anteilstauschdatei.md`. Nimm `beispiel/anteilstausch-2026.json` nur als Muster für den Aufbau. Die Datei heißt `anteilstausch.json`, liegt im Datenordner und wird jedes Jahr weitergeführt.
 
-- Einen Nachweis nur eintragen, wenn er angekommen ist und ein Beleg da ist.
+- Einen Nachweis nur eintragen, wenn er angekommen ist und ein Beleg da ist. Auch ein verspäteter gehört hinein. Ob das Finanzamt ihn berücksichtigt hat, trägst du nur nach einer schriftlichen Antwort ein.
+- Passt keine Art von Schritt, nimm `anderer-schritt`. Press ihn nicht in eine ähnliche Art.
 - Jeden geplanten oder schon passierten Schritt eintragen. Was der Mensch nicht sicher weiß, bleibt `"unklar"`.
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
@@ -69,10 +71,10 @@ pnpm steuern anteilstausch ~/Steuern/anteilstausch/anteilstausch.json
 
 Reihenfolge beim Erklären:
 
-1. **Fehlt ein Nachweis?** Dann zuerst das: Was gilt jetzt, und was geht noch? Rate, noch am selben Tag nachzureichen und eine Steuerberatung zu fragen. Ob das Finanzamt ihn noch annimmt, versprichst du nie.
-2. **Buchwert:** Welche Voraussetzung ist nicht erfüllt oder offen? Fehlt der Antrag, nenne seine Frist.
+1. **Fehlt ein Nachweis oder kam er zu spät?** Dann zuerst das: Was gilt jetzt, und was geht noch? Rate, noch am selben Tag nachzureichen und eine Steuerberatung zu fragen. Ob das Finanzamt ihn noch annimmt, versprichst du nie. Steht eine Spanne da, nenn beide Beträge und sag, wovon es abhängt.
+2. **Buchwert:** Welche Voraussetzung ist nicht erfüllt oder offen? Fehlt der Antrag, nenne seine Frist. „Nur zum Teil“ heißt: Ein Teil ist sofort zu versteuern, Sperrfrist und Nachweis gelten trotzdem.
 3. **Nächste Frist** und Ende der Sperrfrist. Rate zu einem Kalendereintrag für jedes Jahr. Ein Erinnerungsdienst ist das Programm nicht.
-4. **Schritte:** „schädlich“, „unschädlich“ oder „vorher klären“, mit Grund und Quelle aus der Ausgabe.
+4. **Schritte:** „schädlich“, „unschädlich“ oder „vorher klären“, mit Grund und Quelle aus der Ausgabe. Bei Schenkung und Erbfall sag ausdrücklich, wen die Steuer später trifft.
 5. **Rechnung:** Was müsste der Gründer rückwirkend versteuern? Sag dazu, dass seine persönliche Steuer nicht gerechnet ist.
 6. Alle Hinweise, offenen Rechtsfragen und zutreffenden Einträge aus „Nicht unterstützt“, dazu deine offenen Punkte.
 

@@ -89,8 +89,7 @@ test("Nachweis: Tag vor, am und nach Stichtag und Frist", () => {
   const mit = (eingegangen: string) => rechne({}, { nachweise: [{ stichtag: "2027-03-01", eingegangen }] }, "2027-07-01");
   assert.deepEqual(["2027-03-01", "2027-03-02", "2027-05-31", "2027-06-01"].map((tag) => mit(tag).nachweise[0]?.stand), ["zu-frueh", "erbracht", "erbracht", "verspaetet"]);
   assert.equal(mit("2027-05-31").versaeumnis, null);
-  assert.equal(mit("2027-03-01").versaeumnis?.nr, 1);
-  assert.ok(mit("2027-06-01").hinweise.some((h) => /nach der Frist/.test(h)));
+  assert.equal(mit("2027-03-01").versaeumnis?.faelle[0]?.nr, 1);
   // Frist auf Dienstag, 03.06.2031 verschoben: An diesem Tag ist noch Zeit.
   assert.deepEqual(["2031-06-03", "2031-06-04"].map((heute) => rechne({}, {}, heute).nachweise[4]?.stand), ["faellig", "fehlt"]);
 });
@@ -98,12 +97,14 @@ test("Nachweis: Tag vor, am und nach Stichtag und Frist", () => {
 test("Fehlender Nachweis wie im Erlass Rn. 22.28: Nachweis zum 1.3. des zweiten Jahres fehlt", () => {
   const nachweise = [{ stichtag: "2027-03-01", eingegangen: "2027-05-31" }];
   const v = rechne({}, { nachweise }, "2028-06-01").versaeumnis;
-  assert.deepEqual([v?.nr, v?.stichtag, v?.veraeussertAm], [2, "2028-03-01", "2027-03-02"]);
+  const [f, ...weitere] = v?.faelle ?? [];
+  assert.deepEqual([v?.sicher, f?.nr, f?.stichtag, f?.veraeussertAm, weitere.length], [true, 2, "2028-03-01", "2027-03-02", 0]);
   // Ein volles Jahr ist vorbei: 6/7 von 140.000 = 120.000 €, davon 60 % = 72.000 €
-  assert.deepEqual([v?.gewinn?.gewinnCent, v?.gewinn?.steuerpflichtigCent, v?.gewinn?.abbauCent], [12_000_000, 7_200_000, 2_000_000]);
+  assert.deepEqual([f?.gewinn?.gewinnCent, f?.gewinn?.steuerpflichtigCent, f?.gewinn?.abbauCent], [12_000_000, 7_200_000, 2_000_000]);
+  assert.deepEqual([v?.gewinn, v?.steuerpflichtig], [{ von: 12_000_000, bis: 12_000_000 }, { von: 7_200_000, bis: 7_200_000 }]);
   assert.match(v?.nochMoeglich.join(" ") ?? "", /nachreichen[\s\S]*Klageverfahrens[\s\S]*§ 110 AO/);
   // Fehlen mehrere, zählt der früheste.
-  assert.equal(rechne({}, {}, "2029-06-01").versaeumnis?.veraeussertAm, "2026-03-02");
+  assert.equal(rechne({}, {}, "2029-06-01").versaeumnis?.faelle.map((x) => x.veraeussertAm).join(), "2026-03-02");
   assert.equal(rechne({ gemeinerWert: null }, {}, "2027-06-01").versaeumnis?.gewinn, null);
 });
 
@@ -120,7 +121,7 @@ test("Teilverkauf und Rundung", () => {
 test("Einlagekonto: Zahlen aus dem Beispiel im Erlass Rn. 22.24", () => {
   const e = { ...am("2025-12-31"), gemeinerWert: "240000,00", anschaffungskosten: "100000,00", kosten: "0,00" };
   // Das Jahr im Erlass steht für ein beliebiges. Hier: Einbringung 31.12.2025, Zahlung im Juni 2027, ein Jahr vorbei.
-  const zahlung = (betrag: string, buchwertVorher = "100000,00", wert: Felder = {}) => schritt({ art: "einlagenrueckgewaehr", am: "2027-06-15", betrag, buchwertVorher }, { ...e, ...wert });
+  const zahlung = (betrag: string, buchwertVorher = "100000,00", wert: Felder = {}) => schritt({ art: "einlagenrueckgewaehr", am: "2027-06-15", betrag, nennbetragHolding: "20000,00", buchwertVorher }, { ...e, ...wert });
   // 275.000 − 100.000 = 175.000, davon 6/7 = 150.000, höchstens (240.000 − 100.000) × 6/7 = 120.000
   assert.equal(zahlung("275000,00").gewinn?.gewinnCent, 12_000_000);
   // 170.000 − 100.000 = 70.000, davon 6/7 = 60.000
@@ -161,8 +162,17 @@ test("Schritte: klar schädlich, klar unschädlich oder vorher klären", () => {
     ["schaedlich", { art: "formwechsel", wer: "gesellschaft", in: "personengesellschaft" }],
     ["schaedlich", { art: "formwechsel", wer: "holding", in: "personengesellschaft" }],
     ["vorher-klaeren", { art: "formwechsel", wer: "gesellschaft", in: "kapitalgesellschaft" }],
-    ["unschaedlich", { art: "insolvenz", wer: "gesellschaft" }],
-    ["vorher-klaeren", { art: "insolvenz", wer: "holding" }],
+    ["unschaedlich", { art: "insolvenz", wer: "gesellschaft", verfahren: "eroeffnet" }],
+    ["vorher-klaeren", { art: "insolvenz", wer: "gesellschaft", verfahren: "mangels-masse-abgelehnt" }],
+    ["vorher-klaeren", { art: "insolvenz", wer: "gesellschaft", verfahren: "unklar" }],
+    ["vorher-klaeren", { art: "insolvenz", wer: "holding", verfahren: "eroeffnet" }],
+    ["vorher-klaeren", { art: "insolvenz", wer: "holding", verfahren: "mangels-masse-abgelehnt" }],
+    ...["loeschung", "spaltung", "darlehensverzicht", "verpfaendung"].flatMap((art) => ["gesellschaft", "holding"].map((wer): [string, Felder] => ["vorher-klaeren", { art, wer }])),
+    ["unschaedlich", { art: "kapitalerhoehung-holding", neueZahlenVollenWert: "ja", gruenderVerkauftRechteOderAnteile: "nein" }],
+    ["vorher-klaeren", { art: "kapitalerhoehung-holding", neueZahlenVollenWert: "nein", gruenderVerkauftRechteOderAnteile: "nein" }],
+    ["vorher-klaeren", { art: "kapitalerhoehung-holding", neueZahlenVollenWert: "ja", gruenderVerkauftRechteOderAnteile: "ja" }],
+    ["unschaedlich", { art: "kapitalerhoehung-aus-ruecklagen" }],
+    ["vorher-klaeren", { art: "anderer-schritt", text: "Optionen für das Team" }],
     ["unschaedlich", runde],
     ["vorher-klaeren", { ...runde, neueZahlenVollenWert: "nein" }],
     ["vorher-klaeren", { ...runde, holdingVerkauftRechteOderAnteile: "unklar" }],
@@ -195,9 +205,9 @@ test("Buchwert: Mehrheit, Antrag, neue Anteile und Gegenleistung an der Grenze",
   assert.equal(ergebnis({ schlussbilanzAbgegeben: "unklar" }), "offen");
   const grenze = (anschaffungskosten: string, sonstigeGegenleistung: string) => ergebnis({ anschaffungskosten, sonstigeGegenleistung, gemeinerWert: "9000000,00" });
   // Buchwert 28.000: Grenze ist der Buchwert. 1.000.000: 500.000. 4.000.000: 25 % = 1.000.000.
-  assert.deepEqual([grenze("28000,00", "28000,00"), grenze("28000,00", "28000,01")], ["moeglich", "nicht-moeglich"]);
-  assert.deepEqual([grenze("1000000,00", "500000,00"), grenze("1000000,00", "500000,01")], ["moeglich", "nicht-moeglich"]);
-  assert.deepEqual([grenze("4000000,00", "1000000,00"), grenze("4000000,00", "1000000,01")], ["moeglich", "nicht-moeglich"]);
+  assert.deepEqual([grenze("28000,00", "28000,00"), grenze("28000,00", "28000,01")], ["moeglich", "nur-zum-teil"]);
+  assert.deepEqual([grenze("1000000,00", "500000,00"), grenze("1000000,00", "500000,01")], ["moeglich", "nur-zum-teil"]);
+  assert.deepEqual([grenze("4000000,00", "1000000,00"), grenze("4000000,00", "1000000,01")], ["moeglich", "nur-zum-teil"]);
   assert.deepEqual([ergebnis({ gemeinerWert: "28000,00" }), ergebnis({ gemeinerWert: "27999,99" })], ["moeglich", "nicht-moeglich"]);
   assert.equal(ergebnis({ gemeinerWert: null }), "moeglich");
 });
@@ -206,6 +216,9 @@ test("Ohne Buchwert keine Fristen und keine Rechnung", () => {
   const t = rechne({ neueAnteile: "nein" }, { schritte: [verkauf("2028-01-10")] });
   assert.deepEqual([t.sperrfrist, t.jahre, t.nachweise, t.schritte, t.schreiben, t.werte], [null, [], [], [], null, null]);
   assert.match(t.hinweise.join(" "), /schon im Jahr der Einbringung zu versteuern/);
+  // Vielleicht hat die Holding trotzdem den Buchwert angesetzt: Nachweise vorsichtshalber weiter, mit der nächsten Frist
+  assert.match(t.hinweise.join(" "), /vorsichtshalber weiter[\s\S]*01\.03\.2027[\s\S]*31\.05\.2027/);
+  assert.doesNotMatch(t.hinweise.join(" "), /Sperrfrist gibt es dafür nicht/);
 });
 
 test("Schreiben: offene Stichtage, und keine Vorlage, wenn sie nicht stimmt", () => {
@@ -239,13 +252,133 @@ test("Fehlende und widersprüchliche Angaben brechen ab", () => {
   bricht(() => rechne({}, { nachweise: [n("2027-03-01", "2027-04-01"), n("2027-03-01", "2027-04-02")] }, "2027-07-01"), /mehrfach/);
   bricht(() => rechne({}, { schritte: [verkauf("2026-02-28")] }), /vor der Einbringung/);
   bricht(() => rechne({}, { schritte: [verkauf("2028-01-10", "15000,00"), verkauf("2029-01-10", "5000,01")] }), /zusammen/);
-  bricht(() => rechne({}, { schritte: [{ art: "spaltung", am: "2028-01-10" }] }), /spaltung/);
+  bricht(() => rechne({}, { schritte: [{ art: "gibt-es-nicht", am: "2028-01-10" }] }), /gibt-es-nicht/);
   bricht(() => rechne({}, { schritte: [{ ...verkauf("2028-01-10"), preis: "1,00" }] }), /preis/);
   for (const frage of Object.keys(TAUSCH_AUSSCHLUESSE)) {
     const ausschluss = JSON.parse(datei()).ausschluss;
     bricht(() => rechne({}, { ausschluss: { ...ausschluss, [frage]: true } }), /Nicht unterstützt/);
     bricht(() => rechne({}, { ausschluss: { ...ausschluss, [frage]: undefined } }), new RegExp(frage));
   }
+});
+
+test("Zu hohe Gegenleistung: Zwischenwert, Sperrfrist und Nachweise bleiben", () => {
+  const t = rechne({ sonstigeGegenleistung: "60000,00" });
+  assert.equal(t.buchwert.ergebnis, "nur-zum-teil");
+  // Über der Grenze: 60.000 − 28.000 = 32.000. Anteiliger Buchwert: 28.000 × 138.000 / 170.000 = 22.729,41.
+  // 22.729,41 + 32.000 = 54.729,41, mindestens aber die Gegenleistung: 60.000. Sofort: 32.000, nach Kosten 30.000, davon 60 %.
+  assert.deepEqual(t.zwischenwert, {
+    gegenleistungCent: 6_000_000, erlaubtCent: 2_800_000, uebersteigendCent: 3_200_000, buchwertanteilCent: 2_272_941, ansatzCent: 6_000_000,
+    sofortVorKostenCent: 3_200_000, sofortNachKostenCent: 3_000_000, sofortSteuerpflichtigVorKostenCent: 1_920_000, sofortSteuerpflichtigNachKostenCent: 1_800_000,
+  });
+  // Rest: 170.000 − 2.000 − 60.000 = 108.000
+  assert.deepEqual([t.werte?.vorAbbauCent, t.jahre[0]?.gewinn?.gewinnCent, t.jahre[6]?.gewinn?.gewinnCent], [10_800_000, 10_800_000, 1_542_857]);
+  assert.deepEqual([t.sperrfrist?.ende, t.nachweise.length, t.naechste?.frist], ["2033-03-01", 7, "2027-05-31"]);
+  assert.ok(t.schreiben && !t.schreiben.brief.includes("zum Buchwert"));
+  assert.ok(rechne().schreiben?.brief.includes("zum Buchwert"));
+
+  // Ein Cent zu viel: 28.000 × 169.999,99 / 170.000 = 28.000,00 gerundet, plus 0,01
+  const knapp = rechne({ sonstigeGegenleistung: "28000,01" });
+  assert.deepEqual([knapp.zwischenwert?.ansatzCent, knapp.werte?.vorAbbauCent, knapp.nachweise.length], [2_800_001, 13_999_999, 7]);
+});
+
+test("Zwischenwert: Beispiel aus dem Erlass Rn. 20.19a mit Abwandlung", () => {
+  const z = (anschaffungskosten: string) => rechne({ anschaffungskosten, sonstigeGegenleistung: "1000000,00", gemeinerWert: "5000000,00", kosten: "0,00" }).zwischenwert;
+  // 25 % von 3 Mio. = 750.000, darüber 250.000. 95 % × 3.000.000 + 250.000 = 3.100.000
+  assert.deepEqual([z("3000000,00")?.uebersteigendCent, z("3000000,00")?.ansatzCent, z("3000000,00")?.sofortVorKostenCent], [25_000_000, 310_000_000, 10_000_000]);
+  // 82 % × 100.000 + 900.000 = 982.000, mindestens die Gegenleistung: 1.000.000
+  assert.deepEqual([z("100000,00")?.buchwertanteilCent, z("100000,00")?.ansatzCent, z("100000,00")?.sofortVorKostenCent], [8_200_000, 100_000_000, 90_000_000]);
+});
+
+test("Zu hohe Gegenleistung ohne Wert, mit fehlendem Antrag und über dem Wert", () => {
+  const zuViel = { sonstigeGegenleistung: "60000,00" };
+  const ohneWert = rechne({ ...zuViel, gemeinerWert: null });
+  assert.deepEqual([ohneWert.zwischenwert, ohneWert.werte, ohneWert.nachweise.length], [null, null, 7]);
+  const offen = rechne({ ...zuViel, antragGestellt: null, schlussbilanzAbgegeben: null });
+  assert.deepEqual([offen.buchwert.ergebnis, offen.zwischenwert?.ansatzCent, offen.nachweise.length], ["offen", 6_000_000, 7]);
+  assert.equal(rechne({ ...zuViel, neueAnteile: "nein" }).buchwert.ergebnis, "nicht-moeglich");
+  for (const sonstigeGegenleistung of ["170000,00", "200000,00"]) {
+    const t = rechne({ sonstigeGegenleistung });
+    assert.deepEqual([t.zwischenwert, t.werte, t.nachweise.length], [null, null, 7]);
+    assert.match(t.hinweise.join(" "), /mindestens so hoch wie der Wert/);
+  }
+});
+
+test("Verspäteter Nachweis: Folgen und Spanne, solange das Finanzamt nicht entschieden hat", () => {
+  const n = (stichtag: string, eingegangen: string, rest: Felder = {}) => ({ stichtag, eingegangen, beleg: null, ...rest });
+  // Frist 31.05.2027, angekommen am 01.08.2027: Vielleicht zählt er, sonst Verkauf am 02.03.2026 mit vollen 140.000 €.
+  const nur = rechne({}, { nachweise: [n("2027-03-01", "2027-08-01")] }, "2027-09-01").versaeumnis;
+  assert.deepEqual([nur?.sicher, nur?.gewinn, nur?.steuerpflichtig], [false, { von: 0, bis: 14_000_000 }, { von: 0, bis: 8_400_000 }]);
+  assert.deepEqual(nur?.faelle.map((f) => [f.nr, f.stand, f.veraeussertAm]), [[1, "verspaetet", "2026-03-02"]]);
+  assert.match(nur?.nochMoeglich.join(" ") ?? "", /Hol dir jetzt Hilfe[\s\S]*§ 110 AO[\s\S]*Einspruch/);
+
+  // Der erste zu spät, der zweite fehlt: 6/7 = 120.000 €, wenn der erste zählt, sonst 140.000 €
+  const beide = rechne({}, { nachweise: [n("2027-03-01", "2027-08-01")] }, "2028-06-01").versaeumnis;
+  assert.deepEqual([beide?.sicher, beide?.gewinn, beide?.steuerpflichtig], [true, { von: 12_000_000, bis: 14_000_000 }, { von: 7_200_000, bis: 8_400_000 }]);
+  assert.deepEqual(beide?.faelle.map((f) => [f.nr, f.stand]), [[1, "verspaetet"], [2, "fehlt"]]);
+
+  // Der erste fehlt: Was danach zu spät kam, ändert nichts mehr.
+  assert.deepEqual(rechne({}, { nachweise: [n("2028-03-01", "2028-06-02")] }, "2028-07-01").versaeumnis?.faelle.map((f) => f.nr), [1]);
+
+  const mit = (vomFinanzamtBeruecksichtigt: string) => rechne({}, { nachweise: [n("2027-03-01", "2027-08-01", { vomFinanzamtBeruecksichtigt })] }, "2027-09-01");
+  assert.deepEqual([mit("ja").versaeumnis, mit("ja").nachweise[0]?.stand], [null, "anerkannt"]);
+  assert.deepEqual([mit("nein").versaeumnis?.sicher, mit("nein").versaeumnis?.gewinn], [true, { von: 14_000_000, bis: 14_000_000 }]);
+  assert.equal(mit("unklar").versaeumnis?.sicher, false);
+  bricht(() => rechne({}, { nachweise: [n("2027-03-01", "2027-05-31", { vomFinanzamtBeruecksichtigt: "ja" })] }, "2027-09-01"), /nur bei Nachweisen, die nach der Frist/);
+});
+
+test("Prüffall: Übergang 02.03.2024, erster Nachweis zu spät, zweiter fehlt", () => {
+  const d = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../beispiel/anteilstausch-2026.json"), "utf8"));
+  Object.assign(d.einbringung, { vertrag: "2024-02-16", uebergang: "2024-03-02", antragGestellt: "2024-06-10" });
+  Object.assign(d, { nachweise: [{ stichtag: "2025-03-02", eingegangen: "2025-07-01", beleg: null }], schritte: [] });
+  const v = berechneAnteilstausch(JSON.stringify(d), "2026-12-31").versaeumnis;
+  assert.deepEqual([v?.gewinn, v?.steuerpflichtig], [{ von: 60_000_000, bis: 70_000_000 }, { von: 36_000_000, bis: 42_000_000 }]);
+  assert.deepEqual(v?.faelle.map((f) => f.veraeussertAm), ["2024-03-03", "2025-03-03"]);
+});
+
+test("Verkaufte Anteile zählen beim fehlenden Nachweis und bei späteren Schritten nicht noch einmal", () => {
+  // 5.000 von 20.000 im ersten Jahr verkauft. Der Rest: 3/4 von 140.000 = 105.000 €
+  const teil = rechne({}, { schritte: [verkauf("2026-10-01", "5000,00")] }, "2027-06-01");
+  assert.deepEqual([teil.nachweise[0]?.stand, teil.versaeumnis?.gewinn?.bis], ["fehlt", 10_500_000]);
+  // Danach Auflösung im dritten Jahr: 105.000 × 5/7 = 75.000 €
+  const danach = rechne({}, { schritte: [verkauf("2026-10-01", "5000,00"), { art: "liquidation", am: "2028-06-01", wer: "gesellschaft" }] });
+  assert.deepEqual(danach.schritte.map((s) => s.gewinn?.gewinnCent), [3_500_000, 7_500_000]);
+  // Alles verkauft: kein Nachweis fehlt mehr, aber zu klären bleibt er.
+  const alles = rechne({}, { schritte: [verkauf("2026-10-01")] }, "2027-06-01");
+  assert.deepEqual([alles.versaeumnis, [...new Set(alles.nachweise.map((n) => n.stand))], alles.naechste?.stichtag], [null, ["abgegeben"], "2028-03-01"]);
+  assert.match(alles.hinweise.join(" "), /an wen und wie sie übertragen wurden/);
+  // Ein nur geplanter Verkauf ändert an den Nachweisen nichts.
+  assert.equal(rechne({}, { schritte: [verkauf("2028-10-01")] }, "2027-06-01").nachweise[0]?.stand, "fehlt");
+});
+
+test("Schenkung und Erbfall: Die Steuer trifft weiter den Gründer oder seine Erben", () => {
+  const folgen = (art: string, an = "person-inland") => { const p = schritt({ art, am: "2028-01-01", an }); return [p.folgen.join(" "), p.quellen.map((q) => q.text).join(" ")].join(" "); };
+  for (const an of ["person-inland", "person-ausland", "unklar"]) assert.match(folgen("schenkung-holding", an), /den ursprünglichen Gründer, nicht den Beschenkten[\s\S]*Vertrag[\s\S]*X R 8\/24/);
+  assert.match(folgen("erbfall"), /zahlen die Erben des Gründers[\s\S]*Vermächtnis[\s\S]*X R 8\/24/);
+});
+
+test("Vorher klären: Obergrenze, wenn ein Einbringungsgewinn II droht", () => {
+  const h = (s: Felder) => schritt({ am: "2028-01-10", ...s }).hoechstens?.gewinnCent;
+  // Nach einem vollen Jahr 6/7 von 140.000 €
+  for (const s of [{ art: "loeschung", wer: "gesellschaft" }, { art: "insolvenz", wer: "gesellschaft", verfahren: "mangels-masse-abgelehnt" }, { art: "insolvenz", wer: "holding", verfahren: "eroeffnet" }, { art: "spaltung", wer: "holding" }, { art: "verpfaendung", wer: "gesellschaft" }, { art: "liquidation", wer: "holding" }, { art: "anderer-schritt", text: "Etwas Neues" }]) {
+    assert.equal(h(s), 12_000_000, JSON.stringify(s));
+  }
+  assert.equal(h({ art: "darlehensverzicht", wer: "gesellschaft" }), undefined);
+  assert.equal(h({ art: "verkauf-gesellschaft", nennbetrag: "100,00" }), undefined);
+  assert.equal(schritt({ art: "anderer-schritt", am: "2028-01-10", text: "Optionen für das Team" }).titel, "Optionen für das Team");
+  assert.equal(schritt({ art: "loeschung", am: "2028-01-10", wer: "gesellschaft" }, { gemeinerWert: null }).hoechstens, null);
+});
+
+test("Einlagekonto: Nur der Teil für die eingebrachten Anteile zählt", () => {
+  const zahlung = (rest: Felder) => ({ art: "einlagenrueckgewaehr", am: "2026-12-01", betrag: "98000,00", nennbetragHolding: "20000,00", buchwertVorher: "28000,00", ...rest });
+  // Alles eingebracht: 98.000 − 28.000 = 70.000. Zur Hälfte: 49.000 − 28.000 = 21.000, im ersten Jahr ohne Abbau.
+  assert.equal(schritt(zahlung({})).gewinn?.gewinnCent, 7_000_000);
+  const haelfte = schritt(zahlung({ nennbetragHolding: "40000,00" }));
+  assert.deepEqual([haelfte.gewinn?.gewinnCent, haelfte.hoechstens?.gewinnCent], [2_100_000, 4_900_000]);
+  // Auf die eingebrachten entfallen genau 28.000: nach dem Erlass kein Gewinn
+  assert.deepEqual([schritt(zahlung({ nennbetragHolding: "70000,00" })).urteil, schritt(zahlung({ nennbetragHolding: "70000,00" })).hoechstens?.gewinnCent], ["vorher-klaeren", 2_800_000]);
+  bricht(() => schritt(zahlung({ nennbetragHolding: "19999,99" })), /kann nicht kleiner sein/);
+  bricht(() => rechne({}, { schritte: [verkauf("2026-10-01"), zahlung({})] }), /keine eingebrachten Anteile mehr/);
+  bricht(() => rechne({}, { schritte: [{ art: "kapitalerhoehung-aus-ruecklagen", am: "2027-01-10" }, verkauf("2028-01-10")] }), /Kapitalerhöhung aus Rücklagen/);
 });
 
 test("Ein Jahr ohne geprüftes Recht: neuestes Recht mit Hinweis", () => {
