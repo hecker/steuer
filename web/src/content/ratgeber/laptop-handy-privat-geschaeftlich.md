@@ -41,11 +41,11 @@ quellen:
 
 ## Zuerst den Anteil bestimmen
 
-Schreib drei Monate lang auf, wofür du das Gerät nutzt, zum Beispiel in Stunden pro Tag. Das verlangen die [Lohnsteuer-Richtlinien](https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-9/r-9-1.html) von Arbeitnehmern beim Telefon. Für Selbstständige ist keine Dauer festgelegt. Beim Handy hilft die Bildschirmzeit je App. Heb die Notiz mit der Rechnung auf.
+Schreib drei Monate lang auf, wofür du das Gerät nutzt, zum Beispiel in Stunden pro Tag. Drei Monate reichen laut [Lohnsteuer-Richtlinien](https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-9/r-9-1.html) Arbeitnehmern als Nachweis beim Telefon. Für Selbstständige ist keine Dauer festgelegt. Beim Handy hilft die Bildschirmzeit je App. Heb die Notiz mit der Rechnung auf.
 
 Eine amtliche Pauschale für Selbstständige haben wir nicht gefunden, auch nicht „50 zu 50“. Die 20 % vom Telefon gelten nur für Arbeitnehmer.
 
-## Gehört das Gerät zum Betrieb
+## Gehört das Gerät zum Betrieb?
 
 | Geschäftliche Nutzung | Folge für die EÜR |
 | --- | --- |
@@ -75,11 +75,11 @@ Als Kleinunternehmerin rechnet sie mit dem vollen Preis von 2.142 Euro. Davon k
 
 ## Handy und Vertrag
 
-**Beim Gerät** gilt die Ein-Jahres-Regel nicht, sie nennt nur Computer. Bis 800 Euro netto setzt du es [sofort ganz](https://www.gesetze-im-internet.de/estg/__6.html) in Zeile 37 ab, wenn es zum Betrieb gehört. Darüber verteilst du den Preis nach der [amtlichen Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile) auf fünf Jahre, im ersten Jahr nur [ab dem Kaufmonat](https://www.gesetze-im-internet.de/estg/__7.html). Bei 1.200 Euro netto und Kauf im Oktober sind das für 2026 drei von 60 Monaten, also 60 Euro. Für Käufe bis Ende 2027 sind auch fallende Beträge erlaubt. Die private Nutzung kommt wie beim Laptop in Zeile 21.
+**Beim Gerät** gilt die Ein-Jahres-Regel nicht, sie nennt nur Computer. Bis 800 Euro netto setzt du es [sofort ganz](https://www.gesetze-im-internet.de/estg/__6.html) in Zeile 37 ab, wenn es zum Betrieb gehört. Darüber verteilst du den Preis nach der [amtlichen Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile) auf fünf Jahre, im ersten Jahr nur [ab dem Kaufmonat](https://www.gesetze-im-internet.de/estg/__7.html). Bei 1.200 Euro netto und Kauf im Oktober sind das für 2026 drei von 60 Monaten, also 60 Euro. Für Käufe bis Ende 2027 darfst du auch am Anfang mehr und später weniger abschreiben. Die private Nutzung kommt wie beim Laptop in Zeile 21.
 
 **Beim Vertrag** trägst du [nur den geschäftlichen Teil](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile) ein. Bei 30 Euro plus 5,70 Euro Umsatzsteuer im Monat und 60 % sind das im Jahr 216 Euro in Zeile 44 und 41,04 Euro Vorsteuer. Der Internetanschluss zu Hause geht genauso.
 
-## Vorsteuer: anteilig ist der einfache Weg
+## Vorsteuer anteilig abziehen
 
 Unter [10 % geschäftlicher Nutzung](https://www.gesetze-im-internet.de/ustg_1980/__15.html) gibt es keine Vorsteuer.
 

@@ -62,7 +62,7 @@ Das Bundesfinanzministerium erlaubt das ausdrücklich, auch [mit dem Smartphone]
 
 Schreib außerdem kurz auf, wie du vorgehst (Rz. 136), zum Beispiel so:
 
-> Ich fotografiere Papierbelege am Tag, an dem ich sie bekomme, mit dem Handy. Ich prüfe, ob alles lesbar und vollständig ist. Die Bilder speichere ich in [Programm], nach Monaten sortiert. Dort bleiben alte Fassungen und gelöschte Dateien acht Jahre erhalten. Einmal in der Woche sichere ich alles auf [Ort]. Danach werfe ich das Papier weg. Gilt ab [Datum].
+> Ich fotografiere Papierbelege am Tag, an dem ich sie bekomme, mit dem Handy. Ich prüfe, ob alles lesbar und vollständig ist. Die Bilder speichere ich in [Programm], nach Monaten sortiert. Dort bleiben alte Fassungen und gelöschte Dateien acht Jahre erhalten, bei Aufzeichnungen zehn. Einmal in der Woche sichere ich alles auf [Ort]. Danach werfe ich das Papier weg. Gilt ab [Datum].
 
 Das ist unser Vorschlag, kein amtliches Muster. Schreib nur hinein, was du wirklich tust.
 
