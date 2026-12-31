@@ -47,7 +47,12 @@ import { feste, website } from '../lib/seiten'
         <dt>Einrichten</dt>
         <dd>
           Du brauchst einen KI-Agenten, der Dateien auf deinem Rechner lesen darf. Getestet sind Claude Code, Grok und
-          Antigravity, für die Holding nur Claude Code.{config.githubSichtbar && ' Die Anleitung steht auf GitHub.'}
+          Antigravity, für die Holding nur Claude Code.
+          {
+            config.githubSichtbar && (
+              <a href={`${config.githubUrl}#installation`}>Die Anleitung steht auf GitHub.</a>
+            )
+          }
         </dd>
       </div>
       <div>
