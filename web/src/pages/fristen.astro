@@ -1,5 +1,7 @@
 ---
 import Abschnitt from '../components/Abschnitt.astro'
+import Daten from '../components/Daten.astro'
+import Inhalt from '../components/Inhalt.astro'
 import Seite from '../layouts/Seite.astro'
 import {
   datum,
@@ -10,12 +12,28 @@ import {
   voranmeldungen,
   zusammenfassendeMeldung,
 } from '../lib/fristen'
-import { feste } from '../lib/seiten'
+import { adresse, feste, website } from '../lib/seiten'
 
+const { titel, beschreibung, name, pfad, geaendert } = feste.fristen
+const punkte = [
+  { titel: 'Umsatzsteuer-Voranmeldung', id: 'voranmeldung' },
+  { titel: 'Vorauszahlungen', id: 'vorauszahlungen' },
+  { titel: 'Steuererklärungen für 2026', id: 'steuererklaerungen' },
+  { titel: 'Jahresabschluss 2026 von UG und GmbH', id: 'jahresabschluss' },
+  { titel: 'Zusammenfassende Meldung', id: 'zusammenfassende-meldung' },
+  { titel: 'E-Rechnung', id: 'e-rechnung' },
+]
 const sondervorauszahlung = voranmeldungen[1]!.frist
 ---
 
-<Seite titel={feste.fristen.titel} beschreibung={feste.fristen.beschreibung} vorschau="fristen">
+<Seite titel={titel} beschreibung={beschreibung} vorschau="fristen">
+  <Daten
+    slot="head"
+    graph={[
+      { '@type': 'WebPage', '@id': adresse(pfad), url: adresse(pfad), name, description: beschreibung, inLanguage: 'de', dateModified: geaendert, isPartOf: website },
+    ]}
+  />
+
   <div class="titel">
     <h1>Steuerfristen 2027</h1>
     <p>
@@ -27,9 +45,10 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
       <a href={quellen.steuerkalender}>Steuerkalender des Freistaats Sachsen</a>. Steht in deinem Bescheid ein anderer Termin,
       gilt der Bescheid.
     </p>
+    <Inhalt punkte={punkte} />
   </div>
 
-  <Abschnitt titel="Umsatzsteuer-Voranmeldung">
+  <Abschnitt titel="Umsatzsteuer-Voranmeldung" id="voranmeldung">
     <p>Abgeben und bezahlen bis zum selben Tag.</p>
     <table>
       <thead>
@@ -98,7 +117,7 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
     </p>
   </Abschnitt>
 
-  <Abschnitt titel="Vorauszahlungen">
+  <Abschnitt titel="Vorauszahlungen" id="vorauszahlungen">
     <p>Nur wenn sie in einem Bescheid festgesetzt sind.</p>
     <dl class="paare">
       <div>
@@ -136,7 +155,7 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
     </p>
   </Abschnitt>
 
-  <Abschnitt titel="Steuererklärungen für 2026">
+  <Abschnitt titel="Steuererklärungen für 2026" id="steuererklaerungen">
     <dl class="paare">
       <div>
         <dt><time datetime={jahreserklaerungen}>{datum(jahreserklaerungen)}</time></dt>
@@ -149,7 +168,7 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
     <p class="leise"><a href={quellen.ao149}>§&nbsp;149 AO</a></p>
   </Abschnitt>
 
-  <Abschnitt titel="Jahresabschluss 2026 von UG und GmbH">
+  <Abschnitt titel="Jahresabschluss 2026 von UG und GmbH" id="jahresabschluss">
     <dl class="paare">
       <div>
         <dt><time datetime="2027-06-30">{datum('2027-06-30')}</time></dt>
@@ -175,7 +194,7 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
     </p>
   </Abschnitt>
 
-  <Abschnitt titel="Zusammenfassende Meldung">
+  <Abschnitt titel="Zusammenfassende Meldung" id="zusammenfassende-meldung">
     <p>
       Nur wenn du im abgelaufenen Quartal Dienstleistungen an Firmen in anderen EU-Ländern verkauft hast und dein Kunde dort die
       Steuer schuldet.
@@ -193,7 +212,7 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
     <p class="leise"><a href={quellen.ustg18a}>§&nbsp;18a UStG</a></p>
   </Abschnitt>
 
-  <Abschnitt titel="E-Rechnung">
+  <Abschnitt titel="E-Rechnung" id="e-rechnung">
     <p>
       Für Rechnungen an andere Unternehmen in Deutschland. Hattest du 2026 mehr als 800.000 Euro Umsatz, ist sie für Leistungen ab
       dem 1. Januar 2027 Pflicht. Bei weniger Umsatz sind Papier und, wenn der Empfänger zustimmt, PDF noch bis zum 31. Dezember

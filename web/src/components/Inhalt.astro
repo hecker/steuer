@@ -1,0 +1,20 @@
+---
+interface Props {
+  punkte: { titel: string; id: string }[]
+}
+---
+
+<nav aria-label="Auf dieser Seite">
+  <details class="uebersicht">
+    <summary>Auf dieser Seite</summary>
+    <ul class="punkte">
+      {
+        Astro.props.punkte.map(({ titel, id }) => (
+          <li>
+            <a href={`#${id}`}>{titel}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+</nav>
