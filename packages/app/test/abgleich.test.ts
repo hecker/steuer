@@ -1,0 +1,111 @@
+/** Jede Zahl der App muss die Zahl aus der Ausgabe des Kommandozeilenwerkzeugs sein. */
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { alleSeiten, starte, wurzel } from "./hilfe.ts";
+
+const BEISPIELE = join(wurzel, "beispiel");
+type Felder = Map<string, number>;
+type Position = { kennzahl: string; schluessel: string; betragCent: number; steuerCent: number | null; summeAnteileCent: number; anteile: { id: string; betragCent: number }[] };
+
+function cli(...args: string[]) {
+  const { stdout, status } = spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args, "--json"], { encoding: "utf8", cwd: wurzel });
+  assert.equal(status, 0, args.join(" "));
+  return JSON.parse(stdout);
+}
+
+const cent = (text: string): number => Number(text.replace(",", ""));
+
+function position(felder: Felder, name: string, p: Position): void {
+  felder.set(name, p.betragCent);
+  if (typeof p.steuerCent === "number") felder.set(`${name}.steuer`, p.steuerCent);
+  felder.set(`${name}.summeAnteileCent`, p.summeAnteileCent);
+  for (const a of p.anteile) felder.set(`${name}.anteil.${a.id}`, a.betragCent);
+}
+
+/** Alles, was die Befehle und die Buchungsdatei zu dieser Firma hergeben */
+function erwartet(pfad: string): Felder {
+  const felder: Felder = new Map();
+  const voll = join(BEISPIELE, pfad);
+  const roh = JSON.parse(readFileSync(voll, "utf8"));
+  if (roh.format.startsWith("steuern-holding")) {
+    const h = cli("holding", voll);
+    felder.set("holding.jahresergebnisCent", h.jahresergebnisCent).set("holding.bilanz.summeCent", h.bilanz.summeCent);
+    for (const [name, liste] of [["aktiva", h.bilanz.aktiva], ["passiva", h.bilanz.passiva], ["guv", h.guv]]) for (const p of liste) felder.set(`holding.${name}.${p.posten}`, p.betragCent);
+    for (const steuer of ["koerperschaftsteuer", "gewerbesteuer"]) for (const [k, v] of Object.entries(h[steuer])) felder.set(`holding.${steuer}.${k}`, v as number).set(`holding.${steuer}.-${k}`, 0 - (v as number));
+    for (const v of h.umsatzsteuer.voranmeldungen) felder.set(`holding.umsatzsteuer.Umsatzsteuer-Voranmeldung ${v.zeitraum}`, v.zahlungCent);
+    return felder;
+  }
+  for (const q of [1, 2, 3, 4]) {
+    const zeitraum = `${roh.jahr}-Q${q}`;
+    const v = cli("ustva", voll, "--zeitraum", zeitraum);
+    for (const f of ["vorauszahlungCent", "umsatzsteuerCent", "vorsteuerCent"]) felder.set(`ustva.${zeitraum}.${f}`, v[f]);
+    for (const p of v.positionen) position(felder, `ustva.${zeitraum}.${p.kennzahl}`, p);
+  }
+  const e = cli("euer", voll);
+  felder.set("euer.gewinnCent", e.gewinnCent);
+  for (const p of [...e.einnahmen, ...e.ausgaben, ...e.nachrichtlich, ...e.aveuer, e.summeEinnahmen, e.summeAusgaben]) position(felder, `euer.${p.schluessel}`, p);
+  for (const a of e.anlageverzeichnis) for (const f of ["anschaffungskostenCent", "afaCent", "buchwertEndeCent"]) felder.set(`anlage.${a.id}.${f}`, a[f]);
+  for (const g of e.gemischteGeraete) for (const f of ["aufwandCent", "privatCent", "umsatzsteuerPrivatCent"]) felder.set(`gemischt.${g.id}.${f}`, g[f]);
+  for (const b of roh.buchungen) {
+    if (b.netto ?? b.betrag) felder.set(`buchung.${b.id}.betrag`, cent(b.netto ?? b.betrag));
+    if (b.steuer) felder.set(`buchung.${b.id}.steuer`, cent(b.steuer));
+    if (b.zahlbetrag) felder.set(`buchung.${b.id}.zahlbetrag`, cent(b.zahlbetrag));
+    if (b.zahlungsdatum === null) felder.set(`offen.${b.id}`, cent(b.netto) + cent(b.steuer ?? "0,00"));
+    if (b.art === "umsatzsteuer") felder.set(`gebucht.${b.fuer}`, (felder.get(`gebucht.${b.fuer}`) ?? 0) + (b.richtung === "gezahlt" ? 1 : -1) * cent(b.betrag));
+  }
+  return felder;
+}
+
+/** "1.234,56 €", "-1234,56" oder "3500" (volle Euro) in Cent */
+const alsCent = (text: string): number => (text.includes(",") ? Number(text.replace(/[^\d-]/g, "")) : Number(text) * 100);
+
+test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", async (t) => {
+  const app = await starte(t, BEISPIELE);
+  const seiten = await alleSeiten(app);
+  const soll = new Map<string, Felder>();
+  let verglichen = 0;
+  for (const [pfad, text] of seiten) {
+    const datei = new URL(pfad, "http://x").searchParams.get("datei");
+    // Der Browser zeigt nur, was in <data> steht. Außerhalb darf kein Betrag stehen, außer in Texten aus dem Rechenkern und den Dateien.
+    const ohne = text.replace(/<data [^>]*>[^<]*<\/data>/g, "").replace(/<(div|span) data-fremd>[\s\S]*?<\/\1>/g, "").replace(/<(a|p) [^>]*data-fremd>[\s\S]*?<\/\1>/g, "");
+    assert.doesNotMatch(ohne, /€|\d,\d\d/, pfad);
+    if (datei === null) continue;
+    const felder = soll.get(datei) ?? erwartet(datei);
+    soll.set(datei, felder);
+    for (const [, wert = "", feld = "", sichtbar = ""] of text.matchAll(/<data value="([^"]*)" data-feld="([^"]*)">([^<]*)<\/data>/g)) {
+      assert.ok(felder.has(feld), `${pfad}: ${feld} fehlt in der Ausgabe der Befehle`);
+      assert.equal(Number(wert), felder.get(feld), `${pfad}: ${feld}`);
+      assert.equal(Math.abs(alsCent(sichtbar)), Math.abs(Number(wert)), `${pfad}: ${feld} sichtbar`);
+      verglichen++;
+    }
+  }
+  assert.equal(soll.size, 6);
+  assert.ok(verglichen > 400, String(verglichen));
+});
+
+/** Von Hand gerechnet, siehe beispiel/README.md */
+test("Beispielordner: von Hand gerechnete Ergebnisse", async (t) => {
+  const app = await starte(t, join(BEISPIELE, "steuerordner"));
+  const { text } = await app.seite("/");
+  for (const s of ["77,00 €</data> erstattet", "713,30 €</data> gezahlt", "476,92 €</data> zahlen", ">13.071,00 €<", ">4.885,98 €<", ">8.185,02 €<", "noch 7 Tage"]) assert.ok(text.includes(s), s);
+});
+
+test("Gemischt genutzte Geräte: Privatanteil und Umsatzsteuer darauf mit Herkunft", async (t) => {
+  const app = await starte(t, BEISPIELE);
+  const zeigt = async (pfad: string, ...muster: RegExp[]) => {
+    const { text } = await app.seite(pfad);
+    const glatt = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+    for (const m of muster) assert.match(glatt, m, pfad);
+  };
+  const datei = "datei=gemischt-2026.json";
+  // 5.000 + 2 Monate zu 8 €; 40 % von 1.200 € auf 60 Monate
+  await zeigt(`/umsatzsteuer?${datei}&zeitraum=2026-Q1`, /Zu zahlen 668,04 €/, / 81 .*? 5016 .*?Laptop Private Nutzung, zählt wie ein Umsatz 16,00 €/, /für die private Nutzung von Laptop \./);
+  await zeigt(`/umsatzsteuer?${datei}&zeitraum=2026-Q2`, / 81 .*? 24 .*?Laptop Private Nutzung, zählt wie ein Umsatz 24,00 €/);
+  await zeigt(`/gewinn?${datei}`, /Gewinn 4\.889,73 €/, / 140 .*? 966,72 €.*?Laptop Umsatzsteuer auf die private Nutzung 16,72 €/, / 108 .*? 480,00 €.*?Laptop Private Nutzung 480,00 €/,
+    / 122 .*? 496,72 €.*?Laptop Private Nutzung mit Umsatzsteuer 496,72 €/, / 183 .*? 51,99 €.*?Handy Betrieblicher Teil der Abschreibung 51,99 €/, /Laptop Betrieblich 60 %, das Gerät gehört zum Betrieb/);
+  await zeigt(`/buchung?${datei}&id=a01`, /Nutzung 60 % betrieblich, 40 % privat/);
+  await zeigt(`/buchung?${datei}&id=k01`, /Nutzung 50 % betrieblich, 50 % privat/);
+});

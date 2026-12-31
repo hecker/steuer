@@ -8,6 +8,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `atelier-2026.json` | dasselbe Atelier, erstes Quartal 2026 |
 | `gemischt-2026.json` | Texterin mit Laptop, Handy und Handyvertrag, die auch privat genutzt werden |
 | `kleinunternehmer-2026.json` | Yogalehrerin als Kleinunternehmerin mit einem Software-Abo aus Irland |
+| `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -36,3 +37,11 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Voranmeldung 1. Quartal:** Privat am Laptop 40 % von 1.200 € = 480 €, verteilt auf 60 Monate 8 € je Monat, Februar und März 16 €. Umsatz 5.000 € + 16 € = 5.016 €, davon 19 % = 953,04 €. Vorsteuer 228,00 + 40 % von 133,00 + 50 % von 7,60 = 285,00 €. Zu zahlen: **668,04 €**.
 - **EÜR, Einnahmen:** 5.000,00 + 950,00 + 16,72 (19 % von 11 × 8 €) + 480,00 Privatanteil = 6.446,72 €.
 - **EÜR, Ausgaben:** Laptop 1.200,00, Handy 51,99 (Kosten 779,80 € × 10/60 × 40 %), Vertrag 20,00, Vorsteuer 285,00 = 1.556,99 €. Gewinn: **4.889,73 €**.
+
+**Fotostudio, Voranmeldungen 2026:**
+
+- 1. Quartal: 2.000 € × 19 % = 380,00 €, 800 € × 7 % = 56,00 €, § 13b 240 € × 19 % = 45,60 €. Zusammen 481,60 €. Vorsteuer 114,00 + 399,00 + 45,60 = 558,60 €. Erstattung: **77,00 €**.
+- 2. Quartal: 4.700 € × 19 % = 893,00 €. Vorsteuer 114,00 + 4,90 + 60,80 = 179,70 €. Zu zahlen: **713,30 €**.
+- 3. Quartal: 3.500 € × 19 % = 665,00 €. Vorsteuer 114,00 + 17,08 + 11,40 + 45,60 = 188,08 €. Zu zahlen: **476,92 €**.
+
+**Fotostudio, EÜR 2026 bis September:** Einnahmen 11.000,00 netto + 1.994,00 Umsatzsteuer + 77,00 Erstattung = 13.071,00 €. Ausgaben: Miete 1.800,00, EDV 240,00, Bahn 70,00, Druckerei 320,00, Speicherkarten 89,90, Bewirtung 70 % von 60 = 42,00, Kamera 2.100 / 7 × 10/12 = 250,00, Stativ (GWG) 240,00, Vorsteuer 880,78, Umsatzsteuer 713,30, Homeoffice 40 × 6 = 240,00, zusammen 4.885,98 €. Gewinn: **8.185,02 €**

@@ -1,0 +1,456 @@
+:root {
+  color-scheme: light;
+  --grund: #ffffff;
+  --text: #1b1b1f;
+  --leise: #66666f;
+  --linie: #e6e6ea;
+  --akzent: #3150c8;
+  --warnung: #a33a12;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: min(100% - 3rem, 62rem);
+  margin: 0 auto;
+  background: var(--grund);
+  color: var(--text);
+  font: 400 1.0625rem/1.55 Geist, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2,
+h3,
+dt,
+th {
+  font-size: inherit;
+  font-weight: 500;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.7rem;
+  letter-spacing: -0.01em;
+}
+
+p,
+dd,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: #a4a4ac;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
+  color: var(--akzent);
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+code {
+  font: 0.9em ui-monospace, Menlo, Consolas, monospace;
+}
+
+time,
+data,
+.zahl,
+.kz {
+  font-variant-numeric: tabular-nums;
+}
+
+time,
+data {
+  white-space: nowrap;
+}
+
+.leise,
+.klein {
+  color: var(--leise);
+}
+
+.warnung {
+  color: var(--warnung);
+}
+
+.klein {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sprung {
+  position: absolute;
+  top: -5rem;
+}
+
+.sprung:focus {
+  top: 0.5rem;
+}
+
+.kopf,
+.kopf nav,
+.wahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.kopf {
+  justify-content: space-between;
+  padding-block: 1.25rem;
+}
+
+.kopf a,
+.wahl a {
+  padding-block: 0.4rem;
+  text-decoration: none;
+}
+
+.kopf > a {
+  font-weight: 500;
+}
+
+.kopf nav a,
+.wahl a {
+  color: var(--leise);
+}
+
+.kopf nav a:hover,
+.wahl a:hover {
+  color: var(--akzent);
+}
+
+.kopf nav a[aria-current],
+.wahl a[aria-current] {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+.band {
+  padding-block: 0.6rem;
+  border-block: 1px solid var(--linie);
+  color: var(--leise);
+}
+
+.ort {
+  padding-top: 2rem;
+  color: var(--leise);
+}
+
+.titel {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 42rem;
+  padding-block: 0.6rem 2.25rem;
+}
+
+main > .titel:first-child {
+  padding-top: 2.5rem;
+}
+
+.wahl {
+  padding-bottom: 1.25rem;
+}
+
+section {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 2rem 2.75rem;
+  border-top: 1px solid var(--linie);
+}
+
+.inhalt {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.inhalt > p,
+.punkte {
+  max-width: 40rem;
+}
+
+.gross {
+  font-size: clamp(2rem, 1.6rem + 1.8vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.punkte {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.punkte li::marker {
+  color: var(--leise);
+}
+
+.aufgaben > li,
+.zeilen > li,
+.postenliste > li {
+  border-bottom: 1px solid var(--linie);
+}
+
+.aufgaben > li {
+  display: grid;
+  gap: 0.5rem 2rem;
+  padding-block: 1.1rem;
+}
+
+.inhalt > .aufgaben > li:first-child {
+  padding-top: 0;
+}
+
+.aufgaben h3 a {
+  text-decoration-color: currentColor;
+}
+
+.zeilen > li {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+  padding-block: 0.8rem;
+}
+
+.zeilen > li:first-child {
+  padding-top: 0;
+}
+
+.posten {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr auto;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.8rem;
+}
+
+.posten > * {
+  min-width: 0;
+}
+
+.kz {
+  color: var(--leise);
+  white-space: nowrap;
+}
+
+.posten,
+th {
+  hyphens: auto;
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary:hover {
+  color: var(--akzent);
+}
+
+summary.posten {
+  list-style: none;
+}
+
+summary.posten::-webkit-details-marker {
+  display: none;
+}
+
+summary.posten .kz::after {
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.4em;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-0.2em) rotate(45deg);
+  content: '';
+}
+
+details[open] > summary.posten .kz::after {
+  transform: rotate(225deg);
+}
+
+.posten + table {
+  margin: 0 0 1rem;
+  border-top: 1px solid var(--linie);
+}
+
+@media (min-width: 40rem) {
+  .posten + table {
+    width: calc(100% - 4rem);
+    margin-left: 4rem;
+  }
+}
+
+.ergebnis,
+tfoot th,
+tfoot td {
+  font-weight: 500;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.45;
+}
+
+caption {
+  padding-bottom: 0.5rem;
+  color: var(--leise);
+  text-align: left;
+}
+
+table + table {
+  margin-top: 1.5rem;
+}
+
+th,
+td {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--linie);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  padding-top: 0.6rem;
+  color: var(--leise);
+}
+
+.inhalt > table > thead th {
+  padding-top: 0;
+}
+
+.zahl {
+  text-align: right;
+}
+
+th.zahl,
+td.zahl {
+  padding-left: 1rem;
+}
+
+.summen > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--linie);
+}
+
+.summen dt {
+  font-weight: inherit;
+}
+
+.paare {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.paare dt {
+  color: var(--leise);
+  font-weight: 400;
+}
+
+.fuss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.5rem 3rem;
+  border-top: 1px solid var(--linie);
+  color: var(--leise);
+}
+
+@media (min-width: 40rem) {
+  .aufgaben > li {
+    grid-template-columns: 1fr 13rem;
+  }
+
+  .wann {
+    text-align: right;
+  }
+
+  .paare > div {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1.5rem;
+  }
+
+  .paarweise > li {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 56rem) {
+  section:not(.breit) {
+    grid-template-columns: 1fr 2.4fr;
+    gap: 2rem;
+  }
+}
+
+@media print {
+  .kopf nav,
+  .wahl,
+  .sprung {
+    display: none;
+  }
+}

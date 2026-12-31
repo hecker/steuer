@@ -1,6 +1,6 @@
 # Vom Rechenkern zum lokalen Steuerprogramm
 
-Konzept, Stand 31.12.2026. Gebaut ist davon nichts.
+Konzept, Stand 31.12.2026. Gebaut ist eine erste Fassung von Schritt 1: `pnpm app` zeigt den Steuerordner im Browser. Alles andere ist geplant.
 
 ## Empfehlung
 
@@ -46,6 +46,19 @@ ERiC („ELSTER Rich Client“) ist die C-Bibliothek der Steuerverwaltung. Sie p
 | Nachteil | Rust nötig, Fenster je System leicht anders | groß, viele Updates | für Laien ungeeignet |
 
 Tauri gewinnt, weil nur der kleine Teil um ERiC in Rust entsteht. Regeln, Prüfungen und Ergebnisse bleiben im Rechenkern. Auf welchen Systemen ERiC läuft, vor dem Bau in der amtlichen Beschreibung prüfen.
+
+## Was heute läuft
+
+`packages/app` ist ein kleiner Webserver nur für den eigenen Rechner. Er liest den Ordner bei jedem Aufruf neu, lässt den Rechenkern rechnen und liefert fertige Seiten ohne Skripte. Neue Abhängigkeiten gibt es keine.
+
+**Warum noch keine Desktop-Hülle?** Wer die App heute nutzt, hat Node.js und das Repo schon wegen des Agenten. Eine Hülle bräuchte Rust, signierte Pakete für drei Systeme und Updates, und sie zeigt erst einen Vorteil, wenn die App Belege erfasst oder sendet. Die Seiten lassen sich später in Tauri übernehmen.
+
+So ist der offene Port gesichert:
+
+- Er hört nur auf 127.0.0.1 und nur auf Anfragen, deren Host, Origin und Herkunft stimmen. Eine fremde Webseite kommt so nicht an die Daten, auch nicht über einen umgebogenen Namen (DNS-Rebinding).
+- Zutritt hat nur, wer die Adresse aus dem Terminal öffnet. So sehen auch andere Nutzer desselben Rechners nichts.
+- Er liest nur im gewählten Ordner und folgt keinen symbolischen Links. Der Browser kann keinen Pfad vorgeben.
+- Texte aus Dateien erscheinen immer als Text. Die Seiten dürfen weder Skripte ausführen noch etwas aus dem Netz laden.
 
 ## Reihenfolge
 

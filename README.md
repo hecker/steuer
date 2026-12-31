@@ -82,6 +82,17 @@ Für den Jahresabschluss einer Holding geht es genauso. Das Format steht in [`do
 
 **Datenschutz:** Das Rechenprogramm läuft nur auf deinem Rechner. Was der Agent liest, also auch deine Belege, geht an den Anbieter des Agenten. Lies vorher, was er damit macht. Willst du das nicht, schreib die Buchungsdatei von Hand und nutze nur die Befehle oben.
 
+## Deine Zahlen im Browser ansehen
+
+```sh
+pnpm app --beispiel      # erfundenes Fotostudio
+pnpm app ~/Steuern       # dein Ordner
+```
+
+Die App zeigt, was als Nächstes bis wann zu tun ist, die Umsatzsteuer je Zeitraum, Einnahmen, Ausgaben und Gewinn. Jede Zahl lässt sich bis zu den einzelnen Buchungen und ihren Belegen aufklappen. Außerdem siehst du, was fehlt oder unklar ist.
+
+Sie läuft nur auf deinem Rechner, holt nichts aus dem Internet, ändert keine Datei und sendet nichts. Sie liest dieselben Dateien wie dein Agent, der auch ohne die App arbeitet. Belege öffnen und Buchungen erfassen kann sie noch nicht. Für Holdings zeigt sie Fristen, Steuern, Bilanz und Gewinn und Verlust.
+
 ## Häufige Fragen
 
 ### Kann ich die Umsatzsteuer-Voranmeldung selber machen?
@@ -157,6 +168,7 @@ EÜR und Holding nennen ihre Lücken am Ende jeder Ausgabe.
 | --- | --- |
 | `packages/rechenkern` | Rechenregeln, ohne Netz, Dateizugriff und KI |
 | `packages/rechenkern/wissen` | [Steuersätze, Grenzen und Formularzeilen](packages/rechenkern/wissen/README.md) mit Quelle und Prüfdatum |
+| `packages/app` | App zum Ansehen im Browser |
 | `packages/cli` | die Befehle von oben |
 | `.agents/skills` | Anleitungen für KI-Agenten im offenen Format |
 | `beispiel` | erfundene Firmen |

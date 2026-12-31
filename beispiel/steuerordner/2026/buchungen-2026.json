@@ -1,0 +1,33 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {
+    "name": "Fotostudio Beispiel (erfunden)",
+    "rechtsform": "freiberufler",
+    "umsatzsteuer": "ist",
+    "voranmeldung": "quartal"
+  },
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Porträts für Gärtnerei Moos", "steuerfall": "regel-19", "netto": "2000,00", "steuer": "380,00", "rechnungsdatum": "2026-01-30", "leistungsdatum": "2026-01-28", "zahlungsdatum": "2026-02-12", "beleg": "rechnung-01-gaertnerei-moos.txt"},
+    {"id": "e02", "art": "einnahme", "text": "Bildrechte für einen Kalender", "steuerfall": "regel-7", "netto": "800,00", "steuer": "56,00", "rechnungsdatum": "2026-02-20", "leistungsdatum": "2026-02-19", "zahlungsdatum": "2026-03-05", "beleg": "rechnung-02-kalender.txt"},
+    {"id": "a01", "art": "ausgabe", "text": "Miete Studio, 1. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "600,00", "steuer": "114,00", "rechnungsdatum": "2026-01-15", "leistungsdatum": "2026-01-15", "zahlungsdatum": "2026-01-15", "beleg": "miete-q1.txt"},
+    {"id": "a02", "art": "ausgabe", "text": "Bildbearbeitung, Anbieter in Irland, Jahresabo", "kategorie": "edv", "steuerfall": "13b-eu-19", "netto": "240,00", "rechnungsdatum": "2026-02-03", "leistungsdatum": "2026-02-03", "zahlungsdatum": "2026-02-03", "beleg": "bildbearbeitung-irland.txt"},
+    {"id": "g01", "art": "anlage", "text": "Kamera", "gruppe": "andere", "abschreibung": "linear", "steuerfall": "inland-19", "netto": "2100,00", "steuer": "399,00", "rechnungsdatum": "2026-03-10", "leistungsdatum": "2026-03-10", "zahlungsdatum": "2026-03-10", "nutzungsdauerJahre": 7, "beleg": "kamera.txt"},
+    {"id": "u01", "art": "umsatzsteuer", "text": "Erstattung Umsatzsteuer 1. Quartal", "fuer": "2026-Q1", "richtung": "erstattet", "betrag": "77,00", "zahlungsdatum": "2026-04-20"},
+    {"id": "e03", "art": "einnahme", "text": "Hochzeit Familie Beispiel", "steuerfall": "regel-19", "netto": "1500,00", "steuer": "285,00", "rechnungsdatum": "2026-05-11", "leistungsdatum": "2026-05-09", "zahlungsdatum": "2026-05-22", "beleg": "rechnung-03-hochzeit.txt"},
+    {"id": "e04", "art": "einnahme", "text": "Produktfotos für einen Onlineshop", "steuerfall": "regel-19", "netto": "3200,00", "steuer": "608,00", "rechnungsdatum": "2026-06-01", "leistungsdatum": "2026-05-29", "zahlungsdatum": "2026-06-15", "beleg": "rechnung-04-onlineshop.txt"},
+    {"id": "a03", "art": "ausgabe", "text": "Miete Studio, 2. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "600,00", "steuer": "114,00", "rechnungsdatum": "2026-04-15", "leistungsdatum": "2026-04-15", "zahlungsdatum": "2026-04-15", "beleg": "miete-q2.txt"},
+    {"id": "a04", "art": "ausgabe", "text": "Bahnfahrt zum Kunden", "kategorie": "fahrtkosten", "steuerfall": "inland-7", "netto": "70,00", "steuer": "4,90", "rechnungsdatum": "2026-05-20", "leistungsdatum": "2026-05-20", "zahlungsdatum": "2026-05-20", "beleg": "bahnfahrt.txt"},
+    {"id": "a05", "art": "ausgabe", "text": "Druckerei für Abzüge", "kategorie": "fremdleistungen", "steuerfall": "inland-19", "netto": "320,00", "steuer": "60,80", "rechnungsdatum": "2026-06-08", "leistungsdatum": "2026-06-08", "zahlungsdatum": "2026-06-08", "beleg": "druckerei.txt"},
+    {"id": "p01", "art": "privatentnahme", "text": "Überweisung auf das Privatkonto", "betrag": "3000,00", "zahlungsdatum": "2026-06-30"},
+    {"id": "u02", "art": "umsatzsteuer", "text": "Umsatzsteuer 2. Quartal", "fuer": "2026-Q2", "richtung": "gezahlt", "betrag": "713,30", "zahlungsdatum": "2026-07-10"},
+    {"id": "e05", "art": "einnahme", "text": "Imagefotos für Tischlerei Eiche", "steuerfall": "regel-19", "netto": "2600,00", "steuer": "494,00", "rechnungsdatum": "2026-07-14", "leistungsdatum": "2026-07-13", "zahlungsdatum": "2026-07-28", "beleg": "rechnung-05-tischlerei.txt"},
+    {"id": "e06", "art": "einnahme", "text": "Klassenfotos für eine Schule", "steuerfall": "regel-19", "netto": "900,00", "steuer": "171,00", "rechnungsdatum": "2026-09-02", "leistungsdatum": "2026-09-01", "zahlungsdatum": "2026-09-14", "beleg": "rechnung-06-schule.txt"},
+    {"id": "e07", "art": "einnahme", "text": "Fotos für die Speisekarte, Café Sonne", "steuerfall": "regel-19", "netto": "1250,00", "steuer": "237,50", "rechnungsdatum": "2026-09-18", "leistungsdatum": "2026-09-16", "zahlungsdatum": null, "beleg": "rechnung-07-cafe-sonne.txt"},
+    {"id": "a06", "art": "ausgabe", "text": "Miete Studio, 3. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "600,00", "steuer": "114,00", "rechnungsdatum": "2026-07-15", "leistungsdatum": "2026-07-15", "zahlungsdatum": "2026-07-15", "beleg": "miete-q3.txt"},
+    {"id": "a07", "art": "ausgabe", "text": "Speicherkarten", "kategorie": "arbeitsmittel", "steuerfall": "inland-19", "netto": "89,90", "steuer": "17,08", "rechnungsdatum": "2026-08-11", "leistungsdatum": "2026-08-11", "zahlungsdatum": "2026-08-11", "beleg": "speicherkarten.pdf"},
+    {"id": "g02", "art": "anlage", "text": "Stativ", "gruppe": "andere", "abschreibung": "gwg", "steuerfall": "inland-19", "netto": "240,00", "steuer": "45,60", "rechnungsdatum": "2026-08-20", "leistungsdatum": "2026-08-20", "zahlungsdatum": "2026-08-20", "beleg": "stativ.txt"},
+    {"id": "a08", "art": "ausgabe", "text": "Geschäftsessen", "kategorie": "bewirtung", "steuerfall": "inland-19", "netto": "60,00", "steuer": "11,40", "rechnungsdatum": "2026-09-03", "leistungsdatum": "2026-09-03", "zahlungsdatum": "2026-09-03"},
+    {"id": "h01", "art": "homeoffice", "text": "Tage im Homeoffice laut Kalender", "tage": 40}
+  ]
+}

@@ -22,6 +22,11 @@ export function plusTage(t: Tag, tage: number): Tag {
   return new Date(ms(t) + tage * TAG_MS).toISOString().slice(0, 10);
 }
 
+/** Tage von `a` bis `b`, negativ, wenn `b` davor liegt */
+export function tageZwischen(a: Tag, b: Tag): number {
+  return Math.round((ms(b) - ms(a)) / TAG_MS);
+}
+
 /** Letzter Tag des Monats, der `monate` nach dem Monat von `t` liegt. */
 export function monatsende(t: Tag, monate = 0): Tag {
   return tag(jahrVon(t), monatVon(t) + monate + 1, 0);

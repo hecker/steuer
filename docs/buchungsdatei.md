@@ -47,6 +47,17 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 
 `id` (eindeutig), `art` und `text` sind Pflicht. `beleg` (z. B. Dateiname) und `notiz` sind freie Zusatzangaben.
 
+## Offene Punkte
+
+Was noch unklar ist, steht nicht in der Buchungsdatei, sondern daneben in `offene-punkte-<jahr>.md`. Jede Frage ist eine Zeile:
+
+```md
+- [ ] Abbuchung am 24.08.2026: Wofür war das?
+- [x] Kamera: nur betrieblich genutzt, ja.
+```
+
+`[x]` heißt beantwortet. Die lokale App zeigt die offenen Fragen an.
+
 ## `einnahme`, `ausgabe` und `anlage`
 
 | Feld | Bedeutung |
@@ -157,7 +168,7 @@ Trag immer den **vollen** Rechnungsbetrag ein. Das Programm teilt.
 - `betrieblichProzent`: ganze Zahl von 1 bis 99.
 - Geht bei den Kategorien `telekommunikation`, `edv`, `arbeitsmittel`, `reparatur`, `mieteBeweglich`, `beitraege`, `uebrige`.
 - Vorsteuer und Kosten zählen nur für den betrieblichen Teil. Liegt der private Teil unter 10 %, zählen die Kosten ganz, die Vorsteuer trotzdem nur anteilig. Unter 10 % betrieblich bricht das Programm ab: Dann ist nichts abziehbar.
-- Den privaten Teil nennt das Programm in den Hinweisen. Ging er vom Geschäftskonto ab, gehört er als `privatentnahme` in die Datei.
+- Den privaten Teil nennt nur `euer` in den Hinweisen, nicht `pruefen` oder `ustva`. Ging er vom Geschäftskonto ab, gehört er als `privatentnahme` in die Datei.
 
 ### Geräte (`anlage`)
 
@@ -180,7 +191,7 @@ Was das Programm daraus macht:
 - **`privat`:** Nur der betriebliche Teil der Abschreibung zählt, ohne Anlage AVEÜR, dazu eine Einlage. `gwg` geht hier nicht. Bei weniger als 10 % zieht das Programm nichts ab. Ob das richtig ist, ist amtlich nicht eindeutig.
 - **`ganz`:** Der private Teil des Nettopreises kommt Monat für Monat in Kennzahl 81 der Voranmeldung. Lass das Gerät in der Datei, bis die Jahre um sind, auch wenn es längst abgeschrieben ist. Das gilt auch, wenn du es später zu weniger als 10 % betrieblich nutzt: Stell nicht auf `keine` um. Unter 500 € netto steht alles im Kaufmonat.
 - **Beginn:** Bei einem Kauf bis zum 16. zählt der Kaufmonat schon mit, danach geht es im Folgemonat los ([§ 45 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__45.html)).
-- **Privates Gerät vom Geschäftskonto bezahlt:** Das Programm nennt den Betrag, der als `privatentnahme` in die Datei gehört.
+- **Privates Gerät vom Geschäftskonto bezahlt:** `euer` nennt den Betrag, der als `privatentnahme` in die Datei gehört.
 
 `digital-1-jahr` gilt für Computer, auch für Notebooks und Tablets ab 9 Zoll. Handys nennt das [BMF-Schreiben](https://esth.bundesfinanzministerium.de/esth/2022/C-Anhaenge/Anhang-01/V/anhang-1-V.html) nicht. Für sie passt `linear`, oder `gwg` bis 800 € netto, wenn sie zum Betrieb gehören.
 

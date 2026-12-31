@@ -1,0 +1,79 @@
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { oeffneOrdner } from "./ordner.ts";
+import { starteServer } from "./server.ts";
+
+const HILFE = `Aufruf:
+  pnpm app                    zeigt den Ordner ~/Steuern
+  pnpm app <ordner>           zeigt einen anderen Ordner
+  pnpm app --beispiel         zeigt eine erfundene Firma
+
+  --ohne-browser              öffnet den Browser nicht von selbst
+  --port <nummer>             sonst wird ein freier Port genommen
+
+Die App läuft nur auf diesem Rechner, liest nur und sendet nichts. Beenden mit Strg+C.
+`;
+
+const BEISPIEL = resolve(import.meta.dirname, "../../../beispiel/steuerordner");
+/** Fester Tag, damit das Beispiel immer dasselbe zeigt */
+const BEISPIELTAG = "2026-10-05";
+
+function heute(): string {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
+function oeffneBrowser(adresse: string): void {
+  const [befehl, args] = process.platform === "darwin" ? ["open", [adresse]] as const
+    : process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", adresse]] as const
+    : ["xdg-open", [adresse]] as const;
+  const kind = spawn(befehl, args, { stdio: "ignore", detached: true });
+  kind.on("error", () => {}); // Die Adresse steht im Terminal.
+  kind.unref();
+}
+
+function beende(text: string, code: number): never {
+  process.stderr.write(`${text}\n`);
+  process.exit(code);
+}
+
+function argumente() {
+  try {
+    const { values, positionals } = parseArgs({
+      allowPositionals: true,
+      options: { beispiel: { type: "boolean", default: false }, "ohne-browser": { type: "boolean", default: false }, port: { type: "string", default: "0" }, hilfe: { type: "boolean", short: "h", default: false } },
+    });
+    if (positionals.length > 1) throw new Error("Zu viele Angaben. Pfade mit Leerzeichen in Anführungszeichen setzen.");
+    if (positionals.length > 0 && values.beispiel) throw new Error("Bitte einen Ordner oder --beispiel angeben, nicht beides.");
+    if (!/^\d{1,5}$/.test(values.port) || Number(values.port) > 65535) throw new Error("--port braucht eine Zahl bis 65535.");
+    return { ...values, ordner: positionals[0] };
+  } catch (fehler) {
+    return beende(`${fehler instanceof Error ? fehler.message : String(fehler)}\n\n${HILFE}`, 2);
+  }
+}
+
+const args = argumente();
+if (args.hilfe) {
+  process.stdout.write(HILFE);
+  process.exit(0);
+}
+// pnpm wechselt in den Projektordner. INIT_CWD ist der Ordner, in dem der Befehl eingegeben wurde.
+const pfad = args.beispiel ? BEISPIEL : args.ordner !== undefined ? resolve(process.env["INIT_CWD"] ?? process.cwd(), args.ordner) : join(homedir(), "Steuern");
+if (!existsSync(pfad)) beende(`Den Ordner „${pfad}“ gibt es nicht.\n\n${HILFE}`, 1);
+
+let wurzel: string;
+try {
+  wurzel = oeffneOrdner(pfad);
+} catch {
+  beende(`„${pfad}“ ist kein Ordner oder lässt sich nicht öffnen.`, 1);
+}
+try {
+  const { adresse, einmaladresse } = await starteServer({ wurzel, heute: args.beispiel ? () => BEISPIELTAG : heute, beispiel: args.beispiel, port: Number(args.port) });
+  process.stdout.write(`steuern zeigt „${wurzel}“. Nur lesen, nur auf diesem Rechner.\n\n  ${adresse}\n\nDie Adresse nicht weitergeben. Beenden mit Strg+C.\n`);
+  if (!args["ohne-browser"]) oeffneBrowser(einmaladresse);
+} catch (fehler) {
+  beende((fehler as NodeJS.ErrnoException).code === "EADDRINUSE" ? `Port ${args.port} ist schon belegt. Ohne --port wird ein freier genommen.` : "Die App konnte nicht starten.", 1);
+}

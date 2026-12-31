@@ -34,6 +34,7 @@ pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1  # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste
+pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm check                                                        # alle Prüfungen
 ```
 
@@ -46,6 +47,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `packages/rechenkern` | Rechenregeln, ohne Netz, Dateizugriff und KI |
 | `packages/rechenkern/wissen` | Steuersätze, Grenzen und Formularzeilen je Jahr, mit Quelle |
 | `packages/cli` | die Befehle oben |
+| `packages/app` | lokale App zum Ansehen, rechnet nicht selbst und ändert keine Datei |
 | `.agents/skills` | Anleitungen für Agenten, hier werden sie gepflegt |
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
 | `beispiel` | erfundene Firmen |
