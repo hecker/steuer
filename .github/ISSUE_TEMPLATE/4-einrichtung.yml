@@ -1,5 +1,5 @@
-name: Ich komme nicht weiter
-description: Die Installation klappt nicht, oder du weißt nicht, wie es weitergeht.
+name: Einrichtung oder Bedienung
+description: Installation, Befehle, App oder Agent funktionieren nicht wie beschrieben.
 labels: ["einrichtung", "ungeprüft"]
 body:
   - type: markdown
@@ -15,28 +15,25 @@ body:
         - Windows
         - macOS
         - Linux
-        - weiß ich nicht
     validations:
       required: true
   - type: input
     id: agent
     attributes:
-      label: Welcher KI-Agent?
-      description: Zum Beispiel Claude Code oder Codex. Ohne Agent schreib „keiner“.
+      label: KI-Agent
+      description: Mit Version, oder „keiner“
     validations:
       required: true
   - type: textarea
     id: eingabe
     attributes:
       label: Was hast du eingegeben?
-      description: Der Befehl oder dein Satz an den Agenten.
     validations:
       required: true
   - type: textarea
     id: ausgabe
     attributes:
-      label: Was kam?
-      description: Die Meldung als Text, oder was du siehst.
+      label: Was kam heraus?
     validations:
       required: true
   - type: checkboxes

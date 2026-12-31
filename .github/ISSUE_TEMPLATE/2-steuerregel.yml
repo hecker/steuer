@@ -32,7 +32,7 @@ body:
     id: quelle
     attributes:
       label: Amtliche Quelle
-      description: Freiwillig. Link zu Gesetz, BMF-Schreiben oder Vordruck. Ein Zeitungsartikel hilft beim Suchen. Geändert wird die Regel erst mit amtlicher Quelle.
+      description: Wenn bekannt, Gesetz, BMF-Schreiben oder Vordruck. Geändert wird erst mit amtlicher Quelle.
     validations:
       required: false
   - type: checkboxes

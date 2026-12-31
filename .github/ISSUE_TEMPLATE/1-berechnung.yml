@@ -7,13 +7,10 @@ body:
       value: |
         ## Keine echten Steuerdaten posten
         Andere können Issues lesen. Bitte keine Belege, Bescheide, Steuernummern, Kontonummern, Namen von Kunden oder echten Beträge. Auch nicht auf Bildschirmfotos. **Erfinde Zahlen, die dasselbe Problem zeigen.**
-
-        Du musst nicht programmieren können. Weißt du etwas nicht, lass es frei.
   - type: dropdown
     id: bereich
     attributes:
       label: Worum geht es?
-      description: Welcher Teil ist betroffen?
       options:
         - Umsatzsteuer-Voranmeldung
         - EÜR
@@ -47,28 +44,28 @@ body:
     id: version
     attributes:
       label: Version
-      description: Steht unter jeder Ausgabe, auch in der App, z. B. „Version 0.1.0, Commit …“. Findest du sie nicht, schreib „unbekannt“.
+      description: Letzte Zeile der Ausgabe, z. B. „Version 0.1.0, Commit …“
     validations:
       required: true
   - type: textarea
     id: ist
     attributes:
       label: Was kam heraus?
-      description: Ausgabe oder Fehlermeldung, mit erfundenen Zahlen. Oder beschreib es in eigenen Worten.
+      description: Ausgabe oder Fehlermeldung, mit erfundenen Zahlen.
     validations:
       required: true
   - type: textarea
     id: soll
     attributes:
       label: Was müsste herauskommen und warum?
-      description: Freiwillig. Am besten mit Rechenweg oder amtlicher Quelle. Weißt du es nicht, lass es frei.
+      description: Wenn bekannt, mit Rechenweg oder amtlicher Quelle.
     validations:
       required: false
   - type: textarea
     id: buchungen
     attributes:
       label: Buchungsdatei oder Holdingdatei zum Nachstellen
-      description: Freiwillig. So kurz wie möglich, mit erfundenen Zahlen. Dein KI-Agent kann dir dabei helfen. Weißt du es nicht, lass es frei.
+      description: Wenn möglich. Kurz, mit erfundenen Zahlen.
       render: json
     validations:
       required: false

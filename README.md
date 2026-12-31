@@ -264,7 +264,7 @@ Kurze Antworten mit amtlicher Quelle und Prüfdatum: [alle Themen](docs/steuerwi
 
 Fehler melden, eine veraltete Regel nennen, Text oder Code verbessern: So geht es in [CONTRIBUTING.md](CONTRIBUTING.md). Bitte nie echte Belege, Steuernummern oder Firmenzahlen posten.
 
-Geplant sind Bescheidprüfung und Offenlegung.
+Was geplant ist, steht in den [Issues](https://github.com/hecker/steuern/issues).
 
 ## Lizenz
 
