@@ -29,7 +29,9 @@ quellen:
     url: https://www.gesetze-im-internet.de/kstg_1977/__27.html
   - text: "§ 30 GmbHG: Stammkapital bleibt in der Firma"
     url: https://www.gesetze-im-internet.de/gmbhg/__30.html
-  - text: "§ 46 GmbHG: Beschluss der Gesellschafter"
+  - text: "§ 5a GmbHG: Pflichtrücklage der UG"
+    url: https://www.gesetze-im-internet.de/gmbhg/__5a.html
+  - text: "§ 46 GmbHG: Beschluss der Gesellschafter"
     url: https://www.gesetze-im-internet.de/gmbhg/__46.html
 ---
 
@@ -70,7 +72,7 @@ Das Geld ist nicht verloren. Die Holding gibt es in ihrer Körperschaftsteuererk
 
 ## Schritt für Schritt
 
-1. **Prüfen, ob genug Gewinn da ist.** Das Stammkapital muss unberührt bleiben.
+1. **Prüfen, ob genug Gewinn da ist.** Das Stammkapital muss unberührt bleiben. Eine UG muss außerdem ein Viertel des Jahresüberschusses, nach Abzug eines alten Verlustvortrags, in die gesetzliche Rücklage stellen. Dieser Teil bleibt in der Firma.
 2. **Beschluss schreiben.** Die Gesellschafter der GmbH beschließen Betrag und Tag der Auszahlung.
 3. **Steuer anmelden und zahlen.** Das macht die GmbH über ELSTER, und zwar **am Tag der Auszahlung**. Der 10. des Folgemonats gilt hier nicht.
 4. **Den Rest überweisen,** im Beispiel 29.450 Euro.
