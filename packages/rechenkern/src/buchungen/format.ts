@@ -97,6 +97,9 @@ export interface GemischtesGeraet {
 interface Basis {
   id: string;
   text: string;
+  /** Freie Angaben zum Wiederfinden, ohne Einfluss auf die Rechnung */
+  beleg: string | null;
+  notiz: string | null;
 }
 
 /** Regelmäßig wiederkehrende Zahlung um den Jahreswechsel (§ 11 EStG). */

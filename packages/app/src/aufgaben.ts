@@ -1,0 +1,64 @@
+/** Was als Nächstes zu tun ist, aus allen Dateien. */
+import { type Cent, type Tag, tageZwischen } from "@steuern/rechenkern";
+import type { Datei } from "./daten.ts";
+
+export interface Aufgabe {
+  datei: Datei;
+  art: "voranmeldung" | "erklaerungen" | "abschluss" | "reparieren";
+  /** vorbei: Frist verstrichen. pruefen: gebuchte Zahlung passt nicht. spaeter: Zeitraum läuft noch. */
+  dringlichkeit: "reparieren" | "vorbei" | "offen" | "spaeter" | "pruefen";
+  titel: string;
+  bis: Tag | null;
+  zahlungCent: Cent | null;
+  gebuchtCent: Cent | null;
+  /** Schlüssel des Zeitraums, bei „voranmeldung“ in einer Buchungsdatei */
+  zeitraum: string | null;
+}
+
+export interface Aufgaben {
+  jetzt: Aufgabe[];
+  /** Länger vorbei, oder es war nichts zu zahlen. Ob das erledigt ist, steht in keiner Datei, deshalb verdeckt es nicht die nächste Frist. */
+  frueher: Aufgabe[];
+}
+
+/** So lange steht eine verstrichene Frist noch ganz oben. */
+const FRISCH_TAGE = 31;
+/** Was offen ist und was noch läuft, steht gemeinsam nach Datum. */
+const RANG: Readonly<Record<Aufgabe["dringlichkeit"], number>> = { reparieren: 0, vorbei: 1, offen: 2, spaeter: 2, pruefen: 3 };
+
+function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
+  const nachFrist = (bis: Tag): "vorbei" | "offen" => (tageZwischen(heute, bis) < 0 ? "vorbei" : "offen");
+  const leer = { datei, bis: null, zahlungCent: null, gebuchtCent: null, zeitraum: null };
+  if (datei.art === "kaputt") {
+    return datei.jahrFehlt !== null ? [] : [{ ...leer, art: "reparieren", dringlichkeit: "reparieren", titel: `Datei „${datei.pfad}“ in Ordnung bringen` }];
+  }
+  if (datei.art === "holding") {
+    const { fristen, umsatzsteuer } = datei.abschluss;
+    return [
+      ...umsatzsteuer.voranmeldungen.map((v): Aufgabe => ({ ...leer, art: "voranmeldung", dringlichkeit: nachFrist(v.frist), titel: `Umsatzsteuer-Voranmeldung ${v.zeitraum}`, bis: v.frist, zahlungCent: v.zahlungCent })),
+      ...fristen.map((f): Aufgabe => ({ ...leer, art: "abschluss", dringlichkeit: nachFrist(f.bis), titel: f.was, bis: f.bis })),
+    ];
+  }
+  const meldungen = datei.voranmeldungen.flatMap(({ stand, voranmeldung, zeitraum, gebuchtCent }): Aufgabe[] => {
+    const titel = `Umsatzsteuer ${zeitraum.bezeichnung}`;
+    const basis = { ...leer, art: "voranmeldung" as const, titel, zeitraum: zeitraum.schluessel, gebuchtCent };
+    if (!voranmeldung) return [{ ...basis, dringlichkeit: heute > zeitraum.bis ? "reparieren" : "pruefen", titel: `${titel} lässt sich nicht berechnen` }];
+    const mit = (dringlichkeit: Aufgabe["dringlichkeit"]): Aufgabe[] => [{ ...basis, dringlichkeit, bis: voranmeldung.frist.faellig, zahlungCent: voranmeldung.vorauszahlungCent }];
+    switch (stand) {
+      case "zu-tun": return mit("offen");
+      case "frist-vorbei":
+      case "ohne-zahlung": return mit("vorbei");
+      case "weicht-ab": return mit("pruefen");
+      case "laeuft": return voranmeldung.abgabe.noetig ? mit("spaeter") : [];
+      default: return [];
+    }
+  });
+  return [...meldungen, { ...leer, art: "erklaerungen", dringlichkeit: nachFrist(datei.fristErklaerungen), titel: `Steuererklärungen für ${datei.jahr}`, bis: datei.fristErklaerungen }];
+}
+
+export function aufgaben(dateien: readonly Datei[], heute: Tag): Aufgaben {
+  const alle = dateien.flatMap((d) => ausDatei(d, heute))
+    .sort((a, b) => RANG[a.dringlichkeit] - RANG[b.dringlichkeit] || ((a.bis ?? "") < (b.bis ?? "") ? -1 : (a.bis ?? "") > (b.bis ?? "") ? 1 : 0));
+  const frueher = (a: Aufgabe): boolean => a.dringlichkeit === "vorbei" && a.bis !== null && (a.zahlungCent === 0 || tageZwischen(a.bis, heute) > FRISCH_TAGE);
+  return { jetzt: alle.filter((a) => !frueher(a)), frueher: alle.filter(frueher) };
+}

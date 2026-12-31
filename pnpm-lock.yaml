@@ -195,6 +195,12 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  packages/app:
+    dependencies:
+      '@steuern/rechenkern':
+        specifier: workspace:*
+        version: link:../rechenkern
+
   packages/cli:
     dependencies:
       '@steuern/rechenkern':

@@ -14,6 +14,12 @@ const STEUER_AUF_GRUNDLAGE: Readonly<Record<string, "steuersatzRegel" | "steuers
 const EIGENE_STEUERFELDER = ["47", "85"];
 const VORSTEUER = ["66", "61", "67"];
 
+/** Was eine Buchung zu einer Kennzahl oder Zeile beiträgt */
+export interface Anteil {
+  id: string;
+  betragCent: Cent;
+}
+
 export interface Position {
   kennzahl: string;
   zeile: number;
@@ -24,6 +30,9 @@ export interface Position {
   /** Steuer, die das Formular aus dieser Bemessungsgrundlage selbst berechnet */
   steuerCent: Cent | null;
   buchungen: string[];
+  /** Beitrag je Buchung. Die Summe steht vor dem Abrunden auf volle Euro. */
+  anteile: Anteil[];
+  summeAnteileCent: Cent;
 }
 
 export interface Voranmeldung {
@@ -75,8 +84,10 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
   const vorhanden = (kz: string): boolean => imZeitraum.some((v) => v.kennzahl === kz);
   const position = (kennzahl: string, betragCent: Cent, steuerCent: Cent | null, eingabe: string): void => {
     const { zeile, text } = wissen.zeile(kennzahl);
-    const buchungen = [...new Set(imZeitraum.filter((v) => v.kennzahl === kennzahl).map((v) => v.id))];
-    positionen.push({ kennzahl, zeile, text, betragCent, eingabe, steuerCent, buchungen });
+    const eigene = imZeitraum.filter((v) => v.kennzahl === kennzahl);
+    const buchungen = [...new Set(eigene.map((v) => v.id))];
+    const anteile = buchungen.map((id) => ({ id, betragCent: summe(eigene.filter((v) => v.id === id).map((v) => v.betrag)) }));
+    positionen.push({ kennzahl, zeile, text, betragCent, eingabe, steuerCent, buchungen, anteile, summeAnteileCent: summe(anteile.map((a) => a.betragCent)) });
   };
   const betrag = (kz: string): Cent => summe(imZeitraum.filter((v) => v.kennzahl === kz).map((v) => v.betrag));
 

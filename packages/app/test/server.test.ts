@@ -1,0 +1,173 @@
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { networkInterfaces } from "node:os";
+import { connect } from "node:net";
+import { join } from "node:path";
+import { test } from "node:test";
+import { alleSeiten, hole, neuerOrdner, starte, wurzel } from "./hilfe.ts";
+
+const BEISPIEL = join(wurzel, "beispiel/steuerordner");
+const DATEI = "/datei?datei=2026%2Fbuchungen-2026.json";
+
+test("Hört nur auf 127.0.0.1", async (t) => {
+  const app = await starte(t, BEISPIEL);
+  assert.equal((app.laufend.server.address() as { address: string }).address, "127.0.0.1");
+  const fremde = Object.values(networkInterfaces()).flat().find((n) => n?.family === "IPv4" && !n.internal)?.address;
+  if (fremde) {
+    const offen = await new Promise((gut) => {
+      const s = connect({ host: fremde, port: app.port, timeout: 1000 }, () => { s.destroy(); gut(true); });
+      s.on("error", () => gut(false)).on("timeout", () => { s.destroy(); gut(false); });
+    });
+    assert.equal(offen, false);
+  }
+});
+
+test("Fremder Host, Origin oder fremde Seite wird abgelehnt, auch mit gültigem Cookie", async (t) => {
+  const app = await starte(t, BEISPIEL);
+  const hier = `127.0.0.1:${app.port}`;
+  assert.equal((await app.seite(DATEI, { host: hier, origin: `http://${hier}`, "sec-fetch-site": "same-origin" })).status, 200);
+  for (const kopf of [
+    { host: "boese.example" }, { host: `boese.example:${app.port}` }, { host: `localhost:${app.port}` }, { host: "127.0.0.1" }, { host: `127.0.0.1.boese.example:${app.port}` },
+    { origin: "http://boese.example" }, { origin: "null" }, { origin: "http://127.0.0.1:1" }, { origin: `https://${hier}` },
+    { "sec-fetch-site": "cross-site" }, { "sec-fetch-site": "same-site" },
+  ] as Record<string, string>[]) {
+    for (const pfad of [DATEI, "/stil.css"]) {
+      const a = await app.seite(pfad, kopf);
+      assert.equal(a.status, 403, JSON.stringify(kopf));
+      assert.doesNotMatch(a.text, /Fotostudio/);
+      assert.equal(a.kopf["access-control-allow-origin"], undefined);
+    }
+  }
+});
+
+test("Ohne Anmeldung keine Daten, die Einmaladresse gilt einmal", async (t) => {
+  const app = await starte(t, BEISPIEL);
+  for (const kopf of [{}, { cookie: "" }, { cookie: `${app.cookie}x` }, { cookie: `steuern-${app.port}=` }] as Record<string, string>[]) {
+    const a = await hole(app.port, app.pfad + DATEI, kopf);
+    assert.equal(a.status, 403);
+    assert.doesNotMatch(a.text, /Fotostudio/);
+  }
+  assert.equal((await hole(app.port, "/?schluessel=falsch")).status, 403);
+  const einmal = new URL(app.laufend.einmaladresse).search;
+  const erste = await hole(app.port, `/${einmal}`);
+  assert.equal(erste.status, 303);
+  assert.equal(erste.kopf.location, `${app.pfad}/`);
+  assert.match(app.pfad, /^\/[\w-]{22}$/);
+  assert.ok(String(erste.kopf["set-cookie"]).endsWith(`; HttpOnly; SameSite=Strict; Path=${app.pfad}/`));
+  assert.equal((await hole(app.port, DATEI, { cookie: app.cookie })).status, 403);
+  assert.equal((await hole(app.port, `/${einmal}`)).status, 403);
+});
+
+test("Nur GET und HEAD", async (t) => {
+  const app = await starte(t, BEISPIEL);
+  for (const m of ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"]) assert.equal((await hole(app.port, app.pfad + DATEI, { cookie: app.cookie }, m)).status, 405);
+  const kopf = await hole(app.port, app.pfad + DATEI, { cookie: app.cookie }, "HEAD");
+  assert.deepEqual([kopf.status, kopf.text], [200, ""]);
+});
+
+test("Strenge Kopfzeilen, kein Skript, nichts Fremdes auf allen Seiten", async (t) => {
+  const app = await starte(t, join(wurzel, "beispiel"));
+  const { kopf } = await app.seite(DATEI.replace("2026", "steuerordner%2F2026"));
+  const csp = String(kopf["content-security-policy"]);
+  assert.match(csp, /^default-src 'none';/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.doesNotMatch(csp, /script-src|unsafe|http|\*/);
+  assert.equal(kopf["cache-control"], "no-store");
+  assert.equal(kopf["x-content-type-options"], "nosniff");
+  assert.equal(kopf["referrer-policy"], "no-referrer");
+  const seiten = await alleSeiten(app);
+  assert.ok(seiten.size > 60);
+  for (const [pfad, text] of seiten) {
+    assert.doesNotMatch(text, /<script|<iframe|<form|<img|<object|<style| style=| on[a-z]+=/i, pfad);
+    for (const [, ziel = ""] of text.matchAll(/(?:href|src)="([^"]*)"/g)) assert.match(ziel, /^(#|\.\/)/, pfad);
+    assert.doesNotMatch(text, /undefined|NaN|\[object|\bnull\b/, pfad);
+  }
+  assert.doesNotMatch(readFileSync(join(wurzel, "packages/app/src/stil.css"), "utf8"), /url\(|@import/);
+});
+
+test("Pfade aus der Adresse öffnen nichts", async (t) => {
+  const fremd = neuerOrdner();
+  const o = neuerOrdner();
+  writeFileSync(join(fremd, "buchungen-2026.json"), readFileSync(join(BEISPIEL, "2026/buchungen-2026.json")));
+  symlinkSync(join(fremd, "buchungen-2026.json"), join(o, "buchungen-2026.json"));
+  symlinkSync(fremd, join(o, "2026"));
+  const app = await starte(t, o);
+  assert.match((await app.seite("/")).text, /noch keine Buchungsdatei[\s\S]*symbolische Links\): 2/);
+  for (const p of [`${fremd}/buchungen-2026.json`, "../../../etc/passwd", "buchungen-2026.json", "2026/buchungen-2026.json", "", "%00"]) {
+    const a = await app.seite(`/datei?datei=${encodeURIComponent(p)}`);
+    assert.equal(a.status, 404, p);
+    assert.doesNotMatch(a.text, /Fotostudio|root:/);
+  }
+  for (const p of ["/../package.json", "/%2e%2e/package.json", "/main.ts", "//boese.example/", "/__proto__", "/constructor"]) {
+    assert.notEqual((await app.seite(p)).status, 200, p);
+    assert.notEqual((await hole(app.port, p, { cookie: app.cookie })).status, 200, p);
+  }
+});
+
+test("Inhalte aus Dateien bleiben Text", async (t) => {
+  const o = neuerOrdner();
+  const boese = `"><script>alert(1)</script><img src=x onerror='alert(2)'>`;
+  const daten = {
+    format: "steuern-buchungen/1", jahr: 2026, firma: { name: boese, rechtsform: "freiberufler", umsatzsteuer: "ist", voranmeldung: "quartal" },
+    buchungen: [{ id: boese, art: "ausgabe", text: `\u202e${boese}`, beleg: boese, notiz: boese, kategorie: "miete", steuerfall: "ohne-umsatzsteuer", netto: "1,00", rechnungsdatum: "2026-01-05", leistungsdatum: "2026-01-05", zahlungsdatum: "2026-01-05" }],
+  };
+  writeFileSync(join(o, "buchungen-2026.json"), JSON.stringify(daten));
+  writeFileSync(join(o, "buchungen-kaputt.json"), JSON.stringify({ ...daten, [boese]: 1 }));
+  writeFileSync(join(o, "offene-punkte-2026.md"), `- ${boese}`);
+  if (process.platform !== "win32") writeFileSync(join(o, "<b onclick=1>.json"), "{");
+  const seiten = await alleSeiten(await starte(t, o));
+  assert.ok(seiten.size >= 8);
+  for (const [pfad, text] of seiten) {
+    assert.doesNotMatch(text, /<script|<img|<b |\u202e/, pfad);
+  }
+  assert.match([...seiten.values()].join(), /&lt;script&gt;/);
+});
+
+test("Leerer Ordner, kaputte Datei, Reparatur ohne Neustart", async (t) => {
+  const o = neuerOrdner();
+  const app = await starte(t, o);
+  assert.match((await app.seite("/")).text, /noch keine Buchungsdatei/);
+  const datei = join(o, "buchungen-2026.json");
+  writeFileSync(datei, '{"format": "steuern-buchungen/1", ');
+  assert.match((await app.seite("/")).text, /lässt sich nicht auswerten[\s\S]*kein gültiges JSON/);
+  writeFileSync(join(o, "ergebnis.json"), "{}");
+  writeFileSync(datei, readFileSync(join(BEISPIEL, "2026/buchungen-2026.json")));
+  assert.match((await app.seite("/")).text, /476,92/);
+});
+
+test("Kaputte Datei neben guter: steht oben, die gute bleibt sichtbar", async (t) => {
+  const o = neuerOrdner();
+  writeFileSync(join(o, "buchungen-2025.json"), "[]");
+  writeFileSync(join(o, "buchungen-2026.json"), readFileSync(join(BEISPIEL, "2026/buchungen-2026.json")));
+  assert.match((await (await starte(t, o)).seite("/")).text, /buchungen-2025\.json[\s\S]*in Ordnung bringen[\s\S]*Umsatzsteuer 3\. Quartal 2026/);
+});
+
+test("Ändert keine Datei", async (t) => {
+  const o = neuerOrdner();
+  mkdirSync(join(o, "2026"));
+  writeFileSync(join(o, "2026/buchungen-2026.json"), readFileSync(join(BEISPIEL, "2026/buchungen-2026.json")));
+  const stand = () => (readdirSync(o, { recursive: true }) as string[]).sort().map((p) => { const s = statSync(join(o, p)); return [p, s.mtimeMs, s.size, s.ino]; });
+  const vorher = stand();
+  await alleSeiten(await starte(t, o));
+  assert.deepEqual(stand(), vorher);
+  for (const f of readdirSync(join(wurzel, "packages/app/src")).filter((x) => x.endsWith(".ts"))) {
+    assert.doesNotMatch(readFileSync(join(wurzel, "packages/app/src", f), "utf8"), /writeFile|appendFile|createWriteStream|unlink|rename|mkdir|\brm(Sync)?\(|\bfetch\(|https?:\/\/(?!\$\{)/, f);
+  }
+});
+
+test("Fehlende Fristen: kurzer Satz mit Link, volle Liste bei den Grenzen", async (t) => {
+  const app = await starte(t, join(wurzel, "beispiel"));
+  for (const p of ["/", DATEI.replace("2026", "steuerordner%2F2026"), "/datei?datei=holding-2026.json"]) {
+    assert.match((await app.seite(p)).text, /<p>Nicht alle Fristen stehen hier\. <a href="\.\/grenzen#fristen">Was fehlt<\/a>/, p);
+  }
+  const { text } = await app.seite("/grenzen");
+  const liste = text.slice(text.indexOf('<section id="fristen">'));
+  for (const f of ["Einkommensteuer, Körperschaftsteuer und Gewerbesteuer", "Sondervorauszahlung", "Zusammenfassende Meldung", "Lohnsteuer", "Jahresabschluss", "Bescheiden", "Fristverlängerungen"]) assert.ok(liste.includes(f), f);
+});
+
+test("Der Gewinn nennt sichtbar, was nicht unterstützt ist", async (t) => {
+  const { text } = await (await starte(t, BEISPIEL)).seite("/gewinn?datei=2026%2Fbuchungen-2026.json");
+  const stelle = text.indexOf("Trifft etwas davon zu, stimmt dieses Ergebnis nicht:");
+  assert.ok(stelle > 0);
+  assert.equal(text.slice(0, stelle).split("<details").length, text.slice(0, stelle).split("</details>").length);
+});

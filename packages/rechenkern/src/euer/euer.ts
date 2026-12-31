@@ -6,6 +6,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { inKurzerZeit, jahrDerUmsatzsteuer, jahrDerZahlung } from "./abfluss.ts";
+import type { Anteil } from "../umsatzsteuer/voranmeldung.ts";
 import { type AfaJahr, digitaleAfa, lineareAfa } from "./afa.ts";
 
 export interface EuerPosition {
@@ -17,6 +18,9 @@ export interface EuerPosition {
   betragCent: Cent;
   eingabe: string;
   buchungen: string[];
+  /** Beitrag je Buchung. Die Summe steht vor einer Begrenzung, z. B. der Tagespauschale. */
+  anteile: Anteil[];
+  summeAnteileCent: Cent;
 }
 
 export interface Anlagegut extends AfaJahr {
@@ -96,12 +100,12 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   const hinweise: string[] = [];
   const offen: string[] = [];
 
-  const konten = new Map<string, { betrag: Cent; ids: Set<string> }>();
+  const konten = new Map<string, { betrag: Cent; ids: Map<string, Cent> }>();
   const buche = (schluessel: string, betrag: Cent, id: string): void => {
     if (betrag === 0) return;
-    const konto = konten.get(schluessel) ?? { betrag: 0, ids: new Set<string>() };
+    const konto = konten.get(schluessel) ?? { betrag: 0, ids: new Map<string, Cent>() };
     konto.betrag += betrag;
-    konto.ids.add(id);
+    konto.ids.set(id, (konto.ids.get(id) ?? 0) + betrag);
     konten.set(schluessel, konto);
   };
   const stand = (schluessel: string): Cent => konten.get(schluessel)?.betrag ?? 0;
@@ -252,9 +256,10 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     throw new SteuernFehler(`Die übrigen Schuldzinsen liegen über ${alsText(zinsgrenze)}. Dann ist die Anlage SZ nötig, sie wird nicht unterstützt.`);
   }
 
-  const position = (schluessel: string, betragCent: Cent, ids: Iterable<string>): EuerPosition => {
+  const position = (schluessel: string, betragCent: Cent, ids: ReadonlyMap<string, Cent>): EuerPosition => {
     const z = wissen.zeile(schluessel);
-    return { schluessel, formular: z.formular ?? "", kennzahl: z.kennzahl, zeile: z.zeile, text: z.text, betragCent, eingabe: alsEingabe(betragCent), buchungen: [...ids] };
+    const anteile = [...ids].map(([id, cent]) => ({ id, betragCent: cent }));
+    return { schluessel, formular: z.formular ?? "", kennzahl: z.kennzahl, zeile: z.zeile, text: z.text, betragCent, eingabe: alsEingabe(betragCent), buchungen: [...ids.keys()], anteile, summeAnteileCent: summe([...ids.values()]) };
   };
   const einnahmenSchluessel = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
   const nachrichtlichSchluessel = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
@@ -283,10 +288,10 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     einnahmen,
     ausgaben,
     nachrichtlich,
-    summeEinnahmen: position("summeEinnahmen", summeE, []),
-    summeAusgaben: position("summeAusgaben", summeA, []),
+    summeEinnahmen: position("summeEinnahmen", summeE, new Map()),
+    summeAusgaben: position("summeAusgaben", summeA, new Map()),
     gewinnCent,
-    ergebnis: ["korrigierterGewinn", "gewinnVorZinsen", "gewinn"].map((s) => position(s, gewinnCent, [])),
+    ergebnis: ["korrigierterGewinn", "gewinnVorZinsen", "gewinn"].map((s) => position(s, gewinnCent, new Map())),
     anlageverzeichnis,
     aveuer,
     gwgVerzeichnis,

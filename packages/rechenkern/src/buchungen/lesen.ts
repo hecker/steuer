@@ -278,10 +278,7 @@ function leseGemischtesGeraet(l: Leser, imKaufjahr: boolean): GemischtesGeraet |
 
 function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
   const art = l.auswahl("art", ARTEN);
-  const basis = { id, text: l.text("text") };
-  // Freie Felder zum Wiederfinden, ohne Einfluss auf die Rechnung.
-  if (l.hat("beleg")) l.text("beleg");
-  if (l.hat("notiz")) l.text("notiz");
+  const basis = { id, text: l.text("text"), beleg: l.textOderNull("beleg"), notiz: l.textOderNull("notiz") };
 
   switch (art) {
     case "einnahme": {

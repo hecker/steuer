@@ -7,6 +7,7 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "steuern": "node packages/cli/src/main.ts",
+    "app": "node packages/app/src/main.ts",
     "test": "node --test \"packages/*/test/**/*.test.ts\" \"scripts/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/rechenkern",
     "skills": "node scripts/skills.ts",

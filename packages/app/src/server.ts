@@ -1,0 +1,150 @@
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { type IncomingMessage, type Server, type ServerResponse, createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import type { Tag } from "@steuern/rechenkern";
+import { ladeBestand } from "./daten.ts";
+import type { Html } from "./html.ts";
+import { type Rahmen, buchung, buchungen, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
+
+const NUR_HIER = "127.0.0.1";
+
+/** Kein Skript, nichts Fremdes, keine Einbettung. Die Seiten brauchen nur ihr eigenes Stylesheet und Symbol. */
+const KOPFZEILEN: Readonly<Record<string, string>> = {
+  "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "Cache-Control": "no-store",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+};
+
+/** Auch ohne Anmeldung abrufbar, für die Seite „Bitte über das Terminal öffnen“ */
+const FEST: Readonly<Record<string, { typ: string; inhalt: Buffer }>> = {
+  "/stil.css": { typ: "text/css; charset=utf-8", inhalt: readFileSync(new URL("./stil.css", import.meta.url)) },
+  "/zeichen.svg": { typ: "image/svg+xml", inhalt: readFileSync(new URL("./zeichen.svg", import.meta.url)) },
+};
+
+export interface Einstellungen {
+  /** Echter Pfad aus `oeffneOrdner` */
+  wurzel: string;
+  heute: () => Tag;
+  beispiel: boolean;
+  /** 0: ein freier Port */
+  port: number;
+}
+
+export interface Laufend {
+  server: Server;
+  /** Adresse zum Anmelden im Browser, gilt bis zum Beenden */
+  adresse: string;
+  /** Wie `adresse`, aber nur einmal gültig. Für den automatischen Start, weil Befehlszeilen für andere Nutzer des Rechners sichtbar sind. */
+  einmaladresse: string;
+}
+
+const gleich = (a: string, b: string): boolean => {
+  const [x, y] = [Buffer.from(a), Buffer.from(b)];
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+
+interface Antwort {
+  status: number;
+  inhalt: Html;
+}
+
+function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams): Antwort {
+  const r: Rahmen = { bestand: ladeBestand(einstellungen.wurzel, einstellungen.heute()), beispiel: einstellungen.beispiel };
+  const gut = (inhalt: Html): Antwort => ({ status: 200, inhalt });
+  const fehlt = (text: string): Antwort => ({ status: 404, inhalt: meldung(r, "Nicht gefunden", text) });
+  if (weg === "/grenzen") return gut(grenzen(r));
+
+  const einzige = r.bestand.dateien.length === 1 && r.bestand.fragenOhneDatei.length === 0 ? r.bestand.dateien[0] : undefined;
+  if (weg === "/" && !einzige) return gut(startseite(r));
+  // Der Name aus der Adresse wird nur verglichen, nie geöffnet.
+  const d = weg === "/" ? einzige : r.bestand.dateien.find((x) => x.pfad === suche.get("datei"));
+  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
+  if (!d) return fehlt("Diese Datei liegt nicht mehr im Ordner.");
+  if (d.art === "kaputt") return gut(kaputtseite(r, d));
+  if (d.art === "holding") return gut(holding(r, d));
+
+  switch (weg) {
+    case "/umsatzsteuer": {
+      const zeitraum = suche.get("zeitraum");
+      const z = zeitraum === null ? naheliegend(d.voranmeldungen) : d.voranmeldungen.find((x) => x.zeitraum.schluessel === zeitraum);
+      return zeitraum !== null && !z ? fehlt("Diesen Zeitraum gibt es in der Datei nicht.") : gut(umsatzsteuer(r, d, z));
+    }
+    case "/gewinn": return gut(gewinn(r, d));
+    case "/offen": return gut(offenes(r, d));
+    case "/buchungen": return gut(buchungen(r, d));
+    case "/buchung": {
+      const b = d.buchhaltung.buchungen.find((x) => x.id === suche.get("id"));
+      return b ? gut(buchung(r, d, b)) : fehlt("Diese Buchung steht nicht mehr in der Datei.");
+    }
+    default: return gut(uebersicht(r, d));
+  }
+}
+
+export async function starteServer(einstellungen: Einstellungen): Promise<Laufend> {
+  const schluessel = randomBytes(32).toString("base64url");
+  const sitzung = randomBytes(32).toString("base64url");
+  // Cookies gelten je Rechner, nicht je Port. Der zufällige Pfad hält es von anderen Programmen auf 127.0.0.1 fern.
+  const pfad = `/${randomBytes(16).toString("base64url")}`;
+  let einmal: string | null = randomBytes(32).toString("base64url");
+  let host = "";
+
+  const antworte = (res: ServerResponse, status: number, typ: string, inhalt: string | Buffer, mehr: Record<string, string> = {}): void => {
+    res.writeHead(status, { ...KOPFZEILEN, "Content-Type": typ, "Content-Length": Buffer.byteLength(inhalt), ...mehr });
+    res.end(res.req.method === "HEAD" ? undefined : inhalt);
+  };
+  const lehneAb = (res: ServerResponse, status: number, text: string): void => antworte(res, status, "text/plain; charset=utf-8", `${text}\n`);
+
+  /** Schutz vor fremden Webseiten, auch wenn deren Name auf diesen Rechner zeigt (DNS-Rebinding). */
+  const fremd = ({ headers }: IncomingMessage): boolean =>
+    headers.host !== host
+    || (headers.origin !== undefined && headers.origin !== `http://${host}`)
+    || (headers["sec-fetch-site"] !== undefined && !["none", "same-origin"].includes(String(headers["sec-fetch-site"])));
+
+  const bearbeite = (req: IncomingMessage, res: ServerResponse): void => {
+    if (fremd(req)) return lehneAb(res, 403, "Diese Anfrage kommt nicht von der App. Kopiere die Adresse aus dem Terminal und füge sie selbst in den Browser ein.");
+    if (req.method !== "GET" && req.method !== "HEAD") return antworte(res, 405, "text/plain; charset=utf-8", "Die App liest nur.\n", { Allow: "GET, HEAD" });
+    if (!req.url?.startsWith("/")) return lehneAb(res, 400, "Diese Adresse versteht die App nicht.");
+    const { pathname, searchParams } = new URL(`http://${host}${req.url}`);
+    const weg = pathname.startsWith(`${pfad}/`) ? pathname.slice(pfad.length) : null;
+    const fest = Object.hasOwn(FEST, weg ?? pathname) ? FEST[weg ?? pathname] : undefined;
+    if (fest) return antworte(res, 200, fest.typ, fest.inhalt);
+
+    const cookie = `steuern-${host.split(":")[1]}`;
+    const versuch = searchParams.get("schluessel");
+    if (versuch !== null) {
+      const perEinmal = einmal !== null && gleich(versuch, einmal);
+      if (perEinmal && req.method === "GET") einmal = null;
+      if (perEinmal || gleich(versuch, schluessel)) {
+        return antworte(res, 303, "text/plain; charset=utf-8", "", { Location: `${pfad}/`, "Set-Cookie": `${cookie}=${sitzung}; HttpOnly; SameSite=Strict; Path=${pfad}/` });
+      }
+    }
+    const angemeldet = (req.headers.cookie ?? "").split(";").some((c) => gleich(c.trim(), `${cookie}=${sitzung}`));
+    if (!angemeldet || weg === null) {
+      return antworte(res, 403, "text/html; charset=utf-8", meldung(null, "Bitte über das Terminal öffnen", "Aus Sicherheitsgründen gilt nur die Adresse, die beim Start im Terminal steht. Nach einem Neustart ist es eine neue.").text);
+    }
+    const { status, inhalt } = seite(einstellungen, weg, searchParams);
+    antworte(res, status, "text/html; charset=utf-8", inhalt.text);
+  };
+
+  const server = createServer((req, res) => {
+    try {
+      bearbeite(req, res);
+    } catch (fehler) {
+      // Ins Terminal nur die Art des Fehlers, keine Inhalte aus Dateien.
+      console.error(`Unerwarteter Fehler: ${fehler instanceof Error ? fehler.name : "unbekannt"}`);
+      if (!res.headersSent) lehneAb(res, 500, "Unerwarteter Fehler. Es gibt kein Ergebnis.");
+      else res.destroy();
+    }
+  });
+  await new Promise<void>((gut, schlecht) => {
+    server.once("error", schlecht);
+    server.listen(einstellungen.port, NUR_HIER, gut);
+  });
+  host = `${NUR_HIER}:${(server.address() as AddressInfo).port}`;
+  return { server, adresse: `http://${host}/?schluessel=${schluessel}`, einmaladresse: `http://${host}/?schluessel=${einmal}` };
+}
