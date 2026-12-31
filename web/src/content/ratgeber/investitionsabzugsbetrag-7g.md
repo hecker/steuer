@@ -29,7 +29,7 @@ quellen:
 
 - **Drei Jahre:** Ein Abzug für 2026 braucht einen Kauf in den Jahren 2027 bis 2029. Ein Kauf noch im selben Jahr zählt nicht.
 - **Alte Abzüge prüfen:** Für einen Abzug aus 2024 ist Ende 2027 Schluss.
-- **Mindestens 90 % geschäftlich:** Das gilt vom Kauf bis zum Ende des folgenden Jahres. Ein Laptop, den du zu 30 % privat nutzt, fällt raus.
+- **Mindestens 90 % geschäftlich:** Das gilt vom Kauf bis zum Ende des folgenden Jahres. Ein Laptop, den du zu 30 % privat nutzt, fällt raus.
 - **Keine Ersparnis für immer:** Du ziehst Kosten vor. Später fehlen sie dir als Abschreibung.
 
 ## Wer darf?
@@ -40,7 +40,7 @@ Alle mit Einnahmenüberschussrechnung oder Bilanz, auch GmbH und UG. Der Gewinn 
 
 Für bewegliche Dinge, die länger im Betrieb bleiben, neu oder gebraucht: Maschinen, Kameras, Möbel, Computer, Fahrzeuge. **Nicht** für Software, von sehr einfachen Programmen abgesehen, und nicht für Häuser oder Waren.
 
-Du musst nicht sagen, was du kaufen willst, und keinen Plan beilegen. Am Ende muss nur die Summe passen. Offen haben darfst du je Betrieb höchstens 200.000 Euro.
+Du musst nicht sagen, was du kaufen willst, und keinen Plan beilegen. Am Ende musst du nur für genug Geld gekauft haben. Offen haben darfst du je Betrieb höchstens 200.000 Euro.
 
 ## Beispiel mit erfundenen Zahlen
 
@@ -48,15 +48,17 @@ Eine Fotografin will Anfang 2027 eine Ausrüstung für 20.000 Euro netto kaufen.
 
 | Jahr | Schritt | Wirkung auf den Gewinn |
 | --- | --- | --- |
-| 2026 | Abzug, 50 % von 20.000 € | − 10.000 € |
-| 2027 | Abzug wieder hinzurechnen | + 10.000 € |
-| 2027 | Kaufpreis um denselben Betrag senken | − 10.000 € |
-| 2027 | Sonderabschreibung, 40 % der übrigen 10.000 € | − 4.000 € |
-| 2027 | Normale Abschreibung, 10.000 € auf fünf Jahre | − 2.000 € |
+| 2026 | Abzug, 50 % von 20.000 € | − 10.000 € |
+| 2027 | Abzug wieder hinzurechnen | + 10.000 € |
+| 2027 | Kaufpreis um denselben Betrag senken | − 10.000 € |
+| 2027 | Sonderabschreibung, 40 % der übrigen 10.000 € | − 4.000 € |
+| 2027 | Normale Abschreibung, 10.000 € auf fünf Jahre | − 2.000 € |
 
-Bis Ende 2027 hat sie 16.000 von 20.000 Euro abgesetzt. Ohne den Abzug wären es 12.000 Euro, und alle erst 2027. Bei angenommen 35 % Steuersatz zahlt sie für 2026 rund 3.500 Euro weniger. Dafür setzt sie in den Jahren danach weniger ab.
+Bis Ende 2027 hat sie 16.000 von 20.000 Euro abgesetzt. Ohne den Abzug wären es 12.000 Euro, und zwar erst 2027. Bei angenommen 35 % Steuersatz zahlt sie für 2026 rund 3.500 Euro weniger. Dafür setzt sie in den Jahren danach weniger ab.
 
-**Die Sonderabschreibung** von zusammen bis zu 40 % gibt es auch ohne vorherigen Abzug. Der Gewinn im Jahr vor dem Kauf darf dafür höchstens 200.000 Euro betragen haben. Du kannst sie auf das Kaufjahr und die vier folgenden Jahre verteilen.
+**Schneller abschreiben:** Bei Kauf vom 1. Juli 2025 bis Ende 2027 darfst du statt gleicher Beträge auch [fallende](https://www.gesetze-im-internet.de/estg/__7.html) wählen, höchstens das Dreifache und höchstens 30 % vom Restwert. Im Beispiel wären das 2027 bis zu 3.000 statt 2.000 Euro.
+
+**Die Sonderabschreibung** von zusammen bis zu 40 % gibt es auch ohne vorherigen Abzug. Der Gewinn im Jahr vor dem Kauf darf dafür höchstens 200.000 Euro betragen haben. Du kannst sie auf das Kaufjahr und die vier folgenden Jahre verteilen.
 
 **Bei kleinen Dingen** lohnt ein Blick auf die [800 Euro](https://www.gesetze-im-internet.de/estg/__6.html): Kostet etwas 1.500 Euro netto und senkst du den Preis um 750 Euro, darfst du den Rest von 750 Euro sofort absetzen.
 
@@ -70,15 +72,17 @@ Bis Ende 2027 hat sie 16.000 von 20.000 Euro abgesetzt. Ohne den Abzug wären es
 | Sonderabschreibung | 35 |
 | Normale Abschreibung | 34 |
 
+GmbH und UG nutzen diese Zeilen nicht. Sie tragen den Abzug in der Körperschaftsteuererklärung ein, [Anlage GK](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-18/anhang-18.html).
+
 Unser Programm rechnet weder den Investitionsabzugsbetrag noch die Sonderabschreibung. Du trägst sie selbst ein oder lässt dir helfen.
 
 **Noch nicht abgegeben?** Die Entscheidung für 2026 triffst du erst mit der Steuererklärung. Du darfst also Anfang 2027 kaufen und den Abzug danach für 2026 eintragen. Ist der Bescheid für 2026 schon endgültig, hilft ein nachträglicher Abzug nur noch für Dinge, die du [danach kaufst](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-18/anhang-18.html).
 
 ## Wenn du doch nicht kaufst
 
-Das Finanzamt streicht den Abzug im Jahr, in dem du ihn gemacht hast, auch wenn der Bescheid längst endgültig ist. Du zahlst die Steuer nach. Zinsen laufen ab [15 Monaten nach Ende des Steuerjahres](https://www.gesetze-im-internet.de/ao_1977/__233a.html), für 2026 also ab April 2028. Sie steigen ab 2027 von 0,15 % auf [0,3 % je Monat](https://www.gesetze-im-internet.de/ao_1977/__238.html).
+Das Finanzamt streicht den Abzug im Jahr, in dem du ihn gemacht hast, auch wenn der Bescheid längst endgültig ist. Du zahlst die Steuer nach. Zinsen laufen ab [15 Monaten nach Ende des Steuerjahres](https://www.gesetze-im-internet.de/ao_1977/__233a.html), für 2026 also ab April 2028. Sie steigen ab 2027 von 0,15 % auf [0,3 % je Monat](https://www.gesetze-im-internet.de/ao_1977/__238.html).
 
-Weißt du früher, dass nichts daraus wird, mach den Abzug von dir aus rückgängig. Das spart Zinsen.
+Weißt du früher, dass nichts daraus wird, mach den Abzug von dir aus rückgängig: Gib für das Jahr des Abzugs eine berichtigte Anlage EÜR ab. Das spart Zinsen.
 
 ## Häufige Fehler
 
