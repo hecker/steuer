@@ -8,7 +8,7 @@ const konto = 'Bank: Musterbank, IBAN DE89 3704 0044 0532 0130 00'
 
 const absenderLeer = ['[Dein vollständiger Name oder Firmenname]', '[Straße, Hausnummer]', '[PLZ, Ort]']
 const empfaengerLeer = ['[Vollständiger Name oder Firmenname des Kunden]', '[Straße, Hausnummer]', '[PLZ, Ort]']
-const fussLeer = ['[freiwillig: Bank, IBAN, E-Mail]', '[nur GmbH und UG: Rechtsform, Sitz, Registergericht, HRB-Nummer, alle Geschäftsführer]']
+const fussLeer = ['[freiwillig: Bank, IBAN, E-Mail]', '[nur GmbH und UG: Rechtsform, Sitz, Registergericht, HRB-Nummer, alle Geschäftsführer]', '[nur eingetragene Kaufleute: Firma mit „e. K.“, Ort, Registergericht, Registernummer]']
 const zahlungLeer = '[freiwillig: Bitte überweise den Betrag bis zum TT.MM.JJJJ.]'
 
 /** Beträge für das ausgefüllte Beispiel, in Cent */
@@ -101,9 +101,12 @@ const zeitpunkt: Angabe = {
   ],
 }
 const gmbh: Angabe = {
-  name: 'Nur bei GmbH und UG',
-  text: 'Rechtsform, Sitz, Registergericht, HRB-Nummer und alle Geschäftsführer mit Nachnamen und einem ausgeschriebenen Vornamen. Das verlangt das Gesellschaftsrecht für Geschäftsbriefe.',
-  stellen: [['§ 35a Abs. 1 GmbHG', 'gmbhg35a']],
+  name: 'Nur bei Firmen im Handelsregister',
+  text: 'GmbH und UG: Rechtsform, Sitz, Registergericht, HRB-Nummer und alle Geschäftsführer mit Nachnamen und einem ausgeschriebenen Vornamen. Eingetragene Kaufleute: Firma mit dem Zusatz „e. K.“, Ort, Registergericht und Registernummer. Das verlangt das Gesetz auf Geschäftsbriefen.',
+  stellen: [
+    ['§ 35a Abs. 1 GmbHG', 'gmbhg35a'],
+    ['§ 37a Abs. 1 HGB', 'hgb37a'],
+  ],
 }
 const zahlungFreiwillig: Angabe = { name: 'Bankverbindung und Zahlungsziel', text: 'Steuerlich nicht verlangt, aber ohne sie weiß dein Kunde nicht, wohin er zahlen soll.', stellen: [] }
 const wort: Angabe = {
@@ -133,8 +136,8 @@ const eRechnungPflicht: Angabe[] = [
     ],
   },
   {
-    name: 'Hier reicht die Vorlage weiter',
-    text: 'Rechnungen an Privatkunden, an Kunden im Ausland und Rechnungen bis 250 € brutto. Auch für Umsätze, die nach § 4 Nr. 8 bis 29 UStG steuerfrei sind. Für Behörden gelten eigene Regeln.',
+    name: 'Hier genügt weiter Papier oder PDF',
+    text: 'Bei Rechnungen an Privatkunden und bei Rechnungen bis 250 € brutto. Für Behörden gelten eigene Regeln.',
     stellen: [
       ['UStAE Abschnitt 14.1 Abs. 6', 'ustae'],
       ['§ 33 UStDV', 'ustdv33'],
@@ -162,7 +165,7 @@ const mitUmsatzsteuer = {
   beschreibung:
     'Kostenlose Rechnungsvorlage mit 19 % und 7 % Umsatzsteuer für Word, Excel und Markdown. Mit Pflichtangaben, Beispiel und den Fristen zur E-Rechnung.',
   kurz: 'Für Rechnungen an Kunden in Deutschland, wenn du Umsatzsteuer ausweist. Die Excel-Fassung rechnet Netto, Umsatzsteuer und Summe selbst aus.',
-  nichtFuer: 'Nicht für Kleinunternehmer, steuerfreie Leistungen, Firmenkunden im EU-Ausland und Leistungen, für die dein Kunde die Steuer schuldet (§ 13b UStG). An Firmen in Deutschland reicht sie nur noch übergangsweise, siehe E-Rechnung.',
+  nichtFuer: 'Nicht für Kleinunternehmer, steuerfreie Leistungen, Kunden im Ausland (in der EU und außerhalb) und Leistungen, für die dein Kunde die Steuer schuldet (§ 13b UStG). Auch nicht für Anzahlungen, Abschläge und Schlussrechnungen. An Firmen in Deutschland reicht sie nur noch übergangsweise, siehe E-Rechnung.',
   word: true,
   ...fassungen(
     'steuer',
@@ -241,8 +244,19 @@ const mitUmsatzsteuer = {
     },
     {
       name: 'Zu viel Steuer ausgewiesen',
-      text: 'Was als Umsatzsteuer auf der Rechnung steht, schuldest du auch dann, wenn es zu viel ist, bis du die Rechnung berichtigst.',
-      stellen: [['§ 14c Abs. 1 UStG', 'ustg14c']],
+      text: 'Was als Umsatzsteuer auf der Rechnung steht, schuldest du auch dann, wenn es zu viel ist, bis du die Rechnung berichtigst. Das passiert zum Beispiel bei 19 % auf eine Leistung, die im Ausland zu versteuern ist.',
+      stellen: [
+        ['§ 14c Abs. 1 UStG', 'ustg14c'],
+        ['UStAE Abschnitt 14c.1 Abs. 1', 'ustae'],
+      ],
+    },
+    {
+      name: 'Für Anzahlung oder Schlussrechnung benutzt',
+      text: 'Eine Anzahlungsrechnung muss zeigen, dass du die Leistung erst noch erbringst. In der Schlussrechnung ziehst du bezahlte Teilbeträge und ihre Umsatzsteuer ab. Beides sieht diese Vorlage nicht vor.',
+      stellen: [
+        ['§ 14 Abs. 5 UStG', 'ustg14'],
+        ['UStAE Abschnitt 14.8 Abs. 1, 4 und 7', 'ustae'],
+      ],
     },
   ],
   weitereQuellen: ['bmfERechnung'],
@@ -257,7 +271,7 @@ const kleinunternehmer = {
   beschreibung:
     'Kostenlose Rechnungsvorlage für Kleinunternehmer nach § 19 UStG, mit dem Hinweis zur Steuerbefreiung seit 2025. Für Word, Excel und Markdown, mit Beispiel.',
   kurz: 'Für Rechnungen ohne Umsatzsteuer nach § 19 UStG. Seit 2025 sind diese Umsätze steuerfrei, und auf der Rechnung ist weniger Pflicht als früher.',
-  nichtFuer: 'Nicht für Firmen, die auf die Kleinunternehmerregelung verzichtet haben oder über der Grenze liegen: 25.000 € im Vorjahr oder 100.000 € im laufenden Jahr.',
+  nichtFuer: 'Nicht, wenn du auf die Kleinunternehmerregelung verzichtet hast oder über der Grenze liegst: 25.000 € im Vorjahr oder 100.000 € im laufenden Jahr. Im Jahr der Gründung sind es 25.000 €. Auch nicht für Firmenkunden im Ausland, Anzahlungen, Abschläge und Schlussrechnungen.',
   word: true,
   ...fassungen(
     'kleinunternehmer',
@@ -363,8 +377,19 @@ const kleinunternehmer = {
     },
     {
       name: 'Grenze übersehen',
-      text: 'Über 100.000 € im laufenden Jahr endet die Befreiung sofort. Schon der Umsatz, mit dem du darüber kommst, ist nicht mehr steuerfrei.',
-      stellen: [['§ 19 Abs. 1 UStG', 'ustg19']],
+      text: 'Über 100.000 € im laufenden Jahr endet die Befreiung sofort. Schon der Umsatz, mit dem du darüber kommst, ist nicht mehr steuerfrei. Im Jahr der Gründung gilt dafür nicht 100.000 €, sondern 25.000 €.',
+      stellen: [
+        ['§ 19 Abs. 1 UStG', 'ustg19'],
+        ['UStAE Abschnitt 19.1 Abs. 3', 'ustae'],
+      ],
+    },
+    {
+      name: 'Hinweis auch bei Firmen im EU-Ausland benutzt',
+      text: 'Die Befreiung gilt nur für Umsätze in Deutschland. Schuldet dein Kunde die Steuer in seinem Land, gehört „Steuerschuldnerschaft des Leistungsempfängers“ auf die Rechnung.',
+      stellen: [
+        ['§ 19 Abs. 1 UStG', 'ustg19'],
+        ['§ 14a Abs. 1 Satz 1 UStG', 'ustg14a'],
+      ],
     },
   ],
 } satisfies Vorlage & { excelBeispiel: unknown }
@@ -379,7 +404,7 @@ const euAusland = {
     'Kostenlose Vorlage für Rechnungen an Firmen im EU-Ausland mit Steuerschuldnerschaft des Leistungsempfängers. Für Word, Excel und Markdown, mit Beispiel.',
   kurz: 'Für Dienstleistungen an Firmen in anderen EU-Ländern. Du berechnest keine Umsatzsteuer, dein Kunde versteuert die Leistung in seinem Land.',
   nichtFuer:
-    'Nicht für Waren, Privatkunden, Kunden außerhalb der EU und Kleinunternehmer. Auch nicht für Leistungen mit eigenem Ort, zum Beispiel an Grundstücken, in Restaurants oder als Eintritt zu Veranstaltungen.',
+    'Nicht für Waren, Privatkunden, Kunden außerhalb der EU, Kleinunternehmer, Anzahlungen, Abschläge und Schlussrechnungen. Auch nicht für Leistungen mit eigenem Ort, zum Beispiel an Grundstücken, in Restaurants oder als Eintritt zu Veranstaltungen.',
   word: true,
   ...fassungen(
     'eu',

@@ -33,12 +33,14 @@ const start = { name: feste.start.name, pfad: feste.start.pfad }
           <h2>
             <a href={`/vorlagen/${v.slug}`}>{v.name}</a>
           </h2>
-          <p class="leise">{v.kurz}</p>
-          <p class="leise">
-            {dateien(v)
-              .map(({ text }) => text)
-              .join(', ')}
-          </p>
+          <div class="paar">
+            <p class="leise">{v.kurz}</p>
+            <p class="leise">
+              {dateien(v)
+                .map(({ text }) => text)
+                .join(', ')}
+            </p>
+          </div>
         </li>
       ))
     }
@@ -52,3 +54,10 @@ const start = { name: feste.start.name, pfad: feste.start.pfad }
     </p>
   </Abschnitt>
 </Seite>
+
+<style>
+  .paar {
+    display: grid;
+    gap: 0.35rem;
+  }
+</style>

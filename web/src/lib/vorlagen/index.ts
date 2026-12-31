@@ -7,7 +7,7 @@ import { rechnungen } from './rechnungen.ts'
 
 export const vorlagen: Vorlage[] = [...rechnungen, ...belege, ...nutzungsnachweise, ...beschluesse]
 
-/** Vorschlag an den Eigentümer: gilt nur für die Vorlagen, für alles andere im Repo gilt LICENSE.md. */
+/** Wortgleich in LICENSE-VORLAGEN.md und README.md. Gilt nur für die Vorlagen, für alles andere im Repo gilt LICENSE.md. */
 export const nutzung =
   'Du darfst die Vorlagen kostenlos für dich, deinen Betrieb und deine Kunden ausfüllen, anpassen und verwenden, auch geschäftlich. Ausgefüllte Dokumente gehören dir und dürfen weitergegeben werden. Nicht erlaubt ist, die leeren Vorlagen oder die Sammlung zu verkaufen oder als eigenes Vorlagenangebot zu veröffentlichen.'
 

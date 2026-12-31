@@ -24,7 +24,7 @@ interface Tabelle {
   zeilen: string[][]
   rechts?: number[]
   kopf?: string[]
-  /** Letzte Zeile als Ergebnis hervorheben */
+  /** Letzte Zeile als Ergebnis hervorheben, alle Zeilen auf einer Seite halten */
   ergebnis?: boolean
   linien?: boolean
 }
@@ -32,20 +32,20 @@ interface Tabelle {
 function tabelle({ name, breiten, zeilen, rechts = [], kopf, ergebnis, linien = true }: Tabelle): string {
   const summe = breiten.reduce((a, b) => a + b, 0)
   const twips = breiten.map((b) => Math.round((b / summe) * BREITE))
-  const zeile = (zellen: string[], art?: 'kopf' | 'ergebnis') =>
+  const zeile = (zellen: string[], art?: 'kopf' | 'ergebnis', mitNaechstem = false) =>
     `<w:tr><w:trPr><w:cantSplit/>${art === 'kopf' ? '<w:tblHeader/>' : ''}</w:trPr>${zellen
       .map(
         (text, i) =>
           `<w:tc><w:tcPr><w:tcW w:w="${twips[i]}" w:type="dxa"/>${
             art ? `<w:tcBorders><w:${art === 'kopf' ? 'bottom' : 'top'} w:val="single" w:sz="8" w:space="0" w:color="1B1B1F"/></w:tcBorders>` : ''
-          }</w:tcPr>${absatz(text, { stil: 'Tabelle', rechts: rechts.includes(i), fett: !!art })}</w:tc>`,
+          }</w:tcPr>${absatz(text, { stil: 'Tabelle', rechts: rechts.includes(i), fett: !!art, mitNaechstem })}</w:tc>`,
       )
       .join('')}</w:tr>`
   return `<w:tbl><w:tblPr><w:tblW w:w="${BREITE}" w:type="dxa"/>${
     linien ? '<w:tblBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="C8C8CE"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="C8C8CE"/></w:tblBorders>' : ''
   }<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="113" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0${kopf ? '4A' : '48'}0" w:firstRow="${kopf ? 1 : 0}" w:lastRow="${ergebnis ? 1 : 0}" w:firstColumn="1" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/><w:tblCaption w:val="${xml(name)}"/></w:tblPr><w:tblGrid>${twips
     .map((b) => `<w:gridCol w:w="${b}"/>`)
-    .join('')}</w:tblGrid>${kopf ? zeile(kopf, 'kopf') : ''}${zeilen.map((z, i) => zeile(z, ergebnis && i === zeilen.length - 1 ? 'ergebnis' : undefined)).join('')}</w:tbl>${absatz('', { stil: 'Abstand' })}`
+    .join('')}</w:tblGrid>${kopf ? zeile(kopf, 'kopf', true) : ''}${zeilen.map((z, i) => zeile(z, ergebnis && i === zeilen.length - 1 ? 'ergebnis' : undefined, ergebnis && i < zeilen.length - 1)).join('')}</w:tbl>${absatz('', { stil: 'Abstand' })}`
 }
 
 function block(b: Block): string {
@@ -84,10 +84,13 @@ const STILE = `<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr>${schrift}<w:
   stil('Linie', 'Unterschriftszeile', '<w:pBdr><w:top w:val="single" w:sz="6" w:space="4" w:color="1B1B1F"/></w:pBdr><w:ind w:right="4200"/>', '<w:sz w:val="18"/><w:szCs w:val="18"/>'),
 ].join('')}</w:styles>`
 
+const feld = (name: string) => `<w:fldSimple w:instr=" ${name} "><w:r><w:t>1</w:t></w:r></w:fldSimple>`
+const FUSS = `<w:ftr ${NS}><w:p><w:pPr><w:pStyle w:val="Klein"/><w:jc w:val="center"/></w:pPr>${lauf('Seite ')}${feld('PAGE')}${lauf(' von ')}${feld('NUMPAGES')}</w:p></w:ftr>`
+
 export function word(titel: string, bloecke: Block[]): Uint8Array {
-  const dokument = `<w:document ${NS}><w:body>${bloecke
+  const dokument = `<w:document ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${bloecke
     .map(block)
-    .join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1417" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`
+    .join('')}<w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1417" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`
   const typ = (art: string) => `application/vnd.openxmlformats-officedocument.wordprocessingml.${art}+xml`
   return packe(titel, { pfad: 'word/document.xml', typ: typ('document.main'), inhalt: dokument }, [
     { pfad: 'word/styles.xml', typ: typ('styles'), inhalt: STILE },
@@ -97,5 +100,7 @@ export function word(titel: string, bloecke: Block[]): Uint8Array {
       typ: typ('settings'),
       inhalt: `<w:settings ${NS}><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="de-DE"/></w:settings>`,
     },
+    // Dritter Eintrag, deshalb rId3
+    { pfad: 'word/footer1.xml', typ: typ('footer'), inhalt: FUSS },
   ])
 }

@@ -103,7 +103,12 @@ const bewirtung: Vorlage = {
       text: 'Im Restaurant stehen sie schon auf der Rechnung. Sonst musst du sie selbst aufschreiben. Auf der Vorlage stehen sie immer, damit Beleg und Rechnung zusammenfinden.',
       stellen: [['§ 4 Abs. 5 Satz 1 Nr. 2 EStG', 'estg4']],
     },
-    { name: 'Rechnung des Restaurants', text: 'Maschinell erstellt und elektronisch aufgezeichnet, mit einzeln aufgeführten Speisen und dem Tag der Bewirtung.', stellen: [['BMF, Rn. 1, 6, 7 und 13', 'bmfBewirtung']] },
+    { name: 'Rechnung des Restaurants', text: 'Maschinell erstellt und elektronisch aufgezeichnet, mit einzeln aufgeführten Speisen und dem Tag der Bewirtung. Hat das Restaurant eine elektronische Kasse, muss sie die Rechnung mit einer Sicherheitseinrichtung (TSE) absichern. Du erkennst das an einer Transaktionsnummer, einer Seriennummer oder einem QR-Code.', stellen: [['BMF, Rn. 1, 6, 7, 13 und 14', 'bmfBewirtung']] },
+    {
+      name: 'Getrennt aufzeichnen',
+      text: 'Buch jede Bewirtung einzeln und getrennt von deinen anderen Ausgaben, zum Beispiel auf ein eigenes Konto. Sonst zählt sie gar nicht, auch mit gutem Beleg.',
+      stellen: [['§ 4 Abs. 7 EStG', 'estg4']],
+    },
     { name: 'Deine Unterschrift, zeitnah', text: 'Füll den Beleg am besten noch am selben Tag aus.', stellen: [['BMF, Rn. 1', 'bmfBewirtung']] },
     {
       name: 'Nur über 250 €',
@@ -120,7 +125,7 @@ const bewirtung: Vorlage = {
     { name: 'Nur der Kartenbeleg', text: 'Er zeigt nicht, was ihr gegessen habt. „Speisen und Getränke“ mit einer Summe reicht auch nicht.', stellen: [['BMF, Rn. 6', 'bmfBewirtung']] },
     {
       name: 'Nur 70 % gebucht',
-      text: 'Als Betriebsausgabe zählen 70 %, die Vorsteuer aber aus dem ganzen Betrag. Buch deshalb den vollen Betrag und lass ihn beim Rechnen aufteilen.',
+      text: 'Von den angemessenen Kosten zählen 70 % als Betriebsausgabe, die Vorsteuer darauf aber ganz. Buch deshalb den vollen Betrag und lass ihn beim Rechnen aufteilen.',
       stellen: [
         ['§ 4 Abs. 5 Satz 1 Nr. 2 EStG', 'estg4'],
         ['§ 15 Abs. 1a Satz 2 UStG', 'ustg15'],

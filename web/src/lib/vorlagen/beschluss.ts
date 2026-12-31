@@ -133,8 +133,11 @@ const beschluss: Vorlage = {
     },
     {
       name: 'Zu viel ausgeschüttet',
-      text: 'Das Vermögen, das für das Stammkapital nötig ist, darf nicht an dich fließen.',
-      stellen: [['§ 30 Abs. 1 GmbHG', 'gmbhg30']],
+      text: 'Das Vermögen, das für das Stammkapital nötig ist, darf nicht an dich fließen. Stehen selbst geschaffene immaterielle Werte wie eigene Software oder aktive latente Steuern in der Bilanz, ist auch ein Teil des Gewinns gesperrt.',
+      stellen: [
+        ['§ 30 Abs. 1 GmbHG', 'gmbhg30'],
+        ['§ 268 Abs. 8 HGB', 'hgb268'],
+      ],
     },
     {
       name: 'Abschluss nicht unterschrieben',

@@ -44,28 +44,29 @@ const { bloecke, name } = Astro.props
         case 'tabelle': {
           const gekuerzt = b.zeilen.length > AUSZUG
           return (
-            <div class="rahmen" tabindex="0" role="region" aria-label={`${b.name}, ${name}`}>
-              <table>
-                <thead>
-                  <tr>
+            <div>
+              {/* Auf schmalen Seiten steht jede Zeile als Block. Die Rollen erhalten dabei die Tabelle für Vorleseprogramme. */}
+              <table role="table" aria-label={`${b.name}, ${name}`}>
+                <thead role="rowgroup">
+                  <tr role="row">
                     {b.kopf.map((text, i) => (
-                      <th scope="col" class:list={{ zahl: b.rechts.includes(i) }}>
+                      <th scope="col" role="columnheader" class:list={{ zahl: b.rechts.includes(i) }}>
                         {text}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {(gekuerzt ? b.zeilen.slice(0, 7) : b.zeilen).map((zeile) => (
-                    <tr>
+                    <tr role="row">
                       {zeile.map((text, i) => (
-                        <td class:list={{ zahl: b.rechts.includes(i) }}>{text}</td>
+                        <td role="cell" data-kopf={b.kopf[i]} class:list={{ zahl: b.rechts.includes(i) }}>{text}</td>
                       ))}
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {gekuerzt && <p class="leise">Auszug, 7 von {b.zeilen.length} Zeilen.</p>}
+              {gekuerzt && <p class="auszug leise">Auszug, 7 von {b.zeilen.length} Zeilen.</p>}
             </div>
           )
         }
@@ -83,6 +84,7 @@ const { bloecke, name } = Astro.props
 
 <style>
   .blatt {
+    container-type: inline-size;
     display: grid;
     gap: 1rem;
     min-width: 0;
@@ -156,10 +158,6 @@ const { bloecke, name } = Astro.props
     white-space: nowrap;
   }
 
-  .rahmen {
-    overflow-x: auto;
-  }
-
   table {
     font-size: 0.8125rem;
   }
@@ -179,7 +177,7 @@ const { bloecke, name } = Astro.props
     text-align: right;
   }
 
-  .rahmen .leise {
+  .auszug {
     margin-top: 0.6rem;
   }
 
@@ -194,5 +192,51 @@ const { bloecke, name } = Astro.props
     padding-top: 0.35rem;
     border-top: 1px solid var(--text);
     font-size: 0.8125rem;
+  }
+
+  @container (max-width: 30rem) {
+    table,
+    tbody {
+      display: block;
+    }
+
+    thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    tbody tr {
+      display: grid;
+      gap: 0.25rem;
+      padding-block: 0.6rem;
+      border-bottom: 1px solid var(--linie);
+    }
+
+    tbody td {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 1rem;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+
+    td:first-child {
+      min-width: 0;
+    }
+
+    td:empty {
+      display: none;
+    }
+
+    td::before {
+      color: var(--leise);
+      content: attr(data-kopf);
+      content: attr(data-kopf) / '';
+    }
   }
 </style>

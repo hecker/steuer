@@ -1,9 +1,10 @@
 /** Prüft die Vorlagen und die Dateien, die daraus entstehen. Alle erwarteten Beträge sind von Hand gerechnet. */
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { strFromU8, unzipSync } from 'fflate'
 import { excel } from '../src/lib/vorlagen/excel.ts'
-import { dateien, quellenVon, vorlagen } from '../src/lib/vorlagen/index.ts'
+import { dateien, nutzung, quellenVon, vorlagen } from '../src/lib/vorlagen/index.ts'
 import { markdown } from '../src/lib/vorlagen/markdown.ts'
 import { euro, type Blatt, type Block, type Vorlage } from '../src/lib/vorlagen/modell.ts'
 import { nutzungsblatt } from '../src/lib/vorlagen/nutzung.ts'
@@ -123,6 +124,51 @@ test('Excel-Rechnungen ohne Umsatzsteuer', () => {
     assert.deepEqual(werte(blatt, 'F'), [361.25, 361.25])
     assert.ok(!JSON.stringify(blatt.zellen).includes('SUMIF'))
   }
+})
+
+/* 2 × 100 zu 19 % sind 238 €. Die Pauschale über 500 € darf dabei nicht still fehlen, richtig wären 700 + 133 = 833 €. */
+test('Excel-Rechnung: Fehlende Mengen, Preise und Steuersätze stehen in Zeile und Summe', () => {
+  const eins = { text: 'A', menge: 2, einheit: 'Stück', preis: 10000, satz: 19 } as const
+  const pauschale = { text: 'Pauschale', preis: 50000, satz: 19 } as const
+  const zeileUndSumme = (p: object) => {
+    const w = werte(rechnungsblatt('steuer', leer, [eins, { ...pauschale, ...p }]), 'G')
+    return [w[1], ...w.slice(2)]
+  }
+  const offen = ['unvollständig', 'unvollständig', 'unvollständig']
+  assert.deepEqual(zeileUndSumme({}), ['Menge fehlt', ...offen])
+  assert.deepEqual(zeileUndSumme({ menge: '3 Std.' }), ['Menge ist Text', ...offen])
+  assert.deepEqual(zeileUndSumme({ menge: 1, preis: undefined }), ['Preis fehlt', ...offen])
+  assert.deepEqual(zeileUndSumme({ menge: 1, satz: undefined }), ['USt prüfen', ...offen])
+  assert.deepEqual(zeileUndSumme({ menge: 1 }), [500, 700, 133, 833])
+  for (const art of ['kleinunternehmer', 'eu'] as const)
+    assert.deepEqual(werte(rechnungsblatt(art, leer, [eins, pauschale]), 'F'), [200, 'Menge fehlt', 'unvollständig'])
+})
+
+test('Excel-Rechnung: Positionen ohne Steuersatz, die sich aufheben, bleiben sichtbar', () => {
+  const w = werte(rechnungsblatt('steuer', leer, [{ text: 'A', menge: 1, preis: 5000 }, { text: 'B', menge: 1, preis: -5000 }]), 'G')
+  assert.deepEqual(w, ['USt prüfen', 'USt prüfen', 'unvollständig'])
+})
+
+test('Excel-Rechnung: Zeilen für Positionen wachsen mit dem Text und eingefügte zählen mit', () => {
+  for (const art of ['steuer', 'kleinunternehmer', 'eu'] as const) {
+    const { zellen, hoehen } = rechnungsblatt(art, leer)
+    const kopf = Number(Object.keys(zellen).find((a) => zellen[a]!.wert === 'Pos.')!.slice(1))
+    for (let z = kopf + 1; z <= kopf + 10; z++) assert.equal(hoehen![z], undefined)
+    const summe = Object.values(zellen).findLast((z) => z.formel)!.formel!
+    // Kopfzeile, zehn Positionen und die leere Zeile darunter
+    assert.ok(summe.includes(`${art === 'steuer' ? 'G' : 'F'}${kopf}:${art === 'steuer' ? 'G' : 'F'}${kopf + 11}`), summe)
+  }
+})
+
+test('Die Nutzungserlaubnis steht überall gleich', () => {
+  for (const datei of ['LICENSE-VORLAGEN.md', 'README.md']) assert.ok(readFileSync(new URL(`../../${datei}`, import.meta.url), 'utf8').includes(nutzung), datei)
+})
+
+test('Grenzen der Vorlagen stehen unter „Passt sie?“', () => {
+  for (const slug of ['rechnung-mit-umsatzsteuer', 'rechnung-kleinunternehmer', 'rechnung-eu-ausland']) assert.match(vorlage(slug).nichtFuer, /Anzahlungen, Abschläge und Schlussrechnungen/)
+  assert.match(vorlage('rechnung-mit-umsatzsteuer').nichtFuer, /Kunden im Ausland/)
+  assert.match(vorlage('rechnung-kleinunternehmer').nichtFuer, /Im Jahr der Gründung sind es 25\.000 €\. Auch nicht für Firmenkunden im Ausland/)
+  assert.doesNotMatch(JSON.stringify(vorlage('rechnung-mit-umsatzsteuer').eRechnung), /Ausland|§ 4 Nr/)
 })
 
 /* Erste Woche von Montag bis Sonntag: Laptop 6,5+7+5,5+6+4,5+0+0,5 = 30 betrieblich und 0,5+0,25+0,5+1+0,75+2+1,5 = 6,5 privat,

@@ -93,8 +93,10 @@ export async function pdf(titel: string, bloecke: Block[]): Promise<Uint8Array> 
       if (ist === 'kopf') strich(RAND.links, RAND.links + breite, TEXT, 1)
       else if (linien && ist === 'normal') strich(RAND.links, RAND.links + breite, LINIE, 0.5)
     }
+    if (ergebnis) platz(zeilen.reduce((s, z) => s + hoeheVon(z, 'fett') + 10, 0))
     if (kopf) {
-      platz(70)
+      // Der Kopf soll nicht ohne die erste Zeile unten stehen.
+      platz(hoeheVon(kopf, 'fett') + (zeilen[0] ? hoeheVon(zeilen[0], 'fett') : 0) + 20)
       zeile(kopf, 'kopf')
     }
     zeilen.forEach((z, i) => {

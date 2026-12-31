@@ -51,9 +51,13 @@ const auswertung = (zeilen: string[][]): Block => ({
 })
 const tagebuch = (zeilen: string[][]): Block => ({ art: 'tabelle', name: 'Aufzeichnung', kopf: KOPF, zeilen, breiten: [14, 14, 13, 14, 13, 32], rechts: [1, 2, 3, 4] })
 
-const SCHAETZUNG = 'Die Stunden habe ich täglich notiert oder aus der Bildschirmzeit des Geräts übernommen.'
+const HERKUNFT = {
+  leer: 'So sind die Stunden entstanden: [nur was stimmt: täglich notiert, aus der Bildschirmzeit übernommen oder nachträglich geschätzt]',
+  beispiel: 'So sind die Stunden entstanden: täglich notiert.',
+}
 
 const KOPFZEILE = 16
+const PRUEFEN = 'prüfen'
 
 /** `ausgefuellt` dient nur zum Prüfen der Formeln. */
 export function nutzungsblatt(ausgefuellt: boolean): Blatt {
@@ -75,18 +79,20 @@ export function nutzungsblatt(ausgefuellt: boolean): Blatt {
   ;['Gerät', 'Betrieblich (Std.)', 'Privat (Std.)', 'Betrieblicher Anteil', 'Gerundet', 'Einordnung'].forEach((wert, i) => {
     zellen[`${'ABCDEF'[i]}8`] = { wert, stil: { ...kopf, rechts: i > 0 && i < 5, einzug: i === 5 } }
   })
+  // Stunden mit Text wie „2 Std.“ fehlten sonst still in der Summe.
+  const summenformel = (s: string) => `IF(COUNTA(${s}${von}:${s}${bis})>COUNT(${s}${von}:${s}${bis}),"${PRUEFEN}",SUM(${s}${von}:${s}${bis}))`
   geraete.forEach((g, i) => {
     const z = 9 + i
     const [b, p] = i ? ['D', 'E'] : ['B', 'C']
     const da = ausgefuellt
     zellen[`A${z}`] = { wert: g.name, stil: linie }
-    zellen[`B${z}`] = { formel: `SUM(${b}${von}:${b}${bis})`, wert: da ? g.betrieblich : 0, stil: { ...linie, rechts: true, format: '0.00' } }
-    zellen[`C${z}`] = { formel: `SUM(${p}${von}:${p}${bis})`, wert: da ? g.privat : 0, stil: { ...linie, rechts: true, format: '0.00' } }
-    zellen[`D${z}`] = { formel: `IF(B${z}+C${z}=0,"",B${z}/(B${z}+C${z}))`, wert: da ? g.anteil : '', stil: { ...linie, rechts: true, format: '0.0%' } }
-    zellen[`E${z}`] = { formel: `IF(D${z}="","",ROUND(D${z},2))`, wert: da ? Math.round(g.anteil * 100) / 100 : '', stil: { ...linie, rechts: true, fett: true, format: '0%' } }
-    zellen[`F${z}`] = { formel: `IF(D${z}="","",IF(D${z}>0.5,"${HALB}",IF(D${z}>=0.1,"${WAHL}","${WENIG}")))`, wert: da ? stufe(g.anteil) : '', stil: { ...linie, einzug: true } }
+    zellen[`B${z}`] = { formel: summenformel(b), wert: da ? g.betrieblich : 0, stil: { ...linie, rechts: true, format: '0.00' } }
+    zellen[`C${z}`] = { formel: summenformel(p), wert: da ? g.privat : 0, stil: { ...linie, rechts: true, format: '0.00' } }
+    zellen[`D${z}`] = { formel: `IF(COUNT(B${z}:C${z})<2,"${PRUEFEN}",IF(B${z}+C${z}=0,"",B${z}/(B${z}+C${z})))`, wert: da ? g.anteil : '', stil: { ...linie, rechts: true, format: '0.0%' } }
+    zellen[`E${z}`] = { formel: `IF(ISNUMBER(D${z}),ROUND(D${z},2),"")`, wert: da ? Math.round(g.anteil * 100) / 100 : '', stil: { ...linie, rechts: true, fett: true, format: '0%' } }
+    zellen[`F${z}`] = { formel: `IF(ISNUMBER(D${z}),IF(D${z}>0.5,"${HALB}",IF(D${z}>=0.1,"${WAHL}","${WENIG}")),"")`, wert: da ? stufe(g.anteil) : '', stil: { ...linie, einzug: true } }
   })
-  zellen.A12 = { wert: SCHAETZUNG, stil: { umbruch: true } }
+  zellen.A12 = { wert: ausgefuellt ? HERKUNFT.beispiel : HERKUNFT.leer, stil: { umbruch: true } }
   zellen.A14 = { wert: 'Aufzeichnung in Stunden, 15 Minuten sind 0,25', stil: { fett: true } }
   KOPF.forEach((wert, i) => {
     zellen[`${'ABCDEF'[i]}${KOPFZEILE}`] = { wert, stil: { ...kopf, rechts: i > 0 && i < 5, einzug: i === 5 } }
@@ -101,7 +107,7 @@ export function nutzungsblatt(ausgefuellt: boolean): Blatt {
   zellen.H4 = {
     wert: [
       'Ersetze alles in eckigen Klammern. Schreib je Tag eine Zeile, auch an Tagen ohne Arbeit.',
-      'Anteil und Einordnung rechnet die Tabelle.',
+      'Anteil und Einordnung rechnet die Tabelle. Steht dort „prüfen“, ist eine Stundenzahl Text statt Zahl.',
       'Reicht der Platz nicht, füge Zeilen vor der letzten ein. Dann zählen sie mit.',
     ].join('\n\n'),
     stil: { grau: true, umbruch: true },
@@ -113,6 +119,7 @@ export function nutzungsblatt(ausgefuellt: boolean): Blatt {
     hoehen: { 1: 24, 8: 28, [KOPFZEILE]: 28, 12: 28 },
     verbunden: ['A1:F1', 'B3:F3', 'B4:F4', 'B5:F5', 'B6:F6', 'A12:F12', 'A14:F14', 'H4:H14'],
     druck: { spalte: 'F', zeile: bis, seiten: 0, kopfzeile: KOPFZEILE },
+    warnung: { bereich: 'B9:D10', formel: 'B9="prüfen"' },
     pruefungen: [{ bereich: `B${von}:E${bis}`, formel: `AND(ISNUMBER(B${von}),B${von}>=0,B${von}<=24)`, fehler: 'Bitte Stunden zwischen 0 und 24 eintragen, zum Beispiel 1,5.' }],
   }
 }
@@ -142,7 +149,7 @@ const nutzung: Vorlage & { excelBeispiel: Blatt } = {
     },
     { art: 'abschnitt', text: 'Ergebnis' },
     auswertung(['Laptop', 'Handy'].map((g) => [g, '[Summe]', '[Summe]', '[0 %]', '[Einordnung]'])),
-    { art: 'absatz', text: SCHAETZUNG },
+    { art: 'absatz', text: HERKUNFT.leer },
     { art: 'abschnitt', text: 'Aufzeichnung in Stunden' },
     tagebuch([['[TT.MM.JJJJ]', '[0,00]', '[0,00]', '[0,00]', '[0,00]', '[kurz, eine Zeile je Tag]']]),
   ],
@@ -159,7 +166,7 @@ const nutzung: Vorlage & { excelBeispiel: Blatt } = {
     },
     { art: 'abschnitt', text: 'Ergebnis' },
     auswertung(geraete.map((g) => [g.name, zahl(g.betrieblich), zahl(g.privat), `${zahl(g.anteil * 100, 1)} %`, stufe(g.anteil)])),
-    { art: 'absatz', text: SCHAETZUNG },
+    { art: 'absatz', text: HERKUNFT.beispiel },
     { art: 'abschnitt', text: 'Aufzeichnung in Stunden' },
     tagebuch(tage.map((t) => [t.datum, ...t.stunden.map((s) => zahl(s)), t.notiz])),
   ],
@@ -182,6 +189,7 @@ const nutzung: Vorlage & { excelBeispiel: Blatt } = {
       text: 'Für Selbstständige ist kein Zeitraum festgelegt. Für Telefonkosten von Arbeitnehmern erkennt die Verwaltung drei typische Monate an. Daran orientiert sich die Tabelle mit 92 Zeilen.',
       stellen: [['R 9.1 Abs. 5 LStR', 'lstr91']],
     },
+    { name: 'Woher die Stunden stammen', text: 'Lass nur stehen, was stimmt. Hast du geschätzt, schreib das auch so.', stellen: [] },
     { name: 'Woran gearbeitet', text: 'Ein Stichwort macht die Stunden glaubwürdig.', stellen: [] },
     { name: 'Bildschirmzeit', text: 'Ein Foto der Auswertung im Gerät ist ein guter zusätzlicher Nachweis.', stellen: [] },
   ],

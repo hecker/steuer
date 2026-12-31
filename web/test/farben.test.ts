@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /** Heller und dunkler Modus: genug Kontrast, dieselben Rollen, sofortiges Umschalten. */
-const SEITEN = ['/', '/ratgeber', '/ratgeber/euer-selber-machen', '/fristen', '/warum', '/impressum', '/datenschutz', '/gibt-es-nicht']
+const SEITEN = ['/', '/ratgeber', '/ratgeber/euer-selber-machen', '/fristen', '/vorlagen', '/vorlagen/rechnung-mit-umsatzsteuer', '/warum', '/impressum', '/datenschutz', '/gibt-es-nicht']
 const ROLLEN = ['grund', 'text', 'leise', 'linie', 'akzent', 'strich', 'strich-leise', 'kontur']
 
 /** Kleinster Kontrast von sichtbarem Text zum Hintergrund und alle benutzten Farben, die keiner Rolle gehören. */

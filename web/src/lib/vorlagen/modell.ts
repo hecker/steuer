@@ -57,6 +57,8 @@ export interface Stil {
   umbruch?: boolean
   /** Abstand links, für Text direkt neben einer Zahl */
   einzug?: boolean
+  /** Zu langer einzeiliger Text wird kleiner statt abgeschnitten. */
+  passend?: boolean
   linie?: 'duenn' | 'dick'
   format?: string
 }
@@ -76,6 +78,8 @@ export interface Blatt {
   verbunden?: string[]
   /** Letzte Spalte und Zeile, die gedruckt werden. Rechts davon stehen Hinweise. `seiten: 0` heißt beliebig viele. */
   druck: { spalte: string; zeile: number; seiten: number; kopfzeile?: number }
+  /** Zellen, für die die Formel zutrifft, werden rot und fett. */
+  warnung?: { bereich: string; formel: string }
   pruefungen?: { bereich: string; formel: string; fehler: string }[]
 }
 

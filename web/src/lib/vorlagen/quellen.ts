@@ -34,9 +34,11 @@ export const quellen = {
   gmbhg47: { text: '§ 47 GmbHG (Abstimmung)', url: gesetz('gmbhg/__47') },
   gmbhg48: { text: '§ 48 GmbHG (Gesellschafterversammlung, Niederschrift)', url: gesetz('gmbhg/__48') },
   gmbhg51: { text: '§ 51 GmbHG (Einberufung)', url: gesetz('gmbhg/__51') },
+  hgb37a: { text: '§ 37a HGB (Geschäftsbriefe eingetragener Kaufleute)', url: gesetz('hgb/__37a') },
   hgb245: { text: '§ 245 HGB (Unterschrift unter dem Jahresabschluss)', url: gesetz('hgb/__245') },
+  hgb268: { text: '§ 268 HGB (Absatz 8 zur Ausschüttungssperre)', url: gesetz('hgb/__268') },
   hgb325: { text: '§ 325 HGB (Offenlegung)', url: gesetz('hgb/__325') },
-  estg4: { text: '§ 4 EStG (Betriebsausgaben, Absatz 5 zur Bewirtung)', url: gesetz('estg/__4') },
+  estg4: { text: '§ 4 EStG (Betriebsausgaben, Absätze 5 und 7 zur Bewirtung)', url: gesetz('estg/__4') },
   estg43a: { text: '§ 43a EStG (Höhe der Kapitalertragsteuer)', url: gesetz('estg/__43a') },
   estg44: { text: '§ 44 EStG (Einbehalt der Kapitalertragsteuer)', url: gesetz('estg/__44') },
   bmfBewirtung: {

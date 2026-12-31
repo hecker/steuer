@@ -28,13 +28,13 @@ function stile() {
   const formate = sammlung()
   const xf = (s: Stil) => {
     const format = s.format ? 164 + formate.nummer(s.format) : 0
-    return `<xf numFmtId="${format}" fontId="${schriften.nummer(schriftart(s))}" fillId="0" borderId="${linien.nummer(rahmen(s.linie))}" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${s.rechts ? 'right' : 'left'}" vertical="top"${s.umbruch ? ' wrapText="1"' : ''}${s.einzug ? ' indent="1"' : ''}/></xf>`
+    return `<xf numFmtId="${format}" fontId="${schriften.nummer(schriftart(s))}" fillId="0" borderId="${linien.nummer(rahmen(s.linie))}" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${s.rechts ? 'right' : 'left'}" vertical="top"${s.umbruch ? ' wrapText="1"' : ''}${s.einzug ? ' indent="1"' : ''}${s.passend ? ' shrinkToFit="1"' : ''}/></xf>`
   }
   const zellen = sammlung(xf({}))
   return {
     nummer: (s: Stil = {}) => zellen.nummer(xf(s)),
     xml: () =>
-      `<styleSheet ${NS}><numFmts count="${formate.liste.length}">${formate.liste.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xml(f)}"/>`).join('')}</numFmts><fonts count="${schriften.liste.length}">${schriften.liste.join('')}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="${linien.liste.length}">${linien.liste.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${zellen.liste.length}">${zellen.liste.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+      `<styleSheet ${NS}><numFmts count="${formate.liste.length}">${formate.liste.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xml(f)}"/>`).join('')}</numFmts><fonts count="${schriften.liste.length}">${schriften.liste.join('')}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="${linien.liste.length}">${linien.liste.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${zellen.liste.length}">${zellen.liste.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles><dxfs count="1"><dxf><font><b/><color rgb="FFB3261E"/></font></dxf></dxfs></styleSheet>`,
   }
 }
 
@@ -60,18 +60,20 @@ export function excel(titel: string, blatt: Blatt): Uint8Array {
       const inhalt = zellen.sort(([a], [b]) => spaltennummer(a) - spaltennummer(b)).map(([a, z]) => zelle(a, z, nummer))
       return `<row r="${nr}"${hoehe ? ` ht="${hoehe}" customHeight="1"` : ''}>${inhalt.join('')}</row>`
     })
-  const { verbunden = [], pruefungen = [] } = blatt
+  const { verbunden = [], pruefungen = [], warnung } = blatt
   const inhalt = `<worksheet ${NS}><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="14"/><cols>${blatt.spalten
     .map((b, i) => `<col min="${i + 1}" max="${i + 1}" width="${b}" customWidth="1"/>`)
     .join('')}</cols><sheetData>${daten.join('')}</sheetData>${
     verbunden.length ? `<mergeCells count="${verbunden.length}">${verbunden.map((v) => `<mergeCell ref="${v}"/>`).join('')}</mergeCells>` : ''
+  }${
+    warnung ? `<conditionalFormatting sqref="${warnung.bereich}"><cfRule type="expression" dxfId="0" priority="1"><formula>${xml(warnung.formel)}</formula></cfRule></conditionalFormatting>` : ''
   }${
     pruefungen.length
       ? `<dataValidations count="${pruefungen.length}">${pruefungen
           .map((p) => `<dataValidation type="custom" allowBlank="1" showErrorMessage="1" errorTitle="Bitte prüfen" error="${xml(p.fehler)}" sqref="${p.bereich}"><formula1>${xml(p.formel)}</formula1></dataValidation>`)
           .join('')}</dataValidations>`
       : ''
-  }<pageMargins left="0.8" right="0.6" top="0.7" bottom="0.7" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="${seiten}"/></worksheet>`
+  }<pageMargins left="0.8" right="0.6" top="0.7" bottom="0.7" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="${seiten}"/><headerFooter><oddFooter>&amp;C&amp;8Seite &amp;P von &amp;N</oddFooter></headerFooter></worksheet>`
 
   const bereiche = [
     `<definedName name="_xlnm.Print_Area" localSheetId="0">${blatt.name}!$A$1:$${spalte}$${zeile}</definedName>`,
