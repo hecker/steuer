@@ -60,8 +60,11 @@ function hinweis(d: Betrieb, text: string): Html {
   })}`;
 }
 
-const hinweise = (d: Betrieb, texte: readonly string[]): Html | null =>
-  texte.length === 0 ? null : abschnitt("Hinweise", html`<div data-fremd>${punkte([...new Set(texte)].map((t) => hinweis(d, t)))}</div>`);
+/** Wie bei den Befehlen: erst die Hinweise zur ganzen Datei, dann die zum Ergebnis. */
+function hinweise(d: Betrieb, zumErgebnis: readonly string[]): Html | null {
+  const texte = [...new Set([...d.hinweise, ...zumErgebnis])];
+  return texte.length === 0 ? null : abschnitt("Hinweise", html`<div data-fremd>${punkte(texte.map((t) => hinweis(d, t)))}</div>`);
+}
 
 const buchungsadresse = (d: Betrieb, id: string): string => adresse("/buchung", { datei: d.pfad, id });
 const zeitraumadresse = (d: Betrieb, zeitraum: string): string => adresse("/umsatzsteuer", { datei: d.pfad, zeitraum });
