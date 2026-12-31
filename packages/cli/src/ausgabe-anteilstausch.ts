@@ -101,7 +101,7 @@ export function anteilstauschText(t: Tauschergebnis): string {
       ...(t.schreiben ? ["Vorlage für den Brief: derselbe Befehl mit --schreiben"] : []),
     ] : []),
     ...(t.schritte.length > 0 ? ["", "Eingetragene Schritte", ...t.schritte.flatMap(schritt)] : []),
-    ...(t.gesamt ? ["", `Alles bisher Passierte zusammen: Einbringungsgewinn II ${spanne(t.gesamt.gewinn)}, davon steuerpflichtig ${spanne(t.gesamt.steuerpflichtig)}. Unklare Schritte sind nicht enthalten.`] : []),
+    ...(t.gesamt ? ["", `Alles bisher Passierte zusammen: Einbringungsgewinn II ${spanne(t.gesamt.gewinn)}, davon steuerpflichtig ${spanne(t.gesamt.steuerpflichtig)}. Unklare Schritte und verkaufte Bezugsrechte sind nicht enthalten.`] : []),
     ...liste("Hinweise:", t.hinweise),
     ...liste("Offene Rechtsfragen:", t.offeneRechtsfragen),
     ...(f ? [] : liste("Typische Fehler:", t.typischeFehler)),

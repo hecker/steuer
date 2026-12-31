@@ -90,7 +90,7 @@ Sieben Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den 
 
 - **Einbringungsgewinn II** ist der Gewinn, den der Gründer rückwirkend versteuert. Das Programm nennt ihn vor und nach dem Abbau um ein Siebtel je volles Jahr und den steuerpflichtigen Teil. Deine persönliche Steuer rechnet es nicht.
 - **Zwischenwert:** Fließt neben den neuen Anteilen zu viel, versteuert der Gründer einen Teil sofort. Für den Rest gelten Sperrfrist und Nachweis. Die Ausgabe nennt beides. Die Kosten mindern zuerst den sofortigen Gewinn. Entsteht später ein Einbringungsgewinn II, werden sie dort abgezogen, und der sofortige Gewinn steigt rückwirkend (Umwandlungssteuererlass Rn. 22.09 und 22.14).
-- **Mehrere Ereignisse:** Was ein Schritt schon versteuert hat, zählt bei späteren Schritten und Nachweisen nicht noch einmal. Trag deshalb alle Schritte in dieselbe Datei ein. `gesamt` in `--json` nennt, was bisher zusammenkommt.
+- **Mehrere Ereignisse:** Was ein Schritt schon versteuert hat, zählt bei späteren Schritten und Nachweisen nicht noch einmal. Trag deshalb alle Schritte in dieselbe Datei ein. `gesamt` in `--json` nennt, was bisher zusammenkommt, ohne unklare Schritte und verkaufte Bezugsrechte.
 - **Fehlt ein Nachweis oder kam er zu spät,** nennt die Ausgabe den Tag, an dem die Anteile als verkauft gelten, und was noch möglich ist. Hängt das vom Finanzamt ab, steht eine Spanne da. Fehlen mehrere, nennt sie alle, gerechnet wird mit dem frühesten.
 - **Offene Rechtsfragen** stehen eigens da. Dort entscheidet das Programm nicht.
 - Nicht unterstützt sind die Fälle, die `pnpm steuern umfang` beim Anteilstausch nennt.

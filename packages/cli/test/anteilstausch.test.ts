@@ -94,3 +94,12 @@ test("Anteilstausch: Zu früher Nachweis und mehrere Ereignisse zusammen", () =>
   assert.match(stdout, /Der Nachweis zum 01\.03\.2023 zählt nicht, weil er zu früh kam\./);
   assert.match(stdout, /Alles bisher Passierte zusammen: Einbringungsgewinn II 700\.000,00 €, davon steuerpflichtig 420\.000,00 €/);
 });
+
+test("Anteilstausch: Die Summe sagt, dass verkaufte Bezugsrechte fehlen", () => {
+  const { stdout } = cli("anteilstausch", geaendert((d) => {
+    Object.assign(d.einbringung, { vertrag: "2022-02-01", uebergang: "2022-03-01", antragGestellt: "2022-06-10" });
+    const verkauf = (am: string) => ({ art: "verkauf-gesellschaft", am, nennbetrag: "1750,00" });
+    d.schritte = [{ art: "kapitalerhoehung", am: "2022-09-01", neueZahlenVollenWert: "ja", holdingVerkauftRechteOderAnteile: "ja" }, verkauf("2022-10-01"), verkauf("2022-11-01")];
+  }));
+  assert.match(stdout, /SCHÄDLICH: Die GmbH nimmt neue Investoren auf[\s\S]*Alles bisher Passierte zusammen: .*Unklare Schritte und verkaufte Bezugsrechte sind nicht enthalten\./);
+});
