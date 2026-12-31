@@ -5,6 +5,7 @@ import satori from 'satori'
 import { config } from '../../config'
 import { ALLEIN, bild, FELD } from '../../lib/kopf/paar'
 import { ratgeber } from '../../lib/seiten'
+import { vorlagen } from '../../lib/vorlagen'
 
 /** Vorschaubilder für geteilte Links, je Seite eines. Entstehen beim Bauen aus Überschrift und Figur. */
 export const getStaticPaths = (async () => [
@@ -12,6 +13,8 @@ export const getStaticPaths = (async () => [
   { params: { bild: 'fristen' }, props: { titel: 'Steuerfristen 2027' } },
   { params: { bild: 'warum' }, props: { titel: 'Warum steuern.dev' } },
   { params: { bild: 'ratgeber' }, props: { titel: 'Ratgeber: Steuern selbst machen' } },
+  { params: { bild: 'vorlagen' }, props: { titel: 'Kostenlose Vorlagen' } },
+  ...vorlagen.map((v) => ({ params: { bild: v.slug }, props: { titel: `Vorlage: ${v.name}` } })),
   ...(await ratgeber()).map(({ id, data }) => ({ params: { bild: id }, props: { titel: data.titel } })),
 ]) satisfies GetStaticPaths
 

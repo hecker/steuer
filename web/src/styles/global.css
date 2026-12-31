@@ -405,6 +405,12 @@ address {
   font-style: normal;
 }
 
+@media (max-width: 32rem) {
+  .kopf .breit {
+    display: none;
+  }
+}
+
 @media (max-width: 27rem) {
   .kopf,
   .kopf nav {

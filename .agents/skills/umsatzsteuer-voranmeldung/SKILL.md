@@ -65,8 +65,8 @@ Frag nach, wenn eine dieser Fragen offen ist:
   - **Volle Vorsteuer schon gemeldet?** Das ist nicht falsch, es ist der Weg `ganz`. Frag, ob die private Nutzung versteuert wurde. Fehlt sie in alten Meldungen, sag das und rate zur Klärung mit Finanzamt oder Steuerberatung.
   - **Ausländische Software, auch privat genutzt:** Mit § 13b-Steuer bricht das Programm ab. Buch sie nicht, auch nicht nur mit dem betrieblichen Teil. Setz sie auf die offene Liste. Die Voranmeldung ist dann unvollständig: Führ nicht durch ELSTER, bevor der Punkt mit Finanzamt oder Steuerberatung geklärt ist.
   - **`einkommensteuer`** gehört auch in die Buchung: über 50 % `betrieb`, unter 10 % `privat`, dazwischen den Menschen fragen. Auf die Voranmeldung hat das keinen Einfluss. Auch die Abschreibung ist Pflicht: bei Handys `linear` mit 5 Jahren ([AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), Nr. 6.13.2.2) oder bis 800 € netto `gwg`, wenn das Handy zum Betrieb gehört (`betrieb`). Bei Computern geht `digital-1-jahr`.
-- **Bewirtung, Geschenke, Auto:** Bei Bewirtung braucht es Anlass und Teilnehmer. Autokosten, Fahrräder und Arbeitszimmer sind nicht unterstützt. Weich nicht auf eine andere Einordnung aus.
-- **Rechnung unvollständig** (kein Name, keine Steuernummer, kein Steuerbetrag)? Dann `"vorsteuerabzug": false`, bis eine gute Rechnung da ist.
+- **Bewirtung, Geschenke, Auto:** Bei Bewirtung braucht es Anlass und Teilnehmer, Vorlage: <https://steuern.dev/vorlagen/bewirtungsbeleg.md>. Autokosten, Fahrräder und Arbeitszimmer sind nicht unterstützt. Weich nicht auf eine andere Einordnung aus.
+- **Rechnung unvollständig** (kein Name, keine Steuernummer, kein Steuerbetrag)? Dann `"vorsteuerabzug": false`, bis eine gute Rechnung da ist. Ist eine eigene Ausgangsrechnung falsch: <https://steuern.dev/vorlagen/rechnungskorrektur.md>.
 
 Zeig die neuen Buchungen als kurze Tabelle und lass sie bestätigen.
 

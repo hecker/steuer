@@ -290,3 +290,5 @@ Was geplant ist, steht in den [Issues](https://github.com/hecker/steuern/issues)
 ## Lizenz
 
 [PolyForm Shield 1.0.0](LICENSE.md): Du darfst den Quellcode für eigene Zwecke nutzen und ändern, auch in der eigenen Firma. Ein Konkurrenzprodukt darfst du daraus nicht machen. Der Projektinhaber darf das Projekt auch selbst kommerziell anbieten.
+
+Für die [Vorlagen](https://steuern.dev/vorlagen) gilt eine [Ausnahme](LICENSE-VORLAGEN.md): Du darfst die Vorlagen kostenlos für dich, deinen Betrieb und deine Kunden ausfüllen, anpassen und verwenden, auch geschäftlich. Ausgefüllte Dokumente gehören dir und dürfen weitergegeben werden. Nicht erlaubt ist, die leeren Vorlagen oder die Sammlung zu verkaufen oder als eigenes Vorlagenangebot zu veröffentlichen.

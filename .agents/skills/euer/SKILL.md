@@ -51,7 +51,7 @@ Darauf achten und im Zweifel fragen:
 - **Anschaffungen:** Über 800 € netto und länger als ein Jahr nutzbar: `linear`, bei Computern und Software auch `digital-1-jahr`. Bis 800 € netto: `gwg`, wenn das Teil allein nutzbar ist. Drucker, Bildschirm und Tastatur sind es nicht, für sie passt `digital-1-jahr`. Das geht auch bei Laptops und Tablets bis 800 €, bei Handys nie. Die Nutzungsdauer kommt aus der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), beim Handy 5 Jahre (Nr. 6.13.2.2). Nenne die Fundstelle, rate sie nicht.
 - **Alte Anlagegüter** aus dem Verzeichnis übernehmen, mit `buchwertVorjahr`.
 - **Auch privat genutzt?** Frag bei Laptop, Handy, Tablet, Kamera, Handyvertrag, Internet und Software immer danach. Buch den vollen Betrag und trag `gemischteNutzung` ein. Das Programm teilt. Frag der Reihe nach:
-  1. **Wie viel Prozent betrieblich, und woran sieht man das?** Nenn keinen Prozentsatz selbst. Rat dazu, die Nutzung für ein paar typische Wochen aufzuschreiben.
+  1. **Wie viel Prozent betrieblich, und woran sieht man das?** Nenn keinen Prozentsatz selbst. Rat dazu, die Nutzung für ein paar typische Wochen aufzuschreiben. Vorlage: <https://steuern.dev/vorlagen/nutzungsnachweis-laptop-handy.md>.
   2. **Einkommensteuer** (nur Geräte): Über 50 % betrieblich gehört das Gerät ganz zum Betrieb, unter 10 % bleibt es privat (ob dann etwas abziehbar ist, ist amtlich nicht eindeutig, das Programm zieht nichts ab), dazwischen wählt der Mensch ([R 4.2 Abs. 1 EStR](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/r-4-2-1.html)). Erkläre: Im Betrieb zählt die volle Abschreibung, der private Teil kommt als Entnahme wieder dazu, und ein späterer Verkauf ist eine Betriebseinnahme. Privat zählt nur der betriebliche Teil.
   3. **Umsatzsteuer** (nur Geräte, nicht bei Kleinunternehmern): Welcher Weg wurde in der Voranmeldung gewählt, `ganz` oder `anteilig`? Übernimm ihn. Volle Vorsteuer ist nicht falsch, dann muss aber die private Nutzung versteuert werden.
   4. **Bei `ganz` ab 500 € netto:** `verteilungJahre`. Bei `gwg` ist auch `nutzungsdauerJahre` nötig: Der Sofortabzug ändert die Nutzungsdauer nicht, ein Handy bleibt bei 5 Jahren (AfA-Tabelle, Nr. 6.13.2.2). Bei `digital-1-jahr` den Menschen fragen und sagen, dass ein Jahr oder länger bei `digital-1-jahr` nicht amtlich geklärt ist.
@@ -59,7 +59,8 @@ Darauf achten und im Zweifel fragen:
   - **Ausländische Software, auch privat genutzt:** Mit § 13b-Steuer bricht das Programm ab. Buch sie nicht, auch nicht nur mit dem betrieblichen Teil. Setz sie auf die offene Liste. Das Ergebnis ist dann vorläufig.
   - **Privates Gerät vom Geschäftskonto bezahlt?** Buch die `privatentnahme`, deren Betrag das Programm nennt.
   - **Auto, Fahrrad, Arbeitszimmer** sind nicht unterstützt. Weich nicht auf `geraet`, `miete` oder `uebrige` aus.
-- **Bewirtung** immer mit vollem Betrag buchen. Das Programm teilt 70/30.
+- **Bewirtung** immer mit vollem Betrag buchen. Das Programm teilt 70/30. Fehlt der Bewirtungsbeleg, hilf beim Ausfüllen: <https://steuern.dev/vorlagen/bewirtungsbeleg.md>.
+- **Beleg fehlt ganz?** Zuerst eine Kopie anfordern. Geht das nicht, hilf bei einem Eigenbeleg: <https://steuern.dev/vorlagen/eigenbeleg.md>. Vorsteuer gibt es damit nicht.
 - **Private Zahlungen** vom Geschäftskonto (Einkommensteuer, Krankenkasse) sind `privatentnahme`.
 - **Homeoffice:** nur Tage, an denen überwiegend zu Hause gearbeitet wurde.
 
