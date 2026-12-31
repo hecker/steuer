@@ -446,8 +446,8 @@ address {
 /* Bei 320 px bleibt so die Adresse im Auftrag in einer Zeile. */
 @media (max-width: 22rem) {
   .auftrag {
-    padding: 1.25rem;
-    font-size: 0.9375rem;
+    padding: 1.1rem;
+    font-size: 0.875rem;
   }
 }
 
