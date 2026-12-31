@@ -1,4 +1,6 @@
 node_modules/
+/testprotokoll.md
+/freigabe/
 
 # Schutz: echte Steuerdaten gehören in einen Ordner außerhalb des Repos.
 # Falls doch etwas hier landet, soll Git es nicht aufnehmen.
@@ -22,3 +24,4 @@ node_modules/
 *.sta
 *.mt940
 *.camt*
+/freigabe-text.md

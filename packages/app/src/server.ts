@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Tag } from "@steuern/rechenkern";
+import type { Stand } from "@steuern/umgebung";
 import { ladeBestand } from "./daten.ts";
 import type { Html } from "./html.ts";
 import { type Rahmen, buchung, buchungen, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
@@ -31,6 +32,7 @@ export interface Einstellungen {
   wurzel: string;
   heute: () => Tag;
   beispiel: boolean;
+  stand: Stand;
   /** 0: ein freier Port */
   port: number;
 }
@@ -54,7 +56,7 @@ interface Antwort {
 }
 
 function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams): Antwort {
-  const r: Rahmen = { bestand: ladeBestand(einstellungen.wurzel, einstellungen.heute()), beispiel: einstellungen.beispiel };
+  const r: Rahmen = { bestand: ladeBestand(einstellungen.wurzel, einstellungen.heute()), beispiel: einstellungen.beispiel, stand: einstellungen.stand };
   const gut = (inhalt: Html): Antwort => ({ status: 200, inhalt });
   const fehlt = (text: string): Antwort => ({ status: 404, inhalt: meldung(r, "Nicht gefunden", text) });
   if (weg === "/grenzen") return gut(grenzen(r));

@@ -14,5 +14,6 @@
 - [ ] **Pflicht:** Es sind keine echten Steuerdaten enthalten, alle Beispiele sind erfunden.
 - [ ] `pnpm check` läuft ohne Fehler.
 - [ ] Neue Rechenregeln haben einen Test mit von Hand gerechnetem Ergebnis.
+- [ ] Geänderte Ergebnisse und behobene Fehler stehen in `CHANGELOG.md`, oder es gibt keine.
 - [ ] Ich habe alles selbst gelesen und verstanden, auch Teile, die mit KI entstanden sind.
 - [ ] Fremder Code und seine Lizenz sind oben genannt, oder es gibt keinen.

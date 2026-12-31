@@ -188,6 +188,9 @@ importers:
       '@steuern/rechenkern':
         specifier: workspace:*
         version: link:packages/rechenkern
+      '@steuern/umgebung':
+        specifier: workspace:*
+        version: link:packages/umgebung
       '@types/node':
         specifier: ^22.18.0
         version: 22.20.8
@@ -200,14 +203,22 @@ importers:
       '@steuern/rechenkern':
         specifier: workspace:*
         version: link:../rechenkern
+      '@steuern/umgebung':
+        specifier: workspace:*
+        version: link:../umgebung
 
   packages/cli:
     dependencies:
       '@steuern/rechenkern':
         specifier: workspace:*
         version: link:../rechenkern
+      '@steuern/umgebung':
+        specifier: workspace:*
+        version: link:../umgebung
 
   packages/rechenkern: {}
+
+  packages/umgebung: {}
 
 packages:
 

@@ -3,6 +3,7 @@ import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { TestContext } from "node:test";
+import type { Stand } from "@steuern/umgebung";
 import { type Laufend, starteServer } from "../src/server.ts";
 
 export const wurzel = resolve(import.meta.dirname, "../../..");
@@ -36,8 +37,10 @@ export interface App {
   seite: (pfad: string, kopf?: Record<string, string>) => Promise<Antwort>;
 }
 
-export async function starte(t: TestContext, ordner: string, heute = "2026-10-05"): Promise<App> {
-  const laufend = await starteServer({ wurzel: ordner, heute: () => heute, beispiel: false, port: 0 });
+export const STAND: Stand = { version: "9.8.7", commit: "abcdef0123456789abcdef0123456789abcdef01", freigegeben: false, geaendert: true, fehlerhaft: null };
+
+export async function starte(t: TestContext, ordner: string, heute = "2026-10-05", stand = STAND): Promise<App> {
+  const laufend = await starteServer({ wurzel: ordner, heute: () => heute, beispiel: false, stand, port: 0 });
   t.after(() => { laufend.server.closeAllConnections(); laufend.server.close(); });
   const url = new URL(laufend.adresse);
   const port = Number(url.port);

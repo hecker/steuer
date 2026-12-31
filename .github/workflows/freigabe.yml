@@ -1,0 +1,56 @@
+name: Freigabe
+# Nur von Hand und nur durch den Eigentümer, siehe docs/freigabe.md.
+on:
+  workflow_dispatch:
+    inputs:
+      art:
+        description: Der Probelauf testet und baut alles, veröffentlicht aber nichts.
+        type: choice
+        options: [Probelauf, Freigabe]
+        default: Probelauf
+permissions: {}
+concurrency:
+  group: freigabe
+  cancel-in-progress: false
+jobs:
+  eigentuemer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Nur der Eigentümer, Freigaben nur von main
+        env:
+          ART: ${{ inputs.art }}
+        run: |
+          if [ "$GITHUB_ACTOR" != "$GITHUB_REPOSITORY_OWNER" ] || [ "$GITHUB_TRIGGERING_ACTOR" != "$GITHUB_REPOSITORY_OWNER" ]; then
+            echo "::error::Eine Freigabe startet nur der Eigentümer."; exit 1
+          fi
+          if [ "$ART" = "Freigabe" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Freigegeben wird nur der Stand von main."; exit 1
+          fi
+  paket:
+    needs: eigentuemer
+    permissions:
+      contents: read
+    uses: ./.github/workflows/paket.yml
+    with:
+      freigabe: ${{ inputs.art == 'Freigabe' }}
+  # Der einzige Job mit Schreibrecht. Er führt keinen Code aus dem Repo aus.
+  veroeffentlichen:
+    needs: paket
+    if: ${{ inputs.art == 'Freigabe' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: freigabe
+      - name: Veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.paket.outputs.version }}
+        run: |
+          (cd dateien && sha256sum --check SHA256SUMS)
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file text.md dateien/*

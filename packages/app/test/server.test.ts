@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { type ChildProcess, spawn } from "node:child_process";
 import { networkInterfaces } from "node:os";
 import { connect } from "node:net";
 import { join } from "node:path";
 import { test } from "node:test";
-import { alleSeiten, hole, neuerOrdner, starte, wurzel } from "./hilfe.ts";
+import { NIE_ENTHALTEN, umfang } from "@steuern/rechenkern";
+import { standText } from "@steuern/umgebung";
+import { alsHtmlText } from "../src/html.ts";
+import { STAND, alleSeiten, hole, neuerOrdner, starte, wurzel } from "./hilfe.ts";
 
 const BEISPIEL = join(wurzel, "beispiel/steuerordner");
 const DATEI = "/datei?datei=2026%2Fbuchungen-2026.json";
@@ -170,4 +174,40 @@ test("Der Gewinn nennt sichtbar, was nicht unterstützt ist", async (t) => {
   const stelle = text.indexOf("Trifft etwas davon zu, stimmt dieses Ergebnis nicht:");
   assert.ok(stelle > 0);
   assert.equal(text.slice(0, stelle).split("<details").length, text.slice(0, stelle).split("</details>").length);
+});
+
+test("Jede Seite nennt Version und Commit, eine fehlerhafte Version warnt oben", async (t) => {
+  const fehlerhaft = { version: "9.8.7", gemeldet: "2027-02-01", fehler: "Erfundener Fehler.", wasTun: "Bitte 9.8.8 verwenden." };
+  for (const [pfad, text] of await alleSeiten(await starte(t, BEISPIEL))) {
+    assert.ok(text.includes(`<p>${standText(STAND)}</p>\n</footer>`), pfad);
+    assert.doesNotMatch(text, /Achtung/, pfad);
+  }
+  for (const [pfad, text] of await alleSeiten(await starte(t, BEISPIEL, "2026-10-05", { ...STAND, fehlerhaft }))) {
+    assert.match(text.slice(0, text.indexOf("<main")), /Achtung:<\/strong> Version 9\.8\.7 ist fehlerhaft: Erfundener Fehler\. Bitte 9\.8\.8/, pfad);
+  }
+});
+
+test("Voranmeldung und Übersicht der Grenzen nennen alle nicht unterstützten Fälle", async (t) => {
+  const app = await starte(t, BEISPIEL);
+  const [ustva] = umfang();
+  const voranmeldung = (await app.seite("/umsatzsteuer?datei=2026%2Fbuchungen-2026.json")).text;
+  for (const p of ustva?.nichtUnterstuetzt ?? []) assert.ok(voranmeldung.includes(alsHtmlText(p)), p);
+  const { text } = await app.seite("/grenzen");
+  for (const p of [...umfang().flatMap((u) => [u.titel, ...u.nichtUnterstuetzt, ...u.ausschluesse]), ...NIE_ENTHALTEN]) assert.ok(text.includes(alsHtmlText(p)), p);
+});
+
+test("Start über die Befehlszeile: Adresse im Terminal führt zur App", async (t) => {
+  const kind: ChildProcess = spawn(process.execPath, [join(wurzel, "packages/app/src/main.ts"), "--beispiel", "--ohne-browser"], { stdio: ["ignore", "pipe", "inherit"] });
+  t.after(() => kind.kill());
+  let ausgabe = "";
+  await new Promise<void>((gut, schlecht) => {
+    kind.stdout?.on("data", (teil: Buffer) => { ausgabe += teil.toString("utf8"); if (ausgabe.includes("Version ")) gut(); });
+    kind.on("exit", (code) => schlecht(new Error(`Beendet mit ${code}: ${ausgabe}`)));
+  });
+  const adresse = new URL(/http:\S+/.exec(ausgabe)?.[0] ?? "");
+  const port = Number(adresse.port);
+  const anmeldung = await hole(port, adresse.pathname + adresse.search);
+  assert.equal(anmeldung.status, 303);
+  const seite = await hole(port, String(anmeldung.kopf.location), { cookie: String(anmeldung.kopf["set-cookie"]).split(";")[0] ?? "" });
+  assert.match(seite.text, /Fotostudio/);
 });

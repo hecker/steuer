@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
+import { ermittleStand, standText } from "@steuern/umgebung";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const beispiel = (name: string) => join(wurzel, "beispiel", name);
@@ -67,4 +68,40 @@ test("Falscher Aufruf: Code 2", () => {
     assert.equal(cli(...args).status, 2, args.join(" "));
   }
   assert.equal(cli("--hilfe").status, 0);
+});
+
+test("Jede Ausgabe nennt Version und Commit", () => {
+  const stand = ermittleStand();
+  const fuss = `${standText(stand)}\n`;
+  const quartal = ["ustva", beispiel("atelier-2025.json"), "--zeitraum", "2025-Q1"];
+  const euer = ["euer", beispiel("atelier-2025.json")];
+  const holding = ["holding", beispiel("holding-2026.json")];
+  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, euer, holding, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
+  for (const args of [quartal, euer, holding, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
+  const liste = cli(...holding, "--saldenliste");
+  assert.equal(liste.stderr, fuss);
+  assert.doesNotMatch(liste.stdout, /Version|Commit/);
+  for (const args of [["euer", "gibt-es-nicht.json"], ["quatsch"]]) assert.ok(cli(...args).stderr.endsWith(fuss), args.join(" "));
+});
+
+test("Jedes Ergebnis nennt, was nicht unterstützt ist", () => {
+  const TITEL = /Nicht unterstützt\. Trifft etwas davon zu, stimmt dieses Ergebnis nicht:\n- /;
+  assert.match(cli("ustva", beispiel("atelier-2025.json"), "--zeitraum", "2025-Q1").stdout, TITEL);
+  assert.match(cli("euer", beispiel("atelier-2025.json")).stdout, TITEL);
+  assert.match(cli("holding", beispiel("holding-2026.json")).stdout, TITEL);
+  assert.match(cli("umfang").stdout, /Einfuhrumsatzsteuer[\s\S]*Häusliches Arbeitszimmer[\s\S]*Rangrücktritt[\s\S]*Organschaft oder[\s\S]*Gar nicht enthalten/);
+  assert.equal(cli("umfang", "x").status, 2);
+});
+
+test("„~“ im Pfad, auch wenn die Eingabeaufforderung es nicht ersetzt", () => {
+  assert.ok(cli("euer", "~/gibt-es-nicht.json").stderr.includes(`„${join(homedir(), "gibt-es-nicht.json")}“`));
+});
+
+test("Befehle, Rechenkern und Versionsanzeige rufen nichts aus dem Netz ab", () => {
+  for (const paket of ["cli", "rechenkern", "umgebung"]) {
+    const ordner = join(wurzel, "packages", paket, "src");
+    for (const datei of (readdirSync(ordner, { recursive: true }) as string[]).filter((d) => d.endsWith(".ts"))) {
+      assert.doesNotMatch(readFileSync(join(ordner, datei), "utf8"), /\bfetch\(|"node:(https?|http2|net|tls|dgram|dns)"|ls-remote/, datei);
+    }
+  }
 });

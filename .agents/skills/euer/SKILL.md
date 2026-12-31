@@ -22,7 +22,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 - **UG und GmbH** brauchen eine Bilanz. Hier aufhören. Für kleine Holdings mit Beteiligungen gibt es `.agents/skills/jahresabschluss-holding/SKILL.md`.
 - **Personengesellschaften** (z. B. GbR) sind nicht unterstützt.
-- Frag nach den häufigsten Ausschlüssen: **Auto im Betrieb? Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale? Etwas aus dem Anlageverzeichnis verkauft?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste steht am Ende jeder Ausgabe.
+- Frag nach den häufigsten Ausschlüssen: **Auto im Betrieb? Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale? Etwas aus dem Anlageverzeichnis verkauft?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang`, sie steht auch am Ende jeder Ausgabe.
 
 Will jemand nur ausprobieren, nimm `beispiel/atelier-2025.json` und geh gleich zu Schritt 4.
 
@@ -81,6 +81,7 @@ Will der Mensch die Zahlen selbst ansehen, geht das mit `pnpm app <Datenordner>`
 - Zuerst Gewinn oder Verlust in einem Satz.
 - Dann die größten Posten. Erkläre, dass die Umsatzsteuer in der EÜR Einnahme und Ausgabe ist.
 - Alle Hinweise des Programms weitergeben, dazu deine offenen Punkte und zutreffende Einträge aus „Nicht unterstützt“.
+- Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig.
 

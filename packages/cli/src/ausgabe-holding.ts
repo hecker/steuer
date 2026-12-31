@@ -1,5 +1,5 @@
 import { type Auslandsrechnung, type Holdingabschluss, type Holdingumsatzsteuer, type Offenlegung, type Posten, type Steuerbilanz, alsText, tagAlsText } from "@steuern/rechenkern";
-import { SCHLUSS, liste, tabelle } from "./ausgabe.ts";
+import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 type Zeile = readonly [text: string, cent: number];
 
@@ -152,7 +152,7 @@ export function holdingText(a: Holdingabschluss): string {
     "", "Ausfüllhilfe. „offen“ heißt: Die Zeile ist nicht am amtlichen Vordruck geprüft.",
     ...tabelle(["Vordruck", "Zeile", "Was", "Betrag"], a.ausfuellhilfe.map((e) => [e.vordruck, e.zeile ?? "offen", e.was, alsText(e.betragCent)]), [3]),
     ...liste("Hinweise:", a.hinweise),
-    ...liste("Nicht unterstützt. Trifft etwas davon zu, stimmt dieses Ergebnis nicht:", a.nichtUnterstuetzt),
+    ...nichtUnterstuetzt(a.nichtUnterstuetzt),
     ...SCHLUSS,
     "",
   ].join("\n");

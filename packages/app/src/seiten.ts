@@ -1,7 +1,8 @@
 import {
-  type Anteil, type Buchung, type Cent, type EuerPosition, NICHT_UNTERSTUETZT, type Position, type Posten, type Tag, type Zeitraumstand,
-  alsText, tagAlsText, tageZwischen,
+  type Anteil, type Buchung, type Cent, type EuerPosition, NIE_ENTHALTEN, type Position, type Posten, type Tag, type Zeitraumstand,
+  alsText, tagAlsText, tageZwischen, umfang,
 } from "@steuern/rechenkern";
+import { type Stand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { type Aufgabe, aufgaben } from "./aufgaben.ts";
 import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt } from "./daten.ts";
 import { type Html, html } from "./html.ts";
@@ -10,6 +11,8 @@ import { ART, STAND, STEUERFALL } from "./worte.ts";
 export interface Rahmen {
   bestand: Bestand;
   beispiel: boolean;
+  /** null nur vor der Anmeldung */
+  stand: Stand | null;
 }
 
 type Bereich = "/datei" | "/umsatzsteuer" | "/gewinn" | "/offen" | "/buchungen";
@@ -41,6 +44,8 @@ function zahlung(cent: Cent, feld: string, erledigt = false): Html {
 
 const abschnitt = (titel: string, inhalt: Html, anker: string | null = null): Html => html`<section${anker && html` id="${anker}"`}><h2>${titel}</h2><div class="inhalt">${inhalt}</div></section>`;
 const punkte = (texte: readonly (string | Html)[]): Html => html`<ul class="punkte">${texte.map((t) => html`<li>${t}</li>`)}</ul>`;
+
+const nichtEnthalten = (liste: readonly string[]): Html => abschnitt("Nicht enthalten", html`<p>Trifft etwas davon zu, stimmt dieses Ergebnis nicht:</p><div data-fremd>${punkte(liste)}</div>`);
 
 const NICHT_ENTHALTEN = /^(.*nicht enthalten: )(.+)\.$/;
 
@@ -89,6 +94,7 @@ function geruest(r: Rahmen, titel: string, datei: Datei | null, bereich: Bereich
 ${datei?.art === "betrieb" && html`<nav aria-label="Bereiche">${wege.map(([weg, text]) =>
     html`<a href="${adresse(weg, { datei: datei.pfad })}"${weg === bereich && html` aria-current="page"`}>${text}</a>`)}</nav>`}
 </header>
+${r.stand?.fehlerhaft && html`<p class="band warnung" data-fremd><strong>Achtung:</strong> ${fehlerhaftText(r.stand.fehlerhaft)}</p>`}
 ${r.beispiel && html`<p class="band">Beispiel mit erfundenen Zahlen, gerechnet für den ${datum(r.bestand.heute)}.</p>`}
 <main id="inhalt" tabindex="-1">
 ${datei && html`<p class="ort">${r.bestand.dateien.length > 1 && html`<a href="./">Alle Dateien</a><span aria-hidden="true"> / </span>`}<span data-fremd>${dateiname(r.bestand.dateien, datei)}</span></p>`}
@@ -96,7 +102,8 @@ ${inhalt}
 </main>
 <footer class="fuss">
 <p>Die App zeigt nur an. Sie ändert keine Datei und sendet nichts. Das ist keine Steuerberatung.</p>
-<p><a href="${adresse("/grenzen")}">Was die App nicht kann</a></p>
+<p><a href="${adresse("/grenzen")}">Was nicht unterstützt ist</a></p>
+${r.stand && html`<p>${standText(r.stand)}</p>`}
 </footer>
 </body>
 </html>
@@ -349,7 +356,8 @@ ${abschnitt("Kennzahlen für ELSTER", html`<p class="leise">Tippe auf eine Zeile
 <dl class="summen"><div><dt>Umsatzsteuer</dt><dd>${geld(v.umsatzsteuerCent, `${feld}.umsatzsteuerCent`)}</dd></div>
 <div><dt>Abziehbare Vorsteuer</dt><dd>${geld(v.vorsteuerCent, `${feld}.vorsteuerCent`)}</dd></div></dl>
 <p>Kennzahl 83 muss in „Mein ELSTER“ genau gleich sein. Wenn nicht, sende nichts ab und such erst den Unterschied.</p>`)}
-${hinweise(d, v.hinweise)}`);
+${hinweise(d, v.hinweise)}
+${nichtEnthalten(v.nichtUnterstuetzt)}`);
 }
 
 // ---------- Gewinn ----------
@@ -385,7 +393,7 @@ ${e.gemischteGeraete.length > 0 && abschnitt("Auch privat genutzte Geräte", htm
 <div><dt>Umsatzsteuer darauf</dt><dd>${geld(g.umsatzsteuerPrivatCent, `gemischt.${g.id}.umsatzsteuerPrivatCent`)}</dd></div></dl></li>`)}</ul>`)}
 ${e.aveuer.length > 0 && abschnitt("Anlage AVEÜR", html`<details><summary>Zeilen für das Anlageverzeichnis in ELSTER</summary>${euerliste(d, e.aveuer)}</details>`)}
 ${hinweise(d, e.hinweise)}
-${abschnitt("Nicht enthalten", html`<p>Trifft etwas davon zu, stimmt dieses Ergebnis nicht:</p><div data-fremd>${punkte(e.nichtUnterstuetzt)}</div>`)}`);
+${nichtEnthalten(e.nichtUnterstuetzt)}`);
 }
 
 // ---------- Offen ----------
@@ -500,8 +508,8 @@ ${abschnitt("Bilanz", html`${postentabelle("Vermögen", a.bilanz.aktiva, "holdin
 ${postentabelle("Kapital und Schulden", a.bilanz.passiva, "holding.passiva", ["Summe", a.bilanz.summeCent, "holding.bilanz.summeCent"])}`)}
 ${abschnitt("Gewinn und Verlust", postentabelle("Gewinn- und Verlustrechnung", a.guv, "holding.guv", [wort, a.jahresergebnisCent, "holding.jahresergebnisCent"]))}
 ${a.hinweise.length > 0 && abschnitt("Hinweise", html`<div data-fremd>${punkte(a.hinweise)}</div>`)}
-${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe, Rechenweg der Steuern und die Belege hinter den Zahlen zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>
-<p>Trifft etwas davon zu, stimmt dieses Ergebnis nicht:</p><div data-fremd>${punkte(a.nichtUnterstuetzt)}</div>`)}`);
+${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe, Rechenweg der Steuern und die Belege hinter den Zahlen zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>`)}
+${nichtEnthalten(a.nichtUnterstuetzt)}`);
 }
 
 // ---------- Grenzen und Fehler ----------
@@ -516,11 +524,13 @@ ${abschnitt("Sie zeigt nur an", punkte([
     "Den Kontoauszug abgleichen.",
   ]))}
 ${abschnitt("Fristen", html`<p>Diese Fristen zeigt die App nicht:</p>${punkte(FEHLENDE_FRISTEN)}<p>Sie prüft nicht, welche Steuererklärungen du brauchst. Feiertage, die nur in einzelnen Bundesländern gelten, berücksichtigt sie nicht.</p>`, "fristen")}
-${abschnitt("Beim Gewinn nicht unterstützt", html`<div data-fremd>${punkte(NICHT_UNTERSTUETZT)}</div>`)}
+${umfang().map((u) => abschnitt(`Nicht unterstützt: ${u.titel}`, html`<div data-fremd>${punkte(u.nichtUnterstuetzt)}
+${u.ausschluesse.length > 0 && html`<p>Danach fragt das Programm. Trifft etwas davon zu, bricht es ab:</p>${punkte(u.ausschluesse)}`}</div>`))}
+${abschnitt("Gar nicht enthalten", punkte(NIE_ENTHALTEN))}
 ${abschnitt("Deine Daten", html`<p>Die App läuft nur auf diesem Rechner und ruft nichts aus dem Internet ab. Sie liest nur den Ordner, mit dem du sie gestartet hast. Nach Änderungen an einer Datei die Seite neu laden.</p>`)}`);
 }
 
 export function meldung(r: Rahmen | null, titel: string, text: string): Html {
-  const leer: Rahmen = { beispiel: false, bestand: { heute: "", dateien: [], andere: [], fragenOhneDatei: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
+  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], andere: [], fragenOhneDatei: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
   return geruest(r ?? leer, titel, null, null, titelblock(titel, text));
 }

@@ -1,4 +1,4 @@
-import { type Euer, type EuerPosition, type Voranmeldung, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Euer, type EuerPosition, NIE_ENTHALTEN, type Voranmeldung, alsText, tagAlsText, umfang } from "@steuern/rechenkern";
 
 type Spalten = readonly string[];
 
@@ -11,7 +11,21 @@ export function tabelle(kopf: Spalten, zeilen: readonly Spalten[], rechts: reado
 
 export const kurz = (text: string): string => (text.length > 60 ? `${text.slice(0, 59)}…` : text);
 export const liste = (titel: string, punkte: readonly string[]): string[] => (punkte.length > 0 ? ["", titel, ...punkte.map((p) => `- ${p}`)] : []);
+export const nichtUnterstuetzt = (punkte: readonly string[]): string[] => liste("Nicht unterstützt. Trifft etwas davon zu, stimmt dieses Ergebnis nicht:", punkte);
 export const SCHLUSS = ["", "Eigene Berechnung, keine Steuerberatung. Bitte vor dem Absenden prüfen. Dieses Programm sendet nichts."];
+
+export function umfangText(): string {
+  return [
+    "Was das Programm rechnet und was nicht",
+    ...umfang().flatMap((u) => [
+      "", `${u.titel}, ${u.jahre.join(" und ")}`, `Für: ${u.fuerWen}`,
+      ...liste("Nicht unterstützt. Trifft etwas davon zu, stimmt das Ergebnis nicht:", u.nichtUnterstuetzt),
+      ...liste("Danach fragt das Programm. Trifft etwas davon zu, bricht es ab:", u.ausschluesse),
+    ]),
+    ...liste("Gar nicht enthalten:", NIE_ENTHALTEN),
+    "",
+  ].join("\n");
+}
 
 export function voranmeldungText(v: Voranmeldung): string {
   const { frist } = v;
@@ -29,6 +43,7 @@ export function voranmeldungText(v: Voranmeldung): string {
     "",
     `Umsatzsteuer ${alsText(v.umsatzsteuerCent)}, Vorsteuer ${alsText(v.vorsteuerCent)}`,
     ...liste("Hinweise:", v.hinweise),
+    ...nichtUnterstuetzt(v.nichtUnterstuetzt),
     ...SCHLUSS,
     "",
   ].join("\n");
@@ -70,7 +85,7 @@ export function euerText(e: Euer): string {
       ),
     ]),
     ...liste("Hinweise:", e.hinweise),
-    ...liste("Nicht unterstützt. Trifft etwas davon zu, stimmt dieses Ergebnis nicht:", e.nichtUnterstuetzt),
+    ...nichtUnterstuetzt(e.nichtUnterstuetzt),
     ...SCHLUSS,
     "",
   ].join("\n");

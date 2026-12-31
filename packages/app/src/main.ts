@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { oeffneOrdner } from "./ordner.ts";
 import { starteServer } from "./server.ts";
 
@@ -55,13 +56,13 @@ function argumente() {
   }
 }
 
+const stand = ermittleStand();
 const args = argumente();
 if (args.hilfe) {
-  process.stdout.write(HILFE);
+  process.stdout.write(`${HILFE}\n${standText(stand)}\n`);
   process.exit(0);
 }
-// pnpm wechselt in den Projektordner. INIT_CWD ist der Ordner, in dem der Befehl eingegeben wurde.
-const pfad = args.beispiel ? BEISPIEL : args.ordner !== undefined ? resolve(process.env["INIT_CWD"] ?? process.cwd(), args.ordner) : join(homedir(), "Steuern");
+const pfad = args.beispiel ? BEISPIEL : args.ordner !== undefined ? eingabepfad(args.ordner) : join(homedir(), "Steuern");
 if (!existsSync(pfad)) beende(`Den Ordner „${pfad}“ gibt es nicht.\n\n${HILFE}`, 1);
 
 let wurzel: string;
@@ -71,8 +72,8 @@ try {
   beende(`„${pfad}“ ist kein Ordner oder lässt sich nicht öffnen.`, 1);
 }
 try {
-  const { adresse, einmaladresse } = await starteServer({ wurzel, heute: args.beispiel ? () => BEISPIELTAG : heute, beispiel: args.beispiel, port: Number(args.port) });
-  process.stdout.write(`steuern zeigt „${wurzel}“. Nur lesen, nur auf diesem Rechner.\n\n  ${adresse}\n\nDie Adresse nicht weitergeben. Beenden mit Strg+C.\n`);
+  const { adresse, einmaladresse } = await starteServer({ wurzel, heute: args.beispiel ? () => BEISPIELTAG : heute, beispiel: args.beispiel, stand, port: Number(args.port) });
+  process.stdout.write(`steuern zeigt „${wurzel}“. Nur lesen, nur auf diesem Rechner.\n\n  ${adresse}\n\nDie Adresse nicht weitergeben. Beenden mit Strg+C.\n${standText(stand)}\n${stand.fehlerhaft ? `ACHTUNG: ${fehlerhaftText(stand.fehlerhaft)}\n` : ""}`);
   if (!args["ohne-browser"]) oeffneBrowser(einmaladresse);
 } catch (fehler) {
   beende((fehler as NodeJS.ErrnoException).code === "EADDRINUSE" ? `Port ${args.port} ist schon belegt. Ohne --port wird ein freier genommen.` : "Die App konnte nicht starten.", 1);

@@ -20,6 +20,8 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 ## 1. Rahmen klären
 
+Ruf `pnpm steuern umfang` auf und frag in Alltagssprache, ob etwas aus „Nicht unterstützt“ zur Voranmeldung zutrifft. Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich.
+
 Frag nur, was du noch nicht weißt:
 
 - Jahr und Zeitraum. Meldet die Firma je Monat oder je Quartal?
@@ -75,7 +77,8 @@ Will der Mensch die Zahlen selbst ansehen, geht das mit `pnpm app <Datenordner>`
 
 - Zuerst: Muss gemeldet werden? Wie viel ist zu zahlen oder kommt zurück? Bis wann?
 - Danach je Kennzahl ein Satz in einfachen Worten.
-- Alle Hinweise des Programms weitergeben, dazu deine offenen Punkte.
+- Alle Hinweise des Programms weitergeben, dazu deine offenen Punkte und zutreffende Einträge aus „Nicht unterstützt“.
+- Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 - Kennzahl 21 oder 41: Zusätzlich ist eine Zusammenfassende Meldung beim Bundeszentralamt für Steuern nötig. Dieses Werkzeug erstellt sie nicht.
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig.

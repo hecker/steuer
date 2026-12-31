@@ -1,8 +1,7 @@
 {
   "name": "@steuern/cli",
-  "version": "0.1.0",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN ../../LICENSE.md",
-  "dependencies": { "@steuern/rechenkern": "workspace:*" }
+  "dependencies": { "@steuern/rechenkern": "workspace:*", "@steuern/umgebung": "workspace:*" }
 }

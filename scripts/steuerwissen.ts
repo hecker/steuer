@@ -1,6 +1,6 @@
 /**
  * Erzeugt aus den Vorlagen in packages/rechenkern/wissen/seiten je Steuerjahr eine lesbare Seite in docs/steuerwissen,
- * dazu die Übersicht und llms.txt. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
+ * dazu die Übersicht, llms.txt und in der README, was unterstützt ist und was nicht. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
  *
  * node scripts/steuerwissen.ts            schreiben
  * node scripts/steuerwissen.ts --pruefen  nur vergleichen
@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alsText, tagAlsText } from "@steuern/rechenkern";
+import { NIE_ENTHALTEN, alsText, tagAlsText, umfang } from "@steuern/rechenkern";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../packages/rechenkern/src/gemeinsam/wissen.ts";
 import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteuer/zeitraum.ts";
 
@@ -119,6 +119,29 @@ Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen]
   return { datei: `${name}-${jahr}.md`, thema, jahr, titel, beschreibung, inhalt };
 }
 
+/** Was unterstützt ist und was nicht, für README und Freigaben */
+export function umfangMarkdown(tiefe: string): string {
+  const liste = (punkte: readonly string[]): string => punkte.map((p) => `- ${p}`).join("\n");
+  return `${tabelle(["", "Für wen", "Jahre"], umfang().map((u) => [`**${u.titel}**`, u.fuerWen, u.jahre.join(", ")]))}
+
+${tiefe} Was geht nicht?
+
+**Trifft einer dieser Fälle auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst.
+
+${umfang().map((u) => `**${u.titel}**\n\n${liste(u.nichtUnterstuetzt)}${u.ausschluesse.length === 0 ? "" : `\n\n<details><summary>Danach fragt das Programm und bricht dann ab</summary>\n\n${liste(u.ausschluesse)}\n\n</details>`}`).join("\n\n")}
+
+**Gar nicht enthalten**
+
+${liste(NIE_ENTHALTEN)}`;
+}
+
+function readme(wurzel: string): string {
+  const text = readFileSync(join(wurzel, "README.md"), "utf8").replaceAll("\r\n", "\n");
+  const m = /^([\s\S]*<!-- umfang:anfang[^\n]*-->\n)[\s\S]*(<!-- umfang:ende -->[\s\S]*)$/.exec(text);
+  if (!m) throw new Error("README.md: Die Marken „umfang:anfang“ und „umfang:ende“ fehlen.");
+  return `${m[1]}\n${umfangMarkdown("##")}\n\n${m[2]}`;
+}
+
 /** Alle erzeugten Dateien: Pfad und Inhalt. */
 export function erzeuge(wurzel: string): Map<string, string> {
   const seiten: Seite[] = [];
@@ -162,7 +185,7 @@ Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. We
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;
-  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms]]);
+  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", readme(wurzel)]]);
 }
 
 /** Dateien, die fehlen, veraltet sind oder keine Vorlage mehr haben. */
