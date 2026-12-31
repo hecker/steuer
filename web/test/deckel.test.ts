@@ -53,7 +53,13 @@ async function drehungen(page: Page): Promise<Zaehler> {
   return z
 }
 const keine = async (page: Page) => expect(await drehungen(page)).toEqual({ wechsel: 0, kanten: 0, bewegt: 0 })
-const genau = async (page: Page, n: number) => expect(await drehungen(page)).toMatchObject({ wechsel: n, kanten: n })
+/** Jede Drehung wechselt genau einmal die Rechnung. Die Kante kann bei wenigen Bildern je Sekunde wie in der CI zwischen zwei Bilder fallen. */
+const passt = (z: Zaehler) => (LANGE ? expect(z.kanten).toBe(z.wechsel) : expect(z.kanten).toBeLessThanOrEqual(z.wechsel))
+const genau = async (page: Page, n: number) => {
+  const z = await drehungen(page)
+  expect(z.wechsel).toBe(n)
+  passt(z)
+}
 
 const mitte = async (page: Page) => {
   const b = (await knopf(page).boundingBox())!
@@ -175,7 +181,7 @@ test('20 schnelle Klicks', async ({ page }) => {
   const beimEnde = await page.evaluate(() => (window as any).z.wechsel)
   const z = await drehungen(page)
   // Klicks während einer Drehung zählen nicht, danach läuft nur die angefangene zu Ende.
-  expect(z.kanten).toBe(z.wechsel)
+  passt(z)
   expect(z.wechsel).toBeGreaterThanOrEqual(1)
   expect(z.wechsel).toBeLessThanOrEqual(Math.ceil(dauer / 900))
   expect(z.wechsel - beimEnde).toBeLessThanOrEqual(1)
