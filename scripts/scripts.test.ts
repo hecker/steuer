@@ -79,6 +79,13 @@ test("Datenprüfung: keine Fehlalarme", () => {
   assert.deepEqual(["web/public/foto.jpg", "README.md", "packages/x/csv.ts", "holding/beispiel/kontenplan.csv"].flatMap(pruefeDateiname), []);
 });
 
+test("CI: „alles-bestanden“ wartet auf jeden anderen Job", () => {
+  const jobs = readFileSync(join(wurzel, ".github/workflows/pruefung.yml"), "utf8").split("\njobs:\n")[1] ?? "";
+  const namen = [...jobs.matchAll(/^ {2}([\w-]+):$/gm)].map((m) => m[1]);
+  const wartet = /^ {4}needs: \[(.+)\]$/m.exec(jobs)?.[1]?.split(", ");
+  assert.deepEqual(wartet, namen.filter((n) => n !== "alles-bestanden"));
+});
+
 test("CLA: Vorlage für Pull Requests nennt die aktuelle Fassung", () => {
   const lies = (datei: string): string => readFileSync(join(wurzel, datei), "utf8");
   const vorlage = lies(".github/pull_request_template.md");

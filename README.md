@@ -4,6 +4,10 @@
 
 Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.dev>
 
+[Installation](#installation) · [Beispiel](#schnellstart-mit-der-beispielfirma) · [Was geht nicht?](#was-geht-nicht) · [Fehler melden](https://github.com/hecker/steuern/issues/new/choose)
+
+![Übersicht der App mit einem erfundenen Fotostudio: Die Umsatzsteuer für das 3. Quartal 2026 ist bis 12.10.2026 fällig, 476,92 € sind zu zahlen.](docs/bilder/app-beispiel.png)
+
 **In English:** *steuern* helps freelancers and small businesses in Germany prepare their own German tax filings: the advance VAT return (Umsatzsteuer-Voranmeldung), the cash-based profit statement (EÜR) and the annual accounts of a small holding company (GmbH or UG) for 2025 and 2026. It combines agent skills in the open [Agent Skills](https://agentskills.io) format with a tested TypeScript calculation engine, so the AI agent never does the maths. It does not submit anything to the tax office, and all documentation is in German.
 
 ## Was geht heute?
@@ -108,6 +112,12 @@ Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-sc
 git clone https://github.com/hecker/steuern.git
 cd steuern
 pnpm install
+```
+
+**Lieber vom KI-Agenten einrichten lassen?** Starte ihn und schreib:
+
+```text
+Richte https://github.com/hecker/steuern auf meinem Rechner ein. Prüfe zuerst, ob Node.js ab 22.18, Git und pnpm da sind, und frag mich vor jeder Installation. Lies danach AGENTS.md und zeig mir die Umsatzsteuer-Voranmeldung der Beispielfirma für das 1. Quartal 2025.
 ```
 
 ## Schnellstart mit der Beispielfirma
@@ -218,6 +228,10 @@ SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm 
 
 Noch hat keine Steuerberatung das Holding-Modul gegengelesen. Lass deinen ersten echten Abschluss prüfen.
 
+### Kann mir hier jemand bei meinem Steuerfall helfen?
+
+Nein, Fragen zu deinem eigenen Fall können wir nicht beantworten. Frag dein Finanzamt oder eine Steuerberatung. Klappt die Installation nicht oder stimmt eine Zahl nicht, [melde es hier](https://github.com/hecker/steuern/issues/new/choose), bitte ohne echte Daten.
+
 ### Was kostet das?
 
 Für deine eigenen Zwecke nichts, auch in der eigenen Firma. Der KI-Agent kann etwas kosten, das hängt vom Anbieter ab.
@@ -250,7 +264,7 @@ Kurze Antworten mit amtlicher Quelle und Prüfdatum: [alle Themen](docs/steuerwi
 
 Fehler melden, eine veraltete Regel nennen, Text oder Code verbessern: So geht es in [CONTRIBUTING.md](CONTRIBUTING.md). Bitte nie echte Belege, Steuernummern oder Firmenzahlen posten.
 
-Geplant sind Bescheidprüfung und Offenlegung.
+Was geplant ist, steht in den [Issues](https://github.com/hecker/steuern/issues).
 
 ## Lizenz
 

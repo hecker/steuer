@@ -11,6 +11,9 @@ on:
     outputs:
       version:
         value: ${{ jobs.voraussetzungen.outputs.version }}
+      gebaut:
+        description: „ja“, wenn alle Tests bestanden sind und der Bau fertig ist. Leer, wenn etwas übersprungen wurde.
+        value: ${{ jobs.bauen.outputs.gebaut }}
 permissions:
   contents: read
 jobs:
@@ -68,6 +71,8 @@ jobs:
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      gebaut: ${{ steps.gebaut.outputs.gebaut }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,3 +108,5 @@ jobs:
           path: freigabe/
           if-no-files-found: error
           retention-days: 14
+      - id: gebaut
+        run: echo "gebaut=ja" >> "$GITHUB_OUTPUT"

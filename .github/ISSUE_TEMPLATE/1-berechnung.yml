@@ -1,6 +1,6 @@
 name: Fehler in der Berechnung
 description: Das Programm rechnet falsch, bricht zu Unrecht ab oder rechnet, obwohl es abbrechen müsste.
-labels: ["bug"]
+labels: ["falsches-ergebnis", "ungeprüft"]
 body:
   - type: markdown
     attributes:
@@ -11,14 +11,28 @@ body:
     id: bereich
     attributes:
       label: Worum geht es?
-      description: Welcher Teil ist betroffen?
       options:
         - Umsatzsteuer-Voranmeldung
         - EÜR
+        - Jahresabschluss Holding
+        - App im Browser
         - Prüfung der Buchungsdatei
         - etwas anderes
     validations:
       required: true
+  - type: dropdown
+    id: art
+    attributes:
+      label: Was ist falsch?
+      options:
+        - eine gerechnete Zahl
+        - Zeile oder Kennzahl im Formular
+        - der Agent hat einen Beleg falsch zugeordnet
+        - das Programm bricht ohne Grund ab
+        - das Programm rechnet, obwohl der Fall nicht unterstützt ist
+        - weiß ich nicht
+    validations:
+      required: false
   - type: input
     id: jahr
     attributes:
@@ -30,31 +44,31 @@ body:
     id: version
     attributes:
       label: Version
-      description: Die letzte Zeile der Ausgabe, z. B. „Version 0.1.0, Commit …“
-    validations:
-      required: true
-  - type: textarea
-    id: buchungen
-    attributes:
-      label: Buchungsdatei zum Nachstellen
-      description: So kurz wie möglich, mit erfundenen Zahlen.
-      render: json
+      description: Letzte Zeile der Ausgabe, z. B. „Version 0.1.0, Commit …“
     validations:
       required: true
   - type: textarea
     id: ist
     attributes:
-      label: Was kommt heraus?
-      description: Ausgabe oder Fehlermeldung.
+      label: Was kam heraus?
+      description: Ausgabe oder Fehlermeldung, mit erfundenen Zahlen.
     validations:
       required: true
   - type: textarea
     id: soll
     attributes:
       label: Was müsste herauskommen und warum?
-      description: Am besten mit Rechenweg und amtlicher Quelle. Kennst du keine, schreib das dazu.
+      description: Wenn bekannt, mit Rechenweg oder amtlicher Quelle.
     validations:
-      required: true
+      required: false
+  - type: textarea
+    id: buchungen
+    attributes:
+      label: Buchungsdatei oder Holdingdatei zum Nachstellen
+      description: Wenn möglich. Kurz, mit erfundenen Zahlen.
+      render: json
+    validations:
+      required: false
   - type: checkboxes
     id: daten
     attributes:

@@ -26,6 +26,15 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 Schreib mit Nutzern einfach, kurz und auf Deutsch. Es ist ein Werkzeug zum Selbermachen, keine Steuerberatung.
 
+## Fehler melden
+
+Vermutet der Mensch einen Fehler im Programm, hilf ihm beim Melden:
+
+1. Bau außerhalb des Repos ein möglichst kleines Beispiel. Erfinde Namen, Daten und Beträge neu, ändere nicht nur die echten ab.
+2. Rechne damit. Tritt der Fehler dort nicht auf, sag das.
+3. Schreib den Text passend zum Formular in `.github/ISSUE_TEMPLATE`, mit der Version aus der Ausgabe, und zeig ihn dem Menschen.
+4. **Schick nie selbst etwas ab.** Der Mensch prüft den Text und meldet ihn unter <https://github.com/hecker/steuern/issues/new/choose>. Sicherheitslücken nur privat, siehe `SECURITY.md`.
+
 ## Befehle
 
 ```sh
@@ -66,6 +75,8 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 - Ändert sich ein Ergebnis oder wird ein Fehler behoben, gehört das in `CHANGELOG.md`.
 - Nicht unterstützte Fälle stehen nur im Rechenkern (`packages/rechenkern/src/umfang.ts`). README, Befehle, App und Freigaben übernehmen sie.
 - Versionen, Freigabe und fehlerhafte Versionen: `docs/freigabe.md`. Eine Freigabe startet nur der Eigentümer.
+- Neues Steuerjahr: `docs/neues-steuerjahr.md`. Widersprechen sich amtliche Quellen, gilt die Rangfolge in `CONTRIBUTING.md`.
 - Nach Änderungen am Wissen, an `packages/rechenkern/wissen/seiten` oder am Umfang: `pnpm wissen`.
 - Nach Änderungen an Skills: `pnpm skills`. Skills nennen keine Werkzeuge eines einzelnen Agenten.
+- Pull Request: Trag unter „Wer hat was geprüft?“ nur ein, was du wirklich geprüft hast. Trag nie etwas für einen Menschen ein und stimm nie für ihn der CLA zu.
 - Vor dem Commit: `pnpm check`. Gemergt wird nur von `@hecker`.

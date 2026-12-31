@@ -1,6 +1,6 @@
 name: Idee
 description: Etwas fehlt oder ginge einfacher.
-labels: ["enhancement"]
+labels: ["enhancement", "ungeprüft"]
 body:
   - type: markdown
     attributes:

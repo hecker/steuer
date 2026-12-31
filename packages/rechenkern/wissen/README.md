@@ -23,4 +23,6 @@ Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../ho
 
 **Seiten zum Nachlesen:** `seiten/` enthält Vorlagen. `pnpm wissen` füllt sie mit den Werten von hier und schreibt [`docs/steuerwissen`](../../../docs/steuerwissen/README.md) und `llms.txt`. Platzhalter: `{{gwgGrenzeNetto}}` für einen Wert, `{{zeile:gwg}}` für eine Formularzeile, `{{jahr}}`, `{{vorjahr}}`, `{{folgejahr}}`. Der Kopf braucht Titel, Beschreibung und Thema.
 
-**Neues Jahr oder Thema:** Datei anlegen, jeden Wert an der amtlichen Quelle prüfen, Datei in `src/gemeinsam/wissen.ts` eintragen. Nie nur das alte Jahr kopieren: Zeilennummern verschieben sich.
+**Neues Jahr oder Thema:** Datei anlegen, jeden Wert an der amtlichen Quelle prüfen, Datei in `src/gemeinsam/wissen.ts` eintragen. Nie nur das alte Jahr kopieren: Zeilennummern verschieben sich. Die Schritte mit Zeitpunkten stehen in [`docs/neues-steuerjahr.md`](../../../docs/neues-steuerjahr.md).
+
+**Widersprechen sich amtliche Quellen,** gilt die [Rangfolge in CONTRIBUTING.md](../../../CONTRIBUTING.md#wenn-amtliche-quellen-sich-widersprechen). Halte den Widerspruch hier fest: worum es geht, beide Quellen, was das Programm tut. Ist er nicht zu klären, gehört er in die Liste oben.

@@ -1,6 +1,6 @@
 name: Veraltete oder falsche Steuerregel
 description: Ein Betrag, Steuersatz, eine Frist oder Formularzeile stimmt nicht mehr.
-labels: ["bug"]
+labels: ["steuerregel", "ungeprüft"]
 body:
   - type: markdown
     attributes:
@@ -32,9 +32,9 @@ body:
     id: quelle
     attributes:
       label: Amtliche Quelle
-      description: Link zu Gesetz, BMF-Schreiben oder Vordruck. Ein Zeitungsartikel hilft beim Suchen, reicht aber nicht als Beleg.
+      description: Wenn bekannt, Gesetz, BMF-Schreiben oder Vordruck. Geändert wird erst mit amtlicher Quelle.
     validations:
-      required: true
+      required: false
   - type: checkboxes
     id: daten
     attributes:
