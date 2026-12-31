@@ -137,7 +137,7 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | --- | --- |
 | `gruppe` | `buero` (Computer, Möbel), `andere` (Maschinen, Werkzeug), `immateriell` (gekaufte Software) |
 | `abschreibung` | `gwg`: bis 800 € netto und allein nutzbar, sofort abziehbar. `digital-1-jahr`: Computer und Software, sofort abziehbar. `linear`: über mehrere Jahre. |
-| `nutzungsdauerJahre` | nur bei `linear`, dann Pflicht. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
+| `nutzungsdauerJahre` | Pflicht bei `linear`. Bei `gwg` nur für Geräte mit `umsatzsteuer`: `ganz` ab 500 € netto. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
 | `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis |
 | `gemischteNutzung` | nur bei Geräten, die du auch privat nutzt, siehe unten |
 
@@ -170,15 +170,15 @@ Trag immer den **vollen** Rechnungsbetrag ein. Das Programm teilt.
 | `gegenstand` | `geraet` |
 | `betrieblichProzent` | betrieblicher Anteil **in diesem Jahr**, 1 bis 99 |
 | `einkommensteuer` | `betrieb`: Das Gerät gehört ganz zum Betrieb. Pflicht bei mehr als 50 %. `privat`: Pflicht bei weniger als 10 %. Dazwischen hast du die Wahl. |
-| `umsatzsteuer` | `ganz`: volle Vorsteuer, die private Nutzung wird versteuert. `anteilig`: Vorsteuer nur für den betrieblichen Teil. `keine`: keine Vorsteuer. Pflicht bei Kleinunternehmern, bei weniger als 10 % und bei Rechnungen ohne abziehbare Umsatzsteuer. |
-| `verteilungJahre` | nur bei `ganz` und ab 500 € netto: Über so viele Jahre wird die private Nutzung versteuert. Es ist die Nutzungsdauer, höchstens 5. Ob bei `digital-1-jahr` ein Jahr gilt, ist nicht amtlich geklärt. Deshalb fragt das Programm. |
+| `umsatzsteuer` | `ganz`: volle Vorsteuer, die private Nutzung wird versteuert. `anteilig`: Vorsteuer nur für den betrieblichen Teil. `keine`: keine Vorsteuer. Pflicht bei Kleinunternehmern, bei weniger als 10 % im Jahr des Kaufs und bei Rechnungen ohne abziehbare Umsatzsteuer. |
+| `verteilungJahre` | nur bei `ganz` und ab 500 € netto: Über so viele Jahre wird die private Nutzung versteuert. Es ist die Nutzungsdauer, höchstens 5, auch beim Sofortabzug als `gwg`. Ob bei `digital-1-jahr` ein Jahr gilt, ist nicht amtlich geklärt. Deshalb fragt das Programm. |
 | `umsatzsteuerProzent` | nur bei `anteilig` und nur in den Jahren nach dem Kauf: der beim Kauf zugeordnete Teil |
 
 Was das Programm daraus macht:
 
 - **`betrieb`:** volle Abschreibung oder `gwg`. Der private Teil steht als Einnahme (Kennzahl 108) und als Entnahme in der EÜR.
-- **`privat`:** Nur der betriebliche Teil der Abschreibung zählt, ohne Anlage AVEÜR, dazu eine Einlage. `gwg` geht hier nicht. Bei weniger als 10 % zählt nichts.
-- **`ganz`:** Der private Teil des Nettopreises kommt Monat für Monat in Kennzahl 81 der Voranmeldung. Lass das Gerät in der Datei, bis die Jahre um sind, auch wenn es längst abgeschrieben ist. Unter 500 € netto steht alles im Kaufmonat.
+- **`privat`:** Nur der betriebliche Teil der Abschreibung zählt, ohne Anlage AVEÜR, dazu eine Einlage. `gwg` geht hier nicht. Bei weniger als 10 % zieht das Programm nichts ab. Ob das richtig ist, ist amtlich nicht eindeutig.
+- **`ganz`:** Der private Teil des Nettopreises kommt Monat für Monat in Kennzahl 81 der Voranmeldung. Lass das Gerät in der Datei, bis die Jahre um sind, auch wenn es längst abgeschrieben ist. Das gilt auch, wenn du es später zu weniger als 10 % betrieblich nutzt: Stell nicht auf `keine` um. Unter 500 € netto steht alles im Kaufmonat.
 - **Beginn:** Bei einem Kauf bis zum 16. zählt der Kaufmonat schon mit, danach geht es im Folgemonat los ([§ 45 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__45.html)).
 - **Privates Gerät vom Geschäftskonto bezahlt:** Das Programm nennt den Betrag, der als `privatentnahme` in die Datei gehört.
 

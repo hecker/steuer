@@ -131,18 +131,22 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     const g = b.gemischteNutzung;
     if (!g) return;
     const betrieblich = prozent(aufwandCent, g.betrieblichProzent);
+    const mindestanteil = wissen.wert("gemischteKostenMindestanteil");
     const umsatzsteuerPrivatCent = prozent(summeWertabgaben(wertabgaben(firma, b, jahr)), ladeWissen("umsatzsteuer", jahr).wert("steuersatzRegel"));
     buche("vereinnahmteUmsatzsteuer", umsatzsteuerPrivatCent, b.id);
     if (g.einkommensteuer === "betrieb") {
       buche("nutzungsentnahme", aufwandCent - betrieblich, b.id);
       buche("entnahmen", aufwandCent - betrieblich + umsatzsteuerPrivatCent, b.id);
-    } else if (g.betrieblichProzent < wissen.wert("gemischteKostenMindestanteil")) {
-      hinweise.push(`„${b.id}“ wird zu weniger als ${wissen.wert("gemischteKostenMindestanteil")} % betrieblich genutzt. Es zählt nichts als Betriebsausgabe.`);
-    } else if (betrieblich !== 0) {
-      buche("uebrige", betrieblich, b.id);
-      buche("einlagen", betrieblich, b.id);
+    } else {
+      // Die Umsatzsteuer auf die Privatnutzung ist auch dann eine Entnahme, wenn es keine Abschreibung mehr gibt.
       buche("entnahmen", umsatzsteuerPrivatCent, b.id);
-      hinweise.push(`„${b.id}“: Der betriebliche Teil der Abschreibung steht bei den übrigen Betriebsausgaben, weil die Anleitung keine eigene Zeile nennt.`);
+      if (aufwandCent !== 0 && g.betrieblichProzent < mindestanteil) {
+        hinweise.push(`„${b.id}“ wird zu weniger als ${mindestanteil} % betrieblich genutzt. Das Programm zieht nichts ab. Das ist amtlich nicht eindeutig: R 4.7 Abs. 1 EStR nennt für private Geräte keine Mindestgrenze, das BMF-Schreiben vom 06.07.2010 (Rn. 11) schon. Frag im Zweifel das Finanzamt.`);
+      } else if (betrieblich !== 0) {
+        buche("uebrige", betrieblich, b.id);
+        buche("einlagen", betrieblich, b.id);
+        hinweise.push(`„${b.id}“: Der betriebliche Teil der Abschreibung steht bei den übrigen Betriebsausgaben, weil die Anleitung keine eigene Zeile nennt.`);
+      }
     }
     gemischteGeraete.push({ id: b.id, text: b.text, betrieblichProzent: g.betrieblichProzent, einkommensteuer: g.einkommensteuer, aufwandCent, privatCent: aufwandCent - betrieblich, umsatzsteuerPrivatCent });
   };

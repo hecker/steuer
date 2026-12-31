@@ -13,18 +13,20 @@ Den betrieblichen Teil. Wie du ihn einträgst, hängt davon ab, wie viel du das 
 | --- | --- |
 | mehr als {{betriebsvermoegenPflicht}} | Das Gerät gehört ganz zum Betrieb. |
 | {{betriebsvermoegenWahl}} bis {{betriebsvermoegenPflicht}} | Du darfst wählen: ganz zum Betrieb oder privat. Die Wahl für den Betrieb zeitnah aufschreiben. |
-| weniger als {{betriebsvermoegenWahl}} | Das Gerät bleibt privat. |
+| weniger als {{betriebsvermoegenWahl}} | Das Gerät bleibt privat. Ob du etwas abziehen darfst, ist offen, siehe unten. |
 
 - **Gehört es zum Betrieb,** ziehst du die ganze Abschreibung ab. Der private Teil kommt als Einnahme wieder dazu: {{zeile:nutzungsentnahme}} der Anlage EÜR. Er zählt auch als Entnahme: {{zeile:entnahmen}}.
-- **Bleibt es privat,** ziehst du nur den betrieblichen Teil der Abschreibung ab. Er zählt auch als Einlage: {{zeile:einlagen}}. Eine eigene Zeile nennt die Anleitung dafür nicht. Dieses Werkzeug nimmt {{zeile:uebrige}}.
+- **Bleibt es privat** und nutzt du es zu mindestens {{gemischteKostenMindestanteil}} betrieblich, ziehst du nur den betrieblichen Teil der Abschreibung ab. Er zählt auch als Einlage: {{zeile:einlagen}}. Eine eigene Zeile nennt die Anleitung dafür nicht. Dieses Werkzeug nimmt {{zeile:uebrige}}.
+
+**Offen:** Unter {{gemischteKostenMindestanteil}} ist amtlich nicht eindeutig, ob der kleine betriebliche Teil eines privaten Geräts zählt. [R 4.7 Abs. 1 Satz 2 EStR](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/r-4-7.html) nennt keine Mindestgrenze, das [BMF-Schreiben vom 06.07.2010](https://lsth.bundesfinanzministerium.de/lsth/2025/B-Anhaenge/Anhang-18a/inhalt.html) schon (Rn. 11). Dieses Werkzeug zieht dann nichts ab. Frag im Zweifel dein Finanzamt.
 
 **Handy:** Die Abschreibung in einem Jahr gilt für Computer, nicht für Handys. Die [amtliche AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile) nennt für Mobilfunkgeräte fünf Jahre (Nr. 6.13.2.2). Gehört das Handy zum Betrieb und kostet es netto höchstens 800 €, geht auch der Sofortabzug als GWG.
 
 ## Umsatzsteuer: Zwei Wege
 
-Beide gehen nur, wenn du das Gerät zu mindestens 10 % betrieblich nutzt und Vorsteuer abziehen darfst.
+Beide gehen nur, wenn du das Gerät im Jahr des Kaufs zu mindestens 10 % betrieblich nutzt und Vorsteuer abziehen darfst.
 
-1. **Ganz zuordnen:** Du ziehst die volle Vorsteuer ab und versteuerst die private Nutzung. Kostet das Gerät ohne Umsatzsteuer mindestens 500 €, wird der private Teil über fünf Jahre verteilt, bei kürzerer Nutzungsdauer über diese. Ob bei einem Computer, den du in einem Jahr abschreibst, auch hier ein Jahr gilt, ist nicht amtlich geklärt. In der Voranmeldung steht er bei den Umsätzen zu 19 %.
+1. **Ganz zuordnen:** Du ziehst die volle Vorsteuer ab und versteuerst die private Nutzung. Kostet das Gerät ohne Umsatzsteuer mindestens 500 €, wird der private Teil über fünf Jahre verteilt, bei kürzerer Nutzungsdauer über diese. Ob bei einem Computer, den du in einem Jahr abschreibst, auch hier ein Jahr gilt, ist nicht amtlich geklärt. Beim Handy bleibt es bei fünf Jahren, auch wenn du es als GWG sofort abziehst. Sinkt deine betriebliche Nutzung später unter 10 %, versteuerst du die private Nutzung weiter. In der Voranmeldung steht er bei den Umsätzen zu 19 %.
 2. **Anteilig zuordnen:** Du ziehst nur den betrieblichen Teil der Vorsteuer ab. Dafür versteuerst du nichts.
 
 Halte die Wahl schriftlich fest, spätestens bis zur gesetzlichen Abgabefrist der Umsatzsteuererklärung für das Kaufjahr. Quellen: [§ 15 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15.html), [§ 3 Abs. 9a](https://www.gesetze-im-internet.de/ustg_1980/__3.html) und [§ 10 Abs. 4 UStG](https://www.gesetze-im-internet.de/ustg_1980/__10.html).

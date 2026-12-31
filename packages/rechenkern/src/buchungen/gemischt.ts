@@ -93,11 +93,17 @@ export function pruefeGemischt({ jahr, firma, buchungen }: Buchhaltung, fehler: 
       continue;
     }
     if (g.umsatzsteuer === "keine") continue;
+    // Nur bei „anteilig“ ist der Anteil beim Kauf bekannt. Bei „ganz“ steht in späteren Jahren nur der Anteil dieses Jahres in der Datei.
     const kaufProzent = g.umsatzsteuerProzent ?? p;
     const grenze = ust.wert("unternehmenMindestanteil");
     if (!b.vorsteuerabzug) melde("Ohne abziehbare Vorsteuer (Rechnung ohne Umsatzsteuer oder „vorsteuerabzug“: false) bitte „umsatzsteuer“: „keine“ eintragen.");
-    if (neu && p < grenze || kaufProzent < grenze) melde(`Bei weniger als ${grenze} % betrieblicher Nutzung gibt es aus dem Kauf keine Vorsteuer. Bitte „umsatzsteuer“: „keine“ eintragen.`);
+    // § 15 Abs. 1 Satz 2 UStG betrifft den Kauf, maßgeblich ist das erste Jahr (UStAE 15.2c Abs. 12). Später sinkende Nutzung hebt die Zuordnung nicht auf.
+    if ((neu || g.umsatzsteuer === "anteilig") && kaufProzent < grenze) melde(`Bei weniger als ${grenze} % betrieblicher Nutzung gibt es aus dem Kauf keine Vorsteuer. Bitte „umsatzsteuer“: „keine“ eintragen.`);
     if (neu) hinweise.push(`„${b.id}“: Halte die Zuordnung für die Umsatzsteuer schriftlich fest. Spätester Tag ist die gesetzliche Abgabefrist der Umsatzsteuererklärung für ${jahrVon(b.leistungsdatum)}, ohne Verlängerung.`);
+
+    if (!neu && g.umsatzsteuer === "ganz" && p < grenze) {
+      hinweise.push(`„${b.id}“ wird nur noch zu ${p} % betrieblich genutzt. Es bleibt dem Unternehmen zugeordnet, die private Nutzung wird weiter versteuert. Das setzt voraus, dass es im Jahr des Kaufs mindestens ${grenze} % waren.`);
+    }
 
     if (g.umsatzsteuer === "anteilig") {
       if (p < kaufProzent) melde(`Die betriebliche Nutzung ist mit ${p} % kleiner als der beim Kauf zugeordnete Teil von ${kaufProzent} %. Die Folgen für die Umsatzsteuer werden nicht unterstützt.`);
@@ -117,10 +123,17 @@ function pruefeVerteilung(b: Anlage, ab: Cent, laengstens: number, melde: (text:
     hinweise.push(`„${b.id}“ kostet weniger als ${alsText(ab)} ohne Umsatzsteuer. Die Privatnutzung wird deshalb ganz im Monat des Kaufs versteuert. Der genaue Zeitpunkt ist amtlich nicht ausdrücklich geregelt.`);
     return;
   }
-  const abgeleitet = b.abschreibung === "linear" ? Math.min(b.nutzungsdauerJahre ?? laengstens, laengstens) : null;
+  // Der Zeitraum folgt der betriebsgewöhnlichen Nutzungsdauer (UStAE 15a.3 Abs. 1 Satz 5). Der Sofortabzug als GWG ändert sie nicht.
+  if (b.abschreibung === "gwg" && b.nutzungsdauerJahre === null) {
+    melde("„nutzungsdauerJahre“ fehlt: Der Sofortabzug als „gwg“ ändert die Nutzungsdauer nicht, und über sie wird die Privatnutzung versteuert. Bei Handys steht sie in der amtlichen AfA-Tabelle AV unter Nr. 6.13.2.2.");
+    return;
+  }
+  const abgeleitet = b.nutzungsdauerJahre === null ? null : Math.min(b.nutzungsdauerJahre, laengstens);
   if (jahre === null) melde(`„verteilungJahre“ fehlt: Über wie viele Jahre wird die Privatnutzung versteuert? ${abgeleitet === null ? `Höchstens ${laengstens}, bei kürzerer Nutzungsdauer entsprechend weniger.` : `Hier ${abgeleitet}.`}`);
   else if (abgeleitet !== null && jahre !== abgeleitet) melde(`„verteilungJahre“ muss ${abgeleitet} sein: die Nutzungsdauer, höchstens ${laengstens} Jahre.`);
-  else if (b.abschreibung === "digital-1-jahr") {
+  else if (b.abschreibung === "gwg" && jahre === 1) {
+    hinweise.push(`„${b.id}“: Eine Nutzungsdauer von einem Jahr kommt nur bei Computern in Frage, nie bei Handys. Ob sich die Privatnutzung dann über ein Jahr oder länger verteilt, ist amtlich nicht ausdrücklich geregelt.`);
+  } else if (b.abschreibung === "digital-1-jahr") {
     hinweise.push(`„${b.id}“: Ob sich die Privatnutzung bei einjähriger Abschreibung über ein Jahr oder länger verteilt, ist amtlich nicht ausdrücklich geregelt. Gerechnet wird mit ${jahre} ${jahre === 1 ? "Jahr" : "Jahren"}.`);
   }
 }

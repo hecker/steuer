@@ -303,7 +303,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       const gruppe = l.auswahl("gruppe", ANLAGE_GRUPPEN);
       const abschreibung = l.auswahl("abschreibung", ABSCHREIBUNGEN);
       const eingang = leseEingang(l);
-      const nutzungsdauerJahre = abschreibung === "linear" ? l.ganzeZahl("nutzungsdauerJahre", 1, 50) : null;
+      const nutzungsdauerJahre = abschreibung === "linear" || (abschreibung === "gwg" && l.hat("gemischteNutzung") && l.hat("nutzungsdauerJahre")) ? l.ganzeZahl("nutzungsdauerJahre", 1, 50) : null;
       if (eingang.wiederkehrend) l.melde("„wiederkehrend“ gibt es nicht bei Anlagegütern.");
       if (eingang.korrektur) l.melde("Korrekturen an Anlagegütern werden nicht unterstützt.");
       if (!eingang.vorsteuerabzug && /^(13b|eu-erwerb)/.test(eingang.steuerfall)) {

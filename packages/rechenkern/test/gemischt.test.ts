@@ -130,3 +130,46 @@ test("Beispiel mit gemischter Nutzung: Ergebnisse wie in beispiel/README.md", ()
   assert.ok(e.hinweise.some((h) => /„a02“.*779,80 €.*privatentnahme/.test(h)));
   assert.deepEqual([e.summeEinnahmen.eingabe, e.summeAusgaben.eingabe, e.gewinnCent], ["6446,72", "1556,99", 488973]);
 });
+
+test("Ganz zugeordnet, später unter 10 % betrieblich: Die Zuordnung bleibt, die Privatnutzung wird weiter versteuert", () => {
+  for (const einkommensteuer of ["betrieb", "privat"]) {
+    // Kauf 2025 mit 40 %, 2026 nur noch 9 %. Privat 91 % von 1.200 = 1.092, je Monat 18,20. Im Quartal 54,60, im Jahr 218,40, davon 19 % = 41,50.
+    const alt = [laptop("2025-02-10", { verteilungJahre: 5, betrieblichProzent: 9, einkommensteuer })];
+    assert.equal(kz(ustva("2026-Q1", IST, alt))["81"], "54");
+    const e = euer(2026, IST, alt);
+    assert.deepEqual([kzEuer(e)["140"], kzEuer(e)["122"]], ["41,50", "41,50"]);
+    assert.match(leseBuchhaltung(datei(2026, IST, alt)).hinweise.join(), /im Jahr des Kaufs mindestens 10 %/);
+  }
+  // Beim Kauf gilt die Grenze.
+  bricht(() => ustva("2026-Q1", IST, [laptop("2026-02-10", { verteilungJahre: 5, betrieblichProzent: 9, einkommensteuer: "privat" })]), /aus dem Kauf keine Vorsteuer/);
+  bricht(() => ustva("2026-Q1", IST, [laptop("2025-02-10", { umsatzsteuer: "anteilig", umsatzsteuerProzent: 9, betrieblichProzent: 9, einkommensteuer: "privat" })]), /aus dem Kauf keine Vorsteuer/);
+});
+
+test("Privates Gerät, ganz zugeordnet: Die Umsatzsteuer auf die Privatnutzung ist auch ohne Abschreibung eine Entnahme", () => {
+  // Privat 60 % von 1.200 = 720, je Monat 12, zwölf Monate 144, davon 19 % = 27,36
+  const e = euer(2026, IST, [laptop("2025-02-10", { verteilungJahre: 5, betrieblichProzent: 40, einkommensteuer: "privat" })]);
+  assert.deepEqual(kzEuer(e), { 140: "27,36", 122: "27,36" });
+  assert.equal(e.gewinnCent, 2736);
+  assert.doesNotMatch(e.hinweise.join(), /keine Entnahmen und Einlagen/);
+});
+
+test("Handy als GWG: Der Sofortabzug verkürzt die Verteilung der Privatnutzung nicht", () => {
+  const handy = (verteilungJahre: number, rest: Felder) => [anlage("2026-01-10", { netto: "700,00", steuer: "133,00", abschreibung: "gwg", gemischteNutzung: nutzung({ verteilungJahre }), ...rest })];
+  bricht(() => euer(2026, IST, handy(1, {})), /„nutzungsdauerJahre“ fehlt.*Sofortabzug.*6\.13\.2\.2/);
+  bricht(() => euer(2026, IST, handy(1, { nutzungsdauerJahre: 5 })), /muss 5 sein/);
+  // Privat 40 % von 700 = 280, auf fünf Jahre 56 je Jahr, davon 19 % = 10,64. Sofortabzug 700, Privatanteil 280.
+  const werte = kzEuer(euer(2026, IST, handy(5, { nutzungsdauerJahre: 5 })));
+  assert.deepEqual([werte["132"], werte["108"], werte["140"], werte["122"]], ["700,00", "280,00", "10,64", "290,64"]);
+  assert.equal(kz(ustva("2026-Q1", IST, handy(5, { nutzungsdauerJahre: 5 })))["81"], "14"); // 4,67 je Monat, zusammen 14,00
+});
+
+test("Privates Gerät unter 10 %: Seite und Programm nennen die offene Frage", () => {
+  // Laptop 1.000 netto, 9 %: Das Programm zieht nichts ab. Nach R 4.7 Abs. 1 Satz 2 EStR wären es 9 % von 1.190 = 107,10.
+  const e = euer(2026, IST, [laptop("2026-02-10", { betrieblichProzent: 9, einkommensteuer: "privat", umsatzsteuer: "keine" }, { netto: "1000,00", steuer: "190,00" })]);
+  assert.deepEqual(kzEuer(e), {});
+  assert.match(e.hinweise.join(), /amtlich nicht eindeutig/);
+  for (const jahr of [2025, 2026]) {
+    const seite = readFileSync(resolve(import.meta.dirname, `../../../docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-${jahr}.md`), "utf8");
+    assert.match(seite, /\*\*Offen:\*\* Unter 10 %.*nicht eindeutig.*zieht dann nichts ab/);
+  }
+});
