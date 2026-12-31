@@ -1,5 +1,6 @@
 ---
 import Abschnitt from '../components/Abschnitt.astro'
+import Code from '../components/Code.astro'
 import Daten from '../components/Daten.astro'
 import FehlerhafteVersionen from '../components/FehlerhafteVersionen.astro'
 import Kopf from '../components/kopf/Kopf.astro'
@@ -7,8 +8,13 @@ import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
 import breit from '../bilder/app-breit.webp'
 import schmal from '../bilder/app-schmal.webp'
-import beispiel from '../lib/beispiel.json'
+import ausgabe from '../lib/beispiel.txt?raw'
 import { feste, website } from '../lib/seiten'
+
+const einrichten = `git clone ${config.githubUrl}.git
+cd steuern
+pnpm install`
+const voranmeldung = 'pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3'
 ---
 
 <Seite titel={feste.start.titel} beschreibung={feste.start.beschreibung}>
@@ -38,8 +44,20 @@ import { feste, website } from '../lib/seiten'
     </dl>
   </Abschnitt>
 
-  <Abschnitt titel="So sieht es aus">
-    <p>Die App auf deinem Rechner zeigt, was ansteht. Firma und Zahlen sind erfunden.</p>
+  <Abschnitt titel="Ausprobieren" id="ausprobieren">
+    {
+      config.githubSichtbar && (
+        <Fragment>
+          <p>Du brauchst Git, Node.js ab 22.18 und pnpm.</p>
+          <Code text={einrichten} name="Befehle zum Einrichten" kopieren />
+        </Fragment>
+      )
+    }
+    <p>Voranmeldung für eine erfundene Firma rechnen:</p>
+    <Code text={voranmeldung} name="Befehl für die Voranmeldung" kopieren />
+    <Code text={ausgabe} name="Ausgabe, gekürzt" />
+    <p>Dieselbe Firma in der App, die nur auf deinem Rechner läuft:</p>
+    <Code text="pnpm app --beispiel" name="Befehl für die App" kopieren />
     <picture>
       <source media="(max-width: 40rem)" srcset={schmal.src} width={schmal.width} height={schmal.height} />
       <img
@@ -52,36 +70,6 @@ import { feste, website } from '../lib/seiten'
         alt="Übersicht der App für ein erfundenes Fotostudio. Als Nächstes: Umsatzsteuer 3. Quartal 2026, bis 12.10.2026, 476,92 € zahlen."
       />
     </picture>
-    <p>Diese Zahlen trägst du für das 3. Quartal in ELSTER ein:</p>
-    <table class="zahlen">
-      <thead>
-        <tr>
-          <th scope="col">Kennzahl</th>
-          <th scope="col">Bedeutung</th>
-          <th scope="col">Eintrag</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          beispiel.zeilen.map(({ kennzahl, text, eingabe }) => (
-            <tr>
-              <th scope="row">{kennzahl}</th>
-              <td>{text}</td>
-              <td>{eingabe}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-    {
-      config.githubSichtbar && (
-        <p>
-          <a class="verweis" href={`${config.githubUrl}#schnellstart-mit-der-beispielfirma`}>
-            Mit einer Beispielfirma ausprobieren
-          </a>
-        </p>
-      )
-    }
   </Abschnitt>
 
   <Abschnitt titel="So läuft es">

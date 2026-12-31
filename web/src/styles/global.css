@@ -223,8 +223,43 @@ section {
   border-radius: 0.75rem;
 }
 
-.zahlen :is(th, td):last-child {
-  text-align: right;
+.code {
+  position: relative;
+  min-width: 0;
+}
+
+.code pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--linie);
+  border-radius: 0.75rem;
+  font: 0.71875rem/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.code code {
+  font: inherit;
+}
+
+.code:has(button:not([hidden])) pre {
+  padding-right: 6rem;
+}
+
+.code button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--grund);
+  color: var(--leise);
+  font: 0.8125rem/1.5 Geist, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.code button:hover {
+  color: var(--akzent);
 }
 
 .brotkrumen ol {

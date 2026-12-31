@@ -125,10 +125,9 @@ test("Lizenzen: jedes ausgelieferte Paket ist geprüft", () => {
     "Lizenz prüfen, auch die der mitgebrachten Pakete („pnpm licenses list --prod“), dann in AUSGELIEFERT eintragen. Werkzeuge, die nicht ausgeliefert werden, gehören in devDependencies.");
 });
 
-test("Website: Das Beispielergebnis stimmt mit dem Rechenkern überein", () => {
-  const wurzel = resolve(import.meta.dirname, "..");
-  const { datei, zeitraum, zeilen } = JSON.parse(readFileSync(join(wurzel, "web/src/lib/beispiel.json"), "utf8")) as { datei: string; zeitraum: string; zeilen: { kennzahl: string; eingabe: string }[] };
-  const ausgabe = execFileSync(process.execPath, ["packages/cli/src/main.ts", "ustva", datei, "--zeitraum", zeitraum, "--json"], { cwd: wurzel, encoding: "utf8" });
-  const { positionen } = JSON.parse(ausgabe) as { positionen: { kennzahl: string; eingabe: string }[] };
-  assert.deepEqual(zeilen.map(({ kennzahl, eingabe }) => [kennzahl, eingabe]), positionen.map(({ kennzahl, eingabe }) => [kennzahl, eingabe]));
+test("Website: Die gezeigte Ausgabe ist der Anfang der echten", () => {
+  const befehl = /'pnpm steuern (ustva .+)'/.exec(readFileSync(join(wurzel, "web/src/pages/index.astro"), "utf8"))![1]!;
+  const ausgabe = execFileSync(process.execPath, ["packages/cli/src/main.ts", ...befehl.split(" ")], { cwd: wurzel, encoding: "utf8" });
+  const gezeigt = readFileSync(join(wurzel, "web/src/lib/beispiel.txt"), "utf8").replaceAll("\r\n", "\n");
+  assert.ok(ausgabe.startsWith(gezeigt), "web/src/lib/beispiel.txt passt nicht mehr zur Ausgabe des Befehls auf der Startseite.");
 });

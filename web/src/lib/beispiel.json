@@ -1,9 +1,0 @@
-{
-  "datei": "beispiel/steuerordner/2026/buchungen-2026.json",
-  "zeitraum": "2026-Q3",
-  "zeilen": [
-    { "kennzahl": "81", "text": "Umsätze zu 19 %, ohne Umsatzsteuer", "eingabe": "3500" },
-    { "kennzahl": "66", "text": "Vorsteuer aus Rechnungen", "eingabe": "188,08" },
-    { "kennzahl": "83", "text": "Das zahlst du", "eingabe": "476,92" }
-  ]
-}
