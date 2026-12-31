@@ -42,6 +42,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `sondervorauszahlung` | nur bei Monat mit Dauerfristverlängerung: der angemeldete Betrag. Er wird im Dezember abgezogen. |
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
 | `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
+| `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn es nie anders war, sonst der erste Tag, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 
 ## `umsatzsteuerangaben`
 
@@ -96,7 +97,8 @@ Was noch unklar ist, steht nicht in der Buchungsdatei, sondern daneben in `offen
 | `rechnungsdatum`, `leistungsdatum` | bei Leistungen über einen Zeitraum: der letzte Tag |
 | `zahlungsdatum` | Tag auf dem Kontoauszug, oder `null`, wenn noch offen |
 | `korrektur` | `true` bei Gutschrift oder Rückzahlung, dann ist der Betrag negativ. `leistungsdatum` ist der Tag der Änderung, siehe [Nachlässe und Gutschriften](#nachlässe-und-gutschriften). |
-| `zahlungAlsKleinunternehmer` | nur bei `einnahme`, wenn das Geld in einem früheren Jahr kam als die Leistung: Warst du am Tag der Zahlung Kleinunternehmer? `true` oder `false`. Siehe [Anzahlungen](#teilzahlungen-und-anzahlungen). |
+| `zahlungAlsKleinunternehmer` | nur bei `einnahme`, wenn das Geld in einem früheren Jahr kam als die Leistung: Warst du am Tag der Zahlung Kleinunternehmer? `true` oder `false`. Siehe [Anzahlungen](#teilzahlungen-und-anzahlungen). Mit `umsatzsteuerSeit` bei der Firma meist nicht nötig. |
+| `kaufAlsKleinunternehmer` | nur bei `ausgabe` und `anlage`, wenn der Kauf in einem früheren Jahr liegt, und bei Gutschriften: Warst du beim Kauf Kleinunternehmer? `true` oder `false`. Nur nötig, wenn `umsatzsteuerSeit` bei der Firma nicht reicht. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 | `rechnungBezahlt` | nur bei `korrektur`: `true`, wenn du Geld zurückzahlst oder zurückbekommst, `false`, wenn die Rechnung noch offen war |
 | `negativerTeil` | nur bei `ausgabe`: `true` für Pfand oder Rabatt mit eigenem Steuersatz **in derselben Rechnung**, dann ist der Betrag negativ. Alle drei Tage sind wie beim Rest der Rechnung, sonst bricht das Programm mit einer Frage ab. Nicht zusammen mit `korrektur`. |
 | `wiederkehrend` | nur bei regelmäßigen Zahlungen (z. B. Miete) vom 22.12. bis 10.01.: `{"gehoertZuJahr": 2025, "faelligkeit": "2026-01-05"}` |
@@ -202,7 +204,7 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | `abschreibung` | `gwg`: bis 800 € netto und allein nutzbar, sofort abziehbar. `digital-1-jahr`: Computer und Software, sofort abziehbar. `linear`: über mehrere Jahre. |
 | `nutzungsdauerJahre` | Pflicht bei `linear`. Bei `gwg` nur für Geräte mit `umsatzsteuer`: `ganz` ab 500 € netto. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
 | `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis |
-| `kaufAlsKleinunternehmer` | nur bei Käufen aus früheren Jahren: Warst du damals Kleinunternehmer? `true` oder `false`. Ohne Angabe rechnet das Programm mit dem Stand von heute und sagt das. Mit `abgang` ist die Angabe Pflicht, wenn das Ergebnis davon abhängt. Betrifft sie nur die EÜR, rechnet die Voranmeldung auch ohne. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
+| `kaufAlsKleinunternehmer` | wie oben. Ohne Angabe rechnet das Programm mit dem Stand von heute und sagt das. Kommt die Rechnung erst in diesem Jahr, bricht die Voranmeldung für diesen Zeitraum ab. Mit `abgang` ist die Angabe Pflicht, wenn das Ergebnis davon abhängt. Betrifft sie nur die EÜR, rechnet die Voranmeldung auch ohne. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 | `gemischteNutzung` | nur bei Geräten, die du auch privat nutzt, siehe unten |
 | `abgang` | nur wenn du das Gut verkauft, privat übernommen, verschrottet oder verloren hast |
 
@@ -212,7 +214,23 @@ Bei Anzeichen für ein Fahrzeug, ein Gebäude oder Raten steht eine Frage bei de
 
 ### Kleinunternehmer geworden oder nicht mehr
 
-Der Stand beim Kauf und der Stand heute zählen getrennt. Beim Kauf gilt der Tag der Lieferung, bei Vorauszahlung der Tag der Zahlung.
+Der Stand beim Kauf und der Stand heute zählen getrennt. Beim Kauf gilt der Tag der Lieferung oder Leistung, bei Vorauszahlung der Tag der Zahlung. Wann die Rechnung kam, ist egal ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.1 Abs. 5 und 6, Abschnitt 15.3 Abs. 2).
+
+Trag bei der Firma einmal `umsatzsteuerSeit` ein. Daraus leitet das Programm den Stand für das ganze Jahr davor ab. Für noch ältere Käufe und für Gutschriften trag `kaufAlsKleinunternehmer` bei der Buchung ein. Bei Gutschriften zählt der ursprüngliche Kauf.
+
+**Ausgaben rund um den Wechsel:**
+
+| Fall | Voranmeldung |
+| --- | --- |
+| Leistung als Kleinunternehmer, Rechnung danach | keine Vorsteuer, die Umsatzsteuer gehört zu den Kosten |
+| Bezahlt als Kleinunternehmer, Leistung danach | keine Vorsteuer. Über 1.000 € kommt ein Hinweis auf § 15a UStG, über 6.000 € bricht der Zeitraum der Leistung ab. |
+| § 13b-Steuer, Leistung als Kleinunternehmer, Rechnung danach | die Steuer ist zu zahlen, Vorsteuer gibt es nicht |
+| Waren aus dem EU-Ausland, geliefert oder berechnet als Kleinunternehmer | bricht ab |
+| Leistung mit normaler Besteuerung, Rechnung oder Gutschrift erst als Kleinunternehmer | bricht ab. Die Vorsteuer ist noch abziehbar oder zurückzuzahlen. |
+
+Es bricht nur der betroffene Zeitraum ab.
+
+**Anlagegüter:**
 
 | Beim Kauf | Heute | Kosten | Verkauf | Entnahme |
 | --- | --- | --- | --- | --- |
@@ -223,7 +241,7 @@ Standen beim Kauf mehr als 1.000 € Umsatzsteuer auf der Rechnung, kann nach de
 
 Hast du vor dem Wechsel verkauft und das Geld erst danach bekommen, zählt für die Umsatzsteuer der Tag des Verkaufs. Trag den Steuerfall von damals ein.
 
-Kam das Geld in einem früheren Jahr als der Verkauf, fragt das Programm nach `zahlungAlsKleinunternehmer`. Lag dazwischen ein Wechsel, bricht es ab: Der Verkauf richtet sich nach dem neuen Stand, die Zahlung wurde aber nach dem alten behandelt ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 19.7).
+Kam das Geld in einem früheren Jahr als der Verkauf, fragt das Programm nach `zahlungAlsKleinunternehmer`. Lag dazwischen ein Wechsel, bricht die Voranmeldung für den Zeitraum des Verkaufs ab, in der Datei des Vorjahres die für den Zeitraum der Zahlung. Die EÜR rechnet. Der Grund: Der Verkauf richtet sich nach dem neuen Stand, die Zahlung wurde aber nach dem alten behandelt ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 19.7).
 
 ## Verkauft, entnommen, kaputt: `abgang`
 

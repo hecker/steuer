@@ -142,7 +142,7 @@ export function buchung(r: Rahmen, d: Betrieb, b: Buchung): Html {
     ["Tage", b.art === "homeoffice" ? String(b.tage) : null],
     ["Kilometer", b.art === "kilometer" ? String(b.kilometer) : null],
     ["Nutzung", "gemischteNutzung" in b && b.gemischteNutzung ? `${b.gemischteNutzung.betrieblichProzent} % betrieblich, ${100 - b.gemischteNutzung.betrieblichProzent} % privat` : null],
-    ["Vorsteuer", b.art === "anlage" && b.kaufAlsKleinunternehmer ? "nicht abgezogen, beim Kauf Kleinunternehmer" : "vorsteuerabzug" in b && !b.vorsteuerabzug && b.steuerfall !== "ohne-umsatzsteuer" ? "wird nicht abgezogen" : null],
+    ["Vorsteuer", "kaufAlsKleinunternehmer" in b && b.kaufAlsKleinunternehmer ? "nicht abgezogen, beim Kauf Kleinunternehmer" : "vorsteuerabzug" in b && !b.vorsteuerabzug && b.steuerfall !== "ohne-umsatzsteuer" ? "wird nicht abgezogen" : null],
     ["Leistung", "leistungsdatum" in b ? datum(b.leistungsdatum) : null],
     ["Rechnung", "rechnungsdatum" in b ? datum(b.rechnungsdatum) : null],
     ["Zahlung", "zahlungsdatum" in b ? (b.zahlungsdatum ? datum(b.zahlungsdatum) : html`<span class="warnung">noch offen</span>`) : null],

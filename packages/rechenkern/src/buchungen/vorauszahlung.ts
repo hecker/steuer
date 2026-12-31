@@ -1,28 +1,41 @@
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
-import { alsText } from "../gemeinsam/geld.ts";
-import { type Buchung, EINNAHME_FAELLE, type Einnahme, type Firma } from "./format.ts";
+import { type Cent, alsText } from "../gemeinsam/geld.ts";
+import { kleinBeimVerkauf } from "./abgang.ts";
+import { type Buchung, EINNAHME_FAELLE, type Einnahme, type EinnahmeFall, type Firma } from "./format.ts";
 
 const istKlein = (firma: Firma): boolean => firma.umsatzsteuer === "kleinunternehmer";
 
-/** Einnahme, deren Umsatzsteuer schon mit der Zahlung entsteht. Ohne deutsche Steuer zählt nur der Tag der Leistung. */
+/** Umsatzsteuer entsteht schon mit der Zahlung. Ohne deutsche Steuer zählt nur der Tag der Leistung. */
+const steuerBeiZahlung = (steuerfall: EinnahmeFall): boolean => EINNAHME_FAELLE[steuerfall] > 0 || steuerfall === "kleinunternehmer";
 const zaehltBeiZahlung = (b: Buchung): b is Einnahme & { zahlungsdatum: Tag } =>
-  b.art === "einnahme" && !b.korrektur && b.zahlungsdatum !== null && (EINNAHME_FAELLE[b.steuerfall] > 0 || b.steuerfall === "kleinunternehmer");
+  b.art === "einnahme" && !b.korrektur && b.zahlungsdatum !== null && steuerBeiZahlung(b.steuerfall);
 
 /**
- * Geld in einem früheren Jahr als die Leistung: Es zählt der Stand am Tag der Leistung, die Steuer entsteht aber schon mit der
- * Zahlung. Lag dazwischen ein Wechsel, fehlt sie oder ist zurückzuholen (UStAE 19.7). In welchem Zeitraum, ist nicht ausdrücklich geregelt.
+ * Geld in einem früheren Jahr als die Leistung oder der Verkauf eines Anlageguts: Es zählt der Stand am Tag der Leistung, die Steuer
+ * entsteht aber schon mit der Zahlung. Lag dazwischen ein Wechsel, fehlt sie oder ist zurückzuholen (UStAE 19.7). In welchem Zeitraum,
+ * ist nicht ausdrücklich geregelt. `datum` liegt in dem Zeitraum, der deshalb nicht zu rechnen ist.
  */
-export function offeneVorauszahlungen(firma: Firma, buchungen: readonly Buchung[], jahr: number): { leistungsdatum: Tag; text: string }[] {
+export function offeneVorauszahlungen(firma: Firma, buchungen: readonly Buchung[], jahr: number): { datum: Tag; text: string }[] {
   const klein = istKlein(firma);
-  return buchungen.flatMap((b) => {
-    if (!zaehltBeiZahlung(b) || jahrVon(b.leistungsdatum) !== jahr || jahrVon(b.zahlungsdatum) >= jahr || b.zahlungAlsKleinunternehmer === klein) return [];
-    const zahlung = tagAlsText(b.zahlungsdatum);
-    const text = b.zahlungAlsKleinunternehmer === null
+  const pruefe = (id: string, leistung: Tag, gezahlt: Tag, steuer: Cent, damals: boolean | null, geleistet: string, umsatz: string): { datum: Tag; text: string }[] => {
+    if (jahrVon(leistung) !== jahr || jahrVon(gezahlt) >= jahr || damals === klein) return [];
+    const zahlung = tagAlsText(gezahlt);
+    const text = damals === null
       ? `„zahlungAlsKleinunternehmer“ fehlt: Das Geld kam schon am ${zahlung}. Warst du an dem Tag Kleinunternehmer? true oder false. Davon hängt ab, ob die Umsatzsteuer stimmt.`
       : klein
-        ? `Das Geld kam am ${zahlung}, als du noch kein Kleinunternehmer warst. Geleistet hast du erst nach dem Wechsel. Hast du die Zahlung damals versteuert, bekommst du die Umsatzsteuer zurück (UStAE Abschnitt 19.7 Abs. 6). Stand sie auf einer Rechnung, schuldest du sie, bis die Rechnung berichtigt ist (§ 14c Abs. 1 UStG). Das wird nicht unterstützt.`
-        : `Das Geld kam am ${zahlung}, als du Kleinunternehmer warst. Geleistet hast du erst nach dem Wechsel, deshalb ist der Umsatz voll steuerpflichtig: ${alsText(b.steuer)} Umsatzsteuer (UStAE Abschnitt 19.7 Abs. 1). In welche Voranmeldung sie gehört, steht dort nicht. Das wird nicht unterstützt. Frag das Finanzamt.`;
-    return [{ leistungsdatum: b.leistungsdatum, text: `Buchung „${b.id}“: ${text}` }];
+        ? `Das Geld kam am ${zahlung}, als du noch kein Kleinunternehmer warst. ${geleistet} hast du erst nach dem Wechsel. Hast du die Zahlung damals versteuert, bekommst du die Umsatzsteuer zurück (UStAE Abschnitt 19.7 Abs. 6). Stand sie auf einer Rechnung, schuldest du sie, bis die Rechnung berichtigt ist (§ 14c Abs. 1 UStG). Das wird nicht unterstützt.`
+        : `Das Geld kam am ${zahlung}, als du Kleinunternehmer warst. ${geleistet} hast du erst nach dem Wechsel, deshalb ist der ${umsatz} voll steuerpflichtig: ${alsText(steuer)} Umsatzsteuer (UStAE Abschnitt 19.7 Abs. 1). In welche Voranmeldung sie gehört, steht dort nicht. Das wird nicht unterstützt. Frag das Finanzamt.`;
+    return [{ datum: leistung, text: `Buchung „${id}“: ${text}` }];
+  };
+  return buchungen.flatMap((b) => {
+    if (zaehltBeiZahlung(b)) return pruefe(b.id, b.leistungsdatum, b.zahlungsdatum, b.steuer, b.zahlungAlsKleinunternehmer, "Geleistet", "Umsatz");
+    const v = b.art === "anlage" && b.abgang?.art === "verkauf" ? b.abgang : null;
+    if (!v || v.zahlungsdatum === null) return [];
+    // Bei einem späteren Verkauf verrät der Steuerfall den Wechsel schon in der Datei für das Jahr der Zahlung.
+    if (jahrVon(v.zahlungsdatum) === jahr && jahrVon(v.datum) > jahr && kleinBeimVerkauf(firma, v, jahr) !== klein) {
+      return [{ datum: v.zahlungsdatum, text: `Buchung „${b.id}“: Bezahlt ${jahr}, verkauft erst ${jahrVon(v.datum)} und dazwischen ein Wechsel der Besteuerung. Das wird nicht unterstützt.` }];
+    }
+    return steuerBeiZahlung(v.steuerfall) ? pruefe(b.id, v.datum, v.zahlungsdatum, v.steuer, v.zahlungAlsKleinunternehmer, "Verkauft", "Verkauf") : [];
   });
 }
 

@@ -110,7 +110,7 @@ function alsFirma(h: Holding): Firma {
   return {
     name: h.gesellschaft.name, rechtsform: h.gesellschaft.rechtsform,
     umsatzsteuer: h.umsatzsteuer.status === "vorsteuerabzug" ? "soll" : "kleinunternehmer",
-    voranmeldung: h.umsatzsteuer.voranmeldung, dauerfristverlaengerung: false, sondervorauszahlung: null, gruendung: null, gesamtumsatzVorjahr: null,
+    voranmeldung: h.umsatzsteuer.voranmeldung, dauerfristverlaengerung: false, sondervorauszahlung: null, gruendung: null, gesamtumsatzVorjahr: null, umsatzsteuerSeit: null,
   };
 }
 
@@ -135,7 +135,7 @@ export function umsatzsteuerfall(h: Holding, v: Kosten): Umsatzsteuerfall {
     const buchungen = teile(v, leistungsdatum).map(({ datum, von, bis }): Ausgabe => ({
       art: "ausgabe", id: `${v.text} (${tagAlsText(v.datum)})`, text: v.text, beleg: null, notiz: null, steuerfall, vorsteuerabzug, leistungsdatum,
       netto: anteil(netto, bis, v.betrag) - anteil(netto, von, v.betrag), steuer: anteil(steuer, bis, v.betrag) - anteil(steuer, von, v.betrag),
-      rechnungsdatum: v.datum, zahlungsdatum: datum, kategorie: "uebrige", empfaenger: null, negativerTeil: false, zahlbetrag: null, korrektur: false, rechnungBezahlt: null, wiederkehrend: null, gemischteNutzung: null,
+      rechnungsdatum: v.datum, zahlungsdatum: datum, kategorie: "uebrige", empfaenger: null, negativerTeil: false, zahlbetrag: null, korrektur: false, rechnungBezahlt: null, wiederkehrend: null, gemischteNutzung: null, kaufAlsKleinunternehmer: null,
     }));
     return vorgaengeAusBuchungen({ jahr: h.jahr, firma: alsFirma(h), buchungen });
   };

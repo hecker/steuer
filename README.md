@@ -41,7 +41,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
 - Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
 - Berichtigung der Vorsteuer in späteren Jahren, nach einem Wechsel der Besteuerung oder beim Verkauf (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)
-- Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung, Organschaft
+- Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung, Organschaft
 - Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
 
 **Abgabefristen der Voranmeldung, je Monat oder je Quartal**

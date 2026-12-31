@@ -99,10 +99,11 @@ function welt(f: Fall, kleinDamals: boolean, vergleich = false): Ergebnis | null
     if (w.fall === "kein-umsatz" ? !privatInUst : (w.fall === "kleinunternehmer") !== kleinVerkauf) return null;
     if (!kleinVerkauf && privatInUst && w.fall !== "kein-umsatz" && durfte) return null;
     if (w.fall === "steuerfrei-ohne-vorsteuer" && abgezogen > 0) return null;
-    if (wegJahr > f.jahr && kleinVerkauf !== kleinHeute && w.gezahlt && jahrAus(w.gezahlt) <= f.jahr) return null;
+    // Geld vor und Verkauf nach dem Wechsel: Nur die Voranmeldung ist nicht möglich.
+    if (wegJahr > f.jahr && kleinVerkauf !== kleinHeute && w.gezahlt && jahrAus(w.gezahlt) === f.jahr) voranmeldung = false;
     // Geld in einem früheren Jahr: Nach einem Wechsel ist die Steuer nachzuholen oder zurückzuholen, das rechnet niemand.
     if (w.gezahltKlein !== undefined && jahrAus(w.gezahlt!) === f.jahr && w.gezahltKlein !== kleinHeute) return null;
-    if (wegJahr === f.jahr && w.gezahlt && jahrAus(w.gezahlt) < f.jahr && (w.fall === "regel-19" || w.fall === "kleinunternehmer") && w.gezahltKlein !== kleinHeute) return null;
+    if (wegJahr === f.jahr && w.gezahlt && jahrAus(w.gezahlt) < f.jahr && (w.fall === "regel-19" || w.fall === "kleinunternehmer") && w.gezahltKlein !== kleinHeute) voranmeldung = false;
     // Preis: 1.000 € netto, bei anteiliger Zuordnung 1.190 € brutto für das ganze Gerät
     const mitSteuer = w.fall === "regel-19";
     const umsatz = n?.ust === "anteilig" ? 1190_00 * zugeordnet / 100 / (mitSteuer ? 1.19 : 1) : 1000_00;
@@ -269,7 +270,7 @@ function pruefe(f: Fall): "gerechnet" | "abgebrochen" {
   assert.equal(hinweise.some((h) => /Offen/.test(h)), soll.offen, "Offene Frage");
 
   const melde = () => [1, 2, 3, 4].flatMap((q) => berechneVoranmeldung(buchhaltung, `${f.jahr}-Q${q}`).positionen);
-  if (soll.kz81 === null) assert.throws(melde, /vor der Kleinunternehmerregelung/);
+  if (soll.kz81 === null) assert.throws(melde, /vor der Kleinunternehmerregelung|„zahlungAlsKleinunternehmer“ fehlt|Das Geld kam am|dazwischen ein Wechsel/);
   else {
     const positionen = melde();
     const kz = (k: string): number => positionen.filter((p) => p.kennzahl === k).reduce((x, p) => x + p.summeAnteileCent, 0);

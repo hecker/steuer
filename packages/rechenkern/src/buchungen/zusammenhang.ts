@@ -5,8 +5,9 @@ import { ladeAbzugsgrenzen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { pruefeAbgang } from "./abgang.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "../umsatzsteuer/meldeangaben.ts";
+import { wechselhinweise } from "../umsatzsteuer/wechsel.ts";
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
-import { kleinBeimKauf, pruefeKaufstatus } from "./kaufstatus.ts";
+import { kauftag, kleinBeimKauf, pruefeKaufstatus } from "./kaufstatus.ts";
 import { frageNachSonderfaellen } from "./nachfragen.ts";
 import { pruefeVorauszahlungen } from "./vorauszahlung.ts";
 
@@ -95,6 +96,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
   }
   pruefeVorauszahlungen(firma, buchungen, jahr, fehler, hinweise);
   pruefeNegativeTeile(buchungen, fehler);
+  if (fehler.length === 0) hinweise.push(...wechselhinweise(buchhaltung));
   pruefeGeschenke({ jahr, firma, buchungen }, fehler);
   pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);
 
@@ -127,8 +129,8 @@ function pruefeKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung, fehler:
     if (b.art === "einnahme" && b.steuerfall !== "kleinunternehmer" && b.steuerfall !== "kein-umsatz") {
       fehler.push(`${ort}: Der Steuerfall „${b.steuerfall}“ wird für Kleinunternehmer nicht unterstützt.`);
     }
-    const frueher = b.art === "anlage" && b.kaufAlsKleinunternehmer === null && jahrVon(b.leistungsdatum) < jahr ? " Warst du beim Kauf noch keiner, trag „kaufAlsKleinunternehmer“: false ein." : "";
-    const alsKlein = b.art === "ausgabe" || (b.art === "anlage" && kleinBeimKauf(firma, b));
+    const frueher = (b.art === "ausgabe" || b.art === "anlage") && b.kaufAlsKleinunternehmer === null && jahrVon(kauftag(b)) < jahr ? " Warst du beim Kauf noch keiner, trag „kaufAlsKleinunternehmer“: false ein." : "";
+    const alsKlein = (b.art === "ausgabe" || b.art === "anlage") && kleinBeimKauf(firma, b);
     if (alsKlein && b.steuerfall.startsWith("eu-erwerb")) {
       fehler.push(`${ort}: Innergemeinschaftliche Erwerbe von Kleinunternehmern (Erwerbsschwelle) werden nicht unterstützt.${frueher}`);
     }

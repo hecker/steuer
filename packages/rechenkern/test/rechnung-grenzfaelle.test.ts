@@ -24,7 +24,7 @@ test("Gutschrift mit fehlender Angabe: Die Vorsteuer aus dem Einkauf sinkt trotz
     assert.doesNotMatch(p.hinweise.join(" "), /keinen Vorschlag mit Vorsteuer/);
     // Einkauf am 02.03., Nachlass am 20.03., Geld zurück am 25.03.2026
     for (const rechnungBezahlt of [true, false]) {
-      const meldung = ustva("2026-Q1", IST, [
+      const meldung = ustva("2026-Q1", { ...IST, umsatzsteuerSeit: "immer" }, [
         ausgabe("inland-19", "2026-03-02", { netto: "1000,00", steuer: "190,00" }),
         { ...v?.buchung, kategorie: "uebrige", rechnungsdatum: "2026-03-20", leistungsdatum: "2026-03-20", zahlungsdatum: "2026-03-25", rechnungBezahlt },
       ]);

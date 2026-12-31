@@ -1,18 +1,61 @@
-import { type Tag, frueherer, jahrVon, monatsende, monatVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, monatsende, monatVon, plusTage, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, prozent } from "../gemeinsam/geld.ts";
 import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
-import { AUSGABE_FAELLE, type Anlage, type Buchhaltung, type Firma } from "./format.ts";
+import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Buchung, type Firma } from "./format.ts";
 
 const istKlein = (firma: Firma): boolean => firma.umsatzsteuer === "kleinunternehmer";
 
+/** Beim EU-Erwerb gibt es keinen Abzug aus Vorauszahlungen (§ 15 Abs. 1 Satz 1 Nr. 3 UStG). */
+export const vorausbezahlt = (b: Ausgabe | Anlage): boolean =>
+  !b.korrektur && b.zahlungsdatum !== null && b.zahlungsdatum < b.leistungsdatum && !b.steuerfall.startsWith("eu-erwerb");
+
 /** Der Stand beim Kauf zählt am Tag der Lieferung, bei Vorauszahlung am Tag der Zahlung (UStAE 15.1 Abs. 5 und 6, 15.3 Abs. 2). */
-const kauftag = (b: Anlage): Tag => (b.zahlungsdatum ? frueherer(b.leistungsdatum, b.zahlungsdatum) : b.leistungsdatum);
+export const kauftag = (b: Ausgabe | Anlage): Tag => (b.zahlungsdatum !== null && vorausbezahlt(b) ? b.zahlungsdatum : b.leistungsdatum);
+
+/** War die Firma an diesem Tag Kleinunternehmer? null: nicht bekannt. Vor dem letzten Wechsel ist nur das Jahr bis dahin sicher. */
+export function kleinAm(firma: Firma, datum: Tag, jahr: number): boolean | null {
+  const seit = firma.umsatzsteuerSeit;
+  if (jahrVon(datum) >= jahr || seit === "immer" || (seit !== null && datum >= seit)) return istKlein(firma);
+  return seit !== null && jahrVon(datum) === jahrVon(plusTage(seit, -1)) ? !istKlein(firma) : null;
+}
+
+/** Ist aus diesem Kauf wie bei einem Kleinunternehmer keine Vorsteuer abziehbar? null: nicht bekannt */
+function gekauftAlsKlein(firma: Firma, b: Ausgabe | Anlage, jahr: number): boolean | null {
+  if (b.korrektur) return b.kaufAlsKleinunternehmer ?? (firma.umsatzsteuerSeit === "immer" ? istKlein(firma) : null);
+  const beimKauf = b.kaufAlsKleinunternehmer ?? kleinAm(firma, kauftag(b), jahr);
+  // Bezahlt vor dem Wechsel zum Kleinunternehmer, geliefert und berechnet erst danach: Aus der Zahlung allein ist nichts abziehbar (§ 15 Abs. 1 Satz 1 Nr. 1 Satz 3 UStG).
+  if (vorausbezahlt(b) && b.steuerfall.startsWith("inland") && kleinAm(firma, b.leistungsdatum, jahr) && kleinAm(firma, b.rechnungsdatum, jahr)) return true;
+  return beimKauf;
+}
+
+/** Trägt aus „umsatzsteuerSeit“ den Stand früherer Tage nach. Was die Angaben nicht hergeben, bleibt null. */
+export function ergaenzeStand(firma: Firma, buchungen: readonly Buchung[], jahr: number, fehler: string[]): Buchung[] {
+  const pruefe = (b: Buchung, feld: string, angabe: boolean | null, stand: boolean | null): void => {
+    if (angabe !== null && stand !== null && angabe !== stand) fehler.push(`Buchung „${b.id}“: „${feld}“ passt nicht zu „umsatzsteuerSeit“ der Firma. Danach warst du damals ${stand ? "" : "kein "}Kleinunternehmer.`);
+  };
+  const beiZahlung = (b: Buchung, z: { zahlungsdatum: Tag | null; zahlungAlsKleinunternehmer: boolean | null }): boolean | null => {
+    if (z.zahlungsdatum === null || jahrVon(z.zahlungsdatum) >= jahr) return z.zahlungAlsKleinunternehmer;
+    const stand = kleinAm(firma, z.zahlungsdatum, jahr);
+    pruefe(b, "zahlungAlsKleinunternehmer", z.zahlungAlsKleinunternehmer, stand);
+    return z.zahlungAlsKleinunternehmer ?? stand;
+  };
+  return buchungen.map((b) => {
+    if (b.art === "einnahme") return { ...b, zahlungAlsKleinunternehmer: beiZahlung(b, b) };
+    if (b.art !== "ausgabe" && b.art !== "anlage") return b;
+    if (!b.korrektur && jahrVon(kauftag(b)) >= jahr) {
+      if (b.kaufAlsKleinunternehmer !== null && b.kaufAlsKleinunternehmer !== istKlein(firma)) fehler.push(`Buchung „${b.id}“: „kaufAlsKleinunternehmer“ passt nicht zur Firma. Bei einem Kauf in ${jahrVon(kauftag(b))} gilt „umsatzsteuer“ der Firma. Ein Wechsel während des Jahres wird nicht unterstützt.`);
+    } else pruefe(b, "kaufAlsKleinunternehmer", b.kaufAlsKleinunternehmer, b.korrektur ? (firma.umsatzsteuerSeit === "immer" ? istKlein(firma) : null) : kleinAm(firma, kauftag(b), jahr));
+    const kaufAlsKleinunternehmer = b.korrektur || jahrVon(kauftag(b)) < jahr ? gekauftAlsKlein(firma, b, jahr) : b.kaufAlsKleinunternehmer;
+    if (b.art === "ausgabe") return { ...b, kaufAlsKleinunternehmer };
+    return { ...b, kaufAlsKleinunternehmer, abgang: b.abgang?.art === "verkauf" ? { ...b.abgang, zahlungAlsKleinunternehmer: beiZahlung(b, b.abgang) } : b.abgang };
+  });
+}
 
 /** War die Firma beim Kauf Kleinunternehmer? Ohne Angabe gilt der Stand des Jahres der Datei. */
-export const kleinBeimKauf = (firma: Firma, b: Anlage): boolean => b.kaufAlsKleinunternehmer ?? istKlein(firma);
+export const kleinBeimKauf = (firma: Firma, b: Ausgabe | Anlage): boolean => b.kaufAlsKleinunternehmer ?? istKlein(firma);
 
 /** Umsatzsteuer auf den Kauf, auch wenn der Käufer sie nach § 13b oder als EU-Erwerb selbst schuldet. */
-export const kaufsteuer = (b: Anlage): Cent => b.steuer || prozent(b.netto, AUSGABE_FAELLE[b.steuerfall]);
+export const kaufsteuer = (b: Ausgabe | Anlage): Cent => b.steuer || prozent(b.netto, AUSGABE_FAELLE[b.steuerfall]);
 
 /** Letzter Tag eines Zeitraums ab dem Kauf. Ab dem 17. beginnt er erst im Folgemonat (§ 45 UStDV). */
 export function zeitraumende(b: Anlage, jahre: number): Tag {
@@ -111,10 +154,7 @@ export function pruefeKaufstatus(firma: Firma, anlagen: readonly Anlage[], jahr:
 
   for (const b of anlagen) {
     const melde = (text: string): void => { fehler.push(`Buchung „${b.id}“: ${text}`); };
-    if (jahrVon(kauftag(b)) >= jahr) {
-      if (b.kaufAlsKleinunternehmer !== null && b.kaufAlsKleinunternehmer !== klein) melde(`„kaufAlsKleinunternehmer“ passt nicht zur Firma. Bei einem Kauf in ${jahrVon(kauftag(b))} gilt „umsatzsteuer“ der Firma. Ein Wechsel während des Jahres wird nicht unterstützt.`);
-      continue;
-    }
+    if (jahrVon(kauftag(b)) >= jahr) continue;
     if (!klein && kleinBeimKauf(firma, b) && /^(13b|eu-erwerb)/.test(b.steuerfall)) {
       melde("Anlagegüter mit § 13b-Steuer oder aus dem EU-Ausland, die du als Kleinunternehmer gekauft hast, werden nicht unterstützt. Die selbst berechnete Steuer würde in den Anschaffungskosten fehlen.");
       continue;
@@ -130,7 +170,8 @@ export function pruefeKaufstatus(firma: Firma, anlagen: readonly Anlage[], jahr:
       const nochDa = !b.abgang || jahrVon(b.abgang.datum) >= jahr;
       if (a && umsatzsteuer) melde(`„kaufAlsKleinunternehmer“ fehlt: ${frage(b)} Davon hängen Restbuchwert und Umsatzsteuer ab.`);
       else if (fehltInEuer) hinweise.push(`${fehltInEuer} Ohne die Angabe gibt es keine EÜR. Die Voranmeldung stimmt auch so.`);
-      else if (vorsteuerJetzt || (mitEuer && zaehltInEuer(b, jahr)) || (nochDa && ((mitEuer && b.abschreibung === "linear") || imBerichtigungszeitraum(b, steuer, jahr)))) angenommen.push(b.id);
+      // Zählt die Vorsteuer erst jetzt, fragt umsatzsteuer/wechsel.ts.
+      else if (!vorsteuerJetzt && ((mitEuer && zaehltInEuer(b, jahr)) || (nochDa && ((mitEuer && b.abschreibung === "linear") || imBerichtigungszeitraum(b, steuer, jahr))))) angenommen.push(b.id);
       continue;
     }
     const betroffen = vorsteuerAusWechsel(firma, b);

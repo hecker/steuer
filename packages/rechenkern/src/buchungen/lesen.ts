@@ -1,4 +1,4 @@
-import { type Tag, istTag, jahrVon } from "../gemeinsam/datum.ts";
+import { type Tag, istTag, jahrVon, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, leseBetrag, prozent } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -7,6 +7,7 @@ import {
   type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, KEINE_VORSTEUER_WEIL, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, SONDERFAELLE, UMSATZSTEUER_ARTEN, type Umsatzsteuerangaben, type Wiederkehrend, type Zeitspanne, type ZmAngaben,
 } from "./format.ts";
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
+import { ergaenzeStand } from "./kaufstatus.ts";
 import { leseJson } from "./json.ts";
 import { leseZeitraum, monateIm } from "../umsatzsteuer/zeitraum.ts";
 import { pruefeZusammenhang } from "./zusammenhang.ts";
@@ -129,9 +130,24 @@ export function istObjekt(wert: unknown): wert is Record<string, unknown> {
   return typeof wert === "object" && wert !== null && !Array.isArray(wert);
 }
 
-function leseFirma(l: Leser): Firma {
+/** Seit wann gilt die heutige Besteuerung? Seit dem Beginn der Tätigkeit ist dasselbe wie immer. */
+function leseUmsatzsteuerSeit(l: Leser, jahr: number, gruendung: Tag | null): Firma["umsatzsteuerSeit"] {
+  if (!l.hat("umsatzsteuerSeit")) return null;
+  const wert = l.roh("umsatzsteuerSeit");
+  if (wert === "immer") return wert;
+  if (typeof wert !== "string" || !istTag(wert)) {
+    l.melde("„umsatzsteuerSeit“ ist „immer“ oder der erste Tag der heutigen Besteuerung, z. B. „2026-01-01“.");
+    return null;
+  }
+  if (gruendung !== null && wert <= gruendung) return "immer";
+  if (wert > tag(jahr, 1, 1)) l.melde(`„umsatzsteuerSeit“ liegt nach dem 01.01.${jahr}. „umsatzsteuer“ muss für das ganze Jahr gelten. Ein Wechsel zwischen Kleinunternehmer und normaler Besteuerung während des Jahres wird nicht unterstützt.`);
+  return wert;
+}
+
+function leseFirma(l: Leser, jahr: number): Firma {
   const ohneRhythmus = !l.hat("voranmeldung");
   if (ohneRhythmus) l.melde("„voranmeldung“ fehlt. Weißt du nicht, ob je Monat oder je Quartal? Trag vorläufig „quartal“ ein und ruf „pnpm steuern fristen“ auf.");
+  const gruendung = l.hat("gruendung") ? l.tag("gruendung") : null;
   const firma: Firma = {
     name: l.text("name"),
     rechtsform: l.auswahl("rechtsform", RECHTSFORMEN),
@@ -139,8 +155,9 @@ function leseFirma(l: Leser): Firma {
     voranmeldung: ohneRhythmus ? "quartal" : l.auswahl("voranmeldung", RHYTHMEN),
     dauerfristverlaengerung: l.jaNein("dauerfristverlaengerung", false),
     sondervorauszahlung: l.betragOderNull("sondervorauszahlung"),
-    gruendung: l.hat("gruendung") ? l.tag("gruendung") : null,
+    gruendung,
     gesamtumsatzVorjahr: l.betragOderNull("gesamtumsatzVorjahr"),
+    umsatzsteuerSeit: leseUmsatzsteuerSeit(l, jahr, gruendung),
   };
   if (firma.sondervorauszahlung !== null && !(firma.dauerfristverlaengerung && firma.voranmeldung === "monat")) {
     l.melde("Eine Sondervorauszahlung gibt es nur bei monatlicher Voranmeldung mit Dauerfristverlängerung.");
@@ -305,6 +322,7 @@ function leseEingang(l: Leser, negativerTeil = false) {
     ...beleg,
     vorsteuerabzug: !ohne && l.jaNein("vorsteuerabzug", true),
     zahlbetrag: leseZahlbetrag(l, beleg.korrektur || negativerTeil),
+    kaufAlsKleinunternehmer: l.hat("kaufAlsKleinunternehmer") ? l.jaNein("kaufAlsKleinunternehmer", false) : null,
   };
 }
 
@@ -439,7 +457,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
         l.melde("„buchwertVorjahr“ gibt es nur bei linearer Abschreibung von Gütern aus früheren Jahren.");
       }
       const gemischteNutzung = leseGemischtesGeraet(l, jahrVon(eingang.leistungsdatum) >= jahr);
-      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, kaufAlsKleinunternehmer: l.hat("kaufAlsKleinunternehmer") ? l.jaNein("kaufAlsKleinunternehmer", false) : null, gemischteNutzung, abgang: leseAbgang(l, gemischteNutzung), ...eingang };
+      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung, abgang: leseAbgang(l, gemischteNutzung), ...eingang };
     }
     case "umsatzsteuer": {
       const fuer = l.text("fuer");
@@ -488,7 +506,7 @@ export function leseBuchhaltung(json: string): Gelesen {
   if (!Array.isArray(listeRoh)) fehler.push("Datei: Die Liste „buchungen“ fehlt.");
   if (!istObjekt(firmaRoh) || !Array.isArray(listeRoh)) throw new SteuernFehler(fehler);
 
-  const firma = leseFirma(new Leser(firmaRoh, "firma", fehler));
+  const firma = leseFirma(new Leser(firmaRoh, "firma", fehler), jahr);
   let umsatzsteuerangaben: Umsatzsteuerangaben | null = null;
   if (istObjekt(angabenRoh)) umsatzsteuerangaben = leseUmsatzsteuerangaben(new Leser(angabenRoh, "umsatzsteuerangaben", fehler), jahr);
   else if (angabenRoh !== undefined) fehler.push("Datei: Der Abschnitt „umsatzsteuerangaben“ muss ein Objekt sein.");
@@ -511,7 +529,9 @@ export function leseBuchhaltung(json: string): Gelesen {
     l.unbekannteFelder();
   });
   if (fehler.length > 0) throw new SteuernFehler(fehler);
+  const mitStand = ergaenzeStand(firma, buchungen, jahr, fehler);
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
 
-  const buchhaltung: Buchhaltung = { jahr, firma, buchungen, umsatzsteuerangaben, zusammenfassendeMeldung };
+  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: mitStand, umsatzsteuerangaben, zusammenfassendeMeldung };
   return { buchhaltung, ...pruefeZusammenhang(buchhaltung) };
 }

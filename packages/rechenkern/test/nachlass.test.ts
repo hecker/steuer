@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { leseBuchhaltung } from "../src/index.ts";
-import { IST, KLEIN, ausgabe, bricht, datei, einnahme, euer, kz, kzEuer, ustva } from "./hilfe.ts";
+import { IST as IST_OHNE, KLEIN as KLEIN_OHNE, ausgabe, bricht, datei, einnahme, euer, kz, kzEuer, ustva } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
+/** Nie gewechselt, sonst fragt das Programm bei Gutschriften nach dem Stand beim ursprünglichen Kauf. */
+const IST: Felder = { ...IST_OHNE, umsatzsteuerSeit: "immer" };
+const KLEIN: Felder = { ...KLEIN_OHNE, umsatzsteuerSeit: "immer" };
 const SOLL = { ...IST, umsatzsteuer: "soll" };
 /** Nachlass 1.000 € netto, vereinbart 25.06., Beleg 03.07. */
 const nachlass = (rest: Felder): Felder => ({ netto: "-1000,00", korrektur: true, leistungsdatum: "2026-06-25", rechnungsdatum: "2026-07-03", ...rest });

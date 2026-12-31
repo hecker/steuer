@@ -21,6 +21,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Zusammenfassende Meldung: In welchen Zeitraum eine Ware gehört, wenn die Rechnung vor der Lieferung kommt, und ob weiter je Monat zu melden ist, wenn die Summe nur zwischendurch über 50.000 € lag. Das Programm nimmt den Tag der Rechnung und bleibt beim Monat, beides mit Hinweis.
 - EÜR: Ob eine Lastschrift nach dem 10. Januar noch zum Vorjahr zählt, wenn der 10. Januar auf ein Wochenende fällt. Das Programm nimmt dann den Tag der Abbuchung und weist darauf hin.
 - Umsatzsteuer: In welchem Zeitraum die Steuer zu melden ist, wenn das Geld vor und die Leistung oder der Verkauf nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung liegt. Das Programm bricht dann ab.
+- Umsatzsteuer: Wo Erwerbsteuer und Vorsteuer zu melden sind, wenn bei Waren aus dem EU-Ausland die Rechnung noch als Kleinunternehmer kam und die Lieferung erst nach dem Wechsel. Das Programm bricht dann ab.
 - Umsatzsteuer: Über welchen Zeitraum die private Nutzung eines Computers versteuert wird, wenn er in der Einkommensteuer nur ein Jahr Nutzungsdauer hat. Der Zeitraum ist deshalb anzugeben. Bei Geräten unter 500 € netto nimmt das Programm den Kaufmonat.
 - EÜR: In welche Zeile die anteilige Abschreibung eines privaten Geräts gehört. Das Programm nimmt die übrigen Betriebsausgaben.
 - EÜR: Ob bei einem privaten Gerät mit weniger als 10 % betrieblicher Nutzung doch etwas abziehbar ist. R 4.7 EStR nennt keine Grenze, das BMF-Schreiben zu gemischten Kosten schon. Das Programm zieht nichts ab.
