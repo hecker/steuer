@@ -52,7 +52,8 @@ test("Testprotokoll: Fehler, kein einziger Test und fremder Commit verhindern di
 test("Testprotokoll: „node --test“ meldet Fehler, übersprungene und innere Tests richtig", () => {
   const ordner = mkdtempSync(join(tmpdir(), "steuern-protokoll-"));
   const datei = join(ordner, "probe.test.mjs");
-  writeFileSync(datei, `import { test } from "node:test";
+  writeFileSync(datei, `import { describe, test } from "node:test";
+describe("gruppe", () => { test("darin", () => {}); });
 test("gut", async (t) => { await t.test("innen", () => {}); });
 test("schlecht", () => { throw new Error("Absicht"); });
 test("später", { skip: true }, () => {});
@@ -63,8 +64,8 @@ test("offen", { todo: true }, () => { throw new Error("Absicht"); });
   const { status, stdout } = spawnSync(process.execPath, ["--test", "--test-reporter=./scripts/testprotokoll.ts", datei], { cwd: wurzel, env, encoding: "utf8" });
   assert.equal(status, 1);
   assert.match(stdout, /\*\*nicht bestanden\*\*/);
-  assert.match(stdout, /2 bestanden, 1 fehlgeschlagen, 2 übersprungen/);
-  for (const zeile of ["| bestanden | – innen |", "| fehlgeschlagen | schlecht |", "| übersprungen | später |", "| übersprungen | offen |"]) assert.ok(stdout.includes(zeile), zeile);
+  assert.match(stdout, /3 bestanden, 1 fehlgeschlagen, 2 übersprungen/);
+  for (const zeile of ["| Gruppe | gruppe |", "| bestanden | – darin |", "| bestanden | – innen |", "| fehlgeschlagen | schlecht |", "| übersprungen | später |", "| übersprungen | offen |"]) assert.ok(stdout.includes(zeile), zeile);
 });
 
 test("Text der Freigabe: Änderungen und genau eine Warnung ganz oben", () => {
