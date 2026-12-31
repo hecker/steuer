@@ -444,6 +444,17 @@ address {
   }
 }
 
+/* Fünf Spalten passen so auch bei 320 px. */
+@media (max-width: 22rem) {
+  .text table {
+    font-size: 0.75rem;
+  }
+
+  .text :is(th, td):not(:last-child) {
+    padding-right: 0.3rem;
+  }
+}
+
 @media (min-width: 40rem) {
   .paare > div {
     display: grid;

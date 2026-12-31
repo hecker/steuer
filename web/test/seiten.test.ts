@@ -20,6 +20,7 @@ const messen = () => {
   const h1 = document.querySelector('main:not(:has(.auftakt)) h1')
   return {
     ueberlauf: document.documentElement.scrollWidth - innerWidth,
+    tabelleImRand: [...document.querySelectorAll('table')].some((t) => kasten(t).right > kasten(t.parentElement!).right + 1),
     linkeKante: [...new Set([...links('.kopf > a, main section, main section h2, .text > h2, .liste h2, .fuss, .fuss p'), ...(h1 ? [eins(kasten(h1).left)] : [])])],
     zweiteSpalte: links('main section > .inhalt, .text > p, .liste p'),
     ueberschriftOben: h1 ? eins(kasten(h1).top) : null,
@@ -41,6 +42,7 @@ for (const width of BREITEN)
     const verschieden = (name: keyof ReturnType<typeof messen>) => [...new Set(Object.values(werte).map((w) => w[name]).flat())].filter((w) => w !== null)
     if (process.env.ZEIGEN) console.log(width, JSON.stringify(Object.fromEntries(Object.keys(werte['/']!).map((n) => [n, verschieden(n as any)]))))
     expect(verschieden('ueberlauf')).toEqual([0])
+    expect(Object.keys(werte).filter((p) => werte[p]!.tabelleImRand)).toEqual([])
     for (const name of ['linkeKante', 'zweiteSpalte', 'ueberschriftOben', 'h1', 'h2', 'oben', 'unten'] as const)
       expect(verschieden(name), `${name}: ${JSON.stringify(Object.entries(werte).map(([p, w]) => [p, w[name]]))}`).toHaveLength(1)
   })
