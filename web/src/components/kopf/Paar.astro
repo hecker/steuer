@@ -1,0 +1,33 @@
+---
+import { bild, zeiten, type Blick } from '../../lib/kopf/paar'
+
+interface Props {
+  blick: Blick
+}
+const b = bild(Astro.props.blick)
+const g = b.glas
+const t = zeiten(0)
+---
+
+<g>
+  <path class="blatt" data-g="huelle" d={g.huelle} />
+  <path class="blatt innen" data-g="bier" d={g.bier} />
+  <path class="innen" data-g="linien" d={g.linien} />
+  <path data-g="spiegel" d={g.spiegel} />
+  <path class="flaeche" data-g="schaum" d={g.schaum} />
+  <path class="innen" data-g="rand" d={g.rand} />
+  <path data-g="kuppe" d={g.kuppe} />
+  <path class="innen" data-g="obenauf" d={g.obenauf} />
+  <path class="flaeche" data-t="sil" d={b.sil} />
+  <path class="innen" data-t="rand" d={b.rand} />
+  <path class="innen" data-t="ring" d={b.ring} />
+  <path class="bleistift" data-t="liste" d={b.liste} />
+  <g data-t="zug">
+    {
+      b.zug.map((d, i) => (
+        <path class="tinte strich" pathLength="1" d={d} style={`animation-delay:${Math.round(t[i]!.ab + 500)}ms;animation-duration:${Math.round(t[i]!.dauer)}ms`} />
+      ))
+    }
+  </g>
+  <path class="haupt" data-t="sil" d={b.sil} />
+</g>

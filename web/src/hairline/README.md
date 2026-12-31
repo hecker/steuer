@@ -1,1 +1,1 @@
-Unveränderte Dateien aus dem Kern von [Hairline](https://github.com/lucasmarkes/hairline) 0.5.1 von Lucas Marques, MIT-Lizenz (siehe `LICENSE`). Die Figur selbst liegt in `src/lib/bierdeckel.ts`, die Linienstile in `src/components/Bierdeckel.astro` sind daraus übernommen.
+Unveränderte Dateien aus dem Kern von [Hairline](https://github.com/lucasmarkes/hairline) 0.5.1 von Lucas Marques, MIT-Lizenz (siehe `LICENSE`). Die Figuren selbst liegen in `src/lib/kopf`, die Linienstile in `src/styles/kopf.css`.

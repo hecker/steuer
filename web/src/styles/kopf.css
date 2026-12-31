@@ -1,0 +1,219 @@
+/* Kopf der Startseite: auf schmalen Schirmen der Deckel am Glas, auf großen der ganze Tresen */
+body {
+  overflow-x: clip;
+}
+
+.auftakt {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  padding-block: 1.25rem 2.5rem;
+}
+
+.auftakt h1 {
+  font-size: clamp(2rem, 10.4vw, 2.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.auftakt br {
+  display: none;
+}
+
+.auftakt p {
+  order: 1;
+  max-width: 28rem;
+}
+
+/* Auf großer Fläche brauchen die Linien etwas mehr Zeichnung als in kleinen Figuren. */
+.figur {
+  --figur: #93939c;
+  --figur-leise: #d6d6dc;
+
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.figur svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.figur path,
+.figur use {
+  fill: none;
+  stroke: var(--figur);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.figur .flaeche {
+  fill: var(--grund);
+  stroke: none;
+}
+
+.figur .blatt {
+  fill: var(--grund);
+}
+
+.figur .innen {
+  stroke: var(--figur-leise);
+}
+
+.figur .haupt {
+  stroke: var(--text);
+  stroke-width: 1.25;
+}
+
+.figur .tinte {
+  stroke: var(--akzent);
+  stroke-width: var(--tinte, 2);
+  vector-effect: none;
+}
+
+.figur .bleistift {
+  stroke: var(--leise);
+  stroke-width: calc(var(--tinte) * 0.82);
+  vector-effect: none;
+}
+
+.figur button {
+  position: absolute;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  cursor: pointer;
+}
+
+.allein {
+  --tinte: 1.7;
+
+  width: min(88%, 18.5rem);
+  margin: 0.75rem auto;
+}
+
+.allein button {
+  inset: 47% 25% 1% 15%;
+}
+
+.tresen {
+  display: none;
+}
+
+.strich {
+  stroke-dasharray: 1 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strich {
+    animation: schreiben linear backwards;
+  }
+}
+
+@keyframes schreiben {
+  0% {
+    stroke-dashoffset: 1.001;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* quer gehaltenes Handy: Text links, Figur rechts */
+@media (min-width: 40rem) and (max-height: 34rem) {
+  .auftakt {
+    grid-template: 1fr auto auto 1fr / 1fr 18.5rem;
+    column-gap: 2rem;
+  }
+
+  .auftakt h1 {
+    grid-row: 2;
+  }
+
+  .auftakt p {
+    grid-row: 3;
+  }
+
+  .allein {
+    grid-area: 1 / 2 / -1 / 2;
+    /* das ganze Bild passt unter die Kopfzeile */
+    width: min(100%, max(12rem, (100vh - 8.5rem) * 0.88));
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 34.01rem) {
+  .auftakt {
+    justify-items: center;
+    padding-block: 2.5rem 0;
+    text-align: center;
+  }
+
+  .auftakt h1 {
+    font-size: clamp(3.25rem, 5vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .auftakt br {
+    display: inline;
+  }
+
+  .auftakt p {
+    order: 0;
+    max-width: 38rem;
+  }
+
+  .allein {
+    display: none;
+  }
+
+  .tresen {
+    --tinte: 1.5;
+    --h: clamp(28rem, 12rem + 22vw, 46rem);
+    --e: calc(var(--h) / var(--hoch));
+
+    display: block;
+    width: 100vw;
+    height: var(--h);
+    margin-top: 0.75rem;
+    margin-left: calc(50% - 50vw);
+    justify-self: start;
+    overflow: hidden;
+    touch-action: pan-y;
+    /* der Tresen läuft nach unten aus */
+    mask-image: linear-gradient(#000 84%, transparent 99%);
+  }
+
+  .tresen svg {
+    height: 100%;
+  }
+
+  .tresen .kante {
+    stroke: var(--leise);
+  }
+
+  /* genau über dem Deckel am Glas */
+  .tresen button {
+    top: calc((var(--fuss) - 64 * var(--mm)) * var(--e));
+    left: calc(50% + (var(--ab) - 97 * var(--mm)) * var(--e));
+    width: calc(94 * var(--mm) * var(--e));
+    height: calc(90 * var(--mm) * var(--e));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .figur {
+    --figur: #777b85;
+    --figur-leise: #383b41;
+  }
+}

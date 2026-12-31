@@ -1,7 +1,7 @@
 ---
 import Abschnitt from '../components/Abschnitt.astro'
-import Bierdeckel from '../components/Bierdeckel.astro'
 import Daten from '../components/Daten.astro'
+import Kopf from '../components/kopf/Kopf.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
 import { feste, website } from '../lib/seiten'
@@ -10,16 +10,7 @@ import { feste, website } from '../lib/seiten'
 <Seite titel={feste.start.titel} beschreibung={feste.start.beschreibung}>
   <Daten slot="head" graph={[website]} />
 
-  <div class="auftakt">
-    <div>
-      <h1>Steuern, so einfach wie auf dem Bierdeckel.</h1>
-      <p>
-        Für Selbstständige und kleine Firmen: Eine KI liest deine Belege, feste Regeln rechnen, und du gibst die Zahlen in
-        ELSTER ab.
-      </p>
-    </div>
-    <Bierdeckel />
-  </div>
+  <Kopf />
 
   <Abschnitt titel="Das kannst du damit machen">
     <dl class="paare">

@@ -1,0 +1,70 @@
+---
+import { ENGE, FELD as TRESEN, hoehe, MITTE } from '../../lib/kopf/feld'
+import { FORMEN, STAPEL } from '../../lib/kopf/feldbau'
+import { ALLEIN, ansage, FELD } from '../../lib/kopf/paar'
+import '../../styles/kopf.css'
+import Paar from './Paar.astro'
+---
+
+<div class="auftakt">
+  <h1>Steuern, so einfach <br />wie auf dem Bierdeckel.</h1>
+  <p>
+    Für Selbstständige und kleine Firmen: Eine KI liest deine Belege, feste Regeln rechnen, und du gibst die Zahlen in
+    ELSTER ab.
+  </p>
+
+  <!-- Das Stylesheet zeigt genau eine der beiden Figuren, das Skript lädt nur deren Bewegung. -->
+  <div class="figur allein">
+    <svg viewBox={`0 0 ${FELD.b} ${FELD.h}`} aria-hidden="true"><Paar blick={ALLEIN} /></svg>
+    <button type="button" aria-label={ansage(0)} hidden></button>
+  </div>
+
+  <div class="figur tresen" style={`--hoch:${TRESEN.h};--ab:${MITTE.ox - TRESEN.b / 2};--fuss:${MITTE.oy};--mm:${MITTE.s}`}>
+    <svg viewBox={`0 0 ${TRESEN.b} ${TRESEN.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        {
+          FORMEN.map((f, n) => [
+            <g id={`deckel${n}`}>
+              <path style="fill:var(--grund)" d={f.sil} />
+              <path style="stroke:var(--figur-leise)" d={f.rand} />
+            </g>,
+            <path id={`umriss${n}`} d={f.sil} />,
+          ])
+        }
+      </defs>
+      {
+        STAPEL.map((s) => (
+          <g data-t="turm" data-fest={s.fest} data-ort={`${s.i} ${s.j} ${s.formen.length} ${s.formen.at(-1)}`} transform={`translate(${s.x} ${s.y})`}>
+            {s.formen.map((f, k) => (
+              <use data-d href={`#deckel${f}`} transform={k ? `translate(0 ${hoehe(k * ENGE)})` : undefined} />
+            ))}
+            {s.marke && <path data-auf class={s.art} d={s.marke} transform={s.formen.length > 1 ? `translate(0 ${hoehe((s.formen.length - 1) * ENGE)})` : undefined} />}
+          </g>
+        ))
+      }
+      <use data-t="kante" class="kante" href="#umriss0" style="display:none" />
+      <Paar blick={MITTE} />
+    </svg>
+    <button type="button" aria-label={ansage(0)} hidden></button>
+  </div>
+</div>
+
+<script>
+  const kopf = document.querySelector<HTMLElement>('.auftakt')!
+  const allein = kopf.querySelector<HTMLElement>('.allein')!, tresen = kopf.querySelector<HTMLElement>('.tresen')!
+  // Wer unten über eine Aufgabe fährt, sieht oben ihre Rechnung.
+  const zeilen = [...document.querySelectorAll<HTMLElement>('main > section:first-of-type .paare > div')]
+  const fertig = new Set<HTMLElement>()
+
+  const beleben = async () => {
+    const figur = [allein, tresen].find((f) => f.offsetParent)
+    if (!figur || fertig.has(figur)) return
+    fertig.add(figur)
+    const [paar, feld] = await Promise.all([import('../../lib/kopf/paar'), figur === tresen && import('../../lib/kopf/feld')])
+    if (feld) feld.beleben(tresen)
+    paar.beleben(figur, feld ? feld.MITTE : paar.ALLEIN, zeilen)
+  }
+  beleben()
+  // nach dem Drehen des Tablets kann die andere Figur zu sehen sein
+  addEventListener('resize', beleben)
+</script>
