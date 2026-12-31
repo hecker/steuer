@@ -131,9 +131,14 @@ test("Lizenzen: jedes ausgelieferte Paket ist geprüft", () => {
     "Lizenz prüfen, auch die der mitgebrachten Pakete („pnpm licenses list --prod“), dann in AUSGELIEFERT eintragen. Werkzeuge, die nicht ausgeliefert werden, gehören in devDependencies.");
 });
 
-test("Website: Die gezeigte Ausgabe ist der Anfang der echten", () => {
-  const befehl = /'pnpm steuern (ustva .+)'/.exec(readFileSync(join(wurzel, "web/src/pages/index.astro"), "utf8"))![1]!;
+test("Einrichten: Das Beispiel aus AGENTS.md und README zeigt dasselbe wie die Startseite", () => {
+  const lies = (datei: string): string => readFileSync(join(wurzel, datei), "utf8");
+  const befehl = /`pnpm steuern (ustva [^`]+)`/.exec(lies("AGENTS.md"))![1]!;
+  assert.ok(lies("README.md").includes(`pnpm steuern ${befehl}\n`) || lies("README.md").includes(`pnpm steuern ${befehl}\r\n`));
   const ausgabe = execFileSync(process.execPath, ["packages/cli/src/main.ts", ...befehl.split(" ")], { cwd: wurzel, encoding: "utf8" });
-  const gezeigt = readFileSync(join(wurzel, "web/src/lib/beispiel.txt"), "utf8").replaceAll("\r\n", "\n");
-  assert.ok(ausgabe.startsWith(gezeigt), "web/src/lib/beispiel.txt passt nicht mehr zur Ausgabe des Befehls auf der Startseite.");
+  // Der Bildtext der App auf der Startseite nennt Betrag und Frist.
+  const [, betrag, frist] = /alt="[^"]*?([\d.]+,\d\d €) zahlen, bis \w+, ([\d.]+\d)\./.exec(lies("web/src/pages/index.astro"))!;
+  assert.match(ausgabe, new RegExp(`Vorauszahlung von ${betrag} `));
+  assert.match(ausgabe, new RegExp(`Frist: ${frist} `));
+  assert.ok(lies("README.md").includes(`ergibt ${betrag}`));
 });

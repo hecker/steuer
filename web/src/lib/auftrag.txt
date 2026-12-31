@@ -1,0 +1,5 @@
+Richte https://github.com/hecker/steuern auf meinem Rechner ein.
+Hol das Repo, lies darin AGENTS.md und halte dich daran.
+Fehlt ein Programm, frag mich, bevor du es installierst.
+Zeig mir zuerst das Beispiel mit erfundenen Zahlen.
+Frag mich dann, was ich brauche. Sende nichts ab.

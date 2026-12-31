@@ -14,6 +14,19 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
 
+**Einrichten oder ausprobieren:** Folge dem nächsten Abschnitt.
+
+## Einrichten und Beispiel zeigen
+
+1. **Repo holen**, wenn es noch fehlt: `git clone https://github.com/hecker/steuern.git` im aktuellen Ordner. Gibt es dort schon einen Ordner `steuern`, überschreib nichts und frag. Alle Befehle laufen danach im Ordner des Repos.
+2. **Programme prüfen**, ohne etwas zu installieren: `git --version`, `node --version` (ab 22.18), `pnpm --version`. Fehlt eines oder ist es zu alt, sag wofür es gebraucht wird, und frag vor der Installation.
+3. **`pnpm install`** im Repo. Das lädt nur die Pakete des Projekts in diesen Ordner und braucht keine Rückfrage.
+4. **Beispiel rechnen:** `pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3`
+5. **Ergebnis zeigen**, kurz und in Alltagssprache: dass die Firma erfunden ist, was zu zahlen ist, bis wann, und die Kennzahlen mit ihren Werten aus der Ausgabe. Nenn auch `pnpm app --beispiel`: Damit kann der Mensch dasselbe Beispiel im Browser ansehen.
+6. **Fragen, was gebraucht wird:** Voranmeldung, EÜR oder Jahresabschluss einer kleinen Holding, und für welchen Zeitraum. Sag vorher einmal: Es ist keine Steuerberatung, und was du liest, geht an deinen Anbieter. Lies keine echten Unterlagen, bevor der Mensch dir den Ordner nennt.
+
+Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
+
 ## Regeln, die immer gelten
 
 1. **Nie selbst rechnen.** Jede Zahl im Ergebnis kommt aus `pnpm steuern`.

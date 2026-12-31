@@ -1,6 +1,6 @@
 # Website steuern.dev
 
-Statische Seite mit Astro. Skripte gibt es nur auf der Startseite, für die Figur und die Knöpfe zum Kopieren, und auf `/warum` für die Karikatur. Ohne JavaScript bleibt das Ruhebild stehen, die Knöpfe und die Karikatur fehlen. Eigenes `package.json`, eigener pnpm-Arbeitsbereich und eigenes Lockfile, damit niemand für das Rechenprogramm die Pakete der Website installieren muss.
+Statische Seite mit Astro. Skripte gibt es nur auf der Startseite, für die Figur und den Knopf zum Kopieren, und auf `/warum` für die Karikatur. Ohne JavaScript bleibt das Ruhebild stehen, der Knopf und die Karikatur fehlen. Eigenes `package.json`, eigener pnpm-Arbeitsbereich und eigenes Lockfile, damit niemand für das Rechenprogramm die Pakete der Website installieren muss.
 
 ```sh
 cd web
@@ -14,7 +14,8 @@ pnpm test     # Kopfbereich in Chromium, WebKit und Firefox, dazu Raster und Gr�
 - **GitHub-Links:** `githubSichtbar` in `src/config.ts` blendet alle Verweise auf den Quellcode ein oder aus.
 - **Fristen:** stehen in `src/lib/fristen.ts`. Wochenenden und bundesweite Feiertage werden dort verrechnet. Für ein neues Jahr Termine, Feiertage und Gesetzestexte neu prüfen.
 - **Ratgeber:** je eine Datei in `src/content/ratgeber/`, Felder in `src/content.config.ts`. Nach einer inhaltlichen Änderung `geaendert` setzen, `geprueft` nur nach erneutem Lesen aller Quellen. Beispielzahlen mit dem Rechenkern nachrechnen.
-- **Beispiel auf der Startseite:** `src/lib/beispiel.txt` ist die gekürzte Ausgabe des Befehls darüber, ein Test im Hauptordner vergleicht beide. Die Bilder in `src/bilder/` zeigen `pnpm app --beispiel` bei 640 und 342 px Breite in doppelter Auflösung, je einmal hell und dunkel. Geladen wird nur das passende. Nach sichtbaren Änderungen an der App neu aufnehmen.
+- **Auftrag für KI-Agenten:** Der Text steht nur in `src/lib/auftrag.txt`. Startseite und `llms.txt` der Website lesen ihn beim Bauen, README und `llms.txt` im Hauptordner bekommen ihn mit `pnpm wissen`. Einzelheiten für Agenten gehören in `AGENTS.md`. Nach einer Änderung mit echten Agenten in leeren Ordnern testen.
+- **Bild der App:** Die Bilder in `src/bilder/` zeigen `pnpm app --beispiel` bei 640 und 342 px Breite in doppelter Auflösung, je einmal hell und dunkel. Geladen wird nur das passende. Nach sichtbaren Änderungen an der App neu aufnehmen.
 - **Suche und KI:** `src/lib/seiten.ts` enthält Titel, Beschreibungen und Änderungsdaten der festen Seiten. Daraus und aus den Ratgebern entstehen beim Bauen `sitemap.xml`, `llms.txt`, die strukturierten Daten und die Vorschaubilder (`src/pages/vorschau/`). Strukturierte Daten nur für Angaben, die auch sichtbar auf der Seite stehen.
 - **Farben:** Acht Rollen je Modus oben in `src/styles/global.css`, sonst keine Farbwerte im CSS. `test/farben.test.ts` prüft Kontrast, fremde Farben und das Umschalten bei offener Seite.
 - **Raster und Größe:** `test/seiten.test.ts` misst auf jeder Seite linke Kante, Spalten, Abstände und Überschriften bei fünf Breiten, dazu Größe, Zahl der Dateien und Verschiebungen beim Laden. Die Grenzen stehen im Test. `ZEIGEN=1 pnpm test seiten` zeigt die Werte.

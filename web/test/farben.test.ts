@@ -27,7 +27,9 @@ const messen = (rollen: string[]) => {
     for (const f of svg ? [s.stroke, s.fill] : [s.color, s.backgroundColor])
       if (f.startsWith('rgb') && !/, 0\)$/.test(f) && !erlaubt.has(f) && e.tagName !== 'svg' && e.tagName !== 'g') fremd.add(`${e.tagName}.${e.getAttribute('class')} ${f}`)
     if (svg || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) || ['SCRIPT', 'STYLE'].includes(e.tagName)) continue
-    const wert = kontrast(s.color, farbe.grund!)
+    let dahinter: Element | null = e
+    while (dahinter && /, 0\)$/.test(getComputedStyle(dahinter).backgroundColor)) dahinter = dahinter.parentElement
+    const wert = kontrast(s.color, dahinter ? getComputedStyle(dahinter).backgroundColor : farbe.grund!)
     if (wert < kleinster.wert) kleinster = { wert, text: e.textContent!.trim().slice(0, 40) }
   }
   return {

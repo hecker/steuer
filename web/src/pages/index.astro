@@ -1,6 +1,6 @@
 ---
 import Abschnitt from '../components/Abschnitt.astro'
-import Code from '../components/Code.astro'
+import Auftrag from '../components/Auftrag.astro'
 import Daten from '../components/Daten.astro'
 import FehlerhafteVersionen from '../components/FehlerhafteVersionen.astro'
 import Kopf from '../components/kopf/Kopf.astro'
@@ -10,13 +10,7 @@ import breit from '../bilder/app-breit.webp'
 import breitDunkel from '../bilder/app-breit-dunkel.webp'
 import schmal from '../bilder/app-schmal.webp'
 import schmalDunkel from '../bilder/app-schmal-dunkel.webp'
-import ausgabe from '../lib/beispiel.txt?raw'
 import { feste, website } from '../lib/seiten'
-
-const einrichten = `git clone ${config.githubUrl}.git
-cd steuern
-pnpm install`
-const voranmeldung = 'pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3'
 ---
 
 <Seite titel={feste.start.titel} beschreibung={feste.start.beschreibung}>
@@ -47,19 +41,19 @@ const voranmeldung = 'pnpm steuern ustva beispiel/steuerordner/2026/buchungen-20
   </Abschnitt>
 
   <Abschnitt titel="Ausprobieren" id="ausprobieren">
+    <p>
+      Du brauchst einen KI-Agenten, der auf deinem Rechner Dateien lesen und Befehle ausführen darf, zum Beispiel Claude
+      Code, Grok oder Antigravity. Gib ihm diesen Auftrag:
+    </p>
+    <Auftrag />
     {
       config.githubSichtbar && (
-        <Fragment>
-          <p>Du brauchst Git, Node.js ab 22.18 und pnpm.</p>
-          <Code text={einrichten} name="Befehle zum Einrichten" kopieren />
-        </Fragment>
+        <p class="leise">
+          Lieber selbst? <a href={`${config.githubUrl}#von-hand-einrichten`}>Anleitung von Hand auf GitHub</a>
+        </p>
       )
     }
-    <p>Voranmeldung für eine erfundene Firma rechnen:</p>
-    <Code text={voranmeldung} name="Befehl für die Voranmeldung" kopieren />
-    <Code text={ausgabe} name="Ausgabe, gekürzt" />
-    <p>Dieselbe Firma in der App, die nur auf deinem Rechner läuft:</p>
-    <Code text="pnpm app --beispiel" name="Befehl für die App" kopieren />
+    <p>Das Beispiel gibt es auch als App, die nur auf deinem Rechner läuft:</p>
     <picture>
       <source
         media="(max-width: 40rem) and (prefers-color-scheme: dark)"
@@ -86,13 +80,8 @@ const voranmeldung = 'pnpm steuern ustva beispiel/steuerordner/2026/buchungen-20
       <div>
         <dt>Einrichten</dt>
         <dd>
-          Du brauchst einen KI-Agenten, der Dateien auf deinem Rechner lesen darf. Getestet sind Claude Code, Grok und
+          Dein KI-Agent holt das Programm und fragt vor jeder Installation. Getestet sind Claude Code, Grok und
           Antigravity, für die Holding nur Claude Code.
-          {
-            config.githubSichtbar && (
-              <a class="verweis" href={`${config.githubUrl}#installation`}>Die Anleitung steht auf GitHub.</a>
-            )
-          }
         </dd>
       </div>
       <div>
