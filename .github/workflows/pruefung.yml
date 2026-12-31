@@ -12,7 +12,7 @@ concurrency:
   group: pruefung-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 # Die Regel für main verlangt die Namen „rechenkern“ und „keine-echten-daten“. Beide Jobs müssen immer laufen:
-# Ein übersprungener Job gilt bei GitHub als bestanden.
+# Ein übersprungener Job gilt bei GitHub als bestanden. „alles-bestanden“ fasst alle Jobs zusammen und kann als einzige Pflicht reichen.
 jobs:
   rechenkern:
     runs-on: ubuntu-latest
@@ -67,3 +67,17 @@ jobs:
     uses: ./.github/workflows/paket.yml
     with:
       freigabe: false
+  # Läuft immer, auch nach Fehlern und Abbrüchen. Neue Jobs hier in „needs“ eintragen, ein Test prüft das.
+  alles-bestanden:
+    if: ${{ always() }}
+    needs: [rechenkern, keine-echten-daten, website, paket]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Alle Jobs müssen bestanden sein, übersprungen zählt nicht
+        env:
+          ERGEBNISSE: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$ERGEBNISSE"
+          jq -e 'all(.[]; .result == "success") and .paket.outputs.gebaut == "ja"' <<< "$ERGEBNISSE"

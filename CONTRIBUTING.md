@@ -10,13 +10,22 @@ Ist es doch passiert: Lösche den Beitrag und sag Bescheid. Bei Commits reicht L
 
 ## Etwas melden
 
-Nutze die [Vorlagen für Issues](../../issues/new/choose): Fehler in der Berechnung, veraltete Steuerregel oder Idee. Sicherheitslücken bitte nur wie in [SECURITY.md](SECURITY.md) beschrieben.
+Nutze die [Vorlagen für Issues](../../issues/new/choose): Fehler in der Berechnung, veraltete Steuerregel, Idee oder „Ich komme nicht weiter“. Du musst weder die richtige Zahl noch die Quelle kennen. Sicherheitslücken bitte nur wie in [SECURITY.md](SECURITY.md) beschrieben.
 
 Fragen zu deinem eigenen Steuerfall können wir nicht beantworten. Das hier ist keine Steuerberatung.
 
+### So gehen wir mit Fehlern um
+
+1. Mit erfundenen Zahlen nachstellen. Erst dann gilt der Fehler als bestätigt.
+2. Ist eine freigegebene Version betroffen? Dann zuerst warnen, wie in [docs/freigabe.md](docs/freigabe.md) beschrieben.
+3. Einen Test schreiben, der den Fehler zeigt und vor der Korrektur fehlschlägt. Die Nummer des Issues steht im Namen, z. B. „#12: …“.
+4. Beheben und in `CHANGELOG.md` eintragen.
+
+Falsche Zahlen, vor denen das Programm nicht warnt, kommen zuerst dran.
+
 ## Etwas ändern
 
-1. Bei größeren Änderungen zuerst ein Issue öffnen. Das erspart dir vergebliche Arbeit.
+1. Beim ersten Beitrag und bei jeder neuen Rechenregel zuerst ein Issue öffnen und auf ein Ja warten. Das erspart dir vergebliche Arbeit. Kleine Textfehler gehen direkt.
 2. Repo forken, eigenen Branch anlegen.
 3. Einrichten, du brauchst Node.js ab Version 22.18 und pnpm (einmalig mit `npx get-pnpm`, danach ein neues Terminal öffnen):
 
@@ -40,7 +49,24 @@ Gemergt wird nur von `@hecker`. Das kann ein paar Tage dauern.
 - **Einfache deutsche Texte,** für Leute ohne Steuerwissen.
 - **Keinen fremden Code ohne passende Lizenz.** Code unter GPL oder AGPL können wir nicht übernehmen. Bei MIT und Ähnlichem den Lizenzhinweis mitliefern und im Pull Request nennen.
 
-Beiträge mit KI sind willkommen. Du bist aber dafür verantwortlich: Lies alles selbst, prüfe die Quellen selbst und reiche nichts ein, was du nicht erklären kannst. KI-Agenten finden ihre Regeln in [AGENTS.md](AGENTS.md).
+## Wenn amtliche Quellen sich widersprechen
+
+1. Das Gesetz geht vor.
+2. Für Zeilen und Kennzahlen gilt der amtliche Vordruck des Jahres, nicht die Hilfe von ELSTER.
+3. Bleibt es unklar, ist der Wert `offen`. Das Programm bricht dann ab oder weist deutlich darauf hin.
+
+Den Widerspruch in der [Übersicht zum Steuerwissen](packages/rechenkern/wissen/README.md) festhalten, mit beiden Quellen.
+
+## Beiträge mit KI
+
+KI ist willkommen, die Verantwortung bleibt bei dir. KI-Agenten finden ihre Regeln in [AGENTS.md](AGENTS.md).
+
+- Lies alles selbst, prüfe die Quellen selbst und reiche nichts ein, was du nicht erklären kannst.
+- Schreib das Warum in eigenen Worten und nenne, welche KI wobei geholfen hat.
+- Trag in der Vorlage ehrlich ein, was ein Mensch, was eine KI und was die Tests geprüft haben. Das gilt auch für den Projektinhaber.
+- Höchstens ein offener Pull Request je Person. Ausgenommen ist nur der Projektinhaber.
+
+Fehlen diese Angaben, können wir einen Pull Request ohne lange Begründung schließen.
 
 ## Skills
 

@@ -1,0 +1,48 @@
+name: Ich komme nicht weiter
+description: Die Installation klappt nicht, oder du weißt nicht, wie es weitergeht.
+labels: ["einrichtung", "ungeprüft"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Keine echten Steuerdaten posten
+        Andere können Issues lesen. Bitte keine Belege, Steuernummern, Passwörter oder echten Beträge. Auch nicht auf Bildschirmfotos. **Steht dein Name in einem Ordnerpfad, ersetze ihn.**
+  - type: dropdown
+    id: system
+    attributes:
+      label: Betriebssystem
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - weiß ich nicht
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Welcher KI-Agent?
+      description: Zum Beispiel Claude Code oder Codex. Ohne Agent schreib „keiner“.
+    validations:
+      required: true
+  - type: textarea
+    id: eingabe
+    attributes:
+      label: Was hast du eingegeben?
+      description: Der Befehl oder dein Satz an den Agenten.
+    validations:
+      required: true
+  - type: textarea
+    id: ausgabe
+    attributes:
+      label: Was kam?
+      description: Die Meldung als Text, oder was du siehst.
+    validations:
+      required: true
+  - type: checkboxes
+    id: daten
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Dieses Issue enthält keine echten Steuerdaten, Namen oder Passwörter.
+          required: true

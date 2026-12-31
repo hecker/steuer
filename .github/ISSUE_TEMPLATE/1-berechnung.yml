@@ -1,12 +1,14 @@
 name: Fehler in der Berechnung
 description: Das Programm rechnet falsch, bricht zu Unrecht ab oder rechnet, obwohl es abbrechen müsste.
-labels: ["bug"]
+labels: ["falsches-ergebnis", "ungeprüft"]
 body:
   - type: markdown
     attributes:
       value: |
         ## Keine echten Steuerdaten posten
         Andere können Issues lesen. Bitte keine Belege, Bescheide, Steuernummern, Kontonummern, Namen von Kunden oder echten Beträge. Auch nicht auf Bildschirmfotos. **Erfinde Zahlen, die dasselbe Problem zeigen.**
+
+        Du musst nicht programmieren können. Weißt du etwas nicht, lass es frei.
   - type: dropdown
     id: bereich
     attributes:
@@ -15,10 +17,25 @@ body:
       options:
         - Umsatzsteuer-Voranmeldung
         - EÜR
+        - Jahresabschluss Holding
+        - App im Browser
         - Prüfung der Buchungsdatei
         - etwas anderes
     validations:
       required: true
+  - type: dropdown
+    id: art
+    attributes:
+      label: Was ist falsch?
+      options:
+        - eine gerechnete Zahl
+        - Zeile oder Kennzahl im Formular
+        - der Agent hat einen Beleg falsch zugeordnet
+        - das Programm bricht ohne Grund ab
+        - das Programm rechnet, obwohl der Fall nicht unterstützt ist
+        - weiß ich nicht
+    validations:
+      required: false
   - type: input
     id: jahr
     attributes:
@@ -30,31 +47,31 @@ body:
     id: version
     attributes:
       label: Version
-      description: Die letzte Zeile der Ausgabe, z. B. „Version 0.1.0, Commit …“
-    validations:
-      required: true
-  - type: textarea
-    id: buchungen
-    attributes:
-      label: Buchungsdatei zum Nachstellen
-      description: So kurz wie möglich, mit erfundenen Zahlen.
-      render: json
+      description: Steht unter jeder Ausgabe, auch in der App, z. B. „Version 0.1.0, Commit …“. Findest du sie nicht, schreib „unbekannt“.
     validations:
       required: true
   - type: textarea
     id: ist
     attributes:
-      label: Was kommt heraus?
-      description: Ausgabe oder Fehlermeldung.
+      label: Was kam heraus?
+      description: Ausgabe oder Fehlermeldung, mit erfundenen Zahlen. Oder beschreib es in eigenen Worten.
     validations:
       required: true
   - type: textarea
     id: soll
     attributes:
       label: Was müsste herauskommen und warum?
-      description: Am besten mit Rechenweg und amtlicher Quelle. Kennst du keine, schreib das dazu.
+      description: Freiwillig. Am besten mit Rechenweg oder amtlicher Quelle. Weißt du es nicht, lass es frei.
     validations:
-      required: true
+      required: false
+  - type: textarea
+    id: buchungen
+    attributes:
+      label: Buchungsdatei oder Holdingdatei zum Nachstellen
+      description: Freiwillig. So kurz wie möglich, mit erfundenen Zahlen. Dein KI-Agent kann dir dabei helfen. Weißt du es nicht, lass es frei.
+      render: json
+    validations:
+      required: false
   - type: checkboxes
     id: daten
     attributes:
