@@ -54,6 +54,18 @@ test("Beispiel 2027: Fristen, Sondervorauszahlung und Voranmeldung", () => {
   assert.match(cli("ustva", datei, "--zeitraum", "2027-01").stdout, /323,00 €[\s\S]*10\.03\.2027/);
 });
 
+test("Widerspruch beim Meldezeitraum: alle Befehle zeigen dieselbe Warnung", () => {
+  const datei = join(mkdtempSync(join(tmpdir(), "steuern-")), "gruender.json");
+  const firma = { name: "Test (erfunden)", rechtsform: "einzelunternehmen", umsatzsteuer: "ist", voranmeldung: "quartal", gruendung: "2026-10-12" };
+  writeFileSync(datei, JSON.stringify({ format: "steuern-buchungen/1", jahr: 2027, firma, umsatzsteuerangaben: { nurSteuerfreieUmsaetze: false }, buchungen: [] }));
+  const warnung = "Bitte klären: Beginn am 12.10.2026: 2027 meldest du jeden Monat, nicht je Quartal";
+  const pruefen = cli("pruefen", datei).stdout;
+  assert.match(pruefen, /^Gelesen, aber noch etwas zu klären: 0 Buchungen/);
+  for (const text of [pruefen, cli("ustva", datei, "--zeitraum", "2027-Q1").stdout, cli("fristen", datei).stdout]) assert.ok(text.includes(warnung), text);
+  assert.match(cli("sondervorauszahlung", datei).stderr, /2027 ist je Monat zu melden/);
+  assert.match(cli("pruefen", beispiel("monatlich-2027.json")).stdout, /^In Ordnung/);
+});
+
 test("EÜR 2027 und fehlende Angaben brechen ab", () => {
   const euer = cli("euer", beispiel("monatlich-2027.json"));
   assert.deepEqual([euer.status, euer.stdout], [1, ""]);
@@ -96,8 +108,10 @@ test("Jede Ausgabe nennt Version und Commit", () => {
   const quartal = ["ustva", beispiel("atelier-2025.json"), "--zeitraum", "2025-Q1"];
   const euer = ["euer", beispiel("atelier-2025.json")];
   const holding = ["holding", beispiel("holding-2026.json")];
-  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, euer, holding, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
-  for (const args of [quartal, euer, holding, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
+  const fristen = ["fristen", beispiel("monatlich-2027.json")];
+  const voraus = ["sondervorauszahlung", beispiel("monatlich-2027.json")];
+  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, euer, holding, fristen, voraus, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
+  for (const args of [quartal, euer, holding, fristen, voraus, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
   const liste = cli(...holding, "--saldenliste");
   assert.equal(liste.stderr, fuss);
   assert.doesNotMatch(liste.stdout, /Version|Commit/);
@@ -109,6 +123,7 @@ test("Jedes Ergebnis nennt, was nicht unterstützt ist", () => {
   assert.match(cli("ustva", beispiel("atelier-2025.json"), "--zeitraum", "2025-Q1").stdout, TITEL);
   assert.match(cli("euer", beispiel("atelier-2025.json")).stdout, TITEL);
   assert.match(cli("holding", beispiel("holding-2026.json")).stdout, TITEL);
+  for (const befehl of ["fristen", "sondervorauszahlung"]) assert.match(cli(befehl, beispiel("monatlich-2027.json")).stdout, TITEL);
   assert.match(cli("umfang").stdout, /Einfuhrumsatzsteuer[\s\S]*Häusliches Arbeitszimmer[\s\S]*Rangrücktritt[\s\S]*Organschaft oder[\s\S]*Gar nicht enthalten/);
   assert.equal(cli("umfang", "x").status, 2);
 });

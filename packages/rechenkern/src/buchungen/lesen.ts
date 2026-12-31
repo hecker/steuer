@@ -130,11 +130,13 @@ export function istObjekt(wert: unknown): wert is Record<string, unknown> {
 }
 
 function leseFirma(l: Leser): Firma {
+  const ohneRhythmus = !l.hat("voranmeldung");
+  if (ohneRhythmus) l.melde("„voranmeldung“ fehlt. Weißt du nicht, ob je Monat oder je Quartal? Trag vorläufig „quartal“ ein und ruf „pnpm steuern fristen“ auf.");
   const firma: Firma = {
     name: l.text("name"),
     rechtsform: l.auswahl("rechtsform", RECHTSFORMEN),
     umsatzsteuer: l.auswahl("umsatzsteuer", UMSATZSTEUER_ARTEN),
-    voranmeldung: l.auswahl("voranmeldung", RHYTHMEN),
+    voranmeldung: ohneRhythmus ? "quartal" : l.auswahl("voranmeldung", RHYTHMEN),
     dauerfristverlaengerung: l.jaNein("dauerfristverlaengerung", false),
     sondervorauszahlung: l.betragOderNull("sondervorauszahlung"),
     gruendung: l.hat("gruendung") ? l.tag("gruendung") : null,
@@ -365,6 +367,8 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
 export interface Gelesen {
   buchhaltung: Buchhaltung;
   hinweise: string[];
+  /** Teil der Hinweise: Zeitraum oder Frist der Voranmeldung kann falsch sein, bis das geklärt ist. */
+  klaeren: string[];
 }
 
 /** Liest und prüft den Inhalt einer Buchungsdatei. Bei jedem Fehler wird abgebrochen. */
@@ -410,5 +414,5 @@ export function leseBuchhaltung(json: string): Gelesen {
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
   const buchhaltung: Buchhaltung = { jahr, firma, buchungen, umsatzsteuerangaben };
-  return { buchhaltung, hinweise: pruefeZusammenhang(buchhaltung) };
+  return { buchhaltung, ...pruefeZusammenhang(buchhaltung) };
 }

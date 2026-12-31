@@ -117,7 +117,7 @@ test("Zeitraum 2027: Grenze genau 9.000 € und Befreiung bis 2.000 €", () => 
   assert.equal(r("9000,01").rhythmus, "monat");
   assert.deepEqual([r("2000,00").befreiungMoeglich, r("2000,01").befreiungMoeglich], [true, false]);
   // Überschuss über 9.000 €: Quartal bleibt, Monat ist wählbar
-  assert.match(r("-9000,01").hinweise.join(), /Diese Frist lässt sich nicht verlängern/);
+  assert.match(r("-9000,01").hinweise.join(), /Frist dafür lässt sich nicht verlängern[^,]*Dauerfristverlängerung[^,]*möglich/);
   assert.equal(r("-9000,01").rhythmus, "quartal");
   assert.doesNotMatch(r("-9000,00").hinweise.join(), /§ 18 Abs\. 2a/);
 });
@@ -127,7 +127,7 @@ test("Zeitraum 2027: Gründer melden jeden Monat, ohne Befreiung", () => {
   for (const gruendung of ["2026-01-01", "2026-09-15", "2027-03-20"]) {
     const p = pflicht({ ...QUARTAL, gruendung }, angaben);
     assert.deepEqual([p.rhythmus, p.befreiungMoeglich], ["monat", false], gruendung);
-    assert.match(p.hinweise.join(), /Nach diesen Angaben meldest du je Monat/);
+    assert.match(p.hinweise.join(), /Bitte klären: Beginn am [\d.]+: 2027 meldest du jeden Monat/);
   }
   // Fristen erst ab dem Monat des Beginns: März bis Dezember
   assert.equal(pflicht({ ...QUARTAL, gruendung: "2027-03-20" }, angaben).fristen.length, 10);
@@ -180,7 +180,7 @@ test("Trifft ein Landesfeiertag die Frist, steht es im Hinweis", () => {
 });
 
 test("Voranmeldung 2027 je Quartal warnt Gründer, 2026 nicht", () => {
-  const hinweise = (jahr: number, firma: Felder): string => ustva(`${jahr}-Q1`, firma, []).hinweise.join();
+  const hinweise = (jahr: number, firma: Felder): string => leseBuchhaltung(datei(jahr, firma, [])).hinweise.join();
   assert.match(hinweise(2027, { ...IST, gruendung: "2026-09-15" }), /2027 meldest du jeden Monat/);
   assert.match(hinweise(2027, IST), /Hast du 2026 oder 2027 angefangen/);
   assert.doesNotMatch(hinweise(2027, QUARTAL), /jeden Monat/);

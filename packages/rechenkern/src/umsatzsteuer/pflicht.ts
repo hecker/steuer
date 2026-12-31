@@ -1,8 +1,9 @@
-import type { Buchhaltung, Rhythmus } from "../buchungen/format.ts";
+import type { Buchhaltung } from "../buchungen/format.ts";
 import { type Tag, jahrVon, landesfeiertage, monatVon, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { istGruender, meldehinweise, pruefeMeldeangaben } from "./meldeangaben.ts";
 import { type Frist, type Zeitraum, abgabefrist, zeitraeumeImJahr } from "./zeitraum.ts";
 
 export interface Fristzeile {
@@ -23,21 +24,17 @@ export interface Voranmeldungspflicht {
   befreiungMoeglich: boolean;
   fristen: Fristzeile[];
   hinweise: string[];
+  nichtUnterstuetzt: readonly string[];
 }
 
-const WORT: Readonly<Record<Rhythmus, string>> = { monat: "je Monat", quartal: "je Quartal", befreit: "gar nicht (befreit)" };
-
-/** Beginn in diesem oder im letzten Jahr */
-const istGruender = (beginn: Tag, jahr: number): boolean => jahrVon(beginn) >= jahr - 1;
-
-/** Warnt in der Voranmeldung, wenn Gründer je Quartal rechnen, obwohl sie jeden Monat melden müssen. */
-export function gruenderHinweis({ jahr, firma, umsatzsteuerangaben }: Buchhaltung): string[] {
-  if (firma.umsatzsteuer === "kleinunternehmer" || firma.voranmeldung !== "quartal" || umsatzsteuerangaben?.nurSteuerfreieUmsaetze) return [];
-  if (ladeWissen("umsatzsteuer", jahr).wert("gruenderMonatlich") !== 1) return [];
-  if (firma.gruendung === null) return [`Hast du ${jahr - 1} oder ${jahr} angefangen? Dann meldest du ${jahr} meist jeden Monat, nicht je Quartal. Trag „gruendung“ ein und prüf es mit „pnpm steuern fristen“.`];
-  if (!istGruender(firma.gruendung, jahr)) return [];
-  return [`Beginn am ${tagAlsText(firma.gruendung)}: ${jahr} meldest du jeden Monat, nicht je Quartal (§ 18 Abs. 2 Satz 4 UStG). Ausnahme: Es fällt keine Umsatzsteuer an. Prüf es mit „pnpm steuern fristen“.`];
-}
+/** Fälle, für die der Meldezeitraum nicht bestimmt wird. Nur Sonderfälle aus der Datei erkennt das Programm selbst. */
+export const FRISTEN_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Vorratsgesellschaft, gekaufter Firmenmantel, Umwandlung, Organschaft (steht es unter „sonderfall“, bricht das Programm ab)",
+  "Land- und Forstwirte mit Durchschnittssätzen (§ 24 UStG)",
+  "Wechsel vom Kleinunternehmer oder von § 24 UStG zur normalen Besteuerung",
+  "Meldungen, die das Finanzamt abweichend verlangt oder erlässt",
+  "Feiertage, die nur in einzelnen Bundesländern gelten (sie stehen in den Hinweisen)",
+];
 
 /** Für Vorratsgesellschaft, Firmenmantel, Umwandlung und Organschaft gelten eigene Regeln, sie werden nicht gerechnet. */
 export function pruefeSonderfall({ firma, umsatzsteuerangaben: a }: Buchhaltung): string[] {
@@ -69,10 +66,10 @@ function jahressteuer(steuer: Cent, beginn: Tag, grenze: Cent): { betrag: Cent; 
   return { betrag, rechenweg: `${alsText(steuer)} ÷ ${monate} Monate × 12 = ${alsText(betrag)} im Jahr. Angefangene Monate zählen voll.` };
 }
 
-function entscheide(buchhaltung: Buchhaltung, wissen: Wissen): Entscheidung {
+function entscheide(buchhaltung: Buchhaltung, wissen: Wissen, unklar: readonly string[]): Entscheidung {
   const { jahr, firma, umsatzsteuerangaben: a } = buchhaltung;
   const grenze = wissen.wert("grenzeMonatlich");
-  const fehlt = pruefeSonderfall(buchhaltung);
+  const fehlt = [...pruefeSonderfall(buchhaltung), ...unklar];
   const beginn = firma.gruendung;
   if (beginn === null) fehlt.push("firma: „gruendung“ fehlt. Wann hast du mit der Tätigkeit angefangen? Vorbereitungen für den Betrieb zählen mit.");
   const gruender = beginn !== null && istGruender(beginn, jahr);
@@ -124,7 +121,7 @@ function entscheide(buchhaltung: Buchhaltung, wissen: Wissen): Entscheidung {
 export function bestimmeVoranmeldungspflicht(buchhaltung: Buchhaltung): Voranmeldungspflicht {
   const { jahr, firma, umsatzsteuerangaben: a } = buchhaltung;
   const wissen = ladeWissen("umsatzsteuer", jahr);
-  const kopf = { art: "voranmeldungspflicht", jahr, firma: firma.name } as const;
+  const kopf = { art: "voranmeldungspflicht", jahr, firma: firma.name, nichtUnterstuetzt: FRISTEN_NICHT_UNTERSTUETZT } as const;
   if (firma.umsatzsteuer === "kleinunternehmer") {
     return {
       ...kopf, rhythmus: "keine", rechenweg: [], befreiungMoeglich: false, fristen: [],
@@ -133,7 +130,9 @@ export function bestimmeVoranmeldungspflicht(buchhaltung: Buchhaltung): Voranmel
     };
   }
 
-  const { rhythmus, grund, rechenweg, steuer } = entscheide(buchhaltung, wissen);
+  const pruefung = pruefeMeldeangaben(buchhaltung);
+  const unklar = [...pruefung.fehler, ...pruefung.unentscheidbar];
+  const { rhythmus, grund, rechenweg, steuer } = entscheide(buchhaltung, wissen, unklar);
   const beginn = firma.gruendung as Tag;
   const gruender = istGruender(beginn, jahr);
   const steuerfrei = a?.nurSteuerfreieUmsaetze === true;
@@ -142,13 +141,14 @@ export function bestimmeVoranmeldungspflicht(buchhaltung: Buchhaltung): Voranmel
     .filter((z) => z.bis >= beginn)
     .map((zeitraum): Fristzeile => ({ zeitraum, ohneDauerfrist: abgabefrist(zeitraum.bis, false, wissen), mitDauerfrist: abgabefrist(zeitraum.bis, true, wissen) }));
 
-  const hinweise: string[] = [];
+  const hinweise = meldehinweise(pruefung);
   if (befreiungMoeglich) hinweise.push(`Bis ${alsText(wissen.wert("grenzeBefreiung"))} kann dich das Finanzamt von Voranmeldungen befreien. Ohne Bescheid oder Mitteilung meldest du weiter.`);
-  if (firma.voranmeldung === "befreit" ? !befreiungMoeglich : firma.voranmeldung !== rhythmus) {
-    hinweise.push(`In der Datei steht: Meldung ${WORT[firma.voranmeldung]}. Nach diesen Angaben meldest du ${WORT[rhythmus]}. ${firma.voranmeldung === "monat" ? "Monatlich ist richtig, wenn das Finanzamt es verlangt oder du es wirksam gewählt hast (§ 18 Abs. 2a UStG)." : "Bitte „voranmeldung“ ändern oder die Angaben prüfen."}`);
-  }
-  if (steuer !== null && steuer < -wissen.wert("grenzeMonatlich") && jahrVon(beginn) < jahr) {
-    hinweise.push(`Der Überschuss für ${jahr - 1} liegt über ${alsText(wissen.wert("grenzeMonatlich"))}. Du darfst deshalb auch jeden Monat melden. Dafür muss die Voranmeldung für Januar bis zum 10.02.${jahr} da sein, die Wahl gilt das ganze Jahr (§ 18 Abs. 2a UStG). Diese Frist lässt sich nicht verlängern.`);
+  if (steuer !== null && steuer < -wissen.wert("grenzeMonatlich")) {
+    const wahl = "Die Wahl gilt das ganze Jahr. Die Frist dafür lässt sich nicht verlängern. Eine Dauerfristverlängerung für die Abgabe bleibt möglich (Umsatzsteuer-Anwendungserlass Abschnitt 18.2 Abs. 1 Satz 8).";
+    const grenze = alsText(wissen.wert("grenzeMonatlich"));
+    hinweise.push(jahrVon(beginn) < jahr
+      ? `Der Überschuss für ${jahr - 1} liegt${rechenweg.length > 0 ? ", auf ein ganzes Jahr umgerechnet," : ""} über ${grenze}. Du darfst deshalb auch jeden Monat melden. Dafür muss die Voranmeldung für Januar bis zum 10.02.${jahr} da sein (§ 18 Abs. 2a UStG). ${wahl}`
+      : `Der erwartete Überschuss für ${jahr} liegt über ${grenze}. Du darfst deshalb auch jeden Monat melden (§ 18 Abs. 2a UStG, Umsatzsteuer-Anwendungserlass Abschnitt 18.7 Abs. 5 Satz 7). Das Gesetz nennt dafür nur den 10.02.${jahr} mit der Voranmeldung für Januar. Welcher Tag bei späterem Beginn gilt, ist offen: Bitte vorher beim Finanzamt nachfragen. ${wahl}`);
   }
   if (gruender && rhythmus === "monat" && jahrVon(beginn) < jahr && wissen.wert("gruenderMonatlich") === 1) {
     hinweise.push(`Warst du ${jahr - 1} noch Kleinunternehmer und bist es ${jahr} nicht mehr? Ob dann auch jeden Monat zu melden ist, haben wir amtlich nicht ausdrücklich gefunden. Bitte beim Finanzamt nachfragen.`);

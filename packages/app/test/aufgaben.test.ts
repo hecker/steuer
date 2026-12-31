@@ -86,3 +86,20 @@ test("2027: Voranmeldung geht, EÜR und Frist für die Erklärungen fehlen sicht
   assert.match(datei, /EÜR: Das Steuerjahr 2027 wird nicht unterstützt/);
   assert.match((await app.seite("/grenzen")).text, /Steuererklärungen für 2027/);
 });
+
+test("Widerspruch beim Meldezeitraum steht auf Startseite, Übersicht, Umsatzsteuer und Offen", async (t) => {
+  for (const [voranmeldung, muster] of [["quartal", /2027 meldest du jeden Monat, nicht je Quartal/], ["befreit", /Eine Befreiung gibt es für Gründer nicht/]] as const) {
+    const o = neuerOrdner();
+    schreibe(o, 2027, { voranmeldung, gruendung: "2026-10-12" }, []);
+    assert.equal(liste(o, "2027-02-20").jetzt[0], "Umsatzsteuer 2027: Angaben klären");
+    const app = await starte(t, o, "2027-02-20");
+    for (const weg of ["/", "/datei", "/umsatzsteuer", "/offen"]) {
+      const { text } = await app.seite(weg === "/" ? weg : `${weg}?datei=buchungen-2027.json`);
+      assert.match(text, muster, `${voranmeldung} ${weg}`);
+      assert.doesNotMatch(text, /Gerade steht nichts an|Die Jahreserklärung erstellt/, `${voranmeldung} ${weg}`);
+    }
+  }
+  const o = neuerOrdner();
+  schreibe(o, 2027, { voranmeldung: "quartal", gruendung: "2019-04-01" }, []);
+  assert.doesNotMatch(liste(o, "2027-02-20").jetzt.join(), /klären/);
+});

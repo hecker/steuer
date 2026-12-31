@@ -85,9 +85,9 @@ function starte(args: string[]): string {
   if (values.json && values.saldenliste) throw new Aufruffehler("Bitte nur --json oder nur --saldenliste angeben.");
   if (befehl === "holding") return holding(lies(datei), values);
 
-  const { buchhaltung, hinweise } = leseBuchhaltung(lies(datei));
+  const { buchhaltung, hinweise, klaeren } = leseBuchhaltung(lies(datei));
   if (befehl === "pruefen") {
-    const zeilen = [`In Ordnung: ${buchhaltung.buchungen.length} Buchungen für ${buchhaltung.jahr}, ${buchhaltung.firma.name}.`];
+    const zeilen = [`${klaeren.length > 0 ? "Gelesen, aber noch etwas zu klären" : "In Ordnung"}: ${buchhaltung.buchungen.length} Buchungen für ${buchhaltung.jahr}, ${buchhaltung.firma.name}.`];
     return `${[...zeilen, ...hinweise.map((h) => `Hinweis: ${h}`), "", "Was nicht unterstützt ist, zeigt „pnpm steuern umfang“."].join("\n")}\n${FUSS}`;
   }
 

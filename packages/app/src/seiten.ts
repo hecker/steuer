@@ -133,7 +133,10 @@ export const titelblock = (titel: string | Html, unter: Html | string | null = n
 
 // ---------- Als Nächstes ----------
 
+const ohneVorsatz = (text: string): string => text.replace(/^Bitte klären: /, "");
+
 function aufgabentext(a: Aufgabe): string {
+  if (a.art === "klaeren" && a.datei.art === "betrieb") return a.datei.klaeren.map(ohneVorsatz).join(" ");
   if (a.dringlichkeit === "pruefen" && a.zahlungCent === null) return "Eine Angabe fehlt. Was genau, steht auf der nächsten Seite.";
   if (a.dringlichkeit === "reparieren") return "So lange fehlen hier Zahlen. Was nicht stimmt, steht auf der nächsten Seite.";
   if (a.dringlichkeit === "pruefen") return "Die gebuchte Zahlung passt nicht zur Berechnung. Bitte kläre, woran es liegt.";
@@ -153,6 +156,7 @@ function aufgabentext(a: Aufgabe): string {
 }
 
 function aufgabenziel(a: Aufgabe): string {
+  if (a.art === "klaeren") return adresse("/offen", { datei: a.datei.pfad });
   if (a.datei.art === "betrieb" && a.zeitraum) return zeitraumadresse(a.datei, a.zeitraum);
   if (a.datei.art === "betrieb" && a.datei.euer) return adresse("/gewinn", { datei: a.datei.pfad });
   return adresse("/datei", { datei: a.datei.pfad });
@@ -339,7 +343,7 @@ export function uebersicht(r: Rahmen, d: Betrieb): Html {
   return geruest(r, "Übersicht", d, "/datei", html`${titelblock("Übersicht", d.geaendert && html`Datei vom ${d.geaendert.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}, ${d.geaendert.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr`)}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], heute, null))}
 ${abschnitt("Umsatzsteuer", d.voranmeldungen.length === 0
-    ? html`<p>Laut Buchungsdatei ist die Firma von Voranmeldungen befreit. Die Jahreserklärung erstellt dieses Werkzeug nicht.</p>`
+    ? befreit(d)
     : zeitraumliste(d))}
 ${abschnitt("Einnahmen, Ausgaben, Gewinn", d.euer
     ? html`${vorlaeufig(d, heute) && html`<p>Vorläufig, das Jahr läuft noch.</p>`}<dl class="summen">
@@ -353,6 +357,10 @@ ${abschnitt("Offen", offen.length === 0
     : html`${punkte(offen)}<p><a href="${adresse("/offen", { datei: d.pfad })}">Alles Offene ansehen</a></p>`)}
 ${ordnerhinweise(r.bestand)}`);
 }
+
+const befreit = (d: Betrieb): Html => (d.klaeren.length > 0
+  ? html`<p>In der Buchungsdatei steht, dass die Firma von Voranmeldungen befreit ist. <span class="warnung">Das passt nicht zu den anderen Angaben.</span> Deshalb fehlen hier Zeiträume und Fristen.</p>`
+  : html`<p>Laut Buchungsdatei ist die Firma von Voranmeldungen befreit. Die Jahreserklärung erstellt dieses Werkzeug nicht.</p>`);
 
 function zeitraumliste(d: Betrieb): Html {
   return html`<table><thead><tr><th scope="col">Zeitraum</th><th scope="col" class="zahl">Betrag</th></tr></thead><tbody>${d.voranmeldungen.map((z) => html`<tr>
@@ -410,7 +418,8 @@ export function naheliegend(liste: readonly Zeitraumstand[]): Zeitraumstand | un
 export function umsatzsteuer(r: Rahmen, d: Betrieb, z: Zeitraumstand | undefined): Html {
   if (!z) {
     return geruest(r, "Umsatzsteuer", d, "/umsatzsteuer", html`${titelblock("Umsatzsteuer")}
-${abschnitt("Voranmeldung", html`<p>Laut Buchungsdatei ist die Firma von Voranmeldungen befreit. Die Jahreserklärung erstellt dieses Werkzeug nicht.</p>`)}`);
+${abschnitt("Voranmeldung", befreit(d))}
+${hinweise(d, [])}`);
   }
   const wahl = html`<nav class="wahl" aria-label="Zeitraum">${d.voranmeldungen.map((x) =>
     html`<a href="${zeitraumadresse(d, x.zeitraum.schluessel)}"${x === z && html` aria-current="page"`}>${x.zeitraum.bezeichnung.replace(` ${d.jahr}`, "")}</a>`)}</nav>`;

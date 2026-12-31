@@ -17,6 +17,8 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 |  | Für wen | Jahre |
 | --- | --- | --- |
 | **Umsatzsteuer-Voranmeldung** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
+| **Abgabefristen der Voranmeldung, je Monat oder je Quartal** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
+| **Sondervorauszahlung für die Dauerfristverlängerung** | Firmen, die je Monat melden | 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 
@@ -35,6 +37,21 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Berichtigung der Vorsteuer in späteren Jahren (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)
 - Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Organschaft
 - Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
+
+**Abgabefristen der Voranmeldung, je Monat oder je Quartal**
+
+- Vorratsgesellschaft, gekaufter Firmenmantel, Umwandlung, Organschaft (steht es unter „sonderfall“, bricht das Programm ab)
+- Land- und Forstwirte mit Durchschnittssätzen (§ 24 UStG)
+- Wechsel vom Kleinunternehmer oder von § 24 UStG zur normalen Besteuerung
+- Meldungen, die das Finanzamt abweichend verlangt oder erlässt
+- Feiertage, die nur in einzelnen Bundesländern gelten (sie stehen in den Hinweisen)
+
+**Sondervorauszahlung für die Dauerfristverlängerung**
+
+- Vorratsgesellschaft, gekaufter Firmenmantel, Umwandlung, Organschaft (steht es unter „sonderfall“, bricht das Programm ab)
+- Kleinunternehmer, die wegen § 13b UStG jeden Monat melden (das Programm bricht ab)
+- Niedrigere Festsetzung auf Antrag, z. B. wegen außergewöhnlicher Umsätze im Vorjahr
+- Ende der Tätigkeit oder Verzicht auf die Dauerfristverlängerung während des Jahres
 
 **EÜR (Gewinn für das Finanzamt)**
 
@@ -89,10 +106,10 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 **Gar nicht enthalten**
 
 - Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer
-- Zusammenfassende Meldung, Antrag auf Dauerfristverlängerung mit Sondervorauszahlung
+- Zusammenfassende Meldung
 - Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind
 - Personengesellschaften, z. B. GbR
-- Versand an das Finanzamt, E-Bilanz-Datei
+- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung, E-Bilanz-Datei
 
 <!-- umfang:ende -->
 

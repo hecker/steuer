@@ -34,6 +34,8 @@ export interface Betrieb extends Basis {
   buchhaltung: Buchhaltung;
   nachId: ReadonlyMap<string, Buchung>;
   hinweise: string[];
+  /** Steht auch in den Hinweisen, gehört aber auf jede Übersicht */
+  klaeren: string[];
   voranmeldungen: Zeitraumstand[];
   /** Zeitraum ohne gebuchte Zahlung, für den sie in einer anderen Datei derselben Firma steht */
   zahlungAnderswo: Map<string, string>;
@@ -152,14 +154,14 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
       const abschluss = berechneHolding(leseHolding(gelesen.text));
       return { genannt: genannteBelege(text), datei: { art: "holding", pfad, geaendert, jahr: abschluss.jahr, firma: abschluss.firma, abschluss } };
     }
-    const { buchhaltung, hinweise } = leseBuchhaltung(gelesen.text);
+    const { buchhaltung, hinweise, klaeren } = leseBuchhaltung(gelesen.text);
     const euer = versuche(() => berechneEuer(buchhaltung));
     // Die Voranmeldung gibt es für ein neues Jahr früher als EÜR und Erklärungen.
     const mitFristen = unterstuetzteJahre("fristen").includes(buchhaltung.jahr);
     return {
       genannt: buchhaltung.buchungen.flatMap((b) => b.beleg ?? []),
       datei: {
-        art: "betrieb", pfad, geaendert, jahr: buchhaltung.jahr, firma: buchhaltung.firma.name, buchhaltung, hinweise,
+        art: "betrieb", pfad, geaendert, jahr: buchhaltung.jahr, firma: buchhaltung.firma.name, buchhaltung, hinweise, klaeren,
         nachId: new Map(buchhaltung.buchungen.map((b) => [b.id, b])),
         voranmeldungen: voranmeldungsstaende(buchhaltung, heute),
         euer: euer.wert, euerFehler: euer.fehler,

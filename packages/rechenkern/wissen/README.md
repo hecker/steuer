@@ -15,6 +15,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Umsatzsteuer: Was im Antrag auf Dauerfristverlängerung in Zeile 8 steht, wenn die Tätigkeit im laufenden Jahr beginnt.
 - Umsatzsteuer: Ob die Steuer eines Teiljahres für die Grenze von 9.000 € nach Monaten oder Tagen auf ein Jahr umgerechnet wird (2025 und 2026). Kommt es darauf an, bricht das Programm ab.
 - Umsatzsteuer: Ob ein Kleinunternehmer, der im Jahr nach der Gründung zur normalen Besteuerung wechselt, ab 2027 jeden Monat melden muss. Das Programm weist darauf hin.
+- Umsatzsteuer: Ob Gründer mit nur steuerfreien Umsätzen jeden Monat melden, wenn sie nur Steuer nach § 13b UStG oder für Waren aus dem EU-Ausland schulden. Das Programm weist darauf hin.
+- Umsatzsteuer: Bis wann bei Beginn nach Januar die Meldung je Monat wegen eines hohen Überschusses gewählt werden kann (§ 18 Abs. 2a UStG). Das Gesetz nennt nur den 10. Februar. Das Programm weist darauf hin.
 - EÜR: Ob eine Lastschrift nach dem 10. Januar noch zum Vorjahr zählt, wenn der 10. Januar auf ein Wochenende fällt. Das Programm nimmt dann den Tag der Abbuchung und weist darauf hin.
 - Umsatzsteuer: Über welchen Zeitraum die private Nutzung eines Computers versteuert wird, wenn er in der Einkommensteuer nur ein Jahr Nutzungsdauer hat. Der Zeitraum ist deshalb anzugeben. Bei Geräten unter 500 € netto nimmt das Programm den Kaufmonat.
 - EÜR: In welche Zeile die anteilige Abschreibung eines privaten Geräts gehört. Das Programm nimmt die übrigen Betriebsausgaben.
@@ -30,3 +32,5 @@ Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../ho
 **Neues Jahr oder Thema:** Datei anlegen, jeden Wert an der amtlichen Quelle prüfen, Datei in `src/gemeinsam/wissen.ts` eintragen. Nie nur das alte Jahr kopieren: Zeilennummern verschieben sich. Die Schritte mit Zeitpunkten stehen in [`docs/neues-steuerjahr.md`](../../../docs/neues-steuerjahr.md).
 
 **Widersprechen sich amtliche Quellen,** gilt die [Rangfolge in CONTRIBUTING.md](../../../CONTRIBUTING.md#wenn-amtliche-quellen-sich-widersprechen). Halte den Widerspruch hier fest: worum es geht, beide Quellen, was das Programm tut. Ist er nicht zu klären, gehört er in die Liste oben.
+
+- Sondervorauszahlung 2027: Die ELSTER-Hilfe zur Dauerfristverlängerung nennt noch Zeilen und Beispieljahre aus älteren Vordrucken, der Vordruck USt 1 H 2027 (BMF-Schreiben vom 18.12.2026) andere. Das Programm nimmt die Zeilen des Vordrucks.

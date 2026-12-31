@@ -20,7 +20,7 @@ export function umfangText(): string {
   return [
     "Was das Programm rechnet und was nicht",
     ...umfang().flatMap((u) => [
-      "", `${u.titel}, ${u.jahre.join(" und ")}`, `Für: ${u.fuerWen}`,
+      "", `${u.titel}, ${u.jahre.join(", ").replace(/, (\d+)$/, " und $1")}`, `Für: ${u.fuerWen}`,
       ...liste("Nicht unterstützt. Trifft etwas davon zu, stimmt das Ergebnis nicht:", u.nichtUnterstuetzt),
       ...liste("Danach fragt das Programm. Trifft etwas davon zu, bricht es ab:", u.ausschluesse),
     ]),
@@ -65,6 +65,7 @@ export function fristenText(p: Voranmeldungspflicht): string {
       ...tabelle(["Zeitraum", "Abgabe und Zahlung bis", "mit Dauerfristverlängerung"], p.fristen.map((f) => [f.zeitraum.bezeichnung, mitGrund(f.ohneDauerfrist), mitGrund(f.mitDauerfrist)]), []),
     ]),
     ...liste("Hinweise:", p.hinweise),
+    ...nichtUnterstuetzt(p.nichtUnterstuetzt),
     ...SCHLUSS,
     "",
   ].join("\n");
@@ -82,6 +83,7 @@ export function sondervorauszahlungText(s: Sondervorauszahlung): string {
     ]),
     ...liste("Rechenweg:", s.rechenweg),
     ...liste("Hinweise:", s.hinweise),
+    ...nichtUnterstuetzt(s.nichtUnterstuetzt),
     ...SCHLUSS,
     "",
   ].join("\n");

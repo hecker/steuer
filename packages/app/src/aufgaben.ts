@@ -4,9 +4,9 @@ import type { Datei } from "./daten.ts";
 
 export interface Aufgabe {
   datei: Datei;
-  art: "voranmeldung" | "erklaerungen" | "abschluss" | "reparieren";
-  /** vorbei: Frist verstrichen. pruefen: gebuchte Zahlung passt nicht. spaeter: Zeitraum läuft noch. */
-  dringlichkeit: "reparieren" | "vorbei" | "offen" | "spaeter" | "pruefen";
+  art: "voranmeldung" | "erklaerungen" | "abschluss" | "reparieren" | "klaeren";
+  /** klaeren: Angaben passen nicht zusammen, Fristen können falsch sein. vorbei: Frist verstrichen. pruefen: gebuchte Zahlung passt nicht. spaeter: Zeitraum läuft noch. */
+  dringlichkeit: "reparieren" | "klaeren" | "vorbei" | "offen" | "spaeter" | "pruefen";
   titel: string;
   bis: Tag | null;
   zahlungCent: Cent | null;
@@ -24,7 +24,7 @@ export interface Aufgaben {
 /** So lange steht eine verstrichene Frist noch ganz oben. */
 const FRISCH_TAGE = 31;
 /** Was offen ist und was noch läuft, steht gemeinsam nach Datum. */
-const RANG: Readonly<Record<Aufgabe["dringlichkeit"], number>> = { reparieren: 0, vorbei: 1, offen: 2, spaeter: 2, pruefen: 3 };
+const RANG: Readonly<Record<Aufgabe["dringlichkeit"], number>> = { reparieren: 0, klaeren: 1, vorbei: 2, offen: 3, spaeter: 3, pruefen: 4 };
 
 function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
   const nachFrist = (bis: Tag): "vorbei" | "offen" => (tageZwischen(heute, bis) < 0 ? "vorbei" : "offen");
@@ -53,6 +53,7 @@ function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
       default: return [];
     }
   });
+  if (datei.klaeren.length > 0) meldungen.unshift({ ...leer, art: "klaeren", dringlichkeit: "klaeren", titel: `Umsatzsteuer ${datei.jahr}: Angaben klären` });
   if (datei.fristErklaerungen === null) return meldungen;
   return [...meldungen, { ...leer, art: "erklaerungen", dringlichkeit: nachFrist(datei.fristErklaerungen), titel: `Steuererklärungen für ${datei.jahr}`, bis: datei.fristErklaerungen }];
 }

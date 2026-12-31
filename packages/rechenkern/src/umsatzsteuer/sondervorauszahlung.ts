@@ -3,6 +3,7 @@ import { jahrVon, monatVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { alsKlaeren, meldehinweise, pruefeMeldeangaben } from "./meldeangaben.ts";
 import { bestimmeVoranmeldungspflicht, feiertagshinweise, pruefeSonderfall } from "./pflicht.ts";
 import { type Frist, abgabefrist, leseZeitraum, monateIm, zeitraeumeImJahr } from "./zeitraum.ts";
 
@@ -29,7 +30,15 @@ export interface Sondervorauszahlung {
   betragCent: Cent;
   rechenweg: string[];
   hinweise: string[];
+  nichtUnterstuetzt: readonly string[];
 }
+
+export const SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Vorratsgesellschaft, gekaufter Firmenmantel, Umwandlung, Organschaft (steht es unter „sonderfall“, bricht das Programm ab)",
+  "Kleinunternehmer, die wegen § 13b UStG jeden Monat melden (das Programm bricht ab)",
+  "Niedrigere Festsetzung auf Antrag, z. B. wegen außergewöhnlicher Umsätze im Vorjahr",
+  "Ende der Tätigkeit oder Verzicht auf die Dauerfristverlängerung während des Jahres",
+];
 
 const nummer = (monat: number): string => String(monat).padStart(2, "0");
 
@@ -60,7 +69,7 @@ export function berechneSondervorauszahlung(buchhaltung: Buchhaltung): Sondervor
   const wissen = ladeWissen("sondervorauszahlung", jahr);
   const ust = ladeWissen("umsatzsteuer", jahr);
   const teiler = wissen.wert("teiler");
-  const kopf = { art: "sondervorauszahlung", jahr, firma: firma.name } as const;
+  const kopf = { art: "sondervorauszahlung", jahr, firma: firma.name, nichtUnterstuetzt: SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } as const;
 
   if (firma.umsatzsteuer === "kleinunternehmer" && firma.voranmeldung === "monat") {
     throw new SteuernFehler("Die Sondervorauszahlung für Kleinunternehmer, die wegen § 13b UStG jeden Monat melden, wird nicht unterstützt. Bitte beim Finanzamt nachfragen.");
@@ -71,20 +80,22 @@ export function berechneSondervorauszahlung(buchhaltung: Buchhaltung): Sondervor
       throw new SteuernFehler(`In der Datei steht nicht „monat“, aber ${jahr} ist je Monat zu melden: ${pflicht.grund} Bitte „voranmeldung“ prüfen.`);
     }
     return {
-      ...kopf, noetig: false, frist: null, positionen: [], betragCent: 0, rechenweg: [], hinweise: [],
+      ...kopf, noetig: false, frist: null, positionen: [], betragCent: 0, rechenweg: [], hinweise: meldehinweise(pruefeMeldeangaben(buchhaltung)),
       grund: pflicht.rhythmus === "quartal" && firma.voranmeldung === "quartal"
         ? "Keine Sondervorauszahlung: Sie gibt es nur bei Meldung je Monat (§ 47 Abs. 1 UStDV). Die Dauerfristverlängerung beantragst du einmal, sie gilt dann weiter."
         : "Keine Sondervorauszahlung: Du gibst keine laufenden Voranmeldungen ab.",
     };
   }
 
-  const fehlt = pruefeSonderfall(buchhaltung);
+  const pruefung = pruefeMeldeangaben(buchhaltung);
+  const fehlt = [...pruefeSonderfall(buchhaltung), ...pruefung.fehler, ...pruefung.unentscheidbar];
   if (fehlt.length > 0) throw new SteuernFehler(fehlt);
   const beginn = firma.gruendung;
   if (beginn === null) throw new SteuernFehler("firma: „gruendung“ fehlt. Wann hast du mit der Tätigkeit angefangen? Davon hängt ab, wie die Sondervorauszahlung gerechnet wird.");
   if (jahrVon(beginn) > jahr) throw new SteuernFehler(`firma: „gruendung“ liegt nach ${jahr}.`);
   const imJahr = jahrVon(beginn) === jahr;
-  const hinweise: string[] = [];
+  const hinweise = meldehinweise(pruefung);
+  if (pruefung.monatStattQuartal) hinweise.push(...alsKlaeren(["Bei Meldung je Quartal gibt es keine Sondervorauszahlung (§ 47 Abs. 1 UStDV). Der gerechnete Betrag gilt nur, wenn du wirklich jeden Monat melden musst oder das wirksam gewählt hast."]));
   const rechenweg: string[] = [];
   const positionen: SondervorauszahlungPosition[] = [];
   let zaehler: Cent;
@@ -135,7 +146,10 @@ export function berechneSondervorauszahlung(buchhaltung: Buchhaltung): Sondervor
   const erster = zeitraeumeImJahr(jahr, "monat").find((z) => z.bis >= beginn);
   const frist = erster ? abgabefrist(erster.bis, false, ust) : null;
   if (positionen.some((p) => p.eingabe === null)) {
-    hinweise.unshift("Offen: Das Formular nimmt nur volle Euro. Wie zu runden ist, steht weder im Gesetz noch im Vordruck, in der Anleitung oder in der ELSTER-Hilfe. Der Betrag ist deshalb nicht auf Euro gerundet. Bitte beim Finanzamt nachfragen.");
+    hinweise.push("Offen: Das Formular nimmt nur volle Euro. Wie zu runden ist, steht weder im Gesetz noch im Vordruck, in der Anleitung oder in der ELSTER-Hilfe. Der Betrag ist deshalb nicht auf Euro gerundet. Bitte beim Finanzamt nachfragen.");
+  }
+  if (firma.sondervorauszahlung !== null && Math.abs(firma.sondervorauszahlung - betragCent) >= 100) {
+    hinweise.push(`Unter „sondervorauszahlung“ stehen ${alsText(firma.sondervorauszahlung)}, gerechnet sind ${alsText(betragCent)}. Im Dezember wird der Betrag aus der Datei abgezogen. Hat das Finanzamt ihn so festgesetzt? Sonst bitte ändern.`);
   }
   if (!firma.dauerfristverlaengerung) hinweise.push("Laut Datei gibt es noch keine Dauerfristverlängerung. Den Antrag stellst du im selben Formular. Ohne Antrag ist keine Sondervorauszahlung nötig. Soll sie erst ab einem späteren Monat gelten, zählt die Frist dieses Monats.");
   hinweise.push(`Die Sondervorauszahlung wird in der letzten Voranmeldung ${jahr} wieder abgezogen, meist im Dezember. Trag den festgesetzten Betrag dafür unter „sondervorauszahlung“ ein.`);

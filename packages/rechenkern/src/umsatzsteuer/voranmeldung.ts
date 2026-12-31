@@ -3,7 +3,7 @@ import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import { gruenderHinweis } from "./pflicht.ts";
+import { alsKlaeren, pruefeMeldeangaben } from "./meldeangaben.ts";
 import { type Vorgang, vorgaengeAusBuchungen } from "./vorgaenge.ts";
 import { type Frist, type Zeitraum, abgabefrist, leseZeitraum } from "./zeitraum.ts";
 
@@ -72,6 +72,10 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   if (zeitraum.jahr !== buchhaltung.jahr) {
     throw new SteuernFehler(`Die Buchungsdatei gilt für ${buchhaltung.jahr}, der Zeitraum für ${zeitraum.jahr}.`);
   }
+  const { unentscheidbar, klaeren } = pruefeMeldeangaben(buchhaltung);
+  const offen = alsKlaeren([...unentscheidbar, ...klaeren]);
+  // Sonst hieße es hier, es sei nur die Jahreserklärung abzugeben.
+  if (offen.length > 0 && (buchhaltung.firma.voranmeldung === "befreit" || buchhaltung.umsatzsteuerangaben?.sonderfall === "organschaft")) throw new SteuernFehler(offen);
   const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaengeAusBuchungen(buchhaltung));
   for (const b of buchhaltung.buchungen) {
     const privat = b.art === "anlage" ? summeWertabgaben(wertabgaben(buchhaltung.firma, b, buchhaltung.jahr).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis)) : 0;
@@ -80,7 +84,6 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   if (buchhaltung.buchungen.some((b) => b.art === "einnahme" && b.steuerfall === "steuerfrei-ohne-vorsteuer")) {
     ergebnis.hinweise.push("Es gibt steuerfreie Umsätze ohne Vorsteuerabzug. Für Ausgaben, die dazu gehören, ist die Vorsteuer nicht abziehbar („vorsteuerabzug“: false). Bei gemischt genutzten Ausgaben nur den abziehbaren Teil getrennt buchen.");
   }
-  ergebnis.hinweise.push(...gruenderHinweis(buchhaltung));
   return ergebnis;
 }
 
