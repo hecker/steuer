@@ -34,6 +34,7 @@ pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1  # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste
+pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm check                                                        # alle Prüfungen
 ```
@@ -47,6 +48,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `packages/rechenkern` | Rechenregeln, ohne Netz, Dateizugriff und KI |
 | `packages/rechenkern/wissen` | Steuersätze, Grenzen und Formularzeilen je Jahr, mit Quelle |
 | `packages/cli` | die Befehle oben |
+| `packages/umgebung` | Version und Commit des Programms, Pfade aus der Befehlszeile |
 | `packages/app` | lokale App zum Ansehen, rechnet nicht selbst und ändert keine Datei |
 | `.agents/skills` | Anleitungen für Agenten, hier werden sie gepflegt |
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
@@ -61,6 +63,9 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 - Zahlen und Formularzeilen gehören in das Wissen, nicht in den Code.
 - Nicht unterstützte Fälle brechen mit einer klaren Meldung ab.
 - Jede Regel braucht einen Test mit von Hand gerechnetem Ergebnis und erfundenen Zahlen.
-- Nach Änderungen am Wissen oder an `packages/rechenkern/wissen/seiten`: `pnpm wissen`.
+- Ändert sich ein Ergebnis oder wird ein Fehler behoben, gehört das in `CHANGELOG.md`.
+- Nicht unterstützte Fälle stehen nur im Rechenkern (`packages/rechenkern/src/umfang.ts`). README, Befehle, App und Freigaben übernehmen sie.
+- Versionen, Freigabe und fehlerhafte Versionen: `docs/freigabe.md`. Eine Freigabe startet nur der Eigentümer.
+- Nach Änderungen am Wissen, an `packages/rechenkern/wissen/seiten` oder am Umfang: `pnpm wissen`.
 - Nach Änderungen an Skills: `pnpm skills`. Skills nennen keine Werkzeuge eines einzelnen Agenten.
 - Vor dem Commit: `pnpm check`. Gemergt wird nur von `@hecker`.

@@ -73,7 +73,7 @@ export interface Euer {
 }
 
 export const NICHT_UNTERSTUETZT: readonly string[] = [
-  "Betriebliche Fahrzeuge: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)",
+  "Betriebliche Fahrzeuge, auch Fahrräder: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)",
   "Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
   "Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)",

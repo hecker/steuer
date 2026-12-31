@@ -1,0 +1,105 @@
+name: Paket
+# Testet auf allen Systemen und baut die Dateien einer Freigabe, veröffentlicht aber nichts.
+# Läuft als Probelauf bei jedem Pull Request und als erster Teil von freigabe.yml.
+on:
+  workflow_call:
+    inputs:
+      freigabe:
+        description: Echte Freigabe statt Probelauf
+        type: boolean
+        required: true
+    outputs:
+      version:
+        value: ${{ jobs.voraussetzungen.outputs.version }}
+permissions:
+  contents: read
+jobs:
+  voraussetzungen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@22
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/freigabe.ts pruefen ${{ inputs.freigabe && '--freigabe' || '' }}
+      - id: version
+        run: node -p "'version=' + require('./package.json').version" >> "$GITHUB_OUTPUT"
+  tests:
+    needs: voraussetzungen
+    name: ${{ matrix.system }}, Node ${{ matrix.node }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu, windows, macos]
+        node: ["22", latest]
+    runs-on: ${{ matrix.system }}-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Ohne Zwischenspeicher: In eine Freigabe soll nichts aus früheren Läufen gelangen.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@${{ matrix.node }}
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm protokoll
+      - run: pnpm daten
+      # So, wie Menschen es eingeben, unter Windows also in der PowerShell.
+      - run: pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
+      - name: Testprotokoll aufheben
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testprotokoll-${{ matrix.system }}-node-${{ matrix.node }}
+          path: testprotokoll.md
+          if-no-files-found: error
+          retention-days: 14
+  bauen:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@22
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: testprotokoll-*
+          path: ${{ runner.temp }}/protokolle
+      # Nur hier auf dem Runner. So steht im Archiv, dass es freigegeben ist. Auf GitHub entsteht die Marke erst mit der Freigabe.
+      - name: Marke für das Archiv
+        if: ${{ inputs.freigabe }}
+        run: git tag "v$(node -p "require('./package.json').version")"
+      - run: node scripts/freigabe.ts bauen "$RUNNER_TEMP/protokolle" freigabe
+      - name: Archiv ausprobieren
+        env:
+          ERWARTET: ${{ inputs.freigabe && 'freigegeben' || 'nicht freigegeben' }}
+        run: |
+          (cd freigabe/dateien && sha256sum --check SHA256SUMS)
+          mkdir "$RUNNER_TEMP/probe" && cd "$RUNNER_TEMP/probe"
+          unzip -q "$GITHUB_WORKSPACE"/freigabe/dateien/steuern-*.zip && cd steuern-*
+          pnpm install --frozen-lockfile
+          pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1 | tee ausgabe.txt
+          grep -F "114,50" ausgabe.txt
+          grep -F "Commit ${GITHUB_SHA::12}, $ERWARTET, ohne Git" ausgabe.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: freigabe
+          path: freigabe/
+          if-no-files-found: error
+          retention-days: 14

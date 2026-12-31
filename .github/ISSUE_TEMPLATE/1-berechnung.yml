@@ -26,6 +26,13 @@ body:
       description: Zum Beispiel 2026-Q1
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Die letzte Zeile der Ausgabe, z. B. „Version 0.1.0, Commit …“
+    validations:
+      required: true
   - type: textarea
     id: buchungen
     attributes:

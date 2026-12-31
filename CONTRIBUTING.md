@@ -36,6 +36,7 @@ Gemergt wird nur von `@hecker`. Das kann ein paar Tage dauern.
 - **Eine amtliche Quelle für jede Steuerregel:** Gesetz, Schreiben des Bundesfinanzministeriums, amtlicher Vordruck oder amtliches Handbuch. Blogs und Antworten einer KI reichen nicht. Trag Adresse, Fundstelle und Prüfdatum in [`packages/rechenkern/wissen`](packages/rechenkern/wissen/README.md) ein. Unsicheres als offen kennzeichnen. Danach `pnpm wissen` ausführen, das erneuert die Seiten in `docs/steuerwissen`.
 - **Einen Test für jede Rechenregel,** mit von Hand gerechnetem Ergebnis und Rechenweg im Kommentar.
 - **Einen klaren Abbruch,** wenn ein Fall nicht unterstützt ist. Lieber kein Ergebnis als ein falsches.
+- **Einen Eintrag in [CHANGELOG.md](CHANGELOG.md),** wenn sich ein Ergebnis ändert oder ein Fehler behoben wird: Was war falsch, wen betrifft es?
 - **Einfache deutsche Texte,** für Leute ohne Steuerwissen.
 - **Keinen fremden Code ohne passende Lizenz.** Code unter GPL oder AGPL können wir nicht übernehmen. Bei MIT und Ähnlichem den Lizenzhinweis mitliefern und im Pull Request nennen.
 

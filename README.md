@@ -8,13 +8,97 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 
 ## Was geht heute?
 
-| | Für wen | Jahre |
+<!-- umfang:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/umfang.ts -->
+
+|  | Für wen | Jahre |
 | --- | --- | --- |
 | **Umsatzsteuer-Voranmeldung** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026 |
-| **EÜR** (Gewinn für das Finanzamt) | Einzelunternehmen und Freiberufler | 2025, 2026 |
-| **Jahresabschluss kleine Holding** mit Körperschaft- und Gewerbesteuer | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
+| **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
+
+## Was geht nicht?
+
+**Trifft einer dieser Fälle auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst.
+
+**Umsatzsteuer-Voranmeldung**
+
+- Einfuhrumsatzsteuer für Waren von außerhalb der EU
+- Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland
+- Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte
+- Private Nutzung betrieblicher Fahrzeuge (1-%-Regelung, Fahrtenbuch)
+- Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)
+- Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
+- Berichtigung der Vorsteuer in späteren Jahren (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)
+- Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Organschaft
+- Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
+
+**EÜR (Gewinn für das Finanzamt)**
+
+- Betriebliche Fahrzeuge, auch Fahrräder: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)
+- Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)
+- Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
+- Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)
+- Verpflegungspauschalen, doppelte Haushaltsführung, Wege zur ersten Betriebsstätte
+- Verkauf, Entnahme oder Verschrottung von Anlagegütern
+- Sammelposten, degressive AfA, Sonderabschreibung und Investitionsabzugsbetrag (§ 7g EStG)
+- Gebäude, Grundstücke und andere nicht abnutzbare Güter
+- Betriebsausgabenpauschalen, steuerfreie Nebentätigkeiten (Übungsleiter, Ehrenamt)
+- Übrige Schuldzinsen über 2.050 € (Anlage SZ)
+- Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden
+- Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe
+
+**Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer**
+
+- Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
+- Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen
+- Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen
+- Anteilskäufe mit später fälligem Kaufpreis
+- Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
+- Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
+- Zuschreibungen, Sachanlagen, Bestände in Fremdwährung
+- Umsatzsteuer: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Gesellschaft kann Rechnungen nicht bezahlen, ist vielleicht überschuldet oder das ist in den nächsten 24 Monaten absehbar. Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen.
+- Organschaft oder Gewinnabführungsvertrag.
+- Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.
+- Die Gesellschaft ist aufgelöst oder wird abgewickelt.
+- In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.
+- Die Holding hat mehr als einen Gesellschafter.
+- Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
+- Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.
+- Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.
+- Die Holding muss einen Konzernabschluss aufstellen.
+- Die Holding hat Arbeitnehmer oder zahlt ein Geschäftsführergehalt.
+- Die Holding verkauft Leistungen oder vermietet etwas.
+- Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.
+- Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.
+- Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.
+- Eine früher abgeschriebene Beteiligung ist wieder mehr wert.
+- Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.
+- Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“.
+- Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).
+
+</details>
+
+**Gar nicht enthalten**
+
+- Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer
+- Zusammenfassende Meldung, Antrag auf Dauerfristverlängerung mit Sondervorauszahlung
+- Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind
+- Personengesellschaften, z. B. GbR
+- Versand an das Finanzamt, E-Bilanz-Datei
+
+<!-- umfang:ende -->
 
 Bei Voranmeldung und EÜR bekommst du jede Zahl mit Zeile und Kennzahl des amtlichen Formulars. Bei der Holding sind die meisten Zeilen noch nicht geprüft und stehen als „offen“ da. Fälle, die das Programm nicht kennt, brechen mit einer Meldung ab.
+
+## Welche Version habe ich?
+
+Unter jeder Ausgabe stehen Version und Commit, auch in der App. „Freigegeben“ heißt: genau der Stand einer [Freigabe](https://github.com/hecker/steuern/releases), für den alle Tests bestanden sind. Das Testprotokoll liegt dort dabei. „Nicht freigegeben“ ist ein Stand dazwischen, „Dateien geändert“ heißt, dass etwas am Programm verändert wurde.
+
+Was sich an Ergebnissen geändert hat und welche Versionen fehlerhaft sind, steht im [Änderungsprotokoll](CHANGELOG.md). Das Programm ruft nichts aus dem Netz ab und kann dich deshalb nicht selbst warnen: Schau vor jeder Abgabe dort nach.
 
 ## Installation
 
@@ -35,6 +119,7 @@ pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
 pnpm steuern euer beispiel/atelier-2025.json
 pnpm steuern holding beispiel/holding-2026.json
+pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 
 Die Voranmeldung ergibt 114,50 €, die EÜR einen Gewinn von 14.979,34 €, die Holding einen Jahresüberschuss von 80.528,37 €. Der Rechenweg steht in [`beispiel/`](beispiel/README.md).
@@ -147,21 +232,6 @@ Kurze Antworten mit amtlicher Quelle und Prüfdatum: [alle Themen](docs/steuerwi
 - [Laptop oder Handy auch privat genutzt: Was kann ich 2026 absetzen?](docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-2026.md)
 - [Wie hoch ist die GWG-Grenze 2026?](docs/steuerwissen/gwg-grenze-geringwertige-wirtschaftsgueter-2026.md)
 
-## Was geht nicht?
-
-Kennt das Programm einen Fall nicht, bricht es ab. Es kann aber nicht wissen, was du ihm nicht sagst. Nicht unterstützt sind unter anderem:
-
-- Autos und Fahrräder im Betrieb, häusliches Arbeitszimmer, Verpflegungspauschalen
-- Software aus dem Ausland, die du auch privat nutzt
-- Verkauf von Anlagegütern, Sonderabschreibungen, Gebäude
-- Einfuhrumsatzsteuer, Verkauf an Privatkunden im EU-Ausland (OSS), Umsätze zu 0 %, Differenzbesteuerung
-- Zusammenfassende Meldung, Antrag auf Dauerfristverlängerung, Umsatzsteuer-Jahreserklärung
-- Bilanz, Körperschaft- und Gewerbesteuer außerhalb der kleinen Holding, Einkommensteuer
-- Holding mit mehreren Gesellschaftern, Angestellten, eigenen Umsätzen, Beteiligungen im Ausland oder in der Krise
-- Personengesellschaften, Wechsel der Besteuerung während des Jahres
-
-EÜR und Holding nennen ihre Lücken am Ende jeder Ausgabe.
-
 ## Aufbau
 
 | Ordner | Inhalt |
@@ -170,6 +240,7 @@ EÜR und Holding nennen ihre Lücken am Ende jeder Ausgabe.
 | `packages/rechenkern/wissen` | [Steuersätze, Grenzen und Formularzeilen](packages/rechenkern/wissen/README.md) mit Quelle und Prüfdatum |
 | `packages/app` | App zum Ansehen im Browser |
 | `packages/cli` | die Befehle von oben |
+| `packages/umgebung` | Version, Commit und Pfade |
 | `.agents/skills` | Anleitungen für KI-Agenten im offenen Format |
 | `beispiel` | erfundene Firmen |
 | `holding` | Steuerregeln für Holdings, Musterlösung und Bauplan |

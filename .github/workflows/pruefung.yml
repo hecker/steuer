@@ -62,3 +62,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+  # Tests unter Windows, macOS und Linux, auch mit der neuesten Node-Version. Danach ein Probelauf der Freigabe, der nur Artefakte erzeugt.
+  paket:
+    uses: ./.github/workflows/paket.yml
+    with:
+      freigabe: false

@@ -1,5 +1,6 @@
 {
   "name": "steuern",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -9,6 +10,7 @@
     "steuern": "node packages/cli/src/main.ts",
     "app": "node packages/app/src/main.ts",
     "test": "node --test \"packages/*/test/**/*.test.ts\" \"scripts/*.test.ts\"",
+    "protokoll": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/testprotokoll.ts --test-reporter-destination=testprotokoll.md \"packages/*/test/**/*.test.ts\" \"scripts/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/rechenkern",
     "skills": "node scripts/skills.ts",
     "wissen": "node scripts/steuerwissen.ts",
@@ -17,6 +19,7 @@
   },
   "devDependencies": {
     "@steuern/rechenkern": "workspace:*",
+    "@steuern/umgebung": "workspace:*",
     "@types/node": "^22.18.0",
     "typescript": "^5.9.0"
   }

@@ -12,7 +12,7 @@ Dazu gehört zum Beispiel:
 - eine Buchungsdatei oder ein Beleg bringt das Programm oder einen KI-Agenten dazu, etwas Fremdes auszuführen
 - eine Abhängigkeit oder ein Ablauf auf GitHub ist angreifbar
 
-Unterstützt wird nur der aktuelle Stand von `main`.
+Unterstützt werden nur die neueste [Freigabe](https://github.com/hecker/steuern/releases) und der aktuelle Stand von `main`.
 
 Ein falsches Rechenergebnis ist keine Sicherheitslücke. Dafür gibt es eine eigene Issue-Vorlage.
 

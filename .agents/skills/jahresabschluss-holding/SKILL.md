@@ -24,7 +24,7 @@ Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich z
 
 Es passt für GmbH oder UG im Inland, ein Gesellschafter, volles Kalenderjahr, keine Angestellten, keine eigenen Umsätze.
 
-Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/holding/format.ts` unter `AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben.
+Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/holding/format.ts` unter `AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Holding unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 
 **Zuerst fragen: Kann die Gesellschaft alle Rechnungen bezahlen, auch in den nächsten 24 Monaten?** Bei Nein oder Zweifel hier aufhören und zu sofortiger Rechtsberatung raten.
 
@@ -111,6 +111,7 @@ pnpm steuern holding ~/Steuern/holding-2026/holding-2026.json
 - **Zweifel am Wert einer Beteiligung:** Gib den Hinweis weiter, ohne ihn selbst rechtlich zu bewerten.
 - **Offenlegen oder hinterlegen:** Bei „nicht eindeutig“ beide Wege mit ihren Folgen nennen. Gib keine Empfehlung und lass es klären.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
+- Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig. Das Werkzeug ist neu. Rate dazu, den ersten echten Abschluss von einer Steuerberatung gegenlesen zu lassen.
 

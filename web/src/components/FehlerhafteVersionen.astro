@@ -1,0 +1,32 @@
+---
+/** Warnung vor fehlerhaften Versionen des Programms, siehe docs/freigabe.md. Ohne Einträge erscheint nichts. */
+import liste from '../../../fehlerhafte-versionen.json'
+import { config } from '../config'
+import Abschnitt from './Abschnitt.astro'
+
+interface Fehlerhaft {
+  version: string
+  gemeldet: string
+  fehler: string
+  wasTun: string
+}
+
+const versionen: Fehlerhaft[] = liste
+---
+
+{
+  versionen.length > 0 && (
+    <Abschnitt titel="Achtung: fehlerhafte Version" id="fehlerhafte-versionen">
+      {versionen.map((v) => (
+        <p>
+          <strong>Version {v.version} bitte nicht verwenden.</strong> {v.fehler} {v.wasTun}
+        </p>
+      ))}
+      {config.githubSichtbar && (
+        <p>
+          <a href={`${config.githubUrl}/blob/main/CHANGELOG.md`}>Alle Änderungen und Fehler</a>
+        </p>
+      )}
+    </Abschnitt>
+  )
+}
