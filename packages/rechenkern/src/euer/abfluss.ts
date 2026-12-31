@@ -1,6 +1,7 @@
 import { type Tag, jahrVon, keinWerktag, plusTage, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import type { Umsatzsteuerzahlung, Wiederkehrend } from "../buchungen/format.ts";
+import { istVerlaengert } from "../umsatzsteuer/zeitraum.ts";
+import type { Firma, Umsatzsteuerzahlung, Wiederkehrend } from "../buchungen/format.ts";
 
 /**
  * Liegt der Tag in der „kurzen Zeit“ um den Wechsel von `jahr` zu `jahr + 1`?
@@ -30,7 +31,7 @@ export function jahrDerZahlung(id: string, zahlung: Tag, w: Wiederkehrend | null
 }
 
 /** Umsatzsteuer an das oder vom Finanzamt. Vorauszahlungen gelten als regelmäßig wiederkehrend. */
-export function jahrDerUmsatzsteuer(b: Umsatzsteuerzahlung, dauerfristverlaengerung: boolean, tage: number): Zuordnung {
+export function jahrDerUmsatzsteuer(b: Umsatzsteuerzahlung, firma: Firma, tage: number): Zuordnung {
   const jahr = jahrVon(b.zahlungsdatum);
   const voranmeldung = /^(\d{4})-(?:(\d{2})|Q(\d))$/.exec(b.fuer);
   if (!voranmeldung) return { jahr };
@@ -39,7 +40,7 @@ export function jahrDerUmsatzsteuer(b: Umsatzsteuerzahlung, dauerfristverlaenger
 
   // Gesetzlicher Fälligkeitstag ohne Verschiebung auf den nächsten Werktag (BFH X R 44/16, H 11 EStH).
   const letzterMonat = voranmeldung[3] ? Number(voranmeldung[3]) * 3 : Number(voranmeldung[2]);
-  const faellig = tag(steuerjahr, letzterMonat + 1 + (dauerfristverlaengerung ? 1 : 0), 10);
+  const faellig = tag(steuerjahr, letzterMonat + 1 + (istVerlaengert(firma, tag(steuerjahr, letzterMonat, 1)) ? 1 : 0), 10);
 
   if (b.richtung === "erstattet") {
     // Eine Erstattung ist fällig, sobald das Finanzamt zustimmt, also spätestens beim Geldeingang.

@@ -23,6 +23,9 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 - Neu: `pnpm steuern fristen` sagt, ob je Monat oder je Quartal zu melden ist, und nennt alle Abgabetage. `pnpm steuern sondervorauszahlung` rechnet den Betrag für die Dauerfristverlängerung 2027.
 - Neu: `pnpm steuern anteilstausch` für GmbH-Anteile, die zum Buchwert in die eigene Holding eingebracht wurden (§ 21 UmwStG). Der Befehl nennt Sperrfrist und Nachweisfristen, rechnet den Einbringungsgewinn II mit deinen Werten, bei zu hoher Gegenleistung auch den Zwischenwert, nennt bei verspäteten Nachweisen die Spanne der möglichen Beträge, prüft geplante Schritte und liefert mit `--schreiben` die Vorlage für den jährlichen Nachweis. Die App zeigt dasselbe und führt den Nachweis bei den Aufgaben.
 - Steht `nurSteuerfreieUmsaetze` auf `true`, obwohl es Einnahmen mit Umsatzsteuer oder abgezogene Vorsteuer gibt, bricht das Programm ab.
+- Neu: `pnpm steuern ust-jahr` rechnet die Umsatzsteuer-Jahreserklärung für 2026 und 2027, vergleicht sie mit den gemeldeten Voranmeldungen und erklärt den Rest. Mit `kennzahlen` vergleicht es jede Kennzahl, sonst nur Kennzahl 83.
+- Neu: Endete die Dauerfristverlängerung während des Jahres, nennt `dauerfristverlaengerungBis` den letzten Monat. Voranmeldung, Fristen, EÜR und Jahreserklärung richten sich danach.
+- Neu: `ende` in `firma`. Nach dem Ende der Tätigkeit verlangt das Programm keine Voranmeldung mehr, die Sondervorauszahlung geht im letzten Monat ab. Ohne `ende` rechnet alles wie vorher.
 - Voranmeldung für einen Zeitraum vor `gruendung`: Das Programm verlangt keine Nullmeldung mehr. Gibt es Buchungen dafür, bricht es ab. Das gilt für alle Jahre.
 - Voranmeldung mit `--json`: Ist nichts abzugeben (vor `gruendung` oder bei Kleinunternehmern ohne § 13b-Steuer), ist `frist` jetzt `null` und `nullmeldung` `false`.
 - Voranmeldung 2027: Liegt `gruendung` erst nach 2027, bricht das Programm ab.

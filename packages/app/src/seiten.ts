@@ -379,7 +379,7 @@ ${ordnerhinweise(r.bestand)}`);
 
 const befreit = (d: Betrieb): Html => (d.klaeren.length > 0
   ? html`<p>In der Buchungsdatei steht, dass die Firma von Voranmeldungen befreit ist. <span class="warnung">Das passt nicht zu den anderen Angaben.</span> Deshalb fehlen hier Zeiträume und Fristen.</p>`
-  : html`<p>Laut Buchungsdatei ist die Firma von Voranmeldungen befreit. Die Jahreserklärung erstellt dieses Werkzeug nicht.</p>`);
+  : html`<p>Laut Buchungsdatei ist die Firma von Voranmeldungen befreit. Die Jahreserklärung rechnet für 2026 und 2027 der Befehl „pnpm steuern ust-jahr“.</p>`);
 
 function zeitraumliste(d: Betrieb): Html {
   return html`<table><thead><tr><th scope="col">Zeitraum</th><th scope="col" class="zahl">Betrag</th></tr></thead><tbody>${d.voranmeldungen.map((z) => html`<tr>

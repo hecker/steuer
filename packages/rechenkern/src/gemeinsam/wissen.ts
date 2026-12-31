@@ -22,6 +22,8 @@ import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: 
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2027 from "../../wissen/2027/zusammenfassende-meldung.json" with { type: "json" };
+import umsatzsteuerjahr2026 from "../../wissen/2026/umsatzsteuerjahr.json" with { type: "json" };
+import umsatzsteuerjahr2027 from "../../wissen/2027/umsatzsteuerjahr.json" with { type: "json" };
 import { SteuernFehler } from "./fehler.ts";
 
 export interface Quelle {
@@ -66,6 +68,7 @@ export interface Wissensdatei {
 
 export const wissensdateien: readonly Wissensdatei[] = [
   umsatzsteuer2025, umsatzsteuer2026, umsatzsteuer2027, sondervorauszahlung2027, euer2025, euer2026,
+  umsatzsteuerjahr2026, umsatzsteuerjahr2027,
   jahresabschluss2025, jahresabschluss2026,
   koerperschaftsteuer2025, koerperschaftsteuer2026,
   gewerbesteuer2025, gewerbesteuer2026,
@@ -108,6 +111,7 @@ export function unterstuetzteJahre(thema: string): number[] {
 const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
+  umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung",
   koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding",
 };
 

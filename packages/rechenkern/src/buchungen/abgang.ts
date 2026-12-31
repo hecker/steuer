@@ -29,7 +29,7 @@ export function entnahmesteuer(firma: Firma, b: Anlage): Entnahmesteuer | null {
 
 /** Der Verkauf in der Form einer Einnahme. So gelten dieselben Regeln für Kennzahl, Zeitraum und Zusammenfassende Meldung. */
 export const alsEinnahme = (b: Anlage, v: Verkauf) => ({
-  id: b.id, netto: v.netto, steuerfall: v.steuerfall, ustIdKunde: v.ustIdKunde, leistungsdatum: v.datum, rechnungsdatum: v.rechnungsdatum ?? v.datum, zahlungsdatum: v.zahlungsdatum, korrektur: false, rechnungBezahlt: null,
+  id: b.id, netto: v.netto, steuerfall: v.steuerfall, ustIdKunde: v.ustIdKunde, vorschrift: v.vorschrift, leistungsdatum: v.datum, rechnungsdatum: v.rechnungsdatum ?? v.datum, zahlungsdatum: v.zahlungsdatum, korrektur: false, rechnungBezahlt: null,
 });
 
 export const verkaufspreis = (v: Verkauf): Cent => v.netto + v.steuer + v.nichtSteuerbar;
@@ -103,7 +103,9 @@ function pruefeEntnahmesteuer(firma: Firma, b: Anlage, a: Entnahme, jahr: number
   const g = b.gemischteNutzung;
   // Nur wer Vorsteuer abgezogen hat, zahlt bei einer Entnahme zurück. Ohne Abzug beim Kauf ist sie kein Umsatz und holt nichts nach.
   if (klein) {
-    if (a.einkaufspreis !== null) hinweis("„einkaufspreis“ wird nicht gebraucht. Kleinunternehmer zahlen auf die Entnahme keine Umsatzsteuer.");
+    if (a.einkaufspreis !== null) hinweis(mitVorsteuer({ ...firma, umsatzsteuer: "ist" }, b)
+      ? "Kleinunternehmer zahlen auf die Entnahme keine Umsatzsteuer. „einkaufspreis“ zählt nur für die Jahreserklärung, falls du beim Kauf Vorsteuer abziehen durftest."
+      : "„einkaufspreis“ wird nicht gebraucht. Kleinunternehmer zahlen auf die Entnahme keine Umsatzsteuer.");
     pruefeWechsel(firma, b, a.datum, jahr, melde, hinweis);
   } else if (mitVorsteuer(firma, b)) {
     if (b.gruppe === "immateriell") {

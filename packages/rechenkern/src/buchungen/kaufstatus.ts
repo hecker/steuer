@@ -135,14 +135,14 @@ function meldungFuerBerichtigung(b: Anlage, steuer: Cent, jahr: number): string 
 }
 
 /** Fehlt die Angabe zum Stand beim Kauf, obwohl sie etwas ändern kann? */
-const ohneAngabe = (b: Anlage, jahr: number): boolean =>
+export const ohneAngabe = (b: Anlage, jahr: number): boolean =>
   b.kaufAlsKleinunternehmer === null && jahrVon(kauftag(b)) < jahr && kaufsteuer(b) > 0 && b.vorsteuerabzug && !b.gemischteNutzung;
 
 /** Eine Antwort bei der Firma klärt alle Fragen zum Stand. Ist sie schon da, reicht sie hier nicht. */
 export const einmalAntworten = (firma: Firma): string =>
   firma.umsatzsteuerSeit === null ? "Trag bei „firma“ einmal „umsatzsteuerSeit“ ein: „immer“, wenn du nie zwischen Kleinunternehmer und normaler Besteuerung gewechselt hast, egal wann du angefangen hast. Sonst den ersten Tag der heutigen Besteuerung, z. B. „2026-01-01“." : "";
 
-const frage = (firma: Firma, b: Anlage): string => `Warst du beim Kauf am ${tagAlsText(kauftag(b))} Kleinunternehmer? ${firma.umsatzsteuerSeit === null ? `${einmalAntworten(firma)} Reicht das nicht, trag „kaufAlsKleinunternehmer“ ein: ` : ""}true, wenn ja. false, wenn du damals Vorsteuer abziehen durftest.`;
+export const frage = (firma: Firma, b: Anlage): string => `Warst du beim Kauf am ${tagAlsText(kauftag(b))} Kleinunternehmer? ${firma.umsatzsteuerSeit === null ? `${einmalAntworten(firma)} Reicht das nicht, trag „kaufAlsKleinunternehmer“ ein: ` : ""}true, wenn ja. false, wenn du damals Vorsteuer abziehen durftest.`;
 
 /** Zählen Kosten oder Vorsteuer des Kaufs in diesem Jahr für die EÜR? */
 function zaehltInEuer(b: Anlage, jahr: number): boolean {
@@ -155,6 +155,13 @@ function zaehltInEuer(b: Anlage, jahr: number): boolean {
 export function fehlenderKaufstatus({ jahr, firma, buchungen }: Buchhaltung): string[] {
   return buchungen.flatMap((b) => (b.art === "anlage" && ohneAngabe(b, jahr) && b.abgang && jahrVon(b.abgang.datum) === jahr && zaehltInEuer(b, jahr)
     ? [`Buchung „${b.id}“: „kaufAlsKleinunternehmer“ fehlt: ${frage(firma, b)} Davon hängt der Restbuchwert in der EÜR ab.`] : []));
+}
+
+/** Vorsteuer, die nach einem Wechsel in diesem Jahr zu berichtigen sein kann (§ 15a Abs. 1 UStG). 0, wenn nicht. */
+export function berichtigungNachWechsel(firma: Firma, b: Anlage, jahr: number): { steuer: Cent; noetig: "nein" | "ja" | "unklar" } {
+  const steuer = vorsteuerAusWechsel(firma, b);
+  const weg = b.abgang !== null && b.abgang.datum < `${jahr}`;
+  return { steuer, noetig: steuer === 0 || weg ? "nein" : berichtigung(b, steuer, tag(jahr, 1, 1), jahr, true) };
 }
 
 /**

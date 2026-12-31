@@ -97,6 +97,20 @@ test("Fehler in der Datei: Abbruch mit Code 1 und ohne Ergebnis", () => {
   assert.equal(cli("euer", join(wurzel, "gibt-es-nicht.json")).status, 1);
 });
 
+/** Von Hand nachgerechnet in beispiel/README.md. */
+test("Jahreserklärung 2026: Text und JSON nennen Soll, Rest und die vergessene Rechnung", () => {
+  const datei = beispiel("jahreserklaerung-2026.json");
+  const { status, stdout } = cli("ust-jahr", datei);
+  assert.equal(status, 0);
+  assert.match(stdout, /Erstattung von 37,62 €[\s\S]*Abgabe bis: 02\.08\.2027 \(31\.07\.2027: Samstag\)[\s\S]*24 +177[^\n]* 9502 +1\.805,38 €[\s\S]*124 +816[^\n]* 1\.387,38 €[\s\S]*126 +820[^\n]* -37,62 €/);
+  assert.match(stdout, /2\. Quartal 2026: gemeldet 475,00 €[^\n]*38,00 € weniger[^\n]*„a05“[\s\S]*Runden 0,38 €, Abweichungen -38,00 €/);
+  assert.match(stdout, /Nicht unterstützt\. Trifft etwas davon zu, stimmt dieses Ergebnis nicht:\n- /);
+  const json = JSON.parse(cli("ust-jahr", datei, "--json").stdout);
+  assert.deepEqual([json.art, json.jahressteuerCent, json.vorauszahlungssoll.summeCent, json.restCent], ["umsatzsteuer-jahreserklaerung", 138738, 142500, -3762]);
+  assert.match(cli("ust-jahr", beispiel("kleinunternehmer-2026.json")).stderr, /„wechsel“ fehlt/);
+  assert.match(cli("ust-jahr", beispiel("atelier-2025.json")).stderr, /Jahreserklärung: Das Steuerjahr 2025 wird nicht unterstützt/);
+});
+
 test("Ein „--“ vor dem Befehl stört nicht", () => {
   const { status, stdout } = cli("--", "ustva", beispiel("atelier-2025.json"), "--zeitraum", "2025-Q1");
   assert.equal(status, 0);
@@ -104,7 +118,7 @@ test("Ein „--“ vor dem Befehl stört nicht", () => {
 });
 
 test("Falscher Aufruf: Code 2", () => {
-  for (const args of [["quatsch", "x"], ["ustva", beispiel("atelier-2025.json")], ["euer"], ["euer", "x", "--zeitraum", "2026-Q1"], ["euer", "--falsch"], ["fristen"], ["zm", beispiel("atelier-2025.json")], ["fristen", "x", "--zeitraum", "2027-01"], ["sondervorauszahlung", "x", "--saldenliste"]]) {
+  for (const args of [["quatsch", "x"], ["ustva", beispiel("atelier-2025.json")], ["euer"], ["euer", "x", "--zeitraum", "2026-Q1"], ["euer", "--falsch"], ["fristen"], ["zm", beispiel("atelier-2025.json")], ["fristen", "x", "--zeitraum", "2027-01"], ["sondervorauszahlung", "x", "--saldenliste"], ["ust-jahr"], ["ust-jahr", "x", "--zeitraum", "2026-Q1"]]) {
     assert.equal(cli(...args).status, 2, args.join(" "));
   }
   assert.equal(cli("--hilfe").status, 0);
@@ -118,10 +132,11 @@ test("Jede Ausgabe nennt Version und Commit", () => {
   const holding = ["holding", beispiel("holding-2026.json")];
   const fristen = ["fristen", beispiel("monatlich-2027.json")];
   const voraus = ["sondervorauszahlung", beispiel("monatlich-2027.json")];
+  const jahr = ["ust-jahr", beispiel("jahreserklaerung-2026.json")];
   const zm = ["zm", beispiel("eu-kunden-2026.json"), "--zeitraum", "2026-Q1"];
   const tausch = ["anteilstausch", beispiel("anteilstausch-2026.json")];
-  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, zm, euer, holding, fristen, voraus, tausch, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
-  for (const args of [quartal, zm, euer, holding, fristen, voraus, tausch, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
+  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, zm, euer, holding, fristen, voraus, jahr, tausch, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
+  for (const args of [quartal, zm, euer, holding, fristen, voraus, jahr, tausch, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
   const liste = cli(...holding, "--saldenliste");
   assert.equal(liste.stderr, fuss);
   assert.doesNotMatch(liste.stdout, /Version|Commit/);

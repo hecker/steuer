@@ -35,14 +35,16 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | Feld | Bedeutung |
 | --- | --- |
 | `name` | frei |
-| `rechtsform` | `einzelunternehmen`, `freiberufler`, `ug`, `gmbh`. Für UG und GmbH geht nur die Voranmeldung. |
+| `rechtsform` | `einzelunternehmen`, `freiberufler`, `ug`, `gmbh`. Für UG und GmbH geht nur die Umsatzsteuer. |
 | `umsatzsteuer` | `ist`: Steuer zählt, wenn der Kunde zahlt. `soll`: Steuer zählt, wenn du geleistet hast. `kleinunternehmer`: keine Umsatzsteuer auf deinen Rechnungen. `soll` ist der Normalfall. `ist` muss das Finanzamt genehmigt haben. |
 | `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. Weißt du es nicht, trag vorläufig `quartal` ein und ruf `pnpm steuern fristen` auf. |
 | `dauerfristverlaengerung` | `true`, wenn du einen Monat mehr Zeit beantragt hast. Sonst weglassen. |
-| `sondervorauszahlung` | nur bei Monat mit Dauerfristverlängerung: der angemeldete Betrag. Er wird im Dezember abgezogen. |
+| `sondervorauszahlung` | nur bei Monat mit Dauerfristverlängerung: der angemeldete Betrag. Er wird im Dezember abgezogen, bei früherem Ende im letzten Monat mit Verlängerung. |
+| `dauerfristverlaengerungBis` | nur wenn die Verlängerung während des Jahres endete, weil du darauf verzichtet hast oder das Finanzamt sie widerrufen hat: letzter Monat, für den sie galt, z. B. `"2026-06"`. `dauerfristverlaengerung` bleibt dabei `true`. |
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
 | `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
 | `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn du nie gewechselt hast, egal wann du angefangen hast, sonst der erste Tag nach dem Wechsel, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
+| `ende` | nur wenn die Tätigkeit endet: letzter Tag. Sie endet erst, wenn alles abgewickelt ist, auch späte Verkäufe und Zahlungen. Danach verlangt das Programm keine Voranmeldung mehr. |
 
 ## `umsatzsteuerangaben`
 
@@ -55,7 +57,7 @@ Nur nötig für `pnpm steuern fristen` und `pnpm steuern sondervorauszahlung`. F
 | `nurSteuerfreieUmsaetze` | bei Beginn in diesem oder im letzten Jahr: `true`, wenn du nur steuerfreie Umsätze ohne Vorsteuerabzug machst, sonst `false`. Mit Einnahmen zu 19 oder 7 % oder abgezogener Vorsteuer bricht das Programm bei `true` ab. Schuldest du trotzdem Steuer, z. B. nach § 13b UStG, bleibt `true` richtig. |
 | `sonderfall` | Pflicht für UG und GmbH: `keiner`, `vorratsgesellschaft`, `firmenmantel`, `umwandlung` oder `organschaft`. `fristen` und `sondervorauszahlung` rechnen nur mit `keiner`, `ustva` rechnet und warnt, bei `organschaft` bricht es ab, auch bei Kleinunternehmern. |
 | `voranmeldungenVorjahr` | Kennzahl 83 je Voranmeldung, z. B. `{"2026-01": "120,00", "2026-02": "-15,00"}` oder `{"2026-Q1": "300,00"}`. Alle Zeiträume ab Beginn, auch Nullmeldungen. Fehlende Zeiträume und solche vor dem Beginn nennt das Programm. |
-| `sondervorauszahlungVorjahr` | Kennzahl 39 aus dem Dezember des Vorjahres, `"0,00"` wenn es keine gab |
+| `sondervorauszahlungVorjahr` | Kennzahl 39 aus dem Vorjahr, meist aus dem Dezember, `"0,00"` wenn es keine gab |
 
 ## `zusammenfassendeMeldung`
 
@@ -72,6 +74,28 @@ Nur nötig, wenn du Waren an Firmen in anderen EU-Ländern verkaufst. Steht nebe
 | `warenVorjahr` | Summe der Waren in andere EU-Länder je Quartal des Vorjahres, ohne Dienstleistungen, nach Abzug von Gutschriften. Es zählt die Summe am Ende des Quartals. Lag eines der vier vorigen Quartale über 50.000 €, meldest du je Monat. Quartale aus diesem Jahr rechnet das Programm aus den Buchungen, ohne Buchungen gelten sie als 0. |
 | `warenMonatlich` | nur wenn du freiwillig je Monat meldest: erster Monat, z. B. `{"seit": "2026-01"}`, nach einem Widerruf auch der letzte als `bis` |
 | `leistungenMonatlich` | nur wenn du Waren je Monat meldest und Dienstleistungen im eigenen Monat statt im letzten Monat des Quartals: `{"seit": "2026-01"}` |
+
+## `umsatzsteuerjahr`
+
+Nur nötig für `pnpm steuern ust-jahr`, die Umsatzsteuer-Jahreserklärung für 2026 und 2027. Beispiel: [`jahreserklaerung-2026.json`](../beispiel/jahreserklaerung-2026.json).
+
+```json
+"umsatzsteuerjahr": {
+  "voranmeldungen": {"2026-Q1": {"betrag": "380,00", "abgegeben": "2026-04-08", "kennzahlen": {"81": "2500", "66": "95,00"}}, "2026-Q2": "475,00", "2026-Q3": "0,00", "2026-Q4": "323,00"},
+  "trifftZu": {"einfuhr": false, "vorsteuerberichtigung": false, "entnahmen": false, "wechsel": false, "geschaeftsveraeusserung": false, "steuerausweis": false, "sonderregelungen": false}
+}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `voranmeldungen` | je Zeitraum die zuletzt **gemeldete oder festgesetzte** Kennzahl 83, Erstattungen mit Minus. Nicht der gezahlte Betrag. Nullmeldung: `"0,00"`. Weder gemeldet noch festgesetzt: `null`. Fehlt ein nötiger Zeitraum, bricht das Programm ab und nennt ihn. Mit mehr Angaben: `{"betrag": …, "abgegeben": …, "kennzahlen": {…}}`. Die Sondervorauszahlung steht in `firma` und zählt von allein mit. |
+| `kennzahlen` | bei jeder Voranmeldung möglich und empfohlen: **alle** ausgefüllten Kennzahlen außer 83. Volle Euro dürfen ohne Nachkommastellen stehen. Nullmeldung: `{}`. Nur damit findet das Programm Fehler, die sich im selben Zeitraum aufheben. Ohne sie vergleicht es nur Kennzahl 83 und sagt das. |
+| `trifftZu` | Sieben Fragen, je `true` oder `false`. Fehlt eine, nennt das Programm sie im Wortlaut. Bei `true` bricht es ab, weil es den Fall nicht rechnet. Kleinunternehmer brauchen nur `wechsel`, `geschaeftsveraeusserung`, `steuerausweis` und `sonderregelungen`, nach einem Wechsel der Besteuerung auch `vorsteuerberichtigung`. |
+| `festgesetzt` | nur wenn das Finanzamt die Umsatzsteuer für das ganze Jahr schon festgesetzt hat. Der Betrag ersetzt Voranmeldungen und Sondervorauszahlung. |
+| `eingang` | Tag, an dem die Jahreserklärung beim Finanzamt eingeht. Dann nennt das Programm, wann die Abschlusszahlung fällig ist. |
+| `befreiungBestaetigt` | `true`, wenn du von Voranmeldungen befreit bist und eine Mitteilung des Finanzamts hast. Nur nötig, wenn das Programm danach fragt. |
+| `keineSondervorauszahlung` | `true`, wenn es das ganze Jahr keine Dauerfristverlängerung gab. Nur nötig, wenn das Programm danach fragt. |
+| `abgeben` | nur Kleinunternehmer: `true`, wenn das Finanzamt die Erklärung verlangt oder du sie freiwillig abgibst |
 
 ## Jede Buchung
 
@@ -114,7 +138,7 @@ Wird eine Rechnung in mehreren Teilen bezahlt, lege **je Zahlung eine Buchung** 
 - Der offene Rest ist eine eigene Buchung mit `"zahlungsdatum": null`.
 - Alle Teile zusammen müssen den Rechnungsbetrag ergeben. Weicht die Summe der Steuer um einen Cent ab, trag beim letzten Teil `netto` und `steuer` als Rest ein.
 
-**Geld in einem früheren Jahr als die Leistung:** Bist du dazwischen Kleinunternehmer geworden oder nicht mehr, gehört die Buchung in die Dateien beider Jahre. Für die Umsatzsteuer zählt der Tag der Leistung ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 19.7). In der Datei für das Jahr der Leistung fragt das Programm deshalb nach `zahlungAlsKleinunternehmer`. Nach einem Wechsel bricht die Voranmeldung für den Zeitraum der Leistung ab, die EÜR nicht.
+**Geld in einem früheren Jahr als die Leistung:** Bist du dazwischen Kleinunternehmer geworden oder nicht mehr, gehört die Buchung in die Dateien beider Jahre. Für die Umsatzsteuer zählt der Tag der Leistung ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 19.7). In der Datei für das Jahr der Leistung fragt das Programm deshalb nach `zahlungAlsKleinunternehmer`. Nach einem Wechsel brechen die Voranmeldung für den Zeitraum der Leistung und die Jahreserklärung ab, die EÜR nicht.
 
 Beispiel: Rechnung über 1.190,00 €, davon 500,00 € im März und 690,00 € im April bezahlt:
 
@@ -156,6 +180,12 @@ Fehlt die Angabe und hängt der Zeitraum davon ab, fragt das Programm danach.
 | `steuerfrei-ohne-vorsteuer` | z. B. Heilbehandlung, bestimmter Unterricht |
 | `13b-kunde-schuldet` | der Kunde in Deutschland schuldet die Steuer, z. B. Bauleistung an einen Bauunternehmer |
 | `kein-umsatz` | Einnahme ohne Gegenleistung, z. B. Zuschuss. Zählt nur in der EÜR. |
+
+**Steuerfreie Umsätze** brauchen für die Jahreserklärung zusätzlich `vorschrift`, den Grund der Befreiung. Davon hängt die Zeile ab. Die Voranmeldung rechnet auch ohne.
+
+- `steuerfrei-mit-vorsteuer`: `ausfuhr`, `lohnveredelung` (Bearbeitung von Waren für die Ausfuhr), `nato`, `eu-verordnung` oder die Nummer, z. B. `§ 4 Nr. 3`. Alle Nummern: 2, 3, 4, 4b, 4c, 5, 6, 7, 8 a bis g, 10, 11
+- `steuerfrei-ohne-vorsteuer`: die Nummer, z. B. `§ 4 Nr. 12` (Vermietung), `§ 4 Nr. 14` (Heilbehandlung), `§ 4 Nr. 21` (Unterricht). Alle Nummern: 8 a bis i, 9 a, 9 b, 10, 11, 11b, 12 bis 29 mit 15a, 15b, 15c und 18a
+- Bei § 4 Nr. 8 a bis h, 9 a und 10 dazu `hilfsumsatz`: `true` für ein Nebengeschäft, `false`, wenn es dein eigentliches Geschäft ist
 
 ### Steuerfälle bei Ausgaben und Anlagen
 
@@ -223,7 +253,7 @@ Trag bei der Firma einmal `umsatzsteuerSeit` ein. Daraus leitet das Programm den
 | Fall | Voranmeldung |
 | --- | --- |
 | Leistung als Kleinunternehmer, Rechnung danach | keine Vorsteuer, die Umsatzsteuer gehört zu den Kosten |
-| Bezahlt als Kleinunternehmer, Leistung danach | keine Vorsteuer. Über 1.000 € kommt ein Hinweis auf § 15a UStG, über 6.000 € bricht der Zeitraum der Leistung ab. |
+| Bezahlt als Kleinunternehmer, Leistung danach | keine Vorsteuer. Kam auch die Rechnung erst nach dem Wechsel, sagt ein Hinweis, dass das nicht eindeutig geregelt ist. Über 1.000 € kommt ein Hinweis auf § 15a UStG, über 6.000 € bricht der Zeitraum der Leistung ab. Die Jahreserklärung bricht schon über 1.000 € ab. |
 | Bezahlt mit normaler Besteuerung, Leistung als Kleinunternehmer, Rechnung erst nach dem nächsten Wechsel | keine Vorsteuer. Vor der Leistung fehlte die Rechnung, deshalb zählt der Tag der Leistung. |
 | Bezahlt als Kleinunternehmer, Leistung mit normaler Besteuerung, Rechnung erst wieder als Kleinunternehmer | bricht ab, das ist nicht eindeutig geregelt |
 | § 13b-Steuer, Leistung als Kleinunternehmer, Rechnung danach | die Steuer ist zu zahlen, Vorsteuer gibt es nicht |
@@ -232,7 +262,9 @@ Trag bei der Firma einmal `umsatzsteuerSeit` ein. Daraus leitet das Programm den
 
 Es bricht nur der betroffene Zeitraum ab.
 
-Die Grenzen von 1.000 € und 6.000 € gelten je Lieferung oder Leistung ([§ 44 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__44.html)). Welche Zahlungen zusammengehören, weiß das Programm nicht. Für den Hinweis zählt es deshalb alle vor dem Wechsel bezahlten Ausgaben mit demselben `leistungsdatum` zusammen. Ob es eine Lieferung ist, entscheidest du. Eine Restzahlung nach dem Wechsel zählt das Programm nicht mit, für die Grenzen gehört sie aber dazu: Bei 900 € Vorsteuer in der Anzahlung und 900 € in der Restzahlung sind es 1.800 €, auch wenn kein Hinweis kommt. Abgebrochen wird nur bei mehr als 6.000 € in einer Buchung. Kommen mehrere Zahlungen für dieselbe Lieferung zusammen über 6.000 €, gehört die Berichtigung trotzdem schon in die Voranmeldung.
+Die Grenzen von 1.000 € und 6.000 € gelten je Lieferung oder Leistung ([§ 44 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__44.html)). Welche Zahlungen zusammengehören, weiß das Programm nicht. Für den Hinweis zählt es deshalb alle vor dem Wechsel bezahlten Ausgaben mit demselben `leistungsdatum` zusammen. Ob es eine Lieferung ist, entscheidest du. Eine Restzahlung nach dem Wechsel zählt das Programm nicht mit, für die Grenzen gehört sie aber dazu: Bei 900 € Vorsteuer in der Anzahlung und 900 € in der Restzahlung sind es 1.800 €, auch wenn kein Hinweis kommt. Die Voranmeldung bricht nur bei mehr als 6.000 € in einer Buchung ab, die Jahreserklärung bei mehr als 1.000 €. Kommen mehrere Zahlungen für dieselbe Lieferung zusammen über 6.000 €, gehört die Berichtigung trotzdem schon in die Voranmeldung.
+
+**Ware und Material für die Jahreserklärung:** Gekauft oder angezahlt, als du anders besteuert wurdest als jetzt, und erst dieses Jahr geliefert, verkauft oder verbraucht? Bei mehr als 1.000 € Umsatzsteuer je Gegenstand ist die Vorsteuer in diesem Jahr zu berichtigen ([§ 15a Abs. 2 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15a.html), [§ 44 Abs. 1 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__44.html)). Das Programm sieht nicht, wann du etwas verbrauchst. Deshalb fragt `vorsteuerberichtigung` danach, und bei Ja bricht die Jahreserklärung ab.
 
 **Anlagegüter:**
 
@@ -245,7 +277,7 @@ Standen beim Kauf mehr als 1.000 € Umsatzsteuer auf der Rechnung, kann nach de
 
 Hast du vor dem Wechsel verkauft und das Geld erst danach bekommen, zählt für die Umsatzsteuer der Tag des Verkaufs. Trag den Steuerfall von damals ein.
 
-Kam das Geld in einem früheren Jahr als der Verkauf, fragt das Programm nach `zahlungAlsKleinunternehmer`. Lag dazwischen ein Wechsel, bricht die Voranmeldung für den Zeitraum des Verkaufs ab, in der Datei des Vorjahres die für den Zeitraum der Zahlung. Die EÜR rechnet. Der Grund: Der Verkauf richtet sich nach dem neuen Stand, die Zahlung wurde aber nach dem alten behandelt ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 19.7).
+Kam das Geld in einem früheren Jahr als der Verkauf, fragt das Programm nach `zahlungAlsKleinunternehmer`. Lag dazwischen ein Wechsel, bricht die Voranmeldung für den Zeitraum des Verkaufs ab, in der Datei des Vorjahres die für den Zeitraum der Zahlung. Auch die Jahreserklärung bricht ab. Die EÜR rechnet. Der Grund: Der Verkauf richtet sich nach dem neuen Stand, die Zahlung wurde aber nach dem alten behandelt ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 19.7).
 
 ## Verkauft, entnommen, kaputt: `abgang`
 
@@ -267,6 +299,7 @@ Die Buchung des Kaufs bleibt, wie sie ist. `abgang` kommt dazu:
 | `zahlungsdatum` | Verkauf: Tag, an dem das Geld kam, oder `null` |
 | `zahlungAlsKleinunternehmer` | Verkauf: nur wenn das Geld in einem früheren Jahr kam als der Verkauf. Warst du am Tag der Zahlung Kleinunternehmer? `true` oder `false`. |
 | `rechnungsdatum` | Verkauf: nur bei `eu-lieferung` nötig, für Voranmeldung und Zusammenfassende Meldung |
+| `vorschrift` | Verkauf mit `steuerfrei-mit-vorsteuer`: warum er steuerfrei ist, wie bei Einnahmen. Nur für die Jahreserklärung nötig. |
 | `keineVorsteuerWeil` | Verkauf und Entnahme bei `vorsteuerabzug`: `false`, nur wenn das Programm danach fragt. `rechnung`: Die Kaufrechnung reichte nicht. `andere-gruende`: z. B. steuerfreie Umsätze. Beim Verkauf bricht es dann ab (§ 15a UStG). Warst du beim Kauf Kleinunternehmer, passt stattdessen `kaufAlsKleinunternehmer`: `true`. |
 | `teilwert` | Entnahme: Was ist das Gut an diesem Tag für den Betrieb wert? Durftest du beim Kauf Vorsteuer abziehen, ohne Umsatzsteuer. |
 | `einkaufspreis` | Entnahme: Was würde ein gleiches, gleich altes Gut an diesem Tag im Einkauf kosten, mit Nebenkosten wie Versand, ohne Umsatzsteuer? Nur nötig, wenn du beim Kauf Vorsteuer abziehen durftest. |

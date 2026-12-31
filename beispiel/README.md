@@ -15,6 +15,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern |
 | `anteilstausch-2026.json` | Gründerin bringt 70 % ihrer GmbH zum Buchwert in ihre Holding ein, dazu drei geplante Schritte |
+| `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -67,6 +68,13 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - 3. Quartal: 3.500 € × 19 % = 665,00 €. Vorsteuer 114,00 + 17,08 + 11,40 + 45,60 = 188,08 €. Zu zahlen: **476,92 €**.
 
 **Fotostudio, EÜR 2026 bis September:** Einnahmen 11.000,00 netto + 1.994,00 Umsatzsteuer + 77,00 Erstattung = 13.071,00 €. Ausgaben: Miete 1.800,00, EDV 240,00, Bahn 70,00, Druckerei 320,00, Speicherkarten 89,90, Bewirtung 70 % von 60 = 42,00, Kamera 2.100 / 7 × 10/12 = 250,00, Stativ (GWG) 240,00, Vorsteuer 880,78, Umsatzsteuer 713,30, Homeoffice 40 × 6 = 240,00, zusammen 4.885,98 €. Gewinn: **8.185,02 €**
+
+**Umsatzsteuer-Jahreserklärung 2026:** Umsätze 2.500,60 + 3.000,60 + 1.800,60 + 2.200,60 €, Vorsteuer 95 € je Quartal.
+
+- **Gemeldet:** volle Euro × 19 % − 95 € ergibt 380 + 475 + 247 + 323 = 1.425,00 € Vorauszahlungssoll.
+- **Jahr:** 9.502,40 € zählen als 9.502 €, davon 19 % = 1.805,38 €. Vorsteuer 4 × 95 € und die vergessene Rechnung aus dem Mai mit 38 € = 418,00 €. Jahressteuer 1.387,38 €.
+- **Rest:** 1.387,38 − 1.425,00 = **−37,62 €** Erstattung. Davon −38,00 € durch die Rechnung und 0,38 € durch das Runden.
+- **Frist:** 31.07.2027 ist ein Samstag, also Montag, 02.08.2027.
 
 **Tonstudio 2027:** Umsatzsteuer 2026 14.300 €, das ist mehr als 9.000 €: Meldung je Monat.
 

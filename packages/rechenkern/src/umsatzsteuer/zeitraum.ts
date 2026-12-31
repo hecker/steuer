@@ -1,4 +1,5 @@
-import { type Tag, jahrVon, keinWerktag, monatVon, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
+import type { Firma } from "../buchungen/format.ts";
+import { type Tag, frueherer, jahrVon, keinWerktag, monatVon, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 
@@ -46,6 +47,26 @@ export function zeitraeumeImJahr(jahr: number, rhythmus: Zeitraum["rhythmus"]): 
   return rhythmus === "quartal"
     ? [1, 2, 3, 4].map((q) => leseZeitraum(`${jahr}-Q${q}`))
     : Array.from({ length: 12 }, (_, i) => leseZeitraum(tag(jahr, i + 1, 1).slice(0, 7)));
+}
+
+/** Letzter Voranmeldungszeitraum des Jahres. Endet die Tätigkeit vorher, ist es der mit ihrem letzten Tag (§ 48 Abs. 4 UStDV). */
+function istLetzter(z: Zeitraum, ende: Tag | null): boolean {
+  return ende !== null && jahrVon(ende) === z.jahr ? z.von <= ende && z.bis >= ende : monatVon(z.bis) === 12;
+}
+
+/** Gilt die Dauerfristverlängerung für den Zeitraum, der an diesem Tag endet? */
+export function istVerlaengert(firma: Firma, bis: Tag): boolean {
+  return firma.dauerfristverlaengerung && (!firma.dauerfristverlaengerungBis || bis.slice(0, 7) <= firma.dauerfristverlaengerungBis);
+}
+
+/**
+ * Letzter Zeitraum mit Dauerfristverlängerung. Hier geht die Sondervorauszahlung ab (§ 48 Abs. 4 UStDV),
+ * auch bei Ende der Tätigkeit, Verzicht oder Widerruf im Jahr (UStAE Abschnitt 18.4 Abs. 5 Satz 4 und 5).
+ */
+export function istAbzugszeitraum(z: Zeitraum, firma: Firma): boolean {
+  const bis = firma.dauerfristverlaengerungBis ? monatsende(`${firma.dauerfristverlaengerungBis}-01`) : null;
+  const ende = firma.ende ?? null;
+  return istLetzter(z, bis && ende ? frueherer(bis, ende) : bis ?? ende);
 }
 
 export interface Frist {

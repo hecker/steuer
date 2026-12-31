@@ -1,0 +1,39 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {
+    "name": "Tonstudio Beispiel (erfunden)",
+    "rechtsform": "freiberufler",
+    "umsatzsteuer": "soll",
+    "voranmeldung": "quartal",
+    "gruendung": "2021-03-01"
+  },
+  "umsatzsteuerjahr": {
+    "voranmeldungen": {
+      "2026-Q1": {"betrag": "380,00", "abgegeben": "2026-04-08", "kennzahlen": {"81": "2500", "66": "95,00"}},
+      "2026-Q2": {"betrag": "475,00", "abgegeben": "2026-07-09", "kennzahlen": {"81": "3000", "66": "95,00"}},
+      "2026-Q3": {"betrag": "247,00", "abgegeben": "2026-10-07", "kennzahlen": {"81": "1800", "66": "95,00"}},
+      "2026-Q4": {"betrag": "323,00", "abgegeben": "2027-01-08", "kennzahlen": {"81": "2200", "66": "95,00"}}
+    },
+    "trifftZu": {
+      "einfuhr": false,
+      "vorsteuerberichtigung": false,
+      "entnahmen": false,
+      "wechsel": false,
+      "geschaeftsveraeusserung": false,
+      "steuerausweis": false,
+      "sonderregelungen": false
+    }
+  },
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Aufnahme Hörbuch", "steuerfall": "regel-19", "netto": "2500,60", "steuer": "475,11", "rechnungsdatum": "2026-02-20", "leistungsdatum": "2026-02-18", "zahlungsdatum": "2026-03-05"},
+    {"id": "e02", "art": "einnahme", "text": "Musik für Werbefilm", "steuerfall": "regel-19", "netto": "3000,60", "steuer": "570,11", "rechnungsdatum": "2026-06-10", "leistungsdatum": "2026-06-08", "zahlungsdatum": "2026-06-24"},
+    {"id": "e03", "art": "einnahme", "text": "Schnitt Podcast", "steuerfall": "regel-19", "netto": "1800,60", "steuer": "342,11", "rechnungsdatum": "2026-09-01", "leistungsdatum": "2026-08-31", "zahlungsdatum": "2026-09-15"},
+    {"id": "e04", "art": "einnahme", "text": "Abmischung Album", "steuerfall": "regel-19", "netto": "2200,60", "steuer": "418,11", "rechnungsdatum": "2026-11-12", "leistungsdatum": "2026-11-11", "zahlungsdatum": "2026-11-30"},
+    {"id": "a01", "art": "ausgabe", "text": "Studiomiete 1. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "500,00", "steuer": "95,00", "rechnungsdatum": "2026-01-05", "leistungsdatum": "2026-01-05", "zahlungsdatum": "2026-01-07"},
+    {"id": "a02", "art": "ausgabe", "text": "Studiomiete 2. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "500,00", "steuer": "95,00", "rechnungsdatum": "2026-04-07", "leistungsdatum": "2026-04-07", "zahlungsdatum": "2026-04-09"},
+    {"id": "a03", "art": "ausgabe", "text": "Studiomiete 3. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "500,00", "steuer": "95,00", "rechnungsdatum": "2026-07-06", "leistungsdatum": "2026-07-06", "zahlungsdatum": "2026-07-08"},
+    {"id": "a04", "art": "ausgabe", "text": "Studiomiete 4. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "500,00", "steuer": "95,00", "rechnungsdatum": "2026-10-05", "leistungsdatum": "2026-10-05", "zahlungsdatum": "2026-10-07"},
+    {"id": "a05", "art": "ausgabe", "text": "Kabel, Rechnung erst im Herbst gefunden", "kategorie": "arbeitsmittel", "steuerfall": "inland-19", "netto": "200,00", "steuer": "38,00", "rechnungsdatum": "2026-05-12", "leistungsdatum": "2026-05-12", "zahlungsdatum": "2026-05-12"}
+  ]
+}

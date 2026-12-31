@@ -96,7 +96,7 @@ test("Widerspruch beim Meldezeitraum steht auf Startseite, Übersicht, Umsatzste
     for (const weg of ["/", "/datei", "/umsatzsteuer", "/offen"]) {
       const { text } = await app.seite(weg === "/" ? weg : `${weg}?datei=buchungen-2027.json`);
       assert.match(text, muster, `${voranmeldung} ${weg}`);
-      assert.doesNotMatch(text, /Gerade steht nichts an|Die Jahreserklärung erstellt/, `${voranmeldung} ${weg}`);
+      assert.doesNotMatch(text, /Gerade steht nichts an|Die Jahreserklärung rechnet/, `${voranmeldung} ${weg}`);
     }
   }
   const o = neuerOrdner();

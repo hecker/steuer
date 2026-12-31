@@ -7,6 +7,7 @@ Die Zeitpunkte zeigen, wann die Unterlagen bisher da waren. Sie können sich än
 ## Im Dezember davor
 
 - [ ] **Vordruck der Voranmeldung.** Quelle: Schreiben des Bundesfinanzministeriums (BMF) mit den Mustern USt 1 A und USt 1 E. Bisher vom 09.12.2024 für 2025 und vom 29.12.2025 für 2026. Jede Zeile und Kennzahl einzeln vergleichen.
+- [ ] **Vordruck der Umsatzsteuer-Jahreserklärung.** Quelle: BMF-Schreiben mit den Mustern USt 2 A und USt 2 E. Bisher vom 29.12.2025 für 2026 und vom 18.12.2026 für 2027. Jede Zeile und Kennzahl einzeln vergleichen.
 - [ ] **Gesetze zum 1. Januar.** Quelle: [Bundesgesetzblatt](https://www.recht.bund.de). Welche Steuersätze, Grenzen und Fristen ändern sich?
 
 ## Im Januar
