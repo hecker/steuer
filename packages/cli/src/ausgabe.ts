@@ -110,7 +110,7 @@ export function zmText(z: ZusammenfassendeMeldung): string {
       "", "Abgleich mit der Voranmeldung, ganzes Quartal, Buchung für Buchung",
       ...tabelle(
         ["Voranmeldung für", "Kz", "Meldung", "Voranmeldung", "dort eingetragen", ""],
-        z.abgleich.map((a) => [a.voranmeldung, a.kennzahl, alsText(a.meldungCent), alsText(a.voranmeldungCent), alsText(a.eingetragenCent), a.stimmt ? "stimmt" : `WEICHT AB: ${a.abweichend.join(", ")}`]),
+        z.abgleich.map((a) => [a.voranmeldung, a.kennzahl, alsText(a.meldungCent), a.voranmeldungCent === null ? "offen" : alsText(a.voranmeldungCent), a.eingetragenCent === null ? "offen" : alsText(a.eingetragenCent), a.stimmt === null ? "offen, siehe Hinweise" : a.stimmt ? "stimmt" : `WEICHT AB: ${a.abweichend.join(", ")}`]),
         [1, 2, 3, 4],
       ),
     ]),

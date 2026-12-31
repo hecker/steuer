@@ -132,6 +132,32 @@ test("Gutschrift zu Waren: Tag der Änderung, bei bezahlter Rechnung Tag der Rü
   assert.match(offen.hinweise.join(), /noch nicht zurückgezahlt[^:]*: „b1“/);
 });
 
+test("Rückzahlung vor der Änderung: gleiche Rückfrage wie in der Voranmeldung", () => {
+  const b = (aenderung: string, zahlung: string, rest: Felder = {}) => [ware("2026-02-10", "10000,00"), ware(aenderung, "-1000,00", A, { korrektur: true, rechnungBezahlt: true, rechnungsdatum: "2026-07-03", zahlungsdatum: zahlung, ...rest })];
+  const FRAGE = /Wann floss das Geld zurück\?[\s\S]*„b2“/;
+  // Änderung 25.06., eingetragen ist der 10.03.: Ab Q1 kann der richtige Tag überall liegen.
+  for (const q of ["2026-Q1", "2026-Q2", "2026-Q3", "2026-Q4"]) bricht(() => zm(q, b("2026-06-25", "2026-03-10"), VORJAHR), FRAGE);
+  assert.deepEqual(kurz(zm("2026-Q1", b("2026-06-25", "2026-05-10"), VORJAHR))[0]?.[2], [A, "", 1_000_000]);
+  assert.equal(zm("2026-Q2", b("2026-06-25", "2026-03-10", { rechnungBezahlt: false }), VORJAHR).meldungen[0]?.summeCent, -100_000);
+  // Mai und Juni stehen in derselben Quartalsmeldung, bei monatlicher Meldung in zwei. Dann auch in Q3 fragen.
+  assert.equal(zm("2026-Q2", b("2026-06-25", "2026-05-10"), VORJAHR).meldungen[0]?.summeCent, -100_000);
+  const monatlich = { ...VORJAHR, warenMonatlich: { seit: "2026-01" } };
+  for (const q of ["2026-Q2", "2026-Q3"]) bricht(() => zm(q, b("2026-06-25", "2026-05-10"), monatlich), FRAGE);
+  // Leistungen genauso
+  bricht(() => zm("2026-Q2", [leistung("2026-05-10", "500,00"), leistung("2026-06-25", "-100,00", A, { korrektur: true, rechnungBezahlt: true, zahlungsdatum: "2026-03-10" })]), FRAGE);
+});
+
+test("Bricht die Voranmeldung eines Monats ab, ist der Abgleich dort offen", () => {
+  // Quartalsmeldung 10.000 − 1.000 = 9.000 stimmt. Ob der Nachlass in den Mai oder Juni gehört, ist für die Voranmeldung offen.
+  const b = (rest: Felder) => [ware("2026-04-10", "10000,00"), ware("2026-05-25", "-1000,00", A, { korrektur: true, zahlungsdatum: "2026-06-10", ...rest })];
+  const je = (rest: Felder) => zm("2026-Q2", b(rest), VORJAHR, { ...IST, voranmeldung: "monat" });
+  const z = je({});
+  assert.equal(z.meldungen[0]?.summeCent, 900_000);
+  assert.deepEqual(z.abgleich.map((a) => [a.voranmeldung, a.meldungCent, a.voranmeldungCent, a.eingetragenCent, a.stimmt]), [["April 2026", 1_000_000, 1_000_000, 1_000_000, true], ["Mai 2026", -100_000, null, null, null]]);
+  assert.match(z.hinweise.join("\n"), /Offen: Die Voranmeldung für Mai 2026, Juni 2026 bricht ab[\s\S]*„rechnungBezahlt“/);
+  assert.deepEqual(je({ rechnungBezahlt: false }).abgleich.map((a) => a.stimmt), [true, true]);
+});
+
 test("Abgleich je Voranmeldung und Buchung, auch wenn sich Fehler aufheben", () => {
   const umsatz = (id: string, datum: string, betrag: number): Umsatz => ({ id, ustId: A, art: "ware", betrag, datum, leistungsdatum: datum, rechnungVorher: false });
   const vorgang = (id: string, datum: string, betrag: number) => ({ id, kennzahl: "41", betrag, datum });
@@ -370,7 +396,7 @@ test("Alle Kombinationen mit Gutschrift: nie still falsch, gefragt wird nur bei 
   const G = 50_000;
   type Umsatzliste = readonly (readonly [monat: number, euro: number])[];
   /** Zweite Fassung der Regel: Meldungen eines Quartals als [letzter Monat, Summe] */
-  const soll = (u: Umsatzliste, q: number): string => {
+  const teile = (u: Umsatzliste, q: number): { enden: number[]; eigene: Umsatzliste } => {
     const imQuartal = (n: number) => u.filter(([m]) => Math.ceil(m / 3) === n);
     const summe = (l: Umsatzliste) => l.reduce((a, [, e]) => a + e, 0);
     const vorher = Array.from({ length: q - 1 }, (_, i) => summe(imQuartal(i + 1))).some((x) => x > G);
@@ -379,14 +405,19 @@ test("Alle Kombinationen mit Gutschrift: nie still falsch, gefragt wird nur bei 
     // Im laufenden Quartal zählt jeder Zwischenstand. Im selben Monat kommt die Gutschrift (20.) nach den Waren (10.).
     const erster = vorher ? m1 : [m1, m2, m3].find((m) => summe(eigene.filter(([x, e]) => x < m || (x === m && e > 0))) > G);
     const enden = erster === m1 ? [m1, m2, m3] : erster === m2 ? [m2, m3] : [m3];
+    return { enden, eigene };
+  };
+  const soll = (u: Umsatzliste, q: number): string => {
+    const { enden, eigene } = teile(u, q);
     return JSON.stringify(enden.flatMap((ende, i) => {
       const teil = eigene.filter(([m]) => m <= ende && m > (enden[i - 1] ?? 0));
-      return teil.length > 0 ? [[ende, summe(teil)]] : [];
+      return teil.length > 0 ? [[ende, teil.reduce((a, [, e]) => a + e, 0)]] : [];
     }));
   };
   const am10 = (m: number) => `2026-0${m}-10`;
   const am20 = (m: number) => `2026-0${m}-20`;
-  let gerechnet = 0, gefragt = 0, unnoetig = 0;
+  const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September"];
+  let gerechnet = 0, gefragt = 0, unnoetig = 0, offen = 0;
   for (const w1 of [1, 4, 5, 6]) for (const e1 of [30_000, 60_000]) for (const w2 of [2, 4, 6, 8]) for (const e2 of [10, 25_000])
     for (const aenderung of [2, 4, 5, 6, 7]) for (const zahlung of [2, 5, 6, 8, null]) for (const bezahlt of [undefined, true, false]) for (const voranmeldung of ["monat", "quartal"]) {
       const waren = [[w1, e1], [w2, e2]] as const;
@@ -397,11 +428,22 @@ test("Alle Kombinationen mit Gutschrift: nie still falsch, gefragt wird nur bei 
       for (const q of [1, 2, 3]) {
         const ort = JSON.stringify([waren, aenderung, zahlung, bezahlt, voranmeldung, q]);
         const erwartet = new Set(moeglich.map((m) => soll(liste(m), q)));
+        // Laut Angabe vor der Änderung zurückgezahlt: gefragt wird ab dem Quartal der Zahlung, wenn beide Tage in verschiedene Meldungen führen.
+        const [qa, qz] = [aenderung, zahlung ?? 99].map((m) => Math.ceil(m / 3)) as [number, number];
+        const zuFrueh = bezahlt === true && zahlung !== null && zahlung < aenderung;
+        const muss = zuFrueh && qz <= q && (qa !== qz || (qz < q ? teile(liste(zahlung), q).enden.length > 1 : soll(liste(zahlung), q) !== soll(liste(aenderung), q)));
         const rechne = () => zm(`2026-Q${q}`, b, VORJAHR, { ...IST, voranmeldung });
         let z: ZusammenfassendeMeldung;
         try {
           z = rechne();
         } catch {
+          if (zuFrueh) {
+            bricht(rechne, /Wann floss das Geld zurück/);
+            assert.ok(muss || qz === q, ort);
+            if (!muss) unnoetig++;
+            gefragt++;
+            continue;
+          }
           bricht(rechne, /„rechnungBezahlt“/);
           assert.ok(new Set(moeglich).size > 1, ort);
           if (erwartet.size === 1) unnoetig++;
@@ -409,10 +451,17 @@ test("Alle Kombinationen mit Gutschrift: nie still falsch, gefragt wird nur bei 
           continue;
         }
         assert.equal(erwartet.size, 1, ort);
+        assert.ok(!muss, ort);
         assert.equal(JSON.stringify(z.meldungen.filter((m) => m.noetig).map((m) => [Number(m.bis.slice(5, 7)), m.summeCent / 100])), [...erwartet][0], ort);
-        assert.ok(z.abgleich.every((a) => a.stimmt), ort);
+        // Offen genau dort, wo die Voranmeldung selbst fragt
+        for (const a of z.abgleich) {
+          const m = MONATE.indexOf(a.voranmeldung.split(" ")[0] ?? "") + 1;
+          const fragt = m > 0 && ((bezahlt === undefined && (m === aenderung) !== (m === zahlung)) || (zuFrueh && m >= (zahlung ?? 99)));
+          assert.equal(a.stimmt, fragt ? null : true, ort);
+          if (fragt) offen++;
+        }
         gerechnet++;
       }
     }
-  assert.ok(gerechnet > 15_000 && gefragt > 2000 && unnoetig < gefragt / 10, `${gerechnet} ${gefragt} ${unnoetig}`);
+  assert.ok(gerechnet > 15_000 && gefragt > 2000 && unnoetig < gefragt / 10 && offen > 100, `${gerechnet} ${gefragt} ${unnoetig} ${offen}`);
 });

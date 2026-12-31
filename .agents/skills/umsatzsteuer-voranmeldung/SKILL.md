@@ -123,7 +123,7 @@ pnpm steuern zm ~/Steuern/2026/buchungen-2026.json --zeitraum 2026-Q1
 - Nenn zuerst die Frist. Sie ist eine andere als bei der Voranmeldung, und eine Dauerfristverlängerung gilt hier nicht.
 - Bei Waren fragt das Programm nach dem Vorjahr. Lass dir die Summen je Quartal geben und trag sie in `zusammenfassendeMeldung` ein, siehe `docs/buchungsdatei.md`. Schätz nichts.
 - Frag, ob Waren freiwillig je Monat gemeldet werden, ob es Dreiecksgeschäfte oder ein Lager im EU-Ausland gibt und ob Dienstleistungen im Land des Kunden steuerfrei sind.
-- Steht beim Abgleich „WEICHT AB“, nicht senden, sondern den Fehler melden, siehe `AGENTS.md`. Gib alles weiter, was mit „Offen“ oder „Bitte klären“ beginnt. Steht unter „Eintragen“ „offen“, runde nicht selbst.
+- Steht beim Abgleich „WEICHT AB“, nicht senden, sondern den Fehler melden, siehe `AGENTS.md`. Steht dort „offen“, bricht die Voranmeldung für diesen Zeitraum ab: Klär zuerst die Frage in den Hinweisen. Gib alles weiter, was mit „Offen“ oder „Bitte klären“ beginnt. Steht unter „Eintragen“ „offen“, runde nicht selbst.
 - Ob die USt-IdNrn. gültig sind, prüft der Mensch beim [Bundeszentralamt](https://www.bzst.de/DE/Unternehmen/Umsatzsteuer/ZusammenfassendeMeldung/zusammenfassendemeldung_node.html).
 - Das Formular „Zusammenfassende Meldung“ gibt es in „Mein ELSTER“. Je Zeile USt-IdNr., Betrag und Art übernehmen. Absenden tut der Mensch.
 
