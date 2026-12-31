@@ -56,7 +56,23 @@ function erwartet(pfad: string): Felder {
     if (b.zahlungsdatum === null) felder.set(`offen.${b.id}`, cent(b.netto) + cent(b.steuer ?? "0,00"));
     if (b.art === "umsatzsteuer") felder.set(`gebucht.${b.fuer}`, (felder.get(`gebucht.${b.fuer}`) ?? 0) + (b.richtung === "gezahlt" ? 1 : -1) * cent(b.betrag));
   }
+  verlauf(felder, e, roh);
   return felder;
+}
+
+/** Monate aus der Ausgabe von „euer“ und den Tagen in der Datei, unabhängig vom Rechenkern nachgezählt */
+function verlauf(felder: Felder, e: { einnahmen: Position[]; ausgaben: Position[]; summeEinnahmen: Position; summeAusgaben: Position }, roh: { jahr: number; buchungen: Record<string, string>[] }): void {
+  for (const [name, liste, gesamt] of [["einnahmenCent", e.einnahmen, e.summeEinnahmen], ["ausgabenCent", e.ausgaben, e.summeAusgaben]] as const) {
+    const monate = Array.from({ length: 12 }, () => 0);
+    for (const p of liste) for (const a of p.anteile) {
+      const b = roh.buchungen.find((x) => x["id"] === a.id) ?? {};
+      const tag = b["art"] !== "anlage" || p.schluessel === "vorsteuer" ? b["zahlungsdatum"] : p.schluessel === "gwg" ? b["leistungsdatum"] : undefined;
+      if (tag?.startsWith(`${roh.jahr}-`)) monate[Number(tag.slice(5, 7)) - 1]! += a.betragCent;
+    }
+    let bis = 0;
+    monate.forEach((m, i) => { bis += m; felder.set(`verlauf.${i + 1}.${name}`, m).set(`bis.${i + 1}.${name}`, bis); });
+    felder.set(`verlauf.ohneMonat.${name}`, gesamt.betragCent - bis);
+  }
 }
 
 /** "1.234,56 €", "-1234,56" oder "3500" (volle Euro) in Cent */
@@ -66,24 +82,32 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
   const app = await starte(t, BEISPIELE);
   const seiten = await alleSeiten(app);
   const soll = new Map<string, Felder>();
-  let verglichen = 0;
+  let verglichen = 0, kopierbar = 0;
   for (const [pfad, text] of seiten) {
     const datei = new URL(pfad, "http://x").searchParams.get("datei");
     // Der Browser zeigt nur, was in <data> steht. Außerhalb darf kein Betrag stehen, außer in Texten aus dem Rechenkern und den Dateien.
-    const ohne = text.replace(/<data [^>]*>[^<]*<\/data>/g, "").replace(/<(div|span) data-fremd>[\s\S]*?<\/\1>/g, "").replace(/<(a|p) [^>]*data-fremd>[\s\S]*?<\/\1>/g, "");
+    const ohne = text.replace(/<span class="wert">.*?<\/span><input [^>]*><\/span>|<input [^>]*>/g, "").replace(/<data [^>]*>[^<]*<\/data>/g, "").replace(/<(div|span) data-fremd>[\s\S]*?<\/\1>/g, "").replace(/<(a|p) [^>]*data-fremd>[\s\S]*?<\/\1>/g, "");
     assert.doesNotMatch(ohne, /€|\d,\d\d/, pfad);
     if (datei === null) continue;
     const felder = soll.get(datei) ?? erwartet(datei);
     soll.set(datei, felder);
+    if (datei === "atelier-2026.json" && !felder.has("vorjahr.euer.gewinnCent")) for (const [k, w] of erwartet("atelier-2025.json")) felder.set(`vorjahr.${k}`, w);
     for (const [, wert = "", feld = "", sichtbar = ""] of text.matchAll(/<data value="([^"]*)" data-feld="([^"]*)">([^<]*)<\/data>/g)) {
       assert.ok(felder.has(feld), `${pfad}: ${feld} fehlt in der Ausgabe der Befehle`);
       assert.equal(Number(wert), felder.get(feld), `${pfad}: ${feld}`);
       assert.equal(Math.abs(alsCent(sichtbar)), Math.abs(Number(wert)), `${pfad}: ${feld} sichtbar`);
       verglichen++;
     }
+    for (const [, sichtbar = "", eingabe = "", wert = "", feld = ""] of text.matchAll(/<span class="wert"><span aria-hidden="true">([^<]*)<\/span><input readonly value="([^"]*)"[^>]* data-cent="([^"]*)" data-feld="([^"]*)">/g)) {
+      assert.equal(sichtbar, eingabe, feld);
+      assert.equal(Number(wert), felder.get(feld), `${pfad}: ${feld}`);
+      assert.equal(alsCent(eingabe), Number(wert), `${pfad}: ${feld} zum Eintippen`);
+      kopierbar++;
+    }
   }
   assert.equal(soll.size, 6);
   assert.ok(verglichen > 400, String(verglichen));
+  assert.ok(kopierbar > 40, String(kopierbar));
 });
 
 /** Von Hand gerechnet, siehe beispiel/README.md */

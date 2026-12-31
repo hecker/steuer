@@ -76,14 +76,18 @@ test("Strenge Kopfzeilen, kein Skript, nichts Fremdes auf allen Seiten", async (
   assert.match(csp, /^default-src 'none';/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.doesNotMatch(csp, /script-src|unsafe|http|\*/);
+  assert.match(csp, /form-action 'none'/);
+  // Nur die Suche hat ein Formular. Es darf nur an die App gehen.
+  assert.equal((await app.seite("/buchungen?datei=atelier-2025.json")).kopf["content-security-policy"], csp.replace("form-action 'none'", "form-action 'self'"));
   assert.equal(kopf["cache-control"], "no-store");
   assert.equal(kopf["x-content-type-options"], "nosniff");
   assert.equal(kopf["referrer-policy"], "no-referrer");
   const seiten = await alleSeiten(app);
   assert.ok(seiten.size > 60);
   for (const [pfad, text] of seiten) {
-    assert.doesNotMatch(text, /<script|<iframe|<form|<img|<object|<style| style=| on[a-z]+=/i, pfad);
+    assert.doesNotMatch(text, /<script|<iframe|<img|<object|<style| style=| on[a-z]+=/i, pfad);
     for (const [, ziel = ""] of text.matchAll(/(?:href|src)="([^"]*)"/g)) assert.match(ziel, /^(#|\.\/)/, pfad);
+    for (const [form] of text.matchAll(/<form[^>]*>/g)) assert.equal(form, '<form class="filter" action="./buchungen" method="get" role="search">', pfad);
     assert.doesNotMatch(text, /undefined|NaN|\[object|\bnull\b/, pfad);
   }
   assert.doesNotMatch(readFileSync(join(wurzel, "packages/app/src/stil.css"), "utf8"), /url\(|@import/);
@@ -210,4 +214,25 @@ test("Start über die Befehlszeile: Adresse im Terminal führt zur App", async (
   assert.equal(anmeldung.status, 303);
   const seite = await hole(port, String(anmeldung.kopf.location), { cookie: String(anmeldung.kopf["set-cookie"]).split(";")[0] ?? "" });
   assert.match(seite.text, /Fotostudio/);
+});
+
+test("Dunkler Modus: Text hebt sich in beiden Modi mindestens 4,5:1 vom Grund ab, gedruckt wird hell", () => {
+  const css = readFileSync(join(wurzel, "packages/app/src/stil.css"), "utf8");
+  const [hell, dunkel] = [...css.matchAll(/:root \{([^}]*)\}/g)].map((m) => new Map([...(m[1] ?? "").matchAll(/--([a-z]+): #([0-9a-f]{6});/g)].map((x) => [x[1] ?? "", x[2] ?? ""])));
+  assert.ok(hell && dunkel);
+  assert.deepEqual([...dunkel.keys()], [...hell.keys()]);
+  assert.match(css, /@media screen and \(prefers-color-scheme: dark\)/);
+  const helligkeit = (farbe: string): number => [0.2126, 0.7152, 0.0722].reduce((summe, anteil, i) => {
+    const x = parseInt(farbe.slice(i * 2, i * 2 + 2), 16) / 255;
+    return summe + anteil * (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+  }, 0);
+  for (const farben of [hell, dunkel]) {
+    const kontrast = (a: string, b: string): number => {
+      const [x = 0, y = 0] = [a, b].map((n) => helligkeit(farben.get(n) ?? "")).sort((p, q) => q - p);
+      return (x + 0.05) / (y + 0.05);
+    };
+    for (const text of ["text", "leise", "akzent", "warnung"]) assert.ok(kontrast(text, "grund") >= 4.5, text);
+    assert.ok(kontrast("text", "markiert") >= 4.5);
+    assert.ok(kontrast("rahmen", "grund") >= 3);
+  }
 });

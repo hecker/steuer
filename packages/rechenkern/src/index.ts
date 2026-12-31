@@ -8,6 +8,7 @@ export { type Vorgang, vorgaengeAusBuchungen } from "./umsatzsteuer/vorgaenge.ts
 export { type Frist, type Zeitraum, leseZeitraum } from "./umsatzsteuer/zeitraum.ts";
 export { type Anteil, type Position, type Voranmeldung, ausVorgaengen, berechneVoranmeldung } from "./umsatzsteuer/voranmeldung.ts";
 export * from "./ueberblick/ueberblick.ts";
+export { type EinnahmenAusgaben, type Verlauf, bisMonat, monatsverlauf } from "./ueberblick/verlauf.ts";
 export { type Anlagegut, type Euer, type EuerPosition, type GemischtEintrag, type GwgEintrag, berechneEuer } from "./euer/euer.ts";
 export { type Umfang, NIE_ENTHALTEN, umfang } from "./umfang.ts";
 export * from "./holding/format.ts";

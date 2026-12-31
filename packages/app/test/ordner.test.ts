@@ -77,5 +77,5 @@ test("Belege: Umlaute in beiden Schreibweisen, fehlende Datei, freie Angabe", ()
   }));
   const d = ladeBestand(o, "2026-10-05").dateien[0];
   assert.ok(d?.art === "betrieb");
-  assert.deepEqual([...d.belege.values()], ["gefunden", "gefunden", "nicht-gefunden", "nur-text", "fehlt", "gefunden", "gefunden", "gefunden"]);
+  assert.deepEqual([...d.belege.values()].map((x) => x.stand), ["gefunden", "gefunden", "nicht-gefunden", "nur-text", "fehlt", "gefunden", "gefunden", "gefunden"]);
 });

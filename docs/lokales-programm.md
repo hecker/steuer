@@ -49,7 +49,7 @@ Tauri gewinnt, weil nur der kleine Teil um ERiC in Rust entsteht. Regeln, Prüfu
 
 ## Was heute läuft
 
-`packages/app` ist ein kleiner Webserver nur für den eigenen Rechner. Er liest den Ordner bei jedem Aufruf neu, lässt den Rechenkern rechnen und liefert fertige Seiten ohne Skripte. Neue Abhängigkeiten gibt es keine.
+`packages/app` ist ein kleiner Webserver nur für den eigenen Rechner. Er sieht bei jedem Aufruf im Ordner nach, lässt den Rechenkern rechnen und liefert fertige Seiten ohne Skripte. Das Ergebnis bleibt im Arbeitsspeicher, bis sich die Datei oder der Tag ändert. So bleiben auch 20.000 Buchungen schnell. Neue Abhängigkeiten gibt es keine.
 
 **Warum noch keine Desktop-Hülle?** Wer die App heute nutzt, hat Node.js und das Repo schon wegen des Agenten. Eine Hülle bräuchte Rust, signierte Pakete für drei Systeme und Updates, und sie zeigt erst einen Vorteil, wenn die App Belege erfasst oder sendet. Die Seiten lassen sich später in Tauri übernehmen.
 
@@ -59,6 +59,23 @@ So ist der offene Port gesichert:
 - Zutritt hat nur, wer die Adresse aus dem Terminal öffnet. So sehen auch andere Nutzer desselben Rechners nichts.
 - Er liest nur im gewählten Ordner und folgt keinen symbolischen Links. Der Browser kann keinen Pfad vorgeben.
 - Texte aus Dateien erscheinen immer als Text. Die Seiten dürfen weder Skripte ausführen noch etwas aus dem Netz laden.
+- Ein Formular gibt es nur bei der Suche. Es darf nur an die App selbst gehen und ändert nichts.
+
+### Belege ansehen
+
+Ein Beleg kommt oft von Fremden, z. B. per E-Mail. Er wird deshalb behandelt wie eine unbekannte Datei:
+
+| Datei | Was die App tut |
+| --- | --- |
+| Text (`txt`, `csv`, `md`, `xml`, `eml`) bis 1 MB | Der Inhalt steht als Text auf der Seite. Die Datei selbst wird nie ausgeliefert. |
+| Bild (PNG, JPEG, GIF, WebP) bis 20 MB | Es zählt der Inhalt, nicht die Endung. HTML mit der Endung `.png` wird abgelehnt. |
+| PDF bis 20 MB | Erst geprüft, dann im Betrachter des Browsers in einem neuen Tab |
+| SVG, HTML und alles andere | Wird nicht gezeigt. Die App nennt den Grund und den Ort der Datei. |
+
+- **Auswahl:** Der Browser nennt einen Namen, geöffnet wird nur ein gleicher Pfad aus der eigenen Suche im Ordner. Links und versteckte Dateien stehen nicht darin. Beim Öffnen wird noch einmal geprüft, ob ein Link dazwischenliegt.
+- **Kopfzeilen:** Bild und PDF kommen mit eigener, engerer Content Security Policy (`default-src 'none'; sandbox`), festem Typ und `nosniff`.
+- **Skripte in PDFs:** Die Betrachter von Chromium und Firefox führen sie trotz dieser Kopfzeilen aus, das ist ausprobiert. Deshalb liest die App vorher selbst den Aufbau des PDFs, auch die gepackten Teile, und sucht nach Skripten, Startbefehlen und Formularen zum Senden. Passt etwas nicht genau ins Muster oder ist das PDF verschlüsselt, zeigt sie es nicht. Auch Adressen, die sich beim Öffnen von selbst aufrufen könnten, sind ein Grund zur Ablehnung.
+- **Was bleibt:** Die Prüfung ist eine Hürde, keine Garantie. Links in einem PDF gehen, aber erst nach einem Klick. Eine Sicherheitslücke im Betrachter selbst oder im Bilddecoder des Browsers kann die App nicht verhindern. Hier hilft ein aktueller Browser.
 
 ## Reihenfolge
 
