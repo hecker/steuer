@@ -161,12 +161,6 @@ a:hover {
   margin-inline: auto;
 }
 
-.wege {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-}
-
 .verweis {
   color: var(--akzent);
   text-decoration-color: currentColor;
