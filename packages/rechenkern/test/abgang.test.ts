@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
-import { berechneEuer, berechneVoranmeldung, leseBuchhaltung, offeneZahlungen, monatsverlauf, SteuernFehler } from "../src/index.ts";
+import { berechneEuer, berechneVoranmeldung, berechneZusammenfassendeMeldung, leseBuchhaltung, offeneZahlungen, monatsverlauf, SteuernFehler } from "../src/index.ts";
 import { IST, KLEIN, anlage, bricht, datei, einnahme, euer, kz, kzEuer, ustva } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
@@ -190,6 +190,33 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
     assert.equal(kz(ustva("2026-Q2", IST, [eu]))["41"], "900");
     bricht(() => ustva("2026-Q2", IST, [kamera(verkauf({ steuerfall: "eu-lieferung", steuer: undefined }))]), /USt-IdNr[\s\S]*„rechnungsdatum“ nötig/);
     assert.equal(kz(ustva("2026-Q2", IST, [kamera(verkauf({ steuerfall: "steuerfrei-mit-vorsteuer", steuer: undefined }))]))["43"], "900");
+  });
+
+  it("Verkauf ins EU-Ausland steht in der Zusammenfassenden Meldung, gleich Kennzahl 41 und 21", () => {
+    const vorjahr = Object.fromEntries([1, 2, 3, 4].map((q) => [`2025-Q${q}`, "0,00"]));
+    const zm = (zeitraum: string, b: Felder[], firma: Felder = IST) => {
+      const roh = JSON.parse(datei(2026, firma, b)) as Felder;
+      return berechneZusammenfassendeMeldung(leseBuchhaltung(JSON.stringify({ ...roh, zusammenfassendeMeldung: { warenVorjahr: vorjahr } })).buchhaltung, zeitraum);
+    };
+    const eu = (rest: Felder = {}): Felder => verkauf({ steuerfall: "eu-lieferung", steuer: undefined, ustIdKunde: "ATU12345678", rechnungsdatum: "2026-06-02", ...rest });
+    const zeilen = (z: ReturnType<typeof zm>): unknown[] => z.meldungen.flatMap((m) => m.zeilen.map((x) => [x.ustId, x.art, x.betragCent, x.buchungen]));
+    // Kamera 900 € und andere Ware 100 € an denselben Kunden: 1.000 €
+    const z = zm("2026-Q2", [kamera(eu()), einnahme("eu-lieferung", "2026-04-10", { netto: "100,00", ustIdKunde: "ATU12345678" })]);
+    assert.deepEqual(zeilen(z), [["ATU12345678", "ware", 1000_00, ["b2", "b1"].sort()]]);
+    assert.deepEqual(z.abgleich.map((a) => [a.kennzahl, a.meldungCent, a.voranmeldungCent, a.stimmt]), [["41", 1000_00, 1000_00, true]]);
+    // Software ist eine Leistung.
+    const software = zm("2026-Q2", [kamera(eu({ steuerfall: "eu-leistung" }), { gruppe: "immateriell" })]);
+    assert.deepEqual([zeilen(software), software.abgleich.map((a) => [a.kennzahl, a.stimmt])], [[["ATU12345678", "leistung", 900_00, ["b1"]]], [["21", true]]]);
+    // Das verkaufte Gut zählt für die Grenze von 50.000 € mit.
+    assert.equal(zm("2026-Q2", [kamera(eu({ netto: "50000,01" }))]).rhythmusWaren, "quartal");
+    assert.equal(zm("2026-Q2", [kamera(eu({ netto: "50000,01", datum: "2026-04-10", rechnungsdatum: "2026-04-10" }))]).rhythmusWaren, "monat");
+    assert.deepEqual(zeilen(zm("2026-Q2", [kamera(verkauf()), kamera(weg("verschrottung"))])), []);
+    // Verkauf im Dezember 2025, Rechnung im Januar 2026: beides zählt 2026 (§ 18a Abs. 8, § 18b UStG).
+    const spaet = kamera(eu({ datum: "2025-12-20", zahlungsdatum: "2025-12-20", rechnungsdatum: "2026-01-05" }));
+    assert.deepEqual([zeilen(zm("2026-Q1", [spaet])).length, kz(ustva("2026-Q1", IST, [spaet]))["41"]], [1, "900"]);
+    assert.doesNotMatch(hinweise(2026, IST, [spaet]), /kann aus dieser Datei/);
+    bricht(() => zm("2026-Q1", [spaet], KLEIN), /vor der Kleinunternehmerregelung/);
+    assert.equal(zm("2026-Q2", [spaet], KLEIN).abgabe.noetig, false);
   });
 
   it("§ 15a UStG: mehr als 1.000 € nicht abgezogene Vorsteuer bricht ab, außer die Rechnung war der Grund", () => {

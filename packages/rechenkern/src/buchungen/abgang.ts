@@ -27,9 +27,9 @@ export function entnahmesteuer(firma: Firma, b: Anlage): Entnahmesteuer | null {
   return { satz, grundlage, steuer: prozent(grundlage, satz) };
 }
 
-/** Der Verkauf in der Form einer Einnahme. So gelten dieselben Regeln für Kennzahl und Zeitraum. */
+/** Der Verkauf in der Form einer Einnahme. So gelten dieselben Regeln für Kennzahl, Zeitraum und Zusammenfassende Meldung. */
 export const alsEinnahme = (b: Anlage, v: Verkauf) => ({
-  id: b.id, netto: v.netto, steuerfall: v.steuerfall, leistungsdatum: v.datum, rechnungsdatum: v.rechnungsdatum ?? v.datum, zahlungsdatum: v.zahlungsdatum, korrektur: false, rechnungBezahlt: null,
+  id: b.id, netto: v.netto, steuerfall: v.steuerfall, ustIdKunde: v.ustIdKunde, leistungsdatum: v.datum, rechnungsdatum: v.rechnungsdatum ?? v.datum, zahlungsdatum: v.zahlungsdatum, korrektur: false, rechnungBezahlt: null,
 });
 
 export const verkaufspreis = (v: Verkauf): Cent => v.netto + v.steuer + v.nichtSteuerbar;
@@ -52,7 +52,7 @@ export function pruefeAbgang(firma: Firma, b: Anlage, jahr: number, fehler: stri
   if (a.datum < b.leistungsdatum) melde(`Der Abgang am ${tagAlsText(a.datum)} liegt vor dem Kauf am ${tagAlsText(b.leistungsdatum)}.`);
   if (abgangsjahr < jahr && (b.buchwertVorjahr ?? 0) > 0) melde(`Das Gut ist schon ${abgangsjahr} weg, hat laut „buchwertVorjahr“ aber Ende ${jahr - 1} noch einen Wert. Beides zusammen geht nicht.`);
   if (abgangsjahr > jahr) hinweis(`Der Abgang ist erst ${abgangsjahr}. ${jahr} zählt noch die volle Abschreibung, Restbuchwert und Entnahme zählen ${abgangsjahr}.`);
-  if (abgangsjahr < jahr && !(a.art === "verkauf" && (a.zahlungsdatum === null || jahrVon(a.zahlungsdatum) >= jahr)) && !(b.zahlungsdatum === null || jahrVon(b.zahlungsdatum) >= jahr)) {
+  if (abgangsjahr < jahr && !(a.art === "verkauf" && (a.zahlungsdatum === null || jahrVon(a.zahlungsdatum) >= jahr || (a.rechnungsdatum !== null && jahrVon(a.rechnungsdatum) >= jahr))) && !(b.zahlungsdatum === null || jahrVon(b.zahlungsdatum) >= jahr)) {
     hinweis(`Schon ${abgangsjahr} abgegangen, ${jahr} zählt nichts mehr. Das Gut kann aus dieser Datei.`);
   }
 

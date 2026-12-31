@@ -237,7 +237,7 @@ Die Buchung des Kaufs bleibt, wie sie ist. `abgang` kommt dazu:
 | `steuerfall` | Verkauf: wie bei [Einnahmen](#steuerfälle-bei-einnahmen), auch mit `ustIdKunde`. Kleinunternehmer: `kleinunternehmer`. Geräte mit `umsatzsteuer`: `keine` trotz möglicher Vorsteuer: `kein-umsatz`. |
 | `netto`, `steuer` oder `brutto` | Verkauf: der ganze Preis. Bei Geräten mit `umsatzsteuer`: `anteilig` nur `brutto`, das Programm teilt. |
 | `zahlungsdatum` | Verkauf: Tag, an dem das Geld kam, oder `null` |
-| `rechnungsdatum` | Verkauf: nur bei `eu-lieferung` nötig |
+| `rechnungsdatum` | Verkauf: nur bei `eu-lieferung` nötig, für Voranmeldung und Zusammenfassende Meldung |
 | `keineVorsteuerWeil` | Verkauf und Entnahme bei `vorsteuerabzug`: `false`, nur wenn das Programm danach fragt. `rechnung`: Die Kaufrechnung reichte nicht. `andere-gruende`: z. B. steuerfreie Umsätze. Beim Verkauf bricht es dann ab (§ 15a UStG). Warst du beim Kauf Kleinunternehmer, passt stattdessen `kaufAlsKleinunternehmer`: `true`. |
 | `teilwert` | Entnahme: Was ist das Gut an diesem Tag für den Betrieb wert? Durftest du beim Kauf Vorsteuer abziehen, ohne Umsatzsteuer. |
 | `einkaufspreis` | Entnahme: Was würde ein gleiches, gleich altes Gut an diesem Tag im Einkauf kosten, mit Nebenkosten wie Versand, ohne Umsatzsteuer? Nur nötig, wenn du beim Kauf Vorsteuer abziehen durftest. |
