@@ -12,7 +12,7 @@ function vorschlag(v: Buchungsvorschlag, i: number): string[] {
   const b = v.buchung;
   const betraege = `netto ${b.netto} €${b.steuer === undefined ? "" : `, Steuer ${b.steuer} €`}`;
   return [
-    `${i + 1}. ${betraege}${b.steuerfall ? `, Steuerfall ${b.steuerfall}` : ""}${b.vorsteuerabzug === false ? ", ohne Vorsteuerabzug" : ""}${b.korrektur ? ", Korrektur" : ""}`,
+    `${i + 1}. ${betraege}${b.steuerfall ? `, Steuerfall ${b.steuerfall}` : ""}${b.vorsteuerabzug === false ? ", ohne Vorsteuerabzug" : ""}${b.korrektur ? ', Gutschrift ("korrektur": true)' : ""}${b.negativerTeil ? ', Teil derselben Rechnung ("negativerTeil": true)' : ""}`,
     ...(v.moeglicheSteuerfaelle.length > 1 ? [`   Möglich: ${v.moeglicheSteuerfaelle.join(", ")}`] : []),
     `   Von dir zu bestätigen: ${v.nochOffen.join(", ")}`,
   ];

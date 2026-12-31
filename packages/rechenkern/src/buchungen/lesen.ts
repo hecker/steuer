@@ -263,7 +263,7 @@ function leseBetraege(l: Leser, satz: number, korrektur: boolean, negativerTeil 
     l.melde(`Die Steuer ${alsText(steuer)} passt nicht zu ${satz} % von ${alsText(netto)} (${alsText(soll)}). Bei mehreren Steuersätzen je Satz eine Buchung anlegen.`);
   }
   if (netto === 0) l.melde("Der Betrag darf nicht 0,00 sein.");
-  if (netto < 0 && !korrektur && !negativerTeil) l.melde('Negative Beträge nur für Gutschriften und Rückzahlungen, dann mit "korrektur": true.');
+  if (netto < 0 && !korrektur && !negativerTeil) l.melde('Negative Beträge nur für Gutschriften und Rückzahlungen, dann mit "korrektur": true. Pfand oder Rabatt in derselben Rechnung wie eine Ausgabe: mit "negativerTeil": true.');
   if (netto > 0 && korrektur) l.melde('Bei "korrektur": true muss der Betrag negativ sein.');
   if (netto > 0 && negativerTeil) l.melde('Bei "negativerTeil": true muss der Betrag negativ sein.');
   return { netto, steuer };

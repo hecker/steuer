@@ -29,6 +29,7 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 - Neu: `pnpm steuern rechnung` liest erhaltene E-Rechnungen (XRechnung, ZUGFeRD), rechnet sie nach, nennt fehlende Pflichtangaben und schlägt Buchungen vor. Steuerfall und Kategorie bestätigst du. Siehe [`docs/e-rechnung.md`](docs/e-rechnung.md).
 - E-Rechnung: Steht eine Anzahlung nur im Text, z. B. „Abzüglich Anzahlung 500 EUR“, „1. Abschlag 500 EUR“ oder „Akontorechnung“, gibt es keinen Vorschlag, bis geklärt ist, was schon gebucht ist. Vorher wurde die volle Vorsteuer vorgeschlagen. Allgemeine Sätze aus AGB sperren nicht mehr.
 - E-Rechnung: Ein negativer Teil einer normalen Rechnung (Pfand, Rabatt) gilt nicht mehr als Gutschrift zu einer früheren Rechnung. Er steht als eigene Buchung mit dem neuen Feld `negativerTeil` da und zählt im selben Zeitraum wie der Rest. Fehlt eine Pflichtangabe, mindert er die Vorsteuer nicht mehr.
+- `negativerTeil`: Das Programm fragt jetzt nach, wenn `vorsteuerabzug`, `kaufAlsKleinunternehmer`, `gemischteNutzung`, `wiederkehrend` oder bei Bewirtung, Geschenken und nicht abziehbaren Kosten die `kategorie` anders ist als beim Rest der Rechnung, wenn die negativen Teile zusammen größer sind als der Rest oder wenn der Rest fehlt. Zu einem Anlagegut bricht es ab: Der Rabatt gehört dort in den Anschaffungspreis. Vorher kam still ein falscher Betrag heraus, z. B. 190 € statt 176 € Vorsteuer.
 - Sonst bleiben die Ergebnisse für 2025 und 2026 gleich.
 
 **Neu**
