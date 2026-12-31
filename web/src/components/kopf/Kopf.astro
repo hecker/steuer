@@ -1,7 +1,7 @@
 ---
 import { ENGE, FELD as TRESEN, hoehe, MITTE } from '../../lib/kopf/feld'
 import { FORMEN, STAPEL } from '../../lib/kopf/feldbau'
-import { ALLEIN, ansage, FELD } from '../../lib/kopf/paar'
+import { ALLEIN, ansage, FELD, knapp } from '../../lib/kopf/paar'
 import '../../styles/kopf.css'
 import Paar from './Paar.astro'
 ---
@@ -25,10 +25,10 @@ import Paar from './Paar.astro'
         {
           FORMEN.map((f, n) => [
             <g id={`deckel${n}`}>
-              <path style="fill:var(--grund)" d={f.sil} />
-              <path style="stroke:var(--figur-leise)" d={f.rand} />
+              <path style="fill:var(--grund)" d={knapp(f.sil)} />
+              <path style="stroke:var(--strich-leise)" d={knapp(f.rand)} />
             </g>,
-            <path id={`umriss${n}`} d={f.sil} />,
+            <path id={`umriss${n}`} d={knapp(f.sil)} />,
           ])
         }
       </defs>
@@ -38,7 +38,7 @@ import Paar from './Paar.astro'
             {s.formen.map((f, k) => (
               <use data-d href={`#deckel${f}`} transform={k ? `translate(0 ${hoehe(k * ENGE)})` : undefined} />
             ))}
-            {s.marke && <path data-auf class={s.art} d={s.marke} transform={s.formen.length > 1 ? `translate(0 ${hoehe((s.formen.length - 1) * ENGE)})` : undefined} />}
+            {s.marke && <path data-auf class={s.art} d={knapp(s.marke)} transform={s.formen.length > 1 ? `translate(0 ${hoehe((s.formen.length - 1) * ENGE)})` : undefined} />}
           </g>
         ))
       }

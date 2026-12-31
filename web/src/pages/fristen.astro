@@ -2,6 +2,7 @@
 import Abschnitt from '../components/Abschnitt.astro'
 import Daten from '../components/Daten.astro'
 import Inhalt from '../components/Inhalt.astro'
+import Tage from '../components/Tage.astro'
 import Seite from '../layouts/Seite.astro'
 import {
   datum,
@@ -77,40 +78,17 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
         }
       </tbody>
     </table>
-    <dl class="paare">
-      <div>
-        <dt>Monat oder Quartal</dt>
-        <dd>
-          Normal ist das Quartal. Lag deine Umsatzsteuer im Vorjahr über 9.000 Euro, meldest du monatlich. Bei höchstens 2.000
-          Euro kann dich das Finanzamt befreien.
-        </dd>
-      </div>
-      <div>
-        <dt>Neu gegründet</dt>
-        <dd>
-          Wer 2026 oder 2027 gegründet hat, meldet 2027 jeden Monat, auch bei kleiner Steuer. Die Ausnahme davon galt nur für
-          die Jahre 2021 bis 2026. Nicht betroffen sind Kleinunternehmer und wer nur steuerfreie Umsätze ohne Vorsteuerabzug
-          macht.
-        </dd>
-      </div>
-      <div>
-        <dt>Kleinunternehmer</dt>
-        <dd>
-          In der Regel keine Voranmeldung. Ausnahme:
-          <a href="/ratgeber/reverse-charge-software-ausland">Software von Firmen im Ausland</a>
-        </dd>
-      </div>
-      <div>
-        <dt>Dauerfrist&shy;verlängerung</dt>
-        <dd>
-          Einen Monat mehr Zeit, auf Antrag bis zur ersten Frist, die verlängert werden soll. Wer monatlich meldet, zahlt dafür
-          eine Sondervorauszahlung, für 2027 bis zum
-          <time datetime={sondervorauszahlung}>{datum(sondervorauszahlung)}</time>.
-        </dd>
-      </div>
-    </dl>
     <p>
-      <a href="/ratgeber/umsatzsteuer-voranmeldung-selber-machen">So machst du die Voranmeldung selbst</a>
+      Wer 2026 oder 2027 gegründet hat, meldet 2027 jeden Monat, auch bei kleiner Steuer. Die Ausnahme davon galt nur für die
+      Jahre 2021 bis 2026. Nicht betroffen sind Kleinunternehmer und wer nur steuerfreie Umsätze ohne Vorsteuerabzug macht.
+    </p>
+    <p>
+      Mit Dauerfristverlängerung hast du einen Monat mehr Zeit, auf Antrag bis zur ersten Frist, die verlängert werden soll. Wer
+      monatlich meldet, zahlt dafür eine Sondervorauszahlung, für 2027 bis zum
+      <time datetime={sondervorauszahlung}>{datum(sondervorauszahlung)}</time>.
+    </p>
+    <p>
+      <a href="/ratgeber/umsatzsteuer-voranmeldung-selber-machen">Monatlich, im Quartal oder gar nicht: So geht die Voranmeldung</a>
     </p>
     <p class="leise">
       <a href={quellen.ustg18}>§&nbsp;18</a> und <a href={quellen.ustg19}>§&nbsp;19 UStG</a>,
@@ -125,29 +103,13 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
       <div>
         <dt>Einkommensteuer, Körperschaftsteuer</dt>
         <dd>
-          <ul>
-            {
-              einkommensteuer.map((tag) => (
-                <li>
-                  <time datetime={tag}>{datum(tag)}</time>
-                </li>
-              ))
-            }
-          </ul>
+          <Tage tage={einkommensteuer} />
         </dd>
       </div>
       <div>
         <dt>Gewerbesteuer</dt>
         <dd>
-          <ul>
-            {
-              gewerbesteuer.map((tag) => (
-                <li>
-                  <time datetime={tag}>{datum(tag)}</time>
-                </li>
-              ))
-            }
-          </ul>
+          <Tage tage={gewerbesteuer} />
         </dd>
       </div>
     </dl>
@@ -201,15 +163,7 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
       Nur wenn du im abgelaufenen Quartal Dienstleistungen an Firmen in anderen EU-Ländern verkauft hast und dein Kunde dort die
       Steuer schuldet.
     </p>
-    <ul>
-      {
-        zusammenfassendeMeldung.map((tag) => (
-          <li>
-            <time datetime={tag}>{datum(tag)}</time>
-          </li>
-        ))
-      }
-    </ul>
+    <p><Tage tage={zusammenfassendeMeldung} /></p>
     <p>Für Warenlieferungen kann sie monatlich fällig sein. Kleinunternehmer sind ausgenommen.</p>
     <p class="leise"><a href={quellen.ustg18a}>§&nbsp;18a UStG</a></p>
   </Abschnitt>

@@ -25,11 +25,7 @@ body {
   max-width: 28rem;
 }
 
-/* Auf großer Fläche brauchen die Linien etwas mehr Zeichnung als in kleinen Figuren. */
 .figur {
-  --figur: #93939c;
-  --figur-leise: #d6d6dc;
-
   position: relative;
   user-select: none;
   -webkit-user-select: none;
@@ -46,7 +42,7 @@ body {
 .figur path,
 .figur use {
   fill: none;
-  stroke: var(--figur);
+  stroke: var(--strich);
   stroke-width: 1;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -63,11 +59,11 @@ body {
 }
 
 .figur .innen {
-  stroke: var(--figur-leise);
+  stroke: var(--strich-leise);
 }
 
 .figur .haupt {
-  stroke: var(--text);
+  stroke: var(--kontur);
   stroke-width: 1.25;
 }
 
@@ -84,6 +80,7 @@ body {
 }
 
 .figur button {
+  color: inherit;
   position: absolute;
   border: 0;
   border-radius: 1rem;
@@ -208,12 +205,5 @@ body {
     left: calc(50% + (var(--ab) - 97 * var(--mm)) * var(--e));
     width: calc(94 * var(--mm) * var(--e));
     height: calc(90 * var(--mm) * var(--e));
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .figur {
-    --figur: #777b85;
-    --figur-leise: #383b41;
   }
 }

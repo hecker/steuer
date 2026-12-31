@@ -1,0 +1,89 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/** Alle Seiten: gleiches Raster, kein Überlauf, klein genug zum Laden. Einmal in Chromium reicht. */
+test.beforeEach(() => test.skip(test.info().project.name !== 'chromium-computer', 'nur einmal'))
+
+const BREITEN = [1440, 1024, 768, 390, 320]
+const FEST = ['/impressum', '/datenschutz', '/gibt-es-nicht']
+
+async function alleSeiten(page: Page) {
+  const karte = await (await page.request.get('/sitemap.xml')).text()
+  return [...[...karte.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]!).pathname), ...FEST]
+}
+
+/** Kanten und Abstände in ganzen Pixeln. Die Startseite hat ihren eigenen Kopfbereich. */
+const messen = () => {
+  const eins = (n: number) => Math.round(n)
+  const kasten = (e: Element) => e.getBoundingClientRect()
+  const links = (wahl: string) => [...new Set([...document.querySelectorAll(wahl)].map((e) => eins(kasten(e).left)))]
+  const stil = (wahl: string, name: string) => [...new Set([...document.querySelectorAll(wahl)].map((e) => getComputedStyle(e).getPropertyValue(name)))]
+  const h1 = document.querySelector('main:not(:has(.auftakt)) h1')
+  return {
+    ueberlauf: document.documentElement.scrollWidth - innerWidth,
+    tabelleImRand: [...document.querySelectorAll('table')].some((t) => kasten(t).right > kasten(t.parentElement!).right + 1),
+    linkeKante: [...new Set([...links('.kopf > a, main section, main section h2, .text > h2, .liste h2, .fuss, .fuss p'), ...(h1 ? [eins(kasten(h1).left)] : [])])],
+    zweiteSpalte: links('main section > .inhalt, .text > p, .liste p'),
+    ueberschriftOben: h1 ? eins(kasten(h1).top) : null,
+    h1: h1 ? getComputedStyle(h1).fontSize : null,
+    h2: stil('main h2', 'font-size'),
+    oben: stil('main section', 'padding-top'),
+    unten: stil('main section', 'padding-bottom'),
+  }
+}
+
+for (const width of BREITEN)
+  test(`Raster bei ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const werte: Record<string, ReturnType<typeof messen>> = {}
+    for (const pfad of await alleSeiten(page)) {
+      await page.goto(pfad)
+      werte[pfad] = await page.evaluate(messen)
+    }
+    const verschieden = (name: keyof ReturnType<typeof messen>) => [...new Set(Object.values(werte).map((w) => w[name]).flat())].filter((w) => w !== null)
+    if (process.env.ZEIGEN) console.log(width, JSON.stringify(Object.fromEntries(Object.keys(werte['/']!).map((n) => [n, verschieden(n as any)]))))
+    expect(verschieden('ueberlauf')).toEqual([0])
+    expect(Object.keys(werte).filter((p) => werte[p]!.tabelleImRand)).toEqual([])
+    for (const name of ['linkeKante', 'zweiteSpalte', 'ueberschriftOben', 'h1', 'h2', 'oben', 'unten'] as const)
+      expect(verschieden(name), `${name}: ${JSON.stringify(Object.entries(werte).map(([p, w]) => [p, w[name]]))}`).toHaveLength(1)
+  })
+
+/** Grenzen in Kilobyte, unkomprimiert. Der Server liefert Text komprimiert, die Zahl hängt so nicht vom Server ab. */
+const GRENZEN = { html: 40, skripte: 0, bilder: 0, schrift: 35, anfragen: 3 }
+const STARTSEITE = { html: 145, skripte: 30, bilder: 70, schrift: 35, anfragen: 9 }
+
+test('Größe, eigene Dateien und ruhiges Laden', async ({ page: erste, browser, baseURL }) => {
+  for (const pfad of await alleSeiten(erste)) {
+    // jede Seite wie beim ersten Besuch, ohne Zwischenspeicher
+    const page = await browser.newPage({ baseURL })
+    const kb = { html: 0, skripte: 0, bilder: 0, schrift: 0, anfragen: 0 }
+    const fremd: string[] = []
+    const arten = { document: 'html', script: 'skripte', image: 'bilder', font: 'schrift' } as const
+    const laden: Promise<void>[] = []
+    const zaehle = (a: import('@playwright/test').Response) => {
+      const art = arten[a.request().resourceType() as keyof typeof arten]
+      if (new URL(a.url()).host !== new URL(page.url() === 'about:blank' ? a.url() : page.url()).host) fremd.push(a.url())
+      if (!art || (a.status() >= 300 && a.status() < 400) || a.url().endsWith('favicon.svg')) return
+      kb.anfragen++
+      laden.push(a.body().then((b) => void (kb[art] += b.length / 1024)))
+    }
+    page.on('response', zaehle)
+    await page.goto(pfad)
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    await page.waitForLoadState('networkidle')
+    page.off('response', zaehle)
+    await Promise.all(laden)
+    const verschoben = await page.evaluate(
+      () => new Promise<number>((fertig) => {
+        let summe = 0
+        new PerformanceObserver((l) => l.getEntries().forEach((e: any) => (summe += e.value))).observe({ type: 'layout-shift', buffered: true })
+        setTimeout(() => fertig(summe), 100)
+      }),
+    )
+    if (process.env.ZEIGEN) console.log(pfad, JSON.stringify(Object.fromEntries(Object.entries(kb).map(([k, v]) => [k, +v.toFixed(1)]))), 'CLS', verschoben.toFixed(3))
+    expect(fremd, `${pfad}: fremde Adressen`).toEqual([])
+    expect(verschoben, `${pfad}: Verschiebung beim Laden`).toBeLessThan(0.02)
+    const grenzen = pfad === '/' ? STARTSEITE : GRENZEN
+    for (const [name, grenze] of Object.entries(grenzen)) expect(kb[name as keyof typeof kb], `${pfad}: ${name}`).toBeLessThanOrEqual(grenze)
+    await page.close()
+  }
+})

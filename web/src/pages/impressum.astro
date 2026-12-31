@@ -8,25 +8,14 @@ const { vollerName, ustIdNr, strasse, ort, email } = config.kontakt
 
 <Seite titel="Impressum | steuern.dev" beschreibung="Wer hinter steuern.dev steht und wie du Kontakt aufnimmst.">
   <div class="titel"><h1>Impressum</h1></div>
-  <Abschnitt titel="Angaben nach § 5 DDG">
+  <Abschnitt titel="Anbieter">
     <address>
       {vollerName}<br />
-      {strasse}<br />
-      {ort}<br />
-      Deutschland
+      {strasse}, {ort}<br />
+      <a href={`mailto:${email}`}>{email}</a>
     </address>
-    <p><a href={`mailto:${email}`}>{email}</a></p>
-  </Abschnitt>
-  <Abschnitt titel="Umsatzsteuer-Identifikationsnummer">
-    <p>{ustIdNr} (nach § 27a UStG)</p>
-  </Abschnitt>
-  <Abschnitt titel="Verantwortlich für den Inhalt">
-    <p>{vollerName}, Anschrift wie oben</p>
-  </Abschnitt>
-  <Abschnitt titel="Keine Steuerberatung">
-    <p>Die Inhalte sind allgemeine Informationen und ersetzen keine Beratung im Einzelfall.</p>
-  </Abschnitt>
-  <Abschnitt titel="Lizenzen">
-    <p><a href="/lizenzen.txt">Schrift und Figur</a> (Englisch)</p>
+    <p>Umsatzsteuer-Identifikationsnummer: {ustIdNr}</p>
+    <p>Verantwortlich für den Inhalt: {vollerName}, Anschrift wie oben</p>
+    <p class="leise">Schrift und Figur: <a href="/lizenzen.txt">Lizenzen</a> (Englisch)</p>
   </Abschnitt>
 </Seite>

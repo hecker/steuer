@@ -1,12 +1,21 @@
+/* Farben nach Rolle, je Modus eine. Andere Farbwerte gibt es auf der Website nicht. */
 :root {
   color-scheme: light dark;
   --grund: #ffffff;
   --text: #1b1b1f;
+  /** Nebentext */
   --leise: #66666f;
+  /** Trennlinien und Rahmen */
   --linie: #e6e6ea;
+  /** Links mit Gewicht, Fokus, Tinte auf dem Deckel. In beiden Modi derselbe Farbton (OKLCH 267). */
   --akzent: #3150c8;
-  --figur: #a4a4ac;
-  --figur-leise: #dcdce1;
+  /** Zeichnung und Unterstreichung */
+  --strich: #93939c;
+  --strich-leise: #d6d6dc;
+  /** Rand des Deckels am Glas */
+  --kontur: #1b1b1f;
+  /** Abstand über und unter jeder Linie */
+  --luft: 2rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -15,9 +24,10 @@
     --text: #e6e7eb;
     --leise: #9598a1;
     --linie: #24262a;
-    --akzent: #a3b4ff;
-    --figur: #5f626a;
-    --figur-leise: #303237;
+    --akzent: #7599fb;
+    --strich: #7f8596;
+    --strich-leise: #3a3f4b;
+    --kontur: #c4c8d2;
   }
 }
 
@@ -85,7 +95,7 @@ dd {
 
 a {
   color: inherit;
-  text-decoration-color: var(--figur);
+  text-decoration-color: var(--strich);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
 }
@@ -162,7 +172,7 @@ main:focus {
 
 .fuss p a {
   padding: 0;
-  text-decoration: underline 1px var(--figur);
+  text-decoration: underline 1px var(--strich);
 }
 
 .verweis {
@@ -172,15 +182,16 @@ main:focus {
 
 .titel {
   display: grid;
-  gap: 1.25rem;
-  max-width: 38rem;
-  padding-block: 3rem 4rem;
+  gap: 1rem;
+  position: relative;
+  max-width: 40rem;
+  padding-block: 3.25rem var(--luft);
 }
 
 section {
   display: grid;
-  gap: 1.5rem;
-  padding-block: 2.5rem 3.5rem;
+  gap: 1rem;
+  padding-block: var(--luft);
   border-top: 1px solid var(--linie);
 }
 
@@ -262,6 +273,12 @@ section {
   color: var(--akzent);
 }
 
+/* Steht im Abstand über der Überschrift, damit sie auf jeder Seite gleich hoch beginnt. */
+.titel .brotkrumen {
+  position: absolute;
+  top: 0.5rem;
+}
+
 .brotkrumen ol {
   display: flex;
   flex-wrap: wrap;
@@ -277,16 +294,15 @@ section {
   padding-block: 0.2rem;
 }
 
-.liste {
-  display: grid;
-  gap: 2rem;
-  max-width: 40rem;
-  padding-block: 0 4rem;
-}
-
 .liste li {
   display: grid;
   gap: 0.35rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--linie);
+}
+
+.liste p {
+  max-width: 40rem;
 }
 
 /* Text aus Markdown: Überschriften links, alles andere rechts, wie bei den Abschnitten der übrigen Seiten. */
@@ -302,24 +318,24 @@ section {
 }
 
 .text > h2 {
-  margin-top: 2.5rem;
+  margin-top: var(--luft);
 }
 
 .text > h2::before {
   position: absolute;
   right: 0;
   left: 0;
-  margin-top: -2.5rem;
+  margin-top: calc(-1 * var(--luft));
   border-top: 1px solid var(--linie);
   content: '';
 }
 
 .text > :last-child {
-  margin-bottom: 3.5rem;
+  margin-bottom: var(--luft);
 }
 
 .text > :has(+ h2) {
-  margin-bottom: 2.5rem;
+  margin-bottom: calc(var(--luft) - 1rem);
 }
 
 .text ul,
@@ -405,10 +421,29 @@ address {
   }
 }
 
+@media (max-width: 22rem) {
+  .kopf,
+  .kopf nav {
+    column-gap: 0.7rem;
+    font-size: 0.875rem;
+  }
+}
+
 @media (max-width: 24rem) {
   table,
   .text table {
     font-size: 0.8125rem;
+  }
+}
+
+/* Fünf Spalten passen so auch bei 320 px. */
+@media (max-width: 22rem) {
+  .text table {
+    font-size: 0.75rem;
+  }
+
+  .text :is(th, td):not(:last-child) {
+    padding-right: 0.3rem;
   }
 }
 
@@ -421,12 +456,12 @@ address {
 }
 
 @media (min-width: 56rem) {
-  section {
-    grid-template-columns: 1fr 2fr;
-    gap: 2rem;
-    padding-block: 3rem 4rem;
+  :root {
+    --luft: 2.75rem;
   }
 
+  section,
+  .liste li,
   .text {
     grid-template-columns: 1fr 2fr;
     column-gap: 2rem;
@@ -438,19 +473,9 @@ address {
 
   .text > h2 {
     grid-column: 1;
-    margin-top: 3rem;
-  }
-
-  .text > h2::before {
-    margin-top: -3rem;
   }
 
   .text > h2 + * {
-    margin-top: 3rem;
-  }
-
-  .text > :has(+ h2),
-  .text > :last-child {
-    margin-bottom: 4rem;
+    margin-top: var(--luft);
   }
 }
