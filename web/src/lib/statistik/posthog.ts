@@ -1,0 +1,63 @@
+/**
+ * PostHog, geladen nur nach einem Ja. Alle Teile kommen aus dem Paket und damit vom eigenen Server in fester Version,
+ * nachgeladen wird kein Skript.
+ */
+import 'posthog-js/dist/lazy-recorder'
+import 'posthog-js/dist/web-vitals'
+import 'posthog-js/dist/exception-autocapture'
+import { AnalyticsExtensions, ErrorTrackingExtensions, SessionReplayExtensions } from 'posthog-js/dist/extension-bundles'
+import posthog from 'posthog-js/dist/module.slim.no-external'
+import { beobachten } from './ereignisse'
+import { aufraeumen, erlaubt, PFAD, SCHLUESSEL } from './wahl'
+
+let laeuft = false
+
+export function starten() {
+  if (laeuft || !erlaubt()) return
+  laeuft = true
+  posthog.init(SCHLUESSEL, {
+    api_host: location.origin + PFAD,
+    ui_host: 'https://eu.posthog.com',
+    extensionClasses: { ...AnalyticsExtensions, ...SessionReplayExtensions, ...ErrorTrackingExtensions },
+    disable_external_dependency_loading: true,
+    advanced_disable_feature_flags: true,
+    disable_surveys: true,
+    // Kennung nur in diesem Browser, nie ein Personenprofil
+    persistence: 'localStorage',
+    cross_subdomain_cookie: false,
+    person_profiles: 'never',
+    respect_dnt: true,
+    // Die Links zu den Agenten enthalten den ganzen Prompt. Dort zählen nur die eigenen Ereignisse, mit dem Namen des Agenten.
+    autocapture: { capture_copied_text: false, css_selector_ignorelist: ['.auftrag'] },
+    capture_pageview: true,
+    capture_pageleave: true,
+    capture_heatmaps: true,
+    capture_exceptions: true,
+    capture_performance: { web_vitals: true, web_vitals_attribution: false, network_timing: false },
+    mask_personal_data_properties: true,
+    enable_recording_console_log: false,
+    session_recording: { maskAllInputs: true, recordHeaders: false, recordBody: false },
+    // Gilt auch für andere offene Tabs: Ohne gültiges Ja geht kein Ereignis mehr raus.
+    before_send: (ereignis) => (laeuft && erlaubt() ? ereignis : null),
+  })
+  // Den Standort würde PostHog aus der Adresse des Workers raten.
+  posthog.register({ $geoip_disable: true, ...(location.hostname !== 'steuern.dev' && { test: true }) })
+  beobachten((name, angaben) => laeuft && posthog.capture(name, angaben))
+
+  // Widerruf in einem anderen Tab, abgelaufene Frist oder Rückkehr aus dem Seitenspeicher des Browsers
+  const pruefen = () => laeuft && !erlaubt() && stoppen()
+  addEventListener('storage', pruefen)
+  addEventListener('pageshow', pruefen)
+  document.addEventListener('visibilitychange', pruefen)
+}
+
+/** Stoppt sofort: Auch was schon in der Warteschlange liegt, wird nicht mehr gesendet. */
+export function stoppen() {
+  if (laeuft) {
+    laeuft = false
+    Object.assign(posthog, { _send_request: () => {}, _send_retriable_request: () => {} })
+    posthog.stopSessionRecording()
+    posthog.set_config({ disable_persistence: true, autocapture: false, capture_heatmaps: false, capture_exceptions: false, capture_pageleave: false })
+  }
+  aufraeumen()
+}

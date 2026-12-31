@@ -6,8 +6,9 @@ minimumReleaseAge: 1440
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 43200
 # Installationsskripte laufen nur für Pakete, die hier auf true stehen. Unbekannte brechen die Installation ab.
-# Beide Skripte prüfen nur das mitgelieferte Programm, ohne sie läuft alles.
+# Die Skripte prüfen nur das mitgelieferte Programm oder zeigen Werbung, ohne sie läuft alles.
 allowBuilds:
+  core-js: false
   esbuild: false
   workerd: false
 # miniflare (Teil von wrangler) legt eine Fassung mit bekannten Lücken fest. Entfernen, sobald wrangler selbst eine neuere nimmt.

@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "steuern",
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-12-30",
   "routes": [{ "pattern": "steuern.dev", "custom_domain": true }],
   "workers_dev": false,
@@ -8,6 +9,9 @@
   "send_metrics": false,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Nur dieser Pfad braucht den Worker. Mit den Seiten darin wären sie weg, sobald das kostenlose Tageskontingent verbraucht ist (429).
+    "run_worker_first": ["/m/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

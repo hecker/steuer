@@ -119,7 +119,16 @@ test("CLA: Kästchen und Eintrag sind nötig, außer beim Projektinhaber und Dep
 /** Was mit dem Programm oder der Website ausgeliefert wird. Nur Lizenzen, die kommerzielle Nutzung ohne Copyleft für unseren Code erlauben. */
 const AUSGELIEFERT: Readonly<Record<string, string>> = {
   "@fontsource-variable/geist": "OFL-1.1", // Schrift. Nur die Schrift selbst muss unter ihrer Lizenz bleiben.
+  "posthog-js": "Apache-2.0 AND MIT", // Statistik der Website nach einem Ja. Mitgebracht: MIT und Apache-2.0, Texte in web/public/lizenzen.txt.
 };
+
+test("App, Rechenkern und Befehle messen nichts: PostHog gibt es nur auf der Website", () => {
+  const dateien = execFileSync("git", ["ls-files", "-z"], { cwd: wurzel, encoding: "utf8" }).split("\0").filter((d) => d && !d.startsWith("web/") && d !== "scripts/scripts.test.ts" && existsSync(join(wurzel, d)));
+  assert.ok(dateien.some((d) => d.startsWith("packages/app/")));
+  assert.deepEqual(dateien.filter((d) => /posthog/i.test(d + readFileSync(join(wurzel, d), "latin1"))), []);
+  // auch nicht über einen Import aus der Website
+  assert.deepEqual(dateien.filter((d) => d.startsWith("packages/") && /\.[cm]?[jt]sx?$/.test(d) && /from\s+["'][^"']*web\/src/.test(readFileSync(join(wurzel, d), "utf8"))), []);
+});
 
 test("Lizenzen: jedes ausgelieferte Paket ist geprüft", () => {
   const manifeste = ["packages/cli", "packages/rechenkern", "web"].map((ordner) => `${ordner}/package.json`);
