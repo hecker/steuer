@@ -51,6 +51,8 @@ function zeilentabelle(wissen: Wissen): string {
 }
 
 function baueSeite(name: string, vorlage: string, jahr: number, thema: string, kopf: Record<string, string>): Seite {
+  // {{ab:2027}}…{{/ab}} und {{bis:2026}}…{{/bis}}: Text nur für diese Jahre
+  vorlage = vorlage.replace(/\{\{(ab|bis):(\d{4})\}\}\n?([\s\S]*?)\{\{\/\1\}\}\n?/g, (_, art: string, grenze: string, text: string) => ((art === "ab" ? jahr >= Number(grenze) : jahr <= Number(grenze)) ? text : ""));
   const wissen = ladeWissen(thema, jahr);
   const { quellen, werte } = wissen.datei;
   const stellen = new Map<string, Set<string>>();
@@ -154,11 +156,14 @@ export function erzeuge(wurzel: string): Map<string, string> {
     if (!THEMEN[thema] || !kopf["titel"] || !kopf["beschreibung"]) throw new Error(`${datei}: titel, beschreibung und bekanntes thema sind Pflicht.`);
     for (const jahr of unterstuetzteJahre(thema)) seiten.push(baueSeite(name, m[2] ?? "", jahr, thema, kopf));
   }
+  // Nicht jedes Thema gibt es für jedes Jahr. Verweise auf fehlende Seiten entfallen.
+  const namen = new Set(seiten.map((s) => s.datei));
+  for (const s of seiten) s.inhalt = s.inhalt.replace(/^- \[[^\]]*\]\(([a-z0-9-]+-\d{4}\.md)\)\n/gm, (zeile, ziel: string) => (namen.has(ziel) ? zeile : "")).replace("## Siehe auch\n\n\n", "");
   const jahre = [...new Set(seiten.map((s) => s.jahr))].sort((a, b) => b - a);
   const liste = (jahr: number, thema: string, pfad: string): string =>
     seiten.filter((s) => s.jahr === jahr && s.thema === thema).map((s) => `- [${s.titel}](${pfad}${s.datei}): ${s.beschreibung}`).join("\n");
   const abschnitte = (pfad: string, tiefe: string): string => jahre.flatMap((j) =>
-    Object.entries(THEMEN).map(([id, titel]) => `${tiefe} ${titel} ${j}\n\n${liste(j, id, pfad)}`)).join("\n\n");
+    Object.entries(THEMEN).filter(([id]) => seiten.some((s) => s.jahr === j && s.thema === id)).map(([id, titel]) => `${tiefe} ${titel} ${j}\n\n${liste(j, id, pfad)}`)).join("\n\n");
 
   const uebersicht = `<!-- Erzeugt mit "pnpm wissen". Nicht von Hand ändern. -->
 

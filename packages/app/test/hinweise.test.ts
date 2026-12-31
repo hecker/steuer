@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { leseBuchhaltung, voranmeldungszeitraeume } from "@steuern/rechenkern";
+import { leseBuchhaltung, unterstuetzteJahre, voranmeldungszeitraeume } from "@steuern/rechenkern";
 import { starte, wurzel } from "./hilfe.ts";
 
 const BEISPIELE = join(wurzel, "beispiel");
@@ -27,7 +27,7 @@ function vergleiche(): Vergleich[] {
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);
     return [
-      { seite: `/gewinn?${suche}`, befehl: ["euer", voll], ids },
+      ...(unterstuetzteJahre("euer").includes(buchhaltung.jahr) ? [{ seite: `/gewinn?${suche}`, befehl: ["euer", voll], ids }] : []),
       ...voranmeldungszeitraeume(buchhaltung.firma, buchhaltung.jahr).map(({ schluessel }) => ({ seite: `/umsatzsteuer?${suche}&zeitraum=${schluessel}`, befehl: ["ustva", voll, "--zeitraum", schluessel], ids })),
     ];
   });

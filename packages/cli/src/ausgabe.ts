@@ -1,4 +1,6 @@
-import { type Euer, type EuerPosition, NIE_ENTHALTEN, type Voranmeldung, alsText, tagAlsText, umfang } from "@steuern/rechenkern";
+import {
+  type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Voranmeldung, type Voranmeldungspflicht, alsText, tagAlsText, umfang,
+} from "@steuern/rechenkern";
 
 type Spalten = readonly string[];
 
@@ -44,6 +46,42 @@ export function voranmeldungText(v: Voranmeldung): string {
     `Umsatzsteuer ${alsText(v.umsatzsteuerCent)}, Vorsteuer ${alsText(v.vorsteuerCent)}`,
     ...liste("Hinweise:", v.hinweise),
     ...nichtUnterstuetzt(v.nichtUnterstuetzt),
+    ...SCHLUSS,
+    "",
+  ].join("\n");
+}
+
+const mitGrund = (f: Frist): string => `${tagAlsText(f.faellig)}${f.verschobenWegen ? ` (${tagAlsText(f.gesetzlich)}: ${f.verschobenWegen})` : ""}`;
+
+export function fristenText(p: Voranmeldungspflicht): string {
+  const was = { monat: "Meldung jeden Monat", quartal: "Meldung jedes Quartal", keine: "Keine laufenden Voranmeldungen" }[p.rhythmus];
+  return [
+    `Umsatzsteuer-Voranmeldungen ${p.jahr}: ${p.firma}`,
+    "",
+    `${was}. ${p.grund}`,
+    ...liste("Rechenweg:", p.rechenweg),
+    ...(p.fristen.length === 0 ? [] : [
+      "",
+      ...tabelle(["Zeitraum", "Abgabe und Zahlung bis", "mit Dauerfristverlängerung"], p.fristen.map((f) => [f.zeitraum.bezeichnung, mitGrund(f.ohneDauerfrist), mitGrund(f.mitDauerfrist)]), []),
+    ]),
+    ...liste("Hinweise:", p.hinweise),
+    ...SCHLUSS,
+    "",
+  ].join("\n");
+}
+
+export function sondervorauszahlungText(s: Sondervorauszahlung): string {
+  return [
+    `Sondervorauszahlung ${s.jahr}: ${s.firma}`,
+    "",
+    s.grund,
+    ...(s.frist ? [`Anmelden und zahlen bis: ${mitGrund(s.frist)}`] : []),
+    ...(s.positionen.length === 0 ? [] : [
+      "",
+      ...tabelle(["Zeile", "Kz", "Bezeichnung", "Betrag", "Eintragen"], s.positionen.map((p) => [String(p.zeile), p.kennzahl, kurz(p.text), alsText(p.betragCent), p.eingabe ?? "offen"]), [0, 1, 3, 4]),
+    ]),
+    ...liste("Rechenweg:", s.rechenweg),
+    ...liste("Hinweise:", s.hinweise),
     ...SCHLUSS,
     "",
   ].join("\n");

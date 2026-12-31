@@ -1,0 +1,35 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2027,
+  "firma": {
+    "name": "Tonstudio Beispiel (erfunden)",
+    "rechtsform": "einzelunternehmen",
+    "umsatzsteuer": "ist",
+    "voranmeldung": "monat",
+    "dauerfristverlaengerung": true,
+    "sondervorauszahlung": "1300,00",
+    "gruendung": "2019-04-01"
+  },
+  "umsatzsteuerangaben": {
+    "steuerVorjahr": "14300,00",
+    "voranmeldungenVorjahr": {
+      "2026-01": "1200,00",
+      "2026-02": "1200,00",
+      "2026-03": "1200,00",
+      "2026-04": "1200,00",
+      "2026-05": "1200,00",
+      "2026-06": "1200,00",
+      "2026-07": "1200,00",
+      "2026-08": "1200,00",
+      "2026-09": "1200,00",
+      "2026-10": "1200,00",
+      "2026-11": "1200,00",
+      "2026-12": "100,00"
+    },
+    "sondervorauszahlungVorjahr": "1000,00"
+  },
+  "buchungen": [
+    { "id": "e01", "art": "einnahme", "text": "Hörbuch-Aufnahme", "steuerfall": "regel-19", "netto": "2000,50", "steuer": "380,10", "rechnungsdatum": "2027-01-15", "leistungsdatum": "2027-01-14", "zahlungsdatum": "2027-01-28" },
+    { "id": "a01", "art": "ausgabe", "text": "Akustikplatten", "kategorie": "arbeitsmittel", "steuerfall": "inland-19", "netto": "300,00", "steuer": "57,00", "rechnungsdatum": "2027-01-08", "leistungsdatum": "2027-01-08", "zahlungsdatum": "2027-01-08" }
+  ]
+}

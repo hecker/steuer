@@ -53,6 +53,7 @@ function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
       default: return [];
     }
   });
+  if (datei.fristErklaerungen === null) return meldungen;
   return [...meldungen, { ...leer, art: "erklaerungen", dringlichkeit: nachFrist(datei.fristErklaerungen), titel: `Steuererklärungen für ${datei.jahr}`, bis: datei.fristErklaerungen }];
 }
 

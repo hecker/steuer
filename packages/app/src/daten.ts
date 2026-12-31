@@ -40,7 +40,8 @@ export interface Betrieb extends Basis {
   euer: Euer | null;
   euerFehler: readonly string[];
   verlauf: Verlauf | null;
-  fristErklaerungen: Tag;
+  /** null, wenn die Frist für dieses Jahr noch nicht hinterlegt ist */
+  fristErklaerungen: Tag | null;
   offeneZahlungen: OffeneZahlung[];
   belege: ReadonlyMap<string, Belegfund>;
   fragen: Frage[];
@@ -143,8 +144,9 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
     text = gelesen.text;
     const { format, jahr } = kopfVon(gelesen.text);
     if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
-    if (jahr !== null && !unterstuetzteJahre("umsatzsteuer").includes(jahr)) {
-      return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${unterstuetzteJahre("umsatzsteuer").join(", ")}.`], jahr);
+    const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
+    if (jahr !== null && !jahre.includes(jahr)) {
+      return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);
     }
     if (format?.startsWith("steuern-holding/")) {
       const abschluss = berechneHolding(leseHolding(gelesen.text));
@@ -152,6 +154,8 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
     }
     const { buchhaltung, hinweise } = leseBuchhaltung(gelesen.text);
     const euer = versuche(() => berechneEuer(buchhaltung));
+    // Die Voranmeldung gibt es für ein neues Jahr früher als EÜR und Erklärungen.
+    const mitFristen = unterstuetzteJahre("fristen").includes(buchhaltung.jahr);
     return {
       genannt: buchhaltung.buchungen.flatMap((b) => b.beleg ?? []),
       datei: {
@@ -160,7 +164,7 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
         voranmeldungen: voranmeldungsstaende(buchhaltung, heute),
         euer: euer.wert, euerFehler: euer.fehler,
         verlauf: euer.wert && monatsverlauf(buchhaltung, euer.wert),
-        fristErklaerungen: fristSteuererklaerungen(buchhaltung.jahr),
+        fristErklaerungen: mitFristen ? fristSteuererklaerungen(buchhaltung.jahr) : null,
         offeneZahlungen: offeneZahlungen(buchhaltung),
       },
     };

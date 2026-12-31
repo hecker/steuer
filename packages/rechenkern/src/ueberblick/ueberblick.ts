@@ -4,7 +4,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Voranmeldung, berechneVoranmeldung } from "../umsatzsteuer/voranmeldung.ts";
-import { type Zeitraum, leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
+import { type Zeitraum, zeitraeumeImJahr } from "../umsatzsteuer/zeitraum.ts";
 
 /**
  * Wo ein Voranmeldungszeitraum steht, soweit die Buchungsdatei es zeigt.
@@ -44,12 +44,8 @@ export interface OffeneZahlung {
 
 /** Voranmeldungszeiträume des Jahres. Zeiträume vor der Gründung fallen weg. */
 export function voranmeldungszeitraeume(firma: Firma, jahr: number): Zeitraum[] {
-  const schluessel = {
-    monat: Array.from({ length: 12 }, (_, i) => `${jahr}-${String(i + 1).padStart(2, "0")}`),
-    quartal: [1, 2, 3, 4].map((q) => `${jahr}-Q${q}`),
-    befreit: [],
-  }[firma.voranmeldung];
-  return schluessel.map(leseZeitraum).filter((z) => firma.gruendung === null || z.bis >= firma.gruendung);
+  if (firma.voranmeldung === "befreit") return [];
+  return zeitraeumeImJahr(jahr, firma.voranmeldung).filter((z) => firma.gruendung === null || z.bis >= firma.gruendung);
 }
 
 export function voranmeldungsstaende(buchhaltung: Buchhaltung, heute: Tag): Zeitraumstand[] {

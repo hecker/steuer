@@ -1,7 +1,7 @@
 import { type Tag, jahrVon, monatsende, monatVon, tag } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
-import { ladeWissen } from "../gemeinsam/wissen.ts";
-import type { Anlage, Ausgabe, Buchhaltung, Firma } from "./format.ts";
+import { ladeAbzugsgrenzen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import type { Anlage, Ausgabe, Buchhaltung, Firma, GemischtesGeraet } from "./format.ts";
 
 /** Kategorien laufender Kosten, die sich nach einem Prozentsatz teilen lassen. Räume, Reisen und Fahrzeuge folgen eigenen Regeln. */
 export const TEILBARE_KATEGORIEN: ReadonlySet<string> = new Set(["telekommunikation", "edv", "arbeitsmittel", "reparatur", "mieteBeweglich", "beitraege", "uebrige"]);
@@ -21,7 +21,7 @@ export function abziehbareVorsteuer(firma: Firma, b: Ausgabe | Anlage, steuer: C
 /** Anteil gemischter laufender Kosten, der in der EÜR zählt: unter 10 % privat gilt alles als betrieblich. */
 export function abzugProzent(b: Ausgabe, jahr: number): number {
   const p = b.gemischteNutzung?.betrieblichProzent ?? 100;
-  return 100 - p < ladeWissen("euer", jahr).wert("gemischteKostenMindestanteil") ? 100 : p;
+  return 100 - p < ladeAbzugsgrenzen(jahr).wert("gemischteKostenMindestanteil") ? 100 : p;
 }
 
 export interface Wertabgabe {
@@ -53,10 +53,11 @@ export function wertabgaben(firma: Firma, b: Anlage, jahr: number): Wertabgabe[]
 
 /** Prüft die Angaben zur gemischten Nutzung gegen die Grenzen des Jahres. */
 export function pruefeGemischt({ jahr, firma, buchungen }: Buchhaltung, fehler: string[], hinweise: string[]): void {
-  const euer = ladeWissen("euer", jahr);
   const ust = ladeWissen("umsatzsteuer", jahr);
-  const mindestens = euer.wert("betriebsvermoegenWahl");
-  const pflicht = euer.wert("betriebsvermoegenPflicht");
+  const mitEuer = unterstuetzteJahre("euer").includes(jahr);
+  if (!mitEuer && buchungen.some((b) => b.art === "anlage" && b.gemischteNutzung)) {
+    hinweise.push(`Geräte mit privater Nutzung: Geprüft ist nur die Umsatzsteuer. Die EÜR gibt es für ${jahr} noch nicht, deshalb ist „einkommensteuer“ nicht geprüft.`);
+  }
 
   for (const b of buchungen) {
     if ((b.art !== "ausgabe" && b.art !== "anlage") || !b.gemischteNutzung) continue;
@@ -71,22 +72,14 @@ export function pruefeGemischt({ jahr, firma, buchungen }: Buchhaltung, fehler: 
       continue;
     }
     if (b.art === "ausgabe") {
-      const grenze = euer.wert("gemischteKostenMindestanteil");
+      const grenze = ladeAbzugsgrenzen(jahr).wert("gemischteKostenMindestanteil");
       if (p < grenze) melde(`Bei weniger als ${grenze} % betrieblicher Nutzung sind gemischte Kosten nicht abziehbar. Die Buchung weglassen, bei Zahlung vom Geschäftskonto ist sie eine „privatentnahme“.`);
       continue;
     }
 
     const g = b.gemischteNutzung;
     const neu = jahrVon(b.leistungsdatum) >= jahr;
-    // Sinkt die Nutzung später unter 10 %, bleibt das Gerät im Betriebsvermögen (H 4.2 Abs. 1 EStH, Nutzungsänderung).
-    if (g.einkommensteuer === "betrieb" && p < mindestens && neu) melde(`Bei weniger als ${mindestens} % betrieblicher Nutzung bleibt das Gerät in der Einkommensteuer privat („einkommensteuer“: „privat“).`);
-    if (g.einkommensteuer === "privat" && p > pflicht) {
-      melde(`Bei mehr als ${pflicht} % betrieblicher Nutzung gehört das Gerät ganz zum Betrieb („einkommensteuer“: „betrieb“).${neu ? "" : " War es bisher privat, ist das eine Einlage. Sie wird nicht unterstützt."}`);
-    }
-    if (g.einkommensteuer === "betrieb" && p <= pflicht && neu) {
-      hinweise.push(`„${b.id}“: Bei ${p} % betrieblicher Nutzung ist die Zuordnung zum Betrieb freiwillig. Halte sie zeitnah schriftlich fest, z. B. im Anlageverzeichnis.`);
-    }
-    if (g.einkommensteuer === "privat" && b.abschreibung === "gwg") melde("Der Sofortabzug als „gwg“ gilt nur für Geräte, die zum Betrieb gehören. Bei „einkommensteuer“: „privat“ bitte „linear“ oder bei Computern „digital-1-jahr“ verwenden.");
+    if (mitEuer) pruefeEinkommensteuer(b, g, jahr, neu, melde, hinweise);
 
     if (firma.umsatzsteuer === "kleinunternehmer") {
       if (g.umsatzsteuer !== "keine") melde("Kleinunternehmer ziehen keine Vorsteuer ab. Bitte „umsatzsteuer“: „keine“ eintragen.");
@@ -114,6 +107,23 @@ export function pruefeGemischt({ jahr, firma, buchungen }: Buchhaltung, fehler: 
     if (b.steuerfall !== "inland-19") melde("Die Zuordnung „ganz“ wird nur für Geräte mit 19 % Umsatzsteuer unterstützt.");
     pruefeVerteilung(b, ust.wert("wertabgabeVerteilungAb"), ust.wert("wertabgabeJahre"), melde, hinweise);
   }
+}
+
+/** Zuordnung in der Einkommensteuer, nur für Jahre mit EÜR. */
+function pruefeEinkommensteuer(b: Anlage, g: GemischtesGeraet, jahr: number, neu: boolean, melde: (text: string) => void, hinweise: string[]): void {
+  const euer = ladeWissen("euer", jahr);
+  const mindestens = euer.wert("betriebsvermoegenWahl");
+  const pflicht = euer.wert("betriebsvermoegenPflicht");
+  const p = g.betrieblichProzent;
+  // Sinkt die Nutzung später unter 10 %, bleibt das Gerät im Betriebsvermögen (H 4.2 Abs. 1 EStH, Nutzungsänderung).
+  if (g.einkommensteuer === "betrieb" && p < mindestens && neu) melde(`Bei weniger als ${mindestens} % betrieblicher Nutzung bleibt das Gerät in der Einkommensteuer privat („einkommensteuer“: „privat“).`);
+  if (g.einkommensteuer === "privat" && p > pflicht) {
+    melde(`Bei mehr als ${pflicht} % betrieblicher Nutzung gehört das Gerät ganz zum Betrieb („einkommensteuer“: „betrieb“).${neu ? "" : " War es bisher privat, ist das eine Einlage. Sie wird nicht unterstützt."}`);
+  }
+  if (g.einkommensteuer === "betrieb" && p <= pflicht && neu) {
+    hinweise.push(`„${b.id}“: Bei ${p} % betrieblicher Nutzung ist die Zuordnung zum Betrieb freiwillig. Halte sie zeitnah schriftlich fest, z. B. im Anlageverzeichnis.`);
+  }
+  if (g.einkommensteuer === "privat" && b.abschreibung === "gwg") melde("Der Sofortabzug als „gwg“ gilt nur für Geräte, die zum Betrieb gehören. Bei „einkommensteuer“: „privat“ bitte „linear“ oder bei Computern „digital-1-jahr“ verwenden.");
 }
 
 function pruefeVerteilung(b: Anlage, ab: Cent, laengstens: number, melde: (text: string) => void, hinweise: string[]): void {

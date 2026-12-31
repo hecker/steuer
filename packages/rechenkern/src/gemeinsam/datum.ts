@@ -68,6 +68,26 @@ export function bundesweiteFeiertage(jahr: number): ReadonlyMap<Tag, string> {
   ]);
 }
 
+/**
+ * Feiertage, die nur in einzelnen Ländern oder Orten gelten. Sie verschieben keine Frist, denn das Bundesland ist nicht bekannt.
+ * Trifft einer eine Frist, muss das Programm darauf hinweisen. Ostersonntag und Pfingstsonntag (Brandenburg) sind ohnehin Sonntage.
+ */
+export function landesfeiertage(jahr: number): ReadonlyMap<Tag, string> {
+  // Mittwoch vor dem 23. November
+  const bussUndBettag = [16, 17, 18, 19, 20, 21, 22].map((t) => tag(jahr, 11, t)).find((t) => new Date(ms(t)).getUTCDay() === 3) ?? "";
+  return new Map([
+    [tag(jahr, 1, 6), "Heilige Drei Könige"],
+    [tag(jahr, 3, 8), "Frauentag"],
+    [plusTage(ostersonntag(jahr), 60), "Fronleichnam"],
+    [tag(jahr, 8, 8), "Augsburger Friedensfest"],
+    [tag(jahr, 8, 15), "Mariä Himmelfahrt"],
+    [tag(jahr, 9, 20), "Weltkindertag"],
+    [tag(jahr, 10, 31), "Reformationstag"],
+    [tag(jahr, 11, 1), "Allerheiligen"],
+    [bussUndBettag, "Buß- und Bettag"],
+  ]);
+}
+
 /** Warum an diesem Tag keine Frist endet (§ 108 Abs. 3 AO), sonst null. */
 export function keinWerktag(t: Tag): string | null {
   const feiertag = bundesweiteFeiertage(jahrVon(t)).get(t);

@@ -1,0 +1,18 @@
+{
+  "jahr": 2027,
+  "thema": "sondervorauszahlung",
+  "quellen": {
+    "vordruck": {"titel": "BMF-Schreiben vom 18.12.2026, Vordruckmuster USt 1 H und Anleitung USt 5 E für 2027 (III C 3 - S 7344/00039/008/033)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2026-12-22-vordruckmuster-USt-voranmeldung-2027.pdf?__blob=publicationFile&v=5", "geprueft": "2026-12-31"},
+    "ustdv47": {"titel": "§ 47 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__47.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung. Änderungen zum 01.01.2027 (BGBl. 2026 I Nr. 408 und 432) betreffen den Paragrafen nicht."},
+    "elsterHilfe": {"titel": "ELSTER-Hilfe: Anleitung zur Umsatzsteuer-Dauerfristverlängerung 2027", "url": "https://www.elster.de/elsterweb/helpGlobal?themaGlobal=help_ustdv_2027", "geprueft": "2026-12-31", "hinweis": "Die Hilfe nennt noch Beispieljahre und Zeilen aus älteren Vordrucken. Es gelten die Zeilen des BMF-Vordrucks."}
+  },
+  "werte": {
+    "teiler": {"wert": 11, "einheit": "Teiler", "text": "Sondervorauszahlung: ein Elftel der Vorauszahlungen des Vorjahres", "quelle": "ustdv47", "stelle": "Abs. 1 Satz 2", "geprueft": "2026-12-31", "status": "belegt"},
+    "rundung": {"wert": null, "einheit": "", "text": "Wie Zeile 8 und 9 auf volle Euro zu runden sind. Der Vordruck hat nur eine Euro-Spalte. Weder Gesetz, Vordruck, Anleitung noch die ELSTER-Hilfe nennen eine Rundung.", "quelle": "vordruck", "stelle": "USt 1 H Zeilen 8 und 9; USt 5 E", "geprueft": "2026-12-31", "status": "offen"},
+    "zeile8Gruendungsjahr": {"wert": null, "einheit": "", "text": "Was bei einer Gründung im laufenden Jahr in Zeile 8 steht. Die Anleitung verlangt nur eine kurze Erläuterung der Rechnung.", "quelle": "vordruck", "stelle": "USt 5 E, Zeilen 8 bis 9", "geprueft": "2026-12-31", "status": "offen"}
+  },
+  "zeilen": {
+    "summe": {"zeile": 8, "kennzahl": "", "text": "Summe der Vorauszahlungen 2026 zuzüglich der Sondervorauszahlung 2026", "formular": "USt 1 H", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "38": {"zeile": 9, "kennzahl": "38", "text": "Sondervorauszahlung 2027", "formular": "USt 1 H", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"}
+  }
+}

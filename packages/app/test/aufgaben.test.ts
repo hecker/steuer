@@ -63,12 +63,26 @@ test("Ordner: Kopie, fehlendes Jahr, Jahr ohne Regeln, fremde Dateien", async (t
   const app = await starte(t, o, "2026-05-01");
   assert.match((await app.seite("/")).text, /Für 2026 liegt noch keine Datei/);
   schreibe(o, 2025, {}, [], "buchungen-2025 Kopie.json");
-  schreibe(o, 2027, {}, []);
+  schreibe(o, 2028, {}, []);
   writeFileSync(join(o, "bankexport.json"), "{kaputt");
   const { text } = await app.seite("/");
   assert.match(text, /mehrere Dateien: buchungen-2025 Kopie\.json, buchungen-2025\.json/);
-  assert.match(text, /2027 geht noch nicht/);
+  assert.match(text, /2028 geht noch nicht/);
   assert.match(text, /anderes Format[^<]*bankexport\.json/);
   assert.doesNotMatch(text, /in Ordnung bringen/);
-  assert.match((await app.seite("/datei?datei=buchungen-2027.json")).text, /ändere das Jahr darin nicht/);
+  assert.match((await app.seite("/datei?datei=buchungen-2028.json")).text, /ändere das Jahr darin nicht/);
+});
+
+test("2027: Voranmeldung geht, EÜR und Frist für die Erklärungen fehlen sichtbar", async (t) => {
+  const o = neuerOrdner();
+  schreibe(o, 2027, { voranmeldung: "quartal", gruendung: "2019-04-01" }, []);
+  writeFileSync(join(o, "holding-2027.json"), JSON.stringify({ format: "steuern-holding/1", jahr: 2027 }));
+  const app = await starte(t, o, "2027-04-05");
+  const start = (await app.seite("/")).text;
+  assert.match(start, /Umsatzsteuer 1\. Quartal 2027/);
+  assert.match(start, /2027 geht noch nicht/);
+  assert.doesNotMatch(start, /in Ordnung bringen|Steuererklärungen für 2027/);
+  const datei = (await app.seite("/datei?datei=buchungen-2027.json")).text;
+  assert.match(datei, /EÜR: Das Steuerjahr 2027 wird nicht unterstützt/);
+  assert.match((await app.seite("/grenzen")).text, /Steuererklärungen für 2027/);
 });

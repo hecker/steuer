@@ -1,6 +1,6 @@
 # steuern: Umsatzsteuer-Voranmeldung und EÜR mit KI-Agent selber machen
 
-**steuern** ist ein Werkzeug für Selbstständige und kleine Firmen in Deutschland. Dein KI-Agent liest deine Belege, fragt nach und führt dich durch „Mein ELSTER“, gerechnet wird in festem, getestetem Code. Heute geht das für die Umsatzsteuer-Voranmeldung, die Einnahmenüberschussrechnung (EÜR) und den Jahresabschluss einer kleinen Holding, jeweils für 2025 und 2026. Andere Bilanzen und die Einkommensteuer gehen noch nicht, und abgeben musst du immer selbst.
+**steuern** ist ein Werkzeug für Selbstständige und kleine Firmen in Deutschland. Dein KI-Agent liest deine Belege, fragt nach und führt dich durch „Mein ELSTER“, gerechnet wird in festem, getestetem Code. Heute geht das für die Umsatzsteuer-Voranmeldung, die Einnahmenüberschussrechnung (EÜR) und den Jahresabschluss einer kleinen Holding, jeweils für 2025 und 2026, die Voranmeldung auch für 2027. Andere Bilanzen und die Einkommensteuer gehen noch nicht, und abgeben musst du immer selbst.
 
 Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.dev>
 
@@ -8,7 +8,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 
 ![Übersicht der App mit einem erfundenen Fotostudio: Die Umsatzsteuer für das 3. Quartal 2026 ist bis 12.10.2026 fällig, 476,92 € sind zu zahlen.](docs/bilder/app-beispiel.png)
 
-**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own German tax filings: the advance VAT return (Umsatzsteuer-Voranmeldung), the cash-based profit statement (EÜR) and the annual accounts of a small holding company (GmbH or UG) for 2025 and 2026. It combines agent skills in the open [Agent Skills](https://agentskills.io) format with a tested TypeScript calculation engine, so the AI agent never does the maths. It does not submit anything to the tax office. Everything is in German because this is about German tax law: the statutes, the forms and ELSTER are in German, and a translation would add inaccuracy. Issues in English are welcome too.
+**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own German tax filings: the advance VAT return (Umsatzsteuer-Voranmeldung), the cash-based profit statement (EÜR) and the annual accounts of a small holding company (GmbH or UG) for 2025 and 2026, and the VAT return for 2027 as well. It combines agent skills in the open [Agent Skills](https://agentskills.io) format with a tested TypeScript calculation engine, so the AI agent never does the maths. It does not submit anything to the tax office. Everything is in German because this is about German tax law: the statutes, the forms and ELSTER are in German, and a translation would add inaccuracy. Issues in English are welcome too.
 
 ## Was geht heute?
 
@@ -16,7 +16,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 
 |  | Für wen | Jahre |
 | --- | --- | --- |
-| **Umsatzsteuer-Voranmeldung** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026 |
+| **Umsatzsteuer-Voranmeldung** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 
@@ -127,6 +127,8 @@ Alle Zahlen darin sind erfunden.
 ```sh
 pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
+pnpm steuern fristen beispiel/monatlich-2027.json
+pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json
 pnpm steuern euer beispiel/atelier-2025.json
 pnpm steuern holding beispiel/holding-2026.json
 pnpm steuern umfang                       # was unterstützt ist und was nicht
@@ -198,7 +200,7 @@ Ja. Du brauchst ein Konto bei [ELSTER](https://www.elster.de), deine Rechnungen 
 
 ### Bis wann muss die Voranmeldung beim Finanzamt sein?
 
-Bis zum 10. Tag nach Ende des Monats oder Quartals. Alle Tage stehen in den Übersichten für [2026](docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2026.md) und [2025](docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2025.md).
+Bis zum 10. Tag nach Ende des Monats oder Quartals. Alle Tage stehen in den Übersichten für [2027](docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2027.md), [2026](docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2026.md) und [2025](docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2025.md).
 
 ### Kann ich damit eine EÜR erstellen?
 

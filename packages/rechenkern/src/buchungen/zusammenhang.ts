@@ -1,7 +1,7 @@
 import { type Tag, jahrVon, monatVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
-import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { ladeAbzugsgrenzen, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
 
@@ -114,7 +114,7 @@ function pruefeKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung, fehler:
 }
 
 function pruefeGeschenke({ jahr, firma, buchungen }: Buchhaltung, fehler: string[]): void {
-  const grenze = ladeWissen("euer", jahr).wert("geschenkGrenze");
+  const grenze = ladeAbzugsgrenzen(jahr).wert("geschenkGrenze");
   const jeEmpfaenger = new Map<string, Cent>();
   for (const b of buchungen) {
     if (b.art !== "ausgabe" || b.kategorie !== "geschenke" || jahrVon(b.leistungsdatum) !== jahr) continue;

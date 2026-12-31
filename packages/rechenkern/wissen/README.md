@@ -11,6 +11,10 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 **Offen ist zurzeit:**
 
 - Umsatzsteuer: Was genau bei einer Nullmeldung in „Mein ELSTER“ einzutragen ist.
+- Umsatzsteuer: Wie die Sondervorauszahlung auf volle Euro gerundet wird. Das Programm zeigt den Betrag mit Cent und als offen.
+- Umsatzsteuer: Was im Antrag auf Dauerfristverlängerung in Zeile 8 steht, wenn die Tätigkeit im laufenden Jahr beginnt.
+- Umsatzsteuer: Ob die Steuer eines Teiljahres für die Grenze von 9.000 € nach Monaten oder Tagen auf ein Jahr umgerechnet wird (2025 und 2026). Kommt es darauf an, bricht das Programm ab.
+- Umsatzsteuer: Ob ein Kleinunternehmer, der im Jahr nach der Gründung zur normalen Besteuerung wechselt, ab 2027 jeden Monat melden muss. Das Programm weist darauf hin.
 - EÜR: Ob eine Lastschrift nach dem 10. Januar noch zum Vorjahr zählt, wenn der 10. Januar auf ein Wochenende fällt. Das Programm nimmt dann den Tag der Abbuchung und weist darauf hin.
 - Umsatzsteuer: Über welchen Zeitraum die private Nutzung eines Computers versteuert wird, wenn er in der Einkommensteuer nur ein Jahr Nutzungsdauer hat. Der Zeitraum ist deshalb anzugeben. Bei Geräten unter 500 € netto nimmt das Programm den Kaufmonat.
 - EÜR: In welche Zeile die anteilige Abschreibung eines privaten Geräts gehört. Das Programm nimmt die übrigen Betriebsausgaben.
@@ -21,7 +25,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
-**Seiten zum Nachlesen:** `seiten/` enthält Vorlagen. `pnpm wissen` füllt sie mit den Werten von hier und schreibt [`docs/steuerwissen`](../../../docs/steuerwissen/README.md) und `llms.txt`. Platzhalter: `{{gwgGrenzeNetto}}` für einen Wert, `{{zeile:gwg}}` für eine Formularzeile, `{{jahr}}`, `{{vorjahr}}`, `{{folgejahr}}`. Der Kopf braucht Titel, Beschreibung und Thema.
+**Seiten zum Nachlesen:** `seiten/` enthält Vorlagen. `pnpm wissen` füllt sie mit den Werten von hier und schreibt [`docs/steuerwissen`](../../../docs/steuerwissen/README.md) und `llms.txt`. Platzhalter: `{{gwgGrenzeNetto}}` für einen Wert, `{{zeile:gwg}}` für eine Formularzeile, `{{jahr}}`, `{{vorjahr}}`, `{{folgejahr}}`. Text nur für bestimmte Jahre steht zwischen `{{ab:2027}}` und `{{/ab}}` oder `{{bis:2026}}` und `{{/bis}}`. Der Kopf braucht Titel, Beschreibung und Thema.
 
 **Neues Jahr oder Thema:** Datei anlegen, jeden Wert an der amtlichen Quelle prüfen, Datei in `src/gemeinsam/wissen.ts` eintragen. Nie nur das alte Jahr kopieren: Zeilennummern verschieben sich. Die Schritte mit Zeitpunkten stehen in [`docs/neues-steuerjahr.md`](../../../docs/neues-steuerjahr.md).
 

@@ -44,6 +44,26 @@ test("Beispiele 2026 und Kleinunternehmer", () => {
   assert.equal(cli("pruefen", beispiel("kleinunternehmer-2026.json")).status, 0);
 });
 
+/** Von Hand nachgerechnet in beispiel/README.md. */
+test("Beispiel 2027: Fristen, Sondervorauszahlung und Voranmeldung", () => {
+  const datei = beispiel("monatlich-2027.json");
+  assert.match(cli("fristen", datei).stdout, /Meldung jeden Monat[\s\S]*Februar 2027 +10\.03\.2027 +12\.04\.2027 \(10\.04\.2027: Samstag\)/);
+  assert.equal(JSON.parse(cli("fristen", datei, "--json").stdout).fristen.length, 12);
+  assert.match(cli("sondervorauszahlung", datei).stdout, /10\.02\.2027[\s\S]*38 .*1\.300,00 € +1300/);
+  assert.equal(JSON.parse(cli("sondervorauszahlung", datei, "--json").stdout).betragCent, 130_000);
+  assert.match(cli("ustva", datei, "--zeitraum", "2027-01").stdout, /323,00 €[\s\S]*10\.03\.2027/);
+});
+
+test("EÜR 2027 und fehlende Angaben brechen ab", () => {
+  const euer = cli("euer", beispiel("monatlich-2027.json"));
+  assert.deepEqual([euer.status, euer.stdout], [1, ""]);
+  assert.match(euer.stderr, /EÜR: Das Steuerjahr 2027 wird nicht unterstützt/);
+  const ohne = cli("fristen", beispiel("atelier-2026.json"));
+  assert.deepEqual([ohne.status, ohne.stdout], [1, ""]);
+  assert.match(ohne.stderr, /„gruendung“ fehlt/);
+  assert.match(cli("sondervorauszahlung", beispiel("atelier-2026.json")).stderr, /Sondervorauszahlung: Das Steuerjahr 2026/);
+});
+
 test("Fehler in der Datei: Abbruch mit Code 1 und ohne Ergebnis", () => {
   const datei = join(mkdtempSync(join(tmpdir(), "steuern-")), "kaputt.json");
   writeFileSync(datei, '{"format":"steuern-buchungen/1","jahr":2026,"firma":{},"buchungen":[]}');
@@ -64,7 +84,7 @@ test("Ein „--“ vor dem Befehl stört nicht", () => {
 });
 
 test("Falscher Aufruf: Code 2", () => {
-  for (const args of [["quatsch", "x"], ["ustva", beispiel("atelier-2025.json")], ["euer"], ["euer", "x", "--zeitraum", "2026-Q1"], ["euer", "--falsch"]]) {
+  for (const args of [["quatsch", "x"], ["ustva", beispiel("atelier-2025.json")], ["euer"], ["euer", "x", "--zeitraum", "2026-Q1"], ["euer", "--falsch"], ["fristen"], ["fristen", "x", "--zeitraum", "2027-01"], ["sondervorauszahlung", "x", "--saldenliste"]]) {
     assert.equal(cli(...args).status, 2, args.join(" "));
   }
   assert.equal(cli("--hilfe").status, 0);

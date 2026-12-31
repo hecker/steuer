@@ -41,7 +41,20 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `dauerfristverlaengerung` | `true`, wenn du einen Monat mehr Zeit beantragt hast. Sonst weglassen. |
 | `sondervorauszahlung` | nur bei Monat mit Dauerfristverlängerung: der angemeldete Betrag. Er wird im Dezember abgezogen. |
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
-| `gruendung` | Gründungstag. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`. |
+| `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
+
+## `umsatzsteuerangaben`
+
+Nur nötig für `pnpm steuern fristen` und `pnpm steuern sondervorauszahlung`. Fehlt etwas, sagt das Programm, was. Beispiel: [`monatlich-2027.json`](../beispiel/monatlich-2027.json).
+
+| Feld | Bedeutung |
+| --- | --- |
+| `steuerVorjahr` | Umsatzsteuer des Vorjahres nach Abzug der Vorsteuer, bei Überschuss mit Minus |
+| `erwarteteSteuer` | nur bei Beginn in diesem Jahr: erwartete Umsatzsteuer vom Beginn bis Dezember, nach Abzug der Vorsteuer |
+| `nurSteuerfreieUmsaetze` | bei Beginn in diesem oder im letzten Jahr: `true`, wenn du nur steuerfreie Umsätze ohne Vorsteuerabzug machst, sonst `false` |
+| `sonderfall` | Pflicht für UG und GmbH: `keiner`, `vorratsgesellschaft`, `firmenmantel`, `umwandlung` oder `organschaft`. Gerechnet wird nur `keiner`. |
+| `voranmeldungenVorjahr` | Kennzahl 83 je Voranmeldung, z. B. `{"2026-01": "120,00", "2026-02": "-15,00"}` oder `{"2026-Q1": "300,00"}`. Alle Zeiträume ab Beginn, auch Nullmeldungen. |
+| `sondervorauszahlungVorjahr` | Kennzahl 39 aus dem Dezember des Vorjahres, `"0,00"` wenn es keine gab |
 
 ## Jede Buchung
 
