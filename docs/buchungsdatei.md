@@ -42,7 +42,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `sondervorauszahlung` | nur bei Monat mit Dauerfristverlängerung: der angemeldete Betrag. Er wird im Dezember abgezogen. |
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
 | `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
-| `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn es nie anders war, sonst der erste Tag, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
+| `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn du nie gewechselt hast, egal wann du angefangen hast, sonst der erste Tag nach dem Wechsel, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 
 ## `umsatzsteuerangaben`
 
@@ -214,7 +214,7 @@ Bei Anzeichen für ein Fahrzeug, ein Gebäude oder Raten steht eine Frage bei de
 
 ### Kleinunternehmer geworden oder nicht mehr
 
-Der Stand beim Kauf und der Stand heute zählen getrennt. Beim Kauf gilt der Tag der Lieferung oder Leistung, bei Vorauszahlung der Tag der Zahlung. Wann die Rechnung kam, ist egal ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.1 Abs. 5 und 6, Abschnitt 15.3 Abs. 2).
+Der Stand beim Kauf und der Stand heute zählen getrennt. Beim Kauf gilt der Tag der Lieferung oder Leistung, bei Vorauszahlung der Tag der Zahlung. Wann die Rechnung kam, ist sonst egal ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.1 Abs. 5 und 6, Abschnitt 15.3 Abs. 2).
 
 Trag bei der Firma einmal `umsatzsteuerSeit` ein. Daraus leitet das Programm den Stand für das ganze Jahr davor ab. Für noch ältere Käufe und für Gutschriften trag `kaufAlsKleinunternehmer` bei der Buchung ein. Bei Gutschriften zählt der ursprüngliche Kauf.
 
@@ -224,11 +224,15 @@ Trag bei der Firma einmal `umsatzsteuerSeit` ein. Daraus leitet das Programm den
 | --- | --- |
 | Leistung als Kleinunternehmer, Rechnung danach | keine Vorsteuer, die Umsatzsteuer gehört zu den Kosten |
 | Bezahlt als Kleinunternehmer, Leistung danach | keine Vorsteuer. Über 1.000 € kommt ein Hinweis auf § 15a UStG, über 6.000 € bricht der Zeitraum der Leistung ab. |
+| Bezahlt mit normaler Besteuerung, Leistung als Kleinunternehmer, Rechnung erst nach dem nächsten Wechsel | keine Vorsteuer. Vor der Leistung fehlte die Rechnung, deshalb zählt der Tag der Leistung. |
+| Bezahlt als Kleinunternehmer, Leistung mit normaler Besteuerung, Rechnung erst wieder als Kleinunternehmer | bricht ab, das ist nicht eindeutig geregelt |
 | § 13b-Steuer, Leistung als Kleinunternehmer, Rechnung danach | die Steuer ist zu zahlen, Vorsteuer gibt es nicht |
 | Waren aus dem EU-Ausland, geliefert oder berechnet als Kleinunternehmer | bricht ab |
 | Leistung mit normaler Besteuerung, Rechnung oder Gutschrift erst als Kleinunternehmer | bricht ab. Die Vorsteuer ist noch abziehbar oder zurückzuzahlen. |
 
 Es bricht nur der betroffene Zeitraum ab.
+
+Die Grenzen von 1.000 € und 6.000 € gelten je Lieferung oder Leistung ([§ 44 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__44.html)). Welche Zahlungen zusammengehören, weiß das Programm nicht. Für den Hinweis zählt es deshalb alle vor dem Wechsel bezahlten Ausgaben mit demselben `leistungsdatum` zusammen. Ob es eine Lieferung ist, entscheidest du. Eine Restzahlung nach dem Wechsel zählt das Programm nicht mit, für die Grenzen gehört sie aber dazu: Bei 900 € Vorsteuer in der Anzahlung und 900 € in der Restzahlung sind es 1.800 €, auch wenn kein Hinweis kommt. Abgebrochen wird nur bei mehr als 6.000 € in einer Buchung. Kommen mehrere Zahlungen für dieselbe Lieferung zusammen über 6.000 €, gehört die Berichtigung trotzdem schon in die Voranmeldung.
 
 **Anlagegüter:**
 

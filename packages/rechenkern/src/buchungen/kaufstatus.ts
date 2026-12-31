@@ -12,6 +12,16 @@ export const vorausbezahlt = (b: Ausgabe | Anlage): boolean =>
 /** Der Stand beim Kauf zählt am Tag der Lieferung, bei Vorauszahlung am Tag der Zahlung (UStAE 15.1 Abs. 5 und 6, 15.3 Abs. 2). */
 export const kauftag = (b: Ausgabe | Anlage): Tag => (b.zahlungsdatum !== null && vorausbezahlt(b) ? b.zahlungsdatum : b.leistungsdatum);
 
+/**
+ * Inlandskauf mit Vorauszahlung: der Tag, an dem Vorsteuer daraus frühestens abziehbar war. Vor der Leistung braucht es Zahlung und
+ * Rechnung (UStAE 15.3 Abs. 1). Fehlt bis dahin die Rechnung, entscheidet die Leistung, egal wann die Rechnung kommt (UStAE 15.1 Abs. 5 und 6).
+ */
+export function abzugstag(b: Ausgabe | Anlage): Tag | null {
+  if (b.zahlungsdatum === null || !vorausbezahlt(b) || !b.steuerfall.startsWith("inland")) return null;
+  if (b.rechnungsdatum >= b.leistungsdatum) return b.leistungsdatum;
+  return b.rechnungsdatum > b.zahlungsdatum ? b.rechnungsdatum : b.zahlungsdatum;
+}
+
 /** War die Firma an diesem Tag Kleinunternehmer? null: nicht bekannt. Vor dem letzten Wechsel ist nur das Jahr bis dahin sicher. */
 export function kleinAm(firma: Firma, datum: Tag, jahr: number): boolean | null {
   const seit = firma.umsatzsteuerSeit;
@@ -22,10 +32,10 @@ export function kleinAm(firma: Firma, datum: Tag, jahr: number): boolean | null 
 /** Ist aus diesem Kauf wie bei einem Kleinunternehmer keine Vorsteuer abziehbar? null: nicht bekannt */
 function gekauftAlsKlein(firma: Firma, b: Ausgabe | Anlage, jahr: number): boolean | null {
   if (b.korrektur) return b.kaufAlsKleinunternehmer ?? (firma.umsatzsteuerSeit === "immer" ? istKlein(firma) : null);
-  const beimKauf = b.kaufAlsKleinunternehmer ?? kleinAm(firma, kauftag(b), jahr);
-  // Bezahlt vor dem Wechsel zum Kleinunternehmer, geliefert und berechnet erst danach: Aus der Zahlung allein ist nichts abziehbar (§ 15 Abs. 1 Satz 1 Nr. 1 Satz 3 UStG).
-  if (vorausbezahlt(b) && b.steuerfall.startsWith("inland") && kleinAm(firma, b.leistungsdatum, jahr) && kleinAm(firma, b.rechnungsdatum, jahr)) return true;
-  return beimKauf;
+  // Aus der Zahlung allein ist nichts abziehbar (§ 15 Abs. 1 Satz 1 Nr. 1 Satz 3 UStG).
+  const tagDesAbzugs = abzugstag(b);
+  if (tagDesAbzugs !== null && kleinAm(firma, tagDesAbzugs, jahr)) return true;
+  return b.kaufAlsKleinunternehmer ?? kleinAm(firma, kauftag(b), jahr);
 }
 
 /** Trägt aus „umsatzsteuerSeit“ den Stand früherer Tage nach. Was die Angaben nicht hergeben, bleibt null. */
@@ -128,7 +138,11 @@ function meldungFuerBerichtigung(b: Anlage, steuer: Cent, jahr: number): string 
 const ohneAngabe = (b: Anlage, jahr: number): boolean =>
   b.kaufAlsKleinunternehmer === null && jahrVon(kauftag(b)) < jahr && kaufsteuer(b) > 0 && b.vorsteuerabzug && !b.gemischteNutzung;
 
-const frage = (b: Anlage): string => `Warst du beim Kauf am ${tagAlsText(kauftag(b))} Kleinunternehmer? true, wenn ja. false, wenn du damals Vorsteuer abziehen durftest.`;
+/** Eine Antwort bei der Firma klärt alle Fragen zum Stand. Ist sie schon da, reicht sie hier nicht. */
+export const einmalAntworten = (firma: Firma): string =>
+  firma.umsatzsteuerSeit === null ? "Trag bei „firma“ einmal „umsatzsteuerSeit“ ein: „immer“, wenn du nie zwischen Kleinunternehmer und normaler Besteuerung gewechselt hast, egal wann du angefangen hast. Sonst den ersten Tag der heutigen Besteuerung, z. B. „2026-01-01“." : "";
+
+const frage = (firma: Firma, b: Anlage): string => `Warst du beim Kauf am ${tagAlsText(kauftag(b))} Kleinunternehmer? ${firma.umsatzsteuerSeit === null ? `${einmalAntworten(firma)} Reicht das nicht, trag „kaufAlsKleinunternehmer“ ein: ` : ""}true, wenn ja. false, wenn du damals Vorsteuer abziehen durftest.`;
 
 /** Zählen Kosten oder Vorsteuer des Kaufs in diesem Jahr für die EÜR? */
 function zaehltInEuer(b: Anlage, jahr: number): boolean {
@@ -138,9 +152,9 @@ function zaehltInEuer(b: Anlage, jahr: number): boolean {
 }
 
 /** Was in der EÜR fehlt, wenn ein Gut abgeht und der Stand beim Kauf offen ist. Die Umsatzsteuer hängt davon nicht immer ab. */
-export function fehlenderKaufstatus({ jahr, buchungen }: Pick<Buchhaltung, "jahr" | "buchungen">): string[] {
+export function fehlenderKaufstatus({ jahr, firma, buchungen }: Buchhaltung): string[] {
   return buchungen.flatMap((b) => (b.art === "anlage" && ohneAngabe(b, jahr) && b.abgang && jahrVon(b.abgang.datum) === jahr && zaehltInEuer(b, jahr)
-    ? [`Buchung „${b.id}“: „kaufAlsKleinunternehmer“ fehlt: ${frage(b)} Davon hängt der Restbuchwert in der EÜR ab.`] : []));
+    ? [`Buchung „${b.id}“: „kaufAlsKleinunternehmer“ fehlt: ${frage(firma, b)} Davon hängt der Restbuchwert in der EÜR ab.`] : []));
 }
 
 /**
@@ -166,9 +180,9 @@ export function pruefeKaufstatus(firma: Firma, anlagen: readonly Anlage[], jahr:
       const vorsteuerJetzt = jahrVon(b.rechnungsdatum) === jahr;
       const umsatzsteuer = vorsteuerJetzt || (a?.art === "entnahme" && !klein)
         || ((a?.art === "entnahme" || a?.art === "verkauf") && berichtigung(b, steuer, a.datum, jahr, true) !== "nein");
-      const [fehltInEuer] = mitEuer ? fehlenderKaufstatus({ jahr, buchungen: [b] }) : [];
+      const [fehltInEuer] = mitEuer ? fehlenderKaufstatus({ jahr, firma, buchungen: [b] }) : [];
       const nochDa = !b.abgang || jahrVon(b.abgang.datum) >= jahr;
-      if (a && umsatzsteuer) melde(`„kaufAlsKleinunternehmer“ fehlt: ${frage(b)} Davon hängen Restbuchwert und Umsatzsteuer ab.`);
+      if (a && umsatzsteuer) melde(`„kaufAlsKleinunternehmer“ fehlt: ${frage(firma, b)} Davon hängen Restbuchwert und Umsatzsteuer ab.`);
       else if (fehltInEuer) hinweise.push(`${fehltInEuer} Ohne die Angabe gibt es keine EÜR. Die Voranmeldung stimmt auch so.`);
       // Zählt die Vorsteuer erst jetzt, fragt umsatzsteuer/wechsel.ts.
       else if (!vorsteuerJetzt && ((mitEuer && zaehltInEuer(b, jahr)) || (nochDa && ((mitEuer && b.abschreibung === "linear") || imBerichtigungszeitraum(b, steuer, jahr))))) angenommen.push(b.id);

@@ -1,6 +1,6 @@
-import type { Anlage, Ausgabe, Buchhaltung } from "../buchungen/format.ts";
+import type { Anlage, Ausgabe, Buchhaltung, Firma } from "../buchungen/format.ts";
 import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
-import { kauftag, kaufsteuer, kleinAm, kleinBeimKauf, vorausbezahlt } from "../buchungen/kaufstatus.ts";
+import { abzugstag, einmalAntworten, kauftag, kaufsteuer, kleinAm, kleinBeimKauf, vorausbezahlt } from "../buchungen/kaufstatus.ts";
 import { offeneVorauszahlungen } from "../buchungen/vorauszahlung.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -12,6 +12,7 @@ import type { Zeitraum } from "./zeitraum.ts";
 /*
  * Käufe rund um einen Wechsel zwischen Kleinunternehmer und normaler Besteuerung. Für die Vorsteuer zählt der Tag der Leistung, nicht
  * der Rechnung (UStAE 15.1 Abs. 5 und 6). Bei Vorauszahlung zählt der Tag der Zahlung, der Rest läuft über § 15a UStG (UStAE 15.3 Abs. 2).
+ * Kam die Rechnung erst später, zählt auch dieser Tag oder der Tag der Leistung, siehe „abzugstag“.
  */
 
 type Eingang = Ausgabe | Anlage;
@@ -50,16 +51,43 @@ const berichtigungOffen = (buchhaltung: Buchhaltung, b: Eingang): Cent =>
   b.art === "ausgabe" && vorausbezahlt(b) && jahrVon(b.leistungsdatum) === buchhaltung.jahr && standUnbekannt(b, buchhaltung.jahr) ? vorsteuerOhneRegelung(buchhaltung, b) : 0;
 
 /** Hier zählt nicht der Tag der Leistung, deshalb hilft „kaufAlsKleinunternehmer“ nicht. */
-const frageNachRechnungstag = (b: Eingang): string =>
-  `Die Rechnung für die Ware aus dem EU-Ausland kam schon am ${tagAlsText(b.rechnungsdatum)}. Warst du an dem Tag Kleinunternehmer? Trag bei „firma“ einmal „umsatzsteuerSeit“ ein: „immer“, wenn sich deine Besteuerung nie geändert hat, sonst den ersten Tag der heutigen, z. B. „2026-01-01“. Davon hängt ab, wo Erwerbsteuer und Vorsteuer zu melden sind.`;
+const frageNachRechnungstag = (firma: Firma, b: Eingang): string =>
+  `Die Rechnung für die Ware aus dem EU-Ausland kam schon am ${tagAlsText(b.rechnungsdatum)}. Warst du an dem Tag Kleinunternehmer? ${einmalAntworten(firma)} Davon hängt ab, wo Erwerbsteuer und Vorsteuer zu melden sind.`;
+
+/** Vorausbezahlt, und zwischen Zahlung und Abzug kann sich die Besteuerung noch einmal geändert haben. „kaufAlsKleinunternehmer“ sagt nur etwas über die Zahlung. */
+function zwischenZahlungUndAbzug(buchhaltung: Buchhaltung, b: Eingang): { wann: Tag; text: string } | null {
+  const { firma, jahr } = buchhaltung;
+  const entscheidet = abzugstag(b);
+  if (entscheidet === null || b.kaufAlsKleinunternehmer === null || jahrVon(entscheidet) >= jahr || jahrVon(entscheidet) === jahrVon(kauftag(b))) return null;
+  const klein = firma.umsatzsteuer === "kleinunternehmer";
+  const nachLeistung = entscheidet === b.leistungsdatum;
+  const wann = nachLeistung ? b.rechnungsdatum : b.leistungsdatum;
+  const steuer = vorsteuerOhneRegelung(buchhaltung, b);
+  if (jahrVon(wann) !== jahr || steuer === 0) return null;
+  // Kam die Rechnung vor der Leistung, geht es nur noch um die Berichtigung nach § 15a UStG.
+  if (!nachLeistung && (b.art !== "ausgabe" || steuer <= ladeWissen("umsatzsteuer", jahr).wert("berichtigungAb"))) return null;
+  // Als Kleinunternehmer bezahlt: Heute ist nichts abziehbar. Offen ist nur, was bei normaler Besteuerung zwischendurch galt.
+  if (b.kaufAlsKleinunternehmer && !(klein && nachLeistung)) return null;
+  const damals = kleinAm(firma, entscheidet, jahr);
+  if (damals === true || (damals === false && !b.kaufAlsKleinunternehmer)) return null;
+  const tage = `Bezahlt am ${tagAlsText(kauftag(b))}, Rechnung vom ${tagAlsText(b.rechnungsdatum)}, Leistung am ${tagAlsText(b.leistungsdatum)}.`;
+  if (damals === false) return { wann, text: `${tage} Bezahlt hast du als Kleinunternehmer, bei der Leistung warst du normal besteuert, und bei der Rechnung warst du wieder Kleinunternehmer. Ob die Vorsteuer daraus noch abziehbar ist, ist nicht eindeutig geregelt (UStAE Abschnitt 15.1 Abs. 5 und 15.3 Abs. 2). Das wird nicht unterstützt. Frag das Finanzamt.` };
+  return { wann, text: `${tage} Für die Vorsteuer zählt hier auch der ${tagAlsText(entscheidet)}, denn aus der Zahlung allein ist nichts abziehbar (UStAE Abschnitt 15.3 Abs. 1). Warst du an dem Tag Kleinunternehmer? ${einmalAntworten(firma) || "Aus „umsatzsteuerSeit“ geht das nicht hervor. Das wird nicht unterstützt. Frag das Finanzamt."}` };
+}
 
 function frage({ firma }: Buchhaltung, kaeufe: readonly Eingang[], wo: string): string {
   const jetzt = firma.umsatzsteuer === "kleinunternehmer" ? "die Kleinunternehmerregelung" : "die normale Besteuerung";
-  const jeBuchung = "bei der Buchung „kaufAlsKleinunternehmer“ ein: true, wenn du damals Kleinunternehmer warst, sonst false. Es zählt der Tag der Leistung, bei Vorauszahlung der Tag der Zahlung, bei einer Gutschrift der ursprüngliche Kauf.";
   const wozu = `Davon hängt ${wo} die Vorsteuer aus diesen Käufen ab: ${liste(kaeufe)}.`;
-  return firma.umsatzsteuerSeit === null
-    ? `Seit wann gilt für dich ${jetzt}? ${wozu} Trag bei „firma“ einmal „umsatzsteuerSeit“ ein: „immer“, wenn es nie anders war, sonst den ersten Tag, z. B. „2026-01-01“. Reicht das nicht, trag ${jeBuchung}`
-    : `Warst du damals Kleinunternehmer? ${wozu} Trag ${jeBuchung}`;
+  if (firma.umsatzsteuerSeit === null) return `Seit wann gilt für dich ${jetzt}? ${wozu} ${einmalAntworten(firma)}`;
+  // „Seit dem ersten Tag“ heißt bei Gründern „immer“. Ohne „gruendung“ sieht das Programm das nicht.
+  return `Warst du damals Kleinunternehmer? ${wozu} Hast du dich an dem Tag, der bei „umsatzsteuerSeit“ steht, erst selbstständig gemacht und nie gewechselt, trag dort stattdessen „immer“ ein. Sonst trag bei der Buchung „kaufAlsKleinunternehmer“ ein: true, wenn du damals Kleinunternehmer warst, sonst false. Es zählt der Tag der Leistung, bei Vorauszahlung der Tag der Zahlung, bei einer Gutschrift der ursprüngliche Kauf.`;
+}
+
+/** Vorsteuer aller Buchungen mit demselben Tag der Leistung über der Grenze? Ob es eine Lieferung ist, weiß das Programm nicht, deshalb nur für Hinweise. */
+function zusammenUeber(kaeufe: readonly Eingang[], vorsteuer: (b: Eingang) => Cent, grenze: Cent): Eingang[] {
+  const jeTag = new Map<Tag, Cent>();
+  for (const b of kaeufe) jeTag.set(b.leistungsdatum, (jeTag.get(b.leistungsdatum) ?? 0) + vorsteuer(b));
+  return kaeufe.filter((b) => vorsteuer(b) !== 0 && (jeTag.get(b.leistungsdatum) ?? 0) > grenze);
 }
 
 /** Bricht ab, wenn für den Zeitraum der Stand bei einem Kauf oder einer Zahlung fehlt oder ein Wechsel nicht zu rechnen ist. */
@@ -73,7 +101,7 @@ export function pruefeWechsel(buchhaltung: Buchhaltung, zeitraum: Pick<Zeitraum,
     const melde = (text: string): void => { meldungen.push(`Buchung „${b.id}“: ${text}`); };
     if (erwerbNachRechnung(buchhaltung, b) && drin(b.leistungsdatum)) {
       const damals = kleinAm(firma, b.rechnungsdatum, jahr);
-      if (damals === null) melde(frageNachRechnungstag(b));
+      if (damals === null) melde(frageNachRechnungstag(firma, b));
       else if (damals) melde(`Die Rechnung kam am ${tagAlsText(b.rechnungsdatum)}, als du Kleinunternehmer warst, die Ware erst nach dem Wechsel. In welche Voranmeldung Erwerbsteuer und Vorsteuer dann gehören, ist nicht ausdrücklich geregelt. Das wird nicht unterstützt. Frag das Finanzamt.`);
     }
     const jetzt = meldetage(buchhaltung, b).some(drin);
@@ -82,10 +110,15 @@ export function pruefeWechsel(buchhaltung: Buchhaltung, zeitraum: Pick<Zeitraum,
     else if (jetzt && istErwerb(b) && firma.umsatzsteuer !== "kleinunternehmer" && kleinBeimKauf(firma, b)) {
       melde("Die Ware aus dem EU-Ausland hast du als Kleinunternehmer gekauft. Ob dafür Erwerbsteuer anfällt, hängt von der Erwerbsschwelle ab (§ 1a Abs. 3 UStG). Das wird nicht unterstützt.");
     }
+    const zwischendurch = zwischenZahlungUndAbzug(buchhaltung, b);
+    if (zwischendurch && drin(zwischendurch.wann) && (zwischendurch.wann !== b.leistungsdatum || vorsteuerOhneRegelung(buchhaltung, b) > grenze)) {
+      melde(zwischendurch.text);
+      continue;
+    }
     const steuer = ausVorauszahlung(buchhaltung, b);
     if (steuer > grenze && drin(b.leistungsdatum)) melde(`Bezahlt vor und geliefert nach dem Wechsel der Besteuerung. Dafür sind ${alsText(steuer)} Vorsteuer zu berichtigen (§ 15a UStG, UStAE Abschnitt 15.3 Abs. 2), bei mehr als ${alsText(grenze)} schon in der Voranmeldung (§ 44 Abs. 3 UStDV). Das wird nicht unterstützt.`);
   }
-  if (offen.length > 0) meldungen.push(frage(buchhaltung, offen, `in ${zeitraum.bezeichnung}`));
+  if (offen.length > 0) meldungen.push(frage(buchhaltung, offen, `im ${zeitraum.bezeichnung}`));
   if (meldungen.length > 0) throw new SteuernFehler(meldungen);
 }
 
@@ -102,20 +135,28 @@ export function wechselhinweise(buchhaltung: Buchhaltung): string[] {
 
   const zuMelden = (b: Eingang): boolean => standUnbekannt(b, jahr) && meldetage(buchhaltung, b).some(imJahr);
   const inKosten = (b: Eingang): boolean => b.art === "ausgabe" && b.steuer !== 0 && b.vorsteuerabzug && (imJahr(b.zahlungsdatum) || b.wiederkehrend !== null);
-  const offen = kaeufe.filter((b) => zuMelden(b) || (standUnbekannt(b, jahr) && inKosten(b)) || berichtigungOffen(buchhaltung, b) > grenze);
+  const vorausgezahlt = new Set(zusammenUeber(kaeufe, (b) => berichtigungOffen(buchhaltung, b), grenze));
+  const offen = kaeufe.filter((b) => zuMelden(b) || (standUnbekannt(b, jahr) && inKosten(b)) || vorausgezahlt.has(b));
   if (offen.length > 0) {
     hinweise.push(`${frage(buchhaltung, offen, `${jahr}`)} Bis dahin sind die Kosten so gerechnet, als warst du ${klein ? "schon damals" : "damals kein"} Kleinunternehmer.${offen.some((b) => zuMelden(b) || berichtigungOffen(buchhaltung, b) > inVoranmeldungAb) && firma.voranmeldung !== "befreit" ? " Die Voranmeldung für den betroffenen Zeitraum bricht ab." : ""}`);
   }
 
-  for (const b of kaeufe) if (erwerbNachRechnung(buchhaltung, b) && kleinAm(firma, b.rechnungsdatum, jahr) === null) hinweise.push(`Buchung „${b.id}“: ${frageNachRechnungstag(b)}`);
+  for (const b of kaeufe) if (erwerbNachRechnung(buchhaltung, b) && kleinAm(firma, b.rechnungsdatum, jahr) === null) hinweise.push(`Buchung „${b.id}“: ${frageNachRechnungstag(firma, b)}`);
 
+  for (const b of kaeufe) {
+    const zwischendurch = zwischenZahlungUndAbzug(buchhaltung, b);
+    if (zwischendurch) hinweise.push(`Buchung „${b.id}“: ${zwischendurch.text}`);
+  }
+
+  // Steht vor der Folge, denn gleicher Tag heißt nicht gleiche Lieferung.
+  const erstAb = `Bis ${alsText(grenze)} Vorsteuer je Lieferung ist nichts zu berichtigen (§ 44 Abs. 1 UStDV). An-, Teil- und Restzahlungen für dieselbe Lieferung zählen zusammen, verschiedene Käufe nicht.`;
   const wohin = `Bis ${alsText(inVoranmeldungAb)} gehört das in die Umsatzsteuererklärung, darüber schon in die Voranmeldung (§ 44 Abs. 3 UStDV). Das Programm rechnet es nicht.`;
-  const groessere = kaeufe.filter((b) => b.art === "ausgabe" && !b.korrektur && b.kaufAlsKleinunternehmer !== null && vorsteuerOhneRegelung(buchhaltung, b) > grenze);
-  const nachholen = klein ? [] : groessere.filter((b) => kleinBeimKauf(firma, b));
-  if (nachholen.length > 0) hinweise.push(`Als Kleinunternehmer gekauft: ${liste(nachholen)}. Die Umsatzsteuer daraus ist nicht abgezogen. Nutzt du den Kauf erst nach dem Wechsel, kann sie nachträglich abziehbar sein (§ 15a UStG, UStAE Abschnitt 15.1 Abs. 5 und 15.3 Abs. 2). ${wohin}`);
-  const zurueck = klein ? groessere.filter((b) => ausVorauszahlung(buchhaltung, b) > 0) : [];
-  if (zurueck.length > 0) hinweise.push(`Bezahlt vor, geliefert nach dem Wechsel zum Kleinunternehmer: ${liste(zurueck)}. Die damals abgezogene Vorsteuer geht zurück (§ 15a UStG, UStAE Abschnitt 15.3 Abs. 2). ${wohin}`);
-  const spaeter = kaeufe.filter((b) => b.art === "ausgabe" && vorausbezahlt(b) && imJahr(b.zahlungsdatum) && jahrVon(b.leistungsdatum) > jahr && vorsteuerOhneRegelung(buchhaltung, b) > grenze);
-  if (spaeter.length > 0) hinweise.push(`${jahr} bezahlt, aber erst später geliefert: ${liste(spaeter)}. ${klein ? "Bist du dann kein Kleinunternehmer mehr, kann die Vorsteuer nachträglich abziehbar sein" : "Bist du dann Kleinunternehmer, geht die Vorsteuer zurück"} (§ 15a UStG, UStAE Abschnitt 15.3 Abs. 2). Trag die Buchung bei einem Wechsel auch in die nächste Datei ein.`);
+  const ohneRegelung = (b: Eingang): Cent => vorsteuerOhneRegelung(buchhaltung, b);
+  const nachholen = klein ? [] : zusammenUeber(kaeufe.filter((b) => b.art === "ausgabe" && !b.korrektur && b.kaufAlsKleinunternehmer), ohneRegelung, grenze);
+  if (nachholen.length > 0) hinweise.push(`Als Kleinunternehmer gekauft: ${liste(nachholen)}. Die Umsatzsteuer daraus ist nicht abgezogen. ${erstAb} Ist es mehr und nutzt du den Kauf erst nach dem Wechsel, kann sie nachträglich abziehbar sein (§ 15a UStG, UStAE Abschnitt 15.1 Abs. 5 und 15.3 Abs. 2). ${wohin}`);
+  const zurueck = klein ? zusammenUeber(kaeufe, (b) => ausVorauszahlung(buchhaltung, b), grenze) : [];
+  if (zurueck.length > 0) hinweise.push(`Bezahlt vor, geliefert nach dem Wechsel zum Kleinunternehmer: ${liste(zurueck)}. ${erstAb} Ist es mehr, kann die damals abgezogene Vorsteuer zurückgehen (§ 15a UStG, UStAE Abschnitt 15.3 Abs. 2). ${wohin}`);
+  const spaeter = zusammenUeber(kaeufe.filter((b) => b.art === "ausgabe" && vorausbezahlt(b) && imJahr(b.zahlungsdatum) && jahrVon(b.leistungsdatum) > jahr), ohneRegelung, grenze);
+  if (spaeter.length > 0) hinweise.push(`${jahr} bezahlt, aber erst später geliefert: ${liste(spaeter)}. ${erstAb} Ist es mehr, gilt: ${klein ? "Bist du dann kein Kleinunternehmer mehr, kann die Vorsteuer nachträglich abziehbar sein" : "Bist du dann Kleinunternehmer, kann die Vorsteuer zurückgehen"} (§ 15a UStG, UStAE Abschnitt 15.3 Abs. 2). Trag die Buchung bei einem Wechsel auch in die nächste Datei ein.`);
   return hinweise;
 }

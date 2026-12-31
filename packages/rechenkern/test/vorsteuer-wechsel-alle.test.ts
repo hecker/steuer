@@ -43,6 +43,8 @@ function vorgeschichten(f: Fall): Vorgeschichte[] {
     default: {
       const v = f.angabe;
       // Bei EU-Ware sagt die Angabe nur etwas über den Tag der Lieferung, nicht über den der Rechnung.
+      // Bei Vorauszahlung sagt sie nur etwas über den Tag der Zahlung. Bei Leistung und Rechnung kann es anders gewesen sein.
+      if (f.art === "inland" && !f.gutschrift && f.zahlung && f.zahlung < f.leistung) return alle(beide, beide.map((x) => () => x), [v]).filter((w) => w.klein(f.zahlung!) === v);
       return f.art === "eu-erwerb" && !f.gutschrift && jahrAus(f.leistung) >= f.jahr ? alle(beide, beide.map((x) => () => x), [v]) : alle([v], [() => v], [v]);
     }
   }
@@ -63,8 +65,8 @@ function kauf(f: Fall, v: Vorgeschichte): { schuld: string | null; abzugAm: stri
   const geschehen = voraus ? z : l;
   if (f.art === "inland") {
     const abzugAm = [r, geschehen].sort()[1]!;
-    // Vor der Leistung sind Zahlung und Rechnung nötig. Wer bis dahin beides als normaler Unternehmer hatte, durfte abziehen.
-    const abzug = !voraus ? !v.klein(l) : !v.klein(z) && (!v.klein(l) || !v.klein(r));
+    // Vor der Leistung sind Zahlung und Rechnung nötig. Fehlt bis dahin eines, entscheidet der Tag der Leistung.
+    const abzug = !voraus ? !v.klein(l) : !v.klein(z) && !v.klein(r < l ? abzugAm : l);
     return { schuld: null, abzugAm, abzug };
   }
   const schuld = f.art === "13b-eu" ? geschehen : voraus ? [rechnungOderFrist, z].sort()[0]! : rechnungOderFrist;
@@ -79,6 +81,8 @@ function meldung(f: Fall, v: Vorgeschichte, q: number): Quartal | null {
   const erwerb = f.art === "eu-erwerb";
   const schuldet = schuld !== null && quartal(schuld) === q;
   const ziehtAb = abzug && quartal(abzugAm) === q;
+  // Als Kleinunternehmer bezahlt, normal besteuert geliefert, Rechnung wieder als Kleinunternehmer: nicht geregelt
+  if (heuteKlein && f.art === "inland" && !f.gutschrift && f.zahlung && f.zahlung < f.leistung && f.rechnung >= f.leistung && quartal(f.rechnung) === q && v.klein(f.zahlung) && !v.klein(f.leistung)) return null;
   if (heuteKlein && (ziehtAb || (erwerb && schuldet))) return null;
   if (erwerb && schuldet && (f.gutschrift ? v.original : v.klein(f.leistung))) return null;
   if (!f.gutschrift && jahrAus(f.leistung) === f.jahr && quartal(f.leistung) === q) {

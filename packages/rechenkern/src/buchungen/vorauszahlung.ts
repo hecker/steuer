@@ -1,6 +1,7 @@
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText } from "../gemeinsam/geld.ts";
 import { kleinBeimVerkauf } from "./abgang.ts";
+import { einmalAntworten } from "./kaufstatus.ts";
 import { type Buchung, EINNAHME_FAELLE, type Einnahme, type EinnahmeFall, type Firma } from "./format.ts";
 
 const istKlein = (firma: Firma): boolean => firma.umsatzsteuer === "kleinunternehmer";
@@ -21,7 +22,7 @@ export function offeneVorauszahlungen(firma: Firma, buchungen: readonly Buchung[
     if (jahrVon(leistung) !== jahr || jahrVon(gezahlt) >= jahr || damals === klein) return [];
     const zahlung = tagAlsText(gezahlt);
     const text = damals === null
-      ? `„zahlungAlsKleinunternehmer“ fehlt: Das Geld kam schon am ${zahlung}. Warst du an dem Tag Kleinunternehmer? true oder false. Davon hängt ab, ob die Umsatzsteuer stimmt.`
+      ? `„zahlungAlsKleinunternehmer“ fehlt: Das Geld kam schon am ${zahlung}. Warst du an dem Tag Kleinunternehmer? ${firma.umsatzsteuerSeit === null ? `${einmalAntworten(firma)} Reicht das nicht, trag bei der Buchung ` : ""}true oder false${firma.umsatzsteuerSeit === null ? " ein" : ""}. Davon hängt ab, ob die Umsatzsteuer stimmt.`
       : klein
         ? `Das Geld kam am ${zahlung}, als du noch kein Kleinunternehmer warst. ${geleistet} hast du erst nach dem Wechsel. Hast du die Zahlung damals versteuert, bekommst du die Umsatzsteuer zurück (UStAE Abschnitt 19.7 Abs. 6). Stand sie auf einer Rechnung, schuldest du sie, bis die Rechnung berichtigt ist (§ 14c Abs. 1 UStG). Das wird nicht unterstützt.`
         : `Das Geld kam am ${zahlung}, als du Kleinunternehmer warst. ${geleistet} hast du erst nach dem Wechsel, deshalb ist der ${umsatz} voll steuerpflichtig: ${alsText(steuer)} Umsatzsteuer (UStAE Abschnitt 19.7 Abs. 1). In welche Voranmeldung sie gehört, steht dort nicht. Das wird nicht unterstützt. Frag das Finanzamt.`;
