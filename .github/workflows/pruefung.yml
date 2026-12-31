@@ -61,6 +61,7 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm test:vorlagen
       - run: pnpm build
   kopfbereich:
     # Der Deckel auf der Startseite dreht sich nur bei Klick, Tipp oder Taste.

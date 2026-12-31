@@ -1,5 +1,7 @@
 import { config } from '../config'
 import { adresse, feste, ratgeber } from '../lib/seiten'
+import { vorlagen } from '../lib/vorlagen'
+import { STAND } from '../lib/vorlagen/modell'
 
 /** Übersicht für KI-Dienste nach https://llmstxt.org, aus denselben Angaben wie die Seiten. */
 export async function GET() {
@@ -14,6 +16,12 @@ export async function GET() {
     '## Ratgeber',
     '',
     ...alle.map(({ id, data }) => `- [${data.titel}](${adresse(`/ratgeber/${id}`)}): ${data.kurz} (Geprüft: ${data.geprueft})`),
+    '',
+    '## Vorlagen',
+    '',
+    `Zum Ausfüllen, je Datei mit Pflichtangaben, Beispiel und amtlichen Quellen. Rechtsstand ${STAND}. Übersicht: ${adresse(feste.vorlagen.pfad)}`,
+    '',
+    ...vorlagen.map((v) => `- [${v.name}](${adresse(`/vorlagen/${v.slug}.md`)}): ${v.kurz}`),
     '',
     '## Weitere Seiten',
     '',

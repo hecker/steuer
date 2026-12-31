@@ -1,0 +1,140 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { getEntries } from 'astro:content'
+import Abschnitt from '../../components/Abschnitt.astro'
+import Brotkrumen from '../../components/Brotkrumen.astro'
+import Daten from '../../components/Daten.astro'
+import Angaben from '../../components/vorlagen/Angaben.astro'
+import Dokument from '../../components/vorlagen/Dokument.astro'
+import { config } from '../../config'
+import Seite from '../../layouts/Seite.astro'
+import { datum } from '../../lib/fristen'
+import { adresse, autor, brotkrumen, feste, website } from '../../lib/seiten'
+import { dateien, hinweis, quellenVon, vorlagen } from '../../lib/vorlagen'
+import { STAND } from '../../lib/vorlagen/modell'
+
+export const getStaticPaths = (() => vorlagen.map((vorlage) => ({ params: { slug: vorlage.slug }, props: { vorlage } }))) satisfies GetStaticPaths
+
+const { vorlage: v } = Astro.props
+const pfad = `/vorlagen/${v.slug}`
+const stufen = [feste.start, feste.vorlagen].map(({ name, pfad }) => ({ name, pfad }))
+const quellen = quellenVon(v)
+const downloads = dateien(v)
+const weiter = await getEntries((v.ratgeber ?? []).map((id) => ({ collection: 'ratgeber' as const, id })))
+const beispiel = downloads.find((d) => d.format === 'pdf')!
+---
+
+<Seite titel={`${v.suchtitel} | ${config.name}`} beschreibung={v.beschreibung} vorschau={v.slug}>
+  <Daten
+    slot="head"
+    graph={[
+      {
+        '@type': 'WebPage',
+        '@id': adresse(pfad),
+        url: adresse(pfad),
+        name: v.name,
+        description: v.beschreibung,
+        inLanguage: 'de',
+        dateModified: STAND,
+        author: autor,
+        isPartOf: website,
+        citation: quellen.map(({ url }) => url),
+      },
+      brotkrumen([...stufen, { name: v.name, pfad }]),
+    ]}
+  />
+
+  <div class="titel">
+    <Brotkrumen stufen={stufen} />
+    <h1>{v.name}</h1>
+    <p>{v.kurz}</p>
+    <ul class="downloads" aria-label="Herunterladen">
+      {
+        downloads.map((d) => (
+          <li>
+            <a class="verweis" href={d.pfad} download>
+              {d.text}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="leise">
+      Rechtsstand <time datetime={STAND}>{datum(STAND, true)}</time>. Von <a href="/warum#autor">{config.kontakt.name}</a>, kein
+      Steuerberater.
+    </p>
+  </div>
+
+  <Abschnitt titel="Passt sie?">
+    <p>{v.nichtFuer}</p>
+  </Abschnitt>
+
+  <Abschnitt titel="Vorschau">
+    <p class="leise">Ersetze alles in eckigen Klammern. Was mit „freiwillig“ oder „nur“ beginnt, löschst du, wenn es nicht passt.</p>
+    <Dokument bloecke={v.leer} name="Leere Vorlage" />
+  </Abschnitt>
+
+  <Abschnitt titel="Ausgefülltes Beispiel">
+    <p class="leise">Alle Namen, Nummern und Beträge sind erfunden. <a href={beispiel.pfad}>Beispiel als PDF</a></p>
+    <Dokument bloecke={v.beispiel} name="Ausgefülltes Beispiel" />
+  </Abschnitt>
+
+  <Abschnitt titel="Pflicht"><Angaben angaben={v.pflicht} /></Abschnitt>
+  <Abschnitt titel="Freiwillig"><Angaben angaben={v.freiwillig} /></Abschnitt>
+  {
+    v.eRechnung && (
+      <Abschnitt titel="E-Rechnung: Reicht Word oder PDF?" id="e-rechnung">
+        <Angaben angaben={v.eRechnung} />
+      </Abschnitt>
+    )
+  }
+  <Abschnitt titel="Häufige Fehler"><Angaben angaben={v.fehler} /></Abschnitt>
+
+  <Abschnitt titel="Quellen">
+    <ul class="punkte">
+      {
+        quellen.map(({ text, url }) => (
+          <li>
+            <a href={url}>{text}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="leise">
+      {hinweis} <a href="/vorlagen#nutzung">Was du mit der Vorlage darfst</a>
+    </p>
+  </Abschnitt>
+
+  {
+    weiter.length > 0 && (
+      <Abschnitt titel="Weiterlesen">
+        <ul class="punkte">
+          {weiter.map(({ id, data }) => (
+            <li>
+              <a href={`/ratgeber/${id}`}>{data.titel}</a>
+            </li>
+          ))}
+        </ul>
+      </Abschnitt>
+    )
+  }
+</Seite>
+
+<style>
+  /* „Gesellschafterbeschluss“ ist breiter als ein schmales Handy. */
+  h1 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .downloads a {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+</style>

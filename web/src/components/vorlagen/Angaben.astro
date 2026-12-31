@@ -1,0 +1,51 @@
+---
+import type { Angabe } from '../../lib/vorlagen/modell'
+import { quellen } from '../../lib/vorlagen/quellen'
+
+interface Props {
+  angaben: Angabe[]
+}
+---
+
+<dl class="angaben">
+  {
+    Astro.props.angaben.map(({ name, text, stellen }) => (
+      <div>
+        <dt>{name}</dt>
+        <dd>
+          {text}
+          {stellen.length > 0 && (
+            <span class="stellen">
+              {stellen.map(([stelle, id]) => (
+                <a href={quellen[id].url}>{stelle}</a>
+              ))}
+            </span>
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .angaben {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  dd {
+    color: var(--leise);
+  }
+
+  .stellen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .stellen a {
+    display: inline-block;
+    padding-block: 0.15rem;
+  }
+</style>

@@ -19,6 +19,14 @@ export const feste = {
       'Anleitungen für Selbstständige, UG und GmbH: Voranmeldung, § 13b, EÜR, Holding, Offenlegung. Mit Beispielrechnung, häufigen Fehlern und amtlichen Quellen.',
     geaendert: '2026-12-31',
   },
+  vorlagen: {
+    pfad: '/vorlagen',
+    name: 'Vorlagen',
+    titel: 'Kostenlose Vorlagen für Rechnung, Beleg, Beschluss | steuern.dev',
+    beschreibung:
+      'Kostenlose Vorlagen für Selbstständige, UG und GmbH: Rechnung, Korrektur, Eigenbeleg, Bewirtung und mehr. Word, Excel, Markdown, mit amtlichen Quellen.',
+    geaendert: '2026-12-31',
+  },
   fristen: {
     pfad: '/fristen',
     name: 'Steuerfristen 2027',

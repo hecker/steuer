@@ -1,0 +1,54 @@
+---
+import Abschnitt from '../../components/Abschnitt.astro'
+import Brotkrumen from '../../components/Brotkrumen.astro'
+import Daten from '../../components/Daten.astro'
+import { config } from '../../config'
+import Seite from '../../layouts/Seite.astro'
+import { adresse, brotkrumen, feste, website } from '../../lib/seiten'
+import { dateien, hinweis, nutzung, vorlagen } from '../../lib/vorlagen'
+
+const { titel, beschreibung, name, pfad } = feste.vorlagen
+const start = { name: feste.start.name, pfad: feste.start.pfad }
+---
+
+<Seite titel={titel} beschreibung={beschreibung} vorschau="vorlagen">
+  <Daten
+    slot="head"
+    graph={[
+      { '@type': 'CollectionPage', '@id': adresse(pfad), url: adresse(pfad), name, description: beschreibung, inLanguage: 'de', isPartOf: website },
+      brotkrumen([start, { name, pfad }]),
+    ]}
+  />
+
+  <div class="titel">
+    <Brotkrumen stufen={[start]} />
+    <h1>Vorlagen</h1>
+    <p>Rechnungen, Belege und Beschlüsse für Selbstständige und kleine Firmen. Kostenlos und ohne Anmeldung.</p>
+  </div>
+
+  <ul class="liste">
+    {
+      vorlagen.map((v) => (
+        <li>
+          <h2>
+            <a href={`/vorlagen/${v.slug}`}>{v.name}</a>
+          </h2>
+          <p class="leise">{v.kurz}</p>
+          <p class="leise">
+            {dateien(v)
+              .map(({ text }) => text)
+              .join(', ')}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <Abschnitt titel="Nutzung" id="nutzung">
+    <p>{nutzung}</p>
+    <p class="leise">{hinweis}</p>
+    <p class="leise">
+      Fehler gefunden oder eine Vorlage vermisst? <a href={`mailto:${config.kontakt.email}`}>{config.kontakt.email}</a>
+    </p>
+  </Abschnitt>
+</Seite>

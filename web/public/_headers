@@ -21,6 +21,12 @@ https://:worker.:konto.workers.dev/*
 /ratgeber/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
+/vorlagen
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/vorlagen/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /fristen
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
