@@ -26,7 +26,7 @@ type Tage = Pick<Vorgang, "datum" | "oder" | "aenderung">;
  * Nachlass, Gutschrift, Rückgabe: Es zählt der Tag der Änderung, nie der Beleg (§ 17 Abs. 1 Satz 8, § 18b Satz 4 UStG).
  * Schon gezahltes Entgelt mindert erst die Rückzahlung (UStAE 17.1 Abs. 2 Satz 3). Für Umsatzsteuer, Vorsteuer, Erwerb und § 13b gleich (§ 17 Abs. 1 Satz 2 und 5).
  */
-function korrekturtag(b: Einnahme | Ausgabe | Anlage): Tage {
+export function korrekturtag(b: Einnahme | Ausgabe | Anlage): Tage {
   if (b.rechnungBezahlt) return { datum: b.zahlungsdatum, ...(b.zahlungsdatum && b.zahlungsdatum < b.leistungsdatum && { aenderung: b.leistungsdatum }) };
   if (b.rechnungBezahlt === false) return { datum: b.leistungsdatum };
   return b.zahlungsdatum === b.leistungsdatum ? { datum: b.leistungsdatum } : { datum: b.leistungsdatum, oder: b.zahlungsdatum };

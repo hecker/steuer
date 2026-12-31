@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type ZusammenfassendeMeldung, berechneZusammenfassendeMeldung, leseBuchhaltung, unterstuetzteJahre } from "../src/index.ts";
-import { keinWerktag, monatsende, ostersonntag, plusTage, tag } from "../src/gemeinsam/datum.ts";
+import { type ZusammenfassendeMeldung, berechneZusammenfassendeMeldung, leseBuchhaltung, leseZeitraum, unterstuetzteJahre } from "../src/index.ts";
+import { keinWerktag, landesfeiertage, monatsende, tag } from "../src/gemeinsam/datum.ts";
 import { ladeWissen } from "../src/gemeinsam/wissen.ts";
+import { type Umsatz, vergleicheVoranmeldungen } from "../src/umsatzsteuer/zusammenfassend.ts";
 import { abgabefrist } from "../src/umsatzsteuer/zeitraum.ts";
 import { IST, KLEIN, bricht, datei, einnahme, kz, ustva } from "./hilfe.ts";
 
@@ -15,7 +16,8 @@ const VORJAHR = { warenVorjahr: NULL_VORJAHR };
 const leistung = (t: string, netto: string, ustIdKunde = A, rest: Felder = {}) => einnahme("eu-leistung", t, { netto, ustIdKunde, ...rest });
 const ware = (t: string, netto: string, ustIdKunde = A, rest: Felder = {}) => einnahme("eu-lieferung", t, { netto, ustIdKunde, ...rest });
 function zm(zeitraum: string, buchungen: Felder[], angaben?: Felder, firma: Felder = IST): ZusammenfassendeMeldung {
-  const roh = JSON.parse(datei(2026, firma, buchungen)) as Felder;
+  // Der Fall „falsches Jahr“ braucht eine Datei für 2026.
+  const roh = JSON.parse(datei(zeitraum.startsWith("2027") ? 2027 : 2026, firma, buchungen)) as Felder;
   return berechneZusammenfassendeMeldung(leseBuchhaltung(JSON.stringify(angaben ? { ...roh, zusammenfassendeMeldung: angaben } : roh)).buchhaltung, zeitraum);
 }
 /** [Meldung, Frist, [Kunde, Kennzeichen, Cent]…] */
@@ -117,28 +119,34 @@ test("Nachlass, Storno auf 0 und negative Summe stehen im Zeitraum der Änderung
   assert.deepEqual([negativ.meldungen[0]?.zeilen[0]?.eingabe, negativ.abgabe.noetig], ["-100", true]);
 });
 
-test("Gutschrift zu Waren: Tag der Änderung, Unterschied zur Voranmeldung wird gezeigt", () => {
-  // Änderung am 15.05., Rechnungsdatum der ursprünglichen Rechnung vom 10.02. Kennzahl 41 landet deshalb im 1. Quartal.
-  const b = [ware("2026-05-15", "-100,00", A, { rechnungsdatum: "2026-02-10", korrektur: true })];
-  const z = zm("2026-Q2", b, VORJAHR);
-  assert.deepEqual([z.abgleich[0]?.meldungCent, z.abgleich[0]?.voranmeldungCent, z.abgleich[0]?.stimmt], [-10_000, 0, false]);
-  assert.match(z.hinweise.join(), /Bitte klären: Meldung und Voranmeldung[^:]*[\s\S]*„b1“/);
-  assert.match(zm("2026-Q1", b, VORJAHR).hinweise.join(), /Bitte klären[\s\S]*„b1“/);
-  assert.ok(zm("2026-Q2", [ware("2026-05-15", "-100,00", A, { korrektur: true })], VORJAHR).abgleich[0]?.stimmt);
+test("Gutschrift zu Waren: Tag der Änderung, bei bezahlter Rechnung Tag der Rückzahlung", () => {
+  // Änderung 15.05., Beleg 10.02., Rückzahlung 10.07. Meldung und Kennzahl 41 nehmen denselben Tag.
+  const b = (rest: Felder) => [ware("2026-05-15", "-100,00", A, { rechnungsdatum: "2026-02-10", korrektur: true, zahlungsdatum: "2026-07-10", ...rest })];
+  const quartale = (rest: Felder) => ["2026-Q1", "2026-Q2", "2026-Q3"].map((q) => zm(q, b(rest), VORJAHR).abgleich.map((a) => [a.meldungCent, a.voranmeldungCent, a.stimmt]));
+  assert.deepEqual(quartale({ rechnungBezahlt: false }), [[], [[-10_000, -10_000, true]], []]);
+  assert.deepEqual(quartale({ rechnungBezahlt: true }), [[], [], [[-10_000, -10_000, true]]]);
+  for (const q of ["2026-Q2", "2026-Q3"]) bricht(() => zm(q, b({}), VORJAHR), /schon bezahlt[\s\S]*„b1“[\s\S]*„rechnungBezahlt“/);
+  assert.equal(zm("2026-Q1", b({}), VORJAHR).abgabe.noetig, false);
+  const offen = zm("2026-Q2", b({ rechnungBezahlt: true, zahlungsdatum: null }), VORJAHR);
+  assert.equal(offen.abgabe.noetig, false);
+  assert.match(offen.hinweise.join(), /noch nicht zurückgezahlt[^:]*: „b1“/);
 });
 
 test("Abgleich je Voranmeldung und Buchung, auch wenn sich Fehler aufheben", () => {
-  const minus = (aenderung: string, rechnungsdatum: string, betrag: string) => ware(aenderung, betrag, A, { rechnungsdatum, korrektur: true });
-  const abgleich = (firma: Felder, b: Felder[]) => zm("2026-Q2", b, VORJAHR, firma).abgleich.map((a) => [a.voranmeldung, a.meldungCent, a.voranmeldungCent, a.abweichend]);
-  const monatlich = { ...IST, voranmeldung: "monat" };
+  const umsatz = (id: string, datum: string, betrag: number): Umsatz => ({ id, ustId: A, art: "ware", betrag, datum, leistungsdatum: datum, rechnungVorher: false });
+  const vorgang = (id: string, datum: string, betrag: number) => ({ id, kennzahl: "41", betrag, datum });
+  const abgleich = (perioden: string[], u: Umsatz[], v: ReturnType<typeof vorgang>[]) =>
+    vergleicheVoranmeldungen(v, u, perioden.map(leseZeitraum), 2026).map((a) => [a.voranmeldung, a.meldungCent, a.voranmeldungCent, a.stimmt, a.abweichend]);
+  const ware60 = [umsatz("w", "2026-04-10", 6_000_000), umsatz("n", "2026-05-15", -1_000_000)];
   // Zusammen je 50.000, aber der Nachlass steht in zwei verschiedenen Voranmeldungen.
-  assert.deepEqual(abgleich(monatlich, [ware("2026-04-10", "60000,00"), minus("2026-05-15", "2026-04-20", "-10000,00")]), [
-    ["April 2026", 6_000_000, 5_000_000, ["b2"]], ["Mai 2026", -1_000_000, 0, ["b2"]],
+  assert.deepEqual(abgleich(["2026-04", "2026-05"], ware60, [vorgang("w", "2026-04-10", 6_000_000), vorgang("n", "2026-04-20", -1_000_000)]), [
+    ["April 2026", 6_000_000, 5_000_000, false, ["n"]], ["Mai 2026", -1_000_000, 0, false, ["n"]],
   ]);
-  // Je Quartal 900 und 900, aber mit verschiedenen Nachlässen.
-  assert.deepEqual(abgleich(IST, [ware("2026-05-05", "1000,00"), minus("2026-04-10", "2026-03-05", "-100,00"), minus("2026-07-05", "2026-06-20", "-100,00")]), [
-    ["2. Quartal 2026", 90_000, 90_000, ["b2", "b3"]],
+  // 900 und 900, aber mit verschiedenen Nachlässen
+  assert.deepEqual(abgleich(["2026-Q2"], [umsatz("w", "2026-05-05", 100_000), umsatz("x", "2026-04-10", -10_000)], [vorgang("w", "2026-05-05", 100_000), vorgang("y", "2026-06-20", -10_000)]), [
+    ["2. Quartal 2026", 90_000, 90_000, false, ["x", "y"]],
   ]);
+  assert.deepEqual(abgleich(["2026-Q2"], ware60, ware60.map((u) => vorgang(u.id, u.datum, u.betrag))), [["2. Quartal 2026", 5_000_000, 5_000_000, true, []]]);
 });
 
 test("Zwischendurch über der Grenze: offen nur im laufenden Quartal, danach zählt die Summe am Ende", () => {
@@ -158,7 +166,7 @@ test("Zwischendurch über der Grenze: offen nur im laufenden Quartal, danach zä
 
 test("Vorjahr: Die Angabe gilt, ein Widerspruch zur Datei wird gezeigt", () => {
   const alt = (betrag: string) => ware("2025-12-10", betrag, A, { zahlungsdatum: "2026-01-10" });
-  const nachlass = ware("2025-12-20", "-20000,00", A, { korrektur: true, zahlungsdatum: "2026-01-10" });
+  const nachlass = ware("2025-12-20", "-20000,00", A, { korrektur: true, rechnungBezahlt: false, zahlungsdatum: "2026-01-10" });
   const mit = (q4: string, ...b: Felder[]) => zm("2026-Q1", [...b, ware("2026-01-15", "100,00")], { warenVorjahr: { ...NULL_VORJAHR, "2025-Q4": q4 } });
   // 60.000 − 20.000 = 40.000 wie angegeben. Frist 25.04.2026 ist Samstag, also 27.04.
   const passt = mit("40000,00", alt("60000,00"), nachlass);
@@ -277,8 +285,7 @@ test("Fristen: 25. des Folgemonats, verschoben nur durch Wochenende und bundeswe
     for (let m = 1; m <= 12; m++) {
       const f = frist(jahr, m);
       assert.equal(keinWerktag(f), null);
-      // Fronleichnam und Reformationstag sind die einzigen Landesfeiertage nahe am 25. des Monats.
-      assert.ok(f !== plusTage(ostersonntag(Number(f.slice(0, 4))), 60) && !f.endsWith("10-31"), f);
+      assert.equal(landesfeiertage(Number(f.slice(0, 4))).get(f), undefined, f);
     }
   }
 });
@@ -339,4 +346,73 @@ test("Alle Kombinationen: jeder Umsatz genau einmal, Rhythmus wie nach dem Geset
       }
     }
   assert.ok(gerechnet > 1500 && gefragt > 200, `${gerechnet} ${gefragt}`);
+});
+
+test("2027: Fristen, Grenze und Dauerfristverlängerung nur bei der Voranmeldung", () => {
+  const vorjahr = (q4: string) => ({ warenVorjahr: { "2026-Q1": "0,00", "2026-Q2": "0,00", "2026-Q3": "0,00", "2026-Q4": q4 } });
+  const firma = { ...IST, dauerfristverlaengerung: true };
+  // 25.04.2027 ist ein Sonntag, also Montag 26.04. Voranmeldung mit Dauerfristverlängerung: 10.05.2027, ein Montag.
+  const q1 = [leistung("2027-02-10", "100,00")];
+  assert.deepEqual(kurz(zm("2027-Q1", q1, undefined, firma)), [["1. Quartal 2027", "2027-04-26", [A, "1", 10_000]]]);
+  assert.equal(ustva("2027-Q1", firma, q1).frist?.faellig, "2027-05-10");
+  // 20.000 im April, 31.000 im Mai: 51.000. April und Mai bis Freitag 25.06., Juni bis Montag 26.07. (25.07. ist Sonntag).
+  const q2 = [ware("2027-04-10", "20000,00"), ware("2027-05-10", "31000,00"), ware("2027-06-10", "10,00")];
+  assert.deepEqual(kurz(zm("2027-Q2", q2, vorjahr("0,00"))), [["April und Mai 2027", "2027-06-25", [A, "", 5_100_000]], ["Juni 2027", "2027-07-26", [A, "", 1000]]]);
+  assert.equal(zm("2027-Q1", [ware("2027-01-10", "1,00")], vorjahr("50000,01")).rhythmusWaren, "monat");
+  bricht(() => zm("2027-Q1", [ware("2027-01-10", "1,00")]), /für: 2026-Q1, 2026-Q2, 2026-Q3, 2026-Q4\./);
+  // Gründer melden 2027 Umsatzsteuer je Monat, die Zusammenfassende Meldung bleibt beim Quartal.
+  const gruender = { ...IST, voranmeldung: "monat", gruendung: "2027-01-01" };
+  const z = zm("2027-Q1", [ware("2027-01-10", "1,00"), ware("2027-03-10", "2,00")], undefined, gruender);
+  assert.deepEqual([z.meldungen.length, z.abgleich.map((a) => a.voranmeldung)], [1, ["Januar 2027", "März 2027"]]);
+});
+
+test("Alle Kombinationen mit Gutschrift: nie still falsch, gefragt wird nur bei zwei möglichen Tagen", () => {
+  const G = 50_000;
+  type Umsatzliste = readonly (readonly [monat: number, euro: number])[];
+  /** Zweite Fassung der Regel: Meldungen eines Quartals als [letzter Monat, Summe] */
+  const soll = (u: Umsatzliste, q: number): string => {
+    const imQuartal = (n: number) => u.filter(([m]) => Math.ceil(m / 3) === n);
+    const summe = (l: Umsatzliste) => l.reduce((a, [, e]) => a + e, 0);
+    const vorher = Array.from({ length: q - 1 }, (_, i) => summe(imQuartal(i + 1))).some((x) => x > G);
+    const eigene = imQuartal(q);
+    const [m1, m2, m3] = [q * 3 - 2, q * 3 - 1, q * 3];
+    // Im laufenden Quartal zählt jeder Zwischenstand. Im selben Monat kommt die Gutschrift (20.) nach den Waren (10.).
+    const erster = vorher ? m1 : [m1, m2, m3].find((m) => summe(eigene.filter(([x, e]) => x < m || (x === m && e > 0))) > G);
+    const enden = erster === m1 ? [m1, m2, m3] : erster === m2 ? [m2, m3] : [m3];
+    return JSON.stringify(enden.flatMap((ende, i) => {
+      const teil = eigene.filter(([m]) => m <= ende && m > (enden[i - 1] ?? 0));
+      return teil.length > 0 ? [[ende, summe(teil)]] : [];
+    }));
+  };
+  const am10 = (m: number) => `2026-0${m}-10`;
+  const am20 = (m: number) => `2026-0${m}-20`;
+  let gerechnet = 0, gefragt = 0, unnoetig = 0;
+  for (const w1 of [1, 4, 5, 6]) for (const e1 of [30_000, 60_000]) for (const w2 of [2, 4, 6, 8]) for (const e2 of [10, 25_000])
+    for (const aenderung of [2, 4, 5, 6, 7]) for (const zahlung of [2, 5, 6, 8, null]) for (const bezahlt of [undefined, true, false]) for (const voranmeldung of ["monat", "quartal"]) {
+      const waren = [[w1, e1], [w2, e2]] as const;
+      const b = [...waren.map(([m, e]) => ware(am10(m), `${e},00`)),
+        ware(am20(aenderung), "-20000,00", A, { korrektur: true, rechnungsdatum: am10(3), zahlungsdatum: zahlung && am20(zahlung), ...(bezahlt !== undefined && { rechnungBezahlt: bezahlt }) })];
+      const liste = (m: number | null): Umsatzliste => (m === null ? waren : [...waren, [m, -20_000]]);
+      const moeglich = bezahlt === undefined ? [aenderung, zahlung] : [bezahlt ? zahlung : aenderung];
+      for (const q of [1, 2, 3]) {
+        const ort = JSON.stringify([waren, aenderung, zahlung, bezahlt, voranmeldung, q]);
+        const erwartet = new Set(moeglich.map((m) => soll(liste(m), q)));
+        const rechne = () => zm(`2026-Q${q}`, b, VORJAHR, { ...IST, voranmeldung });
+        let z: ZusammenfassendeMeldung;
+        try {
+          z = rechne();
+        } catch {
+          bricht(rechne, /„rechnungBezahlt“/);
+          assert.ok(new Set(moeglich).size > 1, ort);
+          if (erwartet.size === 1) unnoetig++;
+          gefragt++;
+          continue;
+        }
+        assert.equal(erwartet.size, 1, ort);
+        assert.equal(JSON.stringify(z.meldungen.filter((m) => m.noetig).map((m) => [Number(m.bis.slice(5, 7)), m.summeCent / 100])), [...erwartet][0], ort);
+        assert.ok(z.abgleich.every((a) => a.stimmt), ort);
+        gerechnet++;
+      }
+    }
+  assert.ok(gerechnet > 15_000 && gefragt > 2000 && unnoetig < gefragt / 10, `${gerechnet} ${gefragt} ${unnoetig}`);
 });

@@ -128,6 +128,7 @@ Für die Voranmeldung zählt, wann sich der Betrag ändert, nicht das Datum der 
 - **Gutschrift wird verrechnet:** Zieht ihr sie von einer anderen Rechnung ab, statt Geld zu überweisen, ist `zahlungsdatum` der Tag, an dem die Verrechnung erklärt wird (Abschnitt 13.6 Abs. 1 Satz 12). Die andere Rechnung buchst du ungekürzt.
 - **Rechnung zum Teil bezahlt:** Ist der Nachlass höchstens so hoch wie der offene Rest, gilt er als offen. Sonst lege zwei Buchungen an, eine für den offenen Rest und eine für die Rückzahlung.
 - **Nachlass, bevor die Rechnung da ist:** Zieh ihn gleich in der Buchung der Rechnung ab und lege keine eigene Buchung an. Vorher gibt es keine Vorsteuer, die sinken könnte.
+- Für die Zusammenfassende Meldung gelten dieselben Tage.
 - Bei Ist-Versteuerung zählt für deine Einnahmen mit 19 % oder 7 % immer `zahlungsdatum`.
 
 Fehlt die Angabe und hängt der Zeitraum davon ab, fragt das Programm danach.

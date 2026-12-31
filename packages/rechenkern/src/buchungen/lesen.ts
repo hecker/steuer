@@ -8,7 +8,7 @@ import {
 } from "./format.ts";
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { leseJson } from "./json.ts";
-import { leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
+import { leseZeitraum, monateIm } from "../umsatzsteuer/zeitraum.ts";
 import { pruefeZusammenhang } from "./zusammenhang.ts";
 
 /** Abweichung zwischen Rechnungssteuer und nachgerechneter Steuer, die als Rundung durchgeht. */

@@ -3,8 +3,8 @@ import { type Tag, jahrVon, monatVon, tag, tagAlsText } from "../gemeinsam/datum
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
-import { type Vorgang, rechnungSpaetestensFolgemonat, vorgaengeAusBuchungen } from "./vorgaenge.ts";
-import { type Frist, type Zeitraum, abgabefrist, leseZeitraum } from "./zeitraum.ts";
+import { type Vorgang, frageNachZahlung, korrekturtag, rechnungSpaetestensFolgemonat, vorgaengeAusBuchungen } from "./vorgaenge.ts";
+import { type Frist, type Zeitraum, abgabefrist, leseZeitraum, monateIm } from "./zeitraum.ts";
 
 export type ZmArt = "ware" | "leistung";
 
@@ -75,12 +75,14 @@ export const ZM_NICHT_UNTERSTUETZT: readonly string[] = [
   "Berichtigung einer schon abgegebenen Meldung, eigene Meldung einer Organgesellschaft",
 ];
 
-interface Umsatz {
+export interface Umsatz {
   id: string;
   ustId: string;
   art: ZmArt;
   betrag: Cent;
   datum: Tag;
+  /** Gutschrift ohne Angabe, ob die Rechnung schon bezahlt war: der Tag, der dann gelten würde. null: noch nicht zurückgezahlt */
+  oder?: Tag | null;
   leistungsdatum: Tag;
   /** Rechnung in einem früheren Monat als die Lieferung */
   rechnungVorher: boolean;
@@ -91,15 +93,20 @@ const quartalNr = (t: Tag): number => jahrVon(t) * 4 + Math.ceil(monatVon(t) / 3
 const quartalVon = (nr: number): Zeitraum => leseZeitraum(`${Math.floor(nr / 4)}-Q${(nr % 4) + 1}`);
 const monat = (t: Tag): string => t.slice(0, 7);
 const inSpanne = (s: Zeitspanne | null, m: string): boolean => s !== null && m >= s.seit && (s.bis === null || m <= s.bis);
+const moeglicheTage = (u: Umsatz): Tag[] => [u.datum, ...(u.oder ? [u.oder] : [])];
+/** Ob die fehlende Angabe zur Zahlung ändert, wohin der Umsatz gehört */
+const strittig = (u: Umsatz, ort: (t: Tag) => number | string): boolean => u.oder !== undefined && (u.oder === null || ort(u.oder) !== ort(u.datum));
 const ids = (liste: readonly { id: string }[]): string => [...new Set(liste.map((x) => `„${x.id}“`))].join(", ");
 
-/** Zeitraum nach § 18a Abs. 8 UStG. Änderungen zählen, wenn sie eintreten, egal wann die Gutschrift geschrieben ist (UStAE 18a.4). */
+/** Zeitraum nach § 18a Abs. 8 UStG. Änderungen zählen, wenn sie eintreten oder das Geld zurückfließt, egal wann die Gutschrift geschrieben ist (UStAE 18a.4, 17.1 Abs. 2). */
 function alsUmsatz(b: Einnahme): Umsatz[] {
   if ((b.steuerfall !== "eu-lieferung" && b.steuerfall !== "eu-leistung") || b.ustIdKunde === null) return [];
   const ware = b.steuerfall === "eu-lieferung" && !b.korrektur;
+  const { datum, oder } = b.korrektur ? korrekturtag(b) : { datum: ware ? rechnungSpaetestensFolgemonat(b) : b.leistungsdatum };
+  if (datum === null) return [];
   return [{
     id: b.id, ustId: b.ustIdKunde, art: b.steuerfall === "eu-lieferung" ? "ware" : "leistung", betrag: b.netto,
-    datum: ware ? rechnungSpaetestensFolgemonat(b) : b.leistungsdatum,
+    datum, ...(oder !== undefined && { oder }),
     leistungsdatum: b.leistungsdatum,
     rechnungVorher: ware && monat(b.rechnungsdatum) < monat(b.leistungsdatum),
   }];
@@ -117,7 +124,7 @@ function widerspruchVorjahr({ jahr, zusammenfassendeMeldung: angaben }: Buchhalt
   return (angaben?.warenVorjahr ?? []).flatMap(({ zeitraum, betrag }) => {
     const q = leseZeitraum(zeitraum);
     if (q.jahr === jahr || quartalNr(q.von) < nr - wissen.wert("vorquartale")) return [];
-    const inDatei = umsaetze.filter((u) => u.art === "ware" && u.datum >= q.von && u.datum <= q.bis);
+    const inDatei = umsaetze.filter((u) => u.art === "ware" && moeglicheTage(u).some((t) => t >= q.von && t <= q.bis));
     const betragDatei = summe(inDatei.map((u) => u.betrag));
     if (betragDatei <= betrag) return [];
     return [`Bitte klären: „warenVorjahr“ nennt für ${zeitraum} ${alsText(betrag)}, in dieser Datei stehen dafür aber ${alsText(betragDatei)} (${ids(inDatei)}). Das passt nur, wenn Gutschriften aus diesem Quartal hier fehlen. Gerechnet ist mit deiner Angabe. Lag die Summe über ${alsText(wissen.wert("grenzeWarenQuartal"))}, meldest du je Monat.`];
@@ -140,6 +147,7 @@ function bestimmeRhythmus({ firma, buchungen, zusammenfassendeMeldung: angaben }
     : []);
 
   const unbekannt: string[] = [];
+  const fraglich: Umsatz[] = [];
   const leer: string[] = [];
   for (let n = nr - 1; n >= nr - wissen.wert("vorquartale"); n--) {
     const q = quartalVon(n);
@@ -150,6 +158,15 @@ function bestimmeRhythmus({ firma, buchungen, zusammenfassendeMeldung: angaben }
     const eigenesJahr = q.jahr === quartal.jahr;
     // Die Datei kennt nur das eigene Jahr vollständig. Für das Vorjahr zählt die Angabe.
     const betrag = eigenesJahr ? endsumme(n) : angaben?.warenVorjahr?.find((v) => v.zeitraum === q.schluessel)?.betrag ?? (vorBeginn ? 0 : null);
+    // Fehlt bei Gutschriften die Angabe zur Zahlung, kann die Summe höher oder niedriger sein. Es zählt nur, wenn die Grenze dazwischen liegt.
+    const offen = eigenesJahr ? umsaetze.filter((u) => u.art === "ware" && moeglicheTage(u).some((t) => quartalNr(t) === n) && strittig(u, quartalNr)) : [];
+    if (offen.length > 0) {
+      const sicher = summe(waren(n).filter((u) => !offen.includes(u)).map((u) => u.betrag));
+      if (sicher > grenze && sicher + summe(offen.map((u) => u.betrag)) <= grenze) {
+        fraglich.push(...offen);
+        continue;
+      }
+    }
     if (betrag === null) unbekannt.push(q.schluessel);
     else if (betrag > grenze) return { art: "monat", grund: `Im ${q.bezeichnung} lagen die Waren in andere EU-Länder über ${alsText(grenze)}. Deshalb meldest du sie je Monat.`, hinweise: [] };
     if (eigenesJahr && !vorBeginn && !buchungen.some((b) => "leistungsdatum" in b && b.leistungsdatum >= q.von && b.leistungsdatum <= q.bis)) leer.push(q.bezeichnung);
@@ -173,6 +190,7 @@ function bestimmeRhythmus({ firma, buchungen, zusammenfassendeMeldung: angaben }
       ],
     };
   }
+  if (fraglich.length > 0 && waren(nr).length > 0) throw new SteuernFehler(frageNachZahlung(fraglich.map((u) => u.id), quartalVon(quartalNr((fraglich[0] as Umsatz).datum)).bezeichnung));
   if (unbekannt.length > 0 && waren(nr).length > 0) {
     throw new SteuernFehler(`Ob du Waren je Monat oder je Quartal meldest, hängt auch vom Vorjahr ab. Trag in „zusammenfassendeMeldung“ unter „warenVorjahr“ die Summe der Waren in andere EU-Länder ein, notfalls "0,00", für: ${[...unbekannt].reverse().join(", ")}. Hast du erst danach angefangen, reicht „gruendung“.`);
   }
@@ -194,8 +212,7 @@ function bestimmeRhythmus({ firma, buchungen, zusammenfassendeMeldung: angaben }
 
 /** Monatsnummern je Meldung, z. B. [[4, 5], [6]] */
 function gruppen(rhythmus: Rhythmus["art"], quartal: Zeitraum): number[][] {
-  const erster = monatVon(quartal.von);
-  const [a, b, c] = [erster, erster + 1, erster + 2];
+  const [a = 0, b = 0, c = 0] = monateIm(quartal);
   return { monat: [[a], [b], [c]], gemischt: [[a, b], [c]], quartal: [[a, b, c]] }[rhythmus];
 }
 
@@ -217,7 +234,7 @@ function zeilenAus(umsaetze: readonly Umsatz[], wissen: Wissen): ZmZeile[] {
 }
 
 /** Je Voranmeldung und Buchung. Nur die Summe zu vergleichen, würde Fehler übersehen, die sich aufheben. */
-function vergleiche(vorgaenge: readonly Vorgang[], umsaetze: readonly Umsatz[], perioden: readonly Zeitraum[], jahr: number): ZmAbgleich[] {
+export function vergleicheVoranmeldungen(vorgaenge: readonly Vorgang[], umsaetze: readonly Umsatz[], perioden: readonly Zeitraum[], jahr: number): ZmAbgleich[] {
   const wissen = ladeWissen("umsatzsteuer", jahr);
   return perioden.flatMap((p) => ([["21", "leistung"], ["41", "ware"]] as const).flatMap(([kennzahl, art]): ZmAbgleich[] => {
     const inPeriode = (x: { datum: Tag | null }): boolean => x.datum !== null && x.datum >= p.von && x.datum <= p.bis;
@@ -254,10 +271,14 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
   const alle = buchhaltung.buchungen.flatMap((b) => (b.art === "einnahme" ? alsUmsatz(b) : []));
   const quartal = quartalVon(quartalNr(zeitraum.von));
   const imQuartal = alle.filter((u) => u.datum >= quartal.von && u.datum <= quartal.bis);
+  const imQuartalOderAnders = alle.filter((u) => moeglicheTage(u).some((t) => quartalNr(t) === quartalNr(quartal.von)));
   const { gruendung } = firma;
   if (gruendung !== null && quartal.bis < gruendung && imQuartal.length > 0) {
     throw new SteuernFehler(`${quartal.bezeichnung} liegt vor dem Beginn der Tätigkeit am ${tagAlsText(gruendung)}. Es gibt aber Umsätze dafür: ${ids(imQuartal)}. Bitte „gruendung“ oder das Datum prüfen.`);
   }
+
+  const frage = imQuartalOderAnders.filter((u) => strittig(u, quartalNr));
+  if (frage.length > 0) throw new SteuernFehler(frageNachZahlung(frage.map((u) => u.id), quartal.bezeichnung));
 
   const rhythmus = bestimmeRhythmus(buchhaltung, alle, quartal, wissen);
   const teile = gruppen(rhythmus.art, quartal);
@@ -265,6 +286,12 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
   /** Leistungen stehen bei monatlicher Meldung im letzten Monat des Quartals, außer man wählt den eigenen Monat (§ 18a Abs. 2 und 3 UStG). */
   const meldemonat = (u: Umsatz): number =>
     u.art === "ware" || rhythmus.art === "quartal" || inSpanne(angaben?.leistungenMonatlich ?? null, monat(u.datum)) ? monatVon(u.datum) : letzter;
+
+  // Beide Tage im Quartal, aber in verschiedenen Meldungen. Bei Waren kann auch der Tag der Überschreitung davon abhängen.
+  const teilVon = (u: Umsatz, datum: Tag): number => teile.findIndex((monate) => monate.includes(meldemonat({ ...u, datum })));
+  const ohneGutschriften = summe(imQuartal.filter((u) => u.art === "ware" && u.betrag > 0).map((u) => u.betrag));
+  const frageMonat = imQuartal.filter((u) => strittig(u, (t) => teilVon(u, t)) || (u.art === "ware" && strittig(u, monat) && ohneGutschriften > wissen.wert("grenzeWarenQuartal")));
+  if (frageMonat.length > 0) throw new SteuernFehler(frageNachZahlung(frageMonat.map((u) => u.id), leseZeitraum(monat((frageMonat[0] as Umsatz).datum)).bezeichnung));
 
   const je = teile.map((monate) => {
     const umsaetze = imQuartal.filter((u) => monate.includes(meldemonat(u)));
@@ -302,6 +329,8 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
   if (vorher.length > 0) {
     hinweise.push(`Offen: Rechnung in einem früheren Monat als die Lieferung (${ids(vorher)}). Das Gesetz nennt den Zeitraum der Rechnung, setzt aber eine ausgeführte Lieferung voraus. Das Programm nimmt wie in Kennzahl 41 den Tag der Rechnung, auch für die Grenze. Frag im Zweifel das Bundeszentralamt.`);
   }
+  const nichtZurueck = buchhaltung.buchungen.filter((b) => b.art === "einnahme" && b.korrektur && b.rechnungBezahlt && b.zahlungsdatum === null && b.ustIdKunde !== null && b.steuerfall.startsWith("eu-"));
+  if (nichtZurueck.length > 0) hinweise.push(`Gutschriften, noch nicht zurückgezahlt und deshalb nicht enthalten: ${ids(nichtZurueck)}.`);
   if (zeilen.some((z) => z.eingabe === null)) {
     hinweise.push("Offen: Die Meldung nimmt nur ganze Euro an. Ob du Cent abschneidest oder rundest, sagt keine der amtlichen Quellen. Frag das Bundeszentralamt. Das Programm rundet deshalb nicht.");
   }
@@ -313,10 +342,10 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
     if (noetig) hinweise.push("Du bist von Voranmeldungen befreit. Deshalb gibt es keinen Abgleich. Unter weiteren Bedingungen reicht eine Meldung im Jahr (§ 18a Abs. 9 UStG), das prüft das Programm nicht. Die Meldung hier geht immer.");
   } else {
     const perioden = firma.voranmeldung === "quartal" ? [quartal] : [0, 1, 2].map((i) => leseZeitraum(monat(tag(jahr, monatVon(quartal.von) + i, 1))));
-    abgleich = vergleiche(vorgaengeAusBuchungen(buchhaltung), alle, perioden, jahr);
+    abgleich = vergleicheVoranmeldungen(vorgaengeAusBuchungen(buchhaltung), alle, perioden, jahr);
     const anders = [...new Set(abgleich.flatMap((a) => a.abweichend))].map((id) => ({ id }));
     if (anders.length > 0) {
-      hinweise.push(`Bitte klären: Meldung und Voranmeldung stimmen nicht überein. Gutschriften zu Waren zählen in der Meldung am Tag der Änderung, „ustva“ nimmt dafür den Tag der Rechnung, wenn er früher liegt oder höchstens einen Monat später: ${ids(anders)}. Für beide Meldungen gilt der Zeitraum der Änderung (§ 17 Abs. 1 Satz 8, § 18b Satz 4 UStG).`);
+      hinweise.push(`Bitte klären: Meldung und Voranmeldung stimmen bei diesen Buchungen nicht überein: ${ids(anders)}. Beide müssen denselben Zeitraum nehmen (§ 18a Abs. 7 und 8, § 18b UStG). Vermutlich ist das ein Fehler im Programm, bitte melden.`);
     }
   }
   if (noetig) {

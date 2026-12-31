@@ -110,6 +110,8 @@ Sieht die Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde
 
 **Nullmeldung:** Auch ohne Umsätze ist die Meldung abzugeben. Welche Eingabe ELSTER dafür verlangt, ist hier nicht amtlich belegt. Bitte der Prüfung im Formular folgen.
 
+Sobald die Zahlung auf dem Kontoauszug steht, als Buchung `umsatzsteuer` ergänzen. Die EÜR braucht sie.
+
 ## 7. Zusammenfassende Meldung
 
 Nur bei Umsätzen mit Firmen in anderen EU-Ländern (`eu-leistung`, `eu-lieferung`), nicht bei Kleinunternehmern.
@@ -121,13 +123,11 @@ pnpm steuern zm ~/Steuern/2026/buchungen-2026.json --zeitraum 2026-Q1
 - Nenn zuerst die Frist. Sie ist eine andere als bei der Voranmeldung, und eine Dauerfristverlängerung gilt hier nicht.
 - Bei Waren fragt das Programm nach dem Vorjahr. Lass dir die Summen je Quartal geben und trag sie in `zusammenfassendeMeldung` ein, siehe `docs/buchungsdatei.md`. Schätz nichts.
 - Frag, ob Waren freiwillig je Monat gemeldet werden, ob es Dreiecksgeschäfte oder ein Lager im EU-Ausland gibt und ob Dienstleistungen im Land des Kunden steuerfrei sind.
-- Steht beim Abgleich „WEICHT AB“, klärt das zuerst. Gib alles weiter, was mit „Offen“ oder „Bitte klären“ beginnt. Steht unter „Eintragen“ „offen“, runde nicht selbst.
+- Steht beim Abgleich „WEICHT AB“, nicht senden, sondern den Fehler melden, siehe `AGENTS.md`. Gib alles weiter, was mit „Offen“ oder „Bitte klären“ beginnt. Steht unter „Eintragen“ „offen“, runde nicht selbst.
 - Ob die USt-IdNrn. gültig sind, prüft der Mensch beim [Bundeszentralamt](https://www.bzst.de/DE/Unternehmen/Umsatzsteuer/ZusammenfassendeMeldung/zusammenfassendemeldung_node.html).
 - Das Formular „Zusammenfassende Meldung“ gibt es in „Mein ELSTER“. Je Zeile USt-IdNr., Betrag und Art übernehmen. Absenden tut der Mensch.
 
-Zum Schluss: Sobald die Zahlung auf dem Kontoauszug steht, als Buchung `umsatzsteuer` ergänzen. Die EÜR braucht sie.
-
-## 7. Dauerfristverlängerung und Sondervorauszahlung
+## 8. Dauerfristverlängerung und Sondervorauszahlung
 
 Nur wenn jemand einen Monat mehr Zeit will oder schon hat. Bei Meldung je Quartal genügt der Antrag, er gilt weiter. Bei Meldung je Monat ist jedes Jahr eine Sondervorauszahlung nötig, meist bis zum 10. Februar. Das Programm rechnet sie für 2027.
 
