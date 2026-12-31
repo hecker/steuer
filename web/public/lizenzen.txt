@@ -25,9 +25,12 @@ SOFTWARE.
 
 ----
 
-Geist (Schrift)
+Geist (Schrift) und EMS Qwandry (Handschrift auf dem Bierdeckel, Auszug in anderem Format)
 
 Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+
+EMS Qwandry: Sheldon B. Michaels, SVG font conversion by Windell H. Oskay
+(https://gitlab.com/oskay/svg-fonts), a derivative of Qwigley by Rob Leuschke, TypeSETit
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

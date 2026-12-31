@@ -142,25 +142,6 @@ a:hover {
   color: var(--leise);
 }
 
-.auftakt {
-  display: grid;
-  gap: 1.5rem;
-  padding-block: 3rem 4rem;
-}
-
-.auftakt > div:first-child {
-  display: grid;
-  gap: 1.25rem;
-  align-content: center;
-  justify-items: start;
-  max-width: 28rem;
-}
-
-.auftakt .bierdeckel {
-  width: min(100%, 26rem);
-  margin-inline: auto;
-}
-
 .verweis {
   color: var(--akzent);
   text-decoration-color: currentColor;
@@ -355,16 +336,6 @@ address {
 }
 
 @media (min-width: 56rem) {
-  .auftakt {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    padding-block: 4rem 6rem;
-  }
-
-  .auftakt .bierdeckel {
-    width: 100%;
-  }
-
   section {
     grid-template-columns: 1fr 2fr;
     gap: 2rem;
