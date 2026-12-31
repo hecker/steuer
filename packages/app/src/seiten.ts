@@ -1,10 +1,10 @@
 import {
-  type Anteil, type Buchung, type Cent, type EinnahmenAusgaben, type EuerPosition, NIE_ENTHALTEN, type Position, type Posten, type Tag, type Verlauf, type Zeitraumstand,
+  type Anteil, type Buchung, type Cent, type EinnahmenAusgaben, type EuerPosition, NIE_ENTHALTEN, type Nachweisstand, type Position, type Posten, type Tag, type Urteil, type Verlauf, type Zeitraumstand,
   alsText, bisMonat, tagAlsText, tageZwischen, umfang,
 } from "@steuern/rechenkern";
 import { type Stand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { type Aufgabe, aufgaben } from "./aufgaben.ts";
-import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt } from "./daten.ts";
+import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt, Tausch } from "./daten.ts";
 import { tageVon } from "./filter.ts";
 import { type Html, html } from "./html.ts";
 import { ABGANG, STAND } from "./worte.ts";
@@ -141,6 +141,10 @@ export const titelblock = (titel: string | Html, unter: Html | string | null = n
 
 function aufgabentext(a: Aufgabe): string {
   if (a.art === "klaeren" && a.datei.art === "betrieb") return a.datei.klaeren.map(ohneVorsatz).join(" ");
+  if (a.art === "nachweis") {
+    if (a.dringlichkeit === "klaeren") return "Nach dieser Datei fehlt er. Dann droht eine rückwirkende Steuer. Schick ihn sofort oder lass den Eingang eintragen.";
+    return a.dringlichkeit === "spaeter" ? "Erst nach dem Stichtag schicken, an das Finanzamt des Gründers." : "Jetzt an das Finanzamt des Gründers schicken. Die Vorlage liefert der Befehl mit --schreiben.";
+  }
   if (a.dringlichkeit === "pruefen" && a.zahlungCent === null) return "Eine Angabe fehlt. Was genau, steht auf der nächsten Seite.";
   if (a.dringlichkeit === "reparieren") return "So lange fehlen hier Zahlen. Was nicht stimmt, steht auf der nächsten Seite.";
   if (a.dringlichkeit === "pruefen") return "Die gebuchte Zahlung passt nicht zur Berechnung. Bitte kläre, woran es liegt.";
@@ -245,7 +249,7 @@ function fragenliste(fragen: readonly Frage[]): Html {
   return html`<div data-fremd>${punkte(fragen.map((f) => f.text))}</div><p class="leise">Aus <span data-fremd>${[...new Set(fragen.map((f) => f.quelle))].join(", ")}</span></p>`;
 }
 
-const firmaJahr = (d: Datei): string => (d.art === "kaputt" ? d.pfad : `${d.firma}, ${d.jahr}`);
+const firmaJahr = (d: Datei): string => (d.art === "kaputt" ? d.pfad : `${d.firma}, ${d.art === "anteilstausch" ? "Anteilstausch " : ""}${d.jahr}`);
 
 /** Gleiche Firma und gleiches Jahr, z. B. eine Kopie der Datei */
 const doppelt = (alle: readonly Datei[], d: Datei): boolean => d.art !== "kaputt" && alle.some((x) => x !== d && x.art === d.art && firmaJahr(x) === firmaJahr(d));
@@ -254,7 +258,8 @@ const dateiname = (alle: readonly Datei[], d: Datei): string => (doppelt(alle, d
 function ordnerhinweise({ inhalt, andere, dateien, heute, ungebucht }: Bestand): Html | null {
   const mehrfach = dateien.filter((d) => doppelt(dateien, d));
   const jahr = Number(heute.slice(0, 4));
-  const jahre = dateien.map((d) => (d.art === "kaputt" ? (d.jahrFehlt ?? jahr) : d.jahr));
+  // Eine Sperrfrist läuft über Jahre. Ihre Datei sagt nichts darüber, ob die Buchungen für dieses Jahr da sind.
+  const jahre = dateien.filter((d) => d.art !== "anteilstausch").map((d) => (d.art === "kaputt" ? (d.jahrFehlt ?? jahr) : d.jahr));
   const texte: (string | Html)[] = [
     ...(ungebucht.length === 0 || dateien.length === 0 ? [] : [html`Diese Dateien nennt keine Buchung. Vielleicht ist ein Beleg noch nicht gebucht: ${ungebucht.slice(0, 10).map((p, i) => html`${i > 0 && ", "}<a href="${belegadresse(p)}">${p}</a>`)}${ungebucht.length > 10 && ` und ${ungebucht.length - 10} weitere`}.`]),
     ...(mehrfach.length === 0 ? [] : [`Für dieselbe Firma und dasselbe Jahr gibt es mehrere Dateien: ${mehrfach.map((d) => d.pfad).join(", ")}. Ist eine davon eine Kopie, nimm sie aus dem Ordner.`]),
@@ -278,7 +283,7 @@ ${ordnerhinweise(bestand)}`);
   return geruest(r, "Alles auf einen Blick", null, null, html`${titelblock("Alles auf einen Blick", html`Stand ${datum(bestand.heute)}, aus allen Dateien im Ordner`)}
 ${abschnitt("Nächster Schritt", aufgabenblock(bestand.dateien, bestand.heute, (d) => (doppelt(bestand.dateien, d) || d.art === "kaputt" ? dateiname(bestand.dateien, d) : d.firma)))}
 ${abschnitt("Dateien", html`<ul class="zeilen">${bestand.dateien.map((d) => html`<li><a href="${adresse("/datei", { datei: d.pfad })}" data-fremd>${dateiname(bestand.dateien, d)}</a>
-<span class="leise">${d.art === "kaputt" ? d.jahrFehlt !== null ? `${d.jahrFehlt} geht noch nicht` : html`<span class="warnung">nicht lesbar</span>` : d.art === "holding" ? "Jahresabschluss Holding" : "Umsatzsteuer und Gewinn"}</span></li>`)}</ul>`)}
+<span class="leise">${d.art === "kaputt" ? d.jahrFehlt !== null ? `${d.jahrFehlt} geht noch nicht` : html`<span class="warnung">nicht lesbar</span>` : d.art === "holding" ? "Jahresabschluss Holding" : d.art === "anteilstausch" ? "Sperrfrist und Nachweise" : "Umsatzsteuer und Gewinn"}</span></li>`)}</ul>`)}
 ${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(bestand.fragenOhneDatei))}
 ${ordnerhinweise(bestand)}`);
 }
@@ -629,6 +634,34 @@ ${abschnitt("Gewinn und Verlust", postentabelle("Gewinn- und Verlustrechnung", a
 ${a.hinweise.length > 0 && abschnitt("Hinweise", html`<div data-fremd>${punkte(a.hinweise)}</div>`)}
 ${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe, Rechenweg der Steuern und die Belege hinter den Zahlen zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>`)}
 ${nichtEnthalten(a.nichtUnterstuetzt)}`);
+}
+
+// ---------- Anteilstausch ----------
+
+const NACHWEISSTAND: Record<Nachweisstand, string> = {
+  erbracht: "erbracht", verspaetet: "zu spät, bitte klären", "zu-frueh": "zu früh, noch einmal schicken", fehlt: "fehlt", faellig: "jetzt schicken", kuenftig: "kommt noch",
+};
+const URTEIL: Record<Urteil, string> = { schaedlich: "Schädlich", unschaedlich: "Unschädlich", "vorher-klaeren": "Vorher klären" };
+
+export function anteilstausch(r: Rahmen, d: Tausch): Html {
+  const t = d.ergebnis;
+  const v = t.versaeumnis;
+  return geruest(r, "Anteilstausch", d, null, html`${titelblock("Anteile in der Holding", t.sperrfrist ? `Sperrfrist bis ${tagAlsText(t.sperrfrist.ende)}${t.sperrfrist.stand === "vorbei" ? ", vorbei" : ""}` : "Buchwert nach diesen Angaben nicht möglich")}
+${t.sperrfrist && abschnitt("Nächster Schritt", aufgabenblock([d], r.bestand.heute, null))}
+${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
+${v && abschnitt("Wenn der Nachweis wirklich fehlt", html`<div data-fremd>${punkte(v.folgen)}</div>${v.gewinn && html`<p>Einbringungsgewinn II: ${geld(v.gewinn.gewinnCent, "tausch.versaeumnis.gewinnCent")}, davon steuerpflichtig ${geld(v.gewinn.steuerpflichtigCent, "tausch.versaeumnis.steuerpflichtigCent")}.</p>`}<h3>Das ist noch möglich</h3><div data-fremd>${punkte(v.nochMoeglich)}</div>`)}
+${t.nachweise.length > 0 && abschnitt("Nachweise", html`<table><thead><tr><th scope="col">Stichtag</th><th scope="col">Frist</th><th scope="col">Stand</th></tr></thead>
+<tbody>${t.nachweise.map((n) => html`<tr><th scope="row">${datum(n.stichtag)}</th><td>${datum(n.frist)}</td><td>${n.stand === "fehlt" ? html`<span class="warnung">fehlt</span>` : NACHWEISSTAND[n.stand]}</td></tr>`)}</tbody></table>`)}
+${t.jahre.length > 0 && abschnitt("Wenn die Holding verkauft", html`<p>${t.werte ? "So viel vom Wertzuwachs versteuert der Gründer rückwirkend, wenn die Holding alle eingebrachten Anteile verkauft." : "Je vollem Jahr fällt ein Siebtel weg. Für Beträge fehlt der Wert am Tag der Einbringung."}</p>
+<table><thead><tr><th scope="col">Bis</th>${t.werte ? html`<th scope="col" class="zahl">Gewinn</th><th scope="col" class="zahl">Steuerpflichtig</th>` : html`<th scope="col">Zu versteuern</th>`}</tr></thead>
+<tbody>${t.jahre.map((j) => html`<tr><th scope="row">${datum(j.bis)}</th>${j.gewinn ? html`<td class="zahl">${geld(j.gewinn.gewinnCent, `tausch.jahr.${j.nr}.gewinnCent`)}</td><td class="zahl">${geld(j.gewinn.steuerpflichtigCent, `tausch.jahr.${j.nr}.steuerpflichtigCent`)}</td>` : html`<td>${j.siebtel}/7</td>`}</tr>`)}</tbody></table>`)}
+${t.schritte.length > 0 && abschnitt("Eingetragene Schritte", html`<ul class="zeilen">${t.schritte.map((s, i) => html`<li><h3 data-fremd>${s.titel}, ${datum(s.am)}</h3><p><strong>${URTEIL[s.urteil]}.</strong> <span data-fremd>${s.grund}</span></p>${s.folgen.length > 0 && html`<div data-fremd>${punkte(s.folgen)}</div>`}
+${s.gewinn && html`<p>Einbringungsgewinn II: ${geld(s.gewinn.gewinnCent, `tausch.schritt.${i}.gewinnCent`)}, davon steuerpflichtig ${geld(s.gewinn.steuerpflichtigCent, `tausch.schritt.${i}.steuerpflichtigCent`)}.</p>`}<p class="leise" data-fremd>${s.quellen.map((q) => q.text).join("; ")}</p></li>`)}</ul>`)}
+${abschnitt("Voraussetzungen für den Buchwert", html`<div data-fremd>${punkte(t.buchwert.voraussetzungen.map((x) => `${x.punkt}: ${{ erfuellt: "ja", "nicht-erfuellt": "nein", offen: "offen" }[x.stand]}. ${x.text}`))}</div>`)}
+${t.hinweise.length > 0 && abschnitt("Hinweise", html`<div data-fremd>${punkte(t.hinweise)}</div>`)}
+${t.offeneRechtsfragen.length > 0 && abschnitt("Offene Rechtsfragen", html`<div data-fremd>${punkte(t.offeneRechtsfragen)}</div>`)}
+${t.schreiben && abschnitt("Brief an das Finanzamt", html`<p>Die Vorlage liefert der Befehl <code>pnpm steuern anteilstausch</code> mit <code>--schreiben</code>.</p>`)}
+${nichtEnthalten(t.nichtUnterstuetzt)}`);
 }
 
 // ---------- Grenzen und Fehler ----------

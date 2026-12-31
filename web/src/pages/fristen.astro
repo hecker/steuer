@@ -5,6 +5,7 @@ import Inhalt from '../components/Inhalt.astro'
 import Tage from '../components/Tage.astro'
 import Seite from '../layouts/Seite.astro'
 import {
+  anteilsnachweis,
   datum,
   einkommensteuer,
   gewerbesteuer,
@@ -21,6 +22,7 @@ const punkte = [
   { titel: 'Vorauszahlungen', id: 'vorauszahlungen' },
   { titel: 'Steuererklärungen für 2026', id: 'steuererklaerungen' },
   { titel: 'Jahresabschluss 2026 von UG und GmbH', id: 'jahresabschluss' },
+  { titel: 'Nachweis für eingebrachte GmbH-Anteile', id: 'anteilstausch' },
   { titel: 'Zusammenfassende Meldung', id: 'zusammenfassende-meldung' },
   { titel: 'E-Rechnung', id: 'e-rechnung' },
 ]
@@ -155,6 +157,24 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
     <p class="leise">
       <a href={quellen.hgb264}>§&nbsp;264</a>, <a href={quellen.hgb325}>§&nbsp;325</a> und
       <a href={quellen.hgb326}>§&nbsp;326 HGB</a>
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Nachweis für eingebrachte GmbH-Anteile" id="anteilstausch">
+    <dl class="paare">
+      <div>
+        <dt><time datetime={anteilsnachweis}>{datum(anteilsnachweis)}</time></dt>
+        <dd>
+          Nur wenn du GmbH-Anteile unter ihrem Wert, meist zum Buchwert, in deine Holding eingebracht hast. Sieben Jahre lang muss
+          dein Finanzamt jedes Jahr einen Nachweis bekommen, wem die Anteile gehören. Fehlt er, zahlst du rückwirkend Steuern.
+        </dd>
+      </div>
+    </dl>
+    <p>
+      <a href="/ratgeber/gmbh-anteile-in-holding-einbringen">Sperrfrist und Nachweis mit Beispielrechnung</a>
+    </p>
+    <p class="leise">
+      <a href={quellen.umwstg21}>§&nbsp;21</a> und <a href={quellen.umwstg22}>§&nbsp;22 UmwStG</a>
     </p>
   </Abschnitt>
 

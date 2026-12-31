@@ -1,0 +1,109 @@
+---
+titel: "GmbH-Anteile in die Holding einbringen: Sperrfrist und Nachweis"
+suchtitel: "GmbH-Anteile in Holding einbringen: Frist 31. Mai"
+beschreibung: "Anteilstausch zum Buchwert: Was vorher stimmen muss, warum sieben Jahre Sperrfrist folgen und welcher Nachweis jedes Jahr bis 31. Mai zum Finanzamt muss."
+kurz: "Bringst du deine GmbH-Anteile zum Buchwert in deine Holding ein, zahlst du dabei keine Steuer auf den Wertzuwachs. Danach laufen sieben Jahre Sperrfrist. In dieser Zeit musst du deinem Finanzamt jedes Jahr bis 31. Mai nachweisen, dass die Holding die Anteile noch hat. Fehlt der Nachweis oder verkauft die Holding früher, versteuerst du den Wertzuwachs rückwirkend, je volles Jahr ein Siebtel weniger."
+reihe: 16
+veroeffentlicht: "2026-12-31"
+geaendert: "2026-12-31"
+geprueft: "2026-12-31"
+weiter: [holding-jahresabschluss-selber-machen, ausschuettung-an-holding]
+quellen:
+  - text: "§ 21 UmwStG: Anteilstausch und Buchwert"
+    url: https://www.gesetze-im-internet.de/umwstg_2006/__21.html
+  - text: "§ 22 UmwStG: Sperrfrist, Einbringungsgewinn II und Nachweis"
+    url: https://www.gesetze-im-internet.de/umwstg_2006/__22.html
+  - text: "§ 20 UmwStG: Frist für den Antrag"
+    url: https://www.gesetze-im-internet.de/umwstg_2006/__20.html
+  - text: "Umwandlungssteuererlass des BMF vom 2. Januar 2025, besonders Rn. 21.09, 21.12 und 22.12 bis 22.45"
+    url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Koerperschaftsteuer_Umwandlungssteuer/2025-01-02-umwStE.pdf?__blob=publicationFile&v=7
+  - text: "§ 3 Nr. 40 EStG: 40 % des Gewinns sind steuerfrei"
+    url: https://www.gesetze-im-internet.de/estg/__3.html
+  - text: "§ 8b KStG: Verkaufsgewinn der Holding"
+    url: https://www.gesetze-im-internet.de/kstg_1977/__8b.html
+  - text: "§ 17 EStG: Verkauf von GmbH-Anteilen"
+    url: https://www.gesetze-im-internet.de/estg/__17.html
+  - text: "§ 108 AO: Fristende am Wochenende oder Feiertag"
+    url: https://www.gesetze-im-internet.de/ao_1977/__108.html
+  - text: "§ 15 GmbHG: Notar bei der Übertragung von Anteilen"
+    url: https://www.gesetze-im-internet.de/gmbhg/__15.html
+  - text: "Bundesfinanzhof, I R 48/15: Verschmelzung in der Sperrfrist"
+    url: https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201810093/
+  - text: "ELSTER: Formular „Sonstige Nachricht an das Finanzamt“"
+    url: https://www.elster.de/eportal/formulare-leistungen/alleformulare
+---
+
+Hier geht es um Gründer, die ihre Anteile privat halten und in Deutschland leben. Holding und GmbH sitzen auch hier.
+
+## Was vor der Einbringung stimmen muss
+
+- **Neue Anteile.** Die Holding gibt dir für deine GmbH-Anteile neue eigene Anteile. Ohne sie ist es kein Anteilstausch.
+- **Mehrheit.** Die Holding hat danach mehr als die Hälfte der Stimmen in der GmbH. Genau 50 % reichen nicht.
+- **Antrag.** Die Holding beantragt den Buchwert bei ihrem Finanzamt, spätestens mit der ersten Steuerbilanz, in der die Anteile stehen. Danach geht es nicht mehr.
+- **Wenig daneben.** Geld oder ein Darlehen zusätzlich zu den neuen Anteilen ist nur begrenzt erlaubt: bis 25 % des Buchwerts oder bis 500.000 Euro, aber nie mehr als der Buchwert. Hast du 25.000 Euro eingezahlt, sind das höchstens 25.000 Euro.
+
+Der Vertrag muss zum Notar. Halt am selben Tag fest, was die Anteile wert sind. Jahre später ist das schwer zu belegen.
+
+## Beispiel mit erfundenen Zahlen
+
+Mira gehören 70 % einer GmbH. Dafür hat sie 17.500 Euro eingezahlt. Am 2. März 2026 gehen die Anteile auf ihre Holding über. Sie sind 720.000 Euro wert, der Vorgang kostet Mira 2.500 Euro.
+
+720.000 − 2.500 − 17.500 = **700.000 Euro** Wertzuwachs, den Mira erst einmal nicht versteuert.
+
+Verkauft die Holding alle Anteile, versteuert Mira rückwirkend für 2026:
+
+| Verkauf | Es bleiben | Gewinn | Steuer&shy;pflichtig (60 %) |
+| --- | --- | --- | --- |
+| bis 2. März 2027 | 7/7 | 700.000 € | 420.000 € |
+| bis 2. März 2028 | 6/7 | 600.000 € | 360.000 € |
+| bis 2. März 2029 | 5/7 | 500.000 € | 300.000 € |
+| bis 2. März 2030 | 4/7 | 400.000 € | 240.000 € |
+| bis 2. März 2031 | 3/7 | 300.000 € | 180.000 € |
+| bis 2. März 2032 | 2/7 | 200.000 € | 120.000 € |
+| bis 2. März 2033 | 1/7 | 100.000 € | 60.000 € |
+| danach | nichts | 0 € | 0 € |
+
+Auf den steuerpflichtigen Teil zahlt Mira ihren persönlichen Steuersatz. Die Holding versteuert ihren eigenen Verkaufsgewinn zusätzlich.
+
+## Der Nachweis bis 31. Mai
+
+Mira muss ihn zum ersten Mal bis 31. Mai 2027 abgeben, zuletzt bis 31. Mai 2033. Fällt der Tag auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag.
+
+**Vergisst sie den ersten, gelten die Anteile als sofort verkauft.** Dann sind die vollen 700.000 Euro Gewinn anzusetzen, obwohl nichts verkauft wurde.
+
+1. **Stichtag abwarten.** Für Mira ist das der 2. März. Vorher lässt sich das Jahr nicht bestätigen.
+2. **Brief schreiben.** Darin steht, dass die Anteile an diesem Tag noch der Holding gehörten und dass du noch an der Holding beteiligt bist.
+3. **Belege dazulegen:** eine unterschriebene Bestätigung der Holding und die aktuelle Gesellschafterliste der GmbH.
+4. **An dein eigenes Finanzamt schicken,** nicht an das der Holding. In „Mein ELSTER“ geht das unter „Anträge und Nachrichten“ mit „Sonstige Nachricht an das Finanzamt“.
+5. **Beleg über den Eingang aufheben** und den nächsten Termin eintragen.
+
+**Zu spät?** Reich den Nachweis sofort nach. Das Finanzamt kann ihn noch berücksichtigen, solange sich die betroffenen Bescheide ändern lassen. Verlängern lässt sich die Frist nicht.
+
+## Was ist in den sieben Jahren erlaubt?
+
+| Schritt | Folge |
+| --- | --- |
+| Holding verkauft GmbH-Anteile | schädlich |
+| GmbH wird aufgelöst und verteilt ihr Vermögen | schädlich |
+| GmbH wird auf die Holding verschmolzen | schädlich |
+| GmbH schüttet Gewinn aus, nichts aus dem Einlage&shy;konto | unschädlich |
+| Investoren zahlen für neue Anteile den vollen Wert, die Holding verkauft nichts | unschädlich |
+| Du verschenkst Holding-Anteile an einen Menschen in Deutschland | unschädlich, der Nachweis geht auf ihn über |
+| Holding bringt die Anteile in eine weitere GmbH ein | nur unter Bedingungen unschädlich |
+| GmbH zahlt Einlagen zurück | vorher klären |
+| Du ziehst ins Ausland | vorher klären |
+
+„Unschädlich“ heißt nur: Die Sperrfrist wird nicht verletzt. Andere Steuern können trotzdem anfallen.
+
+## Häufige Fehler
+
+- **Den Antrag vergessen.** Der Buchwert in der Handelsbilanz ersetzt ihn nicht.
+- **Rückwirkend einbringen wollen.** Es zählt der Tag, an dem die Anteile wirklich übergehen.
+- **Den Nachweis an das Finanzamt der Holding schicken.** Zuständig ist deines.
+- **Beim Exit nur an die Holding denken.** Ihr Gewinn ist zu 95 % steuerfrei, deine rückwirkende Steuer kommt aber dazu.
+
+## Wann du Hilfe holen solltest
+
+Vor jeder Einbringung, vor einem Verkauf in der Sperrfrist, bei Umwandlungen und beim Umzug ins Ausland. Und sofort, wenn ein Nachweis fehlt. Hinterher lässt sich meist nichts mehr ändern.
+
+Steht dein Fall fest, rechnet [steuern.dev](/) mit deinen Werten Fristen und Gewinn aus und schreibt die Vorlage für den Brief.

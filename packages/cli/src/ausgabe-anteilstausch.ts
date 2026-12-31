@@ -1,0 +1,83 @@
+import { type Einbringungsgewinn, type Nachweisfrist, type Nachweisstand, SteuernFehler, type Schrittpruefung, type Tauschergebnis, type Urteil, type Versaeumnis, type Voraussetzung, alsText, tagAlsText } from "@steuern/rechenkern";
+import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
+
+const BUCHWERT = {
+  moeglich: "Buchwert: Nach deinen Angaben sind alle geprüften Voraussetzungen erfüllt.",
+  "nicht-moeglich": "Buchwert: Nach deinen Angaben NICHT möglich.",
+  offen: "Buchwert: Noch offen, es fehlen Angaben.",
+} as const;
+const VORAUSSETZUNG: Record<Voraussetzung["stand"], string> = { erfuellt: "ja", "nicht-erfuellt": "NEIN", offen: "offen" };
+export const NACHWEISSTAND: Record<Nachweisstand, string> = {
+  erbracht: "erbracht", verspaetet: "zu spät, klären", "zu-frueh": "zu früh, noch einmal schicken", fehlt: "FEHLT", faellig: "jetzt schicken", kuenftig: "kommt noch",
+};
+const URTEIL: Record<Urteil, string> = { schaedlich: "SCHÄDLICH", unschaedlich: "unschädlich", "vorher-klaeren": "VORHER KLÄREN" };
+
+function rechnung(g: Einbringungsgewinn): string[] {
+  return tabelle(["Rechnung", ""], [
+    ["Wertzuwachs bis zur Einbringung, für diese Anteile", alsText(g.vorAbbauCent)],
+    [`Abbau: ein Siebtel je vollem Jahr, ${g.abgelaufeneJahre} vorbei`, alsText(-g.abbauCent)],
+    ["Einbringungsgewinn II, rückwirkend", alsText(g.gewinnCent)],
+    ["davon steuerpflichtig", alsText(g.steuerpflichtigCent)],
+  ], [1]).map((z) => `  ${z}`);
+}
+
+function schritt(s: Schrittpruefung): string[] {
+  return [
+    "", `${URTEIL[s.urteil]}: ${s.titel}, ${tagAlsText(s.am)}${s.geplant ? " (geplant)" : ""}`, s.grund, ...s.folgen.map((f) => `- ${f}`),
+    ...(s.gewinn ? rechnung(s.gewinn) : []), `Quelle: ${s.quellen.map((q) => q.text).join("; ")}`,
+  ];
+}
+
+const versaeumnis = (v: Versaeumnis): string[] => [
+  "", `ACHTUNG: Der Nachweis zum ${tagAlsText(v.stichtag)} fehlt nach deinen Angaben. Frist war der ${tagAlsText(v.frist)}.`,
+  "Das gilt dann:", ...v.folgen.map((f) => `- ${f}`), ...(v.gewinn ? rechnung(v.gewinn) : []),
+  "Das ist noch möglich:", ...v.nochMoeglich.map((f) => `- ${f}`),
+  "Hast du ihn doch geschickt, trag ihn bei „nachweise“ ein.",
+];
+
+const nachweiszeile = (n: Nachweisfrist): string[] => [
+  String(n.nr), tagAlsText(n.stichtag), `${tagAlsText(n.frist)}${n.nichtEindeutig ? " *" : ""}`,
+  n.eingegangen ? `${NACHWEISSTAND[n.stand]} (${tagAlsText(n.eingegangen)})` : NACHWEISSTAND[n.stand],
+];
+
+export function anteilstauschText(t: Tauschergebnis): string {
+  const f = t.sperrfrist;
+  const v = t.buchwert.voraussetzungen;
+  return [
+    `Anteilstausch: ${t.gesellschaft} in ${t.holding}`,
+    `Eingebracht von ${t.gruender} am ${tagAlsText(t.uebergang)}, Nennbetrag ${alsText(t.nennbetragCent)}. Stand ${tagAlsText(t.heute)}, Recht ${t.rechtsstand}.`,
+    "", BUCHWERT[t.buchwert.ergebnis],
+    ...v.map((x) => `- ${x.punkt}: ${VORAUSSETZUNG[x.stand]}. ${x.text} (${x.quelle.text})`),
+    ...(f ? [
+      "", `Sperrfrist: ${tagAlsText(f.beginn)} bis ${tagAlsText(f.ende)}${f.stand === "vorbei" ? ", vorbei" : ""}`,
+      ...(f.stand === "vorbei" ? [] : ["Verkauft die Holding in dieser Zeit eingebrachte Anteile, versteuert der Gründer rückwirkend. Je vollem Jahr fällt ein Siebtel weg."]),
+      ...(t.versaeumnis ? versaeumnis(t.versaeumnis) : []),
+      "", "Verkauf aller eingebrachten Anteile in diesem Zeitraum:",
+      ...tabelle(["Jahr", "von", "bis", "zu versteuern", "Einbringungsgewinn II", "davon steuerpflichtig"], t.jahre.map((j) => [
+        String(j.nr), tagAlsText(j.von), tagAlsText(j.bis), `${j.siebtel}/7`, j.gewinn ? alsText(j.gewinn.gewinnCent) : "Wert fehlt", j.gewinn ? alsText(j.gewinn.steuerpflichtigCent) : "Wert fehlt",
+      ]), [0, 3, 4, 5]),
+      ...(t.werte ? [`Vor dem Abbau: ${alsText(t.werte.gemeinerWertCent)} Wert − ${alsText(t.werte.kostenCent)} Kosten − ${alsText(t.werte.anschaffungskostenCent)} Anschaffungskosten = ${alsText(t.werte.vorAbbauCent)}`] : []),
+      "", "Nachweis an das Finanzamt des Gründers, jedes Jahr:",
+      ...tabelle(["Nr.", "Stichtag", "Frist", "Stand"], t.nachweise.map(nachweiszeile), [0]),
+      ...(t.nachweise.some((n) => n.nichtEindeutig) ? ["* nicht eindeutig, siehe offene Rechtsfragen"] : []),
+      ...(t.schreiben ? ["Vorlage für den Brief: derselbe Befehl mit --schreiben"] : []),
+    ] : []),
+    ...(t.schritte.length > 0 ? ["", "Eingetragene Schritte", ...t.schritte.flatMap(schritt)] : []),
+    ...liste("Hinweise:", t.hinweise),
+    ...liste("Offene Rechtsfragen:", t.offeneRechtsfragen),
+    ...(f ? [] : liste("Typische Fehler:", t.typischeFehler)),
+    ...nichtUnterstuetzt(t.nichtUnterstuetzt),
+    ...SCHLUSS, "",
+  ].join("\n");
+}
+
+export function schreibenText(t: Tauschergebnis): string {
+  const s = t.schreiben;
+  if (!s) throw new SteuernFehler(["Für diese Datei gibt es keine Vorlage.", ...t.hinweise]);
+  const strich = "-".repeat(60);
+  return [
+    `Vorlage, nur verwenden, wenn jeder Satz stimmt. Abschicken frühestens am ${tagAlsText(s.fruehestens)}, ankommen spätestens am ${tagAlsText(s.spaetestens)}.`,
+    ...(s.spaetestens < t.heute ? ["Die Frist ist vorbei. Schick den Nachweis sofort und hol dir Hilfe."] : []),
+    "", strich, s.brief, strich, s.bestaetigung, strich, "", "So geht es über „Mein ELSTER“:", ...s.weg.map((w, i) => `${i + 1}. ${w}`), ...SCHLUSS, "",
+  ].join("\n");
+}

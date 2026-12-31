@@ -14,6 +14,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern |
+| `anteilstausch-2026.json` | Gründerin bringt 70 % ihrer GmbH zum Buchwert in ihre Holding ein, dazu drei geplante Schritte |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -77,3 +78,9 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Zugeordnet: 1.190,00 €, −59,50 € und 357,00 € für zwei Rechnungen (238,00 + 119,00).
 - Offen: −700,00 € und −59,50 € ohne Buchung, das Fachbuch (−42,80 €) ohne Umsatz, und eine Auszahlung von 288,50 € zu einer Rechnung über 297,50 € (9,00 € Gebühr nicht gebucht).
 - Unterschied: −700,00 − 59,50 + 42,80 − 9,00 = **−725,70 €**.
+
+**Anteilstausch 2026:** Übergang am 02.03.2026, die Sperrfrist läuft vom 03.03.2026 bis 02.03.2033.
+
+- **Vor dem Abbau:** 720.000 € Wert − 2.500 € Kosten − 17.500 € Anschaffungskosten = 700.000 €. Je volles Jahr fällt ein Siebtel weg, das sind 100.000 €.
+- **Teilverkauf am 15.06.2029:** 3.500 von 17.500 € Nennbetrag sind ein Fünftel, also 140.000 €. Drei Jahre sind vorbei, es bleiben 4/7 = **80.000 €**. Davon 60 % steuerpflichtig: **48.000 €**.
+- **Nachweise:** jedes Jahr bis 31. Mai, von 2027 bis 2033. Der 31.05.2031 ist ein Samstag, der 02.06.2031 Pfingstmontag. Die Frist endet deshalb am **03.06.2031**.

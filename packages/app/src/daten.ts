@@ -1,7 +1,7 @@
 /** Macht aus den Dateien im Ordner das, was die Seiten zeigen. Alle Zahlen kommen aus dem Rechenkern. */
 import {
-  type Buchhaltung, type Buchung, type Euer, type Holdingabschluss, type OffeneZahlung, SteuernFehler, type Tag, type Verlauf, type Zeitraumstand,
-  berechneEuer, berechneHolding, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
+  type Buchhaltung, type Buchung, type Euer, type Holdingabschluss, type Tauschergebnis, type OffeneZahlung, SteuernFehler, type Tag, type Verlauf, type Zeitraumstand,
+  berechneAnteilstausch, berechneEuer, berechneHolding, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
 } from "@steuern/rechenkern";
 import { endungVon } from "./beleg.ts";
 import { type Inhalt, Lesefehler, dateistand, durchsuche, liesText } from "./ordner.ts";
@@ -57,6 +57,15 @@ export interface Holding extends Basis {
   fragen: Frage[];
 }
 
+/** Eingebrachte GmbH-Anteile mit Sperrfrist. Das Jahr ist das der Einbringung, die Fristen laufen weiter. */
+export interface Tausch extends Basis {
+  art: "anteilstausch";
+  jahr: number;
+  firma: string;
+  ergebnis: Tauschergebnis;
+  fragen: Frage[];
+}
+
 export interface Kaputt extends Basis {
   art: "kaputt";
   /** Die Datei ist vielleicht in Ordnung, aber für dieses Jahr gibt es noch keine Regeln */
@@ -66,14 +75,14 @@ export interface Kaputt extends Basis {
   zeilen: readonly (number | null)[];
 }
 
-export type Datei = Betrieb | Holding | Kaputt;
+export type Datei = Betrieb | Holding | Tausch | Kaputt;
 
 export interface Bestand {
   heute: Tag;
   /** Voller Pfad des Ordners */
   wurzel: string;
   dateien: Datei[];
-  /** JSON-Dateien, die weder Buchungs- noch Holdingdatei sind */
+  /** JSON-Dateien, die ein anderes Format haben */
   andere: string[];
   /** Offene Fragen, die zu keiner lesbaren Datei gehören */
   fragenOhneDatei: Frage[];
@@ -83,7 +92,7 @@ export interface Bestand {
 }
 
 const FRAGENDATEI = /^offene-punkte(?:-(\d{4}))?\.md$/;
-const UNSER_NAME = /^(buchungen|holding)/i;
+const UNSER_NAME = /^(buchungen|holding|anteilstausch)/i;
 const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
 const nameVon = (pfad: string): string => pfad.slice(pfad.lastIndexOf("/") + 1);
 
@@ -107,7 +116,7 @@ export function leseFragen(text: string): string[] {
   return fragen.filter((f) => !f.erledigt && f.text !== "").map((f) => f.text);
 }
 
-type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht">;
+type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht">;
 
 interface Geladen {
   datei: Gerechnet;
@@ -146,6 +155,10 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
     text = gelesen.text;
     const { format, jahr } = kopfVon(gelesen.text);
     if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
+    if (format?.startsWith("steuern-anteilstausch/")) {
+      const ergebnis = berechneAnteilstausch(gelesen.text, heute);
+      return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis } };
+    }
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);
@@ -202,7 +215,7 @@ function kopfVon(text: string): { format: string | null; jahr: number | null } {
     if (typeof format !== "string" || !format.startsWith("steuern-")) return { format: null, jahr: null };
     return { format, jahr: Number.isInteger(jahr) ? (jahr as number) : null };
   } catch {
-    return { format: /"steuern-(buchungen|holding)\//.test(text) ? "steuern-?" : null, jahr: null };
+    return { format: /"steuern-(buchungen|holding|anteilstausch)\//.test(text) ? "steuern-?" : null, jahr: null };
   }
 }
 
@@ -270,7 +283,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     const nahe = ordnerVon(pfad);
     for (const name of genannt) for (const p of suche(name, nahe).pfade) benutzt.add(p);
     if (datei.art === "kaputt") dateien.push({ ...datei, ungebucht: [] });
-    else if (datei.art === "holding") dateien.push({ ...datei, ungebucht: [], fragen: [] });
+    else if (datei.art === "holding" || datei.art === "anteilstausch") dateien.push({ ...datei, ungebucht: [], fragen: [] });
     else {
       const belege = new Map(datei.buchhaltung.buchungen.flatMap((b) => (b.beleg !== null || b.art === "einnahme" || b.art === "ausgabe" || b.art === "anlage" ? [[b.id, suche(b.beleg, nahe)]] : [])));
       dateien.push({ ...datei, ungebucht: [], belege, zahlungAnderswo: new Map(), fragen: [] });

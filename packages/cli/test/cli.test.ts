@@ -119,8 +119,9 @@ test("Jede Ausgabe nennt Version und Commit", () => {
   const fristen = ["fristen", beispiel("monatlich-2027.json")];
   const voraus = ["sondervorauszahlung", beispiel("monatlich-2027.json")];
   const zm = ["zm", beispiel("eu-kunden-2026.json"), "--zeitraum", "2026-Q1"];
-  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, zm, euer, holding, fristen, voraus, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
-  for (const args of [quartal, zm, euer, holding, fristen, voraus, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
+  const tausch = ["anteilstausch", beispiel("anteilstausch-2026.json")];
+  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, zm, euer, holding, fristen, voraus, tausch, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
+  for (const args of [quartal, zm, euer, holding, fristen, voraus, tausch, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
   const liste = cli(...holding, "--saldenliste");
   assert.equal(liste.stderr, fuss);
   assert.doesNotMatch(liste.stdout, /Version|Commit/);

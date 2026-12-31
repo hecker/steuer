@@ -1,4 +1,5 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
+import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
@@ -76,6 +77,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: KONTO_NICHT_UNTERSTUETZT,
     ausschluesse: [],
+  },
+  {
+    titel: "Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis",
+    fuerWen: "Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland",
+    jahre: unterstuetzteJahre("anteilstausch"),
+    nichtUnterstuetzt: TAUSCH_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(TAUSCH_AUSSCHLUESSE),
   },
 ];
 

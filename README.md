@@ -24,6 +24,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
+| **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -142,6 +143,29 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
 - Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
 
+**Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis**
+
+- Einbringung eines Betriebs, einer Einzelfirma oder aus einem Betriebsvermögen
+- Gründer, Holding oder GmbH im Ausland
+- Ansatz über dem Buchwert, auch wenn neben den neuen Anteilen zu viel Geld oder ein zu hohes Darlehen fließt
+- Weiterrechnen, nachdem Anteile verschenkt, vererbt oder weiter eingebracht wurden
+- Anteile mit Treuhand, Option oder Rückkaufrecht, bei denen unklar ist, wem sie wirtschaftlich gehören
+- Bewertung der GmbH: Den Wert schätzt das Programm nie
+- Deine persönliche Steuer, Zinsen, Kirchensteuer und die Steuer der Holding
+- Verträge, Beschlüsse und die Arbeit von Notariat und Handelsregister
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Anteile lagen vor der Einbringung in einem Betriebsvermögen, nicht im Privatvermögen.
+- Eingebracht hat kein Mensch, sondern eine Gesellschaft, z. B. eine GbR oder eine andere GmbH.
+- Gründer, Holding oder GmbH saß bei der Einbringung im Ausland, oder ein anderer Staat durfte den Gewinn aus den Anteilen besteuern.
+- Die Holding hat die Anteile in ihrer Steuerbilanz mit mehr als dem Buchwert angesetzt.
+- Für die Anteile lief schon vorher eine Sperrfrist, z. B. aus einer früheren Einbringung oder Umwandlung.
+- Zusammen mit den Anteilen wurde ein Betrieb oder ein Teil davon eingebracht.
+- Die Anteile sind an verschiedenen Tagen auf die Holding übergegangen. Dann braucht jeder Tag eine eigene Datei.
+
+</details>
+
 **Gar nicht enthalten**
 
 - Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer
@@ -205,6 +229,7 @@ pnpm steuern euer beispiel/atelier-2025.json
 pnpm steuern holding beispiel/holding-2026.json
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml   # E-Rechnung prüfen
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml
+pnpm steuern anteilstausch beispiel/anteilstausch-2026.json
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 
@@ -252,6 +277,8 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 
 Für den Jahresabschluss einer Holding geht es genauso. Das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md).
 
+Hast du GmbH-Anteile in deine Holding eingebracht oder planst es, hilft der Skill `anteilstausch`: Sperrfrist, jährlicher Nachweis bis 31. Mai, Prüfung geplanter Schritte. Das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Mit einem Agenten durchgespielt ist er noch nicht.
+
 **Datenschutz:** Das Rechenprogramm läuft nur auf deinem Rechner. Was der Agent liest, also auch deine Belege, geht an den Anbieter des Agenten. Lies vorher, was er damit macht. Willst du das nicht, schreib die Buchungsdatei von Hand und nutze nur die Befehle oben.
 
 ## Deine Zahlen im Browser ansehen
@@ -265,7 +292,7 @@ Die App zeigt den nächsten Schritt mit Frist und Betrag, die Umsatzsteuer je Ze
 
 Für „Mein ELSTER“ gibt es eine Seite zum Danebenlegen oder Drucken: ein Klick markiert den Wert zum Kopieren. Unter „Offen“ steht, was fehlt, wo es fehlt und wie du es löst.
 
-Sie läuft nur auf deinem Rechner, holt nichts aus dem Internet, ändert keine Datei und sendet nichts. Sie liest dieselben Dateien wie dein Agent, der auch ohne die App arbeitet. Belege zeigt sie als Text, Bild oder PDF. PDFs mit Skripten, SVG- und HTML-Dateien zeigt sie aus Sicherheit nicht. Buchungen erfassen kann sie noch nicht. Für Holdings zeigt sie Fristen, Steuern, Bilanz und Gewinn und Verlust.
+Sie läuft nur auf deinem Rechner, holt nichts aus dem Internet, ändert keine Datei und sendet nichts. Sie liest dieselben Dateien wie dein Agent, der auch ohne die App arbeitet. Belege zeigt sie als Text, Bild oder PDF. PDFs mit Skripten, SVG- und HTML-Dateien zeigt sie aus Sicherheit nicht. Buchungen erfassen kann sie noch nicht. Für Holdings zeigt sie Fristen, Steuern, Bilanz und Gewinn und Verlust, beim Anteilstausch Sperrfrist, Nachweise und geplante Schritte.
 
 ## Häufige Fragen
 
@@ -307,6 +334,10 @@ SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm 
 
 Noch hat keine Steuerberatung das Holding-Modul gegengelesen. Lass deinen ersten echten Abschluss prüfen.
 
+### Ich habe meine GmbH-Anteile in meine Holding eingebracht. Was muss ich tun?
+
+Sieben Jahre lang jedes Jahr bis 31. Mai nachweisen, dass die Holding die Anteile noch hat. `pnpm steuern anteilstausch` nennt alle Fristen, prüft geplante Schritte, rechnet mit deinen Werten, was ein Verkauf kosten würde, und schreibt eine Vorlage für den Brief. Es unterstützt nur Anteile aus dem Privatvermögen, die zum Buchwert eingebracht wurden. Auch dieses Modul hat noch keine Steuerberatung gegengelesen.
+
 ### Kann mir hier jemand bei meinem Steuerfall helfen?
 
 Nein, Fragen zu deinem eigenen Fall können wir nicht beantworten. Frag dein Finanzamt oder eine Steuerberatung. Klappt die Installation nicht oder stimmt eine Zahl nicht, [melde es hier](https://github.com/hecker/steuern/issues/new/choose), bitte ohne echte Daten.
@@ -337,7 +368,7 @@ Kurze Antworten mit amtlicher Quelle und Prüfdatum: [alle Themen](docs/steuerwi
 | `.agents/skills` | Anleitungen für KI-Agenten im offenen Format |
 | `beispiel` | erfundene Firmen |
 | `holding` | Steuerregeln für Holdings, Musterlösung und Bauplan |
-| `docs` | Format der Buchungsdatei und der Holdingdatei, Steuerwissen, [Konzept für ein lokales Programm](docs/lokales-programm.md) |
+| `docs` | Format der Buchungsdatei, der Holdingdatei und der Anteilstauschdatei, Steuerwissen, [Konzept für ein lokales Programm](docs/lokales-programm.md) |
 
 ## Mitmachen
 
