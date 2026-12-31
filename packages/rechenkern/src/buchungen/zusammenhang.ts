@@ -6,6 +6,8 @@ import { pruefeAbgang } from "./abgang.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "../umsatzsteuer/meldeangaben.ts";
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
+import { kleinBeimKauf, pruefeKaufstatus } from "./kaufstatus.ts";
+import { frageNachSonderfaellen } from "./nachfragen.ts";
 
 /** Kosten ohne abziehbare Vorsteuer. Nicht abziehbare Steuer auf der Rechnung gehört zu den Kosten (§ 9b EStG). */
 export function kosten(firma: Firma, b: Ausgabe | Anlage, jahr: number): Cent {
@@ -58,7 +60,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
       hinweise.push(`${ort}: Kein Datum liegt in ${jahr}. Gehört die Buchung in diese Datei?`);
     }
     if (b.art === "anlage") {
-      hinweise.push(...pruefeAnschaffung(b, jahr));
+      hinweise.push(...pruefeAnschaffung(b, jahr), ...frageNachSonderfaellen(b));
       pruefeAbgang(firma, b, jahr, fehler, hinweise);
     }
     if ("korrektur" in b && b.korrektur) {
@@ -69,6 +71,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
     }
   }
 
+  pruefeKaufstatus(firma, buchungen.filter((b) => b.art === "anlage"), jahr, fehler, hinweise);
   if (firma.umsatzsteuer === "kleinunternehmer") pruefeKleinunternehmer({ jahr, firma, buchungen }, fehler, hinweise);
   else {
     for (const b of buchungen) {
@@ -109,11 +112,13 @@ function pruefeKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung, fehler:
     if (b.art === "einnahme" && b.steuerfall !== "kleinunternehmer" && b.steuerfall !== "kein-umsatz") {
       fehler.push(`${ort}: Der Steuerfall „${b.steuerfall}“ wird für Kleinunternehmer nicht unterstützt.`);
     }
-    if ((b.art === "ausgabe" || b.art === "anlage") && b.steuerfall.startsWith("eu-erwerb")) {
-      fehler.push(`${ort}: Innergemeinschaftliche Erwerbe von Kleinunternehmern (Erwerbsschwelle) werden nicht unterstützt.`);
+    const frueher = b.art === "anlage" && b.kaufAlsKleinunternehmer === null && jahrVon(b.leistungsdatum) < jahr ? " Warst du beim Kauf noch keiner, trag „kaufAlsKleinunternehmer“: false ein." : "";
+    const alsKlein = b.art === "ausgabe" || (b.art === "anlage" && kleinBeimKauf(firma, b));
+    if (alsKlein && b.steuerfall.startsWith("eu-erwerb")) {
+      fehler.push(`${ort}: Innergemeinschaftliche Erwerbe von Kleinunternehmern (Erwerbsschwelle) werden nicht unterstützt.${frueher}`);
     }
-    if (b.art === "anlage" && b.steuerfall.startsWith("13b")) {
-      fehler.push(`${ort}: Anlagegüter mit § 13b-Steuer werden für Kleinunternehmer nicht unterstützt.`);
+    if (alsKlein && b.art === "anlage" && b.steuerfall.startsWith("13b")) {
+      fehler.push(`${ort}: Anlagegüter mit § 13b-Steuer werden für Kleinunternehmer nicht unterstützt.${frueher}`);
     }
   }
 

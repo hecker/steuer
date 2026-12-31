@@ -1,11 +1,12 @@
-import { type Tag, jahrVon, monatsende, monatVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, monatsende, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, prozent } from "../gemeinsam/geld.ts";
-import { ladeWissen } from "../gemeinsam/wissen.ts";
-import { AUSGABE_FAELLE, type Anlage, EINNAHME_FAELLE, type Firma, type Verkauf } from "./format.ts";
+import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { AUSGABE_FAELLE, type Anlage, EINNAHME_FAELLE, type Entnahme, type Firma, type Verkauf } from "./format.ts";
+import { berichtigung, kleinBeimKauf, vielleichtSpaeterGenutzt, vorsteuerAusWechsel, zeitraumende } from "./kaufstatus.ts";
 
 /** Hat das Gut beim Kauf zum Vorsteuerabzug berechtigt? Gefragt ist nach dem Recht, deshalb zählt auch § 13b-Steuer. */
 export function mitVorsteuer(firma: Firma, b: Anlage): boolean {
-  return firma.umsatzsteuer !== "kleinunternehmer" && b.vorsteuerabzug && AUSGABE_FAELLE[b.steuerfall] > 0 && b.gemischteNutzung?.umsatzsteuer !== "keine";
+  return !kleinBeimKauf(firma, b) && b.vorsteuerabzug && AUSGABE_FAELLE[b.steuerfall] > 0 && b.gemischteNutzung?.umsatzsteuer !== "keine";
 }
 
 /** Gehört das Gut in der Einkommensteuer zum Betrieb? */
@@ -18,9 +19,9 @@ export interface Entnahmesteuer {
   steuer: Cent;
 }
 
-/** Umsatzsteuer auf die Entnahme (§ 3 Abs. 1b Satz 1 Nr. 1 und Satz 2 UStG), nur bei Recht auf Vorsteuer. */
+/** Umsatzsteuer auf die Entnahme (§ 3 Abs. 1b Satz 1 Nr. 1 und Satz 2 UStG), nur bei Recht auf Vorsteuer. Kleinunternehmer sind befreit. */
 export function entnahmesteuer(firma: Firma, b: Anlage): Entnahmesteuer | null {
-  if (b.abgang?.art !== "entnahme" || !mitVorsteuer(firma, b)) return null;
+  if (b.abgang?.art !== "entnahme" || firma.umsatzsteuer === "kleinunternehmer" || !mitVorsteuer(firma, b)) return null;
   const satz = AUSGABE_FAELLE[b.steuerfall];
   const grundlage = prozent(b.abgang.einkaufspreis ?? 0, b.gemischteNutzung?.umsatzsteuerProzent ?? 100);
   return { satz, grundlage, steuer: prozent(grundlage, satz) };
@@ -37,18 +38,6 @@ export const verkaufspreis = (v: Verkauf): Cent => v.netto + v.steuer + v.nichtS
 export function letzteNutzung(b: Anlage): Tag | null {
   if (!b.abgang) return null;
   return monatsende(b.abgang.datum, Number(b.abgang.datum.slice(8)) >= 16 ? 0 : -1);
-}
-
-/** Zeitraum, in dem ein Verkauf den Vorsteuerabzug aus dem Kauf noch ändern kann (§ 15a Abs. 1 und 5 UStG, § 45 UStDV). */
-function imBerichtigungszeitraum(b: Anlage, datum: Tag, hoechstens: number): boolean {
-  const jahre = b.abschreibung === "linear" ? Math.min(b.nutzungsdauerJahre ?? hoechstens, hoechstens) : hoechstens;
-  return datum <= zeitraumende(b, jahre);
-}
-
-/** Letzter Tag eines Zeitraums ab dem Kauf. Ab dem 17. beginnt er erst im Folgemonat (§ 45 UStDV). */
-function zeitraumende(b: Anlage, jahre: number): Tag {
-  const start = Number(b.leistungsdatum.slice(8)) <= 16 ? 0 : 1;
-  return monatsende(tag(jahrVon(b.leistungsdatum), monatVon(b.leistungsdatum), 1), start + jahre * 12 - 1);
 }
 
 /** Prüft die Angaben zu Verkauf, Entnahme, Verschrottung oder Verlust. */
@@ -72,23 +61,19 @@ export function pruefeAbgang(firma: Firma, b: Anlage, jahr: number, fehler: stri
     return;
   }
 
+  if ((a.art === "verkauf" || a.art === "entnahme") && a.keineVorsteuerWeil !== null && !ohneAbzug(b)) {
+    melde("„keineVorsteuerWeil“ passt nur, wenn auf der Kaufrechnung Umsatzsteuer steht und du sie nicht abziehen durftest („vorsteuerabzug“: false), und nicht zusammen mit „kaufAlsKleinunternehmer“: true.");
+  }
+
   if (a.art === "entnahme") {
     if (!imBetrieb(b) && g?.umsatzsteuer === "keine") {
       melde("Das Gerät gehört dir in Einkommensteuer und Umsatzsteuer schon privat. Es kann nicht entnommen werden.");
       return;
     }
-    if (imBetrieb(b) && a.teilwert === null) melde("„teilwert“ fehlt: Was ist das Gut am Tag der Entnahme für den Betrieb wert?");
+    if (imBetrieb(b) && a.teilwert === null && unterstuetzteJahre("euer").includes(jahr)) melde("„teilwert“ fehlt: Was ist das Gut am Tag der Entnahme für den Betrieb wert?");
     if (!imBetrieb(b) && a.teilwert !== null) hinweis("„teilwert“ wird nicht gebraucht, weil das Gerät in der Einkommensteuer dir privat gehört.");
-    if (!mitVorsteuer(firma, b)) {
-      if (a.einkaufspreis !== null) hinweis("„einkaufspreis“ wird nicht gebraucht. Er zählt nur, wenn aus dem Kauf Vorsteuer abziehbar war.");
-      if (firma.umsatzsteuer !== "kleinunternehmer") hinweis("Die Entnahme kostet keine Umsatzsteuer, weil aus dem Kauf keine Vorsteuer abziehbar war (§ 3 Abs. 1b Satz 2 UStG).");
-    } else if (b.gruppe === "immateriell") {
-      melde("Die Entnahme von Software mit Vorsteuerabzug wird nicht unterstützt. Ob und wie dafür Umsatzsteuer anfällt, ist hier nicht belegt (§ 3 Abs. 1b und 9a, § 15a Abs. 4 UStG).");
-    } else if (a.einkaufspreis !== null) {
-      if (g?.umsatzsteuer === "anteilig") hinweis(`Umsatzsteuer fällt nur auf ${g.umsatzsteuerProzent} % des Einkaufspreises an: auf den Teil, den du beim Kauf dem Unternehmen zugeordnet hast. Der Umsatzsteuer-Anwendungserlass (Abschnitt 15.2c) sagt das ausdrücklich nur für Grundstücke.`);
-    } else {
-      melde("„einkaufspreis“ fehlt: Was würde ein gleiches, gleich altes Gut am Tag der Entnahme im Einkauf kosten, ohne Umsatzsteuer? Darauf fällt Umsatzsteuer an, weil du beim Kauf Vorsteuer abziehen durftest.");
-    }
+    // Umsatzsteuer und Berichtigung entstehen nur im Jahr der Entnahme. Dann gilt auch der Stand der Firma aus dieser Datei.
+    if (abgangsjahr === jahr) pruefeEntnahmesteuer(firma, b, a, jahr, melde, hinweis);
   }
 
   if (a.art === "verkauf") pruefeVerkauf(firma, b, a, jahr, melde, hinweis);
@@ -97,9 +82,6 @@ export function pruefeAbgang(firma: Firma, b: Anlage, jahr: number, fehler: stri
     hinweis(`Die private Nutzung wird ${letzteNutzung(b) === monatsende(a.datum) ? "einschließlich" : "ohne"} ${a.datum.slice(5, 7)}/${abgangsjahr} versteuert. Das Programm zählt den Monat des Abgangs ab dem 16. mit, wie § 45 UStDV es für ähnliche Fälle vorsieht. Ausdrücklich geregelt ist es nicht.`);
   }
 
-  if (firma.umsatzsteuer === "kleinunternehmer" && jahrVon(b.leistungsdatum) < jahr && b.steuer !== 0) {
-    hinweis("Gerechnet ist so, als warst du schon beim Kauf Kleinunternehmer. Hast du damals Vorsteuer abgezogen, stimmen Restbuchwert und Umsatzsteuer nicht. Dieser Wechsel wird nicht unterstützt (§ 15a UStG).");
-  }
   if (g && a.art === "verlust" && !a.beiPrivaterNutzung && !imBetrieb(b)) {
     hinweis("Das Gerät gehört dir privat, deshalb zählt kein Restwert. Ging es bei der Arbeit kaputt, kann ein Teil trotzdem abziehbar sein (H 7.4 EStH, AfaA). Das rechnet das Programm nicht.");
   }
@@ -110,19 +92,59 @@ export function pruefeAbgang(firma: Firma, b: Anlage, jahr: number, fehler: stri
   }
 }
 
+const EINKAUFSPREIS = "Was würde ein gleiches, gleich altes Gut am Tag der Entnahme im Einkauf kosten, mit Nebenkosten wie Versand und ohne Umsatzsteuer?";
+const GRUND_FEHLT = "Warum? „rechnung“, wenn nur die Rechnung nicht reichte. „andere-gruende“, z. B. wegen steuerfreier Umsätze. Warst du beim Kauf Kleinunternehmer, trag stattdessen „kaufAlsKleinunternehmer“: true ein.";
+
+/** Kaufrechnung mit Umsatzsteuer, die aus einem anderen Grund als der Kleinunternehmerregelung nicht abziehbar war */
+const ohneAbzug = (b: Anlage): boolean => b.kaufAlsKleinunternehmer !== true && b.steuer > 0 && !b.vorsteuerabzug;
+
+function pruefeEntnahmesteuer(firma: Firma, b: Anlage, a: Entnahme, jahr: number, melde: (text: string) => void, hinweis: (text: string) => void): void {
+  const klein = firma.umsatzsteuer === "kleinunternehmer";
+  const g = b.gemischteNutzung;
+  // Nur wer Vorsteuer abgezogen hat, zahlt bei einer Entnahme zurück. Ohne Abzug beim Kauf ist sie kein Umsatz und holt nichts nach.
+  if (klein) {
+    if (a.einkaufspreis !== null) hinweis("„einkaufspreis“ wird nicht gebraucht. Kleinunternehmer zahlen auf die Entnahme keine Umsatzsteuer.");
+    pruefeWechsel(firma, b, a.datum, jahr, melde, hinweis);
+  } else if (mitVorsteuer(firma, b)) {
+    if (b.gruppe === "immateriell") {
+      melde("Die Entnahme von Software mit Vorsteuerabzug wird nicht unterstützt. Ob und wie dafür Umsatzsteuer anfällt, ist hier nicht belegt (§ 3 Abs. 1b und 9a, § 15a Abs. 4 UStG).");
+    } else if (a.einkaufspreis === null) {
+      melde(`„einkaufspreis“ fehlt: ${EINKAUFSPREIS} Darauf fällt Umsatzsteuer an, weil du beim Kauf Vorsteuer abziehen durftest.`);
+    } else if (g?.umsatzsteuer === "anteilig") {
+      hinweis(`Umsatzsteuer fällt nur auf ${g.umsatzsteuerProzent} % des Einkaufspreises an: auf den Teil, den du beim Kauf dem Unternehmen zugeordnet hast. Der Umsatzsteuer-Anwendungserlass (Abschnitt 15.2c) sagt das ausdrücklich nur für Grundstücke.`);
+    }
+  } else if (ohneAbzug(b) && a.keineVorsteuerWeil === null) {
+    melde(`„keineVorsteuerWeil“ fehlt: Beim Kauf wurden ${alsText(b.steuer)} Vorsteuer nicht abgezogen. ${GRUND_FEHLT}`);
+  } else if (ohneAbzug(b) && a.keineVorsteuerWeil === "rechnung") {
+    const satz = AUSGABE_FAELLE[b.steuerfall];
+    hinweis(`Offen ist, ob die Entnahme Umsatzsteuer kostet. Das Gesetz fragt, ob der Kauf zum Abzug der Vorsteuer berechtigt hat (§ 3 Abs. 1b Satz 2 UStG). Zu einem Kauf, bei dem nur die Rechnung nicht reichte, wurde keine amtliche Aussage gefunden. Gerechnet ist ohne Umsatzsteuer. ${a.einkaufspreis === null ? `Es könnten ${satz} % vom heutigen Einkaufspreis sein.` : `Es könnten ${alsText(prozent(a.einkaufspreis, satz))} sein, ${satz} % vom Einkaufspreis.`} Frag das Finanzamt.`);
+  } else {
+    if (a.einkaufspreis !== null) hinweis("„einkaufspreis“ wird nicht gebraucht. Er zählt nur, wenn aus dem Kauf Vorsteuer abziehbar war.");
+    hinweis("Die Entnahme kostet keine Umsatzsteuer, weil aus dem Kauf keine Vorsteuer abziehbar war (§ 3 Abs. 1b Satz 2 UStG).");
+  }
+}
+
 function pruefeVerkauf(firma: Firma, b: Anlage, v: Verkauf, jahr: number, melde: (text: string) => void, hinweis: (text: string) => void): void {
   const g = b.gemischteNutzung;
   const vorsteuer = mitVorsteuer(firma, b);
-  const vorsteuerMoeglich = b.vorsteuerabzug && AUSGABE_FAELLE[b.steuerfall] > 0;
+  const vorsteuerMoeglich = !kleinBeimKauf(firma, b) && b.vorsteuerabzug && AUSGABE_FAELLE[b.steuerfall] > 0;
+  const klein = kleinBeimVerkauf(firma, v, jahr);
+  const verkaufsjahr = jahrVon(v.datum);
 
-  if (firma.umsatzsteuer === "kleinunternehmer") {
-    if (v.steuerfall !== "kleinunternehmer" && !(v.steuerfall === "kein-umsatz" && g)) melde(`Der Steuerfall „${v.steuerfall}“ passt nicht zu Kleinunternehmern. Bitte „kleinunternehmer“ eintragen.`);
+  if (klein !== (firma.umsatzsteuer === "kleinunternehmer")) {
+    if (verkaufsjahr > jahr && v.zahlungsdatum !== null && jahrVon(v.zahlungsdatum) <= jahr) {
+      melde(`Bezahlt ${jahrVon(v.zahlungsdatum)}, verkauft erst ${verkaufsjahr} und dazwischen ein Wechsel der Besteuerung. Das wird nicht unterstützt.`);
+    } else hinweis(`Gerechnet ist so, als warst du beim Verkauf ${verkaufsjahr} ${klein ? "" : "nicht "}Kleinunternehmer, weil das zum Steuerfall „${v.steuerfall}“ passt. Für die Umsatzsteuer zählt der Tag des Verkaufs, nicht der Tag der Zahlung (UStAE Abschnitt 19.7).`);
+  }
+
+  if (klein) {
+    if (v.steuerfall !== "kleinunternehmer" && !(v.steuerfall === "kein-umsatz" && g?.umsatzsteuer === "keine")) melde(`Der Steuerfall „${v.steuerfall}“ passt nicht zu Kleinunternehmern. Bitte „kleinunternehmer“ eintragen.`);
   } else if (v.steuerfall === "kleinunternehmer") {
     melde("Der Steuerfall „kleinunternehmer“ passt nicht zur Firma.");
   } else if (v.steuerfall === "kein-umsatz" && g?.umsatzsteuer !== "keine") {
     melde("„kein-umsatz“ passt nur zu Geräten, die in der Umsatzsteuer privat geblieben sind („gemischteNutzung“ mit „umsatzsteuer“: „keine“). Der Verkauf aus dem Unternehmen ist ein Umsatz, meist „regel-19“.");
   } else if (v.steuerfall !== "kein-umsatz" && g?.umsatzsteuer === "keine" && vorsteuerMoeglich) {
-    melde("Das Gerät ist in der Umsatzsteuer privat geblieben („umsatzsteuer“: „keine“, obwohl Vorsteuer möglich war). Der Verkauf ist dann kein Umsatz: bitte „kein-umsatz“ und den vollen Preis eintragen. Steht Umsatzsteuer auf deiner Rechnung, schuldest du sie trotzdem (§ 14c UStG). Das wird nicht unterstützt.");
+    melde("Das Gerät ist in der Umsatzsteuer privat geblieben („umsatzsteuer“: „keine“, obwohl Vorsteuer möglich war). Der Verkauf ist dann kein Umsatz: bitte „kein-umsatz“ und den vollen Preis eintragen. Warst du beim Kauf Kleinunternehmer, trag stattdessen „kaufAlsKleinunternehmer“: true ein. Steht Umsatzsteuer auf deiner Rechnung, schuldest du sie trotzdem (§ 14c UStG). Das wird nicht unterstützt.");
   } else if (v.steuerfall === "steuerfrei-ohne-vorsteuer" && !vorsteuer) {
     hinweis("Steuerfrei ist der Verkauf nur, wenn du das Gut ausschließlich für steuerfreie Umsätze genutzt hast (§ 4 Nr. 28 UStG). Dass du es ohne Umsatzsteuer gekauft hast, reicht nicht.");
   } else if (v.steuerfall === "steuerfrei-ohne-vorsteuer") {
@@ -130,7 +152,7 @@ function pruefeVerkauf(firma: Firma, b: Anlage, v: Verkauf, jahr: number, melde:
   }
   if (v.steuerfall === "eu-lieferung" && b.gruppe === "immateriell") melde("Software ist umsatzsteuerlich meist eine Dienstleistung. Bitte „eu-leistung“ eintragen.");
   if (v.steuerfall === "eu-leistung" && b.gruppe !== "immateriell") melde("Ein Gegenstand ist eine Lieferung. Bitte „eu-lieferung“ eintragen.");
-  if (firma.umsatzsteuer !== "kleinunternehmer" && g?.umsatzsteuer === "keine" && !vorsteuerMoeglich) {
+  if (!klein && g?.umsatzsteuer === "keine" && !vorsteuerMoeglich) {
     hinweis(v.steuerfall === "kein-umsatz"
       ? "Gerechnet ohne Umsatzsteuer, weil das Gerät laut Datei nicht zum Unternehmen gehört. Hast du es dem Unternehmen zugeordnet, ist der Verkauf ein Umsatz."
       : "Gerechnet als Umsatz, das Gerät gehört also in der Umsatzsteuer zum Unternehmen. Ist es dort privat geblieben, passt „kein-umsatz“.");
@@ -138,7 +160,8 @@ function pruefeVerkauf(firma: Firma, b: Anlage, v: Verkauf, jahr: number, melde:
   const satz = EINNAHME_FAELLE[v.steuerfall];
   if (satz > 0 && AUSGABE_FAELLE[b.steuerfall] > 0 && satz !== AUSGABE_FAELLE[b.steuerfall]) hinweis(`Gekauft mit ${AUSGABE_FAELLE[b.steuerfall]} %, verkauft mit ${satz} % Umsatzsteuer. Bitte den Satz prüfen.`);
 
-  pruefeBerichtigung(firma, b, v, jahr, melde);
+  // Eine Berichtigung gehört in das Jahr des Verkaufs.
+  if (verkaufsjahr === jahr) pruefeBerichtigung(firma, b, v, jahr, melde, hinweis);
 
   if (g?.umsatzsteuer === "anteilig") {
     hinweis(`Nur ${g.umsatzsteuerProzent} % des Preises sind ein Umsatz: der Teil, den du beim Kauf dem Unternehmen zugeordnet hast. Weise auch nur dafür Umsatzsteuer aus, sonst schuldest du mehr (§ 14c UStG). Der Umsatzsteuer-Anwendungserlass (Abschnitt 15.2c) sagt das ausdrücklich nur für Grundstücke.`);
@@ -149,19 +172,42 @@ function pruefeVerkauf(firma: Firma, b: Anlage, v: Verkauf, jahr: number, melde:
   }
 }
 
-/** War die Vorsteuer beim Kauf ausgeschlossen und ist der Verkauf steuerpflichtig, kann ein Teil nachträglich abziehbar sein (§ 15a Abs. 8 UStG). */
-function pruefeBerichtigung(firma: Firma, b: Anlage, v: Verkauf, jahr: number, melde: (text: string) => void): void {
-  const wissen = ladeWissen("umsatzsteuer", jahr);
-  const ohneAbzug = firma.umsatzsteuer !== "kleinunternehmer" && b.steuer > 0 && !b.vorsteuerabzug;
-  if (!ohneAbzug) {
-    if (v.keineVorsteuerWeil !== null) melde("„keineVorsteuerWeil“ passt nur, wenn auf der Kaufrechnung Umsatzsteuer steht und du sie nicht abziehen durftest („vorsteuerabzug“: false).");
+/** Stand am Tag des Verkaufs. In einem anderen Jahr als dem der Datei verrät ihn nur der Steuerfall. */
+function kleinBeimVerkauf(firma: Firma, v: Verkauf, jahr: number): boolean {
+  const klein = firma.umsatzsteuer === "kleinunternehmer";
+  return jahrVon(v.datum) === jahr || v.steuerfall === "kein-umsatz" ? klein : v.steuerfall === "kleinunternehmer";
+}
+
+/** Berichtigung der Vorsteuer beim Verkauf (§ 15a Abs. 8 UStG): nach einem Wechsel oder wenn der Kauf nicht zum Abzug berechtigt hat. */
+function pruefeBerichtigung(firma: Firma, b: Anlage, v: Verkauf, jahr: number, melde: (text: string) => void, hinweis: (text: string) => void): void {
+  if (v.steuerfall === "steuerfrei-ohne-vorsteuer" || v.steuerfall === "kein-umsatz") return;
+  if (vorsteuerAusWechsel(firma, b) !== 0) {
+    pruefeWechsel(firma, b, v.datum, jahr, melde, hinweis);
     return;
   }
-  const grenze = wissen.wert("berichtigungAb");
-  if (b.steuer <= grenze || v.steuerfall === "steuerfrei-ohne-vorsteuer" || v.steuerfall === "kein-umsatz" || !imBerichtigungszeitraum(b, v.datum, wissen.wert("wertabgabeJahre"))) return;
-  if (v.keineVorsteuerWeil === null) {
-    melde(`„keineVorsteuerWeil“ fehlt: Beim Kauf wurden ${alsText(b.steuer)} Vorsteuer nicht abgezogen. Warum? „rechnung“, wenn nur die Rechnung nicht reichte. „andere-gruende“, z. B. wegen steuerfreier Umsätze oder als Kleinunternehmer.`);
-  } else if (v.keineVorsteuerWeil === "andere-gruende") {
-    melde(`Durch den Verkauf kann ein Teil der Vorsteuer von ${alsText(b.steuer)} nachträglich abziehbar sein (§ 15a Abs. 8 UStG, mehr als ${alsText(grenze)} Vorsteuer). Diese Berichtigung wird nicht unterstützt.`);
+  if (!ohneAbzug(b) || firma.umsatzsteuer === "kleinunternehmer") return;
+  const noetig = berichtigung(b, b.steuer, v.datum, jahr, false);
+  // Ohne Angabe zum Kauf kann auch ein Wechsel der Besteuerung der Grund sein. Dann ist mehr zu berichtigen.
+  const mitWechsel = b.kaufAlsKleinunternehmer === null ? berichtigung(b, b.steuer, v.datum, jahr, true) : noetig;
+  if (v.keineVorsteuerWeil === null && (mitWechsel === "ja" || mitWechsel !== noetig)) {
+    melde(`„keineVorsteuerWeil“ fehlt: Beim Kauf wurden ${alsText(b.steuer)} Vorsteuer nicht abgezogen. ${GRUND_FEHLT}`);
+  } else if (v.keineVorsteuerWeil !== "rechnung") meldeBerichtigung(b, b.steuer, v.datum, jahr, noetig, `Durch den Verkauf kann ein Teil der Vorsteuer von ${alsText(b.steuer)} nachträglich abziehbar sein`, melde, hinweis);
+}
+
+function pruefeWechsel(firma: Firma, b: Anlage, datum: Tag, jahr: number, melde: (text: string) => void, hinweis: (text: string) => void): void {
+  const steuer = vorsteuerAusWechsel(firma, b);
+  if (steuer === 0) return;
+  meldeBerichtigung(b, steuer, datum, jahr, berichtigung(b, steuer, datum, jahr, true), firma.umsatzsteuer === "kleinunternehmer"
+    ? `Beim Kauf konntest du ${alsText(steuer)} Vorsteuer abziehen, jetzt bist du Kleinunternehmer. Dann geht ein Teil an das Finanzamt zurück`
+    : `Beim Kauf warst du Kleinunternehmer, jetzt nicht mehr. Durch den Verkauf kann ein Teil der ${alsText(steuer)} Umsatzsteuer vom Kauf nachträglich abziehbar sein`, melde, hinweis);
+}
+
+function meldeBerichtigung(b: Anlage, steuer: Cent, datum: Tag, jahr: number, noetig: ReturnType<typeof berichtigung>, folge: string, melde: (text: string) => void, hinweis: (text: string) => void): void {
+  const grenze = alsText(ladeWissen("umsatzsteuer", jahr).wert("berichtigungAb"));
+  if (noetig === "ja") melde(`${folge} (§ 15a Abs. 8 und 9 UStG, mehr als ${grenze} Vorsteuer). Diese Berichtigung wird nicht unterstützt.`);
+  else if (noetig === "unklar") {
+    hinweis(`Offen: ${folge} (§ 15a UStG). Das gilt nur, wenn der Zeitraum dafür fünf Jahre lang ist. Bei einem Jahr Nutzungsdauer ist er vermutlich nach einem Jahr vorbei (UStAE Abschnitt 15a.3 Abs. 1), ausdrücklich steht das für Computer und Software nirgends. Gerechnet ist ohne Berichtigung. Frag das Finanzamt.`);
+  } else if (vielleichtSpaeterGenutzt(b, steuer, datum, jahr)) {
+    hinweis(`${folge}, falls du das Gut erst deutlich nach dem Kauf genutzt hast. Der Zeitraum für die Berichtigung beginnt mit der ersten Nutzung (§ 15a Abs. 1 UStG). Gerechnet ist ab dem Kauf, danach ist er vorbei.`);
   }
 }

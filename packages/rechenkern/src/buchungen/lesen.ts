@@ -372,6 +372,7 @@ function leseAbgang(l: Leser, g: GemischtesGeraet | null): Abgang | null {
   const a = l.unter("abgang", roh);
   const art = a.auswahl("art", ABGANG_ARTEN);
   const datum = a.tag("datum");
+  const grund = () => (a.hat("keineVorsteuerWeil") ? a.auswahl("keineVorsteuerWeil", KEINE_VORSTEUER_WEIL) : null);
   const lese = (): Abgang => {
     switch (art) {
       case "verkauf": {
@@ -388,9 +389,9 @@ function leseAbgang(l: Leser, g: GemischtesGeraet | null): Abgang | null {
         } else betraege = { ...leseBetraege(a, satz, false), nichtSteuerbar: 0 };
         const rechnungsdatum = a.hat("rechnungsdatum") ? a.tag("rechnungsdatum") : null;
         if (steuerfall === "eu-lieferung" && rechnungsdatum === null) a.melde("Bei „eu-lieferung“ ist „rechnungsdatum“ nötig. Danach richtet sich der Zeitraum der Voranmeldung.");
-        return { art, datum, steuerfall, ustIdKunde, ...betraege, rechnungsdatum, zahlungsdatum: a.tagOderNull("zahlungsdatum"), keineVorsteuerWeil: a.hat("keineVorsteuerWeil") ? a.auswahl("keineVorsteuerWeil", KEINE_VORSTEUER_WEIL) : null };
+        return { art, datum, steuerfall, ustIdKunde, ...betraege, rechnungsdatum, zahlungsdatum: a.tagOderNull("zahlungsdatum"), keineVorsteuerWeil: grund() };
       }
-      case "entnahme": return { art, datum, teilwert: a.betragOderNull("teilwert"), einkaufspreis: a.betragOderNull("einkaufspreis") };
+      case "entnahme": return { art, datum, teilwert: a.betragOderNull("teilwert"), einkaufspreis: a.betragOderNull("einkaufspreis"), keineVorsteuerWeil: grund() };
       case "verschrottung": return { art, datum };
       case "verlust": {
         if (!a.hat("beiPrivaterNutzung")) a.melde("„beiPrivaterNutzung“ fehlt: true, wenn das Gut während einer privaten Nutzung zerstört, gestohlen oder verloren wurde, sonst false.");
@@ -435,7 +436,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
         l.melde("„buchwertVorjahr“ gibt es nur bei linearer Abschreibung von Gütern aus früheren Jahren.");
       }
       const gemischteNutzung = leseGemischtesGeraet(l, jahrVon(eingang.leistungsdatum) >= jahr);
-      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung, abgang: leseAbgang(l, gemischteNutzung), ...eingang };
+      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, kaufAlsKleinunternehmer: l.hat("kaufAlsKleinunternehmer") ? l.jaNein("kaufAlsKleinunternehmer", false) : null, gemischteNutzung, abgang: leseAbgang(l, gemischteNutzung), ...eingang };
     }
     case "umsatzsteuer": {
       const fuer = l.text("fuer");

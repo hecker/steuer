@@ -96,7 +96,7 @@ export const NICHT_UNTERSTUETZT: readonly string[] = [
   "Verpflegungspauschalen, doppelte Haushaltsführung, Wege zur ersten Betriebsstätte",
   "Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige",
   "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
-  "Berichtigung der Vorsteuer beim Verkauf (§ 15a UStG)",
+  "Berichtigung der Vorsteuer beim Verkauf oder nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung (§ 15a UStG)",
   "Privates Gut in den Betrieb einlegen, Nutzungsdauer nachträglich ändern, außergewöhnliche Abnutzung",
   "Sammelposten, degressive AfA, Sonderabschreibung und Investitionsabzugsbetrag (§ 7g EStG)",
   "Gebäude, Grundstücke und andere nicht abnutzbare Güter",
@@ -222,7 +222,8 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
       hinweise.push(`„${b.id}“: Der angefangene Monat des Abgangs (${tagAlsText(datum)}) zählt bei der Abschreibung voll. Amtlich ist das nicht ausdrücklich geregelt (R 7.4 Abs. 8 EStR). Ohne ihn wären es ${alsText(monat)} weniger Abschreibung${imBetrieb(b) ? " und ebenso viel mehr Restbuchwert" : ""}. ${wirkung}`);
     }
     if (b.gemischteNutzung && afa.abgangCent !== 0 && imBetrieb(b) && (b.abgang?.art === "verschrottung" || (b.abgang?.art === "verlust" && !b.abgang.beiPrivaterNutzung))) {
-      hinweise.push(`„${b.id}“: Der Restbuchwert von ${alsText(afa.abgangCent)} ist ganz abgezogen, obwohl du das Gerät auch privat genutzt hast. Für Verkauf und Entnahme ist das so entschieden (H 4.3 und H 4.7 EStH), für die Verschrottung wurde keine ausdrückliche Aussage gefunden. Frag im Zweifel das Finanzamt.`);
+      const strittig = afa.abgangCent - prozent(afa.abgangCent, b.gemischteNutzung.betrieblichProzent);
+      hinweise.push(`„${b.id}“: Der Restbuchwert von ${alsText(afa.abgangCent)} ist ganz abgezogen, obwohl du das Gerät auch privat genutzt hast. Für Verkauf und Entnahme ist das so entschieden (H 4.3 und H 4.7 EStH), für die Verschrottung wurde keine ausdrückliche Aussage gefunden. Strittig ist der private Anteil: ${alsText(strittig)} (${100 - b.gemischteNutzung.betrieblichProzent} %). Frag im Zweifel das Finanzamt.`);
     }
   };
 

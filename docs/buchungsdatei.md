@@ -198,10 +198,26 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | `abschreibung` | `gwg`: bis 800 € netto und allein nutzbar, sofort abziehbar. `digital-1-jahr`: Computer und Software, sofort abziehbar. `linear`: über mehrere Jahre. |
 | `nutzungsdauerJahre` | Pflicht bei `linear`. Bei `gwg` nur für Geräte mit `umsatzsteuer`: `ganz` ab 500 € netto. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
 | `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis |
+| `kaufAlsKleinunternehmer` | nur bei Käufen aus früheren Jahren: Warst du damals Kleinunternehmer? `true` oder `false`. Ohne Angabe rechnet das Programm mit dem Stand von heute und sagt das. Mit `abgang` ist die Angabe Pflicht, wenn das Ergebnis davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 | `gemischteNutzung` | nur bei Geräten, die du auch privat nutzt, siehe unten |
 | `abgang` | nur wenn du das Gut verkauft, privat übernommen, verschrottet oder verloren hast |
 
 `leistungsdatum` ist der Tag, an dem du das Gerät bekommen hast.
+
+Bei Anzeichen für ein Fahrzeug, ein Gebäude oder Raten steht eine Frage bei der Buchung. Sie ändert nichts am Ergebnis. Trifft sie zu, ist der Fall nicht unterstützt.
+
+### Kleinunternehmer geworden oder nicht mehr
+
+Der Stand beim Kauf und der Stand heute zählen getrennt. Beim Kauf gilt der Tag der Lieferung, bei Vorauszahlung der Tag der Zahlung.
+
+| Beim Kauf | Heute | Kosten | Verkauf | Entnahme |
+| --- | --- | --- | --- | --- |
+| Kleinunternehmer | normale Besteuerung | mit Umsatzsteuer | mit Umsatzsteuer | ohne Umsatzsteuer |
+| normale Besteuerung | Kleinunternehmer | ohne Umsatzsteuer | ohne Umsatzsteuer | ohne Umsatzsteuer |
+
+Standen beim Kauf mehr als 1.000 € Umsatzsteuer auf der Rechnung, kann nach dem Wechsel ein Teil der Vorsteuer zu berichtigen sein, meist fünf Jahre lang ([§ 15a UStG](https://www.gesetze-im-internet.de/ustg_1980/__15a.html), [§ 44 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__44.html)). Das rechnet das Programm nicht. Beim Verkauf bricht es dann ab, bei der Entnahme nur, wenn du früher Vorsteuer abgezogen hast. Sonst weist es darauf hin.
+
+Hast du vor dem Wechsel verkauft und das Geld erst danach bekommen, zählt für die Umsatzsteuer der Tag des Verkaufs. Trag den Steuerfall von damals ein.
 
 ## Verkauft, entnommen, kaputt: `abgang`
 
@@ -222,16 +238,16 @@ Die Buchung des Kaufs bleibt, wie sie ist. `abgang` kommt dazu:
 | `netto`, `steuer` oder `brutto` | Verkauf: der ganze Preis. Bei Geräten mit `umsatzsteuer`: `anteilig` nur `brutto`, das Programm teilt. |
 | `zahlungsdatum` | Verkauf: Tag, an dem das Geld kam, oder `null` |
 | `rechnungsdatum` | Verkauf: nur bei `eu-lieferung` nötig |
-| `keineVorsteuerWeil` | Verkauf: Nur wenn das Programm danach fragt. `rechnung`: Die Kaufrechnung reichte nicht. `andere-gruende`: z. B. steuerfreie Umsätze. Dann bricht es ab (§ 15a UStG). |
+| `keineVorsteuerWeil` | Verkauf und Entnahme bei `vorsteuerabzug`: `false`, nur wenn das Programm danach fragt. `rechnung`: Die Kaufrechnung reichte nicht. `andere-gruende`: z. B. steuerfreie Umsätze. Beim Verkauf bricht es dann ab (§ 15a UStG). Warst du beim Kauf Kleinunternehmer, passt stattdessen `kaufAlsKleinunternehmer`: `true`. |
 | `teilwert` | Entnahme: Was ist das Gut an diesem Tag für den Betrieb wert? Durftest du beim Kauf Vorsteuer abziehen, ohne Umsatzsteuer. |
-| `einkaufspreis` | Entnahme: Was würde ein gleiches, gleich altes Gut an diesem Tag im Einkauf kosten, ohne Umsatzsteuer? Nur nötig, wenn du beim Kauf Vorsteuer abziehen durftest. |
+| `einkaufspreis` | Entnahme: Was würde ein gleiches, gleich altes Gut an diesem Tag im Einkauf kosten, mit Nebenkosten wie Versand, ohne Umsatzsteuer? Nur nötig, wenn du beim Kauf Vorsteuer abziehen durftest. |
 | `beiPrivaterNutzung` | Verlust: `true`, wenn es während einer privaten Nutzung passiert ist |
 
 Was das Programm daraus macht:
 
 - **Abschreibung** bis zum Monat des Abgangs, dieser zählt voll. Der Rest ist der Restbuchwert und eine Ausgabe (Kennzahl 135). Bei `gwg` und `digital-1-jahr` gibt es keinen.
 - **Verkauf:** Der Preis ist Einnahme, wenn das Geld kommt (Kennzahl 102). Bei auch privat genutzten Geräten des Betriebs zählt er ganz.
-- **Entnahme:** Der Teilwert ist Einnahme. Durftest du beim Kauf Vorsteuer abziehen, fällt Umsatzsteuer auf den heutigen Einkaufspreis an.
+- **Entnahme:** Der Teilwert ist Einnahme. Durftest du beim Kauf Vorsteuer abziehen, fällt Umsatzsteuer auf den heutigen Einkaufspreis an. Reichte nur die Rechnung nicht, ist das amtlich nicht geklärt. Das Programm rechnet ohne Umsatzsteuer und nennt den möglichen Betrag.
 - **Verlust bei privater Nutzung:** Der Restbuchwert mindert den Gewinn nicht.
 - **Privates Gerät** (`einkommensteuer`: `privat`): Preis und Restbuchwert zählen nicht, Umsatzsteuer schon.
 - **Geld auf dem Privatkonto:** Buch den Betrag zusätzlich als `privatentnahme`. Bei privaten Geräten nennt `euer` den Betrag.

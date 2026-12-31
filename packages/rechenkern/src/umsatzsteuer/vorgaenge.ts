@@ -58,7 +58,8 @@ function leistungOderVorauszahlung(b: { leistungsdatum: Tag; zahlungsdatum: Tag 
 type Umsatz = Pick<Einnahme, "id" | "netto" | "steuerfall" | "rechnungsdatum" | "leistungsdatum" | "zahlungsdatum" | "korrektur" | "rechnungBezahlt">;
 
 function ausEinnahme(firma: Firma, b: Umsatz): Vorgang[] {
-  const nachZahlung = firma.umsatzsteuer === "ist" && (b.steuerfall === "regel-19" || b.steuerfall === "regel-7");
+  // Kleinunternehmer haben steuerpflichtige Umsätze nur aus der Zeit davor. Fällig sind sie höchstens noch bei Zahlung (UStAE 19.7).
+  const nachZahlung = firma.umsatzsteuer !== "soll" && (b.steuerfall === "regel-19" || b.steuerfall === "regel-7");
   const eintrag = (kennzahl: string, datum: Tag | null): Vorgang[] => [{ id: b.id, kennzahl, betrag: b.netto, ...(b.korrektur && (!nachZahlung || b.rechnungBezahlt) ? korrekturtag(b) : { datum }) }];
   const entstehung = nachZahlung ? b.zahlungsdatum : leistungOderVorauszahlung(b);
   switch (b.steuerfall) {

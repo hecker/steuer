@@ -171,6 +171,8 @@ export interface Entnahme {
   teilwert: Cent | null;
   /** heutiger Einkaufspreis ohne Umsatzsteuer (§ 10 Abs. 4 Satz 1 Nr. 1 UStG) */
   einkaufspreis: Cent | null;
+  /** wie beim Verkauf: Nur der Grund entscheidet, ob Umsatzsteuer anfallen kann (§ 3 Abs. 1b Satz 2 UStG). */
+  keineVorsteuerWeil: (typeof KEINE_VORSTEUER_WEIL)[number] | null;
 }
 
 export type Abgang =
@@ -186,6 +188,8 @@ export interface Anlage extends Eingang {
   abschreibung: Abschreibung;
   nutzungsdauerJahre: number | null;
   buchwertVorjahr: Cent | null;
+  /** Stand beim Kauf, wenn er in einem früheren Jahr liegt. null: nicht angegeben */
+  kaufAlsKleinunternehmer: boolean | null;
   gemischteNutzung: GemischtesGeraet | null;
   abgang: Abgang | null;
 }

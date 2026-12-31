@@ -44,7 +44,7 @@ Nur der betriebliche Teil zählt, bei den Kosten und bei der Vorsteuer. Telefon 
 
 ## Später verkaufen oder privat übernehmen
 
-Gehört das Gerät in der Einkommensteuer zum Betrieb, ist der ganze Verkaufspreis eine Einnahme, auch wenn du es privat mitgenutzt hast: Zeile 19 (Kennzahl 102) ([H 4.7 EStH](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/h-4-7.html)). Übernimmst du es privat, zählt dort sein Wert an diesem Tag. Was noch nicht abgeschrieben ist, ziehst du ab: Zeile 39 (Kennzahl 135). Durftest du beim Kauf Vorsteuer abziehen, fällt meist Umsatzsteuer an, auch bei der Übernahme.
+Gehört das Gerät in der Einkommensteuer zum Betrieb, ist der ganze Verkaufspreis eine Einnahme, auch wenn du es privat mitgenutzt hast: Zeile 19 (Kennzahl 102) ([H 4.7 EStH](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/h-4-7.html)). Übernimmst du es privat, zählt dort sein Wert an diesem Tag. Was noch nicht abgeschrieben ist, ziehst du ab: Zeile 39 (Kennzahl 135). Durftest du beim Kauf Vorsteuer abziehen, fällt meist Umsatzsteuer an, auch bei der Übernahme. Warst du beim Kauf Kleinunternehmer und bist es heute nicht mehr oder umgekehrt, gelten eigene Regeln.
 
 ## Woher kommt der Prozentsatz?
 
