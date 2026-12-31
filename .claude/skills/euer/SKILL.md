@@ -5,4 +5,4 @@ description: Einnahmenüberschussrechnung (Anlage EÜR mit Anlage AVEÜR) für 2
 
 Lies jetzt `.agents/skills/euer/SKILL.md` im Wurzelordner dieses Repos vollständig und folge der Anleitung dort.
 
-<!-- Erzeugt mit "npm run skills". Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->

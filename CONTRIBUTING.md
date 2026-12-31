@@ -18,14 +18,14 @@ Fragen zu deinem eigenen Steuerfall können wir nicht beantworten. Das hier ist 
 
 1. Bei größeren Änderungen zuerst ein Issue öffnen. Das erspart dir vergebliche Arbeit.
 2. Repo forken, eigenen Branch anlegen.
-3. Einrichten, du brauchst Node.js ab Version 22.18:
+3. Einrichten, du brauchst Node.js ab Version 22.18 und pnpm (einmalig mit `npx get-pnpm`, danach ein neues Terminal öffnen):
 
    ```sh
-   npm ci
-   npm run check
+   pnpm install
+   pnpm check
    ```
 
-4. Ändern, `npm run check` noch einmal ausführen. Es prüft Typen, Tests, Skills, Wissensseiten, Links und ob versehentlich echte Daten dabei sind.
+4. Ändern, `pnpm check` noch einmal ausführen. Es prüft Typen, Tests, Skills, Wissensseiten, Links und ob versehentlich echte Daten dabei sind.
 5. Pull Request öffnen und die Vorlage ausfüllen.
 
 Gemergt wird nur von `@hecker`. Das kann ein paar Tage dauern.
@@ -33,7 +33,7 @@ Gemergt wird nur von `@hecker`. Das kann ein paar Tage dauern.
 ## Was ein guter Pull Request braucht
 
 - **Klein und nur ein Thema.** Mehrere kleine sind besser als ein großer.
-- **Eine amtliche Quelle für jede Steuerregel:** Gesetz, Schreiben des Bundesfinanzministeriums, amtlicher Vordruck oder amtliches Handbuch. Blogs und Antworten einer KI reichen nicht. Trag Adresse, Fundstelle und Prüfdatum in [`packages/rechenkern/wissen`](packages/rechenkern/wissen/README.md) ein. Unsicheres als offen kennzeichnen. Danach `npm run wissen` ausführen, das erneuert die Seiten in `docs/steuerwissen`.
+- **Eine amtliche Quelle für jede Steuerregel:** Gesetz, Schreiben des Bundesfinanzministeriums, amtlicher Vordruck oder amtliches Handbuch. Blogs und Antworten einer KI reichen nicht. Trag Adresse, Fundstelle und Prüfdatum in [`packages/rechenkern/wissen`](packages/rechenkern/wissen/README.md) ein. Unsicheres als offen kennzeichnen. Danach `pnpm wissen` ausführen, das erneuert die Seiten in `docs/steuerwissen`.
 - **Einen Test für jede Rechenregel,** mit von Hand gerechnetem Ergebnis und Rechenweg im Kommentar.
 - **Einen klaren Abbruch,** wenn ein Fall nicht unterstützt ist. Lieber kein Ergebnis als ein falsches.
 - **Einfache deutsche Texte,** für Leute ohne Steuerwissen.
@@ -43,7 +43,7 @@ Beiträge mit KI sind willkommen. Du bist aber dafür verantwortlich: Lies alles
 
 ## Skills
 
-Skills werden nur in `.agents/skills` geändert. Danach `npm run skills` ausführen, das erneuert die Verweise in `.claude/skills`. Ein neuer Skill kommt zusätzlich in die Tabelle in `AGENTS.md`.
+Skills werden nur in `.agents/skills` geändert. Danach `pnpm skills` ausführen, das erneuert die Verweise in `.claude/skills`. Ein neuer Skill kommt zusätzlich in die Tabelle in `AGENTS.md`.
 
 Ein Skill nennt keine Werkzeuge eines einzelnen KI-Anbieters. Alles läuft über die Befehle dieses Projekts und normale Dateien.
 

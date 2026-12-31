@@ -18,12 +18,12 @@ Bei Voranmeldung und EÜR bekommst du jede Zahl mit Zeile und Kennzahl des amtli
 
 ## Installation
 
-Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-scm.com) und einen KI-Agenten auf deinem Rechner.
+Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-scm.com), [pnpm](https://pnpm.io/installation) und einen KI-Agenten auf deinem Rechner. pnpm richtet das Programm ein: Fehlt es, gib einmal `npx get-pnpm` im Terminal ein und öffne danach ein neues Fenster.
 
 ```sh
 git clone https://github.com/hecker/steuern.git
 cd steuern
-npm ci
+pnpm install
 ```
 
 ## Schnellstart mit der Beispielfirma
@@ -31,10 +31,10 @@ npm ci
 Alle Zahlen darin sind erfunden.
 
 ```sh
-npm run -s steuern -- pruefen beispiel/atelier-2025.json
-npm run -s steuern -- ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
-npm run -s steuern -- euer beispiel/atelier-2025.json
-npm run -s steuern -- holding beispiel/holding-2026.json
+pnpm steuern pruefen beispiel/atelier-2025.json
+pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
+pnpm steuern euer beispiel/atelier-2025.json
+pnpm steuern holding beispiel/holding-2026.json
 ```
 
 Die Voranmeldung ergibt 114,50 €, die EÜR einen Gewinn von 14.979,34 €, die Holding einen Jahresüberschuss von 80.528,37 €. Der Rechenweg steht in [`beispiel/`](beispiel/README.md).

@@ -6,7 +6,7 @@ steuerjahr: 2025
 geprueft: 2026-12-31
 ---
 
-<!-- Erzeugt mit "npm run wissen" aus packages/rechenkern/wissen/seiten/umsatzsteuer-voranmeldung-frist.md. Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/wissen/seiten/umsatzsteuer-voranmeldung-frist.md. Nicht von Hand ändern. -->
 
 # Bis wann muss ich die Umsatzsteuer-Voranmeldung 2025 abgeben?
 

@@ -5,9 +5,9 @@ Eine JSON-Datei je Gesellschaft und Kalenderjahr, für GmbH und UG mit **einem**
 Du beschreibst, **was passiert ist**. Die doppelte Buchführung macht das Programm daraus.
 
 ```sh
-npm run -s steuern -- holding <datei>                 # zum Lesen
-npm run -s steuern -- holding <datei> --json          # zur Weiterverarbeitung
-npm run -s steuern -- holding <datei> --saldenliste   # Konten für ein E-Bilanz-Programm
+pnpm steuern holding <datei>                 # zum Lesen
+pnpm steuern holding <datei> --json          # zur Weiterverarbeitung
+pnpm steuern holding <datei> --saldenliste   # Konten für ein E-Bilanz-Programm
 ```
 
 ## Grundregeln

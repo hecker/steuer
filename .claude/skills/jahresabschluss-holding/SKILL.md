@@ -5,4 +5,4 @@ description: Jahresabschluss kleine Holding für 2025 oder 2026 vorbereiten, fü
 
 Lies jetzt `.agents/skills/jahresabschluss-holding/SKILL.md` im Wurzelordner dieses Repos vollständig und folge der Anleitung dort.
 
-<!-- Erzeugt mit "npm run skills". Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->

@@ -22,7 +22,7 @@ test("AGENTS.md nennt jeden Skill", () => {
 });
 
 test("Wissensseiten und llms.txt sind aktuell", () => {
-  assert.deepEqual(abweichungen(wurzel), [], "Bitte „npm run wissen“ ausführen.");
+  assert.deepEqual(abweichungen(wurzel), [], "Bitte „pnpm wissen“ ausführen.");
   for (const [pfad, inhalt] of erzeuge(wurzel)) assert.doesNotMatch(inhalt, /\{\{|undefined|NaN/, pfad);
 });
 

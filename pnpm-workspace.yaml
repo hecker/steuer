@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+
+# Schutz vor manipulierten Paketen, solche fallen meist nach Stunden auf: Neue Versionen erst nach einem Tag (in Minuten).
+minimumReleaseAge: 1440
+# Keine Version, deren Herkunft schlechter belegt ist als bei früheren. Nach 30 Tagen gilt eine Version als bewährt.
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200
+# Installationsskripte laufen nur für Pakete, die hier auf true stehen. Unbekannte brechen die Installation ab.
+allowBuilds: {}

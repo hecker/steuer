@@ -1,4 +1,4 @@
-<!-- Erzeugt mit "npm run wissen". Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen". Nicht von Hand ändern. -->
 
 # Steuerwissen für Selbstständige und kleine Firmen
 

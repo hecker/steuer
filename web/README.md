@@ -1,18 +1,18 @@
 # Website steuern.dev
 
-Statische Seite mit Astro. Das einzige Skript bewegt die Figur auf der Startseite, ohne JavaScript bleibt ihr Ruhebild stehen. Eigenes `package.json` und Lockfile, unabhängig vom Rest des Repos.
+Statische Seite mit Astro. Das einzige Skript bewegt die Figur auf der Startseite, ohne JavaScript bleibt ihr Ruhebild stehen. Eigenes `package.json`, eigener pnpm-Arbeitsbereich und eigenes Lockfile, damit niemand für das Rechenprogramm die Pakete der Website installieren muss.
 
 ```sh
 cd web
-npm ci
-npm run dev     # Entwicklung
-npm run check   # Typprüfung
-npm run build   # Ausgabe in dist/
+pnpm install
+pnpm dev      # Entwicklung
+pnpm check    # Typprüfung
+pnpm build    # Ausgabe in dist/
 ```
 
 - **GitHub-Links:** `githubSichtbar` in `src/config.ts` blendet alle Verweise auf den Quellcode ein oder aus.
 - **Fristen:** stehen in `src/lib/fristen.ts`. Wochenenden und bundesweite Feiertage werden dort verrechnet. Für ein neues Jahr Termine, Feiertage und Gesetzestexte neu prüfen.
 - **Ratgeber:** je eine Datei in `src/content/ratgeber/`, Felder in `src/content.config.ts`. Nach einer inhaltlichen Änderung `geaendert` setzen, `geprueft` nur nach erneutem Lesen aller Quellen. Beispielzahlen mit dem Rechenkern nachrechnen.
 - **Suche und KI:** `src/lib/seiten.ts` enthält Titel, Beschreibungen und Änderungsdaten der festen Seiten. Daraus und aus den Ratgebern entstehen beim Bauen `sitemap.xml`, `llms.txt`, die strukturierten Daten und die Vorschaubilder (`src/pages/vorschau/`). Strukturierte Daten nur für Angaben, die auch sichtbar auf der Seite stehen.
-- **Hosting:** Cloudflare Workers mit statischen Dateien (`wrangler.jsonc`), nur von Hand nach `npm run build`. `npx wrangler deploy` stellt die Seite unter steuern.dev live, eine Vorschau geht nur mit `npx wrangler deploy --env vorschau --name <name>`. Das Cloudflare-Konto steht nicht im Repo: Vor dem Deploy die Umgebungsvariable `CLOUDFLARE_ACCOUNT_ID` setzen, die ID zeigt `npx wrangler whoami`. Auf `workers.dev` sendet `public/_headers` immer `noindex`. Die `Content-Security-Policy` dort lässt nur eigene Dateien zu.
+- **Hosting:** Cloudflare Workers mit statischen Dateien (`wrangler.jsonc`), nur von Hand nach `pnpm build`. `pnpm wrangler deploy` stellt die Seite unter steuern.dev live, eine Vorschau geht nur mit `pnpm wrangler deploy --env vorschau --name <name>`. Das Cloudflare-Konto steht nicht im Repo: Vor dem Deploy die Umgebungsvariable `CLOUDFLARE_ACCOUNT_ID` setzen, die ID zeigt `pnpm wrangler whoami`. Auf `workers.dev` sendet `public/_headers` immer `noindex`. Die `Content-Security-Policy` dort lässt nur eigene Dateien zu.
 - **Figur:** der Bierdeckel mit Krug in `src/lib/bierdeckel.ts`, gezeichnet mit dem Kern von [Hairline](https://github.com/lucasmarkes/hairline) (MIT), siehe `src/hairline/`.

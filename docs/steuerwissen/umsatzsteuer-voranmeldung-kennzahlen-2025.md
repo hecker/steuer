@@ -6,7 +6,7 @@ steuerjahr: 2025
 geprueft: 2026-12-31
 ---
 
-<!-- Erzeugt mit "npm run wissen" aus packages/rechenkern/wissen/seiten/umsatzsteuer-voranmeldung-kennzahlen.md. Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/wissen/seiten/umsatzsteuer-voranmeldung-kennzahlen.md. Nicht von Hand ändern. -->
 
 # Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2025?
 

@@ -3,7 +3,7 @@
 Für kleine Holdings: GmbH oder UG mit einem Gesellschafter, ohne Angestellte, mit Beteiligungen an Start-ups. Der Rechenkern bereitet dafür Jahresabschluss, Körperschaftsteuer und Gewerbesteuer vor:
 
 ```sh
-npm run -s steuern -- holding beispiel/holding-2026.json
+pnpm steuern holding beispiel/holding-2026.json
 ```
 
 Das Format der Datei steht in [docs/holdingdatei.md](../docs/holdingdatei.md). Noch hat keine Steuerberatung die Ergebnisse gegengelesen.

@@ -6,7 +6,7 @@ steuerjahr: 2026
 geprueft: 2026-12-31
 ---
 
-<!-- Erzeugt mit "npm run wissen" aus packages/rechenkern/wissen/seiten/kleinunternehmer-grenze.md. Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/wissen/seiten/kleinunternehmer-grenze.md. Nicht von Hand ändern. -->
 
 # Wie hoch ist die Kleinunternehmer-Grenze 2026?
 

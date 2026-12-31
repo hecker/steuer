@@ -17,7 +17,7 @@ function verweis(name: string, skill: string): string {
   if (!kopf || !new RegExp(`^name: ${name}$`, "m").test(kopf) || !/^description: \S/m.test(kopf)) {
     throw new Error(`${QUELLE}/${name}/SKILL.md: Der Kopf braucht „name: ${name}“ und „description“.`);
   }
-  return `---\n${kopf}\n---\n\nLies jetzt \`${QUELLE}/${name}/SKILL.md\` im Wurzelordner dieses Repos vollständig und folge der Anleitung dort.\n\n<!-- Erzeugt mit "npm run skills". Nicht von Hand ändern. -->\n`;
+  return `---\n${kopf}\n---\n\nLies jetzt \`${QUELLE}/${name}/SKILL.md\` im Wurzelordner dieses Repos vollständig und folge der Anleitung dort.\n\n<!-- Erzeugt mit "pnpm skills". Nicht von Hand ändern. -->\n`;
 }
 
 /** Gibt die Abweichungen zurück. Ohne `nurPruefen` werden fehlende und veraltete Verweise geschrieben. */
@@ -30,7 +30,7 @@ export function skills(wurzel: string, nurPruefen: boolean): string[] {
     const soll = verweis(name, lies(join(wurzel, QUELLE, name, "SKILL.md")));
     const ziel = join(wurzel, ZIEL, name, "SKILL.md");
     if (existsSync(ziel) && lies(ziel) === soll) continue;
-    if (nurPruefen) meldungen.push(`${ZIEL}/${name}/SKILL.md ist veraltet oder fehlt. Bitte „npm run skills“ ausführen.`);
+    if (nurPruefen) meldungen.push(`${ZIEL}/${name}/SKILL.md ist veraltet oder fehlt. Bitte „pnpm skills“ ausführen.`);
     else {
       mkdirSync(join(wurzel, ZIEL, name), { recursive: true });
       writeFileSync(ziel, soll);

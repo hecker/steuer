@@ -6,7 +6,7 @@ steuerjahr: 2025
 geprueft: 2026-12-31
 ---
 
-<!-- Erzeugt mit "npm run wissen" aus packages/rechenkern/wissen/seiten/computer-software-abschreibung.md. Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/wissen/seiten/computer-software-abschreibung.md. Nicht von Hand ändern. -->
 
 # Computer und Software 2025 sofort abschreiben: Geht das?
 
