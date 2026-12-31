@@ -5,7 +5,8 @@
 import { inflateSync } from "node:zlib";
 import { SteuernFehler } from "@steuern/rechenkern";
 
-export const PDF_GRENZEN = { bytes: 50_000_000, entpackt: 60_000_000, tiefe: 40, objekte: 500_000, abschnitte: 200, anhaenge: 200 } as const;
+/** `entpackt`, `gelesen`, `werte` und `sekunden` gelten für die ganze Datei zusammen, nicht je Objekt. Rechnungen brauchen einen Bruchteil davon. */
+export const PDF_GRENZEN = { bytes: 50_000_000, entpackt: 60_000_000, gelesen: 30_000_000, werte: 300_000, sekunden: 20, tiefe: 40, objekte: 500_000, abschnitte: 200, anhaenge: 200 } as const;
 
 /** Namen nach ZUGFeRD und Factur-X */
 const RECHNUNGSNAMEN = /^(factur-x|xrechnung|zugferd-invoice)\.xml$/i;
@@ -34,24 +35,50 @@ type Wert = null | boolean | number | Buffer | Name | Verweis | Strom | Verzeich
 const LEER = new Set([0, 9, 10, 12, 13, 32]);
 const TRENNER = new Set([...Buffer.from("()<>[]{}/%")]);
 
+/** Zählt den Aufwand für die ganze Datei. Viele kleine oder immer wieder dieselben Teile zählen so viel wie ein großer. */
+class Aufwand {
+  #gelesen = 0;
+  #werte = 0;
+  #entpackt = 0;
+  readonly #ende = performance.now() + PDF_GRENZEN.sekunden * 1000;
+
+  lies(bytes: number): void {
+    this.#gelesen += bytes;
+    if (this.#gelesen > PDF_GRENZEN.gelesen) throw unsicher("Sie ist zu aufwendig zu lesen.");
+  }
+  wert(): void {
+    if (++this.#werte > PDF_GRENZEN.werte) throw unsicher("Sie enthält zu viele Teile.");
+    if (performance.now() > this.#ende) throw unsicher("Das Lesen dauert zu lange.");
+  }
+  get rest(): number { return PDF_GRENZEN.entpackt - this.#entpackt; }
+  entpacke(bytes: number): void {
+    this.#entpackt += bytes;
+    if (this.rest < 0) throw unsicher("Entpackt ist sie zu groß.");
+  }
+}
+
 /** Liest einzelne Werte ab einer Stelle */
 class Zeiger {
   readonly b: Buffer;
   i: number;
-  constructor(b: Buffer, i: number) { this.b = b; this.i = i; }
+  readonly aufwand: Aufwand;
+  constructor(b: Buffer, i: number, aufwand: Aufwand) { this.b = b; this.i = i; this.aufwand = aufwand; }
 
   leer(): void {
+    const start = this.i;
     for (; this.i < this.b.length; this.i++) {
       const c = this.b[this.i] ?? 0;
       if (c === 0x25) while (this.i < this.b.length && this.b[this.i] !== 10 && this.b[this.i] !== 13) this.i++;
-      else if (!LEER.has(c)) return;
+      else if (!LEER.has(c)) break;
     }
+    this.aufwand.lies(this.i - start);
   }
 
   wort(): string {
     this.leer();
     const start = this.i;
     while (this.i < this.b.length && this.i - start < 200 && !LEER.has(this.b[this.i] ?? 0) && !TRENNER.has(this.b[this.i] ?? 0)) this.i++;
+    this.aufwand.lies(this.i - start);
     return this.b.toString("latin1", start, this.i);
   }
 
@@ -70,6 +97,7 @@ class Zeiger {
 
   wert(tiefe = 0): Wert {
     if (tiefe > PDF_GRENZEN.tiefe) throw unsicher("Sie ist zu tief verschachtelt.");
+    this.aufwand.wert();
     this.leer();
     if (this.i >= this.b.length) throw kaputt();
     if (this.steht("<<")) {
@@ -89,11 +117,13 @@ class Zeiger {
     if (this.steht("/")) {
       const start = this.i;
       while (this.i < this.b.length && !LEER.has(this.b[this.i] ?? 0) && !TRENNER.has(this.b[this.i] ?? 0)) this.i++;
+      this.aufwand.lies(this.i - start);
       return new Name(this.b.toString("latin1", start, this.i).replace(/#([0-9a-fA-F]{2})/g, (_, h: string) => String.fromCharCode(Number.parseInt(h, 16))));
     }
     if (this.steht("(")) return this.#text();
     if (this.steht("<")) {
       const ende = this.b.indexOf(0x3e, this.i);
+      this.aufwand.lies(Math.max(ende - this.i, 0));
       const hex = ende < 0 ? "" : this.b.toString("latin1", this.i, ende).replace(/\s/g, "");
       if (ende < 0 || !/^[0-9a-fA-F]*$/.test(hex)) throw kaputt();
       this.i = ende + 1;
@@ -113,19 +143,28 @@ class Zeiger {
   }
 
   #text(): Buffer {
-    const aus: number[] = [];
-    for (let klammern = 1; ;) {
-      const c = this.b[this.i++];
+    const start = this.i;
+    for (let klammern = 1; klammern > 0; this.i++) {
+      const c = this.b[this.i];
       if (c === undefined) throw kaputt();
-      if (c === 0x28) klammern++;
-      if (c === 0x29 && --klammern === 0) return Buffer.from(aus);
-      if (c !== 0x5c) { aus.push(c); continue; }
-      const oktal = /^[0-7]{1,3}/.exec(this.b.toString("latin1", this.i, this.i + 3))?.[0];
-      if (oktal) { aus.push(Number.parseInt(oktal, 8) & 0xff); this.i += oktal.length; continue; }
-      const f = this.b[this.i++] ?? 0;
-      if (f === 13 && this.b[this.i] === 10) this.i++;
-      if (f !== 10 && f !== 13) aus.push(({ n: 10, r: 13, t: 9, b: 8, f: 12 } as Record<string, number>)[String.fromCharCode(f)] ?? f);
+      if (c === 0x5c) this.i++;
+      else if (c === 0x28) klammern++;
+      else if (c === 0x29) klammern--;
     }
+    const roh = this.b.subarray(start, this.i - 1);
+    this.aufwand.lies(roh.length);
+    const aus = Buffer.alloc(roh.length);
+    let n = 0;
+    for (let i = 0; i < roh.length; i++) {
+      const c = roh[i] ?? 0;
+      if (c !== 0x5c) { aus[n++] = c; continue; }
+      const oktal = /^[0-7]{1,3}/.exec(roh.toString("latin1", i + 1, i + 4))?.[0];
+      if (oktal) { aus[n++] = Number.parseInt(oktal, 8) & 0xff; i += oktal.length; continue; }
+      const f = roh[++i] ?? 0;
+      if (f === 13 && roh[i + 1] === 10) i++;
+      if (f !== 10 && f !== 13) aus[n++] = ({ n: 10, r: 13, t: 9, b: 8, f: 12 } as Record<string, number>)[String.fromCharCode(f)] ?? f;
+    }
+    return aus.subarray(0, n);
   }
 }
 
@@ -135,16 +174,21 @@ class Pdf {
   readonly #b: Buffer;
   readonly #tabelle = new Map<number, Eintrag>();
   readonly #offen = new Set<number>();
-  readonly #stroeme = new Map<number, Map<number, Wert>>();
-  #entpackt = 0;
+  /** Entpackte Objektströme mit der Stelle jedes Objekts darin */
+  readonly #stroeme = new Map<number, { daten: Buffer; stellen: Map<number, number> }>();
+  readonly #aufwand = new Aufwand();
   readonly kopf: Verzeichnis = new Map();
 
   constructor(b: Buffer) {
     this.#b = b;
     const ende = b.lastIndexOf("startxref");
     if (ende < 0) throw kaputt();
-    this.#leseTabellen(new Zeiger(b, ende + 9).ganzzahl());
+    this.#leseTabellen(this.#zeiger(b, ende + 9).ganzzahl());
     if (this.kopf.has("Encrypt")) throw unsicher("Sie ist verschlüsselt oder mit Rechten geschützt.");
+  }
+
+  #zeiger(b: Buffer, stelle: number): Zeiger {
+    return new Zeiger(b, stelle, this.#aufwand);
   }
 
   /** Neueste Tabelle zuerst: Was schon da ist, gilt. */
@@ -154,7 +198,7 @@ class Pdf {
     for (let stelle = stapel.pop(); stelle !== undefined; stelle = stapel.pop()) {
       if (gesehen.has(stelle) || gesehen.size >= PDF_GRENZEN.abschnitte || stelle >= this.#b.length) throw kaputt();
       gesehen.add(stelle);
-      const z = new Zeiger(this.#b, stelle);
+      const z = this.#zeiger(this.#b, stelle);
       const kopf = z.steht("xref") ? this.#alteTabelle(z) : this.#tabellenstrom(stelle);
       for (const [k, v] of kopf) if (!this.kopf.has(k)) this.kopf.set(k, v);
       const [vorher, strom] = [kopf.get("Prev"), kopf.get("XRefStm")];
@@ -214,7 +258,7 @@ class Pdf {
   }
 
   #objektAn(stelle: number, erwartet: { nummer: number; generation: number } | null): Wert {
-    const z = new Zeiger(this.#b, stelle);
+    const z = this.#zeiger(this.#b, stelle);
     const [nummer, generation] = [z.ganzzahl(), z.ganzzahl()];
     if (!z.steht("obj") || (erwartet && (erwartet.nummer !== nummer || erwartet.generation !== generation))) throw kaputt();
     const wert = z.wert();
@@ -225,7 +269,7 @@ class Pdf {
     if (wert.has("F")) throw unsicher("Sie verweist auf eine andere Datei. Aus Sicherheitsgründen wird nichts nachgeladen.");
     const laenge = this.wert(wert.get("Length"));
     if (typeof laenge !== "number" || !Number.isInteger(laenge) || laenge < 0 || start + laenge > this.#b.length) throw kaputt();
-    if (!new Zeiger(this.#b, start + laenge).steht("endstream")) throw kaputt();
+    if (!this.#zeiger(this.#b, start + laenge).steht("endstream")) throw kaputt();
     return new Strom(wert, this.#b.subarray(start, start + laenge));
   }
 
@@ -235,6 +279,7 @@ class Pdf {
     const e = this.#tabelle.get(w.nummer);
     if (!e || e.art === "frei") return null;
     if (this.#offen.has(w.nummer)) throw kaputt();
+    if (this.#offen.size >= PDF_GRENZEN.tiefe) throw unsicher("Sie ist zu tief verschachtelt.");
     this.#offen.add(w.nummer);
     try {
       return this.wert(e.art === "stelle" ? this.#objektAn(e.stelle, w) : this.#ausStrom(e.strom, w.nummer));
@@ -243,6 +288,7 @@ class Pdf {
     }
   }
 
+  /** Liest nur das gesuchte Objekt, nicht den ganzen Objektstrom. */
   #ausStrom(strom: number, nummer: number): Wert {
     let inhalt = this.#stroeme.get(strom);
     if (!inhalt) {
@@ -252,13 +298,15 @@ class Pdf {
       const [anzahl, erstes] = [this.wert(s.kopf.get("N")), this.wert(s.kopf.get("First"))];
       if (typeof anzahl !== "number" || typeof erstes !== "number" || anzahl > PDF_GRENZEN.objekte) throw kaputt();
       const daten = this.entpacke(s);
-      const z = new Zeiger(daten, 0);
-      const stellen = Array.from({ length: anzahl }, () => [z.ganzzahl(), z.ganzzahl()] as const);
-      inhalt = new Map(stellen.map(([n, stelle]) => [n, new Zeiger(daten, erstes + stelle).wert()]));
+      const z = this.#zeiger(daten, 0);
+      const stellen = new Map<number, number>();
+      for (let n = 0; n < anzahl; n++) stellen.set(z.ganzzahl(), erstes + z.ganzzahl());
+      inhalt = { daten, stellen };
       this.#stroeme.set(strom, inhalt);
     }
-    if (!inhalt.has(nummer)) throw kaputt();
-    return inhalt.get(nummer) ?? null;
+    const stelle = inhalt.stellen.get(nummer);
+    if (stelle === undefined) throw kaputt();
+    return this.#zeiger(inhalt.daten, stelle).wert();
   }
 
   entpacke(s: Strom): Buffer {
@@ -266,17 +314,18 @@ class Pdf {
     const roh = this.wert(s.kopf.get("Filter"));
     if (Array.isArray(roh) && roh.length > 1) throw unsicher("Der Anhang ist mehrfach gepackt.");
     const filter = einzeln(roh);
-    const rest = PDF_GRENZEN.entpackt - this.#entpackt;
     if (filter === null) return s.daten;
     if (!istName(filter, "FlateDecode") && !istName(filter, "Fl")) throw unsicher("Der Anhang ist in einer Art gepackt, die das Programm nicht kennt.");
+    // Auch wer viel liest und wenig auspackt, verbraucht Zeit.
+    this.#aufwand.entpacke(s.daten.length);
     let daten: Buffer;
     try {
-      daten = inflateSync(s.daten, { maxOutputLength: Math.max(rest, 1) });
+      daten = inflateSync(s.daten, { maxOutputLength: Math.max(this.#aufwand.rest, 1) });
     } catch (fehler) {
       if (fehler instanceof RangeError) throw unsicher("Entpackt ist sie zu groß.");
       throw kaputt();
     }
-    this.#entpackt += daten.length;
+    this.#aufwand.entpacke(daten.length);
     const angaben = einzeln(this.wert(s.kopf.get("DecodeParms")));
     return angaben instanceof Map ? this.#ohneVorhersage(daten, angaben) : daten;
   }
@@ -297,13 +346,16 @@ class Pdf {
     const aus = Buffer.alloc(zeilen * breite);
     for (let z = 0; z < zeilen; z++) {
       const filter = daten[z * (breite + 1)] ?? 0;
+      if (filter > 4) throw kaputt();
       for (let i = 0; i < breite; i++) {
         const links = i > 0 ? aus[z * breite + i - 1] ?? 0 : 0;
         const oben = z > 0 ? aus[(z - 1) * breite + i] ?? 0 : 0;
-        const schraeg = i > 0 && z > 0 ? aus[(z - 1) * breite + i - 1] ?? 0 : 0;
-        const [a, b, c] = [Math.abs(oben - schraeg), Math.abs(links - schraeg), Math.abs(links + oben - 2 * schraeg)];
-        const dazu = [0, links, oben, (links + oben) >> 1, a <= b && a <= c ? links : b <= c ? oben : schraeg][filter];
-        if (dazu === undefined) throw kaputt();
+        let dazu = filter === 1 ? links : filter === 2 ? oben : filter === 3 ? (links + oben) >> 1 : 0;
+        if (filter === 4) {
+          const schraeg = i > 0 && z > 0 ? aus[(z - 1) * breite + i - 1] ?? 0 : 0;
+          const [a, b, c] = [Math.abs(oben - schraeg), Math.abs(links - schraeg), Math.abs(links + oben - 2 * schraeg)];
+          dazu = a <= b && a <= c ? links : b <= c ? oben : schraeg;
+        }
         aus[z * breite + i] = ((daten[z * (breite + 1) + 1 + i] ?? 0) + dazu) & 0xff;
       }
     }
@@ -335,7 +387,7 @@ function anhaenge(pdf: Pdf): { name: string; daten: () => Buffer }[] {
   const namen = pdf.wert(katalog.get("Names"));
   if (namen instanceof Map && namen.has("EmbeddedFiles")) baum(namen.get("EmbeddedFiles"), 0);
   const zugeordnet = pdf.wert(katalog.get("AF"));
-  if (Array.isArray(zugeordnet)) dateien.push(...zugeordnet);
+  if (Array.isArray(zugeordnet)) for (const z of zugeordnet) dateien.push(z);
   if (dateien.length > PDF_GRENZEN.anhaenge) throw unsicher("Sie hat zu viele Anhänge.");
   return dateien.flatMap((d) => {
     const angabe = pdf.wert(d);
@@ -355,15 +407,22 @@ function anhaenge(pdf: Pdf): { name: string; daten: () => Buffer }[] {
 
 export const istPdf = (b: Buffer): boolean => b.subarray(0, 1024).includes("%PDF-");
 
-/** Die Rechnungsdaten als Bytes. null: Die PDF ist lesbar, hat aber keine. */
-export function rechnungsdatenAusPdf(b: Buffer): Buffer | null {
+export interface Rechnungsdaten {
+  daten: Buffer;
+  /** Zahl der XML-Anhänge, die nicht die Rechnungsdaten sind. Sie bleiben ungelesen. */
+  weitereXml: number;
+}
+
+/** null: Die PDF ist lesbar, hat aber keine Rechnungsdaten. */
+export function rechnungsdatenAusPdf(b: Buffer): Rechnungsdaten | null {
   if (b.length > PDF_GRENZEN.bytes) throw unsicher("Sie ist zu groß.");
   // Manche Dateien haben Bytes vor dem Anfang. Alle Stellen zählen ab „%PDF-“.
   const alle = anhaenge(new Pdf(b.subarray(b.indexOf("%PDF-"))));
   const benannt = alle.filter((a) => RECHNUNGSNAMEN.test(a.name.trim()));
-  const auswahl = (benannt.length > 0 ? benannt : alle.filter((a) => /\.xml$/i.test(a.name.trim()))).map((a) => a.daten());
-  const [erste] = auswahl;
-  if (!erste) return null;
-  if (auswahl.some((a) => !a.equals(erste))) throw unsicher("Sie enthält mehrere verschiedene Rechnungsdaten. Es ist nicht eindeutig, welche gelten.");
-  return erste;
+  const xml = alle.filter((a) => /\.xml$/i.test(a.name.trim()));
+  const auswahl = (benannt.length > 0 ? benannt : xml).map((a) => a.daten());
+  const [daten] = auswahl;
+  if (!daten) return null;
+  if (auswahl.some((a) => !a.equals(daten))) throw unsicher("Sie enthält mehrere verschiedene Rechnungsdaten. Es ist nicht eindeutig, welche gelten.");
+  return { daten, weitereXml: benannt.length > 0 ? new Set(xml.filter((a) => !benannt.includes(a)).map((a) => a.name)).size : 0 };
 }

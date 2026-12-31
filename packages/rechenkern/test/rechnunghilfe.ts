@@ -1,6 +1,8 @@
 /** Baut erfundene E-Rechnungen in beiden Arten, damit jeder Fall als UBL und als CII geprüft wird. */
+import assert from "node:assert/strict";
+import { type Rechnungspruefung, pruefeRechnung } from "../src/index.ts";
 
-export interface Probeposition { menge?: string | null; preis?: string; netto?: string | null; kat?: string; satz?: string | null; name?: string | null; von?: string; bis?: string }
+export interface Probeposition { menge?: string | null; preis?: string; netto?: string | null; kat?: string; satz?: string | null; name?: string | null; von?: string; bis?: string; lieferung?: string; /** nur CII, Profil EXTENDED */ zeilenart?: string }
 export interface Probesteuer { kat?: string; satz?: string | null; netto?: string | null; steuer?: string | null; grund?: string; art?: string }
 export interface Probepartei { name?: string | null; strasse?: string | null; plz?: string | null; ort?: string | null; land?: string | null; ustId?: string | null; steuernummer?: string | null }
 export interface Probe {
@@ -62,7 +64,7 @@ ${t("cbc:CustomizationID", p.profil ?? "urn:cen.eu:en16931:2017#compliant#urn:xe
     + d.zuab.map((z) => `<cac:AllowanceCharge><cbc:ChargeIndicator>${z.zuschlag}</cbc:ChargeIndicator>${t("cbc:AllowanceChargeReason", z.grund)}${t("cbc:MultiplierFactorNumeric", z.prozent)}${t("cbc:Amount", z.betrag, geld)}${t("cbc:BaseAmount", z.grundbetrag, geld)}${kategorie("cac:TaxCategory", { kat: z.kat, satz: z.satz })}</cac:AllowanceCharge>`).join("")
     + `<cac:TaxTotal>${t("cbc:TaxAmount", s.steuer, geld)}${d.steuern.map((x) => `<cac:TaxSubtotal>${t("cbc:TaxableAmount", x.netto, geld)}${t("cbc:TaxAmount", x.steuer, geld)}${kategorie("cac:TaxCategory", x)}</cac:TaxSubtotal>`).join("")}</cac:TaxTotal>`
     + `<cac:LegalMonetaryTotal>${t("cbc:LineExtensionAmount", s.positionen, geld)}${t("cbc:TaxExclusiveAmount", s.netto, geld)}${t("cbc:TaxInclusiveAmount", s.brutto, geld)}${t("cbc:AllowanceTotalAmount", s.nachlass, geld)}${t("cbc:ChargeTotalAmount", s.zuschlag, geld)}${t("cbc:PrepaidAmount", s.bezahlt, geld)}${t("cbc:PayableRoundingAmount", s.rundung, geld)}${t("cbc:PayableAmount", s.zahlbar, geld)}</cac:LegalMonetaryTotal>`
-    + d.positionen.map((x, i) => `<${zeile}><cbc:ID>${i + 1}</cbc:ID>${t(gutschrift ? "cbc:CreditedQuantity" : "cbc:InvoicedQuantity", x.menge, ' unitCode="C62"')}${t("cbc:LineExtensionAmount", x.netto, geld)}${zeit(x.von, x.bis)}<cac:Item>${t("cbc:Name", x.name)}${kategorie("cac:ClassifiedTaxCategory", { kat: x.kat, satz: x.satz })}</cac:Item><cac:Price>${t("cbc:PriceAmount", x.preis, geld)}</cac:Price></${zeile}>`).join("")
+    + d.positionen.map((x, i) => `<${zeile}><cbc:ID>${i + 1}</cbc:ID>${t(gutschrift ? "cbc:CreditedQuantity" : "cbc:InvoicedQuantity", x.menge, ' unitCode="C62"')}${t("cbc:LineExtensionAmount", x.netto, geld)}${zeit(x.von, x.bis)}${x.lieferung ? `<cac:Delivery>${t("cbc:ActualDeliveryDate", x.lieferung)}</cac:Delivery>` : ""}<cac:Item>${t("cbc:Name", x.name)}${kategorie("cac:ClassifiedTaxCategory", { kat: x.kat, satz: x.satz })}</cac:Item><cac:Price>${t("cbc:PriceAmount", x.preis, geld)}</cac:Price></${zeile}>`).join("")
     + `</${wurzel}>`;
 }
 
@@ -80,7 +82,7 @@ export function cii(p: Probe): string {
 <rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter>${t("ram:ID", p.profil ?? "urn:cen.eu:en16931:2017")}</ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext>
 <rsm:ExchangedDocument>${t("ram:ID", d.nummer)}${t("ram:TypeCode", d.art)}${tag("ram:IssueDateTime", d.datum)}${p.notiz ? `<ram:IncludedNote>${t("ram:Content", p.notiz)}</ram:IncludedNote>` : ""}</rsm:ExchangedDocument>
 <rsm:SupplyChainTradeTransaction>`
-    + d.positionen.map((x, i) => `<ram:IncludedSupplyChainTradeLineItem><ram:AssociatedDocumentLineDocument><ram:LineID>${i + 1}</ram:LineID></ram:AssociatedDocumentLineDocument><ram:SpecifiedTradeProduct>${t("ram:Name", x.name)}</ram:SpecifiedTradeProduct><ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice>${t("ram:ChargeAmount", x.preis)}</ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement><ram:SpecifiedLineTradeDelivery>${t("ram:BilledQuantity", x.menge, ' unitCode="C62"')}</ram:SpecifiedLineTradeDelivery><ram:SpecifiedLineTradeSettlement><ram:ApplicableTradeTax>${steuer({ kat: x.kat, satz: x.satz })}</ram:ApplicableTradeTax>${zeit(x.von, x.bis)}<ram:SpecifiedTradeSettlementLineMonetarySummation>${t("ram:LineTotalAmount", x.netto)}</ram:SpecifiedTradeSettlementLineMonetarySummation></ram:SpecifiedLineTradeSettlement></ram:IncludedSupplyChainTradeLineItem>`).join("")
+    + d.positionen.map((x, i) => `<ram:IncludedSupplyChainTradeLineItem><ram:AssociatedDocumentLineDocument><ram:LineID>${i + 1}</ram:LineID>${t("ram:LineStatusReasonCode", x.zeilenart)}</ram:AssociatedDocumentLineDocument><ram:SpecifiedTradeProduct>${t("ram:Name", x.name)}</ram:SpecifiedTradeProduct><ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice>${t("ram:ChargeAmount", x.preis)}</ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement><ram:SpecifiedLineTradeDelivery>${t("ram:BilledQuantity", x.menge, ' unitCode="C62"')}${x.lieferung ? `<ram:ActualDeliverySupplyChainEvent>${tag("ram:OccurrenceDateTime", x.lieferung)}</ram:ActualDeliverySupplyChainEvent>` : ""}</ram:SpecifiedLineTradeDelivery><ram:SpecifiedLineTradeSettlement><ram:ApplicableTradeTax>${steuer({ kat: x.kat, satz: x.satz })}</ram:ApplicableTradeTax>${zeit(x.von, x.bis)}<ram:SpecifiedTradeSettlementLineMonetarySummation>${t("ram:LineTotalAmount", x.netto)}</ram:SpecifiedTradeSettlementLineMonetarySummation></ram:SpecifiedLineTradeSettlement></ram:IncludedSupplyChainTradeLineItem>`).join("")
     + `<ram:ApplicableHeaderTradeAgreement>${partei("SellerTradeParty", d.verkaeufer)}${partei("BuyerTradeParty", d.kaeufer)}${p.vertreter ? `<ram:SellerTaxRepresentativeTradeParty>${t("ram:Name", p.vertreter)}</ram:SellerTaxRepresentativeTradeParty>` : ""}</ram:ApplicableHeaderTradeAgreement>`
     + `<ram:ApplicableHeaderTradeDelivery>${d.lieferung ? `<ram:ActualDeliverySupplyChainEvent>${tag("ram:OccurrenceDateTime", d.lieferung)}</ram:ActualDeliverySupplyChainEvent>` : ""}</ram:ApplicableHeaderTradeDelivery>`
     + `<ram:ApplicableHeaderTradeSettlement>${t("ram:InvoiceCurrencyCode", d.waehrung)}`
@@ -91,3 +93,17 @@ export function cii(p: Probe): string {
     + (p.frueher ? `<ram:InvoiceReferencedDocument>${t("ram:IssuerAssignedID", p.frueher)}</ram:InvoiceReferencedDocument>` : "")
     + `</ram:ApplicableHeaderTradeSettlement></rsm:SupplyChainTradeTransaction></rsm:CrossIndustryInvoice>`;
 }
+
+/** Prüft beide Arten. Bis auf die Art müssen die Ergebnisse gleich sein. */
+export function pruefe(p: Probe, bildBruttoCent?: number): Rechnungspruefung {
+  const angaben = bildBruttoCent === undefined ? {} : { bildBruttoCent };
+  const [a, b] = [pruefeRechnung(ubl(p), angaben), pruefeRechnung(cii(p), angaben)];
+  const ohneArt = (x: Rechnungspruefung) => ({ ...x, rechnung: { ...x.rechnung, syntax: null, profil: null } });
+  assert.deepEqual(ohneArt(a), ohneArt(b));
+  return a;
+}
+
+export const gesperrt = (p: Rechnungspruefung, muster: RegExp, art: "buchung" | "vorsteuer" | null = "buchung"): void =>
+  assert.ok(p.fragen.some((f) => f.sperrt === art && muster.test(f.text)), JSON.stringify(p.fragen));
+export const fehlt = (p: Rechnungspruefung): string[] => p.fehlendeAngaben.map((f) => f.feld);
+export const felder = (p: Rechnungspruefung): string[] => p.rechenfehler.map((f) => f.feld);

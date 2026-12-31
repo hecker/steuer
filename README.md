@@ -120,6 +120,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Rechnungen, die du selbst schreibst, auch Gutschriften, mit denen du als Kunde abrechnest
 - Text und Bild einer PDF: Gelesen werden nur die eingebetteten Rechnungsdaten
 - ZUGFeRD 1 und die Profile MINIMUM und BASIC WL
+- Pflichtangaben für besondere Fälle: Dreiecksgeschäft (§ 14a Abs. 7 UStG), Hinweis auf die Aufbewahrung bei Arbeiten am Grundstück und vereinbarte Nachlässe (§ 14 Abs. 4 Satz 1 Nr. 9 und 7 UStG), Fahrausweise (§ 34 UStDV)
 - Rechnungen in Fremdwährung, Anzahlungen mit Schlussrechnung, berichtigte Rechnungen: Das Programm liest sie, schlägt aber keine Buchung vor
 - § 13b bei Rechnungen aus dem Inland, z. B. Bauleistungen an Bauunternehmer
 - Einfuhrumsatzsteuer und Durchschnittssätze der Landwirtschaft

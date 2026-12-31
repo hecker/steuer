@@ -31,7 +31,7 @@ test("Alle Kombinationen: Vorsteuer nur im klaren Fall, jeder fehlende Vorschlag
     };
     const name = JSON.stringify([art, land, s.kat, s.satz, ustId, datum, waehrung, gross, bild]);
     const e = pruefeRechnung(anzahl++ % 2 ? ubl(p) : cii(p), bild ? { bildBruttoCent: 5 } : {});
-    const klar = ["380", "326", "381", "386"].includes(art ?? "") && land === "DE" && s.kat === "S" && (s.satz === "19" || s.satz === "7") && (ustId === "DE123456789" || !gross) && (datum === "2025-06-02" || datum === "2027-01-11") && waehrung === "EUR" && !bild;
+    const klar = ["380", "326", "381", "386"].includes(art ?? "") && land === "DE" && s.kat === "S" && (s.satz === "19" || s.satz === "7") && (ustId === "DE123456789" || !gross || art === "381") && (datum === "2025-06-02" || datum === "2027-01-11") && waehrung === "EUR" && !bild;
     const cent = Number(steuer.replace(".", ""));
     assert.equal(e.vorsteuerVorschlagCent, klar ? (art === "381" ? -cent : cent) : 0, name);
     assert.deepEqual(e.rechenfehler, [], name);
@@ -60,18 +60,35 @@ test("Alle Kombinationen mit falscher Steuer oder fehlenden Beträgen: nie Vorst
       const e = pruefeRechnung(cii({ art, verkaeufer: { land }, positionen: [{ preis: "100.00", netto: "100.00", satz: s.satz }], steuern: [{ netto: "100.00", steuer: s.falsch, satz: s.satz }], summen: { positionen: "100.00", netto: "100.00", steuer: s.falsch, brutto, zahlbar: brutto } }));
       assert.deepEqual([e.rechenfehler.map((f) => f.unterschiedCent), e.buchungsvorschlaege, e.vorsteuerVorschlagCent], [[9], [], 0]);
     }
-    // Fehlt eine Summe, sagt es das Programm. Fehlt das Brutto, gibt es keinen Vorschlag.
+    // Fehlt eine Summe, wird gefragt. Nur die Summe der Steuer darf fehlen, wenn es keine gibt.
     for (const feld of felder) {
       const [steuer, brutto] = s.klein;
       const summen = { positionen: "100.00", netto: "100.00", steuer, brutto, zahlbar: brutto, [feld]: null };
       const e = pruefeRechnung(ubl({ art, verkaeufer: { land }, positionen: [{ preis: "100.00", netto: "100.00", kat: s.kat, satz: s.satz }], steuern: [{ netto: "100.00", steuer, kat: s.kat, satz: s.satz, grund: "x" }], summen }));
-      assert.match(e.hinweise.join(" "), /In der Datei fehlt: .*nicht geprüft/);
-      if (feld === "brutto") assert.deepEqual([e.buchungsvorschlaege, e.vorsteuerVorschlagCent], [[], 0]);
+      assert.equal(e.vorsteuerVorschlagCent, 0);
+      if (feld === "steuer" && s.kat !== "S") continue;
+      assert.ok(e.fragen.some((f) => f.sperrt === "buchung" && f.text.startsWith("In den Daten fehlt: ")));
+      assert.deepEqual(e.buchungsvorschlaege, []);
     }
   }
   for (const zeile of [{ netto: null, steuer: "19.00" }, { netto: "100.00", steuer: null }, { netto: null, steuer: null }]) {
     const e = pruefeRechnung(cii({ positionen: [{ preis: "1000.00", netto: "1000.00" }], steuern: [zeile], summen: { positionen: "1000.00", netto: "1000.00", steuer: "190.00", brutto: "1190.00", zahlbar: "1190.00" } }));
     assert.equal(e.vorsteuerVorschlagCent, 0);
     assert.ok(e.fehlendeAngaben.length > 0 || e.rechenfehler.length > 0);
+  }
+});
+
+test("Jede Auswahl fehlender Summen mal jeder falsche Betrag: Vorsteuer nur, wenn alles da ist und stimmt", () => {
+  const richtig = { positionen: "1000.00", netto: "1000.00", steuer: "190.00", brutto: "1190.00", zahlbar: "1190.00" };
+  const felder = Object.keys(richtig) as (keyof typeof richtig)[];
+  for (const art of ["380", "381"]) for (let fehlend = 0; fehlend < 2 ** felder.length; fehlend++) for (const falsch of [null, ...felder]) for (const zeile of [{}, { netto: null }, { steuer: null }]) {
+    const summen = Object.fromEntries(felder.map((f, i) => [f, fehlend & (1 << i) ? null : f === falsch ? "1001.00" : richtig[f]]));
+    const e = pruefeRechnung(cii({ art, positionen: [{ preis: "1000.00", netto: "1000.00" }], steuern: [{ netto: "1000.00", steuer: "190.00", ...zeile }], summen }));
+    const alles = fehlend === 0 && falsch === null && Object.keys(zeile).length === 0;
+    const name = JSON.stringify([art, summen, zeile]);
+    assert.equal(e.vorsteuerVorschlagCent, alles ? (art === "381" ? -19000 : 19000) : 0, name);
+    if (!alles) assert.ok(e.rechenfehler.length > 0 || e.fragen.some((f) => f.sperrt === "buchung"), name);
+    // Position und Steuerzeile sind da. Deshalb fällt jeder falsche Betrag auf, egal welche Summen fehlen.
+    if (falsch && !(fehlend & (1 << felder.indexOf(falsch))) && Object.keys(zeile).length === 0) assert.ok(e.rechenfehler.length > 0, name);
   }
 });

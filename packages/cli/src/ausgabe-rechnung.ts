@@ -10,7 +10,7 @@ const firma = (p: Partei): string => [p.name ?? "Name fehlt", [p.strasse, [p.plz
 
 function vorschlag(v: Buchungsvorschlag, i: number): string[] {
   const b = v.buchung;
-  const betraege = b.brutto !== undefined ? `brutto ${b.brutto} €` : `netto ${b.netto} €${b.steuer === undefined ? "" : `, Steuer ${b.steuer} €`}`;
+  const betraege = `netto ${b.netto} €${b.steuer === undefined ? "" : `, Steuer ${b.steuer} €`}`;
   return [
     `${i + 1}. ${betraege}${b.steuerfall ? `, Steuerfall ${b.steuerfall}` : ""}${b.vorsteuerabzug === false ? ", ohne Vorsteuerabzug" : ""}${b.korrektur ? ", Korrektur" : ""}`,
     ...(v.moeglicheSteuerfaelle.length > 1 ? [`   Möglich: ${v.moeglicheSteuerfaelle.join(", ")}`] : []),
@@ -43,7 +43,7 @@ export function rechnungText(p: Rechnungspruefung): string {
     `Verkäufer: ${firma(r.verkaeufer)}`,
     `Käufer: ${firma(r.kaeufer)}`,
     "",
-    ...tabelle(["Position", "Menge", "Netto", "Steuer"], r.positionen.slice(0, MAX_POSITIONEN).map((x) => [kurz(x.bezeichnung ?? "ohne Bezeichnung"), x.menge ?? "fehlt", betrag(x.nettoCent), steuer(x)]), [1, 2]),
+    ...tabelle(["Position", "Menge", "Netto", "Steuer"], r.positionen.slice(0, MAX_POSITIONEN).map((x) => [kurz(x.bezeichnung ?? "ohne Bezeichnung"), x.menge ?? (x.einzeln ? "fehlt" : ""), x.einzeln || x.nettoCent !== null ? betrag(x.nettoCent) : "", x.einzeln ? steuer(x) : ""]), [1, 2]),
     ...(r.positionen.length > MAX_POSITIONEN ? [`… und ${r.positionen.length - MAX_POSITIONEN} weitere. Alle stehen in der Ausgabe mit --json.`] : []),
     ...r.zuabschlaege.map((z) => `${z.art === "nachlass" ? "Nachlass" : "Zuschlag"}: ${kurz(z.grund ?? "ohne Grund")}, ${alsText(z.betragCent)}, ${steuer(z)}`),
     "",

@@ -12,6 +12,8 @@ const CII_WURZEL = `${CII}CrossIndustryInvoice:100`;
 
 const HOECHSTBETRAG = 999_999_999_999;
 const MAX_TEXT = 300;
+/** So lang ist kein ehrlicher Text. Längere kosten nur Speicher. */
+const MAX_ZEICHEN = 1_000_000;
 
 const unlesbar = (grund: string): SteuernFehler => new SteuernFehler(`Datei nicht lesbar: ${grund}`);
 
@@ -36,6 +38,10 @@ export interface Lesung {
   gruppiert: boolean;
   /** Die Angaben zum Zeitpunkt der Leistung widersprechen sich */
   leistungUnklar: boolean;
+  /** Der Zeitpunkt der Leistung steht nur als Liefertag bei den Positionen. Das Feld gehört nicht zum Kern der Norm. */
+  leistungAusErweiterung: boolean;
+  /** Angaben zu einzelnen Anzahlungen (ZUGFeRD-Profil EXTENDED) */
+  anzahlungen: boolean;
 }
 
 class Leser {
@@ -44,6 +50,7 @@ class Leser {
   waehrung: string | null = null;
   fremdeElemente = false;
   leistungUnklar = false;
+  liefertagJePosition = false;
   readonly #raeume: string;
 
   constructor(raeume: string) {
@@ -71,6 +78,7 @@ class Leser {
 
   /** Ungekürzter Text. Platzhalter wie „-“ zählen als leer. */
   volltext(e: Element | null): string | null {
+    if (e && e.text.length > MAX_ZEICHEN) throw unlesbar("Ein Text darin ist zu lang.");
     const t = e ? saubererText(e.text) : "";
     return /[\p{L}\p{N}]/u.test(t) ? t : null;
   }
@@ -166,21 +174,31 @@ function spanne(tage: readonly (Tag | null)[]): Leistungszeit | null {
   return da.length === 0 ? null : { von: da[0] ?? null, bis: da.at(-1) ?? null };
 }
 
-interface Zeitangaben { lieferung: Leistungszeit | null; zeitraum: Leistungszeit | null; positionen: (Leistungszeit | null)[] }
+/** Zeitraum und Liefertag zusammen. Der Liefertag ergänzt, was im Zeitraum fehlt. */
+function zusammen(l: Leser, zeitraum: Leistungszeit | null, tag: Leistungszeit | null): Leistungszeit | null {
+  if (zeitraum?.von && zeitraum.bis && zeitraum.von > zeitraum.bis) l.leistungUnklar = true;
+  if (!zeitraum || !tag) return zeitraum ?? tag;
+  if ((zeitraum.bis && tag.bis && tag.bis > zeitraum.bis) || (zeitraum.von && tag.von && tag.von < zeitraum.von)) l.leistungUnklar = true;
+  return { von: zeitraum.von ?? tag.von, bis: zeitraum.bis ?? tag.bis };
+}
+
+/** Leistung einer Position (BG-26). Der Liefertag je Position ist ein Erweiterungsfeld. */
+function jePosition(l: Leser, zeitraum: Leistungszeit | null, tag: Tag | null): Leistungszeit | null {
+  if (tag && !(zeitraum?.von && zeitraum.bis)) l.liefertagJePosition = true;
+  return zusammen(l, zeitraum, spanne([tag]));
+}
 
 /** Wann geleistet wurde: Liefertag (BT-72), Zeitraum (BG-14) oder Zeiträume aller Positionen (BG-26) */
-function leistungszeit(l: Leser, z: Zeitangaben): Leistungszeit | null {
-  if ([z.zeitraum, ...z.positionen].some((r) => r?.von && r.bis && r.von > r.bis)) l.leistungUnklar = true;
-  if (z.zeitraum) {
-    const t = z.lieferung;
-    if (t?.bis && t.von && ((z.zeitraum.bis && t.bis > z.zeitraum.bis) || (z.zeitraum.von && t.von < z.zeitraum.von))) l.leistungUnklar = true;
-    return z.zeitraum;
-  }
-  if (z.lieferung) return z.lieferung;
-  if (z.positionen.length === 0 || z.positionen.some((p) => p === null)) return null;
-  // Fehlt irgendwo das Ende, ist auch das Ende der ganzen Leistung unbekannt.
-  const enden = z.positionen.map((p) => p?.bis ?? null);
-  return { von: spanne(z.positionen.map((p) => p?.von ?? null))?.von ?? null, bis: enden.includes(null) ? null : spanne(enden)?.bis ?? null };
+function leistungszeit(l: Leser, lieferung: Leistungszeit | null, zeitraum: Leistungszeit | null, positionen: readonly Rechnungsposition[]): Pick<Lesung, "leistungAusErweiterung"> & { leistung: Leistungszeit | null } {
+  const kopf = zusammen(l, zeitraum, lieferung);
+  const zeiten = positionen.filter((p) => p.einzeln).map((p) => p.leistung);
+  if (kopf || zeiten.length === 0 || zeiten.includes(null)) return { leistung: kopf, leistungAusErweiterung: false };
+  // Fehlt irgendwo Beginn oder Ende, ist beides auch für die ganze Leistung unbekannt.
+  const [anfaenge, enden] = [zeiten.map((z) => z?.von ?? null), zeiten.map((z) => z?.bis ?? null)];
+  return {
+    leistung: { von: anfaenge.includes(null) ? null : spanne(anfaenge)?.von ?? null, bis: enden.includes(null) ? null : spanne(enden)?.bis ?? null },
+    leistungAusErweiterung: l.liefertagJePosition,
+  };
 }
 
 const LEERE_PARTEI: Partei = { name: null, strasse: null, plz: null, ort: null, land: null, ustId: null, steuernummer: null };
@@ -241,7 +259,8 @@ function leseUbl(wurzel: Element): Lesung {
     if (steuern.length > 1) throw unlesbar(`${name} hat mehrere Steuerkategorien.`);
     return {
       nummer, bezeichnung: l.text(ware, "Name") ?? (l.alle(ware, "Description").map((d) => l.volltext(d)).filter((t) => t !== null).map(kurz)[0] ?? null),
-      menge: zahlText(menge), einheit: einheit === null ? null : kurz(saubererText(einheit)), einzelpreis: zahlText(preis), nettoCent, leistung: zeitraum(e, "BG-26"), ...kategorie(steuern[0] ?? null),
+      menge: zahlText(menge), einheit: einheit === null ? null : kurz(saubererText(einheit)), einzelpreis: zahlText(preis), nettoCent, einzeln: true,
+      leistung: jePosition(l, zeitraum(e, "BG-26"), l.alle(e, "Delivery").map((d) => l.tagUbl(l.kind(d, "ActualDeliveryDate"), "Liefertag der Position")).find((t) => t !== null) ?? null), ...kategorie(steuern[0] ?? null),
     };
   });
 
@@ -278,19 +297,20 @@ function leseUbl(wurzel: Element): Lesung {
   const rechtliches = l.volltext(l.kind(wurzel, "AccountingSupplierParty", "Party", "PartyLegalEntity", "CompanyLegalForm"));
   const vertreter = l.kind(wurzel, "TaxRepresentativeParty");
   const verkaeufer = partei("AccountingSupplierParty");
+  const { leistung, leistungAusErweiterung } = leistungszeit(l, spanne(l.alle(wurzel, "Delivery").map((d) => l.tagUbl(l.kind(d, "ActualDeliveryDate"), "Liefertag (BT-72)"))), zeitraum(wurzel, "BG-14"), positionen);
   return {
     rechnung: {
       syntax: "UBL", profil: l.text(wurzel, "CustomizationID"), nummer: l.text(wurzel, "ID"),
       artSchluessel: l.text(wurzel, gutschrift ? "CreditNoteTypeCode" : "InvoiceTypeCode") ?? (gutschrift ? "381" : null),
       rechnungsdatum: l.tagUbl(l.kind(wurzel, "IssueDate"), "Rechnungsdatum (BT-2)"),
-      leistung: leistungszeit(l, { lieferung: spanne(l.alle(wurzel, "Delivery").map((d) => l.tagUbl(l.kind(d, "ActualDeliveryDate"), "Liefertag (BT-72)"))), zeitraum: zeitraum(wurzel, "BG-14"), positionen: positionen.map((p) => p.leistung) }),
+      leistung,
       waehrung: l.waehrung, steuerInZweiterWaehrung: zweite && nebenbetrag !== null ? { waehrung: zweite, betragCent: nebenbetrag } : null,
       verkaeufer, kaeufer: partei("AccountingCustomerParty"), steuervertreter: vertreter ? l.text(vertreter, "PartyName", "Name") ?? "ohne Namen" : null,
       fruehereRechnungen: l.alle(wurzel, "BillingReference").map((r) => l.text(r, "InvoiceDocumentReference", "ID")).filter((t) => t !== null),
       positionen, zuabschlaege, steuerzeilen, summen, zahlungsbedingungen: bedingungen && kurz(bedingungen), notizen: notizen.map(kurz),
       anhaenge: l.alle(wurzel, "AdditionalDocumentReference").filter((d) => l.kind(d, "Attachment")).map((d) => l.text(d, "ID") ?? "ohne Namen"),
     },
-    rechenfehler: l.rechenfehler, hinweise: ende(l), gruppiert: false, leistungUnklar: l.leistungUnklar,
+    rechenfehler: l.rechenfehler, hinweise: ende(l), gruppiert: false, leistungUnklar: l.leistungUnklar, leistungAusErweiterung, anzahlungen: false,
     freitext: [...notizen, bedingungen, rechtliches, ...steuerzeilen.map((z) => z.grund)].filter((t) => t !== null).join(" \n "),
     bezeichnungen: [verkaeufer.name, ...positionen.map((p) => p.bezeichnung), ...zuabschlaege.map((z) => z.grund)].filter((t) => t !== null).join(" \n "),
     fremdforderungenCent: summe(l.alle(wurzel, "PrepaidPayment").map((p) => l.betrag(l.kind(p, "PaidAmount"), "BT-DEX-002") ?? 0)),
@@ -341,7 +361,8 @@ function leseCii(wurzel: Element): Lesung {
     const dokument = l.kind(e, "AssociatedDocumentLineDocument");
     const nummer = l.text(dokument, "LineID");
     const name = pos(nummer, i);
-    if (l.kind(dokument, "ParentLineID") || l.kind(dokument, "LineStatusReasonCode")) gruppiert = true;
+    const zeilenart = l.text(dokument, "LineStatusReasonCode");
+    if (zeilenart || l.kind(dokument, "ParentLineID")) gruppiert = true;
     const mengeE = l.kind(e, "SpecifiedLineTradeDelivery", "BilledQuantity");
     const preisE = l.kind(e, "SpecifiedLineTradeAgreement", "NetPriceProductTradePrice");
     const basisE = l.kind(preisE, "BasisQuantity");
@@ -358,7 +379,9 @@ function leseCii(wurzel: Element): Lesung {
     const ware = l.kind(e, "SpecifiedTradeProduct");
     return {
       nummer, bezeichnung: l.text(ware, "Name") ?? l.text(ware, "Description"),
-      menge: zahlText(menge), einheit: einheit === null ? null : kurz(saubererText(einheit)), einzelpreis: zahlText(preis), nettoCent, leistung: zeitraum(zahlung, "BG-26"), ...kategorie(steuern[0] ?? null),
+      menge: zahlText(menge), einheit: einheit === null ? null : kurz(saubererText(einheit)), einzelpreis: zahlText(preis), nettoCent,
+      einzeln: !["GROUP", "INFORMATION"].includes(zeilenart?.toUpperCase() ?? ""),
+      leistung: jePosition(l, zeitraum(zahlung, "BG-26"), l.tagCii(l.kind(e, "SpecifiedLineTradeDelivery", "ActualDeliverySupplyChainEvent", "OccurrenceDateTime"), "BT-X-85")), ...kategorie(steuern[0] ?? null),
     };
   });
 
@@ -397,18 +420,20 @@ function leseCii(wurzel: Element): Lesung {
   const rechtliches = l.alle(l.kind(vertrag, "SellerTradeParty"), "Description").map((n) => l.volltext(n));
   const vertreter = l.kind(vertrag, "SellerTaxRepresentativeTradeParty");
   const lieferung = l.kind(handel, "ApplicableHeaderTradeDelivery", "ActualDeliverySupplyChainEvent", "OccurrenceDateTime");
+  const { leistung, leistungAusErweiterung } = leistungszeit(l, spanne([l.tagCii(lieferung, "Liefertag (BT-72)")]), zeitraum(abrechnung, "BG-14"), positionen);
   return {
     rechnung: {
       syntax: "CII", profil: l.text(wurzel, "ExchangedDocumentContext", "GuidelineSpecifiedDocumentContextParameter", "ID"), nummer: l.text(kopf, "ID"),
       artSchluessel: l.text(kopf, "TypeCode"), rechnungsdatum: l.tagCii(l.kind(kopf, "IssueDateTime"), "Rechnungsdatum (BT-2)"),
-      leistung: leistungszeit(l, { lieferung: spanne([l.tagCii(lieferung, "Liefertag (BT-72)")]), zeitraum: zeitraum(abrechnung, "BG-14"), positionen: positionen.map((p) => p.leistung) }),
+      leistung,
       waehrung: l.waehrung, steuerInZweiterWaehrung: zweite && nebenbetrag !== null ? { waehrung: zweite, betragCent: nebenbetrag } : null,
       verkaeufer, kaeufer: partei("BuyerTradeParty"), steuervertreter: vertreter ? l.text(vertreter, "Name") ?? "ohne Namen" : null,
       fruehereRechnungen: l.alle(abrechnung, "InvoiceReferencedDocument").map((r) => l.text(r, "IssuerAssignedID")).filter((t) => t !== null),
       positionen, zuabschlaege, steuerzeilen, summen, zahlungsbedingungen: bedingungen && kurz(bedingungen), notizen: notizen.map(kurz),
       anhaenge: l.alle(vertrag, "AdditionalReferencedDocument").filter((d) => l.kind(d, "AttachmentBinaryObject") || l.kind(d, "URIID")).map((d) => l.text(d, "IssuerAssignedID") ?? "ohne Namen"),
     },
-    rechenfehler: l.rechenfehler, hinweise: ende(l), gruppiert, leistungUnklar: l.leistungUnklar,
+    rechenfehler: l.rechenfehler, hinweise: ende(l), gruppiert, leistungUnklar: l.leistungUnklar, leistungAusErweiterung,
+    anzahlungen: l.alle(abrechnung, "SpecifiedAdvancePayment").length > 0,
     freitext: [...notizen, bedingungen, ...rechtliches, ...steuerzeilen.map((z) => z.grund)].filter((t) => t !== null).join(" \n "),
     bezeichnungen: [verkaeufer.name, ...positionen.map((p) => p.bezeichnung), ...zuabschlaege.map((z) => z.grund)].filter((t) => t !== null).join(" \n "),
     fremdforderungenCent: 0,

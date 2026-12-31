@@ -1,21 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Rechnungspruefung, leseBuchhaltung, pruefeRechnung, pruefeRechnungsformat, unterstuetzteJahre, wissensdateien } from "../src/index.ts";
+import { leseBuchhaltung, pruefeRechnung, pruefeRechnungsformat, unterstuetzteJahre, wissensdateien } from "../src/index.ts";
 import { IST, bricht, datei } from "./hilfe.ts";
-import { EINFACH, type Probe, cii, ubl } from "./rechnunghilfe.ts";
-
-/** Prüft beide Arten. Bis auf die Art müssen die Ergebnisse gleich sein. */
-function pruefe(p: Probe, bildBruttoCent?: number): Rechnungspruefung {
-  const angaben = bildBruttoCent === undefined ? {} : { bildBruttoCent };
-  const [a, b] = [pruefeRechnung(ubl(p), angaben), pruefeRechnung(cii(p), angaben)];
-  const ohneArt = (x: Rechnungspruefung) => ({ ...x, rechnung: { ...x.rechnung, syntax: null, profil: null } });
-  assert.deepEqual(ohneArt(a), ohneArt(b));
-  return a;
-}
-const gesperrt = (p: Rechnungspruefung, muster: RegExp, art: "buchung" | "vorsteuer" | null = "buchung") =>
-  assert.ok(p.fragen.some((f) => f.sperrt === art && muster.test(f.text)), JSON.stringify(p.fragen));
-const fehlt = (p: Rechnungspruefung): string[] => p.fehlendeAngaben.map((f) => f.feld);
-const felder = (p: Rechnungspruefung): string[] => p.rechenfehler.map((f) => f.feld);
+import { EINFACH, type Probe, cii, fehlt, felder, gesperrt, pruefe } from "./rechnunghilfe.ts";
 
 /** 3 × 120 = 360,00. 10 % Rabatt = 36,00. Netto 324,00. 19 % = 61,56. Brutto 385,56. */
 const RABATT: Probe = {
@@ -38,7 +25,7 @@ test("Rabatt: alles stimmt, ein Vorschlag, Steuerfall und Kategorie bleiben zu b
 });
 
 test("Der Vorschlag passt in die Buchungsdatei, sobald der Mensch ihn ergänzt", () => {
-  const faelle: Probe[] = [RABATT, { ...EINFACH, verkaeufer: { ustId: null } }, { ...EINFACH, art: "381" }, KLEIN("250.00")];
+  const faelle: Probe[] = [RABATT, { ...EINFACH, verkaeufer: { ustId: null } }, { ...EINFACH, art: "381" }];
   for (const f of faelle) {
     const buchung = pruefe(f).buchungsvorschlaege[0]?.buchung;
     leseBuchhaltung(datei(2026, IST, [{ leistungsdatum: "2026-03-02", ...buchung, kategorie: "edv", zahlungsdatum: null }]));
@@ -109,12 +96,17 @@ function KLEIN(brutto: string): Probe {
   return { nummer: null, lieferung: null, kaeufer: { name: null, strasse: null, plz: null, ort: null }, verkaeufer: { ustId: null }, positionen: [{ preis: brutto, netto: brutto, name: "Druckerpapier" }], steuern: [{ netto: brutto, steuer: null }], summen: { brutto, zahlbar: brutto } };
 }
 
-test("Kleinbetrag 250,00: Der Steuersatz genügt, 250 × 19 / 119 = 39,92. Bei 250,01 gelten alle Pflichtangaben", () => {
+test("Kleinbetrag 250,00: 210,08 × 19 % = 39,9152 ≈ 39,92, nur wenige Pflichtangaben", () => {
+  const p = pruefe({ ...KLEIN("250.00"), positionen: [{ preis: "210.08", netto: "210.08", name: "Druckerpapier" }], steuern: [{ netto: "210.08", steuer: "39.92" }], summen: { positionen: "210.08", netto: "210.08", steuer: "39.92", brutto: "250.00", zahlbar: "250.00" } });
+  assert.deepEqual([p.massstab.art, p.fehlendeAngaben, p.rechenfehler, p.vorsteuerVorschlagCent], ["kleinbetrag", [], [], 3992]);
+});
+
+test("Kleinbetrag ohne Steuerbetrag: Der Steuersatz genügt als Angabe, für die Beträge wird gefragt. Bei 250,01 gelten alle Pflichtangaben", () => {
   const p = pruefe(KLEIN("250.00"));
   assert.equal(p.massstab.art, "kleinbetrag");
   assert.deepEqual([p.fehlendeAngaben, p.rechenfehler], [[], []]);
-  assert.equal(p.buchungsvorschlaege[0]?.buchung.brutto, "250,00");
-  assert.equal(p.vorsteuerVorschlagCent, 3992);
+  gesperrt(p, /In den Daten fehlt: .*Brutto und der Steuersatz \(§ 33 UStDV\)/);
+  assert.deepEqual([p.buchungsvorschlaege, p.vorsteuerVorschlagCent], [[], 0]);
   const drueber = pruefe(KLEIN("250.01"));
   assert.equal(drueber.massstab.art, "voll");
   assert.deepEqual(fehlt(drueber), ["BT-44", "BG-8", "BT-31 oder BT-32", "BT-1", "BT-72, BG-14 oder BG-26", "BT-117"]);

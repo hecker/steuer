@@ -98,14 +98,14 @@ function rechnung(datei: string, werte: Rechnungswerte): string {
     throw new SteuernFehler(`Die Datei „${pfad}“ lässt sich nicht lesen. Gibt es sie?`);
   }
   const pdf = istPdf(bytes);
-  const daten = pdf ? rechnungsdatenAusPdf(bytes) : bytes;
+  const daten = pdf ? rechnungsdatenAusPdf(bytes) : { daten: bytes, weitereXml: 0 };
   if (rechnungsdatum !== undefined && leistungsdatum !== undefined) {
     if (daten) throw new Aufruffehler("--rechnungsdatum und --leistungsdatum gibt es nur bei einer PDF ohne Rechnungsdaten. Diese Datei hat welche.");
     const ergebnis = pruefeRechnungsformat({ rechnungsdatum, leistungsdatum, ...(bild === undefined ? {} : { bruttoCent: bild }) });
     return json ? alsJson(ergebnis) : rechnungsformatText(ergebnis) + FUSS;
   }
   if (!daten) throw new SteuernFehler("Diese PDF enthält keine Rechnungsdaten. Das Programm liest ihren Text nicht und rät keine Beträge. Ob eine einfache PDF noch reicht, zeigt derselbe Befehl mit --rechnungsdatum und --leistungsdatum.");
-  const ergebnis = pruefeRechnung(xmlAlsText(daten), bild === undefined ? {} : { bildBruttoCent: bild });
+  const ergebnis = pruefeRechnung(xmlAlsText(daten.daten), { weitereXmlAnhaenge: daten.weitereXml, ...(bild === undefined ? {} : { bildBruttoCent: bild }) });
   if (pdf && bild === undefined) ergebnis.hinweise.unshift("Das Bild der PDF liest das Programm nicht. Vergleiche es mit den Daten: Gib das Brutto aus dem Bild mit --bild-brutto an.");
   return json ? alsJson(ergebnis) : rechnungText(ergebnis) + FUSS;
 }

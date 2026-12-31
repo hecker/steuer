@@ -14,7 +14,7 @@ export interface Element {
   text: string;
 }
 
-export const XML_GRENZEN = { zeichen: 20_000_000, tiefe: 50, elemente: 200_000, attribute: 100 } as const;
+export const XML_GRENZEN = { zeichen: 20_000_000, tiefe: 50, elemente: 200_000, attribute: 100, namensraeume: 1_000 } as const;
 
 const NAME = String.raw`[\p{L}_][\p{L}\p{N}_.\-]*(?::[\p{L}_][\p{L}\p{N}_.\-]*)?`;
 const START = new RegExp(`<(${NAME})`, "uy");
@@ -51,6 +51,7 @@ export function leseXml(eingabe: string): Element {
   const offen: Offen[] = [];
   let wurzel: Element | null = null;
   let anzahl = 0;
+  let raumzahl = 0;
   let i = 0;
   const trifft = (muster: RegExp): RegExpExecArray | null => {
     muster.lastIndex = i;
@@ -102,6 +103,8 @@ export function leseXml(eingabe: string): Element {
       if (!zu) throw kaputt();
       let raeume: ReadonlyMap<string, string> = aktuell?.raeume ?? new Map([["xml", "http://www.w3.org/XML/1998/namespace"]]);
       const neue = [...attribute].filter(([n]) => n === "xmlns" || n.startsWith("xmlns:"));
+      raumzahl += neue.length;
+      if (raumzahl > XML_GRENZEN.namensraeume) throw unlesbar("Sie enthält zu viele Einträge.");
       if (neue.length > 0) raeume = new Map([...raeume, ...neue.map(([n, w]): [string, string] => [n === "xmlns" ? "" : n.slice(6), w])]);
       const [praefix, name] = roh.includes(":") ? roh.split(":") as [string, string] : ["", roh];
       const namensraum = raeume.get(praefix);

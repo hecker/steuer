@@ -62,6 +62,8 @@ export interface Rechnungsposition extends Steuerschluessel {
   einzelpreis: string | null;
   nettoCent: Cent | null;
   leistung: Leistungszeit | null;
+  /** false bei Überschriften und Infozeilen (ZUGFeRD-Profil EXTENDED). Sie sind keine eigene Leistung. */
+  einzeln: boolean;
 }
 
 /** Auf die ganze Rechnung. Ein Nachlass steht mit negativem Betrag, ein Zuschlag mit positivem. */
@@ -144,7 +146,6 @@ export interface Buchungsvorschlag {
     text: string;
     netto?: string;
     steuer?: string;
-    brutto?: string;
     rechnungsdatum?: Tag;
     leistungsdatum?: Tag;
     korrektur?: true;

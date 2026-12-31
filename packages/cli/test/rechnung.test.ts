@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { deflateSync } from "node:zlib";
 import { SteuernFehler } from "@steuern/rechenkern";
 import { EINFACH, cii, ubl } from "../../rechenkern/test/rechnunghilfe.ts";
-import { PDF_GRENZEN, rechnungsdatenAusPdf } from "../src/pdf.ts";
+import { PDF_GRENZEN, rechnungsdatenAusPdf as ausPdf } from "../src/pdf.ts";
 import { xmlAlsText } from "../src/xmltext.ts";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
@@ -75,6 +75,7 @@ function pdf(anhaenge: Anhang[], { modern = false, trailer = "", names = "" } = 
 }
 
 const XML = Buffer.from(cii(EINFACH));
+const rechnungsdatenAusPdf = (b: Buffer): Buffer | null => ausPdf(b)?.daten ?? null;
 
 test("Rechnungsdaten aus der PDF: alte und neue Bauart, Name egal in welcher Schreibweise", () => {
   for (const modern of [false, true]) {
@@ -106,13 +107,72 @@ test("Unklare oder bösartige PDF: klare Meldung statt Raten", () => {
   bricht(() => rechnungsdatenAusPdf(Buffer.from("%PDF-1.7\nstartxref\n9999999999\n%%EOF")), /beschädigt/);
 });
 
+/** PDF aus einzelnen Objekten. `strom` legt Einträge in einen gepackten Objektstrom: [Nummer, Stelle im Inhalt]. */
+function roh(objekte: Record<number, string>, strom?: { eintraege: [number, number][]; inhalt: string }): Buffer {
+  const teile: Buffer[] = [Buffer.from("%PDF-1.7\n")];
+  const lage = (): number => teile.reduce((n, t) => n + t.length, 0);
+  const gepackt = (kopf: string, daten: Buffer): Buffer => { const d = deflateSync(daten); return Buffer.concat([Buffer.from(`<< ${kopf} /Filter /FlateDecode /Length ${d.length} >>\nstream\n`), d, Buffer.from("\nendstream\nendobj\n")]); };
+  const eintraege: [number, number, number, number][] = [];
+  for (const [n, o] of Object.entries(objekte)) { eintraege.push([Number(n), 1, lage(), 0]); teile.push(Buffer.from(`${n} 0 obj\n${o}\nendobj\n`)); }
+  if (strom) {
+    const kopf = strom.eintraege.map((e) => e.join(" ")).join(" ");
+    strom.eintraege.forEach(([n], i) => eintraege.push([n, 2, 9000, i]));
+    eintraege.push([9000, 1, lage(), 0]);
+    teile.push(Buffer.from("9000 0 obj\n"), gepackt(`/Type /ObjStm /N ${strom.eintraege.length} /First ${kopf.length + 1}`, Buffer.from(`${kopf} ${strom.inhalt}`)));
+  }
+  const start = lage();
+  const index = eintraege.map(([n]) => `${n} 1`).join(" ");
+  const zeilen = Buffer.concat(eintraege.map(([, art, x, y]) => { const b = Buffer.alloc(9); b.writeUInt8(art, 0); b.writeUInt32BE(x, 1); b.writeUInt32BE(y, 5); return b; }));
+  teile.push(Buffer.from("9001 0 obj\n"), gepackt(`/Type /XRef /Size 9002 /W [1 4 4] /Index [${index}] /Root 1 0 R`, zeilen), Buffer.from(`startxref\n${start}\n%%EOF\n`));
+  return Buffer.concat(teile);
+}
+
+/** Dauer in Sekunden und zusätzlicher Speicher in MB, in einem eigenen Prozess gemessen */
+function miss(name: string, inhalt: Buffer): { sekunden: number; mb: number; fehler: string } {
+  const pfad = lege(name, inhalt);
+  const start = performance.now();
+  const lauf = spawnSync(process.execPath, ["--max-old-space-size=300", "--import", "data:text/javascript,process.on('exit',()=>process.stderr.write('\\nMB '+Math.round(process.resourceUsage().maxRSS/1024)))", join(wurzel, "packages/cli/src/main.ts"), "rechnung", pfad, "--json"], { encoding: "utf8", cwd: wurzel });
+  assert.equal(lauf.status, 1, lauf.stderr);
+  return { sekunden: (performance.now() - start) / 1000, mb: Number(/MB (\d+)/.exec(lauf.stderr)?.[1]), fehler: JSON.parse(lauf.stdout).fehler[0] };
+}
+
+test("Kleine PDF mit riesigem Aufwand: schneller Abbruch, wenig Speicher", () => {
+  const liste = `[${"1 ".repeat(20_000)}]`;
+  const nummern = Array.from({ length: 3_000 }, (_, i) => i + 100);
+  const katalog = (namen: string) => ({ 1: `<< /Type /Catalog /Names << /EmbeddedFiles << /Names [${namen}] >> >> >>` });
+  const faelle: Record<string, Buffer> = {
+    // 3.000 Einträge zeigen auf dieselbe Liste. Gelesen wird nur, was gebraucht wird.
+    "gleiche-liste": roh(katalog(`(factur-x.xml) ${nummern[0]} 0 R`), { eintraege: nummern.map((n) => [n, 0]), inhalt: liste }),
+    // 150 Anhänge, jeder eine eigene Zahl von Werten: Die Grenze gilt für alle zusammen.
+    "viele-listen": roh(katalog(nummern.slice(0, 150).map((n) => `(a.xml) ${n} 0 R`).join(" ")), { eintraege: nummern.map((n) => [n, 0]), inhalt: `<< /EF << >> /X ${liste} >>` }),
+    // 200.000 kleine Objekte in einer Namensliste
+    "viele-kleine": roh(katalog("(a.xml) << /EF << /F 5 0 R >> >> ".repeat(200_000))),
+    "lange-liste-af": roh({ 1: `<< /Type /Catalog /AF [${"1 ".repeat(300_000)}] >>` }),
+    "lange-texte": roh(katalog(nummern.slice(0, 150).map((n) => `(a.xml) ${n} 0 R`).join(" ")), { eintraege: nummern.map((n) => [n, 0]), inhalt: `<< /EF << >> /X (${"a".repeat(5_000_000)}) >>` }),
+    kette: roh({ 1: "<< /Type /Catalog /Names 100 0 R >>", ...Object.fromEntries(Array.from({ length: 6_000 }, (_, i) => [i + 100, `${i + 101} 0 R`])) }),
+  };
+  for (const [name, inhalt] of Object.entries(faelle)) {
+    assert.ok(inhalt.length < 8_000_000, name);
+    const m = miss(`${name}.pdf`, inhalt);
+    assert.match(m.fehler, /^Datei nicht lesbar/, name);
+    assert.ok(m.sekunden < 10 && m.mb < 400, `${name}: ${JSON.stringify(m)}`);
+  }
+});
+
+test("Weitere XML neben den Rechnungsdaten: gezählt, nicht geöffnet", () => {
+  const zwei = pdf([{ name: "factur-x.xml", daten: XML }, { name: "rechnung.xml", daten: Buffer.from("<a/>") }, { name: "agb.txt", daten: XML }]);
+  assert.equal(ausPdf(zwei)?.weitereXml, 1);
+  assert.match(cli(lege("zwei.pdf", zwei)).stdout, /noch eine XML-Datei/);
+  assert.equal(ausPdf(pdf([{ name: "factur-x.xml", daten: XML }]))?.weitereXml, 0);
+});
+
 test("Zerstörte PDF: jede Stelle führt zu Daten oder zu einer Meldung, nie zum Absturz", () => {
   for (const modern of [false, true]) {
     const gut = pdf([{ name: "factur-x.xml", daten: XML }], { modern });
     for (let i = 0; i < gut.length; i += 3) {
       for (const b of [Buffer.concat([gut.subarray(0, i), gut.subarray(i + 1)]), Buffer.from(gut).fill(0x39, i, i + 1), gut.subarray(0, i)]) {
         if (!b.includes("%PDF-")) continue;
-        try { rechnungsdatenAusPdf(b); } catch (f) { if (!(f instanceof SteuernFehler)) assert.fail(`Stelle ${i}: ${String(f)}`); }
+        try { ausPdf(b); } catch (f) { if (!(f instanceof SteuernFehler)) assert.fail(`Stelle ${i}: ${String(f)}`); }
       }
     }
   }

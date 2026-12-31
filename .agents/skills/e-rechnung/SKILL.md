@@ -36,8 +36,8 @@ Halte drei Dinge auseinander:
 | Was das Programm meldet | Was es heißt | Was zu tun ist |
 | --- | --- | --- |
 | „Datei nicht lesbar“ | Es ist nichts geprüft. | Datei neu anfordern oder den XML-Anhang aus der PDF speichern. Nicht aus dem Bild abtippen. |
-| Rechenfehler | Die Rechnung stimmt in sich nicht. | Aussteller um eine berichtigte Rechnung bitten. Es gibt keinen Vorschlag. |
-| Fehlende Pflichtangabe | Etwas, das das Gesetz verlangt, fehlt in den Daten. | Aussteller um eine berichtigte Rechnung bitten. Bis dahin `"vorsteuerabzug": false`. |
+| Rechenfehler | Beträge passen nicht zusammen. | Vom Aussteller erklären lassen. Stimmt die Rechnung nicht, um eine berichtigte bitten. Es gibt keinen Vorschlag. |
+| Fehlende Pflichtangabe | Etwas, das das Gesetz verlangt, fehlt in den Daten. | Aussteller um eine berichtigte Rechnung bitten. Bis dahin `"vorsteuerabzug": false`, außer bei Gutschriften (siehe unten). |
 
 Stell danach die offenen Fragen des Programms, eine nach der anderen. Unbeantwortete kommen nach `offene-punkte-<jahr>.md`. Gib die Hinweise weiter.
 
@@ -48,8 +48,9 @@ Erst wenn der Mensch alles bestätigt hat. Format: `docs/buchungsdatei.md`.
 1. Übernimm die Felder unter `buchung` aus der Ausgabe mit `--json` unverändert. Ergänze `id` und `beleg` (Dateiname).
 2. Lass dir alles aus `nochOffen` nennen: Steuerfall, Kategorie, Tag der Zahlung laut Kontoauszug, manchmal den Tag der Leistung. Bei Geräten, die länger genutzt werden, frag nach `anlage` statt `ausgabe`, bei gemischter Nutzung nach `gemischteNutzung`.
 3. Kommen mehrere Steuerfälle in Frage, frag nach: Ware oder Dienstleistung? Woher kam sie? Welche Steuer ist es?
-4. Prüfe vorher, ob die Rechnung schon gebucht ist. Dieselbe Nummer vom selben Verkäufer kommt nur einmal in die Datei.
-5. Danach `pnpm steuern pruefen <Buchungsdatei>`.
+4. **Gutschrift (`"korrektur": true`):** Frag, wann sich der Preis geändert hat (`leistungsdatum`), ob die ursprüngliche Rechnung da schon bezahlt war (`rechnungBezahlt`), wann das Geld zurückfloss oder verrechnet wurde (`zahlungsdatum`) und ob aus der ursprünglichen Rechnung Vorsteuer abgezogen wurde. Nur wenn nicht, setz `"vorsteuerabzug": false`. Eine fehlende Pflichtangabe auf der Gutschrift ist dafür kein Grund. Mehr unter „Nachlässe und Gutschriften“ in `docs/buchungsdatei.md`.
+5. Prüfe vorher, ob die Rechnung schon gebucht ist. Dieselbe Nummer vom selben Verkäufer kommt nur einmal in die Datei.
+6. Danach `pnpm steuern pruefen <Buchungsdatei>`.
 
 Gibt es keinen Vorschlag, erfinde keinen. Erkläre den Grund und setz die Rechnung auf die Liste der offenen Punkte.
 
