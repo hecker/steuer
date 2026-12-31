@@ -1,0 +1,29 @@
+---
+import Abschnitt from '../components/Abschnitt.astro'
+import { config } from '../config'
+import Seite from '../layouts/Seite.astro'
+
+const { name, strasse, ort, email } = config.kontakt
+---
+
+<Seite titel="Impressum | steuern.dev" beschreibung="Wer hinter steuern.dev steht und wie du Kontakt aufnimmst.">
+  <div class="titel"><h1>Impressum</h1></div>
+  <Abschnitt titel="Angaben nach § 5 DDG">
+    <address>
+      {name}<br />
+      {strasse}<br />
+      {ort}<br />
+      Deutschland
+    </address>
+    <p><a href={`mailto:${email}`}>{email}</a></p>
+  </Abschnitt>
+  <Abschnitt titel="Verantwortlich für den Inhalt">
+    <p>{name}, Anschrift wie oben</p>
+  </Abschnitt>
+  <Abschnitt titel="Keine Steuerberatung">
+    <p>Die Inhalte sind allgemeine Informationen und ersetzen keine Beratung im Einzelfall.</p>
+  </Abschnitt>
+  <Abschnitt titel="Lizenzen">
+    <p><a href="/lizenzen.txt">Schrift und Figur</a> (Englisch)</p>
+  </Abschnitt>
+</Seite>

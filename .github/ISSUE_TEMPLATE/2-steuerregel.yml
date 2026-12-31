@@ -1,0 +1,44 @@
+name: Veraltete oder falsche Steuerregel
+description: Ein Betrag, Steuersatz, eine Frist oder Formularzeile stimmt nicht mehr.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Keine echten Steuerdaten posten
+        Andere können Issues lesen. Bitte keine Belege, Bescheide, Steuernummern, Kontonummern, Namen von Kunden oder echten Beträge. Auch nicht auf Bildschirmfotos. **Erfinde Zahlen, die dasselbe Problem zeigen.**
+  - type: input
+    id: regel
+    attributes:
+      label: Welche Regel?
+      description: Zum Beispiel „Grenze für geringwertige Wirtschaftsgüter“
+    validations:
+      required: true
+  - type: input
+    id: jahr
+    attributes:
+      label: Ab wann oder für welches Jahr?
+      description: Zum Beispiel 2027
+    validations:
+      required: true
+  - type: textarea
+    id: stand
+    attributes:
+      label: Was steht hier, was ist richtig?
+      description: Wenn möglich mit Datei.
+    validations:
+      required: true
+  - type: textarea
+    id: quelle
+    attributes:
+      label: Amtliche Quelle
+      description: Link zu Gesetz, BMF-Schreiben oder Vordruck. Ein Zeitungsartikel hilft beim Suchen, reicht aber nicht als Beleg.
+    validations:
+      required: true
+  - type: checkboxes
+    id: daten
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Alles in diesem Issue ist erfunden. Es enthält keine echten Steuerdaten.
+          required: true

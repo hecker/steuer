@@ -1,0 +1,10 @@
+---
+interface Props {
+  graph: object[]
+}
+
+// „<“ wird maskiert, damit kein Text den Skriptblock schließen kann.
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': Astro.props.graph }).replaceAll('<', '\\u003c')
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

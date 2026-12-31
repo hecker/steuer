@@ -1,0 +1,31 @@
+{
+  "hinweis": "Kleine Grenzfälle, unabhängig vom Beispieljahr. Erfundene Zahlen in Cent. Steuerjahre 2025 und 2026.",
+  "dividenden": [
+    {"fall": "knapp unter 10 %", "anteilJahresbeginn": 9.99, "zukaufProzent": 0, "dividende": 100000, "einkommen": 100000, "gewerbeertrag": 100000},
+    {"fall": "genau 10 %", "anteilJahresbeginn": 10, "zukaufProzent": 0, "dividende": 100000, "einkommen": 5000, "gewerbeertrag": 100000},
+    {"fall": "knapp unter 15 %", "anteilJahresbeginn": 14.99, "zukaufProzent": 0, "dividende": 100000, "einkommen": 5000, "gewerbeertrag": 100000},
+    {"fall": "genau 15 %", "anteilJahresbeginn": 15, "zukaufProzent": 0, "dividende": 100000, "einkommen": 5000, "gewerbeertrag": 5000},
+    {"fall": "20 % im laufenden Jahr neu gekauft, Dividende danach", "anteilJahresbeginn": 0, "zukaufProzent": 20, "dividende": 100000, "einkommen": 5000, "gewerbeertrag": 100000},
+    {"fall": "8 % am Jahresbeginn, 3 % dazugekauft", "anteilJahresbeginn": 8, "zukaufProzent": 3, "dividende": 100000, "einkommen": 100000, "gewerbeertrag": 100000}
+  ],
+  "steuerbetraege": [
+    {"zuVersteuerndesEinkommen": 1000500, "koerperschaftsteuer": 150000, "solidaritaetszuschlag": 8250},
+    {"zuVersteuerndesEinkommen": 823500, "koerperschaftsteuer": 123500, "solidaritaetszuschlag": 6792},
+    {"zuVersteuerndesEinkommen": 0, "koerperschaftsteuer": 0, "solidaritaetszuschlag": 0}
+  ],
+  "verlustvortrag": [
+    {"steuer": "koerperschaftsteuer", "gewinn": 300000000, "vortrag": 400000000, "abzug": 240000000, "rest": 160000000},
+    {"steuer": "gewerbesteuer", "gewinn": 300000000, "vortrag": 400000000, "abzug": 220000000, "rest": 180000000}
+  ],
+  "finanzierungskosten": [
+    {"zinsen": 20000000, "hinzurechnung": 0},
+    {"zinsen": 24000000, "hinzurechnung": 1000000}
+  ],
+  "ausschuettungen": [
+    {"fall": "aus Gewinn", "betrag": 1000000, "ausschuettbarerGewinn": 6602837, "ausEinlagekonto": 0, "kapitalertragsteuer": 250000, "soli": 13750, "auszahlung": 736250},
+    {"fall": "teils aus dem Einlagekonto", "betrag": 1000000, "ausschuettbarerGewinn": 400000, "ausEinlagekonto": 600000, "kapitalertragsteuer": 100000, "soli": 5500, "auszahlung": 894500}
+  ],
+  "ugRuecklage": [
+    {"jahresueberschuss": 8052837, "verlustvortrag": 1450000, "ruecklage": 1650710}
+  ]
+}

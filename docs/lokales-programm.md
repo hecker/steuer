@@ -1,0 +1,70 @@
+# Vom Rechenkern zum lokalen Steuerprogramm
+
+Konzept, Stand 31.12.2026. Gebaut ist davon nichts.
+
+## Empfehlung
+
+1. **Zuerst eine App ohne eigenen Versand.** Sie liest die Buchungsdatei, prüft, rechnet und zeigt, was in „Mein ELSTER“ einzutragen ist.
+2. **Dann eine Datei zum Hochladen** für die Voranmeldung. „Mein ELSTER“ nimmt sie an. Ob dafür eine Hersteller-ID nötig ist, steht in der Beschreibung im ERiC-Paket und ist noch zu klären.
+3. **Zuletzt der direkte Versand** mit der amtlichen Bibliothek ERiC. Die Registrierung dafür sofort beantragen, sie kostet nichts und kann dauern.
+
+Technik: **Tauri**. Der Rechenkern läuft darin unverändert, und ERiC lässt sich gut anbinden.
+
+## Was für ERiC nötig ist
+
+ERiC („ELSTER Rich Client“) ist die C-Bibliothek der Steuerverwaltung. Sie prüft, verschlüsselt und sendet Steuerdaten.
+
+| Frage | Antwort | Beleg |
+| --- | --- | --- |
+| Registrierung | Antrag im Entwicklerbereich, Prüfung durch das Bayerische Landesamt für Steuern, dann Zugang und Download | [1] |
+| Hersteller-ID | wird im Entwicklerbereich beantragt. Ob sie schon für die lokale Prüfung nötig ist, bei der Registrierung klären. | [1] |
+| Kosten | keine | [1] |
+| Weitergabe | nur zusammen mit der eigenen Software als ein Produkt. Nicht einzeln, keine Unterlizenz. | [2], § 4 |
+| Pflichten | Datenschutzhinweise vor der Nutzung zeigen, vorgeschriebene Mindestversion nutzen, eigener Support | [2], §§ 5 und 7 |
+| Name | „ELSTER“ darf nicht im Produktnamen stehen | [2], § 12 |
+| Verstoß | Hersteller-ID kann gesperrt werden | [2], § 9 |
+
+**Unsicher:** Der aktuelle Lizenzvertrag liegt im geschützten Bereich. Gelesen wurden nur Fassungen, die andere Hersteller veröffentlicht haben (Release 41 und Stand 2018). Vor dem Bau die aktuelle Fassung lesen und diese Punkte schriftlich klären:
+
+- Darf ERiC mit einem Programm verteilt werden, dessen Quellcode einsehbar ist und das andere selbst bauen und ändern?
+- Wessen Hersteller-ID gilt für selbst gebaute Versionen?
+
+**Folgen für das Repo, egal wie die Antwort ausfällt:** ERiC und die Hersteller-ID kommen nicht hinein. Nur das fertige, von uns gebaute Programm enthält sie. Wer selbst baut, bekommt die App ohne Versand oder nutzt eigenen Zugang.
+
+## Zwischenschritt: Datei hochladen
+
+„Mein ELSTER“ kann eine XML-Datei für die Umsatzsteuer-Voranmeldung einlesen [3]. Der Mensch prüft sie dort und sendet selbst. Das spart Tippfehler und braucht kein Zertifikat in unserer App. Die genaue Beschreibung der Datei liegt im ERiC-Paket. Für die EÜR ist kein solcher Weg bekannt.
+
+## App-Technik
+
+| | Tauri | Electron | Lokaler Webserver |
+| --- | --- | --- | --- |
+| Rechenkern | läuft unverändert im Fenster | läuft unverändert | läuft unverändert |
+| ERiC | über Rust | über ein eigenes Node-Modul, je Version zu bauen | wie Electron |
+| Programm | nutzt den Browser des Systems, daher klein | bringt einen ganzen Browser mit | braucht installiertes Node |
+| Sicherheit | Zugriff auf Dateien nur nach Freigabe | muss man selbst eng einstellen | offener Port auf dem Rechner |
+| Nachteil | Rust nötig, Fenster je System leicht anders | groß, viele Updates | für Laien ungeeignet |
+
+Tauri gewinnt, weil nur der kleine Teil um ERiC in Rust entsteht. Regeln, Prüfungen und Ergebnisse bleiben im Rechenkern. Auf welchen Systemen ERiC läuft, vor dem Bau in der amtlichen Beschreibung prüfen.
+
+## Reihenfolge
+
+| Schritt | Ergebnis | Fertig, wenn |
+| --- | --- | --- |
+| 0. Registrierung | Zugang, Lizenztext, Hersteller-ID beantragt | die offenen Fragen beantwortet sind |
+| 1. App zum Ansehen | Datei öffnen, Fehler zeigen, UStVA und EÜR anzeigen | App und CLI für alle Beispiele gleiche Zahlen liefern |
+| 2. Erfassen | Buchungen anlegen, Belege zuordnen, alles lokal | die Beispielfirma ohne Texteditor entsteht |
+| 3. XML-Datei | Voranmeldung zum Hochladen | „Mein ELSTER“ die Beispieldatei ohne Fehler einliest |
+| 4. ERiC, nur prüfen | amtliche Prüfung vor dem Senden | alle Beispiele die Prüfung bestehen |
+| 5. ERiC, senden | Versand nach Bestätigung durch den Menschen | Testfälle ankommen und Protokolle gespeichert sind |
+
+Schritt 5 nur, wenn Support und regelmäßige Updates gesichert sind. ERiC-Versionen laufen ab, dann geht der Versand nicht mehr.
+
+Die App bleibt ohne Konto und ohne Server. Das Zertifikat bleibt auf dem Rechner, das Passwort wird nicht gespeichert. Ein KI-Agent ist nur ein möglicher Helfer beim Erfassen, rechnen und senden geht ohne KI.
+
+## Quellen
+
+1. ELSTER, Informationen für Entwickler: <https://www.elster.de/eportal/infoseite/entwickler>
+2. ERiC-Lizenzvertrag, veröffentlicht von Dritten: [Release 41, englisch](https://help.scopevisio.com/en/articles/467538-licence-agreement-eric-release-41), [Stand 19.04.2018](https://rechtlogisch.de/wp-content/uploads/2018/04/Lizenzvertrag-Stand-20180419.pdf)
+3. ELSTER-Hilfe zum Hochladen der Voranmeldung: <https://www.elster.de/elsterweb/helpGlobal?themaGlobal=ustva_upload>
+4. Tauri, Programme und Dateien mitliefern: <https://v2.tauri.app/develop/sidecar/>

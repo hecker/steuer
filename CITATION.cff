@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Bitte so zitieren, wenn du dieses Projekt oder sein Steuerwissen verwendest."
+type: software
+title: "steuern: Umsatzsteuer-Voranmeldung und EÜR mit KI-Agent selber machen"
+abstract: "Werkzeug für Selbstständige und kleine Firmen in Deutschland: Anleitungen für KI-Agenten, ein getesteter Rechenkern und Steuerwissen mit amtlichen Quellen."
+authors:
+  - family-names: Hecker
+    given-names: Jan
+url: "https://steuern.dev"
+repository-code: "https://github.com/hecker/steuern"
+license-url: "https://github.com/hecker/steuern/blob/main/LICENSE.md"
+keywords:
+  - Umsatzsteuer-Voranmeldung
+  - Einnahmenüberschussrechnung
+  - ELSTER
+  - German tax

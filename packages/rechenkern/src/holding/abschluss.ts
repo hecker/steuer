@@ -1,0 +1,438 @@
+import { type Tag, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { type Eintragung, ausfuellhilfe } from "./ausfuellhilfe.ts";
+import { Buchhalter, type Merkposten } from "./buchen.ts";
+import { EIN_PROZENT, type Holding } from "./format.ts";
+import { AKTIVA, type Buchungssatz, GUV, type Journal, PASSIVA } from "./konten.ts";
+import { type Offenlegung, pruefeOffenlegung } from "./offenlegung.ts";
+import { type Dividendensteuer, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, koerperschaftsteuer, ugRuecklage, verlustabzug, vomHundert } from "./steuern.ts";
+import { type Holdingumsatzsteuer, umsatzsteuerHinweise, umsatzsteuerJahr } from "./umsatzsteuer.ts";
+
+export interface Posten {
+  /** Nummer nach § 266 oder § 275 Abs. 2 HGB */
+  posten: string;
+  text: string;
+  betragCent: Cent;
+}
+
+export interface Bilanz {
+  aktiva: Posten[];
+  passiva: Posten[];
+  summeCent: Cent;
+  davonForderungenGegenGesellschafterCent: Cent;
+  davonVerbindlichkeitenGegenueberGesellschafterCent: Cent;
+  /** Nur wenn die Bilanz einen Bilanzgewinn zeigt (UG mit Rücklage) */
+  davonVortragCent: Cent | null;
+}
+
+export interface Koerperschaftsteuer {
+  ergebnisVorSteuern: Cent;
+  steuerfreieDividenden: Cent;
+  nichtAbziehbarDividenden: Cent;
+  steuerfreierVerkaufsgewinn: Cent;
+  nichtAbziehbarVerkaufsgewinn: Cent;
+  nichtAbziehbarerVerkaufsverlust: Cent;
+  nichtAbziehbareAbschreibung: Cent;
+  nichtAbziehbareKosten: Cent;
+  einkommenVorVerlustabzug: Cent;
+  verlustabzug: Cent;
+  zuVersteuerndesEinkommen: Cent;
+  koerperschaftsteuer: Cent;
+  solidaritaetszuschlag: Cent;
+  anrechenbareKapitalertragsteuer: Cent;
+  anrechenbarerSolidaritaetszuschlag: Cent;
+  vorauszahlungenKoerperschaftsteuer: Cent;
+  vorauszahlungenSolidaritaetszuschlag: Cent;
+  /** Negativ: Nachzahlung */
+  erstattungKoerperschaftsteuer: Cent;
+  erstattungSolidaritaetszuschlag: Cent;
+  verlustvortragJahresende: Cent;
+}
+
+export interface Gewerbesteuer {
+  gewinn: Cent;
+  hinzurechnungFinanzierung: Cent;
+  hinzurechnungDividenden: Cent;
+  kuerzungen: Cent;
+  ertragVorVerlustabzug: Cent;
+  verlustabzug: Cent;
+  gewerbeertragAbgerundet: Cent;
+  messbetrag: Cent;
+  hebesatzProzent: number;
+  gewerbesteuer: Cent;
+  vorauszahlungen: Cent;
+  /** Positiv: noch zu zahlen */
+  nachzahlung: Cent;
+  verlustvortragJahresende: Cent;
+}
+
+/** Diese Steuern mindern das Jahresergebnis, aber nicht das Einkommen (§ 10 Nr. 2 KStG, § 4 Abs. 5b EStG). */
+export interface Steueraufwand {
+  laufendesJahr: Cent;
+  /** Aus Bescheiden für frühere Jahre, negativ bei Erstattung */
+  vorjahre: { koerperschaftsteuer: Cent; solidaritaetszuschlag: Cent; gewerbesteuer: Cent };
+  /** So viel wird dem Jahresergebnis wieder hinzugerechnet */
+  hinzurechnung: Cent;
+}
+
+export interface AusstehendeEinlage {
+  beteiligung: string;
+  offenCent: Cent;
+  /** Steht als Schuld und im Buchwert der Beteiligung */
+  eingefordertCent: Cent;
+  /** Steht nicht in der Bilanz */
+  nichtEingefordertCent: Cent;
+}
+
+export interface Annahme {
+  thema: string;
+  gewaehlt: string;
+  text: string;
+}
+
+export interface Saldo {
+  konto: string;
+  name: string;
+  /** Soll positiv, Haben negativ */
+  saldoCent: Cent;
+}
+
+export interface Termin {
+  was: string;
+  bis: Tag;
+}
+
+export interface Holdingabschluss {
+  art: "holding";
+  jahr: number;
+  firma: string;
+  annahmen: Annahme[];
+  bilanz: Bilanz;
+  guv: Posten[];
+  ergebnisVorSteuernCent: Cent;
+  jahresergebnisCent: Cent;
+  /** Nur UG */
+  einstellungRuecklageCent: Cent;
+  koerperschaftsteuer: Koerperschaftsteuer;
+  gewerbesteuer: Gewerbesteuer;
+  steueraufwand: Steueraufwand;
+  umsatzsteuer: Holdingumsatzsteuer;
+  ausstehendeEinlagen: AusstehendeEinlage[];
+  steuerlichesEinlagekontoCent: Cent;
+  ausschuettbarerGewinnFolgejahrCent: Cent;
+  offenlegung: Offenlegung;
+  anhang: string[];
+  fristen: Termin[];
+  ausfuellhilfe: Eintragung[];
+  saldenliste: Saldo[];
+  buchungen: Buchungssatz[];
+  /** Der Abschnitt „vorjahr“ und die offenen Zinsen je Darlehen für die Datei des nächsten Jahres, Beträge schon als Text */
+  folgejahr: { vorjahr: Record<string, unknown>; zinsenJahresbeginn: Record<string, string> };
+  hinweise: string[];
+  nichtUnterstuetzt: readonly string[];
+}
+
+export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen",
+  "Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen",
+  "Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen",
+  "Anteilskäufe mit später fälligem Kaufpreis",
+  "Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer",
+  "Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag",
+  "Zuschreibungen, Sachanlagen, Bestände in Fremdwährung",
+  "Umsatzsteuer: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten",
+];
+
+function berechneKst(h: Holding, j: Journal, merk: Merkposten, ergebnisVorSteuern: Cent, dividenden: readonly Dividendensteuer[]): Koerperschaftsteuer {
+  const w = ladeWissen("koerperschaftsteuer", h.jahr);
+  const verkaeufe = merk.verkaeufe.map((v) => v.ergebnis - v.kosten);
+  const gewinn = summe(verkaeufe.filter((v) => v > 0));
+  const verlust = summe(verkaeufe.filter((v) => v < 0));
+  const kette = {
+    steuerfreieDividenden: 0 - summe(dividenden.map((d) => d.steuerfrei)),
+    nichtAbziehbarDividenden: summe(dividenden.map((d) => d.nichtAbziehbar)),
+    steuerfreierVerkaufsgewinn: 0 - gewinn,
+    nichtAbziehbarVerkaufsgewinn: vomHundert(gewinn, w.wert("nichtAbziehbarVerkauf")),
+    nichtAbziehbarerVerkaufsverlust: 0 - verlust,
+    nichtAbziehbareAbschreibung: j.saldo("4200"),
+    nichtAbziehbareKosten: j.saldo("4190"),
+  };
+  const einkommen = summe([ergebnisVorSteuern, ...Object.values(kette)]);
+  const verrechnet = verlustabzug("koerperschaftsteuer", einkommen, h.vorjahr.verlustvortragKoerperschaftsteuer, h.jahr);
+  const steuer = koerperschaftsteuer(einkommen - verrechnet.abzug, h.jahr);
+  const { koerperschaftsteuer: kst, solidaritaetszuschlag: soli } = merk.guthaben;
+  return {
+    ergebnisVorSteuern,
+    ...kette,
+    einkommenVorVerlustabzug: einkommen,
+    verlustabzug: 0 - verrechnet.abzug,
+    zuVersteuerndesEinkommen: einkommen - verrechnet.abzug,
+    ...steuer,
+    anrechenbareKapitalertragsteuer: kst.einbehalten,
+    anrechenbarerSolidaritaetszuschlag: soli.einbehalten,
+    vorauszahlungenKoerperschaftsteuer: kst.vorausgezahlt,
+    vorauszahlungenSolidaritaetszuschlag: soli.vorausgezahlt,
+    erstattungKoerperschaftsteuer: kst.einbehalten + kst.vorausgezahlt - steuer.koerperschaftsteuer,
+    erstattungSolidaritaetszuschlag: soli.einbehalten + soli.vorausgezahlt - steuer.solidaritaetszuschlag,
+    verlustvortragJahresende: verrechnet.rest,
+  };
+}
+
+function berechneGewSt(h: Holding, j: Journal, merk: Merkposten, gewinn: Cent, dividenden: readonly Dividendensteuer[]): Gewerbesteuer {
+  const finanzierung = hinzurechnungFinanzierung(j.saldo("4300"), h.jahr);
+  const ausDividenden = summe(dividenden.map((d) => d.hinzurechnungGewerbesteuer));
+  const ertrag = summe([gewinn, finanzierung, ausDividenden]);
+  const verrechnet = verlustabzug("gewerbesteuer", ertrag, h.vorjahr.verlustvortragGewerbesteuer, h.jahr);
+  const steuer = gewerbesteuer(ertrag - verrechnet.abzug, h.gesellschaft.hebesatz, h.jahr);
+  const vorauszahlungen = merk.guthaben.gewerbesteuer.vorausgezahlt;
+  return {
+    gewinn,
+    hinzurechnungFinanzierung: finanzierung,
+    hinzurechnungDividenden: ausDividenden,
+    kuerzungen: 0,
+    ertragVorVerlustabzug: ertrag,
+    verlustabzug: 0 - verrechnet.abzug,
+    gewerbeertragAbgerundet: steuer.gewerbeertragAbgerundet,
+    messbetrag: steuer.messbetrag,
+    hebesatzProzent: h.gesellschaft.hebesatz,
+    gewerbesteuer: steuer.gewerbesteuer,
+    vorauszahlungen,
+    nachzahlung: steuer.gewerbesteuer - vorauszahlungen,
+    verlustvortragJahresende: verrechnet.rest,
+  };
+}
+
+function erstelleGuv(j: Journal): Posten[] {
+  return Object.entries(GUV)
+    .map(([posten, text]) => ({ posten, text, betragCent: j.posten(["ertrag"], posten) - j.posten(["aufwand"], posten) }))
+    .sort((a, b) => Number(a.posten) - Number(b.posten));
+}
+
+function erstelleBilanz(h: Holding, j: Journal, ergebnis: Cent, ruecklage: Cent): Bilanz {
+  const aktiva = Object.entries(AKTIVA).map(([posten, text]) => ({ posten, text, betragCent: j.posten(["aktiv"], posten) }));
+  const vortrag = j.saldo("2020");
+  const passiva = Object.entries(PASSIVA).flatMap(([posten, text]): Posten[] => {
+    // Mit Rücklage zeigt die Bilanz statt Vortrag und Jahresergebnis den Bilanzgewinn (§ 268 Abs. 1 HGB).
+    if (posten === "A.IV") {
+      return ruecklage > 0
+        ? [{ posten, text: "Bilanzgewinn", betragCent: vortrag + ergebnis - ruecklage }]
+        : [{ posten, text: vortrag < 0 ? "Verlustvortrag" : text, betragCent: vortrag }];
+    }
+    if (posten === "A.V") return ruecklage > 0 ? [] : [{ posten, text: ergebnis < 0 ? "Jahresfehlbetrag" : text, betragCent: ergebnis }];
+    return [{ posten, text, betragCent: j.posten(["passiv"], posten) }];
+  });
+  const summeAktiva = summe(aktiva.map((p) => p.betragCent));
+  if (summeAktiva !== summe(passiva.map((p) => p.betragCent))) throw new SteuernFehler("Interner Fehler: Die Bilanz geht nicht auf.");
+  const vonArt = (art: string, zinskonto: string): Cent => summe([...h.darlehen.filter((d) => d.art === art).map((d) => j.saldo(d.konto)), j.saldo(zinskonto)]);
+  return {
+    aktiva: aktiva.filter((p) => p.betragCent !== 0),
+    passiva: passiva.filter((p) => p.betragCent !== 0),
+    summeCent: summeAktiva,
+    davonForderungenGegenGesellschafterCent: vonArt("an-gesellschafter", "1310"),
+    davonVerbindlichkeitenGegenueberGesellschafterCent: vonArt("vom-gesellschafter", "2310"),
+    davonVortragCent: ruecklage > 0 ? vortrag : null,
+  };
+}
+
+/** Prüft das Eigenkapital. Bei Überschuldung oder halbem Verlust des Stammkapitals gibt es kein Ergebnis. */
+function pruefeKapital(h: Holding, eigenkapital: Cent, stammkapital: Cent): void {
+  if (eigenkapital < 0) {
+    throw new SteuernFehler("Die Schulden sind höher als das Vermögen (bilanzielle Überschuldung). Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen (§ 15a InsO).");
+  }
+  const grenze = ladeWissen("jahresabschluss", h.jahr).wert("kapitalverlustVersammlung");
+  if (eigenkapital * 100 <= stammkapital * (100 - grenze)) {
+    throw new SteuernFehler("Mindestens die Hälfte des Stammkapitals ist verloren. Die Geschäftsführung muss unverzüglich eine Gesellschafterversammlung einberufen (§ 49 Abs. 3 GmbHG). Bitte an eine Steuerberatung wenden.");
+  }
+}
+
+function erklaereAnnahmen(h: Holding): Annahme[] {
+  const annahmen: Annahme[] = [];
+  const gewandelt = h.vorgaenge.filter((v) => v.art === "wandlung");
+  if (gewandelt.length > 0) {
+    const abschlag = gewandelt.some((v) => v.mitAbschlag) ? " Gewandelt wurde mit Abschlag: Nach der Gegenansicht wäre der Wertvorteil steuerpflichtiger Gewinn. Bitte vor der Abgabe klären." : "";
+    annahmen.push({
+      thema: "Wandlung", gewaehlt: "ohne-gewinn",
+      text: `Darlehen und gewandelte Zinsen werden zu Anschaffungskosten der Anteile, ohne Gewinn. Das ist die überwiegende, aber nicht abschließend geklärte Sicht.${abschlag}`,
+    });
+  }
+  if (h.annahmen.safe !== null && h.darlehen.some((d) => d.art === "safe")) {
+    annahmen.push({
+      thema: "SAFE", gewaehlt: h.annahmen.safe,
+      text: h.annahmen.safe === "wie-forderung"
+        ? "Der SAFE steht mit dem gezahlten Betrag bei den sonstigen Ausleihungen. Ein späterer Gewinn vor der Wandlung wäre voll steuerpflichtig, ein Verlust eher abziehbar. Amtlich geklärt ist das nicht. Auf dieses Jahr hat die Wahl keinen Einfluss."
+        : "Der SAFE steht mit dem gezahlten Betrag bei den sonstigen Ausleihungen, steuerlich wird er wie ein Anteil gesehen (§ 8b KStG): Ein späterer Gewinn wäre zu 95 % frei, ein Verlust nicht abziehbar. Amtlich geklärt ist das nicht. Auf dieses Jahr hat die Wahl keinen Einfluss.",
+    });
+  }
+  return annahmen;
+}
+
+const ausstehendeEinlagen = (h: Holding): AusstehendeEinlage[] =>
+  h.beteiligungen.filter((b) => b.ausstehendeEinlage > 0).map((b) => ({
+    beteiligung: b.name, offenCent: b.ausstehendeEinlage, eingefordertCent: b.eingefordert, nichtEingefordertCent: b.ausstehendeEinlage - b.eingefordert,
+  }));
+
+/** Nur Hinweise. Ob abzuschreiben ist, entscheidet das Programm nicht. */
+function werthaltigkeit(h: Holding, j: Journal, eigenkapital: Cent): string[] {
+  return h.beteiligungen.flatMap((b) => {
+    const buchwert = j.saldo(b.konto);
+    if (!b.anzeichenWertminderung || buchwert === 0) return [];
+    const abgeschrieben = h.jahresende.wertminderungen.some((w) => w.beteiligung === b.name);
+    const zuKlein = eigenkapital < buchwert;
+    if (abgeschrieben && !zuKlein) return [];
+    return [[
+      `„${b.name}“ steht mit ${alsText(buchwert)} in der Bilanz, es gibt aber Anzeichen für einen niedrigeren Wert. Bitte prüfen, ob dieser Wert noch stimmt, und das Ergebnis aufschreiben (§ 253 Abs. 3 HGB).`,
+      ...(zuKlein ? [`Das Eigenkapital der Holding (${alsText(eigenkapital)}) ist kleiner als dieser Buchwert. Eine Abschreibung könnte also mehr als das Eigenkapital aufbrauchen. Bitte die Folgen vor dem Abschluss mit Fachleuten klären.`] : []),
+    ].join(" ")];
+  });
+}
+
+function anhangspunkte(h: Holding, j: Journal, b: Bilanz): string[] {
+  const betrag = (cent: Cent): string => alsText(cent);
+  return [
+    `Firma, Sitz (${h.gesellschaft.sitz}), Registergericht und Registernummer`,
+    "Bewertungsmethoden: Beteiligungen und Ausleihungen zu Anschaffungskosten, bei dauerhafter Wertminderung niedriger",
+    ...h.jahresende.wertminderungen.map((w) => `Abschreibung auf ${w.beteiligung}: neuer Wert ${betrag(w.wert)}. Grund: ${w.nachweis}`),
+    ...ausstehendeEinlagen(h).flatMap((e) => [
+      ...(e.eingefordertCent > 0 ? [`Eingeforderte, noch nicht gezahlte Einlage bei ${e.beteiligung}: ${betrag(e.eingefordertCent)}, steht als Schuld in der Bilanz`] : []),
+      ...(e.nichtEingefordertCent > 0 ? [`Noch nicht eingeforderte Einlage bei ${e.beteiligung}: ${betrag(e.nichtEingefordertCent)}, steht nicht in der Bilanz. Als sonstige finanzielle Verpflichtung nennen, wenn sie für die Finanzlage wichtig ist, bei verbundenen Unternehmen gesondert (§ 285 Nr. 3a HGB)`] : []),
+    ]),
+    ...h.darlehen.filter((d) => d.art === "an-gesellschafter" && j.saldo(d.konto) !== 0).map((d) =>
+      `Kredit an ${h.gesellschaft.gesellschafter}: „${d.name}“, ${betrag(j.saldo(d.konto))}, Zinssatz ${prozentText(d.zinssatz)}, Bedingungen und zurückgezahlte Beträge. Pflicht, wenn der Gesellschafter Geschäftsführer ist`),
+    ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0
+      ? [`Verbindlichkeiten gegenüber dem Gesellschafter: ${betrag(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}, dazu Schulden mit mehr als fünf Jahren Restlaufzeit`]
+      : []),
+    ...(b.davonForderungenGegenGesellschafterCent !== 0 ? [`Forderungen gegen den Gesellschafter: ${betrag(b.davonForderungenGegenGesellschafterCent)}`] : []),
+    "Durchschnittliche Zahl der Arbeitnehmer: 0",
+    "Bürgschaften und andere Haftungen, falls vorhanden",
+    "Ungewöhnlich hohe oder seltene Erträge und Aufwendungen, z. B. aus Anteilsverkäufen",
+  ];
+}
+
+export const prozentText = (p: number): string => `${String(p / EIN_PROZENT).replace(".", ",")} %`;
+
+function berechneFristen(jahr: number, umsatzsteuer: boolean): Termin[] {
+  const w = ladeWissen("jahresabschluss", jahr);
+  const stichtag = tag(jahr, 12, 31);
+  return [
+    { was: "Jahresabschluss aufstellen", bis: monatsende(stichtag, w.wert("aufstellungKlein")) },
+    { was: "Körperschaft- und Gewerbesteuererklärung und E-Bilanz (ohne Steuerberatung)", bis: naechsterWerktag(monatsende(stichtag, ladeWissen("fristen", jahr).wert("steuererklaerung"))) },
+    ...(umsatzsteuer ? [{ was: "Umsatzsteuererklärung für das Jahr (ohne Steuerberatung)", bis: naechsterWerktag(monatsende(stichtag, ladeWissen("fristen", jahr).wert("steuererklaerung"))) }] : []),
+    { was: "Abschluss feststellen und über den Gewinn beschließen", bis: monatsende(stichtag, w.wert("feststellungKlein")) },
+    { was: "Abschluss beim Unternehmensregister einreichen", bis: monatsende(stichtag, w.wert("offenlegung")) },
+  ];
+}
+
+function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerbesteuer; bilanz: Bilanz; merk: Merkposten; freiesKapital: Cent; ergebnis: Cent; ruecklage: Cent }): string[] {
+  const hinweise = [...a.merk.hinweise];
+  const aufrundung = ladeWissen("koerperschaftsteuer", h.jahr).wert("anrechnungAufrundung");
+  const cent = a.kst.anrechenbareKapitalertragsteuer % aufrundung;
+  if (cent !== 0) hinweise.push(`Das Finanzamt rundet die anzurechnende Kapitalertragsteuer auf volle Euro auf (§ 36 Abs. 3 EStG). Der Bescheid kann deshalb um ${alsText(aufrundung - cent)} günstiger sein.`);
+  if (a.kst.einkommenVorVerlustabzug < 0) hinweise.push("Der Verlust wird vorgetragen. Ohne Verzicht prüft das Finanzamt zuerst einen Verlustrücktrag in die beiden Vorjahre (§ 10d EStG). Das rechnet dieses Programm nicht.");
+  if (a.kst.koerperschaftsteuer > 0 || a.gewst.gewerbesteuer > 0) hinweise.push("Das Finanzamt und die Gemeinde können Vorauszahlungen für die Folgejahre festsetzen.");
+  if (a.bilanz.davonForderungenGegenGesellschafterCent > Math.max(a.freiesKapital, 0)) {
+    hinweise.push("Das Darlehen an den Gesellschafter ist höher als das Eigenkapital über dem Stammkapital. Ist der Gesellschafter Geschäftsführer, kann es sofort zurückzuzahlen sein (§ 43a GmbHG). Bitte beraten lassen.");
+  }
+  if (a.merk.ausEinlagekonto > 0) hinweise.push(`${alsText(a.merk.ausEinlagekonto)} der Ausschüttung kommen aus dem steuerlichen Einlagekonto. Das muss dem Gesellschafter bescheinigt werden, sonst gilt der Betrag als normale Ausschüttung (§ 27 KStG).`);
+  if (h.gesellschaft.rechtsform === "ug" && a.ergebnis < 0 && (h.vorjahr.salden.get("2015") ?? 0) > 0) hinweise.push("Die gesetzliche Rücklage darf Verluste ausgleichen. Das rechnet dieses Programm nicht.");
+  if (a.ruecklage > 0) hinweise.push("Die Einstellung in die gesetzliche Rücklage (Konto 2040) ist kein Aufwand. Im E-Bilanz-Programm gehört sie zur Ergebnisverwendung.");
+  return hinweise;
+}
+
+/** Jahresabschluss und Steuern einer kleinen Holding */
+export function berechneHolding(h: Holding): Holdingabschluss {
+  const buchhalter = new Buchhalter(h);
+  const { journal: j, merk } = buchhalter;
+
+  const vorSteuern = summe(erstelleGuv(j).filter((p) => p.posten !== "14").map((p) => p.betragCent));
+  // Je Beteiligung gerechnet, damit die Prozentgrenzen einzeln zählen
+  const dividenden = h.beteiligungen.flatMap((b) => {
+    const eigene = merk.dividenden.filter((d) => d.beteiligung === b.name);
+    return eigene.length === 0 ? [] : [dividendensteuer(summe(eigene.map((d) => d.betrag)), eigene.every((d) => d.steuerfrei), b.anteilJahresbeginn, h.jahr)];
+  });
+  const kst = berechneKst(h, j, merk, vorSteuern, dividenden);
+  const gewst = berechneGewSt(h, j, merk, kst.einkommenVorVerlustabzug, dividenden);
+  buchhalter.bucheSteuer("koerperschaftsteuer", kst.koerperschaftsteuer);
+  buchhalter.bucheSteuer("solidaritaetszuschlag", kst.solidaritaetszuschlag);
+  buchhalter.bucheSteuer("gewerbesteuer", gewst.gewerbesteuer);
+
+  const guv = erstelleGuv(j);
+  const ergebnis = summe(guv.map((p) => p.betragCent));
+  const steueraufwand: Steueraufwand = {
+    laufendesJahr: kst.koerperschaftsteuer + kst.solidaritaetszuschlag + gewst.gewerbesteuer,
+    vorjahre: merk.steuernVorjahre,
+    hinzurechnung: vorSteuern - ergebnis,
+  };
+  if (steueraufwand.laufendesJahr + summe(Object.values(steueraufwand.vorjahre)) !== steueraufwand.hinzurechnung) throw new SteuernFehler("Interner Fehler: Der Steueraufwand geht nicht auf.");
+  const umsatzsteuer = umsatzsteuerJahr(h, merk.umsatzsteuer);
+  const vortrag = j.saldo("2020");
+  const stammkapital = j.saldo("2000");
+  const eigenkapital = summe([stammkapital, j.saldo("2010"), j.saldo("2015"), vortrag, ergebnis]);
+  pruefeKapital(h, eigenkapital, stammkapital);
+  const ruecklage = h.gesellschaft.rechtsform === "ug" ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), h.jahr) : 0;
+  j.buche(tag(h.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
+  const bilanz = erstelleBilanz(h, j, ergebnis, ruecklage);
+
+  const { salden } = h.vorjahr;
+  const plan = [...j.konten.values()];
+  const offenlegung = pruefeOffenlegung(
+    h,
+    { bilanzsummeCent: bilanz.summeCent, umsatzCent: 0, arbeitnehmer: 0 },
+    {
+      bilanzsummeCent: summe(plan.filter((k) => k.art === "aktiv").map((k) => salden.get(k.nummer) ?? 0)),
+      umsatzCent: h.vorjahr.umsatz,
+      arbeitnehmer: h.vorjahr.arbeitnehmer,
+    },
+  );
+  const schlusssalden = plan
+    .filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040")
+    .map((k): [string, Cent] => [k.nummer, k.nummer === "2030" ? ergebnis - ruecklage : j.saldo(k.nummer)]);
+
+  const abschluss = {
+    jahr: h.jahr, bilanz, guv, ergebnisVorSteuernCent: vorSteuern, jahresergebnisCent: ergebnis, koerperschaftsteuer: kst, gewerbesteuer: gewst, steueraufwand,
+    steuerlichesEinlagekontoCent: merk.einlagekonto,
+  };
+  return {
+    art: "holding",
+    firma: h.gesellschaft.name,
+    annahmen: erklaereAnnahmen(h),
+    ...abschluss,
+    guv: guv.filter((p) => p.betragCent !== 0),
+    einstellungRuecklageCent: ruecklage,
+    umsatzsteuer,
+    ausstehendeEinlagen: ausstehendeEinlagen(h),
+    ausschuettbarerGewinnFolgejahrCent: Math.max(vortrag + ergebnis - ruecklage, 0),
+    offenlegung,
+    anhang: anhangspunkte(h, j, bilanz),
+    fristen: berechneFristen(h.jahr, umsatzsteuer.jahreserklaerungNoetig),
+    ausfuellhilfe: ausfuellhilfe(abschluss),
+    saldenliste: plan.map((k) => ({ konto: k.nummer, name: k.name, saldoCent: j.sollsaldo(k.nummer) })).filter((s) => s.saldoCent !== 0),
+    buchungen: j.saetze,
+    folgejahr: {
+      vorjahr: {
+        salden: Object.fromEntries(schlusssalden.filter(([, cent]) => cent !== 0).map(([konto, cent]) => [konto, alsEingabe(cent)])),
+        verlustvortragKoerperschaftsteuer: alsEingabe(kst.verlustvortragJahresende),
+        verlustvortragGewerbesteuer: alsEingabe(gewst.verlustvortragJahresende),
+        einlagekonto: alsEingabe(merk.einlagekonto),
+        feststellung: null,
+        umsatz: "0,00",
+        arbeitnehmer: 0,
+      },
+      zinsenJahresbeginn: Object.fromEntries([...buchhalter.offeneZinsen()].map(([name, cent]) => [name, alsEingabe(cent)])),
+    },
+    hinweise: [
+      ...umsatzsteuerHinweise(h, umsatzsteuer, merk.umsatzsteuer),
+      ...werthaltigkeit(h, j, eigenkapital),
+      ...sammleHinweise(h, { kst, gewst, bilanz, merk, freiesKapital: eigenkapital - stammkapital, ergebnis, ruecklage }),
+    ],
+    nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
+  };
+}
+
+/** Saldenliste für ein E-Bilanz-Programm: Konto;Saldo;Name, Soll positiv, ohne Kopfzeile. */
+export function saldenlisteCsv(salden: readonly Saldo[]): string {
+  // Trennzeichen und Sonderzeichen in Namen würden die Spalten verschieben oder den Import stören.
+  const sauber = (name: string): string => name.replace(/[^\p{L}\p{N} .,&%()/+-]/gu, " ").replace(/\s+/g, " ").trim();
+  return salden.map((s) => `${s.konto};${alsEingabe(s.saldoCent)};${sauber(s.name)}\n`).join("");
+}

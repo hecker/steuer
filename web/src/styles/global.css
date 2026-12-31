@@ -1,0 +1,406 @@
+:root {
+  color-scheme: light dark;
+  --grund: #ffffff;
+  --text: #1b1b1f;
+  --leise: #66666f;
+  --linie: #e6e6ea;
+  --akzent: #3150c8;
+  --figur: #a4a4ac;
+  --figur-leise: #dcdce1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #0b0c0e;
+    --text: #e6e7eb;
+    --leise: #9598a1;
+    --linie: #24262a;
+    --akzent: #a3b4ff;
+    --figur: #5f626a;
+    --figur-leise: #303237;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: min(100% - 3rem, 62rem);
+  margin-inline: auto;
+  background: var(--grund);
+  color: var(--text);
+  font: 400 1.0625rem/1.6 Geist, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1 {
+  font-size: clamp(2.125rem, 1.7rem + 1.8vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h2,
+h3,
+dt,
+th {
+  font-size: inherit;
+  font-weight: 500;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.7rem;
+  letter-spacing: -0.01em;
+}
+
+p,
+dd {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--figur);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
+  color: var(--akzent);
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 4px;
+}
+
+.leise {
+  color: var(--leise);
+}
+
+.sprung {
+  position: absolute;
+  top: -5rem;
+}
+
+.sprung:focus {
+  top: 0.5rem;
+}
+
+.kopf,
+.fuss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.kopf {
+  justify-content: space-between;
+  padding-block: 1.5rem;
+}
+
+.kopf a,
+.fuss a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  text-decoration: none;
+}
+
+.kopf a:first-child {
+  font-weight: 500;
+}
+
+.fuss {
+  padding-block: 1.5rem 3rem;
+  border-top: 1px solid var(--linie);
+  color: var(--leise);
+}
+
+.auftakt {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 3rem 4rem;
+}
+
+.auftakt > div:first-child {
+  display: grid;
+  gap: 1.25rem;
+  align-content: center;
+  justify-items: start;
+  max-width: 28rem;
+}
+
+.auftakt .bierdeckel {
+  width: min(100%, 26rem);
+  margin-inline: auto;
+}
+
+.wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.verweis {
+  color: var(--akzent);
+  text-decoration-color: currentColor;
+}
+
+.titel {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 38rem;
+  padding-block: 3rem 4rem;
+}
+
+section {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 2.5rem 3.5rem;
+  border-top: 1px solid var(--linie);
+}
+
+.inhalt {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 40rem;
+}
+
+.paare {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.paare dd {
+  color: var(--leise);
+}
+
+.punkte {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.brotkrumen ol {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.brotkrumen li + li::before {
+  content: '/';
+  padding-inline: 0.5rem;
+}
+
+.brotkrumen a {
+  display: inline-block;
+  padding-block: 0.2rem;
+}
+
+.liste {
+  display: grid;
+  gap: 2rem;
+  max-width: 40rem;
+  padding-block: 2.5rem 4rem;
+}
+
+.liste li {
+  display: grid;
+  gap: 0.35rem;
+}
+
+/* Text aus Markdown: Überschriften links, alles andere rechts, wie bei den Abschnitten der übrigen Seiten. */
+.text {
+  position: relative;
+  display: grid;
+  row-gap: 1rem;
+}
+
+.text > * {
+  min-width: 0;
+  max-width: 40rem;
+}
+
+.text > h2 {
+  margin-top: 2.5rem;
+}
+
+.text > h2::before {
+  position: absolute;
+  right: 0;
+  left: 0;
+  margin-top: -2.5rem;
+  border-top: 1px solid var(--linie);
+  content: '';
+}
+
+.text > :last-child {
+  margin-bottom: 3.5rem;
+}
+
+.text > :has(+ h2) {
+  margin-bottom: 2.5rem;
+}
+
+.text ul,
+.text ol {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.4rem;
+}
+
+.text ul {
+  list-style: disc;
+}
+
+.text ol {
+  list-style: decimal;
+}
+
+.text li::marker {
+  color: var(--leise);
+}
+
+.text strong {
+  font-weight: 500;
+}
+
+time,
+td {
+  font-variant-numeric: tabular-nums;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.4;
+}
+
+table + .paare {
+  margin-top: 1.5rem;
+}
+
+th,
+td {
+  padding: 0.7rem 1rem 0.7rem 0;
+  border-bottom: 1px solid var(--linie);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  padding-top: 0;
+  color: var(--leise);
+  vertical-align: bottom;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+.quartal {
+  display: block;
+  color: var(--leise);
+}
+
+address {
+  font-style: normal;
+}
+
+@media (max-width: 27rem) {
+  th,
+  td {
+    padding-right: 0.5rem;
+  }
+
+  .text table {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  table,
+  .text table {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .paare > div {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 56rem) {
+  .auftakt {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding-block: 4rem 6rem;
+  }
+
+  .auftakt .bierdeckel {
+    width: 100%;
+  }
+
+  section {
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+    padding-block: 3rem 4rem;
+  }
+
+  .text {
+    grid-template-columns: 1fr 2fr;
+    column-gap: 2rem;
+  }
+
+  .text > * {
+    grid-column: 2;
+  }
+
+  .text > h2 {
+    grid-column: 1;
+    margin-top: 3rem;
+  }
+
+  .text > h2::before {
+    margin-top: -3rem;
+  }
+
+  .text > h2 + * {
+    margin-top: 3rem;
+  }
+
+  .text > :has(+ h2),
+  .text > :last-child {
+    margin-bottom: 4rem;
+  }
+}

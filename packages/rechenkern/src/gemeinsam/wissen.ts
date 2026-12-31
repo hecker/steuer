@@ -1,0 +1,99 @@
+import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
+import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
+import fristen2025 from "../../wissen/2025/fristen.json" with { type: "json" };
+import gewerbesteuer2025 from "../../wissen/2025/gewerbesteuer.json" with { type: "json" };
+import jahresabschluss2025 from "../../wissen/2025/jahresabschluss.json" with { type: "json" };
+import koerperschaftsteuer2025 from "../../wissen/2025/koerperschaftsteuer.json" with { type: "json" };
+import umsatzsteuer2025 from "../../wissen/2025/umsatzsteuer.json" with { type: "json" };
+import ausschuettung2026 from "../../wissen/2026/ausschuettung.json" with { type: "json" };
+import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
+import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
+import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
+import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
+import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json" with { type: "json" };
+import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
+import { SteuernFehler } from "./fehler.ts";
+
+export interface Quelle {
+  titel: string;
+  url: string;
+  geprueft: string;
+  hinweis?: string;
+}
+
+export interface Wert {
+  /** null, solange der Wert offen ist */
+  wert: number | null;
+  einheit: string;
+  text: string;
+  quelle: string;
+  stelle: string;
+  geprueft: string;
+  /** "belegt" oder "offen" */
+  status: string;
+}
+
+export interface Formularzeile {
+  zeile: number;
+  kennzahl: string;
+  text: string;
+  formular?: string;
+  quelle: string;
+  geprueft: string;
+  status: string;
+}
+
+/** Eine Wissensdatei: ein Thema in einem Steuerjahr. Neue Themen sind neue Dateien. */
+export interface Wissensdatei {
+  jahr: number;
+  thema: string;
+  quellen: Record<string, Quelle>;
+  werte: Record<string, Wert>;
+  zeilen: Record<string, Formularzeile>;
+}
+
+export const wissensdateien: readonly Wissensdatei[] = [
+  umsatzsteuer2025, umsatzsteuer2026, euer2025, euer2026,
+  jahresabschluss2025, jahresabschluss2026,
+  koerperschaftsteuer2025, koerperschaftsteuer2026,
+  gewerbesteuer2025, gewerbesteuer2026,
+  ausschuettung2025, ausschuettung2026,
+  fristen2025, fristen2026,
+];
+
+export class Wissen {
+  readonly datei: Wissensdatei;
+
+  constructor(datei: Wissensdatei) {
+    this.datei = datei;
+  }
+
+  wert(name: string): number {
+    const w = this.datei.werte[name];
+    if (!w || w.status !== "belegt" || w.wert === null) {
+      throw new SteuernFehler(`Der Wert „${name}“ ist für ${this.datei.jahr} nicht belegt. Es wird nichts berechnet.`);
+    }
+    return w.wert;
+  }
+
+  zeile(schluessel: string): Formularzeile {
+    const z = this.datei.zeilen[schluessel];
+    if (!z || z.status !== "belegt") {
+      throw new SteuernFehler(`Die Formularzeile „${schluessel}“ ist für ${this.datei.jahr} nicht belegt. Es wird nichts berechnet.`);
+    }
+    return z;
+  }
+}
+
+export function unterstuetzteJahre(thema: string): number[] {
+  return wissensdateien.filter((d) => d.thema === thema).map((d) => d.jahr);
+}
+
+export function ladeWissen(thema: string, jahr: number): Wissen {
+  const datei = wissensdateien.find((d) => d.thema === thema && d.jahr === jahr);
+  if (!datei) {
+    const jahre = unterstuetzteJahre(thema).join(", ");
+    throw new SteuernFehler(`Das Steuerjahr ${jahr} wird nicht unterstützt. Vorhanden: ${jahre || "keines"}.`);
+  }
+  return new Wissen(datei);
+}

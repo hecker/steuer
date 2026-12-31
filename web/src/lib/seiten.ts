@@ -1,0 +1,67 @@
+import { getCollection } from 'astro:content'
+import { config } from '../config'
+
+/** Feste Seiten mit dem Tag der letzten inhaltlichen Änderung. Daraus entstehen Sitemap und llms.txt. */
+export const feste = {
+  start: {
+    pfad: '/',
+    name: 'Startseite',
+    titel: 'Steuern selbst machen, als Selbstständiger oder kleine Firma | steuern.dev',
+    beschreibung:
+      'Ein Werkzeug für Selbstständige, UG und GmbH: Eine KI liest deine Belege, feste Regeln rechnen, du gibst in ELSTER ab. Für Voranmeldung, EÜR und kleine Holding.',
+    geaendert: '2026-12-31',
+  },
+  ratgeber: {
+    pfad: '/ratgeber',
+    name: 'Ratgeber',
+    titel: 'Ratgeber: Steuern selbst machen, Schritt für Schritt | steuern.dev',
+    beschreibung:
+      'Anleitungen für Selbstständige, UG und GmbH: Voranmeldung, § 13b, EÜR, Holding, Offenlegung. Mit Beispielrechnung, häufigen Fehlern und amtlichen Quellen.',
+    geaendert: '2026-12-31',
+  },
+  fristen: {
+    pfad: '/fristen',
+    name: 'Steuerfristen 2027',
+    titel: 'Steuerfristen 2027 für Selbstständige, UG und GmbH | steuern.dev',
+    beschreibung:
+      'Wichtige Steuertermine 2027: Umsatzsteuer-Voranmeldung, Vorauszahlungen, Steuererklärungen für 2026 und Offenlegung. Mit Wochenenden, Feiertagen und amtlichen Quellen.',
+    geaendert: '2026-12-31',
+  },
+  warum: {
+    pfad: '/warum',
+    name: 'Warum steuern.dev',
+    titel: 'Warum steuern.dev: die Idee vom Bierdeckel',
+    beschreibung:
+      '2003 sollte ein Bierdeckel reichen, um die eigene Steuer auszurechnen. Das Steuerrecht ist kompliziert geblieben. steuern.dev macht das Erledigen einfacher.',
+    geaendert: '2026-12-31',
+  },
+} as const
+
+export const ratgeber = async () => (await getCollection('ratgeber')).sort((a, b) => a.data.reihe - b.data.reihe)
+
+export const adresse = (pfad: string) => new URL(pfad, import.meta.env.SITE).href
+
+/* Strukturierte Daten. Nur Angaben, die auch sichtbar auf der Seite stehen. */
+
+const personId = adresse('/warum#autor')
+
+export const autor = { '@type': 'Person', '@id': personId, name: config.kontakt.name, url: personId } as const
+
+export const website = {
+  '@type': 'WebSite',
+  '@id': adresse('/#website'),
+  name: config.name,
+  url: adresse('/'),
+  inLanguage: 'de',
+  publisher: autor,
+} as const
+
+export const brotkrumen = (stufen: { name: string; pfad: string }[]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: stufen.map(({ name, pfad }, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name,
+    item: adresse(pfad),
+  })),
+})

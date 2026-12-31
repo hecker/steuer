@@ -1,0 +1,333 @@
+import { type Tag, istTag, jahrVon } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsText, anteil, leseBetrag, prozent } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import {
+  ABSCHREIBUNGEN, ANLAGE_GRUPPEN, AUSGABE_FAELLE, type AusgabeFall, type Buchhaltung, type Buchung, EINNAHME_FAELLE,
+  type EinnahmeFall, FORMAT, type Firma, KATEGORIEN, RECHTSFORMEN, RHYTHMEN, UMSATZSTEUER_ARTEN, type Wiederkehrend,
+} from "./format.ts";
+import { leseJson } from "./json.ts";
+import { pruefeZusammenhang } from "./zusammenhang.ts";
+
+/** Abweichung zwischen Rechnungssteuer und nachgerechneter Steuer, die als Rundung durchgeht. */
+const RUNDUNG_CENT = 2;
+
+/** Länderkürzel der USt-IdNr. im übrigen Gemeinschaftsgebiet. Griechenland ist EL. */
+const EU_LAENDER = "AT|BE|BG|CY|CZ|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK";
+/** XI (Nordirland) gilt nur beim Handel mit Waren als EU. */
+const UST_ID = { "eu-leistung": new RegExp(`^(${EU_LAENDER})[A-Z0-9+*]{2,12}$`), "eu-lieferung": new RegExp(`^(${EU_LAENDER}|XI)[A-Z0-9+*]{2,12}$`) };
+
+const ARTEN = ["einnahme", "ausgabe", "anlage", "umsatzsteuer", "privatentnahme", "privateinlage", "homeoffice", "kilometer"] as const;
+
+/** Liest einzelne Felder und sammelt Fehler, damit alle auf einmal gemeldet werden. */
+export class Leser {
+  readonly fehler: string[];
+  private readonly ort: string;
+  private readonly daten: Record<string, unknown>;
+  private readonly benutzt = new Set<string>();
+
+  constructor(daten: Record<string, unknown>, ort: string, fehler: string[]) {
+    this.daten = daten;
+    this.ort = ort;
+    this.fehler = fehler;
+  }
+
+  melde(text: string): void {
+    this.fehler.push(`${this.ort}: ${text}`);
+  }
+
+  hat(feld: string): boolean {
+    this.benutzt.add(feld);
+    return this.daten[feld] !== undefined;
+  }
+
+  roh(feld: string): unknown {
+    this.benutzt.add(feld);
+    return this.daten[feld];
+  }
+
+  text(feld: string): string {
+    const wert = this.roh(feld);
+    if (typeof wert === "string" && wert.trim() !== "") return wert.trim();
+    this.melde(`Das Feld „${feld}“ fehlt oder ist leer.`);
+    return "";
+  }
+
+  textOderNull(feld: string): string | null {
+    return this.hat(feld) ? this.text(feld) : null;
+  }
+
+  auswahl<T extends string>(feld: string, erlaubt: readonly T[]): T {
+    const wert = this.roh(feld);
+    if (typeof wert === "string" && (erlaubt as readonly string[]).includes(wert)) return wert as T;
+    this.melde(`„${feld}“ ist ${wert === undefined ? "nicht angegeben" : `„${String(wert)}“ und wird nicht unterstützt`}. Erlaubt: ${erlaubt.join(", ")}.`);
+    return erlaubt[0] as T;
+  }
+
+  jaNein(feld: string, sonst: boolean): boolean {
+    if (!this.hat(feld)) return sonst;
+    const wert = this.roh(feld);
+    if (typeof wert !== "boolean") this.melde(`„${feld}“ muss true oder false sein.`);
+    return wert === true;
+  }
+
+  betrag(feld: string): Cent {
+    const wert = this.roh(feld);
+    const cent = typeof wert === "string" ? leseBetrag(wert) : null;
+    if (cent === null) this.melde(`„${feld}“ muss ein Betrag in Anführungszeichen mit genau zwei Nachkommastellen und ohne Tausenderpunkt sein, z. B. "1234,56".`);
+    return cent ?? 0;
+  }
+
+  positiv(feld: string): Cent {
+    const cent = this.betrag(feld);
+    if (cent < 0) this.melde(`„${feld}“ darf nicht negativ sein.`);
+    return cent;
+  }
+
+  betragOderNull(feld: string): Cent | null {
+    return this.hat(feld) ? this.positiv(feld) : null;
+  }
+
+  ganzeZahl(feld: string, von: number, bis: number): number {
+    const wert = this.roh(feld);
+    if (typeof wert === "number" && Number.isInteger(wert) && wert >= von && wert <= bis) return wert;
+    this.melde(`„${feld}“ muss eine ganze Zahl von ${von} bis ${bis} sein (ohne Anführungszeichen).`);
+    return von;
+  }
+
+  tag(feld: string): Tag {
+    const wert = this.roh(feld);
+    if (typeof wert === "string" && istTag(wert)) return wert;
+    this.melde(`„${feld}“ muss ein gültiges Datum der Form JJJJ-MM-TT sein.`);
+    return "1900-01-01";
+  }
+
+  /** Das Feld muss dastehen. null heißt bewusst: noch nicht bezahlt. */
+  tagOderNull(feld: string): Tag | null {
+    if (!this.hat(feld)) {
+      this.melde(`Das Feld „${feld}“ fehlt. Für offene Rechnungen null eintragen.`);
+      return null;
+    }
+    return this.roh(feld) === null ? null : this.tag(feld);
+  }
+
+  unbekannteFelder(): void {
+    for (const feld of Object.keys(this.daten)) {
+      if (!this.benutzt.has(feld)) this.melde(`Das Feld „${feld}“ gibt es hier nicht.`);
+    }
+  }
+}
+
+export function istObjekt(wert: unknown): wert is Record<string, unknown> {
+  return typeof wert === "object" && wert !== null && !Array.isArray(wert);
+}
+
+function leseFirma(l: Leser): Firma {
+  const firma: Firma = {
+    name: l.text("name"),
+    rechtsform: l.auswahl("rechtsform", RECHTSFORMEN),
+    umsatzsteuer: l.auswahl("umsatzsteuer", UMSATZSTEUER_ARTEN),
+    voranmeldung: l.auswahl("voranmeldung", RHYTHMEN),
+    dauerfristverlaengerung: l.jaNein("dauerfristverlaengerung", false),
+    sondervorauszahlung: l.betragOderNull("sondervorauszahlung"),
+    gruendung: l.hat("gruendung") ? l.tag("gruendung") : null,
+    gesamtumsatzVorjahr: l.betragOderNull("gesamtumsatzVorjahr"),
+  };
+  if (firma.sondervorauszahlung !== null && !(firma.dauerfristverlaengerung && firma.voranmeldung === "monat")) {
+    l.melde("Eine Sondervorauszahlung gibt es nur bei monatlicher Voranmeldung mit Dauerfristverlängerung.");
+  }
+  l.unbekannteFelder();
+  return firma;
+}
+
+/** Liest netto/steuer/brutto. Steht nur der Bruttobetrag auf dem Beleg, wird die Steuer herausgerechnet. */
+function leseBetraege(l: Leser, satz: number, korrektur: boolean): { netto: Cent; steuer: Cent } {
+  const vorher = l.fehler.length;
+  let netto: Cent;
+  let steuer: Cent;
+  if (l.hat("netto")) {
+    netto = l.betrag("netto");
+    if (satz === 0) steuer = l.hat("steuer") ? l.betrag("steuer") : 0;
+    else steuer = l.betrag("steuer");
+    if (l.hat("brutto") && l.betrag("brutto") !== netto + steuer && l.fehler.length === vorher) {
+      l.melde(`Netto ${alsText(netto)} und Steuer ${alsText(steuer)} ergeben nicht den Bruttobetrag.`);
+    }
+  } else if (l.hat("brutto")) {
+    const brutto = l.betrag("brutto");
+    if (l.hat("steuer")) l.melde("„steuer“ nur zusammen mit „netto“ angeben.");
+    steuer = anteil(brutto, satz, 100 + satz);
+    netto = brutto - steuer;
+  } else {
+    l.melde("Der Betrag fehlt: „netto“ und „steuer“ oder nur „brutto“ angeben.");
+    return { netto: 0, steuer: 0 };
+  }
+  if (l.fehler.length > vorher) return { netto, steuer };
+
+  if (satz === 0 && steuer !== 0) l.melde("Dieser Steuerfall hat keine Umsatzsteuer auf der Rechnung. „steuer“ muss 0,00 sein oder fehlen.");
+  const soll = prozent(netto, satz);
+  if (satz > 0 && Math.abs(steuer - soll) > RUNDUNG_CENT) {
+    l.melde(`Die Steuer ${alsText(steuer)} passt nicht zu ${satz} % von ${alsText(netto)} (${alsText(soll)}). Bei mehreren Steuersätzen je Satz eine Buchung anlegen.`);
+  }
+  if (netto === 0) l.melde("Der Betrag darf nicht 0,00 sein.");
+  if (netto < 0 && !korrektur) l.melde('Negative Beträge nur für Gutschriften und Rückzahlungen, dann mit "korrektur": true.');
+  if (netto > 0 && korrektur) l.melde('Bei "korrektur": true muss der Betrag negativ sein.');
+  return { netto, steuer };
+}
+
+function leseWiederkehrend(l: Leser): Wiederkehrend | null {
+  if (!l.hat("wiederkehrend")) return null;
+  const roh = l.roh("wiederkehrend");
+  if (!istObjekt(roh)) {
+    l.melde("„wiederkehrend“ braucht „gehoertZuJahr“ und „faelligkeit“.");
+    return null;
+  }
+  const w = new Leser(roh, "wiederkehrend", l.fehler);
+  const ergebnis = { gehoertZuJahr: w.ganzeZahl("gehoertZuJahr", 2000, 2100), faelligkeit: w.tag("faelligkeit") };
+  w.unbekannteFelder();
+  return ergebnis;
+}
+
+function leseBeleg(l: Leser, satz: number) {
+  const korrektur = l.jaNein("korrektur", false);
+  return {
+    ...leseBetraege(l, satz, korrektur),
+    korrektur,
+    rechnungsdatum: l.tag("rechnungsdatum"),
+    leistungsdatum: l.tag("leistungsdatum"),
+    zahlungsdatum: l.tagOderNull("zahlungsdatum"),
+    wiederkehrend: leseWiederkehrend(l),
+  };
+}
+
+/** Der Zahlbetrag ersetzt in der EÜR das Netto und braucht deshalb dasselbe Vorzeichen. */
+function leseZahlbetrag(l: Leser, korrektur: boolean): Cent | null {
+  if (!l.hat("zahlbetrag")) return null;
+  const vorher = l.fehler.length;
+  const cent = l.betrag("zahlbetrag");
+  if (l.fehler.length === vorher && (korrektur ? cent >= 0 : cent <= 0)) {
+    l.melde(korrektur ? 'Bei "korrektur": true muss auch „zahlbetrag“ negativ sein.' : "„zahlbetrag“ muss größer als 0,00 sein.");
+  }
+  return cent;
+}
+
+function leseEingang(l: Leser) {
+  const steuerfall = l.auswahl("steuerfall", Object.keys(AUSGABE_FAELLE) as AusgabeFall[]);
+  const inland = steuerfall.startsWith("inland");
+  const ohne = steuerfall === "ohne-umsatzsteuer";
+  // Bei § 13b und EU-Erwerb steht keine deutsche Steuer auf der Rechnung, deshalb Satz 0 für die Belegprüfung.
+  const beleg = leseBeleg(l, inland ? AUSGABE_FAELLE[steuerfall] : 0);
+  if (ohne && l.hat("vorsteuerabzug")) l.melde("„vorsteuerabzug“ passt nicht zu „ohne-umsatzsteuer“.");
+  if ((inland || ohne) && l.hat("zahlbetrag")) l.melde("„zahlbetrag“ gibt es nur bei § 13b und EU-Erwerb (Fremdwährung).");
+  return {
+    steuerfall,
+    ...beleg,
+    vorsteuerabzug: !ohne && l.jaNein("vorsteuerabzug", true),
+    zahlbetrag: leseZahlbetrag(l, beleg.korrektur),
+  };
+}
+
+function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
+  const art = l.auswahl("art", ARTEN);
+  const basis = { id, text: l.text("text") };
+  // Freie Felder zum Wiederfinden, ohne Einfluss auf die Rechnung.
+  if (l.hat("beleg")) l.text("beleg");
+  if (l.hat("notiz")) l.text("notiz");
+
+  switch (art) {
+    case "einnahme": {
+      const steuerfall = l.auswahl("steuerfall", Object.keys(EINNAHME_FAELLE) as EinnahmeFall[]);
+      const ustIdKunde = l.textOderNull("ustIdKunde");
+      if (steuerfall === "eu-lieferung" || steuerfall === "eu-leistung") {
+        if (!ustIdKunde) l.melde("Für diesen Steuerfall ist die USt-IdNr. des Kunden nötig („ustIdKunde“).");
+        else if (!UST_ID[steuerfall].test(ustIdKunde)) l.melde(`„${ustIdKunde}“ ist keine USt-IdNr. aus dem EU-Ausland (ohne Leerzeichen schreiben, Griechenland mit EL). Für Kunden außerhalb der EU passt dieser Steuerfall nicht.`);
+      }
+      return { ...basis, art, steuerfall, ustIdKunde, ...leseBeleg(l, EINNAHME_FAELLE[steuerfall]) };
+    }
+    case "ausgabe": {
+      const kategorie = l.auswahl("kategorie", KATEGORIEN);
+      const empfaenger = l.textOderNull("empfaenger");
+      if (kategorie === "geschenke" && !empfaenger) l.melde("Bei Geschenken muss „empfaenger“ angegeben sein.");
+      return { ...basis, art, kategorie, empfaenger, ...leseEingang(l) };
+    }
+    case "anlage": {
+      const gruppe = l.auswahl("gruppe", ANLAGE_GRUPPEN);
+      const abschreibung = l.auswahl("abschreibung", ABSCHREIBUNGEN);
+      const eingang = leseEingang(l);
+      const nutzungsdauerJahre = abschreibung === "linear" ? l.ganzeZahl("nutzungsdauerJahre", 1, 50) : null;
+      if (eingang.wiederkehrend) l.melde("„wiederkehrend“ gibt es nicht bei Anlagegütern.");
+      if (eingang.korrektur) l.melde("Korrekturen an Anlagegütern werden nicht unterstützt.");
+      if (!eingang.vorsteuerabzug && /^(13b|eu-erwerb)/.test(eingang.steuerfall)) {
+        l.melde("Anlagegüter mit § 13b-Steuer oder aus dem EU-Ausland ohne Vorsteuerabzug werden nicht unterstützt. Die selbst berechnete Steuer würde in den Anschaffungskosten fehlen.");
+      }
+      if (abschreibung === "gwg" && gruppe === "immateriell") l.melde("Ein GWG muss beweglich sein. Für Software „digital-1-jahr“ oder „linear“ verwenden.");
+      if (abschreibung === "digital-1-jahr" && gruppe === "andere") l.melde("„digital-1-jahr“ gilt nur für Computer (Gruppe buero) und Software (Gruppe immateriell).");
+      const buchwertVorjahr = l.betragOderNull("buchwertVorjahr");
+      if (buchwertVorjahr !== null && (abschreibung !== "linear" || jahrVon(eingang.leistungsdatum) >= jahr)) {
+        l.melde("„buchwertVorjahr“ gibt es nur bei linearer Abschreibung von Gütern aus früheren Jahren.");
+      }
+      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, ...eingang };
+    }
+    case "umsatzsteuer": {
+      const fuer = l.text("fuer");
+      if (!/^\d{4}-((0[1-9]|1[0-2])|Q[1-4]|jahr|sondervorauszahlung)$/.test(fuer)) {
+        l.melde("„fuer“ nennt den Zeitraum: z. B. 2026-03, 2026-Q1, 2026-jahr oder 2026-sondervorauszahlung.");
+      }
+      const richtung = l.auswahl("richtung", ["gezahlt", "erstattet"]);
+      return { ...basis, art, richtung, betrag: l.positiv("betrag"), zahlungsdatum: l.tag("zahlungsdatum"), fuer, lastschrift: l.jaNein("lastschrift", false) };
+    }
+    case "privatentnahme":
+    case "privateinlage":
+      return { ...basis, art, betrag: l.positiv("betrag"), zahlungsdatum: l.tag("zahlungsdatum") };
+    case "homeoffice":
+      return { ...basis, art, tage: l.ganzeZahl("tage", 1, 366) };
+    case "kilometer":
+      return { ...basis, art, kilometer: l.ganzeZahl("kilometer", 1, 200_000) };
+  }
+}
+
+export interface Gelesen {
+  buchhaltung: Buchhaltung;
+  hinweise: string[];
+}
+
+/** Liest und prüft den Inhalt einer Buchungsdatei. Bei jedem Fehler wird abgebrochen. */
+export function leseBuchhaltung(json: string): Gelesen {
+  const daten = leseJson(json);
+  if (!istObjekt(daten)) throw new SteuernFehler("Die Datei muss ein JSON-Objekt enthalten.");
+  if (daten["format"] !== FORMAT) {
+    throw new SteuernFehler(`Unbekanntes Format „${String(daten["format"])}“. Erwartet wird "format": "${FORMAT}".`);
+  }
+  const fehler: string[] = [];
+  const kopf = new Leser(daten, "Datei", fehler);
+  kopf.roh("format");
+  const jahr = kopf.ganzeZahl("jahr", 2000, 2100);
+  if (fehler.length === 0) ladeWissen("umsatzsteuer", jahr);
+
+  const firmaRoh = kopf.roh("firma");
+  const listeRoh = kopf.roh("buchungen");
+  kopf.unbekannteFelder();
+  if (!istObjekt(firmaRoh)) fehler.push("Datei: Der Abschnitt „firma“ fehlt.");
+  if (!Array.isArray(listeRoh)) fehler.push("Datei: Die Liste „buchungen“ fehlt.");
+  if (!istObjekt(firmaRoh) || !Array.isArray(listeRoh)) throw new SteuernFehler(fehler);
+
+  const firma = leseFirma(new Leser(firmaRoh, "firma", fehler));
+  const ids = new Set<string>();
+  const buchungen: Buchung[] = [];
+  listeRoh.forEach((roh: unknown, i) => {
+    if (!istObjekt(roh)) {
+      fehler.push(`Buchung Nr. ${i + 1}: Eintrag ist kein Objekt.`);
+      return;
+    }
+    const id = typeof roh["id"] === "string" ? roh["id"].trim() : "";
+    const l = new Leser(roh, id ? `Buchung „${id}“` : `Buchung Nr. ${i + 1}`, fehler);
+    l.text("id");
+    if (id && ids.has(id)) l.melde("Diese „id“ gibt es mehrfach.");
+    ids.add(id);
+    buchungen.push(leseBuchung(l, id, jahr));
+    l.unbekannteFelder();
+  });
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+
+  const buchhaltung: Buchhaltung = { jahr, firma, buchungen };
+  return { buchhaltung, hinweise: pruefeZusammenhang(buchhaltung) };
+}

@@ -1,0 +1,173 @@
+# Die Holdingdatei
+
+Eine JSON-Datei je Gesellschaft und Kalenderjahr, für GmbH und UG mit **einem** Gesellschafter, ohne Angestellte und ohne eigene Umsätze. Fertiges Beispiel: [`beispiel/holding-2026.json`](../beispiel/holding-2026.json).
+
+Du beschreibst, **was passiert ist**. Die doppelte Buchführung macht das Programm daraus.
+
+```sh
+npm run -s steuern -- holding <datei>                 # zum Lesen
+npm run -s steuern -- holding <datei> --json          # zur Weiterverarbeitung
+npm run -s steuern -- holding <datei> --saldenliste   # Konten für ein E-Bilanz-Programm
+```
+
+## Grundregeln
+
+- **Beträge** stehen in Anführungszeichen, mit zwei Nachkommastellen und ohne Tausenderpunkt: `"1234,56"`.
+- **Prozentsätze** stehen in Anführungszeichen: `"6"`, `"9,99"`. Höchstens sechs Nachkommastellen. Nie aufrunden: Bei 10 % und 15 % liegen Steuergrenzen.
+- **Tage** haben die Form `JJJJ-MM-TT`.
+- **Alles Unbekannte bricht ab**, auch ein Tippfehler im Feldnamen.
+- Kosten brutto eintragen, also mit Umsatzsteuer. Eine reine Holding darf keine Vorsteuer abziehen.
+
+## Kopf
+
+| Abschnitt | Felder |
+| --- | --- |
+| `format`, `jahr` | `"steuern-holding/1"`, 2025 oder 2026 |
+| `gesellschaft` | `name`, `rechtsform` (`gmbh`, `ug`), `sitz`, `hebesatz` (Zahl, von der Gemeinde), `gesellschafter`, `kirchensteuer` (`true`, wenn der Gesellschafter kirchensteuerpflichtig ist) |
+| `zweck` | siehe unten |
+| `umsatzsteuer` | siehe unten |
+| `ausschluss` | 19 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/holding/format.ts). |
+| `annahmen` | nur bei SAFE oder Wandlung, siehe unten |
+
+### `zweck`: offenlegen oder nur hinterlegen?
+
+| Feld | Bedeutung |
+| --- | --- |
+| `lautVertrag` | was im Gesellschaftsvertrag und im Handelsregister steht |
+| `tatsaechlich` | was die Gesellschaft wirklich tut |
+| `imJahrGeaendert` | `true`, wenn sich eines davon im Jahr geändert hat |
+
+Werte für beide Felder:
+
+- `nur-beteiligungen`: Beteiligungen kaufen, halten, verwalten und verkaufen, sonst nichts. Stimmrechte ausüben gehört dazu.
+- `mit-eingriff`: Die Holding greift in die Verwaltung ihrer Beteiligungen ein.
+- `auch-anderes`: auch Beratung, Vermietung oder anderes.
+- `unklar`
+
+Widersprechen sich die Angaben, meldet das Programm „nicht eindeutig“ und zeigt die Folgen beider Wege.
+
+### `umsatzsteuer`: Unternehmer oder nicht?
+
+| Feld | Bedeutung |
+| --- | --- |
+| `status` | `nicht-unternehmer`: hält nur Beteiligungen und leistet nichts gegen Entgelt. `kleinunternehmer`. `vorsteuerabzug`: Unternehmer mit Recht auf Vorsteuer. `unklar`. |
+| `ustIdNr` | `true`, wenn die Holding eine Umsatzsteuer-Identifikationsnummer hat |
+| `voranmeldung` | `quartal` ist der Normalfall. `monat` bei mehr als 9.000 € Umsatzsteuer im Vorjahr. |
+| `auslandsrechnungen` | `true`, wenn ein Anbieter aus dem Ausland abrechnet, z. B. Bank oder Software. Dann braucht jeder Vorgang `kosten` das Feld `anbieter`. |
+
+Warum das zählt, steht im [Holding-Wissen, Abschnitt 7](../holding/wissen/README.md#7-umsatzsteuer).
+
+### `annahmen`: Ungeklärtes bewusst wählen
+
+| Feld | Nötig bei | Werte |
+| --- | --- | --- |
+| `safe` | SAFE in der Liste `darlehen` | `wie-forderung` oder `wie-anteil` |
+| `wandlung` | Vorgang `wandlung` | `ohne-gewinn` |
+
+Die Hintergründe stehen unter [„Strittig oder ungeklärt“](../holding/wissen/README.md#9-strittig-oder-ungeklärt). Die Wahl steht im Ergebnis ganz oben.
+
+## `vorjahr`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `salden` | Schlusssaldo je Konto, positiv auf der üblichen Seite. Verluste auf 2020 und 2030 sind negativ. |
+| `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | aus den **Bescheiden**, nicht aus der Bilanz |
+| `feststellung` | Tag des Beschlusses über den Vorjahresabschluss, oder `null` |
+| `umsatz`, `arbeitnehmer` | für die Größenklasse |
+
+Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt fertig in der JSON-Ausgabe unter `folgejahr`.
+
+### Konten für `salden`
+
+| Konto | Inhalt |
+| --- | --- |
+| 1010 bis 1099 | je Beteiligung ein Konto |
+| 1110 bis 1199 | je Wandeldarlehen, SAFE und Darlehen ein Konto |
+| 1200 | offene Zinsen daraus |
+| 1300 bis 1309, 1310 | Darlehen an den Gesellschafter, offene Zinsen daraus |
+| 1400, 1410, 1420 | Forderungen: Körperschaftsteuer, Soli, Gewerbesteuer |
+| 1500, 1600 | Bank, im Voraus bezahlte Kosten |
+| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG |
+| 2020, 2030 | Vortrag, Ergebnis des Vorjahres |
+| 1430, 2410 | Umsatzsteuer: Forderung, Schuld |
+| 2100, 2120, 2130 | Rückstellungen: Gewerbesteuer, Körperschaftsteuer, Soli |
+| 2110 | Rückstellung für Abschluss und Offenlegung |
+| 2200 | offene Rechnungen |
+| 2300 bis 2309, 2310 | Darlehen vom Gesellschafter, offene Zinsen daraus |
+| 2400 | einbehaltene, noch nicht abgeführte Kapitalertragsteuer mit Soli |
+| 2510 bis 2599 | eingeforderte, noch nicht gezahlte Einlage je Beteiligung: 2510 gehört zu 1010 |
+
+Das ist ein eigener kleiner Kontenplan, kein DATEV-Kontenrahmen.
+
+## `beteiligungen` und `darlehen`
+
+Alles, was am 1. Januar da war oder im Jahr dazukam.
+
+- **Beteiligung:** `konto`, `name`, `anteilJahresbeginn` (am 1. Januar, `"0"` bei neuen). Mehr als 50 % am 31.12. stehen in der Bilanz unter „Anteile an verbundenen Unternehmen“. Das setzt voraus, dass die Stimmrechte den Anteilen entsprechen.
+  - `ausstehendeEinlage`: was die Holding dieser Gesellschaft am 31.12. von ihrer Stammeinlage noch schuldet, sonst `"0,00"`. Ist etwas offen, dazu `davonEingefordert`: der Teil, den die Gesellschaft schon angefordert hat. Er wird als Schuld gebucht, der Rest erscheint bei den Anhangspunkten. Der Buchwert im Vorjahr darf nur Gezahltes und Eingefordertes enthalten. Eine Zahlung ist ein `anteilskauf` mit `anteil` `"0"`.
+  - `anzeichenWertminderung`: `true`, wenn etwas für einen gesunkenen Wert spricht, z. B. hohe Verluste, Geldnot oder eine Finanzierungsrunde zu niedrigerem Preis. Das gibt nur einen Hinweis. Abgeschrieben wird nur über `wertminderungen`.
+- **Darlehen:** `konto`, `name`, `art`, `zinssatz`, `zinsmethode`, `zinsenJahresbeginn` (offene Zinsen aus Vorjahren).
+  - `art`: `wandeldarlehen`, `safe`, `darlehen`, `an-gesellschafter`, `vom-gesellschafter`
+  - `zinsmethode`: `30/360` (jeder Monat 30 Tage), `act/365`, `act/360`. Steht im Vertrag. Bei einem SAFE weglassen.
+  - `letzterTagZaehlt`: `false`, wenn der Tag der Rückzahlung keine Zinsen mehr trägt.
+  - Nur mit dem Gesellschafter: `vorherSchriftlich` und `marktueblich`. Beides muss `true` sein. Bei einem zinslosen Darlehen vom Gesellschafter dürfen sie fehlen oder `false` sein.
+
+Zinsen laufen ab dem Tag der Auszahlung. Zinseszins gibt es nicht.
+
+## `vorgaenge`
+
+Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zusätze.
+
+| `art` | Weitere Felder |
+| --- | --- |
+| `dividende` | `beteiligung`, `betrag` (vor Steuerabzug), `kapitalertragsteuer`, `solidaritaetszuschlag`, `ausEinlagekonto`, `steuerbescheinigung` |
+| `anteilskauf` | `beteiligung`, `anteil` (dazugekaufte Prozent), `betrag` mit Nebenkosten. `anteil` `"0"` für eine Zuzahlung ohne neue Anteile. |
+| `anteilsverkauf` | `beteiligung`, `verkaufteAnteile` und `anteileVorher` (Stückzahlen), `preis`, `vollstaendigBezahlt`, `eingebracht` (vom Gesellschafter in den letzten sieben Jahren unter Wert eingebracht), `frueherSteuerwirksamAbgeschrieben` |
+| `verkaufskosten` | `beteiligung`, `betrag` |
+| `kosten` | `kategorie`, `betrag`, `zahlungsdatum` (`null`, wenn offen), bei Bedarf `zeitraum` mit `von` und `bis`. `datum` ist der Rechnungstag. Bei Anbietern im Ausland siehe unten. Mit Vorsteuerabzug bei deutschen Rechnungen: `vorsteuer` (abziehbarer Betrag) und `leistungsdatum`. |
+| `kostenerstattung` | `kategorie`, `betrag`: Geld, das ein Anbieter zurückzahlt |
+| `abgrenzung-aufloesung` | `kategorie`, `betrag`: im Vorjahr bezahlte Kosten, die in dieses Jahr gehören |
+| `abschlusskosten-vorjahr` | `betrag`, `erledigt` (`true`: alles bezahlt, der Rest der Rückstellung wird aufgelöst) |
+| `offene-rechnung-bezahlt` | `betrag`: Rechnung, die am 31.12. des Vorjahres offen war |
+| `darlehen-auszahlung`, `darlehen-rueckzahlung`, `zinszahlung` | `darlehen`, `betrag` |
+| `wandlung` | `darlehen`, `beteiligung`, `anteil`, `zinsen` (`gewandelt` oder `bar`), `mitAbschlag` |
+| `bankzinsen` | `betrag`, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
+| `einlage` | `betrag`: Zuzahlung des Gesellschafters in die Kapitalrücklage |
+| `ausschuettung` | `betrag` vor Steuerabzug. Nur aus dem Gewinnvortrag. |
+| `steuerzahlung` | `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`, `kapitalertragsteuer`, `umsatzsteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `erledigt` (`true`, wenn der Bescheid für das Vorjahr abgeschlossen ist) |
+
+`kategorie`: `rechtsberatung`, `software`, `kontofuehrung`, `beitraege`, `jahresabschluss`, `sonstige`, `nicht-abziehbar`.
+
+Körperschaftsteuer, Soli und Gewerbesteuer für Vorjahre mindern den Gewinn, aber nicht das Einkommen. Das Programm rechnet sie selbst wieder hinzu und zeigt sie eigens.
+
+### Rechnung von einem Anbieter im Ausland
+
+Steht `auslandsrechnungen` auf `true`, bekommt jeder Vorgang `kosten` das Feld `anbieter`: `inland`, `eu` oder `drittland`. Es zählt die Firma auf der Rechnung. Hat ihre deutsche Niederlassung geleistet, ist es `inland`. Bei `eu` und `drittland` kommt der Abschnitt `ausland` dazu:
+
+```json
+{"art": "kosten", "datum": "2026-03-02", "text": "Datenraum", "kategorie": "software", "betrag": "100,00", "zahlungsdatum": "2026-03-02",
+ "anbieter": "eu", "ausland": {"leistung": "digital", "leistungsdatum": "2026-03-31", "steuersatz": 19, "rechnungssteuer": "keine"}}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `leistung` | `steuerfreie-finanzleistung`: Kontoführung, Überweisungen. `digital`: Software, Hosting, Online-Dienste. `vor-ort-im-ausland`: Hotel, Restaurant, Veranstaltung. `andere`: z. B. Beratung. `unklar` |
+| `leistungsdatum` | Tag der Leistung, bei Abos der letzte Tag des Zeitraums |
+| `steuersatz` | deutscher Satz für diese Leistung, meist 19, sonst 7 |
+| `rechnungssteuer` | Umsatzsteuer auf der Rechnung: `keine`, `auslaendisch` oder `deutsch`. Steht welche darauf, dazu `steuerbetrag`. |
+| `entgelt` | nur bei Fremdwährung: Betrag ohne Umsatzsteuer in Euro, umgerechnet mit dem [Kurs des Bundesfinanzministeriums](https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Umsatzsteuer/Umsatzsteuer_Umrechnungskurse/umsatzsteuer_umrechnungskurse.html). `betrag` bleibt, was abgebucht wurde. |
+| `vorsteuerabzug` | nur bei `status` `vorsteuerabzug`: Gehört die Leistung zu steuerpflichtigen Umsätzen? |
+
+Das Programm bucht die geschuldete Steuer, zeigt jede Rechnung mit Begründung und nennt die nötigen Voranmeldungen mit Kennzahlen und Frist. Unklare Fälle bucht es ohne Steuer, zeigt sie als „offen“ und nennt, wie viel höchstens dazukommt. Das Ergebnis ist dann vorläufig.
+
+## `jahresende`
+
+- `bank`: Kontostand am 31.12. laut Auszug. Ergeben die Vorgänge etwas anderes, bricht das Programm ab.
+- `rueckstellungAbschluss`: erwartete Kosten für diesen Abschluss
+- `wertminderungen`: `beteiligung`, `wert` (neuer Wert), `dauerhaft` (muss `true` sein), `nachweis`
+
+Zinsen, Abgrenzungen, Steuern und die Rücklage der UG bucht das Programm selbst.
+
+## Saldenliste für die E-Bilanz
+
+„Mein ELSTER“ nimmt keine E-Bilanz an. `--saldenliste` gibt je Konto `Nummer;Saldo;Name` aus, Soll positiv, Haben negativ, ohne Kopfzeile. Der Aufbau folgt dem [Handbuch von myebilanz](https://www.myebilanz.de/myebilanz.pdf) (Abschnitt 15.5.1). Die Zuordnung der Konten zu den amtlichen Posten machst du dort einmal selbst. Einen echten Import haben wir noch nicht ausprobiert.

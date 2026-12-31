@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+const wurzel = resolve(import.meta.dirname, "../../..");
+const beispiel = join(wurzel, "beispiel/holding-2026.json");
+
+function cli(...args: string[]) {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { encoding: "utf8", cwd: wurzel });
+  return { status, stdout, stderr };
+}
+
+function geaendert(aendern: (daten: Record<string, Record<string, unknown>>) => void): string {
+  const daten = JSON.parse(readFileSync(beispiel, "utf8"));
+  aendern(daten);
+  const datei = join(mkdtempSync(join(tmpdir(), "steuern-")), "holding.json");
+  writeFileSync(datei, JSON.stringify(daten));
+  return datei;
+}
+
+test("Beispielholding: Text, JSON und Saldenliste", () => {
+  const { status, stdout } = cli("holding", beispiel);
+  assert.equal(status, 0);
+  assert.match(stdout, /Jahresüberschuss: 80\.528,37 €/);
+  assert.match(stdout, /Gerechnet mit diesen Annahmen:\n- Wandlung.*\n- SAFE, gewählt „wie-forderung“/);
+  assert.match(stdout, /Hinterlegen ist nicht erlaubt/);
+  assert.match(stdout, /sendet nichts/);
+  const a = JSON.parse(cli("holding", beispiel, "--json").stdout);
+  assert.equal(a.bilanz.summeCent, 33725937);
+  assert.equal(a.gewerbesteuer.gewerbesteuer, 513600);
+  const liste = cli("holding", beispiel, "--saldenliste").stdout;
+  assert.match(liste, /^1010;30000,00;Beteiligung Algenwerk GmbH\n/);
+  assert.match(liste, /\n4420;5136,00;Gewerbesteuer\n$/);
+});
+
+test("Holding: Widerspruch beim Zweck zeigt beide Wege", () => {
+  const { stdout } = cli("holding", geaendert((d) => { (d["zweck"] ?? {})["lautVertrag"] = "auch-anderes"; }));
+  assert.match(stdout, /Nicht eindeutig[\s\S]*Widerspruch[\s\S]*Weg „offenlegen“[\s\S]*Weg „hinterlegen“[\s\S]*Ordnungsgeld/);
+});
+
+test("Holding: Umsatzsteuer für Auslandsrechnungen, offene Einlage und Steuern für Vorjahre im Text", () => {
+  const datei = geaendert((d: any) => {
+    Object.assign(d.umsatzsteuer, { ustIdNr: true, auslandsrechnungen: true });
+    Object.assign(d.beteiligungen[1], { ausstehendeEinlage: "3000,00", davonEingefordert: "1000,00" });
+    for (const v of d.vorgaenge) if (v.art === "kosten") v.anbieter = "inland";
+    d.vorgaenge.push(
+      { art: "kosten", datum: "2026-05-04", text: "Datenraum", kategorie: "software", betrag: "100,00", zahlungsdatum: "2026-05-04", anbieter: "eu",
+        ausland: { leistung: "digital", leistungsdatum: "2026-05-31", steuersatz: 19, rechnungssteuer: "keine" } },
+      { art: "kosten", datum: "2026-05-05", text: "Paket der Bank", kategorie: "kontofuehrung", betrag: "10,00", zahlungsdatum: "2026-05-05", anbieter: "eu",
+        ausland: { leistung: "unklar", leistungsdatum: "2026-05-31", steuersatz: 19, rechnungssteuer: "keine" } },
+      { art: "steuerzahlung", datum: "2026-05-06", text: "Bescheid 2025", steuer: "gewerbesteuer", fuerJahr: 2025, betrag: "70,00", erledigt: true },
+    );
+    d.jahresende.bank = "94399,50";
+  });
+  const { status, stdout } = cli("holding", datei);
+  assert.equal(status, 0, stdout);
+  assert.match(stdout, /Datenraum, 100,00 €: Umsatzsteuer geschuldet 19,00 €/);
+  assert.match(stdout, /Paket der Bank, 10,00 €: offen, höchstens 1,90 €/);
+  assert.match(stdout, /2\. Quartal 2026, bis 10\.07\.2026: Kennzahl 46 \(Zeile 30\) 100, Kennzahl 47 \(Zeile 30\) 19,00, Kennzahl 83/);
+  assert.match(stdout, /Offene Einlage bei Blitzkran GmbH: 3\.000,00 €, davon eingefordert und als Schuld gebucht 1\.000,00 €/);
+  assert.match(stdout, /Gewerbesteuer für Vorjahre +70,00 €/);
+  assert.match(stdout, /Vorläufiges Ergebnis/);
+});
+
+test("Holding: Abbruch mit Code 1, falscher Aufruf mit Code 2", () => {
+  const krise = cli("holding", geaendert((d) => { (d["ausschluss"] ?? {})["zahlungsprobleme"] = true; }), "--json");
+  assert.equal(krise.status, 1);
+  assert.match(JSON.parse(krise.stdout).fehler.join(), /sofort rechtlich beraten/);
+  for (const args of [["holding", beispiel, "--json", "--saldenliste"], ["euer", beispiel, "--saldenliste"], ["holding", beispiel, "--zeitraum", "2026-Q1"], ["holding"]]) {
+    assert.equal(cli(...args).status, 2, args.join(" "));
+  }
+});

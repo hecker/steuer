@@ -1,0 +1,127 @@
+import { type Tag, jahrVon, monatVon } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
+
+/** Darf die Vorsteuer aus diesem Beleg abgezogen werden? */
+export function vorsteuerAbziehbar(firma: Firma, b: Ausgabe | Anlage): boolean {
+  return firma.umsatzsteuer !== "kleinunternehmer" && b.vorsteuerabzug;
+}
+
+/** Kosten ohne abziehbare Vorsteuer. Nicht abziehbare Steuer auf der Rechnung gehört zu den Kosten. */
+export function kosten(firma: Firma, b: Ausgabe | Anlage): Cent {
+  if (b.zahlbetrag !== null) return b.zahlbetrag;
+  return vorsteuerAbziehbar(firma, b) ? b.netto : b.netto + b.steuer;
+}
+
+function daten(b: Buchung): Tag[] {
+  if ("rechnungsdatum" in b) return [b.rechnungsdatum, b.leistungsdatum, ...(b.zahlungsdatum ? [b.zahlungsdatum] : [])];
+  return "zahlungsdatum" in b ? [b.zahlungsdatum] : [];
+}
+
+/** Hinweise auf ein vertipptes Anschaffungsjahr. Sonst fiele die Abschreibung ohne Meldung weg. */
+function pruefeAnschaffung(b: Anlage, jahr: number): string[] {
+  const kauf = jahrVon(b.leistungsdatum);
+  const hinweise: string[] = [];
+  const andere = [b.rechnungsdatum, ...(b.zahlungsdatum ? [b.zahlungsdatum] : [])].map(jahrVon);
+  if (andere.some((j) => Math.abs(j - kauf) > 1)) {
+    hinweise.push(`Buchung „${b.id}“: Das Anschaffungsjahr ${kauf} („leistungsdatum“) liegt mehr als ein Jahr neben Rechnung oder Zahlung. Bitte prüfen.`);
+  }
+  const ende = b.abschreibung === "linear" ? kauf * 12 + monatVon(b.leistungsdatum) - 1 + (b.nutzungsdauerJahre ?? 0) * 12 : (kauf + 1) * 12;
+  if (ende <= jahr * 12) {
+    hinweise.push(`Buchung „${b.id}“: Angeschafft ${kauf} und vor ${jahr} schon voll abgeschrieben. ${jahr} zählt keine Abschreibung mehr. Stimmt das Anschaffungsjahr?`);
+  }
+  return hinweise;
+}
+
+/** Prüft Regeln, die mehrere Angaben zugleich betreffen. Gibt Hinweise zurück, bricht bei Fehlern ab. */
+export function pruefeZusammenhang({ jahr, firma, buchungen }: Buchhaltung): string[] {
+  const fehler: string[] = [];
+  const hinweise: string[] = [];
+
+  for (const b of buchungen) {
+    const ort = `Buchung „${b.id}“`;
+    const tage = daten(b);
+    if (tage.some((t) => jahrVon(t) > jahr + 1)) fehler.push(`${ort}: Ein Datum liegt nach ${jahr + 1}. Bitte prüfen.`);
+    if (b.art !== "anlage" && tage.some((t) => jahrVon(t) < jahr - 5)) fehler.push(`${ort}: Ein Datum liegt vor ${jahr - 5}. Bitte prüfen.`);
+    const fuerDiesesJahr = b.art === "umsatzsteuer" && b.fuer.startsWith(`${jahr}-`);
+    if (b.art !== "anlage" && !fuerDiesesJahr && tage.length > 0 && tage.every((t) => jahrVon(t) !== jahr)) {
+      hinweise.push(`${ort}: Kein Datum liegt in ${jahr}. Gehört die Buchung in diese Datei?`);
+    }
+    if (b.art === "anlage") hinweise.push(...pruefeAnschaffung(b, jahr));
+    if ("korrektur" in b && b.korrektur) {
+      hinweise.push(`${ort}: Korrektur. Das Leistungsdatum muss der Tag der Änderung sein, nicht der Tag der ursprünglichen Leistung.`);
+    }
+  }
+
+  if (firma.umsatzsteuer === "kleinunternehmer") pruefeKleinunternehmer({ jahr, firma, buchungen }, fehler, hinweise);
+  else {
+    for (const b of buchungen) {
+      if (b.art === "einnahme" && b.steuerfall === "kleinunternehmer") {
+        fehler.push(`Buchung „${b.id}“: Der Steuerfall „kleinunternehmer“ passt nicht zur Firma. Ein Wechsel während des Jahres wird nicht unterstützt.`);
+      }
+    }
+  }
+  pruefeGeschenke({ jahr, firma, buchungen }, fehler);
+
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  return hinweise;
+}
+
+function pruefeKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung, fehler: string[], hinweise: string[]): void {
+  const wissen = ladeWissen("umsatzsteuer", jahr);
+  const grenzeVorjahr = wissen.wert("kleinunternehmerVorjahr");
+  const imGruendungsjahr = firma.gruendung !== null && jahrVon(firma.gruendung) === jahr;
+
+  if (firma.voranmeldung === "befreit") {
+    fehler.push("firma: Für Kleinunternehmer bei „voranmeldung“ bitte „quartal“ eintragen (oder „monat“, wenn das Finanzamt es verlangt). Ob eine Meldung nötig ist, steht dann im Ergebnis.");
+  }
+  if (!imGruendungsjahr) {
+    if (firma.gesamtumsatzVorjahr === null) {
+      fehler.push("firma: Für Kleinunternehmer ist „gesamtumsatzVorjahr“ nötig, im Gründungsjahr stattdessen „gruendung“.");
+    } else if (firma.gesamtumsatzVorjahr > grenzeVorjahr) {
+      fehler.push(`firma: Der Gesamtumsatz des Vorjahres liegt über ${alsText(grenzeVorjahr)}. Die Kleinunternehmerregelung gilt ${jahr} nicht.`);
+    }
+  }
+
+  for (const b of buchungen) {
+    const ort = `Buchung „${b.id}“`;
+    if (b.art === "einnahme" && b.steuerfall !== "kleinunternehmer" && b.steuerfall !== "kein-umsatz") {
+      fehler.push(`${ort}: Der Steuerfall „${b.steuerfall}“ wird für Kleinunternehmer nicht unterstützt.`);
+    }
+    if ((b.art === "ausgabe" || b.art === "anlage") && b.steuerfall.startsWith("eu-erwerb")) {
+      fehler.push(`${ort}: Innergemeinschaftliche Erwerbe von Kleinunternehmern (Erwerbsschwelle) werden nicht unterstützt.`);
+    }
+    if (b.art === "anlage" && b.steuerfall.startsWith("13b")) {
+      fehler.push(`${ort}: Anlagegüter mit § 13b-Steuer werden für Kleinunternehmer nicht unterstützt.`);
+    }
+  }
+
+  const umsatz = summe(
+    buchungen.flatMap((b) =>
+      b.art === "einnahme" && b.steuerfall === "kleinunternehmer" && b.zahlungsdatum && jahrVon(b.zahlungsdatum) === jahr ? [b.netto] : [],
+    ),
+  );
+  const grenze = imGruendungsjahr ? grenzeVorjahr : wissen.wert("kleinunternehmerLaufend");
+  if (umsatz > grenze) {
+    fehler.push(`Die Einnahmen ${jahr} von ${alsText(umsatz)} überschreiten die Kleinunternehmergrenze von ${alsText(grenze)}. Der Wechsel zur Regelbesteuerung wird nicht unterstützt.`);
+  } else if (umsatz > grenzeVorjahr) {
+    hinweise.push(`Die Einnahmen liegen über ${alsText(grenzeVorjahr)}. Ab ${jahr + 1} gilt die Kleinunternehmerregelung nicht mehr.`);
+  }
+}
+
+function pruefeGeschenke({ jahr, firma, buchungen }: Buchhaltung, fehler: string[]): void {
+  const grenze = ladeWissen("euer", jahr).wert("geschenkGrenze");
+  const jeEmpfaenger = new Map<string, Cent>();
+  for (const b of buchungen) {
+    if (b.art !== "ausgabe" || b.kategorie !== "geschenke" || jahrVon(b.leistungsdatum) !== jahr) continue;
+    const name = (b.empfaenger ?? "").toLowerCase();
+    jeEmpfaenger.set(name, (jeEmpfaenger.get(name) ?? 0) + kosten(firma, b));
+  }
+  for (const [name, wert] of jeEmpfaenger) {
+    if (wert > grenze) {
+      fehler.push(`Geschenke an „${name}“ kosten ${jahr} zusammen ${alsText(wert)} und damit mehr als ${alsText(grenze)}. Nicht abziehbare Geschenke werden nicht unterstützt.`);
+    }
+  }
+}

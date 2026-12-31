@@ -1,0 +1,153 @@
+import type { Tag } from "../gemeinsam/datum.ts";
+import type { Cent } from "../gemeinsam/geld.ts";
+
+export const FORMAT = "steuern-buchungen/1";
+
+export const RECHTSFORMEN = ["einzelunternehmen", "freiberufler", "ug", "gmbh"] as const;
+export type Rechtsform = (typeof RECHTSFORMEN)[number];
+
+export const UMSATZSTEUER_ARTEN = ["ist", "soll", "kleinunternehmer"] as const;
+export type UmsatzsteuerArt = (typeof UMSATZSTEUER_ARTEN)[number];
+
+export const RHYTHMEN = ["monat", "quartal", "befreit"] as const;
+export type Rhythmus = (typeof RHYTHMEN)[number];
+
+export interface Firma {
+  name: string;
+  rechtsform: Rechtsform;
+  umsatzsteuer: UmsatzsteuerArt;
+  voranmeldung: Rhythmus;
+  dauerfristverlaengerung: boolean;
+  sondervorauszahlung: Cent | null;
+  gruendung: Tag | null;
+  gesamtumsatzVorjahr: Cent | null;
+}
+
+export const EINNAHME_FAELLE = {
+  "regel-19": 19,
+  "regel-7": 7,
+  "steuerfrei-mit-vorsteuer": 0,
+  "steuerfrei-ohne-vorsteuer": 0,
+  "eu-lieferung": 0,
+  "eu-leistung": 0,
+  "ausland": 0,
+  "13b-kunde-schuldet": 0,
+  "kleinunternehmer": 0,
+  "kein-umsatz": 0,
+} as const;
+export type EinnahmeFall = keyof typeof EINNAHME_FAELLE;
+
+/** Steuersatz, der auf der Rechnung steht oder den der Leistungsempfänger selbst berechnet. */
+export const AUSGABE_FAELLE = {
+  "inland-19": 19,
+  "inland-7": 7,
+  "ohne-umsatzsteuer": 0,
+  "13b-eu-19": 19,
+  "13b-eu-7": 7,
+  "13b-drittland-19": 19,
+  "13b-drittland-7": 7,
+  "eu-erwerb-19": 19,
+  "eu-erwerb-7": 7,
+} as const;
+export type AusgabeFall = keyof typeof AUSGABE_FAELLE;
+
+/** Kategorien der Ausgaben. Die Namen sind zugleich die Schlüssel der Formularzeilen im Wissen. */
+export const KATEGORIEN = [
+  "waren", "fremdleistungen", "personal", "miete", "grundstueck", "telekommunikation", "reise", "fortbildung",
+  "beratung", "mieteBeweglich", "reparatur", "beitraege", "edv", "arbeitsmittel", "entsorgung",
+  "verpackungTransport", "werbung", "schuldzinsenAnlage", "schuldzinsenUebrige", "geschenke", "bewirtung",
+  "fahrtkosten", "nichtAbziehbar", "uebrige",
+] as const;
+export type Kategorie = (typeof KATEGORIEN)[number];
+
+export const ANLAGE_GRUPPEN = ["buero", "andere", "immateriell"] as const;
+export type AnlageGruppe = (typeof ANLAGE_GRUPPEN)[number];
+
+export const ABSCHREIBUNGEN = ["gwg", "linear", "digital-1-jahr"] as const;
+export type Abschreibung = (typeof ABSCHREIBUNGEN)[number];
+
+interface Basis {
+  id: string;
+  text: string;
+}
+
+/** Regelmäßig wiederkehrende Zahlung um den Jahreswechsel (§ 11 EStG). */
+export interface Wiederkehrend {
+  gehoertZuJahr: number;
+  faelligkeit: Tag;
+}
+
+interface MitBeleg extends Basis {
+  netto: Cent;
+  /** Steuer laut Rechnung. Bei § 13b und EU-Erwerb 0, denn dort weist die Rechnung keine deutsche Steuer aus. */
+  steuer: Cent;
+  rechnungsdatum: Tag;
+  leistungsdatum: Tag;
+  /** null: noch nicht bezahlt */
+  zahlungsdatum: Tag | null;
+  korrektur: boolean;
+  wiederkehrend: Wiederkehrend | null;
+}
+
+export interface Einnahme extends MitBeleg {
+  art: "einnahme";
+  steuerfall: EinnahmeFall;
+  ustIdKunde: string | null;
+}
+
+interface Eingang extends MitBeleg {
+  steuerfall: AusgabeFall;
+  /** false: Vorsteuer darf nicht abgezogen werden */
+  vorsteuerabzug: boolean;
+  /** tatsächlich abgebuchter Eurobetrag, wenn er wegen Fremdwährung abweicht */
+  zahlbetrag: Cent | null;
+}
+
+export interface Ausgabe extends Eingang {
+  art: "ausgabe";
+  kategorie: Kategorie;
+  empfaenger: string | null;
+}
+
+export interface Anlage extends Eingang {
+  art: "anlage";
+  gruppe: AnlageGruppe;
+  abschreibung: Abschreibung;
+  nutzungsdauerJahre: number | null;
+  buchwertVorjahr: Cent | null;
+}
+
+/** Zahlung an das Finanzamt oder Erstattung vom Finanzamt. */
+export interface Umsatzsteuerzahlung extends Basis {
+  art: "umsatzsteuer";
+  richtung: "gezahlt" | "erstattet";
+  betrag: Cent;
+  zahlungsdatum: Tag;
+  fuer: string;
+  lastschrift: boolean;
+}
+
+export interface Privat extends Basis {
+  art: "privatentnahme" | "privateinlage";
+  betrag: Cent;
+  zahlungsdatum: Tag;
+}
+
+export interface Homeoffice extends Basis {
+  art: "homeoffice";
+  tage: number;
+}
+
+export interface Kilometer extends Basis {
+  art: "kilometer";
+  kilometer: number;
+}
+
+export type Buchung = Einnahme | Ausgabe | Anlage | Umsatzsteuerzahlung | Privat | Homeoffice | Kilometer;
+
+/** Geprüfte einfache Buchführung eines Jahres. Entsteht nur durch `leseBuchhaltung`. */
+export interface Buchhaltung {
+  jahr: number;
+  firma: Firma;
+  buchungen: readonly Buchung[];
+}

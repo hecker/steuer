@@ -1,0 +1,19 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {
+    "name": "Yoga Beispiel (erfunden)",
+    "rechtsform": "einzelunternehmen",
+    "umsatzsteuer": "kleinunternehmer",
+    "voranmeldung": "quartal",
+    "gesamtumsatzVorjahr": "11800,00"
+  },
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Yogakurs Januar bis März", "steuerfall": "kleinunternehmer", "netto": "2700,00", "rechnungsdatum": "2026-01-05", "leistungsdatum": "2026-03-31", "zahlungsdatum": "2026-01-20"},
+    {"id": "e02", "art": "einnahme", "text": "Firmenkurs im Februar", "steuerfall": "kleinunternehmer", "netto": "480,00", "rechnungsdatum": "2026-02-27", "leistungsdatum": "2026-02-26", "zahlungsdatum": "2026-03-13"},
+    {"id": "a01", "art": "ausgabe", "text": "Raummiete Februar", "kategorie": "miete", "steuerfall": "inland-19", "netto": "200,00", "steuer": "38,00", "rechnungsdatum": "2026-02-01", "leistungsdatum": "2026-02-01", "zahlungsdatum": "2026-02-03"},
+    {"id": "a02", "art": "ausgabe", "text": "Videodienst, Anbieter in Irland, Jahresabo", "kategorie": "edv", "steuerfall": "13b-eu-19", "netto": "150,00", "rechnungsdatum": "2026-02-10", "leistungsdatum": "2026-02-10", "zahlungsdatum": "2026-02-10"},
+    {"id": "u01", "art": "umsatzsteuer", "text": "Umsatzsteuer nach § 13b für das 1. Quartal", "fuer": "2026-Q1", "richtung": "gezahlt", "betrag": "28,50", "zahlungsdatum": "2026-04-09"},
+    {"id": "p01", "art": "privatentnahme", "text": "Überweisung auf das Privatkonto", "betrag": "1500,00", "zahlungsdatum": "2026-03-31"}
+  ]
+}

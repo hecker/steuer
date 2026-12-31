@@ -1,0 +1,86 @@
+---
+import Abschnitt from '../components/Abschnitt.astro'
+import { config } from '../config'
+import Daten from '../components/Daten.astro'
+import Seite from '../layouts/Seite.astro'
+import { adresse, autor, feste, website } from '../lib/seiten'
+---
+
+<Seite titel={feste.warum.titel} beschreibung={feste.warum.beschreibung} vorschau="warum">
+  <Daten
+    slot="head"
+    graph={[
+      {
+        '@type': 'AboutPage',
+        '@id': adresse('/warum'),
+        url: adresse('/warum'),
+        name: feste.warum.name,
+        inLanguage: 'de',
+        isPartOf: website,
+        about: autor,
+      },
+    ]}
+  />
+
+  <div class="titel">
+    <h1>Warum steuern.dev</h1>
+    <p>
+      Das Steuerrecht machen wir nicht einfacher. Aber Steuern zu erledigen soll sich so einfach anfühlen wie eine
+      Rechnung auf dem Bierdeckel.
+    </p>
+  </div>
+
+  <Abschnitt titel="Der Bierdeckel">
+    <p>
+      2003 skizzierte der CDU-Politiker Friedrich Merz auf einem Bierdeckel ein stark vereinfachtes Steuersystem.<a
+        href="#quelle-1">[1]</a
+      > Der Gedanke dahinter: Ein Bierdeckel soll reichen, um die eigene Steuer auszurechnen. Umgesetzt wurde das Konzept
+      nicht.<a href="#quelle-2">[2]</a>
+    </p>
+    <p>
+      Kritik gab es auch: Besserverdienende würden am meisten profitieren, und dem Staat würden Einnahmen fehlen.<a
+        href="#quelle-2">[2]</a
+      > Der Bierdeckel selbst kam ins Museum, ins Haus der Geschichte in Bonn.<a href="#quelle-1">[1]</a>
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Was wir daraus machen">
+    <p>
+      Wir ändern keine Gesetze und fordern auch keine Reform. Uns gefällt das Bild: ein paar Zeilen, eine Summe, fertig. Die
+      Arbeit davor übernehmen dein KI-Agent und feste Rechenregeln.
+    </p>
+    <p>
+      Deine Steuererklärung passt damit nicht auf einen Bierdeckel. Du siehst aber, welche Zahl woher kommt, und gibst sie
+      selbst ab.
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Unabhängig">
+    <p>
+      steuern.dev gehört zu keiner Partei. Kein Politiker ist an dem Projekt beteiligt oder unterstützt es.
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Wer das macht" id="autor">
+    <p>
+      {config.kontakt.name} entwickelt steuern.dev und schreibt die <a href="/ratgeber">Ratgeber</a>. Er ist kein
+      Steuerberater. Deshalb nennt jeder Ratgeber die Gesetze und amtlichen Seiten, an denen er geprüft ist.
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Quellen">
+    <ol class="punkte">
+      <li id="quelle-1">
+        [1] <a href="https://www.t-online.de/nachrichten/deutschland/id_100603494/museumschef-merz-bierdeckel-unbeschaedigt.html"
+          >t-online mit dpa: Museumschef: Merz' Bierdeckel unbeschädigt</a
+        >, 17. Februar 2025
+      </li>
+      <li id="quelle-2">
+        [2] <a href="https://www.vlh.de/wissen-service/steuer-abc/steuererklaerung-auf-dem-bierdeckel-was-heisst-das.html"
+          >Vereinigte Lohnsteuerhilfe: Steuererklärung auf dem Bierdeckel</a
+        >
+      </li>
+    </ol>
+    <p class="leise">Abgerufen am <time datetime="2026-12-31">31. Dezember 2026</time></p>
+  </Abschnitt>
+</Seite>

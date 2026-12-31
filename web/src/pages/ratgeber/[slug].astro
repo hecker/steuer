@@ -1,0 +1,89 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { getEntries, render } from 'astro:content'
+import Abschnitt from '../../components/Abschnitt.astro'
+import Brotkrumen from '../../components/Brotkrumen.astro'
+import Daten from '../../components/Daten.astro'
+import { config } from '../../config'
+import Seite from '../../layouts/Seite.astro'
+import { datum } from '../../lib/fristen'
+import { adresse, autor, brotkrumen, feste, ratgeber, website } from '../../lib/seiten'
+
+export const getStaticPaths = (async () =>
+  (await ratgeber()).map((eintrag) => ({ params: { slug: eintrag.id }, props: { eintrag } }))) satisfies GetStaticPaths
+
+const { eintrag } = Astro.props
+const { titel, suchtitel, beschreibung, kurz, veroeffentlicht, geaendert, geprueft, quellen } = eintrag.data
+const { Content } = await render(eintrag)
+const weiter = await getEntries(eintrag.data.weiter)
+
+const pfad = `/ratgeber/${eintrag.id}`
+const stufen = [feste.start, feste.ratgeber].map(({ name, pfad }) => ({ name, pfad }))
+---
+
+<Seite titel={`${suchtitel} | ${config.name}`} beschreibung={beschreibung} vorschau={eintrag.id} artikel={{ veroeffentlicht, geaendert }}>
+  <Daten
+    slot="head"
+    graph={[
+      {
+        '@type': 'Article',
+        '@id': adresse(`${pfad}#artikel`),
+        headline: titel,
+        description: beschreibung,
+        image: adresse(`/vorschau/${eintrag.id}.png`),
+        datePublished: veroeffentlicht,
+        dateModified: geaendert,
+        author: autor,
+        publisher: autor,
+        inLanguage: 'de',
+        mainEntityOfPage: adresse(pfad),
+        isPartOf: website,
+        citation: quellen.map(({ url }) => url),
+      },
+      brotkrumen([...stufen, { name: titel, pfad }]),
+    ]}
+  />
+
+  <article>
+    <div class="titel">
+      <Brotkrumen stufen={stufen} />
+      <h1>{titel}</h1>
+      <p>{kurz}</p>
+      <p class="leise">
+        Von <a href="/warum#autor">{config.kontakt.name}</a>, kein Steuerberater. Quellen geprüft am
+        <time datetime={geprueft}>{datum(geprueft, true)}</time>.
+      </p>
+    </div>
+
+    <div class="text"><Content /></div>
+
+    <Abschnitt titel="Quellen">
+      <ul class="punkte">
+        {
+          quellen.map(({ text, url }) => (
+            <li>
+              <a href={url}>{text}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="leise">
+        Alle geöffnet und verglichen am <time datetime={geprueft}>{datum(geprueft, true)}</time>. Das hier ist eine Anleitung
+        zum Selbermachen, keine Steuerberatung.
+      </p>
+    </Abschnitt>
+  </article>
+
+  <Abschnitt titel="Weiterlesen">
+    <ul class="punkte">
+      {
+        weiter.map(({ id, data }) => (
+          <li>
+            <a href={`/ratgeber/${id}`}>{data.titel}</a>
+          </li>
+        ))
+      }
+      <li><a href="/fristen">Steuerfristen 2027</a></li>
+    </ul>
+  </Abschnitt>
+</Seite>

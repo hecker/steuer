@@ -1,0 +1,82 @@
+{
+  "format": "steuern-holding/1",
+  "jahr": 2026,
+  "gesellschaft": {"name": "Muster Kranichsee Beteiligungen GmbH", "rechtsform": "gmbh", "sitz": "Musterstadt", "hebesatz": 400, "gesellschafter": "Kim Muster", "kirchensteuer": false},
+  "zweck": {"lautVertrag": "nur-beteiligungen", "tatsaechlich": "nur-beteiligungen", "imJahrGeaendert": false},
+  "umsatzsteuer": {"status": "nicht-unternehmer", "ustIdNr": false, "voranmeldung": "quartal", "auslandsrechnungen": false},
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "gesellschafterwechsel": false,
+    "mehrereGesellschafter": false,
+    "ausland": false,
+    "auslandSonstiges": false,
+    "personengesellschaft": false,
+    "konzernabschluss": false,
+    "arbeitnehmer": false,
+    "eigeneUmsaetze": false,
+    "mehrereBetriebsstaetten": false,
+    "abweichendesWirtschaftsjahr": false,
+    "anderesVermoegen": false,
+    "wertaufholung": false,
+    "ausleihungGefaehrdet": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "annahmen": {"wandlung": "ohne-gewinn", "safe": "wie-forderung"},
+  "vorjahr": {
+    "salden": {"1010": "30000,00", "1020": "48000,00", "1030": "40000,00", "1040": "25000,00", "1050": "20000,00", "1060": "15000,00", "1110": "50000,00", "1200": "1500,00", "1500": "41500,00", "2000": "25000,00", "2010": "200000,00", "2020": "-6000,00", "2030": "-8500,00", "2110": "500,00", "2300": "60000,00"},
+    "verlustvortragKoerperschaftsteuer": "14200,00",
+    "verlustvortragGewerbesteuer": "14200,00",
+    "einlagekonto": "200000,00",
+    "feststellung": "2026-06-15",
+    "umsatz": "0,00",
+    "arbeitnehmer": 0
+  },
+  "beteiligungen": [
+    {"konto": "1010", "name": "Algenwerk GmbH", "anteilJahresbeginn": "6", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false},
+    {"konto": "1020", "name": "Blitzkran GmbH", "anteilJahresbeginn": "12", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false},
+    {"konto": "1030", "name": "Cirruspost GmbH", "anteilJahresbeginn": "20", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false},
+    {"konto": "1040", "name": "Dünenfunk GmbH", "anteilJahresbeginn": "8", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": true},
+    {"konto": "1050", "name": "Eulenpfad GmbH", "anteilJahresbeginn": "5", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false},
+    {"konto": "1060", "name": "Farnkraft GmbH", "anteilJahresbeginn": "11", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false},
+    {"konto": "1070", "name": "Gezeitenlabor GmbH", "anteilJahresbeginn": "0", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false}
+  ],
+  "darlehen": [
+    {"konto": "1110", "name": "Wandeldarlehen Gezeitenlabor", "art": "wandeldarlehen", "zinssatz": "6", "zinsmethode": "30/360", "zinsenJahresbeginn": "1500,00"},
+    {"konto": "1120", "name": "Wandeldarlehen Hafenlicht", "art": "wandeldarlehen", "zinssatz": "8", "zinsmethode": "30/360", "zinsenJahresbeginn": "0,00"},
+    {"konto": "1130", "name": "SAFE Inselgarn", "art": "safe", "zinssatz": "0", "zinsenJahresbeginn": "0,00"},
+    {"konto": "1300", "name": "Darlehen an Kim Muster", "art": "an-gesellschafter", "zinssatz": "5", "zinsmethode": "30/360", "zinsenJahresbeginn": "0,00", "vorherSchriftlich": true, "marktueblich": true},
+    {"konto": "2300", "name": "Darlehen von Kim Muster", "art": "vom-gesellschafter", "zinssatz": "4", "zinsmethode": "30/360", "zinsenJahresbeginn": "0,00", "vorherSchriftlich": true, "marktueblich": true}
+  ],
+  "vorgaenge": [
+    {"art": "kosten", "datum": "2026-02-12", "text": "IHK-Beitrag", "kategorie": "beitraege", "betrag": "150,00", "zahlungsdatum": "2026-02-12"},
+    {"art": "anteilsverkauf", "datum": "2026-03-10", "text": "Verkauf Eulenpfad GmbH", "beteiligung": "Eulenpfad GmbH", "verkaufteAnteile": 1250, "anteileVorher": 1250, "preis": "80000,00", "vollstaendigBezahlt": true, "eingebracht": false, "frueherSteuerwirksamAbgeschrieben": false},
+    {"art": "verkaufskosten", "datum": "2026-03-20", "text": "Anwalt für den Verkauf Eulenpfad", "beteiligung": "Eulenpfad GmbH", "betrag": "2000,00"},
+    {"art": "kosten", "datum": "2026-03-31", "text": "Kontoführung 1. Quartal", "kategorie": "kontofuehrung", "betrag": "30,00", "zahlungsdatum": "2026-03-31"},
+    {"art": "kosten", "datum": "2026-04-22", "text": "Rechtsberatung", "kategorie": "rechtsberatung", "betrag": "1190,00", "zahlungsdatum": "2026-04-22"},
+    {"art": "dividende", "datum": "2026-05-15", "text": "Dividende Algenwerk GmbH", "beteiligung": "Algenwerk GmbH", "betrag": "30000,00", "kapitalertragsteuer": "7500,00", "solidaritaetszuschlag": "412,50", "ausEinlagekonto": "0,00", "steuerbescheinigung": true},
+    {"art": "dividende", "datum": "2026-05-20", "text": "Dividende Blitzkran GmbH", "beteiligung": "Blitzkran GmbH", "betrag": "20000,00", "kapitalertragsteuer": "5000,00", "solidaritaetszuschlag": "275,00", "ausEinlagekonto": "0,00", "steuerbescheinigung": true},
+    {"art": "dividende", "datum": "2026-06-10", "text": "Dividende Cirruspost GmbH", "beteiligung": "Cirruspost GmbH", "betrag": "12000,00", "kapitalertragsteuer": "3000,00", "solidaritaetszuschlag": "165,00", "ausEinlagekonto": "0,00", "steuerbescheinigung": true},
+    {"art": "abschlusskosten-vorjahr", "datum": "2026-06-15", "text": "Jahresabschluss 2025", "betrag": "428,00", "erledigt": true},
+    {"art": "kosten", "datum": "2026-06-30", "text": "Kontoführung 2. Quartal", "kategorie": "kontofuehrung", "betrag": "30,00", "zahlungsdatum": "2026-06-30"},
+    {"art": "wandlung", "datum": "2026-06-30", "text": "Wandlung Gezeitenlabor", "darlehen": "Wandeldarlehen Gezeitenlabor", "beteiligung": "Gezeitenlabor GmbH", "anteil": "7", "zinsen": "gewandelt", "mitAbschlag": false},
+    {"art": "darlehen-auszahlung", "datum": "2026-07-01", "text": "Darlehen an Kim Muster", "darlehen": "Darlehen an Kim Muster", "betrag": "12000,00"},
+    {"art": "kosten", "datum": "2026-07-01", "text": "Buchhaltungsprogramm für ein Jahr", "kategorie": "software", "betrag": "480,00", "zahlungsdatum": "2026-07-01", "zeitraum": {"von": "2026-07-01", "bis": "2027-06-30"}},
+    {"art": "anteilsverkauf", "datum": "2026-09-15", "text": "Verkauf Farnkraft GmbH", "beteiligung": "Farnkraft GmbH", "verkaufteAnteile": 1250, "anteileVorher": 1250, "preis": "6000,00", "vollstaendigBezahlt": true, "eingebracht": false, "frueherSteuerwirksamAbgeschrieben": false},
+    {"art": "darlehen-rueckzahlung", "datum": "2026-09-30", "text": "Teilrückzahlung an Kim Muster", "darlehen": "Darlehen von Kim Muster", "betrag": "20000,00"},
+    {"art": "kosten", "datum": "2026-09-30", "text": "Kontoführung 3. Quartal", "kategorie": "kontofuehrung", "betrag": "30,00", "zahlungsdatum": "2026-09-30"},
+    {"art": "darlehen-auszahlung", "datum": "2026-10-01", "text": "Wandeldarlehen Hafenlicht", "darlehen": "Wandeldarlehen Hafenlicht", "betrag": "30000,00"},
+    {"art": "darlehen-auszahlung", "datum": "2026-11-16", "text": "SAFE Inselgarn", "darlehen": "SAFE Inselgarn", "betrag": "10000,00"},
+    {"art": "kosten", "datum": "2026-12-14", "text": "Rechtsberatung, Rechnung der Kanzlei", "kategorie": "rechtsberatung", "betrag": "595,00", "zahlungsdatum": null},
+    {"art": "zinszahlung", "datum": "2026-12-31", "text": "Zinsen an Kim Muster", "darlehen": "Darlehen von Kim Muster", "betrag": "2200,00"},
+    {"art": "kosten", "datum": "2026-12-31", "text": "Kontoführung 4. Quartal", "kategorie": "kontofuehrung", "betrag": "30,00", "zahlungsdatum": "2026-12-31"}
+  ],
+  "jahresende": {
+    "bank": "94579,50",
+    "rueckstellungAbschluss": "500,00",
+    "wertminderungen": [{"beteiligung": "Dünenfunk GmbH", "wert": "5000,00", "dauerhaft": true, "nachweis": "Insolvenzantrag im November 2026"}]
+  }
+}

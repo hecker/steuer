@@ -1,0 +1,42 @@
+nr;datum;soll;haben;betrag;text
+1;2026-02-12;4130;1500;150,00;IHK-Beitrag
+2;2026-03-10;1500;1050;20000,00;Verkauf Eulenpfad, Buchwert
+2;2026-03-10;1500;3100;60000,00;Verkauf Eulenpfad, Gewinn
+3;2026-03-20;4000;1500;2000,00;Anwalt für den Verkauf Eulenpfad
+4;2026-03-31;4120;1500;30,00;Kontoführung 1. Quartal
+5;2026-04-22;4100;1500;1190,00;Rechtsberatung, brutto ohne Vorsteuerabzug
+6;2026-05-15;1500;3000;22087,50;Dividende Algenwerk, Auszahlung
+6;2026-05-15;1400;3000;7500,00;Dividende Algenwerk, Kapitalertragsteuer
+6;2026-05-15;1410;3000;412,50;Dividende Algenwerk, Soli
+7;2026-05-20;1500;3010;14725,00;Dividende Blitzkran, Auszahlung
+7;2026-05-20;1400;3010;5000,00;Dividende Blitzkran, Kapitalertragsteuer
+7;2026-05-20;1410;3010;275,00;Dividende Blitzkran, Soli
+8;2026-06-10;1500;3010;8835,00;Dividende Cirruspost, Auszahlung
+8;2026-06-10;1400;3010;3000,00;Dividende Cirruspost, Kapitalertragsteuer
+8;2026-06-10;1410;3010;165,00;Dividende Cirruspost, Soli
+9;2026-06-15;2020;2030;8500,00;Feststellung 2025, Fehlbetrag vorgetragen
+10;2026-06-15;2110;1500;428,00;Jahresabschluss 2025, Rückstellung verbraucht
+10;2026-06-15;2110;3110;72,00;Jahresabschluss 2025, Rest der Rückstellung aufgelöst
+11;2026-06-30;4120;1500;30,00;Kontoführung 2. Quartal
+12;2026-06-30;1200;3200;1500,00;Zinsen Gezeitenlabor, 1. Halbjahr 2026
+13;2026-06-30;1070;1110;50000,00;Wandlung Gezeitenlabor, Darlehen
+13;2026-06-30;1070;1200;3000,00;Wandlung Gezeitenlabor, Zinsen 2025 und 2026
+14;2026-07-01;1300;1500;12000,00;Darlehen an Kim Muster
+15;2026-07-01;4110;1500;480,00;Buchhaltungsprogramm für ein Jahr
+16;2026-09-15;1500;1060;6000,00;Verkauf Farnkraft, Preis
+16;2026-09-15;4010;1060;9000,00;Verkauf Farnkraft, Verlust
+17;2026-09-30;2300;1500;20000,00;Teilrückzahlung an Kim Muster
+18;2026-09-30;4120;1500;30,00;Kontoführung 3. Quartal
+19;2026-10-01;1120;1500;30000,00;Wandeldarlehen Hafenlicht
+20;2026-11-16;1130;1500;10000,00;SAFE Inselgarn
+21;2026-12-31;4300;1500;2200,00;Zinsen an Kim Muster
+22;2026-12-31;4120;1500;30,00;Kontoführung 4. Quartal
+23;2026-12-31;1200;3200;600,00;Zinsen Hafenlicht, Oktober bis Dezember
+24;2026-12-31;1310;3300;300,00;Zinsen von Kim Muster, 2. Halbjahr
+25;2026-12-31;1600;4110;240,00;Buchhaltungsprogramm, Anteil 2027
+26;2026-12-31;4100;2200;595,00;Offene Rechnung der Kanzlei
+27;2026-12-31;4140;2110;500,00;Rückstellung Jahresabschluss 2026
+28;2026-12-31;4200;1040;20000,00;Abschreibung Dünenfunk
+29;2026-12-31;4400;1400;2666,00;Körperschaftsteuer 2026
+30;2026-12-31;4410;1410;146,63;Solidaritätszuschlag 2026
+31;2026-12-31;4420;2100;5136,00;Gewerbesteuer 2026

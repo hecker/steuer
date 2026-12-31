@@ -1,0 +1,156 @@
+# Die Buchungsdatei
+
+Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder von deinem KI-Agenten anlegen lassen. Fertige Beispiele liegen in [`beispiel/`](../beispiel/).
+
+```json
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {
+    "name": "Atelier Beispiel (erfunden)",
+    "rechtsform": "freiberufler",
+    "umsatzsteuer": "ist",
+    "voranmeldung": "quartal"
+  },
+  "buchungen": [
+    {
+      "id": "e01", "art": "einnahme", "text": "Logo für Bäckerei",
+      "steuerfall": "regel-19", "netto": "1000,00", "steuer": "190,00",
+      "rechnungsdatum": "2026-02-01", "leistungsdatum": "2026-01-30", "zahlungsdatum": "2026-02-14"
+    }
+  ]
+}
+```
+
+## Grundregeln
+
+- **Beträge** stehen in Anführungszeichen, mit genau zwei Nachkommastellen und ohne Tausenderpunkt: `"1234,56"`.
+- **Tage** haben die Form `JJJJ-MM-TT`.
+- **Alles Unbekannte bricht ab.** Ein Tippfehler im Feldnamen führt zu einer Meldung, nicht zu einem falschen Ergebnis.
+- **Rund um den Jahreswechsel** gehört eine Buchung in beide Dateien, wenn Leistung, Rechnung oder Zahlung in verschiedenen Jahren liegen. Das Programm zählt sie nur dort, wo sie hingehört. Auch die Umsatzsteuer für das letzte Quartal, die du im Januar zahlst, kommt in beide Dateien.
+- **Anlagegüter** stehen jedes Jahr wieder in der Datei, bis sie abgeschrieben sind.
+
+## `firma`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `name` | frei |
+| `rechtsform` | `einzelunternehmen`, `freiberufler`, `ug`, `gmbh`. Für UG und GmbH geht nur die Voranmeldung. |
+| `umsatzsteuer` | `ist`: Steuer zählt, wenn der Kunde zahlt. `soll`: Steuer zählt, wenn du geleistet hast. `kleinunternehmer`: keine Umsatzsteuer auf deinen Rechnungen. `soll` ist der Normalfall. `ist` muss das Finanzamt genehmigt haben. |
+| `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. |
+| `dauerfristverlaengerung` | `true`, wenn du einen Monat mehr Zeit beantragt hast. Sonst weglassen. |
+| `sondervorauszahlung` | nur bei Monat mit Dauerfristverlängerung: der angemeldete Betrag. Er wird im Dezember abgezogen. |
+| `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
+| `gruendung` | Gründungstag. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`. |
+
+## Jede Buchung
+
+`id` (eindeutig), `art` und `text` sind Pflicht. `beleg` (z. B. Dateiname) und `notiz` sind freie Zusatzangaben.
+
+## `einnahme`, `ausgabe` und `anlage`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `steuerfall` | siehe unten |
+| `netto`, `steuer` | wie auf der Rechnung. Statt beidem geht auch nur `brutto`. Bei Steuerfällen ohne deutsche Steuer nur `netto`. |
+| `rechnungsdatum`, `leistungsdatum` | bei Leistungen über einen Zeitraum: der letzte Tag |
+| `zahlungsdatum` | Tag auf dem Kontoauszug, oder `null`, wenn noch offen |
+| `korrektur` | `true` bei Gutschrift oder Rückzahlung, dann ist der Betrag negativ. `leistungsdatum` ist der Tag der Änderung. |
+| `wiederkehrend` | nur bei regelmäßigen Zahlungen (z. B. Miete) vom 22.12. bis 10.01.: `{"gehoertZuJahr": 2025, "faelligkeit": "2026-01-05"}` |
+
+Enthält eine Rechnung 19 % und 7 %, lege je Satz eine Buchung an.
+
+### Teilzahlungen und Anzahlungen
+
+Wird eine Rechnung in mehreren Teilen bezahlt, lege **je Zahlung eine Buchung** an:
+
+- `rechnungsdatum` und `leistungsdatum` sind überall gleich, `zahlungsdatum` ist der Tag der jeweiligen Zahlung.
+- Gib nur `brutto` an, also den gezahlten Teil. Das Programm rechnet die Steuer heraus. Bei Steuerfällen ohne deutsche Steuer nimm `netto`.
+- Der offene Rest ist eine eigene Buchung mit `"zahlungsdatum": null`.
+- Alle Teile zusammen müssen den Rechnungsbetrag ergeben. Weicht die Summe der Steuer um einen Cent ab, trag beim letzten Teil `netto` und `steuer` als Rest ein.
+
+Beispiel: Rechnung über 1.190,00 €, davon 500,00 € im März und 690,00 € im April bezahlt:
+
+```json
+{"id": "e02-1", "art": "einnahme", "text": "Website, Teil 1", "steuerfall": "regel-19", "brutto": "500,00", "rechnungsdatum": "2026-02-10", "leistungsdatum": "2026-02-09", "zahlungsdatum": "2026-03-02"},
+{"id": "e02-2", "art": "einnahme", "text": "Website, Teil 2", "steuerfall": "regel-19", "brutto": "690,00", "rechnungsdatum": "2026-02-10", "leistungsdatum": "2026-02-09", "zahlungsdatum": "2026-04-15"}
+```
+
+Eine eigene Anzahlungsrechnung ist eine eigene Buchung mit ihrem eigenen `rechnungsdatum`. Anlagegüter (`anlage`) nicht aufteilen, sonst stimmen GWG-Grenze und Abschreibung nicht. Ratenkauf wird dort nicht unterstützt.
+
+### Steuerfälle bei Einnahmen
+
+| Wert | Wann |
+| --- | --- |
+| `regel-19`, `regel-7` | normale Rechnung mit 19 % oder 7 % |
+| `kleinunternehmer` | Rechnung als Kleinunternehmer |
+| `eu-leistung` | Dienstleistung an ein Unternehmen im EU-Ausland. Braucht `ustIdKunde`. |
+| `eu-lieferung` | Ware an ein Unternehmen im EU-Ausland. Braucht `ustIdKunde`. |
+| `ausland` | Leistung, die in Deutschland nicht steuerbar ist, z. B. Beratung für ein Unternehmen in der Schweiz |
+| `steuerfrei-mit-vorsteuer` | z. B. Ausfuhr von Waren in Länder außerhalb der EU |
+| `steuerfrei-ohne-vorsteuer` | z. B. Heilbehandlung, bestimmter Unterricht |
+| `13b-kunde-schuldet` | der Kunde in Deutschland schuldet die Steuer, z. B. Bauleistung an einen Bauunternehmer |
+| `kein-umsatz` | Einnahme ohne Gegenleistung, z. B. Zuschuss. Zählt nur in der EÜR. |
+
+### Steuerfälle bei Ausgaben und Anlagen
+
+| Wert | Wann |
+| --- | --- |
+| `inland-19`, `inland-7` | Rechnung mit deutscher Umsatzsteuer |
+| `ohne-umsatzsteuer` | Rechnung ohne Umsatzsteuer, z. B. Versicherung oder Kleinunternehmer. Auch für ausländische Steuer: dann den vollen Betrag als `netto`. |
+| `13b-eu-19`, `13b-eu-7` | Dienstleistung von einem Unternehmen im EU-Ausland, z. B. Software aus Irland |
+| `13b-drittland-19`, `13b-drittland-7` | Dienstleistung von einem Unternehmen außerhalb der EU, z. B. aus den USA |
+| `eu-erwerb-19`, `eu-erwerb-7` | Ware von einem Unternehmen im EU-Ausland |
+
+Zusätzliche Felder:
+
+- `vorsteuerabzug`: `false`, wenn du die Vorsteuer nicht abziehen darfst, z. B. weil die Rechnung nicht reicht.
+- `zahlbetrag`: bei Fremdwährung der abgebuchte Eurobetrag. `netto` ist dann der Betrag nach dem amtlichen Monatskurs. Den veröffentlicht das Bundesfinanzministerium. Bei `korrektur` sind beide negativ.
+
+Einfuhrumsatzsteuer für Waren von außerhalb der EU wird nicht unterstützt.
+
+## Nur bei `ausgabe`: `kategorie`
+
+Die Kategorie bestimmt die Zeile in der Anlage EÜR.
+
+| Wert | Inhalt |
+| --- | --- |
+| `waren`, `fremdleistungen`, `personal` | Waren und Material; Leistungen von Subunternehmern; Löhne |
+| `miete`, `grundstueck` | Miete für Räume; sonstige Kosten für betriebliche Räume, z. B. Strom |
+| `mieteBeweglich`, `reparatur` | Miete und Leasing von Geräten (nicht Autos); Reparaturen |
+| `telekommunikation`, `edv`, `arbeitsmittel` | Telefon und Internet; Software-Abos und Hosting; Bürobedarf und Fachbücher |
+| `reise`, `fahrtkosten` | Hotel und Nebenkosten; Bahn, Taxi, Flug |
+| `fortbildung`, `beratung` | Kurse; Steuerberatung, Anwalt, Buchführung |
+| `beitraege` | Versicherungen, Kammer, Gebühren |
+| `werbung`, `verpackungTransport`, `entsorgung` | Werbung; Porto und Versand; Abfall |
+| `schuldzinsenAnlage`, `schuldzinsenUebrige` | Zinsen für gekaufte Anlagegüter; andere Zinsen |
+| `geschenke` | bis 50 € je Person und Jahr. Braucht `empfaenger`. |
+| `bewirtung` | Geschäftsessen. Voller Betrag, das Programm teilt 70/30. |
+| `nichtAbziehbar` | z. B. Gewerbesteuer. Wird angegeben, mindert den Gewinn aber nicht. |
+| `uebrige` | alles andere |
+
+## Nur bei `anlage`: Dinge, die du länger nutzt
+
+| Feld | Bedeutung |
+| --- | --- |
+| `gruppe` | `buero` (Computer, Möbel), `andere` (Maschinen, Werkzeug), `immateriell` (gekaufte Software) |
+| `abschreibung` | `gwg`: bis 800 € netto und allein nutzbar, sofort abziehbar. `digital-1-jahr`: Computer und Software, sofort abziehbar. `linear`: über mehrere Jahre. |
+| `nutzungsdauerJahre` | nur bei `linear`. Steht in der amtlichen AfA-Tabelle. |
+| `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis |
+
+`leistungsdatum` ist der Tag, an dem du das Gerät bekommen hast.
+
+## Weitere Arten
+
+| `art` | Felder |
+| --- | --- |
+| `umsatzsteuer` | Zahlung an das Finanzamt oder zurück: `richtung` (`gezahlt`, `erstattet`), `betrag`, `zahlungsdatum`, `fuer` (`2026-03`, `2026-Q1`, `2026-jahr`, `2026-sondervorauszahlung`), `lastschrift` (`true` bei Einzug durch das Finanzamt) |
+| `privatentnahme`, `privateinlage` | `betrag`, `zahlungsdatum` |
+| `homeoffice` | `tage`: Zahl der Tage im Jahr |
+| `kilometer` | `kilometer`: betriebliche Fahrten mit dem privaten Auto im Jahr |
+
+Einkommensteuer, Krankenkasse und andere private Zahlungen vom Geschäftskonto sind `privatentnahme`.
+
+## Später
+
+Das Format ist für die einfache Buchführung gedacht. Für kleine Holdings mit doppelter Buchführung und Bilanz gibt es ein eigenes: [`holdingdatei.md`](holdingdatei.md). Die Umsatzsteuer-Voranmeldung nimmt schon heute Vorgänge aus jeder Quelle an (`ausVorgaengen` im Rechenkern).

@@ -1,0 +1,42 @@
+---
+import Brotkrumen from '../../components/Brotkrumen.astro'
+import Daten from '../../components/Daten.astro'
+import Seite from '../../layouts/Seite.astro'
+import { adresse, brotkrumen, feste, ratgeber, website } from '../../lib/seiten'
+
+const { titel, beschreibung, name, pfad } = feste.ratgeber
+const start = { name: feste.start.name, pfad: feste.start.pfad }
+const alle = await ratgeber()
+---
+
+<Seite titel={titel} beschreibung={beschreibung} vorschau="ratgeber">
+  <Daten
+    slot="head"
+    graph={[
+      { '@type': 'CollectionPage', '@id': adresse(pfad), url: adresse(pfad), name, description: beschreibung, inLanguage: 'de', isPartOf: website },
+      brotkrumen([start, { name, pfad }]),
+    ]}
+  />
+
+  <div class="titel">
+    <Brotkrumen stufen={[start]} />
+    <h1>Ratgeber</h1>
+    <p>
+      Für alle, die ihre Steuern selbst machen. Jede Anleitung hat eine Beispielrechnung mit erfundenen Zahlen und nennt ihre
+      amtlichen Quellen.
+    </p>
+  </div>
+
+  <ul class="liste">
+    {
+      alle.map(({ id, data }) => (
+        <li>
+          <h2>
+            <a href={`/ratgeber/${id}`}>{data.titel}</a>
+          </h2>
+          <p class="leise">{data.beschreibung}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Seite>

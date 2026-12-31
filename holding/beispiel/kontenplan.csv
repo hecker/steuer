@@ -1,0 +1,44 @@
+konto;name;art;posten
+1010;Beteiligung Algenwerk GmbH;aktiv;A.III.3
+1020;Beteiligung Blitzkran GmbH;aktiv;A.III.3
+1030;Beteiligung Cirruspost GmbH;aktiv;A.III.3
+1040;Beteiligung Dünenfunk GmbH;aktiv;A.III.3
+1050;Beteiligung Eulenpfad GmbH;aktiv;A.III.3
+1060;Beteiligung Farnkraft GmbH;aktiv;A.III.3
+1070;Beteiligung Gezeitenlabor GmbH;aktiv;A.III.3
+1110;Wandeldarlehen Gezeitenlabor GmbH;aktiv;A.III.6
+1120;Wandeldarlehen Hafenlicht GmbH;aktiv;A.III.6
+1130;SAFE Inselgarn GmbH;aktiv;A.III.6
+1200;Zinsforderungen aus Ausleihungen;aktiv;B.II.4
+1300;Darlehen an Gesellschafter;aktiv;B.II.4
+1310;Zinsforderung gegen Gesellschafter;aktiv;B.II.4
+1400;Forderung Körperschaftsteuer;aktiv;B.II.4
+1410;Forderung Solidaritätszuschlag;aktiv;B.II.4
+1500;Bank;aktiv;B.IV
+1600;Rechnungsabgrenzung;aktiv;C
+2000;Stammkapital;passiv;A.I
+2010;Kapitalrücklage;passiv;A.II
+2020;Gewinnvortrag oder Verlustvortrag;passiv;A.IV
+2030;Jahresergebnis;passiv;A.V
+2100;Rückstellung Gewerbesteuer;passiv;B.2
+2110;Rückstellung Jahresabschluss und Offenlegung;passiv;B.3
+2200;Verbindlichkeiten aus Lieferungen und Leistungen;passiv;C.4
+2300;Darlehen vom Gesellschafter;passiv;C.8
+3000;Dividenden, Beteiligung unter 10 %;ertrag;9
+3010;Dividenden, Beteiligung ab 10 %;ertrag;9
+3100;Gewinn aus Anteilsverkauf;ertrag;4
+3110;Auflösung von Rückstellungen;ertrag;4
+3200;Zinsen aus Ausleihungen;ertrag;10
+3300;Zinsen vom Gesellschafter;ertrag;11
+4000;Kosten des Anteilsverkaufs;aufwand;8
+4010;Verlust aus Anteilsverkauf;aufwand;8
+4100;Rechtsberatung;aufwand;8
+4110;Software;aufwand;8
+4120;Kontoführung;aufwand;8
+4130;Beiträge;aufwand;8
+4140;Jahresabschluss und Offenlegung;aufwand;8
+4200;Abschreibung auf Beteiligungen;aufwand;12
+4300;Zinsen an Gesellschafter;aufwand;13
+4400;Körperschaftsteuer;aufwand;14
+4410;Solidaritätszuschlag;aufwand;14
+4420;Gewerbesteuer;aufwand;14

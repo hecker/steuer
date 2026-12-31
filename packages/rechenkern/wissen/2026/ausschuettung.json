@@ -1,0 +1,19 @@
+{
+  "jahr": 2026,
+  "thema": "ausschuettung",
+  "quellen": {
+    "estg32d": {"titel": "§ 32d EStG", "url": "https://www.gesetze-im-internet.de/estg/__32d.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg43a": {"titel": "§ 43a EStG", "url": "https://www.gesetze-im-internet.de/estg/__43a.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg44": {"titel": "§ 44 EStG", "url": "https://www.gesetze-im-internet.de/estg/__44.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "solzg4": {"titel": "§ 4 SolzG", "url": "https://www.gesetze-im-internet.de/solzg_1995/__4.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."}
+  },
+  "werte": {
+    "kapitalertragsteuer": {"wert": 25, "einheit": "Prozent", "text": "Kapitalertragsteuer auf die Ausschüttung an den Gesellschafter, ohne Kirchensteuer", "quelle": "estg43a", "stelle": "Abs. 1 Satz 1 Nr. 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "soliSatz": {"wert": 5.5, "einheit": "Prozent", "text": "Solidaritätszuschlag auf die Kapitalertragsteuer. Bruchteile eines Cents fallen weg", "quelle": "solzg4", "stelle": "Satz 1 und 3", "geprueft": "2026-12-31", "status": "belegt"},
+    "abfuehrungAbrundung": {"wert": 100, "einheit": "Cent", "text": "Die zu einem Zeitpunkt abzuführende Kapitalertragsteuer wird auf volle Euro abgerundet", "quelle": "estg44", "stelle": "Abs. 1 Satz 6", "geprueft": "2026-12-31", "status": "belegt"},
+    "teileinkuenfteBeteiligung": {"wert": 25, "einheit": "Prozent", "text": "Ab diesem Anteil kann der Gesellschafter die Besteuerung nach dem Teileinkünfteverfahren beantragen", "quelle": "estg32d", "stelle": "Abs. 2 Nr. 3 Satz 1 Buchst. a", "geprueft": "2026-12-31", "status": "belegt"},
+    "teileinkuenfteMitTaetigkeit": {"wert": 1, "einheit": "Prozent", "text": "Dasselbe ab diesem Anteil, wenn der Gesellschafter durch berufliche Tätigkeit maßgeblichen Einfluss hat", "quelle": "estg32d", "stelle": "Abs. 2 Nr. 3 Satz 1 Buchst. b", "geprueft": "2026-12-31", "status": "belegt"},
+    "zinsenPersoenlicherSatz": {"wert": 10, "einheit": "Prozent", "text": "Zinsen der Gesellschaft an einen Gesellschafter ab diesem Anteil: persönlicher Steuersatz statt 25 Prozent", "quelle": "estg32d", "stelle": "Abs. 2 Nr. 1 Satz 1 Buchst. b", "geprueft": "2026-12-31", "status": "belegt"}
+  },
+  "zeilen": {}
+}

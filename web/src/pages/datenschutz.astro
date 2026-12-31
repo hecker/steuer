@@ -1,0 +1,95 @@
+---
+import Abschnitt from '../components/Abschnitt.astro'
+import { config } from '../config'
+import Seite from '../layouts/Seite.astro'
+
+const { name, strasse, ort, email } = config.kontakt
+---
+
+<Seite
+  titel="Datenschutz | steuern.dev"
+  beschreibung="Welche Daten beim Besuch von steuern.dev anfallen: Hosting bei Cloudflare, kein Tracking, keine Cookies, keine Formulare."
+>
+  <div class="titel">
+    <h1>Datenschutz</h1>
+    <p>
+      Diese Website setzt keine Cookies, misst keine Besuche und hat keine Formulare. Schriften, Bilder und Skripte kommen von
+      derselben Adresse wie die Seite.
+    </p>
+  </div>
+
+  <Abschnitt titel="Verantwortlich">
+    <p>{name}, {strasse}, {ort}<br /><a href={`mailto:${email}`}>{email}</a></p>
+  </Abschnitt>
+
+  <Abschnitt titel="Aufruf der Website">
+    <p>
+      Die Website liegt bei Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA. Damit eine Seite bei dir ankommt,
+      verarbeitet Cloudflare technische Daten, zum Beispiel deine IP-Adresse, die aufgerufene Adresse, die Zeit und Angaben zu
+      Browser und Gerät. Das dient dazu, die Seite auszuliefern und vor Angriffen zu schützen.
+    </p>
+    <p>
+      Rechtsgrundlage ist Art. 6 Abs. 1 Buchstabe f DSGVO. Das berechtigte Interesse ist eine sichere und erreichbare Website.
+      Ohne diese Daten kann die Seite nicht angezeigt werden.
+    </p>
+    <p>
+      Cloudflare arbeitet dabei als Auftragsverarbeiter, auf Grundlage seines
+      <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Vertrags zur Auftragsverarbeitung</a>. Daten können in die USA
+      und andere Länder gelangen. Cloudflare ist nach eigener Angabe unter dem EU-U.S. Data Privacy Framework zertifiziert und
+      sichert Übermittlungen zusätzlich mit den Standardvertragsklauseln der EU ab.
+    </p>
+    <p>
+      Gespeichert wird, solange es für diese Zwecke nötig ist. Eine feste Frist nennt Cloudflare nicht. Mehr dazu steht in der
+      <a href="https://www.cloudflare.com/privacypolicy/">Datenschutzerklärung von Cloudflare</a> (Englisch).
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="E-Mail">
+    <p>
+      Schreibst du eine E-Mail, werden deine Adresse und deine Nachricht verarbeitet, um dir zu antworten. Rechtsgrundlage ist
+      Art. 6 Abs. 1 Buchstabe f DSGVO, das berechtigte Interesse ist die Antwort auf deine Anfrage. Die Nachricht wird gelöscht,
+      wenn sie dafür nicht mehr gebraucht wird und keine gesetzliche Aufbewahrungspflicht besteht. Schick bitte keine
+      Steuerunterlagen.
+    </p>
+    <p>
+      Nachrichten an {email} laufen über die E-Mail-Weiterleitung von Cloudflare (Email Routing). Cloudflare nimmt sie an und
+      leitet sie sofort an das Postfach von {name} weiter. Nach
+      <a href="https://blog.cloudflare.com/introducing-email-routing/">eigener Angabe</a> speichert Cloudflare sie dabei nicht.
+      Auch hier arbeitet Cloudflare als Auftragsverarbeiter, für Übermittlungen in andere Länder gilt das oben Gesagte.
+    </p>
+    <p>
+      Das Postfach liegt bei Google Workspace. Für Kunden in Deutschland ist
+      <a href="https://cloud.google.com/terms/google-entity">laut Google</a> die Google Cloud EMEA Limited zuständig, 70 Sir John
+      Rogerson’s Quay, Dublin 2, Irland. Nach den
+      <a href="https://cloud.google.com/terms/data-processing-addendum">Bedingungen zur Datenverarbeitung</a> (Englisch) arbeitet
+      Google als Auftragsverarbeiter. Daten können in die USA und andere Länder gelangen. Die Google LLC in den USA ist
+      <a href="https://cloud.google.com/terms/alternative-transfer-solution">nach eigener Angabe</a> unter dem EU-U.S. Data Privacy
+      Framework zertifiziert. Für Länder ohne Angemessenheitsbeschluss der EU sehen die Bedingungen die Standardvertragsklauseln
+      vor.
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Werkzeug">
+    <p>
+      Dieser Text gilt nur für die Website. Bearbeitest du deine Steuern mit einem KI-Agenten, gehen die Inhalte
+      <a href="/#grenzen">an den Anbieter des Agenten</a>, den du gewählt hast. Dafür gelten dessen Datenschutzhinweise.
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Deine Rechte">
+    <p>
+      Du kannst Auskunft, Berichtigung, Löschung und eine eingeschränkte Verarbeitung deiner Daten verlangen. Unter den
+      gesetzlichen Voraussetzungen bekommst du deine Daten auch in einem übertragbaren Format. Eine E-Mail genügt.
+    </p>
+    <p>
+      <strong>
+        Du kannst der Verarbeitung aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen.
+      </strong>
+    </p>
+    <p>
+      Außerdem kannst du dich bei einer Datenschutzbehörde beschweren, zum Beispiel bei der
+      <a href="https://www.ldi.nrw.de/">Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen</a>.
+    </p>
+    <p class="leise">Stand: 31. Dezember 2026</p>
+  </Abschnitt>
+</Seite>

@@ -1,0 +1,69 @@
+import { type Euer, type EuerPosition, type Voranmeldung, alsText, tagAlsText } from "@steuern/rechenkern";
+
+type Spalten = readonly string[];
+
+/** Setzt Spalten untereinander. Spalten in `rechts` werden rechtsbündig. */
+export function tabelle(kopf: Spalten, zeilen: readonly Spalten[], rechts: readonly number[]): string[] {
+  const alle = [kopf, ...zeilen];
+  const breiten = kopf.map((_, i) => Math.max(...alle.map((z) => (z[i] ?? "").length)));
+  return alle.map((z) => z.map((s, i) => (rechts.includes(i) ? s.padStart(breiten[i] ?? 0) : s.padEnd(breiten[i] ?? 0))).join("  ").trimEnd());
+}
+
+export const kurz = (text: string): string => (text.length > 60 ? `${text.slice(0, 59)}…` : text);
+export const liste = (titel: string, punkte: readonly string[]): string[] => (punkte.length > 0 ? ["", titel, ...punkte.map((p) => `- ${p}`)] : []);
+export const SCHLUSS = ["", "Eigene Berechnung, keine Steuerberatung. Bitte vor dem Absenden prüfen. Dieses Programm sendet nichts."];
+
+export function voranmeldungText(v: Voranmeldung): string {
+  const { frist } = v;
+  const zeilen = v.positionen.map((p) => [
+    p.kennzahl, String(p.zeile), kurz(p.text), p.eingabe, p.steuerCent === null ? "" : alsText(p.steuerCent),
+  ]);
+  const verschoben = frist.verschobenWegen ? ` (der ${tagAlsText(frist.gesetzlich)} ist kein Werktag: ${frist.verschobenWegen})` : "";
+  return [
+    `Umsatzsteuer-Voranmeldung ${v.zeitraum.bezeichnung}: ${v.firma}`,
+    "",
+    v.abgabe.grund,
+    ...(v.abgabe.noetig ? [`Frist: ${tagAlsText(frist.faellig)}${verschoben}${frist.dauerfristverlaengerung ? ", mit Dauerfristverlängerung" : ""}`] : []),
+    "",
+    ...tabelle(["Kz", "Zeile", "Bezeichnung", "Eintragen", "Steuer daraus"], zeilen, [0, 1, 3, 4]),
+    "",
+    `Umsatzsteuer ${alsText(v.umsatzsteuerCent)}, Vorsteuer ${alsText(v.vorsteuerCent)}`,
+    ...liste("Hinweise:", v.hinweise),
+    ...SCHLUSS,
+    "",
+  ].join("\n");
+}
+
+export function euerText(e: Euer): string {
+  const block = (titel: string, positionen: readonly EuerPosition[]): string[] =>
+    positionen.length === 0 ? [] : [
+      "", titel,
+      ...tabelle(["Zeile", "Kz", "Bezeichnung", "Betrag"], positionen.map((p) => [String(p.zeile), p.kennzahl, kurz(p.text), alsText(p.betragCent)]), [0, 1, 3]),
+    ];
+  return [
+    `Einnahmenüberschussrechnung ${e.jahr}: ${e.firma}`,
+    "",
+    `${e.gewinnCent >= 0 ? "Gewinn" : "Verlust"}: ${alsText(Math.abs(e.gewinnCent))}`,
+    ...block("Betriebseinnahmen", [...e.einnahmen, e.summeEinnahmen]),
+    ...block("Betriebsausgaben", [...e.ausgaben, e.summeAusgaben]),
+    ...block("Ergebnis", e.ergebnis),
+    ...block("Weitere Angaben (ändern den Gewinn nicht)", e.nachrichtlich),
+    ...block("Anlage AVEÜR (Anlageverzeichnis)", e.aveuer),
+    ...(e.anlageverzeichnis.length === 0 ? [] : [
+      "", "Anlagegüter einzeln",
+      ...tabelle(
+        ["Gekauft", "Bezeichnung", "Kosten", "Wert Anfang", "Abschreibung", "Wert Ende"],
+        e.anlageverzeichnis.map((a) => [tagAlsText(a.anschaffung), kurz(a.text), alsText(a.anschaffungskostenCent), alsText(a.buchwertAnfangCent), alsText(a.afaCent), alsText(a.buchwertEndeCent)]),
+        [2, 3, 4, 5],
+      ),
+    ]),
+    ...(e.gwgVerzeichnis.length === 0 ? [] : [
+      "", "Verzeichnis der geringwertigen Wirtschaftsgüter",
+      ...tabelle(["Gekauft", "Bezeichnung", "Kosten"], e.gwgVerzeichnis.map((g) => [tagAlsText(g.anschaffung), kurz(g.text), alsText(g.anschaffungskostenCent)]), [2]),
+    ]),
+    ...liste("Hinweise:", e.hinweise),
+    ...liste("Nicht unterstützt. Trifft etwas davon zu, stimmt dieses Ergebnis nicht:", e.nichtUnterstuetzt),
+    ...SCHLUSS,
+    "",
+  ].join("\n");
+}

@@ -1,0 +1,193 @@
+import type { Tag } from "../gemeinsam/datum.ts";
+import type { Cent } from "../gemeinsam/geld.ts";
+
+export const HOLDING_FORMAT = "steuern-holding/1";
+
+/** Prozentsatz in Millionstel Prozent: 6,25 % = 6_250_000. So bleiben Anteile wie 9,9999 % genau. */
+export type Prozent = number;
+export const EIN_PROZENT = 1_000_000;
+
+export const HOLDING_RECHTSFORMEN = ["gmbh", "ug"] as const;
+
+/** Tätigkeit nach Gesellschaftsvertrag und nach Wirklichkeit. Beides wird getrennt gefragt. */
+export const ZWECKE = ["nur-beteiligungen", "mit-eingriff", "auch-anderes", "unklar"] as const;
+export type Zweck = (typeof ZWECKE)[number];
+
+/** Fälle außerhalb des Umfangs. Jeder muss ausdrücklich mit false verneint werden. */
+export const AUSSCHLUESSE = {
+  zahlungsprobleme: "Die Gesellschaft kann Rechnungen nicht bezahlen, ist vielleicht überschuldet oder das ist in den nächsten 24 Monaten absehbar. Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen.",
+  organschaft: "Organschaft oder Gewinnabführungsvertrag.",
+  umwandlung: "Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.",
+  liquidation: "Die Gesellschaft ist aufgelöst oder wird abgewickelt.",
+  gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.",
+  mehrereGesellschafter: "Die Holding hat mehr als einen Gesellschafter.",
+  ausland: "Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.",
+  auslandSonstiges: "Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.",
+  personengesellschaft: "Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.",
+  konzernabschluss: "Die Holding muss einen Konzernabschluss aufstellen.",
+  arbeitnehmer: "Die Holding hat Arbeitnehmer oder zahlt ein Geschäftsführergehalt.",
+  eigeneUmsaetze: "Die Holding verkauft Leistungen oder vermietet etwas.",
+  mehrereBetriebsstaetten: "Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.",
+  abweichendesWirtschaftsjahr: "Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.",
+  anderesVermoegen: "Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.",
+  wertaufholung: "Eine früher abgeschriebene Beteiligung ist wieder mehr wert.",
+  ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.",
+  andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert.",
+  verdeckteAusschuettung: "Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).",
+} as const;
+export type Ausschluss = keyof typeof AUSSCHLUESSE;
+
+export const WANDLUNG_ANNAHMEN = ["ohne-gewinn"] as const;
+export const SAFE_ANNAHMEN = ["wie-forderung", "wie-anteil"] as const;
+
+export interface Annahmen {
+  wandlung: (typeof WANDLUNG_ANNAHMEN)[number] | null;
+  safe: (typeof SAFE_ANNAHMEN)[number] | null;
+}
+
+export interface Gesellschaft {
+  name: string;
+  rechtsform: (typeof HOLDING_RECHTSFORMEN)[number];
+  sitz: string;
+  /** In Prozent, von der Gemeinde */
+  hebesatz: number;
+  gesellschafter: string;
+  kirchensteuer: boolean;
+}
+
+export const HOLDING_UMSATZSTEUER = ["nicht-unternehmer", "kleinunternehmer", "vorsteuerabzug", "unklar"] as const;
+
+export interface HoldingUmsatzsteuer {
+  status: (typeof HOLDING_UMSATZSTEUER)[number];
+  /** Der Holding wurde eine USt-IdNr. erteilt */
+  ustIdNr: boolean;
+  voranmeldung: "monat" | "quartal";
+  auslandsrechnungen: boolean;
+}
+
+export const ANBIETER = ["inland", "eu", "drittland"] as const;
+export const AUSLANDSLEISTUNGEN = ["steuerfreie-finanzleistung", "digital", "vor-ort-im-ausland", "andere", "unklar"] as const;
+export const RECHNUNGSSTEUERN = ["keine", "auslaendisch", "deutsch"] as const;
+
+/** Leistung eines Anbieters ohne beteiligte Niederlassung in Deutschland */
+export interface Auslandsleistung {
+  anbieter: "eu" | "drittland";
+  leistung: (typeof AUSLANDSLEISTUNGEN)[number];
+  leistungsdatum: Tag;
+  /** Deutscher Steuersatz für diese Leistung */
+  steuersatz: 19 | 7;
+  rechnungssteuer: (typeof RECHNUNGSSTEUERN)[number];
+  /** Betrag in Euro ohne Umsatzsteuer, von dem die Steuer berechnet wird */
+  entgelt: Cent;
+  vorsteuerabzug: boolean;
+}
+
+export interface Zweckangaben {
+  lautVertrag: Zweck;
+  tatsaechlich: Zweck;
+  imJahrGeaendert: boolean;
+}
+
+export interface Vorjahr {
+  /** Schlusssalden je Konto, positiv auf der üblichen Seite des Kontos */
+  salden: ReadonlyMap<string, Cent>;
+  verlustvortragKoerperschaftsteuer: Cent;
+  verlustvortragGewerbesteuer: Cent;
+  einlagekonto: Cent;
+  /** Tag des Beschlusses über den Vorjahresabschluss, null wenn noch keiner gefasst ist */
+  feststellung: Tag | null;
+  umsatz: Cent;
+  arbeitnehmer: number;
+}
+
+export interface Beteiligung {
+  konto: string;
+  name: string;
+  anteilJahresbeginn: Prozent;
+  /** Am 31.12. noch nicht eingezahlter Teil der Stammeinlage */
+  ausstehendeEinlage: Cent;
+  /** Davon schon angefordert */
+  eingefordert: Cent;
+  anzeichenWertminderung: boolean;
+}
+
+export const DARLEHEN_ARTEN = ["wandeldarlehen", "safe", "darlehen", "an-gesellschafter", "vom-gesellschafter"] as const;
+export const ZINSMETHODEN = ["30/360", "act/365", "act/360"] as const;
+
+export interface Darlehen {
+  konto: string;
+  name: string;
+  art: (typeof DARLEHEN_ARTEN)[number];
+  zinssatz: Prozent;
+  zinsmethode: (typeof ZINSMETHODEN)[number];
+  /** Bei Rückzahlung: Trägt der Tag der Rückzahlung noch Zinsen? */
+  letzterTagZaehlt: boolean;
+  /** Offene Zinsen aus Vorjahren */
+  zinsenJahresbeginn: Cent;
+}
+
+export const KOSTENARTEN = {
+  rechtsberatung: "4100",
+  software: "4110",
+  kontofuehrung: "4120",
+  beitraege: "4130",
+  jahresabschluss: "4140",
+  sonstige: "4150",
+  "nicht-abziehbar": "4190",
+} as const;
+export type Kostenart = keyof typeof KOSTENARTEN;
+
+export const STEUERARTEN = ["koerperschaftsteuer", "solidaritaetszuschlag", "gewerbesteuer", "kapitalertragsteuer", "umsatzsteuer"] as const;
+export type Steuerart = (typeof STEUERARTEN)[number];
+
+interface Basis {
+  datum: Tag;
+  text: string;
+}
+
+export type HoldingVorgang = Basis & (
+  | { art: "dividende"; beteiligung: string; betrag: Cent; kapitalertragsteuer: Cent; solidaritaetszuschlag: Cent }
+  /** Mit Anteil 0: Zuzahlung ohne neue Anteile */
+  | { art: "anteilskauf"; beteiligung: string; anteil: Prozent; betrag: Cent }
+  | { art: "anteilsverkauf"; beteiligung: string; verkaufteAnteile: number; anteileVorher: number; preis: Cent }
+  | { art: "verkaufskosten"; beteiligung: string; betrag: Cent }
+  /** `datum` ist der Rechnungstag */
+  | {
+    art: "kosten"; kategorie: Kostenart; betrag: Cent; zahlungsdatum: Tag | null; zeitraum: { von: Tag; bis: Tag } | null;
+    /** Abziehbare deutsche Vorsteuer aus der Rechnung */
+    vorsteuer: Cent;
+    leistungsdatum: Tag | null;
+    ausland: Auslandsleistung | null;
+  }
+  | { art: "kostenerstattung"; kategorie: Kostenart; betrag: Cent }
+  | { art: "abgrenzung-aufloesung"; kategorie: Kostenart; betrag: Cent }
+  | { art: "abschlusskosten-vorjahr"; betrag: Cent; erledigt: boolean }
+  | { art: "offene-rechnung-bezahlt"; betrag: Cent }
+  | { art: "darlehen-auszahlung" | "darlehen-rueckzahlung" | "zinszahlung"; darlehen: string; betrag: Cent }
+  | { art: "wandlung"; darlehen: string; beteiligung: string; anteil: Prozent; zinsen: "gewandelt" | "bar"; mitAbschlag: boolean }
+  | { art: "bankzinsen"; betrag: Cent; kapitalertragsteuer: Cent; solidaritaetszuschlag: Cent }
+  | { art: "einlage"; betrag: Cent }
+  | { art: "ausschuettung"; betrag: Cent }
+  /** Positiv: gezahlt. Negativ: erstattet. */
+  | { art: "steuerzahlung"; steuer: Steuerart; fuerJahr: number; betrag: Cent; erledigt: boolean }
+);
+export type HoldingArt = HoldingVorgang["art"];
+
+export interface Wertminderung {
+  beteiligung: string;
+  wert: Cent;
+  nachweis: string;
+}
+
+export interface Holding {
+  jahr: number;
+  gesellschaft: Gesellschaft;
+  zweck: Zweckangaben;
+  umsatzsteuer: HoldingUmsatzsteuer;
+  annahmen: Annahmen;
+  vorjahr: Vorjahr;
+  beteiligungen: Beteiligung[];
+  darlehen: Darlehen[];
+  vorgaenge: HoldingVorgang[];
+  jahresende: { bank: Cent; rueckstellungAbschluss: Cent; wertminderungen: Wertminderung[] };
+}

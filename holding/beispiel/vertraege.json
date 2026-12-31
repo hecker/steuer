@@ -1,0 +1,55 @@
+{
+  "hinweis": "Frei erfunden. Beträge in Cent. Zinsen: jeder Monat 30 Tage, das Jahr 360 Tage.",
+  "beteiligungen": [
+    {"konto": "1010", "name": "Algenwerk GmbH", "anteilJahresbeginnProzent": 6, "buchwert": 3000000},
+    {"konto": "1020", "name": "Blitzkran GmbH", "anteilJahresbeginnProzent": 12, "buchwert": 4800000},
+    {"konto": "1030", "name": "Cirruspost GmbH", "anteilJahresbeginnProzent": 20, "buchwert": 4000000},
+    {"konto": "1040", "name": "Dünenfunk GmbH", "anteilJahresbeginnProzent": 8, "buchwert": 2500000},
+    {"konto": "1050", "name": "Eulenpfad GmbH", "anteilJahresbeginnProzent": 5, "buchwert": 2000000},
+    {"konto": "1060", "name": "Farnkraft GmbH", "anteilJahresbeginnProzent": 11, "buchwert": 1500000}
+  ],
+  "steuerbescheinigungen": [
+    {"von": "Algenwerk GmbH", "zufluss": "2026-05-15", "dividende": 3000000, "kapitalertragsteuer": 750000, "soli": 41250, "ausEinlagekonto": 0},
+    {"von": "Blitzkran GmbH", "zufluss": "2026-05-20", "dividende": 2000000, "kapitalertragsteuer": 500000, "soli": 27500, "ausEinlagekonto": 0},
+    {"von": "Cirruspost GmbH", "zufluss": "2026-06-10", "dividende": 1200000, "kapitalertragsteuer": 300000, "soli": 16500, "ausEinlagekonto": 0}
+  ],
+  "verkaeufe": [
+    {"beteiligung": "Eulenpfad GmbH", "uebergang": "2026-03-10", "preis": 8000000, "veraeusserungskosten": 200000, "vomGesellschafterEingebracht": false, "fruehereSteuerwirksameAbschreibung": false},
+    {"beteiligung": "Farnkraft GmbH", "uebergang": "2026-09-15", "preis": 600000, "veraeusserungskosten": 0, "vomGesellschafterEingebracht": false, "fruehereSteuerwirksameAbschreibung": false}
+  ],
+  "wandeldarlehen": [
+    {
+      "an": "Gezeitenlabor GmbH", "betrag": 5000000, "auszahlung": "2025-07-01", "zinssatzProzent": 6, "zinsenFaellig": "werden mit gewandelt",
+      "wandlung": {"zum": "2026-06-30", "neuerAnteilProzent": 7, "neuesKonto": "1070"}
+    },
+    {"an": "Hafenlicht GmbH", "betrag": 3000000, "auszahlung": "2026-10-01", "zinssatzProzent": 8, "zinsenFaellig": "am Laufzeitende oder bei Wandlung", "wandlung": null}
+  ],
+  "safes": [
+    {"an": "Inselgarn GmbH", "betrag": 1000000, "auszahlung": "2026-11-16", "zinssatzProzent": 0, "rueckzahlung": "nur bei Auflösung", "wandlung": null}
+  ],
+  "gesellschafterdarlehen": [
+    {
+      "richtung": "von Kim Muster an die Gesellschaft", "vertrag": "2024-05-02", "zinssatzProzent": 4, "standJahresbeginn": 6000000,
+      "tilgungen": [{"datum": "2026-09-30", "betrag": 2000000}], "zinszahlung": "2026-12-31", "fremdvergleichGeprueft": true
+    },
+    {
+      "richtung": "von der Gesellschaft an Kim Muster", "vertrag": "2026-06-25", "zinssatzProzent": 5, "auszahlung": "2026-07-01",
+      "betrag": 1200000, "zinszahlung": "jährlich am 30.06., erstmals 2027", "laufzeitBis": "2028-06-30", "fremdvergleichGeprueft": true
+    }
+  ],
+  "jahresende": {
+    "wertminderungen": [
+      {"beteiligung": "Dünenfunk GmbH", "wert": 500000, "dauerhaft": true, "nachweis": "Insolvenzantrag im November 2026, Schreiben des vorläufigen Insolvenzverwalters"}
+    ],
+    "offeneRechnungen": [
+      {"von": "Kanzlei Musterrecht", "datum": "2026-12-14", "betrag": 59500, "zweck": "Allgemeine Rechtsberatung"}
+    ],
+    "vorausbezahlt": [
+      {"zweck": "Buchhaltungsprogramm", "betrag": 48000, "von": "2026-07-01", "bis": "2027-06-30"}
+    ],
+    "rueckstellungen": [
+      {"zweck": "Jahresabschluss und Offenlegung 2025", "gebildet": 50000, "verbraucht": 42800},
+      {"zweck": "Jahresabschluss und Offenlegung 2026", "neu": 50000}
+    ]
+  }
+}

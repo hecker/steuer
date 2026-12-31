@@ -1,0 +1,30 @@
+name: Idee
+description: Etwas fehlt oder ginge einfacher.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Keine echten Steuerdaten posten
+        Andere können Issues lesen. Bitte keine Belege, Bescheide, Steuernummern, Kontonummern, Namen von Kunden oder echten Beträge. Auch nicht auf Bildschirmfotos. **Erfinde Zahlen, die dasselbe Problem zeigen.**
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was möchtest du erledigen?
+      description: Beschreibe die Situation, nicht nur die Lösung.
+    validations:
+      required: true
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Wie könnte es aussehen?
+      description: Gern grob.
+    validations:
+      required: false
+  - type: checkboxes
+    id: daten
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Alles in diesem Issue ist erfunden. Es enthält keine echten Steuerdaten.
+          required: true

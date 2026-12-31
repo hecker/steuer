@@ -1,0 +1,57 @@
+name: Fehler in der Berechnung
+description: Das Programm rechnet falsch, bricht zu Unrecht ab oder rechnet, obwohl es abbrechen müsste.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Keine echten Steuerdaten posten
+        Andere können Issues lesen. Bitte keine Belege, Bescheide, Steuernummern, Kontonummern, Namen von Kunden oder echten Beträge. Auch nicht auf Bildschirmfotos. **Erfinde Zahlen, die dasselbe Problem zeigen.**
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Worum geht es?
+      description: Welcher Teil ist betroffen?
+      options:
+        - Umsatzsteuer-Voranmeldung
+        - EÜR
+        - Prüfung der Buchungsdatei
+        - etwas anderes
+    validations:
+      required: true
+  - type: input
+    id: jahr
+    attributes:
+      label: Jahr und Zeitraum
+      description: Zum Beispiel 2026-Q1
+    validations:
+      required: true
+  - type: textarea
+    id: buchungen
+    attributes:
+      label: Buchungsdatei zum Nachstellen
+      description: So kurz wie möglich, mit erfundenen Zahlen.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: ist
+    attributes:
+      label: Was kommt heraus?
+      description: Ausgabe oder Fehlermeldung.
+    validations:
+      required: true
+  - type: textarea
+    id: soll
+    attributes:
+      label: Was müsste herauskommen und warum?
+      description: Am besten mit Rechenweg und amtlicher Quelle. Kennst du keine, schreib das dazu.
+    validations:
+      required: true
+  - type: checkboxes
+    id: daten
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Alles in diesem Issue ist erfunden. Es enthält keine echten Steuerdaten.
+          required: true

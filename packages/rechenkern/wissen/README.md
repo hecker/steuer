@@ -1,0 +1,22 @@
+# Steuerwissen
+
+Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuersätze, Grenzen und Formularzeilen nur von hier.
+
+- `quellen`: Titel, Adresse und Prüfdatum
+- `werte`: Zahl, Einheit, Quelle mit Fundstelle, Prüfdatum und Status
+- `zeilen`: Zeile und Kennzahl im amtlichen Vordruck
+
+`status` ist `belegt` oder `offen`. Offene Werte haben keine Zahl. Braucht eine Rechnung einen offenen Wert, bricht sie ab.
+
+**Offen ist zurzeit:**
+
+- Umsatzsteuer: Was genau bei einer Nullmeldung in „Mein ELSTER“ einzutragen ist.
+- EÜR: Ob eine Lastschrift nach dem 10. Januar noch zum Vorjahr zählt, wenn der 10. Januar auf ein Wochenende fällt. Das Programm nimmt dann den Tag der Abbuchung und weist darauf hin.
+- Holding: Wie ein SAFE beim Investor und die Wandlung eines Wandeldarlehens steuerlich behandelt werden. Das Programm rechnet nur mit einer bewusst gewählten Annahme.
+- Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.
+
+Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
+
+**Seiten zum Nachlesen:** `seiten/` enthält Vorlagen. `npm run wissen` füllt sie mit den Werten von hier und schreibt [`docs/steuerwissen`](../../../docs/steuerwissen/README.md) und `llms.txt`. Platzhalter: `{{gwgGrenzeNetto}}` für einen Wert, `{{zeile:gwg}}` für eine Formularzeile, `{{jahr}}`, `{{vorjahr}}`, `{{folgejahr}}`. Der Kopf braucht Titel, Beschreibung und Thema.
+
+**Neues Jahr oder Thema:** Datei anlegen, jeden Wert an der amtlichen Quelle prüfen, Datei in `src/gemeinsam/wissen.ts` eintragen. Nie nur das alte Jahr kopieren: Zeilennummern verschieben sich.

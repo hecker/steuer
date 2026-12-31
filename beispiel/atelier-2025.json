@@ -1,0 +1,41 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2025,
+  "firma": {
+    "name": "Atelier Beispiel (erfunden)",
+    "rechtsform": "freiberufler",
+    "umsatzsteuer": "ist",
+    "voranmeldung": "quartal"
+  },
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Logo für Bäckerei Krume", "steuerfall": "regel-19", "netto": "2400,55", "steuer": "456,10", "rechnungsdatum": "2025-01-31", "leistungsdatum": "2025-01-30", "zahlungsdatum": "2025-02-14"},
+    {"id": "e02", "art": "einnahme", "text": "Nutzungsrecht an Illustrationen für Buchverlag", "steuerfall": "regel-7", "netto": "1500,00", "steuer": "105,00", "rechnungsdatum": "2025-03-03", "leistungsdatum": "2025-02-28", "zahlungsdatum": "2025-03-20"},
+    {"id": "e03", "art": "einnahme", "text": "Website für Fahrradladen Speiche", "steuerfall": "regel-19", "netto": "6000,00", "steuer": "1140,00", "rechnungsdatum": "2025-03-28", "leistungsdatum": "2025-03-27", "zahlungsdatum": "2025-04-11"},
+    {"id": "e04", "art": "einnahme", "text": "Beratung für Studio in Wien", "steuerfall": "eu-leistung", "netto": "1800,00", "rechnungsdatum": "2025-05-30", "leistungsdatum": "2025-05-28", "zahlungsdatum": "2025-06-12", "ustIdKunde": "ATU12345678"},
+    {"id": "e05", "art": "einnahme", "text": "Broschüre für Gärtnerei", "steuerfall": "regel-19", "netto": "3200,00", "steuer": "608,00", "rechnungsdatum": "2025-08-29", "leistungsdatum": "2025-08-28", "zahlungsdatum": "2025-09-15"},
+    {"id": "e06", "art": "einnahme", "text": "Kampagne für Fahrradladen Speiche", "steuerfall": "regel-19", "netto": "7500,00", "steuer": "1425,00", "rechnungsdatum": "2025-11-14", "leistungsdatum": "2025-11-13", "zahlungsdatum": "2025-11-28"},
+    {"id": "e07", "art": "einnahme", "text": "Weihnachtskarten für Bäckerei Krume", "steuerfall": "regel-19", "netto": "900,00", "steuer": "171,00", "rechnungsdatum": "2025-12-15", "leistungsdatum": "2025-12-12", "zahlungsdatum": "2026-01-08"},
+    {"id": "a01", "art": "ausgabe", "text": "Design-Software, Anbieter in Irland, Jahresabo", "kategorie": "edv", "steuerfall": "13b-eu-19", "netto": "600,00", "rechnungsdatum": "2025-01-15", "leistungsdatum": "2025-01-15", "zahlungsdatum": "2025-01-15"},
+    {"id": "a02", "art": "ausgabe", "text": "KI-Dienst, Anbieter in den USA, Rechnung über 110 US-Dollar", "kategorie": "edv", "steuerfall": "13b-drittland-19", "netto": "100,00", "rechnungsdatum": "2025-02-10", "leistungsdatum": "2025-02-10", "zahlungsdatum": "2025-02-12", "zahlbetrag": "101,20", "notiz": "100,00 € nach amtlichem Monatskurs, 101,20 € wurden abgebucht (erfundene Kurse)"},
+    {"id": "a03", "art": "ausgabe", "text": "Miete Büroplatz, 1. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "750,00", "steuer": "142,50", "rechnungsdatum": "2025-01-02", "leistungsdatum": "2025-01-02", "zahlungsdatum": "2025-01-02", "wiederkehrend": {"gehoertZuJahr": 2025, "faelligkeit": "2025-01-02"}},
+    {"id": "a04", "art": "ausgabe", "text": "Miete Büroplatz, 2. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "750,00", "steuer": "142,50", "rechnungsdatum": "2025-04-01", "leistungsdatum": "2025-04-01", "zahlungsdatum": "2025-04-01"},
+    {"id": "a05", "art": "ausgabe", "text": "Miete Büroplatz, 3. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "750,00", "steuer": "142,50", "rechnungsdatum": "2025-07-01", "leistungsdatum": "2025-07-01", "zahlungsdatum": "2025-07-01"},
+    {"id": "a06", "art": "ausgabe", "text": "Miete Büroplatz, 4. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "750,00", "steuer": "142,50", "rechnungsdatum": "2025-10-01", "leistungsdatum": "2025-10-01", "zahlungsdatum": "2025-10-01"},
+    {"id": "a07", "art": "ausgabe", "text": "Geschäftsessen mit Kundin", "kategorie": "bewirtung", "steuerfall": "inland-19", "netto": "100,00", "steuer": "19,00", "rechnungsdatum": "2025-03-12", "leistungsdatum": "2025-03-12", "zahlungsdatum": "2025-03-12", "notiz": "Bewirtungsbeleg mit Anlass und Teilnehmern"},
+    {"id": "a08", "art": "ausgabe", "text": "Bahnfahrt zum Kunden", "kategorie": "fahrtkosten", "steuerfall": "inland-7", "netto": "84,11", "steuer": "5,89", "rechnungsdatum": "2025-05-20", "leistungsdatum": "2025-05-20", "zahlungsdatum": "2025-05-20"},
+    {"id": "a09", "art": "ausgabe", "text": "Berufshaftpflicht", "kategorie": "beitraege", "steuerfall": "ohne-umsatzsteuer", "netto": "240,00", "rechnungsdatum": "2025-06-02", "leistungsdatum": "2025-06-02", "zahlungsdatum": "2025-06-10"},
+    {"id": "a10", "art": "ausgabe", "text": "Telefon und Internet Dezember", "kategorie": "telekommunikation", "steuerfall": "inland-19", "netto": "40,00", "steuer": "7,60", "rechnungsdatum": "2025-12-28", "leistungsdatum": "2025-12-31", "zahlungsdatum": "2026-01-05", "wiederkehrend": {"gehoertZuJahr": 2025, "faelligkeit": "2026-01-05"}},
+    {"id": "a11", "art": "ausgabe", "text": "Druckerei für Broschüre", "kategorie": "fremdleistungen", "steuerfall": "inland-19", "netto": "800,00", "steuer": "152,00", "rechnungsdatum": "2025-08-20", "leistungsdatum": "2025-08-19", "zahlungsdatum": "2025-09-01"},
+    {"id": "g01", "art": "anlage", "text": "Notebook", "gruppe": "buero", "abschreibung": "digital-1-jahr", "steuerfall": "inland-19", "netto": "1500,00", "steuer": "285,00", "rechnungsdatum": "2025-02-05", "leistungsdatum": "2025-02-05", "zahlungsdatum": "2025-02-05"},
+    {"id": "g02", "art": "anlage", "text": "Bürostuhl", "gruppe": "buero", "abschreibung": "gwg", "steuerfall": "inland-19", "netto": "450,00", "steuer": "85,50", "rechnungsdatum": "2025-04-09", "leistungsdatum": "2025-04-09", "zahlungsdatum": "2025-04-09"},
+    {"id": "g03", "art": "anlage", "text": "Schreibtisch, höhenverstellbar", "gruppe": "buero", "abschreibung": "linear", "steuerfall": "inland-19", "netto": "1300,00", "steuer": "247,00", "rechnungsdatum": "2025-07-15", "leistungsdatum": "2025-07-15", "zahlungsdatum": "2025-07-15", "nutzungsdauerJahre": 13},
+    {"id": "u00", "art": "umsatzsteuer", "text": "Umsatzsteuer 2024-Q4", "fuer": "2024-Q4", "richtung": "gezahlt", "betrag": "310,00", "zahlungsdatum": "2025-01-10"},
+    {"id": "u01", "art": "umsatzsteuer", "text": "Umsatzsteuer 2025-Q1", "fuer": "2025-Q1", "richtung": "gezahlt", "betrag": "114,50", "zahlungsdatum": "2025-04-10"},
+    {"id": "u02", "art": "umsatzsteuer", "text": "Umsatzsteuer 2025-Q2", "fuer": "2025-Q2", "richtung": "gezahlt", "betrag": "906,11", "zahlungsdatum": "2025-07-10"},
+    {"id": "u03", "art": "umsatzsteuer", "text": "Umsatzsteuer 2025-Q3", "fuer": "2025-Q3", "richtung": "gezahlt", "betrag": "66,50", "zahlungsdatum": "2025-10-10"},
+    {"id": "u04", "art": "umsatzsteuer", "text": "Umsatzsteuer 2025-Q4", "fuer": "2025-Q4", "richtung": "gezahlt", "betrag": "1274,90", "zahlungsdatum": "2026-01-09"},
+    {"id": "p01", "art": "privatentnahme", "text": "Überweisung auf das Privatkonto", "betrag": "9000,00", "zahlungsdatum": "2025-06-30"},
+    {"id": "h01", "art": "homeoffice", "text": "Tage im Homeoffice laut Kalender", "tage": 60},
+    {"id": "k01", "art": "kilometer", "text": "Fahrten zu Kunden mit dem privaten Auto laut Liste", "kilometer": 420}
+  ]
+}

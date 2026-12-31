@@ -1,0 +1,21 @@
+{
+  "name": "steuern",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "engines": { "node": ">=22.18" },
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "steuern": "node packages/cli/src/main.ts",
+    "test": "node --test \"packages/*/test/**/*.test.ts\" \"scripts/*.test.ts\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/rechenkern",
+    "skills": "node scripts/skills.ts",
+    "wissen": "node scripts/steuerwissen.ts",
+    "daten": "node scripts/daten.ts",
+    "check": "npm run typecheck && npm test && npm run daten"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.0"
+  }
+}

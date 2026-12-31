@@ -1,0 +1,73 @@
+{
+  "hinweis": "Musterlösung zum erfundenen Beispiel. Beträge in Cent.",
+  "jahr": 2026,
+  "bilanz": {
+    "aktiva": {
+      "A.III.3 Beteiligungen": 17600000,
+      "A.III.6 Sonstige Ausleihungen": 4000000,
+      "B.II.4 Sonstige Vermögensgegenstände": 2643987,
+      "B.IV Guthaben bei Kreditinstituten": 9457950,
+      "C Rechnungsabgrenzungsposten": 24000
+    },
+    "passiva": {
+      "A.I Gezeichnetes Kapital": 2500000,
+      "A.II Kapitalrücklage": 20000000,
+      "A.IV Verlustvortrag": -1450000,
+      "A.V Jahresüberschuss": 8052837,
+      "B.2 Steuerrückstellungen": 513600,
+      "B.3 Sonstige Rückstellungen": 50000,
+      "C.4 Verbindlichkeiten aus Lieferungen und Leistungen": 59500,
+      "C.8 Sonstige Verbindlichkeiten": 4000000
+    },
+    "summe": 33725937,
+    "davonForderungenGegenGesellschafter": 1230000,
+    "davonVerbindlichkeitenGegenueberGesellschafter": 4000000
+  },
+  "guv": {
+    "4 Sonstige betriebliche Erträge": 6007200,
+    "8 Sonstige betriebliche Aufwendungen": -1379500,
+    "9 Erträge aus Beteiligungen": 6200000,
+    "10 Erträge aus Ausleihungen": 210000,
+    "11 Sonstige Zinsen": 30000,
+    "12 Abschreibungen auf Finanzanlagen": -2000000,
+    "13 Zinsen und ähnliche Aufwendungen": -220000,
+    "ergebnisVorSteuern": 8847700,
+    "14 Steuern vom Einkommen und vom Ertrag": -794863,
+    "17 Jahresüberschuss": 8052837
+  },
+  "koerperschaftsteuer": {
+    "ergebnisVorSteuern": 8847700,
+    "steuerfreieDividenden": -3200000,
+    "nichtAbziehbarDividenden": 160000,
+    "steuerfreierVerkaufsgewinn": -5800000,
+    "nichtAbziehbarVerkaufsgewinn": 290000,
+    "nichtAbziehbarerVerkaufsverlust": 900000,
+    "nichtAbziehbareAbschreibung": 2000000,
+    "einkommenVorVerlustabzug": 3197700,
+    "verlustabzug": -1420000,
+    "zuVersteuerndesEinkommen": 1777700,
+    "koerperschaftsteuer": 266600,
+    "solidaritaetszuschlag": 14663,
+    "anrechenbareKapitalertragsteuer": 1550000,
+    "anrechenbarerSolidaritaetszuschlag": 85250,
+    "erstattungKoerperschaftsteuer": 1283400,
+    "erstattungSolidaritaetszuschlag": 70587,
+    "verlustvortragJahresende": 0
+  },
+  "gewerbesteuer": {
+    "gewinn": 3197700,
+    "hinzurechnungFinanzierung": 0,
+    "hinzurechnungDividenden": 1900000,
+    "kuerzungen": 0,
+    "ertragVorVerlustabzug": 5097700,
+    "verlustabzug": -1420000,
+    "gewerbeertragAbgerundet": 3670000,
+    "messbetrag": 128400,
+    "hebesatzProzent": 400,
+    "gewerbesteuer": 513600,
+    "verlustvortragJahresende": 0
+  },
+  "groessenklasse": "klein",
+  "steuerlichesEinlagekonto": 20000000,
+  "ausschuettbarerGewinnFuer2027": 6602837
+}

@@ -1,0 +1,207 @@
+---
+import Abschnitt from '../components/Abschnitt.astro'
+import Seite from '../layouts/Seite.astro'
+import {
+  datum,
+  einkommensteuer,
+  gewerbesteuer,
+  jahreserklaerungen,
+  quellen,
+  voranmeldungen,
+  zusammenfassendeMeldung,
+} from '../lib/fristen'
+import { feste } from '../lib/seiten'
+
+const sondervorauszahlung = voranmeldungen[1]!.frist
+---
+
+<Seite titel={feste.fristen.titel} beschreibung={feste.fristen.beschreibung} vorschau="fristen">
+  <div class="titel">
+    <h1>Steuerfristen 2027</h1>
+    <p>
+      Für Selbstständige und kleine Firmen, deren Geschäftsjahr das Kalenderjahr ist. Wochenenden und Feiertage sind bei den
+      Steuerfristen eingerechnet (<a href={quellen.ao108}>§&nbsp;108 AO</a>).
+    </p>
+    <p class="leise">
+      Geprüft am 31. Dezember 2026 an den Gesetzen und, soweit dort aufgeführt, am
+      <a href={quellen.steuerkalender}>Steuerkalender des Freistaats Sachsen</a>. Steht in deinem Bescheid ein anderer Termin,
+      gilt der Bescheid.
+    </p>
+  </div>
+
+  <Abschnitt titel="Umsatzsteuer-Voranmeldung">
+    <p>Abgeben und bezahlen bis zum selben Tag.</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Zeitraum</th>
+          <th scope="col">Frist</th>
+          <th scope="col">Mit Dauerfrist&shy;verlängerung</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          voranmeldungen.map(({ zeitraum, quartal, frist, verlaengert }) => (
+            <tr>
+              <th scope="row">
+                {zeitraum}
+                {quartal && <span class="quartal">und {quartal}</span>}
+              </th>
+              <td>
+                <time datetime={frist}>{datum(frist)}</time>
+              </td>
+              <td>
+                <time datetime={verlaengert}>{datum(verlaengert, verlaengert.startsWith('2028'))}</time>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <dl class="paare">
+      <div>
+        <dt>Monat oder Quartal</dt>
+        <dd>
+          Normal ist das Quartal. Lag deine Umsatzsteuer im Vorjahr über 9.000 Euro, meldest du monatlich. Bei höchstens 2.000
+          Euro kann dich das Finanzamt befreien.
+        </dd>
+      </div>
+      <div>
+        <dt>Neu gegründet</dt>
+        <dd>
+          Wer 2027 startet, meldet im ersten und im folgenden Jahr monatlich. Die Ausnahme davon galt nur für 2021 bis 2026.
+        </dd>
+      </div>
+      <div>
+        <dt>Kleinunternehmer</dt>
+        <dd>
+          In der Regel keine Voranmeldung. Ausnahme:
+          <a href="/ratgeber/reverse-charge-software-ausland">Software von Firmen im Ausland</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Dauerfrist&shy;verlängerung</dt>
+        <dd>
+          Einen Monat mehr Zeit, auf Antrag bis zur ersten Frist, die verlängert werden soll. Wer monatlich meldet, zahlt dafür
+          eine Sondervorauszahlung, für 2027 bis zum
+          <time datetime={sondervorauszahlung}>{datum(sondervorauszahlung)}</time>.
+        </dd>
+      </div>
+    </dl>
+    <p>
+      <a href="/ratgeber/umsatzsteuer-voranmeldung-selber-machen">So machst du die Voranmeldung selbst</a>
+    </p>
+    <p class="leise">
+      <a href={quellen.ustg18}>§&nbsp;18</a> und <a href={quellen.ustg19}>§&nbsp;19 UStG</a>,
+      <a href={quellen.ustdv46}>§§&nbsp;46</a>, <a href={quellen.ustdv47}>47</a> und
+      <a href={quellen.ustdv48}>48 UStDV</a>
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Vorauszahlungen">
+    <p>Nur wenn sie in einem Bescheid festgesetzt sind.</p>
+    <dl class="paare">
+      <div>
+        <dt>Einkommensteuer, Körperschaftsteuer</dt>
+        <dd>
+          <ul>
+            {
+              einkommensteuer.map((tag) => (
+                <li>
+                  <time datetime={tag}>{datum(tag)}</time>
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt>Gewerbesteuer</dt>
+        <dd>
+          <ul>
+            {
+              gewerbesteuer.map((tag) => (
+                <li>
+                  <time datetime={tag}>{datum(tag)}</time>
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+    </dl>
+    <p class="leise">
+      <a href={quellen.estg37}>§&nbsp;37 EStG</a>, <a href={quellen.kstg31}>§&nbsp;31 KStG</a>,
+      <a href={quellen.gewstg19}>§&nbsp;19 GewStG</a>
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Steuererklärungen für 2026">
+    <dl class="paare">
+      <div>
+        <dt><time datetime={jahreserklaerungen}>{datum(jahreserklaerungen)}</time></dt>
+        <dd>
+          Einkommensteuer mit EÜR, Umsatzsteuer, Gewerbesteuer und Körperschaftsteuer. Gilt, wenn du abgeben musst und keine
+          Steuerberatung beauftragt hast.
+        </dd>
+      </div>
+    </dl>
+    <p class="leise"><a href={quellen.ao149}>§&nbsp;149 AO</a></p>
+  </Abschnitt>
+
+  <Abschnitt titel="Jahresabschluss 2026 von UG und GmbH">
+    <dl class="paare">
+      <div>
+        <dt><time datetime="2027-06-30">{datum('2027-06-30')}</time></dt>
+        <dd>
+          Spätestens aufstellen, als kleine Gesellschaft. Die vollen sechs Monate gelten nur, wenn das einem ordnungsgemäßen
+          Geschäftsgang entspricht.
+        </dd>
+      </div>
+      <div>
+        <dt><time datetime="2027-12-31">{datum('2027-12-31')}</time></dt>
+        <dd>
+          Spätestens an das <a href="https://www.unternehmensregister.de/de">Unternehmensregister</a> übermitteln.
+          Kleinstgesellschaften können ihre Bilanz dort hinterlegen, statt sie zu veröffentlichen.
+        </dd>
+      </div>
+    </dl>
+    <p>
+      <a href="/ratgeber/jahresabschluss-offenlegen-oder-hinterlegen">Offenlegen oder hinterlegen?</a>
+    </p>
+    <p class="leise">
+      <a href={quellen.hgb264}>§&nbsp;264</a>, <a href={quellen.hgb325}>§&nbsp;325</a> und
+      <a href={quellen.hgb326}>§&nbsp;326 HGB</a>
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Zusammenfassende Meldung">
+    <p>
+      Nur wenn du im abgelaufenen Quartal Dienstleistungen an Firmen in anderen EU-Ländern verkauft hast und dein Kunde dort die
+      Steuer schuldet.
+    </p>
+    <ul>
+      {
+        zusammenfassendeMeldung.map((tag) => (
+          <li>
+            <time datetime={tag}>{datum(tag)}</time>
+          </li>
+        ))
+      }
+    </ul>
+    <p>Für Warenlieferungen kann sie monatlich fällig sein. Kleinunternehmer sind ausgenommen.</p>
+    <p class="leise"><a href={quellen.ustg18a}>§&nbsp;18a UStG</a></p>
+  </Abschnitt>
+
+  <Abschnitt titel="E-Rechnung">
+    <p>
+      Für Rechnungen an andere Unternehmen in Deutschland. Hattest du 2026 mehr als 800.000 Euro Umsatz, ist sie für Leistungen ab
+      dem 1. Januar 2027 Pflicht. Bei weniger Umsatz sind Papier und, wenn der Empfänger zustimmt, PDF noch bis zum 31. Dezember
+      2027 erlaubt. Ausgenommen sind zum Beispiel Kleinunternehmer und Rechnungen bis 250 Euro.
+    </p>
+    <p class="leise">
+      <a href={quellen.ustg27}>§&nbsp;27 Abs. 38 UStG</a>, <a href={quellen.ustdv33}>§&nbsp;33</a> und
+      <a href={quellen.ustdv34a}>§&nbsp;34a UStDV</a>
+    </p>
+  </Abschnitt>
+</Seite>

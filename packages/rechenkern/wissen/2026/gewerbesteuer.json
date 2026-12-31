@@ -1,0 +1,28 @@
+{
+  "jahr": 2026,
+  "thema": "gewerbesteuer",
+  "quellen": {
+    "gewstg8": {"titel": "§ 8 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__8.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg9": {"titel": "§ 9 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__9.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg10a": {"titel": "§ 10a GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__10a.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg11": {"titel": "§ 11 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__11.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg16": {"titel": "§ 16 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__16.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg19": {"titel": "§ 19 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__19.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "buzer16": {"titel": "§ 16 GewStG mit früheren Fassungen, buzer.de", "url": "https://www.buzer.de/16_GewStG.htm", "geprueft": "2026-12-31", "hinweis": "Der heutige Gesetzestext nennt schon 280 Prozent. § 36 Abs. 5b GewStG: gilt erst ab dem Erhebungszeitraum 2027."},
+    "gewstr14": {"titel": "GewStR 2009, R 14.1, Abdruck bei Haufe", "url": "https://www.haufe.de/id/norm/gewstr-2009-zu-14-gewstg-HI2341680.html", "geprueft": "2026-12-31", "hinweis": "Amtliche Richtlinie, gelesen im Abdruck eines Verlags."}
+  },
+  "werte": {
+    "messzahl": {"wert": 3.5, "einheit": "Prozent", "text": "Steuermesszahl", "quelle": "gewstg11", "stelle": "Abs. 2", "geprueft": "2026-12-31", "status": "belegt"},
+    "ertragAbrundung": {"wert": 10000, "einheit": "Cent", "text": "Der Gewerbeertrag wird nach dem Verlustabzug auf ein Vielfaches dieses Betrags abgerundet", "quelle": "gewstg11", "stelle": "Abs. 1 Satz 3", "geprueft": "2026-12-31", "status": "belegt"},
+    "messbetragAbrundung": {"wert": 100, "einheit": "Cent", "text": "Der Messbetrag wird auf volle Euro abgerundet", "quelle": "gewstr14", "stelle": "R 14.1 Satz 3", "geprueft": "2026-12-31", "status": "belegt"},
+    "schachtelGrenze": {"wert": 15, "einheit": "Prozent", "text": "Dividende: Ab diesem Anteil zu Beginn des Jahres entfällt die Hinzurechnung. Darunter kommt der bei der Körperschaftsteuer freie Teil wieder hinzu", "quelle": "gewstg9", "stelle": "Nr. 2a Satz 1; § 8 Nr. 5", "geprueft": "2026-12-31", "status": "belegt"},
+    "finanzierungFreibetrag": {"wert": 20000000, "einheit": "Cent", "text": "Zinsen und andere Finanzierungskosten: Freibetrag für die Hinzurechnung", "quelle": "gewstg8", "stelle": "Nr. 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "finanzierungAnteil": {"wert": 25, "einheit": "Prozent", "text": "Zinsen und andere Finanzierungskosten: Teil über dem Freibetrag, der hinzugerechnet wird", "quelle": "gewstg8", "stelle": "Nr. 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "verlustSockel": {"wert": 100000000, "einheit": "Cent", "text": "Verlustvortrag: bis zu diesem Gewerbeertrag voll abziehbar. Einen Rücktrag gibt es nicht", "quelle": "gewstg10a", "stelle": "Satz 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "verlustDarueber": {"wert": 60, "einheit": "Prozent", "text": "Verlustvortrag: abziehbarer Teil des Gewerbeertrags über dem Sockel", "quelle": "gewstg10a", "stelle": "Satz 2", "geprueft": "2026-12-31", "status": "belegt"},
+    "mindesthebesatz": {"wert": 200, "einheit": "Prozent", "text": "Niedrigster Hebesatz einer Gemeinde. Ab 2027: 280 Prozent", "quelle": "buzer16", "stelle": "Abs. 4 Satz 2 in der Fassung bis 2026; § 36 Abs. 5b", "geprueft": "2026-12-31", "status": "belegt"},
+    "hebesatz": {"wert": null, "einheit": "Prozent", "text": "Hebesatz der Gemeinde. Er muss für Ort und Jahr bei der Gemeinde nachgesehen werden", "quelle": "gewstg16", "stelle": "Abs. 1", "geprueft": "2026-12-31", "status": "offen"},
+    "vorauszahlungMindestTermin": {"wert": 5000, "einheit": "Cent", "text": "Vorauszahlungen werden erst ab diesem Betrag je Termin festgesetzt", "quelle": "gewstg19", "stelle": "Abs. 5 Satz 2", "geprueft": "2026-12-31", "status": "belegt"}
+  },
+  "zeilen": {}
+}

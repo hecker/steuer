@@ -1,0 +1,18 @@
+---
+interface Props {
+  /** Alle Stufen über der aktuellen Seite */
+  stufen: { name: string; pfad: string }[]
+}
+---
+
+<nav class="brotkrumen leise" aria-label="Brotkrumen">
+  <ol>
+    {
+      Astro.props.stufen.map(({ name, pfad }) => (
+        <li>
+          <a href={pfad}>{name}</a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>

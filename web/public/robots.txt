@@ -1,0 +1,6 @@
+# Gilt für alle: Suchmaschinen wie Google und Bing, auch KI-Suchdienste
+# wie OAI-SearchBot, PerplexityBot und Claude-SearchBot.
+User-agent: *
+Allow: /
+
+Sitemap: https://steuern.dev/sitemap.xml

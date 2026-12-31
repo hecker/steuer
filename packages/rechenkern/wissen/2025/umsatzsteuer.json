@@ -1,0 +1,50 @@
+{
+  "jahr": 2025,
+  "thema": "umsatzsteuer",
+  "quellen": {
+    "vordruck": {"titel": "BMF-Schreiben vom 09.12.2024, Vordruckmuster USt 1 A und Anleitung USt 1 E für 2025 (III C 3 - S 7344/19/10001:006)", "url": "https://web.archive.org/web/20251013040554/https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2024-12-09-voranmeldungs-vorauszahlungsverf-2025.pdf?__blob=publicationFile&v=4", "geprueft": "2026-12-31", "hinweis": "Das BMF hat die Datei von seiner Website genommen. Geprüft wurde die archivierte Kopie der amtlichen Adresse."},
+    "ustg12": {"titel": "§ 12 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__12.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg18": {"titel": "§ 18 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__18.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg19": {"titel": "§ 19 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__19.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg20": {"titel": "§ 20 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__20.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustdv46": {"titel": "§ 46 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__46.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg13b": {"titel": "§ 13b UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__13b.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustdv47": {"titel": "§ 47 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__47.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustdv48": {"titel": "§ 48 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__48.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ao108": {"titel": "§ 108 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "elsterUpload": {"titel": "ELSTER-Hilfe: Hochladen von Formulardaten", "url": "https://www.elster.de/elsterweb/helpGlobal?themaGlobal=ustva_upload", "geprueft": "2026-12-31"}
+  },
+  "werte": {
+    "steuersatzRegel": {"wert": 19, "einheit": "Prozent", "text": "Allgemeiner Steuersatz", "quelle": "ustg12", "stelle": "Abs. 1; Vordruck Zeile 13", "geprueft": "2026-12-31", "status": "belegt"},
+    "steuersatzErmaessigt": {"wert": 7, "einheit": "Prozent", "text": "Ermäßigter Steuersatz", "quelle": "ustg12", "stelle": "Abs. 2; Vordruck Zeile 14", "geprueft": "2026-12-31", "status": "belegt"},
+    "abgabetag": {"wert": 10, "einheit": "Tag des Folgemonats", "text": "Voranmeldung und Zahlung bis zum 10. Tag nach Ablauf des Zeitraums", "quelle": "ustg18", "stelle": "Abs. 1 Satz 1 und 4", "geprueft": "2026-12-31", "status": "belegt"},
+    "dauerfristMonate": {"wert": 1, "einheit": "Monate", "text": "Verlängerung durch die Dauerfristverlängerung", "quelle": "ustdv46", "stelle": "Satz 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "grenzeMonatlich": {"wert": 900000, "einheit": "Cent", "text": "Steuer des Vorjahres, ab deren Überschreiten monatlich gemeldet wird", "quelle": "ustg18", "stelle": "Abs. 2 Satz 2", "geprueft": "2026-12-31", "status": "belegt"},
+    "grenzeBefreiung": {"wert": 200000, "einheit": "Cent", "text": "Steuer des Vorjahres, bis zu der das Finanzamt von Voranmeldungen befreien kann", "quelle": "ustg18", "stelle": "Abs. 2 Satz 3", "geprueft": "2026-12-31", "status": "belegt"},
+    "kleinunternehmerVorjahr": {"wert": 2500000, "einheit": "Cent", "text": "Kleinunternehmer: höchster Gesamtumsatz im Vorjahr, im Gründungsjahr auch im laufenden Jahr", "quelle": "vordruck", "stelle": "Anleitung zu Zeile 23; § 19 Abs. 1 UStG", "geprueft": "2026-12-31", "status": "belegt"},
+    "kleinunternehmerLaufend": {"wert": 10000000, "einheit": "Cent", "text": "Kleinunternehmer: höchster Gesamtumsatz im laufenden Jahr", "quelle": "vordruck", "stelle": "Anleitung zu Zeile 23; § 19 Abs. 1 UStG", "geprueft": "2026-12-31", "status": "belegt"},
+    "grenzeIstVersteuerung": {"wert": 80000000, "einheit": "Cent", "text": "Ist-Versteuerung auf Antrag: höchster Gesamtumsatz im Vorjahr (Freiberufler ohne Grenze)", "quelle": "ustg20", "stelle": "Satz 1 Nr. 1 und 3", "geprueft": "2026-12-31", "status": "belegt"},
+    "nullmeldungEingabe": {"wert": null, "einheit": "", "text": "Welches Feld „Mein ELSTER“ bei einer Nullmeldung mindestens verlangt. Amtlich ist nur: Kennzahl 83 ist in jedem Fall auszufüllen.", "quelle": "vordruck", "stelle": "Zeile 50", "geprueft": "2026-12-31", "status": "offen"}
+  },
+  "zeilen": {
+    "81": {"zeile": 13, "kennzahl": "81", "text": "Steuerpflichtige Umsätze zu 19 %", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "86": {"zeile": 14, "kennzahl": "86", "text": "Steuerpflichtige Umsätze zu 7 %", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "41": {"zeile": 19, "kennzahl": "41", "text": "Steuerfreie innergemeinschaftliche Lieferungen an Abnehmer mit USt-IdNr.", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "43": {"zeile": 22, "kennzahl": "43", "text": "Weitere steuerfreie Umsätze mit Vorsteuerabzug (z. B. Ausfuhr)", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "48": {"zeile": 23, "kennzahl": "48", "text": "Steuerfreie Umsätze ohne Vorsteuerabzug (auch Umsätze als Kleinunternehmer)", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "89": {"zeile": 25, "kennzahl": "89", "text": "Innergemeinschaftliche Erwerbe zu 19 %", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "93": {"zeile": 26, "kennzahl": "93", "text": "Innergemeinschaftliche Erwerbe zu 7 %", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "46": {"zeile": 30, "kennzahl": "46", "text": "§ 13b: Leistungen von Unternehmern aus dem übrigen EU-Gebiet", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "47": {"zeile": 30, "kennzahl": "47", "text": "§ 13b: Steuer auf Leistungen aus dem übrigen EU-Gebiet", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "84": {"zeile": 32, "kennzahl": "84", "text": "§ 13b: andere Leistungen (z. B. von Unternehmern aus dem Drittland)", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "85": {"zeile": 32, "kennzahl": "85", "text": "§ 13b: Steuer auf andere Leistungen", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "60": {"zeile": 34, "kennzahl": "60", "text": "Eigene Umsätze, für die der Kunde die Steuer nach § 13b schuldet", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "21": {"zeile": 35, "kennzahl": "21", "text": "Nicht steuerbare sonstige Leistungen an Unternehmer im übrigen EU-Gebiet", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "45": {"zeile": 36, "kennzahl": "45", "text": "Übrige nicht steuerbare Umsätze (Leistungsort nicht im Inland)", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "66": {"zeile": 38, "kennzahl": "66", "text": "Vorsteuer aus Rechnungen von anderen Unternehmern", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "61": {"zeile": 39, "kennzahl": "61", "text": "Vorsteuer aus innergemeinschaftlichem Erwerb", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "67": {"zeile": 41, "kennzahl": "67", "text": "Vorsteuer aus Leistungen nach § 13b", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "39": {"zeile": 49, "kennzahl": "39", "text": "Abzug der festgesetzten Sondervorauszahlung", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "83": {"zeile": 50, "kennzahl": "83", "text": "Verbleibende Vorauszahlung (Überschuss mit Minus)", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"}
+  }
+}

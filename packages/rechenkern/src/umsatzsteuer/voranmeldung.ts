@@ -1,0 +1,145 @@
+import type { Buchhaltung, Firma } from "../buchungen/format.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { type Vorgang, vorgaengeAusBuchungen } from "./vorgaenge.ts";
+import { type Frist, type Zeitraum, abgabefrist, leseZeitraum } from "./zeitraum.ts";
+
+/** Kennzahlen in Reihenfolge des Vordrucks. "grundlage" wird in vollen Euro eingetragen, "steuer" mit Cent. */
+const GRUNDLAGEN = ["81", "86", "41", "43", "48", "89", "93", "46", "84", "60", "21", "45"];
+const STEUER_AUF_GRUNDLAGE: Readonly<Record<string, "steuersatzRegel" | "steuersatzErmaessigt">> = {
+  "81": "steuersatzRegel", "86": "steuersatzErmaessigt", "89": "steuersatzRegel", "93": "steuersatzErmaessigt",
+};
+const EIGENE_STEUERFELDER = ["47", "85"];
+const VORSTEUER = ["66", "61", "67"];
+
+export interface Position {
+  kennzahl: string;
+  zeile: number;
+  text: string;
+  betragCent: Cent;
+  /** genau so in „Mein ELSTER“ eintragen */
+  eingabe: string;
+  /** Steuer, die das Formular aus dieser Bemessungsgrundlage selbst berechnet */
+  steuerCent: Cent | null;
+  buchungen: string[];
+}
+
+export interface Voranmeldung {
+  art: "umsatzsteuer-voranmeldung";
+  jahr: number;
+  firma: string;
+  zeitraum: Zeitraum;
+  abgabe: { noetig: boolean; grund: string };
+  frist: Frist;
+  positionen: Position[];
+  /** Zeile 37 des Vordrucks */
+  umsatzsteuerCent: Cent;
+  vorsteuerCent: Cent;
+  /** Kennzahl 83: positiv zahlen, negativ Erstattung */
+  vorauszahlungCent: Cent;
+  nullmeldung: boolean;
+  hinweise: string[];
+}
+
+export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: string): Voranmeldung {
+  const zeitraum = leseZeitraum(zeitraumText);
+  if (zeitraum.jahr !== buchhaltung.jahr) {
+    throw new SteuernFehler(`Die Buchungsdatei gilt für ${buchhaltung.jahr}, der Zeitraum für ${zeitraum.jahr}.`);
+  }
+  const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaengeAusBuchungen(buchhaltung));
+  if (buchhaltung.buchungen.some((b) => b.art === "einnahme" && b.steuerfall === "steuerfrei-ohne-vorsteuer")) {
+    ergebnis.hinweise.push("Es gibt steuerfreie Umsätze ohne Vorsteuerabzug. Für Ausgaben, die dazu gehören, ist die Vorsteuer nicht abziehbar („vorsteuerabzug“: false). Bei gemischt genutzten Ausgaben nur den abziehbaren Teil getrennt buchen.");
+  }
+  return ergebnis;
+}
+
+/** Rechnet aus Vorgängen, egal aus welcher Art von Buchführung sie stammen. */
+export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: readonly Vorgang[]): Voranmeldung {
+  const wissen = ladeWissen("umsatzsteuer", zeitraum.jahr);
+  if (firma.voranmeldung === "befreit") {
+    throw new SteuernFehler("Laut Buchungsdatei ist die Firma von Voranmeldungen befreit. Dann ist nur die Jahreserklärung abzugeben, sie wird nicht unterstützt.");
+  }
+  if (firma.voranmeldung !== zeitraum.rhythmus) {
+    throw new SteuernFehler(`Die Firma meldet laut Buchungsdatei je ${firma.voranmeldung === "monat" ? "Monat" : "Quartal"}. „${zeitraum.schluessel}“ passt nicht dazu.`);
+  }
+
+  const hinweise: string[] = [];
+  const imZeitraum = vorgaenge.filter((v) => v.datum !== null && v.datum >= zeitraum.von && v.datum <= zeitraum.bis);
+  const positionen: Position[] = [];
+  const vorhanden = (kz: string): boolean => imZeitraum.some((v) => v.kennzahl === kz);
+  const position = (kennzahl: string, betragCent: Cent, steuerCent: Cent | null, eingabe: string): void => {
+    const { zeile, text } = wissen.zeile(kennzahl);
+    const buchungen = [...new Set(imZeitraum.filter((v) => v.kennzahl === kennzahl).map((v) => v.id))];
+    positionen.push({ kennzahl, zeile, text, betragCent, eingabe, steuerCent, buchungen });
+  };
+  const betrag = (kz: string): Cent => summe(imZeitraum.filter((v) => v.kennzahl === kz).map((v) => v.betrag));
+
+  const steuern: Cent[] = [];
+  for (const kz of GRUNDLAGEN.filter(vorhanden)) {
+    const grundlage = volleEuro(betrag(kz));
+    const satz = STEUER_AUF_GRUNDLAGE[kz];
+    const steuer = satz ? prozent(grundlage, wissen.wert(satz)) : null;
+    if (steuer !== null) steuern.push(steuer);
+    position(kz, grundlage, steuer, String(grundlage / 100));
+  }
+  for (const kz of EIGENE_STEUERFELDER.filter(vorhanden)) {
+    const b = betrag(kz);
+    steuern.push(b);
+    position(kz, b, null, alsEingabe(b));
+  }
+  const abzuege: Cent[] = [];
+  for (const kz of VORSTEUER.filter(vorhanden)) {
+    const b = betrag(kz);
+    abzuege.push(b);
+    position(kz, b, null, alsEingabe(b));
+  }
+
+  const umsatzsteuerCent = summe(steuern);
+  const vorsteuerCent = summe(abzuege);
+  let vorauszahlungCent = umsatzsteuerCent - vorsteuerCent;
+
+  if (firma.dauerfristverlaengerung && zeitraum.rhythmus === "monat" && zeitraum.schluessel.endsWith("-12")) {
+    if (firma.sondervorauszahlung === null) {
+      throw new SteuernFehler("firma: Für Dezember fehlt „sondervorauszahlung“ (festgesetzter Betrag, notfalls \"0,00\"). Sie wird im Dezember abgezogen.");
+    }
+    if (firma.sondervorauszahlung > 0) {
+      vorauszahlungCent -= firma.sondervorauszahlung;
+      position("39", firma.sondervorauszahlung, null, alsEingabe(firma.sondervorauszahlung));
+    }
+  }
+  const nullmeldung = positionen.length === 0;
+  position("83", vorauszahlungCent, null, alsEingabe(vorauszahlungCent));
+  positionen.sort((a, b) => a.zeile - b.zeile || Number(a.kennzahl) - Number(b.kennzahl));
+
+  const offen = [...new Set(vorgaenge.filter((v) => v.datum === null).map((v) => v.id))];
+  if (offen.length > 0) hinweise.push(`Ist-Versteuerung: noch nicht bezahlt und deshalb nicht enthalten: ${offen.join(", ")}.`);
+  if (vorhanden("21") || vorhanden("41")) {
+    hinweise.push("Für Umsätze in Kennzahl 21 und 41 ist zusätzlich eine Zusammenfassende Meldung an das Bundeszentralamt für Steuern nötig. Sie wird nicht unterstützt.");
+  }
+
+  return {
+    art: "umsatzsteuer-voranmeldung",
+    jahr: zeitraum.jahr,
+    firma: firma.name,
+    zeitraum,
+    abgabe: abgabepflicht(firma, zeitraum, EIGENE_STEUERFELDER.some(vorhanden), nullmeldung, vorauszahlungCent),
+    frist: abgabefrist(zeitraum.bis, firma.dauerfristverlaengerung, wissen),
+    positionen,
+    umsatzsteuerCent,
+    vorsteuerCent,
+    vorauszahlungCent,
+    nullmeldung,
+    hinweise,
+  };
+}
+
+function abgabepflicht(firma: Firma, zeitraum: Zeitraum, hat13b: boolean, nullmeldung: boolean, zahlung: Cent): { noetig: boolean; grund: string } {
+  if (firma.umsatzsteuer === "kleinunternehmer") {
+    return hat13b
+      ? { noetig: true, grund: `Auch Kleinunternehmer schulden die Steuer nach § 13b UStG und melden sie für diesen Zeitraum: ${alsText(zahlung)}. Vorsteuer gibt es nicht.` }
+      : { noetig: false, grund: `Kleinunternehmer ohne § 13b-Steuer im Zeitraum ${zeitraum.bezeichnung}: keine Voranmeldung nötig, außer das Finanzamt fordert dazu auf.` };
+  }
+  if (nullmeldung) return { noetig: true, grund: "Keine Umsätze und keine Vorsteuer: Eine Nullmeldung ist trotzdem abzugeben." };
+  return { noetig: true, grund: zahlung >= 0 ? `Vorauszahlung von ${alsText(zahlung)} bis zur Frist zahlen.` : `Erstattung von ${alsText(-zahlung)}, sobald das Finanzamt zustimmt.` };
+}
