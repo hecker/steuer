@@ -227,9 +227,12 @@ function leseWiederkehrend(l: Leser): Wiederkehrend | null {
 
 function leseBeleg(l: Leser, satz: number) {
   const korrektur = l.jaNein("korrektur", false);
+  const rechnungBezahlt = l.hat("rechnungBezahlt") ? l.jaNein("rechnungBezahlt", false) : null;
+  if (rechnungBezahlt !== null && !korrektur) l.melde('„rechnungBezahlt“ gibt es nur bei Gutschriften und Rückzahlungen mit "korrektur": true.');
   return {
     ...leseBetraege(l, satz, korrektur),
     korrektur,
+    rechnungBezahlt,
     rechnungsdatum: l.tag("rechnungsdatum"),
     leistungsdatum: l.tag("leistungsdatum"),
     zahlungsdatum: l.tagOderNull("zahlungsdatum"),

@@ -33,4 +33,4 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 **Behobene Fehler**
 
 - Windows: Pfade wie `~/Steuern/2026` wurden nicht in jeder Eingabeaufforderung gefunden.
-- Fehler in Rechenergebnissen wurden bisher nicht gefunden.
+- Voranmeldung: Nachlässe und Gutschriften standen nach dem Datum des Belegs im Zeitraum statt nach dem Tag der Änderung. Betroffen waren die Kennzahlen 66, 41, 89, 93 und 61, bei § 13b mit Anbietern außerhalb der EU auch 84, 85 und 67. Lagen Änderung und Beleg in verschiedenen Zeiträumen, waren beide Voranmeldungen falsch. War die Rechnung schon bezahlt, zählt jetzt in allen Kennzahlen der Tag der Rückzahlung. Neu dafür: `rechnungBezahlt`. Fehlt die Angabe und kommt es darauf an, bricht die Voranmeldung für diesen Zeitraum ab. Sie fragt auch nach, wenn das Geld laut Buchung vor der Änderung zurückfloss ([#27](https://github.com/hecker/steuern/issues/27)). EÜR und Holding rechnen wie vorher, die Holding weist bei `kostenerstattung` jetzt auf die Umsatzsteuer hin.

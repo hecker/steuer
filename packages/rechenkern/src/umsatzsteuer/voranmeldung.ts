@@ -1,12 +1,12 @@
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
-import { tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "./meldeangaben.ts";
-import { type Vorgang, vorgaengeAusBuchungen } from "./vorgaenge.ts";
-import { type Frist, type Zeitraum, abgabefrist, leseZeitraum } from "./zeitraum.ts";
+import { type Vorgang, frageNachRueckzahlung, frageNachZahlung, vorgaengeAusBuchungen } from "./vorgaenge.ts";
+import { type Frist, type Zeitraum, abgabefrist, gleicherZeitraum, leseZeitraum } from "./zeitraum.ts";
 
 /** Kennzahlen in Reihenfolge des Vordrucks. "grundlage" wird in vollen Euro eingetragen, "steuer" mit Cent. */
 const GRUNDLAGEN = ["81", "86", "41", "43", "48", "89", "93", "46", "84", "60", "21", "45"];
@@ -109,7 +109,15 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
   }
 
   const hinweise: string[] = [];
-  const imZeitraum = vorgaenge.filter((v) => v.datum !== null && v.datum >= zeitraum.von && v.datum <= zeitraum.bis);
+  const liegtDrin = (t: Tag | null): boolean => t !== null && t >= zeitraum.von && t <= zeitraum.bis;
+  const imZeitraum = vorgaenge.filter((v) => liegtDrin(v.datum));
+  const unklar = vorgaenge.filter((v) => v.oder !== undefined && liegtDrin(v.datum) !== liegtDrin(v.oder));
+  // Der richtige Tag der Rückzahlung kann in jedem späteren Zeitraum liegen, deshalb auch dort fragen.
+  const zuFrueh = vorgaenge.filter((v) => v.aenderung && v.datum && v.datum <= zeitraum.bis && !gleicherZeitraum(v.datum, v.aenderung, zeitraum.rhythmus));
+  // Kleinunternehmer melden nur § 13b-Steuer. Ohne sie ist die Antwort egal.
+  const wichtig = (fraglich: readonly Vorgang[]): boolean => fraglich.length > 0 && (firma.umsatzsteuer !== "kleinunternehmer" || [...imZeitraum, ...fraglich].some((v) => EIGENE_STEUERFELDER.includes(v.kennzahl)));
+  if (wichtig(zuFrueh)) throw new SteuernFehler(frageNachRueckzahlung(zuFrueh.map((v) => v.id)));
+  if (wichtig(unklar)) throw new SteuernFehler(frageNachZahlung(unklar.map((v) => v.id), zeitraum.bezeichnung));
   const positionen: Position[] = [];
   const vorhanden = (kz: string): boolean => imZeitraum.some((v) => v.kennzahl === kz);
   const position = (kennzahl: string, betragCent: Cent, steuerCent: Cent | null, eingabe: string): void => {
@@ -158,8 +166,9 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
   position("83", vorauszahlungCent, null, alsEingabe(vorauszahlungCent));
   positionen.sort((a, b) => a.zeile - b.zeile || Number(a.kennzahl) - Number(b.kennzahl));
 
-  const offen = [...new Set(vorgaenge.filter((v) => v.datum === null).map((v) => v.id))];
-  if (offen.length > 0) hinweise.push(`Ist-Versteuerung: noch nicht bezahlt und deshalb nicht enthalten: ${offen.join(", ")}.`);
+  const offen = (gutschrift: boolean): string => [...new Set(vorgaenge.filter((v) => v.datum === null && v.betrag < 0 === gutschrift).map((v) => v.id))].join(", ");
+  if (offen(false)) hinweise.push(`Ist-Versteuerung: noch nicht bezahlt und deshalb nicht enthalten: ${offen(false)}.`);
+  if (offen(true)) hinweise.push(`Gutschriften, noch nicht zurückgezahlt oder verrechnet und deshalb nicht enthalten: ${offen(true)}.`);
   if (vorhanden("21") || vorhanden("41")) {
     hinweise.push("Für Umsätze in Kennzahl 21 und 41 ist zusätzlich eine Zusammenfassende Meldung an das Bundeszentralamt für Steuern nötig. Sie wird nicht unterstützt.");
   }

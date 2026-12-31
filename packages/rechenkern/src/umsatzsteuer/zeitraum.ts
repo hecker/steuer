@@ -1,4 +1,4 @@
-import { type Tag, keinWerktag, monatVon, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, keinWerktag, monatVon, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 
@@ -29,6 +29,11 @@ export function leseZeitraum(text: string): Zeitraum {
     von,
     bis: monatsende(tag(jahr, letzterMonat, 1)),
   };
+}
+
+/** Liegen beide Tage im selben Monat oder Quartal? */
+export function gleicherZeitraum(a: Tag, b: Tag, rhythmus: Zeitraum["rhythmus"]): boolean {
+  return zeitraeumeImJahr(jahrVon(a), rhythmus).some((z) => [a, b].every((t) => t >= z.von && t <= z.bis));
 }
 
 /** Nummern der Kalendermonate im Zeitraum */
