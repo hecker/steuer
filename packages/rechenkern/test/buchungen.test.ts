@@ -19,7 +19,7 @@ test("Ungültige Dateien brechen ab", () => {
   bricht(() => leseBuchhaltung('{"format":"x"}'), /Unbekanntes Format/);
   bricht(() => leseBuchhaltung('{"format":"steuern-buchungen/1","jahr":2026,"jahr":2025}'), /jahr/);
   bricht(() => leseBuchhaltung(datei(2024, IST, [gut])), /2024/);
-  bricht(() => leseBuchhaltung(datei(2027, IST, [gut])), /2027/);
+  bricht(() => leseBuchhaltung(datei(2028, IST, [gut])), /2028/);
 });
 
 test("Ungültige Buchungen brechen ab", () => {

@@ -178,9 +178,29 @@ export interface Kilometer extends Basis {
 
 export type Buchung = Einnahme | Ausgabe | Anlage | Umsatzsteuerzahlung | Privat | Homeoffice | Kilometer;
 
+/** Fälle mit eigenen Regeln zum Voranmeldungszeitraum. Nur „keiner“ wird gerechnet. */
+export const SONDERFAELLE = ["keiner", "vorratsgesellschaft", "firmenmantel", "umwandlung", "organschaft"] as const;
+export type Sonderfall = (typeof SONDERFAELLE)[number];
+
+/** Angaben für Voranmeldungszeitraum und Sondervorauszahlung. null: nicht angegeben, wird bei Bedarf erfragt. */
+export interface Umsatzsteuerangaben {
+  /** Umsatzsteuer des Vorjahres nach Abzug der Vorsteuer, negativ bei Überschuss */
+  steuerVorjahr: Cent | null;
+  /** nur bei Beginn in diesem Jahr: erwartete Umsatzsteuer vom Beginn bis Dezember */
+  erwarteteSteuer: Cent | null;
+  /** nur steuerfreie Umsätze ohne Vorsteuerabzug, also keine festzusetzende Umsatzsteuer */
+  nurSteuerfreieUmsaetze: boolean | null;
+  sonderfall: Sonderfall | null;
+  /** Kennzahl 83 je Voranmeldung des Vorjahres */
+  voranmeldungenVorjahr: readonly { zeitraum: string; betrag: Cent }[] | null;
+  /** Kennzahl 39 im Dezember des Vorjahres */
+  sondervorauszahlungVorjahr: Cent | null;
+}
+
 /** Geprüfte einfache Buchführung eines Jahres. Entsteht nur durch `leseBuchhaltung`. */
 export interface Buchhaltung {
   jahr: number;
   firma: Firma;
   buchungen: readonly Buchung[];
+  umsatzsteuerangaben?: Umsatzsteuerangaben | null;
 }

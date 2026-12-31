@@ -1,8 +1,10 @@
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
+import { tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { alsKlaeren, pruefeMeldeangaben } from "./meldeangaben.ts";
 import { type Vorgang, vorgaengeAusBuchungen } from "./vorgaenge.ts";
 import { type Frist, type Zeitraum, abgabefrist, leseZeitraum } from "./zeitraum.ts";
 
@@ -41,13 +43,15 @@ export interface Voranmeldung {
   firma: string;
   zeitraum: Zeitraum;
   abgabe: { noetig: boolean; grund: string };
-  frist: Frist;
+  /** null, wenn für den Zeitraum nichts abzugeben ist */
+  frist: Frist | null;
   positionen: Position[];
   /** Zeile 37 des Vordrucks */
   umsatzsteuerCent: Cent;
   vorsteuerCent: Cent;
   /** Kennzahl 83: positiv zahlen, negativ Erstattung */
   vorauszahlungCent: Cent;
+  /** true: nichts einzutragen, aber abzugeben */
   nullmeldung: boolean;
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
@@ -71,7 +75,19 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   if (zeitraum.jahr !== buchhaltung.jahr) {
     throw new SteuernFehler(`Die Buchungsdatei gilt für ${buchhaltung.jahr}, der Zeitraum für ${zeitraum.jahr}.`);
   }
+  const { unentscheidbar, klaeren } = pruefeMeldeangaben(buchhaltung);
+  const offen = alsKlaeren([...unentscheidbar, ...klaeren]);
+  // Sonst hieße es hier, es sei nur die Jahreserklärung abzugeben.
+  if (offen.length > 0 && (buchhaltung.firma.voranmeldung === "befreit" || buchhaltung.umsatzsteuerangaben?.sonderfall === "organschaft")) throw new SteuernFehler(offen);
   const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaengeAusBuchungen(buchhaltung));
+  const beginn = buchhaltung.firma.gruendung;
+  if (beginn !== null && zeitraum.bis < beginn) {
+    const text = `${zeitraum.bezeichnung} liegt vor dem Beginn der Tätigkeit am ${tagAlsText(beginn)}.`;
+    if (ergebnis.positionen.length > 1) throw new SteuernFehler(`${text} Es gibt aber Buchungen dafür: ${[...new Set(ergebnis.positionen.flatMap((x) => x.buchungen))].map((id) => `„${id}“`).join(", ")}. Vorbereitungen zählen schon als Beginn. Bitte „gruendung“ oder das Datum prüfen.`);
+    Object.assign(ergebnis, {
+      abgabe: { noetig: false, grund: `${text} Dafür gibst du keine Voranmeldung ab, außer das Finanzamt fordert dazu auf.` }, frist: null, nullmeldung: false,
+    } satisfies Partial<Voranmeldung>);
+  }
   for (const b of buchhaltung.buchungen) {
     const privat = b.art === "anlage" ? summeWertabgaben(wertabgaben(buchhaltung.firma, b, buchhaltung.jahr).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis)) : 0;
     if (privat !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für die private Nutzung von „${b.text}“ (${b.id}). Behalte das Gerät jedes Jahr in der Datei, bis die Verteilung endet.`);
@@ -148,18 +164,19 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
     hinweise.push("Für Umsätze in Kennzahl 21 und 41 ist zusätzlich eine Zusammenfassende Meldung an das Bundeszentralamt für Steuern nötig. Sie wird nicht unterstützt.");
   }
 
+  const abgabe = abgabepflicht(firma, zeitraum, EIGENE_STEUERFELDER.some(vorhanden), nullmeldung, vorauszahlungCent);
   return {
     art: "umsatzsteuer-voranmeldung",
     jahr: zeitraum.jahr,
     firma: firma.name,
     zeitraum,
-    abgabe: abgabepflicht(firma, zeitraum, EIGENE_STEUERFELDER.some(vorhanden), nullmeldung, vorauszahlungCent),
-    frist: abgabefrist(zeitraum.bis, firma.dauerfristverlaengerung, wissen),
+    abgabe,
+    frist: abgabe.noetig ? abgabefrist(zeitraum.bis, firma.dauerfristverlaengerung, wissen) : null,
     positionen,
     umsatzsteuerCent,
     vorsteuerCent,
     vorauszahlungCent,
-    nullmeldung,
+    nullmeldung: nullmeldung && abgabe.noetig,
     hinweise,
     nichtUnterstuetzt: USTVA_NICHT_UNTERSTUETZT,
   };

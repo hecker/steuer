@@ -9,6 +9,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `gemischt-2026.json` | Texterin mit Laptop, Handy und Handyvertrag, die auch privat genutzt werden |
 | `kleinunternehmer-2026.json` | Yogalehrerin als Kleinunternehmerin mit einem Software-Abo aus Irland |
 | `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
+| `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -45,3 +46,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - 3. Quartal: 3.500 € × 19 % = 665,00 €. Vorsteuer 114,00 + 17,08 + 11,40 + 45,60 = 188,08 €. Zu zahlen: **476,92 €**.
 
 **Fotostudio, EÜR 2026 bis September:** Einnahmen 11.000,00 netto + 1.994,00 Umsatzsteuer + 77,00 Erstattung = 13.071,00 €. Ausgaben: Miete 1.800,00, EDV 240,00, Bahn 70,00, Druckerei 320,00, Speicherkarten 89,90, Bewirtung 70 % von 60 = 42,00, Kamera 2.100 / 7 × 10/12 = 250,00, Stativ (GWG) 240,00, Vorsteuer 880,78, Umsatzsteuer 713,30, Homeoffice 40 × 6 = 240,00, zusammen 4.885,98 €. Gewinn: **8.185,02 €**
+
+**Tonstudio 2027:** Umsatzsteuer 2026 14.300 €, das ist mehr als 9.000 €: Meldung je Monat.
+
+- **Sondervorauszahlung:** 11 × 1.200 € + 100 € = 13.300 €, dazu die Sondervorauszahlung 2026 von 1.000 € = 14.300 €. Davon ein Elftel: **1.300 €**, fällig am 10.02.2027.
+- **Voranmeldung Januar:** 2.000,50 € zählen als volle 2.000 €, davon 19 % = 380,00 €. Vorsteuer 57,00 €. Zu zahlen: **323,00 €**, mit Dauerfristverlängerung bis 10.03.2027.

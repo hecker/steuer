@@ -1,18 +1,25 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { SteuernFehler, berechneEuer, berechneHolding, berechneVoranmeldung, leseBuchhaltung, leseHolding, saldenlisteCsv } from "@steuern/rechenkern";
+import {
+  SteuernFehler, berechneEuer, berechneHolding, berechneSondervorauszahlung, berechneVoranmeldung, bestimmeVoranmeldungspflicht,
+  leseBuchhaltung, leseHolding, saldenlisteCsv,
+} from "@steuern/rechenkern";
 import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
-import { euerText, umfangText, voranmeldungText } from "./ausgabe.ts";
+import { euerText, fristenText, sondervorauszahlungText, umfangText, voranmeldungText } from "./ausgabe.ts";
 import { holdingText } from "./ausgabe-holding.ts";
 
 const HILFE = `Aufruf:
   pnpm steuern pruefen <datei>
   pnpm steuern ustva   <datei> --zeitraum 2026-Q1 [--json]
+  pnpm steuern fristen <datei> [--json]
+  pnpm steuern sondervorauszahlung <datei> [--json]
   pnpm steuern euer    <datei> [--json]
   pnpm steuern holding <datei> [--json | --saldenliste]
   pnpm steuern umfang                      was unterstützt ist und was nicht
 
 Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
+fristen: Meldung je Monat oder Quartal, mit allen Abgabetagen des Jahres.
+sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md.
 `;
@@ -68,20 +75,27 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "euer", "holding"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "ustva", "fristen", "sondervorauszahlung", "euer", "holding"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (!datei) throw new Aufruffehler("Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   if (befehl === "ustva" && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
   if (befehl !== "ustva" && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“.");
-  if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nur bei „ustva“, „euer“ und „holding“.");
+  if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“.");
   if (values.json && values.saldenliste) throw new Aufruffehler("Bitte nur --json oder nur --saldenliste angeben.");
   if (befehl === "holding") return holding(lies(datei), values);
 
-  const { buchhaltung, hinweise } = leseBuchhaltung(lies(datei));
+  const { buchhaltung, hinweise, klaeren } = leseBuchhaltung(lies(datei));
   if (befehl === "pruefen") {
-    const zeilen = [`In Ordnung: ${buchhaltung.buchungen.length} Buchungen für ${buchhaltung.jahr}, ${buchhaltung.firma.name}.`];
+    const zeilen = [`${klaeren.length > 0 ? "Gelesen, aber noch etwas zu klären" : "In Ordnung"}: ${buchhaltung.buchungen.length} Buchungen für ${buchhaltung.jahr}, ${buchhaltung.firma.name}.`];
     return `${[...zeilen, ...hinweise.map((h) => `Hinweis: ${h}`), "", "Was nicht unterstützt ist, zeigt „pnpm steuern umfang“."].join("\n")}\n${FUSS}`;
+  }
+
+  if (befehl === "fristen" || befehl === "sondervorauszahlung") {
+    // Hinweise zu einzelnen Buchungen gehören nicht hierher, sie stehen bei „pruefen“ und „ustva“.
+    const ergebnis = befehl === "fristen" ? bestimmeVoranmeldungspflicht(buchhaltung) : berechneSondervorauszahlung(buchhaltung);
+    if (values.json) return alsJson(ergebnis);
+    return (ergebnis.art === "voranmeldungspflicht" ? fristenText(ergebnis) : sondervorauszahlungText(ergebnis)) + FUSS;
   }
 
   const ergebnis = befehl === "ustva" ? berechneVoranmeldung(buchhaltung, values.zeitraum ?? "") : berechneEuer(buchhaltung);

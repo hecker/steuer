@@ -12,6 +12,8 @@ import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type
 import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json" with { type: "json" };
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
+import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
+import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import { SteuernFehler } from "./fehler.ts";
 
 export interface Quelle {
@@ -53,7 +55,7 @@ export interface Wissensdatei {
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
-  umsatzsteuer2025, umsatzsteuer2026, euer2025, euer2026,
+  umsatzsteuer2025, umsatzsteuer2026, umsatzsteuer2027, sondervorauszahlung2027, euer2025, euer2026,
   jahresabschluss2025, jahresabschluss2026,
   koerperschaftsteuer2025, koerperschaftsteuer2026,
   gewerbesteuer2025, gewerbesteuer2026,
@@ -89,11 +91,25 @@ export function unterstuetzteJahre(thema: string): number[] {
   return wissensdateien.filter((d) => d.thema === thema).map((d) => d.jahr);
 }
 
+/** So heißt die Aufgabe in der Meldung, wenn es für ein Jahr noch kein Wissen gibt. */
+const AUFGABEN: Readonly<Record<string, string>> = {
+  umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
+  koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding",
+};
+
 export function ladeWissen(thema: string, jahr: number): Wissen {
   const datei = wissensdateien.find((d) => d.thema === thema && d.jahr === jahr);
   if (!datei) {
     const jahre = unterstuetzteJahre(thema).join(", ");
-    throw new SteuernFehler(`Das Steuerjahr ${jahr} wird nicht unterstützt. Vorhanden: ${jahre || "keines"}.`);
+    throw new SteuernFehler(`${AUFGABEN[thema] ?? thema}: Das Steuerjahr ${jahr} wird nicht unterstützt. Vorhanden: ${jahre || "keines"}.`);
   }
   return new Wissen(datei);
+}
+
+/**
+ * Grenzen für den Abzug von Kosten. Sie sperren auch die Vorsteuer (§ 15 Abs. 1a UStG) und sind deshalb schon für die
+ * Voranmeldung nötig. Gibt es für ein Jahr noch keine EÜR, stehen sie im Wissen zur Umsatzsteuer.
+ */
+export function ladeAbzugsgrenzen(jahr: number): Wissen {
+  return ladeWissen(unterstuetzteJahre("euer").includes(jahr) ? "euer" : "umsatzsteuer", jahr);
 }

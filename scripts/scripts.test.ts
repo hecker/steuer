@@ -27,6 +27,12 @@ test("Wissensseiten und llms.txt sind aktuell", () => {
   for (const [pfad, inhalt] of erzeuge(wurzel)) assert.doesNotMatch(inhalt, /\{\{|undefined|NaN/, pfad);
 });
 
+test("Wissensseite 2026 sagt, dass Gründer ab 2027 wieder jeden Monat melden", () => {
+  const seite = readFileSync(join(wurzel, "docs/steuerwissen/umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2026.md"), "utf8");
+  assert.match(seite, /Ab 2027 melden Gründer wieder jeden Monat[^\n]*auch, wenn du 2026 angefangen hast[^\n]*Ausgenommen sind Kleinunternehmer/);
+  assert.match(seite, /Umsatzsteuer-Anwendungserlass[^\n]*18\.7/);
+});
+
 test("Relative Links in Markdown-Dateien führen zu vorhandenen Dateien", () => {
   const dateien = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate", "*.md"], { cwd: wurzel, encoding: "utf8" })
     .split("\0").filter((d) => d && !d.startsWith("packages/rechenkern/wissen/seiten/") && existsSync(join(wurzel, d)));

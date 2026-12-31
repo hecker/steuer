@@ -34,13 +34,16 @@ export interface Betrieb extends Basis {
   buchhaltung: Buchhaltung;
   nachId: ReadonlyMap<string, Buchung>;
   hinweise: string[];
+  /** Steht auch in den Hinweisen, gehört aber auf jede Übersicht */
+  klaeren: string[];
   voranmeldungen: Zeitraumstand[];
   /** Zeitraum ohne gebuchte Zahlung, für den sie in einer anderen Datei derselben Firma steht */
   zahlungAnderswo: Map<string, string>;
   euer: Euer | null;
   euerFehler: readonly string[];
   verlauf: Verlauf | null;
-  fristErklaerungen: Tag;
+  /** null, wenn die Frist für dieses Jahr noch nicht hinterlegt ist */
+  fristErklaerungen: Tag | null;
   offeneZahlungen: OffeneZahlung[];
   belege: ReadonlyMap<string, Belegfund>;
   fragen: Frage[];
@@ -143,24 +146,27 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
     text = gelesen.text;
     const { format, jahr } = kopfVon(gelesen.text);
     if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
-    if (jahr !== null && !unterstuetzteJahre("umsatzsteuer").includes(jahr)) {
-      return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${unterstuetzteJahre("umsatzsteuer").join(", ")}.`], jahr);
+    const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
+    if (jahr !== null && !jahre.includes(jahr)) {
+      return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);
     }
     if (format?.startsWith("steuern-holding/")) {
       const abschluss = berechneHolding(leseHolding(gelesen.text));
       return { genannt: genannteBelege(text), datei: { art: "holding", pfad, geaendert, jahr: abschluss.jahr, firma: abschluss.firma, abschluss } };
     }
-    const { buchhaltung, hinweise } = leseBuchhaltung(gelesen.text);
+    const { buchhaltung, hinweise, klaeren } = leseBuchhaltung(gelesen.text);
     const euer = versuche(() => berechneEuer(buchhaltung));
+    // Die Voranmeldung gibt es für ein neues Jahr früher als EÜR und Erklärungen.
+    const mitFristen = unterstuetzteJahre("fristen").includes(buchhaltung.jahr);
     return {
       genannt: buchhaltung.buchungen.flatMap((b) => b.beleg ?? []),
       datei: {
-        art: "betrieb", pfad, geaendert, jahr: buchhaltung.jahr, firma: buchhaltung.firma.name, buchhaltung, hinweise,
+        art: "betrieb", pfad, geaendert, jahr: buchhaltung.jahr, firma: buchhaltung.firma.name, buchhaltung, hinweise, klaeren,
         nachId: new Map(buchhaltung.buchungen.map((b) => [b.id, b])),
         voranmeldungen: voranmeldungsstaende(buchhaltung, heute),
         euer: euer.wert, euerFehler: euer.fehler,
         verlauf: euer.wert && monatsverlauf(buchhaltung, euer.wert),
-        fristErklaerungen: fristSteuererklaerungen(buchhaltung.jahr),
+        fristErklaerungen: mitFristen ? fristSteuererklaerungen(buchhaltung.jahr) : null,
         offeneZahlungen: offeneZahlungen(buchhaltung),
       },
     };

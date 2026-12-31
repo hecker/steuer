@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bundesweiteFeiertage, istTag, keinWerktag, monatsende, naechsterWerktag, ostersonntag, plusTage, tag } from "../src/gemeinsam/datum.ts";
+import { bundesweiteFeiertage, istTag, keinWerktag, landesfeiertage, monatsende, naechsterWerktag, ostersonntag, tag } from "../src/gemeinsam/datum.ts";
 import { alsEingabe, alsText, anteil, leseBetrag, prozent, summe, volleEuro } from "../src/gemeinsam/geld.ts";
 import { ladeWissen, unterstuetzteJahre, wissensdateien } from "../src/gemeinsam/wissen.ts";
 import { KATEGORIEN } from "../src/index.ts";
@@ -57,21 +57,19 @@ test("Kalender", () => {
   for (const falsch of ["2026-02-29", "2026-13-01", "2026-1-1", "01.02.2026"]) assert.ok(!istTag(falsch), falsch);
 });
 
-test("Landesfeiertage treffen 2025 und 2026 keine Abgabefrist", () => {
+test("Landesfeiertage treffen 2025 bis 2027 keine Abgabefrist", () => {
   const fristen = new Set<string>();
   for (const jahr of unterstuetzteJahre("umsatzsteuer")) {
     for (let monat = 1; monat <= 12; monat++) {
       for (const dauer of [true, false]) fristen.add(abgabefrist(monatsende(tag(jahr, monat, 1)), dauer, ladeWissen("umsatzsteuer", jahr)).faellig);
     }
   }
-  const landesfeiertage = [2025, 2026, 2027].flatMap((j) => [
-    tag(j, 1, 6), tag(j, 3, 8), tag(j, 8, 8), tag(j, 8, 15), tag(j, 9, 20), tag(j, 10, 31), tag(j, 11, 1),
-    plusTage(ostersonntag(j), 60), // Fronleichnam
-    // Buß- und Bettag: Mittwoch vor dem 23. November
-    [16, 17, 18, 19, 20, 21, 22].map((t) => tag(j, 11, t)).find((t) => new Date(`${t}T00:00:00Z`).getUTCDay() === 3) ?? "",
-  ]).concat("2025-05-08"); // einmalig in Berlin
-  assert.equal(fristen.size, 25);
-  assert.deepEqual(landesfeiertage.filter((t) => fristen.has(t)), []);
+  const feiertage = [2025, 2026, 2027, 2028].flatMap((j) => [...landesfeiertage(j).keys()]).concat("2025-05-08"); // einmalig in Berlin
+  assert.equal(feiertage.length, 4 * 9 + 1);
+  assert.equal(fristen.size, 37);
+  // Fronleichnam 2027: Ostern 28.03. + 60 Tage = 27.05. Buß- und Bettag 2027: Mittwoch, 17.11.
+  assert.deepEqual([landesfeiertage(2027).get("2027-05-27"), landesfeiertage(2027).get("2027-11-17")], ["Fronleichnam", "Buß- und Bettag"]);
+  assert.deepEqual(feiertage.filter((t) => fristen.has(t)), []);
 });
 
 test("Wissen: jeder Wert hat Quelle, Prüfdatum und Status", () => {

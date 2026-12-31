@@ -1,8 +1,9 @@
 import { type Tag, jahrVon, monatVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
-import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { ladeAbzugsgrenzen, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
+import { alsKlaeren, pruefeMeldeangaben } from "../umsatzsteuer/meldeangaben.ts";
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
 
 /** Kosten ohne abziehbare Vorsteuer. Nicht abziehbare Steuer auf der Rechnung gehört zu den Kosten (§ 9b EStG). */
@@ -36,8 +37,9 @@ function pruefeAnschaffung(b: Anlage, jahr: number): string[] {
   return hinweise;
 }
 
-/** Prüft Regeln, die mehrere Angaben zugleich betreffen. Gibt Hinweise zurück, bricht bei Fehlern ab. */
-export function pruefeZusammenhang({ jahr, firma, buchungen }: Buchhaltung): string[] {
+/** Prüft Regeln, die mehrere Angaben zugleich betreffen. Bricht bei Fehlern ab. `klaeren` steht auch in den Hinweisen. */
+export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string[]; klaeren: string[] } {
+  const { jahr, firma, buchungen } = buchhaltung;
   const fehler: string[] = [];
   const hinweise: string[] = [];
 
@@ -67,8 +69,12 @@ export function pruefeZusammenhang({ jahr, firma, buchungen }: Buchhaltung): str
   pruefeGeschenke({ jahr, firma, buchungen }, fehler);
   pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);
 
+  const melden = pruefeMeldeangaben(buchhaltung);
+  fehler.push(...melden.fehler);
+
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  return hinweise;
+  const klaeren = alsKlaeren([...melden.unentscheidbar, ...melden.klaeren]);
+  return { hinweise: [...klaeren, ...hinweise, ...melden.hinweise], klaeren };
 }
 
 function pruefeKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung, fehler: string[], hinweise: string[]): void {
@@ -114,7 +120,7 @@ function pruefeKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung, fehler:
 }
 
 function pruefeGeschenke({ jahr, firma, buchungen }: Buchhaltung, fehler: string[]): void {
-  const grenze = ladeWissen("euer", jahr).wert("geschenkGrenze");
+  const grenze = ladeAbzugsgrenzen(jahr).wert("geschenkGrenze");
   const jeEmpfaenger = new Map<string, Cent>();
   for (const b of buchungen) {
     if (b.art !== "ausgabe" || b.kategorie !== "geschenke" || jahrVon(b.leistungsdatum) !== jahr) continue;

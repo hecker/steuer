@@ -15,8 +15,17 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 - Holding: Hat Konto 1600 aus dem Vorjahr einen Saldo, ist `abgrenzungNurHandelsbilanz` Pflicht.
 - Holding: Eine Rechnung darf in mehreren Teilen bezahlt sein (`zahlungen`).
 
+- Voranmeldung: Sie geht jetzt auch für 2027. EÜR und Holding brechen für 2027 weiter ab.
+- Neu: `pnpm steuern fristen` sagt, ob je Monat oder je Quartal zu melden ist, und nennt alle Abgabetage. `pnpm steuern sondervorauszahlung` rechnet den Betrag für die Dauerfristverlängerung 2027.
+- Steht `nurSteuerfreieUmsaetze` auf `true`, obwohl es Einnahmen mit Umsatzsteuer oder abgezogene Vorsteuer gibt, bricht das Programm ab.
+- Voranmeldung für einen Zeitraum vor `gruendung`: Das Programm verlangt keine Nullmeldung mehr. Gibt es Buchungen dafür, bricht es ab. Das gilt für alle Jahre.
+- Voranmeldung mit `--json`: Ist nichts abzugeben (vor `gruendung` oder bei Kleinunternehmern ohne § 13b-Steuer), ist `frist` jetzt `null` und `nullmeldung` `false`.
+- Voranmeldung 2027: Liegt `gruendung` erst nach 2027, bricht das Programm ab.
+- Sonst bleiben die Ergebnisse für 2025 und 2026 gleich.
+
 **Ausgabe**
 
+- Passen Meldezeitraum, Beginn, Steuerbeträge und Buchungen nicht zusammen, steht in allen Befehlen und in der App „Bitte klären“. In der App ist das die erste Aufgabe und steht über den Beträgen. Für 2025 und 2026 gilt das nur, wenn `umsatzsteuerangaben` ausgefüllt sind oder eine Firma im Jahr des Beginns oder danach auf `befreit` steht.
 - Jede Ausgabe nennt Version und Commit und sagt, ob der Stand freigegeben ist. Bei `--json` steht das unter `programm`, bei `--saldenliste` in den Meldungen statt in der Liste.
 - Auch die Voranmeldung nennt jetzt, was nicht unterstützt ist. `pnpm steuern umfang` zeigt alles auf einmal.
 - App: Belege ansehen, Buchungen suchen, Monate und Vorjahr vergleichen, Werte für „Mein ELSTER“ einzeln kopieren oder drucken. Ein dunkler Modus folgt der Einstellung des Systems. Die Rechenregeln sind gleich geblieben.

@@ -1,4 +1,4 @@
-import { type Tag, keinWerktag, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
+import { type Tag, keinWerktag, monatVon, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 
@@ -31,6 +31,18 @@ export function leseZeitraum(text: string): Zeitraum {
   };
 }
 
+/** Nummern der Kalendermonate im Zeitraum */
+export function monateIm(z: Zeitraum): number[] {
+  return Array.from({ length: monatVon(z.bis) - monatVon(z.von) + 1 }, (_, i) => monatVon(z.von) + i);
+}
+
+/** Alle Voranmeldungszeiträume eines Jahres */
+export function zeitraeumeImJahr(jahr: number, rhythmus: Zeitraum["rhythmus"]): Zeitraum[] {
+  return rhythmus === "quartal"
+    ? [1, 2, 3, 4].map((q) => leseZeitraum(`${jahr}-Q${q}`))
+    : Array.from({ length: 12 }, (_, i) => leseZeitraum(tag(jahr, i + 1, 1).slice(0, 7)));
+}
+
 export interface Frist {
   /** Tag, an dem Meldung und Zahlung spätestens da sein müssen */
   faellig: Tag;
@@ -42,7 +54,7 @@ export interface Frist {
 }
 
 /**
- * Berücksichtigt Wochenenden und bundesweite Feiertage. Feiertage einzelner Länder treffen 2025 und 2026
+ * Berücksichtigt Wochenenden und bundesweite Feiertage. Feiertage einzelner Länder treffen 2025 bis 2027
  * keine dieser Fristen (siehe Test „Landesfeiertage“).
  */
 export function abgabefrist(bis: Tag, dauerfristverlaengerung: boolean, wissen: Wissen): Frist {

@@ -3,6 +3,8 @@ import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
+import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
+import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
 
 export interface Umfang {
@@ -24,6 +26,20 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
   {
+    titel: "Abgabefristen der Voranmeldung, je Monat oder je Quartal",
+    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer",
+    jahre: unterstuetzteJahre("umsatzsteuer"),
+    nichtUnterstuetzt: FRISTEN_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    titel: "Sondervorauszahlung für die Dauerfristverlängerung",
+    fuerWen: "Firmen, die je Monat melden",
+    jahre: unterstuetzteJahre("sondervorauszahlung"),
+    nichtUnterstuetzt: SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
     titel: "EÜR (Gewinn für das Finanzamt)",
     fuerWen: "Einzelunternehmen und Freiberufler",
     jahre: unterstuetzteJahre("euer"),
@@ -41,8 +57,8 @@ export const umfang = (): readonly Umfang[] => [
 
 export const NIE_ENTHALTEN: readonly string[] = [
   "Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer",
-  "Zusammenfassende Meldung, Antrag auf Dauerfristverlängerung mit Sondervorauszahlung",
+  "Zusammenfassende Meldung",
   "Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind",
   "Personengesellschaften, z. B. GbR",
-  "Versand an das Finanzamt, E-Bilanz-Datei",
+  "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung, E-Bilanz-Datei",
 ];

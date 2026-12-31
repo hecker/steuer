@@ -4,8 +4,9 @@ import { type Cent, alsText, anteil, leseBetrag, prozent } from "../gemeinsam/ge
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
   ABSCHREIBUNGEN, ANLAGE_GRUPPEN, AUSGABE_FAELLE, type AusgabeFall, type Buchhaltung, type Buchung, EINNAHME_FAELLE,
-  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, UMSATZSTEUER_ARTEN, type Wiederkehrend,
+  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, SONDERFAELLE, UMSATZSTEUER_ARTEN, type Umsatzsteuerangaben, type Wiederkehrend,
 } from "./format.ts";
+import { leseZeitraum, monateIm } from "../umsatzsteuer/zeitraum.ts";
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { leseJson } from "./json.ts";
 import { pruefeZusammenhang } from "./zusammenhang.ts";
@@ -129,11 +130,13 @@ export function istObjekt(wert: unknown): wert is Record<string, unknown> {
 }
 
 function leseFirma(l: Leser): Firma {
+  const ohneRhythmus = !l.hat("voranmeldung");
+  if (ohneRhythmus) l.melde("„voranmeldung“ fehlt. Weißt du nicht, ob je Monat oder je Quartal? Trag vorläufig „quartal“ ein und ruf „pnpm steuern fristen“ auf.");
   const firma: Firma = {
     name: l.text("name"),
     rechtsform: l.auswahl("rechtsform", RECHTSFORMEN),
     umsatzsteuer: l.auswahl("umsatzsteuer", UMSATZSTEUER_ARTEN),
-    voranmeldung: l.auswahl("voranmeldung", RHYTHMEN),
+    voranmeldung: ohneRhythmus ? "quartal" : l.auswahl("voranmeldung", RHYTHMEN),
     dauerfristverlaengerung: l.jaNein("dauerfristverlaengerung", false),
     sondervorauszahlung: l.betragOderNull("sondervorauszahlung"),
     gruendung: l.hat("gruendung") ? l.tag("gruendung") : null,
@@ -144,6 +147,35 @@ function leseFirma(l: Leser): Firma {
   }
   l.unbekannteFelder();
   return firma;
+}
+
+function leseUmsatzsteuerangaben(l: Leser, jahr: number): Umsatzsteuerangaben {
+  const betrag = (feld: string): Cent | null => (l.hat(feld) ? l.betrag(feld) : null);
+  let voranmeldungenVorjahr: { zeitraum: string; betrag: Cent }[] | null = null;
+  if (l.hat("voranmeldungenVorjahr")) {
+    const roh = l.roh("voranmeldungenVorjahr");
+    if (!istObjekt(roh)) l.melde(`„voranmeldungenVorjahr“ nennt je Voranmeldung die Kennzahl 83, z. B. {"${jahr - 1}-01": "120,00"}.`);
+    else {
+      const v = l.unter("voranmeldungenVorjahr", roh);
+      voranmeldungenVorjahr = Object.keys(roh).map((zeitraum) => {
+        if (!new RegExp(`^${jahr - 1}-(0[1-9]|1[0-2]|Q[1-4])$`).test(zeitraum)) v.melde(`„${zeitraum}“ ist kein Zeitraum aus ${jahr - 1}. Beispiele: ${jahr - 1}-03, ${jahr - 1}-Q1.`);
+        return { zeitraum, betrag: v.betrag(zeitraum) };
+      });
+      // Jeder Monat darf nur einmal vorkommen, sonst zählt eine Vorauszahlung doppelt.
+      const monate = l.fehler.length > 0 ? [] : voranmeldungenVorjahr.flatMap(({ zeitraum }) => monateIm(leseZeitraum(zeitraum)));
+      if (new Set(monate).size < monate.length) v.melde("Monate und Quartale überschneiden sich.");
+    }
+  }
+  const angaben: Umsatzsteuerangaben = {
+    steuerVorjahr: betrag("steuerVorjahr"),
+    erwarteteSteuer: betrag("erwarteteSteuer"),
+    nurSteuerfreieUmsaetze: l.hat("nurSteuerfreieUmsaetze") ? l.jaNein("nurSteuerfreieUmsaetze", false) : null,
+    sonderfall: l.hat("sonderfall") ? l.auswahl("sonderfall", SONDERFAELLE) : null,
+    voranmeldungenVorjahr,
+    sondervorauszahlungVorjahr: l.betragOderNull("sondervorauszahlungVorjahr"),
+  };
+  l.unbekannteFelder();
+  return angaben;
 }
 
 /** Liest netto/steuer/brutto. Steht nur der Bruttobetrag auf dem Beleg, wird die Steuer herausgerechnet. */
@@ -335,6 +367,8 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
 export interface Gelesen {
   buchhaltung: Buchhaltung;
   hinweise: string[];
+  /** Teil der Hinweise: Zeitraum oder Frist der Voranmeldung kann falsch sein, bis das geklärt ist. */
+  klaeren: string[];
 }
 
 /** Liest und prüft den Inhalt einer Buchungsdatei. Bei jedem Fehler wird abgebrochen. */
@@ -352,12 +386,16 @@ export function leseBuchhaltung(json: string): Gelesen {
 
   const firmaRoh = kopf.roh("firma");
   const listeRoh = kopf.roh("buchungen");
+  const angabenRoh = kopf.roh("umsatzsteuerangaben");
   kopf.unbekannteFelder();
   if (!istObjekt(firmaRoh)) fehler.push("Datei: Der Abschnitt „firma“ fehlt.");
   if (!Array.isArray(listeRoh)) fehler.push("Datei: Die Liste „buchungen“ fehlt.");
   if (!istObjekt(firmaRoh) || !Array.isArray(listeRoh)) throw new SteuernFehler(fehler);
 
   const firma = leseFirma(new Leser(firmaRoh, "firma", fehler));
+  let umsatzsteuerangaben: Umsatzsteuerangaben | null = null;
+  if (istObjekt(angabenRoh)) umsatzsteuerangaben = leseUmsatzsteuerangaben(new Leser(angabenRoh, "umsatzsteuerangaben", fehler), jahr);
+  else if (angabenRoh !== undefined) fehler.push("Datei: Der Abschnitt „umsatzsteuerangaben“ muss ein Objekt sein.");
   const ids = new Set<string>();
   const buchungen: Buchung[] = [];
   listeRoh.forEach((roh: unknown, i) => {
@@ -375,6 +413,6 @@ export function leseBuchhaltung(json: string): Gelesen {
   });
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
-  const buchhaltung: Buchhaltung = { jahr, firma, buchungen };
-  return { buchhaltung, hinweise: pruefeZusammenhang(buchhaltung) };
+  const buchhaltung: Buchhaltung = { jahr, firma, buchungen, umsatzsteuerangaben };
+  return { buchhaltung, ...pruefeZusammenhang(buchhaltung) };
 }

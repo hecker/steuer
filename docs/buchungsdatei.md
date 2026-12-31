@@ -37,11 +37,24 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `name` | frei |
 | `rechtsform` | `einzelunternehmen`, `freiberufler`, `ug`, `gmbh`. Für UG und GmbH geht nur die Voranmeldung. |
 | `umsatzsteuer` | `ist`: Steuer zählt, wenn der Kunde zahlt. `soll`: Steuer zählt, wenn du geleistet hast. `kleinunternehmer`: keine Umsatzsteuer auf deinen Rechnungen. `soll` ist der Normalfall. `ist` muss das Finanzamt genehmigt haben. |
-| `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. |
+| `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. Weißt du es nicht, trag vorläufig `quartal` ein und ruf `pnpm steuern fristen` auf. |
 | `dauerfristverlaengerung` | `true`, wenn du einen Monat mehr Zeit beantragt hast. Sonst weglassen. |
 | `sondervorauszahlung` | nur bei Monat mit Dauerfristverlängerung: der angemeldete Betrag. Er wird im Dezember abgezogen. |
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
-| `gruendung` | Gründungstag. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`. |
+| `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
+
+## `umsatzsteuerangaben`
+
+Nur nötig für `pnpm steuern fristen` und `pnpm steuern sondervorauszahlung`. Fehlt etwas, sagt das Programm, was. Alle Befehle und die App vergleichen diese Angaben mit den Buchungen. Bei einem klaren Widerspruch brechen sie ab, sonst steht „Bitte klären“ in den Hinweisen. Beispiel: [`monatlich-2027.json`](../beispiel/monatlich-2027.json).
+
+| Feld | Bedeutung |
+| --- | --- |
+| `steuerVorjahr` | Umsatzsteuer des Vorjahres nach Abzug der Vorsteuer, bei Überschuss mit Minus |
+| `erwarteteSteuer` | nur bei Beginn in diesem Jahr: erwartete Umsatzsteuer vom Beginn bis Dezember, nach Abzug der Vorsteuer. Ab 2027 zählt sie nur noch für `sondervorauszahlung`. |
+| `nurSteuerfreieUmsaetze` | bei Beginn in diesem oder im letzten Jahr: `true`, wenn du nur steuerfreie Umsätze ohne Vorsteuerabzug machst, sonst `false`. Mit Einnahmen zu 19 oder 7 % oder abgezogener Vorsteuer bricht das Programm bei `true` ab. Schuldest du trotzdem Steuer, z. B. nach § 13b UStG, bleibt `true` richtig. |
+| `sonderfall` | Pflicht für UG und GmbH: `keiner`, `vorratsgesellschaft`, `firmenmantel`, `umwandlung` oder `organschaft`. `fristen` und `sondervorauszahlung` rechnen nur mit `keiner`, `ustva` rechnet und warnt, bei `organschaft` bricht es ab, auch bei Kleinunternehmern. |
+| `voranmeldungenVorjahr` | Kennzahl 83 je Voranmeldung, z. B. `{"2026-01": "120,00", "2026-02": "-15,00"}` oder `{"2026-Q1": "300,00"}`. Alle Zeiträume ab Beginn, auch Nullmeldungen. Fehlende Zeiträume und solche vor dem Beginn nennt das Programm. |
+| `sondervorauszahlungVorjahr` | Kennzahl 39 aus dem Dezember des Vorjahres, `"0,00"` wenn es keine gab |
 
 ## Jede Buchung
 

@@ -4,6 +4,15 @@
 
 Kurze Antworten zur Umsatzsteuer-Voranmeldung und zur EÜR, je Steuerjahr, mit amtlicher Quelle und Prüfdatum. Dieselben Werte nutzt der Rechenkern dieses Projekts.
 
+## Umsatzsteuer 2027
+
+- [Ist- oder Soll-Versteuerung 2027: Wann muss ich die Umsatzsteuer zahlen?](ist-versteuerung-oder-soll-versteuerung-2027.md): Unterschied zwischen Ist- und Soll-Versteuerung 2027 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.
+- [Wie hoch ist die Kleinunternehmer-Grenze 2027?](kleinunternehmer-grenze-2027.md): Umsatzgrenzen der Kleinunternehmerregelung 2027 nach § 19 UStG, im Vorjahr, im laufenden Jahr und bei Gründung.
+- [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich 2027 melden?](umsatzsteuer-auslaendische-rechnungen-13b-2027.md): So funktioniert § 13b UStG (Reverse Charge) 2027 bei Software und Diensten aus dem Ausland, mit den Kennzahlen der Voranmeldung.
+- [Bis wann muss ich die Umsatzsteuer-Voranmeldung 2027 abgeben?](umsatzsteuer-voranmeldung-frist-2027.md): Abgabefristen der Umsatzsteuer-Voranmeldung 2027 für jeden Monat und jedes Quartal, mit und ohne Dauerfristverlängerung.
+- [Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2027?](umsatzsteuer-voranmeldung-kennzahlen-2027.md): Die wichtigsten Zeilen und Kennzahlen der Umsatzsteuer-Voranmeldung 2027 einfach erklärt, von Kennzahl 81 bis 83.
+- [Umsatzsteuer-Voranmeldung 2027 monatlich oder vierteljährlich?](umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2027.md): Ab welcher Steuer die Umsatzsteuer-Voranmeldung 2027 monatlich abzugeben ist und wann das Finanzamt davon befreien kann.
+
 ## Umsatzsteuer 2026
 
 - [Ist- oder Soll-Versteuerung 2026: Wann muss ich die Umsatzsteuer zahlen?](ist-versteuerung-oder-soll-versteuerung-2026.md): Unterschied zwischen Ist- und Soll-Versteuerung 2026 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.

@@ -41,6 +41,8 @@ Vermutet der Mensch einen Fehler im Programm, hilf ihm beim Melden:
 pnpm install                                                      # einmalig
 pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1  # auch --json
+pnpm steuern fristen beispiel/monatlich-2027.json                  # auch --json
+pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json      # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste
 pnpm steuern umfang                                               # was unterstützt ist und was nicht

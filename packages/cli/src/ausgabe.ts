@@ -1,4 +1,6 @@
-import { type Euer, type EuerPosition, NIE_ENTHALTEN, type Voranmeldung, alsText, tagAlsText, umfang } from "@steuern/rechenkern";
+import {
+  type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Voranmeldung, type Voranmeldungspflicht, alsText, tagAlsText, umfang,
+} from "@steuern/rechenkern";
 
 type Spalten = readonly string[];
 
@@ -18,7 +20,7 @@ export function umfangText(): string {
   return [
     "Was das Programm rechnet und was nicht",
     ...umfang().flatMap((u) => [
-      "", `${u.titel}, ${u.jahre.join(" und ")}`, `Für: ${u.fuerWen}`,
+      "", `${u.titel}, ${u.jahre.join(", ").replace(/, (\d+)$/, " und $1")}`, `Für: ${u.fuerWen}`,
       ...liste("Nicht unterstützt. Trifft etwas davon zu, stimmt das Ergebnis nicht:", u.nichtUnterstuetzt),
       ...liste("Danach fragt das Programm. Trifft etwas davon zu, bricht es ab:", u.ausschluesse),
     ]),
@@ -32,18 +34,56 @@ export function voranmeldungText(v: Voranmeldung): string {
   const zeilen = v.positionen.map((p) => [
     p.kennzahl, String(p.zeile), kurz(p.text), p.eingabe, p.steuerCent === null ? "" : alsText(p.steuerCent),
   ]);
-  const verschoben = frist.verschobenWegen ? ` (der ${tagAlsText(frist.gesetzlich)} ist kein Werktag: ${frist.verschobenWegen})` : "";
+  const verschoben = frist?.verschobenWegen ? ` (der ${tagAlsText(frist.gesetzlich)} ist kein Werktag: ${frist.verschobenWegen})` : "";
   return [
     `Umsatzsteuer-Voranmeldung ${v.zeitraum.bezeichnung}: ${v.firma}`,
     "",
     v.abgabe.grund,
-    ...(v.abgabe.noetig ? [`Frist: ${tagAlsText(frist.faellig)}${verschoben}${frist.dauerfristverlaengerung ? ", mit Dauerfristverlängerung" : ""}`] : []),
+    ...(frist ? [`Frist: ${tagAlsText(frist.faellig)}${verschoben}${frist.dauerfristverlaengerung ? ", mit Dauerfristverlängerung" : ""}`] : []),
     "",
     ...tabelle(["Kz", "Zeile", "Bezeichnung", "Eintragen", "Steuer daraus"], zeilen, [0, 1, 3, 4]),
     "",
     `Umsatzsteuer ${alsText(v.umsatzsteuerCent)}, Vorsteuer ${alsText(v.vorsteuerCent)}`,
     ...liste("Hinweise:", v.hinweise),
     ...nichtUnterstuetzt(v.nichtUnterstuetzt),
+    ...SCHLUSS,
+    "",
+  ].join("\n");
+}
+
+const mitGrund = (f: Frist): string => `${tagAlsText(f.faellig)}${f.verschobenWegen ? ` (${tagAlsText(f.gesetzlich)}: ${f.verschobenWegen})` : ""}`;
+
+export function fristenText(p: Voranmeldungspflicht): string {
+  const was = { monat: "Meldung jeden Monat", quartal: "Meldung jedes Quartal", keine: "Keine laufenden Voranmeldungen" }[p.rhythmus];
+  return [
+    `Umsatzsteuer-Voranmeldungen ${p.jahr}: ${p.firma}`,
+    "",
+    `${was}. ${p.grund}`,
+    ...liste("Rechenweg:", p.rechenweg),
+    ...(p.fristen.length === 0 ? [] : [
+      "",
+      ...tabelle(["Zeitraum", "Abgabe und Zahlung bis", "mit Dauerfristverlängerung"], p.fristen.map((f) => [f.zeitraum.bezeichnung, mitGrund(f.ohneDauerfrist), mitGrund(f.mitDauerfrist)]), []),
+    ]),
+    ...liste("Hinweise:", p.hinweise),
+    ...nichtUnterstuetzt(p.nichtUnterstuetzt),
+    ...SCHLUSS,
+    "",
+  ].join("\n");
+}
+
+export function sondervorauszahlungText(s: Sondervorauszahlung): string {
+  return [
+    `Sondervorauszahlung ${s.jahr}: ${s.firma}`,
+    "",
+    s.grund,
+    ...(s.frist ? [`Anmelden und zahlen bis: ${mitGrund(s.frist)}`] : []),
+    ...(s.positionen.length === 0 ? [] : [
+      "",
+      ...tabelle(["Zeile", "Kz", "Bezeichnung", "Betrag", "Eintragen"], s.positionen.map((p) => [String(p.zeile), p.kennzahl, kurz(p.text), alsText(p.betragCent), p.eingabe ?? "offen"]), [0, 1, 3, 4]),
+    ]),
+    ...liste("Rechenweg:", s.rechenweg),
+    ...liste("Hinweise:", s.hinweise),
+    ...nichtUnterstuetzt(s.nichtUnterstuetzt),
     ...SCHLUSS,
     "",
   ].join("\n");

@@ -2,7 +2,7 @@
 import { alsText, type Zeitraumstand } from "@steuern/rechenkern";
 import type { Betrieb } from "./daten.ts";
 import { type Html, html } from "./html.ts";
-import { type Rahmen, abschnitt, adresse, datum, geld, geruest, hinweise, kopierwert, nichtEnthalten, titelblock, umsatzsteuer, zeitraumadresse } from "./seiten.ts";
+import { type Rahmen, abschnitt, adresse, datum, geld, geruest, hinweise, klaerung, kopierwert, nichtEnthalten, ohneKlaeren, titelblock, umsatzsteuer, zeitraumadresse } from "./seiten.ts";
 
 export function elster(r: Rahmen, d: Betrieb, z: Zeitraumstand): Html {
   const v = z.voranmeldung;
@@ -17,7 +17,8 @@ export function elster(r: Rahmen, d: Betrieb, z: Zeitraumstand): Html {
   return geruest(r, `Eintippen: Umsatzsteuer ${z.zeitraum.bezeichnung}`, d, "/umsatzsteuer", html`${titelblock(`Zum Eintippen: Umsatzsteuer ${z.zeitraum.bezeichnung}`, html`<a class="nicht-drucken" href="${zeitraumadresse(d, z.zeitraum.schluessel)}">Zurück zur Herkunft der Zahlen</a>`)}
 ${warnung && html`<p class="band warnung">${warnung}</p>`}
 ${!v.abgabe.noetig && html`<p class="band" data-fremd>${v.abgabe.grund}</p>`}
-${abschnitt("1. Formular öffnen", html`<p>In „Mein ELSTER“ unter <b>Alle Formulare</b>, <b>Umsatzsteuer</b>, <b>Umsatzsteuer-Voranmeldung</b>. Das Jahr ist <b>${v.jahr}</b>, der Zeitraum <b>${z.zeitraum.bezeichnung}</b>.${v.abgabe.noetig && html` Frist: ${datum(v.frist.faellig)}.`}</p>`)}
+${klaerung(d)}
+${abschnitt("1. Formular öffnen", html`<p>In „Mein ELSTER“ unter <b>Alle Formulare</b>, <b>Umsatzsteuer</b>, <b>Umsatzsteuer-Voranmeldung</b>. Das Jahr ist <b>${v.jahr}</b>, der Zeitraum <b>${z.zeitraum.bezeichnung}</b>.${v.frist && html` Frist: ${datum(v.frist.faellig)}.`}</p>`)}
 ${abschnitt("2. Werte eintragen", eintragen.length === 0
     ? html`<p>Es gibt keine Werte. ${v.abgabe.noetig && "Eine Nullmeldung ist trotzdem abzugeben. Folge der Prüfung im Formular."}</p>`
     : html`<p class="leise nicht-drucken">Klick auf einen Wert, dann kopieren. Mit der Tastatur: Tabulator, dann kopieren.</p>
@@ -29,6 +30,6 @@ ${ergebnis && abschnitt("3. Ergebnis vergleichen", html`<p>Kennzahl 83 muss im F
 <p>${v.vorauszahlungCent > 0 ? html`Du zahlst ${geld(v.vorauszahlungCent, `${feld}.vorauszahlungCent`)}.` : v.vorauszahlungCent < 0 ? html`Du bekommst ${geld(v.vorauszahlungCent, `${feld}.vorauszahlungCent`, alsText(-v.vorauszahlungCent))} zurück.` : "Es ist nichts zu zahlen."}</p>`)}
 ${abschnitt("4. Danach", html`<p>Die Bestätigung aus „Mein ELSTER“ in deinem Ordner speichern. ${v.vorauszahlungCent === 0 ? "Eine Zahlung gibt es nicht. Ob du gemeldet hast, sieht die App deshalb nicht." : "Steht die Zahlung auf dem Kontoauszug, lass sie als Buchung ergänzen. Dann ist dieser Zeitraum hier erledigt."}</p>
 <p class="nicht-drucken">Lieber auf Papier? Drucken mit Strg+P, am Mac mit Cmd+P. Zurück zum <a href="${adresse("/datei", { datei: d.pfad })}">nächsten Schritt</a>.</p>`)}
-${hinweise(d, v.hinweise)}
+${hinweise(ohneKlaeren(d), v.hinweise)}
 ${nichtEnthalten(v.nichtUnterstuetzt)}`);
 }

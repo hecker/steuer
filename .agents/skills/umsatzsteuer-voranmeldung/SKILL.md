@@ -1,6 +1,6 @@
 ---
 name: umsatzsteuer-voranmeldung
-description: Umsatzsteuer-Voranmeldung (UStVA) für 2025 oder 2026 vorbereiten. Belege und Kontoauszug zu Buchungen machen, mit dem Rechenkern rechnen, Ergebnis erklären und durch „Mein ELSTER“ führen. Verwenden bei „Voranmeldung“, „UStVA“, „Umsatzsteuer für März“, „Vorsteuer“, „Nullmeldung“, „§ 13b“.
+description: Umsatzsteuer-Voranmeldung (UStVA) für 2025, 2026 oder 2027 vorbereiten, mit Abgabefristen und Sondervorauszahlung für die Dauerfristverlängerung. Belege und Kontoauszug zu Buchungen machen, mit dem Rechenkern rechnen, Ergebnis erklären und durch „Mein ELSTER“ führen. Verwenden bei „Voranmeldung“, „UStVA“, „Umsatzsteuer für März“, „Vorsteuer“, „Nullmeldung“, „Dauerfristverlängerung“, „§ 13b“.
 ---
 
 # Umsatzsteuer-Voranmeldung
@@ -24,12 +24,20 @@ Ruf `pnpm steuern umfang` auf und frag in Alltagssprache, ob etwas aus „Nicht 
 
 Frag nur, was du noch nicht weißt:
 
-- Jahr und Zeitraum. Meldet die Firma je Monat oder je Quartal?
+- Jahr und Zeitraum. Meldet die Firma je Monat oder je Quartal? Wer das nicht weiß oder 2026 oder 2027 angefangen hat: siehe „Monat oder Quartal?“ unten.
 - Rechtsform und Name der Firma
 - Kleinunternehmer? Wenn ja: Gesamtumsatz des Vorjahres
 - Ist- oder Soll-Versteuerung? „Musst du die Steuer zahlen, wenn der Kunde zahlt (Ist, vom Finanzamt genehmigt), oder schon, wenn du geleistet hast (Soll)?“ Ohne Genehmigung gilt Soll.
 - Dauerfristverlängerung? Bei monatlicher Meldung im Dezember: Höhe der Sondervorauszahlung
 - Ordner mit Belegen und Kontoauszug. Gibt es schon eine Buchungsdatei?
+
+**Monat oder Quartal?** Frag nach dem Beginn der Tätigkeit und der Umsatzsteuer des Vorjahres. Trag beides ein (`gruendung` und `umsatzsteuerangaben`, siehe `docs/buchungsdatei.md`). `voranmeldung` ist Pflicht: Ist sie noch unklar, trag vorläufig `quartal` ein. Dann ruf auf:
+
+```sh
+pnpm steuern fristen ~/Steuern/2027/buchungen-2027.json
+```
+
+Passt das Ergebnis nicht zu `quartal`, ändere `voranmeldung`, bevor du weiterrechnest. Das Programm nennt auch alle Abgabetage. Ab 2027 melden Gründer im ersten und zweiten Jahr meist jeden Monat, auch wer 2026 angefangen hat.
 
 Will jemand nur ausprobieren, nimm `beispiel/atelier-2026.json` und geh gleich zu Schritt 4.
 
@@ -77,6 +85,7 @@ Will der Mensch die Zahlen selbst ansehen, geht das mit `pnpm app <Datenordner>`
 
 - Zuerst: Muss gemeldet werden? Wie viel ist zu zahlen oder kommt zurück? Bis wann?
 - Danach je Kennzahl ein Satz in einfachen Worten.
+- Steht in den Hinweisen „Bitte klären“, frag zuerst danach. Bis dahin können Zeitraum und Frist falsch sein: Führ nicht durch ELSTER.
 - Alle Hinweise des Programms weitergeben, dazu deine offenen Punkte und zutreffende Einträge aus „Nicht unterstützt“.
 - Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 - Kennzahl 21 oder 41: Zusätzlich ist eine Zusammenfassende Meldung beim Bundeszentralamt für Steuern nötig. Dieses Werkzeug erstellt sie nicht.
@@ -101,3 +110,12 @@ Sieht die Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde
 **Nullmeldung:** Auch ohne Umsätze ist die Meldung abzugeben. Welche Eingabe ELSTER dafür verlangt, ist hier nicht amtlich belegt. Bitte der Prüfung im Formular folgen.
 
 Zum Schluss: Sobald die Zahlung auf dem Kontoauszug steht, als Buchung `umsatzsteuer` ergänzen. Die EÜR braucht sie.
+
+## 7. Dauerfristverlängerung und Sondervorauszahlung
+
+Nur wenn jemand einen Monat mehr Zeit will oder schon hat. Bei Meldung je Quartal genügt der Antrag, er gilt weiter. Bei Meldung je Monat ist jedes Jahr eine Sondervorauszahlung nötig, meist bis zum 10. Februar. Das Programm rechnet sie für 2027.
+
+1. Lass dir Kennzahl 83 aus allen Voranmeldungen des Vorjahres geben und die Sondervorauszahlung, die im Dezember abgezogen wurde (Kennzahl 39). Bei Beginn in diesem Jahr stattdessen die erwartete Umsatzsteuer bis Dezember. Schätz sie nicht selbst.
+2. `pnpm steuern sondervorauszahlung ~/Steuern/2027/buchungen-2027.json`
+3. In „Mein ELSTER“ das Formular für Dauerfristverlängerung und Sondervorauszahlung öffnen und die Werte aus „Eintragen“ übernehmen. Steht dort „offen“, erst beim Finanzamt nachfragen. Senden entscheidet der Mensch.
+4. Den festgesetzten Betrag unter `sondervorauszahlung` eintragen. Er wird im Dezember abgezogen.
