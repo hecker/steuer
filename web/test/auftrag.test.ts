@@ -40,3 +40,11 @@ test('Nichts auf der Startseite ist abgeschnitten', async ({ page }) => {
     expect(zuBreit, `${width} px`).toEqual([])
   }
 })
+
+test('Ohne JavaScript fehlt der Knopf, der Auftrag bleibt', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false })
+  await page.goto('/')
+  await expect(page.locator('.auftrag')).toContainText('AGENTS.md')
+  await expect(page.locator('.auftrag button')).toBeHidden()
+  await page.close()
+})
