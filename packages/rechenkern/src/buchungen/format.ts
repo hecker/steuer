@@ -21,6 +21,8 @@ export interface Firma {
   sondervorauszahlung: Cent | null;
   gruendung: Tag | null;
   gesamtumsatzVorjahr: Cent | null;
+  /** Erster Tag der heutigen Besteuerung, getrennt nur nach Kleinunternehmer und normal. immer: nie gewechselt. null: nicht angegeben */
+  umsatzsteuerSeit: Tag | "immer" | null;
 }
 
 export const EINNAHME_FAELLE = {
@@ -136,6 +138,11 @@ interface Eingang extends MitBeleg {
   vorsteuerabzug: boolean;
   /** tatsächlich abgebuchter Eurobetrag, wenn er wegen Fremdwährung abweicht */
   zahlbetrag: Cent | null;
+  /**
+   * Stand beim Kauf, wenn er in einem früheren Jahr liegt. Bei `korrektur` der Stand beim ursprünglichen Kauf.
+   * Nach dem Lesen aus `umsatzsteuerSeit` ergänzt. null: nicht bekannt
+   */
+  kaufAlsKleinunternehmer: boolean | null;
 }
 
 export interface Ausgabe extends Eingang {
@@ -194,8 +201,6 @@ export interface Anlage extends Eingang {
   abschreibung: Abschreibung;
   nutzungsdauerJahre: number | null;
   buchwertVorjahr: Cent | null;
-  /** Stand beim Kauf, wenn er in einem früheren Jahr liegt. null: nicht angegeben */
-  kaufAlsKleinunternehmer: boolean | null;
   gemischteNutzung: GemischtesGeraet | null;
   abgang: Abgang | null;
 }

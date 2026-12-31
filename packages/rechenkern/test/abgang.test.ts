@@ -316,7 +316,10 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
     bricht(() => ustva("2026-Q1", KLEIN, [alsRegel]), /Umsatz vor der Kleinunternehmerregelung/);
     assert.equal(ustva("2026-Q2", KLEIN, [alsRegel]).abgabe.noetig, false);
     // Vorauszahlung im alten Stand, Verkauf im neuen
-    bricht(() => euer(2025, IST, [maschine("5000,00", "950,00", undefined, ohneSteuer("3000,00", { datum: "2026-01-10", zahlungsdatum: "2025-12-20" }))]), /dazwischen ein Wechsel/);
+    const voraus = [maschine("5000,00", "950,00", undefined, ohneSteuer("3000,00", { datum: "2026-01-10", zahlungsdatum: "2025-12-20" }))];
+    bricht(() => ustva("2025-Q4", IST, voraus), /dazwischen ein Wechsel/);
+    assert.equal(ustva("2025-Q3", IST, voraus).abgabe.noetig, true);
+    assert.equal(euer(2025, IST, voraus).summeEinnahmen.betragCent, 3000_00);
     // Kauf davor, Rechnung danach
     bricht(() => ustva("2026-Q1", KLEIN, [maschine("5000,00", "950,00", false, undefined, { rechnungsdatum: "2026-01-05" })]), /Kauf vor der Kleinunternehmerregelung/);
   });
@@ -337,7 +340,12 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
     bricht(() => ustva("2026-Q1", KLEIN, [b(klein(), false)]), /„zahlungAlsKleinunternehmer“ fehlt/);
     bricht(() => ustva("2026-Q1", KLEIN, [b(klein({ zahlungAlsKleinunternehmer: false }), false)]), /bekommst du die Umsatzsteuer zurück/);
     assert.equal(euer(2026, KLEIN, [b(klein({ zahlungAlsKleinunternehmer: true }))]).gewinnCent, -2499_00); // 3.570 − 18 × 59,50, das Geld zählte 2025
-    // Die Datei des Vorjahres bricht wie bisher ab, eine falsche Angabe auch.
+    // Nur der Zeitraum mit dem Verkauf bricht ab. Andere Zeiträume und die EÜR hängen nicht davon ab: Das Geld zählte 2025.
+    for (const abgang of [v(), v({ zahlungAlsKleinunternehmer: true })]) {
+      assert.equal(ustva("2026-Q2", IST, [b(abgang)]).nullmeldung, true);
+      assert.equal(euer(2026, IST, [b(abgang)]).gewinnCent, -2499_00);
+    }
+    // In der Datei des Vorjahres bricht der Zeitraum der Zahlung ab, bei einer falschen Angabe alles.
     bricht(() => ustva("2025-Q4", KLEIN, [b(v())]), /dazwischen ein Wechsel/);
     bricht(() => ustva("2025-Q4", IST, [b(v({ zahlungAlsKleinunternehmer: true }))]), /passt nicht zur Firma/);
     bricht(() => ustva("2026-Q1", IST, [b(v({ zahlungsdatum: null, zahlungAlsKleinunternehmer: true }))]), /passt nur zu einem „zahlungsdatum“/);
@@ -356,8 +364,11 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
   it("Computer und GWG: Die Annahme zum Stand beim Kauf steht dabei, wenn sie zählt", () => {
     const laptop = (rest: Felder = {}): Felder => anlage("2025-12-20", { netto: "2000,00", steuer: "380,00", abschreibung: "digital-1-jahr", rechnungsdatum: "2026-01-05", zahlungsdatum: "2026-01-05", ...rest });
     const annahme = /„b1“ ist so gerechnet, als durftest du beim Kauf Vorsteuer abziehen/;
-    assert.equal(ustva("2026-Q1", IST, [laptop()]).vorauszahlungCent, -380_00);
-    for (const abschreibung of ["digital-1-jahr", "gwg"]) assert.match(hinweise(2026, IST, [laptop({ abschreibung, netto: "700,00", steuer: "133,00" })]), annahme);
+    // Rechnung erst im neuen Jahr: 380 € Vorsteuer hängen an der Antwort.
+    bricht(() => ustva("2026-Q1", IST, [laptop()]), /Seit wann gilt für dich die normale Besteuerung/);
+    for (const firma of [{ ...IST, umsatzsteuerSeit: "immer" }, { ...IST, umsatzsteuerSeit: "2025-12-20" }]) assert.equal(ustva("2026-Q1", firma, [laptop()]).vorauszahlungCent, -380_00);
+    assert.equal(ustva("2026-Q1", { ...IST, umsatzsteuerSeit: "2026-01-01" }, [laptop()]).vorauszahlungCent, 0);
+    for (const abschreibung of ["digital-1-jahr", "gwg"]) assert.match(hinweise(2026, IST, [laptop({ abschreibung, netto: "700,00", steuer: "133,00" })]), /Seit wann.*bricht ab/);
     assert.equal(ustva("2026-Q1", IST, [laptop({ kaufAlsKleinunternehmer: true })]).vorauszahlungCent, 0);
     // Mit Verkauf im selben Jahr hängen 380 € Vorsteuer an der Antwort.
     bricht(() => ustva("2026-Q1", IST, [laptop({ abgang: imMaerz({}) })]), /„kaufAlsKleinunternehmer“ fehlt/);
@@ -483,7 +494,7 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
         for (const jahr of [2025, 2026]) {
           const anteil = nutzung?.["umsatzsteuer"] === "anteilig" && Number(kauf.slice(0, 4)) < jahr ? { umsatzsteuerProzent: 40 } : {};
           const b = anlage(kauf, { gruppe: "buero", steuerfall: kauffall, netto: "700,00", ...(kaufsteuer ? { steuer: `${kaufsteuer / 100},00` } : {}), vorsteuerabzug, kaufAlsKleinunternehmer: besteuerung === "kleinunternehmer", ...form, ...(nutzung ? { gemischteNutzung: { ...nutzung, ...verteilung, ...anteil } } : {}), abgang });
-          const firma = { ...IST, umsatzsteuer: besteuerung, ...(besteuerung === "kleinunternehmer" ? { gesamtumsatzVorjahr: "1000,00" } : {}) };
+          const firma = { ...IST, umsatzsteuer: besteuerung, umsatzsteuerSeit: "immer", ...(besteuerung === "kleinunternehmer" ? { gesamtumsatzVorjahr: "1000,00" } : {}) };
           const fall = JSON.stringify({ besteuerung, ...b });
           let gelesen;
           try {
@@ -503,11 +514,13 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
           const imBetrieb = nutzung?.["einkommensteuer"] !== "privat";
           if (!imBetrieb || Number(datum.slice(0, 4)) !== jahr) assert.equal(c("restbuchwerte"), 0, fall);
           if (abgang["art"] === "verlust" && abgang["beiPrivaterNutzung"]) assert.ok(c("nutzungsentnahme") >= c("restbuchwerte"), fall);
-          const alterVerkauf = abgang["art"] === "verkauf" && Number(datum.slice(0, 4)) < jahr;
-          if (besteuerung === "kleinunternehmer" && !alterVerkauf) assert.equal(c("vereinnahmteUmsatzsteuer"), 0, fall);
+          const andererStand = abgang["art"] === "verkauf" && Number(datum.slice(0, 4)) !== jahr;
+          if (besteuerung === "kleinunternehmer" && !andererStand) assert.equal(c("vereinnahmteUmsatzsteuer"), 0, fall);
           // Dieselbe Umsatzsteuer in EÜR und Voranmeldungen, wenn beide im selben Jahr entstehen.
           const sofort = abgang["art"] !== "verkauf" || besteuerung === "ist";
-          if (sofort && besteuerung !== "kleinunternehmer") {
+          // Bezahlt vor und verkauft nach einem Wechsel: Der Zeitraum der Zahlung bricht ab.
+          const wechsel = abgang["steuerfall"] === "kleinunternehmer" && jahr === 2026 && datum > "2027";
+          if (sofort && besteuerung !== "kleinunternehmer" && !wechsel) {
             const summe = [1, 2, 3, 4].flatMap((q) => berechneVoranmeldung(gelesen, `${jahr}-Q${q}`).positionen)
               .filter((p) => p.kennzahl === "81" || p.kennzahl === "86").reduce((x, p) => x + p.summeAnteileCent * (p.kennzahl === "81" ? 0.19 : 0.07), 0);
             assert.ok(Math.abs(summe - c("vereinnahmteUmsatzsteuer")) <= 2, `${fall} ${jahr}: ${summe} statt ${c("vereinnahmteUmsatzsteuer")}`);

@@ -133,7 +133,7 @@ test("Falscher Zeitraum bricht ab", () => {
 });
 
 test("Vorgänge aus einer anderen Buchführung reichen für die Voranmeldung", () => {
-  const firma = { name: "GmbH (erfunden)", rechtsform: "gmbh", umsatzsteuer: "soll", voranmeldung: "quartal", dauerfristverlaengerung: false, sondervorauszahlung: null, gruendung: null, gesamtumsatzVorjahr: null } as const;
+  const firma = { name: "GmbH (erfunden)", rechtsform: "gmbh", umsatzsteuer: "soll", voranmeldung: "quartal", dauerfristverlaengerung: false, sondervorauszahlung: null, gruendung: null, gesamtumsatzVorjahr: null, umsatzsteuerSeit: null } as const;
   const v = ausVorgaengen(firma, leseZeitraum("2026-Q1"), [{ id: "J1", kennzahl: "81", betrag: 10000, datum: "2026-01-05" }]);
   assert.deepEqual(kz(v), { 81: "100", 83: "19,00" });
 });

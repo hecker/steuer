@@ -6,8 +6,8 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "./meldeangaben.ts";
-import { offeneVorauszahlungen } from "../buchungen/vorauszahlung.ts";
 import { type Vorgang, frageNachRueckzahlung, frageNachZahlung, vorgaengeAusBuchungen } from "./vorgaenge.ts";
+import { pruefeWechsel } from "./wechsel.ts";
 import { type Frist, type Zeitraum, abgabefrist, gleicherZeitraum, leseZeitraum } from "./zeitraum.ts";
 
 /** Kennzahlen in Reihenfolge des Vordrucks. "grundlage" wird in vollen Euro eingetragen, "steuer" mit Cent. */
@@ -70,7 +70,7 @@ export const USTVA_NICHT_UNTERSTUETZT: readonly string[] = [
   "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
   "Berichtigung der Vorsteuer in späteren Jahren, nach einem Wechsel der Besteuerung oder beim Verkauf (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)",
-  "Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung, Organschaft",
+  "Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung, Organschaft",
   "Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt",
 ];
 
@@ -83,10 +83,9 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   const offen = alsKlaeren([...unentscheidbar, ...klaeren]);
   // Sonst hieße es hier, es sei nur die Jahreserklärung abzugeben.
   if (offen.length > 0 && (buchhaltung.firma.voranmeldung === "befreit" || buchhaltung.umsatzsteuerangaben?.sonderfall === "organschaft")) throw new SteuernFehler(offen);
-  const vorauszahlungen = offeneVorauszahlungen(buchhaltung.firma, buchhaltung.buchungen, buchhaltung.jahr).filter((v) => v.leistungsdatum >= zeitraum.von && v.leistungsdatum <= zeitraum.bis);
-  if (vorauszahlungen.length > 0) throw new SteuernFehler(vorauszahlungen.map((v) => v.text));
+  pruefeWechsel(buchhaltung, zeitraum);
   const vorgaenge = vorgaengeAusBuchungen(buchhaltung);
-  pruefeAlteVorgaenge(buchhaltung.firma, zeitraum, vorgaenge);
+  pruefeAlteVorgaenge(buchhaltung, zeitraum, vorgaenge);
   const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaenge);
   const beginn = buchhaltung.firma.gruendung;
   if (beginn !== null && zeitraum.bis < beginn) {
@@ -108,16 +107,23 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   return ergebnis;
 }
 
+const EU_ERWERB = ["89", "93"];
 const BEI_KLEINUNTERNEHMERN: ReadonlySet<string> = new Set(["48", "46", "47", "84", "85"]);
 
 /** Umsätze und Vorsteuer aus der Zeit vor der Kleinunternehmerregelung können noch zu melden sein. Das rechnet das Programm nicht. */
-function pruefeAlteVorgaenge(firma: Firma, zeitraum: Zeitraum, vorgaenge: readonly Vorgang[]): void {
+function pruefeAlteVorgaenge({ firma, buchungen }: Buchhaltung, zeitraum: Zeitraum, vorgaenge: readonly Vorgang[]): void {
   if (firma.umsatzsteuer !== "kleinunternehmer") return;
-  const alt = vorgaenge.filter((v) => v.datum !== null && v.datum >= zeitraum.von && v.datum <= zeitraum.bis && !BEI_KLEINUNTERNEHMERN.has(v.kennzahl));
-  const ids = (gesucht: boolean): string => [...new Set(alt.filter((v) => VORSTEUER.includes(v.kennzahl) === gesucht).map((v) => `„${v.id}“`))].join(", ");
+  const alt = vorgaenge.filter((v) => [v.datum, v.oder].some((t) => t && t >= zeitraum.von && t <= zeitraum.bis) && !BEI_KLEINUNTERNEHMERN.has(v.kennzahl));
+  const ids = (welche: (v: Vorgang) => boolean): string => [...new Set(alt.filter(welche).map((v) => `„${v.id}“`))].join(", ");
+  const ausKauf = (v: Vorgang): boolean => VORSTEUER.includes(v.kennzahl) || EU_ERWERB.includes(v.kennzahl);
+  const korrekturen = new Set(buchungen.filter((b) => "korrektur" in b && b.korrektur).map((b) => b.id));
+  const umsaetze = ids((v) => !ausKauf(v));
+  const kaeufe = ids((v) => ausKauf(v) && !korrekturen.has(v.id));
+  const gutschriften = ids((v) => ausKauf(v) && korrekturen.has(v.id));
   const meldungen = [
-    ...(ids(false) ? [`Umsatz vor der Kleinunternehmerregelung, bezahlt ${zeitraum.bezeichnung}: ${ids(false)}. Hast du damals nach Zahlungseingang versteuert (Ist-Versteuerung), ist die Umsatzsteuer jetzt zu melden. Bei Soll-Versteuerung war sie schon beim Verkauf fällig. Diese Voranmeldung wird nicht unterstützt.`] : []),
-    ...(ids(true) ? [`Kauf vor der Kleinunternehmerregelung, Rechnung erst ${zeitraum.bezeichnung}: ${ids(true)}. Die Vorsteuer daraus ist noch abziehbar. Diese Voranmeldung wird nicht unterstützt.`] : []),
+    ...(umsaetze ? [`Umsatz vor der Kleinunternehmerregelung, bezahlt ${zeitraum.bezeichnung}: ${umsaetze}. Hast du damals nach Zahlungseingang versteuert (Ist-Versteuerung), ist die Umsatzsteuer jetzt zu melden. Bei Soll-Versteuerung war sie schon beim Verkauf fällig. Diese Voranmeldung wird nicht unterstützt.`] : []),
+    ...(kaeufe ? [`Kauf vor der Kleinunternehmerregelung, Rechnung erst ${zeitraum.bezeichnung}: ${kaeufe}. Die Vorsteuer daraus ist noch abziehbar, und bei Waren aus dem EU-Ausland ist die Erwerbsteuer zu melden (UStAE Abschnitt 15.1 Abs. 5 und 6). Diese Voranmeldung wird nicht unterstützt.`] : []),
+    ...(gutschriften ? [`Gutschrift in ${zeitraum.bezeichnung} zu einem Kauf vor der Kleinunternehmerregelung: ${gutschriften}. Die Vorsteuer, die du damals abgezogen hast, geht zu diesem Teil an das Finanzamt zurück (§ 17 Abs. 1 UStG, UStAE Abschnitt 19.7 Abs. 8). Diese Voranmeldung wird nicht unterstützt.`] : []),
   ];
   if (meldungen.length > 0) throw new SteuernFehler(meldungen);
 }
