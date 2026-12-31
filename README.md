@@ -129,7 +129,7 @@ Du brauchst einen KI-Agenten, der auf deinem Rechner Dateien lesen und Befehle a
 
 ```text
 Richte https://github.com/hecker/steuern auf meinem Rechner ein.
-Hol das Repo in den aktuellen Ordner, lies darin AGENTS.md und halte dich daran.
+Hol das Repo in einen neuen Ordner „steuern“, lies darin AGENTS.md und halte dich daran.
 Fehlt ein Programm, frag mich, bevor du es installierst.
 Zeig mir zuerst das Beispiel mit erfundenen Zahlen.
 Frag mich dann, was ich brauche. Sende nichts ab.
