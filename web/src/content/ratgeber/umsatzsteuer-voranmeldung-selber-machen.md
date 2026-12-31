@@ -13,7 +13,9 @@ quellen:
     url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf?__blob=publicationFile&v=7
   - text: "§ 18 UStG: Wer meldet wann?"
     url: https://www.gesetze-im-internet.de/ustg_1980/__18.html
-  - text: "§ 13 UStG: Wann entsteht die Steuer?"
+  - text: "Umsatzsteuer-Anwendungserlass, Abschnitte 18.6 und 18.7: Gründer"
+    url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile
+  - text: "§ 13 UStG: Wann entsteht die Steuer?"
     url: https://www.gesetze-im-internet.de/ustg_1980/__13.html
   - text: "§ 15 UStG: Vorsteuerabzug"
     url: https://www.gesetze-im-internet.de/ustg_1980/__15.html
@@ -30,8 +32,8 @@ quellen:
 ## Musst du melden?
 
 - **Normal ist das Quartal.** Lag deine Umsatzsteuer im Vorjahr über 9.000 Euro, meldest du jeden Monat.
-- **Neu gegründet ab 2027:** Du meldest im ersten und im folgenden Jahr monatlich.
-- **Höchstens 2.000 Euro im Vorjahr:** Das Finanzamt kann dich befreien. Ohne Befreiung meldest du weiter.
+- **2026 oder 2027 gegründet:** Du meldest 2027 jeden Monat, egal wie hoch die Steuer ist. Die erste Meldung ist am 10. Februar 2027 fällig. Ausgenommen sind Kleinunternehmer und wer nur steuerfreie Umsätze ohne Vorsteuerabzug macht.
+- **Höchstens 2.000 Euro im Vorjahr:** Das Finanzamt kann dich befreien, aber nicht im Gründungsjahr und im Jahr danach. Ohne Befreiung meldest du weiter.
 - **Kleinunternehmer** melden in der Regel nicht. Kaufst du aber [Software bei einer Firma im Ausland](/ratgeber/reverse-charge-software-ausland), musst du für diesen Zeitraum doch melden.
 
 Auch ein Quartal ohne Umsatz musst du melden, wenn du nicht befreit bist. Das heißt Nullmeldung.
