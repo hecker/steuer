@@ -7,7 +7,7 @@ reihe: 16
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [holding-jahresabschluss-selber-machen, ausschuettung-an-holding]
+weiter: [holding-jahresabschluss-selber-machen, ausschuettung-an-holding, gmbh-aufloesen]
 quellen:
   - text: "§ 21 UmwStG: Anteilstausch und Buchwert"
     url: https://www.gesetze-im-internet.de/umwstg_2006/__21.html

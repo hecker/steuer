@@ -7,7 +7,7 @@ reihe: 4
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [ausschuettung-an-holding, jahresabschluss-offenlegen-oder-hinterlegen]
+weiter: [ausschuettung-an-holding, jahresabschluss-offenlegen-oder-hinterlegen, darlehen-an-eigene-gmbh, geschaetzter-steuerbescheid]
 quellen:
   - text: "§ 264 HGB: Wer stellt den Abschluss auf, und bis wann?"
     url: https://www.gesetze-im-internet.de/hgb/__264.html
