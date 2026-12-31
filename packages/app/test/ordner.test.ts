@@ -41,13 +41,14 @@ test("Ordner nach dem Durchsuchen gegen einen Link getauscht", () => {
   assert.throws(() => liesText(o, "2026/a.json"), /Links/);
 });
 
-test("Zu große Datei, falsche Kodierung, keine normale Datei", { skip: process.platform === "win32" }, () => {
+test("Zu große Datei, falsche Kodierung, keine normale Datei", () => {
   const o = neuerOrdner();
   writeFileSync(join(o, "gross.json"), "");
   truncateSync(join(o, "gross.json"), MAX_BYTES + 1);
   assert.throws(() => liesText(o, "gross.json"), /zu groß/);
   writeFileSync(join(o, "latin.json"), Buffer.from([0x22, 0xe4, 0x22]));
   assert.throws(() => liesText(o, "latin.json"), /UTF-8/);
+  if (process.platform === "win32") return; // Dort gibt es kein mkfifo.
   execFileSync("mkfifo", [join(o, "rohr.json")]);
   assert.deepEqual(durchsuche(o).dateien, ["gross.json", "latin.json"]);
   assert.throws(() => liesText(o, "rohr.json"));
