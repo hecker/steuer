@@ -3,7 +3,7 @@ import Abschnitt from '../components/Abschnitt.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
 
-const { name, strasse, ort, email } = config.kontakt
+const { vollerName, strasse, ort, email } = config.kontakt
 ---
 
 <Seite
@@ -19,7 +19,7 @@ const { name, strasse, ort, email } = config.kontakt
   </div>
 
   <Abschnitt titel="Verantwortlich">
-    <p>{name}, {strasse}, {ort}<br /><a href={`mailto:${email}`}>{email}</a></p>
+    <p>{vollerName}, {strasse}, {ort}<br /><a href={`mailto:${email}`}>{email}</a></p>
   </Abschnitt>
 
   <Abschnitt titel="Aufruf der Website">
@@ -53,7 +53,7 @@ const { name, strasse, ort, email } = config.kontakt
     </p>
     <p>
       Nachrichten an {email} laufen über die E-Mail-Weiterleitung von Cloudflare (Email Routing). Cloudflare nimmt sie an und
-      leitet sie sofort an das Postfach von {name} weiter. Nach
+      leitet sie sofort an das Postfach von {vollerName} weiter. Nach
       <a href="https://blog.cloudflare.com/introducing-email-routing/">eigener Angabe</a> speichert Cloudflare sie dabei nicht.
       Auch hier arbeitet Cloudflare als Auftragsverarbeiter, für Übermittlungen in andere Länder gilt das oben Gesagte.
     </p>

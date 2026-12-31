@@ -49,6 +49,8 @@ Ein Skill nennt keine Werkzeuge eines einzelnen KI-Anbieters. Alles läuft über
 
 ## Rechte an deinem Beitrag
 
-Dein Beitrag bleibt deiner. Du erlaubst Jan Hecker aber, ihn unter jeder Lizenz zu nutzen, auch kommerziell. Die Einzelheiten stehen in [CLA.md](CLA.md). Du stimmst mit einem Kästchen im Pull Request zu, ohne Zustimmung können wir nichts übernehmen.
+Dein Beitrag bleibt deiner. Du erlaubst dem Projektinhaber Jan Clemens Hecker aber, ihn unter jeder Lizenz zu nutzen. Er darf das Projekt auch kommerziell anbieten, andere dürfen kein Konkurrenzprodukt daraus machen. Die Einzelheiten stehen in [CLA.md](CLA.md).
+
+Du stimmst mit dem Kästchen im Pull Request zu. Beim ersten Mal trägst du dich außerdem in [CLA-ZUSTIMMUNGEN.md](CLA-ZUSTIMMUNGEN.md) ein. Fehlt etwas, schlägt die Prüfung `keine-echten-daten` fehl und zeigt dir die Zeile zum Kopieren. Ohne Zustimmung können wir nichts übernehmen.
 
 Für den Umgang miteinander gilt der [Verhaltenskodex](CODE_OF_CONDUCT.md).

@@ -164,4 +164,4 @@ Geplant sind Bescheidprüfung und Offenlegung.
 
 ## Lizenz
 
-[PolyForm Shield 1.0.0](LICENSE.md): Du darfst den Quellcode für eigene Zwecke nutzen und ändern, auch in der eigenen Firma. Konkurrenzprodukte sind nicht erlaubt.
+[PolyForm Shield 1.0.0](LICENSE.md): Du darfst den Quellcode für eigene Zwecke nutzen und ändern, auch in der eigenen Firma. Ein Konkurrenzprodukt darfst du daraus nicht machen. Der Projektinhaber darf das Projekt auch selbst kommerziell anbieten.
