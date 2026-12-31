@@ -6,8 +6,8 @@ import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
   ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, EIN_PROZENT, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
-  HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Vorjahr,
-  WANDLUNG_ANNAHMEN, type Wertminderung, ZINSMETHODEN, ZWECKE,
+  HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Vorjahr,
+  WANDLUNG_ANNAHMEN, type Wahlrechte, type Wertminderung, type Zahlung, ZINSMETHODEN, ZWECKE,
 } from "./format.ts";
 import { einlagenkonto, kontenplan } from "./konten.ts";
 import { abgerundet, vomHundert } from "./steuern.ts";
@@ -101,7 +101,13 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Vorjahr {
     einlagekonto: l.positiv("einlagekonto"),
     umsatz: l.positiv("umsatz"),
     arbeitnehmer: l.ganzeZahl("arbeitnehmer", 0, 100_000),
+    abgrenzungNurHandelsbilanz: l.hat("abgrenzungNurHandelsbilanz") ? l.positiv("abgrenzungNurHandelsbilanz") : 0,
   };
+  const abgegrenzt = salden.get("1600") ?? 0;
+  if (abgegrenzt > 0 && !l.hat("abgrenzungNurHandelsbilanz")) {
+    l.melde("„abgrenzungNurHandelsbilanz“ fehlt: Welcher Teil von Konto 1600 wurde steuerlich schon im Vorjahr abgezogen (§ 5 Abs. 5 Satz 2 EStG)? Wurde steuerlich genauso abgegrenzt, \"0,00\" eintragen.");
+  }
+  if (vorjahr.abgrenzungNurHandelsbilanz > abgegrenzt) l.melde("„abgrenzungNurHandelsbilanz“ ist höher als der Saldo von Konto 1600.");
   l.unbekannteFelder();
   return vorjahr;
 }
@@ -200,6 +206,22 @@ function hoechsteVorsteuer(brutto: Cent, jahr: number): Cent {
   return Math.ceil((brutto * satz) / (100 + satz)) + RUNDUNG_CENT;
 }
 
+/** „zahlungsdatum“ für eine Zahlung oder „zahlungen“ für mehrere Teile derselben Rechnung */
+function leseZahlungen(l: HoldingLeser, betrag: Cent, jahr: number): Zahlung[] {
+  let zahlungen: Zahlung[];
+  if (l.hat("zahlungen")) {
+    if (l.hat("zahlungsdatum")) l.melde("Bitte nur „zahlungsdatum“ oder nur „zahlungen“ angeben.");
+    const vorher = l.fehler.length;
+    zahlungen = l.liste("zahlungen", (z) => ({ datum: z.tagOderNull("datum"), betrag: z.groesserNull("betrag") }));
+    const gesamt = summe(zahlungen.map((z) => z.betrag));
+    if (l.fehler.length === vorher && gesamt !== betrag) {
+      l.melde(`Die „zahlungen“ ergeben zusammen ${alsText(gesamt)}, die Rechnung lautet über ${alsText(betrag)}. Ein offener Rest ist ein eigener Teil mit "datum": null.`);
+    }
+  } else zahlungen = [{ datum: l.tagOderNull("zahlungsdatum"), betrag }];
+  if (zahlungen.some((z) => z.datum !== null && jahrVon(z.datum) < jahr)) l.melde(`Die Zahlung liegt vor ${jahr}.`);
+  return zahlungen;
+}
+
 function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): HoldingVorgang {
   const art = l.auswahl("art", ARTEN);
   const datum = l.tag("datum");
@@ -230,8 +252,9 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): H
     case "verkaufskosten":
       return { ...basis, art, beteiligung: l.text("beteiligung"), betrag: l.groesserNull("betrag") };
     case "kosten": {
-      const zahlungsdatum = l.tagOderNull("zahlungsdatum");
-      if (zahlungsdatum !== null && jahrVon(zahlungsdatum) < jahr) l.melde(`Die Zahlung liegt vor ${jahr}.`);
+      const betrag = l.groesserNull("betrag");
+      const zahlungen = leseZahlungen(l, betrag, jahr);
+      const offen = zahlungen.some((z) => z.datum === null || jahrVon(z.datum) > jahr);
       let zeitraum: { von: Tag; bis: Tag } | null = null;
       if (l.hat("zeitraum")) {
         const z = l.abschnitt("zeitraum");
@@ -239,16 +262,15 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): H
         z.unbekannteFelder();
         if (zeitraum.von > zeitraum.bis) l.melde("„zeitraum“ endet vor seinem Beginn.");
         if (jahrVon(zeitraum.von) !== jahr) l.melde(`„zeitraum“ muss in ${jahr} beginnen.`);
-        if (jahrVon(zeitraum.bis) > jahr && (zahlungsdatum === null || jahrVon(zahlungsdatum) > jahr)) {
-          l.melde("Die Rechnung ist am Jahresende offen und betrifft auch das nächste Jahr. Das wird nicht unterstützt.");
+        if (jahrVon(zeitraum.bis) > jahr && offen) {
+          l.melde("Die Rechnung ist am Jahresende ganz oder teilweise offen und betrifft auch das nächste Jahr. Das wird nicht unterstützt.");
         }
       }
-      const betrag = l.groesserNull("betrag");
       const anbieter = ust.auslandsrechnungen || l.hat("anbieter") ? l.auswahl("anbieter", ANBIETER) : "inland";
       if (anbieter !== "inland" && !ust.auslandsrechnungen) l.melde("Der Anbieter sitzt im Ausland, aber umsatzsteuer.auslandsrechnungen ist false.");
       const ausland = anbieter === "inland" ? null : leseAusland(l.abschnitt("ausland"), anbieter, betrag, ust.status);
       if (ausland && ausland.leistungsdatum > `${jahr}-12-31`) {
-        if (zahlungsdatum === null || jahrVon(zahlungsdatum) > jahr) l.melde(`Die Leistung liegt nach ${jahr} und ist am Jahresende nicht bezahlt. Sie gehört in das nächste Jahr.`);
+        if (offen) l.melde(`Die Leistung liegt nach ${jahr} und ist am Jahresende nicht vollständig bezahlt. Sie gehört in das nächste Jahr.`);
         else if (zeitraum === null) l.melde(`Die Leistung reicht über ${jahr} hinaus. Bitte „zeitraum“ angeben.`);
       }
       const vorsteuer = l.hat("vorsteuer") ? l.positiv("vorsteuer") : 0;
@@ -258,10 +280,13 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): H
         if (vorsteuer > hoechsteVorsteuer(betrag, jahr)) l.melde(`${alsText(vorsteuer)} Vorsteuer passt nicht zum Betrag.`);
       }
       const leistungsdatum = vorsteuer > 0 ? l.tag("leistungsdatum") : null;
-      return { ...basis, art, kategorie: kategorie(), betrag, zahlungsdatum, zeitraum, vorsteuer, leistungsdatum, ausland };
+      return { ...basis, art, kategorie: kategorie(), betrag, zahlungen, zeitraum, vorsteuer, leistungsdatum, ausland };
+    }
+    case "abgrenzung-aufloesung": {
+      const steuerlichSchonAbgezogen = l.hat("steuerlichSchonAbgezogen") && l.antwort("steuerlichSchonAbgezogen");
+      return { ...basis, art, kategorie: kategorie(), betrag: l.groesserNull("betrag"), steuerlichSchonAbgezogen };
     }
     case "kostenerstattung":
-    case "abgrenzung-aufloesung":
       return { ...basis, art, kategorie: kategorie(), betrag: l.groesserNull("betrag") };
     case "abschlusskosten-vorjahr":
       return { ...basis, art, betrag: l.positiv("betrag"), erledigt: l.antwort("erledigt") };
@@ -401,6 +426,12 @@ export function leseHolding(json: string): Holding {
     };
     a.unbekannteFelder();
   }
+  const wahlrechte: Wahlrechte = { kleineAbgrenzung: null };
+  if (kopf.hat("wahlrechte")) {
+    const w = kopf.abschnitt("wahlrechte");
+    if (w.hat("kleineAbgrenzung")) wahlrechte.kleineAbgrenzung = w.auswahl("kleineAbgrenzung", KLEINE_ABGRENZUNG);
+    w.unbekannteFelder();
+  }
   const vorjahr = leseVorjahr(kopf.abschnitt("vorjahr"), jahr);
   const beteiligungen = kopf.liste("beteiligungen", leseBeteiligung);
   const darlehen = kopf.liste("darlehen", leseDarlehen);
@@ -413,7 +444,7 @@ export function leseHolding(json: string): Holding {
   };
   e.unbekannteFelder();
   kopf.unbekannteFelder();
-  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende };
+  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende };
   if (fehler.length === 0) pruefe(holding, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return holding;

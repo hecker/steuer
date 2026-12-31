@@ -6,6 +6,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | --- | --- |
 | `atelier-2025.json` | Designatelier, Freiberufler, Ist-Versteuerung, Voranmeldung je Quartal, ganzes Jahr |
 | `atelier-2026.json` | dasselbe Atelier, erstes Quartal 2026 |
+| `gemischt-2026.json` | Texterin mit Laptop, Handy und Handyvertrag, die auch privat genutzt werden |
 | `kleinunternehmer-2026.json` | Yogalehrerin als Kleinunternehmerin mit einem Software-Abo aus Irland |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 
@@ -29,3 +30,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 Gewinn: **14.979,34 €**
 
 Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 2025 wurde am 09.01.2026 gezahlt und zählt zu 2025.
+
+**Gemischte Nutzung 2026:** Laptop 1.200 € netto, 60 % betrieblich, in der Umsatzsteuer ganz zugeordnet. Handy 700 € netto, 40 % betrieblich, privat, anteilig zugeordnet. Handyvertrag 40 € netto, 50 % betrieblich.
+
+- **Voranmeldung 1. Quartal:** Privat am Laptop 40 % von 1.200 € = 480 €, verteilt auf 60 Monate 8 € je Monat, Februar und März 16 €. Umsatz 5.000 € + 16 € = 5.016 €, davon 19 % = 953,04 €. Vorsteuer 228,00 + 40 % von 133,00 + 50 % von 7,60 = 285,00 €. Zu zahlen: **668,04 €**.
+- **EÜR, Einnahmen:** 5.000,00 + 950,00 + 16,72 (19 % von 11 × 8 €) + 480,00 Privatanteil = 6.446,72 €.
+- **EÜR, Ausgaben:** Laptop 1.200,00, Handy 51,99 (Kosten 779,80 € × 10/60 × 40 %), Vertrag 20,00, Vorsteuer 285,00 = 1.556,99 €. Gewinn: **4.889,73 €**.

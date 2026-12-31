@@ -3,6 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Darlehen, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
 import { Journal, einlagenkonto, kontenplan } from "./konten.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Zugang, ausschuettung, dividendeSteuerfrei } from "./steuern.ts";
 import { type Umsatzsteuerfall, umsatzsteuerfall } from "./umsatzsteuer.ts";
 import { type Kapitalaenderung, tageszahl, vortag, zinsen } from "./zinsen.ts";
@@ -28,6 +29,18 @@ export interface Guthaben {
   vorausgezahlt: Cent;
 }
 
+/** Ausgabe, die auch das nächste Jahr betrifft */
+export interface Abgrenzung {
+  text: string;
+  rechnungstag: Tag;
+  /** Ganze Ausgabe, einschließlich nicht abziehbarer Umsatzsteuer */
+  ausgabeCent: Cent;
+  /** Teil für die Zeit nach dem 31.12., in der Handelsbilanz auf Konto 1600 */
+  abgegrenztCent: Cent;
+  /** true: steuerlich schon in diesem Jahr ganz abgezogen */
+  steuerlichSofort: boolean;
+}
+
 /** Was neben dem Journal für Steuern und Anhang gebraucht wird */
 export interface Merkposten {
   dividenden: Dividende[];
@@ -36,6 +49,9 @@ export interface Merkposten {
   /** Aufwand aus Bescheiden für frühere Jahre, negativ bei Erstattung */
   steuernVorjahre: Record<keyof typeof STEUERKONTEN, Cent>;
   umsatzsteuer: Umsatzsteuerfall[];
+  abgrenzungen: Abgrenzung[];
+  /** Teil von Konto 1600, der steuerlich schon abgezogen ist */
+  abgrenzungNurHandelsbilanz: Cent;
   einlagekonto: Cent;
   ausEinlagekonto: Cent;
   hinweise: string[];
@@ -104,12 +120,13 @@ export class Buchhalter {
       gewerbesteuer: vorjahr("gewerbesteuer"),
       umsatzsteuer: vorjahr("umsatzsteuer"),
     };
-    // § 27 Abs. 1 Satz 5 KStG: Eigenkapital des Vorjahres ohne Stammkapital und Einlagekonto
-    this.ausschuettbar = summe(["2010", "2015", "2020", "2030"].map((k) => this.journal.saldo(k))) - h.vorjahr.einlagekonto;
+    // § 27 Abs. 1 Satz 5 KStG: Eigenkapital der Steuerbilanz des Vorjahres ohne Stammkapital und Einlagekonto
+    this.ausschuettbar = summe(["2010", "2015", "2020", "2030"].map((k) => this.journal.saldo(k))) - h.vorjahr.abgrenzungNurHandelsbilanz - h.vorjahr.einlagekonto;
     const leer = (): Guthaben => ({ einbehalten: 0, vorausgezahlt: 0 });
     this.merk = {
       dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, hinweise: [],
       steuernVorjahre: { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 }, umsatzsteuer: [],
+      abgrenzungen: [], abgrenzungNurHandelsbilanz: h.vorjahr.abgrenzungNurHandelsbilanz,
       guthaben: { koerperschaftsteuer: leer(), solidaritaetszuschlag: leer(), gewerbesteuer: leer() },
     };
     this.bucheJahr();
@@ -175,6 +192,11 @@ export class Buchhalter {
         return j.buche(v.datum, "1500", KOSTENARTEN[v.kategorie], v.betrag, v.text);
       case "abgrenzung-aufloesung":
         if (v.betrag > j.saldo("1600")) this.brich(v, `Es sind nur noch ${alsText(j.saldo("1600"))} abgegrenzt.`);
+        if (v.steuerlichSchonAbgezogen) {
+          if (v.betrag > this.merk.abgrenzungNurHandelsbilanz) this.brich(v, `Steuerlich schon abgezogen sind nur noch ${alsText(this.merk.abgrenzungNurHandelsbilanz)} („abgrenzungNurHandelsbilanz“).`);
+          if (v.kategorie === "nicht-abziehbar") this.brich(v, "Nicht abziehbare Kosten können steuerlich nicht schon abgezogen sein.");
+          this.merk.abgrenzungNurHandelsbilanz -= v.betrag;
+        }
         return j.buche(v.datum, KOSTENARTEN[v.kategorie], "1600", v.betrag, v.text);
       case "abschlusskosten-vorjahr": {
         const verbrauch = Math.min(v.betrag, j.saldo("2110"));
@@ -255,10 +277,16 @@ export class Buchhalter {
     const u = umsatzsteuerfall(this.h, v);
     this.merk.umsatzsteuer.push(u);
     const ausRechnung = u.ausland ? 0 : u.vorsteuer;
-    const offen = v.zahlungsdatum === null || v.zahlungsdatum > this.ende;
-    const [datum, gegen, text] = offen ? [v.datum, "2200", `${v.text}, am Jahresende offen`] : [v.zahlungsdatum ?? v.datum, "1500", v.text];
-    this.journal.buche(datum, konto, gegen, v.betrag - ausRechnung, text);
-    this.journal.buche(datum, "1430", gegen, ausRechnung, `${v.text}, Vorsteuer`);
+    let bezahlt = 0;
+    v.zahlungen.forEach((z, i) => {
+      const offen = z.datum === null || z.datum > this.ende;
+      const name = v.zahlungen.length === 1 ? v.text : `${v.text}, Teil ${i + 1} von ${v.zahlungen.length}`;
+      const [datum, gegen, text] = offen ? [v.datum, "2200", `${name}, am Jahresende offen`] : [z.datum ?? v.datum, "1500", name];
+      const vorsteuer = anteil(ausRechnung, bezahlt + z.betrag, v.betrag) - anteil(ausRechnung, bezahlt, v.betrag);
+      bezahlt += z.betrag;
+      this.journal.buche(datum, konto, gegen, z.betrag - vorsteuer, text);
+      this.journal.buche(datum, "1430", gegen, vorsteuer, `${name}, Vorsteuer`);
+    });
     // Nicht abziehbare Steuer gehört zu den Kosten, abziehbare ist zugleich Forderung und Schuld.
     const steuerAlsKosten = u.ausland ? u.steuer - u.vorsteuer : 0;
     if (u.steuer !== 0) {
@@ -266,12 +294,32 @@ export class Buchhalter {
       this.journal.buche(entstanden, konto, "2410", steuerAlsKosten, `${v.text}, Umsatzsteuer nach § 13b UStG`);
       this.journal.buche(entstanden, "1430", "2410", u.vorsteuer, `${v.text}, Umsatzsteuer nach § 13b UStG`);
     }
-    if (offen) return;
     if (v.zeitraum && v.zeitraum.bis > this.ende) {
       const bis = tageszahl(v.zeitraum.bis, "30/360");
-      const spaeter = anteil(v.betrag - ausRechnung + steuerAlsKosten, bis - tageszahl(this.ende, "30/360"), bis - tageszahl(vortag(v.zeitraum.von), "30/360"));
+      const ausgabe = v.betrag - ausRechnung + steuerAlsKosten;
+      const spaeter = anteil(ausgabe, bis - tageszahl(this.ende, "30/360"), bis - tageszahl(vortag(v.zeitraum.von), "30/360"));
       this.journal.buche(this.ende, "1600", konto, spaeter, `${v.text}, Anteil ab ${this.h.jahr + 1}`);
+      this.waehleAbgrenzung(v, ausgabe, spaeter);
     }
+  }
+
+  /** Die Handelsbilanz grenzt immer ab (§ 250 Abs. 1 HGB). Steuerlich kann das bei kleinen Ausgaben unterbleiben (§ 5 Abs. 5 Satz 2 EStG). */
+  private waehleAbgrenzung(v: Vorgang<"kosten">, ausgabeCent: Cent, abgegrenztCent: Cent): void {
+    // Nicht abziehbare Kosten ändern das Einkommen in keinem Jahr.
+    if (v.kategorie === "nicht-abziehbar" || abgegrenztCent === 0) return;
+    const grenze = ladeWissen("koerperschaftsteuer", this.h.jahr).wert("kleineAbgrenzung");
+    const wahl = this.h.wahlrechte.kleineAbgrenzung;
+    const klein = ausgabeCent <= grenze;
+    if (klein && wahl === null) {
+      this.brich(v, `Die Rechnung reicht in das nächste Jahr und liegt nicht über ${alsText(grenze)}. Steuerlich besteht ein Wahlrecht (§ 5 Abs. 5 Satz 2 EStG). Bitte „wahlrechte“ ergänzen: "kleineAbgrenzung": "verteilen" (Steuer wie Handelsbilanz) oder "sofort-abziehen" (steuerlich ganz in diesem Jahr). Die Wahl gilt für alle solchen Rechnungen, auch aus Deutschland.`);
+    }
+    const steuerlichSofort = klein && wahl === "sofort-abziehen";
+    if (steuerlichSofort) this.merk.abgrenzungNurHandelsbilanz += abgegrenztCent;
+    const ohneSteuer = v.ausland?.entgelt ?? anteil(v.betrag, 100, 100 + ladeWissen("umsatzsteuer", this.h.jahr).wert("steuersatzRegel"));
+    if (!klein && wahl === "sofort-abziehen" && ohneSteuer <= grenze) {
+      this.merk.hinweise.push(`„${v.text}“ liegt nur ohne Umsatzsteuer unter ${alsText(grenze)}. Ob die Grenze dann mit oder ohne Umsatzsteuer zählt, ist amtlich nicht eindeutig. Gerechnet wird vorsichtig: Die Kosten sind auch steuerlich verteilt.`);
+    }
+    this.merk.abgrenzungen.push({ text: v.text, rechnungstag: v.datum, ausgabeCent, abgegrenztCent, steuerlichSofort });
   }
 
   private darlehenszahlung(v: Vorgang<"darlehen-auszahlung" | "darlehen-rueckzahlung" | "zinszahlung">): void {
@@ -358,6 +406,13 @@ export class Buchhalter {
 
   private bucheJahresende(): void {
     const { journal: j, ende } = this;
+    if (this.merk.abgrenzungNurHandelsbilanz > j.saldo("1600")) {
+      throw new SteuernFehler(`Steuerlich schon abgezogen sind ${alsText(this.merk.abgrenzungNurHandelsbilanz)}, abgegrenzt sind aber nur noch ${alsText(j.saldo("1600"))}. Bei „abgrenzung-aufloesung“ fehlt "steuerlichSchonAbgezogen": true.`);
+    }
+    const gleich = this.h.vorgaenge.filter((v, i, alle) => v.art === "kosten" && alle.findIndex((x) => x.art === "kosten" && x.datum === v.datum && x.text === v.text) !== i);
+    for (const text of new Set(gleich.map((v) => v.text))) {
+      this.merk.hinweise.push(`„${text}“ steht mit demselben Rechnungstag mehrfach in der Datei. Ist es eine Rechnung in mehreren Zahlungen, gehört sie in einen Vorgang mit „zahlungen“.`);
+    }
     for (const l of this.darlehen.values()) {
       if (!l.gewandelt) this.bucheZinsen(l, ende, ende);
       if (l.zinsenOffen < 0) throw new SteuernFehler(`Darlehen „${l.daten.name}“: Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet. Bitte Zinssatz, „zinsmethode“ und „letzterTagZaehlt“ mit dem Vertrag vergleichen.`);

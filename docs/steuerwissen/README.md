@@ -21,6 +21,7 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung und zur EÜR, je Steuerjahr, mit a
 - [Computer und Software 2026 sofort abschreiben: Geht das?](computer-software-abschreibung-2026.md): Für Computer, Zubehör und Software darf 2026 eine Nutzungsdauer von einem Jahr angesetzt werden. So funktioniert der volle Abzug.
 - [Wie hoch ist die GWG-Grenze 2026?](gwg-grenze-geringwertige-wirtschaftsgueter-2026.md): Bis zu welchem Preis du 2026 geringwertige Wirtschaftsgüter sofort absetzen kannst und welche Bedingungen gelten.
 - [Wie hoch ist die Homeoffice-Pauschale 2026 für Selbstständige?](homeoffice-pauschale-selbststaendige-2026.md): Tagespauschale für Arbeit zu Hause 2026, Höchstbetrag, Bedingungen und Zeile in der EÜR.
+- [Laptop oder Handy auch privat genutzt: Was kann ich 2026 absetzen?](laptop-handy-privat-und-geschaeftlich-2026.md): Gemischt genutzte Geräte und Handyvertrag bei Selbstständigen 2026. Grenzen von 10 % und 50 %, Privatanteil in der EÜR und beide Wege bei der Umsatzsteuer.
 - [Was ist die 10-Tage-Regel in der EÜR 2026?](zehn-tage-regel-euer-2026.md): Welche Zahlungen rund um den Jahreswechsel in der EÜR 2026 zum anderen Jahr zählen, mit Beispiel zur Umsatzsteuer.
 
 ## Umsatzsteuer 2025
@@ -40,6 +41,7 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung und zur EÜR, je Steuerjahr, mit a
 - [Computer und Software 2025 sofort abschreiben: Geht das?](computer-software-abschreibung-2025.md): Für Computer, Zubehör und Software darf 2025 eine Nutzungsdauer von einem Jahr angesetzt werden. So funktioniert der volle Abzug.
 - [Wie hoch ist die GWG-Grenze 2025?](gwg-grenze-geringwertige-wirtschaftsgueter-2025.md): Bis zu welchem Preis du 2025 geringwertige Wirtschaftsgüter sofort absetzen kannst und welche Bedingungen gelten.
 - [Wie hoch ist die Homeoffice-Pauschale 2025 für Selbstständige?](homeoffice-pauschale-selbststaendige-2025.md): Tagespauschale für Arbeit zu Hause 2025, Höchstbetrag, Bedingungen und Zeile in der EÜR.
+- [Laptop oder Handy auch privat genutzt: Was kann ich 2025 absetzen?](laptop-handy-privat-und-geschaeftlich-2025.md): Gemischt genutzte Geräte und Handyvertrag bei Selbstständigen 2025. Grenzen von 10 % und 50 %, Privatanteil in der EÜR und beide Wege bei der Umsatzsteuer.
 - [Was ist die 10-Tage-Regel in der EÜR 2025?](zehn-tage-regel-euer-2025.md): Welche Zahlungen rund um den Jahreswechsel in der EÜR 2025 zum anderen Jahr zählen, mit Beispiel zur Umsatzsteuer.
 
 Stimmt etwas nicht mehr? Bitte [melden oder selbst verbessern](../../CONTRIBUTING.md). Allgemeine Information, keine Steuerberatung.

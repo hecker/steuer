@@ -61,6 +61,14 @@ export function euerText(e: Euer): string {
       "", "Verzeichnis der geringwertigen Wirtschaftsgüter",
       ...tabelle(["Gekauft", "Bezeichnung", "Kosten"], e.gwgVerzeichnis.map((g) => [tagAlsText(g.anschaffung), kurz(g.text), alsText(g.anschaffungskostenCent)]), [2]),
     ]),
+    ...(e.gemischteGeraete.length === 0 ? [] : [
+      "", "Betrieblich und privat genutzte Geräte",
+      ...tabelle(
+        ["Bezeichnung", "Betrieblich", "Gehört zu", "Kosten im Jahr", "Privater Teil", "Umsatzsteuer darauf"],
+        e.gemischteGeraete.map((g) => [kurz(g.text), `${g.betrieblichProzent} %`, g.einkommensteuer === "betrieb" ? "Betrieb" : "privat", alsText(g.aufwandCent), alsText(g.privatCent), alsText(g.umsatzsteuerPrivatCent)]),
+        [1, 3, 4, 5],
+      ),
+    ]),
     ...liste("Hinweise:", e.hinweise),
     ...liste("Nicht unterstützt. Trifft etwas davon zu, stimmt dieses Ergebnis nicht:", e.nichtUnterstuetzt),
     ...SCHLUSS,

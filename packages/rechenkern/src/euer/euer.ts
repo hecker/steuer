@@ -1,4 +1,5 @@
-import { kosten, vorsteuerAbziehbar } from "../buchungen/zusammenhang.ts";
+import { abziehbareVorsteuer, abzugProzent, summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
+import { kosten } from "../buchungen/zusammenhang.ts";
 import type { Anlage, AnlageGruppe, Ausgabe, Buchhaltung, Einnahme } from "../buchungen/format.ts";
 import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -33,6 +34,19 @@ export interface GwgEintrag {
   anschaffungskostenCent: Cent;
 }
 
+/** Gerät mit betrieblicher und privater Nutzung */
+export interface GemischtEintrag {
+  id: string;
+  text: string;
+  betrieblichProzent: number;
+  einkommensteuer: "betrieb" | "privat";
+  /** Abschreibung oder Sofortabzug des Jahres, vor der Teilung */
+  aufwandCent: Cent;
+  privatCent: Cent;
+  /** Umsatzsteuer auf die Privatnutzung */
+  umsatzsteuerPrivatCent: Cent;
+}
+
 export interface Euer {
   art: "euer";
   jahr: number;
@@ -49,13 +63,15 @@ export interface Euer {
   anlageverzeichnis: Anlagegut[];
   aveuer: EuerPosition[];
   gwgVerzeichnis: GwgEintrag[];
+  gemischteGeraete: GemischtEintrag[];
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
 
 export const NICHT_UNTERSTUETZT: readonly string[] = [
   "Betriebliche Fahrzeuge: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)",
-  "Entnahme von Waren oder Leistungen für private Zwecke",
+  "Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)",
+  "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
   "Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)",
   "Verpflegungspauschalen, doppelte Haushaltsführung, Wege zur ersten Betriebsstätte",
   "Verkauf, Entnahme oder Verschrottung von Anlagegütern",
@@ -107,6 +123,29 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
 
   const anlageverzeichnis: Anlagegut[] = [];
   const gwgVerzeichnis: GwgEintrag[] = [];
+  const gemischteGeraete: GemischtEintrag[] = [];
+  let privateKosten = 0;
+
+  /** Teilt den Aufwand eines gemischt genutzten Geräts (R 4.7 Abs. 1 EStR) und erfasst die Steuer auf die Privatnutzung. */
+  const teile = (b: Anlage, aufwandCent: Cent): void => {
+    const g = b.gemischteNutzung;
+    if (!g) return;
+    const betrieblich = prozent(aufwandCent, g.betrieblichProzent);
+    const umsatzsteuerPrivatCent = prozent(summeWertabgaben(wertabgaben(firma, b, jahr)), ladeWissen("umsatzsteuer", jahr).wert("steuersatzRegel"));
+    buche("vereinnahmteUmsatzsteuer", umsatzsteuerPrivatCent, b.id);
+    if (g.einkommensteuer === "betrieb") {
+      buche("nutzungsentnahme", aufwandCent - betrieblich, b.id);
+      buche("entnahmen", aufwandCent - betrieblich + umsatzsteuerPrivatCent, b.id);
+    } else if (g.betrieblichProzent < wissen.wert("gemischteKostenMindestanteil")) {
+      hinweise.push(`„${b.id}“ wird zu weniger als ${wissen.wert("gemischteKostenMindestanteil")} % betrieblich genutzt. Es zählt nichts als Betriebsausgabe.`);
+    } else if (betrieblich !== 0) {
+      buche("uebrige", betrieblich, b.id);
+      buche("einlagen", betrieblich, b.id);
+      buche("entnahmen", umsatzsteuerPrivatCent, b.id);
+      hinweise.push(`„${b.id}“: Der betriebliche Teil der Abschreibung steht bei den übrigen Betriebsausgaben, weil die Anleitung keine eigene Zeile nennt.`);
+    }
+    gemischteGeraete.push({ id: b.id, text: b.text, betrieblichProzent: g.betrieblichProzent, einkommensteuer: g.einkommensteuer, aufwandCent, privatCent: aufwandCent - betrieblich, umsatzsteuerPrivatCent });
+  };
 
   for (const b of buchungen) {
     switch (b.art) {
@@ -123,8 +162,10 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
       }
       case "ausgabe": {
         if (!inDiesemJahr(b)) break;
-        const betrag = kosten(firma, b);
-        if (vorsteuerAbziehbar(firma, b)) buche("vorsteuer", b.steuer, b.id);
+        const betrag = kosten(firma, b, jahr);
+        const vorsteuer = abziehbareVorsteuer(firma, b);
+        buche("vorsteuer", vorsteuer, b.id);
+        if (abzugProzent(b, jahr) < 100) privateKosten += b.netto + b.steuer - betrag - vorsteuer;
         if (b.kategorie === "bewirtung") {
           const abziehbar = prozent(betrag, wissen.wert("bewirtungAbziehbar"));
           buche("bewirtung", abziehbar, b.id);
@@ -134,15 +175,20 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
       }
       case "anlage": {
         // Die Steuer folgt der Zahlung, die Abschreibung der Anschaffung (§ 4 Abs. 3 Satz 3, § 9b EStG).
-        if (vorsteuerAbziehbar(firma, b) && b.steuer !== 0 && inDiesemJahr(b)) buche("vorsteuer", b.steuer, b.id);
+        const vorsteuer = abziehbareVorsteuer(firma, b);
+        if (vorsteuer !== 0 && inDiesemJahr(b)) buche("vorsteuer", vorsteuer, b.id);
         if (jahrVon(b.leistungsdatum) > jahr) {
           hinweise.push(`„${b.id}“ wird erst ${jahrVon(b.leistungsdatum)} angeschafft. Die Abschreibung beginnt dann.`);
           break;
         }
-        const wert = kosten(firma, b);
+        const wert = kosten(firma, b, jahr);
+        if (b.gemischteNutzung?.einkommensteuer === "privat" && inDiesemJahr(b)) {
+          hinweise.push(`„${b.id}“ gehört in der Einkommensteuer dir privat. Hast du es vom Geschäftskonto bezahlt, gehören ${alsText(wert)} als „privatentnahme“ in die Datei: der Rechnungsbetrag ohne die abziehbare Vorsteuer.`);
+        }
         if (b.abschreibung === "gwg") {
           const grenze = wissen.wert("gwgGrenzeNetto");
           if (b.netto > grenze) throw new SteuernFehler(`Buchung „${b.id}“: ${alsText(b.netto)} netto liegt über der GWG-Grenze von ${alsText(grenze)}. Bitte über die Nutzungsdauer abschreiben.`);
+          teile(b, jahrVon(b.leistungsdatum) === jahr ? wert : 0);
           if (jahrVon(b.leistungsdatum) !== jahr) break;
           buche("gwg", wert, b.id);
           if (b.netto > wissen.wert("gwgVerzeichnisAb")) {
@@ -153,6 +199,8 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
         const afa = b.abschreibung === "digital-1-jahr"
           ? digitaleAfa(wert, b.leistungsdatum, jahr)
           : lineareAfa(wert, b.leistungsdatum, b.nutzungsdauerJahre ?? 0, jahr, b.buchwertVorjahr, b.id);
+        teile(b, afa.afaCent);
+        if (b.gemischteNutzung?.einkommensteuer === "privat") break;
         anlageverzeichnis.push({ id: b.id, text: b.text, gruppe: b.gruppe, anschaffung: b.leistungsdatum, anschaffungskostenCent: wert, ...afa });
         if (jahrVon(b.leistungsdatum) < jahr) buche(`${b.gruppe}Anschaffungskosten`, wert, b.id);
         buche(`${b.gruppe}BuchwertAnfang`, afa.buchwertAnfangCent, b.id);
@@ -204,7 +252,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     const z = wissen.zeile(schluessel);
     return { schluessel, formular: z.formular ?? "", kennzahl: z.kennzahl, zeile: z.zeile, text: z.text, betragCent, eingabe: alsEingabe(betragCent), buchungen: [...ids] };
   };
-  const einnahmenSchluessel = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer"]);
+  const einnahmenSchluessel = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
   const nachrichtlichSchluessel = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
   const alle = [...konten].map(([s, k]) => position(s, k.betrag, k.ids)).sort((a, b) => a.zeile - b.zeile);
   const aveuer = alle.filter((p) => p.formular === "Anlage AVEÜR");
@@ -220,6 +268,8 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   if (offen.length > 0) hinweise.push(`Noch nicht bezahlt und deshalb nicht enthalten: ${[...new Set(offen)].join(", ")}.`);
   if (gwgVerzeichnis.length > 0) hinweise.push(`GWG über ${alsText(wissen.wert("gwgVerzeichnisAb"))} netto gehören in ein Verzeichnis. Die Liste steht im Ergebnis, bitte aufbewahren.`);
   if (stand("nichtAbziehbar") !== 0) hinweise.push("Die Zeile für nicht abziehbare Ausgaben (z. B. Gewerbesteuer) wird ausgefüllt, mindert den Gewinn aber nicht.");
+  if (privateKosten !== 0) hinweise.push(`Der private Teil der gemischten laufenden Kosten beträgt ${alsText(privateKosten)} und ist nicht abgezogen. Was davon vom Geschäftskonto bezahlt wurde, gehört als „privatentnahme“ in die Datei, falls es dort noch fehlt.`);
+  if (gemischteGeraete.length > 0) hinweise.push("Begründe den betrieblichen Anteil gemischt genutzter Geräte und hebe das auf, z. B. eine Aufzeichnung über typische Wochen.");
   if (stand("entnahmen") === 0 && stand("einlagen") === 0) hinweise.push("Es sind keine Entnahmen und Einlagen gebucht. Einzelunternehmen müssen sie in der Anlage EÜR angeben.");
 
   return {
@@ -236,6 +286,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     anlageverzeichnis,
     aveuer,
     gwgVerzeichnis,
+    gemischteGeraete,
     hinweise: [...new Set(hinweise)],
     nichtUnterstuetzt: NICHT_UNTERSTUETZT,
   };

@@ -1,4 +1,4 @@
-import { type Auslandsrechnung, type Holdingabschluss, type Holdingumsatzsteuer, type Offenlegung, type Posten, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Auslandsrechnung, type Holdingabschluss, type Holdingumsatzsteuer, type Offenlegung, type Posten, type Steuerbilanz, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, tabelle } from "./ausgabe.ts";
 
 type Zeile = readonly [text: string, cent: number];
@@ -61,6 +61,23 @@ function umsatzsteuerText(u: Holdingumsatzsteuer): string[] {
   ];
 }
 
+/** Zeigt, wo die Steuer von der Handelsbilanz abweicht. Ohne kleine Abgrenzung und ohne Unterschied entfällt der Teil. */
+function steuerbilanzText(s: Steuerbilanz): string[] {
+  const unterschied = s.abgrenzungHandelsbilanzCent - s.abgrenzungSteuerbilanzCent;
+  if (s.wahl === null && unterschied === 0 && s.ergebnisCent === 0) return [];
+  const wahl = s.wahl === null ? "" : `, gewählt „${s.wahl}“`;
+  return [
+    ...rechnung(`Abgrenzung kleiner Beträge (§ 5 Abs. 5 Satz 2 EStG)${wahl}`, [], [
+      ["Abgegrenzt in der Handelsbilanz", s.abgrenzungHandelsbilanzCent],
+      ["Abgegrenzt in der Steuerbilanz", s.abgrenzungSteuerbilanzCent],
+      ["Unterschied", unterschied],
+      ["Änderung am steuerlichen Ergebnis dieses Jahres", s.ergebnisCent],
+    ]),
+    ...liste("Rechnungen, die in das nächste Jahr reichen:", s.rechnungen.map((r) =>
+      `${tagAlsText(r.rechnungstag)}, ${r.text}, ${alsText(r.ausgabeCent)}: ${alsText(r.abgegrenztCent)} für später, ${r.steuerlichSofort ? "steuerlich sofort abgezogen" : "steuerlich auch verteilt"}`)),
+  ];
+}
+
 export function holdingText(a: Holdingabschluss): string {
   const { koerperschaftsteuer: k, gewerbesteuer: g, bilanz: b, steueraufwand: s } = a;
   return [
@@ -87,6 +104,7 @@ export function holdingText(a: Holdingabschluss): string {
       ["Soli für Vorjahre", s.vorjahre.solidaritaetszuschlag],
       ["Gewerbesteuer für Vorjahre", s.vorjahre.gewerbesteuer],
     ], [["Ergebnis vor Steuern", a.ergebnisVorSteuernCent]]),
+    ...steuerbilanzText(a.steuerbilanz),
     ...rechnung("Körperschaftsteuer", [
       ["Ergebnis vor Steuern", k.ergebnisVorSteuern],
       ["Steuerfreie Dividenden (ab 10 %)", k.steuerfreieDividenden],
@@ -96,6 +114,7 @@ export function holdingText(a: Holdingabschluss): string {
       ["Verlust aus Anteilsverkäufen", k.nichtAbziehbarerVerkaufsverlust],
       ["Abschreibung auf Beteiligungen", k.nichtAbziehbareAbschreibung],
       ["Nicht abziehbare Kosten", k.nichtAbziehbareKosten],
+      ["Andere Abgrenzung als in der Handelsbilanz", k.andereAbgrenzung],
     ], [
       ["Einkommen vor Verlustabzug", k.einkommenVorVerlustabzug],
       ["Verlustabzug", k.verlustabzug],

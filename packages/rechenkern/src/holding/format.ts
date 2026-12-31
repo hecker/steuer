@@ -32,7 +32,7 @@ export const AUSSCHLUESSE = {
   anderesVermoegen: "Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.",
   wertaufholung: "Eine früher abgeschriebene Beteiligung ist wieder mehr wert.",
   ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.",
-  andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert.",
+  andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“.",
   verdeckteAusschuettung: "Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).",
 } as const;
 export type Ausschluss = keyof typeof AUSSCHLUESSE;
@@ -43,6 +43,13 @@ export const SAFE_ANNAHMEN = ["wie-forderung", "wie-anteil"] as const;
 export interface Annahmen {
   wandlung: (typeof WANDLUNG_ANNAHMEN)[number] | null;
   safe: (typeof SAFE_ANNAHMEN)[number] | null;
+}
+
+/** § 5 Abs. 5 Satz 2 EStG: kleine Ausgaben für das nächste Jahr steuerlich verteilen oder sofort abziehen. Gilt für alle gleich. */
+export const KLEINE_ABGRENZUNG = ["verteilen", "sofort-abziehen"] as const;
+
+export interface Wahlrechte {
+  kleineAbgrenzung: (typeof KLEINE_ABGRENZUNG)[number] | null;
 }
 
 export interface Gesellschaft {
@@ -98,6 +105,8 @@ export interface Vorjahr {
   feststellung: Tag | null;
   umsatz: Cent;
   arbeitnehmer: number;
+  /** Teil der Abgrenzung auf Konto 1600, der steuerlich schon früher abgezogen wurde */
+  abgrenzungNurHandelsbilanz: Cent;
 }
 
 export interface Beteiligung {
@@ -140,6 +149,12 @@ export type Kostenart = keyof typeof KOSTENARTEN;
 export const STEUERARTEN = ["koerperschaftsteuer", "solidaritaetszuschlag", "gewerbesteuer", "kapitalertragsteuer", "umsatzsteuer"] as const;
 export type Steuerart = (typeof STEUERARTEN)[number];
 
+/** Teil einer Rechnung. null: noch nicht bezahlt */
+export interface Zahlung {
+  datum: Tag | null;
+  betrag: Cent;
+}
+
 interface Basis {
   datum: Tag;
   text: string;
@@ -153,14 +168,16 @@ export type HoldingVorgang = Basis & (
   | { art: "verkaufskosten"; beteiligung: string; betrag: Cent }
   /** `datum` ist der Rechnungstag */
   | {
-    art: "kosten"; kategorie: Kostenart; betrag: Cent; zahlungsdatum: Tag | null; zeitraum: { von: Tag; bis: Tag } | null;
+    art: "kosten"; kategorie: Kostenart; betrag: Cent; zeitraum: { von: Tag; bis: Tag } | null;
+    /** Alle Teile zusammen ergeben den Betrag. */
+    zahlungen: Zahlung[];
     /** Abziehbare deutsche Vorsteuer aus der Rechnung */
     vorsteuer: Cent;
     leistungsdatum: Tag | null;
     ausland: Auslandsleistung | null;
   }
   | { art: "kostenerstattung"; kategorie: Kostenart; betrag: Cent }
-  | { art: "abgrenzung-aufloesung"; kategorie: Kostenart; betrag: Cent }
+  | { art: "abgrenzung-aufloesung"; kategorie: Kostenart; betrag: Cent; steuerlichSchonAbgezogen: boolean }
   | { art: "abschlusskosten-vorjahr"; betrag: Cent; erledigt: boolean }
   | { art: "offene-rechnung-bezahlt"; betrag: Cent }
   | { art: "darlehen-auszahlung" | "darlehen-rueckzahlung" | "zinszahlung"; darlehen: string; betrag: Cent }
@@ -185,6 +202,7 @@ export interface Holding {
   zweck: Zweckangaben;
   umsatzsteuer: HoldingUmsatzsteuer;
   annahmen: Annahmen;
+  wahlrechte: Wahlrechte;
   vorjahr: Vorjahr;
   beteiligungen: Beteiligung[];
   darlehen: Darlehen[];

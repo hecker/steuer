@@ -1,4 +1,4 @@
-import { vorsteuerAbziehbar } from "../buchungen/zusammenhang.ts";
+import { abziehbareVorsteuer, wertabgaben } from "../buchungen/gemischt.ts";
 import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einnahme, type Firma } from "../buchungen/format.ts";
 import { type Tag, frueherer, monatsende, spaeterer } from "../gemeinsam/datum.ts";
 import { type Cent, prozent } from "../gemeinsam/geld.ts";
@@ -45,8 +45,10 @@ function ausEinnahme(firma: Firma, b: Einnahme): Vorgang[] {
 }
 
 function ausEingang(firma: Firma, b: Ausgabe | Anlage): Vorgang[] {
-  const abziehbar = vorsteuerAbziehbar(firma, b);
-  const vorsteuer = (kennzahl: string, betrag: Cent, datum: Tag): Vorgang[] => (abziehbar ? [{ id: b.id, kennzahl, betrag, datum }] : []);
+  const vorsteuer = (kennzahl: string, steuer: Cent, datum: Tag): Vorgang[] => {
+    const betrag = abziehbareVorsteuer(firma, b, steuer);
+    return betrag === 0 ? [] : [{ id: b.id, kennzahl, betrag, datum }];
+  };
   const steuer = prozent(b.netto, AUSGABE_FAELLE[b.steuerfall]);
 
   switch (b.steuerfall) {
@@ -83,10 +85,12 @@ function ausEingang(firma: Firma, b: Ausgabe | Anlage): Vorgang[] {
   }
 }
 
-export function vorgaengeAusBuchungen({ firma, buchungen }: Buchhaltung): Vorgang[] {
+export function vorgaengeAusBuchungen({ jahr, firma, buchungen }: Buchhaltung): Vorgang[] {
   return buchungen.flatMap((b) => {
     if (b.art === "einnahme") return ausEinnahme(firma, b);
-    if (b.art === "ausgabe" || b.art === "anlage") return ausEingang(firma, b);
+    if (b.art === "ausgabe") return ausEingang(firma, b);
+    // Private Nutzung eines ganz zugeordneten Geräts: steuerbar wie ein Umsatz zu 19 %.
+    if (b.art === "anlage") return [...ausEingang(firma, b), ...wertabgaben(firma, b, jahr).map((w) => ({ id: b.id, kennzahl: "81", ...w }))];
     return [];
   });
 }

@@ -1,6 +1,6 @@
 import type { Ausgabe, AusgabeFall, Firma } from "../buchungen/format.ts";
 import { type Tag, jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
-import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Voranmeldung, ausVorgaengen } from "../umsatzsteuer/voranmeldung.ts";
 import { type Vorgang, vorgaengeAusBuchungen } from "../umsatzsteuer/vorgaenge.ts";
 import { leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
@@ -118,14 +118,26 @@ const kennzahlen = (vorgaenge: readonly Vorgang[], gesucht: readonly string[]): 
 const STEUER = ["47", "85"];
 const VORSTEUER = ["66", "67"];
 
+/** Anzahlungen ziehen die Umsatzsteuer für ihren Teil vor. Alles andere zählt zusammen, damit nichts doppelt rundet. */
+function teile(v: Kosten, leistung: Tag): { datum: Tag | null; von: Cent; bis: Cent }[] {
+  const jeTag = new Map<Tag | null, Cent>();
+  for (const z of v.zahlungen) {
+    const datum = z.datum !== null && z.datum < leistung ? z.datum : null;
+    jeTag.set(datum, (jeTag.get(datum) ?? 0) + z.betrag);
+  }
+  let von = 0;
+  return [...jeTag].map(([datum, betrag]) => ({ datum, von, bis: (von += betrag) }));
+}
+
 export function umsatzsteuerfall(h: Holding, v: Kosten): Umsatzsteuerfall {
   const { ausland: a } = v;
   const rechne = (steuerfall: AusgabeFall, netto: Cent, steuer: Cent, leistungsdatum: Tag, vorsteuerabzug: boolean): Vorgang[] => {
-    const ausgabe: Ausgabe = {
-      art: "ausgabe", id: `${v.text} (${tagAlsText(v.datum)})`, text: v.text, steuerfall, netto, steuer, vorsteuerabzug, leistungsdatum,
-      rechnungsdatum: v.datum, zahlungsdatum: v.zahlungsdatum, kategorie: "uebrige", empfaenger: null, zahlbetrag: null, korrektur: false, wiederkehrend: null,
-    };
-    return vorgaengeAusBuchungen({ jahr: h.jahr, firma: alsFirma(h), buchungen: [ausgabe] });
+    const buchungen = teile(v, leistungsdatum).map(({ datum, von, bis }): Ausgabe => ({
+      art: "ausgabe", id: `${v.text} (${tagAlsText(v.datum)})`, text: v.text, steuerfall, vorsteuerabzug, leistungsdatum,
+      netto: anteil(netto, bis, v.betrag) - anteil(netto, von, v.betrag), steuer: anteil(steuer, bis, v.betrag) - anteil(steuer, von, v.betrag),
+      rechnungsdatum: v.datum, zahlungsdatum: datum, kategorie: "uebrige", empfaenger: null, zahlbetrag: null, korrektur: false, wiederkehrend: null, gemischteNutzung: null,
+    }));
+    return vorgaengeAusBuchungen({ jahr: h.jahr, firma: alsFirma(h), buchungen });
   };
   if (!a) {
     const vorgaenge = v.vorsteuer === 0 ? [] : rechne("inland-19", v.betrag - v.vorsteuer, v.vorsteuer, v.leistungsdatum ?? v.datum, true);

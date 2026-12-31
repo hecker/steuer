@@ -26,6 +26,7 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 16 | 103 | Umsatzsteuerfreie, nicht steuerbare und § 13b-Betriebseinnahmen |
 | 17 | 140 | Vereinnahmte Umsatzsteuer |
 | 18 | 141 | Vom Finanzamt erstattete Umsatzsteuer |
+| 21 | 108 | Sonstige Sach-, Nutzungs- und Leistungsentnahmen |
 | 23 | 159 | Summe Betriebseinnahmen |
 | 29 | 100 | Waren, Rohstoffe und Hilfsstoffe |
 | 30 | 110 | Bezogene Fremdleistungen |
