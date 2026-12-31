@@ -62,6 +62,31 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+  kopfbereich:
+    # Der Deckel auf der Startseite dreht sich nur bei Klick, Tipp oder Taste.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@22
+          working-directory: web
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build
+      - run: pnpm test --project "${{ matrix.browser }}-*"
   # Tests unter Windows, macOS und Linux, auch mit der neuesten Node-Version. Danach ein Probelauf der Freigabe, der nur Artefakte erzeugt.
   paket:
     uses: ./.github/workflows/paket.yml
@@ -70,7 +95,7 @@ jobs:
   # Läuft immer, auch nach Fehlern und Abbrüchen. Neue Jobs hier in „needs“ eintragen, ein Test prüft das.
   alles-bestanden:
     if: ${{ always() }}
-    needs: [rechenkern, keine-echten-daten, website, paket]
+    needs: [rechenkern, keine-echten-daten, website, kopfbereich, paket]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions: {}

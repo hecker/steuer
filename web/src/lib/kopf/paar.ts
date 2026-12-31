@@ -1,7 +1,7 @@
 /*! Enthält Teile von Hairline, Copyright (c) 2026 Lucas Marques, MIT-Lizenz: /lizenzen.txt */
-/** Der Deckel lehnt am Glas, auf dem Handy allein, auf großen Schirmen mitten auf dem Tresen. Er dreht sich zur nächsten Rechnung um. */
+/** Der Deckel lehnt am Glas, auf dem Handy allein, auf großen Schirmen mitten auf dem Tresen. Er dreht sich nur bei einem bewussten Klick, Tipp oder Tastendruck um, sonst bewegt er sich nie. */
 import { Cam, clamp, proj, rad, type Camera } from '../../hairline/iso'
-import { bezier, reducedMotion, spring, stepS } from '../../hairline/motion'
+import { bezier, reducedMotion } from '../../hairline/motion'
 import { register } from '../../hairline/stage'
 import { abdruck, deckel, glas, offen, rechnung, RECHNUNGEN, schreibe, strichliste, zug, type Lage, type Schriftzug } from './raum'
 
@@ -14,19 +14,16 @@ export interface Blick {
   oy: number
   /** Höhe der Unterlage in Millimetern */
   boden: number
-  /** Folgt der Blick dem Zeiger? */
-  folgt: boolean
 }
 
 export const FELD = { b: 520, h: 590 }
-export const ALLEIN: Blick = { az: -9, k: 0.29, s: 3.2, ox: 372, oy: 530, boden: 0, folgt: true }
+export const ALLEIN: Blick = { az: -9, k: 0.29, s: 3.2, ox: 372, oy: 530, boden: 0 }
 
 const zuege = [0, 1, 2].map((n) => rechnung(n))
 const liste = zug(strichliste(27, -39))
 
-const kamera = (v: Blick, nx: number, ny: number): Camera => {
-  const f = v.folgt ? 1 : 0
-  const C = Cam(v.az + nx * 13 * f, v.k + ny * 0.07 * f, v.s)
+const kamera = (v: Blick): Camera => {
+  const C = Cam(v.az, v.k, v.s)
   C.ox = v.ox
   C.oy = v.oy
   return C
@@ -58,9 +55,9 @@ export interface Bild {
   zug: string[]
 }
 
-export function bild(v: Blick, nx = 0, ny = 0, dreh = 0, karte = 0): Bild {
-  const C = kamera(v, nx, ny), P = proj(C)
-  const eigen = anlehnen(v, dreh + nx * 0.055)
+export function bild(v: Blick, dreh = 0, karte = 0): Bild {
+  const C = kamera(v), P = proj(C)
+  const eigen = anlehnen(v, dreh)
   // Schrift steht immer auf der Seite, die man gerade sieht: hinten ist u gespiegelt
   const L: Lage = offen(P, eigen) ? eigen : (u, v, w) => eigen(-u, v, -w)
   const u = deckel(P, eigen)
@@ -93,17 +90,17 @@ export const ansage = (karte: number) =>
 const WENDE = bezier(0.6, 0, 0.12, 1)
 const NS = 'http://www.w3.org/2000/svg'
 
-export function beleben(buehne: HTMLElement, v: Blick, zeilen: HTMLElement[]) {
+const DAUER = 900
+
+export function beleben(buehne: HTMLElement, v: Blick) {
   const q = (s: string) => [...buehne.querySelectorAll<SVGPathElement>(s)]
-  const einzeln = { sil: q('[data-t=sil]'), rand: q('[data-t=rand]'), ring: q('[data-t=ring]'), liste: q('[data-t=liste]') }
-  const glasteile = (['huelle', 'bier', 'linien', 'spiegel', 'schaum', 'rand', 'kuppe', 'obenauf'] as const).map((k) => [k, q(`[data-g=${k}]`)] as const)
+  const teile = (['sil', 'rand', 'ring', 'liste'] as const).map((k) => [k, q(`[data-t=${k}]`)] as const)
   const schriftgruppe = buehne.querySelector<SVGGElement>('[data-t=zug]')!
   let striche = [...schriftgruppe.children] as SVGPathElement[]
-  const nx = spring(0, { k: 70, c: 15, eps: 0.001 }), ny = spring(0, { k: 70, c: 15, eps: 0.001 })
-  // Über dem Deckel dreht er sich ein Stück auf und verrät, dass es eine Rückseite gibt.
-  const auf = spring(0, { k: 120, c: 14, eps: 0.0005 })
-  let karte = 0, wunsch = 0, dreh = 0, wende: { von: number; t0: number; neu: boolean } | null = null
-  const DAUER = 900
+  /** halbe Umdrehungen: Vorder- oder Rückseite */
+  let dreh = 0
+  let karte = 0
+  let wende: { t0: number; neu: number } | null = null
 
   const setzeKarte = (n: number) => {
     karte = n
@@ -120,74 +117,30 @@ export function beleben(buehne: HTMLElement, v: Blick, zeilen: HTMLElement[]) {
     striche = [...schriftgruppe.children] as SVGPathElement[]
   }
 
-  // Der Build hat das erste Bild schon gezeichnet, neu gerechnet wird erst, wenn sich etwas bewegt.
-  let gezeichnet = '0 0 0 0'
-  const schleife = register(buehne, (dt, now) => {
-    const a = stepS(nx, dt), b = stepS(ny, dt), c = stepS(auf, dt)
-    if (wende) {
-      const t = reducedMotion() ? 1 : clamp((now - wende.t0) / DAUER, 0, 1)
-      dreh = wende.von + WENDE(t)
-      if (wende.neu && dreh - wende.von >= 0.5) {
-        wende.neu = false
-        setzeKarte(wunsch)
-      }
-      if (t === 1) {
-        dreh = wende.von + 1
-        wende = karte === wunsch ? null : { von: dreh, t0: now, neu: true }
-      }
-    }
-    const stand = `${nx.x} ${ny.x} ${dreh + auf.x} ${karte}`
-    if (stand === gezeichnet) return a || b || c || !!wende
-    gezeichnet = stand
-    const neu = bild(v, nx.x, ny.x, dreh + auf.x, karte)
-    for (const [k, els] of glasteile) els.forEach((e) => e.setAttribute('d', neu.glas[k]))
-    einzeln.sil.forEach((e) => e.setAttribute('d', neu.sil))
-    einzeln.rand.forEach((e) => e.setAttribute('d', neu.rand))
-    einzeln.ring.forEach((e) => e.setAttribute('d', neu.ring))
-    einzeln.liste.forEach((e) => e.setAttribute('d', neu.liste))
+  // Der Build hat das erste Bild schon gezeichnet, neu gerechnet wird nur während einer Drehung.
+  const schleife = register(buehne, (_, now) => {
+    if (!wende) return false
+    const t = reducedMotion() ? 1 : clamp((now - wende.t0) / DAUER, 0, 1)
+    const weg = WENDE(t)
+    if (weg >= 0.5 && karte !== wende.neu) setzeKarte(wende.neu)
+    const neu = bild(v, dreh + weg, karte)
+    for (const [k, els] of teile) els.forEach((e) => e.setAttribute('d', neu[k]))
     striche.forEach((e, i) => e.setAttribute('d', neu.zug[i]!))
-    return a || b || c || !!wende
+    if (t < 1) return true
+    dreh = (dreh + 1) % 2
+    wende = null
+    return false
   })
 
   const knopf = buehne.querySelector('button')!
   knopf.hidden = false
-  const zeige = (n: number) => {
-    if (n === wunsch) return
-    wunsch = n
-    knopf.setAttribute('aria-label', ansage(n))
-    if (!wende) wende = { von: dreh, t0: performance.now(), neu: true }
+  // Der Klick ist der einzige Auslöser. Während einer Drehung zählt kein weiterer, so läuft nie eine nach.
+  knopf.addEventListener('click', () => {
+    if (wende) return
+    wende = { t0: performance.now(), neu: (karte + 1) % RECHNUNGEN.length }
+    knopf.setAttribute('aria-label', ansage(wende.neu))
     schleife.wake()
-  }
-
-  const kopf = buehne.closest<HTMLElement>('.auftakt')!
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    kopf.addEventListener('pointermove', (e) => {
-      if (reducedMotion()) return
-      const r = buehne.getBoundingClientRect()
-      nx.t = clamp((e.clientX - r.left - r.width * 0.45) / (r.width * 0.9), -1, 1)
-      ny.t = clamp((e.clientY - r.top - r.height * 0.6) / (r.height * 0.8), -1, 1)
-      schleife.wake()
-    })
-    kopf.addEventListener('pointerleave', () => {
-      nx.t = ny.t = 0
-      schleife.wake()
-    })
-    // Wer unten über eine Aufgabe fährt, sieht oben ihre Rechnung.
-    zeilen.forEach((z, i) => z.addEventListener('pointerenter', () => zeige(i)))
-  } else if (!reducedMotion()) {
-    // Ohne Zeiger dreht sich der Deckel beim ersten Weiterrollen einmal um.
-    const einmal = () => {
-      if (scrollY < 90) return
-      removeEventListener('scroll', einmal)
-      if (wunsch === 0) zeige(1)
-    }
-    addEventListener('scroll', einmal, { passive: true })
-  }
-  knopf.addEventListener('click', () => zeige((wunsch + 1) % 3))
-  const lupfe = (t: number) => () => {
-    auf.t = t
-    schleife.wake()
-  }
-  knopf.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && !reducedMotion() && lupfe(0.09)())
-  knopf.addEventListener('pointerleave', lupfe(0))
+  })
+  // Gehaltenes Enter löst sonst immer neue Klicks aus.
+  knopf.addEventListener('keydown', (e) => e.repeat && e.key === 'Enter' && e.preventDefault())
 }
