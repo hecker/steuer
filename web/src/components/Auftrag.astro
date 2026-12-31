@@ -1,31 +1,96 @@
 ---
-import auftrag from '../lib/auftrag.txt?raw'
+import { adresse } from '../lib/seiten'
+import Logo from './Logo.astro'
+import { agenten } from '../lib/agenten'
+import datei from '../lib/auftrag.txt?raw'
 
-const zeilen = auftrag.trim().split('\n')
+const auftrag = datei.replaceAll('\r\n', '\n').trim()
 ---
 
-<div class="auftrag" role="group" aria-label="Auftrag für deinen KI-Agenten">
-  <div data-auftrag>{zeilen.map((z) => <p>{z}</p>)}</div>
-  <button type="button">Kopieren</button>
-  <p class="meldung" role="status"></p>
+<div class="auftrag" role="group" aria-label="KI-Agenten öffnen">
+  <p class="rechner">Klick auf deinen KI-Agenten. Er öffnet sich mit dem fertigen Prompt.</p>
+  <ul class="agenten rechner">
+    {
+      agenten.map((a) => (
+        <li>
+          <a href={a.link(auftrag)} data-agent={a.name}>
+            <Logo name={a.logo} wieder />
+            {a.name}
+            <svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4.5 10.5l4 4 7.5-8.5" /></svg>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="handy">Läuft am Rechner, mit deinem Agenten. Schick dir die Seite und öffne sie dort.</p>
+  <ul class="reihe handy" aria-label="Funktioniert mit">
+    {
+      agenten
+        .filter((a, i) => agenten.findIndex((b) => b.logo === a.logo) === i)
+        .map((a) => (
+          <li>
+            <Logo name={a.logo} wieder />
+            {a.logo === 'claude' ? 'Claude' : a.name}
+          </li>
+        ))
+    }
+  </ul>
+  <div class="knoepfe">
+    <button type="button" class="senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
+    <button type="button" class="kopieren">Prompt kopieren</button>
+    <p class="meldung" role="status"><span class="rechner">Für jeden anderen Agenten, der auf deinem Rechner Befehle ausführen darf</span></p>
+  </div>
+  <details>
+    <summary>Prompt ansehen</summary>
+    <div data-auftrag>{auftrag.split('\n').map((z) => <p>{z}</p>)}</div>
+  </details>
 </div>
 
 <script>
   const kasten = document.querySelector<HTMLElement>('.auftrag')!
-  const text = kasten.querySelector<HTMLElement>('[data-auftrag]')!, knopf = kasten.querySelector('button')!, meldung = kasten.querySelector('.meldung')!
+  const finde = <E extends HTMLElement>(wahl: string) => kasten.querySelector<E>(wahl)!
+  const text = finde('[data-auftrag]'), kopieren = finde('.kopieren'), senden = finde('.senden'), meldung = finde('.meldung')
   let zurueck = 0
-  knopf.addEventListener('click', async () => {
-    const zeilen = [...text.children].map((z) => z.textContent)
+
+  const kopiere = async () => {
     try {
-      await navigator.clipboard.writeText(zeilen.join('\n'))
-      knopf.textContent = 'Kopiert'
-      meldung.textContent = 'Jetzt in deinen KI-Agenten einfügen.'
+      await navigator.clipboard.writeText([...text.children].map((z) => z.textContent).join('\n'))
+      return true
     } catch {
-      // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
-      getSelection()!.selectAllChildren(text)
-      meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
+      return false
     }
+  }
+  const markiere = () => {
+    // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
+    finde<HTMLDetailsElement>('details').open = true
+    getSelection()!.selectAllChildren(text)
+    meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
+  }
+  const zeige = (knopf: HTMLElement) => {
     clearTimeout(zurueck)
-    zurueck = window.setTimeout(() => ((knopf.textContent = 'Kopieren'), (meldung.textContent = '')), 6000)
+    kasten.querySelector('[data-fertig]')?.removeAttribute('data-fertig')
+    knopf.dataset.fertig = ''
+    kopieren.textContent = knopf === kopieren ? 'Kopiert' : 'Prompt kopieren'
+    zurueck = window.setTimeout(() => (knopf.removeAttribute('data-fertig'), (kopieren.textContent = 'Prompt kopieren')), 6000)
+  }
+
+  kopieren.addEventListener('click', async () => {
+    if (!(await kopiere())) return markiere()
+    zeige(kopieren)
+    meldung.textContent = 'Starte deinen Agenten auf dem Rechner, füg den Prompt ein und schick ihn ab.'
   })
+
+  // Der Link öffnet den Agenten selbst. Ob das klappt, erfährt die Seite nicht, deshalb liegt der Prompt auch in der Zwischenablage.
+  for (const link of kasten.querySelectorAll<HTMLElement>('[data-agent]'))
+    link.addEventListener('click', async () => {
+      const name = link.dataset.agent, kopiert = await kopiere()
+      if (kopiert) zeige(link)
+      meldung.textContent = `Öffnet sich ${name}? Dann lies den Prompt und schick ihn ab. ${
+        kopiert ? 'Sonst füg ihn selbst ein, er ist schon kopiert.' : 'Sonst nimm „Prompt kopieren“.'
+      }`
+    })
+
+  // Teilen gibt es nicht in jedem Browser
+  if (!navigator.share) senden.hidden = true
+  senden.addEventListener('click', () => navigator.share({ title: document.title, url: senden.dataset.adresse }).catch(() => {}))
 </script>

@@ -20,6 +20,17 @@ import { feste, website } from '../lib/seiten'
 
   <FehlerhafteVersionen />
 
+  <Abschnitt titel="Ausprobieren" id="ausprobieren">
+    <Auftrag />
+    {
+      config.githubSichtbar && (
+        <p class="leise">
+          Lieber selbst? <a href={`${config.githubUrl}#von-hand-einrichten`}>Anleitung von Hand auf GitHub</a>
+        </p>
+      )
+    }
+  </Abschnitt>
+
   <Abschnitt titel="Das kannst du damit machen">
     <dl class="paare">
       <div>
@@ -38,22 +49,7 @@ import { feste, website } from '../lib/seiten'
         </dd>
       </div>
     </dl>
-  </Abschnitt>
-
-  <Abschnitt titel="Ausprobieren" id="ausprobieren">
-    <p>
-      Du brauchst einen KI-Agenten, der auf deinem Rechner Dateien lesen und Befehle ausführen darf, zum Beispiel Claude
-      Code, Grok oder Antigravity. Gib ihm diesen Auftrag:
-    </p>
-    <Auftrag />
-    {
-      config.githubSichtbar && (
-        <p class="leise">
-          Lieber selbst? <a href={`${config.githubUrl}#von-hand-einrichten`}>Anleitung von Hand auf GitHub</a>
-        </p>
-      )
-    }
-    <p>Das Beispiel gibt es auch als App, die nur auf deinem Rechner läuft:</p>
+    <p>Das Ergebnis siehst du auch in einer App, die nur auf deinem Rechner läuft:</p>
     <picture>
       <source
         media="(max-width: 40rem) and (prefers-color-scheme: dark)"
@@ -113,7 +109,7 @@ import { feste, website } from '../lib/seiten'
       <div>
         <dt>Deine Daten</dt>
         <dd>
-          Was dein KI-Agent liest, geht an dessen Anbieter, zum Beispiel Anthropic, xAI oder Google. Die Server können in
+          Was dein KI-Agent liest, geht an dessen Anbieter, zum Beispiel Anthropic, OpenAI, xAI oder Google. Die Server können in
           den USA stehen.
         </dd>
       </div>

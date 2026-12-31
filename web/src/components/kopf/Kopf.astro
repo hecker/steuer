@@ -3,6 +3,8 @@ import { ENGE, FELD as TRESEN, hoehe, MITTE } from '../../lib/kopf/feld'
 import { FORMEN, STAPEL } from '../../lib/kopf/feldbau'
 import { ALLEIN, ansage, FELD, knapp } from '../../lib/kopf/paar'
 import '../../styles/kopf.css'
+import { agenten } from '../../lib/agenten'
+import Logo from '../Logo.astro'
 import Paar from './Paar.astro'
 ---
 
@@ -12,6 +14,10 @@ import Paar from './Paar.astro'
     Für Selbstständige und kleine Firmen: Eine KI liest deine Belege, feste Regeln rechnen, und du gibst die Zahlen in
     ELSTER ab.
   </p>
+  <a class="start" href="#ausprobieren">
+    Mit deinem KI-Agenten starten
+    <span>{[...new Set(agenten.map((a) => a.logo))].map((name) => <Logo name={name} />)}</span>
+  </a>
 
   <!-- Das Stylesheet zeigt genau eine der beiden Figuren, das Skript lädt nur deren Bewegung. -->
   <div class="figur allein">

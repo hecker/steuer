@@ -10,6 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NIE_ENTHALTEN, alsText, tagAlsText, umfang } from "@steuern/rechenkern";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../packages/rechenkern/src/gemeinsam/wissen.ts";
+import { agenten } from "../web/src/lib/agenten.ts";
 import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteuer/zeitraum.ts";
 
 const VORLAGEN = "packages/rechenkern/wissen/seiten";
@@ -139,7 +140,10 @@ ${liste(NIE_ENTHALTEN)}`;
 
 /** Der Auftrag zum Kopieren für KI-Agenten. Er steht nur in dieser Datei, auch für die Startseite. */
 function auftrag(wurzel: string): string {
-  return `\`\`\`text\n${readFileSync(join(wurzel, "web/src/lib/auftrag.txt"), "utf8").replaceAll("\r\n", "\n").trim()}\n\`\`\``;
+  const text = readFileSync(join(wurzel, "web/src/lib/auftrag.txt"), "utf8").replaceAll("\r\n", "\n").trim();
+  const links = agenten.flatMap((a) => a.web ? [`[${a.name}](${a.web(text)})`] : []).join(" oder ");
+  const uebrige = agenten.filter((a) => !a.web).map((a) => a.name).join(", ");
+  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [steuern.dev](https://steuern.dev/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
 }
 
 function readme(wurzel: string): string {
@@ -190,7 +194,7 @@ Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. We
 
 ## Mit einem KI-Agenten einrichten
 
-Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Auftrag gibt ihm der Nutzer:
+Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Prompt gibt ihm der Nutzer:
 
 ${auftrag(wurzel)}
 

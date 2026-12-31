@@ -1,3 +1,13 @@
+Logos und Namen der KI-Agenten (Startseite)
+
+Claude, Codex, OpenAI, Grok Build, Cursor, Antigravity, Visual Studio Code, their
+names and logos are trademarks of their respective owners. They are shown only to
+identify the products that a link opens. They are not covered by the license of this
+project, and no rights to them are granted. steuern.dev is not affiliated with,
+sponsored by or endorsed by any of these companies.
+
+----
+
 Hairline (Figur auf der Startseite)
 https://github.com/lucasmarkes/hairline
 

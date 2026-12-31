@@ -1,11 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
+import { logos } from '../src/lib/logos'
 
 /** Heller und dunkler Modus: genug Kontrast, dieselben Rollen, sofortiges Umschalten. */
 const SEITEN = ['/', '/ratgeber', '/ratgeber/euer-selber-machen', '/fristen', '/vorlagen', '/vorlagen/rechnung-mit-umsatzsteuer', '/warum', '/impressum', '/datenschutz', '/gibt-es-nicht']
+/** Logos anderer Anbieter behalten deren Schwarz und Weiß. */
+const LOGOS = Object.values(logos).flatMap((l) => l.farben).filter((f) => f.startsWith('#'))
 const ROLLEN = ['grund', 'text', 'leise', 'linie', 'akzent', 'strich', 'strich-leise', 'kontur']
 
 /** Kleinster Kontrast von sichtbarem Text zum Hintergrund und alle benutzten Farben, die keiner Rolle gehören. */
-const messen = (rollen: string[]) => {
+const messen = ([rollen, logos]: [string[], string[]]) => {
   const zahlen = (f: string) => (f.match(/[\d.]+/g) ?? []).map(Number)
   const hell = (f: string) => {
     const [r, g, b] = zahlen(f).map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number]
@@ -17,6 +20,7 @@ const messen = (rollen: string[]) => {
   }
   const probe = document.body.appendChild(document.createElement('i'))
   const farbe = Object.fromEntries(rollen.map((r) => [r, ((probe.style.color = `var(--${r})`), getComputedStyle(probe).color)]))
+  const logofarben = new Set(logos.map((f) => ((probe.style.color = f), getComputedStyle(probe).color)))
   probe.remove()
   const erlaubt = new Set(Object.values(farbe))
   const fremd = new Set<string>()
@@ -25,7 +29,7 @@ const messen = (rollen: string[]) => {
     const s = getComputedStyle(e)
     const svg = e instanceof SVGElement
     for (const f of svg ? [s.stroke, s.fill] : [s.color, s.backgroundColor])
-      if (f.startsWith('rgb') && !/, 0\)$/.test(f) && !erlaubt.has(f) && e.tagName !== 'svg' && e.tagName !== 'g') fremd.add(`${e.tagName}.${e.getAttribute('class')} ${f}`)
+      if (f.startsWith('rgb') && !/, 0\)$/.test(f) && !erlaubt.has(f) && !(logofarben.has(f) && e.closest('.logo')) && e.tagName !== 'svg' && e.tagName !== 'g') fremd.add(`${e.tagName}.${e.getAttribute('class')} ${f}`)
     if (svg || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) || ['SCRIPT', 'STYLE'].includes(e.tagName)) continue
     let dahinter: Element | null = e
     while (dahinter && /, 0\)$/.test(getComputedStyle(dahinter).backgroundColor)) dahinter = dahinter.parentElement
@@ -46,7 +50,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.emulateMedia({ colorScheme })
     for (const pfad of SEITEN) {
       await page.goto(pfad)
-      const w = await page.evaluate(messen, ROLLEN)
+      const w = await page.evaluate(messen, [ROLLEN, LOGOS] as [string[], string[]])
       if (process.env.ZEIGEN) console.log(colorScheme, pfad, JSON.stringify(w))
       expect(w.kleinster.wert, `${pfad}: ${w.kleinster.text}`).toBeGreaterThanOrEqual(4.5)
       expect(w.fremd, `${pfad}: Farben ohne Rolle`).toEqual([])

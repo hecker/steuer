@@ -1,0 +1,16 @@
+---
+import { logos } from '../lib/logos'
+
+interface Props {
+  name: keyof typeof logos
+  /** Form von einem Logo übernehmen, das weiter oben auf der Seite steht */
+  wieder?: boolean
+}
+
+const { name, wieder } = Astro.props
+const { ausschnitt, farben, form } = logos[name]
+---
+
+<svg class="logo" viewBox={ausschnitt} style={`--hell:${farben[0]};--dunkel:${farben[1]}`} aria-hidden="true">
+  {wieder ? <use href={`#logo-${name}`} /> : <path id={`logo-${name}`} fill-rule="evenodd" d={form} />}
+</svg>
