@@ -206,3 +206,17 @@ test("Anlagegut mit zwei Wechseln: Kosten mit Umsatzsteuer", () => {
   assert.equal(ustva("2026-Q1", { ...IST, ...NEU }, [gut]).vorauszahlungCent, 0);
   bricht(() => ustva("2026-Q1", IST, [gut]), /Warst du an dem Tag Kleinunternehmer/);
 });
+
+test("Als Kleinunternehmer bezahlt, nach dem Wechsel geliefert und berechnet: 0 € Vorsteuer, aber nicht mehr still", () => {
+  const offen = /Als Kleinunternehmer bezahlt, Rechnung und Lieferung erst nach dem Wechsel: „b1“\. 190,00 € Umsatzsteuer sind nicht abgezogen.*nicht eindeutig geregelt.*Finanzamt/;
+  const neu = { ...IST, ...NEU };
+  const b = voraus("1000,00", "190,00");
+  assert.equal(ustva("2026-Q1", neu, [b]).vorauszahlungCent, 0);
+  assert.match(hinweise(2026, neu, [b]), offen);
+  // Rechnung vor dem Wechsel: 15.3 Abs. 2 gilt eindeutig. Nie gewechselt: Die 190 € sind abgezogen. Kleinunternehmer: kein Abzug.
+  assert.doesNotMatch(hinweise(2026, neu, [{ ...b, rechnungsdatum: "2025-12-05" }]), /nicht eindeutig geregelt/);
+  assert.equal(hinweise(2026, { ...IST, ...NIE }, [b]), "");
+  assert.equal(hinweise(2026, { ...KLEIN, ...NIE }, [b]), "");
+  // Erst nach dem Wechsel bezahlt: abziehbar, nichts offen.
+  assert.equal(hinweise(2026, neu, [{ ...b, zahlungsdatum: "2026-01-10" }]), "");
+});

@@ -1,6 +1,6 @@
 import { alsEinnahme, entnahmesteuer } from "../buchungen/abgang.ts";
 import { abziehbareVorsteuer, wertabgaben } from "../buchungen/gemischt.ts";
-import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einnahme, type Firma } from "../buchungen/format.ts";
+import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einnahme, type Firma, VORSCHRIFTEN } from "../buchungen/format.ts";
 import { type Tag, frueherer, monatsende, spaeterer } from "../gemeinsam/datum.ts";
 import { type Cent, prozent } from "../gemeinsam/geld.ts";
 
@@ -19,6 +19,8 @@ export interface Vorgang {
   oder?: Tag | null;
   /** Nur wenn das Geld laut Buchung vor der Änderung zurückfloss: der Tag der Änderung. Das passt nicht zusammen. */
   aenderung?: Tag;
+  /** Zeile der Jahreserklärung (Schlüssel im Wissen), wenn die Kennzahl allein sie nicht festlegt */
+  jahreszeile?: string;
 }
 
 type Tage = Pick<Vorgang, "datum" | "oder" | "aenderung">;
@@ -55,21 +57,31 @@ function leistungOderVorauszahlung(b: { leistungsdatum: Tag; zahlungsdatum: Tag 
   return b.zahlungsdatum ? frueherer(b.leistungsdatum, b.zahlungsdatum) : b.leistungsdatum;
 }
 
-type Umsatz = Pick<Einnahme, "id" | "netto" | "steuerfall" | "rechnungsdatum" | "leistungsdatum" | "zahlungsdatum" | "korrektur" | "rechnungBezahlt">;
+type Umsatz = Pick<Einnahme, "id" | "netto" | "steuerfall" | "rechnungsdatum" | "leistungsdatum" | "zahlungsdatum" | "korrektur" | "rechnungBezahlt" | "vorschrift" | "hilfsumsatz">;
+
+/** Zeile der Jahreserklärung für einen steuerfreien Umsatz. undefined: „vorschrift“ oder „hilfsumsatz“ fehlt. */
+function steuerfreieZeile(b: Umsatz): string | undefined {
+  if (b.steuerfall !== "steuerfrei-mit-vorsteuer" && b.steuerfall !== "steuerfrei-ohne-vorsteuer") return undefined;
+  const zeile = VORSCHRIFTEN[b.steuerfall][b.vorschrift ?? ""];
+  if (zeile !== "hilfsumsatz") return zeile;
+  return { true: "steuerfreiNichtGesamtumsatz", false: "steuerfreiGesamtumsatz" }[String(b.hilfsumsatz)];
+}
 
 function ausEinnahme(firma: Firma, b: Umsatz): Vorgang[] {
   // Kleinunternehmer haben steuerpflichtige Umsätze nur aus der Zeit davor. Fällig sind sie höchstens noch bei Zahlung (UStAE 19.7).
   const nachZahlung = firma.umsatzsteuer !== "soll" && (b.steuerfall === "regel-19" || b.steuerfall === "regel-7");
-  const eintrag = (kennzahl: string, datum: Tag | null): Vorgang[] => [{ id: b.id, kennzahl, betrag: b.netto, ...(b.korrektur && (!nachZahlung || b.rechnungBezahlt) ? korrekturtag(b) : { datum }) }];
+  const eintrag = (kennzahl: string, datum: Tag | null, jahreszeile?: string): Vorgang[] => [{
+    id: b.id, kennzahl, betrag: b.netto, ...(b.korrektur && (!nachZahlung || b.rechnungBezahlt) ? korrekturtag(b) : { datum }), ...(jahreszeile === undefined ? {} : { jahreszeile }),
+  }];
   const entstehung = nachZahlung ? b.zahlungsdatum : leistungOderVorauszahlung(b);
   switch (b.steuerfall) {
-    case "regel-19": return eintrag("81", entstehung);
-    case "regel-7": return eintrag("86", entstehung);
+    case "regel-19": return eintrag("81", entstehung, "umsatz19");
+    case "regel-7": return eintrag("86", entstehung, "umsatz7");
     // Ohne deutsche Steuer zählt laut Anleitung zum Vordruck der Zeitraum der Leistung, nicht der Zahlung.
     case "eu-lieferung": return eintrag("41", rechnungSpaetestensFolgemonat(b));
-    case "steuerfrei-mit-vorsteuer": return eintrag("43", b.leistungsdatum);
-    case "steuerfrei-ohne-vorsteuer":
-    case "kleinunternehmer": return eintrag("48", b.leistungsdatum);
+    case "steuerfrei-mit-vorsteuer": return eintrag("43", b.leistungsdatum, steuerfreieZeile(b));
+    case "steuerfrei-ohne-vorsteuer": return eintrag("48", b.leistungsdatum, steuerfreieZeile(b));
+    case "kleinunternehmer": return eintrag("48", b.leistungsdatum, "kleinunternehmer");
     case "13b-kunde-schuldet": return eintrag("60", b.leistungsdatum);
     case "eu-leistung": return eintrag("21", b.leistungsdatum);
     case "ausland": return eintrag("45", b.leistungsdatum);
@@ -123,7 +135,9 @@ function ausEingang(firma: Firma, b: Ausgabe | Anlage): Vorgang[] {
 function ausAbgang(firma: Firma, b: Anlage): Vorgang[] {
   if (b.abgang?.art === "verkauf") return ausEinnahme(firma, alsEinnahme(b, b.abgang));
   const e = entnahmesteuer(firma, b);
-  return e && b.abgang && e.grundlage !== 0 ? [{ id: b.id, kennzahl: e.satz === AUSGABE_FAELLE["inland-7"] ? "86" : "81", betrag: e.grundlage, datum: b.abgang.datum }] : [];
+  if (!e || !b.abgang || e.grundlage === 0) return [];
+  const ermaessigt = e.satz === AUSGABE_FAELLE["inland-7"];
+  return [{ id: b.id, kennzahl: ermaessigt ? "86" : "81", betrag: e.grundlage, datum: b.abgang.datum, jahreszeile: ermaessigt ? "entnahme7" : "entnahme19" }];
 }
 
 export function vorgaengeAusBuchungen({ jahr, firma, buchungen }: Buchhaltung): Vorgang[] {
@@ -131,7 +145,7 @@ export function vorgaengeAusBuchungen({ jahr, firma, buchungen }: Buchhaltung): 
     if (b.art === "einnahme") return ausEinnahme(firma, b);
     if (b.art === "ausgabe") return ausEingang(firma, b);
     // Private Nutzung eines ganz zugeordneten Geräts: steuerbar wie ein Umsatz zu 19 %.
-    if (b.art === "anlage") return [...ausEingang(firma, b), ...wertabgaben(firma, b, jahr).map((w) => ({ id: b.id, kennzahl: "81", ...w })), ...ausAbgang(firma, b)];
+    if (b.art === "anlage") return [...ausEingang(firma, b), ...wertabgaben(firma, b, jahr).map((w) => ({ id: b.id, kennzahl: "81", jahreszeile: "wertabgabe19", ...w })), ...ausAbgang(firma, b)];
     return [];
   });
 }

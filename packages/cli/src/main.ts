@@ -1,11 +1,11 @@
 import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
-  SteuernFehler, berechneAnteilstausch, berechneEuer, berechneHolding, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  SteuernFehler, berechneAnteilstausch, berechneEuer, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
   bestimmeVoranmeldungspflicht, leseBetrag, leseBuchhaltung, leseHolding, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
 } from "@steuern/rechenkern";
 import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
-import { euerText, fristenText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
+import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { holdingText } from "./ausgabe-holding.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
@@ -20,6 +20,7 @@ const HILFE = `Aufruf:
   pnpm steuern fristen <datei> [--json]
   pnpm steuern sondervorauszahlung <datei> [--json]
   pnpm steuern zm      <datei> --zeitraum 2026-Q1 [--json]
+  pnpm steuern ust-jahr <datei> [--json]
   pnpm steuern euer    <datei> [--json]
   pnpm steuern holding <datei> [--json | --saldenliste]
   pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
@@ -31,6 +32,7 @@ Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
 fristen: Meldung je Monat oder Quartal, mit allen Abgabetagen des Jahres.
 sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
 zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Frist.
+ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
 --auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
 --schreiben: Vorlage für den jährlichen Nachweis an das Finanzamt.
@@ -130,7 +132,7 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "euer", "holding", "anteilstausch", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "anteilstausch", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
@@ -169,6 +171,13 @@ function starte(args: string[]): string {
     if (heute() <= (zm.meldungen.at(-1)?.bis ?? zm.zeitraum.bis)) hinweise.unshift(VORLAEUFIG);
     zm.hinweise.unshift(...hinweise);
     return values.json ? alsJson(zm) : zmText(zm) + FUSS;
+  }
+
+  if (befehl === "ust-jahr") {
+    const ergebnis = berechneJahreserklaerung(buchhaltung);
+    if (heute() <= `${ergebnis.jahr}-12-31` && !(buchhaltung.firma.ende && buchhaltung.firma.ende < heute())) hinweise.unshift(VORLAEUFIG);
+    ergebnis.hinweise.unshift(...hinweise);
+    return values.json ? alsJson(ergebnis) : jahreserklaerungText(ergebnis) + FUSS;
   }
 
   const ergebnis = befehl === "ustva" ? berechneVoranmeldung(buchhaltung, values.zeitraum ?? "") : berechneEuer(buchhaltung);

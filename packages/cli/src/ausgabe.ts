@@ -1,5 +1,5 @@
 import {
-  type AbgangArt, type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
+  type AbgangArt, type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Umsatzsteuerjahreserklaerung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
   alsText, tagAlsText, umfang,
 } from "@steuern/rechenkern";
 
@@ -52,7 +52,7 @@ export function voranmeldungText(v: Voranmeldung): string {
   ].join("\n");
 }
 
-const mitGrund = (f: Frist): string => `${tagAlsText(f.faellig)}${f.verschobenWegen ? ` (${tagAlsText(f.gesetzlich)}: ${f.verschobenWegen})` : ""}`;
+const mitGrund = (f: Omit<Frist, "dauerfristverlaengerung">): string => `${tagAlsText(f.faellig)}${f.verschobenWegen ? ` (${tagAlsText(f.gesetzlich)}: ${f.verschobenWegen})` : ""}`;
 
 export function fristenText(p: Voranmeldungspflicht): string {
   const was = { monat: "Meldung jeden Monat", quartal: "Meldung jedes Quartal", keine: "Keine laufenden Voranmeldungen" }[p.rhythmus];
@@ -122,6 +122,40 @@ export function zmText(z: ZusammenfassendeMeldung): string {
 }
 
 const ABGANG: Readonly<Record<AbgangArt, string>> = { verkauf: "Verkauf", entnahme: "Entnahme", verschrottung: "Verschrottung", verlust: "Verlust" };
+
+export function jahreserklaerungText(e: Umsatzsteuerjahreserklaerung): string {
+  const { vorauszahlungssoll: soll, aufteilung } = e;
+  return [
+    `Umsatzsteuer-Jahreserklärung ${e.jahr}: ${e.firma}`,
+    "",
+    e.abgabe.grund,
+    ...(e.frist ? [`Abgabe bis: ${mitGrund(e.frist)}`] : []),
+    ...(e.zahlung ? [`Zahlung bis: ${mitGrund(e.zahlung)}`] : []),
+    ...(!e.abgabe.noetig ? [] : [
+      "",
+      ...tabelle(["Zeile", "Kz", "Bezeichnung", "Eintragen", "Steuer daraus"], [
+        ...e.angaben.map((a) => [String(a.zeile), a.kennzahl, kurz(a.text), a.eingabe, ""]),
+        ...e.positionen.map((p) => [String(p.zeile), p.kennzahl, `${kurz(p.text)}${p.vorschriften.length > 0 ? `: ${p.vorschriften.join(", ")}` : ""}`, p.eingabe, p.steuerCent === null ? "" : alsText(p.steuerCent)]),
+      ], [0, 1, 3, 4]),
+      "", "Berechnung",
+      ...tabelle(["Zeile", "Kz", "Bezeichnung", "Betrag"], e.berechnung.map((z) => [String(z.zeile), z.kennzahl, kurz(z.text), alsText(z.betragCent)]), [0, 1, 3]),
+      "",
+      soll.herkunft === "festsetzung"
+        ? `Vorauszahlungssoll: ${alsText(soll.summeCent)}, vom Finanzamt für das Jahr festgesetzt.`
+        : `Vorauszahlungssoll: Voranmeldungen ${alsText(soll.voranmeldungenCent)} + Sondervorauszahlung ${alsText(soll.sondervorauszahlungCent)} = ${alsText(soll.summeCent)}. Es zählt das Gemeldete, nicht das Gezahlte.`,
+    ]),
+    ...(e.vergleich.length === 0 ? [] : [
+      "", "Vergleich mit den Voranmeldungen",
+      ...tabelle(["Zeitraum", "Gemeldet", "Nach den Buchungen", "Unterschied", "Verglichen"], e.vergleich.map((p) => [p.zeitraum.bezeichnung, p.gemeldetCent === null ? "nichts" : alsText(p.gemeldetCent), alsText(p.berechnetCent), alsText(p.abweichungCent), p.gemeldetCent === null ? "" : p.kennzahlen ? "jede Kennzahl" : "nur Kennzahl 83"]), [1, 2, 3]),
+    ]),
+    ...liste("Woher der Rest kommt:", e.erklaerung),
+    ...(aufteilung ? [`Zusammen: Runden ${alsText(aufteilung.rundungCent)}, Abweichungen ${alsText(aufteilung.abweichungenCent)}, ohne Meldung ${alsText(aufteilung.ohneMeldungCent)} = ${alsText(e.restCent)}.`] : []),
+    ...liste("Hinweise:", e.hinweise),
+    ...nichtUnterstuetzt(e.nichtUnterstuetzt),
+    ...SCHLUSS,
+    "",
+  ].join("\n");
+}
 
 export function euerText(e: Euer): string {
   const block = (titel: string, positionen: readonly EuerPosition[]): string[] =>

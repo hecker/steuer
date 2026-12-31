@@ -11,6 +11,7 @@ export { type ZmAbgleich, type ZmArt, type ZmMeldung, type ZmZeile, type Zusamme
 export * from "./ueberblick/ueberblick.ts";
 export { type EinnahmenAusgaben, type Verlauf, bisMonat, monatsverlauf } from "./ueberblick/verlauf.ts";
 export { type Fristzeile, type Voranmeldungspflicht, bestimmeVoranmeldungspflicht } from "./umsatzsteuer/pflicht.ts";
+export * from "./umsatzsteuer/jahreserklaerung.ts";
 export { type Sondervorauszahlung, type SondervorauszahlungPosition, berechneSondervorauszahlung } from "./umsatzsteuer/sondervorauszahlung.ts";
 export { type AbgangEintrag, type Anlagegut, type Euer, type EuerPosition, type GemischtEintrag, type GwgEintrag, berechneEuer } from "./euer/euer.ts";
 export { type Umfang, NIE_ENTHALTEN, umfang } from "./umfang.ts";

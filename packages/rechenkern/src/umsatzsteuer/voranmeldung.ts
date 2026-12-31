@@ -8,7 +8,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "./meldeangaben.ts";
 import { type Vorgang, frageNachRueckzahlung, frageNachZahlung, vorgaengeAusBuchungen } from "./vorgaenge.ts";
 import { pruefeWechsel } from "./wechsel.ts";
-import { type Frist, type Zeitraum, abgabefrist, gleicherZeitraum, leseZeitraum } from "./zeitraum.ts";
+import { type Frist, type Zeitraum, abgabefrist, gleicherZeitraum, istAbzugszeitraum, istVerlaengert, leseZeitraum } from "./zeitraum.ts";
 
 /** Kennzahlen in Reihenfolge des Vordrucks. "grundlage" wird in vollen Euro eingetragen, "steuer" mit Cent. */
 const GRUNDLAGEN = ["81", "86", "41", "43", "48", "89", "93", "46", "84", "60", "21", "45"];
@@ -17,6 +17,8 @@ const STEUER_AUF_GRUNDLAGE: Readonly<Record<string, "steuersatzRegel" | "steuers
 };
 const EIGENE_STEUERFELDER = ["47", "85"];
 const VORSTEUER = ["66", "61", "67"];
+/** Kennzahlen, die das Programm aus Buchungen rechnet */
+export const BERECHNETE_KENNZAHLEN: ReadonlySet<string> = new Set([...GRUNDLAGEN, ...EIGENE_STEUERFELDER, ...VORSTEUER]);
 
 /** Was eine Buchung zu einer Kennzahl oder Zeile beiträgt */
 export interface Anteil {
@@ -74,6 +76,9 @@ export const USTVA_NICHT_UNTERSTUETZT: readonly string[] = [
   "Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt",
 ];
 
+/** Unternehmer bleibst du, bis alles abgewickelt ist (UStAE Abschnitt 2.6 Abs. 6). */
+export const NACH_ENDE = "Die Tätigkeit endet erst, wenn alles abgewickelt ist, auch späte Verkäufe und Zahlungen. Bitte „ende“ oder das Datum prüfen. Läuft noch die Versteuerung der privaten Nutzung eines Geräts, ist es beim Ende verkauft oder entnommen. Das wird nicht unterstützt.";
+
 export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: string): Voranmeldung {
   const zeitraum = leseZeitraum(zeitraumText);
   if (zeitraum.jahr !== buchhaltung.jahr) {
@@ -85,12 +90,14 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   if (offen.length > 0 && (buchhaltung.firma.voranmeldung === "befreit" || buchhaltung.umsatzsteuerangaben?.sonderfall === "organschaft")) throw new SteuernFehler(offen);
   pruefeWechsel(buchhaltung, zeitraum);
   const vorgaenge = vorgaengeAusBuchungen(buchhaltung);
-  pruefeAlteVorgaenge(buchhaltung, zeitraum, vorgaenge);
+  pruefeAlteVorgaenge(buchhaltung, zeitraum, vorgaenge, "Diese Voranmeldung");
   const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaenge);
   const beginn = buchhaltung.firma.gruendung;
-  if (beginn !== null && zeitraum.bis < beginn) {
-    const text = `${zeitraum.bezeichnung} liegt vor dem Beginn der Tätigkeit am ${tagAlsText(beginn)}.`;
-    if (ergebnis.positionen.length > 1) throw new SteuernFehler(`${text} Es gibt aber Buchungen dafür: ${[...new Set(ergebnis.positionen.flatMap((x) => x.buchungen))].map((id) => `„${id}“`).join(", ")}. Vorbereitungen zählen schon als Beginn. Bitte „gruendung“ oder das Datum prüfen.`);
+  const ende = buchhaltung.firma.ende ?? null;
+  if ((beginn !== null && zeitraum.bis < beginn) || (ende !== null && zeitraum.von > ende)) {
+    const davor = beginn !== null && zeitraum.bis < beginn;
+    const text = `${zeitraum.bezeichnung} liegt ${davor ? `vor dem Beginn der Tätigkeit am ${tagAlsText(beginn)}` : `nach dem Ende der Tätigkeit am ${tagAlsText(ende ?? "")}`}.`;
+    if (ergebnis.positionen.length > 1) throw new SteuernFehler(`${text} Es gibt aber Buchungen dafür: ${[...new Set(ergebnis.positionen.flatMap((x) => x.buchungen))].map((id) => `„${id}“`).join(", ")}. ${davor ? "Vorbereitungen zählen schon als Beginn. Bitte „gruendung“ oder das Datum prüfen." : NACH_ENDE}`);
     Object.assign(ergebnis, {
       abgabe: { noetig: false, grund: `${text} Dafür gibst du keine Voranmeldung ab, außer das Finanzamt fordert dazu auf.` }, frist: null, nullmeldung: false,
     } satisfies Partial<Voranmeldung>);
@@ -111,7 +118,7 @@ const EU_ERWERB = ["89", "93"];
 const BEI_KLEINUNTERNEHMERN: ReadonlySet<string> = new Set(["48", "46", "47", "84", "85"]);
 
 /** Umsätze und Vorsteuer aus der Zeit vor der Kleinunternehmerregelung können noch zu melden sein. Das rechnet das Programm nicht. */
-function pruefeAlteVorgaenge({ firma, buchungen }: Buchhaltung, zeitraum: Zeitraum, vorgaenge: readonly Vorgang[]): void {
+export function pruefeAlteVorgaenge({ firma, buchungen }: Buchhaltung, zeitraum: Pick<Zeitraum, "von" | "bis" | "bezeichnung">, vorgaenge: readonly Vorgang[], was: string): void {
   if (firma.umsatzsteuer !== "kleinunternehmer") return;
   const alt = vorgaenge.filter((v) => [v.datum, v.oder].some((t) => t && t >= zeitraum.von && t <= zeitraum.bis) && !BEI_KLEINUNTERNEHMERN.has(v.kennzahl));
   const ids = (welche: (v: Vorgang) => boolean): string => [...new Set(alt.filter(welche).map((v) => `„${v.id}“`))].join(", ");
@@ -121,9 +128,9 @@ function pruefeAlteVorgaenge({ firma, buchungen }: Buchhaltung, zeitraum: Zeitra
   const kaeufe = ids((v) => ausKauf(v) && !korrekturen.has(v.id));
   const gutschriften = ids((v) => ausKauf(v) && korrekturen.has(v.id));
   const meldungen = [
-    ...(umsaetze ? [`Umsatz vor der Kleinunternehmerregelung, bezahlt ${zeitraum.bezeichnung}: ${umsaetze}. Hast du damals nach Zahlungseingang versteuert (Ist-Versteuerung), ist die Umsatzsteuer jetzt zu melden. Bei Soll-Versteuerung war sie schon beim Verkauf fällig. Diese Voranmeldung wird nicht unterstützt.`] : []),
-    ...(kaeufe ? [`Kauf vor der Kleinunternehmerregelung, Rechnung erst ${zeitraum.bezeichnung}: ${kaeufe}. Die Vorsteuer daraus ist noch abziehbar, und bei Waren aus dem EU-Ausland ist die Erwerbsteuer zu melden (UStAE Abschnitt 15.1 Abs. 5 und 6). Diese Voranmeldung wird nicht unterstützt.`] : []),
-    ...(gutschriften ? [`Gutschrift in ${zeitraum.bezeichnung} zu einem Kauf vor der Kleinunternehmerregelung: ${gutschriften}. Die Vorsteuer, die du damals abgezogen hast, geht zu diesem Teil an das Finanzamt zurück (§ 17 Abs. 1 UStG, UStAE Abschnitt 19.7 Abs. 8). Diese Voranmeldung wird nicht unterstützt.`] : []),
+    ...(umsaetze ? [`Umsatz vor der Kleinunternehmerregelung, bezahlt ${zeitraum.bezeichnung}: ${umsaetze}. Hast du damals nach Zahlungseingang versteuert (Ist-Versteuerung), ist die Umsatzsteuer jetzt zu melden. Bei Soll-Versteuerung war sie schon beim Verkauf fällig. ${was} wird nicht unterstützt.`] : []),
+    ...(kaeufe ? [`Kauf vor der Kleinunternehmerregelung, Rechnung erst ${zeitraum.bezeichnung}: ${kaeufe}. Die Vorsteuer daraus ist noch abziehbar, und bei Waren aus dem EU-Ausland ist die Erwerbsteuer zu melden (UStAE Abschnitt 15.1 Abs. 5 und 6). ${was} wird nicht unterstützt.`] : []),
+    ...(gutschriften ? [`Gutschrift in ${zeitraum.bezeichnung} zu einem Kauf vor der Kleinunternehmerregelung: ${gutschriften}. Die Vorsteuer, die du damals abgezogen hast, geht zu diesem Teil an das Finanzamt zurück (§ 17 Abs. 1 UStG, UStAE Abschnitt 19.7 Abs. 8). ${was} wird nicht unterstützt.`] : []),
   ];
   if (meldungen.length > 0) throw new SteuernFehler(meldungen);
 }
@@ -132,7 +139,7 @@ function pruefeAlteVorgaenge({ firma, buchungen }: Buchhaltung, zeitraum: Zeitra
 export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: readonly Vorgang[]): Voranmeldung {
   const wissen = ladeWissen("umsatzsteuer", zeitraum.jahr);
   if (firma.voranmeldung === "befreit") {
-    throw new SteuernFehler("Laut Buchungsdatei ist die Firma von Voranmeldungen befreit. Dann ist nur die Jahreserklärung abzugeben, sie wird nicht unterstützt.");
+    throw new SteuernFehler("Laut Buchungsdatei ist die Firma von Voranmeldungen befreit. Dann ist nur die Jahreserklärung abzugeben. Sie rechnet „pnpm steuern ust-jahr“.");
   }
   if (firma.voranmeldung !== zeitraum.rhythmus) {
     throw new SteuernFehler(`Die Firma meldet laut Buchungsdatei je ${firma.voranmeldung === "monat" ? "Monat" : "Quartal"}. „${zeitraum.schluessel}“ passt nicht dazu.`);
@@ -183,9 +190,9 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
   const vorsteuerCent = summe(abzuege);
   let vorauszahlungCent = umsatzsteuerCent - vorsteuerCent;
 
-  if (firma.dauerfristverlaengerung && zeitraum.rhythmus === "monat" && zeitraum.schluessel.endsWith("-12")) {
+  if (firma.dauerfristverlaengerung && zeitraum.rhythmus === "monat" && istAbzugszeitraum(zeitraum, firma)) {
     if (firma.sondervorauszahlung === null) {
-      throw new SteuernFehler("firma: Für Dezember fehlt „sondervorauszahlung“ (festgesetzter Betrag, notfalls \"0,00\"). Sie wird im Dezember abgezogen.");
+      throw new SteuernFehler(zeitraum.schluessel.endsWith("-12") ? "firma: Für Dezember fehlt „sondervorauszahlung“ (festgesetzter Betrag, notfalls \"0,00\"). Sie wird im Dezember abgezogen." : `firma: Für ${zeitraum.bezeichnung} fehlt „sondervorauszahlung“ (festgesetzter Betrag, notfalls "0,00"). Endet die Tätigkeit oder die Dauerfristverlängerung im Jahr, wird sie im letzten Monat davon abgezogen.`);
     }
     if (firma.sondervorauszahlung > 0) {
       vorauszahlungCent -= firma.sondervorauszahlung;
@@ -210,7 +217,7 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
     firma: firma.name,
     zeitraum,
     abgabe,
-    frist: abgabe.noetig ? abgabefrist(zeitraum.bis, firma.dauerfristverlaengerung, wissen) : null,
+    frist: abgabe.noetig ? abgabefrist(zeitraum.bis, istVerlaengert(firma, zeitraum.bis), wissen) : null,
     positionen,
     umsatzsteuerCent,
     vorsteuerCent,

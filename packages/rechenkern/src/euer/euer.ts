@@ -311,7 +311,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
         break;
       }
       case "umsatzsteuer": {
-        const z = jahrDerUmsatzsteuer(b, firma.dauerfristverlaengerung, tage);
+        const z = jahrDerUmsatzsteuer(b, firma, tage);
         if (z.hinweis) hinweise.push(z.hinweis);
         if (z.jahr === jahr) buche(b.richtung === "gezahlt" ? "gezahlteUmsatzsteuer" : "erstatteteUmsatzsteuer", b.betrag, b.id);
         break;
@@ -362,6 +362,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   const summeA = summe(ausgaben.map((p) => p.betragCent));
   const gewinnCent = summeE - summeA;
 
+  if (firma.ende && jahrVon(firma.ende) === jahr) hinweise.push(`Die Tätigkeit endet am ${tagAlsText(firma.ende)}. Gewinn oder Verlust aus der Aufgabe oder dem Verkauf des Betriebs rechnet das Programm nicht, auch nicht für Geräte, die du behältst.`);
   if (offen.length > 0) hinweise.push(`Noch nicht bezahlt und deshalb nicht enthalten: ${[...new Set(offen)].join(", ")}.`);
   if (gwgVerzeichnis.length > 0) hinweise.push(`GWG über ${alsText(wissen.wert("gwgVerzeichnisAb"))} netto gehören in ein Verzeichnis. Die Liste steht im Ergebnis, bitte aufbewahren.`);
   if (stand("nichtAbziehbar") !== 0) hinweise.push("Die Zeile für nicht abziehbare Ausgaben (z. B. Gewerbesteuer) wird ausgefüllt, mindert den Gewinn aber nicht.");

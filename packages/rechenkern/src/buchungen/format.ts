@@ -18,8 +18,12 @@ export interface Firma {
   umsatzsteuer: UmsatzsteuerArt;
   voranmeldung: Rhythmus;
   dauerfristverlaengerung: boolean;
+  /** Letzter Monat ("2026-06"), für den sie galt, wenn sie während des Jahres endete: Verzicht oder Widerruf */
+  dauerfristverlaengerungBis?: string | null;
   sondervorauszahlung: Cent | null;
   gruendung: Tag | null;
+  /** letzter Tag der Tätigkeit. Fehlt er, läuft sie weiter. */
+  ende?: Tag | null;
   gesamtumsatzVorjahr: Cent | null;
   /** Erster Tag der heutigen Besteuerung, getrennt nur nach Kleinunternehmer und normal. immer: nie gewechselt. null: nicht angegeben */
   umsatzsteuerSeit: Tag | "immer" | null;
@@ -130,6 +134,10 @@ export interface Einnahme extends MitBeleg {
   ustIdKunde: string | null;
   /** Stand am Tag der Zahlung. Nur nötig, wenn das Geld in einem früheren Jahr kam als die Leistung. null: nicht angegeben */
   zahlungAlsKleinunternehmer: boolean | null;
+  /** Befreiung bei steuerfreien Umsätzen, nur für die Jahreserklärung nötig */
+  vorschrift?: string | null;
+  /** nur bei Befreiungen, die je nachdem zum Gesamtumsatz gehören (§ 19 Abs. 2 UStG) */
+  hilfsumsatz?: boolean | null;
 }
 
 interface Eingang extends MitBeleg {
@@ -164,6 +172,8 @@ export interface Verkauf {
   datum: Tag;
   steuerfall: EinnahmeFall;
   ustIdKunde: string | null;
+  /** wie bei Einnahmen, nur für die Jahreserklärung */
+  vorschrift: string | null;
   netto: Cent;
   steuer: Cent;
   /** Teil des Preises ohne Umsatzsteuer, weil das Gerät nur anteilig dem Unternehmen zugeordnet ist. Sonst 0. */
@@ -268,6 +278,71 @@ export interface ZmAngaben {
   leistungenMonatlich: Zeitspanne | null;
 }
 
+/**
+ * Befreiungen und ihre Zeile in der Jahreserklärung (Schlüssel im Wissen „umsatzsteuerjahr“).
+ * „hilfsumsatz“: Die Zeile hängt davon ab, ob es ein Hilfsumsatz ist (§ 19 Abs. 2 UStG).
+ */
+export const VORSCHRIFTEN: Readonly<Record<"steuerfrei-mit-vorsteuer" | "steuerfrei-ohne-vorsteuer", Readonly<Record<string, string>>>> = {
+  "steuerfrei-mit-vorsteuer": {
+    "ausfuhr": "ausfuhr",
+    "lohnveredelung": "andereMitVorsteuer",
+    ...Object.fromEntries(["2", "3", "4", "4b", "4c", "5", "6", "7", "8 a", "8 b", "8 c", "8 d", "8 e", "8 f", "8 g", "10", "11"].map((n) => [`§ 4 Nr. ${n}`, "andereMitVorsteuer"])),
+    "nato": "nato",
+    "eu-verordnung": "euVerordnung",
+  },
+  "steuerfrei-ohne-vorsteuer": {
+    "§ 4 Nr. 12": "vermietung",
+    ...Object.fromEntries(["8 a", "8 b", "8 c", "8 d", "8 e", "8 f", "8 g", "8 h", "9 a", "10"].map((n) => [`§ 4 Nr. ${n}`, "hilfsumsatz"])),
+    ...Object.fromEntries(["8 i", "9 b", "11", "11b", "13", "14", "15", "15a", "15b", "15c", "16", "17", "18", "18a", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29"].map((n) => [`§ 4 Nr. ${n}`, "steuerfreiNichtGesamtumsatz"])),
+  },
+};
+
+/** Häufige Befreiungen in Worten, für die Rückfrage */
+export const VORSCHRIFT_BEISPIELE: Readonly<Record<keyof typeof VORSCHRIFTEN, string>> = {
+  "steuerfrei-mit-vorsteuer": "Waren an Kunden außerhalb der EU: „ausfuhr“. Transport von Waren über die Grenze der EU: „§ 4 Nr. 3“. Bearbeitung von Waren, die danach aus der EU gehen: „lohnveredelung“",
+  "steuerfrei-ohne-vorsteuer": "Vermietung von Wohnungen oder Räumen: „§ 4 Nr. 12“. Heilbehandlung: „§ 4 Nr. 14“. Unterricht: „§ 4 Nr. 21“. Vermittlung von Versicherungen: „§ 4 Nr. 11“. Zinsen aus Krediten: „§ 4 Nr. 8 a“",
+};
+
+/** Kleinunternehmer bekommen aus „vorsteuerberichtigung“ nur diesen Teil. */
+export const BERICHTIGUNG_NACH_WECHSEL = "Hast du in diesem Jahr Ware, Material oder Leistungen bekommen, verkauft oder verbraucht, die du gekauft oder angezahlt hast, als du anders besteuert wurdest als jetzt, also als Kleinunternehmer statt normal oder umgekehrt? Dann kann Vorsteuer zurückzuzahlen oder nachträglich abziehbar sein (§ 15a UStG). An-, Teil- und Restzahlungen für dieselbe Lieferung zählen zusammen. Geräte und andere Anlagegüter mit „art“: „anlage“ zählen hier nicht, die prüft das Programm selbst";
+/** Fälle, die für die Jahreserklärung nicht gerechnet werden, als Frage in Alltagssprache. Jede braucht ein Ja oder Nein, „ja“ bricht ab. */
+export const JAHR_AUSSCHLUESSE = {
+  einfuhr: "Hast du beim Zoll Umsatzsteuer für Waren aus Ländern außerhalb der EU bezahlt (Einfuhrumsatzsteuer) und willst du sie als Vorsteuer zurückholen?",
+  vorsteuerberichtigung: `Trifft einer von zwei Fällen zu? Erstens: Nutzt du etwas, das du in den letzten fünf Jahren gekauft hast (Gebäude: zehn Jahre), jetzt für andere Umsätze als damals? Beispiel: Mit der Kamera hast du erst Fotos mit Umsatzsteuer verkauft, jetzt gibst du damit steuerfreien Unterricht (§ 15a UStG). Verkäufe und Entnahmen mit „abgang“ zählen hier nicht, die prüft das Programm selbst. Zweitens: ${BERICHTIGUNG_NACH_WECHSEL}`,
+  entnahmen: "Hast du Waren oder Leistungen deiner Firma privat verbraucht, verschenkt oder beim Aufhören behalten, oder ein Firmenfahrzeug privat gefahren? Antworte mit Nein, wenn es nur um diese Fälle geht: Geräte und Verträge, bei denen „gemischteNutzung“ eingetragen ist. Geräte und andere Anlagegüter, bei denen „abgang“ eingetragen ist. Kleine Geschenke für Kunden, Warenmuster und alles, wofür du beim Kauf keine Vorsteuer abziehen durftest",
+  wechsel: "Hat sich in diesem Jahr geändert, wie du Umsatzsteuer zahlst? Das sind zwei Fälle: Du bist Kleinunternehmer geworden oder bist es nicht mehr. Oder du zahlst die Steuer jetzt erst, wenn der Kunde bezahlt hat (Ist), und vorher schon mit der Leistung (Soll), oder umgekehrt. War der Wechsel genau am 1. Januar, antworte nur mit Ja, wenn du freiwillig kein Kleinunternehmer mehr bist oder am 1. Januar noch Rechnungen oder Anzahlungen von vorher offen waren",
+  geschaeftsveraeusserung: "Hast du einen ganzen Betrieb oder einen selbständigen Teil davon gekauft, verkauft, geschenkt bekommen oder abgegeben?",
+  steuerausweis: "Stand auf einer deiner eigenen Rechnungen zu viel Umsatzsteuer, oder Umsatzsteuer, obwohl keine hingehört (§ 14c UStG)?",
+  sonderregelungen: "Trifft mindestens eins davon zu? Du hast an Privatleute in anderen EU-Ländern verkauft und die Umsatzsteuer dort bezahlt, z. B. über das OSS-Verfahren. Du hast Solaranlagen mit 0 % Umsatzsteuer verkauft. Du handelst mit Gebrauchtem und versteuerst nur den Gewinn (Differenzbesteuerung). Du verkaufst eigene Reisen. Du hast einen Hof mit Pauschalsteuer (§ 24 UStG). Du hast ein neues Fahrzeug aus einem anderen EU-Land gekauft oder dorthin verkauft. Ware ging über drei Firmen in drei EU-Ländern direkt an die letzte (Dreiecksgeschäft). Du hast Waren in einem Umsatzsteuerlager. Du berechnest freiwillig Umsatzsteuer auf etwas, das sonst steuerfrei ist, z. B. Vermietung (§ 9 UStG). Deine Firma sitzt im Ausland. Du hast ein Grundstück gekauft und musst die Umsatzsteuer dafür selbst an das Finanzamt zahlen",
+} as const;
+export type Jahresausschluss = keyof typeof JAHR_AUSSCHLUESSE;
+
+/** Eine Voranmeldung, wie sie zuletzt angemeldet oder vom Finanzamt festgesetzt wurde */
+export interface GemeldeteVoranmeldung {
+  zeitraum: string;
+  /** Kennzahl 83. null: weder abgegeben noch festgesetzt */
+  betrag: Cent | null;
+  abgegeben: Tag | null;
+  /** Die einzelnen Kennzahlen der Voranmeldung, in Cent. Was fehlt, war leer. null: nicht angegeben */
+  kennzahlen: Readonly<Record<string, Cent>> | null;
+}
+
+/** Angaben für die Umsatzsteuer-Jahreserklärung. null: nicht angegeben, wird bei Bedarf erfragt. */
+export interface Umsatzsteuerjahrangaben {
+  voranmeldungen: readonly GemeldeteVoranmeldung[] | null;
+  /** Umsatzsteuer, die das Finanzamt für das ganze Jahr schon festgesetzt hat. Sie ersetzt die Voranmeldungen. */
+  festgesetzt: Cent | null;
+  /** Tag, an dem die Jahreserklärung beim Finanzamt eingeht */
+  eingang: Tag | null;
+  /** Das Finanzamt hat die Befreiung von Voranmeldungen mitgeteilt. */
+  befreiungBestaetigt: boolean;
+  /** Es gab das ganze Jahr keine Dauerfristverlängerung und damit keine Sondervorauszahlung. */
+  keineSondervorauszahlung: boolean;
+  /** nur Kleinunternehmer: gibt ab, weil das Finanzamt es verlangt oder freiwillig */
+  abgeben: boolean;
+  trifftZu: Readonly<Partial<Record<Jahresausschluss, boolean>>>;
+}
+
 /** Geprüfte einfache Buchführung eines Jahres. Entsteht nur durch `leseBuchhaltung`. */
 export interface Buchhaltung {
   jahr: number;
@@ -275,4 +350,5 @@ export interface Buchhaltung {
   buchungen: readonly Buchung[];
   umsatzsteuerangaben?: Umsatzsteuerangaben | null;
   zusammenfassendeMeldung?: ZmAngaben | null;
+  umsatzsteuerjahr?: Umsatzsteuerjahrangaben | null;
 }

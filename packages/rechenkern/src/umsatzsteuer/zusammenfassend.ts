@@ -104,7 +104,7 @@ const strittig = (u: Umsatz, ort: (t: Tag) => number | string): boolean => u.ode
 const ids = (liste: readonly { id: string }[]): string => [...new Set(liste.map((x) => `„${x.id}“`))].join(", ");
 
 /** Zeitraum nach § 18a Abs. 8 UStG. Änderungen zählen, wenn sie eintreten oder das Geld zurückfließt, egal wann die Gutschrift geschrieben ist (UStAE 18a.4, 17.1 Abs. 2). */
-function alsUmsatz(b: Omit<ReturnType<typeof alsEinnahme>, "korrektur" | "rechnungBezahlt"> & Pick<Einnahme, "korrektur" | "rechnungBezahlt">): Umsatz[] {
+function alsUmsatz(b: Omit<ReturnType<typeof alsEinnahme>, "korrektur" | "rechnungBezahlt" | "vorschrift"> & Pick<Einnahme, "korrektur" | "rechnungBezahlt">): Umsatz[] {
   if ((b.steuerfall !== "eu-lieferung" && b.steuerfall !== "eu-leistung") || b.ustIdKunde === null) return [];
   const ware = b.steuerfall === "eu-lieferung" && !b.korrektur;
   const { datum, oder, aenderung } = b.korrektur ? korrekturtag(b) : { datum: ware ? rechnungSpaetestensFolgemonat(b) : b.leistungsdatum };

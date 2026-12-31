@@ -8,6 +8,8 @@ import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
+import { JAHR_AUSSCHLUESSE } from "./buchungen/format.ts";
+import { JAHR_NICHT_UNTERSTUETZT } from "./umsatzsteuer/jahreserklaerung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 
@@ -51,6 +53,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
   {
+    titel: "Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen",
+    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer",
+    jahre: unterstuetzteJahre("umsatzsteuerjahr"),
+    nichtUnterstuetzt: JAHR_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(JAHR_AUSSCHLUESSE),
+  },
+  {
     titel: "EÜR (Gewinn für das Finanzamt)",
     fuerWen: "Einzelunternehmen und Freiberufler",
     jahre: unterstuetzteJahre("euer"),
@@ -88,7 +97,7 @@ export const umfang = (): readonly Umfang[] => [
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [
-  "Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer",
+  "Einkommensteuererklärung, Lohnsteuer",
   "Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind",
   "Personengesellschaften, z. B. GbR",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung, E-Bilanz-Datei",

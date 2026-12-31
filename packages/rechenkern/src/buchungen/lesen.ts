@@ -4,7 +4,7 @@ import { type Cent, alsText, anteil, leseBetrag, prozent } from "../gemeinsam/ge
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
   ABGANG_ARTEN, ABSCHREIBUNGEN, type Abgang, ANLAGE_GRUPPEN, AUSGABE_FAELLE, type AusgabeFall, type Buchhaltung, type Buchung, EINNAHME_FAELLE,
-  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, KEINE_VORSTEUER_WEIL, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, SONDERFAELLE, UMSATZSTEUER_ARTEN, type Umsatzsteuerangaben, type Wiederkehrend, type Zeitspanne, type ZmAngaben,
+  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemeldeteVoranmeldung, type GemischteKosten, type GemischtesGeraet, JAHR_AUSSCHLUESSE, type Jahresausschluss, KATEGORIEN, KEINE_VORSTEUER_WEIL, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, SONDERFAELLE, UMSATZSTEUER_ARTEN, type Umsatzsteuerangaben, type Umsatzsteuerjahrangaben, VORSCHRIFTEN, type Wiederkehrend, type Zeitspanne, type ZmAngaben,
 } from "./format.ts";
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { ergaenzeStand } from "./kaufstatus.ts";
@@ -154,16 +154,30 @@ function leseFirma(l: Leser, jahr: number): Firma {
     umsatzsteuer: l.auswahl("umsatzsteuer", UMSATZSTEUER_ARTEN),
     voranmeldung: ohneRhythmus ? "quartal" : l.auswahl("voranmeldung", RHYTHMEN),
     dauerfristverlaengerung: l.jaNein("dauerfristverlaengerung", false),
+    dauerfristverlaengerungBis: l.hat("dauerfristverlaengerungBis") ? l.text("dauerfristverlaengerungBis") : null,
     sondervorauszahlung: l.betragOderNull("sondervorauszahlung"),
     gruendung,
     gesamtumsatzVorjahr: l.betragOderNull("gesamtumsatzVorjahr"),
     umsatzsteuerSeit: leseUmsatzsteuerSeit(l, jahr, gruendung),
+    ende: l.hat("ende") ? l.tag("ende") : null,
   };
+  if (firma.ende && firma.gruendung && firma.ende < firma.gruendung) l.melde("„ende“ liegt vor „gruendung“.");
+  else if (firma.ende && jahrVon(firma.ende) < jahr) l.melde(`„ende“ liegt vor ${jahr}. Kommen noch Zahlungen oder Verkäufe, ist die Tätigkeit noch nicht zu Ende. Sonst gibt es für ${jahr} nichts zu melden.`);
   if (firma.sondervorauszahlung !== null && !(firma.dauerfristverlaengerung && firma.voranmeldung === "monat")) {
-    l.melde("Eine Sondervorauszahlung gibt es nur bei monatlicher Voranmeldung mit Dauerfristverlängerung.");
+    l.melde("Eine Sondervorauszahlung gibt es nur bei monatlicher Voranmeldung mit Dauerfristverlängerung. Endete die Verlängerung während des Jahres, trag trotzdem „dauerfristverlaengerung“: true ein und dazu „dauerfristverlaengerungBis“ mit dem letzten Monat, für den sie galt.");
   }
+  pruefeVerlaengerungBis(l, firma, jahr);
   l.unbekannteFelder();
   return firma;
+}
+
+function pruefeVerlaengerungBis(l: Leser, firma: Firma, jahr: number): void {
+  const bis = firma.dauerfristverlaengerungBis;
+  if (!bis) return;
+  if (!new RegExp(`^${jahr}-(0[1-9]|1[0-2])$`).test(bis)) l.melde(`„dauerfristverlaengerungBis“ ist der letzte Monat aus ${jahr}, für den die Verlängerung galt, z. B. "${jahr}-06". Endete sie schon vor ${jahr}, lass beide Angaben weg.`);
+  else if (!firma.dauerfristverlaengerung) l.melde("Zu „dauerfristverlaengerungBis“ gehört „dauerfristverlaengerung“: true, auch wenn die Verlängerung inzwischen beendet ist.");
+  else if (firma.voranmeldung === "quartal" && Number(bis.slice(5)) % 3 !== 0) l.melde("Bei Meldung je Quartal ist „dauerfristverlaengerungBis“ der letzte Monat eines Quartals: 03, 06, 09 oder 12.");
+  else if (firma.gruendung && bis < firma.gruendung.slice(0, 7)) l.melde("„dauerfristverlaengerungBis“ liegt vor „gruendung“.");
 }
 
 function leseUmsatzsteuerangaben(l: Leser, jahr: number): Umsatzsteuerangaben {
@@ -232,6 +246,81 @@ function leseZmAngaben(l: Leser, jahr: number, gruendung: Tag | null): ZmAngaben
   const angaben = { warenVorjahr, warenMonatlich: leseZeitspanne(l, "warenMonatlich"), leistungenMonatlich: leseZeitspanne(l, "leistungenMonatlich") };
   l.unbekannteFelder();
   return angaben;
+}
+
+/** Volle Euro dürfen ohne Nachkommastellen stehen, wie in der Voranmeldung. */
+function leseKennzahlen(l: Leser): Record<string, Cent> | null {
+  if (!l.hat("kennzahlen")) return null;
+  const roh = l.roh("kennzahlen");
+  if (!istObjekt(roh)) {
+    l.melde('„kennzahlen“ nennt alle ausgefüllten Kennzahlen der Voranmeldung, z. B. {"81": "1000", "66": "95,00"}.');
+    return null;
+  }
+  const k = l.unter("kennzahlen", Object.fromEntries(Object.entries(roh).map(([kz, wert]) => [kz, typeof wert === "string" && /^-?\d+$/.test(wert) ? `${wert},00` : wert])));
+  return Object.fromEntries(Object.keys(roh).map((kz) => {
+    if (kz === "83") k.melde("Kennzahl 83 gehört in „betrag“.");
+    else if (!/^\d{2}$/.test(kz)) k.melde(`„${kz}“ ist keine Kennzahl der Voranmeldung. Beispiele: 81, 66.`);
+    return [kz, k.betrag(kz)];
+  }));
+}
+
+function leseUmsatzsteuerjahr(l: Leser, jahr: number): Umsatzsteuerjahrangaben {
+  let voranmeldungen: GemeldeteVoranmeldung[] | null = null;
+  if (l.hat("voranmeldungen")) {
+    const roh = l.roh("voranmeldungen");
+    if (!istObjekt(roh)) l.melde(`„voranmeldungen“ nennt je Voranmeldung die Kennzahl 83, z. B. {"${jahr}-Q1": "120,00"}.`);
+    else {
+      const v = l.unter("voranmeldungen", roh);
+      const vorher = l.fehler.length;
+      voranmeldungen = Object.entries(roh).map(([zeitraum, wert]) => {
+        if (!new RegExp(`^${jahr}-(0[1-9]|1[0-2]|Q[1-4])$`).test(zeitraum)) v.melde(`„${zeitraum}“ ist kein Zeitraum aus ${jahr}. Beispiele: ${jahr}-03, ${jahr}-Q1.`);
+        if (wert === null) return { zeitraum, betrag: null, abgegeben: null, kennzahlen: null };
+        if (!istObjekt(wert)) return { zeitraum, betrag: v.betrag(zeitraum), abgegeben: null, kennzahlen: null };
+        const e = v.unter(zeitraum, wert);
+        const eintrag = { zeitraum, betrag: e.betrag("betrag"), abgegeben: e.hat("abgegeben") ? e.tag("abgegeben") : null, kennzahlen: leseKennzahlen(e) };
+        e.unbekannteFelder();
+        return eintrag;
+      });
+      // Jeder Monat darf nur einmal vorkommen, sonst zählt eine Vorauszahlung doppelt.
+      const monate = l.fehler.length > vorher ? [] : voranmeldungen.flatMap(({ zeitraum }) => monateIm(leseZeitraum(zeitraum)));
+      if (new Set(monate).size < monate.length) v.melde("Monate und Quartale überschneiden sich.");
+    }
+  }
+  const trifftZu: Partial<Record<Jahresausschluss, boolean>> = {};
+  if (l.hat("trifftZu")) {
+    const roh = l.roh("trifftZu");
+    if (!istObjekt(roh)) l.melde('„trifftZu“ beantwortet Fragen mit true oder false, z. B. {"einfuhr": false}.');
+    else {
+      const t = l.unter("trifftZu", roh);
+      for (const frage of Object.keys(JAHR_AUSSCHLUESSE) as Jahresausschluss[]) if (t.hat(frage)) trifftZu[frage] = t.jaNein(frage, false);
+      t.unbekannteFelder();
+    }
+  }
+  const angaben: Umsatzsteuerjahrangaben = {
+    voranmeldungen,
+    festgesetzt: l.hat("festgesetzt") ? l.betrag("festgesetzt") : null,
+    eingang: l.hat("eingang") ? l.tag("eingang") : null,
+    befreiungBestaetigt: l.jaNein("befreiungBestaetigt", false),
+    keineSondervorauszahlung: l.jaNein("keineSondervorauszahlung", false),
+    abgeben: l.jaNein("abgeben", false),
+    trifftZu,
+  };
+  l.unbekannteFelder();
+  return angaben;
+}
+
+/** Welche Befreiung gilt. Fehlt sie, rechnet die Voranmeldung trotzdem, nur die Jahreserklärung fragt danach. */
+function leseVorschrift(l: Leser, steuerfall: EinnahmeFall): { vorschrift: string | null; hilfsumsatz: boolean | null } {
+  const vorschrift = l.textOderNull("vorschrift");
+  const hilfsumsatz = l.hat("hilfsumsatz") ? l.jaNein("hilfsumsatz", false) : null;
+  if (steuerfall !== "steuerfrei-mit-vorsteuer" && steuerfall !== "steuerfrei-ohne-vorsteuer") {
+    if (vorschrift !== null || hilfsumsatz !== null) l.melde("„vorschrift“ und „hilfsumsatz“ gibt es nur bei steuerfreien Umsätzen („steuerfrei-mit-vorsteuer“, „steuerfrei-ohne-vorsteuer“).");
+    return { vorschrift, hilfsumsatz };
+  }
+  const erlaubt = VORSCHRIFTEN[steuerfall];
+  if (vorschrift !== null && !Object.hasOwn(erlaubt, vorschrift)) l.melde(`„vorschrift“ ist „${vorschrift}“ und passt nicht zu „${steuerfall}“. Erlaubt: ${Object.keys(erlaubt).join(", ")}.`);
+  if (hilfsumsatz !== null && erlaubt[vorschrift ?? ""] !== "hilfsumsatz") l.melde("„hilfsumsatz“ gibt es nur bei „steuerfrei-ohne-vorsteuer“ mit § 4 Nr. 8 a bis h, 9 a oder 10.");
+  return { vorschrift, hilfsumsatz };
 }
 
 /** Liest netto/steuer/brutto. Steht nur der Bruttobetrag auf dem Beleg, wird die Steuer herausgerechnet. */
@@ -381,6 +470,8 @@ function leseUmsatz(l: Leser): { steuerfall: EinnahmeFall; ustIdKunde: string | 
   return { steuerfall, ustIdKunde };
 }
 
+const NUR_ANLAGEN = "§ 4 Nr. 28";
+
 /** Verkauf, Entnahme, Verschrottung oder Verlust eines Anlageguts */
 function leseAbgang(l: Leser, g: GemischtesGeraet | null): Abgang | null {
   if (!l.hat("abgang")) return null;
@@ -397,6 +488,9 @@ function leseAbgang(l: Leser, g: GemischtesGeraet | null): Abgang | null {
     switch (art) {
       case "verkauf": {
         const { steuerfall, ustIdKunde } = leseUmsatz(a);
+        // Anlagegüter sind ohne Vorsteuerabzug nur nach § 4 Nr. 28 UStG steuerfrei. Gebäude werden nicht unterstützt.
+        const vorschrift = leseVorschrift(a, steuerfall).vorschrift ?? (steuerfall === "steuerfrei-ohne-vorsteuer" ? NUR_ANLAGEN : null);
+        if (steuerfall === "steuerfrei-ohne-vorsteuer" && vorschrift !== NUR_ANLAGEN) a.melde(`Beim Verkauf von Anlagegütern passt hier nur „vorschrift“: „${NUR_ANLAGEN}“. Du kannst sie auch weglassen.`);
         const satz = EINNAHME_FAELLE[steuerfall];
         let betraege = { netto: 0, steuer: 0, nichtSteuerbar: 0 };
         if (g?.umsatzsteuer === "anteilig" && (a.hat("netto") || a.hat("steuer"))) {
@@ -409,7 +503,7 @@ function leseAbgang(l: Leser, g: GemischtesGeraet | null): Abgang | null {
         } else betraege = { ...leseBetraege(a, satz, false), nichtSteuerbar: 0 };
         const rechnungsdatum = a.hat("rechnungsdatum") ? a.tag("rechnungsdatum") : null;
         if (steuerfall === "eu-lieferung" && rechnungsdatum === null) a.melde("Bei „eu-lieferung“ ist „rechnungsdatum“ nötig. Danach richtet sich der Zeitraum der Voranmeldung.");
-        return { art, datum, steuerfall, ustIdKunde, ...betraege, rechnungsdatum, zahlungsdatum: a.tagOderNull("zahlungsdatum"), zahlungAlsKleinunternehmer: a.hat("zahlungAlsKleinunternehmer") ? a.jaNein("zahlungAlsKleinunternehmer", false) : null, keineVorsteuerWeil: grund() };
+        return { art, datum, steuerfall, ustIdKunde, vorschrift, ...betraege, rechnungsdatum, zahlungsdatum: a.tagOderNull("zahlungsdatum"), zahlungAlsKleinunternehmer: a.hat("zahlungAlsKleinunternehmer") ? a.jaNein("zahlungAlsKleinunternehmer", false) : null, keineVorsteuerWeil: grund() };
       }
       case "entnahme": return { art, datum, teilwert: a.betragOderNull("teilwert"), einkaufspreis: a.betragOderNull("einkaufspreis"), keineVorsteuerWeil: grund() };
       case "verschrottung": return { art, datum };
@@ -431,7 +525,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
   switch (art) {
     case "einnahme": {
       const umsatz = leseUmsatz(l);
-      return { ...basis, art, ...umsatz, zahlungAlsKleinunternehmer: l.hat("zahlungAlsKleinunternehmer") ? l.jaNein("zahlungAlsKleinunternehmer", false) : null, ...leseBeleg(l, EINNAHME_FAELLE[umsatz.steuerfall]) };
+      return { ...basis, art, ...umsatz, ...leseVorschrift(l, umsatz.steuerfall), zahlungAlsKleinunternehmer: l.hat("zahlungAlsKleinunternehmer") ? l.jaNein("zahlungAlsKleinunternehmer", false) : null, ...leseBeleg(l, EINNAHME_FAELLE[umsatz.steuerfall]) };
     }
     case "ausgabe": {
       const kategorie = l.auswahl("kategorie", KATEGORIEN);
@@ -501,6 +595,7 @@ export function leseBuchhaltung(json: string): Gelesen {
   const listeRoh = kopf.roh("buchungen");
   const angabenRoh = kopf.roh("umsatzsteuerangaben");
   const zmRoh = kopf.roh("zusammenfassendeMeldung");
+  const jahrRoh = kopf.roh("umsatzsteuerjahr");
   kopf.unbekannteFelder();
   if (!istObjekt(firmaRoh)) fehler.push("Datei: Der Abschnitt „firma“ fehlt.");
   if (!Array.isArray(listeRoh)) fehler.push("Datei: Die Liste „buchungen“ fehlt.");
@@ -513,6 +608,9 @@ export function leseBuchhaltung(json: string): Gelesen {
   let zusammenfassendeMeldung: ZmAngaben | null = null;
   if (istObjekt(zmRoh)) zusammenfassendeMeldung = leseZmAngaben(new Leser(zmRoh, "zusammenfassendeMeldung", fehler), jahr, firma.gruendung);
   else if (zmRoh !== undefined) fehler.push("Datei: Der Abschnitt „zusammenfassendeMeldung“ muss ein Objekt sein.");
+  let umsatzsteuerjahr: Umsatzsteuerjahrangaben | null = null;
+  if (istObjekt(jahrRoh)) umsatzsteuerjahr = leseUmsatzsteuerjahr(new Leser(jahrRoh, "umsatzsteuerjahr", fehler), jahr);
+  else if (jahrRoh !== undefined) fehler.push("Datei: Der Abschnitt „umsatzsteuerjahr“ muss ein Objekt sein.");
   const ids = new Set<string>();
   const buchungen: Buchung[] = [];
   listeRoh.forEach((roh: unknown, i) => {
@@ -532,6 +630,6 @@ export function leseBuchhaltung(json: string): Gelesen {
   const mitStand = ergaenzeStand(firma, buchungen, jahr, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
-  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: mitStand, umsatzsteuerangaben, zusammenfassendeMeldung };
+  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: mitStand, umsatzsteuerangaben, zusammenfassendeMeldung, umsatzsteuerjahr };
   return { buchhaltung, ...pruefeZusammenhang(buchhaltung) };
 }

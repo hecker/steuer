@@ -122,6 +122,8 @@ export function pruefeMeldeangaben(buchhaltung: Buchhaltung): Meldepruefung {
   const beginn = firma.gruendung;
   const gruender = beginn !== null && istGruender(beginn, jahr);
   const { voranmeldung } = firma;
+  const nachEnde = firma.ende ? buchungen.filter((b) => (b.art === "einnahme" || b.art === "ausgabe" || b.art === "anlage") && b.leistungsdatum > (firma.ende ?? "")) : [];
+  if (firma.ende && nachEnde.length > 0) p.klaeren.push(`Diese Buchungen liegen nach dem Ende der Tätigkeit am ${tagAlsText(firma.ende)}: ${ids(nachEnde)}. Die Tätigkeit endet erst, wenn alles abgewickelt ist. Bitte „ende“ oder das Datum prüfen.`);
   // Vor 2027 hängt nichts an diesen Angaben, solange sie niemand macht. Dann fehlt auch der Vergleich.
   if (!gruenderMonatlich && !a && !(gruender && voranmeldung === "befreit")) return p;
 
@@ -199,7 +201,7 @@ export function pruefeMeldeangaben(buchhaltung: Buchhaltung): Meldepruefung {
       } else if (vorjahr.vorBeginn.length === 0) {
         gemeldet = zusammen;
         if (abzugOffen && (erklaert === null ? !immerMonatlich : erklaert > zusammen)) {
-          melde(folge, `„sondervorauszahlungVorjahr“ fehlt. Wurde im Dezember ${jahr - 1} eine Sondervorauszahlung abgezogen (Kennzahl 39)? Sie gehört zur Steuer dazu (§ 48 Abs. 4 UStDV). Ohne sie ergeben die Voranmeldungen ${alsText(zusammen)}${erklaertText}. Gab es keine, trag "0,00" ein.`);
+          melde(folge, `„sondervorauszahlungVorjahr“ fehlt. Wurde ${jahr - 1} eine Sondervorauszahlung abgezogen, meist im Dezember (Kennzahl 39)? Sie gehört zur Steuer dazu (§ 48 Abs. 4 UStDV). Ohne sie ergeben die Voranmeldungen ${alsText(zusammen)}${erklaertText}. Gab es keine, trag "0,00" ein.`);
           if (hochgerechnet(zusammen) <= hoechstens || voranmeldung === "monat") gemeldet = null;
         } else if (erklaert !== null && erklaert !== zusammen) {
           const text = `„steuerVorjahr“ ist ${alsText(erklaert)}, die Voranmeldungen ${jahr - 1} ergeben zusammen ${alsText(zusammen)}.`;

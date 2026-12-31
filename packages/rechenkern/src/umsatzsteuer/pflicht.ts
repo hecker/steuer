@@ -4,7 +4,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { istGruender, meldehinweise, pruefeMeldeangaben } from "./meldeangaben.ts";
-import { type Frist, type Zeitraum, abgabefrist, zeitraeumeImJahr } from "./zeitraum.ts";
+import { type Frist, type Zeitraum, abgabefrist, leseZeitraum, zeitraeumeImJahr } from "./zeitraum.ts";
 
 export interface Fristzeile {
   zeitraum: Zeitraum;
@@ -142,7 +142,7 @@ export function bestimmeVoranmeldungspflicht(buchhaltung: Buchhaltung): Voranmel
   const steuerfrei = a?.nurSteuerfreieUmsaetze === true;
   const befreiungMoeglich = steuer !== null && steuer <= wissen.wert("grenzeBefreiung") && (!gruender || (steuerfrei && steuer === 0));
   const fristen = zeitraeumeImJahr(jahr, rhythmus)
-    .filter((z) => z.bis >= beginn)
+    .filter((z) => z.bis >= beginn && (!firma.ende || z.von <= firma.ende))
     .map((zeitraum): Fristzeile => ({ zeitraum, ohneDauerfrist: abgabefrist(zeitraum.bis, false, wissen), mitDauerfrist: abgabefrist(zeitraum.bis, true, wissen) }));
 
   const hinweise = meldehinweise(pruefung);
@@ -161,12 +161,13 @@ export function bestimmeVoranmeldungspflicht(buchhaltung: Buchhaltung): Voranmel
   if (firma.dauerfristverlaengerung && rhythmus === "monat" && erste) {
     hinweise.push(`Mit Dauerfristverlängerung und Meldung je Monat ist bis zum ${tagAlsText(erste.faellig)} eine Sondervorauszahlung anzumelden und zu zahlen (§ 48 Abs. 2 UStDV).${jahrVon(beginn) < jahr ? ` Das gilt auch, wenn du ${jahr - 1} je Quartal gemeldet hast und nie eine zahlen musstest.` : ""}${unterstuetzteJahre("sondervorauszahlung").includes(jahr) ? " Der Befehl „sondervorauszahlung“ rechnet sie aus." : ""}`);
   }
+  if (firma.dauerfristverlaengerungBis) hinweise.push(`Deine Dauerfristverlängerung gilt nur bis ${leseZeitraum(firma.dauerfristverlaengerungBis).bezeichnung}. Danach zählt die Frist ohne Verlängerung. Die Sondervorauszahlung wird im letzten Monat mit Verlängerung abgezogen (§ 48 Abs. 4 UStDV).`);
   hinweise.push(...feiertagshinweise(fristen.flatMap((f) => [f.ohneDauerfrist, f.mitDauerfrist])));
   return { ...kopf, rhythmus, grund, rechenweg, befreiungMoeglich, fristen, hinweise };
 }
 
 /** Das Bundesland ist nicht bekannt. Trifft ein Landesfeiertag eine Frist, endet sie dort später. */
-export function feiertagshinweise(fristen: readonly Frist[]): string[] {
+export function feiertagshinweise(fristen: readonly Pick<Frist, "faellig">[]): string[] {
   const treffer = [...new Set(fristen.map((f) => f.faellig))].flatMap((t) => {
     const name = landesfeiertage(jahrVon(t)).get(t);
     return name ? [`${tagAlsText(t)} (${name})`] : [];

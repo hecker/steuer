@@ -92,9 +92,17 @@ function zusammenUeber(kaeufe: readonly Eingang[], vorsteuer: (b: Eingang) => Ce
 
 /** Bricht ab, wenn für den Zeitraum der Stand bei einem Kauf oder einer Zahlung fehlt oder ein Wechsel nicht zu rechnen ist. */
 export function pruefeWechsel(buchhaltung: Buchhaltung, zeitraum: Pick<Zeitraum, "von" | "bis" | "bezeichnung">): void {
+  const meldungen = wechselmeldungen(buchhaltung, zeitraum, "voranmeldung");
+  if (meldungen.length > 0) throw new SteuernFehler(meldungen);
+}
+
+/** Alles, woran die Rechnung für den Zeitraum scheitert. In die Jahreserklärung gehören auch kleinere Berichtigungen (§ 44 Abs. 1 und 3 UStDV). */
+export function wechselmeldungen(buchhaltung: Buchhaltung, zeitraum: Pick<Zeitraum, "von" | "bis" | "bezeichnung">, fuer: "voranmeldung" | "jahreserklaerung"): string[] {
   const { firma, jahr } = buchhaltung;
   const drin = (t: Tag): boolean => t >= zeitraum.von && t <= zeitraum.bis;
-  const grenze = ladeWissen("umsatzsteuer", jahr).wert("berichtigungInVoranmeldungAb");
+  const wissen = ladeWissen("umsatzsteuer", jahr);
+  const inVoranmeldungAb = wissen.wert("berichtigungInVoranmeldungAb");
+  const grenze = fuer === "voranmeldung" ? inVoranmeldungAb : wissen.wert("berichtigungAb");
   const meldungen = offeneVorauszahlungen(firma, buchhaltung.buchungen, jahr).filter((v) => drin(v.datum)).map((v) => v.text);
   const offen: Eingang[] = [];
   for (const b of eingaenge(buchhaltung)) {
@@ -116,10 +124,10 @@ export function pruefeWechsel(buchhaltung: Buchhaltung, zeitraum: Pick<Zeitraum,
       continue;
     }
     const steuer = ausVorauszahlung(buchhaltung, b);
-    if (steuer > grenze && drin(b.leistungsdatum)) melde(`Bezahlt vor und geliefert nach dem Wechsel der Besteuerung. Dafür sind ${alsText(steuer)} Vorsteuer zu berichtigen (§ 15a UStG, UStAE Abschnitt 15.3 Abs. 2), bei mehr als ${alsText(grenze)} schon in der Voranmeldung (§ 44 Abs. 3 UStDV). Das wird nicht unterstützt.`);
+    if (steuer > grenze && drin(b.leistungsdatum)) melde(`Bezahlt vor und geliefert nach dem Wechsel der Besteuerung. Dafür sind ${alsText(steuer)} Vorsteuer zu berichtigen (§ 15a UStG, UStAE Abschnitt 15.3 Abs. 2), bei mehr als ${alsText(inVoranmeldungAb)} schon in der Voranmeldung${fuer === "voranmeldung" ? "" : ", sonst in der Jahreserklärung"} (§ 44 Abs. 3 UStDV). Das wird nicht unterstützt.`);
   }
-  if (offen.length > 0) meldungen.push(frage(buchhaltung, offen, `im ${zeitraum.bezeichnung}`));
-  if (meldungen.length > 0) throw new SteuernFehler(meldungen);
+  if (offen.length > 0) meldungen.push(frage(buchhaltung, offen, fuer === "voranmeldung" ? `im ${zeitraum.bezeichnung}` : `${jahr}`));
+  return meldungen;
 }
 
 /** Womit gerechnet ist, solange der Stand fehlt, und wo nach einem Wechsel eine Berichtigung nach § 15a UStG möglich ist. */
@@ -154,6 +162,13 @@ export function wechselhinweise(buchhaltung: Buchhaltung): string[] {
   const ohneRegelung = (b: Eingang): Cent => vorsteuerOhneRegelung(buchhaltung, b);
   const nachholen = klein ? [] : zusammenUeber(kaeufe.filter((b) => b.art === "ausgabe" && !b.korrektur && b.kaufAlsKleinunternehmer), ohneRegelung, grenze);
   if (nachholen.length > 0) hinweise.push(`Als Kleinunternehmer gekauft: ${liste(nachholen)}. Die Umsatzsteuer daraus ist nicht abgezogen. ${erstAb} Ist es mehr und nutzt du den Kauf erst nach dem Wechsel, kann sie nachträglich abziehbar sein (§ 15a UStG, UStAE Abschnitt 15.1 Abs. 5 und 15.3 Abs. 2). ${wohin}`);
+  // Auch unter der Grenze: Kam die Rechnung erst nach dem Wechsel, ist offen, ob 15.1 Abs. 5 oder 15.3 Abs. 2 gilt.
+  const nichtGeregelt = klein ? [] : kaeufe.filter((b) => {
+    const entscheidet = abzugstag(b);
+    return entscheidet !== null && b.kaufAlsKleinunternehmer === true && kleinAm(firma, entscheidet, jahr) === false
+      && imJahr(b.rechnungsdatum > entscheidet ? b.rechnungsdatum : entscheidet) && ohneRegelung(b) !== 0;
+  });
+  if (nichtGeregelt.length > 0) hinweise.push(`Als Kleinunternehmer bezahlt, Rechnung und Lieferung erst nach dem Wechsel: ${liste(nichtGeregelt)}. ${alsText(nichtGeregelt.reduce((s, b) => s + ohneRegelung(b), 0))} Umsatzsteuer sind nicht abgezogen (UStAE Abschnitt 15.3 Abs. 2). Ob ein Abzug möglich ist, ist nicht eindeutig geregelt. Frag im Zweifel das Finanzamt.`);
   const zurueck = klein ? zusammenUeber(kaeufe, (b) => ausVorauszahlung(buchhaltung, b), grenze) : [];
   if (zurueck.length > 0) hinweise.push(`Bezahlt vor, geliefert nach dem Wechsel zum Kleinunternehmer: ${liste(zurueck)}. ${erstAb} Ist es mehr, kann die damals abgezogene Vorsteuer zurückgehen (§ 15a UStG, UStAE Abschnitt 15.3 Abs. 2). ${wohin}`);
   const spaeter = zusammenUeber(kaeufe.filter((b) => b.art === "ausgabe" && vorausbezahlt(b) && imJahr(b.zahlungsdatum) && jahrVon(b.leistungsdatum) > jahr), ohneRegelung, grenze);

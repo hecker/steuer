@@ -28,7 +28,7 @@ Frag nur, was du noch nicht weißt:
 - Rechtsform und Name der Firma
 - Kleinunternehmer? Wenn ja: Gesamtumsatz des Vorjahres
 - Ist- oder Soll-Versteuerung? „Musst du die Steuer zahlen, wenn der Kunde zahlt (Ist, vom Finanzamt genehmigt), oder schon, wenn du geleistet hast (Soll)?“ Ohne Genehmigung gilt Soll.
-- Dauerfristverlängerung? Bei monatlicher Meldung im Dezember: Höhe der Sondervorauszahlung
+- Dauerfristverlängerung? Bei monatlicher Meldung im Dezember: Höhe der Sondervorauszahlung. Endete sie während des Jahres: `dauerfristverlaengerungBis`
 - Ordner mit Belegen und Kontoauszug. Gibt es schon eine Buchungsdatei?
 
 **Monat oder Quartal?** Frag nach dem Beginn der Tätigkeit und der Umsatzsteuer des Vorjahres. Trag beides ein (`gruendung` und `umsatzsteuerangaben`, siehe `docs/buchungsdatei.md`). `voranmeldung` ist Pflicht: Ist sie noch unklar, trag vorläufig `quartal` ein. Dann ruf auf:

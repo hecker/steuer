@@ -37,7 +37,7 @@ export const SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Vorratsgesellschaft, gekaufter Firmenmantel, Umwandlung, Organschaft (steht es unter „sonderfall“, bricht das Programm ab)",
   "Kleinunternehmer, die wegen § 13b UStG jeden Monat melden (das Programm bricht ab)",
   "Niedrigere Festsetzung auf Antrag, z. B. wegen außergewöhnlicher Umsätze im Vorjahr",
-  "Ende der Tätigkeit oder Verzicht auf die Dauerfristverlängerung während des Jahres",
+  "Ende der Tätigkeit während des Jahres",
 ];
 
 const nummer = (monat: number): string => String(monat).padStart(2, "0");
@@ -48,7 +48,7 @@ function vorauszahlungen({ jahr, umsatzsteuerangaben: a }: Buchhaltung, ersterMo
   const liste = a?.voranmeldungenVorjahr ?? null;
   const abzugCent = a?.sondervorauszahlungVorjahr ?? null;
   if (liste === null) fehlt.push(`umsatzsteuerangaben: „voranmeldungenVorjahr“ fehlt. Bitte Kennzahl 83 aus jeder Voranmeldung ${jahr - 1} eintragen, Erstattungen mit Minus.`);
-  if (abzugCent === null) fehlt.push(`umsatzsteuerangaben: „sondervorauszahlungVorjahr“ fehlt. Welche Sondervorauszahlung wurde im Dezember ${jahr - 1} abgezogen (Kennzahl 39)? Gab es keine, "0,00".`);
+  if (abzugCent === null) fehlt.push(`umsatzsteuerangaben: „sondervorauszahlungVorjahr“ fehlt. Welche Sondervorauszahlung wurde ${jahr - 1} abgezogen, meist im Dezember (Kennzahl 39)? Gab es keine, "0,00".`);
   const zeitraeume = (liste ?? []).map((v) => leseZeitraum(v.zeitraum));
   const gemeldet = new Set(zeitraeume.flatMap(monateIm));
   if (liste !== null) {
