@@ -13,3 +13,7 @@ allowBuilds:
 # miniflare (Teil von wrangler) legt eine Fassung mit bekannten Lücken fest. Entfernen, sobald wrangler selbst eine neuere nimmt.
 overrides:
   miniflare>ws: ^8.23.4
+  # svgo (Teil von astro) verlangt Fassungen von css-what und domutils mit bekannten Lücken. Entfernen, sobald svgo selbst neuere nimmt.
+  svgo>css-select: ^7.0.0
+  svgo>css-what: ^8.1.0
+  css-select>domutils: ^4.1.0
