@@ -21,7 +21,7 @@ interface Fall {
   kauffall: "inland-19" | "ohne-umsatzsteuer" | "eu-erwerb-19";
   abzug: boolean;
   nutzung: { betrieb: boolean; ust: Zuordnung } | null;
-  weg: { art: "verkauf" | "entnahme" | "verschrottung"; datum: string; fall?: string; gezahlt?: string | null; grund?: string } | null;
+  weg: { art: "verkauf" | "entnahme" | "verschrottung"; datum: string; fall?: string; gezahlt?: string | null; gezahltKlein?: boolean; grund?: string } | null;
 }
 interface Ergebnis {
   kosten: number; afa: number; rest: number; erloes: number; steuerEuer: number; vorsteuer: number;
@@ -100,6 +100,9 @@ function welt(f: Fall, kleinDamals: boolean, vergleich = false): Ergebnis | null
     if (!kleinVerkauf && privatInUst && w.fall !== "kein-umsatz" && durfte) return null;
     if (w.fall === "steuerfrei-ohne-vorsteuer" && abgezogen > 0) return null;
     if (wegJahr > f.jahr && kleinVerkauf !== kleinHeute && w.gezahlt && jahrAus(w.gezahlt) <= f.jahr) return null;
+    // Geld in einem früheren Jahr: Nach einem Wechsel ist die Steuer nachzuholen oder zurückzuholen, das rechnet niemand.
+    if (w.gezahltKlein !== undefined && jahrAus(w.gezahlt!) === f.jahr && w.gezahltKlein !== kleinHeute) return null;
+    if (wegJahr === f.jahr && w.gezahlt && jahrAus(w.gezahlt) < f.jahr && (w.fall === "regel-19" || w.fall === "kleinunternehmer") && w.gezahltKlein !== kleinHeute) return null;
     // Preis: 1.000 € netto, bei anteiliger Zuordnung 1.190 € brutto für das ganze Gerät
     const mitSteuer = w.fall === "regel-19";
     const umsatz = n?.ust === "anteilig" ? 1190_00 * zugeordnet / 100 / (mitSteuer ? 1.19 : 1) : 1000_00;
@@ -162,15 +165,19 @@ function welt(f: Fall, kleinDamals: boolean, vergleich = false): Ergebnis | null
   };
 }
 
-/** Was davon Gewinn oder Umsatzsteuer betrifft. 2027 gibt es noch keine EÜR. */
-const betraege = (f: Fall, e: Ergebnis | null): string => {
-  if (!e) return "Abbruch";
-  const { kz81, vorsteuer, offen, afa, rest, erloes, steuerEuer } = e;
-  return JSON.stringify([kz81, vorsteuer, offen, ...(f.jahr === 2027 ? [] : [afa, rest, erloes, steuerEuer])]);
-};
+const alsText = (e: Ergebnis | null, felder: (keyof Ergebnis)[]): string => (e ? JSON.stringify(felder.map((k) => e[k])) : "Abbruch");
+const umsatzsteuer = (e: Ergebnis | null): string => alsText(e, ["kz81", "vorsteuer", "offen"]);
+const gewinn = (e: Ergebnis | null): string => alsText(e, ["afa", "rest", "erloes", "steuerEuer"]);
 
-/** Was das Programm tun muss: abbrechen, rechnen oder rechnen und auf die Annahme hinweisen */
-function erwartet(f: Fall): { ergebnis: Ergebnis | null; annahme: boolean } {
+/** Kann ein Wechsel in diesem Jahr eine Berichtigung nach § 15a UStG auslösen, auch ohne Abgang? */
+function berichtigungMoeglich(f: Fall): boolean {
+  if (f.kauffall === "ohne-umsatzsteuer" || f.netto * 0.19 <= 1000_00) return false;
+  const erster = monat(f.kauf) + (tagAus(f.kauf) > 16 ? 1 : 0);
+  return Array.from({ length: (f.form === "linear" ? Math.min(5, f.nd) : 5) * 12 }, (_, i) => Math.floor((erster + i) / 12)).includes(f.jahr);
+}
+
+/** Was das Programm tun muss: abbrechen, rechnen oder rechnen und auf die Annahme hinweisen. ohneEuer: Nur die EÜR bricht ab */
+function erwartet(f: Fall): { ergebnis: Ergebnis | null; annahme: boolean; ohneEuer?: boolean } {
   const kleinHeute = f.heute === "klein";
   if (jahrAus(f.kauf) === f.jahr) return { ergebnis: f.damals !== undefined && f.damals !== kleinHeute ? null : welt(f, kleinHeute), annahme: false };
   if (f.damals !== undefined) return { ergebnis: welt(f, f.damals), annahme: false };
@@ -181,9 +188,13 @@ function erwartet(f: Fall): { ergebnis: Ergebnis | null; annahme: boolean } {
   const [mit, ohne] = [welt(f, false), welt(f, true, true)];
   const angenommen = kleinHeute ? welt(f, true) : mit;
   // Die Anschaffungskosten stehen im Anlageverzeichnis, auch wenn schon alles abgeschrieben ist.
-  const imVerzeichnis = f.jahr < 2027 && f.form === "linear" && !f.nutzung && !(f.weg && jahrAus(f.weg.datum) < f.jahr);
-  if (betraege(f, mit) !== betraege(f, ohne) && f.weg && jahrAus(f.weg.datum) === f.jahr) return { ergebnis: null, annahme: false };
-  return { ergebnis: angenommen, annahme: imVerzeichnis && angenommen !== null && mit?.kosten !== ohne?.kosten };
+  const nochDa = !f.nutzung && !(f.weg && jahrAus(f.weg.datum) < f.jahr);
+  const imVerzeichnis = f.jahr < 2027 && f.form === "linear";
+  if (f.weg && jahrAus(f.weg.datum) === f.jahr) {
+    if (umsatzsteuer(mit) !== umsatzsteuer(ohne)) return { ergebnis: null, annahme: false };
+    if (f.jahr < 2027 && gewinn(mit) !== gewinn(ohne)) return { ergebnis: angenommen, annahme: true, ohneEuer: true };
+  }
+  return { ergebnis: angenommen, annahme: nochDa && (imVerzeichnis || berichtigungMoeglich(f)) && angenommen !== null && mit?.kosten !== ohne?.kosten };
 }
 
 const euro = (cent: number): string => (cent / 100).toFixed(2).replace(".", ",");
@@ -194,7 +205,7 @@ function alsBuchung(f: Fall): Record<string, unknown> {
   const anteilig = n?.ust === "anteilig";
   const abgang = w && {
     art: w.art, datum: w.datum, ...(w.grund ? { keineVorsteuerWeil: w.grund } : {}),
-    ...(w.art === "verkauf" ? { steuerfall: w.fall, zahlungsdatum: w.gezahlt, ...(anteilig ? { brutto: "1190,00" } : { netto: "1000,00", ...(w.fall === "regel-19" ? { steuer: "190,00" } : {}) }) } : {}),
+    ...(w.art === "verkauf" ? { steuerfall: w.fall, zahlungsdatum: w.gezahlt, ...(w.gezahltKlein === undefined ? {} : { zahlungAlsKleinunternehmer: w.gezahltKlein }), ...(anteilig ? { brutto: "1190,00" } : { netto: "1000,00", ...(w.fall === "regel-19" ? { steuer: "190,00" } : {}) }) } : {}),
     ...(w.art === "entnahme" ? { einkaufspreis: "1000,00", ...(n?.betrieb === false ? {} : { teilwert: "900,00" }) } : {}),
   };
   const betrieblich = n?.betrieb ? 60 : 40;
@@ -222,8 +233,11 @@ function* faelle(jahr: number): Generator<Fall> {
       const wege: Fall["weg"][] = datum === null ? [null] : [{ art: "verschrottung", datum }];
       if (datum) for (const grund of k.kauffall === "inland-19" ? [undefined, "rechnung", "andere-gruende"] : [undefined]) {
         wege.push({ art: "entnahme", datum, ...(grund ? { grund } : {}) });
-        for (const fall of ["regel-19", "kleinunternehmer", "kein-umsatz", "steuerfrei-ohne-vorsteuer", "ausland"]) for (const gezahlt of fall === "regel-19" || fall === "kleinunternehmer" ? [datum, "2026-04-15", null] : [datum]) {
-          wege.push({ art: "verkauf", datum, fall, gezahlt, ...(grund ? { grund } : {}) });
+        for (const fall of ["regel-19", "kleinunternehmer", "kein-umsatz", "steuerfrei-ohne-vorsteuer", "ausland"]) for (const gezahlt of fall === "regel-19" || fall === "kleinunternehmer" ? [datum, "2026-04-15", ...(kauf < "2025-11-15" && datum.startsWith("2026-05") ? ["2025-11-15"] : []), null] : [datum]) {
+          const vorher = gezahlt !== null && jahrAus(gezahlt) < jahrAus(datum) && gezahlt >= kauf;
+          for (const gezahltKlein of vorher ? [undefined, true, false] : [undefined]) {
+            wege.push({ art: "verkauf", datum, fall, gezahlt, ...(gezahltKlein === undefined ? {} : { gezahltKlein }), ...(grund ? { grund } : {}) });
+          }
         }
       }
       for (const form of formen) for (const nutzung of nutzungen) for (const weg of wege) {
@@ -239,7 +253,7 @@ function* faelle(jahr: number): Generator<Fall> {
 }
 
 function pruefe(f: Fall): "gerechnet" | "abgebrochen" {
-  const { ergebnis: soll, annahme } = erwartet(f);
+  const { ergebnis: soll, annahme, ohneEuer } = erwartet(f);
   let gelesen;
   try {
     gelesen = leseBuchhaltung(datei(f.jahr, f.heute === "klein" ? KLEIN : { ...IST, umsatzsteuer: f.heute }, [alsBuchung(f)]));
@@ -263,6 +277,10 @@ function pruefe(f: Fall): "gerechnet" | "abgebrochen" {
     assert.equal(kz("66") + kz("61"), soll.vorsteuer, "Vorsteuer");
   }
   if (f.jahr === 2027) return "gerechnet";
+  if (ohneEuer) {
+    assert.throws(() => berechneEuer(buchhaltung), /„kaufAlsKleinunternehmer“ fehlt/);
+    return "gerechnet";
+  }
   const e = berechneEuer(buchhaltung);
   const c = (s: string): number => [...e.einnahmen, ...e.ausgaben].find((p) => p.schluessel === s)?.betragCent ?? 0;
   const gut = e.anlageverzeichnis[0];

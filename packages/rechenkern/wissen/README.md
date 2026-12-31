@@ -28,6 +28,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - E-Rechnung: Einfache PDF für Leistungen bis Ende 2026 erlaubt das Gesetz bis 31.12.2026 (§ 27 Abs. 38 Nr. 1 UStG), das Bundesfinanzministerium bis 30.06.2027 (Fragen und Antworten, Frage 11, ohne Bindungswirkung). Das Programm nennt beides.
 - EÜR: Ob beim Verkauf, der Entnahme oder dem Verlust eines Anlageguts der angefangene Monat bei der Abschreibung zählt. Das Programm zählt ihn voll und nennt den Betrag.
 - EÜR: Ob beim Verschrotten eines auch privat genutzten Geräts der ganze Restbuchwert zählt. Das Programm zieht ihn ganz ab und nennt den strittigen Teil.
+- Umsatzsteuer: In welchem Zeitraum die Steuer zu melden ist, wenn das Geld vor und der Verkauf nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung liegt. Das Programm bricht dann ab.
 - EÜR: Ob Kleinunternehmer den Verkauf eines Anlageguts auch in Zeile 13 (Kennzahl 119) nennen. Die Zeile führt solche Umsätze auf, ist aber ein Teil von Zeile 12, und dort gehören sie nicht hin. Das Programm füllt nur Zeile 19.
 - Umsatzsteuer: Ob beim Verkauf oder der Entnahme eines anteilig zugeordneten Geräts nur der zugeordnete Teil zählt. Der Anwendungserlass sagt das nur für Grundstücke. Das Programm überträgt es auf Geräte.
 - Umsatzsteuer: Ob die private Nutzung im Monat des Abgangs noch versteuert wird. Das Programm zählt den Monat ab dem 16.

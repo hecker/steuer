@@ -160,6 +160,8 @@ function pruefeVerkauf(firma: Firma, b: Anlage, v: Verkauf, jahr: number, melde:
   const satz = EINNAHME_FAELLE[v.steuerfall];
   if (satz > 0 && AUSGABE_FAELLE[b.steuerfall] > 0 && satz !== AUSGABE_FAELLE[b.steuerfall]) hinweis(`Gekauft mit ${AUSGABE_FAELLE[b.steuerfall]} %, verkauft mit ${satz} % Umsatzsteuer. Bitte den Satz prüfen.`);
 
+  pruefeVorauszahlung(firma, v, jahr, melde);
+
   // Eine Berichtigung gehört in das Jahr des Verkaufs.
   if (verkaufsjahr === jahr) pruefeBerichtigung(firma, b, v, jahr, melde, hinweis);
 
@@ -169,6 +171,30 @@ function pruefeVerkauf(firma: Firma, b: Anlage, v: Verkauf, jahr: number, melde:
   if (v.zahlungsdatum === null) hinweis(`Der Verkaufspreis von ${alsText(verkaufspreis(v))} ist noch nicht bezahlt. Als Einnahme zählt er erst bei Zahlung.`);
   else if (jahrVon(v.zahlungsdatum) !== jahrVon(v.datum)) {
     hinweis(`Der Verkaufspreis zählt ${jahrVon(v.zahlungsdatum)}, im Jahr der Zahlung, der Restbuchwert ${jahrVon(v.datum)}, im Jahr des Verkaufs (H 4.5 (2) und (3) EStH). Lass das Gut in den Dateien beider Jahre.`);
+  }
+}
+
+/**
+ * Geld vor dem Verkauf: Die Umsatzsteuer richtet sich nach dem Tag des Verkaufs, entsteht aber schon mit der Zahlung (UStAE 19.7).
+ * Lag dazwischen ein Wechsel, fehlt sie oder ist zurückzuholen. In welchem Zeitraum, ist nicht ausdrücklich geregelt.
+ */
+function pruefeVorauszahlung(firma: Firma, v: Verkauf, jahr: number, melde: (text: string) => void): void {
+  const klein = firma.umsatzsteuer === "kleinunternehmer";
+  const damals = v.zahlungAlsKleinunternehmer;
+  if (damals !== null && (v.zahlungsdatum === null || (jahrVon(v.zahlungsdatum) === jahr && damals !== klein))) {
+    melde(v.zahlungsdatum === null ? "„zahlungAlsKleinunternehmer“ passt nur zu einem „zahlungsdatum“." : `„zahlungAlsKleinunternehmer“ passt nicht zur Firma. Bei einer Zahlung in ${jahr} gilt „umsatzsteuer“ der Firma.`);
+    return;
+  }
+  // Ohne deutsche Steuer zählt nur der Tag der Leistung.
+  if (EINNAHME_FAELLE[v.steuerfall] === 0 && v.steuerfall !== "kleinunternehmer") return;
+  if (v.zahlungsdatum === null || jahrVon(v.datum) !== jahr || jahrVon(v.zahlungsdatum) >= jahr) return;
+  const zahlung = tagAlsText(v.zahlungsdatum);
+  if (damals === null) {
+    melde(`„zahlungAlsKleinunternehmer“ fehlt: Das Geld kam schon am ${zahlung}. Warst du an dem Tag Kleinunternehmer? true oder false. Davon hängt ab, ob die Umsatzsteuer stimmt.`);
+  } else if (damals && !klein) {
+    melde(`Das Geld kam am ${zahlung}, als du Kleinunternehmer warst. Verkauft hast du erst nach dem Wechsel, deshalb ist der Verkauf voll steuerpflichtig: ${alsText(v.steuer)} Umsatzsteuer (UStAE Abschnitt 19.7 Abs. 1). In welche Voranmeldung sie gehört, steht dort nicht. Das wird nicht unterstützt. Frag das Finanzamt.`);
+  } else if (!damals && klein) {
+    melde(`Das Geld kam am ${zahlung}, als du noch kein Kleinunternehmer warst. Verkauft hast du erst nach dem Wechsel. Hast du die Zahlung damals versteuert, bekommst du die Umsatzsteuer zurück (UStAE Abschnitt 19.7 Abs. 6). Stand sie auf einer Rechnung, schuldest du sie, bis die Rechnung berichtigt ist (§ 14c Abs. 1 UStG). Das wird nicht unterstützt.`);
   }
 }
 

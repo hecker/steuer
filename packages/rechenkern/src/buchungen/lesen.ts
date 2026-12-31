@@ -389,7 +389,7 @@ function leseAbgang(l: Leser, g: GemischtesGeraet | null): Abgang | null {
         } else betraege = { ...leseBetraege(a, satz, false), nichtSteuerbar: 0 };
         const rechnungsdatum = a.hat("rechnungsdatum") ? a.tag("rechnungsdatum") : null;
         if (steuerfall === "eu-lieferung" && rechnungsdatum === null) a.melde("Bei „eu-lieferung“ ist „rechnungsdatum“ nötig. Danach richtet sich der Zeitraum der Voranmeldung.");
-        return { art, datum, steuerfall, ustIdKunde, ...betraege, rechnungsdatum, zahlungsdatum: a.tagOderNull("zahlungsdatum"), keineVorsteuerWeil: grund() };
+        return { art, datum, steuerfall, ustIdKunde, ...betraege, rechnungsdatum, zahlungsdatum: a.tagOderNull("zahlungsdatum"), zahlungAlsKleinunternehmer: a.hat("zahlungAlsKleinunternehmer") ? a.jaNein("zahlungAlsKleinunternehmer", false) : null, keineVorsteuerWeil: grund() };
       }
       case "entnahme": return { art, datum, teilwert: a.betragOderNull("teilwert"), einkaufspreis: a.betragOderNull("einkaufspreis"), keineVorsteuerWeil: grund() };
       case "verschrottung": return { art, datum };

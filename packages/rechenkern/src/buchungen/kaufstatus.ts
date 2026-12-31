@@ -1,7 +1,7 @@
 import { type Tag, frueherer, jahrVon, monatsende, monatVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, prozent } from "../gemeinsam/geld.ts";
 import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
-import { AUSGABE_FAELLE, type Anlage, type Firma } from "./format.ts";
+import { AUSGABE_FAELLE, type Anlage, type Buchhaltung, type Firma } from "./format.ts";
 
 const istKlein = (firma: Firma): boolean => firma.umsatzsteuer === "kleinunternehmer";
 
@@ -63,13 +63,49 @@ export function vorsteuerAusWechsel(firma: Firma, b: Anlage): Cent {
   return prozent(kaufsteuer(b), b.gemischteNutzung?.umsatzsteuerProzent ?? 100);
 }
 
+/** Kann im Jahr ein Teil der Vorsteuer aus einem Kauf vor dem Wechsel zu berichtigen sein? */
+const imBerichtigungszeitraum = (b: Anlage, steuer: Cent, jahr: number): boolean => {
+  const wissen = ladeWissen("umsatzsteuer", jahr);
+  return steuer > wissen.wert("berichtigungAb") && tag(jahr, 1, 1) <= zeitraumende(b, berichtigungsjahre(b, wissen.wert("wertabgabeJahre")));
+};
+
+/** Wohin die Berichtigung eines Jahres gehört: über der Grenze schon in die Voranmeldung (Umkehrschluss aus § 44 Abs. 3 Satz 1 UStDV). */
+function meldungFuerBerichtigung(b: Anlage, steuer: Cent, jahr: number): string {
+  const wissen = ladeWissen("umsatzsteuer", jahr);
+  const grenze = wissen.wert("berichtigungInVoranmeldungAb");
+  const jahre = berichtigungsjahre(b, wissen.wert("wertabgabeJahre"));
+  const ende = zeitraumende(b, jahre);
+  const monate = Math.min(12, (jahrVon(ende) - jahr) * 12 + monatVon(ende));
+  return steuer * monate > grenze * jahre * 12
+    ? `Hier können es ${jahr} mehr als ${alsText(grenze)} sein. Dann gehört das schon in die Voranmeldung, nicht erst in die Umsatzsteuererklärung (§ 44 Abs. 3 UStDV).`
+    : `Das gehört in die Umsatzsteuererklärung für ${jahr}.`;
+}
+
+/** Fehlt die Angabe zum Stand beim Kauf, obwohl sie etwas ändern kann? */
+const ohneAngabe = (b: Anlage, jahr: number): boolean =>
+  b.kaufAlsKleinunternehmer === null && jahrVon(kauftag(b)) < jahr && kaufsteuer(b) > 0 && b.vorsteuerabzug && !b.gemischteNutzung;
+
+const frage = (b: Anlage): string => `Warst du beim Kauf am ${tagAlsText(kauftag(b))} Kleinunternehmer? true, wenn ja. false, wenn du damals Vorsteuer abziehen durftest.`;
+
+/** Zählen Kosten oder Vorsteuer des Kaufs in diesem Jahr für die EÜR? */
+function zaehltInEuer(b: Anlage, jahr: number): boolean {
+  const abgeschrieben = b.abschreibung !== "linear" || monatsende(b.leistungsdatum, (b.nutzungsdauerJahre ?? 0) * 12 - 1) < tag(jahr, 1, 1);
+  const weg = b.abgang !== null && jahrVon(b.abgang.datum) < jahr;
+  return (!abgeschrieben && !weg) || jahrVon(b.leistungsdatum) === jahr || (b.zahlungsdatum !== null && jahrVon(b.zahlungsdatum) === jahr);
+}
+
+/** Was in der EÜR fehlt, wenn ein Gut abgeht und der Stand beim Kauf offen ist. Die Umsatzsteuer hängt davon nicht immer ab. */
+export function fehlenderKaufstatus({ jahr, buchungen }: Pick<Buchhaltung, "jahr" | "buchungen">): string[] {
+  return buchungen.flatMap((b) => (b.art === "anlage" && ohneAngabe(b, jahr) && b.abgang && jahrVon(b.abgang.datum) === jahr && zaehltInEuer(b, jahr)
+    ? [`Buchung „${b.id}“: „kaufAlsKleinunternehmer“ fehlt: ${frage(b)} Davon hängt der Restbuchwert in der EÜR ab.`] : []));
+}
+
 /**
- * Fragt nach dem Stand beim Kauf, wenn das Ergebnis davon abhängt. Bei einem Abgang ist die Angabe Pflicht, weil sie über
- * Restbuchwert, Umsatzsteuer und Berichtigung entscheidet. Sonst sagt ein Hinweis, womit gerechnet ist.
+ * Fragt nach dem Stand beim Kauf, wenn die Umsatzsteuer eines Abgangs davon abhängt. Hängt nur die EÜR davon ab, bricht erst sie ab.
+ * Sonst sagt ein Hinweis, womit gerechnet ist.
  */
 export function pruefeKaufstatus(firma: Firma, anlagen: readonly Anlage[], jahr: number, fehler: string[], hinweise: string[]): void {
-  const wissen = ladeWissen("umsatzsteuer", jahr);
-  const mitEuer = unterstuetzteJahre("euer").includes(jahr);
+  const mitEuer = unterstuetzteJahre("euer").includes(jahr) && firma.rechtsform !== "ug" && firma.rechtsform !== "gmbh";
   const klein = istKlein(firma);
   const angenommen: string[] = [];
 
@@ -83,27 +119,29 @@ export function pruefeKaufstatus(firma: Firma, anlagen: readonly Anlage[], jahr:
       melde("Anlagegüter mit § 13b-Steuer oder aus dem EU-Ausland, die du als Kleinunternehmer gekauft hast, werden nicht unterstützt. Die selbst berechnete Steuer würde in den Anschaffungskosten fehlen.");
       continue;
     }
-    const steuer = kaufsteuer(b);
-    if (b.kaufAlsKleinunternehmer === null && steuer > 0 && b.vorsteuerabzug && !b.gemischteNutzung) {
+    if (ohneAngabe(b, jahr)) {
+      const steuer = kaufsteuer(b);
       const a = b.abgang && jahrVon(b.abgang.datum) === jahr ? b.abgang : null;
-      const abgeschrieben = b.abschreibung !== "linear" || monatsende(b.leistungsdatum, (b.nutzungsdauerJahre ?? 0) * 12 - 1) < tag(jahr, 1, 1);
-      const wert = mitEuer && !abgeschrieben;
-      const umsatzsteuer = a?.art === "entnahme" ? !klein || berichtigung(b, steuer, a.datum, jahr, true) !== "nein"
-        : a?.art === "verkauf" && berichtigung(b, steuer, a.datum, jahr, true) !== "nein";
-      if (a && (wert || umsatzsteuer)) {
-        melde(`„kaufAlsKleinunternehmer“ fehlt: Warst du beim Kauf am ${tagAlsText(kauftag(b))} Kleinunternehmer? true, wenn ja. false, wenn du damals Vorsteuer abziehen durftest. Davon hängen Restbuchwert und Umsatzsteuer ab.`);
-      } else if (mitEuer && b.abschreibung === "linear" && !(b.abgang && jahrVon(b.abgang.datum) < jahr)) angenommen.push(b.id);
+      // Kommt die Rechnung erst dieses Jahr, zählt auch die Vorsteuer erst jetzt. Es bleibt beim Stand am Tag der Lieferung (UStAE 15.1 Abs. 5 und 6).
+      const vorsteuerJetzt = jahrVon(b.rechnungsdatum) === jahr;
+      const umsatzsteuer = vorsteuerJetzt || (a?.art === "entnahme" && !klein)
+        || ((a?.art === "entnahme" || a?.art === "verkauf") && berichtigung(b, steuer, a.datum, jahr, true) !== "nein");
+      const [fehltInEuer] = mitEuer ? fehlenderKaufstatus({ jahr, buchungen: [b] }) : [];
+      const nochDa = !b.abgang || jahrVon(b.abgang.datum) >= jahr;
+      if (a && umsatzsteuer) melde(`„kaufAlsKleinunternehmer“ fehlt: ${frage(b)} Davon hängen Restbuchwert und Umsatzsteuer ab.`);
+      else if (fehltInEuer) hinweise.push(`${fehltInEuer} Ohne die Angabe gibt es keine EÜR. Die Voranmeldung stimmt auch so.`);
+      else if (vorsteuerJetzt || (mitEuer && zaehltInEuer(b, jahr)) || (nochDa && ((mitEuer && b.abschreibung === "linear") || imBerichtigungszeitraum(b, steuer, jahr)))) angenommen.push(b.id);
       continue;
     }
     const betroffen = vorsteuerAusWechsel(firma, b);
-    if (betroffen > wissen.wert("berichtigungAb") && tag(jahr, 1, 1) <= zeitraumende(b, berichtigungsjahre(b, wissen.wert("wertabgabeJahre"))) && (b.abgang?.datum ?? `${jahr}`) >= `${jahr}`) {
-      hinweise.push(klein
-        ? `„${b.id}“: Du bist jetzt Kleinunternehmer, konntest beim Kauf aber ${alsText(betroffen)} Vorsteuer abziehen. Für jedes Jahr als Kleinunternehmer kann ein Teil an das Finanzamt zurückgehen (§ 15a Abs. 1 UStG). Das gehört in die Umsatzsteuererklärung für ${jahr}. Das Programm rechnet es nicht.`
-        : `„${b.id}“: Du hast als Kleinunternehmer gekauft und ${alsText(betroffen)} Umsatzsteuer nicht abgezogen. Für jedes Jahr mit normaler Besteuerung kann ein Teil nachträglich abziehbar sein (§ 15a Abs. 1 UStG). Das gehört in die Umsatzsteuererklärung für ${jahr}. Das Programm rechnet es nicht.`);
+    if (imBerichtigungszeitraum(b, betroffen, jahr) && (b.abgang?.datum ?? `${jahr}`) >= `${jahr}`) {
+      hinweise.push(`${klein
+        ? `„${b.id}“: Du bist jetzt Kleinunternehmer, konntest beim Kauf aber ${alsText(betroffen)} Vorsteuer abziehen. Für jedes Jahr als Kleinunternehmer kann ein Teil an das Finanzamt zurückgehen (§ 15a Abs. 1 UStG).`
+        : `„${b.id}“: Du hast als Kleinunternehmer gekauft und ${alsText(betroffen)} Umsatzsteuer nicht abgezogen. Für jedes Jahr mit normaler Besteuerung kann ein Teil nachträglich abziehbar sein (§ 15a Abs. 1 UStG).`} ${meldungFuerBerichtigung(b, betroffen, jahr)} Das Programm rechnet es nicht.`);
     }
   }
 
   if (angenommen.length > 0) {
-    hinweise.push(`Kauf in früheren Jahren: ${angenommen.map((id) => `„${id}“`).join(", ")} ${angenommen.length === 1 ? "ist" : "sind"} so gerechnet, als ${klein ? "warst du beim Kauf schon Kleinunternehmer" : "durftest du beim Kauf Vorsteuer abziehen"}. ${klein ? "Hast du damals Vorsteuer abgezogen, trag „kaufAlsKleinunternehmer“: false ein." : "Warst du damals Kleinunternehmer, trag „kaufAlsKleinunternehmer“: true ein."} Sonst stimmen Kosten und Abschreibung nicht.`);
+    hinweise.push(`Kauf in früheren Jahren: ${angenommen.map((id) => `„${id}“`).join(", ")} ${angenommen.length === 1 ? "ist" : "sind"} so gerechnet, als ${klein ? "warst du beim Kauf schon Kleinunternehmer" : "durftest du beim Kauf Vorsteuer abziehen"}. ${klein ? "Hast du damals Vorsteuer abgezogen, trag „kaufAlsKleinunternehmer“: false ein." : "Warst du damals Kleinunternehmer, trag „kaufAlsKleinunternehmer“: true ein."} Sonst stimmen Kosten, Abschreibung und Vorsteuer nicht.`);
   }
 }

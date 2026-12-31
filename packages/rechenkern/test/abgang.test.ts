@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
 import { berechneEuer, berechneVoranmeldung, berechneZusammenfassendeMeldung, leseBuchhaltung, offeneZahlungen, monatsverlauf, SteuernFehler } from "../src/index.ts";
-import { IST, KLEIN, anlage, bricht, datei, einnahme, euer, kz, kzEuer, ustva } from "./hilfe.ts";
+import { IST, KLEIN, am, anlage, bricht, datei, einnahme, euer, kz, kzEuer, ustva } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
 
@@ -321,6 +321,61 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
     bricht(() => ustva("2026-Q1", KLEIN, [maschine("5000,00", "950,00", false, undefined, { rechnungsdatum: "2026-01-05" })]), /Kauf vor der Kleinunternehmerregelung/);
   });
 
+  it("Geld vor dem Wechsel, Verkauf danach: Frage, dann Abbruch in beide Richtungen", () => {
+    // Kauf 2024 als Kleinunternehmer, Geld am 20.12.2025 noch als Kleinunternehmer, Übergabe am 10.02.2026: 1.000 € × 19 % = 190 € fehlen.
+    const b = (abgang: Felder, damals = true): Felder => anlage("2024-07-10", { gruppe: "andere", netto: "3000,00", steuer: "570,00", abschreibung: "linear", nutzungsdauerJahre: 5, kaufAlsKleinunternehmer: damals, abgang });
+    const v = (rest: Felder = {}): Felder => verkauf({ datum: "2026-02-10", zahlungsdatum: "2025-12-20", netto: "1000,00", steuer: "190,00", ...rest });
+    const klein = (rest: Felder = {}): Felder => v({ steuerfall: "kleinunternehmer", steuer: undefined, ...rest });
+    for (const firma of [IST, { ...IST, umsatzsteuer: "soll" }]) {
+      bricht(() => ustva("2026-Q1", firma, [b(v())]), /„zahlungAlsKleinunternehmer“ fehlt: Das Geld kam schon am 20\.12\.2025/);
+      bricht(() => ustva("2026-Q1", firma, [b(v({ zahlungAlsKleinunternehmer: true }))]), /voll steuerpflichtig: 190,00 € Umsatzsteuer/);
+      // Kein Wechsel seit der Zahlung: Die Steuer war 2025 fällig.
+      assert.equal(ustva("2026-Q1", firma, [b(v({ zahlungAlsKleinunternehmer: false }))]).nullmeldung, true);
+      assert.equal(ustva("2025-Q4", firma, [b(v({ zahlungAlsKleinunternehmer: false }))]).vorauszahlungCent, 190_00);
+    }
+    // Gegenrichtung: 2025 versteuert, Verkauf erst als Kleinunternehmer.
+    bricht(() => ustva("2026-Q1", KLEIN, [b(klein(), false)]), /„zahlungAlsKleinunternehmer“ fehlt/);
+    bricht(() => ustva("2026-Q1", KLEIN, [b(klein({ zahlungAlsKleinunternehmer: false }), false)]), /bekommst du die Umsatzsteuer zurück/);
+    assert.equal(euer(2026, KLEIN, [b(klein({ zahlungAlsKleinunternehmer: true }))]).gewinnCent, -2499_00); // 3.570 − 18 × 59,50, das Geld zählte 2025
+    // Die Datei des Vorjahres bricht wie bisher ab, eine falsche Angabe auch.
+    bricht(() => ustva("2025-Q4", KLEIN, [b(v())]), /dazwischen ein Wechsel/);
+    bricht(() => ustva("2025-Q4", IST, [b(v({ zahlungAlsKleinunternehmer: true }))]), /passt nicht zur Firma/);
+    bricht(() => ustva("2026-Q1", IST, [b(v({ zahlungsdatum: null, zahlungAlsKleinunternehmer: true }))]), /passt nur zu einem „zahlungsdatum“/);
+    // Ohne deutsche Steuer und bei Zahlung im selben Jahr ist nichts zu fragen.
+    assert.equal(kz(ustva("2026-Q1", IST, [b(v({ steuerfall: "ausland", steuer: undefined }))]))["45"], "1000");
+    assert.equal(ustva("2026-Q1", IST, [b(v({ zahlungsdatum: "2026-01-20" }))]).vorauszahlungCent, 190_00);
+  });
+
+  it("Fehlt der Stand beim Kauf nur für die EÜR, rechnet die Voranmeldung trotzdem", () => {
+    const stuhl = maschine("600,00", "114,00", undefined, imMaerz({ netto: "100,00", steuer: "19,00" }));
+    assert.equal(ustva("2026-Q1", IST, [stuhl]).vorauszahlungCent, 19_00);
+    assert.match(leseBuchhaltung(datei(2026, IST, [stuhl])).hinweise.join(), /„kaufAlsKleinunternehmer“ fehlt.*Ohne die Angabe gibt es keine EÜR/);
+    bricht(() => euer(2026, IST, [stuhl]), /„kaufAlsKleinunternehmer“ fehlt.*Restbuchwert in der EÜR/);
+  });
+
+  it("Computer und GWG: Die Annahme zum Stand beim Kauf steht dabei, wenn sie zählt", () => {
+    const laptop = (rest: Felder = {}): Felder => anlage("2025-12-20", { netto: "2000,00", steuer: "380,00", abschreibung: "digital-1-jahr", rechnungsdatum: "2026-01-05", zahlungsdatum: "2026-01-05", ...rest });
+    const annahme = /„b1“ ist so gerechnet, als durftest du beim Kauf Vorsteuer abziehen/;
+    assert.equal(ustva("2026-Q1", IST, [laptop()]).vorauszahlungCent, -380_00);
+    for (const abschreibung of ["digital-1-jahr", "gwg"]) assert.match(hinweise(2026, IST, [laptop({ abschreibung, netto: "700,00", steuer: "133,00" })]), annahme);
+    assert.equal(ustva("2026-Q1", IST, [laptop({ kaufAlsKleinunternehmer: true })]).vorauszahlungCent, 0);
+    // Mit Verkauf im selben Jahr hängen 380 € Vorsteuer an der Antwort.
+    bricht(() => ustva("2026-Q1", IST, [laptop({ abgang: imMaerz({}) })]), /„kaufAlsKleinunternehmer“ fehlt/);
+    // 2025 fertig bezahlt: Nur über 1.000 € kann noch § 15a UStG kommen.
+    const alt = { rechnungsdatum: "2025-12-20", zahlungsdatum: "2025-12-20" };
+    assert.doesNotMatch(hinweise(2026, IST, [laptop(alt)]), annahme);
+    assert.match(hinweise(2026, IST, [laptop({ ...alt, netto: "6000,00", steuer: "1140,00" })]), annahme);
+  });
+
+  it("§ 44 Abs. 3 UStDV: über 6.000 € im Jahr gehört die Berichtigung in die Voranmeldung", () => {
+    // 31.000 / 5 = 6.200 € im vollen Jahr, 30.000 / 5 = 6.000 €. Im Jahr des Endes nur 6 von 12 Monaten: 3.100 €.
+    const b = (netto: string, steuer: string, tag = "2025-07-10"): Felder => maschine(netto, steuer, false, undefined, am(tag));
+    const text = (gut: Felder): string => leseBuchhaltung(datei(2026, KLEIN, [gut])).hinweise.join("\n");
+    assert.match(text(b("163157,89", "31000,00")), /2026 mehr als 6\.000,00 € sein.*Voranmeldung/);
+    assert.match(text(b("157894,74", "30000,00")), /gehört in die Umsatzsteuererklärung für 2026/);
+    assert.match(text(b("163157,89", "31000,00", "2021-07-10")), /gehört in die Umsatzsteuererklärung für 2026/);
+  });
+
   it("Entnahme nach mangelhafter Rechnung: offen, mit möglichem Betrag", () => {
     const b = (rest: Felder, kauf: Felder = {}): Felder => maschine("4000,00", "760,00", undefined, { art: "entnahme", datum: "2026-03-31", teilwert: "3000,00", ...rest }, { vorsteuerabzug: false, ...kauf });
     bricht(() => euer(2026, IST, [b({})]), /„keineVorsteuerWeil“ fehlt/);
@@ -356,13 +411,14 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
   it("Fahrzeuge, Gebäude, Raten: Frage an der Buchung, kein Abbruch", () => {
     const fragen = (text: string, rest: Felder = {}, abgang?: Felder): string =>
       hinweise(2026, IST, [maschine("5000,00", "950,00", false, abgang, { text, ...rest })]).split("\n").filter((h) => /nichts zu tun/.test(h)).join("\n");
-    for (const text of ["VW Caddy", "Pkw", "Lieferwagen", "E-Bike", "Elektroauto", "Anhänger 750 kg", "Gabelstapler", "Lastenrad"]) assert.match(fragen(text), /ein Fahrzeug/, text);
+    for (const text of ["VW Caddy", "Pkw", "Lieferwagen", "E-Bike", "Elektroauto", "Anhänger 750 kg", "Gabelstapler", "Lastenrad", "Golf", "E-Scooter", "VW-Bus"]) assert.match(fragen(text), /ein Fahrzeug/, text);
     for (const text of ["Lagerhalle", "Garage", "Grundstück am Hafen", "Gartenhaus"]) assert.match(fragen(text), /ein Gebäude/, text);
     for (const text of ["Fräse, 2. Rate", "Kamera auf Raten", "Drucker, Anzahlung"]) assert.match(fragen(text), /Raten bezahlt/, text);
-    for (const text of ["Kamera", "Servierwagen", "Werkstattwagen", "Rollcontainer", "Autoradio", "Laptop", "PC-Gehäuse", "Laborwaage", "Druckerei-Presse", "Vanille-Rührer", "Generator", "Operationsleuchte"]) assert.equal(fragen(text), "", text);
+    for (const text of ["Kamera", "Servierwagen", "Werkstattwagen", "Rollcontainer", "Autoradio", "Laptop", "PC-Gehäuse", "Laborwaage", "Druckerei-Presse", "Vanille-Rührer", "Generator", "Operationsleuchte", "Kombi-Drucker", "Auto-Fokus-Objektiv", "USB-Bus-Adapter", "Haus-Alarmanlage"]) assert.equal(fragen(text), "", text);
     // Ohne passendes Wort zählen Betrag und Nutzungsdauer.
     assert.match(fragen("Kauf Autohaus Muster", { netto: "30000,00", steuer: "5700,00", nutzungsdauerJahre: 6 }), /ein Gebäude|ein Fahrzeug/);
     assert.match(fragen("Kauf Nr. 7", { netto: "30000,00", steuer: "5700,00", nutzungsdauerJahre: 6 }), /ein Fahrzeug/);
+    for (const nutzungsdauerJahre of [5, 8, 12]) assert.equal(fragen("Fräse", { netto: "30000,00", steuer: "5700,00", nutzungsdauerJahre }), "");
     assert.match(fragen("Objekt Nr. 7", { nutzungsdauerJahre: 33 }), /ein Gebäude/);
     assert.match(fragen("Kamera", {}, imMaerz({ zahlungsdatum: "2026-08-31" })), /mehreren Teilen oder Raten/);
     assert.match(fragen("Kamera", {}, imMaerz({ netto: "20000,00", steuer: "3800,00" })), /mehreren Teilen oder Raten/);

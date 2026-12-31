@@ -1,5 +1,6 @@
 import { entnahmesteuer, imBetrieb, verkaufspreis } from "../buchungen/abgang.ts";
 import { abziehbareVorsteuer, abzugProzent, summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
+import { fehlenderKaufstatus } from "../buchungen/kaufstatus.ts";
 import { kosten } from "../buchungen/zusammenhang.ts";
 import type { AbgangArt, Anlage, AnlageGruppe, Ausgabe, Buchhaltung, Einnahme } from "../buchungen/format.ts";
 import { type Tag, jahrVon, monatsende, tagAlsText } from "../gemeinsam/datum.ts";
@@ -114,6 +115,8 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Für kleine Holdings gibt es den Befehl „holding“, andere Bilanzen werden nicht unterstützt.");
   }
   const wissen = ladeWissen("euer", jahr);
+  const fehlt = fehlenderKaufstatus({ jahr, buchungen });
+  if (fehlt.length > 0) throw new SteuernFehler(fehlt);
   const tage = wissen.wert("kurzeZeitTage");
   const kleinunternehmer = firma.umsatzsteuer === "kleinunternehmer";
   const hinweise: string[] = [];

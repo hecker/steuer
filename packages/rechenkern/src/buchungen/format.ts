@@ -160,6 +160,8 @@ export interface Verkauf {
   rechnungsdatum: Tag | null;
   /** null: noch nicht bezahlt */
   zahlungsdatum: Tag | null;
+  /** Stand am Tag der Zahlung. Nur nötig, wenn das Geld in einem früheren Jahr kam als der Verkauf. null: nicht angegeben */
+  zahlungAlsKleinunternehmer: boolean | null;
   /** Warum aus dem Kauf keine Vorsteuer abziehbar war. Nur nötig, wenn davon eine Berichtigung nach § 15a UStG abhängt. */
   keineVorsteuerWeil: (typeof KEINE_VORSTEUER_WEIL)[number] | null;
 }

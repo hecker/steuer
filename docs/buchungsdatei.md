@@ -198,7 +198,7 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | `abschreibung` | `gwg`: bis 800 € netto und allein nutzbar, sofort abziehbar. `digital-1-jahr`: Computer und Software, sofort abziehbar. `linear`: über mehrere Jahre. |
 | `nutzungsdauerJahre` | Pflicht bei `linear`. Bei `gwg` nur für Geräte mit `umsatzsteuer`: `ganz` ab 500 € netto. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
 | `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis |
-| `kaufAlsKleinunternehmer` | nur bei Käufen aus früheren Jahren: Warst du damals Kleinunternehmer? `true` oder `false`. Ohne Angabe rechnet das Programm mit dem Stand von heute und sagt das. Mit `abgang` ist die Angabe Pflicht, wenn das Ergebnis davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
+| `kaufAlsKleinunternehmer` | nur bei Käufen aus früheren Jahren: Warst du damals Kleinunternehmer? `true` oder `false`. Ohne Angabe rechnet das Programm mit dem Stand von heute und sagt das. Mit `abgang` ist die Angabe Pflicht, wenn das Ergebnis davon abhängt. Betrifft sie nur die EÜR, rechnet die Voranmeldung auch ohne. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 | `gemischteNutzung` | nur bei Geräten, die du auch privat nutzt, siehe unten |
 | `abgang` | nur wenn du das Gut verkauft, privat übernommen, verschrottet oder verloren hast |
 
@@ -215,9 +215,11 @@ Der Stand beim Kauf und der Stand heute zählen getrennt. Beim Kauf gilt der Tag
 | Kleinunternehmer | normale Besteuerung | mit Umsatzsteuer | mit Umsatzsteuer | ohne Umsatzsteuer |
 | normale Besteuerung | Kleinunternehmer | ohne Umsatzsteuer | ohne Umsatzsteuer | ohne Umsatzsteuer |
 
-Standen beim Kauf mehr als 1.000 € Umsatzsteuer auf der Rechnung, kann nach dem Wechsel ein Teil der Vorsteuer zu berichtigen sein, meist fünf Jahre lang ([§ 15a UStG](https://www.gesetze-im-internet.de/ustg_1980/__15a.html), [§ 44 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__44.html)). Das rechnet das Programm nicht. Beim Verkauf bricht es dann ab, bei der Entnahme nur, wenn du früher Vorsteuer abgezogen hast. Sonst weist es darauf hin.
+Standen beim Kauf mehr als 1.000 € Umsatzsteuer auf der Rechnung, kann nach dem Wechsel ein Teil der Vorsteuer zu berichtigen sein, meist fünf Jahre lang ([§ 15a UStG](https://www.gesetze-im-internet.de/ustg_1980/__15a.html), [§ 44 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__44.html)). Bis 6.000 € je Gut und Jahr gehört das in die Umsatzsteuererklärung, darüber schon in die Voranmeldung. Das rechnet das Programm nicht. Beim Verkauf bricht es dann ab, bei der Entnahme nur, wenn du früher Vorsteuer abgezogen hast. Sonst weist es darauf hin.
 
 Hast du vor dem Wechsel verkauft und das Geld erst danach bekommen, zählt für die Umsatzsteuer der Tag des Verkaufs. Trag den Steuerfall von damals ein.
+
+Kam das Geld in einem früheren Jahr als der Verkauf, fragt das Programm nach `zahlungAlsKleinunternehmer`. Lag dazwischen ein Wechsel, bricht es ab: Der Verkauf richtet sich nach dem neuen Stand, die Zahlung wurde aber nach dem alten behandelt ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 19.7).
 
 ## Verkauft, entnommen, kaputt: `abgang`
 
@@ -237,6 +239,7 @@ Die Buchung des Kaufs bleibt, wie sie ist. `abgang` kommt dazu:
 | `steuerfall` | Verkauf: wie bei [Einnahmen](#steuerfälle-bei-einnahmen), auch mit `ustIdKunde`. Kleinunternehmer: `kleinunternehmer`. Geräte mit `umsatzsteuer`: `keine` trotz möglicher Vorsteuer: `kein-umsatz`. |
 | `netto`, `steuer` oder `brutto` | Verkauf: der ganze Preis. Bei Geräten mit `umsatzsteuer`: `anteilig` nur `brutto`, das Programm teilt. |
 | `zahlungsdatum` | Verkauf: Tag, an dem das Geld kam, oder `null` |
+| `zahlungAlsKleinunternehmer` | Verkauf: nur wenn das Geld in einem früheren Jahr kam als der Verkauf. Warst du am Tag der Zahlung Kleinunternehmer? `true` oder `false`. |
 | `rechnungsdatum` | Verkauf: nur bei `eu-lieferung` nötig, für Voranmeldung und Zusammenfassende Meldung |
 | `keineVorsteuerWeil` | Verkauf und Entnahme bei `vorsteuerabzug`: `false`, nur wenn das Programm danach fragt. `rechnung`: Die Kaufrechnung reichte nicht. `andere-gruende`: z. B. steuerfreie Umsätze. Beim Verkauf bricht es dann ab (§ 15a UStG). Warst du beim Kauf Kleinunternehmer, passt stattdessen `kaufAlsKleinunternehmer`: `true`. |
 | `teilwert` | Entnahme: Was ist das Gut an diesem Tag für den Betrieb wert? Durftest du beim Kauf Vorsteuer abziehen, ohne Umsatzsteuer. |
