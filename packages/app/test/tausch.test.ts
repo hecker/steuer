@@ -38,6 +38,8 @@ test("Anteilstausch: Ein verspäteter Nachweis bleibt bei den Aufgaben, mit Span
   const inhalt = mit({}, { nachweise: [{ stichtag: "2027-03-02", eingegangen: "2027-08-01", beleg: null }] });
   assert.deepEqual(aufgaben(ladeBestand(ordner(inhalt), "2027-09-01").dateien, "2027-09-01").jetzt[0]?.titel, "Nachweis zur Sperrfrist, Stichtag 02.03.2027 kam zu spät");
   const { text } = await (await starte(t, ordner(inhalt), "2027-09-01")).seite("/");
+  assert.match(text, /Offen ist, ob das Finanzamt ihn berücksichtigt/);
+  assert.doesNotMatch(text, /Nach dieser Datei fehlt er/);
   assert.match(text.replace(/<[^>]+>/g, ""), /Wenn der späte Nachweis nicht zählt[\s\S]*Einbringungsgewinn II: 0,00 € bis 700\.000,00 €, davon steuerpflichtig 0,00 € bis 420\.000,00 €/);
 });
 

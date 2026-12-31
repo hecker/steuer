@@ -141,7 +141,11 @@ export const titelblock = (titel: string | Html, unter: Html | string | null = n
 
 function aufgabentext(a: Aufgabe): string {
   if (a.art === "klaeren" && a.datei.art === "betrieb") return a.datei.klaeren.map(ohneVorsatz).join(" ");
+  if (a.art === "klaeren" && a.datei.art === "anteilstausch") return "Nach diesen Angaben war der Buchwert nicht möglich. Hol dir Hilfe. Was fehlt, steht unter „Voraussetzungen für den Buchwert“.";
   if (a.art === "nachweis") {
+    if (a.nachweisstand === "verspaetet") return "Offen ist, ob das Finanzamt ihn berücksichtigt. Sonst droht eine rückwirkende Steuer. Hol dir jetzt Hilfe und lass es schriftlich klären.";
+    if (a.nachweisstand === "abgelehnt") return "Er zählt nach dieser Datei nicht. Dann droht eine rückwirkende Steuer. Hol dir jetzt Hilfe.";
+    if (a.nachweisstand === "abgegeben") return "Die Holding hat keine gesperrten Anteile mehr. Frag das Finanzamt, was es noch braucht.";
     if (a.dringlichkeit === "klaeren") return "Nach dieser Datei fehlt er. Dann droht eine rückwirkende Steuer. Schick ihn sofort oder lass den Eingang eintragen.";
     return a.dringlichkeit === "spaeter" ? "Erst nach dem Stichtag schicken, an das Finanzamt des Gründers." : "Jetzt an das Finanzamt des Gründers schicken. Die Vorlage liefert der Befehl mit --schreiben.";
   }
