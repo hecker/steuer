@@ -129,7 +129,7 @@ function pruefeKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung, fehler:
     if (b.art === "einnahme" && b.steuerfall !== "kleinunternehmer" && b.steuerfall !== "kein-umsatz") {
       fehler.push(`${ort}: Der Steuerfall „${b.steuerfall}“ wird für Kleinunternehmer nicht unterstützt.`);
     }
-    const frueher = (b.art === "ausgabe" || b.art === "anlage") && b.kaufAlsKleinunternehmer === null && jahrVon(kauftag(b)) < jahr ? " Warst du beim Kauf noch keiner, trag „kaufAlsKleinunternehmer“: false ein." : "";
+    const frueher = (b.art === "ausgabe" || b.art === "anlage") && b.kaufAlsKleinunternehmer === null && (b.korrektur || jahrVon(kauftag(b)) < jahr) ? " Warst du beim Kauf noch keiner, trag „kaufAlsKleinunternehmer“: false ein." : "";
     const alsKlein = (b.art === "ausgabe" || b.art === "anlage") && kleinBeimKauf(firma, b);
     if (alsKlein && b.steuerfall.startsWith("eu-erwerb")) {
       fehler.push(`${ort}: Innergemeinschaftliche Erwerbe von Kleinunternehmern (Erwerbsschwelle) werden nicht unterstützt.${frueher}`);

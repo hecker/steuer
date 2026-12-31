@@ -42,7 +42,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `sondervorauszahlung` | nur bei Monat mit Dauerfristverlängerung: der angemeldete Betrag. Er wird im Dezember abgezogen. |
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
 | `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
-| `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn es nie anders war, sonst der erste Tag, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
+| `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn du nie gewechselt hast, egal wann du angefangen hast, sonst der erste Tag nach dem Wechsel, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 
 ## `umsatzsteuerangaben`
 
@@ -229,6 +229,8 @@ Trag bei der Firma einmal `umsatzsteuerSeit` ein. Daraus leitet das Programm den
 | Leistung mit normaler Besteuerung, Rechnung oder Gutschrift erst als Kleinunternehmer | bricht ab. Die Vorsteuer ist noch abziehbar oder zurückzuzahlen. |
 
 Es bricht nur der betroffene Zeitraum ab.
+
+Die Grenzen von 1.000 € und 6.000 € gelten je Lieferung oder Leistung ([§ 44 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__44.html)). Welche Anzahlungen zusammengehören, weiß das Programm nicht. Für den Hinweis zählt es deshalb alle Ausgaben mit demselben `leistungsdatum` zusammen, abgebrochen wird nur bei mehr als 6.000 € in einer Buchung. Kommen mehrere Anzahlungen für dieselbe Lieferung zusammen über 6.000 €, gehört die Berichtigung trotzdem schon in die Voranmeldung.
 
 **Anlagegüter:**
 

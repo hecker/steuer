@@ -128,7 +128,11 @@ function meldungFuerBerichtigung(b: Anlage, steuer: Cent, jahr: number): string 
 const ohneAngabe = (b: Anlage, jahr: number): boolean =>
   b.kaufAlsKleinunternehmer === null && jahrVon(kauftag(b)) < jahr && kaufsteuer(b) > 0 && b.vorsteuerabzug && !b.gemischteNutzung;
 
-const frage = (b: Anlage): string => `Warst du beim Kauf am ${tagAlsText(kauftag(b))} Kleinunternehmer? true, wenn ja. false, wenn du damals Vorsteuer abziehen durftest.`;
+/** Eine Antwort bei der Firma klärt alle Fragen zum Stand. Ist sie schon da, reicht sie hier nicht. */
+export const einmalAntworten = (firma: Firma): string =>
+  firma.umsatzsteuerSeit === null ? "Trag bei „firma“ einmal „umsatzsteuerSeit“ ein: „immer“, wenn du nie zwischen Kleinunternehmer und normaler Besteuerung gewechselt hast, egal wann du angefangen hast. Sonst den ersten Tag der heutigen Besteuerung, z. B. „2026-01-01“." : "";
+
+const frage = (firma: Firma, b: Anlage): string => `Warst du beim Kauf am ${tagAlsText(kauftag(b))} Kleinunternehmer? ${firma.umsatzsteuerSeit === null ? `${einmalAntworten(firma)} Reicht das nicht, trag „kaufAlsKleinunternehmer“ ein: ` : ""}true, wenn ja. false, wenn du damals Vorsteuer abziehen durftest.`;
 
 /** Zählen Kosten oder Vorsteuer des Kaufs in diesem Jahr für die EÜR? */
 function zaehltInEuer(b: Anlage, jahr: number): boolean {
@@ -138,9 +142,9 @@ function zaehltInEuer(b: Anlage, jahr: number): boolean {
 }
 
 /** Was in der EÜR fehlt, wenn ein Gut abgeht und der Stand beim Kauf offen ist. Die Umsatzsteuer hängt davon nicht immer ab. */
-export function fehlenderKaufstatus({ jahr, buchungen }: Pick<Buchhaltung, "jahr" | "buchungen">): string[] {
+export function fehlenderKaufstatus({ jahr, firma, buchungen }: Buchhaltung): string[] {
   return buchungen.flatMap((b) => (b.art === "anlage" && ohneAngabe(b, jahr) && b.abgang && jahrVon(b.abgang.datum) === jahr && zaehltInEuer(b, jahr)
-    ? [`Buchung „${b.id}“: „kaufAlsKleinunternehmer“ fehlt: ${frage(b)} Davon hängt der Restbuchwert in der EÜR ab.`] : []));
+    ? [`Buchung „${b.id}“: „kaufAlsKleinunternehmer“ fehlt: ${frage(firma, b)} Davon hängt der Restbuchwert in der EÜR ab.`] : []));
 }
 
 /**
@@ -166,9 +170,9 @@ export function pruefeKaufstatus(firma: Firma, anlagen: readonly Anlage[], jahr:
       const vorsteuerJetzt = jahrVon(b.rechnungsdatum) === jahr;
       const umsatzsteuer = vorsteuerJetzt || (a?.art === "entnahme" && !klein)
         || ((a?.art === "entnahme" || a?.art === "verkauf") && berichtigung(b, steuer, a.datum, jahr, true) !== "nein");
-      const [fehltInEuer] = mitEuer ? fehlenderKaufstatus({ jahr, buchungen: [b] }) : [];
+      const [fehltInEuer] = mitEuer ? fehlenderKaufstatus({ jahr, firma, buchungen: [b] }) : [];
       const nochDa = !b.abgang || jahrVon(b.abgang.datum) >= jahr;
-      if (a && umsatzsteuer) melde(`„kaufAlsKleinunternehmer“ fehlt: ${frage(b)} Davon hängen Restbuchwert und Umsatzsteuer ab.`);
+      if (a && umsatzsteuer) melde(`„kaufAlsKleinunternehmer“ fehlt: ${frage(firma, b)} Davon hängen Restbuchwert und Umsatzsteuer ab.`);
       else if (fehltInEuer) hinweise.push(`${fehltInEuer} Ohne die Angabe gibt es keine EÜR. Die Voranmeldung stimmt auch so.`);
       // Zählt die Vorsteuer erst jetzt, fragt umsatzsteuer/wechsel.ts.
       else if (!vorsteuerJetzt && ((mitEuer && zaehltInEuer(b, jahr)) || (nochDa && ((mitEuer && b.abschreibung === "linear") || imBerichtigungszeitraum(b, steuer, jahr))))) angenommen.push(b.id);

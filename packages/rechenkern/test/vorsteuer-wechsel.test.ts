@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { leseBuchhaltung } from "../src/index.ts";
-import { IST, KLEIN, am, ausgabe, bricht, datei, einnahme, euer, kz, kzEuer, ustva } from "./hilfe.ts";
+import { IST, KLEIN, am, anlage, ausgabe, bricht, datei, einnahme, euer, kz, kzEuer, ustva } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
 const NEU = { umsatzsteuerSeit: "2026-01-01" };
@@ -121,4 +121,37 @@ test("Keine Frage ohne Belege aus dem Vorjahr und ohne Umsatzsteuer", () => {
   assert.equal(ustva("2026-Q1", IST, b).vorauszahlungCent, -190_00);
   assert.equal(kzEuer(euer(2026, IST, b))["185"], "190,00");
   assert.doesNotMatch(hinweise(2026, IST, b), /Seit wann/);
+});
+
+test("Gründungstag statt „immer“: einmal erklärt, mit „gruendung“ gar nicht gefragt", () => {
+  const gutschrift = ausgabe("inland-19", "2026-02-10", { netto: "-1000,00", steuer: "-190,00", korrektur: true, rechnungBezahlt: false });
+  const tag = { ...IST, umsatzsteuerSeit: "2021-05-01" };
+  bricht(() => ustva("2026-Q1", tag, [gutschrift]), /im 1\. Quartal 2026.*erst angefangen, trag dort stattdessen „immer“ ein/);
+  for (const firma of [{ ...tag, gruendung: "2021-05-01" }, { ...IST, ...NIE }]) assert.equal(ustva("2026-Q1", firma, [gutschrift]).vorauszahlungCent, 190_00);
+  // Vor dem Tag gab es die Firma schon: Dann war es ein Wechsel.
+  bricht(() => ustva("2026-Q1", { ...tag, gruendung: "2020-05-01" }, [gutschrift]), /Warst du damals Kleinunternehmer/);
+});
+
+test("Jede Frage nennt zuerst die Antwort, die alle klärt", () => {
+  const geld = einnahme("regel-19", "2026-02-10", { netto: "1000,00", steuer: "190,00", zahlungsdatum: "2025-12-20" });
+  const gut = anlage("2024-07-10", { netto: "7000,00", steuer: "1330,00", abschreibung: "linear", nutzungsdauerJahre: 5, abgang: { art: "verkauf", datum: "2026-02-10", steuerfall: "regel-19", netto: "1000,00", steuer: "190,00", zahlungsdatum: "2026-02-10" } });
+  for (const b of [geld, gut, dezember()]) bricht(() => ustva("2026-Q1", IST, [b]), /„umsatzsteuerSeit“ ein: „immer“, wenn du nie .* egal wann du angefangen hast/);
+  // 1.190 − 1.000 = 190 € aus dem Verkauf, 190 € Vorsteuer aus der Dezemberrechnung. Das Kundengeld war 2025 zu versteuern.
+  assert.equal(ustva("2026-Q1", { ...IST, ...NIE }, [geld, gut, dezember()]).vorauszahlungCent, 0);
+  // Steht die Antwort schon da und reicht nicht, wird nur noch nach der Buchung gefragt.
+  assert.throws(() => ustva("2026-Q1", { ...IST, ...NEU }, [gut]), (f: Error) => /„kaufAlsKleinunternehmer“ fehlt/.test(f.message) && !/umsatzsteuerSeit/.test(f.message));
+  bricht(() => ustva("2026-Q1", KLEIN, [ausgabe("eu-erwerb-19", "2026-02-10", { netto: "-100,00", korrektur: true, rechnungBezahlt: false })]), /beim Kauf noch keiner, trag „kaufAlsKleinunternehmer“: false/);
+});
+
+test("Anzahlungen für dieselbe Lieferung zählen beim Hinweis zusammen: 900 € + 900 € = 1.800 €", () => {
+  const teil = (rest: Felder = {}): Felder => voraus("4736,84", "900,00", rest);
+  const alt = { rechnungsdatum: "2025-12-05" };
+  assert.match(hinweise(2026, { ...IST, ...NEU }, [teil(), teil()]), /Als Kleinunternehmer gekauft: „b1“, „b2“.*Anzahlungen für dieselbe Lieferung/);
+  assert.match(hinweise(2026, { ...KLEIN, ...NEU }, [teil(alt), teil(alt)]), /damals abgezogene Vorsteuer geht zurück/);
+  assert.match(hinweise(2025, IST, [teil(alt), teil(alt)]), /erst später geliefert: „b1“, „b2“/);
+  assert.match(hinweise(2026, IST, [teil(alt), teil(alt)]), /Seit wann gilt für dich/);
+  // Einzeln oder an verschiedenen Tagen geliefert bleibt es unter 1.000 €.
+  for (const b of [[teil()], [teil(), teil({ leistungsdatum: "2026-02-11" })]]) assert.doesNotMatch(hinweise(2026, { ...IST, ...NEU }, b), /§ 15a/);
+  // Ein Rabatt in derselben Rechnung mindert: 1.007 − 19 = 988 €.
+  assert.doesNotMatch(hinweise(2026, { ...IST, ...NEU }, [voraus("5300,00", "1007,00"), voraus("-100,00", "-19,00", { negativerTeil: true })]), /§ 15a/);
 });
