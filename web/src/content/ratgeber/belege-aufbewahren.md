@@ -1,8 +1,8 @@
 ---
 titel: "Belege aufbewahren: wie lange, und wann ein Foto reicht"
-suchtitel: "Belege aufbewahren: Fristen 2027 und digital per Foto"
+suchtitel: "Belege aufbewahren: Fristen 2027 und Foto"
 beschreibung: "Rechnungen 8 Jahre, Aufzeichnungen 10, Geschäftsbriefe 6: was du ab 1. Januar 2027 wegwerfen darfst, was bleiben muss und wann ein Foto das Papier ersetzt."
-kurz: "Rechnungen und andere Belege bewahrst du acht Jahre auf, deine Aufzeichnungen und Jahresabschlüsse zehn und Geschäftsbriefe sechs. Ab dem 1. Januar 2027 dürfen deshalb die meisten Belege aus 2018 weg. Papier darfst du fotografieren und danach wegwerfen, wenn das Bild vollständig und lesbar ist und du kurz aufschreibst, wie du vorgehst."
+kurz: "Rechnungen und andere Belege bewahrst du acht Jahre auf, deine Aufzeichnungen und Jahresabschlüsse zehn und Geschäftsbriefe sechs. Ab dem 1. Januar 2027 dürfen deshalb die meisten Belege aus 2018 weg. Papier darfst du nach dem Fotografieren wegwerfen, wenn das Bild lesbar ist und niemand es unbemerkt ändern kann. Ein normaler Ordner auf dem Computer reicht dafür in der Regel nicht."
 reihe: 11
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
@@ -35,49 +35,51 @@ quellen:
 | Aufzeichnungen, Anlagenverzeichnis, Jahresabschluss | 10 Jahre | 2016 oder früher fertig wurde |
 | Geschäftsbriefe und E-Mails mit solchem Inhalt | 6 Jahre | 2020 oder früher kam oder ging |
 
-Die Fristen stehen in [§ 147 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html). Sie beginnen immer erst am Ende des Kalenderjahres. Eine Rechnung vom März 2018 zählt ab dem 31. Dezember 2018 und läuft am 31. Dezember 2026 ab. Eine Rechnung von heute bewahrst du bis Ende 2034 auf.
+Die Fristen stehen in [§ 147 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html). Sie beginnen immer erst am Ende des Kalenderjahres. Eine Rechnung vom März 2018 kann deshalb erst nach dem 31. Dezember 2026 weg. Eine Rechnung aus 2027 bewahrst du bis Ende 2035 auf.
 
-Die acht Jahre gelten seit 2025, davor waren es zehn. Die kürzere Frist gilt auch für [ältere Belege](https://www.gesetze-im-internet.de/aoeg_1977/art_97__19a.html), deren Frist Ende 2024 noch lief. Für UG und GmbH stehen dieselben Fristen im [Handelsgesetzbuch](https://www.gesetze-im-internet.de/hgb/__257.html).
+Bis 2024 galten für Belege zehn Jahre. Die kürzere Frist gilt auch für [ältere](https://www.gesetze-im-internet.de/aoeg_1977/art_97__19a.html), wenn die alte Ende 2024 noch lief. Für UG und GmbH stehen dieselben Fristen im [Handelsgesetzbuch](https://www.gesetze-im-internet.de/hgb/__257.html). Beim Jahresabschluss beginnt die Frist dort erst mit dem Jahr, in dem die Gesellschafter ihn beschlossen haben.
 
 ## Drei Gründe, etwas länger zu behalten
 
-**Du hast es erst später fertig gemacht.** Bei Aufzeichnungen zählt das Jahr der letzten Eintragung, nicht das Jahr, um das es geht. Hast du deine Einnahmen und Ausgaben für 2016 erst im Mai 2017 zusammengestellt, läuft die Frist bis Ende 2027. Wer nur auf die Jahreszahl am Ordner schaut, wirft hier ein Jahr zu früh weg.
+**Du hast es erst später fertig gemacht.** Bei Aufzeichnungen zählt das Jahr der letzten Eintragung. Hast du deine Einnahmen und Ausgaben für 2016 erst im Mai 2017 zusammengestellt, läuft die Frist bis Ende 2027.
 
-**Du schreibst etwas noch ab.** Angenommen, du hast im Januar 2018 Büromöbel für 2.600 Euro gekauft und verteilst den Preis nach der [amtlichen Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile) auf 13 Jahre, also 200 Euro im Jahr bis 2030. Dann belegt die Rechnung von 2018 auch noch deinen Abzug für 2030. [Heb sie auf](https://ao.bundesfinanzministerium.de/ao/2026/Anhaenge/BMF-Schreiben-und-gleichlautende-Laendererlasse/Anhang-33/inhalt.html), bis auch dieses Jahr steuerlich abgeschlossen ist (GoBD Rz. 81).
+**Du schreibst etwas noch ab.** Du hast im Januar 2018 Büromöbel für 2.600 Euro gekauft und verteilst den Preis nach der [amtlichen Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile) auf 13 Jahre, also 200 Euro im Jahr bis 2030. Die Rechnung belegt dann auch noch deinen Abzug für 2030. [Heb sie auf](https://ao.bundesfinanzministerium.de/ao/2026/Anhaenge/BMF-Schreiben-und-gleichlautende-Laendererlasse/Anhang-33/inhalt.html), bis auch dieses Jahr steuerlich abgeschlossen ist (GoBD Rz. 81).
 
-**Ein Steuerjahr ist noch offen.** Solange das Finanzamt die Steuer noch ändern kann, darf nichts weg, was dafür wichtig ist. Das betrifft dich, wenn du Erklärungen sehr spät abgegeben hast, ein Einspruch läuft oder eine Prüfung begonnen hat.
-
-Leg vor dem Wegwerfen eine Kiste für diese drei Fälle an. Den Rest kannst du vernichten, am besten im Aktenvernichter, denn auf Rechnungen stehen Daten deiner Kunden.
+**Ein Steuerjahr ist noch offen.** Kann das Finanzamt die Steuer noch ändern, darf nichts weg, was dafür wichtig ist. Das ist so nach einer sehr späten Erklärung, bei einem Einspruch oder einer Prüfung.
 
 ## Papier fotografieren und wegwerfen
 
-Das Bundesfinanzministerium erlaubt das ausdrücklich, auch [mit dem Smartphone](https://ao.bundesfinanzministerium.de/ao/2026/Anhaenge/BMF-Schreiben-und-gleichlautende-Laendererlasse/Anhang-33/inhalt.html) (GoBD Rz. 130 und 140). GoBD heißen die Regeln der Finanzverwaltung für digitale Aufzeichnungen. Sie gelten auch für kleine Betriebe mit EÜR.
+Das Bundesfinanzministerium erlaubt das ausdrücklich, auch [mit dem Smartphone](https://ao.bundesfinanzministerium.de/ao/2026/Anhaenge/BMF-Schreiben-und-gleichlautende-Laendererlasse/Anhang-33/inhalt.html) (GoBD Rz. 130 und 140). GoBD heißen die Regeln der Finanzverwaltung für digitale Unterlagen.
 
-1. Fotografiere den ganzen Beleg, mit Rückseite, wenn dort etwas steht. Quittungen auf Thermopapier gleich, sie verblassen.
+1. Fotografiere den ganzen Beleg, mit Rückseite, wenn dort etwas steht. Quittungen gleich, sie verblassen.
 2. Prüf das Bild: Datum, Betrag, Steuersatz und Verkäufer müssen lesbar sein.
-3. Leg es dort ab, wo du alle Belege sammelst, und sichere den Ordner an einem zweiten Ort.
+3. Speichere es dort, wo Änderungen und Löschungen sichtbar bleiben, und sichere es an einem zweiten Ort.
 4. Wirf das Papier erst danach weg.
 
-Dazu gehört eine kurze Beschreibung, wie du vorgehst (GoBD Rz. 136). Für einen Betrieb mit einer Person kann sie so aussehen:
+**Schritt 3 ist der schwierige.** Ein normaler Ordner auf dem Computer genügt „regelmäßig nicht“ (Rz. 110), weil du dort jede Datei unbemerkt austauschen kannst. Als Schutz nennt das Ministerium zum Beispiel Sperren, Festschreiben und Versionen. Das kann ein Belegprogramm sein, das Belege festschreibt, oder ein Speicher mit Versionsverlauf. Sieh nach, ob er alte Fassungen und Gelöschtes wirklich acht Jahre behält.
 
-> Ich fotografiere Papierbelege am Tag, an dem ich sie bekomme, mit dem Handy. Ich prüfe, ob alles lesbar und vollständig ist. Fehlt etwas, fotografiere ich neu. Die Bilder liegen im Ordner „Belege“, nach Monaten sortiert, und werden täglich gesichert. Danach werfe ich das Papier weg. Gilt ab 1. Januar 2027.
+**Was offen ist:** Eine amtliche Liste geeigneter Programme gibt es nicht, und Zertifikate der Anbieter binden das Finanzamt nicht (Rz. 179 bis 181). Bei Betrieben mit EÜR unter der Umsatzgrenze für Kleinunternehmer zählt auch die Größe (Rz. 15). Was dort genügt, steht nicht dabei. Hast du keinen geschützten Speicher, behalte das Papier.
 
-Das ist unser Vorschlag, kein amtliches Muster. Schreib nur hinein, was du wirklich tust, und bewahre alte Fassungen auf.
+Schreib außerdem kurz auf, wie du vorgehst (Rz. 136), zum Beispiel so:
 
-Behalte das Original, wenn es vor Gericht wichtig werden kann, etwa unterschriebene Verträge, Bürgschaften und notarielle Urkunden. Ein Foto beweist dort weniger.
+> Ich fotografiere Papierbelege am Tag, an dem ich sie bekomme, mit dem Handy. Ich prüfe, ob alles lesbar und vollständig ist. Die Bilder speichere ich in [Programm], nach Monaten sortiert. Dort bleiben alte Fassungen und gelöschte Dateien acht Jahre erhalten. Einmal in der Woche sichere ich alles auf [Ort]. Danach werfe ich das Papier weg. Gilt ab [Datum].
+
+Das ist unser Vorschlag, kein amtliches Muster. Schreib nur hinein, was du wirklich tust.
+
+Behalte das Original, wenn es vor Gericht wichtig werden kann, etwa unterschriebene Verträge und notarielle Urkunden. Auch bestimmte Zollpapiere aus Importen brauchst du [im Original](https://www.recht.bund.de/bgbl/1/2026/412/VO.html).
 
 ## PDF-Rechnungen nicht nur ausdrucken
 
-Was digital ankommt, muss [digital bleiben](https://ao.bundesfinanzministerium.de/ao/2026/Anhaenge/BMF-Schreiben-und-gleichlautende-Laendererlasse/Anhang-33/inhalt.html) (GoBD Rz. 119). Ein Ausdruck im Ordner ersetzt die Datei nicht. Speichere also die PDF aus der E-Mail oder dem Kundenkonto. Verlass dich nicht darauf, dass der Anbieter sie acht Jahre bereithält.
+Was digital ankommt, muss [digital bleiben](https://ao.bundesfinanzministerium.de/ao/2026/Anhaenge/BMF-Schreiben-und-gleichlautende-Laendererlasse/Anhang-33/inhalt.html) (GoBD Rz. 119). Lade Rechnungen aus Kundenkonten herunter und speichere sie so geschützt wie die Fotos.
 
-Die E-Mail selbst brauchst du nicht, wenn sie nur die Rechnung transportiert hat (Rz. 121). Steht darin etwas Wichtiges, etwa ein vereinbarter Rabatt, gehört sie dazu.
+Die E-Mail selbst brauchst du nicht, wenn sie nur die Rechnung transportiert hat (Rz. 121). Steht darin zum Beispiel ein vereinbarter Rabatt, hebst du sie auf.
 
-Bei einer E-Rechnung zählt der Datensatz, also die XML-Datei. Bei ZUGFeRD steckt sie in der PDF, dort reicht es, wenn du die Datei unverändert speicherst.
+Bei einer E-Rechnung zählt die XML-Datei. Bei ZUGFeRD steckt sie in der PDF, die du unverändert speicherst.
 
 ## Neu ab 2027: auch Jahresabschlüsse digital
 
-Bisher mussten Jahresabschluss und Eröffnungsbilanz auf Papier bleiben. Ab dem 1. Januar 2027 [reicht auch hier](https://www.recht.bund.de/bgbl/1/2026/412/VO.html) eine digitale Fassung, wenn sie genauso aussieht wie das Original. Das gilt für alle Unterlagen, deren Frist an diesem Tag noch läuft, und betrifft vor allem UG und GmbH. An den Fristen selbst ändert das Gesetz nichts.
+Bisher mussten Jahresabschluss und Eröffnungsbilanz auf Papier bleiben. Ab dem 1. Januar 2027 [reicht auch hier](https://www.recht.bund.de/bgbl/1/2026/412/VO.html) eine digitale Fassung, wenn sie genauso aussieht wie das Original. Das gilt für alle Unterlagen, deren Frist an diesem Tag noch läuft, und betrifft vor allem UG und GmbH.
 
 ## Wann du Hilfe holen solltest
 
-Frag eine Steuerberatung, bevor du wegwirfst, wenn eine Prüfung angekündigt ist, wenn du eine Immobilie im Betrieb hast oder wenn du deinen Betrieb gerade aufgibst. Sind Belege schon verloren, etwa durch einen Wasserschaden, halte sofort schriftlich fest, was fehlt und warum, und fordere bei Lieferanten und Bank Kopien an.
+Frag eine Steuerberatung, bevor du wegwirfst, wenn eine Prüfung angekündigt ist, wenn du eine Immobilie im Betrieb hast oder wenn du deinen Betrieb gerade aufgibst. Sind Belege verloren, schreib auf, was fehlt und warum, und fordere Kopien an.

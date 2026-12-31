@@ -34,7 +34,7 @@ Unter „[Alle Formulare](https://www.elster.de/eportal/formulare-leistungen/all
 
 Schick es spätestens an dem Tag ab, an dem die erste Meldung ohne Verlängerung fällig wäre. Soll sie ab Januar 2027 gelten, ist das bei monatlicher Meldung der 10. Februar, bei Quartalsmeldung der 12. April.
 
-Eine Zusage kommt nicht. Du darfst die längere Frist nutzen, solange das Finanzamt [nicht ablehnt](https://www.gesetze-im-internet.de/ustdv_1980/__46.html). Sie gilt weiter, bis du verzichtest oder das Finanzamt sie widerruft. Den Antrag stellst du also nur einmal. Die Sondervorauszahlung meldest du dagegen [jedes Jahr neu](https://www.gesetze-im-internet.de/ustdv_1980/__48.html).
+Eine Zusage kommt nicht. Du darfst die längere Frist nutzen, solange das Finanzamt [nicht ablehnt](https://www.gesetze-im-internet.de/ustdv_1980/__46.html). Sie gilt weiter, bis du verzichtest oder das Finanzamt sie widerruft. Nur die Sondervorauszahlung meldest du [jedes Jahr neu](https://www.gesetze-im-internet.de/ustdv_1980/__48.html).
 
 ## Sondervorauszahlung 2027 berechnen
 
@@ -51,7 +51,9 @@ Erstattungen zählen in der Summe als Minus. Kommt insgesamt ein Minus heraus, t
 
 **Der typische Fehler:** Die 1.100 Euro werden vergessen. Im Dezember stand wegen des Abzugs weniger in Kennzahl 83, als für den Monat wirklich zu zahlen war. Ohne die zweite Zeile kämen 1.300 Euro heraus, 100 Euro zu wenig.
 
-**Erst 2026 gegründet:** Rechne deine Vorauszahlungen auf zwölf Monate hoch, [angefangene Monate zählen voll](https://www.gesetze-im-internet.de/ustdv_1980/__47.html). Beginn am 15. Mai sind acht Monate. Aus 3.300 Euro werden 3.300 ÷ 8 × 12 = 4.950 Euro, ein Elftel davon sind 450 Euro. Beginnst du erst 2027, schätzt du die Vorauszahlungen für dieses Jahr.
+**Erst 2026 gegründet:** Rechne deine Vorauszahlungen auf zwölf Monate hoch, [angefangene Monate zählen voll](https://www.gesetze-im-internet.de/ustdv_1980/__47.html). Beginn am 15. Mai sind acht Monate. Aus 3.300 Euro werden 3.300 ÷ 8 × 12 = 4.950 Euro, ein Elftel davon sind 450 Euro. 
+
+**Beginn erst 2027:** Schätz, was du in diesem Jahr im Durchschnitt pro Monat zahlen wirst. So hoch soll die Sondervorauszahlung sein. Füg eine kurze Erläuterung bei, wie du gerechnet hast.
 
 ## Was der Tischler wann zahlt
 
@@ -62,21 +64,21 @@ Erstattungen zählen in der Summe als Minus. Kommt insgesamt ein Minus heraus, t
 | 12.04.2027 | Meldung für Februar 2027 |
 | 10.02.2028 | Meldung für Dezember 2027 mit Abzug der 1.400 € |
 
-Der 10. Februar ist doppelt belegt. Mach zuerst die Meldung für Dezember, denn ohne sie fehlt dir die Summe für das Elftel. Wer die Sondervorauszahlung nicht zahlt, riskiert Zuschläge und die Fristverlängerung. Der Säumniszuschlag beträgt [1 % je angefangenem Monat](https://www.gesetze-im-internet.de/ao_1977/__240.html).
+Der 10. Februar ist doppelt belegt. Mach zuerst die Meldung für Dezember, denn ohne sie fehlt dir die Summe für das Elftel. Zahlst du nicht, kann das Finanzamt die Verlängerung streichen. Dazu kommt ein Säumniszuschlag von [1 % je angefangenem Monat](https://www.gesetze-im-internet.de/ao_1977/__240.html).
 
 In der Meldung für Dezember 2027 trägt er die 1.400 Euro in Zeile 49, Kennzahl 39 ein. Hat der Dezember 1.650 Euro ergeben, zahlt er noch 250 Euro. Bei 900 Euro bekommt er 500 Euro zurück, wenn keine anderen Steuern offen sind.
 
 ## Neu bei der monatlichen Meldung
 
-Hattest du die Verlängerung bisher als Quartalsmelder, war nie etwas vorauszuzahlen. Das ändert sich, wenn du 2027 monatlich meldest. Dazu kommt es, wenn deine Umsatzsteuer für 2026 über 9.000 Euro lag oder du [2026 gegründet hast](/ratgeber/umsatzsteuer-voranmeldung-gruender-2027). Der alte Antrag gilt weiter. Willst du die längere Frist behalten, musst du bis zum 10. Februar 2027 zum ersten Mal die Sondervorauszahlung anmelden und zahlen.
+Als Quartalsmelder musstest du für die Verlängerung nichts vorauszahlen. Das ändert sich, wenn du 2027 monatlich meldest, weil deine Umsatzsteuer für 2026 über 9.000 Euro lag oder du [2026 gegründet hast](/ratgeber/umsatzsteuer-voranmeldung-gruender-2027). Der alte Antrag gilt weiter. Willst du die längere Frist behalten, musst du bis zum 10. Februar 2027 zum ersten Mal die Sondervorauszahlung anmelden und zahlen. Zähl dafür Kennzahl 83 deiner Quartalsmeldungen für 2026 zusammen und teil durch 11. Hast du erst 2026 gegründet, rechnest du die Summe vorher auf zwölf Monate hoch.
 
-Willst du sie nicht mehr, sag dem Finanzamt vor dem 10. Februar, dass du verzichtest. Ab dann gilt wieder der 10. des Folgemonats.
+Willst du sie nicht mehr, erklär dem Finanzamt vor dem 10. Februar, dass du ab der Meldung für Januar 2027 verzichtest. Für das vierte Quartal 2026 bleibt es dann bei der verlängerten Frist.
 
 ## Für wen es sich lohnt
 
-Als Quartalsmelder kannst du den Antrag ohne Nachteil stellen. Du darfst weiterhin früher abgeben.
+Als Quartalsmelder hast du keinen Nachteil. Du darfst weiterhin früher abgeben.
 
-Bei monatlicher Meldung gewinnst du Zeit zum Zusammenstellen, aber kaum Geld. Der Tischler legt einmal 1.400 Euro vor und zahlt dafür jede Monatssteuer einen Monat später. Bei gleichmäßigem Umsatz hebt sich das ungefähr auf. Es lohnt sich, wenn dir Belege regelmäßig erst nach dem 10. vorliegen. Bekommst du meistens Geld zurück, brauchst du es kaum: Dann willst du ohnehin früh abgeben.
+Bei monatlicher Meldung lohnt es sich, wenn dir Belege regelmäßig erst nach dem 10. vorliegen. Bekommst du meistens etwas zurück, willst du ohnehin früh abgeben.
 
 ## Zwei Grenzen
 
@@ -85,4 +87,4 @@ Bei monatlicher Meldung gewinnst du Zeit zum Zusammenstellen, aber kaum Geld. De
 
 ## Wann du Hilfe holen solltest
 
-War 2026 wegen eines einmaligen Großauftrags außergewöhnlich hoch, kann das Finanzamt die Sondervorauszahlung [niedriger festsetzen](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile) (Abschnitt 18.4 Abs. 4). Geht es dabei um viel Geld, lass den Antrag von einer Steuerberatung schreiben. Dasselbe gilt, wenn das Finanzamt die Verlängerung widerrufen hat.
+War 2026 wegen eines einmaligen Großauftrags außergewöhnlich hoch, kann das Finanzamt die Sondervorauszahlung [niedriger festsetzen](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile) (Abschnitt 18.4 Abs. 4). Geht es dabei um viel Geld oder hat das Finanzamt die Verlängerung widerrufen, frag eine Steuerberatung.

@@ -53,7 +53,7 @@ Für 2026 war das Formular am 31. Dezember 2026 in ELSTER noch nicht freigeschal
 | Computer, Drucker, Bildschirm, Software | sofort ganz möglich, egal wie teuer |
 | alles andere über 800 € netto | verteilt über mehrere Jahre, nach der amtlichen AfA-Tabelle |
 
-Drucker und Bildschirm sind nicht allein nutzbar. Du setzt sie deshalb als Computerzubehör ab. Was über 250 Euro netto kostet und sofort abgezogen wird, gehört in ein Verzeichnis. Nutzt du ein Gerät auch privat, setzt du nur den [geschäftlichen Teil](/ratgeber/laptop-handy-privat-geschaeftlich) ab.
+Drucker und Bildschirm sind nicht allein nutzbar. Du setzt sie deshalb als Computerzubehör ab. Was über 250 Euro netto kostet und sofort abgezogen wird, gehört in ein Verzeichnis. Nutzt du ein Gerät aus dem Betrieb auch privat, trägst du den [privaten Teil als Einnahme](/ratgeber/laptop-handy-privat-geschaeftlich) ein.
 
 ## Beispiel mit erfundenen Zahlen
 
