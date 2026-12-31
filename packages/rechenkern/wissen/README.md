@@ -44,7 +44,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anteilstausch: Dass eine Rückzahlung von Einlagen bis zum Buchwert unschädlich ist, steht nur im Umwandlungssteuererlass (Rn. 22.24). Das Programm sagt „vorher klären“.
 - Anteilstausch: Ob das Finanzamt einen verspäteten Nachweis berücksichtigt (Umwandlungssteuererlass Rn. 22.33: „können“). Das Programm nennt eine Spanne.
 - Anteilstausch: Wer den Gewinn aus dem angenommenen Verkauf nach § 22 Abs. 3 Satz 2 UmwStG versteuert (Rn. 22.32). Das Programm rechnet ihn nicht.
-- Anteilstausch: Wie weit die Kosten bei einem Zwischenwert den sofortigen Gewinn mindern. Das Programm nennt beide Beträge.
+- Anteilstausch: Lösen mehrere Ereignisse die Steuer aus, z. B. Rückzahlungen von Einlagen und ein Verkauf, ergeben alle Einbringungsgewinne II zusammen höchstens den ganzen Wertzuwachs bis zur Einbringung. Das folgt aus § 22 Abs. 2 Satz 1 und 3 UmwStG, ausdrücklich steht es dort nicht.
 - Anteilstausch: Löschung wegen Vermögenslosigkeit, Ablehnung der Insolvenz mangels Masse, Verzicht auf Darlehen und Verpfändung. Das Programm sagt „vorher klären“.
 - Anteilstausch: Folgen bei Auflösung der Holding, Verschmelzungen mit Antrag auf Billigkeit und Wechsel in eine andere Kapitalgesellschaft. Das Programm sagt „vorher klären“.
 

@@ -3,7 +3,7 @@ import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 import type { Anteilstausch, Antwort, Schritt } from "./format.ts";
-import { type Einbringungsgewinn, einbringungsgewinn, gesperrt, gewinnAusEinlagen } from "./gewinn.ts";
+import { type Einbringungsgewinn, type Gesperrt, einbringungsgewinn, gesperrt, gewinnAusEinlagen } from "./gewinn.ts";
 import { verbleibend } from "./lesen.ts";
 import { type Fundstelle, fundstelle } from "./quellen.ts";
 import { type Sperrfrist, abgelaufeneJahre } from "./sperrfrist.ts";
@@ -25,6 +25,8 @@ export interface Schrittpruefung {
   hoechstens: Einbringungsgewinn | null;
   /** Nennbetrag der Anteile, für die dieser Schritt die Steuer auslöst. Danach sind sie nicht mehr gesperrt. */
   ausgeloestCent: Cent;
+  /** Stichtag eines früheren Nachweises, der fehlt oder zu spät kam. Zählt er nicht, gelten die Anteile schon ab dann als verkauft und der Betrag hier entfällt. */
+  entfaelltMitNachweis: Tag | null;
   /** Gehören der Holding danach noch alle eingebrachten Anteile, und ist der Gründer noch derselbe? Sonst passt die Vorlage für den Nachweis nicht. */
   aendertZuordnung: boolean;
 }
@@ -50,12 +52,26 @@ const WANDELDARLEHEN = "Achtung bei Wandeldarlehen: Werden sie mit Abschlag in A
 const KEINE_RECHNUNG = "Die Rechnung fehlt, weil der Wert der Anteile am Tag der Einbringung fehlt oder nicht zu den anderen Angaben passt. Das Programm schätzt ihn nie.";
 const alle = (antworten: readonly Antwort[], was: Antwort): boolean => antworten.every((a) => a === was);
 
-/** `rest`: Nennbetrag der eingebrachten Anteile, für die noch keine Steuer ausgelöst ist */
-function befund(s: Schritt, t: Anteilstausch, rest: Cent, wissen: Wissen): Befund {
+/** Eingebrachte Anteile, für die noch keine Steuer ausgelöst ist */
+interface Bestand {
+  /** Hält die Holding selbst */
+  direkt: Gesperrt;
+  /** Weiter eingebracht oder abgegeben, ohne dass die Steuer sicher ausgelöst ist */
+  weitergegeben: Gesperrt;
+}
+
+const LEER = (g: Gesperrt): Gesperrt => ({ nennbetrag: 0, reserven: g.reserven === null ? null : 0 });
+const zusammen = (a: Gesperrt, b: Gesperrt): Gesperrt => ({ nennbetrag: a.nennbetrag + b.nennbetrag, reserven: a.reserven === null || b.reserven === null ? null : a.reserven + b.reserven });
+const ohne = (a: Gesperrt, b: Gesperrt): Gesperrt => ({ nennbetrag: a.nennbetrag - b.nennbetrag, reserven: a.reserven === null || b.reserven === null ? null : a.reserven - b.reserven });
+
+function befund(s: Schritt, t: Anteilstausch, bestand: Bestand, wissen: Wissen): Befund {
   const e = t.einbringung;
   const jahre = abgelaufeneJahre(e.uebergang, s.am, wissen);
-  const reserven = gesperrt(e, wissen);
-  const gewinn = (nennbetrag: Cent = rest) => einbringungsgewinn(reserven, Math.min(nennbetrag, rest), jahre, wissen);
+  const { direkt } = bestand;
+  const gesamt = zusammen(direkt, bestand.weitergegeben);
+  /** Ohne Nennbetrag: für alle Anteile, auch die weitergegebenen */
+  const gewinn = (nennbetrag?: Cent) => nennbetrag === undefined ? einbringungsgewinn(gesamt, gesamt.nennbetrag, jahre, wissen) : einbringungsgewinn(direkt, Math.min(nennbetrag, direkt.nennbetrag), jahre, wissen);
+  const ausEinlagen = (cent: Cent) => gewinnAusEinlagen(direkt, cent, jahre, wissen);
 
   switch (s.art) {
     case "verkauf-gesellschaft": return {
@@ -121,7 +137,7 @@ function befund(s: Schritt, t: Anteilstausch, rest: Cent, wissen: Wissen): Befun
       const quellen: Stelle[] = [GLEICHGESTELLT("3"), ERLASS("Rn. 22.24"), ["kstg27", "Abs. 1 Satz 3"]];
       return s.ausEinlagekonto === "nein"
         ? { titel, urteil: "unschaedlich", quellen, grund: "Schädlich können nur Zahlungen aus dem steuerlichen Einlagekonto sein, nicht ausgeschütteter Gewinn.", folgen: ["Vor jeder Ausschüttung prüfen: Ist sie höher als der ausschüttbare Gewinn vom Ende des Vorjahres, kommt der Rest automatisch aus dem Einlagekonto."] }
-        : { titel, urteil: "vorher-klaeren", quellen, grund: s.ausEinlagekonto === "ja" ? "Ein Teil kommt aus dem Einlagekonto. Trag dafür den Schritt „einlagenrueckgewaehr“ mit Betrag und Buchwert ein." : "Es ist offen, ob Geld aus dem steuerlichen Einlagekonto fließt. Das zeigen der letzte Bescheid über das Einlagekonto und der ausschüttbare Gewinn." };
+        : { titel, urteil: "vorher-klaeren", hoechstens: ausEinlagen(direkt.reserven ?? 0), quellen, grund: s.ausEinlagekonto === "ja" ? "Ein Teil kommt aus dem Einlagekonto. Trag dafür den Schritt „einlagenrueckgewaehr“ mit Betrag und Buchwert ein." : "Es ist offen, ob Geld aus dem steuerlichen Einlagekonto fließt. Das zeigen der letzte Bescheid über das Einlagekonto und der ausschüttbare Gewinn." };
     }
     case "einlagenrueckgewaehr": {
       const titel = "Die GmbH zahlt Einlagen oder herabgesetztes Kapital an die Holding zurück";
@@ -131,10 +147,9 @@ function befund(s: Schritt, t: Anteilstausch, rest: Cent, wissen: Wissen): Befun
       const aufEingebrachte = anteil(s.betrag, eingebracht, s.nennbetragHolding);
       const nurTeil = eingebracht === s.nennbetragHolding ? [] : [`Auf die eingebrachten Anteile entfallen ${alsText(aufEingebrachte)} der Zahlung, nach dem Nennbetrag (${alsText(eingebracht)} von ${alsText(s.nennbetragHolding)}).`];
       const zuViel = aufEingebrachte - s.buchwertVorher;
-      const gesamt = (cent: Cent) => gewinnAusEinlagen(reserven, cent, Math.min(eingebracht, rest), jahre, wissen);
-      const hoechstens = gesamt(aufEingebrachte);
+      const hoechstens = ausEinlagen(aufEingebrachte);
       return zuViel > 0
-        ? { titel, urteil: "schaedlich", gewinn: gesamt(zuViel), hoechstens, quellen, grund: `Die Zahlung aus dem Einlagekonto ist um ${alsText(zuViel)} höher als der Buchwert der eingebrachten Anteile. Dieser Teil gilt als Einbringungsgewinn, höchstens aber der ganze.`, folgen: [...nurTeil, streit, "Spätere Zahlungen treffen auf einen kleineren Buchwert. Trag sie einzeln ein."] }
+        ? { titel, urteil: "schaedlich", gewinn: ausEinlagen(zuViel), hoechstens, quellen, grund: `Die Zahlung aus dem Einlagekonto ist um ${alsText(zuViel)} höher als der Buchwert der eingebrachten Anteile. Dieser Teil gilt als Einbringungsgewinn, höchstens aber der ganze.`, folgen: [...nurTeil, streit, "Spätere Zahlungen treffen auf einen kleineren Buchwert. Trag sie einzeln ein."] }
         : { titel, urteil: "vorher-klaeren", hoechstens, quellen, grund: `Nach dem Erlass ist das unschädlich, weil die Zahlung den Buchwert der eingebrachten Anteile (${alsText(s.buchwertVorher)}) nicht übersteigt. ${streit}`, folgen: [...nurTeil, "Der Buchwert sinkt um die Zahlung. Die nächste kann schädlich sein."] };
     }
     case "verschmelzung": {
@@ -197,9 +212,11 @@ function befund(s: Schritt, t: Anteilstausch, rest: Cent, wissen: Wissen): Befun
     case "kapitalerhoehung-holding": {
       const titel = "Die Holding nimmt neue Investoren auf";
       const quellen: Stelle[] = [["umwstg22", "Abs. 2 Satz 1 und Abs. 7"], ERLASS("Rn. 22.43")];
+      const wert = "Zahlen die Neuen weniger als den vollen Wert, geht Wert vom Gründer auf sie über. Dann kann die Sperrfrist auch für ihre Anteile gelten.";
+      const verkauf = `${s.gruenderVerkauftRechteOderAnteile === "ja" ? "Der Gründer verkauft dabei Anteile oder sein Recht auf neue. Das" : "Es ist offen, ob der Gründer dabei Anteile oder sein Recht auf neue verkauft. Dann"} ist ${s.gruenderVerkauftRechteOderAnteile === "ja" ? "" : "das "}ein Verkauf von Holding-Anteilen. Trag dafür „verkauf-holding“ ein.`;
       return s.gruenderVerkauftRechteOderAnteile === "nein" && s.neueZahlenVollenWert === "ja"
         ? { titel, urteil: "unschaedlich", quellen, grund: "Die Holding gibt neue Anteile zum vollen Wert aus. Sie behält die GmbH-Anteile, und es geht kein Wert auf andere über.", folgen: [WANDELDARLEHEN] }
-        : { titel, urteil: "vorher-klaeren", quellen, grund: "Zahlen die Neuen weniger als den vollen Wert, geht Wert vom Gründer auf sie über. Dann kann die Sperrfrist auch für ihre Anteile gelten. Verkauft der Gründer dabei Anteile oder sein Recht auf neue, trag dafür „verkauf-holding“ ein.", folgen: [WANDELDARLEHEN] };
+        : { titel, urteil: "vorher-klaeren", quellen, grund: [...(s.neueZahlenVollenWert === "ja" ? [] : [wert]), ...(s.gruenderVerkauftRechteOderAnteile === "nein" ? [] : [verkauf])].join(" "), folgen: [WANDELDARLEHEN] };
     }
     case "kapitalerhoehung-aus-ruecklagen": return {
       titel: "Die GmbH erhöht ihr Stammkapital aus eigenen Rücklagen", urteil: "unschaedlich", quellen: [ERLASS("Rn. 22.46")],
@@ -238,35 +255,68 @@ function befund(s: Schritt, t: Anteilstausch, rest: Cent, wissen: Wissen): Befun
   }
 }
 
-function pruefeSchritt(s: Schritt, t: Anteilstausch, rest: Cent, frist: Sperrfrist, heute: Tag, wissen: Wissen): Schrittpruefung {
-  const b = befund(s, t, rest, wissen);
-  const kopf = { art: s.art, titel: b.titel, am: s.am, geplant: s.am > heute, aendertZuordnung: b.aendertZuordnung ?? false, ausgeloestCent: 0, hoechstens: null };
+interface Geprueft {
+  pruefung: Schrittpruefung;
+  danach: Bestand;
+}
+
+/** Was nimmt der Schritt aus dem Bestand? Unklares verschiebt nur, damit ein späterer sicherer Schritt den Wertzuwachs noch ganz erfasst. */
+function nachSchritt(s: Schritt, b: Befund, { direkt, weitergegeben }: Bestand, jahre: number, wissen: Wissen): { danach: Bestand; ausgeloestCent: Cent } {
+  const rechnet = b.gewinn !== undefined;
+  if (rechnet && s.art === "einlagenrueckgewaehr") return { danach: { direkt: ohne(direkt, { nennbetrag: 0, reserven: b.gewinn?.vorAbbauCent ?? null }), weitergegeben }, ausgeloestCent: 0 };
+  if ("nennbetrag" in s) {
+    const nennbetrag = Math.min(s.nennbetrag, direkt.nennbetrag);
+    const teil: Gesperrt = { nennbetrag, reserven: einbringungsgewinn(direkt, nennbetrag, jahre, wissen)?.vorAbbauCent ?? null };
+    return { danach: { direkt: ohne(direkt, teil), weitergegeben: rechnet ? weitergegeben : zusammen(weitergegeben, teil) }, ausgeloestCent: rechnet ? nennbetrag : 0 };
+  }
+  return rechnet
+    ? { danach: { direkt: LEER(direkt), weitergegeben: LEER(weitergegeben) }, ausgeloestCent: direkt.nennbetrag + weitergegeben.nennbetrag }
+    : { danach: { direkt, weitergegeben }, ausgeloestCent: 0 };
+}
+
+function pruefeSchritt(s: Schritt, t: Anteilstausch, bestand: Bestand, frist: Sperrfrist, heute: Tag, wissen: Wissen): Geprueft {
+  const b = befund(s, t, bestand, wissen);
+  const kopf = { art: s.art, titel: b.titel, am: s.am, geplant: s.am > heute, aendertZuordnung: b.aendertZuordnung ?? false, ausgeloestCent: 0, hoechstens: null, entfaelltMitNachweis: null };
   if (s.am <= frist.ende) {
-    const rechnet = b.gewinn !== undefined;
+    const { danach, ausgeloestCent } = nachSchritt(s, b, bestand, abgelaufeneJahre(t.einbringung.uebergang, s.am, wissen), wissen);
+    const frueherVersteuert = (gesperrt(t.einbringung, wissen).reserven ?? 0) > 0 && b.gewinn?.vorAbbauCent === 0;
     const wert = [
       ...(b.gewinn === null ? [KEINE_RECHNUNG] : []),
-      ...(rechnet && rest === 0 ? ["Für alle eingebrachten Anteile wurde die Steuer schon durch einen früheren Schritt ausgelöst. Hier kommt keine dazu."] : []),
+      ...(b.gewinn !== undefined && (frueherVersteuert || bestand.direkt.nennbetrag + bestand.weitergegeben.nennbetrag === 0) ? ["Für den ganzen Wertzuwachs dieser Anteile wurde die Steuer schon durch einen früheren Schritt ausgelöst. Hier kommt keine dazu."] : []),
     ];
-    const betroffen = !rechnet || s.art === "einlagenrueckgewaehr" ? 0 : Math.min(rest, "nennbetrag" in s ? s.nennbetrag : rest);
-    return { ...kopf, urteil: b.urteil, grund: b.grund, folgen: [...(b.folgen ?? []), ...wert], quellen: b.quellen.map(([q, stelle]) => fundstelle(wissen, q, stelle)), gewinn: b.gewinn ?? null, hoechstens: b.hoechstens ?? null, ausgeloestCent: betroffen };
+    return { danach, pruefung: { ...kopf, urteil: b.urteil, grund: b.grund, folgen: [...(b.folgen ?? []), ...wert], quellen: b.quellen.map(([q, stelle]) => fundstelle(wissen, q, stelle)), gewinn: b.gewinn ?? null, hoechstens: b.hoechstens ?? null, ausgeloestCent } };
   }
   const andere = "Andere Steuern, z. B. auf den Verkaufsgewinn oder beim Wegzug, prüft das Programm hier nicht.";
-  if (s.am < frist.sicherFreiAb && b.urteil !== "unschaedlich") return {
+  if (s.am < frist.sicherFreiAb && b.urteil !== "unschaedlich") return { danach: bestand, pruefung: {
     ...kopf, urteil: "vorher-klaeren", gewinn: null, quellen: [fundstelle(wissen, "umwstg22", "Abs. 2 Satz 1"), fundstelle(wissen, "ao108", "Abs. 3")],
     grund: `Die Sperrfrist endet am ${tagAlsText(frist.ende)}, das ist kein Werktag. Ob sie sich auf den nächsten Werktag verlängert, ist nicht eindeutig.`, folgen: [`Sicher ist ein Tag ab dem ${tagAlsText(frist.sicherFreiAb)}.`],
-  };
-  return {
+  } };
+  return { danach: bestand, pruefung: {
     ...kopf, urteil: "unschaedlich", gewinn: null, quellen: [fundstelle(wissen, "umwstg22", "Abs. 2 Satz 1"), fundstelle(wissen, "bgb188", "Abs. 2")],
     grund: `Die Sperrfrist ist am ${tagAlsText(frist.ende)} abgelaufen.`, folgen: ["Es zählt der Tag, an dem die Anteile wirtschaftlich übergehen. Gab es vorher schon einen Vertrag oder eine Option, vorher klären.", andere],
-  };
+  } };
+}
+
+export interface Schrittfolge {
+  schritte: Schrittpruefung[];
+  /** Was am Ende dieses Tages noch gesperrt ist. Nur was schon passiert ist, zählt. */
+  nochGesperrt: (am: Tag) => Gesperrt;
 }
 
 /** Nach Datum. Was ein früherer Schritt schon versteuert hat, zählt bei späteren nicht noch einmal. */
-export function pruefeSchritte(t: Anteilstausch, frist: Sperrfrist, heute: Tag, wissen: Wissen): Schrittpruefung[] {
-  let rest = t.einbringung.nennbetrag;
-  return [...t.schritte].sort((a, b) => (a.am < b.am ? -1 : a.am > b.am ? 1 : 0)).map((s) => {
-    const p = pruefeSchritt(s, t, rest, frist, heute, wissen);
-    rest -= p.ausgeloestCent;
+export function pruefeSchritte(t: Anteilstausch, frist: Sperrfrist, heute: Tag, wissen: Wissen): Schrittfolge {
+  const anfang = gesperrt(t.einbringung, wissen);
+  let bestand: Bestand = { direkt: anfang, weitergegeben: LEER(anfang) };
+  const geprueft = [...t.schritte].sort((a, b) => (a.am < b.am ? -1 : a.am > b.am ? 1 : 0)).map((s) => {
+    const p = pruefeSchritt(s, t, bestand, frist, heute, wissen);
+    bestand = p.danach;
     return p;
   });
+  return {
+    schritte: geprueft.map((p) => p.pruefung),
+    nochGesperrt: (am) => {
+      const letzter = geprueft.findLast((p) => !p.pruefung.geplant && p.pruefung.am <= am);
+      return letzter ? zusammen(letzter.danach.direkt, letzter.danach.weitergegeben) : anfang;
+    },
+  };
 }

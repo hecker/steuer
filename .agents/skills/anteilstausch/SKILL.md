@@ -71,7 +71,7 @@ pnpm steuern anteilstausch ~/Steuern/anteilstausch/anteilstausch.json
 
 Reihenfolge beim Erklären:
 
-1. **Fehlt ein Nachweis oder kam er zu spät?** Dann zuerst das: Was gilt jetzt, und was geht noch? Rate, noch am selben Tag nachzureichen und eine Steuerberatung zu fragen. Ob das Finanzamt ihn noch annimmt, versprichst du nie. Steht eine Spanne da, nenn beide Beträge und sag, wovon es abhängt.
+1. **Fehlt ein Nachweis oder kam er zu spät?** Dann zuerst das: Was gilt jetzt, und was geht noch? Rate, noch am selben Tag nachzureichen und eine Steuerberatung zu fragen. Ob das Finanzamt ihn noch annimmt, versprichst du nie. Steht eine Spanne da, nenn beide Beträge und sag, wovon es abhängt. Fehlen mehrere, nenn alle: Sie gehören alle nachgereicht. Beträge aus Schritten und Nachweisen zählst du nie selbst zusammen, dafür gibt es „Alles bisher Passierte zusammen“.
 2. **Buchwert:** Welche Voraussetzung ist nicht erfüllt oder offen? Fehlt der Antrag, nenne seine Frist. „Nur zum Teil“ heißt: Ein Teil ist sofort zu versteuern, Sperrfrist und Nachweis gelten trotzdem.
 3. **Nächste Frist** und Ende der Sperrfrist. Rate zu einem Kalendereintrag für jedes Jahr. Ein Erinnerungsdienst ist das Programm nicht.
 4. **Schritte:** „schädlich“, „unschädlich“ oder „vorher klären“, mit Grund und Quelle aus der Ausgabe. Bei Schenkung und Erbfall sag ausdrücklich, wen die Steuer später trifft.

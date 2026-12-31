@@ -396,3 +396,74 @@ test("Beispiel 2026: 700.000 € Wertzuwachs, Teilverkauf im vierten Jahr", () =
   assert.deepEqual(t.schritte.map((s) => s.urteil), ["unschaedlich", "schaedlich", "vorher-klaeren"]);
   assert.deepEqual([t.schritte[1]?.gewinn?.gewinnCent, t.schritte[1]?.gewinn?.steuerpflichtigCent], [8_000_000, 4_800_000]);
 });
+
+test("Kosten beim Zwischenwert: Erlass Rn. 22.14 mit 22.09", () => {
+  const t = rechne({ sonstigeGegenleistung: "60000,00" });
+  const z = t.zwischenwert;
+  // Zuerst mindern die 2.000 € den sofortigen Gewinn: 60.000 − 28.000 − 2.000 = 30.000. Zieht sie später der Einbringungsgewinn II ab, steigt er auf 32.000.
+  assert.deepEqual([z?.sofortNachKostenCent, z?.sofortVorKostenCent], [3_000_000, 3_200_000]);
+  // 32.000 + 108.000 = 140.000 = 170.000 − 2.000 − 28.000: Die Kosten sind genau einmal abgezogen.
+  assert.equal((z?.sofortVorKostenCent ?? 0) + (t.jahre[0]?.gewinn?.gewinnCent ?? 0), 14_000_000);
+  const text = t.hinweise.join(" ");
+  assert.match(text, /steigt der sofortige Gewinn nachträglich[\s\S]*Rn\. 22\.09 und 22\.14/);
+  assert.doesNotMatch(text, /Offen ist, wie weit/);
+});
+
+const einlage = (am: string, betrag = "150000,00"): Felder => ({ art: "einlagenrueckgewaehr", am, betrag, nennbetragHolding: "20000,00", buchwertVorher: "0,00" });
+
+test("Mehrere Ereignisse zusammen: nie mehr als der ganze Gewinn", () => {
+  const betraege = (schritte: Felder[]) => rechne({}, { schritte }).schritte.map((s) => s.gewinn?.gewinnCent);
+  assert.deepEqual(betraege([einlage("2026-10-01"), einlage("2026-11-01")]), [14_000_000, 0]);
+  assert.deepEqual(betraege([einlage("2026-10-01"), verkauf("2026-11-01")]), [14_000_000, 0]);
+  // 35.000 € Einlage verbrauchen ein Viertel. Die Hälfte der Anteile trägt danach noch 52.500 €, der Rest auch.
+  assert.deepEqual(betraege([einlage("2026-10-01", "35000,00"), verkauf("2026-11-01", "10000,00"), verkauf("2026-12-01", "10000,00")]), [3_500_000, 5_250_000, 5_250_000]);
+  // 70.000,01 € in zwei Hälften: 35.000,01 + 35.000,00, nicht zweimal aufgerundet
+  const halb = rechne({ gemeinerWert: "100000,01" }, { schritte: [verkauf("2026-10-01", "10000,00"), verkauf("2026-11-01", "10000,00")] });
+  assert.deepEqual(halb.schritte.map((s) => s.gewinn?.gewinnCent), [3_500_001, 3_500_000]);
+  assert.match(halb.hinweise.join(" "), /zusammen höchstens[\s\S]*70\.000,01 €/);
+});
+
+test("Weiter eingebrachte Anteile: Eine Einlagenrückzahlung verbraucht nur, was die Holding noch selbst hält", () => {
+  const weiter = { art: "weitereinbringung", am: "2026-10-01", in: "kapitalgesellschaft", zumBuchwert: "ja", gegenNeueAnteile: "ja", gegenleistungInGrenzen: "ja", nennbetrag: "10000,00" };
+  const zahlung = (am: string) => ({ ...einlage(am), nennbetragHolding: "10000,00" });
+  // Die Hälfte ist weg, selbst gehalten sind 70.000 €. Die Auflösung trifft danach noch die andere Hälfte.
+  const t = rechne({}, { schritte: [weiter, zahlung("2026-11-01"), zahlung("2026-11-02"), { art: "liquidation", am: "2026-12-01", wer: "gesellschaft" }] });
+  assert.deepEqual(t.schritte.map((s) => s.gewinn?.gewinnCent), [undefined, 7_000_000, 0, 7_000_000]);
+});
+
+test("Fehlender Nachweis und späterer Verkauf: Es gilt nur einer der Beträge", () => {
+  const nachweise = [{ stichtag: "2028-03-01", eingegangen: "2028-04-03" }];
+  const t = rechne({}, { nachweise, schritte: [verkauf("2028-06-01")] }, "2028-12-01");
+  assert.deepEqual([t.versaeumnis?.gewinn?.bis, t.schritte[0]?.gewinn?.gewinnCent], [14_000_000, 10_000_000]);
+  assert.match(t.schritte[0]?.folgen.join(" ") ?? "", /Es gilt nur einer der Beträge/);
+  assert.deepEqual(t.gesamt, { gewinn: { von: 14_000_000, bis: 14_000_000 }, steuerpflichtig: { von: 8_400_000, bis: 8_400_000 } });
+  // Kam der erste nur zu spät: 100.000 € aus dem Verkauf, wenn er zählt, sonst 140.000 €
+  const spaet = rechne({}, { nachweise: [{ stichtag: "2027-03-01", eingegangen: "2027-07-01" }, ...nachweise], schritte: [verkauf("2028-06-01")] }, "2028-12-01");
+  assert.deepEqual(spaet.gesamt?.gewinn, { von: 10_000_000, bis: 14_000_000 });
+  // Verkauf vor dem Stichtag: 35.000 € aus dem Verkauf, 105.000 € für den Rest, zusammen 140.000 €
+  assert.deepEqual(rechne({}, { schritte: [verkauf("2026-10-01", "5000,00")] }, "2027-06-01").gesamt?.gewinn, { von: 14_000_000, bis: 14_000_000 });
+  assert.equal(rechne({}, { schritte: [verkauf("2026-10-01")] }).gesamt, null);
+});
+
+test("Mehrere fehlende Nachweise: alle werden genannt", () => {
+  const v = rechne({}, { nachweise: [{ stichtag: "2028-03-01", eingegangen: "2028-04-03" }] }, "2029-07-01").versaeumnis;
+  assert.deepEqual([v?.faelle.map((f) => f.nr), v?.weitere.map((f) => f.nr)], [[1], [3]]);
+  assert.match(v?.nochMoeglich[0] ?? "", /01\.03\.2027, 01\.03\.2029/);
+});
+
+test("Gründer hat vorher Holding-Anteile verkauft: Der Betrag kann niedriger sein", () => {
+  const vorher = { art: "verkauf-holding", am: "2027-06-01", zumVollenWert: "ja" };
+  const t = rechne({}, { nachweise: [1, 2].map((i) => ({ stichtag: `${2026 + i}-03-01`, eingegangen: `${2026 + i}-04-10` })), schritte: [vorher, verkauf("2030-01-10")] }, "2029-07-01");
+  assert.match(t.versaeumnis?.folgen.join(" ") ?? "", /kann niedriger sein/);
+  assert.match(t.schritte[1]?.folgen.join(" ") ?? "", /kann niedriger sein/);
+  // Der angenommene Verkauf liegt hier vor dem Verkauf der Holding-Anteile.
+  assert.doesNotMatch(rechne({}, { schritte: [vorher] }, "2027-07-01").versaeumnis?.folgen.join(" ") ?? "", /kann niedriger sein/);
+});
+
+test("Texte: Brief ohne sichere neue Anteile, Ausschüttung mit Obergrenze, Investoren in der Holding", () => {
+  assert.match(rechne({ neueAnteile: "unklar" }).schreiben?.brief ?? "", /\[gegen neue Anteile/);
+  assert.match(rechne().schreiben?.brief ?? "", / gegen neue Anteile zum Buchwert in die/);
+  for (const ausEinlagekonto of ["ja", "unklar"]) assert.equal(schritt({ art: "gewinnausschuettung", am: "2028-01-10", ausEinlagekonto }).hoechstens?.gewinnCent, 12_000_000);
+  const runde = schritt({ art: "kapitalerhoehung-holding", am: "2028-01-10", neueZahlenVollenWert: "ja", gruenderVerkauftRechteOderAnteile: "ja" });
+  assert.doesNotMatch(runde.grund, /weniger als den vollen Wert/);
+});

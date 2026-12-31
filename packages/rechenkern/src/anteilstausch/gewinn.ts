@@ -23,9 +23,10 @@ export interface Zwischenwert {
   buchwertanteilCent: Cent;
   /** Buchwertanteil und übersteigender Teil, mindestens die ganze Gegenleistung */
   ansatzCent: Cent;
-  /** Schon im Jahr der Einbringung zu versteuern, vor und nach Abzug der Kosten */
-  sofortVorKostenCent: Cent;
+  /** Schon im Jahr der Einbringung zu versteuern. Die Kosten mindern ihn (Umwandlungssteuererlass Rn. 22.09). */
   sofortNachKostenCent: Cent;
+  /** Entsteht später für alle Anteile ein Einbringungsgewinn II, zieht der die Kosten ab (Rn. 22.14). Der sofortige Gewinn steigt dann rückwirkend auf diesen Betrag. */
+  sofortVorKostenCent: Cent;
   sofortSteuerpflichtigVorKostenCent: Cent;
   sofortSteuerpflichtigNachKostenCent: Cent;
 }
@@ -51,7 +52,7 @@ export function zwischenwert(e: Einbringung, wissen: Wissen): Zwischenwert | nul
   };
 }
 
-/** Gesperrter Wertzuwachs aller eingebrachten Anteile vor dem Abbau und ihr Nennbetrag */
+/** Gesperrte Anteile: ihr Nennbetrag und ihr Wertzuwachs vor dem Abbau, der noch nicht versteuert ist */
 export interface Gesperrt {
   /** null, wenn der Wert fehlt oder nicht passt */
   reserven: Cent | null;
@@ -71,14 +72,15 @@ const fertig = (abgelaufeneJahre: number, vorAbbauCent: Cent, gewinnCent: Cent, 
 /** Für Anteile im Nennbetrag `nennbetrag`, die nach `jahre` vollen Jahren abgegeben werden */
 export function einbringungsgewinn(g: Gesperrt, nennbetrag: Cent, jahre: number, wissen: Wissen): Einbringungsgewinn | null {
   if (g.reserven === null) return null;
+  if (g.nennbetrag === 0) return fertig(jahre, 0, 0, wissen);
   const dauer = wissen.wert("sperrfrist");
   return fertig(jahre, anteil(g.reserven, nennbetrag, g.nennbetrag), anteil(g.reserven, nennbetrag * (dauer - jahre), g.nennbetrag * dauer), wissen);
 }
 
-/** Zahlung aus dem Einlagekonto auf die eingebrachten Anteile: nur was den Buchwert übersteigt, höchstens ihr ganzer Einbringungsgewinn (Umwandlungssteuererlass Rn. 22.24) */
-export function gewinnAusEinlagen(g: Gesperrt, zuViel: Cent, nennbetrag: Cent, jahre: number, wissen: Wissen): Einbringungsgewinn | null {
+/** Zahlung aus dem Einlagekonto auf die eingebrachten Anteile: nur was den Buchwert übersteigt, höchstens ihr noch nicht versteuerter Wertzuwachs (Umwandlungssteuererlass Rn. 22.24) */
+export function gewinnAusEinlagen(g: Gesperrt, zuViel: Cent, jahre: number, wissen: Wissen): Einbringungsgewinn | null {
   if (g.reserven === null) return null;
   const dauer = wissen.wert("sperrfrist");
-  const vorher = Math.min(zuViel, anteil(g.reserven, nennbetrag, g.nennbetrag));
+  const vorher = Math.min(zuViel, g.reserven);
   return fertig(jahre, vorher, anteil(vorher, dauer - jahre, dauer), wissen);
 }

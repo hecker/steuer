@@ -45,7 +45,7 @@ test("Anteilstausch: Ein verspäteter Nachweis bleibt bei den Aufgaben, mit Span
 
 test("Anteilstausch: Zwischenwert mit Fristen, und ohne Buchwert eine Aufgabe", async (t) => {
   const { text } = await (await starte(t, ordner(mit({ sonstigeGegenleistung: "60000,00" })), "2026-12-31")).seite("/");
-  assert.match(text.replace(/<[^>]+>/g, ""), /Buchwert nur zum Teil möglich\. Sperrfrist bis 02\.03\.2033[\s\S]*Gewinn für 2026: 40\.000,00 € bis 42\.500,00 €/);
+  assert.match(text.replace(/<[^>]+>/g, ""), /Buchwert nur zum Teil möglich\. Sperrfrist bis 02\.03\.2033[\s\S]*Gewinn für 2026, Kosten abgezogen: 40\.000,00 €[\s\S]*rückwirkend auf 42\.500,00 €/);
   const ohne = ordner(mit({ neueAnteile: "nein" }));
   assert.deepEqual(aufgaben(ladeBestand(ohne, "2026-12-31").dateien, "2026-12-31").jetzt.map((a) => a.titel), ["Anteilstausch: Buchwert klären"]);
 });
@@ -53,4 +53,23 @@ test("Anteilstausch: Zwischenwert mit Fristen, und ohne Buchwert eine Aufgabe", 
 test("Anteilstausch: kaputte Datei wird gemeldet, auch unter anderem Namen", async (t) => {
   const app = await starte(t, ordner(BEISPIEL.replace('"nennbetrag": "17500,00"', '"nennbetrag": "17500"'), "tausch.json"));
   assert.match((await app.seite("/")).text, /lässt sich nicht auswerten[\s\S]*nennbetrag/);
+});
+
+test("Anteilstausch: Jeder fehlende Nachweis ist eine eigene Aufgabe", async (t) => {
+  // Fristen: 31.05.2024, 02.06.2025 (31.05. ist ein Samstag), 01.06.2026 (31.05. ist ein Sonntag)
+  const alt = { vertrag: "2023-03-02", uebergang: "2023-03-02", antragGestellt: null, schlussbilanzAbgegeben: null };
+  const puenktlich = { stichtag: "2025-03-02", eingegangen: "2025-04-10", beleg: null };
+  const offen = (nachweise: object[]) => aufgaben(ladeBestand(ordner(mit(alt, { nachweise, schritte: [] })), "2026-12-31").dateien, "2026-12-31").jetzt.filter((a) => a.dringlichkeit === "klaeren").map((a) => [a.titel, a.bis]);
+  const titel = "Nachweis zur Sperrfrist, Stichtag 02.03.";
+  assert.deepEqual(offen([puenktlich]), [[`${titel}2024 fehlt`, "2024-05-31"], [`${titel}2026 fehlt`, "2026-06-01"]]);
+  assert.deepEqual(offen([{ stichtag: "2024-03-02", eingegangen: "2024-03-01", beleg: null }, puenktlich, { stichtag: "2026-03-02", eingegangen: "2026-07-01", beleg: null }]).map(([t]) => t), [`${titel}2024 kam zu früh`, `${titel}2026 kam zu spät`]);
+  const { text } = await (await starte(t, ordner(mit(alt, { nachweise: [puenktlich], schritte: [] })), "2026-12-31")).seite("/");
+  assert.match(text, /Alle fehlenden Nachweise sofort nachreichen, mit allen Belegen: 02\.03\.2024, 02\.03\.2026/);
+});
+
+test("Anteilstausch: Verkauf und fehlender Nachweis stehen einmal zusammen da", async (t) => {
+  // 700.000 €: ein Viertel verkauft, der Rest gilt als verkauft. Zusammen der ganze Wertzuwachs.
+  const inhalt = mit({}, { schritte: [{ art: "verkauf-gesellschaft", am: "2026-10-01", nennbetrag: "4375,00" }] });
+  const { text } = await (await starte(t, ordner(inhalt), "2027-06-01")).seite("/");
+  assert.match(text.replace(/<[^>]+>/g, ""), /Einbringungsgewinn II: 175\.000,00 €[\s\S]*Alles bisher Passierte zusammen: Einbringungsgewinn II 700\.000,00 €, davon steuerpflichtig 420\.000,00 €/);
 });

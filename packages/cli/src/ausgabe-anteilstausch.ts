@@ -38,10 +38,13 @@ export const VERSAEUMT = (v: Versaeumnis): string => {
   const [erster] = v.faelle;
   const fehlend = v.faelle.at(-1);
   if (!erster || !fehlend) return "";
+  const warum = { abgelehnt: "kam zu spät und zählt nach deinen Angaben nicht", "zu-frueh": "zählt nicht, weil er zu früh kam", verspaetet: "kam zu spät, klären" } as const;
+  const grund = (stand: Nachweisstand): string => (stand === "abgelehnt" || stand === "zu-frueh" || stand === "verspaetet" ? warum[stand] : "fehlt nach deinen Angaben");
   const spaet = v.faelle.filter((f) => f.stand === "verspaetet").map((f) => tagAlsText(f.stichtag)).join(", ");
   return [
     ...(spaet ? [`Zu spät angekommen: Nachweis zum ${spaet}. Ob er zählt, entscheidet das Finanzamt.`] : []),
-    ...(v.sicher ? [`Der Nachweis zum ${tagAlsText(fehlend.stichtag)} ${fehlend.stand === "abgelehnt" ? "kam zu spät und zählt nach deinen Angaben nicht" : "fehlt nach deinen Angaben"}. Frist war der ${tagAlsText(fehlend.frist)}.`] : []),
+    ...(v.sicher ? [`Der Nachweis zum ${tagAlsText(fehlend.stichtag)} ${grund(fehlend.stand)}. Frist war der ${tagAlsText(fehlend.frist)}.`] : []),
+    ...v.weitere.map((f) => `Der Nachweis zum ${tagAlsText(f.stichtag)} ${grund(f.stand)}. Frist war der ${tagAlsText(f.frist)}.`),
   ].join(" ");
 };
 
@@ -53,7 +56,7 @@ const versaeumnis = (v: Versaeumnis): string[] => {
     ...(v.faelle.length === 1 && einziger?.gewinn ? rechnung(einziger.gewinn) : []),
     ...(v.gewinn && v.steuerpflichtig && v.gewinn.von !== v.gewinn.bis ? [`Spanne: Einbringungsgewinn II ${spanne(v.gewinn)}, davon steuerpflichtig ${spanne(v.steuerpflichtig)}.`] : []),
     "Das ist noch möglich:", ...v.nochMoeglich.map((f) => `- ${f}`),
-    ...(v.faelle.some((f) => f.stand === "fehlt") ? ["Hast du ihn doch geschickt, trag ihn bei „nachweise“ ein."] : []),
+    ...([...v.faelle, ...v.weitere].some((f) => f.stand === "fehlt") ? ["Hast du einen fehlenden doch geschickt, trag ihn bei „nachweise“ ein."] : []),
   ];
 };
 
@@ -63,9 +66,10 @@ const zwischenwert = (z: Zwischenwert, jahr: string): string[] => [
     ["davon über der Grenze", alsText(z.uebersteigendCent)],
     ["Teil der Anschaffungskosten, der zum Buchwert übergeht", alsText(z.buchwertanteilCent)],
     ["Zwischenwert, mindestens die ganze Gegenleistung", alsText(z.ansatzCent)],
-    ["Sofort zu versteuernder Gewinn", spanne({ von: z.sofortNachKostenCent, bis: z.sofortVorKostenCent })],
-    ["davon steuerpflichtig", spanne({ von: z.sofortSteuerpflichtigNachKostenCent, bis: z.sofortSteuerpflichtigVorKostenCent })],
+    ["Sofort zu versteuernder Gewinn, Kosten abgezogen", alsText(z.sofortNachKostenCent)],
+    ["davon steuerpflichtig", alsText(z.sofortSteuerpflichtigNachKostenCent)],
   ], [1]),
+  ...(z.sofortVorKostenCent === z.sofortNachKostenCent ? [] : [`Entsteht später für alle Anteile ein Einbringungsgewinn II, zieht der die Kosten ab. Der sofortige Gewinn steigt dann rückwirkend auf ${alsText(z.sofortVorKostenCent)}, davon steuerpflichtig ${alsText(z.sofortSteuerpflichtigVorKostenCent)}.`]),
 ];
 
 const nachweiszeile = (n: Nachweisfrist): string[] => [
@@ -97,6 +101,7 @@ export function anteilstauschText(t: Tauschergebnis): string {
       ...(t.schreiben ? ["Vorlage für den Brief: derselbe Befehl mit --schreiben"] : []),
     ] : []),
     ...(t.schritte.length > 0 ? ["", "Eingetragene Schritte", ...t.schritte.flatMap(schritt)] : []),
+    ...(t.gesamt ? ["", `Alles bisher Passierte zusammen: Einbringungsgewinn II ${spanne(t.gesamt.gewinn)}, davon steuerpflichtig ${spanne(t.gesamt.steuerpflichtig)}. Unklare Schritte sind nicht enthalten.`] : []),
     ...liste("Hinweise:", t.hinweise),
     ...liste("Offene Rechtsfragen:", t.offeneRechtsfragen),
     ...(f ? [] : liste("Typische Fehler:", t.typischeFehler)),

@@ -58,7 +58,7 @@ Nachweis nach § 22 Abs. 3 UmwStG ${zum}
 
 Sehr geehrte Damen und Herren,
 
-am ${tagAlsText(e.uebergang)} habe ich ${anteile} gegen neue Anteile${zumBuchwert ? " zum Buchwert" : ""} in die ${t.holding} eingebracht (Anteilstausch, § 21 UmwStG, Notarvertrag vom ${tagAlsText(e.vertrag)}).
+am ${tagAlsText(e.uebergang)} habe ich ${anteile} ${e.neueAnteile === "ja" ? "gegen neue Anteile" : "[gegen neue Anteile, nur wenn das stimmt]"}${zumBuchwert ? " zum Buchwert" : ""} in die ${t.holding} eingebracht (${e.neueAnteile === "ja" ? "Anteilstausch, § 21 UmwStG" : "[Anteilstausch, § 21 UmwStG, nur wenn das stimmt]"}, Notarvertrag vom ${tagAlsText(e.vertrag)}).
 
 ${ablauf} waren diese Anteile und alle darauf beruhenden Anteile unverändert der ${t.holding} als wirtschaftlicher Eigentümerin zuzurechnen. Ich bin weiterhin an der ${t.holding} beteiligt.
 

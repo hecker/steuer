@@ -1,6 +1,6 @@
 /** Anteilstausch nach § 21 UmwStG: Buchwert, Sperrfrist, Nachweise, geplante Schritte und das jährliche Schreiben */
 import { type Tag, jahrVon, plusTage, tagAlsText } from "../gemeinsam/datum.ts";
-import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { type Buchwert, TYPISCHE_FEHLER, pruefeBuchwert } from "./einbringung.ts";
 import { TAUSCH_NICHT_UNTERSTUETZT } from "./format.ts";
@@ -28,6 +28,7 @@ export interface Nachweisfall {
   stand: Nachweisstand;
   eingegangen: Tag | null;
   veraeussertAm: Tag;
+  /** Was frühere Schritte schon versteuert haben, ist nicht mehr enthalten */
   gewinn: Einbringungsgewinn | null;
 }
 
@@ -41,6 +42,8 @@ export interface Versaeumnis {
   sicher: boolean;
   /** Frühester zuerst: jeder verspätete bis zum ersten, der sicher nicht zählt. Nur einer davon löst die Steuer aus. */
   faelle: Nachweisfall[];
+  /** Spätere Nachweise, die auch fehlen oder nicht zählen. Sie werden wichtig, wenn das Finanzamt den ersten noch anerkennt. */
+  weitere: Nachweisfall[];
   /** Einbringungsgewinn II, je nachdem, welcher Fall gilt. null, wenn der Wert fehlt. */
   gewinn: Spanne | null;
   steuerpflichtig: Spanne | null;
@@ -79,6 +82,8 @@ export interface Tauschergebnis {
   /** Der nächste Nachweis, dessen Frist noch läuft oder erst kommt */
   naechste: Nachweisfrist | null;
   schritte: Schrittpruefung[];
+  /** Was aus schon passierten, sicher schädlichen Schritten und aus Nachweisen zusammenkommt. Nur wenn Schritte und Nachweise zusammentreffen oder mehrere Schritte Steuer auslösen. */
+  gesamt: { gewinn: Spanne; steuerpflichtig: Spanne } | null;
   schreiben: Schreiben | null;
   hinweise: string[];
   offeneRechtsfragen: string[];
@@ -95,14 +100,17 @@ const RECHTSFRAGEN = {
 } as const;
 
 /** Welche Nachweise zählen nicht oder vielleicht nicht, und was folgt daraus? */
-function pruefeVersaeumnis(nachweise: readonly Nachweisfrist[], nochGesperrt: (am: Tag) => Cent, g: Gesperrt, jahr: number, heute: Tag, wissen: Wissen): Versaeumnis | null {
+function pruefeVersaeumnis(nachweise: readonly Nachweisfrist[], nochGesperrt: (am: Tag) => Gesperrt, g: Gesperrt, jahr: number, heute: Tag, wissen: Wissen): Versaeumnis | null {
   const sicherNicht = (n: Nachweisfrist) => n.stand === "fehlt" || n.stand === "abgelehnt" || (n.stand === "zu-frueh" && n.frist < heute);
   const erster = nachweise.findIndex(sicherNicht);
   const sicher = erster >= 0;
-  const faelle = nachweise.filter((n, i) => i === erster || (n.stand === "verspaetet" && (!sicher || i < erster))).map((n): Nachweisfall => ({
-    nr: n.nr, stichtag: n.stichtag, frist: n.frist, stand: n.stand, eingegangen: n.eingegangen, veraeussertAm: n.sonstVeraeussertAm,
-    gewinn: einbringungsgewinn(g, nochGesperrt(n.stichtag), n.nr - 1, wissen),
-  }));
+  const fall = (n: Nachweisfrist): Nachweisfall => {
+    const rest = nochGesperrt(n.stichtag);
+    return { nr: n.nr, stichtag: n.stichtag, frist: n.frist, stand: n.stand, eingegangen: n.eingegangen, veraeussertAm: n.sonstVeraeussertAm, gewinn: einbringungsgewinn(rest, rest.nennbetrag, n.nr - 1, wissen) };
+  };
+  const faelle = nachweise.filter((n, i) => i === erster || (n.stand === "verspaetet" && (!sicher || i < erster))).map(fall);
+  const weitere = sicher ? nachweise.slice(erster + 1).filter((n) => sicherNicht(n) || n.stand === "verspaetet").map(fall) : [];
+  const nachzureichen = [...faelle, ...weitere].filter((f) => f.stand === "fehlt" || f.stand === "zu-frueh");
   const [frueheste] = faelle;
   if (!frueheste) return null;
   const spanne = (feld: "gewinnCent" | "steuerpflichtigCent"): Spanne | null => {
@@ -111,7 +119,7 @@ function pruefeVersaeumnis(nachweise: readonly Nachweisfrist[], nochGesperrt: (a
   };
   const verspaetet = faelle.some((f) => f.stand === "verspaetet");
   return {
-    sicher, faelle, gewinn: spanne("gewinnCent"), steuerpflichtig: spanne("steuerpflichtigCent"),
+    sicher, faelle, weitere, gewinn: spanne("gewinnCent"), steuerpflichtig: spanne("steuerpflichtigCent"),
     folgen: [
       ...(faelle.length === 1
         ? [`Die eingebrachten Anteile gelten als am ${tagAlsText(frueheste.veraeussertAm)} veräußert, auch wenn nichts verkauft wurde (§ 22 Abs. 3 Satz 2 UmwStG)${sicher ? "" : ", wenn das Finanzamt den späten Nachweis nicht berücksichtigt"}.`]
@@ -119,17 +127,48 @@ function pruefeVersaeumnis(nachweise: readonly Nachweisfrist[], nochGesperrt: (a
           "Die eingebrachten Anteile gelten als veräußert, auch wenn nichts verkauft wurde (§ 22 Abs. 3 Satz 2 UmwStG). Es zählt der früheste Nachweis, der nicht anerkannt wird.",
           ...faelle.map((f) => `${f.stand === "verspaetet" ? `Zählt der späte Nachweis zum ${tagAlsText(f.stichtag)} nicht` : `Zählen alle späten Nachweise, bleibt der fehlende zum ${tagAlsText(f.stichtag)}. Dann`}${f.stand === "verspaetet" ? "," : ""} ist der Verkaufstag der ${tagAlsText(f.veraeussertAm)}${f.gewinn ? ` und der Einbringungsgewinn II ${alsText(f.gewinn.gewinnCent)}` : ""}.`),
         ]),
+      ...(weitere.length > 0 ? [`Auch für ${weitere.map((f) => tagAlsText(f.stichtag)).join(", ")} zählt ein Nachweis nicht oder vielleicht nicht. Erkennt das Finanzamt die früheren noch an, gilt dasselbe für den nächsten, der nicht anerkannt wird.`] : []),
       `Der Einbringungsgewinn II ist rückwirkend für ${jahr} zu versteuern.`,
       "Zusätzlich wird der Gewinn aus diesem angenommenen Verkauf besteuert (Umwandlungssteuererlass Rn. 22.32). Ihn rechnet das Programm nicht.",
       "Nennst du keine brauchbaren Werte, schätzt das Finanzamt.",
-      ...(faelle.some((f) => nochGesperrt(f.stichtag) < g.nennbetrag) ? ["Anteile, für die ein früherer Schritt die Steuer schon ausgelöst hat, sind hier nicht mehr enthalten."] : []),
+      ...(faelle.some((f) => nochGesperrt(f.stichtag).nennbetrag < g.nennbetrag || (nochGesperrt(f.stichtag).reserven ?? 0) < (g.reserven ?? 0)) ? ["Was ein früherer Schritt schon versteuert hat, ist hier nicht mehr enthalten."] : []),
     ],
     nochMoeglich: [
-      ...(faelle.some((f) => f.stand === "fehlt" || f.stand === "zu-frueh") ? ["Den Nachweis sofort nachreichen, mit allen Belegen."] : []),
+      ...(nachzureichen.length > 1 ? [`Alle fehlenden Nachweise sofort nachreichen, mit allen Belegen: ${nachzureichen.map((f) => tagAlsText(f.stichtag)).join(", ")}.`]
+        : nachzureichen.length === 1 ? ["Den Nachweis sofort nachreichen, mit allen Belegen."] : []),
       "Verlängern lässt sich die Frist nicht. Das Finanzamt kann einen späten Nachweis aber noch berücksichtigen, solange sich die betroffenen Bescheide ändern lassen, bei Einspruch und Klage längstens bis zum Ende des Klageverfahrens (Umwandlungssteuererlass Rn. 22.33). Sicher ist das nicht.",
       ...(verspaetet ? ["Hol dir jetzt Hilfe und lass schriftlich klären, ob das Finanzamt den späten Nachweis berücksichtigt. Trag die Antwort bei „vomFinanzamtBeruecksichtigt“ ein."] : []),
       `War die Verspätung unverschuldet, sofort klären, ob ein Antrag auf Wiedereinsetzung möglich ist (§ 110 AO). Die Frist dafür ist kurz: ${wissen.wert("wiedereinsetzungMonate")} Monat, nachdem das Hindernis weg ist, und höchstens ${wissen.wert("wiedereinsetzungJahre")} Jahr nach dem versäumten Tag.`,
       "Kommt ein geänderter Bescheid, die Frist für den Einspruch darin beachten und gleich Hilfe holen.",
+    ],
+  };
+}
+
+const NIEDRIGER = "Der Gründer hat vorher Holding-Anteile verkauft. Soweit damit der Wertzuwachs schon aufgedeckt ist, fällt kein Einbringungsgewinn II an (§ 22 Abs. 2 Satz 5 UmwStG, Umwandlungssteuererlass Rn. 22.17). Der Betrag kann niedriger sein. Das rechnet das Programm nicht.";
+
+/** Alle Beträge, die sicher aus schon passierten Schritten kommen, je möglicher Entscheidung über die Nachweise zusammengezählt */
+function zusammengezaehlt(passiert: readonly Schrittpruefung[], v: Versaeumnis | null, wissen: Wissen): Tauschergebnis["gesamt"] {
+  const mitGewinn = passiert.filter((s) => s.gewinn);
+  const faelle = v?.faelle ?? [];
+  if (mitGewinn.length === 0 || mitGewinn.length + faelle.length < 2 || faelle.some((f) => !f.gewinn)) return null;
+  const bis = (am?: Tag): Cent => summe(mitGewinn.flatMap((s) => (s.gewinn && (am === undefined || s.am <= am) ? [s.gewinn.gewinnCent] : [])));
+  const moeglich = [...faelle.map((f) => bis(f.stichtag) + (f.gewinn?.gewinnCent ?? 0)), ...(v?.sicher ? [] : [bis()])];
+  const gewinn = { von: Math.min(...moeglich), bis: Math.max(...moeglich) };
+  const pflichtig = (cent: Cent) => prozent(cent, wissen.wert("steuerpflichtigerTeil"));
+  return { gewinn, steuerpflichtig: { von: pflichtig(gewinn.von), bis: pflichtig(gewinn.bis) } };
+}
+
+/** Was ein Schritt allein nicht wissen kann: frühere Nachweise und frühere Verkäufe des Gründers */
+function mitZusammenhang(s: Schrittpruefung, faelle: readonly Nachweisfall[], verkaufVor: (am: Tag) => boolean): Schrittpruefung {
+  const betrag = s.gewinn ?? s.hoechstens;
+  if (betrag ? betrag.gewinnCent === 0 : s.urteil !== "schaedlich") return s;
+  const nachweis = faelle.find((f) => f.stichtag < s.am);
+  return {
+    ...s, entfaelltMitNachweis: nachweis?.stichtag ?? null,
+    folgen: [
+      ...s.folgen,
+      ...(nachweis ? [`Zählt der Nachweis zum ${tagAlsText(nachweis.stichtag)} nicht, gelten die Anteile schon ab dem ${tagAlsText(nachweis.veraeussertAm)} als verkauft. Dann kommt aus diesem Schritt kein Einbringungsgewinn II dazu. Es gilt nur einer der Beträge.`] : []),
+      ...(verkaufVor(s.am) ? [NIEDRIGER] : []),
     ],
   };
 }
@@ -156,7 +195,7 @@ export function berechneAnteilstausch(inhalt: string, heute: Tag): Tauschergebni
       const naechste = nachweisfristen(e.uebergang, t.nachweise, heute, wissen).find((n) => n.frist >= heute && n.stand !== "erbracht");
       hinweise.push(`Hat die Holding trotzdem den Buchwert angesetzt, schick die jährlichen Nachweise vorsichtshalber weiter, bis das geklärt ist.${naechste ? ` Nächster Stichtag ist der ${tagAlsText(naechste.stichtag)}, ankommen muss der Nachweis bis ${tagAlsText(naechste.frist)}.` : ""}`);
     }
-    return { ...basis, zwischenwert: null, sperrfrist: null, werte: null, jahre: [], nachweise: [], versaeumnis: null, naechste: null, schritte: [], schreiben: null, hinweise, offeneRechtsfragen: [] };
+    return { ...basis, zwischenwert: null, sperrfrist: null, werte: null, jahre: [], nachweise: [], versaeumnis: null, naechste: null, schritte: [], gesamt: null, schreiben: null, hinweise, offeneRechtsfragen: [] };
   }
   if (buchwert.ergebnis === "offen") hinweise.push("Ob der Buchwert gilt, ist noch offen. Fristen und Rechnung gehen davon aus, dass alles Offene erfüllt ist.");
 
@@ -164,16 +203,17 @@ export function berechneAnteilstausch(inhalt: string, heute: Tag): Tauschergebni
   const frist = sperrfrist(e.uebergang, heute, wissen);
   const g = gesperrt(e, wissen);
   const zw = zwischenwert(e, wissen);
-  const schritte = pruefeSchritte(t, frist, heute, wissen);
+  const { schritte: einzeln, nochGesperrt } = pruefeSchritte(t, frist, heute, wissen);
+  const nachweise = nachweisfristen(e.uebergang, t.nachweise, heute, wissen).map((n): Nachweisfrist => (n.stand !== "erbracht" && nochGesperrt(n.stichtag).nennbetrag === 0 ? { ...n, stand: "abgegeben" } : n));
+  const ohneVerkauf = pruefeVersaeumnis(nachweise, nochGesperrt, g, jahrVon(e.uebergang), heute, wissen);
+  const verkaufVor = (am: Tag, nurPassiert = false) => t.schritte.some((s) => s.art === "verkauf-holding" && s.zumVollenWert !== "nein" && s.am < am && (!nurPassiert || s.am <= heute));
+  const versaeumnis = ohneVerkauf?.faelle.some((f) => verkaufVor(f.veraeussertAm, true)) ? { ...ohneVerkauf, folgen: [...ohneVerkauf.folgen, NIEDRIGER] } : ohneVerkauf;
+  const schritte = einzeln.map((s) => mitZusammenhang(s, versaeumnis?.faelle ?? [], verkaufVor));
   const passiert = schritte.filter((s) => !s.geplant);
-  /** Nennbetrag, für den am Ende dieses Tages noch keine Steuer ausgelöst ist. Nur was schon passiert ist, zählt. */
-  const nochGesperrt = (am: Tag): Cent => e.nennbetrag - summe(passiert.filter((s) => s.am <= am).map((s) => s.ausgeloestCent));
-  const nachweise = nachweisfristen(e.uebergang, t.nachweise, heute, wissen).map((n): Nachweisfrist => (n.stand !== "erbracht" && nochGesperrt(n.stichtag) === 0 ? { ...n, stand: "abgegeben" } : n));
-  const versaeumnis = pruefeVersaeumnis(nachweise, nochGesperrt, g, jahrVon(e.uebergang), heute, wissen);
 
   if (e.sonstigeGegenleistung > hoechsteGegenleistung(e.anschaffungskosten, wissen)) {
     hinweise.push("Die Gegenleistung ist zu hoch. Der Wert, mit dem die Holding die Anteile ansetzt, liegt deshalb zwischen Buchwert und vollem Wert. Einen Teil versteuert der Gründer sofort, für den Rest gelten Sperrfrist und Nachweis.");
-    if (zw) hinweise.push("Einen Freibetrag gibt es für den sofort steuerpflichtigen Teil nicht (§ 21 Abs. 3 Satz 1 UmwStG). Offen ist, wie weit ihn die Kosten der Einbringung mindern. Deshalb steht dort eine Spanne. Lass Ansatz und Steuererklärung prüfen.");
+    if (zw) hinweise.push("Einen Freibetrag gibt es für den sofort steuerpflichtigen Teil nicht (§ 21 Abs. 3 Satz 1 UmwStG). Die Kosten der Einbringung mindern ihn. Entsteht später ein Einbringungsgewinn II, werden sie dort abgezogen. Dann steigt der sofortige Gewinn nachträglich um die dort abgezogenen Kosten (Umwandlungssteuererlass Rn. 22.09 und 22.14). Zieh sie nicht zweimal ab. Lass Ansatz und Steuererklärung prüfen.");
     else if (e.gemeinerWert !== null) hinweise.push("Die Gegenleistung ist mindestens so hoch wie der Wert der Anteile. Das passt nicht zu einem Tausch gegen neue Anteile, deshalb gibt es keine Rechnung. Klär das. Die Fristen stehen hier vorsichtshalber.");
   }
   for (const n of nachweise) {
@@ -184,6 +224,8 @@ export function berechneAnteilstausch(inhalt: string, heute: Tag): Tauschergebni
   if (passiert.some((s) => s.aendertZuordnung || s.urteil !== "unschaedlich")) hinweise.push("Ein eingetragener Schritt ist schon passiert. Klär, was jetzt nachzuweisen ist. Sind Anteile weg, will das Finanzamt wissen, an wen und wie sie übertragen wurden (Umwandlungssteuererlass Rn. 22.30).");
   if (schritte.length > 1) hinweise.push("Die Schritte sind nach Datum geprüft, als kämen alle so. Hängen mehrere zusammen, z. B. zuerst einbringen und dann verkaufen, vorher klären.");
   if (versaeumnis || schritte.some((s) => s.urteil === "schaedlich" && s.gewinn)) hinweise.push("Ein Einbringungsgewinn II erhöht nachträglich die Anschaffungskosten des Gründers für seine Holding-Anteile (§ 22 Abs. 2 Satz 4 UmwStG). Ist die Steuer bezahlt und vom Finanzamt bescheinigt, kann auf Antrag auch die Holding ihre GmbH-Anteile höher ansetzen (§ 22 Abs. 5 und § 23 Abs. 2 Satz 3 UmwStG). Das mindert spätere Gewinne. Das Programm rechnet es nicht.");
+  const mehrere = schritte.filter((s) => s.gewinn || s.hoechstens).length + (versaeumnis?.faelle.length ?? 0) > 1;
+  if (mehrere && g.reserven !== null) hinweise.push(`Zähl die Beträge der Schritte und Nachweise nicht einfach zusammen. Alle Einbringungsgewinne II ergeben zusammen höchstens den ganzen Wertzuwachs bis zur Einbringung, hier ${alsText(g.reserven)}. So legen wir § 22 Abs. 2 Satz 1 und 3 UmwStG aus.`);
   if (e.gemeinerWert === null) hinweise.push("Der Wert der Anteile am Tag der Einbringung fehlt. Deshalb gibt es keine Rechnung. Das Programm schätzt ihn nie.");
 
   const schreiben = nachweisschreiben(t, nachweise, schritte, buchwert.ergebnis === "moeglich", heute);
@@ -196,7 +238,7 @@ export function berechneAnteilstausch(inhalt: string, heute: Tag): Tauschergebni
       nr: i + 1, von: plusTage(jahrestag(e.uebergang, i), 1), bis: jahrestag(e.uebergang, i + 1), siebtel: dauer - i, gewinn: einbringungsgewinn(g, e.nennbetrag, i, wissen),
     })),
     nachweise, versaeumnis, naechste: nachweise.find((n) => n.stand === "faellig" || n.stand === "kuenftig" || (n.stand === "zu-frueh" || n.stand === "abgegeben") && n.frist >= heute) ?? null,
-    schritte, schreiben: typeof schreiben === "string" ? null : schreiben, hinweise,
+    schritte, gesamt: zusammengezaehlt(passiert, versaeumnis, wissen), schreiben: typeof schreiben === "string" ? null : schreiben, hinweise,
     offeneRechtsfragen: [
       ...(g.reserven === null ? [] : [RECHTSFRAGEN.freibetrag]),
       ...(nachweise.some((n) => n.nichtEindeutig) ? [RECHTSFRAGEN.letzterNachweis] : []),

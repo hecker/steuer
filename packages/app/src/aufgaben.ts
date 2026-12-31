@@ -46,7 +46,7 @@ function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
     if (buchwert.ergebnis === "nicht-moeglich") return [{ ...leer, art: "klaeren", dringlichkeit: "klaeren", titel: "Anteilstausch: Buchwert klären" }];
     const nachweis = (tag: Tag): string => `Nachweis zur Sperrfrist, Stichtag ${tagAlsText(tag)}`;
     return [
-      ...(versaeumnis?.faelle ?? []).map((f): Aufgabe => ({ ...leer, art: "nachweis", nachweisstand: f.stand, dringlichkeit: "klaeren", titel: `${nachweis(f.stichtag)} ${f.stand === "verspaetet" ? "kam zu spät" : f.stand === "abgelehnt" ? "nicht anerkannt" : "fehlt"}`, bis: f.frist })),
+      ...[...(versaeumnis?.faelle ?? []), ...(versaeumnis?.weitere ?? [])].map((f): Aufgabe => ({ ...leer, art: "nachweis", nachweisstand: f.stand, dringlichkeit: "klaeren", titel: `${nachweis(f.stichtag)} ${f.stand === "verspaetet" ? "kam zu spät" : f.stand === "abgelehnt" ? "nicht anerkannt" : f.stand === "zu-frueh" ? "kam zu früh" : "fehlt"}`, bis: f.frist })),
       ...(naechste ? [{ ...leer, art: "nachweis" as const, nachweisstand: naechste.stand, dringlichkeit: heute <= naechste.stichtag ? "spaeter" as const : "offen" as const, titel: `${nachweis(naechste.stichtag)}${naechste.stand === "abgegeben" ? ", klären, ob noch nötig" : ""}`, bis: naechste.frist }] : []),
     ];
   }
