@@ -8,6 +8,7 @@ import { alsKlaeren, pruefeMeldeangaben } from "../umsatzsteuer/meldeangaben.ts"
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
 import { kleinBeimKauf, pruefeKaufstatus } from "./kaufstatus.ts";
 import { frageNachSonderfaellen } from "./nachfragen.ts";
+import { pruefeVorauszahlungen } from "./vorauszahlung.ts";
 
 /** Kosten ohne abziehbare Vorsteuer. Nicht abziehbare Steuer auf der Rechnung gehört zu den Kosten (§ 9b EStG). */
 export function kosten(firma: Firma, b: Ausgabe | Anlage, jahr: number): Cent {
@@ -80,6 +81,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
       }
     }
   }
+  pruefeVorauszahlungen(firma, buchungen, jahr, fehler, hinweise);
   pruefeGeschenke({ jahr, firma, buchungen }, fehler);
   pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);
 
