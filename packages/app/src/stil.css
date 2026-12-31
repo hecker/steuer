@@ -410,6 +410,222 @@ td.zahl {
   font-weight: 400;
 }
 
+.schritt {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.schritt h3 {
+  font-size: 1.25rem;
+  line-height: 1.7rem;
+}
+
+.schritt h3 a {
+  text-decoration: none;
+}
+
+.betrag {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.wege a,
+.filter button {
+  display: inline-block;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--text);
+  border-radius: 0.375rem;
+  background: var(--grund);
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.wege a:hover,
+.filter button:hover {
+  border-color: var(--akzent);
+  color: var(--akzent);
+}
+
+.danach {
+  padding-top: 1.25rem;
+  color: var(--leise);
+}
+
+.schritte {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+
+.schritte > li::marker {
+  color: var(--leise);
+}
+
+.schritte > li > * + * {
+  margin-top: 0.4rem;
+}
+
+.auftrag {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 40rem;
+}
+
+.kopieren {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--linie);
+  border-radius: 0.375rem;
+  -webkit-user-select: all;
+  user-select: all;
+  cursor: copy;
+}
+
+/* Klick trifft den Text und markiert ihn ganz, die Tabulatortaste das Feld darüber. Sichtbar ist nur das Feld. */
+.wert {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wert > span {
+  color: transparent;
+  -webkit-user-select: all;
+  user-select: all;
+  cursor: copy;
+}
+
+.wert > span::selection {
+  background: #b9c5f5;
+  color: transparent;
+}
+
+.wert > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: right;
+  pointer-events: none;
+}
+
+.gross .wert > input {
+  text-align: left;
+}
+
+.eintippen th:not(:last-child),
+.eintippen td:not(:last-child) {
+  padding-right: 1rem;
+}
+
+.eintippen thead th {
+  white-space: nowrap;
+}
+
+.eintippen .zahl {
+  font-size: 1.125rem;
+}
+
+.gross-kz {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  align-items: end;
+  padding-bottom: 1.75rem;
+}
+
+.suchfeld {
+  grid-column: 1 / -1;
+}
+
+.filter button {
+  height: 2.75rem;
+}
+
+.filter label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  color: var(--leise);
+  font-size: 0.9375rem;
+}
+
+.filter input,
+.filter select {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.7rem;
+  border: 1px solid #8e8e98;
+  border-radius: 0.375rem;
+  background: var(--grund);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.filter input::placeholder {
+  color: var(--leise);
+  opacity: 1;
+}
+
+.blaettern {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.balken {
+  display: block;
+  width: 100%;
+  height: 0.25rem;
+  margin-top: 0.3rem;
+  fill: var(--akzent);
+}
+
+.verlauf .mit-balken {
+  width: 38%;
+}
+
+.belegtext {
+  max-height: 32rem;
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid var(--linie);
+  font: 0.9375rem/1.5 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+.belegbild {
+  display: block;
+  max-width: 100%;
+  max-height: 40rem;
+  border: 1px solid var(--linie);
+}
+
 .fuss {
   display: flex;
   flex-wrap: wrap;
@@ -438,6 +654,25 @@ td.zahl {
   .paarweise > li {
     grid-template-columns: 1fr 1fr;
   }
+
+  .filter {
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  }
+
+  .suchfeld {
+    grid-column: auto;
+  }
+
+  .mit-balken > div {
+    display: grid;
+    grid-template-columns: 1fr 7.5rem;
+    align-items: center;
+  }
+
+  .mit-balken > div > .balken {
+    grid-row: 1;
+    margin: 0;
+  }
 }
 
 @media (min-width: 56rem) {
@@ -450,7 +685,25 @@ td.zahl {
 @media print {
   .kopf nav,
   .wahl,
-  .sprung {
+  .filter,
+  .wege,
+  .auftrag,
+  .sprung,
+  .nicht-drucken {
     display: none;
+  }
+
+  body {
+    width: 100%;
+    font-size: 10pt;
+  }
+
+  section {
+    padding-block: 0.6rem;
+  }
+
+  tr,
+  li {
+    break-inside: avoid;
   }
 }

@@ -76,14 +76,18 @@ test("Strenge Kopfzeilen, kein Skript, nichts Fremdes auf allen Seiten", async (
   assert.match(csp, /^default-src 'none';/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.doesNotMatch(csp, /script-src|unsafe|http|\*/);
+  assert.match(csp, /form-action 'none'/);
+  // Nur die Suche hat ein Formular. Es darf nur an die App gehen.
+  assert.equal((await app.seite("/buchungen?datei=atelier-2025.json")).kopf["content-security-policy"], csp.replace("form-action 'none'", "form-action 'self'"));
   assert.equal(kopf["cache-control"], "no-store");
   assert.equal(kopf["x-content-type-options"], "nosniff");
   assert.equal(kopf["referrer-policy"], "no-referrer");
   const seiten = await alleSeiten(app);
   assert.ok(seiten.size > 60);
   for (const [pfad, text] of seiten) {
-    assert.doesNotMatch(text, /<script|<iframe|<form|<img|<object|<style| style=| on[a-z]+=/i, pfad);
+    assert.doesNotMatch(text, /<script|<iframe|<img|<object|<style| style=| on[a-z]+=/i, pfad);
     for (const [, ziel = ""] of text.matchAll(/(?:href|src)="([^"]*)"/g)) assert.match(ziel, /^(#|\.\/)/, pfad);
+    for (const [form] of text.matchAll(/<form[^>]*>/g)) assert.equal(form, '<form class="filter" action="./buchungen" method="get" role="search">', pfad);
     assert.doesNotMatch(text, /undefined|NaN|\[object|\bnull\b/, pfad);
   }
   assert.doesNotMatch(readFileSync(join(wurzel, "packages/app/src/stil.css"), "utf8"), /url\(|@import/);

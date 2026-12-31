@@ -184,9 +184,11 @@ pnpm app --beispiel      # erfundenes Fotostudio
 pnpm app ~/Steuern       # dein Ordner
 ```
 
-Die App zeigt, was als Nächstes bis wann zu tun ist, die Umsatzsteuer je Zeitraum, Einnahmen, Ausgaben und Gewinn. Jede Zahl lässt sich bis zu den einzelnen Buchungen und ihren Belegen aufklappen. Außerdem siehst du, was fehlt oder unklar ist.
+Die App zeigt den nächsten Schritt mit Frist und Betrag, die Umsatzsteuer je Zeitraum, Einnahmen, Ausgaben und Gewinn, auch je Monat und im Vergleich zum Vorjahr. Jede Zahl führt bis zu den einzelnen Buchungen und ihren Belegen. Buchungen kannst du durchsuchen und filtern.
 
-Sie läuft nur auf deinem Rechner, holt nichts aus dem Internet, ändert keine Datei und sendet nichts. Sie liest dieselben Dateien wie dein Agent, der auch ohne die App arbeitet. Belege öffnen und Buchungen erfassen kann sie noch nicht. Für Holdings zeigt sie Fristen, Steuern, Bilanz und Gewinn und Verlust.
+Für „Mein ELSTER“ gibt es eine Seite zum Danebenlegen oder Drucken: ein Klick markiert den Wert zum Kopieren. Unter „Offen“ steht, was fehlt, wo es fehlt und wie du es löst.
+
+Sie läuft nur auf deinem Rechner, holt nichts aus dem Internet, ändert keine Datei und sendet nichts. Sie liest dieselben Dateien wie dein Agent, der auch ohne die App arbeitet. Belege zeigt sie als Text, Bild oder PDF. PDFs mit Skripten, SVG- und HTML-Dateien zeigt sie aus Sicherheit nicht. Buchungen erfassen kann sie noch nicht. Für Holdings zeigt sie Fristen, Steuern, Bilanz und Gewinn und Verlust.
 
 ## Häufige Fragen
 

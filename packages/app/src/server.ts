@@ -4,15 +4,24 @@ import { type IncomingMessage, type Server, type ServerResponse, createServer } 
 import type { AddressInfo } from "node:net";
 import type { Tag } from "@steuern/rechenkern";
 import type { Stand } from "@steuern/umgebung";
+import { liesBeleg } from "./beleg.ts";
 import { ladeBestand } from "./daten.ts";
+import { leseFilter } from "./filter.ts";
 import type { Html } from "./html.ts";
-import { type Rahmen, buchung, buchungen, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
+import { type Rahmen, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
+import { belegseite, buchung, buchungen, herkunftsseite } from "./seiten-buchungen.ts";
+import { elster } from "./seiten-elster.ts";
 
 const NUR_HIER = "127.0.0.1";
 
-/** Kein Skript, nichts Fremdes, keine Einbettung. Die Seiten brauchen nur ihr eigenes Stylesheet und Symbol. */
+/** Kein Skript, nichts Fremdes, keine Einbettung. Die Seiten brauchen nur ihr eigenes Stylesheet, ihr Symbol und Bilder von Belegen. */
+const csp = (formular: "'none'" | "'self'"): string => `default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action ${formular}; frame-ancestors 'none'`;
+
+/** Für den Beleg selbst: Er darf nichts laden und nichts ausführen, und er gehört zu keiner Herkunft (sandbox). */
+const BELEG_CSP = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox";
+
 const KOPFZEILEN: Readonly<Record<string, string>> = {
-  "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy": csp("'none'"),
   "Cache-Control": "no-store",
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
@@ -52,7 +61,8 @@ const gleich = (a: string, b: string): boolean => {
 
 interface Antwort {
   status: number;
-  inhalt: Html;
+  inhalt: Html | { typ: string; bytes: Buffer };
+  kopf?: Record<string, string>;
 }
 
 function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams): Antwort {
@@ -61,26 +71,42 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
   const fehlt = (text: string): Antwort => ({ status: 404, inhalt: meldung(r, "Nicht gefunden", text) });
   if (weg === "/grenzen") return gut(grenzen(r));
 
+  if (weg === "/beleg" || weg === "/belegdatei") {
+    // Auch dieser Name wird nur verglichen. Geöffnet wird der Pfad, den die App selbst im Ordner gefunden hat.
+    const pfad = r.bestand.inhalt.dateien.find((x) => x === suche.get("pfad"));
+    if (pfad === undefined) return fehlt("Diese Datei liegt nicht im Ordner.");
+    if (weg === "/beleg") return gut(belegseite(r, pfad));
+    const b = liesBeleg(einstellungen.wurzel, pfad);
+    if (b.art !== "bild" && b.art !== "pdf") return fehlt("Diese Datei zeigt die App nicht direkt.");
+    return { status: 200, inhalt: b, kopf: { "Content-Security-Policy": BELEG_CSP, "Content-Disposition": `inline; filename="beleg.${b.typ.split("/")[1]}"` } };
+  }
+
   const einzige = r.bestand.dateien.length === 1 && r.bestand.fragenOhneDatei.length === 0 ? r.bestand.dateien[0] : undefined;
   if (weg === "/" && !einzige) return gut(startseite(r));
   // Der Name aus der Adresse wird nur verglichen, nie geöffnet.
   const d = weg === "/" ? einzige : r.bestand.dateien.find((x) => x.pfad === suche.get("datei"));
-  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
+  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung", "/elster", "/herkunft"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
   if (!d) return fehlt("Diese Datei liegt nicht mehr im Ordner.");
   if (d.art === "kaputt") return gut(kaputtseite(r, d));
   if (d.art === "holding") return gut(holding(r, d));
 
   switch (weg) {
-    case "/umsatzsteuer": {
+    case "/umsatzsteuer":
+    case "/elster": {
       const zeitraum = suche.get("zeitraum");
       const z = zeitraum === null ? naheliegend(d.voranmeldungen) : d.voranmeldungen.find((x) => x.zeitraum.schluessel === zeitraum);
-      return zeitraum !== null && !z ? fehlt("Diesen Zeitraum gibt es in der Datei nicht.") : gut(umsatzsteuer(r, d, z));
+      return zeitraum !== null && !z ? fehlt("Diesen Zeitraum gibt es in der Datei nicht.") : gut(weg === "/elster" && z ? elster(r, d, z) : umsatzsteuer(r, d, z));
     }
     case "/gewinn": return gut(gewinn(r, d));
     case "/offen": return gut(offenes(r, d));
-    case "/buchungen": return gut(buchungen(r, d));
+    // Nur hier gibt es ein Formular, die Suche. Es darf nur an die App selbst gehen.
+    case "/buchungen": return { ...gut(buchungen(r, d, leseFilter(suche), suche.get("blatt"))), kopf: { "Content-Security-Policy": csp("'self'") } };
+    case "/herkunft": {
+      const inhalt = herkunftsseite(r, d, suche.get("stelle") ?? "", suche.get("blatt"));
+      return inhalt ? gut(inhalt) : fehlt("Diese Zahl gibt es in der Datei nicht.");
+    }
     case "/buchung": {
-      const b = d.buchhaltung.buchungen.find((x) => x.id === suche.get("id"));
+      const b = d.nachId.get(suche.get("id") ?? "");
       return b ? gut(buchung(r, d, b)) : fehlt("Diese Buchung steht nicht mehr in der Datei.");
     }
     default: return gut(uebersicht(r, d));
@@ -129,8 +155,9 @@ export async function starteServer(einstellungen: Einstellungen): Promise<Laufen
     if (!angemeldet || weg === null) {
       return antworte(res, 403, "text/html; charset=utf-8", meldung(null, "Bitte über das Terminal öffnen", "Aus Sicherheitsgründen gilt nur die Adresse, die beim Start im Terminal steht. Nach einem Neustart ist es eine neue.").text);
     }
-    const { status, inhalt } = seite(einstellungen, weg, searchParams);
-    antworte(res, status, "text/html; charset=utf-8", inhalt.text);
+    const { status, inhalt, kopf } = seite(einstellungen, weg, searchParams);
+    if ("bytes" in inhalt) antworte(res, status, inhalt.typ, inhalt.bytes, kopf);
+    else antworte(res, status, "text/html; charset=utf-8", inhalt.text, kopf);
   };
 
   const server = createServer((req, res) => {

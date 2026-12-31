@@ -15,6 +15,7 @@ const HILFE = `Aufruf:
   --ohne-browser              öffnet den Browser nicht von selbst
   --port <nummer>             sonst wird ein freier Port genommen
 
+Noch kein Ordner da? Leg einen für deine Belege an, z. B. Steuern in deinem Benutzerordner. Die App erklärt dann den Rest.
 Die App läuft nur auf diesem Rechner, liest nur und sendet nichts. Beenden mit Strg+C.
 `;
 

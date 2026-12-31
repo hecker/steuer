@@ -6,8 +6,9 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, rea
 import { join, sep } from "node:path";
 
 const MAX_TIEFE = 6;
-const MAX_EINTRAEGE = 20_000;
-export const MAX_BYTES = 5_000_000;
+const MAX_EINTRAEGE = 50_000;
+/** Eine Buchungsdatei mit 20.000 Buchungen hat etwa 5 MB. */
+export const MAX_BYTES = 20_000_000;
 
 export interface Inhalt {
   /** Pfade relativ zum Ordner, immer mit „/“ */
@@ -64,12 +65,17 @@ function echterPfad(wurzel: string, relativ: string): string {
   return voll;
 }
 
-export interface Gelesen {
-  text: string;
-  geaendert: Date;
+/** Ändert sich, sobald sich die Datei ändert. null, wenn sie sich nicht öffnen lässt. */
+export function dateistand(wurzel: string, relativ: string): string | null {
+  try {
+    const s = lstatSync(echterPfad(wurzel, relativ), { bigint: true });
+    return [s.dev, s.ino, s.size, s.mtimeNs, s.ctimeNs].join("-");
+  } catch {
+    return null;
+  }
 }
 
-export function liesText(wurzel: string, relativ: string): Gelesen {
+export function liesBytes(wurzel: string, relativ: string, maxBytes: number): { bytes: Buffer; geaendert: Date } {
   let datei: number | undefined;
   try {
     const voll = echterPfad(wurzel, relativ);
@@ -78,12 +84,26 @@ export function liesText(wurzel: string, relativ: string): Gelesen {
     // Noch einmal nach dem Öffnen: Wurde inzwischen ein Ordner gegen einen Link getauscht, ist es eine andere Datei.
     const jetzt = lstatSync(echterPfad(wurzel, relativ));
     if (!stand.isFile() || jetzt.ino !== stand.ino || jetzt.dev !== stand.dev) throw new Lesefehler("Das ist keine normale Datei.");
-    if (stand.size > MAX_BYTES) throw new Lesefehler("Die Datei ist zu groß (über 5 MB).");
-    return { text: new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(datei)), geaendert: stand.mtime };
+    if (stand.size > maxBytes) throw new Lesefehler(`Die Datei ist zu groß (über ${maxBytes / 1_000_000} MB).`);
+    return { bytes: readFileSync(datei), geaendert: stand.mtime };
   } catch (fehler) {
     if (fehler instanceof Lesefehler) throw fehler;
-    throw new Lesefehler(fehler instanceof TypeError ? "Die Datei ist nicht als UTF-8 gespeichert." : "Die Datei lässt sich nicht lesen.");
+    throw new Lesefehler("Die Datei lässt sich nicht lesen.");
   } finally {
     if (datei !== undefined) closeSync(datei);
+  }
+}
+
+export interface Gelesen {
+  text: string;
+  geaendert: Date;
+}
+
+export function liesText(wurzel: string, relativ: string): Gelesen {
+  const { bytes, geaendert } = liesBytes(wurzel, relativ, MAX_BYTES);
+  try {
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), geaendert };
+  } catch {
+    throw new Lesefehler("Die Datei ist nicht als UTF-8 gespeichert.");
   }
 }
