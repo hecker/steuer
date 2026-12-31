@@ -39,7 +39,7 @@ test("Dezember 2027: Die Sondervorauszahlung wird abgezogen, ein Überschuss bra
   assert.equal(kz(v)["39"], "1300,00");
   assert.equal(kz(v)["83"], "-150,00");
   assert.match(v.abgabe.grund, /150,00 €, sobald das Finanzamt zustimmt/);
-  assert.equal(v.frist.faellig, "2028-02-10");
+  assert.equal(v.frist?.faellig, "2028-02-10");
 });
 
 test("Sondervorauszahlung: Der Abzug vom Dezember wird wieder dazugezählt", () => {

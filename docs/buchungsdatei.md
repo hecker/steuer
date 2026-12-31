@@ -50,7 +50,7 @@ Nur nötig für `pnpm steuern fristen` und `pnpm steuern sondervorauszahlung`. F
 | Feld | Bedeutung |
 | --- | --- |
 | `steuerVorjahr` | Umsatzsteuer des Vorjahres nach Abzug der Vorsteuer, bei Überschuss mit Minus |
-| `erwarteteSteuer` | nur bei Beginn in diesem Jahr: erwartete Umsatzsteuer vom Beginn bis Dezember, nach Abzug der Vorsteuer |
+| `erwarteteSteuer` | nur bei Beginn in diesem Jahr: erwartete Umsatzsteuer vom Beginn bis Dezember, nach Abzug der Vorsteuer. Ab 2027 zählt sie nur noch für `sondervorauszahlung`. |
 | `nurSteuerfreieUmsaetze` | bei Beginn in diesem oder im letzten Jahr: `true`, wenn du nur steuerfreie Umsätze ohne Vorsteuerabzug machst, sonst `false`. Mit Einnahmen zu 19 oder 7 % oder abgezogener Vorsteuer bricht das Programm bei `true` ab. Schuldest du trotzdem Steuer, z. B. nach § 13b UStG, bleibt `true` richtig. |
 | `sonderfall` | Pflicht für UG und GmbH: `keiner`, `vorratsgesellschaft`, `firmenmantel`, `umwandlung` oder `organschaft`. `fristen` und `sondervorauszahlung` rechnen nur mit `keiner`, `ustva` rechnet und warnt, bei `organschaft` bricht es ab, auch bei Kleinunternehmern. |
 | `voranmeldungenVorjahr` | Kennzahl 83 je Voranmeldung, z. B. `{"2026-01": "120,00", "2026-02": "-15,00"}` oder `{"2026-Q1": "300,00"}`. Alle Zeiträume ab Beginn, auch Nullmeldungen. Fehlende Zeiträume und solche vor dem Beginn nennt das Programm. |

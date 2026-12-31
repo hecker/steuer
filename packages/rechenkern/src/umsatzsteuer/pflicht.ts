@@ -77,10 +77,11 @@ function entscheide(buchhaltung: Buchhaltung, wissen: Wissen, unklar: readonly s
   if (gruender && (a?.nurSteuerfreieUmsaetze ?? null) === null) {
     fehlt.push("umsatzsteuerangaben: „nurSteuerfreieUmsaetze“ fehlt. Machst du nur steuerfreie Umsätze ohne Vorsteuerabzug, z. B. Heilbehandlungen? Dann true, sonst false.");
   }
-  const immerMonatlich = gruender && wissen.wert("gruenderMonatlich") === 1 && a?.nurSteuerfreieUmsaetze === false;
+  const gruenderMonatlich = wissen.wert("gruenderMonatlich") === 1;
+  const immerMonatlich = gruender && gruenderMonatlich && a?.nurSteuerfreieUmsaetze === false;
   const steuerfrei = a?.nurSteuerfreieUmsaetze === true;
   if (beginn !== null && !immerMonatlich) {
-    if (imJahr && !steuerfrei && (a?.erwarteteSteuer ?? null) === null) fehlt.push(`umsatzsteuerangaben: „erwarteteSteuer“ fehlt. Wie viel Umsatzsteuer nach Abzug der Vorsteuer erwartest du vom Beginn bis Dezember ${jahr}?`);
+    if (imJahr && !gruenderMonatlich && !steuerfrei && (a?.erwarteteSteuer ?? null) === null) fehlt.push(`umsatzsteuerangaben: „erwarteteSteuer“ fehlt. Wie viel Umsatzsteuer nach Abzug der Vorsteuer erwartest du vom Beginn bis Dezember ${jahr}?`);
     if (!imJahr && (a?.steuerVorjahr ?? null) === null) fehlt.push(`umsatzsteuerangaben: „steuerVorjahr“ fehlt. Wie hoch war die Umsatzsteuer für ${jahr - 1} nach Abzug der Vorsteuer? Bei einem Überschuss mit Minus.`);
   }
   if (fehlt.length > 0 || beginn === null) throw new SteuernFehler(fehlt);
@@ -95,13 +96,17 @@ function entscheide(buchhaltung: Buchhaltung, wissen: Wissen, unklar: readonly s
   let steuer: Cent;
   let was: string;
   const rechenweg: string[] = [];
-  if (imJahr) {
+  // Erwartete Steuer und Umrechnung auf ein Jahr gibt es nur 2021 bis 2026 (§ 18 Abs. 2 Satz 6 UStG). Danach zählt nur die Steuer des Vorjahres.
+  if (imJahr && gruenderMonatlich) {
+    steuer = 0;
+    was = `Du hast erst ${jahr} angefangen, die Umsatzsteuer für ${jahr - 1}`;
+  } else if (imJahr) {
     steuer = a?.erwarteteSteuer ?? 0;
     was = `Die erwartete Umsatzsteuer für ${jahr}`;
   } else {
     steuer = a?.steuerVorjahr ?? 0;
     was = `Die Umsatzsteuer für ${jahr - 1}`;
-    if (gruender) {
+    if (gruender && !gruenderMonatlich) {
       const umgerechnet = jahressteuer(steuer, beginn, grenze);
       steuer = umgerechnet.betrag;
       was += ", auf ein ganzes Jahr umgerechnet,";
@@ -109,7 +114,7 @@ function entscheide(buchhaltung: Buchhaltung, wissen: Wissen, unklar: readonly s
     }
   }
   const monat = steuer > grenze;
-  const ausnahme = gruender && steuerfrei ? "Du machst nur steuerfreie Umsätze ohne Vorsteuerabzug. Die Pflicht für Gründer, jeden Monat zu melden, gilt dann nicht (Umsatzsteuer-Anwendungserlass Abschnitt 18.7 Abs. 1 Satz 4). " : "";
+  const ausnahme = gruender && steuerfrei && !(gruenderMonatlich && monat) ? "Du machst nur steuerfreie Umsätze ohne Vorsteuerabzug. Die Pflicht für Gründer, jeden Monat zu melden, gilt dann nicht (Umsatzsteuer-Anwendungserlass Abschnitt 18.7 Abs. 1 Satz 4). " : "";
   return {
     rhythmus: monat ? "monat" : "quartal", steuer, rechenweg,
     grund: `${ausnahme}${was} beträgt ${alsText(steuer)}. Das ist ${monat ? "mehr" : "nicht mehr"} als ${alsText(grenze)} (§ 18 Abs. 2 UStG).`,

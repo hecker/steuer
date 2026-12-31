@@ -26,12 +26,13 @@ function position(felder: Felder, name: string, p: Position): void {
   for (const a of p.anteile) felder.set(`${name}.anteil.${a.id}`, a.betragCent);
 }
 
-function euerFelder(felder: Felder, voll: string): void {
+function euerFelder(felder: Felder, voll: string, roh: { jahr: number; buchungen: Record<string, string>[] }): void {
   const e = cli("euer", voll);
   felder.set("euer.gewinnCent", e.gewinnCent);
   for (const p of [...e.einnahmen, ...e.ausgaben, ...e.nachrichtlich, ...e.aveuer, e.summeEinnahmen, e.summeAusgaben]) position(felder, `euer.${p.schluessel}`, p);
   for (const a of e.anlageverzeichnis) for (const f of ["anschaffungskostenCent", "afaCent", "buchwertEndeCent"]) felder.set(`anlage.${a.id}.${f}`, a[f]);
   for (const g of e.gemischteGeraete) for (const f of ["aufwandCent", "privatCent", "umsatzsteuerPrivatCent"]) felder.set(`gemischt.${g.id}.${f}`, g[f]);
+  verlauf(felder, e, roh);
 }
 
 /** Alles, was die Befehle und die Buchungsdatei zu dieser Firma hergeben */
@@ -53,7 +54,7 @@ function erwartet(pfad: string): Felder {
     for (const f of ["vorauszahlungCent", "umsatzsteuerCent", "vorsteuerCent"]) felder.set(`ustva.${zeitraum}.${f}`, v[f]);
     for (const p of v.positionen) position(felder, `ustva.${zeitraum}.${p.kennzahl}`, p);
   }
-  if (unterstuetzteJahre("euer").includes(roh.jahr)) euerFelder(felder, voll);
+  if (unterstuetzteJahre("euer").includes(roh.jahr)) euerFelder(felder, voll, roh);
   for (const b of roh.buchungen) {
     if (b.netto ?? b.betrag) felder.set(`buchung.${b.id}.betrag`, cent(b.netto ?? b.betrag));
     if (b.steuer) felder.set(`buchung.${b.id}.steuer`, cent(b.steuer));
@@ -61,7 +62,6 @@ function erwartet(pfad: string): Felder {
     if (b.zahlungsdatum === null) felder.set(`offen.${b.id}`, cent(b.netto) + cent(b.steuer ?? "0,00"));
     if (b.art === "umsatzsteuer") felder.set(`gebucht.${b.fuer}`, (felder.get(`gebucht.${b.fuer}`) ?? 0) + (b.richtung === "gezahlt" ? 1 : -1) * cent(b.betrag));
   }
-  verlauf(felder, e, roh);
   return felder;
 }
 

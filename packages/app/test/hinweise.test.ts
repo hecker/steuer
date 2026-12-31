@@ -82,10 +82,25 @@ test("„Bitte klären“ steht über Betrag und Kennzahlen und nicht noch einma
   const firma = { name: "Test (erfunden)", rechtsform: "einzelunternehmen", umsatzsteuer: "ist", voranmeldung: "quartal", gruendung: "2026-10-01" };
   const buchungen = [{ id: "e1", art: "einnahme", text: "Test", steuerfall: "regel-19", netto: "100,00", steuer: "19,00", rechnungsdatum: "2027-01-05", leistungsdatum: "2027-01-05", zahlungsdatum: "2027-01-05" }];
   writeFileSync(join(ordner, "b.json"), JSON.stringify({ format: "steuern-buchungen/1", jahr: 2027, firma, buchungen }));
-  const { text } = await (await starte(t, ordner, "2027-04-02")).seite("/umsatzsteuer?datei=b.json&zeitraum=2027-Q1");
+  const app = await starte(t, ordner, "2027-04-02");
+  const { text } = await app.seite("/umsatzsteuer?datei=b.json&zeitraum=2027-Q1");
   const [klaeren, betrag, kennzahlen] = ["<h2>Bitte klären</h2>", "<h2>Zu zahlen</h2>", "<h2>Kennzahlen für ELSTER</h2>"].map((h) => text.indexOf(h));
   assert.ok(klaeren !== undefined && betrag !== undefined && kennzahlen !== undefined && klaeren > 0 && klaeren < betrag && betrag < kennzahlen, String([klaeren, betrag, kennzahlen]));
-  assert.equal(text.split("2027 meldest du jeden Monat, nicht je Quartal").length, 2);
+  const einmal = (seite: string): void => assert.equal(seite.split("2027 meldest du jeden Monat, nicht je Quartal").length, 2);
+  einmal(text);
+  assert.match(text, /<h2>Vor dem Absenden klären<\/h2>[^]*<a href="#angaben">1 Angabe<\/a> zu Zeitraum und Frist/);
+  // Auch beim Eintippen steht es vor den Werten.
+  const eintippen = (await app.seite("/elster?datei=b.json&zeitraum=2027-Q1")).text;
+  einmal(eintippen);
+  assert.ok(eintippen.indexOf("<h2>Bitte klären</h2>") > 0 && eintippen.indexOf("<h2>Bitte klären</h2>") < eintippen.indexOf("<h2>1. Formular öffnen</h2>"));
+  const uebersicht = (await app.seite("/datei?datei=b.json")).text;
+  assert.match(uebersicht, /<div class="schritt"><h3><a href="[^"]*offen[^"]*#angaben"><span data-fremd>Umsatzsteuer 2027: Angaben klären/);
+  assert.match(uebersicht, /<ol class="wege"><li><a href="[^"]*#angaben">Angaben klären<\/a>/);
+  assert.match(uebersicht, /#angaben">1 Angabe zur Umsatzsteuer klären/);
+  assert.doesNotMatch(uebersicht, /Hinweis vom Programm/);
+  const offen = (await app.seite("/offen?datei=b.json")).text;
+  assert.match(offen, /<section id="angaben"><h2>Bitte klären<\/h2>[^]*Klär mit mir die Angaben zur Umsatzsteuer/);
+  assert.doesNotMatch(offen, /<h2>Alles da<\/h2>|<h2>Hinweise<\/h2>/);
 });
 
 test("Laufender Zeitraum heißt vorläufig, ein vergangener nicht", async (t) => {

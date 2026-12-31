@@ -43,7 +43,7 @@ function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
     const titel = `Umsatzsteuer ${zeitraum.bezeichnung}`;
     const basis = { ...leer, art: "voranmeldung" as const, titel, zeitraum: zeitraum.schluessel, gebuchtCent };
     if (!voranmeldung) return [{ ...basis, dringlichkeit: heute > zeitraum.bis ? "reparieren" : "pruefen", titel: `${titel} lässt sich nicht berechnen` }];
-    const mit = (dringlichkeit: Aufgabe["dringlichkeit"]): Aufgabe[] => [{ ...basis, dringlichkeit, bis: voranmeldung.frist.faellig, zahlungCent: voranmeldung.vorauszahlungCent }];
+    const mit = (dringlichkeit: Aufgabe["dringlichkeit"]): Aufgabe[] => [{ ...basis, dringlichkeit, bis: voranmeldung.frist?.faellig ?? null, zahlungCent: voranmeldung.vorauszahlungCent }];
     switch (stand) {
       case "zu-tun": return mit("offen");
       case "frist-vorbei":

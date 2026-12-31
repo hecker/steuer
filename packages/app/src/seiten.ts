@@ -184,6 +184,8 @@ function naechsterSchritt(a: Aufgabe, heute: Tag, name: ((d: Datei) => string) |
     const klaeren = vorDemAbsenden(d, z).anzahl;
     if (klaeren > 0) wege.push(html`<a href="${zeitraumadresse(d, z.zeitraum.schluessel)}#klaeren">${klaeren === 1 ? "1 Punkt" : `${klaeren} Punkte`} vorher klären</a>`);
     wege.push(html`<a href="${elsteradresse(d, z.zeitraum.schluessel)}">Werte für „Mein ELSTER“ öffnen</a>`);
+  } else if (a.art === "klaeren") {
+    wege.push(html`<a href="${aufgabenziel(a)}">Angaben klären</a>`);
   } else if (d.art === "betrieb" && a.art === "erklaerungen" && offeneListe(d).length > 0) {
     wege.push(html`<a href="${adresse("/offen", { datei: d.pfad })}">Offenes klären</a>`);
   }
@@ -442,7 +444,7 @@ ${abschnitt("Was nicht stimmt", html`<div data-fremd>${punkte(z.fehler)}</div>`)
   return geruest(r, titel, d, "/umsatzsteuer", html`${titelblock(titel, html`${STAND[z.stand]}${z.stand === "laeuft" || z.stand === "kommt" ? ". Die Zahlen sind vorläufig." : null}`)}${wahl}
 ${klaerung(d)}
 ${abschnitt(ergebnis > 0 ? "Zu zahlen" : ergebnis < 0 ? "Erstattung" : "Ergebnis", html`<p class="gross">${geld(ergebnis, `${feld}.vorauszahlungCent`, alsText(Math.abs(ergebnis)))}</p>
-${v.abgabe.noetig
+${v.frist
     ? html`<p>Meldung${ergebnis > 0 && " und Zahlung"} bis ${wochentag(v.frist.faellig)}, ${datum(v.frist.faellig)}${z.stand === "zu-tun" && html` (${abstand(heute, v.frist.faellig)})`}.
 ${v.frist.verschobenWegen && html`Der ${datum(v.frist.gesetzlich)} ist kein Werktag (${v.frist.verschobenWegen}).`}${v.frist.dauerfristverlaengerung && " Mit Dauerfristverlängerung."}</p>`
     : html`<p data-fremd>${v.abgabe.grund}</p>`}

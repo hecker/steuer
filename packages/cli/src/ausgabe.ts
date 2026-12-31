@@ -34,12 +34,12 @@ export function voranmeldungText(v: Voranmeldung): string {
   const zeilen = v.positionen.map((p) => [
     p.kennzahl, String(p.zeile), kurz(p.text), p.eingabe, p.steuerCent === null ? "" : alsText(p.steuerCent),
   ]);
-  const verschoben = frist.verschobenWegen ? ` (der ${tagAlsText(frist.gesetzlich)} ist kein Werktag: ${frist.verschobenWegen})` : "";
+  const verschoben = frist?.verschobenWegen ? ` (der ${tagAlsText(frist.gesetzlich)} ist kein Werktag: ${frist.verschobenWegen})` : "";
   return [
     `Umsatzsteuer-Voranmeldung ${v.zeitraum.bezeichnung}: ${v.firma}`,
     "",
     v.abgabe.grund,
-    ...(v.abgabe.noetig ? [`Frist: ${tagAlsText(frist.faellig)}${verschoben}${frist.dauerfristverlaengerung ? ", mit Dauerfristverlängerung" : ""}`] : []),
+    ...(frist ? [`Frist: ${tagAlsText(frist.faellig)}${verschoben}${frist.dauerfristverlaengerung ? ", mit Dauerfristverlängerung" : ""}`] : []),
     "",
     ...tabelle(["Kz", "Zeile", "Bezeichnung", "Eintragen", "Steuer daraus"], zeilen, [0, 1, 3, 4]),
     "",

@@ -166,7 +166,7 @@ export function umsatzsteuerJahr(h: Holding, faelle: readonly Umsatzsteuerfall[]
     .map((s) => ausVorgaengen(alsFirma(h), leseZeitraum(s), vorgaenge))
     // Wer nur § 13b-Steuer schuldet, meldet nur Zeiträume mit solcher Steuer (§ 18 Abs. 4a UStG).
     .filter((m) => status === "vorsteuerabzug" || m.positionen.some((p) => STEUER.includes(p.kennzahl)))
-    .map((m) => ({ zeitraum: m.zeitraum.bezeichnung, frist: m.frist.faellig, zahlungCent: m.vorauszahlungCent, nullmeldung: m.nullmeldung, positionen: m.positionen }));
+    .flatMap((m) => (m.frist ? [{ zeitraum: m.zeitraum.bezeichnung, frist: m.frist.faellig, zahlungCent: m.vorauszahlungCent, nullmeldung: m.nullmeldung, positionen: m.positionen }] : []));
   return {
     status,
     auslandsrechnungen: faelle.flatMap((f) => (f.ausland ? [f.ausland] : [])),

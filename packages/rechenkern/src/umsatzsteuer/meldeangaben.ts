@@ -74,7 +74,7 @@ function betraegeMitSteuer({ jahr, firma: { gruendung }, umsatzsteuerangaben: a 
   return treffer.length > 4 ? [...treffer.slice(0, 3), `${treffer.length - 3} weitere Beträge`] : treffer;
 }
 
-/** Steuer des Vorjahres, bei Beginn im Vorjahr auf zwölf Monate umgerechnet */
+/** Steuer des Vorjahres, bei Beginn im Vorjahr auf zwölf Monate umgerechnet. Nur 2021 bis 2026 (§ 18 Abs. 2 Satz 6 UStG). */
 const imGanzenJahr = (steuer: Cent, beginn: Tag | null, jahr: number): Cent =>
   (beginn !== null && jahrVon(beginn) === jahr - 1 ? anteil(steuer, 12, 13 - monatVon(beginn)) : steuer);
 
@@ -96,8 +96,8 @@ function pruefeSteuerfrei(buchhaltung: Buchhaltung, haengtDavonAb: boolean, gren
   const mitSteuer = betraegeMitSteuer(buchhaltung);
   if (mitSteuer.length > 0) {
     const text = `${feld}, aber es ist Umsatzsteuer angegeben: ${mitSteuer.join(", ")}. Das passt nur, wenn sie allein aus § 13b UStG oder aus Waren aus dem EU-Ausland kommt.`;
-    // Über der Grenze gilt der Monat mit und ohne Ausnahme für Gründer.
-    const immerMonat = (imJahr || beginn === null ? steuer : imGanzenJahr(steuer, beginn, jahr)) > grenze;
+    // Lag die tatsächliche Steuer des Vorjahres über der Grenze, gilt der Monat mit und ohne Ausnahme für Gründer (§ 18 Abs. 2 Satz 2 und 4 UStG).
+    const immerMonat = !imJahr && steuer > grenze;
     const falls = !haengtDavonAb ? "Wie oft du meldest, ändert sich dadurch nicht."
       : immerMonat ? "Bitte die Angaben prüfen. Jeden Monat meldest du in beiden Fällen."
       : "Sonst bitte die Angaben berichtigen. Kommt sie daher, frag beim Finanzamt nach: Ob Gründer dann jeden Monat melden, ist amtlich nicht ausdrücklich geregelt.";
@@ -176,7 +176,7 @@ export function pruefeMeldeangaben(buchhaltung: Buchhaltung): Meldepruefung {
   return p;
 
   function pruefeSteuerhoehe(): void {
-    const hochgerechnet = (steuer: Cent): Cent => imGanzenJahr(steuer, beginn, jahr);
+    const hochgerechnet = (steuer: Cent): Cent => (gruenderMonatlich ? steuer : imGanzenJahr(steuer, beginn, jahr));
     const erklaert = a?.steuerVorjahr ?? null;
     const stufe = (steuer: Cent): number => [-grenze - 1, grenzeBefreiung, grenze].filter((g) => hochgerechnet(steuer) > g).length;
     /** Nur wenn sich dadurch ändert, wie oft gemeldet wird, ist es eine Frage. */
@@ -210,13 +210,15 @@ export function pruefeMeldeangaben(buchhaltung: Buchhaltung): Meldepruefung {
       }
     }
     if (immerMonatlich) return;
-    const steuer = imJahr ? (a?.erwarteteSteuer ?? (steuerfrei ? 0 : null)) : (erklaert ?? gemeldet);
+    // Erwartete Steuer zählt nur bis 2026. Danach bleibt bei Beginn in diesem Jahr nur das Vorjahr ohne Steuer.
+    const steuer = !imJahr ? (erklaert ?? gemeldet) : gruenderMonatlich ? 0 : (a?.erwarteteSteuer ?? (steuerfrei ? 0 : null));
     if (steuer === null) return;
     const jahressteuer = imJahr ? steuer : hochgerechnet(steuer);
-    const was = `Die Umsatzsteuer ${imJahr ? `für ${jahr}` : `für ${jahr - 1}`} beträgt nach deinen Angaben ${alsText(jahressteuer)}${jahressteuer === steuer ? "" : " (auf ein ganzes Jahr umgerechnet)"}.`;
+    const was = imJahr && gruenderMonatlich ? `${jahr - 1} gab es noch keine Umsatzsteuer.` : `Die Umsatzsteuer ${imJahr ? `für ${jahr}` : `für ${jahr - 1}`} beträgt nach deinen Angaben ${alsText(jahressteuer)}${jahressteuer === steuer ? "" : " (auf ein ganzes Jahr umgerechnet)"}.`;
     if (voranmeldung === "quartal" && jahressteuer > grenze) p.klaeren.push(`${was} Über ${alsText(grenze)} meldest du je Monat, nicht je Quartal (§ 18 Abs. 2 Satz 2 UStG). Bitte „voranmeldung“ oder die Angaben prüfen.`);
     if (voranmeldung === "befreit" && jahressteuer > grenzeBefreiung) p.klaeren.push(`${was} Eine Befreiung gibt es in der Regel nur bis ${alsText(grenzeBefreiung)} (§ 18 Abs. 2 Satz 3 UStG). Hast du einen Bescheid vom Finanzamt? Sonst meldest du ${jahressteuer > grenze ? "je Monat" : "je Quartal"}.`);
-    if (voranmeldung === "monat" && jahressteuer <= grenze) {
+    // Hängt der Zeitraum von einer offenen Frage ab, steht das Quartal noch nicht fest.
+    if (voranmeldung === "monat" && jahressteuer <= grenze && p.unentscheidbar.length === 0) {
       p.monatStattQuartal = true;
       p.hinweise.push(`${was} Danach meldest du je Quartal. In der Datei steht „monat“. Das ist richtig, wenn das Finanzamt es verlangt oder du es wirksam gewählt hast (§ 18 Abs. 2a UStG).`);
     }

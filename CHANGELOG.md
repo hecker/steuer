@@ -19,6 +19,7 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 - Neu: `pnpm steuern fristen` sagt, ob je Monat oder je Quartal zu melden ist, und nennt alle Abgabetage. `pnpm steuern sondervorauszahlung` rechnet den Betrag für die Dauerfristverlängerung 2027.
 - Steht `nurSteuerfreieUmsaetze` auf `true`, obwohl es Einnahmen mit Umsatzsteuer oder abgezogene Vorsteuer gibt, bricht das Programm ab.
 - Voranmeldung für einen Zeitraum vor `gruendung`: Das Programm verlangt keine Nullmeldung mehr. Gibt es Buchungen dafür, bricht es ab. Das gilt für alle Jahre.
+- Voranmeldung mit `--json`: Ist nichts abzugeben (vor `gruendung` oder bei Kleinunternehmern ohne § 13b-Steuer), ist `frist` jetzt `null` und `nullmeldung` `false`.
 - Voranmeldung 2027: Liegt `gruendung` erst nach 2027, bricht das Programm ab.
 - Sonst bleiben die Ergebnisse für 2025 und 2026 gleich.
 

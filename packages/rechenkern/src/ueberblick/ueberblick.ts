@@ -67,7 +67,7 @@ function stand(v: Voranmeldung, gebuchtCent: Cent | null, heute: Tag): Stand {
   if (heute < v.zeitraum.von) return "kommt";
   if (heute <= v.zeitraum.bis) return "laeuft";
   if (gebuchtCent !== null) return gebuchtCent === v.vorauszahlungCent ? "gebucht" : "weicht-ab";
-  if (!v.abgabe.noetig) return "nicht-noetig";
+  if (!v.abgabe.noetig || v.frist === null) return "nicht-noetig";
   if (heute <= v.frist.faellig) return "zu-tun";
   return v.vorauszahlungCent === 0 ? "ohne-zahlung" : "frist-vorbei";
 }

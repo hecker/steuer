@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { berechneSondervorauszahlung, berechneVoranmeldung, bestimmeVoranmeldungspflicht, leseBuchhaltung } from "../src/index.ts";
-import { IST, KLEIN, ausgabe, bricht, datei, einnahme } from "./hilfe.ts";
+import { IST, KLEIN, ausgabe, bricht, datei, einnahme, ustva } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
 
@@ -32,9 +32,12 @@ test("Nur steuerfreie Umsätze, aber Steuer angegeben: Abbruch nur, wenn der Zei
   const imJahr = { ...IST, gruendung: "2027-01-05" };
   for (const [firma, angaben, betrag] of [
     [imJahr, { nurSteuerfreieUmsaetze: true, erwarteteSteuer: "9000,00" }, "9.000,00 €"],
+    // Erwartete Steuer zählt ab 2027 nicht. Mit Ausnahme gilt das Quartal, denn eine Vorjahressteuer gibt es nicht. Ohne gilt der Monat (§ 18 Abs. 2 Satz 1 und 4 UStG).
+    [{ ...IST, gruendung: "2027-02-01" }, { nurSteuerfreieUmsaetze: true, erwarteteSteuer: "12000,00" }, "12.000,00 €"],
+    // Nicht auf ein Jahr umgerechnet: 3.000 € liegen unter 9.000 €, auch wenn sie in drei Monaten entstanden sind.
+    [NEU, { ...FREI, steuerVorjahr: "3000,00" }, "3.000,00 €"],
+    [NEU, { ...FREI, steuerVorjahr: "9000,00" }, "9.000,00 €"],
     [NEU, { ...FREI, steuerVorjahr: "500,00" }, "500,00 €"],
-    // 2.250 ÷ 3 × 12 = 9.000 €, nicht darüber
-    [NEU, { ...FREI, steuerVorjahr: "2250,00" }, "2.250,00 €"],
     [NEU, { ...FREI, steuerVorjahr: "-500,00" }, "-500,00 €"],
     [NEU, { ...FREI, voranmeldungenVorjahr: { "2026-Q4": "300,00" } }, "300,00 €"],
     [NEU, { ...FREI, voranmeldungenVorjahr: { "2026-11": "5000,00" } }, "5.000,00 €"],
@@ -48,15 +51,27 @@ test("Nur steuerfreie Umsätze, aber Steuer angegeben: Abbruch nur, wenn der Zei
     bricht(() => fristen(firma, angaben), /„nurSteuerfreieUmsaetze“ steht auf true, aber/);
     bricht(() => svz(firma, angaben), /„nurSteuerfreieUmsaetze“ steht auf true, aber/);
   }
-  // Über 9.000 € gilt der Monat so oder so. 3.000 ÷ 3 × 12 = 12.000 €.
-  for (const [firma, angaben] of [
-    [imJahr, { nurSteuerfreieUmsaetze: true, erwarteteSteuer: "12000,00" }],
-    [NEU, { ...FREI, steuerVorjahr: "3000,00" }],
-  ] as [Felder, Felder][]) {
-    const pflicht = fristen(firma, angaben);
-    assert.equal(pflicht.rhythmus, "monat");
-    assert.match(pflicht.hinweise.join(), /Bitte klären: [^]*Jeden Monat meldest du in beiden Fällen/);
-  }
+  // Lag die tatsächliche Steuer 2026 über 9.000 €, gilt der Monat so oder so (§ 18 Abs. 2 Satz 2 und 4 UStG).
+  const pflicht = fristen(NEU, { ...FREI, steuerVorjahr: "9000,01" });
+  assert.equal(pflicht.rhythmus, "monat");
+  assert.deepEqual(pflicht.rechenweg, []);
+  assert.doesNotMatch(pflicht.grund, /gilt dann nicht/);
+  assert.match(pflicht.hinweise.join(), /Bitte klären: [^]*Jeden Monat meldest du in beiden Fällen/);
+  // Steht „monat“ in der Datei, behauptet das Programm nicht, dass das Quartal gilt.
+  const offen = lies({ ...NEU, voranmeldung: "monat" }, { ...FREI, steuerVorjahr: "3000,00" }).hinweise.join();
+  assert.match(offen, /frag beim Finanzamt nach/);
+  assert.doesNotMatch(offen, /Danach meldest du je Quartal/);
+});
+
+test("Ab 2027 fragt und rechnet „fristen“ nicht mit der erwarteten Steuer", () => {
+  const firma = { ...IST, gruendung: "2027-02-01" };
+  bricht(() => fristen(firma, null), /„nurSteuerfreieUmsaetze“ fehlt/);
+  assert.throws(() => fristen(firma, null), (f: Error) => !/erwarteteSteuer/.test(f.message));
+  const pflicht = fristen(firma, { nurSteuerfreieUmsaetze: true });
+  assert.equal(pflicht.rhythmus, "quartal");
+  assert.match(pflicht.grund, /Du hast erst 2027 angefangen, die Umsatzsteuer für 2026 beträgt 0,00 €/);
+  assert.match(lies({ ...firma, voranmeldung: "monat" }, { nurSteuerfreieUmsaetze: true }).hinweise.join(), /2026 gab es noch keine Umsatzsteuer\. Danach meldest du je Quartal/);
+  assert.deepEqual(fristen(NEU, FREI).rechenweg, []);
 });
 
 test("Nur steuerfreie Umsätze mit § 13b-Steuer: Die wahre Antwort bricht nicht ab, wenn nichts davon abhängt", () => {
@@ -155,8 +170,13 @@ test("Voranmeldung vor dem Beginn: keine Nullmeldung, mit Buchungen Abbruch", ()
   const firma = { ...IST, voranmeldung: "monat", gruendung: "2026-06-01" };
   const lauf = (zeitraum: string, buchungen: Felder[] = []) => berechneVoranmeldung(lies(firma, null, buchungen, 2026).buchhaltung, zeitraum);
   assert.deepEqual(lauf("2026-01").abgabe, { noetig: false, grund: "Januar 2026 liegt vor dem Beginn der Tätigkeit am 01.06.2026. Dafür gibst du keine Voranmeldung ab, außer das Finanzamt fordert dazu auf." });
-  assert.equal(lauf("2026-05").abgabe.noetig, false);
-  assert.equal(lauf("2026-06").abgabe.noetig, true);
+  // Beim Beginn am 01.06. ist der Juni der erste Zeitraum.
+  const stand = (zeitraum: string) => { const v = lauf(zeitraum); return [v.abgabe.noetig, v.nullmeldung, v.frist?.faellig ?? null]; };
+  assert.deepEqual(stand("2026-05"), [false, false, null]);
+  assert.deepEqual(stand("2026-06"), [true, true, "2026-07-10"]);
+  // Kleinunternehmer ohne § 13b-Steuer melden auch nichts.
+  const klein = ustva("2026-Q1", KLEIN, []);
+  assert.deepEqual([klein.abgabe.noetig, klein.nullmeldung, klein.frist], [false, false, null]);
   bricht(() => lauf("2026-01", [einnahme("regel-19", "2026-01-15", { netto: "100,00", steuer: "19,00" })]), /liegt vor dem Beginn[^]*„b1“/);
 });
 
@@ -186,7 +206,7 @@ test("Sonderfall: Voranmeldung warnt, Organschaft bricht ab", () => {
   for (const sonderfall of ["vorratsgesellschaft", "firmenmantel", "umwandlung"]) {
     const { klaeren, buchhaltung } = lies(gmbh, { sonderfall });
     assert.match(klaeren.join(), new RegExp(`Sonderfall „${sonderfall}“[^]*Meldung je Monat`));
-    assert.equal(berechneVoranmeldung(buchhaltung, "2027-Q1").frist.faellig, "2027-04-12");
+    assert.equal(berechneVoranmeldung(buchhaltung, "2027-Q1").frist?.faellig, "2027-04-12");
   }
   bricht(() => berechneVoranmeldung(lies(gmbh, { sonderfall: "organschaft" }).buchhaltung, "2027-Q1"), /organschaft/);
   assert.deepEqual(lies(gmbh, { sonderfall: "keiner" }).klaeren, []);

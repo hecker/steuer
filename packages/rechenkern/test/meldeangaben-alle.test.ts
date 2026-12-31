@@ -45,16 +45,20 @@ function liste(art: string, vorjahr: number, ersterMonat: number, summe: number)
 
 const LISTEN = ["fehlt", "passt", "weicht-ab", "luecke", "zwoelf-monate", "summe-null", "quartale"];
 const STEUERN = [undefined, -950_000, 0, 50_000, 300_000, 2_000_000];
+/** Genau an, knapp unter und knapp über 2.000 und 9.000 €, auch geviertelt für drei Monate. 226.850 ist nach Monaten und nach Tagen (365/92) darüber. */
+const GRENZFAELLE = [199_999, 200_000, 200_001, 899_999, 900_000, 900_001, 49_999, 50_001, 224_999, 225_000, 225_001, 226_849, 226_850];
+const GRENZLISTEN = ["fehlt", "passt", "luecke", "quartale"];
 
 test("Alle Kombinationen: Zeitraum, Rückfragen und Sondervorauszahlung wie nach den einfach geschriebenen Regeln", () => {
   let faelle = 0;
-  for (const jahr of [2026, 2027]) for (const beginn of [null, `${jahr - 8}-04-01`, `${jahr - 1}-10-01`, `${jahr}-03-01`]) {
+  for (const jahr of [2026, 2027]) for (const beginn of [null, `${jahr - 8}-04-01`, `${jahr - 2}-10-01`, `${jahr - 1}-10-01`, `${jahr}-03-01`]) {
     const beginnJahr = beginn === null ? null : Number(beginn.slice(0, 4));
     const imJahr = beginnJahr === jahr;
     const imVorjahr = beginnJahr === jahr - 1;
     const gruender = imJahr || imVorjahr;
     const ersterMonat = imVorjahr ? 10 : 1;
-    for (const rhythmus of RHYTHMEN) for (const frei of [undefined, true, false]) for (const steuer of STEUERN) for (const art of LISTEN) for (const abzug of [undefined, 0, 100_000]) for (const dauerfrist of [false, true]) {
+    for (const rhythmus of RHYTHMEN) for (const frei of [undefined, true, false]) for (const steuer of [...STEUERN, ...GRENZFAELLE]) for (const art of LISTEN) for (const abzug of [undefined, 0, 100_000]) for (const dauerfrist of [false, true]) {
+      if (GRENZFAELLE.includes(steuer ?? 0) && (dauerfrist || abzug === 100_000 || !GRENZLISTEN.includes(art))) continue;
       const eintraege = liste(art, jahr - 1, ersterMonat, (imJahr ? 0 : (steuer ?? 0)) - (abzug ?? 0));
       const angaben = {
         ...wann(frei !== undefined, { nurSteuerfreieUmsaetze: frei }),
@@ -71,13 +75,18 @@ test("Alle Kombinationen: Zeitraum, Rückfragen und Sondervorauszahlung wie nach
       // Was gilt?
       const zeitraeume = Object.keys(eintraege ?? {});
       const betraege = Object.values(eintraege ?? {});
-      const jahressteuer = steuer === undefined ? null : imVorjahr ? steuer * 4 : steuer;
+      // § 18 Abs. 2 UStG: Es zählt die tatsächliche Steuer des Vorjahres (Satz 2). Nur bis 2026 zählen bei Gründern die erwartete und die umgerechnete Steuer (Satz 6).
+      const bis2026 = jahr <= 2026;
+      const jahressteuer = imJahr && !bis2026 ? 0 : steuer === undefined ? null : imVorjahr && bis2026 ? steuer * 4 : steuer;
+      // Ob nach Monaten oder Tagen umgerechnet wird, ist offen. 01.10. bis 31.12. sind 92 Tage.
+      const umrechnungOffen = imVorjahr && bis2026 && steuer !== undefined && steuer * 4 > 900_000 !== (steuer * 365) / 92 > 900_000;
       const nachBetrag = jahressteuer === null ? null : jahressteuer > 900_000 ? "monat" : "quartal";
       const steuerTrotzFrei = frei === true && [steuer, ...(imJahr ? [] : [abzug, ...betraege])].some((b) => (b ?? 0) !== 0);
       const immerMonat = jahr === 2027 && gruender && frei === false;
       const richtig = beginn === null || (gruender && frei === undefined) ? null
         : immerMonat ? "monat"
         : jahr === 2027 && gruender && steuerTrotzFrei && nachBetrag !== "monat" ? null
+        : umrechnungOffen ? null
         : imJahr && frei === true && steuer === undefined ? "quartal"
         : nachBetrag;
 
@@ -104,6 +113,11 @@ test("Alle Kombinationen: Zeitraum, Rückfragen und Sondervorauszahlung wie nach
       // Stimmt alles, bleibt es still. Sonst steht irgendwo ein Hinweis.
       const zusammen = betraege.reduce((a, b) => a + b, abzug ?? 0);
       const listeStimmig = eintraege === null || (!imJahr && fehlend.length === 0 && zuFrueh.length === 0 && (steuer === undefined || zusammen === steuer) && !(art === "quartale" && (abzug ?? 0) > 0));
+      // Ergäben die Voranmeldungen einen anderen Zeitraum als „steuerVorjahr“, ist das eine Rückfrage und nicht nur ein Hinweis.
+      const ueberGrenze = (cent: number): boolean => cent * (imVorjahr && bis2026 ? 4 : 1) > 900_000;
+      if (!imJahr && !(jahr === 2027 && gruender && frei !== true) && eintraege !== null && steuer !== undefined && fehlend.length === 0 && zuFrueh.length === 0 && ueberGrenze(zusammen) !== ueberGrenze(steuer)) {
+        assert.ok(klaeren.some((k) => /ergeben (die Voranmeldungen|zusammen)/.test(k)), fall);
+      }
       const vorjahrLeer = !imJahr || (eintraege === null && !abzug);
       if (pflicht && listeStimmig && vorjahrLeer && !steuerTrotzFrei && (rhythmus === "befreit" ? pflicht.befreiungMoeglich : rhythmus === richtig)) assert.equal(text, "", fall);
       if (!listeStimmig || !vorjahrLeer) assert.notEqual(text, "", fall);
@@ -113,7 +127,7 @@ test("Alle Kombinationen: Zeitraum, Rückfragen und Sondervorauszahlung wie nach
       const meldung = oderAbbruch(() => berechneVoranmeldung(buchhaltung, zeitraum));
       assert.equal(meldung === null, rhythmus === "befreit", fall);
       if (meldung) {
-        assert.equal(Number(meldung.frist.faellig.slice(5, 7)), (rhythmus === "monat" ? 6 : 7) + (dauerfrist ? 1 : 0), fall);
+        assert.equal(Number(meldung.frist?.faellig.slice(5, 7)), (rhythmus === "monat" ? 6 : 7) + (dauerfrist ? 1 : 0), fall);
       }
 
       // Sondervorauszahlung
@@ -130,7 +144,7 @@ test("Alle Kombinationen: Zeitraum, Rückfragen und Sondervorauszahlung wie nach
       assert.equal(svz?.betragCent ?? null, erwartet, fall);
     }
   }
-  assert.equal(faelle, 2 * 4 * 3 * 3 * 6 * 7 * 3 * 2);
+  assert.equal(faelle, 2 * 5 * 3 * 3 * (6 * 7 * 3 * 2 + 13 * 4 * 2));
 });
 
 test("Alle Kombinationen mit Sonderfall und bei Kleinunternehmern", () => {

@@ -91,7 +91,7 @@ test("Korrektur mindert Umsatz im Zeitraum der Änderung", () => {
 test("Abgabefrist: Wochenende, Feiertag, Dauerfristverlängerung", () => {
   const frist = (zeitraum: string, dauer = false) => {
     const firma = { ...IST, voranmeldung: zeitraum.includes("Q") ? "quartal" : "monat", dauerfristverlaengerung: dauer, ...(dauer && zeitraum.endsWith("-12") ? { sondervorauszahlung: "0,00" } : {}) };
-    return ustva(zeitraum, firma, []).frist.faellig;
+    return ustva(zeitraum, firma, []).frist?.faellig;
   };
   assert.equal(frist("2026-01"), "2026-02-10"); // Dienstag
   assert.equal(frist("2025-12"), "2026-01-12"); // 10.01.2026 ist Samstag

@@ -18,7 +18,7 @@ export function elster(r: Rahmen, d: Betrieb, z: Zeitraumstand): Html {
 ${warnung && html`<p class="band warnung">${warnung}</p>`}
 ${!v.abgabe.noetig && html`<p class="band" data-fremd>${v.abgabe.grund}</p>`}
 ${klaerung(d)}
-${abschnitt("1. Formular öffnen", html`<p>In „Mein ELSTER“ unter <b>Alle Formulare</b>, <b>Umsatzsteuer</b>, <b>Umsatzsteuer-Voranmeldung</b>. Das Jahr ist <b>${v.jahr}</b>, der Zeitraum <b>${z.zeitraum.bezeichnung}</b>.${v.abgabe.noetig && html` Frist: ${datum(v.frist.faellig)}.`}</p>`)}
+${abschnitt("1. Formular öffnen", html`<p>In „Mein ELSTER“ unter <b>Alle Formulare</b>, <b>Umsatzsteuer</b>, <b>Umsatzsteuer-Voranmeldung</b>. Das Jahr ist <b>${v.jahr}</b>, der Zeitraum <b>${z.zeitraum.bezeichnung}</b>.${v.frist && html` Frist: ${datum(v.frist.faellig)}.`}</p>`)}
 ${abschnitt("2. Werte eintragen", eintragen.length === 0
     ? html`<p>Es gibt keine Werte. ${v.abgabe.noetig && "Eine Nullmeldung ist trotzdem abzugeben. Folge der Prüfung im Formular."}</p>`
     : html`<p class="leise nicht-drucken">Klick auf einen Wert, dann kopieren. Mit der Tastatur: Tabulator, dann kopieren.</p>
