@@ -167,6 +167,7 @@ test("20.000 Buchungen: jede Seite deutlich unter einer Sekunde", async (t) => {
     assert.equal(status, 200, weg);
     assert.ok(text.length < 400_000, `${weg}: ${text.length} Zeichen`);
   }
+  t.diagnostic(zeiten.map(([weg, ms]) => `${weg} ${Math.round(ms)} ms`).join(", "));
   for (const [weg, ms] of zeiten) assert.ok(ms < 700, `${weg}: ${Math.round(ms)} ms`);
 });
 
