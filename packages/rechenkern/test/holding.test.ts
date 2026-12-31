@@ -744,3 +744,106 @@ test("Anzeichen für Wertminderung: Hinweis, bei zu kleinem Eigenkapital mit Rat
   assert.doesNotMatch(hinweise(false, "50000,00", "60000,00"), /niedrigeren Wert/);
   bricht(() => rechne(leer((d) => { mitBeteiligung(d, "50"); delete d.beteiligungen[0].anzeichenWertminderung; })), /anzeichenWertminderung/);
 });
+
+test("Eine Rechnung in mehreren Zahlungen zählt als eine Rechnung", () => {
+  const teile = (zahlungen: [string | null, string][], rest: Datei = {}, ausland: Datei = {}) =>
+    auslandskosten({ betrag: "120,00", zahlungsdatum: undefined, zahlungen: zahlungen.map(([datum, betrag]) => ({ datum, betrag })), ...rest }, ausland);
+  const ganz = rechne(mitUst({}, [auslandskosten({ betrag: "120,00" })], "99880,00"));
+  const a = rechne(mitUst({}, [teile([["2026-06-10", "50,00"], ["2026-07-10", "70,00"]])], "99880,00"));
+  assert.deepEqual(a.umsatzsteuer, ganz.umsatzsteuer);
+  assert.equal(a.umsatzsteuer.auslandsrechnungen.length, 1);
+  assert.equal(a.umsatzsteuer.auslandsrechnungen[0]?.betragCent, 12000);
+  assert.equal(a.umsatzsteuer.geschuldetCent, 2280); // 19 % von 120,00
+  assert.deepEqual(a.buchungen.filter((b) => b.haben === "1500").map((b) => [b.datum, b.betragCent]), [["2026-06-10", 5000], ["2026-07-10", 7000]]);
+
+  const offen = rechne(mitUst({}, [teile([["2026-06-10", "50,00"], [null, "70,00"]])], "99950,00"));
+  assert.equal(saldo(offen, "2200"), -7000);
+  assert.equal(saldo(offen, "2410"), -2280);
+  assert.equal(offen.umsatzsteuer.auslandsrechnungen.length, 1);
+
+  // Anzahlung vor der Leistung: Ihre Steuer gehört schon in das 1. Quartal (50 * 19 % = 9,50 und 70 * 19 % = 13,30).
+  const anzahlung = rechne(mitUst({}, [teile([["2026-03-10", "50,00"], ["2026-07-10", "70,00"]], { datum: "2026-06-30" }, { leistungsdatum: "2026-06-30" })], "99880,00"));
+  assert.deepEqual(meldung(anzahlung).map(([zeitraum, , werte]) => [zeitraum, (werte as Datei)[47]]), [["1. Quartal 2026", "9,50"], ["2. Quartal 2026", "13,30"]]);
+  assert.equal(anzahlung.umsatzsteuer.auslandsrechnungen.length, 1);
+
+  // Vorsteuer einer deutschen Rechnung: 38,00 auf 100,00 und 138,00 verteilt
+  const deutsch = rechne(mitUst({ status: "vorsteuerabzug" }, [{
+    art: "kosten", datum: "2026-05-04", text: "Beratung", kategorie: "rechtsberatung", betrag: "238,00", vorsteuer: "38,00", leistungsdatum: "2026-05-04", anbieter: "inland",
+    zahlungen: [{ datum: "2026-05-10", betrag: "100,00" }, { datum: "2026-06-10", betrag: "138,00" }],
+  }], "99762,00"));
+  assert.equal(saldo(deutsch, "4100"), 20000);
+  assert.equal(saldo(deutsch, "1430"), 3800);
+
+  bricht(() => rechne(mitUst({}, [teile([["2026-06-10", "50,00"], ["2026-07-10", "60,00"]])], "99890,00")), /ergeben zusammen 110,00 €, die Rechnung lautet über 120,00 €/);
+  bricht(() => rechne(mitUst({}, [teile([["2026-06-10", "120,00"]], { zahlungsdatum: "2026-06-10" })], "99880,00")), /nur „zahlungsdatum“ oder nur „zahlungen“/);
+  bricht(() => rechne(mitUst({}, [teile([["2026-07-01", "50,00"], [null, "70,00"]], { zeitraum: { von: "2026-07-01", bis: "2027-06-30" } })], "99950,00")), /teilweise offen/);
+  const doppelt = rechne(mitUst({}, [auslandskosten({ betrag: "50,00" }), auslandskosten({ betrag: "70,00" })], "99880,00"));
+  assert.match(doppelt.hinweise.join(), /in einen Vorgang mit „zahlungen“/);
+});
+
+test("Wahlrecht für kleine Abgrenzung: Handelsbilanz bleibt gleich, Steuer zieht sofort ab", () => {
+  const abo = (betrag: string, rest: Datei = {}) => ({ art: "kosten", datum: "2026-07-01", text: "Programm", kategorie: "software", betrag, zahlungsdatum: "2026-07-01", zeitraum: { von: "2026-07-01", bis: "2027-06-30" }, ...rest });
+  const zinsen = { art: "bankzinsen", datum: "2026-06-30", text: "Zinsen", betrag: "10000,00", kapitalertragsteuer: "0,00", solidaritaetszuschlag: "0,00" };
+  const mit = (wahl: string | null, vorgaenge: Datei[], bank: string) => rechne(leer((d) => {
+    d.wahlrechte = wahl === null ? undefined : { kleineAbgrenzung: wahl };
+    d.vorgaenge = [zinsen, ...vorgaenge];
+    d.jahresende.bank = bank;
+  }));
+  const verteilt = mit("verteilen", [abo("480,00")], "109520,00");
+  const sofort = mit("sofort-abziehen", [abo("480,00")], "109520,00");
+  for (const a of [verteilt, sofort]) {
+    assert.equal(saldo(a, "1600"), 24000);
+    assert.equal(a.ergebnisVorSteuernCent, 976000); // 10.000 − 240
+  }
+  assert.equal(verteilt.koerperschaftsteuer.einkommenVorVerlustabzug, 976000);
+  assert.equal(verteilt.steuerbilanz.ergebnisCent, 0);
+  assert.equal(sofort.koerperschaftsteuer.einkommenVorVerlustabzug, 952000); // 10.000 − 480
+  assert.equal(sofort.koerperschaftsteuer.koerperschaftsteuer, 142800);
+  assert.equal(sofort.gewerbesteuer.gewinn, 952000);
+  assert.deepEqual([sofort.steuerbilanz.abgrenzungHandelsbilanzCent, sofort.steuerbilanz.abgrenzungSteuerbilanzCent, sofort.steuerbilanz.ergebnisCent], [24000, 0, -24000]);
+  assert.equal(sofort.folgejahr.vorjahr["abgrenzungNurHandelsbilanz"], "240,00");
+  assert.match(sofort.hinweise.join(), /Überleitungsrechnung.*§ 60 Abs\. 2 EStDV/);
+  assert.equal(sofort.ausfuellhilfe.find((e) => e.was.startsWith("Andere Abgrenzung"))?.betragCent, -24000);
+
+  // Grenze 800,00 €, einheitlich für alle kleinen Rechnungen. Größere bleiben verteilt.
+  const gemischt = mit("sofort-abziehen", [abo("800,00"), abo("480,00", { text: "Zweites" }), abo("2000,00", { text: "Großes" })], "106720,00");
+  assert.deepEqual(gemischt.steuerbilanz.rechnungen.map((r) => r.steuerlichSofort), [true, true, false]);
+  assert.equal(gemischt.steuerbilanz.ergebnisCent, -64000);
+  const knapp = mit("sofort-abziehen", [abo("800,01")], "109199,99");
+  assert.equal(knapp.steuerbilanz.ergebnisCent, 0);
+  assert.match(knapp.hinweise.join(), /nur ohne Umsatzsteuer unter 800,00 €/);
+  // Nicht abziehbare Kosten und Rechnungen ohne Jahreswechsel brauchen keine Wahl.
+  mit(null, [abo("480,00", { kategorie: "nicht-abziehbar" }), abo("120,00", { zeitraum: undefined }), abo("2000,00")], "107400,00");
+  bricht(() => mit(null, [abo("480,00")], "109520,00"), /Wahlrecht[\s\S]*„wahlrechte“ ergänzen/);
+  bricht(() => mit("egal", [abo("480,00")], "109520,00"), /verteilen, sofort-abziehen/);
+
+  // Ausland: 600,00 + 114,00 Steuer nach § 13b = 714,00, davon die Hälfte später. 700,00 + 133,00 liegen mit Steuer über der Grenze.
+  const ausland = (betrag: string, bank: string) => rechne(mitUst({}, [auslandskosten({ ...abo(betrag) }, { leistungsdatum: "2027-06-30" })], bank, (d) => { d.wahlrechte = { kleineAbgrenzung: "sofort-abziehen" }; }));
+  assert.equal(ausland("600,00", "99400,00").steuerbilanz.ergebnisCent, -35700);
+  const darueber = ausland("700,00", "99300,00");
+  assert.equal(darueber.steuerbilanz.ergebnisCent, 0);
+  assert.match(darueber.hinweise.join(), /nur ohne Umsatzsteuer/);
+});
+
+test("Wahlrecht für kleine Abgrenzung: Umkehr im nächsten Jahr und Ausschüttung nach Steuerbilanz", () => {
+  const mit = (nur: string | undefined, vorgaenge: Datei[], bank = "100000,00") => rechne(leer((d) => {
+    d.vorjahr.salden = { "1500": "100000,00", "1600": "240,00", "2000": "25000,00", "2010": "75000,00", "2020": "240,00" };
+    d.vorjahr.abgrenzungNurHandelsbilanz = nur;
+    d.vorgaenge = vorgaenge;
+    d.jahresende.bank = bank;
+  }));
+  const aufloesung = (schon?: boolean) => ({ art: "abgrenzung-aufloesung", datum: "2026-06-30", text: "Programm", kategorie: "software", betrag: "240,00", steuerlichSchonAbgezogen: schon });
+  const a = mit("240,00", [aufloesung(true)]);
+  assert.equal(a.ergebnisVorSteuernCent, -24000);
+  assert.equal(a.koerperschaftsteuer.einkommenVorVerlustabzug, 0); // war schon im Vorjahr abgezogen
+  assert.equal(a.folgejahr.vorjahr["abgrenzungNurHandelsbilanz"], "0,00");
+  assert.equal(mit("0,00", [aufloesung()]).koerperschaftsteuer.einkommenVorVerlustabzug, -24000);
+  bricht(() => mit("240,00", [aufloesung()]), /fehlt "steuerlichSchonAbgezogen"/);
+  bricht(() => mit("100,00", [aufloesung(true)]), /nur noch 100,00 €/);
+  bricht(() => mit(undefined, [aufloesung()]), /„abgrenzungNurHandelsbilanz“ fehlt/);
+  bricht(() => mit("241,00", [aufloesung(true)]), /höher als der Saldo/);
+  // § 27 Abs. 1 KStG: In der Steuerbilanz gibt es die 240,00 nicht. Die Ausschüttung kommt dann aus dem Einlagekonto.
+  const aus = { art: "ausschuettung", datum: "2026-07-01", text: "Ausschüttung", betrag: "240,00" };
+  assert.equal(mit("240,00", [aus], "99760,00").steuerlichesEinlagekontoCent, 7476000);
+  assert.equal(mit("0,00", [aus], "99823,30").steuerlichesEinlagekontoCent, 7500000); // 25 % und 5,5 % darauf einbehalten: 63,30
+});

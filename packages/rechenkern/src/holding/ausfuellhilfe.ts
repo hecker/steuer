@@ -32,6 +32,7 @@ export function ausfuellhilfe({ jahr, jahresergebnisCent, koerperschaftsteuer: k
     eintrag("Anlage GK", `Körperschaftsteuer, Soli und Gewerbesteuer ${jahr} im Aufwand`, steueraufwand.laufendesJahr),
     eintrag("Anlage GK", "Körperschaftsteuer, Soli und Gewerbesteuer für Vorjahre im Aufwand", summe(Object.values(steueraufwand.vorjahre))),
     eintrag("Anlage GK", "Andere nicht abziehbare Kosten", k.nichtAbziehbareKosten),
+    eintrag("Anlage GK", "Andere Abgrenzung in der Steuerbilanz (§ 5 Abs. 5 Satz 2 EStG)", k.andereAbgrenzung),
     eintrag("Anlage Verluste", "Verbleibender Verlustvortrag am Jahresende", k.verlustvortragJahresende),
     eintrag("Anlage WA", "Einbehaltene Kapitalertragsteuer", k.anrechenbareKapitalertragsteuer),
     eintrag("Anlage WA", "Einbehaltener Soli", k.anrechenbarerSolidaritaetszuschlag),

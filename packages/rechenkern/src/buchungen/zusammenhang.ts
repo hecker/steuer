@@ -1,18 +1,19 @@
 import { type Tag, jahrVon, monatVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
+import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
 
-/** Darf die Vorsteuer aus diesem Beleg abgezogen werden? */
-export function vorsteuerAbziehbar(firma: Firma, b: Ausgabe | Anlage): boolean {
-  return firma.umsatzsteuer !== "kleinunternehmer" && b.vorsteuerabzug;
-}
-
-/** Kosten ohne abziehbare Vorsteuer. Nicht abziehbare Steuer auf der Rechnung gehört zu den Kosten. */
-export function kosten(firma: Firma, b: Ausgabe | Anlage): Cent {
+/** Kosten ohne abziehbare Vorsteuer. Nicht abziehbare Steuer auf der Rechnung gehört zu den Kosten (§ 9b EStG). */
+export function kosten(firma: Firma, b: Ausgabe | Anlage, jahr: number): Cent {
   if (b.zahlbetrag !== null) return b.zahlbetrag;
-  return vorsteuerAbziehbar(firma, b) ? b.netto : b.netto + b.steuer;
+  const gesamt = b.netto + b.steuer - abziehbareVorsteuer(firma, b);
+  if (b.art === "anlage" || !b.gemischteNutzung) return gesamt;
+  const anteil = abzugProzent(b, jahr);
+  if (anteil === 100) return gesamt;
+  // Der private Teil fällt mit seiner Umsatzsteuer weg, die Steuer auf den betrieblichen Teil ist Vorsteuer.
+  return prozent(abziehbareVorsteuer(firma, b) === 0 ? gesamt : b.netto, anteil);
 }
 
 function daten(b: Buchung): Tag[] {
@@ -64,6 +65,7 @@ export function pruefeZusammenhang({ jahr, firma, buchungen }: Buchhaltung): str
     }
   }
   pruefeGeschenke({ jahr, firma, buchungen }, fehler);
+  pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);
 
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return hinweise;
@@ -117,7 +119,7 @@ function pruefeGeschenke({ jahr, firma, buchungen }: Buchhaltung, fehler: string
   for (const b of buchungen) {
     if (b.art !== "ausgabe" || b.kategorie !== "geschenke" || jahrVon(b.leistungsdatum) !== jahr) continue;
     const name = (b.empfaenger ?? "").toLowerCase();
-    jeEmpfaenger.set(name, (jeEmpfaenger.get(name) ?? 0) + kosten(firma, b));
+    jeEmpfaenger.set(name, (jeEmpfaenger.get(name) ?? 0) + kosten(firma, b, jahr));
   }
   for (const [name, wert] of jeEmpfaenger) {
     if (wert > grenze) {

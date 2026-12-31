@@ -12,7 +12,13 @@
     "ustdv47": {"titel": "§ 47 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__47.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "ustdv48": {"titel": "§ 48 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__48.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "ao108": {"titel": "§ 108 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
-    "elsterUpload": {"titel": "ELSTER-Hilfe: Hochladen von Formulardaten", "url": "https://www.elster.de/elsterweb/helpGlobal?themaGlobal=ustva_upload", "geprueft": "2026-12-31"}
+    "elsterUpload": {"titel": "ELSTER-Hilfe: Hochladen von Formulardaten", "url": "https://www.elster.de/elsterweb/helpGlobal?themaGlobal=ustva_upload", "geprueft": "2026-12-31"},
+    "ustg3": {"titel": "§ 3 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__3.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg10": {"titel": "§ 10 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__10.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg15": {"titel": "§ 15 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__15.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg15a": {"titel": "§ 15a UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__15a.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustdv45": {"titel": "§ 45 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__45.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustae": {"titel": "Umsatzsteuer-Anwendungserlass, Stand 13.11.2026", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile", "geprueft": "2026-12-31"}
   },
   "werte": {
     "steuersatzRegel": {"wert": 19, "einheit": "Prozent", "text": "Allgemeiner Steuersatz", "quelle": "ustg12", "stelle": "Abs. 1; Vordruck Zeile 13", "geprueft": "2026-12-31", "status": "belegt"},
@@ -24,6 +30,11 @@
     "kleinunternehmerVorjahr": {"wert": 2500000, "einheit": "Cent", "text": "Kleinunternehmer: höchster Gesamtumsatz im Vorjahr, im Gründungsjahr auch im laufenden Jahr", "quelle": "vordruck", "stelle": "Anleitung zu Zeile 23; § 19 Abs. 1 UStG", "geprueft": "2026-12-31", "status": "belegt"},
     "kleinunternehmerLaufend": {"wert": 10000000, "einheit": "Cent", "text": "Kleinunternehmer: höchster Gesamtumsatz im laufenden Jahr", "quelle": "vordruck", "stelle": "Anleitung zu Zeile 23; § 19 Abs. 1 UStG", "geprueft": "2026-12-31", "status": "belegt"},
     "grenzeIstVersteuerung": {"wert": 80000000, "einheit": "Cent", "text": "Ist-Versteuerung auf Antrag: höchster Gesamtumsatz im Vorjahr (Freiberufler ohne Grenze)", "quelle": "ustg20", "stelle": "Satz 1 Nr. 1 und 3", "geprueft": "2026-12-31", "status": "belegt"},
+    "unternehmenMindestanteil": {"wert": 10, "einheit": "Prozent", "text": "Gerät: betrieblicher Anteil, ab dem Vorsteuer möglich ist", "quelle": "ustg15", "stelle": "Abs. 1 Satz 2; UStAE Abschnitt 15.2c Abs. 2", "geprueft": "2026-12-31", "status": "belegt"},
+    "wertabgabeVerteilungAb": {"wert": 50000, "einheit": "Cent", "text": "Privatnutzung: Ab diesem Preis ohne Umsatzsteuer werden die Kosten des Geräts über mehrere Jahre verteilt", "quelle": "ustg10", "stelle": "Abs. 4 Satz 1 Nr. 2; UStAE Abschnitt 10.6 Abs. 3", "geprueft": "2026-12-31", "status": "belegt"},
+    "wertabgabeJahre": {"wert": 5, "einheit": "Jahre", "text": "Privatnutzung: längster Zeitraum für die Verteilung, bei kürzerer Nutzungsdauer entsprechend kürzer", "quelle": "ustg15a", "stelle": "Abs. 1 Satz 1 und Abs. 5 Satz 2; UStAE Abschnitt 15a.3 Abs. 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "wertabgabeEinjaehrig": {"wert": null, "einheit": "", "text": "Privatnutzung von Computern, die in der Einkommensteuer über ein Jahr abgeschrieben werden: Verteilt die Umsatzsteuer die Kosten dann auch nur über ein Jahr? Keine ausdrückliche amtliche Aussage gefunden. Der Zeitraum ist deshalb anzugeben.", "quelle": "ustae", "stelle": "Abschnitt 15a.3 Abs. 1", "geprueft": "2026-12-31", "status": "offen"},
+    "wertabgabeKleineBetraege": {"wert": null, "einheit": "", "text": "Privatnutzung von Geräten unter 500 € ohne Umsatzsteuer: In welchem Monat die Steuer entsteht, ist nicht ausdrücklich geregelt. Der Rechenkern nimmt den Monat der Anschaffung.", "quelle": "ustg10", "stelle": "Abs. 4 Satz 1 Nr. 2", "geprueft": "2026-12-31", "status": "offen"},
     "nullmeldungEingabe": {"wert": null, "einheit": "", "text": "Welches Feld „Mein ELSTER“ bei einer Nullmeldung mindestens verlangt. Amtlich ist nur: Kennzahl 83 ist in jedem Fall auszufüllen.", "quelle": "vordruck", "stelle": "Zeile 50", "geprueft": "2026-12-31", "status": "offen"}
   },
   "zeilen": {

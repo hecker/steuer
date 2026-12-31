@@ -3,7 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Eintragung, ausfuellhilfe } from "./ausfuellhilfe.ts";
-import { Buchhalter, type Merkposten } from "./buchen.ts";
+import { type Abgrenzung, Buchhalter, type Merkposten } from "./buchen.ts";
 import { EIN_PROZENT, type Holding } from "./format.ts";
 import { AKTIVA, type Buchungssatz, GUV, type Journal, PASSIVA } from "./konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "./offenlegung.ts";
@@ -36,6 +36,8 @@ export interface Koerperschaftsteuer {
   nichtAbziehbarerVerkaufsverlust: Cent;
   nichtAbziehbareAbschreibung: Cent;
   nichtAbziehbareKosten: Cent;
+  /** Abgrenzung nur in der Handelsbilanz: neu sofort abgezogen (minus), früher abgezogen (plus) */
+  andereAbgrenzung: Cent;
   einkommenVorVerlustabzug: Cent;
   verlustabzug: Cent;
   zuVersteuerndesEinkommen: Cent;
@@ -86,6 +88,16 @@ export interface AusstehendeEinlage {
   nichtEingefordertCent: Cent;
 }
 
+/** Unterschied zwischen Handelsbilanz und Steuer bei der Abgrenzung (§ 5 Abs. 5 Satz 2 EStG) */
+export interface Steuerbilanz {
+  wahl: Holding["wahlrechte"]["kleineAbgrenzung"];
+  abgrenzungHandelsbilanzCent: Cent;
+  abgrenzungSteuerbilanzCent: Cent;
+  /** So viel ändert der Unterschied am steuerlichen Ergebnis dieses Jahres */
+  ergebnisCent: Cent;
+  rechnungen: Abgrenzung[];
+}
+
 export interface Annahme {
   thema: string;
   gewaehlt: string;
@@ -118,6 +130,7 @@ export interface Holdingabschluss {
   koerperschaftsteuer: Koerperschaftsteuer;
   gewerbesteuer: Gewerbesteuer;
   steueraufwand: Steueraufwand;
+  steuerbilanz: Steuerbilanz;
   umsatzsteuer: Holdingumsatzsteuer;
   ausstehendeEinlagen: AusstehendeEinlage[];
   steuerlichesEinlagekontoCent: Cent;
@@ -158,6 +171,7 @@ function berechneKst(h: Holding, j: Journal, merk: Merkposten, ergebnisVorSteuer
     nichtAbziehbarerVerkaufsverlust: 0 - verlust,
     nichtAbziehbareAbschreibung: j.saldo("4200"),
     nichtAbziehbareKosten: j.saldo("4190"),
+    andereAbgrenzung: h.vorjahr.abgrenzungNurHandelsbilanz - merk.abgrenzungNurHandelsbilanz,
   };
   const einkommen = summe([ergebnisVorSteuern, ...Object.values(kette)]);
   const verrechnet = verlustabzug("koerperschaftsteuer", einkommen, h.vorjahr.verlustvortragKoerperschaftsteuer, h.jahr);
@@ -336,6 +350,9 @@ function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerb
   }
   if (a.merk.ausEinlagekonto > 0) hinweise.push(`${alsText(a.merk.ausEinlagekonto)} der Ausschüttung kommen aus dem steuerlichen Einlagekonto. Das muss dem Gesellschafter bescheinigt werden, sonst gilt der Betrag als normale Ausschüttung (§ 27 KStG).`);
   if (h.gesellschaft.rechtsform === "ug" && a.ergebnis < 0 && (h.vorjahr.salden.get("2015") ?? 0) > 0) hinweise.push("Die gesetzliche Rücklage darf Verluste ausgleichen. Das rechnet dieses Programm nicht.");
+  if (a.merk.abgrenzungNurHandelsbilanz > 0 || a.kst.andereAbgrenzung !== 0) {
+    hinweise.push("Handelsbilanz und Steuer weichen bei der Abgrenzung voneinander ab. Der Unterschied gehört in die Überleitungsrechnung zur E-Bilanz oder in eine eigene Steuerbilanz (§ 60 Abs. 2 EStDV). Latente Steuern nach § 274 HGB muss eine kleine Gesellschaft dafür nicht ansetzen (§ 274a Nr. 4 HGB).");
+  }
   if (a.ruecklage > 0) hinweise.push("Die Einstellung in die gesetzliche Rücklage (Konto 2040) ist kein Aufwand. Im E-Bilanz-Programm gehört sie zur Ergebnisverwendung.");
   return hinweise;
 }
@@ -400,6 +417,13 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     ...abschluss,
     guv: guv.filter((p) => p.betragCent !== 0),
     einstellungRuecklageCent: ruecklage,
+    steuerbilanz: {
+      wahl: h.wahlrechte.kleineAbgrenzung,
+      abgrenzungHandelsbilanzCent: j.saldo("1600"),
+      abgrenzungSteuerbilanzCent: j.saldo("1600") - merk.abgrenzungNurHandelsbilanz,
+      ergebnisCent: kst.andereAbgrenzung,
+      rechnungen: merk.abgrenzungen,
+    },
     umsatzsteuer,
     ausstehendeEinlagen: ausstehendeEinlagen(h),
     ausschuettbarerGewinnFolgejahrCent: Math.max(vortrag + ergebnis - ruecklage, 0),
@@ -418,6 +442,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
         feststellung: null,
         umsatz: "0,00",
         arbeitnehmer: 0,
+        abgrenzungNurHandelsbilanz: alsEingabe(merk.abgrenzungNurHandelsbilanz),
       },
       zinsenJahresbeginn: Object.fromEntries([...buchhalter.offeneZinsen()].map(([name, cent]) => [name, alsEingabe(cent)])),
     },

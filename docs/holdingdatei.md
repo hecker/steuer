@@ -28,6 +28,7 @@ pnpm steuern holding <datei> --saldenliste   # Konten für ein E-Bilanz-Programm
 | `umsatzsteuer` | siehe unten |
 | `ausschluss` | 19 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/holding/format.ts). |
 | `annahmen` | nur bei SAFE oder Wandlung, siehe unten |
+| `wahlrechte` | nur bei kleinen Rechnungen über den Jahreswechsel, siehe unten |
 
 ### `zweck`: offenlegen oder nur hinterlegen?
 
@@ -66,6 +67,19 @@ Warum das zählt, steht im [Holding-Wissen, Abschnitt 7](../holding/wissen/READM
 
 Die Hintergründe stehen unter [„Strittig oder ungeklärt“](../holding/wissen/README.md#9-strittig-oder-ungeklärt). Die Wahl steht im Ergebnis ganz oben.
 
+### `wahlrechte`: Kleine Rechnungen über den Jahreswechsel
+
+Eine Rechnung reicht in das nächste Jahr (`zeitraum`) und die Kosten liegen nicht über 800 €. Dann darfst du steuerlich wählen ([§ 5 Abs. 5 Satz 2 EStG](https://www.gesetze-im-internet.de/estg/__5.html)). Fehlt die Wahl, bricht das Programm ab.
+
+| `kleineAbgrenzung` | Bedeutung |
+| --- | --- |
+| `verteilen` | steuerlich wie in der Handelsbilanz auf beide Jahre |
+| `sofort-abziehen` | steuerlich ganz in diesem Jahr |
+
+- Die Wahl gilt **einheitlich** für alle solchen Rechnungen, aus dem Ausland und aus Deutschland.
+- Die Handelsbilanz verteilt immer ([§ 250 HGB](https://www.gesetze-im-internet.de/hgb/__250.html)). Bei `sofort-abziehen` zeigt das Ergebnis beide Werte und den Unterschied.
+- Rechnungen über 800 € werden immer verteilt. Es zählt die ganze Ausgabe mit Umsatzsteuer, soweit sie nicht abziehbar ist. Liegt sie nur ohne Umsatzsteuer unter der Grenze, verteilt das Programm und weist darauf hin.
+
 ## `vorjahr`
 
 | Feld | Bedeutung |
@@ -74,6 +88,7 @@ Die Hintergründe stehen unter [„Strittig oder ungeklärt“](../holding/wisse
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | aus den **Bescheiden**, nicht aus der Bilanz |
 | `feststellung` | Tag des Beschlusses über den Vorjahresabschluss, oder `null` |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
+| `abgrenzungNurHandelsbilanz` | Pflicht, wenn Konto 1600 einen Saldo hat: der Teil davon, der steuerlich schon früher abgezogen wurde. Sonst `"0,00"`. |
 
 Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt fertig in der JSON-Ausgabe unter `folgejahr`.
 
@@ -124,9 +139,9 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 | `anteilskauf` | `beteiligung`, `anteil` (dazugekaufte Prozent), `betrag` mit Nebenkosten. `anteil` `"0"` für eine Zuzahlung ohne neue Anteile. |
 | `anteilsverkauf` | `beteiligung`, `verkaufteAnteile` und `anteileVorher` (Stückzahlen), `preis`, `vollstaendigBezahlt`, `eingebracht` (vom Gesellschafter in den letzten sieben Jahren unter Wert eingebracht), `frueherSteuerwirksamAbgeschrieben` |
 | `verkaufskosten` | `beteiligung`, `betrag` |
-| `kosten` | `kategorie`, `betrag`, `zahlungsdatum` (`null`, wenn offen), bei Bedarf `zeitraum` mit `von` und `bis`. `datum` ist der Rechnungstag. Bei Anbietern im Ausland siehe unten. Mit Vorsteuerabzug bei deutschen Rechnungen: `vorsteuer` (abziehbarer Betrag) und `leistungsdatum`. |
+| `kosten` | `kategorie`, `betrag`, `zahlungsdatum` (`null`, wenn offen) oder `zahlungen`, siehe unten, bei Bedarf `zeitraum` mit `von` und `bis`. `datum` ist der Rechnungstag. Bei Anbietern im Ausland siehe unten. Mit Vorsteuerabzug bei deutschen Rechnungen: `vorsteuer` (abziehbarer Betrag) und `leistungsdatum`. |
 | `kostenerstattung` | `kategorie`, `betrag`: Geld, das ein Anbieter zurückzahlt |
-| `abgrenzung-aufloesung` | `kategorie`, `betrag`: im Vorjahr bezahlte Kosten, die in dieses Jahr gehören |
+| `abgrenzung-aufloesung` | `kategorie`, `betrag`: im Vorjahr bezahlte Kosten, die in dieses Jahr gehören. `steuerlichSchonAbgezogen`: `true`, wenn sie steuerlich schon im Vorjahr abgezogen wurden. |
 | `abschlusskosten-vorjahr` | `betrag`, `erledigt` (`true`: alles bezahlt, der Rest der Rückstellung wird aufgelöst) |
 | `offene-rechnung-bezahlt` | `betrag`: Rechnung, die am 31.12. des Vorjahres offen war |
 | `darlehen-auszahlung`, `darlehen-rueckzahlung`, `zinszahlung` | `darlehen`, `betrag` |
@@ -139,6 +154,17 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 `kategorie`: `rechtsberatung`, `software`, `kontofuehrung`, `beitraege`, `jahresabschluss`, `sonstige`, `nicht-abziehbar`.
 
 Körperschaftsteuer, Soli und Gewerbesteuer für Vorjahre mindern den Gewinn, aber nicht das Einkommen. Das Programm rechnet sie selbst wieder hinzu und zeigt sie eigens.
+
+### Eine Rechnung in mehreren Zahlungen
+
+Eine Rechnung ist **ein** Vorgang, auch wenn du sie in Teilen bezahlst. Statt `zahlungsdatum` nimmst du die Liste `zahlungen`:
+
+```json
+{"art": "kosten", "datum": "2026-03-02", "text": "Datenraum", "kategorie": "software", "betrag": "120,00",
+ "zahlungen": [{"datum": "2026-03-10", "betrag": "50,00"}, {"datum": "2026-04-10", "betrag": "70,00"}]}
+```
+
+Die Teile müssen zusammen den Rechnungsbetrag ergeben. Ein offener Rest ist ein eigener Teil mit `"datum": null`. Zahlst du ihn im nächsten Jahr, ist das dort `offene-rechnung-bezahlt`.
 
 ### Rechnung von einem Anbieter im Ausland
 

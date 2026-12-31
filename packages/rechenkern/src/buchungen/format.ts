@@ -66,6 +66,34 @@ export type AnlageGruppe = (typeof ANLAGE_GRUPPEN)[number];
 export const ABSCHREIBUNGEN = ["gwg", "linear", "digital-1-jahr"] as const;
 export type Abschreibung = (typeof ABSCHREIBUNGEN)[number];
 
+/** Was gemischt genutzt wird. Fahrzeuge und Räume haben eigene Regeln und werden mit einer Erklärung abgelehnt. */
+export const NICHT_TEILBAR = {
+  fahrzeug: "Fahrzeuge werden nicht unterstützt, auch kein Fahrrad oder E-Bike. Für die private Nutzung gelten eigene Regeln (z. B. 1-%-Regelung oder Fahrtenbuch).",
+  arbeitszimmer: "Arbeitszimmer und andere Räume werden nicht unterstützt. Für die Arbeit zu Hause gibt es die Tagespauschale (Art „homeoffice“).",
+} as const;
+export const GEMISCHT_GEGENSTAENDE = ["geraet", "vertrag"] as const;
+export type GemischtGegenstand = (typeof GEMISCHT_GEGENSTAENDE)[number];
+
+/** Laufende Kosten, die betrieblich und privat sind, z. B. ein Handyvertrag */
+export interface GemischteKosten {
+  gegenstand: GemischtGegenstand;
+  betrieblichProzent: number;
+}
+
+/** Gerät, das betrieblich und privat genutzt wird. Einkommensteuer und Umsatzsteuer ordnen unabhängig voneinander zu. */
+export interface GemischtesGeraet {
+  gegenstand: "geraet";
+  /** betrieblicher Anteil in diesem Jahr */
+  betrieblichProzent: number;
+  einkommensteuer: "betrieb" | "privat";
+  /** ganz: volle Vorsteuer, Privatnutzung wird versteuert. anteilig: Vorsteuer nur für den betrieblichen Teil. */
+  umsatzsteuer: "ganz" | "anteilig" | "keine";
+  /** nur bei „anteilig“: beim Kauf zugeordneter Teil */
+  umsatzsteuerProzent: number | null;
+  /** nur bei „ganz“: Zeitraum, über den die Privatnutzung versteuert wird */
+  verteilungJahre: number | null;
+}
+
 interface Basis {
   id: string;
   text: string;
@@ -107,6 +135,7 @@ export interface Ausgabe extends Eingang {
   art: "ausgabe";
   kategorie: Kategorie;
   empfaenger: string | null;
+  gemischteNutzung: GemischteKosten | null;
 }
 
 export interface Anlage extends Eingang {
@@ -115,6 +144,7 @@ export interface Anlage extends Eingang {
   abschreibung: Abschreibung;
   nutzungsdauerJahre: number | null;
   buchwertVorjahr: Cent | null;
+  gemischteNutzung: GemischtesGeraet | null;
 }
 
 /** Zahlung an das Finanzamt oder Erstattung vom Finanzamt. */

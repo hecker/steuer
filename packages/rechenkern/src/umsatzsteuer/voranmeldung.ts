@@ -1,4 +1,5 @@
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
+import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -48,6 +49,10 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
     throw new SteuernFehler(`Die Buchungsdatei gilt für ${buchhaltung.jahr}, der Zeitraum für ${zeitraum.jahr}.`);
   }
   const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaengeAusBuchungen(buchhaltung));
+  for (const b of buchhaltung.buchungen) {
+    const privat = b.art === "anlage" ? summeWertabgaben(wertabgaben(buchhaltung.firma, b, buchhaltung.jahr).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis)) : 0;
+    if (privat !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für die private Nutzung von „${b.text}“ (${b.id}). Behalte das Gerät jedes Jahr in der Datei, bis die Verteilung endet.`);
+  }
   if (buchhaltung.buchungen.some((b) => b.art === "einnahme" && b.steuerfall === "steuerfrei-ohne-vorsteuer")) {
     ergebnis.hinweise.push("Es gibt steuerfreie Umsätze ohne Vorsteuerabzug. Für Ausgaben, die dazu gehören, ist die Vorsteuer nicht abziehbar („vorsteuerabzug“: false). Bei gemischt genutzten Ausgaben nur den abziehbaren Teil getrennt buchen.");
   }

@@ -96,6 +96,10 @@ Bis zum 10. Tag nach Ende des Monats oder Quartals. Alle Tage stehen in den Übe
 
 Ja, wenn du ein Einzelunternehmen hast oder Freiberufler bist. Nicht abgedeckt sind zum Beispiel Autos im Betrieb und ein eigenes Arbeitszimmer.
 
+### Was ist mit Laptop und Handy, die ich auch privat nutze?
+
+Das geht, auch der Handyvertrag. Du nennst den betrieblichen Anteil, das Programm teilt Kosten und Vorsteuer. Bei der Umsatzsteuer hast du für Geräte zwei Wege. [So funktioniert es](docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-2026.md).
+
 ### Schickt das Programm etwas an ELSTER oder das Finanzamt?
 
 Nein. Es hat keine Verbindung zu ELSTER. Du trägst die Werte selbst ein und sendest selbst.
@@ -111,6 +115,7 @@ Die Umsatzsteuer-Voranmeldung geht für jede GmbH und UG. Den Jahresabschluss mi
 - ein Gesellschafter, keine Angestellten, keine eigenen Umsätze, volles Kalenderjahr
 - Beteiligungen nur an Kapitalgesellschaften in Deutschland, dazu Darlehen, Wandeldarlehen und SAFEs
 - Rechnungen aus dem Ausland, z. B. von Bank oder Software, mit der Umsatzsteuer nach § 13b UStG
+- kleine Rechnungen über den Jahreswechsel, steuerlich verteilt oder sofort abgezogen
 - keine Zahlungsprobleme, keine Umwandlung, keine Organschaft
 
 SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm rechnet dort nur mit einer Annahme, die du selbst wählst. Die E-Bilanz nimmt „Mein ELSTER“ nicht an, dafür brauchst du ein eigenes Programm. Unsere Saldenliste dafür ist noch nicht mit einem solchen Programm ausprobiert.
@@ -128,13 +133,15 @@ Kurze Antworten mit amtlicher Quelle und Prüfdatum: [alle Themen](docs/steuerwi
 - [Wie hoch ist die Kleinunternehmer-Grenze 2026?](docs/steuerwissen/kleinunternehmer-grenze-2026.md)
 - [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich melden?](docs/steuerwissen/umsatzsteuer-auslaendische-rechnungen-13b-2026.md)
 - [Anlage EÜR 2026: Welche Ausgabe gehört in welche Zeile?](docs/steuerwissen/anlage-euer-zeilen-kennzahlen-2026.md)
+- [Laptop oder Handy auch privat genutzt: Was kann ich 2026 absetzen?](docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-2026.md)
 - [Wie hoch ist die GWG-Grenze 2026?](docs/steuerwissen/gwg-grenze-geringwertige-wirtschaftsgueter-2026.md)
 
 ## Was geht nicht?
 
 Kennt das Programm einen Fall nicht, bricht es ab. Es kann aber nicht wissen, was du ihm nicht sagst. Nicht unterstützt sind unter anderem:
 
-- Autos im Betrieb, häusliches Arbeitszimmer, Verpflegungspauschalen
+- Autos und Fahrräder im Betrieb, häusliches Arbeitszimmer, Verpflegungspauschalen
+- Software aus dem Ausland, die du auch privat nutzt
 - Verkauf von Anlagegütern, Sonderabschreibungen, Gebäude
 - Einfuhrumsatzsteuer, Verkauf an Privatkunden im EU-Ausland (OSS), Umsätze zu 0 %, Differenzbesteuerung
 - Zusammenfassende Meldung, Antrag auf Dauerfristverlängerung, Umsatzsteuer-Jahreserklärung

@@ -4,8 +4,9 @@ import { type Cent, alsText, anteil, leseBetrag, prozent } from "../gemeinsam/ge
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
   ABSCHREIBUNGEN, ANLAGE_GRUPPEN, AUSGABE_FAELLE, type AusgabeFall, type Buchhaltung, type Buchung, EINNAHME_FAELLE,
-  type EinnahmeFall, FORMAT, type Firma, KATEGORIEN, RECHTSFORMEN, RHYTHMEN, UMSATZSTEUER_ARTEN, type Wiederkehrend,
+  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, UMSATZSTEUER_ARTEN, type Wiederkehrend,
 } from "./format.ts";
+import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { leseJson } from "./json.ts";
 import { pruefeZusammenhang } from "./zusammenhang.ts";
 
@@ -109,6 +110,11 @@ export class Leser {
       return null;
     }
     return this.roh(feld) === null ? null : this.tag(feld);
+  }
+
+  /** Leser für ein Unterobjekt. Meldungen nennen beide Orte. */
+  unter(feld: string, daten: Record<string, unknown>): Leser {
+    return new Leser(daten, `${this.ort}, „${feld}“`, this.fehler);
   }
 
   unbekannteFelder(): void {
@@ -226,6 +232,50 @@ function leseEingang(l: Leser) {
   };
 }
 
+function oeffneGemischt(l: Leser): Leser | null {
+  if (!l.hat("gemischteNutzung")) return null;
+  const roh = l.roh("gemischteNutzung");
+  if (!istObjekt(roh)) {
+    l.melde("„gemischteNutzung“ braucht mindestens „gegenstand“ und „betrieblichProzent“.");
+    return null;
+  }
+  const grund = Object.hasOwn(NICHT_TEILBAR, String(roh["gegenstand"])) ? NICHT_TEILBAR[roh["gegenstand"] as keyof typeof NICHT_TEILBAR] : null;
+  if (grund) {
+    l.melde(grund);
+    return null;
+  }
+  return l.unter("gemischteNutzung", roh);
+}
+
+function leseGemischteKosten(l: Leser, kategorie: string): GemischteKosten | null {
+  const g = oeffneGemischt(l);
+  if (!g) return null;
+  if (!TEILBARE_KATEGORIEN.has(kategorie)) l.melde(`„gemischteNutzung“ wird bei der Kategorie „${kategorie}“ nicht unterstützt. Möglich bei: ${[...TEILBARE_KATEGORIEN].join(", ")}.`);
+  const ergebnis = { gegenstand: g.auswahl("gegenstand", GEMISCHT_GEGENSTAENDE), betrieblichProzent: g.ganzeZahl("betrieblichProzent", 1, 99) };
+  g.unbekannteFelder();
+  return ergebnis;
+}
+
+function leseGemischtesGeraet(l: Leser, imKaufjahr: boolean): GemischtesGeraet | null {
+  const g = oeffneGemischt(l);
+  if (!g) return null;
+  const gegenstand = g.auswahl("gegenstand", ["geraet"]);
+  const betrieblichProzent = g.ganzeZahl("betrieblichProzent", 1, 99);
+  const einkommensteuer = g.auswahl("einkommensteuer", ["betrieb", "privat"]);
+  const umsatzsteuer = g.auswahl("umsatzsteuer", ["ganz", "anteilig", "keine"]);
+  let umsatzsteuerProzent: number | null = null;
+  if (umsatzsteuer === "anteilig") {
+    if (!imKaufjahr) umsatzsteuerProzent = g.ganzeZahl("umsatzsteuerProzent", 1, 99);
+    else {
+      if (g.hat("umsatzsteuerProzent")) g.melde("„umsatzsteuerProzent“ erst in den Jahren nach dem Kauf angeben. Im Kaufjahr gilt „betrieblichProzent“.");
+      umsatzsteuerProzent = betrieblichProzent;
+    }
+  }
+  const verteilungJahre = umsatzsteuer === "ganz" && g.hat("verteilungJahre") ? g.ganzeZahl("verteilungJahre", 1, 5) : null;
+  g.unbekannteFelder();
+  return { gegenstand, betrieblichProzent, einkommensteuer, umsatzsteuer, umsatzsteuerProzent, verteilungJahre };
+}
+
 function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
   const art = l.auswahl("art", ARTEN);
   const basis = { id, text: l.text("text") };
@@ -247,13 +297,13 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       const kategorie = l.auswahl("kategorie", KATEGORIEN);
       const empfaenger = l.textOderNull("empfaenger");
       if (kategorie === "geschenke" && !empfaenger) l.melde("Bei Geschenken muss „empfaenger“ angegeben sein.");
-      return { ...basis, art, kategorie, empfaenger, ...leseEingang(l) };
+      return { ...basis, art, kategorie, empfaenger, gemischteNutzung: leseGemischteKosten(l, kategorie), ...leseEingang(l) };
     }
     case "anlage": {
       const gruppe = l.auswahl("gruppe", ANLAGE_GRUPPEN);
       const abschreibung = l.auswahl("abschreibung", ABSCHREIBUNGEN);
       const eingang = leseEingang(l);
-      const nutzungsdauerJahre = abschreibung === "linear" ? l.ganzeZahl("nutzungsdauerJahre", 1, 50) : null;
+      const nutzungsdauerJahre = abschreibung === "linear" || (abschreibung === "gwg" && l.hat("gemischteNutzung") && l.hat("nutzungsdauerJahre")) ? l.ganzeZahl("nutzungsdauerJahre", 1, 50) : null;
       if (eingang.wiederkehrend) l.melde("„wiederkehrend“ gibt es nicht bei Anlagegütern.");
       if (eingang.korrektur) l.melde("Korrekturen an Anlagegütern werden nicht unterstützt.");
       if (!eingang.vorsteuerabzug && /^(13b|eu-erwerb)/.test(eingang.steuerfall)) {
@@ -265,7 +315,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       if (buchwertVorjahr !== null && (abschreibung !== "linear" || jahrVon(eingang.leistungsdatum) >= jahr)) {
         l.melde("„buchwertVorjahr“ gibt es nur bei linearer Abschreibung von Gütern aus früheren Jahren.");
       }
-      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, ...eingang };
+      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung: leseGemischtesGeraet(l, jahrVon(eingang.leistungsdatum) >= jahr), ...eingang };
     }
     case "umsatzsteuer": {
       const fuer = l.text("fuer");

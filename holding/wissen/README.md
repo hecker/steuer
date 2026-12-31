@@ -137,7 +137,12 @@ Ohne Steuerberatung und ohne Verlängerung.
 
 **Reine Holding oder nicht?** Ab wann Mitarbeit im Start-up ein „Eingriff in die Verwaltung“ ist, hängt vom Einzelfall ab. Das gilt auch, wenn der Gesellschaftsvertrag mehr erlaubt, als die Gesellschaft wirklich tut, oder wenn sich der Zweck im Jahr geändert hat. *Im Werkzeug:* beides getrennt abfragen und bei Widerspruch „nicht eindeutig“ melden, mit den Folgen beider Wege. Offenlegen als „klein“ ist strenger, aber nie falsch.
 
+**Kleine Abgrenzung: 800 € mit oder ohne Umsatzsteuer?** Kosten für das nächste Jahr verteilt die Handelsbilanz immer ([§ 250 Abs. 1 HGB](https://www.gesetze-im-internet.de/hgb/__250.html)). Steuerlich darf das bei Ausgaben bis 800 € unterbleiben, aber nur einheitlich für alle ([§ 5 Abs. 5 Satz 2 EStG](https://www.gesetze-im-internet.de/estg/__5.html), Betrag aus [§ 6 Abs. 2 Satz 1](https://www.gesetze-im-internet.de/estg/__6.html)). Der Unterschied gehört in eine Überleitung oder Steuerbilanz ([§ 60 Abs. 2 EStDV](https://www.gesetze-im-internet.de/estdv_1955/__60.html)) und kehrt sich im nächsten Jahr um. Latente Steuern nach § 274 HGB muss eine kleine Gesellschaft nicht ansetzen ([§ 274a Nr. 4 HGB](https://www.gesetze-im-internet.de/hgb/__274a.html)).
+- *Offen:* ob die Grenze mit nicht abziehbarer Umsatzsteuer zählt.
+- *Im Werkzeug:* Es zählt die ganze Ausgabe. Liegt sie nur ohne Umsatzsteuer unter 800 €, wird auch steuerlich verteilt, mit Hinweis.
+
 ## Noch nicht geprüft
 
+- Ob für die spätere Steuer aus der kleinen Abgrenzung eine Rückstellung nach § 249 HGB nötig ist.
 - Zeilen der Vordrucke (KSt 1 mit Anlagen, GewSt 1 A, Kapitalertragsteuer-Anmeldung). Belegt sind für 2025 nur zwei Angaben aus der Hilfe von „Mein ELSTER“: Der Abschnitt zu § 8b steht in der Anlage GK in den [Zeilen 150 bis 195](https://www.elster.de/eportal/helpGlobal?themaGlobal=help_kst_2025), der Gewinn in GewSt 1 A in [Zeile 39](https://www.elster.de/eportal/helpGlobal?themaGlobal=help_gewst_ufa_20_2025). Für 2026 gab es am 31.12.2026 noch keine Hilfe.
 - Wie die Kirchensteuer bei Ausschüttungen im Einzelnen gerundet wird.

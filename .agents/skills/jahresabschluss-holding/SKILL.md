@@ -71,6 +71,15 @@ Dazu: Hat sich eines davon im Jahr geändert? Gleich die Antworten nicht selbst 
 
 Geh bei Frage 4 jede Rechnung einzeln durch: Welche Firma steht darauf und wo sitzt sie? Was wurde geleistet und wann? Steht Umsatzsteuer darauf, deutsche oder ausländische? Bei Bankpaketen fragen, ob nur Kontoführung und Zahlungen darin sind oder auch Software. Bleibt etwas unklar, trag `unklar` ein. Ordne nichts nach Gefühl ein.
 
+**In Teilen bezahlt?** Eine Rechnung ist ein Vorgang, auch bei mehreren Zahlungen. Trag die Teile unter `zahlungen` ein, einen offenen Rest mit `null`. Leg nie je Zahlung einen Vorgang an.
+
+**Rechnungen über den Jahreswechsel:** Frag bei jeder Rechnung, auch aus dem Ausland, für welchen Zeitraum sie gilt. Reicht eine bis 800 € in das nächste Jahr, gibt es ein steuerliches Wahlrecht. Erkläre beide Möglichkeiten und lass den Menschen wählen:
+
+- `verteilen`: Steuer und Handelsbilanz bleiben gleich. Das ist einfacher.
+- `sofort-abziehen`: Steuerlich zählt alles in diesem Jahr. Die Handelsbilanz verteilt trotzdem, der Unterschied kehrt sich im nächsten Jahr um und muss in die E-Bilanz.
+
+Die Wahl gilt für alle solchen Rechnungen zusammen. Hatte schon das Vorjahr abgegrenzte Kosten (Konto 1600), frag, ob sie steuerlich genauso behandelt wurden.
+
 **SAFE oder Wandlung:** Das ist steuerlich nicht abschließend geklärt. Erkläre die Möglichkeiten aus `holding/wissen/README.md`, Abschnitt 9, und lass den Menschen wählen. Wähle nie selbst.
 
 ## 4. Datei schreiben
@@ -97,6 +106,7 @@ pnpm steuern holding ~/Steuern/holding-2026/holding-2026.json
 - Dann die **Annahmen**, falls welche dastehen, und was daran ungeklärt ist.
 - Dann, warum Dividenden und Verkäufe kaum besteuert werden und warum Verluste nicht zählen.
 - **Steuern für Vorjahre** sind Aufwand, werden aber wieder hinzugerechnet. Die Ausgabe zeigt beides.
+- **Abgrenzung kleiner Beträge:** Zeigt die Ausgabe einen Unterschied zwischen Handelsbilanz und Steuerbilanz, erkläre ihn in einem Satz und sag, dass er in die Überleitung zur E-Bilanz gehört.
 - **Umsatzsteuer:** Was schuldet die Holding für Rechnungen aus dem Ausland, und warum? Welche Voranmeldungen sind nötig, und sind sie schon abgegeben? „Offen“ heißt: nicht gebucht und zu klären. Hat ein Anbieter zu Unrecht Steuer berechnet, rate zu einer berichtigten Rechnung.
 - **Zweifel am Wert einer Beteiligung:** Gib den Hinweis weiter, ohne ihn selbst rechtlich zu bewerten.
 - **Offenlegen oder hinterlegen:** Bei „nicht eindeutig“ beide Wege mit ihren Folgen nennen. Gib keine Empfehlung und lass es klären.

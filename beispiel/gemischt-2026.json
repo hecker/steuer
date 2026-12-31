@@ -1,0 +1,14 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {"name": "Textwerkstatt Beispiel (erfunden)", "rechtsform": "freiberufler", "umsatzsteuer": "ist", "voranmeldung": "quartal"},
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Texte für eine Broschüre", "steuerfall": "regel-19", "netto": "5000,00", "steuer": "950,00", "rechnungsdatum": "2026-02-12", "leistungsdatum": "2026-02-10", "zahlungsdatum": "2026-02-20"},
+    {"id": "a01", "art": "anlage", "text": "Laptop", "gruppe": "buero", "abschreibung": "digital-1-jahr", "steuerfall": "inland-19", "netto": "1200,00", "steuer": "228,00", "rechnungsdatum": "2026-02-10", "leistungsdatum": "2026-02-10", "zahlungsdatum": "2026-02-10",
+      "gemischteNutzung": {"gegenstand": "geraet", "betrieblichProzent": 60, "einkommensteuer": "betrieb", "umsatzsteuer": "ganz", "verteilungJahre": 5}},
+    {"id": "a02", "art": "anlage", "text": "Handy", "gruppe": "buero", "abschreibung": "linear", "nutzungsdauerJahre": 5, "steuerfall": "inland-19", "netto": "700,00", "steuer": "133,00", "rechnungsdatum": "2026-03-05", "leistungsdatum": "2026-03-05", "zahlungsdatum": "2026-03-05",
+      "gemischteNutzung": {"gegenstand": "geraet", "betrieblichProzent": 40, "einkommensteuer": "privat", "umsatzsteuer": "anteilig"}},
+    {"id": "k01", "art": "ausgabe", "text": "Handyvertrag März", "kategorie": "telekommunikation", "steuerfall": "inland-19", "netto": "40,00", "steuer": "7,60", "rechnungsdatum": "2026-03-10", "leistungsdatum": "2026-03-31", "zahlungsdatum": "2026-03-12",
+      "gemischteNutzung": {"gegenstand": "vertrag", "betrieblichProzent": 50}}
+  ]
+}
