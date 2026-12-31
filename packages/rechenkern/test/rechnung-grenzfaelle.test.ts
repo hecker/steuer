@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { leseBuchhaltung, pruefeRechnung, pruefeRechnungsformat } from "../src/index.ts";
-import { IST, ausgabe, bricht, datei, euer, kz, ustva } from "./hilfe.ts";
+import { IST, KLEIN, ausgabe, bricht, datei, euer, kz, ustva } from "./hilfe.ts";
 import { EINFACH, type Probe, cii, fehlt, felder, gesperrt, pruefe } from "./rechnunghilfe.ts";
 
 /** 1.000,00 € zu 19 %: Steuer 190,00, brutto 1.190,00 */
@@ -195,7 +195,9 @@ test("Anzahlung nur im Freitext: kein Vorschlag bis zur Antwort", () => {
     "Schlussrechnung zum Auftrag 7, zahlbar bei Erhalt, es gelten unsere AGB", "Diese Rechnung ist die Schlussrechnung", "Dies ist keine Schlussrechnung, sondern eine Abschlagsrechnung", "Mit dieser Schlussrechnung rechnen wir ab",
     "Bei Teilrechnungen gilt der Zahlungsplan. Abzüglich Anzahlung 500 EUR", "Sie haben bereits 500 EUR angezahlt", "abzügl. Abschlagszahlungen lt. Aufstellung", "Schlussabrechnung Bauvorhaben Nord",
     "Folgende Abschlagsrechnungen wurden gestellt: AR-1, AR-2", "Restzahlung nach Anzahlung", "Ihre Anzahlung wird mit dieser Rechnung verrechnet",
-    "Abzüglich 1. Abschlag 500 EUR", "Abzüglich 1. Abschlag 500 EUR vom 01.02.2026", "./. 1. Abschlag 500,00 EUR", "Abschlag vom 01.02.2026 500 EUR", "1. Abschlag 500,00 EUR bezahlt am 01.02.2026", "Abschlag 1 und 2 sind verrechnet", "1. und 2. Abschlag erhalten",
+    "Abzüglich 1. Abschlag 500 EUR", "Abzüglich 1. Abschlag 500 EUR vom 01.02.2026", "./. 1. Abschlag 500,00 EUR", "Abschlag vom 01.02.2026 500 EUR", "1. Abschlag 500,00 EUR bezahlt am 01.02.2026", "Abschlag 1 und 2 sind verrechnet", "1. und 2. Abschlag erhalten", "Abschlag für März 500 EUR", "Abschlag für Rohbau 500,00 EUR", "Abschlag auf die Bauleistung 500 EUR",
+    // Klingt nach Rabatt, kann aber eine Anzahlung sein. Lieber eine Frage zu viel.
+    "Abschlag für Mängelbeseitigung vom 01.02.2026 500 EUR erhalten", "Abzüglich Abschlag für Mängelbeseitigung 500,00 EUR", "Abschlag bei Vorkasse erhalten 500 EUR", "Der gewährte Abschlag vom 01.02.2026 über 500 EUR ist verrechnet", "Abzüglich bezahlter Bonrechnung 500 EUR",
     "Anzahlungsbetrag 500 EUR", "abzgl. Vorauszahlungsbetrag", "Vorschusszahlung 500 EUR erhalten", "Abzüglich Kostenvorschuss", "Vorabzahlung 500 EUR", "Abzüglich bereits gezahlter 500 EUR", "30 % Anzahlung", "Abzüglich An-\nzahlung 500 EUR",
   ]) {
     for (const summen of [S, { ...S, bezahlt: "1190.00", zahlbar: "0.00" }]) {
@@ -304,8 +306,102 @@ test("Negativer Teil mit anderen Tagen als der Rest: Das Programm fragt und rech
   bricht(() => ustva("2026-Q1", IST, [{ ...rest }, { ...pfand, korrektur: true }]), /negativerTeil/);
   // Kein Hinweis auf einen „Tag der Änderung“. EÜR: Kosten 1.000 − 200 = 800,00, Vorsteuer 176,00.
   const gelesen = leseBuchhaltung(datei(2026, IST, [{ ...rest }, { ...pfand }]));
-  assert.doesNotMatch(gelesen.hinweise.join(" "), /Tag der Änderung/);
+  assert.doesNotMatch(gelesen.hinweise.join(" "), /muss der Tag der Änderung sein/);
   assert.equal(euer(2026, IST, [{ ...rest }, { ...pfand }]).gewinnCent, -97600);
+});
+
+/** 1.000,00 zu 19 % und −200,00 zu 7 %, wie `gebucht`, mit ids b1 (Rest) und b2 (negativer Teil) */
+const paar = (rest: Record<string, unknown>, teil: Record<string, unknown>, ...weitere: Record<string, unknown>[]) => {
+  const [a, b] = gebucht(GEMISCHT, { zahlungsdatum: "2026-03-10" });
+  return [{ ...a, ...rest }, { ...b, ...teil }, ...weitere];
+};
+
+test("Negativer Teil und Rest werden verschieden behandelt: Das Programm fragt, statt 190,00 oder −14,00 zu rechnen", () => {
+  const ohne = { vorsteuerabzug: false };
+  const gemischt = { kategorie: "edv", gemischteNutzung: { gegenstand: "vertrag", betrieblichProzent: 60 } };
+  const wiederkehrend = { wiederkehrend: { gehoertZuJahr: 2026, faelligkeit: "2026-03-10" } };
+  for (const [anders, feld] of [[ohne, /„vorsteuerabzug“/], [gemischt, /„gemischteNutzung“/], [wiederkehrend, /„wiederkehrend“/]] as const) {
+    for (const buchungen of [paar(anders, {}), paar({}, anders)]) {
+      bricht(() => ustva("2026-Q1", IST, buchungen), feld);
+      bricht(() => euer(2026, IST, buchungen), feld);
+    }
+  }
+  assert.equal(kz(ustva("2026-Q1", IST, paar({}, {})))["66"], "176,00");
+  assert.equal(kz(ustva("2026-Q1", IST, paar(ohne, ohne)))["66"], undefined);
+  // 60 % von 190,00 = 114,00 und 60 % von −14,00 = −8,40, zusammen 105,60
+  assert.equal(kz(ustva("2026-Q1", IST, paar(gemischt, gemischt)))["66"], "105,60");
+  // Pfand ohne Umsatzsteuer hat keinen Vorsteuerabzug. Das ist kein Unterschied.
+  assert.equal(kz(ustva("2026-Q1", IST, paar({}, { steuerfall: "ohne-umsatzsteuer", steuer: undefined })))["66"], "190,00");
+  // Kleinunternehmer ziehen nie Vorsteuer ab.
+  assert.equal(euer(2026, KLEIN, paar(ohne, {})).gewinnCent, -97600);
+});
+
+test("Negativer Teil ist größer als der Rest: Das ist eher eine Gutschrift, das Programm fragt", () => {
+  // Rest 1.190,00 brutto. −1.112,15 − 77,85 = −1.190,00 geht gerade noch, ein Cent mehr nicht.
+  assert.equal(kz(ustva("2026-Q1", IST, paar({}, { netto: "-1112,15", steuer: "-77,85" })))["66"], "112,15");
+  bricht(() => ustva("2026-Q1", IST, paar({}, { netto: "-1112,16", steuer: "-77,85" })), /größer als der Rest.*"korrektur": true/);
+  // Zwei Teile zählen zusammen: 2 × 642,00 = 1.284,00
+  const halb = { netto: "-600,00", steuer: "-42,00" };
+  bricht(() => ustva("2026-Q1", IST, paar({}, halb, paar({}, halb)[1] ?? {})), /größer als der Rest/);
+});
+
+test("Rabatt auf ein Gerät: Abbruch, denn er mindert den Anschaffungspreis und nicht sofort die Kosten", () => {
+  const schreibtisch = { art: "anlage", gruppe: "buero", abschreibung: "linear", nutzungsdauerJahre: 13, kategorie: undefined };
+  const gemischt = { ...schreibtisch, gemischteNutzung: { gegenstand: "geraet", betrieblichProzent: 60, einkommensteuer: "betrieb", umsatzsteuer: "anteilig" } };
+  for (const rest of [schreibtisch, gemischt]) for (const beleg of [{}, { beleg: "a.xml" }]) {
+    bricht(() => euer(2026, IST, paar({ ...rest, ...beleg }, beleg)), /Anlagegut.*nicht unterstützt.*Anschaffungspreis/);
+  }
+  // Ein Gerät aus einer anderen Rechnung vom selben Tag stört nicht, wenn „beleg“ es sagt.
+  const [anderes] = paar({ ...schreibtisch, beleg: "b.xml" }, {});
+  assert.equal(kz(ustva("2026-Q1", IST, paar({ beleg: "a.xml" }, { beleg: "a.xml" }, anderes ?? {})))["66"], "366,00"); // 190 − 14 + 190
+});
+
+test("Rabatt auf Bewirtung, Geschenke oder nicht abziehbare Kosten braucht dieselbe Kategorie", () => {
+  for (const kategorie of [{ kategorie: "bewirtung" }, { kategorie: "geschenke", empfaenger: "Kunde A" }, { kategorie: "nichtAbziehbar" }]) {
+    for (const buchungen of [paar(kategorie, {}), paar({}, kategorie)]) bricht(() => euer(2026, IST, buchungen), /„kategorie“ ist hier anders/);
+  }
+  // Bewirtung: 70 % von (1.000 − 200) = 560,00, dazu 176,00 Vorsteuer
+  assert.equal(euer(2026, IST, paar({ kategorie: "bewirtung" }, { kategorie: "bewirtung" })).gewinnCent, -73600);
+  // Sonst ändert die Kategorie nur die Zeile, nicht den Gewinn.
+  assert.equal(euer(2026, IST, paar({ kategorie: "waren" }, {})).gewinnCent, -97600);
+});
+
+test("Mehrere negative Teile zählen zusammen, auch wenn nur einer einen „beleg“ hat", () => {
+  // Rest 150,00 + 28,50 = 178,50. Zwei Teile zu je 107,00 sind zusammen 214,00.
+  const rest = { netto: "150,00", steuer: "28,50" };
+  const teil = { netto: "-100,00", steuer: "-7,00" };
+  bricht(() => ustva("2026-Q1", IST, paar(rest, teil, paar({}, { ...teil, beleg: "a.xml" })[1] ?? {})), /214,00 € größer als/);
+  // 178,50 reichen für 2 × 53,50 = 107,00: Vorsteuer 28,50 − 7,00 = 21,50
+  const klein = { netto: "-50,00", steuer: "-3,50" };
+  assert.equal(kz(ustva("2026-Q1", IST, paar(rest, klein, paar({}, { ...klein, beleg: "a.xml" })[1] ?? {})))["66"], "21,50");
+});
+
+test("Gleicher „beleg“: Nur was gleich behandelt wird, zählt als Rest für den negativen Teil", () => {
+  const beleg = { beleg: "a.xml" };
+  const ohne = { ...beleg, vorsteuerabzug: false };
+  const mini = (netto: string, steuer: string) => paar({ ...ohne, netto, steuer }, {})[0] ?? {};
+  // Rest 1.000,00 mit Abzug und 5,00 ohne, Teil −200,00 ohne: 5,95 reichen nicht für 214,00.
+  bricht(() => ustva("2026-Q1", IST, paar(beleg, ohne, mini("5,00", "0,95"))), /214,00 € größer als.*5,95 €.*„vorsteuerabzug“/);
+  // Mit 300,00 ohne Abzug passt es: Vorsteuer 190,00 nur aus dem ersten Teil.
+  assert.equal(kz(ustva("2026-Q1", IST, paar(beleg, ohne, mini("300,00", "57,00"))))["66"], "190,00");
+});
+
+test("„beleg“ sagt, was zu einer Rechnung gehört, auch wenn eine fremde Ausgabe dieselben Tage hat", () => {
+  const fremd = ausgabe("inland-19", "2026-03-02", { ...paar({}, {})[0], text: "Andere Firma", beleg: "b.xml", vorsteuerabzug: false });
+  // Eigener Rest vorhanden: Die fremde Ausgabe ohne Vorsteuerabzug stört nicht. 190,00 − 14,00 = 176,00
+  assert.equal(kz(ustva("2026-Q1", IST, paar({ beleg: "a.xml" }, { beleg: "a.xml" }, fremd)))["66"], "176,00");
+  // Ohne „beleg“ ist nicht klar, welche gemeint ist.
+  bricht(() => ustva("2026-Q1", IST, paar({}, {}, fremd)), /„vorsteuerabzug“.*„beleg“/);
+  // Der eigene Rest fehlt.
+  bricht(() => ustva("2026-Q1", IST, [paar({}, { beleg: "a.xml" })[1] ?? {}, { ...fremd, vorsteuerabzug: true }]), /anderen „beleg“/);
+});
+
+test("pruefen nennt die Rechnung zum negativen Teil und den Weg für eine spätere Gutschrift", () => {
+  const { hinweise } = leseBuchhaltung(datei(2026, IST, paar({}, {})));
+  assert.deepEqual(hinweise.filter((h) => h.includes("Negativer Teil")), [
+    'Buchung „b2“: Negativer Teil. Er gehört zur Rechnung vom 05.03.2026 und zählt zusammen mit „b1“. Eine spätere Gutschrift braucht stattdessen "korrektur": true und den Tag der Änderung.',
+  ]);
+  bricht(() => leseBuchhaltung(datei(2026, IST, paar({}, { negativerTeil: undefined }))), /"korrektur": true.*"negativerTeil": true/);
 });
 
 test("Negativer Teil einer Rechnung mit fehlender Angabe: beide Teile ohne Vorsteuer, zusammen 0,00", () => {
@@ -321,6 +417,6 @@ test("Dauerrechnung mit nur einem Beginn oder Ende: Das Programm nennt die Ausna
 
 test("Sehr langer Text mit vielen Treffern ist schnell durchsucht", () => {
   const start = performance.now();
-  for (const teil of ["bei ", "kein a ", "abzgl. ", "Anzahlung ", "Schlussrechnung ", "bei x Anzahlung ", "a", "- "]) pruefeRechnung(cii({ ...GROSS, notiz: teil.repeat(Math.floor(900_000 / teil.length)) }));
+  for (const teil of ["bei ", "kein a ", "abzgl. ", "Anzahlung ", "Schlussrechnung ", "bei x Anzahlung ", "a", "- ", "gewähren ", "Abschlag für ", "abzgl x "]) pruefeRechnung(cii({ ...GROSS, notiz: teil.repeat(Math.floor(900_000 / teil.length)) }));
   assert.ok(performance.now() - start < 8000, `${performance.now() - start} ms`);
 });

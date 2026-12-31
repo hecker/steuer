@@ -1,4 +1,4 @@
-import { type Tag, jahrVon, monatVon } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, monatVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeAbzugsgrenzen, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -46,14 +46,91 @@ function pruefeAnschaffung(b: Anlage, jahr: number): string[] {
   return hinweise;
 }
 
-/** Negative Teile ohne Rest: Nur mit denselben Tagen zählen beide sicher im selben Zeitraum. */
-function pruefeNegativeTeile(buchungen: readonly Buchung[], fehler: string[]): void {
-  const tage = (b: Ausgabe | Anlage): string => [b.rechnungsdatum, b.leistungsdatum, b.zahlungsdatum].join();
+/** Hier zählen die Kosten in der EÜR nicht oder nur zum Teil. */
+const BEGRENZT: ReadonlySet<string> = new Set(["bewirtung", "geschenke", "nichtAbziehbar"]);
+
+/** Felder, die beim negativen Teil anders sind als bei `r`. Nur mit gleicher Behandlung stimmen Vorsteuer und Kosten. */
+function unterschiede(firma: Firma, teil: Ausgabe, r: Ausgabe): string[] {
+  const ohneSteuer = [teil, r].some((b) => b.steuerfall === "ohne-umsatzsteuer");
+  return [
+    ...(firma.umsatzsteuer !== "kleinunternehmer" && !ohneSteuer && teil.vorsteuerabzug !== r.vorsteuerabzug ? ["„vorsteuerabzug“"] : []),
+    ...(teil.kategorie !== r.kategorie && (BEGRENZT.has(teil.kategorie) || BEGRENZT.has(r.kategorie)) ? ["„kategorie“"] : []),
+    ...(teil.gemischteNutzung?.betrieblichProzent !== r.gemischteNutzung?.betrieblichProzent ? ["„gemischteNutzung“"] : []),
+    ...(teil.wiederkehrend?.gehoertZuJahr !== r.wiederkehrend?.gehoertZuJahr || teil.wiederkehrend?.faelligkeit !== r.wiederkehrend?.faelligkeit ? ["„wiederkehrend“"] : []),
+  ];
+}
+
+/** Ein negativer Teil und die Ausgaben, von denen er abgehen kann. `anders`: Felder, wegen denen andere Ausgaben der Rechnung ausscheiden. */
+interface Zuordnung {
+  teil: Ausgabe;
+  rest: Ausgabe[];
+  anders: string[];
+}
+
+const nenne = (l: readonly Buchung[]): string => l.map((b) => `„${b.id}“`).join(", ");
+const GUTSCHRIFT = 'Ist es eine Gutschrift zu einer früheren Rechnung, gehört "korrektur": true in die Buchung.';
+
+/** Sucht den Rest der Rechnung: dieselben Tage, dieselbe Behandlung. `beleg` entscheidet, wenn mehrere in Frage kommen. Ein Text ist die Frage, wenn es keinen gibt. */
+function ordneZu(firma: Firma, teil: Ausgabe, eingaenge: readonly (Ausgabe | Anlage)[]): Zuordnung | string {
+  const amTag = eingaenge.filter((r) => r.netto > 0 && r.rechnungsdatum === teil.rechnungsdatum && r.leistungsdatum === teil.leistungsdatum && r.zahlungsdatum === teil.zahlungsdatum);
+  if (amTag.length === 0) {
+    return `Zu welcher Rechnung gehört dieser negative Teil? Keine Ausgabe hat dieselben Tage. „rechnungsdatum“, „leistungsdatum“ und „zahlungsdatum“ müssen wie beim Rest der Rechnung sein. ${GUTSCHRIFT}`;
+  }
+  const mitBeleg = teil.beleg === null ? [] : amTag.filter((r) => r.beleg === teil.beleg);
+  const sicher = mitBeleg.length > 0;
+  const alle = sicher ? mitBeleg : teil.beleg === null ? amTag : amTag.filter((r) => r.beleg === null);
+  if (alle.length === 0) {
+    return `Zu welcher Rechnung gehört dieser negative Teil? Ausgaben mit denselben Tagen haben einen anderen „beleg“. Fehlt der Rest der Rechnung? Alle Teile einer Rechnung brauchen denselben „beleg“. ${GUTSCHRIFT}`;
+  }
+  const ausweg = sicher ? "" : " Gehören sie zu verschiedenen Rechnungen, trag bei allen Teilen einer Rechnung denselben „beleg“ ein.";
+  const geraete = alle.filter((r) => r.art === "anlage");
+  // Der Rabatt mindert die Anschaffungskosten (§ 255 Abs. 1 Satz 3 HGB) und damit die Abschreibung, nicht sofort die Kosten.
+  if (geraete.length > 0) return `Ein negativer Teil zu einem Anlagegut (${nenne(geraete)}) wird nicht unterstützt. Ist es ein Rabatt auf das Gerät, zieh ihn dort vom Anschaffungspreis ab und lass diese Buchung weg.${ausweg}`;
+  const ausgaben = alle.filter((r) => r.art === "ausgabe");
+  const rest = ausgaben.filter((r) => unterschiede(firma, teil, r).length === 0);
+  const anders = [...new Set(ausgaben.flatMap((r) => unterschiede(firma, teil, r)))];
+  // Mit gleichem Beleg darf ein Teil der Rechnung anders sein. Sonst ist unklar, welche Ausgabe gemeint ist.
+  if (rest.length === 0 || (!sicher && anders.length > 0)) return `${anders.join(" und ")} ist hier anders als beim Rest der Rechnung (${nenne(ausgaben)}). Was gilt? Trag bei beiden dasselbe ein.${ausweg}`;
+  return { teil, rest, anders };
+}
+
+const brutto = (l: readonly Ausgabe[]): Cent => summe(l.map((b) => b.netto + b.steuer));
+
+/** Alle negativen Teile, die sich mit `z` einen Rest teilen, auch über andere Teile hinweg. */
+function verbunden(z: Zuordnung, alle: readonly Zuordnung[]): Zuordnung[] {
+  const gruppe = new Set([z]);
+  const rest = new Set(z.rest);
+  for (let vorher = 0; vorher !== gruppe.size;) {
+    vorher = gruppe.size;
+    for (const x of alle) {
+      if (!gruppe.has(x) && x.rest.some((r) => rest.has(r))) {
+        gruppe.add(x);
+        for (const r of x.rest) rest.add(r);
+      }
+    }
+  }
+  return [...gruppe];
+}
+
+/** Ein negativer Teil braucht den Rest seiner Rechnung, und zusammen darf nichts Negatives herauskommen. */
+function pruefeNegativeTeile(firma: Firma, buchungen: readonly Buchung[], fehler: string[], hinweise: string[]): void {
   const eingaenge = buchungen.filter((b) => b.art === "ausgabe" || b.art === "anlage");
-  const rest = new Set(eingaenge.filter((b) => b.netto > 0).map(tage));
+  const zuordnungen: Zuordnung[] = [];
   for (const b of eingaenge) {
-    if (b.art === "ausgabe" && b.negativerTeil && !rest.has(tage(b))) {
-      fehler.push(`Buchung „${b.id}“: Zu welcher Rechnung gehört dieser negative Teil? Keine Ausgabe hat dieselben Tage. „rechnungsdatum“, „leistungsdatum“ und „zahlungsdatum“ müssen wie beim Rest der Rechnung sein. Ist es eine Gutschrift zu einer früheren Rechnung, gehört "korrektur": true in die Buchung.`);
+    if (b.art !== "ausgabe" || !b.negativerTeil) continue;
+    const z = ordneZu(firma, b, eingaenge);
+    if (typeof z === "string") fehler.push(`Buchung „${b.id}“: ${z}`);
+    else zuordnungen.push(z);
+  }
+  for (const z of zuordnungen) {
+    const ort = `Buchung „${z.teil.id}“`;
+    const nurHier = zuordnungen.filter((x) => x.rest.every((r) => z.rest.includes(r)));
+    const zuGross = [nurHier, verbunden(z, zuordnungen)].map((g) => ({ teile: g.map((x) => x.teil), rest: [...new Set(g.flatMap((x) => x.rest))] })).find((g) => -brutto(g.teile) > brutto(g.rest));
+    if (zuGross) {
+      const { teile, rest } = zuGross;
+      fehler.push(`${ort}: ${teile.length > 1 ? `Die negativen Teile (${nenne(teile)}) sind zusammen` : "Der negative Teil ist"} mit ${alsText(-brutto(teile))} größer als der Rest der Rechnung (${nenne(rest)}) mit ${alsText(brutto(rest))}.${z.anders.length > 0 ? ` Andere Teile der Rechnung zählen nicht mit, weil dort ${z.anders.join(" und ")} anders ist. Stimmt das?` : ""} Fehlt ein Teil der Rechnung? ${GUTSCHRIFT}`);
+    } else {
+      hinweise.push(`${ort}: Negativer Teil. Er gehört zur Rechnung vom ${tagAlsText(z.teil.rechnungsdatum)} und zählt zusammen mit ${nenne(z.rest)}. Eine spätere Gutschrift braucht stattdessen "korrektur": true und den Tag der Änderung.`);
     }
   }
 }
@@ -95,7 +172,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
     }
   }
   pruefeVorauszahlungen(firma, buchungen, jahr, fehler, hinweise);
-  pruefeNegativeTeile(buchungen, fehler);
+  pruefeNegativeTeile(firma, buchungen, fehler, hinweise);
   if (fehler.length === 0) hinweise.push(...wechselhinweise(buchhaltung));
   pruefeGeschenke({ jahr, firma, buchungen }, fehler);
   pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);

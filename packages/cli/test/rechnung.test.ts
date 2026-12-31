@@ -233,3 +233,14 @@ test("Falscher Aufruf: Code 2", () => {
   assert.equal(cli(join(ordner, "gibt-es-nicht.xml")).status, 1);
   assert.equal(cli(ordner).status, 1);
 });
+
+test("Textausgabe nennt das Feld für einen negativen Teil und für eine Gutschrift", () => {
+  // 100,00 zu 19 % = 19,00 und −20,00 zu 7 % = −1,40: netto 80,00, Steuer 17,60
+  const gemischt = lege("pfand.xml", cii({
+    positionen: [{ preis: "100.00", netto: "100.00" }, { menge: "-1", preis: "20.00", netto: "-20.00", satz: "7" }],
+    steuern: [{ netto: "100.00", steuer: "19.00" }, { netto: "-20.00", steuer: "-1.40", satz: "7" }],
+    summen: { positionen: "80.00", netto: "80.00", steuer: "17.60", brutto: "97.60", zahlbar: "97.60" },
+  }));
+  assert.match(cli(gemischt).stdout, /netto -20,00 €, Steuer -1,40 €, Steuerfall inland-7, Teil derselben Rechnung \("negativerTeil": true\)/);
+  assert.match(cli(lege("gutschrift.xml", cii({ ...EINFACH, art: "381" }))).stdout, /Gutschrift \("korrektur": true\)/);
+});
