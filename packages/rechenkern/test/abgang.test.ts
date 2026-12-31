@@ -411,9 +411,9 @@ describe("#19: Anlagegut verkaufen, entnehmen, verschrotten", () => {
   it("Fahrzeuge, Gebäude, Raten: Frage an der Buchung, kein Abbruch", () => {
     const fragen = (text: string, rest: Felder = {}, abgang?: Felder): string =>
       hinweise(2026, IST, [maschine("5000,00", "950,00", false, abgang, { text, ...rest })]).split("\n").filter((h) => /nichts zu tun/.test(h)).join("\n");
-    for (const text of ["VW Caddy", "Pkw", "Lieferwagen", "E-Bike", "Elektroauto", "Anhänger 750 kg", "Gabelstapler", "Lastenrad", "Golf", "E-Scooter", "VW-Bus"]) assert.match(fragen(text), /ein Fahrzeug/, text);
-    for (const text of ["Lagerhalle", "Garage", "Grundstück am Hafen", "Gartenhaus"]) assert.match(fragen(text), /ein Gebäude/, text);
-    for (const text of ["Fräse, 2. Rate", "Kamera auf Raten", "Drucker, Anzahlung"]) assert.match(fragen(text), /Raten bezahlt/, text);
+    for (const text of ["VW Caddy", "Pkw", "Lieferwagen", "E-Bike", "Elektroauto", "Anhänger 750 kg", "Gabelstapler", "Lastenrad", "Golf", "E-Scooter", "VW-Bus", "Mercedes-Benz C 200", "Pkw-Kauf", "Kfz-Anschaffung", "Auto-Kauf", "Audi-A4", "VW-T6"]) assert.match(fragen(text), /ein Fahrzeug/, text);
+    for (const text of ["Lagerhalle", "Garage", "Grundstück am Hafen", "Gartenhaus", "Haus-Kauf", "Halle-Nord", "Garagen-Neubau"]) assert.match(fragen(text), /ein Gebäude/, text);
+    for (const text of ["Fräse, 2. Rate", "Kamera auf Raten", "Drucker, Anzahlung", "Fräse, Raten-Zahlung"]) assert.match(fragen(text), /Raten bezahlt/, text);
     for (const text of ["Kamera", "Servierwagen", "Werkstattwagen", "Rollcontainer", "Autoradio", "Laptop", "PC-Gehäuse", "Laborwaage", "Druckerei-Presse", "Vanille-Rührer", "Generator", "Operationsleuchte", "Kombi-Drucker", "Auto-Fokus-Objektiv", "USB-Bus-Adapter", "Haus-Alarmanlage"]) assert.equal(fragen(text), "", text);
     // Ohne passendes Wort zählen Betrag und Nutzungsdauer.
     assert.match(fragen("Kauf Autohaus Muster", { netto: "30000,00", steuer: "5700,00", nutzungsdauerJahre: 6 }), /ein Gebäude|ein Fahrzeug/);

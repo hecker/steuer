@@ -96,6 +96,7 @@ Was noch unklar ist, steht nicht in der Buchungsdatei, sondern daneben in `offen
 | `rechnungsdatum`, `leistungsdatum` | bei Leistungen über einen Zeitraum: der letzte Tag |
 | `zahlungsdatum` | Tag auf dem Kontoauszug, oder `null`, wenn noch offen |
 | `korrektur` | `true` bei Gutschrift oder Rückzahlung, dann ist der Betrag negativ. `leistungsdatum` ist der Tag der Änderung, siehe [Nachlässe und Gutschriften](#nachlässe-und-gutschriften). |
+| `zahlungAlsKleinunternehmer` | nur bei `einnahme`, wenn das Geld in einem früheren Jahr kam als die Leistung: Warst du am Tag der Zahlung Kleinunternehmer? `true` oder `false`. Siehe [Anzahlungen](#teilzahlungen-und-anzahlungen). |
 | `rechnungBezahlt` | nur bei `korrektur`: `true`, wenn du Geld zurückzahlst oder zurückbekommst, `false`, wenn die Rechnung noch offen war |
 | `wiederkehrend` | nur bei regelmäßigen Zahlungen (z. B. Miete) vom 22.12. bis 10.01.: `{"gehoertZuJahr": 2025, "faelligkeit": "2026-01-05"}` |
 
@@ -109,6 +110,8 @@ Wird eine Rechnung in mehreren Teilen bezahlt, lege **je Zahlung eine Buchung** 
 - Gib nur `brutto` an, also den gezahlten Teil. Das Programm rechnet die Steuer heraus. Bei Steuerfällen ohne deutsche Steuer nimm `netto`.
 - Der offene Rest ist eine eigene Buchung mit `"zahlungsdatum": null`.
 - Alle Teile zusammen müssen den Rechnungsbetrag ergeben. Weicht die Summe der Steuer um einen Cent ab, trag beim letzten Teil `netto` und `steuer` als Rest ein.
+
+**Geld in einem früheren Jahr als die Leistung:** Bist du dazwischen Kleinunternehmer geworden oder nicht mehr, gehört die Buchung in die Dateien beider Jahre. Für die Umsatzsteuer zählt der Tag der Leistung ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 19.7). In der Datei für das Jahr der Leistung fragt das Programm deshalb nach `zahlungAlsKleinunternehmer`. Nach einem Wechsel bricht die Voranmeldung für den Zeitraum der Leistung ab, die EÜR nicht.
 
 Beispiel: Rechnung über 1.190,00 €, davon 500,00 € im März und 690,00 € im April bezahlt:
 

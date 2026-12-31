@@ -6,6 +6,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "./meldeangaben.ts";
+import { offeneVorauszahlungen } from "../buchungen/vorauszahlung.ts";
 import { type Vorgang, frageNachRueckzahlung, frageNachZahlung, vorgaengeAusBuchungen } from "./vorgaenge.ts";
 import { type Frist, type Zeitraum, abgabefrist, gleicherZeitraum, leseZeitraum } from "./zeitraum.ts";
 
@@ -69,7 +70,7 @@ export const USTVA_NICHT_UNTERSTUETZT: readonly string[] = [
   "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
   "Berichtigung der Vorsteuer in späteren Jahren, nach einem Wechsel der Besteuerung oder beim Verkauf (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)",
-  "Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Organschaft",
+  "Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung, Organschaft",
   "Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt",
 ];
 
@@ -82,6 +83,8 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   const offen = alsKlaeren([...unentscheidbar, ...klaeren]);
   // Sonst hieße es hier, es sei nur die Jahreserklärung abzugeben.
   if (offen.length > 0 && (buchhaltung.firma.voranmeldung === "befreit" || buchhaltung.umsatzsteuerangaben?.sonderfall === "organschaft")) throw new SteuernFehler(offen);
+  const vorauszahlungen = offeneVorauszahlungen(buchhaltung.firma, buchhaltung.buchungen, buchhaltung.jahr).filter((v) => v.leistungsdatum >= zeitraum.von && v.leistungsdatum <= zeitraum.bis);
+  if (vorauszahlungen.length > 0) throw new SteuernFehler(vorauszahlungen.map((v) => v.text));
   const vorgaenge = vorgaengeAusBuchungen(buchhaltung);
   pruefeAlteVorgaenge(buchhaltung.firma, zeitraum, vorgaenge);
   const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaenge);

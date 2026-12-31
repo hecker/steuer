@@ -14,12 +14,15 @@ const GEBAEUDE_JAHRE = 20;
 const RATEN_PREIS: Cent = 10_000_00;
 const RATEN_TAGE = 60;
 
-/** Im zusammengesetzten Wort zählt der letzte Teil: „Kombi-Drucker“ ist ein Drucker, „VW-Bus“ ein Bus. */
-const wort = (muster: string): RegExp => new RegExp(`(?<![\\p{L}\\p{N}])(?:${muster})(?!-?[\\p{L}\\p{N}])`, "iu");
+/**
+ * `mehrdeutig` gilt nicht, wenn nach einem Bindestrich etwas anderes folgt: „Kombi-Drucker“ ist ein Drucker, „Auto-Kauf“ aber ein Auto.
+ */
+const wort = (muster: string, mehrdeutig = "(?!)"): RegExp =>
+  new RegExp(`(?<![\\p{L}\\p{N}])(?:(?:${muster})(?![\\p{L}\\p{N}])|(?:${mehrdeutig})(?![\\p{L}\\p{N}]|-(?!kauf|anschaffung)[\\p{L}\\p{N}]))`, "iu");
 /** Kein Fahrzeug, obwohl das Wort so aussieht */
 const KEIN_FAHRZEUG = wort("\\p{L}*(?:einkaufs|servier|werkzeug|werkstatt|roll|hand|boller|sack|hub|geräte|material|montage|transport|kamera|küchen|tee|büro|akten|regal|platten|leiter|pflege|bücher|kinder|puppen|präzisions|labor)wagen|autoradio|autotelefon|autoladegerät|autohalterung|autokran\\p{L}*");
-const FAHRZEUG = wort("pkw|lkw|kfz|suv|auto|autos|kombi|cabrio|van|bus|kleinbus|\\p{L}*(?:fahrzeuge?|kraftwagen|lastwagen|lieferwagen|firmenwagen|dienstwagen|gebrauchtwagen|neuwagen|sportwagen|geländewagen|wohnwagen|kastenwagen|kleinwagen|mietwagen|elektroauto|\\p{L}+auto|transporter|motorrad|motorräder|motorroller|e-?roller|elektroroller|fahrrad|fahrräder|lastenrad|lastenräder|rennrad|dienstrad|wohnmobil|reisemobil|anhänger|traktor|stapler)|roller|(?:e-?|elektro-?)?scooter|vespa|moped|mofa|e-?bikes?|pedelecs?|s-pedelec|camper|vw|volkswagen|bmw|audi|mercedes|opel|porsche|tesla|toyota|renault|peugeot|citro[eë]n|skoda|škoda|seat|cupra|fiat|hyundai|kia|volvo|mazda|dacia|golf|passat|tiguan|touran|corsa|octavia|caddy|sprinter|vito|ducato");
-const GEBAEUDE = wort("\\p{L}*(?:grundstücke?|immobilien?|gebäude|halle|hallen|garagen?|carport|wohnungen?|scheune|stellplatz|stellplätze|anbau|gartenhaus|haus|häuser|ladenlokal|gewerbeeinheit)");
+const FAHRZEUG = wort("pkw|lkw|kfz|suv|autos|cabrio|kleinbus|\\p{L}*(?:fahrzeuge?|kraftwagen|lastwagen|lieferwagen|firmenwagen|dienstwagen|gebrauchtwagen|neuwagen|sportwagen|geländewagen|wohnwagen|kastenwagen|kleinwagen|mietwagen|elektroauto|\\p{L}+auto|transporter|motorrad|motorräder|motorroller|e-?roller|elektroroller|fahrrad|fahrräder|lastenrad|lastenräder|rennrad|dienstrad|wohnmobil|reisemobil|anhänger|traktor|stapler)|roller|(?:e-?|elektro-?)?scooter|vespa|moped|mofa|e-?bikes?|pedelecs?|s-pedelec|camper|vw|volkswagen|bmw|audi|mercedes|opel|porsche|tesla|toyota|renault|peugeot|citro[eë]n|skoda|škoda|cupra|fiat|hyundai|kia|volvo|mazda|dacia|passat|tiguan|touran|corsa|octavia|caddy|sprinter|vito|ducato", "auto|kombi|van|bus|seat|golf");
+const GEBAEUDE = wort("\\p{L}*(?:grundstücke?|immobilien?|gebäude|halle|hallen|garagen?|carport|wohnungen?|scheune|stellplatz|stellplätze|anbau|gartenhaus|häuser|ladenlokal|gewerbeeinheit)", "\\p{L}*haus");
 const KEIN_GEBAEUDE = wort("puppenhaus|modellhaus");
 const RATEN = wort("raten?|\\p{L}*ratenzahlung(?:en)?|ratenkauf|ratenverkauf|teilzahlung(?:en)?|anzahlung(?:en)?|mietkauf|\\d+\\.\\s?rate");
 

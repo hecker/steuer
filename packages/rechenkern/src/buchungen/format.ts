@@ -126,6 +126,8 @@ export interface Einnahme extends MitBeleg {
   art: "einnahme";
   steuerfall: EinnahmeFall;
   ustIdKunde: string | null;
+  /** Stand am Tag der Zahlung. Nur nötig, wenn das Geld in einem früheren Jahr kam als die Leistung. null: nicht angegeben */
+  zahlungAlsKleinunternehmer: boolean | null;
 }
 
 interface Eingang extends MitBeleg {
