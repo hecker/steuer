@@ -39,6 +39,8 @@ Derselbe Auszug zweimal zählt einmal. Zwei gleiche Umsätze **in** einem Auszug
 | Nicht eindeutig | Es gibt mehrere Möglichkeiten, der Umsatz nennt eine andere Rechnung, der Tag liegt zu weit weg, oder bei einer Umbuchung fehlt der Gegenumsatz. Bleibt offen. |
 | Umsätze aus einem anderen Jahr | Kein Teil dieser Buchungsdatei, also nicht geprüft. Gleiche sie mit der Datei des anderen Jahres ab. |
 
+**Welche Nummern zählen:** „RE-2026-019“, „RG 2026-019“ und „Rechnung 2026-019“ sind dieselbe Nummer. Monat und Jahr wie „04/2026“ und Tage sind keine, außer mit Kürzel davor („RE-04/2026“). Nennen Umsatz und Buchung verschiedene Nummern derselben Reihe, bleibt der Umsatz offen. Bei Ausgaben zählt dafür nur die Nummer im Text der Buchung, nicht im Dateinamen des Belegs: Dort steht oft deine eigene Belegnummer.
+
 **„Alles erklärt“** steht nur da, wenn du zu jedem Umsatz und zu jeder bezahlten Buchung im Zeitraum eine Erklärung bestätigt hast. Es steht nicht da, solange
 
 - ein Umsatz aus einem anderen Jahr ungeprüft ist oder kein Umsatz aus dem Jahr der Buchungsdatei stammt (bei `--json`: `teilweise-geprueft`),
@@ -70,7 +72,7 @@ Das Programm schlägt nur vor. Was du entschieden hast, steht in einer eigenen D
 - `"datumGeprueft": true` bei Umsätzen mit Buchungen: Das Zahlungsdatum in der Buchung stimmt, obwohl der Umsatz in einem anderen Jahr oder Zeitraum auf dem Konto steht. Meist ist aber das Datum in der Buchung zu ändern.
 - `erklaerung` für Buchungen: `bar`, `anderes-konto`.
 - `geschaeftskonten`: weitere Konten **des Betriebs**. Überweisungen dorthin schlägt das Programm als Umbuchung vor. Dein Privatkonto gehört nicht hinein.
-- **Umbuchungen** prüft das Programm auf beiden Konten. Gib deshalb die Auszüge aller Konten an. Fehlt der Gegenumsatz im anderen Auszug, bleibt die Umbuchung offen, auch wenn du sie bestätigt hast. Fehlt der andere Auszug, fragt das Programm dich. Kommt weniger an, weil eine Gebühr abging, bestätige beide Umsätze zusammen mit der Buchung der Gebühr.
+- **Umbuchungen** prüft das Programm auf beiden Konten. Gib deshalb die Auszüge aller Konten an. Fehlt der Gegenumsatz im anderen Auszug, bleibt die Umbuchung offen, auch wenn du sie bestätigt hast. Nennt der Umsatz kein Konto, gilt das, sobald die Auszüge aller deiner anderen Konten die Tage abdecken. Fehlt ein Auszug, fragt das Programm dich. Gib auch ein Konto ohne Auszug unter `geschaeftskonten` an, sonst weiß das Programm nichts davon. Kommt weniger an, weil eine Gebühr abging, bestätige beide Umsätze zusammen mit der Buchung der Gebühr.
 
 ## Häufige Fälle
 
@@ -95,10 +97,21 @@ Jede Bank baut ihre CSV-Datei anders. Das Programm rät deshalb nichts: Du besch
 | `vorzeichen` | `im-betrag`: Ausgänge haben ein Minus. `soll-haben`: eine eigene Spalte sagt es, dazu `werte.soll` und `werte.haben`, z. B. `S` und `H`. `zwei-spalten`: je eine Spalte für Ausgänge (`soll`) und Eingänge (`haben`). |
 | `waehrung` | `EUR`, wenn es keine Spalte dafür gibt |
 | `spalten` | Name der Spalte für `buchungstag`, `betrag` (oder `soll` und `haben`), dazu wenn vorhanden `sollHaben`, `wertstellung`, `waehrung`, `name`, `zweck` (Liste), `gegenkonto`, `saldo` (Kontostand nach dem Umsatz), `status` |
-| `werte` | bei `status`: `gebucht` und `vorgemerkt`, je eine Liste der Werte. `""` steht für eine leere Zelle. Vorgemerktes zählt nicht. |
+| `werte` | was in den Zellen steht, je eine Liste. Bei einer Spalte `status`: `gebucht` und `vorgemerkt`, direkt unter `werte` (Beispiel unten). `""` steht für eine leere Zelle. Vorgemerktes zählt nicht. |
 | `schlusszeilen` | wenn am Ende Zeilen stehen, die keine Umsätze sind, z. B. der Kontostand: ihre Anzahl |
 | `ignorieren` | alle übrigen Spalten. Eine Spalte, die nirgends steht, führt zum Abbruch. |
 | `auszuege` | je Datei `datei`, `von`, `bis` und, wenn bekannt, `anfang` und `ende` vom Papierauszug. Damit prüft das Programm die Vollständigkeit auch ohne Spalte `saldo`. |
+
+Heißt die Spalte für den Status „Status“ und steht darin „Gebucht“ oder „Vorgemerkt“, sieht das so aus. Unter `werte` steht kein eigenes Feld `status`:
+
+```json
+{
+  "spalten": {"status": "Status"},
+  "werte": {"gebucht": ["Gebucht"], "vorgemerkt": ["Vorgemerkt"]}
+}
+```
+
+Das ist nur ein Ausschnitt, die übrigen Felder kommen dazu.
 
 ## Grenzen
 

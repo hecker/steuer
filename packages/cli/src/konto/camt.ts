@@ -172,4 +172,3 @@ export function leseCamt(inhalt: string, quelle: string): Kontoauszug[] {
   if (auszuege.length === 0) throw new SteuernFehler(`${quelle}: In der Datei steht kein Kontoauszug.`);
   return auszuege.map((s) => auszug(s, quelle));
 }
-

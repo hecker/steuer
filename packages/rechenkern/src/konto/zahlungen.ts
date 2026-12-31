@@ -29,20 +29,42 @@ function betrag(b: Buchung): Cent | null {
   }
 }
 
+/** Kürzel für Rechnungsnummern. „RE-2026-019“, „RG 2026-019“ und „Rechnung 2026-019“ meinen dieselbe Rechnung. */
+const RECHNUNGSKUERZEL: ReadonlySet<string> = new Set(["re", "rg", "rn", "rnr", "nr", "no", "inv", "ar"]);
+/** Stehen oft vor Datum und Nummer, gehören aber nicht dazu. */
+const KEIN_KUERZEL: ReadonlySet<string> = new Set(["zu", "zur", "zum", "vom", "von", "am", "ab", "bis", "per", "für", "fuer", "und", "abo", "ust", "scan", "img", "foto", "dok", "doc", "pdf", "tel"]);
+
+const istJahr = (g: string): boolean => /^(19|20)\d\d$/.test(g);
+const istMonat = (g: string): boolean => /^(0?[1-9]|1[0-2])$/.test(g);
+
+/** Datum, Monat oder Zeitraum ohne Kürzel davor, z. B. „2026-03-05“, „04/2026“, „15/04“, „01/2026-03/2026“. „2026-1001“ ist eine Nummer. */
+function istZeitangabe(gruppen: readonly string[]): boolean {
+  const [a = "", b = "", c = ""] = gruppen;
+  const zwei = (g: string): string => g.padStart(2, "0");
+  switch (gruppen.length) {
+    case 1: return /^20\d\d(0[1-9]|1[0-2])$/.test(a) || istTag(a.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")) || istTag(a.replace(/^(\d{2})(\d{2})(\d{4})$/, "$3-$2-$1"));
+    case 2: return (istJahr(a) && (istMonat(b) || istJahr(b))) || (istMonat(a) && istJahr(b)) || (a.length <= 2 && b.length <= 2);
+    case 3: return istTag(`${a}-${zwei(b)}-${zwei(c)}`) || istTag(`${c.length === 2 ? `20${c}` : c}-${zwei(b)}-${zwei(a)}`);
+    default: return gruppen.every((g) => g.length <= 2 || istJahr(g));
+  }
+}
+
 /**
- * Sucht in Text, Beleg und Notiz nach Rechnungsnummern wie „RE-2026-014“ oder „2026/117“, klein und ohne Trennzeichen.
- * Jahre und Tage sind keine Nummern. Im Zweifel lieber keine: Die Nummer entscheidet nur zusammen mit dem Betrag.
+ * Sucht Rechnungsnummern wie „RE-2026-014“ oder „2026/117“, klein und ohne Trennzeichen.
+ * Jahre, Monate und Tage sind keine Nummern, außer nach einem Kürzel: „04/2026“ nein, „RE-04/2026“ ja.
+ * Im Zweifel lieber keine: Die Nummer entscheidet nur zusammen mit dem Betrag.
  */
 export function rechnungsnummern(texte: readonly (string | null)[]): string[] {
-  const funde = texte.flatMap((t) => [...(t ?? "").matchAll(/(?<![A-Za-z0-9])(?:[A-Za-z]{1,4}[-_ ]?)?\d+(?:[-_/]\d+)*(?![A-Za-z0-9])/g)].map((m) => m[0]));
-  return [...new Set(funde.flatMap((f) => {
-    const nummer = f.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const ziffern = nummer.replace(/\D/g, "");
-    const nurZiffern = nummer === ziffern;
-    if (ziffern.length < (nurZiffern ? 4 : 3) || /^(19|20)\d\d$/.test(ziffern)) return [];
-    if (nurZiffern && /^20\d\d(0[1-9]|1[0-2])$/.test(ziffern)) return [];
-    if (istTag(ziffern.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3")) || istTag(ziffern.replace(/^(\d{2})(\d{2})(\d{4})$/, "$3-$2-$1"))) return [];
-    return [nummer];
+  const funde = texte.flatMap((t) => [...(t ?? "").matchAll(/(?<![\p{L}\d])(?:(\p{L}{1,4})([-_ ]?))?(\d+(?:[-_/]\d+)*)(?![\p{L}\d])/gu)]);
+  return [...new Set(funde.flatMap(([, wort = "", trenner = "", zahl = ""]) => {
+    const davor = wort.toLowerCase();
+    const gruppen = zahl.split(/[-_/]/);
+    const ziffern = gruppen.join("");
+    if ((davor === "q" || davor === "kw") && gruppen.length > 1) return [];
+    const kuerzel = KEIN_KUERZEL.has(davor) || !/^[a-z]*$/.test(davor) ? "" : davor;
+    if (ziffern.length < (kuerzel === "" ? 4 : 3) || istJahr(ziffern)) return [];
+    const sicher = RECHNUNGSKUERZEL.has(kuerzel) || (kuerzel !== "" && trenner !== " ");
+    return !sicher && istZeitangabe(gruppen) ? [] : [kuerzel + ziffern];
   }))];
 }
 
@@ -60,36 +82,58 @@ export function zahlungen(b: Buchhaltung): Zahlung[] {
   });
 }
 
-/** Welche Zahlungen nennt ein Text über ihre Rechnungsnummer? */
-export function nummernsuche(alle: readonly Zahlung[]): (text: string) => Zahlung[] {
+const vorsatz = (nummer: string): string => /^[a-z]*/.exec(nummer)?.[0] ?? "";
+export const ziffernVon = (nummer: string): string => nummer.slice(vorsatz(nummer).length);
+const jahrDavor = (nummer: string): string | null => /^20\d\d/.exec(ziffernVon(nummer))?.[0] ?? null;
+
+/** Dieselbe Nummer, auch wenn ein Rechnungskürzel fehlt oder anders lautet. */
+export function gleicheNummer(a: string, b: string): boolean {
+  const [va, vb] = [vorsatz(a), vorsatz(b)];
+  return ziffernVon(a) === ziffernVon(b) && (va === vb || va === "" || vb === "" || (RECHNUNGSKUERZEL.has(va) && RECHNUNGSKUERZEL.has(vb)));
+}
+
+/**
+ * Welche Zahlungen nennt ein Umsatz über ihre Rechnungsnummer?
+ * Mit anderem oder ohne Kürzel zählt die Nummer nur in derselben Richtung: „RG 2026-019“ eines Lieferanten ist nicht deine „RE-2026-019“.
+ */
+export function nummernsuche(alle: readonly Zahlung[], nummernVon: (z: Zahlung) => readonly string[]): (text: string, betragCent: Cent) => Zahlung[] {
   const nummern = new Map<string, { muster: RegExp; zahlungen: Zahlung[] }>();
+  const nachZiffern = new Map<string, Set<string>>();
   for (const z of alle) {
-    for (const n of z.rechnungsnummern) {
+    for (const n of nummernVon(z)) {
       const eintrag = nummern.get(n) ?? { muster: suchmuster(n), zahlungen: [] };
       eintrag.zahlungen.push(z);
       nummern.set(n, eintrag);
+      nachZiffern.set(ziffernVon(n), (nachZiffern.get(ziffernVon(n)) ?? new Set()).add(n));
     }
   }
-  return (text) => {
-    const klein = text.toLowerCase();
+  return (text, betragCent) => {
+    // Ein Datum darf nicht wie die Nummer „2026-1001“ aussehen.
+    const klein = text.toLowerCase().replace(/(?<![a-z0-9][-_/]?)(?:\d{4}-\d{2}-\d{2}|\d{1,2}([./])\d{1,2}\1\d{4})(?!\d)/g, " | ");
     const dicht = klein.replace(/[^a-z0-9]/g, "");
     const treffer = new Set<Zahlung>();
     for (const [n, { muster, zahlungen: liste }] of nummern) {
       if (dicht.includes(n) && muster.test(klein)) for (const z of liste) treffer.add(z);
     }
+    for (const m of rechnungsnummern([text])) {
+      for (const n of nachZiffern.get(ziffernVon(m)) ?? []) {
+        if (gleicheNummer(n, m)) for (const z of nummern.get(n)?.zahlungen ?? []) if (z.betragCent > 0 === betragCent > 0) treffer.add(z);
+      }
+    }
     return [...treffer];
   };
 }
 
-const vorsatz = (nummer: string): string => /^[a-z]*/.exec(nummer)?.[0] ?? "";
-const jahrDavor = (nummer: string): string | null => /^20\d\d/.exec(nummer.slice(vorsatz(nummer).length))?.[0] ?? null;
+/** Nummern, die eine andere Rechnung ausschließen. Bei Ausgaben ist die Nummer im Dateinamen oft deine eigene, nicht die des Lieferanten. */
+export const eindeutigeNummern = (z: Zahlung): readonly string[] => (z.art === "einnahme" ? z.rechnungsnummern : rechnungsnummern([z.text]));
 
 /**
- * Sehen beide wie Rechnungsnummern aus derselben Reihe aus? Dann sind verschiedene Nummern verschiedene Rechnungen.
+ * Sehen beide wie verschiedene Rechnungsnummern aus derselben Reihe aus? Dann sind es verschiedene Rechnungen.
  * „RE-2026-014“ und „RE-2026-099“ ja, „RE-2026-014“ und die Kundennummer „Kd 4711“ nein.
  */
 export function gleicheReihe(a: string, b: string): boolean {
   const [va, vb] = [vorsatz(a), vorsatz(b)];
+  if (ziffernVon(a) === ziffernVon(b)) return false;
   if (va !== "" && va === vb) return true;
   if (jahrDavor(a) !== null && jahrDavor(a) === jahrDavor(b)) return true;
   return va === "" && vb === "" && a.length === b.length;

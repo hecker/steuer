@@ -11,7 +11,7 @@ import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Kontostand, kontoKurz, pruefeAuszuege } from "./auszuege.ts";
 import { type ERKLAERUNGEN_BUCHUNG, KEINE_ANGABEN, type ERKLAERUNGEN_UMSATZ, type Kontoangaben, type Kontoauszug, type Umsatz } from "./format.ts";
 import { type Gegenprobe, ibanForm, nahe, pruefeUmbuchungen, zielkonto } from "./umbuchungen.ts";
-import { type Zahlung, gleicheReihe, nummernsuche, rechnungsnummern, zahlungen } from "./zahlungen.ts";
+import { type Zahlung, eindeutigeNummern, gleicheNummer, gleicheReihe, nummernsuche, rechnungsnummern, zahlungen, ziffernVon } from "./zahlungen.ts";
 
 export const KONTO_NICHT_UNTERSTUETZT: readonly string[] = [
   "Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei",
@@ -262,11 +262,13 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
     buchungMoeglich: (u) => (jeBetrag.get(u.betragCent) ?? []).some((z) => z.zahlungsdatum !== null && nahe(z.zahlungsdatum, u.buchungstag, TAGE_VORSCHLAG)),
   });
   const ziel = (u: Umsatz): string => `Konto ${kontoKurz(zielkonto(u, eigene) ?? "")}`;
-  const kein = (u: Umsatz): string => `Im Auszug von ${ziel(u)} steht kein Gegenumsatz über ${alsText(0 - u.betragCent)}. Fehlt dort etwas, kam ein anderer Betrag an, oder ist es keine Umbuchung? Steht er an einem anderen Tag, bestätige beide Umsätze in einem Eintrag.`;
+  const kein = (u: Umsatz): string => zielkonto(u, eigene) === null
+    ? `In keinem anderen Auszug steht ein Gegenumsatz über ${alsText(0 - u.betragCent)}. Ging es um ein weiteres eigenes Konto, gib dessen Auszug an oder nenne es unter „geschaeftskonten“. Steht der Gegenumsatz an einem anderen Tag, bestätige beide Umsätze in einem Eintrag.`
+    : `Im Auszug von ${ziel(u)} steht kein Gegenumsatz über ${alsText(0 - u.betragCent)}. Fehlt dort etwas, kam ein anderer Betrag an, oder ist es keine Umbuchung? Steht er an einem anderen Tag, bestätige beide Umsätze in einem Eintrag.`;
   let ohneGegenprobe = 0;
   for (const us of umgebucht) {
     const fehlt = us.find((u) => proben.get(u)?.stand === "fehlt" || proben.get(u)?.stand === "mehrdeutig");
-    if (fehlt) unklar.push(gruppe(us, [], `Von dir als Umbuchung bestätigt. ${proben.get(fehlt)?.stand === "fehlt" ? kein(fehlt) : "Es gibt aber mehrere mögliche Gegenbuchungen. Bestätige beide Umsätze in einem Eintrag."}`));
+    if (fehlt) unklar.push(gruppe(us, [], `Von dir als Umbuchung bestätigt. ${proben.get(fehlt)?.stand === "fehlt" ? kein(fehlt) : "Welcher Umsatz die Gegenbuchung ist, ist nicht eindeutig. Bestätige beide Umsätze in einem Eintrag."}`));
     else {
       ohneBuchung.push({ umsaetze: us.map((u) => u.id), erklaerung: "umbuchung", bestaetigt: true, grund: "Von dir bestätigt." });
       ohneGegenprobe += us.filter((u) => proben.get(u)?.stand === "nicht-pruefbar").length;
@@ -285,16 +287,23 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
   for (const [u, p] of proben) if (freiU.has(u.id)) vorschlagen(u, p);
 
   // 3. Gleiche Nummer im Verwendungszweck und passender Betrag
-  const suche = nummernsuche(alleZahlungen);
-  const genannt = new Map(umsaetze.map((u) => [u.id, suche(`${u.zweck} ${u.name}`)]));
+  const genanntUeber = (nummernVon: (z: Zahlung) => readonly string[]): Map<string, Zahlung[]> => {
+    const suche = nummernsuche(alleZahlungen, nummernVon);
+    return new Map(umsaetze.map((u) => [u.id, suche(`${u.zweck} ${u.name}`, u.betragCent)]));
+  };
+  const eindeutig = new Map(alleZahlungen.map((z) => [z.id, eindeutigeNummern(z)]));
+  /** Ohne Treffer, die nur über deine eigene Belegnummer einer Ausgabe zustande kommen. Die kann zufällig der des Lieferanten gleichen. */
+  const sicherGenannt = genanntUeber((z) => eindeutig.get(z.id) ?? []);
+  const nurBeleg = genanntUeber((z) => z.rechnungsnummern.filter((n) => !eindeutig.get(z.id)?.includes(n)));
+  const genannt = new Map(umsaetze.map((u) => [u.id, [...new Set([...(sicherGenannt.get(u.id) ?? []), ...(nurBeleg.get(u.id) ?? [])])]]));
   const freiGenannt = (u: Umsatz): Zahlung[] => (genannt.get(u.id) ?? []).filter((z) => freiZ.has(z.id));
   const nummernIn = new Map(umsaetze.map((u) => [u.id, rechnungsnummern([u.zweck])]));
   /** Umsatz und Buchung nennen verschiedene Nummern derselben Reihe, also zwei verschiedene Rechnungen. */
   const widerspricht = (u: Umsatz, z: Zahlung): boolean => !(genannt.get(u.id) ?? []).includes(z)
-    && (nummernIn.get(u.id) ?? []).some((n) => z.rechnungsnummern.some((m) => gleicheReihe(n, m)));
-  const bekannt = new Set(alleZahlungen.flatMap((z) => z.rechnungsnummern));
+    && (nummernIn.get(u.id) ?? []).some((n) => (eindeutig.get(z.id) ?? []).some((m) => gleicheReihe(n, m)));
+  const bekannt = nach(new Set(alleZahlungen.flatMap((z) => z.rechnungsnummern)), ziffernVon);
   const fremdeNummer = (u: Umsatz): string => {
-    const n = (nummernIn.get(u.id) ?? []).find((x) => /^(re|rg|rn|rnr|inv)\d/.test(x) && !bekannt.has(x));
+    const n = (nummernIn.get(u.id) ?? []).find((x) => /^(re|rg|rn|rnr|inv)\d/.test(x) && !(bekannt.get(ziffernVon(x)) ?? []).some((y) => gleicheNummer(x, y)));
     return n && (genannt.get(u.id) ?? []).length === 0 ? ` Die Nummer „${n.toUpperCase()}“ aus dem Verwendungszweck steht aber in keiner Buchung. Bitte genau prüfen.` : "";
   };
   /** Kleinster Abstand in Tagen je Buchung, der größte davon. Unbezahlte Buchungen haben keinen Tag. */
@@ -370,7 +379,7 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
     const abstand = (a: Umsatz, c: Zahlung): number => tageZwischen(c.zahlungsdatum as Tag, a.buchungstag);
     const grund = (a: Umsatz, c: Zahlung): string => (abstand(a, c) === 0 ? "Betrag und Tag stimmen überein." : `Der Betrag stimmt, der Tag weicht um ${TAGE(abstand(a, c))} ab.`) + fremdeNummer(a);
     // Nennt der Umsatz ausdrücklich andere Rechnungen, passt der Betrag nur zufällig.
-    const andere = us.filter((x) => !zs.some((y) => genannt.get(x.id)?.includes(y)) && ((genannt.get(x.id) ?? []).length > 0 || zs.some((y) => widerspricht(x, y))));
+    const andere = us.filter((x) => !zs.some((y) => genannt.get(x.id)?.includes(y)) && ((sicherGenannt.get(x.id) ?? []).length > 0 || zs.some((y) => widerspricht(x, y))));
     if (andere.length > 0) {
       const weitere = andere.flatMap(freiGenannt).filter((y) => !zs.includes(y));
       unklar.push(gruppe(us, [...zs, ...new Set(weitere)], "Der Betrag passt, im Verwendungszweck steht aber eine andere Nummer als in der Buchung. Fehlt eine Buchung?"));
@@ -417,7 +426,7 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
   const beansprucht = nach(moeglich.flatMap(({ u, wege }) => [...new Set(wege.flat())].map((z) => ({ u, z }))), (p) => p.z.id);
   for (const { u, wege } of moeglich) {
     const beteiligt = [...new Set(wege.flat())];
-    const nummernAndere = (genannt.get(u.id) ?? []).some((z) => !beteiligt.includes(z)) || beteiligt.some((z) => widerspricht(u, z));
+    const nummernAndere = (sicherGenannt.get(u.id) ?? []).some((z) => !beteiligt.includes(z)) || beteiligt.some((z) => widerspricht(u, z));
     if (wege.length === 1 && !nummernAndere && beteiligt.every((z) => beansprucht.get(z.id)?.length === 1)) {
       schlageVor([u], beteiligt, `Nur die Summe von ${beteiligt.length} Buchungen vom ${tagAlsText(beteiligt[0]?.zahlungsdatum as Tag)} passt. Bitte genau prüfen.${fremdeNummer(u)}`);
     } else {

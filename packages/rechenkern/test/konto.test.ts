@@ -626,3 +626,56 @@ test("Zufällige Fälle: „alles erklärt“ hält einer eigenen Nachrechnung s
   }
   assert.ok(erklaert > 50, `Nur ${erklaert} Fälle waren „alles erklärt“.`);
 });
+
+test("Monat und Jahr sind keine Rechnungsnummer: 44,99 und 312,00 finden beide ihre Buchung", () => {
+  for (const monat of ["04/2026", "04.2026", "2026-04", "4/2026", "04/26"]) {
+    const k = abgleich([entnahme("2026-04-15", "312,00"), aus("2026-04-06", "44,99", { text: `Internet ${monat}` })], [u("2026-04-08", -4_499, "Internet"), u("2026-04-15", -31_200, `Beitrag ${monat}`)]);
+    assert.deepEqual([k.zuordnungen.length, k.ergebnis], [2, "bestaetigen"], monat);
+  }
+  assert.deepEqual(rechnungsnummern(["Abo 04/2026", "Abo 2026-04", "USt Q1/2026", "KW12/2026", "vom 05/03/2026", "vom 2026-03-05", "scan_20260305", "20260305", "Fahrt 15/04"]), []);
+  // Ein Datum im Zweck ist keine Nummer, auch wenn die Ziffern passen
+  const datum = abgleich([ein("2026-10-02", "500,00", { text: "RE-2026-1001" }), ein("2026-10-02", "119,00", { text: "Beratung" })], [u("2026-10-02", 11_900, "Beratung vom 2026-10-01")]);
+  assert.deepEqual(datum.zuordnungen.map((z) => z.buchungen), [["b2"]]);
+});
+
+test("Rechnungsnummern, deren Ziffern ein Datum ergeben, bleiben Nummern", () => {
+  assert.deepEqual(rechnungsnummern(["RE-2026-1001", "2026-1002", "RE20261003", "RG 2026/1231", "RE-04/2026"]), ["re20261001", "20261002", "re20261003", "rg20261231", "re042026"]);
+  const k = allesBestaetigt([ein("2026-03-05", "500,00", { text: "RE-2026-1001" })], [auszug([u("2026-03-05", 50_000, "RE-2026-1002", { name: "Anderer Kunde" })])]);
+  assert.equal(k.ergebnis, "offen");
+  assert.match(k.unklar[0]?.grund ?? "", /andere Nummer/);
+});
+
+test("Dieselbe Nummer mit und ohne Kürzel ist dieselbe Rechnung, eine andere bleibt eine andere", () => {
+  const eine = (text: string, zweck: string) => abgleich([ein("2026-06-08", "1190,00", { text })], [u("2026-06-08", 119_000, zweck)]);
+  for (const [text, zweck] of [["Praxis, RE-2026-019", "Rechnung 2026-019"], ["Rechnung 2026-019", "RE-2026-019"], ["RE-2026-019", "RG 2026-019"], ["RE-2026-019", "zu 2026-019"], ["RE-2026-019", "Nr. 2026-019"]] as const) {
+    assert.match(eine(text, zweck).zuordnungen[0]?.grund ?? "", /Betrag, Nummer und Tag/, `${text} ${zweck}`);
+  }
+  for (const zweck of ["Rechnung 2026-018", "RE-2026-0190", "RG 2026-19"]) assert.equal(eine("Praxis, RE-2026-019", zweck).zuordnungen.length, 0, zweck);
+});
+
+test("Eigene Belegnummer bei Ausgaben: kein Widerspruch zur Nummer des Lieferanten, im Text schon", () => {
+  const umsatz = [u("2026-03-05", -5_950, "RG 2026-44411")];
+  assert.equal(abgleich([aus("2026-03-05", "59,50", { beleg: "2026-042.pdf" })], umsatz).zuordnungen.length, 1);
+  assert.equal(abgleich([aus("2026-03-05", "59,50", { text: "Druck, RG 2026-44410", beleg: "2026-042.pdf" })], umsatz).zuordnungen.length, 0);
+  // Bei Einnahmen vergibst du die Nummer selbst, auch im Dateinamen
+  assert.equal(abgleich([ein("2026-03-05", "59,50", { beleg: "2026-042.pdf" })], [u("2026-03-05", 5_950, "RE 2026-043")]).zuordnungen.length, 0);
+  // Der Lieferant hat zufällig dieselbe Nummer wie ein anderer eigener Beleg
+  const zufall = abgleich([aus("2026-03-05", "59,50", { beleg: "2026-042.pdf" }), aus("2026-05-20", "20,00", { beleg: "2026-117.pdf" })], [u("2026-03-05", -5_950, "RG 2026-117"), u("2026-05-20", -2_000)]);
+  assert.deepEqual(zufall.zuordnungen.map((z) => z.buchungen[0]).sort(), ["b1", "b2"]);
+});
+
+test("Umbuchung ohne Kontonummer: Zeigt kein anderer Auszug den Gegenumsatz, bleibt sie offen", () => {
+  const ab = u("2026-03-02", -50_000, "Übertrag");
+  const mit = (auszuege: Kontoauszug[], rest: Felder = {}) => gleicheKontoAb(buch([]), auszuege, angaben({ ...rest, bestaetigt: [{ umsaetze: kennungen([ab]).map((id) => gleicheKontoAb(buch([]), auszuege).umsaetze.find((x) => x.betragCent === -50_000)?.id ?? id), erklaerung: "umbuchung" }] }));
+  const offen = mit([kontoA([ab]), kontoB([])]);
+  assert.equal(offen.ergebnis, "offen");
+  assert.match(offen.unklar[0]?.grund ?? "", /keinem anderen Auszug[\s\S]*geschaeftskonten/);
+  pruefeAufteilung(offen);
+  // Steht er dort, verlangt das Programm beide Umsätze in einem Eintrag
+  assert.match(mit([kontoA([ab]), kontoB([u("2026-03-03", 50_000)])]).unklar[0]?.grund ?? "", /beide Umsätze in einem Eintrag/);
+  // Ein weiteres eigenes Konto ohne Auszug, nur ein Konto oder ein Auszug, der zu früh endet: Die Antwort des Menschen gilt, mit Hinweis
+  for (const k of [mit([kontoA([ab]), kontoB([])], { geschaeftskonten: ["C"] }), mit([kontoA([ab])]), mit([kontoA([ab]), kontoB([], { bis: "2026-03-03" })])]) {
+    assert.equal(k.ergebnis, "alles-erklaert");
+    assert.match(k.hinweise.join(), /Gegenbuchung nicht geprüft/);
+  }
+});

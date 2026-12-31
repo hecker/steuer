@@ -9,10 +9,10 @@ export const ibanForm = (konto: string): string => konto.replaceAll(" ", "").toU
 
 export type Gegenprobe =
   | { stand: "gefunden"; gegen: Umsatz }
-  /** Der andere Auszug deckt die Tage ab, der Umsatz fehlt dort */
+  /** Der andere Auszug deckt die Tage ab, der Umsatz fehlt dort. Ist kein Konto genannt: alle anderen Auszüge */
   | { stand: "fehlt" }
   | { stand: "mehrdeutig" }
-  /** Der andere Auszug fehlt oder endet zu früh, oder das andere Konto ist nicht genannt */
+  /** Der andere Auszug fehlt oder endet zu früh, oder ein eigenes Konto ohne Auszug kommt infrage */
   | { stand: "nicht-pruefbar" };
 
 export interface Umbuchungslage {
@@ -98,10 +98,17 @@ export function pruefeUmbuchungen(l: Umbuchungslage): Map<Umsatz, Gegenprobe> {
 
   for (const u of pruefen) {
     if (ergebnis.has(u)) continue;
-    const zeit = l.zeitraeume.get(zielkonto(u, l.eigene) ?? "");
+    const ziel = zielkonto(u, l.eigene);
+    // Ohne genanntes Konto kommt jedes andere eigene infrage. Erst wenn alle Auszüge die Tage abdecken, fehlt der Gegenumsatz sicher.
+    const infrage = ziel === null ? [...l.eigene].filter((k) => k !== ibanForm(u.konto)) : [ziel];
     // Geld kommt am selben Tag oder später an, als es abgeht.
     const [von, bis] = u.betragCent < 0 ? [u.buchungstag, plusTage(u.buchungstag, l.tage)] : [plusTage(u.buchungstag, -l.tage), u.buchungstag];
-    ergebnis.set(u, { stand: zeit && zeit.von <= von && bis <= zeit.bis ? "fehlt" : "nicht-pruefbar" });
+    const abgedeckt = infrage.length > 0 && infrage.every((k) => {
+      const zeit = l.zeitraeume.get(k);
+      return zeit !== undefined && zeit.von <= von && bis <= zeit.bis;
+    });
+    const andere = abgedeckt && Array.from({ length: l.tage + 1 }, (_, d) => moegliche(u, d)).some((vs) => vs.length > 0);
+    ergebnis.set(u, { stand: !abgedeckt ? "nicht-pruefbar" : andere ? "mehrdeutig" : "fehlt" });
   }
   return ergebnis;
 }
