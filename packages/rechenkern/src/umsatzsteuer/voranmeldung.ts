@@ -1,5 +1,6 @@
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
+import { tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -77,6 +78,12 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   // Sonst hieße es hier, es sei nur die Jahreserklärung abzugeben.
   if (offen.length > 0 && (buchhaltung.firma.voranmeldung === "befreit" || buchhaltung.umsatzsteuerangaben?.sonderfall === "organschaft")) throw new SteuernFehler(offen);
   const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaengeAusBuchungen(buchhaltung));
+  const beginn = buchhaltung.firma.gruendung;
+  if (beginn !== null && zeitraum.bis < beginn) {
+    const text = `${zeitraum.bezeichnung} liegt vor dem Beginn der Tätigkeit am ${tagAlsText(beginn)}.`;
+    if (!ergebnis.nullmeldung) throw new SteuernFehler(`${text} Es gibt aber Buchungen dafür: ${[...new Set(ergebnis.positionen.flatMap((x) => x.buchungen))].map((id) => `„${id}“`).join(", ")}. Vorbereitungen zählen schon als Beginn. Bitte „gruendung“ oder das Datum prüfen.`);
+    ergebnis.abgabe = { noetig: false, grund: `${text} Dafür gibst du keine Voranmeldung ab, außer das Finanzamt fordert dazu auf.` };
+  }
   for (const b of buchhaltung.buchungen) {
     const privat = b.art === "anlage" ? summeWertabgaben(wertabgaben(buchhaltung.firma, b, buchhaltung.jahr).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis)) : 0;
     if (privat !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für die private Nutzung von „${b.text}“ (${b.id}). Behalte das Gerät jedes Jahr in der Datei, bis die Verteilung endet.`);

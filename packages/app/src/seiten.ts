@@ -80,6 +80,12 @@ function hinweis(d: Betrieb, text: string): Html {
   })}`;
 }
 
+/** Was Zeitraum oder Frist falsch machen kann, steht über den Zahlen. */
+export const klaerung = (d: Betrieb, danach: Html | null = null): Html | null => (d.klaeren.length === 0 ? null
+  : abschnitt("Bitte klären", html`<p class="warnung">Bis dahin können Zeitraum und Frist falsch sein.</p><div data-fremd>${punkte(d.klaeren.map((t) => hinweis(d, ohneVorsatz(t))))}</div>${danach}`, "angaben"));
+const ohneVorsatz = (text: string): string => text.replace(/^Bitte klären: /, "");
+export const ohneKlaeren = (d: Betrieb): Betrieb => ({ ...d, hinweise: d.hinweise.filter((t) => !d.klaeren.includes(t)) });
+
 /** Wie bei den Befehlen: erst die Hinweise zur ganzen Datei, dann die zum Ergebnis. */
 export function hinweise(d: Betrieb, zumErgebnis: readonly string[]): Html | null {
   const texte = [...new Set([...d.hinweise, ...zumErgebnis])];
@@ -133,8 +139,6 @@ export const titelblock = (titel: string | Html, unter: Html | string | null = n
 
 // ---------- Als Nächstes ----------
 
-const ohneVorsatz = (text: string): string => text.replace(/^Bitte klären: /, "");
-
 function aufgabentext(a: Aufgabe): string {
   if (a.art === "klaeren" && a.datei.art === "betrieb") return a.datei.klaeren.map(ohneVorsatz).join(" ");
   if (a.dringlichkeit === "pruefen" && a.zahlungCent === null) return "Eine Angabe fehlt. Was genau, steht auf der nächsten Seite.";
@@ -156,7 +160,7 @@ function aufgabentext(a: Aufgabe): string {
 }
 
 function aufgabenziel(a: Aufgabe): string {
-  if (a.art === "klaeren") return adresse("/offen", { datei: a.datei.pfad });
+  if (a.art === "klaeren") return `${adresse("/offen", { datei: a.datei.pfad })}#angaben`;
   if (a.datei.art === "betrieb" && a.zeitraum) return zeitraumadresse(a.datei, a.zeitraum);
   if (a.datei.art === "betrieb" && a.datei.euer) return adresse("/gewinn", { datei: a.datei.pfad });
   return adresse("/datei", { datei: a.datei.pfad });
@@ -294,7 +298,8 @@ const vorlaeufig = (d: Betrieb, heute: Tag): boolean => heute <= `${d.jahr}-12-3
 const ohneBeleg = (d: Betrieb): Buchung[] => d.buchhaltung.buchungen.filter((b) => d.belege.get(b.id)?.stand === "fehlt");
 const belegWeg = (d: Betrieb): Buchung[] => d.buchhaltung.buchungen.filter((b) => ["nicht-gefunden", "unbekannt"].includes(d.belege.get(b.id)?.stand ?? ""));
 
-const programmhinweise = (d: Betrieb): string[] => [...new Set([...d.hinweise, ...(d.euer?.hinweise ?? [])])];
+/** Ohne das, was schon unter „Bitte klären“ steht */
+const programmhinweise = (d: Betrieb): string[] => [...new Set([...d.hinweise, ...(d.euer?.hinweise ?? [])])].filter((t) => !d.klaeren.includes(t));
 
 /** Alles Offene mit dem Weg zur Stelle, an der es steht */
 function offeneListe(d: Betrieb): Html[] {
@@ -304,6 +309,7 @@ function offeneListe(d: Betrieb): Html[] {
   const zahl = (liste: readonly unknown[], anker: string, eins: string, viele: string): Html[] =>
     liste.length === 0 ? [] : [html`<a href="${adresse("/offen", { datei: d.pfad })}#${anker}">${liste.length === 1 ? `1 ${eins}` : `${liste.length} ${viele}`}</a>`];
   return [
+    ...zahl(d.klaeren, "angaben", "Angabe zur Umsatzsteuer klären", "Angaben zur Umsatzsteuer klären"),
     ...zahl(d.fragen, "fragen", "offene Frage", "offene Fragen"),
     ...zahl(d.offeneZahlungen, "zahlungen", "Rechnung ohne Zahlung", "Rechnungen ohne Zahlung"),
     ...zahl(ohneBeleg(d), "ohne-beleg", "Buchung ohne Beleg", "Buchungen ohne Beleg"),
@@ -313,7 +319,7 @@ function offeneListe(d: Betrieb): Html[] {
   ];
 }
 
-/** Was in den Buchungen dieses Zeitraums noch fehlt. Offene Fragen gelten für die ganze Datei. */
+/** Was in den Buchungen dieses Zeitraums noch fehlt. Offene Fragen und unklare Angaben gelten für die ganze Datei. */
 function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: Buchung[]; weg: Buchung[]; unbezahlt: Buchung[] } {
   const ids = new Set(z.voranmeldung?.positionen.flatMap((p) => p.buchungen));
   const ohne = ohneBeleg(d).filter((b) => ids.has(b.id));
@@ -321,7 +327,7 @@ function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: B
   // Das Programm nennt, was ohne Zahlungstag fehlt. Hier zählt nur, was bis zum Ende des Zeitraums berechnet wurde.
   const fehlt = new Set(z.voranmeldung?.hinweise.flatMap((t) => NICHT_ENTHALTEN.exec(t)?.[2]?.split(", ") ?? []));
   const unbezahlt = d.offeneZahlungen.filter((o) => fehlt.has(o.id) && o.rechnungsdatum <= z.zeitraum.bis).flatMap((o) => d.nachId.get(o.id) ?? []);
-  return { anzahl: ohne.length + weg.length + unbezahlt.length + d.fragen.length, ohne, weg, unbezahlt };
+  return { anzahl: ohne.length + weg.length + unbezahlt.length + d.fragen.length + d.klaeren.length, ohne, weg, unbezahlt };
 }
 
 function klaerliste(d: Betrieb, z: Zeitraumstand): Html {
@@ -330,6 +336,7 @@ function klaerliste(d: Betrieb, z: Zeitraumstand): Html {
   const offen = adresse("/offen", { datei: d.pfad });
   const namen = (liste: readonly Buchung[], anker: string): Html => html`${liste.slice(0, 5).map((b, i) => html`${i > 0 && ", "}<a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a>`)}${liste.length > 5 && html` und <a href="${offen}#${anker}">${liste.length - 5} weitere</a>`}`;
   return punkte([
+    ...(d.klaeren.length === 0 ? [] : [html`<a href="#angaben">${d.klaeren.length === 1 ? "1 Angabe" : `${d.klaeren.length} Angaben`}</a> zu Zeitraum und Frist, siehe oben`]),
     ...(unbezahlt.length === 0 ? [] : [html`Ohne Zahlungstag und deshalb nicht enthalten: ${namen(unbezahlt, "zahlungen")}. Schon bezahlt? Dann ändert sich das Ergebnis.`]),
     ...(ohne.length === 0 ? [] : [html`Kein Beleg genannt: ${namen(ohne, "ohne-beleg")}`]),
     ...(weg.length === 0 ? [] : [html`Beleg nicht im Ordner: ${namen(weg, "beleg-weg")}`]),
@@ -418,8 +425,8 @@ export function naheliegend(liste: readonly Zeitraumstand[]): Zeitraumstand | un
 export function umsatzsteuer(r: Rahmen, d: Betrieb, z: Zeitraumstand | undefined): Html {
   if (!z) {
     return geruest(r, "Umsatzsteuer", d, "/umsatzsteuer", html`${titelblock("Umsatzsteuer")}
-${abschnitt("Voranmeldung", befreit(d))}
-${hinweise(d, [])}`);
+${klaerung(d)}
+${abschnitt("Voranmeldung", befreit(d))}`);
   }
   const wahl = html`<nav class="wahl" aria-label="Zeitraum">${d.voranmeldungen.map((x) =>
     html`<a href="${zeitraumadresse(d, x.zeitraum.schluessel)}"${x === z && html` aria-current="page"`}>${x.zeitraum.bezeichnung.replace(` ${d.jahr}`, "")}</a>`)}</nav>`;
@@ -433,6 +440,7 @@ ${abschnitt("Was nicht stimmt", html`<div data-fremd>${punkte(z.fehler)}</div>`)
   const ergebnis = v.vorauszahlungCent;
   const { heute } = r.bestand;
   return geruest(r, titel, d, "/umsatzsteuer", html`${titelblock(titel, html`${STAND[z.stand]}${z.stand === "laeuft" || z.stand === "kommt" ? ". Die Zahlen sind vorläufig." : null}`)}${wahl}
+${klaerung(d)}
 ${abschnitt(ergebnis > 0 ? "Zu zahlen" : ergebnis < 0 ? "Erstattung" : "Ergebnis", html`<p class="gross">${geld(ergebnis, `${feld}.vorauszahlungCent`, alsText(Math.abs(ergebnis)))}</p>
 ${v.abgabe.noetig
     ? html`<p>Meldung${ergebnis > 0 && " und Zahlung"} bis ${wochentag(v.frist.faellig)}, ${datum(v.frist.faellig)}${z.stand === "zu-tun" && html` (${abstand(heute, v.frist.faellig)})`}.
@@ -449,7 +457,7 @@ ${abschnitt("Kennzahlen für ELSTER", html`<p><a href="${elsteradresse(d, z.zeit
 <dl class="summen"><div><dt>Umsatzsteuer</dt><dd>${geld(v.umsatzsteuerCent, `${feld}.umsatzsteuerCent`)}</dd></div>
 <div><dt>Abziehbare Vorsteuer</dt><dd>${geld(v.vorsteuerCent, `${feld}.vorsteuerCent`)}</dd></div></dl>
 <p>Kennzahl 83 muss in „Mein ELSTER“ genau gleich sein. Wenn nicht, sende nichts ab und such erst den Unterschied.</p>`)}
-${hinweise(d, v.hinweise)}
+${hinweise(ohneKlaeren(d), v.hinweise)}
 ${nichtEnthalten(v.nichtUnterstuetzt)}`);
 }
 
@@ -562,8 +570,9 @@ export function offenes(r: Rahmen, d: Betrieb): Html {
   const programm = programmhinweise(d);
   const datei = `${r.bestand.wurzel}/${d.pfad}`;
   const filter = (nur: string): string => adresse("/buchungen", { datei: d.pfad, nur });
-  const leer = d.fragen.length + zahlungen.length + kein.length + weg.length + d.ungebucht.length + programm.length === 0;
+  const leer = d.fragen.length + zahlungen.length + kein.length + weg.length + d.ungebucht.length + programm.length + d.klaeren.length === 0;
   return geruest(r, "Offen", d, "/offen", html`${titelblock("Offen", "Offene Fragen und fehlende Belege können die Zahlen noch ändern.")}
+${klaerung(d, auftrag(`Klär mit mir die Angaben zur Umsatzsteuer in „${datei}“. Rate nicht, frag mich. Das Programm meldet: ${d.klaeren.map(ohneVorsatz).join(" ")}`))}
 ${leer && abschnitt("Alles da", html`<p>In den Dateien ist nichts als offen erkennbar.</p>`)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", html`<ul class="zeilen">${d.fragen.map((f) => { const dazu = passendZurFrage(d, f.text); return html`<li><p data-fremd>${f.text}</p>${dazu.length > 0 && html`<p class="leise">Vielleicht gemeint: ${dazu.map((b, i) => html`${i > 0 && ", "}<a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a>`)}</p>`}</li>`; })}</ul>
 <p class="leise">Aus <span data-fremd>${[...new Set(d.fragen.map((f) => f.quelle))].join(", ")}</span></p>${auftrag(`Geh mit mir die offenen Punkte in „${d.fragen[0]?.quelle ?? ""}“ einzeln durch und trag meine Antworten in „${datei}“ ein.`)}`, "fragen")}
@@ -576,7 +585,7 @@ ${gekuerzt(weg, (teil) => buchungsliste(d, teil.map((b) => ({ id: b.id, rechts: 
 ${d.ungebucht.length > 0 && abschnitt("Dateien, die keine Buchung nennt", html`<p>Vielleicht ein Beleg, der noch nicht gebucht ist. Kontoauszüge, Tabellen und Bestätigungen aus ELSTER zählt die App nicht mit.</p>
 <ul class="zeilen">${d.ungebucht.slice(0, 100).map((p) => html`<li><a href="${belegadresse(p, d)}" data-fremd>${p}</a></li>`)}</ul>${d.ungebucht.length > 100 && html`<p>Und ${d.ungebucht.length - 100} weitere.</p>`}
 ${auftrag(`Im Ordner „${r.bestand.wurzel}“ liegen Dateien, die in „${datei}“ keine Buchung nennt: ${d.ungebucht.slice(0, 10).join(", ")}${d.ungebucht.length > 10 ? " und weitere" : ""}. Prüf mit mir, ob eine Buchung fehlt.`)}`, "ungebucht")}
-${hinweise(d, programm)}
+${hinweise(ohneKlaeren(d), programm)}
 ${abschnitt("Was hier nicht auffällt", html`<p>Den Kontoauszug und den Inhalt der Belege wertet die App nicht aus. Eine Zahlung ohne Beleg und ohne Buchung erscheint hier deshalb nicht. Das gleicht dein Agent mit dir ab.</p>`)}
 ${ordnerhinweise(r.bestand)}`);
 }

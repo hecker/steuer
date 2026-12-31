@@ -83,7 +83,6 @@ function entscheide(buchhaltung: Buchhaltung, wissen: Wissen, unklar: readonly s
     if (imJahr && !steuerfrei && (a?.erwarteteSteuer ?? null) === null) fehlt.push(`umsatzsteuerangaben: „erwarteteSteuer“ fehlt. Wie viel Umsatzsteuer nach Abzug der Vorsteuer erwartest du vom Beginn bis Dezember ${jahr}?`);
     if (!imJahr && (a?.steuerVorjahr ?? null) === null) fehlt.push(`umsatzsteuerangaben: „steuerVorjahr“ fehlt. Wie hoch war die Umsatzsteuer für ${jahr - 1} nach Abzug der Vorsteuer? Bei einem Überschuss mit Minus.`);
   }
-  if (beginn !== null && jahrVon(beginn) > jahr) fehlt.push(`firma: „gruendung“ liegt nach ${jahr}.`);
   if (fehlt.length > 0 || beginn === null) throw new SteuernFehler(fehlt);
 
   if (immerMonatlich) {
@@ -122,21 +121,21 @@ export function bestimmeVoranmeldungspflicht(buchhaltung: Buchhaltung): Voranmel
   const { jahr, firma, umsatzsteuerangaben: a } = buchhaltung;
   const wissen = ladeWissen("umsatzsteuer", jahr);
   const kopf = { art: "voranmeldungspflicht", jahr, firma: firma.name, nichtUnterstuetzt: FRISTEN_NICHT_UNTERSTUETZT } as const;
+  const pruefung = pruefeMeldeangaben(buchhaltung);
   if (firma.umsatzsteuer === "kleinunternehmer") {
+    if (a?.sonderfall === "organschaft") pruefeSonderfall(buchhaltung);
     return {
       ...kopf, rhythmus: "keine", rechenweg: [], befreiungMoeglich: false, fristen: [],
       grund: "Kleinunternehmer geben keine laufenden Voranmeldungen ab (§ 19 Abs. 1 Satz 2 UStG). Das gilt auch im Jahr der Gründung und im Jahr danach.",
-      hinweise: [`Ausnahme: Für Zeiträume, in denen du Steuer nach § 13b UStG (z. B. Software aus dem Ausland) oder für Waren aus dem EU-Ausland schuldest, meldest du doch (§ 18 Abs. 4a UStG). Meist je Quartal, je Monat nur, wenn diese Steuer im Vorjahr über ${alsText(wissen.wert("grenzeMonatlich"))} lag. Die Frist steht dann bei „ustva“.`],
+      hinweise: [...meldehinweise(pruefung), `Ausnahme: Für Zeiträume, in denen du Steuer nach § 13b UStG (z. B. Software aus dem Ausland) oder für Waren aus dem EU-Ausland schuldest, meldest du doch (§ 18 Abs. 4a UStG). Meist je Quartal, je Monat nur, wenn diese Steuer im Vorjahr über ${alsText(wissen.wert("grenzeMonatlich"))} lag. Die Frist steht dann bei „ustva“.`],
     };
   }
 
-  const pruefung = pruefeMeldeangaben(buchhaltung);
-  const unklar = [...pruefung.fehler, ...pruefung.unentscheidbar];
-  const { rhythmus, grund, rechenweg, steuer } = entscheide(buchhaltung, wissen, unklar);
+  const { rhythmus, grund, rechenweg, steuer } = entscheide(buchhaltung, wissen, [...pruefung.fehler, ...pruefung.unentscheidbar]);
   const beginn = firma.gruendung as Tag;
   const gruender = istGruender(beginn, jahr);
   const steuerfrei = a?.nurSteuerfreieUmsaetze === true;
-  const befreiungMoeglich = steuer !== null && steuer <= wissen.wert("grenzeBefreiung") && (!gruender || steuerfrei);
+  const befreiungMoeglich = steuer !== null && steuer <= wissen.wert("grenzeBefreiung") && (!gruender || (steuerfrei && steuer === 0));
   const fristen = zeitraeumeImJahr(jahr, rhythmus)
     .filter((z) => z.bis >= beginn)
     .map((zeitraum): Fristzeile => ({ zeitraum, ohneDauerfrist: abgabefrist(zeitraum.bis, false, wissen), mitDauerfrist: abgabefrist(zeitraum.bis, true, wissen) }));

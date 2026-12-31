@@ -1,12 +1,12 @@
 /** Jede Ergebnisseite muss jeden Hinweis zeigen, den der Befehl für dasselbe Ergebnis ausgibt. */
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { leseBuchhaltung, unterstuetzteJahre, voranmeldungszeitraeume } from "@steuern/rechenkern";
-import { starte, wurzel } from "./hilfe.ts";
+import { neuerOrdner, starte, wurzel } from "./hilfe.ts";
 
 const BEISPIELE = join(wurzel, "beispiel");
 const VORLAEUFIG = "Der Zeitraum ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
@@ -74,6 +74,18 @@ test("Ungeklärte Verteilung der Privatnutzung steht bei Voranmeldung und Gewinn
   for (const seite of ["/gewinn?datei=gemischt-2026.json", ...[1, 2, 3, 4].map((q) => `/umsatzsteuer?datei=gemischt-2026.json&zeitraum=2026-Q${q}`)]) {
     assert.ok(ausApp((await app.seite(seite)).text).some((h) => h.startsWith("[a01]: Ob sich die Privatnutzung") && h.includes("amtlich nicht ausdrücklich geregelt")), seite);
   }
+});
+
+test("„Bitte klären“ steht über Betrag und Kennzahlen und nicht noch einmal bei den Hinweisen", async (t) => {
+  const ordner = neuerOrdner();
+  // Beginn am 01.10.2026 und trotzdem „quartal“: 2027 gilt der Monat.
+  const firma = { name: "Test (erfunden)", rechtsform: "einzelunternehmen", umsatzsteuer: "ist", voranmeldung: "quartal", gruendung: "2026-10-01" };
+  const buchungen = [{ id: "e1", art: "einnahme", text: "Test", steuerfall: "regel-19", netto: "100,00", steuer: "19,00", rechnungsdatum: "2027-01-05", leistungsdatum: "2027-01-05", zahlungsdatum: "2027-01-05" }];
+  writeFileSync(join(ordner, "b.json"), JSON.stringify({ format: "steuern-buchungen/1", jahr: 2027, firma, buchungen }));
+  const { text } = await (await starte(t, ordner, "2027-04-02")).seite("/umsatzsteuer?datei=b.json&zeitraum=2027-Q1");
+  const [klaeren, betrag, kennzahlen] = ["<h2>Bitte klären</h2>", "<h2>Zu zahlen</h2>", "<h2>Kennzahlen für ELSTER</h2>"].map((h) => text.indexOf(h));
+  assert.ok(klaeren !== undefined && betrag !== undefined && kennzahlen !== undefined && klaeren > 0 && klaeren < betrag && betrag < kennzahlen, String([klaeren, betrag, kennzahlen]));
+  assert.equal(text.split("2027 meldest du jeden Monat, nicht je Quartal").length, 2);
 });
 
 test("Laufender Zeitraum heißt vorläufig, ein vergangener nicht", async (t) => {

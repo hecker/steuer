@@ -36,5 +36,6 @@ Davon ausgenommen sind Kleinunternehmer und Firmen, die nur steuerfreie Umsätze
 Steuerjahr 2027, geprüft am 31.12.2026.
 
 - [§ 18 UStG](https://www.gesetze-im-internet.de/ustg_1980/__18.html): Abs. 2 Satz 2; Abs. 2 Satz 3; Abs. 2. Geprüft am 31.12.2026. Geprüft wurde die am Prüfdatum geltende Fassung. Änderungen zum 01.01.2027 (BGBl. 2026 I Nr. 408, 412 und 432) sind geprüft, die verwendeten Werte bleiben gleich.
+- [Umsatzsteuer-Anwendungserlass, Stand 13.11.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile): Abschnitte 18.6 und 18.7. Geprüft am 31.12.2026.
 
 Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen](README.md) · [Mit KI-Agent selbst vorbereiten](../../README.md)

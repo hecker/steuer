@@ -28,17 +28,52 @@ test("Nur steuerfreie Umsätze: Einnahme mit Umsatzsteuer oder abgezogene Vorste
   assert.equal(bestimmeVoranmeldungspflicht(ohne.buchhaltung).rhythmus, "quartal");
 });
 
-test("Nur steuerfreie Umsätze, aber Steuer angegeben: fristen bricht ab, sonst Rückfrage", () => {
+test("Nur steuerfreie Umsätze, aber Steuer angegeben: Abbruch nur, wenn der Zeitraum davon abhängt", () => {
+  const imJahr = { ...IST, gruendung: "2027-01-05" };
   for (const [firma, angaben, betrag] of [
-    [{ ...NEU, gruendung: "2027-01-05" }, { nurSteuerfreieUmsaetze: true, erwarteteSteuer: "12000,00" }, "12.000,00 €"],
+    [imJahr, { nurSteuerfreieUmsaetze: true, erwarteteSteuer: "9000,00" }, "9.000,00 €"],
     [NEU, { ...FREI, steuerVorjahr: "500,00" }, "500,00 €"],
+    // 2.250 ÷ 3 × 12 = 9.000 €, nicht darüber
+    [NEU, { ...FREI, steuerVorjahr: "2250,00" }, "2.250,00 €"],
+    [NEU, { ...FREI, steuerVorjahr: "-500,00" }, "-500,00 €"],
     [NEU, { ...FREI, voranmeldungenVorjahr: { "2026-Q4": "300,00" } }, "300,00 €"],
+    [NEU, { ...FREI, voranmeldungenVorjahr: { "2026-11": "5000,00" } }, "5.000,00 €"],
+    // Summe 0, die einzelnen Beträge nicht
+    [NEU, { ...FREI, voranmeldungenVorjahr: { "2026-10": "300,00", "2026-11": "-300,00", "2026-12": "0,00" } }, "300,00 €"],
+    [NEU, { ...FREI, sondervorauszahlungVorjahr: "500,00" }, "500,00 €"],
   ] as [Felder, Felder, string][]) {
     const { klaeren, hinweise } = lies(firma, angaben);
     assert.ok(klaeren.some((k) => k.startsWith("Bitte klären: ") && k.includes(betrag)), betrag);
     assert.ok(hinweise.includes(klaeren[0] ?? ""), betrag);
-    bricht(() => fristen(firma, angaben), /Ohne steuerpflichtige Umsätze und Vorsteuer müssten es 0,00 € sein/);
+    bricht(() => fristen(firma, angaben), /„nurSteuerfreieUmsaetze“ steht auf true, aber/);
+    bricht(() => svz(firma, angaben), /„nurSteuerfreieUmsaetze“ steht auf true, aber/);
   }
+  // Über 9.000 € gilt der Monat so oder so. 3.000 ÷ 3 × 12 = 12.000 €.
+  for (const [firma, angaben] of [
+    [imJahr, { nurSteuerfreieUmsaetze: true, erwarteteSteuer: "12000,00" }],
+    [NEU, { ...FREI, steuerVorjahr: "3000,00" }],
+  ] as [Felder, Felder][]) {
+    const pflicht = fristen(firma, angaben);
+    assert.equal(pflicht.rhythmus, "monat");
+    assert.match(pflicht.hinweise.join(), /Bitte klären: [^]*Jeden Monat meldest du in beiden Fällen/);
+  }
+});
+
+test("Nur steuerfreie Umsätze mit § 13b-Steuer: Die wahre Antwort bricht nicht ab, wenn nichts davon abhängt", () => {
+  // Gründer 2026: 50 ÷ 3 × 12 = 200 €. Die Meldung je Monat für Gründer ist bis 2026 ausgesetzt.
+  const gruenderin = { ...IST, gruendung: "2025-10-01" };
+  const angaben = { ...FREI, steuerVorjahr: "50,00" };
+  const { buchhaltung, klaeren } = lies(gruenderin, angaben, [einnahme("steuerfrei-ohne-vorsteuer", "2026-01-15", { netto: "1000,00" })], 2026);
+  assert.deepEqual(klaeren, []);
+  const pflicht = bestimmeVoranmeldungspflicht(buchhaltung);
+  assert.equal(pflicht.rhythmus, "quartal");
+  assert.match(pflicht.rechenweg.join(), /200,00 €/);
+  // Bestehender Betrieb 2027
+  const alt = lies(ALT, { ...FREI, steuerVorjahr: "500,00" }, [heilbehandlung, ausgabe("13b-eu-19", "2027-01-15", { netto: "100,00", vorsteuerabzug: false })]);
+  assert.deepEqual(alt.klaeren, []);
+  assert.doesNotMatch(alt.hinweise.join(), /Gründer/);
+  assert.equal(bestimmeVoranmeldungspflicht(alt.buchhaltung).rhythmus, "quartal");
+  assert.equal(berechneSondervorauszahlung(alt.buchhaltung).noetig, false);
 });
 
 test("Nur steuerfreie Umsätze mit § 13b-Steuer: offen statt still", () => {
@@ -79,6 +114,50 @@ test("Steuer des Vorjahres und Voranmeldungen widersprechen sich", () => {
   assert.match(lies(ALT, { steuerVorjahr: "8400,00", voranmeldungenVorjahr: jeMonat("700,00"), sondervorauszahlungVorjahr: "1000,00" }).klaeren.join(), /9\.400,00 €/);
   // Fehlt „steuerVorjahr“, zählt die Summe: 4 × 3.000 = 12.000 €.
   assert.match(lies(ALT, { voranmeldungenVorjahr: jeQuartal("3000,00") }).klaeren.join(), /12\.000,00 €[^]*je Monat, nicht je Quartal/);
+});
+
+test("Voranmeldungen des Vorjahres: Fehlende Monate und Monate vor dem Beginn werden immer genannt", () => {
+  // Neun der zwölf Monate liegen vor dem 01.10.2026.
+  const frueher = { nurSteuerfreieUmsaetze: false, voranmeldungenVorjahr: jeMonat("100,00") };
+  const muster = /Bitte klären: Diese Voranmeldungen 2026 liegen vor dem Beginn der Tätigkeit am 01\.10\.2026: 2026-01, [^]*2026-09\. /;
+  assert.match(lies({ ...NEU, voranmeldung: "monat" }, frueher).klaeren.join(), muster);
+  assert.match(fristen({ ...NEU, voranmeldung: "monat" }, frueher).hinweise.join(), muster);
+  // 11 × 1.200 = 13.200 €: andere Stufe als 3.000 €, also Rückfrage. 11 × 250 = 2.750 €: gleiche Stufe, nur Hinweis.
+  const ohneJuli = (betrag: string): Felder => { const { "2026-07": _, ...rest } = jeMonat(betrag); return rest; };
+  assert.match(lies(ALT, { steuerVorjahr: "3000,00", voranmeldungenVorjahr: ohneJuli("1200,00") }).klaeren.join(), /fehlen: 2026-07\. [^]*13\.200,00 €/);
+  const klein = lies(ALT, { steuerVorjahr: "3000,00", voranmeldungenVorjahr: ohneJuli("250,00") });
+  assert.deepEqual(klein.klaeren, []);
+  assert.match(klein.hinweise.join(), /fehlen: 2026-07\. [^]*2\.750,00 €/);
+});
+
+test("Fehlt Kennzahl 39, fragt das Programm danach statt nach dem Zeitraum", () => {
+  // 11 × 700 + 800 = 8.500. + 1.000 = 9.500 €
+  const angaben = { steuerVorjahr: "9500,00", voranmeldungenVorjahr: { ...jeMonat("700,00"), "2026-12": "800,00" } };
+  const firma = { ...ALT, voranmeldung: "monat" };
+  const text = lies(firma, angaben).hinweise.join();
+  assert.match(text, /„sondervorauszahlungVorjahr“ fehlt[^]*Kennzahl 39[^]*8\.500,00 €, „steuerVorjahr“ ist 9\.500,00 €/);
+  assert.doesNotMatch(text, /Davon hängt ab/);
+  assert.deepEqual(lies(firma, { ...angaben, sondervorauszahlungVorjahr: "1000,00" }).hinweise, []);
+});
+
+test("Kleinunternehmer mit Organschaft: überall Rückfrage oder Abbruch", () => {
+  const { buchhaltung, klaeren } = lies(KLEIN, { sonderfall: "organschaft" });
+  assert.match(klaeren.join(), /organschaft/);
+  bricht(() => berechneVoranmeldung(buchhaltung, "2027-Q1"), /organschaft/);
+  bricht(() => bestimmeVoranmeldungspflicht(buchhaltung), /organschaft/);
+});
+
+test("Beginn nach dem Jahr: Schon das Einlesen bricht ab", () => {
+  bricht(() => lies({ ...IST, voranmeldung: "monat", gruendung: "2028-02-01" }, null), /„gruendung“ \(01\.02\.2028\) liegt nach 2027/);
+});
+
+test("Voranmeldung vor dem Beginn: keine Nullmeldung, mit Buchungen Abbruch", () => {
+  const firma = { ...IST, voranmeldung: "monat", gruendung: "2026-06-01" };
+  const lauf = (zeitraum: string, buchungen: Felder[] = []) => berechneVoranmeldung(lies(firma, null, buchungen, 2026).buchhaltung, zeitraum);
+  assert.deepEqual(lauf("2026-01").abgabe, { noetig: false, grund: "Januar 2026 liegt vor dem Beginn der Tätigkeit am 01.06.2026. Dafür gibst du keine Voranmeldung ab, außer das Finanzamt fordert dazu auf." });
+  assert.equal(lauf("2026-05").abgabe.noetig, false);
+  assert.equal(lauf("2026-06").abgabe.noetig, true);
+  bricht(() => lauf("2026-01", [einnahme("regel-19", "2026-01-15", { netto: "100,00", steuer: "19,00" })]), /liegt vor dem Beginn[^]*„b1“/);
 });
 
 test("Sondervorauszahlung sagt, wenn nach den Angaben das Quartal gilt", () => {

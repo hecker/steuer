@@ -88,11 +88,10 @@ export function berechneSondervorauszahlung(buchhaltung: Buchhaltung): Sondervor
   }
 
   const pruefung = pruefeMeldeangaben(buchhaltung);
-  const fehlt = [...pruefeSonderfall(buchhaltung), ...pruefung.fehler, ...pruefung.unentscheidbar];
+  const fehlt = [...pruefeSonderfall(buchhaltung), ...pruefung.fehler];
   if (fehlt.length > 0) throw new SteuernFehler(fehlt);
   const beginn = firma.gruendung;
   if (beginn === null) throw new SteuernFehler("firma: „gruendung“ fehlt. Wann hast du mit der Tätigkeit angefangen? Davon hängt ab, wie die Sondervorauszahlung gerechnet wird.");
-  if (jahrVon(beginn) > jahr) throw new SteuernFehler(`firma: „gruendung“ liegt nach ${jahr}.`);
   const imJahr = jahrVon(beginn) === jahr;
   const hinweise = meldehinweise(pruefung);
   if (pruefung.monatStattQuartal) hinweise.push(...alsKlaeren(["Bei Meldung je Quartal gibt es keine Sondervorauszahlung (§ 47 Abs. 1 UStDV). Der gerechnete Betrag gilt nur, wenn du wirklich jeden Monat melden musst oder das wirksam gewählt hast."]));
