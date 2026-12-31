@@ -1,0 +1,11 @@
+---
+import { datum } from '../lib/fristen'
+
+interface Props {
+  tage: readonly string[]
+}
+
+const { tage } = Astro.props
+---
+
+{tage.map((tag, i) => (<><time datetime={tag}>{datum(tag)}</time>{i < tage.length - 1 && ', '}</>))}
