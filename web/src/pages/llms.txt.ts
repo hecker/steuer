@@ -16,7 +16,7 @@ export async function GET() {
     '',
     '## Mit einem KI-Agenten einrichten',
     '',
-    'Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Auftrag gibt ihm der Nutzer:',
+    'Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Prompt gibt ihm der Nutzer:',
     '',
     '```text',
     auftrag.trim(),

@@ -143,7 +143,7 @@ function auftrag(wurzel: string): string {
   const text = readFileSync(join(wurzel, "web/src/lib/auftrag.txt"), "utf8").replaceAll("\r\n", "\n").trim();
   const links = agenten.flatMap((a) => a.web ? [`[${a.name}](${a.web(text)})`] : []).join(" oder ");
   const uebrige = agenten.filter((a) => !a.web).map((a) => a.name).join(", ");
-  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Auftrag öffnen: ${links}. Links für ${uebrige} stehen auf [steuern.dev](https://steuern.dev/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Auftrag immer selbst.`;
+  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [steuern.dev](https://steuern.dev/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
 }
 
 function readme(wurzel: string): string {
@@ -194,7 +194,7 @@ Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. We
 
 ## Mit einem KI-Agenten einrichten
 
-Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Auftrag gibt ihm der Nutzer:
+Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Prompt gibt ihm der Nutzer:
 
 ${auftrag(wurzel)}
 

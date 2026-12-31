@@ -238,25 +238,28 @@ section {
 .auftrag {
   display: grid;
   gap: 1rem;
-  margin-block: 0.5rem;
 }
 
 .agenten {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.75rem;
 }
 
 .agenten a {
-  display: flex;
-  gap: 0.85rem;
-  align-items: center;
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  justify-items: center;
   height: 100%;
-  padding: 0.95rem 1rem;
+  padding: 1.35rem 0.25rem 1.1rem;
   border: 1.5px solid var(--linie);
-  border-radius: 1rem;
+  border-radius: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
   text-decoration: none;
-  transition: transform 0.15s;
 }
 
 .agenten a:hover,
@@ -266,33 +269,45 @@ section {
   color: inherit;
 }
 
-.agenten a:active {
-  transform: scale(0.98);
+.logo {
+  --logo: var(--hell);
+
+  display: block;
+  width: 3rem;
+  aspect-ratio: 1;
+  fill: var(--logo);
 }
 
-.agenten svg {
-  flex: none;
-  width: 2rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+@media (prefers-color-scheme: dark) {
+  .logo {
+    --logo: var(--dunkel);
+  }
 }
 
-.agenten .innen {
-  transition: opacity 0.15s;
+.agenten .logo {
+  transition: transform 0.2s ease-out;
+}
+
+.agenten a:hover .logo {
+  transform: translateY(-2px);
+}
+
+.agenten a:active .logo {
+  transform: scale(0.94);
 }
 
 .agenten .haken {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 1.25rem;
+  fill: none;
   stroke: var(--akzent);
   stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  opacity: 0;
-}
-
-.agenten [data-fertig] .innen {
   opacity: 0;
 }
 
@@ -300,20 +315,6 @@ section {
   opacity: 1;
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.3s ease-out;
-}
-
-.agenten strong,
-.agenten small {
-  display: block;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.agenten small {
-  color: var(--leise);
-  font-size: 0.875rem;
-  font-weight: 400;
 }
 
 .knoepfe {
@@ -349,9 +350,35 @@ section {
 }
 
 .auftrag summary {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
   width: fit-content;
+  min-height: 2.75rem;
+  padding-right: 0.25rem;
   color: var(--leise);
   cursor: pointer;
+  list-style: none;
+}
+
+.auftrag summary::-webkit-details-marker {
+  display: none;
+}
+
+.auftrag summary::after {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: -0.25rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  content: '';
+  transform: rotate(45deg);
+  transition: transform 0.2s ease-out;
+}
+
+.auftrag [open] summary::after {
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
 }
 
 .auftrag summary:hover {
@@ -367,18 +394,46 @@ section {
   overflow-wrap: anywhere;
 }
 
+.reihe {
+  flex-wrap: wrap;
+  row-gap: 1rem;
+  justify-content: center;
+  margin-block: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.reihe li {
+  width: 20%;
+}
+
+.reihe .logo {
+  width: 2.25rem;
+  margin: 0 auto 0.4rem;
+}
+
 .handy,
 .auftrag .senden {
   display: none;
 }
 
-/* Am Handy führen die Links ins Leere: Dort laufen diese Agenten nicht. */
+/* Am Handy führen die Links ins Leere: Dort laufen diese Agenten nicht. Zu sehen ist nur, womit es geht. */
 @media (hover: none) and (pointer: coarse) {
+  .kopf a,
+  .fuss > a {
+    padding-block: 0.7rem;
+  }
+
+  .reihe.handy {
+    display: flex;
+  }
+
   .auftrag .rechner {
     display: none;
   }
 
-  .handy,
+  p.handy,
   .auftrag .senden:not([hidden]) {
     display: block;
   }
@@ -394,7 +449,8 @@ section {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auftrag * {
+  .auftrag *,
+  .auftrag summary::after {
     transition: none !important;
   }
 }
@@ -566,11 +622,31 @@ address {
   }
 }
 
-@media (max-width: 22rem) {
+@media (max-width: 23rem) {
   .kopf,
   .kopf nav {
     column-gap: 0.7rem;
     font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 21rem) {
+  .reihe li {
+    width: 33%;
+  }
+}
+
+@media (max-width: 30rem) {
+  .agenten {
+    gap: 0.5rem;
+  }
+
+  .agenten a {
+    font-size: 0.8125rem;
+  }
+
+  .agenten .logo {
+    width: 2.5rem;
   }
 }
 

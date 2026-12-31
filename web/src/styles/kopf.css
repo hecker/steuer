@@ -25,6 +25,25 @@ body {
   max-width: 28rem;
 }
 
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  order: 1;
+  padding-block: 0.25rem;
+  text-decoration: none;
+}
+
+.start span {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.start .logo {
+  width: 1.5rem;
+}
+
 .figur {
   position: relative;
   user-select: none;
@@ -129,7 +148,7 @@ body {
 /* quer gehaltenes Handy: Text links, Figur rechts */
 @media (min-width: 40rem) and (max-height: 34rem) {
   .auftakt {
-    grid-template: 1fr auto auto 1fr / 1fr 18.5rem;
+    grid-template: 1fr auto auto auto 1fr / 1fr 18.5rem;
     column-gap: 2rem;
   }
 
@@ -139,6 +158,10 @@ body {
 
   .auftakt p {
     grid-row: 3;
+  }
+
+  .start {
+    grid-row: 4;
   }
 
   .allein {
@@ -168,6 +191,10 @@ body {
   .auftakt p {
     order: 0;
     max-width: 38rem;
+  }
+
+  .start {
+    order: 0;
   }
 
   .allein {
@@ -205,5 +232,12 @@ body {
     left: calc(50% + (var(--ab) - 97 * var(--mm)) * var(--e));
     width: calc(94 * var(--mm) * var(--e));
     height: calc(90 * var(--mm) * var(--e));
+  }
+}
+
+/* Am Handy steht die Reihe gleich darunter im Abschnitt. */
+@media (hover: none) and (pointer: coarse) {
+  .start {
+    display: none;
   }
 }
