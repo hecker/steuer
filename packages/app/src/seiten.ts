@@ -5,6 +5,7 @@ import {
 import { type Stand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { type Aufgabe, aufgaben } from "./aufgaben.ts";
 import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt } from "./daten.ts";
+import { tageVon } from "./filter.ts";
 import { type Html, html } from "./html.ts";
 import { STAND } from "./worte.ts";
 
@@ -85,7 +86,7 @@ export function hinweise(d: Betrieb, zumErgebnis: readonly string[]): Html | nul
   return texte.length === 0 ? null : abschnitt("Hinweise", html`<div data-fremd>${punkte(texte.map((t) => hinweis(d, t)))}</div>`, "hinweise");
 }
 
-export const belegadresse = (pfad: string): string => adresse("/beleg", { pfad });
+export const belegadresse = (pfad: string, d: Datei | null = null): string => adresse("/beleg", d ? { pfad, datei: d.pfad } : { pfad });
 export const buchungsadresse = (d: Betrieb, id: string): string => adresse("/buchung", { datei: d.pfad, id });
 export const zeitraumadresse = (d: Betrieb, zeitraum: string): string => adresse("/umsatzsteuer", { datei: d.pfad, zeitraum });
 
@@ -238,11 +239,12 @@ const firmaJahr = (d: Datei): string => (d.art === "kaputt" ? d.pfad : `${d.firm
 const doppelt = (alle: readonly Datei[], d: Datei): boolean => d.art !== "kaputt" && alle.some((x) => x !== d && x.art === d.art && firmaJahr(x) === firmaJahr(d));
 const dateiname = (alle: readonly Datei[], d: Datei): string => (doppelt(alle, d) ? `${firmaJahr(d)} (${d.pfad})` : firmaJahr(d));
 
-function ordnerhinweise({ inhalt, andere, dateien, heute }: Bestand): Html | null {
+function ordnerhinweise({ inhalt, andere, dateien, heute, ungebucht }: Bestand): Html | null {
   const mehrfach = dateien.filter((d) => doppelt(dateien, d));
   const jahr = Number(heute.slice(0, 4));
   const jahre = dateien.map((d) => (d.art === "kaputt" ? (d.jahrFehlt ?? jahr) : d.jahr));
-  const texte = [
+  const texte: (string | Html)[] = [
+    ...(ungebucht.length === 0 || dateien.length === 0 ? [] : [html`Diese Dateien nennt keine Buchung. Vielleicht ist ein Beleg noch nicht gebucht: ${ungebucht.slice(0, 10).map((p, i) => html`${i > 0 && ", "}<a href="${belegadresse(p)}">${p}</a>`)}${ungebucht.length > 10 && ` und ${ungebucht.length - 10} weitere`}.`]),
     ...(mehrfach.length === 0 ? [] : [`Für dieselbe Firma und dasselbe Jahr gibt es mehrere Dateien: ${mehrfach.map((d) => d.pfad).join(", ")}. Ist eine davon eine Kopie, nimm sie aus dem Ordner.`]),
     ...(jahre.length === 0 || jahre.some((j) => j >= jahr) ? [] : [`Für ${jahr} liegt noch keine Datei im Ordner. Fristen für ${jahr} fehlen deshalb.`]),
     ...(inhalt.vollstaendig ? [] : ["Der Ordner ist sehr groß oder tief verschachtelt. Die App hat nicht alles durchsucht. Wähle besser nur den Ordner mit deinen Steuern."]),
@@ -306,19 +308,23 @@ function offeneListe(d: Betrieb): Html[] {
 }
 
 /** Was in den Buchungen dieses Zeitraums noch fehlt. Offene Fragen gelten für die ganze Datei. */
-function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: Buchung[]; weg: Buchung[] } {
+function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: Buchung[]; weg: Buchung[]; unbezahlt: Buchung[] } {
   const ids = new Set(z.voranmeldung?.positionen.flatMap((p) => p.buchungen));
   const ohne = ohneBeleg(d).filter((b) => ids.has(b.id));
   const weg = belegWeg(d).filter((b) => ids.has(b.id));
-  return { anzahl: ohne.length + weg.length + d.fragen.length, ohne, weg };
+  // Das Programm nennt, was ohne Zahlungstag fehlt. Hier zählt nur, was bis zum Ende des Zeitraums berechnet wurde.
+  const fehlt = new Set(z.voranmeldung?.hinweise.flatMap((t) => NICHT_ENTHALTEN.exec(t)?.[2]?.split(", ") ?? []));
+  const unbezahlt = d.offeneZahlungen.filter((o) => fehlt.has(o.id) && o.rechnungsdatum <= z.zeitraum.bis).flatMap((o) => d.nachId.get(o.id) ?? []);
+  return { anzahl: ohne.length + weg.length + unbezahlt.length + d.fragen.length, ohne, weg, unbezahlt };
 }
 
 function klaerliste(d: Betrieb, z: Zeitraumstand): Html {
-  const { anzahl, ohne, weg } = vorDemAbsenden(d, z);
+  const { anzahl, ohne, weg, unbezahlt } = vorDemAbsenden(d, z);
   if (anzahl === 0) return html`<p>Zu diesem Zeitraum ist in den Dateien nichts als offen erkennbar.</p>`;
   const offen = adresse("/offen", { datei: d.pfad });
   const namen = (liste: readonly Buchung[], anker: string): Html => html`${liste.slice(0, 5).map((b, i) => html`${i > 0 && ", "}<a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a>`)}${liste.length > 5 && html` und <a href="${offen}#${anker}">${liste.length - 5} weitere</a>`}`;
   return punkte([
+    ...(unbezahlt.length === 0 ? [] : [html`Ohne Zahlungstag und deshalb nicht enthalten: ${namen(unbezahlt, "zahlungen")}. Schon bezahlt? Dann ändert sich das Ergebnis.`]),
     ...(ohne.length === 0 ? [] : [html`Kein Beleg genannt: ${namen(ohne, "ohne-beleg")}`]),
     ...(weg.length === 0 ? [] : [html`Beleg nicht im Ordner: ${namen(weg, "beleg-weg")}`]),
     ...(d.fragen.length === 0 ? [] : [html`<a href="${offen}#fragen">${d.fragen.length === 1 ? "1 offene Frage" : `${d.fragen.length} offene Fragen`}</a> zum ganzen Jahr`]),
@@ -465,6 +471,7 @@ ${rest && html`<tr><th scope="row">Ohne Monat<span class="klein">Abschreibung, P
 function jahresvergleich(r: Rahmen, d: Betrieb): Html | null {
   const vorjahre = r.bestand.dateien.filter((x) => x.art === "betrieb" && x.firma === d.firma && x.jahr === d.jahr - 1);
   const [v] = vorjahre;
+  if (vorjahre.length > 1) return abschnitt("Vergleich mit dem Vorjahr", html`<p>Für ${d.jahr - 1} gibt es mehrere Dateien dieser Firma. Welche gilt, weiß die App nicht.</p>`);
   if (vorjahre.length !== 1 || v?.art !== "betrieb" || !v.euer || !v.verlauf || !d.euer || !d.verlauf) return null;
   const { heute } = r.bestand;
   const zeile = (name: string, vorher: Cent, jetzt: Cent, feld: string, text = alsText): Html =>
@@ -524,11 +531,15 @@ function buchungsliste(d: Betrieb, liste: readonly { id: string; rechts: Html }[
 /** Buchungen, deren Text wörtlich in der Frage steht. Bei vielen gleichnamigen entscheidet das Datum, sonst nennt die App keine. */
 function passendZurFrage(d: Betrieb, frage: string): Buchung[] {
   const klein = frage.toLowerCase();
-  const treffer = d.buchhaltung.buchungen.filter((b) => b.text.length >= 5 && klein.includes(b.text.toLowerCase()));
-  const amTag = treffer.filter((b) => ["rechnungsdatum", "leistungsdatum", "zahlungsdatum"].some((f) => {
-    const t = (b as unknown as Record<string, unknown>)[f];
-    return typeof t === "string" && frage.includes(tagAlsText(t));
-  }));
+  // Nur ganze Wörter: „Vermieter“ meint nicht die Buchung „Miete“.
+  const nennt = (text: string): boolean => {
+    for (let i = klein.indexOf(text); i >= 0; i = klein.indexOf(text, i + 1)) {
+      if (!/[\p{L}\p{N}]$/u.test(klein.slice(0, i)) && !/^[\p{L}\p{N}]/u.test(klein.slice(i + text.length))) return true;
+    }
+    return false;
+  };
+  const treffer = d.buchhaltung.buchungen.filter((b) => b.text.length >= 5 && nennt(b.text.toLowerCase()));
+  const amTag = treffer.filter((b) => tageVon(b).some((t) => frage.includes(t)));
   const liste = amTag.length > 0 ? amTag : treffer;
   return liste.length <= 3 ? liste : [];
 }
@@ -551,8 +562,8 @@ ${kein.length > 0 && abschnitt("Kein Beleg genannt", html`<p>Leg den Beleg in de
 ${gekuerzt(kein, (teil) => buchungsliste(d, teil.map((b) => ({ id: b.id, rechts: wann(b) }))), filter("ohne-beleg"))}`, "ohne-beleg")}
 ${weg.length > 0 && abschnitt("Beleg nicht im Ordner gefunden", html`<p>Die Buchung nennt eine Datei, die hier nicht liegt. Leg sie in den Ordner oder lass den Namen berichtigen.</p>
 ${gekuerzt(weg, (teil) => buchungsliste(d, teil.map((b) => ({ id: b.id, rechts: html`<span data-fremd>${b.beleg}</span>` }))), filter("beleg-weg"))}`, "beleg-weg")}
-${d.ungebucht.length > 0 && abschnitt("Dateien, die keine Buchung nennt", html`<p>Vielleicht ein Beleg, der noch nicht gebucht ist. Kontoauszüge und Tabellen zählt die App nicht mit.</p>
-<ul class="zeilen">${d.ungebucht.slice(0, 100).map((p) => html`<li><a href="${belegadresse(p)}" data-fremd>${p}</a></li>`)}</ul>${d.ungebucht.length > 100 && html`<p>Und ${d.ungebucht.length - 100} weitere.</p>`}
+${d.ungebucht.length > 0 && abschnitt("Dateien, die keine Buchung nennt", html`<p>Vielleicht ein Beleg, der noch nicht gebucht ist. Kontoauszüge, Tabellen und Bestätigungen aus ELSTER zählt die App nicht mit.</p>
+<ul class="zeilen">${d.ungebucht.slice(0, 100).map((p) => html`<li><a href="${belegadresse(p, d)}" data-fremd>${p}</a></li>`)}</ul>${d.ungebucht.length > 100 && html`<p>Und ${d.ungebucht.length - 100} weitere.</p>`}
 ${auftrag(`Im Ordner „${r.bestand.wurzel}“ liegen Dateien, die in „${datei}“ keine Buchung nennt: ${d.ungebucht.slice(0, 10).join(", ")}${d.ungebucht.length > 10 ? " und weitere" : ""}. Prüf mit mir, ob eine Buchung fehlt.`)}`, "ungebucht")}
 ${hinweise(d, programm)}
 ${abschnitt("Was hier nicht auffällt", html`<p>Den Kontoauszug und den Inhalt der Belege wertet die App nicht aus. Eine Zahlung ohne Beleg und ohne Buchung erscheint hier deshalb nicht. Das gleicht dein Agent mit dir ab.</p>`)}
@@ -610,6 +621,6 @@ ${abschnitt("Deine Daten", html`<p>Die App läuft nur auf diesem Rechner und ruf
 }
 
 export function meldung(r: Rahmen | null, titel: string, text: string): Html {
-  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], wurzel: "", andere: [], fragenOhneDatei: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
+  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], wurzel: "", andere: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
   return geruest(r ?? leer, titel, null, null, titelblock(titel, text));
 }

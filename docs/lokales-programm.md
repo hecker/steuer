@@ -74,8 +74,8 @@ Ein Beleg kommt oft von Fremden, z. B. per E-Mail. Er wird deshalb behandelt wie
 
 - **Auswahl:** Der Browser nennt einen Namen, geöffnet wird nur ein gleicher Pfad aus der eigenen Suche im Ordner. Links und versteckte Dateien stehen nicht darin. Beim Öffnen wird noch einmal geprüft, ob ein Link dazwischenliegt.
 - **Kopfzeilen:** Bild und PDF kommen mit eigener, engerer Content Security Policy (`default-src 'none'; sandbox`), festem Typ und `nosniff`.
-- **Skripte in PDFs:** Die Betrachter von Chromium und Firefox führen sie trotz dieser Kopfzeilen aus, das ist ausprobiert. Deshalb sucht die App vorher selbst nach Skripten, Startbefehlen, Formularen zum Senden und Adressen, die sich von selbst öffnen, auch in gepackten Teilen. Findet sie etwas, kann sie einen Teil nicht sicher lesen oder ist das PDF verschlüsselt, zeigt sie es nicht.
-- **Was bleibt:** Links in einem PDF gehen, aber erst nach einem Klick. Eine Sicherheitslücke im Betrachter selbst oder im Bilddecoder des Browsers kann die App nicht verhindern. Hier hilft ein aktueller Browser.
+- **Skripte in PDFs:** Die Betrachter von Chromium und Firefox führen sie trotz dieser Kopfzeilen aus, das ist ausprobiert. Deshalb liest die App vorher selbst den Aufbau des PDFs, auch die gepackten Teile, und sucht nach Skripten, Startbefehlen und Formularen zum Senden. Passt etwas nicht genau ins Muster oder ist das PDF verschlüsselt, zeigt sie es nicht. Auch Adressen, die sich beim Öffnen von selbst aufrufen könnten, sind ein Grund zur Ablehnung.
+- **Was bleibt:** Die Prüfung ist eine Hürde, keine Garantie. Links in einem PDF gehen, aber erst nach einem Klick. Eine Sicherheitslücke im Betrachter selbst oder im Bilddecoder des Browsers kann die App nicht verhindern. Hier hilft ein aktueller Browser.
 
 ## Reihenfolge
 

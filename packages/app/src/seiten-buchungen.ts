@@ -1,7 +1,7 @@
 /** Buchungen: Liste mit Filter, einzelne Buchung mit ihrem Beleg, alle Buchungen hinter einer Zahl */
 import { type Anteil, type Buchung, type Tag } from "@steuern/rechenkern";
 import { type Beleg, liesBeleg } from "./beleg.ts";
-import type { Betrieb, Belegfund } from "./daten.ts";
+import type { Betrieb, Belegfund, Datei } from "./daten.ts";
 import { type Filter, NUR, betragVon, filtere, istGefiltert } from "./filter.ts";
 import { type Html, html } from "./html.ts";
 import { type Rahmen, abschnitt, adresse, belegadresse, buchungsadresse, datum, geld, geraetGrund, geruest, titelblock, wannUndBeleg, zeitraumadresse } from "./seiten.ts";
@@ -115,9 +115,10 @@ function ansicht(wurzel: string, pfad: string, b: Beleg): Html {
 
 const belegblock = (wurzel: string, pfad: string): Html => html`<p class="leise" data-fremd>${pfad}</p>${ansicht(wurzel, pfad, liesBeleg(wurzel, pfad))}`;
 
-export function belegseite(r: Rahmen, pfad: string): Html {
+/** `d`: die Datei, von der man kommt. Dann führt die Leiste oben zurück. */
+export function belegseite(r: Rahmen, d: Datei | null, pfad: string): Html {
   const name = pfad.slice(pfad.lastIndexOf("/") + 1);
-  return geruest(r, "Beleg", null, null, html`${titelblock(html`<span data-fremd>${name}</span>`)}${abschnitt("Beleg", belegblock(r.bestand.wurzel, pfad))}`);
+  return geruest(r, "Beleg", d, null, html`${titelblock(html`<span data-fremd>${name}</span>`)}${abschnitt("Beleg", belegblock(r.bestand.wurzel, pfad))}`);
 }
 
 function belegabschnitt(r: Rahmen, d: Betrieb, b: Buchung): Html | null {
@@ -127,7 +128,7 @@ function belegabschnitt(r: Rahmen, d: Betrieb, b: Buchung): Html | null {
   const hinweis = BELEG[fund.stand];
   const genannt = fund.pfade.length === 1 && fund.stand === "gefunden" ? null : html`<p>Genannt ist <span data-fremd>${b.beleg}</span>. ${hinweis && html`<span class="${fund.stand === "nicht-gefunden" && "warnung"}">${hinweis}</span>`}</p>`;
   return abschnitt("Beleg", html`${genannt}${fund.pfade.length === 1 ? belegblock(r.bestand.wurzel, fund.pfade[0] ?? "")
-    : fund.pfade.length > 1 && html`<ul class="zeilen">${fund.pfade.slice(0, 20).map((p) => html`<li><a href="${belegadresse(p)}" data-fremd>${p}</a></li>`)}</ul>`}`);
+    : fund.pfade.length > 1 && html`<ul class="zeilen">${fund.pfade.slice(0, 20).map((p) => html`<li><a href="${belegadresse(p, d)}" data-fremd>${p}</a></li>`)}</ul>`}`);
 }
 
 export function buchung(r: Rahmen, d: Betrieb, b: Buchung): Html {

@@ -1,5 +1,5 @@
 /** Buchungen suchen und filtern. Alles steht in der Adresse, deshalb geht es ohne Skript und mit der Zurück-Taste. */
-import { type Buchung, type Cent, alsEingabe } from "@steuern/rechenkern";
+import { type Buchung, type Cent, alsEingabe, tagAlsText } from "@steuern/rechenkern";
 import type { Betrieb } from "./daten.ts";
 import { ART } from "./worte.ts";
 
@@ -33,6 +33,10 @@ export function leseFilter(suche: URLSearchParams): Filter {
 
 export const istGefiltert = (f: Filter): boolean => Object.values(f).some((w) => w !== "");
 
+const TAGE = ["rechnungsdatum", "leistungsdatum", "zahlungsdatum"];
+/** Alle Tage der Buchung, so wie sie auf der Seite stehen */
+export const tageVon = (b: Buchung): string[] => TAGE.map((feld) => (b as unknown as Record<string, unknown>)[feld]).filter((t) => typeof t === "string").map(tagAlsText);
+
 /** „Café“ findet auch „Cafe“. */
 const glatt = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -59,7 +63,7 @@ export function filtere(d: Betrieb, f: Filter): Buchung[] {
     if (f.nur === "beleg-weg" && stand !== "nicht-gefunden" && stand !== "unbekannt") return false;
     if (worte.length === 0) return true;
     const betraege = [betragVon(b), "netto" in b ? b.netto + b.steuer : null, "zahlbetrag" in b ? b.zahlbetrag : null].map((c) => (c === null ? "" : alsEingabe(c)));
-    const text = glatt([b.text, b.beleg, b.notiz, b.id, ...betraege].join(" "));
+    const text = glatt([b.text, b.beleg, b.notiz, b.id, ...tageVon(b), ...betraege].join(" "));
     return worte.every((w) => text.includes(w));
   });
 }

@@ -32,6 +32,8 @@ test("Text, Bild und PDF: ansehen aus der Buchung, mit strengen Kopfzeilen", asy
   mkdirSync(join(o, "belege"));
   writeFileSync(join(o, "belege/a.txt"), Buffer.from("B\xfcro <b>19 %</b>\r\nZeile 2", "latin1"));
   writeFileSync(join(o, "belege/b.png"), PNG);
+  writeFileSync(join(o, "belege/u.txt"), Buffer.from("\ufeffBüro 19 €", "utf16le"));
+  assert.deepEqual(liesBeleg(o, "belege/u.txt"), { art: "text", text: "Büro 19 €" });
   writeFileSync(join(o, "belege/c.pdf"), pdf());
   schreibe(o, ["a.txt", "b.png", "belege/c.pdf"]);
   const app = await starte(t, o);
@@ -142,6 +144,11 @@ test("PDF: Harmloses geht, auch Links, Lesezeichen und angehängte E-Rechnung", 
     ["Lesezeichen", pdf("/Outlines<</First 5 0 R/Last 6 0 R/Count 2>>")],
     ["gepackte Objekte", pdf("", strom("/Type/ObjStm/N 1/First 4/Filter/FlateDecode", deflateSync("7 0 <</A 1>>")))],
     ["Klammern im Text", pdf("/Info(a \\) \\( (b) % c)/ID[<00ff><00>] % Kommentar )\n")],
+    ["Leerzeilen am Anfang", Buffer.concat([Buffer.from("\r\n"), pdf()])],
+    ["/AA in Bilddaten neben einem Link", pdf("", Buffer.concat([Buffer.from("7 0 obj<</A<</S/URI/URI(x)>>>>endobj\n"), strom("/Subtype/Image/Filter/DCTDecode", Buffer.from("xx/AA /OpenAction (obj"))]))],
+    ["Sprung über Verweis, wie LaTeX", pdf("/OpenAction 7 0 R", "7 0 obj<</S/GoTo/D[3 0 R/Fit]>>endobj 8 0 obj<</A<</S/URI/URI(x)>>>>endobj")],
+    ["Sprung über Verweis, gepackt", pdf("/OpenAction 7 0 R", strom("/Type/ObjStm/N 2/First 9/Filter/FlateDecode", deflateSync("7 0 8 30 <</S/GoTo/D[3 0 R/Fit]>>      <</A<</S/URI/URI(x)>>>>")))],
+    ["Länge über Verweis", pdf("", "9 0 obj<</Length 10 0 R>>stream\r\nabc\r\nendstream\nendobj\n10 0 obj 3 endobj\nxref\n0 1\n0000000000 65535 f \n")],
     ["Querverweise mit Predictor", pdf("", strom("/Type/XRef/W[1 2 1]/Filter/FlateDecode/DecodeParms<</Predictor 12/Columns 4>>", deflateSync("abc")))],
   ];
   for (const [name, inhalt] of gut) assert.equal(pdfGrund(inhalt), null, name);
@@ -169,6 +176,17 @@ test("PDF: Skripte, Startbefehle und Versteckspiele werden abgelehnt", () => {
     ["kaputt gepackt", pdf("", strom("/Type/ObjStm/N 1/First 4/Filter/FlateDecode", Buffer.from("kein zlib"))), /nicht sicher/],
     // Ein Text im Kopf täuscht einen harmlosen Strom vor.
     ["vorgetäuschter Strom", pdf("", Buffer.concat([Buffer.from("9 0 obj<</Type/ObjStm/N 1/First 4/Filter/FlateDecode/X(stream\n"), deflateSync("harmlos"), Buffer.from("endstream)>>stream\n"), deflateSync(JS), Buffer.from("\nendstream endobj")])), /nicht sicher/],
+    ["Leerzeichen nach stream", pdf("/OpenAction 7 0 R", Buffer.concat([Buffer.from("9 0 obj<</Type/ObjStm/N 1/First 4/Filter/FlateDecode>>stream \n"), deflateSync(JS), Buffer.from("\nendstream endobj")])), /nicht sicher/],
+    ["Objekt in den Daten eines anderen Stroms", pdf("", Buffer.concat([Buffer.from("8 0 obj<</Length 3>>stream\nabc\n9 0 obj<</Type/ObjStm/N 1/First 4/Filter/FlateDecode>> %endstream\nstream\n"), deflateSync(JS), Buffer.from("\nendstream endobj")])), /nicht sicher/],
+    ["Objekt in den Daten, Länge stimmt", pdf("", strom("", strom("/Type/ObjStm/N 1/First 4/Filter/FlateDecode", deflateSync(JS)))), /nicht sicher/],
+    ["Predictor über Verweis", packung("/Type/ObjStm/N 1/First 4/Filter/FlateDecode/DecodeParms 10 0 R"), /nicht sicher/],
+    ["Filter doppelt", packung("/Type/ObjStm/N 1/First 4/Filter/FlateDecode/Filter/FlateDecode"), /nicht sicher/],
+    ["Objekt beginnt im Kommentar", pdf("", "8 0 obj<</Predictor 12 %9 0 obj<<\n/Type/ObjStm/N 1/First 4>>stream\n7 0 <<>>\nendstream endobj"), /nicht sicher/],
+    ["Objekt beginnt im Text", pdf("", "8 0 obj<</X(9 0 obj<</DecodeParms<</Predictor 12>>%)\n/N 1>>endobj"), /nicht sicher/],
+    ["Objektkopf über Kommentar verteilt", pdf("", strom("", Buffer.from("9 0 % x\nobj<</A 1>>"))), /nicht sicher/],
+    ["Verzeichnis in den Daten", pdf("", strom("", Buffer.from("xref\n0 0\ntrailer<</Root<<>>>>"))), /nicht sicher/],
+    ["Sprung über Verweis öffnet Adresse", pdf("/OpenAction 7 0 R", "7 0 obj<</S/GoTo/D[3 0 R]>>endobj 7 0 obj<</S/URI/URI(x)>>endobj"), /Internetadresse/],
+    ["Sprung mit Folgeaktion", pdf("/OpenAction 7 0 R", "7 0 obj<</S/GoTo/D[3 0 R]/Next 8 0 R>>endobj 8 0 obj<</S/URI/URI(x)>>endobj"), /Internetadresse/],
     // 60 MB Nullen in 60 kB
     ["Packbombe", pdf("", strom("/Type/ObjStm/N 1/First 4/Filter/FlateDecode", deflateSync(Buffer.alloc(60_000_000)))), /nicht sicher/],
   ];
@@ -191,5 +209,6 @@ test("Prüfung bleibt auch bei einem großen PDF schnell", () => {
   const gross = pdf("", Buffer.concat(Array.from({ length: 1500 }, () => strom("/Subtype/Image/Filter/DCTDecode", Buffer.alloc(12_000, 0x28)))));
   const start = performance.now();
   assert.equal(pdfGrund(gross), null);
+  assert.match(pdfGrund(pdf("", strom("", Buffer.from("a\nobj".repeat(3_600_000))))) ?? "", /nicht sicher/);
   assert.ok(performance.now() - start < 2000);
 });

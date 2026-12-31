@@ -75,7 +75,7 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
     // Auch dieser Name wird nur verglichen. Geöffnet wird der Pfad, den die App selbst im Ordner gefunden hat.
     const pfad = r.bestand.inhalt.dateien.find((x) => x === suche.get("pfad"));
     if (pfad === undefined) return fehlt("Diese Datei liegt nicht im Ordner.");
-    if (weg === "/beleg") return gut(belegseite(r, pfad));
+    if (weg === "/beleg") return gut(belegseite(r, r.bestand.dateien.find((d) => d.pfad === suche.get("datei")) ?? null, pfad));
     const b = liesBeleg(einstellungen.wurzel, pfad);
     if (b.art !== "bild" && b.art !== "pdf") return fehlt("Diese Datei zeigt die App nicht direkt.");
     return { status: 200, inhalt: b, kopf: { "Content-Security-Policy": BELEG_CSP, "Content-Disposition": `inline; filename="beleg.${b.typ.split("/")[1]}"` } };

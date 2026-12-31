@@ -35,6 +35,9 @@ function bildtyp(b: Buffer): string | null {
 }
 
 function alsText(bytes: Buffer): string | null {
+  // Windows schreibt manche Textdateien in UTF-16 und kennzeichnet sie am Anfang.
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
   if (bytes.includes(0)) return null;
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);

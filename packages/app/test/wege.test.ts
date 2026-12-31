@@ -23,7 +23,7 @@ test("Filter: Suche, Zeitraum, Art, ohne Beleg, offen", () => {
   assert.ok(d?.art === "betrieb");
   const finde = (suche: string): string => filtere(d, leseFilter(new URLSearchParams(suche))).map((b) => b.id).join("");
   for (const [suche, ids] of [
-    ["", "abcdph"], ["suche=cafe", "a"], ["suche=MIETE lager", "d"], ["suche=halle", "b"], ["suche=weg.pdf", "b"], ["suche=1.234,50", "d"], ["suche=1234,50 €", "d"], ["suche=1469,06", "d"], ["suche=nichts", ""],
+    ["", "abcdph"], ["suche=cafe", "a"], ["suche=MIETE lager", "d"], ["suche=halle", "b"], ["suche=weg.pdf", "b"], ["suche=1.234,50", "d"], ["suche=1234,50 €", "d"], ["suche=1469,06", "d"], ["suche=02.04.2026", "c"], ["suche=31.03.", "c"], ["suche=nichts", ""],
     ["zeitraum=2026-03", "bc"], ["zeitraum=2026-04", "cp"], ["zeitraum=2026-Q1", "abc"], ["zeitraum=2026-Q2", "cdp"], ["zeitraum=2025-Q1", ""],
     ["art=privatentnahme", "p"], ["nur=offen", "d"], ["nur=ohne-beleg", "cd"], ["nur=beleg-weg", "b"], ["nur=ohne-beleg&zeitraum=2026-Q1&suche=miete", "c"],
     // Unbekannte Werte filtern nicht
@@ -61,7 +61,7 @@ test("Zum Eintippen: jeder Wert einzeln, Minus bleibt dabei, Vorläufiges mit Wa
 test("Offenes: Übersicht führt zur Stelle, jede Stelle zur Buchung oder Datei", async (t) => {
   const o = neuerOrdner();
   mkdirSync(join(o, "belege"));
-  for (const n of ["da.txt", "neu.pdf", "Kontoauszug März.pdf", "liste.csv"]) writeFileSync(join(o, "belege", n), "x");
+  for (const n of ["da.txt", "neu.pdf", "Kontoauszug März.pdf", "ELSTER-Uebertragungsprotokoll-2026-Q1.pdf", "liste.csv"]) writeFileSync(join(o, "belege", n), "x");
   writeFileSync(join(o, "buchungen-2026.json"), inhalt([zahlt("a", "Druckerei Muster", "2026-07-03", { beleg: "da.txt" }), zahlt("b", "Bahnfahrt", "2026-07-04"), zahlt("c", "Drucker", "2026-08-05", { beleg: "weg.pdf", zahlungsdatum: null })]));
   writeFileSync(join(o, "offene-punkte-2026.md"), "- [ ] Bahnfahrt am 04.07.2026: Wohin?\n");
   const app = await starte(t, o);
@@ -71,11 +71,43 @@ test("Offenes: Übersicht führt zur Stelle, jede Stelle zur Buchung oder Datei"
   assert.deepEqual(anker, ["fragen", "zahlungen", "ohne-beleg", "beleg-weg", "ungebucht", "hinweise"]);
   for (const a of anker) assert.ok(offen.includes(`<section id="${a}">`), a);
   assert.match(offen, /Vielleicht gemeint: <a href="[^"]*id=b"/);
-  assert.match(offen, /<a href="\.\/beleg\?pfad=belege%2Fneu\.pdf"/);
-  assert.doesNotMatch(offen, /pfad=belege%2F(da|Kontoauszug|liste)/);
+  assert.match(offen, /<a href="\.\/beleg\?pfad=belege%2Fneu\.pdf&amp;datei=buchungen-2026\.json"/);
+  assert.match((await app.seite(`/beleg?pfad=belege%2Fneu.pdf&${D}`)).text, /<a href="\.\/offen\?datei=buchungen-2026\.json">Offen<\/a>/);
+  assert.doesNotMatch(offen, /pfad=belege%2F(da|Kontoauszug|ELSTER|liste)/);
   assert.match(text, />3 Punkte vorher klären</);
   const ust = (await app.seite(`/umsatzsteuer?${D}&zeitraum=2026-Q3`)).text;
   assert.match(ust, /<section id="klaeren">[\s\S]*Kein Beleg genannt: [\s\S]*Bahnfahrt[\s\S]*Beleg nicht im Ordner: [\s\S]*Drucker[\s\S]*1 offene Frage/);
+});
+
+test("Vor dem Absenden: Eine Rechnung ohne Zahlungstag zählt als offen, aber nur bis zum Ende ihres Zeitraums", async (t) => {
+  const o = neuerOrdner();
+  const rechnung = (id: string, tag: string): Felder => ({ id, art: "einnahme", text: `Kundin ${id}`, steuerfall: "regel-19", netto: "2000,00", steuer: "380,00", rechnungsdatum: tag, leistungsdatum: tag, zahlungsdatum: null });
+  writeFileSync(join(o, "buchungen-2026.json"), inhalt([rechnung("sept", "2026-09-30"), rechnung("okt", "2026-10-01")]));
+  const app = await starte(t, o);
+  const q3 = (await app.seite(`/umsatzsteuer?${D}&zeitraum=2026-Q3`)).text;
+  const klaeren = /<section id="klaeren">[\s\S]*?<\/section>/.exec(q3)?.[0] ?? "";
+  assert.match(klaeren, /Ohne Zahlungstag und deshalb nicht enthalten: [\s\S]*Kundin sept/);
+  assert.doesNotMatch(klaeren, /Kundin okt|nichts als offen/);
+  assert.match((await app.seite("/")).text, />1 Punkt vorher klären</);
+  // Bei 0 € gibt es keine Zahlung, die den Zeitraum erledigen könnte.
+  assert.match((await app.seite(`/elster?${D}&zeitraum=2026-Q3`)).text, /Eine Zahlung gibt es nicht/);
+});
+
+test("Vergessene Belege neben den Jahresordnern stehen auf der Startseite", async (t) => {
+  const o = neuerOrdner();
+  for (const n of ["2025", "2026", "belege"]) mkdirSync(join(o, n));
+  writeFileSync(join(o, "belege/vergessen.pdf"), "x");
+  writeFileSync(join(o, "2026/buchungen-2026.json"), inhalt([]));
+  assert.match((await (await starte(t, o)).seite("/offen?datei=2026%2Fbuchungen-2026.json")).text, /id="ungebucht"[\s\S]*vergessen\.pdf/);
+  writeFileSync(join(o, "2025/buchungen-2025.json"), inhalt([], 2025));
+  assert.match((await (await starte(t, o)).seite("/")).text, /Diese Dateien nennt keine Buchung[^<]*<a href="\.\/beleg\?pfad=belege%2Fvergessen\.pdf"/);
+});
+
+test("Frage nennt eine Buchung nur mit ganzen Wörtern", async (t) => {
+  const o = neuerOrdner();
+  writeFileSync(join(o, "buchungen-2026.json"), inhalt([zahlt("a", "Miete", "2026-01-05")]));
+  writeFileSync(join(o, "offene-punkte-2026.md"), "- [ ] Wie heißt der Vermieter?\n");
+  assert.doesNotMatch((await (await starte(t, o)).seite(`/offen?${D}`)).text, /Vielleicht gemeint/);
 });
 
 test("Kaputte Datei: Zeile und fertiger Auftrag für den Agenten", async (t) => {

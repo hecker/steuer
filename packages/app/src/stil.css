@@ -536,6 +536,12 @@ td.zahl {
   padding-right: 1rem;
 }
 
+.eintippen td:not(:last-child) {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
 .eintippen thead th {
   white-space: nowrap;
 }

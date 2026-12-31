@@ -27,7 +27,7 @@ ${abschnitt("2. Werte eintragen", eintragen.length === 0
 ${ergebnis && abschnitt("3. Ergebnis vergleichen", html`<p>Kennzahl 83 muss im Formular genau so stehen. Wenn nicht, sende nichts ab und such erst den Unterschied.</p>
 <p class="gross">${kopierwert(ergebnis.betragCent, `${feld}.83`, ergebnis.eingabe, "Kennzahl 83")}</p>
 <p>${v.vorauszahlungCent > 0 ? html`Du zahlst ${geld(v.vorauszahlungCent, `${feld}.vorauszahlungCent`)}.` : v.vorauszahlungCent < 0 ? html`Du bekommst ${geld(v.vorauszahlungCent, `${feld}.vorauszahlungCent`, alsText(-v.vorauszahlungCent))} zurück.` : "Es ist nichts zu zahlen."}</p>`)}
-${abschnitt("4. Danach", html`<p>Die Bestätigung aus „Mein ELSTER“ in deinem Ordner speichern. Steht die Zahlung auf dem Kontoauszug, lass sie als Buchung ergänzen. Dann ist dieser Zeitraum hier erledigt.</p>
+${abschnitt("4. Danach", html`<p>Die Bestätigung aus „Mein ELSTER“ in deinem Ordner speichern. ${v.vorauszahlungCent === 0 ? "Eine Zahlung gibt es nicht. Ob du gemeldet hast, sieht die App deshalb nicht." : "Steht die Zahlung auf dem Kontoauszug, lass sie als Buchung ergänzen. Dann ist dieser Zeitraum hier erledigt."}</p>
 <p class="nicht-drucken">Lieber auf Papier? Drucken mit Strg+P, am Mac mit Cmd+P. Zurück zum <a href="${adresse("/datei", { datei: d.pfad })}">nächsten Schritt</a>.</p>`)}
 ${hinweise(d, v.hinweise)}
 ${nichtEnthalten(v.nichtUnterstuetzt)}`);

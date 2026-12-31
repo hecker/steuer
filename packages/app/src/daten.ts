@@ -74,6 +74,8 @@ export interface Bestand {
   andere: string[];
   /** Offene Fragen, die zu keiner lesbaren Datei gehören */
   fragenOhneDatei: Frage[];
+  /** Vielleicht vergessene Belege, die neben den Ordnern der Dateien liegen */
+  ungebucht: string[];
   inhalt: Inhalt;
 }
 
@@ -209,7 +211,7 @@ function versuche<T>(rechne: () => T): { wert: T | null; fehler: readonly string
 
 /** Belege haben Namen wie diese. Kontoauszüge und Tabellen gehören nicht zu einer einzelnen Buchung. */
 const BELEGARTIG = new Set(["pdf", "png", "jpg", "jpeg", "gif", "webp", "heic", "heif", "tif", "tiff", "txt", "xml", "html", "htm", "eml", "msg", "doc", "docx"]);
-const KEIN_BELEG = /konto-?ausz|kontoumsa|umsätze/i;
+const KEIN_BELEG = /konto-?ausz|kontoumsa|umsätze|elster|(ü|ue)bertragungsprotokoll/i;
 
 /** macOS speichert Umlaute anders als andere Systeme, und oft zählt Groß und Klein nicht. Deshalb eine gemeinsame Schreibweise. */
 const einheitlich = (name: string): string => name.normalize("NFC").replaceAll("\\", "/").toLowerCase();
@@ -273,6 +275,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
 
   const nachOrdner = new Map<string, Datei[]>();
   for (const d of dateien) nachOrdner.set(ordnerVon(d.pfad), [...(nachOrdner.get(ordnerVon(d.pfad)) ?? []), d]);
+  const ungebucht: string[] = [];
   for (const pfad of inhalt.dateien) {
     const name = nameVon(pfad);
     if (benutzt.has(pfad) || !BELEGARTIG.has(endungVon(name)) || KEIN_BELEG.test(name.normalize("NFC"))) continue;
@@ -280,7 +283,12 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     for (let ordner = ordnerVon(pfad); ; ordner = ordnerVon(ordner.slice(0, -1))) {
       const hier = nachOrdner.get(ordner);
       for (const d of hier ?? []) d.ungebucht.push(pfad);
-      if (hier || ordner === "") break;
+      if (hier) break;
+      if (ordner === "") {
+        // Gibt es nur eine Datei, gehört es zu ihr. Bei mehreren lässt sich das nicht sagen.
+        (dateien.length === 1 ? dateien[0]?.ungebucht : ungebucht)?.push(pfad);
+        break;
+      }
     }
   }
 
@@ -308,5 +316,5 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     for (const d of passend) if (d.art !== "kaputt") d.fragen.push(...fragen);
     if (passend.length === 0) fragenOhneDatei.push(...fragen);
   }
-  return { heute, wurzel, dateien, andere, fragenOhneDatei, inhalt };
+  return { heute, wurzel, dateien, andere, fragenOhneDatei, ungebucht, inhalt };
 }
