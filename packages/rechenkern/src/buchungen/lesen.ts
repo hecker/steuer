@@ -3,8 +3,8 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, leseBetrag, prozent } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
-  ABSCHREIBUNGEN, ANLAGE_GRUPPEN, AUSGABE_FAELLE, type AusgabeFall, type Buchhaltung, type Buchung, EINNAHME_FAELLE,
-  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, SONDERFAELLE, UMSATZSTEUER_ARTEN, type Umsatzsteuerangaben, type Wiederkehrend, type Zeitspanne, type ZmAngaben,
+  ABGANG_ARTEN, ABSCHREIBUNGEN, type Abgang, ANLAGE_GRUPPEN, AUSGABE_FAELLE, type AusgabeFall, type Buchhaltung, type Buchung, EINNAHME_FAELLE,
+  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, KEINE_VORSTEUER_WEIL, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, SONDERFAELLE, UMSATZSTEUER_ARTEN, type Umsatzsteuerangaben, type Wiederkehrend, type Zeitspanne, type ZmAngaben,
 } from "./format.ts";
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { leseJson } from "./json.ts";
@@ -350,19 +350,67 @@ function leseGemischtesGeraet(l: Leser, imKaufjahr: boolean): GemischtesGeraet |
   return { gegenstand, betrieblichProzent, einkommensteuer, umsatzsteuer, umsatzsteuerProzent, verteilungJahre };
 }
 
+/** Steuerfall eines Umsatzes und die USt-IdNr., die er vielleicht braucht. */
+function leseUmsatz(l: Leser): { steuerfall: EinnahmeFall; ustIdKunde: string | null } {
+  const steuerfall = l.auswahl("steuerfall", Object.keys(EINNAHME_FAELLE) as EinnahmeFall[]);
+  const ustIdKunde = l.textOderNull("ustIdKunde");
+  if (steuerfall === "eu-lieferung" || steuerfall === "eu-leistung") {
+    if (!ustIdKunde) l.melde("Für diesen Steuerfall ist die USt-IdNr. des Kunden nötig („ustIdKunde“).");
+    else if (!UST_ID[steuerfall].test(ustIdKunde)) l.melde(`„${ustIdKunde}“ ist keine USt-IdNr. aus dem EU-Ausland (ohne Leerzeichen schreiben, Griechenland mit EL). Für Kunden außerhalb der EU passt dieser Steuerfall nicht.`);
+  }
+  return { steuerfall, ustIdKunde };
+}
+
+/** Verkauf, Entnahme, Verschrottung oder Verlust eines Anlageguts */
+function leseAbgang(l: Leser, g: GemischtesGeraet | null): Abgang | null {
+  if (!l.hat("abgang")) return null;
+  const roh = l.roh("abgang");
+  if (!istObjekt(roh)) {
+    l.melde("„abgang“ braucht mindestens „art“ und „datum“.");
+    return null;
+  }
+  const a = l.unter("abgang", roh);
+  const art = a.auswahl("art", ABGANG_ARTEN);
+  const datum = a.tag("datum");
+  const lese = (): Abgang => {
+    switch (art) {
+      case "verkauf": {
+        const { steuerfall, ustIdKunde } = leseUmsatz(a);
+        const satz = EINNAHME_FAELLE[steuerfall];
+        let betraege = { netto: 0, steuer: 0, nichtSteuerbar: 0 };
+        if (g?.umsatzsteuer === "anteilig" && (a.hat("netto") || a.hat("steuer"))) {
+          a.melde("Das Gerät ist nur anteilig dem Unternehmen zugeordnet. Bitte nur „brutto“ eintragen, den ganzen Preis. Das Programm teilt ihn.");
+        } else if (g?.umsatzsteuer === "anteilig") {
+          const { netto, steuer } = leseBetraege(a, 0, false);
+          const zugeordnet = prozent(netto + steuer, g.umsatzsteuerProzent ?? 0);
+          const davonSteuer = anteil(zugeordnet, satz, 100 + satz);
+          betraege = { netto: zugeordnet - davonSteuer, steuer: davonSteuer, nichtSteuerbar: netto + steuer - zugeordnet };
+        } else betraege = { ...leseBetraege(a, satz, false), nichtSteuerbar: 0 };
+        const rechnungsdatum = a.hat("rechnungsdatum") ? a.tag("rechnungsdatum") : null;
+        if (steuerfall === "eu-lieferung" && rechnungsdatum === null) a.melde("Bei „eu-lieferung“ ist „rechnungsdatum“ nötig. Danach richtet sich der Zeitraum der Voranmeldung.");
+        return { art, datum, steuerfall, ustIdKunde, ...betraege, rechnungsdatum, zahlungsdatum: a.tagOderNull("zahlungsdatum"), keineVorsteuerWeil: a.hat("keineVorsteuerWeil") ? a.auswahl("keineVorsteuerWeil", KEINE_VORSTEUER_WEIL) : null };
+      }
+      case "entnahme": return { art, datum, teilwert: a.betragOderNull("teilwert"), einkaufspreis: a.betragOderNull("einkaufspreis") };
+      case "verschrottung": return { art, datum };
+      case "verlust": {
+        if (!a.hat("beiPrivaterNutzung")) a.melde("„beiPrivaterNutzung“ fehlt: true, wenn das Gut während einer privaten Nutzung zerstört, gestohlen oder verloren wurde, sonst false.");
+        return { art, datum, beiPrivaterNutzung: a.jaNein("beiPrivaterNutzung", false) };
+      }
+    }
+  };
+  const abgang = lese();
+  a.unbekannteFelder();
+  return abgang;
+}
+
 function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
   const art = l.auswahl("art", ARTEN);
   const basis = { id, text: l.text("text"), beleg: l.textOderNull("beleg"), notiz: l.textOderNull("notiz") };
 
   switch (art) {
     case "einnahme": {
-      const steuerfall = l.auswahl("steuerfall", Object.keys(EINNAHME_FAELLE) as EinnahmeFall[]);
-      const ustIdKunde = l.textOderNull("ustIdKunde");
-      if (steuerfall === "eu-lieferung" || steuerfall === "eu-leistung") {
-        if (!ustIdKunde) l.melde("Für diesen Steuerfall ist die USt-IdNr. des Kunden nötig („ustIdKunde“).");
-        else if (!UST_ID[steuerfall].test(ustIdKunde)) l.melde(`„${ustIdKunde}“ ist keine USt-IdNr. aus dem EU-Ausland (ohne Leerzeichen schreiben, Griechenland mit EL). Für Kunden außerhalb der EU passt dieser Steuerfall nicht.`);
-      }
-      return { ...basis, art, steuerfall, ustIdKunde, ...leseBeleg(l, EINNAHME_FAELLE[steuerfall]) };
+      const umsatz = leseUmsatz(l);
+      return { ...basis, art, ...umsatz, ...leseBeleg(l, EINNAHME_FAELLE[umsatz.steuerfall]) };
     }
     case "ausgabe": {
       const kategorie = l.auswahl("kategorie", KATEGORIEN);
@@ -386,7 +434,8 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       if (buchwertVorjahr !== null && (abschreibung !== "linear" || jahrVon(eingang.leistungsdatum) >= jahr)) {
         l.melde("„buchwertVorjahr“ gibt es nur bei linearer Abschreibung von Gütern aus früheren Jahren.");
       }
-      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung: leseGemischtesGeraet(l, jahrVon(eingang.leistungsdatum) >= jahr), ...eingang };
+      const gemischteNutzung = leseGemischtesGeraet(l, jahrVon(eingang.leistungsdatum) >= jahr);
+      return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung, abgang: leseAbgang(l, gemischteNutzung), ...eingang };
     }
     case "umsatzsteuer": {
       const fuer = l.text("fuer");

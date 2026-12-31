@@ -1,6 +1,7 @@
 import { type Tag, jahrVon, monatsende, monatVon, tag } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeAbzugsgrenzen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { letzteNutzung } from "./abgang.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Firma, GemischtesGeraet } from "./format.ts";
 
 /** Kategorien laufender Kosten, die sich nach einem Prozentsatz teilen lassen. Räume, Reisen und Fahrzeuge folgen eigenen Regeln. */
@@ -48,7 +49,7 @@ export function wertabgaben(firma: Firma, b: Anlage, jahr: number): Wertabgabe[]
   return Array.from({ length: monate }, (_, i) => ({
     datum: monatsende(tag(jahrVon(kauf), monatVon(kauf), 1), start + i),
     betrag: anteil(grundlage, i + 1, monate) - anteil(grundlage, i, monate),
-  })).filter((w) => jahrVon(w.datum) === jahr);
+  })).filter((w) => jahrVon(w.datum) === jahr && w.datum <= (letzteNutzung(b) ?? w.datum));
 }
 
 /** Prüft die Angaben zur gemischten Nutzung gegen die Grenzen des Jahres. */

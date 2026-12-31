@@ -7,7 +7,7 @@ import { type Aufgabe, aufgaben } from "./aufgaben.ts";
 import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt } from "./daten.ts";
 import { tageVon } from "./filter.ts";
 import { type Html, html } from "./html.ts";
-import { STAND } from "./worte.ts";
+import { ABGANG, STAND } from "./worte.ts";
 
 export interface Rahmen {
   bestand: Bestand;
@@ -380,8 +380,15 @@ function zeitraumliste(d: Betrieb): Html {
 
 // ---------- Umsatzsteuer ----------
 
+/** Stellen, zu denen Verkauf, Entnahme oder Verlust eines Anlageguts beitragen */
+const AUS_ABGANG: ReadonlySet<string> = new Set(["anlagenabgang", "restbuchwerte", "vereinnahmteUmsatzsteuer", "nutzungsentnahme", "entnahmen", "81", "86", "41", "43", "48", "60", "21", "45"]);
+
 /** Warum ein gemischt genutztes Gerät in einer Zeile steht, in der man keinen Kauf erwartet. `stelle` ist die Kennzahl der Voranmeldung oder der Schlüssel der EÜR-Zeile. */
 export function geraetGrund(b: Buchung | undefined, stelle: string): string | null {
+  if (b?.art === "anlage" && b.abgang && AUS_ABGANG.has(stelle)) {
+    const weg = `am ${tagAlsText(b.abgang.datum)} ${ABGANG[b.abgang.art]}`;
+    return b.gemischteNutzung && stelle !== "anlagenabgang" && stelle !== "restbuchwerte" ? `Private Nutzung, ${weg}` : `${weg[0]?.toUpperCase()}${weg.slice(1)}`;
+  }
   if (b?.art !== "anlage" || !b.gemischteNutzung) return null;
   const { einkommensteuer, umsatzsteuer: zuordnung } = b.gemischteNutzung;
   if (stelle === "81") return "Private Nutzung, zählt wie ein Umsatz";

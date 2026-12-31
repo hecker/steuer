@@ -26,6 +26,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - E-Rechnung: Mit welchem Schlüssel eine berichtigte Rechnung zu kennzeichnen ist, ist technisch nicht abschließend festgelegt (BMF-Schreiben vom 15.10.2026, Rn. 20 und 21). Das Programm fragt nach und schlägt keine Buchung vor.
 - E-Rechnung: Ob ein Liefertag je Position in einem Erweiterungsfeld (BT-X-85) als Zeitpunkt der Leistung reicht, ist nicht geregelt (UStAE 14.5 Abs. 1 Satz 6 sagt nur, dass die Pflichtangaben im Kern stehen). Das Programm fragt nach und schlägt keine Vorsteuer vor.
 - E-Rechnung: Einfache PDF für Leistungen bis Ende 2026 erlaubt das Gesetz bis 31.12.2026 (§ 27 Abs. 38 Nr. 1 UStG), das Bundesfinanzministerium bis 30.06.2027 (Fragen und Antworten, Frage 11, ohne Bindungswirkung). Das Programm nennt beides.
+- EÜR: Ob beim Verkauf, der Entnahme oder dem Verlust eines Anlageguts der angefangene Monat bei der Abschreibung zählt. Das Programm zählt ihn voll und nennt den Betrag.
+- EÜR: Ob beim Verschrotten eines auch privat genutzten Geräts der ganze Restbuchwert zählt. Das Programm zieht ihn ganz ab.
+- EÜR: Ob Kleinunternehmer den Verkauf eines Anlageguts auch in Zeile 13 (Kennzahl 119) nennen. Die Zeile führt solche Umsätze auf, ist aber ein Teil von Zeile 12, und dort gehören sie nicht hin. Das Programm füllt nur Zeile 19.
+- Umsatzsteuer: Ob beim Verkauf oder der Entnahme eines anteilig zugeordneten Geräts nur der zugeordnete Teil zählt. Der Anwendungserlass sagt das nur für Grundstücke. Das Programm überträgt es auf Geräte.
+- Umsatzsteuer: Ob die private Nutzung im Monat des Abgangs noch versteuert wird. Das Programm zählt den Monat ab dem 16.
 - Holding: Ob die 800 € beim Wahlrecht zur Abgrenzung mit oder ohne nicht abziehbare Umsatzsteuer zählen. Im Zweifel verteilt das Programm die Kosten.
 - Holding: Wie ein SAFE beim Investor und die Wandlung eines Wandeldarlehens steuerlich behandelt werden. Das Programm rechnet nur mit einer bewusst gewählten Annahme.
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.

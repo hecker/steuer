@@ -1,3 +1,4 @@
+import { verkaufspreis } from "../buchungen/abgang.ts";
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
 import { type Tag, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -81,9 +82,11 @@ export function fristSteuererklaerungen(jahr: number): Tag {
 export function offeneZahlungen({ buchungen }: Buchhaltung): OffeneZahlung[] {
   return buchungen.flatMap((b): OffeneZahlung[] => {
     if (b.art !== "einnahme" && b.art !== "ausgabe" && b.art !== "anlage") return [];
-    if (b.zahlungsdatum !== null) return [];
+    const v = b.art === "anlage" && b.abgang?.art === "verkauf" && b.abgang.zahlungsdatum === null ? b.abgang : null;
+    const verkauf: OffeneZahlung[] = v ? [{ id: b.id, richtung: "eingang", betragCent: verkaufspreis(v), rechnungsdatum: v.rechnungsdatum ?? v.datum }] : [];
+    if (b.zahlungsdatum !== null) return verkauf;
     const zahlbetrag = b.art === "einnahme" ? null : b.zahlbetrag;
     const betrag = zahlbetrag ?? b.netto + b.steuer;
-    return [{ id: b.id, richtung: (b.art === "einnahme") === (betrag >= 0) ? "eingang" : "ausgang", betragCent: Math.abs(betrag), rechnungsdatum: b.rechnungsdatum }];
+    return [{ id: b.id, richtung: (b.art === "einnahme") === (betrag >= 0) ? "eingang" : "ausgang", betragCent: Math.abs(betrag), rechnungsdatum: b.rechnungsdatum }, ...verkauf];
   });
 }

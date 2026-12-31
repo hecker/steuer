@@ -71,7 +71,9 @@ function verlauf(felder: Felder, e: { einnahmen: Position[]; ausgaben: Position[
     const monate = Array.from({ length: 12 }, () => 0);
     for (const p of liste) for (const a of p.anteile) {
       const b = roh.buchungen.find((x) => x["id"] === a.id) ?? {};
-      const tag = b["art"] !== "anlage" || p.schluessel === "vorsteuer" ? b["zahlungsdatum"] : p.schluessel === "gwg" ? b["leistungsdatum"] : undefined;
+      const weg = b["abgang"] as unknown as Record<string, string> | undefined;
+      const tag = weg && ["anlagenabgang", "vereinnahmteUmsatzsteuer"].includes(p.schluessel) ? (weg["zahlungsdatum"] ?? weg["datum"]) : weg && p.schluessel === "restbuchwerte" ? weg["datum"]
+        : b["art"] !== "anlage" || p.schluessel === "vorsteuer" ? b["zahlungsdatum"] : p.schluessel === "gwg" ? b["leistungsdatum"] : undefined;
       if (tag?.startsWith(`${roh.jahr}-`)) monate[Number(tag.slice(5, 7)) - 1]! += a.betragCent;
     }
     let bis = 0;

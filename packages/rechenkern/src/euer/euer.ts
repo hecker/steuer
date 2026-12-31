@@ -1,7 +1,8 @@
+import { entnahmesteuer, imBetrieb, verkaufspreis } from "../buchungen/abgang.ts";
 import { abziehbareVorsteuer, abzugProzent, summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
 import { kosten } from "../buchungen/zusammenhang.ts";
-import type { Anlage, AnlageGruppe, Ausgabe, Buchhaltung, Einnahme } from "../buchungen/format.ts";
-import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
+import type { AbgangArt, Anlage, AnlageGruppe, Ausgabe, Buchhaltung, Einnahme } from "../buchungen/format.ts";
+import { type Tag, jahrVon, monatsende, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -38,6 +39,20 @@ export interface GwgEintrag {
   anschaffungskostenCent: Cent;
 }
 
+/** Verkauf, Entnahme, Verschrottung oder Verlust, soweit das Jahr betroffen ist */
+export interface AbgangEintrag {
+  id: string;
+  text: string;
+  art: AbgangArt;
+  datum: Tag;
+  /** Abschreibung des Jahres bis zum Abgang */
+  afaCent: Cent;
+  restbuchwertCent: Cent;
+  /** Erlös ohne Umsatzsteuer, Teilwert oder Nutzungsentnahme, soweit in diesem Jahr Einnahme */
+  einnahmeCent: Cent;
+  umsatzsteuerCent: Cent;
+}
+
 /** Gerät mit betrieblicher und privater Nutzung */
 export interface GemischtEintrag {
   id: string;
@@ -65,6 +80,7 @@ export interface Euer {
   /** Zeilen, die „Mein ELSTER“ mit dem Gewinn füllt */
   ergebnis: EuerPosition[];
   anlageverzeichnis: Anlagegut[];
+  abgaenge: AbgangEintrag[];
   aveuer: EuerPosition[];
   gwgVerzeichnis: GwgEintrag[];
   gemischteGeraete: GemischtEintrag[];
@@ -74,11 +90,14 @@ export interface Euer {
 
 export const NICHT_UNTERSTUETZT: readonly string[] = [
   "Betriebliche Fahrzeuge, auch Fahrräder: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)",
-  "Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)",
+  "Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
   "Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)",
   "Verpflegungspauschalen, doppelte Haushaltsführung, Wege zur ersten Betriebsstätte",
-  "Verkauf, Entnahme oder Verschrottung von Anlagegütern",
+  "Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige",
+  "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
+  "Berichtigung der Vorsteuer beim Verkauf (§ 15a UStG)",
+  "Privates Gut in den Betrieb einlegen, Nutzungsdauer nachträglich ändern, außergewöhnliche Abnutzung",
   "Sammelposten, degressive AfA, Sonderabschreibung und Investitionsabzugsbetrag (§ 7g EStG)",
   "Gebäude, Grundstücke und andere nicht abnutzbare Güter",
   "Betriebsausgabenpauschalen, steuerfreie Nebentätigkeiten (Übungsleiter, Ehrenamt)",
@@ -128,6 +147,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   const anlageverzeichnis: Anlagegut[] = [];
   const gwgVerzeichnis: GwgEintrag[] = [];
   const gemischteGeraete: GemischtEintrag[] = [];
+  const abgaenge: AbgangEintrag[] = [];
   let privateKosten = 0;
 
   /** Teilt den Aufwand eines gemischt genutzten Geräts (R 4.7 Abs. 1 EStR) und erfasst die Steuer auf die Privatnutzung. */
@@ -153,6 +173,57 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
       }
     }
     gemischteGeraete.push({ id: b.id, text: b.text, betrieblichProzent: g.betrieblichProzent, einkommensteuer: g.einkommensteuer, aufwandCent, privatCent: aufwandCent - betrieblich, umsatzsteuerPrivatCent });
+  };
+
+  /**
+   * Einnahmen und Umsatzsteuer aus dem Abgang. Der Erlös zählt bei Zahlung (H 4.5 (2) EStH), alles andere am Tag des Abgangs.
+   * Bei Geräten, die in der Einkommensteuer privat sind, zählt nur die Umsatzsteuer.
+   */
+  const ausAbgang = (b: Anlage, afaCent: Cent, restbuchwertCent: Cent): void => {
+    const a = b.abgang;
+    if (!a) return;
+    const imJahr = jahrVon(a.datum) === jahr;
+    let einnahmeCent = 0;
+    let umsatzsteuerCent = 0;
+    if (a.art === "verkauf" && a.zahlungsdatum !== null && jahrVon(a.zahlungsdatum) === jahr) {
+      umsatzsteuerCent = a.steuer;
+      if (imBetrieb(b)) einnahmeCent = a.netto + a.nichtSteuerbar;
+      else {
+        const rest = verkaufspreis(a) - a.steuer;
+        hinweise.push(`„${b.id}“ gehört in der Einkommensteuer dir privat. Der Verkaufspreis ist keine Betriebseinnahme. ${a.steuer === 0 ? "" : `Die Umsatzsteuer von ${alsText(a.steuer)} zählt trotzdem als Einnahme und beim Zahlen an das Finanzamt als Ausgabe. `}Ging das Geld auf das Geschäftskonto, gehören ${alsText(rest)} als „privateinlage“ in die Datei.${a.steuer === 0 ? "" : ` Ging es auf dein Privatkonto, gehören ${alsText(a.steuer)} als „privatentnahme“ in die Datei.`}`);
+      }
+    }
+    if (a.art === "entnahme" && imJahr) {
+      umsatzsteuerCent = entnahmesteuer(firma, b)?.steuer ?? 0;
+      einnahmeCent = imBetrieb(b) ? (a.teilwert ?? 0) : 0;
+      buche("entnahmen", einnahmeCent + umsatzsteuerCent, b.id);
+    }
+    if (a.art === "verlust" && a.beiPrivaterNutzung && imJahr && restbuchwertCent !== 0) {
+      buche("nutzungsentnahme", restbuchwertCent, b.id);
+      buche("entnahmen", restbuchwertCent, b.id);
+      hinweise.push(`„${b.id}“: Der Restbuchwert von ${alsText(restbuchwertCent)} steht als Ausgabe und zugleich als Entnahme bei den Einnahmen, weil das Gut bei privater Nutzung verloren ging. Der Gewinn sinkt dadurch nicht (R 4.7 Abs. 1 EStR).`);
+      einnahmeCent = restbuchwertCent;
+    }
+    if (a.art === "verkauf" || a.art === "entnahme") buche("anlagenabgang", einnahmeCent, b.id);
+    buche("vereinnahmteUmsatzsteuer", umsatzsteuerCent, b.id);
+    if (kleinunternehmer && a.art === "verkauf" && einnahmeCent !== 0) {
+      hinweise.push(`„${b.id}“: Der Verkaufspreis steht nur in Zeile ${wissen.zeile("anlagenabgang").zeile}. Zeile ${wissen.zeile("davonNichtSteuerbar").zeile} nennt solche Verkäufe auch, ist aber ein Teil von Zeile ${wissen.zeile("einnahmenKleinunternehmer").zeile}, und dort gehören sie nicht hin. Das ist amtlich nicht eindeutig. Der Gewinn bleibt gleich.`);
+    }
+    if (imJahr || einnahmeCent !== 0 || umsatzsteuerCent !== 0) {
+      abgaenge.push({ id: b.id, text: b.text, art: a.art, datum: a.datum, afaCent, restbuchwertCent, einnahmeCent, umsatzsteuerCent });
+    }
+  };
+
+  /** Hinweise auf offene Rechtsfragen, nur wenn sie das Ergebnis berühren. `ohneMonat` ist die Abschreibung ohne den Monat des Abgangs. */
+  const offeneFragen = (b: Anlage, datum: Tag, afa: AfaJahr, ohneMonat: Cent): void => {
+    const monat = afa.afaCent - ohneMonat;
+    if (monat !== 0 && datum !== monatsende(datum)) {
+      const wirkung = !b.gemischteNutzung && !(b.abgang?.art === "verlust" && b.abgang.beiPrivaterNutzung) ? "Der Gewinn bleibt gleich." : "Das kann den Gewinn ändern.";
+      hinweise.push(`„${b.id}“: Der angefangene Monat des Abgangs (${tagAlsText(datum)}) zählt bei der Abschreibung voll. Amtlich ist das nicht ausdrücklich geregelt (R 7.4 Abs. 8 EStR). Ohne ihn wären es ${alsText(monat)} weniger Abschreibung${imBetrieb(b) ? " und ebenso viel mehr Restbuchwert" : ""}. ${wirkung}`);
+    }
+    if (b.gemischteNutzung && afa.abgangCent !== 0 && imBetrieb(b) && (b.abgang?.art === "verschrottung" || (b.abgang?.art === "verlust" && !b.abgang.beiPrivaterNutzung))) {
+      hinweise.push(`„${b.id}“: Der Restbuchwert von ${alsText(afa.abgangCent)} ist ganz abgezogen, obwohl du das Gerät auch privat genutzt hast. Für Verkauf und Entnahme ist das so entschieden (H 4.3 und H 4.7 EStH), für die Verschrottung wurde keine ausdrückliche Aussage gefunden. Frag im Zweifel das Finanzamt.`);
+    }
   };
 
   for (const b of buchungen) {
@@ -187,16 +258,22 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
         if (vorsteuer !== 0 && inDiesemJahr(b)) buche("vorsteuer", vorsteuer, b.id);
         if (jahrVon(b.leistungsdatum) > jahr) {
           hinweise.push(`„${b.id}“ wird erst ${jahrVon(b.leistungsdatum)} angeschafft. Die Abschreibung beginnt dann.`);
+          ausAbgang(b, 0, 0);
           break;
         }
         const wert = kosten(firma, b, jahr);
         if (b.gemischteNutzung?.einkommensteuer === "privat" && inDiesemJahr(b)) {
           hinweise.push(`„${b.id}“ gehört in der Einkommensteuer dir privat. Hast du es vom Geschäftskonto bezahlt, gehören ${alsText(wert)} als „privatentnahme“ in die Datei: der Rechnungsbetrag ohne die abziehbare Vorsteuer.`);
         }
+        if (b.abgang && jahrVon(b.abgang.datum) < jahr) {
+          ausAbgang(b, 0, 0);
+          break;
+        }
         if (b.abschreibung === "gwg") {
           const grenze = wissen.wert("gwgGrenzeNetto");
           if (b.netto > grenze) throw new SteuernFehler(`Buchung „${b.id}“: ${alsText(b.netto)} netto liegt über der GWG-Grenze von ${alsText(grenze)}. Bitte über die Nutzungsdauer abschreiben.`);
           teile(b, jahrVon(b.leistungsdatum) === jahr ? wert : 0);
+          ausAbgang(b, jahrVon(b.leistungsdatum) === jahr ? wert : 0, 0);
           if (jahrVon(b.leistungsdatum) !== jahr) break;
           buche("gwg", wert, b.id);
           if (b.netto > wissen.wert("gwgVerzeichnisAb")) {
@@ -204,17 +281,24 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
           }
           break;
         }
-        const afa = b.abschreibung === "digital-1-jahr"
-          ? digitaleAfa(wert, b.leistungsdatum, jahr)
-          : lineareAfa(wert, b.leistungsdatum, b.nutzungsdauerJahre ?? 0, jahr, b.buchwertVorjahr, b.id);
+        const abgang = b.abgang?.datum ?? null;
+        const linear = (bis: Tag | null): AfaJahr => lineareAfa(wert, b.leistungsdatum, b.nutzungsdauerJahre ?? 0, jahr, b.buchwertVorjahr, b.id, bis);
+        const afa = b.abschreibung === "digital-1-jahr" ? digitaleAfa(wert, b.leistungsdatum, jahr) : linear(abgang);
         teile(b, afa.afaCent);
+        ausAbgang(b, afa.afaCent, imBetrieb(b) ? afa.abgangCent : 0);
+        if (abgang !== null && jahrVon(abgang) === jahr && b.abschreibung === "linear") {
+          const imErstenMonat = abgang.slice(0, 7) === b.leistungsdatum.slice(0, 7) || abgang.slice(5, 7) === "01";
+          offeneFragen(b, abgang, afa, imErstenMonat ? 0 : linear(monatsende(abgang, -1)).afaCent);
+        }
         if (b.gemischteNutzung?.einkommensteuer === "privat") break;
         anlageverzeichnis.push({ id: b.id, text: b.text, gruppe: b.gruppe, anschaffung: b.leistungsdatum, anschaffungskostenCent: wert, ...afa });
         if (jahrVon(b.leistungsdatum) < jahr) buche(`${b.gruppe}Anschaffungskosten`, wert, b.id);
         buche(`${b.gruppe}BuchwertAnfang`, afa.buchwertAnfangCent, b.id);
         buche(`${b.gruppe}Zugaenge`, afa.zugangCent, b.id);
         buche(`${b.gruppe}Afa`, afa.afaCent, b.id);
+        buche(`${b.gruppe}Abgaenge`, afa.abgangCent, b.id);
         buche(`${b.gruppe}BuchwertEnde`, afa.buchwertEndeCent, b.id);
+        buche("restbuchwerte", afa.abgangCent, b.id);
         if (b.gruppe === "immateriell") buche("afaImmateriell", afa.afaCent, b.id);
         else {
           buche("afaBeweglich", afa.afaCent, b.id);
@@ -261,7 +345,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     const anteile = [...ids].map(([id, cent]) => ({ id, betragCent: cent }));
     return { schluessel, formular: z.formular ?? "", kennzahl: z.kennzahl, zeile: z.zeile, text: z.text, betragCent, eingabe: alsEingabe(betragCent), buchungen: [...ids.keys()], anteile, summeAnteileCent: summe([...ids.values()]) };
   };
-  const einnahmenSchluessel = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
+  const einnahmenSchluessel = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "anlagenabgang", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
   const nachrichtlichSchluessel = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
   const alle = [...konten].map(([s, k]) => position(s, k.betrag, k.ids)).sort((a, b) => a.zeile - b.zeile);
   const aveuer = alle.filter((p) => p.formular === "Anlage AVEÜR");
@@ -293,6 +377,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     gewinnCent,
     ergebnis: ["korrigierterGewinn", "gewinnVorZinsen", "gewinn"].map((s) => position(s, gewinnCent, new Map())),
     anlageverzeichnis,
+    abgaenge,
     aveuer,
     gwgVerzeichnis,
     gemischteGeraete,

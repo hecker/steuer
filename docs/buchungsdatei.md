@@ -28,7 +28,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 - **Tage** haben die Form `JJJJ-MM-TT`.
 - **Alles Unbekannte bricht ab.** Ein Tippfehler im Feldnamen führt zu einer Meldung, nicht zu einem falschen Ergebnis.
 - **Rund um den Jahreswechsel** gehört eine Buchung in beide Dateien, wenn Leistung, Rechnung oder Zahlung in verschiedenen Jahren liegen. Das Programm zählt sie nur dort, wo sie hingehört. Auch die Umsatzsteuer für das letzte Quartal, die du im Januar zahlst, kommt in beide Dateien.
-- **Anlagegüter** stehen jedes Jahr wieder in der Datei, bis sie abgeschrieben sind.
+- **Anlagegüter** stehen jedes Jahr wieder in der Datei, bis sie abgeschrieben sind. Ein Verkauf gehört auch danach hinein. Siehe [Verkauft, entnommen, kaputt](#verkauft-entnommen-kaputt-abgang).
 
 ## `firma`
 
@@ -199,8 +199,47 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | `nutzungsdauerJahre` | Pflicht bei `linear`. Bei `gwg` nur für Geräte mit `umsatzsteuer`: `ganz` ab 500 € netto. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
 | `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis |
 | `gemischteNutzung` | nur bei Geräten, die du auch privat nutzt, siehe unten |
+| `abgang` | nur wenn du das Gut verkauft, privat übernommen, verschrottet oder verloren hast |
 
 `leistungsdatum` ist der Tag, an dem du das Gerät bekommen hast.
+
+## Verkauft, entnommen, kaputt: `abgang`
+
+Die Buchung des Kaufs bleibt, wie sie ist. `abgang` kommt dazu:
+
+```json
+"abgang": {"art": "verkauf", "datum": "2026-05-31", "steuerfall": "regel-19", "netto": "900,00", "steuer": "171,00", "zahlungsdatum": "2026-06-03"}
+"abgang": {"art": "entnahme", "datum": "2026-05-31", "teilwert": "1000,00", "einkaufspreis": "1000,00"}
+"abgang": {"art": "verschrottung", "datum": "2026-05-31"}
+"abgang": {"art": "verlust", "datum": "2026-05-31", "beiPrivaterNutzung": false}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `art` | `verkauf`, `entnahme` (gehört jetzt dir privat, auch wenn du es privat verschenkst), `verschrottung`, `verlust` (zerstört, gestohlen, verloren) |
+| `datum` | Tag der Übergabe, der Entnahme oder des Verlusts |
+| `steuerfall` | Verkauf: wie bei [Einnahmen](#steuerfälle-bei-einnahmen), auch mit `ustIdKunde`. Kleinunternehmer: `kleinunternehmer`. Geräte mit `umsatzsteuer`: `keine` trotz möglicher Vorsteuer: `kein-umsatz`. |
+| `netto`, `steuer` oder `brutto` | Verkauf: der ganze Preis. Bei Geräten mit `umsatzsteuer`: `anteilig` nur `brutto`, das Programm teilt. |
+| `zahlungsdatum` | Verkauf: Tag, an dem das Geld kam, oder `null` |
+| `rechnungsdatum` | Verkauf: nur bei `eu-lieferung` nötig |
+| `keineVorsteuerWeil` | Verkauf: Nur wenn das Programm danach fragt. `rechnung`: Die Kaufrechnung reichte nicht. `andere-gruende`: z. B. steuerfreie Umsätze. Dann bricht es ab (§ 15a UStG). |
+| `teilwert` | Entnahme: Was ist das Gut an diesem Tag für den Betrieb wert? Durftest du beim Kauf Vorsteuer abziehen, ohne Umsatzsteuer. |
+| `einkaufspreis` | Entnahme: Was würde ein gleiches, gleich altes Gut an diesem Tag im Einkauf kosten, ohne Umsatzsteuer? Nur nötig, wenn du beim Kauf Vorsteuer abziehen durftest. |
+| `beiPrivaterNutzung` | Verlust: `true`, wenn es während einer privaten Nutzung passiert ist |
+
+Was das Programm daraus macht:
+
+- **Abschreibung** bis zum Monat des Abgangs, dieser zählt voll. Der Rest ist der Restbuchwert und eine Ausgabe (Kennzahl 135). Bei `gwg` und `digital-1-jahr` gibt es keinen.
+- **Verkauf:** Der Preis ist Einnahme, wenn das Geld kommt (Kennzahl 102). Bei auch privat genutzten Geräten des Betriebs zählt er ganz.
+- **Entnahme:** Der Teilwert ist Einnahme. Durftest du beim Kauf Vorsteuer abziehen, fällt Umsatzsteuer auf den heutigen Einkaufspreis an.
+- **Verlust bei privater Nutzung:** Der Restbuchwert mindert den Gewinn nicht.
+- **Privates Gerät** (`einkommensteuer`: `privat`): Preis und Restbuchwert zählen nicht, Umsatzsteuer schon.
+- **Geld auf dem Privatkonto:** Buch den Betrag zusätzlich als `privatentnahme`. Bei privaten Geräten nennt `euer` den Betrag.
+- **Versicherung oder Schadensersatz** ist eine eigene `einnahme` mit `kein-umsatz`.
+
+Liegen Verkauf und Zahlung in verschiedenen Jahren, gehört das Gut mit `abgang` in beide Dateien.
+
+**Nicht unterstützt:** Fahrzeuge, Gebäude, Raten, Tausch, nachträglicher Preisnachlass, Verkauf unter Wert an Angehörige und die Entnahme von Software mit Vorsteuer.
 
 ## Betrieblich und privat: `gemischteNutzung`
 

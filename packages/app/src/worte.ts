@@ -1,4 +1,4 @@
-import type { AusgabeFall, Buchung, EinnahmeFall, Stand } from "@steuern/rechenkern";
+import type { AbgangArt, AusgabeFall, Buchung, EinnahmeFall, Stand } from "@steuern/rechenkern";
 
 export const STAND: Readonly<Record<Stand, string>> = {
   kommt: "Kommt noch",
@@ -21,6 +21,13 @@ export const ART: Readonly<Record<Buchung["art"], string>> = {
   privateinlage: "Privat eingelegt",
   homeoffice: "Tage im Homeoffice",
   kilometer: "Fahrten mit dem privaten Auto",
+};
+
+export const ABGANG: Readonly<Record<AbgangArt, string>> = {
+  verkauf: "verkauft",
+  entnahme: "entnommen",
+  verschrottung: "verschrottet",
+  verlust: "zerstört, gestohlen oder verloren",
 };
 
 export const STEUERFALL: Readonly<Record<EinnahmeFall | AusgabeFall, string>> = {

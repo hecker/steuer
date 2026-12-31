@@ -1,4 +1,5 @@
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
+import { entnahmesteuer } from "../buchungen/abgang.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
 import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -63,9 +64,11 @@ export const USTVA_NICHT_UNTERSTUETZT: readonly string[] = [
   "Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland",
   "Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte",
   "Private Nutzung betrieblicher Fahrzeuge (1-%-Regelung, Fahrtenbuch)",
-  "Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)",
+  "Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)",
+  "Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)",
+  "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
-  "Berichtigung der Vorsteuer in späteren Jahren (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)",
+  "Berichtigung der Vorsteuer in späteren Jahren oder beim Verkauf (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)",
   "Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Organschaft",
   "Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt",
 ];
@@ -90,7 +93,9 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   }
   for (const b of buchhaltung.buchungen) {
     const privat = b.art === "anlage" ? summeWertabgaben(wertabgaben(buchhaltung.firma, b, buchhaltung.jahr).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis)) : 0;
-    if (privat !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für die private Nutzung von „${b.text}“ (${b.id}). Behalte das Gerät jedes Jahr in der Datei, bis die Verteilung endet.`);
+    if (privat !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für die private Nutzung von „${b.text}“ (${b.id}). ${b.art === "anlage" && b.abgang ? "Mit dem Abgang endet das." : "Behalte das Gerät jedes Jahr in der Datei, bis die Verteilung endet."}`);
+    const entnahme = b.art === "anlage" && b.abgang && b.abgang.datum >= zeitraum.von && b.abgang.datum <= zeitraum.bis ? entnahmesteuer(buchhaltung.firma, b) : null;
+    if (entnahme && entnahme.grundlage !== 0) ergebnis.hinweise.push(`Kennzahl ${entnahme.satz === ladeWissen("umsatzsteuer", buchhaltung.jahr).wert("steuersatzRegel") ? "81" : "86"} enthält ${alsText(entnahme.grundlage)} für die Entnahme von „${b.text}“ (${b.id}): der heutige Einkaufspreis, nicht der Kaufpreis von damals (§ 10 Abs. 4 UStG).`);
   }
   if (buchhaltung.buchungen.some((b) => b.art === "einnahme" && b.steuerfall === "steuerfrei-ohne-vorsteuer")) {
     ergebnis.hinweise.push("Es gibt steuerfreie Umsätze ohne Vorsteuerabzug. Für Ausgaben, die dazu gehören, ist die Vorsteuer nicht abziehbar („vorsteuerabzug“: false). Bei gemischt genutzten Ausgaben nur den abziehbaren Teil getrennt buchen.");

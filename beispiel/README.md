@@ -7,6 +7,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `atelier-2025.json` | Designatelier, Freiberufler, Ist-Versteuerung, Voranmeldung je Quartal, ganzes Jahr |
 | `atelier-2026.json` | dasselbe Atelier, erstes Quartal 2026 |
 | `gemischt-2026.json` | Texterin mit Laptop, Handy und Handyvertrag, die auch privat genutzt werden |
+| `abgang-2026.json` | Filmemacher verkauft die Kamera, nimmt den Laptop privat und verschrottet einen Kamerakran |
 | `kleinunternehmer-2026.json` | Yogalehrerin als Kleinunternehmerin mit einem Software-Abo aus Irland |
 | `eu-kunden-2026.json` | Keramikwerkstatt mit Firmenkunden in Wien und Lyon, Zusammenfassende Meldung |
 | `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
@@ -48,6 +49,14 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Juni: Vasen 3.000 €. Dazu die Leistungen des Quartals: Beratung 500 € − Nachlass 100 € = 400 €. Der 25.07. ist ein Samstag, Frist: **27.07.2026**.
 
 **E-Rechnung:** 3 × 120,00 € = 360,00 €, minus 10 % Rabatt 36,00 € = 324,00 € netto. 19 % = 61,56 €, brutto **385,56 €**.
+
+**Verkauf, Entnahme, Verschrottung 2026:**
+
+- **Kamera:** 3.600 € netto auf 36 Monate, 100 € im Monat. Wert Ende 2025: 2.400 €. Verkauf am 31.05.: Abschreibung 5 × 100 = 500 €, Restbuchwert 1.900 €, Einnahme 900 € und 171 € Umsatzsteuer.
+- **Laptop:** 2025 voll abgeschrieben. Entnahme am 10.08.: Einnahme 400 €, Umsatzsteuer 19 % von 400 € = 76 €.
+- **Kamerakran:** 1.200 € netto auf 60 Monate, 20 € im Monat. Wert Ende 2025: 960 €. Verschrottet am 30.09.: Abschreibung 9 × 20 = 180 €, Restbuchwert 780 €.
+- **Voranmeldungen:** 760,00 €, 171,00 € und 76,00 €.
+- **EÜR:** Einnahmen 4.000 + 900 + 400 + 1.007 Umsatzsteuer = 6.307 €. Ausgaben 680 Abschreibung + 2.680 Restbuchwerte + 1.007 Umsatzsteuer = 4.367 €. Gewinn: **1.940,00 €**.
 
 **Fotostudio, Voranmeldungen 2026:**
 

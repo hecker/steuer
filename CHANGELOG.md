@@ -11,6 +11,7 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 **Ergebnisse**
 
 - EÜR und Voranmeldung: Geräte und Verträge, die auch privat genutzt werden, gehen jetzt mit `gemischteNutzung`. Buchungen ohne diese Angabe rechnen wie vorher.
+- EÜR und Voranmeldung: Verkauf, Entnahme, Verschrottung und Verlust von Anlagegütern gehen jetzt mit `abgang`. Dateien ohne diese Angabe rechnen wie vorher.
 - Holding: Reicht eine Rechnung bis 800 € in das nächste Jahr, musst du jetzt eine steuerliche Wahl angeben (`wahlrechte`). Vorher hat das Programm solche Kosten immer verteilt. Mit `verteilen` bleibt das Ergebnis gleich.
 - Holding: Hat Konto 1600 aus dem Vorjahr einen Saldo, ist `abgrenzungNurHandelsbilanz` Pflicht.
 - Holding: Eine Rechnung darf in mehreren Teilen bezahlt sein (`zahlungen`).

@@ -19,6 +19,14 @@ export interface Verlauf {
 function zaehltAm(b: Buchung | undefined, schluessel: string): Tag | null {
   if (!b || !("zahlungsdatum" in b)) return null;
   if (b.art !== "anlage" || schluessel === "vorsteuer") return b.zahlungsdatum;
+  if (b.abgang) {
+    const { abgang } = b;
+    if (schluessel === "restbuchwerte") return abgang.datum;
+    // Bei gemischter Nutzung steckt in diesen Beträgen auch die private Nutzung des ganzen Jahres.
+    if (schluessel === "anlagenabgang" || (!b.gemischteNutzung && (schluessel === "vereinnahmteUmsatzsteuer" || schluessel === "nutzungsentnahme"))) {
+      return abgang.art === "verkauf" ? abgang.zahlungsdatum : abgang.datum;
+    }
+  }
   return schluessel === "gwg" ? b.leistungsdatum : null;
 }
 

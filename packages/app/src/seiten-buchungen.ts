@@ -5,7 +5,7 @@ import type { Betrieb, Belegfund, Datei } from "./daten.ts";
 import { type Filter, NUR, betragVon, filtere, istGefiltert } from "./filter.ts";
 import { type Html, html } from "./html.ts";
 import { type Rahmen, abschnitt, adresse, belegadresse, buchungsadresse, datum, geld, geraetGrund, geruest, titelblock, wannUndBeleg, zeitraumadresse } from "./seiten.ts";
-import { ART, STEUERFALL } from "./worte.ts";
+import { ABGANG, ART, STEUERFALL } from "./worte.ts";
 
 const JE_BLATT = 100;
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -146,6 +146,7 @@ export function buchung(r: Rahmen, d: Betrieb, b: Buchung): Html {
     ["Leistung", "leistungsdatum" in b ? datum(b.leistungsdatum) : null],
     ["Rechnung", "rechnungsdatum" in b ? datum(b.rechnungsdatum) : null],
     ["Zahlung", "zahlungsdatum" in b ? (b.zahlungsdatum ? datum(b.zahlungsdatum) : html`<span class="warnung">noch offen</span>`) : null],
+    ["Abgang", b.art === "anlage" && b.abgang ? html`am ${datum(b.abgang.datum)} ${ABGANG[b.abgang.art]}${b.abgang.art === "verkauf" && b.abgang.zahlungsdatum === null && html`, <span class="warnung">noch nicht bezahlt</span>`}` : null],
     ["Notiz", b.notiz ? html`<span data-fremd>${b.notiz}</span>` : null],
     ["Kennung in der Datei", html`<span data-fremd>${b.id}</span>`],
   ];
