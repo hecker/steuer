@@ -345,6 +345,17 @@ test("Negativer Teil ist größer als der Rest: Das ist eher eine Gutschrift, da
   bricht(() => ustva("2026-Q1", IST, paar({}, halb, paar({}, halb)[1] ?? {})), /größer als der Rest/);
 });
 
+test("Negativer Teil mit anderem Stand beim Kauf als der Rest: Frage, auch wenn die Firma heute Kleinunternehmer ist", () => {
+  // Leistung und Rechnung im Dezember 2025, bezahlt im März 2026
+  const frueher = { rechnungsdatum: "2025-12-05", leistungsdatum: "2025-12-02" };
+  const klein = { ...frueher, kaufAlsKleinunternehmer: true };
+  const normal = { ...frueher, kaufAlsKleinunternehmer: false };
+  for (const buchungen of [paar(klein, normal), paar(normal, klein)]) for (const firma of [IST, KLEIN]) bricht(() => euer(2026, firma, buchungen), /„kaufAlsKleinunternehmer“ ist hier anders/);
+  bricht(() => euer(2026, KLEIN, paar(normal, { ...normal, vorsteuerabzug: false })), /„vorsteuerabzug“ ist hier anders/);
+  // Kosten 1.190,00 − 214,00 = 976,00
+  assert.equal(euer(2026, IST, paar(klein, klein)).gewinnCent, -97600);
+});
+
 test("Rabatt auf ein Gerät: Abbruch, denn er mindert den Anschaffungspreis und nicht sofort die Kosten", () => {
   const schreibtisch = { art: "anlage", gruppe: "buero", abschreibung: "linear", nutzungsdauerJahre: 13, kategorie: undefined };
   const gemischt = { ...schreibtisch, gemischteNutzung: { gegenstand: "geraet", betrieblichProzent: 60, einkommensteuer: "betrieb", umsatzsteuer: "anteilig" } };

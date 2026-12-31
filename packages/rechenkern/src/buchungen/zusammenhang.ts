@@ -53,7 +53,8 @@ const BEGRENZT: ReadonlySet<string> = new Set(["bewirtung", "geschenke", "nichtA
 function unterschiede(firma: Firma, teil: Ausgabe, r: Ausgabe): string[] {
   const ohneSteuer = [teil, r].some((b) => b.steuerfall === "ohne-umsatzsteuer");
   return [
-    ...(firma.umsatzsteuer !== "kleinunternehmer" && !ohneSteuer && teil.vorsteuerabzug !== r.vorsteuerabzug ? ["„vorsteuerabzug“"] : []),
+    ...(kleinBeimKauf(firma, teil) !== kleinBeimKauf(firma, r) ? ["„kaufAlsKleinunternehmer“"] : []),
+    ...(!(kleinBeimKauf(firma, teil) && kleinBeimKauf(firma, r)) && !ohneSteuer && teil.vorsteuerabzug !== r.vorsteuerabzug ? ["„vorsteuerabzug“"] : []),
     ...(teil.kategorie !== r.kategorie && (BEGRENZT.has(teil.kategorie) || BEGRENZT.has(r.kategorie)) ? ["„kategorie“"] : []),
     ...(teil.gemischteNutzung?.betrieblichProzent !== r.gemischteNutzung?.betrieblichProzent ? ["„gemischteNutzung“"] : []),
     ...(teil.wiederkehrend?.gehoertZuJahr !== r.wiederkehrend?.gehoertZuJahr || teil.wiederkehrend?.faelligkeit !== r.wiederkehrend?.faelligkeit ? ["„wiederkehrend“"] : []),
