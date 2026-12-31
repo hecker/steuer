@@ -76,6 +76,14 @@ test("EÜR 2027 und fehlende Angaben brechen ab", () => {
   assert.match(cli("sondervorauszahlung", beispiel("atelier-2026.json")).stderr, /Sondervorauszahlung: Das Steuerjahr 2026/);
 });
 
+test("Beispiel mit EU-Kunden: Zusammenfassende Meldung", () => {
+  const datei = beispiel("eu-kunden-2026.json");
+  assert.match(cli("zm", datei, "--zeitraum", "2026-Q1").stdout, /Frist: 27\.04\.2026[\s\S]*ATU12345678 .* 1 +2\.000,00 € +2000\n[\s\S]*21 +2\.650,00 € .*stimmt/);
+  assert.match(cli("zm", datei, "--zeitraum", "2026-Q2").stdout, /April und Mai 2026\nFrist: 25\.06\.2026[\s\S]*55\.000,00 €[\s\S]*Juni 2026\nFrist: 27\.07\.2026[\s\S]*400,00 €/);
+  assert.equal(JSON.parse(cli("zm", datei, "--zeitraum", "2026-Q2", "--json").stdout).meldungen.length, 2);
+  assert.match(cli("ustva", datei, "--zeitraum", "2026-Q1").stdout, /11\.05\.2026[\s\S]*„pnpm steuern zm“/);
+});
+
 test("Fehler in der Datei: Abbruch mit Code 1 und ohne Ergebnis", () => {
   const datei = join(mkdtempSync(join(tmpdir(), "steuern-")), "kaputt.json");
   writeFileSync(datei, '{"format":"steuern-buchungen/1","jahr":2026,"firma":{},"buchungen":[]}');
@@ -96,7 +104,7 @@ test("Ein „--“ vor dem Befehl stört nicht", () => {
 });
 
 test("Falscher Aufruf: Code 2", () => {
-  for (const args of [["quatsch", "x"], ["ustva", beispiel("atelier-2025.json")], ["euer"], ["euer", "x", "--zeitraum", "2026-Q1"], ["euer", "--falsch"], ["fristen"], ["fristen", "x", "--zeitraum", "2027-01"], ["sondervorauszahlung", "x", "--saldenliste"]]) {
+  for (const args of [["quatsch", "x"], ["ustva", beispiel("atelier-2025.json")], ["euer"], ["euer", "x", "--zeitraum", "2026-Q1"], ["euer", "--falsch"], ["fristen"], ["zm", beispiel("atelier-2025.json")], ["fristen", "x", "--zeitraum", "2027-01"], ["sondervorauszahlung", "x", "--saldenliste"]]) {
     assert.equal(cli(...args).status, 2, args.join(" "));
   }
   assert.equal(cli("--hilfe").status, 0);
@@ -110,8 +118,9 @@ test("Jede Ausgabe nennt Version und Commit", () => {
   const holding = ["holding", beispiel("holding-2026.json")];
   const fristen = ["fristen", beispiel("monatlich-2027.json")];
   const voraus = ["sondervorauszahlung", beispiel("monatlich-2027.json")];
-  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, euer, holding, fristen, voraus, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
-  for (const args of [quartal, euer, holding, fristen, voraus, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
+  const zm = ["zm", beispiel("eu-kunden-2026.json"), "--zeitraum", "2026-Q1"];
+  for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, zm, euer, holding, fristen, voraus, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
+  for (const args of [quartal, zm, euer, holding, fristen, voraus, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
   const liste = cli(...holding, "--saldenliste");
   assert.equal(liste.stderr, fuss);
   assert.doesNotMatch(liste.stdout, /Version|Commit/);

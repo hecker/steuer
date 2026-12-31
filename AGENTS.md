@@ -8,7 +8,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 | Wunsch | Datei |
 | --- | --- |
-| Umsatzsteuer-Voranmeldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
+| Umsatzsteuer-Voranmeldung, Zusammenfassende Meldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
 | Einnahmenüberschussrechnung (EÜR) | `.agents/skills/euer/SKILL.md` |
 | Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 
@@ -43,6 +43,7 @@ pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1  # auch --json
 pnpm steuern fristen beispiel/monatlich-2027.json                  # auch --json
 pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json      # auch --json
+pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1   # Zusammenfassende Meldung, auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste
 pnpm steuern umfang                                               # was unterstützt ist und was nicht

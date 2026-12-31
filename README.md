@@ -19,6 +19,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 | **Umsatzsteuer-Voranmeldung** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
 | **Abgabefristen der Voranmeldung, je Monat oder je Quartal** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
 | **Sondervorauszahlung für die Dauerfristverlängerung** | Firmen, die je Monat melden | 2027 |
+| **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 
@@ -52,6 +53,16 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Kleinunternehmer, die wegen § 13b UStG jeden Monat melden (das Programm bricht ab)
 - Niedrigere Festsetzung auf Antrag, z. B. wegen außergewöhnlicher Umsätze im Vorjahr
 - Ende der Tätigkeit oder Verzicht auf die Dauerfristverlängerung während des Jahres
+
+**Zusammenfassende Meldung für Umsätze in andere EU-Länder**
+
+- Dreiecksgeschäfte mit Waren zwischen drei EU-Ländern. Sie zählen auch für die Grenze zur monatlichen Meldung mit.
+- Eigene Waren in ein anderes EU-Land bringen, z. B. in ein Lager dort, auch Konsignationslager
+- Verkauf neuer Fahrzeuge in andere EU-Länder
+- Dienstleistungen, die im Land des Kunden steuerfrei sind. Sie gehören nicht in die Meldung.
+- Dauerleistungen über mehr als ein Jahr ohne Teilabrechnung: Sie zählen spätestens am Jahresende
+- Meldung einmal im Jahr für Firmen, die von Voranmeldungen befreit sind (§ 18a Abs. 9 UStG)
+- Berichtigung einer schon abgegebenen Meldung, eigene Meldung einer Organgesellschaft
 
 **EÜR (Gewinn für das Finanzamt)**
 
@@ -106,7 +117,6 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 **Gar nicht enthalten**
 
 - Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer
-- Zusammenfassende Meldung
 - Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung, E-Bilanz-Datei
@@ -146,6 +156,7 @@ pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
 pnpm steuern fristen beispiel/monatlich-2027.json
 pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json
+pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1
 pnpm steuern euer beispiel/atelier-2025.json
 pnpm steuern holding beispiel/holding-2026.json
 pnpm steuern umfang                       # was unterstützt ist und was nicht

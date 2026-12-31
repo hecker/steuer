@@ -14,6 +14,8 @@ import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json"
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
+import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
+import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json" with { type: "json" };
 import { SteuernFehler } from "./fehler.ts";
 
 export interface Quelle {
@@ -52,6 +54,8 @@ export interface Wissensdatei {
   quellen: Record<string, Quelle>;
   werte: Record<string, Wert>;
   zeilen: Record<string, Formularzeile>;
+  /** Aufbau der USt-IdNr. nach dem Länderkürzel, als regulärer Ausdruck */
+  ustIdNr?: Record<string, string>;
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
@@ -61,6 +65,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   gewerbesteuer2025, gewerbesteuer2026,
   ausschuettung2025, ausschuettung2026,
   fristen2025, fristen2026,
+  zusammenfassend2025, zusammenfassend2026,
 ];
 
 export class Wissen {

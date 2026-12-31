@@ -4,11 +4,11 @@ import { type Cent, alsText, anteil, leseBetrag, prozent } from "../gemeinsam/ge
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
   ABSCHREIBUNGEN, ANLAGE_GRUPPEN, AUSGABE_FAELLE, type AusgabeFall, type Buchhaltung, type Buchung, EINNAHME_FAELLE,
-  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, SONDERFAELLE, UMSATZSTEUER_ARTEN, type Umsatzsteuerangaben, type Wiederkehrend,
+  type EinnahmeFall, FORMAT, type Firma, GEMISCHT_GEGENSTAENDE, type GemischteKosten, type GemischtesGeraet, KATEGORIEN, NICHT_TEILBAR, RECHTSFORMEN, RHYTHMEN, SONDERFAELLE, UMSATZSTEUER_ARTEN, type Umsatzsteuerangaben, type Wiederkehrend, type Zeitspanne, type ZmAngaben,
 } from "./format.ts";
-import { leseZeitraum, monateIm } from "../umsatzsteuer/zeitraum.ts";
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { leseJson } from "./json.ts";
+import { leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
 import { pruefeZusammenhang } from "./zusammenhang.ts";
 
 /** Abweichung zwischen Rechnungssteuer und nachgerechneter Steuer, die als Rundung durchgeht. */
@@ -174,6 +174,45 @@ function leseUmsatzsteuerangaben(l: Leser, jahr: number): Umsatzsteuerangaben {
     voranmeldungenVorjahr,
     sondervorauszahlungVorjahr: l.betragOderNull("sondervorauszahlungVorjahr"),
   };
+  l.unbekannteFelder();
+  return angaben;
+}
+
+function leseZeitspanne(l: Leser, feld: string): Zeitspanne | null {
+  if (!l.hat(feld)) return null;
+  const roh = l.roh(feld);
+  if (!istObjekt(roh)) {
+    l.melde(`„${feld}“ braucht den ersten Monat, z. B. {"seit": "2026-01"}.`);
+    return null;
+  }
+  const s = l.unter(feld, roh);
+  const monat = (name: string): string => {
+    const wert = s.text(name);
+    if (wert !== "" && !/^20\d{2}-(0[1-9]|1[0-2])$/.test(wert)) s.melde(`„${name}“ muss ein Monat der Form JJJJ-MM sein.`);
+    return wert;
+  };
+  const spanne = { seit: monat("seit"), bis: s.hat("bis") ? monat("bis") : null };
+  if (spanne.bis !== null && spanne.bis < spanne.seit) s.melde("„bis“ liegt vor „seit“.");
+  s.unbekannteFelder();
+  return spanne;
+}
+
+function leseZmAngaben(l: Leser, jahr: number, gruendung: Tag | null): ZmAngaben {
+  let warenVorjahr: { zeitraum: string; betrag: Cent }[] | null = null;
+  if (l.hat("warenVorjahr")) {
+    const roh = l.roh("warenVorjahr");
+    if (!istObjekt(roh)) l.melde(`„warenVorjahr“ nennt je Quartal die Summe, z. B. {"${jahr - 1}-Q1": "0,00"}.`);
+    else {
+      const v = l.unter("warenVorjahr", roh);
+      warenVorjahr = Object.keys(roh).map((zeitraum) => {
+        const betrag = v.betrag(zeitraum);
+        if (!new RegExp(`^${jahr - 1}-Q[1-4]$`).test(zeitraum)) v.melde(`„${zeitraum}“ ist kein Quartal aus ${jahr - 1}. Beispiel: ${jahr - 1}-Q1.`);
+        else if (betrag !== 0 && gruendung !== null && leseZeitraum(zeitraum).bis < gruendung) v.melde(`${zeitraum} liegt vor „gruendung“. Umsätze kann es da nicht geben.`);
+        return { zeitraum, betrag };
+      });
+    }
+  }
+  const angaben = { warenVorjahr, warenMonatlich: leseZeitspanne(l, "warenMonatlich"), leistungenMonatlich: leseZeitspanne(l, "leistungenMonatlich") };
   l.unbekannteFelder();
   return angaben;
 }
@@ -390,6 +429,7 @@ export function leseBuchhaltung(json: string): Gelesen {
   const firmaRoh = kopf.roh("firma");
   const listeRoh = kopf.roh("buchungen");
   const angabenRoh = kopf.roh("umsatzsteuerangaben");
+  const zmRoh = kopf.roh("zusammenfassendeMeldung");
   kopf.unbekannteFelder();
   if (!istObjekt(firmaRoh)) fehler.push("Datei: Der Abschnitt „firma“ fehlt.");
   if (!Array.isArray(listeRoh)) fehler.push("Datei: Die Liste „buchungen“ fehlt.");
@@ -399,6 +439,9 @@ export function leseBuchhaltung(json: string): Gelesen {
   let umsatzsteuerangaben: Umsatzsteuerangaben | null = null;
   if (istObjekt(angabenRoh)) umsatzsteuerangaben = leseUmsatzsteuerangaben(new Leser(angabenRoh, "umsatzsteuerangaben", fehler), jahr);
   else if (angabenRoh !== undefined) fehler.push("Datei: Der Abschnitt „umsatzsteuerangaben“ muss ein Objekt sein.");
+  let zusammenfassendeMeldung: ZmAngaben | null = null;
+  if (istObjekt(zmRoh)) zusammenfassendeMeldung = leseZmAngaben(new Leser(zmRoh, "zusammenfassendeMeldung", fehler), jahr, firma.gruendung);
+  else if (zmRoh !== undefined) fehler.push("Datei: Der Abschnitt „zusammenfassendeMeldung“ muss ein Objekt sein.");
   const ids = new Set<string>();
   const buchungen: Buchung[] = [];
   listeRoh.forEach((roh: unknown, i) => {
@@ -416,6 +459,6 @@ export function leseBuchhaltung(json: string): Gelesen {
   });
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
-  const buchhaltung: Buchhaltung = { jahr, firma, buchungen, umsatzsteuerangaben };
+  const buchhaltung: Buchhaltung = { jahr, firma, buchungen, umsatzsteuerangaben, zusammenfassendeMeldung };
   return { buchhaltung, ...pruefeZusammenhang(buchhaltung) };
 }

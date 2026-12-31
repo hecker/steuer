@@ -8,6 +8,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `atelier-2026.json` | dasselbe Atelier, erstes Quartal 2026 |
 | `gemischt-2026.json` | Texterin mit Laptop, Handy und Handyvertrag, die auch privat genutzt werden |
 | `kleinunternehmer-2026.json` | Yogalehrerin als Kleinunternehmerin mit einem Software-Abo aus Irland |
+| `eu-kunden-2026.json` | Keramikwerkstatt mit Firmenkunden in Wien und Lyon, Zusammenfassende Meldung |
 | `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
 | `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
@@ -38,6 +39,12 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Voranmeldung 1. Quartal:** Privat am Laptop 40 % von 1.200 € = 480 €, verteilt auf 60 Monate 8 € je Monat, Februar und März 16 €. Umsatz 5.000 € + 16 € = 5.016 €, davon 19 % = 953,04 €. Vorsteuer 228,00 + 40 % von 133,00 + 50 % von 7,60 = 285,00 €. Zu zahlen: **668,04 €**.
 - **EÜR, Einnahmen:** 5.000,00 + 950,00 + 16,72 (19 % von 11 × 8 €) + 480,00 Privatanteil = 6.446,72 €.
 - **EÜR, Ausgaben:** Laptop 1.200,00, Handy 51,99 (Kosten 779,80 € × 10/60 × 40 %), Vertrag 20,00, Vorsteuer 285,00 = 1.556,99 €. Gewinn: **4.889,73 €**.
+
+**Keramikwerkstatt, Zusammenfassende Meldung 2026:**
+
+- 1. Quartal: Wien 1.200 + 800 = 2.000 €, Lyon 650 €, zusammen **2.650 €** wie in Kennzahl 21. Der 25.04. ist ein Samstag, Frist: **27.04.2026**.
+- 2. Quartal: Das Geschirr ist Ende März geliefert, aber im April berechnet und zählt im April. 20.000 € + 35.000 € = **55.000 €** im Mai, also über 50.000 €. Meldung für April und Mai bis **25.06.2026**.
+- Juni: Vasen 3.000 €. Dazu die Leistungen des Quartals: Beratung 500 € − Nachlass 100 € = 400 €. Der 25.07. ist ein Samstag, Frist: **27.07.2026**.
 
 **Fotostudio, Voranmeldungen 2026:**
 

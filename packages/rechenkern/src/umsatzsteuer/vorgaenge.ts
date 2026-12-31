@@ -45,7 +45,7 @@ export function frageNachRueckzahlung(ids: readonly string[]): string {
 const liste = (ids: readonly string[]): string => [...new Set(ids)].map((id) => `„${id}“`).join(", ");
 
 /** Rechnungstag, spätestens Ende des Monats nach der Leistung (§ 13 Abs. 1 Nr. 6, § 13b Abs. 2, § 18b UStG). */
-function rechnungSpaetestensFolgemonat(b: { rechnungsdatum: Tag; leistungsdatum: Tag }): Tag {
+export function rechnungSpaetestensFolgemonat(b: { rechnungsdatum: Tag; leistungsdatum: Tag }): Tag {
   return frueherer(b.rechnungsdatum, monatsende(b.leistungsdatum, 1));
 }
 

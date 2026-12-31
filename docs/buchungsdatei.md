@@ -56,6 +56,22 @@ Nur nötig für `pnpm steuern fristen` und `pnpm steuern sondervorauszahlung`. F
 | `voranmeldungenVorjahr` | Kennzahl 83 je Voranmeldung, z. B. `{"2026-01": "120,00", "2026-02": "-15,00"}` oder `{"2026-Q1": "300,00"}`. Alle Zeiträume ab Beginn, auch Nullmeldungen. Fehlende Zeiträume und solche vor dem Beginn nennt das Programm. |
 | `sondervorauszahlungVorjahr` | Kennzahl 39 aus dem Dezember des Vorjahres, `"0,00"` wenn es keine gab |
 
+## `zusammenfassendeMeldung`
+
+Nur nötig, wenn du Waren an Firmen in anderen EU-Ländern verkaufst. Steht neben `firma`. Das Programm fragt danach, wenn es die Angaben braucht.
+
+```json
+"zusammenfassendeMeldung": {
+  "warenVorjahr": {"2025-Q1": "0,00", "2025-Q2": "0,00", "2025-Q3": "12000,00", "2025-Q4": "50000,00"}
+}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `warenVorjahr` | Summe der Waren in andere EU-Länder je Quartal des Vorjahres, ohne Dienstleistungen, nach Abzug von Gutschriften. Lag eines der vier vorigen Quartale über 50.000 €, meldest du je Monat. |
+| `warenMonatlich` | nur wenn du freiwillig je Monat meldest: erster Monat, z. B. `{"seit": "2026-01"}`, nach einem Widerruf auch der letzte als `bis` |
+| `leistungenMonatlich` | nur wenn du Waren je Monat meldest und Dienstleistungen im eigenen Monat statt im letzten Monat des Quartals: `{"seit": "2026-01"}` |
+
 ## Jede Buchung
 
 `id` (eindeutig), `art` und `text` sind Pflicht. `beleg` (z. B. Dateiname) und `notiz` sind freie Zusatzangaben.
