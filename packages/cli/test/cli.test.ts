@@ -56,6 +56,12 @@ test("Fehler in der Datei: Abbruch mit Code 1 und ohne Ergebnis", () => {
   assert.equal(cli("euer", join(wurzel, "gibt-es-nicht.json")).status, 1);
 });
 
+test("Ein „--“ vor dem Befehl stört nicht", () => {
+  const { status, stdout } = cli("--", "ustva", beispiel("atelier-2025.json"), "--zeitraum", "2025-Q1");
+  assert.equal(status, 0);
+  assert.match(stdout, /114,50/);
+});
+
 test("Falscher Aufruf: Code 2", () => {
   for (const args of [["quatsch", "x"], ["ustva", beispiel("atelier-2025.json")], ["euer"], ["euer", "x", "--zeitraum", "2026-Q1"], ["euer", "--falsch"]]) {
     assert.equal(cli(...args).status, 2, args.join(" "));

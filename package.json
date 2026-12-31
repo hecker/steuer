@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
+  "packageManager": "pnpm@12.31.0",
   "engines": { "node": ">=22.18" },
-  "workspaces": ["packages/*"],
   "scripts": {
     "steuern": "node packages/cli/src/main.ts",
     "test": "node --test \"packages/*/test/**/*.test.ts\" \"scripts/*.test.ts\"",
@@ -12,9 +12,10 @@
     "skills": "node scripts/skills.ts",
     "wissen": "node scripts/steuerwissen.ts",
     "daten": "node scripts/daten.ts",
-    "check": "npm run typecheck && npm test && npm run daten"
+    "check": "pnpm typecheck && pnpm test && pnpm daten"
   },
   "devDependencies": {
+    "@steuern/rechenkern": "workspace:*",
     "@types/node": "^22.18.0",
     "typescript": "^5.9.0"
   }

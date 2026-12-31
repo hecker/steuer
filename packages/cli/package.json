@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN ../../LICENSE.md",
-  "dependencies": { "@steuern/rechenkern": "0.1.0" }
+  "dependencies": { "@steuern/rechenkern": "workspace:*" }
 }

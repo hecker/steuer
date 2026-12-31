@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
+import { type Anfrage, fassung, pruefeZustimmung } from "./cla.ts";
 import { istIban, istSteuerId, pruefeDateiname, pruefeInhalt } from "./daten.ts";
 import { skills } from "./skills.ts";
 import { abweichungen, erzeuge } from "./steuerwissen.ts";
@@ -22,7 +23,7 @@ test("AGENTS.md nennt jeden Skill", () => {
 });
 
 test("Wissensseiten und llms.txt sind aktuell", () => {
-  assert.deepEqual(abweichungen(wurzel), [], "Bitte „npm run wissen“ ausführen.");
+  assert.deepEqual(abweichungen(wurzel), [], "Bitte „pnpm wissen“ ausführen.");
   for (const [pfad, inhalt] of erzeuge(wurzel)) assert.doesNotMatch(inhalt, /\{\{|undefined|NaN/, pfad);
 });
 
@@ -76,4 +77,43 @@ test("Datenprüfung: keine Fehlalarme", () => {
   assert.equal(pruefeDateiname("kontoauszug.csv").length, 1);
   assert.equal(pruefeDateiname("scan.jpg").length, 1);
   assert.deepEqual(["web/public/foto.jpg", "README.md", "packages/x/csv.ts", "holding/beispiel/kontenplan.csv"].flatMap(pruefeDateiname), []);
+});
+
+test("CLA: Vorlage für Pull Requests nennt die aktuelle Fassung", () => {
+  const lies = (datei: string): string => readFileSync(join(wurzel, datei), "utf8");
+  const vorlage = lies(".github/pull_request_template.md");
+  const nummer = fassung(lies("CLA.md"));
+  const zeile = `| @beispiel | ${nummer} | 2027-01-02 |`;
+  const pruefe = (text: string): string[] => pruefeZustimmung({ von: "beispiel", inhaber: "chef", text }, lies("CLA.md"), zeile, "2027-01-02");
+  assert.equal(pruefe(vorlage).length, 1);
+  assert.deepEqual(pruefe(vorlage.replace("- [ ] **Pflicht:** Ich stimme", "- [x] **Pflicht:** Ich stimme")), []);
+});
+
+test("CLA: Kästchen und Eintrag sind nötig, außer beim Projektinhaber und Dependabot", () => {
+  const cla = "# CLA\n\nFassung 1.1\n";
+  const kasten = "- [x] Ich stimme der [Vereinbarung](https://example.org/CLA.md) zu (CLA, Fassung 1.1).";
+  const zeile = "| @Beispiel | 1.1 | 2027-01-02 |";
+  const fehlt = (a: Partial<Anfrage>, liste = zeile): number => pruefeZustimmung({ von: "beispiel", inhaber: "chef", text: kasten, ...a }, cla, liste, "2027-01-02").length;
+  assert.equal(fehlt({}), 0);
+  assert.equal(fehlt({ text: kasten.replace("[x]", "[X]") }), 0);
+  for (const text of ["", kasten.replace("[x]", "[ ]"), kasten.replace("1.1", "1.0"), `<!-- \n${kasten}\n-->`, `<!-- \n${kasten}`]) assert.equal(fehlt({ text }), 1, text);
+  for (const liste of ["", "| @beispiel | 1.0 | 2027-01-02 |", "| @beispiel2 | 1.1 | 2027-01-02 |", "| @beispiel | 1.1 | |", "@beispiel 1.1 2027-01-02"]) assert.equal(fehlt({}, liste), 1, liste);
+  assert.equal(fehlt({ text: "" }, ""), 2);
+  for (const von of ["chef", "dependabot[bot]"]) assert.equal(fehlt({ von, text: "" }, ""), 0, von);
+  assert.equal(fehlt({ von: "dependabot", text: "" }, ""), 2);
+});
+
+/** Was mit dem Programm oder der Website ausgeliefert wird. Nur Lizenzen, die kommerzielle Nutzung ohne Copyleft für unseren Code erlauben. */
+const AUSGELIEFERT: Readonly<Record<string, string>> = {
+  "@fontsource-variable/geist": "OFL-1.1", // Schrift. Nur die Schrift selbst muss unter ihrer Lizenz bleiben.
+};
+
+test("Lizenzen: jedes ausgelieferte Paket ist geprüft", () => {
+  const manifeste = ["packages/cli", "packages/rechenkern", "web"].map((ordner) => `${ordner}/package.json`);
+  const fremd = manifeste.flatMap((datei) => {
+    const { dependencies = {}, optionalDependencies = {}, peerDependencies = {} } = JSON.parse(readFileSync(join(wurzel, datei), "utf8"));
+    return Object.entries({ ...dependencies, ...optionalDependencies, ...peerDependencies }).filter(([, version]) => version !== "workspace:*").map(([name]) => name);
+  });
+  assert.deepEqual(fremd.filter((name) => !(name in AUSGELIEFERT)), [],
+    "Lizenz prüfen, auch die der mitgebrachten Pakete („pnpm licenses list --prod“), dann in AUSGELIEFERT eintragen. Werkzeuge, die nicht ausgeliefert werden, gehören in devDependencies.");
 });

@@ -102,7 +102,7 @@ steuerjahr: ${jahr}
 geprueft: ${geprueft}
 ---
 
-<!-- Erzeugt mit "npm run wissen" aus ${VORLAGEN}/${name}.md. Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen" aus ${VORLAGEN}/${name}.md. Nicht von Hand ändern. -->
 
 # ${titel}
 
@@ -137,7 +137,7 @@ export function erzeuge(wurzel: string): Map<string, string> {
   const abschnitte = (pfad: string, tiefe: string): string => jahre.flatMap((j) =>
     Object.entries(THEMEN).map(([id, titel]) => `${tiefe} ${titel} ${j}\n\n${liste(j, id, pfad)}`)).join("\n\n");
 
-  const uebersicht = `<!-- Erzeugt mit "npm run wissen". Nicht von Hand ändern. -->
+  const uebersicht = `<!-- Erzeugt mit "pnpm wissen". Nicht von Hand ändern. -->
 
 # Steuerwissen für Selbstständige und kleine Firmen
 
@@ -182,6 +182,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
   }
   const rest = abweichungen(wurzel, soll);
-  for (const p of rest) console.error(`${p}: ${soll.has(p) ? "veraltet, bitte „npm run wissen“ ausführen" : "hat keine Vorlage, bitte löschen"}`);
+  for (const p of rest) console.error(`${p}: ${soll.has(p) ? "veraltet, bitte „pnpm wissen“ ausführen" : "hat keine Vorlage, bitte löschen"}`);
   if (rest.length > 0) process.exitCode = 1;
 }

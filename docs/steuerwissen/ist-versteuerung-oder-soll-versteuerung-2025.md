@@ -6,7 +6,7 @@ steuerjahr: 2025
 geprueft: 2026-12-31
 ---
 
-<!-- Erzeugt mit "npm run wissen" aus packages/rechenkern/wissen/seiten/ist-versteuerung-oder-soll-versteuerung.md. Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/wissen/seiten/ist-versteuerung-oder-soll-versteuerung.md. Nicht von Hand ändern. -->
 
 # Ist- oder Soll-Versteuerung 2025: Wann muss ich die Umsatzsteuer zahlen?
 

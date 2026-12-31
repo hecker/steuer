@@ -6,7 +6,7 @@ steuerjahr: 2025
 geprueft: 2026-12-31
 ---
 
-<!-- Erzeugt mit "npm run wissen" aus packages/rechenkern/wissen/seiten/betriebliche-fahrten-privates-auto.md. Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/wissen/seiten/betriebliche-fahrten-privates-auto.md. Nicht von Hand ändern. -->
 
 # Wie viel kann ich 2025 für betriebliche Fahrten mit dem privaten Auto absetzen?
 

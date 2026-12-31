@@ -12,7 +12,7 @@ const BELEGDATEI = /\.(pdf|csv|xlsx?|ods|numbers|docx?|heic|tiff?|sta|mt940|camt
 const BEISPIELTABELLE = /(^|\/)beispiel\/.*\.csv$/;
 const FOTO = /\.jpe?g$/i;
 /** Prüfsummen und Kennungen in Lockdateien sind keine Steuerdaten. */
-const OHNE_INHALT = /(^|\/)package-lock\.json$/;
+const OHNE_INHALT = /(^|\/)pnpm-lock\.yaml$/;
 /** Offizielle oder offensichtlich erfundene Beispiele, ohne Leerzeichen. */
 const ERLAUBT = new Set(["DE89370400440532013000", "12/345/67890", "123/456/78901", "123/4567/8901"]);
 

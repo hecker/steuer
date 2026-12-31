@@ -1,0 +1,2 @@
+# Überall gleiche Zeilenenden, auch unter Windows. Sonst weichen erzeugte Dateien ab.
+* text=auto eol=lf

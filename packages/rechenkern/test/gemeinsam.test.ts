@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bundesweiteFeiertage, istTag, keinWerktag, monatsende, naechsterWerktag, ostersonntag, plusTage, tag } from "../src/gemeinsam/datum.ts";
-import { alsEingabe, alsText, anteil, leseBetrag, prozent, volleEuro } from "../src/gemeinsam/geld.ts";
+import { alsEingabe, alsText, anteil, leseBetrag, prozent, summe, volleEuro } from "../src/gemeinsam/geld.ts";
 import { ladeWissen, unterstuetzteJahre, wissensdateien } from "../src/gemeinsam/wissen.ts";
 import { KATEGORIEN } from "../src/index.ts";
 import { abgabefrist } from "../src/umsatzsteuer/zeitraum.ts";
@@ -26,6 +26,24 @@ test("Beträge runden und schreiben", () => {
   assert.equal(alsText(123456789), "1.234.567,89 €");
   assert.equal(alsText(-100000), "-1.000,00 €");
   bricht(() => anteil(0.5, 1, 2), /ganzen Zahlen/);
+});
+
+test("Runden an den Grenzen: halbe Cent, Vorzeichen, sehr große Beträge", () => {
+  // Genau die Hälfte geht vom Nullpunkt weg, knapp darunter zu ihm hin.
+  assert.deepEqual([[1, 1, 2], [-1, 1, 2], [3, 1, 2], [-3, 1, 2], [49, 1, 100], [-49, 1, 100], [50, 1, 100]].map(([c = 0, z = 0, n = 1]) => anteil(c, z, n)), [1, -1, 2, -2, 0, 0, 1]);
+  assert.ok(Object.is(anteil(-1, 1, 100), 0)); // nie −0, sonst stünde „-0,00“ im Formular
+  // 1,15 € × 7 % = 8,05 Cent und 0,50 € × 7 % = 3,5 Cent: mit Kommazahlen leicht falsch
+  assert.deepEqual([prozent(115, 7), prozent(50, 7)], [8, 4]);
+  // Größter lesbarer Betrag: 9.999.999.999,99 € × 19 % = 1.899.999.999,9981 €
+  assert.equal(leseBetrag("9999999999,99"), 999_999_999_999);
+  assert.equal(leseBetrag("10000000000,00"), null);
+  assert.equal(prozent(999_999_999_999, 19), 190_000_000_000);
+  // Zwischenprodukt weit über 2^53: 9.999.999.999,99 € × 9.999.999 / 10.000.000 = 9.999.998.999,990000001 €
+  assert.equal(anteil(999_999_999_999, 9_999_999, 10_000_000), 999_999_899_999);
+  for (const nenner of [0, -1]) bricht(() => anteil(100, 1, nenner), /ganzen Zahlen/);
+  bricht(() => summe([Number.MAX_SAFE_INTEGER, 1]), /keine ganze Centzahl/);
+  bricht(() => summe([0.1]), /keine ganze Centzahl/);
+  assert.equal(summe([]), 0);
 });
 
 test("Kalender", () => {

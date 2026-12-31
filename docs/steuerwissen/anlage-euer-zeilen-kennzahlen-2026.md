@@ -6,7 +6,7 @@ steuerjahr: 2026
 geprueft: 2026-12-31
 ---
 
-<!-- Erzeugt mit "npm run wissen" aus packages/rechenkern/wissen/seiten/anlage-euer-zeilen-kennzahlen.md. Nicht von Hand ändern. -->
+<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/wissen/seiten/anlage-euer-zeilen-kennzahlen.md. Nicht von Hand ändern. -->
 
 # Anlage EÜR 2026: Welche Ausgabe gehört in welche Zeile?
 

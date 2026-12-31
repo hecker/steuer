@@ -17,6 +17,6 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
-**Seiten zum Nachlesen:** `seiten/` enthält Vorlagen. `npm run wissen` füllt sie mit den Werten von hier und schreibt [`docs/steuerwissen`](../../../docs/steuerwissen/README.md) und `llms.txt`. Platzhalter: `{{gwgGrenzeNetto}}` für einen Wert, `{{zeile:gwg}}` für eine Formularzeile, `{{jahr}}`, `{{vorjahr}}`, `{{folgejahr}}`. Der Kopf braucht Titel, Beschreibung und Thema.
+**Seiten zum Nachlesen:** `seiten/` enthält Vorlagen. `pnpm wissen` füllt sie mit den Werten von hier und schreibt [`docs/steuerwissen`](../../../docs/steuerwissen/README.md) und `llms.txt`. Platzhalter: `{{gwgGrenzeNetto}}` für einen Wert, `{{zeile:gwg}}` für eine Formularzeile, `{{jahr}}`, `{{vorjahr}}`, `{{folgejahr}}`. Der Kopf braucht Titel, Beschreibung und Thema.
 
 **Neues Jahr oder Thema:** Datei anlegen, jeden Wert an der amtlichen Quelle prüfen, Datei in `src/gemeinsam/wissen.ts` eintragen. Nie nur das alte Jahr kopieren: Zeilennummern verschieben sich.

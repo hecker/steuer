@@ -16,7 +16,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 ## Regeln, die immer gelten
 
-1. **Nie selbst rechnen.** Jede Zahl im Ergebnis kommt aus `npm run -s steuern`.
+1. **Nie selbst rechnen.** Jede Zahl im Ergebnis kommt aus `pnpm steuern`.
 2. **Nie raten.** Ist etwas unklar, frag nach. Offenes bleibt als offen sichtbar.
 3. **Nie absenden.** Nichts an das Finanzamt oder ELSTER schicken, nie nach Passwort oder Zertifikat fragen.
 4. **Keine echten Daten im Repo.** Belege, Namen, Steuernummern und Beträge liegen in einem Ordner außerhalb, z. B. `~/Steuern/2026/`. Das gilt auch für Tests, Commits, Issues und Pull Requests.
@@ -29,13 +29,15 @@ Schreib mit Nutzern einfach, kurz und auf Deutsch. Es ist ein Werkzeug zum Selbe
 ## Befehle
 
 ```sh
-npm ci                                                                        # einmalig
-npm run -s steuern -- pruefen beispiel/atelier-2025.json
-npm run -s steuern -- ustva beispiel/atelier-2025.json --zeitraum 2025-Q1     # auch --json
-npm run -s steuern -- euer beispiel/atelier-2025.json                         # auch --json
-npm run -s steuern -- holding beispiel/holding-2026.json                      # auch --json, --saldenliste
-npm run check                                                                 # alle Prüfungen
+pnpm install                                                      # einmalig
+pnpm steuern pruefen beispiel/atelier-2025.json
+pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1  # auch --json
+pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
+pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste
+pnpm check                                                        # alle Prüfungen
 ```
+
+Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Terminal öffnen. Das Ergebnis steht in der Standardausgabe, Meldungen von pnpm nicht.
 
 ## Aufbau
 
@@ -57,6 +59,6 @@ npm run check                                                                 # 
 - Zahlen und Formularzeilen gehören in das Wissen, nicht in den Code.
 - Nicht unterstützte Fälle brechen mit einer klaren Meldung ab.
 - Jede Regel braucht einen Test mit von Hand gerechnetem Ergebnis und erfundenen Zahlen.
-- Nach Änderungen am Wissen oder an `packages/rechenkern/wissen/seiten`: `npm run wissen`.
-- Nach Änderungen an Skills: `npm run skills`. Skills nennen keine Werkzeuge eines einzelnen Agenten.
-- Vor dem Commit: `npm run check`. Gemergt wird nur von `@hecker`.
+- Nach Änderungen am Wissen oder an `packages/rechenkern/wissen/seiten`: `pnpm wissen`.
+- Nach Änderungen an Skills: `pnpm skills`. Skills nennen keine Werkzeuge eines einzelnen Agenten.
+- Vor dem Commit: `pnpm check`. Gemergt wird nur von `@hecker`.

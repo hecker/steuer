@@ -6,10 +6,10 @@ import { euerText, voranmeldungText } from "./ausgabe.ts";
 import { holdingText } from "./ausgabe-holding.ts";
 
 const HILFE = `Aufruf:
-  npm run -s steuern -- pruefen <datei>
-  npm run -s steuern -- ustva   <datei> --zeitraum 2026-Q1 [--json]
-  npm run -s steuern -- euer    <datei> [--json]
-  npm run -s steuern -- holding <datei> [--json | --saldenliste]
+  pnpm steuern pruefen <datei>
+  pnpm steuern ustva   <datei> --zeitraum 2026-Q1 [--json]
+  pnpm steuern euer    <datei> [--json]
+  pnpm steuern holding <datei> [--json | --saldenliste]
 
 Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
@@ -24,7 +24,7 @@ function heute(): string {
 }
 
 function lies(datei: string): string {
-  // npm wechselt in den Projektordner. INIT_CWD ist der Ordner, in dem der Befehl eingegeben wurde.
+  // pnpm wechselt in den Projektordner. INIT_CWD ist der Ordner, in dem der Befehl eingegeben wurde.
   const pfad = resolve(process.env["INIT_CWD"] ?? process.cwd(), datei);
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(pfad));
@@ -83,7 +83,9 @@ function starte(args: string[]): string {
   return ergebnis.art === "euer" ? euerText(ergebnis) : voranmeldungText(ergebnis);
 }
 
-const args = process.argv.slice(2);
+const eingabe = process.argv.slice(2);
+// Bei npm trennt „--“ die Angaben ab, pnpm reicht es durch. Aus Gewohnheit getippt, soll es nicht stören.
+const args = eingabe[0] === "--" ? eingabe.slice(1) : eingabe;
 try {
   process.stdout.write(starte(args));
 } catch (fehler) {
