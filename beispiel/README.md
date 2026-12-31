@@ -12,6 +12,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
 | `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
+| [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
@@ -61,3 +62,9 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 
 - **Sondervorauszahlung:** 11 × 1.200 € + 100 € = 13.300 €, dazu die Sondervorauszahlung 2026 von 1.000 € = 14.300 €. Davon ein Elftel: **1.300 €**, fällig am 10.02.2027.
 - **Voranmeldung Januar:** 2.000,50 € zählen als volle 2.000 €, davon 19 % = 380,00 €. Vorsteuer 57,00 €. Zu zahlen: **323,00 €**, mit Dauerfristverlängerung bis 10.03.2027.
+
+**Kontoabgleich März 2026:** Anfangsstand 4.210,35 € + 1.190,00 − 59,50 + 357,00 + 288,50 − 700,00 − 59,50 = Endstand **5.226,85 €**.
+
+- Zugeordnet: 1.190,00 €, −59,50 € und 357,00 € für zwei Rechnungen (238,00 + 119,00).
+- Offen: −700,00 € und −59,50 € ohne Buchung, das Fachbuch (−42,80 €) ohne Umsatz, und eine Auszahlung von 288,50 € zu einer Rechnung über 297,50 € (9,00 € Gebühr nicht gebucht).
+- Unterschied: −700,00 − 59,50 + 42,80 − 9,00 = **−725,70 €**.

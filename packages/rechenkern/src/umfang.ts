@@ -3,6 +3,7 @@ import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
+import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
@@ -67,6 +68,13 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "Alle, die Rechnungen von anderen Firmen bekommen",
     jahre: unterstuetzteJahre("rechnung"),
     nichtUnterstuetzt: RECHNUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    titel: "Kontoauszug mit den Buchungen abgleichen",
+    fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV",
+    jahre: unterstuetzteJahre("umsatzsteuer"),
+    nichtUnterstuetzt: KONTO_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
 ];

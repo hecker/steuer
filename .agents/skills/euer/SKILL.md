@@ -36,7 +36,7 @@ Bitte um:
 - Zahlungen an das Finanzamt und die Voranmeldungen
 - Liste der Homeoffice-Tage und der Fahrten mit dem privaten Auto
 
-Gibt es schon eine Buchungsdatei aus den Voranmeldungen, ergänze sie. Jede Bewegung auf dem Geschäftskonto muss erklärt sein: Buchung, privat oder Umbuchung zwischen eigenen Konten (keine Buchung).
+Gibt es schon eine Buchungsdatei aus den Voranmeldungen, ergänze sie. Jede Bewegung auf dem Geschäftskonto muss erklärt sein: Buchung, privat oder Umbuchung zwischen eigenen Konten (keine Buchung). Das prüft Schritt 4, wenn der Mensch den Auszug als CAMT.053 oder CSV herunterlädt.
 
 ## 3. Buchungen schreiben
 
@@ -76,6 +76,16 @@ pnpm steuern euer ~/Steuern/2025/buchungen-2025.json
 ```
 
 Mit `--json` bekommst du dieselben Zahlen für die Weiterverarbeitung.
+
+**Kontoabgleich:** Liegt der Auszug als CAMT.053 oder CSV vor, lies `docs/kontoabgleich.md` und starte vor dem Erklären:
+
+```sh
+pnpm steuern konto ~/Steuern/2025/buchungen-2025.json --auszug ~/Steuern/2025/auszug.xml --angaben ~/Steuern/2025/konto-2025.json
+```
+
+- `--angaben` erst, wenn es die Datei gibt. Darin steht nur, was der Mensch entschieden hat. Bestätige nie selbst, auch keine eindeutigen Vorschläge: Zeig sie als kurze Tabelle und lass sie bestätigen.
+- Geh die offenen Punkte einzeln durch. Ist etwas nicht eindeutig, frag. Lösch keine Buchung als doppelt ohne Zustimmung.
+- Bricht das Programm bei der CSV-Datei ab, frag nach der Bedeutung der Spalten. Rate Vorzeichen und Datumsformat nicht.
 
 Will der Mensch die Zahlen selbst ansehen, geht das mit `pnpm app <Datenordner>` im Browser. Die App zeigt nur an, nötig ist sie für nichts.
 

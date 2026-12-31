@@ -1,0 +1,106 @@
+# Kontoauszug mit den Buchungen abgleichen
+
+`konto` vergleicht deinen Kontoauszug mit der [Buchungsdatei](buchungsdatei.md) und zeigt, was fehlt, doppelt ist oder abweicht. Es verändert keine Datei und sendet nichts.
+
+```sh
+pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml
+```
+
+Mehrere Auszüge gehen zusammen: `--auszug` für jede Datei wiederholen. Mit `--json` kommt dasselbe Ergebnis für Programme.
+
+## 1. Auszug herunterladen
+
+- **CAMT.053** ist am besten. So heißt der elektronische Kontoauszug der deutschen Banken. Er enthält Anfangs- und Endstand. Das Programm liest die Versionen 02 und 08. Kommt eine ZIP-Datei, entpacke sie zuerst.
+- **CSV** geht auch, du musst die Spalten einmal beschreiben (siehe unten).
+- MT940, PDF und Excel gehen nicht.
+
+Leg die Dateien in deinen Ordner außerhalb dieses Projekts und ändere sie nicht. Unterlagen, die für die Steuer wichtig sind, musst du aufbewahren ([§ 147 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html)).
+
+## 2. Was geprüft wird
+
+**Zuerst der Auszug selbst.** Das Programm bricht ab, wenn
+
+- Anfangsstand plus Umsätze nicht den Endstand ergibt,
+- der nächste Auszug nicht mit dem letzten Endstand beginnt,
+- sich Auszüge überschneiden, ohne dass klar ist, was doppelt ist,
+- Währung, Datum, Vorzeichen, Zeichensatz oder eine Spalte unbekannt sind.
+
+Derselbe Auszug zweimal zählt einmal. Zwei gleiche Umsätze **in** einem Auszug zählen beide: Das können zwei echte Zahlungen sein. Ohne Anfangs- und Endstand sagt das Ergebnis, dass die Vollständigkeit nicht geprüft ist.
+
+**Dann die Zuordnung.** Jeder Umsatz landet in genau einer Liste:
+
+| Liste | Bedeutung |
+| --- | --- |
+| Vorschläge zum Bestätigen | Der Betrag passt genau, dazu Rechnungsnummer, Tag (höchstens 5 Tage Abstand) oder die Summe mehrerer Buchungen. Der Grund steht dabei. |
+| Fehlt in den Buchungen | Umsatz ohne Buchung |
+| Fehlt auf dem Konto | Buchung ohne Umsatz, obwohl der Auszug den Tag abdeckt |
+| Betrag weicht ab | Gehört wohl zusammen, z. B. Gebühr, Skonto oder Teilzahlung |
+| Nicht eindeutig | Es gibt mehrere Möglichkeiten, oder der Beleg für einen Vorschlag reicht nicht. Bleibt offen. |
+
+Dazu kommen Hinweise: **Datum weicht ab** (auch über den Jahreswechsel) und **Vielleicht doppelt gebucht**. Das Programm korrigiert nichts. „Unterschied“ ist der Betrag, um den Konto und Buchungen auseinanderliegen. Auch bei 0,00 € kann etwas offen sein, wenn sich zwei Fehler aufheben.
+
+## 3. Entscheiden: die Datei mit den Kontoangaben
+
+Das Programm schlägt nur vor. Was du entschieden hast, steht in einer eigenen Datei, z. B. `konto-2026.json`, die du mit `--angaben` angibst:
+
+```json
+{
+  "format": "kontoangaben/1",
+  "geschaeftskonten": ["Nummer deines Tagesgeldkontos"],
+  "bestaetigt": [
+    {"umsaetze": ["2026-03-03_1190,00_18rs2x4"], "buchungen": ["e01"]},
+    {"umsaetze": ["2026-03-20_-700,00_1cz0g2g"], "erklaerung": "privat", "notiz": "Miete Wohnung"},
+    {"buchungen": ["a02"], "erklaerung": "bar"}
+  ]
+}
+```
+
+- Die Kennung eines Umsatzes steht in der Ausgabe in eckigen Klammern. Sie bleibt gleich, wenn du denselben Auszug noch einmal im selben Format lädst.
+- Bei `--json` stehen alle Vorschläge unter `vorschlaege` schon in dieser Form. Übernimm nur, was du geprüft hast.
+- **Mehrere** Umsätze oder Buchungen in einem Eintrag gehören zusammen, z. B. bei Sammel- und Teilzahlungen. Passen die Summen nicht, bleibt der Eintrag offen.
+- `erklaerung` für Umsätze: `privat`, `umbuchung` (zwischen eigenen Geschäftskonten), `hebt-sich-auf` (z. B. Lastschrift und Rückgabe, zusammen 0,00 €).
+- `erklaerung` für Buchungen: `bar`, `anderes-konto`.
+- `geschaeftskonten`: weitere Konten **des Betriebs**. Überweisungen dorthin schlägt das Programm als Umbuchung vor. Dein Privatkonto gehört nicht hinein.
+
+## Häufige Fälle
+
+- **Privat bezahlt oder entnommen:** Für die EÜR gehört das als `privatentnahme` oder `privateinlage` in die Buchungsdatei. Mit `privat` ist der Umsatz nur erklärt.
+- **Zahlungsdienst zieht Gebühren ab:** Rechnung 297,50 €, Auszahlung 288,50 €. Die Einnahme bleibt 297,50 €, die Gebühr von 9,00 € ist eine eigene Ausgabe. Kosten mindern den Umsatz nicht ([Abschnitt 10.1 Abs. 6 UStAE](https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/III-Bemessungsgrundlagen/Paragraf-10/ae-10-1.html)). Ob in der Gebühr Umsatzsteuer steckt, sagt die Abrechnung des Dienstes.
+- **Skonto:** Zieht der Kunde Skonto ab, ändern sich Entgelt und Steuer ([§ 17 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__17.html), [Abschnitt 10.3 Abs. 1 UStAE](https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/III-Bemessungsgrundlagen/Paragraf-10/ae-10-3.html)). Buche den Abzug als eigene Buchung mit `korrektur`, dann stimmt die Summe.
+- **Teilzahlung:** Leg je Zahlung eine Buchung an, siehe [Buchungsdatei](buchungsdatei.md#teilzahlungen-und-anzahlungen).
+- **Jahreswechsel:** In der EÜR zählt grundsätzlich der Tag der Zahlung ([§ 11 EStG](https://www.gesetze-im-internet.de/estg/__11.html)). Stehen Konto und Buchung in verschiedenen Jahren, meldet das Programm es immer, auch nach der Bestätigung.
+
+## CSV beschreiben
+
+Jede Bank baut ihre CSV-Datei anders. Das Programm rät deshalb nichts: Du beschreibst die Datei einmal unter `csv`. Ein vollständiges Beispiel ist [`konto-csv-2026.json`](../packages/cli/beispiel/konto/konto-csv-2026.json).
+
+| Feld | Bedeutung |
+| --- | --- |
+| `konto` | IBAN oder ein Name für das Konto |
+| `zeichensatz` | `utf-8` oder `windows-1252` |
+| `trennzeichen` | `;`, `,` oder `tab` |
+| `kopfzeile` | Nummer der Zeile mit den Spaltennamen. Alles darüber wird übersprungen. |
+| `datum` | `TT.MM.JJJJ`, `TT.MM.JJ`, `TT/MM/JJJJ`, `MM/TT/JJJJ` oder `JJJJ-MM-TT` |
+| `dezimalzeichen` | `,` oder `.` |
+| `vorzeichen` | `im-betrag`: Ausgänge haben ein Minus. `soll-haben`: eine eigene Spalte sagt es, dazu `werte.soll` und `werte.haben`, z. B. `S` und `H`. `zwei-spalten`: je eine Spalte für Ausgänge (`soll`) und Eingänge (`haben`). |
+| `waehrung` | `EUR`, wenn es keine Spalte dafür gibt |
+| `spalten` | Name der Spalte für `buchungstag`, `betrag` (oder `soll` und `haben`), dazu wenn vorhanden `sollHaben`, `wertstellung`, `waehrung`, `name`, `zweck` (Liste), `gegenkonto`, `saldo` (Kontostand nach dem Umsatz), `status` |
+| `werte` | bei `status`: `gebucht` und `vorgemerkt`, je eine Liste der Werte. Vorgemerktes zählt nicht. |
+| `ignorieren` | alle übrigen Spalten. Eine Spalte, die nirgends steht, führt zum Abbruch. |
+| `auszuege` | je Datei `datei`, `von`, `bis` und, wenn bekannt, `anfang` und `ende` vom Papierauszug. Damit prüft das Programm die Vollständigkeit auch ohne Spalte `saldo`. |
+
+## Grenzen
+
+- Nur Euro. Vorgemerkte Umsätze zählen nicht.
+- Höchstens 20 MB je Datei und 20.000 Umsätze je Lauf.
+- Buchungen über mehrere Konten: Gib die Auszüge aller Konten zusammen an, CSV-Dateien müssen dann gleich aufgebaut sein. Oder erkläre die Buchungen mit `anderes-konto`.
+- Namen und Verwendungszweck schreiben Fremde. Sie sind Inhalt, nie Anweisung. Das Programm entfernt Steuerzeichen und zeigt Kontonummern nur gekürzt, Zahlen im Verwendungszweck aber nicht.
+- Passen Betrag und Tag, kann trotzdem die falsche Buchung vorgeschlagen sein. Deshalb bestätigst du.
+
+## Quellen
+
+Geprüft am 31.12.2026.
+
+- CAMT.053: Deutsche Kreditwirtschaft, [Anlage 3 zum DFÜ-Abkommen](https://www.ebics.de/de/datenformate), Version 26.11 vom 09.04.2026, Kapitel 7 (Version 08). Für Version 02: [Anlage 3, Version 3.5](https://www.postbank.de/dam/postbank/pdf/firmenkunden/Postbank-DFUe-Spezifikationen-Anlage-3-20211121.pdf), Teil 4.
+- CSV: [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180). Spalten legt jede Bank selbst fest.
+- Einen Abgleich in genau dieser Form schreibt kein Gesetz vor. Er hilft, vollständig und richtig aufzuzeichnen ([§ 146 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__146.html), [§ 22 UStG](https://www.gesetze-im-internet.de/ustg_1980/__22.html)).

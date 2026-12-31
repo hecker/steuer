@@ -1,0 +1,22 @@
+{
+  "format": "kontoangaben/1",
+  "csv": {
+    "konto": "Geschäftskonto",
+    "zeichensatz": "utf-8",
+    "trennzeichen": ";",
+    "kopfzeile": 1,
+    "datum": "TT.MM.JJJJ",
+    "dezimalzeichen": ",",
+    "vorzeichen": "im-betrag",
+    "spalten": {
+      "buchungstag": "Buchungstag",
+      "name": "Empfänger",
+      "zweck": ["Verwendungszweck"],
+      "betrag": "Betrag",
+      "waehrung": "Währung"
+    },
+    "auszuege": [
+      {"datei": "auszug-2026-03.csv", "von": "2026-03-01", "bis": "2026-03-31", "anfang": "4210,35", "ende": "5226,85"}
+    ]
+  }
+}

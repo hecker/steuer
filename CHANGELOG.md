@@ -25,6 +25,10 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 - Neu: `pnpm steuern rechnung` liest erhaltene E-Rechnungen (XRechnung, ZUGFeRD), rechnet sie nach, nennt fehlende Pflichtangaben und schlägt Buchungen vor. Steuerfall und Kategorie bestätigst du. Siehe [`docs/e-rechnung.md`](docs/e-rechnung.md).
 - Sonst bleiben die Ergebnisse für 2025 und 2026 gleich.
 
+**Neu**
+
+- `pnpm steuern konto` gleicht Kontoauszüge (CAMT.053 oder CSV) mit den Buchungen ab: was fehlt, doppelt ist oder abweicht. Voranmeldung, EÜR und Holding rechnen wie vorher. Anleitung: [docs/kontoabgleich.md](docs/kontoabgleich.md) (#16).
+
 **Ausgabe**
 
 - Passen Meldezeitraum, Beginn, Steuerbeträge und Buchungen nicht zusammen, steht in allen Befehlen und in der App „Bitte klären“. In der App ist das die erste Aufgabe und steht über den Beträgen. Für 2025 und 2026 gilt das nur, wenn `umsatzsteuerangaben` ausgefüllt sind oder eine Firma im Jahr des Beginns oder danach auf `befreit` steht.

@@ -1,0 +1,61 @@
+/** Liest die Auszüge von der Festplatte und reicht sie an den Rechenkern weiter. Verändert keine Datei. */
+import { readFileSync, statSync } from "node:fs";
+import { basename } from "node:path";
+import { KEINE_ANGABEN, type Kontoabgleich, type Kontoangaben, type Kontoauszug, SteuernFehler, gleicheKontoAb, leseBuchhaltung, leseKontoangaben } from "@steuern/rechenkern";
+import { eingabepfad } from "@steuern/umgebung";
+import { leseCamt } from "./camt.ts";
+import { leseCsv } from "./csv.ts";
+import { saeubere } from "./text.ts";
+
+/** Die Deutsche Kreditwirtschaft empfiehlt höchstens 20 MB je CAMT-Datei (Anlage 3, Version 26.11, Kapitel 7). */
+export const HOECHSTENS_BYTES = 20 * 1024 * 1024;
+
+function bytes(datei: string): Uint8Array {
+  const pfad = eingabepfad(datei);
+  let groesse: number;
+  try {
+    const s = statSync(pfad);
+    if (!s.isFile()) throw new SteuernFehler(`„${pfad}“ ist keine Datei. Bitte jeden Auszug einzeln mit --auszug angeben.`);
+    groesse = s.size;
+  } catch (fehler) {
+    if (fehler instanceof SteuernFehler) throw fehler;
+    throw new SteuernFehler(`Die Datei „${pfad}“ lässt sich nicht lesen. Gibt es sie?`);
+  }
+  if (groesse > HOECHSTENS_BYTES) throw new SteuernFehler(`Die Datei „${pfad}“ ist größer als 20 MB. Bitte für kürzere Zeiträume herunterladen.`);
+  if (groesse === 0) throw new SteuernFehler(`Die Datei „${pfad}“ ist leer.`);
+  try {
+    return readFileSync(pfad);
+  } catch {
+    throw new SteuernFehler(`Die Datei „${pfad}“ lässt sich nicht lesen.`);
+  }
+}
+
+function utf8(inhalt: Uint8Array, quelle: string): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(inhalt);
+  } catch {
+    throw new SteuernFehler(`${quelle}: Die Datei ist nicht als UTF-8 gespeichert.`);
+  }
+}
+
+function auszuege(datei: string, angaben: Kontoangaben): Kontoauszug[] {
+  const quelle = saeubere(basename(datei), 80);
+  const inhalt = bytes(datei);
+  const anfang = new TextDecoder("latin1").decode(inhalt.subarray(0, 200)).replace(/^ï»¿/, "").trimStart();
+  if (anfang.startsWith("PK\u0003\u0004")) throw new SteuernFehler(`${quelle}: Das ist eine ZIP-Datei. Bitte zuerst entpacken und die Dateien darin angeben.`);
+  if (anfang.startsWith("%PDF")) throw new SteuernFehler(`${quelle}: PDF wird nicht gelesen. Bitte bei der Bank als CAMT.053 oder CSV herunterladen.`);
+  if (/^(\{1:|:20:)/.test(anfang)) throw new SteuernFehler(`${quelle}: Das sieht nach MT940 aus und wird nicht unterstützt. Bitte bei der Bank als CAMT.053 oder CSV herunterladen.`);
+  if (anfang.startsWith("<")) return leseCamt(utf8(inhalt, quelle), quelle);
+  if (angaben.csv === null) {
+    throw new SteuernFehler(`${quelle}: Das ist kein CAMT.053. Ist es eine CSV-Datei, beschreibe ihre Spalten unter „csv“ und gib die Datei mit --angaben an. Das Programm rät sie nicht. Anleitung: docs/kontoabgleich.md`);
+  }
+  return [leseCsv(inhalt, angaben.csv, quelle)];
+}
+
+export function gleicheDateienAb(buchungen: string, dateien: readonly string[], angabendatei: string | undefined): Kontoabgleich {
+  const { buchhaltung, hinweise } = leseBuchhaltung(buchungen);
+  const angaben = angabendatei === undefined ? KEINE_ANGABEN : leseKontoangaben(utf8(bytes(angabendatei), saeubere(basename(angabendatei), 80)));
+  const ergebnis = gleicheKontoAb(buchhaltung, dateien.flatMap((d) => auszuege(d, angaben)), angaben);
+  ergebnis.hinweise.push(...hinweise);
+  return ergebnis;
+}

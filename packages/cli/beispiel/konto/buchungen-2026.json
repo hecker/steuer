@@ -1,0 +1,13 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {"name": "Webstudio Beispiel (erfunden)", "rechtsform": "freiberufler", "umsatzsteuer": "ist", "voranmeldung": "quartal"},
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Website Bäckerei, RE-2026-014", "steuerfall": "regel-19", "netto": "1000,00", "steuer": "190,00", "rechnungsdatum": "2026-02-20", "leistungsdatum": "2026-02-19", "zahlungsdatum": "2026-03-03"},
+    {"id": "e02", "art": "einnahme", "text": "Logo Blumenladen, RE-2026-015", "steuerfall": "regel-19", "netto": "200,00", "steuer": "38,00", "rechnungsdatum": "2026-02-25", "leistungsdatum": "2026-02-24", "zahlungsdatum": "2026-03-10"},
+    {"id": "e03", "art": "einnahme", "text": "Visitenkarten Blumenladen, RE-2026-016", "steuerfall": "regel-19", "netto": "100,00", "steuer": "19,00", "rechnungsdatum": "2026-02-25", "leistungsdatum": "2026-02-24", "zahlungsdatum": "2026-03-10"},
+    {"id": "e04", "art": "einnahme", "text": "Vorlage im Onlineshop", "steuerfall": "regel-19", "netto": "250,00", "steuer": "47,50", "rechnungsdatum": "2026-03-12", "leistungsdatum": "2026-03-12", "zahlungsdatum": "2026-03-13"},
+    {"id": "a01", "art": "ausgabe", "text": "Hosting März", "kategorie": "edv", "steuerfall": "inland-19", "netto": "50,00", "steuer": "9,50", "rechnungsdatum": "2026-03-05", "leistungsdatum": "2026-03-05", "zahlungsdatum": "2026-03-05"},
+    {"id": "a02", "art": "ausgabe", "text": "Fachbuch", "kategorie": "arbeitsmittel", "steuerfall": "inland-7", "netto": "40,00", "steuer": "2,80", "rechnungsdatum": "2026-03-18", "leistungsdatum": "2026-03-18", "zahlungsdatum": "2026-03-18"}
+  ]
+}
