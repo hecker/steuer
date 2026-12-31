@@ -1,6 +1,7 @@
 ---
 import Abschnitt from '../components/Abschnitt.astro'
 import Daten from '../components/Daten.astro'
+import FehlerhafteVersionen from '../components/FehlerhafteVersionen.astro'
 import Kopf from '../components/kopf/Kopf.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
@@ -11,6 +12,8 @@ import { feste, website } from '../lib/seiten'
   <Daten slot="head" graph={[website]} />
 
   <Kopf />
+
+  <FehlerhafteVersionen />
 
   <Abschnitt titel="Das kannst du damit machen">
     <dl class="paare">
