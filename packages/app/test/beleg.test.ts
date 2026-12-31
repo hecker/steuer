@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { deflateSync } from "node:zlib";
 import { liesBeleg } from "../src/beleg.ts";
 import { pdfGrund } from "../src/pdf.ts";
-import { hoechstens, hole, neuerOrdner, starte } from "./hilfe.ts";
+import { hole, neuerOrdner, starte } from "./hilfe.ts";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 const SKRIPT = `<script>alert(1)</script><svg xmlns="http://www.w3.org/2000/svg" onload="alert(2)"/>`;
@@ -203,13 +203,71 @@ test("PDF mit Skript: Die Seite nennt den Grund und den Ort, liefert es aber nic
   assert.equal((await app.seite(roh("a.pdf"))).status, 404);
 });
 
-test("Prüfung bleibt auch bei einem großen PDF schnell", async (t) => {
-  const bilder = pdf("", Buffer.concat(Array.from({ length: 1500 }, () => strom("/Subtype/Image/Filter/DCTDecode", Buffer.alloc(12_000, 0x28)))));
-  // Zeilen, bei denen die Suche nach versteckten Objekten jedes Mal zurückschauen muss
-  const zeilen = pdf("", strom("", Buffer.from("a\nobj".repeat(3_600_000))));
-  assert.equal(pdfGrund(bilder), null);
-  assert.match(pdfGrund(zeilen) ?? "", /nicht sicher/);
-  for (const [name, inhalt] of [["Bilder", bilder], ["Zeilen", zeilen]] as const) {
-    await hoechstens(t, name, 12, () => inhalt.toString("latin1").replace(/#([0-9a-f]{2})/gi, ""), () => pdfGrund(inhalt));
+/**
+ * Zählt die Zeichen, die `arbeit` über Textfunktionen ansieht. Anders als eine Zeit hängt das nicht vom Rechner ab.
+ * Wie oft ein Muster innerhalb eines einzigen Aufrufs neu ansetzt, ist so nicht zu sehen. Deshalb kommen die Muster mit zurück.
+ */
+function gelesen(arbeit: () => unknown): { zeichen: number; muster: Set<string> } {
+  const muster = new Set<string>();
+  let zeichen = 0;
+  const zurueck: (() => void)[] = [];
+  const laenge = (x: unknown): number => (x as string).length;
+  // Von Hand statt mit t.mock: Das merkt sich jeden der Millionen Aufrufe.
+  const zaehle = (ziel: object, name: string, kosten: (selbst: unknown, args: unknown[], ergebnis: unknown) => number) => {
+    const echt = Reflect.get(ziel, name) as (...args: unknown[]) => unknown;
+    zurueck.push(() => Reflect.set(ziel, name, echt));
+    Reflect.set(ziel, name, function (this: unknown, ...args: unknown[]) {
+      const ergebnis = Reflect.apply(echt, this, args);
+      zeichen += kosten(this, args, ergebnis);
+      return ergebnis;
+    });
+  };
+  try {
+    zaehle(String.prototype, "charCodeAt", () => 1);
+    zaehle(String.prototype, "slice", (_, __, r) => laenge(r));
+    zaehle(String.prototype, "startsWith", (_, [wort]) => laenge(wort));
+    zaehle(String.prototype, "includes", laenge);
+    zaehle(String.prototype, "split", laenge);
+    zaehle(String.prototype, "lastIndexOf", laenge);
+    zaehle(String.prototype, "indexOf", (text, [, ab = 0], r) => Math.max(0, (Number(r) < 0 ? laenge(text) : Number(r)) - Number(ab)));
+    // Darüber laufen auch test, replace, matchAll und split.
+    const exec = RegExp.prototype.exec;
+    zurueck.push(() => { RegExp.prototype.exec = exec; });
+    RegExp.prototype.exec = function (text) {
+      const ab = this.global || this.sticky ? this.lastIndex : 0;
+      const treffer = Reflect.apply(exec, this, [text]) as RegExpExecArray | null;
+      // „sticky“ prüft ohne Treffer nur diese eine Stelle.
+      zeichen += treffer ? treffer.index + treffer[0].length - ab : this.sticky ? 1 : text.length - ab;
+      muster.add(this.source);
+      return treffer;
+    };
+    arbeit();
+  } finally {
+    for (const f of zurueck) f();
+  }
+  return { zeichen, muster };
+}
+
+test("Prüfung liest auch ein ungünstiges PDF nur wenige Male", (t) => {
+  const link = "8 0 obj<</A<</S/URI/URI(x)>>>>endobj\n";
+  const faelle: [string, Buffer, RegExp | null][] = [
+    ["Bilder", pdf("", Buffer.concat(Array.from({ length: 150 }, () => strom("/Subtype/Image/Filter/DCTDecode", Buffer.alloc(12_000, 0x28))))), null],
+    // Hier muss die Suche nach versteckten Objekten bei jeder Zeile zurückschauen.
+    ["Zeilen", pdf("", strom("", Buffer.from("a\nobj".repeat(400_000)))), /nicht sicher/],
+    ["Objekte ohne Ende", pdf("/OpenAction 7 0 R", link + "7 0 obj 1 ".repeat(200_000)), /Internetadresse/],
+    ["viele Fassungen", pdf("/OpenAction 7 0 R", link + "7 0 obj<</S/GoTo>>endobj ".repeat(80_000)), /Internetadresse/],
+    ["viele Fassungen, gepackt", pdf("/OpenAction 7 0 R", link + strom("/Type/ObjStm/N 2/First 9", Buffer.from("7 0 7 200000 ".repeat(70_000) + "/S/GoTo ".repeat(25_000))).toString("latin1")), /Internetadresse/],
+    ["Klammern", pdf("", `7 0 obj${"(".repeat(1_000_000)}${")".repeat(1_000_000)}endobj`), null],
+  ];
+  for (const [name, inhalt, grund] of faelle) {
+    let ergebnis: string | null = null;
+    const { zeichen, muster } = gelesen(() => { ergebnis = pdfGrund(inhalt); });
+    const mal = zeichen / inhalt.length;
+    t.diagnostic(`${name}: jedes Zeichen im Schnitt ${mal.toFixed(2)}-mal gelesen`);
+    if (grund) assert.match(ergebnis ?? "gezeigt", grund, name);
+    else assert.equal(ergebnis, null, name);
+    assert.ok(mal <= 20, `${name}: ${mal.toFixed(1)}-mal gelesen, erlaubt ist 20`);
+    // „Anfang, dann beliebig viel, dann Ende“ läuft ohne Ende von jedem Anfang aus durch die ganze Datei.
+    for (const m of muster) assert.doesNotMatch(m, /(?:\[\\s\\S\]|(?<!\\)\.)[*+]/, `${name}: Das Ende mit indexOf suchen`);
   }
 });
