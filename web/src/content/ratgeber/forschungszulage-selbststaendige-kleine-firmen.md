@@ -60,7 +60,7 @@ Das ist eine grobe Einordnung. Verbindlich entscheidet die Bescheinigungsstelle.
 | Eigene Arbeit als Einzel&shy;unternehmer oder Freiberufler | 100 € je Stunde ab 2026, höchstens 40 Stunden je Woche |
 | Angestellte, auch du selbst mit üblichem Arbeitsvertrag in deiner GmbH | Brutto&shy;lohn und Arbeitgeber&shy;anteil zur Sozial&shy;versicherung für die Projektstunden |
 | Auftrag an andere Firmen in der EU oder im EWR | 70 % des Honorars, bei Auftrag vor dem 28. März 2024 nur 60 % |
-| Geräte nur für das Projekt, gekauft nach dem 27. März 2024 | die Abschreibung, aber nichts für sofort abgesetzte Geräte bis 800 € |
+| Geräte nur für das Projekt, wenn Projektstart und Kauf nach dem 27. März 2024 liegen | die Abschreibung, aber nichts für sofort abgesetzte Geräte bis 800 € |
 | Allgemeine Kosten, nur bei Projektstart ab 2026 | 20 % oben drauf |
 
 Vom 28. März 2024 bis Ende 2025 waren es [70 Euro](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Weitere_Steuerthemen/Forschungszulagen/2026-10-27-gewaehrung-von-forschungszulage.pdf?__blob=publicationFile) je eigener Stunde, davor 40 Euro. Bei Aufträgen zählt die Firma, die bezahlt. Wer im Auftrag entwickelt, bekommt für diese Arbeit nichts.
