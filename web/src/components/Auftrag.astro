@@ -1,0 +1,31 @@
+---
+import auftrag from '../lib/auftrag.txt?raw'
+
+const zeilen = auftrag.trim().split('\n')
+---
+
+<div class="auftrag" role="group" aria-label="Auftrag für deinen KI-Agenten">
+  <div data-auftrag>{zeilen.map((z) => <p>{z}</p>)}</div>
+  <button type="button">Kopieren</button>
+  <p class="meldung" role="status"></p>
+</div>
+
+<script>
+  const kasten = document.querySelector<HTMLElement>('.auftrag')!
+  const text = kasten.querySelector<HTMLElement>('[data-auftrag]')!, knopf = kasten.querySelector('button')!, meldung = kasten.querySelector('.meldung')!
+  let zurueck = 0
+  knopf.addEventListener('click', async () => {
+    const zeilen = [...text.children].map((z) => z.textContent)
+    try {
+      await navigator.clipboard.writeText(zeilen.join('\n'))
+      knopf.textContent = 'Kopiert'
+      meldung.textContent = 'Jetzt in deinen KI-Agenten einfügen.'
+    } catch {
+      // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
+      getSelection()!.selectAllChildren(text)
+      meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
+    }
+    clearTimeout(zurueck)
+    zurueck = window.setTimeout(() => ((knopf.textContent = 'Kopieren'), (meldung.textContent = '')), 6000)
+  })
+</script>

@@ -133,19 +133,35 @@ Was sich an Ergebnissen geändert hat und welche Versionen fehlerhaft sind, steh
 
 ## Installation
 
-Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-scm.com), [pnpm](https://pnpm.io/installation) und einen KI-Agenten auf deinem Rechner. pnpm richtet das Programm ein: Fehlt es, gib einmal `npx get-pnpm` im Terminal ein und öffne danach ein neues Fenster.
+Du brauchst einen KI-Agenten, der auf deinem Rechner Dateien lesen und Befehle ausführen darf, zum Beispiel Claude Code, Grok oder Antigravity. Starte ihn und gib ihm diesen Auftrag:
+
+<!-- auftrag:anfang, erzeugt mit "pnpm wissen" aus web/src/lib/auftrag.txt -->
+
+```text
+Richte https://github.com/hecker/steuern auf meinem Rechner ein.
+Hol das Repo in einen neuen Ordner „steuern“, lies darin AGENTS.md und halte dich daran.
+Fehlt ein Programm, frag mich, bevor du es installierst.
+Zeig mir zuerst das Beispiel mit erfundenen Zahlen.
+Frag mich dann, was ich brauche. Sende nichts ab.
+```
+
+<!-- auftrag:ende -->
+
+Er legt einen Ordner `steuern` an. Was der Agent liest, geht an seinen Anbieter, siehe [Datenschutz](#umsatzsteuer-voranmeldung-oder-eür-mit-eigenen-zahlen).
+
+### Von Hand einrichten
+
+Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-scm.com) und [pnpm](https://pnpm.io/installation). pnpm richtet das Programm ein: Fehlt es, gib einmal `npx get-pnpm` im Terminal ein und öffne danach ein neues Fenster.
 
 ```sh
 git clone https://github.com/hecker/steuern.git
 cd steuern
 pnpm install
+pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3
+pnpm app --beispiel                       # dieselbe erfundene Firma im Browser, beenden mit Strg+C
 ```
 
-**Lieber vom KI-Agenten einrichten lassen?** Starte ihn und schreib:
-
-```text
-Richte https://github.com/hecker/steuern auf meinem Rechner ein. Prüfe zuerst, ob Node.js ab 22.18, Git und pnpm da sind, und frag mich vor jeder Installation. Lies danach AGENTS.md und zeig mir die Umsatzsteuer-Voranmeldung der Beispielfirma für das 1. Quartal 2025.
-```
+Die Voranmeldung des erfundenen Fotostudios ergibt 476,92 €.
 
 ## Schnellstart mit der Beispielfirma
 

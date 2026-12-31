@@ -1,4 +1,5 @@
 import { config } from '../config'
+import auftrag from '../lib/auftrag.txt?raw'
 import { adresse, feste, ratgeber } from '../lib/seiten'
 import { vorlagen } from '../lib/vorlagen'
 import { STAND } from '../lib/vorlagen/modell'
@@ -12,6 +13,14 @@ export async function GET() {
     `> ${feste.start.beschreibung}`,
     '',
     `Autor ist ${config.kontakt.name}. Er ist kein Steuerberater, die Texte sind keine Steuerberatung. Beispiele enthalten erfundene Zahlen. Jeder Ratgeber nennt amtliche Quellen und den Tag der letzten Prüfung.`,
+    '',
+    '## Mit einem KI-Agenten einrichten',
+    '',
+    'Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Auftrag gibt ihm der Nutzer:',
+    '',
+    '```text',
+    auftrag.trim(),
+    '```',
     '',
     '## Ratgeber',
     '',

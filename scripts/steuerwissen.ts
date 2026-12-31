@@ -1,6 +1,6 @@
 /**
  * Erzeugt aus den Vorlagen in packages/rechenkern/wissen/seiten je Steuerjahr eine lesbare Seite in docs/steuerwissen,
- * dazu die Übersicht, llms.txt und in der README, was unterstützt ist und was nicht. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
+ * dazu die Übersicht, llms.txt und in der README den Auftrag für KI-Agenten und was unterstützt ist und was nicht. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
  *
  * node scripts/steuerwissen.ts            schreiben
  * node scripts/steuerwissen.ts --pruefen  nur vergleichen
@@ -137,11 +137,18 @@ ${umfang().map((u) => `**${u.titel}**\n\n${liste(u.nichtUnterstuetzt)}${u.aussch
 ${liste(NIE_ENTHALTEN)}`;
 }
 
+/** Der Auftrag zum Kopieren für KI-Agenten. Er steht nur in dieser Datei, auch für die Startseite. */
+function auftrag(wurzel: string): string {
+  return `\`\`\`text\n${readFileSync(join(wurzel, "web/src/lib/auftrag.txt"), "utf8").replaceAll("\r\n", "\n").trim()}\n\`\`\``;
+}
+
 function readme(wurzel: string): string {
   const text = readFileSync(join(wurzel, "README.md"), "utf8").replaceAll("\r\n", "\n");
-  const m = /^([\s\S]*<!-- umfang:anfang[^\n]*-->\n)[\s\S]*(<!-- umfang:ende -->[\s\S]*)$/.exec(text);
-  if (!m) throw new Error("README.md: Die Marken „umfang:anfang“ und „umfang:ende“ fehlen.");
-  return `${m[1]}\n${umfangMarkdown("##")}\n\n${m[2]}`;
+  return Object.entries({ umfang: umfangMarkdown("##"), auftrag: auftrag(wurzel) }).reduce((bisher, [marke, inhalt]) => {
+    const m = new RegExp(`^([\\s\\S]*<!-- ${marke}:anfang[^\\n]*-->\\n)[\\s\\S]*(<!-- ${marke}:ende -->[\\s\\S]*)$`).exec(bisher);
+    if (!m) throw new Error(`README.md: Die Marken „${marke}:anfang“ und „${marke}:ende“ fehlen.`);
+    return `${m[1]}\n${inhalt}\n\n${m[2]}`;
+  }, text);
 }
 
 /** Alle erzeugten Dateien: Pfad und Inhalt. */
@@ -180,6 +187,12 @@ Stimmt etwas nicht mehr? Bitte [melden oder selbst verbessern](../../CONTRIBUTIN
 > ${KURZ}
 
 Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: https://steuern.dev
+
+## Mit einem KI-Agenten einrichten
+
+Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Auftrag gibt ihm der Nutzer:
+
+${auftrag(wurzel)}
 
 ## Anleitungen
 

@@ -4,6 +4,18 @@
 
 Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: https://steuern.dev
 
+## Mit einem KI-Agenten einrichten
+
+Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Auftrag gibt ihm der Nutzer:
+
+```text
+Richte https://github.com/hecker/steuern auf meinem Rechner ein.
+Hol das Repo in einen neuen Ordner „steuern“, lies darin AGENTS.md und halte dich daran.
+Fehlt ein Programm, frag mich, bevor du es installierst.
+Zeig mir zuerst das Beispiel mit erfundenen Zahlen.
+Frag mich dann, was ich brauche. Sende nichts ab.
+```
+
 ## Anleitungen
 
 - [README](https://github.com/hecker/steuern/blob/main/README.md): Was geht, Installation, Schnellstart, Grenzen, häufige Fragen

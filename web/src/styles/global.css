@@ -234,43 +234,51 @@ section {
   border-radius: 0.75rem;
 }
 
-.code {
-  position: relative;
-  min-width: 0;
+/* Der Auftrag sieht aus wie der Deckel im Kopfbild: kräftige Kontur, runde Ecken. */
+.auftrag {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.25rem 1rem;
+  align-items: center;
+  margin-block: 0.5rem;
+  padding: 1.5rem;
+  border: 1.5px solid var(--kontur);
+  border-radius: 1.25rem;
 }
 
-.code pre {
-  margin: 0;
-  padding: 0.9rem 1rem;
-  overflow-x: auto;
-  border: 1px solid var(--linie);
-  border-radius: 0.75rem;
-  font: 0.71875rem/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+.auftrag > div {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
 }
 
-.code code {
-  font: inherit;
-}
-
-.code:has(button:not([hidden])) pre {
-  padding-right: 6rem;
-}
-
-.code button {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  padding: 0.75rem 1rem;
+.auftrag button {
+  min-width: 7.5rem;
+  padding: 0.65rem 1.25rem;
   border: 0;
   border-radius: 0.75rem;
-  background: var(--grund);
-  color: var(--leise);
-  font: 0.8125rem/1.5 Geist, system-ui, sans-serif;
+  background: var(--text);
+  color: var(--grund);
+  font: 500 1rem/1.5 Geist, system-ui, sans-serif;
   cursor: pointer;
 }
 
-.code button:hover {
-  color: var(--akzent);
+.auftrag button:hover {
+  background: var(--akzent);
+}
+
+/* Von Anfang an da, damit beim Laden nichts springt. */
+@media (scripting: none) {
+  .auftrag button {
+    display: none;
+  }
+}
+
+.meldung {
+  color: var(--leise);
+  font-size: 0.9375rem;
+  line-height: 1.35;
 }
 
 /* Steht im Abstand über der Überschrift, damit sie auf jeder Seite gleich hoch beginnt. */
@@ -439,6 +447,14 @@ address {
   table,
   .text table {
     font-size: 0.8125rem;
+  }
+}
+
+/* Bei 320 px bleibt so die Adresse im Auftrag in einer Zeile. */
+@media (max-width: 22rem) {
+  .auftrag {
+    padding: 1.1rem;
+    font-size: 0.875rem;
   }
 }
 
