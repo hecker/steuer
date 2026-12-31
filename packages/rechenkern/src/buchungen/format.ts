@@ -143,13 +143,57 @@ export interface Ausgabe extends Eingang {
   gemischteNutzung: GemischteKosten | null;
 }
 
+export const ABGANG_ARTEN = ["verkauf", "entnahme", "verschrottung", "verlust"] as const;
+export type AbgangArt = (typeof ABGANG_ARTEN)[number];
+
+export const KEINE_VORSTEUER_WEIL = ["rechnung", "andere-gruende"] as const;
+
+export interface Verkauf {
+  art: "verkauf";
+  datum: Tag;
+  steuerfall: EinnahmeFall;
+  ustIdKunde: string | null;
+  netto: Cent;
+  steuer: Cent;
+  /** Teil des Preises ohne Umsatzsteuer, weil das Gerät nur anteilig dem Unternehmen zugeordnet ist. Sonst 0. */
+  nichtSteuerbar: Cent;
+  rechnungsdatum: Tag | null;
+  /** null: noch nicht bezahlt */
+  zahlungsdatum: Tag | null;
+  /** Stand am Tag der Zahlung. Nur nötig, wenn das Geld in einem früheren Jahr kam als der Verkauf. null: nicht angegeben */
+  zahlungAlsKleinunternehmer: boolean | null;
+  /** Warum aus dem Kauf keine Vorsteuer abziehbar war. Nur nötig, wenn davon eine Berichtigung nach § 15a UStG abhängt. */
+  keineVorsteuerWeil: (typeof KEINE_VORSTEUER_WEIL)[number] | null;
+}
+
+export interface Entnahme {
+  art: "entnahme";
+  datum: Tag;
+  /** Wert für den Betrieb (§ 6 Abs. 1 Nr. 4 EStG) */
+  teilwert: Cent | null;
+  /** heutiger Einkaufspreis ohne Umsatzsteuer (§ 10 Abs. 4 Satz 1 Nr. 1 UStG) */
+  einkaufspreis: Cent | null;
+  /** wie beim Verkauf: Nur der Grund entscheidet, ob Umsatzsteuer anfallen kann (§ 3 Abs. 1b Satz 2 UStG). */
+  keineVorsteuerWeil: (typeof KEINE_VORSTEUER_WEIL)[number] | null;
+}
+
+export type Abgang =
+  | Verkauf
+  | Entnahme
+  | { art: "verschrottung"; datum: Tag }
+  /** zerstört, gestohlen oder verloren. Bei privater Nutzung mindert der Restbuchwert den Gewinn nicht (R 4.7 Abs. 1 EStR). */
+  | { art: "verlust"; datum: Tag; beiPrivaterNutzung: boolean };
+
 export interface Anlage extends Eingang {
   art: "anlage";
   gruppe: AnlageGruppe;
   abschreibung: Abschreibung;
   nutzungsdauerJahre: number | null;
   buchwertVorjahr: Cent | null;
+  /** Stand beim Kauf, wenn er in einem früheren Jahr liegt. null: nicht angegeben */
+  kaufAlsKleinunternehmer: boolean | null;
   gemischteNutzung: GemischtesGeraet | null;
+  abgang: Abgang | null;
 }
 
 /** Zahlung an das Finanzamt oder Erstattung vom Finanzamt. */

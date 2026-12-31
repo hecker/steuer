@@ -22,7 +22,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 - **UG und GmbH** brauchen eine Bilanz. Hier aufhören. Für kleine Holdings mit Beteiligungen gibt es `.agents/skills/jahresabschluss-holding/SKILL.md`.
 - **Personengesellschaften** (z. B. GbR) sind nicht unterstützt.
-- Frag nach den häufigsten Ausschlüssen: **Auto im Betrieb? Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale? Etwas aus dem Anlageverzeichnis verkauft?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang`, sie steht auch am Ende jeder Ausgabe.
+- Frag nach den häufigsten Ausschlüssen: **Auto im Betrieb? Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang`, sie steht auch am Ende jeder Ausgabe.
 
 Will jemand nur ausprobieren, nimm `beispiel/atelier-2025.json` und geh gleich zu Schritt 4.
 
@@ -61,6 +61,8 @@ Darauf achten und im Zweifel fragen:
   - **Ausländische Software, auch privat genutzt:** Mit § 13b-Steuer bricht das Programm ab. Buch sie nicht, auch nicht nur mit dem betrieblichen Teil. Setz sie auf die offene Liste. Das Ergebnis ist dann vorläufig.
   - **Privates Gerät vom Geschäftskonto bezahlt?** Buch die `privatentnahme`, deren Betrag das Programm nennt.
   - **Auto, Fahrrad, Arbeitszimmer** sind nicht unterstützt. Weich nicht auf `geraet`, `miete` oder `uebrige` aus.
+- **Beim Kauf Kleinunternehmer?** Frag zuerst einmal: „Warst du je Kleinunternehmer?“ Bei Nein trag bei allen Gütern aus früheren Jahren `kaufAlsKleinunternehmer`: `false` ein. Bei Ja frag, von wann bis wann, und trag danach je Gut `true` oder `false` ein. Es zählt der Tag der Lieferung, bei Vorauszahlung der Tag der Zahlung. Leite es nicht aus dem heutigen Stand ab.
+- **Verkauft, privat übernommen, kaputt oder gestohlen?** Frag das bei jedem Gut aus dem Anlageverzeichnis und bei jedem GWG. Dann kommt `abgang` in die Buchung des Kaufs. Frag nach dem Tag und beim Verkauf nach Preis, Umsatzsteuer und Zahlungstag. Kam das Geld in einem früheren Jahr als der Verkauf, trag auch `zahlungAlsKleinunternehmer` ein. Bei privater Übernahme: Was ist es heute wert, was würde es gebraucht im Einkauf kosten, und woran sieht man das? Nenn selbst keinen Wert. Frag auch: Kommt der Preis in Raten oder mehreren Teilen? Ist es ein Fahrzeug, ein Gebäude oder ein Teil davon? Das ist nicht unterstützt. Bei Unfall oder Diebstahl: Passierte es bei privater Nutzung? Zahlt eine Versicherung?
 - **Bewirtung** immer mit vollem Betrag buchen. Das Programm teilt 70/30. Fehlt der Bewirtungsbeleg, hilf beim Ausfüllen: <https://steuern.dev/vorlagen/bewirtungsbeleg.md>.
 - **Beleg fehlt ganz?** Zuerst eine Kopie anfordern. Geht das nicht, hilf bei einem Eigenbeleg: <https://steuern.dev/vorlagen/eigenbeleg.md>. Vorsteuer gibt es damit nicht.
 - **Private Zahlungen** vom Geschäftskonto (Einkommensteuer, Krankenkasse) sind `privatentnahme`.

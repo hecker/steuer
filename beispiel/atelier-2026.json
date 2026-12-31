@@ -14,6 +14,6 @@
     {"id": "a01", "art": "ausgabe", "text": "Design-Software, Anbieter in Irland, Jahresabo", "kategorie": "edv", "steuerfall": "13b-eu-19", "netto": "620,00", "rechnungsdatum": "2026-01-15", "leistungsdatum": "2026-01-15", "zahlungsdatum": "2026-01-15"},
     {"id": "a02", "art": "ausgabe", "text": "Miete Büroplatz, 1. Quartal", "kategorie": "miete", "steuerfall": "inland-19", "netto": "750,00", "steuer": "142,50", "rechnungsdatum": "2026-01-02", "leistungsdatum": "2026-01-02", "zahlungsdatum": "2026-01-02", "wiederkehrend": {"gehoertZuJahr": 2026, "faelligkeit": "2026-01-02"}},
     {"id": "a03", "art": "ausgabe", "text": "Druckerei für Plakate", "kategorie": "fremdleistungen", "steuerfall": "inland-19", "netto": "610,00", "steuer": "115,90", "rechnungsdatum": "2026-02-24", "leistungsdatum": "2026-02-23", "zahlungsdatum": "2026-03-02"},
-    {"id": "g03", "art": "anlage", "text": "Schreibtisch, höhenverstellbar (gekauft 2025)", "gruppe": "buero", "abschreibung": "linear", "steuerfall": "inland-19", "netto": "1300,00", "steuer": "247,00", "rechnungsdatum": "2025-07-15", "leistungsdatum": "2025-07-15", "zahlungsdatum": "2025-07-15", "nutzungsdauerJahre": 13}
+    {"id": "g03", "art": "anlage", "text": "Schreibtisch, höhenverstellbar (gekauft 2025)", "kaufAlsKleinunternehmer": false, "gruppe": "buero", "abschreibung": "linear", "steuerfall": "inland-19", "netto": "1300,00", "steuer": "247,00", "rechnungsdatum": "2025-07-15", "leistungsdatum": "2025-07-15", "zahlungsdatum": "2025-07-15", "nutzungsdauerJahre": 13}
   ]
 }

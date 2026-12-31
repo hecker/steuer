@@ -1,3 +1,4 @@
+import { alsEinnahme } from "../buchungen/abgang.ts";
 import type { Buchhaltung, Einnahme, Zeitspanne } from "../buchungen/format.ts";
 import { type Tag, jahrVon, monatVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -103,7 +104,7 @@ const strittig = (u: Umsatz, ort: (t: Tag) => number | string): boolean => u.ode
 const ids = (liste: readonly { id: string }[]): string => [...new Set(liste.map((x) => `„${x.id}“`))].join(", ");
 
 /** Zeitraum nach § 18a Abs. 8 UStG. Änderungen zählen, wenn sie eintreten oder das Geld zurückfließt, egal wann die Gutschrift geschrieben ist (UStAE 18a.4, 17.1 Abs. 2). */
-function alsUmsatz(b: Einnahme): Umsatz[] {
+function alsUmsatz(b: Omit<ReturnType<typeof alsEinnahme>, "korrektur" | "rechnungBezahlt"> & Pick<Einnahme, "korrektur" | "rechnungBezahlt">): Umsatz[] {
   if ((b.steuerfall !== "eu-lieferung" && b.steuerfall !== "eu-leistung") || b.ustIdKunde === null) return [];
   const ware = b.steuerfall === "eu-lieferung" && !b.korrektur;
   const { datum, oder, aenderung } = b.korrektur ? korrekturtag(b) : { datum: ware ? rechnungSpaetestensFolgemonat(b) : b.leistungsdatum };
@@ -173,7 +174,7 @@ function bestimmeRhythmus({ firma, buchungen, zusammenfassendeMeldung: angaben }
     }
     if (betrag === null) unbekannt.push(q.schluessel);
     else if (betrag > grenze) return { art: "monat", grund: `Im ${q.bezeichnung} lagen die Waren in andere EU-Länder über ${alsText(grenze)}. Deshalb meldest du sie je Monat.`, hinweise: [] };
-    if (eigenesJahr && !vorBeginn && !buchungen.some((b) => "leistungsdatum" in b && b.leistungsdatum >= q.von && b.leistungsdatum <= q.bis)) leer.push(q.bezeichnung);
+    if (eigenesJahr && !vorBeginn && waren(n).length === 0 && !buchungen.some((b) => "leistungsdatum" in b && b.leistungsdatum >= q.von && b.leistungsdatum <= q.bis)) leer.push(q.bezeichnung);
   }
 
   const seit = ueberschritten(nr);
@@ -279,11 +280,14 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
   if (zeitraum.jahr !== jahr) throw new SteuernFehler(`Die Buchungsdatei gilt für ${jahr}, der Zeitraum für ${zeitraum.jahr}.`);
   const wissen = ladeWissen("zusammenfassende-meldung", jahr);
   const kopf = { art: "zusammenfassende-meldung" as const, jahr, firma: firma.name, zeitraum, nichtUnterstuetzt: ZM_NICHT_UNTERSTUETZT };
+  // Verkaufte Anlagegüter sind Lieferungen wie andere auch.
+  const alle = buchhaltung.buchungen.flatMap((b) => (b.art === "einnahme" ? alsUmsatz(b) : b.art === "anlage" && b.abgang?.art === "verkauf" ? alsUmsatz(alsEinnahme(b, b.abgang)) : []));
   if (firma.umsatzsteuer === "kleinunternehmer") {
+    const alt = alle.filter((u) => u.datum >= zeitraum.von && u.datum <= zeitraum.bis);
+    if (alt.length > 0) throw new SteuernFehler(`Verkauf in ein anderes EU-Land vor der Kleinunternehmerregelung, der erst ${zeitraum.bezeichnung} zu melden ist: ${ids(alt)}. Diese Meldung wird nicht unterstützt.`);
     return { ...kopf, abgabe: { noetig: false, grund: "Kleinunternehmer geben keine Zusammenfassende Meldung ab (§ 18a Abs. 4 UStG)." }, rhythmusWaren: null, grundRhythmus: null, meldungen: [], abgleich: [], hinweise: [] };
   }
 
-  const alle = buchhaltung.buchungen.flatMap((b) => (b.art === "einnahme" ? alsUmsatz(b) : []));
   const quartal = quartalVon(quartalNr(zeitraum.von));
   const imQuartal = alle.filter((u) => u.datum >= quartal.von && u.datum <= quartal.bis);
   const imQuartalOderAnders = alle.filter((u) => moeglicheTage(u).some((t) => quartalNr(t) === quartalNr(quartal.von)));

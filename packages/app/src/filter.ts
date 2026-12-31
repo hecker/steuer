@@ -51,6 +51,8 @@ function imZeitraum(b: Buchung, zeitraum: string): boolean {
   });
 }
 
+const verkaufOffen = (b: Buchung): boolean => b.art === "anlage" && b.abgang?.art === "verkauf" && b.abgang.zahlungsdatum === null;
+
 export function filtere(d: Betrieb, f: Filter): Buchung[] {
   // „1.234,50 €“ und „1234,50“ meinen dasselbe. „€“ allein sucht nichts.
   const worte = glatt(f.suche).split(/\s+/).filter((w) => w !== "" && w !== "€").map((w) => (/^-?[\d.]+(,\d*)?€?$/.test(w) && !/^\d+\.\d+\.\d*$/.test(w) ? w.replace(/\.(?=\d{3}(\D|$))/g, "").replace("€", "") : w));
@@ -58,7 +60,7 @@ export function filtere(d: Betrieb, f: Filter): Buchung[] {
     if (f.art !== "" && b.art !== f.art) return false;
     if (f.zeitraum !== "" && !imZeitraum(b, f.zeitraum)) return false;
     const stand = d.belege.get(b.id)?.stand;
-    if (f.nur === "offen" && !("zahlungsdatum" in b && b.zahlungsdatum === null)) return false;
+    if (f.nur === "offen" && !("zahlungsdatum" in b && b.zahlungsdatum === null) && !verkaufOffen(b)) return false;
     if (f.nur === "ohne-beleg" && stand !== "fehlt") return false;
     if (f.nur === "beleg-weg" && stand !== "nicht-gefunden" && stand !== "unbekannt") return false;
     if (worte.length === 0) return true;

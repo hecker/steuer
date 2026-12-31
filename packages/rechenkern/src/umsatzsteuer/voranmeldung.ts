@@ -1,4 +1,5 @@
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
+import { entnahmesteuer } from "../buchungen/abgang.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
 import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -63,10 +64,12 @@ export const USTVA_NICHT_UNTERSTUETZT: readonly string[] = [
   "Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland",
   "Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte",
   "Private Nutzung betrieblicher Fahrzeuge (1-%-Regelung, Fahrtenbuch)",
-  "Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)",
+  "Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)",
+  "Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)",
+  "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
-  "Berichtigung der Vorsteuer in späteren Jahren (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)",
-  "Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Organschaft",
+  "Berichtigung der Vorsteuer in späteren Jahren, nach einem Wechsel der Besteuerung oder beim Verkauf (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)",
+  "Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Organschaft",
   "Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt",
 ];
 
@@ -79,7 +82,9 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   const offen = alsKlaeren([...unentscheidbar, ...klaeren]);
   // Sonst hieße es hier, es sei nur die Jahreserklärung abzugeben.
   if (offen.length > 0 && (buchhaltung.firma.voranmeldung === "befreit" || buchhaltung.umsatzsteuerangaben?.sonderfall === "organschaft")) throw new SteuernFehler(offen);
-  const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaengeAusBuchungen(buchhaltung));
+  const vorgaenge = vorgaengeAusBuchungen(buchhaltung);
+  pruefeAlteVorgaenge(buchhaltung.firma, zeitraum, vorgaenge);
+  const ergebnis = ausVorgaengen(buchhaltung.firma, zeitraum, vorgaenge);
   const beginn = buchhaltung.firma.gruendung;
   if (beginn !== null && zeitraum.bis < beginn) {
     const text = `${zeitraum.bezeichnung} liegt vor dem Beginn der Tätigkeit am ${tagAlsText(beginn)}.`;
@@ -90,12 +95,28 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
   }
   for (const b of buchhaltung.buchungen) {
     const privat = b.art === "anlage" ? summeWertabgaben(wertabgaben(buchhaltung.firma, b, buchhaltung.jahr).filter((w) => w.datum >= zeitraum.von && w.datum <= zeitraum.bis)) : 0;
-    if (privat !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für die private Nutzung von „${b.text}“ (${b.id}). Behalte das Gerät jedes Jahr in der Datei, bis die Verteilung endet.`);
+    if (privat !== 0) ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für die private Nutzung von „${b.text}“ (${b.id}). ${b.art === "anlage" && b.abgang ? "Mit dem Abgang endet das." : "Behalte das Gerät jedes Jahr in der Datei, bis die Verteilung endet."}`);
+    const entnahme = b.art === "anlage" && b.abgang && b.abgang.datum >= zeitraum.von && b.abgang.datum <= zeitraum.bis ? entnahmesteuer(buchhaltung.firma, b) : null;
+    if (entnahme && entnahme.grundlage !== 0) ergebnis.hinweise.push(`Kennzahl ${entnahme.satz === ladeWissen("umsatzsteuer", buchhaltung.jahr).wert("steuersatzRegel") ? "81" : "86"} enthält ${alsText(entnahme.grundlage)} für die Entnahme von „${b.text}“ (${b.id}): der heutige Einkaufspreis, nicht der Kaufpreis von damals (§ 10 Abs. 4 UStG).`);
   }
   if (buchhaltung.buchungen.some((b) => b.art === "einnahme" && b.steuerfall === "steuerfrei-ohne-vorsteuer")) {
     ergebnis.hinweise.push("Es gibt steuerfreie Umsätze ohne Vorsteuerabzug. Für Ausgaben, die dazu gehören, ist die Vorsteuer nicht abziehbar („vorsteuerabzug“: false). Bei gemischt genutzten Ausgaben nur den abziehbaren Teil getrennt buchen.");
   }
   return ergebnis;
+}
+
+const BEI_KLEINUNTERNEHMERN: ReadonlySet<string> = new Set(["48", "46", "47", "84", "85"]);
+
+/** Umsätze und Vorsteuer aus der Zeit vor der Kleinunternehmerregelung können noch zu melden sein. Das rechnet das Programm nicht. */
+function pruefeAlteVorgaenge(firma: Firma, zeitraum: Zeitraum, vorgaenge: readonly Vorgang[]): void {
+  if (firma.umsatzsteuer !== "kleinunternehmer") return;
+  const alt = vorgaenge.filter((v) => v.datum !== null && v.datum >= zeitraum.von && v.datum <= zeitraum.bis && !BEI_KLEINUNTERNEHMERN.has(v.kennzahl));
+  const ids = (gesucht: boolean): string => [...new Set(alt.filter((v) => VORSTEUER.includes(v.kennzahl) === gesucht).map((v) => `„${v.id}“`))].join(", ");
+  const meldungen = [
+    ...(ids(false) ? [`Umsatz vor der Kleinunternehmerregelung, bezahlt ${zeitraum.bezeichnung}: ${ids(false)}. Hast du damals nach Zahlungseingang versteuert (Ist-Versteuerung), ist die Umsatzsteuer jetzt zu melden. Bei Soll-Versteuerung war sie schon beim Verkauf fällig. Diese Voranmeldung wird nicht unterstützt.`] : []),
+    ...(ids(true) ? [`Kauf vor der Kleinunternehmerregelung, Rechnung erst ${zeitraum.bezeichnung}: ${ids(true)}. Die Vorsteuer daraus ist noch abziehbar. Diese Voranmeldung wird nicht unterstützt.`] : []),
+  ];
+  if (meldungen.length > 0) throw new SteuernFehler(meldungen);
 }
 
 /** Rechnet aus Vorgängen, egal aus welcher Art von Buchführung sie stammen. */

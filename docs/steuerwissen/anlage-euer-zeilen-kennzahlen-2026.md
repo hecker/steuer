@@ -26,6 +26,7 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 16 | 103 | Umsatzsteuerfreie, nicht steuerbare und § 13b-Betriebseinnahmen |
 | 17 | 140 | Vereinnahmte Umsatzsteuer |
 | 18 | 141 | Vom Finanzamt erstattete Umsatzsteuer |
+| 19 | 102 | Veräußerung oder Entnahme von Anlagevermögen |
 | 21 | 108 | Sonstige Sach-, Nutzungs- und Leistungsentnahmen |
 | 23 | 159 | Summe Betriebseinnahmen |
 | 29 | 100 | Waren, Rohstoffe und Hilfsstoffe |
@@ -34,6 +35,7 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 33 | 131 | AfA auf immaterielle Wirtschaftsgüter |
 | 34 | 130 | AfA auf bewegliche Wirtschaftsgüter |
 | 37 | 132 | Geringwertige Wirtschaftsgüter |
+| 39 | 135 | Restbuchwerte der ausgeschiedenen Anlagegüter |
 | 40 | 150 | Miete/Pacht für Geschäftsräume |
 | 42 | 151 | Sonstige Aufwendungen für betrieblich genutzte Grundstücke (ohne Schuldzinsen und AfA) |
 | 44 | 280 | Telefon, Internet |
@@ -75,16 +77,19 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 35 | 321 | Immaterielle Wirtschaftsgüter: Buchwerte am Jahresanfang |
 | 36 | 322 | Immaterielle Wirtschaftsgüter: Zugänge |
 | 37 | 324 | Immaterielle Wirtschaftsgüter: AfA |
+| 38 | 325 | Immaterielle Wirtschaftsgüter: Abgänge |
 | 39 | 326 | Immaterielle Wirtschaftsgüter: Buchwerte am Jahresende |
 | 48 | 410 | Büroausstattung: Anschaffungskosten (Bestand am Jahresanfang) |
 | 49 | 411 | Büroausstattung: Buchwerte am Jahresanfang |
 | 50 | 412 | Büroausstattung: Zugänge |
 | 52 | 414 | Büroausstattung: AfA |
+| 53 | 415 | Büroausstattung: Abgänge |
 | 54 | 416 | Büroausstattung: Buchwerte am Jahresende |
 | 55 | 420 | Andere bewegliche Wirtschaftsgüter: Anschaffungskosten (Bestand am Jahresanfang) |
 | 56 | 421 | Andere bewegliche Wirtschaftsgüter: Buchwerte am Jahresanfang |
 | 57 | 422 | Andere bewegliche Wirtschaftsgüter: Zugänge |
 | 59 | 424 | Andere bewegliche Wirtschaftsgüter: AfA |
+| 60 | 425 | Andere bewegliche Wirtschaftsgüter: Abgänge |
 | 61 | 426 | Andere bewegliche Wirtschaftsgüter: Buchwerte am Jahresende |
 | 63 | 490 | Summe AfA aller beweglichen Wirtschaftsgüter |
 

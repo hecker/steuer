@@ -1,3 +1,4 @@
+import { alsEinnahme, entnahmesteuer } from "../buchungen/abgang.ts";
 import { abziehbareVorsteuer, wertabgaben } from "../buchungen/gemischt.ts";
 import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einnahme, type Firma } from "../buchungen/format.ts";
 import { type Tag, frueherer, monatsende, spaeterer } from "../gemeinsam/datum.ts";
@@ -26,7 +27,7 @@ type Tage = Pick<Vorgang, "datum" | "oder" | "aenderung">;
  * Nachlass, Gutschrift, Rückgabe: Es zählt der Tag der Änderung, nie der Beleg (§ 17 Abs. 1 Satz 8, § 18b Satz 4 UStG).
  * Schon gezahltes Entgelt mindert erst die Rückzahlung (UStAE 17.1 Abs. 2 Satz 3). Für Umsatzsteuer, Vorsteuer, Erwerb und § 13b gleich (§ 17 Abs. 1 Satz 2 und 5).
  */
-export function korrekturtag(b: Einnahme | Ausgabe | Anlage): Tage {
+export function korrekturtag(b: Pick<Einnahme, "leistungsdatum" | "zahlungsdatum" | "rechnungBezahlt">): Tage {
   if (b.rechnungBezahlt) return { datum: b.zahlungsdatum, ...(b.zahlungsdatum && b.zahlungsdatum < b.leistungsdatum && { aenderung: b.leistungsdatum }) };
   if (b.rechnungBezahlt === false) return { datum: b.leistungsdatum };
   return b.zahlungsdatum === b.leistungsdatum ? { datum: b.leistungsdatum } : { datum: b.leistungsdatum, oder: b.zahlungsdatum };
@@ -54,8 +55,11 @@ function leistungOderVorauszahlung(b: { leistungsdatum: Tag; zahlungsdatum: Tag 
   return b.zahlungsdatum ? frueherer(b.leistungsdatum, b.zahlungsdatum) : b.leistungsdatum;
 }
 
-function ausEinnahme(firma: Firma, b: Einnahme): Vorgang[] {
-  const nachZahlung = firma.umsatzsteuer === "ist" && (b.steuerfall === "regel-19" || b.steuerfall === "regel-7");
+type Umsatz = Pick<Einnahme, "id" | "netto" | "steuerfall" | "rechnungsdatum" | "leistungsdatum" | "zahlungsdatum" | "korrektur" | "rechnungBezahlt">;
+
+function ausEinnahme(firma: Firma, b: Umsatz): Vorgang[] {
+  // Kleinunternehmer haben steuerpflichtige Umsätze nur aus der Zeit davor. Fällig sind sie höchstens noch bei Zahlung (UStAE 19.7).
+  const nachZahlung = firma.umsatzsteuer !== "soll" && (b.steuerfall === "regel-19" || b.steuerfall === "regel-7");
   const eintrag = (kennzahl: string, datum: Tag | null): Vorgang[] => [{ id: b.id, kennzahl, betrag: b.netto, ...(b.korrektur && (!nachZahlung || b.rechnungBezahlt) ? korrekturtag(b) : { datum }) }];
   const entstehung = nachZahlung ? b.zahlungsdatum : leistungOderVorauszahlung(b);
   switch (b.steuerfall) {
@@ -115,12 +119,19 @@ function ausEingang(firma: Firma, b: Ausgabe | Anlage): Vorgang[] {
   }
 }
 
+/** Verkauf wie eine Einnahme, Entnahme am Tag der Entnahme (§ 13 Abs. 1 Nr. 2 UStG). Verschrottung und Verlust sind keine Umsätze. */
+function ausAbgang(firma: Firma, b: Anlage): Vorgang[] {
+  if (b.abgang?.art === "verkauf") return ausEinnahme(firma, alsEinnahme(b, b.abgang));
+  const e = entnahmesteuer(firma, b);
+  return e && b.abgang && e.grundlage !== 0 ? [{ id: b.id, kennzahl: e.satz === AUSGABE_FAELLE["inland-7"] ? "86" : "81", betrag: e.grundlage, datum: b.abgang.datum }] : [];
+}
+
 export function vorgaengeAusBuchungen({ jahr, firma, buchungen }: Buchhaltung): Vorgang[] {
   return buchungen.flatMap((b) => {
     if (b.art === "einnahme") return ausEinnahme(firma, b);
     if (b.art === "ausgabe") return ausEingang(firma, b);
     // Private Nutzung eines ganz zugeordneten Geräts: steuerbar wie ein Umsatz zu 19 %.
-    if (b.art === "anlage") return [...ausEingang(firma, b), ...wertabgaben(firma, b, jahr).map((w) => ({ id: b.id, kennzahl: "81", ...w }))];
+    if (b.art === "anlage") return [...ausEingang(firma, b), ...wertabgaben(firma, b, jahr).map((w) => ({ id: b.id, kennzahl: "81", ...w })), ...ausAbgang(firma, b)];
     return [];
   });
 }

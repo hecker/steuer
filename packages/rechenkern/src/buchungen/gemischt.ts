@@ -1,14 +1,16 @@
 import { type Tag, jahrVon, monatsende, monatVon, tag } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeAbzugsgrenzen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { letzteNutzung } from "./abgang.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Firma, GemischtesGeraet } from "./format.ts";
+import { kleinBeimKauf } from "./kaufstatus.ts";
 
 /** Kategorien laufender Kosten, die sich nach einem Prozentsatz teilen lassen. Räume, Reisen und Fahrzeuge folgen eigenen Regeln. */
 export const TEILBARE_KATEGORIEN: ReadonlySet<string> = new Set(["telekommunikation", "edv", "arbeitsmittel", "reparatur", "mieteBeweglich", "beitraege", "uebrige"]);
 
 /** Vorsteuer, die aus diesem Beleg abgezogen werden darf. Bei gemischter Nutzung nur der zugeordnete Teil. */
 export function abziehbareVorsteuer(firma: Firma, b: Ausgabe | Anlage, steuer: Cent = b.steuer): Cent {
-  if (firma.umsatzsteuer === "kleinunternehmer" || !b.vorsteuerabzug) return 0;
+  if ((b.art === "anlage" ? kleinBeimKauf(firma, b) : firma.umsatzsteuer === "kleinunternehmer") || !b.vorsteuerabzug) return 0;
   if (b.art === "ausgabe") return b.gemischteNutzung ? prozent(steuer, b.gemischteNutzung.betrieblichProzent) : steuer;
   switch (b.gemischteNutzung?.umsatzsteuer) {
     case undefined:
@@ -36,7 +38,8 @@ export interface Wertabgabe {
  */
 export function wertabgaben(firma: Firma, b: Anlage, jahr: number): Wertabgabe[] {
   const g = b.gemischteNutzung;
-  if (g?.umsatzsteuer !== "ganz" || abziehbareVorsteuer(firma, b) === 0) return [];
+  // Wer jetzt Kleinunternehmer ist, versteuert auch die private Nutzung nicht (§ 19 Abs. 1 UStG).
+  if (g?.umsatzsteuer !== "ganz" || firma.umsatzsteuer === "kleinunternehmer" || abziehbareVorsteuer(firma, b) === 0) return [];
   const grundlage = b.netto - prozent(b.netto, g.betrieblichProzent);
   const kauf = b.leistungsdatum;
   if (b.netto < ladeWissen("umsatzsteuer", jahr).wert("wertabgabeVerteilungAb")) {
@@ -48,7 +51,7 @@ export function wertabgaben(firma: Firma, b: Anlage, jahr: number): Wertabgabe[]
   return Array.from({ length: monate }, (_, i) => ({
     datum: monatsende(tag(jahrVon(kauf), monatVon(kauf), 1), start + i),
     betrag: anteil(grundlage, i + 1, monate) - anteil(grundlage, i, monate),
-  })).filter((w) => jahrVon(w.datum) === jahr);
+  })).filter((w) => jahrVon(w.datum) === jahr && w.datum <= (letzteNutzung(b) ?? w.datum));
 }
 
 /** Prüft die Angaben zur gemischten Nutzung gegen die Grenzen des Jahres. */
@@ -81,8 +84,8 @@ export function pruefeGemischt({ jahr, firma, buchungen }: Buchhaltung, fehler: 
     const neu = jahrVon(b.leistungsdatum) >= jahr;
     if (mitEuer) pruefeEinkommensteuer(b, g, jahr, neu, melde, hinweise);
 
-    if (firma.umsatzsteuer === "kleinunternehmer") {
-      if (g.umsatzsteuer !== "keine") melde("Kleinunternehmer ziehen keine Vorsteuer ab. Bitte „umsatzsteuer“: „keine“ eintragen.");
+    if (kleinBeimKauf(firma, b)) {
+      if (g.umsatzsteuer !== "keine") melde(`Kleinunternehmer ziehen keine Vorsteuer ab. Bitte „umsatzsteuer“: „keine“ eintragen.${b.kaufAlsKleinunternehmer === null && !neu ? " Warst du beim Kauf noch keiner, trag „kaufAlsKleinunternehmer“: false ein." : ""}`);
       continue;
     }
     if (g.umsatzsteuer === "keine") continue;

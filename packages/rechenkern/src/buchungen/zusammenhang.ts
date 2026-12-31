@@ -2,9 +2,12 @@ import { type Tag, jahrVon, monatVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeAbzugsgrenzen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { pruefeAbgang } from "./abgang.ts";
 import type { Anlage, Ausgabe, Buchhaltung, Buchung, Firma } from "./format.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "../umsatzsteuer/meldeangaben.ts";
 import { abziehbareVorsteuer, abzugProzent, pruefeGemischt } from "./gemischt.ts";
+import { kleinBeimKauf, pruefeKaufstatus } from "./kaufstatus.ts";
+import { frageNachSonderfaellen } from "./nachfragen.ts";
 
 /** Kosten ohne abziehbare Vorsteuer. Nicht abziehbare Steuer auf der Rechnung gehört zu den Kosten (§ 9b EStG). */
 export function kosten(firma: Firma, b: Ausgabe | Anlage, jahr: number): Cent {
@@ -18,7 +21,11 @@ export function kosten(firma: Firma, b: Ausgabe | Anlage, jahr: number): Cent {
 }
 
 function daten(b: Buchung): Tag[] {
-  if ("rechnungsdatum" in b) return [b.rechnungsdatum, b.leistungsdatum, ...(b.zahlungsdatum ? [b.zahlungsdatum] : [])];
+  if ("rechnungsdatum" in b) {
+    const verkauf = b.art === "anlage" && b.abgang?.art === "verkauf" ? b.abgang : null;
+    const abgang = b.art === "anlage" && b.abgang ? [b.abgang.datum, verkauf?.rechnungsdatum, verkauf?.zahlungsdatum].filter((t) => typeof t === "string") : [];
+    return [b.rechnungsdatum, b.leistungsdatum, ...(b.zahlungsdatum ? [b.zahlungsdatum] : []), ...abgang];
+  }
   return "zahlungsdatum" in b ? [b.zahlungsdatum] : [];
 }
 
@@ -31,7 +38,7 @@ function pruefeAnschaffung(b: Anlage, jahr: number): string[] {
     hinweise.push(`Buchung „${b.id}“: Das Anschaffungsjahr ${kauf} („leistungsdatum“) liegt mehr als ein Jahr neben Rechnung oder Zahlung. Bitte prüfen.`);
   }
   const ende = b.abschreibung === "linear" ? kauf * 12 + monatVon(b.leistungsdatum) - 1 + (b.nutzungsdauerJahre ?? 0) * 12 : (kauf + 1) * 12;
-  if (ende <= jahr * 12) {
+  if (ende <= jahr * 12 && !b.abgang) {
     hinweise.push(`Buchung „${b.id}“: Angeschafft ${kauf} und vor ${jahr} schon voll abgeschrieben. ${jahr} zählt keine Abschreibung mehr. Stimmt das Anschaffungsjahr?`);
   }
   return hinweise;
@@ -52,7 +59,10 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
     if (b.art !== "anlage" && !fuerDiesesJahr && tage.length > 0 && tage.every((t) => jahrVon(t) !== jahr)) {
       hinweise.push(`${ort}: Kein Datum liegt in ${jahr}. Gehört die Buchung in diese Datei?`);
     }
-    if (b.art === "anlage") hinweise.push(...pruefeAnschaffung(b, jahr));
+    if (b.art === "anlage") {
+      hinweise.push(...pruefeAnschaffung(b, jahr), ...frageNachSonderfaellen(b));
+      pruefeAbgang(firma, b, jahr, fehler, hinweise);
+    }
     if ("korrektur" in b && b.korrektur) {
       hinweise.push(`${ort}: Korrektur. Das Leistungsdatum muss der Tag der Änderung sein, nicht der Tag der ursprünglichen Leistung.${b.rechnungBezahlt ? " Die Rechnung war schon bezahlt, deshalb zählt die Umsatzsteuer erst am Tag der Rückzahlung." : ""}`);
       if (b.rechnungBezahlt !== false && b.zahlungsdatum && b.zahlungsdatum < b.leistungsdatum) {
@@ -61,6 +71,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
     }
   }
 
+  pruefeKaufstatus(firma, buchungen.filter((b) => b.art === "anlage"), jahr, fehler, hinweise);
   if (firma.umsatzsteuer === "kleinunternehmer") pruefeKleinunternehmer({ jahr, firma, buchungen }, fehler, hinweise);
   else {
     for (const b of buchungen) {
@@ -101,11 +112,13 @@ function pruefeKleinunternehmer({ jahr, firma, buchungen }: Buchhaltung, fehler:
     if (b.art === "einnahme" && b.steuerfall !== "kleinunternehmer" && b.steuerfall !== "kein-umsatz") {
       fehler.push(`${ort}: Der Steuerfall „${b.steuerfall}“ wird für Kleinunternehmer nicht unterstützt.`);
     }
-    if ((b.art === "ausgabe" || b.art === "anlage") && b.steuerfall.startsWith("eu-erwerb")) {
-      fehler.push(`${ort}: Innergemeinschaftliche Erwerbe von Kleinunternehmern (Erwerbsschwelle) werden nicht unterstützt.`);
+    const frueher = b.art === "anlage" && b.kaufAlsKleinunternehmer === null && jahrVon(b.leistungsdatum) < jahr ? " Warst du beim Kauf noch keiner, trag „kaufAlsKleinunternehmer“: false ein." : "";
+    const alsKlein = b.art === "ausgabe" || (b.art === "anlage" && kleinBeimKauf(firma, b));
+    if (alsKlein && b.steuerfall.startsWith("eu-erwerb")) {
+      fehler.push(`${ort}: Innergemeinschaftliche Erwerbe von Kleinunternehmern (Erwerbsschwelle) werden nicht unterstützt.${frueher}`);
     }
-    if (b.art === "anlage" && b.steuerfall.startsWith("13b")) {
-      fehler.push(`${ort}: Anlagegüter mit § 13b-Steuer werden für Kleinunternehmer nicht unterstützt.`);
+    if (alsKlein && b.art === "anlage" && b.steuerfall.startsWith("13b")) {
+      fehler.push(`${ort}: Anlagegüter mit § 13b-Steuer werden für Kleinunternehmer nicht unterstützt.${frueher}`);
     }
   }
 

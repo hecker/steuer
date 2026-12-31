@@ -79,7 +79,7 @@ test("Datum weit außerhalb des Jahres", () => {
 
 test("Anlagegut: unplausibles Anschaffungsjahr gibt einen Hinweis", () => {
   const hinweise = (tag: string, rest: Record<string, unknown>) =>
-    lies(IST, anlage(tag, { netto: "1300,00", steuer: "247,00", abschreibung: "linear", nutzungsdauerJahre: 13, ...rest })).hinweise.join("\n");
+    lies(IST, anlage(tag, { netto: "1300,00", steuer: "247,00", abschreibung: "linear", nutzungsdauerJahre: 13, kaufAlsKleinunternehmer: false, ...rest })).hinweise.join("\n");
   // Tippfehler 2006 statt 2026, einmal nur beim Leistungsdatum, einmal überall
   assert.match(hinweise("2026-03-01", { leistungsdatum: "2006-03-01" }), /Anschaffungsjahr 2006[\s\S]*voll abgeschrieben/);
   assert.match(hinweise("2006-03-01", {}), /^[^\n]*Angeschafft 2006 und vor 2026 schon voll abgeschrieben[^\n]*$/);

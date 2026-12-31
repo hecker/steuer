@@ -35,10 +35,12 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland
 - Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte
 - Private Nutzung betrieblicher Fahrzeuge (1-%-Regelung, Fahrtenbuch)
-- Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)
+- Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
+- Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)
+- Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
 - Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
-- Berichtigung der Vorsteuer in späteren Jahren (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)
-- Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Organschaft
+- Berichtigung der Vorsteuer in späteren Jahren, nach einem Wechsel der Besteuerung oder beim Verkauf (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)
+- Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Organschaft
 - Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
 
 **Abgabefristen der Voranmeldung, je Monat oder je Quartal**
@@ -69,11 +71,14 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 **EÜR (Gewinn für das Finanzamt)**
 
 - Betriebliche Fahrzeuge, auch Fahrräder: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)
-- Entnahme von Waren oder Leistungen für private Zwecke (die private Nutzung von Geräten geht)
+- Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
 - Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
 - Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)
 - Verpflegungspauschalen, doppelte Haushaltsführung, Wege zur ersten Betriebsstätte
-- Verkauf, Entnahme oder Verschrottung von Anlagegütern
+- Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige
+- Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
+- Berichtigung der Vorsteuer beim Verkauf oder nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung (§ 15a UStG)
+- Privates Gut in den Betrieb einlegen, Nutzungsdauer nachträglich ändern, außergewöhnliche Abnutzung
 - Sammelposten, degressive AfA, Sonderabschreibung und Investitionsabzugsbetrag (§ 7g EStG)
 - Gebäude, Grundstücke und andere nicht abnutzbare Güter
 - Betriebsausgabenpauschalen, steuerfreie Nebentätigkeiten (Übungsleiter, Ehrenamt)

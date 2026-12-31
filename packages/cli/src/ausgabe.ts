@@ -1,5 +1,5 @@
 import {
-  type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
+  type AbgangArt, type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
   alsText, tagAlsText, umfang,
 } from "@steuern/rechenkern";
 
@@ -121,12 +121,15 @@ export function zmText(z: ZusammenfassendeMeldung): string {
   ].join("\n");
 }
 
+const ABGANG: Readonly<Record<AbgangArt, string>> = { verkauf: "Verkauf", entnahme: "Entnahme", verschrottung: "Verschrottung", verlust: "Verlust" };
+
 export function euerText(e: Euer): string {
   const block = (titel: string, positionen: readonly EuerPosition[]): string[] =>
     positionen.length === 0 ? [] : [
       "", titel,
       ...tabelle(["Zeile", "Kz", "Bezeichnung", "Betrag"], positionen.map((p) => [String(p.zeile), p.kennzahl, kurz(p.text), alsText(p.betragCent)]), [0, 1, 3]),
     ];
+  const mitAbgang = e.anlageverzeichnis.some((a) => a.abgangCent !== 0);
   return [
     `Einnahmenüberschussrechnung ${e.jahr}: ${e.firma}`,
     "",
@@ -139,9 +142,17 @@ export function euerText(e: Euer): string {
     ...(e.anlageverzeichnis.length === 0 ? [] : [
       "", "Anlagegüter einzeln",
       ...tabelle(
-        ["Gekauft", "Bezeichnung", "Kosten", "Wert Anfang", "Abschreibung", "Wert Ende"],
-        e.anlageverzeichnis.map((a) => [tagAlsText(a.anschaffung), kurz(a.text), alsText(a.anschaffungskostenCent), alsText(a.buchwertAnfangCent), alsText(a.afaCent), alsText(a.buchwertEndeCent)]),
-        [2, 3, 4, 5],
+        ["Gekauft", "Bezeichnung", "Kosten", "Wert Anfang", "Abschreibung", ...(mitAbgang ? ["Abgang"] : []), "Wert Ende"],
+        e.anlageverzeichnis.map((a) => [tagAlsText(a.anschaffung), kurz(a.text), alsText(a.anschaffungskostenCent), alsText(a.buchwertAnfangCent), alsText(a.afaCent), ...(mitAbgang ? [alsText(a.abgangCent)] : []), alsText(a.buchwertEndeCent)]),
+        [2, 3, 4, 5, 6],
+      ),
+    ]),
+    ...(e.abgaenge.length === 0 ? [] : [
+      "", "Verkauft, entnommen, verschrottet oder verloren",
+      ...tabelle(
+        ["Am", "Bezeichnung", "Art", "Abschreibung", "Restbuchwert", "Einnahme", "Umsatzsteuer"],
+        e.abgaenge.map((a) => [tagAlsText(a.datum), kurz(a.text), ABGANG[a.art], alsText(a.afaCent), alsText(a.restbuchwertCent), alsText(a.einnahmeCent), alsText(a.umsatzsteuerCent)]),
+        [3, 4, 5, 6],
       ),
     ]),
     ...(e.gwgVerzeichnis.length === 0 ? [] : [
