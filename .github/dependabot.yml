@@ -6,6 +6,10 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
+    # Neue Hauptversionen planen wir selbst. Sicherheitsupdates kommen trotzdem.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       kleine-updates:
         update-types: [minor, patch]
@@ -15,6 +19,10 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
+    # Neue Hauptversionen planen wir selbst. Sicherheitsupdates kommen trotzdem.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
