@@ -82,3 +82,26 @@ test('Umschalten bei offener Seite', async ({ page }) => {
   await page.waitForTimeout(1_500)
   expect(await alleFarben(page), 'umgeschaltet sieht aus wie frisch geladen').toEqual(dunkel)
 })
+
+test('Bild der App passt zum Modus, geladen wird nur eins', async ({ page }) => {
+  const geladen: string[] = []
+  page.on('request', (a) => void (/\/app-/.test(a.url()) && geladen.push(a.url())))
+  const bild = page.locator('.bild')
+  const quelle = () => bild.evaluate((b: HTMLImageElement) => b.currentSrc)
+  const groesse = () => bild.evaluate((b) => [b.clientWidth, b.clientHeight])
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.goto('about:blank')
+    geladen.length = 0
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/')
+    await bild.scrollIntoViewIfNeeded()
+    await expect.poll(() => bild.evaluate((b: HTMLImageElement) => b.complete && b.naturalWidth > 0)).toBe(true)
+    expect((await quelle()).includes('dunkel')).toBe(colorScheme === 'dark')
+    expect([...new Set(geladen)]).toEqual([await quelle()])
+  }
+  // Umschalten bei offener Seite tauscht das Bild, ohne dass sich etwas verschiebt
+  const vorher = await groesse()
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect.poll(quelle).not.toContain('dunkel')
+  expect(await groesse()).toEqual(vorher)
+})

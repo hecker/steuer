@@ -7,7 +7,9 @@ import Kopf from '../components/kopf/Kopf.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
 import breit from '../bilder/app-breit.webp'
+import breitDunkel from '../bilder/app-breit-dunkel.webp'
 import schmal from '../bilder/app-schmal.webp'
+import schmalDunkel from '../bilder/app-schmal-dunkel.webp'
 import ausgabe from '../lib/beispiel.txt?raw'
 import { feste, website } from '../lib/seiten'
 
@@ -59,7 +61,14 @@ const voranmeldung = 'pnpm steuern ustva beispiel/steuerordner/2026/buchungen-20
     <p>Dieselbe Firma in der App, die nur auf deinem Rechner läuft:</p>
     <Code text="pnpm app --beispiel" name="Befehl für die App" kopieren />
     <picture>
+      <source
+        media="(max-width: 40rem) and (prefers-color-scheme: dark)"
+        srcset={schmalDunkel.src}
+        width={schmalDunkel.width}
+        height={schmalDunkel.height}
+      />
       <source media="(max-width: 40rem)" srcset={schmal.src} width={schmal.width} height={schmal.height} />
+      <source media="(prefers-color-scheme: dark)" srcset={breitDunkel.src} />
       <img
         class="bild"
         src={breit.src}
@@ -67,7 +76,7 @@ const voranmeldung = 'pnpm steuern ustva beispiel/steuerordner/2026/buchungen-20
         height={breit.height}
         loading="lazy"
         decoding="async"
-        alt="Übersicht der App für ein erfundenes Fotostudio. Als Nächstes: Umsatzsteuer 3. Quartal 2026, bis 12.10.2026, 476,92 € zahlen."
+        alt="Übersicht der App für ein erfundenes Fotostudio. Nächster Schritt: Umsatzsteuer 3. Quartal 2026, 476,92 € zahlen, bis Montag, 12.10.2026."
       />
     </picture>
   </Abschnitt>

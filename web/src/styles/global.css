@@ -234,14 +234,6 @@ section {
   border-radius: 0.75rem;
 }
 
-/* Bis die App selbst einen dunklen Modus hat, wird ihr farbloses Bild umgekehrt, der Rahmen (--linie) mit. */
-@media (prefers-color-scheme: dark) {
-  .bild {
-    border-color: #dfddd9;
-    filter: invert(0.955);
-  }
-}
-
 .code {
   position: relative;
   min-width: 0;
