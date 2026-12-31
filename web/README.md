@@ -1,6 +1,6 @@
 # Website steuern.dev
 
-Statische Seite mit Astro. Skripte gibt es nur auf der Startseite, für die Figur und den Knopf zum Kopieren, und auf `/warum` für die Karikatur. Ohne JavaScript bleibt das Ruhebild stehen, der Knopf und die Karikatur fehlen. Eigenes `package.json`, eigener pnpm-Arbeitsbereich und eigenes Lockfile, damit niemand für das Rechenprogramm die Pakete der Website installieren muss.
+Statische Seite mit Astro. Skripte gibt es auf der Startseite für die Figur und den Knopf zum Kopieren, auf `/warum` für die Karikatur und auf jeder Seite für die Frage zur Statistik. Ohne JavaScript bleibt das Ruhebild stehen, Knopf, Karikatur und Statistik fehlen. Eigenes `package.json`, eigener pnpm-Arbeitsbereich und eigenes Lockfile, damit niemand für das Rechenprogramm die Pakete der Website installieren muss.
 
 ```sh
 cd web
@@ -22,5 +22,12 @@ pnpm test     # Kopfbereich in Chromium, WebKit und Firefox, dazu Raster und Gr�
 - **Raster und Größe:** `test/seiten.test.ts` misst auf jeder Seite linke Kante, Spalten, Abstände und Überschriften bei fünf Breiten, dazu Größe, Zahl der Dateien und Verschiebungen beim Laden. Die Grenzen stehen im Test. `ZEIGEN=1 pnpm test seiten` zeigt die Werte.
 - **Vorlagen:** Sobald es `src/pages/vorlagen` gibt, erscheint der Link in der Fußzeile von selbst.
 - **Hosting:** Cloudflare Workers mit statischen Dateien (`wrangler.jsonc`), nur von Hand nach `pnpm build`. `pnpm wrangler deploy` stellt die Seite unter steuern.dev live, eine Vorschau geht nur mit `pnpm wrangler deploy --env vorschau --name <name>`. Das Cloudflare-Konto steht nicht im Repo: Vor dem Deploy die Umgebungsvariable `CLOUDFLARE_ACCOUNT_ID` setzen, die ID zeigt `pnpm wrangler whoami`. Auf `workers.dev` sendet `public/_headers` immer `noindex`. Die `Content-Security-Policy` dort lässt nur eigene Dateien zu.
+- **Statistik:** PostHog in der EU, nur nach einem Ja und nur auf der Website, nie in App oder Programm.
+  - `src/lib/statistik/wahl.ts` kennt die Entscheidung. Ohne Ja lädt kein Skript, und der Worker (`src/worker.ts`) leitet nichts weiter. Ändern sich Zweck, Anbieter oder Umfang, dort `FASSUNG` erhöhen, dann wird neu gefragt.
+  - PostHog kommt in fester Version aus dem Paket und wird mitgebaut. Nachgeladen wird kein Skript, deshalb reicht `'self'` in der `Content-Security-Policy`.
+  - Der Worker beantwortet nur `/m/*`. Die Seiten laufen absichtlich nicht durch ihn: Im kostenlosen Tarif kämen sie nach 100.000 Aufrufen am Tag als Fehler 429. Besuche ohne Ja zählt deshalb niemand, die groben Zahlen stehen im Cloudflare-Dashboard.
+  - Eigene Ereignisse stehen in `ereignisse.ts`. Ändert sich eine Stelle auf der Seite, dort die Erkennung anpassen.
+  - Außerhalb von steuern.dev tragen alle Ereignisse `test: true`, von `localhost` geht nichts raus. `test/statistik.test.ts` und `pruefung/worker.test.ts` senden nie an das echte Projekt.
+  - Vor einer neuen Version von `posthog-js` den Test laufen lassen: Der Stopp beim Widerruf überschreibt zwei interne Funktionen.
 - **Figur:** Glas, Deckel und Tresen in `src/lib/kopf/`. Der Deckel dreht sich nur bei Klick, Tipp, Enter oder Leertaste, `test/deckel.test.ts` zählt die Drehungen. `LANG_FAELLE=1 pnpm test` prüft die langen Fälle, zum Beispiel 60 Sekunden Ruhe. Gezeichnet mit dem Kern von [Hairline](https://github.com/lucasmarkes/hairline) (MIT), siehe `src/hairline/`.
 - **Karikatur:** `src/components/Karikatur.astro` und `src/lib/karikatur.ts`, eigene Zeichnung ohne Foto oder fremde Vorlage. Sie gehört nur in den Absatz über die Bierdeckel-Idee auf `/warum`: nicht auf die Startseite, in Vorschaubilder oder Werbung, ohne Worte in seinem Namen und ohne Partei. `test/karikatur.test.ts` prüft Maus, Tastatur und Tipp.

@@ -165,6 +165,19 @@ main:focus {
   color: var(--leise);
 }
 
+.fuss button {
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.fuss button:hover {
+  color: var(--akzent);
+}
+
 .fuss p {
   flex-basis: 100%;
   margin-bottom: 0.75rem;

@@ -1,0 +1,165 @@
+---
+/** Frage zur Statistik. Steht vorn im HTML, damit Tastatur und Vorlesegeräte sie zuerst finden, sperrt aber nichts. */
+---
+
+<div class="statistik" role="region" aria-label="Statistik" hidden>
+  <p id="statistik-frage">
+    Dürfen wir deinen Besuch mit PostHog messen und aufzeichnen, um die Seite zu verbessern? Zugriff aus den USA ist möglich,
+    Widerruf ganz unten. <a href="/datenschutz#statistik">Datenschutz</a>
+  </p>
+  <div>
+    <button type="button" value="ja" aria-describedby="statistik-frage">Ja</button>
+    <button type="button" value="nein" aria-describedby="statistik-frage">Nein</button>
+  </div>
+</div>
+
+<script>
+  import { abgelehnt, aufraeumen, auffrischen, erlaubt, merken, wahlAus, type Wahl } from '../lib/statistik/wahl'
+
+  const frage = document.querySelector<HTMLElement>('.statistik')!
+  const schalter = document.querySelector<HTMLButtonElement>('.statistik-schalter')!
+  let posthog: Promise<typeof import('../lib/statistik/posthog')> | undefined
+
+  const laden = () => {
+    const los = () => erlaubt() && (posthog ??= import('../lib/statistik/posthog')).then((p) => p.starten())
+    // Erst wenn die Seite fertig ist. Safari kennt requestIdleCallback nicht.
+    const spaeter = () => ('requestIdleCallback' in window ? requestIdleCallback(los, { timeout: 3000 }) : setTimeout(los, 500))
+    document.readyState === 'complete' ? spaeter() : addEventListener('load', spaeter, { once: true })
+  }
+
+  const beschriften = () => (schalter.textContent = erlaubt() ? 'Statistik ausschalten' : 'Statistik')
+
+  const entscheiden = (art: Wahl) => {
+    merken(art)
+    frage.hidden = true
+    beschriften()
+    if (art === 'ja') return laden()
+    aufraeumen()
+    posthog?.then((p) => p.stoppen())
+  }
+
+  if (abgelehnt()) {
+    // zählt als Nein: keine Frage, und ein früheres Ja gilt nicht mehr
+    if (wahlAus(document.cookie) === 'ja') merken('nein'), aufraeumen()
+  } else {
+    auffrischen()
+    beschriften()
+    schalter.hidden = false
+    const bisher = wahlAus(document.cookie)
+    if (bisher === 'ja') laden()
+    else if (!bisher) {
+      aufraeumen()
+      frage.hidden = false
+    }
+
+    frage.addEventListener('click', (k) => {
+      const knopf = (k.target as Element).closest('button')
+      if (!knopf) return
+      entscheiden(knopf.value as Wahl)
+      // Der Knopf ist weg, die Tastatur soll nicht am Seitenanfang neu beginnen
+      if (k.detail === 0) document.getElementById('inhalt')!.focus({ preventScroll: true })
+    })
+    schalter.addEventListener('click', () => {
+      if (erlaubt()) {
+        entscheiden('nein')
+        schalter.textContent = 'Statistik ist aus'
+      } else {
+        frage.hidden = false
+        frage.querySelector('button')!.focus()
+      }
+    })
+  }
+</script>
+
+<style>
+  .statistik {
+    position: fixed;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--linie);
+    background: var(--grund);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .statistik[hidden] {
+    display: none;
+  }
+
+  .statistik p {
+    flex: 1;
+    color: var(--leise);
+    text-wrap: wrap;
+  }
+
+  .statistik div {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .statistik button {
+    width: 2.9rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--strich);
+    border-radius: 0.6rem;
+    background: var(--grund);
+    color: var(--text);
+    font: 500 0.875rem/1 Geist, system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .statistik button:hover {
+    border-color: var(--kontur);
+  }
+
+  /* Am Computer ein Kärtchen in der Ecke, auf breiten Schirmen neben dem Text. */
+  @media (min-width: 48rem) {
+    .statistik {
+      right: 0.75rem;
+      bottom: 0.75rem;
+      left: auto;
+      display: grid;
+      gap: 0.6rem;
+      width: 12.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--linie);
+      border-radius: 0.75rem;
+    }
+
+    .statistik div {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .statistik button {
+      width: auto;
+      height: 2rem;
+    }
+  }
+
+  /* Solange die Frage offen ist, lässt sich alles darüber hinaus scrollen, auch per Tastatur. */
+  :global(html:has(.statistik:not([hidden]))) {
+    scroll-padding-bottom: 9rem;
+  }
+
+  :global(html:has(.statistik:not([hidden])) .fuss) {
+    padding-bottom: 9rem;
+  }
+
+  @media (min-width: 48rem) {
+    :global(html:has(.statistik:not([hidden]))) {
+      scroll-padding-bottom: 12.5rem;
+    }
+
+    :global(html:has(.statistik:not([hidden])) .fuss) {
+      padding-bottom: 12.5rem;
+    }
+  }
+</style>

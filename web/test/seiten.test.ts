@@ -47,11 +47,12 @@ for (const width of BREITEN)
       expect(verschieden(name), `${name}: ${JSON.stringify(Object.entries(werte).map(([p, w]) => [p, w[name]]))}`).toHaveLength(1)
   })
 
+/** Jede Seite lädt das kleine Skript der Frage zur Statistik. PostHog selbst darf hier nie auftauchen. */
 /** Grenzen in Kilobyte, unkomprimiert. Der Server liefert Text komprimiert, die Zahl hängt so nicht vom Server ab. */
-const GRENZEN = { html: 40, skripte: 0, bilder: 0, schrift: 35, anfragen: 3 }
-/** Nur hier kommt das kleine Skript der Karikatur dazu. */
-const WARUM = { ...GRENZEN, skripte: 3, anfragen: 4 }
-const STARTSEITE = { html: 145, skripte: 30, bilder: 70, schrift: 35, anfragen: 9 }
+const GRENZEN = { html: 40, skripte: 4, bilder: 0, schrift: 35, anfragen: 4 }
+/** Nur hier kommt das Skript der Karikatur dazu. */
+const WARUM = { ...GRENZEN, skripte: 6, anfragen: 5 }
+const STARTSEITE = { html: 145, skripte: 30, bilder: 70, schrift: 35, anfragen: 10 }
 
 test('Größe, eigene Dateien und ruhiges Laden', async ({ page: erste, browser, baseURL }) => {
   for (const pfad of await alleSeiten(erste)) {
