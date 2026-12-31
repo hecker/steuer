@@ -1,11 +1,11 @@
 /** Suchen, blättern, eintippen, Offenes lösen, und das auch bei sehr vielen Buchungen */
 import assert from "node:assert/strict";
-import { mkdirSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { leseFilter, filtere } from "../src/filter.ts";
 import { ladeBestand } from "../src/daten.ts";
-import { neuerOrdner, starte, wurzel } from "./hilfe.ts";
+import { hoechstens, neuerOrdner, starte, wurzel } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
 const zahlt = (id: string, text: string, tag: string, mehr: Felder = {}): Felder => ({ id, art: "ausgabe", text, kategorie: "miete", steuerfall: "inland-19", netto: "1000,00", steuer: "190,00", rechnungsdatum: tag, leistungsdatum: tag, zahlungsdatum: tag, ...mehr });
@@ -149,7 +149,7 @@ test("Zwischenspeicher: Jede Änderung ist sofort zu sehen, auch bei gleicher Gr
   assert.match((await app.seite(`/buchungen?${D}`)).text, />Neu</);
 });
 
-test("20.000 Buchungen: jede Seite deutlich unter einer Sekunde", async (t) => {
+test("20.000 Buchungen: jede Seite bleibt schnell", async (t) => {
   const o = neuerOrdner();
   mkdirSync(join(o, "belege"));
   const zwei = (n: number): string => String(n).padStart(2, "0");
@@ -159,16 +159,15 @@ test("20.000 Buchungen: jede Seite deutlich unter einer Sekunde", async (t) => {
   })));
   const app = await starte(t, o);
   await app.seite("/");
-  const zeiten: [string, number][] = [];
+  const json = readFileSync(join(o, "buchungen-2026.json"), "utf8");
+  const einlesen = (): unknown => JSON.parse(json);
+  await app.seite("/"); // einmal lesen und rechnen, danach hilft der Zwischenspeicher
   for (const weg of ["/", `/umsatzsteuer?${D}&zeitraum=2026-Q3`, `/elster?${D}&zeitraum=2026-Q3`, `/gewinn?${D}`, `/offen?${D}`, `/buchungen?${D}`, `/buchungen?${D}&suche=nummer+777&blatt=1`, `/buchungen?${D}&blatt=200`, `/herkunft?${D}&stelle=euer.miete&blatt=3`, `/buchung?${D}&id=b1`]) {
-    const start = performance.now();
     const { status, text } = await app.seite(weg);
-    zeiten.push([weg, performance.now() - start]);
     assert.equal(status, 200, weg);
     assert.ok(text.length < 400_000, `${weg}: ${text.length} Zeichen`);
+    await hoechstens(t, weg, 20, einlesen, () => app.seite(weg));
   }
-  t.diagnostic(zeiten.map(([weg, ms]) => `${weg} ${Math.round(ms)} ms`).join(", "));
-  for (const [weg, ms] of zeiten) assert.ok(ms < 700, `${weg}: ${Math.round(ms)} ms`);
 });
 
 test("Lange Listen: Blättern zeigt jede Buchung hinter einer Zahl genau einmal", async (t) => {

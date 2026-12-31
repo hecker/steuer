@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { deflateSync } from "node:zlib";
 import { liesBeleg } from "../src/beleg.ts";
 import { pdfGrund } from "../src/pdf.ts";
-import { hole, neuerOrdner, starte } from "./hilfe.ts";
+import { hoechstens, hole, neuerOrdner, starte } from "./hilfe.ts";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 const SKRIPT = `<script>alert(1)</script><svg xmlns="http://www.w3.org/2000/svg" onload="alert(2)"/>`;
@@ -128,10 +128,8 @@ test("Riesige Dateien werden nicht gelesen", async (t) => {
   }
   const app = await starte(t, o);
   for (const [name, grenze] of [["a.pdf", 20], ["b.png", 20], ["c.txt", 1]] as const) {
-    const start = performance.now();
     assert.match((await app.seite(`/beleg?pfad=${name}`)).text, new RegExp(`zu groß \\(über ${grenze} MB\\)`));
     assert.equal((await app.seite(roh(name))).status, 404);
-    assert.ok(performance.now() - start < 500);
   }
 });
 
@@ -205,19 +203,13 @@ test("PDF mit Skript: Die Seite nennt den Grund und den Ort, liefert es aber nic
   assert.equal((await app.seite(roh("a.pdf"))).status, 404);
 });
 
-test("Prüfung bleibt auch bei einem großen PDF schnell", (t) => {
-  let start = performance.now();
-  const zeit = (was: string) => { t.diagnostic(`${was}: ${Math.round(performance.now() - start)} ms`); start = performance.now(); };
-  const gross = pdf("", Buffer.concat(Array.from({ length: 1500 }, () => strom("/Subtype/Image/Filter/DCTDecode", Buffer.alloc(12_000, 0x28)))));
-  zeit("bauen");
-  const roh = gross.toString("latin1"); zeit("latin1");
-  roh.replace(/#([0-9a-fA-F]{2})/g, () => ""); zeit("namen");
-  /\/(JavaScript|Launch|SubmitForm|ImportData|Rendition|RichMedia|Movie|GoToR|GoToE|GoTo3DView|XFA)(?![A-Za-z0-9])/.test(roh); zeit("verboten");
-  for (let i = roh.indexOf("endstream"); i >= 0; i = roh.indexOf("endstream", i + 9)); zeit("endstream");
-  roh.includes("trailer("); zeit("trailer"); for (let i = roh.indexOf("obj"); i >= 0; i = roh.indexOf("obj", i + 3)); zeit("obj");
-  assert.equal(pdfGrund(gross), null); zeit("Bilder");
-  assert.equal(pdfGrund(gross), null); zeit("Bilder noch einmal");
-  const viele = pdf("", strom("", Buffer.from("a\nobj".repeat(3_600_000)))); zeit("bauen");
-  assert.match(pdfGrund(viele) ?? "", /nicht sicher/); zeit("Zeilen");
-  assert.match(pdfGrund(viele) ?? "", /nicht sicher/); zeit("Zeilen noch einmal");
+test("Prüfung bleibt auch bei einem großen PDF schnell", async (t) => {
+  const bilder = pdf("", Buffer.concat(Array.from({ length: 1500 }, () => strom("/Subtype/Image/Filter/DCTDecode", Buffer.alloc(12_000, 0x28)))));
+  // Zeilen, bei denen die Suche nach versteckten Objekten jedes Mal zurückschauen muss
+  const zeilen = pdf("", strom("", Buffer.from("a\nobj".repeat(3_600_000))));
+  assert.equal(pdfGrund(bilder), null);
+  assert.match(pdfGrund(zeilen) ?? "", /nicht sicher/);
+  for (const [name, inhalt] of [["Bilder", bilder], ["Zeilen", zeilen]] as const) {
+    await hoechstens(t, name, 12, () => inhalt.toString("latin1").replace(/#([0-9a-f]{2})/gi, ""), () => pdfGrund(inhalt));
+  }
 });

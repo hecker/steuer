@@ -63,3 +63,18 @@ export async function alleSeiten(app: App): Promise<Map<string, string>> {
   }
   return seiten;
 }
+
+/**
+ * Prüft, dass etwas höchstens `mal` so lange dauert wie eine einfache Arbeit an denselben Daten. Feste Grenzen in
+ * Millisekunden scheitern auf langsamen Rechnern. Last von außen macht nur langsamer, deshalb zählt je der schnellste Versuch.
+ */
+export async function hoechstens(t: TestContext, was: string, mal: number, vergleich: () => unknown, arbeit: () => unknown): Promise<void> {
+  const messe = async (f: () => unknown): Promise<number> => { const start = performance.now(); await f(); return performance.now() - start; };
+  let [a, b] = [Infinity, Infinity];
+  for (let i = 0; i < 6 && (i < 2 || b > a * mal); i++) {
+    a = Math.min(a, await messe(vergleich));
+    b = Math.min(b, await messe(arbeit));
+  }
+  t.diagnostic(`${was}: ${b.toFixed(1)} ms, Vergleich ${a.toFixed(1)} ms, Verhältnis ${(b / a).toFixed(1)} von höchstens ${mal}`);
+  if (b > a * mal) throw new Error(`${was} ist zu langsam: ${(b / a).toFixed(1)}-mal so lange wie der Vergleich, erlaubt ist ${mal}.`);
+}

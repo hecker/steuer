@@ -19,7 +19,7 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 
 - Jede Ausgabe nennt Version und Commit und sagt, ob der Stand freigegeben ist. Bei `--json` steht das unter `programm`, bei `--saldenliste` in den Meldungen statt in der Liste.
 - Auch die Voranmeldung nennt jetzt, was nicht unterstützt ist. `pnpm steuern umfang` zeigt alles auf einmal.
-- App: Belege ansehen, Buchungen suchen, Monate und Vorjahr vergleichen, Werte für „Mein ELSTER“ einzeln kopieren oder drucken. Die Rechenregeln sind gleich geblieben.
+- App: Belege ansehen, Buchungen suchen, Monate und Vorjahr vergleichen, Werte für „Mein ELSTER“ einzeln kopieren oder drucken. Ein dunkler Modus folgt der Einstellung des Systems. Die Rechenregeln sind gleich geblieben.
 
 **Behobene Fehler**
 
