@@ -25,14 +25,16 @@ quellen:
     url: https://www.gesetze-im-internet.de/famfg/__394.html
   - text: "§ 11 KStG: Steuer während der Abwicklung"
     url: https://www.gesetze-im-internet.de/kstg_1977/__11.html
-  - text: "Amtliches Körperschaftsteuer-Handbuch 2026, zu § 11 KStG"
-    url: https://ksth.bundesfinanzministerium.de/ksth/2026/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-11/inhalt.html
+  - text: "R 11 KStR im amtlichen Handbuch 2026: kurzes Geschäftsjahr, Dauer der Steuerpflicht"
+    url: https://ksth.bundesfinanzministerium.de/ksth/2026/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-11/r-11.html
   - text: "§ 16 GewStDV: Gewerbesteuer während der Abwicklung"
     url: https://www.gesetze-im-internet.de/gewstdv_1955/__16.html
   - text: "§ 17 Abs. 4 EStG: Rückzahlung des Kapitals"
     url: https://www.gesetze-im-internet.de/estg/__17.html
   - text: "§ 20 Abs. 1 Nr. 2 EStG: Kapitalertrag nach der Auflösung"
     url: https://www.gesetze-im-internet.de/estg/__20.html
+  - text: "§ 23 KStG: Steuersatz sinkt ab 2028"
+    url: https://www.gesetze-im-internet.de/kstg_1977/__23.html
   - text: "§ 8b KStG: Steuer der Holding"
     url: https://www.gesetze-im-internet.de/kstg_1977/__8b.html
   - text: "Bundesfinanzhof, IX R 38/16: Wann der Verlust aus einer Auflösung zählt"
@@ -47,6 +49,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/hreggebv/BJNR256200004.html
   - text: "§ 105 GNotKG: Geschäftswert beim Notar"
     url: https://www.gesetze-im-internet.de/gnotkg/__105.html
+  - text: "Gebühren des Notars, Nr. 24102 und 22114"
+    url: https://www.gesetze-im-internet.de/gnotkg/anlage_1.html
   - text: "Bundesanzeiger: Preisliste"
     url: https://www.bundesanzeiger.de/pub/Preisliste-deutsch.pdf
 ---
@@ -89,6 +93,8 @@ Die Löschung ohne Vermögen kannst du nur anregen, ein Recht darauf hast du nic
 | 40.000&nbsp;€ Rest | 25 % plus Soli | zu 95 % steuerfrei |
 | Steuer | **10.550,00&nbsp;€** | **596,50&nbsp;€** |
 
+Die 596,50 Euro gelten bei Verteilung bis 2027. 2028 sinkt die Körperschaftsteuer auf 14 %, dann sind es 575,40 Euro.
+
 Die GmbH behält auch bei der Holding zuerst 10.550 Euro ein und führt sie ans Finanzamt ab. Die Holding bekommt sie über ihre Steuererklärung zurück, soweit sie zu viel sind.
 
 - **Weitere Einlagen,** die über das Stammkapital hinausgehen, kommen nur dann ohne Kapitalertragsteuer zurück, wenn sie im steuerlichen Einlagekonto festgestellt sind. Sieh im letzten Bescheid nach.
@@ -106,7 +112,7 @@ Die GmbH behält auch bei der Holding zuerst 10.550 Euro ein und führt sie ans
 | Gewerbe&shy;steuer | Gewinn der Abwicklung wird auf die Jahre verteilt |
 | Umsatz&shy;steuer | wie bisher, auch beim Verkauf von Laptop oder Auto |
 
-Endet das Geschäftsjahr nicht mit der Auflösung, darf die GmbH für die Monate davor ein kurzes Geschäftsjahr bilden. Frag das Finanzamt früh, welche Zeiträume es erwartet.
+Endet das Geschäftsjahr nicht mit der Auflösung, darf die GmbH für die Monate davor ein [kurzes Geschäftsjahr](https://ksth.bundesfinanzministerium.de/ksth/2026/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-11/r-11.html) bilden. Frag das Finanzamt früh, welche Zeiträume es erwartet.
 
 Auch der Verkauf von Kundenstamm, Marke oder Software in der Liquidation ist Gewinn der GmbH. Er wird versteuert, bevor du etwas verteilst. Übernimmst du selbst etwas, zählt der Marktwert.
 
@@ -117,10 +123,10 @@ Auch der Verkauf von Kundenstamm, Marke oder Software in der Liquidation ist Gew
 | Gläubiger&shy;aufruf im Bundes&shy;anzeiger | 35 |
 | Handels&shy;register: Auflösung und Liquidator | meist 105 + 60 |
 | Handels&shy;register: Löschung | 0 |
-| Notar, zwei An&shy;meldungen | ab etwa 125, plus Auslagen |
-| **zusammen** | **ab etwa 325** |
+| Notar, zwei An&shy;meldungen | ab etwa 175, plus Auslagen |
+| **zusammen** | **ab etwa 375** |
 
-Der Notarbetrag gilt für kleine Firmen, wenn der Notar die Anmeldungen entwirft. Wie viele Tatsachen das Register abrechnet, hängt vom Fall ab. Teurer sind meist die Abschlüsse und Erklärungen während der Liquidation, wenn du sie machen lässt.
+Der Notarbetrag gilt für kleine Firmen, wenn der Notar die Anmeldungen entwirft: je 62,50 Euro für den Entwurf und 25 Euro für die Daten ans Register. Wie viele Tatsachen das Register abrechnet, hängt vom Fall ab. Teurer sind meist die Abschlüsse und Erklärungen während der Liquidation, wenn du sie machen lässt.
 
 ## Hast du die Anteile in eine Holding eingebracht?
 

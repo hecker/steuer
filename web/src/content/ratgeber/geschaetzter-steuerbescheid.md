@@ -39,6 +39,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/ao_1977/__367.html
   - text: "§ 152 AO: Verspätungszuschlag"
     url: https://www.gesetze-im-internet.de/ao_1977/__152.html
+  - text: "Art. 97 § 36 EGAO: Längere Fristen für 2020 bis 2024"
+    url: https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html
   - text: "§ 238 AO: Höhe der Zinsen"
     url: https://www.gesetze-im-internet.de/ao_1977/__238.html
   - text: "§ 240 AO: Säumniszuschlag"
@@ -58,7 +60,7 @@ quellen:
 ## Was heute zu tun ist
 
 1. **Umschlag oder Nachricht aufheben** und die Einspruchsfrist ausrechnen.
-2. **Alle Bescheide suchen.** Bei einer GmbH sind es oft mehrere: Körperschaftsteuer, Gewerbesteuer-Messbetrag, Umsatzsteuer und der Verlustvortrag. Jeder braucht seinen eigenen Einspruch.
+2. **Alle Bescheide suchen.** Bei einer GmbH sind es oft mehrere: Körperschaftsteuer, Gewerbesteuer-Messbetrag, Umsatzsteuer und der Verlustvortrag. Dazu kommen die Verspätungszuschläge, oft im selben Schreiben. Nenn im Einspruch jeden Bescheid und jeden Zuschlag einzeln.
 3. **Nachsehen, ob „unter Vorbehalt der Nachprüfung“ darauf steht.**
 4. **Einspruch einlegen,** in „Mein ELSTER“ oder per Brief. Zwei Sätze reichen: „Ich lege Einspruch gegen den Bescheid über Körperschaftsteuer 2024 vom … ein. Die Steuererklärung reiche ich bis … nach.“
 5. **Zahlen oder Aussetzung beantragen.**
@@ -113,7 +115,15 @@ Die 1 % bleiben auch dann, wenn die Steuer später sinkt. Bezahl oder beantrage
 
 ## Der Verspätungszuschlag
 
-Fehlt die Erklärung 14 Monate nach dem Ende des Jahres noch, muss das Finanzamt ihn grundsätzlich festsetzen, vorher darf es. Er beträgt je angefangenem Monat 0,25 % der noch offenen Steuer, **mindestens 25 Euro**. Beim Gewerbesteuer-Messbetrag sind es immer 25 Euro. Gezählt wird bis zum Tag, an dem der erste Bescheid wirksam wird.
+Ist die Erklärung zu spät, darf das Finanzamt einen Zuschlag festsetzen. Ab einem festen Tag muss es das grundsätzlich:
+
+| Erklärung für | Zuschlag ist Pflicht, wenn sie fehlt nach |
+| --- | --- |
+| 2023 | 17 Monaten, Ende Mai 2025 |
+| 2024 | 16 Monaten, Ende April 2026 |
+| ab 2025 | 14 Monaten, für 2025 Ende Februar 2027 |
+
+Er beträgt je angefangenem Monat 0,25 % der noch offenen Steuer, **mindestens 25 Euro**. Beim Gewerbesteuer-Messbetrag sind es immer 25 Euro. Gezählt wird bis zum Tag, an dem der erste Bescheid wirksam wird.
 
 **Die Kaffeerad UG** hat keine Steuerberatung. Ihre Erklärungen für 2024 waren am 31. Juli 2025 fällig. Von August 2025 bis Februar 2027 sind es 19 angefangene Monate. Das Finanzamt schätzt 40.000 Euro Gewinn, der Hebesatz ist 400 %:
 
@@ -126,7 +136,9 @@ Fehlt die Erklärung 14 Monate nach dem Ende des Jahres noch, muss das Finanzamt
 | Zuschlag Gewerbe&shy;steuer, 19 × 25 | 475 |
 | **zusammen** | **12.880** |
 
-In Wahrheit hatte die UG 8.000 Euro Verlust. Mit Einspruch und Erklärung fallen 11.930 Euro Steuer weg. Bei den Zuschlägen ist das nicht so. Bei null Euro Körperschaftsteuer muss das Finanzamt keinen festsetzen, es darf aber. Beantrage, ihn aufzuheben. Beim Messbetrag gilt diese Ausnahme nicht, die 475 Euro bleiben in der Regel.
+In Wahrheit hatte die UG 8.000 Euro Verlust. Mit Einspruch und Erklärung fallen 11.930 Euro Steuer weg. Bei den Zuschlägen ist das nicht so. Bei null Euro Körperschaftsteuer muss das Finanzamt keinen festsetzen, es darf aber. Beim Messbetrag gilt diese Ausnahme nicht, die 475 Euro bleiben in der Regel.
+
+**Leg deshalb bis zum 15. März 2027 auch gegen die Zuschläge Einspruch ein.** Sie sind eigene Festsetzungen. Der Einspruch gegen die Steuer reicht dafür nicht, und der Mindestbetrag fällt nicht von selbst weg, wenn die Steuer auf null sinkt.
 
 ## Gewerbesteuer und Verlustvortrag
 

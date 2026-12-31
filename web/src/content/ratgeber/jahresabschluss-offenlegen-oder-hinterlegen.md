@@ -23,6 +23,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/hgb/__264.html
   - text: "§ 42a GmbHG: Frist für Feststellung und Verwendung des Ergebnisses"
     url: https://www.gesetze-im-internet.de/gmbhg/__42a.html
+  - text: "§ 5a GmbHG: Pflichtrücklage der UG"
+    url: https://www.gesetze-im-internet.de/gmbhg/__5a.html
   - text: "§ 335 HGB: Ordnungsgeld"
     url: https://www.gesetze-im-internet.de/hgb/__335.html
   - text: "§ 335a HGB: Beschwerde"
@@ -72,7 +74,9 @@ Für kleine Gesellschaften, deren Geschäftsjahr das Kalenderjahr ist:
 | Feststellen und über den Gewinn beschließen | 11 Monate | 30.11.2026 | 30.11.2027 |
 | Übermitteln | 12 Monate | 31.12.2026 | 31.12.2027 |
 
-**Aufstellen** ist Sache der Geschäftsführer, **Feststellen** Sache der Gesellschafter. Bist du beides in einer Person, brauchst du trotzdem einen Beschluss mit Datum und Unterschrift. Zwei Sätze reichen: „Der Jahresabschluss zum 31. Dezember 2026 wird festgestellt. Der Gewinn von … Euro wird auf neue Rechnung vorgetragen.“
+**Aufstellen** ist Sache der Geschäftsführer, **Feststellen** Sache der Gesellschafter. Bist du beides in einer Person, brauchst du trotzdem einen Beschluss mit Datum und Unterschrift. Nimm dafür die [Vorlage für den Beschluss](/vorlagen/gesellschafterbeschluss-jahresabschluss).
+
+**Nur UG:** Ein Viertel des Jahresüberschusses muss in die gesetzliche Rücklage. Einen Verlustvortrag aus dem Vorjahr ziehst du vorher ab. Beispiel: 10.000 Euro Überschuss, 2.000 Euro alter Verlust, also 8.000 ÷ 4 = **2.000 Euro** Rücklage. Diesen Teil darfst du nicht ausschütten und nicht einfach als Gewinn vortragen.
 
 Eine längere Frist beim Finanzamt verschiebt keinen dieser Termine.
 
@@ -108,7 +112,7 @@ Hast du die sechs Wochen nur um wenige Tage verpasst, kann das Amt auch unter 50
 
 - **Wer zahlt?** Das Amt kann gegen die GmbH oder gegen dich als Geschäftsführer vorgehen. Dann haftest du mit deinem privaten Geld.
 - **Einspruch** geht nur in den sechs Wochen. Er hält die Frist nicht an. Reich den Abschluss trotzdem ein.
-- **Ohne Schuld verhindert?** Den Antrag stellst du binnen zwei Wochen, nachdem das Hindernis weg ist.
+- **Ohne Schuld verhindert?** Den Antrag stellst du binnen zwei Wochen, nachdem das Hindernis weg ist. Den Abschluss reichst du spätestens sechs Wochen danach ein.
 - **Ordnungsgeld schon da?** Für die Beschwerde hast du zwei Wochen.
 
 **Gibt es dieses Jahr Aufschub?** Für 2025 endet die Frist am 31. Dezember 2026. In den letzten Jahren hat das Amt mit den Verfahren gewartet. Dafür sieht es dieses Mal keinen Anlass, so seine Mitteilung vom 21. Dezember 2026.

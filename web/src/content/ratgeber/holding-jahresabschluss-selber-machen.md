@@ -17,7 +17,9 @@ quellen:
     url: https://www.gesetze-im-internet.de/hgb/__288.html
   - text: "§ 42a GmbHG: Abschluss feststellen"
     url: https://www.gesetze-im-internet.de/gmbhg/__42a.html
-  - text: "§ 48 GmbHG: Beschluss aufschreiben"
+  - text: "§ 5a GmbHG: Pflichtrücklage der UG"
+    url: https://www.gesetze-im-internet.de/gmbhg/__5a.html
+  - text: "§ 48 GmbHG: Beschluss aufschreiben"
     url: https://www.gesetze-im-internet.de/gmbhg/__48.html
   - text: "§ 8b KStG: Dividenden und Verkäufe"
     url: https://www.gesetze-im-internet.de/kstg_1977/__8b.html
@@ -57,7 +59,7 @@ Gemeint ist eine GmbH oder UG, die Anteile an anderen Firmen hält und sonst wen
 2. **Zum 31. Dezember aufräumen.** Offene Rechnungen, Zinsen und die Kosten für den Abschluss gehören noch ins alte Jahr. Beteiligungen stehen mit dem Kaufpreis samt Nebenkosten in der Bilanz.
 3. **Steuern rechnen.** Körperschaftsteuer, Soli und Gewerbesteuer, siehe Beispiel.
 4. **Bilanz, GuV und Anhang schreiben.** Im Anhang stehen zum Beispiel deine Bewertungsregeln. Kleine Gesellschaften dürfen vieles weglassen.
-5. **Feststellen.** Die Gesellschafter beschließen über Abschluss und Gewinn. Gehört dir alles allein, schreibst du den Beschluss sofort auf und unterschreibst ihn.
+5. **Feststellen.** Die Gesellschafter beschließen über Abschluss und Gewinn. Gehört dir alles allein, schreibst du den Beschluss sofort auf und unterschreibst ihn. Bei einer UG gehört ein Viertel des Jahresüberschusses, nach Abzug eines alten Verlustvortrags, in die gesetzliche Rücklage.
 6. **E-Bilanz schicken.** Dafür brauchst du ein Programm mit der Schnittstelle ERiC, denn „Mein ELSTER“ nimmt keine E-Bilanz an. Seit dem Geschäftsjahr 2025 gehören alle Konten mit ihren Salden dazu.
 7. **Steuererklärungen schicken.** Körperschaftsteuer und Gewerbesteuer gehen in „Mein ELSTER“.
 8. **Offenlegen.** Das geht beim [Unternehmensregister](/ratgeber/jahresabschluss-offenlegen-oder-hinterlegen).

@@ -70,20 +70,20 @@ Verwandtschaft allein kostet die Eltern den Satz von 25 % nicht, so der Bundesf
 
 Die GmbH zieht die Zinsen als Ausgabe ab. Ist der Zins höher als bei Fremden üblich, zählt der zu hohe Teil als verdeckte Gewinn&shy;ausschüttung, wenn er an dich, deine Holding oder deine Eltern geht. Ein zinsloses Darlehen ist erlaubt.
 
-## Rangrücktritt: Ein Halbsatz entscheidet
+## Rangrücktritt: Zwei Gesetze, ein Text
 
-Mit einem Rangrücktritt stellst du dich hinter alle anderen Gläubiger. Die Schuld bleibt bestehen, zählt aber bei der Prüfung der Überschuldung nicht mit. Dafür muss der Rücktritt hinter alle Forderungen aus § 39 Abs. 1 Nr. 1 bis 5 InsO vereinbart sein.
+Mit einem Rangrücktritt stellst du dich hinter alle anderen Gläubiger. Der Text muss zugleich zum Insolvenzrecht und zur Steuerbilanz passen.
+
+**Insolvenzrecht:** Damit die Schuld bei der Prüfung der Überschuldung nicht mitzählt, muss der Rücktritt im Insolvenzverfahren hinter alle Forderungen aus § 39 Abs. 1 Nr. 1 bis 5 InsO gelten (§ 19 Abs. 2 InsO). Der Bundesgerichtshof verlangt außerdem, dass er schon vor dem Verfahren gilt (IX ZR 133/14). Ist die GmbH insolvenzreif, könnt ihr ihn nicht mehr unter euch aufheben.
+
+**Steuerbilanz:** Hier zählt, woraus die GmbH zurückzahlen darf.
 
 | Zurückgezahlt wird laut Text | Folge in der Steuerbilanz |
 | --- | --- |
 | nur aus künftigen Gewinnen oder einem Liquidations&shy;überschuss | Schuld fällt weg, der wertlose Teil wird steuer&shy;pflichtiger Gewinn |
 | auch aus „sonstigem freien Vermögen“ | Schuld bleibt, kein Gewinn |
 
-Beim zweiten Text blieb die Schuld vor dem Bundesfinanzhof sogar stehen, obwohl freies Vermögen gar nicht zu erwarten war. Der entscheidende Satz lautet sinngemäß:
-
-> Zahlung kann nur aus künftigen Jahresüberschüssen, einem Liquidationsüberschuss oder aus sonstigem freien Vermögen verlangt werden, das die übrigen Schulden übersteigt.
-
-Das ist kein fertiger Vertrag. Ob dein Text auch die Überschuldung vermeidet, muss eine Kanzlei prüfen. Gegen Zahlungsunfähigkeit hilft ein Rangrücktritt allein nicht.
+**Schreib den Text nicht selbst und übernimm kein Muster.** Was für die Steuer passt, reicht für das Insolvenzrecht allein nicht. Wer sich darauf verlässt, verpasst womöglich die Frist für den Insolvenzantrag. Lass ihn von einer Kanzlei schreiben. Gegen Zahlungsunfähigkeit hilft ein Rangrücktritt allein nicht.
 
 ## Verzicht: Was ist das Darlehen noch wert?
 
@@ -109,7 +109,7 @@ Hat die GmbH bei beiden Steuern mindestens 70.000 Euro Verlustvortrag, fällt n
 
 **Besserungsschein:** Damit lebt die Forderung wieder auf, wenn es der GmbH besser geht. Am Ertrag beim Verzicht ändert das zunächst nichts.
 
-**Eltern:** Verzichten sie, werden deine Anteile mehr wert. Das kann eine Schenkung an dich sein. Hol dir vorher Hilfe.
+**Eltern:** Verzichten sie, können deine Anteile mehr wert werden. Das kann eine Schenkung an dich sein. Hol dir vorher Hilfe.
 
 ## Ausfall oder Verzicht: Wer kann den Verlust abziehen?
 
@@ -127,7 +127,7 @@ Hat die GmbH bei beiden Steuern mindestens 70.000 Euro Verlustvortrag, fällt n
 - 20.000 Euro nach § 17, davon zählen 60 %: **12.000 Euro** gegen alle Einkünfte.
 - 30.000 Euro nach § 20: nur gegen Zinsen, Dividenden und andere Kapitalerträge, auch in späteren Jahren.
 
-**Offen:** Verzichtest du, bevor die GmbH aufgelöst ist, sehen Finanzverwaltung und Bundesfinanzhof das Verhältnis von § 17 und § 20 nicht gleich. Das Gericht lässt den Verlust nach § 20 schon beim Verzicht zu, solange er sich nicht im selben Jahr nach § 17 auswirkt.
+**Offen:** Verzichtest du, bevor die GmbH aufgelöst ist, sehen Finanzverwaltung und Bundesfinanzhof das Verhältnis von § 17 und § 20 nicht gleich. Das Gericht lässt den Verlust nach § 20 schon beim Verzicht zu, solange er sich nicht im selben Jahr nach § 17 auswirkt. Zählt er später nach § 17, muss der frühere Abzug korrigiert werden. Doppelt gibt es ihn nicht.
 
 **Ausnahme für die Holding:** Sie darf abziehen, wenn sie beweist, dass auch ein Fremder das Darlehen gegeben oder nicht zurückgefordert hätte, und zwar nur mit den Sicherheiten der GmbH. Ohne Sicherheiten und Unterlagen aus dieser Zeit ist das schwer.
 
