@@ -11,6 +11,8 @@
 import { inflateSync } from "node:zlib";
 
 const MAX_ENTPACKT = 40_000_000;
+/** So viele Fassungen eines Objekts hat kein echtes PDF. */
+const MAX_FASSUNGEN = 20;
 
 const VERBOTEN = /\/(JavaScript|Launch|SubmitForm|ImportData|Rendition|RichMedia|Movie|GoToR|GoToE|GoTo3DView|XFA)(?![A-Za-z0-9])/;
 const URI = /\/URI(?![A-Za-z0-9])/;
@@ -140,8 +142,11 @@ function leseAufbau(t: string, beginn: number): Aufbau | null {
 /** Führt „/OpenAction 5 0 R“ nur zu einer Seite? Dann muss jede Fassung dieses Objekts so ein Sprung sein. */
 function nurSprung(nummer: string, offen: string, gepackt: readonly string[]): boolean {
   const fassungen: string[] = [];
-  for (const m of offen.matchAll(new RegExp(`(?<!\\d)${nummer}\\s+\\d+\\s+obj([\\s\\S]*?)endobj`, "g"))) {
-    if (fassungen.push(m[1] ?? "") > 20) return false; // so viele Fassungen hat kein echtes PDF
+  // Das Ende einzeln suchen: Ein Muster bis „endobj“ liefe bei fehlendem Ende von jedem Anfang aus durch die ganze Datei.
+  for (const m of offen.matchAll(new RegExp(`(?<!\\d)${nummer}\\s+\\d+\\s+obj`, "g"))) {
+    const ab = m.index + m[0].length;
+    const ende = offen.indexOf("endobj", ab);
+    if (ende < 0 || fassungen.push(offen.slice(ab, ende)) > MAX_FASSUNGEN) return false;
   }
   for (const text of gepackt) {
     const kopf = /^[\d\s\0]*/.exec(text)?.[0] ?? "";
@@ -151,7 +156,7 @@ function nurSprung(nummer: string, offen: string, gepackt: readonly string[]): b
       // Der Anfang der Daten steht in /First. Hier genügt: Kopf, dann Versatz.
       const ab = kopf.length + (zahlen[i + 1] ?? 0);
       const naechster = zahlen[i + 3];
-      fassungen.push(text.slice(ab, naechster === undefined ? undefined : kopf.length + naechster));
+      if (fassungen.push(text.slice(ab, naechster === undefined ? undefined : kopf.length + naechster)) > MAX_FASSUNGEN) return false;
     }
   }
   return fassungen.length > 0 && fassungen.every((f) => /^[\s\0]*\[/.test(f) || (/\/S\s*\/GoTo(?![A-Za-z0-9])/.test(f) && !/\/(URI|Next)(?![A-Za-z0-9])/.test(f)));
