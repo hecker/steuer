@@ -72,6 +72,9 @@ export function bild(v: Blick, dreh = 0, karte = 0): Bild {
   }
 }
 
+/** Kürzt die Pfade im HTML auf eine Nachkommastelle, das ist weniger als ein Zehntel Pixel. */
+export const knapp = (d: string) => d.replace(/-?\d+\.\d+/g, (n) => String(Math.round(+n * 10) / 10))
+
 /** Millimeter je Sekunde, die der Stift schreibt */
 const TEMPO = 210
 
