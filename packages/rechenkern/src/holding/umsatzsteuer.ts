@@ -191,8 +191,9 @@ export function umsatzsteuerHinweise(h: Holding, u: Holdingumsatzsteuer, faelle:
     hinweise.push("Vorsteuer gibt es nur für Kosten, die zu steuerpflichtigen Leistungen gehören, nicht für das Halten oder Verkaufen von Beteiligungen und nicht für Darlehen (§ 15 Abs. 2 UStG). Steuerfreie Zinsen gehören in die Voranmeldung, sind hier aber nicht enthalten.");
   }
   const erstattungen = h.vorgaenge.filter((v) => v.art === "kostenerstattung");
-  if (erstattungen.length > 0 && (u.status === "vorsteuerabzug" || faelle.some((f) => f.steuer !== 0))) {
-    hinweise.push(`Bitte klären: ${erstattungen.map((v) => `„${v.text}“`).join(", ")}. Gehört die Erstattung zu einer Rechnung mit Vorsteuer oder § 13b-Steuer, sinkt auch diese Steuer, in der Voranmeldung für den Tag der Rückzahlung (§ 17 Abs. 1 UStG). Das rechnet das Programm nicht.`);
+  // Die Rechnung kann aus einem früheren Jahr sein, deshalb zählt nicht, ob dieses Jahr Steuer anfällt.
+  if (erstattungen.length > 0) {
+    hinweise.push(`Bitte klären: ${erstattungen.map((v) => `„${v.text}“`).join(", ")}. Gehört die Erstattung zu einer Rechnung mit Vorsteuer oder § 13b-Steuer, auch aus einem früheren Jahr, kann auch diese Steuer sinken, in der Voranmeldung für den Tag der Rückzahlung (§ 17 Abs. 1 UStG). Zahlt der Anbieter nur zu Unrecht berechnete ausländische Steuer zurück, bleibt die § 13b-Steuer gleich. Das rechnet das Programm nicht.`);
   }
   const frueher = faelle.flatMap((f) => f.vorgaenge.filter((v) => STEUER.includes(v.kennzahl) && v.datum !== null && jahrVon(v.datum) < h.jahr));
   for (const v of frueher) {

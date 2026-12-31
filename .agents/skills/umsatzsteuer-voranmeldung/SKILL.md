@@ -57,7 +57,7 @@ Frag nach, wenn eine dieser Fragen offen ist:
 - **Fremdwährung:** Für die Umsatzsteuer gilt der amtliche Monatskurs des Bundesfinanzministeriums. Lass dir den Kurs und den Eurobetrag geben oder belege ihn mit der amtlichen Liste. Rechne mit einem Werkzeug um und zeig die Umrechnung.
 - **Kunde im Ausland:** Unternehmen oder Privatperson? USt-IdNr.? Privatkunden im EU-Ausland sind oft ein Sonderfall (OSS) und nicht unterstützt.
 - **Rechnung ohne Umsatzsteuer:** Welcher Grund steht darauf?
-- **Nachlass, Gutschrift oder Rückgabe?** Frag, wann sich der Betrag geändert hat (`leistungsdatum`), ob die Rechnung da schon bezahlt war (`rechnungBezahlt`) und wann das Geld zurückfloss. Das Datum der Gutschrift entscheidet nicht, siehe `docs/buchungsdatei.md`.
+- **Nachlass, Gutschrift oder Rückgabe?** Frag, wann sich der Betrag geändert hat (`leistungsdatum`), ob die Rechnung da schon bezahlt war (`rechnungBezahlt`) und wann das Geld zurückfloss oder verrechnet wurde (`zahlungsdatum`, nicht der Tag, an dem die Rechnung bezahlt wurde). War sie nur zum Teil bezahlt, frag nach dem offenen Rest: Ist der Nachlass höher, sind es zwei Buchungen. Kam der Nachlass vor der Rechnung, zieh ihn gleich in deren Buchung ab. Das Datum der Gutschrift entscheidet nicht, siehe `docs/buchungsdatei.md`.
 - **Privat oder gemischt genutzt?** Rein Privates gehört nicht hinein. Frag bei Laptop, Handy, Tablet, Kamera, Handyvertrag, Internet und Software immer, ob sie auch privat genutzt werden. Buch dann den vollen Betrag mit `gemischteNutzung`. Das Programm teilt.
   - **Prozentsatz:** Der Mensch nennt ihn und sagt, woran man ihn sieht. Schlag keinen vor.
   - **Verträge und laufende Kosten:** Nur der betriebliche Teil der Vorsteuer zählt.

@@ -65,6 +65,39 @@ test("Fehlt „rechnungBezahlt“, wird nur gefragt, wenn der Zeitraum davon abh
   bricht(() => leseBuchhaltung(datei(2026, SOLL, [einnahme("regel-19", "2026-06-25", { netto: "1,00", steuer: "0,19", rechnungBezahlt: true })])), /„rechnungBezahlt“ gibt es nur/);
 });
 
+test("Rückzahlung vor der Änderung: nachfragen, sobald es auf den Zeitraum ankommt", () => {
+  const b = (rest: Felder) => [ausgabe("inland-19", "2026-06-25", nachlass({ steuer: "-190,00", rechnungBezahlt: true, ...rest }))];
+  // 10.03. ist der Tag, an dem die Rechnung bezahlt wurde. Richtig wäre der Tag der Rückzahlung, auch Q3 oder Q4 sind möglich.
+  const falsch = b({ zahlungsdatum: "2026-03-10" });
+  for (const q of ["2026-Q1", "2026-Q2", "2026-Q3", "2026-Q4"]) bricht(() => ustva(q, SOLL, falsch), /Wann floss das Geld zurück\?[\s\S]*„b1“[\s\S]*verrechnet/);
+  assert.equal(ustva("2026-Q1", SOLL, b({ zahlungsdatum: "2026-05-10" })).nullmeldung, true);
+  // Die Auswege aus der Meldung: richtiger Tag, noch offen, wirklich früher zurückgezahlt
+  assert.deepEqual(q23(SOLL, b({ zahlungsdatum: "2026-07-10" })), [{}, { 66: "-190,00" }]);
+  assert.deepEqual(q23(SOLL, b({ zahlungsdatum: null })), [{}, {}]);
+  assert.equal(kz(ustva("2026-Q1", SOLL, b({ zahlungsdatum: "2026-03-10", leistungsdatum: "2026-03-10" })))["66"], "-190,00");
+  // Im selben Quartal ist die Reihenfolge egal, je Monat nicht. Der Hinweis zum Prüfen kommt immer.
+  const nah = b({ zahlungsdatum: "2026-05-10" });
+  assert.deepEqual(q23(SOLL, nah), [{ 66: "-190,00" }, {}]);
+  bricht(() => ustva("2026-05", { ...SOLL, voranmeldung: "monat" }, nah), /Wann floss das Geld zurück/);
+  assert.match(leseBuchhaltung(datei(2026, SOLL, nah)).hinweise.join(), /„b1“: Bitte prüfen: Das Geld floss/);
+  // Rechnung gekürzt bezahlt, Nachlass später vereinbart: stimmt so.
+  const gekuerzt = b({ zahlungsdatum: "2026-03-10", rechnungBezahlt: false });
+  assert.deepEqual(q23(SOLL, gekuerzt), [{ 66: "-190,00" }, {}]);
+  assert.doesNotMatch(leseBuchhaltung(datei(2026, SOLL, gekuerzt)).hinweise.join(), /Bitte prüfen: Das Geld/);
+  // Auch bei Ist-Versteuerung und über den Jahreswechsel
+  bricht(() => ustva("2026-Q1", IST, [einnahme("regel-19", "2026-06-25", nachlass({ steuer: "-190,00", rechnungBezahlt: true, zahlungsdatum: "2026-03-10" }))]), /Wann floss/);
+  bricht(() => ustva("2026-Q1", SOLL, b({ leistungsdatum: "2026-01-15", rechnungsdatum: "2026-01-15", zahlungsdatum: "2025-12-10" })), /Wann floss/);
+});
+
+test("Rückfrage nennt Teilzahlung und Verrechnung", () => {
+  bricht(() => ustva("2026-Q2", SOLL, [ausgabe("inland-19", "2026-06-25", nachlass({ steuer: "-190,00", zahlungsdatum: "2026-07-10" }))]), /verrechnet wird[\s\S]*zum Teil bezahlt[\s\S]*zwei Buchungen/);
+});
+
+test("Nachlass vor Eingang der Rechnung: gleich in der Rechnung abgezogen", () => {
+  // Leistung 10.04. für 10.000, Nachlass 1.000 am 25.06., Rechnung 05.07.: Q2 nichts, Q3 19 % von 9.000 = 1.710
+  assert.deepEqual(q23(SOLL, [ausgabe("inland-19", "2026-04-10", { netto: "9000,00", steuer: "1710,00", rechnungsdatum: "2026-07-05", zahlungsdatum: "2026-07-20" })]), [{}, { 66: "1710,00" }]);
+});
+
 test("EÜR zählt weiter nach Zahlung", () => {
   // 10.000 − 1.000 = 9.000 netto, 1.900 − 190 = 1.710 Steuer, alles im Juli bezahlt
   const b = [einnahme("regel-19", "2026-04-10", { netto: "10000,00", steuer: "1900,00", zahlungsdatum: "2026-07-10" }), einnahme("regel-19", "2026-06-25", nachlass({ steuer: "-190,00", ...OFFEN }))];
@@ -98,6 +131,13 @@ test("Alle Steuerfälle, Reihenfolgen und Angaben gegen eine zweite Fassung der 
       const moeglich = nurZahlung || bezahlt === true ? [quartal(zahlung)] : bezahlt === false ? [quartal(aenderung)] : [quartal(aenderung), quartal(zahlung)];
       for (const q of [1, 2, 3]) {
         const ort = JSON.stringify([fall, firma.umsatzsteuer, beleg, aenderung, zahlung, bezahlt, q]);
+        // Zurückgezahlt vor der Änderung: ab dem Quartal der Zahlung wird gefragt.
+        const zuFrueh = bezahlt === true && zahlung !== null && zahlung < aenderung;
+        if (Object.keys(felder).length > 0 && zuFrueh && q >= quartal(zahlung)) {
+          bricht(() => ustva(`2026-Q${q}`, firma, b), /Wann floss das Geld zurück/);
+          gefragt++;
+          continue;
+        }
         const drin = moeglich.map((m) => m === q);
         if (Object.keys(felder).length > 0 && new Set(drin).size > 1) {
           bricht(() => ustva(`2026-Q${q}`, firma, b), /„rechnungBezahlt“/);

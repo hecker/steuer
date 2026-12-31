@@ -5,8 +5,8 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { alsKlaeren, pruefeMeldeangaben } from "./meldeangaben.ts";
-import { type Vorgang, vorgaengeAusBuchungen } from "./vorgaenge.ts";
-import { type Frist, type Zeitraum, abgabefrist, leseZeitraum } from "./zeitraum.ts";
+import { type Vorgang, frageNachRueckzahlung, frageNachZahlung, vorgaengeAusBuchungen } from "./vorgaenge.ts";
+import { type Frist, type Zeitraum, abgabefrist, gleicherZeitraum, leseZeitraum } from "./zeitraum.ts";
 
 /** Kennzahlen in Reihenfolge des Vordrucks. "grundlage" wird in vollen Euro eingetragen, "steuer" mit Cent. */
 const GRUNDLAGEN = ["81", "86", "41", "43", "48", "89", "93", "46", "84", "60", "21", "45"];
@@ -112,10 +112,12 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
   const liegtDrin = (t: Tag | null): boolean => t !== null && t >= zeitraum.von && t <= zeitraum.bis;
   const imZeitraum = vorgaenge.filter((v) => liegtDrin(v.datum));
   const unklar = vorgaenge.filter((v) => v.oder !== undefined && liegtDrin(v.datum) !== liegtDrin(v.oder));
+  // Der richtige Tag der Rückzahlung kann in jedem späteren Zeitraum liegen, deshalb auch dort fragen.
+  const zuFrueh = vorgaenge.filter((v) => v.aenderung && v.datum && v.datum <= zeitraum.bis && !gleicherZeitraum(v.datum, v.aenderung, zeitraum.rhythmus));
   // Kleinunternehmer melden nur § 13b-Steuer. Ohne sie ist die Antwort egal.
-  if (unklar.length > 0 && (firma.umsatzsteuer !== "kleinunternehmer" || [...imZeitraum, ...unklar].some((v) => EIGENE_STEUERFELDER.includes(v.kennzahl)))) {
-    throw new SteuernFehler(`War die Rechnung schon bezahlt, als sich der Betrag geändert hat? Davon hängt ab, ob diese Gutschriften in ${zeitraum.bezeichnung} zählen: ${[...new Set(unklar.map((v) => `„${v.id}“`))].join(", ")}. Trag dort „rechnungBezahlt“ ein. false: Es zählt der Tag der Änderung („leistungsdatum“). true: Es zählt der Tag, an dem das Geld zurückfließt („zahlungsdatum“).`);
-  }
+  const wichtig = (fraglich: readonly Vorgang[]): boolean => fraglich.length > 0 && (firma.umsatzsteuer !== "kleinunternehmer" || [...imZeitraum, ...fraglich].some((v) => EIGENE_STEUERFELDER.includes(v.kennzahl)));
+  if (wichtig(zuFrueh)) throw new SteuernFehler(frageNachRueckzahlung(zuFrueh.map((v) => v.id)));
+  if (wichtig(unklar)) throw new SteuernFehler(frageNachZahlung(unklar.map((v) => v.id), zeitraum.bezeichnung));
   const positionen: Position[] = [];
   const vorhanden = (kz: string): boolean => imZeitraum.some((v) => v.kennzahl === kz);
   const position = (kennzahl: string, betragCent: Cent, steuerCent: Cent | null, eingabe: string): void => {
