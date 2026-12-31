@@ -234,43 +234,174 @@ section {
   border-radius: 0.75rem;
 }
 
-/* Der Auftrag sieht aus wie der Deckel im Kopfbild: kräftige Kontur, runde Ecken. */
+/* Die Agenten liegen da wie Deckel: feine Linie, runde Ecken. Unter der Maus bekommen sie die kräftige Kontur. */
 .auftrag {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1.25rem 1rem;
-  align-items: center;
+  gap: 1rem;
   margin-block: 0.5rem;
-  padding: 1.5rem;
-  border: 1.5px solid var(--kontur);
-  border-radius: 1.25rem;
 }
 
-.auftrag > div {
+.agenten {
   display: grid;
-  grid-column: 1 / -1;
-  gap: 0.5rem;
-  overflow-wrap: anywhere;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+
+.agenten a {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  height: 100%;
+  padding: 0.95rem 1rem;
+  border: 1.5px solid var(--linie);
+  border-radius: 1rem;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+
+.agenten a:hover,
+.agenten a:focus-visible,
+.agenten [data-fertig] {
+  border-color: var(--kontur);
+  color: inherit;
+}
+
+.agenten a:active {
+  transform: scale(0.98);
+}
+
+.agenten svg {
+  flex: none;
+  width: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.agenten .innen {
+  transition: opacity 0.15s;
+}
+
+.agenten .haken {
+  stroke: var(--akzent);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.agenten [data-fertig] .innen {
+  opacity: 0;
+}
+
+.agenten [data-fertig] .haken {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s ease-out;
+}
+
+.agenten strong,
+.agenten small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.agenten small {
+  color: var(--leise);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+
+.knoepfe p {
+  flex: 1 1 14rem;
 }
 
 .auftrag button {
-  min-width: 7.5rem;
+  min-width: 11rem;
   padding: 0.65rem 1.25rem;
-  border: 0;
+  border: 1.5px solid var(--text);
   border-radius: 0.75rem;
   background: var(--text);
   color: var(--grund);
   font: 500 1rem/1.5 Geist, system-ui, sans-serif;
   cursor: pointer;
+  transition: transform 0.15s;
 }
 
 .auftrag button:hover {
+  border-color: var(--akzent);
   background: var(--akzent);
+}
+
+.auftrag button:active {
+  transform: scale(0.98);
+}
+
+.auftrag summary {
+  width: fit-content;
+  color: var(--leise);
+  cursor: pointer;
+}
+
+.auftrag summary:hover {
+  color: var(--text);
+}
+
+[data-auftrag] {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-left: 1rem;
+  border-left: 1.5px solid var(--strich-leise);
+  overflow-wrap: anywhere;
+}
+
+.handy,
+.auftrag .senden {
+  display: none;
+}
+
+/* Am Handy führen die Links ins Leere: Dort laufen diese Agenten nicht. */
+@media (hover: none) and (pointer: coarse) {
+  .auftrag .rechner {
+    display: none;
+  }
+
+  .handy,
+  .auftrag .senden:not([hidden]) {
+    display: block;
+  }
+
+  .auftrag button {
+    flex: 1 1 14rem;
+  }
+
+  .senden:not([hidden]) + .kopieren {
+    background: var(--grund);
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auftrag * {
+    transition: none !important;
+  }
 }
 
 /* Von Anfang an da, damit beim Laden nichts springt. */
 @media (scripting: none) {
-  .auftrag button {
+  .knoepfe {
     display: none;
   }
 }
@@ -447,14 +578,6 @@ address {
   table,
   .text table {
     font-size: 0.8125rem;
-  }
-}
-
-/* Bei 320 px bleibt so die Adresse im Auftrag in einer Zeile. */
-@media (max-width: 22rem) {
-  .auftrag {
-    padding: 1.1rem;
-    font-size: 0.875rem;
   }
 }
 

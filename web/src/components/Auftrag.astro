@@ -1,31 +1,94 @@
 ---
-import auftrag from '../lib/auftrag.txt?raw'
+import { adresse } from '../lib/seiten'
+import { agenten } from '../lib/agenten'
+import datei from '../lib/auftrag.txt?raw'
 
-const zeilen = auftrag.trim().split('\n')
+const auftrag = datei.replaceAll('\r\n', '\n').trim()
+/* Eigene Zeichen für den Ort, an dem der Agent aufgeht. Die Logos der Anbieter dürfen nicht ohne Freigabe umgefärbt werden. */
+const ZEICHEN = {
+  terminal: 'M8 10.5l3 2.5-3 2.5M13.5 16h4',
+  app: 'M3 9h20M6 6.75h.01M8.5 6.75h.01M8 13h10M8 16.5h6',
+  editor: 'M9.5 4.5v17M13 9.5h6M15 13h5M13 16.5h4',
+}
 ---
 
-<div class="auftrag" role="group" aria-label="Auftrag für deinen KI-Agenten">
-  <div data-auftrag>{zeilen.map((z) => <p>{z}</p>)}</div>
-  <button type="button">Kopieren</button>
-  <p class="meldung" role="status"></p>
+<div class="auftrag" role="group" aria-label="KI-Agenten öffnen">
+  <p class="rechner">Klick auf deinen, und er öffnet sich mit dem fertigen Auftrag:</p>
+  <ul class="agenten rechner">
+    {
+      agenten.map((a) => (
+        <li>
+          <a href={a.link(auftrag)} data-agent={a.name}>
+            <svg viewBox="0 0 26 26" aria-hidden="true">
+              <rect x="3" y="4.5" width="20" height="17" rx="3.5" />
+              <path class="innen" d={ZEICHEN[a.zeichen]} />
+              <path class="haken" pathLength="1" d="M8 13.5l3.5 3.5 7-7.5" />
+            </svg>
+            <span>
+              <strong>{a.name}</strong> <small>{a.ort}</small>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="handy">Eingerichtet wird am Rechner. Schick dir die Seite und öffne sie dort.</p>
+  <div class="knoepfe">
+    <button type="button" class="senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
+    <button type="button" class="kopieren">Auftrag kopieren</button>
+    <p class="meldung" role="status"><span class="rechner">Für jeden anderen Agenten, auch Grok und Antigravity im Terminal</span></p>
+  </div>
+  <details>
+    <summary>Auftrag ansehen</summary>
+    <div data-auftrag>{auftrag.split('\n').map((z) => <p>{z}</p>)}</div>
+  </details>
 </div>
 
 <script>
   const kasten = document.querySelector<HTMLElement>('.auftrag')!
-  const text = kasten.querySelector<HTMLElement>('[data-auftrag]')!, knopf = kasten.querySelector('button')!, meldung = kasten.querySelector('.meldung')!
+  const finde = <E extends HTMLElement>(wahl: string) => kasten.querySelector<E>(wahl)!
+  const text = finde('[data-auftrag]'), kopieren = finde('.kopieren'), senden = finde('.senden'), meldung = finde('.meldung')
   let zurueck = 0
-  knopf.addEventListener('click', async () => {
-    const zeilen = [...text.children].map((z) => z.textContent)
+
+  const kopiere = async () => {
     try {
-      await navigator.clipboard.writeText(zeilen.join('\n'))
-      knopf.textContent = 'Kopiert'
-      meldung.textContent = 'Jetzt in deinen KI-Agenten einfügen.'
+      await navigator.clipboard.writeText([...text.children].map((z) => z.textContent).join('\n'))
+      return true
     } catch {
-      // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
-      getSelection()!.selectAllChildren(text)
-      meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
+      return false
     }
+  }
+  const markiere = () => {
+    // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
+    finde<HTMLDetailsElement>('details').open = true
+    getSelection()!.selectAllChildren(text)
+    meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
+  }
+  const zeige = (knopf: HTMLElement) => {
     clearTimeout(zurueck)
-    zurueck = window.setTimeout(() => ((knopf.textContent = 'Kopieren'), (meldung.textContent = '')), 6000)
+    kasten.querySelector('[data-fertig]')?.removeAttribute('data-fertig')
+    knopf.dataset.fertig = ''
+    kopieren.textContent = knopf === kopieren ? 'Kopiert' : 'Auftrag kopieren'
+    zurueck = window.setTimeout(() => (knopf.removeAttribute('data-fertig'), (kopieren.textContent = 'Auftrag kopieren')), 6000)
+  }
+
+  kopieren.addEventListener('click', async () => {
+    if (!(await kopiere())) return markiere()
+    zeige(kopieren)
+    meldung.textContent = 'Starte deinen Agenten auf dem Rechner, füg den Auftrag ein und schick ihn ab.'
   })
+
+  // Der Link öffnet den Agenten selbst. Ob das klappt, erfährt die Seite nicht, deshalb liegt der Auftrag auch in der Zwischenablage.
+  for (const link of kasten.querySelectorAll<HTMLElement>('[data-agent]'))
+    link.addEventListener('click', async () => {
+      const name = link.dataset.agent, kopiert = await kopiere()
+      if (kopiert) zeige(link)
+      meldung.textContent = `Öffnet sich ${name}? Dann lies den Auftrag und schick ihn ab. ${
+        kopiert ? 'Sonst füg ihn selbst ein, er ist schon kopiert.' : 'Sonst nimm „Auftrag kopieren“.'
+      }`
+    })
+
+  // Teilen gibt es nicht in jedem Browser
+  if (!navigator.share) senden.hidden = true
+  senden.addEventListener('click', () => navigator.share({ title: document.title, url: senden.dataset.adresse }).catch(() => {}))
 </script>
