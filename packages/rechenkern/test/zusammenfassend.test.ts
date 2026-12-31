@@ -102,6 +102,10 @@ test("Ware: Monat der Rechnung, spätestens der Monat nach der Lieferung", () =>
   assert.equal(kurz(vorher)[0]?.[0], "März 2026");
   assert.match(vorher.hinweise.join(), /Offen: Rechnung in einem früheren Monat/);
   assert.ok(vorher.abgleich.every((a) => a.stimmt));
+  // Auch der Zeitraum der Lieferung zeigt die offene Frage, der Zeitraum danach nicht.
+  const lieferung = (z: string) => zm(z, [ware("2026-04-28", "10,00", A, { rechnungsdatum: "2026-03-05" })], monatlich);
+  assert.deepEqual([lieferung("2026-Q2").abgabe.noetig, /Offen: Rechnung/.test(lieferung("2026-Q2").hinweise.join())], [false, true]);
+  assert.deepEqual(["2026-02", "2026-03", "2026-04", "2026-05"].map((m) => /Offen: Rechnung/.test(lieferung(m).hinweise.join())), [false, true, true, false]);
 });
 
 test("Nachlass, Storno auf 0 und negative Summe stehen im Zeitraum der Änderung", () => {
@@ -123,15 +127,60 @@ test("Gutschrift zu Waren: Tag der Änderung, Unterschied zur Voranmeldung wird 
   assert.ok(zm("2026-Q2", [ware("2026-05-15", "-100,00", A, { korrektur: true })], VORJAHR).abgleich[0]?.stimmt);
 });
 
-test("Zwischendurch über der Grenze: bleibt beim Monat und ist offen", () => {
+test("Abgleich je Voranmeldung und Buchung, auch wenn sich Fehler aufheben", () => {
+  const minus = (aenderung: string, rechnungsdatum: string, betrag: string) => ware(aenderung, betrag, A, { rechnungsdatum, korrektur: true });
+  const abgleich = (firma: Felder, b: Felder[]) => zm("2026-Q2", b, VORJAHR, firma).abgleich.map((a) => [a.voranmeldung, a.meldungCent, a.voranmeldungCent, a.abweichend]);
+  const monatlich = { ...IST, voranmeldung: "monat" };
+  // Zusammen je 50.000, aber der Nachlass steht in zwei verschiedenen Voranmeldungen.
+  assert.deepEqual(abgleich(monatlich, [ware("2026-04-10", "60000,00"), minus("2026-05-15", "2026-04-20", "-10000,00")]), [
+    ["April 2026", 6_000_000, 5_000_000, ["b2"]], ["Mai 2026", -1_000_000, 0, ["b2"]],
+  ]);
+  // Je Quartal 900 und 900, aber mit verschiedenen Nachlässen.
+  assert.deepEqual(abgleich(IST, [ware("2026-05-05", "1000,00"), minus("2026-04-10", "2026-03-05", "-100,00"), minus("2026-07-05", "2026-06-20", "-100,00")]), [
+    ["2. Quartal 2026", 90_000, 90_000, ["b2", "b3"]],
+  ]);
+});
+
+test("Zwischendurch über der Grenze: offen nur im laufenden Quartal, danach zählt die Summe am Ende", () => {
+  // 60.000 − 20.000 = 40.000, nicht über 50.000
   const b = [ware("2026-04-10", "60000,00"), ware("2026-05-10", "-20000,00", A, { korrektur: true }), ware("2026-08-10", "1,00")];
-  for (const q of ["2026-Q2", "2026-Q3"]) {
-    const z = zm(q, b, VORJAHR);
-    assert.equal(z.rhythmusWaren, "monat");
-    assert.match(z.hinweise.join(), /Offen: Im 2\. Quartal 2026 lag die Summe/);
-  }
+  const q2 = zm("2026-Q2", b, VORJAHR);
+  assert.equal(q2.rhythmusWaren, "monat");
+  assert.match(q2.hinweise.join(), /Offen: Im 2\. Quartal 2026 lag die Summe/);
+  const q3 = zm("2026-Q3", b, VORJAHR);
+  assert.equal(q3.rhythmusWaren, "quartal");
+  assert.doesNotMatch(q3.hinweise.join(), /Offen/);
+  // Ein Nachlass von 9.999,99 reicht nicht: 50.000,01 bleibt darüber.
+  assert.equal(zm("2026-Q3", [ware("2026-04-10", "60000,00"), ware("2026-05-10", "-9999,99", A, { korrektur: true }), ware("2026-08-10", "1,00")], VORJAHR).rhythmusWaren, "monat");
   // Am selben Tag ausgeglichen: nie darüber.
   assert.equal(zm("2026-Q2", [ware("2026-04-10", "60000,00"), ware("2026-04-10", "-20000,00", A, { korrektur: true })], VORJAHR).rhythmusWaren, "quartal");
+});
+
+test("Vorjahr: Die Angabe gilt, ein Widerspruch zur Datei wird gezeigt", () => {
+  const alt = (betrag: string) => ware("2025-12-10", betrag, A, { zahlungsdatum: "2026-01-10" });
+  const nachlass = ware("2025-12-20", "-20000,00", A, { korrektur: true, zahlungsdatum: "2026-01-10" });
+  const mit = (q4: string, ...b: Felder[]) => zm("2026-Q1", [...b, ware("2026-01-15", "100,00")], { warenVorjahr: { ...NULL_VORJAHR, "2025-Q4": q4 } });
+  // 60.000 − 20.000 = 40.000 wie angegeben. Frist 25.04.2026 ist Samstag, also 27.04.
+  const passt = mit("40000,00", alt("60000,00"), nachlass);
+  assert.deepEqual(kurz(passt), [["1. Quartal 2026", "2026-04-27", [A, "", 10_000]]]);
+  assert.doesNotMatch(passt.hinweise.join(), /Bitte klären/);
+  // Nachlass steht nur in der Datei 2025: rechnen, aber nachfragen.
+  const fehlt = mit("40000,00", alt("60000,00"));
+  assert.equal(fehlt.rhythmusWaren, "quartal");
+  assert.match(fehlt.hinweise.join(), /Bitte klären: „warenVorjahr“ nennt für 2025-Q4 40\.000,00 €[^(]*60\.000,00 € \(„b1“\)/);
+  assert.match(mit("0,00", alt("30000,00")).hinweise.join(), /Bitte klären: „warenVorjahr“ nennt für 2025-Q4 0,00 €/);
+  // Mehr angegeben als in der Datei ist normal: Bezahltes steht nur in der Datei 2025.
+  assert.doesNotMatch(mit("45000,00", alt("30000,00")).hinweise.join(), /Bitte klären/);
+  // Ohne Angabe entscheidet die Datei nicht, denn Gutschriften können fehlen.
+  bricht(() => zm("2026-Q1", [alt("60000,00"), ware("2026-01-15", "100,00")]), /für: 2025-Q1, 2025-Q2, 2025-Q3, 2025-Q4\./);
+  bricht(() => zm("2026-Q1", [alt("10,00"), ware("2026-01-15", "100,00")], undefined, { ...IST, gruendung: "2026-01-01" }), /4\. Quartal 2025 liegt vor dem Beginn[\s\S]*„b1“/);
+});
+
+test("Zeiträume ohne Buchungen gelten sichtbar als 0", () => {
+  const b = [ware("2026-07-10", "1,00")];
+  assert.match(zm("2026-Q3", b, VORJAHR).hinweise.join(), /mit 0,00 € gerechnet: 1\. Quartal 2026, 2\. Quartal 2026\./);
+  assert.doesNotMatch(zm("2026-Q3", [...b, leistung("2026-02-10", "1,00"), leistung("2026-05-10", "1,00")], VORJAHR).hinweise.join(), /gerechnet:/);
+  assert.doesNotMatch(zm("2026-Q3", b, undefined, { ...IST, gruendung: "2026-07-01" }).hinweise.join(), /gerechnet:/);
 });
 
 test("Monatlich: Leistungen im letzten Monat oder auf Wunsch im eigenen", () => {
@@ -191,7 +240,7 @@ test("Voranmeldung je Monat ändert Zeitraum und Frist der Meldung nicht", () =>
   // Kennzahl 21 je Monat abgerundet: 10 + 20 = 30. Meldung: 31,20.
   const z = zm("2026-Q1", [leistung("2026-01-10", "10,60"), leistung("2026-02-10", "20,60")], undefined, { ...IST, voranmeldung: "monat" });
   assert.deepEqual(kurz(z), [["1. Quartal 2026", "2026-04-27", [A, "1", 3120]]]);
-  assert.deepEqual([z.abgleich[0]?.eingetragenCent, z.abgleich[0]?.stimmt], [3000, true]);
+  assert.deepEqual(z.abgleich.map((a) => [a.voranmeldung, a.eingetragenCent, a.stimmt]), [["Januar 2026", 1000, true], ["Februar 2026", 2000, true]]);
 });
 
 test("Widersprüche und Tippfehler in „zusammenfassendeMeldung“ brechen ab", () => {
@@ -209,10 +258,6 @@ test("Widersprüche und Tippfehler in „zusammenfassendeMeldung“ brechen ab",
   for (const [angaben, muster] of faelle) bricht(() => zm("2026-Q1", [], angaben), muster);
   bricht(() => zm("2026-Q1", [], { warenVorjahr: { "2025-Q1": "1,00" } }, { ...IST, gruendung: "2025-06-01" }), /liegt vor „gruendung“/);
   bricht(() => leseBuchhaltung(JSON.stringify({ ...(JSON.parse(datei(2026, IST, [])) as Felder), zusammenfassendeMeldung: null })), /muss ein Objekt sein/);
-  // Lieferung im November 2025 ohne Rechnung bis Januar zählt im Dezember 2025 und widerspricht der Angabe.
-  const alt = ware("2025-11-20", "60000,00", A, { rechnungsdatum: "2026-01-10", zahlungsdatum: "2026-01-20" });
-  bricht(() => zm("2026-Q1", [alt, ware("2026-01-10", "1,00")], VORJAHR), /nennt für 2025-Q4 nur 0,00 €[\s\S]*„b1“/);
-  assert.equal(zm("2026-Q1", [alt, ware("2026-01-10", "1,00")]).rhythmusWaren, "monat");
 });
 
 test("Aufbau der USt-IdNr.: nur Hinweis, kein Abbruch", () => {
@@ -256,14 +301,13 @@ test("Alle Kombinationen: jeder Umsatz genau einmal, Rhythmus wie nach dem Geset
       ];
       const angaben = { ...(vorjahr && { warenVorjahr: vorjahr }), ...(monatlich && { warenMonatlich: monatlich }), ...(einzeln && { leistungenMonatlich: { seit: "2026-01" } }) };
       for (const q of [1, 2]) {
-        // Nachbau des Gesetzes: je Quartal der höchste Zwischenstand
-        const hoch = (w: readonly number[]) => Math.max(w[0] ?? 0, (w[0] ?? 0) + (w[1] ?? 0), (w[0] ?? 0) + (w[1] ?? 0) + (w[2] ?? 0));
+        // Nachbau des Gesetzes: vorige Quartale mit der Summe am Ende, das laufende mit jedem Zwischenstand
         const vor = [1, 2, 3, 4].map((n): number | null => {
           const angabe = (vorjahr as Record<string, string> | undefined)?.[`2025-Q${n}`];
           if (angabe !== undefined) return angabe === "0,00" ? 0 : G + 1;
           return gruendung && (gruendung.startsWith("2026") || n < 3) ? 0 : null;
         });
-        const vorige = q === 1 ? vor : [...vor.slice(1), hoch(q1)];
+        const vorige = q === 1 ? vor : [...vor.slice(1), q1[0] + q1[1] + q1[2]];
         const eigene = q === 1 ? q1 : q2;
         const frei = monatlich !== undefined && (q === 1 ? monatlich.seit <= "2026-03" : !("bis" in monatlich));
         const stelle = [1, 2, 3].find((n) => eigene.slice(0, n).reduce((a, b) => a + b, 0) > G);

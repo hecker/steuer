@@ -68,7 +68,7 @@ Nur nötig, wenn du Waren an Firmen in anderen EU-Ländern verkaufst. Steht nebe
 
 | Feld | Bedeutung |
 | --- | --- |
-| `warenVorjahr` | Summe der Waren in andere EU-Länder je Quartal des Vorjahres, ohne Dienstleistungen, nach Abzug von Gutschriften. Lag eines der vier vorigen Quartale über 50.000 €, meldest du je Monat. |
+| `warenVorjahr` | Summe der Waren in andere EU-Länder je Quartal des Vorjahres, ohne Dienstleistungen, nach Abzug von Gutschriften. Es zählt die Summe am Ende des Quartals. Lag eines der vier vorigen Quartale über 50.000 €, meldest du je Monat. Quartale aus diesem Jahr rechnet das Programm aus den Buchungen, ohne Buchungen gelten sie als 0. |
 | `warenMonatlich` | nur wenn du freiwillig je Monat meldest: erster Monat, z. B. `{"seit": "2026-01"}`, nach einem Widerruf auch der letzte als `bis` |
 | `leistungenMonatlich` | nur wenn du Waren je Monat meldest und Dienstleistungen im eigenen Monat statt im letzten Monat des Quartals: `{"seit": "2026-01"}` |
 
