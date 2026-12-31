@@ -1,5 +1,5 @@
 /** Prüft Auszüge gegen sich selbst und gegeneinander, bevor irgendetwas zugeordnet wird. */
-import { type Tag, spaeterer, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, frueherer, spaeterer, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
 import { HOECHSTENS_UMSAETZE, type Kontoauszug, type Umsatz } from "./format.ts";
@@ -22,6 +22,8 @@ export interface GeprueftesKonto {
   konten: Kontostand[];
   umsaetze: Umsatz[];
   hinweise: string[];
+  /** Zeitraum je Konto, mit der vollen Nummer */
+  zeitraeume: Map<string, { von: Tag; bis: Tag }>;
 }
 
 const zeitraum = (a: Kontoauszug): string => `${tagAlsText(a.von)} bis ${tagAlsText(a.bis)}`;
@@ -105,13 +107,15 @@ function pruefeKonto(konto: string, auszuege: readonly Kontoauszug[], hinweise: 
 
   const alle = auszuege.flatMap((a) => a.umsaetze.map((u) => u.betragCent));
   const erster = kette[0] as Kontoauszug;
+  const tage = auszuege.flatMap((a) => a.umsaetze.map((u) => u.buchungstag));
   const letzter = kette.at(-1) as Kontoauszug;
   const vollstaendig = lueckenlos && auszuege.every((a) => a.anfangCent !== null && a.endeCent !== null) && !letzter.zwischenstand;
   if (letzter.zwischenstand) hinweise.push(`${letzter.quelle} endet mit einem Zwischenstand. Der letzte Teil des Auszugs fehlt.`);
   else if (!vollstaendig) hinweise.push(`Konto ${kontoKurz(konto)}: Ohne Anfangs- und Endstand ist nicht geprüft, ob alle Umsätze da sind.`);
   return {
     konto: kontoKurz(konto),
-    von: erster.von,
+    // Nachbuchungen tragen einen älteren Tag als der Auszug.
+    von: tage.reduce(frueherer, erster.von),
     bis: kette.reduce((t, a) => spaeterer(t, a.bis), letzter.bis),
     zeitraumBekannt: auszuege.every((a) => a.zeitraumBekannt),
     anzahl: alle.length,
@@ -136,6 +140,7 @@ export function pruefeAuszuege(eingabe: readonly Kontoauszug[]): GeprueftesKonto
   const jeKonto = new Map<string, Kontoauszug[]>();
   for (const a of auszuege) jeKonto.set(a.konto, [...(jeKonto.get(a.konto) ?? []), a]);
   const konten = [...jeKonto].map(([konto, liste]) => pruefeKonto(konto, liste, hinweise));
+  const zeitraeume = new Map([...jeKonto.keys()].map((konto, i) => [konto, konten[i] as Kontostand]));
 
   const anzahl = new Map<string, number>();
   const umsaetze = [...jeKonto.values()].flatMap((liste) => ordne(liste)).flatMap((a) => a.umsaetze.map((u): Umsatz => {
@@ -145,5 +150,5 @@ export function pruefeAuszuege(eingabe: readonly Kontoauszug[]): GeprueftesKonto
     return { ...u, id: n === 1 ? kennung : `${kennung}_${n}`, konto: a.konto };
   }));
   umsaetze.sort((a, b) => a.buchungstag.localeCompare(b.buchungstag));
-  return { konten, umsaetze, hinweise };
+  return { konten, umsaetze, hinweise, zeitraeume };
 }

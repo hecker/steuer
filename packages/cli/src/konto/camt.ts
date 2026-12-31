@@ -3,9 +3,9 @@
  * Grundlage: Deutsche Kreditwirtschaft, Anlage 3 zum DFÜ-Abkommen, Version 26.11 vom 09.04.2026, Kapitel 7 (Version 08),
  * und Version 3.5, Teil 4 (Version 02). https://www.ebics.de/de/datenformate, geprüft am 31.12.2026.
  */
-import { type Kontoauszug, SteuernFehler, type Umsatzangabe } from "@steuern/rechenkern";
+import { type Kontoauszug, SteuernFehler, type Umsatzangabe, tagAlsText } from "@steuern/rechenkern";
 import { type Element, finde, kinder, leseXml, textVon } from "./xml.ts";
-import { saeubere } from "./text.ts";
+import { HOECHSTENS_ZWECK, saeubere, zuLang } from "./text.ts";
 import { istKalendertag, tagDanach } from "./tag.ts";
 
 const NAMENSRAUM = /^urn:iso:std:iso:20022:tech:xsd:camt\.(\d{3})\.001\.(\d{2})$/;
@@ -59,17 +59,23 @@ function staende(stmt: Element, melde: Melde): { anfang: Stand; ende: Stand } {
 
 const iban = (konto: Element | undefined): string => (textVon(konto, "Id/IBAN") || textVon(konto, "Id/Othr/Id")).replace(/\s/g, "").toUpperCase();
 
-function umsatz(n: Element, eigenes: string, melde: Melde): Umsatzangabe {
+/** Was neben dem Umsatz selbst in der Datei steht und nicht verglichen wird. Der Mensch soll es trotzdem erfahren. */
+interface Zaehler { sammler: number; entgelte: number; zuLang: number }
+
+function umsatz(n: Element, eigenes: string, melde: Melde, z: Zaehler): Umsatzangabe {
   const betragCent = betrag(n, melde);
   const einzelne = kinder(n, "NtryDtls").flatMap((d) => kinder(d, "TxDtls"));
+  if (einzelne.length > 1) z.sammler++;
+  if (finde(n, "Chrgs") || einzelne.some((t) => finde(t, "Chrgs"))) z.entgelte++;
   const seiten = einzelne.map((t) => {
     const p = finde(t, "RltdPties");
     const seite = (rolle: string) => ({
       name: textVon(p, `Ultmt${rolle}/Pty/Nm`) || textVon(p, `Ultmt${rolle}/Nm`) || textVon(p, `${rolle}/Pty/Nm`) || textVon(p, `${rolle}/Nm`),
       konto: iban(finde(p, `${rolle}Acct`)),
     });
-    const [gegen, andere] = betragCent < 0 ? [seite("Cdtr"), seite("Dbtr")] : [seite("Dbtr"), seite("Cdtr")];
-    // Bei Rückgaben bleiben die Rollen der ursprünglichen Zahlung stehen, dann ist die Gegenseite die andere.
+    // Bei Rückgaben (RtrInf) bleiben die Rollen der ursprünglichen Zahlung stehen, dann ist die Gegenseite die andere (Kapitel 7.1.7.4).
+    const gegenrolle = (betragCent < 0) !== (finde(t, "RtrInf") !== undefined) ? "Cdtr" : "Dbtr";
+    const [gegen, andere] = [seite(gegenrolle), seite(gegenrolle === "Cdtr" ? "Dbtr" : "Cdtr")];
     return gegen.konto === eigenes && andere.konto !== eigenes ? andere : gegen;
   });
   const zweck = einzelne.flatMap((t) => {
@@ -83,14 +89,17 @@ function umsatz(n: Element, eigenes: string, melde: Melde): Umsatzangabe {
   const namen = [...new Set(seiten.map((s) => s.name).filter(Boolean))];
   const konten = [...new Set(seiten.map((s) => s.konto))];
   const storno = textVon(n, "RvslInd");
+  const text = [...zweck.filter((x) => x !== ""), ...(zweck.some((x) => x !== "") ? [] : [textVon(n, "AddtlNtryInf")])].join(" ");
+  if (text.length > HOECHSTENS_ZWECK) z.zuLang++;
   return {
     buchungstag: tag(finde(n, "BookgDt"), melde),
     wertstellung: finde(n, "ValDt") ? tag(finde(n, "ValDt"), melde) : null,
     betragCent,
     name: saeubere(namen.join(", "), 300),
-    zweck: saeubere([...zweck.filter((z) => z !== ""), ...(zweck.some((z) => z !== "") ? [] : [textVon(n, "AddtlNtryInf")])].join(" ")),
+    zweck: saeubere(text),
     gegenkonto: konten.length === 1 && konten[0] ? saeubere(konten[0], 40) : null,
     storno: storno === "true" || storno === "1",
+    rueckgabe: einzelne.some((t) => finde(t, "RtrInf") !== undefined),
   };
 }
 
@@ -103,6 +112,7 @@ function auszug(stmt: Element, quelle: string): Kontoauszug {
   const { anfang, ende } = staende(stmt, melde);
   const hinweise: string[] = [];
   let vorgemerkt = 0;
+  const z: Zaehler = { sammler: 0, entgelte: 0, zuLang: 0 };
   const umsaetze = kinder(stmt, "Ntry").flatMap((n, i): Umsatzangabe[] => {
     const an: Melde = (text) => melde(`Umsatz Nr. ${i + 1}: ${text}`);
     const status = textVon(n, "Sts/Cd") || textVon(n, "Sts");
@@ -111,9 +121,12 @@ function auszug(stmt: Element, quelle: string): Kontoauszug {
       return [];
     }
     if (status !== "BOOK") throw an("Es ist nicht erkennbar, ob er schon gebucht ist.");
-    return [umsatz(n, konto, an)];
+    return [umsatz(n, konto, an, z)];
   });
   if (vorgemerkt > 0) hinweise.push(`${quelle}: ${vorgemerkt} ${vorgemerkt === 1 ? "vorgemerkter Umsatz zählt" : "vorgemerkte Umsätze zählen"} nicht.`);
+  if (z.sammler > 0) hinweise.push(`${quelle}: ${z.sammler} ${z.sammler === 1 ? "Umsatz fasst" : "Umsätze fassen"} mehrere Zahlungen zusammen. Verglichen wird nur die Summe, die Einzelbeträge stehen im Auszug.`);
+  if (z.entgelte > 0) hinweise.push(`${quelle}: Bei ${z.entgelte} ${z.entgelte === 1 ? "Umsatz" : "Umsätzen"} nennt die Bank ein Entgelt. Weicht der Betrag von der Buchung ab, kann es daran liegen.`);
+  hinweise.push(...zuLang(quelle, z.zuLang));
 
   const zeitraum = finde(stmt, "FrToDt");
   const grenze = (name: string): string | null => {
@@ -123,12 +136,16 @@ function auszug(stmt: Element, quelle: string): Kontoauszug {
   // PRCD ist der Endstand des vorigen Auszugs, der Zeitraum beginnt also am Tag danach.
   const beginn = grenze("FrDtTm") ?? (anfang.code === "PRCD" ? tagDanach(anfang.tag) : anfang.tag);
   const tage = umsaetze.map((u) => u.buchungstag);
+  if (anfang.code === "OPBD" && grenze("FrDtTm") === null && anfang.tag < ende.tag && !tage.includes(anfang.tag)) {
+    hinweise.push(`${quelle}: Der Zeitraum steht nicht ausdrücklich in der Datei. Der Anfangsstand trägt den ${tagAlsText(anfang.tag)}, manche Banken nennen dort den Vortag. Fehlt eine Buchung von diesem Tag auf dem Konto, prüfe den vorigen Auszug.`);
+  }
   const nummer = Number(textVon(stmt, "ElctrncSeqNb") || textVon(stmt, "LglSeqNb") || Number.NaN);
   const seite = Number(textVon(stmt, "StmtPgntn/PgNb") || 0);
   return {
     quelle, konto,
     nummer: Number.isSafeInteger(nummer * 10_000 + seite) ? nummer * 10_000 + seite : null,
-    von: tage.reduce((a, b) => (b < a ? b : a), beginn < ende.tag ? beginn : ende.tag),
+    // Ein älterer Buchungstag ist eine Nachbuchung und verschiebt den Beginn nicht. Ob etwas fehlt, zeigen die Stände.
+    von: beginn < ende.tag ? beginn : ende.tag,
     bis: tage.reduce((a, b) => (b > a ? b : a), grenze("ToDtTm") ?? ende.tag),
     zeitraumBekannt: true,
     anfangCent: anfang.cent,

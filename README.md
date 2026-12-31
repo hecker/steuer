@@ -133,8 +133,9 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Andere Formate als CAMT.053 (Version 02 und 08) und CSV, z. B. MT940, PDF, Excel und ZIP. ZIP vorher entpacken
 - Konten und Umsätze in anderer Währung als Euro
 - Vorgemerkte Umsätze, sie zählen nicht
+- Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz
 - Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
-- Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Rechnungsnummer
+- Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
 
 **Gar nicht enthalten**
 

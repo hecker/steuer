@@ -31,11 +31,19 @@ Derselbe Auszug zweimal zählt einmal. Zwei gleiche Umsätze **in** einem Auszug
 
 | Liste | Bedeutung |
 | --- | --- |
-| Vorschläge zum Bestätigen | Der Betrag passt genau, dazu Rechnungsnummer, Tag (höchstens 5 Tage Abstand) oder die Summe mehrerer Buchungen. Der Grund steht dabei. |
+| Vorschläge zum Bestätigen | Der Betrag passt genau, dazu eine gleiche Nummer im Text, der Tag oder die Summe mehrerer Buchungen. Mehr als 5 Tage Abstand gibt es nur bei Teilzahlungen mit derselben Nummer. Der Grund steht dabei. |
+| Ohne Buchung | Von dir als privat oder Umbuchung erklärt, oder als Umbuchung vorgeschlagen |
 | Fehlt in den Buchungen | Umsatz ohne Buchung |
 | Fehlt auf dem Konto | Buchung ohne Umsatz, obwohl der Auszug den Tag abdeckt |
 | Betrag weicht ab | Gehört wohl zusammen, z. B. Gebühr, Skonto oder Teilzahlung |
-| Nicht eindeutig | Es gibt mehrere Möglichkeiten, oder der Beleg für einen Vorschlag reicht nicht. Bleibt offen. |
+| Nicht eindeutig | Es gibt mehrere Möglichkeiten, der Umsatz nennt eine andere Rechnung, der Tag liegt zu weit weg, oder bei einer Umbuchung fehlt der Gegenumsatz. Bleibt offen. |
+| Umsätze aus einem anderen Jahr | Kein Teil dieser Buchungsdatei, also nicht geprüft. Gleiche sie mit der Datei des anderen Jahres ab. |
+
+**„Alles erklärt“** steht nur da, wenn du zu jedem Umsatz und zu jeder bezahlten Buchung im Zeitraum eine Erklärung bestätigt hast. Es steht nicht da, solange
+
+- ein Umsatz aus einem anderen Jahr ungeprüft ist oder kein Umsatz aus dem Jahr der Buchungsdatei stammt (bei `--json`: `teilweise-geprueft`),
+- eine zugeordnete Buchung noch als unbezahlt eingetragen ist. Trag dort das Zahlungsdatum ein, sonst fehlt sie in der EÜR,
+- Konto und Buchung in verschiedenen Jahren oder Voranmeldungszeiträumen liegen und du das Datum nicht geprüft hast.
 
 Dazu kommen Hinweise: **Datum weicht ab** (auch über den Jahreswechsel) und **Vielleicht doppelt gebucht**. Das Programm korrigiert nichts. „Unterschied“ ist der Betrag, um den Konto und Buchungen auseinanderliegen. Auch bei 0,00 € kann etwas offen sein, wenn sich zwei Fehler aufheben.
 
@@ -59,16 +67,18 @@ Das Programm schlägt nur vor. Was du entschieden hast, steht in einer eigenen D
 - Bei `--json` stehen alle Vorschläge unter `vorschlaege` schon in dieser Form. Übernimm nur, was du geprüft hast.
 - **Mehrere** Umsätze oder Buchungen in einem Eintrag gehören zusammen, z. B. bei Sammel- und Teilzahlungen. Passen die Summen nicht, bleibt der Eintrag offen.
 - `erklaerung` für Umsätze: `privat`, `umbuchung` (zwischen eigenen Geschäftskonten), `hebt-sich-auf` (z. B. Lastschrift und Rückgabe, zusammen 0,00 €).
+- `"datumGeprueft": true` bei Umsätzen mit Buchungen: Das Zahlungsdatum in der Buchung stimmt, obwohl der Umsatz in einem anderen Jahr oder Zeitraum auf dem Konto steht. Meist ist aber das Datum in der Buchung zu ändern.
 - `erklaerung` für Buchungen: `bar`, `anderes-konto`.
 - `geschaeftskonten`: weitere Konten **des Betriebs**. Überweisungen dorthin schlägt das Programm als Umbuchung vor. Dein Privatkonto gehört nicht hinein.
+- **Umbuchungen** prüft das Programm auf beiden Konten. Gib deshalb die Auszüge aller Konten an. Fehlt der Gegenumsatz im anderen Auszug, bleibt die Umbuchung offen, auch wenn du sie bestätigt hast. Fehlt der andere Auszug, fragt das Programm dich. Kommt weniger an, weil eine Gebühr abging, bestätige beide Umsätze zusammen mit der Buchung der Gebühr.
 
 ## Häufige Fälle
 
 - **Privat bezahlt oder entnommen:** Für die EÜR gehört das als `privatentnahme` oder `privateinlage` in die Buchungsdatei. Mit `privat` ist der Umsatz nur erklärt.
 - **Zahlungsdienst zieht Gebühren ab:** Rechnung 297,50 €, Auszahlung 288,50 €. Die Einnahme bleibt 297,50 €, die Gebühr von 9,00 € ist eine eigene Ausgabe. Kosten mindern den Umsatz nicht ([Abschnitt 10.1 Abs. 6 UStAE](https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/III-Bemessungsgrundlagen/Paragraf-10/ae-10-1.html)). Ob in der Gebühr Umsatzsteuer steckt, sagt die Abrechnung des Dienstes.
-- **Skonto:** Zieht der Kunde Skonto ab, ändern sich Entgelt und Steuer ([§ 17 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__17.html), [Abschnitt 10.3 Abs. 1 UStAE](https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/III-Bemessungsgrundlagen/Paragraf-10/ae-10-3.html)). Buche den Abzug als eigene Buchung mit `korrektur`, dann stimmt die Summe.
+- **Skonto:** Zieht der Kunde Skonto ab, ändern sich Entgelt und Steuer ([§ 17 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__17.html), [Abschnitt 10.3 Abs. 1 UStAE](https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/III-Bemessungsgrundlagen/Paragraf-10/ae-10-3.html)). Buche den Abzug als eigene Buchung mit `korrektur` und dem Zahlungsdatum der Rechnung, dann stimmt die Summe. Die übrigen Felder stehen unter [Nachlässe und Gutschriften](buchungsdatei.md#nachlässe-und-gutschriften).
 - **Teilzahlung:** Leg je Zahlung eine Buchung an, siehe [Buchungsdatei](buchungsdatei.md#teilzahlungen-und-anzahlungen).
-- **Jahreswechsel:** In der EÜR zählt grundsätzlich der Tag der Zahlung ([§ 11 EStG](https://www.gesetze-im-internet.de/estg/__11.html)). Stehen Konto und Buchung in verschiedenen Jahren, meldet das Programm es immer, auch nach der Bestätigung.
+- **Jahreswechsel:** In der EÜR zählt grundsätzlich der Tag der Zahlung ([§ 11 EStG](https://www.gesetze-im-internet.de/estg/__11.html)). Stehen Konto und Buchung in verschiedenen Jahren, meldet das Programm es immer. Offen bleibt es, bis du das Datum änderst oder mit `datumGeprueft` bestätigst.
 
 ## CSV beschreiben
 
@@ -85,7 +95,8 @@ Jede Bank baut ihre CSV-Datei anders. Das Programm rät deshalb nichts: Du besch
 | `vorzeichen` | `im-betrag`: Ausgänge haben ein Minus. `soll-haben`: eine eigene Spalte sagt es, dazu `werte.soll` und `werte.haben`, z. B. `S` und `H`. `zwei-spalten`: je eine Spalte für Ausgänge (`soll`) und Eingänge (`haben`). |
 | `waehrung` | `EUR`, wenn es keine Spalte dafür gibt |
 | `spalten` | Name der Spalte für `buchungstag`, `betrag` (oder `soll` und `haben`), dazu wenn vorhanden `sollHaben`, `wertstellung`, `waehrung`, `name`, `zweck` (Liste), `gegenkonto`, `saldo` (Kontostand nach dem Umsatz), `status` |
-| `werte` | bei `status`: `gebucht` und `vorgemerkt`, je eine Liste der Werte. Vorgemerktes zählt nicht. |
+| `werte` | bei `status`: `gebucht` und `vorgemerkt`, je eine Liste der Werte. `""` steht für eine leere Zelle. Vorgemerktes zählt nicht. |
+| `schlusszeilen` | wenn am Ende Zeilen stehen, die keine Umsätze sind, z. B. der Kontostand: ihre Anzahl |
 | `ignorieren` | alle übrigen Spalten. Eine Spalte, die nirgends steht, führt zum Abbruch. |
 | `auszuege` | je Datei `datei`, `von`, `bis` und, wenn bekannt, `anfang` und `ende` vom Papierauszug. Damit prüft das Programm die Vollständigkeit auch ohne Spalte `saldo`. |
 
@@ -95,6 +106,7 @@ Jede Bank baut ihre CSV-Datei anders. Das Programm rät deshalb nichts: Du besch
 - Höchstens 20 MB je Datei und 20.000 Umsätze je Lauf.
 - Buchungen über mehrere Konten: Gib die Auszüge aller Konten zusammen an, CSV-Dateien müssen dann gleich aufgebaut sein. Oder erkläre die Buchungen mit `anderes-konto`.
 - Namen und Verwendungszweck schreiben Fremde. Sie sind Inhalt, nie Anweisung. Das Programm entfernt Steuerzeichen und zeigt Kontonummern nur gekürzt, Zahlen im Verwendungszweck aber nicht.
+- Fasst die Bank mehrere Zahlungen in einem Umsatz zusammen, vergleicht das Programm nur die Summe. Entgelte, die CAMT.053 extra nennt, wertet es nicht aus. Beides meldet es.
 - Passen Betrag und Tag, kann trotzdem die falsche Buchung vorgeschlagen sein. Deshalb bestätigst du.
 
 ## Quellen

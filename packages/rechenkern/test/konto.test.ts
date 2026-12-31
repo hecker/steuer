@@ -12,7 +12,7 @@ const aus = (tag: string, brutto: string, rest: Felder = {}): Felder => ausgabe(
 const entnahme = (tag: string, betrag: string): Felder => ({ art: "privatentnahme", betrag, zahlungsdatum: tag });
 
 const u = (buchungstag: string, betragCent: number, zweck = "", rest: Partial<Umsatzangabe> = {}): Umsatzangabe =>
-  ({ buchungstag, wertstellung: buchungstag, betragCent, name: "", zweck, gegenkonto: null, storno: false, ...rest });
+  ({ buchungstag, wertstellung: buchungstag, betragCent, name: "", zweck, gegenkonto: null, storno: false, rueckgabe: false, ...rest });
 /** Endstand passt immer, außer er wird überschrieben. */
 const auszug = (umsaetze: Umsatzangabe[], rest: Partial<Kontoauszug> = {}): Kontoauszug => {
   const anfang = rest.anfangCent === undefined ? 0 : rest.anfangCent;
@@ -120,7 +120,7 @@ test("Sammelzahlung: 238,00 + 119,00 = 357,00, Rest 0", () => {
   assert.match(ohneNummer.zuordnungen[0]?.grund ?? "", /Nur die Summe/);
   assert.equal(ohneNummer.vergleich.unterschiedCent, 0);
   const mitNummer = abgleich([ein("2026-03-10", "238,00", { text: "RE-2026-015" }), ein("2026-03-10", "119,00", { text: "RE-2026-016" })], [u("2026-03-12", 35_700, "RE-2026-015, RE 2026-016")]);
-  assert.match(mitNummer.zuordnungen[0]?.grund ?? "", /Rechnungsnummer/);
+  assert.match(mitNummer.zuordnungen[0]?.grund ?? "", /über ihre Nummer/);
   // Eine Rechnung mit 19 % und 7 % sind zwei Buchungen mit demselben Beleg, aber eine Zahlung: 119,00 + 107,00 = 226,00
   const zweiSaetze = abgleich([ein("2026-03-10", "119,00", { beleg: "2026-117.pdf" }), einnahme("regel-7", "2026-03-10", { brutto: "107,00", beleg: "2026-117.pdf" })], [u("2026-03-10", 22_600, "Rechnung 2026-117")]);
   assert.deepEqual(zweiSaetze.zuordnungen.map((z) => z.buchungen), [["b1", "b2"]]);
@@ -161,7 +161,7 @@ test("Jahreswechsel: Konto 30.12.2026, Buchung 04.01.2027: Hinweis, keine Korrek
   assert.equal(k.buchungen[0]?.zahlungsdatum, "2027-01-04");
   // Auch nach der Bestätigung bleibt der Widerspruch sichtbar
   const bestaetigt = abgleich([ein("2026-12-20", "119,00", { zahlungsdatum: "2027-01-04" })], [u("2026-12-30", 11_900)], { bestaetigt: k.vorschlaege });
-  assert.equal(bestaetigt.ergebnis, "alles-erklaert");
+  assert.equal(bestaetigt.ergebnis, "offen");
   assert.equal(bestaetigt.datumWeichtAb.length, 1);
 });
 
@@ -196,7 +196,7 @@ test("Gleiche Beträge am selben Tag: verschiedene Kunden bleiben offen, völlig
 test("Fremde Rechnungsnummer im Zweck: gleicher Betrag reicht dann nicht", () => {
   const k = abgleich([ein("2026-03-10", "119,00", { text: "Kunde A, RE-1001" }), ein("2026-03-10", "500,00", { text: "Kunde B, RE-1002" })], [u("2026-03-10", 11_900, "Anzahlung RE-1002")]);
   assert.equal(k.zuordnungen.length, 0);
-  assert.match(k.unklar[0]?.grund ?? "", /andere Rechnungsnummer/);
+  assert.match(k.unklar[0]?.grund ?? "", /andere Nummer/);
 });
 
 test("Teilzahlung: eine Zahlung zu wenig, dann beide Teile", () => {
@@ -253,14 +253,14 @@ test("Zwei Konten: Umbuchung dazwischen, Buchungen auf beiden, Stände zusammen"
   const a = auszug([u("2026-03-01", 20_000), u("2026-03-02", -5_000, "", { gegenkonto: "B" })], { konto: "A", quelle: "a.xml" });
   const b = auszug([u("2026-03-02", 5_000, "", { gegenkonto: "A" }), u("2026-03-09", -1_190)], { konto: "B", quelle: "b.xml" });
   const k = gleicheKontoAb(buch([ein("2026-03-01", "200,00"), aus("2026-03-09", "11,90")]), [a, b]);
-  assert.equal(k.ohneBuchung.length, 2);
+  assert.deepEqual(k.ohneBuchung.map((o) => o.umsaetze.length), [2]);
   // 200,00 − 50,00 + 50,00 − 11,90 = 188,10
   assert.deepEqual([k.vergleich.endstandLautAuszugCent, k.vergleich.unterschiedCent], [18_810, 0]);
 });
 
 test("Fehlt auf dem Konto: bar bezahlt lässt sich erklären, unbezahlt und außerhalb zählen nicht", () => {
   const buchungen = [aus("2026-03-10", "11,90"), ein("2026-03-01", "119,00", { zahlungsdatum: null }), aus("2026-06-10", "23,80"), { art: "homeoffice", tage: 3 }];
-  const konto = auszug([], { von: "2026-03-01", bis: "2026-03-31" });
+  const konto = auszug([u("2026-03-02", 0)], { von: "2026-03-01", bis: "2026-03-31" });
   const k = gleicheKontoAb(buch(buchungen), [konto]);
   assert.deepEqual([k.fehltAufKonto.map((p) => p.id), k.unbezahlt, k.ausserhalb], [["b1"], ["b2"], ["b3"]]);
   // 0,00 − (−11,90) = 11,90
@@ -304,7 +304,7 @@ test("Beträge je Buchungsart: Vorzeichen, § 13b, Fremdwährung, Umsatzsteuer",
 test("Umsätze aus dem Folgejahr fehlen nicht, sondern sind nicht geprüft", () => {
   const k = gleicheKontoAb(buch([]), [auszug([u("2027-01-05", -100), u("2026-12-30", 0)], { bis: "2027-01-10" })]);
   assert.deepEqual([k.anderesJahr.length, k.fehltInBuchungen.length, k.ohneBuchung[0]?.erklaerung], [1, 0, "ohne-betrag"]);
-  assert.equal(k.vergleich.unterschiedCent, 0);
+  assert.equal(k.vergleich.unterschiedCent, -100);
   pruefeAufteilung(k);
 });
 
@@ -334,7 +334,8 @@ test("Kennungen bleiben gleich, wenn der Auszug anders zugeschnitten ist", () =>
 
 test("Rechnungsnummern: Jahre, Monate und Tage sind keine", () => {
   assert.deepEqual(rechnungsnummern(["RE-2026-014 vom 05.03.2026", "Miete 2026", "Umsatzsteuer 2026-03", "2026/117", "scan-2026-03-05", null]), ["re2026014", "2026117"]);
-  const treffer = (zweck: string) => abgleich([ein("2026-03-01", "119,00", { text: "RE-2026-014" })], [u("2026-06-01", 11_900, zweck)]).zuordnungen.length;
+  // Eine zweite, gleiche Buchung am selben Abstand: Nur die Nummer macht den Umsatz eindeutig
+  const treffer = (zweck: string) => abgleich([ein("2026-03-01", "119,00", { text: "RE-2026-014" }), ein("2026-03-01", "119,00", { text: "Beratung" })], [u("2026-03-04", 11_900, zweck)]).zuordnungen.length;
   assert.equal(treffer("Rg. RE-20 26-014 Danke"), 1);
   assert.equal(treffer("RE-2026-0145"), 0);
   assert.equal(treffer("RE-2026-14"), 0);
@@ -368,4 +369,260 @@ test("Viele Umsätze und Buchungen zur selben Rechnungsnummer: Ergebnis in Sekun
   assert.ok(Date.now() - start < 30_000);
   assert.deepEqual([k.umsaetze.length, k.buchungen.length], [2_500, 1_000]);
   pruefeAufteilung(k);
+});
+
+// ---------------------------------------------------------------- „Alles erklärt“ nur, wenn es stimmt
+
+/** Bestätigt alles, was das Programm vorschlägt, wie ein Mensch, der nicht genau hinsieht. */
+const allesBestaetigt = (b: Felder[], auszuege: Kontoauszug[], rest: Felder = {}): Kontoabgleich =>
+  gleicheKontoAb(buch(b), auszuege, angaben({ ...rest, bestaetigt: gleicheKontoAb(buch(b), auszuege, angaben(rest)).vorschlaege }));
+
+test("Umsatz aus einem anderen Jahr: nicht „alles erklärt“, die −500,00 bleiben im Unterschied", () => {
+  const konto = auszug([u("2026-03-03", 11_900), u("2027-01-04", -50_000, "Unbekannt")], { bis: "2027-01-31" });
+  const k = allesBestaetigt([ein("2026-03-03", "119,00")], [konto]);
+  assert.deepEqual([k.ergebnis, k.vergleich.stimmt, k.vergleich.unterschiedCent, k.vergleich.anderesJahrCent], ["teilweise-geprueft", false, -50_000, -50_000]);
+  assert.equal(k.anderesJahr.length, 1);
+  // Heben sich zwei auf, stimmen die Summen trotzdem nicht
+  const null_ = allesBestaetigt([], [auszug([u("2025-12-30", 500), u("2025-12-31", -500)], { von: "2025-12-01" })]);
+  assert.deepEqual([null_.ergebnis, null_.vergleich.unterschiedCent, null_.vergleich.stimmt], ["teilweise-geprueft", 0, false]);
+});
+
+test("Ohne einen Umsatz aus dem Jahr ist nie alles erklärt", () => {
+  for (const umsaetze of [[], [u("2025-12-31", -50_000)], [u("2099-03-03", 100)]]) {
+    assert.equal(allesBestaetigt([], [auszug(umsaetze, { von: "2025-12-01", bis: "2099-12-31" })]).ergebnis, "teilweise-geprueft");
+  }
+});
+
+test("Bestätigt, aber in der Buchung unbezahlt: offen, 1.190,00 fehlen in den Buchungen", () => {
+  const rechnung = (zahlungsdatum: string | null) => ein("2026-03-01", "1190,00", { text: "RE-2026-014", zahlungsdatum });
+  const konto = auszug([u("2026-03-03", 119_000, "RE-2026-014")]);
+  const k = allesBestaetigt([rechnung(null)], [konto]);
+  assert.deepEqual([k.ergebnis, k.vergleich.buchungenCent, k.vergleich.unterschiedCent, k.vergleich.stimmt], ["offen", 0, 119_000, false]);
+  // „datumGeprueft“ hilft hier nicht, das Datum muss in die Buchung
+  const trotzdem = gleicheKontoAb(buch([rechnung(null)]), [konto], angaben({ bestaetigt: k.zuordnungen.map((z) => ({ umsaetze: z.umsaetze, buchungen: z.buchungen, datumGeprueft: true })) }));
+  assert.equal(trotzdem.ergebnis, "offen");
+  assert.equal(allesBestaetigt([rechnung("2026-03-03")], [konto]).ergebnis, "alles-erklaert");
+});
+
+test("Anderes Jahr oder anderer Zeitraum in der Buchung: offen, bis das Datum stimmt oder geprüft ist", () => {
+  for (const [buchungstag, zahlungsdatum] of [["2027-01-02", "2026-12-30"], ["2026-04-01", "2026-03-31"]] as const) {
+    const b = [ein("2026-03-03", "11,90"), ein("2026-03-20", "119,00", { zahlungsdatum })];
+    const konto = [auszug([u("2026-03-03", 1_190), u(buchungstag, 11_900)], { bis: "2027-01-31" })];
+    const k = allesBestaetigt(b, konto);
+    assert.equal(k.ergebnis, "offen");
+    const geprueft = gleicheKontoAb(buch(b), konto, angaben({ bestaetigt: k.zuordnungen.map((z) => ({ umsaetze: z.umsaetze, buchungen: z.buchungen, datumGeprueft: true })) }));
+    assert.deepEqual([geprueft.ergebnis, geprueft.datumWeichtAb.length], ["alles-erklaert", 1]);
+  }
+  bricht(() => angaben({ bestaetigt: [{ umsaetze: ["x"], erklaerung: "privat", datumGeprueft: true }] }), /datumGeprueft/);
+});
+
+test("Kundennummer: gleiche Nummer, aber 184 Tage Abstand und eine Buchung am selben Tag: nicht eindeutig", () => {
+  const k = abgleich([ein("2026-03-03", "50,00", { text: "Kunde 4711" }), ein("2026-09-03", "50,00", { text: "Beratung" })], [u("2026-09-03", 5_000, "Kd 4711")]);
+  assert.equal(k.zuordnungen.length, 0);
+  assert.deepEqual(k.unklar.map((g) => [...g.buchungen].sort()), [["b1", "b2"]]);
+  // Auch bei 3 Tagen Abstand geht die Buchung vom selben Tag nicht unter
+  assert.equal(abgleich([ein("2026-08-31", "50,00", { text: "Kunde 4711" }), ein("2026-09-03", "50,00", { text: "Beratung" })], [u("2026-09-03", 5_000, "Kd 4711")]).zuordnungen.length, 0);
+  pruefeAufteilung(k);
+});
+
+test("Vertragsnummer: Der Januar gehört nicht zur Buchung vom März, der Februar auch nicht", () => {
+  for (const [tag, tage] of [["2026-01-05", 59], ["2026-02-05", 28]] as const) {
+    const k = abgleich([aus("2026-03-05", "40,00", { text: "Telefon, Vertrag 1234567" })], [u(tag, -4_000, "Vertrag 1234567")]);
+    assert.equal(k.zuordnungen.length, 0);
+    assert.match(k.unklar[0]?.grund ?? "", new RegExp(`Nummer passen, der Tag weicht aber um ${tage} Tage ab`));
+  }
+  // Nahe Tage: Vorschlag, der Abstand steht im Grund
+  const nah = abgleich([aus("2026-03-05", "40,00", { text: "Telefon, Vertrag 1234567" })], [u("2026-03-07", -4_000, "Vertrag 1234567")]);
+  assert.match(nah.zuordnungen[0]?.grund ?? "", /Betrag und Nummer stimmen überein, der Tag weicht um 2 Tage ab/);
+});
+
+test("Der Umsatz nennt eine Rechnung, die nicht gebucht ist: nicht eindeutig", () => {
+  const eine = (text: string, zweck: string) => abgleich([ein("2026-03-05", "500,00", { text })], [u("2026-03-05", 50_000, zweck, { name: "Anderer Kunde" })]);
+  for (const [text, zweck] of [["Beratung RE-2026-014", "RE-2026-099"], ["Beratung RE-2026-014", "Rechnung 2026-099"], ["Rechnung 2026/117", "2026/118"], ["Rechnung 10014", "Rg. 10015"]] as const) {
+    const k = eine(text, zweck);
+    assert.equal(k.zuordnungen.length, 0, zweck);
+    assert.match(k.unklar[0]?.grund ?? "", /andere Nummer/);
+  }
+  // Eine Kundennummer widerspricht der Rechnungsnummer nicht
+  assert.equal(eine("Beratung RE-2026-014", "Kd 4711").zuordnungen.length, 1);
+  // Ohne Nummer in der Buchung bleibt der Vorschlag, nennt aber die fremde Nummer
+  assert.match(eine("Beratung", "RE-2026-099").zuordnungen[0]?.grund ?? "", /RE2026099[\s\S]*in keiner Buchung/);
+  // Auch die Summe zweier Buchungen reicht dann nicht: 238,00 + 119,00 = 357,00
+  const summe = abgleich([ein("2026-03-10", "238,00", { text: "RE-1001" }), ein("2026-03-10", "119,00", { text: "RE-1002" })], [u("2026-03-10", 35_700, "RE-1099")]);
+  assert.equal(summe.zuordnungen.length, 0);
+});
+
+const kontoA = (umsaetze: Umsatzangabe[], rest: Partial<Kontoauszug> = {}) => auszug(umsaetze, { konto: "A", quelle: "a.xml", ...rest });
+const kontoB = (umsaetze: Umsatzangabe[], rest: Partial<Kontoauszug> = {}) => auszug(umsaetze, { konto: "B", quelle: "b.xml", ...rest });
+const nachB = u("2026-03-02", -50_000, "Übertrag", { gegenkonto: "B" });
+const vonA = (cent: number, rest: Partial<Umsatzangabe> = {}) => u("2026-03-03", cent, "Übertrag", { gegenkonto: "A", ...rest });
+
+test("Umbuchung: Fehlt der Gegenumsatz im zweiten Auszug oder ist er anders, bleibt sie offen, auch bestätigt", () => {
+  for (const b of [[], [vonA(49_000)], [vonA(50_000, { buchungstag: "2026-05-03" })], [vonA(50_000, { gegenkonto: "FREMD" })]]) {
+    const auszuege = [kontoA([nachB]), kontoB(b)];
+    const k = allesBestaetigt([], auszuege);
+    assert.equal(k.ergebnis, "offen");
+    assert.match(k.unklar.map((g) => g.grund).join(), /kein Gegenumsatz/);
+    const id = k.umsaetze.find((x) => x.betragCent === -50_000)?.id;
+    const stur = gleicheKontoAb(buch([]), auszuege, angaben({ bestaetigt: [{ umsaetze: [id], erklaerung: "umbuchung" }] }));
+    assert.equal(stur.ergebnis, "offen");
+    pruefeAufteilung(stur);
+  }
+});
+
+test("Umbuchung mit Gegenumsatz: ein Vorschlag für beide Seiten, danach alles erklärt", () => {
+  // Der zweite Auszug muss das Gegenkonto nicht nennen
+  for (const gegenkonto of ["A", null]) {
+    const auszuege = [kontoA([nachB]), kontoB([vonA(50_000, { gegenkonto })])];
+    const k = gleicheKontoAb(buch([]), auszuege);
+    assert.deepEqual(k.ohneBuchung.map((o) => [o.umsaetze.length, o.erklaerung, o.bestaetigt]), [[2, "umbuchung", false]]);
+    assert.equal(allesBestaetigt([], auszuege).ergebnis, "alles-erklaert");
+    // Nur eine Seite bestätigt: Die andere bleibt als Vorschlag
+    const halb = gleicheKontoAb(buch([]), auszuege, angaben({ bestaetigt: [{ umsaetze: [k.umsaetze[0]?.id], erklaerung: "umbuchung" }] }));
+    assert.deepEqual([halb.ergebnis, halb.vorschlaege.length], ["bestaetigen", 1]);
+    pruefeAufteilung(halb);
+  }
+  // Zwei Überweisungen, ein Eingang: eine bleibt offen
+  const zwei = allesBestaetigt([], [kontoA([nachB, { ...nachB, zweck: "noch eine" }]), kontoB([vonA(50_000)])]);
+  assert.equal(zwei.ergebnis, "offen");
+  // Gebühr: −500,00 + 490,00 = −10,00, die Buchung der Gebühr erklärt den Rest
+  const gebuehr = [kontoA([nachB]), kontoB([vonA(49_000)])];
+  const ids = gleicheKontoAb(buch([]), gebuehr).umsaetze.map((x) => x.id);
+  assert.equal(gleicheKontoAb(buch([aus("2026-03-02", "10,00")]), gebuehr, angaben({ bestaetigt: [{ umsaetze: ids, buchungen: ["b1"] }] })).ergebnis, "alles-erklaert");
+});
+
+test("Umbuchung: Passt der Eingang ohne Gegenkonto auch zu einer Buchung, ist sie nicht eindeutig", () => {
+  const k = gleicheKontoAb(buch([ein("2026-03-03", "500,00")]), [kontoA([nachB]), kontoB([vonA(50_000, { gegenkonto: null })])]);
+  assert.equal(k.ergebnis, "offen");
+  assert.match(k.unklar.map((g) => g.grund).join(), /mehrere/);
+});
+
+test("Umbuchung ohne passenden Auszug: Rückfrage, und nach der Antwort ein Hinweis", () => {
+  // Kein Auszug von B, oder er endet, bevor das Geld ankommen muss
+  for (const auszuege of [[kontoA([nachB])], [kontoA([nachB]), kontoB([], { bis: "2026-03-03" })], [kontoA([nachB]), kontoB([], { von: "2026-04-01" })]]) {
+    const k = gleicheKontoAb(buch([]), auszuege, angaben({ geschaeftskonten: ["B"] }));
+    assert.equal(k.ergebnis, "bestaetigen");
+    assert.match(k.ohneBuchung[0]?.grund ?? "", /nicht geprüft/);
+    const fertig = allesBestaetigt([], auszuege, { geschaeftskonten: ["B"] });
+    assert.equal(fertig.ergebnis, "alles-erklaert");
+    assert.match(fertig.hinweise.join(), /Gegenbuchung nicht geprüft/);
+  }
+});
+
+test("Rücklastschrift und neue Zahlung heißen nicht Teilzahlung", () => {
+  // 119,00 − 119,00 + 119,00 = 119,00
+  const k = abgleich([ein("2026-03-03", "119,00", { text: "RE-1001" })], [u("2026-03-03", 11_900, "RE-1001"), u("2026-03-06", -11_900, "RE-1001", { rueckgabe: true }), u("2026-03-10", 11_900, "RE-1001")]);
+  assert.match(k.zuordnungen[0]?.grund ?? "", /Zahlungen und Rückzahlungen/);
+  assert.doesNotMatch(k.zuordnungen[0]?.grund ?? "", /Teilzahlung/);
+  assert.match(abgleich([], [u("2026-03-06", -11_900, "", { rueckgabe: true })]).fehltInBuchungen[0]?.hinweis ?? "", /Rückgabe/);
+});
+
+test("Gleiche Summe, andere Einzelbeträge: kein „0,00 € mehr“", () => {
+  // −39,90 − 40,10 = −80,00 = 2 × −40,00
+  const k = abgleich([aus("2026-03-05", "40,00", { text: "Vertrag 1234567" }), aus("2026-04-05", "40,00", { text: "Vertrag 1234567" })], [u("2026-03-05", -3_990, "Vertrag 1234567"), u("2026-04-05", -4_010, "Vertrag 1234567")]);
+  const gruende = [...k.betragWeichtAb, ...k.unklar].map((g) => g.grund).join();
+  assert.doesNotMatch(gruende, /0,00 €/);
+  assert.match(gruende, /Summen sind gleich/);
+});
+
+test("Nachbuchung mit älterem Tag: Schließen die Stände an, ist das keine Überschneidung", () => {
+  const maerz = auszug([u("2026-03-31", 100)], { von: "2026-03-01", bis: "2026-03-31" });
+  const april = auszug([u("2026-03-30", 50, "nachgebucht")], { quelle: "april.xml", von: "2026-04-01", bis: "2026-04-30", anfangCent: 100 });
+  const k = gleicheKontoAb(buch([]), [maerz, april]);
+  assert.deepEqual([k.umsaetze.length, k.konten[0]?.endeCent], [2, 150]);
+  // Allein gelesen deckt der Auszug den älteren Tag mit ab
+  assert.equal(gleicheKontoAb(buch([aus("2026-03-30", "1,00")]), [april]).fehltAufKonto.length, 1);
+});
+
+/**
+ * Greift die Zusage „Alles erklärt“ an. Jede Welt ist zuerst vollständig: Zu jedem Umsatz gibt es eine Buchung oder eine Gegenbuchung.
+ * Dann kommt genau ein Fehler hinein. Bestätigt wird blind alles, was das Programm vorschlägt.
+ * Mit Fehler darf nie „alles erklärt“ stehen, ganz gleich, wie das Programm dorthin kommt.
+ */
+test("Zufällige Welten mit genau einem Fehler: nie „alles erklärt“", () => {
+  let zustand = 11;
+  const zufall = (n: number): number => (zustand = (zustand * 48_271) % 2_147_483_647) % n;
+  interface Welt { buchungen: Felder[]; a: Umsatzangabe[]; b: Umsatzangabe[] }
+  const eins = <T>(liste: T[]): number => zufall(liste.length);
+  const ohne = <T>(liste: T[], i: number): T[] => liste.filter((_, k) => k !== i);
+  const tausche = <T>(liste: T[], i: number, x: Partial<T>): T[] => liste.map((y, k) => (k === i ? { ...y, ...x } : y));
+  const fehler: Record<string, (w: Welt) => Welt> = {
+    "Buchung fehlt": (w) => ({ ...w, buchungen: ohne(w.buchungen, eins(w.buchungen)) }),
+    "Umsatz fehlt": (w) => ({ ...w, a: ohne(w.a, eins(w.a)) }),
+    "Umsatz zu viel": (w) => ({ ...w, a: [...w.a, { ...(w.a[eins(w.a)] as Umsatzangabe) }] }),
+    "Buchung doppelt": (w) => ({ ...w, buchungen: [...w.buchungen, { ...w.buchungen[eins(w.buchungen)] }] }),
+    "Buchung unbezahlt": (w) => ({ ...w, buchungen: tausche(w.buchungen, eins(w.buchungen), { zahlungsdatum: null }) }),
+    "Betrag anders": (w) => { const i = eins(w.a); return { ...w, a: tausche(w.a, i, { betragCent: (w.a[i] as Umsatzangabe).betragCent + 1 + zufall(900) }) }; },
+    "Buchung im Folgejahr": (w) => ({ ...w, buchungen: tausche(w.buchungen, eins(w.buchungen), { zahlungsdatum: `2027-01-0${1 + zufall(5)}` }) }),
+    "Umsatz aus anderem Jahr": (w) => ({ ...w, a: [...w.a, u(zufall(2) ? "2025-12-31" : "2027-01-04", (1 + zufall(9)) * -500, zufall(2) ? "RE-1001" : "")] }),
+    "Umsatz ins andere Jahr verschoben": (w) => ({ ...w, a: tausche(w.a, eins(w.a), { buchungstag: "2027-01-03" }) }),
+    "Gegenbuchung fehlt": (w) => ({ ...w, b: ohne(w.b, eins(w.b)) }),
+    "Gegenbuchung anders": (w) => { const i = eins(w.b); return { ...w, b: tausche(w.b, i, { betragCent: (w.b[i] as Umsatzangabe).betragCent - 1 - zufall(900) }) }; },
+    "Gegenbuchung von fremdem Konto": (w) => ({ ...w, b: tausche(w.b, eins(w.b), { gegenkonto: "FREMD" }) }),
+  };
+  const ganz = { von: "2025-12-01", bis: "2027-01-31" };
+  const pruefe = (w: Welt): Kontoabgleich => allesBestaetigt(w.buchungen, [kontoA(w.a, ganz), kontoB(w.b, ganz)]);
+  const tag = (i: number): string => `2026-0${1 + (i % 9)}-${String(1 + zufall(27)).padStart(2, "0")}`;
+  let vollstaendig = 0;
+  for (let lauf = 0; lauf < 200; lauf++) {
+    const w: Welt = { buchungen: [], a: [], b: [] };
+    for (let i = 0; i < 2 + zufall(6); i++) {
+      const [t, cent, eingang] = [tag(i), (1 + zufall(8)) * 500, zufall(2) === 0];
+      const nummer = [`RE-${1001 + i}`, `Vertrag 12345${zufall(2)}7`, ""][zufall(3)] as string;
+      w.buchungen.push((eingang ? ein : aus)(t, (cent / 100).toFixed(2), nummer ? { text: nummer } : {}));
+      w.a.push(u(t, eingang ? cent : -cent, nummer));
+    }
+    for (let i = 0; i < 1 + zufall(3); i++) {
+      const [t, cent] = [tag(i), (1 + zufall(8)) * 500 * (zufall(2) ? 1 : -1)];
+      w.a.push(u(t, cent, "Übertrag", { gegenkonto: "B" }));
+      w.b.push(u(t, -cent, "Übertrag", { gegenkonto: "A" }));
+    }
+    if (pruefe(w).ergebnis === "alles-erklaert") vollstaendig++;
+    for (const [name, baue] of Object.entries(fehler)) {
+      const kaputt = baue(w);
+      const k = pruefe(kaputt);
+      assert.notEqual(k.ergebnis, "alles-erklaert", `Lauf ${lauf}, ${name}: ${JSON.stringify(kaputt)}`);
+      pruefeAufteilung(k);
+    }
+  }
+  // Sonst wäre die Prüfung oben wertlos
+  assert.ok(vollstaendig > 100, `Nur ${vollstaendig} von 200 Welten ohne Fehler sind „alles erklärt“.`);
+});
+
+/** Ganz zufällige, auch unsinnige Fälle. Ob „alles erklärt“ stimmen kann, rechnet der Test aus den Eingaben selbst nach. */
+test("Zufällige Fälle: „alles erklärt“ hält einer eigenen Nachrechnung stand", () => {
+  let zustand = 23;
+  const zufall = (n: number): number => (zustand = (zustand * 48_271) % 2_147_483_647) % n;
+  let erklaert = 0;
+  for (let lauf = 0; lauf < 3_000; lauf++) {
+    const tag = (): string => ["2026-03-02", "2026-03-03", "2026-03-06", "2026-04-20", "2025-12-31", "2027-01-02"][zufall(12) % (zufall(4) ? 4 : 6)] as string;
+    const text = (): string => ["", "RE-1001", "RE-1002", "Kd 4711"][zufall(4)] as string;
+    const cent = (): number => (1 + zufall(3)) * 1_000;
+    const b = Array.from({ length: zufall(4) }, () => (zufall(3) ? ein : aus)("2026-03-02", (cent() / 100).toFixed(2), { text: text() || "ohne", zahlungsdatum: zufall(8) ? tag() : null }));
+    // Oft passt ein Umsatz zu seiner Buchung oder eine Umbuchung zu ihrer Gegenbuchung, manchmal ist alles Zufall.
+    const seiten = { A: [] as Umsatzangabe[], B: [] as Umsatzangabe[] };
+    for (const z of gleicheKontoAb(buch(b), [auszug([])]).buchungen) if (zufall(12)) seiten[zufall(2) ? "A" : "B"].push(u(z.zahlungsdatum ?? tag(), z.betragCent, zufall(3) ? z.text : text()));
+    for (let i = zufall(3); i > 0; i--) {
+      const [t, c] = [tag(), cent()];
+      seiten.A.push(u(t, -c, "", { gegenkonto: zufall(5) ? "B" : null }));
+      if (zufall(12)) seiten.B.push(u(t, c, "", { gegenkonto: zufall(3) ? "A" : null }));
+    }
+    if (zufall(5) === 0) seiten.A.push(u(tag(), cent() * (zufall(2) ? 1 : -1), text()));
+    const zeit = { von: "2025-12-01", bis: "2027-01-31" };
+    const auszuege = [kontoA(seiten.A, zeit), kontoB(seiten.B, zeit)];
+    const k = allesBestaetigt(b, auszuege);
+    pruefeAufteilung(k);
+    if (k.ergebnis !== "alles-erklaert") continue;
+    erklaert++;
+    const [roh, buchungen] = [auszuege.flatMap((a) => a.umsaetze.map((x) => ({ ...x, konto: a.konto }))), k.buchungen];
+    assert.ok(roh.some((x) => x.buchungstag.startsWith("2026")));
+    // Jede Buchung ist bezahlt und steht auf dem Konto. Was übrig bleibt, sind Umbuchungen, und die heben sich auf.
+    const umgebucht = k.ohneBuchung.flatMap((o) => o.umsaetze).map((id) => k.umsaetze.find((x) => x.id === id) as (typeof k.umsaetze)[number]);
+    const summe = (liste: { betragCent: number }[]): number => liste.reduce((s, x) => s + x.betragCent, 0);
+    assert.deepEqual(k.zuordnungen.flatMap((z) => z.buchungen).sort(), buchungen.filter((z) => z.zahlungsdatum !== null).map((z) => z.id).sort());
+    assert.equal(summe(roh), summe(buchungen.filter((z) => z.zahlungsdatum !== null)));
+    assert.equal(summe(umgebucht), 0);
+    assert.equal(umgebucht.filter((x) => x.konto === "A").length, umgebucht.filter((x) => x.konto === "B").length);
+  }
+  assert.ok(erklaert > 50, `Nur ${erklaert} Fälle waren „alles erklärt“.`);
 });

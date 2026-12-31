@@ -80,3 +80,17 @@ export function nummernsuche(alle: readonly Zahlung[]): (text: string) => Zahlun
     return [...treffer];
   };
 }
+
+const vorsatz = (nummer: string): string => /^[a-z]*/.exec(nummer)?.[0] ?? "";
+const jahrDavor = (nummer: string): string | null => /^20\d\d/.exec(nummer.slice(vorsatz(nummer).length))?.[0] ?? null;
+
+/**
+ * Sehen beide wie Rechnungsnummern aus derselben Reihe aus? Dann sind verschiedene Nummern verschiedene Rechnungen.
+ * „RE-2026-014“ und „RE-2026-099“ ja, „RE-2026-014“ und die Kundennummer „Kd 4711“ nein.
+ */
+export function gleicheReihe(a: string, b: string): boolean {
+  const [va, vb] = [vorsatz(a), vorsatz(b)];
+  if (va !== "" && va === vb) return true;
+  if (jahrDavor(a) !== null && jahrDavor(a) === jahrDavor(b)) return true;
+  return va === "" && vb === "" && a.length === b.length;
+}

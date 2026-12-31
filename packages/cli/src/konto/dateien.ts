@@ -56,6 +56,10 @@ export function gleicheDateienAb(buchungen: string, dateien: readonly string[], 
   const { buchhaltung, hinweise } = leseBuchhaltung(buchungen);
   const angaben = angabendatei === undefined ? KEINE_ANGABEN : leseKontoangaben(utf8(bytes(angabendatei), saeubere(basename(angabendatei), 80)));
   const ergebnis = gleicheKontoAb(buchhaltung, dateien.flatMap((d) => auszuege(d, angaben)), angaben);
+  const namen = new Set(dateien.map((d) => saeubere(basename(d), 80)));
+  for (const { datei } of angaben.csv?.auszuege ?? []) {
+    if (!namen.has(saeubere(datei, 80))) ergebnis.hinweise.push(`Unter „auszuege“ steht „${saeubere(datei, 80)}“, diese Datei ist hier nicht dabei. Ihre Kontostände sind nicht geprüft. Ist der Name richtig geschrieben?`);
+  }
   ergebnis.hinweise.push(...hinweise);
   return ergebnis;
 }

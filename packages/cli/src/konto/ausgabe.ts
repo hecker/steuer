@@ -1,11 +1,16 @@
 import { type Gruppe, type Kontoabgleich, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, kurz, liste, nichtUnterstuetzt, tabelle } from "../ausgabe.ts";
 
-const ERGEBNIS: Record<Kontoabgleich["ergebnis"], string> = {
-  "alles-erklaert": "Alles erklärt: Jeder Umsatz ist zugeordnet, jede Buchung im Zeitraum steht auf dem Konto.",
-  bestaetigen: "Nichts offen, aber die Vorschläge unten sind noch nicht bestätigt.",
-  offen: "Noch nicht alles erklärt.",
-};
+function ergebnis(k: Kontoabgleich): string {
+  const n = k.anderesJahr.length;
+  const andere = n === 0 ? "" : ` ${n === 1 ? "1 Umsatz aus einem anderen Jahr ist" : `${n} Umsätze aus anderen Jahren sind`} nicht geprüft.`;
+  switch (k.ergebnis) {
+    case "alles-erklaert": return "Alles erklärt: Zu jedem Umsatz und zu jeder bezahlten Buchung im Zeitraum gibt es eine bestätigte Erklärung.";
+    case "teilweise-geprueft": return k.umsaetze.some((u) => u.buchungstag.startsWith(`${k.jahr}-`)) ? `Für ${k.jahr} ist nichts offen.${andere}` : `Nicht geprüft: Kein Umsatz ist aus ${k.jahr}.${andere}`;
+    case "bestaetigen": return `Noch nicht fertig: Die Vorschläge unten sind noch nicht bestätigt.${andere}`;
+    case "offen": return `Noch nicht alles erklärt.${andere}`;
+  }
+}
 const ERKLAERUNG = { privat: "privat", umbuchung: "Umbuchung zwischen eigenen Konten", "hebt-sich-auf": "hebt sich auf", "ohne-betrag": "ohne Betrag" } as const;
 const OHNE_KONTO = { bar: "bar bezahlt", "anderes-konto": "über ein anderes Konto bezahlt" } as const;
 
@@ -33,17 +38,17 @@ export function kontoText(k: Kontoabgleich): string {
   const [vorschlaege, bestaetigt] = [k.zuordnungen.filter((z) => !z.bestaetigt), k.zuordnungen.filter((z) => z.bestaetigt)];
   const staende: [string, number | null][] = [
     ["Umsätze auf dem Konto", v.umsaetzeCent],
-    ["Buchungen dazu", v.buchungenCent],
+    ["Bezahlte Buchungen dazu", v.buchungenCent],
     ["Ohne Buchung erklärt (privat, Umbuchung)", v.ohneBuchungCent],
-    ["Umsätze aus anderen Jahren", v.anderesJahrCent],
     ["Unterschied", v.unterschiedCent],
+    ["davon Umsätze aus anderen Jahren", k.anderesJahr.length > 0 ? v.anderesJahrCent : null],
     ["Endstand laut Auszug", v.endstandLautAuszugCent],
     ["Endstand laut Buchungen", v.endstandLautBuchungenCent],
   ];
   return [
     `Kontoabgleich ${k.jahr}: ${k.firma}`,
     "",
-    ERGEBNIS[k.ergebnis],
+    ergebnis(k),
     k.vollstaendigkeitGeprueft ? "Die Auszüge gehen rechnerisch auf und schließen aneinander an." : "Ob alle Umsätze in den Auszügen stehen, ist nicht geprüft.",
     "",
     ...tabelle(
@@ -55,14 +60,14 @@ export function kontoText(k: Kontoabgleich): string {
     ...tabelle([v.stimmt ? "Summen stimmen" : "Summen stimmen nicht", ""], staende.filter(([, c]) => c !== null).map(([t, c]) => [t, alsText(c as number)]), [1]),
     ...liste(`Fehlt in den Buchungen (${k.fehltInBuchungen.length}):`, k.fehltInBuchungen.map((p) => mitHinweis(umsatz(p.id), p.hinweis))),
     ...liste(`Fehlt auf dem Konto (${k.fehltAufKonto.length}):`, k.fehltAufKonto.map((p) => mitHinweis(buchung(p.id), p.hinweis))),
+    ...liste(`Umsätze aus einem anderen Jahr als ${k.jahr}, nicht geprüft (${k.anderesJahr.length}):`, k.anderesJahr.map(umsatz)),
     ...liste(`Betrag weicht ab (${k.betragWeichtAb.length}):`, k.betragWeichtAb.map(gruppe)),
     ...liste(`Nicht eindeutig (${k.unklar.length}):`, k.unklar.map(gruppe)),
     ...liste(`Vielleicht doppelt gebucht (${k.doppelt.length}):`, k.doppelt.map(gruppe)),
-    ...liste(`Datum weicht ab (${k.datumWeichtAb.length}):`, k.datumWeichtAb.map((d) => mitHinweis(`${buchung(d.buchung)}. Auf dem Konto am ${tagAlsText(d.buchungstag)} [${d.umsatz}]`, d.folge))),
+    ...liste(`Datum weicht ab (${k.datumWeichtAb.length}):`, k.datumWeichtAb.map((d) => mitHinweis(`${buchung(d.buchung)}. Auf dem Konto am ${tagAlsText(d.buchungstag)} [${d.umsatz}]`, d.folge === null ? null : `${d.folge}${d.geprueft ? " Von dir geprüft." : ""}`))),
     ...liste(`Vorschläge zum Bestätigen (${vorschlaege.length}):`, vorschlaege.map(gruppe)),
-    ...liste("Ohne Buchung:", k.ohneBuchung.flatMap((o) => o.umsaetze.map((id) => `${umsatz(id)}: ${ERKLAERUNG[o.erklaerung]}${o.bestaetigt ? "" : `, Vorschlag. ${o.grund}`}`))),
+    ...liste("Ohne Buchung:", k.ohneBuchung.map((o) => `${o.umsaetze.map(umsatz).join("\n  und ")}: ${ERKLAERUNG[o.erklaerung]}${o.bestaetigt ? "" : `, Vorschlag. ${o.grund}`}`)),
     ...liste("Buchungen ohne Umsatz auf diesen Konten, von dir bestätigt:", k.ohneKonto.flatMap((o) => o.buchungen.map((id) => `${buchung(id)}: ${OHNE_KONTO[o.erklaerung]}`))),
-    ...liste(`Umsätze aus einem anderen Jahr als ${k.jahr}, nicht geprüft:`, k.anderesJahr.map(umsatz)),
     ...liste("Zahlungstag außerhalb der Auszüge, nicht geprüft:", k.ausserhalb.map(buchung)),
     ...liste("Als unbezahlt eingetragen, kein passender Umsatz:", k.unbezahlt.map(buchung)),
     ...(bestaetigt.length > 0 ? ["", `Von dir bestätigte Zuordnungen: ${bestaetigt.length}`] : []),

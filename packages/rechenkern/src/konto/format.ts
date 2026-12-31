@@ -17,6 +17,8 @@ export interface Umsatzangabe {
   gegenkonto: string | null;
   /** Die Bank kennzeichnet den Umsatz als Storno */
   storno: boolean;
+  /** Die Bank kennzeichnet den Umsatz als Rückgabe, z. B. einer Lastschrift */
+  rueckgabe: boolean;
 }
 
 /** Ein Auszug aus einer Datei. Einlesen ist Sache der Befehle, geprüft wird hier. */
@@ -76,6 +78,8 @@ export interface CsvAngaben {
   };
   werte: { soll: string; haben: string; gebucht: readonly string[]; vorgemerkt: readonly string[] };
   ignorieren: readonly string[];
+  /** So viele Zeilen am Ende sind keine Umsätze, z. B. der Kontostand */
+  schlusszeilen: number;
   /** Zeitraum und Stände, wenn sie nur auf dem Papierauszug stehen */
   auszuege: readonly { datei: string; von: Tag; bis: Tag; anfang: Cent | null; ende: Cent | null }[];
 }
@@ -85,7 +89,7 @@ export const ERKLAERUNGEN_BUCHUNG = ["bar", "anderes-konto"] as const;
 
 /** Was der Mensch entschieden hat. Genau eine der drei Formen. */
 export type Bestaetigung =
-  | { umsaetze: readonly string[]; buchungen: readonly string[]; erklaerung: null }
+  | { umsaetze: readonly string[]; buchungen: readonly string[]; erklaerung: null; datumGeprueft: boolean }
   | { umsaetze: readonly string[]; buchungen: readonly []; erklaerung: (typeof ERKLAERUNGEN_UMSATZ)[number] }
   | { umsaetze: readonly []; buchungen: readonly string[]; erklaerung: (typeof ERKLAERUNGEN_BUCHUNG)[number] };
 

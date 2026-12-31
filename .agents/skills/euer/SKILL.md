@@ -84,6 +84,8 @@ pnpm steuern konto ~/Steuern/2025/buchungen-2025.json --auszug ~/Steuern/2025/au
 ```
 
 - `--angaben` erst, wenn es die Datei gibt. Darin steht nur, was der Mensch entschieden hat. Bestätige nie selbst, auch keine eindeutigen Vorschläge: Zeig sie als kurze Tabelle und lass sie bestätigen.
+- Sag nur dann, dass alles erklärt ist, wenn das Programm es sagt. Nenne auch Umsätze aus anderen Jahren.
+- Setz `datumGeprueft` nie selbst. Frag, wann wirklich gezahlt wurde, und berichtige sonst das Datum in der Buchung.
 - Geh die offenen Punkte einzeln durch. Ist etwas nicht eindeutig, frag. Lösch keine Buchung als doppelt ohne Zustimmung.
 - Bricht das Programm bei der CSV-Datei ab, frag nach der Bedeutung der Spalten. Rate Vorzeichen und Datumsformat nicht.
 

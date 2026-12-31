@@ -5,7 +5,7 @@
  */
 import { type CsvAngaben, type Kontoauszug, SteuernFehler, type Umsatzangabe } from "@steuern/rechenkern";
 import { istKalendertag } from "./tag.ts";
-import { saeubere } from "./text.ts";
+import { HOECHSTENS_ZWECK, saeubere, zuLang } from "./text.ts";
 
 interface Zeile {
   nummer: number;
@@ -79,13 +79,14 @@ function leseTag(text: string, format: CsvAngaben["datum"]): string | null {
   return istKalendertag(tag) ? tag : null;
 }
 
-/** „1.234,56“, „-20“ oder „12,5 €“ mit dem angegebenen Dezimalzeichen. Passt der Aufbau nicht genau, gibt es null. */
+/** „1.234,56“, „-20“, „20-“ oder „12,5 €“ mit dem angegebenen Dezimalzeichen. Passt der Aufbau nicht genau, gibt es null. */
 function leseCent(text: string, dezimal: "," | "."): number | null {
   const [d, t] = dezimal === "," ? [",", "\\."] : ["\\.", ","];
-  const m = new RegExp(`^([+\\-\u2212]?)(\\d{1,3}(?:${t}\\d{3}){1,3}|\\d{1,11})(?:${d}(\\d{1,2}))?(?:\\s?(?:€|EUR))?$`).exec(text);
-  if (!m) return null;
+  const m = new RegExp(`^([+\\-\u2212]?)\\s?(\\d{1,3}(?:${t}\\d{3}){1,3}|\\d{1,11})(?:${d}(\\d{1,2}))?\\s?([+\\-\u2212]?)(?:\\s?(?:€|EUR))?$`).exec(text);
+  if (!m || (m[1] !== "" && m[4] !== "")) return null;
+  const vorzeichen = `${m[1]}${m[4]}`;
   const cent = Number(`${(m[2] ?? "").replace(/\D/g, "")}${(m[3] ?? "").padEnd(2, "0")}`);
-  return m[1] !== "" && m[1] !== "+" && cent !== 0 ? -cent : cent;
+  return vorzeichen !== "" && vorzeichen !== "+" && cent !== 0 ? -cent : cent;
 }
 
 interface MitSaldo extends Umsatzangabe {
@@ -105,14 +106,20 @@ function ausSalden(umsaetze: readonly MitSaldo[], melde: (text: string) => Steue
     }
     return { anfang, ende: stand };
   };
-  const auf = kette(umsaetze);
-  const ab = kette([...umsaetze].reverse());
-  if (!auf && !ab) throw melde("Die Kontostände passen nicht zu den Beträgen. Es fehlt ein Umsatz, oder Vorzeichen oder Spalten stimmen nicht.");
-  if (auf && ab && (auf.anfang !== ab.anfang || auf.ende !== ab.ende)) {
-    const [t1, t2] = [umsaetze[0]?.buchungstag ?? "", umsaetze.at(-1)?.buchungstag ?? ""];
-    return t1 === t2 ? null : t1 < t2 ? auf : ab;
+  // Manche Banken schreiben die Tage absteigend, die Umsätze eines Tages aber aufsteigend, oder umgekehrt.
+  const tage: MitSaldo[][] = [];
+  for (const u of umsaetze) {
+    if (tage.at(-1)?.[0]?.buchungstag === u.buchungstag) tage.at(-1)?.push(u);
+    else tage.push([u]);
   }
-  return auf ?? ab;
+  const absteigend = [...tage].reverse().flat();
+  const wege = [umsaetze, [...umsaetze].reverse(), absteigend, [...absteigend].reverse()]
+    .flatMap((liste) => { const k = kette(liste); return k ? [{ ...k, zeitlich: (liste[0]?.buchungstag ?? "") < (liste.at(-1)?.buchungstag ?? "") }] : []; });
+  if (wege.length === 0) throw melde("Die Kontostände passen nicht zu den Beträgen. Es fehlt ein Umsatz, die Reihenfolge ist durcheinander, oder Vorzeichen oder Spalten stimmen nicht.");
+  const zeitlich = wege.filter((w) => w.zeitlich);
+  const [erster, ...weitere] = zeitlich.length > 0 ? zeitlich : wege;
+  if (!erster || weitere.some((w) => w.anfang !== erster.anfang || w.ende !== erster.ende)) return null;
+  return { anfang: erster.anfang, ende: erster.ende };
 }
 
 export function leseCsv(bytes: Uint8Array, a: CsvAngaben, quelle: string): Kontoauszug {
@@ -122,7 +129,12 @@ export function leseCsv(bytes: Uint8Array, a: CsvAngaben, quelle: string): Konto
   if (zeilenweise.length < a.kopfzeile) throw melde(`Die Datei hat keine Zeile ${a.kopfzeile} mit Spaltennamen.`);
   const [kopf, ...rest] = zerlege(zeilenweise.slice(a.kopfzeile - 1).join("\n"), a.trennzeichen, a.kopfzeile, inZeile);
   const namen = kopf?.felder ?? [];
-  const daten = rest.filter((z) => z.felder.some((f) => f !== ""));
+  const gefuellt = rest.filter((z) => z.felder.some((f) => f !== ""));
+  const daten = gefuellt.slice(0, Math.max(0, gefuellt.length - a.schlusszeilen));
+  const tagspalte = namen.indexOf(a.spalten.buchungstag);
+  for (const z of gefuellt.slice(daten.length)) {
+    if (leseTag(z.felder[tagspalte] ?? "", a.datum) !== null) throw inZeile(z.nummer, "Laut „schlusszeilen“ ist das kein Umsatz, die Zeile beginnt aber wie einer. Bitte die Zahl prüfen.");
+  }
 
   const s = a.spalten;
   const genannt = [s.buchungstag, s.wertstellung, s.betrag, s.sollHaben, s.soll, s.haben, s.waehrung, s.name, ...s.zweck, s.gegenkonto, s.saldo, s.status].filter((n) => n !== null);
@@ -146,6 +158,7 @@ export function leseCsv(bytes: Uint8Array, a: CsvAngaben, quelle: string): Konto
     waehrung: spalte(s.waehrung), name: spalte(s.name), zweck: s.zweck.map(spalte), gegenkonto: spalte(s.gegenkonto), saldo: spalte(s.saldo), status: spalte(s.status),
   };
   let vorgemerkt = 0;
+  let gekuerzt = 0;
   const sollVorzeichen = new Set<boolean>();
   const umsaetze: MitSaldo[] = daten.flatMap(({ nummer, felder }): MitSaldo[] => {
     if (felder.length !== namen.length) throw inZeile(nummer, `${felder.length} statt ${namen.length} Spalten.`);
@@ -178,7 +191,10 @@ export function leseCsv(bytes: Uint8Array, a: CsvAngaben, quelle: string): Konto
       if (richtung !== a.werte.soll && richtung !== a.werte.haben) throw inZeile(nummer, `${zeige(richtung)} ist weder Soll noch Haben.`);
       if (richtung === a.werte.soll) betragCent = 0 - betragCent;
     } else {
-      const [soll, haben] = [feld(nr.soll), feld(nr.haben)];
+      // Manche Banken schreiben 0,00 in die Spalte, die nicht gilt.
+      const leer = (i: number, andere: number): string => (feld(i) !== "" && feld(andere) !== "" && leseCent(feld(i), a.dezimalzeichen) === 0 ? "" : feld(i));
+      const haben = leer(nr.haben, nr.soll);
+      const soll = haben === "" ? feld(nr.soll) : leer(nr.soll, nr.haben);
       if ((soll === "") === (haben === "")) throw inZeile(nummer, "Genau eine der Spalten für Soll und Haben muss gefüllt sein.");
       if (soll === "") {
         betragCent = cent(nr.haben, "Der Betrag");
@@ -190,22 +206,27 @@ export function leseCsv(bytes: Uint8Array, a: CsvAngaben, quelle: string): Konto
         betragCent = 0 - Math.abs(c);
       }
     }
+    const zweck = nr.zweck.map(feld).join(" ");
+    if (zweck.length > HOECHSTENS_ZWECK) gekuerzt++;
     return [{
       buchungstag: tag(nr.tag, "Der Buchungstag"),
       wertstellung: nr.wert < 0 || feld(nr.wert) === "" ? null : tag(nr.wert, "Die Wertstellung"),
       betragCent,
       name: saeubere(feld(nr.name), 300),
-      zweck: saeubere(nr.zweck.map(feld).join(" ")),
+      zweck: saeubere(zweck),
       gegenkonto: saeubere(feld(nr.gegenkonto), 40).replaceAll(" ", "").toUpperCase() || null,
       storno: false,
+      rueckgabe: false,
       saldo: nr.saldo < 0 ? null : cent(nr.saldo, "Der Kontostand"),
     }];
   });
 
   const hinweise = vorgemerkt > 0 ? [`${quelle}: ${vorgemerkt} ${vorgemerkt === 1 ? "vorgemerkter Umsatz zählt" : "vorgemerkte Umsätze zählen"} nicht.`] : [];
+  hinweise.push(...zuLang(quelle, gekuerzt));
+  if (a.schlusszeilen > 0) hinweise.push(`${quelle}: ${a.schlusszeilen === 1 ? "Die letzte Zeile zählt" : `Die letzten ${a.schlusszeilen} Zeilen zählen`} laut „schlusszeilen“ nicht als Umsatz.`);
   if (umsaetze.length > 1 && a.vorzeichen === "im-betrag" && umsaetze.every((u) => u.betragCent >= 0)) hinweise.push(`${quelle}: Alle Umsätze sind Eingänge. Stimmt das, oder steht die Richtung in einer anderen Spalte?`);
   const tage = umsaetze.map((u) => u.buchungstag).sort();
-  const angabe = a.auszuege.filter((x) => x.datei === quelle);
+  const angabe = a.auszuege.filter((x) => saeubere(x.datei, 80) === quelle);
   if (angabe.length > 1) throw melde("Unter „auszuege“ ist die Datei mehrfach beschrieben.");
   const [eigene] = angabe;
   const von = eigene?.von ?? tage[0];

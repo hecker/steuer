@@ -14,6 +14,8 @@ export interface Element {
 
 const TIEFE = 50;
 const ELEMENTE = 1_000_000;
+/** Kontoauszüge haben höchstens ein paar Attribute je Element. Ohne Grenze stürzt das Muster bei Millionen davon ab. */
+const ATTRIBUTE = 50;
 const ENTITAETEN: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
 const kaputt = (grund: string): SteuernFehler => new SteuernFehler(`Die XML-Datei ist beschädigt oder nicht vollständig: ${grund}`);
@@ -36,7 +38,7 @@ export function leseXml(eingabe: string): Element {
   const wurzel: Element = { name: "", attribute: {}, kinder: [], text: "" };
   const stapel: { element: Element; roh: string }[] = [{ element: wurzel, roh: "" }];
   const oben = (): Element => (stapel.at(-1) as { element: Element }).element;
-  const start = /<([A-Za-z_][\w.:-]*)((?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>/y;
+  const start = new RegExp(`<([A-Za-z_][\\w.:-]*)((?:\\s+[A-Za-z_][\\w.:-]*\\s*=\\s*(?:"[^"<]*"|'[^'<]*')){0,${ATTRIBUTE}})\\s*(\\/?)>`, "y");
   const schluss = /<\/([A-Za-z_][\w.:-]*)\s*>/y;
   let anzahl = 0;
   let pos = 0;

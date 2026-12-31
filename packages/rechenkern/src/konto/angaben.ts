@@ -8,10 +8,10 @@ import {
 
 const TRENNZEICHEN = { ";": ";", ",": ",", tab: "\t" } as const;
 
-function texte(l: Leser, feld: string): string[] {
+function texte(l: Leser, feld: string, leerErlaubt = false): string[] {
   if (!l.hat(feld)) return [];
   const roh = l.roh(feld);
-  if (Array.isArray(roh) && roh.every((t): t is string => typeof t === "string" && t.trim() !== "")) return roh.map((t) => t.trim());
+  if (Array.isArray(roh) && roh.every((t): t is string => typeof t === "string" && (leerErlaubt || t.trim() !== ""))) return roh.map((t) => t.trim());
   l.melde(`„${feld}“ muss eine Liste von Texten sein.`);
   return [];
 }
@@ -68,8 +68,8 @@ function leseCsvAngaben(l: Leser): CsvAngaben {
   const werte = {
     soll: mitZeichen ? w.text("soll") : "",
     haben: mitZeichen ? w.text("haben") : "",
-    gebucht: spalten.status === null ? [] : texte(w, "gebucht"),
-    vorgemerkt: spalten.status === null ? [] : texte(w, "vorgemerkt"),
+    gebucht: spalten.status === null ? [] : texte(w, "gebucht", true),
+    vorgemerkt: spalten.status === null ? [] : texte(w, "vorgemerkt", true),
   };
   if (mitZeichen && werte.soll === werte.haben) w.melde("„soll“ und „haben“ müssen verschieden sein.");
   if (spalten.status !== null && werte.gebucht.length === 0) w.melde("Zur Spalte „status“ gehört „gebucht“: die Werte, die gebuchte Umsätze kennzeichnen.");
@@ -88,6 +88,7 @@ function leseCsvAngaben(l: Leser): CsvAngaben {
     dezimalzeichen: l.auswahl("dezimalzeichen", [",", "."]),
     vorzeichen, spalten, werte,
     ignorieren: texte(l, "ignorieren"),
+    schlusszeilen: l.hat("schlusszeilen") ? l.ganzeZahl("schlusszeilen", 0, 20) : 0,
     auszuege: objekte(l, "auszuege").map((a) => {
       const e = { datei: a.text("datei"), von: a.tag("von"), bis: a.tag("bis"), anfang: stand(a, "anfang"), ende: stand(a, "ende") };
       if (e.von > e.bis) a.melde("„von“ liegt nach „bis“.");
@@ -105,8 +106,10 @@ function leseBestaetigung(l: Leser): Bestaetigung | null {
   const buchungen = texte(l, "buchungen");
   l.textOderNull("notiz");
   const erklaert = l.hat("erklaerung");
+  if (l.hat("datumGeprueft") && (erklaert || umsaetze.length === 0 || buchungen.length === 0)) l.melde("„datumGeprueft“ gibt es nur zusammen mit „umsaetze“ und „buchungen“.");
+  const datumGeprueft = l.jaNein("datumGeprueft", false);
   let ergebnis: Bestaetigung | null = null;
-  if (!erklaert && umsaetze.length > 0 && buchungen.length > 0) ergebnis = { umsaetze, buchungen, erklaerung: null };
+  if (!erklaert && umsaetze.length > 0 && buchungen.length > 0) ergebnis = { umsaetze, buchungen, erklaerung: null, datumGeprueft };
   else if (erklaert && umsaetze.length > 0 && buchungen.length === 0) ergebnis = { umsaetze, buchungen: [], erklaerung: l.auswahl("erklaerung", ERKLAERUNGEN_UMSATZ) };
   else if (erklaert && umsaetze.length === 0 && buchungen.length > 0) ergebnis = { umsaetze: [], buchungen, erklaerung: l.auswahl("erklaerung", ERKLAERUNGEN_BUCHUNG) };
   else l.melde("Entweder „umsaetze“ und „buchungen“ angeben, oder nur eines davon mit „erklaerung“.");
