@@ -315,6 +315,9 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
     const passend = freiGenannt(u).filter((z) => z.betragCent === u.betragCent);
     return passend.length === 1 ? [{ u, z: passend[0] as Zahlung }] : [];
   }), (p) => p.z.id);
+  /** Bei Ausgaben ist die Nummer im Beleg oft deine eigene. Gleicht sie der des Lieferanten, kann das Zufall sein. */
+  const nurImBeleg = (us: readonly Umsatz[], zs: readonly Zahlung[]): string => (us.some((u) => zs.some((z) => genannt.get(u.id)?.includes(z) && !sicherGenannt.get(u.id)?.includes(z)))
+    ? " Die Nummer steht in den Buchungen aber nur im Beleg oder in der Notiz, nicht im Text. Bitte genau prüfen." : "");
   const einzeln = passende();
   const ohneNummer = nach([...freiZ.values()].filter((z) => z.zahlungsdatum !== null && !einzeln.has(z.id)), (z) => `${z.betragCent}|${z.zahlungsdatum}`);
   for (const [paar, zweites] of einzeln.values()) {
@@ -323,7 +326,7 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
     const tage = abstandVon([u], [z]);
     // Eine Kunden- oder Vertragsnummer steht in vielen Zahlungen. Zu weit weg, oder eine andere Buchung passt auf den Tag: nicht eindeutig.
     if (tage > TAGE_VORSCHLAG || (z.zahlungsdatum !== u.buchungstag && ohneNummer.has(`${u.betragCent}|${u.buchungstag}`))) continue;
-    schlageVor([u], [z], z.zahlungsdatum === null ? "Betrag und Nummer stimmen überein, in der Buchung fehlt aber die Zahlung." : tage === 0 ? "Betrag, Nummer und Tag stimmen überein." : `Betrag und Nummer stimmen überein, der Tag weicht um ${TAGE(tage)} ab.`);
+    schlageVor([u], [z], (z.zahlungsdatum === null ? "Betrag und Nummer stimmen überein, in der Buchung fehlt aber die Zahlung." : tage === 0 ? "Betrag, Nummer und Tag stimmen überein." : `Betrag und Nummer stimmen überein, der Tag weicht um ${TAGE(tage)} ab.`) + nurImBeleg([u], [z]));
   }
   /** Umsätze und Buchungen, die sich über Nummern verbinden */
   const nummernhaufen = (): { us: Umsatz[]; zs: Zahlung[] }[] => {
@@ -357,9 +360,9 @@ export function gleicheKontoAb(b: Buchhaltung, auszuege: readonly Kontoauszug[],
     if (!passt || (us.length > 1 && passt.length > 1) || (us.length === 1 && passt.length === 1)) continue;
     if (abstandVon(us, passt) > TAGE_VORSCHLAG) continue;
     const gemischt = us.some((u) => u.betragCent > 0) && us.some((u) => u.betragCent < 0);
-    schlageVor(us, passt, us.length === 1 ? `Der Umsatz nennt ${passt.length} Buchungen über ihre Nummer, ihre Summe stimmt.`
+    schlageVor(us, passt, (us.length === 1 ? `Der Umsatz nennt ${passt.length} Buchungen über ihre Nummer, ihre Summe stimmt.`
       : gemischt ? `${us.length} Zahlungen und Rückzahlungen nennen dieselbe Nummer und ergeben zusammen den Betrag.`
-      : `${us.length} Teilzahlungen nennen dieselbe Nummer und ergeben zusammen den Betrag.`);
+      : `${us.length} Teilzahlungen nennen dieselbe Nummer und ergeben zusammen den Betrag.`) + nurImBeleg(us, passt));
   }
 
   // 4. Gleicher Betrag: erst am selben Tag, dann mit wenigen Tagen Abstand
