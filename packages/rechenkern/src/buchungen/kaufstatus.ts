@@ -12,6 +12,16 @@ export const vorausbezahlt = (b: Ausgabe | Anlage): boolean =>
 /** Der Stand beim Kauf zählt am Tag der Lieferung, bei Vorauszahlung am Tag der Zahlung (UStAE 15.1 Abs. 5 und 6, 15.3 Abs. 2). */
 export const kauftag = (b: Ausgabe | Anlage): Tag => (b.zahlungsdatum !== null && vorausbezahlt(b) ? b.zahlungsdatum : b.leistungsdatum);
 
+/**
+ * Inlandskauf mit Vorauszahlung: der Tag, an dem Vorsteuer daraus frühestens abziehbar war. Vor der Leistung braucht es Zahlung und
+ * Rechnung (UStAE 15.3 Abs. 1). Fehlt bis dahin die Rechnung, entscheidet die Leistung, egal wann die Rechnung kommt (UStAE 15.1 Abs. 5 und 6).
+ */
+export function abzugstag(b: Ausgabe | Anlage): Tag | null {
+  if (b.zahlungsdatum === null || !vorausbezahlt(b) || !b.steuerfall.startsWith("inland")) return null;
+  if (b.rechnungsdatum >= b.leistungsdatum) return b.leistungsdatum;
+  return b.rechnungsdatum > b.zahlungsdatum ? b.rechnungsdatum : b.zahlungsdatum;
+}
+
 /** War die Firma an diesem Tag Kleinunternehmer? null: nicht bekannt. Vor dem letzten Wechsel ist nur das Jahr bis dahin sicher. */
 export function kleinAm(firma: Firma, datum: Tag, jahr: number): boolean | null {
   const seit = firma.umsatzsteuerSeit;
@@ -22,10 +32,10 @@ export function kleinAm(firma: Firma, datum: Tag, jahr: number): boolean | null 
 /** Ist aus diesem Kauf wie bei einem Kleinunternehmer keine Vorsteuer abziehbar? null: nicht bekannt */
 function gekauftAlsKlein(firma: Firma, b: Ausgabe | Anlage, jahr: number): boolean | null {
   if (b.korrektur) return b.kaufAlsKleinunternehmer ?? (firma.umsatzsteuerSeit === "immer" ? istKlein(firma) : null);
-  const beimKauf = b.kaufAlsKleinunternehmer ?? kleinAm(firma, kauftag(b), jahr);
-  // Bezahlt vor dem Wechsel zum Kleinunternehmer, geliefert und berechnet erst danach: Aus der Zahlung allein ist nichts abziehbar (§ 15 Abs. 1 Satz 1 Nr. 1 Satz 3 UStG).
-  if (vorausbezahlt(b) && b.steuerfall.startsWith("inland") && kleinAm(firma, b.leistungsdatum, jahr) && kleinAm(firma, b.rechnungsdatum, jahr)) return true;
-  return beimKauf;
+  // Aus der Zahlung allein ist nichts abziehbar (§ 15 Abs. 1 Satz 1 Nr. 1 Satz 3 UStG).
+  const tagDesAbzugs = abzugstag(b);
+  if (tagDesAbzugs !== null && kleinAm(firma, tagDesAbzugs, jahr)) return true;
+  return b.kaufAlsKleinunternehmer ?? kleinAm(firma, kauftag(b), jahr);
 }
 
 /** Trägt aus „umsatzsteuerSeit“ den Stand früherer Tage nach. Was die Angaben nicht hergeben, bleibt null. */
