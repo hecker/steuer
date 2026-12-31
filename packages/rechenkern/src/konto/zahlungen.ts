@@ -49,13 +49,22 @@ function istZeitangabe(gruppen: readonly string[]): boolean {
   }
 }
 
+const KURZ_NACH_KUERZEL = new RegExp(`(?<![\\p{L}\\d])((?:${[...RECHNUNGSKUERZEL].join("|")})[-_. ]{0,2}20\\d\\d)(?:\\s?[-_/.]\\s?|\\s)(\\d{1,2})(?!\\d|[.,]\\d)`, "giu");
+
+/** „RE 2026 099“, „2026.099“ und „2026 – 099“ werden zu „2026-099“. Beträge wie „2026 312,00“ bleiben getrennt, volle Tage fallen weg. */
+const einheitlich = (text: string): string => text
+  .replace(/[\u2010-\u2015\u2212]/g, "-")
+  .replace(/(?<!\d)\d{1,2}\.\d{1,2}\.\d{4}(?!\d)/g, " | ")
+  .replace(/(?<!\d[/.-]?)(20\d\d)(?:\s?[-_/.]\s?|\s)(\d{3,5})(?!\d|[.,]\d)/g, "$1-$2")
+  .replace(KURZ_NACH_KUERZEL, "$1-$2");
+
 /**
  * Sucht Rechnungsnummern wie „RE-2026-014“ oder „2026/117“, klein und ohne Trennzeichen.
  * Jahre, Monate und Tage sind keine Nummern, außer nach einem Kürzel: „04/2026“ nein, „RE-04/2026“ ja.
  * Im Zweifel lieber keine: Die Nummer entscheidet nur zusammen mit dem Betrag.
  */
 export function rechnungsnummern(texte: readonly (string | null)[]): string[] {
-  const funde = texte.flatMap((t) => [...(t ?? "").matchAll(/(?<![\p{L}\d])(?:(\p{L}{1,4})([-_ ]?))?(\d+(?:[-_/]\d+)*)(?![\p{L}\d])/gu)]);
+  const funde = texte.flatMap((t) => [...einheitlich(t ?? "").matchAll(/(?<![\p{L}\d])(?:(\p{L}{1,4})([-_ ]?))?(\d+(?:[-_/]\d+)*)(?![\p{L}\d])/gu)]);
   return [...new Set(funde.flatMap(([, wort = "", trenner = "", zahl = ""]) => {
     const davor = wort.toLowerCase();
     const gruppen = zahl.split(/[-_/]/);

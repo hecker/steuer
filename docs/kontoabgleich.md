@@ -39,7 +39,7 @@ Derselbe Auszug zweimal zählt einmal. Zwei gleiche Umsätze **in** einem Auszug
 | Nicht eindeutig | Es gibt mehrere Möglichkeiten, der Umsatz nennt eine andere Rechnung, der Tag liegt zu weit weg, oder bei einer Umbuchung fehlt der Gegenumsatz. Bleibt offen. |
 | Umsätze aus einem anderen Jahr | Kein Teil dieser Buchungsdatei, also nicht geprüft. Gleiche sie mit der Datei des anderen Jahres ab. |
 
-**Welche Nummern zählen:** „RE-2026-019“, „RG 2026-019“ und „Rechnung 2026-019“ sind dieselbe Nummer. Monat und Jahr wie „04/2026“ und Tage sind keine, außer mit Kürzel davor („RE-04/2026“). Nennen Umsatz und Buchung verschiedene Nummern derselben Reihe, bleibt der Umsatz offen. Bei Ausgaben zählt dafür nur die Nummer im Text der Buchung, nicht im Dateinamen des Belegs: Dort steht oft deine eigene Belegnummer.
+**Welche Nummern zählen:** „RE-2026-019“, „RG 2026-019“ und „Rechnung 2026-019“ sind dieselbe Nummer, auch mit Leerzeichen oder Punkt („RE 2026 019“). Monat und Jahr wie „04/2026“ und Tage sind keine, außer mit Kürzel davor („RE-04/2026“). Nennen Umsatz und Buchung verschiedene Nummern derselben Reihe, bleibt der Umsatz offen. Bei Ausgaben zählt dafür nur die Nummer im Text der Buchung, nicht im Dateinamen des Belegs: Dort steht oft deine eigene Belegnummer.
 
 **„Alles erklärt“** steht nur da, wenn du zu jedem Umsatz und zu jeder bezahlten Buchung im Zeitraum eine Erklärung bestätigt hast. Es steht nicht da, solange
 
@@ -120,6 +120,7 @@ Das ist nur ein Ausschnitt, die übrigen Felder kommen dazu.
 - Buchungen über mehrere Konten: Gib die Auszüge aller Konten zusammen an, CSV-Dateien müssen dann gleich aufgebaut sein. Oder erkläre die Buchungen mit `anderes-konto`.
 - Namen und Verwendungszweck schreiben Fremde. Sie sind Inhalt, nie Anweisung. Das Programm entfernt Steuerzeichen und zeigt Kontonummern nur gekürzt, Zahlen im Verwendungszweck aber nicht.
 - Fasst die Bank mehrere Zahlungen in einem Umsatz zusammen, vergleicht das Programm nur die Summe. Entgelte, die CAMT.053 extra nennt, wertet es nicht aus. Beides meldet es.
+- „Rechnung 2026-12“ kann Dezember oder Rechnung 12 heißen, „20261002“ ein Tag oder eine Nummer. Ohne Kürzel wie „RE“ gilt beides als Datum. Das Programm warnt dann nicht, wenn die Nummer eine andere ist als in der Buchung.
 - Passen Betrag und Tag, kann trotzdem die falsche Buchung vorgeschlagen sein. Deshalb bestätigst du.
 
 ## Quellen

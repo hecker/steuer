@@ -50,7 +50,7 @@ function baueJahr(welches: 1 | 2, weise: (typeof SCHREIBWEISEN)[number], saat: n
   for (let i = 1; i <= (welches === 1 ? 40 : 60); i++) {
     const [m, t, cent] = [1 + ((i - 1) % 12), 1 + zufall(28), (2 + zufall(30)) * 5_950];
     const nr = `2026-${drei(i)}`;
-    const zweck = [`RE-${nr}`, `Rechnung ${nr}`, `Rg. ${nr} vom ${zwei(t)}.${zwei(m)}.2026`, `RE ${nr} danke`][zufall(4)] as string;
+    const zweck = [`RE-${nr}`, `Rechnung ${nr}`, `Rg. ${nr} vom ${zwei(t)}.${zwei(m)}.2026`, `RE ${nr} danke`, `RE ${nr.replace("-", " ")}`, `Rechnung ${nr.replace("-", " ")}`][zufall(6)] as string;
     j.bewegungen.push({ konto: "A", u: u(tag(m, t), cent, `Kunde ${i % 9}`, zweck), buchungen: [buche(einnahme("regel-19", gebucht(m, t), { brutto: euro(cent), text: `Auftrag, RE-${nr}` }))] });
   }
   for (let m = 1; m <= 12; m++) {
@@ -61,7 +61,7 @@ function baueJahr(welches: 1 | 2, weise: (typeof SCHREIBWEISEN)[number], saat: n
     zahle(m, 12, 2_380, `Software-Abo ${monat(m)}`, "Software Beispiel", `Abo ${zwei(m)}/2026`);
     zahle(m, 20, 1_785, `Bildarchiv ${monat(m)}`, "Bilder Beispiel", `Abo 2026-${zwei(m)}`);
     const kk = buche({ art: "privatentnahme", betrag: "312.00", zahlungsdatum: gebucht(m, 15), text: "Krankenkasse" });
-    j.bewegungen.push({ konto: "A", u: u(tag(m, 15), -31_200, "Krankenkasse Beispiel", `Beitrag ${zwei(m)}.2026`), buchungen: [kk] });
+    j.bewegungen.push({ konto: "A", u: u(tag(m, 15), -31_200, "Krankenkasse Beispiel", [`Beitrag ${zwei(m)}.2026`, `Beitrag 01.${zwei(m)}.2026-28.${zwei(m)}.2026`][m % 2] as string), buchungen: [kk] });
     const privat = buche({ art: "privatentnahme", betrag: "1500.00", zahlungsdatum: gebucht(m, 27), text: "Privatentnahme" });
     j.bewegungen.push({ konto: "A", u: u(tag(m, 27), -150_000, "Privatkonto", "Entnahme"), buchungen: [privat] });
     for (let k = 0; k < 3; k++) zahle(m, 1 + zufall(28), 500 + zufall(11_500), ["Büromaterial", "Fahrkarte", "Fachbuch"][k] as string, "Kartenzahlung", `Karte ${10_000 + zufall(80_000)}`);
@@ -133,14 +133,19 @@ test("Dieselben Jahre mit je einem Fehler: blind bestätigt, aber nie „alles e
           "Betrag anders": (j) => { const b = j.bewegungen[zufall(j.bewegungen.length)] as Bewegung; b.u = { ...b.u, betragCent: b.u.betragCent + 100 + zufall(900) }; },
           "Unbezahlt eingetragen": (j) => { const b = j.buchungen.filter((x) => x["art"] === "einnahme" || x["art"] === "ausgabe"); (b[zufall(b.length)] as Felder)["zahlungsdatum"] = null; },
           "Doppelt gebucht": (j) => { j.buchungen.push({ ...j.buchungen[zufall(j.buchungen.length)], id: "doppelt" }); },
+          "Fremde Rechnung bezahlt": (j) => {
+            const b = j.bewegungen.filter((x) => x.u.name.startsWith("Kunde"));
+            const x = b[zufall(b.length)] as Bewegung;
+            x.u = { ...x.u, name: "Anderer Kunde", zweck: [`RE 2026 ${200 + saat}`, `Rechnung 2026.${200 + saat}`, `RE-2026-${200 + saat}`][zufall(3)] as string };
+          },
           "Umsatz aus 2027": (j) => { const b = j.bewegungen[zufall(j.bewegungen.length)] as Bewegung; j.bewegungen.push({ konto: "A", u: { ...b.u, buchungstag: "2027-01-05", gegenkonto: null }, buchungen: [] }); },
         };
         for (const [name, baue] of Object.entries(fehler)) {
           const j = baueJahr(welches, weise, saat);
           baue(j);
           const k = lauf(j);
-          // Auch offene Gruppen, deren Summe passt, bestätigt dieser Mensch ungelesen.
-          const blind = [...k.vorschlaege, ...k.unklar.filter((g) => g.umsaetze.length > 0 && g.buchungen.length > 0 && g.umsaetzeCent === g.buchungenCent)]
+          // Auch offene Gruppen, deren Summe passt, bestätigt dieser Mensch ungelesen. Bei der fremden Rechnung ist genau diese Warnung das richtige Ergebnis.
+          const blind = [...k.vorschlaege, ...k.unklar.filter((g) => name !== "Fremde Rechnung bezahlt" && g.umsaetze.length > 0 && g.buchungen.length > 0 && g.umsaetzeCent === g.buchungenCent)]
             .map((v) => ("erklaerung" in v ? v : { umsaetze: v.umsaetze, buchungen: v.buchungen, datumGeprueft: true }));
           assert.notEqual(lauf(j, blind).ergebnis, "alles-erklaert", `Jahr ${welches}, ${weise}, Lauf ${saat}: ${name}`);
           laeufe++;

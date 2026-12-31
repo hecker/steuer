@@ -679,3 +679,33 @@ test("Umbuchung ohne Kontonummer: Zeigt kein anderer Auszug den Gegenumsatz, ble
     assert.match(k.hinweise.join(), /Gegenbuchung nicht geprüft/);
   }
 });
+
+test("Fremde Nummer mit Leerzeichen, Punkt oder langem Strich: nicht eindeutig, nie blind „alles erklärt“", () => {
+  const gebucht = [ein("2026-03-05", "500,00", { text: "Kunde A, RE-2026-014" })];
+  const mit = (zweck: string) => allesBestaetigt(gebucht, [auszug([u("2026-03-05", 50_000, zweck)])]);
+  for (const zweck of ["RE 2026 099", "Rechnung 2026 099", "RE-2026.099", "RE–2026–099", "RE 2026 - 099", "RE2026 099", "RE 2026\u00a0099.", "Rg. 2026 / 1099", "RE 2026 99"]) {
+    const k = mit(zweck);
+    assert.equal(k.ergebnis, "offen", zweck);
+    assert.match(k.unklar[0]?.grund ?? "", /andere Nummer/, zweck);
+  }
+  // Die richtige Nummer in denselben Schreibweisen
+  for (const zweck of ["RE 2026 014", "Rechnung 2026 014", "RE-2026.014", "RE–2026–014", "RE 2026 - 014"]) {
+    assert.match(abgleich(gebucht, [u("2026-03-05", 50_000, zweck)]).zuordnungen[0]?.grund ?? "", /Betrag, Nummer und Tag/, zweck);
+  }
+  // Jahr und Betrag, Datum und Zahl, zwei Jahre: keine Nummer
+  assert.deepEqual(rechnungsnummern(["Beitrag 2026 312,00 EUR", "Beitrag 2026 1.190,00", "vom 05.03.2026 099", "03/2026 099", "Beitrag 2026 – 2027", "Miete 2026 12"]), []);
+  for (const zweck of ["Beitrag 2026 500,00 EUR", "vom 05.03.2026 099"]) assert.equal(mit(zweck).ergebnis, "alles-erklaert", zweck);
+});
+
+test("Ein Zeitraum mit vollen Tagen ist keine Rechnungsnummer", () => {
+  for (const zweck of ["Honorar 01.04.2026-30.04.2026", "Honorar 1.4.2026 - 30.4.2026", "01.04.2026–30.04.2026", "2026-04-01 bis 2026-04-30"]) {
+    assert.deepEqual(rechnungsnummern([zweck]), [], zweck);
+    assert.equal(abgleich([ein("2026-05-04", "500,00", { text: "Beratung RE-2026-014" })], [u("2026-05-04", 50_000, zweck)]).zuordnungen.length, 1, zweck);
+  }
+});
+
+test("Nummer nur im Dateinamen des Belegs: Der Vorschlag sagt es dazu", () => {
+  const grund = (rest: Felder) => abgleich([aus("2026-03-03", "500,00", rest)], [u("2026-03-05", -50_000, "RG 2026-042")]).zuordnungen[0]?.grund ?? "";
+  assert.match(grund({ text: "Papier", beleg: "2026-042.pdf" }), /nur im Beleg oder in der Notiz/);
+  assert.doesNotMatch(grund({ text: "Druckerei, RG 2026-042", beleg: "2026-042.pdf" }), /nur im Beleg/);
+});
