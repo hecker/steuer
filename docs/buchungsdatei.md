@@ -79,7 +79,8 @@ Was noch unklar ist, steht nicht in der Buchungsdatei, sondern daneben in `offen
 | `netto`, `steuer` | wie auf der Rechnung. Statt beidem geht auch nur `brutto`. Bei Steuerfällen ohne deutsche Steuer nur `netto`. |
 | `rechnungsdatum`, `leistungsdatum` | bei Leistungen über einen Zeitraum: der letzte Tag |
 | `zahlungsdatum` | Tag auf dem Kontoauszug, oder `null`, wenn noch offen |
-| `korrektur` | `true` bei Gutschrift oder Rückzahlung, dann ist der Betrag negativ. `leistungsdatum` ist der Tag der Änderung. |
+| `korrektur` | `true` bei Gutschrift oder Rückzahlung, dann ist der Betrag negativ. `leistungsdatum` ist der Tag der Änderung, siehe [Nachlässe und Gutschriften](#nachlässe-und-gutschriften). |
+| `rechnungBezahlt` | nur bei `korrektur`: `true`, wenn du Geld zurückzahlst oder zurückbekommst, `false`, wenn die Rechnung noch offen war |
 | `wiederkehrend` | nur bei regelmäßigen Zahlungen (z. B. Miete) vom 22.12. bis 10.01.: `{"gehoertZuJahr": 2025, "faelligkeit": "2026-01-05"}` |
 
 Enthält eine Rechnung 19 % und 7 %, lege je Satz eine Buchung an.
@@ -101,6 +102,21 @@ Beispiel: Rechnung über 1.190,00 €, davon 500,00 € im März und 690,00 € 
 ```
 
 Eine eigene Anzahlungsrechnung ist eine eigene Buchung mit ihrem eigenen `rechnungsdatum`. Anlagegüter (`anlage`) nicht aufteilen, sonst stimmen GWG-Grenze und Abschreibung nicht. Ratenkauf wird dort nicht unterstützt.
+
+### Nachlässe und Gutschriften
+
+Für die Voranmeldung zählt, wann sich der Betrag ändert, nicht das Datum der Gutschrift (§ 17 Abs. 1 Satz 8 UStG):
+
+- **Rechnung noch offen** (`"rechnungBezahlt": false`): der Tag, an dem ihr den Nachlass vereinbart, also `leistungsdatum`. `zahlungsdatum` ist der Tag, an dem der gekürzte Betrag bezahlt wird, wie bei der Rechnung selbst. Dann stimmt auch die EÜR.
+- **Rechnung schon bezahlt** (`"rechnungBezahlt": true`): der Tag, an dem das Geld zurückfließt, also `zahlungsdatum` (Umsatzsteuer-Anwendungserlass Abschnitt 17.1 Abs. 2). Solange es `null` ist, zählt die Gutschrift nicht.
+- **Rechnung zum Teil bezahlt:** Ist der Nachlass höchstens so hoch wie der offene Rest, gilt er als offen. Sonst lege zwei Buchungen an, eine für den offenen Rest und eine für die Rückzahlung.
+- Bei Ist-Versteuerung zählt für deine Einnahmen mit 19 % oder 7 % immer `zahlungsdatum`.
+
+Fehlt die Angabe und hängt der Zeitraum davon ab, fragt das Programm danach.
+
+```json
+{"id": "a07-1", "art": "ausgabe", "kategorie": "edv", "text": "Nachlass auf offene Rechnung", "steuerfall": "inland-19", "netto": "-1000,00", "steuer": "-190,00", "korrektur": true, "rechnungBezahlt": false, "rechnungsdatum": "2026-07-03", "leistungsdatum": "2026-06-25", "zahlungsdatum": "2026-07-10"}
+```
 
 ### Steuerfälle bei Einnahmen
 

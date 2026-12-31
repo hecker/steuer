@@ -54,7 +54,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
     }
     if (b.art === "anlage") hinweise.push(...pruefeAnschaffung(b, jahr));
     if ("korrektur" in b && b.korrektur) {
-      hinweise.push(`${ort}: Korrektur. Das Leistungsdatum muss der Tag der Änderung sein, nicht der Tag der ursprünglichen Leistung.`);
+      hinweise.push(`${ort}: Korrektur. Das Leistungsdatum muss der Tag der Änderung sein, nicht der Tag der ursprünglichen Leistung.${b.rechnungBezahlt ? " Die Rechnung war schon bezahlt, deshalb zählt die Umsatzsteuer erst am Tag der Rückzahlung." : ""}`);
     }
   }
 

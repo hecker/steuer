@@ -117,6 +117,8 @@ interface MitBeleg extends Basis {
   /** null: noch nicht bezahlt */
   zahlungsdatum: Tag | null;
   korrektur: boolean;
+  /** Nur bei `korrektur`: War das Geld schon geflossen, zählt der Tag der Rückzahlung statt der Änderung. null: nicht angegeben, wird bei Bedarf erfragt. */
+  rechnungBezahlt: boolean | null;
   wiederkehrend: Wiederkehrend | null;
 }
 

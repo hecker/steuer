@@ -135,7 +135,7 @@ export function umsatzsteuerfall(h: Holding, v: Kosten): Umsatzsteuerfall {
     const buchungen = teile(v, leistungsdatum).map(({ datum, von, bis }): Ausgabe => ({
       art: "ausgabe", id: `${v.text} (${tagAlsText(v.datum)})`, text: v.text, beleg: null, notiz: null, steuerfall, vorsteuerabzug, leistungsdatum,
       netto: anteil(netto, bis, v.betrag) - anteil(netto, von, v.betrag), steuer: anteil(steuer, bis, v.betrag) - anteil(steuer, von, v.betrag),
-      rechnungsdatum: v.datum, zahlungsdatum: datum, kategorie: "uebrige", empfaenger: null, zahlbetrag: null, korrektur: false, wiederkehrend: null, gemischteNutzung: null,
+      rechnungsdatum: v.datum, zahlungsdatum: datum, kategorie: "uebrige", empfaenger: null, zahlbetrag: null, korrektur: false, rechnungBezahlt: null, wiederkehrend: null, gemischteNutzung: null,
     }));
     return vorgaengeAusBuchungen({ jahr: h.jahr, firma: alsFirma(h), buchungen });
   };
@@ -189,6 +189,10 @@ export function umsatzsteuerHinweise(h: Holding, u: Holdingumsatzsteuer, faelle:
   }
   if (u.status === "vorsteuerabzug") {
     hinweise.push("Vorsteuer gibt es nur für Kosten, die zu steuerpflichtigen Leistungen gehören, nicht für das Halten oder Verkaufen von Beteiligungen und nicht für Darlehen (§ 15 Abs. 2 UStG). Steuerfreie Zinsen gehören in die Voranmeldung, sind hier aber nicht enthalten.");
+  }
+  const erstattungen = h.vorgaenge.filter((v) => v.art === "kostenerstattung");
+  if (erstattungen.length > 0 && (u.status === "vorsteuerabzug" || faelle.some((f) => f.steuer !== 0))) {
+    hinweise.push(`Bitte klären: ${erstattungen.map((v) => `„${v.text}“`).join(", ")}. Gehört die Erstattung zu einer Rechnung mit Vorsteuer oder § 13b-Steuer, sinkt auch diese Steuer, in der Voranmeldung für den Tag der Rückzahlung (§ 17 Abs. 1 UStG). Das rechnet das Programm nicht.`);
   }
   const frueher = faelle.flatMap((f) => f.vorgaenge.filter((v) => STEUER.includes(v.kennzahl) && v.datum !== null && jahrVon(v.datum) < h.jahr));
   for (const v of frueher) {

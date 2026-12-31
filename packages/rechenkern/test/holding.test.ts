@@ -630,6 +630,9 @@ test("§ 13b: Abgrenzung mit Steuer, offene Rechnung, Leistung im Vorjahr, Ersta
   const falsch = auslandskosten({ betrag: "121,00" }, { rechnungssteuer: "auslaendisch", steuerbetrag: "21,00" });
   const erstattet = rechne(mitUst({}, [falsch, { art: "kostenerstattung", datum: "2026-06-01", text: "Steuer zurück", kategorie: "software", betrag: "21,00" }], "99900,00"));
   assert.equal(saldo(erstattet, "4110"), 11900);
+  // Ob die Erstattung auch die § 13b-Steuer senkt, rechnet das Programm nicht, es fragt aber.
+  assert.match(erstattet.hinweise.join(), /Bitte klären: „Steuer zurück“[\s\S]*§ 13b-Steuer, sinkt auch diese Steuer/);
+  assert.doesNotMatch(rechne(mitUst({}, [falsch], "99879,00")).hinweise.join(), /sinkt auch diese Steuer/);
 });
 
 test("Umsatzsteuer zahlen: laufendes Jahr und Vorjahr", () => {

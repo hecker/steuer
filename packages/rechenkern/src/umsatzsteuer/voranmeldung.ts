@@ -1,6 +1,6 @@
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
-import { tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -109,7 +109,13 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
   }
 
   const hinweise: string[] = [];
-  const imZeitraum = vorgaenge.filter((v) => v.datum !== null && v.datum >= zeitraum.von && v.datum <= zeitraum.bis);
+  const liegtDrin = (t: Tag | null): boolean => t !== null && t >= zeitraum.von && t <= zeitraum.bis;
+  const imZeitraum = vorgaenge.filter((v) => liegtDrin(v.datum));
+  const unklar = vorgaenge.filter((v) => v.oder !== undefined && liegtDrin(v.datum) !== liegtDrin(v.oder));
+  // Kleinunternehmer melden nur § 13b-Steuer. Ohne sie ist die Antwort egal.
+  if (unklar.length > 0 && (firma.umsatzsteuer !== "kleinunternehmer" || [...imZeitraum, ...unklar].some((v) => EIGENE_STEUERFELDER.includes(v.kennzahl)))) {
+    throw new SteuernFehler(`War die Rechnung schon bezahlt, als sich der Betrag geändert hat? Davon hängt ab, ob diese Gutschriften in ${zeitraum.bezeichnung} zählen: ${[...new Set(unklar.map((v) => `„${v.id}“`))].join(", ")}. Trag dort „rechnungBezahlt“ ein. false: Es zählt der Tag der Änderung („leistungsdatum“). true: Es zählt der Tag, an dem das Geld zurückfließt („zahlungsdatum“).`);
+  }
   const positionen: Position[] = [];
   const vorhanden = (kz: string): boolean => imZeitraum.some((v) => v.kennzahl === kz);
   const position = (kennzahl: string, betragCent: Cent, steuerCent: Cent | null, eingabe: string): void => {
@@ -158,8 +164,9 @@ export function ausVorgaengen(firma: Firma, zeitraum: Zeitraum, vorgaenge: reado
   position("83", vorauszahlungCent, null, alsEingabe(vorauszahlungCent));
   positionen.sort((a, b) => a.zeile - b.zeile || Number(a.kennzahl) - Number(b.kennzahl));
 
-  const offen = [...new Set(vorgaenge.filter((v) => v.datum === null).map((v) => v.id))];
-  if (offen.length > 0) hinweise.push(`Ist-Versteuerung: noch nicht bezahlt und deshalb nicht enthalten: ${offen.join(", ")}.`);
+  const offen = (gutschrift: boolean): string => [...new Set(vorgaenge.filter((v) => v.datum === null && v.betrag < 0 === gutschrift).map((v) => v.id))].join(", ");
+  if (offen(false)) hinweise.push(`Ist-Versteuerung: noch nicht bezahlt und deshalb nicht enthalten: ${offen(false)}.`);
+  if (offen(true)) hinweise.push(`Gutschriften, noch nicht zurückgezahlt oder verrechnet und deshalb nicht enthalten: ${offen(true)}.`);
   if (vorhanden("21") || vorhanden("41")) {
     hinweise.push("Für Umsätze in Kennzahl 21 und 41 ist zusätzlich eine Zusammenfassende Meldung an das Bundeszentralamt für Steuern nötig. Sie wird nicht unterstützt.");
   }
