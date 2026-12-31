@@ -52,8 +52,6 @@ import Paar from './Paar.astro'
 <script>
   const kopf = document.querySelector<HTMLElement>('.auftakt')!
   const allein = kopf.querySelector<HTMLElement>('.allein')!, tresen = kopf.querySelector<HTMLElement>('.tresen')!
-  // Wer unten über eine Aufgabe fährt, sieht oben ihre Rechnung.
-  const zeilen = [...document.querySelectorAll<HTMLElement>('main > section:first-of-type .paare > div')]
   const fertig = new Set<HTMLElement>()
 
   const beleben = async () => {
@@ -62,7 +60,7 @@ import Paar from './Paar.astro'
     fertig.add(figur)
     const [paar, feld] = await Promise.all([import('../../lib/kopf/paar'), figur === tresen && import('../../lib/kopf/feld')])
     if (feld) feld.beleben(tresen)
-    paar.beleben(figur, feld ? feld.MITTE : paar.ALLEIN, zeilen)
+    paar.beleben(figur, feld ? feld.MITTE : paar.ALLEIN)
   }
   beleben()
   // nach dem Drehen des Tablets kann die andere Figur zu sehen sein

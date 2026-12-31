@@ -8,6 +8,7 @@ pnpm install
 pnpm dev      # Entwicklung
 pnpm check    # Typprüfung
 pnpm build    # Ausgabe in dist/
+pnpm test     # Kopfbereich in Chromium, WebKit und Firefox, braucht dist/ und einmal: pnpm playwright install
 ```
 
 - **GitHub-Links:** `githubSichtbar` in `src/config.ts` blendet alle Verweise auf den Quellcode ein oder aus.
@@ -15,4 +16,4 @@ pnpm build    # Ausgabe in dist/
 - **Ratgeber:** je eine Datei in `src/content/ratgeber/`, Felder in `src/content.config.ts`. Nach einer inhaltlichen Änderung `geaendert` setzen, `geprueft` nur nach erneutem Lesen aller Quellen. Beispielzahlen mit dem Rechenkern nachrechnen.
 - **Suche und KI:** `src/lib/seiten.ts` enthält Titel, Beschreibungen und Änderungsdaten der festen Seiten. Daraus und aus den Ratgebern entstehen beim Bauen `sitemap.xml`, `llms.txt`, die strukturierten Daten und die Vorschaubilder (`src/pages/vorschau/`). Strukturierte Daten nur für Angaben, die auch sichtbar auf der Seite stehen.
 - **Hosting:** Cloudflare Workers mit statischen Dateien (`wrangler.jsonc`), nur von Hand nach `pnpm build`. `pnpm wrangler deploy` stellt die Seite unter steuern.dev live, eine Vorschau geht nur mit `pnpm wrangler deploy --env vorschau --name <name>`. Das Cloudflare-Konto steht nicht im Repo: Vor dem Deploy die Umgebungsvariable `CLOUDFLARE_ACCOUNT_ID` setzen, die ID zeigt `pnpm wrangler whoami`. Auf `workers.dev` sendet `public/_headers` immer `noindex`. Die `Content-Security-Policy` dort lässt nur eigene Dateien zu.
-- **Figur:** der Bierdeckel mit Krug in `src/lib/bierdeckel.ts`, gezeichnet mit dem Kern von [Hairline](https://github.com/lucasmarkes/hairline) (MIT), siehe `src/hairline/`.
+- **Figur:** Glas, Deckel und Tresen in `src/lib/kopf/`. Der Deckel dreht sich nur bei Klick, Tipp, Enter oder Leertaste, `test/deckel.test.ts` zählt die Drehungen. `LANG_FAELLE=1 pnpm test` prüft die langen Fälle, zum Beispiel 60 Sekunden Ruhe. Gezeichnet mit dem Kern von [Hairline](https://github.com/lucasmarkes/hairline) (MIT), siehe `src/hairline/`.
