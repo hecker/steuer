@@ -2,10 +2,17 @@ name: Prüfung
 # Läuft auch für fremde Forks. Deshalb nur Leserechte, keine Geheimnisse und nie pull_request_target.
 on:
   pull_request:
+    # „edited“, damit die Prüfung neu läuft, wenn jemand das Kästchen zur CLA ankreuzt.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: pruefung-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+# Die Regel für main verlangt die Namen „rechenkern“ und „keine-echten-daten“. Beide Jobs müssen immer laufen:
+# Ein übersprungener Job gilt bei GitHub als bestanden.
 jobs:
   rechenkern:
     runs-on: ubuntu-latest
@@ -33,3 +40,25 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/daten.ts
+      - name: Zustimmung zur CLA
+        if: ${{ !cancelled() }}
+        run: node scripts/cla.ts
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@22
+          working-directory: web
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
