@@ -4,19 +4,11 @@ import Bierdeckel from '../components/Bierdeckel.astro'
 import Daten from '../components/Daten.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
-import { autor, feste, website } from '../lib/seiten'
-
-// Erst mit öffentlichem Repo steht der Quellcode auch sichtbar auf der Seite.
-const quellcode = {
-  '@type': 'SoftwareSourceCode',
-  name: config.name,
-  codeRepository: config.githubUrl,
-  author: autor,
-}
+import { feste, website } from '../lib/seiten'
 ---
 
 <Seite titel={feste.start.titel} beschreibung={feste.start.beschreibung}>
-  <Daten slot="head" graph={[website, ...(config.githubSichtbar ? [quellcode] : [])]} />
+  <Daten slot="head" graph={[website]} />
 
   <div class="auftakt">
     <div>
@@ -24,11 +16,6 @@ const quellcode = {
       <p>
         Für Selbstständige und kleine Firmen: Eine KI liest deine Belege, feste Regeln rechnen, und du gibst die Zahlen in
         ELSTER ab.
-      </p>
-      {config.githubSichtbar && <p class="leise">Der Quellcode steht offen auf GitHub. Schau rein und mach mit.</p>}
-      <p class="wege">
-        {config.githubSichtbar && <a class="verweis" href={config.githubUrl}>Auf GitHub ansehen</a>}
-        <a class:list={{ verweis: !config.githubSichtbar }} href="/fristen">Fristen 2027</a>
       </p>
     </div>
     <Bierdeckel />
@@ -38,11 +25,11 @@ const quellcode = {
     <dl class="paare">
       <div>
         <dt>Voranmeldung</dt>
-        <dd>Umsatzsteuer für Selbstständige, UG und GmbH, auch bei Rechnungen aus dem Ausland</dd>
+        <dd>Umsatzsteuer für Selbstständige, UG und GmbH</dd>
       </div>
       <div>
         <dt>EÜR</dt>
-        <dd>Gewinn für Selbstständige, jede Zahl mit ihrer Zeile im Formular</dd>
+        <dd>Gewinn für Selbstständige</dd>
       </div>
       <div>
         <dt>Kleine Holding</dt>
@@ -57,19 +44,17 @@ const quellcode = {
   <Abschnitt titel="So läuft es">
     <dl class="paare">
       <div>
-        <dt>KI-Agent wählen</dt>
+        <dt>Einrichten</dt>
         <dd>
-          Das ist ein KI-Programm, das mit den Dateien auf deinem Rechner arbeitet. Voranmeldung und EÜR sind mit Claude
-          Code, Grok und Antigravity getestet, die Holding nur mit Claude Code. Es sollte auch mit anderen gehen.
+          Du brauchst einen KI-Agenten, der Dateien auf deinem Rechner lesen darf. Getestet sind Claude Code, Grok und
+          Antigravity, für die Holding nur Claude Code.{config.githubSichtbar && ' Die Anleitung steht auf GitHub.'}
         </dd>
       </div>
       <div>
         <dt>Belege geben</dt>
-        <dd>Du legst Rechnungen und Kontoauszüge in einen Ordner. Dein KI-Agent liest sie.</dd>
-      </div>
-      <div>
-        <dt>Fragen klären</dt>
-        <dd>Ist etwas unklar, fragt er nach.</dd>
+        <dd>
+          Du legst Rechnungen und Kontoauszüge in einen Ordner. Der KI-Agent liest sie und fragt nach, wenn etwas unklar ist.
+        </dd>
       </div>
       <div>
         <dt>Rechnen lassen</dt>
@@ -88,7 +73,7 @@ const quellcode = {
         <dt>Deine Daten</dt>
         <dd>
           Was dein KI-Agent liest, geht an dessen Anbieter, zum Beispiel Anthropic, xAI oder Google. Die Server können in
-          den USA stehen. Was dort mit deinen Daten passiert, steht in den Datenschutzhinweisen des Anbieters.
+          den USA stehen.
         </dd>
       </div>
       <div>
@@ -110,8 +95,8 @@ const quellcode = {
           <div>
             <dt>Lizenz</dt>
             <dd>
-              Du darfst das Werkzeug für dich und deine Firma nutzen und ändern, aber kein Konkurrenzprodukt daraus machen.
-              Es gilt die <a href={`${config.githubUrl}/blob/main/LICENSE.md`}>Lizenz PolyForm Shield</a>.
+              Du darfst das Werkzeug für dich und deine Firma nutzen und ändern, aber kein Konkurrenzprodukt daraus machen
+              (<a href={`${config.githubUrl}/blob/main/LICENSE.md`}>PolyForm Shield</a>).
             </dd>
           </div>
         )
