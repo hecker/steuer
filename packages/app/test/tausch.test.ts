@@ -73,3 +73,11 @@ test("Anteilstausch: Verkauf und fehlender Nachweis stehen einmal zusammen da", 
   const { text } = await (await starte(t, ordner(inhalt), "2027-06-01")).seite("/");
   assert.match(text.replace(/<[^>]+>/g, ""), /Einbringungsgewinn II: 175\.000,00 €[\s\S]*Alles bisher Passierte zusammen: Einbringungsgewinn II 700\.000,00 €, davon steuerpflichtig 420\.000,00 €/);
 });
+
+test("Anteilstausch: Die Summe sagt, dass verkaufte Bezugsrechte fehlen", async (t) => {
+  // Je ein Zehntel von 700.000 € im ersten Jahr: zweimal 70.000 €. Die Bezugsrechte rechnet das Programm nicht.
+  const verkauf = (am: string) => ({ art: "verkauf-gesellschaft", am, nennbetrag: "1750,00" });
+  const inhalt = mit({}, { schritte: [{ art: "kapitalerhoehung", am: "2026-09-01", neueZahlenVollenWert: "ja", holdingVerkauftRechteOderAnteile: "ja" }, verkauf("2026-10-01"), verkauf("2026-11-01")] });
+  const { text } = await (await starte(t, ordner(inhalt), "2026-12-31")).seite("/");
+  assert.match(text.replace(/<[^>]+>/g, ""), /Alles bisher Passierte zusammen: Einbringungsgewinn II 140\.000,00 €, davon steuerpflichtig 84\.000,00 €\. Unklare Schritte und verkaufte Bezugsrechte sind nicht enthalten\./);
+});
