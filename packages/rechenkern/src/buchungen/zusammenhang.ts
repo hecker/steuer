@@ -45,6 +45,18 @@ function pruefeAnschaffung(b: Anlage, jahr: number): string[] {
   return hinweise;
 }
 
+/** Negative Teile ohne Rest: Nur mit denselben Tagen zählen beide sicher im selben Zeitraum. */
+function pruefeNegativeTeile(buchungen: readonly Buchung[], fehler: string[]): void {
+  const tage = (b: Ausgabe | Anlage): string => [b.rechnungsdatum, b.leistungsdatum, b.zahlungsdatum].join();
+  const eingaenge = buchungen.filter((b) => b.art === "ausgabe" || b.art === "anlage");
+  const rest = new Set(eingaenge.filter((b) => b.netto > 0).map(tage));
+  for (const b of eingaenge) {
+    if (b.art === "ausgabe" && b.negativerTeil && !rest.has(tage(b))) {
+      fehler.push(`Buchung „${b.id}“: Zu welcher Rechnung gehört dieser negative Teil? Keine Ausgabe hat dieselben Tage. „rechnungsdatum“, „leistungsdatum“ und „zahlungsdatum“ müssen wie beim Rest der Rechnung sein. Ist es eine Gutschrift zu einer früheren Rechnung, gehört "korrektur": true in die Buchung.`);
+    }
+  }
+}
+
 /** Prüft Regeln, die mehrere Angaben zugleich betreffen. Bricht bei Fehlern ab. `klaeren` steht auch in den Hinweisen. */
 export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string[]; klaeren: string[] } {
   const { jahr, firma, buchungen } = buchhaltung;
@@ -82,6 +94,7 @@ export function pruefeZusammenhang(buchhaltung: Buchhaltung): { hinweise: string
     }
   }
   pruefeVorauszahlungen(firma, buchungen, jahr, fehler, hinweise);
+  pruefeNegativeTeile(buchungen, fehler);
   pruefeGeschenke({ jahr, firma, buchungen }, fehler);
   pruefeGemischt({ jahr, firma, buchungen }, fehler, hinweise);
 

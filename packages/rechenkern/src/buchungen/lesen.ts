@@ -218,7 +218,7 @@ function leseZmAngaben(l: Leser, jahr: number, gruendung: Tag | null): ZmAngaben
 }
 
 /** Liest netto/steuer/brutto. Steht nur der Bruttobetrag auf dem Beleg, wird die Steuer herausgerechnet. */
-function leseBetraege(l: Leser, satz: number, korrektur: boolean): { netto: Cent; steuer: Cent } {
+function leseBetraege(l: Leser, satz: number, korrektur: boolean, negativerTeil = false): { netto: Cent; steuer: Cent } {
   const vorher = l.fehler.length;
   let netto: Cent;
   let steuer: Cent;
@@ -246,8 +246,9 @@ function leseBetraege(l: Leser, satz: number, korrektur: boolean): { netto: Cent
     l.melde(`Die Steuer ${alsText(steuer)} passt nicht zu ${satz} % von ${alsText(netto)} (${alsText(soll)}). Bei mehreren Steuersätzen je Satz eine Buchung anlegen.`);
   }
   if (netto === 0) l.melde("Der Betrag darf nicht 0,00 sein.");
-  if (netto < 0 && !korrektur) l.melde('Negative Beträge nur für Gutschriften und Rückzahlungen, dann mit "korrektur": true.');
+  if (netto < 0 && !korrektur && !negativerTeil) l.melde('Negative Beträge nur für Gutschriften und Rückzahlungen, dann mit "korrektur": true.');
   if (netto > 0 && korrektur) l.melde('Bei "korrektur": true muss der Betrag negativ sein.');
+  if (netto > 0 && negativerTeil) l.melde('Bei "negativerTeil": true muss der Betrag negativ sein.');
   return { netto, steuer };
 }
 
@@ -264,12 +265,13 @@ function leseWiederkehrend(l: Leser): Wiederkehrend | null {
   return ergebnis;
 }
 
-function leseBeleg(l: Leser, satz: number) {
+function leseBeleg(l: Leser, satz: number, negativerTeil = false) {
   const korrektur = l.jaNein("korrektur", false);
+  if (korrektur && negativerTeil) l.melde("„korrektur“ und „negativerTeil“ schließen sich aus. „korrektur“ ändert eine frühere Rechnung, „negativerTeil“ gehört zu derselben Rechnung.");
   const rechnungBezahlt = l.hat("rechnungBezahlt") ? l.jaNein("rechnungBezahlt", false) : null;
   if (rechnungBezahlt !== null && !korrektur) l.melde('„rechnungBezahlt“ gibt es nur bei Gutschriften und Rückzahlungen mit "korrektur": true.');
   return {
-    ...leseBetraege(l, satz, korrektur),
+    ...leseBetraege(l, satz, korrektur, negativerTeil),
     korrektur,
     rechnungBezahlt,
     rechnungsdatum: l.tag("rechnungsdatum"),
@@ -280,29 +282,29 @@ function leseBeleg(l: Leser, satz: number) {
 }
 
 /** Der Zahlbetrag ersetzt in der EÜR das Netto und braucht deshalb dasselbe Vorzeichen. */
-function leseZahlbetrag(l: Leser, korrektur: boolean): Cent | null {
+function leseZahlbetrag(l: Leser, negativ: boolean): Cent | null {
   if (!l.hat("zahlbetrag")) return null;
   const vorher = l.fehler.length;
   const cent = l.betrag("zahlbetrag");
-  if (l.fehler.length === vorher && (korrektur ? cent >= 0 : cent <= 0)) {
-    l.melde(korrektur ? 'Bei "korrektur": true muss auch „zahlbetrag“ negativ sein.' : "„zahlbetrag“ muss größer als 0,00 sein.");
+  if (l.fehler.length === vorher && (negativ ? cent >= 0 : cent <= 0)) {
+    l.melde(negativ ? 'Bei "korrektur": true und "negativerTeil": true muss auch „zahlbetrag“ negativ sein.' : "„zahlbetrag“ muss größer als 0,00 sein.");
   }
   return cent;
 }
 
-function leseEingang(l: Leser) {
+function leseEingang(l: Leser, negativerTeil = false) {
   const steuerfall = l.auswahl("steuerfall", Object.keys(AUSGABE_FAELLE) as AusgabeFall[]);
   const inland = steuerfall.startsWith("inland");
   const ohne = steuerfall === "ohne-umsatzsteuer";
   // Bei § 13b und EU-Erwerb steht keine deutsche Steuer auf der Rechnung, deshalb Satz 0 für die Belegprüfung.
-  const beleg = leseBeleg(l, inland ? AUSGABE_FAELLE[steuerfall] : 0);
+  const beleg = leseBeleg(l, inland ? AUSGABE_FAELLE[steuerfall] : 0, negativerTeil);
   if (ohne && l.hat("vorsteuerabzug")) l.melde("„vorsteuerabzug“ passt nicht zu „ohne-umsatzsteuer“.");
   if ((inland || ohne) && l.hat("zahlbetrag")) l.melde("„zahlbetrag“ gibt es nur bei § 13b und EU-Erwerb (Fremdwährung).");
   return {
     steuerfall,
     ...beleg,
     vorsteuerabzug: !ohne && l.jaNein("vorsteuerabzug", true),
-    zahlbetrag: leseZahlbetrag(l, beleg.korrektur),
+    zahlbetrag: leseZahlbetrag(l, beleg.korrektur || negativerTeil),
   };
 }
 
@@ -417,7 +419,8 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       const kategorie = l.auswahl("kategorie", KATEGORIEN);
       const empfaenger = l.textOderNull("empfaenger");
       if (kategorie === "geschenke" && !empfaenger) l.melde("Bei Geschenken muss „empfaenger“ angegeben sein.");
-      return { ...basis, art, kategorie, empfaenger, gemischteNutzung: leseGemischteKosten(l, kategorie), ...leseEingang(l) };
+      const negativerTeil = l.jaNein("negativerTeil", false);
+      return { ...basis, art, kategorie, empfaenger, negativerTeil, gemischteNutzung: leseGemischteKosten(l, kategorie), ...leseEingang(l, negativerTeil) };
     }
     case "anlage": {
       const gruppe = l.auswahl("gruppe", ANLAGE_GRUPPEN);

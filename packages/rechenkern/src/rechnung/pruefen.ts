@@ -10,6 +10,7 @@ import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen
 import { EU_LAENDER } from "../buchungen/lesen.ts";
 import type { AusgabeFall } from "../buchungen/format.ts";
 import { type Buchungsvorschlag, type FehlendeAngabe, type Formatpruefung, type Frage, KATEGORIE_TEXTE, type Massstab, type Partei, RECHNUNGSARTEN, type Rechnung, type Rechenfehler, type Rechnungspruefung, type Steuerschluessel, type Steuerzeile } from "./format.ts";
+import { sucheAnzahlung } from "./anzahlung.ts";
 import { type Lesung, leseRechnung } from "./lesen.ts";
 import { inCent, leseZahl, mal, vonCent } from "./zahl.ts";
 
@@ -18,6 +19,7 @@ const EU = new Set(`${EU_LAENDER}|GR`.split("|"));
 const PROFILE_OHNE_RECHNUNG = /:(minimum|basicwl)$/i;
 const VORAUSZAHLUNG = new Set(["386", "875"]);
 const MIT_STEUER = "S";
+const ZEITPUNKT = "§ 14 Abs. 4 Satz 1 Nr. 6 UStG";
 /** Eigene Steuergebiete mit eigener Steuer. Das Programm prüft sie nicht. */
 const FREMDE_GEBIETE = new Set(["L", "M", "B"]);
 
@@ -39,7 +41,6 @@ const gruppe = (s: Steuerschluessel): string => (s.kategorie === MIT_STEUER ? `S
 const gruppeText = (s: Steuerschluessel): string => (s.kategorie === MIT_STEUER ? satzText(s.satz) : KATEGORIE_TEXTE[s.kategorie ?? ""] ?? "unbekannte Steuerkategorie");
 const VERSICHERUNGSTEUER = /versicherungs?steuer/i;
 const KLEINUNTERNEHMER = /kleinunternehm|§\s*19\s*(abs|ustg|\()/i;
-const ANZAHLUNG = /schlu(ss|ß)-?\s?rechnung|endrechnung|(anzahlung|abschlag|abschlags|teil|vorauszahlung)s?-?rechnung/i;
 const DIFFERENZ = /differenzbesteuer|§\s*25\s?a\b/i;
 const DIFFERENZ_ANGABE = /(gebrauchtgegenstände|kunstgegenstände|sammlungsstücke und antiquitäten)\s*\/\s*sonderregelung/i;
 const REISE = /margenbesteuer|§\s*25(?![a-z0-9]|\s[a-f]\b)[^§]{0,30}ustg/i;
@@ -55,8 +56,8 @@ export interface Rechnungsangaben {
 
 /** Eine Gutschrift (381) nennt positive Beträge, die Buchung braucht negative. */
 const vorzeichen = (r: Rechnung): 1 | -1 => (r.artSchluessel === "381" ? -1 : 1);
-/** Mindestens ein Teil verringert einen früheren Betrag. */
-const istKorrektur = (r: Rechnung): boolean => [r.summen.bruttoCent, ...r.steuerzeilen.map((z) => z.nettoCent)].some((c) => (c ?? 0) * vorzeichen(r) < 0);
+/** Die Rechnung im Ganzen verringert einen früheren Betrag. Ein negativer Teil, z. B. Pfand oder Rabatt mit eigenem Steuersatz, reicht nicht. */
+const istKorrektur = (r: Rechnung): boolean => (r.summen.bruttoCent ?? 0) * vorzeichen(r) < 0;
 
 /** Beträge, ohne die sich die Rechnung nicht ganz nachrechnen lässt. Die Summe der Steuer ist in der Norm nur ohne Steuer entbehrlich. */
 function fehlendeBetraege({ rechnung: r }: Lesung): string[] {
@@ -173,8 +174,8 @@ function fehlendeAngaben({ rechnung: r, freitext }: Lesung, massstab: Massstab):
   if (!klein && !ohneSteuer) {
     pruefe(r.nummer, "Rechnungsnummer", "BT-1", "§ 14 Abs. 4 Satz 1 Nr. 4 UStG");
     // Bei einer Anzahlung steht der Zeitpunkt der Leistung oft noch nicht fest.
-    if (!VORAUSZAHLUNG.has(r.artSchluessel ?? "")) pruefe(r.leistung, `Tag oder Zeitraum der Leistung${r.positionen.some((p) => p.leistung) ? " für jede Position" : ""}. Ein Satz im Freitext reicht bei einer E-Rechnung nicht (UStAE 14.5 Abs. 16)`, "BT-72, BG-14 oder BG-26", "§ 14 Abs. 4 Satz 1 Nr. 6 UStG");
-    if (r.leistung) pruefe(r.leistung.von && r.leistung.bis, `${r.leistung.von ? "Ende" : "Beginn"} des Zeitraums der Leistung (UStAE 14.5 Abs. 16)`, "BG-14 oder BG-26", "§ 14 Abs. 4 Satz 1 Nr. 6 UStG");
+    if (!VORAUSZAHLUNG.has(r.artSchluessel ?? "")) pruefe(r.leistung, `Tag oder Zeitraum der Leistung${r.positionen.some((p) => p.leistung) ? " für jede Position" : ""}. Ein Satz im Freitext reicht bei einer E-Rechnung nicht (UStAE 14.5 Abs. 16)`, "BT-72, BG-14 oder BG-26", ZEITPUNKT);
+    if (r.leistung) pruefe(r.leistung.von && r.leistung.bis, `${r.leistung.von ? "Ende" : "Beginn"} des Zeitraums der Leistung (UStAE 14.5 Abs. 16)`, "BG-14 oder BG-26", ZEITPUNKT);
   }
   if (klein) pruefe(r.summen.bruttoCent !== null, "Rechnungsbetrag", "BT-112", "§ 33 UStDV");
   else pruefe(r.steuerzeilen.length > 0 && r.steuerzeilen.every((z) => z.nettoCent !== null), "Entgelt je Steuersatz", "BT-116", stelle("Nr. 7", "Nr. 5"));
@@ -263,12 +264,16 @@ function stelleFragen(lesung: Lesung, massstab: Massstab, saetze: readonly strin
     if (mitSteuer) frage(null, "Hast du aus der ursprünglichen Rechnung Vorsteuer abgezogen? Dann sinkt sie jetzt (§ 17 Abs. 1 Satz 2 UStG), auch wenn auf dieser Gutschrift eine Angabe fehlt. Nur wenn nicht, gehört \"vorsteuerabzug\": false in die Buchung.");
   }
   const vorauszahlung = VORAUSZAHLUNG.has(art ?? "");
-  const mitAnzahlungen = art === "877" || art === "876" || lesung.anzahlungen || (!vorauszahlung && ANZAHLUNG.test(`${freitext} ${bezeichnungen}`));
+  const imText = sucheAnzahlung(freitext, bezeichnungen);
+  // Eine Anzahlungsrechnung heißt selbst so. Dort zählt nur ein Abzug.
+  const mitAnzahlungen = art === "877" || art === "876" || lesung.anzahlungen || imText === "abzug" || (imText === "titel" && !vorauszahlung);
   if ((s.schonBezahltCent ?? 0) !== 0) {
     const allesBezahlt = s.schonBezahltCent === s.bruttoCent && r.fruehereRechnungen.length === 0 && !mitAnzahlungen;
     frage(allesBezahlt ? null : "buchung", `Laut Rechnung sind ${alsText(s.schonBezahltCent ?? 0)} schon bezahlt. Gab es dafür eigene Anzahlungsrechnungen? Was dort schon gebucht ist, darf hier nicht noch einmal zählen (§ 14 Abs. 5 UStG).`);
   } else if (mitAnzahlungen) {
     frage("buchung", "Im Text geht es um Anzahlungen oder eine Schlussrechnung. Schlussrechnung: Welche Anzahlungen sind schon gebucht? Sie dürfen hier nicht noch einmal zählen (§ 14 Abs. 5 UStG). Anzahlung: Ist sie schon bezahlt? Vorher gibt es dafür keine Vorsteuer (§ 15 Abs. 1 Satz 1 Nr. 1 Satz 3 UStG).");
+  } else if (imText === "regel" && !vorauszahlung) {
+    frage(null, "Im Text kommen Anzahlungen oder Teilrechnungen vor, vielleicht nur als allgemeine Regel. Hast du für diese Leistung schon etwas gebucht? Dann darf es hier nicht noch einmal zählen (§ 14 Abs. 5 UStG).");
   }
 
   for (const z of zeilen) {
@@ -294,7 +299,7 @@ function stelleFragen(lesung: Lesung, massstab: Massstab, saetze: readonly strin
     if (zeilen.every((z) => z.kategorie === MIT_STEUER) && (DIFFERENZ.test(freitext) || REISE.test(freitext))) frage("vorsteuer", "Im Text geht es um Differenzbesteuerung, trotzdem steht Steuer da. Gilt die Sonderregelung für diese Rechnung (§§ 25 und 25a UStG)?");
     if (KLEINUNTERNEHMER.test(freitext)) frage("vorsteuer", "Im Text geht es um Kleinunternehmer, trotzdem steht Steuer da. Ein Kleinunternehmer darf keine Umsatzsteuer ausweisen (§ 14c Abs. 2 UStG), abziehen kannst du sie dann nicht. Wer ist gemeint?");
   }
-  if ((s.bruttoCent ?? 0) * vorzeichen(r) < 0 && fragen.some((f) => f.sperrt === "vorsteuer")) frage("buchung", "Wie ist die ursprüngliche Rechnung gebucht? Die Gutschrift gehört genauso wie die ursprüngliche Rechnung in die Buchungsdatei, mit demselben Steuerfall und negativen Beträgen. Sonst bleibt zu viel Vorsteuer stehen (§ 17 Abs. 1 Satz 2 UStG).");
+  if (korrektur && fragen.some((f) => f.sperrt === "vorsteuer")) frage("buchung", "Wie ist die ursprüngliche Rechnung gebucht? Die Gutschrift gehört genauso wie die ursprüngliche Rechnung in die Buchungsdatei, mit demselben Steuerfall und negativen Beträgen. Sonst bleibt zu viel Vorsteuer stehen (§ 17 Abs. 1 Satz 2 UStG).");
   if (lesung.leistungUnklar) frage(null, "Die Angaben zum Zeitpunkt der Leistung widersprechen sich. Wann war die Leistung fertig?");
   else if (r.leistung && r.leistung.bis === null) frage(null, "In den Daten steht nur der Beginn der Leistung. Wann endete sie?");
   if (new Set(r.positionen.map((p) => p.leistung?.bis?.slice(0, 4)).filter(Boolean)).size > 1) frage(null, "Die Positionen gehören zu verschiedenen Jahren. Welche Leistung gehört in welches Jahr?");
@@ -303,17 +308,18 @@ function stelleFragen(lesung: Lesung, massstab: Massstab, saetze: readonly strin
 
 function schlageVor({ rechnung: r, leistungUnklar }: Lesung, saetze: Readonly<Record<string, number>>, nurOhneVorsteuer: boolean, unvollstaendig: boolean): Buchungsvorschlag[] {
   const minus = vorzeichen(r);
+  const gutschrift = istKorrektur(r);
   const von = herkunft(r.verkaeufer.land);
   const text = `${r.verkaeufer.name ?? "Rechnung"}${r.nummer ? `, Rechnung ${r.nummer}` : ""}`.slice(0, 120);
   const vorauszahlung = VORAUSZAHLUNG.has(r.artSchluessel ?? "");
   const vorschlag = (cent: Cent, betraege: Pick<Buchungsvorschlag["buchung"], "netto" | "steuer">, faelle: AusgabeFall[], ohneAbzug = false, steuerfall = faelle.length === 1 ? faelle[0] : undefined): Buchungsvorschlag => {
-    const korrektur = cent < 0;
-    const leistungsdatum = korrektur || vorauszahlung || leistungUnklar ? null : r.leistung?.bis ?? null;
+    const korrektur = cent < 0 && gutschrift;
+    const leistungsdatum = vorauszahlung || leistungUnklar || korrektur ? null : r.leistung?.bis ?? null;
     return {
       buchung: {
         art: "ausgabe", text, ...(steuerfall ? { steuerfall } : {}), ...betraege,
         // Eine Korrektur verringert die Vorsteuer aus der ursprünglichen Rechnung, auch wenn ihr eine Angabe fehlt.
-        ...(ohneAbzug && !korrektur ? { vorsteuerabzug: false } : {}), ...(korrektur ? { korrektur: true } : {}),
+        ...(ohneAbzug && !korrektur ? { vorsteuerabzug: false } : {}), ...(korrektur ? { korrektur: true } : {}), ...(cent < 0 && !gutschrift ? { negativerTeil: true } : {}),
         ...(r.rechnungsdatum ? { rechnungsdatum: r.rechnungsdatum } : {}), ...(leistungsdatum ? { leistungsdatum } : {}),
       },
       moeglicheSteuerfaelle: faelle,
@@ -368,8 +374,9 @@ export function pruefeRechnung(xml: string, angaben: Rechnungsangaben = {}): Rec
 
   if (rechenfehler.length > 0) hinweise.push("Wegen der Rechenfehler gibt es keinen Vorschlag für eine Buchung. Lass sie dir vom Aussteller erklären. Stimmt die Rechnung wirklich nicht, bitte um eine berichtigte.");
   if (fehlende.length > 0) hinweise.push(`Es fehlen Angaben. Bitte den Aussteller um eine berichtigte Rechnung. ${korrektur ? "Die Vorsteuer aus der ursprünglichen Rechnung sinkt trotzdem, wenn sich der Preis geändert hat." : "Bis dahin gibt es keinen Vorschlag mit Vorsteuer."}`);
-  if (fehlende.some((f) => f.feld.startsWith("BT-72"))) hinweise.push("Zum Zeitpunkt der Leistung gibt es Ausnahmen, z. B. für Dauerrechnungen wie Miete (UStAE 14.5 Abs. 17) oder wenn klar ist, dass im Monat der Rechnung geleistet wurde (UStAE 15.2a Abs. 1a Satz 8). Ob eine greift, entscheidet das Programm nicht.");
+  if (fehlende.some((f) => f.fundstelle === ZEITPUNKT)) hinweise.push("Zum Zeitpunkt der Leistung gibt es Ausnahmen, z. B. für Dauerrechnungen wie Miete (UStAE 14.5 Abs. 17) oder wenn klar ist, dass im Monat der Rechnung geleistet wurde (UStAE 15.2a Abs. 1a Satz 8). Ob eine greift, entscheidet das Programm nicht.");
   if (korrektur && buchungsvorschlaege.length === 0) hinweise.push("Ist die ursprüngliche Rechnung schon mit Vorsteuer gebucht? Dann ist sie vielleicht zu hoch, bis diese Gutschrift geklärt und gebucht ist.");
+  if (buchungsvorschlaege.some((b) => b.buchung.negativerTeil)) hinweise.push("Ein Teil der Rechnung ist negativ, z. B. Pfand oder Rabatt mit eigenem Steuersatz. Er steht als eigene Buchung da und gehört zu derselben Rechnung. Trag bei allen Teilen dieselben Tage ein.");
   if (angaben.weitereXmlAnhaenge) hinweise.push(`In der PDF ${angaben.weitereXmlAnhaenge === 1 ? "steckt noch eine XML-Datei" : `stecken noch ${angaben.weitereXmlAnhaenge} XML-Dateien`}. Das Programm hat nur die Rechnungsdaten gelesen. Gehört der Rest zu einer anderen Rechnung?`);
   if (ohneVorsteuer && !gesperrt) hinweise.push("Der Vorschlag nimmt den vollen Betrag als Ausgabe ohne Vorsteuer. Ist es doch deutsche Umsatzsteuer, gehören Netto und Steuer aus der Rechnung in die Buchung.");
   if (rechnung.summen.bruttoCent === 0) hinweise.push("Die Rechnung lautet auf 0,00 €. Dafür braucht es keine Buchung.");

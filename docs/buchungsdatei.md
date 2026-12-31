@@ -98,6 +98,7 @@ Was noch unklar ist, steht nicht in der Buchungsdatei, sondern daneben in `offen
 | `korrektur` | `true` bei Gutschrift oder Rückzahlung, dann ist der Betrag negativ. `leistungsdatum` ist der Tag der Änderung, siehe [Nachlässe und Gutschriften](#nachlässe-und-gutschriften). |
 | `zahlungAlsKleinunternehmer` | nur bei `einnahme`, wenn das Geld in einem früheren Jahr kam als die Leistung: Warst du am Tag der Zahlung Kleinunternehmer? `true` oder `false`. Siehe [Anzahlungen](#teilzahlungen-und-anzahlungen). |
 | `rechnungBezahlt` | nur bei `korrektur`: `true`, wenn du Geld zurückzahlst oder zurückbekommst, `false`, wenn die Rechnung noch offen war |
+| `negativerTeil` | nur bei `ausgabe`: `true` für Pfand oder Rabatt mit eigenem Steuersatz **in derselben Rechnung**, dann ist der Betrag negativ. Alle drei Tage sind wie beim Rest der Rechnung, sonst bricht das Programm mit einer Frage ab. Nicht zusammen mit `korrektur`. |
 | `wiederkehrend` | nur bei regelmäßigen Zahlungen (z. B. Miete) vom 22.12. bis 10.01.: `{"gehoertZuJahr": 2025, "faelligkeit": "2026-01-05"}` |
 
 Enthält eine Rechnung 19 % und 7 %, lege je Satz eine Buchung an.
