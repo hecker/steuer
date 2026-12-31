@@ -32,7 +32,7 @@ quellen:
 ## Musst du melden?
 
 - **Normal ist das Quartal.** Lag deine Umsatzsteuer im Vorjahr über 9.000 Euro, meldest du jeden Monat.
-- **2026 oder 2027 gegründet:** Du meldest 2027 jeden Monat, egal wie hoch die Steuer ist. Die erste Meldung ist am 10. Februar 2027 fällig. Ausgenommen sind Kleinunternehmer und wer nur steuerfreie Umsätze ohne Vorsteuerabzug macht.
+- **2026 oder 2027 gegründet:** Du meldest 2027 [jeden Monat](/ratgeber/umsatzsteuer-voranmeldung-gruender-2027), egal wie hoch die Steuer ist. Die erste Meldung ist am 10. Februar 2027 fällig. Ausgenommen sind Kleinunternehmer und wer nur steuerfreie Umsätze ohne Vorsteuerabzug macht.
 - **Höchstens 2.000 Euro im Vorjahr:** Das Finanzamt kann dich befreien, aber nicht im Gründungsjahr und im Jahr danach. Ohne Befreiung meldest du weiter.
 - **Kleinunternehmer** melden in der Regel nicht. Kaufst du aber [Software bei einer Firma im Ausland](/ratgeber/reverse-charge-software-ausland), musst du für diesen Zeitraum doch melden.
 
@@ -97,7 +97,7 @@ Eine weitere Rechnung über 1.000 Euro hat der Kunde noch nicht bezahlt. Sie z�
 
 ## Mehr Zeit bekommen
 
-Mit einer Dauerfristverlängerung hast du einen Monat länger Zeit. Du beantragst sie in ELSTER bis zu der ersten Frist, die verlängert werden soll. Wer jeden Monat meldet, zahlt dafür vorab ein Elftel der Vorauszahlungen des Vorjahres. Dieses Geld wird später angerechnet.
+Mit einer [Dauerfristverlängerung](/ratgeber/dauerfristverlaengerung-sondervorauszahlung) hast du einen Monat länger Zeit. Du beantragst sie in ELSTER bis zu der ersten Frist, die verlängert werden soll. Wer jeden Monat meldet, zahlt dafür vorab ein Elftel der Vorauszahlungen des Vorjahres. Dieses Geld wird später angerechnet.
 
 ## Wann du Hilfe holen solltest
 

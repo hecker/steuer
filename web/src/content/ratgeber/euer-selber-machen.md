@@ -36,7 +36,7 @@ Kleinunternehmer nutzen dieselbe Anlage EÜR. Eine formlose Liste reicht nicht.
 
 ## Schritt für Schritt
 
-1. **Alles vom Konto sammeln.** Du brauchst die Kontoauszüge des ganzen Jahres und die ersten zehn Tage des nächsten Jahres, dazu alle Rechnungen.
+1. **Alles vom Konto sammeln.** Du brauchst die Kontoauszüge des ganzen Jahres und die ersten zehn Tage des nächsten Jahres, dazu alle Rechnungen. Wie lange du sie behalten musst, steht unter [Belege aufbewahren](/ratgeber/belege-aufbewahren).
 2. **Jede Zahlung zuordnen.** Einnahme, Ausgabe, privat oder Umbuchung. Es zählt der Tag, an dem das Geld geflossen ist, nicht das Datum der Rechnung.
 3. **Größere Anschaffungen trennen.** Dinge, die du länger als ein Jahr nutzt, werden abgeschrieben. Dafür gibt es Regeln, siehe unten.
 4. **Pauschalen ergänzen.** Zum Beispiel Homeoffice-Tage und Fahrten mit dem privaten Auto.
@@ -53,7 +53,7 @@ Für 2026 war das Formular am 31. Dezember 2026 in ELSTER noch nicht freigeschal
 | Computer, Drucker, Bildschirm, Software | sofort ganz möglich, egal wie teuer |
 | alles andere über 800 € netto | verteilt über mehrere Jahre, nach der amtlichen AfA-Tabelle |
 
-Drucker und Bildschirm sind nicht allein nutzbar. Du setzt sie deshalb als Computerzubehör ab. Was über 250 Euro netto kostet und sofort abgezogen wird, gehört in ein Verzeichnis.
+Drucker und Bildschirm sind nicht allein nutzbar. Du setzt sie deshalb als Computerzubehör ab. Was über 250 Euro netto kostet und sofort abgezogen wird, gehört in ein Verzeichnis. Nutzt du ein Gerät auch privat, setzt du nur den [geschäftlichen Teil](/ratgeber/laptop-handy-privat-geschaeftlich) ab.
 
 ## Beispiel mit erfundenen Zahlen
 
@@ -79,7 +79,7 @@ Eine Rechnung vom 20. Dezember über 2.380 Euro ist noch offen. Sie zählt erst
 
 ## Häufige Fehler
 
-- **Umsatzsteuer weglassen.** Wer Umsatzsteuer berechnet, trägt sie als Einnahme ein. Die Zahlung ans Finanzamt ist eine Ausgabe. Über die Jahre gleicht sich das aus.
+- **Umsatzsteuer weglassen.** Wer Umsatzsteuer berechnet, trägt sie als Einnahme ein. Die Zahlung ans Finanzamt ist eine Ausgabe, eine [Erstattung](/ratgeber/umsatzsteuer-erstattung-euer) eine Einnahme. Über die Jahre gleicht sich das aus.
 - **Kleinunternehmer in der falschen Zeile.** Ohne Umsatzsteuer gehören die Einnahmen in Zeile 12, nicht in Zeile 15. Ausgaben trägst du mit der gezahlten Umsatzsteuer ein.
 - **Zahlungen um Neujahr.** Regelmäßige Zahlungen wie Miete, die kurz vor oder nach dem Jahreswechsel fällig sind und fließen, gehören in das Jahr, für das sie gedacht sind. Kurz heißt bis zu zehn Tage. Auch die Umsatzsteuer für Dezember zählt noch zum alten Jahr, wenn sie bis 10. Januar fällig ist und du sie bis dahin zahlst.
 - **Privates abziehen.** Einkommensteuer, Krankenkasse und die eigene Entnahme sind keine Betriebsausgaben.
