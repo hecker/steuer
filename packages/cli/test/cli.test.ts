@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { ermittleStand, standText } from "@steuern/umgebung";
+import { ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const beispiel = (name: string) => join(wurzel, "beispiel", name);
@@ -72,7 +72,7 @@ test("Falscher Aufruf: Code 2", () => {
 
 test("Jede Ausgabe nennt Version und Commit", () => {
   const stand = ermittleStand();
-  const fuss = `${standText(stand)}\n`;
+  const fuss = `${standText(stand)}\n${stand.fehlerhaft ? `ACHTUNG: ${fehlerhaftText(stand.fehlerhaft)}\n` : ""}`;
   const quartal = ["ustva", beispiel("atelier-2025.json"), "--zeitraum", "2025-Q1"];
   const euer = ["euer", beispiel("atelier-2025.json")];
   const holding = ["holding", beispiel("holding-2026.json")];
