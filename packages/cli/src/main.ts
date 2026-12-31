@@ -1,11 +1,12 @@
 import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
-  SteuernFehler, berechneEuer, berechneHolding, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  SteuernFehler, berechneAnteilstausch, berechneEuer, berechneHolding, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
   bestimmeVoranmeldungspflicht, leseBetrag, leseBuchhaltung, leseHolding, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
 } from "@steuern/rechenkern";
 import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
+import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { holdingText } from "./ausgabe-holding.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
 import { PDF_GRENZEN, istPdf, rechnungsdatenAusPdf } from "./pdf.ts";
@@ -23,6 +24,7 @@ const HILFE = `Aufruf:
   pnpm steuern holding <datei> [--json | --saldenliste]
   pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
   pnpm steuern konto   <datei> --auszug <auszug> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
+  pnpm steuern anteilstausch <datei> [--json | --schreiben]
   pnpm steuern umfang                      was unterstützt ist und was nicht
 
 Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
@@ -30,11 +32,14 @@ fristen: Meldung je Monat oder Quartal, mit allen Abgabetagen des Jahres.
 sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
 zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Frist.
 --auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
+anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
+--schreiben: Vorlage für den jährlichen Nachweis an das Finanzamt.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
   --bild-brutto: Brutto, das du im Bild der Rechnung siehst. Wird mit den Daten verglichen.
   --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
-Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md.
+Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md,
+das der Anteilstauschdatei in docs/anteilstauschdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -64,7 +69,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, angaben: { type: "string" }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
+      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -114,12 +119,18 @@ function rechnung(datei: string, werte: Rechnungswerte): string {
   return json ? alsJson(ergebnis) : rechnungText(ergebnis) + FUSS;
 }
 
+function anteilstausch(inhalt: string, { json, schreiben }: { json: boolean; schreiben: boolean }): string {
+  const ergebnis = berechneAnteilstausch(inhalt, heute());
+  if (json) return alsJson(ergebnis);
+  return (schreiben ? schreibenText(ergebnis) : anteilstauschText(ergebnis)) + FUSS;
+}
+
 function starte(args: string[]): string {
   const { values, positionals } = argumente(args);
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "euer", "holding", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "euer", "holding", "anteilstausch", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
@@ -127,10 +138,13 @@ function starte(args: string[]): string {
   if (!mitZeitraum && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“ und „zm“.");
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“.");
+  if (befehl !== "anteilstausch" && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“.");
+  if (values.json && values.schreiben) throw new Aufruffehler("Bitte nur --json oder nur --schreiben angeben. Bei --json steht die Vorlage unter „schreiben“.");
   if (values.json && values.saldenliste) throw new Aufruffehler("Bitte nur --json oder nur --saldenliste angeben.");
   if (befehl !== "rechnung" && [values["bild-brutto"], values.rechnungsdatum, values.leistungsdatum].some((w) => w !== undefined)) throw new Aufruffehler("--bild-brutto, --rechnungsdatum und --leistungsdatum gibt es nur bei „rechnung“.");
   if (befehl === "konto" && !values.auszug) throw new Aufruffehler("Bitte den Kontoauszug angeben, z. B. --auszug auszug.xml.");
   if (befehl !== "konto" && (values.auszug || values.angaben !== undefined)) throw new Aufruffehler("--auszug und --angaben gibt es nur bei „konto“.");
+  if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
   if (befehl === "holding") return holding(lies(datei), values);
   if (befehl === "rechnung") return rechnung(datei, values);
   if (befehl === "konto") {

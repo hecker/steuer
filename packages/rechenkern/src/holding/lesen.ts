@@ -20,7 +20,7 @@ const ARTEN: readonly HoldingArt[] = [
 /** So viel darf die Steuer auf einer Bescheinigung von der Nachrechnung abweichen. */
 const RUNDUNG_CENT = 1;
 
-class HoldingLeser extends Leser {
+export class HoldingLeser extends Leser {
   /** "9,99" oder "33,333333", höchstens sechs Nachkommastellen */
   prozent(feld: string, hoechstens: number): Prozent {
     const wert = this.roh(feld);

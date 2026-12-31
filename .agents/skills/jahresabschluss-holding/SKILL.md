@@ -48,7 +48,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen. Ausnahme: Der M
 
 - **Beteiligungen:** Wie viel Prozent am 1. Januar, auf alle Nachkommastellen? Was kam im Jahr dazu, auf einmal oder in Schritten? Bei 10 % und 15 % liegen Steuergrenzen.
 - **Dividenden:** Liegt die Steuerbescheinigung vor? Steht darin ein Betrag aus dem Einlagekonto? Ist eine Dividende beschlossen, aber noch nicht gezahlt?
-- **Verkauf:** Wie viele Anteile von wie vielen? Preis ganz bezahlt? Kosten? Wurden die Anteile vom Gesellschafter in die Holding eingebracht?
+- **Verkauf:** Wie viele Anteile von wie vielen? Preis ganz bezahlt? Kosten? Wurden die Anteile vom Gesellschafter in die Holding eingebracht? Bei Ja frag nach Sperrfrist und jährlichem Nachweis, dafür gibt es `.agents/skills/anteilstausch/SKILL.md`.
 - **Wert:** Geht es einer Beteiligung dauerhaft schlecht? Womit lässt sich das belegen? Sind Darlehen gefährdet?
 - **Anzeichen für weniger Wert:** Frag bei jeder Beteiligung danach, z. B. hohe Verluste, Geldnot, eine Finanzierungsrunde zu niedrigerem Preis.
 - **Offene Einlage:** Ist die Stammeinlage jeder Beteiligung voll eingezahlt? Wenn nein: Wie viel fehlt, und wie viel davon hat die Gesellschaft schon angefordert?

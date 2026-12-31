@@ -22,6 +22,7 @@ Frag mich dann, was ich brauche. Sende nichts ab.
 - [AGENTS.md](https://github.com/hecker/steuern/blob/main/AGENTS.md): Regeln und Befehle für KI-Agenten
 - [Buchungsdatei](https://github.com/hecker/steuern/blob/main/docs/buchungsdatei.md): Format der Eingabedatei für Voranmeldung und EÜR
 - [Holdingdatei](https://github.com/hecker/steuern/blob/main/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
+- [Anteilstauschdatei](https://github.com/hecker/steuern/blob/main/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
 
 ## Umsatzsteuer 2027
 

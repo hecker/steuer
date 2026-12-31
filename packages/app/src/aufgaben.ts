@@ -1,10 +1,10 @@
 /** Was als Nächstes zu tun ist, aus allen Dateien. */
-import { type Cent, type Tag, tageZwischen } from "@steuern/rechenkern";
+import { type Cent, type Nachweisstand, type Tag, tagAlsText, tageZwischen } from "@steuern/rechenkern";
 import type { Datei } from "./daten.ts";
 
 export interface Aufgabe {
   datei: Datei;
-  art: "voranmeldung" | "erklaerungen" | "abschluss" | "reparieren" | "klaeren";
+  art: "voranmeldung" | "erklaerungen" | "abschluss" | "reparieren" | "klaeren" | "nachweis";
   /** klaeren: Angaben passen nicht zusammen, Fristen können falsch sein. vorbei: Frist verstrichen. pruefen: gebuchte Zahlung passt nicht. spaeter: Zeitraum läuft noch. */
   dringlichkeit: "reparieren" | "klaeren" | "vorbei" | "offen" | "spaeter" | "pruefen";
   titel: string;
@@ -13,6 +13,8 @@ export interface Aufgabe {
   gebuchtCent: Cent | null;
   /** Schlüssel des Zeitraums, bei „voranmeldung“ in einer Buchungsdatei */
   zeitraum: string | null;
+  /** Nur bei „nachweis“ */
+  nachweisstand: Nachweisstand | null;
 }
 
 export interface Aufgaben {
@@ -28,7 +30,7 @@ const RANG: Readonly<Record<Aufgabe["dringlichkeit"], number>> = { reparieren: 0
 
 function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
   const nachFrist = (bis: Tag): "vorbei" | "offen" => (tageZwischen(heute, bis) < 0 ? "vorbei" : "offen");
-  const leer = { datei, bis: null, zahlungCent: null, gebuchtCent: null, zeitraum: null };
+  const leer = { datei, bis: null, zahlungCent: null, gebuchtCent: null, zeitraum: null, nachweisstand: null };
   if (datei.art === "kaputt") {
     return datei.jahrFehlt !== null ? [] : [{ ...leer, art: "reparieren", dringlichkeit: "reparieren", titel: `Datei „${datei.pfad}“ in Ordnung bringen` }];
   }
@@ -37,6 +39,15 @@ function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
     return [
       ...umsatzsteuer.voranmeldungen.map((v): Aufgabe => ({ ...leer, art: "voranmeldung", dringlichkeit: nachFrist(v.frist), titel: `Umsatzsteuer-Voranmeldung ${v.zeitraum}`, bis: v.frist, zahlungCent: v.zahlungCent })),
       ...fristen.map((f): Aufgabe => ({ ...leer, art: "abschluss", dringlichkeit: nachFrist(f.bis), titel: f.was, bis: f.bis })),
+    ];
+  }
+  if (datei.art === "anteilstausch") {
+    const { buchwert, versaeumnis, naechste } = datei.ergebnis;
+    if (buchwert.ergebnis === "nicht-moeglich") return [{ ...leer, art: "klaeren", dringlichkeit: "klaeren", titel: "Anteilstausch: Buchwert klären" }];
+    const nachweis = (tag: Tag): string => `Nachweis zur Sperrfrist, Stichtag ${tagAlsText(tag)}`;
+    return [
+      ...[...(versaeumnis?.faelle ?? []), ...(versaeumnis?.weitere ?? [])].map((f): Aufgabe => ({ ...leer, art: "nachweis", nachweisstand: f.stand, dringlichkeit: "klaeren", titel: `${nachweis(f.stichtag)} ${f.stand === "verspaetet" ? "kam zu spät" : f.stand === "abgelehnt" ? "nicht anerkannt" : f.stand === "zu-frueh" ? "kam zu früh" : "fehlt"}`, bis: f.frist })),
+      ...(naechste ? [{ ...leer, art: "nachweis" as const, nachweisstand: naechste.stand, dringlichkeit: heute <= naechste.stichtag ? "spaeter" as const : "offen" as const, titel: `${nachweis(naechste.stichtag)}${naechste.stand === "abgegeben" ? ", klären, ob noch nötig" : ""}`, bis: naechste.frist }] : []),
     ];
   }
   const meldungen = datei.voranmeldungen.flatMap(({ stand, voranmeldung, zeitraum, gebuchtCent }): Aufgabe[] => {

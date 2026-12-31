@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { leseBuchhaltung, unterstuetzteJahre, voranmeldungszeitraeume } from "@steuern/rechenkern";
+import { berechneAnteilstausch, leseBuchhaltung, unterstuetzteJahre, voranmeldungszeitraeume } from "@steuern/rechenkern";
 import { alleSeiten, starte, wurzel } from "./hilfe.ts";
 
 const BEISPIELE = join(wurzel, "beispiel");
@@ -41,6 +41,16 @@ function erwartet(pfad: string): Felder {
   const voll = join(BEISPIELE, pfad);
   const inhalt = readFileSync(voll, "utf8");
   const roh = JSON.parse(inhalt);
+  if (roh.format.startsWith("steuern-anteilstausch")) {
+    // Hängt am heutigen Tag. Der Befehl kennt nur den echten, die App im Test einen festen.
+    const t = berechneAnteilstausch(inhalt, "2026-10-05");
+    for (const j of t.jahre) if (j.gewinn) felder.set(`tausch.jahr.${j.nr}.gewinnCent`, j.gewinn.gewinnCent).set(`tausch.jahr.${j.nr}.steuerpflichtigCent`, j.gewinn.steuerpflichtigCent);
+    t.schritte.forEach((s, i) => {
+      if (s.gewinn) felder.set(`tausch.schritt.${i}.gewinnCent`, s.gewinn.gewinnCent).set(`tausch.schritt.${i}.steuerpflichtigCent`, s.gewinn.steuerpflichtigCent);
+      if (s.hoechstens) felder.set(`tausch.schritt.${i}.hoechstens.gewinnCent`, s.hoechstens.gewinnCent).set(`tausch.schritt.${i}.hoechstens.steuerpflichtigCent`, s.hoechstens.steuerpflichtigCent);
+    });
+    return felder;
+  }
   if (roh.format.startsWith("steuern-holding")) {
     const h = cli("holding", voll);
     felder.set("holding.jahresergebnisCent", h.jahresergebnisCent).set("holding.bilanz.summeCent", h.bilanz.summeCent);
@@ -112,7 +122,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 9);
+  assert.equal(soll.size, 10);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });

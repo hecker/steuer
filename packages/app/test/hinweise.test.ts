@@ -23,6 +23,8 @@ function vergleiche(): Vergleich[] {
     const voll = join(BEISPIELE, datei);
     const inhalt = readFileSync(voll, "utf8");
     const suche = `datei=${encodeURIComponent(datei)}`;
+    // Die Hinweise zum Anteilstausch hängen am heutigen Tag, siehe tausch.test.ts.
+    if (JSON.parse(inhalt).format.startsWith("steuern-anteilstausch")) return [];
     if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);

@@ -91,4 +91,4 @@ Die Tochter hat vor der Auszahlung 10.000 Euro Kapitalertragsteuer und 550 Eur
 
 ## Wann du Hilfe holen solltest
 
-Beim ersten Abschluss lohnt es sich, dass eine Steuerberatung gegenliest. Das gilt immer bei Umwandlungen, eingebrachten Anteilen, Beteiligungen im Ausland, Wandeldarlehen und wenn eine Beteiligung stark an Wert verloren hat.
+Beim ersten Abschluss lohnt es sich, dass eine Steuerberatung gegenliest. Das gilt immer bei Umwandlungen, [eingebrachten Anteilen](/ratgeber/gmbh-anteile-in-holding-einbringen), Beteiligungen im Ausland, Wandeldarlehen und wenn eine Beteiligung stark an Wert verloren hat.

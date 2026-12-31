@@ -37,6 +37,16 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding: Ob die 800 € beim Wahlrecht zur Abgrenzung mit oder ohne nicht abziehbare Umsatzsteuer zählen. Im Zweifel verteilt das Programm die Kosten.
 - Holding: Wie ein SAFE beim Investor und die Wandlung eines Wandeldarlehens steuerlich behandelt werden. Das Programm rechnet nur mit einer bewusst gewählten Annahme.
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.
+- Anteilstausch: Ob der letzte Nachweis noch verlangt wird, wenn er erst im achten Kalenderjahr fällig wäre. Das Programm rät dazu, ihn abzugeben.
+- Anteilstausch: Ob sich das Ende der Sperrfrist auf den nächsten Werktag verschiebt (§ 108 Abs. 3 AO). Für die Tage dazwischen steht „vorher klären“.
+- Anteilstausch: Ob es bei einem verpassten Nachweis Wiedereinsetzung gibt (§ 110 AO), und ob für den Einbringungsgewinn II der Freibetrag nach § 17 Abs. 3 EStG gilt. Das Programm zieht keinen ab.
+- Anteilstausch: Fehlen mehrere Nachweise, rechnet das Programm mit dem frühesten. Das folgt aus § 22 Abs. 3 Satz 2 UmwStG, ausdrücklich steht es dort nicht.
+- Anteilstausch: Dass eine Rückzahlung von Einlagen bis zum Buchwert unschädlich ist, steht nur im Umwandlungssteuererlass (Rn. 22.24). Das Programm sagt „vorher klären“.
+- Anteilstausch: Ob das Finanzamt einen verspäteten Nachweis berücksichtigt (Umwandlungssteuererlass Rn. 22.33: „können“). Das Programm nennt eine Spanne.
+- Anteilstausch: Wer den Gewinn aus dem angenommenen Verkauf nach § 22 Abs. 3 Satz 2 UmwStG versteuert (Rn. 22.32). Das Programm rechnet ihn nicht.
+- Anteilstausch: Lösen mehrere Ereignisse die Steuer aus, z. B. Rückzahlungen von Einlagen und ein Verkauf, ergeben alle Einbringungsgewinne II zusammen höchstens den ganzen Wertzuwachs bis zur Einbringung. Das folgt aus § 22 Abs. 2 Satz 1 und 3 UmwStG, ausdrücklich steht es dort nicht.
+- Anteilstausch: Löschung wegen Vermögenslosigkeit, Ablehnung der Insolvenz mangels Masse, Verzicht auf Darlehen und Verpfändung. Das Programm sagt „vorher klären“.
+- Anteilstausch: Folgen bei Auflösung der Holding, Verschmelzungen mit Antrag auf Billigkeit und Wechsel in eine andere Kapitalgesellschaft. Das Programm sagt „vorher klären“.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
