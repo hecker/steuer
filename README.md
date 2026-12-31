@@ -23,6 +23,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
+| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -126,6 +127,16 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Einfuhrumsatzsteuer und Durchschnittssätze der Landwirtschaft
 - Vollständige technische Prüfung nach XRechnung und ZUGFeRD, Echtheit und Unterschrift
 
+**Kontoauszug mit den Buchungen abgleichen**
+
+- Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei
+- Andere Formate als CAMT.053 (Version 02 und 08) und CSV, z. B. MT940, PDF, Excel und ZIP. ZIP vorher entpacken
+- Konten und Umsätze in anderer Währung als Euro
+- Vorgemerkte Umsätze, sie zählen nicht
+- Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz
+- Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
+- Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
+
 **Gar nicht enthalten**
 
 - Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer
@@ -188,6 +199,7 @@ pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1
 pnpm steuern euer beispiel/atelier-2025.json
 pnpm steuern holding beispiel/holding-2026.json
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml   # E-Rechnung prüfen
+pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 
@@ -230,7 +242,8 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 1. Lege einen Ordner **außerhalb** dieses Projekts an, z. B. `~/Steuern/2026/`. Dort kommen Belege und Kontoauszüge hinein.
 2. Starte deinen Agenten im Ordner `steuern` und sag, was du brauchst: „Bereite meine Umsatzsteuer-Voranmeldung für März 2026 vor. Meine Unterlagen liegen in ~/Steuern/2026.“
 3. Der Agent fragt nach, was fehlt, und legt deine Buchungsdatei in deinem Ordner an. Das Format steht in [`docs/buchungsdatei.md`](docs/buchungsdatei.md).
-4. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
+4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist.
+5. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
 
 Für den Jahresabschluss einer Holding geht es genauso. Das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md).
 
