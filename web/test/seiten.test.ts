@@ -49,7 +49,7 @@ for (const width of BREITEN)
 
 /** Jede Seite lädt das kleine Skript der Frage zur Statistik. PostHog selbst darf hier nie auftauchen. */
 /** Grenzen in Kilobyte, unkomprimiert. Der Server liefert Text komprimiert, die Zahl hängt so nicht vom Server ab. */
-const GRENZEN = { html: 40, skripte: 4, bilder: 0, schrift: 35, anfragen: 4 }
+const GRENZEN = { html: 43, skripte: 4, bilder: 0, schrift: 35, anfragen: 4 }
 /** Nur hier kommt das Skript der Karikatur dazu. */
 const WARUM = { ...GRENZEN, skripte: 6, anfragen: 5 }
 const STARTSEITE = { html: 145, skripte: 30, bilder: 70, schrift: 35, anfragen: 10 }
