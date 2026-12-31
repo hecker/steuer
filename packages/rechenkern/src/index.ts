@@ -23,3 +23,6 @@ export { type Eintragung } from "./holding/ausfuellhilfe.ts";
 export { type Auslandsrechnung, type Holdingumsatzsteuer, type Umsatzsteuermeldung } from "./holding/umsatzsteuer.ts";
 export { type AusstehendeEinlage, type Bilanz, type Holdingabschluss, type Posten, type Saldo, type Steueraufwand, type Steuerbilanz, berechneHolding, saldenlisteCsv } from "./holding/abschluss.ts";
 export { type Abgrenzung } from "./holding/buchen.ts";
+export * from "./rechnung/format.ts";
+export { type Rechnungsangaben, pruefeRechnung, pruefeRechnungsformat } from "./rechnung/pruefen.ts";
+export { XML_GRENZEN } from "./rechnung/xml.ts";

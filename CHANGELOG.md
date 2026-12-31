@@ -22,6 +22,7 @@ Vor der ersten Freigabe gab es keine festen Versionen. Verglichen wird mit dem e
 - Voranmeldung für einen Zeitraum vor `gruendung`: Das Programm verlangt keine Nullmeldung mehr. Gibt es Buchungen dafür, bricht es ab. Das gilt für alle Jahre.
 - Voranmeldung mit `--json`: Ist nichts abzugeben (vor `gruendung` oder bei Kleinunternehmern ohne § 13b-Steuer), ist `frist` jetzt `null` und `nullmeldung` `false`.
 - Voranmeldung 2027: Liegt `gruendung` erst nach 2027, bricht das Programm ab.
+- Neu: `pnpm steuern rechnung` liest erhaltene E-Rechnungen (XRechnung, ZUGFeRD), rechnet sie nach, nennt fehlende Pflichtangaben und schlägt Buchungen vor. Steuerfall und Kategorie bestätigst du. Siehe [`docs/e-rechnung.md`](docs/e-rechnung.md).
 - Sonst bleiben die Ergebnisse für 2025 und 2026 gleich.
 
 **Ausgabe**

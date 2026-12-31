@@ -1,0 +1,31 @@
+{
+  "jahr": 2026,
+  "thema": "rechnung",
+  "quellen": {
+    "ustg12": {"titel": "§ 12 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__12.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg14": {"titel": "§ 14 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__14.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg14a": {"titel": "§ 14a UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__14a.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg14c": {"titel": "§ 14c UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__14c.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg15": {"titel": "§ 15 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__15.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg16": {"titel": "§ 16 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__16.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustg27": {"titel": "§ 27 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__27.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustdv31": {"titel": "§ 31 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__31.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustdv33": {"titel": "§ 33 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__33.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ustdv34a": {"titel": "§ 34a UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__34a.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "bmf2024": {"titel": "BMF-Schreiben vom 15.10.2024 zur E-Rechnung", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2024-10-15-obligatorische-elektronische-rechnung.pdf?__blob=publicationFile", "geprueft": "2026-12-31"},
+    "bmf2025": {"titel": "BMF-Schreiben vom 15.10.2025 zur E-Rechnung", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-10-15-einfuehrung-obligatorische-e-rechnung.pdf?__blob=publicationFile", "geprueft": "2026-12-31"},
+    "bmf2026": {"titel": "BMF-Schreiben vom 15.10.2026 zur E-Rechnung (III C 5 - S 7287-a/00019/021/017)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2026-10-15-obligatorische-elektronische-rechnung.pdf?__blob=publicationFile&v=2", "geprueft": "2026-12-31"},
+    "bmfFaq": {"titel": "BMF, Fragen und Antworten zur E-Rechnung", "url": "https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html", "geprueft": "2026-12-31", "hinweis": "Verwaltungsauffassung ohne Bindungswirkung."},
+    "ustae": {"titel": "Umsatzsteuer-Anwendungserlass, Stand 13.11.2026", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile", "geprueft": "2026-12-31"},
+    "zuordnung": {"titel": "KoSIT und FeRD: Empfehlungen zu Pflichtangaben in einer E-Rechnung, Stand 25.07.2025", "url": "https://xeinkauf.de/app/uploads/2025/07/Empfehlungen_Pflichtangaben_E-Rechnung_gem_UStG_20250725.pdf", "geprueft": "2026-12-31", "hinweis": "Ordnet die Pflichtangaben den Feldern (BT) zu. Vom BMF empfohlen (Schreiben vom 15.10.2026, Rn. 8)."},
+    "xrechnung": {"titel": "KoSIT: XRechnung 3.0.2", "url": "https://xeinkauf.de/app/uploads/2024/07/XRechnung-v3.0.2.pdf", "geprueft": "2026-12-31", "hinweis": "Rechenregeln BR-CO-10 bis BR-CO-17 und Art der Rechnung (BT-3)."}
+  },
+  "werte": {
+    "steuersatzRegel": {"wert": 19, "einheit": "Prozent", "text": "Allgemeiner Steuersatz", "quelle": "ustg12", "stelle": "Abs. 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "steuersatzErmaessigt": {"wert": 7, "einheit": "Prozent", "text": "Ermäßigter Steuersatz", "quelle": "ustg12", "stelle": "Abs. 2", "geprueft": "2026-12-31", "status": "belegt"},
+    "kleinbetragBrutto": {"wert": 25000, "einheit": "Cent", "text": "Höchster Gesamtbetrag einer Kleinbetragsrechnung", "quelle": "ustdv33", "stelle": "Satz 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "sonstigeRechnungBis": {"wert": 20261231, "einheit": "JJJJMMTT", "text": "Papier oder einfache PDF statt E-Rechnung für Leistungen aus 2026: letzter Tag nach dem Gesetz", "quelle": "ustg27", "stelle": "Abs. 38 Nr. 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "sonstigeRechnungBisVerwaltung": {"wert": 20270630, "einheit": "JJJJMMTT", "text": "Papier oder einfache PDF statt E-Rechnung für Leistungen aus 2026: letzter Tag nach Auffassung des Bundesfinanzministeriums", "quelle": "bmfFaq", "stelle": "Frage 11", "geprueft": "2026-12-31", "status": "belegt"}
+  },
+  "zeilen": {}
+}

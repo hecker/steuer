@@ -4,6 +4,7 @@ import fristen2025 from "../../wissen/2025/fristen.json" with { type: "json" };
 import gewerbesteuer2025 from "../../wissen/2025/gewerbesteuer.json" with { type: "json" };
 import jahresabschluss2025 from "../../wissen/2025/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2025 from "../../wissen/2025/koerperschaftsteuer.json" with { type: "json" };
+import rechnung2025 from "../../wissen/2025/rechnung.json" with { type: "json" };
 import umsatzsteuer2025 from "../../wissen/2025/umsatzsteuer.json" with { type: "json" };
 import ausschuettung2026 from "../../wissen/2026/ausschuettung.json" with { type: "json" };
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
@@ -11,7 +12,9 @@ import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
 import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json" with { type: "json" };
+import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" };
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
+import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
@@ -67,6 +70,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   ausschuettung2025, ausschuettung2026,
   fristen2025, fristen2026,
   zusammenfassend2025, zusammenfassend2026, zusammenfassend2027,
+  rechnung2025, rechnung2026, rechnung2027,
 ];
 
 export class Wissen {

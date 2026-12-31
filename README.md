@@ -22,6 +22,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
+| **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -114,6 +115,16 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 
 </details>
 
+**E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)**
+
+- Rechnungen, die du selbst schreibst, auch Gutschriften, mit denen du als Kunde abrechnest
+- Text und Bild einer PDF: Gelesen werden nur die eingebetteten Rechnungsdaten
+- ZUGFeRD 1 und die Profile MINIMUM und BASIC WL
+- Rechnungen in Fremdwährung, Anzahlungen mit Schlussrechnung, berichtigte Rechnungen: Das Programm liest sie, schlägt aber keine Buchung vor
+- § 13b bei Rechnungen aus dem Inland, z. B. Bauleistungen an Bauunternehmer
+- Einfuhrumsatzsteuer und Durchschnittssätze der Landwirtschaft
+- Vollständige technische Prüfung nach XRechnung und ZUGFeRD, Echtheit und Unterschrift
+
 **Gar nicht enthalten**
 
 - Einkommensteuererklärung, Umsatzsteuer-Jahreserklärung, Lohnsteuer
@@ -175,6 +186,7 @@ pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json
 pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1
 pnpm steuern euer beispiel/atelier-2025.json
 pnpm steuern holding beispiel/holding-2026.json
+pnpm steuern rechnung beispiel/e-rechnung-2026.xml   # E-Rechnung prüfen
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 

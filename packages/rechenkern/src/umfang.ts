@@ -3,6 +3,7 @@ import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
+import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
@@ -60,6 +61,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AUSSCHLUESSE),
+  },
+  {
+    titel: "E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)",
+    fuerWen: "Alle, die Rechnungen von anderen Firmen bekommen",
+    jahre: unterstuetzteJahre("rechnung"),
+    nichtUnterstuetzt: RECHNUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
   },
 ];
 
