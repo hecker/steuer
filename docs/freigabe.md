@@ -57,7 +57,7 @@ Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im R
      ```
 
    - In `CHANGELOG.md` direkt unter der Überschrift dieser Version: `> **Fehlerhaft, bitte nicht verwenden:** ` und dahinter `fehler` und `wasTun` im gleichen Wortlaut. Ein Test prüft das.
-   - `kurz` steht nur auf der Startseite der Website, höchstens 300 Zeichen. Davor setzt die Seite „Version … bitte nicht verwenden.“, dahinter den Link zu diesem Abschnitt im CHANGELOG. Programm, CHANGELOG und Freigabe zeigen immer die ausführliche Fassung.
+   - Die Startseite der Website warnt nur mit `"website": true` im Eintrag, gedacht für Versionen, die viele nutzen. Sie zeigt dann `kurz`, höchstens 300 Zeichen. Davor setzt die Seite „Version … bitte nicht verwenden.“, dahinter den Link zu diesem Abschnitt im CHANGELOG. Programm, CHANGELOG und Freigabe zeigen immer die ausführliche Fassung.
    - `main` trägt schon die nächste Nummer und warnt deshalb nicht selbst. Sag am Anfang von `fehler`, ob auch der aktuelle Stand von `main` betroffen ist. Wenn ja, behebe den Fehler dort sofort oder rate ausdrücklich auch von `main` ab.
 2. **Warnung in die Freigabe schreiben,** nach dem Merge auf dem aktuellen `main`:
 
@@ -66,8 +66,8 @@ Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im R
    gh release edit v0.1.0 --title "0.1.0: fehlerhaft, bitte nicht verwenden" --notes-file freigabe-text.md
    ```
 
-3. **Website neu veröffentlichen,** siehe [web/README.md](../web/README.md). Die Startseite zeigt die Warnung aus derselben Datei.
+3. **Website neu veröffentlichen,** wenn der Eintrag `"website": true` hat, siehe [web/README.md](../web/README.md).
 4. **Auf npm warnen,** falls die Version dort liegt: `npm deprecate steuern@0.2.0 "Fehlerhaft: … Bitte 0.2.1 installieren."` npm zeigt den Text bei jeder Installation. Die Version nicht löschen.
 5. **Korrigieren:** Fehler mit einem Test beheben, der ihn vorher gezeigt hätte, und eine neue Version freigeben. Danach die Warnung um die neue Version ergänzen und Schritt 2 bis 4 wiederholen.
 
-Das Programm sucht nicht nach neuen Versionen, ins Netz geht es nur mit `pnpm abruf`. Wer die fehlerhafte Version schon hat, sieht die Warnung deshalb erst auf GitHub oder auf der Website. Ein `git pull` holt den aktuellen Stand, dort steht sie nur noch in `CHANGELOG.md`. Mit npm sieht man sie beim Installieren, danach nicht mehr von selbst. `npx steuern` nimmt außerdem eine schon geladene Version, `npx steuern@latest` immer die neueste.
+Das Programm sucht nicht nach neuen Versionen, ins Netz geht es nur mit `pnpm abruf`. Wer die fehlerhafte Version schon hat, sieht die Warnung deshalb erst auf GitHub oder, falls dort gezeigt, auf der Website. Ein `git pull` holt den aktuellen Stand, dort steht sie nur noch in `CHANGELOG.md`. Mit npm sieht man sie beim Installieren, danach nicht mehr von selbst. `npx steuern` nimmt außerdem eine schon geladene Version, `npx steuern@latest` immer die neueste.

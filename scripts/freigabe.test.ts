@@ -23,15 +23,16 @@ test("Fehlerhafte Versionen: vollständig und mit gleicher Warnung im Änderungs
   const liste = JSON.parse(lies("fehlerhafte-versionen.json")) as Fehlerhaft[];
   assert.ok(Array.isArray(liste));
   for (const f of liste) {
-    assert.deepEqual(Object.keys(f).sort(), ["fehler", "gemeldet", "kurz", "version", "wasTun"]);
+    assert.deepEqual(Object.keys(f).filter((k) => k !== "website").sort(), ["fehler", "gemeldet", "kurz", "version", "wasTun"]);
     assert.match(f.gemeldet, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(f.fehler && f.wasTun);
+    assert.ok(f.website === undefined || f.website === true);
     // Am Handy soll die Warnung die Startseite nicht beherrschen.
     assert.ok(f.kurz && f.kurz.length <= 300, `${f.version}: „kurz“ hat ${f.kurz?.length} Zeichen, erlaubt sind 1 bis 300.`);
     assert.ok(abschnitt(lies("CHANGELOG.md"), f.version)?.text.startsWith(warnung(f)), `CHANGELOG.md: Unter ${f.version} fehlt: ${warnung(f)}`);
   }
   assert.equal(new Set(liste.map((f) => f.version)).size, liste.length);
-  // Ohne Eintrag in der Liste warnen Programm, Website und Freigabetext nicht.
+  // Ohne Eintrag in der Liste warnen Programm und Freigabetext nicht.
   assert.equal(lies("CHANGELOG.md").split("> **Fehlerhaft, bitte nicht verwenden:**").length - 1, liste.length);
   // Nach einer Freigabe wird die Nummer erhöht, sonst warnt auch der korrigierte Stand vor sich selbst.
   const { version } = JSON.parse(lies("package.json"));
