@@ -52,6 +52,14 @@ Fehlt etwas, nennt das Programm es. Zum Ausprobieren: `beispiel/jahreserklaerung
 
 ## 5. Durch „Mein ELSTER“ führen
 
+**Zuerst prüfen**, ob noch etwas offen ist:
+
+```sh
+pnpm steuern abgabe ~/Steuern/2026/buchungen-2026.json --auszug <auszug> --kontoangaben <kontoangaben>
+```
+
+Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`. Gibt es keinen Kontoauszug, entscheidet der Mensch, ob und mit welchem Grund es mit `--ohne-auszug "<Grund>"` weitergeht.
+
 Ein Schritt nach dem anderen. Sieht die Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.
 
 1. Selbst anmelden und das Formular **Umsatzsteuererklärung** für das richtige Jahr öffnen. Fehlt das Jahr, ist es noch nicht freigeschaltet.

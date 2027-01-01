@@ -71,6 +71,8 @@ Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder
 pnpm steuern auskunft ~/Steuern/auskunft/auskunft.json --schreiben
 ```
 
+Vor dem Absenden: `pnpm steuern abgabe ~/Steuern/auskunft/auskunft.json`. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
+
 Geh jeden Satz mit dem Menschen durch, besonders die Erklärungen in Nummer 7. Er klärt das zuständige Finanzamt, füllt die eckigen Klammern, hängt Unterlagen an, unterschreibt und sendet selbst. Rate bei hohen Beträgen, den Antrag vorher von einer Steuerberatung lesen zu lassen, und einen Beleg über den Eingang aufzubewahren.
 
 Kommt die Antwort: Der Schritt muss genau so passieren wie beschrieben. Ist etwas anders, vorher neu fragen.

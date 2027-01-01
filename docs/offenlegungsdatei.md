@@ -13,7 +13,7 @@ pnpm steuern offenlegung … --rtf > offenlegung.rtf     # Datei zum Hochladen
 pnpm steuern offenlegung … --json                      # zur Weiterverarbeitung
 ```
 
-Das Programm lädt nichts hoch. `--rtf` gibt es erst, wenn der Abschluss festgestellt und unterschrieben ist.
+Das Programm lädt nichts hoch. `--rtf` gibt es erst, wenn der Abschluss festgestellt und unterschrieben und [nichts mehr offen ist](abgabe.md).
 
 ## Was eingereicht wird
 

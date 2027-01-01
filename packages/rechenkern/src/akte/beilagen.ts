@@ -1,4 +1,5 @@
 /** Fristen aus Dateien, die im Ordner der Akte liegen: Anteilstausch, Schenkung oder Erbschaft und Steuerbescheid. Gerechnet wird mit denselben Funktionen wie bei den einzelnen Befehlen. */
+import { type Schaetzung, trenneSchaetzungen } from "../abgabe/schaetzung.ts";
 import { berechneAnteilstausch } from "../anteilstausch/anteilstausch.ts";
 import type { Nachweisfrist } from "../anteilstausch/sperrfrist.ts";
 import { type Bescheidvergleich, vergleicheBescheid } from "../bescheid/bescheid.ts";
@@ -17,6 +18,16 @@ export interface Ordnerdatei {
   /** Ab dem durchsuchten Ordner, mit „/“ */
   pfad: string;
   text: string;
+}
+
+/** Eine geschätzte Angabe und die Datei, in der sie steht */
+export type Dateischaetzung = Schaetzung & { datei: string };
+
+/** Nimmt „schaetzungen“ heraus und merkt sie sich. Die Leser der Formate kennen das Feld nicht. */
+export function ohneSchaetzungen(datei: Ordnerdatei, geschaetzt: Dateischaetzung[]): Ordnerdatei {
+  const { text, schaetzungen } = trenneSchaetzungen(datei.text);
+  geschaetzt.push(...schaetzungen.map((s) => ({ ...s, datei: datei.pfad })));
+  return { ...datei, text };
 }
 
 export interface Beitrag {
@@ -136,8 +147,9 @@ function vergleicheBuchungen(akte: Akte, pfad: string, { jahr, firma }: Buchhalt
   ];
 }
 
-export function ausBeilage(akte: Akte, art: Beilagenart, datei: Ordnerdatei, heute: Tag): Beitrag {
+export function ausBeilage(akte: Akte, art: Beilagenart, roh: Ordnerdatei, heute: Tag, geschaetzt: Dateischaetzung[]): Beitrag {
   try {
+    const datei = ohneSchaetzungen(roh, geschaetzt);
     if (art === "anteilstausch") return ausTausch(akte, datei, heute);
     if (art === "schenkung") return ausSchenkung(akte, datei, heute);
     if (art === "bescheid") return ausBescheid(akte, datei, heute);
@@ -146,7 +158,7 @@ export function ausBeilage(akte: Akte, art: Beilagenart, datei: Ordnerdatei, heu
   } catch (fehler) {
     if (!(fehler instanceof SteuernFehler)) throw fehler;
     const was = art === "buchungen" ? "Sie ist deshalb nicht mit der Akte verglichen" : "Ihre Fristen fehlen deshalb hier";
-    return { fristen: [], bescheid: null, klaeren: [`„${datei.pfad}“ lässt sich nicht auswerten. ${was}: ${fehler.meldungen.join(" ")}`] };
+    return { fristen: [], bescheid: null, klaeren: [`„${roh.pfad}“ lässt sich nicht auswerten. ${was}: ${fehler.meldungen.join(" ")}`] };
   }
 }
 

@@ -8,6 +8,8 @@ import { test } from "node:test";
 const wurzel = resolve(import.meta.dirname, "../../..");
 const beispiel = join(wurzel, "beispiel/holding-2026.json");
 
+const OHNE_AUSZUG = ["--ohne-auszug", "Konto von Hand verglichen"];
+
 function cli(...args: string[]) {
   const { status, stdout, stderr } = spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { encoding: "utf8", cwd: wurzel });
   return { status, stdout, stderr };
@@ -31,17 +33,17 @@ test("Beispielholding: Text, JSON und Saldenliste", () => {
   const a = JSON.parse(cli("holding", beispiel, "--json").stdout);
   assert.equal(a.bilanz.summeCent, 33725937);
   assert.equal(a.gewerbesteuer.gewerbesteuer, 513600);
-  const liste = cli("holding", beispiel, "--saldenliste").stdout;
+  const liste = cli("holding", beispiel, "--saldenliste", ...OHNE_AUSZUG).stdout;
   assert.match(liste, /^1010;30000,00;Beteiligung Algenwerk GmbH\n/);
   assert.match(liste, /\n4420;5136,00;Gewerbesteuer\n$/);
 });
 
 test("Holding: E-Bilanz nur als Datei auf der Ausgabe, Hinweise daneben", () => {
-  const { status, stdout, stderr } = cli("holding", beispiel, "--ebilanz");
+  const { status, stdout, stderr } = cli("holding", beispiel, "--ebilanz", ...OHNE_AUSZUG);
   assert.equal(status, 0, stderr);
   assert.match(stdout, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<xbrli:xbrl [\s\S]*>337259\.37<[\s\S]*<\/xbrli:xbrl>\n$/);
   assert.match(stderr, /Entwurf[\s\S]*nicht mit ERiC geprüft/);
-  const ohne = cli("holding", geaendert((d) => { delete d["ebilanz"]; }), "--ebilanz");
+  const ohne = cli("holding", geaendert((d) => { delete d["ebilanz"]; }), "--ebilanz", ...OHNE_AUSZUG);
   assert.equal(ohne.status, 1);
   assert.match(ohne.stderr, /fehlt der Abschnitt „ebilanz“/);
 });

@@ -8,6 +8,8 @@ export interface Kontostand {
   konto: string;
   von: Tag;
   bis: Tag;
+  /** Ab hier deckt der Auszug das Konto ab. `von` kann wegen einer Nachbuchung früher liegen. */
+  auszugVon: Tag;
   zeitraumBekannt: boolean;
   anzahl: number;
   eingangCent: Cent;
@@ -117,6 +119,7 @@ function pruefeKonto(konto: string, auszuege: readonly Kontoauszug[], hinweise: 
     // Nachbuchungen tragen einen älteren Tag als der Auszug.
     von: tage.reduce(frueherer, erster.von),
     bis: kette.reduce((t, a) => spaeterer(t, a.bis), letzter.bis),
+    auszugVon: erster.von,
     zeitraumBekannt: auszuege.every((a) => a.zeitraumBekannt),
     anzahl: alle.length,
     eingangCent: summe(alle.filter((c) => c > 0)),

@@ -136,3 +136,7 @@ export { type Ordnerdatei } from "./akte/beilagen.ts";
 export { type Jahresstand, type Uebersicht, berechneUebersicht } from "./akte/uebersicht.ts";
 export { ICS_HINWEIS, hatTermine, kalenderdatei } from "./akte/kalender.ts";
 export { type Zahlungsabgleich, type Zahlungsabweichung, type Zahlungsseite, abweichungText, jahreswechselText } from "./akte/zahlungen.ts";
+export * from "./abgabe/format.ts";
+export { FRAGENDATEI, frageAb, fragenBetreffen, leseFragen } from "./abgabe/fragen.ts";
+export { type Getrennt, type Schaetzung, schaetzungText, trenneSchaetzungen } from "./abgabe/schaetzung.ts";
+export { pruefeAbgabe } from "./abgabe/abgabe.ts";

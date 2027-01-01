@@ -3,7 +3,7 @@ import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Quelle, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { istGruender } from "../umsatzsteuer/meldeangaben.ts";
-import { type Ordnerdatei, ausBeilage, beilagenart, bescheideOhneDatei } from "./beilagen.ts";
+import { type Dateischaetzung, type Ordnerdatei, ausBeilage, beilagenart, bescheideOhneDatei, ohneSchaetzungen } from "./beilagen.ts";
 import { MIT_ZAHLUNG, schlageZahlungenVor, trageAbgabenEin } from "./abgaben.ts";
 import { AKTE_FORMAT, AKTE_NICHT_UNTERSTUETZT, type Akte, type Akteart, PUNKTE, PUNKT_STAENDE, type Punktstand, type Uebersichtsfrist } from "./format.ts";
 import { fristenAusAkte } from "./fristen.ts";
@@ -32,6 +32,8 @@ export interface Uebersicht {
   akten: { name: string; art: Akteart; datei: string }[];
   /** Widersprüche und Lücken. Solange hier etwas steht, kann eine Frist fehlen oder falsch sein. */
   klaeren: { akte: string | null; text: string }[];
+  /** Geschätzte Angaben aus den gelesenen Dateien */
+  schaetzungen: Dateischaetzung[];
   /** Gebuchte Zahlungen, die zu einer offenen Meldung passen. Eingetragen ist davon nichts. */
   vorschlaege: { akte: string; text: string }[];
   /** Überfälliges zuerst, dann nach Tag. Erledigtes und Verstrichenes am Ende. */
@@ -56,11 +58,12 @@ function formatVon(text: string): string | null {
   }
 }
 
-function leseAkten(dateien: readonly Ordnerdatei[], heute: Tag): Akte[] {
+function leseAkten(dateien: readonly Ordnerdatei[], heute: Tag, geschaetzt: Dateischaetzung[]): Akte[] {
   const fehler: string[] = [];
-  const akten = dateien.flatMap(({ pfad, text }) => {
+  const akten = dateien.flatMap((datei) => {
+    const { pfad } = datei;
     try {
-      return [leseAkte(pfad, text, heute)];
+      return [leseAkte(pfad, ohneSchaetzungen(datei, geschaetzt).text, heute)];
     } catch (f) {
       if (!(f instanceof SteuernFehler)) throw f;
       fehler.push(...f.meldungen.map((m) => `„${pfad}“: ${m}`));
@@ -133,7 +136,8 @@ export function berechneUebersicht(dateien: readonly Ordnerdatei[], heute: Tag, 
     const format = formatVon(d.text);
     return format === null ? [] : [{ ...d, format }];
   }).sort((a, b) => (a.pfad < b.pfad ? -1 : 1));
-  const akten = leseAkten(mitFormat.filter((d) => d.format.startsWith(AKTE_FORMAT.replace(/\d+$/, ""))), heute);
+  const schaetzungen: Dateischaetzung[] = [];
+  const akten = leseAkten(mitFormat.filter((d) => d.format.startsWith(AKTE_FORMAT.replace(/\d+$/, ""))), heute, schaetzungen);
   if (akten.length === 0) throw new SteuernFehler(`In diesem Ordner liegt keine Akte. Leg je Person und Firma einen Ordner mit einer Datei „akte.json“ an. Das Format steht in docs/aktendatei.md.`);
 
   const klaeren: Uebersicht["klaeren"] = luecken.map((text) => ({ akte: null, text }));
@@ -152,7 +156,7 @@ export function berechneUebersicht(dateien: readonly Ordnerdatei[], heute: Tag, 
   const staende: Jahresstand[] = [];
   const vorschlaege: Uebersicht["vorschlaege"] = [];
   for (const akte of akten) {
-    const beitraege = (beilagen.get(akte) ?? []).map(({ art, datei }) => ausBeilage(akte, art, datei, heute));
+    const beitraege = (beilagen.get(akte) ?? []).map(({ art, datei }) => ausBeilage(akte, art, datei, heute, schaetzungen));
     const eigene = [...fristenAusAkte(akte, heute), ...beitraege.flatMap((b) => b.fristen)];
     const doppelt = [...new Set(eigene.map((f) => f.kennung).filter((k, i, alle) => alle.indexOf(k) !== i))];
     hakeBisDahinAb(akte, eigene);
@@ -173,10 +177,11 @@ export function berechneUebersicht(dateien: readonly Ordnerdatei[], heute: Tag, 
     fristen.push(...eigene);
     staende.push(...jahresstaende(akte, eigene));
   }
+  for (const pfad of new Set(schaetzungen.map((s) => s.datei))) klaeren.push({ akte: null, text: `In „${pfad}“ ist etwas geschätzt. Was daraus folgt, ist vorläufig.` });
   fristen.sort((a, b) => RANG[a.stand] - RANG[b.stand] || (a.faellig < b.faellig ? -1 : a.faellig > b.faellig ? 1 : 0));
 
   return {
-    art: "uebersicht", heute, akten: akten.map((a) => ({ name: a.name, art: a.art, datei: a.pfad })), klaeren, vorschlaege, fristen, staende, zahlungen: gleicheZahlungenAb(akten),
+    art: "uebersicht", heute, akten: akten.map((a) => ({ name: a.name, art: a.art, datei: a.pfad })), klaeren, schaetzungen, vorschlaege, fristen, staende, zahlungen: gleicheZahlungenAb(akten),
     hinweise: [
       "Ob etwas erledigt ist, steht nur in der Akte. Das Programm sieht nicht, was beim Finanzamt angekommen ist.",
       "Ein Zahltag ist erst eingehalten, wenn das Geld beim Finanzamt oder der Gemeinde ist. Überweise ein paar Tage vorher.",

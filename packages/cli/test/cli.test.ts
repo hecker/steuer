@@ -27,7 +27,7 @@ test("Beispielfirma 2025: vier Voranmeldungen", () => {
 });
 
 test("Voranmeldung als XML: Datei auf stdout, Hinweise auf stderr", () => {
-  const ok = cli("ustva", beispiel("atelier-2026.json"), "--zeitraum", "2026-Q1", "--xml");
+  const ok = cli("ustva", beispiel("atelier-2026.json"), "--zeitraum", "2026-Q1", "--xml", "--ohne-auszug", "Konto von Hand verglichen");
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /^<\?xml [^]*<Zeitraum>41<[^]*<\/Anmeldungssteuern>\n$/);
   assert.match(ok.stderr, /nicht versendet/);
@@ -95,10 +95,10 @@ test("Beispiel mit EU-Kunden: Zusammenfassende Meldung", () => {
 
 test("Zusammenfassende Meldung als CSV: Datei auf stdout, Hinweise auf stderr", () => {
   const datei = beispiel("eu-kunden-2026.json");
-  const ok = cli("zm", datei, "--zeitraum", "2026-Q1", "--csv");
+  const ok = cli("zm", datei, "--zeitraum", "2026-Q1", "--csv", "--ohne-auszug", "Konto von Hand verglichen");
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /^#v3\.0\n[^]*\nATU12345678,2000,S\nFR12345678901,650,S$/);
-  assert.match(ok.stderr, /^Meldung für 1\. Quartal 2026\.\n[^]*nicht versendet/);
+  assert.match(ok.stderr, /^Meldung für 1\. Quartal 2026\.\n[^]*nicht versendet/m);
   assert.equal(cli("zm", datei, "--zeitraum", "2026-Q2", "--csv").status, 1);
   assert.equal(cli("ustva", datei, "--zeitraum", "2026-Q1", "--csv").status, 2);
   assert.equal(cli("zm", datei, "--zeitraum", "2026-Q1", "--csv", "--json").status, 2);
@@ -157,7 +157,7 @@ test("Jede Ausgabe nennt Version und Commit", () => {
   const tausch = ["anteilstausch", beispiel("anteilstausch-2026.json")];
   for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, zm, euer, holding, fristen, voraus, jahr, tausch, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
   for (const args of [quartal, zm, euer, holding, fristen, voraus, jahr, tausch, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
-  const liste = cli(...holding, "--saldenliste");
+  const liste = cli(...holding, "--saldenliste", "--ohne-auszug", "Konto von Hand verglichen");
   // Davor stehen die Hinweise zum Abschluss.
   assert.ok(liste.stderr.endsWith(fuss));
   assert.doesNotMatch(liste.stdout, /Version|Commit/);

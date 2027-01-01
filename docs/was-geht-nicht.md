@@ -21,6 +21,7 @@
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
 | **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
+| **Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze** | Alle, die mit einer Datei dieses Programms etwas abgeben | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
@@ -421,6 +422,20 @@
 - Welche Stripe-Rechnung zu welcher Zahlung gehört
 - An welchem Tag eine Zahlung über Stripe für die Steuer zählt. Die Datei nennt den Tag, an dem Stripe sie angelegt hat
 - Buchungen anlegen. Der Abruf legt nur Auszüge und Belege ab
+
+**Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze**
+
+- Belege, Einnahmen und Konten, die in keiner Datei stehen und nach denen niemand gefragt hat
+- Eine Schätzung, die nicht unter „schaetzungen“ markiert ist. Auf Wörter wie „geschätzt“ im Text weist das Programm nur hin
+- Ob eine Schätzung richtig oder erlaubt ist, und ob du sie trotzdem abgeben darfst
+- Geschätzte Tage, Texte und Antworten mit Ja oder Nein. Sie gehören als Frage in die Liste offener Punkte
+- Schätzungen in Kontoangaben und im Kontoauszug
+- Kontoauszug zu einer Holdingdatei, zu mehreren Firmen auf einmal und zu privaten Dateien, z. B. Vermietung oder Lohn
+- Zahlen, die du von Hand in „Mein ELSTER“ einträgst. Gesperrt werden nur die Dateien dieses Programms
+- Berichtigung einer schon abgegebenen Erklärung und Anträge auf mehr Zeit
+- Erklärungen und Abschlüsse in der Liquidation einer GmbH oder UG
+- Lohnsteuer-Anmeldung, Gewinnausschüttung mit ihrer Anmeldung zur Kapitalertragsteuer und Antrag auf andere Vorauszahlungen. Die Werte zeigen die Befehle dafür, geprüft werden sie hier noch nicht
+- Aktienvergleich, Altersvorsorgedepot, Steuerbescheid, verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht. Dort gibt es nichts abzugeben
 
 **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis**
 

@@ -10,7 +10,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 ## Feste Regeln
 
 1. **Du rechnest nie selbst**, auch keine Fristen und Kosten. Jede Zahl kommt aus `pnpm steuern offenlegung`.
-2. **Du rätst nie.** Offene Punkte kommen in `offene-punkte-offenlegung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`.
+2. **Du rätst nie.** Offene Punkte kommen in `offene-punkte-offenlegung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`. Will der Mensch bis zum Beleg schätzen, nennt er die Zahl, nicht du, und sie wird unter `schaetzungen` markiert (`docs/abgabe.md`).
 3. **Du reichst nie etwas ein.** Registrieren, identifizieren, hochladen und absenden macht immer der Mensch. Frag nie nach Passwort oder Ausweis.
 4. **Du trägst nie einen Tag ein, an dem noch nichts geschehen ist.** Feststellung, Unterschrift und Übermittlung bleiben bis dahin `null`. Datier nichts zurück.
 5. **Echte Daten liegen außerhalb dieses Repos**, z. B. in `~/Steuern/gmbh-2026/`.
@@ -64,6 +64,8 @@ Derselbe Befehl mit `--protokoll`. Geh jeden Satz durch. Der Mensch füllt die e
 ```sh
 pnpm steuern offenlegung … --rtf > ~/Steuern/gmbh-2026/offenlegung-2026.rtf
 ```
+
+Die Datei entsteht nur, wenn nichts offen ist. Häng dazu `--auszug` mit `--kontoangaben` an oder, wenn der Mensch das so entscheidet, `--ohne-auszug "<Grund>"`. Bei einer Holding geht nur der zweite Weg. Was offen ist, zeigt `pnpm steuern abgabe` mit denselben Dateien. Alles dazu steht in `docs/abgabe.md`.
 
 1. Der Mensch öffnet die Datei und vergleicht jede Zahl mit dem unterschriebenen Abschluss.
 2. Er registriert und identifiziert sich auf `www.publikations-plattform.de`. Das kann dauern, also nicht am letzten Tag.

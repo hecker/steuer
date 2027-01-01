@@ -35,7 +35,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | Feld | Bedeutung |
 | --- | --- |
 | `name` | frei |
-| `steuernummer` | nur für die XML-Datei der Voranmeldung (`ustva … --xml`): die 13-stellige Nummer aus „Mein ELSTER“, nur Ziffern, die fünfte ist 0. Sonst weglassen. |
+| `steuernummer` | nur für die XML-Datei der Voranmeldung ([`ustva … --xml`](abgabe.md#4-dateien-zum-abgeben)): die 13-stellige Nummer aus „Mein ELSTER“, nur Ziffern, die fünfte ist 0. Sonst weglassen. |
 | `rechtsform` | `einzelunternehmen`, `freiberufler`, `ug`, `gmbh`. Für UG und GmbH geht nur die Umsatzsteuer. |
 | `umsatzsteuer` | `ist`: Steuer zählt, wenn der Kunde zahlt. `soll`: Steuer zählt, wenn du geleistet hast. `kleinunternehmer`: keine Umsatzsteuer auf deinen Rechnungen. `soll` ist der Normalfall. `ist` muss das Finanzamt genehmigt haben. |
 | `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. Weißt du es nicht, trag vorläufig `quartal` ein und ruf `pnpm steuern fristen` auf. |
@@ -111,7 +111,9 @@ Was noch unklar ist, steht nicht in der Buchungsdatei, sondern daneben in `offen
 - [x] Kamera: nur betrieblich genutzt, ja.
 ```
 
-`[x]` heißt beantwortet. Die lokale App zeigt die offenen Fragen an.
+`[x]` heißt beantwortet. Die lokale App zeigt die offenen Fragen an, und `pnpm steuern abgabe` sagt Nein, solange eine offen ist.
+
+Fehlt ein Beleg und du willst die Zahl bis dahin schätzen, markier sie mit `schaetzungen`. Wie das geht, steht in [Vor der Abgabe prüfen](abgabe.md).
 
 ## `einnahme`, `ausgabe` und `anlage`
 

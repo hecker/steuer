@@ -1,4 +1,5 @@
 import { readFileSync, statSync } from "node:fs";
+import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import {
   E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
@@ -12,12 +13,14 @@ import {
   ICS_HINWEIS, berechneUebersicht, kalenderdatei,
   alsRtf, bereiteLohnVor, bereiteOffenlegungVor, berechneAusschuettung,
   berechneVorauszahlungen, berechneLohnsteuer,
+  type Abgabepruefung, FRAGENDATEI, type Schaetzung, leseZeitraum, pruefeAbgabe, trenneSchaetzungen,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
   berechneBeteiligungswechsel, berechneFirmenverkauf,
   leseVorjahr, uebernehmeAbschluss, vergleicheVorjahr,
 } from "@steuern/rechenkern";
-import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, sammleAusEingabe, standText } from "@steuern/umgebung";
+import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, sammleAusEingabe, liesNachbarn, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
+import { abgabeText, schaetzungswarnung } from "./ausgabe-abgabe.ts";
 import { aktienvergleichText } from "./ausgabe-aktienvergleich.ts";
 import { altersvorsorgedepotText } from "./ausgabe-altersvorsorgedepot.ts";
 import { anlageKapText } from "./ausgabe-anlage-kap.ts";
@@ -87,6 +90,7 @@ const HILFE = `Aufruf:
   pnpm steuern lohnsteuer <datei> --zeitraum 2027-Q1 [--json]
   pnpm steuern vorjahr <datei> [--anlage <datei des neuen Jahres>] [--json]
   pnpm steuern uebersicht <ordner> [--json | --ics]
+  pnpm steuern abgabe  <datei> [--anlage <datei> ...] [--zeitraum 2026-Q1] [--auszug <auszug> ... | --ohne-auszug "<Grund>"] [--json]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
   pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
@@ -138,13 +142,18 @@ vorjahr: Werte aus dem Abschluss des Vorjahres prüfen und übernehmen, oder die
   --anlage: nur beim Vergleich, die Datei des neuen Jahres, z. B. die Buchungsdatei.
 uebersicht: alle Fristen aus allen Akten eines Ordners, für Person, Betrieb und Gesellschaften.
   --ics: Kalenderdatei ohne Beträge und Steuernummern. Speichern mit > steuerfristen.ics.
+abgabe: prüft vor der Abgabe alles auf einmal: Schätzungen, offene Fragen, unerklärte Umsätze. Rückgabewert 0 heißt Ja, 3 heißt Nein.
+  --auszug und --kontoangaben: Kontoauszug und Kontoangaben wie bei „konto“.
+  --ohne-auszug: Grund, warum es keinen Auszug gibt. Er steht im Ergebnis.
+  --jahr: nur für eine Kryptodatei.
+--xml, --csv, --ebilanz, --saldenliste und --rtf machen dieselbe Prüfung und nehmen dieselben Angaben zum Konto. Ist etwas offen, gibt es keine Datei.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
   --bild-brutto: Brutto, das du im Bild der Rechnung siehst. Wird mit den Daten verglichen.
   --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
 Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md,
-das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md,
+das der Schätzungen und offenen Punkte in docs/abgabe.md, das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md,
 das der Vermietungsdatei in docs/vermietungsdatei.md,
 das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
@@ -163,16 +172,25 @@ das der Aktendatei für die Übersicht in docs/aktendatei.md.
 const stand = ermittleStand();
 /** Steht unter jeder Ausgabe, bei --json als „programm“. */
 const FUSS = `${standText(stand)}\n${stand.fehlerhaft ? `ACHTUNG: ${fehlerhaftText(stand.fehlerhaft)}\n` : ""}`;
-const alsJson = (ergebnis: object): string => `${JSON.stringify({ programm: stand, ...ergebnis }, null, 2)}\n`;
+/** Geschätzte Angaben aus allen gelesenen Dateien. Sie stehen über jeder Ausgabe. */
+const geschaetzt: (Schaetzung & { datei: string })[] = [];
+/** Letzter Tag, wenn die Ausgabe nur einen Teil des Jahres zeigt */
+let zeitraumBis: string | null = null;
+const alsJson = (ergebnis: object): string => {
+  const { vorlaeufig } = schaetzungswarnung(geschaetzt, zeitraumBis);
+  return `${JSON.stringify({ programm: stand, ...(geschaetzt.length > 0 ? { vorlaeufig, schaetzungen: geschaetzt } : {}), ...ergebnis }, null, 2)}\n`;
+};
 
 class Aufruffehler extends Error {}
+/** Rückgabewert von „abgabe“, wenn noch etwas offen ist. 1 und 2 heißen: kein Ergebnis. */
+const NEIN = 3;
 
 function heute(): string {
   const d = new Date();
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 }
 
-function lies(datei: string): string {
+function liesRoh(datei: string): string {
   const pfad = eingabepfad(datei);
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(ausFreigabe(datei, MAX_BYTES) ?? readFileSync(pfad));
@@ -183,12 +201,48 @@ function lies(datei: string): string {
   }
 }
 
+/** Inhalt ohne „schaetzungen“. Was geschätzt ist, steht danach in `geschaetzt` und damit über der Ausgabe. */
+function lies(datei: string): string {
+  const { text, schaetzungen } = trenneSchaetzungen(liesRoh(datei));
+  geschaetzt.push(...schaetzungen.map((s) => ({ ...s, datei: basename(datei) })));
+  return text;
+}
+
+interface Kontowahl { auszug?: string[] | undefined; kontoangaben?: string | undefined; "ohne-auszug"?: string | undefined }
+
+function vorAbgabe(dateien: readonly string[], werte: Kontowahl & { zeitraum?: string | undefined; jahr?: string | undefined }): Abgabepruefung {
+  const { auszug, kontoangaben } = werte;
+  const grund = werte["ohne-auszug"];
+  const fragen = new Map<string, { name: string; text: string }>();
+  for (const datei of dateien) {
+    try {
+      for (const f of liesNachbarn(datei, FRAGENDATEI)) fragen.set(f.pfad, { name: f.name, text: f.text });
+    } catch (fehler) {
+      throw fehler instanceof Lesefehler ? new SteuernFehler(`Offene Punkte neben „${datei}“: ${fehler.message}`) : fehler;
+    }
+  }
+  return pruefeAbgabe({
+    dateien: dateien.map((d) => ({ name: basename(d), text: liesRoh(d) })),
+    fragen: [...fragen.values()],
+    zeitraum: werte.zeitraum ?? null, jahr: werte.jahr === undefined ? null : Number(werte.jahr),
+    konto: auszug ? { art: "auszug", gleicheAb: (buchungen) => gleicheDateienAb(buchungen, auszug, kontoangaben) } : grund === undefined ? null : { art: "ohne", grund: grund.trim() },
+    heute: heute(),
+  });
+}
+
+/** Eine Datei zum Abgeben gibt es erst, wenn nichts mehr offen ist. */
+function sperre(dateien: readonly string[], werte: Kontowahl & { zeitraum?: string | undefined }): void {
+  const p = vorAbgabe(dateien, werte);
+  if (!p.bereit) throw new SteuernFehler(["Die Datei zum Abgeben gibt es erst, wenn nichts mehr offen ist. Alles dazu zeigt „pnpm steuern abgabe“.", ...p.offen.map((o) => o.text)]);
+  process.stderr.write(`Prüfung vor der Abgabe: nichts offen.${p.ohneAuszug === null ? "" : ` Kein Kontoauszug geprüft. Grund: ${p.ohneAuszug}`}\n`);
+}
+
 function argumente(args: string[]) {
   try {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, vorlage: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
+      options: { zeitraum: { type: "string" }, vorlage: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -198,11 +252,14 @@ function argumente(args: string[]) {
 const VORLAEUFIG_JAHR = "Das Jahr ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
 const VORLAEUFIG = "Der Zeitraum ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
 
-function holding(inhalt: string, { json, saldenliste, ebilanz }: { json: boolean; saldenliste: boolean; ebilanz: boolean }): string {
+function holding(pfad: string, werte: Kontowahl & { json: boolean; saldenliste: boolean; ebilanz: boolean }): string {
+  const { json, saldenliste, ebilanz } = werte;
+  const inhalt = lies(pfad);
   const daten = leseHolding(inhalt);
   const abschluss = berechneHolding(daten);
   if (heute() <= `${abschluss.jahr}-12-31`) abschluss.hinweise.unshift(VORLAEUFIG);
   const hinweise = abschluss.hinweise.map((h) => `Hinweis: ${h}\n`).join("");
+  if (ebilanz || saldenliste) sperre([pfad], werte);
   if (ebilanz) {
     const datei = erstelleEBilanz(daten, abschluss, heute());
     process.stderr.write(`${E_BILANZ_HINWEIS}\n${E_BILANZ_HINWEIS_HOLDING}\n${hinweise}${FUSS}`);
@@ -286,6 +343,7 @@ function uebersicht(ordner: string, { json, ics }: { json: boolean; ics: boolean
     throw fehler;
   }
   const ergebnis = berechneUebersicht(sammlung.dateien, heute(), sammlung.luecken);
+  geschaetzt.push(...ergebnis.schaetzungen);
   if (json) return alsJson(ergebnis);
   if (!ics) return uebersichtText(ergebnis) + FUSS;
   process.stderr.write(`${[ICS_HINWEIS, ...ergebnis.klaeren.map((k) => `Bitte klären, hier kann etwas fehlen: ${k.akte === null ? "" : `${k.akte}: `}${k.text}`)].join("\n")}\n${FUSS}`);
@@ -297,15 +355,16 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
-  if (!mitZeitraum && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“, „zm“ und „lohnsteuer“.");
+  if (!mitZeitraum && befehl !== "abgabe" && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“, „zm“, „lohnsteuer“ und „abgabe“.");
   const mitJahr = befehl === "krypto" || befehl === "darlehen";
   if (mitJahr && !/^20\d{2}$/.test(values.jahr ?? "")) throw new Aufruffehler("Bitte das Steuerjahr angeben, z. B. --jahr 2026.");
-  if (!mitJahr && values.jahr !== undefined) throw new Aufruffehler("--jahr gibt es nur bei „krypto“ und „darlehen“.");
+  if (!mitJahr && befehl !== "abgabe" && values.jahr !== undefined) throw new Aufruffehler("--jahr gibt es nur bei „krypto“, „darlehen“ und „abgabe“.");
+  if (befehl === "abgabe" && values.jahr !== undefined && !/^20\d{2}$/.test(values.jahr)) throw new Aufruffehler("--jahr braucht ein Steuerjahr, z. B. --jahr 2026.");
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && befehl !== "gmbh" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“ und „gmbh“.");
   if (befehl !== "holding" && befehl !== "gmbh" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“ und „gmbh“.");
@@ -325,8 +384,13 @@ function starte(args: string[]): string {
   if (befehl === "konto" && !values.auszug) throw new Aufruffehler("Bitte den Kontoauszug angeben, z. B. --auszug auszug.xml.");
   if (befehl === "gmbh" && values.angaben === undefined) throw new Aufruffehler("Bitte die Abschlussdatei angeben, z. B. --angaben abschluss-2026.json. Das Format steht in docs/abschlussdatei.md.");
   if (befehl === "gewerbesteuer" && values.angaben === undefined) throw new Aufruffehler("Bitte die Gewerbesteuerdatei angeben, z. B. --angaben gewerbesteuer-2026.json. Das Format steht in docs/gewerbesteuerdatei.md.");
-  if (befehl !== "konto" && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“.");
-  if (!["est", "offenlegung", "vorauszahlungen", "firmenverkauf", "vorjahr"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“ und „vorjahr“.");
+  const zumAbgeben = values.xml || values.csv || values.ebilanz || values.saldenliste || values.rtf;
+  if (befehl !== "konto" && befehl !== "abgabe" && !zumAbgeben && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“ und „abgabe“ und wenn eine Datei zum Abgeben entsteht.");
+  if (befehl !== "abgabe" && !zumAbgeben && (values.kontoangaben !== undefined || values["ohne-auszug"] !== undefined)) throw new Aufruffehler("--kontoangaben und --ohne-auszug gibt es nur bei „abgabe“ und wenn eine Datei zum Abgeben entsteht.");
+  if (values.auszug && values["ohne-auszug"] !== undefined) throw new Aufruffehler("Bitte nur --auszug oder nur --ohne-auszug angeben.");
+  if (values.kontoangaben !== undefined && !values.auszug) throw new Aufruffehler("--kontoangaben gibt es nur zusammen mit --auszug.");
+  if (values["ohne-auszug"]?.trim() === "") throw new Aufruffehler("--ohne-auszug braucht einen Grund, z. B. --ohne-auszug \"Konto von Hand verglichen\".");
+  if (!["est", "offenlegung", "vorauszahlungen", "firmenverkauf", "vorjahr", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „vorjahr“ und „abgabe“.");
   if (befehl === "vorauszahlungen" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „vorauszahlungen“ bitte nur eine Buchungsdatei mit --anlage angeben.");
   if (befehl === "firmenverkauf" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „firmenverkauf“ geht nur eine Anlage: die Anteilstauschdatei.");
   if (befehl === "vorjahr" && (values.anlage ?? []).length > 1) throw new Aufruffehler("Bei „vorjahr“ bitte nur eine Datei mit --anlage angeben.");
@@ -337,6 +401,12 @@ function starte(args: string[]): string {
   if ([values.json, values.rtf, values.protokoll, values.bescheinigung].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --rtf, --protokoll oder --bescheinigung.");
   if (befehl !== "konto" && befehl !== "gmbh" && befehl !== "gewerbesteuer" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „gmbh“ und „gewerbesteuer“.");
   if (befehl === "uebersicht") return uebersicht(datei, values);
+  if (befehl === "abgabe") {
+    const pruefung = vorAbgabe([datei, ...(values.anlage ?? [])], values);
+    if (!pruefung.bereit) process.exitCode = NEIN;
+    return values.json ? alsJson(pruefung) : abgabeText(pruefung) + FUSS;
+  }
+  if (values.zeitraum) zeitraumBis = leseZeitraum(values.zeitraum).bis;
   if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
   if (befehl === "firmenverkauf") {
     const [tausch] = values.anlage ?? [];
@@ -424,6 +494,7 @@ function starte(args: string[]): string {
     if (values.json) return alsJson(ergebnis);
     if (values.rtf) {
       if (ergebnis.fehltNoch.length > 0) throw new SteuernFehler(["Die Datei zum Hochladen gibt es erst danach:", ...ergebnis.fehltNoch]);
+      sperre([datei, ...(values.anlage ?? [])], values);
       process.stderr.write(`${[...RTF_HINWEIS, ...ergebnis.hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
       return alsRtf(ergebnis.dokument);
     }
@@ -438,7 +509,7 @@ function starte(args: string[]): string {
     const ergebnis = berechneErbfall(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : erbfallText(ergebnis) + FUSS;
   }
-  if (befehl === "holding") return holding(lies(datei), values);
+  if (befehl === "holding") return holding(datei, values);
   if (befehl === "rechnung") return rechnung(datei, values);
   if (befehl === "konto") {
     const abgleich = gleicheDateienAb(lies(datei), values.auszug ?? [], values.angaben);
@@ -454,6 +525,7 @@ function starte(args: string[]): string {
   if (befehl === "gmbh") {
     const angaben = leseAbschlussangaben(lies(values.angaben ?? ""));
     const abschluss = berechneGmbh(buchhaltung, angaben);
+    if (values.ebilanz || values.saldenliste) sperre([datei, values.angaben ?? ""], values);
     if (values.ebilanz) {
       const datei = erstelleGmbhEBilanz(buchhaltung, angaben, abschluss, heute());
       process.stderr.write(`${[E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, ...hinweise.map((h) => `Hinweis: ${h}`), ...abschluss.hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
@@ -487,6 +559,7 @@ function starte(args: string[]): string {
       const { bezeichnung, bis } = meldungFuerCsv(zm);
       if (heute() <= bis) throw new SteuernFehler(`${VORLAEUFIG} Die CSV-Datei gibt es erst danach.`);
       const csv = erstelleZmCsv(zm);
+      sperre([datei], values);
       process.stderr.write(`${[`Meldung für ${bezeichnung}.`, ZM_CSV_HINWEIS, ...zm.hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
       return csv;
     }
@@ -506,9 +579,10 @@ function starte(args: string[]): string {
   ergebnis.hinweise.unshift(...hinweise);
   if (values.xml && ergebnis.art !== "euer") {
     if (heute() <= ende) throw new SteuernFehler(`${VORLAEUFIG} Die XML-Datei gibt es erst danach.`);
-    const datei = erstelleVoranmeldungXml(ergebnis, buchhaltung.firma);
+    const xml = erstelleVoranmeldungXml(ergebnis, buchhaltung.firma);
+    sperre([datei], values);
     process.stderr.write(`${[USTVA_XML_HINWEIS, ...ergebnis.hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
-    return datei;
+    return xml;
   }
   if (values.json) return alsJson(ergebnis);
   return (ergebnis.art === "euer" ? euerText(ergebnis) : voranmeldungText(ergebnis)) + FUSS;
@@ -517,8 +591,14 @@ function starte(args: string[]): string {
 const eingabe = process.argv.slice(2);
 // Bei npm trennt „--“ die Angaben ab, pnpm reicht es durch. Aus Gewohnheit getippt, soll es nicht stören.
 const args = eingabe[0] === "--" ? eingabe.slice(1) : eingabe;
+const DATEIAUSGABEN = ["--xml", "--csv", "--ebilanz", "--saldenliste", "--rtf", "--ics"];
 try {
-  process.stdout.write(starte(args));
+  const ausgabe = starte(args);
+  const { text } = schaetzungswarnung(geschaetzt, zeitraumBis);
+  // In einer Datei würde der Text stören. Dort gibt es ohnehin nur Schätzungen für spätere Zeiträume.
+  const inDatei = args.some((a) => DATEIAUSGABEN.includes(a));
+  if (inDatei) process.stderr.write(text);
+  process.stdout.write(args.includes("--json") || inDatei ? ausgabe : text + ausgabe);
 } catch (fehler) {
   if (fehler instanceof Aufruffehler) {
     process.stderr.write(`${fehler.message}\n\n${HILFE}\n${FUSS}`);

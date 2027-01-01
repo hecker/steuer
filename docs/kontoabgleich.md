@@ -51,6 +51,8 @@ Derselbe Auszug zweimal zählt einmal. Zwei gleiche Umsätze **in** einem Auszug
 
 Dazu kommen Hinweise: **Datum weicht ab** (auch über den Jahreswechsel) und **Vielleicht doppelt gebucht**. Das Programm korrigiert nichts. „Unterschied“ ist der Betrag, um den Konto und Buchungen auseinanderliegen. Auch bei 0,00 € kann etwas offen sein, wenn sich zwei Fehler aufheben.
 
+Vor der Abgabe prüft [`abgabe`](abgabe.md) den Auszug zusammen mit Schätzungen und offenen Fragen. Die Kontoangaben heißen dort `--kontoangaben`.
+
 ## 3. Entscheiden: die Datei mit den Kontoangaben
 
 Das Programm schlägt nur vor. Was du entschieden hast, steht in einer eigenen Datei, z. B. `konto-2026.json`, die du mit `--angaben` angibst:

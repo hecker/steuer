@@ -7,8 +7,8 @@ Du beschreibst, **was passiert ist**. Die doppelte Buchführung macht das Progra
 ```sh
 pnpm steuern holding <datei>                 # zum Lesen
 pnpm steuern holding <datei> --json          # zur Weiterverarbeitung
-pnpm steuern holding <datei> --saldenliste   # Konten für ein E-Bilanz-Programm
-pnpm steuern holding <datei> --ebilanz       # E-Bilanz als XBRL-Datei (Entwurf)
+pnpm steuern holding <datei> --saldenliste --ohne-auszug "<Grund>"   # Konten für ein E-Bilanz-Programm
+pnpm steuern holding <datei> --ebilanz --ohne-auszug "<Grund>"       # E-Bilanz als XBRL-Datei (Entwurf)
 ```
 
 ## Grundregeln
@@ -251,10 +251,12 @@ Nur für `--ebilanz` nötig.
 - `fruehereAbschreibungen`: Abschreibungen aus Vorjahren auf Beteiligungen, die am 1. Januar noch da waren, je Beteiligung eine Summe: `{"beteiligung": "…", "betrag": "3000,00"}`. Gab es keine, `[]` schreiben.
 
 ```sh
-pnpm -s steuern holding <datei> --ebilanz > ebilanz.xml
+pnpm -s steuern holding <datei> --ebilanz --ohne-auszug "Konto von Hand verglichen" > ebilanz.xml
 ```
 
 Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
+
+Saldenliste und E-Bilanz entstehen erst, wenn [nichts mehr offen ist](abgabe.md). Den Kontoauszug kann das Programm bei einer Holding nicht abgleichen, deshalb nennst du einen Grund.
 
 **Sie ist ein Entwurf.** Schema und Rechenregeln der Taxonomie sind geprüft, das Prüfprogramm ERiC der Finanzverwaltung noch nicht. Das Programm versendet nichts. Weicht die Steuer bei der Abgrenzung von der Handelsbilanz ab, bricht `--ebilanz` ab: Dafür fehlt die Überleitungsrechnung.
 
