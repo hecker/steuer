@@ -92,6 +92,13 @@ test("CI: „alles-bestanden“ wartet auf jeden anderen Job", () => {
   assert.deepEqual(wartet, namen.filter((n) => n !== "alles-bestanden"));
 });
 
+test("CI: Die zwei Hälften ergeben zusammen „pnpm test“", () => {
+  const ci = readFileSync(join(wurzel, ".github/workflows/pruefung.yml"), "utf8");
+  const ganz: string = JSON.parse(readFileSync(join(wurzel, "package.json"), "utf8")).scripts.test;
+  const teile = [...ci.matchAll(/^ {6}- run: pnpm exec (node --test .+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(teile, [1, 2].map((n) => ganz.replace("node --test ", `node --test --test-shard=${n}/2 `)));
+});
+
 test("CLA: Vorlage für Pull Requests nennt die aktuelle Fassung", () => {
   const lies = (datei: string): string => readFileSync(join(wurzel, datei), "utf8");
   const vorlage = lies(".github/pull_request_template.md");
