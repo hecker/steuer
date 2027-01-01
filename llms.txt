@@ -92,6 +92,10 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 
 - [Altersvorsorgedepot 2027: Wie hoch sind Zulage und Steuervorteil?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/altersvorsorgedepot-zulage-2027.md): Grundzulage, Kinderzulage, Bonus unter 25, Mindestbeitrag, Steuerabzug und Steuer bei der Auszahlung des Altersvorsorgedepots 2027.
 
+## Regeln, mit denen Steuern sinken oder später fällig werden 2027
+
+- [Weniger oder später Steuern zahlen: Regeln, Bedingungen und Grenzen 2027](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/steuern-senken-regeln-grenzen-2027.md): Welche Regeln Steuern senken oder aufschieben, für Selbstständige, Firmen, Familien, Immobilien und Geldanlage, mit Bedingungen, Fallen, Rechtslage und Quelle, Stand 2027.
+
 ## Umsatzsteuer 2026
 
 - [Ist- oder Soll-Versteuerung 2026: Wann muss ich die Umsatzsteuer zahlen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/ist-versteuerung-oder-soll-versteuerung-2026.md): Unterschied zwischen Ist- und Soll-Versteuerung 2026 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.
