@@ -1,0 +1,300 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import {
+  type Einkommensteuer, EST_AUSSCHLUESSE, type Feststellung, berechneEinkommensteuer, berechneFeststellung, berechneGewerbesteuererklaerung, leseBuchhaltung, leseEinkommensteuer, leseFeststellung, leseGewerbesteuerangaben,
+  leseGrundlage,
+} from "../src/index.ts";
+import { verteile } from "../src/feststellung/feststellung.ts";
+import { ausschluesse, type FeststellungArt } from "../src/feststellung/format.ts";
+import { KLEIN, anlage, ausgabe, bricht, datei, einnahme, euer } from "./hilfe.ts";
+
+type Felder = Record<string, unknown>;
+type Roh = any;
+const lies = (name: string): string => readFileSync(new URL(`../../../beispiel/${name}`, import.meta.url), "utf8");
+const GBR: Felder = { ...KLEIN, name: "Test GbR", rechtsform: "gbr", umsatzsteuer: "ist", voranmeldung: "befreit" };
+const HEUTE = "2027-01-15";
+
+const person = (name: string, zaehler: number, nenner: number, rest: Felder = {}): Felder =>
+  ({ name, anteil: { zaehler, nenner }, vorabgewinn: "0,00", verguetungen: [], eigeneKosten: [], kilometer: 0, homeofficeTage: 0, ...rest });
+const vermieter = (name: string, zaehler: number, nenner: number, rest: Felder = {}): Felder => ({ name, anteil: { zaehler, nenner }, eigeneKosten: [], kilometer: 0, ...rest });
+const DRITTEL = [person("Ada", 1, 3), person("Ben", 1, 3), person("Cem", 1, 3)];
+const HALB = [person("Ada", 1, 2), person("Ben", 1, 2)];
+const angaben = (art: FeststellungArt, beteiligte: Felder[], rest: Felder = {}, jahr = 2025): Roh => ({
+  format: "steuern-feststellung/1", jahr, name: "Test GbR", art, gemeinschaft: "gbr", beteiligte,
+  gewerbesteuer: art === "gewerblich" ? { hebesatz: 400, hinzurechnungenOderKuerzungen: false } : null,
+  ...(art === "vermietung" ? { paarZusammen: false } : {}), ausschluss: Object.fromEntries(Object.keys(ausschluesse(art)).map((k) => [k, false])), ...rest,
+});
+const buecher = (gewinn: string, mehr: Felder[] = [], jahr = 2025): string => {
+  const tag = `${jahr}-05-05`;
+  return datei(jahr, GBR, [gewinn.startsWith("-") ? ausgabe("ohne-umsatzsteuer", tag, { netto: gewinn.slice(1) }) : einnahme("steuerfrei-ohne-vorsteuer", tag, { netto: gewinn }), ...mehr]);
+};
+const rechne = (roh: Roh, grundlage: string): Feststellung => {
+  const g = leseGrundlage(grundlage);
+  assert.ok(g);
+  return berechneFeststellung(leseFeststellung(JSON.stringify(roh)), g);
+};
+const einkuenfte = (f: Feststellung): number[] => f.beteiligte.map((b) => b.einkuenfteCent);
+const eintrag = (f: Feststellung, kennzahl: string, wer: string | null = null): string | undefined => f.eintragungen.find((e) => e.kennzahl === kennzahl && e.person === wer)?.eingabe;
+
+test("Verteilen: ganze Cent, nichts geht verloren", () => {
+  const teile = (...b: [number, number][]) => b.map(([zaehler, nenner]) => ({ zaehler, nenner }));
+  assert.deepEqual(verteile(100, teile([1, 3], [1, 3], [1, 3])), [34, 33, 33]);
+  assert.deepEqual(verteile(-100, teile([1, 3], [1, 3], [1, 3])), [-34, -33, -33]);
+  assert.deepEqual(verteile(200, teile([1, 3], [1, 3], [1, 3])), [67, 67, 66]);
+  assert.deepEqual(verteile(100, teile([1, 6], [1, 3], [1, 2])), [17, 33, 50]); // 16,67 hat den größten Rest
+  assert.deepEqual(verteile(1, teile([1, 2], [1, 2])), [1, 0]);
+  assert.deepEqual(verteile(0, teile([1, 2], [1, 2])), [0, 0]);
+  assert.deepEqual(verteile(900719925474099, teile([1, 3], [2, 3])), [300239975158033, 600479950316066]);
+});
+
+test("Beispiel GbR 2025: Vorabgewinn, Vergütung, eigene Kosten und Gewerbesteuer", () => {
+  const f = rechne(JSON.parse(lies("gbr-feststellung-2025.json")), lies("gbr-2025.json"));
+  // 80.000 + 15.200 - 6.000 - 1.140 - 10.260 - 12.000 - 4.799
+  assert.equal(f.ergebnisCent, 6100100);
+  assert.equal(f.verteiltCent, 5500100); // ohne den Vorabgewinn von 6.000
+  assert.deepEqual(f.beteiligte.map((b) => b.anteilCent), [1833367, 1833367, 1833366]);
+  // Ada - (250 + 500 km × 0,30 + 100 Tage × 6), Ben + 6.000, Mia + 12.000
+  assert.deepEqual(einkuenfte(f), [1733367, 2433367, 3033366]);
+  assert.equal(f.summeCent, 7200100);
+  // 72.000 - 24.500 = 47.500 × 3,5 % = 1.662,50, abgerundet 1.662, × 410 %
+  assert.deepEqual(f.gewerbesteuer, { messbetragCent: 166200, zuZahlenCent: 681420, geschaetzt: true });
+  assert.deepEqual(f.beteiligte.map((b) => [b.messbetragCent, b.gewerbesteuerCent]), Array(3).fill([55394, 227117])); // je 33,33 %
+  assert.equal(f.abgabe.frist, "2026-07-31");
+  // Anlage FE-G: nach Schlüssel, Vorabgewinn, Saldo der Sonderbetriebseinnahmen und -ausgaben
+  assert.deepEqual(["100", "108", "113"].map((k) => eintrag(f, k)), ["55001,00", "6000,00", "11000,00"]);
+  assert.deepEqual(["Ada Beispiel (erfunden)", "Ben Beispiel (erfunden)", "Mia Muster (erfunden)"].map((n) => eintrag(f, "113", n)), ["-1000,00", undefined, "12000,00"]);
+  assert.ok(f.hinweise.some((h) => h.includes("eigene Gewerbesteuererklärung")));
+});
+
+test("Verlust wird nach demselben Anteil verteilt, ohne Gewerbesteuer", () => {
+  const f = rechne(angaben("gewerblich", DRITTEL), buecher("-1000,00"));
+  assert.deepEqual(einkuenfte(f), [-33334, -33333, -33333]);
+  assert.deepEqual(f.gewerbesteuer, { messbetragCent: 0, zuZahlenCent: 0, geschaetzt: true });
+  assert.ok(f.hinweise.some((h) => h.includes("um einen Cent abweichen")));
+});
+
+test("Vorabgewinn: höchstens der Gewinn", () => {
+  const mit = (vorabgewinn: string) => angaben("freiberuflich", [person("Ada", 1, 2, { vorabgewinn }), person("Ben", 1, 2)]);
+  assert.deepEqual(einkuenfte(rechne(mit("1000,00"), buecher("1000,00"))), [100000, 0]);
+  assert.deepEqual(einkuenfte(rechne(mit("400,00"), buecher("1000,00"))), [70000, 30000]);
+  bricht(() => rechne(mit("1000,01"), buecher("1000,00")), /höher als der Gewinn/);
+  bricht(() => rechne(mit("0,01"), buecher("-1000,00")), /höher als der Gewinn/);
+});
+
+test("Gewerbesteuer: Freibetrag, Abrundung und Vergütungen", () => {
+  const von = (gewinn: string, beteiligte = HALB, mehr: Felder[] = []) => rechne(angaben("gewerblich", beteiligte), buecher(gewinn, mehr));
+  const erklaerung = (f: Feststellung) => f.hinweise.some((h) => h.includes("eigene Gewerbesteuererklärung"));
+  assert.equal(von("24500,00").gewerbesteuer?.messbetragCent, 0);
+  assert.equal(erklaerung(von("24500,00")), false);
+  // 24.599,99 wird 24.500, die Erklärung ist trotzdem nötig
+  assert.equal(von("24599,99").gewerbesteuer?.messbetragCent, 0);
+  assert.equal(erklaerung(von("24599,99")), true);
+  // 100 × 3,5 % = 3,50, abgerundet 3, × 400 % = 12
+  const knapp = von("24600,00");
+  assert.deepEqual(knapp.gewerbesteuer, { messbetragCent: 300, zuZahlenCent: 1200, geschaetzt: true });
+  assert.deepEqual(knapp.beteiligte.map((b) => [b.messbetragCent, b.gewerbesteuerCent]), [[150, 600], [150, 600]]);
+  // EÜR 25.000 - 5.000 = 20.000, die Vergütung zählt wieder dazu: 500 × 3,5 % = 17,50, abgerundet 17, × 400 %
+  const mitLohn = von("25000,00", [person("Ada", 1, 2, { verguetungen: ["b2"] }), person("Ben", 1, 2)], [ausgabe("ohne-umsatzsteuer", "2025-06-01", { netto: "5000,00" })]);
+  assert.deepEqual(einkuenfte(mitLohn), [1500000, 1000000]);
+  assert.deepEqual(mitLohn.gewerbesteuer, { messbetragCent: 1700, zuZahlenCent: 6800, geschaetzt: true });
+});
+
+test("Gewerbesteuer aus den Bescheiden: Anteil in Prozent mit zwei Stellen", () => {
+  const f = rechne(angaben("gewerblich", [person("Ada", 1, 3), person("Ben", 2, 3)], { gewerbesteuer: { messbetrag: "1000,00", zuZahlen: "4000,00" } }), buecher("60000,00"));
+  // 33,33 % und 66,67 %
+  assert.deepEqual(f.beteiligte.map((b) => [b.messbetragCent, b.gewerbesteuerCent]), [[33330, 133320], [66670, 266680]]);
+  assert.equal(f.gewerbesteuer?.geschaetzt, false);
+  assert.equal(f.eintragungen.some((e) => e.text.includes("geschätzt")), false);
+});
+
+test("Eigene Kosten: Kilometer und Höchstbetrag im Homeoffice", () => {
+  const kosten = (rest: Felder) => rechne(angaben("freiberuflich", [person("Ada", 1, 2, rest), person("Ben", 1, 2)]), buecher("10000,00")).beteiligte[0]?.eigeneKostenCent;
+  assert.equal(kosten({ kilometer: 1 }), 30);
+  assert.equal(kosten({ homeofficeTage: 209 }), 125400);
+  assert.equal(kosten({ homeofficeTage: 210 }), 126000);
+  assert.equal(kosten({ homeofficeTage: 211 }), 126000);
+  const posten = (betrag: string, art: string) => ({ text: "Test", art, betrag, datum: "2025-12-31" });
+  const f = rechne(angaben("freiberuflich", [person("Ada", 1, 2, { eigeneKosten: [posten("10,00", "edv"), posten("5,50", "edv"), posten("1,00", "reise")] }), person("Ben", 1, 2)]), buecher("10000,00"));
+  assert.equal(f.beteiligte[0]?.einkuenfteCent, 498350);
+  assert.ok(f.eintragungen.some((e) => e.formular === "Anlage SE" && e.eingabe === "15,50")); // gleiche Art zusammengezählt
+});
+
+test("Frist: 31. Juli, am Wochenende der nächste Werktag", () => {
+  assert.equal(rechne(angaben("freiberuflich", HALB), buecher("1,00")).abgabe.frist, "2026-07-31"); // Freitag
+  assert.equal(rechne(angaben("freiberuflich", HALB, {}, 2026), buecher("1,00", [], 2026)).abgabe.frist, "2027-08-02"); // 31.07.2027 ist ein Samstag
+});
+
+test("Freie Berufe: keine Gewerbesteuer, Zeilen von 2026 ohne Kennzahl", () => {
+  const f = rechne(angaben("freiberuflich", HALB, {}, 2026), buecher("60000,00", [], 2026));
+  assert.equal(f.gewerbesteuer, null);
+  const zeile = f.eintragungen.find((e) => e.eingabe === "60000,00");
+  assert.equal(zeile?.formular, "Anlage FE-S");
+  assert.equal(zeile?.kennzahl, null);
+});
+
+test("Vergütung: nur was die GbR im Jahr bezahlt und ganz abgezogen hat", () => {
+  const mit = (buchung: Felder, ids = ["b2"]) => rechne(angaben("freiberuflich", [person("Ada", 1, 2, { verguetungen: ids }), person("Ben", 1, 2)]), buecher("10000,00", [buchung]));
+  const arbeit = { netto: "1000,00" };
+  assert.deepEqual(einkuenfte(mit(ausgabe("ohne-umsatzsteuer", "2025-06-01", arbeit))), [550000, 450000]);
+  bricht(() => mit(ausgabe("ohne-umsatzsteuer", "2025-06-01", arbeit), ["b1"]), /keine Ausgabe/);
+  bricht(() => mit(ausgabe("ohne-umsatzsteuer", "2025-06-01", arbeit), ["fehlt"]), /keine Ausgabe/);
+  bricht(() => mit(ausgabe("inland-19", "2025-06-01", { ...arbeit, steuer: "190,00" })), /enthält Umsatzsteuer/);
+  bricht(() => mit({ ...ausgabe("ohne-umsatzsteuer", "2025-12-01", arbeit), zahlungsdatum: "2026-02-01" }), /nicht in voller Höhe/);
+});
+
+test("Beispiel gemeinsame Wohnung 2025", () => {
+  const roh = JSON.parse(lies("vermietung-feststellung-2025.json")) as Roh;
+  const f = rechne(roh, lies("vermietung-gemeinsam-2025.json"));
+  // 3/4 von 609,10 = 456,825 und 1/4 = 152,275: der halbe Cent geht an den ersten Eintrag
+  assert.equal(f.ergebnisCent, 60910);
+  assert.deepEqual(f.beteiligte.map((b) => b.anteilCent), [45683, 15227]);
+  assert.deepEqual(einkuenfte(f), [-14317, 11627]); // Mia - 600 Zinsen, Tom - 120 km × 0,30
+  assert.equal(f.summeCent, -2690);
+  assert.equal(f.pflicht, true);
+  assert.ok(f.eintragungen.filter((e) => e.formular === "Anlage FE-V-Objekt" && e.text.startsWith("Schuldzinsen")).every((e) => e.zeile === null));
+  const paar = rechne({ ...roh, paarZusammen: true }, lies("vermietung-gemeinsam-2025.json"));
+  assert.equal(paar.pflicht, false);
+  assert.ok(paar.hinweise[0]?.includes("§ 180 Abs. 3 AO"));
+});
+
+test("Nicht unterstützte Fälle und fehlende Antworten brechen ab", () => {
+  for (const art of ["freiberuflich", "gewerblich", "vermietung"] as const) {
+    const beteiligte = art === "vermietung" ? [vermieter("Ada", 1, 2), vermieter("Ben", 1, 2)] : HALB;
+    for (const frage of Object.keys(ausschluesse(art))) {
+      const d = angaben(art, beteiligte);
+      bricht(() => leseFeststellung(JSON.stringify({ ...d, ausschluss: { ...d.ausschluss, [frage]: true } })), /^Nicht unterstützt: .*Steuerberatung/);
+      bricht(() => leseFeststellung(JSON.stringify({ ...d, ausschluss: { ...d.ausschluss, [frage]: undefined } })), new RegExp(frage));
+    }
+  }
+});
+
+test("Fehler in der Feststellungsdatei", () => {
+  const falsch = (muster: RegExp, art: FeststellungArt, beteiligte: Felder[], rest: Felder = {}, jahr = 2025) => bricht(() => leseFeststellung(JSON.stringify(angaben(art, beteiligte, rest, jahr))), muster);
+  falsch(/nicht genau ein Ganzes/, "freiberuflich", [person("Ada", 33, 100), person("Ben", 33, 100), person("Cem", 33, 100)]);
+  falsch(/nicht genau ein Ganzes/, "freiberuflich", [person("Ada", 2, 3), person("Ben", 1, 2)]);
+  falsch(/mindestens zwei/, "freiberuflich", [person("Ada", 1, 1)]);
+  falsch(/Name steht mehrfach/, "freiberuflich", [person("Ada", 1, 2), person("Ada", 1, 2)]);
+  falsch(/„b2“ steht mehrfach/, "freiberuflich", [person("Ada", 1, 2, { verguetungen: ["b2"] }), person("Ben", 1, 2, { verguetungen: ["b2"] })]);
+  falsch(/nicht in 2025/, "freiberuflich", [person("Ada", 1, 2, { eigeneKosten: [{ text: "Kurs", art: "fortbildung", betrag: "1,00", datum: "2026-01-01" }] }), person("Ben", 1, 2)]);
+  falsch(/nur bei „gewerblich“/, "freiberuflich", HALB, { gewerbesteuer: { hebesatz: 400, hinzurechnungenOderKuerzungen: false } });
+  falsch(/Für ein Gewerbe fehlt/, "gewerblich", HALB, { gewerbesteuer: null });
+  falsch(/lässt sie sich nicht schätzen/, "gewerblich", HALB, { gewerbesteuer: { hebesatz: 400, hinzurechnungenOderKuerzungen: true } });
+  falsch(/beide Bescheide prüfen/, "gewerblich", HALB, { gewerbesteuer: { messbetrag: "0,00", zuZahlen: "1,00" } });
+  falsch(/hebesatz/, "gewerblich", HALB, { gewerbesteuer: { hebesatz: 199, hinzurechnungenOderKuerzungen: false } });
+  falsch(/Ein gemeinsamer Betrieb ist „gbr“/, "freiberuflich", HALB, { gemeinschaft: "miteigentum" });
+  falsch(/gibt es nur mit einem Betrieb/, "vermietung", HALB);
+  falsch(/genau zwei Beteiligten/, "vermietung", ["Ada", "Ben", "Cem"].map((n) => vermieter(n, 1, 3)), { paarZusammen: true });
+  falsch(/2024/, "freiberuflich", HALB, {}, 2024);
+  falsch(/tippfehler/, "freiberuflich", HALB, { tippfehler: 1 });
+});
+
+test("Feststellungsdatei und Zahlen müssen zusammenpassen", () => {
+  bricht(() => rechne(angaben("freiberuflich", HALB, { name: "Andere GbR" }), buecher("1,00")), /Der Name muss genau gleich sein/);
+  bricht(() => rechne(angaben("freiberuflich", HALB), buecher("1,00", [], 2026)), /dasselbe Jahr/);
+  bricht(() => rechne(angaben("freiberuflich", HALB), lies("vermietung-gemeinsam-2025.json")), /gehört eine Buchungsdatei/);
+  bricht(() => rechne(angaben("freiberuflich", HALB), datei(2025, { ...GBR, ende: "2025-10-31" }, [einnahme("steuerfrei-ohne-vorsteuer", "2025-05-05", { netto: "1,00" })])), /endete/);
+  assert.equal(leseGrundlage(lies("maklerin-2025.json")), null);
+  assert.equal(leseGrundlage(lies("vermietung-2025.json")), null);
+});
+
+test("EÜR der GbR: Zeile für die Feststellung, Persönliches bricht ab", () => {
+  const e = (buchungen: Felder[], jahr = 2025) => euer(jahr, GBR, buchungen);
+  const zeile = (jahr: number) => e([einnahme("steuerfrei-ohne-vorsteuer", `${jahr}-05-05`, { netto: "100,00" })], jahr).ergebnis.at(-1);
+  assert.deepEqual([zeile(2025)?.zeile, zeile(2025)?.betragCent], [98, 10000]);
+  assert.equal(zeile(2026)?.zeile, 99);
+  const dort = /gehört nicht in die Buchungsdatei der GbR/;
+  bricht(() => e([{ art: "homeoffice", tage: 10 }]), dort);
+  bricht(() => e([{ art: "kilometer", kilometer: 10 }]), dort);
+  bricht(() => e([ausgabe("inland-19", "2025-03-03", { netto: "10,00", steuer: "1,90", kategorie: "telekommunikation", gemischteNutzung: { gegenstand: "vertrag", betrieblichProzent: 50 } })]), dort);
+  bricht(() => e([anlage("2025-03-03", { netto: "1500,00", steuer: "285,00", abschreibung: "digital-1-jahr", abgang: { art: "entnahme", datum: "2025-09-01", teilwert: "400,00", einkaufspreis: "400,00" } })]), /privat übernehmen oder nutzen/);
+  const buchhaltung = leseBuchhaltung(buecher("60000,00")).buchhaltung;
+  bricht(() => berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(lies("gewerbesteuer-2025.json"))), /Gewerbesteuererklärung einer GbR wird noch nicht unterstützt/);
+});
+
+// Übergabe an die Einkommensteuer
+const OHNE = { betrieb: null, lohn: false, kapital: false, krypto: false, vermietung: [] };
+const esPerson = (name: string, anlagen: Felder, rest: Felder = {}): Felder => ({
+  name, kirchensteuerpflichtig: false, anlagen: { ...OHNE, ...anlagen }, lohnersatz: "0,00",
+  altersvorsorge: { arbeitnehmeranteil: "0,00", arbeitgeberanteil: "0,00", gesetzlicheRente: "0,00", versorgungswerk: "0,00", basisrente: "0,00" },
+  krankenversicherung: { art: "privat", beitraege: "0,00", erstattet: "0,00", zuschuss: "0,00", wahlleistungen: "0,00" }, pflegeversicherung: { beitraege: "0,00", erstattet: "0,00", zuschuss: "0,00" },
+  krankheitskostenAnspruch: false, weitereVorsorge: { arbeitslosigkeit: "0,00", erwerbsunfaehigkeit: "0,00", unfallHaftpflichtRisikoleben: "0,00" },
+  behinderung: null, hinterbliebenenPauschbetrag: false, gewerbesteuer: null, ...rest,
+});
+const est = (personen: Felder[], ...anlagen: string[]): Einkommensteuer => berechneEinkommensteuer(leseEinkommensteuer(JSON.stringify({
+  format: "steuern-einkommensteuer/1", jahr: 2025, ausschluss: Object.fromEntries(Object.keys(EST_AUSSCHLUESSE).map((k) => [k, false])), veranlagung: personen.length === 2 ? "zusammen" : "einzeln", personen, kinder: [],
+  spenden: "0,00", kirchensteuer: { gezahlt: "0,00", erstattet: "0,00" }, belastungen: [], pflege: [], haushalt: { minijob: "0,00", dienste: "0,00", handwerker: "0,00" },
+  vorauszahlungen: { einkommensteuer: "0,00", solidaritaetszuschlag: "0,00" },
+})), anlagen, HEUTE);
+const MIT = { beteiligungen: ["Test GbR"] };
+const text = (roh: Roh): string => JSON.stringify(roh);
+const eigener = (gewinn: string): string => datei(2025, { ...GBR, name: "Eigener Laden", rechtsform: "einzelunternehmen" }, [gewinn.startsWith("-") ? ausgabe("ohne-umsatzsteuer", "2025-05-05", { netto: gewinn.slice(1) }) : einnahme("steuerfrei-ohne-vorsteuer", "2025-05-05", { netto: gewinn })]);
+
+test("Einkommensteuer: Anteil am freien Beruf", () => {
+  const e = est([esPerson("Ada", MIT)], text(angaben("freiberuflich", HALB)), buecher("60000,00"));
+  // 30.000 - 36, z = 1,2521: (176,64 × 1,2521 + 2.397) × 1,2521 + 1.015,13 = 4.293,3…
+  assert.equal(e.zuVersteuernCent, 2996400);
+  assert.equal(e.tariflicheSteuerCent, 429300);
+  assert.equal(e.ermaessigungGewerbesteuerCent, 0);
+  assert.ok(e.eintragungen.some((x) => x.formular === "Anlage S" && x.eingabe === "30000"));
+});
+
+test("Einkommensteuer: Anteil am Gewerbe und Ermäßigung nach § 35 EStG", () => {
+  const mit = (hebesatz: number) => est([esPerson("Ada", MIT)], text(angaben("gewerblich", HALB, { gewerbesteuer: { hebesatz, hinzurechnungenOderKuerzungen: false } })), buecher("60000,00"));
+  // 60.000 - 24.500 = 35.500 × 3,5 % = 1.242,50, abgerundet 1.242, davon die Hälfte 621. 4 × 621 = 2.484
+  assert.equal(mit(410).ermaessigungGewerbesteuerCent, 248400);
+  assert.equal(mit(400).ermaessigungGewerbesteuerCent, 248400);
+  // Hebesatz 300 %: höchstens die gezahlte Steuer, 3.726 / 2
+  assert.equal(mit(300).ermaessigungGewerbesteuerCent, 186300);
+  assert.equal(mit(300).abschluss.einkommensteuerCent, 243000); // 4.293 - 1.863
+});
+
+test("Einkommensteuer: eigener Betrieb und GbR, die Grenze gilt je Betrieb", () => {
+  const e = est([esPerson("Ada", { ...MIT, betrieb: "Eigener Laden" }, { gewerbesteuer: { messbetrag: "100,00", zuZahlen: "500,00" } })], text(angaben("gewerblich", HALB, { gewerbesteuer: { hebesatz: 300, hinzurechnungenOderKuerzungen: false } })), buecher("60000,00"), eigener("10000,00"));
+  // 40.000 - 36, z = 2,2521: 7.309,3…
+  assert.equal(e.tariflicheSteuerCent, 730900);
+  // Laden: 4 × 100 = 400, weniger als 500. GbR: 3.726 / 2 = 1.863, weniger als 4 × 621. In einer Summe wären es falsche 2.363
+  assert.equal(e.ermaessigungGewerbesteuerCent, 226300);
+});
+
+test("Einkommensteuer: Verlust im eigenen Gewerbe mindert den Anteil", () => {
+  const e = est([esPerson("Ada", { ...MIT, betrieb: "Eigener Laden" }, { gewerbesteuer: { messbetrag: "0,00", zuZahlen: "0,00" } })], text(angaben("gewerblich", HALB)), buecher("60000,00"), eigener("-5000,00"));
+  // 30.000 - 5.000 - 36 = 24.964, z = 0,7521: 2.917,8…
+  assert.equal(e.zuVersteuernCent, 2496400);
+  assert.equal(e.tariflicheSteuerCent, 291700);
+});
+
+test("Einkommensteuer: Beispiel mit GbR und gemeinsamer Wohnung", () => {
+  const dateien = ["gbr-2025.json", "gbr-feststellung-2025.json", "vermietung-gemeinsam-2025.json", "vermietung-feststellung-2025.json"].map(lies);
+  const e = berechneEinkommensteuer(leseEinkommensteuer(lies("gbr-einkommensteuer-2025.json")), dateien, HEUTE);
+  // 30.333 - 144 - 4.800 - 5.800 - 36, z = 0,211: 1.528,7…
+  assert.equal(e.zuVersteuernCent, 1955300);
+  assert.equal(e.tariflicheSteuerCent, 152800);
+  assert.equal(e.ermaessigungGewerbesteuerCent, 152800); // 4 × 553,94 ist höher als die Steuer
+  assert.equal(e.abschluss.einkommensteuerCent, -100000);
+});
+
+test("Einkommensteuer: Paar mit gemeinsamer Wohnung", () => {
+  const roh = (paarZusammen: boolean) => text({ ...JSON.parse(lies("vermietung-feststellung-2025.json")), paarZusammen });
+  const wohnung = lies("vermietung-gemeinsam-2025.json");
+  const B = { beteiligungen: ["Musterweg 9, Wohnung 1, Beispielstadt"] };
+  const paar = [esPerson("Mia Muster (erfunden)", { ...B, betrieb: "Eigener Laden" }, { gewerbesteuer: { messbetrag: "0,00", zuZahlen: "0,00" } }), esPerson("Tom Muster (erfunden)", B)];
+  // Mia -143,17 wird -144, Tom 116,27 wird 116: 10.000 - 144 + 116 - 72
+  assert.equal(est(paar, roh(true), wohnung, eigener("10000,00")).zuVersteuernCent, 990000);
+  bricht(() => est(paar, roh(false), wohnung, eigener("10000,00")), /„paarZusammen“ false/);
+  bricht(() => est([paar[0] as Felder], roh(true), wohnung, eigener("10000,00")), /passt nicht zur Einkommensteuerdatei/);
+});
+
+test("Einkommensteuer: fehlende und unpassende Dateien brechen ab", () => {
+  const f = text(angaben("freiberuflich", HALB));
+  const b = buecher("60000,00");
+  bricht(() => est([esPerson("Ada", MIT)], f), /fehlt die Buchungsdatei/);
+  bricht(() => est([esPerson("Ada", MIT)], b), /fehlt die Feststellungsdatei/);
+  bricht(() => est([esPerson("Ada", MIT)]), /Es fehlt die Feststellungsdatei/);
+  bricht(() => est([esPerson("Ada", {})], f, b), /gehört zu keiner Person/);
+  bricht(() => est([esPerson("Eva", MIT)], f, b), /steht nicht unter „beteiligte“/);
+  bricht(() => est([esPerson("Ada", MIT), esPerson("Ben", {})], f, b), /fehlt dort aber unter „beteiligungen“/);
+  bricht(() => est([esPerson("Ada", MIT)], f, f, b), /mehrfach angehängt/);
+  const tage = (name: string) => text(angaben("freiberuflich", [person("Ada", 1, 2, { homeofficeTage: 10 }), person("Ben", 1, 2)], { name }));
+  bricht(() => est([esPerson("Ada", { beteiligungen: ["Test GbR", "Zweite GbR"] })], tage("Test GbR"), tage("Zweite GbR"), b, b.replace("Test GbR", "Zweite GbR")), /Homeoffice stehen in mehreren Dateien/);
+});

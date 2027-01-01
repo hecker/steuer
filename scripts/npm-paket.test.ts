@@ -32,6 +32,7 @@ const AUFRUFE: readonly string[][] = [
   ["sondervorauszahlung", "beispiel/monatlich-2027.json", "--json"],
   ["holding", "beispiel/holding-2026.json", "--json"],
   ["holding", "beispiel/holding-2026.json", "--saldenliste"],
+  ["feststellung", "beispiel/gbr-feststellung-2025.json", "--anlage", "beispiel/gbr-2025.json", "--json"],
   ["gewerbesteuer", "beispiel/maklerin-2025.json", "--angaben", "beispiel/gewerbesteuer-2025.json", "--json"],
   ["gmbh", "beispiel/gmbh-2026.json", "--angaben", "beispiel/gmbh-abschluss-2026.json", "--json"],
   ["anteilstausch", "beispiel/anteilstausch-2026.json", "--json"],

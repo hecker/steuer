@@ -74,6 +74,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["ust-jahr", { datei: "jahreserklaerung-2026.json" }],
     ["euer", { datei: "atelier-2025.json" }],
     ["holding", { datei: "holding-2026.json" }],
+    ["feststellung", { datei: "gbr-feststellung-2025.json", anlage: ["gbr-2025.json"] }],
     ["gewerbesteuer", { datei: "maklerin-2025.json", angaben: "gewerbesteuer-2025.json" }],
     ["gmbh", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json" }],
     ["anteilstausch", { datei: "anteilstausch-2026.json" }],

@@ -1,6 +1,6 @@
 # Vermietungsdatei
 
-Eine JSON-Datei je Jahr und Objekt: eine vermietete Wohnung oder ein vermietetes Haus in Deutschland, das dir privat und allein gehört. Daraus rechnet das Programm den Überschuss für die **Anlage V** der Einkommensteuererklärung ([§ 21 EStG](https://www.gesetze-im-internet.de/estg/__21.html)).
+Eine JSON-Datei je Jahr und Objekt: eine vermietete Wohnung oder ein vermietetes Haus in Deutschland, das dir privat und allein gehört, oder mehreren gemeinsam. Daraus rechnet das Programm den Überschuss für die **Anlage V** der Einkommensteuererklärung ([§ 21 EStG](https://www.gesetze-im-internet.de/estg/__21.html)).
 
 ```sh
 pnpm steuern anlage-v <datei>          # zum Lesen
@@ -14,6 +14,8 @@ Fertiges Beispiel: [`vermietung-2025.json`](../beispiel/vermietung-2025.json). D
 - Alle Beträge sind mit Umsatzsteuer, nur `netto` ist ohne.
 - Jede Liste muss da sein. Gibt es nichts, schreib `[]`.
 - Bei jedem Fehler bricht das Programm ab.
+
+Gehört die Wohnung mehreren, auch einem Ehepaar, trag `"miteigentum": true` ein. Dann bricht `anlage-v` ab, und der Befehl `feststellung` rechnet Überschuss und Anteile, siehe [Feststellungsdatei](feststellungsdatei.md). Trag hier die Zahlen für die ganze Wohnung ein.
 
 ## Kopf
 

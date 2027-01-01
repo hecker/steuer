@@ -27,6 +27,8 @@ Frag nach Jahr und Objekt. Jedes Haus und jede Eigentumswohnung braucht eine eig
 
 Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vermietung/format.ts` unter `VERMIETUNG_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft trifft zu: Die Wohnung gehört einem Ehepaar gemeinsam, sie war vorher selbst bewohnt, oder sie ist geerbt. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Anlage V unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 
+Gehört die Wohnung mehreren, auch einem Ehepaar: Setz `miteigentum` auf `true`, sammle die Zahlen für die ganze Wohnung wie hier beschrieben und rechne dann mit `.agents/skills/feststellung/SKILL.md` statt mit `anlage-v`.
+
 ## 2. Unterlagen und Fragen
 
 Bitte um:

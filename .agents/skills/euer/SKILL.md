@@ -1,6 +1,6 @@
 ---
 name: euer
-description: Einnahmenüberschussrechnung (Anlage EÜR mit Anlage AVEÜR) für 2025 oder 2026 vorbereiten, für Einzelunternehmen und Freiberufler. Belege und Kontoauszug zu Buchungen machen, mit dem Rechenkern rechnen, Ergebnis erklären und durch „Mein ELSTER“ führen. Verwenden bei „EÜR“, „Gewinnermittlung“, „Jahresabschluss als Freiberufler“, „Abschreibung“, „GWG“.
+description: Einnahmenüberschussrechnung (Anlage EÜR mit Anlage AVEÜR) für 2025 oder 2026 vorbereiten, für Einzelunternehmen, Freiberufler und GbR. Belege und Kontoauszug zu Buchungen machen, mit dem Rechenkern rechnen, Ergebnis erklären und durch „Mein ELSTER“ führen. Verwenden bei „EÜR“, „Gewinnermittlung“, „Jahresabschluss als Freiberufler“, „Abschreibung“, „GWG“.
 ---
 
 # Einnahmenüberschussrechnung (EÜR)
@@ -21,7 +21,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 ## 1. Passt die EÜR?
 
 - **UG und GmbH** brauchen eine Bilanz. Hier aufhören. Für kleine Holdings mit Beteiligungen gibt es `.agents/skills/jahresabschluss-holding/SKILL.md`.
-- **Personengesellschaften** (z. B. GbR) sind nicht unterstützt.
+- **GbR:** Hier entsteht der gemeinsame Gewinn, mit `"rechtsform": "gbr"`. Aufgeteilt wird er danach mit `.agents/skills/feststellung/SKILL.md`. Homeoffice, Kilometer und eigene Kosten einzelner gehören dorthin. KG, OHG und andere Personengesellschaften sind nicht unterstützt.
 - Frag nach den häufigsten Ausschlüssen: **Auto im Betrieb? Eigenes Arbeitszimmer? Reisen mit Verpflegungspauschale?** Bei Ja fehlt dieser Teil im Ergebnis. Sag das deutlich. Die volle Liste zeigt `pnpm steuern umfang`, sie steht auch am Ende jeder Ausgabe.
 
 Will jemand nur ausprobieren, nimm `beispiel/atelier-2025.json` und geh gleich zu Schritt 4.
