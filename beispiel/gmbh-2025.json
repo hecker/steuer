@@ -1,0 +1,25 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2025,
+  "firma": {
+    "name": "Lampenladen Glimmer GmbH (erfunden)",
+    "rechtsform": "gmbh",
+    "umsatzsteuer": "soll",
+    "voranmeldung": "quartal",
+    "dauerfristverlaengerung": false,
+    "gruendung": "2022-03-01",
+    "umsatzsteuerSeit": "immer"
+  },
+  "buchungen": [
+    { "id": "e01", "art": "einnahme", "text": "Verkauf und Montage von Lampen", "steuerfall": "regel-19", "netto": "56000,00", "steuer": "10640,00", "rechnungsdatum": "2025-04-30", "leistungsdatum": "2025-04-30", "zahlungsdatum": "2025-05-09", "beleg": "belege/e01.pdf" },
+    { "id": "e02", "art": "einnahme", "text": "Pendelleuchten", "steuerfall": "regel-19", "netto": "2000,00", "steuer": "380,00", "rechnungsdatum": "2025-12-10", "leistungsdatum": "2025-12-10", "zahlungsdatum": null, "beleg": "belege/e02.pdf" },
+    { "id": "a01", "art": "ausgabe", "text": "Lampen vom Großhandel", "kategorie": "waren", "steuerfall": "inland-19", "netto": "20000,00", "steuer": "3800,00", "rechnungsdatum": "2025-05-12", "leistungsdatum": "2025-05-12", "zahlungsdatum": "2025-05-20", "beleg": "belege/a01.pdf" },
+    { "id": "a02", "art": "ausgabe", "text": "Lampen vom Großhandel, Rechnung im Dezember", "kategorie": "waren", "steuerfall": "inland-19", "netto": "1000,00", "steuer": "190,00", "rechnungsdatum": "2025-12-12", "leistungsdatum": "2025-12-12", "zahlungsdatum": null, "beleg": "belege/a02.pdf" },
+    { "id": "a03", "art": "ausgabe", "text": "Ladenmiete für das Jahr", "kategorie": "miete", "steuerfall": "ohne-umsatzsteuer", "netto": "12000,00", "steuer": "0,00", "rechnungsdatum": "2025-06-02", "leistungsdatum": "2025-06-02", "zahlungsdatum": "2025-06-02", "beleg": "belege/a03.pdf" },
+    { "id": "a04", "art": "ausgabe", "text": "Lohn und Sozialabgaben für das Jahr", "kategorie": "personal", "steuerfall": "ohne-umsatzsteuer", "netto": "15020,02", "steuer": "0,00", "rechnungsdatum": "2025-12-31", "leistungsdatum": "2025-12-31", "zahlungsdatum": "2025-12-31", "beleg": "belege/a04.pdf" },
+    { "id": "a05", "art": "ausgabe", "text": "Betriebsversicherung Juli 2025 bis Juni 2026", "kategorie": "beitraege", "steuerfall": "ohne-umsatzsteuer", "netto": "600,00", "steuer": "0,00", "rechnungsdatum": "2025-07-01", "leistungsdatum": "2025-07-01", "zahlungsdatum": "2025-07-01", "beleg": "belege/a05.pdf" },
+    { "id": "a06", "art": "ausgabe", "text": "Zinsen für das Bankdarlehen", "kategorie": "schuldzinsenUebrige", "steuerfall": "ohne-umsatzsteuer", "netto": "330,00", "steuer": "0,00", "rechnungsdatum": "2025-12-30", "leistungsdatum": "2025-12-30", "zahlungsdatum": "2025-12-30", "beleg": "belege/a06.pdf" },
+    { "id": "g01", "art": "anlage", "text": "Werkbank", "gruppe": "andere", "steuerfall": "inland-19", "netto": "3600,00", "steuer": "684,00", "rechnungsdatum": "2024-01-09", "leistungsdatum": "2024-01-09", "zahlungsdatum": "2024-01-09", "abschreibung": "linear", "nutzungsdauerJahre": 6, "beleg": "belege/g01.pdf" },
+    { "id": "u01", "art": "umsatzsteuer", "text": "Umsatzsteuer 2. Quartal 2025", "richtung": "gezahlt", "betrag": "6840,00", "zahlungsdatum": "2025-07-10", "fuer": "2025-Q2", "beleg": "belege/u01.pdf" }
+  ]
+}

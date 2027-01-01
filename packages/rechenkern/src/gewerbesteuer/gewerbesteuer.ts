@@ -44,7 +44,7 @@ export interface Gewerbesteuererklaerung {
   abschlussCent: Cent;
   verlustvortragJahresendeCent: Cent;
   abgabe: { pflicht: boolean; gruende: string[]; frist: Tag };
-  eintragungen: Eintragung[];
+  eintragungen: Omit<Eintragung, "schluessel">[];
   hinweise: string[];
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
@@ -140,7 +140,7 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
   ];
 
   const gewinnzeile = allgemein.datei.zeilen["gewinn"];
-  const eintrag = (was: string, betragCent: Cent, zeile: string | null = null): Eintragung => ({ vordruck: "GewSt 1 A", was, betragCent, zeile });
+  const eintrag = (was: string, betragCent: Cent, zeile: string | null = null): Omit<Eintragung, "schluessel"> => ({ vordruck: "GewSt 1 A", was, betragCent, zeile });
   const quellen = [...["gewstg7", "gewstg8", "gewstg9", "gewstg28", "gewstdv25", "gewsth"].flatMap((q) => w.datei.quellen[q] ?? []), ...["gewstg10a", "gewstg11", "gewstr14", "elsterGewst"].flatMap((q) => allgemein.datei.quellen[q] ?? [])];
 
   return {

@@ -164,6 +164,7 @@ export interface Zahlung {
 interface Basis {
   datum: Tag;
   text: string;
+  beleg: string | null;
 }
 
 export type HoldingVorgang = Basis & (
@@ -204,6 +205,7 @@ export interface Wertminderung {
   beteiligung: string;
   wert: Cent;
   nachweis: string;
+  beleg: string | null;
 }
 
 /** Angaben zur Gesellschaft, die nur die E-Bilanz braucht */
@@ -240,5 +242,7 @@ export interface Holding {
   darlehen: Darlehen[];
   vorgaenge: HoldingVorgang[];
   jahresende: { bank: Cent; rueckstellungAbschluss: Cent; wertminderungen: Wertminderung[] };
+  /** Stände der Bank im Jahr, dazu der Stand am 31.12., wenn er angegeben ist */
+  kontostaende: { datum: Tag; betrag: Cent; beleg: string | null }[];
   ebilanz: EBilanzangaben | null;
 }

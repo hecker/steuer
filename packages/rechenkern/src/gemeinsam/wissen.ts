@@ -38,6 +38,7 @@ import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json"
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import darlehen2027 from "../../wissen/2027/darlehen.json" with { type: "json" };
+import buecher2027 from "../../wissen/2027/buecher.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import beteiligungswechsel2027 from "../../wissen/2027/beteiligungswechsel.json" with { type: "json" };
 import firmenverkauf2027 from "../../wissen/2027/firmenverkauf.json" with { type: "json" };
@@ -185,6 +186,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Die Regeln zur Abgabe gelten für heute, nicht für ein Steuerjahr. Der Erlass ist in der Fassung 2026 gelesen.
   { ...abgabe2027, jahr: 2025 }, { ...abgabe2027, jahr: 2026 }, abgabe2027,
+  // Buchführungspflichten sind für alle drei Jahre gleich. Acht Jahre für Belege gelten seit 2025.
+  { ...buecher2027, jahr: 2025 }, { ...buecher2027, jahr: 2026 }, buecher2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
   // Das Jahr der Auflösung. Das Recht ist 2026 und 2027 gleich, die Steuersätze stehen je Jahr des Endes darin.
@@ -253,6 +256,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   vorjahr: "Vorjahr übernehmen",
   uebersicht: "Übersicht aller Fristen",
   anmeldung: "Anmeldung beim Finanzamt",
+  buecher: "Journal und Konten",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",

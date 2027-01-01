@@ -1,32 +1,15 @@
 /** Buchungen: Liste mit Filter, einzelne Buchung mit ihrem Beleg, alle Buchungen hinter einer Zahl */
 import { type Anteil, type Buchung, type Tag } from "@steuern/rechenkern";
 import { type Beleg, liesBeleg } from "./beleg.ts";
+import { blaettere, blaetterleiste } from "./blaettern.ts";
+import { fuehrtBuecher, standAus } from "./buecher.ts";
 import type { Betrieb, Belegfund, Datei } from "./daten.ts";
 import { type Filter, NUR, betragVon, filtere, istGefiltert } from "./filter.ts";
 import { type Html, html } from "./html.ts";
-import { type Rahmen, abschnitt, adresse, belegadresse, buchungsadresse, datum, geld, geraetGrund, geruest, titelblock, wannUndBeleg, zeitraumadresse } from "./seiten.ts";
+import { buchungssaetze } from "./seiten-buecher.ts";
+import { MONATE, type Rahmen, abschnitt, adresse, belegadresse, buchungsadresse, datum, geld, geraetGrund, geruest, titelblock, wannUndBeleg, zeitraumadresse } from "./seiten.ts";
 import { ABGANG, ART, STEUERFALL } from "./worte.ts";
 
-const JE_BLATT = 100;
-const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-
-// ---------- Blättern ----------
-
-interface Blatt<T> {
-  teil: readonly T[];
-  nummer: number;
-  blaetter: number;
-}
-
-function blaettere<T>(liste: readonly T[], wunsch: string | null): Blatt<T> {
-  const blaetter = Math.max(1, Math.ceil(liste.length / JE_BLATT));
-  const zahl = /^\d{1,6}$/.test(wunsch ?? "") ? Number(wunsch) : 1;
-  const nummer = Math.min(Math.max(zahl, 1), blaetter);
-  return { teil: liste.slice((nummer - 1) * JE_BLATT, nummer * JE_BLATT), nummer, blaetter };
-}
-
-const blaetterleiste = ({ nummer, blaetter }: Blatt<unknown>, ziel: (blatt: string) => string): Html | null => (blaetter === 1 ? null : html`<nav class="blaettern" aria-label="Seiten">
-${nummer > 1 && html`<a href="${ziel(String(nummer - 1))}" rel="prev">Zurück</a>`}<span>Seite ${nummer} von ${blaetter}</span>${nummer < blaetter && html`<a href="${ziel(String(nummer + 1))}" rel="next">Weiter</a>`}</nav>`);
 
 // ---------- Liste ----------
 
@@ -159,11 +142,13 @@ export function buchung(r: Rahmen, d: Betrieb, b: Buchung): Html {
     ziel: adresse("/gewinn", { datei: d.pfad }), wo: `EÜR ${d.jahr}`, was: html`Zeile ${p.zeile}: ${p.text}${zusatz(p.schluessel)}${p.summeAnteileCent !== p.betragCent && html`. Es gilt ein Höchstbetrag: Insgesamt zählen nur ${geld(p.betragCent, `euer.${p.schluessel}`)}`}`, cent: a.betragCent, feld: `euer.${p.schluessel}.anteil.${b.id}`,
   })));
   const stellen = [...ust, ...euer];
+  const stand = fuehrtBuecher(d) ? standAus(d, r.bestand.heute, null) : undefined;
   return geruest(r, "Buchung", d, null, html`${titelblock(html`<span data-fremd>${b.text}</span>`)}
 ${abschnitt("Angaben", html`<dl class="paare">${zeilen.filter(([, wert]) => wert !== null).map(([name, wert]) => html`<div><dt>${name}</dt><dd>${wert}</dd></div>`)}</dl>`)}
 ${belegabschnitt(r, d, b)}
 ${abschnitt("Zählt hier mit", stellen.length === 0
-    ? html`<p>In den Zahlen für ${d.jahr} kommt diese Buchung nicht vor.${"zahlungsdatum" in b && b.zahlungsdatum === null && " Sie ist noch nicht bezahlt."}${!d.euer && " Den Gewinn berechnet die App für diese Firma nicht."}</p>`
+    ? html`<p>${stand ? "In den Voranmeldungen" : "In den Zahlen"} für ${d.jahr} kommt diese Buchung nicht vor.${"zahlungsdatum" in b && b.zahlungsdatum === null && " Sie ist noch nicht bezahlt."}${!d.euer && !stand && " Den Gewinn berechnet die App für diese Firma nicht."}</p>`
     : html`<table><thead><tr><th scope="col">Wo</th><th scope="col" class="zahl">Beitrag</th></tr></thead><tbody>${stellen.map((s) =>
-      html`<tr><th scope="row"><a href="${s.ziel}">${s.wo}</a><span class="klein">${s.was}</span></th><td class="zahl">${geld(s.cent, s.feld)}</td></tr>`)}</tbody></table>`)}`);
+      html`<tr><th scope="row"><a href="${s.ziel}">${s.wo}</a><span class="klein">${s.was}</span></th><td class="zahl">${geld(s.cent, s.feld)}</td></tr>`)}</tbody></table>`)}
+${stand && abschnitt("Buchungssätze", buchungssaetze(r, d, b, stand))}`);
 }
