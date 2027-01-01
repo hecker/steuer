@@ -794,7 +794,7 @@
 - Hausrat, andere Gegenstände oder Pflege, wenn dafür schon einmal etwas von derselben Person steuerfrei war
 - Zugewinnausgleich, wenn die Ehe anders endet als durch Tod, der Überlebende nichts erbt oder ausschlägt, sich das Paar größere Geschenke gemacht hat oder einer Vermögen verschenkt oder verschwendet hat
 - Zugewinnausgleich zusammen mit dem Freibetrag für Pflege
-- Firmenanteil zusammen mit Hausrat, anderen Gegenständen, Pflege, üblichen Geschenken, Zugewinnausgleich oder übernommener Steuer
+- Nachsteuer für einen Firmenanteil, wenn jemand anderes die Steuer übernommen hat, und in Steuerklasse II und III meist auch zusammen mit dem Freibetrag für Pflege
 - Übernommene Steuer, wenn es in den zehn Jahren davor weitere Geschenke gab oder nur ein Teil übernommen wird
 - Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)
 - Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht

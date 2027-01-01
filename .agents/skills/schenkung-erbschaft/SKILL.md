@@ -39,7 +39,7 @@ Gab es gerade einen Todesfall, biete zuerst die Liste mit allen Fristen an: `.ag
 - Hat der Empfänger den Schenker oder Verstorbenen gepflegt? Wie viele Stunden, gab es dafür Geld oder einen Vertrag, und welche Nachweise gibt es?
 - Bei einer Schenkung: Zahlt der Schenker auch die Steuer? War ein Teil ein übliches Geschenk zu einem Anlass oder Geld für Ausbildung? Ob es üblich war, entscheidest du nicht. Nenn immer auch die Steuer ohne diese Befreiung.
 
-Gehört auch ein Firmenanteil dazu, rechnet das Programm Gegenstände, Pflege, übliche Geschenke, übernommene Steuer und Zugewinn nicht mit. Es bricht ab.
+Das alles geht auch zusammen mit einem Firmenanteil. Nennt das Ergebnis die Steuer eine Obergrenze, sag das und warum, mit dem günstigeren Betrag, wenn einer dasteht.
 
 **Nur beim Tod des Ehepartners:** Gab es einen Ehevertrag? Ohne ihn lohnt sich `zugewinn`, wenn sonst Steuer anfällt. Rechne deshalb zuerst ohne. Frag dann beide Vermögen ab, am Tag der Hochzeit und am Todestag, und was jeder in der Ehe geerbt oder von anderen geschenkt bekommen hat. Frag auch, ob ihr euch gegenseitig mehr als Übliches geschenkt habt, auch vor mehr als zehn Jahren. Das rechnet das Programm nicht. Wurde eine Lebenspartnerschaft in eine Ehe umgewandelt, zählt statt der Hochzeit ihr Beginn. Ist das Vermögen am Anfang unbekannt, trag nie null ein, sondern schreib einen offenen Punkt. Fehlt der Preisindex für das Todesjahr, such ihn beim Statistischen Bundesamt und lass ihn bestätigen.
 

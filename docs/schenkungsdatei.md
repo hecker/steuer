@@ -1,6 +1,6 @@
 # Die Schenkungsdatei
 
-Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json), [GmbH-Anteil, später verkauft](../beispiel/schenkung-nachsteuer-2025.json) und [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json).
+Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json), [GmbH-Anteil, später verkauft](../beispiel/schenkung-nachsteuer-2025.json), [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json) und [dasselbe mit GmbH-Anteil](../beispiel/erbfall-firmenanteil-2025.json).
 
 ```sh
 pnpm steuern schenkung <datei>               # Steuer, Freibetrag, Frist für die Anzeige
@@ -53,7 +53,7 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 
 ## Was steuerfrei bleibt
 
-Zusammen mit `firmenanteil` brechen alle Angaben aus diesem Abschnitt, `zugewinn` und `steuerUebernahme` ab. Die Meldung sagt, was du stattdessen tun kannst.
+Alles hier, `zugewinn` und `steuerUebernahme` gehen auch zusammen mit `firmenanteil`. In Steuerklasse II und III ist bei Pflege und übernommener Steuer offen, wie sie bei der Entlastung für Firmenvermögen zählen (§ 19a Abs. 3 ErbStG). Die Steuer ist dann eine Obergrenze, und das Ergebnis nennt auch den günstigeren Betrag. Eine Nachsteuer rechnet das Programm mit übernommener Steuer nicht, und mit Pflege in Steuerklasse II und III nur, wenn es keine Entlastung gibt.
 
 ### `gegenstaende`
 
@@ -111,7 +111,7 @@ Ehepaare ohne Ehevertrag leben in Zugewinngemeinschaft. Stirbt einer, bleibt bei
 
 Das Vermögen am Anfang rechnet das Programm in Preise des Todesjahres um. Ist es unbekannt, trag nicht einfach null ein: Das Finanzamt darf nicht vermuten, dass am Anfang nichts da war (§ 5 Abs. 1 Satz 3 ErbStG), und der Abzug wäre zu hoch.
 
-Ist beim Überlebenden etwas steuerfrei, z. B. das Familienheim, kürzt das den Ausgleich (§ 5 Abs. 1 Satz 6 ErbStG). Auch das rechnet das Programm. Ob auch steuerfreier Hausrat und andere Gegenstände kürzen, ist rechtlich offen. Das Programm kürzt vorsichtshalber. Die Steuer ist dann eine Obergrenze, und das Ergebnis sagt es.
+Ist beim Überlebenden etwas steuerfrei, z. B. das Familienheim oder Firmenvermögen, kürzt das den Ausgleich (§ 5 Abs. 1 Satz 6 ErbStG). Auch das rechnet das Programm, nach einem Verstoß beim Firmenanteil mit der neuen Befreiung. Ob auch steuerfreier Hausrat und andere Gegenstände kürzen, ist rechtlich offen. Das Programm kürzt vorsichtshalber. Die Steuer ist dann eine Obergrenze, und das Ergebnis sagt es.
 
 ## `immobilien`
 

@@ -129,6 +129,7 @@ pnpm steuern schenkung beispiel/schenkung-nachsteuer-2025.json    # GmbH-Anteil 
 pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json     # Immobilie mit Nießbrauch und Kredit
 pnpm steuern darlehen beispiel/darlehen-2026.json --jahr 2026     # auch --json
 pnpm steuern schenkung beispiel/erbfall-ehepartner-2025.json      # Ehepartner erbt, mit Hausrat und Zugewinn
+pnpm steuern schenkung beispiel/erbfall-firmenanteil-2025.json    # Ehepartner erbt GmbH-Anteil, Hausrat und Geld, mit Zugewinn
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern anmeldung beispiel/anmeldung-2027.json               # auch --json, --schreiben

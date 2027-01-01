@@ -32,6 +32,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
 | `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
+| `erbfall-firmenanteil-2025.json` | Ehefrau erbt von ihrem Mann eine GmbH, Geld und Hausrat, mit Zugewinnausgleich |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `anmeldung-2027.json` | Keramikladen meldet sich beim Finanzamt an und braucht eine USt-IdNr. |
@@ -349,6 +350,12 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Vermögen des Mannes bei der Hochzeit in Preisen von 2025: 75.500 × 121,9 / 75,5 = 121.900 €. Zugewinn 1.200.000 €, bei ihr 200.000 €
 - Ausgleich: die Hälfte von 1.000.000 = 500.000 €. Wegen des steuerfreien Hausrats mal 1.280.900 / 1.321.900 = 484.492,02 €, aufgerundet 484.493 €
 - 1.271.900 + 9.000 − 15.000 − 484.493 = 781.407 €. Nach 256.000 und 500.000 € Freibetrag bleiben 25.400 €, davon 7 % = **1.778 €**
+
+**Erbfall unter Eheleuten mit GmbH 2025:** Anteil 2.000.000 €, Geld 1.500.000 €, Hausrat 50.000 €, zusammen 3.550.000 €.
+
+- Anteil: 85 % und 75.000 € Abzugsbetrag frei, zusammen 1.775.000 €. Es bleiben 225.000 €. Hausrat: 41.000 € frei, es bleiben 9.000 €
+- Ausgleich: die Hälfte von 3.550.000 − 550.000 = 1.500.000 €. Wegen des Steuerfreien mal 1.734.000 / 3.550.000 = 732.676,06 €, aufgerundet 732.677 €
+- 225.000 + 1.500.000 + 9.000 − 15.000 − 732.677 = 986.323 €. Nach 256.000 und 500.000 € Freibetrag bleiben 230.300 €, davon 11 % = **25.333 €**
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 
