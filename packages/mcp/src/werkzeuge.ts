@@ -32,6 +32,10 @@ const BEFEHLE: readonly Werkzeug[] = [
   { name: "euer", titel: "Einnahmenüberschussrechnung", beschreibung: "Rechnet die EÜR mit Zeilen, Abschreibungen und Gewinn.", felder: { datei: buchungsdatei } },
   { name: "holding", titel: "Jahresabschluss kleine Holding", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer kleinen Holding.", felder: { datei: datei("Holdingdatei (JSON)") } },
   { name: "gmbh", titel: "Jahresabschluss GmbH oder UG", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer GmbH oder UG mit laufendem Geschäft.", felder: { datei: buchungsdatei, angaben: datei("Abschlussdatei (JSON)") } },
+  {
+    name: "offenlegung", titel: "Offenlegung beim Unternehmensregister", beschreibung: "Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten, Schritten und Vorlage für den Beschluss der Gesellschafter. Reicht nichts ein.",
+    felder: { datei: datei("Offenlegungsdatei (JSON)"), anlage: { type: "array", pflicht: true, description: "Dateien des Abschlusses (JSON): Holdingdatei, oder Buchungsdatei und Abschlussdatei, Pfade ab dem freigegebenen Ordner" } },
+  },
   { name: "anteilstausch", titel: "Anteilstausch", beschreibung: "Sperrfrist und jährlicher Nachweis nach dem Einbringen von GmbH-Anteilen in die eigene Holding.", felder: { datei: datei("Anteilstauschdatei (JSON)") } },
   { name: "anlage-v", titel: "Anlage V", beschreibung: "Überschuss aus der Vermietung einer Wohnung oder eines Hauses in Deutschland.", felder: { datei: datei("Vermietungsdatei (JSON)") } },
   { name: "krypto", titel: "Krypto im Privatvermögen", beschreibung: "Gewinne aus Verkauf, Tausch und Bezahlen mit Kryptowerten, Staking, Haltefrist und Freigrenzen für ein Jahr.", felder: { datei: datei("Kryptodatei (JSON)"), jahr: { type: "string", pflicht: true, description: "Steuerjahr, z. B. 2026", muster: "^\\d{4}$" } } },

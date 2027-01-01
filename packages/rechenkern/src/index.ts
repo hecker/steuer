@@ -78,3 +78,7 @@ export * from "./auskunft/format.ts";
 export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, berechneAuskunft } from "./auskunft/auskunft.ts";
 export * from "./schenkung/format.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
+export * from "./offenlegung/format.ts";
+export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
+export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
+export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";

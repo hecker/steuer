@@ -52,6 +52,6 @@ export function antrag(d: Auskunftsdatei, w: Gegenstandswert | null): string {
       `${wir ? "Wir versichern" : "Ich versichere"}, dass alle für die Erteilung der Auskunft und für die Beurteilung erforderlichen Angaben gemacht wurden und der Wahrheit entsprechen.`,
     ]),
     "", `Fehlen Angaben oder wollen Sie vom Gegenstandswert abweichen, geben Sie ${wir ? "uns" : "mir"} bitte Gelegenheit zur Ergänzung.`,
-    "", "Mit freundlichen Grüßen", "", "", ...d.antragsteller.map((a) => `[Unterschrift${a.art === "gesellschaft" ? " der Geschäftsführung" : ""}] ${a.name}`),
+    "", "Mit freundlichen Grüßen", "", "", ...d.antragsteller.map((a) => `[Unterschrift${a.art === "gesellschaft" ? " der Geschäftsführung, bei einer AG des Vorstands" : ""}] ${a.name}`),
   ].join("\n");
 }

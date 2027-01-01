@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { wertgebuehr, zeitgebuehr } from "../src/auskunft/gebuehr.ts";
 import { ladeWissen } from "../src/gemeinsam/wissen.ts";
-import { AUSKUNFT_AUSSCHLUESSE, type Auskunftsergebnis, berechneAnteilstausch, berechneAuskunft, berechneSchenkung } from "../src/index.ts";
+import { AUSKUNFT_AUSSCHLUESSE, type Auskunftsergebnis, berechneAnteilstausch, berechneAuskunft, berechneSchenkung, umfang } from "../src/index.ts";
 import { bricht } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
@@ -89,9 +89,9 @@ test("Entscheidung nach sechs Monaten: Monatsende, Wochenende, Feiertag, Jahresw
   assert.equal(bis("2027-07-01"), "2028-01-03"); // 01.01.2028 Neujahr und Samstag
 });
 
-test("Schritt vor der Entscheidung geplant: Warnung zuerst", () => {
-  assert.match(rechne({ umsetzungAb: "2027-07-15" }).hinweise[0] ?? "", /keine Auskunft mehr/);
-  assert.doesNotMatch(rechne({ umsetzungAb: "2027-07-16" }).hinweise.join(), /Plan mehr Zeit ein/);
+test("Schritt vor der Entscheidung geplant: Warnung", () => {
+  assert.match(rechne({ umsetzungAb: "2027-07-15" }).warnung ?? "", /zu knapp[\s\S]*15\.07\.2027[\s\S]*keine Auskunft mehr/);
+  assert.equal(rechne({ umsetzungAb: "2027-07-16" }).warnung, null);
 });
 
 test("Antrag: alle sieben Pflichtangaben, Texte wörtlich", () => {
@@ -103,7 +103,7 @@ test("Antrag: alle sieben Pflichtangaben, Texte wörtlich", () => {
 
 test("Antrag einer GmbH: „wir“, aber nicht gemeinsam", () => {
   const brief = rechne({ antragsteller: [{ name: "Test GmbH (erfunden)", art: "gesellschaft" }] }).brief ?? "";
-  assert.match(brief, /\[zuständiges Finanzamt\][\s\S]*Sitz oder Ort der Geschäftsleitung[\s\S]*wir beantragen eine[\s\S]*\[Unterschrift der Geschäftsführung\] Test GmbH/);
+  assert.match(brief, /\[zuständiges Finanzamt\][\s\S]*Sitz oder Ort der Geschäftsleitung[\s\S]*wir beantragen eine[\s\S]*\[Unterschrift der Geschäftsführung, bei einer AG des Vorstands\] Test GmbH/);
   assert.doesNotMatch(brief, /\b(ich|meiner|mir)\b/i);
 });
 
@@ -145,12 +145,14 @@ test("Abbruch: zu spät, falsche Jahre, unklare Beträge", () => {
   bricht(() => rechne({ gewerbesteuer: "betroffen" }), /passen nicht zusammen/);
   bricht(() => rechne({ steuerarten: ["einkommensteuer", "gewerbesteuer"], gewerbesteuer: "ausgenommen" }), /passen nicht zusammen/);
   bricht(() => rechne({ steuerarten: ["solidaritaetszuschlag"] }), /Soli und Kirchensteuer/);
+  bricht(() => rechne({ steuerarten: ["lohnsteuer"] }), /Anrufungsauskunft/);
   bricht(() => rechne({ tippfehler: true }), /tippfehler/);
 });
 
 test("Geplanter Tag erreicht: keine Vorlage mehr", () => {
   assert.deepEqual([rechne({}, "2027-09-30").zuSpaet, rechne({}, "2027-10-01").zuSpaet], [false, true]);
   const a = rechne({}, "2027-10-01");
+  assert.match(a.warnung ?? "", /erreicht oder vorbei/);
   assert.equal(a.brief, null);
   assert.match(a.fehlt.join(), /01\.10\.2027[\s\S]*ausgeschlossen/);
 });
@@ -164,6 +166,45 @@ test("Mehrere Jahre: ein Loch oder ein doppeltes Jahr bricht ab, sonst wäre der
   bricht(() => rechne({ zeitraum, gegenstandswert: wert(jahr(2027), jahr(2028), jahr(2029)) }), /nicht im „zeitraum“/);
   bricht(() => rechne({ gegenstandswert: wert(jahr(2027)) }), /nur mit „zeitraum“/);
   bricht(() => rechne({ zeitraum: undefined }), /„zeitraum“ fehlt/);
+});
+
+test("Einmalige Steuer: zählt ganz, nie im Durchschnitt (AEAO Nr. 4.2.3)", () => {
+  const steuer = (name: string, gegenansicht: string, jahr?: number): Felder => ({ steuer: name, eigeneAnsicht: "0,00", gegenansicht, ...(jahr ? { jahr } : {}) });
+  // 90.000 € nur 2028: Stufe bis 95.000 € = 1.058 €. Der Durchschnitt aus zehn Jahren wäre 9.000 € und damit keine Gebühr.
+  assert.equal(gebuehr(rechne({ steuerarten: ["umsatzsteuer"], gegenstandswert: wert(steuer("umsatzsteuer", "90000,00")) })), 105800);
+  const zehn = { von: 2028, bis: 2037 };
+  const jahre = (betrag: (j: number) => string): Felder[] => Array.from({ length: 10 }, (_, i) => steuer("umsatzsteuer", betrag(2028 + i), 2028 + i));
+  bricht(() => rechne({ steuerarten: ["umsatzsteuer"], zeitraum: zehn, gegenstandswert: wert(...jahre((j) => (j === 2028 ? "90000,00" : "0,00"))) }), /Umsatzsteuer: In 2029, [\s\S]*„zeitraum“ null/);
+  // Auch ein einziges Jahr ohne Unterschied
+  bricht(() => rechne({ steuerarten: ["umsatzsteuer"], zeitraum: zehn, gegenstandswert: wert(...jahre((j) => (j === 2037 ? "0,00" : "20000,00"))) }), /In 2037 gibt es keinen Unterschied/);
+  const voll = rechne({ steuerarten: ["umsatzsteuer"], zeitraum: zehn, gegenstandswert: wert(...jahre(() => "20000,00")) });
+  assert.equal(gebuehr(voll), 40500);
+  assert.match(voll.hinweise.join(), /einmalige Steuer/);
+  // Einmal Grunderwerbsteuer, jedes Jahr Einkommensteuer
+  const drei = [2028, 2029, 2030];
+  for (const einmal of ["grunderwerbsteuer", "schenkungsteuer"]) {
+    bricht(() => rechne({ steuerarten: [einmal, "einkommensteuer"], zeitraum: { von: 2028, bis: 2030 }, gegenstandswert: wert(...drei.flatMap((j) => [steuer(einmal, j === 2028 ? "60000,00" : "0,00", j), steuer("einkommensteuer", "5000,00", j)])) }), /fällt einmal an/);
+    // 60.000 €: Stufe bis 65.000 € = 778 €, mit „zeitraum“ aus einem Jahr dasselbe
+    assert.equal(gebuehr(rechne({ steuerarten: [einmal], gegenstandswert: wert(steuer(einmal, "60000,00")) })), 77800);
+    assert.equal(gebuehr(rechne({ steuerarten: [einmal], zeitraum: { von: 2028, bis: 2028 }, gegenstandswert: wert(steuer(einmal, "60000,00", 2028)) })), 77800);
+  }
+});
+
+test("Freiberufler oder Gewerbe: bricht ab und steht im Umfang", () => {
+  bricht(() => rechne({ steuerarten: ["einkommensteuer", "gewerbesteuer"], gewerbesteuer: "betroffen", gegenstandswert: wert(est("27000,00", "20000,00"), { steuer: "gewerbesteuer", eigeneAnsicht: "0,00", gegenansicht: "8000,00" }) }), /gegenzurechnen/);
+  assert.match(umfang().flatMap((u) => u.nichtUnterstuetzt).join(), /Freiberufler oder Gewerbe\?/);
+});
+
+test("Nur was zum Fall gehört: Gewerbesteuer der GmbH, Quellen", () => {
+  const kst = { steuer: "koerperschaftsteuer", eigeneAnsicht: "0,00", gegenansicht: "40000,00" };
+  const gmbh = (gewerbesteuer: string): string => rechne({ steuerarten: ["koerperschaftsteuer"], gewerbesteuer, gegenstandswert: wert(kst) }).hinweise.join();
+  assert.match(gmbh("nicht-betroffen"), /meist auch die Gewerbesteuer/);
+  assert.doesNotMatch(gmbh("ausgenommen"), /meist auch die Gewerbesteuer/);
+  const quellen = (a: Auskunftsergebnis): string => a.quellen.map((q) => q.titel).join();
+  assert.match(quellen(rechne()), /§ 34 GKG/);
+  assert.doesNotMatch(quellen(rechne()), /ErbStG|42e/);
+  assert.match(quellen(rechne({ steuerarten: ["schenkungsteuer"], gegenstandswert: wert({ ...kst, steuer: "schenkungsteuer" }) })), /§ 20 ErbStG/);
+  assert.doesNotMatch(quellen(rechne({ gegenstandswert: { art: "nicht-bestimmbar", erlaeuterung: ["Grund."] } })), /GKG/);
 });
 
 test("Verweis aus Schenkung und Anteilstausch, nur vor dem Schritt", () => {

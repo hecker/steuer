@@ -81,9 +81,13 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Schenkung und Erbschaft: Ob ein Ereignis am Geburtstag noch zur jüngeren Altersstufe zählt (§ 17 Abs. 2 ErbStG: „mehr als 5 bis zu 10 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe, ab dem 27. Geburtstag gibt es nichts mehr.
 - Verbindliche Auskunft: Ab welchem Betrag steuerliche Auswirkungen „erheblich“ sind (§ 89 Abs. 2 Satz 1 AO). Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ob beim gemeinsamen Antrag die Auswirkungen aller Beteiligten zusammenzählen. Das Programm zählt zusammen, was eingetragen ist, und weist darauf hin.
-- Verbindliche Auskunft: Wie gegenzurechnen ist, wenn die eigene Ansicht bei einer Steuer oder in einem Jahr teurer wäre. Das Programm bricht ab.
+- Verbindliche Auskunft: Wie gegenzurechnen ist, wenn die eigene Ansicht bei einer Steuer oder in einem Jahr teurer wäre, z. B. mehr Gewerbesteuer und dafür weniger Einkommensteuer (§ 35 EStG). Das Programm bricht ab.
+- Verbindliche Auskunft: Wie einmalige und jährliche Auswirkungen zusammenzählen und ob Jahre ohne Unterschied in den Durchschnitt gehören (AEAO zu § 89 AO, Nr. 4.2.2 und 4.2.3). Das Programm bricht ab.
 - Verbindliche Auskunft: Über welche Jahre bei mehrjährigen Fällen der Durchschnitt zu bilden ist (AEAO zu § 89 AO, Nr. 4.2.3). Das Programm nimmt den beantragten Zeitraum.
 - Verbindliche Auskunft: Ob Gründer und Holding den Antrag auch bei Schritten in der Sperrfrist gemeinsam stellen müssen. § 1 Abs. 2 Nr. 5 StAuskV nennt § 21 UmwStG, nicht § 22. Das Programm rät, das Finanzamt zu fragen.
+- Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
+- Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
+- Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 

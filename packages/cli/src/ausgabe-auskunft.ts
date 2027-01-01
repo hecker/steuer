@@ -16,7 +16,7 @@ export function auskunftText(a: Auskunftsergebnis): string {
   const w = a.gegenstandswert;
   return [
     `Verbindliche Auskunft: ${a.vorhaben}`, `Antrag von ${a.antragsteller.join(", ")}`, "",
-    a.zuSpaet ? "ACHTUNG: Der geplante Tag ist erreicht oder vorbei. Ist der Schritt passiert, gibt es keine verbindliche Auskunft mehr." : "Nach deinen Angaben spricht nichts gegen einen Antrag. Ob es eine Auskunft gibt, entscheidet das Finanzamt.", "",
+    a.warnung ?? "Nach deinen Angaben spricht nichts gegen einen Antrag.", "",
     ...gebuehr(a),
     `Entscheiden soll das Finanzamt bis ${tagAlsText(a.entscheidungBis)}, wenn der Antrag am ${tagAlsText(a.eingang)} ankommt. Sicher ist das nicht.`,
     ...(a.fehlt.length > 0 ? liste("Das fehlt noch im Antrag:", a.fehlt) : ["Vorlage für den Antrag: derselbe Befehl mit --schreiben"]),
@@ -40,6 +40,7 @@ export function antragText(a: Auskunftsergebnis): string {
   if (!a.brief) throw new SteuernFehler(["Die Vorlage gibt es erst, wenn alles ausgefüllt ist. Ein unvollständiger Antrag kann abgelehnt werden und trotzdem Gebühr kosten.", ...a.fehlt]);
   const strich = "-".repeat(60);
   return [
+    ...(a.warnung ? [a.warnung, ""] : []),
     "Vorlage, nur verwenden, wenn jeder Satz stimmt. Die eckigen Klammern füllst du selbst aus.",
     "Die Texte zu deinem Fall stehen so da, wie sie in der Datei sind. Das Programm hat sie nicht geprüft.",
     "Abgeben kannst du den Antrag schriftlich oder elektronisch (§ 1 Abs. 1 StAuskV). Welchen elektronischen Weg dein Finanzamt annimmt, fragst du vorher dort. Häng Verträge und andere Unterlagen an.",

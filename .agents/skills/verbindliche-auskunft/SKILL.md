@@ -37,7 +37,8 @@ Der Gegenstandswert ist der Unterschied zwischen zwei Steuerbeträgen: nach der 
 
 - Soli und Kirchensteuer nicht einrechnen.
 - Ist Gewerbesteuer im Spiel, zählt sie mit. Nur wer ausdrücklich nicht danach fragt, lässt sie weg.
-- Wirkt sich der Fall jedes Jahr aus, brauchst du jedes Jahr des Zeitraums.
+- Wirkt sich der Fall jedes Jahr aus, brauchst du jedes Jahr des Zeitraums. Wirkt er sich einmal aus, ist `zeitraum` null. Frag ausdrücklich danach: Eine einmalige Steuer im Durchschnitt macht die Gebühr zu niedrig.
+- Steigt eine Steuer und sinkt eine andere, bricht das Programm ab, z. B. bei „Freiberufler oder Gewerbe?“. Rechne das nicht selbst gegen.
 
 `"nicht-bestimmbar"` nimmst du nur, wenn auch eine Schätzung unmöglich ist, nie weil die Rechnung schwierig ist.
 
@@ -57,7 +58,7 @@ Was fehlt, bleibt `[]`. Lies die fertigen Texte vor und lass sie bestätigen.
 pnpm steuern auskunft ~/Steuern/auskunft/auskunft.json
 ```
 
-1. **Passt die Zeit?** Steht oben in den Hinweisen, dass der Schritt zu früh geplant ist, sag das zuerst.
+1. **Passt die Zeit?** Steht oben „ACHTUNG“, sag das zuerst.
 2. **Gebühr:** Sie fällt auch bei einem Nein an.
 3. **Was noch fehlt.**
 4. Alle Hinweise, offenen Rechtsfragen und zutreffenden Einträge aus „Nicht unterstützt“.

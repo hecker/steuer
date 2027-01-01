@@ -27,17 +27,13 @@
   },
   "ausschluss": {
     "verwirklicht": false,
-    "vorEntscheidung": false,
     "varianten": false,
     "steuervorteil": false,
     "fremdeSteuer": false,
     "bereitsBeantragt": false,
     "nochNichtGegruendet": false,
-    "gemeinsameEinkuenfte": false,
-    "organschaft": false,
-    "umwandlung": false,
+    "gemeinsamerAntrag": false,
     "ausland": false,
-    "verrechnungspreise": false,
-    "lohnsteuer": false
+    "verrechnungspreise": false
   }
 }

@@ -30,7 +30,7 @@ function leseAntragsteller(l: HoldingLeser, einbringung: boolean): Antragsteller
 function leseSteuerarten(l: HoldingLeser): Auskunftsteuer[] {
   const wert = l.roh("steuerarten");
   const arten = Array.isArray(wert) ? wert : [];
-  if (arten.length === 0 || arten.some((s) => !(STEUERN as unknown[]).includes(s))) l.melde(`„steuerarten“ muss eine Liste sein. Möglich: ${STEUERN.join(", ")}. Soli und Kirchensteuer gehören nicht hinein.`);
+  if (arten.length === 0 || arten.some((s) => !(STEUERN as unknown[]).includes(s))) l.melde(`„steuerarten“ muss eine Liste sein. Möglich: ${STEUERN.join(", ")}. Soli und Kirchensteuer gehören nicht hinein. Für die Lohnsteuer gibt es die Anrufungsauskunft beim Betriebsstättenfinanzamt (§ 42e EStG), ohne Gebühr (AEAO zu § 89 AO, Nr. 4.1.3).`);
   if (new Set(arten).size !== arten.length) l.melde("In „steuerarten“ steht etwas doppelt.");
   return arten as Auskunftsteuer[];
 }
@@ -55,7 +55,7 @@ function pruefeVollstaendig(l: HoldingLeser, auswirkungen: readonly Auswirkung[]
   for (const steuer of arten) for (const jahr of jahre) {
     const wo = `${AUSKUNFT_STEUERN[steuer]}${jahr === null ? "" : ` ${jahr}`}`;
     const anzahl = auswirkungen.filter((a) => a.steuer === steuer && a.jahr === jahr).length;
-    if (anzahl === 0) l.melde(`${wo} fehlt in „auswirkungen“. Ändert sich dort nichts, zweimal denselben Betrag eintragen.`);
+    if (anzahl === 0) l.melde(`${wo} fehlt in „auswirkungen“.${jahr === null ? " Ändert sich dort nichts, zweimal denselben Betrag eintragen." : ""}`);
     if (anzahl > 1) l.melde(`${wo} steht mehrmals in „auswirkungen“.`);
   }
 }
