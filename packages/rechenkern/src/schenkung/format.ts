@@ -1,6 +1,7 @@
 /** Die Schenkungsdatei: eine Schenkung oder ein Erbfall, aus Sicht einer Person, die etwas bekommt. */
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Versorgung } from "./versorgung.ts";
 import type { Gegenstaende, GeschenkBefreiung, Pflege, Zugewinn } from "./befreiung-format.ts";
 
 export const SCHENKUNG_FORMAT = "steuern-schenkung/1";
@@ -32,7 +33,7 @@ export type Urkunde = (typeof URKUNDEN)[number];
 export const SCHENKUNG_AUSSCHLUESSE = {
   immobilie: "Zum Erwerb gehört eine Immobilie, die nicht unter „immobilien“ steht, z. B. im Ausland oder mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt.",
   betrieb: "Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Anteile an einer nicht börsennotierten GmbH oder AG oder Land- und Forstwirtschaft, oder das war bei einem früheren Erwerb so.",
-  nutzungsrecht: "Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die nicht bei einer Immobilie unter „nutzungsrecht“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.",
+  nutzungsrecht: "Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die weder bei einer Immobilie unter „nutzungsrecht“ noch unter „versorgung“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.",
   steuerUebernommen: "Der Schenker oder jemand anderes übernimmt die Steuer, und „steuerUebernahme“ steht nicht auf true, oder er übernimmt nur einen Teil.",
   auslandOhneInland: "Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.",
   auslandssteuer: "Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.",
@@ -133,6 +134,8 @@ export interface Schenkungsdatei {
   erbfallkosten: { nachgewiesen: Cent; pauschale: Cent } | null;
   /** Kind unter 27 im Erbfall */
   geburtstag: Tag | null;
+  /** Ehepartner oder Kind im Erbfall, null ohne Versorgung */
+  versorgung: Versorgung | null;
   fruehere: FruehererErwerb[];
 }
 
@@ -143,6 +146,7 @@ export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Zugewinnausgleich, wenn die Ehe anders endet als durch Tod, der Überlebende nichts erbt oder ausschlägt, sich das Paar größere Geschenke gemacht hat oder einer Vermögen verschenkt oder verschwendet hat",
   "Zugewinnausgleich zusammen mit dem Freibetrag für Pflege",
   "Übernommene Steuer, wenn es in den zehn Jahren davor weitere Geschenke gab oder nur ein Teil übernommen wird",
+  "Renten für Hinterbliebene, die selbst steuerpflichtig sind, mehr als vier Monate nach dem Todesmonat beginnen oder deren Höhe sich sicher ändert, und Waisenrente auf Lebenszeit",
   "Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)",
   "Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht",
   "Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen und Immobilien trägst du selbst ein",

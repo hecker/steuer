@@ -27,7 +27,7 @@ const ALTERSSTUFEN = 9;
 const ART = { niessbrauch: "Nießbrauch", wohnrecht: "Wohnrecht" } as const;
 
 const qm = (f: Flaeche): string => `${alsText(f).replace(/ €$/, "")} m²`;
-const tausendstel = (n: number): string => `${Math.floor(n / 1000)},${String(n % 1000).padStart(3, "0")}`;
+export const tausendstel = (n: number): string => `${Math.floor(n / 1000)},${String(n % 1000).padStart(3, "0")}`;
 
 /** Vollendete Lebensjahre. Der Geburtstag selbst zählt schon mit (§ 187 Abs. 2, § 188 Abs. 2 BGB). */
 export function alter(geburtstag: Tag, am: Tag): number {

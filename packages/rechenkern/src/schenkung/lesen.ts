@@ -11,6 +11,7 @@ import {
 import { leseGegenstaende, lesePflege, lesePosition, leseZugewinn } from "./befreiung-lesen.ts";
 import { leseAbzug, leseImmobilie } from "./immobilie-lesen.ts";
 import { versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
+import { leseVersorgung } from "./versorgung.ts";
 
 /** So lange nach dem Tod des Vaters gilt ein Kind noch als seines (§ 1593 BGB). Wer bis dahin geboren wird, kann erben (§ 1923 Abs. 2 BGB). */
 const TAGE_BIS_GEBURT = 300;
@@ -67,6 +68,7 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
     abzuege: l.liste("abzuege", (p) => leseAbzug(p, immobilien.length > 0)),
     erbfallkosten: erbfall ? leseErbfallkosten(l.abschnitt("erbfallkosten"), wissen.wert("erbfallkostenPauschale")) : null,
     geburtstag: null,
+    versorgung: null,
     fruehere: l.liste("fruehere", leseFrueheren).sort((a, b) => (a.am < b.am ? -1 : 1)),
   };
   if (erbfall && datei.verhaeltnis === "kind") {
@@ -78,8 +80,9 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
     const bezuege = l.antwort("versorgungsbezuege");
     // Ohne diesen Freibetrag, z. B. bei einem Kind ab 27, gibt es nichts zu kürzen.
     if (bezuege && versorgungsfreibetrag(datei, wissen) > 0) {
-      l.melde("Versorgung wegen des Todes kürzt einen Freibetrag: Witwen-, Witwer- oder Waisenrente, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene und einmalige Zahlungen wie Sterbegeld. Den Wert rechnet das Programm nicht (§ 17 ErbStG). Das wird nicht unterstützt.");
-    }
+      if (l.hat("versorgung")) datei.versorgung = leseVersorgung(l.abschnitt("versorgung"), am, heute, datei.verhaeltnis === "kind");
+      else l.melde("„versorgung“ fehlt: Versorgung wegen des Todes kürzt einen Freibetrag (§ 17 ErbStG). Trag dort alles ein: Witwen-, Witwer- oder Waisenrente, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene und einmalige Zahlungen wie Sterbegeld.");
+    } else if (bezuege && l.hat("versorgung")) l.roh("versorgung");
   }
   if (datei.urkunde === "testament-eroeffnet" && !erbfall) l.melde("„testament-eroeffnet“ gibt es nur im Erbfall.");
   if (datei.urkunde === "deutscher-notar" && erbfall) l.melde("„deutscher-notar“ gibt es nur bei einer Schenkung. Im Erbfall zählt nur, ob ein Testament oder Erbvertrag in Deutschland eröffnet wurde: dann „testament-eroeffnet“, sonst „keine“. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht.");

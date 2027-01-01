@@ -95,6 +95,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Schenkung und Erbschaft: Zu welcher Altersstufe der Geburtstag bei § 14 Abs. 2 BewG gehört („mehr als 30 Jahren bis zu 50 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe mit der längeren Frist.
 - Schenkung und Erbschaft: Die Vervielfältiger für 2025 und 2026 sind nur in Abdrucken gelesen, ebenso die Urteile BFH II R 37/16 und IX R 17/24.
 - Schenkung und Erbschaft: Eine eigene Bewertung von Immobilien nach §§ 176 bis 198 BewG. Das Programm übernimmt den Wert, den der Mensch einträgt.
+- Schenkung und Erbschaft: Ob der Wert einer Witwenrente abzuzinsen ist, weil sie erst nach dem Sterbevierteljahr beginnt (§ 17 ErbStG). R E 17 Abs. 3 ErbStR nennt die Zahlungen für das Sterbevierteljahr und die Rente danach nebeneinander, ohne Abzinsung. So rechnet das Programm.
 - Schenkung und Erbschaft: Ob es den Betrag für Hausrat und Gegenstände oder den Freibetrag für Pflege bei mehreren Erwerben von derselben Person noch einmal gibt (§ 13 Abs. 1 Nr. 1 und 9, § 14 ErbStG). Das Programm bricht ab.
 - Schenkung und Erbschaft: Ob Schmuck mit Edelsteinen oder Gold zu den befreiten Gegenständen gehört (§ 13 Abs. 1 Nr. 1 Satz 2 ErbStG). Die Doku rät, ihn im Zweifel ohne Befreiung einzutragen.
 - Schenkung und Erbschaft: Wie übernommene Steuer (§ 10 Abs. 2 ErbStG) mit früheren Erwerben (§ 14 ErbStG) zusammen zu rechnen ist. H E 10.5 zeigt nur den einzelnen Erwerb. Das Programm bricht ab.

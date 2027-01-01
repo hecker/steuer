@@ -47,7 +47,8 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 | --- | --- |
 | `erbfallkosten` | `nachgewiesen`: Beerdigung, Grab und Abwicklung laut Belegen. `pauschale`: dein Anteil an den 15.000 €, die es ohne Belege einmal je Erbfall gibt. Das Programm nimmt den höheren Betrag |
 | `geburtstag` | nur bei `kind`: Geburtstag des Kindes, für den Freibetrag bis 27 Jahre |
-| `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Das bricht ab, weil ihr Wert einen Freibetrag kürzt. Nur bei einem Kind ab 27 rechnet das Programm weiter, denn dort gibt es diesen Freibetrag nicht |
+| `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Dann ist `versorgung` Pflicht, außer bei einem Kind ab 27 |
+| `versorgung` | Renten und Zahlungen wegen des Todes, siehe unten |
 | `zugewinn` | nur bei `ehepartner`, siehe unten. Sonst weglassen |
 
 ## Was steuerfrei bleibt
@@ -89,6 +90,30 @@ Nur bei einer Schenkung:
 - `"unterhalt-ausbildung"`: Geld für angemessenen Unterhalt oder eine Ausbildung (§ 13 Abs. 1 Nr. 12 ErbStG)
 
 Einen festen Betrag gibt es für beides nicht. Das Programm nennt deshalb auch die Steuer ohne diese Befreiung.
+
+## `versorgung`
+
+Ehepartner haben im Erbfall zusätzlich bis zu 256.000 € frei, Kinder bis 27 Jahre je nach Alter 10.300 bis 52.000 €. Steuerfreie Renten wegen des Todes kürzen diesen Freibetrag um ihren Wert (§ 17 ErbStG). Das Programm rechnet den Wert nach den amtlichen Tabellen.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `geburtstag`, `geschlecht` | nur bei `ehepartner`: von dem, der erbt. `"mann"` oder `"frau"`, so heißen die Spalten der amtlichen Tabelle |
+| `renten` | Liste, sonst `[]` |
+| `einmalig` | Liste mit `was` und `betrag`, z. B. Sterbegeld, Abfindung oder die Summe für das Sterbevierteljahr, sonst `[]` |
+| `steuerpflichtig` | `true`, wenn eine Rente selbst als Erbe zählt: private Renten- oder Lebensversicherung, Zusage an einen beherrschenden Geschäftsführer oder Gesellschafter, oder mehr als 45 % des letzten Bruttolohns aus einem einzelnen Vertrag. Das bricht ab |
+| `aenderungSicher` | `true`, wenn beim Tod schon feststand, dass sich eine Rente später ändert. Das bricht ab |
+
+Jede Rente:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `was` | Name, z. B. `"Große Witwenrente"` |
+| `monatlich` | brutto. Bei der gesetzlichen Rente der Betrag nach dem Sterbevierteljahr und nach Anrechnung des eigenen Einkommens, laut Bescheid |
+| `zusatzImJahr` | Sonderzahlungen im Jahr, z. B. ein 13. Monatsbetrag, sonst `"0,00"` |
+| `dauer` | `"lebenslang"`, auch wenn die Rente bei neuer Heirat endet. `"befristet"` bei Waisenrente und kleiner Witwenrente auf zwei Jahre |
+| `von`, `bis` | nur bei `befristet`: ein Tag im ersten und im letzten Monat. Bei einem Kind das voraussichtliche Ende nach dem Stand am Todestag, z. B. Ende der Ausbildung |
+
+Das Programm zinst nicht dafür ab, dass eine Rente erst nach dem Sterbevierteljahr beginnt. Die Steuer ist dadurch eher etwas zu hoch.
 
 ## `zugewinn`
 

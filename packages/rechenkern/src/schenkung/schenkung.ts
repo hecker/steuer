@@ -8,7 +8,8 @@ import { befreiungsquellen, befreiungswissen, rechneGegenstaende, rechnePflege, 
 import { SCHENKUNG_NICHT_UNTERSTUETZT, type FruehererErwerb, type Schenkungsdatei, type Steuerklasse, VERHAELTNISSE } from "./format.ts";
 import { type Immobilienergebnis, type Termin, immobilieImBrief, immobilienhinweise, immobilienquellen, nichtAbziehbar, rechneImmobilie } from "./immobilie.ts";
 import { leseSchenkung } from "./lesen.ts";
-import { abgerundet, einordnung, nachJahren, steuer, versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
+import { abgerundet, einordnung, nachJahren, steuer, zeitraumBeginn } from "./tarif.ts";
+import { gekuerzterVersorgungsfreibetrag, versorgungsquellen } from "./versorgung.ts";
 
 export interface Rechenschritt { text: string; betragCent: Cent }
 
@@ -134,6 +135,9 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
   const { klasse, freibetragCent } = einordnung(d.verhaeltnis, d.art, wissen);
   const hinweise: string[] = [];
 
+  const versorgungsrest = gekuerzterVersorgungsfreibetrag(d, wissen);
+  hinweise.push(...versorgungsrest.hinweise);
+
   const immobilien = d.immobilien.map((i) => rechneImmobilie(i, d, ladeWissen("schenkung-immobilie", jahrVon(d.am))));
   const rechnung: Schenkungsergebnis["rechnung"] = immobilien.map((i) => ({ titel: `Immobilie: ${i.was}`, schritte: i.schritte }));
   const befreiung = befreiungswissen(d.am);
@@ -164,7 +168,7 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
   }
   if (d.steuerUebernahme) {
     const ohne = bisher();
-    const netto = abgerundet(ohne - Math.min(versorgungsfreibetrag(d, wissen), ohne) - freibetragCent);
+    const netto = abgerundet(ohne - Math.min(versorgungsrest.freiCent, ohne) - freibetragCent);
     const darauf = steuer(netto, klasse, wissen);
     rechnung.push({ titel: "Übernommene Steuer (§ 10 Abs. 2 ErbStG)", schritte: [
       { text: "Erwerb ohne die Steuer", betragCent: ohne },
@@ -178,8 +182,9 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
   erwerb.push({ text: "Wert des Erwerbs", betragCent: wertCent });
   rechnung.push({ titel: d.art === "schenkung" ? "Was geschenkt wurde" : "Was geerbt wurde", schritte: erwerb });
 
+  if (versorgungsrest.schritte.length > 0) rechnung.push({ titel: "Versorgungsfreibetrag (§ 17 ErbStG)", schritte: versorgungsrest.schritte });
   // Mehr als den Erwerb selbst kann dieser Freibetrag nicht mindern, er gilt nicht für frühere Schenkungen.
-  const versorgung = Math.min(versorgungsfreibetrag(d, wissen), wertCent);
+  const versorgung = Math.min(versorgungsrest.freiCent, wertCent);
   const allein = abgerundet(wertCent - versorgung - freibetragCent);
   const steuerAllein = steuer(allein, klasse, wissen);
   const einzeln: Rechenschritt[] = [
@@ -260,6 +265,6 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
     freibetragRestCent: Math.max(0, freibetragCent - frueherCent - wertCent),
     zaehltNichtMehr: [...fruehere.map((f) => ({ am: f.am, wertCent: f.wert })), { am: d.am, wertCent }].map((e) => ({ ...e, ab: nachJahren(e.am, jahre) })),
     brief: a.noetig ? brief(d, immobilien) : null,
-    hinweise, quellen: [...Object.values(wissen.datei.quellen), ...immobilienquellen(d), ...befreiungsquellen(d)], nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
+    hinweise, quellen: [...Object.values(wissen.datei.quellen), ...immobilienquellen(d), ...befreiungsquellen(d), ...versorgungsquellen(d)], nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
   };
 }
