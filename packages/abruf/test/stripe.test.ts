@@ -52,7 +52,10 @@ test("Eine Bewegung fehlt: Summe passt nicht zum Guthaben, Abbruch ohne Datei", 
 test("Abbruch im Zeitraum: fremde Art, Fremdwährung, einbehaltene Steuer, Testdaten. Außerhalb stört es nicht", async () => {
   const mit = (rest: B): B[] => [...MAERZ, rest];
   const faelle: [B, RegExp][] = [
-    [{ am: "2026-03-07T12:00:00Z", typ: "application_fee", cent: 100 }, /Art „application_fee“/],
+    [{ am: "2026-03-07T12:00:00Z", typ: "application_fee", cent: 100 }, /Am 07\.03\.2026 [\s\S]*Art „application_fee“/],
+    [{ am: "2026-03-07T12:00:00Z", typ: "topup", cent: 100 }, /Art „topup“[\s\S]*Aufladung/],
+    [{ am: "2026-03-07T12:00:00Z", typ: "payout_minimum_balance_hold", cent: -100 }, /Mindestguthaben/],
+    [{ am: "2026-03-07T12:00:00Z", typ: "contribution", cent: -100 }, /Stripe Climate/],
     [{ am: "2026-03-07T12:00:00Z", typ: "charge", cent: 100, rest: { currency: "usd" } }, /anderen Währung als Euro/],
     [{ am: "2026-03-07T12:00:00Z", typ: "charge", cent: 100, rest: { balance_type: "issuing" } }, /nicht unterstützt wird/],
     [{ am: "2026-03-07T12:00:00Z", typ: "charge", cent: 100, gebuehr: 10, rest: { fee_details: [{ amount: 10, currency: "eur", type: "withheld_tax" }] } }, /keine Gebühr von Stripe/],
@@ -63,6 +66,13 @@ test("Abbruch im Zeitraum: fremde Art, Fremdwährung, einbehaltene Steuer, Testd
   await welt([stripe(mit({ am: "2026-05-07T12:00:00Z", typ: "application_fee", cent: 100 }))]).starte(...maerz, ziel);
   assert.equal(auszug(ziel).endeCent, 4_185);
   await assert.rejects(welt([(url) => (url.pathname === "/v1/balance" ? json({ livemode: false, available: [], pending: [] }) : undefined)]).starte(...maerz, ziel), /Testdaten/);
+});
+
+test("Mehr Zeilen, als der Abgleich nimmt: 10.001 Zahlungen mit Gebühr sind 20.002 Zeilen, Abbruch", async () => {
+  const ziel = ordner();
+  const viele = Array.from({ length: 10_001 }, (): B => ({ am: "2026-03-07T12:00:00Z", typ: "charge", cent: 100, gebuehr: 10 }));
+  await assert.rejects(welt([stripe(viele, [], { je: 5_000 })]).starte(...maerz, ziel), /20002 Zeilen[\s\S]*höchstens 20000/);
+  assert.deepEqual(readdirSync(ziel), []);
 });
 
 test("Guthaben ändert sich während des Abrufs: noch einmal, dann Abbruch", async () => {

@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { type Cent, SteuernFehler, alsEingabe, alsText } from "@steuern/rechenkern";
+import { type Cent, SteuernFehler, alsEingabe, alsText, tagAlsText } from "@steuern/rechenkern";
 import { NUR_ORDNER, type Stand, standText } from "@steuern/umgebung";
 import { gleicherAuszug, oeffneZiel, schreibe, vorhanden, vorhandenerBeleg } from "./ablage.ts";
 import { type Monatsauszug, alsAuszugsdatei } from "./format.ts";
@@ -143,7 +143,7 @@ function schreibeAuszug(ziel: string, { datei, auszug, alt }: Plan, pfade: Reado
 }
 
 /** Lädt jeden Beleg einmal. Fehlt einer, steht das im Ergebnis, die Umsätze kommen trotzdem. */
-async function ladeBelege(ziel: string, welt: Welt, anbieter: string, belege: readonly { id: string; pfad: string; was: string; link: () => Promise<string | null> }[]) {
+async function ladeBelege(ziel: string, welt: Welt, anbieter: string, belege: readonly { id: string; pfad: string; was: string; link: () => Promise<{ link: string } | { fehlt: string }> }[]) {
   const pfade = new Map<string, string>();
   const fehlen: string[] = [];
   let neu = 0;
@@ -155,7 +155,7 @@ async function ladeBelege(ziel: string, welt: Welt, anbieter: string, belege: re
     }
     if (pfade.has(id)) continue;
     const adresse = await link();
-    const beleg = adresse === null ? "es gibt keinen Link" : await holeBeleg(welt, anbieter, adresse);
+    const beleg = "fehlt" in adresse ? adresse.fehlt : await holeBeleg(welt, anbieter, adresse.link);
     if (typeof beleg === "string") {
       fehlen.push(`${was}: Der Beleg fehlt, ${beleg}. Lade ihn bei ${anbieter} von Hand herunter.`);
       continue;
@@ -178,7 +178,7 @@ async function qonto(schluessel: string, monate: readonly Monat[], ziel: string,
   const { auszuege, hinweise } = await holeQonto(welt, zugangsdaten, monate);
   const plaene = plane(ziel, auszuege);
   const { pfade, fehlen, neu } = await ladeBelege(ziel, welt, "Qonto", auszuege.flatMap((a) => a.zeilen.flatMap((z) => z.belege.map((id) => ({
-    id, pfad: `belege/qonto/${a.monat.name}/${z.tag}_${id}`, was: `Umsatz vom ${z.tag} über ${alsText(z.betragCent)}`, link: () => qontoBeleglink(welt, zugangsdaten, id),
+    id, pfad: `belege/qonto/${a.monat.name}/${z.tag}_${id}`, was: `Umsatz vom ${tagAlsText(z.tag)} über ${alsText(z.betragCent)}`, link: () => qontoBeleglink(welt, zugangsdaten, id),
   })))));
   const zeilen = plaene.map((p) => schreibeAuszug(ziel, p, pfade));
   return `Von Qonto geholt nach „${ziel}“:\n${punkte(zeilen)}Belege: ${pfade.size}, davon neu ${neu}\n${abschnitt("Es fehlt etwas:", fehlen)}${abschnitt("Hinweise:", hinweise)}${WEITER(ziel, plaene.map((p) => p.datei))}`;
@@ -209,7 +209,7 @@ async function stripe(schluessel: string, monate: readonly Monat[], ziel: string
   const { rechnungen, entwuerfe } = await holeStripeRechnungen(welt, zugangsdaten);
   const im = (m: Monat): StripeRechnung[] => rechnungen.filter((r) => r.ausgestellt >= m.von && r.ausgestellt <= m.bis);
   const { pfade, fehlen, neu } = await ladeBelege(ziel, welt, "Stripe", monate.flatMap((m) => im(m).map((r) => ({
-    id: r.id, pfad: `belege/stripe/${m.name}/${`${r.nummer}_${r.id}`.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 120)}`, was: `Rechnung vom ${r.datum}`, link: async () => r.link,
+    id: r.id, pfad: `belege/stripe/${m.name}/${`${r.nummer}_${r.id}`.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 120)}`, was: `Rechnung vom ${tagAlsText(r.datum)}`, link: async () => (r.link === null ? { fehlt: "Stripe nennt keinen Link" } : { link: r.link }),
   }))));
   const zeilen = plaene.map((p) => schreibeAuszug(ziel, p, pfade));
   const listen = monate.filter((m) => im(m).length > 0).map((m) => {

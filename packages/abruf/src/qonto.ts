@@ -1,7 +1,7 @@
 /** Konten, Umsätze und Belege von Qonto. Beschreibung: https://docs.qonto.com/api-reference/business-api (gelesen am 01.01.2027) */
 import { type Cent, SteuernFehler, type Tag, alsText, tagAlsText } from "@steuern/rechenkern";
 import type { Monatsauszug, Zeile } from "./format.ts";
-import { type Netz, type Objekt, type Zugang, anders, freitext, ganzeZahl, holeJson, liste, objekt, text } from "./verbindung.ts";
+import { Anbieterfehler, type Netz, type Objekt, type Zugang, anders, freitext, ganzeZahl, holeJson, liste, objekt, text } from "./verbindung.ts";
 import { type Monat, berlinerTag, plusTage } from "./zeit.ts";
 
 const Q = "Qonto";
@@ -39,8 +39,9 @@ function leseUmsatz(t: Objekt): Umsatz {
     id, zeitpunkt: zeit.getTime(), tag: berlinerTag(zeit),
     betragCent: seite === "debit" && betrag !== 0 ? -betrag : betrag,
     standCent: ganzeZahl(Q, t, "settled_balance_cents"),
-    name: freitext(t, "clean_counterparty_name") || freitext(t, "label"),
-    zweck: [freitext(t, "reference"), freitext(t, "note")].filter(Boolean).join(" / "),
+    // Notiz und geglätteter Name können sich später ändern. Dann wäre derselbe Umsatz beim nächsten Abruf ein anderer.
+    name: freitext(t, "label"),
+    zweck: freitext(t, "reference"),
     gegenkonto: gegen && gegen["counterparty_account_number_format"] === "IBAN" ? freitext(gegen, "counterparty_account_number") || null : null,
     belege,
   };
@@ -84,11 +85,12 @@ function letzteStaende(umsaetze: readonly Umsatz[]): Cent[] {
 
 /** Stand vor dem ersten Monat: der Stand nach dem letzten Umsatz davor. Gab es keinen, war das Konto leer. */
 async function staendeVor(netz: Netz, zugang: Zugang, konto: string, tag: Tag): Promise<Cent[]> {
+  const davor: Umsatz[] = [];
   for (let nr = 1; ; nr++) {
     const s = await seite(netz, zugang, konto, [["settled_at_to", `${tag}T00:00:00.000Z`], ["sort_by", "settled_at:desc"]], nr);
-    const davor = s.umsaetze.filter((u) => u.tag < tag);
-    if (davor.length > 0) return letzteStaende(davor);
-    if (!s.weiter) return [0];
+    davor.push(...s.umsaetze.filter((u) => u.tag < tag));
+    // Umsätze mit demselben Zeitpunkt können auf zwei Seiten liegen. Erst ein älterer zeigt, dass alle da sind.
+    if (!s.weiter || davor.some((u) => u.zeitpunkt < (davor[0] as Umsatz).zeitpunkt)) return davor.length > 0 ? letzteStaende(davor) : [0];
   }
 }
 
@@ -130,8 +132,17 @@ export async function holeQonto(netz: Netz, zugang: Zugang, monate: readonly Mon
   return ergebnis;
 }
 
-/** Der Link gilt nur 30 Minuten. Deshalb wird er erst direkt vor dem Laden geholt. */
-export async function qontoBeleglink(netz: Netz, zugang: Zugang, id: string): Promise<string> {
-  const antwort = await holeJson(netz, zugang, `attachments/${id}`);
-  return text(Q, objekt(Q, antwort["attachment"], "attachment"), "url");
+/**
+ * Der Link gilt nur 30 Minuten. Deshalb wird er erst direkt vor dem Laden geholt.
+ * Fehlt ein einzelner Beleg, hält das die Umsätze nicht auf. Nur ein Schlüssel, der nicht reicht, oder zu viele Anfragen beenden den Abruf.
+ */
+export async function qontoBeleglink(netz: Netz, zugang: Zugang, id: string): Promise<{ link: string } | { fehlt: string }> {
+  try {
+    const { attachment } = await holeJson(netz, zugang, `attachments/${id}`);
+    const link = typeof attachment === "object" && attachment !== null ? freitext(attachment as Objekt, "url") : "";
+    return link === "" ? { fehlt: "Qonto nennt keinen Link" } : { link };
+  } catch (fehler) {
+    if (fehler instanceof Anbieterfehler && ![401, 403, 429].includes(fehler.status)) return { fehlt: `Status ${fehler.status}` };
+    throw fehler;
+  }
 }

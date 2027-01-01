@@ -19,6 +19,15 @@ export const HOECHSTENS_BELEG = 30 * 1024 * 1024;
 const VERSUCHE = 5;
 const WEITERLEITUNGEN = 3;
 
+/** Der Anbieter hat geantwortet, aber nicht mit dem, was gefragt war. */
+export class Anbieterfehler extends SteuernFehler {
+  readonly status: number;
+  constructor(text: string, status: number) {
+    super(text);
+    this.status = status;
+  }
+}
+
 /** Die Antwort des Anbieters steht nie in einer Meldung: Sie kann Teile des Schlüssels oder fremde Texte enthalten. */
 function meldung(anbieter: string, status: number, pfad: string): string {
   if (status === 401) return `${anbieter} nimmt den Schlüssel nicht an. Ist er noch gültig? Neu hinterlegen: pnpm abruf zugang ${anbieter.toLowerCase()}`;
@@ -53,7 +62,7 @@ export async function holeJson(netz: Netz, zugang: Zugang, pfad: string, paramet
     netz.hole(adresse, { method: "GET", headers: { ...zugang.kopf, Accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(60_000) }));
   if (!antwort.ok) {
     await antwort.body?.cancel();
-    throw new SteuernFehler(meldung(zugang.anbieter, antwort.status, pfad.replace(/\/[0-9a-f-]{30,}$/, "")));
+    throw new Anbieterfehler(meldung(zugang.anbieter, antwort.status, pfad.replace(/\/[0-9a-f-]{30,}$/, "")), antwort.status);
   }
   let daten: unknown;
   try {

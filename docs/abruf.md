@@ -24,7 +24,7 @@ Liest danach dein KI-Agent die Dateien, gehen sie an dessen Anbieter.
 
 **Qonto:** In der Web-App unter „Integrations and Partnerships“, dann „API key“, den Schlüssel erzeugen. Du brauchst den Login und den geheimen Schlüssel. Qonto sagt, dass er überwiegend zum Lesen ist. Einschränken lässt er sich dort nicht, behandle ihn wie ein Passwort.
 
-**Stripe:** Im Dashboard unter „API-Schlüssel“ einen neuen Schlüssel im Live-Modus mit **eingeschränkten** Rechten anlegen. Er beginnt mit `rk_live_`. Gib ihm nur das Recht **Lesen** für das Guthaben (Balance), die Kontobewegungen (Balance transactions) und die Rechnungen (Invoices), alles andere „Keine“. Stripe kann die Rechte etwas anders nennen. Einen Schlüssel mit `sk_` nimmt das Programm nicht: Er darf alles.
+**Stripe:** Im Dashboard unter „API-Schlüssel“ einen neuen Schlüssel im Live-Modus mit **eingeschränkten** Rechten anlegen. Er beginnt mit `rk_live_`. Gib ihm nur das Recht **Lesen** für „Balance“ und „Invoices“, alles andere „Keine“. „Balance“ deckt Guthaben und Kontobewegungen ab. Einen Schlüssel mit `sk_` nimmt das Programm nicht: Er darf alles.
 
 ## 2. Schlüssel hinterlegen
 
@@ -69,11 +69,11 @@ Am Ende nennt die Ausgabe den fertigen Befehl für den Abgleich.
 **Kein Umsatz kommt doppelt hinein:**
 
 - Es gibt nur ganze, abgelaufene Monate. Ein laufender Monat bricht ab.
-- Holst du einen Monat noch einmal, bleibt die Datei gleich. Neue Belege kommen dazu. Die Liste der Rechnungen wird ersetzt, weil sich ihr Status ändert. Trag dort nichts von Hand ein.
+- Holst du einen Monat noch einmal, bleibt die Datei gleich. Neue Belege kommen dazu. Notizen aus Qonto holt das Programm nicht, du kannst sie dort frei ändern. Die Liste der Rechnungen wird ersetzt, weil sich ihr Status ändert. Trag dort nichts von Hand ein.
 - Hätte der Monat jetzt andere Umsätze, bricht das Programm ab und lässt die alte Datei, wie sie ist.
 - Hast du denselben Monat auch als CAMT.053 oder CSV, gib beim Abgleich nur einen von beiden an. Ist das Konto in beiden gleich benannt, bricht der Abgleich sonst ab.
 
-**Geprüft wird vor dem Speichern:** Bei Qonto müssen der Stand nach dem letzten Umsatz vor dem Monat und alle Umsätze den Stand nach dem letzten Umsatz ergeben. Bei Stripe müssen alle Bewegungen seit Beginn des Kontos das Guthaben ergeben, das Stripe jetzt nennt. Deshalb liest das Programm dort mehr, als es speichert. Passt es nicht, entsteht kein Auszug.
+**Geprüft wird vor dem Speichern:** Bei Qonto müssen der Stand nach dem letzten Umsatz vor dem Monat und alle Umsätze den Stand nach dem letzten Umsatz ergeben. Bei Stripe müssen alle Bewegungen seit Beginn des Kontos das Guthaben ergeben, das Stripe jetzt nennt. Deshalb liest das Programm dort mehr, als es speichert. Passt es nicht, entsteht kein Auszug. Lässt sich nur ein einzelner Beleg nicht laden, kommen die Umsätze trotzdem, und die Ausgabe nennt den fehlenden Beleg.
 
 ## Stripe: Umsatz, Gebühr und Auszahlung
 
@@ -92,12 +92,7 @@ Stripe zieht seine Gebühr ab, bevor das Geld auf dein Bankkonto kommt. Im Auszu
 
 ## Was nicht geht
 
-- Der laufende Monat und mehr als 12 Monate auf einmal
-- Fremdwährung: Konten und Guthaben in anderer Währung brechen ab. Rechnungen in Fremdwährung stehen ohne Betrag in der Liste.
-- Qonto: mehr als 10.000 Umsätze je Konto und Monat, vorgemerkte und abgelehnte Umsätze, Rechnungen, die in Qonto geschrieben sind, aber an keinem Umsatz hängen, und fremde Konten, die Qonto nur anzeigt
-- Stripe: Plattformen (Connect), Karten (Issuing), Kredite und Rücklagen, einbehaltene Steuer, Gutschriften als eigene Belege. Der Auszug nennt nicht, welche Rechnung zu welcher Zahlung gehört. Das schlägt der Abgleich vor.
-- Andere Banken und Zahlungsdienste
-- Buchungen anlegen: Der Abruf schreibt nichts in deine Buchungsdatei.
+Die ganze Liste steht unter [Was nicht geht](was-geht-nicht.md), im Terminal zeigt sie `pnpm steuern umfang`. Gibt es so einen Fall im Zeitraum, bricht der Abruf ab, soweit er ihn erkennt, und speichert keinen Auszug. Lade den Auszug dann beim Anbieter von Hand herunter.
 
 ## Für KI-Agenten
 
@@ -111,4 +106,4 @@ Stripe zieht seine Gebühr ab, bevor das Geld auf dein Bankkonto kommt. Im Auszu
 Gelesen am 01.01.2027.
 
 - Qonto: [Anmeldung mit Schlüssel](https://docs.qonto.com/guides/authentication/api-key), [Umsätze](https://docs.qonto.com/api-reference/business-api/transactions-statements/transactions/list-transactions), [Belege](https://docs.qonto.com/api-reference/business-api/transactions-statements/attachments/retrieve-an-attachment)
-- Stripe, Version `2026-12-16.endive`: [Kontobewegungen](https://docs.stripe.com/api/balance_transactions/object), [Arten](https://docs.stripe.com/reports/balance-transaction-types), [Guthaben](https://docs.stripe.com/api/balance/balance_object), [Rechnungen](https://docs.stripe.com/api/invoices/object), [Schlüssel mit eingeschränkten Rechten](https://docs.stripe.com/keys/restricted-api-keys)
+- Stripe, Version `2026-12-16.endive`: [Kontobewegungen](https://docs.stripe.com/api/balance_transactions/object), [Arten](https://docs.stripe.com/reports/balance-transaction-types), [Guthaben](https://docs.stripe.com/api/balance/balance_object), [Rechnungen](https://docs.stripe.com/api/invoices/object), [Schlüssel mit eingeschränkten Rechten](https://docs.stripe.com/keys/restricted-api-keys), [Rechte je Abfrage](https://docs.stripe.com/keys/permissions-reference)

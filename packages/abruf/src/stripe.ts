@@ -1,5 +1,5 @@
 /** Kontobewegungen und Rechnungen von Stripe. Beschreibung: https://docs.stripe.com/api (gelesen am 01.01.2027) */
-import { type Cent, SteuernFehler, type Tag, alsText } from "@steuern/rechenkern";
+import { type Cent, HOECHSTENS_UMSAETZE, SteuernFehler, type Tag, alsText, tagAlsText } from "@steuern/rechenkern";
 import type { Monatsauszug, Zeile } from "./format.ts";
 import { type Netz, type Objekt, type Zugang, anders, freitext, ganzeZahl, holeJson, liste, objekt, text } from "./verbindung.ts";
 import { type Monat, berlinerTag } from "./zeit.ts";
@@ -12,7 +12,7 @@ const VERSUCHE = 3;
 
 export const stripeZugang = (schluessel: string): Zugang => ({ anbieter: S, basis: "https://api.stripe.com/v1/", kopf: { Authorization: `Bearer ${schluessel}`, "Stripe-Version": STRIPE_VERSION } });
 
-/** Andere Arten gehören zu Plattformen, Krediten, Karten oder Rücklagen und brechen ab. */
+/** Andere Arten, z. B. Aufladung, Mindestguthaben, Plattform oder Kredit, brechen ab. */
 const ARTEN: Readonly<Record<string, { name: string; summe: keyof Summen }>> = {
   charge: { name: "Zahlung", summe: "zahlungenCent" },
   payment: { name: "Zahlung", summe: "zahlungenCent" },
@@ -88,15 +88,15 @@ function leseBewegung(roh: Objekt): Bewegung {
 function alsZeilen({ tag, roh }: Bewegung, summen: Summen): Zeile[] {
   const typ = text(S, roh, "type");
   const art = ARTEN[typ];
-  if (roh["currency"] !== "eur") throw new SteuernFehler(`Stripe: Am ${tag} gibt es eine Bewegung in einer anderen Währung als Euro. Ein Guthaben in Fremdwährung wird nicht unterstützt.`);
-  if (!art || roh["balance_type"] !== "payments") throw new SteuernFehler(`Stripe: Am ${tag} gibt es eine Bewegung der Art „${/^[a-z_]{1,60}$/.test(typ) ? typ : "unbekannt"}“, die nicht unterstützt wird, z. B. von einer Plattform (Connect), einem Kredit, einer Karte oder einer Rücklage.`);
+  if (roh["currency"] !== "eur") throw new SteuernFehler(`Stripe: Am ${tagAlsText(tag)} gibt es eine Bewegung in einer anderen Währung als Euro. Ein Guthaben in Fremdwährung wird nicht unterstützt.`);
+  if (!art || roh["balance_type"] !== "payments") throw new SteuernFehler(`Stripe: Am ${tagAlsText(tag)} gibt es eine Bewegung der Art „${/^[a-z_]{1,60}$/.test(typ) ? typ : "unbekannt"}“, die nicht unterstützt wird, z. B. eine Aufladung, ein Mindestguthaben, Stripe Climate, eine vorgestreckte Sofortauszahlung, eine Plattform (Connect), ein Kredit, eine Karte oder eine Rücklage. Es ist nichts gespeichert. Lade den Bericht bei Stripe von Hand herunter.`);
   const quelle = freitext(roh, "source") || text(S, roh, "id");
   const betrag = ganzeZahl(S, roh, "amount");
   const gebuehr = ganzeZahl(S, roh, "fee");
   const teile = liste(S, roh, "fee_details");
   if (teile.reduce((s, t) => s + ganzeZahl(S, t, "amount"), 0) !== gebuehr) throw anders(S, "fee_details");
   const fremd = teile.find((t) => ganzeZahl(S, t, "amount") !== 0 && (!GEBUEHREN.has(text(S, t, "type")) || t["currency"] !== "eur"));
-  if (fremd) throw new SteuernFehler(`Stripe: Am ${tag} ist ein Abzug dabei, der keine Gebühr von Stripe ist, z. B. einbehaltene Steuer oder die Gebühr einer Plattform. Das wird nicht unterstützt.`);
+  if (fremd) throw new SteuernFehler(`Stripe: Am ${tagAlsText(tag)} ist ein Abzug dabei, der keine Gebühr von Stripe ist, z. B. einbehaltene Steuer oder die Gebühr einer Plattform. Das wird nicht unterstützt.`);
   const steuer = teile.filter((t) => t["type"] === "tax").reduce((s, t) => s + ganzeZahl(S, t, "amount"), 0);
   summen[art.summe] += betrag;
   summen.gebuehrenCent -= gebuehr;
@@ -131,6 +131,7 @@ export async function holeStripe(netz: Netz, zugang: Zugang, monate: readonly Mo
   return monate.map((monat) => {
     const summen: Summen = { zahlungenCent: 0, erstattungenCent: 0, anpassungenCent: 0, gebuehrenCent: 0, auszahlungenCent: 0 };
     const zeilen = bewegungen.filter((b) => b.tag >= monat.von && b.tag <= monat.bis).flatMap((b) => alsZeilen(b, summen));
+    if (zeilen.length > HOECHSTENS_UMSAETZE) throw new SteuernFehler(`Stripe: Im Monat ${monat.name} sind es mit den Gebühren ${zeilen.length} Zeilen. Der Abgleich nimmt höchstens ${HOECHSTENS_UMSAETZE}. Es ist nichts gespeichert.`);
     const anfangCent = euroVor(monat.von);
     return { herkunft: "stripe", konto: "Stripe", monat, anfangCent, endeCent: anfangCent + zeilen.reduce((s, z) => s + z.betragCent, 0), zeilen, summen };
   });

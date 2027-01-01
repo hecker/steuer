@@ -11,10 +11,13 @@ export const HERKUNFT = ["pdf", "qonto", "stripe"] as const;
 /** Der Abruf selbst liegt in packages/abruf. Was er nicht kann, steht wie alles andere hier im Rechenkern. */
 export const ABRUF_NICHT_UNTERSTUETZT: readonly string[] = [
   "Andere Banken und Zahlungsdienste als Qonto und Stripe",
-  "Der laufende Monat. Geholt werden nur ganze, abgelaufene Monate",
+  "Der laufende Monat. Geholt werden nur ganze, abgelaufene Monate, höchstens 12 auf einmal",
   "Konten und Guthaben in anderer Währung als Euro. Stripe-Rechnungen in Fremdwährung stehen ohne Betrag in der Liste",
+  "Notizen aus Qonto. Sie können sich später ändern und stehen deshalb nicht im Auszug",
   "Qonto: mehr als 10.000 Umsätze je Konto und Monat, vorgemerkte und abgelehnte Umsätze, Rechnungen ohne Umsatz und fremde Konten, die Qonto nur anzeigt",
+  "Stripe: Aufladung des Guthabens, Mindestguthaben, Stripe Climate und Sofortauszahlungen, die Stripe vorstreckt",
   "Stripe: Plattformen (Connect), Karten (Issuing), Kredite, Rücklagen, einbehaltene Steuer und Gutschriften als eigene Belege",
+  "Stripe: Monate mit mehr als 20.000 Zeilen. Zahlung und Gebühr sind je eine Zeile",
   "Die Rechnungen, die Stripe dir über seine Gebühren schreibt. Welche Umsatzsteuer darauf liegt, steht nur dort",
   "Welche Stripe-Rechnung zu welcher Zahlung gehört",
   "An welchem Tag eine Zahlung über Stripe für die Steuer zählt. Die Datei nennt den Tag, an dem Stripe sie angelegt hat",

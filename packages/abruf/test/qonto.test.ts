@@ -128,10 +128,45 @@ test("Beleg nicht ladbar oder keine Belegdatei: Umsätze kommen, der fehlende Be
   for (const [antwort, muster] of [[new Response("weg", { status: 404 }), /Status 404/], [new Response("<html>"), /weder PDF noch PNG noch JPEG/], [new Response(null, { status: 302, headers: { Location: "http://unsicher.example/" } }), /keine sichere Adresse/]] as const) {
     const ziel = ordner();
     const ausgabe = await welt([(url) => (url.host === "belege.example" ? antwort : undefined), qonto(JAHRESWECHSEL)]).starte("qonto", "--von", "2026-01", "--ziel", ziel);
-    assert.match(ausgabe, /Es fehlt etwas:[\s\S]*Umsatz vom 2026-01-01 über 119,00 €/);
+    assert.match(ausgabe, /Es fehlt etwas:[\s\S]*Umsatz vom 01\.01\.2026 über 119,00 €/);
     assert.match(ausgabe, muster);
     assert.equal(auszug(ziel).umsaetze.length, 2);
   }
+});
+
+test("Qonto kennt einen Beleg nicht mehr oder nennt keinen Link: Umsätze und der andere Beleg kommen, auch beim nächsten Mal", async () => {
+  const zwei = JAHRESWECHSEL.map((u, i) => (i === 2 ? { ...u, belege: [belegId(2)] } : u));
+  for (const [antwort, muster] of [[() => json({}, 404), /Umsatz vom 15\.01\.2026 über -59,50 €: Der Beleg fehlt, Status 404/], [() => json({}, 500), /Status 500/], [() => json({ attachment: { id: belegId(2) } }), /nennt keinen Link/]] as const) {
+    const ziel = ordner();
+    const fehlt = (url: URL) => (url.pathname === `/v2/attachments/${belegId(2)}` ? antwort() : undefined);
+    assert.match(await welt([fehlt, qonto(zwei)]).starte("qonto", "--von", "2026-01", "--ziel", ziel), muster);
+    assert.deepEqual(JSON.parse(readFileSync(join(ziel, DATEI), "utf8")).umsaetze.map((u: { belege?: string[] }) => u.belege?.length ?? 0), [1, 0]);
+    assert.match(await welt([fehlt, qonto(zwei)]).starte("qonto", "--von", "2026-01", "--ziel", ziel), /unverändert\): 2 Umsätze/);
+    assert.match(await welt([qonto(zwei)]).starte("qonto", "--von", "2026-01", "--ziel", ziel), /Belege aktualisiert[\s\S]*Belege: 2, davon neu 1/);
+  }
+  for (const [status, muster] of [[401, /nimmt den Schlüssel nicht an/], [403, /erlaubt mit diesem Schlüssel/], [429, /keine weiteren Anfragen/]] as const) {
+    const ziel = ordner();
+    await assert.rejects(welt([(url) => (url.pathname.startsWith("/v2/attachments/") ? json({}, status) : undefined), qonto(zwei)]).starte("qonto", "--von", "2026-01", "--ziel", ziel), muster);
+    assert.ok(!existsSync(join(ziel, DATEI)));
+  }
+});
+
+test("Notiz und geglätteter Name ändern sich, ein Beleg kommt dazu: derselbe Umsatz, der Beleg kommt an", async () => {
+  const ziel = ordner();
+  await welt([qonto(JAHRESWECHSEL)]).starte("qonto", "--von", "2026-01", "--ziel", ziel);
+  const vorher = auszug(ziel).umsaetze;
+  const danach = JAHRESWECHSEL.map((u, i) => (i === 2 ? { ...u, belege: [belegId(2)], rest: { note: "Beleg nachgetragen", clean_counterparty_name: "Hosting" } } : u));
+  assert.match(await welt([qonto(danach)]).starte("qonto", "--von", "2026-01", "--ziel", ziel), /Umsätze unverändert, Belege aktualisiert[\s\S]*davon neu 1/);
+  assert.deepEqual(auszug(ziel).umsaetze, vorher);
+});
+
+test("Derselbe Zeitpunkt über eine Seitengrenze, danach ein leerer Monat: 101 × 1,00 = 101,00", async () => {
+  const ziel = ordner();
+  const am = "2025-12-20T10:00:00Z";
+  // In der Antwort stehen die 100 ersten vorn, der letzte mit dem Endstand erst auf Seite 2.
+  const gleich = Array.from({ length: 101 }, (_, i): Q => ({ am, cent: 100, stand: 100 * (i + 1) })).reverse();
+  await welt([qonto(gleich)]).starte("qonto", "--von", "2026-01", "--ziel", ziel);
+  assert.deepEqual([auszug(ziel).anfangCent, auszug(ziel).endeCent], [10_100, 10_100]);
 });
 
 test("Zu viele Anfragen: Pause und noch einmal. Dauerhaft oder falscher Schlüssel: klare Meldung ohne Text des Anbieters", async () => {
