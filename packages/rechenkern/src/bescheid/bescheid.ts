@@ -59,14 +59,14 @@ export interface Bescheidvergleich {
   nichtUnterstuetzt: readonly string[];
 }
 
-function werktag(rechnerisch: Tag): Bescheidfrist {
+export function werktag(rechnerisch: Tag): Bescheidfrist {
   return { rechnerisch, ende: naechsterWerktag(rechnerisch), verschobenWegen: keinWerktag(rechnerisch) };
 }
 
-const verschoben = (f: Bescheidfrist): string => (f.verschobenWegen === null ? "" : ` Das ist ein ${f.verschobenWegen === "Samstag" || f.verschobenWegen === "Sonntag" ? f.verschobenWegen : `Feiertag (${f.verschobenWegen})`}, also gilt der nächste Werktag: ${tagAlsText(f.ende)} (§ 108 Abs. 3 AO).`);
+export const verschoben = (f: Bescheidfrist): string => (f.verschobenWegen === null ? "" : ` Das ist ein ${f.verschobenWegen === "Samstag" || f.verschobenWegen === "Sonntag" ? f.verschobenWegen : `Feiertag (${f.verschobenWegen})`}, also gilt der nächste Werktag: ${tagAlsText(f.ende)} (§ 108 Abs. 3 AO).`);
 
 /** § 122 Abs. 2 und § 122a Abs. 4 AO. Auch dieser Tag verschiebt sich auf einen Werktag (Anwendungserlass zu § 108 AO). */
-function bekanntgabe({ zugangsweg: z, bescheiddatum }: Bescheidangaben, w: Wissen): { frist: Bescheidfrist; weg: string } {
+export function bekanntgabe({ zugangsweg: z, bescheiddatum }: Pick<Bescheidangaben, "zugangsweg" | "bescheiddatum">, w: Wissen): { frist: Bescheidfrist; weg: string } {
   if (z.weg !== "elektronisch") {
     const ab = z.aufgabeZurPost ?? bescheiddatum;
     const inland = z.weg === "post-inland";
@@ -81,7 +81,7 @@ function bekanntgabe({ zugangsweg: z, bescheiddatum }: Bescheidangaben, w: Wisse
   return { frist, weg: `${was} ${tagAlsText(ab)}, plus ${tage} Tage: ${tagAlsText(frist.rechnerisch)} (§ 122a Abs. 4 AO).` };
 }
 
-function regionaleFeiertage(tage: readonly Tag[]): string[] {
+export function regionaleFeiertage(tage: readonly Tag[]): string[] {
   return [...new Set(tage)].flatMap((t) => {
     const name = landesfeiertage(jahrVon(t)).get(t);
     return name === undefined || keinWerktag(t) ? [] : [`Der ${tagAlsText(t)} ist in einzelnen Ländern oder Orten Feiertag (${name}). Dort kann alles Weitere einen Werktag später liegen. Sicher ist der genannte Tag.`];
