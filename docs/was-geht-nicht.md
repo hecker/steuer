@@ -27,6 +27,7 @@
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
+| **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 
 ## Was geht nicht?
@@ -569,6 +570,38 @@
 - Der Anteil an der Gesellschaft lag im Steuerjahr einmal unter und einmal ab 10 %, oder einmal bis und einmal über 50 %.
 - Es wurde kein Geld verliehen, sondern z. B. ein Kaufpreis, ein Erbteil oder ein Gehalt gestundet.
 - Das Darlehen endet mit dem Tod einer Person, oder Geldgeber oder Geldnehmer sind seit der Auszahlung verstorben.
+
+</details>
+
+**Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen**
+
+- Ob das Finanzamt einen Verspätungszuschlag festsetzt, wenn es ihn nicht festsetzen muss. Gezeigt wird beides: 0 € und der Betrag nach dem Gesetz
+- Verspätungszuschlag bei Voranmeldung und Lohnsteueranmeldung. Das Gesetz nennt keinen Satz, der Betrag bleibt offen
+- Ob ein Einspruch, eine Aussetzung, eine Stundung, ein Erlass oder eine längere Frist Erfolg hat
+- Zinsen zu deinen Gunsten bei einer Erstattung
+- Zinsen zur Gewerbesteuer. Die rechnet die Gemeinde
+- Zinsen für Stundung, Aussetzung und hinterzogene Steuern
+- Erlass von Zinsen nach freiwilliger Zahlung vor dem Bescheid. Das Programm nennt dann nur den Höchstbetrag
+- Kirchensteuer, dafür gelten Regeln der Länder
+- Zahlung bar oder mit Scheck. Dann gibt es keine Schonfrist
+- Feststellungserklärungen, z. B. für eine GbR, und Erklärungen zur Erbschaft-, Schenkung- und Grundsteuer
+- Zwangsgeld, Mahnung und Vollstreckung
+- Bescheide an mehrere Personen, förmliche Zustellung und Versand an eine Steuerberatung
+- Offenlegung von Geschäftsjahren mit Stichtag vor dem 31.12.2022, von Zweigniederlassungen und ein zweites oder weiteres Ordnungsgeld
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du hast Einkünfte aus Land- und Forstwirtschaft. Dafür gelten andere Fristen.
+- Der Bescheid ändert einen früheren Bescheid für dasselbe Jahr. Zinsen und Zuschläge werden dann anders gerechnet.
+- Ein Verlust aus einem späteren Jahr oder ein rückwirkendes Ereignis hat die Steuer geändert, z. B. eine nachträgliche Änderung des Kaufpreises.
+- Das Finanzamt hat Vorauszahlungen erst nach dem Beginn der Zinsen festgesetzt oder geändert.
+- Die selbstständige Tätigkeit endete im Laufe des Jahres, und es geht um die Umsatzsteuer dieses Jahres. Dann war die Erklärung schon nach einem Monat fällig.
+- Eine Steuer wurde in mehreren Teilen gezahlt oder verrechnet.
+- Das Finanzamt hat schon eine Stundung, Aussetzung der Vollziehung oder Ratenzahlung bewilligt.
+- Es läuft ein Strafverfahren oder eine Steuerfahndung, oder Einnahmen wurden bewusst verschwiegen.
+- Es läuft ein Insolvenzverfahren, oder es ist beantragt.
+- Die Gesellschaft ist am Kapitalmarkt notiert, oder es geht um einen Konzernabschluss.
 
 </details>
 

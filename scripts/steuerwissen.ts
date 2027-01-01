@@ -235,6 +235,7 @@ ${auftrag(wurzel)}
 - [Darlehensdatei](${REPO}/docs/darlehensdatei.md): Format der Eingabedatei für Darlehen in der Familie und mit der eigenen GmbH
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
+- [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;
