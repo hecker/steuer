@@ -55,6 +55,8 @@ pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json
 
 Ob sich eine Schenkung lohnt oder wie man sie aufteilt, empfiehlst du nicht. Du kannst Varianten rechnen, die der Mensch nennt.
 
+Ist die Schenkung erst geplant und eine Rechtsfrage offen, sag, dass es vorher eine verbindliche Auskunft des Finanzamts geben kann: `.agents/skills/verbindliche-auskunft/SKILL.md`.
+
 Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 4. Anzeige
