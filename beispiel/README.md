@@ -31,6 +31,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorauszahlungen-atelier-2026.json` | Atelier, Schätzung mit Gewinn und Umsatzsteuer aus `atelier-2026.json` |
 | `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
 | `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
+| `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
@@ -314,6 +315,13 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Steuersatz ohne Gewinn: (0,42 × 80.000 − 11.135,63) = 22.464 €, geteilt durch 80.000 sind 28,08 %. Mal 60.000 € = 16.848 €
 - Auf die Anteile: 127.308 € Einkommensteuer und 5,5 % von 144.156 € = 7.928,58 € Soli, zusammen **135.236,58 €**
 - Raten: 127.308 : 7 = 18.186,85 €, die erste 5 Cent mehr. Bescheid am 30.11.2027, erste Rate am 30.12.2027, die weiteren am 31.07.2028 bis 2033
+
+**Erbfall unter Eheleuten 2025:** Nachlass 1.321.900 €, davon 50.000 € Hausrat. Hochzeit 2000.
+
+- Hausrat: 41.000 € frei, es bleiben 9.000 €
+- Vermögen des Mannes bei der Hochzeit in Preisen von 2025: 75.500 × 121,9 / 75,5 = 121.900 €. Zugewinn 1.200.000 €, bei ihr 200.000 €
+- Ausgleich: die Hälfte von 1.000.000 = 500.000 €. Wegen des steuerfreien Hausrats mal 1.280.900 / 1.321.900 = 484.492,02 €, aufgerundet 484.493 €
+- 1.271.900 + 9.000 − 15.000 − 484.493 = 781.407 €. Nach 256.000 und 500.000 € Freibetrag bleiben 25.400 €, davon 7 % = **1.778 €**
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 

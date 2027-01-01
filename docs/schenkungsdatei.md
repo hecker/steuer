@@ -1,6 +1,6 @@
 # Die Schenkungsdatei
 
-Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json) und [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json).
+Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json) und [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json).
 
 ```sh
 pnpm steuern schenkung <datei>               # Steuer, Freibetrag, Frist für die Anzeige
@@ -28,7 +28,10 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `verhaeltnis` | Was `an` für `von` ist, siehe unten |
 | `urkunde` | Bei einer Schenkung `"deutscher-notar"`, wenn ein deutscher Notar sie beurkundet hat. Im Erbfall `"testament-eroeffnet"`, wenn ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul ein Testament oder einen Erbvertrag eröffnet hat und `an` daraus erbt. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht. `"ausland"` bei Notar oder Gericht im Ausland, sonst `"keine"` |
 | `auslandsvermoegen` | `true`, wenn etwas davon im Ausland liegt, z. B. ein Konto |
-| `positionen` | Liste mit `was` und `betrag`: der Wert am Tag `am`. Ohne Immobilien. `[]`, wenn es nur um eine Immobilie oder einen Firmenanteil geht |
+| `positionen` | Liste mit `was` und `betrag`: der Wert am Tag `am`. Ohne Immobilien und ohne das, was unter `gegenstaende` steht. Steht hier nichts: `[]`. Bei einer Schenkung kann ein Eintrag `steuerfrei` haben, siehe unten |
+| `gegenstaende` | Hausrat, Auto und andere bewegliche Gegenstände, siehe unten. Sonst weglassen |
+| `pflege` | Freibetrag für geleistete Pflege, siehe unten. Sonst weglassen |
+| `steuerUebernahme` | `true`, wenn der Schenker die ganze Steuer zahlt oder er oder der Verstorbene das einem anderen auferlegt hat. Die Steuer zählt dann selbst zum Erwerb (§ 10 Abs. 2 ErbStG). `steuerUebernommen` unter `ausschluss` bleibt `false`. Mit früheren Schenkungen aus zehn Jahren bricht das ab. Sonst weglassen |
 | `immobilien` | Liste der Immobilien in Deutschland, siehe unten. Ohne Immobilie weglassen |
 | `firmenanteil` | nur bei einem Anteil an einer GmbH oder UG, siehe [unten](#firmenanteil) |
 | `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `immobilien` oder `firmenanteil` braucht jeder Eintrag auch `art`, siehe [unten](#art-bei-abzuege) |
@@ -46,6 +49,69 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 | `erbfallkosten` | `nachgewiesen`: Beerdigung, Grab und Abwicklung laut Belegen. `pauschale`: dein Anteil an den 15.000 €, die es ohne Belege einmal je Erbfall gibt. Das Programm nimmt den höheren Betrag |
 | `geburtstag` | nur bei `kind`: Geburtstag des Kindes, für den Freibetrag bis 27 Jahre |
 | `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Das bricht ab, weil ihr Wert einen Freibetrag kürzt. Nur bei einem Kind ab 27 rechnet das Programm weiter, denn dort gibt es diesen Freibetrag nicht |
+| `zugewinn` | nur bei `ehepartner`, siehe unten. Sonst weglassen |
+
+## Was steuerfrei bleibt
+
+Zusammen mit `firmenanteil` brechen alle Angaben aus diesem Abschnitt, `zugewinn` und `steuerUebernahme` ab. Die Meldung sagt, was du stattdessen tun kannst.
+
+### `gegenstaende`
+
+Nur was `an` davon bekommt, zum Wert am Tag `am`, nicht zum Neupreis (§ 13 Abs. 1 Nr. 1 ErbStG):
+
+| Steuerklasse | Hausrat | andere Gegenstände |
+| --- | --- | --- |
+| I, z. B. Ehepartner, Kinder, Enkel, im Erbfall auch Eltern | bis 41.000 € frei | bis 12.000 € frei |
+| II und III | zusammen bis 12.000 € frei | |
+
+| Feld | Bedeutung |
+| --- | --- |
+| `hausrat` | Möbel, Geräte, Geschirr, Wäsche, Kleidung, sonst `"0,00"` |
+| `andere` | andere bewegliche Gegenstände, z. B. ein Auto, sonst `"0,00"` |
+| `nichtBefreites` | `true`, wenn darin Geld, Wertpapiere, Münzen, Edelmetalle, Edelsteine, Perlen oder Gegenstände eines Betriebs stecken. Das bricht ab. Sie gehören unter `positionen`. Ob Schmuck mit Edelsteinen dazugehört, ist offen: im Zweifel auch unter `positionen` |
+| `frueherBefreit` | `true`, wenn in den zehn Jahren davor schon Gegenstände von derselben Person steuerfrei blieben. Das bricht ab |
+
+### `pflege`
+
+Hat `an` den Schenker oder Verstorbenen ohne Lohn oder für zu wenig Lohn gepflegt oder unterhalten, bleiben bis zu 20.000 € frei, soweit das ein angemessener Lohn ist (§ 13 Abs. 1 Nr. 9 ErbStG). Das gilt auch für Ehepartner und Kinder (R E 13.5 ErbStR).
+
+| Feld | Bedeutung |
+| --- | --- |
+| `stunden` | Zahl der Stunden. Das Programm rechnet mit 11 € je Stunde, die das Finanzamt ohne weiteren Nachweis nimmt (H E 7.4 ErbStH) |
+| `wert` | statt `stunden`: ein höherer Wert, den du nachweisen kannst |
+| `erhalten` | Lohn und Pflegegeld, das die gepflegte Person weitergegeben hat, sonst `"0,00"` |
+| `geleistet` | `false`, wenn die Pflege erst später kommen soll. Das bricht ab |
+| `vertrag` | `true`, wenn ein Vertrag Lohn für die Pflege vorsieht. Das bricht ab |
+| `frueherBefreit` | `true`, wenn dafür schon einmal etwas steuerfrei war. Das bricht ab |
+
+### `steuerfrei` bei `positionen`
+
+Nur bei einer Schenkung:
+
+- `"gelegenheitsgeschenk"`: übliches Geschenk zu einem Anlass, z. B. Hochzeit oder Geburtstag (§ 13 Abs. 1 Nr. 14 ErbStG)
+- `"unterhalt-ausbildung"`: Geld für angemessenen Unterhalt oder eine Ausbildung (§ 13 Abs. 1 Nr. 12 ErbStG)
+
+Einen festen Betrag gibt es für beides nicht. Das Programm nennt deshalb auch die Steuer ohne diese Befreiung.
+
+## `zugewinn`
+
+Ehepaare ohne Ehevertrag leben in Zugewinngemeinschaft. Stirbt einer, bleibt beim anderen so viel steuerfrei, wie er bei einer Scheidung als Ausgleich bekäme (§ 5 Abs. 1 ErbStG). Dafür braucht das Programm das Vermögen von beiden am Anfang und am Ende, jeweils nach Abzug der Schulden. Unter null mit Minus: `"-5000,00"`.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `zugewinngemeinschaft` | `false` bei Gütertrennung, Gütergemeinschaft oder ausländischem Güterstand. Das bricht ab |
+| `erbeOderVermaechtnis` | `false`, wenn der Überlebende nichts erbt und kein Vermächtnis bekommt oder ausgeschlagen hat. Das bricht ab |
+| `geschenkeUntereinander` | `true` bei Geschenken zwischen euch über das Übliche hinaus. Das bricht ab, ebenso ein Geschenk unter `fruehere` ab dem Tag `beginn` |
+| `vermoegenVermindert` | `true`, wenn einer in den letzten zehn Jahren ohne Zustimmung des anderen viel verschenkt oder verschwendet hat oder ihm schaden wollte. Das bricht ab |
+| `beginn` | Tag der Hochzeit. Wurde eine Lebenspartnerschaft in eine Ehe umgewandelt: der Tag, an dem die Lebenspartnerschaft begann. Bei späterem Wechsel in die Zugewinngemeinschaft der Tag des Vertrags. Ehen von vor dem 01.07.1958: dieser Tag. Ehen aus der DDR meist der 03.10.1990. Nicht umgewandelte Lebenspartnerschaften von vor 2005: 01.01.2005, mit dem Vermögen bei ihrem Beginn |
+| `verstorbener`, `ueberlebender` | `anfang`: Vermögen am Tag `beginn`. `dazu`: Liste mit `am` und `betrag`, was die Person danach geerbt oder von anderen geschenkt bekam, sonst `[]`. `ende`: Vermögen am Todestag zu Marktpreisen |
+| `vertraege` | was der Überlebende am Nachlass vorbei bekommt und versteuern muss, z. B. aus einer Lebensversicherung des Verstorbenen. Nicht in `ende` und `steuerwert` mitzählen, aber auch unter `positionen` eintragen. Sonst `"0,00"` |
+| `steuerwert` | `ende` des Verstorbenen noch einmal, aber mit den Werten des Finanzamts, z. B. laut Bescheid für ein Haus. Vor Befreiungen, der ganze Nachlass, auch was andere erben |
+| `indexTodesjahr` | nur bei einem Todesfall ab 2026: Jahresdurchschnitt des Verbraucherpreisindex im Todesjahr, 2020 = 100, z. B. `"123,4"`. Das Statistische Bundesamt veröffentlicht ihn im Januar danach. Die Jahre bis 2025 kennt das Programm |
+
+Das Vermögen am Anfang rechnet das Programm in Preise des Todesjahres um. Ist es unbekannt, trag nicht einfach null ein: Das Finanzamt darf nicht vermuten, dass am Anfang nichts da war (§ 5 Abs. 1 Satz 3 ErbStG), und der Abzug wäre zu hoch.
+
+Ist beim Überlebenden etwas steuerfrei, z. B. das Familienheim, kürzt das den Ausgleich (§ 5 Abs. 1 Satz 6 ErbStG). Auch das rechnet das Programm. Ob auch steuerfreier Hausrat und andere Gegenstände kürzen, ist rechtlich offen. Das Programm kürzt vorsichtshalber. Die Steuer ist dann eine Obergrenze, und das Ergebnis sagt es.
 
 ## `immobilien`
 
@@ -172,7 +238,7 @@ Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt
 | Feld | Bedeutung |
 | --- | --- |
 | `am` | Tag der früheren Schenkung |
-| `wert` | Wert damals, vor dem persönlichen Freibetrag. Bei einer Immobilie nach Abschlag, Befreiung und Schulden, laut Bescheid |
+| `wert` | Wert damals, vor dem persönlichen Freibetrag. Hat der Schenker damals die Steuer übernommen: mit dieser Steuer. Bei einer Immobilie nach Abschlag, Befreiung und Schulden, laut Bescheid |
 | `steuer` | Steuer, die dafür zu zahlen war, sonst `"0,00"` |
 | `gleichesVerhaeltnis` | `false`, wenn das Verhältnis damals ein anderes war, z. B. noch nicht verheiratet |
 | `davorNochMehr` | `true`, wenn es in den zehn Jahren vor dieser Schenkung weitere gab, die hier nicht stehen |
