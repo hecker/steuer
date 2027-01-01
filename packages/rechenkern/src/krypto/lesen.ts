@@ -36,8 +36,7 @@ function leseBewegung(l: HoldingLeser): Kryptobewegung {
     case "umbuchung": {
       const nach = l.text("nach");
       if (nach === basis.wallet) l.melde("„nach“ ist dieselbe Wallet.");
-      if (l.hat("aeltesteBestaetigt")) l.nur("aeltesteBestaetigt", true, "„aeltesteBestaetigt“ gibt es nur mit true. Sonst weglassen.");
-      return { art, ...basis, nach, aeltesteBestaetigt: l.hat("aeltesteBestaetigt") };
+      return { art, ...basis, nach };
     }
     case "tausch": {
       const bekommenWert = kryptowert(l, "bekommenWert");
@@ -66,6 +65,8 @@ export function leseKrypto(inhalt: string, heute: Tag): Kryptodatei {
   l.roh("format");
   const name = l.text("name");
   const methode = l.auswahl("methode", KRYPTO_METHODEN);
+  const aeltesteBestaetigt = l.hat("aeltesteBestaetigt");
+  if (aeltesteBestaetigt) l.nur("aeltesteBestaetigt", true, "„aeltesteBestaetigt“ gibt es nur mit true. Sonst weglassen.");
   const jahre = l.liste("jahre", leseJahr);
   if (new Set(jahre.map((j) => j.jahr)).size < jahre.length) l.melde("In „jahre“ steht ein Jahr mehrfach.");
   const bewegungen = l.liste("bewegungen", leseBewegung);
@@ -79,5 +80,5 @@ export function leseKrypto(inhalt: string, heute: Tag): Kryptodatei {
   a.unbekannteFelder();
   l.unbekannteFelder();
   if (fehler.length + gruende.length > 0) throw new SteuernFehler([...fehler, ...gruende]);
-  return { name, methode, jahre, bewegungen };
+  return { name, methode, aeltesteBestaetigt, jahre, bewegungen };
 }

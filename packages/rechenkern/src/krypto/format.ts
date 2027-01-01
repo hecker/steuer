@@ -46,8 +46,7 @@ export type Kryptobewegung =
   /** In Krypto bezahlte Netz- oder Handelsgebühr */
   | (Basis & { art: "gebuehr"; marktwert: Cent })
   | (Basis & { art: "tausch"; bekommenWert: string; bekommenMenge: Menge; marktwertGegeben: Cent; marktwertBekommen: Cent | null; gebuehrVerkauf: Cent; gebuehrKauf: Cent })
-  /** aeltesteBestaetigt: Bei einem Teil gehen die ältesten Käufe mit, so will es der Mensch rechnen */
-  | (Basis & { art: "umbuchung"; nach: string; aeltesteBestaetigt: boolean })
+  | (Basis & { art: "umbuchung"; nach: string })
   | (Basis & { art: "zufluss"; quelle: Zuflussquelle; marktwert: Cent });
 
 export interface Kryptojahr {
@@ -62,6 +61,8 @@ export interface Kryptojahr {
 export interface Kryptodatei {
   name: string;
   methode: Kryptomethode;
+  /** Bei der Umbuchung eines Teils gehen die zuerst gekauften Einheiten mit. So will es der Mensch rechnen, für die ganze Datei. */
+  aeltesteBestaetigt: boolean;
   jahre: readonly Kryptojahr[];
   bewegungen: readonly Kryptobewegung[];
 }

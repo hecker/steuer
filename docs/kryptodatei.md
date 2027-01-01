@@ -26,6 +26,7 @@ Grundlage sind [§ 22 Nr. 3](https://www.gesetze-im-internet.de/estg/__22.html) 
 | `format` | `"steuern-krypto/1"` |
 | `name` | Name der Person |
 | `methode` | `"fifo"`: Zuerst Gekauftes gilt als zuerst verkauft. `"durchschnitt"`: Die Kosten sind der Durchschnitt des Bestands, die Haltefrist folgt trotzdem FiFo (Rn. 61). Die Methode gilt für die ganze Datei. |
+| `aeltesteBestaetigt` | freiwillig, nur `true`: gilt für alle Umbuchungen eines Teils, siehe [unten](#so-rechnet-das-programm) |
 | `jahre` | Angaben je Steuerjahr, siehe unten |
 | `bewegungen` | alle Käufe, Verkäufe und so weiter |
 | `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
@@ -52,7 +53,7 @@ Jede Bewegung hat `art`, `am`, `wallet`, `wert` (Kürzel wie `"BTC"`) und `menge
 | `zahlung` | mit Krypto bezahlt: `entgelt` ist der vereinbarte Preis in Euro, `gebuehr` |
 | `gebuehr` | in Krypto bezahlte Gebühr: `marktwert` der hingegebenen Menge |
 | `tausch` | `bekommenWert`, `bekommenMenge`, `marktwertGegeben`, `marktwertBekommen` (oder `null`, wenn er sich nicht ermitteln lässt), `gebuehrVerkauf`, `gebuehrKauf` |
-| `umbuchung` | `nach`: die andere eigene Wallet. `menge` ist, was dort ankommt. Freiwillig `aeltesteBestaetigt`: `true`, siehe unten |
+| `umbuchung` | `nach`: die andere eigene Wallet. `menge` ist, was dort ankommt. |
 | `zufluss` | `quelle`: `staking`, `lending` oder `airdrop-mit-leistung`, und `marktwert` am Tag des Zugangs |
 
 **Gebühren in Krypto** sind selbst eine Veräußerung, denn du bezahlst damit eine Leistung (Rn. 54 und 60). Trag sie als eigene Bewegung `gebuehr` ein. Gehört die Gebühr zu einem Verkauf, steht ihr Wert in Euro zusätzlich dort bei `gebuehr`.
@@ -64,5 +65,5 @@ Jede Bewegung hat `art`, `am`, `wallet`, `wert` (Kürzel wie `"BTC"`) und `menge
 - **Haltefrist:** Sie endet am Jahrestag des Kaufs. „Steuerfrei ab“ ist der Tag danach.
 - **Tausch:** Erlös ist der Marktwert dessen, was du bekommst (Rn. 58). Die neuen Kryptowerte kosten den Marktwert dessen, was du gibst, plus `gebuehrKauf` (Rn. 59).
 - **Runden:** Kosten, Erlös und Gebühren werden nach Menge aufgeteilt, kaufmännisch auf Cent. Gerundet wird die laufende Summe, deshalb geht kein Cent verloren.
-- **Umbuchung eines Teils:** Das Programm nimmt die ältesten Käufe mit. Das BMF-Schreiben regelt diesen Fall nicht, das Ergebnis nennt ihn als offen, und `abgabe` sagt Nein. Willst du so rechnen, trag bei der Umbuchung `"aeltesteBestaetigt": true` ein.
+- **Umbuchung eines Teils:** Lag in der Wallet nur ein Kauf, ist klar, was mitgeht. Bei mehreren nimmt das Programm die ältesten mit: In der neuen Wallet liegt danach, was du zuerst gekauft hast, in der alten bleibt das später Gekaufte. Das BMF-Schreiben regelt diesen Fall nicht. Das Ergebnis nennt ihn als offen, und `abgabe` sagt Nein. Willst du so rechnen, trag oben in der Datei einmal `"aeltesteBestaetigt": true` ein.
 - **Zeilen der Anlage SO** nennt das Programm nicht. Sie sind nicht am amtlichen Vordruck geprüft.

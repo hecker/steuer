@@ -44,6 +44,8 @@ interface Quellabschluss {
   /** nur Holding */
   gesellschafter: string | null;
   offeneEinlagenCent: Cent;
+  /** Was im Abschluss selbst offen ist. Hinterlegt wird erst der fertige. */
+  offen: readonly string[];
   darlehen: boolean;
 }
 
@@ -95,7 +97,7 @@ function ausHolding(inhalt: string): Quellabschluss {
     saldenliste: a.saldenliste, konten: [...kontenplan(h).values()], vorjahr: h.vorjahr.salden, offenlegung: a.offenlegung, arbeitnehmer: 0, stammkapitalCent: stammkapital(a.saldenliste),
     forderungenGesellschafter: { jahr: a.bilanz.davonForderungenGegenGesellschafterCent, vorjahr: vorher([...darlehen("an-gesellschafter"), "1310"]) },
     schuldenGesellschafter: { jahr: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: vorher([...darlehen("vom-gesellschafter"), "2310"]) },
-    gesellschafter: h.gesellschaft.gesellschafter, offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)),
+    gesellschafter: h.gesellschaft.gesellschafter, offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)), offen: a.offen,
     darlehen: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0,
   };
 }
@@ -111,7 +113,7 @@ function ausGmbh(buchungen: string, angaben: string): Quellabschluss {
     saldenliste: g.saldenliste, konten: [...GMBH_KONTEN.values()], vorjahr: a.vorjahr.salden, offenlegung: g.offenlegung, arbeitnehmer: a.arbeitnehmer, stammkapitalCent: stammkapital(g.saldenliste),
     forderungenGesellschafter: { jahr: 0, vorjahr: 0 },
     schuldenGesellschafter: { jahr: g.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: a.vorjahr.salden.get("2300") ?? 0 },
-    gesellschafter: null, offeneEinlagenCent: 0, darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0),
+    gesellschafter: null, offeneEinlagenCent: 0, offen: [], darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0),
   };
 }
 
@@ -378,6 +380,7 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
     frist: berechneFrist(d, q, heute),
     feststellungBis,
     fehltNoch: [
+      ...q.offen,
       ...(d.festgestelltAm === null ? ["Der Abschluss ist noch nicht festgestellt. Vorher eingereicht, hält er die Frist nicht ein (§ 325 Abs. 1 HGB)."] : []),
       ...(d.unterzeichnetAm === null ? ["Der Abschluss ist noch nicht unterschrieben (§ 245 HGB)."] : []),
     ],

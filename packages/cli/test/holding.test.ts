@@ -75,6 +75,12 @@ test("Holding: Umsatzsteuer für Auslandsrechnungen, offene Einlage und Steuern 
   assert.match(stdout, /Offene Einlage bei Blitzkran GmbH: 3\.000,00 €, davon eingefordert und als Schuld gebucht 1\.000,00 €/);
   assert.match(stdout, /Gewerbesteuer für Vorjahre +70,00 €/);
   assert.match(stdout, /Vorläufiges Ergebnis/);
+  // Solange die Rechnung offen ist, gibt es keine Datei zum Abgeben.
+  for (const was of ["--ebilanz", "--saldenliste"]) {
+    const gesperrt = cli("holding", datei, was, ...OHNE_AUSZUG);
+    assert.equal(gesperrt.status, 1, was);
+    assert.match(`${gesperrt.stdout}${gesperrt.stderr}`, /erst, wenn nichts mehr offen ist[^]*Vorläufiges Ergebnis[^]*Paket der Bank/);
+  }
 });
 
 test("Holding: Abbruch mit Code 1, falscher Aufruf mit Code 2", () => {

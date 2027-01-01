@@ -91,6 +91,7 @@ interface Vorhaben {
   ergebnisse: readonly unknown[];
   /** Was nur diese Prüfung weiß */
   hinweise: string[];
+  offen?: string[];
 }
 
 const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
@@ -149,12 +150,12 @@ const jahresfrist = (jahr: number, was = "Steuererklärungen"): Vorhaben["frist"
 };
 
 /** Für Meldungen, die aus derselben Datei kommen, aber vielleicht gar nicht gefragt sind. Ein Abbruch ist dann kein Nein, steht aber da. */
-function auchGerechnet(was: string, rechnung: () => unknown): { ergebnisse: unknown[]; hinweise: string[] } {
+function auchGerechnet(was: string, rechnung: () => unknown, ohne = "Ein Ja gilt dafür nicht."): { ergebnisse: unknown[]; hinweise: string[] } {
   try {
     return { ergebnisse: [rechnung()], hinweise: [] };
   } catch (fehler) {
     if (!(fehler instanceof SteuernFehler)) throw fehler;
-    return { ergebnisse: [], hinweise: [`${was} lässt sich mit dieser Datei noch nicht rechnen. Ein Ja gilt dafür nicht. Grund: ${fehler.meldungen.join(" ")}`] };
+    return { ergebnisse: [], hinweise: [`${was} lässt sich mit dieser Datei noch nicht rechnen.${ohne && ` ${ohne}`} Grund: ${fehler.meldungen.join(" ")}`] };
   }
 }
 
@@ -189,15 +190,19 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
     return { was: `Jahresabschluss ${jahr}: ${firma.name}`, jahr, zeit: ganzesJahr(jahr), frist: jahresfrist(jahr), ergebnisse: [r], hinweise: [] };
   }
   const bilanz = firma.rechtsform === "ug" || firma.rechtsform === "gmbh";
-  const gerechnet = g ? [{ ergebnisse: [berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text))], hinweise: [] }]
-    : [...(bilanz ? [] : [auchGerechnet("Die EÜR", () => berechneEuer(buchhaltung))]), auchGerechnet("Die Umsatzsteuer-Jahreserklärung", () => berechneJahreserklaerung(buchhaltung))];
+  const gewerbe = g && berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text));
+  const euer = g || bilanz ? null : auchGerechnet("Die EÜR", () => berechneEuer(buchhaltung), "");
+  // Die Jahreserklärung braucht eigene Angaben, die vielleicht noch niemand machen wollte. Nur wenn sie das Einzige ist, hält ihr Abbruch auf.
+  const ustJahr = g ? null : auchGerechnet("Die Umsatzsteuer-Jahreserklärung", () => berechneJahreserklaerung(buchhaltung), euer?.ergebnisse.length ? undefined : "");
+  const gerechnet = [euer, ustJahr].flatMap((x) => x?.ergebnisse ?? []);
   // Endet die Tätigkeit im Jahr, endet damit auch die Zeit, über die berichtet wird.
   const zeit = ganzesJahr(jahr);
   return {
     was: g ? `Gewerbesteuererklärung ${jahr}: ${firma.name}` : `Buchungen ${jahr}: ${firma.name}`, jahr,
     zeit: firma.ende && firma.ende < zeit.bis && firma.ende >= zeit.von ? { ...zeit, bis: firma.ende } : zeit,
-    frist: jahresfrist(jahr), ergebnisse: gerechnet.flatMap((x) => x.ergebnisse),
-    hinweise: [...(g ? [] : ["Geprüft ist die Buchungsdatei für das ganze Jahr. Die Werte zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."]), ...gerechnet.flatMap((x) => x.hinweise)],
+    frist: jahresfrist(jahr), ergebnisse: gewerbe ? [gewerbe] : gerechnet,
+    offen: [...(euer?.hinweise ?? []), ...(gerechnet.length === 0 ? ustJahr?.hinweise ?? [] : [])],
+    hinweise: [...(g ? [] : ["Geprüft ist die Buchungsdatei für das ganze Jahr. Die Werte zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."]), ...(gerechnet.length > 0 ? ustJahr?.hinweise ?? [] : [])],
   };
 }
 
@@ -288,7 +293,7 @@ export function pruefeAbgabe(e: Abgabeeingabe): Abgabepruefung {
   const melde = (art: Punktart, text: string, ab: Tag | null = null): void => void (ab !== null && nurBis !== null && ab > nurBis ? spaeter : offen).push({ art, text });
 
   if (zeit !== null && e.heute <= zeit.bis) offen.push({ art: "zeitraum", text: `Die Zeit ist erst mit dem ${tagAlsText(zeit.bis)} vorbei. Bis dahin können Buchungen dazukommen.` });
-  for (const text of meldungen.offen) offen.push({ art: "angabe", text });
+  for (const text of [...(vorhaben.offen ?? []), ...meldungen.offen]) offen.push({ art: "angabe", text });
 
   const mehrere = dateien.length > 1;
   const schaetzungen = gelesen.flatMap((g) => g.geschaetzt).map((s) => ({ ...s, spaeter: s.ab !== null && nurBis !== null && s.ab > nurBis }));

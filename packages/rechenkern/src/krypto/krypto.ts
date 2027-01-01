@@ -6,8 +6,8 @@ import { KRYPTO_NICHT_UNTERSTUETZT, type Kryptobewegung, type Kryptomethode, typ
 import { leseKrypto } from "./lesen.ts";
 import { centAnteil, mengeAlsText, verteile } from "./menge.ts";
 
-/** Gleichzeitig angeschaffter Teil eines Bestands */
-interface Teil { am: Tag; menge: Menge; kosten: Cent }
+/** Gleichzeitig angeschaffter Teil eines Bestands. `kauf`: Nummer der Bewegung, mit der er dazukam, auch nach einer Umbuchung */
+interface Teil { kauf: number; am: Tag; menge: Menge; kosten: Cent }
 
 export type Abgangsart = "verkauf" | "tausch" | "zahlung" | "gebuehr";
 
@@ -109,7 +109,7 @@ class Bestaende {
       const t = bestand[0] as Teil;
       const menge = t.menge < rest ? t.menge : rest;
       const kosten = centAnteil(t.kosten, menge, t.menge);
-      weg.push({ am: t.am, menge, kosten });
+      weg.push({ kauf: t.kauf, am: t.am, menge, kosten });
       t.menge -= menge;
       t.kosten -= kosten;
       rest -= menge;
@@ -121,6 +121,11 @@ class Bestaende {
       verteile(vorher - gesamt, bestand.map((t) => t.menge)).forEach((k, i) => { (bestand[i] as Teil).kosten = k; });
     }
     return weg;
+  }
+
+  /** Wie viele verschiedene Käufe oder Zuflüsse hier liegen */
+  kaeufe(wallet: string, wert: string): number {
+    return new Set(this.teile.get(JSON.stringify([wallet, wert]))?.teile.map((t) => t.kauf)).size;
   }
 
   liste(haltefrist: number): Kryptobestand[] {
@@ -167,29 +172,29 @@ export function berechneKrypto(inhalt: string, jahr: number, heute: Tag): Krypto
   const bestaende = new Bestaende(datei.methode);
   const abgaenge: Kryptoabgang[] = [];
   const zufluesse: Kryptozufluss[] = [];
-  const offen: string[] = [];
-  const bestaetigt: string[] = [];
+  const geteilt: string[] = [];
   const spaeter = datei.bewegungen.filter((b) => jahrVon(b.am) > jahr).length;
 
   datei.bewegungen.forEach((b, i) => {
     if (jahrVon(b.am) > jahr) return;
     const nr = i + 1;
-    if (b.art === "kauf") return bestaende.zugang(b.wallet, b.wert, { am: b.am, menge: b.menge, kosten: b.kaufpreis + b.gebuehr });
+    if (b.art === "kauf") return bestaende.zugang(b.wallet, b.wert, { kauf: nr, am: b.am, menge: b.menge, kosten: b.kaufpreis + b.gebuehr });
     if (b.art === "zufluss") {
-      bestaende.zugang(b.wallet, b.wert, { am: b.am, menge: b.menge, kosten: b.marktwert });
+      bestaende.zugang(b.wallet, b.wert, { kauf: nr, am: b.am, menge: b.menge, kosten: b.marktwert });
       if (jahrVon(b.am) === jahr) zufluesse.push({ am: b.am, wallet: b.wallet, wert: b.wert, menge: mengeAlsText(b.menge), quelle: b.quelle, marktwertCent: b.marktwert });
       return;
     }
+    const vorher = bestaende.kaeufe(b.wallet, b.wert);
     const teile = bestaende.abgang(b, nr);
     if (b.art === "umbuchung") {
-      const geblieben = bestaende.liste(haltefrist).some((x) => x.wallet === b.wallet && x.wert === b.wert);
-      if (geblieben) (b.aeltesteBestaetigt ? bestaetigt : offen).push(`Umbuchung vom ${tagAlsText(b.am)}: Nur ein Teil von ${b.wert} ging nach „${b.nach}“. Welche Käufe dabei mitgehen, regelt das BMF-Schreiben nicht. Das Programm nimmt die ältesten. ${b.aeltesteBestaetigt ? "Das hast du bestätigt." : "Davon hängen Gewinn und Haltefrist ab. Willst du so rechnen, trag bei der Umbuchung \"aeltesteBestaetigt\": true ein. Im Zweifel frag vorher dein Finanzamt."}`);
+      // Bei nur einem Kauf ist klar, was mitgeht. Erst bei mehreren kommt es auf die Reihenfolge an.
+      if (vorher > 1 && bestaende.kaeufe(b.wallet, b.wert) > 0) geteilt.push(`${tagAlsText(b.am)}, ${mengeAlsText(b.menge)} ${b.wert} von „${b.wallet}“ nach „${b.nach}“`);
       for (const t of teile) bestaende.zugang(b.nach, b.wert, t);
       return;
     }
     const v = veraeusserung(b);
     if (!v) return;
-    if (b.art === "tausch") bestaende.zugang(b.wallet, b.bekommenWert, { am: b.am, menge: b.bekommenMenge, kosten: b.marktwertGegeben + b.gebuehrKauf });
+    if (b.art === "tausch") bestaende.zugang(b.wallet, b.bekommenWert, { kauf: nr, am: b.am, menge: b.bekommenMenge, kosten: b.marktwertGegeben + b.gebuehrKauf });
     if (jahrVon(b.am) !== jahr) return;
     const mengen = teile.map((t) => t.menge);
     const erloese = verteile(v.erloes, mengen);
@@ -204,6 +209,8 @@ export function berechneKrypto(inhalt: string, jahr: number, heute: Tag): Krypto
     });
   });
 
+  // Eine Antwort gilt für die ganze Datei: Wer jede Umbuchung einzeln entscheidet, könnte sich je Umbuchung das günstigere Ergebnis aussuchen.
+  const umbuchung = geteilt.length === 0 ? [] : [`Nur ein Teil ging in eine andere Wallet: ${geteilt.join("; ")}. Dort lagen mehrere Käufe. Welche davon mitgehen, regelt das BMF-Schreiben nicht. Das Programm nimmt die ältesten: In der neuen Wallet liegt danach, was du zuerst gekauft hast, in der alten bleibt das später Gekaufte. ${datei.aeltesteBestaetigt ? "Das hast du bestätigt." : "Davon hängen Gewinn und Haltefrist ab. Willst du so rechnen, trag oben in der Datei einmal \"aeltesteBestaetigt\": true ein, es gilt für alle Umbuchungen. Im Zweifel frag vorher dein Finanzamt."}`];
   const gewinne = (steuerbar: boolean): Cent => summe(abgaenge.filter((a) => a.steuerbar === steuerbar).map((a) => a.gewinnCent));
   const veraeusserungen = topf(gewinne(true), angaben.andereVeraeusserungen, wissen.wert("freigrenzeVeraeusserungen"));
   const leistungen = topf(summe(zufluesse.map((z) => z.marktwertCent)) - angaben.werbungskostenZufluesse, angaben.andereLeistungen, wissen.wert("freigrenzeLeistungen"));
@@ -214,12 +221,12 @@ export function berechneKrypto(inhalt: string, jahr: number, heute: Tag): Krypto
     ...(spaeter > 0 ? [`Nicht gerechnet sind Bewegungen nach ${jahr}: ${spaeter}.`] : []),
     "Marktwerte prüft das Programm nicht. Du darfst einen Tageskurs nehmen, wenn du das immer gleich machst. Heb die Kursquelle auf.",
     REFORM,
-    ...bestaetigt,
+    ...(datei.aeltesteBestaetigt ? umbuchung : []),
     anlageSoHinweis(jahr),
   ];
   return {
     art: "krypto", name: datei.name, jahr, methode: datei.methode, abgaenge, nichtSteuerbarCent: gewinne(false), veraeusserungen, zufluesse,
-    werbungskostenZufluesseCent: angaben.werbungskostenZufluesse, leistungen, bestand: bestaende.liste(haltefrist), hinweise, offen,
+    werbungskostenZufluesseCent: angaben.werbungskostenZufluesse, leistungen, bestand: bestaende.liste(haltefrist), hinweise, offen: datei.aeltesteBestaetigt ? [] : umbuchung,
     nichtUnterstuetzt: KRYPTO_NICHT_UNTERSTUETZT, quellen: Object.values(wissen.datei.quellen),
   };
 }

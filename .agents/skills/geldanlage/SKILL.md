@@ -26,7 +26,7 @@ Geh bei jeder Aufgabe zuerst alle Punkte aus `ausschluss` in Alltagssprache durc
 Format: `docs/kryptodatei.md`. Zum Ausprobieren: `beispiel/krypto-2026.json`.
 
 1. **Unterlagen:** Exporte aller Börsen und Wallets, vom ersten Kauf an, nicht nur vom Steuerjahr. Ohne den Kauf gibt es kein Ergebnis.
-2. **Fragen:** Welche Wallets gibt es? Was waren Umbuchungen zwischen eigenen Wallets? Ging nur ein Teil mit: Soll mit den ältesten Käufen gerechnet werden? `"aeltesteBestaetigt": true` trägst du nur ein, wenn der Mensch das sagt. Gab es Staking, Lending oder Airdrops? Gab es andere private Verkäufe im selben Jahr, z. B. Gold, oder andere Leistungen? Die Freigrenzen zählen alles zusammen.
+2. **Fragen:** Welche Wallets gibt es? Was waren Umbuchungen zwischen eigenen Wallets? Ging nur ein Teil mit und lagen dort mehrere Käufe: Soll das Programm annehmen, dass die zuerst gekauften mitgingen? `"aeltesteBestaetigt": true` steht einmal oben in der Datei. Trag es nur ein, wenn der Mensch das sagt. Gab es Staking, Lending oder Airdrops? Gab es andere private Verkäufe im selben Jahr, z. B. Gold, oder andere Leistungen? Die Freigrenzen zählen alles zusammen.
 3. **Methode:** FiFo oder Durchschnitt. Hat der Mensch in früheren Jahren schon eine genutzt, bleibt es dabei.
 4. **Datei schreiben.** Bei einem Tausch braucht es den Marktwert in Euro für beide Seiten. Fehlt er im Export, frag nach der Kursquelle. Schätz ihn nie.
 5. **Rechnen:** `pnpm steuern krypto <datei> --jahr 2026`

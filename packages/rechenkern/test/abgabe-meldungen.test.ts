@@ -111,18 +111,96 @@ test("Anmeldung und Aufgabe: nicht geprüft, mit klarer Meldung und in der Liste
   assert.match(grenzen, /Fragebogen zur steuerlichen Erfassung und Mitteilungen zum Ende eines Betriebs/);
 });
 
-test("Krypto: Umbuchung eines Teils hält auf, bis der Mensch die Reihenfolge bestätigt", () => {
-  const kauf = (am: string, kaufpreis: string) => ({ art: "kauf", am, wallet: "W", wert: "BTC", menge: "1", kaufpreis, gebuehr: "0,00" });
-  const datei = (mehr: object, menge = "1"): Datei => ({ name: "krypto-2026.json", text: JSON.stringify({ ...JSON.parse(lies("krypto-2026.json")), bewegungen: [kauf("2025-06-10", "2000,00"), kauf("2026-01-10", "3000,00"), { art: "umbuchung", am: "2026-03-01", wallet: "W", wert: "BTC", menge, nach: "X", ...mehr }] }) });
-  const nein = abgabe([datei({})], { jahr: 2026 });
-  assert.equal(nein.bereit, false);
-  assert.match(nein.offen.map((p) => p.text).join("\n"), /^Umbuchung vom 01\.03\.2026: Nur ein Teil von BTC.*„?"aeltesteBestaetigt": true/);
-  const ja = abgabe([datei({ aeltesteBestaetigt: true })], { jahr: 2026 });
+test("Krypto: Umbuchung eines Teils hält auf, wenn mehrere Käufe da lagen, eine Bestätigung gilt für die ganze Datei", () => {
+  const kauf = (am: string, kaufpreis: string, wallet = "W") => ({ art: "kauf", am, wallet, wert: "BTC", menge: "1", kaufpreis, gebuehr: "0,00" });
+  const um = (menge: string, am = "2026-03-01", wallet = "W", nach = "X") => ({ art: "umbuchung", am, wallet, wert: "BTC", menge, nach });
+  const pruefe = (bewegungen: object[], mehr: object = {}) => abgabe([{ name: "krypto-2026.json", text: JSON.stringify({ ...JSON.parse(lies("krypto-2026.json")), bewegungen, ...mehr }) }], { jahr: 2026 });
+  const zwei = [kauf("2025-06-10", "2000,00"), kauf("2026-01-10", "3000,00")];
+
+  const nein = pruefe([...zwei, um("0,5"), um("0,2", "2026-03-02")]);
+  assert.deepEqual([nein.bereit, nein.offen.length], [false, 1]);
+  assert.match(nein.offen[0]!.text, /01\.03\.2026, 0,5 BTC von „W“ nach „X“; 02\.03\.2026, 0,2 BTC.*in der alten bleibt das später Gekaufte.*einmal "aeltesteBestaetigt": true/);
+  const ja = pruefe([...zwei, um("0,5"), um("0,2", "2026-03-02")], { aeltesteBestaetigt: true });
   assert.deepEqual([ja.bereit, ja.offen], [true, []]);
-  assert.match(ja.hinweise.join("\n"), /Nur ein Teil von BTC.*Das hast du bestätigt/);
+  assert.match(ja.hinweise.join("\n"), /Nur ein Teil ging in eine andere Wallet.*Das hast du bestätigt/);
   assert.match(ja.hinweise.join("\n"), /Anlage SO 2026: Die Zeilen sind nicht am amtlichen Vordruck geprüft/);
-  assert.equal(abgabe([datei({}, "2")], { jahr: 2026 }).bereit, true);
-  assert.throws(() => abgabe([datei({ aeltesteBestaetigt: false })], { jahr: 2026 }), /nur mit true/);
+
+  // Nur ein Kauf, auch wenn er schon geteilt hin und her ging, oder alles umgebucht: nichts zu fragen.
+  const einer = [kauf("2025-06-10", "2000,00"), um("0,5")];
+  for (const b of [einer, [...einer, um("0,2", "2026-03-02", "X", "W"), um("0,3", "2026-03-03")], [...zwei, um("2")]]) {
+    const a = pruefe(b);
+    assert.deepEqual([a.bereit, a.hinweise.some((h) => h.includes("Nur ein Teil"))], [true, false]);
+  }
+  // Zwei Käufe am selben Tag haben verschiedene Preise, deshalb zählt auch das.
+  assert.equal(pruefe([kauf("2025-06-10", "2000,00"), kauf("2025-06-10", "2500,00"), um("0,5")]).bereit, false);
+  assert.throws(() => pruefe(zwei, { aeltesteBestaetigt: false }), /nur mit true/);
+  assert.throws(() => pruefe([...zwei, { ...um("0,5"), aeltesteBestaetigt: true }]), /aeltesteBestaetigt/);
+});
+
+const OHNE: Partial<Abgabeeingabe> = { konto: { art: "ohne", grund: "Konto von Hand verglichen" } };
+const geaendert = (name: string, aendere: (d: any) => void): Datei => {
+  const d = JSON.parse(lies(name));
+  aendere(d);
+  return { name, text: JSON.stringify(d) };
+};
+
+test("Holding: Eine ungeklärte Auslandsrechnung hält Abschluss und Offenlegung auf", () => {
+  const mit = (leistung: string): Datei => geaendert("holding-2026.json", (d) => {
+    d.umsatzsteuer.auslandsrechnungen = true;
+    for (const v of d.vorgaenge) if (v.art === "kosten") v.anbieter = "inland";
+    Object.assign(d.vorgaenge.find((v: any) => v.text === "Rechtsberatung"), { anbieter: "eu", ausland: { leistung, leistungsdatum: "2026-04-20", steuersatz: 19, rechnungssteuer: "keine" } });
+  });
+  // Von Hand: 1.190 € × 19 % = 226,10 €
+  const muster = /^Vorläufiges Ergebnis: .*bis zu 226,10 € dazukommen.*„Rechtsberatung“ \(22\.04\.2026\): Es ist nicht geklärt/;
+  const offen = abgabe([mit("unklar")], OHNE);
+  assert.deepEqual([offen.bereit, offen.offen.length], [false, 1]);
+  assert.match(offen.offen[0]!.text, muster);
+  assert.ok(!offen.hinweise.some((h) => h.startsWith("Vorläufiges Ergebnis")), "steht doppelt da");
+  const register = abgabe([{ name: "o.json", text: lies("offenlegung-holding-2026.json") }, mit("unklar")], OHNE);
+  assert.ok(register.offen.some((p) => muster.test(p.text)));
+  // Ohne USt-IdNr. ist Beratung aus der EU im Land des Anbieters zu versteuern (§ 3a Abs. 1 UStG).
+  assert.deepEqual(abgabe([mit("andere")], OHNE).offen, []);
+});
+
+test("Kleinunternehmer: Die Frage zur Berichtigung der Vorsteuer hält auf, eine Angabe klärt sie", () => {
+  const pruefe = (firma: object, trifftZu: object) => abgabe([geaendert("kleinunternehmer-2026.json", (d) => {
+    Object.assign(d.firma, firma);
+    // Von Hand: 150 € × 19 % = 28,50 €
+    d.umsatzsteuerjahr = { voranmeldungen: { "2026-Q1": "28,50" }, trifftZu: { wechsel: false, geschaeftsveraeusserung: false, steuerausweis: false, sonderregelungen: false, ...trifftZu } };
+  })], OHNE);
+  const offen = pruefe({}, {});
+  assert.deepEqual([offen.bereit, offen.offen.length], [false, 1]);
+  assert.match(offen.offen[0]!.text, /^Bitte prüfen: .*Bei Ja gilt dieses Ergebnis nicht/);
+  assert.deepEqual(pruefe({}, { vorsteuerberichtigung: false }).offen, []);
+  assert.deepEqual(pruefe({ umsatzsteuerSeit: "immer" }, {}).offen, []);
+});
+
+test("Buchungsdatei für das Jahr: ohne EÜR kein Ja, ohne Jahreserklärung nur ein Hinweis", () => {
+  const ganz = abgabe([{ name: "atelier-2025.json", text: lies("atelier-2025.json") }], OHNE);
+  assert.ok(ganz.hinweise.some((h) => /^Die Umsatzsteuer-Jahreserklärung lässt sich .* Ein Ja gilt dafür nicht\. Grund: /.test(h)));
+  assert.ok(!ganz.offen.some((p) => /lässt sich/.test(p.text)));
+  // Ein Notebook für 900 € netto liegt über der Grenze von 800 € (§ 6 Abs. 2 EStG), die EÜR bricht ab.
+  const zuTeuer = (d: any): void => { Object.assign(d.buchungen.find((b: any) => b.id === "g02"), { netto: "900,00", steuer: "171,00" }); };
+  const beide = abgabe([geaendert("atelier-2025.json", zuTeuer)], OHNE).offen.map((p) => p.text).join("\n");
+  assert.match(beide, /^Die EÜR lässt sich mit dieser Datei noch nicht rechnen\. Grund: .*800/m);
+  assert.match(beide, /^Die Umsatzsteuer-Jahreserklärung lässt sich mit dieser Datei noch nicht rechnen\. Grund: /m);
+  // Eine GmbH hat keine EÜR. Ohne Abschlussdatei und ohne Jahreserklärung ist gar nichts gerechnet.
+  const gmbh = abgabe([geaendert("gmbh-2026.json", (d) => { delete d.umsatzsteuerjahr; })], OHNE);
+  assert.equal(gmbh.bereit, false);
+  assert.ok(gmbh.offen.some((p) => p.text.startsWith("Die Umsatzsteuer-Jahreserklärung lässt sich")));
+});
+
+test("Zusammenfassende Meldung: falsches Vorjahr und falsche USt-IdNr. halten auf, eine Berichtigung klärt es", () => {
+  const pruefe = (aendere: (d: any) => void) => abgabe([geaendert("eu-kunden-2026.json", aendere)], { ...OHNE, zeitraum: "2026-Q1" });
+  const alt = (betrag: string) => (d: any): void => {
+    d.zusammenfassendeMeldung.warenVorjahr["2025-Q4"] = betrag;
+    d.buchungen.push({ id: "alt", art: "einnahme", text: "Vasen", steuerfall: "eu-lieferung", ustIdKunde: "ATU12345678", netto: "30000,00", rechnungsdatum: "2025-12-10", leistungsdatum: "2025-12-10", zahlungsdatum: "2026-01-10" });
+  };
+  assert.deepEqual(pruefe(() => {}).offen, []);
+  assert.match(pruefe(alt("20000,00")).offen.map((p) => p.text).join("\n"), /^Bitte klären: „warenVorjahr“ nennt für 2025-Q4 20\.000,00 €.*Berichtige den Betrag/);
+  assert.deepEqual(pruefe(alt("30000,00")).offen, []);
+  const kennung = pruefe((d) => { for (const b of d.buchungen) if (b.ustIdKunde?.startsWith("FR")) b.ustIdKunde = "FR12"; });
+  assert.match(kennung.offen.map((p) => p.text).join("\n"), /^Der Aufbau passt nicht[^:]*: FR12\./);
 });
 
 test("Einkommensteuer: Aus dem Hebesatz geschätzte Gewerbesteuer hält auf, eigene und die der GbR", () => {
@@ -136,9 +214,11 @@ test("Einkommensteuer: Aus dem Hebesatz geschätzte Gewerbesteuer hält auf, eig
   const eigene = est("maklerin-einkommensteuer-2025.json", maklerin);
   assert.deepEqual([eigene.bereit, eigene.offen.length], [false, 1]);
   assert.match(eigene.offen[0]!.text, /nur aus dem Hebesatz geschätzt.*"ausDatei": true/);
+  assert.ok(!eigene.hinweise.some((h) => h.startsWith("Die Gewerbesteuer ist nur geschätzt")), "steht doppelt da");
   const steuer = (gewerbesteuer: object) => (d: any) => { d.personen[0].gewerbesteuer = gewerbesteuer; };
   assert.equal(est("maklerin-einkommensteuer-2025.json", maklerin, steuer({ messbetrag: "1792,00", zuZahlen: "7347,20" })).bereit, true);
-  assert.equal(est("maklerin-einkommensteuer-2025.json", [...maklerin, text("gewerbesteuer-2025.json")], steuer({ ausDatei: true })).bereit, true);
+  const ausDatei = est("maklerin-einkommensteuer-2025.json", [...maklerin, text("gewerbesteuer-2025.json")], steuer({ ausDatei: true }));
+  assert.ok(ausDatei.bereit && ausDatei.hinweise.some((h) => h.startsWith("Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet")));
 
   const gbr = (gewerbesteuer: object): Datei[] => [{ name: "f.json", text: JSON.stringify({ ...JSON.parse(lies("gbr-feststellung-2025.json")), gewerbesteuer }) }, ...["gbr-2025.json", "vermietung-gemeinsam-2025.json", "vermietung-feststellung-2025.json"].map(text)];
   const geschaetzt = est("gbr-einkommensteuer-2025.json", gbr({ hebesatz: 410, hinzurechnungenOderKuerzungen: false }));

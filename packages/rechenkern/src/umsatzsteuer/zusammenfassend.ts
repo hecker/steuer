@@ -64,6 +64,8 @@ export interface ZusammenfassendeMeldung {
   grundRhythmus: string | null;
   meldungen: ZmMeldung[];
   abgleich: ZmAbgleich[];
+  /** Hält die Abgabe auf. Dieselben Texte stehen auch unter `hinweise`. */
+  offen: string[];
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -132,7 +134,7 @@ function widerspruchVorjahr({ jahr, zusammenfassendeMeldung: angaben }: Buchhalt
     const inDatei = umsaetze.filter((u) => u.art === "ware" && moeglicheTage(u).some((t) => t >= q.von && t <= q.bis));
     const betragDatei = summe(inDatei.map((u) => u.betrag));
     if (betragDatei <= betrag) return [];
-    return [`Bitte klären: „warenVorjahr“ nennt für ${zeitraum} ${alsText(betrag)}, in dieser Datei stehen dafür aber ${alsText(betragDatei)} (${ids(inDatei)}). Das passt nur, wenn Gutschriften aus diesem Quartal hier fehlen. Gerechnet ist mit deiner Angabe. Lag die Summe über ${alsText(wissen.wert("grenzeWarenQuartal"))}, meldest du je Monat.`];
+    return [`Bitte klären: „warenVorjahr“ nennt für ${zeitraum} ${alsText(betrag)}, in dieser Datei stehen dafür aber ${alsText(betragDatei)} (${ids(inDatei)}). Das passt nur, wenn Gutschriften aus diesem Quartal hier fehlen. Gerechnet ist mit deiner Angabe. Berichtige den Betrag oder trag die Gutschriften nach. Lag die Summe über ${alsText(wissen.wert("grenzeWarenQuartal"))}, meldest du je Monat.`];
   });
 }
 
@@ -285,7 +287,7 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
   if (firma.umsatzsteuer === "kleinunternehmer") {
     const alt = alle.filter((u) => u.datum >= zeitraum.von && u.datum <= zeitraum.bis);
     if (alt.length > 0) throw new SteuernFehler(`Verkauf in ein anderes EU-Land vor der Kleinunternehmerregelung, der erst ${zeitraum.bezeichnung} zu melden ist: ${ids(alt)}. Diese Meldung wird nicht unterstützt.`);
-    return { ...kopf, abgabe: { noetig: false, grund: "Kleinunternehmer geben keine Zusammenfassende Meldung ab (§ 18a Abs. 4 UStG)." }, rhythmusWaren: null, grundRhythmus: null, meldungen: [], abgleich: [], hinweise: [] };
+    return { ...kopf, abgabe: { noetig: false, grund: "Kleinunternehmer geben keine Zusammenfassende Meldung ab (§ 18a Abs. 4 UStG)." }, rhythmusWaren: null, grundRhythmus: null, meldungen: [], abgleich: [], offen: [], hinweise: [] };
   }
 
   const quartal = quartalVon(quartalNr(zeitraum.von));
@@ -339,8 +341,10 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
   const waren = imQuartal.some((u) => u.art === "ware");
   const noetig = meldungen.some((m) => m.noetig);
   const hinweise: string[] = [];
+  const offen: string[] = [];
+  const haeltAuf = (...texte: string[]): void => { offen.push(...texte); hinweise.push(...texte); };
 
-  if (imQuartal.length > 0) hinweise.push(...widerspruchVorjahr(buchhaltung, alle, quartal, wissen));
+  if (imQuartal.length > 0) haeltAuf(...widerspruchVorjahr(buchhaltung, alle, quartal, wissen));
   if (waren) hinweise.push(...rhythmus.hinweise);
   if (zeitraum.rhythmus === "monat" && meldungen.some((m) => m.von !== zeitraum.von || m.bis !== zeitraum.bis)) {
     hinweise.push(`Für ${zeitraum.bezeichnung} allein gibt es keine Meldung. Gezeigt ist die, zu der der Monat gehört.`);
@@ -365,24 +369,24 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
     hinweise.push("Offen: Die Meldung nimmt nur ganze Euro an. Ob du Cent abschneidest oder rundest, sagt keine der amtlichen Quellen. Frag das Bundeszentralamt. Das Programm rundet deshalb nicht.");
   }
   const falsch = zeilen.filter((z) => !z.aufbauPasst);
-  if (falsch.length > 0) hinweise.push(`Der Aufbau passt nicht zur Liste des Bundeszentralamts, bitte vor dem Melden prüfen: ${[...new Set(falsch.map((z) => z.ustId))].join(", ")}.`);
+  if (falsch.length > 0) haeltAuf(`Der Aufbau passt nicht zur Liste des Bundeszentralamts, bitte vor dem Melden prüfen: ${[...new Set(falsch.map((z) => z.ustId))].join(", ")}.`);
 
   let abgleich: ZmAbgleich[] = [];
   if (firma.voranmeldung === "befreit") {
     if (noetig) hinweise.push("Du bist von Voranmeldungen befreit. Deshalb gibt es keinen Abgleich. Unter weiteren Bedingungen reicht eine Meldung im Jahr (§ 18a Abs. 9 UStG), das prüft das Programm nicht. Die Meldung hier geht immer.");
   } else {
     const perioden = firma.voranmeldung === "quartal" ? [quartal] : [0, 1, 2].map((i) => leseZeitraum(monat(tag(jahr, monatVon(quartal.von) + i, 1))));
-    const offen = perioden.flatMap((p) => {
+    const abgebrochen = perioden.flatMap((p) => {
       const grund = abbruch(buchhaltung, p);
       return grund === null ? [] : [{ bezeichnung: p.bezeichnung, grund, betroffen: alle.some((u) => moeglicheTage(u).some((t) => t >= p.von && t <= p.bis)) }];
     });
     abgleich = vergleicheVoranmeldungen(vorgaengeAusBuchungen(buchhaltung), alle, perioden, jahr)
-      .map((a) => (offen.some((o) => o.bezeichnung === a.voranmeldung) ? { ...a, voranmeldungCent: null, eingetragenCent: null, stimmt: null, abweichend: [] } : a));
-    const [erste, ...weitere] = offen.filter((o) => o.betroffen);
+      .map((a) => (abgebrochen.some((o) => o.bezeichnung === a.voranmeldung) ? { ...a, voranmeldungCent: null, eingetragenCent: null, stimmt: null, abweichend: [] } : a));
+    const [erste, ...weitere] = abgebrochen.filter((o) => o.betroffen);
     if (erste) hinweise.push(`Offen: Die Voranmeldung für ${[erste, ...weitere].map((o) => o.bezeichnung).join(", ")} bricht ab, deshalb gibt es dort keinen Abgleich. Meldung für ${erste.bezeichnung}: ${erste.grund}`);
     const anders = [...new Set(abgleich.flatMap((a) => a.abweichend))].map((id) => ({ id }));
     if (anders.length > 0) {
-      hinweise.push(`Bitte klären: Meldung und Voranmeldung stimmen bei diesen Buchungen nicht überein: ${ids(anders)}. Beide müssen denselben Zeitraum nehmen (§ 18a Abs. 7 und 8, § 18b UStG). Vermutlich ist das ein Fehler im Programm, bitte melden.`);
+      haeltAuf(`Bitte klären: Meldung und Voranmeldung stimmen bei diesen Buchungen nicht überein: ${ids(anders)}. Beide müssen denselben Zeitraum nehmen (§ 18a Abs. 7 und 8, § 18b UStG). Vermutlich ist das ein Fehler im Programm, bitte melden.`);
     }
   }
   if (noetig) {
@@ -400,6 +404,6 @@ export function berechneZusammenfassendeMeldung(buchhaltung: Buchhaltung, zeitra
       : { noetig, grund: "Dafür gibt es keine Umsätze, die zu melden sind. Du gibst keine Zusammenfassende Meldung ab, auch keine Nullmeldung." },
     rhythmusWaren: waren ? rhythmus.art : null,
     grundRhythmus: waren ? rhythmus.grund : null,
-    meldungen, abgleich, hinweise,
+    meldungen, abgleich, offen, hinweise,
   };
 }

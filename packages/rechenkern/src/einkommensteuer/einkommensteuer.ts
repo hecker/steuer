@@ -379,10 +379,13 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
  * Eine Schätzung aus dem Hebesatz gehört nicht in die Erklärung. Ergibt sie 0, ist nichts einzutragen.
  * Wer die Gewerbesteuer mit der Gewerbesteuerdatei rechnet („ausDatei“), schätzt nicht.
  */
+const ausHebesatz = (anlagen: readonly Personenanlagen[], g: EstGewerbesteuer): boolean => g.geschaetzt && g.messbetragCent > 0
+  && (g.beteiligung !== undefined || anlagen.some((p) => p.person.name === g.name && p.person.gewerbesteuer?.art === "hebesatz"));
+
 function offenePunkte(anlagen: readonly Personenanlagen[], steuern: readonly EstGewerbesteuer[]): string[] {
-  const geschaetzt = steuern.filter((g) => g.geschaetzt && g.messbetragCent > 0);
+  const geschaetzt = steuern.filter((g) => ausHebesatz(anlagen, g));
   const gemeinsam = [...new Set(geschaetzt.flatMap((g) => g.beteiligung ?? []))];
-  const eigene = geschaetzt.filter((g) => g.beteiligung === undefined && anlagen.some((p) => p.person.name === g.name && p.person.gewerbesteuer?.art === "hebesatz"));
+  const eigene = geschaetzt.filter((g) => g.beteiligung === undefined);
   return [
     ...anlagen.flatMap((p) => p.krypto?.offen.map((o) => `Krypto: ${o}`) ?? []),
     ...gemeinsam.map((name) => `Die Gewerbesteuer von „${name}“ ist nur aus dem Hebesatz geschätzt. Trag in der Feststellungsdatei „messbetrag“ und „zuZahlen“ aus den Bescheiden oder aus der Gewerbesteuererklärung ein.`),
@@ -402,7 +405,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...(anlagen.some((p) => p.krypto) ? [anlageSoHinweis(e.jahr)] : []),
     ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“ und „krypto“."] : []),
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
-    ...(e.gewerbesteuer.some((g) => g.geschaetzt) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
+    ...(e.gewerbesteuer.some((g) => g.geschaetzt && !ausHebesatz(anlagen, g)) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
     ...(a.personen.some((p) => p.kirchensteuerpflichtig) ? ["Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis."] : []),
     ...(lohnkirche > auf(a.kirchensteuer.gezahlt) ? [`Vom Lohn wurden ${alsText(lohnkirche)} Kirchensteuer einbehalten. Unter „kirchensteuer“ steht weniger. Einbehaltene Kirchensteuer gehört dort dazu.`] : []),
     ...(e.freiwilligBis ? ["Nur mit Lohn ist die Erklärung oft freiwillig. In deinen Angaben zeigt nichts eine Pflicht, aber nicht alle Gründe stehen dort. Pflicht ist sie z. B. auch bei Steuerklasse IV mit Faktor, einem Freibetrag für den Lohnsteuerabzug oder Kapitalerträgen ohne deutschen Steuerabzug, die hier fehlen (§ 46 Abs. 2, § 32d Abs. 3 EStG). Dann gilt die frühere Frist."] : []),

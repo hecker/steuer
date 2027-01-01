@@ -10,7 +10,7 @@ import { type Gruendungsergebnis, eroeffnungsbilanz, gewerbesteuerBeginn, gruend
 import { AKTIVA, type Buchungssatz, GUV, type Journal, PASSIVA } from "./konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "./offenlegung.ts";
 import { type Dividendensteuer, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug, vomHundert } from "./steuern.ts";
-import { type Holdingumsatzsteuer, umsatzsteuerHinweise, umsatzsteuerJahr } from "./umsatzsteuer.ts";
+import { type Holdingumsatzsteuer, offeneAuslandsrechnungen, umsatzsteuerHinweise, umsatzsteuerJahr } from "./umsatzsteuer.ts";
 
 export interface Posten {
   /** Nummer nach § 266 oder § 275 Abs. 2 HGB */
@@ -149,6 +149,8 @@ export interface Holdingabschluss {
   buchungen: Buchungssatz[];
   /** Der Abschnitt „vorjahr“ und die offenen Zinsen je Darlehen für die Datei des nächsten Jahres, Beträge schon als Text */
   folgejahr: { vorjahr: Record<string, unknown>; zinsenJahresbeginn: Record<string, string> };
+  /** Hält die Abgabe auf. Dieselben Texte stehen auch unter `hinweise`. */
+  offen: string[];
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -503,6 +505,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
       },
       zinsenJahresbeginn: Object.fromEntries([...buchhalter.offeneZinsen()].map(([name, cent]) => [name, alsEingabe(cent)])),
     },
+    offen: offeneAuslandsrechnungen(umsatzsteuer),
     hinweise: [
       ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, merk.ganzVorGewerbesteuer, "beim Vorgang als „zeitraum“") : []),
       ...(gruendungskosten?.hinweise ?? []),

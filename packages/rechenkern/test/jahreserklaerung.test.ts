@@ -589,7 +589,7 @@ test("Voraus bezahlt, nach dem Wechsel geliefert: Berichtigung ab 1.000 € geh�
   assert.equal(jahrE({ ...SOLL, umsatzsteuerSeit: "immer" }, [voraus("10000,00", "1900,00")]).jahressteuerCent, 0);
 });
 
-test("Ware von vor einem Wechsel: gefragt wird nur, wenn es einen gab, sonst steht höchstens ein Hinweis da", () => {
+test("Ware von vor einem Wechsel: gefragt wird nur, wenn es einen gab, sonst bleibt sie offen stehen", () => {
   // Erfundener Fall: 2025 Ware für 10.000 € + 1.900 € gekauft und bezahlt, 2026 nach dem Wechsel verkauft. Sie steht nicht in der Datei für 2026.
   const { vorsteuerberichtigung: _, ...ohne } = NEIN;
   const software = ausgabe("13b-eu-19", "2026-05-05", { netto: "100,00" });
@@ -606,14 +606,14 @@ test("Ware von vor einem Wechsel: gefragt wird nur, wenn es einen gab, sonst ste
   const alt = ausgabe("inland-19", "2025-06-10", { netto: "50,00", steuer: "9,50", kaufAlsKleinunternehmer: false });
   bricht(() => jahrE(KLEIN, [software, alt], { ...meldung, trifftZu: ohne }), /„vorsteuerberichtigung“ fehlt/);
 
-  // Nie gewechselt oder im selben Jahr gegründet: weder Frage noch Hinweis. Offen: nur ein Hinweis.
+  // Nie gewechselt oder im selben Jahr gegründet: weder Frage noch Hinweis. Unbekannt: Die Rechnung läuft, die Frage bleibt offen.
   for (const firma of [{ ...KLEIN, umsatzsteuerSeit: "immer" }, { ...KLEIN, gruendung: "2026-01-01" }]) assert.ok(!hat(jahrE(firma, [software], { ...meldung, trifftZu: ohne }), hinweis));
   const offen = jahrE(KLEIN, [software], { ...meldung, trifftZu: ohne });
-  assert.ok(offen.jahressteuerCent === 19_00 && hat(offen, hinweis) && hat(offen, /„umsatzsteuerSeit“: „immer“/));
+  assert.ok(offen.jahressteuerCent === 19_00 && hat(offen, hinweis) && hat(offen, /„umsatzsteuerSeit“: „immer“/) && offen.offen.length === 1);
 
-  // Ist keine Erklärung nötig, reicht der Hinweis. Ein Ja bricht auch dort ab.
+  // Ist keine Erklärung nötig, bricht die offene Frage nicht ab. Ein Ja bricht auch dort ab.
   const nichts = jahrE(gewechselt, [], { trifftZu: ohne });
-  assert.ok(!nichts.abgabe.noetig && hat(nichts, hinweis) && !hat(nichts, /„immer“/));
+  assert.ok(!nichts.abgabe.noetig && hat(nichts, hinweis) && !hat(nichts, /„immer“/) && nichts.offen.length === 1);
   assert.ok(!hat(jahrE(gewechselt, [], {}), hinweis));
   assert.ok(!hat(jahrE({ ...KLEIN, umsatzsteuerSeit: "immer" }, [], { trifftZu: ohne }), hinweis));
   for (const firma of [gewechselt, KLEIN]) bricht(() => jahrE(firma, [], { trifftZu: { vorsteuerberichtigung: true } }), /„vorsteuerberichtigung“ ist true/);
