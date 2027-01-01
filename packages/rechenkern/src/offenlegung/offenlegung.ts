@@ -1,7 +1,8 @@
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { FORMAT } from "../buchungen/format.ts";
 import { leseJson } from "../buchungen/json.ts";
-import { type Tag, keinWerktag, monatsende, naechsterWerktag, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, keinWerktag, monatsende, naechsterWerktag, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { ugRegelnGelten } from "../holding/steuern.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -354,6 +355,10 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
   const zahlen: Abschlusszahlen = {
     bilanzsummeCent: q.summeCent, jahresergebnisCent: q.jahresergebnisCent, vortragCent: saldo("2020"), gesetzlicheRuecklageCent: q.einstellungRuecklageCent, stammkapitalCent: q.stammkapitalCent,
   };
+  const auszahlungAm = d.beschluss?.auszahlungAm ?? null;
+  if (auszahlungAm !== null && jahrVon(auszahlungAm) > d.jahr + 1 && ugRegelnGelten(q.rechtsform, q.stammkapitalCent, d.jahr)) {
+    throw new SteuernFehler(`Die Ausschüttung einer UG aus dem Abschluss ${d.jahr} erst ${jahrVon(auszahlungAm)} wird hier nicht unterstützt: Ein Verlust in der Zwischenzeit kann den Gewinn schon verbraucht haben (§ 5a Abs. 3 GmbHG). Das prüft „ausschuettung“.`);
+  }
   const verwendung = ergebnisverwendung(d, zahlen);
   const dokument = baueDokument(d, q, b, mitAnhang);
   const zeichen = sichtbareZeichen(dokument);

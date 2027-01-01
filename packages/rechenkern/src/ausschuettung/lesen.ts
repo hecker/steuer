@@ -84,13 +84,19 @@ function pruefeBetraege(l: HoldingLeser, d: Ausschuettungsdatei): void {
   } else if (a.gesetzlicheRuecklage !== 0) l.melde("„gesetzlicheRuecklage“ gibt es nur bei einer UG mit weniger als 25.000 € Stammkapital. Andere Rücklagen werden nicht unterstützt.");
   const stand = { ...a, schonAusgeschuettet: a.spaeterAusgeschuettet + d.fruehereAusschuettungen };
   if (d.betrag > verteilbar(stand)) l.melde(verteilbarText(stand));
+  // § 5a Abs. 3 Satz 2 Nr. 2 GmbHG: Einen Verlust deckt zuerst der Gewinnvortrag, erst danach die gesetzliche Rücklage. Dieser Teil ist also nicht mehr frei.
+  const nachVerlust = Math.max(verteilbar(stand) - a.spaetererVerlust, 0);
+  if (a.spaetererVerlust > 0 && d.betrag > nachVerlust) l.melde(`Nach dem späteren Verlust von ${alsText(a.spaetererVerlust)} sind nur noch ${alsText(nachVerlust)} frei. Den Verlust muss zuerst der Gewinnvortrag decken, nicht die gesetzliche Rücklage der UG (§ 5a Abs. 3 GmbHG).`);
 
   if (a.jahr === jahr - 1 && v.eigenkapital < d.stammkapital + a.jahresergebnis + a.vortrag) {
     l.melde(`„eigenkapital“ passt nicht zum Abschluss: Stammkapital, Vortrag und Jahresergebnis sind zusammen schon ${alsText(d.stammkapital + a.jahresergebnis + a.vortrag)}.`);
   }
-  // Nach einem älteren Abschluss kann ein Verlust gefolgt sein. Dann bleibt auch die Rücklage der UG geschützt.
+  const mindestverlust = d.stammkapital + a.jahresergebnis + a.vortrag - a.spaeterAusgeschuettet - v.eigenkapital;
+  if (a.jahr < jahr - 1 && ugRegelnGelten(d.rechtsform, d.stammkapital, jahr) && a.spaetererVerlust < mindestverlust) {
+    l.melde(`„spaetererVerlust“ passt nicht zu „eigenkapital“: Seit dem Abschluss ${a.jahr} fehlen mindestens ${alsText(mindestverlust)}.`);
+  }
   const frei = v.eigenkapital - d.stammkapital - a.gesetzlicheRuecklage - d.fruehereAusschuettungen;
-  if (d.betrag > frei) l.melde(`Über Stammkapital und gesetzlicher Rücklage lagen am 31.12.${jahr - 1} nur ${alsText(Math.max(frei, 0))}, frühere Ausschüttungen abgezogen. Mehr auszuzahlen kann das Stammkapital oder die Rücklage angreifen (§§ 5a und 30 GmbHG). Das wird nicht unterstützt.`);
+  if (d.betrag > frei) l.melde(`Über dem Stammkapital und der gesetzlichen Rücklage aus diesem Abschluss lagen am 31.12.${jahr - 1} nur ${alsText(Math.max(frei, 0))}, frühere Ausschüttungen abgezogen. Mehr auszuzahlen kann das Stammkapital oder die Rücklage angreifen (§§ 5a und 30 GmbHG). Das wird nicht unterstützt.`);
 }
 
 export function leseAusschuettung(inhalt: string, heute: Tag): Ausschuettungsdatei {
@@ -121,11 +127,14 @@ export function leseAusschuettung(inhalt: string, heute: Tag): Ausschuettungsdat
   const aelter = abschlussjahr < jahr - 1;
   if (aelter && !a.hat("spaeterAusgeschuettet")) a.melde(`„spaeterAusgeschuettet“ fehlt: Was wurde vom 01.01.${abschlussjahr + 1} bis zum 31.12.${jahr - 1} ausgeschüttet, vor Steuern? Der Abschluss ${abschlussjahr} zeigt dieses Geld noch im Vortrag. War es nichts, "0,00" eintragen.`);
   if (!aelter && a.hat("spaeterAusgeschuettet")) a.melde(`„spaeterAusgeschuettet“ gibt es nur, wenn der Abschluss älter ist als ${jahr - 1}. Was ${jahr} schon ausgeschüttet wurde, gehört unter „fruehereAusschuettungen“.`);
+  const [rechtsform, stammkapital] = [l.auswahl("rechtsform", ["gmbh", "ug"] as const), l.groesserNull("stammkapital")];
+  const mitVerlustfrage = aelter && ugRegelnGelten(rechtsform, stammkapital, jahr);
+  if (mitVerlustfrage && !a.hat("spaetererVerlust")) a.melde(`„spaetererVerlust“ fehlt: Wie viel Verlust hat die UG vom 01.01.${abschlussjahr + 1} bis zum 31.12.${jahr - 1} gemacht? Bei mehreren Jahren alle Verlustjahre zusammen, ohne Minus. War es keiner, "0,00" eintragen.`);
+  if (!mitVerlustfrage && a.hat("spaetererVerlust")) a.melde(`„spaetererVerlust“ gibt es nur bei einer UG mit weniger als 25.000 € Stammkapital, wenn der Abschluss älter ist als ${jahr - 1}.`);
   const d: Ausschuettungsdatei = {
     firma: l.text("firma"), anschrift: l.text("anschrift"), sitz: l.text("sitz"), registergericht: l.text("registergericht"), registernummer: l.text("registernummer"),
-    rechtsform: l.auswahl("rechtsform", ["gmbh", "ug"] as const),
-    stammkapital: l.groesserNull("stammkapital"),
-    abschluss: { jahr: abschlussjahr, festgestelltAm: a.tag("festgestelltAm"), jahresergebnis: a.betrag("jahresergebnis"), vortrag: a.betrag("vortrag"), gesetzlicheRuecklage: a.positiv("gesetzlicheRuecklage"), spaeterAusgeschuettet: a.hat("spaeterAusgeschuettet") ? a.positiv("spaeterAusgeschuettet") : 0 },
+    rechtsform, stammkapital,
+    abschluss: { jahr: abschlussjahr, festgestelltAm: a.tag("festgestelltAm"), jahresergebnis: a.betrag("jahresergebnis"), vortrag: a.betrag("vortrag"), gesetzlicheRuecklage: a.positiv("gesetzlicheRuecklage"), spaeterAusgeschuettet: a.hat("spaeterAusgeschuettet") ? a.positiv("spaeterAusgeschuettet") : 0, spaetererVerlust: a.hat("spaetererVerlust") ? a.positiv("spaetererVerlust") : 0 },
     vorjahresende: { eigenkapital: v.positiv("eigenkapital"), einlagekonto: v.positiv("einlagekonto") },
     fruehereAusschuettungen: l.positiv("fruehereAusschuettungen"),
     ort: b.text("ort"), beschlossenAm: b.tag("beschlossenAm"), auszahlungAm, betrag: b.groesserNull("betrag"),

@@ -48,6 +48,7 @@ Das Programm meldet nichts an und überweist nichts. Ob sich eine Ausschüttung 
 | `jahresergebnis`, `vortrag` | Verluste mit Minus |
 | `gesetzlicheRuecklage` | nur UG unter 25.000 € Stammkapital: was aus diesem Ergebnis in die Rücklage geht. Sonst `"0,00"` |
 | `spaeterAusgeschuettet` | nur wenn der Abschluss nicht der letzte vor dem Jahr der Auszahlung ist, dann Pflicht: was nach seinem Ende bis zum 31.12. vor dem Jahr der Auszahlung ausgeschüttet wurde, vor Steuern |
+| `spaetererVerlust` | nur UG unter 25.000 € Stammkapital mit einem solchen älteren Abschluss, dann Pflicht: Verluste im selben Zeitraum, alle Verlustjahre zusammen, ohne Minus. Den Verlust deckt zuerst der Gewinnvortrag, so viel ist nicht mehr frei |
 
 Ausgeschüttet werden kann höchstens Jahresergebnis und Vortrag, ohne die gesetzliche Rücklage und ohne das, was seit dem Ende dieses Geschäftsjahres schon ausgeschüttet wurde.
 

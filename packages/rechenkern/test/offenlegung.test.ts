@@ -105,6 +105,8 @@ test("UG mit gesetzlicher Rücklage: Bilanzgewinn in beiden Jahren, mit Vortrag 
   // Davon 20.000 ausgeschüttet
   assert.equal(e.ergebnisverwendung?.neuerVortragCent, 2_952_127);
   assert.match(e.protokoll ?? "", /Gesetzliche Rücklage nach § 5a Abs\. 3 GmbHG: -16\.507,10 €/);
+  // Auszahlung erst im übernächsten Jahr: Ein Verlust dazwischen wäre nicht zu sehen
+  bricht(() => holding((d) => { mitFirma(d); d.beschluss.auszahlungAm = "2028-01-10"; }, ug), /Ein Verlust in der Zwischenzeit/);
   bricht(() => holding((d) => { mitFirma(d); d.firma = "Muster Kranichsee GmbH"; }, ug), /UG \(haftungsbeschränkt\)/);
 });
 

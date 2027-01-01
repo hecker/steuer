@@ -82,7 +82,7 @@ Bewertung und Zahl der Arbeitnehmer schreibt das Programm selbst. Lies jeden Sat
 | `fruehereAusschuettungen` | was seit dem Ende des Geschäftsjahres schon ausgeschüttet wurde, vor Steuern, sonst `"0,00"`. Die Bilanz zeigt dieses Geld noch im Vortrag |
 | `auszahlungAm` | nur mit Ausschüttung |
 
-Steuer, Anmeldung und Steuerbescheinigung zur Ausschüttung rechnet der Befehl [`ausschuettung`](ausschuettungsdatei.md). Eine Ausschüttung darf höchstens so hoch sein wie Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage. Das Protokoll geht nicht an das Unternehmensregister.
+Steuer, Anmeldung und Steuerbescheinigung zur Ausschüttung rechnet der Befehl [`ausschuettung`](ausschuettungsdatei.md). Eine UG unter 25.000 € Stammkapital kann hier nur im Jahr nach dem Geschäftsjahr auszahlen. Eine Ausschüttung darf höchstens so hoch sein wie Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage. Das Protokoll geht nicht an das Unternehmensregister.
 
 ## Fristen
 

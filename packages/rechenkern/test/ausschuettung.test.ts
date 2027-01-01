@@ -285,14 +285,30 @@ test("Älterer Abschluss: alles seit seinem Ende zählt, und die Frage danach is
   bricht(alt("5000,00", "28000,05"), /höchstens 28\.000,00 €.*abzüglich 7\.000,00 €/);
   bricht(alt(null, "20000,00"), /vom 01\.01\.2025 bis zum 31\.12\.2025/);
   bricht(() => rechne((d) => { d.abschluss.spaeterAusgeschuettet = "0,00"; }), /gibt es nur, wenn der Abschluss älter ist als 2025/);
-  // UG mit 3.000 Verlust im Jahr danach: 1.000 + 8.000 − 3.000 = 6.000 Eigenkapital. Frei: 6.000 − 1.000 − 2.000 = 3.000
-  const ug = (betrag: string) => () => rechne((d) => {
+});
+
+test("UG, älterer Abschluss: ein späterer Verlust geht zuerst vom Gewinnvortrag ab, nicht von der Rücklage (§ 5a Abs. 3 GmbHG)", () => {
+  const ug = (verlust: string | null, betrag: string, eigenkapital: string, frueher = "0,00") => () => rechne((d) => {
     alsUg(d);
-    stand({ jahresergebnis: "8000,00", vortrag: "0,00", ruecklage: "2000,00", eigenkapital: "6000,00", frueher: "0,00", betrag })(d);
-    Object.assign(d.abschluss, { jahr: 2024, festgestelltAm: "2025-06-02", spaeterAusgeschuettet: "0,00" });
+    stand({ jahresergebnis: "8000,00", vortrag: "0,00", ruecklage: "2000,00", eigenkapital, frueher, betrag })(d);
+    Object.assign(d.abschluss, { jahr: 2024, festgestelltAm: "2025-06-02", spaeterAusgeschuettet: "0,00", ...(verlust === null ? {} : { spaetererVerlust: verlust }) });
   });
-  assert.ok(ug("3000,00")());
-  bricht(ug("3000,01"), /nur 3\.000,00 €/);
+  // Mit 4.000 Rücklage aus früheren Jahren: 1.000 + 4.000 + 8.000 − 3.000 = 10.000 Eigenkapital. Frei: 8.000 − 2.000 − 3.000 = 3.000
+  assert.ok(ug("3000,00", "3000,00", "10000,00")());
+  bricht(ug("3000,00", "3000,01", "10000,00"), /nur noch 3\.000,00 € frei/);
+  bricht(ug("3000,00", "6000,00", "10000,00"), /nur noch 3\.000,00 € frei/);
+  // Davon 1.000 schon 2026 ausgeschüttet: 2.000
+  assert.ok(ug("3000,00", "2000,00", "10000,00", "1000,00")());
+  bricht(ug("3000,00", "2000,01", "10000,00", "1000,00"), /nur noch 2\.000,00 € frei/);
+  // Verlust größer als der Gewinn: nichts frei
+  bricht(ug("7000,00", "0,01", "6000,00"), /nur noch 0,00 € frei/);
+  // Ohne Verlust wie bisher 6.000
+  assert.ok(ug("0,00", "6000,00", "13000,00")());
+  // Ohne alte Rücklage zeigt das Eigenkapital den Verlust: 1.000 + 8.000 − 6.000 = 3.000
+  assert.ok(ug("3000,00", "3000,00", "6000,00")());
+  bricht(ug("2999,99", "3000,00", "6000,00"), /fehlen mindestens 3\.000,00 €/);
+  bricht(ug(null, "3000,00", "10000,00"), /Wie viel Verlust hat die UG vom 01\.01\.2025 bis zum 31\.12\.2025/);
+  bricht(() => rechne((d) => { d.abschluss.spaetererVerlust = "0,00"; }), /gibt es nur bei einer UG/);
 });
 
 test("Jeder Ausschluss bricht ab, und jede Frage braucht eine Antwort", () => {
