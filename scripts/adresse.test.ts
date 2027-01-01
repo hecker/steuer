@@ -20,6 +20,22 @@ const ERLAUBT: Readonly<Record<string, RegExp>> = {
   "scripts/adresse.test.ts": /[^]*/g,
 };
 
+/** Das Repo hieß bis Januar 2027 anders. GitHub leitet nur weiter, solange niemand den alten Namen neu vergibt. */
+const ALTES_REPO = /hecker(\/|\\\/|%2F)steuern(?![-\w])/i;
+
+test("Kein Link nennt das Repo beim alten Namen", () => {
+  const dateien = execFileSync("git", ["grep", "-lIi", "--untracked", "hecker"], { cwd: wurzel, encoding: "utf8" }).trim().split("\n");
+  const alt = dateien.flatMap((d) => lies(d).split("\n").filter((z) => ALTES_REPO.test(z)).map((z) => `${d}: ${z.trim().slice(0, 160)}`));
+  assert.deepEqual(alt, [], "Das Repo heißt hecker/steuer");
+});
+
+test("Der Test erkennt alte Repo-Links, auch verschlüsselt", () => {
+  const alt = ["hecker", "steuern"];
+  for (const link of [`https://github.com/${alt.join("/")}/issues`, `github.com/${alt.join("/")}.git`, `github.com%2F${alt.join("%2F")}%20auf`, `github\\.com\\/${alt.join("\\/")}`, `new?repo=${alt.join("/")}&q=`])
+    assert.match(link, ALTES_REPO);
+  for (const link of ["https://github.com/hecker/steuer/issues", "github.com/hecker/steuer.git steuern", "~/hecker/steuern-web"]) assert.doesNotMatch(link, ALTES_REPO);
+});
+
 const reste = (datei: string, text: string): string[] =>
   text.replace(ERLAUBT[datei] ?? /$^/, "").split("\n").filter((zeile) => /steuern\.dev/i.test(zeile)).map((zeile) => `${datei}: ${zeile.trim().slice(0, 160)}`);
 

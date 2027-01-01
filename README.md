@@ -4,7 +4,7 @@
 
 Keine Steuerberatung. Website: <https://steuer.so>
 
-[Installation](#installation) · [Beispiel](#schnellstart-mit-der-beispielfirma) · [Was geht nicht?](#was-geht-nicht) · [Fehler melden](https://github.com/hecker/steuern/issues/new/choose)
+[Installation](#installation) · [Beispiel](#schnellstart-mit-der-beispielfirma) · [Was geht nicht?](#was-geht-nicht) · [Fehler melden](https://github.com/hecker/steuer/issues/new/choose)
 
 ![Übersicht der App mit einem erfundenen Fotostudio: Die Umsatzsteuer für das 3. Quartal 2026 ist bis 12.10.2026 fällig, 476,92 € sind zu zahlen.](docs/bilder/app-beispiel.png)
 
@@ -77,7 +77,7 @@ Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl m
 
 ## Welche Version habe ich?
 
-Unter jeder Ausgabe stehen Version und Commit, auch in der App. „Freigegeben“ heißt: genau der Stand einer [Freigabe](https://github.com/hecker/steuern/releases), für den alle Tests bestanden sind. Das Testprotokoll liegt dort dabei. „Nicht freigegeben“ ist ein Stand dazwischen. Er trägt schon die Nummer der nächsten Version. „Dateien geändert“ heißt, dass etwas am Programm verändert wurde.
+Unter jeder Ausgabe stehen Version und Commit, auch in der App. „Freigegeben“ heißt: genau der Stand einer [Freigabe](https://github.com/hecker/steuer/releases), für den alle Tests bestanden sind. Das Testprotokoll liegt dort dabei. „Nicht freigegeben“ ist ein Stand dazwischen. Er trägt schon die Nummer der nächsten Version. „Dateien geändert“ heißt, dass etwas am Programm verändert wurde.
 
 Schau vor jeder Abgabe ins [Änderungsprotokoll](CHANGELOG.md). Dort stehen geänderte Ergebnisse und fehlerhafte Versionen. Das Programm sucht nicht nach neuen Versionen und kann dich nicht selbst warnen.
 
@@ -88,14 +88,14 @@ Du brauchst einen KI-Agenten, der auf deinem Rechner Dateien lesen und Befehle a
 <!-- auftrag:anfang, erzeugt mit "pnpm wissen" aus web/src/lib/auftrag.txt -->
 
 ```text
-Richte https://github.com/hecker/steuern auf meinem Rechner ein.
+Richte https://github.com/hecker/steuer auf meinem Rechner ein.
 Hol das Repo in einen neuen Ordner „steuern“, lies darin AGENTS.md und halte dich daran.
 Fehlt ein Programm, frag mich, bevor du es installierst.
 Zeig mir zuerst das Beispiel mit erfundenen Zahlen.
 Frag mich dann, was ich brauche. Sende nichts ab.
 ```
 
-Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Richte%20https%3A%2F%2Fgithub.com%2Fhecker%2Fsteuern%20auf%20meinem%20Rechner%20ein.%0AHol%20das%20Repo%20in%20einen%20neuen%20Ordner%20%E2%80%9Esteuern%E2%80%9C%2C%20lies%20darin%20AGENTS.md%20und%20halte%20dich%20daran.%0AFehlt%20ein%20Programm%2C%20frag%20mich%2C%20bevor%20du%20es%20installierst.%0AZeig%20mir%20zuerst%20das%20Beispiel%20mit%20erfundenen%20Zahlen.%0AFrag%20mich%20dann%2C%20was%20ich%20brauche.%20Sende%20nichts%20ab.) oder [VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fagents%2Fnew%3Fprompt%3DRichte%2520https%253A%252F%252Fgithub.com%252Fhecker%252Fsteuern%2520auf%2520meinem%2520Rechner%2520ein.%250AHol%2520das%2520Repo%2520in%2520einen%2520neuen%2520Ordner%2520%25E2%2580%259Esteuern%25E2%2580%259C%252C%2520lies%2520darin%2520AGENTS.md%2520und%2520halte%2520dich%2520daran.%250AFehlt%2520ein%2520Programm%252C%2520frag%2520mich%252C%2520bevor%2520du%2520es%2520installierst.%250AZeig%2520mir%2520zuerst%2520das%2520Beispiel%2520mit%2520erfundenen%2520Zahlen.%250AFrag%2520mich%2520dann%252C%2520was%2520ich%2520brauche.%2520Sende%2520nichts%2520ab.). Links für Claude Code, Claude Desktop, Codex, Antigravity stehen auf [steuer.so](https://steuer.so/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.
+Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Richte%20https%3A%2F%2Fgithub.com%2Fhecker%2Fsteuer%20auf%20meinem%20Rechner%20ein.%0AHol%20das%20Repo%20in%20einen%20neuen%20Ordner%20%E2%80%9Esteuern%E2%80%9C%2C%20lies%20darin%20AGENTS.md%20und%20halte%20dich%20daran.%0AFehlt%20ein%20Programm%2C%20frag%20mich%2C%20bevor%20du%20es%20installierst.%0AZeig%20mir%20zuerst%20das%20Beispiel%20mit%20erfundenen%20Zahlen.%0AFrag%20mich%20dann%2C%20was%20ich%20brauche.%20Sende%20nichts%20ab.) oder [VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fagents%2Fnew%3Fprompt%3DRichte%2520https%253A%252F%252Fgithub.com%252Fhecker%252Fsteuer%2520auf%2520meinem%2520Rechner%2520ein.%250AHol%2520das%2520Repo%2520in%2520einen%2520neuen%2520Ordner%2520%25E2%2580%259Esteuern%25E2%2580%259C%252C%2520lies%2520darin%2520AGENTS.md%2520und%2520halte%2520dich%2520daran.%250AFehlt%2520ein%2520Programm%252C%2520frag%2520mich%252C%2520bevor%2520du%2520es%2520installierst.%250AZeig%2520mir%2520zuerst%2520das%2520Beispiel%2520mit%2520erfundenen%2520Zahlen.%250AFrag%2520mich%2520dann%252C%2520was%2520ich%2520brauche.%2520Sende%2520nichts%2520ab.). Links für Claude Code, Claude Desktop, Codex, Antigravity stehen auf [steuer.so](https://steuer.so/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.
 
 <!-- auftrag:ende -->
 
@@ -106,7 +106,7 @@ Er legt einen Ordner `steuern` an. Was der Agent liest, geht an seinen Anbieter,
 Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-scm.com) und [pnpm](https://pnpm.io/installation). Fehlt pnpm, gib einmal `npx get-pnpm` im Terminal ein und öffne danach ein neues Fenster.
 
 ```sh
-git clone https://github.com/hecker/steuern.git
+git clone https://github.com/hecker/steuer.git steuern
 cd steuern
 pnpm install
 pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3
@@ -235,7 +235,7 @@ Sieben Jahre lang jedes Jahr bis 31. Mai nachweisen, dass die Holding die Anteil
 
 ### Kann mir hier jemand bei meinem Steuerfall helfen?
 
-Nein, Fragen zu deinem eigenen Fall können wir nicht beantworten. Frag dein Finanzamt oder eine Steuerberatung. Klappt die Installation nicht oder stimmt eine Zahl nicht, [melde es hier](https://github.com/hecker/steuern/issues/new/choose), bitte ohne echte Daten.
+Nein, Fragen zu deinem eigenen Fall können wir nicht beantworten. Frag dein Finanzamt oder eine Steuerberatung. Klappt die Installation nicht oder stimmt eine Zahl nicht, [melde es hier](https://github.com/hecker/steuer/issues/new/choose), bitte ohne echte Daten.
 
 ### Was kostet das?
 
@@ -253,7 +253,7 @@ Kurze Antworten mit amtlicher Quelle und Prüfdatum: [alle Themen](docs/steuerwi
 
 Fehler melden, eine veraltete Regel nennen, Text oder Code verbessern: So geht es in [CONTRIBUTING.md](CONTRIBUTING.md). Bitte nie echte Belege, Steuernummern oder Firmenzahlen posten.
 
-Bekannte Fehler und Ideen stehen in den [Issues](https://github.com/hecker/steuern/issues). Wie das Repo aufgebaut ist, steht in [AGENTS.md](AGENTS.md#aufbau).
+Bekannte Fehler und Ideen stehen in den [Issues](https://github.com/hecker/steuer/issues). Wie das Repo aufgebaut ist, steht in [AGENTS.md](AGENTS.md#aufbau).
 
 ## Lizenz
 

@@ -2,8 +2,8 @@
 import type { GetStaticPaths } from 'astro'
 import { getEntries } from 'astro:content'
 import Abschnitt from '../../components/Abschnitt.astro'
-import Brotkrumen from '../../components/Brotkrumen.astro'
 import Daten from '../../components/Daten.astro'
+import Rueckweg from '../../components/Rueckweg.astro'
 import Angaben from '../../components/vorlagen/Angaben.astro'
 import Dokument from '../../components/vorlagen/Dokument.astro'
 import { config } from '../../config'
@@ -17,7 +17,6 @@ export const getStaticPaths = (() => vorlagen.map((vorlage) => ({ params: { slug
 
 const { vorlage: v } = Astro.props
 const pfad = `/vorlagen/${v.slug}`
-const stufen = [feste.start, feste.vorlagen].map(({ name, pfad }) => ({ name, pfad }))
 const quellen = quellenVon(v)
 const downloads = dateien(v)
 const weiter = await getEntries((v.ratgeber ?? []).map((id) => ({ collection: 'ratgeber' as const, id })))
@@ -40,12 +39,12 @@ const beispiel = downloads.find((d) => d.format === 'pdf')!
         isPartOf: website,
         citation: quellen.map(({ url }) => url),
       },
-      brotkrumen([...stufen, { name: v.name, pfad }]),
+      brotkrumen(feste.vorlagen, { name: v.name, pfad }),
     ]}
   />
 
   <div class="titel">
-    <Brotkrumen stufen={stufen} />
+    <Rueckweg {...feste.vorlagen} />
     <h1>{v.name}</h1>
     <p>{v.kurz}</p>
     <ul class="downloads" aria-label="Herunterladen">

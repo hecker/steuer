@@ -1,0 +1,12 @@
+---
+/** Die Ebene darüber. Nur auf Unterseiten, zur Startseite führt der Name im Kopf. */
+interface Props {
+  name: string
+  pfad: string
+}
+const { name, pfad } = Astro.props
+---
+
+<nav class="rueckweg leise" aria-label="Zurück">
+  <a href={pfad}>{name}</a>
+</nav>

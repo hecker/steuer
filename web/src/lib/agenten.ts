@@ -27,7 +27,7 @@ export const agenten: readonly Agent[] = [
     logo: 'claude',
     link: (a) => `claude-cli://open?q=${t(a)}`,
     handy: {
-      link: (a) => `https://claude.ai/code/new?repo=hecker/steuern&q=${t(a)}`,
+      link: (a) => `https://claude.ai/code/new?repo=hecker/steuer&q=${t(a)}`,
       quelle: 'https://code.claude.com/docs/en/mobile#start-a-session-from-a-link',
     },
     quelle: 'https://code.claude.com/docs/en/deep-links',

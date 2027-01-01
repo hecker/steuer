@@ -50,7 +50,7 @@ Eine Gründerin hält 100 % ihrer Software GmbH. Sie hat 25.000 Euro eingezahlt,
 
 Mit Raten zahlt sie siebenmal 18.328 Euro Einkommensteuer. Kommt der Bescheid am 15. Oktober 2027, ist die erste Rate bis zum 15. November 2027 fällig, die übrigen jeweils am 31. Juli ab 2028. Ob auch der Soli in Raten geht, ist nicht geklärt. Halte ihn zur ersten Rate bereit.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern wegzug beispiel/wegzug-2026.json` rechnet einen Umzug mit zwei Firmen. Mit einer eigenen Datei bekommst du Steuer, Raten und alle Termine für dich. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/wegzugsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
+**Mit deinen Zahlen rechnen:** `pnpm steuern wegzug beispiel/wegzug-2026.json` rechnet einen Umzug mit zwei Firmen. Mit einer eigenen Datei bekommst du Steuer, Raten und alle Termine für dich. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/wegzugsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 ## Raten: was du dafür tun musst
 

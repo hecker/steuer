@@ -162,7 +162,7 @@ test("Paket: Verweise führen zu einer Datei im Paket oder zu GitHub", () => {
   const tot = seiten.flatMap((seite) => [...readFileSync(join(installiert, seite), "utf8").matchAll(/\]\((?![a-z]+:|#)([^)\s#]+)/g)]
     .filter(([, verweis]) => !existsSync(resolve(installiert, dirname(seite), verweis!))).map(([, verweis]) => `${seite}: ${verweis}`));
   assert.deepEqual(tot, []);
-  assert.match(readFileSync(join(installiert, "docs/mcp.md"), "utf8"), /\]\(https:\/\/github\.com\/hecker\/steuern\/blob\/main\/README\.md#von-hand-einrichten\)/);
+  assert.match(readFileSync(join(installiert, "docs/mcp.md"), "utf8"), /\]\(https:\/\/github\.com\/hecker\/steuer\/blob\/main\/README\.md#von-hand-einrichten\)/);
   assert.match(readFileSync(join(installiert, "docs/vermietungsdatei.md"), "utf8"), /\]\(\.\.\/packages\/rechenkern\/src\/vermietung\/format\.js\)/);
   assert.match(readFileSync(join(installiert, "README.md"), "utf8"), /Nicht jeder Fall geht/);
 });

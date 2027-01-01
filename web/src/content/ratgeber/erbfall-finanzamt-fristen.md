@@ -70,7 +70,7 @@ Karl stirbt am 10. Dezember 2026. Seine Tochter Lena erfährt es am selben Tag. 
 
 Der 31. Juli 2027 ist ein Samstag, deshalb reicht der Montag danach.
 
-**Mit deinen Daten rechnen:** Die Liste kommt aus `pnpm steuern erbfall beispiel/erbfall-einfach-2026.json`. Mit deinen Angaben zeigt der Befehl deine Termine und was jeweils zu tun ist. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/erbfalldatei.md). Mit einer KI im Terminal hilft die [Anleitung zum Erbfall](https://github.com/hecker/steuern/blob/main/.agents/skills/erbfall/SKILL.md).
+**Mit deinen Daten rechnen:** Die Liste kommt aus `pnpm steuern erbfall beispiel/erbfall-einfach-2026.json`. Mit deinen Angaben zeigt der Befehl deine Termine und was jeweils zu tun ist. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/erbfalldatei.md). Mit einer KI im Terminal hilft die [Anleitung zum Erbfall](https://github.com/hecker/steuer/blob/main/.agents/skills/erbfall/SKILL.md).
 
 ## In den ersten sechs Wochen
 

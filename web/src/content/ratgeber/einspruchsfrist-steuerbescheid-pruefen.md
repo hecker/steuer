@@ -76,7 +76,7 @@ Der Einspruch muss an diesem Tag beim Finanzamt sein. Kam der Brief nachweislich
 
 Die Spenden fehlen, das kostet 103 Euro. Hat sie die Bestätigung, kann sie diese mit dem Einspruch schicken.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern bescheid beispiel/bescheid-2025.json` rechnet dieses Beispiel nach, mit Frist und Unterschieden. Trag deine Werte in eine eigene Datei ein, so ist sie [aufgebaut](https://github.com/hecker/steuern/blob/main/docs/bescheiddatei.md). Bescheide an Ehepaare und den Gewerbesteuerbescheid der Gemeinde kann das Programm nicht.
+**Mit deinen Zahlen rechnen:** `pnpm steuern bescheid beispiel/bescheid-2025.json` rechnet dieses Beispiel nach, mit Frist und Unterschieden. Trag deine Werte in eine eigene Datei ein, so ist sie [aufgebaut](https://github.com/hecker/steuer/blob/main/docs/bescheiddatei.md). Bescheide an Ehepaare und den Gewerbesteuerbescheid der Gemeinde kann das Programm nicht.
 
 ## Einspruch einlegen
 

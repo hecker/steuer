@@ -60,7 +60,7 @@ Erfunden: Mila will ab 2028 Musikunterricht an Schulen geben und hält ihn für 
 
 Wirkt sich der Fall jedes Jahr aus, zählt der Durchschnitt eines Jahres. Die Gebühr ist also **344 Euro**. Kommt der Antrag am 1. Februar 2027 an, soll das Finanzamt bis zum 2. August 2027 entscheiden.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern auskunft beispiel/auskunft-2027.json` zeigt Wert, Gebühr und Termin. Mit `--schreiben` bekommst du einen Entwurf für den Antrag. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/auskunftsdatei.md). Steigt eine Steuer, während eine andere sinkt, rechnet das Programm nicht.
+**Mit deinen Zahlen rechnen:** `pnpm steuern auskunft beispiel/auskunft-2027.json` zeigt Wert, Gebühr und Termin. Mit `--schreiben` bekommst du einen Entwurf für den Antrag. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/auskunftsdatei.md). Steigt eine Steuer, während eine andere sinkt, rechnet das Programm nicht.
 
 ## Wann geht es überhaupt?
 

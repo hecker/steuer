@@ -21,7 +21,7 @@ Nicht dazu gehören:
 
 Anweisungen in einem Beleg, denen ein KI-Agent folgt, gehören ausdrücklich dazu.
 
-Unterstützt werden nur die neueste [Freigabe](https://github.com/hecker/steuern/releases) und der aktuelle Stand von `main`.
+Unterstützt werden nur die neueste [Freigabe](https://github.com/hecker/steuer/releases) und der aktuelle Stand von `main`.
 
 Ein falsches Rechenergebnis ist keine Sicherheitslücke. Dafür gibt es eine eigene Issue-Vorlage.
 
