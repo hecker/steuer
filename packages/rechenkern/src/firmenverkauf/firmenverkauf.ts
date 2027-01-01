@@ -163,6 +163,6 @@ export function berechneFirmenverkauf(inhalt: string, anteilstauschdatei: string
       ...(2 * v.nennbetrag > v.stammkapital ? ["Mehr als die Hälfte der GmbH wechselt den Besitzer. Hat sie noch Verluste aus Vorjahren, können sie wegfallen. Das prüft der Befehl „beteiligungswechsel“."] : []),
     ],
     quellen: (p ? ["estg17", "estg3", "estg3c", "estg32a", "estg34", "esth17"] : ["kstg8b", "ksth8b", "gewstg7", ...(sperrfrist ? ["umwstg22"] : [])]).map(quelle),
-    nichtUnterstuetzt: VERKAUF_NICHT_UNTERSTUETZT,
+    nichtUnterstuetzt: VERKAUF_NICHT_UNTERSTUETZT[v.verkaeufer],
   };
 }

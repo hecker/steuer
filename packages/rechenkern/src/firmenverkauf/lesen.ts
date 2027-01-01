@@ -14,7 +14,8 @@ import {
 const HOECHSTER_HEBESATZ = 2000;
 
 function lesePrivat(l: HoldingLeser, v: Verkaufsangaben, mindestanteil: number): Privatangaben {
-  const p = { hoechsterAnteil: l.prozent("hoechsterAnteil", 100), zusammen: l.antwort("zusammen"), zuVersteuern: l.positiv("zuVersteuern") };
+  const p = { hoechsterAnteil: l.prozent("hoechsterAnteil", 100), zusammen: l.antwort("zusammen"), zuVersteuern: l.betrag("zuVersteuern") };
+  if (p.zuVersteuern < 0) l.melde("„zuVersteuern“ ist negativ. Ein solcher Verlust mindert die Steuer auf den Verkauf, das wird nicht unterstützt. Trag auch nicht \"0,00\" ein, sonst kommt zu viel Steuer heraus. Bitte an eine Steuerberatung wenden.");
   l.unbekannteFelder();
   // Verkaufter Anteil in Prozent, ohne zu runden: nennbetrag / stammkapital > hoechsterAnteil
   if (l.fehler.length > 0) return p;

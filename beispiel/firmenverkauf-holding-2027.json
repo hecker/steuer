@@ -31,6 +31,7 @@
     "darlehenOderBuergschaft": false,
     "treuhand": false,
     "weitereVerkaeufe": false,
+    "ausBetriebseinbringung": false,
     "finanzunternehmen": false,
     "fruehereAbschreibung": false,
     "organschaft": false,

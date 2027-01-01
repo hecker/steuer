@@ -74,6 +74,6 @@ Die Fragen in `fortfuehrung` gelten für die Zeit vom Beginn des dritten Jahres 
 
 ## Was offen ist
 
-- **Ende der fünf Jahre am Wochenende oder Feiertag:** Ob sich die Frist verschiebt, ist nicht belegt. Kommt es darauf an, bricht das Programm ab.
+- **Ende der fünf Jahre am Wochenende oder Feiertag, auch wenn er nur in manchen Bundesländern gilt:** Ob sich die Frist verschiebt, ist nicht belegt. Kommt es darauf an, bricht das Programm ab.
 - **Dieselben Anteile gehen hin und her oder wechseln im selben Kreis:** Ob sie doppelt zählen, ist nicht eindeutig. Kommt es darauf an, bricht das Programm ab.
 - **Antrag nach § 8d KStG:** Das Programm prüft nur deine Antworten. Ob das Finanzamt zustimmt und ob sich der Antrag lohnt, sagt es nicht.

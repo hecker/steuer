@@ -31,6 +31,7 @@ export const VERKAUF_AUSSCHLUESSE_PRIVAT = {
   besondereSteuer: "Für das Jahr gibt es Besonderheiten bei der Steuer: Elterngeld, Arbeitslosengeld oder ähnliche Zahlungen, ausländische Einkünfte, eine Abfindung mit ermäßigtem Steuersatz oder einen Verlust aus einem anderen Jahr.",
 } as const;
 export const VERKAUF_AUSSCHLUESSE_HOLDING = {
+  ausBetriebseinbringung: "Die Holding hat Anteile an der GmbH bekommen, weil sie einen Betrieb oder einen Teil davon dort eingebracht oder ausgegliedert hat, oder die Anteile kommen aus einer Abspaltung oder anderen Umwandlung. Dann kann ein viel größerer Teil des Gewinns zu versteuern sein als 5 % (§ 22 Abs. 1, § 15 Abs. 2 UmwStG).",
   finanzunternehmen: "Die Holding ist eine Bank oder ein Finanzinstitut, oder einer Bank gehört mehr als die Hälfte der Holding und die Anteile waren von Anfang an zum schnellen Verkauf gedacht (§ 8b Abs. 7 KStG).",
   fruehereAbschreibung: "Die Holding hat die Anteile früher mit Wirkung für die Steuer abgeschrieben (§ 8b Abs. 2 Satz 4 KStG).",
   organschaft: "Zwischen Holding und GmbH oder zwischen Holding und ihrer Mutter gibt es einen Gewinnabführungsvertrag.",
@@ -38,17 +39,27 @@ export const VERKAUF_AUSSCHLUESSE_HOLDING = {
   abweichendesJahr: "Das Geschäftsjahr der Holding ist nicht das Kalenderjahr.",
 } as const;
 
-export const VERKAUF_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Verkauf mit Verlust aus dem Privatvermögen",
-  "Privater Verkauf, wenn du in den letzten fünf Jahren immer unter 1 % hattest. Dann gilt die Steuer auf Kapitalerträge",
+/** Gilt für beide */
+const NICHT_UNTERSTUETZT: readonly string[] = [
   "Verkauf des Betriebs selbst statt der Anteile (Asset Deal) und Verkauf einer Einzelfirma oder Personengesellschaft",
   "AG, börsennotierte Aktien und Genossenschaften",
   "Kirchensteuer, Zinsen und Vorauszahlungen",
-  "Steuerermäßigungen und Kinderfreibeträge, die sich durch das höhere Einkommen ändern",
   "Grunderwerbsteuer, wenn der GmbH Grundstücke gehören",
   "Prüfen, ob der Preis stimmt, und alles, was im Kaufvertrag steht",
+];
+const NUR_PRIVAT: readonly string[] = [
+  "Verkauf mit Verlust aus dem Privatvermögen",
+  "Privater Verkauf, wenn du in den letzten fünf Jahren immer unter 1 % hattest. Dann gilt die Steuer auf Kapitalerträge",
+  "Steuerermäßigungen und Kinderfreibeträge, die sich durch das höhere Einkommen ändern",
+];
+const NUR_HOLDING: readonly string[] = [
   "Steuer des Gründers nach seinem eigenen Steuersatz, wenn die Sperrfrist verletzt ist",
 ];
+export const VERKAUF_NICHT_UNTERSTUETZT: Readonly<Record<Verkaeufer | "alle", readonly string[]>> = {
+  privat: [...NUR_PRIVAT, ...NICHT_UNTERSTUETZT],
+  holding: [...NUR_HOLDING, ...NICHT_UNTERSTUETZT],
+  alle: [...NUR_PRIVAT, ...NUR_HOLDING, ...NICHT_UNTERSTUETZT],
+};
 
 export interface Verkaufsangaben {
   gesellschaft: string;

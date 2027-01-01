@@ -37,7 +37,7 @@ pnpm steuern firmenverkauf <verkaufsdatei> --json                          # zur
 | --- | --- |
 | `hoechsterAnteil` | dein höchster Anteil an der GmbH in den letzten fünf Jahren vor dem Verkauf, in Prozent, z. B. `"33,333333"`. Unter 1 % gilt eine andere Steuer, das Programm bricht ab |
 | `zusammen` | `true`, wenn du zusammen mit deinem Ehepartner eine Steuererklärung machst |
-| `zuVersteuern` | zu versteuerndes Einkommen dieses Jahres **ohne** den Verkauf, geschätzt oder aus dem Befehl `est`. Bei `zusammen` für beide |
+| `zuVersteuern` | zu versteuerndes Einkommen dieses Jahres **ohne** den Verkauf, geschätzt oder aus dem Befehl `est`. Bei `zusammen` für beide. Ist es negativ, bricht das Programm ab |
 
 ### `holding`
 
@@ -48,7 +48,7 @@ pnpm steuern firmenverkauf <verkaufsdatei> --json                          # zur
 | `ergebnisKoerperschaftsteuer` | steuerliches Ergebnis des Jahres **ohne** den Verkauf und vor alten Verlusten. Verlust mit Minus |
 | `ergebnisGewerbesteuer` | dasselbe für die Gewerbesteuer |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer` | festgestellte Verluste aus Vorjahren laut Bescheid, sonst `"0,00"` |
-| `eingebracht` | Hat die Holding die Anteile bekommen, weil jemand sie zum Buchwert eingebracht hat? `"ja"`, `"nein"` oder `"unklar"`. Bei `"unklar"` bricht das Programm ab. Es steht im Notarvertrag |
+| `eingebracht` | Hat die Holding die Anteile bekommen, weil jemand sie zum Buchwert eingebracht hat? `"ja"`, `"nein"` oder `"unklar"`. Bei `"unklar"` bricht das Programm ab. Es steht im Notarvertrag. Hat die Holding selbst einen Betrieb in die GmbH eingebracht, gehört das nicht hierher, sondern zu `ausBetriebseinbringung` bei `ausschluss` |
 | `davonEingebracht` | nur bei `"ja"`: Nennbetrag der verkauften Anteile, die aus der Einbringung stammen |
 
 ## Sperrfrist

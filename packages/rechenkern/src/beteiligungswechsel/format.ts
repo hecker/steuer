@@ -1,10 +1,9 @@
 /** Die Beteiligungsdatei: Wem gehört die GmbH, was ändert ein Verkauf oder eine Kapitalerhöhung, und was wird aus alten Verlusten? */
-import { ANTWORTEN, type Antwort } from "../anteilstausch/format.ts";
+import type { Antwort } from "../anteilstausch/format.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 
 export const WECHSEL_FORMAT = "steuern-beteiligungswechsel/1";
-export const WECHSEL_ANTWORTEN = ANTWORTEN;
 
 /** Jede Frage muss mit true oder false beantwortet sein. true bricht ab. */
 export const WECHSEL_AUSSCHLUESSE = {
@@ -57,14 +56,14 @@ export interface Verlustangaben {
   fortfuehrung: Fortfuehrung | null;
 }
 
-/** Bedingungen für den Antrag nach § 8d KStG. „gut“ ist die Antwort, mit der die Bedingung erfüllt ist. */
+/** Bedingungen für den Antrag nach § 8d KStG. „text“ nennt die erfüllte Bedingung, nicht die Frage. „gut“ ist die Antwort, mit der die Bedingung erfüllt ist. */
 export const FORTFUEHRUNG = {
-  nurDieserBetrieb: { gut: "ja", text: "Die GmbH hatte in dieser Zeit nur diesen einen Betrieb, mit denselben Produkten, Kunden und Fachleuten", stelle: "Abs. 1 Satz 1 und 3" },
-  pausiert: { gut: "nein", text: "Der Betrieb wurde eingestellt, stillgelegt oder verpachtet, auch nur für eine Zeit", stelle: "Abs. 2 Satz 1 und Satz 2 Nr. 1" },
-  andererZweck: { gut: "nein", text: "Der Betrieb hat die Branche gewechselt oder einen zweiten Betrieb dazugenommen", stelle: "Abs. 2 Satz 2 Nr. 2 und 3" },
-  mitunternehmer: { gut: "nein", text: "Die GmbH war oder wird an einer Personengesellschaft beteiligt oder hat einen Gewinnabführungsvertrag als Mutter", stelle: "Abs. 1 Satz 2 Nr. 2, Abs. 2 Satz 2 Nr. 4 und 5" },
-  unterWert: { gut: "nein", text: "Die GmbH hat bei einer Umwandlung oder Einbringung etwas unter seinem vollen Wert übernommen", stelle: "Abs. 2 Satz 2 Nr. 6" },
-  verlusteVorPause: { gut: "nein", text: "Ein Teil der Verluste stammt aus der Zeit vor einer früheren Pause oder aus einem anderen Betrieb, den es nicht mehr gibt", stelle: "Abs. 1 Satz 2 Nr. 1" },
+  nurDieserBetrieb: { gut: "ja", text: "Die GmbH hatte nur diesen einen Betrieb, mit denselben Produkten, Kunden und Fachleuten", stelle: "Abs. 1 Satz 1 und 3" },
+  pausiert: { gut: "nein", text: "Der Betrieb lief ohne Pause und wurde nicht eingestellt oder verpachtet", stelle: "Abs. 2 Satz 1 und Satz 2 Nr. 1" },
+  andererZweck: { gut: "nein", text: "Die Branche blieb gleich, und es kam kein zweiter Betrieb dazu", stelle: "Abs. 2 Satz 2 Nr. 2 und 3" },
+  mitunternehmer: { gut: "nein", text: "Die GmbH ist an keiner Personengesellschaft beteiligt und hat als Mutter keinen Gewinnabführungsvertrag", stelle: "Abs. 1 Satz 2 Nr. 2, Abs. 2 Satz 2 Nr. 4 und 5" },
+  unterWert: { gut: "nein", text: "Die GmbH hat bei Umwandlungen und Einbringungen nichts unter seinem vollen Wert übernommen", stelle: "Abs. 2 Satz 2 Nr. 6" },
+  verlusteVorPause: { gut: "nein", text: "Alle Verluste stammen aus diesem Betrieb und aus der Zeit nach seiner letzten Pause", stelle: "Abs. 1 Satz 2 Nr. 1" },
 } as const satisfies Record<string, { gut: Antwort; text: string; stelle: string }>;
 export type Fortfuehrung = Record<keyof typeof FORTFUEHRUNG, Antwort>;
 

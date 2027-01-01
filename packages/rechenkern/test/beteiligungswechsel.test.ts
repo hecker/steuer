@@ -81,6 +81,23 @@ test("Fünf Jahre enden am Wochenende oder Feiertag: dazwischen nicht eindeutig"
   assert.equal(kauf("2021-04-03", "2026-04-08"), "unschaedlich");
 });
 
+test("Fünf Jahre enden an einem Feiertag, den nur manche Länder haben", () => {
+  const kauf = (erster: string, zweiter: string) => rechne([verkauf(erster, "A", "C", "30000,00"), verkauf(zweiter, "A", "C", "30000,00")]).schritte[1]?.urteil;
+  // Allerheiligen: 01.11.2027 ist ein Montag
+  assert.equal(kauf("2022-11-01", "2027-11-01"), "schaedlich");
+  bricht(() => kauf("2022-11-01", "2027-11-02"), /manchen Bundesländern/);
+  assert.equal(kauf("2022-11-01", "2027-11-03"), "unschaedlich");
+  // 31.10.2027 ist ein Sonntag und Reformationstag, danach kommt Allerheiligen
+  bricht(() => kauf("2022-10-31", "2027-11-02"), /manchen Bundesländern/);
+});
+
+test("Erst offen, dann schädlich im selben Jahr: Hinweis bei der Rechnung", () => {
+  const b = rechne([verkauf("2027-02-01", "A", "C", "30000,00"), verkauf("2027-03-01", "A", "D", "25000,00"), verkauf("2027-04-01", "B", "C", "25000,00")], { weitereAbsprachen: "unklar", verluste: verluste(["100,00", "0,00"]) });
+  assert.deepEqual([urteile(b).map(([u]) => u), b.verlust?.am], [["unschaedlich", "offen", "schaedlich"], "2027-04-01"]);
+  assert.equal(b.hinweise.filter((h) => h.startsWith("Schon der Wechsel am 01.03.2027 kann schädlich sein")).length, 1);
+  assert.ok(!b.hinweise.some((h) => h.startsWith("Auch der Wechsel")));
+});
+
 test("Kreise zählen zusammen, unklare Absprachen bleiben offen", () => {
   const schritte = [verkauf("2027-02-01", "A", "C", "30000,00"), verkauf("2027-03-01", "A", "D", "25000,00")];
   assert.deepEqual(urteile(rechne(schritte)), [["unschaedlich", 3000], ["unschaedlich", 2500]]);

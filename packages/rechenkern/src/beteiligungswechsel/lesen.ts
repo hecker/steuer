@@ -1,10 +1,10 @@
-import type { Antwort } from "../anteilstausch/format.ts";
+import { ANTWORTEN, type Antwort } from "../anteilstausch/format.ts";
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
-import { type Beteiligungsdatei, FORTFUEHRUNG, type Fortfuehrung, type Inhaber, type Steuerpaar, type Verlustangaben, WECHSEL_ANTWORTEN, WECHSEL_AUSSCHLUESSE, WECHSEL_FORMAT, type Wechselschritt } from "./format.ts";
+import { type Beteiligungsdatei, FORTFUEHRUNG, type Fortfuehrung, type Inhaber, type Steuerpaar, type Verlustangaben, WECHSEL_AUSSCHLUESSE, WECHSEL_FORMAT, type Wechselschritt } from "./format.ts";
 
 const inhaber = (l: HoldingLeser): Inhaber => ({ name: l.text("name"), nennbetrag: l.groesserNull("nennbetrag") });
 
@@ -44,7 +44,7 @@ function leseVerluste(l: HoldingLeser): Verlustangaben {
       return r;
     }),
     fortfuehrung: oderNull("fortfuehrung", "Willst du den Antrag nach § 8d KStG nicht prüfen, null eintragen.", (a) =>
-      Object.fromEntries(Object.keys(FORTFUEHRUNG).map((frage) => [frage, a.auswahl<Antwort>(frage, WECHSEL_ANTWORTEN)])) as Fortfuehrung),
+      Object.fromEntries(Object.keys(FORTFUEHRUNG).map((frage) => [frage, a.auswahl<Antwort>(frage, ANTWORTEN)])) as Fortfuehrung),
   };
   l.unbekannteFelder();
   return v;
@@ -100,7 +100,7 @@ export function leseBeteiligungen(inhalt: string): Beteiligungsdatei {
   const roh = l.roh("kreise");
   const kreise = Array.isArray(roh) && roh.every((k) => Array.isArray(k) && k.every((n) => typeof n === "string")) ? (roh as string[][]).map((k) => k.map((n) => n.trim())) : null;
   if (!kreise) l.melde("„kreise“ muss eine Liste von Namenslisten sein, z. B. [[\"Anna\", \"Ben\"]]. Gibt es keine, [] eintragen.");
-  const weitereAbsprachen = l.auswahl("weitereAbsprachen", WECHSEL_ANTWORTEN);
+  const weitereAbsprachen = l.auswahl("weitereAbsprachen", ANTWORTEN);
   if (weitereAbsprachen === "ja") l.melde("„weitereAbsprachen“ ist \"ja\". Trag diese Personen bei „kreise“ ein und antworte dann mit \"nein\".");
   if (!l.hat("verluste")) l.melde("„verluste“ fehlt. Hat die GmbH keine Verluste oder willst du nur die Anteile sehen, null eintragen.");
   const verluste = l.roh("verluste") === null || !l.hat("verluste") ? null : leseVerluste(l.abschnitt("verluste"));

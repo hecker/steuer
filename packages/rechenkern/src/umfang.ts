@@ -154,7 +154,7 @@ export const umfang = (): readonly Umfang[] => [
     titel: "Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist",
     fuerWen: "Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal",
     jahre: unterstuetzteJahre("firmenverkauf"),
-    nichtUnterstuetzt: VERKAUF_NICHT_UNTERSTUETZT,
+    nichtUnterstuetzt: VERKAUF_NICHT_UNTERSTUETZT.alle,
     ausschluesse: [...Object.values(VERKAUF_AUSSCHLUESSE), ...Object.values(VERKAUF_AUSSCHLUESSE_PRIVAT), ...Object.values(VERKAUF_AUSSCHLUESSE_HOLDING)],
   },
   {

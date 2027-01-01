@@ -1,6 +1,6 @@
 /** Anteile nach jedem Schritt und der Verlust nach § 8c und § 8d KStG */
 import { jahrestag } from "../anteilstausch/sperrfrist.ts";
-import { type Tag, jahrVon, naechsterWerktag, plusTage, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, keinWerktag, landesfeiertage, plusTage, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
@@ -88,6 +88,13 @@ export interface Beteiligungswechsel {
   nichtUnterstuetzt: readonly string[];
 }
 
+/** Letzter Tag, falls sich ein Fristende verschiebt. Auch Feiertage einzelner Länder zählen, weil das Land nicht bekannt ist. */
+function spaetestesEnde(t: Tag): Tag {
+  let ende = t;
+  while (keinWerktag(ende) !== null || landesfeiertage(jahrVon(ende)).has(ende)) ende = plusTage(ende, 1);
+  return ende;
+}
+
 /** Zuwachs oder Abgabe einer Person in einem Schritt */
 interface Bewegung { nr: number; art: Wechselschritt["art"]; am: Tag; wer: string; netto: Bruch }
 
@@ -136,12 +143,12 @@ function pruefe(b: Beteiligungsdatei, heute: Tag, grenze: number, jahre: number)
 
     // Der Jahrestag zählt noch mit, die Frist endet erst mit seinem Ablauf.
     const imFenster = (am: Tag): boolean => jahrestag(am, jahre) >= s.am;
-    const vielleichtImFenster = (am: Tag): boolean => naechsterWerktag(jahrestag(am, jahre)) >= s.am;
+    const vielleichtImFenster = (am: Tag): boolean => spaetestesEnde(jahrestag(am, jahre)) >= s.am;
     const zaehle = (kreis: readonly string[], abNr: number) => {
       const seit = bewegungen.filter((x) => x.nr >= abNr);
       const { hoch, niedrig } = erworben(kreis, seit.filter((x) => imFenster(x.am)));
       if (!ueber(hoch, grenze) && ueber(erworben(kreis, seit.filter((x) => vielleichtImFenster(x.am))).hoch, grenze)) {
-        throw new SteuernFehler(`Schritt am ${tagAlsText(s.am)}: Die fünf Jahre seit einem früheren Erwerb enden an einem Wochenende oder Feiertag. Ob sich das Ende auf den nächsten Werktag verschiebt (§ 108 Abs. 3 AO), ist hier nicht eindeutig. Ein paar Tage später ist das Ergebnis sicher.`);
+        throw new SteuernFehler(`Schritt am ${tagAlsText(s.am)}: Die fünf Jahre seit einem früheren Erwerb enden an einem Wochenende oder Feiertag, vielleicht nur in manchen Bundesländern. Ob sich das Ende auf den nächsten Werktag verschiebt (§ 108 Abs. 3 AO), ist hier nicht eindeutig. Ein paar Tage später ist das Ergebnis sicher.`);
       }
       return { kreis: [...kreis], hoch, niedrig };
     };
@@ -189,7 +196,7 @@ function pruefeFortfuehrung(f: Fortfuehrung, gruendung: Tag, jahr: number, jahre
     const { gut, text, stelle } = FORTFUEHRUNG[frage];
     // Rn. 46 und 50 des BMF-Schreibens vom 18.03.2021: Nur diese Verluste fallen weg, der Antrag bleibt für den Rest möglich.
     const schlecht = frage === "verlusteVorPause" ? "nur-teil" as const : "nicht-erfuellt" as const;
-    return { text: `${text}. Deine Antwort: ${f[frage]}`, stelle, stand: f[frage] === "unklar" ? "offen" as const : f[frage] === gut ? "erfuellt" as const : schlecht };
+    return { text, stelle, stand: f[frage] === "unklar" ? "offen" as const : f[frage] === gut ? "erfuellt" as const : schlecht };
   });
   return {
     ergebnis: punkte.some((p) => p.stand === "nicht-erfuellt") ? "nicht-moeglich" : punkte.some((p) => p.stand === "offen") ? "offen" : punkte.some((p) => p.stand === "nur-teil") ? "nur-teil" : "moeglich",
@@ -250,7 +257,9 @@ export function berechneBeteiligungswechsel(inhalt: string, heute: Tag): Beteili
   const verlust = b.verluste ? pruefeVerlust(b.verluste, schritte, b.gruendung) : null;
   const schaedliche = schritte.filter((s) => s.urteil === "schaedlich");
   const frueher = b.verluste ? schaedliche.filter((s) => jahrVon(s.am) <= (b.verluste?.endeJahr ?? 0)) : [];
-  const spaeter = verlust ? schritte.filter((s) => (s.urteil === "schaedlich" || s.urteil === "offen") && s.am >= verlust.am).slice(1) : b.verluste ? schritte.filter((s) => (s.urteil === "schaedlich" || s.urteil === "offen") && jahrVon(s.am) > (b.verluste?.endeJahr ?? 0) + 1) : [];
+  const gerechnet = verlust ? schritte.findIndex((s) => s.am === verlust.am && s.urteil === verlust.urteil) : -1;
+  const vorherOffen = b.verluste ? schritte.filter((s, nr) => s.urteil === "offen" && (nr < gerechnet || jahrVon(s.am) <= (b.verluste?.endeJahr ?? 0))) : [];
+  const spaeter = verlust ? schritte.filter((s, nr) => (s.urteil === "schaedlich" || s.urteil === "offen") && nr > gerechnet) : b.verluste ? schritte.filter((s) => (s.urteil === "schaedlich" || s.urteil === "offen") && jahrVon(s.am) > (b.verluste?.endeJahr ?? 0) + 1) : [];
   const kapital = summe(b.anfang.gesellschafter.map((g) => g.nennbetrag));
   const erhoehung = b.schritte.some((s) => s.art === "kapitalerhoehung");
   return {
@@ -262,6 +271,7 @@ export function berechneBeteiligungswechsel(inhalt: string, heute: Tag): Beteili
       ...(erhoehung ? ["Eine Kapitalerhöhung wirkt erst mit der Eintragung im Handelsregister. Ist sie geplant, kann sich der Tag noch verschieben (BMF-Schreiben vom 28.11.2017, Rn. 14)."] : []),
       ...(b.kreise.length > 0 || b.weitereAbsprachen !== "nein" || schritte.some((s) => s.erwerber.length > 1) ? [] : ["Du hast angegeben, dass keine Erwerber zusammengehören. Stimmen sie sich ab, z. B. um die GmbH gemeinsam zu führen, zählen ihre Anteile zusammen. Eine Absprache nur über den Preis reicht dafür nicht (Rn. 28)."]),
       ...frueher.map((s) => `Schon der Wechsel am ${tagAlsText(s.am)} war schädlich. Prüf im Bescheid, ob der Verlustvortrag danach gekürzt wurde. Hier steht er so, wie du ihn angegeben hast.`),
+      ...vorherOffen.map((s) => `Schon der Wechsel am ${tagAlsText(s.am)} kann schädlich sein, wenn die Erwerber zusammengehören. Dann fallen Verluste schon an diesem Tag weg, und die Rechnung hier stimmt nicht.`),
       ...spaeter.map((s) => `Auch der Wechsel am ${tagAlsText(s.am)} kann Verluste kosten. Er ist hier nicht gerechnet. Nimm dafür eine neue Datei mit den Verlusten von Ende ${jahrVon(s.am) - 1}.`),
       ...(b.verluste ? [] : schaedliche.length > 0 ? ["Mit einem Eintrag bei „verluste“ rechnet das Programm aus, was wegfällt."] : []),
       ...(verlust ? [

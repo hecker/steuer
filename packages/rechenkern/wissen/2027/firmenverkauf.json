@@ -12,7 +12,7 @@
     "kstg8b": {"titel": "§ 8b KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__8b.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2 und Abs. 3 Satz 1 bis 3. Der Satz von 5 % steht im Wissen zur Körperschaftsteuer."},
     "ksth8b": {"titel": "KStH 2026, H 8b", "url": "https://ksth.bundesfinanzministerium.de/ksth/2026/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-8b/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Amtliches Körperschaftsteuer-Handbuch."},
     "gewstg7": {"titel": "§ 7 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__7.html", "geprueft": "2027-01-01", "hinweis": "Der Gewerbeertrag geht vom Gewinn nach dem Körperschaftsteuergesetz aus. Die 5 % zählen deshalb auch hier."},
-    "umwstg22": {"titel": "§ 22 UmwStG", "url": "https://www.gesetze-im-internet.de/umwstg_2006/__22.html", "geprueft": "2027-01-01", "hinweis": "Sperrfrist nach einem Anteilstausch. Die Rechnung dazu kommt aus dem Wissen zum Anteilstausch."}
+    "umwstg22": {"titel": "§ 22 UmwStG", "url": "https://www.gesetze-im-internet.de/umwstg_2006/__22.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2: Sperrfrist nach einem Anteilstausch. Die Rechnung dazu kommt aus dem Wissen zum Anteilstausch. Abs. 1: Hat die Holding selbst einen Betrieb eingebracht, versteuert sie den Einbringungsgewinn I. Das bricht ab."}
   },
   "werte": {
     "mindestanteil": {"wert": 1, "einheit": "Prozent", "text": "Privater Verkauf: Ab diesem Anteil, irgendwann in den letzten fünf Jahren, gilt § 17 EStG", "quelle": "estg17", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},

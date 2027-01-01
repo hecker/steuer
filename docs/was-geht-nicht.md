@@ -356,13 +356,13 @@
 
 - Verkauf mit Verlust aus dem Privatvermögen
 - Privater Verkauf, wenn du in den letzten fünf Jahren immer unter 1 % hattest. Dann gilt die Steuer auf Kapitalerträge
+- Steuerermäßigungen und Kinderfreibeträge, die sich durch das höhere Einkommen ändern
+- Steuer des Gründers nach seinem eigenen Steuersatz, wenn die Sperrfrist verletzt ist
 - Verkauf des Betriebs selbst statt der Anteile (Asset Deal) und Verkauf einer Einzelfirma oder Personengesellschaft
 - AG, börsennotierte Aktien und Genossenschaften
 - Kirchensteuer, Zinsen und Vorauszahlungen
-- Steuerermäßigungen und Kinderfreibeträge, die sich durch das höhere Einkommen ändern
 - Grunderwerbsteuer, wenn der GmbH Grundstücke gehören
 - Prüfen, ob der Preis stimmt, und alles, was im Kaufvertrag steht
-- Steuer des Gründers nach seinem eigenen Steuersatz, wenn die Sperrfrist verletzt ist
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
@@ -383,6 +383,7 @@
 - Die Anteile kamen aus einer Einbringung oder Umwandlung, z. B. Anteile an einer Holding, in die eine GmbH eingebracht wurde. Dafür gilt § 22 UmwStG, siehe den Befehl „anteilstausch“.
 - Die Anteile kamen verbilligt vom Arbeitgeber, oder der Gewinn kann Arbeitslohn sein.
 - Für das Jahr gibt es Besonderheiten bei der Steuer: Elterngeld, Arbeitslosengeld oder ähnliche Zahlungen, ausländische Einkünfte, eine Abfindung mit ermäßigtem Steuersatz oder einen Verlust aus einem anderen Jahr.
+- Die Holding hat Anteile an der GmbH bekommen, weil sie einen Betrieb oder einen Teil davon dort eingebracht oder ausgegliedert hat, oder die Anteile kommen aus einer Abspaltung oder anderen Umwandlung. Dann kann ein viel größerer Teil des Gewinns zu versteuern sein als 5 % (§ 22 Abs. 1, § 15 Abs. 2 UmwStG).
 - Die Holding ist eine Bank oder ein Finanzinstitut, oder einer Bank gehört mehr als die Hälfte der Holding und die Anteile waren von Anfang an zum schnellen Verkauf gedacht (§ 8b Abs. 7 KStG).
 - Die Holding hat die Anteile früher mit Wirkung für die Steuer abgeschrieben (§ 8b Abs. 2 Satz 4 KStG).
 - Zwischen Holding und GmbH oder zwischen Holding und ihrer Mutter gibt es einen Gewinnabführungsvertrag.

@@ -40,7 +40,8 @@ test("Beteiligungswechsel: Text, JSON und falsche Aufrufe", () => {
   assert.equal(status, 0, stderr);
   assert.match(stdout, /Seit 01\.07\.2022 erworben: Nordlicht Kapital GmbH \(erfunden\), zusammen 60,00 %/);
   assert.match(stdout, /FÄLLT ZUSAMMEN WEG +400\.000,00 € +365\.000,00 €/);
-  assert.match(stdout, /Deine Antwort: nein \(§ 8d/);
+  assert.match(stdout, /- erfüllt: Der Betrieb lief ohne Pause/);
+  assert.doesNotMatch(stdout, /erfüllt: Der Betrieb wurde eingestellt/);
   assert.equal(JSON.parse(cli("beteiligungswechsel", WECHSEL, "--json").stdout).schritte.length, 3);
   assert.equal(cli("beteiligungswechsel", WECHSEL, ...TAUSCH).status, 2);
   assert.match(cli("beteiligungswechsel", PRIVAT).stderr, /„format“ muss/);

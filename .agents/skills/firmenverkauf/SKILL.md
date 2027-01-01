@@ -41,7 +41,7 @@ Lies `docs/verkaufsdatei.md`. Unterlagen: Entwurf oder Kaufvertrag, Gesellschaft
 - **Holding:** Hebesatz, Ergebnis des Jahres ohne den Verkauf, Verluste laut Bescheid, Buchwert der Anteile.
 - **Holding, immer fragen: Woher hat sie die Anteile?** Wurden sie eingebracht, läuft vielleicht eine Sperrfrist. Dann ist die Anteilstauschdatei nötig. Fehlt sie, zuerst `.agents/skills/anteilstausch/SKILL.md`.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/firmenverkauf/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Oft übersehen: ein Wettbewerbsverbot mit eigener Zahlung, ein Darlehen, das der Käufer ablöst, ein zweiter Verkauf im selben Jahr.
+Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/firmenverkauf/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Oft übersehen: eine Holding, die früher selbst einen Betrieb hatte und ihn in die GmbH ausgegliedert hat, ein Wettbewerbsverbot mit eigener Zahlung, ein Darlehen, das der Käufer ablöst, ein zweiter Verkauf im selben Jahr.
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 

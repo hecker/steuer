@@ -159,6 +159,21 @@ test("Sperrfrist: Unklares bricht ab", () => {
   assert.equal(gesperrt("2027-03-03", tausch({ schritte: [{ art: "verkauf-gesellschaft", am: "2027-03-03", nennbetrag: "17500,00" }, { art: "verkauf-gesellschaft", am: "2029-01-01", nennbetrag: "3500,00" }] })).sperrfrist?.abgelaufeneJahre, 1);
 });
 
+test("Holding: Anteile aus der Einbringung des eigenen Betriebs brechen ab (§ 22 Abs. 1 UmwStG)", () => {
+  bricht(() => berechneFirmenverkauf(holdingDatei({}, {}, { ausBetriebseinbringung: true }), null, HEUTE), /einen Betrieb.*eingebracht oder ausgegliedert.*§ 22 Abs\. 1/);
+  bricht(() => berechneFirmenverkauf(holdingDatei({}, {}, { ausBetriebseinbringung: undefined }), null, HEUTE), /ausBetriebseinbringung/);
+});
+
+test("Negatives Einkommen bricht mit Grund ab, null geht", () => {
+  bricht(() => privat({}, { zuVersteuern: "-0,01" }), /negativ.*Trag auch nicht "0,00" ein/);
+  assert.equal(privat({}, { zuVersteuern: "0,00" }).jahr, 2026);
+});
+
+test("Nicht unterstützt: nur, was zum Verkäufer passt", () => {
+  assert.ok(!holding().nichtUnterstuetzt.some((t) => /Privatvermögen|Kinderfreibeträge/.test(t)));
+  assert.ok(!privat().nichtUnterstuetzt.some((t) => t.includes("Gründers")));
+});
+
 test("Jeder Ausschluss bricht ab, jede Frage ist Pflicht", () => {
   for (const frage of Object.keys({ ...VERKAUF_AUSSCHLUESSE, ...VERKAUF_AUSSCHLUESSE_PRIVAT })) bricht(() => berechneFirmenverkauf(privatDatei({}, {}, { [frage]: true }), null, HEUTE), /Nicht unterstützt/);
   for (const frage of Object.keys({ ...VERKAUF_AUSSCHLUESSE, ...VERKAUF_AUSSCHLUESSE_HOLDING })) bricht(() => berechneFirmenverkauf(holdingDatei({}, {}, { [frage]: true }), null, HEUTE), /Nicht unterstützt/);
