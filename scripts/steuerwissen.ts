@@ -233,6 +233,8 @@ ${auftrag(wurzel)}
 - [Gewerbesteuerdatei](${REPO}/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens
 - [Schenkungsdatei](${REPO}/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
+- [Prüfungsdatei](${REPO}/docs/pruefungsdatei.md): Format der Eingabedatei für Nachfragen des Finanzamts, Außenprüfung, Berichtigung, Aufbewahrung und Verfahrensdokumentation
+- [Steuerordner](${REPO}/docs/steuerordner.md): Belege prüfen, abgegebene Stände festhalten, Buchungen für eine Außenprüfung exportieren
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
 

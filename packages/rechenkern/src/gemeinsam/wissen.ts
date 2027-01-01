@@ -40,6 +40,7 @@ import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { 
 import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
+import pruefung2027 from "../../wissen/2027/pruefung.json" with { type: "json" };
 import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "json" };
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
@@ -137,6 +138,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
+  pruefung2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
@@ -177,6 +179,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer",
   auskunft: "Verbindliche Auskunft",
+  pruefung: "Nachfragen und Prüfungen",
   offenlegung: "Offenlegung",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",

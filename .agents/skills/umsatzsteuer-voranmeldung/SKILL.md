@@ -111,6 +111,7 @@ Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 6. Der Mensch prüft alles und entscheidet selbst über das **Versenden**.
 7. Danach die Bestätigung im Postfach von „Mein ELSTER“ in den Datenordner speichern.
 8. Zahlung bis zur Frist überweisen, falls kein Lastschriftmandat besteht.
+9. Den abgegebenen Stand festhalten: `.agents/skills/nachfragen-finanzamt/SKILL.md`, Schritt 5.
 
 Sieht die Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.
 

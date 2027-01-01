@@ -9,6 +9,7 @@ import {
   berechneAuskunft, berechneGewerbesteuererklaerung, berechneSchenkung, leseGewerbesteuerangaben,
   alsRtf, bereiteOffenlegungVor,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
+  EXPORTTEILE, type Exportteil, PRUEFUNG_VORLAGEN, type Pruefungsvorlage, bereitePruefungVor, exportiere,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
@@ -27,9 +28,12 @@ import { antragText, auskunftText } from "./ausgabe-auskunft.ts";
 import { anzeigeText, schenkungText } from "./ausgabe-schenkung.ts";
 import { RTF_HINWEIS, offenlegungsmappeText, protokollAusgabe } from "./ausgabe-offenlegung.ts";
 import { verspaetungText, vorlageText } from "./ausgabe-verspaetung.ts";
+import { pruefungText, pruefungsvorlageText } from "./ausgabe-pruefung.ts";
+import { STAND_HINWEIS, ordnerText } from "./ausgabe-steuerordner.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
 import { anlageVText } from "./ausgabe-vermietung.ts";
 import { PDF_GRENZEN, istPdf, rechnungsdatenAusPdf } from "./pdf.ts";
+import { halteFest, pruefeOrdner } from "./steuerordner.ts";
 import { xmlAlsText } from "./xmltext.ts";
 import { kontoText } from "./konto/ausgabe.ts";
 import { gleicheDateienAb } from "./konto/dateien.ts";
@@ -60,6 +64,10 @@ const HILFE = `Aufruf:
   pnpm steuern schenkung <datei> [--json | --schreiben]
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
+  pnpm steuern pruefung <datei> [--json | --vorlage <name>]
+  pnpm steuern ordner  <datei> [--stand <stand> ...] [--json]
+  pnpm steuern festhalten <datei> --fuer "Umsatzsteuer 2026-Q3" --am 2026-10-08
+  pnpm steuern export  <datei> [--teil buchungen | stammdaten | felder]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
   pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
@@ -93,6 +101,11 @@ schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel und F
 verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei Schätzung und Ordnungsgeld.
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
 auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
+pruefung: Aufbewahrung, Nachfrage des Finanzamts, Außenprüfung, Fehler in alten Erklärungen und Verfahrensdokumentation.
+  --vorlage: ${Object.keys(PRUEFUNG_VORLAGEN).join(", ")}. Es wird nichts versendet.
+ordner: prüft Belege, doppelte Buchungen und Rechnungsnummern rund um eine Datei und was sich seit der Abgabe geändert hat.
+festhalten: schreibt den abgegebenen Stand mit Prüfsummen. Speichern mit > stand-2026-Q3.json.
+export: Buchungen als CSV für eine Außenprüfung. Speichern mit > buchungen.csv. Es wird nichts versendet.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
@@ -105,7 +118,8 @@ das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
 das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md,
-das der Datei für verpasste Fristen in docs/verspaetungsdatei.md.
+das der Datei für verpasste Fristen in docs/verspaetungsdatei.md,
+das der Prüfungsdatei in docs/pruefungsdatei.md. Ordner, Stände und Export beschreibt docs/steuerordner.md.
 `;
 
 const stand = ermittleStand();
@@ -136,7 +150,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, vorlage: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
+      options: { zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -225,8 +239,8 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet", "pruefung", "ordner", "festhalten", "export", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -242,8 +256,9 @@ function starte(args: string[]): string {
   if (values.json && values.xml) throw new Aufruffehler("Bitte nur --json oder nur --xml angeben.");
   if (!["anteilstausch", "schenkung", "auskunft"].includes(befehl ?? "") && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“, „schenkung“ und „auskunft“.");
   if (values.json && values.schreiben) throw new Aufruffehler("Bitte nur --json oder nur --schreiben angeben. Bei --json steht die Vorlage unter „schreiben“.");
-  if (befehl !== "verspaetet" && values.vorlage !== undefined) throw new Aufruffehler("--vorlage gibt es nur bei „verspaetet“.");
-  if (values.vorlage !== undefined && !Object.hasOwn(VORLAGEN, values.vorlage)) throw new Aufruffehler(`--vorlage kennt nur: ${Object.keys(VORLAGEN).join(", ")}.`);
+  const vorlagen: Readonly<Record<string, string>> | null = befehl === "verspaetet" ? VORLAGEN : befehl === "pruefung" ? PRUEFUNG_VORLAGEN : null;
+  if (values.vorlage !== undefined && vorlagen === null) throw new Aufruffehler("--vorlage gibt es nur bei „verspaetet“ und „pruefung“.");
+  if (values.vorlage !== undefined && vorlagen && !Object.hasOwn(vorlagen, values.vorlage)) throw new Aufruffehler(`--vorlage kennt nur: ${Object.keys(vorlagen).join(", ")}.`);
   if (values.json && values.vorlage !== undefined) throw new Aufruffehler("Bitte nur --json oder nur --vorlage angeben. Bei --json stehen alle Vorlagen unter „vorlagen“.");
   if ([values.json, values.saldenliste, values.ebilanz].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --saldenliste oder --ebilanz.");
   if (befehl !== "rechnung" && [values["bild-brutto"], values.rechnungsdatum, values.leistungsdatum].some((w) => w !== undefined)) throw new Aufruffehler("--bild-brutto, --rechnungsdatum und --leistungsdatum gibt es nur bei „rechnung“.");
@@ -255,6 +270,12 @@ function starte(args: string[]): string {
   if (befehl === "offenlegung" && !values.anlage) throw new Aufruffehler("Bitte die Dateien des Abschlusses angeben, z. B. --anlage holding-2026.json. Das Format steht in docs/offenlegungsdatei.md.");
   if (befehl !== "offenlegung" && (values.rtf || values.protokoll)) throw new Aufruffehler("--rtf und --protokoll gibt es nur bei „offenlegung“.");
   if ([values.json, values.rtf, values.protokoll].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --rtf oder --protokoll.");
+  if (befehl !== "ordner" && values.stand) throw new Aufruffehler("--stand gibt es nur bei „ordner“.");
+  if (befehl !== "festhalten" && (values.fuer !== undefined || values.am !== undefined)) throw new Aufruffehler("--fuer und --am gibt es nur bei „festhalten“.");
+  if (befehl === "festhalten" && (!values.fuer?.trim() || values.am === undefined)) throw new Aufruffehler("Bitte angeben, was du wann abgegeben hast, z. B. --fuer \"Umsatzsteuer 2026-Q3\" --am 2026-10-08.");
+  if (befehl !== "export" && values.teil !== undefined) throw new Aufruffehler("--teil gibt es nur bei „export“.");
+  if (values.teil !== undefined && !(EXPORTTEILE as readonly string[]).includes(values.teil)) throw new Aufruffehler(`--teil kennt: ${EXPORTTEILE.join(", ")}.`);
+  if ((befehl === "festhalten" || befehl === "export") && values.json) throw new Aufruffehler(`--json gibt es nicht bei „${befehl}“.`);
   if (befehl !== "konto" && befehl !== "gmbh" && befehl !== "gewerbesteuer" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „gmbh“ und „gewerbesteuer“.");
   if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
   if (befehl === "anlage-v") return anlageV(lies(datei), values);
@@ -303,6 +324,25 @@ function starte(args: string[]): string {
       return alsRtf(ergebnis.dokument);
     }
     return (values.protokoll ? protokollAusgabe(ergebnis) : offenlegungsmappeText(ergebnis)) + FUSS;
+  }
+  if (befehl === "pruefung") {
+    const ergebnis = bereitePruefungVor(lies(datei), heute());
+    if (values.json) return alsJson(ergebnis);
+    return (values.vorlage === undefined ? pruefungText(ergebnis) : pruefungsvorlageText(ergebnis, values.vorlage as Pruefungsvorlage)) + FUSS;
+  }
+  if (befehl === "ordner") {
+    const ergebnis = pruefeOrdner(datei, lies(datei), (values.stand ?? []).map((name) => ({ name, text: lies(name) })));
+    return values.json ? alsJson(ergebnis) : ordnerText(ergebnis) + FUSS;
+  }
+  if (befehl === "festhalten") {
+    const { stand: festgehalten, hinweise } = halteFest(datei, lies(datei), { fuer: values.fuer?.trim() ?? "", am: values.am ?? "", heute: heute(), programm: standText(stand) });
+    process.stderr.write(`${[...STAND_HINWEIS(festgehalten.pruefsumme), ...hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
+    return `${JSON.stringify(festgehalten, null, 2)}\n`;
+  }
+  if (befehl === "export") {
+    const { csv, zeilen, hinweise } = exportiere(lies(datei), (values.teil ?? "buchungen") as Exportteil);
+    process.stderr.write(`${[`${zeilen} Zeilen und eine Kopfzeile.`, ...hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
+    return csv;
   }
   if (befehl === "holding") return holding(lies(datei), values);
   if (befehl === "rechnung") return rechnung(datei, values);

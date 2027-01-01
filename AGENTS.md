@@ -26,6 +26,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Schenkung oder Erbschaft: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
+| Brief, Nachfrage oder Außenprüfung vom Finanzamt, Fehler in alten Erklärungen, Steuerordner prüfen, Aufbewahrung | `.agents/skills/nachfragen-finanzamt/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
 
@@ -94,6 +95,10 @@ pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
+pnpm steuern pruefung beispiel/pruefung-2026.json                 # auch --json, --vorlage antwort
+pnpm steuern ordner beispiel/steuerordner/2026/buchungen-2026.json  # Belege und doppelte Nummern, auch --json, --stand
+pnpm -s steuern festhalten beispiel/steuerordner/2026/buchungen-2026.json --fuer "Umsatzsteuer 2026-Q3" --am 2026-10-08  # abgegebener Stand mit Prüfsummen
+pnpm -s steuern export beispiel/steuerordner/2026/buchungen-2026.json  # CSV für eine Außenprüfung, auch --teil stammdaten, --teil felder
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md
@@ -116,7 +121,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
-| `docs` | Formate der Eingabedateien, Kontoabgleich, MCP-Server, Konzepte |
+| `docs` | Formate der Eingabedateien, Kontoabgleich, Steuerordner, MCP-Server, Konzepte |
 | `docs/steuerwissen`, `docs/was-geht-nicht.md`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
 
 ## Am Code arbeiten

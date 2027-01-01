@@ -28,6 +28,7 @@
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen** | Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr | 2027 |
 
 ## Was geht nicht?
 
@@ -593,6 +594,38 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen**
+
+- Ob das Finanzamt eine Antwort, eine Verschiebung oder eine längere Frist akzeptiert, und was bei einer Prüfung herauskommt
+- Selbstanzeige, Steuerstrafverfahren und die Frage, ob etwas Absicht war
+- Ob deine Aufzeichnungen ordnungsmäßig sind. Eine Bestätigung dafür gibt es auch vom Finanzamt nicht
+- Prüfungen ohne Ankündigung (Umsatzsteuer-, Lohnsteuer- und Kassen-Nachschau) und Prüfungen der Renten- oder Krankenversicherung
+- Kassen, auch der Export daraus, und Daten aus der Lohnabrechnung
+- Aufbewahrung von Lieferscheinen, Zollunterlagen, privaten Unterlagen bei sehr hohen Einkünften (§ 147a AO) und Fristen außerhalb des Steuerrechts, z. B. für Verträge, Gewährleistung oder Personalakten
+- Berichtigung einer Voranmeldung oder Zusammenfassenden Meldung. Dafür gibst du eine berichtigte Meldung ab
+- Erbschaft-, Schenkung-, Grund- und Lohnsteuer, Feststellungserklärungen und Gesellschaften mit mehreren Inhabern wie GbR
+- Ob ein alter Bescheid nach dem Hinweis auf einen Fehler zu deinen Gunsten geändert wird
+- Zuschlag zum Mitwirkungsverzögerungsgeld, Verzögerungsgeld nach § 146 Abs. 2c AO und Zwangsgeld
+- Andere Gründe, aus denen die Frist des Finanzamts später endet, z. B. nachträglich gemeldete Daten oder ein Grundlagenbescheid (§ 171 AO)
+- Förmliche Zustellung und Briefe an eine Steuerberatung
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+- Prüfung des Steuerordners: Ob ein Beleg inhaltlich zur Buchung passt. Verglichen werden nur Dateinamen und Prüfsummen
+- Prüfung des Steuerordners: Lücken in Rechnungsnummern und doppelte Nummern in verschiedenen Jahren
+- Festgehaltene Stände: Wer Datei und Prüfsumme hat, kann beides neu erzeugen. Der Schutz entsteht erst, wenn die Prüfsumme auch woanders liegt
+- Export: nur Buchungsdateien, keine index.xml nach dem Beschreibungsstandard der Prüfsoftware und kein Versand
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Betrieb ist eine Bank, eine Versicherung oder ein Wertpapierinstitut. Für Belege gelten dort andere Fristen (Art. 97 § 19a Abs. 3 EGAO).
+- Es läuft ein Straf- oder Bußgeldverfahren wegen Steuern, oder die Steuerfahndung hat sich gemeldet.
+- Es geht um Kapitalerträge aus Ländern außerhalb von EU und EFTA oder um eine beherrschte Gesellschaft dort. Die Frist des Finanzamts beginnt dann oft später (§ 170 Abs. 6 und 7 AO).
+- Es gibt Geschäfte mit eigenen oder nahestehenden Firmen im Ausland. Für diese Unterlagen gilt eine eigene Frist von 30 Tagen (§ 90 Abs. 4 AO).
+- Die falsche Angabe könnte Absicht oder grob leichtsinnig gewesen sein, oder es fehlten bewusst Einnahmen. Dann geht es um eine Selbstanzeige (§§ 371, 378 AO).
+- Für diese Steuer und dieses Jahr ist eine Außenprüfung angekündigt oder läuft schon.
+- Der Betrieb nutzt eine Registrierkasse, ein Kassenprogramm oder eine offene Ladenkasse. Dafür gelten eigene Regeln (§§ 146, 146a AO).
 
 </details>
 

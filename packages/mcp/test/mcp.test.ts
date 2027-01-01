@@ -86,6 +86,8 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["krypto", { datei: "krypto-2026.json", jahr: "2026" }],
     ["schenkung", { datei: "schenkung-2026.json" }],
     ["auskunft", { datei: "auskunft-2027.json" }],
+    ["pruefung", { datei: "pruefung-2026.json" }],
+    ["ordner", { datei: "steuerordner/2026/buchungen-2026.json" }],
     ["offenlegung", { datei: "offenlegung-gmbh-2026.json", anlage: ["gmbh-2026.json", "gmbh-abschluss-2026.json"] }],
     ["verspaetet", { datei: "verspaetet-2024.json" }],
     ["anlage-v", { datei: "vermietung-2025.json" }],
@@ -119,7 +121,7 @@ test("Außerhalb des Ordners ist nichts lesbar, auch nicht über Links", async (
   }
   for (const datei of pfade) {
     // Alle Wege, auf denen ein Befehl Dateien liest. Jeder Pfad einmal, die wichtigsten auf jedem Weg.
-    const wege = [["pruefen", { datei }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }], ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", datei] }]] as const;
+    const wege = [["pruefen", { datei }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }], ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", datei] }], ["ordner", { datei }], ["ordner", { datei: "atelier-2025.json", stand: [datei] }]] as const;
     for (const [name, werte] of /^\.\.\/|^link|^\.versteckt/.test(datei) || datei === join(basis, "privat.json") ? wege : wege.slice(0, 1)) {
       const { text, isError } = await v.rufe(name, werte);
       assert.ok(isError, `${name} ${datei}`);

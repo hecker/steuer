@@ -1,3 +1,4 @@
+export { type Belegfund, type Belegstand, belegsuche, genannteBelege, istBelegdatei } from "./belege.ts";
 export { NUR_ORDNER, ausFreigabe } from "./freigabe.ts";
 export { type Gelesen, type Inhalt, Lesefehler, MAX_BYTES, dateistand, durchsuche, enthaelt, liesBytes, liesText, oeffneOrdner } from "./ordner.ts";
 export { eingabepfad } from "./pfad.ts";

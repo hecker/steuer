@@ -1,6 +1,6 @@
 export { SteuernFehler } from "./gemeinsam/fehler.ts";
 export { type Cent, alsEingabe, alsText, leseBetrag } from "./gemeinsam/geld.ts";
-export { type Tag, tagAlsText, tageZwischen } from "./gemeinsam/datum.ts";
+export { istTag, type Tag, tagAlsText, tageZwischen } from "./gemeinsam/datum.ts";
 export { type Formularzeile, type Quelle, type Wert, type Wissensdatei, unterstuetzteJahre, wissensdateien } from "./gemeinsam/wissen.ts";
 export * from "./buchungen/format.ts";
 export { type Gelesen, leseBuchhaltung } from "./buchungen/lesen.ts";
@@ -91,3 +91,10 @@ export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
 export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
+export * from "./pruefung/format.ts";
+export { type Anfragefrist, type Aufbewahrung, type Berichtigungsergebnis, type Pruefungsfristen } from "./pruefung/fristen.ts";
+export { PRUEFUNG_VORLAGEN, type Pruefungsvorlage, type Vorlagentext } from "./pruefung/vorlagen.ts";
+export { type Pruefungsergebnis, bereitePruefungVor } from "./pruefung/pruefung.ts";
+export { type Buchungspruefung, pruefeBuchungen } from "./steuerordner/buchungen.ts";
+export { type Aenderung, vergleicheStaende } from "./steuerordner/vergleich.ts";
+export { type Export, EXPORTTEILE, type Exportteil, exportiere } from "./steuerordner/export.ts";

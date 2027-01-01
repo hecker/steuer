@@ -21,6 +21,7 @@ import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offenlegung/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
+import { AUSSENPRUEFUNG_AUSSCHLUESSE, BERICHTIGUNG_AUSSCHLUESSE, PRUEFUNG_AUSSCHLUESSE, PRUEFUNG_NICHT_UNTERSTUETZT, VERFAHREN_AUSSCHLUESSE } from "./pruefung/format.ts";
 import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_NICHT_UNTERSTUETZT } from "./schenkung/format.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
@@ -210,6 +211,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("auskunft"),
     nichtUnterstuetzt: [...AUSKUNFT_PRUEFT_NICHT, ...AUSKUNFT_NICHT_UNTERSTUETZT],
     ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    titel: "Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen",
+    fuerWen: "Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr",
+    jahre: unterstuetzteJahre("pruefung"),
+    nichtUnterstuetzt: PRUEFUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: [PRUEFUNG_AUSSCHLUESSE, AUSSENPRUEFUNG_AUSSCHLUESSE, BERICHTIGUNG_AUSSCHLUESSE, VERFAHREN_AUSSCHLUESSE].flatMap((a) => Object.values(a)),
   },
 ];
 

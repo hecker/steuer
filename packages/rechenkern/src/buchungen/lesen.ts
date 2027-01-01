@@ -531,7 +531,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
   switch (art) {
     case "einnahme": {
       const umsatz = leseUmsatz(l);
-      return { ...basis, art, ...umsatz, ...leseVorschrift(l, umsatz.steuerfall), zahlungAlsKleinunternehmer: l.hat("zahlungAlsKleinunternehmer") ? l.jaNein("zahlungAlsKleinunternehmer", false) : null, ...leseBeleg(l, EINNAHME_FAELLE[umsatz.steuerfall]) };
+      return { ...basis, art, rechnungsnummer: l.textOderNull("rechnungsnummer"), ...umsatz, ...leseVorschrift(l, umsatz.steuerfall), zahlungAlsKleinunternehmer: l.hat("zahlungAlsKleinunternehmer") ? l.jaNein("zahlungAlsKleinunternehmer", false) : null, ...leseBeleg(l, EINNAHME_FAELLE[umsatz.steuerfall]) };
     }
     case "ausgabe": {
       const kategorie = l.auswahl("kategorie", KATEGORIEN);

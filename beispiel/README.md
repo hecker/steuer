@@ -23,6 +23,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
+| `pruefung-2026.json` | Fotostudio mit Nachfrage, Außenprüfung, einer vergessenen Einnahme, alten Unterlagen und Verfahrensdokumentation. Mehrere Fälle in einer Datei, damit jeder Teil zu sehen ist |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -226,6 +227,14 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
 - Gebühr: 40 € bis 500 €, dann 3 × 21 €, 8 × 22,50 € und 2 × 30,50 €, zusammen **344 €**. Der letzte Schritt zählt auch angefangen
 - Entscheidung: sechs Monate ab 01.02.2027 sind der 01.08.2027, ein Sonntag, also bis Montag, 02.08.2027
+
+**Nachfragen und Prüfung 2026:**
+
+- Nachfrage: 07.12.2026 + 4 Tage = 11.12.2026, ein Freitag. Vier Wochen später: **08.01.2027**
+- Prüfungsanordnung: 02.03.2026 + 4 Tage = 06.03.2026. Ein Monat später ist der 06.04.2026, Ostermontag, also Einspruch bis **07.04.2026**. Bis zum Beginn am 13.04.2026 sind es 25 + 13 = 38 Tage
+- Mitwirkungsverlangen: 14.09.2026 + 4 Tage = 18.09.2026. Ein Monat später ist der 18.10.2026, ein Sonntag, also bis 19.10.2026. Erfüllt am 03.11.2026: 12 + 3 = 15 Tage × 75 € = **1.125 €**
+- Berichtigung: abgegeben 2024, also bis Ende 2024 + 4 = 31.12.2028, ein Sonntag. Danach kommt Neujahr, also bis Dienstag, **02.01.2029**
+- Aufbewahrung: Belege 2018 + 8 = Ende 2026. EÜR, erstellt 2025, + 10 = Ende 2035. E-Mails 2020 + 6 = Ende 2026. Kamera: 2026 + 8 = Ende 2034, aber das Finanzamt kann 2033 bis 2033 + 3 + 4 = Ende 2040 ändern, also weg ab **01.01.2041**
 
 **Offenlegung GmbH 2026:** Der Abschluss kommt aus `gmbh-2026.json` und `gmbh-abschluss-2026.json`. Kleinstgesellschaft, also nur Buchstaben.
 

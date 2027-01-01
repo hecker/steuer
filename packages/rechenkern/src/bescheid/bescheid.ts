@@ -66,12 +66,12 @@ export function werktag(rechnerisch: Tag): Bescheidfrist {
 export const verschoben = (f: Bescheidfrist): string => (f.verschobenWegen === null ? "" : ` Das ist ein ${f.verschobenWegen === "Samstag" || f.verschobenWegen === "Sonntag" ? f.verschobenWegen : `Feiertag (${f.verschobenWegen})`}, also gilt der nächste Werktag: ${tagAlsText(f.ende)} (§ 108 Abs. 3 AO).`);
 
 /** § 122 Abs. 2 und § 122a Abs. 4 AO. Auch dieser Tag verschiebt sich auf einen Werktag (Anwendungserlass zu § 108 AO). */
-export function bekanntgabe({ zugangsweg: z, bescheiddatum }: Pick<Bescheidangaben, "zugangsweg" | "bescheiddatum">, w: Wissen): { frist: Bescheidfrist; weg: string } {
+export function bekanntgabe({ zugangsweg: z, bescheiddatum }: Pick<Bescheidangaben, "zugangsweg" | "bescheiddatum">, w: Wissen, datum = "Datum des Bescheids"): { frist: Bescheidfrist; weg: string } {
   if (z.weg !== "elektronisch") {
     const ab = z.aufgabeZurPost ?? bescheiddatum;
     const inland = z.weg === "post-inland";
     const frist = werktag(inland ? plusTage(ab, w.wert("tageNachPost")) : plusMonate(ab, w.wert("monateNachPostAusland")));
-    const woher = z.aufgabeZurPost === null ? "Datum des Bescheids" : "Aufgabe zur Post";
+    const woher = z.aufgabeZurPost === null ? datum : "Aufgabe zur Post";
     return { frist, weg: `${woher} ${tagAlsText(ab)}, ${inland ? `plus ${w.wert("tageNachPost")} Tage` : `plus ${w.wert("monateNachPostAusland")} Monat ins Ausland`}: ${tagAlsText(frist.rechnerisch)} (§ 122 Abs. 2 AO).` };
   }
   const [ab, tage, was] = "benachrichtigt" in z
