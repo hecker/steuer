@@ -298,6 +298,15 @@ test("Einkommensteuer: Paar, eine Person ist gewerblich im Minus, ihr Messbetrag
   const kosten = [{ text: "Kurs", art: "fortbildung", betrag: "9000,00", datum: "2025-05-05" }];
   const b = est([esPerson("Ada", MIT), bert], text(angaben("gewerblich", [person("Ada", 1, 10, { eigeneKosten: kosten }), person("Ben", 9, 10)], g)), buecher("80000,00"), laden("Laden Bert", "80000,00"));
   assert.equal(b.ermaessigungGewerbesteuerCent, 400000);
+  // Umgekehrt: eigener Laden 10.000 mit Messbetrag 100, Verlust aus der GbR. Es zählt die Summe aus beidem.
+  const mitVerlust = (gewinn: string) => est([esPerson("Ada", { ...MIT, betrieb: "Laden Ada" }, { gewerbesteuer: { messbetrag: "100,00", zuZahlen: "410,00" } }), bert],
+    text(angaben("gewerblich", [person("Ada", 1, 2), person("Ben", 1, 2)], g)), buecher(gewinn), laden("Laden Ada", "10000,00"), laden("Laden Bert", "80000,00"));
+  // 10.000 - 20.000 = -10.000. 80.000 - 10.000 - 72 = 69.928, je Person 34.964: z = 1,7521, 5.757,1… × 2. Nur Bert: 4.000
+  const c = mitVerlust("-40000,00");
+  assert.deepEqual([c.tariflicheSteuerCent, c.ermaessigungGewerbesteuerCent, c.einkommensteuerCent], [1151400, 400000, 751400]);
+  // 10.000 - 10.000 = 0 zählt auch nicht, 10.000 - 5.000 schon: 4.000 + 4 × 100
+  assert.equal(mitVerlust("-20000,00").ermaessigungGewerbesteuerCent, 400000);
+  assert.equal(mitVerlust("-10000,00").ermaessigungGewerbesteuerCent, 440000);
 });
 
 test("Einkommensteuer: Beispiel mit GbR und gemeinsamer Wohnung", () => {
