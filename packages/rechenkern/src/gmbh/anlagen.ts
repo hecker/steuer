@@ -14,7 +14,8 @@ export interface Anlagenspiegel {
   buchwertEndeCent: Cent;
 }
 
-const ANLAGEN = ["1010", "1020", "1030"];
+const ANZAHLUNGEN = ["1015", "1030"];
+const ANLAGEN = ["1010", "1020", ...ANZAHLUNGEN];
 const ABSCHREIBUNG = ["6100", "6105"];
 const GWG = "6110";
 /** Verlust und Forderung aus dem Verkauf: die Gegenkonten eines Abgangs */
@@ -37,7 +38,7 @@ export function anlagenspiegel(j: Journal, vorjahr: ReadonlyMap<string, Cent>, k
       else zugang -= s.betragCent;
     }
   }
-  const anfang = kosten.anfangCent + (vorjahr.get("1030") ?? 0);
+  const anfang = kosten.anfangCent + summe(ANZAHLUNGEN.map((konto) => vorjahr.get(konto) ?? 0));
   const spiegel = {
     anschaffungskostenAnfangCent: anfang,
     zugangCent: zugang,

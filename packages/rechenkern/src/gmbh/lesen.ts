@@ -5,7 +5,7 @@ import { jahrVon, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import { HoldingLeser, leseGesellschaftsangaben } from "../holding/lesen.ts";
+import { HoldingLeser, leseGesellschaftsangaben, leseNebenleistung } from "../holding/lesen.ts";
 import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
 
@@ -90,7 +90,12 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
       else if (r.jahresende < rest) l.melde(`Von „vorjahr“ bleiben ${alsText(rest)} übrig, „jahresende“ ist niedriger. Trag den Unterschied unter „verbraucht“ oder „aufgeloest“ ein.`);
       return r;
     }),
-    darlehen: kopf.liste("darlehen", (l) => ({ name: l.text("name"), art: l.auswahl("art", GMBH_DARLEHEN), vorjahr: l.positiv("vorjahr"), jahresende: l.positiv("jahresende") })),
+    darlehen: kopf.liste("darlehen", (l) => {
+      const art = l.auswahl("art", GMBH_DARLEHEN);
+      const zinsen = art === "gesellschafter" && l.hat("zinsen") ? l.positiv("zinsen") : null;
+      return { name: l.text("name"), art, vorjahr: l.positiv("vorjahr"), jahresende: l.positiv("jahresende"), zinsen, ueber25Prozent: zinsen !== null && zinsen > 0 && l.antwort("ueber25Prozent") };
+    }),
+    nebenleistungen: kopf.hat("nebenleistungen") ? kopf.liste("nebenleistungen", (l) => ({ buchung: l.text("buchung"), ...leseNebenleistung(l) })) : [],
     steuern: kopf.liste("steuern", (l) => {
       const s = { steuer: l.auswahl("steuer", GMBH_STEUERN), fuerJahr: l.ganzeZahl("fuerJahr", jahr - 10, jahr), betrag: l.betrag("betrag"), datum: l.tag("datum") };
       if (jahrVon(s.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. Hier stehen nur Zahlungen aus ${jahr}.`);
@@ -105,8 +110,12 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
   if (vorjahr.steuernErledigt === null && (steuersalden || angaben.steuern.some((s) => s.fuerJahr < jahr))) {
     fehler.push("vorjahr: „steuernErledigt“ fehlt. true: Alle Bescheide für frühere Jahre sind da und bezahlt oder erstattet. false: Etwas ist noch offen.");
   }
-  const ids = angaben.abgrenzungen.map((a) => a.buchung);
-  if (new Set(ids).size !== ids.length) fehler.push("abgrenzungen: Eine Buchung steht mehrfach in der Liste.");
+  for (const liste of ["abgrenzungen", "nebenleistungen"] as const) {
+    const ids = angaben[liste].map((a) => a.buchung);
+    if (new Set(ids).size !== ids.length) fehler.push(`${liste}: Eine Buchung steht mehrfach in der Liste.`);
+  }
+  const abgegrenzt = new Set(angaben.abgrenzungen.map((a) => a.buchung));
+  for (const n of angaben.nebenleistungen) if (n.steuer !== "keine" && abgegrenzt.has(n.buchung)) fehler.push(`„${n.buchung}“ steht in „abgrenzungen“ und „nebenleistungen“. Das wird nicht unterstützt.`);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return angaben;
 }

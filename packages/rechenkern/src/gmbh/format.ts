@@ -1,6 +1,7 @@
 import type { Kategorie } from "../buchungen/format.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Nebenleistung } from "../gemeinsam/nebenleistungen.ts";
 import type { Gesellschaftsangaben } from "../holding/format.ts";
 
 export const GMBH_FORMAT = "steuern-abschluss/1";
@@ -61,6 +62,10 @@ export interface GmbhDarlehen {
   art: (typeof GMBH_DARLEHEN)[number];
   vorjahr: Cent;
   jahresende: Cent;
+  /** Nur bei „gesellschafter“: Zinsen dieses Jahres, schon in den Buchungen enthalten. null: nicht angegeben */
+  zinsen: Cent | null;
+  /** Hält dieser Gesellschafter mehr als 25 %, allein oder als nahestehende Person? Die E-Bilanz trennt danach. */
+  ueber25Prozent: boolean;
 }
 
 export const GMBH_STEUERN = ["koerperschaftsteuer", "solidaritaetszuschlag", "gewerbesteuer"] as const;
@@ -107,6 +112,8 @@ export interface Abschlussangaben {
   abgrenzungen: readonly { buchung: string; von: Tag; bis: Tag }[];
   rueckstellungen: readonly Rueckstellung[];
   darlehen: readonly GmbhDarlehen[];
+  /** Zinsen und Zuschläge zu Steuern, je Ausgabe der Buchungsdatei */
+  nebenleistungen: readonly (Nebenleistung & { buchung: string })[];
   steuern: readonly GmbhSteuerzahlung[];
   ebilanz: Gesellschaftsangaben | null;
 }

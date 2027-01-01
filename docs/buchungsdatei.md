@@ -222,7 +222,7 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | `schuldzinsenAnlage`, `schuldzinsenUebrige` | Zinsen für gekaufte Anlagegüter; andere Zinsen |
 | `geschenke` | bis 50 € je Person und Jahr. Braucht `empfaenger`. |
 | `bewirtung` | Geschäftsessen. Voller Betrag, das Programm teilt 70/30. |
-| `nichtAbziehbar` | z. B. Gewerbesteuer. Wird angegeben, mindert den Gewinn aber nicht. |
+| `nichtAbziehbar` | z. B. Gewerbesteuer oder Bußgelder. Wird angegeben, mindert den Gewinn aber nicht. Bei GmbH und UG steht die Gewerbesteuer nicht hier, sondern in der [Abschlussdatei](abschlussdatei.md). |
 | `uebrige` | alles andere |
 
 `gemischteNutzung` teilt laufende Kosten, die betrieblich und privat sind. Siehe [unten](#betrieblich-und-privat-gemischtenutzung).

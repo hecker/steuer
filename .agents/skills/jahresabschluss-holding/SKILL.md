@@ -51,8 +51,10 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen. Ausnahme: Der M
 - **Verkauf:** Wie viele Anteile von wie vielen? Preis ganz bezahlt? Kosten? Wurden die Anteile vom Gesellschafter in die Holding eingebracht? Bei Ja frag nach Sperrfrist und jährlichem Nachweis, dafür gibt es `.agents/skills/anteilstausch/SKILL.md`.
 - **Wert:** Geht es einer Beteiligung dauerhaft schlecht? Womit lässt sich das belegen? Sind Darlehen gefährdet?
 - **Anzeichen für weniger Wert:** Frag bei jeder Beteiligung danach, z. B. hohe Verluste, Geldnot, eine Finanzierungsrunde zu niedrigerem Preis.
+- **Eigenes Stammkapital:** Wie hoch ist es laut Gesellschaftsvertrag, und ist es voll eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
 - **Offene Einlage:** Ist die Stammeinlage jeder Beteiligung voll eingezahlt? Wenn nein: Wie viel fehlt, und wie viel davon hat die Gesellschaft schon angefordert?
 - **Darlehen mit dem Gesellschafter:** Vorher schriftlich vereinbart? Woran lässt sich sehen, dass der Zins marktüblich ist?
+- **Zinsen, Zuschläge und Bußgelder:** Hat das Finanzamt etwas davon verlangt? Zu welcher Steuer gehört es laut Bescheid? Das entscheidet, ob es die Steuer mindert (`nebenleistung`, siehe `docs/holdingdatei.md`). Geh dafür alle Zahlungen an Finanzamt, Gemeinde und Behörden im Kontoauszug durch: Das Programm erkennt sie nur am Text und nicht immer.
 - **Zinsen:** Welche Zählweise steht im Vertrag (`30/360`, `act/365`, `act/360`)?
 
 **Zweck, zwei getrennte Fragen:**
