@@ -1,3 +1,4 @@
+import { AUSKUNFT_VORHER } from "../auskunft/format.ts";
 import { type Tag, jahrVon, landesfeiertage, monatsende, naechsterWerktag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -183,6 +184,8 @@ export function berechneSchenkung(inhalt: string, heute: Tag): Schenkungsergebni
   if (a.noetig && steuerCent === 0) hinweise.push("Auch ohne Steuer gehört der Erwerb angezeigt: Das Finanzamt zählt ihn zehn Jahre lang mit.");
   hinweise.push("Zu zahlen ist erst nach dem Bescheid. Eine Steuererklärung gibst du nur ab, wenn das Finanzamt sie verlangt. Es muss dir dafür mindestens einen Monat Zeit geben (§ 31 Abs. 1 ErbStG).");
   if (jahrVon(d.am) >= 2027) hinweise.push("Ein Verfahren zur Erbschaftsteuer liegt beim Bundesverfassungsgericht. Gerechnet ist mit dem Gesetz, Stand 01.01.2027. Prüf vor größeren Schritten, ob es sich geändert hat.");
+
+  if (d.art === "schenkung" && d.am > heute) hinweise.push(`Ist vor der Schenkung eine Rechtsfrage offen? ${AUSKUNFT_VORHER}`);
 
   const jahre = wissen.wert("zusammenrechnungJahre");
   return {

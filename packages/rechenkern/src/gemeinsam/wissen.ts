@@ -31,6 +31,7 @@ import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" }
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
+import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
@@ -134,6 +135,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
+  // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
+  { ...auskunft2027, jahr: 2026 }, auskunft2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
@@ -173,6 +176,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer",
+  auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",

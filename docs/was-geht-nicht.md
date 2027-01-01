@@ -27,6 +27,7 @@
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
+| **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -565,6 +566,33 @@
 - Es läuft ein Strafverfahren oder eine Steuerfahndung, oder Einnahmen wurden bewusst verschwiegen.
 - Es läuft ein Insolvenzverfahren, oder es ist beantragt.
 - Die Gesellschaft ist am Kapitalmarkt notiert, oder es geht um einen Konzernabschluss.
+
+</details>
+
+**Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag**
+
+- Ob das Finanzamt eine Auskunft gibt und wie sie ausfällt. Einen Anspruch auf eine bestimmte Antwort gibt es nicht
+- Ob deine Rechtsansicht stimmt, ob Sachverhalt und Fragen genau genug sind und ob sich der Antrag lohnt
+- Die Steuerbeträge für den Gegenstandswert. Du rechnest sie vorher aus oder lässt sie rechnen
+- Welches Finanzamt zuständig ist. Eine Auskunft vom falschen Amt bindet nicht
+- Eine Steuer steigt und eine andere sinkt. Beispiel „Freiberufler oder Gewerbe?“: Bei Gewerbe kommt Gewerbesteuer dazu, dafür sinkt die Einkommensteuer (§ 35 EStG). Wie das für die Gebühr gegenzurechnen ist, ist nicht amtlich geklärt. Das Programm bricht ab
+- Einmalige und jährliche Steuern in einem Antrag, z. B. einmal Grunderwerbsteuer und jedes Jahr Einkommensteuer, und Fälle, die sich nur in manchen Jahren auswirken
+- Lohnsteuer, auch als Arbeitgeber. Dafür gibt es die kostenlose Anrufungsauskunft beim Betriebsstättenfinanzamt (§ 42e EStG)
+- Anträge, die vor 2026 eingegangen sind
+- Zusage nach einer Betriebsprüfung (§ 204 AO), Auskünfte des Zolls und der Gemeinde
+- Einspruch gegen die Auskunft, die Ablehnung oder die Gebühr
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Schritt ist im Wesentlichen schon passiert, lässt sich nicht mehr anders machen oder muss passieren, bevor das Finanzamt entschieden hat.
+- Es ist noch nicht ernsthaft geplant, oder das Finanzamt soll mehrere Varianten vergleichen.
+- Es geht vor allem darum, einen Steuervorteil zu erzielen, z. B. mit einem Steuersparmodell. Dass du Steuern sparst, reicht dafür nicht.
+- Es geht um die Steuer einer anderen Person oder Firma, die es schon gibt.
+- Für denselben Fall ist schon bei einem anderen Finanzamt oder beim Bundeszentralamt für Steuern eine Auskunft beantragt.
+- Der Schritt soll durch eine Firma passieren, die es noch nicht gibt.
+- Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
+- Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
+- Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
 
 </details>
 
