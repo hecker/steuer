@@ -232,9 +232,9 @@ test("Briefe: Beträge, Begründung und Platzhalter", () => {
   assert.match(finanzamt?.text ?? "", /Messbetrag für Zwecke der Vorauszahlungen 2027 auf 822,00 € fest/);
   assert.match(finanzamt?.text ?? "", /Steuernummer \[deine Steuernummer\]/);
   assert.match(gemeinde?.text ?? "", /Gewerbesteuer 2027: bisher 7\.600,00 € im Jahr, künftig 3\.288,00 € im Jahr, also 822,00 € je Termin/);
-  const ohne = werkstatt((d) => { d["grund"] = null; d["steuernummer"] = "000/000/00000"; }).briefe[0]?.text ?? "";
+  const ohne = werkstatt((d) => { d["grund"] = null; d["steuernummer"] = "123/456/78901"; }).briefe[0]?.text ?? "";
   assert.match(ohne, /Begründung: \[Warum/);
-  assert.match(ohne, /Steuernummer 000\/000\/00000/);
+  assert.match(ohne, /Steuernummer 123\/456\/78901/);
   // Nur die Gewerbesteuer ist zu hoch: Der Brief ans Finanzamt bittet nur um den Messbetrag.
   const nurGewerbe = werkstatt((d) => { d["einkommensteuer"].festgesetzt = raten("901,00", "901,00"); }).briefe;
   assert.match(nurGewerbe[0]?.text ?? "", /ich bitte darum, den Gewerbesteuer-Messbetrag .* auf 822,00 € festzusetzen/);
