@@ -55,7 +55,9 @@ export function leseAdoption(l: HoldingLeser, d: Pick<Schenkungsdatei, "am" | "v
     const direkt = l.antwort("mitAdoptierendem");
     if (!direkt && (v === "kind" || v === "stiefelternteil")) l.melde("Der Ehepartner des Adoptierenden wird mit einem adoptierten Erwachsenen nicht verschwägert (§ 1770 Abs. 1 BGB). Ob der Erwachsene für die Steuer trotzdem Stiefkind ist, ist für uns nicht amtlich belegt. Mit „sonstige“ rechnet das Programm eine Obergrenze.");
     else if (!direkt || !ZUM_ADOPTIERENDEN[a.wer].includes(v)) l.melde("Die Adoption eines Erwachsenen wirkt nur zwischen dem Adoptierenden, dem Adoptierten und dessen Kindern und Enkeln, nicht für andere Verwandte und Ehepartner (§ 1770 Abs. 1 BGB). Über die neue Familie gilt hier „sonstige“. Seid ihr auch über die bisherige Familie verwandt, trag „familie“ „bisherige“ und dieses Verhältnis ein.");
-    else if (a.wer === "dazwischen" && v !== "eltern-grosseltern") pruefeStiefkind(l, v, "Ein Stiefkind des adoptierten Erwachsenen wird mit dem Adoptierenden nicht verschwägert (§ 1770 Abs. 1 BGB).");
+    else if (a.wer !== "dazwischen") {
+      if (l.hat("nurStiefkind") && l.antwort("nurStiefkind")) l.melde("„nurStiefkind“ passt nicht: Zwischen dem Adoptierenden und dem Adoptierten besteht das Verhältnis durch die Adoption selbst. Trag false ein oder lass das Feld weg.");
+    } else pruefeStiefkind(l, v, "Ein Stiefkind des adoptierten Erwachsenen wird mit dem Adoptierenden nicht verschwägert (§ 1770 Abs. 1 BGB).");
   }
   for (const feld of ["mitAdoptierendem", "nurStiefkind"]) if (l.hat(feld)) l.roh(feld);
   l.unbekannteFelder();

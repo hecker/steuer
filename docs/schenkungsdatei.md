@@ -56,7 +56,7 @@ Das Programm prüft, ob `verhaeltnis` trotz oder wegen einer Adoption gilt. Pass
 | `am` | Tag, an dem der Beschluss dem Adoptierenden zugestellt wurde. Ab 1977 |
 | `deutschesGericht` | `false` bei einem Gericht oder einer Behörde im Ausland oder in der DDR. Das bricht ab |
 | `aufgehoben`, `weitereAdoption` | `true` bricht ab |
-| `nurStiefkind` | `true`, wenn das Verhältnis nur über ein Stiefkind besteht. Das bricht ab. Nötig bei `kind`, `enkel`, `enkel-elternteil-verstorben`, `urenkel` und `nichte-neffe` über die bisherige Familie, außer bei `"erwachsen"`, und bei `"erwachsen"` mit `"neue"` und `"dazwischen"` |
+| `nurStiefkind` | `true`, wenn das Verhältnis nur über ein Stiefkind besteht. Das bricht ab, wo die Adoption eine solche Verbindung löst oder nicht herstellt. Weiter gerechnet wird bei der Adoption eines Kindes über die neue Familie, bei der eines Erwachsenen über die bisherige und bei `sonstige`. Nötig ist das Feld bei `kind`, `enkel`, `enkel-elternteil-verstorben`, `urenkel` und `nichte-neffe` über die bisherige Familie, außer bei `"erwachsen"`, und bei `"erwachsen"` mit `"neue"` und `"dazwischen"` |
 | `mitAdoptierendem` | nur bei `"erwachsen"` und `"neue"`: `true`, wenn `von` oder `an` selbst adoptiert hat |
 
 | Fall | Was gilt |

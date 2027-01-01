@@ -40,6 +40,11 @@ test("Nur über ein Stiefkind: Abbruch, wo die Adoption die Verbindung löst ode
     bricht(datei(v, { ...neu, nurStiefkind: undefined }), /„nurStiefkind“ fehlt/);
   }
   rechne(datei("eltern-grosseltern", { ...neu, nurStiefkind: undefined }));
+  bricht(datei("eltern-grosseltern", { ...neu, nurStiefkind: true }), /Stiefkind des adoptierten Erwachsenen/);
+  for (const [v, wer] of [["kind", "empfaenger"], ["eltern-grosseltern", "geber"]] as const) {
+    bricht(datei(v, { ...neu, wer, nurStiefkind: true }), /„nurStiefkind“ passt nicht/);
+    rechne(datei(v, { ...neu, wer, nurStiefkind: undefined }));
+  }
   // Obergrenze: 500.000 − 20.000 = 480.000, 30 % = 144.000
   assert.equal(rechne(datei("sonstige", { nurStiefkind: true })).steuerCent, 14_400_000);
 });
