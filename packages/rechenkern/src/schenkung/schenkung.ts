@@ -189,7 +189,7 @@ function rechneNachsteuer(d: Schenkungsdatei, heute: Tag, folge: Verstossfolge, 
   return {
     ...rest, neueSteuerCent: hoechste.steuerCent, nachsteuerCent,
     mindestensCent: mindestens === nachsteuerCent ? null : mindestens,
-    offen: mindestens === nachsteuerCent ? [] : rest.offen,
+    offeneRechtsfragen: mindestens === nachsteuerCent ? [] : rest.offeneRechtsfragen,
     rechnung: [...rest.rechnung, ...hoechste.rechnung.slice((hoechste.firmenanteil?.rechnung.length ?? 0) + d.immobilien.length).map((b) => ({ ...b, titel: `Nach dem Verstoß: ${b.titel}` })), { titel: "Nachsteuer", schritte: [
       { text: "Steuer nach dem Verstoß", betragCent: hoechste.steuerCent },
       { text: "Steuer bisher", betragCent: -bisher.steuerCent },

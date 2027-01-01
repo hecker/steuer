@@ -32,7 +32,7 @@ function nachsteuerText(n: Nachsteuer): string[] {
     "", `Voraussichtliche Nachsteuer: ${betrag}`,
     ...n.gruende.map((g) => `- ${g}`),
     ...liste("Schriftlich beim Finanzamt anzeigen:", n.anzeigen.map((a) => `bis ${tagAlsText(a.bis)}: ${a.was}`)),
-    ...liste("Warum zwei Beträge? Das ist rechtlich offen. Unten steht die höhere Nachsteuer:", n.offen),
+    ...liste("Warum zwei Beträge? Das ist rechtlich offen. Unten steht die höhere Nachsteuer:", n.offeneRechtsfragen),
     ...n.rechnung.flatMap((r) => ["", ...tabelle([r.titel, ""], r.schritte.map((z) => [z.text, alsText(z.betragCent)]), [1])]),
     ...liste("Zur Nachsteuer:", n.hinweise),
   ];

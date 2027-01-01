@@ -320,7 +320,7 @@ function gewinnhinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, nichtZug
     // Zeilen und Rundung der Anlage V gelten in der Anlage FE-V-Objekt nicht.
     ...(g.art === "betrieb" ? [...g.hinweise, ...g.euer.hinweise] : g.anlageV.hinweise.filter((h) => !h.includes("der Anlage V") && !h.includes("In die Anlage V"))),
     ...(g.art === "vermietung" && g.anlageV.kuerzungCent !== 0 ? [`Die Miete ist so niedrig, dass ${alsText(g.anlageV.kuerzungCent)} der Kosten nicht zählen. In welche Zeile der Anlage FE-V-Objekt die Kürzung gehört, ist offen.`] : []),
-    ...(eigene ? ["Eigene Kosten für die Gemeinschaft zählen nur in dieser Erklärung, nicht später in der eigenen Steuererklärung. Hat die Gemeinschaft das Geld erstattet, ist es eine Ausgabe der Gemeinschaft und gehört nicht hierher."] : []),
+    ...(eigene ? ["Eigene Kosten für die Gemeinschaft zählen nur in der Feststellungserklärung, nicht später in der eigenen Steuererklärung. Hat die Gemeinschaft das Geld erstattet, ist es eine Ausgabe der Gemeinschaft und gehört nicht hierher."] : []),
     ...(e.beteiligte.some((b) => b.homeofficeTage > 0) ? [`Die Tagespauschale ist auf ${alsText(ladeWissen("euer", a.jahr).wert("homeofficeMax"))} im Jahr begrenzt, für alle Tätigkeiten einer Person zusammen. Hat jemand sie auch an anderer Stelle abgezogen, darf die Summe nicht darüber liegen.`] : []),
   ];
 }
@@ -328,8 +328,8 @@ function gewinnhinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, nichtZug
 /** Ohne festen Wert fehlt etwas in der Erklärung. Ergibt die Schätzung 0, ist nichts einzutragen. */
 function gewerbesteuerOffen(e: Kern, a: Feststellungsangaben): string[] {
   return [
-    ...(a.gewerbesteuer?.art === "offen" ? ["Messbetrag und Gewerbesteuer sind offen und fehlen in den Eintragungen. Sobald die Bescheide da sind, tragt die Werte ein und rechnet neu. Vorher geht auch die Einkommensteuer der Beteiligten nicht."] : []),
-    ...(e.gewerbesteuer?.geschaetzt && e.gewerbesteuer.messbetragCent > 0 ? ["Messbetrag und Gewerbesteuer sind geschätzt, ohne Hinzurechnungen und Kürzungen. Sobald die Bescheide da sind, tragt deren Werte ein und rechnet neu. Gebt die Schätzung nicht ab."] : []),
+    ...(a.gewerbesteuer?.art === "offen" ? ["Messbetrag und Gewerbesteuer sind offen und fehlen in den Eintragungen. Wartet nicht auf die Bescheide, wenn die Frist vorher abläuft: Tragt „messbetrag“ und „zuZahlen“ aus der Gewerbesteuererklärung der GbR ein und rechnet neu. Kommen die Bescheide vor der Abgabe, nehmt deren Werte. Vorher geht auch die Einkommensteuer der Beteiligten nicht."] : []),
+    ...(e.gewerbesteuer?.geschaetzt && e.gewerbesteuer.messbetragCent > 0 ? ["Messbetrag und Gewerbesteuer sind geschätzt, ohne Hinzurechnungen und Kürzungen. Wartet nicht auf die Bescheide, wenn die Frist vorher abläuft: Tragt „messbetrag“ und „zuZahlen“ aus der Gewerbesteuererklärung der GbR ein und rechnet neu. Kommen die Bescheide vor der Abgabe, nehmt deren Werte. Gebt die Schätzung nicht ab."] : []),
   ];
 }
 

@@ -734,7 +734,7 @@ function nachsteuer(n: Nachsteuer): Html {
   return html`${abschnitt("Voraussichtliche Nachsteuer", html`<p class="gross">${n.mindestensCent !== null && html`${geld(n.mindestensCent, "schenkung.nachsteuer.mindestensCent")} bis `}${geld(n.nachsteuerCent, "schenkung.nachsteuer.nachsteuerCent")}</p>
 <p>Die ganze Steuer nach dem Verstoß ist ${geld(n.neueSteuerCent, "schenkung.nachsteuer.neueSteuerCent")}.</p>
 <div data-fremd>${punkte(n.gruende)}</div>
-${n.offen.length > 0 && html`<h3>Warum zwei Beträge?</h3><p>Das ist rechtlich offen. Im Rechenweg steht die höhere Nachsteuer.</p><div data-fremd>${punkte(n.offen)}</div>`}
+${n.offeneRechtsfragen.length > 0 && html`<h3>Warum zwei Beträge?</h3><p>Das ist rechtlich offen. Im Rechenweg steht die höhere Nachsteuer.</p><div data-fremd>${punkte(n.offeneRechtsfragen)}</div>`}
 <h3>Schriftlich beim Finanzamt anzeigen</h3><ul class="punkte">${n.anzeigen.map((a) => html`<li>bis ${datum(a.bis)}: <span data-fremd>${a.was}</span></li>`)}</ul>
 <h3>Zur Nachsteuer</h3><div data-fremd>${punkte(n.hinweise)}</div>`)}
 ${abschnitt("Rechenweg der Nachsteuer", html`${n.rechnung.map((t, i) => html`<table><caption><span data-fremd>${t.titel}</span></caption><tbody>${t.schritte.map((z, j) => html`<tr><th scope="row"><span data-fremd>${z.text}</span></th><td class="zahl">${geld(z.betragCent, `schenkung.nachsteuer.rechnung.${i}.${j}`)}</td></tr>`)}</tbody></table>`)}`)}`;

@@ -46,6 +46,8 @@ interface Quellabschluss {
   /** nur Holding. `schuldetCent`: Darlehen und offene Zinsen dieser Person */
   gesellschafter: (Holdinggesellschafter & { schuldetCent: Cent })[] | null;
   offeneEinlagenCent: Cent;
+  /** Was im Abschluss selbst offen ist. Hinterlegt wird erst der fertige. */
+  offen: readonly string[];
   darlehen: boolean;
   /** nur Holding: Sätze zur Bewertung des Depots */
   depotbewertung: readonly string[];
@@ -71,7 +73,7 @@ export interface Einreichung {
   protokoll: string | null;
   schritte: string[];
   hinweise: string[];
-  offen: string[];
+  offeneRechtsfragen: string[];
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -101,7 +103,7 @@ function ausHolding(inhalt: string): Quellabschluss {
     saldenliste: a.saldenliste, konten: [...kontenplan(h).values()], vorjahr: h.vorjahr.salden, offenlegung: a.offenlegung, arbeitnehmer: 0, stammkapitalCent: stammkapital(a.saldenliste),
     forderungenGesellschafter: { jahr: a.bilanz.davonForderungenGegenGesellschafterCent, vorjahr: vorher([...darlehen("an-gesellschafter"), "1310"]) },
     schuldenGesellschafter: { jahr: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: vorher([...darlehen("vom-gesellschafter"), "2310"]) },
-    gesellschafter: h.gesellschaft.gesellschafter.map((g) => ({ ...g, schuldetCent: schuldet(g.name) })), offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)),
+    gesellschafter: h.gesellschaft.gesellschafter.map((g) => ({ ...g, schuldetCent: schuldet(g.name) })), offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)), offen: a.offen,
     darlehen: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0, depotbewertung: h.depot ? depotbewertung(h.depot) : [],
   };
 }
@@ -117,7 +119,7 @@ function ausGmbh(buchungen: string, angaben: string): Quellabschluss {
     saldenliste: g.saldenliste, konten: [...GMBH_KONTEN.values()], vorjahr: a.vorjahr.salden, offenlegung: g.offenlegung, arbeitnehmer: a.arbeitnehmer, stammkapitalCent: stammkapital(g.saldenliste),
     forderungenGesellschafter: { jahr: 0, vorjahr: 0 },
     schuldenGesellschafter: { jahr: g.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: a.vorjahr.salden.get("2300") ?? 0 },
-    gesellschafter: null, offeneEinlagenCent: 0, darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0), depotbewertung: [],
+    gesellschafter: null, offeneEinlagenCent: 0, offen: [], darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0), depotbewertung: [],
   };
 }
 
@@ -399,6 +401,7 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
     frist: berechneFrist(d, q, heute),
     feststellungBis,
     fehltNoch: [
+      ...q.offen,
       ...(d.festgestelltAm === null ? ["Der Abschluss ist noch nicht festgestellt. Vorher eingereicht, hält er die Frist nicht ein (§ 325 Abs. 1 HGB)."] : []),
       ...(d.unterzeichnetAm === null ? ["Der Abschluss ist noch nicht unterschrieben (§ 245 HGB)."] : []),
     ],
@@ -415,7 +418,7 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
     protokoll: verwendung ? protokollText(d, zahlen, verwendung) : null,
     schritte: d.uebermitteltAm === null ? baueSchritte(d, mitAnhang) : ["Leg den PDF-Beleg in deinen Steuerordner, wenn er noch fehlt. Du findest ihn auf der Plattform unter „Meine Daten“ bei den Aufträgen, sobald der Abschluss eingestellt ist."],
     hinweise: sammleHinweise(d, q, mitAnhang, feststellungBis, heute),
-    offen: Object.values(w.datei.werte).filter((x) => x.status === "offen").map((x) => `${x.text}.`),
+    offeneRechtsfragen: Object.values(w.datei.werte).filter((x) => x.status === "offen").map((x) => `${x.text}.`),
     quellen: Object.values(w.datei.quellen),
     nichtUnterstuetzt: OFFENLEGUNG_NICHT_UNTERSTUETZT,
   };

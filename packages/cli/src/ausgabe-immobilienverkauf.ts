@@ -54,7 +54,7 @@ export function immobilienverkaufText(e: Immobilienverkaufsergebnis): string {
     ...zusammen(e),
     ...(e.formular.length === 0 ? [] : ["", ...tabelle([`Anlage SO ${e.jahr}`, "Kennzahl", "Objekt", "", "Euro"], e.formular.map((f) => [`Zeile ${f.zeile}`, f.kennzahl, f.objekt, f.text, alsText(f.wertCent)]), [4]),
       "Dazu in den Zeilen 34 bis 37: Lage, Tage der Verträge und wer wann wie viel m² genutzt hat."]),
-    ...liste("Offen:", e.offen),
+    ...liste("Offen:", e.offeneRechtsfragen),
     ...liste("Hinweise:", e.hinweise),
     ...liste("Quellen:", e.quellen.map((q) => `${q.titel}: ${q.url}`)),
     ...nichtUnterstuetzt(e.nichtUnterstuetzt),

@@ -77,7 +77,9 @@ test("Umbuchung: kein Verkauf, Kaufdatum und Kosten gehen mit", () => {
   const k = rechne([kauf("2026-01-10", "1", "3000,00", { wallet: "X" }), kauf("2025-06-10", "2", "4000,00")].reverse().concat([um("1"), verkauf("2026-06-11", "1", "5000,00", { wallet: "X" })]));
   // Der umgebuchte Bitcoin von 2025 ist in X der älteste und seit dem 11.06.2026 frei.
   assert.deepEqual(k.abgaenge.map((a) => [a.angeschafft, a.anschaffungskostenCent, a.steuerbar]), [["2025-06-10", 200_000, false]]);
-  assert.match(k.offen.join(), /Nur ein Teil von BTC/);
+  // Nur ein Kauf lag in W. Dann ist klar, was mitgeht.
+  assert.deepEqual(k.offen, []);
+  assert.match(rechne([kauf("2025-06-10", "1", "2000,00"), kauf("2026-01-10", "1", "3000,00"), um("1")]).offen.join(), /Nur ein Teil ging in eine andere Wallet/);
   assert.doesNotMatch(rechne([kauf("2025-06-10", "2", "4000,00"), um("2")]).offen.join(), /Nur ein Teil/);
 });
 

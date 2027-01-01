@@ -11,6 +11,7 @@ import {
 import type { Auslandsposten } from "../ausland/anrechnung.ts";
 import { regelFuer } from "../ausland/staaten.ts";
 import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
+import { anlageSoHinweis } from "../krypto/krypto.ts";
 import { type EstEintragung, eintragungen } from "./eintragungen.ts";
 import type { Feststellung } from "../feststellung/feststellung.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
@@ -96,7 +97,7 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" 
   veranlagung: "einzeln" | "zusammen";
   /** Vor dem Ergebnis zu lesen: Trifft eine Warnung zu, ist das Ergebnis falsch. */
   warnungen: string[];
-  /** Teil der Warnungen: muss vor der Abgabe geklärt sein */
+  /** Muss vor der Abgabe geklärt sein. Steht auch in „warnungen“ oder „hinweise“. */
   offen: string[];
   personen: EstPersonenwerte[];
   gewerbesteuer: EstGewerbesteuer[];
@@ -343,11 +344,11 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
     name: f.name, einkunftsart: f.einkunftsart, paarZusammen: f.paarZusammen, einkuenfteCent: personen[i]?.beteiligungen[n]?.einkuenfteCent ?? 0,
     steuer: anteilJe[i]?.find((s) => s.beteiligung === f.name) ?? null,
   })));
-  const offen = ausFeststellung(anlagen, (f) => f.nichtZugeordnet);
+  const nichtZugeordnet = ausFeststellung(anlagen, (f) => f.nichtZugeordnet);
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0) };
   const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
-    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...offen], offen, personen,
+    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...nichtZugeordnet], offen: [...nichtZugeordnet, ...offenePunkte(anlagen, steuern)], personen,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
     gewerbesteuer: steuern, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest },
@@ -434,8 +435,25 @@ function auslandHinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, aus
   ];
 }
 
+/**
+ * Eine Schätzung aus dem Hebesatz gehört nicht in die Erklärung. Ergibt sie 0, ist nichts einzutragen.
+ * Wer die Gewerbesteuer mit der Gewerbesteuerdatei rechnet („ausDatei“), schätzt nicht.
+ */
+const ausHebesatz = (anlagen: readonly Personenanlagen[], g: EstGewerbesteuer): boolean => g.geschaetzt && g.messbetragCent > 0
+  && (g.beteiligung !== undefined || anlagen.some((p) => p.person.name === g.name && p.person.gewerbesteuer?.art === "hebesatz"));
+
+function offenePunkte(anlagen: readonly Personenanlagen[], steuern: readonly EstGewerbesteuer[]): string[] {
+  const geschaetzt = steuern.filter((g) => ausHebesatz(anlagen, g));
+  const gemeinsam = [...new Set(geschaetzt.flatMap((g) => g.beteiligung ?? []))];
+  const eigene = geschaetzt.filter((g) => g.beteiligung === undefined);
+  return [
+    ...anlagen.flatMap((p) => p.krypto?.offen.map((o) => `Krypto: ${o}`) ?? []),
+    ...gemeinsam.map((name) => `Die Gewerbesteuer von „${name}“ ist nur aus dem Hebesatz geschätzt. Trag in der Feststellungsdatei „messbetrag“ und „zuZahlen“ aus den Bescheiden oder aus der Gewerbesteuererklärung ein.`),
+    ...eigene.map((g) => `Die Gewerbesteuer von ${g.name} ist nur aus dem Hebesatz geschätzt. Trag „messbetrag“ und „zuZahlen“ aus den Bescheiden ein. Fehlen sie noch, rechne mit einer Gewerbesteuerdatei und trag "ausDatei": true ein.`),
+  ];
+}
+
 function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkommensteuerangaben, anlagen: readonly Personenanlagen[]): string[] {
-  const offen = anlagen.flatMap((p) => [...(p.krypto?.offen.map((o) => `Krypto, offen: ${o}`) ?? []), ...(p.immobilienverkauf?.offen.map((o) => `Immobilienverkauf, offen: ${o}`) ?? [])]);
   const lohnkirche = summe(anlagen.map((p) => p.lohn?.kirchensteuerCent ?? 0));
   const halb = a.kinder.some((k) => k.freibetraege === "halb");
   // Steuerklasse 6 allein beweist nicht, dass es mehrere Arbeitgeber gleichzeitig gab.
@@ -445,11 +463,13 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...(e.pflichtgruende.length > 0 ? [`${nurKlasse6 ? "Sehr wahrscheinlich musst du eine Erklärung abgeben" : "Die Erklärung ist Pflicht"}: ${e.pflichtgruende.join(", ")}. Sie ist ${nurKlasse6 ? "dann " : ""}schon am ${tagAlsText(e.abgabefrist)} fällig, nicht erst nach vier Jahren wie eine freiwillige. Auch nach diesem Tag musst du sie noch abgeben.`] : []),
     ...anlagen.flatMap((p) => [...(p.betrieb?.hinweise ?? []), ...(p.betrieb?.euer.hinweise ?? [])]),
     ...ausFeststellung(anlagen, (f) => f.gewinnhinweise.filter((h) => !f.nichtZugeordnet.includes(h))),
-    ...offen,
+    ...e.offen.filter((o) => !e.warnungen.includes(o)),
+    ...anlagen.flatMap((p) => p.immobilienverkauf?.offeneRechtsfragen.map((o) => `Immobilienverkauf, offen: ${o}`) ?? []),
+    ...(anlagen.some((p) => p.krypto) ? [anlageSoHinweis(e.jahr)] : []),
     ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.immobilienverkauf || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“, „krypto“ und „immobilienverkauf“."] : []),
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
     ...auslandHinweise(e, ausland),
-    ...(e.gewerbesteuer.some((g) => g.geschaetzt) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
+    ...(e.gewerbesteuer.some((g) => g.geschaetzt && !ausHebesatz(anlagen, g)) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
     ...(a.personen.some((p) => p.kirchensteuerpflichtig) ? ["Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis."] : []),
     ...(lohnkirche > auf(a.kirchensteuer.gezahlt) ? [`Vom Lohn wurden ${alsText(lohnkirche)} Kirchensteuer einbehalten. Unter „kirchensteuer“ steht weniger. Einbehaltene Kirchensteuer gehört dort dazu.`] : []),
     ...(e.freiwilligBis ? ["Nur mit Lohn ist die Erklärung oft freiwillig. In deinen Angaben zeigt nichts eine Pflicht, aber nicht alle Gründe stehen dort. Pflicht ist sie z. B. auch bei Steuerklasse IV mit Faktor, einem Freibetrag für den Lohnsteuerabzug oder Kapitalerträgen ohne deutschen Steuerabzug, die hier fehlen (§ 46 Abs. 2, § 32d Abs. 3 EStG). Dann gilt die frühere Frist."] : []),

@@ -19,6 +19,16 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 - **Freiwilliges Offenlegen einer Kleinstgesellschaft:** `holding` nannte 25,00 € Gebühr und einen nötigen Anhang. Richtig sind 18,50 €, und der Anhang kann entfallen (Nr. 1420 KV JVKostG, § 264 Abs. 1 Satz 5 HGB). Reine Holdings betrifft das nicht, bei ihnen bleibt es bei 25,00 € und Anhang. Bilanz und Steuern ändern sich nicht
 
 **Korrekturen an Teilen, die noch nicht freigegeben sind**
+- **`abgabe` verschluckte Hinweise und offene Punkte.** Betroffen sind nur Stände nach 0.1.0. Hast du mit einem Ja abgegeben, prüf noch einmal:
+  - Bei allen Dateiarten stehen jetzt alle Hinweise und offenen Punkte der Rechnung in der Ausgabe. Vorher fehlten sie z. B. bei Anlage V, N und KAP, Krypto, `gmbh`, `holding`, Feststellung und Offenlegung.
+  - **Krypto, auch in `est`:** Ging nur ein Teil eines Bestands aus mehreren Käufen in eine andere Wallet, kam trotzdem ein Ja. Jetzt kommt ein Nein, bis du die Reihenfolge einmal oben in der Datei mit `"aeltesteBestaetigt": true` bestätigst. Die Rechnung selbst ist gleich.
+  - **Einkommensteuer:** Eine nur aus dem Hebesatz geschätzte Gewerbesteuer hält die Abgabe jetzt auf, die eigene und die einer GbR.
+  - **Holding:** Ist bei einer Rechnung aus dem Ausland die Umsatzsteuer offen, kommt ein Nein. Auch E-Bilanz, Saldenliste und die Datei für das Unternehmensregister gibt es erst danach.
+  - **Kleinunternehmer:** Die Frage, ob nach einem Wechsel Vorsteuer zu berichtigen ist, hält die Abgabe auf. `"vorsteuerberichtigung": false` oder `"umsatzsteuerSeit": "immer"` klärt sie.
+  - **Zusammenfassende Meldung:** Ein zu kleiner Betrag unter `warenVorjahr`, eine USt-IdNr. mit falschem Aufbau und ein Unterschied zur Voranmeldung halten auf.
+  - **Ganzes Jahr ohne `--zeitraum`:** Lässt sich die EÜR nicht rechnen, kommt ein Nein. Fehlt nur die Jahreserklärung oder die Zusammenfassende Meldung, steht das mit dem Grund da.
+  - Anmeldung und Aufgabe eines Betriebs stehen jetzt klar als nicht geprüft in den Grenzen.
+  - In `--json` heißen die offenen Rechtsfragen bei `offenlegung` jetzt `offeneRechtsfragen` statt `offen`.
 
 - **Fehler in der Anlage V: 15-%-Grenze nach dem Kauf.** Betroffen sind nur Stände nach 0.1.0. Zwei Fälle zogen Reparaturen still sofort ab, obwohl sie nur über die Abschreibung zählen. Hast du in den ersten drei Jahren nach dem Kauf modernisiert oder repariert, rechne neu:
   - Arbeiten, die die Wohnung deutlich besser machen, fehlten in der Grenze. Beispiel: 20.000 € netto für Bad, Heizung und Fenster und 10.000 € für den Maler bei einem Gebäude für 160.000 € ergaben 5.976 € Verlust statt 5.686 € Überschuss. Jetzt bricht das Programm ab und nennt die betroffenen Arbeiten. `nachtraeglicheKosten` brauchen dafür `erweiterung` und, wenn nichts größer wurde, `leistung` und `netto`.

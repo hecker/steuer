@@ -53,7 +53,8 @@ export interface Immobilienverkaufsergebnis {
   /** Leer, wenn die Zeilen des Jahres nicht belegt sind oder nichts steuerpflichtig ist */
   formular: Formularwert[];
   hinweise: string[];
-  offen: string[];
+  /** Kann niemand vor der Abgabe klären, hält deshalb nicht auf */
+  offeneRechtsfragen: string[];
   nichtUnterstuetzt: readonly string[];
   quellen: Quelle[];
 }
@@ -160,11 +161,11 @@ export function berechneImmobilienverkauf(inhalt: string, heute: Tag): Immobilie
     ...(objekte.some((o) => o.verkauf?.geplant) ? ["Mindestens ein Verkauf ist erst geplant. Ändert sich ein Tag oder Betrag, rechne neu."] : []),
     ...(objekte.some((o) => o.freiDurchNutzung !== null) ? ["„Frei durch eigene Nutzung“ gilt nur, solange die genannten Bedingungen bis zur Übergabe stimmen. Der Kaufvertrag darf nicht früher sein. Trag den geplanten Verkauf unter „verkauf“ ein, dann prüft das Programm genau diese Tage."] : []),
   ];
-  const offen = [
+  const offeneRechtsfragen = [
     ...(scheidung ? ["Scheidung: Die Ausnahme steht seit Dezember 2026 im Gesetz und gilt für alle offenen Fälle (§ 23 Abs. 1 Satz 1 Nr. 1 Satz 4, § 52 Abs. 31 EStG). Wie das Finanzamt sie auslegt, ist noch nicht veröffentlicht."] : []),
     ...(geschenkt ? ["Geschenkt oder geerbt: Ob deine eigenen Kosten dafür, z. B. Notar und Grundbuch, den Gewinn mindern, ist nicht amtlich belegt. Trag sie nicht ein und frag nach."] : []),
     ...(pflichtig.length > 0 && formular.length === 0 ? [`Anlage SO ${d.jahr}: Die Zeilen sind nicht am amtlichen Vordruck geprüft. Such dort den Abschnitt „Private Veräußerungsgeschäfte“, Teil „Grundstücke“.`] : []),
     ...(pflichtig.length > 0 && veraeusserungen.zuVersteuernCent === 0 && veraeusserungen.gesamtCent >= 0 ? ["Unter der Freigrenze: Ob der Verkauf trotzdem in die Anlage SO gehört, ist nicht amtlich belegt. Frag im Zweifel dein Finanzamt."] : []),
   ];
-  return { art: "immobilienverkauf", name: d.name, jahr: d.jahr, objekte, veraeusserungen, formular, hinweise, offen, nichtUnterstuetzt: IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT, quellen: Object.values(wissen.datei.quellen) };
+  return { art: "immobilienverkauf", name: d.name, jahr: d.jahr, objekte, veraeusserungen, formular, hinweise, offeneRechtsfragen, nichtUnterstuetzt: IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT, quellen: Object.values(wissen.datei.quellen) };
 }

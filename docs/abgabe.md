@@ -123,10 +123,14 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 
 - Der Befehl sieht nur, was in den Dateien steht. Eine Einnahme, die niemand eingetragen und nach der niemand gefragt hat, findet er nur über den Kontoauszug.
 - Steht „geschätzt“ nur in einem Text und nicht unter `schaetzungen`, ist das nur ein Hinweis.
-- Hinweise aus der Rechnung stehen bei Gewerbesteuer, Feststellung, Einkommensteuer und Holding auch hier. Bei anderen Dateien zeigt sie nur der eigene Befehl.
+- Alle Hinweise und offenen Punkte aus der Rechnung stehen auch hier, bei jeder Datei, die der Befehl prüft. Offene Punkte halten die Abgabe auf, z. B. eine ungeklärte Auslandsrechnung der Holding, die Frage zur Berichtigung der Vorsteuer bei Kleinunternehmern oder eine USt-IdNr. mit falschem Aufbau. Hinweise halten nicht auf. Beginnt einer mit „Offen“, ist meist eine Regel nicht amtlich geklärt. Auch „Bitte klären“ kann dort stehen. Lies die Hinweise vor der Abgabe.
+- Die Werte und Hinweise der Anlagen N, KAP und V, von Krypto und vom privaten Immobilienverkauf zeigt bei der Einkommensteuer nur ihr eigener Befehl. Prüf auch diese Dateien einzeln mit `abgabe`.
+- Lässt sich die EÜR aus einer Buchungsdatei nicht rechnen, kommt für das ganze Jahr ein Nein. Fehlt nur die Umsatzsteuer-Jahreserklärung oder die Zusammenfassende Meldung, steht der Grund bei den Hinweisen. Ein Ja gilt dann nicht für sie. Bei einer GmbH oder UG ohne Abschlussdatei zählt nur die Jahreserklärung, dort hält ihr Abbruch auf.
 - Trägst du Zahlen von Hand in „Mein ELSTER“ ein, hält dich niemand auf. Gesperrt sind nur die Dateien dieses Programms.
 - Bei einer Liquidation rechnet das Programm nur Zahlen. Eine Prüfung vor der Abgabe gibt es dafür nicht.
 - Lohnsteuer-Anmeldung, Gewinnausschüttung und Antrag auf andere Vorauszahlungen prüft der Befehl noch nicht. Die Werte zeigen `lohnsteuer`, `ausschuettung` und `vorauszahlungen`.
+- Auch den Fragebogen zur steuerlichen Erfassung und das Ende eines Betriebs prüft der Befehl noch nicht. Die Werte und Fristen zeigen `anmeldung` und `aufgabe`.
+- Für den Umzug ins Ausland und eine Außenprüfung zeigen `wegzug` und `pruefung` nur Zahlen, Fristen und Vorlagen. Geprüft wird dafür nichts.
 - Nicht geprüft werden Steuerbescheid, Aktienvergleich, Auszahlungsvergleich, Immobilienkauf, Immobilienvergleich, Altersvorsorgedepot, der Vergleich für Geld von den Eltern, die Datei für verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht, z. B. Akte, Vorjahr, Erbfall, Lohn, Darlehen, Firmenverkauf und Beteiligungswechsel. Dort gibt es nichts abzugeben.
 
 Quellen geprüft am 01.01.2027.
