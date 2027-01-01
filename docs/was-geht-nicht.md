@@ -28,6 +28,7 @@
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -606,6 +607,45 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung**
+
+- Gesellschafterdarlehen, die nicht ganz zurückgezahlt werden
+- Liquidationen, die länger als drei Jahre dauern
+- Auflösung im Lauf des Jahres ohne kurzes Geschäftsjahr bis zur Auflösung
+- Menschen mit weniger als 1 % der Anteile und Gesellschaften mit weniger als 15 %
+- Löschung ohne Vermögen (§ 394 FamFG), Nachtragsliquidation und Fortsetzung der GmbH
+- Verschmelzung und Verkauf: Das Programm nennt nur die Folgen und rechnet sie nicht
+- Steuer bei laufender Sperrfrist: Das Programm warnt nur. Die Folgen eines Anteilstauschs rechnet „anteilstausch“
+- Kirchensteuer, Sparer-Pauschbetrag und der persönliche Steuersatz der Gesellschafter
+- Steuererklärungen, E-Bilanz, Anhang und Lagebericht für die Liquidation. Das Programm liefert nur die Zahlen
+- Umsatzsteuer: Das Programm führt nur das Konto. Die Meldungen rechnet „ustva“
+- Arbeitsrecht, Verträge, Kosten für Notar und Register
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die GmbH kann fällige Rechnungen nicht bezahlen, das Vermögen deckt die Schulden womöglich nicht, oder ein Insolvenzverfahren läuft. Dann kann eine Pflicht zum Insolvenzantrag bestehen, auch für Liquidatoren (§ 15a InsO). Bitte sofort an eine Kanzlei für Insolvenzrecht wenden.
+- Das Stammkapital ist nicht voll eingezahlt.
+- Nach der Auflösung wurde oder wird vor der Schlussverteilung schon etwas an Gesellschafter gezahlt, auch ein Gewinn aus einem früheren Jahr, ein Abschlag oder ein Darlehen.
+- Gesellschafter bekommen statt Geld auch Gegenstände, Rechte oder Forderungen.
+- Der Gesellschaftsvertrag oder ein Beschluss verteilt den Rest anders als nach den Geschäftsanteilen, oder die GmbH hält eigene Anteile.
+- Eine Schuld ist streitig, noch nicht fällig oder der Gläubiger meldet sich nicht, sodass Geld hinterlegt oder Sicherheit geleistet werden muss.
+- Ein Gesellschafter oder eine ihm nahestehende Person schuldet der GmbH Geld.
+- Gesellschafter oder ihnen nahestehende Personen kaufen etwas unter Wert, oder die GmbH zahlt ihnen mehr als üblich.
+- Ein Gläubiger verzichtet auf sein Geld, auch ein Gesellschafter auf sein Darlehen.
+- Der GmbH gehört ein Grundstück oder Gebäude.
+- Die GmbH hält Anteile an anderen Gesellschaften, Fonds, Wertpapiere oder Krypto, oder es gibt einen Organkreis.
+- Die GmbH bekommt Zinsen oder andere Erträge, von denen schon Kapitalertragsteuer abgezogen ist.
+- Ein Posten hat in der Steuerbilanz einen anderen Wert als in der Handelsbilanz.
+- Das Geschäftsjahr war vor der Auflösung nicht das Kalenderjahr. Ein kurzes Geschäftsjahr bis zur Auflösung ist erlaubt.
+- Es gab oder gibt Betriebsstätten in mehreren Gemeinden oder im Ausland, oder die GmbH zieht während der Liquidation um.
+- Zinsen, Mieten, Leasing und Lizenzen kosten in der ganzen Liquidation zusammen mehr als 200.000 €, oder andere Beträge sind bei der Gewerbesteuer hinzuzurechnen oder zu kürzen, z. B. Spenden.
+- In den letzten fünf Jahren haben mehr als 50 % der Anteile den Besitzer gewechselt, und es gibt Verlustvorträge.
+- Die GmbH ist mittelgroß oder groß, oder ihr Abschluss muss geprüft werden.
+- Ein Gesellschafter wohnt oder sitzt nicht in Deutschland.
+- Ein Mensch hält seine Anteile in einem Betrieb oder über eine Personengesellschaft oder Treuhand.
 
 </details>
 

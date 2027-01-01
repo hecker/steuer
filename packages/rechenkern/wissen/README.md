@@ -91,6 +91,14 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Verbindliche Auskunft: Wie einmalige und jährliche Auswirkungen zusammenzählen und ob Jahre ohne Unterschied in den Durchschnitt gehören (AEAO zu § 89 AO, Nr. 4.2.2 und 4.2.3). Das Programm bricht ab.
 - Verbindliche Auskunft: Über welche Jahre bei mehrjährigen Fällen der Durchschnitt zu bilden ist (AEAO zu § 89 AO, Nr. 4.2.3). Das Programm nimmt den beantragten Zeitraum.
 - Verbindliche Auskunft: Ob Gründer und Holding den Antrag auch bei Schritten in der Sperrfrist gemeinsam stellen müssen. § 1 Abs. 2 Nr. 5 StAuskV nennt § 21 UmwStG, nicht § 22. Das Programm rät, das Finanzamt zu fragen.
+- Liquidation: Ob der Abschluss „für den Schluss eines jeden Jahres“ das Kalenderjahr oder zwölf Monate ab der Auflösung meint (§ 71 Abs. 1 GmbHG). Der Mensch wählt es.
+- Liquidation: Ob sich das Ende des Sperrjahres verschiebt, wenn es auf ein Wochenende oder einen Feiertag fällt. Das Programm verschiebt es nicht und nennt auch den sicheren Tag.
+- Liquidation: Bis wann die Steuererklärungen für den Abwicklungszeitraum abzugeben sind. § 149 Abs. 2 AO regelt nur Kalenderjahre und abweichende Wirtschaftsjahre. Das Programm rät, das Finanzamt zu fragen.
+- Liquidation: Ob eine Abwertung in der Eröffnungsbilanz zum letzten Jahr oder zur Liquidation gehört. Das Programm zeigt sie als eigene Zeile. Auf die Steuer wirkt das nicht.
+- Liquidation: Ob und bis wann die Eröffnungsbilanz offenzulegen ist. § 71 Abs. 2 GmbHG verweist nur auf die Regeln für den Jahresabschluss. Das Programm nennt dieselbe Frist.
+- Liquidation: In welche Zeilen der Erklärungen die Werte gehören. Die Vordrucke für den Abwicklungszeitraum sind nicht geprüft.
+- Liquidation: Ob der sinkende Körperschaftsteuersatz ab 2028 für den ganzen Gewinn gilt, wenn die Liquidation erst dann endet. Das Programm nimmt das nach BFH I R 35/12, Rn. 14 an und weist darauf hin.
+- Liquidation: Das BMF-Schreiben vom 26.08.2003 und das Urteil I R 35/12 haben wir nur in Nachdrucken gelesen.
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
