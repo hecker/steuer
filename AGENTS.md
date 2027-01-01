@@ -24,6 +24,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 | Anlage V für eine vermietete Wohnung oder ein Haus | `.agents/skills/anlage-v/SKILL.md` |
 | Schenkung oder Erbschaft: Steuer, Freibetrag, Anzeige, auch für einen GmbH-Anteil | `.agents/skills/schenkung-erbschaft/SKILL.md` |
+| Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
@@ -92,6 +93,7 @@ pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json  # Anteil an einer GmbH oder UG
+pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
