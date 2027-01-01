@@ -524,32 +524,12 @@ section {
 }
 
 /* Steht im Abstand über der Überschrift, damit sie auf jeder Seite gleich hoch beginnt. */
-.titel .brotkrumen {
+.rueckweg {
   position: absolute;
   top: 0.5rem;
 }
 
-.titel .brotkrumen,
-.brotkrumen ol {
-  max-width: 100%;
-}
-
-.brotkrumen ol {
-  display: flex;
-  white-space: nowrap;
-}
-
-.brotkrumen li:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.brotkrumen li + li::before {
-  content: '/';
-  padding-inline: 0.5rem;
-}
-
-.brotkrumen a {
+.rueckweg a {
   display: inline-block;
   padding-block: 0.2rem;
 }

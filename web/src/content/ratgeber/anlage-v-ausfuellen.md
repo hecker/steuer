@@ -58,7 +58,7 @@ Auf dem Konto sieht es anders aus: Die Tilgung fehlt in der Tabelle, und die 4.0
 
 Die Zeilen gelten für 2025. Für 2026 haben wir den Vordruck noch nicht geprüft, such dort nach der Bezeichnung. Für jedes Objekt füllst du eine eigene Anlage V aus.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern anlage-v beispiel/vermietung-2025.json` zeigt jede Zeile mit Rechenweg, `beispiel/vermietungen-2025.json` mehrere Objekte. Deine eigenen Zahlen kommen in eine Datei nach demselben Muster. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/vermietungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
+**Mit deinen Zahlen rechnen:** `pnpm steuern anlage-v beispiel/vermietung-2025.json` zeigt jede Zeile mit Rechenweg, `beispiel/vermietungen-2025.json` mehrere Objekte. Deine eigenen Zahlen kommen in eine Datei nach demselben Muster. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/vermietungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 ## Abschreibung: welcher Satz gilt?
 

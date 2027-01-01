@@ -66,7 +66,7 @@ Die 11,795 kommen aus der amtlichen Tabelle für 2027 nach Alter und Geschlecht.
 
 Der Jahreswert ist gedeckelt: höchstens der Wert des Hauses geteilt durch 18,6.
 
-**Mit deinen Zahlen rechnen:** Ein fertiges Beispiel mit Mietshaus und Kredit startest du mit `pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json`. Für deinen Fall legst du eine eigene Datei an. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
+**Mit deinen Zahlen rechnen:** Ein fertiges Beispiel mit Mietshaus und Kredit startest du mit `pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json`. Für deinen Fall legst du eine eigene Datei an. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/schenkungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 ## Drei Fristen, die oft verwechselt werden
 

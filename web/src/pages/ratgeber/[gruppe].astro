@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro'
-import Brotkrumen from '../../components/Brotkrumen.astro'
 import Daten from '../../components/Daten.astro'
+import Rueckweg from '../../components/Rueckweg.astro'
 import { config } from '../../config'
 import Seite from '../../layouts/Seite.astro'
 import { adresse, brotkrumen, feste, gruppen, website } from '../../lib/seiten'
@@ -12,7 +12,6 @@ export const getStaticPaths = (async () =>
 
 const { lage, titel, suchtitel, beschreibung, text, alle } = Astro.props.gruppe
 const pfad = `/ratgeber/${lage}`
-const stufen = [feste.start, feste.ratgeber].map(({ name, pfad }) => ({ name, pfad }))
 ---
 
 <Seite titel={`${suchtitel} | ${config.name}`} beschreibung={beschreibung} vorschau={lage}>
@@ -20,12 +19,12 @@ const stufen = [feste.start, feste.ratgeber].map(({ name, pfad }) => ({ name, pf
     slot="head"
     graph={[
       { '@type': 'CollectionPage', '@id': adresse(pfad), url: adresse(pfad), name: titel, description: beschreibung, inLanguage: 'de', isPartOf: website },
-      brotkrumen([...stufen, { name: titel, pfad }]),
+      brotkrumen(feste.ratgeber, { name: titel, pfad }),
     ]}
   />
 
   <div class="titel">
-    <Brotkrumen stufen={stufen} />
+    <Rueckweg {...feste.ratgeber} />
     <h1>{titel}</h1>
     <p>{text}</p>
   </div>

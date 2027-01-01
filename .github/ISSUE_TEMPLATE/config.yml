@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Häufige Fragen
-    url: https://github.com/hecker/steuern#h%C3%A4ufige-fragen
+    url: https://github.com/hecker/steuer#h%C3%A4ufige-fragen
     about: Was geht, was nicht, und was mit deinen Daten passiert.
   - name: Frage zu deinem eigenen Steuerfall
-    url: https://github.com/hecker/steuern#kann-mir-hier-jemand-bei-meinem-steuerfall-helfen
+    url: https://github.com/hecker/steuer#kann-mir-hier-jemand-bei-meinem-steuerfall-helfen
     about: Das können wir nicht beantworten. Hier steht, wer hilft.
   - name: Sicherheitslücke
-    url: https://github.com/hecker/steuern/security/advisories/new
+    url: https://github.com/hecker/steuer/security/advisories/new
     about: Bitte privat melden, nicht als Issue.

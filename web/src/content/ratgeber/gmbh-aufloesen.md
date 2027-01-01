@@ -103,7 +103,7 @@ Die GmbH behält auch bei der Holding zuerst 10.550 Euro ein und führt sie ans
 
 **Bleibt weniger als das Stammkapital,** hast du einen Verlust. Kommen von 25.000 Euro nur 10.000 zurück, sind das 15.000 Euro. Ab 1 % Anteil zählen davon privat 60 %, also 9.000 Euro, gegen deine anderen Einkünfte. Bei der Holding zählt nichts. Meist wirkt der Verlust erst im Jahr, in dem die Liquidation endet.
 
-**Mit deinen Zahlen rechnen:** Der Befehl `pnpm steuern liquidation` nennt die Termine und rechnet Bilanzen, Steuern der GmbH und die Verteilung. Er gilt für kleine GmbHs und UGs, die alle Schulden bezahlen können, und für Auflösungen 2026 und 2027. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/liquidationsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
+**Mit deinen Zahlen rechnen:** Der Befehl `pnpm steuern liquidation` nennt die Termine und rechnet Bilanzen, Steuern der GmbH und die Verteilung. Er gilt für kleine GmbHs und UGs, die alle Schulden bezahlen können, und für Auflösungen 2026 und 2027. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/liquidationsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 ## Diese Pflichten laufen weiter
 
@@ -135,7 +135,7 @@ Der Notarbetrag gilt für kleine Firmen, wenn der Notar die Anmeldungen entwirft
 
 Dann prüf die Sperrfrist, bevor du beschließt. Wird die GmbH innerhalb von sieben Jahren nach dem [Anteilstausch](/ratgeber/gmbh-anteile-in-holding-einbringen) abgewickelt, versteuerst du den damaligen Wertzuwachs rückwirkend. Je volles Jahr fällt ein Siebtel weg. Es zählt der Tag der Schlussverteilung, nicht der Beschluss.
 
-Wie viel das wäre, rechnet der Befehl `pnpm steuern anteilstausch` aus. Leg dafür eine Datei mit deinen Werten an und trag die Auflösung als Schritt `liquidation` ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/anteilstauschdatei.md).
+Wie viel das wäre, rechnet der Befehl `pnpm steuern anteilstausch` aus. Leg dafür eine Datei mit deinen Werten an und trag die Auflösung als Schritt `liquidation` ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/anteilstauschdatei.md).
 
 Die Löschung ohne Vermögen ist ein eigener Fall. Klär sie vorher mit dem Finanzamt.
 

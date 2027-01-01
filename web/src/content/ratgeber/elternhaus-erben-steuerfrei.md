@@ -59,7 +59,7 @@ Zieht sie vor dem 20. August 2036 wieder aus, werden die 62.250 Euro nachträgli
 
 **Bei 250 Quadratmetern** wären 200 von 250 frei, also 600.000 Euro. Zu den übrigen 150.000 Euro kommt das Konto. Zusammen liegt das hier noch unter dem [Freibetrag](/ratgeber/freibetrag-schenkung-erbschaft), die Steuer bleibt null.
 
-**Mit deinen Zahlen rechnen:** Der Befehl `pnpm steuern schenkung` rechnet auch Erbfälle. In der Datei steht dann `erbfall` statt `schenkung`, und beim Haus füllst du `familienheim` aus. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
+**Mit deinen Zahlen rechnen:** Der Befehl `pnpm steuern schenkung` rechnet auch Erbfälle. In der Datei steht dann `erbfall` statt `schenkung`, und beim Haus füllst du `familienheim` aus. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/schenkungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 ## Mehrere Geschwister
 

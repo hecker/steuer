@@ -44,8 +44,12 @@ test('Seiten, Verweise, strukturierte Daten und Markdown passen zusammen', async
 
     const graph: any[] = finde(html, /<script type="application\/ld\+json">(.*?)<\/script>/g).flatMap((t) => JSON.parse(t)['@graph'])
     const art = (name: string) => graph.filter((g) => g['@type'] === name)
-    for (const { itemListElement: liste } of art('BreadcrumbList'))
-      expect(liste.map((l: any) => [l.position, seiten.has(new URL(l.item).pathname)])).toEqual(liste.map((_: unknown, i: number) => [i + 1, true]))
+    // Nur Unterseiten haben einen Rückweg, und die Daten nennen dieselbe Ebene.
+    const [, oben] = /^(\/[^/]+)\/./.exec(pfad) ?? []
+    expect(finde(html, /class="rueckweg[^>]*>\s*<a href="(.*?)"/g), `${pfad}: Rückweg`).toEqual(oben ? [oben] : [])
+    expect(art('BreadcrumbList').map((b) => b.itemListElement.map((l: any) => [l.position, l.item])), `${pfad}: Brotkrumen`).toEqual(
+      oben ? [[[1, WEBSITE + oben], [2, WEBSITE + pfad]]] : [],
+    )
     if (pfad === '/') {
       const [programm] = art('SoftwareApplication')
       const sichtbar = /<main[\s\S]*<\/main>/.exec(html)![0]
@@ -63,7 +67,6 @@ test('Seiten, Verweise, strukturierte Daten und Markdown passen zusammen', async
     if (!artikel) continue
     expect(artikel, pfad).toMatchObject({ datePublished: expect.stringMatching(TAG), dateModified: expect.stringMatching(TAG), author: { '@type': 'Person', name: expect.any(String) } })
     expect(artikel.citation.length, `${pfad}: Quellen`).toBeGreaterThan(0)
-    expect(art('BreadcrumbList'), pfad).toHaveLength(1)
     expect(karte).toContain(`<loc>${WEBSITE}${pfad}</loc><lastmod>${artikel.dateModified}</lastmod>`)
     expect(html, `${pfad}: Datum nicht sichtbar`).toContain(`<time datetime="${artikel.dateModified}">`)
     expect(llms, 'llms.txt').toContain(`${WEBSITE}${pfad}.md`)

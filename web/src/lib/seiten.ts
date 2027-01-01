@@ -84,7 +84,8 @@ export const website = {
   publisher: autor,
 } as const
 
-export const brotkrumen = (stufen: { name: string; pfad: string }[]) => ({
+/** Nur für Unterseiten: dieselbe Ebene darüber wie im sichtbaren Rückweg, dann die Seite selbst. */
+export const brotkrumen = (...stufen: { name: string; pfad: string }[]) => ({
   '@type': 'BreadcrumbList',
   itemListElement: stufen.map(({ name, pfad }, i) => ({
     '@type': 'ListItem',

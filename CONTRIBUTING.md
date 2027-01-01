@@ -10,7 +10,7 @@ Ist es doch passiert: Lösche den Beitrag und sag Bescheid. Bei Commits reicht L
 
 ## Etwas melden
 
-Nutze die [Vorlagen für Issues](../../issues/new/choose): Fehler in der Berechnung, veraltete Steuerregel, Idee oder Einrichtung. Die [Issues](https://github.com/hecker/steuern/issues) sind der Ort für Fehler und Planung. Sicherheitslücken bitte nur wie in [SECURITY.md](SECURITY.md) beschrieben.
+Nutze die [Vorlagen für Issues](../../issues/new/choose): Fehler in der Berechnung, veraltete Steuerregel, Idee oder Einrichtung. Die [Issues](https://github.com/hecker/steuer/issues) sind der Ort für Fehler und Planung. Sicherheitslücken bitte nur wie in [SECURITY.md](SECURITY.md) beschrieben.
 
 Fragen zu deinem eigenen Steuerfall können wir nicht beantworten. Das hier ist keine Steuerberatung.
 

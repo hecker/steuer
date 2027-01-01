@@ -54,7 +54,7 @@ So sieht es mit anderen Annahmen aus, sonst ist alles gleich. Bei +2&nbsp;% und 
 
 Echte Kurse schwanken, und Gesetze ändern sich in zehn Jahren. Die Rechnung zeigt nur, was aus diesen Annahmen folgt.
 
-**Mit deinen Zahlen rechnen:** Das Beispiel kommt aus `pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json`. Betrag, Jahre, Dividende, Kurs und Kosten änderst du in der Datei. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/aktienvergleichsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Geldanlage](https://github.com/hecker/steuern/blob/main/.agents/skills/geldanlage/SKILL.md).
+**Mit deinen Zahlen rechnen:** Das Beispiel kommt aus `pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json`. Betrag, Jahre, Dividende, Kurs und Kosten änderst du in der Datei. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/aktienvergleichsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Geldanlage](https://github.com/hecker/steuer/blob/main/.agents/skills/geldanlage/SKILL.md).
 
 ## Welche Steuer wo anfällt
 

@@ -86,7 +86,7 @@ Zinsen auf eine Nachzahlung für 2025 beginnen am 1. April 2027. Seit Januar 202
 4. **Um eine längere Frist bitten.** Dafür gibt es in „Mein ELSTER“ den „Antrag auf Fristverlängerung“. Das geht auch rückwirkend, einen Anspruch darauf hast du nicht.
 5. **Erlass des Säumniszuschlags beantragen,** etwa bei plötzlicher Krankheit oder einem offenbaren Versehen, wenn du sonst pünktlich zahlst.
 
-**Mit deinen Zahlen rechnen:** Der Befehl `pnpm steuern verspaetet beispiel/verspaetet-2024.json` zeigt Zuschläge, Zinsen und Termine an einem fertigen Beispiel. Für die Tabelle oben setzt du Jahr, Eingang, Steuer und Vorauszahlungen ein und beim Bescheid `null`. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/verspaetungsdatei.md). Mit `--vorlage stundung`, `erlass` oder `fristverlaengerung` bekommst du einen Entwurf für den Brief, wenn er zu deinem Fall passt.
+**Mit deinen Zahlen rechnen:** Der Befehl `pnpm steuern verspaetet beispiel/verspaetet-2024.json` zeigt Zuschläge, Zinsen und Termine an einem fertigen Beispiel. Für die Tabelle oben setzt du Jahr, Eingang, Steuer und Vorauszahlungen ein und beim Bescheid `null`. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/verspaetungsdatei.md). Mit `--vorlage stundung`, `erlass` oder `fristverlaengerung` bekommst du einen Entwurf für den Brief, wenn er zu deinem Fall passt.
 
 ## Häufige Fehler
 

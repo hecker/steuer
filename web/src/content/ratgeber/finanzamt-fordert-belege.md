@@ -68,11 +68,11 @@ Erfundenes Beispiel eines Fotostudios:
 
 Dazu kommen deine Steuernummer, Anschrift und Unterschrift.
 
-**Mit deinen Angaben:** `pnpm steuern pruefung beispiel/pruefung-2026.json` rechnet die Frist, mit `--vorlage antwort` kommt dieser Brief heraus. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/pruefungsdatei.md).
+**Mit deinen Angaben:** `pnpm steuern pruefung beispiel/pruefung-2026.json` rechnet die Frist, mit `--vorlage antwort` kommt dieser Brief heraus. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/pruefungsdatei.md).
 
 ## Wenn du Belege nicht mehr hast
 
-Finde zuerst heraus, was wirklich fehlt. `pnpm steuern belege deine-datei.json` zeigt Buchungen ohne Beleg. Im [erfundenen Steuerordner](https://github.com/hecker/steuern/tree/main/beispiel/steuerordner/2026) sind das zwei von 21 Buchungen: Speicherkarten und ein Geschäftsessen. Wie du Belege und Buchungen verbindest, steht in der [Anleitung zur Belegablage](https://github.com/hecker/steuern/blob/main/docs/belegablage.md).
+Finde zuerst heraus, was wirklich fehlt. `pnpm steuern belege deine-datei.json` zeigt Buchungen ohne Beleg. Im [erfundenen Steuerordner](https://github.com/hecker/steuer/tree/main/beispiel/steuerordner/2026) sind das zwei von 21 Buchungen: Speicherkarten und ein Geschäftsessen. Wie du Belege und Buchungen verbindest, steht in der [Anleitung zur Belegablage](https://github.com/hecker/steuer/blob/main/docs/belegablage.md).
 
 - **Rechnung:** Kopie beim Verkäufer oder im Kundenkonto holen.
 - **Nachweis der Zahlung:** Kontoauszug beilegen.

@@ -76,7 +76,7 @@ Die Texterin aus dem [Artikel zur EÜR](/ratgeber/euer-selber-machen) hat 2026 e
 
 Von der Krankenkasse fehlen 264 Euro. Ihr Beitrag enthält Krankengeld, und dafür gehen pauschal 4 % ab. Auch Haftpflicht und Berufsunfähigkeit bringen hier nichts mehr: Solche Versicherungen zählen nur, solange alles zusammen unter 2.800 Euro bleibt.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern est` nimmt deine Buchungen und eine Datei mit den privaten Angaben. Zum Ausprobieren: `pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json`. Die Ausgabe zeigt, was in welches Formular gehört. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/einkommensteuerdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
+**Mit deinen Zahlen rechnen:** `pnpm steuern est` nimmt deine Buchungen und eine Datei mit den privaten Angaben. Zum Ausprobieren: `pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json`. Die Ausgabe zeigt, was in welches Formular gehört. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/einkommensteuerdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 ## So gehst du vor
 

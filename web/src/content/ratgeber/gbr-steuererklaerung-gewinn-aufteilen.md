@@ -67,7 +67,7 @@ Vom Gewinn gehen zuerst Bens 6.000 Euro ab. Der Rest von 55.001 Euro wird gedrit
 
 Mias Vergütung ist kein Lohn. Sie zählt bei ihr wieder zum Gewinn, obwohl die GbR sie abgezogen hat.
 
-**Selbst nachrechnen:** `pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json` rechnet dieses Beispiel. Die Ausgabe nennt auch die Zeilen der Formulare. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/feststellungsdatei.md). Auch gemeinsame [Vermietung](/ratgeber/anlage-v-ausfuellen) geht. Nicht unterstützt sind KG und OHG, Gesellschaften mit Bilanz und ein Wechsel der Beteiligten im Jahr.
+**Selbst nachrechnen:** `pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json` rechnet dieses Beispiel. Die Ausgabe nennt auch die Zeilen der Formulare. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/feststellungsdatei.md). Auch gemeinsame [Vermietung](/ratgeber/anlage-v-ausfuellen) geht. Nicht unterstützt sind KG und OHG, Gesellschaften mit Bilanz und ein Wechsel der Beteiligten im Jahr.
 
 ## Diese Formulare brauchst du
 
