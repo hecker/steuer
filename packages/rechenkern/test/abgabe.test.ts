@@ -257,7 +257,7 @@ test("Holding: Konto nur mit Begründung, Auszug bricht ab", () => {
 test("Alle Formate: Beispiel ohne Offenes geht durch, mit Schätzung nicht", () => {
   const faelle: [string[], Partial<Abgabeeingabe>?][] = [
     [["gmbh-2026.json", "gmbh-abschluss-2026.json"]], [["maklerin-2025.json", "gewerbesteuer-2025.json"]],
-    [["maklerin-einkommensteuer-2025.json", "maklerin-2025.json"]], [["vermietung-2025.json"], { konto: null }], [["vermietungen-2025.json"], { konto: null }], [["anlage-n-2026.json"], { konto: null }],
+    [["maklerin-einkommensteuer-2025.json", "maklerin-2025.json"]], [["ausland-einkommensteuer-2025.json", "maklerin-2025.json", "ausland-vermietungen-2025.json", "ausland-2025.json"]], [["vermietung-2025.json"], { konto: null }], [["vermietungen-2025.json"], { konto: null }], [["anlage-n-2026.json"], { konto: null }],
     [["anlage-kap-2026.json"], { konto: null }], [["krypto-2026.json"], { konto: null, jahr: 2026 }], [["schenkung-2026.json"], { konto: null }], [["anteilstausch-2026.json"], { konto: null }],
   ];
   for (const [namen, mehr] of faelle) {
@@ -270,6 +270,28 @@ test("Alle Formate: Beispiel ohne Offenes geht durch, mit Schätzung nicht", () 
     const b = pruefeAbgabe({ ...eingabe, dateien: [...eingabe.dateien.slice(0, -1), { ...letzte, text }] });
     assert.deepEqual([b.bereit, b.offen.map((o) => o.art)], [false, ["schaetzung"]], namen.join());
   }
+});
+
+test("Steuerfreie Wohnung im Ausland: kein Ja zu einer Anlage V, die es nicht gibt", () => {
+  const pruefeMiete = (text: string) => pruefeAbgabe({ ...holding(), konto: null, dateien: [{ name: "vermietung.json", text }] });
+  const einzeln = (staat?: string) => pruefeMiete(JSON.stringify({ ...JSON.parse(lies("vermietung-2025.json")), ...(staat ? { staat } : {}) }));
+  const keine = (h: readonly string[]): string[] => h.filter((x) => x.includes("gibt es keine Anlage V"));
+  for (const staat of [undefined, "Spanien"]) {
+    const a = einzeln(staat);
+    assert.match(a.was, /^Anlage V 2025: /);
+    assert.deepEqual([keine(a.hinweise), a.frist === null], [[], false]);
+  }
+  // Freigestellt: außerhalb der EU zählt die Miete für den Steuersatz, in der EU gar nicht (§ 32b Abs. 1 Satz 2 Nr. 3 EStG).
+  for (const [staat, wohin, ohneFrist] of [["USA", /nur in die Anlage AUS/, false], ["Österreich", /in kein Formular/, true]] as const) {
+    const a = einzeln(staat);
+    assert.match(a.was, /^Steuerfreie Miete aus dem Ausland, keine Anlage V, 2025: /);
+    assert.equal(keine(a.hinweise).length, 1);
+    assert.match(keine(a.hinweise)[0] ?? "", wohin);
+    assert.equal(a.frist === null, ohneFrist);
+  }
+  const mehrere = pruefeMiete(lies("ausland-vermietungen-2025.json"));
+  assert.equal(mehrere.was, "Anlagen V 2025: Wohnung Valencia (erfunden)");
+  assert.match(keine(mehrere.hinweise).join("|"), /^Für „Wohnung Leeds \(erfunden\)“ in „Vereinigtes Königreich“ [^|]+nur in die Anlage AUS[^|]+$/);
 });
 
 test("Offenlegung ohne Feststellung und unfertiger Antrag: Nein", () => {
@@ -291,6 +313,7 @@ test("Was nicht geht, bricht ab", () => {
   bricht(nur("liquidation-2027.json"), /nur Zahlen, auch aus geplanten/);
   bricht(nur("gmbh-abschluss-2026.json"), /Nenn zuerst die Buchungsdatei/);
   bricht(nur("gewerbesteuer-2025.json"), /Nenn zuerst die Buchungsdatei/);
+  bricht(nur("ausland-2025.json"), /Nenn zuerst die Einkommensteuerdatei/);
   bricht(nur("krypto-2026.json"), /--jahr 2026/);
   bricht(nur("holding-2026.json", { zeitraum: "2026-Q1" }), /nur zu einer Buchungsdatei/);
   bricht(nur("vermietung-2025.json", { konto: VON_HAND }), /keinen Kontoabgleich/);

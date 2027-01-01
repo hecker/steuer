@@ -1,6 +1,6 @@
 ---
 name: einkommensteuer
-description: Einkommensteuer 2025 oder 2026 vorbereiten, allein oder als Paar mit gemeinsamer Erklärung, mit Kindern, Lohn, eigenem Betrieb, Vermietung, Kapitalerträgen und Krypto. Prüfen, ob der Fall passt, Unterlagen abfragen, die Einkünfte aus ihren eigenen Dateien zusammenführen, mit dem Rechenkern Einkommensteuer und Soli rechnen, Ergebnis erklären, durch „Mein ELSTER“ führen. Verwenden bei „Einkommensteuer“, „Steuererklärung“, „Splitting“, „Kinderfreibetrag“, „Elterngeld“, „Anlage Kind“, „Anlage S“, „Anlage G“, „Anlage Vorsorgeaufwand“, „Was bekomme ich zurück“, „Was muss ich nachzahlen“.
+description: Einkommensteuer 2025 oder 2026 vorbereiten, allein oder als Paar mit gemeinsamer Erklärung, mit Kindern, Lohn, eigenem Betrieb, Vermietung auch im Ausland, Kapitalerträgen und Krypto. Prüfen, ob der Fall passt, Unterlagen abfragen, die Einkünfte aus ihren eigenen Dateien zusammenführen, mit dem Rechenkern Einkommensteuer und Soli rechnen, Ergebnis erklären, durch „Mein ELSTER“ führen. Verwenden bei „Einkommensteuer“, „Steuererklärung“, „Splitting“, „Kinderfreibetrag“, „Elterngeld“, „Anlage Kind“, „Anlage S“, „Anlage G“, „Anlage Vorsorgeaufwand“, „Anlage AUS“, „ausländische Steuer anrechnen“, „Was bekomme ich zurück“, „Was muss ich nachzahlen“.
 ---
 
 # Einkommensteuer
@@ -44,12 +44,23 @@ Jede Art hat ihre eigene Datei und Anleitung. Mach sie zuerst fertig, jede mit i
 | Lohn, je Person eine Datei | `.agents/skills/anlage-n/SKILL.md` |
 | Vermietung, je Wohnung eine Datei oder eine für alle. Gehört etwas beiden, eine für alle | `.agents/skills/anlage-v/SKILL.md` |
 | Anteil an einer GbR oder gemeinsamen Vermietung | `.agents/skills/feststellung/SKILL.md` |
+| Miete oder freiberufliche Arbeit im Ausland | unten, „Ausland“ |
 | Kapitalerträge | `.agents/skills/anlage-kap/SKILL.md` |
 | Krypto | `.agents/skills/geldanlage/SKILL.md` |
 
 Tippe nie ein Ergebnis von Hand ab. Die Namen der Personen müssen in allen Dateien genau gleich sein.
 
 Bei einem Betrieb: Stimmt `rechtsform`, `freiberufler` oder `einzelunternehmen` (Gewerbe)? Gab es einen Gewerbesteuerbescheid oder eine Gewerbeanmeldung, ist es Gewerbe. Ist es unklar, entscheidet das Finanzamt. Rate nicht.
+
+### Ausland
+
+Lies `docs/auslandsdatei.md`. Dort steht, welche Staaten gehen. Alle anderen brechen ab, dann hilft nur eine Steuerberatung.
+
+- Geh die Fragen aus `AUSLAND_AUSSCHLUESSE` in `packages/rechenkern/src/ausland/format.ts` einzeln durch. Umzug in diesem Jahr und Lohn aus dem Ausland kommen oft vor und brechen ab.
+- Miete: Das Objekt gehört mit `staat` in die Vermietungsdatei. Gerechnet wird nach deutschem Recht, nicht nach der ausländischen Erklärung.
+- Steuer: Frag nach Bescheid und Zahlungsbeleg aus dem Ausland. Es zählt nur die Einkommensteuer, nicht die Grundsteuer. Kann ein Teil zurückgeholt werden, zählt dieser Teil nicht.
+- Anrechnung oder Abzug entscheidet der Mensch. Rechne auf Wunsch beides mit je einer Datei und zeig beide Ergebnisse.
+- Währung: Frag nach Tag und Kurs der Europäischen Zentralbank. Rechne nicht selbst um, lass den Betrag in Euro bestätigen.
 
 ## 3. Unterlagen
 
@@ -96,6 +107,7 @@ pnpm steuern est ~/Steuern/2025/einkommensteuer-2025.json --anlage ~/Steuern/202
 - Dann der Weg: Einkünfte, Abzüge, zu versteuerndes Einkommen, Steuer, schon gezahlt. Nimm den Rechenweg aus der Ausgabe.
 - **Kinder:** Ob Kindergeld oder Freibetrag besser ist und warum. Kindergeld wird nicht zurückgezahlt, es wird nur gegengerechnet.
 - **Elterngeld und Arbeitslosengeld** sind steuerfrei, erhöhen aber den Steuersatz. Deshalb kann eine Nachzahlung entstehen.
+- **Ausland:** Was angerechnet wurde, was verfällt und warum. Steuerfreie Miete kann trotzdem den Steuersatz erhöhen.
 - **Gewerbe:** Ein großer Teil der Gewerbesteuer wird angerechnet. Ist sie geschätzt, ist auch das Ergebnis geschätzt.
 - **Kirche:** Die Kirchensteuer kommt dazu, das Programm nennt ihren Betrag nicht.
 - **Frist:** Nennt ein Hinweis eine Pflicht, gilt nur die frühere Frist. Nennt die Ausgabe eine freiwillige Abgabe, klärt zuerst, ob eine Pflicht besteht. Der Hinweis nennt häufige Fälle, nicht alle.

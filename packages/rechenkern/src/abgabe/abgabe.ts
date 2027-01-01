@@ -43,6 +43,7 @@ import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { berechneHolding } from "../holding/abschluss.ts";
 import { HOLDING_FORMAT } from "../holding/format.ts";
 import { leseHolding } from "../holding/lesen.ts";
+import { AUSLAND_FORMAT } from "../ausland/format.ts";
 import { KRYPTO_FORMAT } from "../krypto/format.ts";
 import { berechneKrypto } from "../krypto/krypto.ts";
 import { LOHNSTEUER_FORMAT } from "../lohn/anmeldung-format.ts";
@@ -55,7 +56,7 @@ import { berechneSchenkung } from "../schenkung/schenkung.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
 import { berechneVoranmeldung } from "../umsatzsteuer/voranmeldung.ts";
 import { type Zeitraum, leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
-import { berechneAnlageV } from "../vermietung/anlagev.ts";
+import { type AnlageV, berechneAnlageV } from "../vermietung/anlagev.ts";
 import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
 import { berechneFeststellung, leseGrundlage } from "../feststellung/feststellung.ts";
@@ -114,9 +115,10 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
 const NUR_ANLAGE: Readonly<Record<string, string>> = {
   [GMBH_FORMAT]: "Die Abschlussdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Abschlussdatei hinter --anlage.",
   [GEWST_FORMAT]: "Die Gewerbesteuerdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Gewerbesteuerdatei hinter --anlage.",
+  [AUSLAND_FORMAT]: "Die Auslandsdatei gehört zu einer Einkommensteuerdatei. Nenn zuerst die Einkommensteuerdatei und die Auslandsdatei hinter --anlage.",
 };
 const BEKANNT: ReadonlySet<string> = new Set([
-  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT,
+  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT, AUSLAND_FORMAT,
   ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, FESTSTELLUNG_FORMAT, ...Object.keys(NICHT_PRUEFBAR),
 ]);
 function oeffne(name: string, inhalt: string): { datei: Datei; geschaetzt: Geschaetzt[] } {
@@ -180,6 +182,19 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
 }
 
 /** Rechnet einmal mit dem Rechenweg des Formats. Was dort abbricht, bricht auch hier ab. */
+/** Für steuerfreie Miete aus dem Ausland gibt es keine Anlage V. Der Titel darf sie dann nicht nennen. */
+function fuerVermietung(jahr: number, objekte: readonly Pick<AnlageV, "objekt" | "ausland">[], titel: string): Vorhaben {
+  const mit = objekte.filter((o) => o.ausland === null || o.ausland.folge === "steuerpflichtig");
+  const namen = (mit.length > 0 ? mit : objekte).map((o) => o.objekt).join(", ");
+  const inFormular = objekte.some((o) => o.ausland?.folge !== "ohneWirkung");
+  return {
+    was: `${mit.length > 0 ? titel : "Steuerfreie Miete aus dem Ausland, keine Anlage V,"} ${jahr}: ${namen}`, jahr, zeit: ganzesJahr(jahr), frist: inFormular ? jahresfrist(jahr) : null, fehlt: [],
+    hinweise: objekte.flatMap(({ objekt, ausland }) => ausland === null || ausland.folge === "steuerpflichtig" ? [] : [
+      `Für „${objekt}“ in „${ausland.staat}“ gibt es keine Anlage V, die Miete ist in Deutschland steuerfrei. ${ausland.folge === "progression" ? "Sie gehört nur in die Anlage AUS. Prüf dafür die Einkommensteuerdatei, mit Vermietungsdatei und Auslandsdatei hinter --anlage." : "Sie gehört in kein Formular."}`,
+    ]),
+  };
+}
+
 function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorhaben {
   const z = e.zeitraum === null ? null : leseZeitraum(e.zeitraum);
   const nur = NUR_ANLAGE[haupt.format];
@@ -210,11 +225,11 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
     }
     case VERMIETUNG_FORMAT: {
       const r = berechneAnlageV(leseVermietung(haupt.text));
-      return { was: `Anlage V ${r.jahr}: ${r.objekt}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return fuerVermietung(r.jahr, [r], "Anlage V");
     }
     case VERMIETUNGEN_FORMAT: {
       const r = berechneAnlagenV(leseVermietungen(haupt.text));
-      return { was: `Anlagen V ${r.jahr}: ${r.objekte.map((o) => o.objekt).join(", ")}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return fuerVermietung(r.jahr, r.objekte, "Anlagen V");
     }
     case ANLAGE_N_FORMAT: {
       const r = berechneAnlageN(leseAnlageN(haupt.text));

@@ -352,7 +352,7 @@ test("Lohnersatz: der Pauschbetrag geht nur ab, soweit ihn der Lohn nicht verbra
   assert.equal(est(2025, "40000,00", { lohnersatz: "12000,00" }).progression?.lohnersatzCent, 1077000);
   const e = angestellt(2025, "40000,00", { lohnersatz: "12000,00" });
   // 38.770 - 36 = 38.734. Satz auf 50.734: z = 3,3291, (176,64 z + 2.397) z + 1.015,13 = 10.952,6. 10.952 / 50.734 = 21,5871 %. × 38.734 = 8.361,5
-  assert.deepEqual([e.progression, e.tariflicheSteuerCent], [{ lohnersatzCent: 1200000, satz: "21,5871" }, 836100]);
+  assert.deepEqual([e.progression, e.tariflicheSteuerCent], [{ lohnersatzCent: 1200000, auslandCent: 0, satz: "21,5871" }, 836100]);
 });
 
 test("Nur Lohn: freiwillig bis vier Jahre, Lohnsteuer wird angerechnet", () => {

@@ -287,6 +287,8 @@ test("Anlage V: ganze Euro, Summen und verteilte Reparaturen", () => {
   assert.equal(vergleiche(erklaerung("anlage-v", name, alt("1193,00", "9783,00", "1557,00")), neu([therme])).klaeren.length, 1);
   bricht(() => vergleiche(erklaerung("anlage-v", name, alt("1190,00", "9781,00", "1559,00")), neu([therme])), /Summe der Werbungskosten/);
   bricht(() => vergleiche(erklaerung("anlage-v", name, [...alt("1190,00", "9780,00", "1560,00"), ...zeilen([87, "50", "10,00"])]), neu([therme])), /Kürzung/);
+  // Steuerfreie Miete aus dem Ausland steht nicht in der Anlage V.
+  bricht(() => vergleiche(erklaerung("anlage-v", name, alt("1190,00", "9780,00", "1560,00")), neu([therme], { staat: "USA" })), /liegt in „USA“/);
 });
 
 test("Anlage N: Tage und Kilometer als Anzahl, Steuerklasse, gleiche Kennzahl in zwei Zeilen", () => {
