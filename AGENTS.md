@@ -33,7 +33,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Investoren, Kapitalerhöhung oder neue Gesellschafter: Anteile und alte Verluste der GmbH | `.agents/skills/beteiligungswechsel/SKILL.md` |
 | Anlage V für vermietete Wohnungen und Häuser, auch mehrere oder gemeinsam mit dem Ehepartner | `.agents/skills/anlage-v/SKILL.md` |
 | Todesfall: Was ist wann zu tun, Fristen, Nachlass | `.agents/skills/erbfall/SKILL.md` |
-| Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil, Hausrat, Pflege oder Zugewinn: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
+| Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil, Hausrat, Pflege, Zugewinn, Witwenrente, Adoption oder Steuer im Ausland: Steuer, Freibetrag, Anzeige, Steuererklärung | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Darlehen in der Familie oder zwischen GmbH oder UG und Gesellschafter | `.agents/skills/darlehen/SKILL.md` |
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
@@ -129,6 +129,8 @@ pnpm steuern schenkung beispiel/schenkung-nachsteuer-2025.json    # GmbH-Anteil 
 pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json     # Immobilie mit Nießbrauch und Kredit
 pnpm steuern darlehen beispiel/darlehen-2026.json --jahr 2026     # auch --json
 pnpm steuern schenkung beispiel/erbfall-ehepartner-2025.json      # Ehepartner erbt, mit Hausrat und Zugewinn
+pnpm steuern schenkung beispiel/erbfall-ausland-2026.json         # Ehepartner erbt, mit Witwenrente und Ferienhaus in Spanien
+pnpm steuern schenkung beispiel/erbfall-erklaerung-2026.json      # Erbe nach Adoption, mit den Zeilen der Steuererklärung
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern anmeldung beispiel/anmeldung-2027.json               # auch --json, --schreiben

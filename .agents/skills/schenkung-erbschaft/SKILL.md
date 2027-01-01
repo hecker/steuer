@@ -1,6 +1,6 @@
 ---
 name: schenkung-erbschaft
-description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände, Immobilien und einen GmbH-Anteil ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Hausrat, Pflegefreibetrag, Zugewinnausgleich und vom Schenker übernommene Steuer berücksichtigen. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“, „GmbH-Anteile verschenken“, „Firma vererben“, „Verwaltungsvermögen“, „Lohnsumme“, „Behaltensfrist“, „Hausrat“, „Pflegefreibetrag“, „Zugewinnausgleich“, „Schenkungsteuer übernehmen“.
+description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände, Immobilien und einen GmbH-Anteil ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Hausrat, Pflegefreibetrag, Zugewinnausgleich, Witwen- und Waisenrente, ausländische Steuer, Adoption und vom Schenker übernommene Steuer berücksichtigen. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten, Zeilen der amtlichen Steuererklärung nennen. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“, „GmbH-Anteile verschenken“, „Firma vererben“, „Verwaltungsvermögen“, „Lohnsumme“, „Behaltensfrist“, „Hausrat“, „Pflegefreibetrag“, „Zugewinnausgleich“, „Schenkungsteuer übernehmen“, „Haus im Ausland geerbt“, „ausländische Erbschaftsteuer“, „Erbschaftsteuererklärung ausfüllen“, „Schenkungsteuererklärung“, „Adoption“.
 ---
 
 # Schenkung oder Erbschaft
@@ -20,7 +20,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen, vielleicht kurz nach einem To
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst.
 
-Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `beispiel/schenkung-immobilie-2027.json` oder für den Tod des Ehepartners `beispiel/erbfall-ehepartner-2025.json` und geh gleich zu Schritt 3.
+Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `beispiel/schenkung-immobilie-2027.json`, für den Tod des Ehepartners `beispiel/erbfall-ehepartner-2025.json`, mit Witwenrente und Ferienhaus in Spanien `beispiel/erbfall-ausland-2026.json` oder mit Adoption und Steuererklärung `beispiel/erbfall-erklaerung-2026.json` und geh gleich zu Schritt 3.
 
 Gab es gerade einen Todesfall, biete zuerst die Liste mit allen Fristen an: `.agents/skills/erbfall/SKILL.md`.
 
@@ -29,23 +29,23 @@ Gab es gerade einen Todesfall, biete zuerst die Liste mit allen Fristen an: `.ag
 - Schenkung oder Erbfall? Schon passiert oder geplant?
 - Wann genau? Bei Geld zählt meist der Eingang auf dem Konto. Im Erbfall auch: Seit wann weißt du davon? Bei einer Schenkung: Hat der Beschenkte erst später davon erfahren?
 - **Wie genau seid ihr verwandt?** Lass es dir beschreiben, statt ein Wort zu übernehmen. Nichte und Neffe sind Kinder von Bruder oder Schwester, Großnichte und Großneffe sind `sonstige`. Frag nach Stiefkindern: Stief- und Adoptivkinder zählen wie leibliche, auch die von Kindern (`enkel`) und von Geschwistern (`nichte-neffe`). Der Ehepartner eines Stiefkindes ist `schwiegerkind`.
-- **Gab es in der Familie eine Adoption**, auch bei den Eltern oder Großeltern? Dann kann das Verhältnis günstiger sein als gedacht. Entscheide das nie selbst. Schreib es als offenen Punkt auf und rate zur Klärung mit einer Steuerberatung. Du kannst beide Möglichkeiten rechnen und nebeneinander zeigen, als „wenn … gilt“.
+- **Gab es in der Familie eine Adoption**, auch bei den Eltern oder Großeltern? Dann kann das Verhältnis günstiger sein als gedacht. Frag: Wer wurde adoptiert und von wem? War die Person damals minderjährig? Steht im Beschluss § 1772 BGB? Wann wurde er zugestellt, von welchem Gericht? Wurde die Adoption aufgehoben, oder gab es noch eine? Seid ihr über die neue oder die bisherige Familie verwandt, und wirklich verwandt oder nur über ein Stiefkind? Lass dir den Beschluss zeigen, statt zu raten, und trag die Antworten unter `adoption` ein. Welches Verhältnis gilt, prüft das Programm. Bricht es ab, ist das ein offener Punkt für eine Steuerberatung.
 - Hat dieselbe Person in den letzten zehn Jahren schon etwas geschenkt, auch kleinere Beträge? Übliche Geschenke, z. B. zum Geburtstag, und Geld für Unterhalt oder Ausbildung zählen nicht. Gibt es dazu Bescheide?
 - Ist die Schenkung schon angezeigt? Wann, wie, und gibt es einen Beleg?
 - Bei einer Schenkung: Hat ein Notar sie beurkundet?
 - Im Erbfall: Hat ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul ein Testament oder einen Erbvertrag **eröffnet**, und erbst du daraus? Ein Notar, der nur beim Erbschein geholfen hat, zählt nicht.
-- Erbt der Ehepartner oder ein Kind: Gibt es wegen des Todes **irgendeine Versorgung**? Frag einzeln nach Witwen-, Witwer- oder Waisenrente, Beamtenversorgung, Versorgungswerk, Betriebsrente und einmaligen Zahlungen wie Sterbegeld.
+- Erbt der Ehepartner oder ein Kind: Gibt es wegen des Todes **irgendeine Versorgung**? Frag einzeln nach Witwen-, Witwer- oder Waisenrente, Beamtenversorgung, Versorgungswerk, Betriebsrente und einmaligen Zahlungen wie Sterbegeld. Nimm die Beträge aus den Bescheiden, brutto. Gibt es noch keinen Bescheid, schreib einen offenen Punkt.
 - Gehören Hausrat, ein Auto oder andere Gegenstände dazu? Was sind sie heute wert, laut dem Menschen? Sind Münzen, Gold oder Edelsteine dabei?
 - Hat der Empfänger den Schenker oder Verstorbenen gepflegt? Wie viele Stunden, gab es dafür Geld oder einen Vertrag, und welche Nachweise gibt es?
 - Bei einer Schenkung: Zahlt der Schenker auch die Steuer? War ein Teil ein übliches Geschenk zu einem Anlass oder Geld für Ausbildung? Ob es üblich war, entscheidest du nicht. Nenn immer auch die Steuer ohne diese Befreiung.
 
-Gehört auch ein Firmenanteil dazu, rechnet das Programm Gegenstände, Pflege, übliche Geschenke, übernommene Steuer und Zugewinn nicht mit. Es bricht ab.
+Gehört auch ein Firmenanteil dazu, rechnet das Programm Gegenstände, Pflege, übliche Geschenke, übernommene Steuer, Zugewinn, Immobilien und Steuer im Ausland nicht mit. Es bricht ab.
 
 **Nur beim Tod des Ehepartners:** Gab es einen Ehevertrag? Ohne ihn lohnt sich `zugewinn`, wenn sonst Steuer anfällt. Rechne deshalb zuerst ohne. Frag dann beide Vermögen ab, am Tag der Hochzeit und am Todestag, und was jeder in der Ehe geerbt oder von anderen geschenkt bekommen hat. Frag auch, ob ihr euch gegenseitig mehr als Übliches geschenkt habt, auch vor mehr als zehn Jahren. Das rechnet das Programm nicht. Wurde eine Lebenspartnerschaft in eine Ehe umgewandelt, zählt statt der Hochzeit ihr Beginn. Ist das Vermögen am Anfang unbekannt, trag nie null ein, sondern schreib einen offenen Punkt. Fehlt der Preisindex für das Todesjahr, such ihn beim Statistischen Bundesamt und lass ihn bestätigen.
 
 **Nur mit einer Immobilie**, je Immobilie:
 
-- Liegt sie in Deutschland? Welcher Anteil daran wird übertragen?
+- Liegt sie in Deutschland? Sonst gehört sie unter `ausland`, siehe unten. Welcher Anteil daran wird übertragen?
 - Gibt es einen Bescheid über den Wert, ein Gutachten oder einen Kaufpreis aus dem letzten Jahr? Sonst nur ein Betrag, den der Mensch selbst nennt (`erwartet`). Schlag nie einen vor. Wie das Finanzamt bewertet, steht in `docs/schenkungsdatei.md`.
 - Wie groß ist die ganze Fläche, und was davon ist als Wohnung vermietet? Zahlt dort wirklich jemand Miete?
 - Wohnte der Verstorbene bis zuletzt dort? Zieht der Erbe selbst ein, und wann? Lebt er dort hauptsächlich, oder ist es nur eine Zweit-, Ferien- oder Wochenendwohnung? Die ist nicht steuerfrei. Bei Eheleuten: Lebt ihr dort zusammen?
@@ -53,6 +53,13 @@ Gehört auch ein Firmenanteil dazu, rechnet das Programm Gegenstände, Pflege, �
 - Behält jemand Nießbrauch oder Wohnrecht? Auf Lebenszeit, für das ganze Haus, für wen, was ist es im Jahr wert? Hat das Gutachten das Recht schon abgezogen?
 - Geht die Immobilie wegen Testament, Vertrag oder Teilung des Erbes an jemand anderen?
 - Wann hat der Schenker oder Verstorbene sie gekauft?
+
+**Nur mit Ausland**, also Immobilie im Ausland oder Schenker oder Verstorbener von dort:
+
+- Wo wohnten beide, auch in den letzten zehn Jahren? Welche Staatsangehörigkeit hatte der Verstorbene? Nach ihr fragst du nur bei Schweiz und USA und wenn der Verstorbene im Ausland wohnte. Bei Frankreich: Hat der Staat dort auch Möbel, Autos, Kunst oder Anteile an einer Immobiliengesellschaft besteuert? Das rechnet das Programm nicht, es kann aber anrechenbar sein.
+- Verlangt der andere Staat Steuer? Ob dort eine anfällt, sagst du nie selbst. Rate zu einer Beratung in diesem Staat.
+- Welche Steuer genau, für wen und wofür? Gibt es Bescheid und Zahlungsbeleg? Betrifft sie auch andere Sachen oder Personen, teil sie nicht selbst auf, sondern schreib einen offenen Punkt.
+- Fremde Währung: Lass dir den amtlichen Briefkurs vom Todestag oder Tag der Schenkung nennen und die Umrechnung bestätigen.
 
 Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/schenkung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
 
@@ -83,7 +90,7 @@ Lies `docs/schenkungsdatei.md`. Zeig die Angaben als kurze Tabelle und lass sie 
 pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json
 ```
 
-1. **Frist für die Anzeige.** Nennt das Programm zwei, sag beide und für wen sie gelten. Ist sie vorbei, zuerst das: heute noch nachholen. War die Anzeige lange verschwiegen, vorher zu einer Steuerberatung oder Anwältin.
+1. **Frist für die Anzeige.** Nennt das Programm zwei, sag beide und für wen sie gelten. Ist sie vorbei, zuerst das: bald nachholen. War die Anzeige lange verschwiegen, vorher zu einer Steuerberatung oder Anwältin.
 2. **Steuer**, mit Steuerklasse und Freibetrag in einem Satz.
 3. **Frühere Schenkungen:** was mitzählt und ab wann nicht mehr.
 4. **Mit Immobilie:** den Rechenweg in zwei, drei Sätzen und jeden Tag unter „Diese Tage merken“. Beim geerbten Familienheim auch die Steuer, falls die Befreiung wegfällt.
@@ -97,7 +104,16 @@ Ist die Schenkung erst geplant und eine Rechtsfrage offen, sag, dass es vorher e
 
 Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
-## 4. Anzeige
+## 4. Steuererklärung, nur wenn das Finanzamt sie verlangt
+
+Mit einem Firmenanteil nennt das Programm keine Zeilen und bricht mit `erklaerung` ab. Dafür braucht es eine Steuerberatung.
+
+1. Frag nach dem Brief des Finanzamts: Welche Vordrucke, bis wann?
+2. Trag `erklaerung` ein und frag je Eintrag, was es ist, für das Feld `formular`. Ist unklar, was dazu passt, nimm `anderes` und sag es.
+3. Rechne neu und geh Zeile für Zeile durch. „offen“ und Zeilen ohne Betrag füllt der Mensch selbst. Nenn die Anlagen, deren Zeilen das Programm nicht kennt.
+4. Passen die Zeilen nicht zum Vordruck des Finanzamts, zählt der Text, nicht die Nummer. Der Mensch unterschreibt und gibt selbst ab.
+
+## 5. Anzeige
 
 ```sh
 pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json --schreiben
@@ -107,7 +123,7 @@ Vor dem Absenden: `pnpm steuern abgabe ~/Steuern/schenkung/schenkung.json`. Bei 
 
 Geh jeden Satz mit dem Menschen durch. Er füllt die eckigen Klammern, unterschreibt und sendet selbst. Rate, einen Beleg über den Eingang aufzubewahren.
 
-## 5. Jedes Jahr nach der Übertragung eines Firmenanteils
+## 6. Jedes Jahr nach der Übertragung eines Firmenanteils
 
 Nimm dieselbe Datei und frag nach Löhnen, Ausschüttungen, Gewinnen und Einlagen seit dem Tag der Übertragung. Trag sie unter `stand` ein und rechne neu. Löhne und Ausschüttungen haben dort eigene Enden, beide Tage stehen in der Ausgabe. Alles andere bleibt, wie es war. Frag auch, ob etwas verkauft, aufgelöst oder umgebaut wurde oder geplant ist, und ob die Gesellschaft insolvent ist.
 
