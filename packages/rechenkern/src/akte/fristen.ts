@@ -1,5 +1,5 @@
 /** Alle Fristen, die aus der Akte selbst folgen: Meldungen, Vorauszahlungen, Erklärungen, Abschluss, Offenlegung und eigene. */
-import { type Tag, jahrVon, keinWerktag, landesfeiertage, monatsende, naechsterWerktag, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, keinWerktag, landesfeiertage, monatsende, naechsterWerktag, plusMonate, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Zeitraum, abgabefrist, zeitraeumeImJahr } from "../umsatzsteuer/zeitraum.ts";
 import { type Akte, type Aktenjahr, type Jahrespunkt, PUNKTE, type Uebersichtsfrist, VORAUSZAHLUNGEN, type Vorauszahlungssteuer } from "./format.ts";
@@ -126,20 +126,31 @@ function jahresfrist(akte: Akte, j: Aktenjahr, p: Jahrespunkt, heute: Tag): Uebe
       hinweise: ["Diesen Tag hat das Finanzamt gesetzt oder verlängert. Er stammt aus der Akte.", ...(grund ? [`Der Tag ist kein Werktag (${grund}). Das Programm verschiebt ihn nicht, weil das von der Art des Schreibens abhängt (§ 108 Abs. 3 und 5 AO).`] : [])],
     });
   }
-  const wissen = ladeWissen("uebersicht", j.jahr);
   if (freiwillig) {
     return frist(akte, heute, {
       ...basis, art: "erklaerung", titel: `Freiwillige ${art.bezeichnung} ${j.jahr} abgeben`, freiwillig: true, verschiebt: false,
-      gesetzlich: tag(j.jahr + wissen.wert("freiwilligJahre"), 12, 31), grundlage: "§ 46 Abs. 2 Nr. 8 EStG, § 169 Abs. 2 AO",
+      gesetzlich: tag(j.jahr + ladeWissen("uebersicht", j.jahr).wert("freiwilligJahre"), 12, 31), grundlage: "§ 46 Abs. 2 Nr. 8 EStG, § 169 Abs. 2 AO",
       hinweise: ["Gilt nur, wenn keine Pflicht besteht. Sonst ist die Erklärung viel früher fällig."],
     });
   }
-  const monate = j.steuerberatung ? wissen.wert("steuererklaerungMitBeratung") : ladeWissen("fristen", j.jahr).wert("steuererklaerung");
+  const fristen = ladeWissen("fristen", j.jahr);
+  const monate = j.steuerberatung ? fristen.wert("steuererklaerungMitBeratung") : fristen.wert("steuererklaerung");
   return frist(akte, heute, {
     ...basis, art: "erklaerung", titel, gesetzlich: monatsende(silvester, monate),
     grundlage: art.grundlage.replace("§ 149 AO", `§ 149 Abs. ${j.steuerberatung ? 3 : 2} AO, § 108 Abs. 3 AO`),
     hinweise: j.steuerberatung ? ["Gilt nur, wenn eine Steuerberatung diese Erklärung macht. Das Finanzamt kann sie früher verlangen (§ 149 Abs. 4 AO). Dann trag den Tag unter „bis“ ein."] : [],
   });
+}
+
+/** Was die Umsatzsteuererklärung über die Voranmeldungen hinaus ergibt, ist ohne Bescheid fällig. Nach einem Bescheid gilt sein Tag. */
+function umsatzsteuerzahlung(akte: Akte, j: Aktenjahr, heute: Tag): Uebersichtsfrist[] {
+  const p = j.punkte.find((x) => x.schluessel === "umsatzsteuer");
+  if (p?.stand !== "abgegeben" || p.am === null || p.ergebnis === "abgelehnt") return [];
+  return [frist(akte, heute, {
+    kennung: `zahlung-umsatzsteuer-${j.jahr}`, art: "zahlung", titel: `Nachzahlung laut Umsatzsteuererklärung ${j.jahr} bezahlen`,
+    gesetzlich: plusMonate(p.am, ladeWissen("uebersicht", j.jahr).wert("umsatzsteuerNachzahlungMonate")), grundlage: "§ 18 Abs. 4 UStG, § 108 Abs. 3 AO",
+    hinweise: ["Fällig einen Monat nach der Abgabe, auch ohne Bescheid. Zu zahlen ist nur, was über die Voranmeldungen hinausgeht. Trag Betrag und Zahltag unter „abgaben“ ein, auch 0 € oder eine Erstattung."],
+  })];
 }
 
 const eigene = (akte: Akte, heute: Tag): Uebersichtsfrist[] => akte.weitere.map((w, i) => {
@@ -152,6 +163,6 @@ const eigene = (akte: Akte, heute: Tag): Uebersichtsfrist[] => akte.weitere.map(
 });
 
 export const fristenAusAkte = (akte: Akte, heute: Tag): Uebersichtsfrist[] => [
-  ...akte.jahre.flatMap((j) => [...meldungen(akte, j, heute), ...vorauszahlungen(akte, j, heute), ...j.punkte.flatMap((p) => jahrespunktfrist(akte, j, p, heute) ?? [])]),
+  ...akte.jahre.flatMap((j) => [...meldungen(akte, j, heute), ...vorauszahlungen(akte, j, heute), ...umsatzsteuerzahlung(akte, j, heute), ...j.punkte.flatMap((p) => jahrespunktfrist(akte, j, p, heute) ?? [])]),
   ...eigene(akte, heute),
 ];

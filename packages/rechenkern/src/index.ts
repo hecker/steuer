@@ -94,5 +94,5 @@ export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegu
 export * from "./akte/format.ts";
 export { type Ordnerdatei } from "./akte/beilagen.ts";
 export { type Jahresstand, type Uebersicht, berechneUebersicht } from "./akte/uebersicht.ts";
-export { ICS_HINWEIS, kalenderdatei } from "./akte/kalender.ts";
+export { ICS_HINWEIS, hatTermine, kalenderdatei } from "./akte/kalender.ts";
 export { type Zahlungsabgleich, type Zahlungsabweichung, type Zahlungsseite, abweichungText, jahreswechselText } from "./akte/zahlungen.ts";

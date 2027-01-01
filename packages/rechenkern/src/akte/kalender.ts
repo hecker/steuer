@@ -1,5 +1,6 @@
 /** Kalenderdatei nach RFC 5545. Nur Titel, Tag und Fundstelle: keine Beträge, keine Steuernummern. */
 import { type Tag, plusTage } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Uebersichtsfrist, pruefzahl } from "./format.ts";
 
 export const ICS_HINWEIS = "Im Kalender stehen Namen der Akten, Fristen und Tage, aber keine Beträge und Steuernummern. Legst du ihn bei einem Anbieter ab, sieht der diese Angaben.";
@@ -28,9 +29,13 @@ const uid = (f: Uebersichtsfrist): string => `${pruefzahl(`${f.akte}\n${f.kennun
 
 const kurz = (t: Tag): string => t.replaceAll("-", "");
 
-/** Nur was noch zu tun ist. Erledigtes fehlt, und verstrichene Möglichkeiten auch. */
+const zuTun = (f: Uebersichtsfrist): boolean => f.stand === "offen" || f.stand === "ueberfaellig";
+export const hatTermine = (fristen: readonly Uebersichtsfrist[]): boolean => fristen.some(zuTun);
+
+/** Nur was noch zu tun ist. Erledigtes fehlt, und verstrichene Möglichkeiten auch. Ein Kalender ohne Termin ist nach RFC 5545 ungültig. */
 export function kalenderdatei(fristen: readonly Uebersichtsfrist[], heute: Tag): string {
-  const termine = fristen.filter((f) => f.stand === "offen" || f.stand === "ueberfaellig").flatMap((f) => [
+  if (!hatTermine(fristen)) throw new SteuernFehler("Nach den Akten ist nichts offen. Ein Kalender ohne Termine lässt sich nicht importieren, deshalb gibt es keine Datei.");
+  const termine = fristen.filter(zuTun).flatMap((f) => [
     "BEGIN:VEVENT",
     `UID:${uid(f)}`,
     `DTSTAMP:${kurz(heute)}T000000Z`,

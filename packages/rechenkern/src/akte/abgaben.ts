@@ -5,7 +5,7 @@ import { alsText, summe } from "../gemeinsam/geld.ts";
 import type { Abgabe, Akte, Uebersichtsfrist } from "./format.ts";
 
 /** Meldungen, mit denen auch Geld fällig wird. Die Zusammenfassende Meldung gehört nicht dazu. */
-export const MIT_ZAHLUNG = /^(voranmeldung|sondervorauszahlung|lohnsteuer)-/;
+export const MIT_ZAHLUNG = /^(voranmeldung|sondervorauszahlung|lohnsteuer|zahlung-umsatzsteuer)-/;
 
 function trageEin(f: Uebersichtsfrist, a: Abgabe, zuFrueh: boolean): void {
   const abgegeben = a.abgegebenAm !== null && a.ergebnis !== "abgelehnt" && !zuFrueh;
@@ -31,12 +31,29 @@ function trageEin(f: Uebersichtsfrist, a: Abgabe, zuFrueh: boolean): void {
   }
 }
 
+/** Die Abgabe steht hier schon unter „stand“, unter „abgaben“ fehlt nur noch das Geld. */
+function trageJahreszahlungEin(akte: Akte, a: Abgabe, f: Uebersichtsfrist | undefined): string[] {
+  const p = akte.jahre.find((j) => a.frist === `zahlung-umsatzsteuer-${j.jahr}`)?.punkte.find((x) => x.schluessel === "umsatzsteuer");
+  const doppelt = a.abgegebenAm !== null ? [`„${a.frist}“ unter „abgaben“ braucht kein „abgegebenAm“. Es zählt der Tag aus „stand“.`] : [];
+  if (f && p) {
+    trageEin(f, { ...a, abgegebenAm: p.am, transferticket: p.transferticket, ergebnis: p.ergebnis }, false);
+    return doppelt;
+  }
+  if (p?.stand !== "bescheid-da") return [`„${a.frist}“ steht unter „abgaben“, aber die Umsatzsteuererklärung ist nach „stand“ nicht abgegeben. Bitte prüfen.`];
+  const bezahlt = a.bezahltAm !== null || a.lastschrift || (a.betrag !== null && a.betrag <= 0);
+  return bezahlt || p.geprueft ? doppelt : [...doppelt, `„${a.frist}“ ist nach „abgaben“ nicht bezahlt. Was du selbst erklärt hast, war einen Monat nach der Abgabe fällig, nicht erst mit dem Bescheid. Bitte prüfen.`];
+}
+
 /** Ergänzt die Fristen und gibt zurück, was nicht passt. */
 export function trageAbgabenEin(akte: Akte, fristen: readonly Uebersichtsfrist[]): string[] {
   return akte.abgaben.flatMap((a) => {
     const f = fristen.find((x) => x.kennung === a.frist);
+    if (a.frist.startsWith("zahlung-umsatzsteuer-")) return trageJahreszahlungEin(akte, a, f);
     if (!f || f.art !== "meldung") return [`„${a.frist}“ unter „abgaben“ gehört zu keiner Meldung. Die Kennungen stehen in der Übersicht.`];
-    const zuFrueh = f.ab !== null && a.abgegebenAm !== null && a.abgegebenAm < f.ab;
+    const vorDemEnde = f.ab !== null && a.abgegebenAm !== null && a.abgegebenAm < f.ab;
+    // § 41a EStG nennt nur den letzten Tag. Hat das Finanzamt eine frühe Lohnsteuer-Anmeldung angenommen, zählt sie.
+    const zuFrueh = vorDemEnde && !(f.kennung.startsWith("lohnsteuer-") && a.ergebnis === "angenommen");
+    if (vorDemEnde && !zuFrueh) f.hinweise.push("Abgegeben, bevor der Zeitraum vorbei war. Kam danach noch Lohn dazu, berichtige die Anmeldung.");
     trageEin(f, a, zuFrueh);
     return zuFrueh && a.abgegebenAm && f.ab ? [`„${a.frist}“ ist am ${tagAlsText(a.abgegebenAm)} abgegeben, geht aber erst ab ${tagAlsText(f.ab)}. Die Abgabe zählt deshalb nicht. Bitte prüfen.`] : [];
   });
@@ -53,9 +70,8 @@ export interface GebuchteZahlung {
 export function gebuchteZahlungen({ buchungen }: Buchhaltung, datei: string): GebuchteZahlung[] {
   const nach = new Map<string, { cent: number; am: string }[]>();
   for (const b of buchungen) {
-    // „2026-jahr“ gehört zur Jahreserklärung, nicht zu einer Meldung.
-    if (b.art !== "umsatzsteuer" || b.fuer.endsWith("-jahr")) continue;
-    const kennung = b.fuer.endsWith("-sondervorauszahlung") ? `sondervorauszahlung-${b.fuer.slice(0, 4)}` : `voranmeldung-${b.fuer}`;
+    if (b.art !== "umsatzsteuer") continue;
+    const kennung = b.fuer.endsWith("-jahr") ? `zahlung-umsatzsteuer-${b.fuer.slice(0, 4)}` : b.fuer.endsWith("-sondervorauszahlung") ? `sondervorauszahlung-${b.fuer.slice(0, 4)}` : `voranmeldung-${b.fuer}`;
     nach.set(kennung, [...(nach.get(kennung) ?? []), { cent: b.richtung === "gezahlt" ? b.betrag : -b.betrag, am: b.zahlungsdatum }]);
   }
   return [...nach].map(([kennung, z]) => ({ kennung, betragCent: summe(z.map((x) => x.cent)), am: z.map((x) => x.am).sort().at(-1) ?? "", datei }));

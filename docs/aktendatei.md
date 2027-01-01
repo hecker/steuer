@@ -43,13 +43,13 @@ Lässt sich eine davon nicht auswerten, steht das unter „Bitte klären“. Ist
 | --- | --- |
 | `format` | `"steuern-akte/1"` |
 | `art` | `"person"`, `"betrieb"` (Einzelunternehmen, Freiberufler) oder `"gesellschaft"` (GmbH, UG) |
-| `name` | Name für Liste und Kalender, ohne Steuernummer |
+| `name` | Name für Liste und Kalender, ohne Steuernummer und Beträge. Eine einzelne Zahl mit vier Ziffern darf darin stehen |
 | `seit` | Tag, an dem Betrieb oder Gesellschaft begann. `null`, wenn das vor 2025 war, und bei Personen |
 | `jahre` | je Jahr ein Eintrag, siehe unten. 2025 bis 2027 |
 | `allesErledigtBis` | Bis zu diesem Tag sind alle fälligen Meldungen abgegeben und bezahlt und alle Vorauszahlungen bezahlt, z. B. `"2026-09-30"`. Spart das Abhaken alter Monate. `null`, wenn das niemand sicher weiß. Erklärungen, Bescheide, Nachweise und Anzeigen hakt das nicht ab |
 | `abgaben` | je Meldung, was abgegeben und was bezahlt ist, siehe unten |
 | `erledigt` | andere abgehakte Fristen, z. B. Vorauszahlungen: `{ "frist": "vorauszahlung-einkommensteuer-2026-Q4", "am": "2026-12-08" }`. Die Kennung steht in der Übersicht |
-| `weitere` | eigene Fristen: `{ "was": "…", "bis": "2026-11-30" }`, später mit `erledigtAm`. Ohne Beträge und lange Nummern, denn sie stehen im Kalender |
+| `weitere` | eigene Fristen: `{ "was": "…", "bis": "2026-11-30" }`, später mit `erledigtAm`. Ohne Beträge und lange Nummern, denn sie stehen im Kalender. Tage mit Punkt am Ende: `30.11.` |
 | `zahlungen` | Zahlungen an oder von einer anderen Akte, siehe unten |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
@@ -77,6 +77,16 @@ Nur `frist` ist Pflicht, alles andere ist freiwillig:
 
 **Abgegeben, aber nicht bezahlt** bleibt in der Liste, mit demselben letzten Tag. Steht im selben Ordner eine Buchungsdatei mit einer Zahlung für diesen Zeitraum, schlägt das Programm sie vor. Eintragen musst du sie selbst.
 
+Eine Lohnsteuer-Anmeldung vor dem Ende des Monats zählt nur mit `"ergebnis": "angenommen"`. Das Gesetz nennt nur den letzten Tag ([§ 41a EStG](https://www.gesetze-im-internet.de/estg/__41a.html)).
+
+**Nachzahlung laut Umsatzsteuererklärung:** Sie ist einen Monat nach der Abgabe fällig, ohne Bescheid ([§ 18 Abs. 4 UStG](https://www.gesetze-im-internet.de/ustg_1980/__18.html)). Steht `umsatzsteuer` auf `abgegeben`, erscheint sie mit der Kennung `zahlung-umsatzsteuer-<jahr>` und bleibt, bis hier Zahltag, Lastschrift oder ein Betrag von 0 € oder weniger steht. Die Abgabe selbst steht unter `stand`:
+
+```json
+{ "frist": "zahlung-umsatzsteuer-2025", "betrag": "84,20", "bezahltAm": "2026-09-09" }
+```
+
+`allesErledigtBis` hakt sie nicht ab.
+
 ### Ein Jahr
 
 | Feld | Bedeutung |
@@ -85,8 +95,10 @@ Nur `frist` ist Pflicht, alles andere ist freiwillig:
 | `steuerberatung` | Macht eine Steuerberatung **alle** Erklärungen dieser Akte? Dann ist die Frist länger |
 | `einkommensteuerPflicht` | nur bei Personen: Ist die Steuererklärung Pflicht? Ohne Pflicht bleiben vier Jahre. Im Zweifel `true` |
 | `stand` | für jeden Punkt der Tabelle unten ein Eintrag |
-| `meldungen` | nicht bei Personen: `voranmeldung` (`monat`, `quartal`, `keine`), `dauerfristverlaengerung`, `zusammenfassendeMeldung` (`monat`, `quartal`, `keine`), `lohnsteuer` (`monat`, `quartal`, `jahr`, `keine`) |
+| `meldungen` | nicht bei Personen: `voranmeldung` (`monat`, `quartal`, `keine`), `dauerfristverlaengerung`, `zusammenfassendeMeldung` (`monat`, `quartal`, `keine`), `lohnsteuer` (`monat`, `quartal`, `jahr`, `keine`). Freiwillig: `nurSteuerfreieUmsaetze`, siehe unten |
 | `vorauszahlungen` | je Steuer die Quartale, für die ein Bescheid eine Zahlung nennt, z. B. `{ "einkommensteuer": [1, 2, 3, 4] }`, sonst `[]`. Person: `einkommensteuer`. Betrieb: `gewerbesteuer`. Gesellschaft: `koerperschaftsteuer` und `gewerbesteuer` |
+
+Wer 2026 oder 2027 begonnen hat, meldet 2027 die Umsatzsteuer jeden Monat ([§ 18 Abs. 2 Satz 4 UStG](https://www.gesetze-im-internet.de/ustg_1980/__18.html)). Steht dort etwas anderes, meldet das Programm es unter „Bitte klären“. Ausnahme: nur steuerfreie Umsätze ohne Vorsteuerabzug, auch als Kleinunternehmer. Dann `"nurSteuerfreieUmsaetze": true` eintragen.
 
 ### Der Stand
 
@@ -104,7 +116,7 @@ Nur `frist` ist Pflicht, alles andere ist freiwillig:
 - `transferticket` und `ergebnis`: freiwillig bei Steuererklärungen, EÜR und E-Bilanz, wie oben. Eine abgelehnte Erklärung gilt als nicht abgegeben.
 - `bis`: nur wenn das Finanzamt eine andere Frist gesetzt oder sie verlängert hat.
 - `grund`: nötig bei `nicht-noetig`, z. B. `"Freiberuflich, kein Gewerbe"`.
-- `geprueft`: nur bei `bescheid-da`. `true` heißt: geprüft und bezahlt, es braucht keine Bescheiddatei.
+- `geprueft`: nur bei `bescheid-da`. `true` heißt: geprüft und bezahlt, es braucht keine Bescheiddatei. Liegt sie im Ordner, sind Einspruch und Nachzahlung damit erledigt.
 
 ### Zahlungen zwischen den eigenen Akten
 
@@ -125,6 +137,6 @@ Gleich heißt: derselbe Betrag und dieselbe Art, höchstens sieben Tage auseinan
 
 ## Kalender
 
-`--ics` schreibt alles Offene und Überfällige als ganztägige Termine, am letzten Tag der Frist und ohne Erinnerung. Im Kalender stehen Namen, Fristen und Tage, aber keine Beträge, Steuernummern und Transfertickets. Legst du ihn bei einem Anbieter wie Google oder Apple ab, sieht der diese Angaben.
+`--ics` schreibt alles Offene und Überfällige als ganztägige Termine, am letzten Tag der Frist und ohne Erinnerung. Ist nichts offen, gibt es keine Datei. Im Kalender stehen Namen, Fristen und Tage, aber keine Beträge, Steuernummern und Transfertickets. Legst du ihn bei einem Anbieter wie Google oder Apple ab, sieht der diese Angaben.
 
 Die Datei ändert sich nicht von selbst. Hast du etwas erledigt, schreib sie neu. Dieselbe Frist behält ihre Kennung, damit ein Kalender sie wiedererkennt. Ob er beim erneuten Import alte Termine ersetzt oder löscht, hängt vom Kalender ab. Am einfachsten ist ein eigener Kalender nur für Steuern, den du vorher leerst. Zum Abonnieren muss die Datei an einem Ort liegen, den dein Kalender lesen kann. Das Programm lädt sie nirgends hoch.

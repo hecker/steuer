@@ -277,11 +277,11 @@ function ordnerhinweise({ inhalt, akten, andere, dateien, heute, ungebucht }: Be
 }
 
 /** `alleFristen`: der Abschnitt aus den Akten, falls es welche gibt */
-export function startseite(r: Rahmen, alleFristen: Html | null): Html {
+export function startseite(r: Rahmen, alleFristen: { inhalt: Html; naechster: boolean } | null): Html {
   const { bestand } = r;
   if (bestand.dateien.length === 0 && alleFristen) {
     return geruest(r, "Alles auf einen Blick", null, null, html`${titelblock("Alles auf einen Blick", html`Stand ${datum(bestand.heute)}, aus den Akten im Ordner`)}
-${alleFristen}
+${alleFristen?.inhalt}
 ${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(bestand.fragenOhneDatei))}
 ${ordnerhinweise(bestand)}`);
   }
@@ -292,8 +292,8 @@ ${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(b
 ${ordnerhinweise(bestand)}`);
   }
   return geruest(r, "Alles auf einen Blick", null, null, html`${titelblock("Alles auf einen Blick", html`Stand ${datum(bestand.heute)}, aus allen Dateien im Ordner`)}
-${alleFristen}
-${abschnitt("Nächster Schritt", aufgabenblock(bestand.dateien, bestand.heute, (d) => (doppelt(bestand.dateien, d) || d.art === "kaputt" ? dateiname(bestand.dateien, d) : d.firma)))}
+${alleFristen?.inhalt}
+${abschnitt(alleFristen?.naechster ? "Aus den einzelnen Dateien" : "Nächster Schritt", aufgabenblock(bestand.dateien, bestand.heute, (d) => (doppelt(bestand.dateien, d) || d.art === "kaputt" ? dateiname(bestand.dateien, d) : d.firma)))}
 ${abschnitt("Dateien", html`<ul class="zeilen">${bestand.dateien.map((d) => html`<li><a href="${adresse("/datei", { datei: d.pfad })}" data-fremd>${dateiname(bestand.dateien, d)}</a>
 <span class="leise">${d.art === "kaputt" ? d.jahrFehlt !== null ? `${d.jahrFehlt} geht noch nicht` : html`<span class="warnung">nicht lesbar</span>` : d.art === "holding" ? "Jahresabschluss Holding" : d.art === "anteilstausch" ? "Sperrfrist und Nachweise" : "Umsatzsteuer und Gewinn"}</span></li>`)}</ul>`)}
 ${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(bestand.fragenOhneDatei))}

@@ -28,7 +28,7 @@
     }
   ],
   "allesErledigtBis": "2026-09-30",
-  "abgaben": [],
+  "abgaben": [{ "frist": "zahlung-umsatzsteuer-2025", "betrag": "84,20", "bezahltAm": "2026-09-09" }],
   "erledigt": [],
   "weitere": [],
   "zahlungen": [{ "am": "2026-08-10", "richtung": "an", "partner": "Mira Sandkorn (erfunden)", "art": "entnahme", "betrag": "2000,00" }],

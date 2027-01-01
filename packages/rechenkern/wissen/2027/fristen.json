@@ -10,6 +10,7 @@
   },
   "werte": {
     "steuererklaerung": {"wert": 7, "einheit": "Monate", "text": "Abgabe der Steuererklärungen ohne Steuerberatung, gerechnet ab Jahresende", "quelle": "ao149", "stelle": "Abs. 2 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "steuererklaerungMitBeratung": {"wert": 14, "einheit": "Monate", "text": "Abgabe der Steuererklärungen, wenn eine Steuerberatung oder ein Lohnsteuerhilfeverein mit der Erstellung beauftragt ist: letzter Tag im Februar des zweiten Jahres", "quelle": "ao149", "stelle": "Abs. 3; Ausnahmen in Abs. 4 und 5", "geprueft": "2027-01-01", "status": "belegt"},
     "verspaetungszuschlagPflicht": {"wert": 14, "einheit": "Monate", "text": "Ab dieser Verspätung nach Jahresende ist ein Verspätungszuschlag grundsätzlich vorgeschrieben", "quelle": "ao152", "stelle": "Abs. 2 Nr. 1; Ausnahmen in Abs. 3", "geprueft": "2027-01-01", "status": "belegt"},
     "verspaetungszuschlagSatz": {"wert": 0.25, "einheit": "Prozent", "text": "Verspätungszuschlag je angefangenem Monat auf die Nachzahlung", "quelle": "ao152", "stelle": "Abs. 5 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
     "verspaetungszuschlagMindest": {"wert": 2500, "einheit": "Cent", "text": "Verspätungszuschlag je angefangenem Monat: Mindestbetrag", "quelle": "ao152", "stelle": "Abs. 5 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},

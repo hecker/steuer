@@ -195,6 +195,79 @@ test("Abgegeben und bezahlt sind zwei Schritte", () => {
   assert.doesNotMatch(kalenderdatei(k.fristen, HEUTE).replaceAll("\r\n ", ""), /geheim|476/);
 });
 
+test("Nachzahlung laut Umsatzsteuererklärung: einen Monat nach der Abgabe, ohne Bescheid", () => {
+  const mit = (stand: Objekt, abgaben: Objekt[] = [], heute = HEUTE) => rechne(akte("betrieb", [jahr("betrieb", 2025, { stand: { umsatzsteuer: stand } }), jahr("betrieb", 2026)], { abgaben, allesErledigtBis: heute }), heute);
+  const ab = (am: string) => ({ stand: "abgegeben", am });
+  const zahlung = "zahlung-umsatzsteuer-2025";
+  // 20.08.2026 Donnerstag. 12.09.2026 Samstag. 31.08. hat im September keinen 31., der 30.09.2026 ist Mittwoch.
+  for (const [am, gesetzlich, faellig] of [["2026-07-20", "2026-08-20", "2026-08-20"], ["2026-08-12", "2026-09-12", "2026-09-14"], ["2026-08-31", "2026-09-30", "2026-09-30"]] as const) {
+    const f = eine(mit(ab(am)), zahlung);
+    assert.deepEqual([f.gesetzlich, f.faellig, f.stand], [gesetzlich, faellig, "ueberfaellig"], am);
+  }
+  const stand = (a: Objekt, heute?: string) => { const f = eine(mit(ab("2026-08-12"), [{ frist: zahlung, ...a }], heute), zahlung); return [f.stand, f.zuSpaet]; };
+  assert.deepEqual(stand({ betrag: "84,20" }), ["ueberfaellig", false]);
+  assert.deepEqual(stand({ betrag: "84,20" }, "2026-09-14"), ["offen", false]);
+  assert.deepEqual(stand({ betrag: "84,20", bezahltAm: "2026-09-14" }), ["erledigt", false]);
+  assert.deepEqual(stand({ betrag: "84,20", bezahltAm: "2026-09-15" }), ["erledigt", true]);
+  for (const a of [{ lastschrift: true }, { betrag: "0,00" }, { betrag: "-12,00" }]) assert.deepEqual(stand(a), ["erledigt", false]);
+  const keineFrist = (u: Uebersicht) => assert.ok(!u.fristen.some((f) => f.kennung === zahlung));
+  for (const s of [{ stand: "fehlt" }, { ...ab("2026-08-12"), ergebnis: "abgelehnt" }, { stand: "bescheid-da", am: "2026-09-14", geprueft: true }]) keineFrist(mit(s));
+  const texte = (u: Uebersicht) => u.klaeren.map((k) => k.text).join("\n");
+  assert.match(texte(mit({ stand: "fehlt" }, [{ frist: zahlung, bezahltAm: "2026-09-01" }])), /nicht abgegeben\. Bitte prüfen/);
+  // Kommt ein Bescheid, geht die offene eigene Nachzahlung nicht still verloren.
+  assert.match(texte(mit({ stand: "bescheid-da", am: "2026-09-14" }, [{ frist: zahlung, betrag: "84,20" }])), /ist nach „abgaben“ nicht bezahlt/);
+  assert.doesNotMatch(texte(mit({ stand: "bescheid-da", am: "2026-09-14" }, [{ frist: zahlung, betrag: "84,20", bezahltAm: "2026-09-01" }])), /zahlung-umsatzsteuer/);
+});
+
+test("Gründer melden ab 2027 jeden Monat, sonst steht es unter „klären“", () => {
+  const texte = (seit: string | null, j: number, meldungen: Objekt, mehr: Objekt = {}) =>
+    rechne(akte("betrieb", [...[2025, 2026, 2027].filter((x) => x !== j && (seit === null || x >= Number(seit.slice(0, 4)))).map((x) => jahr("betrieb", x, { meldungen: { ...keine, voranmeldung: "monat" } })), jahr("betrieb", j, { meldungen: { ...keine, ...meldungen }, ...mehr })], { seit }), "2027-06-01").klaeren.map((k) => k.text).join("\n");
+  const quartal = { voranmeldung: "quartal" };
+  for (const seit of ["2027-02-01", "2026-05-01", "2026-01-01"]) for (const m of [quartal, {}]) assert.match(texte(seit, 2027, m), /Voranmeldungen 2027: .*jeden Monat \(§ 18 Abs\. 2 Satz 4 UStG\)/, seit);
+  assert.equal(texte("2026-05-01", 2027, { voranmeldung: "monat" }), "");
+  // Beginn 2025: 2027 ist das dritte Jahr. Für 2026 galt die Regel nicht.
+  for (const [seit, j] of [["2025-12-31", 2027], [null, 2027], ["2026-05-01", 2026], ["2025-03-01", 2026]] as const) assert.equal(texte(seit, j, quartal), "", `${seit} ${j}`);
+  assert.equal(texte("2026-05-01", 2027, { ...quartal, nurSteuerfreieUmsaetze: true }), "");
+  assert.equal(texte("2026-05-01", 2027, {}, { stand: { umsatzsteuer: { stand: "nicht-noetig", grund: "Kleinunternehmer" } } }), "");
+});
+
+test("Lohnsteuer-Anmeldung vor dem Monatsende zählt, wenn sie angenommen ist", () => {
+  const mit = (mehr: Objekt) => rechne(akte("betrieb", [jahr("betrieb", 2025), jahr("betrieb", 2026, { meldungen: { ...keine, lohnsteuer: "monat" } })], { abgaben: [{ frist: "lohnsteuer-2026-08", abgegebenAm: "2026-08-28", betrag: "310,00", ...mehr }] }));
+  const u = mit({ ergebnis: "angenommen", bezahltAm: "2026-09-08" }); // Frist: Donnerstag, 10.09.2026
+  const f = eine(u, "lohnsteuer-2026-08");
+  assert.deepEqual([f.stand, f.erledigtAm, f.zuSpaet, u.klaeren], ["erledigt", "2026-09-08", false, []]);
+  assert.match(f.hinweise.join(" "), /bevor der Zeitraum vorbei war/);
+  assert.equal(eine(mit({ ergebnis: "angenommen" }), "lohnsteuer-2026-08").titel, "Lohnsteuer-Anmeldung August 2026 bezahlen");
+  assert.match(mit({ bezahltAm: "2026-09-08" }).klaeren[0]?.text ?? "", /geht aber erst ab 31\.08\.2026/);
+});
+
+test("Geprüfter Bescheid: Einspruch und Nachzahlung aus der Bescheiddatei sind erledigt", () => {
+  const text = readFileSync(new URL("mira-sandkorn/bescheid-2025.json", BEISPIEL), "utf8");
+  const mit = (mehr: Objekt) => rechne(akte("person", [jahr("person", 2025, { stand: { einkommensteuer: { stand: "bescheid-da", am: "2026-09-14", ...mehr } } }), jahr("person", 2026)]), "2026-11-02", { pfad: "a/bescheid.json", text });
+  const stand = (u: Uebersicht) => ["einspruch", "nachzahlung"].map((k) => eine(u, `${k}-einkommensteuer-2025-2026-09-14`).stand);
+  assert.deepEqual(stand(mit({})), ["verstrichen", "ueberfaellig"]); // beide 19.10.2026
+  assert.deepEqual(stand(mit({ geprueft: true })), ["erledigt", "erledigt"]);
+  // Ein anderer Tag ist ein anderer Bescheid.
+  assert.deepEqual(stand(mit({ geprueft: true, am: "2026-09-15" })), ["verstrichen", "ueberfaellig"]);
+});
+
+test("Gewinnausschüttung: Hinweis auf die Kapitalertragsteuer, nur beim Zahler", () => {
+  const treffer = berechneUebersicht(beispiel(), HEUTE).hinweise.filter((h) => h.includes("Kapitalertragsteuer"));
+  assert.equal(treffer.length, 1);
+  assert.match(treffer[0] ?? "", /^Wolkenwerk GmbH \(erfunden\): Zur Gewinnausschüttung vom \d\d\.06\.2026/);
+});
+
+test("Texte im Kalender: Beträge und Nummern nein, Tage, Jahre und Firmennamen ja", () => {
+  const was = (text: string) => () => rechne(akte("person", [jahr("person", 2025)], { weitere: [{ was: text, bis: "2026-12-01" }] }));
+  const name = (text: string) => () => rechne(akte("person", [jahr("person", 2025)], { name: text }));
+  for (const text of ["Rate 2000", "Rate 12.10", "Konto 2015 2016 2017 2018", "Rate 12,5", "Miete 500"]) bricht(was(text), /steht auch im Kalender/);
+  for (const text of ["Abschluss 2026 an die Bank", "Unterlagen 2025 und 2026 bis 30.11. schicken", "Antrag nach § 109 AO", "Brief vom 05.10.2026"]) was(text)();
+  for (const text of ["Firma 4711", "Firma 1998 GmbH", "Studio 54"]) name(text)();
+  for (const text of ["Firma 4711 4712", "Firma 12/345/67890", "Firma 47112"]) bricht(name(text), /steht auch im Kalender/);
+});
+
+test("Nichts offen: Ein leerer Kalender wird nicht geschrieben", () => bricht(() => kalenderdatei([], HEUTE), /nichts offen/));
+
 test("Gebuchte Zahlung wird vorgeschlagen, aber nie eingetragen", () => {
   const text = readFileSync(new URL("../../../beispiel/steuerordner/2026/buchungen-2026.json", import.meta.url), "utf8");
   const mit = (abgaben: Objekt[]) => rechne(akte("betrieb", [jahr("betrieb", 2025), jahr("betrieb", 2026, { meldungen: { ...keine, voranmeldung: "quartal" } })], { abgaben }), HEUTE, { pfad: "a/buchungen.json", text });
@@ -207,6 +280,12 @@ test("Gebuchte Zahlung wird vorgeschlagen, aber nie eingetragen", () => {
   assert.equal(eine(mit([{ ...abgabe, betrag: "713,30" }]), "voranmeldung-2026-Q2").stand, "ueberfaellig");
   assert.equal(mit([{ ...abgabe, betrag: "713,30", bezahltAm: "2026-07-10" }]).vorschlaege.length, 1);
   const anders = mit([{ ...abgabe, betrag: "731,30" }]);
+  // Eine Zahlung zur Jahreserklärung passt zur Nachzahlung für dieses Jahr.
+  const daten = JSON.parse(readFileSync(new URL("../../../beispiel/steuerordner/2026/buchungen-2026.json", import.meta.url), "utf8"));
+  const vorlage = daten.buchungen.find((b: Objekt) => b["art"] === "umsatzsteuer" && b["richtung"] === "gezahlt");
+  daten.buchungen.push({ ...vorlage, id: "ust-jahr", betrag: "84,20", zahlungsdatum: "2026-09-09", fuer: "2025-jahr" });
+  const j = rechne(akte("betrieb", [jahr("betrieb", 2025, { stand: { umsatzsteuer: { stand: "abgegeben", am: "2026-08-12" } } }), jahr("betrieb", 2026, { meldungen: { ...keine, voranmeldung: "quartal" } })]), HEUTE, { pfad: "a/buchungen.json", text: JSON.stringify(daten) });
+  assert.match(j.vorschlaege.map((v) => v.text).join("\n"), /Zahlung von 84,20 € am 09\.09\.2026 für „zahlung-umsatzsteuer-2025“/);
   assert.equal(anders.vorschlaege.length, 1);
   assert.match(anders.klaeren.map((k) => k.text).join("\n"), /713,30 €.*In der Akte steht 731,30 €/);
 });

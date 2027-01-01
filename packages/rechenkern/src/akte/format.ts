@@ -22,13 +22,13 @@ export const AKTE_NICHT_UNTERSTUETZT: readonly string[] = [
   "Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen",
   "Was in keiner Akte steht. Ob sie vollständig ist, kann das Programm nicht wissen",
   "Sozialversicherung, Minijob-Zentrale, Berufsgenossenschaft, Lohnsteuerbescheinigungen, Lohnsteuer-Jahresausgleich",
-  "Kapitalertragsteuer bei Ausschüttungen, Grundsteuer, Kammerbeiträge, Transparenzregister",
+  "Kapitalertragsteuer bei Ausschüttungen. Das Programm weist nur darauf hin, wenn eine in der Akte steht",
+  "Grundsteuer, Kammerbeiträge, Transparenzregister",
   "Gesonderte Feststellungen, Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen",
   "Meldungen von Kleinunternehmern für einzelne Zeiträume, z. B. nach § 13b UStG. Trag sie unter „weitere“ ein",
   "Einspruch gegen Bescheide der Gemeinde, z. B. über Gewerbesteuer, und deren Nachzahlung. Trag die Tage unter „weitere“ ein",
   "Fristen, die nur in einem Brief stehen, wenn du sie nicht einträgst, z. B. nachträgliche Vorauszahlungen",
   "Ob eine Abgabe oder Zahlung beim Finanzamt angekommen ist. Das Programm kennt nur, was in der Akte steht",
-  "Die Zahlung zur Umsatzsteuererklärung. Sie ist ohne Bescheid einen Monat nach der Abgabe fällig (§ 18 Abs. 4 UStG). Trag sie unter „weitere“ ein",
   "Zahlungen zwischen den eigenen Firmen, die in keiner Akte stehen. Mit den Buchungen vergleicht das Programm sie nicht",
   "Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin",
 ];
@@ -81,7 +81,7 @@ export type Ergebnis = "angenommen" | "abgelehnt";
 
 /** Was mit einer Meldung geschehen ist. Alles trägt der Mensch oder sein Agent ein, das Programm sendet nichts. */
 export interface Abgabe {
-  /** Kennung der Meldung, z. B. "voranmeldung-2026-Q3" */
+  /** Kennung der Meldung, z. B. "voranmeldung-2026-Q3", oder der Zahlung zur Jahreserklärung, "zahlung-umsatzsteuer-2026" */
   frist: string;
   abgegebenAm: Tag | null;
   transferticket: string | null;
@@ -121,6 +121,8 @@ export interface Meldungen {
   dauerfristverlaengerung: boolean;
   zusammenfassendeMeldung: "monat" | "quartal" | "keine";
   lohnsteuer: "monat" | "quartal" | "jahr" | "keine";
+  /** Freiwillig. Nur steuerfreie Umsätze ohne Vorsteuerabzug: Gründer müssen dann nicht jeden Monat melden. */
+  nurSteuerfreieUmsaetze: boolean;
 }
 
 export interface Aktenjahr {
@@ -196,7 +198,7 @@ export interface Uebersichtsfrist {
   stand: "ueberfaellig" | "offen" | "erledigt" | "verstrichen";
   /** Bei Meldungen der Tag, an dem Abgabe und Zahlung beide getan waren */
   erledigtAm: Tag | null;
-  /** Nur bei Meldungen, zu denen etwas unter „abgaben“ steht */
+  /** Nur wenn dazu etwas unter „abgaben“ steht */
   abgabe: (Omit<Abgabe, "frist" | "betrag"> & { betragCent: Cent | null }) | null;
   /** Erledigt, aber nach der Frist */
   zuSpaet: boolean;

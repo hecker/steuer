@@ -2,6 +2,7 @@
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Quelle, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { istGruender } from "../umsatzsteuer/meldeangaben.ts";
 import { type Ordnerdatei, ausBeilage, beilagenart, bescheideOhneDatei } from "./beilagen.ts";
 import { MIT_ZAHLUNG, schlageZahlungenVor, trageAbgabenEin } from "./abgaben.ts";
 import { AKTE_FORMAT, AKTE_NICHT_UNTERSTUETZT, type Akte, type Akteart, PUNKTE, PUNKT_STAENDE, type Punktstand, type Uebersichtsfrist } from "./format.ts";
@@ -161,6 +162,7 @@ export function berechneUebersicht(dateien: readonly Ordnerdatei[], heute: Tag, 
     vorschlaege.push(...gebucht.vorschlaege.map((text) => ({ akte: akte.name, text })));
     const texte = [
       ...fehlendeJahre(akte, heute),
+      ...gruenderOhneMonat(akte),
       ...beitraege.flatMap((b) => b.klaeren),
       ...bescheideOhneDatei(akte, beitraege.flatMap((b) => b.bescheid ?? []), heute),
       ...doppelt.map((k) => `Zwei Dateien ergeben dieselbe Frist „${k}“: ${eigene.filter((f) => f.kennung === k).map((f) => `„${f.datei}“`).join(" und ")}. Ist eine davon eine Kopie, nimm sie aus dem Ordner. Hake sie nicht unter „erledigt“ ab, das gälte für beide.`),
@@ -178,11 +180,27 @@ export function berechneUebersicht(dateien: readonly Ordnerdatei[], heute: Tag, 
     hinweise: [
       "Ob etwas erledigt ist, steht nur in der Akte. Das Programm sieht nicht, was beim Finanzamt angekommen ist.",
       "Ein Zahltag ist erst eingehalten, wenn das Geld beim Finanzamt oder der Gemeinde ist. Überweise ein paar Tage vorher.",
+      ...akten.flatMap(ausschuettungen),
     ],
     quellen: Object.values(ladeWissen("uebersicht", Math.max(...unterstuetzteJahre("uebersicht"))).datei.quellen),
     nichtUnterstuetzt: AKTE_NICHT_UNTERSTUETZT,
   };
 }
+
+/** Ab 2027 melden Gründer im ersten und zweiten Jahr jeden Monat. Steht etwas anderes in der Akte, kämen alle Fristen zu spät oder gar nicht. */
+function gruenderOhneMonat({ seit, jahre }: Akte): string[] {
+  if (seit === null) return [];
+  return jahre.flatMap(({ jahr, meldungen: m, punkte }) => {
+    if (m === null || m.voranmeldung === "monat" || m.nurSteuerfreieUmsaetze || !istGruender(seit, jahr) || ladeWissen("umsatzsteuer", jahr).wert("gruenderMonatlich") !== 1) return [];
+    // Wer keine Umsatzsteuererklärung abgibt, z. B. als Kleinunternehmer oder reine Holding, gibt auch keine Voranmeldungen ab.
+    if (m.voranmeldung === "keine" && punkte.some((p) => p.schluessel === "umsatzsteuer" && p.stand === "nicht-noetig")) return [];
+    return [`Voranmeldungen ${jahr}: In der Akte steht „${m.voranmeldung}“. Wer ${jahr - 1} oder ${jahr} begonnen hat, meldet ${jahr} aber jeden Monat (§ 18 Abs. 2 Satz 4 UStG). Dann fehlen hier Fristen. Ausnahme: nur steuerfreie Umsätze ohne Vorsteuerabzug, auch als Kleinunternehmer. Trifft das zu, trag unter „meldungen“ „nurSteuerfreieUmsaetze“: true ein.`];
+  });
+}
+
+/** Die Kapitalertragsteuer zu einer Ausschüttung rechnet das Programm nicht aus. Dass sie fällig wird, sagt es. */
+const ausschuettungen = (akte: Akte): string[] => akte.art !== "gesellschaft" ? [] : akte.zahlungen.filter((z) => z.art === "ausschuettung" && z.richtung === "an")
+  .map((z) => `${akte.name}: Zur Gewinnausschüttung vom ${tagAlsText(z.am)} gehört eine Kapitalertragsteuer-Anmeldung. Sie ist an dem Tag fällig, an dem das Geld dem Gesellschafter zufließt (§ 44 Abs. 1 Satz 5, § 45a Abs. 1 EStG). Diese Frist steht nicht in der Liste.`);
 
 function offenlegungOhneBeschluss(akte: Akte): string[] {
   return akte.jahre.flatMap(({ jahr, punkte }) => {

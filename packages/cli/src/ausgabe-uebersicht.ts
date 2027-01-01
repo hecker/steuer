@@ -37,7 +37,7 @@ export function uebersichtText(u: Uebersicht): string {
     ...liste("Über den Jahreswechsel gezahlt. Jede Seite bucht im Jahr ihres Kontoauszugs, prüf beide Abschlüsse:", ueberJahreswechsel.map(jahreswechselText)),
     ...liste("Nach der Frist erledigt. Dafür kann ein Zuschlag kommen:", zuSpaet.map((f) => `${f.akte}: ${f.titel}, Frist ${tagAlsText(f.faellig)}, erledigt ${f.erledigtAm ? tagAlsText(f.erledigtAm) : ""}`)),
     ...liste("Hinweise:", [...u.hinweise, ...[...hinweise].map(([text, fuer]) => `${text} (${fuer.length > 3 ? `${fuer.slice(0, 2).join(", ")} und ${fuer.length - 2} weitere` : fuer.join(", ")})`)]),
-    ...liste("Quellen:", u.quellen.map((q) => `${q.titel}: ${q.url}`)),
+    "", `Quellen: ${u.quellen.length} amtliche Fundstellen mit Link, in --json unter „quellen“.`,
     ...nichtUnterstuetzt(u.nichtUnterstuetzt),
     ...SCHLUSS, "",
   ].join("\n");

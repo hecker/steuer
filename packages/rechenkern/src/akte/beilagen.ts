@@ -100,6 +100,10 @@ function ausBescheid(akte: Akte, { pfad, text }: Ordnerdatei, heute: Tag): Beitr
     const punkt = jahr?.punkte.find((p) => p.schluessel === schluessel);
     return punkt && punkt.stand !== "bescheid-da" ? [`${s.bezeichnung} ${e.jahr}: Ein Bescheid liegt im Ordner, in der Akte steht „${punkt.stand}“. Trag „bescheid-da“ mit dem ${tagAlsText(e.bescheiddatum)} ein.`] : [];
   });
+  // „geprueft“ heißt: geprüft und bezahlt. Es gilt nur für genau diesen Bescheid.
+  const punkte = e.steuern.flatMap((s) => PUNKT_ZU[s.steuer] ?? []).map((k) => jahr?.punkte.find((p) => p.schluessel === k));
+  const geprueft = punkte.length > 0 && punkte.every((p) => p?.geprueft === true && p.am === e.bescheiddatum);
+  const fertig = (f: Uebersichtsfrist): Uebersichtsfrist => (geprueft ? { ...f, stand: "erledigt" } : f);
   return {
     klaeren, bescheid: e,
     fristen: [
@@ -110,9 +114,9 @@ function ausBescheid(akte: Akte, { pfad, text }: Ordnerdatei, heute: Tag): Beitr
       }),
       ...(zahlungen[0] === undefined ? [] : [frist(akte, heute, {
         kennung: `nachzahlung-${steuer?.steuer}-${e.jahr}-${e.bescheiddatum}`, art: "zahlung", titel: `Nachzahlung laut ${vom}`, gesetzlich: zahlungen[0], faellig: zahlungen[0], grundlage: "§ 36 Abs. 4 EStG, § 18 Abs. 4 UStG", datei: pfad,
-        hinweise: ["Nennt der Bescheid einen anderen Tag, gilt der aus dem Bescheid. Ein Einspruch verschiebt die Zahlung nicht."],
+        hinweise: ["Nennt der Bescheid einen anderen Tag, gilt der aus dem Bescheid. Ein Einspruch verschiebt die Zahlung nicht.", ...(e.steuern.some((s) => s.steuer === "umsatzsteuer") ? ["Was du in der Umsatzsteuererklärung selbst erklärt hast, war schon einen Monat nach der Abgabe fällig."] : [])],
       })]),
-    ],
+    ].map(fertig),
   };
 }
 

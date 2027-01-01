@@ -10,17 +10,18 @@ import {
 
 /**
  * Name und eigene Fristen stehen im Kalender, und der liegt oft bei einem fremden Anbieter.
- * Tage und Jahreszahlen sind erlaubt, alles andere mit vielen Ziffern oder einer Währung nicht.
+ * Tage und einzelne Jahreszahlen sind erlaubt, alles andere mit vielen Ziffern oder einer Währung nicht.
  */
-const ohneJahre = (text: string): string => text.replace(/\b\d{1,2}\.\d{1,2}\.(?:\d{4}\b)?|\b\d{4}-\d{2}-\d{2}\b|\b(?:19|20)\d{2}\b/g, " ");
+const ohneJahre = (text: string): string => text.replace(/\b\d{1,2}\.\d{1,2}\.(?:\d{4}\b)?|\b\d{4}-\d{2}-\d{2}\b|\b20[1-3]\d\b(?!\s+\d)/g, " ");
 function verraetEtwas(text: string): boolean {
   const ohneTage = ohneJahre(text);
-  return /€|\b(?:eur|euro)\b/i.test(ohneTage) || /\d[\d./ '-]*\d{2}[\d./ '-]*\d/.test(ohneTage) || /\d,\d/.test(ohneTage) || /\p{Cc}/u.test(text);
+  return /€|\b(?:eur|euro)\b/i.test(ohneTage) || /\d[\d./ '-]*\d{2}[\d./ '-]*\d/.test(ohneTage) || /\d[,.]\d/.test(ohneTage) || /\p{Cc}/u.test(text);
 }
 
 function kalendertext(l: HoldingLeser, feld: string): string {
   const text = l.text(feld);
-  if (verraetEtwas(text)) l.melde(`„${feld}“ steht auch im Kalender. Bitte ohne Beträge, Steuernummern und andere lange Nummern schreiben.`);
+  // „Firma 4711“ ist ein Name. Eine einzelne Zahl mit vier Ziffern darf darin stehen.
+  if (verraetEtwas(feld === "name" ? text.replace(/(?<![\d./,-] ?)\b\d{4}\b(?! ?[\d./,-])/, " ") : text)) l.melde(`„${feld}“ steht auch im Kalender. Bitte ohne Beträge, Steuernummern und andere lange Nummern schreiben, Tage mit Punkt am Ende, z. B. „30.11.“.`);
   // Der Name einer Firma darf drei Ziffern haben, eine Frist wie „Miete 500“ nicht.
   else if (feld === "was" && /\d{3}/.test(ohneJahre(text).replace(/§+\s*\d+/g, " "))) l.melde(`„${feld}“ steht auch im Kalender. Bitte ohne Beträge und lange Nummern schreiben.`);
   if (text.length > 120) l.melde(`„${feld}“ ist zu lang. Möglich sind 120 Zeichen.`);
@@ -80,6 +81,7 @@ function leseMeldungen(l: HoldingLeser): Meldungen {
     dauerfristverlaengerung: l.antwort("dauerfristverlaengerung"),
     zusammenfassendeMeldung: l.auswahl("zusammenfassendeMeldung", ["monat", "quartal", "keine"]),
     lohnsteuer: l.auswahl("lohnsteuer", ["monat", "quartal", "jahr", "keine"]),
+    nurSteuerfreieUmsaetze: l.jaNein("nurSteuerfreieUmsaetze", false),
   };
   if (m.voranmeldung === "keine" && m.dauerfristverlaengerung) l.melde("„dauerfristverlaengerung“ gibt es nur mit Voranmeldungen.");
   l.unbekannteFelder();
