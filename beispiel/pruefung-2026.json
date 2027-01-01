@@ -1,0 +1,77 @@
+{
+  "format": "steuern-pruefung/1",
+  "name": "Fotostudio Beispiel (erfunden)",
+  "ausschluss": { "bank": false, "strafverfahren": false, "drittstaat": false },
+  "aufbewahrung": [
+    { "was": "Rechnungen und Quittungen 2018", "art": "belege", "jahr": 2018, "steuerjahr": 2018, "abgegebenIm": 2019, "nochOffen": false },
+    { "was": "Einnahmenüberschussrechnung 2024", "art": "buecher", "jahr": 2025, "steuerjahr": 2024, "abgegebenIm": 2025, "nochOffen": false },
+    { "was": "Angebote und E-Mails 2020", "art": "briefe", "jahr": 2020, "steuerjahr": 2020, "abgegebenIm": 2021, "nochOffen": false },
+    { "was": "Rechnung der Kamera, abgeschrieben bis 2033", "art": "belege", "jahr": 2026, "steuerjahr": 2033, "abgegebenIm": null, "nochOffen": false },
+    { "was": "Belege 2022, Außenprüfung läuft", "art": "belege", "jahr": 2022, "steuerjahr": 2022, "abgegebenIm": 2023, "nochOffen": true }
+  ],
+  "anfrage": {
+    "betreff": "Einkommensteuer 2025",
+    "aktenzeichen": null,
+    "schreibenVom": "2026-12-07",
+    "zugang": { "weg": "post-inland", "aufgabeZurPost": null },
+    "frist": { "wochen": 4 },
+    "fragen": [
+      { "frage": "Wofür wurde die Kamera gekauft?", "antwort": "Für Aufträge von Kunden. Privat nutze ich eine andere.", "anlagen": ["Rechnung der Kamera vom 10.03.2025"] },
+      { "frage": "Bitte legen Sie die Mietrechnung für das Studio vor.", "antwort": "Die Rechnung liegt bei.", "anlagen": ["Mietrechnung 1. Quartal 2025"] }
+    ],
+    "verlaengerung": null
+  },
+  "aussenpruefung": {
+    "ausschluss": { "verrechnungspreise": false },
+    "anordnungVom": "2026-03-02",
+    "zugang": { "weg": "post-inland", "aufgabeZurPost": null },
+    "rechtsbehelfsbelehrung": true,
+    "aktenzeichen": null,
+    "steuern": "Umsatzsteuer",
+    "zeitraum": "2022 bis 2024",
+    "beginn": "2026-04-13",
+    "grossbetrieb": false,
+    "verschiebung": null,
+    "mitwirkungsverlangen": {
+      "vom": "2026-09-14",
+      "zugang": { "weg": "post-inland", "aufgabeZurPost": null },
+      "erfuelltAm": "2026-11-03"
+    }
+  },
+  "berichtigung": {
+    "ausschluss": { "absicht": false, "pruefung": false },
+    "steuer": "einkommensteuer",
+    "jahr": 2023,
+    "abgegebenAm": "2024-08-20",
+    "abgabepflicht": true,
+    "erkanntAm": "2026-12-28",
+    "steuerWar": "zu-niedrig",
+    "fehlerVon": "erklaerung",
+    "falsch": "Betriebseinnahmen 41.200,00 €",
+    "richtig": "Betriebseinnahmen 42.000,00 €. Es fehlte eine Rechnung über 800,00 €, bezahlt am 14.11.2023.",
+    "angezeigtAm": null
+  },
+  "verfahren": {
+    "ausschluss": { "kasse": false },
+    "gueltigAb": "2026-01-01",
+    "antworten": {
+      "taetigkeit": "Ich fotografiere für Firmen und Privatleute und arbeite allein.",
+      "zustaendig": "Alles mache ich selbst.",
+      "rechnungenSchreiben": "Mit einer Vorlage in der Textverarbeitung. Die Nummern laufen je Jahr hoch, z. B. 2026-07.",
+      "belegeEmpfangen": "Per E-Mail und aus den Portalen der Anbieter. Quittungen gibt es auf Papier.",
+      "papierbelege": "Ich fotografiere Quittungen am selben Tag, prüfe, ob alles lesbar ist, und hebe das Papier auf.",
+      "belegeAblegen": "Im Ordner belege, je Jahr einer. Der Dateiname nennt Anbieter und Inhalt.",
+      "buchen": "Einmal im Monat in der Buchungsdatei. Das Feld beleg nennt den Dateinamen, damit finde ich in beide Richtungen.",
+      "aendern": null,
+      "kontrolle": "Einmal im Monat vergleiche ich die Buchungen mit dem Kontoauszug.",
+      "sichern": null,
+      "aufbewahren": "Jedes Jahr bleibt ein eigener Ordner."
+    },
+    "programme": [
+      { "name": "Textverarbeitung", "version": "[eintragen]", "wofuer": "Rechnungen schreiben" }
+    ],
+    "aenderungen": [
+      { "am": "2026-01-01", "was": "Erste Fassung" }
+    ]
+  }
+}

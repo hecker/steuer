@@ -1,0 +1,32 @@
+{
+  "format": "steuern-lohn/1",
+  "arbeitgeber": "Lampenladen Glimmer GmbH (erfunden)",
+  "rechtsform": "gmbh",
+  "beginn": "2027-04-01",
+  "bereitsArbeitgeber": true,
+  "sofortmeldung": false,
+  "beschaeftigung": {
+    "art": "geschaeftsfuehrung",
+    "monatsgehalt": "3000,00",
+    "weitereGehaelter": "0,00",
+    "beschlussAm": "2027-02-15",
+    "vertragAm": null,
+    "anteil": "60",
+    "sperrminoritaet": "keine",
+    "gewinnVorGehalt": "80000,00"
+  },
+  "ausschluss": {
+    "ausland": false,
+    "besonderePerson": false,
+    "studiumOderRente": false,
+    "angehoerige": false,
+    "kurzfristig": false,
+    "privathaushalt": false,
+    "leiharbeit": false,
+    "weitereMinijobs": false,
+    "mehrAlsFestesGehalt": false,
+    "nichtSelbstBeteiligt": false,
+    "besondereStimmrechte": false,
+    "schonGearbeitet": false
+  }
+}

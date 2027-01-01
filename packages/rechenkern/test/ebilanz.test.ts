@@ -102,6 +102,7 @@ test("E-Bilanz: UG zeigt Bilanzgewinn und Ergebnisverwendung", () => {
   const d = leer((x) => {
     x.gesellschaft.rechtsform = "ug";
     x.vorjahr.salden = { "1500": "100000,00", "2000": "1000,00", "2010": "100000,00", "2030": "-1000,00" };
+    x.vorjahr.stammkapitalLautVertrag = "1000,00";
     x.vorjahr.einlagekonto = "76000,00";
     x.vorgaenge = [{ art: "steuerzahlung", datum: "2026-04-01", text: "Erstattung", steuer: "koerperschaftsteuer", fuerJahr: 2024, betrag: "-4000,00", erledigt: true }];
     x.jahresende.bank = "104000,00";

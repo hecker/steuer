@@ -70,9 +70,11 @@ export function verlustabzug(steuer: "koerperschaftsteuer" | "gewerbesteuer", ge
     : verrechne(gewinn, vortrag, w.wert("verlustSockel"), w.wert("verlustDarueber"));
 }
 
-export function koerperschaftsteuer(zuVersteuern: Cent, jahr: number): { koerperschaftsteuer: Cent; solidaritaetszuschlag: Cent } {
+/** `auslandsanrechnung` nennt zur tariflichen Steuer, was von ausländischer Steuer angerechnet wird (§ 26 KStG). Festgesetzt wird der Rest. */
+export function koerperschaftsteuer(zuVersteuern: Cent, jahr: number, auslandsanrechnung: (tariflich: Cent) => Cent = () => 0): { koerperschaftsteuer: Cent; solidaritaetszuschlag: Cent } {
   const w = ladeWissen("koerperschaftsteuer", jahr);
-  const kst = abgerundet(Math.max(zuVersteuern, 0), w.wert("satz"), w.wert("rundung"));
+  const tariflich = abgerundet(Math.max(zuVersteuern, 0), w.wert("satz"), w.wert("rundung"));
+  const kst = abgerundet(tariflich - auslandsanrechnung(tariflich), 100, w.wert("rundung"));
   return { koerperschaftsteuer: kst, solidaritaetszuschlag: abgerundet(kst, w.wert("soliSatz"), 1) };
 }
 
@@ -103,6 +105,18 @@ export function ausschuettung(betrag: Cent, ausschuettbarerGewinn: Cent, jahr: n
   const kest = vomHundert(ausGewinn, w.wert("kapitalertragsteuer"));
   const soli = abgerundet(kest, w.wert("soliSatz"), 1);
   return { ausEinlagekonto: betrag - ausGewinn, kapitalertragsteuer: kest, solidaritaetszuschlag: soli, auszahlung: betrag - kest - soli };
+}
+
+/**
+ * Passt die einbehaltene Steuer zum Kapitalertrag? Ohne Kirchensteuer sind es 25 %, mit ihr gilt je Gesellschafter: 4 × Steuer + Kirchensteuer = Ertrag.
+ * Beides ist dieselbe Gleichung (§ 32d Abs. 1 Satz 4 und 5 EStG). Je Gesellschafter weicht sie durch Runden um höchstens drei Cent ab, deshalb ist ein kleiner Unterschied erlaubt.
+ */
+export function kapitalertragsteuerPasst(kapitalertrag: Cent, s: { kapitalertragsteuer: Cent; solidaritaetszuschlag: Cent; kirchensteuer: Cent }, jahr: number): boolean {
+  const w = ladeWissen("ausschuettung", jahr);
+  const hoechste = vomHundert(s.kapitalertragsteuer, w.wert("kirchensteuerHoch"));
+  return Math.abs(s.kapitalertragsteuer * w.wert("kirchensteuerTeiler") + s.kirchensteuer - kapitalertrag) <= 50
+    && Math.abs(abgerundet(s.kapitalertragsteuer, w.wert("soliSatz"), 1) - s.solidaritaetszuschlag) <= 20
+    && s.kirchensteuer <= hoechste + 20;
 }
 
 /** Nur unter 25.000 € Stammkapital gelten für die UG eigene Regeln: Rücklage und Versammlung (§ 5a Abs. 3 bis 5 GmbHG). */

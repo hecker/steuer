@@ -1,0 +1,28 @@
+{
+  "format": "steuern-vorjahr/1",
+  "art": "erklaerung",
+  "jahr": 2025,
+  "anlage": "euer",
+  "name": "Filmwerkstatt Beispiel (erfunden)",
+  "ausschluss": {"nichtAbgegeben": false, "zusammengefasst": false},
+  "zeilen": [
+    {"formular": "Anlage EÜR", "zeile": 15, "kennzahl": "112", "betrag": "9000,00", "quelle": {"datei": "euer-2025.pdf", "seite": 1}},
+    {"formular": "Anlage EÜR", "zeile": 17, "kennzahl": "140", "betrag": "1710,00", "quelle": {"datei": "euer-2025.pdf", "seite": 1}},
+    {"formular": "Anlage EÜR", "zeile": 23, "kennzahl": "159", "betrag": "10710,00", "quelle": {"datei": "euer-2025.pdf", "seite": 1}},
+    {"formular": "Anlage EÜR", "zeile": 33, "kennzahl": "130", "betrag": "2940,00", "quelle": {"datei": "euer-2025.pdf", "seite": 2}},
+    {"formular": "Anlage EÜR", "zeile": 50, "kennzahl": "228", "betrag": "600,00", "quelle": {"datei": "euer-2025.pdf", "seite": 2}},
+    {"formular": "Anlage EÜR", "zeile": 57, "kennzahl": "185", "betrag": "1311,00", "quelle": {"datei": "euer-2025.pdf", "seite": 2}},
+    {"formular": "Anlage EÜR", "zeile": 58, "kennzahl": "186", "betrag": "399,00", "quelle": {"datei": "euer-2025.pdf", "seite": 2}},
+    {"formular": "Anlage EÜR", "zeile": 75, "kennzahl": "199", "betrag": "5250,00", "quelle": {"datei": "euer-2025.pdf", "seite": 3}},
+    {"formular": "Anlage EÜR", "zeile": 92, "kennzahl": "290", "betrag": "5460,00", "quelle": {"datei": "euer-2025.pdf", "seite": 3}},
+    {"formular": "Anlage EÜR", "zeile": 95, "kennzahl": "293", "betrag": "5460,00", "quelle": {"datei": "euer-2025.pdf", "seite": 3}},
+    {"formular": "Anlage EÜR", "zeile": 97, "kennzahl": "219", "betrag": "5460,00", "quelle": {"datei": "euer-2025.pdf", "seite": 3}},
+    {"formular": "Anlage EÜR", "zeile": 106, "kennzahl": "122", "betrag": "3000,00", "quelle": {"datei": "euer-2025.pdf", "seite": 4}},
+    {"formular": "Anlage AVEÜR", "zeile": 50, "kennzahl": "412", "betrag": "1500,00", "quelle": {"datei": "euer-2025.pdf", "seite": 5}},
+    {"formular": "Anlage AVEÜR", "zeile": 52, "kennzahl": "414", "betrag": "1500,00", "quelle": {"datei": "euer-2025.pdf", "seite": 5}},
+    {"formular": "Anlage AVEÜR", "zeile": 57, "kennzahl": "422", "betrag": "4800,00", "quelle": {"datei": "euer-2025.pdf", "seite": 5}},
+    {"formular": "Anlage AVEÜR", "zeile": 59, "kennzahl": "424", "betrag": "1440,00", "quelle": {"datei": "euer-2025.pdf", "seite": 5}},
+    {"formular": "Anlage AVEÜR", "zeile": 61, "kennzahl": "426", "betrag": "3360,00", "quelle": {"datei": "euer-2025.pdf", "seite": 5}},
+    {"formular": "Anlage AVEÜR", "zeile": 63, "kennzahl": "490", "betrag": "2940,00", "quelle": {"datei": "euer-2025.pdf", "seite": 5}}
+  ]
+}

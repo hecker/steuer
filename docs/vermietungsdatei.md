@@ -1,19 +1,28 @@
 # Vermietungsdatei
 
-Eine JSON-Datei je Jahr und Objekt: eine vermietete Wohnung oder ein vermietetes Haus in Deutschland, das dir privat und allein gehört. Daraus rechnet das Programm den Überschuss für die **Anlage V** der Einkommensteuererklärung ([§ 21 EStG](https://www.gesetze-im-internet.de/estg/__21.html)).
+Eine JSON-Datei je Jahr für vermietete Wohnungen und Häuser, die dir privat gehören, in Deutschland und [einigen anderen Staaten](auslandsdatei.md#was-geht). Gehört dir ein Objekt allein, reicht das Format auf dieser Seite. Für mehrere Objekte, gemeinsames Eigentum von Ehepaaren, geteilte Darlehen und den Vergleich mit dem Vorjahr gibt es [eine Datei für alle](#mehrere-objekte). Gehört es mehreren, die keine gemeinsame Steuererklärung abgeben, rechnet der Befehl `feststellung` die Anteile. Daraus rechnet das Programm den Überschuss für die **Anlage V** der Einkommensteuererklärung ([§ 21 EStG](https://www.gesetze-im-internet.de/estg/__21.html)).
 
 ```sh
 pnpm steuern anlage-v <datei>          # zum Lesen
 pnpm steuern anlage-v <datei> --json   # zur Weiterverarbeitung
 ```
 
-Fertiges Beispiel: [`vermietung-2025.json`](../beispiel/vermietung-2025.json). Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
+Fertige Beispiele: [`vermietung-2025.json`](../beispiel/vermietung-2025.json) für ein Objekt, [`vermietungen-2025.json`](../beispiel/vermietungen-2025.json) für zwei Objekte eines Ehepaars. Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
 
 - Jahre: 2025 und 2026. Für 2026 sind die Formularzeilen noch offen.
 - Beträge stehen als Text mit zwei Nachkommastellen: `"1234,56"`. Tage: `"2025-03-31"`.
 - Alle Beträge sind mit Umsatzsteuer, nur `netto` ist ohne.
 - Jede Liste muss da sein. Gibt es nichts, schreib `[]`.
 - Bei jedem Fehler bricht das Programm ab.
+
+Gehört die Wohnung mehreren, gibt es zwei Wege:
+
+- **Ehepaar mit gemeinsamer Steuererklärung:** Nehmt [die Datei für mehrere Objekte](#mehrere-objekte), auch bei nur einer Wohnung.
+- **Alle anderen:** Trag `"miteigentum": true` ein und hier die Zahlen für die ganze Wohnung. Dann bricht `anlage-v` ab, und der Befehl `feststellung` rechnet Überschuss und Anteile, siehe [Feststellungsdatei](feststellungsdatei.md). Das geht auch für ein Ehepaar, z. B. wenn das Finanzamt eine Feststellungserklärung verlangt.
+
+Nehmt für eine Wohnung nur einen Weg, sonst zählt sie doppelt. `est` bricht dann ab oder fragt nach. Steht sie unter zwei Namen da, warnt es, und `abgabe` sagt Nein, bis ihr mit `verschiedeneWohnungen` in der [Einkommensteuerdatei](einkommensteuerdatei.md) bestätigt, dass es verschiedene sind. Die Anteile zum Eintragen können sich zwischen den Wegen um einige Euro unterscheiden: Die Datei für mehrere Objekte rundet jede Zeile und teilt dann auf, `feststellung` rundet jeden Anteil für sich.
+
+Gerade gekauft? Der Befehl `immobilienkauf` rechnet die Kosten von Gebäude und Boden aus Kaufpreis und Nebenkosten und gibt die Abschnitte `gebaeude` und `ausgaben` aus, siehe [Immobilienkaufdatei](immobilienkaufdatei.md).
 
 ## Kopf
 
@@ -22,6 +31,7 @@ Fertiges Beispiel: [`vermietung-2025.json`](../beispiel/vermietung-2025.json). D
 | `format` | `"steuern-vermietung/1"` |
 | `jahr` | Steuerjahr |
 | `objekt` | Name für die Ausgabe |
+| `staat` | nur im Ausland, sonst weglassen: z. B. `"Spanien"`. Die Steuer von dort gehört nicht in diese Datei, sondern in die [Auslandsdatei](auslandsdatei.md). Gerechnet wird trotzdem nach deutschem Recht und in Euro |
 | `eigentumswohnung` | `true` oder `false` |
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/vermietung/format.ts) |
 | `wohnflaeche` | `gesamt` und `vermietet` in Quadratmetern, z. B. `"72,50"`. Ist alles vermietet, sind beide gleich. Leer stehende Räume, die du vermieten willst, zählen zu `vermietet` |
@@ -100,7 +110,7 @@ Fahrten mit dem eigenen Auto: `text`, `datum`, `kilometer` (ganze Zahl, hin und 
 | `art` | `instandsetzung`, `jaehrlich` (Wartung, die jedes Jahr anfällt) oder `spaeterer-schaden` (nachweislich erst nach dem Kauf entstanden, durch Zufall oder Schuld eines Dritten) |
 | `bezahlt`, `leistung` | Tag der Zahlung und Tag der Arbeiten |
 | `betrag`, `netto` | mit und ohne Umsatzsteuer |
-| `verteilenAufJahre` | `1` für sofort. Größere Reparaturen darfst du auf 2 bis 5 Jahre verteilen, alle eines Jahres gleich |
+| `verteilenAufJahre` | `1` für sofort. Größere Reparaturen darfst du auf 2 bis 5 Jahre verteilen, alle eines Jahres gleich, wenn das Gebäude überwiegend zum Wohnen dient ([§ 82b EStDV](https://www.gesetze-im-internet.de/estdv_1955/__82b.html)). Die Ausgabe nennt, was für die nächsten Jahre bleibt |
 
 **`erhaltungFrueher`:** Reparaturen aus früheren Jahren, die noch verteilt werden: `jahr`, `betrag` (der ganze verteilte Betrag, nicht der Rest, nur für den vermieteten Teil) und `jahre`. Je Jahr ein Eintrag. Nach einem Kauf kommt `netto` dazu, solange die 15-%-Grenze eine Rolle spielen kann: was diese Arbeiten ohne Umsatzsteuer kosteten, auch nur für den vermieteten Teil. Lass jährliche Wartung, später entstandene Schäden und Arbeiten nach den drei Jahren weg, notfalls `"0,00"`.
 
@@ -119,6 +129,48 @@ Ist `vermietet` kleiner als `gesamt`, braucht jeder Eintrag in `ausgaben`, `fahr
 
 Kosten nur für deinen eigenen Teil gehören nicht in die Datei.
 
+## Mehrere Objekte
+
+Mit `"format": "steuern-vermietungen/1"` stehen alle Objekte in einer Datei. Jedes bekommt seine eigene Anlage V, dazu kommt die Summe je Person für die Einkommensteuer.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `jahr` | Steuerjahr, gilt für alle Objekte |
+| `personen` | dein Name. Gebt ihr eine gemeinsame Einkommensteuererklärung ab: beide Namen, so geschrieben und in der Reihenfolge wie dort, auch wenn nur einem etwas gehört. Der erste ist „Person A“ |
+| `paar` | nur bei zwei Namen: Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Bedeutung steht in [`objekte-format.ts`](../packages/rechenkern/src/vermietung/objekte-format.ts) |
+| `objekte` | je Haus oder Eigentumswohnung ein Eintrag |
+| `darlehen` | nur Darlehen, die für mehrere Objekte oder auch für anderes verwendet wurden. Sonst `[]` |
+
+Ein Eintrag in `objekte` hat alle Felder von oben außer `format` und `jahr`, dazu:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `eigentuemer` | `name` und `anteil` wie im Grundbuch: `"1/2"`, allein `"1/1"`. Zusammen muss es das ganze Objekt sein. Alle Beträge des Objekts bleiben ganz, das Programm teilt erst das Ergebnis |
+| `ausschluss` | bei zwei Eigentümern ohne `miteigentum` |
+| `vorjahr` | Zahlen aus der letzten Anlage V oder `null` |
+
+**`vorjahr`:** `ueberschuss` (vor einer Kürzung, Verlust mit Minus) und die Zeilen, die es gab: `miete`, `nebenkosten`, `abrechnung`, `nachzahlung`, `garage`, `abschreibung`, `schuldzinsen`, `geldbeschaffung`, `erhaltungSofort`, `erhaltungVerteilt`, `umgelegt`, `nichtUmgelegt`, `sonstige`. Geht die Rechnung nicht auf, sagt das Programm es. Auffällig nennt es Abweichungen ab 20 % und 200 €, bei linearer Abschreibung über 5 €. Das ist eine eigene Schwelle, keine des Finanzamts.
+
+### Darlehen aufteilen
+
+Zinsen zählen bei dem Objekt, für das das Geld ausgegeben wurde. Auf welchem Grundstück die Grundschuld liegt, ist egal ([§ 9 EStG](https://www.gesetze-im-internet.de/estg/__9.html), H 21.2 EStH).
+
+| Feld | Bedeutung |
+| --- | --- |
+| `text` | Name des Darlehens |
+| `zahlungen` | Zinsen und Kosten der Finanzierung für das ganze Darlehen, geschrieben wie `ausgaben`. `art` ist `schuldzinsen` oder `finanzierung`. Trag sie nicht auch beim Objekt ein |
+| `verwendung` | je Objekt `objekt` (der Name) und `betrag`: was von dem Darlehen dort ausgegeben wurde. Bei teilweise vermieteten Häusern auch `zuordnung` |
+| `andereZwecke` | der Teil für alles andere, z. B. das eigene Haus oder ein Auto. Seine Zinsen zählen hier nicht |
+| `ausschluss` | Fragen mit `true` oder `false`, z. B. ob ein Teil gezielt getilgt wurde |
+
+Das Programm teilt jedes Jahr im selben Verhältnis. Dass es bei gleichmäßiger Tilgung so bleibt, steht in den gelesenen Quellen nicht ausdrücklich.
+
+### Gemeinsames Eigentum
+
+Nur für Ehe- und Lebenspartner mit gemeinsamer Einkommensteuererklärung. Ihr füllt je Objekt eine Anlage V aus, Zeile 86 verteilt das Ergebnis auf euch beide. Eine eigene Erklärung für die Gemeinschaft entfällt in der Regel ([AEAO zu § 180, Nr. 4](https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Dritter-Abschnitt/Zweiter-Unterabschnitt/I/Paragraf-180/ae-180.html)). Andere Gemeinschaften, auch eine GbR, brechen ab.
+
 ## Ergebnis
 
-Mit `--json`: `einnahmenCent`, `werbungskostenCent`, `kuerzungCent` und `ueberschussCent` (negativ bei Verlust), dazu `positionen` mit Zeile, Kennzahl und dem Betrag in ganzen Euro zum Eintragen.
+Mit `--json`: `einnahmenCent`, `werbungskostenCent`, `kuerzungCent` und `ueberschussCent` (negativ bei Verlust), dazu `positionen` mit Zeile, Kennzahl und dem Betrag in ganzen Euro zum Eintragen und `verteilung` mit dem Rest verteilter Reparaturen.
+
+Bei mehreren Objekten: `objekte` mit denselben Feldern, `anteile` und `vorjahr`, dazu `darlehen` und `summe`. `summe.personen` geht in die Einkommensteuer.

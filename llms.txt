@@ -2,107 +2,145 @@
 
 > Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.
 
-Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: https://steuern.dev
+Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: https://steuer.so
 
 ## Mit einem KI-Agenten einrichten
 
 Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Prompt gibt ihm der Nutzer:
 
 ```text
-Richte https://github.com/hecker/steuern auf meinem Rechner ein.
+Richte https://github.com/hecker/steuer auf meinem Rechner ein.
 Hol das Repo in einen neuen Ordner „steuern“, lies darin AGENTS.md und halte dich daran.
 Fehlt ein Programm, frag mich, bevor du es installierst.
 Zeig mir zuerst das Beispiel mit erfundenen Zahlen.
 Frag mich dann, was ich brauche. Sende nichts ab.
 ```
 
-Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Richte%20https%3A%2F%2Fgithub.com%2Fhecker%2Fsteuern%20auf%20meinem%20Rechner%20ein.%0AHol%20das%20Repo%20in%20einen%20neuen%20Ordner%20%E2%80%9Esteuern%E2%80%9C%2C%20lies%20darin%20AGENTS.md%20und%20halte%20dich%20daran.%0AFehlt%20ein%20Programm%2C%20frag%20mich%2C%20bevor%20du%20es%20installierst.%0AZeig%20mir%20zuerst%20das%20Beispiel%20mit%20erfundenen%20Zahlen.%0AFrag%20mich%20dann%2C%20was%20ich%20brauche.%20Sende%20nichts%20ab.) oder [VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fagents%2Fnew%3Fprompt%3DRichte%2520https%253A%252F%252Fgithub.com%252Fhecker%252Fsteuern%2520auf%2520meinem%2520Rechner%2520ein.%250AHol%2520das%2520Repo%2520in%2520einen%2520neuen%2520Ordner%2520%25E2%2580%259Esteuern%25E2%2580%259C%252C%2520lies%2520darin%2520AGENTS.md%2520und%2520halte%2520dich%2520daran.%250AFehlt%2520ein%2520Programm%252C%2520frag%2520mich%252C%2520bevor%2520du%2520es%2520installierst.%250AZeig%2520mir%2520zuerst%2520das%2520Beispiel%2520mit%2520erfundenen%2520Zahlen.%250AFrag%2520mich%2520dann%252C%2520was%2520ich%2520brauche.%2520Sende%2520nichts%2520ab.). Links für Claude Code, Claude Desktop, Codex, Antigravity stehen auf [steuern.dev](https://steuern.dev/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.
+Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Richte%20https%3A%2F%2Fgithub.com%2Fhecker%2Fsteuer%20auf%20meinem%20Rechner%20ein.%0AHol%20das%20Repo%20in%20einen%20neuen%20Ordner%20%E2%80%9Esteuern%E2%80%9C%2C%20lies%20darin%20AGENTS.md%20und%20halte%20dich%20daran.%0AFehlt%20ein%20Programm%2C%20frag%20mich%2C%20bevor%20du%20es%20installierst.%0AZeig%20mir%20zuerst%20das%20Beispiel%20mit%20erfundenen%20Zahlen.%0AFrag%20mich%20dann%2C%20was%20ich%20brauche.%20Sende%20nichts%20ab.) oder [VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fagents%2Fnew%3Fprompt%3DRichte%2520https%253A%252F%252Fgithub.com%252Fhecker%252Fsteuer%2520auf%2520meinem%2520Rechner%2520ein.%250AHol%2520das%2520Repo%2520in%2520einen%2520neuen%2520Ordner%2520%25E2%2580%259Esteuern%25E2%2580%259C%252C%2520lies%2520darin%2520AGENTS.md%2520und%2520halte%2520dich%2520daran.%250AFehlt%2520ein%2520Programm%252C%2520frag%2520mich%252C%2520bevor%2520du%2520es%2520installierst.%250AZeig%2520mir%2520zuerst%2520das%2520Beispiel%2520mit%2520erfundenen%2520Zahlen.%250AFrag%2520mich%2520dann%252C%2520was%2520ich%2520brauche.%2520Sende%2520nichts%2520ab.). Links für Claude Code, Claude Desktop, Codex, Antigravity stehen auf [steuer.so](https://steuer.so/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.
 
 ## Anleitungen
 
-- [README](https://github.com/hecker/steuern/blob/main/README.md): Was geht, Installation, Schnellstart, häufige Fragen
-- [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md): alle Fälle, die das Programm nicht rechnet
-- [AGENTS.md](https://github.com/hecker/steuern/blob/main/AGENTS.md): Regeln und Befehle für KI-Agenten
-- [Buchungsdatei](https://github.com/hecker/steuern/blob/main/docs/buchungsdatei.md): Format der Eingabedatei für Voranmeldung und EÜR
-- [Einkommensteuerdatei](https://github.com/hecker/steuern/blob/main/docs/einkommensteuerdatei.md): Format der Eingabedatei für die Einkommensteuer von Alleinstehenden, Paaren und Familien
-- [Holdingdatei](https://github.com/hecker/steuern/blob/main/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
-- [Abschlussdatei](https://github.com/hecker/steuern/blob/main/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
-- [Datei für die Anlage N](https://github.com/hecker/steuern/blob/main/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
-- [Datei für die Anlage KAP](https://github.com/hecker/steuern/blob/main/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden und Aktien
-- [Anteilstauschdatei](https://github.com/hecker/steuern/blob/main/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
-- [Vermietungsdatei](https://github.com/hecker/steuern/blob/main/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V einer vermieteten Wohnung
-- [Kryptodatei](https://github.com/hecker/steuern/blob/main/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
-- [Datei für den Aktienvergleich](https://github.com/hecker/steuern/blob/main/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
-- [Datei für das Altersvorsorgedepot](https://github.com/hecker/steuern/blob/main/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
-- [Bescheiddatei](https://github.com/hecker/steuern/blob/main/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
-- [Gewerbesteuerdatei](https://github.com/hecker/steuern/blob/main/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens
-- [Schenkungsdatei](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
-- [Auskunftsdatei](https://github.com/hecker/steuern/blob/main/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
-- [Offenlegungsdatei](https://github.com/hecker/steuern/blob/main/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
-- [Verspätungsdatei](https://github.com/hecker/steuern/blob/main/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
-- [Eignungsdatei](https://github.com/hecker/steuern/blob/main/docs/eignungsdatei.md): Format der Antworten auf den Fragebogen, ob sich ein Fall zum Selbermachen eignet
+- [README](https://github.com/hecker/steuer/blob/main/README.md): Was geht, Installation, Schnellstart, häufige Fragen
+- [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md): alle Fälle, die das Programm nicht rechnet
+- [AGENTS.md](https://github.com/hecker/steuer/blob/main/AGENTS.md): Regeln und Befehle für KI-Agenten
+- [Buchungsdatei](https://github.com/hecker/steuer/blob/main/docs/buchungsdatei.md): Format der Eingabedatei für Voranmeldung und EÜR
+- [Einkommensteuerdatei](https://github.com/hecker/steuer/blob/main/docs/einkommensteuerdatei.md): Format der Eingabedatei für die Einkommensteuer von Alleinstehenden, Paaren und Familien
+- [Holdingdatei](https://github.com/hecker/steuer/blob/main/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
+- [Abschlussdatei](https://github.com/hecker/steuer/blob/main/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
+- [Bücher](https://github.com/hecker/steuer/blob/main/docs/buecher.md): Journal, Konten, Belege und Zwischenstand einer GmbH, UG oder Holding
+- [Datei für die Anlage N](https://github.com/hecker/steuer/blob/main/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
+- [Datei für die Anlage KAP](https://github.com/hecker/steuer/blob/main/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden und Aktien
+- [Anteilstauschdatei](https://github.com/hecker/steuer/blob/main/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
+- [Vermietungsdatei](https://github.com/hecker/steuer/blob/main/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V, für eine vermietete Wohnung oder mehrere Objekte
+- [Kryptodatei](https://github.com/hecker/steuer/blob/main/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
+- [Datei für Geld von den Eltern](https://github.com/hecker/steuer/blob/main/docs/finanzierungsvergleichsdatei.md): Format der Annahmen für Darlehen oder Schenkung an das Kind oder seine Holding
+- [Datei für den Auszahlungsvergleich](https://github.com/hecker/steuer/blob/main/docs/auszahlungsvergleichsdatei.md): Format der Annahmen für Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich
+- [Datei für den Immobilienvergleich](https://github.com/hecker/steuer/blob/main/docs/immobilienvergleichsdatei.md): Format der Annahmen für eine vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH
+- [Datei für den Aktienvergleich](https://github.com/hecker/steuer/blob/main/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien, Fonds oder Bitcoin privat oder in der Holding
+- [Datei für das Altersvorsorgedepot](https://github.com/hecker/steuer/blob/main/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
+- [Bescheiddatei](https://github.com/hecker/steuer/blob/main/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
+- [Feststellungsdatei](https://github.com/hecker/steuer/blob/main/docs/feststellungsdatei.md): Format der Eingabedatei für GbR und gemeinsame Vermietung
+- [Gewerbesteuerdatei](https://github.com/hecker/steuer/blob/main/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens oder einer GbR
+- [Vorauszahlungsdatei](https://github.com/hecker/steuer/blob/main/docs/vorauszahlungsdatei.md): Format der Eingabedatei für die Schätzung der Jahressteuer, den Antrag auf niedrigere Vorauszahlungen und den Betrag zum Zurücklegen
+- [Schenkungsdatei](https://github.com/hecker/steuer/blob/main/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
+- [Darlehensdatei](https://github.com/hecker/steuer/blob/main/docs/darlehensdatei.md): Format der Eingabedatei für Darlehen in der Familie und mit der eigenen GmbH
+- [Lohndatei](https://github.com/hecker/steuer/blob/main/docs/lohndatei.md): Format der Eingabedatei für die Vorbereitung einer Anstellung oder eines Geschäftsführergehalts
+- [Lohnsteuerdatei](https://github.com/hecker/steuer/blob/main/docs/lohnsteuerdatei.md): Format der Eingabedatei für die Lohnsteuer-Anmeldung
+- [Auskunftsdatei](https://github.com/hecker/steuer/blob/main/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
+- [Anmeldungsdatei](https://github.com/hecker/steuer/blob/main/docs/anmeldungsdatei.md): Format der Eingabedatei für den Fragebogen zur steuerlichen Erfassung und die USt-IdNr.
+- [Aufgabedatei](https://github.com/hecker/steuer/blob/main/docs/aufgabedatei.md): Format der Eingabedatei, um eine Selbständigkeit zu beenden
+- [Liquidationsdatei](https://github.com/hecker/steuer/blob/main/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
+- [Verkaufsdatei](https://github.com/hecker/steuer/blob/main/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
+- [Beteiligungsdatei](https://github.com/hecker/steuer/blob/main/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG
+- [Vorjahrdatei](https://github.com/hecker/steuer/blob/main/docs/vorjahrdatei.md): Format der Eingabedatei für die Übernahme des Abschlusses und den Vergleich der Steuererklärung des Vorjahres
+- [Prüfungsdatei](https://github.com/hecker/steuer/blob/main/docs/pruefungsdatei.md): Format der Eingabedatei für Nachfragen des Finanzamts, Außenprüfung, Berichtigung, Aufbewahrung und Verfahrensdokumentation
+- [Steuerordner](https://github.com/hecker/steuer/blob/main/docs/steuerordner.md): Belege prüfen, abgegebene Stände festhalten, Buchungen für eine Außenprüfung exportieren
+- [Immobilienkaufdatei](https://github.com/hecker/steuer/blob/main/docs/immobilienkaufdatei.md): Format der Eingabedatei für den Kauf eines Hauses oder einer Wohnung
+- [Immobilienverkaufsdatei](https://github.com/hecker/steuer/blob/main/docs/immobilienverkaufsdatei.md): Format der Eingabedatei für den privaten Verkauf von Haus, Wohnung oder Grundstück
+- [Wegzugsdatei](https://github.com/hecker/steuer/blob/main/docs/wegzugsdatei.md): Format der Eingabedatei für einen Umzug ins Ausland mit GmbH-Anteilen
+- [Offenlegungsdatei](https://github.com/hecker/steuer/blob/main/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
+- [Verspätungsdatei](https://github.com/hecker/steuer/blob/main/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
+- [Eignungsdatei](https://github.com/hecker/steuer/blob/main/docs/eignungsdatei.md): Format der Antworten auf den Fragebogen, ob sich ein Fall zum Selbermachen eignet
+- [Ausschüttungsdatei](https://github.com/hecker/steuer/blob/main/docs/ausschuettungsdatei.md): Format der Eingabedatei für eine Gewinnausschüttung
+- [Erbfalldatei](https://github.com/hecker/steuer/blob/main/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
+- [Aktendatei](https://github.com/hecker/steuer/blob/main/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen
+- [Belegablage](https://github.com/hecker/steuer/blob/main/docs/belegablage.md): Belege nummerieren, mit Buchungen und Kontoumsätzen verbinden, Lücken finden
+- [Vor der Abgabe prüfen](https://github.com/hecker/steuer/blob/main/docs/abgabe.md): Schätzungen markieren, offene Punkte finden
+- [Kontoabgleich](https://github.com/hecker/steuer/blob/main/docs/kontoabgleich.md): Kontoauszug mit den Buchungen vergleichen
+- [Auszugsdatei](https://github.com/hecker/steuer/blob/main/docs/auszugsdatei.md): Format für einen Kontoauszug aus einem PDF
+- [Abruf](https://github.com/hecker/steuer/blob/main/docs/abruf.md): Umsätze und Belege aus Qonto und Stripe holen
+- [E-Rechnung](https://github.com/hecker/steuer/blob/main/docs/e-rechnung.md): XRechnung und ZUGFeRD lesen und prüfen
+- [MCP-Server](https://github.com/hecker/steuer/blob/main/docs/mcp.md): KI-Programm ohne Terminal verbinden
 
 ## Umsatzsteuer 2027
 
-- [Ist- oder Soll-Versteuerung 2027: Wann muss ich die Umsatzsteuer zahlen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/ist-versteuerung-oder-soll-versteuerung-2027.md): Unterschied zwischen Ist- und Soll-Versteuerung 2027 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.
-- [Wie hoch ist die Kleinunternehmer-Grenze 2027?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/kleinunternehmer-grenze-2027.md): Umsatzgrenzen der Kleinunternehmerregelung 2027 nach § 19 UStG, im Vorjahr, im laufenden Jahr und bei Gründung.
-- [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich 2027 melden?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-auslaendische-rechnungen-13b-2027.md): So funktioniert § 13b UStG (Reverse Charge) 2027 bei Software und Diensten aus dem Ausland, mit den Kennzahlen der Voranmeldung.
-- [Bis wann muss ich die Umsatzsteuer-Voranmeldung 2027 abgeben?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2027.md): Abgabefristen der Umsatzsteuer-Voranmeldung 2027 für jeden Monat und jedes Quartal, mit und ohne Dauerfristverlängerung.
-- [Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2027?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-kennzahlen-2027.md): Die wichtigsten Zeilen und Kennzahlen der Umsatzsteuer-Voranmeldung 2027 einfach erklärt, von Kennzahl 81 bis 83.
-- [Umsatzsteuer-Voranmeldung 2027 monatlich oder vierteljährlich?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2027.md): Ab welcher Steuer die Umsatzsteuer-Voranmeldung 2027 monatlich abzugeben ist und wann das Finanzamt davon befreien kann.
+- [Ist- oder Soll-Versteuerung 2027: Wann muss ich die Umsatzsteuer zahlen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/ist-versteuerung-oder-soll-versteuerung-2027.md): Unterschied zwischen Ist- und Soll-Versteuerung 2027 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.
+- [Wie hoch ist die Kleinunternehmer-Grenze 2027?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/kleinunternehmer-grenze-2027.md): Umsatzgrenzen der Kleinunternehmerregelung 2027 nach § 19 UStG, im Vorjahr, im laufenden Jahr und bei Gründung.
+- [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich 2027 melden?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-auslaendische-rechnungen-13b-2027.md): So funktioniert § 13b UStG (Reverse Charge) 2027 bei Software und Diensten aus dem Ausland, mit den Kennzahlen der Voranmeldung.
+- [Bis wann muss ich die Umsatzsteuer-Voranmeldung 2027 abgeben?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2027.md): Abgabefristen der Umsatzsteuer-Voranmeldung 2027 für jeden Monat und jedes Quartal, mit und ohne Dauerfristverlängerung.
+- [Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2027?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-kennzahlen-2027.md): Die wichtigsten Zeilen und Kennzahlen der Umsatzsteuer-Voranmeldung 2027 einfach erklärt, von Kennzahl 81 bis 83.
+- [Umsatzsteuer-Voranmeldung 2027 monatlich oder vierteljährlich?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2027.md): Ab welcher Steuer die Umsatzsteuer-Voranmeldung 2027 monatlich abzugeben ist und wann das Finanzamt davon befreien kann.
 
 ## Aktien privat oder in der Holding 2027
 
-- [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
+- [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, dazu Fonds und Bitcoin, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
+
+## Vermietete Immobilie privat oder in der GmbH 2027
+
+- [Vermietete Immobilie privat oder in der GmbH: Welche Steuern fallen 2027 an?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/immobilie-privat-oder-gmbh-2027.md): Miete, Verkauf, Gewerbesteuer und Grunderwerbsteuer einer vermieteten Wohnung, privat und in einer GmbH oder Holding, Stand 2027.
 
 ## Altersvorsorgedepot 2027
 
-- [Altersvorsorgedepot 2027: Wie hoch sind Zulage und Steuervorteil?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/altersvorsorgedepot-zulage-2027.md): Grundzulage, Kinderzulage, Bonus unter 25, Mindestbeitrag, Steuerabzug und Steuer bei der Auszahlung des Altersvorsorgedepots 2027.
+- [Altersvorsorgedepot 2027: Wie hoch sind Zulage und Steuervorteil?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/altersvorsorgedepot-zulage-2027.md): Grundzulage, Kinderzulage, Bonus unter 25, Mindestbeitrag, Steuerabzug und Steuer bei der Auszahlung des Altersvorsorgedepots 2027.
 
 ## Umsatzsteuer 2026
 
-- [Ist- oder Soll-Versteuerung 2026: Wann muss ich die Umsatzsteuer zahlen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/ist-versteuerung-oder-soll-versteuerung-2026.md): Unterschied zwischen Ist- und Soll-Versteuerung 2026 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.
-- [Wie hoch ist die Kleinunternehmer-Grenze 2026?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/kleinunternehmer-grenze-2026.md): Umsatzgrenzen der Kleinunternehmerregelung 2026 nach § 19 UStG, im Vorjahr, im laufenden Jahr und bei Gründung.
-- [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich 2026 melden?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-auslaendische-rechnungen-13b-2026.md): So funktioniert § 13b UStG (Reverse Charge) 2026 bei Software und Diensten aus dem Ausland, mit den Kennzahlen der Voranmeldung.
-- [Bis wann muss ich die Umsatzsteuer-Voranmeldung 2026 abgeben?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2026.md): Abgabefristen der Umsatzsteuer-Voranmeldung 2026 für jeden Monat und jedes Quartal, mit und ohne Dauerfristverlängerung.
-- [Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2026?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-kennzahlen-2026.md): Die wichtigsten Zeilen und Kennzahlen der Umsatzsteuer-Voranmeldung 2026 einfach erklärt, von Kennzahl 81 bis 83.
-- [Umsatzsteuer-Voranmeldung 2026 monatlich oder vierteljährlich?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2026.md): Ab welcher Steuer die Umsatzsteuer-Voranmeldung 2026 monatlich abzugeben ist und wann das Finanzamt davon befreien kann.
+- [Ist- oder Soll-Versteuerung 2026: Wann muss ich die Umsatzsteuer zahlen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/ist-versteuerung-oder-soll-versteuerung-2026.md): Unterschied zwischen Ist- und Soll-Versteuerung 2026 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.
+- [Wie hoch ist die Kleinunternehmer-Grenze 2026?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/kleinunternehmer-grenze-2026.md): Umsatzgrenzen der Kleinunternehmerregelung 2026 nach § 19 UStG, im Vorjahr, im laufenden Jahr und bei Gründung.
+- [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich 2026 melden?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-auslaendische-rechnungen-13b-2026.md): So funktioniert § 13b UStG (Reverse Charge) 2026 bei Software und Diensten aus dem Ausland, mit den Kennzahlen der Voranmeldung.
+- [Bis wann muss ich die Umsatzsteuer-Voranmeldung 2026 abgeben?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2026.md): Abgabefristen der Umsatzsteuer-Voranmeldung 2026 für jeden Monat und jedes Quartal, mit und ohne Dauerfristverlängerung.
+- [Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2026?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-kennzahlen-2026.md): Die wichtigsten Zeilen und Kennzahlen der Umsatzsteuer-Voranmeldung 2026 einfach erklärt, von Kennzahl 81 bis 83.
+- [Umsatzsteuer-Voranmeldung 2026 monatlich oder vierteljährlich?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2026.md): Ab welcher Steuer die Umsatzsteuer-Voranmeldung 2026 monatlich abzugeben ist und wann das Finanzamt davon befreien kann.
 
 ## Einnahmenüberschussrechnung (EÜR) 2026
 
-- [Anlage EÜR 2026: Welche Ausgabe gehört in welche Zeile?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/anlage-euer-zeilen-kennzahlen-2026.md): Zeilen und Kennzahlen der Anlage EÜR und der Anlage AVEÜR 2026 für Einnahmen, Ausgaben und Abschreibungen.
-- [Wie viel kann ich 2026 für betriebliche Fahrten mit dem privaten Auto absetzen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/betriebliche-fahrten-privates-auto-2026.md): Kilometerpauschale für Selbstständige 2026 bei Fahrten mit dem privaten Auto und die passende Zeile der EÜR.
-- [Wie viel kann ich 2026 für Geschäftsessen und Geschenke absetzen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/bewirtung-und-geschenke-absetzen-2026.md): Bewirtungskosten und Geschenke an Kunden in der EÜR 2026, abziehbarer Anteil, Grenze und nötige Angaben.
-- [Computer und Software 2026 sofort abschreiben: Geht das?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/computer-software-abschreibung-2026.md): Für Computer, Zubehör und Software darf 2026 eine Nutzungsdauer von einem Jahr angesetzt werden. So funktioniert der volle Abzug.
-- [Wie hoch ist die GWG-Grenze 2026?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/gwg-grenze-geringwertige-wirtschaftsgueter-2026.md): Bis zu welchem Preis du 2026 geringwertige Wirtschaftsgüter sofort absetzen kannst und welche Bedingungen gelten.
-- [Wie hoch ist die Homeoffice-Pauschale 2026 für Selbstständige?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/homeoffice-pauschale-selbststaendige-2026.md): Tagespauschale für Arbeit zu Hause 2026, Höchstbetrag, Bedingungen und Zeile in der EÜR.
-- [Laptop oder Handy auch privat genutzt: Was kann ich 2026 absetzen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-2026.md): Gemischt genutzte Geräte und Handyvertrag bei Selbstständigen 2026. Grenzen von 10 % und 50 %, Privatanteil in der EÜR und beide Wege bei der Umsatzsteuer.
-- [Was ist die 10-Tage-Regel in der EÜR 2026?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/zehn-tage-regel-euer-2026.md): Welche Zahlungen rund um den Jahreswechsel in der EÜR 2026 zum anderen Jahr zählen, mit Beispiel zur Umsatzsteuer.
+- [Anlage EÜR 2026: Welche Ausgabe gehört in welche Zeile?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/anlage-euer-zeilen-kennzahlen-2026.md): Zeilen und Kennzahlen der Anlage EÜR und der Anlage AVEÜR 2026 für Einnahmen, Ausgaben und Abschreibungen.
+- [Wie viel kann ich 2026 für betriebliche Fahrten mit dem privaten Auto absetzen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/betriebliche-fahrten-privates-auto-2026.md): Kilometerpauschale für Selbstständige 2026 bei Fahrten mit dem privaten Auto und die passende Zeile der EÜR.
+- [Wie viel kann ich 2026 für Geschäftsessen und Geschenke absetzen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/bewirtung-und-geschenke-absetzen-2026.md): Bewirtungskosten und Geschenke an Kunden in der EÜR 2026, abziehbarer Anteil, Grenze und nötige Angaben.
+- [Computer und Software 2026 sofort abschreiben: Geht das?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/computer-software-abschreibung-2026.md): Für Computer, Zubehör und Software darf 2026 eine Nutzungsdauer von einem Jahr angesetzt werden. So funktioniert der volle Abzug.
+- [Wie hoch ist die GWG-Grenze 2026?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/gwg-grenze-geringwertige-wirtschaftsgueter-2026.md): Bis zu welchem Preis du 2026 geringwertige Wirtschaftsgüter sofort absetzen kannst und welche Bedingungen gelten.
+- [Wie hoch ist die Homeoffice-Pauschale 2026 für Selbstständige?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/homeoffice-pauschale-selbststaendige-2026.md): Tagespauschale für Arbeit zu Hause 2026, Höchstbetrag, Bedingungen und Zeile in der EÜR.
+- [Laptop oder Handy auch privat genutzt: Was kann ich 2026 absetzen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-2026.md): Gemischt genutzte Geräte und Handyvertrag bei Selbstständigen 2026. Grenzen von 10 % und 50 %, Privatanteil in der EÜR und beide Wege bei der Umsatzsteuer.
+- [Was ist die 10-Tage-Regel in der EÜR 2026?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/zehn-tage-regel-euer-2026.md): Welche Zahlungen rund um den Jahreswechsel in der EÜR 2026 zum anderen Jahr zählen, mit Beispiel zur Umsatzsteuer.
 
 ## Krypto im Privatvermögen 2026
 
-- [Wann sind Gewinne mit Krypto 2026 steuerfrei?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/krypto-haltefrist-freigrenze-2026.md): Haltefrist, Freigrenzen für Verkäufe und Staking und was als Verkauf zählt, für Kryptowerte im Privatvermögen 2026.
+- [Wann sind Gewinne mit Krypto 2026 steuerfrei?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/krypto-haltefrist-freigrenze-2026.md): Haltefrist, Freigrenzen für Verkäufe und Staking und was als Verkauf zählt, für Kryptowerte im Privatvermögen 2026.
+
+## Selbständigkeit beenden oder in eine GmbH wechseln 2026
+
+- [Vom Einzelunternehmen in die GmbH: Was passiert steuerlich 2026?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md): Zwei Wege vom Einzelunternehmen in eine GmbH oder UG, wann stille Reserven versteuert werden und was sieben Jahre lang gilt.
 
 ## Umsatzsteuer 2025
 
-- [Ist- oder Soll-Versteuerung 2025: Wann muss ich die Umsatzsteuer zahlen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/ist-versteuerung-oder-soll-versteuerung-2025.md): Unterschied zwischen Ist- und Soll-Versteuerung 2025 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.
-- [Wie hoch ist die Kleinunternehmer-Grenze 2025?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/kleinunternehmer-grenze-2025.md): Umsatzgrenzen der Kleinunternehmerregelung 2025 nach § 19 UStG, im Vorjahr, im laufenden Jahr und bei Gründung.
-- [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich 2025 melden?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-auslaendische-rechnungen-13b-2025.md): So funktioniert § 13b UStG (Reverse Charge) 2025 bei Software und Diensten aus dem Ausland, mit den Kennzahlen der Voranmeldung.
-- [Bis wann muss ich die Umsatzsteuer-Voranmeldung 2025 abgeben?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2025.md): Abgabefristen der Umsatzsteuer-Voranmeldung 2025 für jeden Monat und jedes Quartal, mit und ohne Dauerfristverlängerung.
-- [Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2025?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-kennzahlen-2025.md): Die wichtigsten Zeilen und Kennzahlen der Umsatzsteuer-Voranmeldung 2025 einfach erklärt, von Kennzahl 81 bis 83.
-- [Umsatzsteuer-Voranmeldung 2025 monatlich oder vierteljährlich?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2025.md): Ab welcher Steuer die Umsatzsteuer-Voranmeldung 2025 monatlich abzugeben ist und wann das Finanzamt davon befreien kann.
+- [Ist- oder Soll-Versteuerung 2025: Wann muss ich die Umsatzsteuer zahlen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/ist-versteuerung-oder-soll-versteuerung-2025.md): Unterschied zwischen Ist- und Soll-Versteuerung 2025 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.
+- [Wie hoch ist die Kleinunternehmer-Grenze 2025?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/kleinunternehmer-grenze-2025.md): Umsatzgrenzen der Kleinunternehmerregelung 2025 nach § 19 UStG, im Vorjahr, im laufenden Jahr und bei Gründung.
+- [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich 2025 melden?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-auslaendische-rechnungen-13b-2025.md): So funktioniert § 13b UStG (Reverse Charge) 2025 bei Software und Diensten aus dem Ausland, mit den Kennzahlen der Voranmeldung.
+- [Bis wann muss ich die Umsatzsteuer-Voranmeldung 2025 abgeben?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-frist-2025.md): Abgabefristen der Umsatzsteuer-Voranmeldung 2025 für jeden Monat und jedes Quartal, mit und ohne Dauerfristverlängerung.
+- [Welche Kennzahlen hat die Umsatzsteuer-Voranmeldung 2025?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-kennzahlen-2025.md): Die wichtigsten Zeilen und Kennzahlen der Umsatzsteuer-Voranmeldung 2025 einfach erklärt, von Kennzahl 81 bis 83.
+- [Umsatzsteuer-Voranmeldung 2025 monatlich oder vierteljährlich?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2025.md): Ab welcher Steuer die Umsatzsteuer-Voranmeldung 2025 monatlich abzugeben ist und wann das Finanzamt davon befreien kann.
 
 ## Einnahmenüberschussrechnung (EÜR) 2025
 
-- [Anlage EÜR 2025: Welche Ausgabe gehört in welche Zeile?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/anlage-euer-zeilen-kennzahlen-2025.md): Zeilen und Kennzahlen der Anlage EÜR und der Anlage AVEÜR 2025 für Einnahmen, Ausgaben und Abschreibungen.
-- [Wie viel kann ich 2025 für betriebliche Fahrten mit dem privaten Auto absetzen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/betriebliche-fahrten-privates-auto-2025.md): Kilometerpauschale für Selbstständige 2025 bei Fahrten mit dem privaten Auto und die passende Zeile der EÜR.
-- [Wie viel kann ich 2025 für Geschäftsessen und Geschenke absetzen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/bewirtung-und-geschenke-absetzen-2025.md): Bewirtungskosten und Geschenke an Kunden in der EÜR 2025, abziehbarer Anteil, Grenze und nötige Angaben.
-- [Computer und Software 2025 sofort abschreiben: Geht das?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/computer-software-abschreibung-2025.md): Für Computer, Zubehör und Software darf 2025 eine Nutzungsdauer von einem Jahr angesetzt werden. So funktioniert der volle Abzug.
-- [Wie hoch ist die GWG-Grenze 2025?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/gwg-grenze-geringwertige-wirtschaftsgueter-2025.md): Bis zu welchem Preis du 2025 geringwertige Wirtschaftsgüter sofort absetzen kannst und welche Bedingungen gelten.
-- [Wie hoch ist die Homeoffice-Pauschale 2025 für Selbstständige?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/homeoffice-pauschale-selbststaendige-2025.md): Tagespauschale für Arbeit zu Hause 2025, Höchstbetrag, Bedingungen und Zeile in der EÜR.
-- [Laptop oder Handy auch privat genutzt: Was kann ich 2025 absetzen?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-2025.md): Gemischt genutzte Geräte und Handyvertrag bei Selbstständigen 2025. Grenzen von 10 % und 50 %, Privatanteil in der EÜR und beide Wege bei der Umsatzsteuer.
-- [Was ist die 10-Tage-Regel in der EÜR 2025?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/zehn-tage-regel-euer-2025.md): Welche Zahlungen rund um den Jahreswechsel in der EÜR 2025 zum anderen Jahr zählen, mit Beispiel zur Umsatzsteuer.
+- [Anlage EÜR 2025: Welche Ausgabe gehört in welche Zeile?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/anlage-euer-zeilen-kennzahlen-2025.md): Zeilen und Kennzahlen der Anlage EÜR und der Anlage AVEÜR 2025 für Einnahmen, Ausgaben und Abschreibungen.
+- [Wie viel kann ich 2025 für betriebliche Fahrten mit dem privaten Auto absetzen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/betriebliche-fahrten-privates-auto-2025.md): Kilometerpauschale für Selbstständige 2025 bei Fahrten mit dem privaten Auto und die passende Zeile der EÜR.
+- [Wie viel kann ich 2025 für Geschäftsessen und Geschenke absetzen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/bewirtung-und-geschenke-absetzen-2025.md): Bewirtungskosten und Geschenke an Kunden in der EÜR 2025, abziehbarer Anteil, Grenze und nötige Angaben.
+- [Computer und Software 2025 sofort abschreiben: Geht das?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/computer-software-abschreibung-2025.md): Für Computer, Zubehör und Software darf 2025 eine Nutzungsdauer von einem Jahr angesetzt werden. So funktioniert der volle Abzug.
+- [Wie hoch ist die GWG-Grenze 2025?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/gwg-grenze-geringwertige-wirtschaftsgueter-2025.md): Bis zu welchem Preis du 2025 geringwertige Wirtschaftsgüter sofort absetzen kannst und welche Bedingungen gelten.
+- [Wie hoch ist die Homeoffice-Pauschale 2025 für Selbstständige?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/homeoffice-pauschale-selbststaendige-2025.md): Tagespauschale für Arbeit zu Hause 2025, Höchstbetrag, Bedingungen und Zeile in der EÜR.
+- [Laptop oder Handy auch privat genutzt: Was kann ich 2025 absetzen?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-2025.md): Gemischt genutzte Geräte und Handyvertrag bei Selbstständigen 2025. Grenzen von 10 % und 50 %, Privatanteil in der EÜR und beide Wege bei der Umsatzsteuer.
+- [Was ist die 10-Tage-Regel in der EÜR 2025?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/zehn-tage-regel-euer-2025.md): Welche Zahlungen rund um den Jahreswechsel in der EÜR 2025 zum anderen Jahr zählen, mit Beispiel zur Umsatzsteuer.
 
 ## Krypto im Privatvermögen 2025
 
-- [Wann sind Gewinne mit Krypto 2025 steuerfrei?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/krypto-haltefrist-freigrenze-2025.md): Haltefrist, Freigrenzen für Verkäufe und Staking und was als Verkauf zählt, für Kryptowerte im Privatvermögen 2025.
+- [Wann sind Gewinne mit Krypto 2025 steuerfrei?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/krypto-haltefrist-freigrenze-2025.md): Haltefrist, Freigrenzen für Verkäufe und Staking und was als Verkauf zählt, für Kryptowerte im Privatvermögen 2025.

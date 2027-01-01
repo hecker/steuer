@@ -1,0 +1,73 @@
+{
+  "format": "steuern-feststellung/1",
+  "jahr": 2025,
+  "name": "Webwerk Beispiel GbR (erfunden)",
+  "art": "gewerblich",
+  "gemeinschaft": "gbr",
+  "beteiligte": [
+    {
+      "name": "Ada Beispiel (erfunden)",
+      "anteil": {
+        "zaehler": 1,
+        "nenner": 3
+      },
+      "vorabgewinn": "0,00",
+      "verguetungen": [],
+      "eigeneKosten": [
+        {
+          "text": "Kurs Barrierefreiheit",
+          "art": "fortbildung",
+          "betrag": "250,00",
+          "datum": "2025-05-20"
+        }
+      ],
+      "kilometer": 500,
+      "homeofficeTage": 100
+    },
+    {
+      "name": "Ben Beispiel (erfunden)",
+      "anteil": {
+        "zaehler": 1,
+        "nenner": 3
+      },
+      "vorabgewinn": "6000,00",
+      "verguetungen": [],
+      "eigeneKosten": [],
+      "kilometer": 0,
+      "homeofficeTage": 0
+    },
+    {
+      "name": "Mia Muster (erfunden)",
+      "anteil": {
+        "zaehler": 1,
+        "nenner": 3
+      },
+      "vorabgewinn": "0,00",
+      "verguetungen": [
+        "v01",
+        "v02",
+        "v03",
+        "v04"
+      ],
+      "eigeneKosten": [],
+      "kilometer": 0,
+      "homeofficeTage": 0
+    }
+  ],
+  "gewerbesteuer": {
+    "hebesatz": 410,
+    "hinzurechnungenOderKuerzungen": false
+  },
+  "ausschluss": {
+    "andereGesellschaft": false,
+    "andereBeteiligte": false,
+    "wechsel": false,
+    "andereVerteilung": false,
+    "rueckwirkend": false,
+    "anteilUebernommen": false,
+    "besondereEinkuenfte": false,
+    "angehoerige": false,
+    "eigeneWirtschaftsgueter": false,
+    "besondereKosten": false
+  }
+}

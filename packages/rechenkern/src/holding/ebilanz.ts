@@ -3,6 +3,7 @@ import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import type { Holdingabschluss } from "./abschluss.ts";
+import { NICHT_EINGEFORDERT } from "./einlagen.ts";
 import type { EBilanzangaben, Holding } from "./format.ts";
 import { type Konto, kontenplan } from "./konten.ts";
 
@@ -51,6 +52,8 @@ function bucheAnlagen(p: Positionen, h: Holding, a: Holdingabschluss, angaben: E
 
 /** E-Bilanz der kleinen Holding */
 export function erstelleEBilanz(h: Holding, a: Holdingabschluss, erstellt: Tag): string {
+  if (h.gruendung) throw new SteuernFehler("Die E-Bilanz-Datei für das Gründungsjahr wird nicht unterstützt: Zeitraum, fehlendes Vorjahr und Eröffnungsbilanz brauchen eigene Felder. Die Konten gibt --saldenliste aus.");
+  if (h.depot) throw new SteuernFehler("Die E-Bilanz-Datei mit Depot wird nicht unterstützt: Wertpapiere, Kryptowerte und die Werte der Steuerbilanz brauchen eigene Felder. Die Konten gibt --saldenliste aus.");
   const angaben = h.ebilanz;
   if (!angaben) throw new SteuernFehler("Für die E-Bilanz fehlt der Abschnitt „ebilanz“ in der Holdingdatei: Steuernummer, Adresse, Geschäftstätigkeit, Beginn des Vorjahres und frühere Abschreibungen. Ein Beispiel steht in docs/holdingdatei.md.");
   if (a.steuerbilanz.abgrenzungHandelsbilanzCent !== a.steuerbilanz.abgrenzungSteuerbilanzCent || h.vorjahr.abgrenzungNurHandelsbilanz !== 0) {
@@ -65,13 +68,13 @@ export function erstelleEBilanz(h: Holding, a: Holdingabschluss, erstellt: Tag):
       const konto = plan.get(nummer);
       if (!konto) throw new SteuernFehler(`Interner Fehler: Konto ${nummer} fehlt im Kontenplan.`);
       const falscheSeite = (konto.art === "aktiv" && saldoCent < 0) || (konto.art === "passiv" && saldoCent > 0);
-      if (falscheSeite && nummer !== "2020" && nummer !== "2040") {
+      if (falscheSeite && nummer !== "2020" && nummer !== "2040" && nummer !== NICHT_EINGEFORDERT) {
         throw new SteuernFehler(`E-Bilanz: Konto ${nummer} (${name}) steht mit ${alsText(Math.abs(saldoCent))} auf der falschen Seite der Bilanz. Das wird nicht unterstützt.`);
       }
       return w.konten[zuordnung(h, konto, saldoCent)];
     },
     anlagen: (p) => bucheAnlagen(p, h, a, angaben),
     jahresergebnisCent: a.jahresergebnisCent, einstellungRuecklageCent: a.einstellungRuecklageCent, bilanzsummeCent: a.bilanz.summeCent,
-    vorjahr: h.vorjahr.salden, einlagenCent: vonArt("einlage"), ausschuettungenCent: vonArt("ausschuettung"),
+    vorjahr: h.vorjahr.salden, einlagenCent: vonArt("einlage") + (h.einlagen?.eingefordert ?? 0), ausschuettungenCent: vonArt("ausschuettung"),
   }, erstellt);
 }

@@ -4,30 +4,56 @@
 
 |  | Für wen | Jahre |
 | --- | --- | --- |
-| **Umsatzsteuer-Voranmeldung** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
-| **Abgabefristen der Voranmeldung, je Monat oder je Quartal** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
+| **Umsatzsteuer-Voranmeldung** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
+| **Abgabefristen der Voranmeldung, je Monat oder je Quartal** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
 | **Sondervorauszahlung für die Dauerfristverlängerung** | Firmen, die je Monat melden | 2027 |
-| **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
-| **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
-| **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
-| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
-| **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
-| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
-| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
+| **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH | 2025, 2026, 2027 |
+| **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer | 2026, 2027 |
+| **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen, Freiberufler und GbR | 2025, 2026 |
+| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten | 2025, 2026 |
+| **Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen und GbR mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
+| **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
+| **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten** | GmbH und UG mit Beteiligungen oder Depot, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
+| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung | 2025, 2026, 2027 |
+| **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
+| **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
-| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
+| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
+| **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
+| **Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze** | Alle, die mit einer Datei dieses Programms etwas abgeben | 2025, 2026, 2027 |
+| **Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden** | alle mit einer Buchungsdatei und Belegen als Dateien | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
-| **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
+| **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
+| **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
+| **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
-| **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen** | Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen | 2027 |
+| **Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze** | Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb | 2025, 2026, 2027 |
+| **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
-| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
+| **Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung | 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.** | Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet | 2026, 2027 |
+| **Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen** | Einzelunternehmen und Freiberufler mit EÜR, die ihren einzigen Betrieb ganz aufgeben und in einem Jahr auflösen | 2026 |
+| **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
+| **Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung** | Erwachsene, die nach deutschem Recht erben oder erben könnten | 2025, 2026, 2027 |
+| **Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte** | Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen | 2027 |
+| **Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist** | Arbeitgeber mit einem Lohnprogramm oder Lohnbüro | 2026, 2027 |
+| **Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert** | GmbH, UG und Holding, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr | 2025, 2026, 2027 |
+| **Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen** | Selbständige, Angestellte, Vermieter und Anleger mit Anlage EÜR, V, N oder KAP. Genannt ist das neue Jahr | 2026 |
+| **Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei** | Alle, die für sich, ein Einzelunternehmen und kleine GmbHs oder UGs mehrere Fristen im Blick behalten wollen | 2025, 2026, 2027 |
+| **Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen** | Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr | 2027 |
+| **Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung** | Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding | 2025, 2026, 2027 |
+| **Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr** | Privatpersonen, die ein fertiges Haus oder eine Wohnung in Deutschland kaufen, zum Selbstbewohnen, Vermieten oder beides. Das Jahr meint den Kaufvertrag | 2026, 2027 |
 | **Selbst machen oder prüfen lassen: Fragebogen und Unterlagen für eine einmalige Prüfung** | Alle, die vor der Arbeit wissen wollen, ob ihr Fall hier geht | 2025, 2026, 2027 |
 
 ## Was geht nicht?
@@ -112,15 +138,22 @@
 - Betriebsausgabenpauschalen, steuerfreie Nebentätigkeiten (Übungsleiter, Ehrenamt)
 - Übrige Schuldzinsen über 2.050 € (Anlage SZ)
 - Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden
-- Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe
+- Kosten und Geräte, die nur einzelnen Beteiligten einer GbR gehören. Eigene Kosten rechnet der Befehl „feststellung“
+- KG, OHG und andere Personengesellschaften außer der GbR, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Verkauf des ganzen Betriebs. Für das Aufgeben gibt es den Befehl „aufgabe“, aber nicht für eine GbR
 
 **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien**
 
 - Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)
 - Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)
 - Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs
-- Einkünfte aus dem Ausland, außer Kapitalerträgen aus der Datei zur Anlage KAP
-- Private Verkäufe außer Krypto, Anteile an Personengesellschaften, Land- und Forstwirtschaft
+- Staaten, deren Abkommen hier nicht geprüft ist, z. B. Frankreich, Niederlande, Griechenland und Kroatien
+- Lohn für Arbeit im Ausland (Anlage N-AUS), Renten, Betriebsstätten und Beteiligungen im Ausland
+- Ein Jahr, in dem du zugezogen oder weggezogen bist, und Menschen ohne Wohnsitz in Deutschland (beschränkte Steuerpflicht)
+- Honorare und Lizenzen aus Staaten mit Abkommen, von denen dort Steuer einbehalten wurde
+- Gemeinsame Vermietung im Ausland, für die eine Feststellungserklärung nötig ist
+- Verluste aus Vermietung außerhalb der EU (§ 2a EStG)
+- Ob Anrechnung oder Abzug der ausländischen Steuer besser ist. Rechne beides mit je einer eigenen Datei
+- Private Verkäufe außer Krypto und Immobilien, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei
 - Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
@@ -137,11 +170,11 @@
 
 - Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.
 - Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.
-- Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.
+- Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, die weder in der Auslandsdatei noch in der Datei zur Anlage KAP stehen.
 - Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
 - Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.
-- Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.
-- Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibt Land- und Forstwirtschaft.
+- Du hast privat GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte und Immobilien stehen in ihren eigenen Dateien.
+- Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft.
 - Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.
 - Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.
 - Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).
@@ -156,14 +189,29 @@
 - Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).
 - Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.
 - Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).
+- Jemand von euch ist in diesem Jahr nach Deutschland gezogen oder weggezogen, oder hatte auch im Ausland eine Wohnung zur eigenen Nutzung.
+- Jemand hat im Ausland als Angestellter gearbeitet oder Lohn aus dem Ausland bekommen (Anlage N-AUS).
+- Jemand hat im Ausland ein Gewerbe, ein festes Büro oder eine Betriebsstätte, oder ist an einer ausländischen Gesellschaft mit mindestens 1 % oder als Mitunternehmer beteiligt.
+- Kunden oder Plattformen im Ausland haben von Honoraren oder Lizenzen Steuer einbehalten, und mit diesem Staat gibt es ein Doppelbesteuerungsabkommen.
+- Es gibt Zinsen, Dividenden oder Kursgewinne aus dem Ausland, die nicht in der Datei zur Anlage KAP stehen.
+- Jemand bekommt eine Rente oder Pension aus dem Ausland.
+- Jemand hat eine Immobilie im Ausland verkauft, oder ein Objekt wurde nicht das ganze Jahr nur zum Wohnen vermietet, sondern z. B. als Ferienwohnung.
+- Jemand ist Stifter oder Begünstigter einer ausländischen Familienstiftung oder eines Trusts.
+- Aus früheren Jahren gibt es einen noch nicht verrechneten Verlust aus einem Staat außerhalb der EU (§ 2a EStG).
+- Die ausländische Steuer gehört ganz oder zum Teil zu Einkünften eines anderen Jahres.
+- Du willst die ausländischen Einkünfte pauschal mit 25 % versteuern (§ 34c Abs. 5 EStG) oder eine fiktive Steuer anrechnen.
+- Der andere Staat lässt die Einkünfte wegen des Abkommens frei, besteuert sie nur ermäßigt oder ordnet sie anders ein als Deutschland.
+- Jemand ist Staatsbürger der USA oder hat eine Green Card.
 
 </details>
 
-**Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer**
+**Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer**
 
 - Entscheiden, ob du Freiberufler bist oder ein Gewerbe hast. Das entscheidet das Finanzamt
 - Betriebe mit Bilanz. Der Gewinn kommt immer aus der EÜR
-- Personengesellschaften, z. B. GbR und KG
+- KG, OHG, GmbH & Co. KG und andere Personengesellschaften außer der GbR
+- Spenden einer GbR
+- Alte Verluste einer GbR, wenn seit dem Verlust jemand kam, ging oder die Anteile sich geändert haben (§ 10a Satz 4 und 5 GewStG)
 - Mitgliedsbeiträge als Kürzung und Spenden über 20 % des Gewinns
 - Kurz gemietete Fahrzeuge, wenn Zinsen, Mieten und Lizenzen damit über den Freibetrag kommen können
 - Hebesatz nachsehen. Ihn nennt die Gemeinde
@@ -190,19 +238,89 @@
 
 </details>
 
-**Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer**
+**Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen**
 
-- Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht
+- Gewinn aus den Buchungen für ein Jahr ohne EÜR und für GmbH und UG. Dann trägst du den bisherigen Gewinn selbst ein
+- Kirchensteuer. Sie fehlt im Ergebnis. Bekannte Zahlungen kannst du unter „weitereZahlungen“ eintragen
+- Kinderfreibeträge. Bei Vorauszahlungen zählen sie nicht (§ 37 Abs. 3 Satz 12 EStG), im Steuerbescheid können sie die Steuer senken
+- Kapitalerträge mit dem festen Satz von 25 %, Hilfe im Haushalt und Handwerker, Forschungszulage
+- Verlustrücktrag in frühere Jahre
+- Personengesellschaften, z. B. GbR und KG
+- Einspruch, Stundung, Zinsen und Zuschläge
+- Ob und wann Finanzamt oder Gemeinde dem Antrag folgen, und wie sie schon bezahlte Raten behandeln
+- Sondervorauszahlung für die Umsatzsteuer, außer unter „weitereZahlungen“. Den Betrag rechnet der Befehl „sondervorauszahlung“
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das Geschäftsjahr ist nicht das Kalenderjahr. Dann gelten andere Zahlungstage (§ 31 Abs. 2 KStG, § 19 Abs. 1 Satz 2 GewStG).
+- Bei Gewerbesteuer: Der Betrieb hat Räume, Lager oder andere feste Orte in mehr als einer Gemeinde oder zieht in diesem Jahr um (§ 28 GewStG).
+- Du oder dein Partner habt noch einen weiteren Betrieb, oder ihr seid an einer GbR, KG oder OHG beteiligt (§ 35 EStG).
+- Der Betrieb oder ein Teil davon wird in diesem Jahr verkauft, verschenkt oder aufgegeben.
+- Es gibt Einkünfte aus dem Ausland, oder du wohnst nicht das ganze Jahr in Deutschland.
+- Zum Betrieb oder zur Gesellschaft gehören Anteile an anderen Firmen, oder sie ist eine Holding. Dividenden und Verkäufe zählen anders (§ 8b KStG, § 9 Nr. 2a GewStG).
+- Bei Gewerbesteuer: Ein eigenes Grundstück oder Gebäude gehört zum Betrieb (§ 9 Nr. 1 GewStG).
+- Bei Gewerbesteuer: Zinsen, Mieten, Leasing und Lizenzen des Betriebs können zusammen über 200.000 € im Jahr liegen (§ 8 Nr. 1 GewStG).
+- Du erwartest einen Verlust aus einer Wohnung oder einem Haus, das du in diesem Jahr kaufst oder fertig baust. Er zählt bei Vorauszahlungen erst im nächsten Jahr (§ 37 Abs. 3 Satz 8 EStG).
+- Du bekommst Elterngeld, Arbeitslosengeld oder anderen Lohnersatz, eine Abfindung oder nutzt eine andere Sonderregel für den Steuersatz (§§ 32b, 34, 34a EStG).
+- Bei der Einkommensteuer soll ein Verlust aus einem anderen Jahr zählen (§ 10d EStG).
+- Der Betrieb oder die Gesellschaft kann ganz oder zum Teil von der Steuer befreit sein, z. B. kleine Solaranlagen, Pflege, Unterricht oder Gemeinnützigkeit (§ 3 GewStG, § 5 KStG).
+
+</details>
+
+**GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten**
+
+- KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft, stille Gesellschaft und Erbengemeinschaft
+- Gesellschaften mit Bilanz. Der Gewinn kommt immer aus der EÜR
+- Entscheiden, ob die GbR ein Gewerbe hat oder einen freien Beruf ausübt. Das entscheidet das Finanzamt
+- Auto, Räume, Geräte und Darlehen der Beteiligten (Sonderbetriebsvermögen), Ergänzungsrechnungen nach dem Kauf eines Anteils
+- Wechsel der Beteiligten oder der Anteile im Jahr, Auflösung und Verkauf
+- Prüfen, ob Vertrag und Verteilung steuerlich anerkannt werden
+- Umsatzsteuer der Beteiligten, wenn sie der GbR eine Rechnung mit Umsatzsteuer schreiben
+- Gemeinsame Einkünfte aus Kapital, Land- und Forstwirtschaft oder Ferienwohnungen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Es geht um eine KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft, stille Gesellschaft, Erbengemeinschaft oder eine Gesellschaft nach ausländischem Recht.
+- Beteiligt ist jemand, der minderjährig ist, im Ausland wohnt, seinen Anteil für andere hält oder keine natürliche Person ist, z. B. eine GmbH oder eine andere GbR.
+- Im Jahr kam jemand dazu, ging oder starb, oder die Anteile haben sich geändert. Habt ihr die Gemeinschaft erst im Jahr gegründet und seid seitdem alle dabei, ist das kein Wechsel.
+- Gewinn und Verlust werden nicht alle nach demselben festen Anteil verteilt, z. B. nach Umsatz, Gewinnstufen oder mit verzinstem Kapital, oder Verluste trägt nur ein Teil von euch. Ein fester Vorabgewinn in einer GbR mit Betrieb zählt hier nicht.
+- Die Verteilung wurde erst nach Beginn des Jahres für das ganze Jahr vereinbart oder geändert (H 15.8 (3) EStH).
+- Jemand hat seinen Anteil gekauft, geerbt, geschenkt bekommen oder dafür etwas anderes als Geld eingebracht, z. B. einen Betrieb, ein Auto oder Geräte.
+- Die Gemeinschaft hatte Kapitalerträge, Spenden, Einkünfte aus dem Ausland, Anteile an anderen Firmen oder einbehaltene Steuern.
+- Mit Betrieb: Beteiligte sind miteinander verwandt, z. B. Eltern und Kinder oder Geschwister. Dann prüft das Finanzamt, ob die Verteilung angemessen ist (H 15.9 EStH). Ehe- und Lebenspartner zählen hier nicht.
+- Mit Betrieb: Jemand überlässt der GbR eigene Räume, Grundstücke, Fahrzeuge, Geräte oder Rechte, hat ihr Geld geliehen oder seinen Anteil mit einem Kredit bezahlt. Auch kostenlos. Nicht gemeint sind ein eigener Laptop, ein Telefon oder ein Auto, die höchstens zur Hälfte beruflich genutzt werden (R 4.2 (1) und (2) EStR), und Homeoffice in einem Raum, der auch privat genutzt wird.
+- Mit Betrieb: Jemand will eigene Kosten für die GbR absetzen, für die es eigene Regeln gibt: Auto im Betrieb, Arbeitszimmer, Geräte und Möbel, Zinsen, Essen auf Reisen, Bewirtung, Geschenke oder Wege zwischen Wohnung und Betrieb.
+- Freie Berufe: Nicht alle Beteiligten arbeiten selbst in einem freien Beruf und eigenverantwortlich in der GbR mit. Dann hat die ganze GbR ein Gewerbe (H 15.6 EStH).
+- Freie Berufe: Die GbR hatte auch gewerbliche Umsätze, z. B. aus dem Verkauf von Waren, auch kleine. Ob dann alles gewerblich ist, hängt von Grenzen ab (H 15.8 (5) EStH).
+- Vermietung: Die Gemeinschaft hat neben der Vermietung einen Betrieb.
+- Vermietung: Der Gemeinschaft gehören weitere vermietete Häuser oder Wohnungen.
+- Vermietung: Jemand von euch wohnt im Haus oder mietet dort etwas, auch nur einen Teil.
+- Vermietung: Ihr habt eure Anteile zu verschiedenen Zeiten oder zu verschiedenen Preisen bekommen. Dann hat jeder eine eigene Abschreibung.
+- Vermietung: Jemand von euch bekommt Geld dafür, dass er die Vermietung verwaltet.
+
+</details>
+
+**Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten**
+
+- Gründungsjahr mit Sacheinlage, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
+- E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz
+- Dividenden aus einer Beteiligung ab 10 % im Gründungsjahr
+- Erhöhung des eigenen Stammkapitals. Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
-- Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen
+- Vorabausschüttungen und Ausschüttungen aus Rücklagen
+- Mehrere Gesellschafter: eine GmbH oder andere Gesellschaft als Gesellschafter, Ausschüttungen oder Zuzahlungen, die nicht den Anteilen folgen, und eigene Anteile der Gesellschaft
 - Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen
 - Anteilskäufe mit später fälligem Kaufpreis
 - Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
 - Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
-- Zuschreibungen, Sachanlagen, Bestände in Fremdwährung
+- Zuschreibungen auf Beteiligungen, Sachanlagen, Bestände in Fremdwährung
 - Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
 - E-Bilanz-Datei: Überleitung bei abweichender Steuerbilanz, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf nach früherer Abschreibung
+- Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe, Kredite auf das Depot, Fremdwährungskonten, REITs, Spezialfonds, Kapitalmaßnahmen wie Aktiensplit oder Bezugsrechte
+- Depot: Staking, Lending und Tausch von Kryptowerten, Anteile ab 10 % an einer Aktiengesellschaft, Tätigkeit als Finanzunternehmen (§ 8b Abs. 7 KStG)
+- Depot: steuerliche Abschreibung auf Anleihen, Kryptowerte und Fonds im Umlaufvermögen, Abzug statt Anrechnung ausländischer Steuer, Käufe und Verkäufe, deren Geld erst im nächsten Jahr fließt
+- Depot: Umsatzlisten der Bank einlesen, E-Bilanz-Datei
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
@@ -210,27 +328,44 @@
 - Organschaft oder Gewinnabführungsvertrag.
 - Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.
 - Die Gesellschaft ist aufgelöst oder wird abgewickelt.
-- In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.
-- Die Holding hat mehr als einen Gesellschafter.
-- Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
+- In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
+- Ausländische Beteiligung außerhalb des Depots, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
 - Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.
 - Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.
 - Die Holding muss einen Konzernabschluss aufstellen.
 - Die Holding hat Arbeitnehmer oder zahlt ein Geschäftsführergehalt.
 - Die Holding verkauft Leistungen oder vermietet etwas.
 - Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.
-- Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.
-- Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.
+- Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
+- Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten.
 - Eine früher abgeschriebene Beteiligung ist wieder mehr wert.
 - Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.
-- Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“.
+- Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt.
 - Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).
+- Depot: Die Gesellschaft ist Bank, Wertpapierinstitut oder gehört solchen Instituten zu mehr als 50 %, oder das ist unklar. Gewinne mit Aktien sind dann vielleicht voll steuerpflichtig (§ 8b Abs. 7 KStG).
+- Depot: Der Gesellschaft gehören 10 % oder mehr an einer Aktiengesellschaft aus dem Depot.
+- Depot: Kredit auf das Depot, auch ein überzogenes Verrechnungskonto.
+- Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe oder verliehene Wertpapiere.
+- Depot: Guthaben in fremder Währung am Jahresende oder Gewinne und Verluste aus dem Umtausch.
+- Depot: Aktiensplit, Bezugsrechte, Abspaltung, Fusion, Dividende in Aktien, Verschmelzung von Fonds, Rückzahlung von Kapital oder Dividende aus dem Einlagekonto.
+- Depot: Anteile an REITs. Für sie gilt die Steuerbefreiung für Aktien nicht (§ 19 Abs. 3 REITG).
+- Depot: Spezialfonds, geschlossene Fonds, Fonds als Personengesellschaft, vor 2018 gekaufte Fondsanteile oder ein Fonds, dessen Art sich geändert hat (§ 22 InvStG).
+- Depot: Beteiligung an einer niedrig besteuerten ausländischen Gesellschaft, für die das Außensteuergesetz gilt.
+- Depot: Anleihen ohne laufende Zinsen, Wandelanleihen, Anleihen mit Index oder in fremder Währung, oder der Schuldner kann vielleicht nicht zahlen.
+- Depot: Staking, Lending, Mining, Airdrops, Tausch von Kryptowerten gegeneinander, NFTs oder Gebühren, die in Kryptowerten gezahlt wurden.
+- Depot: Kauf oder Verkauf mit dem Gesellschafter oder anderen nahestehenden Personen.
+- Depot: Wertpapiere, die zwischen Anlagevermögen und Umlaufvermögen gewechselt haben.
+- Depot: Wertpapiere aus einer Einlage, Einbringung oder Umwandlung, eine übertragene Rücklage nach § 6b EStG oder eine frühere Abschreibung auf Aktien, die die Steuer gemindert hat.
 
 </details>
 
 **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer**
 
-- Gründungsjahr, Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge
+- Gründungsjahr mit Sacheinlage, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
+- E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz
+- Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen, Immobilien und Fahrzeuge
+- Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen
+- Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt
 - Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse
 - Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer
@@ -246,10 +381,10 @@
 - Organschaft oder Gewinnabführungsvertrag.
 - Umwandlung, Verschmelzung, Spaltung oder Einbringung, auch wenn die Firma vorher ein Einzelunternehmen war und in diesem Jahr eingebracht wurde.
 - Die Gesellschaft ist aufgelöst oder wird abgewickelt.
-- Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.
-- In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.
-- In diesem Jahr wurde Gewinn ausgeschüttet oder eine Ausschüttung beschlossen.
-- Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu.
+- Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
+- In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
+- In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt.
+- In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“.
 - Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.
 - Die Gesellschaft besitzt ein Grundstück oder Gebäude.
 - Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder.
@@ -268,6 +403,17 @@
 - Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).
 
 </details>
+
+**Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende**
+
+- Einzelunternehmen, Vereine und Personengesellschaften. Alles, was beim Jahresabschluss selbst abbricht, bricht auch hier ab
+- Das Jahr der Gründung, auch als Vorjahr. Den Abschluss dafür rechnen „gmbh“ und „holding“
+- Zwischenstand mit anteiliger Abschreibung, Inventur, Rückstellungen und Steuern. Er zeigt nur, was bis zu dem Tag gebucht ist, und ist keine Bilanz im Sinne des Gesetzes
+- Zwischenstand, wenn sich ein Darlehen oder eine Kaution ohne einzelne Tage geändert hat
+- Eigene Blätter je Kunde, Lieferant oder Bankkonto. Offene Rechnungen und Geld stehen je auf einem Konto
+- Umsatzsteuer ohne „kennzahlen“ der Voranmeldung und beim festgesetzten Betrag für das Jahr: Steuer und Vorsteuer einzeln. Verglichen ist dann nur die Summe, und zwei Fehler können sich aufheben. Mit „kennzahlen“ bleiben nur Fehler verborgen, die sich in derselben Kennzahl aufheben. Zahlungen einer Holding je Zeitraum, denn ihre Datei nennt nur das Jahr. Ob eine Meldung beim Finanzamt ankam, sieht das Programm nicht
+- Festschreiben, Protokoll der Änderungen und Verfahrensdokumentation. Die Dateien lassen sich jederzeit ändern
+- Export von Journal und Konten für die Betriebsprüfung oder für ein Buchhaltungsprogramm. Nur die Buchungsdatei gibt „export“ als CSV aus
 
 **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten**
 
@@ -292,6 +438,38 @@
 - Bewertung oder Bilanzierung sind anders als im Vorjahr oder anders, als es das Programm rechnet, z. B. nicht lineare Abschreibung.
 - Es gibt Derivate, Sicherungsgeschäfte, miteinander verrechnete Posten, latente Steuern oder einen gekauften Firmenwert.
 - Besondere Umstände führen dazu, dass der Abschluss kein zutreffendes Bild der Lage zeigt (§ 264 Abs. 2 HGB).
+
+</details>
+
+**Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen**
+
+- Anmeldung absenden, Steuer überweisen, Kirchensteuer abfragen. Das macht immer der Mensch
+- Verdeckte Gewinnausschüttungen, z. B. zu hohes Gehalt oder private Kosten auf Firmenrechnung
+- Steuerbescheinigung für Auszahlungen vor 2026 und Sammelbescheinigungen. Ersatz für eine verlorene Bescheinigung
+- Gemeinsam gehaltene Anteile von Ehepaaren
+- Gesellschafter mit Sperrvermerk bei der Kirchensteuer: Die Abfrage zeigt dann keine Kirchensteuer, sie ist privat nachzuerklären
+- Auszahlung erst im Jahr nach dem Beschluss
+- Steuer des Gesellschafters auf die Rückzahlung von Einlagen: Sie senkt die Anschaffungskosten des Anteils und kann darüber hinaus steuerpflichtig sein (§ 17 EStG)
+- Privater Vergleich mit Kirchensteuer, mit anderen Kapitalerträgen, mit Kindern, mit Lohnersatz wie Elterngeld und mit Steuerermäßigungen
+- Steuer der Holding, die eine Ausschüttung bekommt. Das rechnet „holding“
+- Korrektur einer schon gemeldeten Ausschüttung und Rückzahlung an die Gesellschaft
+- Besondere Regeln im Gesellschaftsvertrag und Beschlüsse ohne Versammlung oder mit fehlenden Gesellschaftern
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Nach der Auszahlung kann die Gesellschaft in den nächsten 24 Monaten vielleicht nicht alles bezahlen, oder sie ist vielleicht überschuldet. Dann darf sie nicht einfach ausschütten, und die Geschäftsführung haftet.
+- Ausgeschüttet wird Gewinn eines Jahres, dessen Abschluss noch nicht festgestellt ist (Vorabausschüttung).
+- Über den Gewinn aus diesem Abschluss gibt es schon einen anderen Beschluss.
+- Ausgeschüttet wird auch Geld aus der Kapitalrücklage, aus anderen Rücklagen oder aus einer Herabsetzung des Stammkapitals.
+- Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile.
+- Statt Geld gibt es Sachwerte, oder die Ausschüttung wird gestundet, verrechnet oder in Raten gezahlt.
+- Die Gesellschaft zahlt den vollen Betrag aus und trägt die Steuer der Gesellschafter selbst.
+- Ein Gesellschafter wohnt oder sitzt im Ausland, ist eine Personengesellschaft, ein Verein oder eine Stiftung, hält den Anteil in einem Betrieb, zusammen mit anderen oder für andere, oder jemand hat ein Recht am Gewinn (Nießbrauch, Pfand).
+- Ein Gesellschafter hat eine Bescheinigung vom Finanzamt, nach der keine oder weniger Kapitalertragsteuer abgezogen wird.
+- Zwischen dem Ende des Geschäftsjahres und der Auszahlung wurden Anteile verkauft, verschenkt, vererbt, eingebracht oder neu ausgegeben.
+- In der Bilanz stehen selbst entwickelte Software oder andere selbst geschaffene Werte, aktive latente Steuern oder Vermögen für Betriebsrenten, oder es gibt Rückstellungen für Betriebsrenten.
+- Die Steuerbilanz weicht von der Handelsbilanz ab, oder das Geschäftsjahr ist nicht das Kalenderjahr.
+- Die Gesellschaft ist durch Umwandlung oder Einbringung entstanden, hat eine andere aufgenommen, hat einen Gewinnabführungsvertrag oder ist aufgelöst.
 
 </details>
 
@@ -320,12 +498,54 @@
 **Kontoauszug mit den Buchungen abgleichen**
 
 - Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei
-- Andere Formate als CAMT.053 (Version 02 und 08) und CSV, z. B. MT940, PDF, Excel und ZIP. ZIP vorher entpacken
+- Andere Formate als CAMT.053 (Version 02 und 08), CSV und die Auszugsdatei, z. B. MT940 und Excel. ZIP vorher entpacken
+- PDF direkt einlesen. Der Auszug muss vorher in eine Auszugsdatei übertragen werden, und das PDF muss Anfangs- und Endstand nennen. Falsche Tage und Namen und zwei Fehler, die sich aufheben, erkennt die Prüfung nicht
 - Konten und Umsätze in anderer Währung als Euro
 - Vorgemerkte Umsätze, sie zählen nicht
 - Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz
 - Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
 - Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
+
+**Umsätze und Belege aus Qonto und Stripe holen**
+
+- Andere Banken und Zahlungsdienste als Qonto und Stripe
+- Der laufende Monat. Geholt werden nur ganze, abgelaufene Monate, höchstens 12 auf einmal
+- Konten und Guthaben in anderer Währung als Euro. Stripe-Rechnungen in Fremdwährung stehen ohne Betrag in der Liste
+- Notizen aus Qonto. Sie können sich später ändern und stehen deshalb nicht im Auszug
+- Qonto: mehr als 10.000 Umsätze je Konto und Monat, vorgemerkte und abgelehnte Umsätze, Rechnungen ohne Umsatz und fremde Konten, die Qonto nur anzeigt
+- Stripe: Aufladung des Guthabens, Mindestguthaben, Stripe Climate und Sofortauszahlungen, die Stripe vorstreckt
+- Stripe: Plattformen (Connect), Karten (Issuing), Kredite, Rücklagen, einbehaltene Steuer und Gutschriften als eigene Belege
+- Stripe: Monate mit mehr als 20.000 Zeilen. Zahlung und Gebühr sind je eine Zeile
+- Die Rechnungen, die Stripe dir über seine Gebühren schreibt. Welche Umsatzsteuer darauf liegt, steht nur dort
+- Welche Stripe-Rechnung zu welcher Zahlung gehört
+- An welchem Tag eine Zahlung über Stripe für die Steuer zählt. Die Datei nennt den Tag, an dem Stripe sie angelegt hat
+- Buchungen anlegen. Der Abruf legt nur Auszüge und Belege ab
+
+**Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze**
+
+- Belege, Einnahmen und Konten, die in keiner Datei stehen und nach denen niemand gefragt hat
+- Eine Schätzung, die nicht unter „schaetzungen“ markiert ist. Auf Wörter wie „geschätzt“ im Text weist das Programm nur hin
+- Ob eine Schätzung richtig oder erlaubt ist, und ob du sie trotzdem abgeben darfst
+- Geschätzte Tage, Texte und Antworten mit Ja oder Nein. Sie gehören als Frage in die Liste offener Punkte
+- Schätzungen in Kontoangaben und im Kontoauszug
+- Kontoauszug zu einer Holdingdatei, zu mehreren Firmen auf einmal und zu privaten Dateien, z. B. Vermietung oder Lohn
+- Zahlen, die du von Hand in „Mein ELSTER“ einträgst. Gesperrt werden nur die Dateien dieses Programms
+- Berichtigung einer schon abgegebenen Erklärung und Anträge auf mehr Zeit
+- Erklärungen und Abschlüsse in der Liquidation einer GmbH oder UG
+- Lohnsteuer-Anmeldung, Gewinnausschüttung mit ihrer Anmeldung zur Kapitalertragsteuer und Antrag auf andere Vorauszahlungen. Die Werte zeigen die Befehle dafür, geprüft werden sie hier noch nicht
+- Fragebogen zur steuerlichen Erfassung und Mitteilungen zum Ende eines Betriebs. Die Werte zeigen „anmeldung“ und „aufgabe“, geprüft werden sie hier noch nicht
+- Steuererklärung nach einem Umzug ins Ausland und Antworten in einer Außenprüfung. Die Zahlen und Fristen zeigen „wegzug“ und „pruefung“
+- Aktienvergleich, Immobilienvergleich, Altersvorsorgedepot, Steuerbescheid, verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht. Dort gibt es nichts abzugeben
+
+**Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden**
+
+- Ob ein Beleg inhaltlich zur Buchung passt. Verbunden wird, was im Feld „beleg“ steht
+- Belege lesen, z. B. Betrag und Tag aus PDF oder Foto, und Buchungen daraus vorschlagen
+- Derselbe Beleg als zwei verschiedene Dateien, z. B. Foto und PDF. Gleich ist nur, was Byte für Byte gleich ist
+- Tabellen, Kontoauszüge und gepackte Dateien (ZIP) in der Belegablage. Sie werden übergangen und genannt
+- Ob bei einem verkauften Anlagegut auch der Beleg für den Verkauf da ist. Ein eigenes Feld gibt es dafür nicht. Beide Belege passen mit Komma in das Feld „beleg“
+- Einen Beleg aus der Ablage entfernen oder ersetzen
+- Schutz vor Änderungen: Die Prüfsumme zeigt eine Änderung, verhindert sie aber nicht. Eine Sicherung ersetzt sie auch nicht
 
 **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis**
 
@@ -351,10 +571,79 @@
 
 </details>
 
-**Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses**
+**Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist**
+
+- Verkauf mit Verlust aus dem Privatvermögen
+- Privater Verkauf, wenn du in den letzten fünf Jahren immer unter 1 % hattest. Dann gilt die Steuer auf Kapitalerträge
+- Steuerermäßigungen und Kinderfreibeträge, die sich durch das höhere Einkommen ändern
+- Steuer des Gründers nach seinem eigenen Steuersatz, wenn die Sperrfrist verletzt ist
+- Verkauf des Betriebs selbst statt der Anteile (Asset Deal) und Verkauf einer Einzelfirma oder Personengesellschaft
+- AG, börsennotierte Aktien und Genossenschaften
+- Kirchensteuer, Zinsen und Vorauszahlungen
+- Grunderwerbsteuer, wenn der GmbH Grundstücke gehören
+- Prüfen, ob der Preis stimmt, und alles, was im Kaufvertrag steht
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Preis kommt nicht auf einmal: Raten, Rente, ein gestundeter Teil, Geld auf einem Treuhandkonto oder ein Darlehen an den Käufer (R 17 Abs. 7 EStR).
+- Der Preis steht noch nicht fest: Earn-out, Bonus nach Zielen oder eine spätere Anpassung des Preises. Für Verkäufe ab 2027 gibt es dafür eine neue Regel (§ 17 Abs. 2 Satz 7 EStG).
+- Der Verkäufer bekommt Anteile an der Firma des Käufers oder beteiligt sich dort wieder.
+- Der Käufer zahlt auch für etwas anderes als die Anteile, z. B. für ein Wettbewerbsverbot, Beratung, ein Gesellschafterdarlehen oder einen Gewinnanspruch (H 17 Abs. 7 EStH).
+- Der Preis ist kein Preis wie unter Fremden, z. B. beim Verkauf an Angehörige, an die eigene Firma oder teilweise geschenkt.
+- Verkäufer oder GmbH sitzt oder wohnt im Ausland, ist von dort zugezogen, oder der Preis ist nicht in Euro.
+- Die GmbH hält eigene Anteile, oder sie ist selbst der Käufer.
+- Auf die verkauften Anteile ist das Stammkapital nicht ganz eingezahlt.
+- Die GmbH hat Einlagen zurückgezahlt, das Kapital herabgesetzt oder wird aufgelöst (§ 17 Abs. 4 EStG).
+- Ein Darlehen an die GmbH oder eine Bürgschaft für sie ist ausgefallen und soll mitzählen (§ 17 Abs. 2a EStG).
+- Jemand hält die Anteile als Treuhänder, oder es gibt Optionen, Vorverträge oder virtuelle Anteile für Mitarbeiter, die beim Verkauf bezahlt werden.
+- In demselben Jahr gibt es noch einen Verkauf von Anteilen an dieser oder einer anderen Firma, beim gemeinsamen Versteuern auch durch den Ehepartner.
+- Die Anteile gehören zum Vermögen eines Einzelunternehmens oder einer Personengesellschaft, auch bei einer Betriebsaufspaltung (R 17 Abs. 1 EStR).
+- Die Anteile sind ganz oder teilweise geschenkt oder geerbt (§ 17 Abs. 2 Satz 5 EStG).
+- Die Anteile kamen aus einer Einbringung oder Umwandlung, z. B. Anteile an einer Holding, in die eine GmbH eingebracht wurde. Dafür gilt § 22 UmwStG, siehe den Befehl „anteilstausch“.
+- Die Anteile kamen verbilligt vom Arbeitgeber, oder der Gewinn kann Arbeitslohn sein.
+- Für das Jahr gibt es Besonderheiten bei der Steuer: Elterngeld, Arbeitslosengeld oder ähnliche Zahlungen, ausländische Einkünfte, eine Abfindung mit ermäßigtem Steuersatz oder einen Verlust aus einem anderen Jahr.
+- Die Holding hat Anteile an der GmbH bekommen, weil sie einen Betrieb oder einen Teil davon dort eingebracht oder ausgegliedert hat, oder die Anteile kommen aus einer Abspaltung oder anderen Umwandlung. Dann kann ein viel größerer Teil des Gewinns zu versteuern sein als 5 % (§ 22 Abs. 1, § 15 Abs. 2 UmwStG).
+- Die Holding ist eine Bank oder ein Finanzinstitut, oder einer Bank gehört mehr als die Hälfte der Holding und die Anteile waren von Anfang an zum schnellen Verkauf gedacht (§ 8b Abs. 7 KStG).
+- Die Holding hat die Anteile früher mit Wirkung für die Steuer abgeschrieben (§ 8b Abs. 2 Satz 4 KStG).
+- Zwischen Holding und GmbH oder zwischen Holding und ihrer Mutter gibt es einen Gewinnabführungsvertrag.
+- Die Holding hat Betriebsstätten in mehr als einer Gemeinde (§ 28 GewStG).
+- Das Geschäftsjahr der Holding ist nicht das Kalenderjahr.
+
+</details>
+
+**Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird**
+
+- Entscheiden, ob Erwerber sich nahestehen oder gemeinsame Interessen haben. Das gibst du an
+- Entscheiden, ob ein Antrag nach § 8d KStG möglich ist oder sich lohnt
+- Wert der GmbH und stille Reserven schätzen
+- Wandeldarlehen und SAFE vor der Umwandlung in Anteile. Danach zählen sie als Kapitalerhöhung
+- Kapitalerhöhung aus Rücklagen ohne neues Geld
+- AG, Genossenschaften und Personengesellschaften
+- Nutzen alter Verluste nach dem Wechsel und die Steuer des laufenden Jahres
+- Beschlüsse, Verträge, Notar und Handelsregister
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Bei einem Gesellschafter, der selbst eine Firma ist, hat in den letzten fünf Jahren der Besitzer gewechselt oder wechselt jetzt. Das zählt mit (§ 8c Abs. 1 Satz 1 KStG).
+- Anteile gehen innerhalb derselben Firmengruppe über, z. B. an die eigene Holding. Dafür gibt es eine Ausnahme (§ 8c Abs. 1 Satz 4 KStG).
+- Der Einstieg soll die GmbH vor der Pleite retten (§ 8c Abs. 1a KStG).
+- Anteile wurden verschenkt oder vererbt (BMF-Schreiben vom 28.11.2017, Rn. 4).
+- Stimmrechte oder Gewinnanteile weichen von den Nennbeträgen ab, z. B. durch Vorzugsanteile, Stimmbindung, Genussrechte oder stille Beteiligungen.
+- Jemand hat eine Option, ein Vorkaufsrecht mit festem Preis oder hält Anteile als Treuhänder.
+- Die GmbH hält eigene Anteile, hat Anteile eingezogen oder ihr Kapital herabgesetzt.
+- Es gab eine Verschmelzung, Spaltung oder einen Formwechsel der GmbH oder eines Gesellschafters.
+- Es gibt einen Gewinnabführungsvertrag.
+- Die GmbH ist an einer GbR, KG oder OHG beteiligt, oder eine solche Gesellschaft hält Anteile an der GmbH.
+- Das Geschäftsjahr ist nicht das Kalenderjahr.
+- Es gibt Verluste mit eigenen Regeln: einen Zinsvortrag, Verluste aus dem Ausland oder einen Verlustvortrag, der schon nach § 8d KStG festgestellt ist.
+
+</details>
+
+**Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte**
 
 - Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen
-- Mehrere Objekte in einer Datei. Jedes Haus und jede Eigentumswohnung braucht eine eigene Anlage V
+- Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte
+- Darlehen, von denen ein Teil gezielt für eines der bezahlten Objekte getilgt wurde, und Umschuldungen mit zusätzlichem Geld
 - Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht
 - Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden
 - Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre
@@ -370,8 +659,8 @@
 - Die Vermietung ist umsatzsteuerpflichtig.
 - Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.
 - Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).
-- Die Wohnung liegt im Ausland, oder du wohnst im Ausland.
-- Die Wohnung gehört mehreren Personen oder einer Gesellschaft, auch Ehepaaren gemeinsam.
+- Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei.
+- Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung nimmt am besten die Datei für mehrere Objekte.
 - Die Wohnung gehört zu einem Betrieb.
 - Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.
 - Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.
@@ -382,6 +671,18 @@
 - Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.
 - Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück.
 - Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.
+- Nur bei einem Paar: Ihr seid nicht verheiratet oder verpartnert, oder ihr gebt keine gemeinsame Einkommensteuererklärung ab. Gehört euch etwas gemeinsam, braucht es dann eine eigene Erklärung für die Gemeinschaft (§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a AO).
+- Nur bei einem Paar: Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden.
+- Nur bei einem Paar: Das Finanzamt stellt die Einkünfte aus einem gemeinsamen Objekt gesondert fest oder hat dafür eine eigene Erklärung verlangt.
+- Nur bei einem Paar: Ihr habt vereinbart, Miete oder Kosten eines gemeinsamen Objekts anders zu teilen als nach euren Anteilen (R 21.6 EStR).
+- Nur bei einem Paar: Bei einem gemeinsamen Objekt hat nicht jeder Kauf oder Bau nach seinem Anteil bezahlt. Die Abschreibung bekommt nur, wer die Kosten getragen hat (R 21.6 EStR).
+- Nur bei einem Paar: Ein Objekt oder ein Anteil daran wurde zwischen euch verschenkt oder verkauft.
+- Nur bei einem Paar: Für ein Objekt fallen Zinsen aus einem Darlehen an, das einer seiner Eigentümer nicht selbst mit aufgenommen hat. Solche Zinsen sind oft nicht abziehbar (H 21.2 EStH).
+- Nur bei einem Darlehen für mehrere Zwecke: Das geliehene Geld lief über ein Konto mit anderem Geld, und es lässt sich nicht nachweisen, was damit bezahlt wurde.
+- Nur bei einem Darlehen für mehrere Zwecke: Das Darlehen war bei der ersten Zinszahlung dieses Jahres noch nicht ganz ausgezahlt oder noch nicht ganz verwendet.
+- Nur bei einem Darlehen für mehrere Zwecke: Ein Teil des Darlehens wurde gezielt für einen der Zwecke getilgt, oder es wurde später aufgestockt.
+- Nur bei einem Darlehen für mehrere Zwecke: Etwas, das mit dem Darlehen bezahlt wurde, ist inzwischen verkauft, verschenkt oder anders genutzt.
+- Nur bei einem Darlehen für mehrere Zwecke: Das Darlehen lautet auf eine fremde Währung oder hat ein solches Darlehen abgelöst.
 
 </details>
 
@@ -409,7 +710,73 @@
 
 </details>
 
-**Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen**
+**Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen**
+
+- Geld, das schon versteuert in der Firma oder in der Holding liegt, also Gewinn aus früheren Jahren
+- Welcher Weg der richtige ist. Das Programm zeigt Zahlen, Bedingungen und Risiken und empfiehlt nichts
+- Ob ein Gehalt oder ein Zins angemessen ist. Das entscheidet das Finanzamt im Einzelfall
+- Gehalt mit Sozialversicherung bis 2.000,00 € im Monat, also Minijob und Übergangsbereich
+- Gehalt mit Sozialversicherung bei privater Krankenversicherung oder einer zweiten Anstellung
+- Umlagen für Krankheit, Mutterschaft und Insolvenzgeld und der Beitrag zur Berufsgenossenschaft. Sie kommen beim Gehalt dazu
+- Eigene Kosten für Kranken-, Pflege- und Altersvorsorge, wenn keine Versicherungspflicht besteht, und der Wert von Rente und Versicherungsschutz aus den Beiträgen
+- Tantieme, Firmenwagen, Betriebsrente und andere Leistungen neben dem festen Gehalt
+- Miete oder Lizenzen, die die Firma dir zahlt, und Stammkapital, das herabgesetzt wird
+- Der Verkauf von Anteilen oder das Ende der Firma
+- Zahlungen in anderen Jahren als 2027. Spätere Ausschüttungen sind mit dem Recht von 2027 gerechnet
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du oder dein Ehepartner zahlen Kirchensteuer.
+- Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.
+- Es gibt noch andere Zinsen, Dividenden oder Gewinne aus Geldanlagen, die über dem Sparer-Pauschbetrag liegen. Ein Antrag auf den persönlichen Steuersatz gilt für alle zusammen.
+- Es gibt Elterngeld, Arbeitslosengeld, Krankengeld oder ähnliches, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.
+- Du, die Firma oder die Holding haben Verluste aus früheren Jahren.
+- Du, die Firma oder die Holding wohnen oder sitzen nicht in Deutschland, oder ein Umzug ist geplant.
+- Nach der Auszahlung kann die Gesellschaft in den nächsten 24 Monaten vielleicht nicht alles bezahlen, oder sie ist vielleicht überschuldet. Dann darf sie nicht einfach ausschütten, und die Geschäftsführung haftet.
+- Das Vermögen der Firma deckt nach Abzug der Schulden das Stammkapital nicht, oder es ist nicht voll eingezahlt. Dann ist fast jede Zahlung an Gesellschafter verboten (§ 30 Abs. 1 GmbHG).
+- Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile.
+- Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags.
+- Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.
+- Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge.
+- Die Anteile gehören zu einem eigenen Betrieb, oder die Firma nutzt etwas Wichtiges, das dir gehört, z. B. Räume (Betriebsaufspaltung).
+- Das Geschäftsjahr ist nicht das Kalenderjahr, es gibt einen Gewinnabführungsvertrag, oder Körperschaftsteuer und Gewerbesteuer gehen von verschiedenen Gewinnen aus, z. B. wegen hoher Zinsen, Mieten oder eigener Beteiligungen der Firma.
+- Die Holding hat andere Einnahmen, gehört nicht allein dir, oder ist eine Bank oder ein Finanzdienstleister.
+
+</details>
+
+**Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze**
+
+- Die Einkommensteuer selbst. Dieser Befehl nennt nur, welcher Betrag zu versteuern ist, die Steuer rechnet „est“ mit dieser Datei (2025 und 2026)
+- Ob deine Verkäufe ein Gewerbe sind. Das Programm zählt nur mit und bricht ab vier Objekten in fünf Jahren ab, entscheiden muss ein Mensch
+- Häusliches Arbeitszimmer von Selbständigen
+- Aufteilung nach etwas anderem als der Fläche, z. B. bei einem Laden im Erdgeschoss mit viel höherem Wert
+- Möbel, Einbauküche und anderes, was nicht zum Gebäude gehört
+- Grunderwerbsteuer, Umsatzsteuer und Schenkungsteuer
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du hast gebaut, geteilt oder gekauft, um gleich wieder zu verkaufen, z. B. mit Makler oder Vorvertrag schon während der Bauzeit. Das kann ein Gewerbe sein, auch bei einem einzigen Objekt.
+- Du hast vor dem Verkauf umfassend saniert, umgebaut oder erweitert, um besser zu verkaufen. Das kann ein Gewerbe sein.
+- Du hast Land in Bauplätze aufgeteilt und erschließen lassen oder einen Bebauungsplan betrieben. Das kann ein Gewerbe sein.
+- Du handelst beruflich mit Immobilien oder arbeitest hauptberuflich auf dem Bau, als Makler oder in der Architektur.
+- Das Objekt oder ein Teil davon gehört beim Verkauf zu einem Betrieb oder wurde früher einmal aus dem Privatvermögen in einen Betrieb eingelegt.
+- Das Objekt gehört einer GbR oder anderen Gesellschaft, einer Erbengemeinschaft oder mehreren Personen, die keine gemeinsame Steuererklärung abgeben.
+- Bei einer Schenkung, Erbschaft oder Trennung hast du etwas bezahlt, Schulden übernommen oder Geschwister, Miterben oder den Partner ausgezahlt.
+- Dein Anteil kam in mehreren Schritten zusammen, z. B. erst eine Hälfte, später die zweite.
+- Du verkaufst unter Wert an Angehörige, tauschst oder überträgst gegen Übernahme von Schulden, oder der Verkauf erfüllt einen Anspruch, z. B. auf Zugewinn.
+- Der Kaufpreis wird in verschiedenen Jahren gezahlt, als Rente, oder ein Teil hängt von einer Bedingung ab.
+- Vor dem Kaufvertrag gab es beim Kauf oder Verkauf einen bindenden Vorvertrag, ein bindendes Angebot oder ein Ankaufsrecht, oder der Vertrag war zuerst unwirksam.
+- Es gab eine Enteignung, eine Zwangsversteigerung deines Objekts, ein Umlegungsverfahren oder eine Rückgabe nach dem Vermögensgesetz.
+- Es geht um ein Erbbaurecht oder ein Haus auf fremdem Grund.
+- Das Haus, ein Anbau oder ein Ausbau ist beim Verkauf noch nicht fertig.
+- Zu einem selbst bewohnten Haus gehört mehr Land als üblich, oder ein Teil davon ließe sich als eigener Bauplatz verkaufen.
+- Andere haben Kosten für Kauf oder Bau übernommen oder bezuschusst, außer Eigenheimzulage und Investitionszulage.
+- Das Objekt liegt im Ausland, oder du wohnst beim Verkauf nicht in Deutschland.
+- Ein Verlust aus privaten Verkäufen eines anderen Jahres soll abgezogen werden.
+
+</details>
+
+**Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen**
 
 - Beteiligungen ab 1 % an einer Firma, auch nur für kurze Zeit. Privat gilt dann § 17 EStG
 - Teileinkünfteverfahren und Günstigerprüfung mit dem persönlichen Steuersatz. Beides kann weniger Steuer bedeuten
@@ -417,19 +784,55 @@
 - Gebühren für Kauf, Verkauf und Depot
 - Besonderheiten der UG, z. B. ihre Pflicht zur Rücklage
 - Andere Gründe für oder gegen eine Holding, z. B. Haftung, Erbschaft, Aufwand und Kosten der Auflösung
+- Abzug statt Anrechnung ausländischer Steuer und ihre Erstattung durch das andere Land
+- Wechselkurse, Kosten in Kryptowerten, Kauf und Verkauf von Fonds oder Bitcoin während der Laufzeit
+- Steuerliche Abschreibungen der Holding auf gefallene Kurse vor dem Verkauf
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
-- Fonds und ETF. Für sie gilt das Investmentsteuergesetz mit eigenen Sätzen
-- Aktien ausländischer Firmen, bei denen ein anderer Staat Steuern auf die Dividende einbehält
-- Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien
+- Nur bei deutschen Aktien: Fonds und ETF. Für sie gilt das Investmentsteuergesetz mit eigenen Sätzen
+- Nur bei deutschen Aktien: Aktien ausländischer Firmen, bei denen ein anderer Staat Steuern auf die Dividende einbehält
+- Nur bei deutschen Aktien: Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien
 - Eine Holding, die Banken oder Finanzdienstleistern gehört oder selbst eine Bank oder ein Finanzdienstleister ist (§ 8b Abs. 7 KStG)
 - Andere Einnahmen, Verluste oder Kosten der Holding als in dieser Datei
-- Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste
+- Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste. Geld, das schon in der Holding liegt, geht mit "herkunft": "holding"
 - Aktienkauf auf Kredit
 - Kirchensteuer
 - Verluste aus früheren Jahren oder aus anderen Geldanlagen
 - Wohnsitz oder Holding außerhalb Deutschlands, oder ein geplanter Wegzug
+- Nur bei ausländischen Aktien: REITs, Fonds, Aktien aus mehreren Ländern mit verschiedenen Sätzen oder eine niedrig besteuerte Gesellschaft, für die das Außensteuergesetz gilt
+- Nur bei Fonds: Immobilienfonds, andere Fonds ohne feste Aktienquote, Spezialfonds, geschlossene Fonds oder ein Fonds, dessen Art nicht belegt ist
+- Nur bei Bitcoin: Staking, Lending, Mining, Tausch in andere Kryptowerte, Bitcoin-Zertifikate oder andere private Verkäufe im selben Jahr (§ 23 EStG)
+
+</details>
+
+**Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen**
+
+- Kauf im Lauf des Jahres. Das Programm rechnet nur mit ganzen Jahren ab dem 1. Januar
+- Verkauf der GmbH-Anteile statt der Immobilie. Gerechnet wird dafür nur die Grunderwerbsteuer
+- Ausschüttungen, Gehalt oder Darlehen der Firma an dich in den Jahren vor dem Verkauf
+- Ausschüttung voll mit dem persönlichen Steuersatz (Günstigerprüfung, § 32d Abs. 6 EStG). Bei einem niedrigen Satz kann das weniger Steuer bedeuten
+- Gewinn aus dem Verkauf in eine neue Immobilie übertragen (§ 6b EStG)
+- Zinsen auf angespartes Geld, Vorfälligkeitsentschädigung, neue Zinsen nach Ende der Zinsbindung und Leerstand
+- Arbeiten an der Wohnung, die über die Abschreibung laufen, und Einrichtung, die mitgekauft wird
+- Kosten für das Ende der Firma und Besonderheiten der UG, z. B. ihre Pflicht zur Rücklage
+- Erbschaft- und Schenkungsteuer, Haftung, Bürgschaften und der eigene Zeitaufwand
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das eigene Geld liegt noch in einer Firma und müsste für den privaten Kauf erst ausgeschüttet werden
+- Büro, Laden, gemischt genutztes Haus, unbebautes Grundstück oder Erbbaurecht statt einer Wohnung oder eines Wohnhauses
+- Ferienwohnung, tageweise Vermietung oder Vermietung mit Zusatzleistungen wie in einem Hotel
+- Miete unter 66 % der ortsüblichen Miete, oder Vermietung an dich selbst oder an Angehörige
+- Degressive Abschreibung, Sonderabschreibung (§ 7b EStG), Denkmal, Sanierungsgebiet oder kürzere Nutzungsdauer mit Gutachten
+- Umbauten, Ausbauten oder in den ersten drei Jahren Arbeiten, die netto mehr als 15 % des Gebäudes kosten
+- Kauf von dir selbst, von deiner Firma oder von Angehörigen
+- Kredit von dir, von Angehörigen oder von einer eigenen Firma statt von einer Bank
+- Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren. Das kann ein gewerblicher Grundstückshandel sein
+- Mehrere Eigentümer oder mehrere Gesellschafter, auch Ehepaare
+- Alte Verluste der Holding oder der GmbH, oder eine Organschaft
+- Kirchensteuer
+- Immobilie, Wohnsitz oder Firma außerhalb Deutschlands, oder ein geplanter Wegzug
 
 </details>
 
@@ -514,27 +917,131 @@
 
 </details>
 
-**Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt**
+**Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt**
 
-- Steuerbefreiungen nach § 13 ErbStG, z. B. für Hausrat, übliche Gelegenheitsgeschenke, Pflege oder das Familienheim. Die Steuer ist dann zu hoch gerechnet
-- Steuerfreier Zugewinnausgleich beim Tod des Ehepartners (§ 5 ErbStG). Die Steuer ist dann zu hoch gerechnet
+- Andere Steuerbefreiungen nach § 13 ErbStG, z. B. für Kunst und Denkmäler, den Erlass von Schulden, weitergegebenes Pflegegeld, arme und kranke Eltern, Geschenke, die an die Eltern zurückfallen, und Spenden. Die Steuer ist dann zu hoch gerechnet
+- Hausrat, andere Gegenstände oder Pflege, wenn dafür schon einmal etwas von derselben Person steuerfrei war
+- Zugewinnausgleich, wenn die Ehe anders endet als durch Tod, der Überlebende nichts erbt oder ausschlägt, sich das Paar größere Geschenke gemacht hat oder einer Vermögen verschenkt oder verschwendet hat
+- Zugewinnausgleich zusammen mit dem Freibetrag für Pflege
+- Firmenanteil zusammen mit Immobilien und Steuer im Ausland
+- Nachsteuer für einen Firmenanteil, wenn jemand anderes die Steuer übernommen hat, und in Steuerklasse II und III meist auch zusammen mit dem Freibetrag für Pflege
+- Übernommene Steuer, wenn es in den zehn Jahren davor weitere Geschenke gab oder nur ein Teil übernommen wird
+- Renten für Hinterbliebene, die selbst steuerpflichtig sind, mehr als vier Monate nach dem Todesmonat beginnen oder deren Höhe sich sicher ändert, und Waisenrente auf Lebenszeit
+- Ausländische Steuer zusammen mit Zugewinnausgleich, Pflegefreibetrag oder übernommener Steuer, und ausländische Steuer auf Konten, Wertpapiere, Gegenstände und Anteile an Gesellschaften, wenn der Schenker oder Verstorbene in Deutschland wohnte. Steuer aus Frankreich auf Gegenstände und auf Gesellschaften mit Immobilien dort kann anrechenbar sein
+- Immobilien im Ausland als Familienheim, mit Nießbrauch oder nur zum Teil vermietet, und Fälle mit Wohnsitz in mehreren Staaten
 - Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)
-- Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht
-- Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen trägst du selbst ein
+- Adoption vor 1977, durch ein Gericht im Ausland oder in der DDR, mehrere oder aufgehobene Adoptionen und der Ehepartner von jemandem, der einen Erwachsenen adoptiert hat
+- Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen und Immobilien trägst du selbst ein
+- Familienheim, wenn es mehr als eines ist, der Einzug länger als sechs Monate dauert, auch aus zwingenden Gründen, der Verstorbene ohne zwingenden Grund ausgezogen war oder jemand ein Nutzungsrecht daran hat
+- Immobilien, die beim Teilen des Erbes oder wegen Testament oder Vertrag an jemand anderen gehen
+- Immobilien mit Schulden und Nutzungsrechten, die zusammen so hoch sind wie ihr Wert oder höher
+- Nießbrauch oder Wohnrecht nur an einem Teil des Hauses, wenn das Haus zugleich vermietet ist oder der Jahreswert über der Grenze für diesen Teil liegt
+- Schulden, die der Schenker weiter bezahlt oder die erst nach seinem Tod übergehen, und versprochene Pflege. Sie mindern die Steuer heute nicht
+- Familienheim unter Eheleuten, wenn nur ein Kredit abbezahlt oder ein Umbau bezahlt wird
+- Einkommensteuer und Grunderwerbsteuer bei der Übertragung. Das Programm weist nur darauf hin
 - Wer was erbt, Testament, Pflichtteil und Erbvertrag
 - Schenkungen, die zurückgefordert oder zurückgegeben wurden
-- Die amtliche Steuererklärung. Das Finanzamt fordert sie an, wenn es sie braucht
+- Firmenanteil: Ein neues Urteil. Das Bundesverfassungsgericht prüft die Steuerbefreiung (1 BvR 804/22), die Regeln können sich ändern. Gerechnet ist mit dem Gesetz vom 01.01.2027
+- Firmenanteil: Einzelunternehmen, Praxen, Anteile an Personengesellschaften, Aktien und Land- und Forstwirtschaft. Nur Anteile an einer GmbH oder UG gehen
+- Firmenanteil: Begünstigtes Vermögen über 26 Mio. €, mit sinkendem Abschlag oder Erlass auf Antrag (§§ 13c, 28a ErbStG)
+- Firmenanteil: Nachsteuer, wenn Stammkapital zurückgezahlt, der Betrieb in Teilen verkauft, der Poolvertrag aufgehoben oder der Erlös neu angelegt wurde. Auch nicht, wenn verkauft und zugleich zu viel ausgeschüttet wurde
+- Firmenanteil: Der Abschlag für Familienunternehmen (§ 13a Abs. 9 ErbStG) und seine Nachsteuer. Dafür gelten die Regeln im Gesellschaftsvertrag 20 Jahre lang, jede Änderung gehört binnen eines Monats angezeigt
+- Firmenanteil: Ob ein Gegenstand Verwaltungsvermögen ist und was die Töchter einer Holding beitragen. Diese Werte trägst du selbst ein
+- Firmenanteil: Stundung der Steuer im Erbfall (§ 28 ErbStG)
+- Firmenanteil: Ob ein Poolvertrag oder Gesellschaftsvertrag die Bedingungen wirklich erfüllt
+- Eine fertige Steuererklärung. Mit dem Abschnitt „erklaerung“ nennt das Programm die Zeilen und Beträge, ausfüllen und abgeben musst du selbst. Nicht dabei sind die Zeilen der Anlagen zu Familienheim, vermieteten Wohnungen und Bedarfswerten. Mit einem Firmenanteil bricht der Abschnitt ab
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
-- Zum Erwerb gehört ein Haus, eine Wohnung oder ein Grundstück, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie bestimmt.
-- Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Anteile an einer nicht börsennotierten GmbH oder AG oder Land- und Forstwirtschaft, oder das war bei einem früheren Erwerb so.
-- Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, z. B. Nießbrauch oder Wohnrecht, oder der Erwerb besteht aus einem solchen Recht.
-- Der Schenker oder jemand anderes übernimmt die Steuer.
+- Zum Erwerb gehört eine Immobilie, die weder unter „immobilien“ noch unter „ausland“ steht, z. B. mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt.
+- Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Aktien einer nicht börsennotierten AG, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH, oder zu einem früheren Erwerb gehörte Firmenvermögen. Ein Anteil an genau einer GmbH oder UG geht über den Abschnitt „firmenanteil“.
+- Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die weder bei einer Immobilie unter „nutzungsrecht“ noch unter „versorgung“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.
+- Der Schenker oder jemand anderes übernimmt die Steuer, und „steuerUebernahme“ steht nicht auf true, oder er übernimmt nur einen Teil.
 - Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.
-- Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
+- Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, und sie steht nicht unter „ausland“. Oder der Schenker oder Verstorbene wohnte in Dänemark, Frankreich, Griechenland, der Schweiz oder den USA oder war dort Staatsbürger, und der Abschnitt „ausland“ fehlt.
 - Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
 - Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.
+- Firmenanteil: Die Gesellschaft hat weder Sitz noch Geschäftsleitung in Deutschland, der EU oder dem EWR.
+- Firmenanteil: Der Schenker oder Verstorbene hielt den Anteil nicht selbst, sondern über eine andere Gesellschaft, einen Treuhänder oder eine Unterbeteiligung.
+- Firmenanteil: Die Gesellschaft hält eigene Anteile.
+- Firmenanteil: Gewinn, Vermögen oder Stimmen sind anders verteilt als das Stammkapital, oder der Vertrag enthält andere Regeln, die den Wert des Anteils ändern.
+- Firmenanteil: Der Empfänger zahlt etwas für den Anteil oder übernimmt Schulden, die mit ihm zusammenhängen.
+- Firmenanteil: Der Empfänger muss den Anteil ganz oder teilweise weitergeben, oder Erben teilen ihn anders auf, als er ihnen zusteht.
+- Firmenanteil: Es soll der zusätzliche Abschlag für Familienunternehmen gelten (§ 13a Abs. 9 ErbStG).
+- Firmenanteil: Vermögen der Gesellschaft ist für Betriebsrenten gesichert und dem Zugriff anderer Gläubiger entzogen.
+- Firmenanteil: Im Erbfall soll Verwaltungsvermögen nach einem Plan des Verstorbenen investiert oder für Löhne verwendet werden (§ 13b Abs. 5 ErbStG).
+- Firmenanteil: Die Gesellschaft oder eine Tochter ist eine Bank, ein Finanzdienstleister oder eine Versicherung.
+- Firmenanteil: Seit der Übertragung ist etwas anderes passiert als ein Verkauf des Anteils oder die Auflösung der Gesellschaft: Stammkapital zurückgezahlt, wichtige Teile des Betriebs verkauft und der Erlös verteilt, wichtige Teile des Betriebs in einer Insolvenz verkauft (auch ohne dass Erlös verteilt wurde), Poolvertrag aufgehoben, Anteil eingebracht, getauscht, zum Teil gegen Geld weitergegeben oder als Abfindung hingegeben. Dann läuft für die Anzeige beim Finanzamt meist nur ein Monat (§ 13a Abs. 7 ErbStG).
+
+</details>
+
+**Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich**
+
+- Ob ein Zins fremdüblich ist. Das Programm nennt nur die Belege, die man dafür sammelt
+- Ob ein Vertrag wirksam ist, z. B. wenn jemand ihn auf beiden Seiten unterschreibt (§ 181 BGB)
+- Die Höhe einer verdeckten Gewinnausschüttung. Das Programm nennt nur den Unterschied zum Vergleichszins
+- Kirchensteuer auf die Zinsen
+- Zinsen aus diesen Darlehen in den Befehlen „anlage-kap“ und „est“. Sie gehören in die Steuererklärung, dort rechnet das Programm sie nicht mit
+- Die Zeile für die Zinsen in der Anlage KAP
+- Begrenzter Zinsabzug bei sehr hohen Zinsen (Zinsschranke, § 4h EStG)
+- Ob das Darlehen nach dem Gesellschaftsrecht erlaubt ist (§§ 30, 43a GmbHG)
+- Ob bei einem Darlehen an eine Gesellschaft ein Mitgesellschafter beschenkt wird (§ 7 Abs. 8 ErbStG)
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Es gibt einen Rangrücktritt. Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006). Der Wortlaut entscheidet.
+- Jemand verzichtet auf Darlehen oder Zinsen, auch nur teilweise, vorübergehend oder mit Besserungsschein. Bei einer Gesellschaft ist nur der Teil eine Einlage, der noch etwas wert war. Beim Gesellschafter gilt dieser Teil als zugeflossen, der Rest kann bei der Gesellschaft Gewinn sein (H 8.9 KStH). In der Familie kann es eine Schenkung sein.
+- Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen.
+- Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet.
+- Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto.
+- Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE.
+- Der Zins ist nicht fest, es gibt Zinseszins, Gebühren, einen Abschlag bei der Auszahlung oder tilgungsfreie Zeiten mit späteren Raten.
+- Das Darlehen lautet auf eine fremde Währung.
+- Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland.
+- Auf einer Seite stehen mehrere Personen, eine Personengesellschaft wie GbR oder KG, eine Genossenschaft, eine Stiftung, oder zwei Gesellschaften leihen einander Geld.
+- Der private Geldgeber hält das Darlehen in einem eigenen Betrieb, oder es gehört zu einer Betriebsaufspaltung.
+- Jemand der Beteiligten ist minderjährig oder steht unter Betreuung.
+- Das verliehene Geld hat der Geldgeber vorher vom Geldnehmer oder von dessen Familie geschenkt bekommen. Dann zählt das Darlehen in der Familie oft nicht (BMF-Schreiben vom 23.12.2010, Rn. 10 bis 14).
+- Eine Bank oder ein anderer Dritter ist verbunden, z. B. weil der Geldgeber für einen Kredit Geld anlegt oder bürgt (§ 32d Abs. 2 Nr. 1 Buchst. c EStG).
+- Der Gesellschafter hält Anteile an der Gesellschaft auch oder nur über eine andere Gesellschaft oder einen Treuhänder.
+- Der Anteil an der Gesellschaft lag im Steuerjahr einmal unter und einmal ab 10 %, oder einmal bis und einmal über 50 %.
+- Es wurde kein Geld verliehen, sondern z. B. ein Kaufpreis, ein Erbteil oder ein Gehalt gestundet.
+- Das Darlehen endet mit dem Tod einer Person, oder Geldgeber oder Geldnehmer sind seit der Auszahlung verstorben.
+
+</details>
+
+**Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich**
+
+- Ob ein Zins üblich ist und ob das Finanzamt ein Darlehen anerkennt
+- Ob die Eltern dem Kind oder der Holding im Sinn des Steuerrechts nahestehen. Das beantwortest du selbst, bei „unklar“ zeigt das Programm beides
+- Um wie viel die Anteile durch Geld oder ein zinsloses Darlehen wirklich mehr wert werden. Gerechnet ist die Obergrenze
+- Steuer, wenn das Kind später Geld aus der Holding holt, auch um Zinsen oder Raten an die Eltern zu zahlen
+- Erbschaftsteuer im Todesfall. Das Programm nennt nur, welche Forderung dann offen wäre
+- Kirchensteuer auf Zinsen. Zahlt jemand Kirchensteuer, fehlen die Darlehen, bei denen Zinsen zu versteuern sind. Die anderen Wege rechnet das Programm
+- Verlustrücktrag der Holding in Jahre vor der Auszahlung und der Verzicht auf den Rücktrag (§ 10d Abs. 1 EStG). Innerhalb der Laufzeit ist der Rücktrag gerechnet
+- Günstigerprüfung und Teileinkünfteverfahren auf Antrag. Beides kann weniger Steuer bedeuten
+- Persönlicher Steuersatz, der sich durch die Zinsen oder über die Jahre ändert
+- Änderungen während der Laufzeit, z. B. andere Zinsen, Stundung, vorzeitige Rückzahlung oder Ausfall
+- Was die Holding mit dem Geld verdient. Es ist auf allen Wegen gleich und fehlt deshalb
+- Kosten, z. B. für Notar, Beratung, Buchhaltung und Sicherheiten
+- Bürgschaft oder Pfand der Eltern statt Geld
+- Großeltern, Geschwister, Partner oder Freunde als Geldgeber
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Neben dem Kind hat noch jemand Anteile an der Holding, z. B. ein Elternteil. Dann kann ein Vorteil bei mehreren ankommen
+- Das Kind ist minderjährig
+- Es ist unklar, wem das Geld gehört, z. B. bei einem gemeinsamen Konto der Eltern, oder es kommt von jemand anderem
+- Eine Bank oder ein anderer Dritter leiht der Holding Geld, und die Eltern haben dort Geld angelegt oder geben eine Sicherheit (§ 32d Abs. 2 Nr. 1 Buchst. c EStG)
+- Rangrücktritt, Verzicht, Zinsen nach Gewinn, stille Beteiligung oder Umwandlung in Anteile
+- Es ist schon jetzt zweifelhaft, ob das Geld zurückkommt
+- Geld, Darlehen oder Anteile gehören zu einem Betrieb der Eltern oder des Kindes
+- Die Eltern zahlen die Schenkungsteuer
+- Zur Schenkung gehören eine Gegenleistung, eine Auflage, ein Nießbrauch oder ein Recht auf Rückgabe
+- Das Geld ist für eine bestimmte Immobilie oder deren Kredit bestimmt
+- Jemand wohnt im Ausland, oder die Holding hat dort Sitz oder Leitung
+- Die Holding hat Verluste aus früheren Jahren, macht ohne diese Zinsen Verlust oder gehört zu einer Organschaft
+- Das Geschäftsjahr der Holding ist nicht das Kalenderjahr
 
 </details>
 
@@ -597,6 +1104,343 @@
 
 </details>
 
+**Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.**
+
+- Ob deine Tätigkeit ein freier Beruf oder ein Gewerbe ist. Das entscheidet das Finanzamt, im Zweifel frag dort
+- Welches Finanzamt zuständig ist. Die Suche steht auf www.bzst.de/gemfa
+- Zeilennummern und genaue Reihenfolge der Felder. Den Fragebogen gibt es nur elektronisch, geprüft haben wir die Hilfe von „Mein ELSTER“ und den älteren Vordruck für GmbH und UG
+- Ob deine Schätzungen stimmen und wie hoch die Vorauszahlungen werden
+- Felder für seltene Fälle: Bauleistungen und Gebäudereinigung, Verkäufe an Privatleute in anderen EU-Ländern (One-Stop-Shop), Zoll
+- Gewerbeanmeldung, Handelsregister, Transparenzregister, Kammer, Krankenkasse, Berufsgenossenschaft und Erlaubnisse
+- Betriebsnummer, Anmeldung der Beschäftigten und Lohnabrechnung
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du wohnst im Ausland, oder Sitz, Geschäftsleitung oder eine Betriebsstätte liegt dort.
+- Mehrere gründen zusammen ohne GmbH oder UG, z. B. als GbR, oder du beteiligst dich an einer Personengesellschaft.
+- Es geht um Land- und Forstwirtschaft.
+- Du übernimmst einen Betrieb oder wesentliche Teile davon, z. B. durch Kauf, Erbe, Schenkung, Pacht, Einbringung oder Umwandlung. Auch: Das Stammkapital ist nicht nur Geld.
+- Die Gesellschaft gehört steuerlich zu einer anderen Firma (Organschaft), oder sie nutzt ein Grundstück oder andere wichtige Dinge ihrer Gesellschafter (Betriebsaufspaltung).
+- Die Gesellschaft wurde auf Vorrat gegründet oder als leere Hülle gekauft.
+- Das Geschäftsjahr endet nicht am 31.12.
+- Du bist schon selbständig oder vermietest etwas, oder du meldest eine Tätigkeit wieder an.
+
+</details>
+
+**Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen**
+
+- Zeilen in Anlage EÜR, Anlage G und Anlage S für Übergang und Aufgabegewinn. Frag sie beim Finanzamt nach
+- Einkommensteuer und Gewerbesteuer selbst: „est“ und „gewerbesteuer“ brechen im Jahr der Aufgabe ab
+- Zahlungen, die später anders ausfallen, z. B. ein Kunde, der nicht zahlt. Das kann das Jahr der Aufgabe rückwirkend ändern
+- Einnahmen und Ausgaben nach der Aufgabe in späteren Jahren (§ 24 Nr. 2 EStG)
+- Ob es wirklich eine Aufgabe in einem Zug ist und ob etwas zur Aufgabe oder zum laufenden Geschäft gehört
+- Entnahme von Software mit Vorsteuer, Berichtigung der Vorsteuer (§ 15a UStG)
+- Krankenkasse, Kammer, Berufsgenossenschaft, Förderungen, Verträge und Kündigungen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Jemand übernimmt den Betrieb oder wesentliche Teile davon im Ganzen, z. B. durch Kauf, Schenkung, Erbe oder Einbringung in eine GmbH.
+- Du machst nur eine Pause, verpachtest den Betrieb oder machst mit denselben Dingen anders weiter.
+- Die Auflösung geht über den Jahreswechsel: Etwas Wichtiges wurde schon im Vorjahr verkauft oder entnommen, oder das passiert erst im nächsten Jahr.
+- Zum Betrieb gehört ein Grundstück, ein Gebäude, ein eigener Raum im eigenen Haus, ein Fahrzeug oder ein Anteil an einer GmbH.
+- Es sind noch Waren oder Material übrig, oder du hast welche für dich behalten.
+- Du bekommst Geld für Kunden, den Namen, eine Internetadresse, selbst gemachte Software oder Rechte.
+- Du hast früher einen Investitionsabzugsbetrag, eine Rücklage, Sonderabschreibungen, einen Sammelposten oder die Begünstigung für nicht entnommene Gewinne genutzt.
+- Du hast noch einen Betrieb oder eine andere selbständige Tätigkeit, oder du gibst nur einen Teil auf.
+- Du machst eine Bilanz statt einer EÜR.
+- Es geht um Land- und Forstwirtschaft.
+- Der Betrieb hat eine Betriebsstätte im Ausland, oder du ziehst ins Ausland.
+- Du verkaufst etwas an Angehörige oder Freunde unter Wert.
+- Es gibt Forderungen, Schulden oder Zahlungen, die nicht in der Buchungsdatei stehen: z. B. Kaution, Darlehen mit offenen Zinsen, im Voraus bezahlte Miete oder Versicherung, die du zurückbekommst, Anzahlungen von Kunden ohne Leistung, erwartete Erstattung oder Nachzahlung.
+
+</details>
+
+**Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung**
+
+- Gesellschafterdarlehen, die nicht ganz zurückgezahlt werden
+- Liquidationen, die länger als drei Jahre dauern
+- Auflösung im Lauf des Jahres ohne kurzes Geschäftsjahr bis zur Auflösung
+- Menschen mit weniger als 1 % der Anteile und Gesellschaften mit weniger als 15 %
+- Löschung ohne Vermögen (§ 394 FamFG), Nachtragsliquidation und Fortsetzung der GmbH
+- Verschmelzung und Verkauf: Das Programm nennt nur die Folgen und rechnet sie nicht
+- Steuer bei laufender Sperrfrist: Das Programm warnt nur. Die Folgen eines Anteilstauschs rechnet „anteilstausch“
+- Kirchensteuer, Sparer-Pauschbetrag und der persönliche Steuersatz der Gesellschafter
+- Steuererklärungen, E-Bilanz, Anhang und Lagebericht für die Liquidation. Das Programm liefert nur die Zahlen
+- Umsatzsteuer: Das Programm führt nur das Konto. Die Meldungen rechnet „ustva“
+- Arbeitsrecht, Verträge, Kosten für Notar und Register
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die GmbH kann fällige Rechnungen nicht bezahlen, das Vermögen deckt die Schulden womöglich nicht, oder ein Insolvenzverfahren läuft. Dann kann eine Pflicht zum Insolvenzantrag bestehen, auch für Liquidatoren (§ 15a InsO). Bitte sofort an eine Kanzlei für Insolvenzrecht wenden.
+- Das Stammkapital ist nicht voll eingezahlt.
+- Nach der Auflösung wurde oder wird vor der Schlussverteilung schon etwas an Gesellschafter gezahlt, auch ein Gewinn aus einem früheren Jahr, ein Abschlag oder ein Darlehen.
+- Gesellschafter bekommen statt Geld auch Gegenstände, Rechte oder Forderungen.
+- Der Gesellschaftsvertrag oder ein Beschluss verteilt den Rest anders als nach den Geschäftsanteilen, oder die GmbH hält eigene Anteile.
+- Eine Schuld ist streitig, noch nicht fällig oder der Gläubiger meldet sich nicht, sodass Geld hinterlegt oder Sicherheit geleistet werden muss.
+- Ein Gesellschafter oder eine ihm nahestehende Person schuldet der GmbH Geld.
+- Gesellschafter oder ihnen nahestehende Personen kaufen etwas unter Wert, oder die GmbH zahlt ihnen mehr als üblich.
+- Ein Gläubiger verzichtet auf sein Geld, auch ein Gesellschafter auf sein Darlehen.
+- Der GmbH gehört ein Grundstück oder Gebäude.
+- Die GmbH hält Anteile an anderen Gesellschaften, Fonds, Wertpapiere oder Krypto, oder es gibt einen Organkreis.
+- Die GmbH bekommt Zinsen oder andere Erträge, von denen schon Kapitalertragsteuer abgezogen ist.
+- Ein Posten hat in der Steuerbilanz einen anderen Wert als in der Handelsbilanz.
+- Das Geschäftsjahr war vor der Auflösung nicht das Kalenderjahr. Ein kurzes Geschäftsjahr bis zur Auflösung ist erlaubt.
+- Es gab oder gibt Betriebsstätten in mehreren Gemeinden oder im Ausland, oder die GmbH zieht während der Liquidation um.
+- Zinsen, Mieten, Leasing und Lizenzen kosten in der ganzen Liquidation zusammen mehr als 200.000 €, oder andere Beträge sind bei der Gewerbesteuer hinzuzurechnen oder zu kürzen, z. B. Spenden.
+- In den letzten fünf Jahren haben mehr als 50 % der Anteile den Besitzer gewechselt, und es gibt Verlustvorträge.
+- Die GmbH ist mittelgroß oder groß, oder ihr Abschluss muss geprüft werden.
+- Ein Gesellschafter wohnt oder sitzt nicht in Deutschland.
+- Ein Mensch hält seine Anteile in einem Betrieb oder über eine Personengesellschaft oder Treuhand.
+
+</details>
+
+**Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung**
+
+- Wer erbt und wie viel, Testament, Pflichtteil, Erbvertrag und ob sich eine Ausschlagung lohnt. Dafür sind Notariat oder Anwalt zuständig
+- Anfechtung einer versäumten oder falschen Ausschlagung, und eine Frist, die wegen höherer Gewalt angehalten ist (§§ 206, 1954 BGB)
+- Ablauf einer Nachlassinsolvenz und wie du die Haftung begrenzt. Das Programm nennt nur die Pflicht, sofort zu handeln
+- Höhe der Steuern. Die Erbschaftsteuer rechnet `schenkung`, für Immobilien, Betriebe und GmbH-Anteile aber nicht
+- Die letzte Einkommensteuererklärung selbst: Das Programm nennt nur, bis wann sie fällig ist. Ob sie Pflicht ist, entscheidet es nicht
+- Steuervorteile beim Erben eines Betriebs oder von GmbH-Anteilen, ihre Bedingungen und Anträge (§§ 13a bis 13c, 19a, 28a ErbStG)
+- Nachlass in mehreren Schritten verteilen, Ausgleichszahlungen zwischen Erben und der Verkauf geerbter Sachen
+- Ob eine Steuer verjährt ist. Das Programm nennt nur, bis wann du mindestens mit einer Nachforderung rechnen solltest. Es kann länger dauern
+- Selbstanzeige nach § 371 AO
+- Steuern und Fristen im Ausland, und Meldungen über Beteiligungen im Ausland (§ 138 Abs. 2 AO)
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+- Alles außer Steuern und Ausschlagung, z. B. Bestattung, Rente, Versicherungen, Verträge und Erbschein
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Todestag steht nicht genau fest.
+- Für das Erbe gilt ausländisches Recht oder das ist unklar. So ist es oft, wenn die verstorbene Person im Ausland oder in mehreren Ländern gelebt hat, im Testament das Recht eines anderen Landes gewählt hat oder Staatsangehörige der Türkei, des Iran oder eines Nachfolgestaats der Sowjetunion war. Dann können ganz andere und auch kürzere Fristen gelten. Frag sofort ein Notariat oder eine Anwaltskanzlei.
+- Die erbende Person ist minderjährig, wird rechtlich betreut oder kann gerade nicht selbst entscheiden. Dann braucht eine Ausschlagung oft eine Genehmigung vom Gericht, und die Frist läuft anders. Frag sofort beim Nachlassgericht.
+- Die erbende Person ist selbst gestorben, bevor sie sich entschieden hat. Ihr Recht auszuschlagen geht auf ihre eigenen Erben über, und die Frist endet anders (§ 1952 BGB). Frag sofort beim Nachlassgericht oder in einer Anwaltskanzlei.
+- Wer erbt, ist strittig oder unklar. Das klären Nachlassgericht, Notariat oder Anwaltskanzlei.
+- Es geht nicht um ein normales Erbe, sondern um Pflichtteil, Vermächtnis, Erbvertrag mit Gegenleistung oder Vor- und Nacherbschaft. Dafür ist ein Notariat oder eine Anwaltskanzlei zuständig.
+- Ein Testamentsvollstrecker, Nachlasspfleger, Nachlassverwalter oder Insolvenzverwalter kümmert sich um den Nachlass. Frag dort, wer welche Erklärung abgibt.
+- Zum Nachlass gehören Land- und Forstwirtschaft oder ein Anteil an einer Personengesellschaft, z. B. GbR, OHG oder KG. Dafür gelten teils andere Fristen und Regeln.
+
+</details>
+
+**Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte**
+
+- Lohnabrechnung, Nettolohn und Beiträge zur Sozialversicherung je Monat. Dafür brauchst du ein zugelassenes Lohnprogramm oder Lohnbüro
+- Meldungen an Krankenkasse, Minijob-Zentrale, Berufsgenossenschaft, Bundesagentur für Arbeit und Rentenversicherung. Du machst sie selbst oder dein Lohnprogramm
+- Ob ein Gehalt angemessen ist. Das entscheidet das Finanzamt im Einzelfall, feste Beträge gibt es nicht
+- Ob jemand sozialversicherungspflichtig ist. Verbindlich entscheidet das die Deutsche Rentenversicherung Bund
+- Umlagen für Krankheit, Mutterschaft und Insolvenzgeld und der Beitrag zur Berufsgenossenschaft. Sie kommen zu den genannten Kosten dazu
+- Mindestlöhne einzelner Branchen und Tarifverträge. Sie können höher sein als der gesetzliche Mindestlohn
+- Ein Lohn unter dem Mindestlohn, der in den ersten sechs Monaten für vorher Langzeitarbeitslose erlaubt ist (§ 22 Abs. 4 MiLoG)
+- Arbeitsverträge und andere arbeitsrechtliche Fragen, z. B. Kündigung, Urlaub, Arbeitsschutz und Betriebsrat
+- Gehalt für Gesellschafter einer GbR oder anderen Personengesellschaft und für dich selbst als Einzelunternehmer. Dort gibt es keinen Lohn an sich selbst
+- Beschäftigungen, die vor 2027 beginnen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Person wohnt oder arbeitet im Ausland.
+- Ausbildung oder Praktikum, auch während eines Studiums, oder die Person ist unter 18 Jahre alt.
+- Die Person ist mit dir oder einem Gesellschafter verheiratet, verwandt oder verschwägert oder lebt mit ihm zusammen. Das eigene Gehalt als Gesellschafter ist nicht gemeint.
+- Die Arbeit ist von vornherein auf höchstens drei Monate oder 70 Arbeitstage im Jahr begrenzt und soll als kurzfristige Beschäftigung frei von Beiträgen sein.
+- Die Person arbeitet in deinem Privathaushalt, nicht im Betrieb.
+- Du verleihst die Person an andere Firmen, oder sie kommt von einer Zeitarbeitsfirma.
+- Die Person hat noch einen anderen Minijob oder mehrere Arbeitsverhältnisse bei dir. Minijobs werden zusammengezählt (§ 8 Abs. 2 SGB IV). Ein normaler Hauptjob woanders ist nicht gemeint.
+- Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.
+- Nur bei Anstellung und Geschäftsführung: Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge.
+- Die Person hält ihre Anteile nicht selbst, sondern z. B. über eine Holding, oder sie ist gar nicht beteiligt.
+- Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags.
+- Das Gehalt soll auch für Arbeit gelten, die vor dem Vertrag lag.
+
+</details>
+
+**Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist**
+
+- Lohnabrechnung: Lohnsteuer, Soli und Kirchensteuer je Person rechnet ein Lohnprogramm. Das Programm prüft die Summen nicht gegen die einzelnen Löhne
+- Beiträge und Meldungen zur Sozialversicherung, auch an die Minijob-Zentrale
+- Die Pauschsteuer von 2 % für Minijobs. Sie geht an die Minijob-Zentrale und gehört nicht in die Lohnsteuer-Anmeldung
+- Verrechnung mit anderen Steuern, Widerruf der Lastschrift und ergänzende Angaben an das Finanzamt (Kennzahlen 21, 23, 26, 29 und 500)
+- Säumniszuschlag und Verspätungszuschlag ausrechnen. Für den Säumniszuschlag gibt es den Befehl „verspaetet“
+- Versand an das Finanzamt und eine Datei zum Hochladen. Du tippst die Werte selbst in „Mein ELSTER“ oder sendest sie aus dem Lohnprogramm
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Ein Betrag ist negativ, z. B. weil Lohnsteuer neu berechnet oder beim Lohnsteuer-Jahresausgleich erstattet wurde.
+- Im Zeitraum steckt Lohnsteuer für Lohn aus einem anderen Kalenderjahr. Sie ist getrennt anzumelden (§ 41a Abs. 1 Satz 1 Nr. 1 EStG).
+- Jemand zahlt Kirchensteuer an eine andere Gemeinschaft als die evangelische oder die römisch-katholische Kirche, z. B. alt-katholisch oder jüdisch.
+- Du behältst Beiträge zur Arbeitskammer (Saarland) oder zur Arbeitnehmerkammer (Bremen) ein.
+- Du ziehst den Förderbetrag zur betrieblichen Altersversorgung ab (§ 100 EStG).
+- Du betreibst Handelsschiffe und behältst Lohnsteuer der Besatzung ein (§ 41a Abs. 4 EStG).
+- Du gibst eine Haftungserklärung für Anteile ab, die Beschäftigte vergünstigt bekommen haben (§ 19a Abs. 4a EStG).
+- Die Löhne werden an mehreren Orten abgerechnet. Für jede Betriebsstätte ist eine eigene Anmeldung nötig (§ 41a Abs. 1 EStG).
+
+</details>
+
+**Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert**
+
+- PDF selbst lesen: Die Zahlen überträgt dein KI-Agent oder du. Das Programm prüft Summen und Zusammenhang, nicht das PDF
+- Ein Konto, das im richtigen Posten steht, aber falsch zugeordnet ist. Geh die Zuordnung selbst durch
+- Abschluss ohne Kontenliste oder ohne Gewinn- und Verlustrechnung
+- Posten ohne Konto in diesem Programm, z. B. Grundstücke, latente Steuern, Sonderposten, Pensionen. Solche Fälle brechen ab
+- Listen, die nicht in der Bilanz stehen: Anlagegüter, Darlehen, Rückstellungen und Beteiligungen einzeln. Das Programm nennt, was du noch brauchst
+- Abschlüsse von Einzelunternehmen, Personengesellschaften, Vereinen und Gesellschaften, die weder zu „gmbh“ noch zu „holding“ passen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Abschluss des Vorjahres ist nur ein Entwurf oder wird noch geändert.
+- Das Finanzamt hat für das Vorjahr andere Werte in der Bilanz angesetzt, oder sie wurden nach einer Prüfung geändert.
+- Für das Vorjahr gibt es eine eigene Steuerbilanz oder Überleitung mit anderen Werten. Bei einer Holding nicht gemeint: kleine Beträge auf Konto 1600, die nur steuerlich schon abgezogen sind.
+- Das Geschäftsjahr endete nicht am 31.12.
+- Die Beträge in Bilanz oder Kontenliste sind auf volle Euro gerundet.
+- In der Bilanz steht ein „nicht durch Eigenkapital gedeckter Fehlbetrag“.
+- Stammkapital aus einer Kapitalerhöhung war noch nicht voll eingezahlt. Nicht gemeint ist offenes Stammkapital aus der Gründung: Das geht mit den Konten 1350 und 2005.
+- Es gibt Gewinnrücklagen, die keine gesetzliche Rücklage einer UG sind.
+- Ein Bankkonto war am 31.12. im Minus.
+
+</details>
+
+**Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen**
+
+- Andere Formulare als die Anlagen EÜR mit AVEÜR, V, N und KAP, z. B. Hauptvordruck, Vorsorgeaufwand, Kinder, Umsatzsteuer, Gewerbesteuer und Körperschaftsteuer
+- Formulare aus Jahren, deren Zeilen dieses Programm nicht am Vordruck geprüft hat. Sie brechen ab
+- Zeilen, die das Programm nicht kennt, z. B. Fahrzeuge oder Investitionsabzugsbetrag. Auch sie brechen ab
+- Anlage V mit Kürzung wegen verbilligter Vermietung
+- Summenprüfung bei den Anlagen N und KAP: Diese Vordrucke haben keine Summe über alle Zeilen. Übertragungsfehler fallen dort nicht auf
+- Vorhersage, ob das Finanzamt nachfragt. Ab wann es das tut, ist nicht veröffentlicht
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Werte stammen aus einem Entwurf und nicht aus der Erklärung, die beim Finanzamt liegt.
+- In den Zeilen stecken mehrere Betriebe, Personen oder Objekte zusammen.
+
+</details>
+
+**Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei**
+
+- Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen
+- Was in keiner Akte steht. Ob sie vollständig ist, kann das Programm nicht wissen
+- Sozialversicherung, Minijob-Zentrale, Berufsgenossenschaft, Lohnsteuerbescheinigungen, Lohnsteuer-Jahresausgleich
+- Kapitalertragsteuer bei Ausschüttungen. Das Programm weist nur darauf hin, wenn eine in der Akte steht
+- Grundsteuer, Kammerbeiträge, Transparenzregister
+- Gesonderte Feststellungen, Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
+- Meldungen von Kleinunternehmern für einzelne Zeiträume, z. B. nach § 13b UStG. Trag sie unter „weitere“ ein
+- Einspruch gegen Bescheide der Gemeinde, z. B. über Gewerbesteuer, und deren Nachzahlung. Trag die Tage unter „weitere“ ein
+- Fristen, die nur in einem Brief stehen, wenn du sie nicht einträgst, z. B. nachträgliche Vorauszahlungen
+- Ob eine Abgabe oder Zahlung beim Finanzamt angekommen ist. Das Programm kennt nur, was in der Akte steht
+- Zahlungen zwischen den eigenen Firmen, die in keiner Akte stehen. Mit den Buchungen vergleicht das Programm sie nicht
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das Wirtschaftsjahr ist nicht das Kalenderjahr. Dann gelten andere Tage.
+- Der Betrieb oder die Gesellschaft ist beendet, in Auflösung oder insolvent, oder die Person ist verstorben oder ins Ausland gezogen.
+- Einkünfte aus Land- und Forstwirtschaft.
+- Es geht um eine Personengesellschaft, z. B. GbR, OHG oder KG.
+- Die Gesellschaft ist mittelgroß oder groß (§ 267 HGB), an der Börse, eine Bank oder eine Versicherung.
+- Meldungen begannen, endeten oder wechselten mitten im Jahr zwischen Monat und Quartal, oder die Dauerfristverlängerung galt nur für einen Teil des Jahres. Das meint nicht den Beginn der Tätigkeit, der steht unter „seit“.
+
+</details>
+
+**Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen**
+
+- Ob das Finanzamt eine Antwort, eine Verschiebung oder eine längere Frist akzeptiert, und was bei einer Prüfung herauskommt
+- Selbstanzeige, Steuerstrafverfahren und die Frage, ob etwas Absicht war
+- Ob deine Aufzeichnungen ordnungsmäßig sind. Eine Bestätigung dafür gibt es auch vom Finanzamt nicht
+- Prüfungen ohne Ankündigung (Umsatzsteuer-, Lohnsteuer- und Kassen-Nachschau) und Prüfungen der Renten- oder Krankenversicherung
+- Kassen, auch der Export daraus, und Daten aus der Lohnabrechnung
+- Aufbewahrung von Lieferscheinen, Zollunterlagen, privaten Unterlagen bei sehr hohen Einkünften (§ 147a AO) und Fristen außerhalb des Steuerrechts, z. B. für Verträge, Gewährleistung oder Personalakten
+- Berichtigung einer Voranmeldung oder Zusammenfassenden Meldung. Dafür gibst du eine berichtigte Meldung ab
+- Erbschaft-, Schenkung-, Grund- und Lohnsteuer, Feststellungserklärungen und Gesellschaften mit mehreren Inhabern wie GbR
+- Ob ein alter Bescheid nach dem Hinweis auf einen Fehler zu deinen Gunsten geändert wird
+- Was nach einer Außenprüfung in anderen Erklärungen zu berichtigen ist (§ 153 Abs. 4 AO). Das Programm weist auf die Pflicht hin, prüft sie aber nicht
+- Ende der Mitwirkungsverzögerung durch die Schlussbesprechung (§ 200a Abs. 2 Satz 5 AO). War sie vorher, ist das Verzögerungsgeld niedriger als berechnet
+- Zuschlag zum Mitwirkungsverzögerungsgeld, Verzögerungsgeld nach § 146 Abs. 2c AO und Zwangsgeld
+- Andere Gründe, aus denen die Frist des Finanzamts später endet, z. B. nachträglich gemeldete Daten oder ein Grundlagenbescheid (§ 171 AO)
+- Förmliche Zustellung und Briefe an eine Steuerberatung
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+- Prüfung des Steuerordners: Lücken in Rechnungsnummern und doppelte Nummern in verschiedenen Jahren
+- Festgehaltene Stände: Wer Datei und Prüfsumme hat, kann beides neu erzeugen. Der Schutz entsteht erst, wenn die Prüfsumme auch woanders liegt
+- Export: nur Buchungsdateien, keine index.xml nach dem Beschreibungsstandard der Prüfsoftware und kein Versand
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Betrieb ist eine Bank, eine Versicherung oder ein Wertpapierinstitut. Für Belege gelten dort andere Fristen (Art. 97 § 19a Abs. 3 EGAO).
+- Es läuft ein Straf- oder Bußgeldverfahren wegen Steuern, oder die Steuerfahndung hat sich gemeldet.
+- Es geht um Kapitalerträge aus Ländern außerhalb von EU und EFTA oder um eine beherrschte Gesellschaft dort. Die Frist des Finanzamts beginnt dann oft später (§ 170 Abs. 6 und 7 AO).
+- Es gibt Geschäfte mit eigenen oder nahestehenden Firmen im Ausland. Für diese Unterlagen gilt eine eigene Frist von 30 Tagen (§ 90 Abs. 4 AO).
+- Die falsche Angabe könnte Absicht oder grob leichtsinnig gewesen sein, oder es fehlten bewusst Einnahmen. Dann geht es um eine Selbstanzeige (§§ 371, 378 AO).
+- Für diese Steuer und dieses Jahr ist eine Außenprüfung angekündigt oder läuft schon.
+- Der Betrieb nutzt eine Registrierkasse, ein Kassenprogramm oder eine offene Ladenkasse. Dafür gelten eigene Regeln (§§ 146, 146a AO).
+
+</details>
+
+**Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung**
+
+- Den Wert deiner Anteile schätzen. Du trägst ihn selbst ein, am besten aus einem Gutachten
+- Entscheiden, in welchem Staat du nach einem Abkommen wohnst und welcher Staat besteuern darf. Das Programm nennt nur, wo das Abkommen steht
+- Entscheiden, wo nach dem Umzug der Ort der Geschäftsleitung deiner Firma liegt
+- Steuern im neuen Land und die Anrechnung von Steuer, hier oder dort
+- Kirchensteuer, Ermäßigungen wie Handwerkerkosten oder Gewerbesteuer, und Kinderfreibeträge
+- Verkauf, Schenkung und hohe Ausschüttungen nach dem Umzug. Das Programm nennt nur die Grenze und die Pflicht, sie zu melden
+- Zinsen, wenn du auf Raten verzichtest und dann doch nicht zurückkommst
+- Steuer auf deutsche Einkünfte nach dem Umzug, auch die erweiterte nach § 2 AStG, und Erbschaft- und Schenkungsteuer
+- Umzüge vor 2025
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du behältst in Deutschland eine Wohnung oder ein Zimmer, das du jederzeit nutzen kannst, auch bei Partner oder Familie, oder du bist weiter lange am Stück hier (§§ 8 und 9 AO). Dann endet deine Steuerpflicht in Deutschland vielleicht nicht. Die Wegzugsteuer kann trotzdem anfallen, das hängt vom Abkommen mit dem anderen Staat ab (§ 6 Abs. 1 Satz 1 Nr. 3 AStG).
+- Du hattest schon vor dem Umzug auch im Ausland eine Wohnung. Dann kann die Steuer schon früher entstanden sein, oder ein Abkommen kann sie ausschließen (BMF-Schreiben vom 15.12.2026, Tz. 6.1.4.3 und 6.1.7).
+- Du ziehst für den deutschen Staat ins Ausland, z. B. als Diplomat. Dann kann deine Steuerpflicht hier weitergehen (§ 1 Abs. 2 EStG).
+- Du verschenkst oder vererbst Anteile an jemanden, der nicht in Deutschland wohnt, oder hast das rund um den Umzug vor. Das löst die Steuer auch ohne eigenen Umzug aus (§ 6 Abs. 1 Satz 1 Nr. 2 AStG).
+- Anteile gehören zu einem Betrieb, auch im Ausland, oder du legst sie rund um den Umzug in einen ein.
+- Du hast Optionen, Genussrechte, ein Wandeldarlehen oder andere Rechte auf Anteile, oder Anteile an einer Genossenschaft.
+- Du hältst Anteile über einen Treuhänder, eine GbR, eine KG oder eine Stiftung. Anteile, die deiner Holding-GmbH gehören, sind damit nicht gemeint: Dann zählt dein Anteil an der Holding.
+- Du hast Fonds oder ETFs privat, und einer davon hat mindestens 500.000 € gekostet, oder dir gehörte in den letzten fünf Jahren mindestens 1 % davon, oder es ist ein Spezialfonds. Dafür gibt es eine eigene Wegzugsteuer (§ 19 Abs. 3 und § 49 Abs. 5 InvStG).
+- Als du nach Deutschland gezogen bist, hat der andere Staat den Wertzuwachs der Anteile besteuert. Dann kann ein anderer Kaufpreis gelten (§ 17 Abs. 2 Satz 3 EStG).
+- Anteile an derselben Firma kamen zu verschiedenen Preisen zu dir, und ein Teil davon ist heute weniger wert als bezahlt. Gewinn und Verlust werden dann nicht verrechnet (BMF-Schreiben vom 15.12.2026, Tz. 6.1.4).
+- Du hast in den letzten sieben Jahren einen Betrieb, einen Teil davon oder einen Anteil an einer GbR oder KG ohne Steuer in eine GmbH eingebracht. Der Umzug kann dann weitere Steuer auslösen (§ 22 Abs. 1 UmwStG).
+- Auch die Firma verlegt ihren Sitz laut Gesellschaftsvertrag ins Ausland, oder sie wird rund um den Umzug aufgelöst oder umgewandelt (§ 17 Abs. 4 und 5 EStG).
+
+</details>
+
+**Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr**
+
+- Kaufverträge vor 2026. Der Steuersatz richtet sich nach dem Tag des Vertrags und kann sich in den Ländern noch ändern
+- Kaufpreis oder Kredit über 5.000.000 €
+- Anlagen für einen Betrieb auf dem Grundstück und Solaranlagen
+- Möbel, Küche und anderes Inventar in einer vermieteten Wohnung. Sie brauchen eine eigene Abschreibung
+- Reparaturen an der vermieteten Wohnung in den ersten drei Jahren, die zusammen über 15 % der Kosten des Gebäudes liegen, und größere Umbauten
+- Kredite, die bei Vermietung auch Umzug, Möbel, Auto oder anderes Privates bezahlen
+- Kredite ohne laufende Tilgung und Raten am 2. bis 10., am 29. oder am 30. des Monats, wenn das nicht der letzte Tag ist
+- Höherer Wert für Notar und Grundbuch, wenn der Kaufpreis unter dem Verkehrswert liegt (§ 47 Satz 3 GNotKG)
+- Weitere Kosten beim Notar, z. B. Treuhandauftrag der alten Bank, Vollmachten, Genehmigungen, Kopien, Fahrten und Arbeit außerhalb der Geschäftszeit
+- Zinsen vor der ersten vollen Auszahlung, Bereitstellungszinsen, Vorfälligkeitsentschädigung, Umschuldung und Zinsen nach der Zinsbindung
+- Energetische Sanierung, die vor 2027 fertig wurde oder deren Maßnahmen in verschiedenen Jahren enden, und die 50 % für die Energieberatung
+- Kirchensteuer, andere Steuerermäßigungen und künftige Änderungen von Tarif und Gesetz. Gerechnet wird mit dem Tarif 2026
+- Steuer je Person, wenn mehrere Käufer keine gemeinsame Erklärung abgeben. Den Überschuss teilt der Befehl „feststellung“ auf
+- Wertsteigerung, Verkauf, Vergleich mit Mieten und die Frage, ob sich der Kauf lohnt
+- Förderkredite und Zuschüsse, auch der Zuschuss in Thüringen zur Grunderwerbsteuer beim ersten Eigenheim
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das Gebäude ist noch nicht fertig, oder du kaufst ein Grundstück und lässt darauf bauen. Dann kann auch der Bauvertrag Grunderwerbsteuer auslösen
+- Kauf in der Zwangsversteigerung oder Tausch
+- Erbbaurecht, oder zum Kauf gehören nur Anteile an einer Gesellschaft
+- Kauf unter Wert, z. B. von den Eltern. Der geschenkte Teil gehört in den Befehl „schenkung“, die Abschreibung folgt dann anderen Regeln
+- Der Verkäufer behält ein Wohnrecht oder Nießbrauch, oder ein Teil des Preises ist eine Rente oder Rate
+- Eine GmbH, GbR oder andere Gesellschaft kauft oder verkauft, oder der Kauf gehört zu einem Betrieb
+- Mehrere Verkäufer, zu denen ein Käufer unterschiedlich verwandt ist
+- Das Haus liegt im Ausland oder in mehreren Bundesländern, oder ein Käufer wohnt im Ausland
+- Auf den Kaufpreis kommt Umsatzsteuer
+- Im Gebäude sind Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis, oder ein Arbeitszimmer, das abgesetzt werden soll
+- Erhöhte Abschreibung als Denkmal oder im Sanierungsgebiet, oder Sonderabschreibung für neue Mietwohnungen (§ 7b EStG)
+- Kredit in fremder Währung, mit veränderlichem Zins, mit Auszahlung in Teilen oder mit Bausparvertrag oder Versicherung zur Tilgung
+- Vermietung als Ferienwohnung, auf kurze Zeit oder nicht auf Dauer
+- Miete unter 66 % der ortsüblichen Miete
+- Die vermieteten Räume sollen vorher oder zwischendurch selbst genutzt oder kostenlos überlassen werden
+- Abschreibung nach einem Gutachten über eine kürzere Nutzungsdauer
+- Haus mit eigener und vermieteter Wohnung, bei dem der Kaufpreis anders als nach der Wohnfläche verteilt werden soll
+
+</details>
+
 **Selbst machen oder prüfen lassen: Fragebogen und Unterlagen für eine einmalige Prüfung**
 
 - Beurteilen, ob deine Antworten stimmen. Was du nicht nennst, kann das Programm nicht wissen
@@ -609,7 +1453,7 @@
 
 **Gar nicht enthalten**
 
-- Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber
+- Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
-- Personengesellschaften, z. B. GbR
+- KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf

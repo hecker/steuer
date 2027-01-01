@@ -1,8 +1,9 @@
 ---
+import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
 ---
 
-<Seite titel="Seite nicht gefunden | steuern.dev" beschreibung="Diese Adresse gibt es nicht." noindex>
+<Seite titel={`Seite nicht gefunden | ${config.name}`} beschreibung="Diese Adresse gibt es nicht." noindex>
   <div class="titel">
     <h1>Diese Seite gibt es nicht.</h1>
     <ul class="punkte">

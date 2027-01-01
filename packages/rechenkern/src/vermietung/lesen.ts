@@ -4,13 +4,14 @@ import { jahrDerZahlung } from "../euer/abfluss.ts";
 import { type Tag, jahrVon, plusMonate, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { regelFuer, unbekannterStaat } from "../ausland/staaten.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
   EINNAHME_ARTEN, ERHALTUNG_ARTEN, type Geldbewegung, KOSTEN_ARTEN, VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Kaufnah, type Vermietung, ZUORDNUNGEN, type Zuordnung,
 } from "./format.ts";
 
 /** Betrag mit Tag der Zahlung oder ein fester Betrag für mehrere Monate. Zählt die Zahlung zu einem anderen Jahr, ist der Betrag 0. */
-function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[], jahr: number, tage: number, hinweise: string[]): Geldbewegung<A> {
+export function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[], jahr: number, tage: number, hinweise: string[]): Geldbewegung<A> {
   const text = l.text("text");
   const art = l.auswahl("art", arten);
   // Nur bei der Abrechnung der Nebenkosten fließt regelmäßig Geld an den Mieter zurück.
@@ -72,8 +73,8 @@ function leseGebaeude(l: HoldingLeser, jahr: number, wissen: Wissen, ganz: boole
   return { erwerb, fertigstellungsjahr, uebergang, gebaeudekosten, bodenkosten, abschreibung, bisherAbgeschrieben, nachtraeglich };
 }
 
-/** Liest und prüft die Vermietungsdatei. Bei jedem Fehler wird abgebrochen. */
-export function leseVermietung(json: string): Vermietung {
+/** Liest und prüft die Vermietungsdatei. Bei jedem Fehler wird abgebrochen. `gemeinsam`: Sie gehört zu einer Feststellungsdatei, „miteigentum“ ist dann erlaubt. */
+export function leseVermietung(json: string, { gemeinsam = false } = {}): Vermietung {
   const daten = leseJson(json);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Vermietungsdatei muss ein JSON-Objekt enthalten.");
   if (daten["format"] !== VERMIETUNG_FORMAT) throw new SteuernFehler(`Vermietungsdatei: Unbekanntes Format „${String(daten["format"])}“. Erwartet wird "format": "${VERMIETUNG_FORMAT}".`);
@@ -82,12 +83,22 @@ export function leseVermietung(json: string): Vermietung {
   kopf.roh("format");
   const jahr = kopf.ganzeZahl("jahr", 2000, 2100);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
+  const v = leseObjekt(kopf, jahr, true, gemeinsam);
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  return v;
+}
+
+/** Ein Objekt mit allen Angaben. Fehler sammelt `kopf`. Gehört es einem Ehepaar, steht „miteigentum“ nicht in der Datei. */
+export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boolean, gemeinsam = false): Vermietung {
+  const { fehler } = kopf;
   const wissen = ladeWissen("vermietung", jahr);
   const tage = wissen.wert("kurzeZeitTage");
 
   const ausschluss = kopf.abschnitt("ausschluss");
   for (const [feld, text] of Object.entries(VERMIETUNG_AUSSCHLUESSE)) {
-    if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+    if (feld === "miteigentum" && !mitMiteigentum) continue;
+    if (!ausschluss.antwort(feld) || (gemeinsam && feld === "miteigentum")) continue;
+    ausschluss.melde(`„${feld}“: ${text} ${feld === "miteigentum" ? "Sonst rechnet der Befehl „feststellung“ Überschuss und Anteile, diese Datei hängst du dort mit --anlage an." : "Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden."}`);
   }
   ausschluss.unbekannteFelder();
 
@@ -105,9 +116,14 @@ export function leseVermietung(json: string): Vermietung {
   const hinweise: string[] = [];
   const objekt = kopf.text("objekt");
   const eigentumswohnung = kopf.antwort("eigentumswohnung");
+  const staat = kopf.hat("staat") ? kopf.text("staat") : null;
+  const regel = staat ? regelFuer(staat, jahr) : null;
+  if (staat === "Deutschland") kopf.melde("„staat“ gibt es nur für Objekte im Ausland. Lass das Feld weg.");
+  else if (staat && regel === null) kopf.melde(unbekannterStaat(staat, jahr));
+  else if (staat && gemeinsam) kopf.melde("„staat“: Eine gemeinsame Vermietung im Ausland mit eigener Feststellungserklärung wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
   const gebaeude = leseGebaeude(kopf.abschnitt("gebaeude"), jahr, wissen, ganz, zuordnung);
   const v: Vermietung = {
-    jahr, flaeche, hinweise, objekt, eigentumswohnung, gebaeude,
+    jahr, flaeche, hinweise, objekt, staat, eigentumswohnung, gebaeude,
     wohnungen: kopf.liste("wohnungen", (l) => ({ name: l.text("name"), vereinbart: l.groesserNull("vereinbarteWarmmiete"), ortsueblich: l.groesserNull("ortsueblicheWarmmiete"), angehoerige: l.antwort("angehoerige") })),
     einnahmen: kopf.liste("einnahmen", (l) => leseGeld(l, EINNAHME_ARTEN, jahr, tage, hinweise)),
     ausgaben: kopf.liste("ausgaben", (l) => ({ ...leseGeld(l, KOSTEN_ARTEN, jahr, tage, hinweise), zuordnung: zuordnung(l) })),
@@ -140,6 +156,7 @@ export function leseVermietung(json: string): Vermietung {
     }),
   };
   kopf.unbekannteFelder();
+  if (regel && !regel.eu && gebaeude.abschreibung === "degressiv") fehler.push("gebaeude: Die degressive Abschreibung gibt es nur für Gebäude in der EU und im EWR (§ 7 Abs. 5a EStG). Nimm „linear“.");
 
   const { uebergang } = v.gebaeude;
   const vorher = (wo: string, text: string, leistung: string): void => {
@@ -155,7 +172,6 @@ export function leseVermietung(json: string): Vermietung {
   if (jahre.some((j) => j < jahrVon(uebergang))) fehler.push("erhaltungFrueher: Ein Eintrag liegt vor dem Jahr des Übergangs.");
   if (v.wohnungen.length === 0 && v.einnahmen.length > 0) fehler.push("„wohnungen“ ist leer, es gibt aber Einnahmen. Trag jede vermietete Wohnung ein.");
   if (new Set(v.wohnungen.map((w) => w.angehoerige)).size > 1) fehler.push("wohnungen: Ein Teil ist an Angehörige vermietet, ein Teil an andere. Das wird nicht unterstützt, weil die Einnahmen in verschiedene Zeilen gehören.");
-  if (fehler.length > 0) throw new SteuernFehler(fehler);
   return v;
 }
 

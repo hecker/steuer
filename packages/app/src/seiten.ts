@@ -1,10 +1,11 @@
 import {
-  type Anteil, type Buchung, type Cent, type EinnahmenAusgaben, type EuerPosition, NIE_ENTHALTEN, type Nachweisstand, type Position, type Posten, type Tag, type Urteil, type Verlauf, type Zeitraumstand,
-  alsText, bisMonat, tagAlsText, tageZwischen, umfang,
+  type Anteil, type Buchung, type Cent, type EinnahmenAusgaben, type EuerPosition, type Firmenanteilergebnis, NIE_ENTHALTEN, type Nachsteuer, type Nachweisstand, type Position, type Posten, type Schaetzung, type Tag, type Urteil, type Verlauf, type Zeitraumstand,
+  alsText, bisMonat, frageAb, schaetzungText, tagAlsText, tageZwischen, umfang,
 } from "@steuern/rechenkern";
 import { type Stand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { type Aufgabe, aufgaben } from "./aufgaben.ts";
-import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt, Tausch } from "./daten.ts";
+import { fuehrtBuecher } from "./buecher.ts";
+import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt, Schenkung, Tausch } from "./daten.ts";
 import { tageVon } from "./filter.ts";
 import { type Html, html } from "./html.ts";
 import { ABGANG, STAND } from "./worte.ts";
@@ -19,7 +20,7 @@ export interface Rahmen {
 /** So viele Einträge stehen auf einer Seite, danach führt ein Verweis weiter. */
 const KURZ = 20;
 
-type Bereich = "/datei" | "/umsatzsteuer" | "/gewinn" | "/offen" | "/buchungen";
+type Bereich = "/datei" | "/umsatzsteuer" | "/gewinn" | "/offen" | "/buchungen" | "/buecher";
 
 /** Immer relativ: Die Seiten liegen unter einem zufälligen Pfad, den nur der Server kennt. */
 export function adresse(weg: string, werte: Record<string, string> = {}): string {
@@ -99,9 +100,10 @@ export const zeitraumadresse = (d: Betrieb, zeitraum: string): string => adresse
 export const elsteradresse = (d: Betrieb, zeitraum: string): string => adresse("/elster", { datei: d.pfad, zeitraum });
 
 export function geruest(r: Rahmen, titel: string, datei: Datei | null, bereich: Bereich | null, inhalt: Html): Html {
-  const wege: readonly (readonly [Bereich, string])[] = [
-    ["/datei", "Übersicht"], ["/umsatzsteuer", "Umsatzsteuer"], ["/gewinn", "Gewinn"], ["/offen", "Offen"], ["/buchungen", "Buchungen"],
-  ];
+  const buecher = datei !== null && fuehrtBuecher(datei);
+  const wege: readonly (readonly [Bereich, string])[] = datei?.art === "betrieb"
+    ? [["/datei", "Übersicht"], ["/umsatzsteuer", "Umsatzsteuer"], buecher ? ["/buecher", "Bücher"] : ["/gewinn", "Gewinn"], ["/offen", "Offen"], ["/buchungen", "Buchungen"]]
+    : buecher ? [["/datei", "Übersicht"], ["/buecher", "Bücher"]] : [];
   return html`<!doctype html>
 <html lang="de">
 <head>
@@ -116,11 +118,12 @@ export function geruest(r: Rahmen, titel: string, datei: Datei | null, bereich: 
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
 <header class="kopf">
 <a href="./">steuern</a>
-${datei?.art === "betrieb" && html`<nav aria-label="Bereiche">${wege.map(([weg, text]) =>
+${datei && wege.length > 0 && html`<nav aria-label="Bereiche">${wege.map(([weg, text]) =>
     html`<a href="${adresse(weg, { datei: datei.pfad })}"${weg === bereich && html` aria-current="page"`}>${text}</a>`)}</nav>`}
 </header>
 ${r.stand?.fehlerhaft && html`<p class="band warnung" data-fremd><strong>Achtung:</strong> ${fehlerhaftText(r.stand.fehlerhaft)}</p>`}
 ${r.beispiel && html`<p class="band">Beispiel mit erfundenen Zahlen, gerechnet für den ${datum(r.bestand.heute)}.</p>`}
+${datei && datei.art !== "kaputt" && datei.schaetzungen.length > 0 && html`<p class="band warnung"><strong>Vorläufig:</strong> In dieser Datei ${datei.schaetzungen.length === 1 ? "ist 1 Angabe" : `sind ${datei.schaetzungen.length} Angaben`} geschätzt. Zahlen daraus noch nicht abgeben. <a href="${datei.art === "betrieb" ? adresse("/offen", { datei: datei.pfad }) : ""}#schaetzungen">Was geschätzt ist</a></p>`}
 <main id="inhalt" tabindex="-1">
 ${datei && html`<p class="ort">${r.bestand.dateien.length > 1 && html`<a href="./">Alle Dateien</a><span aria-hidden="true"> / </span>`}<span data-fremd>${dateiname(r.bestand.dateien, datei)}</span></p>`}
 ${inhalt}
@@ -149,6 +152,11 @@ function aufgabentext(a: Aufgabe): string {
     if (a.nachweisstand === "abgegeben") return "Die Holding hat keine gesperrten Anteile mehr. Frag das Finanzamt, was es noch braucht.";
     if (a.dringlichkeit === "klaeren") return "Nach dieser Datei fehlt er. Dann droht eine rückwirkende Steuer. Schick ihn sofort oder lass den Eingang eintragen.";
     return a.dringlichkeit === "spaeter" ? "Erst nach dem Stichtag schicken, an das Finanzamt des Gründers." : "Jetzt an das Finanzamt des Gründers schicken. Die Vorlage liefert der Befehl mit --schreiben.";
+  }
+  if (a.art === "verstoss") return a.dringlichkeit === "vorbei" ? "Ob du das angezeigt hast, sieht die App nicht. Falls nicht, hol es sofort nach. Ein verschwiegener Verstoß kann Steuerhinterziehung sein." : "Schriftlich an das Finanzamt für Erbschaft- und Schenkungsteuer, auch wenn keine Steuer entsteht.";
+  if (a.art === "anzeige") {
+    if (a.dringlichkeit === "spaeter") return "Erst wenn die Schenkung ausgeführt ist.";
+    return a.dringlichkeit === "vorbei" ? "Ob du sie angezeigt hast, sieht die App nicht. Falls nicht, hol es bald nach." : "Formlos an das Finanzamt für Erbschaft- und Schenkungsteuer. Die Vorlage liefert der Befehl mit --schreiben.";
   }
   if (a.dringlichkeit === "pruefen" && a.zahlungCent === null) return "Eine Angabe fehlt. Was genau, steht auf der nächsten Seite.";
   if (a.dringlichkeit === "reparieren") return "So lange fehlen hier Zahlen. Was nicht stimmt, steht auf der nächsten Seite.";
@@ -231,7 +239,7 @@ const FEHLENDE_FRISTEN = [
   "Sondervorauszahlung bei Dauerfristverlängerung, einmal im Jahr",
   "Zusammenfassende Meldung",
   "Lohnsteuer",
-  "Jahresabschluss bei UG und GmbH ohne Holdingdatei, den rechnet „pnpm steuern gmbh“",
+  "Jahresabschluss bei UG und GmbH ohne Holdingdatei, diese Fristen nennt „pnpm steuern gmbh“",
   "Fristen aus Bescheiden, die rechnet „pnpm steuern bescheid“",
   "Fristverlängerungen vom Finanzamt",
 ];
@@ -253,31 +261,38 @@ function fragenliste(fragen: readonly Frage[]): Html {
   return html`<div data-fremd>${punkte(fragen.map((f) => f.text))}</div><p class="leise">Aus <span data-fremd>${[...new Set(fragen.map((f) => f.quelle))].join(", ")}</span></p>`;
 }
 
-const firmaJahr = (d: Datei): string => (d.art === "kaputt" ? d.pfad : `${d.firma}, ${d.art === "anteilstausch" ? "Anteilstausch " : ""}${d.jahr}`);
+const firmaJahr = (d: Datei): string => (d.art === "kaputt" ? d.pfad : d.art === "schenkung" ? `${d.firma}, ${tagAlsText(d.ergebnis.am)}` : `${d.firma}, ${d.art === "anteilstausch" ? "Anteilstausch " : ""}${d.jahr}`);
 
 /** Gleiche Firma und gleiches Jahr, z. B. eine Kopie der Datei */
 const doppelt = (alle: readonly Datei[], d: Datei): boolean => d.art !== "kaputt" && alle.some((x) => x !== d && x.art === d.art && firmaJahr(x) === firmaJahr(d));
 const dateiname = (alle: readonly Datei[], d: Datei): string => (doppelt(alle, d) ? `${firmaJahr(d)} (${d.pfad})` : firmaJahr(d));
 
-function ordnerhinweise({ inhalt, andere, dateien, heute, ungebucht }: Bestand): Html | null {
-  const mehrfach = dateien.filter((d) => doppelt(dateien, d));
+function ordnerhinweise({ inhalt, akten, andere, dateien, heute, ungebucht }: Bestand): Html | null {
+  const mehrfach = dateien.filter((d) => d.art !== "schenkung" && doppelt(dateien, d));
   const jahr = Number(heute.slice(0, 4));
-  // Eine Sperrfrist läuft über Jahre. Ihre Datei sagt nichts darüber, ob die Buchungen für dieses Jahr da sind.
-  const jahre = dateien.filter((d) => d.art !== "anteilstausch").map((d) => (d.art === "kaputt" ? (d.jahrFehlt ?? jahr) : d.jahr));
+  // Eine Sperrfrist läuft über Jahre, eine Schenkung ist einmalig. Ihre Datei sagt nichts darüber, ob die Buchungen für dieses Jahr da sind.
+  const jahre = dateien.filter((d) => d.art !== "anteilstausch" && d.art !== "schenkung").map((d) => (d.art === "kaputt" ? (d.jahrFehlt ?? jahr) : d.jahr));
   const texte: (string | Html)[] = [
-    ...(ungebucht.length === 0 || dateien.length === 0 ? [] : [html`Diese Dateien nennt keine Buchung. Vielleicht ist ein Beleg noch nicht gebucht: ${ungebucht.slice(0, 10).map((p, i) => html`${i > 0 && ", "}<a href="${belegadresse(p)}">${p}</a>`)}${ungebucht.length > 10 && ` und ${ungebucht.length - 10} weitere`}.`]),
+    ...(ungebucht.length === 0 || dateien.every((d) => d.art === "schenkung") ? [] : [html`Diese Dateien nennt keine Buchung. Vielleicht ist ein Beleg noch nicht gebucht: ${ungebucht.slice(0, 10).map((p, i) => html`${i > 0 && ", "}<a href="${belegadresse(p)}">${p}</a>`)}${ungebucht.length > 10 && ` und ${ungebucht.length - 10} weitere`}.`]),
     ...(mehrfach.length === 0 ? [] : [`Für dieselbe Firma und dasselbe Jahr gibt es mehrere Dateien: ${mehrfach.map((d) => d.pfad).join(", ")}. Ist eine davon eine Kopie, nimm sie aus dem Ordner.`]),
     ...(jahre.length === 0 || jahre.some((j) => j >= jahr) ? [] : [`Für ${jahr} liegt noch keine Datei im Ordner. Fristen für ${jahr} fehlen deshalb.`]),
     ...(inhalt.vollstaendig ? [] : ["Der Ordner ist sehr groß oder tief verschachtelt. Die App hat nicht alles durchsucht. Wähle besser nur den Ordner mit deinen Steuern."]),
     ...(inhalt.gesperrt.length === 0 ? [] : [`Diese Ordner lassen sich nicht öffnen: ${inhalt.gesperrt.join(", ")}.`]),
     ...(inhalt.links === 0 ? [] : [`Übergangene Verknüpfungen (symbolische Links): ${inhalt.links}. Die App öffnet nur, was wirklich im Ordner liegt.`]),
-    ...(andere.length === 0 ? [] : [`Diese JSON-Dateien haben ein anderes Format und werden nicht gezeigt: ${andere.join(", ")}.`]),
+    ...(andere.length === 0 ? [] : [`Diese JSON-Dateien haben ein anderes Format und werden nicht gezeigt: ${andere.join(", ")}.${akten.length > 0 ? " Fristen aus einem Bescheid stehen trotzdem unter „Alle Fristen“." : ""}`]),
   ];
   return texte.length === 0 ? null : abschnitt("Zum Ordner", html`<div data-fremd>${punkte(texte)}</div>`);
 }
 
-export function startseite(r: Rahmen): Html {
+/** `alleFristen`: der Abschnitt aus den Akten, falls es welche gibt */
+export function startseite(r: Rahmen, alleFristen: { inhalt: Html; naechster: boolean } | null): Html {
   const { bestand } = r;
+  if (bestand.dateien.length === 0 && alleFristen) {
+    return geruest(r, "Alles auf einen Blick", null, null, html`${titelblock("Alles auf einen Blick", html`Stand ${datum(bestand.heute)}, aus den Akten im Ordner`)}
+${alleFristen?.inhalt}
+${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(bestand.fragenOhneDatei))}
+${ordnerhinweise(bestand)}`);
+  }
   if (bestand.dateien.length === 0) {
     return geruest(r, "Leerer Ordner", null, null, html`${titelblock("Hier ist noch keine Buchungsdatei", "Sie enthält alle Einnahmen und Ausgaben eines Jahres. Aus ihr kommen die Zahlen.")}
 ${abschnitt("So geht es weiter", ersteSchritte(bestand))}
@@ -285,9 +300,10 @@ ${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(b
 ${ordnerhinweise(bestand)}`);
   }
   return geruest(r, "Alles auf einen Blick", null, null, html`${titelblock("Alles auf einen Blick", html`Stand ${datum(bestand.heute)}, aus allen Dateien im Ordner`)}
-${abschnitt("Nächster Schritt", aufgabenblock(bestand.dateien, bestand.heute, (d) => (doppelt(bestand.dateien, d) || d.art === "kaputt" ? dateiname(bestand.dateien, d) : d.firma)))}
+${alleFristen?.inhalt}
+${abschnitt(alleFristen?.naechster ? "Aus den einzelnen Dateien" : "Nächster Schritt", aufgabenblock(bestand.dateien, bestand.heute, (d) => (doppelt(bestand.dateien, d) || d.art === "kaputt" ? dateiname(bestand.dateien, d) : d.firma)))}
 ${abschnitt("Dateien", html`<ul class="zeilen">${bestand.dateien.map((d) => html`<li><a href="${adresse("/datei", { datei: d.pfad })}" data-fremd>${dateiname(bestand.dateien, d)}</a>
-<span class="leise">${d.art === "kaputt" ? d.jahrFehlt !== null ? `${d.jahrFehlt} geht noch nicht` : html`<span class="warnung">nicht lesbar</span>` : d.art === "holding" ? "Jahresabschluss Holding" : d.art === "anteilstausch" ? "Sperrfrist und Nachweise" : "Umsatzsteuer und Gewinn"}</span></li>`)}</ul>`)}
+<span class="leise">${d.art === "kaputt" ? d.jahrFehlt !== null ? `${d.jahrFehlt} geht noch nicht` : html`<span class="warnung">nicht lesbar</span>` : d.art === "holding" ? "Jahresabschluss Holding" : d.art === "anteilstausch" ? "Sperrfrist und Nachweise" : d.art === "schenkung" ? "Steuer und Frist für die Anzeige" : "Umsatzsteuer und Gewinn"}</span></li>`)}</ul>`)}
 ${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(bestand.fragenOhneDatei))}
 ${ordnerhinweise(bestand)}`);
 }
@@ -300,7 +316,8 @@ ${abschnitt("Warum", html`<div data-fremd>${punkte(d.fehler)}</div><p>Sobald es 
   const meldungen = d.fehler.map((f, i) => (d.zeilen[i] ? `Zeile ${d.zeilen[i]}: ${f}` : f));
   return geruest(r, "Datei nicht lesbar", d, null, html`${titelblock("Diese Datei lässt sich nicht auswerten", "Deshalb gibt es hier keine Zahlen. Die App rechnet nie mit einem Teil der Datei.")}
 ${abschnitt("Was nicht stimmt", html`<div data-fremd>${punkte(meldungen.slice(0, 50))}</div>${meldungen.length > 50 && html`<p>Und ${meldungen.length - 50} weitere.</p>`}`)}
-${abschnitt("So geht es weiter", html`${auftrag(`Bitte berichtige die Datei „${r.bestand.wurzel}/${d.pfad}“. Rate nicht, frag mich, wenn etwas unklar ist. Das Programm meldet: ${meldungen.slice(0, 10).join(" ")}`)}<p>Danach diese Seite neu laden.</p>`)}`);
+${abschnitt("So geht es weiter", html`${auftrag(`Bitte berichtige die Datei „${r.bestand.wurzel}/${d.pfad}“. Rate nicht, frag mich, wenn etwas unklar ist. Das Programm meldet: ${meldungen.slice(0, 10).join(" ")}`)}<p>Danach diese Seite neu laden.</p>`)}
+${d.laufend && abschnitt("Zwischenstand", html`<p>Der Abschluss geht noch nicht. Den Stand zum Monatsende zeigt die App trotzdem. <a href="${adresse("/buecher", { datei: d.pfad })}">Bücher öffnen</a></p>`)}`);
 }
 
 // ---------- Übersicht eines Betriebs ----------
@@ -312,6 +329,13 @@ const belegWeg = (d: Betrieb): Buchung[] => d.buchhaltung.buchungen.filter((b) =
 /** Ohne das, was schon unter „Bitte klären“ steht */
 const programmhinweise = (d: Betrieb): string[] => [...new Set([...d.hinweise, ...(d.euer?.hinweise ?? [])])].filter((t) => !d.klaeren.includes(t));
 
+function schaetzungsblock(schaetzungen: readonly Schaetzung[]): Html | false {
+  return schaetzungen.length > 0 && abschnitt("Geschätzte Angaben", html`<p>Kommt der Beleg, ersetzt er die Schätzung. Dann fällt der Eintrag hier weg.</p><div data-fremd>${punkte(schaetzungen.map((s) => schaetzungText(s)))}</div>`, "schaetzungen");
+}
+
+/** Was sicher erst nach dem Zeitraum wichtig wird, hält ihn nicht auf. */
+const bisEnde = <T>(liste: readonly T[], ab: (x: T) => Tag | null, bis: Tag): T[] => liste.filter((x) => (ab(x) ?? bis) <= bis);
+
 /** Alles Offene mit dem Weg zur Stelle, an der es steht */
 function offeneListe(d: Betrieb): Html[] {
   const unbezahlt = new Set(d.offeneZahlungen.map((o) => o.id));
@@ -321,6 +345,7 @@ function offeneListe(d: Betrieb): Html[] {
     liste.length === 0 ? [] : [html`<a href="${adresse("/offen", { datei: d.pfad })}#${anker}">${liste.length === 1 ? `1 ${eins}` : `${liste.length} ${viele}`}</a>`];
   return [
     ...zahl(d.klaeren, "angaben", "Angabe zur Umsatzsteuer klären", "Angaben zur Umsatzsteuer klären"),
+    ...zahl(d.schaetzungen, "schaetzungen", "geschätzte Angabe", "geschätzte Angaben"),
     ...zahl(d.fragen, "fragen", "offene Frage", "offene Fragen"),
     ...zahl(d.offeneZahlungen, "zahlungen", "Rechnung ohne Zahlung", "Rechnungen ohne Zahlung"),
     ...zahl(ohneBeleg(d), "ohne-beleg", "Buchung ohne Beleg", "Buchungen ohne Beleg"),
@@ -330,34 +355,39 @@ function offeneListe(d: Betrieb): Html[] {
   ];
 }
 
-/** Was in den Buchungen dieses Zeitraums noch fehlt. Offene Fragen und unklare Angaben gelten für die ganze Datei. */
-function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: Buchung[]; weg: Buchung[]; unbezahlt: Buchung[] } {
+/** Was in den Buchungen dieses Zeitraums noch fehlt. Fragen und Schätzungen zählen, wenn sie nicht sicher später liegen, unklare Angaben immer. */
+export function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: Buchung[]; weg: Buchung[]; unbezahlt: Buchung[]; fragen: Frage[]; geschaetzt: Schaetzung[] } {
   const ids = new Set(z.voranmeldung?.positionen.flatMap((p) => p.buchungen));
   const ohne = ohneBeleg(d).filter((b) => ids.has(b.id));
   const weg = belegWeg(d).filter((b) => ids.has(b.id));
   // Das Programm nennt, was ohne Zahlungstag fehlt. Hier zählt nur, was bis zum Ende des Zeitraums berechnet wurde.
   const fehlt = new Set(z.voranmeldung?.hinweise.flatMap((t) => NICHT_ENTHALTEN.exec(t)?.[2]?.split(", ") ?? []));
   const unbezahlt = d.offeneZahlungen.filter((o) => fehlt.has(o.id) && o.rechnungsdatum <= z.zeitraum.bis).flatMap((o) => d.nachId.get(o.id) ?? []);
-  return { anzahl: ohne.length + weg.length + unbezahlt.length + d.fragen.length + d.klaeren.length, ohne, weg, unbezahlt };
+  const fragen = bisEnde(d.fragen, (f) => frageAb(f.text), z.zeitraum.bis);
+  const geschaetzt = bisEnde(d.schaetzungen, (s) => s.ab, z.zeitraum.bis);
+  return { anzahl: ohne.length + weg.length + unbezahlt.length + fragen.length + geschaetzt.length + d.klaeren.length, ohne, weg, unbezahlt, fragen, geschaetzt };
 }
 
 function klaerliste(d: Betrieb, z: Zeitraumstand): Html {
-  const { anzahl, ohne, weg, unbezahlt } = vorDemAbsenden(d, z);
-  if (anzahl === 0) return html`<p>Zu diesem Zeitraum ist in den Dateien nichts als offen erkennbar.</p>`;
+  const { anzahl, ohne, weg, unbezahlt, fragen, geschaetzt } = vorDemAbsenden(d, z);
+  const konto = html`<p>Den Kontoauszug sieht die App nicht. Ob alles erklärt ist, prüft dein Agent mit <code>pnpm steuern abgabe</code>.</p>`;
+  if (anzahl === 0) return html`<p>Zu diesem Zeitraum ist in den Dateien nichts als offen erkennbar.</p>${konto}`;
   const offen = adresse("/offen", { datei: d.pfad });
   const namen = (liste: readonly Buchung[], anker: string): Html => html`${liste.slice(0, 5).map((b, i) => html`${i > 0 && ", "}<a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a>`)}${liste.length > 5 && html` und <a href="${offen}#${anker}">${liste.length - 5} weitere</a>`}`;
-  return punkte([
+  return html`${punkte([
+    ...(geschaetzt.length === 0 ? [] : [html`<a href="${offen}#schaetzungen">${geschaetzt.length === 1 ? "1 geschätzte Angabe" : `${geschaetzt.length} geschätzte Angaben`}</a>, der Beleg fehlt noch`]),
     ...(d.klaeren.length === 0 ? [] : [html`<a href="#angaben">${d.klaeren.length === 1 ? "1 Angabe" : `${d.klaeren.length} Angaben`}</a> zu Zeitraum und Frist, siehe oben`]),
     ...(unbezahlt.length === 0 ? [] : [html`Ohne Zahlungstag und deshalb nicht enthalten: ${namen(unbezahlt, "zahlungen")}. Schon bezahlt? Dann ändert sich das Ergebnis.`]),
     ...(ohne.length === 0 ? [] : [html`Kein Beleg genannt: ${namen(ohne, "ohne-beleg")}`]),
     ...(weg.length === 0 ? [] : [html`Beleg nicht im Ordner: ${namen(weg, "beleg-weg")}`]),
-    ...(d.fragen.length === 0 ? [] : [html`<a href="${offen}#fragen">${d.fragen.length === 1 ? "1 offene Frage" : `${d.fragen.length} offene Fragen`}</a> zum ganzen Jahr`]),
-  ]);
+    ...(fragen.length === 0 ? [] : [html`<a href="${offen}#fragen">${fragen.length === 1 ? "1 offene Frage" : `${fragen.length} offene Fragen`}</a>`]),
+  ])}${konto}`;
 }
 
 export function uebersicht(r: Rahmen, d: Betrieb): Html {
   const { heute } = r.bestand;
   const offen = offeneListe(d);
+  const gesellschaft: boolean = fuehrtBuecher(d);
   return geruest(r, "Übersicht", d, "/datei", html`${titelblock("Übersicht", d.geaendert && html`Datei vom ${d.geaendert.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}, ${d.geaendert.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr`)}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], heute, null))}
 ${abschnitt("Umsatzsteuer", d.voranmeldungen.length === 0
@@ -369,6 +399,7 @@ ${abschnitt("Einnahmen, Ausgaben, Gewinn", d.euer
 <div><dt>Ausgaben</dt><dd>${geld(d.euer.summeAusgaben.betragCent, "euer.summeAusgaben")}</dd></div>
 <div class="ergebnis"><dt>${d.euer.gewinnCent >= 0 ? "Gewinn" : "Verlust"}</dt><dd>${geld(d.euer.gewinnCent, "euer.gewinnCent", alsText(Math.abs(d.euer.gewinnCent)))}</dd></div>
 </dl><p><a href="${adresse("/gewinn", { datei: d.pfad })}">Alle Posten ansehen</a></p>`
+    : gesellschaft ? html`<p>Eine ${d.buchhaltung.firma.rechtsform === "ug" ? "UG" : "GmbH"} hat keine EÜR. <a href="${adresse("/buecher", { datei: d.pfad })}">Bücher öffnen</a>: Bilanz, Gewinn und Verlust, Konten und Belege.</p>`
     : html`<div data-fremd>${punkte(d.euerFehler)}</div>`)}
 ${abschnitt("Offen", offen.length === 0
     ? html`<p>In den Dateien ist nichts als offen erkennbar.</p>`
@@ -489,7 +520,7 @@ function euerliste(d: Betrieb, positionen: readonly EuerPosition[], summe: EuerP
   })}${summe && html`<li><div class="posten ergebnis"><span class="kz">${summe.kennzahl}</span><span>${summe.text}<span class="klein">Zeile ${summe.zeile}</span></span><span class="zahl">${geld(summe.betragCent, `euer.${summe.schluessel}`)}</span></div></li>`}</ul>`;
 }
 
-const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+export const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 
 /** Balken und Zahl in einer Zelle. Der Balken wiederholt nur die Zahl, deshalb ist er für Vorleseprogramme unsichtbar. */
 const balken = (cent: Cent, hoechstens: Cent, feld: string): Html => html`<td class="zahl mit-balken"><div>${geld(cent, feld)}<svg class="balken" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect height="4" width="${hoechstens > 0 ? Math.round((Math.max(cent, 0) / hoechstens) * 1000) / 10 : 0}"/></svg></div></td>`;
@@ -588,10 +619,11 @@ export function offenes(r: Rahmen, d: Betrieb): Html {
   const programm = programmhinweise(d);
   const datei = `${r.bestand.wurzel}/${d.pfad}`;
   const filter = (nur: string): string => adresse("/buchungen", { datei: d.pfad, nur });
-  const leer = d.fragen.length + zahlungen.length + kein.length + weg.length + d.ungebucht.length + programm.length + d.klaeren.length === 0;
+  const leer = d.fragen.length + d.schaetzungen.length + zahlungen.length + kein.length + weg.length + d.ungebucht.length + programm.length + d.klaeren.length === 0;
   return geruest(r, "Offen", d, "/offen", html`${titelblock("Offen", "Offene Fragen und fehlende Belege können die Zahlen noch ändern.")}
 ${klaerung(d, auftrag(`Klär mit mir die Angaben zur Umsatzsteuer in „${datei}“. Rate nicht, frag mich. Das Programm meldet: ${d.klaeren.map(ohneVorsatz).join(" ")}`))}
 ${leer && abschnitt("Alles da", html`<p>In den Dateien ist nichts als offen erkennbar.</p>`)}
+${schaetzungsblock(d.schaetzungen)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", html`<ul class="zeilen">${d.fragen.map((f) => { const dazu = passendZurFrage(d, f.text); return html`<li><p data-fremd>${f.text}</p>${dazu.length > 0 && html`<p class="leise">Vielleicht gemeint: ${dazu.map((b, i) => html`${i > 0 && ", "}<a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a>`)}</p>`}</li>`; })}</ul>
 <p class="leise">Aus <span data-fremd>${[...new Set(d.fragen.map((f) => f.quelle))].join(", ")}</span></p>${auftrag(`Geh mit mir die offenen Punkte in „${d.fragen[0]?.quelle ?? ""}“ einzeln durch und trag meine Antworten in „${datei}“ ein.`)}`, "fragen")}
 ${zahlungen.length > 0 && abschnitt("Rechnungen ohne Zahlung", html`<p>Schon bezahlt? Dann fehlt nur der Tag vom Kontoauszug in der Buchung.</p>
@@ -622,11 +654,13 @@ export function holding(r: Rahmen, d: Holding): Html {
   const a = d.abschluss;
   const { heute } = r.bestand;
   const wort = a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag";
-  return geruest(r, "Holding", d, null, html`${titelblock(`Jahresabschluss ${d.jahr}`, heute <= `${d.jahr}-12-31` ? "Vorläufig, das Jahr läuft noch." : null)}
+  return geruest(r, "Holding", d, "/datei", html`${titelblock(`Jahresabschluss ${d.jahr}`, heute <= `${d.jahr}-12-31` ? "Vorläufig, das Jahr läuft noch." : null)}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], heute, null))}
+${schaetzungsblock(d.schaetzungen)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
 ${abschnitt(wort, html`<p class="gross">${geld(a.jahresergebnisCent, "holding.jahresergebnisCent", alsText(Math.abs(a.jahresergebnisCent)))}</p>
 ${a.annahmen.length > 0 && html`<p>Gerechnet mit diesen Annahmen:</p><div data-fremd>${punkte(a.annahmen.map((x) => `${x.thema}: ${x.text}`))}</div>`}`)}
+${fuehrtBuecher(d) && abschnitt("Bis zum Beleg", html`<p><a href="${adresse("/buecher", { datei: d.pfad })}">Bücher öffnen</a>: von jeder Zahl zu Konto, Buchung und Beleg, auch mitten im Jahr.</p>`)}
 ${abschnitt("Steuern", html`<table><tbody>
 ${steuerzeile("Körperschaftsteuer", a.koerperschaftsteuer.koerperschaftsteuer, -a.koerperschaftsteuer.erstattungKoerperschaftsteuer, "holding.koerperschaftsteuer.koerperschaftsteuer", "holding.koerperschaftsteuer.-erstattungKoerperschaftsteuer")}
 ${steuerzeile("Solidaritätszuschlag", a.koerperschaftsteuer.solidaritaetszuschlag, -a.koerperschaftsteuer.erstattungSolidaritaetszuschlag, "holding.koerperschaftsteuer.solidaritaetszuschlag", "holding.koerperschaftsteuer.-erstattungSolidaritaetszuschlag")}
@@ -636,7 +670,7 @@ ${abschnitt("Bilanz", html`${postentabelle("Vermögen", a.bilanz.aktiva, "holdin
 ${postentabelle("Kapital und Schulden", a.bilanz.passiva, "holding.passiva", ["Summe", a.bilanz.summeCent, "holding.bilanz.summeCent"])}`)}
 ${abschnitt("Gewinn und Verlust", postentabelle("Gewinn- und Verlustrechnung", a.guv, "holding.guv", [wort, a.jahresergebnisCent, "holding.jahresergebnisCent"]))}
 ${a.hinweise.length > 0 && abschnitt("Hinweise", html`<div data-fremd>${punkte(a.hinweise)}</div>`)}
-${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe, Rechenweg der Steuern und die Belege hinter den Zahlen zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>`)}
+${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe, Rechenweg der Steuern und das Depot im Einzelnen zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>`)}
 ${nichtEnthalten(a.nichtUnterstuetzt)}`);
 }
 
@@ -659,6 +693,7 @@ export function anteilstausch(r: Rahmen, d: Tausch): Html {
   const bis = t.sperrfrist && `Sperrfrist bis ${tagAlsText(t.sperrfrist.ende)}${t.sperrfrist.stand === "vorbei" ? ", vorbei" : ""}`;
   return geruest(r, "Anteilstausch", d, null, html`${titelblock("Anteile in der Holding", [SPERRE[t.buchwert.ergebnis], bis].filter(Boolean).join(". "))}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], r.bestand.heute, null))}
+${schaetzungsblock(d.schaetzungen)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
 ${v && abschnitt(v.sicher ? v.weitere.length > 0 ? "Wenn die Nachweise wirklich fehlen" : "Wenn der Nachweis wirklich fehlt" : "Wenn der späte Nachweis nicht zählt", html`<div data-fremd>${punkte(v.folgen)}</div>${v.gewinn && v.steuerpflichtig && html`<p>Einbringungsgewinn II: ${vonBis(v.gewinn.von, v.gewinn.bis, "tausch.versaeumnis.gewinn.von", "tausch.versaeumnis.gewinn.bis")}, davon steuerpflichtig ${vonBis(v.steuerpflichtig.von, v.steuerpflichtig.bis, "tausch.versaeumnis.steuerpflichtig.von", "tausch.versaeumnis.steuerpflichtig.bis")}.</p>`}<h3>Das ist noch möglich</h3><div data-fremd>${punkte(v.nochMoeglich)}</div>`)}
 ${z && abschnitt("Sofort zu versteuern", html`<p>Die Gegenleistung ist um ${geld(z.uebersteigendCent, "tausch.zwischenwert.uebersteigendCent")} zu hoch. Die Holding setzt die Anteile deshalb mit ${geld(z.ansatzCent, "tausch.zwischenwert.ansatzCent")} an.</p>
@@ -678,6 +713,63 @@ ${t.schreiben && abschnitt("Brief an das Finanzamt", html`<p>Die Vorlage liefert
 ${nichtEnthalten(t.nichtUnterstuetzt)}`);
 }
 
+// ---------- Schenkung und Erbschaft ----------
+
+/** Wert des Anteils und was in den Jahren danach gilt. Dieselben Angaben wie im Befehl. */
+function firmenanteil(f: Firmenanteilergebnis, ganzWeg: boolean): Html {
+  const u = ganzWeg ? null : f.ueberwachung;
+  return html`${abschnitt("Anteil an der Firma", html`<p><span data-fremd>${f.gesellschaft}</span>: Wert ${geld(f.wertCent, "schenkung.firma.wertCent")}, davon steuerfrei ${geld(f.steuerfreiCent, "schenkung.firma.steuerfreiCent")}.</p>
+${f.grund && html`<p>Nicht begünstigt: <span data-fremd>${f.grund}</span></p>`}`)}
+${u && abschnitt(`Danach ${u.jahre} Jahre aufpassen`, html`<p>Bis ${datum(u.ende)}. Prüf jedes Jahr nach dem Jahresabschluss:</p>
+<ul class="punkte"><li>Anteil behalten, Stammkapital nicht zurückzahlen, keine wichtigen Teile des Betriebs verkaufen.</li>
+<li>Ausschüttungen: höchstens ${geld(u.ausschuettung.freiCent, "schenkung.firma.freiCent")} mehr als Gewinne und Einlagen, gezählt bis ${datum(u.ausschuettung.bis)}.${u.ausschuettung.zuVielCent !== null && html` Bisher darüber: ${geld(u.ausschuettung.zuVielCent, "schenkung.firma.zuVielCent")}.`}${u.ausschuettung.offenCent > 0 && html` Offen: Ob der nicht begünstigte Teil von ${geld(u.ausschuettung.offenCent, "schenkung.firma.offenCent")} zusätzlich ausgeschüttet werden darf. Sicher ist nur die Grenze davor.`}</li>
+<li>${u.lohnsumme ? html`Löhne: zusammen mindestens ${geld(u.lohnsumme.mindestensCent, "schenkung.firma.mindestensCent")} (${u.lohnsumme.prozent} % der Ausgangslohnsumme).${u.lohnsumme.bisherCent !== null && u.lohnsumme.fehltCent !== null && html` Bisher ${geld(u.lohnsumme.bisherCent, "schenkung.firma.bisherCent")}, es fehlen ${geld(u.lohnsumme.fehltCent, "schenkung.firma.fehltCent")}.`} Wird das verfehlt: Anzeige bis ${datum(u.lohnsumme.anzeigeBis)}.` : "Löhne: keine Mindestsumme nach deinen Angaben."}</li></ul>
+<table><thead><tr><th scope="col">Verkauf des ganzen Anteils</th><th scope="col" class="zahl">Vom Abschlag bleiben</th></tr></thead>
+<tbody>${u.zeitraeume.map((z) => html`<tr><th scope="row">${datum(z.von)} bis ${datum(z.bis)}</th><td class="zahl">${z.bleibt} von ${u.jahre} Teilen</td></tr>`)}</tbody></table>
+<p>Der Abzugsbetrag fällt bei einem Verkauf des ganzen Anteils immer weg. Lass einen Verkauf oder eine Auflösung in die Datei eintragen, dann rechnet das Programm die Nachsteuer.</p>`)}`;
+}
+
+/** Steuer, die nach einem Verstoß dazukommt. Dieselben Angaben wie im Befehl. */
+function nachsteuer(n: Nachsteuer): Html {
+  return html`${abschnitt("Voraussichtliche Nachsteuer", html`<p class="gross">${n.mindestensCent !== null && html`${geld(n.mindestensCent, "schenkung.nachsteuer.mindestensCent")} bis `}${geld(n.nachsteuerCent, "schenkung.nachsteuer.nachsteuerCent")}</p>
+<p>Die ganze Steuer nach dem Verstoß ist ${geld(n.neueSteuerCent, "schenkung.nachsteuer.neueSteuerCent")}.</p>
+<div data-fremd>${punkte(n.gruende)}</div>
+${n.offeneRechtsfragen.length > 0 && html`<h3>Warum zwei Beträge?</h3><p>Das ist rechtlich offen. Im Rechenweg steht die höhere Nachsteuer.</p><div data-fremd>${punkte(n.offeneRechtsfragen)}</div>`}
+<h3>Schriftlich beim Finanzamt anzeigen</h3><ul class="punkte">${n.anzeigen.map((a) => html`<li>bis ${datum(a.bis)}: <span data-fremd>${a.was}</span></li>`)}</ul>
+<h3>Zur Nachsteuer</h3><div data-fremd>${punkte(n.hinweise)}</div>`)}
+${abschnitt("Rechenweg der Nachsteuer", html`${n.rechnung.map((t, i) => html`<table><caption><span data-fremd>${t.titel}</span></caption><tbody>${t.schritte.map((z, j) => html`<tr><th scope="row"><span data-fremd>${z.text}</span></th><td class="zahl">${geld(z.betragCent, `schenkung.nachsteuer.rechnung.${i}.${j}`)}</td></tr>`)}</tbody></table>`)}`)}`;
+}
+
+export function schenkung(r: Rahmen, d: Schenkung): Html {
+  const s = d.ergebnis;
+  const a = s.ausfuellhilfe;
+  const wort = s.art === "schenkung" ? "Schenkung" : "Erbschaft";
+  const { heute } = r.bestand;
+  // Die Anzeige ist einmalig. Auch lange nach der Frist gehört sie offen auf diese Seite.
+  const { jetzt, frueher } = aufgaben([d], heute);
+  const [erste, ...danach] = [...jetzt, ...frueher];
+  return geruest(r, wort, d, null, html`${titelblock(html`<span data-fremd>${wort} von ${s.von} an ${s.an}</span>`, html`${s.am > r.bestand.heute ? "Geplant für den " : ""}${datum(s.am)}`)}
+${abschnitt("Nächster Schritt", html`${erste ? naechsterSchritt(erste, heute, null) : html`<p>Eine Anzeige beim Finanzamt ist nach deinen Angaben nicht nötig.</p>`}${danach.length > 0 && aufgabenliste(danach, heute, null)}<p>${s.nachsteuer && `${wort}: `}${s.anzeige.grund}</p>`)}
+${schaetzungsblock(d.schaetzungen)}
+${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
+${s.nachsteuer && nachsteuer(s.nachsteuer)}
+${abschnitt(`Voraussichtliche Steuer${s.nachsteuer ? " vor dem Verstoß" : ""}`, html`<p class="gross">${geld(s.steuerCent, "schenkung.steuerCent")}</p>
+<p>Steuerklasse ${"I".repeat(s.steuerklasse)}, persönlicher Freibetrag ${geld(s.freibetragCent, "schenkung.freibetragCent")} (${s.verhaeltnis}).</p>`)}
+${abschnitt("Rechenweg", html`${s.rechnung.map((t, i) => html`<table><caption><span data-fremd>${t.titel}</span></caption><tbody>${t.schritte.map((z, j) => html`<tr><th scope="row"><span data-fremd>${z.text}</span></th><td class="zahl">${geld(z.betragCent, `schenkung.rechnung.${i}.${j}`)}</td></tr>`)}</tbody></table>`)}`)}
+${s.firmenanteil && firmenanteil(s.firmenanteil, s.nachsteuer?.ganzWeg ?? false)}
+${s.termine.length > 0 && abschnitt("Diese Tage merken", html`<ul class="punkte">${s.termine.map((t) => html`<li>${datum(t.am)}: <span data-fremd>${t.was}</span></li>`)}</ul>`)}
+${s.art === "schenkung" && abschnitt("Weitere Schenkungen", html`<p>Freibetrag für weitere Schenkungen derselben Person: noch ${geld(s.freibetragRestCent, "schenkung.freibetragRestCent")}.</p>
+<ul class="punkte">${s.zaehltNichtMehr.map((z, i) => html`<li>${geld(z.wertCent, `schenkung.zaehlt.${i}`)} vom ${datum(z.am)} zählen ab ${datum(z.ab)} nicht mehr mit.</li>`)}</ul>`)}
+${a && abschnitt("Zeilen in der Steuererklärung", html`<p>Nur nötig, wenn das Finanzamt sie verlangt. Ein Klick auf einen Wert markiert ihn.</p>
+${[...new Set(a.eintraege.map((e) => e.vordruck))].map((v) => html`<table class="eintippen"><caption>${v}</caption><thead><tr><th scope="col">Zeile</th><th scope="col">Wofür</th><th scope="col" class="zahl">Eintragen</th></tr></thead><tbody>${a.eintraege.map((e, i) => e.vordruck === v && html`<tr><th scope="row" class="ganz">${e.zeile ?? "offen"}</th>
+<td><span data-fremd>${e.was}</span>${e.eintrag && html`<span class="klein"><span data-fremd>${e.eintrag}</span></span>`}</td>
+<td class="zahl">${e.wertCent === null ? e.angabe : kopierwert(e.wertCent, `schenkung.zeile.${i}`, String(e.wertCent / 100), e.was)}</td></tr>`)}</tbody></table>`)}
+<h3>Anlagen dazu</h3>${a.anlagen.length > 0 ? punkte(a.anlagen) : html`<p>Keine.</p>`}<h3>Zum Ausfüllen</h3><div data-fremd>${punkte(a.hinweise)}</div>`)}
+${abschnitt("Hinweise", html`<div data-fremd>${punkte(s.hinweise)}</div>`)}
+${s.brief && abschnitt("Brief an das Finanzamt", html`<p>Die Vorlage liefert der Befehl <code>pnpm steuern schenkung</code> mit <code>--schreiben</code>.</p>`)}
+${nichtEnthalten(s.nichtUnterstuetzt)}`);
+}
+
 // ---------- Grenzen und Fehler ----------
 
 export function grenzen(r: Rahmen): Html {
@@ -687,9 +779,10 @@ ${abschnitt("Sie zeigt nur an", punkte([
     "An das Finanzamt senden: Das machst du in „Mein ELSTER“.",
     "Erkennen, ob eine Meldung abgeschickt ist: Sichtbar ist nur eine gebuchte Zahlung.",
     "Belege auswerten: Sie zeigt Text, Bilder und PDFs, vergleicht sie aber nicht mit der Buchung. PDFs mit Skripten oder Formularen zum Senden zeigt sie nicht.",
-    "Den Kontoauszug abgleichen.",
+    "Den Kontoauszug Zeile für Zeile abgleichen. Bei GmbH und UG vergleicht sie nur den Kontostand, den die Datei nennt.",
+    "Bücher festschreiben oder Änderungen protokollieren: Die Dateien lassen sich jederzeit ändern.",
   ]))}
-${abschnitt("Fristen", html`<p>Diese Fristen zeigt die App nicht:</p>${punkte(FEHLENDE_FRISTEN)}<p>Sie prüft nicht, welche Steuererklärungen du brauchst. Feiertage, die nur in einzelnen Bundesländern gelten, berücksichtigt sie nicht.</p>`, "fristen")}
+${abschnitt("Fristen", html`<p>Ohne Akten zeigt die App diese Fristen nicht:</p>${punkte(FEHLENDE_FRISTEN)}<p>Mit einer Akte je Person und Firma stehen sie unter <a href="${adresse("/fristen")}">Alle Fristen</a>.</p><p>Sie prüft nicht, welche Steuererklärungen du brauchst. Feiertage, die nur in einzelnen Bundesländern gelten, berücksichtigt sie nicht. Unter „Alle Fristen“ weist sie auf sie hin.</p>`, "fristen")}
 ${umfang().map((u) => abschnitt(`Nicht unterstützt: ${u.titel}`, html`<div data-fremd>${punkte(u.nichtUnterstuetzt)}
 ${u.ausschluesse.length > 0 && html`<p>Danach fragt das Programm. Trifft etwas davon zu, bricht es ab:</p>${punkte(u.ausschluesse)}`}</div>`))}
 ${abschnitt("Gar nicht enthalten", punkte(NIE_ENTHALTEN))}
@@ -697,6 +790,6 @@ ${abschnitt("Deine Daten", html`<p>Die App läuft nur auf diesem Rechner und ruf
 }
 
 export function meldung(r: Rahmen | null, titel: string, text: string): Html {
-  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], wurzel: "", andere: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
+  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], abschlussdateien: [], sucheBeleg: () => ({ stand: "fehlt", pfade: [] }), wurzel: "", akten: [], andere: [], unlesbar: [], ohneFormat: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], versteckt: [], links: 0, vollstaendig: true, gesperrt: [] } } };
   return geruest(r ?? leer, titel, null, null, titelblock(titel, text));
 }

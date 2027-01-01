@@ -15,7 +15,11 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanl
 
 ## Aktien privat oder in der Holding 2027
 
-- [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
+- [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, dazu Fonds und Bitcoin, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
+
+## Vermietete Immobilie privat oder in der GmbH 2027
+
+- [Vermietete Immobilie privat oder in der GmbH: Welche Steuern fallen 2027 an?](immobilie-privat-oder-gmbh-2027.md): Miete, Verkauf, Gewerbesteuer und Grunderwerbsteuer einer vermieteten Wohnung, privat und in einer GmbH oder Holding, Stand 2027.
 
 ## Altersvorsorgedepot 2027
 
@@ -44,6 +48,10 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanl
 ## Krypto im Privatvermögen 2026
 
 - [Wann sind Gewinne mit Krypto 2026 steuerfrei?](krypto-haltefrist-freigrenze-2026.md): Haltefrist, Freigrenzen für Verkäufe und Staking und was als Verkauf zählt, für Kryptowerte im Privatvermögen 2026.
+
+## Selbständigkeit beenden oder in eine GmbH wechseln 2026
+
+- [Vom Einzelunternehmen in die GmbH: Was passiert steuerlich 2026?](einzelunternehmen-in-gmbh-umwandeln-2026.md): Zwei Wege vom Einzelunternehmen in eine GmbH oder UG, wann stille Reserven versteuert werden und was sieben Jahre lang gilt.
 
 ## Umsatzsteuer 2025
 

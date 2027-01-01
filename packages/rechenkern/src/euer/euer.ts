@@ -9,7 +9,7 @@ import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/gel
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { inKurzerZeit, jahrDerUmsatzsteuer, jahrDerZahlung } from "./abfluss.ts";
 import type { Anteil } from "../umsatzsteuer/voranmeldung.ts";
-import { type AfaJahr, digitaleAfa, lineareAfa } from "./afa.ts";
+import { type AfaJahr, afaregel, anlageAfa, erinnerungswertHinweis } from "./afa.ts";
 
 export interface EuerPosition {
   schluessel: string;
@@ -104,16 +104,36 @@ export const NICHT_UNTERSTUETZT: readonly string[] = [
   "Betriebsausgabenpauschalen, steuerfreie Nebentätigkeiten (Übungsleiter, Ehrenamt)",
   "Übrige Schuldzinsen über 2.050 € (Anlage SZ)",
   "Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden",
-  "Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe",
+  "Kosten und Geräte, die nur einzelnen Beteiligten einer GbR gehören. Eigene Kosten rechnet der Befehl „feststellung“",
+  "KG, OHG und andere Personengesellschaften außer der GbR, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Verkauf des ganzen Betriebs. Für das Aufgeben gibt es den Befehl „aufgabe“, aber nicht für eine GbR",
 ];
+
+/** Was in einer GbR nur einzelne betrifft, darf den gemeinsamen Gewinn nicht ändern. */
+function pruefeGbr(buchungen: Buchhaltung["buchungen"]): void {
+  const dort = "Das betrifft nur eine Person und gehört nicht in die Buchungsdatei der GbR.";
+  const fehler = buchungen.flatMap((b) => {
+    if (b.art === "homeoffice" || b.art === "kilometer") return [`Buchung „${b.id}“: ${dort} Trag es in der Feststellungsdatei bei der Person ein, unter „${b.art === "homeoffice" ? "homeofficeTage" : "kilometer"}“.`];
+    if ((b.art === "ausgabe" || b.art === "anlage") && b.gemischteNutzung) return [`Buchung „${b.id}“: ${dort} Private Nutzung durch Beteiligte einer GbR wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`];
+    if (b.art === "anlage" && (b.abgang?.art === "entnahme" || (b.abgang?.art === "verlust" && b.abgang.beiPrivaterNutzung))) return [`Buchung „${b.id}“: Dass Beteiligte ein Gerät der GbR privat übernehmen oder nutzen, wird nicht unterstützt. Der Gewinn daraus kann einer Person allein gehören. Bitte an eine Steuerberatung wenden.`];
+    return [];
+  });
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+}
 
 /** Kategorien, bei denen Zahlungen um den Jahreswechsel oft unter die 10-Tage-Regel fallen. */
 const OFT_WIEDERKEHREND = new Set(["miete", "telekommunikation", "beitraege", "mieteBeweglich", "schuldzinsenAnlage", "schuldzinsenUebrige", "personal"]);
+
+/** Zeilen, die zur Summe der Einnahmen zählen */
+export const EUER_EINNAHMEN: ReadonlySet<string> = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "anlagenabgang", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
+/** Zeilen, die den Gewinn nicht ändern */
+export const EUER_NACHRICHTLICH: ReadonlySet<string> = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
 
 export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
     throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Dafür gibt es den Befehl „gmbh“, für kleine Holdings den Befehl „holding“.");
   }
+  const gbr = firma.rechtsform === "gbr";
+  if (gbr) pruefeGbr(buchungen);
   const wissen = ladeWissen("euer", jahr);
   const fehlt = fehlenderKaufstatus({ jahr, firma, buchungen });
   if (fehlt.length > 0) throw new SteuernFehler(fehlt);
@@ -230,6 +250,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     }
   };
 
+  const erinnerungswerte: string[] = [];
   for (const b of buchungen) {
     switch (b.art) {
       case "einnahme": {
@@ -286,17 +307,19 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
           break;
         }
         const abgang = b.abgang?.datum ?? null;
-        const linear = (bis: Tag | null): AfaJahr => lineareAfa(wert, b.leistungsdatum, b.nutzungsdauerJahre ?? 0, jahr, b.buchwertVorjahr, b.id, bis);
-        const afa = b.abschreibung === "digital-1-jahr" ? digitaleAfa(wert, b.leistungsdatum, jahr) : linear(abgang);
+        const erinnerungswert = wissen.wert("erinnerungswert");
+        const regel = afaregel(b, erinnerungswert);
+        const afa = anlageAfa(b, wert, jahr, erinnerungswert, abgang);
         teile(b, afa.afaCent);
         ausAbgang(b, afa.afaCent, imBetrieb(b) ? afa.abgangCent : 0);
-        if (abgang !== null && jahrVon(abgang) === jahr && b.abschreibung === "linear") {
+        if (abgang !== null && jahrVon(abgang) === jahr && regel === "linear") {
           const imErstenMonat = abgang.slice(0, 7) === b.leistungsdatum.slice(0, 7) || abgang.slice(5, 7) === "01";
-          offeneFragen(b, abgang, afa, imErstenMonat ? 0 : linear(monatsende(abgang, -1)).afaCent);
+          offeneFragen(b, abgang, afa, imErstenMonat ? 0 : anlageAfa(b, wert, jahr, erinnerungswert, monatsende(abgang, -1)).afaCent);
         }
         if (b.gemischteNutzung?.einkommensteuer === "privat") break;
         anlageverzeichnis.push({ id: b.id, text: b.text, gruppe: b.gruppe, anschaffung: b.leistungsdatum, anschaffungskostenCent: wert, ...afa });
         if (jahrVon(b.leistungsdatum) < jahr) buche(`${b.gruppe}Anschaffungskosten`, wert, b.id);
+        if (regel === "erinnerungswert" && afa.buchwertEndeCent > 0) erinnerungswerte.push(`„${b.id}“`);
         buche(`${b.gruppe}BuchwertAnfang`, afa.buchwertAnfangCent, b.id);
         buche(`${b.gruppe}Zugaenge`, afa.zugangCent, b.id);
         buche(`${b.gruppe}Afa`, afa.afaCent, b.id);
@@ -334,6 +357,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     }
   }
 
+  if (erinnerungswerte.length > 0) hinweise.push(erinnerungswertHinweis(erinnerungswerte));
   const homeoffice = konten.get("homeoffice");
   if (homeoffice && homeoffice.betrag > wissen.wert("homeofficeMax")) {
     homeoffice.betrag = wissen.wert("homeofficeMax");
@@ -349,26 +373,25 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     const anteile = [...ids].map(([id, cent]) => ({ id, betragCent: cent }));
     return { schluessel, formular: z.formular ?? "", kennzahl: z.kennzahl, zeile: z.zeile, text: z.text, betragCent, eingabe: alsEingabe(betragCent), buchungen: [...ids.keys()], anteile, summeAnteileCent: summe([...ids.values()]) };
   };
-  const einnahmenSchluessel = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "anlagenabgang", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
-  const nachrichtlichSchluessel = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
   const alle = [...konten].map(([s, k]) => position(s, k.betrag, k.ids)).sort((a, b) => a.zeile - b.zeile);
   const aveuer = alle.filter((p) => p.formular === "Anlage AVEÜR");
   const euer = alle.filter((p) => p.formular !== "Anlage AVEÜR");
-  const einnahmen = euer.filter((p) => einnahmenSchluessel.has(p.schluessel));
-  const nachrichtlich = euer.filter((p) => nachrichtlichSchluessel.has(p.schluessel));
-  const ausgaben = euer.filter((p) => !einnahmenSchluessel.has(p.schluessel) && !nachrichtlichSchluessel.has(p.schluessel));
+  const einnahmen = euer.filter((p) => EUER_EINNAHMEN.has(p.schluessel));
+  const nachrichtlich = euer.filter((p) => EUER_NACHRICHTLICH.has(p.schluessel));
+  const ausgaben = euer.filter((p) => !EUER_EINNAHMEN.has(p.schluessel) && !EUER_NACHRICHTLICH.has(p.schluessel));
 
   const summeE = summe(einnahmen.map((p) => p.betragCent));
   const summeA = summe(ausgaben.map((p) => p.betragCent));
   const gewinnCent = summeE - summeA;
 
-  if (firma.ende && jahrVon(firma.ende) === jahr) hinweise.push(`Die Tätigkeit endet am ${tagAlsText(firma.ende)}. Gewinn oder Verlust aus der Aufgabe oder dem Verkauf des Betriebs rechnet das Programm nicht, auch nicht für Geräte, die du behältst.`);
+  if (firma.ende && jahrVon(firma.ende) === jahr) hinweise.push(`Die Tätigkeit endet am ${tagAlsText(firma.ende)}. Gewinn oder Verlust aus der Aufgabe oder dem Verkauf des Betriebs steht hier nicht, auch nicht für Geräte, die du behältst.${gbr ? " Bei einer GbR rechnet das Programm ihn nicht." : " Für das Einstellen gibt es den Befehl „aufgabe“."}`);
   if (offen.length > 0) hinweise.push(`Noch nicht bezahlt und deshalb nicht enthalten: ${[...new Set(offen)].join(", ")}.`);
   if (gwgVerzeichnis.length > 0) hinweise.push(`GWG über ${alsText(wissen.wert("gwgVerzeichnisAb"))} netto gehören in ein Verzeichnis. Die Liste steht im Ergebnis, bitte aufbewahren.`);
   if (stand("nichtAbziehbar") !== 0) hinweise.push("Die Zeile für nicht abziehbare Ausgaben (z. B. Gewerbesteuer) wird ausgefüllt, mindert den Gewinn aber nicht.");
   if (privateKosten !== 0) hinweise.push(`Der private Teil der gemischten laufenden Kosten beträgt ${alsText(privateKosten)} und ist nicht abgezogen. Was davon vom Geschäftskonto bezahlt wurde, gehört als „privatentnahme“ in die Datei, falls es dort noch fehlt.`);
   if (gemischteGeraete.length > 0) hinweise.push("Begründe den betrieblichen Anteil gemischt genutzter Geräte und hebe das auf, z. B. eine Aufzeichnung über typische Wochen.");
-  if (stand("entnahmen") === 0 && stand("einlagen") === 0) hinweise.push("Es sind keine Entnahmen und Einlagen gebucht. Einzelunternehmen müssen sie in der Anlage EÜR angeben.");
+  if (stand("entnahmen") === 0 && stand("einlagen") === 0) hinweise.push(`Es sind keine Entnahmen und Einlagen gebucht. ${gbr ? "Auch eine GbR muss" : "Einzelunternehmen müssen"} sie in der Anlage EÜR angeben.`);
+  if (gbr) hinweise.push("Der Gewinn gehört den Beteiligten. Wie viel jedem zusteht und was in die Feststellungserklärung kommt, rechnet der Befehl „feststellung“.");
 
   return {
     art: "euer",
@@ -380,7 +403,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     summeEinnahmen: position("summeEinnahmen", summeE, new Map()),
     summeAusgaben: position("summeAusgaben", summeA, new Map()),
     gewinnCent,
-    ergebnis: ["korrigierterGewinn", "gewinnVorZinsen", "gewinn"].map((s) => position(s, gewinnCent, new Map())),
+    ergebnis: ["korrigierterGewinn", "gewinnVorZinsen", "gewinn", ...(gbr ? ["gewinnGesellschaft"] : [])].map((s) => position(s, gewinnCent, new Map())),
     anlageverzeichnis,
     abgaenge,
     aveuer,

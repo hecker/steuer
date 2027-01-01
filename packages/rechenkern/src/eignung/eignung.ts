@@ -1,5 +1,6 @@
 /** Ordnet jedes Thema einer von drei Stufen zu. Grundlage sind nur die Antworten und `umfang`. */
-import { type Tag, keinWerktag, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
+import type { Tag } from "../gemeinsam/datum.ts";
+import { jahresabgabefrist } from "../gemeinsam/erklaerungsfrist.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Quelle, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import type { Umfang } from "../umfang.ts";
@@ -57,16 +58,14 @@ export interface Eignung {
   nichtUnterstuetzt: readonly string[];
 }
 
-const abgabetag = (jahr: number, monate: number, heute: Tag): Abgabetag => {
-  const ende = monatsende(tag(jahr, 12, 31), monate);
-  const bis = naechsterWerktag(ende);
-  return { bis, verschobenWegen: keinWerktag(ende), vorbei: heute > bis };
+const abgabetag = (jahr: number, mitBeratung: boolean, heute: Tag): Abgabetag => {
+  const { bis, verschobenWegen } = jahresabgabefrist(jahr, mitBeratung);
+  return { bis, verschobenWegen, vorbei: heute > bis };
 };
 
 /** § 149 Abs. 2 und 3 AO, mit § 108 Abs. 3 AO */
 export function erklaerungsfrist(jahr: number, heute: Tag): Erklaerungsfrist {
-  const w = ladeWissen("fristen", jahr);
-  return { ohneBeratung: abgabetag(jahr, w.wert("steuererklaerung"), heute), mitBeratung: abgabetag(jahr, w.wert("steuererklaerungMitBeratung"), heute) };
+  return { ohneBeratung: abgabetag(jahr, false, heute), mitBeratung: abgabetag(jahr, true, heute) };
 }
 
 function ohneFrist(thema: string, jahr: number, punkte: ReadonlySet<Fristpunkt>): string | null {

@@ -149,6 +149,27 @@ test("Anlage verkauft oder verschrottet: Abschreibung bis zum Abgang, dann Gewin
   assert.deepEqual([salden(weg)["6100"], salden(weg)["6420"]], [30000, 210000]);
 });
 
+test("Erinnerungswert von 1 €: bleibt in der Bilanz, beim Abgang Verlust oder weniger Gewinn", () => {
+  const alt = (rest: object = {}) => anlage("2018-01-09", { netto: "3600,00", steuer: "684,00", abschreibung: "linear", nutzungsdauerJahre: 6, buchwertVorjahr: "1,00", ...rest });
+  const vorher = { salden: { ...SALDEN, "1020": "1,00", "2020": "5001,00" } };
+  const bleibt = rechne([alt()], angaben("30000,00", {}, vorher));
+  assert.deepEqual([salden(bleibt)["1020"], salden(bleibt)["6100"], bleibt.jahresergebnisCent], [100, undefined, 0]);
+  assert.match(bleibt.hinweise.join(), /Erinnerungswert/);
+  const weg = rechne([alt({ abgang: { art: "verschrottung", datum: "2026-06-30" } })], angaben("30000,00", {}, vorher));
+  assert.deepEqual([salden(weg)["1020"], salden(weg)["6420"], weg.jahresergebnisCent], [undefined, 100, -100]);
+  // 50,00 Erlös − 1,00 = 49,00 Gewinn
+  const verkauf = rechne([alt({ abgang: { art: "verkauf", datum: "2026-06-30", steuerfall: "regel-19", netto: "50,00", steuer: "9,50", rechnungsdatum: "2026-06-30", zahlungsdatum: "2026-07-02" } })], angaben("30059,50", {}, vorher));
+  assert.deepEqual([salden(verkauf)["4110"], salden(verkauf)["1020"]], [-4900, undefined]);
+  // Alter Computer, steuerlich in einem Jahr abgeschrieben
+  const pc = rechne([anlage("2023-01-09", { netto: "1500,00", steuer: "285,00", abschreibung: "digital-1-jahr", buchwertVorjahr: "1,00" })], angaben("30000,00", {}, vorher));
+  assert.equal(salden(pc)["1020"], 100);
+  bricht(/abgelaufen/, [alt({ buchwertVorjahr: "1,01" })], angaben("30000,00", {}, vorher));
+  bricht(/Mehr als 1,00 €/, [anlage("2023-01-09", { netto: "1500,00", steuer: "285,00", abschreibung: "digital-1-jahr", buchwertVorjahr: "1,01" })], angaben("30000,00", {}, vorher));
+  // 2027 gilt dasselbe
+  const spaeter = rechne([alt()], angaben("30000,00", { jahr: 2027 }, vorher), {}, 2027);
+  assert.equal(salden(spaeter)["1020"], 100);
+});
+
 test("Kleinunternehmer: Steuer nach § 13b ist Kosten und Schuld", () => {
   const a = rechne([ausgabe("13b-eu-19", "2026-03-03", { kategorie: "edv", netto: "100,00", steuer: "0,00" })], angaben("29900,00"), { umsatzsteuer: "kleinunternehmer", gesamtumsatzVorjahr: "10000,00" });
   assert.deepEqual([salden(a)["6360"], salden(a)["2410"]], [11900, -1900]);

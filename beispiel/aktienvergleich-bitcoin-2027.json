@@ -1,0 +1,28 @@
+{
+  "format": "steuern-aktienvergleich/1",
+  "name": "Lina Probe (erfunden)",
+  "startjahr": 2027,
+  "jahre": 3,
+  "anlage": {
+    "art": "bitcoin",
+    "steuersatz": "42"
+  },
+  "anlagebetrag": "50000,00",
+  "kursentwicklung": "10",
+  "holding": {
+    "hebesatz": 410,
+    "laufendeKosten": "1500,00",
+    "gruendungskosten": "1500,00"
+  },
+  "freierPauschbetrag": "1000,00",
+  "ausschluss": {
+    "andereKryptovorgaenge": false,
+    "finanzunternehmen": false,
+    "andereEinkuenfteHolding": false,
+    "geldAusEigenerGmbh": false,
+    "kredit": false,
+    "kirchensteuer": false,
+    "andereVerluste": false,
+    "wegzug": false
+  }
+}

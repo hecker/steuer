@@ -1,0 +1,24 @@
+{
+  "format": "steuern-lohn/1",
+  "arbeitgeber": "Fahrradwerkstatt Kettenglück, Inh. Rosa Speichert (erfunden)",
+  "rechtsform": "einzelunternehmen",
+  "beginn": "2027-03-01",
+  "bereitsArbeitgeber": false,
+  "sofortmeldung": false,
+  "beschaeftigung": {
+    "art": "minijob",
+    "monatslohn": "540,00",
+    "wochenstunden": "8,00",
+    "gesetzlichKrankenversichert": true
+  },
+  "ausschluss": {
+    "ausland": false,
+    "besonderePerson": false,
+    "angehoerige": false,
+    "kurzfristig": false,
+    "privathaushalt": false,
+    "leiharbeit": false,
+    "weitereMinijobs": false,
+    "mehrAlsFestesGehalt": false
+  }
+}

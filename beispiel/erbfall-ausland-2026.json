@@ -1,0 +1,45 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "erbfall",
+  "von": "Konrad Wacholder (erfunden)",
+  "an": "Hedwig Wacholder (erfunden)",
+  "am": "2026-02-10",
+  "bekanntSeit": "2026-02-10",
+  "verhaeltnis": "ehepartner",
+  "urkunde": "testament-eroeffnet",
+  "auslandsvermoegen": true,
+  "positionen": [{ "was": "Konten und Depot", "betrag": "700000,00" }],
+  "ausland": {
+    "geberWohnte": "deutschland",
+    "empfaengerInDeutschland": true,
+    "weitererWohnsitz": false,
+    "vermoegen": [
+      { "was": "Ferienhaus bei Valencia", "staat": "ES", "art": "immobilie", "wert": "240000,00", "schulden": [{ "was": "Kredit für den Kauf", "betrag": "40000,00" }], "vermietet": "nein", "familienheim": false }
+    ],
+    "steuern": [
+      { "staat": "ES", "betrag": "9000,00", "entstandenAm": "2026-02-10", "erbschaftsteuer": true, "endgueltig": true, "nurDafuer": true }
+    ]
+  },
+  "abzuege": [],
+  "erbfallkosten": { "nachgewiesen": "9800,00", "pauschale": "15000,00" },
+  "versorgungsbezuege": true,
+  "versorgung": {
+    "geburtstag": "1957-06-15",
+    "geschlecht": "frau",
+    "renten": [{ "was": "Große Witwenrente", "monatlich": "850,00", "zusatzImJahr": "0,00", "dauer": "lebenslang" }],
+    "einmalig": [{ "was": "Sterbevierteljahr", "betrag": "4600,00" }],
+    "steuerpflichtig": false,
+    "aenderungSicher": false
+  },
+  "fruehere": [],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}

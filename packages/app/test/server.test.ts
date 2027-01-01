@@ -88,7 +88,7 @@ test("Strenge Kopfzeilen, kein Skript, nichts Fremdes auf allen Seiten", async (
     assert.doesNotMatch(text, /<script|<iframe|<img|<object|<style| style=| on[a-z]+=/i, pfad);
     for (const [, ziel = ""] of text.matchAll(/(?:href|src)="([^"]*)"/g)) assert.match(ziel, /^(#|\.\/)/, pfad);
     for (const [form] of text.matchAll(/<form[^>]*>/g)) assert.equal(form, '<form class="filter" action="./buchungen" method="get" role="search">', pfad);
-    assert.doesNotMatch(text, /undefined|NaN|\[object|\bnull\b/, pfad);
+    assert.doesNotMatch(text.replace(/(nie unter|höchstens bis) null/g, ""), /undefined|NaN|\[object|\bnull\b/, pfad);
   }
   assert.doesNotMatch(readFileSync(join(wurzel, "packages/app/src/stil.css"), "utf8"), /url\(|@import/);
 });
@@ -181,7 +181,7 @@ test("Der Gewinn nennt sichtbar, was nicht unterstützt ist", async (t) => {
 });
 
 test("Jede Seite nennt Version und Commit, eine fehlerhafte Version warnt oben", async (t) => {
-  const fehlerhaft = { version: "9.8.7", gemeldet: "2027-02-01", fehler: "Erfundener Fehler.", wasTun: "Bitte 9.8.8 verwenden." };
+  const fehlerhaft = { version: "9.8.7", gemeldet: "2027-02-01", kurz: "Erfunden.", fehler: "Erfundener Fehler.", wasTun: "Bitte 9.8.8 verwenden." };
   for (const [pfad, text] of await alleSeiten(await starte(t, BEISPIEL))) {
     assert.ok(text.includes(`<p>${standText(STAND)}</p>\n</footer>`), pfad);
     assert.doesNotMatch(text, /Achtung/, pfad);

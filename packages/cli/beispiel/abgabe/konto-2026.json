@@ -1,0 +1,8 @@
+{
+  "format": "kontoangaben/1",
+  "bestaetigt": [
+    {"umsaetze": ["2026-02-12_952,00_06nc9to"], "buchungen": ["e01"]},
+    {"umsaetze": ["2026-03-05_-71,40_1l6jxo3"], "buchungen": ["a01"]},
+    {"umsaetze": ["2026-03-20_-300,00_1cz0g2g"], "erklaerung": "privat", "notiz": "Geld für den Alltag"}
+  ]
+}

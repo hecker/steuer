@@ -39,6 +39,45 @@ test("Aktienvergleich: Text und JSON nennen dieselben Werte und keine Empfehlung
   assert.deepEqual([a.privat.nachVerkaufCent, a.holding.privatAusgeschuettetCent], [34_228_148, 31_096_432]);
 });
 
+test("Immobilienvergleich: Text und JSON nennen dieselben Werte, alle Wege nebeneinander und keine Empfehlung", () => {
+  const { status, stdout } = cli("immobilienvergleich", beispiel("immobilienvergleich-2027.json"));
+  assert.equal(status, 0);
+  const v = JSON.parse(cli("immobilienvergleich", beispiel("immobilienvergleich-2027.json"), "--json").stdout);
+  assert.equal(v.verlauf.length, 12);
+  assert.match(stdout, /keine Empfehlung und keine Prognose/);
+  assert.doesNotMatch(stdout, /bringt .* mehr/);
+  assert.match(stdout, /Am Ende privat auf dem Konto +239\.631,86 € +187\.367,96 € +200\.119,76 €/);
+  assert.deepEqual([v.privat.amEndePrivatCent, v.holding.amEndePrivatCent, v.eigeneGmbh.amEndePrivatCent], [23_963_186, 18_736_796, 20_011_976]);
+  // Auf Antrag: Holding 76.969,65 × 60 % × 42 % = 19.396,35, GmbH 75.798,82 × 60 % × 42 % = 19.101,30
+  assert.match(stdout, /Auf Antrag, 60 % mit deinem Steuersatz: Steuer +19\.396,35 € +19\.101,30 €/);
+  assert.deepEqual([v.holding.teileinkuenfte.amEndePrivatCent, v.eigeneGmbh.teileinkuenfte.amEndePrivatCent], [18_827_235, 20_101_040]);
+  assert.ok(v.quellen.some((q: { url: string }) => q.url.endsWith("/estg/__32d.html")));
+  assert.match(stdout, /egal über wie viele Jahre/);
+  assert.doesNotMatch(stdout, /fällt dafür allein keine an/);
+  assert.match(stdout, /Verkaufsvertrag ab dem 18\.11\.2036/);
+  assert.match(stdout, /Geplante Gesetze:/);
+});
+
+test("Vergleich mit ETF, ausländischen Aktien und Bitcoin: Entwurf und dritter Weg stehen getrennt", () => {
+  const text = (name: string): string => {
+    const { status, stdout } = cli("aktienvergleich", beispiel(`aktienvergleich-${name}-2027.json`));
+    assert.equal(status, 0);
+    assert.match(stdout, /keine Empfehlung/);
+    return stdout;
+  };
+  const etf = text("etf");
+  assert.match(etf, /^Aktienfonds privat oder in der Holding/m);
+  assert.match(etf, /Vorabpauschale, versteuert im genannten Jahr/);
+  assert.doesNotMatch(etf, /Entwurf|Quellensteuer, einbehalten/);
+  const bitcoin = text("bitcoin");
+  assert.match(bitcoin, /Am Ende privat auf dem Konto +70\.015,00 €/);
+  assert.match(bitcoin, /Nur falls der Entwurf zu Kryptowerten Gesetz wird: .*Das ist geplant und gilt noch nicht/);
+  const ausland = text("ausland");
+  assert.match(ausland, /Steuer auf die Ausschüttung am Anfang +26\.111,25 € +26\.111,25 €/);
+  assert.match(ausland, /Bleibt das Geld in der Holding, liegen dort am Ende 174\.905,30 €\. Zuerst ausgeschüttet und wieder eingelegt wären es 127\.764,97 €/);
+  assert.match(ausland, /Ausländische Quellensteuer, einbehalten und davon angerechnet/);
+});
+
 test("Altersvorsorgedepot: Text und JSON nennen dieselben Werte und kein Versprechen", () => {
   const { status, stdout } = cli("altersvorsorgedepot", beispiel("altersvorsorgedepot-2027.json"));
   assert.equal(status, 0);

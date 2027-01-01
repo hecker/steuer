@@ -9,9 +9,12 @@ Die Datei enthält alles Private: Personen, Kinder, Vorsorge, Spenden, Krankheit
 | eigener Betrieb | [Buchungsdatei](buchungsdatei.md) | `name` der Firma |
 | Gewerbesteuer, nur mit `ausDatei` | [Gewerbesteuerdatei](gewerbesteuerdatei.md) | `betrieb`, gleich wie der Name der Firma |
 | Lohn | [Datei für die Anlage N](anlage-n-datei.md), je Person eine | `name` der Person |
-| Vermietung | [Vermietungsdatei](vermietungsdatei.md), je Wohnung eine | `objekt` |
+| Vermietung | [Vermietungsdatei](vermietungsdatei.md), je Wohnung eine oder eine für alle | `objekt`, bei mehreren auch die Namen der Personen |
+| Anteil an einer GbR oder gemeinsamen Vermietung | [Feststellungsdatei](feststellungsdatei.md) und dazu die Buchungs- oder Vermietungsdatei der Gemeinschaft | `name` der Gemeinschaft und `name` der Person |
+| Miete oder freiberufliche Arbeit im Ausland | [Auslandsdatei](auslandsdatei.md), eine für alle, dazu die Vermietungsdatei oder Buchungsdatei | `person`, `objekt` und `staat` |
 | Kapitalerträge | [Datei für die Anlage KAP](anlage-kap-datei.md) | `name` der Person |
 | Krypto | [Kryptodatei](kryptodatei.md) | `name` der Person |
+| Privater Verkauf von Haus, Wohnung oder Grundstück | [Immobilienverkaufsdatei](immobilienverkaufsdatei.md), je Person eine | `name` der Person |
 
 ```sh
 pnpm steuern est <einkommensteuerdatei> --anlage <datei> --anlage <datei>   # --anlage so oft wie nötig
@@ -26,6 +29,8 @@ Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/REA
 
 - [`familie-einkommensteuer-2025.json`](../beispiel/familie-einkommensteuer-2025.json): Paar mit zwei Kindern, Lohn, Betrieb und Vermietung
 - [`maklerin-einkommensteuer-2025.json`](../beispiel/maklerin-einkommensteuer-2025.json): alleinstehend mit Gewerbe
+- [`ausland-einkommensteuer-2025.json`](../beispiel/ausland-einkommensteuer-2025.json): dieselbe Person mit vermieteten Wohnungen in Spanien und Großbritannien
+- [`gbr-einkommensteuer-2025.json`](../beispiel/gbr-einkommensteuer-2025.json): alleinstehend, Anteil an einer GbR und an einer gemeinsamen Wohnung
 
 ## Felder
 
@@ -37,6 +42,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/einkommensteuer/format.ts) |
 | `veranlagung` | `einzeln` oder `zusammen` (Ehe oder eingetragene Lebenspartnerschaft, gemeinsame Erklärung) |
 | `personen` | eine oder zwei, siehe unten. Die erste ist „Person A“ im Formular |
+| `verschiedeneWohnungen` | nur, wenn das Programm danach fragt: Namen aus Vermietungs- und Feststellungsdatei, z. B. `["Wohnung 1", "Wohnung 2"]`. Damit bestätigst du, dass es nicht dieselbe Wohnung ist. Ohne diese Bestätigung sagt `abgabe` Nein. Sonst weglassen |
 | `kinder` | siehe unten |
 | `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung, von beiden |
 | `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die, die eine Bank auf Zinsen einbehält |
@@ -51,9 +57,9 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 
 | Feld | Bedeutung |
 | --- | --- |
-| `name` | genau wie in den Dateien zu Lohn, Kapital und Krypto |
+| `name` | genau wie in den Dateien zu Lohn, Kapital, Krypto und Immobilienverkauf |
 | `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Die Kirchensteuer selbst rechnet das Programm nicht. Hat die Person Kapitalerträge, bricht es ab |
-| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `vermietung` (Liste der `objekt`-Namen) |
+| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `immobilienverkauf` (`true` oder `false`, darf fehlen), `vermietung` (Liste der `objekt`-Namen), `beteiligungen` (Liste der `name` aus den Feststellungsdateien, darf fehlen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
 | `lohnersatz` | Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, laut Bescheinigung. Was auf der Lohnsteuerbescheinigung steht, gehört nur in die Datei für die Anlage N |
 | `altersvorsorge` | `arbeitnehmeranteil` (Nr. 23 der Lohnsteuerbescheinigung), `arbeitgeberanteil` (Nr. 22). Selbst gezahlt: `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup) |
 | `krankenversicherung` | siehe unten |
@@ -62,7 +68,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | `weitereVorsorge` | `arbeitslosigkeit` (Nr. 27), `erwerbsunfaehigkeit` (nur eigenständige Verträge), `unfallHaftpflichtRisikoleben`. Keine Sachversicherungen wie Hausrat |
 | `behinderung` | `null` oder `grad`, `merkzeichen` (`nein`, `G`, `aG`) und `hilflosOderBlind` (Merkzeichen H, Bl, TBl oder Pflegegrad 4 oder 5) |
 | `hinterbliebenenPauschbetrag` | `true`, wenn Hinterbliebenenbezüge bewilligt sind, z. B. aus der Unfallversicherung |
-| `gewerbesteuer` | `null` ohne Gewerbe, sonst siehe unten |
+| `gewerbesteuer` | `null` ohne eigenes Gewerbe, sonst siehe unten. Die Gewerbesteuer einer GbR steht in der Feststellungsdatei |
 
 ### `krankenversicherung`
 
@@ -107,6 +113,8 @@ Fehlen sie noch, schätzt das Programm aus Gewinn und Hebesatz der Gemeinde:
 ```
 
 `hinzurechnungenOderKuerzungen` ist `true`, wenn der Betrieb zusammen mehr als 200.000 € Zinsen, Mieten und Lizenzen im Jahr hat, ein eigenes Grundstück oder Spenden. Dann braucht es die Bescheide oder eine Gewerbesteuerdatei.
+
+Mit dieser Schätzung sagt `abgabe` Nein, auch wenn sie aus der Feststellungsdatei einer GbR kommt. Trag vor der Abgabe die Werte aus den Bescheiden ein oder rechne mit der Gewerbesteuerdatei.
 
 Genauer als der Hebesatz allein ist die [Gewerbesteuerdatei](gewerbesteuerdatei.md), mit der du auch die Gewerbesteuererklärung vorbereitest. Häng sie mit `--anlage` an. Ihr `betrieb` muss genau so heißen wie die Firma in der Buchungsdatei:
 

@@ -1,11 +1,12 @@
 /** Jede Zahl der App muss die Zahl aus der Ausgabe des Kommandozeilenwerkzeugs sein. */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { execFile, spawnSync } from "node:child_process";
+import { copyFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { promisify } from "node:util";
 import { berechneAnteilstausch, leseBuchhaltung, unterstuetzteJahre, voranmeldungszeitraeume } from "@steuern/rechenkern";
-import { alleSeiten, starte, wurzel } from "./hilfe.ts";
+import { alleSeiten, neuerOrdner, starte, wurzel } from "./hilfe.ts";
 
 const BEISPIELE = join(wurzel, "beispiel");
 type Felder = Map<string, number>;
@@ -51,6 +52,22 @@ function erwartet(pfad: string): Felder {
     });
     return felder;
   }
+  if (roh.format.startsWith("steuern-schenkung")) {
+    const s = cli("schenkung", voll);
+    for (const f of ["steuerCent", "freibetragCent", "freibetragRestCent"]) felder.set(`schenkung.${f}`, s[f]);
+    s.rechnung.forEach((r: { schritte: { betragCent: number }[] }, i: number) => r.schritte.forEach((z, j) => felder.set(`schenkung.rechnung.${i}.${j}`, z.betragCent)));
+    if (s.firmenanteil) {
+      const { ueberwachung: u } = s.firmenanteil;
+      for (const teil of [s.firmenanteil, u?.ausschuettung, u?.lohnsumme]) for (const [f, wert] of Object.entries(teil ?? {})) if (f.endsWith("Cent") && typeof wert === "number") felder.set(`schenkung.firma.${f}`, wert);
+    }
+    if (s.nachsteuer) {
+      for (const [f, wert] of Object.entries(s.nachsteuer)) if (f.endsWith("Cent") && typeof wert === "number") felder.set(`schenkung.nachsteuer.${f}`, wert);
+      s.nachsteuer.rechnung.forEach((r: { schritte: { betragCent: number }[] }, i: number) => r.schritte.forEach((z, j) => felder.set(`schenkung.nachsteuer.rechnung.${i}.${j}`, z.betragCent)));
+    }
+    s.zaehltNichtMehr.forEach((z: { wertCent: number }, i: number) => felder.set(`schenkung.zaehlt.${i}`, z.wertCent));
+    s.ausfuellhilfe?.eintraege.forEach((e: { wertCent: number | null }, i: number) => { if (e.wertCent !== null) felder.set(`schenkung.zeile.${i}`, e.wertCent); });
+    return felder;
+  }
   if (roh.format.startsWith("steuern-holding")) {
     const h = cli("holding", voll);
     felder.set("holding.jahresergebnisCent", h.jahresergebnisCent).set("holding.bilanz.summeCent", h.bilanz.summeCent);
@@ -64,7 +81,7 @@ function erwartet(pfad: string): Felder {
     for (const f of ["vorauszahlungCent", "umsatzsteuerCent", "vorsteuerCent"]) felder.set(`ustva.${zeitraum}.${f}`, v[f]);
     for (const p of v.positionen) position(felder, `ustva.${zeitraum}.${p.kennzahl}`, p);
   }
-  // UG und GmbH haben keine EÜR, ihren Abschluss zeigt die App noch nicht.
+  // UG und GmbH haben keine EÜR, ihre Bücher vergleicht buecherFelder.
   if (unterstuetzteJahre("euer").includes(roh.jahr) && !["ug", "gmbh"].includes(roh.firma.rechtsform)) euerFelder(felder, voll, roh);
   for (const b of roh.buchungen) {
     if (b.netto ?? b.betrag) felder.set(`buchung.${b.id}.betrag`, cent(b.netto ?? b.betrag));
@@ -72,6 +89,36 @@ function erwartet(pfad: string): Felder {
     if (b.zahlbetrag) felder.set(`buchung.${b.id}.zahlbetrag`, cent(b.zahlbetrag));
     if (b.zahlungsdatum === null) felder.set(`offen.${b.id}`, cent(b.netto) + cent(b.steuer ?? "0,00"));
     if (b.art === "umsatzsteuer") felder.set(`gebucht.${b.fuer}`, (felder.get(`gebucht.${b.fuer}`) ?? 0) + (b.richtung === "gezahlt" ? 1 : -1) * cent(b.betrag));
+  }
+  return felder;
+}
+
+/** Zahlen der Bücher zu einem Stand, so wie `buecher` sie ausgibt */
+async function buecherFelder(datei: string, stand: string): Promise<Felder> {
+  const felder: Felder = new Map();
+  const jahr = Number(stand.slice(0, 4));
+  const gmbh = datei.startsWith("gmbh");
+  const { stdout } = await promisify(execFile)(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), "buecher", join(BEISPIELE, datei), "--json", ...(gmbh ? ["--angaben", join(BEISPIELE, `gmbh-abschluss-${jahr}.json`)] : []),
+    ...(gmbh && jahr === 2026 ? ["--vorjahr", join(BEISPIELE, "gmbh-2025.json"), "--vorjahr", join(BEISPIELE, "gmbh-abschluss-2025.json")] : []), ...(stand.length > 4 ? ["--stand", stand] : [])], { encoding: "utf8", cwd: wurzel, maxBuffer: 2 ** 24 });
+  const b = JSON.parse(stdout);
+  const setze = (name: string, wert: number | null) => wert !== null && felder.set(`buecher.${stand}.${name}`, wert);
+  for (const f of ["summeCent", "ergebnisCent"]) setze(f, b[f]);
+  setze("summeCent.vorjahrCent", b.summeVorjahrCent);
+  setze("ergebnisCent.vorjahrCent", b.ergebnisVorjahrCent);
+  for (const z of [...b.aktiva, ...b.passiva, ...b.guv]) {
+    for (const f of ["betragCent", "vorjahrCent", "ausGuvCent"]) setze(`zeile.${z.schluessel}.${f}`, z[f]);
+    for (const k of z.konten) setze(`zeile.${z.schluessel}.konto.${k.konto}`, k.betragCent);
+  }
+  for (const z of b.journal) setze(`journal.${z.nr}`, z.betragCent);
+  for (const f of ["anfangCent", "sollCent", "habenCent", "endeCent"]) {
+    setze(`summe.${f}`, b.konten.reduce((summe: number, k: Record<string, number>) => summe + (k[f] ?? 0), 0));
+    for (const k of b.konten) setze(`konto.${k.konto}.${f}`, k[f]);
+  }
+  for (const k of b.konten) for (const z of k.zeilen) { setze(`konto.${k.konto}.${z.nr}.betragCent`, z.sollCent - z.habenCent); setze(`konto.${k.konto}.${z.nr}.saldoCent`, z.saldoCent); }
+  for (const z of b.umsatzsteuer) {
+    for (const f of ["kontoCent", "berechnetCent", "gemeldetCent", "ungeklaertCent"]) setze(`umsatzsteuer.${z.zeitraum}.${f}`, z[f]);
+    for (const seite of ["steuer", "vorsteuer"]) for (const f of ["berechnetCent", "gemeldetCent"]) setze(`umsatzsteuer.${z.zeitraum}.${seite}.${f}`, z.getrennt?.[seite][f] ?? null);
+    for (const f of ["erklaert", "moeglich"]) z[f].forEach((p: { betragCent: number }, i: number) => setze(`umsatzsteuer.${z.zeitraum}.${f}.${i}`, p.betragCent));
   }
   return felder;
 }
@@ -97,9 +144,22 @@ function verlauf(felder: Felder, e: { einnahmen: Position[]; ausgaben: Position[
 const alsCent = (text: string): number => (text.includes(",") ? Number(text.replace(/[^\d-]/g, "")) : Number(text) * 100);
 
 test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", async (t) => {
-  const app = await starte(t, BEISPIELE);
-  const seiten = await alleSeiten(app);
+  // Zwei GmbHs in einem Ordner ordnet die App keiner Abschlussdatei zu. Für die Bücher liegt der Lampenladen deshalb allein.
+  const allein = neuerOrdner();
+  for (const name of ["gmbh-2025.json", "gmbh-2026.json", "gmbh-abschluss-2025.json", "gmbh-abschluss-2026.json"]) copyFileSync(join(BEISPIELE, name), join(allein, name));
+  const seiten = [...await alleSeiten(await starte(t, BEISPIELE)), ...await alleSeiten(await starte(t, allein))];
   const soll = new Map<string, Felder>();
+  const adressen = seiten.map(([p]) => new URL(p, "http://x").searchParams);
+  const staende = [...new Set(adressen.filter((a) => a.has("stand")).map((a) => `${a.get("datei")} ${a.get("stand")}`))];
+  assert.equal(staende.length, 13 + 11 + 11 + 11 + 11); // GmbH 2025 alle Monate, GmbH und drei Holdings 2026 bis Oktober, dazu je das ganze Jahr
+  const buecher: Felder = new Map();
+  // Vier auf einmal, damit der Test den Rechner nicht auslastet
+  for (let i = 0; i < staende.length; i += 4) {
+    await Promise.all(staende.slice(i, i + 4).map(async (s) => {
+      const [datei = "", stand = ""] = s.split(" ");
+      for (const [feld, zahl] of await buecherFelder(datei, stand)) buecher.set(`${datei} ${feld}`, zahl);
+    }));
+  }
   let verglichen = 0, kopierbar = 0;
   for (const [pfad, text] of seiten) {
     const datei = new URL(pfad, "http://x").searchParams.get("datei");
@@ -111,8 +171,9 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
     soll.set(datei, felder);
     if (datei === "atelier-2026.json" && !felder.has("vorjahr.euer.gewinnCent")) for (const [k, w] of erwartet("atelier-2025.json")) felder.set(`vorjahr.${k}`, w);
     for (const [, wert = "", feld = "", sichtbar = ""] of text.matchAll(/<data value="([^"]*)" data-feld="([^"]*)">([^<]*)<\/data>/g)) {
-      assert.ok(felder.has(feld), `${pfad}: ${feld} fehlt in der Ausgabe der Befehle`);
-      assert.equal(Number(wert), felder.get(feld), `${pfad}: ${feld}`);
+      const erwarteter: number | undefined = feld.startsWith("buecher.") ? buecher.get(`${datei} ${feld}`) : felder.get(feld);
+      assert.ok(erwarteter !== undefined, `${pfad}: ${feld} fehlt in der Ausgabe der Befehle`);
+      assert.equal(Number(wert), erwarteter, `${pfad}: ${feld}`);
       assert.equal(Math.abs(alsCent(sichtbar)), Math.abs(Number(wert)), `${pfad}: ${feld} sichtbar`);
       verglichen++;
     }
@@ -123,7 +184,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 13);
+  assert.equal(soll.size, 31);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });

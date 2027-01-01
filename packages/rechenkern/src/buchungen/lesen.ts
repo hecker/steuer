@@ -60,8 +60,9 @@ export class Leser {
     return "";
   }
 
+  /** Freiwilliges Feld. null heißt dasselbe wie weglassen. */
   textOderNull(feld: string): string | null {
-    return this.hat(feld) ? this.text(feld) : null;
+    return this.hat(feld) && this.roh(feld) !== null ? this.text(feld) : null;
   }
 
   auswahl<T extends string>(feld: string, erlaubt: readonly T[]): T {
@@ -270,7 +271,8 @@ function leseKennzahlen(l: Leser): Record<string, Cent> | null {
   }));
 }
 
-function leseUmsatzsteuerjahr(l: Leser, jahr: number): Umsatzsteuerjahrangaben {
+/** Was je Zeitraum gemeldet ist. null: nicht angegeben */
+export function leseVoranmeldungen(l: Leser, jahr: number): GemeldeteVoranmeldung[] | null {
   let voranmeldungen: GemeldeteVoranmeldung[] | null = null;
   if (l.hat("voranmeldungen")) {
     const roh = l.roh("voranmeldungen");
@@ -292,6 +294,11 @@ function leseUmsatzsteuerjahr(l: Leser, jahr: number): Umsatzsteuerjahrangaben {
       if (new Set(monate).size < monate.length) v.melde("Monate und Quartale überschneiden sich.");
     }
   }
+  return voranmeldungen;
+}
+
+function leseUmsatzsteuerjahr(l: Leser, jahr: number): Umsatzsteuerjahrangaben {
+  const voranmeldungen = leseVoranmeldungen(l, jahr);
   const trifftZu: Partial<Record<Jahresausschluss, boolean>> = {};
   if (l.hat("trifftZu")) {
     const roh = l.roh("trifftZu");
@@ -531,7 +538,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
   switch (art) {
     case "einnahme": {
       const umsatz = leseUmsatz(l);
-      return { ...basis, art, ...umsatz, ...leseVorschrift(l, umsatz.steuerfall), zahlungAlsKleinunternehmer: l.hat("zahlungAlsKleinunternehmer") ? l.jaNein("zahlungAlsKleinunternehmer", false) : null, ...leseBeleg(l, EINNAHME_FAELLE[umsatz.steuerfall]) };
+      return { ...basis, art, rechnungsnummer: l.textOderNull("rechnungsnummer"), ...umsatz, ...leseVorschrift(l, umsatz.steuerfall), zahlungAlsKleinunternehmer: l.hat("zahlungAlsKleinunternehmer") ? l.jaNein("zahlungAlsKleinunternehmer", false) : null, ...leseBeleg(l, EINNAHME_FAELLE[umsatz.steuerfall]) };
     }
     case "ausgabe": {
       const kategorie = l.auswahl("kategorie", KATEGORIEN);
@@ -553,8 +560,8 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       if (abschreibung === "gwg" && gruppe === "immateriell") l.melde("Ein GWG muss beweglich sein. Für Software „digital-1-jahr“ oder „linear“ verwenden.");
       if (abschreibung === "digital-1-jahr" && gruppe === "andere") l.melde("„digital-1-jahr“ gilt nur für Computer (Gruppe buero) und Software (Gruppe immateriell).");
       const buchwertVorjahr = l.betragOderNull("buchwertVorjahr");
-      if (buchwertVorjahr !== null && (abschreibung !== "linear" || jahrVon(eingang.leistungsdatum) >= jahr)) {
-        l.melde("„buchwertVorjahr“ gibt es nur bei linearer Abschreibung von Gütern aus früheren Jahren.");
+      if (buchwertVorjahr !== null && (abschreibung === "gwg" || jahrVon(eingang.leistungsdatum) >= jahr)) {
+        l.melde("„buchwertVorjahr“ gibt es nur bei Gütern aus früheren Jahren und nicht bei „gwg“.");
       }
       const gemischteNutzung = leseGemischtesGeraet(l, jahrVon(eingang.leistungsdatum) >= jahr);
       return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung, abgang: leseAbgang(l, gemischteNutzung), ...eingang };

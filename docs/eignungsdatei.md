@@ -4,7 +4,7 @@ Die Antworten auf die Frage „Kann ich das selbst machen?“. `pnpm steuern eig
 
 | Stufe | Wann |
 | --- | --- |
-| **Geht hier** | Kein Sonderfall trifft zu, und es kommt weder ein Steuerbetrag noch eine Erklärung heraus. Das sind zurzeit nur Abgabefristen, E-Rechnung und Kontoabgleich |
+| **Geht hier** | Kein Sonderfall trifft zu, und es kommt weder ein Steuerbetrag noch eine Erklärung heraus. Das sind zurzeit nur Abgabefristen, E-Rechnung, Kontoabgleich, Abruf und Belegablage |
 | **Geht mit Vorsicht** | Kein Sonderfall trifft zu, aber noch keine Steuerberatung hat die Rechnung gegengelesen, oder das Ergebnis hängt an Annahmen |
 | **Lass es prüfen** | Ein Sonderfall trifft zu, du bist bei einem unsicher, das Jahr fehlt, der Befehl bricht ab oder warnt, oder ein Thema, das Zahlen dafür liefert, geht nicht |
 
@@ -23,7 +23,7 @@ Ein vollständiges Beispiel mit erfundenen Angaben: [`beispiel/eignung-2025.json
 
 | Feld | Bedeutung |
 | --- | --- |
-| `jahr` | Steuerjahr für alle Themen in der Datei. Bei `bescheid` das Jahr, in dem der Bescheid erstellt wurde, bei `auskunft` das Jahr, in dem der Antrag ankommt. Für ein anderes Jahr nimm eine eigene Datei |
+| `jahr` | Steuerjahr für alle Themen in der Datei. Bei `bescheid` das Jahr, in dem der Bescheid erstellt wurde, bei `auskunft` das Jahr, in dem der Antrag ankommt, beim Erbfall das Todesjahr, beim Hauskauf das Jahr des Kaufvertrags, bei `vorjahr` das neue Jahr. Für ein anderes Jahr nimm eine eigene Datei |
 | `themen` | je Thema ein Eintrag |
 | `antworten` | je Frage eine Liste der Buchstaben, die zutreffen: `["a"]`, unsicher `["a?"]`, nichts davon `[]`. `null` heißt: noch nicht gefragt. Dann bricht das Programm ab |
 | `anderes` | was du sonst brauchst und in keiner Liste findest, als kurze Texte. Es gilt immer: Lass es prüfen |
@@ -34,17 +34,19 @@ Je Thema:
 
 | Feld | Bedeutung |
 | --- | --- |
-| `thema` | Name des Befehls |
+| `thema` | Name des Themas aus der Ausgabe, meist der Name des Befehls. `vorjahr-vergleich` gehört zum Befehl `vorjahr` mit `--anlage` |
 | `name` | freiwillig, um zwei Einträge zum selben Thema zu unterscheiden, z. B. zwei Wohnungen. Die Antworten gelten für beide. Trifft ein Punkt nur auf eine Wohnung zu, nimm für sie eine eigene Datei |
 | `rechnung` | freiwillig: womit der Befehl rechnen soll, siehe unten |
 | `fragen` | freiwillig: Fragen an die Steuerberatung, als Texte |
 | `belege` | freiwillig: Liste mit `was` und `vorhanden` (`true` oder `false`) |
 
-`rechnung` hat `datei` und, wenn der Befehl sie braucht, `zeitraum` (`ustva`, `zm`), `angaben` (`gmbh`, `gewerbesteuer`, `konto`), `anlagen` (`est`, `offenlegung`) und `auszuege` (`konto`). Pfade gelten ab dem Ordner der Eignungsdatei:
+`rechnung` hat `datei` und, wenn der Befehl sie braucht, `zeitraum` (`ustva`, `zm`, `lohnsteuer`), `angaben` (`gmbh`, `buecher`, `gewerbesteuer`, `aufgabe`, `konto`), `anlagen` (`est`, `feststellung`, `offenlegung` und andere, die `--anlage` kennen) und `auszuege` (`konto`). Pfade gelten ab dem Ordner der Eignungsdatei:
 
 ```json
 "rechnung": {"datei": "buchungen-2026.json", "zeitraum": "2026-Q1"}
 ```
+
+Bei `abgabe`, `belege`, `abruf` und `uebersicht` gibt es `rechnung` nicht. Ihre Ausgabe nennt einzelne Umsätze oder fremde Akten. Starte sie selbst.
 
 ## Unterlagen für eine einmalige Prüfung
 
@@ -52,7 +54,7 @@ Je Thema:
 pnpm steuern eignung ~/Steuern/2026/eignung-2026.json --paket > ~/Steuern/2026/pruefung-2026.md
 ```
 
-Das Dokument enthält Zusammenfassung, offene Fragen, Rechenweg, Belege und Grenzen. Der Rechenweg ist die Ausgabe des jeweiligen Befehls. Beim Kontoabgleich stehen dort nur Ergebnis und Anzahl, keine einzelnen Umsätze, weil auch private dabei sein können. Gib die genannten Dateien mit, z. B. die Buchungsdatei, sonst kann niemand die einzelnen Angaben nachprüfen. Bei „Lass es prüfen“ steht dort kein Ergebnis, denn es wäre falsch. Das Dokument enthält deine Daten: Lies es, fülle die eckigen Klammern aus und gib es selbst weiter.
+Das Dokument enthält Zusammenfassung, offene Fragen, Rechenweg, Belege und Grenzen. Der Rechenweg ist die Ausgabe des jeweiligen Befehls. Sind Zahlen geschätzt, steht das darüber. Beim Kontoabgleich stehen dort nur Ergebnis und Anzahl, keine einzelnen Umsätze, weil auch private dabei sein können. Gib die genannten Dateien mit, z. B. die Buchungsdatei, sonst kann niemand die einzelnen Angaben nachprüfen. Bei „Lass es prüfen“ steht dort kein Ergebnis, denn es wäre falsch. Das Dokument enthält deine Daten: Lies es, fülle die eckigen Klammern aus und gib es selbst weiter.
 
 ## Längere Frist mit Steuerberatung
 
@@ -64,7 +66,7 @@ Steuererklärungen für ein Jahr sind ohne Steuerberatung bis Ende Juli des näc
 | 2026 | 02.08.2027 | 29.02.2028 |
 | 2027 | 31.07.2028 | 28.02.2029 |
 
-- Das gilt für Einkommen-, Körperschaft-, Gewerbe- und Umsatzsteuererklärungen für das Jahr, nicht für Voranmeldungen, Offenlegung, Schenkung oder Einspruch.
+- Das gilt für Einkommen-, Körperschaft-, Gewerbe- und Umsatzsteuererklärungen und Feststellungserklärungen für das Jahr, nicht für Voranmeldungen, Offenlegung, Schenkung oder Einspruch.
 - Das Finanzamt kann einen früheren Tag verlangen (§ 149 Abs. 4 AO).
 - Für freiwillige Erklärungen von Angestellten gelten diese Tage nicht.
 - **Offen:** Ob die längere Frist auch gilt, wenn eine Steuerberatung eine fertige Erklärung nur prüft, und ob ein Auftrag noch hilft, wenn die kürzere Frist schon vorbei ist. Das Programm verlässt sich auf beides nicht.

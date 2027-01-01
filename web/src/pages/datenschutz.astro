@@ -8,8 +8,8 @@ const { vollerName, strasse, ort, email } = config.kontakt
 ---
 
 <Seite
-  titel="Datenschutz | steuern.dev"
-  beschreibung="Welche Daten beim Besuch von steuern.dev anfallen: Hosting bei Cloudflare, Statistik mit PostHog nur mit deinem Ja, keine Werbung, keine Formulare."
+  titel={`Datenschutz | ${config.name}`}
+  beschreibung={`Welche Daten beim Besuch von ${config.name} anfallen: Hosting bei Cloudflare, Statistik mit PostHog nur mit deinem Ja, keine Werbung, keine Formulare.`}
 >
   <div class="titel">
     <h1>Datenschutz</h1>
@@ -26,6 +26,10 @@ const { vollerName, strasse, ort, email } = config.kontakt
       verarbeitet Cloudflare deine IP-Adresse, die aufgerufene Adresse, die Zeit und Angaben zu Browser und Gerät. Ohne diese
       Daten lässt sich die Seite nicht anzeigen. Gespeichert wird, solange es dafür nötig ist, eine feste Frist nennt
       Cloudflare nicht.
+    </p>
+    <p>
+      Die Website liegt unter {config.name}. Rufst du {config.fruehere.join(' oder ')} auf, leiten wir dich dorthin weiter. Auch
+      dabei verarbeitet Cloudflare diese Daten.
     </p>
   </Abschnitt>
 

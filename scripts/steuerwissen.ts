@@ -10,6 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NIE_ENTHALTEN, alsText, erstelleFragebogen, tagAlsText, umfang } from "@steuern/rechenkern";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../packages/rechenkern/src/gemeinsam/wissen.ts";
+import { ADRESSE, NAME } from "../web/src/adresse.ts";
 import { agenten } from "../web/src/lib/agenten.ts";
 import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteuer/zeitraum.ts";
 
@@ -17,8 +18,8 @@ const VORLAGEN = "packages/rechenkern/wissen/seiten";
 const ZIEL = "docs/steuerwissen";
 const UMFANG_DATEI = "docs/was-geht-nicht.md";
 const EIGNUNG_BEISPIEL = "beispiel/eignung-2025.json";
-const REPO = "https://github.com/hecker/steuern/blob/main";
-const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", altersvorsorgedepot: "Altersvorsorgedepot" };
+const REPO = "https://github.com/hecker/steuer/blob/main";
+const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", immobilienvergleich: "Vermietete Immobilie privat oder in der GmbH", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
 
 interface Seite { datei: string; thema: string; jahr: number; titel: string; beschreibung: string; inhalt: string }
@@ -159,7 +160,7 @@ function auftrag(wurzel: string): string {
   const text = readFileSync(join(wurzel, "web/src/lib/auftrag.txt"), "utf8").replaceAll("\r\n", "\n").trim();
   const links = agenten.flatMap((a) => a.web ? [`[${a.name}](${a.web(text)})`] : []).join(" oder ");
   const uebrige = agenten.filter((a) => !a.web).map((a) => a.name).join(", ");
-  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [steuern.dev](https://steuern.dev/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
+  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [${NAME}](${ADRESSE}/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
 }
 
 function readme(wurzel: string): string {
@@ -214,7 +215,7 @@ Stimmt etwas nicht mehr? Bitte [melden oder selbst verbessern](../../CONTRIBUTIN
 
 > ${KURZ}
 
-Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: https://steuern.dev
+Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: ${ADRESSE}
 
 ## Mit einem KI-Agenten einrichten
 
@@ -231,20 +232,50 @@ ${auftrag(wurzel)}
 - [Einkommensteuerdatei](${REPO}/docs/einkommensteuerdatei.md): Format der Eingabedatei für die Einkommensteuer von Alleinstehenden, Paaren und Familien
 - [Holdingdatei](${REPO}/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
+- [Bücher](${REPO}/docs/buecher.md): Journal, Konten, Belege und Zwischenstand einer GmbH, UG oder Holding
 - [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
 - [Datei für die Anlage KAP](${REPO}/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden und Aktien
 - [Anteilstauschdatei](${REPO}/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
-- [Vermietungsdatei](${REPO}/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V einer vermieteten Wohnung
+- [Vermietungsdatei](${REPO}/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V, für eine vermietete Wohnung oder mehrere Objekte
 - [Kryptodatei](${REPO}/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
-- [Datei für den Aktienvergleich](${REPO}/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
+- [Datei für Geld von den Eltern](${REPO}/docs/finanzierungsvergleichsdatei.md): Format der Annahmen für Darlehen oder Schenkung an das Kind oder seine Holding
+- [Datei für den Auszahlungsvergleich](${REPO}/docs/auszahlungsvergleichsdatei.md): Format der Annahmen für Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich
+- [Datei für den Immobilienvergleich](${REPO}/docs/immobilienvergleichsdatei.md): Format der Annahmen für eine vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH
+- [Datei für den Aktienvergleich](${REPO}/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien, Fonds oder Bitcoin privat oder in der Holding
 - [Datei für das Altersvorsorgedepot](${REPO}/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
 - [Bescheiddatei](${REPO}/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
-- [Gewerbesteuerdatei](${REPO}/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens
+- [Feststellungsdatei](${REPO}/docs/feststellungsdatei.md): Format der Eingabedatei für GbR und gemeinsame Vermietung
+- [Gewerbesteuerdatei](${REPO}/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens oder einer GbR
+- [Vorauszahlungsdatei](${REPO}/docs/vorauszahlungsdatei.md): Format der Eingabedatei für die Schätzung der Jahressteuer, den Antrag auf niedrigere Vorauszahlungen und den Betrag zum Zurücklegen
 - [Schenkungsdatei](${REPO}/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
+- [Darlehensdatei](${REPO}/docs/darlehensdatei.md): Format der Eingabedatei für Darlehen in der Familie und mit der eigenen GmbH
+- [Lohndatei](${REPO}/docs/lohndatei.md): Format der Eingabedatei für die Vorbereitung einer Anstellung oder eines Geschäftsführergehalts
+- [Lohnsteuerdatei](${REPO}/docs/lohnsteuerdatei.md): Format der Eingabedatei für die Lohnsteuer-Anmeldung
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
+- [Anmeldungsdatei](${REPO}/docs/anmeldungsdatei.md): Format der Eingabedatei für den Fragebogen zur steuerlichen Erfassung und die USt-IdNr.
+- [Aufgabedatei](${REPO}/docs/aufgabedatei.md): Format der Eingabedatei, um eine Selbständigkeit zu beenden
+- [Liquidationsdatei](${REPO}/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
+- [Verkaufsdatei](${REPO}/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
+- [Beteiligungsdatei](${REPO}/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG
+- [Vorjahrdatei](${REPO}/docs/vorjahrdatei.md): Format der Eingabedatei für die Übernahme des Abschlusses und den Vergleich der Steuererklärung des Vorjahres
+- [Prüfungsdatei](${REPO}/docs/pruefungsdatei.md): Format der Eingabedatei für Nachfragen des Finanzamts, Außenprüfung, Berichtigung, Aufbewahrung und Verfahrensdokumentation
+- [Steuerordner](${REPO}/docs/steuerordner.md): Belege prüfen, abgegebene Stände festhalten, Buchungen für eine Außenprüfung exportieren
+- [Immobilienkaufdatei](${REPO}/docs/immobilienkaufdatei.md): Format der Eingabedatei für den Kauf eines Hauses oder einer Wohnung
+- [Immobilienverkaufsdatei](${REPO}/docs/immobilienverkaufsdatei.md): Format der Eingabedatei für den privaten Verkauf von Haus, Wohnung oder Grundstück
+- [Wegzugsdatei](${REPO}/docs/wegzugsdatei.md): Format der Eingabedatei für einen Umzug ins Ausland mit GmbH-Anteilen
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
 - [Eignungsdatei](${REPO}/docs/eignungsdatei.md): Format der Antworten auf den Fragebogen, ob sich ein Fall zum Selbermachen eignet
+- [Ausschüttungsdatei](${REPO}/docs/ausschuettungsdatei.md): Format der Eingabedatei für eine Gewinnausschüttung
+- [Erbfalldatei](${REPO}/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
+- [Aktendatei](${REPO}/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen
+- [Belegablage](${REPO}/docs/belegablage.md): Belege nummerieren, mit Buchungen und Kontoumsätzen verbinden, Lücken finden
+- [Vor der Abgabe prüfen](${REPO}/docs/abgabe.md): Schätzungen markieren, offene Punkte finden
+- [Kontoabgleich](${REPO}/docs/kontoabgleich.md): Kontoauszug mit den Buchungen vergleichen
+- [Auszugsdatei](${REPO}/docs/auszugsdatei.md): Format für einen Kontoauszug aus einem PDF
+- [Abruf](${REPO}/docs/abruf.md): Umsätze und Belege aus Qonto und Stripe holen
+- [E-Rechnung](${REPO}/docs/e-rechnung.md): XRechnung und ZUGFeRD lesen und prüfen
+- [MCP-Server](${REPO}/docs/mcp.md): KI-Programm ohne Terminal verbinden
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;

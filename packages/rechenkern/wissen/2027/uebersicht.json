@@ -1,0 +1,39 @@
+{
+  "jahr": 2027,
+  "thema": "uebersicht",
+  "quellen": {
+    "ao224": {"titel": "§ 224 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__224.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2: Eine Überweisung zählt am Tag der Gutschrift, eine Lastschrift am Fälligkeitstag."},
+    "estg37": {"titel": "§ 37 EStG", "url": "https://www.gesetze-im-internet.de/estg/__37.html", "geprueft": "2027-01-01"},
+    "kstg31": {"titel": "§ 31 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__31.html", "geprueft": "2027-01-01", "hinweis": "Verweist für Vorauszahlungen auf das Einkommensteuergesetz."},
+    "gewstg19": {"titel": "§ 19 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__19.html", "geprueft": "2027-01-01"},
+    "estg41a": {"titel": "§ 41a EStG", "url": "https://www.gesetze-im-internet.de/estg/__41a.html", "geprueft": "2027-01-01"},
+    "estg46": {"titel": "§ 46 EStG", "url": "https://www.gesetze-im-internet.de/estg/__46.html", "geprueft": "2027-01-01"},
+    "estg5b": {"titel": "§ 5b EStG", "url": "https://www.gesetze-im-internet.de/estg/__5b.html", "geprueft": "2027-01-01"},
+    "estdv60": {"titel": "§ 60 EStDV", "url": "https://www.gesetze-im-internet.de/estdv_1955/__60.html", "geprueft": "2027-01-01"},
+    "ao108": {"titel": "§ 108 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html", "geprueft": "2027-01-01", "hinweis": "Abs. 3 verschiebt das Ende einer Frist, Abs. 1 verweist für Termine auf das BGB."},
+    "bgb193": {"titel": "§ 193 BGB", "url": "https://www.gesetze-im-internet.de/bgb/__193.html", "geprueft": "2027-01-01", "hinweis": "Gilt auch für einen festen Zahltag."},
+    "ao109": {"titel": "§ 109 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__109.html", "geprueft": "2027-01-01"},
+    "ao149": {"titel": "§ 149 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__149.html", "geprueft": "2027-01-01"},
+    "ao169": {"titel": "§ 169 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__169.html", "geprueft": "2027-01-01"},
+    "ustg18": {"titel": "§ 18 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__18.html", "geprueft": "2027-01-01"},
+    "estg44": {"titel": "§ 44 EStG", "url": "https://www.gesetze-im-internet.de/estg/__44.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1 Satz 5: Bei einer Gewinnausschüttung ist die Kapitalertragsteuer an dem Tag abzuführen, an dem sie zufließt. § 45a Abs. 1 nennt dieselbe Frist für die Anmeldung."},
+    "ustg18a": {"titel": "§ 18a UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__18a.html", "geprueft": "2027-01-01"},
+    "ustdv48": {"titel": "§ 48 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__48.html", "geprueft": "2027-01-01"},
+    "hgb264": {"titel": "§ 264 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__264.html", "geprueft": "2027-01-01"},
+    "hgb325": {"titel": "§ 325 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__325.html", "geprueft": "2027-01-01"},
+    "gmbhg42a": {"titel": "§ 42a GmbHG", "url": "https://www.gesetze-im-internet.de/gmbhg/__42a.html", "geprueft": "2027-01-01"}
+  },
+  "werte": {
+    "einkommensteuerVorauszahlungTag": {"wert": 10, "einheit": "Tag des Monats", "text": "Vorauszahlung Einkommensteuer und Körperschaftsteuer: Tag", "quelle": "estg37", "stelle": "Abs. 1 Satz 1; für die Körperschaftsteuer § 31 Abs. 1 KStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "einkommensteuerVorauszahlungMonat": {"wert": 3, "einheit": "Monat", "text": "Vorauszahlung Einkommensteuer und Körperschaftsteuer: erster Monat, danach alle drei Monate (März, Juni, September, Dezember)", "quelle": "estg37", "stelle": "Abs. 1 Satz 1; für die Körperschaftsteuer § 31 Abs. 1 KStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "gewerbesteuerVorauszahlungTag": {"wert": 15, "einheit": "Tag des Monats", "text": "Vorauszahlung Gewerbesteuer: Tag", "quelle": "gewstg19", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "gewerbesteuerVorauszahlungMonat": {"wert": 2, "einheit": "Monat", "text": "Vorauszahlung Gewerbesteuer: erster Monat, danach alle drei Monate (Februar, Mai, August, November)", "quelle": "gewstg19", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "lohnsteuerTag": {"wert": 10, "einheit": "Tag des Folgemonats", "text": "Lohnsteuer-Anmeldung und Zahlung bis zum zehnten Tag nach Monat, Quartal oder Jahr", "quelle": "estg41a", "stelle": "Abs. 1 Satz 1, Abs. 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "umsatzsteuerNachzahlungMonate": {"wert": 1, "einheit": "Monat", "text": "Nachzahlung laut Umsatzsteuererklärung: so lange nach dem Eingang der Erklärung fällig, ohne Bescheid", "quelle": "ustg18", "stelle": "Abs. 4 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "freiwilligJahre": {"wert": 4, "einheit": "Jahre", "text": "Freiwillige Einkommensteuererklärung: so lange nach dem Ende des Jahres möglich", "quelle": "ao169", "stelle": "Abs. 2 Satz 1 Nr. 2, mit § 46 Abs. 2 Nr. 8 EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "abschlussAmWochenende": {"wert": null, "einheit": "", "text": "Ob sich die Fristen für Aufstellen, Feststellen und Offenlegen verschieben, wenn der letzte Tag kein Werktag ist. Das Programm verschiebt sie nicht und weist darauf hin", "quelle": "bgb193", "stelle": "nennt Willenserklärungen und Leistungen, nicht den Abschluss", "geprueft": "2027-01-01", "status": "offen"},
+    "anlagenFrist": {"wert": null, "einheit": "", "text": "Eine eigene Frist für EÜR und E-Bilanz. Das Gesetz nennt keinen Tag. Das Programm nimmt die Frist der Steuererklärung, zu der sie gehören", "quelle": "estg5b", "stelle": "Abs. 1; für die EÜR § 60 Abs. 4 EStDV", "geprueft": "2027-01-01", "status": "offen"},
+    "behoerdentag": {"wert": null, "einheit": "", "text": "Ob sich ein vom Finanzamt genannter Tag am Wochenende verschiebt. Das hängt davon ab, ob es eine Frist oder ein Termin ist. Das Programm verschiebt ihn nicht", "quelle": "ao108", "stelle": "Abs. 3 und Abs. 5", "geprueft": "2027-01-01", "status": "offen"}
+  },
+  "zeilen": {}
+}

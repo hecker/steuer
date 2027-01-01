@@ -48,6 +48,7 @@ function leseBeschluss(l: HoldingLeser): Beschlussangaben {
     ort: l.text("ort"),
     gesellschafter: l.liste("gesellschafter", (g) => ({ name: g.text("name"), vertretenDurch: g.textOderNull("vertretenDurch"), anteil: g.groesserNull("anteil") })),
     ausschuettung: l.positiv("ausschuettung"),
+    fruehereAusschuettungen: l.positiv("fruehereAusschuettungen"),
     auszahlungAm: l.hat("auszahlungAm") ? l.tag("auszahlungAm") : null,
   };
   if (beschluss.ausschuettung > 0 && beschluss.auszahlungAm === null) l.melde("„auszahlungAm“ fehlt: der Tag, an dem die Ausschüttung ausgezahlt wird.");

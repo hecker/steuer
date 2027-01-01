@@ -12,7 +12,7 @@ export function angaben(bank: string, rest: Felder = {}, vorjahr: Felder = {}): 
   return JSON.stringify({
     format: "steuern-abschluss/1", jahr: 2026, sitz: "Berlin", hebesatz: 400, arbeitnehmer: 0,
     ausschluss: Object.fromEntries(Object.keys(GMBH_AUSSCHLUESSE).map((k) => [k, false])),
-    vorjahr: { ...VORJAHR, ...vorjahr }, geldkonten: [{ name: "Bank", jahresende: bank }],
+    vorjahr: { ...VORJAHR, stammkapitalLautVertrag: ((vorjahr["salden"] ?? SALDEN) as Felder)["2000"], ...vorjahr }, geldkonten: [{ name: "Bank", jahresende: bank }],
     vorraete: "0,00", sozialabgaben: "0,00", abgrenzungen: [], rueckstellungen: [], darlehen: [], steuern: [], ...rest,
   });
 }

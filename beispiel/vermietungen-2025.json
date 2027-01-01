@@ -1,0 +1,148 @@
+{
+  "format": "steuern-vermietungen/1",
+  "jahr": 2025,
+  "personen": ["Mara Beispiel (erfunden)", "Jonas Beispiel (erfunden)"],
+  "paar": {
+    "getrennteErklaerung": false,
+    "weitereEigentuemer": false,
+    "feststellung": false,
+    "andersGeteilt": false,
+    "ungleichBezahlt": false,
+    "anteilUebertragen": false,
+    "fremdesDarlehen": false
+  },
+  "objekte": [
+    {
+      "objekt": "Lindenweg 8, Wohnung 1, Beispielstadt",
+      "eigentumswohnung": true,
+      "eigentuemer": [
+        {"name": "Mara Beispiel (erfunden)", "anteil": "1/2"},
+        {"name": "Jonas Beispiel (erfunden)", "anteil": "1/2"}
+      ],
+      "ausschluss": {
+        "ferienwohnung": false,
+        "befristet": false,
+        "keineVermietungsabsicht": false,
+        "umsatzsteuer": false,
+        "keinWohnraum": false,
+        "zimmer": false,
+        "ausland": false,
+        "betriebsvermoegen": false,
+        "unentgeltlich": false,
+        "niessbrauch": false,
+        "selbstGenutzt": false,
+        "endeImJahr": false,
+        "denkmal": false,
+        "sonderabschreibung": false,
+        "andereNutzungsdauer": false,
+        "zuschuesse": false,
+        "einrichtung": false
+      },
+      "wohnflaeche": {"gesamt": "80,00", "vermietet": "80,00"},
+      "gebaeude": {
+        "erwerb": "kauf",
+        "fertigstellungsjahr": 1980,
+        "uebergang": "2018-01-01",
+        "gebaeudekosten": "150000,00",
+        "bodenkosten": "50000,00",
+        "abschreibung": "linear",
+        "bisherAbgeschrieben": "21000,00",
+        "nachtraeglicheKosten": []
+      },
+      "wohnungen": [
+        {"name": "Wohnung", "vereinbarteWarmmiete": "1050,00", "ortsueblicheWarmmiete": "1100,00", "angehoerige": false}
+      ],
+      "einnahmen": [
+        {"text": "Miete", "art": "miete", "betrag": "900,00", "vonMonat": 1, "bisMonat": 12},
+        {"text": "Nebenkosten", "art": "nebenkosten", "betrag": "150,00", "vonMonat": 1, "bisMonat": 12}
+      ],
+      "ausgaben": [
+        {"text": "Hausgeld, auf den Mieter umgelegt", "art": "umgelegt", "betrag": "140,00", "vonMonat": 1, "bisMonat": 12},
+        {"text": "Hausgeld, Verwaltung", "art": "nicht-umgelegt", "betrag": "30,00", "vonMonat": 1, "bisMonat": 12}
+      ],
+      "fahrten": [],
+      "erhaltung": [
+        {"text": "Neue Fenster", "art": "instandsetzung", "bezahlt": "2025-06-20", "leistung": "2025-06-11", "betrag": "9000,00", "netto": "7563,03", "verteilenAufJahre": 3}
+      ],
+      "weitereArbeiten": [],
+      "erhaltungFrueher": [
+        {"jahr": 2023, "betrag": "4000,00", "jahre": 4}
+      ],
+      "vorjahr": {"miete": "10800,00", "nebenkosten": "1800,00", "abschreibung": "3000,00", "schuldzinsen": "2850,00", "erhaltungVerteilt": "1000,00", "umgelegt": "1620,00", "nichtUmgelegt": "360,00", "ueberschuss": "3770,00"}
+    },
+    {
+      "objekt": "Hafenstraße 2, Wohnung 5, Beispielstadt",
+      "eigentumswohnung": true,
+      "eigentuemer": [
+        {"name": "Jonas Beispiel (erfunden)", "anteil": "1/1"}
+      ],
+      "ausschluss": {
+        "ferienwohnung": false,
+        "befristet": false,
+        "keineVermietungsabsicht": false,
+        "umsatzsteuer": false,
+        "keinWohnraum": false,
+        "zimmer": false,
+        "ausland": false,
+        "miteigentum": false,
+        "betriebsvermoegen": false,
+        "unentgeltlich": false,
+        "niessbrauch": false,
+        "selbstGenutzt": false,
+        "endeImJahr": false,
+        "denkmal": false,
+        "sonderabschreibung": false,
+        "andereNutzungsdauer": false,
+        "zuschuesse": false,
+        "einrichtung": false
+      },
+      "wohnflaeche": {"gesamt": "55,00", "vermietet": "55,00"},
+      "gebaeude": {
+        "erwerb": "kauf",
+        "fertigstellungsjahr": 1970,
+        "uebergang": "2020-01-01",
+        "gebaeudekosten": "120000,00",
+        "bodenkosten": "30000,00",
+        "abschreibung": "linear",
+        "bisherAbgeschrieben": "12000,00",
+        "nachtraeglicheKosten": []
+      },
+      "wohnungen": [
+        {"name": "Wohnung", "vereinbarteWarmmiete": "800,00", "ortsueblicheWarmmiete": "820,00", "angehoerige": false}
+      ],
+      "einnahmen": [
+        {"text": "Miete", "art": "miete", "betrag": "700,00", "vonMonat": 1, "bisMonat": 12},
+        {"text": "Nebenkosten", "art": "nebenkosten", "betrag": "100,00", "vonMonat": 1, "bisMonat": 12}
+      ],
+      "ausgaben": [
+        {"text": "Hausgeld, auf die Mieterin umgelegt", "art": "umgelegt", "betrag": "95,00", "vonMonat": 1, "bisMonat": 12},
+        {"text": "Hausgeld, Verwaltung", "art": "nicht-umgelegt", "betrag": "25,00", "vonMonat": 1, "bisMonat": 12}
+      ],
+      "fahrten": [],
+      "erhaltung": [],
+      "weitereArbeiten": [],
+      "erhaltungFrueher": [],
+      "vorjahr": {"miete": "8400,00", "nebenkosten": "1200,00", "abschreibung": "2400,00", "schuldzinsen": "1900,00", "umgelegt": "900,00", "nichtUmgelegt": "300,00", "ueberschuss": "4100,00"}
+    }
+  ],
+  "darlehen": [
+    {
+      "text": "Darlehen der Musterbank",
+      "zahlungen": [
+        {"text": "Zinsen", "art": "schuldzinsen", "betrag": "500,00", "vonMonat": 1, "bisMonat": 12}
+      ],
+      "verwendung": [
+        {"objekt": "Lindenweg 8, Wohnung 1, Beispielstadt", "betrag": "90000,00"},
+        {"objekt": "Hafenstraße 2, Wohnung 5, Beispielstadt", "betrag": "60000,00"}
+      ],
+      "andereZwecke": "50000,00",
+      "ausschluss": {
+        "vermischt": false,
+        "nochNichtAusgezahlt": false,
+        "ungleichGetilgt": false,
+        "zweckGeaendert": false,
+        "fremdwaehrung": false
+      }
+    }
+  ]
+}

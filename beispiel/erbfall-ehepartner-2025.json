@@ -1,0 +1,38 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "erbfall",
+  "von": "Hanno Schlehdorn (erfunden)",
+  "an": "Wilma Schlehdorn (erfunden)",
+  "am": "2025-09-12",
+  "bekanntSeit": "2025-09-12",
+  "verhaeltnis": "ehepartner",
+  "urkunde": "testament-eroeffnet",
+  "auslandsvermoegen": false,
+  "positionen": [{ "was": "Konten und Depot", "betrag": "1271900,00" }],
+  "gegenstaende": { "hausrat": "50000,00", "andere": "0,00", "nichtBefreites": false, "frueherBefreit": false },
+  "abzuege": [],
+  "erbfallkosten": { "nachgewiesen": "9800,00", "pauschale": "15000,00" },
+  "versorgungsbezuege": false,
+  "zugewinn": {
+    "zugewinngemeinschaft": true,
+    "erbeOderVermaechtnis": true,
+    "geschenkeUntereinander": false,
+    "vermoegenVermindert": false,
+    "beginn": "2000-06-17",
+    "verstorbener": { "anfang": "75500,00", "dazu": [], "ende": "1321900,00" },
+    "ueberlebender": { "anfang": "0,00", "dazu": [], "ende": "200000,00" },
+    "vertraege": "0,00",
+    "steuerwert": "1321900,00"
+  },
+  "fruehere": [],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}

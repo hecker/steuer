@@ -1,0 +1,49 @@
+{
+  "format": "steuern-feststellung/1",
+  "jahr": 2025,
+  "name": "Musterweg 9, Wohnung 1, Beispielstadt",
+  "art": "vermietung",
+  "gemeinschaft": "miteigentum",
+  "beteiligte": [
+    {
+      "name": "Mia Muster (erfunden)",
+      "anteil": {
+        "zaehler": 3,
+        "nenner": 4
+      },
+      "eigeneKosten": [
+        {
+          "text": "Zinsen für das eigene Darlehen",
+          "betrag": "600,00",
+          "datum": "2025-12-30"
+        }
+      ],
+      "kilometer": 0
+    },
+    {
+      "name": "Tom Muster (erfunden)",
+      "anteil": {
+        "zaehler": 1,
+        "nenner": 4
+      },
+      "eigeneKosten": [],
+      "kilometer": 120
+    }
+  ],
+  "gewerbesteuer": null,
+  "paarZusammen": false,
+  "ausschluss": {
+    "andereGesellschaft": false,
+    "andereBeteiligte": false,
+    "wechsel": false,
+    "andereVerteilung": false,
+    "rueckwirkend": false,
+    "anteilUebernommen": false,
+    "besondereEinkuenfte": false,
+    "auchBetrieb": false,
+    "mehrereObjekte": false,
+    "selbstGenutzt": false,
+    "verschiedenErworben": false,
+    "verwaltungBezahlt": false
+  }
+}

@@ -1,27 +1,53 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
-import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
+import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
+import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
+import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
+import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
+import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
+import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
 import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
+import { ANMELDUNG_AUSSCHLUESSE, ANMELDUNG_NICHT_UNTERSTUETZT } from "./anmeldung/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
+import { AUFGABE_AUSSCHLUESSE, AUFGABE_NICHT_UNTERSTUETZT } from "./aufgabe/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
+import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
+import { WECHSEL_AUSSCHLUESSE, WECHSEL_NICHT_UNTERSTUETZT } from "./beteiligungswechsel/format.ts";
+import { BELEGE_NICHT_UNTERSTUETZT } from "./belege/verknuepfung.ts";
+import { IMMOBILIENKAUF_AUSSCHLUESSE, IMMOBILIENKAUF_NICHT_UNTERSTUETZT, VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE } from "./immobilienkauf/format.ts";
+import { WEGZUG_AUSSCHLUESSE, WEGZUG_NICHT_UNTERSTUETZT } from "./wegzug/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
+import { BUECHER_NICHT_UNTERSTUETZT } from "./buecher/format.ts";
 import { EIGNUNG_NICHT_UNTERSTUETZT } from "./eignung/format.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
+import { AUSLAND_AUSSCHLUESSE } from "./ausland/format.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
+import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
+import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
+import { FESTSTELLUNG_AUSSCHLUESSE, FESTSTELLUNG_NICHT_UNTERSTUETZT } from "./feststellung/format.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { GEWST_AUSSCHLUESSE, GEWST_NICHT_UNTERSTUETZT } from "./gewerbesteuer/format.ts";
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
 import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
+import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
+import { ABRUF_NICHT_UNTERSTUETZT } from "./konto/auszugsdatei.ts";
+import { IMMOBILIENVERKAUF_AUSSCHLUESSE, IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT } from "./immobilienverkauf/format.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
+import { LIQUIDATION_AUSSCHLUESSE, LIQUIDATION_NICHT_UNTERSTUETZT } from "./liquidation/format.ts";
+import { LOHNSTEUER_AUSSCHLUESSE, LOHNSTEUER_NICHT_UNTERSTUETZT } from "./lohn/anmeldung-format.ts";
+import { GEHALT_AUSSCHLUESSE, KEIN_MINIJOB_AUSSCHLUESSE, LOHN_AUSSCHLUESSE, LOHN_NICHT_UNTERSTUETZT } from "./lohn/format.ts";
 import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offenlegung/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
+import { FIRMENANTEIL_AUSSCHLUESSE } from "./schenkung/firmenanteil-format.ts";
+import { ERBFALL_AUSSCHLUESSE, ERBFALL_NICHT_UNTERSTUETZT } from "./erbfall/format.ts";
+import { AUSSENPRUEFUNG_AUSSCHLUESSE, BERICHTIGUNG_AUSSCHLUESSE, PRUEFUNG_AUSSCHLUESSE, PRUEFUNG_NICHT_UNTERSTUETZT, VERFAHREN_AUSSCHLUESSE } from "./pruefung/format.ts";
 import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_NICHT_UNTERSTUETZT } from "./schenkung/format.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
@@ -30,11 +56,15 @@ import { JAHR_NICHT_UNTERSTUETZT } from "./umsatzsteuer/jahreserklaerung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
 import { VERMIETUNG_NICHT_UNTERSTUETZT } from "./vermietung/anlagev.ts";
 import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
+import { DARLEHEN_AUSSCHLUESSE, PAAR_AUSSCHLUESSE } from "./vermietung/objekte-format.ts";
+import { VORAUS_AUSSCHLUESSE, VORAUS_NICHT_UNTERSTUETZT } from "./vorauszahlungen/format.ts";
 import { VERSPAETUNG_AUSSCHLUESSE, VERSPAETUNG_NICHT_UNTERSTUETZT } from "./verspaetung/format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
+import { vergleichbareJahre } from "./vorjahr/erklaerung.ts";
+import { ABSCHLUSS_AUSSCHLUESSE, ERKLAERUNG_AUSSCHLUESSE, VORJAHR_ABSCHLUSS_NICHT_UNTERSTUETZT, VORJAHR_ERKLAERUNG_NICHT_UNTERSTUETZT } from "./vorjahr/format.ts";
 
 export interface Umfang {
-  /** Name des Befehls */
+  /** Name des Befehls. Hat ein Befehl zwei Einträge, steht dahinter ein Zusatz. */
   id: string;
   titel: string;
   fuerWen: string;
@@ -49,7 +79,7 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "ustva",
     titel: "Umsatzsteuer-Voranmeldung",
-    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer",
+    fuerWen: "Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: USTVA_NICHT_UNTERSTUETZT,
     ausschluesse: [],
@@ -57,7 +87,7 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "fristen",
     titel: "Abgabefristen der Voranmeldung, je Monat oder je Quartal",
-    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer",
+    fuerWen: "Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: FRISTEN_NICHT_UNTERSTUETZT,
     ausschluesse: [],
@@ -73,7 +103,7 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "zm",
     titel: "Zusammenfassende Meldung für Umsätze in andere EU-Länder",
-    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH",
+    fuerWen: "Einzelunternehmen, Freiberufler, GbR, UG, GmbH",
     jahre: unterstuetzteJahre("zusammenfassende-meldung"),
     nichtUnterstuetzt: ZM_NICHT_UNTERSTUETZT,
     ausschluesse: [],
@@ -81,7 +111,7 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "ust-jahr",
     titel: "Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen",
-    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer",
+    fuerWen: "Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer",
     jahre: unterstuetzteJahre("umsatzsteuerjahr"),
     nichtUnterstuetzt: JAHR_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(JAHR_AUSSCHLUESSE),
@@ -89,7 +119,7 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "euer",
     titel: "EÜR (Gewinn für das Finanzamt)",
-    fuerWen: "Einzelunternehmen und Freiberufler",
+    fuerWen: "Einzelunternehmen, Freiberufler und GbR",
     jahre: unterstuetzteJahre("euer"),
     nichtUnterstuetzt: NICHT_UNTERSTUETZT,
     ausschluesse: [],
@@ -97,34 +127,58 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "est",
     titel: "Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien",
-    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto",
+    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten",
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(EST_AUSSCHLUESSE),
+    ausschluesse: [...Object.values(EST_AUSSCHLUESSE), ...Object.values(AUSLAND_AUSSCHLUESSE)],
   },
   {
     id: "gewerbesteuer",
-    titel: "Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer",
-    fuerWen: "Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde",
+    titel: "Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer",
+    fuerWen: "Einzelunternehmen und GbR mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde",
     jahre: unterstuetzteJahre("gewerbesteuererklaerung"),
     nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GEWST_AUSSCHLUESSE),
   },
   {
+    id: "vorauszahlungen",
+    titel: "Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen",
+    fuerWen: "Freiberufler, Einzelunternehmen, kleine GmbH und UG",
+    jahre: unterstuetzteJahre("vorauszahlungen"),
+    nichtUnterstuetzt: VORAUS_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(VORAUS_AUSSCHLUESSE),
+  },
+  {
+    id: "feststellung",
+    titel: "GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten",
+    fuerWen: "GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland",
+    jahre: unterstuetzteJahre("feststellung"),
+    nichtUnterstuetzt: FESTSTELLUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: FESTSTELLUNG_AUSSCHLUESSE,
+  },
+  {
     id: "holding",
-    titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
-    fuerWen: "GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze",
+    titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten",
+    fuerWen: "GmbH und UG mit Beteiligungen oder Depot, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze",
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(AUSSCHLUESSE),
+    ausschluesse: [...Object.values(AUSSCHLUESSE), ...Object.values(DEPOT_AUSSCHLUESSE)],
   },
   {
     id: "gmbh",
     titel: "Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer",
-    fuerWen: "Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr",
+    fuerWen: "Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung",
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GMBH_AUSSCHLUESSE),
+  },
+  {
+    id: "buecher",
+    titel: "Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende",
+    fuerWen: "UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings",
+    jahre: unterstuetzteJahre("buecher"),
+    nichtUnterstuetzt: BUECHER_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
   },
   {
     id: "offenlegung",
@@ -133,6 +187,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("offenlegung"),
     nichtUnterstuetzt: OFFENLEGUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(OFFENLEGUNG_AUSSCHLUESSE),
+  },
+  {
+    id: "ausschuettung",
+    titel: "Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen",
+    fuerWen: "Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind",
+    jahre: unterstuetzteJahre("ausschuettung"),
+    nichtUnterstuetzt: AUSSCHUETTUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AUSSCHUETTUNG_AUSSCHLUESSE),
   },
   {
     id: "bescheid",
@@ -153,9 +215,33 @@ export const umfang = (): readonly Umfang[] => [
   {
     id: "konto",
     titel: "Kontoauszug mit den Buchungen abgleichen",
-    fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV",
+    fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: KONTO_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    id: "abruf",
+    titel: "Umsätze und Belege aus Qonto und Stripe holen",
+    fuerWen: "alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz",
+    jahre: unterstuetzteJahre("umsatzsteuer"),
+    nichtUnterstuetzt: ABRUF_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    id: "abgabe",
+    titel: "Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze",
+    fuerWen: "Alle, die mit einer Datei dieses Programms etwas abgeben",
+    jahre: unterstuetzteJahre("abgabe"),
+    nichtUnterstuetzt: ABGABE_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    id: "belege",
+    titel: "Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden",
+    fuerWen: "alle mit einer Buchungsdatei und Belegen als Dateien",
+    jahre: unterstuetzteJahre("umsatzsteuer"),
+    nichtUnterstuetzt: BELEGE_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
   {
@@ -167,12 +253,32 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(TAUSCH_AUSSCHLUESSE),
   },
   {
+    id: "firmenverkauf",
+    titel: "Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist",
+    fuerWen: "Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal",
+    jahre: unterstuetzteJahre("firmenverkauf"),
+    nichtUnterstuetzt: VERKAUF_NICHT_UNTERSTUETZT.alle,
+    ausschluesse: [...Object.values(VERKAUF_AUSSCHLUESSE), ...Object.values(VERKAUF_AUSSCHLUESSE_PRIVAT), ...Object.values(VERKAUF_AUSSCHLUESSE_HOLDING)],
+  },
+  {
+    id: "beteiligungswechsel",
+    titel: "Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird",
+    fuerWen: "GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen",
+    jahre: unterstuetzteJahre("beteiligungswechsel"),
+    nichtUnterstuetzt: WECHSEL_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(WECHSEL_AUSSCHLUESSE),
+  },
+  {
     id: "anlage-v",
-    titel: "Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses",
-    fuerWen: "Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört",
+    titel: "Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte",
+    fuerWen: "Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung",
     jahre: unterstuetzteJahre("vermietung"),
     nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(VERMIETUNG_AUSSCHLUESSE),
+    ausschluesse: [
+      ...Object.values(VERMIETUNG_AUSSCHLUESSE),
+      ...Object.values(PAAR_AUSSCHLUESSE).map((t) => `Nur bei einem Paar: ${t}`),
+      ...Object.values(DARLEHEN_AUSSCHLUESSE).map((t) => `Nur bei einem Darlehen für mehrere Zwecke: ${t}`),
+    ],
   },
   {
     id: "krypto",
@@ -183,12 +289,42 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(KRYPTO_AUSSCHLUESSE),
   },
   {
+    id: "auszahlungsvergleich",
+    titel: "Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen",
+    fuerWen: "Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen",
+    jahre: unterstuetzteJahre("auszahlungsvergleich"),
+    nichtUnterstuetzt: AUSZAHLUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AUSZAHLUNG_AUSSCHLUESSE),
+  },
+  {
+    id: "immobilienverkauf",
+    titel: "Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze",
+    fuerWen: "Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb",
+    jahre: unterstuetzteJahre("immobilienverkauf"),
+    nichtUnterstuetzt: IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(IMMOBILIENVERKAUF_AUSSCHLUESSE),
+  },
+  {
     id: "aktienvergleich",
-    titel: "Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",
+    titel: "Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",
     fuerWen: "Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu",
     jahre: unterstuetzteJahre("aktienvergleich"),
-    nichtUnterstuetzt: AKTIEN_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(AKTIEN_AUSSCHLUESSE),
+    nichtUnterstuetzt: [...AKTIEN_NICHT_UNTERSTUETZT, ...ANLAGE_NICHT_UNTERSTUETZT],
+    ausschluesse: [
+      ...[AKTIEN_AUSSCHLUESSE.fonds, AKTIEN_AUSSCHLUESSE.auslaendischeAktien, AKTIEN_AUSSCHLUESSE.keineAktien].map((x) => `Nur bei deutschen Aktien: ${x}`),
+      ...Object.entries(AKTIEN_AUSSCHLUESSE).filter(([k]) => !["fonds", "auslaendischeAktien", "keineAktien"].includes(k)).map(([, x]) => x),
+      `Nur bei ausländischen Aktien: ${ANLAGE_AUSSCHLUESSE["auslaendische-aktien"].besondereGesellschaft}`,
+      `Nur bei Fonds: ${ANLAGE_AUSSCHLUESSE.aktienfonds.besondererFonds}`,
+      `Nur bei Bitcoin: ${ANLAGE_AUSSCHLUESSE.bitcoin.andereKryptovorgaenge}`,
+    ],
+  },
+  {
+    id: "immobilienvergleich",
+    titel: "Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen",
+    fuerWen: "Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland",
+    jahre: unterstuetzteJahre("immobilienvergleich"),
+    nichtUnterstuetzt: IMMOBILIEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(IMMOBILIEN_AUSSCHLUESSE),
   },
   {
     id: "altersvorsorgedepot",
@@ -216,11 +352,27 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     id: "schenkung",
-    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt",
-    fuerWen: "Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben",
+    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt",
+    fuerWen: "Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben",
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(SCHENKUNG_AUSSCHLUESSE),
+    ausschluesse: [...Object.values(SCHENKUNG_AUSSCHLUESSE), ...Object.values(FIRMENANTEIL_AUSSCHLUESSE).map((t) => `Firmenanteil: ${t}`)],
+  },
+  {
+    id: "darlehen",
+    titel: "Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich",
+    fuerWen: "Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG",
+    jahre: unterstuetzteJahre("darlehen"),
+    nichtUnterstuetzt: DARLEHEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(DARLEHENSVERTRAG_AUSSCHLUESSE),
+  },
+  {
+    id: "finanzierungsvergleich",
+    titel: "Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich",
+    fuerWen: "Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung",
+    jahre: unterstuetzteJahre("finanzierungsvergleich"),
+    nichtUnterstuetzt: FINANZIERUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(FINANZIERUNG_AUSSCHLUESSE),
   },
   {
     id: "verspaetet",
@@ -239,6 +391,102 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
   },
   {
+    id: "anmeldung",
+    titel: "Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.",
+    fuerWen: "Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet",
+    jahre: unterstuetzteJahre("anmeldung"),
+    nichtUnterstuetzt: ANMELDUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANMELDUNG_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    id: "aufgabe",
+    titel: "Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen",
+    fuerWen: "Einzelunternehmen und Freiberufler mit EÜR, die ihren einzigen Betrieb ganz aufgeben und in einem Jahr auflösen",
+    jahre: unterstuetzteJahre("aufgabe"),
+    nichtUnterstuetzt: AUFGABE_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AUFGABE_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    id: "liquidation",
+    titel: "Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung",
+    fuerWen: "Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen",
+    jahre: unterstuetzteJahre("liquidation"),
+    nichtUnterstuetzt: LIQUIDATION_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(LIQUIDATION_AUSSCHLUESSE),
+  },
+  {
+    id: "erbfall",
+    titel: "Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung",
+    fuerWen: "Erwachsene, die nach deutschem Recht erben oder erben könnten",
+    jahre: unterstuetzteJahre("erbfall"),
+    nichtUnterstuetzt: ERBFALL_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ERBFALL_AUSSCHLUESSE),
+  },
+  {
+    id: "lohn",
+    titel: "Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte",
+    fuerWen: "Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen",
+    jahre: unterstuetzteJahre("lohn"),
+    nichtUnterstuetzt: LOHN_NICHT_UNTERSTUETZT,
+    ausschluesse: [...Object.values(LOHN_AUSSCHLUESSE), ...Object.values(KEIN_MINIJOB_AUSSCHLUESSE).map((t) => `Nur bei Anstellung und Geschäftsführung: ${t}`), ...Object.values(GEHALT_AUSSCHLUESSE)],
+  },
+  {
+    id: "lohnsteuer",
+    titel: "Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist",
+    fuerWen: "Arbeitgeber mit einem Lohnprogramm oder Lohnbüro",
+    jahre: unterstuetzteJahre("lohnsteuer"),
+    nichtUnterstuetzt: LOHNSTEUER_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(LOHNSTEUER_AUSSCHLUESSE),
+  },
+  {
+    id: "vorjahr",
+    titel: "Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert",
+    fuerWen: "GmbH, UG und Holding, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr",
+    jahre: unterstuetzteJahre("vorjahr"),
+    nichtUnterstuetzt: VORJAHR_ABSCHLUSS_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ABSCHLUSS_AUSSCHLUESSE),
+  },
+  {
+    id: "vorjahr-vergleich",
+    titel: "Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen",
+    fuerWen: "Selbständige, Angestellte, Vermieter und Anleger mit Anlage EÜR, V, N oder KAP. Genannt ist das neue Jahr",
+    jahre: vergleichbareJahre(),
+    nichtUnterstuetzt: VORJAHR_ERKLAERUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ERKLAERUNG_AUSSCHLUESSE),
+  },
+  {
+    id: "uebersicht",
+    titel: "Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei",
+    fuerWen: "Alle, die für sich, ein Einzelunternehmen und kleine GmbHs oder UGs mehrere Fristen im Blick behalten wollen",
+    jahre: unterstuetzteJahre("uebersicht"),
+    nichtUnterstuetzt: AKTE_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AKTE_AUSSCHLUESSE),
+  },
+  {
+    id: "pruefung",
+    titel: "Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen",
+    fuerWen: "Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr",
+    jahre: unterstuetzteJahre("pruefung"),
+    nichtUnterstuetzt: PRUEFUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: [PRUEFUNG_AUSSCHLUESSE, AUSSENPRUEFUNG_AUSSCHLUESSE, BERICHTIGUNG_AUSSCHLUESSE, VERFAHREN_AUSSCHLUESSE].flatMap((a) => Object.values(a)),
+  },
+  {
+    id: "wegzug",
+    titel: "Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung",
+    fuerWen: "Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding",
+    jahre: unterstuetzteJahre("wegzug"),
+    nichtUnterstuetzt: WEGZUG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(WEGZUG_AUSSCHLUESSE),
+  },
+  {
+    id: "immobilienkauf",
+    titel: "Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr",
+    fuerWen: "Privatpersonen, die ein fertiges Haus oder eine Wohnung in Deutschland kaufen, zum Selbstbewohnen, Vermieten oder beides. Das Jahr meint den Kaufvertrag",
+    jahre: unterstuetzteJahre("immobilienkauf"),
+    nichtUnterstuetzt: IMMOBILIENKAUF_NICHT_UNTERSTUETZT,
+    ausschluesse: [...Object.values(IMMOBILIENKAUF_AUSSCHLUESSE), ...Object.values(VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE)],
+  },
+  {
     id: "eignung",
     titel: "Selbst machen oder prüfen lassen: Fragebogen und Unterlagen für eine einmalige Prüfung",
     fuerWen: "Alle, die vor der Arbeit wissen wollen, ob ihr Fall hier geht",
@@ -250,9 +498,9 @@ export const umfang = (): readonly Umfang[] => [
 
 /** Ganze Fälle, für die es keinen Befehl gibt */
 export const OHNE_BEFEHL: readonly string[] = [
-  "Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber",
+  "Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
-  "Personengesellschaften, z. B. GbR",
+  "KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft",
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [

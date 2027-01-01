@@ -407,6 +407,45 @@ td.zahl {
   padding-left: 1rem;
 }
 
+.wahl + .warnung {
+  margin-bottom: 1.5rem;
+}
+
+.zusammen {
+  white-space: nowrap;
+}
+
+/* Zwei Spalten mit Beträgen lassen auf dem Handy keinen Platz für den Text. Dort stehen sie darunter. */
+@media (max-width: 39.99rem) {
+  .kontoblatt tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--linie);
+  }
+
+  .kontoblatt th,
+  .kontoblatt td {
+    padding-block: 0;
+    border: 0;
+  }
+
+  .kontoblatt th[scope="row"],
+  .kontoblatt thead th:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .kontoblatt td {
+    padding-top: 0.3rem;
+  }
+
+  .kontoblatt td:nth-child(2),
+  .kontoblatt th:nth-child(2) {
+    padding-left: 0;
+    text-align: left;
+  }
+}
+
 .summen > div {
   display: flex;
   justify-content: space-between;
@@ -567,6 +606,12 @@ td.zahl {
 
 .eintippen .zahl {
   font-size: 1.125rem;
+}
+
+.eintippen .ganz {
+  -webkit-hyphens: none;
+  hyphens: none;
+  white-space: nowrap;
 }
 
 .gross-kz {

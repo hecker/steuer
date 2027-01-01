@@ -1,0 +1,40 @@
+{
+  "format": "steuern-akte/1",
+  "art": "gesellschaft",
+  "name": "Sandkorn Holding GmbH (erfunden)",
+  "seit": "2026-02-10",
+  "jahre": [
+    {
+      "jahr": 2026,
+      "steuerberatung": false,
+      "stand": {
+        "abschluss": { "stand": "fehlt" },
+        "koerperschaftsteuer": { "stand": "fehlt" },
+        "gewerbesteuer": { "stand": "fehlt" },
+        "umsatzsteuer": { "stand": "fehlt" },
+        "ebilanz": { "stand": "fehlt" },
+        "feststellung": { "stand": "fehlt" },
+        "offenlegung": { "stand": "fehlt" }
+      },
+      "meldungen": { "voranmeldung": "keine", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "koerperschaftsteuer": [], "gewerbesteuer": [] }
+    }
+  ],
+  "allesErledigtBis": null,
+  "abgaben": [],
+  "erledigt": [],
+  "weitere": [],
+  "zahlungen": [
+    { "am": "2026-06-23", "richtung": "von", "partner": "Wolkenwerk GmbH (erfunden)", "art": "ausschuettung", "betrag": "29450,00" },
+    { "am": "2026-07-01", "richtung": "an", "partner": "Wolkenwerk GmbH (erfunden)", "art": "darlehen", "betrag": "15000,00" },
+    { "am": "2026-09-01", "richtung": "von", "partner": "Wolkenwerk GmbH (erfunden)", "art": "zinsen", "betrag": "5000,00" }
+  ],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

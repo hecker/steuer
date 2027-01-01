@@ -2,12 +2,13 @@
 titel: EÜR selber machen
 suchtitel: "EÜR selber machen: Anleitung mit Beispiel"
 beschreibung: "Die Einnahmenüberschussrechnung selbst machen: wer sie nutzen darf, was in welche Zeile der Anlage EÜR kommt und welche Fehler Geld kosten. Mit Beispiel."
-kurz: "Als Freiberufler oder mit einem kleinen Gewerbe kannst du die EÜR selbst machen. Du stellst zusammen, welche Einnahmen und Ausgaben im Jahr wirklich geflossen sind, und trägst sie in die Anlage EÜR ein. Die schickst du über ELSTER mit deiner Steuererklärung ab. UG und GmbH dürfen keine EÜR machen, sie brauchen eine Bilanz."
+kurz: "Als Freiberufler oder mit einem kleinen Gewerbe kannst du die Einnahmenüberschussrechnung (EÜR) selbst machen. Du stellst zusammen, welche Einnahmen und Ausgaben im Jahr wirklich geflossen sind, und trägst sie in die Anlage EÜR ein. Die schickst du über ELSTER mit deiner Steuererklärung ab. UG und GmbH dürfen keine EÜR machen, sie brauchen eine Bilanz."
 reihe: 3
 veroeffentlicht: "2026-12-31"
-geaendert: "2026-12-31"
+geaendert: "2027-01-01"
 geprueft: "2026-12-31"
-weiter: [umsatzsteuer-voranmeldung-selber-machen, reverse-charge-software-ausland]
+lage: [selbststaendig]
+stichworte: [euer, elster]
 quellen:
   - text: "Bundesfinanzministerium: Anlage EÜR 2026 mit Anleitung"
     url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile
@@ -41,7 +42,7 @@ Kleinunternehmer nutzen dieselbe Anlage EÜR. Eine formlose Liste reicht nicht.
 3. **Größere Anschaffungen trennen.** Dinge, die du länger als ein Jahr nutzt, werden abgeschrieben. Dafür gibt es Regeln, siehe unten.
 4. **Pauschalen ergänzen.** Zum Beispiel Homeoffice-Tage und Fahrten mit dem privaten Auto.
 5. **In ELSTER eintragen.** Das Formular heißt „Einnahmenüberschussrechnung (Anlage EÜR)“. Hast du Geräte gekauft, füllst du auch die Anlage AVEÜR aus.
-6. **Gewinn übernehmen.** Er gehört in deine Einkommensteuererklärung, bei Freiberuflern in die Anlage S, beim Gewerbe in die Anlage G.
+6. **Gewinn übernehmen.** Er gehört in deine [Einkommensteuererklärung](/ratgeber/steuererklaerung-selbststaendige), bei Freiberuflern in die Anlage S, beim Gewerbe in die Anlage G.
 
 Für 2026 war das Formular am 31. Dezember 2026 in ELSTER noch nicht freigeschaltet. Abgeben musst du ohne Steuerberatung bis zum 2. August 2027.
 

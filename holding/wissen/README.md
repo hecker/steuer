@@ -63,13 +63,22 @@ Quellen: [§ 8b KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html), [
 - Maßgeblich ist der Feststellungsbescheid, nicht der Verlustvortrag der Bilanz. Beide weichen oft ab, weil § 8b Verluste streicht.
 - Gehen in fünf Jahren mehr als 50 % der Anteile an der Holding an einen Erwerber, ist der Vortrag grundsätzlich weg ([§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html)).
 
-## 6. Geschäfte mit dem Gesellschafter
+## 6. Geschäfte mit Gesellschaftern
 
 - **Verdeckte Gewinnausschüttung (vGA):** Ein Vorteil, den ein fremder Dritter nicht bekommen hätte. Er mindert das Einkommen nicht ([§ 8 Abs. 3 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8.html)) und gilt beim Gesellschafter als Ausschüttung ([§ 20 Abs. 1 Nr. 1 EStG](https://www.gesetze-im-internet.de/estg/__20.html)). Typisch: Darlehen an den Gesellschafter ohne oder mit zu wenig Zins, zu hoher Zins für sein Darlehen.
 - Wer die Gesellschaft beherrscht, braucht **vorher** eine klare Vereinbarung und muss sich daran halten. Rückwirkend geht nichts ([R 8.5 und H 8.5](https://ksth.bundesfinanzministerium.de/ksth/2022/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-8/inhalt.html)).
 - **Ausschüttung an den Gesellschafter:** Die Gesellschaft behält 25 % Kapitalertragsteuer und 5,5 % Soli darauf ein, dazu gegebenenfalls Kirchensteuer ([§ 43a EStG](https://www.gesetze-im-internet.de/estg/__43a.html)). Vorher muss sie in der Regel beim Bundeszentralamt für Steuern die Kirchensteuer abfragen ([§ 51a Abs. 2c EStG](https://www.gesetze-im-internet.de/estg/__51a.html)). Anmelden und zahlen muss sie **am Tag der Auszahlung**, nicht erst im Folgemonat ([§ 44 Abs. 1 Satz 5 EStG](https://www.gesetze-im-internet.de/estg/__44.html)). Nennt der Beschluss keinen Tag, gilt der Tag nach dem Beschluss (§ 44 Abs. 2).
 - **Einlagekonto:** Zuzahlungen in die Kapitalrücklage werden jedes Jahr gesondert erklärt. Eine Ausschüttung nimmt zuerst den Gewinn, erst danach die Einlagen ([§ 27 KStG](https://www.gesetze-im-internet.de/kstg_1977/__27.html)).
 - **Zinsen an den Gesellschafter** ab 10 % Beteiligung versteuert er mit seinem persönlichen Satz ([§ 32d Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)). Für ein normales Darlehen behält die Gesellschaft keine Kapitalertragsteuer ein ([§ 43 EStG](https://www.gesetze-im-internet.de/estg/__43.html)).
+
+**Mehrere Gesellschafter.** Bilanz, GuV und Steuern der Holding rechnen sich gleich. Dazu kommen diese Regeln:
+
+- **Verteilung:** Der Gewinn geht nach den Anteilen an alle, außer der Gesellschaftsvertrag sagt etwas anderes ([§ 29 Abs. 3 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__29.html)). *Im Werkzeug:* Eine andere Verteilung bricht ab.
+- **Beschluss:** Die Gesellschafter stellen den Abschluss fest und entscheiden über den Gewinn ([§ 46 Nr. 1](https://www.gesetze-im-internet.de/gmbhg/__46.html)). Es zählt die Mehrheit der Stimmen, jeder Euro Anteil ist eine Stimme ([§ 47 Abs. 1 und 2](https://www.gesetze-im-internet.de/gmbhg/__47.html)). Ohne Versammlung geht es nur, wenn alle in Textform zustimmen oder mit der Abgabe in Textform einverstanden sind ([§ 48 Abs. 2](https://www.gesetze-im-internet.de/gmbhg/__48.html)).
+- **Gründung:** Jeder zahlt im Verhältnis seiner Einlage ([§ 19 Abs. 1](https://www.gesetze-im-internet.de/gmbhg/__19.html)). Vor der Anmeldung muss auf jeden Anteil ein Viertel gezahlt sein ([§ 7 Abs. 2](https://www.gesetze-im-internet.de/gmbhg/__7.html)), bei der UG alles ([§ 5a Abs. 2](https://www.gesetze-im-internet.de/gmbhg/__5a.html)).
+- **Zuzahlung von einem allein:** Steigt dadurch der Wert der Anteile der anderen, gilt das als Schenkung an sie ([§ 7 Abs. 8 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__7.html)). *Im Werkzeug:* Zuzahlungen, die nicht den Anteilen folgen, brechen ab.
+- *Offen:* ob das auch für ein zinsloses Darlehen von nur einem Gesellschafter gilt. *Im Werkzeug:* rechnen und darauf hinweisen.
+- **Kirchensteuer und Runden:** Die Steuer wird je Person gerechnet und gerundet. *Im Werkzeug:* Das macht der Befehl `ausschuettung`, die Holdingdatei übernimmt die Summen.
 
 ## 7. Umsatzsteuer
 
@@ -141,7 +150,17 @@ Ohne Steuerberatung und ohne Verlängerung.
 - *Offen:* ob die Grenze mit nicht abziehbarer Umsatzsteuer zählt.
 - *Im Werkzeug:* Es zählt die ganze Ausgabe. Liegt sie nur ohne Umsatzsteuer unter 800 €, wird auch steuerlich verteilt, mit Hinweis.
 
+**Kryptowerte: Wann ist ein Kursverlust von Dauer?** Das [BMF-Schreiben vom 06.03.2025](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf) sagt dazu nichts. Die 5-%-Regel des [BMF-Schreibens vom 02.09.2016](https://ao.bundesfinanzministerium.de/esth/2016/C-Anhaenge/Anhang-09/VI/inhalt.html) gilt für börsennotierte Aktien und Aktienfonds im Anlagevermögen. *Im Werkzeug:* In der Handelsbilanz wird abgeschrieben, in der Steuerbilanz nicht. Das ist erlaubt, weil die steuerliche Abschreibung ein Wahlrecht ist ([§ 6 Abs. 1 Nr. 2 Satz 2 EStG](https://www.gesetze-im-internet.de/estg/__6.html)).
+
+**Kurs am 31.12. mit oder ohne Kaufgebühren?** Für die Handelsbilanz steht das nicht ausdrücklich im Gesetz ([§ 253 Abs. 4 HGB](https://www.gesetze-im-internet.de/hgb/__253.html)). *Im Werkzeug:* reiner Kurs, also der niedrigere Wert. Auf die Steuer wirkt das nicht.
+
+**Börsengehandelte Fonds im Umlaufvermögen: Darf die Steuerbilanz abschreiben?** Das [BMF-Schreiben vom 02.09.2016](https://ao.bundesfinanzministerium.de/esth/2016/C-Anhaenge/Anhang-09/VI/inhalt.html) nennt in Rn. 17 börsengehandelte Wertpapiere des Umlaufvermögens, regelt Fonds in Rn. 24 aber nur im Anlagevermögen. *Im Werkzeug:* In der Handelsbilanz wird abgeschrieben, in der Steuerbilanz nicht. Das ist erlaubt, weil die steuerliche Abschreibung ein Wahlrecht ist.
+
+**Kryptowerte in Bilanz und GuV.** Eigene Posten gibt es nicht. *Im Werkzeug:* im Anlagevermögen ein eigener Posten bei den Finanzanlagen, im Umlaufvermögen sonstige Vermögensgegenstände, Gewinne und Verluste in den sonstigen betrieblichen Erträgen und Aufwendungen. Auf die Steuer wirkt das nicht.
+
 ## Noch nicht geprüft
+
+- Zeilen der Vordrucke für Fonds und für ausländische Steuern in der Körperschaftsteuererklärung.
 
 - Ob für die spätere Steuer aus der kleinen Abgrenzung eine Rückstellung nach § 249 HGB nötig ist.
 - Zeilen der Vordrucke (KSt 1 mit Anlagen, GewSt 1 A, Kapitalertragsteuer-Anmeldung). Belegt sind für 2025 nur zwei Angaben aus der Hilfe von „Mein ELSTER“: Der Abschnitt zu § 8b steht in der Anlage GK in den [Zeilen 150 bis 195](https://www.elster.de/eportal/helpGlobal?themaGlobal=help_kst_2025), der Gewinn in GewSt 1 A in [Zeile 39](https://www.elster.de/eportal/helpGlobal?themaGlobal=help_gewst_ufa_20_2025). Für 2026 gab es am 31.12.2026 noch keine Hilfe.

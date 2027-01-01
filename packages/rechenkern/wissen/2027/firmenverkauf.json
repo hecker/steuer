@@ -1,0 +1,24 @@
+{
+  "jahr": 2027,
+  "thema": "firmenverkauf",
+  "quellen": {
+    "estg17": {"titel": "§ 17 EStG", "url": "https://www.gesetze-im-internet.de/estg/__17.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2 Satz 7 zum bedingten Kaufpreis gilt erst für Verkäufe nach dem 31.12.2026 (§ 52 Abs. 25b EStG). Solche Verkäufe brechen ab."},
+    "estg3": {"titel": "§ 3 EStG", "url": "https://www.gesetze-im-internet.de/estg/__3.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg3c": {"titel": "§ 3c EStG", "url": "https://www.gesetze-im-internet.de/estg/__3c.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg32a": {"titel": "§ 32a EStG", "url": "https://www.gesetze-im-internet.de/estg/__32a.html", "geprueft": "2027-01-01", "hinweis": "Der Tarif gilt „ab dem Veranlagungszeitraum 2026“. Ein späteres Gesetz kann ihn für 2027 noch ändern."},
+    "estg34": {"titel": "§ 34 EStG", "url": "https://www.gesetze-im-internet.de/estg/__34.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2 Nr. 1 nennt Gewinne nach §§ 14, 16 und 18, nicht nach § 17. Den ermäßigten Steuersatz gibt es hier nicht."},
+    "solzg4": {"titel": "§ 4 SolzG 1995", "url": "https://www.gesetze-im-internet.de/solzg_1995/__4.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "esth17": {"titel": "EStH 2025, R 17 und H 17", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/b-Gewerbebetrieb-15-17/Paragraf-17/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Amtliches Einkommensteuer-Handbuch."},
+    "kstg8b": {"titel": "§ 8b KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__8b.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2 und Abs. 3 Satz 1 bis 3. Der Satz von 5 % steht im Wissen zur Körperschaftsteuer."},
+    "ksth8b": {"titel": "KStH 2026, H 8b", "url": "https://ksth.bundesfinanzministerium.de/ksth/2026/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-8b/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Amtliches Körperschaftsteuer-Handbuch."},
+    "gewstg7": {"titel": "§ 7 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__7.html", "geprueft": "2027-01-01", "hinweis": "Der Gewerbeertrag geht vom Gewinn nach dem Körperschaftsteuergesetz aus. Die 5 % zählen deshalb auch hier."},
+    "umwstg22": {"titel": "§ 22 UmwStG", "url": "https://www.gesetze-im-internet.de/umwstg_2006/__22.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2: Sperrfrist nach einem Anteilstausch. Die Rechnung dazu kommt aus dem Wissen zum Anteilstausch. Abs. 1: Hat die Holding selbst einen Betrieb eingebracht, versteuert sie den Einbringungsgewinn I. Das bricht ab."}
+  },
+  "werte": {
+    "mindestanteil": {"wert": 1, "einheit": "Prozent", "text": "Privater Verkauf: Ab diesem Anteil, irgendwann in den letzten fünf Jahren, gilt § 17 EStG", "quelle": "estg17", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "steuerpflichtigerTeil": {"wert": 60, "einheit": "Prozent", "text": "Privater Verkauf: steuerpflichtiger Teil von Preis, Kosten und Anschaffungskosten (Teileinkünfteverfahren)", "quelle": "estg3", "stelle": "Nr. 40 Satz 1 Buchst. c; § 3c Abs. 2 EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "hoechststeuersatz": {"wert": 45, "einheit": "Prozent", "text": "Höchster Satz der Einkommensteuer, für das Rechenbeispiel zur Steuer des Gründers", "quelle": "estg32a", "stelle": "Abs. 1 Satz 2 Nr. 5", "geprueft": "2027-01-01", "status": "belegt"},
+    "soliSatz": {"wert": 5.5, "einheit": "Prozent", "text": "Solidaritätszuschlag, für das Rechenbeispiel zur Steuer des Gründers", "quelle": "solzg4", "stelle": "Satz 1", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}

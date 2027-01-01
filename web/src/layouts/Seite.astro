@@ -30,6 +30,7 @@ const fontFace = `@font-face{font-family:Geist;src:url(${schrift}) format("woff2
     <title>{titel}</title>
     <meta name="description" content={beschreibung} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <link rel="alternate" type="text/markdown" href={`${pfad === '/' ? '/index' : pfad}.md`} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={schrift} as="font" type="font/woff2" crossorigin />
@@ -70,7 +71,7 @@ const fontFace = `@font-face{font-family:Geist;src:url(${schrift}) format("woff2
     <footer class="fuss">
       <p>Ein Werkzeug zum Selbermachen, keine Steuerberatung. <a href="/#grenzen">Grenzen</a></p>
       <a href="/vorlagen">Vorlagen</a>
-      <a href="/warum">Warum steuern.dev</a>
+      <a href="/warum">Warum {config.name}</a>
       <a href="/impressum">Impressum</a>
       <a href="/datenschutz">Datenschutz</a>
       <span aria-live="polite"><button type="button" class="statistik-schalter" hidden></button></span>

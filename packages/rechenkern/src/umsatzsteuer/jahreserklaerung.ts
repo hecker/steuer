@@ -118,6 +118,8 @@ export interface Umsatzsteuerjahreserklaerung {
   /** Woher der Rest kommt. Die drei Teile ergeben zusammen den Rest. null bei Festsetzung für das Jahr. */
   aufteilung: { rundungCent: Cent; abweichungenCent: Cent; ohneMeldungCent: Cent } | null;
   erklaerung: string[];
+  /** Hält die Abgabe auf. Dieselben Texte stehen auch unter `hinweise`. */
+  offen: string[];
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -143,7 +145,7 @@ function monateSpaeter(t: Tag, monate: number): Tag {
 }
 
 /** Abgabefrist ohne Steuerberatung. Nur ein Ende vor Dezember verkürzt sie, ein Beginn im Jahr nicht (UStAE Abschnitt 18.1 Abs. 4). */
-function erklaerungsfrist(jahr: number, ende: Tag, wissen: Wissen): Jahresfrist {
+export function erklaerungsfrist(jahr: number, ende: Tag, wissen: Wissen): Jahresfrist {
   const silvester = tag(jahr, 12, 31);
   if (ende >= silvester) return verschoben(monatsende(silvester, wissen.wert("abgabeMonate")));
   // Die Frist beginnt mit dem Tag nach dem Ende und zählt ihn mit. Sie endet am Tag davor im nächsten Monat, fehlt er dort, am Monatsletzten.
@@ -160,8 +162,8 @@ const hatGewechselt = ({ firma, buchungen }: Buchhaltung): boolean =>
   (firma.umsatzsteuerSeit !== null && firma.umsatzsteuerSeit !== "immer")
   || buchungen.some((b) => ((b.art === "ausgabe" || b.art === "anlage") && b.kaufAlsKleinunternehmer === false) || (b.art === "einnahme" && b.zahlungAlsKleinunternehmer === false));
 
-/** Kleinunternehmer mit offenem Stand: Käufe vor einem Wechsel stehen oft nicht in dieser Datei, deshalb ein Hinweis. */
-function hinweisAufBerichtigung(buchhaltung: Buchhaltung, wissen: Wissen, noetig: boolean): string[] {
+/** Kleinunternehmer mit offenem Stand: Käufe vor einem Wechsel stehen oft nicht in dieser Datei. Bei Ja wäre das Ergebnis falsch, deshalb hält die Frage die Abgabe auf. */
+function frageAnKleinunternehmer(buchhaltung: Buchhaltung, wissen: Wissen, noetig: boolean): string[] {
   const { jahr, firma, umsatzsteuerjahr: a } = buchhaltung;
   if (firma.umsatzsteuer !== "kleinunternehmer" || a?.trifftZu.vorsteuerberichtigung === false) return [];
   const gewechselt = hatGewechselt(buchhaltung);
@@ -297,10 +299,10 @@ function rechneZeilen(buchhaltung: Buchhaltung, zeilen: ReadonlyMap<string, Vorg
 }
 
 /** Rechnet einen Zeitraum wie die Voranmeldung, aber ohne Sondervorauszahlung und unabhängig vom Rhythmus der Firma. */
-const alsVoranmeldung = (firma: Firma, z: Zeitraum, vorgaenge: readonly Vorgang[]): Voranmeldung =>
+export const alsVoranmeldung = (firma: Firma, z: Zeitraum, vorgaenge: readonly Vorgang[]): Voranmeldung =>
   ausVorgaengen({ ...firma, voranmeldung: z.rhythmus, dauerfristverlaengerung: false, sondervorauszahlung: null }, z, vorgaenge);
 
-function vergleiche(firma: Firma, z: Zeitraum, gemeldet: GemeldeteVoranmeldung | null, sondervorauszahlung: Cent, vorgaenge: readonly Vorgang[]): Periodenvergleich & { ohneAbzugCent: Cent } {
+export function vergleiche(firma: Firma, z: Zeitraum, gemeldet: GemeldeteVoranmeldung | null, sondervorauszahlung: Cent, vorgaenge: readonly Vorgang[]): Periodenvergleich & { ohneAbzugCent: Cent } {
   const eigene = vorgaenge.filter((v) => v.datum !== null && v.datum >= z.von && v.datum <= z.bis);
   const ohne = (...ids: string[]): Cent => alsVoranmeldung(firma, z, eigene.filter((v) => !ids.includes(v.id))).vorauszahlungCent;
   const { positionen, vorauszahlungCent: ohneAbzugCent } = alsVoranmeldung(firma, z, eigene);
@@ -413,6 +415,7 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
   const fehlt = offeneFragen(buchhaltung, wissen, noetig);
   fehlt.push(...wechselmeldungen(buchhaltung, ganzesJahr, "jahreserklaerung"));
   const berichtigungOffen = pruefeBerichtigungen(buchhaltung);
+  const ungeklaert = frageAnKleinunternehmer(buchhaltung, wissen, noetig);
   if (noetig && zuFrueh.length > 0) fehlt.push(frageNachRueckzahlung(zuFrueh.map((v) => v.id)));
   if (noetig && unklar.length > 0) fehlt.push(frageNachZahlung(unklar.map((v) => v.id), String(jahr)));
   if (!klein && a?.abgeben) fehlt.push("umsatzsteuerjahr: „abgeben“ gibt es nur für Kleinunternehmer. Alle anderen geben die Jahreserklärung immer ab. Bitte weglassen.");
@@ -429,8 +432,9 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
       ...kopf, frist: null, angaben: [], positionen: [], berechnung: [], jahressteuerCent: 0,
       vorauszahlungssoll: { herkunft: "voranmeldungen", voranmeldungenCent: 0, sondervorauszahlungCent: 0, summeCent: 0 }, restCent: 0, zahlung: null, vergleich: [], aufteilung: null, erklaerung: [],
       abgabe: { noetig: false, grund: `Kleinunternehmer ohne § 13b-Steuer geben für ${jahr} keine Umsatzsteuer-Jahreserklärung ab (§ 19 Abs. 1 Satz 2 UStG).` },
+      offen: ungeklaert,
       hinweise: [
-        ...hinweisAufBerichtigung(buchhaltung, wissen, noetig),
+        ...ungeklaert,
         "Verlangt das Finanzamt eine Jahreserklärung, trag unter „umsatzsteuerjahr“ \"abgeben\": true ein (§ 149 Abs. 1 Satz 2 AO).",
         "Eine Erklärung ist auch nötig bei Waren oder neuen Fahrzeugen aus dem EU-Ausland oder wenn auf einer Rechnung zu Unrecht Umsatzsteuer steht. Das erkennt das Programm nicht.",
       ],
@@ -495,7 +499,7 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
   return {
     ...kopf, abgabe: { noetig: true, grund }, frist, angaben, positionen, berechnung, jahressteuerCent,
     vorauszahlungssoll: { herkunft: festgesetzt === null ? "voranmeldungen" : "festsetzung", voranmeldungenCent: festgesetzt === null ? gemeldetCent : 0, sondervorauszahlungCent, summeCent: sollCent },
-    restCent, zahlung, vergleich, aufteilung, erklaerung, hinweise,
+    restCent, zahlung, vergleich, aufteilung, erklaerung, offen: ungeklaert, hinweise,
   };
 
   /** Fehlt eine Voranmeldung, wäre das Soll zu niedrig. Nie als 0 zählen. */
@@ -595,7 +599,7 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
       if (zuFrueh.length > 0) hinweise.push(`„abgegeben“ liegt vor dem Ende des Zeitraums: ${zuFrueh.join(", ")}. Bitte das Datum prüfen.`);
     } else if (meldungen.length > 0) hinweise.push("Wegen „festgesetzt“ zählen die eingetragenen Voranmeldungen nicht zusätzlich.");
     if (festgesetzt !== null) hinweise.push(`Hast du für ${jahr} schon eine Jahreserklärung abgegeben? Dann ist das eine berichtigte Erklärung: Trag in ${nr("berichtigt")} eine 1 ein. Hat das Finanzamt nur geschätzt und du gibst zum ersten Mal ab, bleibt das Feld leer.`);
-    hinweise.push(...berichtigungOffen, ...hinweisAufBerichtigung(buchhaltung, wissen, true));
+    hinweise.push(...berichtigungOffen, ...ungeklaert);
     if (befreit && a?.befreiungBestaetigt && offen.length > 0) hinweise.push("Du hast die Befreiung von Voranmeldungen bestätigt. Gerechnet wird damit, geprüft hat das Programm sie nicht.");
     if (klein && a?.abgeben !== true) hinweise.push("Als Kleinunternehmer gibst du die Jahreserklärung ab, weil du Steuer nach § 13b UStG schuldest (§ 18 Abs. 4a UStG).");
     if (firma.gruendung !== null && jahrVon(firma.gruendung) === jahr && !klein) hinweise.push(`Hast du ${jahr} neu angefangen und auf die Kleinunternehmerregelung verzichtet? Ob dann in Zeile 18 (Kennzahl 136) ein Datum gehört, sagt die Anleitung nicht eindeutig. Bitte beim Finanzamt nachfragen.`);

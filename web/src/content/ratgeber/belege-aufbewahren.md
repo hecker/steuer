@@ -7,7 +7,8 @@ reihe: 11
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [euer-selber-machen, laptop-handy-privat-geschaeftlich]
+lage: [selbststaendig, gmbh-holding]
+stichworte: [belege, euer]
 quellen:
   - text: "§ 147 AO: Aufbewahrung, Fristen in Abs. 3 und 4"
     url: https://www.gesetze-im-internet.de/ao_1977/__147.html

@@ -79,6 +79,17 @@ test("Offenes: Übersicht führt zur Stelle, jede Stelle zur Buchung oder Datei"
   assert.match(ust, /<section id="klaeren">[\s\S]*Kein Beleg genannt: [\s\S]*Bahnfahrt[\s\S]*Beleg nicht im Ordner: [\s\S]*Drucker[\s\S]*1 offene Frage/);
 });
 
+test("Geschätzte Angaben: Warnung auf jeder Seite der Datei, bei Offenes und vor dem Absenden, nur für ihren Zeitraum", async (t) => {
+  const app = await starte(t, join(wurzel, "packages/cli/beispiel/abgabe"), "2026-07-02");
+  const offen = (await app.seite(`/offen?${D}`)).text;
+  assert.match(offen, /<section id="schaetzungen">[\s\S]*Buchung „a02“: netto 200,00, steuer 38,00[\s\S]*Rechnung der Gerberei/);
+  for (const seite of ["/gewinn", "/buchungen", "/offen"]) assert.match((await app.seite(`${seite}?${D}`)).text, /<strong>Vorläufig:<\/strong> In dieser Datei ist 1 Angabe geschätzt/, seite);
+  const klaeren = async (q: string): Promise<string> => /<section id="klaeren">[\s\S]*?<\/section>/.exec((await app.seite(`/umsatzsteuer?${D}&zeitraum=2026-${q}`)).text)?.[0] ?? "";
+  assert.match(await klaeren("Q2"), /1 geschätzte Angabe<\/a>, der Beleg fehlt noch[\s\S]*pnpm steuern abgabe/);
+  assert.doesNotMatch(await klaeren("Q1"), /geschätzte Angabe/);
+  assert.match((await app.seite(`/elster?${D}&zeitraum=2026-Q2`)).text, /Noch nicht absenden: \d+ Punkte sind offen/);
+});
+
 test("Vor dem Absenden: Eine Rechnung ohne Zahlungstag zählt als offen, aber nur bis zum Ende ihres Zeitraums", async (t) => {
   const o = neuerOrdner();
   const rechnung = (id: string, tag: string): Felder => ({ id, art: "einnahme", text: `Kundin ${id}`, steuerfall: "regel-19", netto: "2000,00", steuer: "380,00", rechnungsdatum: tag, leistungsdatum: tag, zahlungsdatum: null });

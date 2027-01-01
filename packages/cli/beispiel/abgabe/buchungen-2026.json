@@ -1,0 +1,16 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {"name": "Buchbinderei Beispiel (erfunden)", "steuernummer": "9999012345678", "rechtsform": "einzelunternehmen", "umsatzsteuer": "ist", "voranmeldung": "quartal"},
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Zehn Notizbücher, RE-2026-001", "steuerfall": "regel-19", "netto": "800,00", "steuer": "152,00", "rechnungsdatum": "2026-02-02", "leistungsdatum": "2026-01-30", "zahlungsdatum": "2026-02-12"},
+    {"id": "a01", "art": "ausgabe", "text": "Falzbein und Ahlen", "kategorie": "arbeitsmittel", "steuerfall": "inland-19", "netto": "60,00", "steuer": "11,40", "rechnungsdatum": "2026-03-05", "leistungsdatum": "2026-03-05", "zahlungsdatum": "2026-03-05"},
+    {"id": "e02", "art": "einnahme", "text": "Gästebuch, RE-2026-002", "steuerfall": "regel-19", "netto": "500,00", "steuer": "95,00", "rechnungsdatum": "2026-05-11", "leistungsdatum": "2026-05-08", "zahlungsdatum": "2026-05-20"},
+    {
+      "id": "a02", "art": "ausgabe", "text": "Leder", "kategorie": "waren", "steuerfall": "inland-19", "netto": "200,00", "steuer": "38,00", "rechnungsdatum": "2026-06-15", "leistungsdatum": "2026-06-15", "zahlungsdatum": "2026-06-15",
+      "schaetzungen": [
+        {"felder": ["netto", "steuer"], "grund": "Die Rechnung ist noch nicht da", "grundlage": "Gleiche Menge Leder wie im Juni 2025, damals 200,00 € netto", "ersetztDurch": "Rechnung der Gerberei über die Lieferung vom 15.06.2026"}
+      ]
+    }
+  ]
+}

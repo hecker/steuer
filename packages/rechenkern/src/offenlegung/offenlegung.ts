@@ -1,20 +1,23 @@
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { FORMAT } from "../buchungen/format.ts";
 import { leseJson } from "../buchungen/json.ts";
-import { type Tag, keinWerktag, monatsende, naechsterWerktag, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, keinWerktag, monatsende, naechsterWerktag, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { ugRegelnGelten } from "../holding/steuern.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
 import { berechneGmbh } from "../gmbh/abschluss.ts";
 import { GMBH_FORMAT } from "../gmbh/format.ts";
 import { GMBH_KONTEN } from "../gmbh/konten.ts";
 import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { type Posten, type Saldo, berechneHolding } from "../holding/abschluss.ts";
-import { HOLDING_FORMAT } from "../holding/format.ts";
+import { depotbewertung } from "../holding/depot/format.ts";
+import { HOLDING_FORMAT, type Holdinggesellschafter } from "../holding/format.ts";
 import { type Konto, kontenplan } from "../holding/konten.ts";
+import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, pruefeDeckung } from "../holding/einlagen.ts";
 import { leseHolding } from "../holding/lesen.ts";
 import type { Groessenklasse, Offenlegung } from "../holding/offenlegung.ts";
-import { type Bilanzzeile, type Registerbilanz, mitDavon, registerbilanz } from "./bilanz.ts";
+import { type Bilanzzeile, type Registerbilanz, mitDavon, mitNichtEingefordert, registerbilanz } from "./bilanz.ts";
 import { type Dokumentblock, sichtbareZeichen } from "./dokument.ts";
 import { type Anhangsangaben, type Einreichungsweg, HAFTUNGSARTEN, OFFENLEGUNG_NICHT_UNTERSTUETZT, type Offenlegungsdatei, PERSONENGRUPPEN, type Zweijahresbetrag } from "./format.ts";
 import { leseOffenlegung } from "./lesen.ts";
@@ -40,10 +43,14 @@ interface Quellabschluss {
   /** Nur die Beträge, die das Programm kennt. Darunter dürfen die Angaben nicht liegen. */
   forderungenGesellschafter: Zweijahresbetrag;
   schuldenGesellschafter: Zweijahresbetrag;
-  /** nur Holding */
-  gesellschafter: string | null;
+  /** nur Holding. `schuldetCent`: Darlehen und offene Zinsen dieser Person */
+  gesellschafter: (Holdinggesellschafter & { schuldetCent: Cent })[] | null;
   offeneEinlagenCent: Cent;
+  /** Was im Abschluss selbst offen ist. Hinterlegt wird erst der fertige. */
+  offen: readonly string[];
   darlehen: boolean;
+  /** nur Holding: Sätze zur Bewertung des Depots */
+  depotbewertung: readonly string[];
 }
 
 export interface Einreichung {
@@ -66,7 +73,7 @@ export interface Einreichung {
   protokoll: string | null;
   schritte: string[];
   hinweise: string[];
-  offen: string[];
+  offeneRechtsfragen: string[];
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -80,25 +87,31 @@ function formatVon(inhalt: string): string {
 
 const stammkapital = (salden: readonly Saldo[]): Cent => -(salden.find((s) => s.konto === "2000")?.saldoCent ?? 0);
 
+const GRUENDUNGSJAHR = "Die Unterlagen für das Unternehmensregister gibt es für das Gründungsjahr noch nicht: Die Vorlagen zeigen ein volles Jahr und ein Vorjahr. Ob hinterlegen reicht und bis wann, sagt der Abschluss selbst.";
+
 function ausHolding(inhalt: string): Quellabschluss {
   const h = leseHolding(inhalt);
+  if (h.gruendung) throw new SteuernFehler(GRUENDUNGSJAHR);
   const a = berechneHolding(h);
   const vorher = (konten: string[]): Cent => summe(konten.map((k) => h.vorjahr.salden.get(k) ?? 0));
   const darlehen = (art: string): string[] => h.darlehen.filter((d) => d.art === art).map((d) => d.konto);
+  const schuldet = (name: string): Cent => summe(h.darlehen.filter((d) => d.art === "an-gesellschafter" && d.gesellschafter === name)
+    .map((d) => (a.saldenliste.find((s) => s.konto === d.konto)?.saldoCent ?? 0) + (leseBetrag(a.folgejahr.zinsenJahresbeginn[d.name] ?? "0,00") ?? 0)));
   return {
     art: "holding", jahr: h.jahr, sitz: h.gesellschaft.sitz, rechtsform: h.gesellschaft.rechtsform,
     aktiva: a.bilanz.aktiva, passiva: a.bilanz.passiva, summeCent: a.bilanz.summeCent, jahresergebnisCent: a.jahresergebnisCent, einstellungRuecklageCent: a.einstellungRuecklageCent,
     saldenliste: a.saldenliste, konten: [...kontenplan(h).values()], vorjahr: h.vorjahr.salden, offenlegung: a.offenlegung, arbeitnehmer: 0, stammkapitalCent: stammkapital(a.saldenliste),
     forderungenGesellschafter: { jahr: a.bilanz.davonForderungenGegenGesellschafterCent, vorjahr: vorher([...darlehen("an-gesellschafter"), "1310"]) },
     schuldenGesellschafter: { jahr: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: vorher([...darlehen("vom-gesellschafter"), "2310"]) },
-    gesellschafter: h.gesellschaft.gesellschafter, offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)),
-    darlehen: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0,
+    gesellschafter: h.gesellschaft.gesellschafter.map((g) => ({ ...g, schuldetCent: schuldet(g.name) })), offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)), offen: a.offen,
+    darlehen: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0, depotbewertung: h.depot ? depotbewertung(h.depot) : [],
   };
 }
 
 function ausGmbh(buchungen: string, angaben: string): Quellabschluss {
   const { buchhaltung } = leseBuchhaltung(buchungen);
   const a = leseAbschlussangaben(angaben);
+  if (a.gruendung) throw new SteuernFehler(GRUENDUNGSJAHR);
   const g = berechneGmbh(buchhaltung, a);
   return {
     art: "gmbh", jahr: g.jahr, sitz: a.sitz, rechtsform: buchhaltung.firma.rechtsform === "ug" ? "ug" : "gmbh",
@@ -106,7 +119,7 @@ function ausGmbh(buchungen: string, angaben: string): Quellabschluss {
     saldenliste: g.saldenliste, konten: [...GMBH_KONTEN.values()], vorjahr: a.vorjahr.salden, offenlegung: g.offenlegung, arbeitnehmer: a.arbeitnehmer, stammkapitalCent: stammkapital(g.saldenliste),
     forderungenGesellschafter: { jahr: 0, vorjahr: 0 },
     schuldenGesellschafter: { jahr: g.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: a.vorjahr.salden.get("2300") ?? 0 },
-    gesellschafter: null, offeneEinlagenCent: 0, darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0),
+    gesellschafter: null, offeneEinlagenCent: 0, offen: [], darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0), depotbewertung: [],
   };
 }
 
@@ -152,16 +165,24 @@ function pruefeZusammenhang(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: 
   };
   mindestens("forderungenGegenGesellschafter", d.forderungenGegenGesellschafter, q.forderungenGesellschafter);
   mindestens("schuldenGegenueberGesellschaftern", d.schuldenGegenueberGesellschaftern, q.schuldenGesellschafter);
-  if (q.gesellschafter !== null && q.forderungenGesellschafter.jahr > 0 && d.kredite.length === 0 && d.geschaeftsfuehrung.some((n) => gleich(n, q.gesellschafter ?? ""))) {
-    fehler.push(`${q.gesellschafter} führt die Geschäfte und schuldet der Gesellschaft ${alsText(q.forderungenGesellschafter.jahr)}. Ein Kredit an die Geschäftsführung gehört in „kredite“ (§ 285 Nr. 9 Buchst. c HGB).`);
+  for (const g of q.gesellschafter ?? []) {
+    if (g.schuldetCent <= 0 || d.kredite.length > 0 || !d.geschaeftsfuehrung.some((n) => gleich(n, g.name))) continue;
+    fehler.push(`${g.name} führt die Geschäfte und schuldet der Gesellschaft ${alsText(g.schuldetCent)}. Ein Kredit an die Geschäftsführung gehört in „kredite“ (§ 285 Nr. 9 Buchst. c HGB).`);
   }
   const schulden = summe(q.passiva.filter((p) => p.posten.startsWith("C")).map((p) => p.betragCent));
   if (d.anhang) {
     if (d.anhang.schuldenUeberFuenfJahre > d.schuldenUeberEinJahr.jahr) fehler.push("„schuldenUeberFuenfJahre“ ist höher als „schuldenUeberEinJahr“.");
     if (summe(d.anhang.gesicherteSchulden.map((s) => s.betrag)) > schulden) fehler.push("„gesicherteSchulden“ sind zusammen höher als alle Verbindlichkeiten in der Bilanz.");
   }
-  if (q.gesellschafter !== null && d.beschluss && (d.beschluss.gesellschafter.length !== 1 || !gleich(d.beschluss.gesellschafter[0]?.name ?? "", q.gesellschafter))) {
-    fehler.push(`In der Holdingdatei ist ${q.gesellschafter} der einzige Gesellschafter. „beschluss“ nennt andere.`);
+  const [erster, ...weitere] = q.gesellschafter ?? [];
+  if (erster && d.beschluss) {
+    const genannt = d.beschluss.gesellschafter;
+    const passt = genannt.length === weitere.length + 1 && [erster, ...weitere].every((g) => genannt.some((x) => gleich(x.name, g.name) && (g.anteil === null || x.anteil === g.anteil)));
+    if (!passt) {
+      fehler.push(weitere.length === 0
+        ? `In der Holdingdatei ist ${erster.name} der einzige Gesellschafter. „beschluss“ nennt andere.`
+        : `In der Holdingdatei sind die Gesellschafter ${[erster, ...weitere].map((g) => `${g.name} (${alsText(g.anteil ?? 0)})`).join(", ")}. „beschluss“ nennt andere Namen oder Anteile.`);
+    }
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 }
@@ -173,7 +194,7 @@ function bilanztabelle(titel: string, zeilen: readonly Bilanzzeile[], gesamt: Zw
     art: "tabelle", betraege: true,
     zeilen: [
       { zellen: [titel, `31.12.${jahr} EUR`, `31.12.${jahr - 1} EUR`], fett: true },
-      ...zeilen.map((z) => ({ zellen: [z.ebene === "davon" ? `davon ${z.text}` : `${z.posten.split(".").at(-1)}. ${z.text}`, betrag(z.jahr), betrag(z.vorjahr)], fett: z.ebene === 1 })),
+      ...zeilen.map((z) => ({ zellen: [z.ebene === "vorspalte" ? z.text : z.ebene === "davon" ? `davon ${z.text}` : `${z.posten.split(".").at(-1)}. ${z.text}`, betrag(z.jahr), betrag(z.vorjahr)], fett: z.ebene === 1 })),
       { zellen: ["Bilanzsumme", betrag(gesamt.jahr), betrag(gesamt.vorjahr)], fett: true },
     ],
   };
@@ -211,8 +232,9 @@ function bewertungstexte(q: Quellabschluss, b: Registerbilanz): string[] {
     ...(aktiv("A.I", "A.II") ? ["Immaterielle Anlagen und Sachanlagen sind zu Anschaffungskosten bewertet, abnutzbare vermindert um lineare Abschreibungen."] : []),
     ...(q.art === "gmbh" && q.saldenliste.some((s) => s.konto === "6110") ? ["Geringwertige Anlagen sind im Jahr des Kaufs voll abgeschrieben."] : []),
     ...(aktiv("A.III") ? ["Finanzanlagen sind zu Anschaffungskosten bewertet, bei voraussichtlich dauernder Wertminderung mit dem niedrigeren Wert."] : []),
+    ...q.depotbewertung.map((satz) => `${satz}.`.replace(/\.\.$/, ".")),
     ...(aktiv("B.I") ? ["Vorräte sind zu Anschaffungskosten oder zum niedrigeren Marktwert bewertet."] : []),
-    ...(aktiv("B.II", "B.IV") ? ["Forderungen, sonstige Vermögensgegenstände und Guthaben sind zum Nennwert bewertet."] : []),
+    ...(aktiv("B.II", "B.IV") ? [`Forderungen, sonstige Vermögensgegenstände${q.depotbewertung.length > 0 ? " ohne Kryptowerte" : ""} und Guthaben sind zum Nennwert bewertet.`] : []),
     ...(passiv("B") ? ["Rückstellungen sind in Höhe des Betrags angesetzt, der nach vernünftiger kaufmännischer Beurteilung nötig ist."] : []),
     ...(passiv("C") ? ["Verbindlichkeiten sind mit dem Erfüllungsbetrag angesetzt."] : []),
   ];
@@ -311,9 +333,9 @@ function sammleHinweise(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: bool
     ...(d.weg === "veroeffentlichen" && !mitAnhang ? ["Hinterlegen würde hier reichen. Ist erst veröffentlicht, lässt sich das nicht mehr in eine Hinterlegung ändern (§ 2 der Nutzungsbedingungen)."] : []),
     ...(d.beschluss ? ["Die Vorlage für den Beschluss enthält keine Entlastung: Über die eigene Entlastung darf niemand abstimmen (§ 47 Abs. 4 GmbHG). Lies vorher den Gesellschaftsvertrag."] : []),
     ...(ausschuettung > 0 ? [
-      "Bei einer Ausschüttung behält die Gesellschaft in der Regel Kapitalertragsteuer ein und meldet und zahlt sie am Tag der Auszahlung (§ 44 Abs. 1 EStG). Das rechnet dieser Befehl nicht.",
+      "Bei einer Ausschüttung behält die Gesellschaft in der Regel Kapitalertragsteuer ein und meldet und zahlt sie am Tag der Auszahlung (§ 44 Abs. 1 EStG). Das rechnet „ausschuettung“, mit Steuerbescheinigung für die Gesellschafter.",
       "Die Geschäftsführung muss vor der Auszahlung prüfen, ob die Gesellschaft danach noch alles bezahlen kann und das Stammkapital erhalten bleibt (§ 30 GmbHG, § 15b InsO).",
-      ...(q.art === "gmbh" ? [`„gmbh“ rechnet kein Jahr mit Ausschüttung. Der Abschluss für das Jahr der Auszahlung bricht dann ab.`] : []),
+      ...(q.art === "gmbh" ? ["Der Abschluss für das Jahr der Auszahlung braucht die Ausschüttung in der Abschlussdatei, unter „ausschuettungen“."] : []),
     ] : []),
   ];
 }
@@ -337,7 +359,13 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
   b.aktiva = mitDavon(b.aktiva, kleinst ? "B" : "B.II", [
     { text: "Forderungen mit einer Restlaufzeit von mehr als einem Jahr", ...d.forderungenUeberEinJahr },
     { text: "Forderungen gegen Gesellschafter", ...d.forderungenGegenGesellschafter },
+    { text: "eingeforderte, noch nicht eingezahlte Einlagen", jahr: 0 - saldo(EINLAGENFORDERUNG), vorjahr: q.vorjahr.get(EINLAGENFORDERUNG) ?? 0 },
   ], { text: "Forderungen und sonstige Vermögensgegenstände", ...b.forderungen });
+  const nichtEingefordert = { jahr: 0 - saldo(NICHT_EINGEFORDERT), vorjahr: 0 - (q.vorjahr.get(NICHT_EINGEFORDERT) ?? 0) };
+  const betrag = d.beschluss?.ausschuettung ?? 0;
+  const ungedeckt = betrag > 0 ? pruefeDeckung(summe(["2010", "2015", "2020"].map(saldo)) + q.jahresergebnisCent - q.einstellungRuecklageCent - betrag, nichtEingefordert.jahr) : null;
+  if (ungedeckt) throw new SteuernFehler(`beschluss: ${ungedeckt}`);
+  b.passiva = mitNichtEingefordert(b.passiva, { jahr: q.stammkapitalCent, vorjahr: q.vorjahr.get("2000") ?? 0 }, nichtEingefordert);
   b.passiva = mitDavon(b.passiva, "C", [
     { text: "mit einer Restlaufzeit bis zu einem Jahr", jahr: Math.max(schulden.jahr - d.schuldenUeberEinJahr.jahr, 0), vorjahr: Math.max(schulden.vorjahr - d.schuldenUeberEinJahr.vorjahr, 0) },
     { text: "mit einer Restlaufzeit von mehr als einem Jahr", ...d.schuldenUeberEinJahr },
@@ -354,6 +382,10 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
   const zahlen: Abschlusszahlen = {
     bilanzsummeCent: q.summeCent, jahresergebnisCent: q.jahresergebnisCent, vortragCent: saldo("2020"), gesetzlicheRuecklageCent: q.einstellungRuecklageCent, stammkapitalCent: q.stammkapitalCent,
   };
+  const auszahlungAm = d.beschluss?.auszahlungAm ?? null;
+  if (auszahlungAm !== null && jahrVon(auszahlungAm) > d.jahr + 1 && ugRegelnGelten(q.rechtsform, q.stammkapitalCent, d.jahr)) {
+    throw new SteuernFehler(`Die Ausschüttung einer UG aus dem Abschluss ${d.jahr} erst ${jahrVon(auszahlungAm)} wird hier nicht unterstützt: Ein Verlust in der Zwischenzeit kann den Gewinn schon verbraucht haben (§ 5a Abs. 3 GmbHG). Das prüft „ausschuettung“.`);
+  }
   const verwendung = ergebnisverwendung(d, zahlen);
   const dokument = baueDokument(d, q, b, mitAnhang);
   const zeichen = sichtbareZeichen(dokument);
@@ -369,6 +401,7 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
     frist: berechneFrist(d, q, heute),
     feststellungBis,
     fehltNoch: [
+      ...q.offen,
       ...(d.festgestelltAm === null ? ["Der Abschluss ist noch nicht festgestellt. Vorher eingereicht, hält er die Frist nicht ein (§ 325 Abs. 1 HGB)."] : []),
       ...(d.unterzeichnetAm === null ? ["Der Abschluss ist noch nicht unterschrieben (§ 245 HGB)."] : []),
     ],
@@ -385,7 +418,7 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
     protokoll: verwendung ? protokollText(d, zahlen, verwendung) : null,
     schritte: d.uebermitteltAm === null ? baueSchritte(d, mitAnhang) : ["Leg den PDF-Beleg in deinen Steuerordner, wenn er noch fehlt. Du findest ihn auf der Plattform unter „Meine Daten“ bei den Aufträgen, sobald der Abschluss eingestellt ist."],
     hinweise: sammleHinweise(d, q, mitAnhang, feststellungBis, heute),
-    offen: Object.values(w.datei.werte).filter((x) => x.status === "offen").map((x) => `${x.text}.`),
+    offeneRechtsfragen: Object.values(w.datei.werte).filter((x) => x.status === "offen").map((x) => `${x.text}.`),
     quellen: Object.values(w.datei.quellen),
     nichtUnterstuetzt: OFFENLEGUNG_NICHT_UNTERSTUETZT,
   };

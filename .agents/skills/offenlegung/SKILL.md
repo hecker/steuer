@@ -10,7 +10,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 ## Feste Regeln
 
 1. **Du rechnest nie selbst**, auch keine Fristen und Kosten. Jede Zahl kommt aus `pnpm steuern offenlegung`.
-2. **Du rätst nie.** Offene Punkte kommen in `offene-punkte-offenlegung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`.
+2. **Du rätst nie.** Offene Punkte kommen in `offene-punkte-offenlegung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`. Will der Mensch bis zum Beleg schätzen, nennt er die Zahl, nicht du, und sie wird unter `schaetzungen` markiert (`docs/abgabe.md`).
 3. **Du reichst nie etwas ein.** Registrieren, identifizieren, hochladen und absenden macht immer der Mensch. Frag nie nach Passwort oder Ausweis.
 4. **Du trägst nie einen Tag ein, an dem noch nichts geschehen ist.** Feststellung, Unterschrift und Übermittlung bleiben bis dahin `null`. Datier nichts zurück.
 5. **Echte Daten liegen außerhalb dieses Repos**, z. B. in `~/Steuern/gmbh-2026/`.
@@ -36,7 +36,7 @@ Lies `docs/offenlegungsdatei.md`. Frag in Alltagssprache:
 - Schuldet die Gesellschaft Gesellschaftern noch etwas, auch Gehalt oder Rechnungen? Oder umgekehrt?
 - Bürgt die Gesellschaft für andere? Hat jemand aus Geschäftsführung, Aufsichtsrat oder Beirat Geld von ihr geliehen?
 - Ist ein Anhang nötig, dazu: gesicherte Schulden, sehr lange Schulden, große Verpflichtungen wie lange Mietverträge.
-- Für den Beschluss: Wer hält welchen Anteil? Was steht im Gesellschaftsvertrag dazu? Bleibt der Gewinn in der Gesellschaft oder wird etwas ausgeschüttet? Das entscheiden die Gesellschafter, du empfiehlst nichts.
+- Für den Beschluss: Wer hält welchen Anteil? Was steht im Gesellschaftsvertrag dazu? Bleibt der Gewinn in der Gesellschaft oder wird etwas ausgeschüttet? Wurde seit dem Ende des Geschäftsjahres schon etwas ausgeschüttet? Das entscheiden die Gesellschafter, du empfiehlst nichts.
 
 Geh alle Punkte aus `ausschluss` durch. Die Texte stehen in `packages/rechenkern/src/offenlegung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Ist Hinterlegen und Veröffentlichen möglich, erkläre den Unterschied und lass den Menschen wählen. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
@@ -64,6 +64,8 @@ Derselbe Befehl mit `--protokoll`. Geh jeden Satz durch. Der Mensch füllt die e
 ```sh
 pnpm steuern offenlegung … --rtf > ~/Steuern/gmbh-2026/offenlegung-2026.rtf
 ```
+
+Die Datei entsteht nur, wenn nichts offen ist. Häng dazu `--auszug` mit `--kontoangaben` an oder, wenn der Mensch das so entscheidet, `--ohne-auszug "<Grund>"`. Bei einer Holding geht nur der zweite Weg. Was offen ist, zeigt `pnpm steuern abgabe` mit denselben Dateien. Alles dazu steht in `docs/abgabe.md`.
 
 1. Der Mensch öffnet die Datei und vergleicht jede Zahl mit dem unterschriebenen Abschluss.
 2. Er registriert und identifiziert sich auf `www.publikations-plattform.de`. Das kann dauern, also nicht am letzten Tag.

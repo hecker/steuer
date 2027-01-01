@@ -12,6 +12,7 @@ const basis = realpathSync(mkdtempSync(join(tmpdir(), "steuern-mcp-")));
 const ordner = join(basis, "Steuern");
 cpSync(join(wurzel, "beispiel"), ordner, { recursive: true });
 cpSync(join(wurzel, "packages/cli/beispiel/konto"), join(ordner, "konto"), { recursive: true });
+cpSync(join(wurzel, "packages/cli/beispiel/abgabe"), join(ordner, "abgabe"), { recursive: true });
 /** Liegt neben dem freigegebenen Ordner und wäre eine gültige Buchungsdatei. */
 cpSync(join(wurzel, "beispiel/atelier-2025.json"), join(basis, "privat.json"));
 mkdirSync(join(ordner, ".versteckt"));
@@ -74,34 +75,74 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["ust-jahr", { datei: "jahreserklaerung-2026.json" }],
     ["euer", { datei: "atelier-2025.json" }],
     ["holding", { datei: "holding-2026.json" }],
+    ["feststellung", { datei: "gbr-feststellung-2025.json", anlage: ["gbr-2025.json"] }],
     ["gewerbesteuer", { datei: "maklerin-2025.json", angaben: "gewerbesteuer-2025.json" }],
+    ["gewerbesteuer", { datei: "gbr-2025.json", angaben: "gbr-gewerbesteuer-2025.json", anlage: ["gbr-feststellung-2025.json"] }],
+    ["vorauszahlungen", { datei: "vorauszahlungen-atelier-2026.json", anlage: ["atelier-2026.json"] }],
     ["gmbh", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json" }],
+    ["buecher", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json", vorjahr: ["gmbh-2025.json", "gmbh-abschluss-2025.json"], zeige: "journal" }],
+    ["buecher", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json", vorjahr: ["gmbh-2025.json", "gmbh-abschluss-2025.json"], zeige: "umsatzsteuer" }],
+    ["buecher", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json", stand: "2026-09", konto: "1500" }],
     ["anteilstausch", { datei: "anteilstausch-2026.json" }],
+    ["firmenverkauf", { datei: "firmenverkauf-2026.json" }],
+    ["firmenverkauf", { datei: "firmenverkauf-holding-2027.json", anlage: ["anteilstausch-2026.json"] }],
+    ["beteiligungswechsel", { datei: "beteiligungswechsel-2027.json" }],
     ["anlage-kap", { datei: "anlage-kap-2026.json" }],
     ["anlage-n", { datei: "anlage-n-2026.json" }],
     ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", "atelier-2025.json", "vermietung-2025.json"] }],
     ["bescheid", { datei: "bescheid-2025.json" }],
     ["altersvorsorgedepot", { datei: "altersvorsorgedepot-2027.json" }],
+    ["finanzierungsvergleich", { datei: "finanzierungsvergleich-2027.json" }],
     ["aktienvergleich", { datei: "aktienvergleich-2027.json" }],
+    ["auszahlungsvergleich", { datei: "auszahlungsvergleich-2027.json" }],
+    ["immobilienvergleich", { datei: "immobilienvergleich-2027.json" }],
+    ["aktienvergleich", { datei: "aktienvergleich-etf-2027.json" }],
+    ["aktienvergleich", { datei: "aktienvergleich-ausland-2027.json" }],
+    ["aktienvergleich", { datei: "aktienvergleich-bitcoin-2027.json" }],
     ["krypto", { datei: "krypto-2026.json", jahr: "2026" }],
     ["schenkung", { datei: "schenkung-2026.json" }],
+    ["schenkung", { datei: "schenkung-firmenanteil-2026.json" }],
+    ["schenkung", { datei: "schenkung-nachsteuer-2025.json" }],
+    ["schenkung", { datei: "schenkung-immobilie-2027.json" }],
+    ["darlehen", { datei: "darlehen-2026.json", jahr: "2026" }],
+    ["schenkung", { datei: "erbfall-ehepartner-2025.json" }],
+    ["schenkung", { datei: "erbfall-firmenanteil-2025.json" }],
     ["auskunft", { datei: "auskunft-2027.json" }],
+    ["anmeldung", { datei: "anmeldung-2027.json" }],
+    ["aufgabe", { datei: "fotostudio-2026.json", angaben: "aufgabe-2026.json" }],
+    ["liquidation", { datei: "liquidation-2027.json" }],
+    ["ausschuettung", { datei: "ausschuettung-2026.json" }],
+    ["lohn", { datei: "lohn-minijob-2027.json" }],
+    ["lohnsteuer", { datei: "lohnsteuer-2027.json", zeitraum: "2027-Q1" }],
+    ["vorjahr", { datei: "vorjahr-gmbh-2025.json" }],
+    ["vorjahr", { datei: "vorjahr-euer-2025.json", anlage: "abgang-2026.json" }],
+    ["pruefung", { datei: "pruefung-2026.json" }],
+    ["ordner", { datei: "steuerordner/2026/buchungen-2026.json" }],
+    ["immobilienkauf", { datei: "immobilienkauf-2027.json" }],
+    ["immobilienverkauf", { datei: "immobilienverkauf-2025.json" }],
+    ["wegzug", { datei: "wegzug-2026.json" }],
     ["offenlegung", { datei: "offenlegung-gmbh-2026.json", anlage: ["gmbh-2026.json", "gmbh-abschluss-2026.json"] }],
     ["verspaetet", { datei: "verspaetet-2024.json" }],
+    ["erbfall", { datei: "erbfall-2026.json" }],
+    ["uebersicht", { ordner: "fristen" }],
     ["anlage-v", { datei: "vermietung-2025.json" }],
+    ["anlage-v", { datei: "vermietungen-2025.json" }],
     ["rechnung", { datei: "e-rechnung-2026.xml", "bild-brutto": "385,56" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
+    ["belege", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
+    ["belege", { datei: "steuerordner/2026/buchungen-2026.json" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: "konto/konto-csv-2026.json" }],
     ["eignung", {}],
     ["eignung", { thema: ["ustva", "euer"] }],
     ["eignung", { datei: "eignung-2025.json" }],
+    ["abgabe", { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q1", auszug: ["abgabe/auszug-2026-q1.xml"], kontoangaben: "abgabe/konto-2026.json" }],
     ["umfang", {}],
   ];
   const { result } = await v.frage("tools/list");
   const genannt = new Set(faelle.map(([name]) => name));
   assert.deepEqual(result.tools.map((t: { name: string }) => t.name).filter((n: string) => !genannt.has(n)), ["dateien", "anleitung"]);
   for (const [name, werte] of faelle) {
-    const args = Object.entries(werte).flatMap(([n, w]) => (n === "datei" ? [String(w)] : [w].flat().flatMap((x) => [`--${n}`, x])));
+    const args = Object.entries(werte).flatMap(([n, w]) => (n === "datei" || n === "ordner" ? [String(w)] : [w].flat().flatMap((x) => [`--${n}`, x])));
     const terminal = cli(name, ...args, ...(name === "pruefen" || name === "umfang" ? [] : ["--json"]));
     assert.equal(terminal.status, 0, terminal.stderr);
     assert.deepEqual(await v.rufe(name, werte), { text: terminal.stdout, isError: false }, name);
@@ -109,6 +150,17 @@ test("Gleiche Zahlen wie im Terminal", async () => {
   // Von Hand gerechnet, siehe beispiel/README.md
   const ustva = JSON.parse((await v.rufe("ustva", { datei: "atelier-2025.json", zeitraum: "2025-Q1" })).text);
   assert.equal(ustva.positionen.at(-1).eingabe, "114,50");
+});
+
+test("Prüfung vor der Abgabe: Nein ist ein Ergebnis und kein Fehler", async () => {
+  const werte = { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q2", "ohne-auszug": "Konto von Hand verglichen" };
+  const { text, isError } = await v.rufe("abgabe", werte);
+  assert.equal(isError, false);
+  const a = JSON.parse(text);
+  assert.deepEqual([a.bereit, a.offen.map((p: { art: string }) => p.art)], [false, ["schaetzung", "frage"]]);
+  assert.match(a.offen[1].text, /Bahnfahrt/);
+  assert.equal(JSON.parse((await v.rufe("ustva", { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q2" })).text).vorlaeufig, true);
+  assert.equal((await v.rufe("abgabe", { datei: "aktienvergleich-2027.json" })).isError, true);
 });
 
 test("Außerhalb des Ordners ist nichts lesbar, auch nicht über Links", async () => {
@@ -122,7 +174,7 @@ test("Außerhalb des Ordners ist nichts lesbar, auch nicht über Links", async (
   }
   for (const datei of pfade) {
     // Alle Wege, auf denen ein Befehl Dateien liest. Jeder Pfad einmal, die wichtigsten auf jedem Weg.
-    const wege = [["pruefen", { datei }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }], ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", datei] }]] as const;
+    const wege = [["pruefen", { datei }], ["belege", { datei }], ["belege", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }], ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", datei] }], ["ordner", { datei }], ["ordner", { datei: "atelier-2025.json", stand: [datei] }]] as const;
     for (const [name, werte] of /^\.\.\/|^link|^\.versteckt/.test(datei) || datei === join(basis, "privat.json") ? wege : wege.slice(0, 1)) {
       const { text, isError } = await v.rufe(name, werte);
       assert.ok(isError, `${name} ${datei}`);

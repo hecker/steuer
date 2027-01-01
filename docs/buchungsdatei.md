@@ -28,15 +28,15 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 - **Tage** haben die Form `JJJJ-MM-TT`.
 - **Alles Unbekannte bricht ab.** Ein Tippfehler im Feldnamen führt zu einer Meldung, nicht zu einem falschen Ergebnis.
 - **Rund um den Jahreswechsel** gehört eine Buchung in beide Dateien, wenn Leistung, Rechnung oder Zahlung in verschiedenen Jahren liegen. Das Programm zählt sie nur dort, wo sie hingehört. Auch die Umsatzsteuer für das letzte Quartal, die du im Januar zahlst, kommt in beide Dateien.
-- **Anlagegüter** stehen jedes Jahr wieder in der Datei, bis sie abgeschrieben sind. Ein Verkauf gehört auch danach hinein. Siehe [Verkauft, entnommen, kaputt](#verkauft-entnommen-kaputt-abgang).
+- **Anlagegüter** stehen jedes Jahr wieder in der Datei, bis sie abgeschrieben sind, mit 1 € Erinnerungswert bis sie weg sind. Ein Verkauf gehört auch danach hinein. Siehe [Verkauft, entnommen, kaputt](#verkauft-entnommen-kaputt-abgang).
 
 ## `firma`
 
 | Feld | Bedeutung |
 | --- | --- |
 | `name` | frei |
-| `steuernummer` | nur für die XML-Datei der Voranmeldung (`ustva … --xml`): die 13-stellige Nummer aus „Mein ELSTER“, nur Ziffern, die fünfte ist 0. Sonst weglassen. |
-| `rechtsform` | `einzelunternehmen`, `freiberufler`, `ug`, `gmbh`. Für UG und GmbH geht nur die Umsatzsteuer. |
+| `steuernummer` | nur für die XML-Datei der Voranmeldung ([`ustva … --xml`](abgabe.md#4-dateien-zum-abgeben)): die 13-stellige Nummer aus „Mein ELSTER“, nur Ziffern, die fünfte ist 0. Sonst weglassen. |
+| `rechtsform` | `einzelunternehmen`, `freiberufler`, `gbr`, `ug`, `gmbh`. Bei einer GbR gehört nur hinein, was alle gemeinsam betrifft. Anteile, Homeoffice, Kilometer und eigene Kosten der Beteiligten stehen in der [Feststellungsdatei](feststellungsdatei.md). Für UG und GmbH geht nur die Umsatzsteuer. |
 | `umsatzsteuer` | `ist`: Steuer zählt, wenn der Kunde zahlt. `soll`: Steuer zählt, wenn du geleistet hast. `kleinunternehmer`: keine Umsatzsteuer auf deinen Rechnungen. `soll` ist der Normalfall. `ist` muss das Finanzamt genehmigt haben. |
 | `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. Weißt du es nicht, trag vorläufig `quartal` ein und ruf `pnpm steuern fristen` auf. |
 | `dauerfristverlaengerung` | `true`, wenn du einen Monat mehr Zeit beantragt hast. Sonst weglassen. |
@@ -45,7 +45,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
 | `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
 | `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn du nie gewechselt hast, egal wann du angefangen hast, sonst der erste Tag nach dem Wechsel, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
-| `ende` | nur wenn die Tätigkeit endet: letzter Tag. Sie endet erst, wenn alles abgewickelt ist, auch späte Verkäufe und Zahlungen. Danach verlangt das Programm keine Voranmeldung mehr. |
+| `ende` | nur wenn die Tätigkeit endet: letzter Tag. Sie endet erst, wenn alles abgewickelt ist, auch späte Verkäufe und Zahlungen. Danach verlangt das Programm keine Voranmeldung mehr. Was beim Aufhören zu rechnen ist, steht in der [Aufgabedatei](aufgabedatei.md). |
 
 ## `umsatzsteuerangaben`
 
@@ -92,7 +92,7 @@ Nur nötig für `pnpm steuern ust-jahr`, die Umsatzsteuer-Jahreserklärung für 
 | `voranmeldungen` | je Zeitraum die zuletzt **gemeldete oder festgesetzte** Kennzahl 83, Erstattungen mit Minus. Nicht der gezahlte Betrag. Nullmeldung: `"0,00"`. Weder gemeldet noch festgesetzt: `null`. Fehlt ein nötiger Zeitraum, bricht das Programm ab und nennt ihn. Mit mehr Angaben: `{"betrag": …, "abgegeben": …, "kennzahlen": {…}}`. Die Sondervorauszahlung steht in `firma` und zählt von allein mit. |
 | `kennzahlen` | bei jeder Voranmeldung möglich und empfohlen: **alle** ausgefüllten Kennzahlen außer 83. Volle Euro dürfen ohne Nachkommastellen stehen. Nullmeldung: `{}`. Nur damit findet das Programm Fehler, die sich im selben Zeitraum aufheben. Ohne sie vergleicht es nur Kennzahl 83 und sagt das. |
 | `trifftZu` | Sieben Fragen, je `true` oder `false`. Fehlt eine, nennt das Programm sie im Wortlaut. Bei `true` bricht es ab, weil es den Fall nicht rechnet. Kleinunternehmer brauchen nur `wechsel`, `geschaeftsveraeusserung`, `steuerausweis` und `sonderregelungen`, nach einem Wechsel der Besteuerung auch `vorsteuerberichtigung`. |
-| `festgesetzt` | nur wenn das Finanzamt die Umsatzsteuer für das ganze Jahr schon festgesetzt hat. Der Betrag ersetzt Voranmeldungen und Sondervorauszahlung. |
+| `festgesetzt` | nur wenn das Finanzamt die Umsatzsteuer für das ganze Jahr schon festgesetzt hat. Eine abgegebene Jahreserklärung gilt selbst als Festsetzung, bei einer Erstattung erst nach Zustimmung des Finanzamts (§ 168 AO). Der Betrag ersetzt Voranmeldungen und Sondervorauszahlung. |
 | `eingang` | Tag, an dem die Jahreserklärung beim Finanzamt eingeht. Dann nennt das Programm, wann die Abschlusszahlung fällig ist. |
 | `befreiungBestaetigt` | `true`, wenn du von Voranmeldungen befreit bist und eine Mitteilung des Finanzamts hast. Nur nötig, wenn das Programm danach fragt. |
 | `keineSondervorauszahlung` | `true`, wenn es das ganze Jahr keine Dauerfristverlängerung gab. Nur nötig, wenn das Programm danach fragt. |
@@ -111,7 +111,9 @@ Was noch unklar ist, steht nicht in der Buchungsdatei, sondern daneben in `offen
 - [x] Kamera: nur betrieblich genutzt, ja.
 ```
 
-`[x]` heißt beantwortet. Die lokale App zeigt die offenen Fragen an.
+`[x]` heißt beantwortet. Die lokale App zeigt die offenen Fragen an, und `pnpm steuern abgabe` sagt Nein, solange eine offen ist.
+
+Fehlt ein Beleg und du willst die Zahl bis dahin schätzen, markier sie mit `schaetzungen`. Wie das geht, steht in [Vor der Abgabe prüfen](abgabe.md).
 
 ## `einnahme`, `ausgabe` und `anlage`
 
@@ -119,6 +121,7 @@ Was noch unklar ist, steht nicht in der Buchungsdatei, sondern daneben in `offen
 | --- | --- |
 | `steuerfall` | siehe unten |
 | `netto`, `steuer` | wie auf der Rechnung. Statt beidem geht auch nur `brutto`. Bei Steuerfällen ohne deutsche Steuer nur `netto`. |
+| `rechnungsnummer` | nur bei `einnahme`, freiwillig: die Nummer deiner Rechnung. Rechnet nicht mit. [`ordner`](steuerordner.md) findet damit doppelte Nummern. |
 | `rechnungsdatum`, `leistungsdatum` | bei Leistungen über einen Zeitraum: der letzte Tag |
 | `zahlungsdatum` | Tag auf dem Kontoauszug, oder `null`, wenn noch offen |
 | `korrektur` | `true` bei Gutschrift oder Rückzahlung, dann ist der Betrag negativ. `leistungsdatum` ist der Tag der Änderung, siehe [Nachlässe und Gutschriften](#nachlässe-und-gutschriften). |
@@ -211,7 +214,7 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 
 | Wert | Inhalt |
 | --- | --- |
-| `waren`, `fremdleistungen`, `personal` | Waren und Material; Leistungen von Subunternehmern; Löhne |
+| `waren`, `fremdleistungen`, `personal` | Waren und Material; Leistungen von Subunternehmern; [Löhne](#löhne-buchen) |
 | `miete`, `grundstueck` | Miete für Räume außerhalb der Wohnung, kein häusliches Arbeitszimmer; sonstige Kosten für betriebliche Räume, z. B. Strom |
 | `mieteBeweglich`, `reparatur` | Miete und Leasing von Geräten (nicht Autos); Reparaturen |
 | `telekommunikation`, `edv`, `arbeitsmittel` | Telefon und Internet; Software-Abos und Hosting; Bürobedarf und Fachbücher |
@@ -227,6 +230,25 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 
 `gemischteNutzung` teilt laufende Kosten, die betrieblich und privat sind. Siehe [unten](#betrieblich-und-privat-gemischtenutzung).
 
+### Löhne buchen
+
+Die Abrechnung kommt aus einem Lohnprogramm oder Lohnbüro. Gebucht wird jede Überweisung, mit `"kategorie": "personal"` und `"steuerfall": "ohne-umsatzsteuer"`:
+
+| Zahlung | Betrag |
+| --- | --- |
+| an die Person | Nettolohn |
+| an das Finanzamt | Lohnsteuer, Soli und Kirchensteuer laut Anmeldung. Schreib „Lohnsteuer“ in `text`. Bei GmbH und UG bricht das Programm sonst ab und fragt, welche Steuer es war |
+| an Krankenkasse oder Minijob-Zentrale | der ganze Betrag: Abzug der Person und dein Anteil |
+| an die Berufsgenossenschaft | Beitrag für die Beschäftigten |
+
+Zusammen sind das Bruttolohn und dein Anteil. Buch den Bruttolohn deshalb nicht noch einmal. Beispiel: 2.600,00 € brutto, 1.800,00 € netto, 250,00 € Lohnsteuer, 1.096,00 € an die Krankenkasse. Kosten: 3.146,00 €, davon 546,00 € dein Anteil.
+
+- **EÜR:** Es zählt der Tag der Zahlung. Wird Lohn für Dezember bis zum 10. Januar fällig und gezahlt, gehört er mit `wiederkehrend` noch in das alte Jahr (§ 11 Abs. 2 EStG). Ob das auch für Lohnsteuer und Sozialabgaben gilt, haben wir nicht amtlich belegt. Was nach dem 10. Januar gezahlt wird, zählt immer im neuen Jahr (H 11 EStH).
+- **GmbH und UG:** Was am 31.12. offen ist, steht ohne Zahlungsdatum in der Datei. Deinen Anteil an den Sozialabgaben nennst du in der [Abschlussdatei](abschlussdatei.md) unter `sozialabgaben`.
+- **An dich selbst** zahlst du als Einzelunternehmer oder Freiberufler keinen Lohn. Das sind Privatentnahmen.
+
+Was vor der ersten Anstellung zu tun ist: [Lohndatei](lohndatei.md). Lohnsteuer anmelden: [Lohnsteuerdatei](lohnsteuerdatei.md).
+
 ## Nur bei `anlage`: Dinge, die du länger nutzt
 
 | Feld | Bedeutung |
@@ -234,7 +256,7 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | `gruppe` | `buero` (Computer, Möbel), `andere` (Maschinen, Werkzeug), `immateriell` (gekaufte Software) |
 | `abschreibung` | `gwg`: bis 800 € netto und allein nutzbar, sofort abziehbar. `digital-1-jahr`: Computer und Software, sofort abziehbar. `linear`: über mehrere Jahre. |
 | `nutzungsdauerJahre` | Pflicht bei `linear`. Bei `gwg` nur für Geräte mit `umsatzsteuer`: `ganz` ab 500 € netto. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
-| `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis |
+| `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis. Ein altes Gerät mit 1 € Erinnerungswert bekommt `"1,00"`, auch bei `digital-1-jahr`. Der Euro zählt erst als Ausgabe, wenn das Gerät weg ist. Mehr darf nach Ende der Nutzungsdauer nicht übrig sein. Bei `gwg` gibt es das Feld nicht. |
 | `kaufAlsKleinunternehmer` | wie oben. Ohne Angabe rechnet das Programm mit dem Stand von heute und sagt das. Kommt die Rechnung erst in diesem Jahr, bricht die Voranmeldung für diesen Zeitraum ab. Mit `abgang` ist die Angabe Pflicht, wenn das Ergebnis davon abhängt. Betrifft sie nur die EÜR, rechnet die Voranmeldung auch ohne. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 | `gemischteNutzung` | nur bei Geräten, die du auch privat nutzt, siehe unten |
 | `abgang` | nur wenn du das Gut verkauft, privat übernommen, verschrottet oder verloren hast |

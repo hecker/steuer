@@ -152,6 +152,27 @@ test("Gewerbesteuer: niedriger Hebesatz, Bescheid, und nie mehr als die Einkomme
   assert.deepEqual(est(2025, "20000,00", { gewerbesteuer: { hebesatz: 410, hinzurechnungenOderKuerzungen: false } }, {}, GEWERBE).gewerbesteuer, [{ name: "Ada", messbetragCent: 0, zuZahlenCent: 0, geschaetzt: true }]);
 });
 
+test("Gewerbesteuer bei Paaren: ohne positive gewerbliche Einkünfte zählt der Messbetrag nicht", () => {
+  const paar = (...ada: string[]) => {
+    const gewinn = ada.map((g, i) => JSON.parse(betrieb(2025, g, GEWERBE, "Laden Ada")).buchungen.map((b: Felder) => ({ ...b, id: `b${i + 1}` }))).flat();
+    return rechne(2025, { veranlagung: "zusammen", personen: [
+      person({ anlagen: { ...ANLAGEN, betrieb: "Laden Ada" }, gewerbesteuer: { messbetrag: "1671,00", zuZahlen: "6851,10" } }),
+      person({ name: "Bert", anlagen: { ...ANLAGEN, betrieb: "Laden Bert" }, gewerbesteuer: { messbetrag: "1000,00", zuZahlen: "4100,00" } }),
+    ] }, datei(2025, { ...GEWERBE, name: "Laden Ada" }, gewinn), betrieb(2025, "80000,00", GEWERBE, "Laden Bert"));
+  };
+  // 80.000 - 20.000 - 72 = 59.928, je Person 29.964: z = 1,2521, 4.293,3… × 2 = 8.586. Nur Bert: 4 × 1.000
+  const verlust = paar("-20000,00");
+  assert.deepEqual([verlust.tariflicheSteuerCent, verlust.ermaessigungGewerbesteuerCent, verlust.einkommensteuerCent], [858600, 400000, 458600]);
+  assert.ok(verlust.rechenweg.some((z) => z.startsWith("Ada: ") && z.includes("Rn. 10")));
+  // Genau 0 € ist auch nicht positiv. 79.928, je Person 39.964: z = 2,2521, 7.309,3… × 2
+  const genauNull = paar("5000,00", "-5000,00");
+  assert.deepEqual([genauNull.tariflicheSteuerCent, genauNull.ermaessigungGewerbesteuerCent], [1461800, 400000]);
+  // Ab 1 € zählen beide: 4 × 1.671 + 4 × 1.000
+  const knapp = paar("1,00");
+  assert.equal(knapp.ermaessigungGewerbesteuerCent, 1068400);
+  assert.ok(!knapp.rechenweg.some((z) => z.includes("Rn. 10")));
+});
+
 test("Abzüge höher als der Gewinn: keine negative Steuer", () => {
   const e = est(2025, "5000,00", { altersvorsorge: { ...VORSORGE, gesetzlicheRente: "9000,00" } });
   assert.deepEqual([e.zuVersteuernCent, e.einkommensteuerCent], [0, 0]);
@@ -218,6 +239,62 @@ test("Beispiel Familie 2025: Lohn, Betrieb, Vermietung, zwei Kinder", () => {
   assert.deepEqual([feld("320")?.eingabe, feld("426")?.eingabe, feld("51")?.formular], ["4959", "4200", "Anlage Kind: Tim"]);
 });
 
+test("Dieselbe Wohnung zählt nie doppelt: Vermietungsdatei und Feststellungsdatei", () => {
+  const [LINDE, HAFEN] = ["Lindenweg 8, Wohnung 1, Beispielstadt", "Hafenstraße 2, Wohnung 5, Beispielstadt"];
+  const MUSTER = "Musterweg 9, Wohnung 1, Beispielstadt";
+  const familie = (name: string, antwort?: string[], aendern: (v: any, e: any, f: any) => void = () => {}) => {
+    const [e, v, f, w] = ["familie-einkommensteuer-2025.json", "vermietungen-2025.json", "vermietung-feststellung-2025.json", "vermietung-gemeinsam-2025.json"].map((d) => JSON.parse(lies(d)));
+    e.personen[0].anlagen = { ...e.personen[0].anlagen, vermietung: [LINDE], beteiligungen: [name] };
+    e.personen[1].anlagen = { ...e.personen[1].anlagen, vermietung: [LINDE, HAFEN], beteiligungen: [name] };
+    if (antwort) e.verschiedeneWohnungen = antwort;
+    Object.assign(f, { name, paarZusammen: true, beteiligte: e.personen.map((p: any) => ({ name: p.name, anteil: { zaehler: 1, nenner: 2 }, eigeneKosten: [], kilometer: 0 })) });
+    w.objekt = name;
+    aendern(v, e, f);
+    return berechneEinkommensteuer(leseEinkommensteuer(JSON.stringify(e)), [lies("familie-anlage-n-2025.json"), lies("atelier-2025.json"), ...[v, f, w].map((x) => JSON.stringify(x))], HEUTE);
+  };
+  // Gleicher Name: immer Abbruch, auch mit Antwort und anderer Schreibweise
+  bricht(() => familie(LINDE), /würde doppelt zählen/);
+  bricht(() => familie("lindenweg 8 Wohnung 1, Beispielstadt", [LINDE, "lindenweg 8 Wohnung 1, Beispielstadt"]), /würde doppelt zählen/);
+  bricht(() => familie(HAFEN), /würde doppelt zählen/);
+  bricht(() => familie("Hafenstrasse 2, Wohnung 5, Beispielstadt"), /würde doppelt zählen/);
+  // Anderer Name: Das Programm fragt nach. Eine Antwort zu einer anderen Wohnung zählt nicht.
+  bricht(() => familie(MUSTER), /Ist das dieselbe Wohnung\?/);
+  bricht(() => familie(MUSTER, [HAFEN, MUSTER]), /Ist das dieselbe Wohnung\?/);
+  bricht(() => familie(MUSTER, [LINDE]), /Ist das dieselbe Wohnung\?/);
+  // Lindenweg je 430, Hafenstraße 3.960 nur Jonas, Musterweg 609,10 / 2 = 304,55, in vollen Euro 304
+  const e = familie(MUSTER, [LINDE, MUSTER]);
+  assert.deepEqual(e.personen.map((p) => p.vermietungCent), [73400, 469400]);
+  // Gehört in der Vermietungsdatei nichts beiden, gibt es nichts zu fragen.
+  const allein = familie(MUSTER, undefined, (v, a) => {
+    v.objekte = v.objekte.filter((o: any) => o.objekt === HAFEN);
+    v.darlehen = [];
+    a.personen[0].anlagen.vermietung = [];
+    a.personen[1].anlagen.vermietung = [HAFEN];
+  });
+  assert.equal(allein.personen[0]?.vermietungCent, 30400);
+});
+
+test("Familie mit mehreren Objekten: Jede Person versteuert ihren Anteil", () => {
+  const [LINDE, HAFEN] = ["Lindenweg 8, Wohnung 1, Beispielstadt", "Hafenstraße 2, Wohnung 5, Beispielstadt"];
+  const familie = (mara: string[], jonas: string[], aendern: (v: any, e: any) => void = () => {}) => {
+    const [e, v] = [JSON.parse(lies("familie-einkommensteuer-2025.json")), JSON.parse(lies("vermietungen-2025.json"))];
+    e.personen[0].anlagen.vermietung = mara;
+    e.personen[1].anlagen.vermietung = jonas;
+    aendern(v, e);
+    return berechneEinkommensteuer(leseEinkommensteuer(JSON.stringify(e)), [lies("familie-anlage-n-2025.json"), lies("atelier-2025.json"), JSON.stringify(v)], HEUTE);
+  };
+  const e = familie([LINDE], [LINDE, HAFEN]);
+  // Lindenweg 860, je zur Hälfte 430. Hafenstraße 3.960 nur Jonas. 56.770 + 430 + 14.979 + 430 + 3.960 = 76.569
+  assert.deepEqual(e.personen.map((p) => p.vermietungCent), [43000, 439000]);
+  assert.equal(e.summeEinkuenfteCent, 7656900);
+  bricht(() => familie([], [LINDE, HAFEN]), /„Lindenweg 8, Wohnung 1, Beispielstadt, Anteil von Mara Beispiel \(erfunden\)“/);
+  bricht(() => familie([LINDE, HAFEN], [LINDE, HAFEN]), /gehört nach der Vermietungsdatei nicht „Mara/);
+  bricht(() => familie([LINDE, LINDE], [LINDE, HAFEN]), /doppelt|mehrfach/);
+  bricht(() => familie([LINDE], [LINDE, HAFEN], (v) => { v.personen.reverse(); }), /in derselben Reihenfolge/);
+  bricht(() => familie([], [HAFEN], (v) => { v.personen.shift(); delete v.paar; v.objekte.shift(); v.darlehen = []; }), /auch wenn nur einer etwas gehört/);
+  bricht(() => familie([LINDE], [LINDE, HAFEN], (v) => { v.jahr = 2026; }), /2026|bisherAbgeschrieben/);
+});
+
 const PAAR = { veranlagung: "zusammen", personen: [person({ anlagen: mitBetrieb }), person({ name: "Bo" })] };
 test("Kinder: Freibetrag besser als Kindergeld, Soli immer mit Freibetrag", () => {
   const e = rechne(2025, { ...PAAR, kinder: [kind()] }, betrieb(2025, "200000,00"));
@@ -275,7 +352,7 @@ test("Lohnersatz: der Pauschbetrag geht nur ab, soweit ihn der Lohn nicht verbra
   assert.equal(est(2025, "40000,00", { lohnersatz: "12000,00" }).progression?.lohnersatzCent, 1077000);
   const e = angestellt(2025, "40000,00", { lohnersatz: "12000,00" });
   // 38.770 - 36 = 38.734. Satz auf 50.734: z = 3,3291, (176,64 z + 2.397) z + 1.015,13 = 10.952,6. 10.952 / 50.734 = 21,5871 %. × 38.734 = 8.361,5
-  assert.deepEqual([e.progression, e.tariflicheSteuerCent], [{ lohnersatzCent: 1200000, satz: "21,5871" }, 836100]);
+  assert.deepEqual([e.progression, e.tariflicheSteuerCent], [{ lohnersatzCent: 1200000, auslandCent: 0, satz: "21,5871" }, 836100]);
 });
 
 test("Nur Lohn: freiwillig bis vier Jahre, Lohnsteuer wird angerechnet", () => {
@@ -438,4 +515,55 @@ test("2027 bricht ab: Der Tarif steht nicht fest", () => {
   bricht(() => leseEinkommensteuer(angaben(2027)), /2027 wird nicht unterstützt/);
   bricht(() => tariflicheEinkommensteuer(3_000_000, 2027), /2027 wird nicht unterstützt/);
   bricht(() => solidaritaetszuschlag(3_000_000, 2027), /2027 wird nicht unterstützt/);
+});
+
+/** Wohnung von Ada oder Bo, 2020 für 200.000 € gekauft, vermietet, 2025 verkauft */
+const immobilie = (preis: string, rest: Felder = {}): string => {
+  const d = JSON.parse(lies("immobilienverkauf-2025.json"));
+  const [haus] = d.objekte;
+  return JSON.stringify({ ...d, name: "Ada", ...rest, objekte: [{
+    ...haus, erwerb: { ...haus.erwerb, preis: "200000,00", nebenkosten: "0,00", baukosten: "0,00" }, teile: [{ name: "Wohnung", flaeche: "70,00", abschreibung: "0,00", nutzung: [{ ab: "2018-08-01", art: "vermietet" }] }],
+    verkauf: { ...haus.verkauf, preis, kosten: [] },
+  }] });
+};
+const krypto = (erloes: string, andereVeraeusserungen: string, name = "Ada"): string => JSON.stringify({
+  ...JSON.parse(lies("krypto-2026.json")), name, jahre: [{ jahr: 2025, andereVeraeusserungen, andereLeistungen: "300,50", werbungskostenZufluesse: "0,00" }],
+  bewegungen: [{ art: "kauf", am: "2025-02-03", wallet: "W", wert: "BTC", menge: "1", kaufpreis: "1000,00", gebuehr: "0,00" }, { art: "verkauf", am: "2025-04-04", wallet: "W", wert: "BTC", menge: "1", erloes, gebuehr: "0,00" }],
+});
+const MIT_IMMOBILIE = { ...ANLAGEN, immobilienverkauf: true };
+
+test("Immobilienverkauf: Der Gewinn kommt aus seiner Datei", () => {
+  // 230.036 − 200.000 = 30.036, minus Pauschbetrag 36 = 30.000. Steuer laut amtlichem Rechner 4.303 €
+  const e = rechne(2025, { personen: [person({ anlagen: MIT_IMMOBILIE })] }, immobilie("230036,00"));
+  assert.deepEqual([e.personen[0]?.privateVerkaeufeCent, e.zuVersteuernCent, e.einkommensteuerCent], [3_003_600, 3_000_000, 430_300]);
+  assert.match(e.rechenweg.join(), /Private Verkäufe nach der Freigrenze 30\.036,00 €/);
+  // Unter der Freigrenze und im Verlust zählt nichts.
+  for (const preis of ["200999,99", "150000,00"]) assert.equal(rechne(2025, { personen: [person({ anlagen: MIT_IMMOBILIE })] }, immobilie(preis)).summeEinkuenfteCent, 0);
+  // Neben Lohn ist die Erklärung Pflicht, nicht freiwillig.
+  assert.equal(rechne(2025, { personen: [person({ anlagen: { ...MIT_LOHN, immobilienverkauf: true } })] }, lohn(2025, "40000,00"), immobilie("230036,00")).freiwilligBis, null);
+  bricht(() => rechne(2025, { personen: [person({ anlagen: MIT_IMMOBILIE })] }), /fehlt die Immobilienverkaufsdatei/);
+  bricht(() => rechne(2025, { personen: [person()] }, immobilie("230036,00")), /gehören zu keiner Person/);
+  bricht(() => rechne(2026, { personen: [person({ anlagen: MIT_IMMOBILIE })] }, immobilie("230036,00")), /für 2025/);
+});
+
+test("Immobilienverkauf und Krypto: eine Freigrenze, nichts doppelt", () => {
+  const beide = { personen: [person({ anlagen: { ...MIT_IMMOBILIE, krypto: true } })] };
+  // 600 € aus Krypto und 500,60 € aus der Wohnung sind zusammen 1.100,60 €, dazu 300,50 € aus Leistungen: 1.401,10 €
+  const e = rechne(2025, beide, krypto("1600,00", "500,60"), immobilie("200500,60", { andereVeraeusserungen: "600,00" }));
+  assert.deepEqual([e.personen[0]?.privateVerkaeufeCent, e.personen[0]?.kryptoCent, e.summeEinkuenfteCent], [110_000, 30_100, 140_100]);
+  bricht(() => rechne(2025, beide, krypto("1600,00", "0,00"), immobilie("200500,60", { andereVeraeusserungen: "600,00" })), /dann stimmen beide überein/);
+});
+
+test("Private Verkäufe bei Paaren: Verlust der einen mindert den steuerpflichtigen Gewinn der anderen Person", () => {
+  const paar = (a: string, b: string) => rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: MIT_IMMOBILIE }), person({ name: "Bo", anlagen: MIT_IMMOBILIE })] }, immobilie(a), immobilie(b, { name: "Bo" }));
+  // 50.000 − 20.000
+  assert.equal(paar("250000,00", "180000,00").summeEinkuenfteCent, 3_000_000);
+  assert.match(paar("250000,00", "180000,00").rechenweg.join(), /Ada: Gewinn aus privaten Verkäufen um den Verlust der anderen Person gemindert: 20\.000,00 €/);
+  // Mehr Verlust als Gewinn, und jede Person hat ihre eigene Freigrenze.
+  assert.equal(paar("205000,00", "180000,00").summeEinkuenfteCent, 0);
+  assert.equal(paar("200999,99", "200999,99").summeEinkuenfteCent, 0);
+  assert.equal(paar("201000,00", "200999,99").summeEinkuenfteCent, 100_000);
+  // Auch ein Verlust aus Krypto: 5.000 − 400
+  const mitKrypto = rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: MIT_IMMOBILIE }), person({ name: "Bo", anlagen: { ...ANLAGEN, krypto: true } })] }, immobilie("205000,00"), krypto("600,00", "0,00", "Bo"));
+  assert.deepEqual(mitKrypto.personen.map((p) => [p.privateVerkaeufeCent, p.kryptoCent]), [[460_000, null], [null, 30_000]]);
 });

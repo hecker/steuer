@@ -94,6 +94,7 @@ test("UG mit gesetzlicher Rücklage: Bilanzgewinn in beiden Jahren, mit Vortrag 
   const ug = (h: Datei): void => {
     h.gesellschaft.rechtsform = "ug";
     Object.assign(h.vorjahr.salden, { "2000": "5000,00", "2010": "220000,00" });
+    h.vorjahr.stammkapitalLautVertrag = "5000,00";
   };
   const mitFirma = (d: Datei): void => { d.firma = "Muster Kranichsee UG (haftungsbeschränkt)"; d.beschluss.gesellschafter[0].anteil = "5000,00"; };
   const e = holding(mitFirma, ug);
@@ -105,6 +106,8 @@ test("UG mit gesetzlicher Rücklage: Bilanzgewinn in beiden Jahren, mit Vortrag 
   // Davon 20.000 ausgeschüttet
   assert.equal(e.ergebnisverwendung?.neuerVortragCent, 2_952_127);
   assert.match(e.protokoll ?? "", /Gesetzliche Rücklage nach § 5a Abs\. 3 GmbHG: -16\.507,10 €/);
+  // Auszahlung erst im übernächsten Jahr: Ein Verlust dazwischen wäre nicht zu sehen
+  bricht(() => holding((d) => { mitFirma(d); d.beschluss.auszahlungAm = "2028-01-10"; }, ug), /Ein Verlust in der Zwischenzeit/);
   bricht(() => holding((d) => { mitFirma(d); d.firma = "Muster Kranichsee GmbH"; }, ug), /UG \(haftungsbeschränkt\)/);
 });
 
@@ -194,6 +197,12 @@ test("Beschluss: Verteilung nach Anteilen, Grenze der Ausschüttung (§ 29 GmbHG
   assert.equal(e.protokoll?.match(/Ja-Stimmen/g)?.length, 2);
   assert.equal(mit("18989,15").ergebnisverwendung?.neuerVortragCent, 0);
   bricht(() => mit("18989,16"), /höchstens 18\.989,15 €/);
+  // Seit dem Jahresende schon 8.000 ausgeschüttet: 18.989,15 − 8.000 = 10.989,15
+  const frueher = (betrag: string) => laden((d) => { Object.assign(d.beschluss, { ausschuettung: betrag, auszahlungAm: "2027-07-15", fruehereAusschuettungen: "8000,00" }); });
+  assert.equal(frueher("10000,00").ergebnisverwendung?.neuerVortragCent, 98_915);
+  assert.match(frueher("10000,00").protokoll ?? "", /Seit dem 31\.12\.2026 schon ausgeschüttet: -8\.000,00 €/);
+  bricht(() => frueher("10989,20"), /höchstens 10\.989,15 €/);
+  bricht(() => laden((d) => { delete d.beschluss.fruehereAusschuettungen; }), /fruehereAusschuettungen/);
   bricht(() => mit("0,01"), /nicht auf den Cent/);
   bricht(() => laden((d) => { d.beschluss.gesellschafter.pop(); }), /ergeben 15\.000,00 €, das Stammkapital ist 25\.000,00 €/);
   bricht(() => laden((d) => { d.beschluss.alleAnwesend = false; }), /§ 51 GmbHG/);
@@ -234,6 +243,7 @@ test("Firma: jede übliche Abkürzung gilt, auch der alte Name einer UG (§ 4, �
   const ug = (stamm: string, ruecklage: string, firma: string) => leereHolding(2026, (h, d) => {
     h.gesellschaft.rechtsform = "ug";
     Object.assign(h.vorjahr.salden, { "2000": stamm, "2010": ruecklage });
+    h.vorjahr.stammkapitalLautVertrag = stamm;
     d.firma = firma;
   }, HEUTE);
   bricht(() => ug("24999,00", "75001,00", "Kranichsee GmbH"), /§ 5a Abs\. 1/);
@@ -265,6 +275,7 @@ test("UG-Holding mit Verlust nach einem Gewinnjahr bricht ab, und der Umfang nen
   const ug = (salden: Datei) => leereHolding(2026, (h, d) => {
     h.gesellschaft.rechtsform = "ug";
     h.vorjahr.salden = { "1500": "100000,00", "2000": "5000,00", ...salden };
+    h.vorjahr.stammkapitalLautVertrag = "5000,00";
     h.jahresende.rueckstellungAbschluss = "500,00";
     d.firma = "Kranichsee UG (haftungsbeschränkt)";
   }, HEUTE);
@@ -292,4 +303,18 @@ test("Veröffentlichen ist endgültig, Vollmachten nur bei Vertretung", () => {
   assert.doesNotMatch(laden().hinweise.join("\n") + holding().hinweise.join("\n"), /in eine Hinterlegung ändern/);
   assert.doesNotMatch(laden().protokoll ?? "", /Vollmacht/);
   assert.match(laden((d) => { d.beschluss.gesellschafter[1].vertretenDurch = "Lou Beispiel"; }).protokoll ?? "", /Vollmachten liegen in Textform vor/);
+});
+
+test("Holding mit Depot: Wertpapiere im Umlaufvermögen und Bewertung im Anhang", () => {
+  const [d, h] = [json("offenlegung-holding-2026.json"), json("holding-depot-2026.json")];
+  const null2 = { jahr: "0,00", vorjahr: "0,00" };
+  Object.assign(d, { firma: h.gesellschaft.name, forderungenUeberEinJahr: null2, schuldenUeberEinJahr: null2, forderungenGegenGesellschafter: null2, schuldenGegenueberGesellschaftern: null2, kredite: [] });
+  delete d.beschluss;
+  Object.assign(h.zweck, { lautVertrag: "nur-beteiligungen", tatsaechlich: "nur-beteiligungen" });
+  const e = bereiteOffenlegungVor(JSON.stringify(d), [JSON.stringify(h)], HEUTE);
+  const b = bilanz(e);
+  // Vorjahr: 10.000 + 70.000 Anlagevermögen, 70.000 Bank
+  for (const zeile of ["III. Finanzanlagen|55.000,00|80.000,00", "III. Wertpapiere|18.905,00|0,00", "Bilanzsumme|156.055,51|150.000,00"]) assert.ok(b.includes(zeile), `${zeile}\n${b.join("\n")}`);
+  assert.match(saetze(e), /im Umlaufvermögen: durchschnittliche Anschaffungskosten oder der niedrigere Kurswert am 31\.12\.\n/);
+  assert.match(saetze(e), /sonstige Vermögensgegenstände ohne Kryptowerte und Guthaben sind zum Nennwert bewertet/);
 });

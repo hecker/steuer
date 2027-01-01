@@ -1,14 +1,14 @@
 # Die Holdingdatei
 
-Eine JSON-Datei je Gesellschaft und Kalenderjahr, für GmbH und UG mit **einem** Gesellschafter, ohne Angestellte und ohne eigene Umsätze. Fertiges Beispiel: [`beispiel/holding-2026.json`](../beispiel/holding-2026.json).
+Eine JSON-Datei je Gesellschaft und Kalenderjahr, für GmbH und UG ohne Angestellte und ohne eigene Umsätze, deren Gesellschafter Privatpersonen sind. Fertige Beispiele: [`holding-2026.json`](../beispiel/holding-2026.json) mit einem Gesellschafter, [`holding-gesellschafter-2026.json`](../beispiel/holding-gesellschafter-2026.json) mit drei und [`holding-depot-2026.json`](../beispiel/holding-depot-2026.json) mit Aktien, Fonds und Bitcoin.
 
 Du beschreibst, **was passiert ist**. Die doppelte Buchführung macht das Programm daraus.
 
 ```sh
 pnpm steuern holding <datei>                 # zum Lesen
 pnpm steuern holding <datei> --json          # zur Weiterverarbeitung
-pnpm steuern holding <datei> --saldenliste   # Konten für ein E-Bilanz-Programm
-pnpm steuern holding <datei> --ebilanz       # E-Bilanz als XBRL-Datei (Entwurf)
+pnpm steuern holding <datei> --saldenliste --ohne-auszug "<Grund>"   # Konten für ein E-Bilanz-Programm
+pnpm steuern holding <datei> --ebilanz --ohne-auszug "<Grund>"       # E-Bilanz als XBRL-Datei (Entwurf)
 ```
 
 ## Grundregeln
@@ -24,12 +24,33 @@ pnpm steuern holding <datei> --ebilanz       # E-Bilanz als XBRL-Datei (Entwurf)
 | Abschnitt | Felder |
 | --- | --- |
 | `format`, `jahr` | `"steuern-holding/1"`, 2025 bis 2027 |
-| `gesellschaft` | `name`, `rechtsform` (`gmbh`, `ug`), `sitz`, `hebesatz` (Zahl, von der Gemeinde), `gesellschafter`, `kirchensteuer` (`true`, wenn der Gesellschafter kirchensteuerpflichtig ist) |
+| `gesellschaft` | `name`, `rechtsform` (`gmbh`, `ug`), `sitz`, `hebesatz` (Zahl, von der Gemeinde), `gesellschafter` (ein Name, bei mehreren eine Liste, siehe unten), `kirchensteuer` (`true`, wenn ein Gesellschafter kirchensteuerpflichtig ist) |
 | `zweck` | siehe unten |
 | `umsatzsteuer` | siehe unten |
-| `ausschluss` | 19 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/holding/format.ts). |
+| `ausschluss` | 19 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund, außer bei `mehrereGesellschafter`: Das muss zu `gesellschafter` passen. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/holding/format.ts). |
 | `annahmen` | nur bei SAFE oder Wandlung, siehe unten |
 | `wahlrechte` | nur bei kleinen Rechnungen über den Jahreswechsel, siehe unten |
+
+### `gesellschafter`: mehrere Gesellschafter
+
+```json
+"gesellschafter": [
+  {"name": "Ada Beispiel", "anteil": "15000,00", "art": "privat"},
+  {"name": "Ben Muster", "anteil": "10000,00", "art": "privat"}
+]
+```
+
+`anteil` ist der Teil am Stammkapital in vollen Euro ([§ 5 Abs. 2 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__5.html)). Alle zusammen ergeben Konto 2000. Dazu kommt `"mehrereGesellschafter": true` unter `ausschluss`. Dann brauchen diese Einträge mehr Felder:
+
+| Eintrag | Zusätzlich |
+| --- | --- |
+| Darlehen an oder vom Gesellschafter | `gesellschafter`: der Name. Bei Zinsen an Gesellschafter auch `ueber25Prozent`: `true`, wenn die Person mehr als 25 % hält oder einer solchen Person nahesteht. Das braucht nur die E-Bilanz |
+| `einlage`, `einzahlungen` bei der Gründung | `gesellschafter`: der Name. Jeder zahlt im Jahr genau nach seinem Anteil. Ist das Stammkapital erst zum Teil eingezahlt, gilt das für den gezahlten Teil |
+| `ausschuettung` | `nachAnteilen`, `kapitalertragsteuer`, `solidaritaetszuschlag`, `kirchensteuer` |
+
+Die Steuer auf die Ausschüttung rechnet [`ausschuettung`](ausschuettungsdatei.md). Übernimm die Beträge aus `fuerAbschluss`. Das gilt auch für einen einzigen Gesellschafter mit Kirchensteuer. `steuerGezahlt` daraus wird ein eigener Vorgang `steuerzahlung`.
+
+**Abbruch:** eine Gesellschaft als Gesellschafter, eine Verteilung oder Zuzahlung, die nicht den Anteilen folgt, und eigene Anteile. Die Regeln mit Quellen stehen im [Holding-Wissen, Abschnitt 6](../holding/wissen/README.md#6-geschäfte-mit-gesellschaftern).
 
 ### `zweck`: offenlegen oder nur hinterlegen?
 
@@ -56,6 +77,8 @@ Widersprechen sich die Angaben, meldet das Programm „nicht eindeutig“ und ze
 | `ustIdNr` | `true`, wenn die Holding eine Umsatzsteuer-Identifikationsnummer hat |
 | `voranmeldung` | `quartal` ist der Normalfall. `monat` bei mehr als 9.000 € Umsatzsteuer im Vorjahr. |
 | `auslandsrechnungen` | `true`, wenn ein Anbieter aus dem Ausland abrechnet, z. B. Bank oder Software. Dann braucht jeder Vorgang `kosten` das Feld `anbieter`. |
+| `voranmeldungen` | freiwillig, nur für [`buecher`](buecher.md): je Zeitraum die gemeldete Kennzahl 83, z. B. `{"2026-Q1": "-19,00", "2026-Q2": "0,00"}`. Weder gemeldet noch festgesetzt: `null`. Genauer mit `kennzahlen`: `{"2026-Q1": {"betrag": "-19,00", "kennzahlen": {"66": "19,00"}}}`. |
+| `festgesetzt` | freiwillig, nur für [`buecher`](buecher.md): Umsatzsteuer für das ganze Jahr laut Bescheid. Ohne Bescheid zählt der Betrag aus der abgegebenen Erklärung, denn sie gilt selbst als Festsetzung unter Vorbehalt der Nachprüfung, bei einer Erstattung erst nach Zustimmung des Finanzamts (§ 168 AO). |
 
 Warum das zählt, steht im [Holding-Wissen, Abschnitt 7](../holding/wissen/README.md#7-umsatzsteuer).
 
@@ -81,17 +104,42 @@ Eine Rechnung reicht in das nächste Jahr (`zeitraum`) und die Kosten liegen nic
 - Die Handelsbilanz verteilt immer ([§ 250 HGB](https://www.gesetze-im-internet.de/hgb/__250.html)). Bei `sofort-abziehen` zeigt das Ergebnis beide Werte und den Unterschied.
 - Rechnungen über 800 € werden immer verteilt. Es zählt die ganze Ausgabe mit Umsatzsteuer, soweit sie nicht abziehbar ist. Liegt sie nur ohne Umsatzsteuer unter der Grenze, verteilt das Programm und weist darauf hin.
 
+## `gruendung`
+
+Nur im Jahr der Gründung, **statt** `vorjahr`. Das Programm macht daraus die Eröffnungsbilanz und rechnet vom Notartermin bis zum 31.12. Fertiges Beispiel: [`holding-gruendung-2026.json`](../beispiel/holding-gruendung-2026.json).
+
+```json
+"gruendung": {
+  "vertrag": "2026-08-03", "eintragung": "2026-09-07", "geschaeftsbeginn": "2026-10-01",
+  "stammkapital": "1000,00", "aufgeld": "49000,00", "sofortFaellig": "50000,00", "nurGeld": true,
+  "einzahlungen": [{"datum": "2026-08-10", "betrag": "50000,00", "beleg": "auszug-08.pdf"}],
+  "kostenLautVertrag": "600,00"
+}
+```
+
+Die Felder stehen in der [Abschlussdatei](abschlussdatei.md#gruendung). `geschaeftsbeginn` ist bei einer Holding meist der Kauf der ersten Beteiligung.
+
+Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `kosten` das Feld `"gruendungskosten": true`. `anteilJahresbeginn` ist bei jeder Beteiligung `"0"`.
+
+- **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
+- **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, gib `zeitraum` an, auch wenn er vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
+- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das mit `eingefordert`, siehe [Abschlussdatei](abschlussdatei.md#gruendung). In den Jahren danach gehört der Abschnitt [`einlagen`](abschlussdatei.md#einlagen) dazu. War am 1. Januar ein Teil nicht eingefordert, geht eine Ausschüttung nur, wenn Rücklagen und Gewinnvortrag danach noch mindestens so hoch sind.
+- **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
+- **Auch das bricht ab:** Dividenden aus einer Beteiligung ab 10 %, und Kauf, Verkauf oder verliehenes Geld vor dem Beginn der Gewerbesteuer.
+- **Umsatzsteuer:** Wer 2027 als Unternehmer anfängt, meldet jeden Monat (§ 18 Abs. 2 Satz 4 UStG).
+
 ## `vorjahr`
 
 | Feld | Bedeutung |
 | --- | --- |
-| `salden` | Schlusssaldo je Konto, positiv auf der üblichen Seite. Verluste auf 2020 und 2030 sind negativ. |
+| `salden` | Schlusssaldo je Konto, positiv auf der üblichen Seite. Verluste auf 2020 und 2030 sind negativ, auch nicht eingefordertes Stammkapital auf 2005. |
+| `stammkapitalLautVertrag` | das ganze Stammkapital am 1. Januar, abgelesen aus Gesellschaftsvertrag oder Handelsregister. Weicht Konto 2000 ab, bricht das Programm ab |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | aus den **Bescheiden**, nicht aus der Bilanz |
 | `feststellung` | Tag des Beschlusses über den Vorjahresabschluss, oder `null` |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
 | `abgrenzungNurHandelsbilanz` | Pflicht, wenn Konto 1600 einen Saldo hat: der Teil davon, der steuerlich schon früher abgezogen wurde. Sonst `"0,00"`. |
 
-Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt fertig in der JSON-Ausgabe unter `folgejahr`.
+Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt fertig in der JSON-Ausgabe unter `folgejahr`. Kommt er aus anderer Software oder einer Kanzlei, hilft die [Vorjahrdatei](vorjahrdatei.md).
 
 ### Konten für `salden`
 
@@ -103,14 +151,16 @@ Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt 
 | 1300 bis 1309, 1310 | Darlehen an den Gesellschafter, offene Zinsen daraus |
 | 1400, 1410, 1420 | Forderungen: Körperschaftsteuer, Soli, Gewerbesteuer |
 | 1500, 1600 | Bank, im Voraus bezahlte Kosten |
-| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG, auch wenn aus ihr inzwischen eine GmbH wurde. Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil. Ist es nicht voll eingezahlt, wird das nicht unterstützt |
+| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG, auch wenn aus ihr inzwischen eine GmbH wurde. Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil |
+| 1350, 2005 | Stammkapital, das noch fehlt: eingefordert auf 1350, nicht eingefordert mit Minus auf 2005, z. B. `"-12500,00"`. Dann ist auch [`einlagen`](abschlussdatei.md#einlagen) nötig |
 | 2020, 2030 | Vortrag, Ergebnis des Vorjahres |
+| 1440, 1700 bis 1740 | nur mit [`depot`](#depot), dort erklärt |
 | 1430, 2410 | Umsatzsteuer: Forderung, Schuld |
 | 2100, 2120, 2130 | Rückstellungen: Gewerbesteuer, Körperschaftsteuer, Soli |
 | 2110 | Rückstellung für Abschluss und Offenlegung |
 | 2200 | offene Rechnungen |
 | 2300 bis 2309, 2310 | Darlehen vom Gesellschafter, offene Zinsen daraus |
-| 2400 | einbehaltene, noch nicht abgeführte Kapitalertragsteuer mit Soli |
+| 2400 | einbehaltene, noch nicht abgeführte Kapitalertragsteuer mit Soli und Kirchensteuer |
 | 2510 bis 2599 | eingeforderte, noch nicht gezahlte Einlage je Beteiligung: 2510 gehört zu 1010 |
 
 Das ist ein eigener kleiner Kontenplan, kein DATEV-Kontenrahmen.
@@ -132,7 +182,7 @@ Zinsen laufen ab dem Tag der Auszahlung. Zinseszins gibt es nicht.
 
 ## `vorgaenge`
 
-Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zusätze.
+Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zusätze. In `beleg` gehört der Dateiname, dann führen die [Bücher](buecher.md) bis dorthin.
 
 | `art` | Weitere Felder |
 | --- | --- |
@@ -148,8 +198,8 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 | `darlehen-auszahlung`, `darlehen-rueckzahlung`, `zinszahlung` | `darlehen`, `betrag` |
 | `wandlung` | `darlehen`, `beteiligung`, `anteil`, `zinsen` (`gewandelt` oder `bar`), `mitAbschlag` |
 | `bankzinsen` | `betrag`, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
-| `einlage` | `betrag`: Zuzahlung des Gesellschafters in die Kapitalrücklage |
-| `ausschuettung` | `betrag` vor Steuerabzug. Nur aus dem Gewinnvortrag. |
+| `einlage` | `betrag`: Zuzahlung in die Kapitalrücklage, bei mehreren Gesellschaftern je Person ein Vorgang mit `gesellschafter` |
+| `ausschuettung` | `betrag` vor Steuerabzug. Nur aus dem Gewinnvortrag. Bei mehreren Gesellschaftern oder Kirchensteuer auch die einbehaltene Steuer, siehe [oben](#gesellschafter-mehrere-gesellschafter) |
 | `steuerzahlung` | `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`, `kapitalertragsteuer`, `umsatzsteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `erledigt` (`true`, wenn der Bescheid für das Vorjahr abgeschlossen ist) |
 
 `kategorie`: `rechtsberatung`, `software`, `kontofuehrung`, `beitraege`, `jahresabschluss`, `sonstige`, `nicht-abziehbar`.
@@ -196,15 +246,102 @@ Steht `auslandsrechnungen` auf `true`, bekommt jeder Vorgang `kosten` das Feld `
 | `entgelt` | nur bei Fremdwährung: Betrag ohne Umsatzsteuer in Euro, umgerechnet mit dem [Kurs des Bundesfinanzministeriums](https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Umsatzsteuer/Umsatzsteuer_Umrechnungskurse/umsatzsteuer_umrechnungskurse.html). `betrag` bleibt, was abgebucht wurde. |
 | `vorsteuerabzug` | nur bei `status` `vorsteuerabzug`: Gehört die Leistung zu steuerpflichtigen Umsätzen? |
 
+**Offen heißt nicht fertig:** Steht bei einer Rechnung das Ergebnis „offen“, z. B. wegen `unklar`, fehlt ihre Umsatzsteuer noch. `abgabe` sagt dann Nein, und E-Bilanz und Saldenliste gibt es erst nach der Klärung.
+
 Das Programm bucht die geschuldete Steuer, zeigt jede Rechnung mit Begründung und nennt die nötigen Voranmeldungen mit Kennzahlen und Frist. Unklare Fälle bucht es ohne Steuer, zeigt sie als „offen“ und nennt, wie viel höchstens dazukommt. Das Ergebnis ist dann vorläufig.
 
 ## `jahresende`
 
 - `bank`: Kontostand am 31.12. laut Auszug. Ergeben die Vorgänge etwas anderes, bricht das Programm ab.
 - `rueckstellungAbschluss`: erwartete Kosten für diesen Abschluss
-- `wertminderungen`: `beteiligung`, `wert` (neuer Wert), `dauerhaft` (muss `true` sein), `nachweis`
+- `wertminderungen`: `beteiligung`, `wert` (neuer Wert), `dauerhaft` (muss `true` sein), `nachweis`, freiwillig `beleg`
+
+Für einen [Zwischenstand](buecher.md#zwischenstand) im laufenden Jahr darf der Abschnitt noch fehlen.
+
+## `kontostaende`
+
+Freiwillig: Kontostände im Jahr laut Auszug, z. B. an jedem Monatsende. Der Befehl [`buecher`](buecher.md) vergleicht sie mit den Vorgängen.
+
+```json
+"kontostaende": [{ "datum": "2026-06-30", "betrag": "1234,56", "beleg": "auszug-juni.pdf" }]
+```
 
 Zinsen, Abgrenzungen, Steuern und die Rücklage der UG bucht das Programm selbst.
+
+## `depot`
+
+Nur wenn die Gesellschaft Aktien, Fonds, ETFs, Anleihen oder Kryptowerte hat oder im Jahr hatte. Anteile an einer GmbH oder UG gehören zu `beteiligungen`. Das Geld auf dem Verrechnungskonto zählt zu `bank`, im Vorjahr zu Konto 1500. Umsatzlisten der Bank liest das Programm nicht ein: Jede Abrechnung wird eine Bewegung.
+
+| Feld | Inhalt |
+| --- | --- |
+| `angaben` | 14 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`depot/format.ts`](../packages/rechenkern/src/holding/depot/format.ts). |
+| `wertpapiere` | alles, was am 1. Januar da war oder im Jahr dazukam |
+| `bewegungen` | Käufe, Verkäufe und Erträge des Jahres |
+
+**Die wichtigste Frage ist `finanzunternehmen`.** Ist die Gesellschaft eine Bank, ein Wertpapierinstitut oder gehört sie solchen Instituten zu mehr als 50 %, sind Gewinne mit Aktien vielleicht voll steuerpflichtig ([§ 8b Abs. 7 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html)). Ist das unklar, `true` eintragen. Das Programm bricht dann ab.
+
+### `wertpapiere`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `name`, `art` | `aktie`, `fonds` (auch ETF), `anleihe`, `krypto`. Jeder Name nur einmal. |
+| `zuordnung` | `anlage`: soll dauerhaft bleiben. `umlauf`: alles andere. Das entscheidet die Gesellschaft beim Kauf ([§ 247 Abs. 2 HGB](https://www.gesetze-im-internet.de/hgb/__247.html)). Ein Wechsel wird nicht unterstützt. |
+| `land` | nur Aktien: Sitz der Gesellschaft, z. B. `"DE"`, `"US"` |
+| `fondsart`, `nachweisFondsart` | nur Fonds: `aktienfonds`, `mischfonds`, `immobilienfonds`, `auslands-immobilienfonds`, `sonstiger-fonds`, dazu der Dateiname des Nachweises, z. B. der Anlagebedingungen |
+| `kaeufeZuordenbar` | nur Kryptowerte: Lässt sich sagen, welcher Kauf verkauft wurde? Bei `true` wird jeder Kauf ein eigenes Wertpapier mit eigenem Namen. Bei `false` zählt der Durchschnitt. |
+| `anfang` | Bestand am 1. Januar, `null` bei neuen |
+| `vorjahr` | nur Fonds mit `anfang`, für die Vorabpauschale |
+| `ende` | Bestand am 31.12., `null`, wenn alles verkauft ist |
+
+**`anfang`:** `menge`, `anschaffungskosten` (mit Gebühren, ohne Abschreibungen), `nebenkosten` (die Gebühren darin), `handelswert` und `steuerwert` (Werte in Handelsbilanz und Steuerbilanz). Bei Fonds dazu `vorabpauschalen`: schon versteuerte Vorabpauschalen, die noch kein Verkauf verrechnet hat. Bei Anleihen dazu `stueckzinsen`: Zinsen bis zum 31.12. des Vorjahres, die erst später gezahlt werden.
+
+**`vorjahr`:** `preisAnfang`, `preisEnde` und `ausschuettungJeAnteil` in Euro je Anteil, alle aus dem Vorjahr. `zukaeufe` sind im Vorjahr gekaufte Anteile, die am 31.12. noch da waren, mit `monat` und `menge`. `kapitalertragsteuer`, `solidaritaetszuschlag` und `steuerbescheinigung` nennen, was die Bank für die Vorabpauschale im Januar einbehalten hat. `beleg` ist die Abrechnung dazu, freiwillig.
+
+**`ende`:** `menge` und `kurswert` (Menge mal Kurs am 31.12. in Euro). Bei Anleihen dazu `stueckzinsen`. Die übrigen Felder verlangt das Programm nur, wenn der Kurs gefallen ist oder früher abgeschrieben wurde:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `dauerhaft` | Anlagevermögen: Bleibt der Wert voraussichtlich niedriger? Liegt der Kurs nur wegen der Kaufgebühren unter dem Buchwert, ist nichts anzugeben. Bei `true` muss die Handelsbilanz abschreiben. |
+| `steuerlicheAbschreibung` | Soll auch die Steuerbilanz abschreiben? Das ist ein Wahlrecht und geht nur bei Aktien und bei Aktienfonds im Anlagevermögen, wenn der Wert um mehr als 5 % gefallen ist. |
+| `nebenkosten` | was ein Kauf des Bestands am 31.12. an Gebühren kosten würde |
+| `mehrAlsHaelfteAktien` | nur Fonds: Steckt am 31.12. mehr als die Hälfte des Werts in börsennotierten Aktien? |
+
+### `bewegungen`
+
+Jede hat `art`, `datum`, `wertpapier` und `beleg` (Dateiname der Abrechnung). Der Beleg ist Pflicht. Bei Kauf und Verkauf zählt der Handelstag. Fließt das Geld erst im nächsten Jahr, geht die Bank nicht auf, und das Programm bricht ab. Bei Dividenden und Ausschüttungen zählt der Tag, an dem der Anspruch entsteht, bei deutschen Aktien der Beschluss der Hauptversammlung. Liegen Anspruch und Geld im selben Jahr, genügt der Tag der Zahlung. Entsteht der Anspruch im Dezember und kommt das Geld erst im Januar, gehört der Ertrag in das alte Jahr ([§ 252 Abs. 1 Nr. 5 HGB](https://www.gesetze-im-internet.de/hgb/__252.html)). Das unterstützt das Programm nicht. Trag ihn dann nicht einfach im Januar ein. Alle Beträge sind in Euro, so wie die Bank sie abgerechnet hat.
+
+| `art` | Weitere Felder |
+| --- | --- |
+| `kauf`, `verkauf` | `menge`, `kurswert` (ohne Gebühren), `gebuehren`, bei Anleihen `stueckzinsen` |
+| `dividende` | `betrag` vor allen Steuern, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung`. Steht bei einer deutschen Dividende 0 Kapitalertragsteuer, ist `"ohneSteuerabzug": true` nötig: `betrag` ist wirklich die Dividende vor Steuern, sie kommt nicht aus dem Einlagekonto, und es wurde nichts einbehalten. Deutsche Dividenden über 20.000 € im Jahr brauchen `seitEinemJahr`: Waren alle Aktien an dem Tag seit einem Jahr ununterbrochen da ([§ 36a EStG](https://www.gesetze-im-internet.de/estg/__36a.html))? |
+| `dividende`, Ausland | dazu `quellensteuer` (einbehalten), `anrechenbar` (nach dem Steuerabkommen, siehe [Übersicht des BZSt](https://www.bzst.de/SharedDocs/Downloads/DE/EU_OECD/anrechenbare_ausl_quellensteuer_2026.pdf?__blob=publicationFile)), `erstattungsanspruch` (was das Land auf Antrag zurückzahlt) |
+| `ausschuettung`, `zinsen` | Fonds und Anleihen: `betrag` vor Steuern, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
+| `gebuehr` | `betrag`: laufende Kosten. Gilt eine Depotgebühr für mehrere Wertpapiere, teil sie auf und schreib auf, wie. |
+| `quellensteuer-erstattung` | `betrag`: Geld, das ein anderes Land erstattet hat |
+
+### So rechnet das Programm
+
+- **Mehrere Käufe:** Durchschnitt der Anschaffungskosten je Wertpapier ([§ 256 Satz 2 mit § 240 Abs. 4 HGB](https://www.gesetze-im-internet.de/hgb/__256.html)).
+- **Handelsbilanz:** Umlaufvermögen höchstens zum Kurs am 31.12. Anlagevermögen nur bei dauernder Wertminderung niedriger. Steigt der Kurs wieder, wird zugeschrieben, höchstens bis zu den Anschaffungskosten ([§ 253 HGB](https://www.gesetze-im-internet.de/hgb/__253.html)).
+- **Aktien:** Gewinne sind zu 95 % steuerfrei, Verluste und Abschreibungen zählen nicht. Dividenden sind voll steuerpflichtig, weil der Anteil unter 10 % liegt. Ab 10 % bricht das Programm ab.
+- **Fonds:** Ein Teil aller Gewinne, Verluste und Kosten bleibt außen vor, bei Aktienfonds 80 %, bei der Gewerbesteuer die Hälfte davon ([§ 20 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__20.html)). Die Vorabpauschale für das Vorjahr zählt am ersten Werktag des Jahres. Beim Verkauf mindert sie den Gewinn ([§§ 18, 19 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__18.html)).
+- **Kryptowerte:** Gewinne sind voll steuerpflichtig, eine Haltefrist gibt es nicht.
+- **Einbehaltene deutsche Steuer** wird mit Steuerbescheinigung angerechnet. **Ausländische Steuer** je Land höchstens bis zur deutschen Körperschaftsteuer auf diese Einkünfte, zusammen höchstens bis zur ganzen Körperschaftsteuer ([§ 26 KStG](https://www.gesetze-im-internet.de/kstg_1977/__26.html)). Was übrig bleibt, verfällt.
+
+Werte und Quellen stehen in [`wertpapiere.json`](../packages/rechenkern/wissen/2027/wertpapiere.json), die offenen Fragen im [Holding-Wissen](../holding/wissen/README.md#9-strittig-oder-ungeklärt).
+
+**Nächstes Jahr:** `--json` gibt unter `folgejahr.depot` den Anfang der neuen Datei aus. Felder mit `null` trägst du ein. Die `angaben` beantwortest du jedes Jahr neu.
+
+### Konten des Depots
+
+| Konto | Inhalt |
+| --- | --- |
+| 1440 | Erstattungsanspruch ausländische Quellensteuer |
+| 1700, 1710 | Anlagevermögen: Wertpapiere, Kryptowerte |
+| 1720, 1730 | Umlaufvermögen: Wertpapiere, Kryptowerte |
+| 1740 | Zinsen aus Anleihen, noch nicht gezahlt |
+
+Die Salden im `vorjahr` müssen zu `anfang` passen, sonst bricht das Programm ab. Mit Depot gibt es keine `--ebilanz`. Die Konten gibt `--saldenliste` aus, die Überleitung zur Steuerbilanz gehört im E-Bilanz-Programm dazu.
 
 ## `ebilanz`
 
@@ -228,10 +365,12 @@ Nur für `--ebilanz` nötig.
 - `fruehereAbschreibungen`: Abschreibungen aus Vorjahren auf Beteiligungen, die am 1. Januar noch da waren, je Beteiligung eine Summe: `{"beteiligung": "…", "betrag": "3000,00"}`. Gab es keine, `[]` schreiben.
 
 ```sh
-pnpm -s steuern holding <datei> --ebilanz > ebilanz.xml
+pnpm -s steuern holding <datei> --ebilanz --ohne-auszug "Konto von Hand verglichen" > ebilanz.xml
 ```
 
 Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
+
+Saldenliste und E-Bilanz entstehen erst, wenn [nichts mehr offen ist](abgabe.md). Den Kontoauszug kann das Programm bei einer Holding nicht abgleichen, deshalb nennst du einen Grund.
 
 **Sie ist ein Entwurf.** Schema und Rechenregeln der Taxonomie sind geprüft, das Prüfprogramm ERiC der Finanzverwaltung noch nicht. Das Programm versendet nichts. Weicht die Steuer bei der Abgrenzung von der Handelsbilanz ab, bricht `--ebilanz` ab: Dafür fehlt die Überleitungsrechnung.
 

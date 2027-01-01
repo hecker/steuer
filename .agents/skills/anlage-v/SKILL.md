@@ -1,6 +1,6 @@
 ---
 name: anlage-v
-description: Anlage V der Einkommensteuererklärung für eine vermietete Wohnung oder ein vermietetes Haus vorbereiten. Mieten, Nebenkosten, Abschreibung, Zinsen, Reparaturen und Fahrten sammeln, Überschuss rechnen und Zeile für Zeile erklären. Verwenden bei „Anlage V“, „Vermietung“, „Mieteinnahmen versteuern“, „Wohnung vermietet“, „AfA Wohnung“, „15-Prozent-Grenze“, „verbilligte Vermietung“.
+description: Anlage V der Einkommensteuererklärung für vermietete Wohnungen und Häuser vorbereiten, auch mehrere Objekte, gemeinsames Eigentum von Ehepaaren und ein Darlehen für mehrere Objekte. Mieten, Nebenkosten, Abschreibung, Zinsen, Reparaturen und Fahrten sammeln, Überschuss rechnen und Zeile für Zeile erklären. Verwenden bei „Anlage V“, „Vermietung“, „Mieteinnahmen versteuern“, „Wohnung vermietet“, „AfA Wohnung“, „15-Prozent-Grenze“, „verbilligte Vermietung“.
 ---
 
 # Anlage V: vermietete Wohnung
@@ -10,7 +10,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 ## Feste Regeln
 
 1. **Du rechnest nie selbst.** Jede Zahl im Ergebnis kommt aus `pnpm steuern anlage-v`.
-2. **Du rätst nie.** Ist etwas unklar, frag nach. Offene Punkte kommen in `offene-punkte-vermietung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`.
+2. **Du rätst nie.** Ist etwas unklar, frag nach. Offene Punkte kommen in `offene-punkte-vermietung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`. Will der Mensch bis zum Beleg schätzen, nennt er die Zahl, nicht du, und sie wird unter `schaetzungen` markiert (`docs/abgabe.md`).
 3. **Du schätzt nie** die ortsübliche Miete oder die Aufteilung auf Gebäude und Boden.
 4. **Du übermittelst nie etwas** an das Finanzamt. Frag nie nach Passwort oder Zertifikat.
 5. **Echte Daten liegen außerhalb dieses Repos**, z. B. in `~/Steuern/2025/`.
@@ -19,13 +19,20 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst. Danach braucht es ein neues Terminal.
 
-Will jemand nur ausprobieren, nimm `beispiel/vermietung-2025.json` und geh gleich zu Schritt 4.
+Will jemand nur ausprobieren, nimm `beispiel/vermietung-2025.json` oder mit zwei Objekten `beispiel/vermietungen-2025.json` und geh gleich zu Schritt 4.
 
 ## 1. Passt das Programm?
 
-Frag nach Jahr und Objekt. Jedes Haus und jede Eigentumswohnung braucht eine eigene Datei.
+Frag nach dem Jahr und nach allen vermieteten Objekten, und wem sie gehören. Davon hängt das Format ab:
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vermietung/format.ts` unter `VERMIETUNG_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft trifft zu: Die Wohnung gehört einem Ehepaar gemeinsam, sie war vorher selbst bewohnt, oder sie ist geerbt. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Anlage V unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
+- **Ein Objekt, eine Person:** `steuern-vermietung/1`
+- **Mehrere Objekte, ein Objekt eines Ehepaars, ein Darlehen für mehrere Zwecke oder Vergleich mit dem Vorjahr:** `steuern-vermietungen/1`, alles in einer Datei. Jedes Haus und jede Eigentumswohnung ist ein eigener Eintrag.
+
+Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vermietung/format.ts` unter `VERMIETUNG_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Bei einem Paar kommen die Fragen aus `PAAR_AUSSCHLUESSE` dazu, bei geteilten Darlehen die aus `DARLEHEN_AUSSCHLUESSE`, beide in `objekte-format.ts` im selben Ordner. Liegt das Objekt im Ausland, lies zuerst `docs/auslandsdatei.md`: Nur geprüfte Staaten gehen, mit dem Feld `staat`. Besonders oft trifft zu: Die Wohnung war vorher selbst bewohnt, sie ist geerbt, oder sie gehört auch Geschwistern oder einer GbR. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Anlage V unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
+
+Gehört die Wohnung einem Ehepaar mit gemeinsamer Steuererklärung: Nimm die Datei für mehrere Objekte, auch bei nur einer Wohnung. Gehört sie anderen gemeinsam, oder verlangt das Finanzamt eine Feststellungserklärung: Setz `miteigentum` auf `true`, sammle die Zahlen für die ganze Wohnung wie hier beschrieben und rechne dann mit `.agents/skills/feststellung/SKILL.md` statt mit `anlage-v`. Nimm für eine Wohnung nie beide Wege, sonst zählt sie doppelt.
+
+Wurde die Wohnung verkauft oder ist das geplant: Den Gewinn rechnet `.agents/skills/immobilienverkauf/SKILL.md`.
 
 ## 2. Unterlagen und Fragen
 
@@ -46,6 +53,9 @@ Frag nach, auch wenn es selbstverständlich scheint:
 - Wann wurde gearbeitet und wann bezahlt? Wurde etwas vergrößert oder deutlich besser als vorher? Dann ist es vielleicht keine Reparatur. Bist du unsicher, ist das ein offener Punkt.
 - Bei Arbeiten in den ersten drei Jahren nach dem Kauf: Frag nach allen, auch aus früheren Jahren, mit Tag und Nettobetrag. Für die 15-%-Grenze zählt auch, was die Wohnung deutlich besser macht. Nur Erweiterungen, jährliche Wartung und später entstandene Schäden zählen nicht.
 - Soll eine größere Reparatur verteilt werden? Erkläre beide Wege, die Wahl trifft der Mensch.
+- **Darlehen:** Wofür wurde das Geld wirklich ausgegeben? Entscheidend sind Kontoauszüge und Rechnungen, nicht die Grundschuld. Ging ein Teil in das eigene Haus oder in anderes, gehört er zu `andereZwecke`. Wer hat den Vertrag unterschrieben?
+- **Gemeinsames Eigentum:** Welche Anteile stehen im Grundbuch? Hat jeder seinen Anteil bezahlt?
+- **Vorjahr:** Lies die Zahlen aus der letzten Anlage V ab. Fehlt sie, `null`.
 - Welche früheren Reparaturen werden noch verteilt? Nur wenn sie spätestens im Jahr nach dem Ende der ersten drei Jahre seit dem Kauf bezahlt wurden: Was kosteten sie netto?
 
 Beim Hausgeld trennst du nach der Jahresabrechnung: umgelegt, nicht umgelegt, Erhaltungsrücklage. Die Zahlung in die Rücklage ist noch nicht abziehbar.
@@ -64,10 +74,19 @@ pnpm steuern anlage-v ~/Steuern/2025/vermietung-2025.json
 
 1. **Ergebnis:** Überschuss oder Verlust. Sag dazu: Das ist nicht die Steuer, sondern der Betrag, der in die Einkommensteuer eingeht. Die rechnet `.agents/skills/einkommensteuer/SKILL.md`.
 2. **Zeilen:** Nenn Zeile, Kennzahl und „Eintragen“. Steht dort „offen“, erfinde keine Zeile.
-3. **Abschreibung** und verteilte Reparaturen kurz erklären. Was im nächsten Jahr gebraucht wird, steht im Rechenweg.
+3. **Abschreibung** und verteilte Reparaturen kurz erklären. Was im nächsten Jahr gebraucht wird, steht unter „Verteilte Reparaturen“. Bei mehreren Objekten erkläre auch, wie das Darlehen aufgeteilt ist und was auf wen entfällt.
 4. **15-%-Grenze:** Ist sie noch offen, sag, bis wann und wie viel schon verbraucht ist.
-5. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
+5. **Auffälliges zum Vorjahr:** Frag nach dem Grund. Oft fehlt ein Beleg, oder eine Zahl steht falsch. Gibt es keinen Grund, ist das ein offener Punkt. Ändere keine Zahl, nur damit sie passt.
+6. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
 Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
+
+**Zuerst prüfen**, ob noch etwas offen ist:
+
+```sh
+pnpm steuern abgabe ~/Steuern/2025/vermietung-2025.json
+```
+
+Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Eintragen und absenden macht der Mensch selbst in „Mein ELSTER“. Sieht eine Seite dort anders aus, geh nach dem, was er sieht.

@@ -5,9 +5,10 @@ beschreibung: "Geld von dir, deiner Holding oder deinen Eltern in der GmbH: Wie 
 kurz: "Ein Darlehen an die eigene GmbH ist einfach, solange sie zahlen kann. Teuer wird es danach. Ein falsch formulierter Rangrücktritt oder ein Verzicht kann in der GmbH einen steuerpflichtigen Gewinn auslösen, obwohl kein Geld fließt. Fällt das Darlehen aus, kann deine Holding den Verlust meistens gar nicht abziehen, du privat nur zum Teil."
 reihe: 17
 veroeffentlicht: "2026-12-31"
-geaendert: "2026-12-31"
+geaendert: "2027-01-01"
 geprueft: "2026-12-31"
-weiter: [gmbh-aufloesen, holding-jahresabschluss-selber-machen, ausschuettung-an-holding]
+lage: [gmbh-holding]
+stichworte: [gesellschafter, holding, krise]
 quellen:
   - text: "§ 5 Abs. 2a EStG: Schulden, die nur aus künftigen Gewinnen zu zahlen sind"
     url: https://www.gesetze-im-internet.de/estg/__5.html
@@ -109,7 +110,7 @@ Hat die GmbH bei beiden Steuern mindestens 70.000 Euro Verlustvortrag, fällt n
 
 **Besserungsschein:** Damit lebt die Forderung wieder auf, wenn es der GmbH besser geht. Am Ertrag beim Verzicht ändert das zunächst nichts.
 
-**Eltern:** Verzichten sie, können deine Anteile mehr wert werden. Das kann eine Schenkung an dich sein. Hol dir vorher Hilfe.
+**Eltern:** Verzichten sie, können deine Anteile mehr wert werden. Das kann eine Schenkung an dich sein. Hol dir vorher Hilfe. Um Geld direkt an dich geht es im [Ratgeber zum Darlehen in der Familie](/ratgeber/darlehen-in-der-familie).
 
 ## Ausfall oder Verzicht: Wer kann den Verlust abziehen?
 

@@ -7,7 +7,8 @@ reihe: 16
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [holding-jahresabschluss-selber-machen, ausschuettung-an-holding, gmbh-aufloesen]
+lage: [gmbh-holding]
+stichworte: [holding, beteiligung, gesellschafter]
 quellen:
   - text: "§ 21 UmwStG: Anteilstausch und Buchwert"
     url: https://www.gesetze-im-internet.de/umwstg_2006/__21.html
@@ -65,7 +66,7 @@ Verkauft die Holding alle Anteile, versteuert Mira rückwirkend für 2026:
 | bis 2. März 2033 | 1/7 | 100.000&nbsp;€ | 60.000&nbsp;€ |
 | danach | nichts | 0&nbsp;€ | 0&nbsp;€ |
 
-Auf den steuerpflichtigen Teil zahlt Mira ihren persönlichen Steuersatz. Die Holding versteuert ihren eigenen Verkaufsgewinn zusätzlich.
+Auf den steuerpflichtigen Teil zahlt Mira ihren persönlichen Steuersatz. Die Holding versteuert ihren eigenen [Verkaufsgewinn](/ratgeber/gmbh-anteile-verkaufen-steuern) zusätzlich.
 
 ## Der Nachweis bis 31. Mai
 
@@ -92,13 +93,13 @@ Mira muss ihn zum ersten Mal bis 31. Mai 2027 abgeben, zuletzt bis 31. Mai 2033.
 | GmbH wird auf die Holding verschmolzen | schädlich |
 | GmbH schüttet Gewinn aus, nichts aus dem Einlage&shy;konto | unschädlich |
 | Investoren zahlen für neue Anteile den vollen Wert, die Holding verkauft nichts | unschädlich |
-| Du verschenkst Holding-Anteile an einen Menschen in Deutschland | unschädlich, der Nachweis geht auf ihn über, die Steuer aber nicht |
+| Du [verschenkst Holding-Anteile](/ratgeber/gmbh-anteile-verschenken-vererben) an einen Menschen in Deutschland | unschädlich, der Nachweis geht auf ihn über, die Steuer aber nicht |
 | Holding bringt die Anteile in eine weitere GmbH ein | nur unter Bedingungen unschädlich |
 | GmbH zahlt Einlagen zurück | vorher klären |
 | GmbH oder Holding wird gespalten | vorher klären |
 | GmbH wird wegen Vermögenslosigkeit gelöscht | vorher klären |
 | Jemand verzichtet auf ein Darlehen | vorher klären |
-| Du ziehst ins Ausland | vorher klären |
+| Du ziehst [ins Ausland](/ratgeber/wegzugsteuer-gmbh-anteile) | vorher klären |
 
 „Unschädlich“ heißt nur: Die Sperrfrist wird nicht verletzt. Andere Steuern können trotzdem anfallen.
 
@@ -115,4 +116,4 @@ Mira muss ihn zum ersten Mal bis 31. Mai 2027 abgeben, zuletzt bis 31. Mai 2033.
 
 Vor jeder Einbringung, vor einem Verkauf in der Sperrfrist, bei Umwandlungen und beim Umzug ins Ausland. Und sofort, wenn ein Nachweis fehlt. Hinterher lässt sich meist nichts mehr ändern.
 
-Steht dein Fall fest, rechnet [steuern.dev](/) mit deinen Werten Fristen und Gewinn aus und schreibt die Vorlage für den Brief.
+Steht dein Fall fest, rechnet [steuer.so](/) mit deinen Werten Fristen und Gewinn aus und schreibt die Vorlage für den Brief.

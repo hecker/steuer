@@ -165,7 +165,7 @@ test("GmbH-E-Bilanz: Anlagenspiegel mit Software, Verkauf, Anzahlungen und GWG",
 test("GmbH-E-Bilanz: UG mit Rücklage, Steuer für Vorjahre als Ertrag", () => {
   const [b, a] = beispiel();
   b.firma.rechtsform = "ug";
-  a.vorjahr.salden["2000"] = "1000,00";
+  a.vorjahr.salden["2000"] = a.vorjahr.stammkapitalLautVertrag = "1000,00";
   a.vorjahr.salden["2010"] = "24000,00";
   // 300 mehr zurückgestellt als gezahlt: 797 − 500 = 297 Ertrag statt 3 Aufwand, das Ergebnis steigt auf 11.219,15
   a.vorjahr.salden["2100"] = "797,00";

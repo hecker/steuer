@@ -1,10 +1,9 @@
 ---
 import Daten from '../../components/Daten.astro'
 import Seite from '../../layouts/Seite.astro'
-import { adresse, feste, ratgeber, website } from '../../lib/seiten'
+import { adresse, feste, gruppen, website } from '../../lib/seiten'
 
 const { titel, beschreibung, name, pfad } = feste.ratgeber
-const alle = await ratgeber()
 ---
 
 <Seite titel={titel} beschreibung={beschreibung} vorschau="ratgeber">
@@ -22,16 +21,20 @@ const alle = await ratgeber()
     </p>
   </div>
 
-  <ul class="liste">
-    {
-      alle.map(({ id, data }) => (
-        <li>
-          <h2>
-            <a href={`/ratgeber/${id}`}>{data.titel}</a>
-          </h2>
-          <p class="leise">{data.beschreibung}</p>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    (await gruppen()).filter(({ zuerst }) => zuerst.length > 0).map(({ name, pfad, zuerst }) => (
+      <section>
+        <h2>{pfad ? <a href={pfad}>{name}</a> : name}</h2>
+        <div class="inhalt">
+          <ul class="punkte">
+            {zuerst.map(({ id, data }) => (
+              <li>
+                <a href={`/ratgeber/${id}`}>{data.titel}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
 </Seite>

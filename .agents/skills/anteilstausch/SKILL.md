@@ -10,7 +10,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 ## Feste Regeln
 
 1. **Du rechnest nie selbst**, auch keine Fristen. Jede Zahl und jeder Tag kommt aus `pnpm steuern anteilstausch`.
-2. **Du rätst nie.** Ist etwas unklar, frag nach oder trag `"unklar"` ein. Offene Punkte kommen in `offene-punkte-anteilstausch.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`.
+2. **Du rätst nie.** Ist etwas unklar, frag nach oder trag `"unklar"` ein. Offene Punkte kommen in `offene-punkte-anteilstausch.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`. Will der Mensch bis zum Beleg schätzen, nennt er die Zahl, nicht du, und sie wird unter `schaetzungen` markiert (`docs/abgabe.md`).
 3. **Du schätzt nie den Wert der GmbH**, auch nicht grob und nicht aus der letzten Finanzierungsrunde. Kennt der Mensch ihn nicht, trag `null` ein.
 4. **Du übermittelst nie etwas** an das Finanzamt. Das macht immer der Mensch. Frag nie nach Passwort oder Zertifikat.
 5. **Du entwirfst keinen Vertrag und keinen Beschluss.** Die Einbringung von GmbH-Anteilen gehört zum Notar.
@@ -88,6 +88,7 @@ Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder
 pnpm steuern anteilstausch ~/Steuern/anteilstausch/anteilstausch.json --schreiben
 ```
 
+- Vor dem Absenden: `pnpm steuern abgabe ~/Steuern/anteilstausch/anteilstausch.json`. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`. Läuft die Frist ab, sag das dazu.
 - Die Ausgabe enthält den Brief des Gründers, die Bestätigung der Holding und den Weg über „Mein ELSTER“.
 - Geh jeden Satz mit dem Menschen durch. Stimmt einer nicht, wird der Brief so nicht verwendet.
 - Den Brief gibt es erst nach dem Stichtag ab, nicht vorher.

@@ -1,17 +1,18 @@
 ---
-/** Warnung vor fehlerhaften Versionen des Programms, siehe docs/freigabe.md. Ohne Einträge erscheint nichts. */
+/** Kurze Warnung vor fehlerhaften Versionen des Programms, siehe docs/freigabe.md. Ausführlich steht sie im Änderungsprotokoll. Ohne Eintrag mit „website“ erscheint nichts. */
+import protokoll from '../../../CHANGELOG.md?raw'
 import liste from '../../../fehlerhafte-versionen.json'
 import { config } from '../config'
 import Abschnitt from './Abschnitt.astro'
 
-interface Fehlerhaft {
-  version: string
-  gemeldet: string
-  fehler: string
-  wasTun: string
-}
+const versionen = (liste as { version: string; kurz: string; website?: boolean }[]).filter((v) => v.website)
 
-const versionen: Fehlerhaft[] = liste
+/** Sprungziel, wie GitHub es aus der Überschrift bildet: „0.1.0 (01.01.2027)“ wird „010-01012027“ */
+function stelle(version: string) {
+  const kopf = protokoll.split(/\r?\n/).find((z) => z.startsWith(`## ${version} (`))
+  if (!kopf) throw new Error(`CHANGELOG.md hat keinen Abschnitt für ${version}.`)
+  return kopf.slice(3).replace(/[^\d ]/g, '').replaceAll(' ', '-')
+}
 ---
 
 {
@@ -19,14 +20,10 @@ const versionen: Fehlerhaft[] = liste
     <Abschnitt titel={`Achtung: Fehler in Version ${versionen.map((v) => v.version).join(', ')}`} id="fehlerhafte-versionen">
       {versionen.map((v) => (
         <p>
-          <strong>Version {v.version} bitte nicht verwenden.</strong> {v.fehler} {v.wasTun}
+          <strong>Version {v.version} bitte nicht verwenden.</strong> {v.kurz}{' '}
+          {config.githubSichtbar && <a href={`${config.githubUrl}/blob/main/CHANGELOG.md#${stelle(v.version)}`}>Was genau falsch war</a>}
         </p>
       ))}
-      {config.githubSichtbar && (
-        <p>
-          <a href={`${config.githubUrl}/blob/main/CHANGELOG.md`}>Alle Änderungen und Fehler</a>
-        </p>
-      )}
     </Abschnitt>
   )
 }

@@ -13,7 +13,7 @@ pnpm steuern offenlegung … --rtf > offenlegung.rtf     # Datei zum Hochladen
 pnpm steuern offenlegung … --json                      # zur Weiterverarbeitung
 ```
 
-Das Programm lädt nichts hoch. `--rtf` gibt es erst, wenn der Abschluss festgestellt und unterschrieben ist.
+Das Programm lädt nichts hoch. `--rtf` gibt es erst, wenn der Abschluss festgestellt und unterschrieben und [nichts mehr offen ist](abgabe.md).
 
 ## Was eingereicht wird
 
@@ -47,7 +47,7 @@ Die Gewinn- und Verlustrechnung bleibt in allen Fällen privat. Hat eine Kleinst
 | `uebermitteltAm` | Tag des Hochladens, vorher `null` |
 | `forderungenUeberEinJahr` | Teil der Forderungen, der erst nach mehr als einem Jahr fällig ist, auch Kautionen und Darlehen an Gesellschafter. Ausleihungen im Anlagevermögen zählen nicht. Höchstens so viel wie „Forderungen und sonstige Vermögensgegenstände“ im Abschluss |
 | `schuldenUeberEinJahr` | Teil der Schulden, der erst nach mehr als einem Jahr fällig ist. Bei Raten nur der Teil, der danach gezahlt wird. Rückstellungen zählen nicht |
-| `forderungenGegenGesellschafter` | alles, was Gesellschafter der Gesellschaft schulden |
+| `forderungenGegenGesellschafter` | alles, was Gesellschafter der Gesellschaft schulden. Eingefordertes und noch nicht gezahltes Stammkapital zählt hier nicht, es bekommt eine eigene Zeile |
 | `schuldenGegenueberGesellschaftern` | alles, was die Gesellschaft Gesellschaftern schuldet: Darlehen, offene Gehälter, offene Rechnungen |
 | `haftungen` | Bürgschaften und andere Haftungen für fremde Schulden, sonst `[]` |
 | `kredite` | Vorschüsse und Kredite an Geschäftsführung, Aufsichtsrat oder Beirat, sonst `[]` |
@@ -79,9 +79,10 @@ Bewertung und Zahl der Arbeitnehmer schreibt das Programm selbst. Lies jeden Sat
 | `besondereRegeln` | `true`, wenn der Gesellschaftsvertrag Mehrheit, Stimmen, Gewinn oder Zuständigkeit anders regelt. Dann bricht das Programm ab |
 | `gesellschafter` | Liste mit `name`, `anteil` am Stammkapital und bei Bedarf `vertretenDurch`. Zusammen ergeben sie das Stammkapital |
 | `ausschuettung` | Betrag vor Steuern, `"0,00"` bei keiner |
+| `fruehereAusschuettungen` | was seit dem Ende des Geschäftsjahres schon ausgeschüttet wurde, vor Steuern, sonst `"0,00"`. Die Bilanz zeigt dieses Geld noch im Vortrag |
 | `auszahlungAm` | nur mit Ausschüttung |
 
-Eine Ausschüttung darf höchstens so hoch sein wie Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage. Das Protokoll geht nicht an das Unternehmensregister.
+Steuer, Anmeldung und Steuerbescheinigung zur Ausschüttung rechnet der Befehl [`ausschuettung`](ausschuettungsdatei.md). Eine UG unter 25.000 € Stammkapital kann hier nur im Jahr nach dem Geschäftsjahr auszahlen. Eine Ausschüttung darf höchstens so hoch sein wie Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage. Das Protokoll geht nicht an das Unternehmensregister.
 
 ## Fristen
 

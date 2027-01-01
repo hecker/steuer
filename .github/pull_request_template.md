@@ -30,7 +30,7 @@
 
 ## Checkliste
 
-- [ ] **Pflicht:** Ich stimme der [Vereinbarung für Beiträge](https://github.com/hecker/steuern/blob/main/CLA.md) zu (CLA, Fassung 1.1). Beim ersten Mal habe ich mich in `CLA-ZUSTIMMUNGEN.md` eingetragen.
+- [ ] **Pflicht:** Ich stimme der [Vereinbarung für Beiträge](https://github.com/hecker/steuer/blob/main/CLA.md) zu (CLA, Fassung 1.1). Beim ersten Mal habe ich mich in `CLA-ZUSTIMMUNGEN.md` eingetragen.
 - [ ] **Pflicht:** Es sind keine echten Steuerdaten enthalten, alle Beispiele sind erfunden.
 - [ ] `pnpm check` läuft ohne Fehler.
 - [ ] Neue Rechenregeln haben einen Test mit von Hand gerechnetem Ergebnis.

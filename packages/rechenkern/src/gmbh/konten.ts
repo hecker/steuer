@@ -11,6 +11,8 @@ export const GMBH_AKTIVA = {
   "B.I.4": "Geleistete Anzahlungen auf Waren",
   "B.II.1": "Forderungen aus Lieferungen und Leistungen",
   "B.II.4": "Sonstige Vermögensgegenstände",
+  // Gesondert auszuweisen (§ 272 Abs. 1 Satz 3 HGB), § 266 HGB hat dafür keine Nummer.
+  "B.II.5": "Eingeforderte, noch nicht eingezahlte Einlagen",
   "B.IV": "Kasse und Bankguthaben",
   C: "Rechnungsabgrenzungsposten",
 } as const;
@@ -70,6 +72,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["1310", "Andere geleistete Anzahlungen", "aktiv", "B.II.4"],
   ["1320", "Guthaben bei Lieferanten", "aktiv", "B.II.4"],
   ["1330", "Offene Forderungen aus dem Verkauf von Anlagen", "aktiv", "B.II.4"],
+  ["1350", "Eingeforderte, noch nicht eingezahlte Einlagen", "aktiv", "B.II.5"],
   ["1400", "Forderung Körperschaftsteuer", "aktiv", "B.II.4"],
   ["1410", "Forderung Solidaritätszuschlag", "aktiv", "B.II.4"],
   ["1420", "Forderung Gewerbesteuer", "aktiv", "B.II.4"],
@@ -77,6 +80,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["1500", "Kasse und Bank", "aktiv", "B.IV"],
   ["1600", "Im Voraus bezahlte Kosten", "aktiv", "C"],
   ["2000", "Stammkapital", "passiv", "A.I"],
+  ["2005", "Nicht eingeforderte ausstehende Einlagen", "passiv", "A.I"],
   ["2010", "Kapitalrücklage", "passiv", "A.II"],
   ["2015", "Gesetzliche Rücklage der UG", "passiv", "A.III"],
   ["2020", "Gewinnvortrag oder Verlustvortrag", "passiv", "A.IV"],
@@ -90,6 +94,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["2210", "Anzahlungen von Kunden", "passiv", "C.3"],
   ["2300", "Darlehen von Gesellschaftern", "passiv", "C.8"],
   ["2350", "Bankdarlehen", "passiv", "C.2"],
+  ["2400", "Einbehaltene Steuer auf Ausschüttungen", "passiv", "C.8"],
   ["2410", "Geschuldete Umsatzsteuer", "passiv", "C.8"],
   ["2420", "Guthaben von Kunden", "passiv", "C.8"],
   ["2430", "Offene Löhne, Lohnsteuer und Sozialabgaben", "passiv", "C.8"],
@@ -177,5 +182,5 @@ export function erloeskonto(b: Einnahme): string {
 }
 
 export const GMBH_KONTEN: ReadonlyMap<string, Konto> = new Map(FEST.map(([nummer, name, art, posten]) => [nummer, { nummer, name, art, posten }]));
-/** Konten, für die es einen Schlusssaldo des Vorjahres geben kann. 2040 wird am Jahresende in 2015 und 2030 verrechnet. */
-export const SALDENKONTEN: ReadonlySet<string> = new Set([...GMBH_KONTEN.values()].filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040").map((k) => k.nummer));
+/** Konten, für die es einen Schlusssaldo des Vorjahres geben kann. 2040 wird am Jahresende in 2015 und 2030 verrechnet, 2400 ist dann immer bezahlt. */
+export const SALDENKONTEN: ReadonlySet<string> = new Set([...GMBH_KONTEN.values()].filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040" && k.nummer !== "2400").map((k) => k.nummer));

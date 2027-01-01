@@ -1,0 +1,60 @@
+{
+  "format": "steuern-akte/1",
+  "art": "gesellschaft",
+  "name": "Wolkenwerk GmbH (erfunden)",
+  "seit": null,
+  "jahre": [
+    {
+      "jahr": 2025,
+      "steuerberatung": true,
+      "stand": {
+        "abschluss": { "stand": "erledigt", "am": "2026-05-20" },
+        "koerperschaftsteuer": { "stand": "in-arbeit" },
+        "gewerbesteuer": { "stand": "in-arbeit" },
+        "umsatzsteuer": { "stand": "in-arbeit" },
+        "ebilanz": { "stand": "in-arbeit" },
+        "feststellung": { "stand": "erledigt", "am": "2026-06-15" },
+        "offenlegung": { "stand": "fehlt" }
+      },
+      "meldungen": { "voranmeldung": "monat", "dauerfristverlaengerung": true, "zusammenfassendeMeldung": "quartal", "lohnsteuer": "monat" },
+      "vorauszahlungen": { "koerperschaftsteuer": [1, 2, 3, 4], "gewerbesteuer": [1, 2, 3, 4] }
+    },
+    {
+      "jahr": 2026,
+      "steuerberatung": true,
+      "stand": {
+        "abschluss": { "stand": "fehlt" },
+        "koerperschaftsteuer": { "stand": "fehlt" },
+        "gewerbesteuer": { "stand": "fehlt" },
+        "umsatzsteuer": { "stand": "fehlt" },
+        "ebilanz": { "stand": "fehlt" },
+        "feststellung": { "stand": "fehlt" },
+        "offenlegung": { "stand": "fehlt" }
+      },
+      "meldungen": { "voranmeldung": "monat", "dauerfristverlaengerung": true, "zusammenfassendeMeldung": "quartal", "lohnsteuer": "monat" },
+      "vorauszahlungen": { "koerperschaftsteuer": [1, 2, 3, 4], "gewerbesteuer": [1, 2, 3, 4] }
+    }
+  ],
+  "allesErledigtBis": "2026-08-31",
+  "abgaben": [
+    { "frist": "voranmeldung-2026-07", "abgegebenAm": "2026-09-08", "transferticket": "erfunden-0001", "ergebnis": "angenommen", "betrag": "3120,00", "bezahltAm": "2026-09-10" },
+    { "frist": "lohnsteuer-2026-08", "abgegebenAm": "2026-09-09", "transferticket": "erfunden-0002", "ergebnis": "angenommen", "betrag": "1240,00" },
+    { "frist": "voranmeldung-2026-08", "abgegebenAm": "2026-10-02", "ergebnis": "abgelehnt", "betrag": "2875,00" }
+  ],
+  "erledigt": [{ "frist": "vorauszahlung-koerperschaftsteuer-2026-Q3", "am": "2026-09-10" }],
+  "weitere": [{ "was": "Mietvertrag für das Büro verlängern", "bis": "2026-11-30" }],
+  "zahlungen": [
+    { "am": "2026-06-22", "richtung": "an", "partner": "Sandkorn Holding GmbH (erfunden)", "art": "ausschuettung", "betrag": "29450,00" },
+    { "am": "2026-07-01", "richtung": "von", "partner": "Sandkorn Holding GmbH (erfunden)", "art": "darlehen", "betrag": "15000,00" },
+    { "am": "2026-08-31", "richtung": "an", "partner": "Mira Sandkorn (erfunden)", "art": "gehalt", "betrag": "3100,00" },
+    { "am": "2026-09-01", "richtung": "an", "partner": "Sandkorn Holding GmbH (erfunden)", "art": "darlehen-rueckzahlung", "betrag": "5000,00" }
+  ],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

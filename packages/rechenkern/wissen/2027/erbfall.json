@@ -1,0 +1,401 @@
+{
+  "jahr": 2027,
+  "thema": "erbfall",
+  "quellen": {
+    "bgb1922": {
+      "titel": "§ 1922 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1922.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb1943": {
+      "titel": "§ 1943 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1943.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb1944": {
+      "titel": "§ 1944 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1944.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgh1944": {
+      "titel": "BGH, Beschluss vom 16.01.2019, IV ZB 20/18 (Tagesausflug ins Ausland)",
+      "url": "https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE312162019&psml=bsjrsprod.psml&max=true",
+      "geprueft": "2027-01-01",
+      "hinweis": "Ein Tagesausflug verlängert die Frist nicht. Ob eine längere Reise genügt, lässt der Beschluss offen."
+    },
+    "bgb1945": {
+      "titel": "§ 1945 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1945.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb1953": {
+      "titel": "§ 1953 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1953.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb1952": {
+      "titel": "§ 1952 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1952.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb1980": {
+      "titel": "§ 1980 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1980.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb2259": {
+      "titel": "§ 2259 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__2259.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb188": {
+      "titel": "§§ 187, 188 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__188.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb193": {
+      "titel": "§ 193 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__193.html",
+      "geprueft": "2027-01-01"
+    },
+    "famfg344": {
+      "titel": "§ 344 FamFG (auch das Gericht am eigenen Wohnort nimmt die Ausschlagung an)",
+      "url": "https://www.gesetze-im-internet.de/famfg/__344.html",
+      "geprueft": "2027-01-01"
+    },
+    "euerbvo": {
+      "titel": "Verordnung (EU) Nr. 650/2012, Art. 21, 22 und 75 (welches Erbrecht gilt)",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32012R0650",
+      "geprueft": "2027-01-01"
+    },
+    "merkblatt": {
+      "titel": "Merkblatt zur Erbschaftsausschlagung der bayerischen Justiz",
+      "url": "https://www.justiz.bayern.de/media/images/behoerden-und-gerichte/merkblatt_ausschlagung.pdf",
+      "geprueft": "2027-01-01",
+      "hinweis": "Form, Eingang beim Gericht und Besonderheiten bei Kindern. Das Merkblatt nennt für Baden-Württemberg noch die Notariate als Nachlassgericht."
+    },
+    "hgb27": {
+      "titel": "§ 27 HGB",
+      "url": "https://www.gesetze-im-internet.de/hgb/__27.html",
+      "geprueft": "2027-01-01"
+    },
+    "erbstg30": {
+      "titel": "§ 30 ErbStG",
+      "url": "https://www.gesetze-im-internet.de/erbstg_1974/__30.html",
+      "geprueft": "2027-01-01"
+    },
+    "erbstg13a": {
+      "titel": "§ 13a ErbStG",
+      "url": "https://www.gesetze-im-internet.de/erbstg_1974/__13a.html",
+      "geprueft": "2027-01-01"
+    },
+    "erbstg31": {
+      "titel": "§ 31 ErbStG",
+      "url": "https://www.gesetze-im-internet.de/erbstg_1974/__31.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao45": {
+      "titel": "§ 45 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__45.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao108": {
+      "titel": "§ 108 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao109": {
+      "titel": "§ 109 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__109.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao138": {
+      "titel": "§ 138 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__138.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao149": {
+      "titel": "§ 149 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__149.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao153": {
+      "titel": "§ 153 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__153.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao169": {
+      "titel": "§ 169 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__169.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao170": {
+      "titel": "§ 170 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__170.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao171": {
+      "titel": "§ 171 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__171.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao180": {
+      "titel": "§ 180 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__180.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao181": {
+      "titel": "§ 181 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__181.html",
+      "geprueft": "2027-01-01"
+    },
+    "aeao138": {
+      "titel": "Anwendungserlass zu § 138 AO, Amtliches AO-Handbuch 2026",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Erster-Abschnitt/Zweiter-Unterabschnitt/Paragraf-138/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Auch wer einen Betrieb als Rechtsnachfolger weiterführt, eröffnet ihn im Sinne des Gesetzes."
+    },
+    "aeao153": {
+      "titel": "Anwendungserlass zu § 153 AO, Amtliches AO-Handbuch 2026",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-153/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Nr. 4: Pflicht der Erben. Nr. 5: unverzüglich, Unterlagen können nachfolgen."
+    },
+    "estg26": {
+      "titel": "§ 26 EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__26.html",
+      "geprueft": "2027-01-01"
+    },
+    "estg32a": {
+      "titel": "§ 32a EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__32a.html",
+      "geprueft": "2027-01-01"
+    },
+    "estg37": {
+      "titel": "§ 37 EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__37.html",
+      "geprueft": "2027-01-01"
+    },
+    "esth26": {
+      "titel": "Einkommensteuer-Handbuch 2025, H 26 „Tod eines Ehegatten“",
+      "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/III-Veranlagung-25-30/Paragraf-26/inhalt.html",
+      "geprueft": "2027-01-01"
+    },
+    "esth10d": {
+      "titel": "Einkommensteuer-Handbuch 2025, R 10d Abs. 9 und H 10d (Verluste im Erbfall)",
+      "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/5-Sonderausgaben-10-10g/Paragraf-10d/inhalt.html",
+      "geprueft": "2027-01-01"
+    },
+    "estg17": {
+      "titel": "§ 17 EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__17.html",
+      "geprueft": "2027-01-01"
+    },
+    "estg20": {
+      "titel": "§ 20 EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__20.html",
+      "geprueft": "2027-01-01"
+    },
+    "estg43": {
+      "titel": "§ 43 EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__43.html",
+      "geprueft": "2027-01-01"
+    },
+    "estdv11d": {
+      "titel": "§ 11d EStDV",
+      "url": "https://www.gesetze-im-internet.de/estdv_1955/__11d.html",
+      "geprueft": "2027-01-01"
+    },
+    "abgeltung": {
+      "titel": "BMF-Schreiben vom 14.05.2025, Einzelfragen zur Abgeltungsteuer, Rn. 223, 260, 278 und 279",
+      "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-19/II/inhalt.html",
+      "geprueft": "2027-01-01"
+    },
+    "erbengemeinschaft": {
+      "titel": "BMF-Schreiben vom 14.03.2006, geändert am 27.12.2018, Erbengemeinschaft und ihre Auseinandersetzung, Tz. 1 bis 9",
+      "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-13/I/inhalt.html",
+      "geprueft": "2027-01-01"
+    },
+    "ustg2": {
+      "titel": "§ 2 UStG",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__2.html",
+      "geprueft": "2027-01-01"
+    },
+    "ustg16": {
+      "titel": "§ 16 UStG",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__16.html",
+      "geprueft": "2027-01-01"
+    },
+    "ustg18": {
+      "titel": "§ 18 UStG",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__18.html",
+      "geprueft": "2027-01-01"
+    },
+    "ustg19": {
+      "titel": "§ 19 UStG",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__19.html",
+      "geprueft": "2027-01-01"
+    },
+    "gewstg2": {
+      "titel": "§ 2 GewStG",
+      "url": "https://www.gesetze-im-internet.de/gewstg/__2.html",
+      "geprueft": "2027-01-01"
+    },
+    "ustae26": {
+      "titel": "Umsatzsteuer-Anwendungserlass Abschnitt 2.6 Abs. 5 (Unternehmer sein geht nicht durch Erbe über)",
+      "url": "https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/I-Steuergegenstand-und-Geltungsbereich/Paragraf-2/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Gelesen in der Umsatzsteuer-Handausgabe 2024, der neuesten im Netz."
+    },
+    "gewstdv25": {
+      "titel": "§ 25 GewStDV",
+      "url": "https://www.gesetze-im-internet.de/gewstdv_1955/__25.html",
+      "geprueft": "2027-01-01"
+    },
+    "gmbhg40": {
+      "titel": "§§ 16, 40 GmbHG (Gesellschafterliste)",
+      "url": "https://www.gesetze-im-internet.de/gmbhg/__40.html",
+      "geprueft": "2027-01-01"
+    },
+    "gnotkg": {
+      "titel": "GNotKG, Anlage 1, Nr. 14110 (Eintragung im Grundbuch)",
+      "url": "https://www.gesetze-im-internet.de/gnotkg/anlage_1.html",
+      "geprueft": "2027-01-01"
+    },
+    "gbo82": {
+      "titel": "§ 82 GBO",
+      "url": "https://www.gesetze-im-internet.de/gbo/__82.html",
+      "geprueft": "2027-01-01"
+    },
+    "gbo35": {
+      "titel": "§ 35 GBO",
+      "url": "https://www.gesetze-im-internet.de/gbo/__35.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb1954": {
+      "titel": "§ 1954 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1954.html",
+      "geprueft": "2027-01-01"
+    }
+  },
+  "werte": {
+    "ausschlagungWochen": {
+      "wert": 6,
+      "einheit": "Wochen",
+      "text": "Frist, um ein Erbe auszuschlagen",
+      "quelle": "bgb1944",
+      "stelle": "Abs. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "ausschlagungMonateAusland": {
+      "wert": 6,
+      "einheit": "Monate",
+      "text": "Frist zur Ausschlagung mit Auslandsbezug",
+      "quelle": "bgb1944",
+      "stelle": "Abs. 3",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "haftungMonate": {
+      "wert": 3,
+      "einheit": "Monate",
+      "text": "So lange kann ein geerbtes Handelsgeschäft ohne unbeschränkte Haftung für alte Schulden eingestellt werden",
+      "quelle": "hgb27",
+      "stelle": "Abs. 2 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "umsatzsteuerMonate": {
+      "wert": 1,
+      "einheit": "Monat",
+      "text": "Umsatzsteuererklärung, wenn die Tätigkeit nur einen Teil des Jahres dauerte. Dass auch der Tod das Jahr verkürzt, ist aus § 16 Abs. 3 UStG und Abschnitt 2.6 Abs. 5 UStAE hergeleitet",
+      "quelle": "ustg18",
+      "stelle": "Abs. 3 Satz 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "betriebsmeldungMonate": {
+      "wert": 1,
+      "einheit": "Monat",
+      "text": "Meldung, dass ein Betrieb weitergeführt oder geschlossen wird",
+      "quelle": "ao138",
+      "stelle": "Abs. 4",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "aufteilungMonate": {
+      "wert": 6,
+      "einheit": "Monate",
+      "text": "So lange nach dem Todestag wird eine Aufteilung in der Regel rückwirkend anerkannt",
+      "quelle": "erbengemeinschaft",
+      "stelle": "Tz. 8",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "gewerbesteuerGrenze": {
+      "wert": 2450000,
+      "einheit": "Cent",
+      "text": "Über diesem Gewerbeertrag ist eine Gewerbesteuererklärung Pflicht",
+      "quelle": "gewstdv25",
+      "stelle": "Abs. 1 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "festsetzungJahre": {
+      "wert": 4,
+      "einheit": "Jahre",
+      "text": "Festsetzungsfrist",
+      "quelle": "ao169",
+      "stelle": "Abs. 2 Satz 1 Nr. 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "festsetzungLeichtfertigJahre": {
+      "wert": 5,
+      "einheit": "Jahre",
+      "text": "Festsetzungsfrist bei leichtfertiger Verkürzung",
+      "quelle": "ao169",
+      "stelle": "Abs. 2 Satz 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "festsetzungHinterzogenJahre": {
+      "wert": 10,
+      "einheit": "Jahre",
+      "text": "Festsetzungsfrist bei Hinterziehung",
+      "quelle": "ao169",
+      "stelle": "Abs. 2 Satz 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "anlaufJahre": {
+      "wert": 3,
+      "einheit": "Jahre",
+      "text": "So viele Jahre nach dem Steuerjahr beginnt die Festsetzungsfrist spätestens",
+      "quelle": "ao170",
+      "stelle": "Abs. 2 Satz 1 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "anlaufAuslandJahre": {
+      "wert": 10,
+      "einheit": "Jahre",
+      "text": "Dasselbe für Kapitalerträge aus Staaten außerhalb von EU und EFTA, die nicht automatisch gemeldet werden",
+      "quelle": "ao170",
+      "stelle": "Abs. 6",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "grundbuchJahre": {
+      "wert": 2,
+      "einheit": "Jahre",
+      "text": "So lange nach dem Erbfall kostet die Eintragung der Erben im Grundbuch keine Gebühr",
+      "quelle": "gnotkg",
+      "stelle": "Nr. 14110 Anmerkung Abs. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    }
+  },
+  "zeilen": {}
+}

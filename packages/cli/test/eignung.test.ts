@@ -119,8 +119,32 @@ test("Eignung: Jede Beispieldatei läuft über „rechnung“", () => {
     ["schenkung", 2026, { datei: b("schenkung-2026.json") }],
     ["verspaetet", 2024, { datei: b("verspaetet-2024.json") }],
     ["auskunft", 2027, { datei: b("auskunft-2027.json") }],
+    ["vorauszahlungen", 2027, { datei: b("vorauszahlungen-2027.json") }],
+    ["feststellung", 2025, { datei: b("gbr-feststellung-2025.json"), anlagen: [b("gbr-2025.json")] }],
+    ["buecher", 2026, { datei: b("gmbh-2026.json"), angaben: b("gmbh-abschluss-2026.json") }],
+    ["ausschuettung", 2026, { datei: b("ausschuettung-2026.json") }],
+    ["firmenverkauf", 2026, { datei: b("firmenverkauf-2026.json") }],
+    ["beteiligungswechsel", 2027, { datei: b("beteiligungswechsel-2027.json") }],
+    ["auszahlungsvergleich", 2027, { datei: b("auszahlungsvergleich-2027.json") }],
+    ["immobilienverkauf", 2025, { datei: b("immobilienverkauf-2025.json") }],
+    ["immobilienvergleich", 2027, { datei: b("immobilienvergleich-2027.json") }],
+    ["immobilienkauf", 2027, { datei: b("immobilienkauf-2027.json") }],
+    ["darlehen", 2026, { datei: b("darlehen-2026.json") }],
+    ["finanzierungsvergleich", 2027, { datei: b("finanzierungsvergleich-2027.json") }],
+    ["anmeldung", 2027, { datei: b("anmeldung-2027.json") }],
+    ["aufgabe", 2026, { datei: b("fotostudio-2026.json"), angaben: b("aufgabe-2026.json") }],
+    ["liquidation", 2027, { datei: b("liquidation-2027.json") }],
+    ["erbfall", 2026, { datei: b("erbfall-2026.json") }],
+    ["lohn", 2027, { datei: b("lohn-minijob-2027.json") }],
+    ["lohnsteuer", 2027, { datei: b("lohnsteuer-2027.json"), zeitraum: "2027-Q1" }],
+    ["vorjahr", 2026, { datei: b("vorjahr-gmbh-2025.json") }],
+    ["vorjahr-vergleich", 2026, { datei: b("vorjahr-euer-2025.json"), anlagen: [b("abgang-2026.json")] }],
+    ["pruefung", 2027, { datei: b("pruefung-2026.json") }],
+    ["wegzug", 2026, { datei: b("wegzug-2026.json") }],
   ];
-  assert.deepEqual(faelle.map(([thema]) => thema).sort(), umfang().map((u) => u.id).filter((id) => id !== "eignung").sort());
+  const ohne = ["abruf", "abgabe", "belege", "uebersicht"];
+  assert.deepEqual([...faelle.map(([thema]) => thema), ...ohne, "eignung"].sort(), umfang().map((u) => u.id).sort());
+  for (const thema of ohne) assert.match(einThema(thema, 2026, { datei: b("gmbh-2026.json") }).stderr, /„rechnung“ gibt es bei/, thema);
   for (const jahr of new Set(faelle.map((f) => f[1]))) {
     const auswahl = faelle.filter((f) => f[1] === jahr).map(([thema, , rechnung]) => ({ thema, rechnung }));
     const { stderr, themen } = ohneSonderfall(jahr, auswahl);
@@ -140,11 +164,24 @@ test("Eignung: Private Umsätze vom Konto stehen nicht im Paket", () => {
   for (const text of texte) assert.ok(!paket.includes(text), text);
 });
 
+test("Eignung: Eine Schätzung steht genau einmal über ihrem eigenen Rechenweg", () => {
+  const mit = (t: string) => {
+    const daten = JSON.parse(t) as { buchungen: Record<string, unknown>[] };
+    const b = daten.buchungen.find((x) => x["art"] === "ausgabe")!;
+    b["schaetzungen"] = [{ felder: [Object.keys(b).find((k) => /brutto|netto/i.test(k))], grund: "Beleg fehlt", grundlage: "Vormonat", ersetztDurch: "Rechnung" }];
+    return JSON.stringify(daten);
+  };
+  const { stdout, stderr } = mitRechnung({ datei: "atelier-2025.json" }, mit);
+  const ergebnis = JSON.parse(stdout || "{}") as { schaetzungen?: unknown; themen: { rechenweg: string | null }[] };
+  assert.equal(ergebnis.themen[0]?.rechenweg?.match(/VORLÄUFIG, NICHT ABGEBEN: 1 Angabe ist geschätzt/g)?.length, 1, stderr);
+  assert.equal(ergebnis.schaetzungen, undefined);
+});
+
 test("Eignung: falsche Aufrufe", () => {
   assert.match(mitRechnung({ datei: "fehlt.json" }).stderr, /fehlt\.json“ zu „euer 2025“ lässt sich nicht lesen/);
   assert.match(mitRechnung({ datei: "atelier-2025.json", zeitraum: "2025-Q1" }).stderr, /„rechnung“ bei „euer 2025“: --zeitraum/);
   assert.match(mitRechnung({ datei: "atelier-2025.json" }, (t) => t.replace('"jahr": 2025', '"jahr": 2026')).stdout, /abgebrochen|gehört zu 2026/);
   for (const args of [["--paket"], [BEISPIEL, "--thema", "euer"], [BEISPIEL, "--json", "--paket"], [BEISPIEL, "--xml"]]) assert.equal(cli("eignung", ...args).status, 2, args.join(" "));
   assert.equal(cli("euer", "beispiel/atelier-2025.json", "--paket").status, 2);
-  assert.equal(cli("eignung", "--thema", "lohn").status, 1);
+  assert.equal(cli("eignung", "--thema", "pacht").status, 1);
 });

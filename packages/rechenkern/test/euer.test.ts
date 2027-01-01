@@ -124,7 +124,52 @@ test("Lineare AfA: Buchwert aus altem Verzeichnis", () => {
   const b = (buchwertVorjahr: string, tag = "2024-01-10") => anlage(tag, { netto: "3000,00", steuer: "570,00", abschreibung: "linear", nutzungsdauerJahre: 3, buchwertVorjahr });
   assert.equal(kzEuer(euer(2026, IST, [b("999,00")]))["130"], "999,00"); // letztes Jahr nimmt den Rest
   bricht(() => euer(2026, IST, [b("3000,01")]), /höher als/);
-  bricht(() => euer(2026, IST, [b("1,00", "2020-01-10")]), /abgelaufen/);
+  bricht(() => euer(2026, IST, [b("1,01", "2020-01-10")]), /abgelaufen.*1,01 €.*Erinnerungswert von höchstens 1,00 €/);
+});
+
+test("Erinnerungswert: bleibt bis zum Abgang stehen, dann ist er Restbuchwert", () => {
+  const b = (rest: object = {}, tag = "2020-01-10") => anlage(tag, { gruppe: "andere", netto: "3000,00", steuer: "570,00", abschreibung: "linear", nutzungsdauerJahre: 3, buchwertVorjahr: "1,00", kaufAlsKleinunternehmer: false, ...rest });
+  const werte = (e: ReturnType<typeof euer>) => e.anlageverzeichnis.map((a) => [a.buchwertAnfangCent, a.zugangCent, a.afaCent, a.abgangCent, a.buchwertEndeCent]);
+
+  // Weiter genutzt: 1,00 am Anfang und am Ende, kein Abzug. In jedem Jahr gleich.
+  for (const jahr of [2025, 2026]) {
+    const e = euer(jahr, IST, [b()]);
+    assert.deepEqual(werte(e), [[100, 0, 0, 0, 100]]);
+    assert.deepEqual([kzEuer(e)["130"], kzEuer(e)["135"], e.summeAusgaben.betragCent], [undefined, undefined, 0]);
+    assert.match(e.hinweise.join(), /Erinnerungswert.*nächste Jahr/);
+  }
+  // Auf den Monat gerechnet liefen noch 12 Monate. Mit 1,00 ist trotzdem fertig abgeschrieben.
+  assert.deepEqual(werte(euer(2026, IST, [b({}, "2024-01-10")])), [[100, 0, 0, 0, 100]]);
+  // Alte DM-Werte: 1 DM = 0,51 €
+  assert.deepEqual(werte(euer(2026, IST, [b({ buchwertVorjahr: "0,51" })])), [[51, 0, 0, 0, 51]]);
+  // 0,00 bleibt 0,00, ohne Hinweis
+  const null0 = euer(2026, IST, [b({ buchwertVorjahr: "0,00" })]);
+  assert.deepEqual(werte(null0), [[0, 0, 0, 0, 0]]);
+  assert.doesNotMatch(null0.hinweise.join(), /Erinnerungswert/);
+
+  // Verschrottet: 1,00 Ausgabe, nichts bleibt
+  const weg = euer(2026, IST, [b({ abgang: { art: "verschrottung", datum: "2026-05-31" } })]);
+  assert.deepEqual([werte(weg), kzEuer(weg)["135"], weg.summeAusgaben.betragCent], [[[100, 0, 0, 100, 0]], "1,00", 100]);
+  assert.doesNotMatch(weg.hinweise.join(), /Erinnerungswert/);
+  // Verkauft für 50,00 + 9,50 Umsatzsteuer: Einnahmen 59,50, Ausgabe 1,00
+  const verkauft = euer(2026, IST, [b({ abgang: { art: "verkauf", datum: "2026-05-15", steuerfall: "regel-19", netto: "50,00", steuer: "9,50", zahlungsdatum: "2026-05-15" } })]);
+  assert.deepEqual([verkauft.summeEinnahmen.betragCent, verkauft.summeAusgaben.betragCent, kzEuer(verkauft)["135"]], [5950, 100, "1,00"]);
+  // Entnommen, Teilwert und heutiger Einkaufspreis 20,00: Einnahme 20,00, Umsatzsteuer 20,00 × 19 % = 3,80, Ausgabe 1,00
+  const entnommen = euer(2026, IST, [b({ abgang: { art: "entnahme", datum: "2026-05-31", teilwert: "20,00", einkaufspreis: "20,00" } })]);
+  assert.deepEqual([kzEuer(entnommen)["102"], kzEuer(entnommen)["140"], kzEuer(entnommen)["135"], entnommen.gewinnCent], ["20,00", "3,80", "1,00", 2280]);
+  // Abgang erst im nächsten Jahr: Der Wert bleibt in diesem noch stehen.
+  assert.deepEqual(werte(euer(2025, IST, [b({ abgang: { art: "verschrottung", datum: "2026-05-31" } })])), [[100, 0, 0, 0, 100]]);
+});
+
+test("Erinnerungswert: auch bei Computern mit einem Jahr Nutzungsdauer, nicht bei GWG", () => {
+  const pc = (buchwertVorjahr: string, rest: object = {}) => anlage("2024-05-02", { netto: "1500,00", steuer: "285,00", abschreibung: "digital-1-jahr", buchwertVorjahr, ...rest });
+  const e = euer(2026, IST, [pc("1,00")]);
+  assert.deepEqual(e.anlageverzeichnis.map((a) => [a.buchwertAnfangCent, a.afaCent, a.buchwertEndeCent]), [[100, 0, 100]]);
+  assert.equal(kzEuer(euer(2026, IST, [pc("1,00", { abgang: { art: "verschrottung", datum: "2026-03-10" } })]))["135"], "1,00");
+  bricht(() => euer(2026, IST, [pc("1,01")]), /Mehr als 1,00 €/);
+  bricht(() => euer(2026, IST, [anlage("2026-05-02", { netto: "1500,00", steuer: "285,00", abschreibung: "digital-1-jahr", buchwertVorjahr: "1,00" })]), /aus früheren Jahren/);
+  bricht(() => euer(2026, IST, [anlage("2024-05-02", { netto: "500,00", steuer: "95,00", abschreibung: "gwg", buchwertVorjahr: "1,00" })]), /nicht bei „gwg“/);
+  bricht(() => euer(2026, IST, [anlage("2020-05-02", { netto: "0,50", steuer: "0,00", steuerfall: "ohne-umsatzsteuer", abschreibung: "linear", nutzungsdauerJahre: 3, buchwertVorjahr: "1,00" })]), /höher als/);
 });
 
 test("Computer und Software: volle Abschreibung im Jahr der Anschaffung", () => {

@@ -18,6 +18,20 @@ test("Anlage V: Text und JSON", () => {
   assert.equal(a.ueberschussCent, 60910);
 });
 
+test("Anlage V für mehrere Objekte: Text und JSON", () => {
+  const mehrere = join(wurzel, "beispiel/vermietungen-2025.json");
+  const { status, stdout, stderr } = cli("anlage-v", mehrere);
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Zusammen Überschuss: 4\.820,00 €/);
+  assert.match(stdout, /Jonas Beispiel \(erfunden\), Überschuss: 4\.390,00 €/);
+  assert.match(stdout, / +86 +20 +Anteil Mara Beispiel \(erfunden\) \(1\/2\) +430 €/);
+  assert.match(stdout, /aus 2025: 9\.000,00 € auf 3 Jahre, jetzt 3\.000,00 €, danach noch 6\.000,00 € bis 2027/);
+  assert.match(stdout, /Umgelegte Kosten +900,00 € +1\.140,00 € +auffällig/);
+  assert.match(stdout, /sendet nichts/);
+  const a = JSON.parse(cli("anlage-v", mehrere, "--json").stdout);
+  assert.deepEqual([a.art, a.objekte.length, a.summe.ueberschussCent], ["anlagen-v", 2, 482000]);
+});
+
 test("Anlage V: falsche Aufrufe", () => {
   assert.match(cli("anlage-v").stderr, /Die Vermietungsdatei fehlt/);
   assert.equal(cli("anlage-v", beispiel, "--zeitraum", "2025-Q1").status, 2);

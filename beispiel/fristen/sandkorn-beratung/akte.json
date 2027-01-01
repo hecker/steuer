@@ -1,0 +1,43 @@
+{
+  "format": "steuern-akte/1",
+  "art": "betrieb",
+  "name": "Sandkorn Beratung (erfunden)",
+  "seit": null,
+  "jahre": [
+    {
+      "jahr": 2025,
+      "steuerberatung": false,
+      "stand": {
+        "euer": { "stand": "abgegeben", "am": "2026-07-20" },
+        "umsatzsteuer": { "stand": "abgegeben", "am": "2026-08-12" },
+        "gewerbesteuer": { "stand": "nicht-noetig", "grund": "Freiberuflich, kein Gewerbe" }
+      },
+      "meldungen": { "voranmeldung": "quartal", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "gewerbesteuer": [] }
+    },
+    {
+      "jahr": 2026,
+      "steuerberatung": false,
+      "stand": {
+        "euer": { "stand": "fehlt" },
+        "umsatzsteuer": { "stand": "fehlt" },
+        "gewerbesteuer": { "stand": "nicht-noetig", "grund": "Freiberuflich, kein Gewerbe" }
+      },
+      "meldungen": { "voranmeldung": "quartal", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "gewerbesteuer": [] }
+    }
+  ],
+  "allesErledigtBis": "2026-09-30",
+  "abgaben": [{ "frist": "zahlung-umsatzsteuer-2025", "betrag": "84,20", "bezahltAm": "2026-09-09" }],
+  "erledigt": [],
+  "weitere": [],
+  "zahlungen": [{ "am": "2026-08-10", "richtung": "an", "partner": "Mira Sandkorn (erfunden)", "art": "entnahme", "betrag": "2000,00" }],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

@@ -7,7 +7,8 @@ reihe: 9
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [euer-selber-machen, umsatzsteuer-voranmeldung-selber-machen]
+lage: [selbststaendig]
+stichworte: [umsatzsteuer, euer]
 quellen:
   - text: "Bundesfinanzministerium: Anlage EÜR 2026 mit Anleitung, Zeilen 16 bis 18 und 57 bis 59"
     url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile

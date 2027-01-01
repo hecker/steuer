@@ -2,12 +2,13 @@
 titel: "Geschätzter Steuerbescheid: Was du jetzt tun musst"
 suchtitel: "Geschätzter Steuerbescheid: Einspruch und Fristen"
 beschreibung: "Das Finanzamt hat deine GmbH oder UG geschätzt? So rechnest du die Einspruchsfrist, reichst die Erklärung nach und rettest den Verlustvortrag. Stand 2026."
-kurz: "Leg innerhalb eines Monats Einspruch gegen jeden Bescheid ein und reich die fehlende Erklärung nach. Das gilt auch, wenn der Bescheid unter Vorbehalt der Nachprüfung steht. Der Einspruch stoppt die Zahlung nicht, dafür brauchst du einen eigenen Antrag. Ist die Frist vorbei und gibt es keinen Vorbehalt, bleibt eine zu hohe Schätzung meistens bestehen."
+kurz: "Hat das Finanzamt deine Steuer geschätzt, leg innerhalb eines Monats Einspruch gegen jeden Bescheid ein und reich die fehlende Erklärung nach. Das gilt auch, wenn der Bescheid unter Vorbehalt der Nachprüfung steht. Der Einspruch stoppt die Zahlung nicht, dafür brauchst du einen eigenen Antrag. Ist die Frist vorbei und gibt es keinen Vorbehalt, bleibt eine zu hohe Schätzung meistens bestehen."
 reihe: 18
 veroeffentlicht: "2026-12-31"
-geaendert: "2026-12-31"
+geaendert: "2027-01-01"
 geprueft: "2026-12-31"
-weiter: [holding-jahresabschluss-selber-machen, jahresabschluss-offenlegen-oder-hinterlegen, gmbh-aufloesen]
+lage: [finanzamt, selbststaendig, gmbh-holding]
+stichworte: [einspruch, fristen, jahresabschluss]
 quellen:
   - text: "§ 162 AO: Schätzung"
     url: https://www.gesetze-im-internet.de/ao_1977/__162.html
@@ -115,7 +116,7 @@ Die 1 % bleiben auch dann, wenn die Steuer später sinkt. Bezahl oder beantrage
 
 ## Der Verspätungszuschlag
 
-Ist die Erklärung zu spät, darf das Finanzamt einen Zuschlag festsetzen. Ab einem festen Tag muss es das grundsätzlich:
+Ist die [Erklärung zu spät](/ratgeber/steuererklaerung-zu-spaet-abgegeben), darf das Finanzamt einen Zuschlag festsetzen. Ab einem festen Tag muss es das grundsätzlich:
 
 | Erklärung für | Zuschlag ist Pflicht, wenn sie fehlt nach |
 | --- | --- |

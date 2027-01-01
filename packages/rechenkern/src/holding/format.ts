@@ -1,6 +1,10 @@
+import type { GemeldeteVoranmeldung } from "../buchungen/format.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Nebenleistung, Nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
+import type { Einlagen } from "./einlagen.ts";
+import type { Depot } from "./depot/format.ts";
+import type { Gruendung } from "./gruendung.ts";
 
 export const HOLDING_FORMAT = "steuern-holding/1";
 
@@ -20,20 +24,19 @@ export const AUSSCHLUESSE = {
   organschaft: "Organschaft oder Gewinnabführungsvertrag.",
   umwandlung: "Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.",
   liquidation: "Die Gesellschaft ist aufgelöst oder wird abgewickelt.",
-  gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.",
-  mehrereGesellschafter: "Die Holding hat mehr als einen Gesellschafter.",
-  ausland: "Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.",
+  gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
+  ausland: "Ausländische Beteiligung außerhalb des Depots, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.",
   auslandSonstiges: "Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.",
   personengesellschaft: "Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.",
   konzernabschluss: "Die Holding muss einen Konzernabschluss aufstellen.",
   arbeitnehmer: "Die Holding hat Arbeitnehmer oder zahlt ein Geschäftsführergehalt.",
   eigeneUmsaetze: "Die Holding verkauft Leistungen oder vermietet etwas.",
   mehrereBetriebsstaetten: "Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.",
-  abweichendesWirtschaftsjahr: "Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.",
-  anderesVermoegen: "Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.",
+  abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
+  anderesVermoegen: "Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten.",
   wertaufholung: "Eine früher abgeschriebene Beteiligung ist wieder mehr wert.",
   ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.",
-  andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“.",
+  andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt.",
   verdeckteAusschuettung: "Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).",
 } as const;
 export type Ausschluss = keyof typeof AUSSCHLUESSE;
@@ -53,13 +56,20 @@ export interface Wahlrechte {
   kleineAbgrenzung: (typeof KLEINE_ABGRENZUNG)[number] | null;
 }
 
+export interface Holdinggesellschafter {
+  name: string;
+  /** Teil des Stammkapitals, null beim einzigen Gesellschafter: Ihm gehört alles */
+  anteil: Cent | null;
+}
+
 export interface Gesellschaft {
   name: string;
   rechtsform: (typeof HOLDING_RECHTSFORMEN)[number];
   sitz: string;
   /** In Prozent, von der Gemeinde */
   hebesatz: number;
-  gesellschafter: string;
+  /** Nur Privatpersonen */
+  gesellschafter: readonly Holdinggesellschafter[];
   kirchensteuer: boolean;
 }
 
@@ -71,6 +81,9 @@ export interface HoldingUmsatzsteuer {
   ustIdNr: boolean;
   voranmeldung: "monat" | "quartal";
   auslandsrechnungen: boolean;
+  /** Was gemeldet oder vom Finanzamt für das ganze Jahr festgesetzt ist, nur für den Abgleich mit den Konten */
+  voranmeldungen?: readonly GemeldeteVoranmeldung[] | null;
+  festgesetzt?: Cent | null;
 }
 
 export const ANBIETER = ["inland", "eu", "drittland"] as const;
@@ -134,6 +147,10 @@ export interface Darlehen {
   letzterTagZaehlt: boolean;
   /** Offene Zinsen aus Vorjahren */
   zinsenJahresbeginn: Cent;
+  /** Mit wem, nur bei Darlehen mit Gesellschaftern */
+  gesellschafter: string | null;
+  /** Grenze der E-Bilanz-Taxonomie. Zählt nur für Zinsen an Gesellschafter. */
+  ueber25Prozent: boolean;
 }
 
 export const KOSTENARTEN = {
@@ -160,9 +177,17 @@ export interface Zahlung {
   betrag: Cent;
 }
 
+/** Einbehaltene Steuer aller Gesellschafter zusammen */
+export interface Steuerabzug {
+  kapitalertragsteuer: Cent;
+  solidaritaetszuschlag: Cent;
+  kirchensteuer: Cent;
+}
+
 interface Basis {
   datum: Tag;
   text: string;
+  beleg: string | null;
 }
 
 export type HoldingVorgang = Basis & (
@@ -182,6 +207,8 @@ export type HoldingVorgang = Basis & (
     ausland: Auslandsleistung | null;
     /** Zinsen oder Zuschläge zu einer Steuer. Ersetzt das Konto der Kategorie. */
     nebenleistung: Nebenleistung | null;
+    /** Notar, Handelsregister und andere Kosten der eigenen Gründung */
+    gruendungskosten: boolean;
   }
   | { art: "kostenerstattung"; kategorie: Kostenart; betrag: Cent }
   | { art: "abgrenzung-aufloesung"; kategorie: Kostenart; betrag: Cent; steuerlichSchonAbgezogen: boolean }
@@ -190,8 +217,10 @@ export type HoldingVorgang = Basis & (
   | { art: "darlehen-auszahlung" | "darlehen-rueckzahlung" | "zinszahlung"; darlehen: string; betrag: Cent }
   | { art: "wandlung"; darlehen: string; beteiligung: string; anteil: Prozent; zinsen: "gewandelt" | "bar"; mitAbschlag: boolean }
   | { art: "bankzinsen"; betrag: Cent; kapitalertragsteuer: Cent; solidaritaetszuschlag: Cent }
-  | { art: "einlage"; betrag: Cent }
-  | { art: "ausschuettung"; betrag: Cent }
+  /** `gesellschafter`: null, wenn es nur einen gibt */
+  | { art: "einlage"; betrag: Cent; gesellschafter: string | null }
+  /** `steuer`: aus dem Befehl „ausschuettung“. null: Das Programm rechnet sie selbst, für einen Gesellschafter ohne Kirchensteuer. */
+  | { art: "ausschuettung"; betrag: Cent; steuer: Steuerabzug | null }
   /** Positiv: gezahlt. Negativ: erstattet. */
   | { art: "steuerzahlung"; steuer: Steuerart; fuerJahr: number; betrag: Cent; erledigt: boolean }
 );
@@ -201,6 +230,7 @@ export interface Wertminderung {
   beteiligung: string;
   wert: Cent;
   nachweis: string;
+  beleg: string | null;
 }
 
 /** Angaben zur Gesellschaft, die nur die E-Bilanz braucht */
@@ -229,10 +259,19 @@ export interface Holding {
   umsatzsteuer: HoldingUmsatzsteuer;
   annahmen: Annahmen;
   wahlrechte: Wahlrechte;
+  /** Nur im Gründungsjahr */
+  gruendung: Gruendung | null;
+  /** Im Gründungsjahr die Werte der Eröffnung */
   vorjahr: Vorjahr;
+  /** Nur wenn am 1. Januar Stammkapital offen war */
+  einlagen: Einlagen | null;
   beteiligungen: Beteiligung[];
   darlehen: Darlehen[];
   vorgaenge: HoldingVorgang[];
   jahresende: { bank: Cent; rueckstellungAbschluss: Cent; wertminderungen: Wertminderung[] };
+  /** Stände der Bank im Jahr, dazu der Stand am 31.12., wenn er angegeben ist */
+  kontostaende: { datum: Tag; betrag: Cent; beleg: string | null }[];
   ebilanz: EBilanzangaben | null;
+  /** Börsennotierte Aktien, Fonds, Anleihen und Kryptowerte */
+  depot: Depot | null;
 }

@@ -66,6 +66,7 @@ Die Zeilennummern ändern sich von Jahr zu Jahr, die Kennzahlen meist nicht. Nim
 | 92 | 290 | Korrigierter Gewinn/Verlust |
 | 95 | 293 | Steuerpflichtiger Gewinn/Verlust vor Anwendung des § 4 Abs. 4a EStG |
 | 97 | 219 | Steuerpflichtiger Gewinn/Verlust |
+| 98 |  | Anzusetzender Gewinn/Verlust der Gesellschaft, der in die Feststellungserklärung gehört |
 | 106 | 122 | Entnahmen |
 | 107 | 123 | Einlagen (einschließlich Nutzungseinlagen) |
 

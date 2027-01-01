@@ -1,0 +1,81 @@
+{
+  "format": "steuern-abschluss/1",
+  "jahr": 2026,
+  "sitz": "Berlin",
+  "hebesatz": 410,
+  "arbeitnehmer": 0,
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "abweichendesWirtschaftsjahr": false,
+    "gesellschafterwechsel": false,
+    "ausschuettung": false,
+    "kapital": false,
+    "beteiligungen": false,
+    "immobilien": false,
+    "fahrzeuge": false,
+    "kapitalertraege": false,
+    "ausland": false,
+    "mehrereBetriebsstaetten": false,
+    "konzernabschluss": false,
+    "unfertigeLeistungen": false,
+    "forderungsausfall": false,
+    "fremdwaehrung": false,
+    "pensionen": false,
+    "foerderung": false,
+    "besondereRueckstellungen": false,
+    "weitereAbgrenzungen": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "gruendung": {
+    "vertrag": "2026-04-10",
+    "eintragung": "2026-05-18",
+    "geschaeftsbeginn": "2026-06-01",
+    "stammkapital": "25000,00",
+    "aufgeld": "0,00",
+    "sofortFaellig": "12500,00",
+    "nurGeld": true,
+    "einzahlungen": [
+      {
+        "datum": "2026-04-20",
+        "betrag": "12500,00",
+        "beleg": "belege/auszug-04.pdf"
+      },
+      {
+        "datum": "2026-09-01",
+        "betrag": "12500,00",
+        "beleg": "belege/auszug-09.pdf"
+      }
+    ],
+    "kostenLautVertrag": "2500,00",
+    "kosten": [
+      "a01",
+      "a02"
+    ]
+  },
+  "geldkonten": [
+    {
+      "name": "Geschäftskonto",
+      "jahresende": "41650,00",
+      "art": "bank"
+    }
+  ],
+  "vorraete": "0,00",
+  "sozialabgaben": "0,00",
+  "abgrenzungen": [],
+  "rueckstellungen": [
+    {
+      "name": "Jahresabschluss",
+      "art": "uebrige",
+      "vorjahr": "0,00",
+      "verbraucht": "0,00",
+      "aufgeloest": "0,00",
+      "jahresende": "1500,00"
+    }
+  ],
+  "darlehen": [],
+  "steuern": []
+}

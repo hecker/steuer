@@ -1,0 +1,94 @@
+{
+  "format": "steuern-immobilienkauf/1",
+  "objekt": "Wohnung 7, Lindenufer 12, Beispielstadt",
+  "bundesland": "SN",
+  "art": "wohnung",
+  "nutzung": "vermietet",
+  "kaufvertrag": "2027-01-20",
+  "uebergang": "2027-04-01",
+  "ausschluss": {
+    "unfertig": false,
+    "zwangsversteigerung": false,
+    "erbbaurecht": false,
+    "unterWert": false,
+    "nutzungsrecht": false,
+    "gesellschaft": false,
+    "verkaeuferGemischt": false,
+    "ausland": false,
+    "umsatzsteuer": false,
+    "gewerberaum": false,
+    "denkmal": false,
+    "besondererKredit": false
+  },
+  "kaufpreis": {
+    "gesamt": "200000,00",
+    "davonInventar": "0,00",
+    "uebernommeneLeistungen": "0,00"
+  },
+  "kaeufer": [
+    {
+      "name": "Mira Feldkamp",
+      "anteil": "1/1",
+      "verhaeltnis": "fremd",
+      "eigenesGeld": "50000,00",
+      "geschenktesGeld": "0,00",
+      "familiendarlehen": "0,00"
+    }
+  ],
+  "steuerbescheid": "2027-02-24",
+  "notar": {
+    "vollzug": "voll",
+    "betreuung": true,
+    "weitereAuslagen": "0,00"
+  },
+  "grundschuld": {
+    "betrag": "170000,00",
+    "brief": false
+  },
+  "makler": {
+    "betrag": "6000,00",
+    "verkaeuferZahlt": "6000,00"
+  },
+  "weitereKosten": [],
+  "kredite": [
+    {
+      "name": "Hausbank",
+      "betrag": "170000,00",
+      "auszahlung": "2027-04-01",
+      "zinssatz": "3,6",
+      "anfangstilgung": "2",
+      "ersteRate": "2027-04-30",
+      "zinsbindungBis": "2037-03-31",
+      "sondertilgungen": [
+        {
+          "datum": "2030-12-31",
+          "betrag": "5000,00"
+        }
+      ]
+    }
+  ],
+  "vermietung": {
+    "fertigstellungsjahr": 1996,
+    "abschreibung": "linear",
+    "aufteilung": {
+      "grundlage": "kaufvertrag",
+      "boden": "50000,00",
+      "gebaeude": "150000,00"
+    },
+    "mietbeginn": "2027-05-01",
+    "mieteImMonat": "750,00",
+    "nichtUmgelegtImJahr": "480,00",
+    "reparaturenImJahr": "600,00",
+    "steuer": {
+      "zuVersteuerndesEinkommen": "50000,00",
+      "zusammenveranlagung": false
+    },
+    "ausschluss": {
+      "ferienwohnung": false,
+      "verbilligt": false,
+      "selbstGenutzt": false,
+      "kuerzereNutzungsdauer": false,
+      "andereAufteilung": false
+    }
+  }
+}

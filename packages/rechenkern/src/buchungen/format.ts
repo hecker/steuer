@@ -3,7 +3,7 @@ import type { Cent } from "../gemeinsam/geld.ts";
 
 export const FORMAT = "steuern-buchungen/1";
 
-export const RECHTSFORMEN = ["einzelunternehmen", "freiberufler", "ug", "gmbh"] as const;
+export const RECHTSFORMEN = ["einzelunternehmen", "freiberufler", "gbr", "ug", "gmbh"] as const;
 export type Rechtsform = (typeof RECHTSFORMEN)[number];
 
 export const UMSATZSTEUER_ARTEN = ["ist", "soll", "kleinunternehmer"] as const;
@@ -132,6 +132,8 @@ interface MitBeleg extends Basis {
 
 export interface Einnahme extends MitBeleg {
   art: "einnahme";
+  /** Nummer der eigenen Rechnung. Rechnet nicht mit, damit findet das Programm nur doppelte Nummern. */
+  rechnungsnummer?: string | null;
   steuerfall: EinnahmeFall;
   ustIdKunde: string | null;
   /** Stand am Tag der Zahlung. Nur nötig, wenn das Geld in einem früheren Jahr kam als die Leistung. null: nicht angegeben */

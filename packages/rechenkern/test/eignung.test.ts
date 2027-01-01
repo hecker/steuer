@@ -67,18 +67,19 @@ test("Zuerst höchstens zehn Fragen, und jedes Thema ist darüber erreichbar", (
   assert.ok(ohneBefehl.length > 0);
   assert.deepEqual([fragen, vorlage], [[], null]);
   assert.deepEqual([...new Set(einstieg.flatMap((e) => e.auswahl.flatMap((a) => a.themen)))].sort(), [...IDS].sort());
-  assert.ok(EINSTIEG.every((e) => e.themen.every((t) => IDS.includes(t))));
+  assert.ok(EINSTIEG.every((e) => e.auswahl.every((a) => a.themen.every((t) => IDS.includes(t)))));
 });
 
 test("Wenige Fragen je Lage, und jeder Punkt nur einmal", () => {
   const lagen: [string[], number][] = [
     [["anlage-n", "est"], 10], [["euer", "ustva", "ust-jahr", "est"], 11], [["euer", "ustva", "ust-jahr", "est", "gewerbesteuer"], 12],
-    [["holding"], 5], [["anlage-v", "est"], 9],
+    [["gmbh", "offenlegung", "ustva", "ust-jahr"], 7], [["holding", "offenlegung"], 6], [["anlage-v", "est"], 10], [["feststellung", "euer", "ustva", "ust-jahr", "est"], 13],
+    ...IDS.map((id): [string[], number] => [[id], 7]),
   ];
   for (const [ids, hoechstens] of lagen) {
     const fragen = fragenZu(ids);
     assert.ok(fragen.length <= hoechstens, `${ids}: ${fragen.length}`);
-    assert.ok(fragen.every((f) => f.punkte.length <= 11), `${ids}`);
+    assert.ok(fragen.every((f) => f.punkte.length <= 12), `${ids}`);
   }
   const alle = fragenZu(IDS);
   const texte = alle.flatMap((f) => f.punkte.map((p) => p.text));
@@ -92,12 +93,12 @@ test("Wer in der Kirche ist, kann die Einkommensteuer selbst machen", () => {
   assert.ok(est.nichtUnterstuetzt.some((t) => t.startsWith("Höhe der Kirchensteuer")));
   assert.ok(!fragenZu(["est"]).some((f) => f.punkte.some((p) => /Kirche/.test(p.text))));
   assert.deepEqual(stufen(2025, ["est", "anlage-n"]), ["vorsicht", "vorsicht"]);
-  for (const [id, hinweise] of Object.entries(NUR_HINWEIS)) for (const h of hinweise) assert.ok(!fragenZu([id]).some((f) => f.punkte.some((p) => p.text.startsWith(h))), `${id}: ${h}`);
+  for (const [id, hinweise] of Object.entries(NUR_HINWEIS)) for (const h of hinweise.filter((x) => x !== "")) assert.ok(!fragenZu([id]).some((f) => f.punkte.some((p) => p.text.startsWith(h))), `${id}: ${h}`);
 });
 
 test("Ohne Sonderfall: „geht hier“ nur, wo weder Steuerbetrag noch Erklärung herauskommt", () => {
   const geht = themen().filter((u) => stufen(u.jahre[0]!, [u.id])[0] === "geht").map((u) => u.id);
-  assert.deepEqual(geht, ["fristen", "rechnung", "konto"]);
+  assert.deepEqual(geht, ["fristen", "rechnung", "konto", "abruf", "belege"]);
   assert.match(pruefe(2025, ["euer"]).themen[0]!.gruende.join(), /Noch keine Steuerberatung/);
 });
 
@@ -117,8 +118,8 @@ test("Was nicht geht, zieht alles mit, was darauf aufbaut", () => {
   const e = pruefe(2025, ["est", "gewerbesteuer", "euer", "anlage-n"], { ja: [/^Privates Gut|^Private Sachen/] });
   assert.deepEqual(e.themen.map((t) => t.stufe), ["pruefen", "pruefen", "pruefen", "vorsicht"]);
   assert.match(e.themen[1]!.gruende[0]!, /braucht Zahlen aus „EÜR/);
-  assert.equal(pruefe(2026, ["est"]).themen[0]!.auchKlaeren.length, 6);
-  assert.deepEqual(pruefe(2025, ["gewerbesteuer", "euer"]).themen[0]!.auchKlaeren, []);
+  assert.equal(pruefe(2026, ["est"]).themen[0]!.auchKlaeren.length, 8);
+  assert.deepEqual(pruefe(2025, ["ust-jahr", "ustva"]).themen[0]!.auchKlaeren, []);
 });
 
 test("Abgabetage von Hand gerechnet, mit Wochenende", () => {
@@ -137,7 +138,7 @@ test("Abgabetage von Hand gerechnet, mit Wochenende", () => {
 
 test("Die längere Frist gilt nur für Jahreserklärungen und nicht in Sonderfällen", () => {
   const ids = themen().filter((u) => pruefe(u.jahre[0]!, [u.id]).themen[0]!.frist !== null).map((u) => u.id);
-  assert.deepEqual(ids, ["ust-jahr", "euer", "est", "gewerbesteuer", "holding", "gmbh", "anlage-v", "krypto", "anlage-n", "anlage-kap"]);
+  assert.deepEqual(ids, ["ust-jahr", "euer", "est", "gewerbesteuer", "feststellung", "holding", "gmbh", "anlage-v", "krypto", "immobilienverkauf", "anlage-n", "anlage-kap"]);
 
   const TAG = /einen eigenen Tag genannt/, LAND = /^Land- und Forst/, ENDE = /^Betrieb im Lauf des Jahres beendet/;
   const hat = (a: Angaben) => pruefe(2026, ["ust-jahr", "est"], a).themen.map((t) => t.frist !== null);
@@ -175,7 +176,7 @@ test("Gerechnet wird nur ohne Hindernis. Ein Abbruch ändert die Stufe, auch dar
 });
 
 test("Was es hier gar nicht gibt, steht als „nicht hier“ da", () => {
-  assert.deepEqual(pruefe(2025, [], { mehr: { anderes: ["Grunderwerbsteuer"] } }).nichtHier, ["Grunderwerbsteuer"]);
+  assert.deepEqual(pruefe(2025, [], { mehr: { anderes: ["Zoll"] } }).nichtHier, ["Zoll"]);
 });
 
 test("Nicht gefragt ist nicht nein: Vorlage, Lücken und alte Antworten brechen ab", () => {
@@ -194,8 +195,20 @@ test("Nicht gefragt ist nicht nein: Vorlage, Lücken und alte Antworten brechen 
   falsch(/extra/, {}, [{ thema: "euer", extra: 1 }]);
   falsch(/„jahr“/, { jahr: null });
   falsch(/nennt kein Thema/, {}, []);
-  bricht(() => erstelleFragebogen(["lohn"]), /„lohn“ gibt es nicht/);
+  bricht(() => erstelleFragebogen(["pacht"]), /„pacht“ gibt es nicht/);
   assert.equal(pruefe(2025, [{ thema: "anlage-v", name: "Wohnung A" }, { thema: "anlage-v", name: "Wohnung B" }]).themen.length, 2);
+});
+
+test("Kleine Listen kommen zusammen, ohne einen Punkt zu verlieren", () => {
+  for (const ids of [["gmbh", "offenlegung"], ["anlage-n"], ["rechnung"]]) {
+    const fragen = fragenZu(ids);
+    assert.ok(fragen.length === 1 || fragen.filter((f) => f.punkte.length <= 2).length <= 1, `${ids}`);
+  }
+  assert.ok(fragenZu(["gmbh", "ust-jahr"]).some((f) => f.titel === "Außerdem"));
+});
+
+test("Ganz ohne Nachfrage sind nur die drei Themen, die keine Steuer rechnen", () => {
+  assert.deepEqual(Object.entries(NUR_HINWEIS).filter(([, h]) => h.includes("")).map(([id]) => id), ["abruf", "abgabe", "belege"]);
 });
 
 test("Nur eine geänderte Liste braucht eine neue Antwort", () => {

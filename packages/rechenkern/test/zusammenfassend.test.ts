@@ -201,6 +201,7 @@ test("Vorjahr: Die Angabe gilt, ein Widerspruch zur Datei wird gezeigt", () => {
   // Nachlass steht nur in der Datei 2025: rechnen, aber nachfragen.
   const fehlt = mit("40000,00", alt("60000,00"));
   assert.equal(fehlt.rhythmusWaren, "quartal");
+  assert.deepEqual(fehlt.offen, fehlt.hinweise.filter((h) => h.startsWith("Bitte klären")));
   assert.match(fehlt.hinweise.join(), /Bitte klären: „warenVorjahr“ nennt für 2025-Q4 40\.000,00 €[^(]*60\.000,00 € \(„b1“\)/);
   assert.match(mit("0,00", alt("30000,00")).hinweise.join(), /Bitte klären: „warenVorjahr“ nennt für 2025-Q4 0,00 €/);
   // Mehr angegeben als in der Datei ist normal: Bezahltes steht nur in der Datei 2025.

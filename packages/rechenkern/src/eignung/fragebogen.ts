@@ -66,10 +66,21 @@ export function fragenZu(gewaehlt: readonly string[]): Eignungsfrage[] {
     });
     listen.push({ id: u.id, titel: u.titel, punkte });
   }
-  return listen.flatMap((l) => {
-    const punkte = l.punkte.filter((p) => p.themen.length > 0 || p.frist).map((p, i) => ({ buchstabe: String.fromCharCode(97 + i), ...p }));
-    return punkte.length === 0 ? [] : [{ id: `${l.id}-${pruefzeichen(punkte.map((p) => p.text)).slice(0, 4)}`, titel: l.titel, punkte }];
+  const voll = listen.map((l) => ({ ...l, punkte: l.punkte.filter((p) => p.themen.length > 0 || p.frist) })).filter((l) => l.punkte.length > 0);
+  // Listen mit ein oder zwei Punkten kommen zusammen, damit es nicht viele kleine werden.
+  const kurz = voll.filter((l) => l.punkte.length <= 2);
+  const gruppen = kurz.length < 2 ? voll : [...voll.filter((l) => !kurz.includes(l)), { id: "ausserdem", titel: "Außerdem", punkte: kurz.flatMap((l) => l.punkte) }];
+  return gruppen.map((l) => {
+    const punkte = l.punkte.map((p, i) => ({ buchstabe: String.fromCharCode(97 + i), ...p }));
+    return { id: `${l.id}-${pruefzeichen(punkte.map((p) => p.text)).slice(0, 4)}`, titel: l.titel, punkte };
   });
+}
+
+/** Themen, die noch in keiner Frage stehen, kommen mit ihrem Titel in die letzte. */
+function einstieg(alle: readonly Umfang[]): Einstiegsfrage[] {
+  const genannt = new Set(EINSTIEG.flatMap((e) => e.auswahl.flatMap((a) => a.themen)));
+  const rest = alle.filter((u) => !genannt.has(u.id)).map((u) => ({ text: u.titel, themen: [u.id] }));
+  return EINSTIEG.map((e, i) => ({ frage: e.frage, auswahl: [...e.auswahl.map((a) => ({ text: a.text, themen: [...a.themen] })), ...(i === EINSTIEG.length - 1 ? rest : [])] }));
 }
 
 export function erstelleFragebogen(gewaehlt: readonly string[]): Fragebogen {
@@ -81,10 +92,7 @@ export function erstelleFragebogen(gewaehlt: readonly string[]): Fragebogen {
   const fragen = fragenZu(gewaehlt);
   return {
     art: "eignungsfragen",
-    einstieg: !ohneWahl ? [] : [
-      ...EINSTIEG.map((e) => ({ frage: e.frage, auswahl: [{ text: "Ja", themen: [...e.themen] }] })),
-      { frage: "Willst du etwas davon erledigen?", auswahl: alle.filter((u) => !EINSTIEG.some((e) => e.themen.includes(u.id))).map((u) => ({ text: u.titel, themen: [u.id] })) },
-    ],
+    einstieg: ohneWahl ? einstieg(alle) : [],
     ohneBefehl: ohneWahl ? OHNE_BEFEHL : [],
     themen: teil.map((u) => ({ thema: u.id, titel: u.titel, fuerWen: u.fuerWen, jahre: u.jahre, brauchtAuch: (BAUT_AUF[u.id] ?? []).filter((b) => !gewaehlt.includes(b)) })),
     fragen,

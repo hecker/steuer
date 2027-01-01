@@ -7,7 +7,8 @@ reihe: 8
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [umsatzsteuer-voranmeldung-gruender-2027, umsatzsteuer-voranmeldung-selber-machen]
+lage: [selbststaendig, gmbh-holding]
+stichworte: [umsatzsteuer, voranmeldung, fristen]
 quellen:
   - text: "§ 46 UStDV: Einen Monat mehr Zeit"
     url: https://www.gesetze-im-internet.de/ustdv_1980/__46.html

@@ -1,0 +1,32 @@
+{
+  "format": "steuern-aktienvergleich/1",
+  "name": "Ayla Beispiel (erfunden)",
+  "startjahr": 2027,
+  "jahre": 10,
+  "anlage": {
+    "art": "auslaendische-aktien",
+    "quellensteuer": "15",
+    "anrechenbar": "15"
+  },
+  "herkunft": "holding",
+  "anlagebetrag": "100000,00",
+  "hoechsteBeteiligung": "0,01",
+  "dividende": "3",
+  "kursentwicklung": "4",
+  "holding": {
+    "hebesatz": 410,
+    "laufendeKosten": "500,00",
+    "gruendungskosten": "0,00"
+  },
+  "freierPauschbetrag": "1000,00",
+  "ausschluss": {
+    "besondereGesellschaft": false,
+    "finanzunternehmen": false,
+    "andereEinkuenfteHolding": false,
+    "geldAusEigenerGmbh": false,
+    "kredit": false,
+    "kirchensteuer": false,
+    "andereVerluste": false,
+    "wegzug": false
+  }
+}

@@ -2,12 +2,14 @@ import { type Tag, jahrVon, monatVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { regelFuer, steuerfolge, type Steuerfolge } from "../ausland/staaten.ts";
 import type { Kaufnah, Vermietung, Zuordnung } from "./format.ts";
 import { endeKaufnah } from "./lesen.ts";
 
 export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen",
-  "Mehrere Objekte in einer Datei. Jedes Haus und jede Eigentumswohnung braucht eine eigene Anlage V",
+  "Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte",
+  "Darlehen, von denen ein Teil gezielt für eines der bezahlten Objekte getilgt wurde, und Umschuldungen mit zusätzlichem Geld",
   "Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht",
   "Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden",
   "Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre",
@@ -32,6 +34,8 @@ export interface AnlageV {
   art: "anlage-v";
   jahr: number;
   objekt: string;
+  /** null: Deutschland */
+  ausland: { staat: string; folge: Steuerfolge } | null;
   einnahmenCent: Cent;
   /** Vor einer Kürzung wegen verbilligter Vermietung */
   werbungskostenCent: Cent;
@@ -40,6 +44,8 @@ export interface AnlageV {
   ueberschussCent: Cent;
   positionen: VermietungPosition[];
   abschreibung: { methode: "linear" | "degressiv"; satzProzent: number; monate: number; bemessungCent: Cent; gebaeudeCent: Cent; abziehbarCent: Cent; restwertEndeCent: Cent };
+  /** Verteilte Reparaturen, auch aus Vorjahren: was danach noch bleibt (§ 82b EStDV) */
+  verteilung: { ausJahr: number; betragCent: Cent; jahre: number; diesesJahrCent: Cent; restCent: Cent; letztesJahr: number }[];
   /** null nach eigenem Bau oder wenn die drei Jahre vor diesem Jahr endeten */
   kaufnah: { bis: Tag; grenzeCent: Cent; bisherCent: Cent } | null;
   mieten: { name: string; prozent: string }[];
@@ -57,9 +63,12 @@ const alsProzent = (zaehler: number, nenner: number): string => {
   return `${Math.trunc(hundertstel / 100)},${String(hundertstel % 100).padStart(2, "0")}`;
 };
 
-function linearerSatz(wissen: Wissen, fertig: number): number {
+export function linearerSatz(wissen: Wissen, fertig: number): number {
   return wissen.wert(fertig >= 2023 ? "afaAb2023" : fertig >= 1925 ? "afa1925Bis2022" : "afaVor1925");
 }
+
+/** Abschreibung für `monate` Monate eines Jahres, nie mehr als der Restwert. Degressiv ist `bemessung` der Restwert. */
+export const jahresabschreibung = (bemessung: Cent, rest: Cent, satz: number, monate: number): Cent => Math.min(anteil(bemessung, zehntel(satz) * monate, TEILER * 12), rest);
 
 function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, rechenweg: string[], hinweise: string[]): AnlageV["abschreibung"] {
   const g = v.gebaeude;
@@ -71,7 +80,7 @@ function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z:
   const degressiv = g.abschreibung === "degressiv";
   const satz = degressiv ? wissen.wert("afaDegressiv") : linearerSatz(wissen, g.fertigstellungsjahr);
   const bemessung = degressiv ? rest : kosten;
-  const gebaeude = Math.min(anteil(bemessung, zehntel(satz) * monate, TEILER * 12), rest);
+  const gebaeude = jahresabschreibung(bemessung, rest, satz, monate);
   const abziehbar = aufVermietet(gebaeude, "gemeinsam");
   const teil = monate < 12 ? `, ${monate} von 12 Monaten` : "";
   rechenweg.push(`Abschreibung: ${alsSatz(satz)} % von ${alsText(bemessung)}${degressiv ? " Restwert" : ""}${teil} = ${alsText(gebaeude)}${gebaeude === rest ? ", mehr ist nicht übrig" : ""}${abziehbar === gebaeude ? "" : `, davon für den vermieteten Teil ${alsText(abziehbar)}`}. Der Boden zählt nicht.`);
@@ -82,7 +91,7 @@ function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z:
     for (let jahr = kaufjahr; jahr < v.jahr; jahr++) {
       const m = jahr === kaufjahr ? 13 - monatVon(g.uebergang) : 12;
       const offen = g.gebaeudekosten - erwartet;
-      erwartet += Math.min(anteil(degressiv ? offen : g.gebaeudekosten, zehntel(satz) * m, TEILER * 12), offen);
+      erwartet += jahresabschreibung(degressiv ? offen : g.gebaeudekosten, offen, satz, m);
     }
     if (Math.abs(erwartet - g.bisherAbgeschrieben) > 100 * (v.jahr - kaufjahr)) hinweise.push(`„bisherAbgeschrieben“ ist ${alsText(g.bisherAbgeschrieben)}. Nach den Angaben zum Gebäude wären es ${alsText(erwartet)}. Bitte mit den letzten Steuerbescheiden vergleichen.`);
   }
@@ -140,6 +149,20 @@ function pruefeMieten(v: Vermietung, wissen: Wissen): { zaehler: number; nenner:
   return { zaehler: erste.vereinbart, nenner: erste.ortsueblich };
 }
 
+function auslandHinweise({ staat, folge }: NonNullable<AnlageV["ausland"]>, verlustAusserhalbEu: boolean): string[] {
+  const verlust = "Das Objekt macht Verlust und liegt außerhalb der EU und des EWR. Solche Verluste zählen nur gegen Mieten aus demselben Staat (§ 2a EStG). Bleibt dort insgesamt ein Verlust, bricht die Einkommensteuer mit „est“ ab. Frag dann eine Steuerberatung.";
+  return [
+    ...(verlustAusserhalbEu ? [verlust] : []),
+    verlustAusserhalbEu && folge === "progression" ? `Das Objekt liegt in „${staat}“. Die Miete ist in Deutschland steuerfrei und gehört nur in die Anlage AUS, nicht in die Anlage V.` : {
+      steuerpflichtig: `Das Objekt liegt in „${staat}“. Die Miete ist in Deutschland steuerpflichtig und gehört in die Anlage V und in die Anlage AUS. Steuer, die du dort auf die Miete gezahlt hast, gehört in die Auslandsdatei, nicht zu den Ausgaben hier.`,
+      progression: `Das Objekt liegt in „${staat}“. Die Miete ist in Deutschland steuerfrei, erhöht aber deinen Steuersatz (§ 32b EStG). Sie gehört nur in die Anlage AUS.`,
+      ohneWirkung: `Das Objekt liegt in „${staat}“. Die Miete ist in Deutschland steuerfrei und ändert auch den Steuersatz nicht (§ 32b Abs. 1 Satz 2 Nr. 3 EStG). Auch ein Verlust zählt nicht.`,
+    }[folge],
+    "Alle Beträge müssen in Euro in der Datei stehen. Das Programm rechnet keine Währungen um.",
+    "Die Einkünfte richten sich nach deutschem Recht, auch die Abschreibung. Die Werte aus der ausländischen Steuererklärung passen deshalb meist nicht.",
+  ];
+}
+
 /** Überschuss aus der Vermietung einer Wohnung oder eines Hauses, Zeile für Zeile wie in der Anlage V */
 export function berechneAnlageV(v: Vermietung): AnlageV {
   const wissen = ladeWissen("vermietung", v.jahr);
@@ -153,7 +176,13 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
   const kaufnah = pruefeKaufnah(v, wissen, aufVermietet, hinweise);
   const abschreibung = schreibeAb(v, wissen, aufVermietet, rechenweg, hinweise);
 
+  const regel = v.staat === null ? null : regelFuer(v.staat, v.jahr);
+  const ausland = v.staat === null || regel === null ? null : { staat: v.staat, folge: steuerfolge(regel) };
+  const frei = ausland !== null && ausland.folge !== "steuerpflichtig";
+
   const belegt = (schluessel: string) => {
+    // Steuerfreie Miete gehört nicht in die Anlage V.
+    if (frei) return null;
     const z = wissen.datei.zeilen[schluessel];
     return z?.status === "belegt" ? z : null;
   };
@@ -186,14 +215,16 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
   const verteilt = anteil(gesamtVerteilt, 1, jahre);
   if (gesamtVerteilt > 0) {
     rechenweg.push(`Reparaturen verteilt: ${alsText(gesamtVerteilt)} auf ${jahre} Jahre, ${v.jahr} zählen ${alsText(verteilt)}. Den Rest trägst du bis ${v.jahr + jahre - 1} jedes Jahr unter „erhaltungFrueher“ ein.`);
-    hinweise.push("Verteilen darfst du nur größere Reparaturen. Eine feste Grenze dafür steht nicht im Gesetz (§ 82b EStDV).");
+    hinweise.push("Verteilen darfst du nur größere Reparaturen, und nur, wenn das Gebäude zu mehr als der Hälfte Wohnzwecken dient. Ab welchem Betrag eine Reparatur größer ist, steht nicht im Gesetz (§ 82b EStDV).");
     const z = belegt("erhaltungGesamt");
     if (z) hinweise.push(`In Zeile ${z.zeile} der Anlage V gehört der ganze Betrag der verteilten Reparaturen: ${aufgerundet(gesamtVerteilt)} €.`);
   }
+  const verteilung: AnlageV["verteilung"] = gesamtVerteilt > 0 ? [{ ausJahr: v.jahr, betragCent: gesamtVerteilt, jahre, diesesJahrCent: verteilt, restCent: gesamtVerteilt - verteilt, letztesJahr: v.jahr + jahre - 1 }] : [];
   // Das letzte Jahr nimmt den Rest, damit genau der ganze Betrag abgezogen wird.
   const frueher = v.erhaltungFrueher.map((e) => {
     const rate = anteil(e.betrag, 1, e.jahre);
     const cent = e.jahr + e.jahre - 1 === v.jahr ? e.betrag - rate * (e.jahre - 1) : rate;
+    verteilung.push({ ausJahr: e.jahr, betragCent: e.betrag, jahre: e.jahre, diesesJahrCent: cent, restCent: Math.max(0, e.betrag - rate * (v.jahr - e.jahr) - cent), letztesJahr: e.jahr + e.jahre - 1 });
     return [`erhaltungVor${v.jahr - e.jahr}`, `Verteilte Reparaturen aus ${e.jahr}`, cent] as const;
   }).sort(([a], [b]) => (a < b ? 1 : -1));
 
@@ -235,13 +266,15 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
   else if (ein("nebenkosten") === 0) hinweise.push("Es gibt keine Nebenkosten vom Mieter. Sind sie im Mietvertrag nicht getrennt vereinbart, gibt es dafür in der Anlage V ein eigenes Feld.");
   if (angehoerige) hinweise.push("Vermietung an Angehörige: Das Finanzamt erkennt sie nur an, wenn Vertrag und Zahlungen so sind wie unter Fremden (H 21.4 EStH).");
   if (v.gebaeude.bodenkosten === 0) hinweise.push("„bodenkosten“ ist 0. Zu fast jeder Wohnung gehört ein Anteil am Boden, und er ist nicht abschreibbar. Bitte prüfen.");
-  if (belegt("miete") === null) hinweise.push(`Die Zeilen der Anlage V ${v.jahr} sind noch offen: Den amtlichen Vordruck haben wir nicht geprüft.`);
+  const ueberschussCent = einnahmenCent - werbungskostenCent + kuerzungCent;
+  if (ausland) hinweise.push(...auslandHinweise(ausland, regel?.eu === false && ueberschussCent < 0));
+  if (frei) hinweise.push("Diese Rechnung zeigt nur den Überschuss nach deutschem Recht. Trag keine Zeile davon in die Anlage V ein.");
+  else if (belegt("miete") === null) hinweise.push(`Die Zeilen der Anlage V ${v.jahr} sind noch offen: Den amtlichen Vordruck haben wir nicht geprüft.`);
   else hinweise.push("In die Anlage V gehören ganze Euro, gerundet zu deinen Gunsten. Die Summen dort können deshalb um wenige Euro vom genauen Ergebnis abweichen.");
 
   return {
-    art: "anlage-v", jahr: v.jahr, objekt: v.objekt, einnahmenCent, werbungskostenCent, kuerzungCent,
-    ueberschussCent: einnahmenCent - werbungskostenCent + kuerzungCent,
-    positionen, abschreibung, kaufnah,
+    art: "anlage-v", jahr: v.jahr, objekt: v.objekt, ausland, einnahmenCent, werbungskostenCent, kuerzungCent,
+    ueberschussCent, positionen, abschreibung, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
     mieten: v.wohnungen.map((w) => ({ name: w.name, prozent: alsProzent(w.vereinbart, w.ortsueblich) })),
     rechenweg, hinweise, nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
   };

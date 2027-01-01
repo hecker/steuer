@@ -1,0 +1,41 @@
+{
+  "format": "steuern-firmenverkauf/1",
+  "gesellschaft": "Wolkenwerk GmbH (erfunden)",
+  "verkaeufer": "holding",
+  "stammkapital": "25000,00",
+  "nennbetrag": "17500,00",
+  "uebergang": "2027-02-15",
+  "kaufpreis": "1050000,00",
+  "verkaufskosten": "20000,00",
+  "anschaffungskosten": "17500,00",
+  "holding": {
+    "name": "Sandkorn Holding GmbH (erfunden)",
+    "hebesatz": 410,
+    "ergebnisKoerperschaftsteuer": "-6000,00",
+    "ergebnisGewerbesteuer": "-6000,00",
+    "verlustvortragKoerperschaftsteuer": "0,00",
+    "verlustvortragGewerbesteuer": "0,00",
+    "eingebracht": "ja",
+    "davonEingebracht": "17500,00"
+  },
+  "ausschluss": {
+    "raten": false,
+    "preisOffen": false,
+    "rueckbeteiligung": false,
+    "andereZahlungen": false,
+    "nichtMarktpreis": false,
+    "ausland": false,
+    "eigeneAnteile": false,
+    "einlageOffen": false,
+    "geldAusEinlagen": false,
+    "darlehenOderBuergschaft": false,
+    "treuhand": false,
+    "weitereVerkaeufe": false,
+    "ausBetriebseinbringung": false,
+    "finanzunternehmen": false,
+    "fruehereAbschreibung": false,
+    "organschaft": false,
+    "mehrereGemeinden": false,
+    "abweichendesJahr": false
+  }
+}

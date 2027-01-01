@@ -7,6 +7,10 @@ export interface Fehlerhaft {
   version: string;
   /** JJJJ-MM-TT */
   gemeldet: string;
+  /** Nur für die Startseite der Website, höchstens 300 Zeichen */
+  kurz: string;
+  /** Nur mit `true` warnt auch die Startseite */
+  website?: boolean;
   /** Was falsch ist und wen es betrifft */
   fehler: string;
   wasTun: string;

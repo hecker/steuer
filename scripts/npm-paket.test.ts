@@ -27,33 +27,92 @@ const AUFRUFE: readonly string[][] = [
     return [["pruefen", datei], ["fristen", datei, "--json"], ["ustva", datei, "--zeitraum", jahr === "2027" ? "2027-01" : `${jahr}-Q1`, "--json"], ["euer", datei, "--json"], ["ust-jahr", datei, "--json"]];
   }),
   ["ustva", "beispiel/atelier-2026.json", "--zeitraum", "2026-Q1"],
-  ["ustva", "beispiel/atelier-2026.json", "--zeitraum", "2026-Q1", "--xml"],
+  ["ustva", "beispiel/atelier-2026.json", "--zeitraum", "2026-Q1", "--xml", "--ohne-auszug", "Konto von Hand verglichen"],
   ["zm", "beispiel/eu-kunden-2026.json", "--zeitraum", "2026-Q1", "--json"],
   ["sondervorauszahlung", "beispiel/monatlich-2027.json", "--json"],
   ["holding", "beispiel/holding-2026.json", "--json"],
-  ["holding", "beispiel/holding-2026.json", "--saldenliste"],
+  ["holding", "beispiel/holding-2026.json", "--saldenliste", "--ohne-auszug", "Konto von Hand verglichen"],
+  ["abgabe", "beispiel/atelier-2026.json", "--zeitraum", "2026-Q1", "--ohne-auszug", "Konto von Hand verglichen", "--json"],
+  ["feststellung", "beispiel/gbr-feststellung-2025.json", "--anlage", "beispiel/gbr-2025.json", "--json"],
+  ["feststellung", "beispiel/vermietung-feststellung-2025.json", "--anlage", "beispiel/vermietung-gemeinsam-2025.json", "--json"],
+  ["est", "beispiel/gbr-einkommensteuer-2025.json", ...["gbr-2025", "gbr-feststellung-2025", "vermietung-gemeinsam-2025", "vermietung-feststellung-2025"].flatMap((name) => ["--anlage", `beispiel/${name}.json`]), "--json"],
+  ["gewerbesteuer", "beispiel/gbr-2025.json", "--angaben", "beispiel/gbr-gewerbesteuer-2025.json", "--anlage", "beispiel/gbr-feststellung-2025.json", "--json"],
   ["gewerbesteuer", "beispiel/maklerin-2025.json", "--angaben", "beispiel/gewerbesteuer-2025.json", "--json"],
+  ["vorauszahlungen", "beispiel/vorauszahlungen-2027.json", "--json"],
+  ["vorauszahlungen", "beispiel/vorauszahlungen-atelier-2026.json", "--anlage", "beispiel/atelier-2026.json", "--json"],
   ["gmbh", "beispiel/gmbh-2026.json", "--angaben", "beispiel/gmbh-abschluss-2026.json", "--json"],
+  ["gmbh", "beispiel/gmbh-gruendung-2026.json", "--angaben", "beispiel/gmbh-gruendung-abschluss-2026.json", "--json"],
+  ["holding", "beispiel/holding-gruendung-2026.json", "--json"],
+  ["holding", "beispiel/holding-depot-2026.json", "--json"],
+  ["buecher", "beispiel/holding-depot-2026.json", "--stand", "2026-06", "--json"],
+  ["buecher", "beispiel/gmbh-2026.json", "--angaben", "beispiel/gmbh-abschluss-2026.json", "--vorjahr", "beispiel/gmbh-2025.json", "--vorjahr", "beispiel/gmbh-abschluss-2025.json", "--json"],
+  ["buecher", "beispiel/holding-2026.json", "--stand", "2026-06", "--zeige", "belege"],
+  ["holding", "beispiel/holding-gesellschafter-2026.json", "--json"],
   ["anteilstausch", "beispiel/anteilstausch-2026.json", "--json"],
+  ["firmenverkauf", "beispiel/firmenverkauf-2026.json", "--json"],
+  ["firmenverkauf", "beispiel/firmenverkauf-holding-2027.json", "--anlage", "beispiel/anteilstausch-2026.json", "--json"],
+  ["beteiligungswechsel", "beispiel/beteiligungswechsel-2027.json", "--json"],
   ["anlage-v", "beispiel/vermietung-2025.json", "--json"],
+  ["anlage-v", "beispiel/vermietungen-2025.json"],
   ["krypto", "beispiel/krypto-2026.json", "--jahr", "2026", "--json"],
+  ["finanzierungsvergleich", "beispiel/finanzierungsvergleich-2027.json", "--json"],
   ["aktienvergleich", "beispiel/aktienvergleich-2027.json", "--json"],
+  ["auszahlungsvergleich", "beispiel/auszahlungsvergleich-2027.json", "--json"],
+  ["immobilienvergleich", "beispiel/immobilienvergleich-2027.json", "--json"],
+  ["aktienvergleich", "beispiel/aktienvergleich-etf-2027.json", "--json"],
+  ["aktienvergleich", "beispiel/aktienvergleich-ausland-2027.json"],
+  ["aktienvergleich", "beispiel/aktienvergleich-bitcoin-2027.json"],
   ["altersvorsorgedepot", "beispiel/altersvorsorgedepot-2027.json", "--json"],
   ["bescheid", "beispiel/bescheid-2025.json", "--json"],
   ["est", "beispiel/maklerin-einkommensteuer-2025.json", "--anlage", "beispiel/maklerin-2025.json", "--json"],
+  ["est", "beispiel/ausland-einkommensteuer-2025.json", "--anlage", "beispiel/maklerin-2025.json", "--anlage", "beispiel/ausland-vermietungen-2025.json", "--anlage", "beispiel/ausland-2025.json"],
   ["est", "beispiel/familie-einkommensteuer-2025.json", "--anlage", "beispiel/familie-anlage-n-2025.json", "--anlage", "beispiel/atelier-2025.json", "--anlage", "beispiel/vermietung-2025.json", "--json"],
   ["anlage-n", "beispiel/anlage-n-2026.json", "--json"],
   ["anlage-kap", "beispiel/anlage-kap-2026.json", "--json"],
   ["schenkung", "beispiel/schenkung-2026.json", "--json"],
+  ["schenkung", "beispiel/schenkung-firmenanteil-2026.json", "--json"],
+  ["schenkung", "beispiel/schenkung-nachsteuer-2025.json", "--json"],
+  ["schenkung", "beispiel/schenkung-immobilie-2027.json", "--json"],
+  ["darlehen", "beispiel/darlehen-2026.json", "--jahr", "2026", "--json"],
+  ["darlehen", "beispiel/darlehen-familie-2027.json", "--jahr", "2027", "--json"],
+  ["darlehen", "beispiel/darlehen-zinslos-2027.json", "--jahr", "2027", "--json"],
+  ["schenkung", "beispiel/schenkung-zinsvorteil-2027.json", "--json"],
+  ["schenkung", "beispiel/erbfall-ehepartner-2025.json", "--json"],
+  ["schenkung", "beispiel/erbfall-ausland-2026.json", "--json"],
+  ["schenkung", "beispiel/erbfall-erklaerung-2026.json", "--json"],
+  ["schenkung", "beispiel/erbfall-firmenanteil-2025.json", "--json"],
   ["auskunft", "beispiel/auskunft-2027.json", "--json"],
+  ["anmeldung", "beispiel/anmeldung-2027.json", "--json"],
+  ["anmeldung", "beispiel/anmeldung-ug-2026.json", "--schreiben"],
+  ["aufgabe", "beispiel/fotostudio-2026.json", "--angaben", "beispiel/aufgabe-2026.json", "--json"],
+  ["liquidation", "beispiel/liquidation-2027.json", "--json"],
+  ["ausschuettung", "beispiel/ausschuettung-2026.json", "--bescheinigung"],
+  ["lohn", "beispiel/lohn-minijob-2027.json", "--json"],
+  ["lohn", "beispiel/lohn-geschaeftsfuehrung-2027.json", "--json"],
+  ["lohnsteuer", "beispiel/lohnsteuer-2027.json", "--zeitraum", "2027-Q1", "--json"],
+  ["vorjahr", "beispiel/vorjahr-gmbh-2025.json", "--json"],
+  ["vorjahr", "beispiel/vorjahr-euer-2025.json", "--anlage", "beispiel/abgang-2026.json", "--json"],
+  ["pruefung", "beispiel/pruefung-2026.json", "--json"],
+  ["ordner", "beispiel/steuerordner/2026/buchungen-2026.json", "--json"],
+  ["export", "beispiel/steuerordner/2026/buchungen-2026.json"],
+  ["immobilienkauf", "beispiel/immobilienkauf-2027.json", "--json"],
+  ["immobilienkauf", "beispiel/immobilienkauf-gemischt-2027.json", "--json"],
+  ["immobilienverkauf", "beispiel/immobilienverkauf-2025.json", "--json"],
+  ["wegzug", "beispiel/wegzug-2026.json", "--json"],
   ["offenlegung", "beispiel/offenlegung-gmbh-2026.json", "--anlage", "beispiel/gmbh-2026.json", "--anlage", "beispiel/gmbh-abschluss-2026.json", "--protokoll"],
   ["offenlegung", "beispiel/offenlegung-holding-2026.json", "--anlage", "beispiel/holding-2026.json", "--json"],
   ["verspaetet", "beispiel/verspaetet-2024.json", "--json"],
+  ["erbfall", "beispiel/erbfall-2026.json", "--json"],
+  ["erbfall", "beispiel/erbfall-einfach-2026.json", "--json"],
+  ["uebersicht", "beispiel/fristen", "--json"],
+  ["uebersicht", "beispiel/fristen", "--ics"],
   ["rechnung", "beispiel/e-rechnung-2026.xml", "--json"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],
+  ["belege", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.csv`, "--angaben", `${KONTO}/konto-csv-2026.json`, "--json"],
   ["eignung", "--thema", "euer"],
   ["eignung", "beispiel/eignung-2025.json", "--paket"],
+  ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--auszug", `${KONTO}/kreditkarte-2026-03.json`, "--json"],
   ["umfang"],
   ["--hilfe"],
 ];
@@ -99,6 +158,9 @@ test("Paket: Version und Commit stimmen auch ohne .git", () => {
 test("Paket: Befehl, App, MCP-Server, Skills und Lizenz sind dabei, Tests und TypeScript nicht", () => {
   const hilfe = execFileSync("npx", ["--no-install", "steuern", "app", "--hilfe"], { cwd: join(ziel, "leer"), encoding: "utf8", shell: process.platform === "win32" });
   assert.match(hilfe, /steuern app --beispiel/);
+  // „abruf“ ohne Auftrag zeigt nur die Hilfe und öffnet keine Verbindung.
+  const abruf = spawnSync(process.execPath, [join(installiert, "packages/cli/src/paket.js"), "abruf"], { encoding: "utf8" });
+  assert.match(abruf.stdout, /steuern abruf zugang qonto/, abruf.stderr);
   const frage = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } });
   const mcp = spawnSync(process.execPath, [join(installiert, "packages/cli/src/paket.js"), "mcp", join(installiert, "beispiel")], { input: `${frage}\n`, encoding: "utf8" });
   assert.equal(JSON.parse(mcp.stdout).result.serverInfo.version, ermittleStand(wurzel).version, mcp.stderr);
@@ -116,7 +178,7 @@ test("Paket: Verweise führen zu einer Datei im Paket oder zu GitHub", () => {
   const tot = seiten.flatMap((seite) => [...readFileSync(join(installiert, seite), "utf8").matchAll(/\]\((?![a-z]+:|#)([^)\s#]+)/g)]
     .filter(([, verweis]) => !existsSync(resolve(installiert, dirname(seite), verweis!))).map(([, verweis]) => `${seite}: ${verweis}`));
   assert.deepEqual(tot, []);
-  assert.match(readFileSync(join(installiert, "docs/mcp.md"), "utf8"), /\]\(https:\/\/github\.com\/hecker\/steuern\/blob\/main\/README\.md#von-hand-einrichten\)/);
+  assert.match(readFileSync(join(installiert, "docs/mcp.md"), "utf8"), /\]\(https:\/\/github\.com\/hecker\/steuer\/blob\/main\/README\.md#von-hand-einrichten\)/);
   assert.match(readFileSync(join(installiert, "docs/vermietungsdatei.md"), "utf8"), /\]\(\.\.\/packages\/rechenkern\/src\/vermietung\/format\.js\)/);
   assert.match(readFileSync(join(installiert, "README.md"), "utf8"), /Nicht jeder Fall geht/);
 });

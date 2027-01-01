@@ -1,0 +1,120 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "schenkung",
+  "von": "Mutter Almut Kranich (erfunden)",
+  "an": "Falk Kranich (erfunden)",
+  "am": "2026-09-01",
+  "verhaeltnis": "kind",
+  "urkunde": "deutscher-notar",
+  "auslandsvermoegen": false,
+  "positionen": [
+    {
+      "was": "Überweisung",
+      "betrag": "100000,00"
+    }
+  ],
+  "firmenanteil": {
+    "gesellschaft": "Kranich Holding GmbH (erfunden)",
+    "stammkapital": "25000,00",
+    "beteiligungVorher": "25000,00",
+    "uebertragen": "10000,00",
+    "verschonung": "85",
+    "hauptzweckBetrieb": true,
+    "werteFuer": "gesellschaft",
+    "ertragswert": {
+      "jahre": [
+        {
+          "endetAm": "2023-12-31",
+          "gewinn": "180000,00",
+          "hinzu": [
+            {
+              "was": "Körperschaft- und Gewerbesteuer",
+              "betrag": "70000,00"
+            }
+          ],
+          "ab": []
+        },
+        {
+          "endetAm": "2024-12-31",
+          "gewinn": "230000,00",
+          "hinzu": [
+            {
+              "was": "Körperschaft- und Gewerbesteuer",
+              "betrag": "90000,00"
+            }
+          ],
+          "ab": [
+            {
+              "was": "Einmaliger Gewinn aus dem Verkauf einer Maschine",
+              "betrag": "20000,00"
+            }
+          ]
+        },
+        {
+          "endetAm": "2025-12-31",
+          "gewinn": "250000,00",
+          "hinzu": [
+            {
+              "was": "Körperschaft- und Gewerbesteuer",
+              "betrag": "100000,00"
+            }
+          ],
+          "ab": []
+        }
+      ],
+      "verkaufImLetztenJahr": false,
+      "verfahrenPasstNicht": false,
+      "nichtNotwendig": "0,00",
+      "beteiligungen": "1112500,00",
+      "jungeEinlagen": "0,00",
+      "substanzwert": "1500000,00"
+    },
+    "toechter": "eingerechnet",
+    "verwaltungsvermoegen": [
+      {
+        "art": "wertpapiere",
+        "was": "Depot der Holding",
+        "betrag": "900000,00",
+        "unterZweiJahre": false
+      },
+      {
+        "art": "wertpapiere",
+        "was": "Neu gekaufte Aktien",
+        "betrag": "100000,00",
+        "unterZweiJahre": true
+      }
+    ],
+    "finanzmittel": "800000,00",
+    "jungeFinanzmittel": "0,00",
+    "schulden": "300000,00",
+    "schuldenDurchschnittDreiJahre": "350000,00",
+    "beschaeftigte": 12,
+    "ausgangslohnsumme": "480000,00",
+    "wirtschaftsjahrEnde": "12-31",
+    "ausschluss": {
+      "ausland": false,
+      "nichtDirektGehalten": false,
+      "eigeneAnteile": false,
+      "andereVerteilung": false,
+      "gegenleistungOderSchulden": false,
+      "weitergabe": false,
+      "familienunternehmen": false,
+      "altersversorgung": false,
+      "investitionsplan": false,
+      "bankOderVersicherung": false,
+      "andererVerstoss": false
+    }
+  },
+  "abzuege": [],
+  "fruehere": [],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}
