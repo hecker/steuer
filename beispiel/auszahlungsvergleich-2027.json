@@ -18,7 +18,8 @@
     "zusammenveranlagung": false,
     "zuVersteuerndesEinkommen": "10000,00",
     "freierPauschbetrag": "1000,00",
-    "andererLohn": false,
+    "kinder": [],
+    "andererLohn": "nein",
     "taetigMitEinfluss": true,
     "anschaffungskosten": "55000,00",
     "darlehenAnFirma": "20000,00"
@@ -35,12 +36,13 @@
     "rechtsform": "gmbh",
     "stammkapital": "25000,00",
     "hebesatz": 400,
-    "laufendeKosten": "2000,00"
+    "laufendeKosten": "2000,00",
+    "gibtEsSchon": false
   },
   "mischungen": [{ "monatsgehalt": "2500,00" }],
   "ausschluss": {
     "kirchensteuer": false,
-    "kinder": false,
+    "kindSonderfall": false,
     "andereKapitalertraege": false,
     "lohnersatz": false,
     "verluste": false,

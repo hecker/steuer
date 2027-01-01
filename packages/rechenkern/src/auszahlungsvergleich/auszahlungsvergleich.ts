@@ -3,10 +3,11 @@
  * Die Reihenfolge ist fest. Nichts wird nach dem Ergebnis sortiert, hervorgehoben oder empfohlen.
  */
 import { teileinkuenfteMoeglich, vergleichePrivat } from "../ausschuettung/privat.ts";
-import { vorsorge } from "../einkommensteuer/abzuege.ts";
+import { SELBSTVERTRAG } from "../darlehen/darlehen.ts";
+import { familienausgleich, kinderfreibetrag, kindergeld, vorsorge } from "../einkommensteuer/abzuege.ts";
 import { einkunft } from "../einkommensteuer/runden.ts";
 import { solidaritaetszuschlag, tariflicheEinkommensteuer } from "../einkommensteuer/tarif.ts";
-import { type Cent, alsEingabe, alsText, anteil } from "../gemeinsam/geld.ts";
+import { type Cent, alsEingabe, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { ausschuettung, dividendeSteuerfrei, dividendensteuer, gewerbesteuer, koerperschaftsteuer, ugRegelnGelten, ugRuecklage } from "../holding/steuern.ts";
@@ -15,7 +16,7 @@ import { AUSZAHLUNG_NICHT_UNTERSTUETZT, type Auszahlungsvergleichsdatei } from "
 import { leseAuszahlungsvergleich, versicherungspflichtig } from "./lesen.ts";
 import { monatsbeitraege } from "./sozialversicherung.ts";
 
-/** Alle Felder zusammen ergeben immer den verglichenen Betrag, nur `davonSchuldenCent` ist ein Teil von `privatCent`. */
+/** Alle Felder außer `schuldenCent` ergeben zusammen immer den verglichenen Betrag. */
 export interface Auszahlungszahlen {
   /** Körperschaftsteuer, Soli und Gewerbesteuer */
   firmensteuernCent: Cent;
@@ -27,8 +28,10 @@ export interface Auszahlungszahlen {
   holdingCent: Cent;
   bleibtInFirmaCent: Cent;
   bleibtInHoldingCent: Cent;
+  /** Kann unter null liegen, wenn auf dem Weg nur Kosten der Holding übrig bleiben */
   privatCent: Cent;
-  davonSchuldenCent: Cent;
+  /** Das muss die Person noch zurückzahlen */
+  schuldenCent: Cent;
 }
 
 export interface Auszahlungsweg {
@@ -72,7 +75,7 @@ export interface Auszahlungsvergleich {
 
 type Datei = Auszahlungsvergleichsdatei;
 const GANZ = 100 * EIN_PROZENT;
-const NULL: Auszahlungszahlen = { firmensteuernCent: 0, sozialabgabenFirmaCent: 0, sozialabgabenPersonCent: 0, privateSteuerCent: 0, holdingCent: 0, bleibtInFirmaCent: 0, bleibtInHoldingCent: 0, privatCent: 0, davonSchuldenCent: 0 };
+const NULL: Auszahlungszahlen = { firmensteuernCent: 0, sozialabgabenFirmaCent: 0, sozialabgabenPersonCent: 0, privateSteuerCent: 0, holdingCent: 0, bleibtInFirmaCent: 0, bleibtInHoldingCent: 0, privatCent: 0, schuldenCent: 0 };
 const nicht = (name: string, gehtNicht: string): Auszahlungsweg => ({ name, gehtNicht, zahlen: null, rechenweg: [] });
 const grund = (...gruende: (string | null)[]): string | null => gruende.filter((g) => g !== null).join(" ") || null;
 
@@ -92,6 +95,19 @@ function steuerAufTeil(gewinn: Cent, teil: Cent, hebesatz: number, jahr: number)
     return k.koerperschaftsteuer + k.solidaritaetszuschlag + gewerbesteuer(g, hebesatz, jahr).gewerbesteuer;
   };
   return gesamt(gewinn) - gesamt(gewinn - teil);
+}
+
+/** Einkommensteuer mit Soli auf ein Einkommen vor den Freibeträgen für Kinder. Zurückzuzahlendes Kindergeld zählt mit (§ 31 Satz 4 EStG). */
+function einkommensteuer(p: Datei["person"], tarifjahr: number): (einkommen: Cent) => Cent {
+  const w = ladeWissen("einkommensteuer", tarifjahr);
+  const kinder = p.kinder.map((k) => ({ freibetragCent: kinderfreibetrag({ ...k, monate: 12 }, w), kindergeldCent: kindergeld({ ...k, monate: 12 }, w) }));
+  const tarif = (cent: Cent): Cent => tariflicheEinkommensteuer(Math.max(cent, 0), tarifjahr, p.zusammenveranlagung);
+  return (einkommen) => {
+    const a = familienausgleich(kinder, einkommen, tarif);
+    // Für den Soli zählen die Freibeträge immer (§ 3 Abs. 2 SolzG).
+    const soli = solidaritaetszuschlag(tarif(einkommen - summe(kinder.map((k) => k.freibetragCent))), tarifjahr, p.zusammenveranlagung);
+    return tarif(a.rest) + summe(a.kinder.map((k) => (k.freibetragBesser ? k.kindergeldCent : 0))) + soli;
+  };
 }
 
 interface Gehaltsrechnung {
@@ -139,12 +155,9 @@ function rechneGehalt(monat: Cent, d: Datei, w: Wissen, tarifjahr: number): Geha
     }, w);
     abzug = v.altersvorsorge.abziehbarCent + v.sonstigeVorsorge.abziehbarCent;
   }
-  const pauschbetrag = p.andererLohn ? 0 : w.wert("arbeitnehmerPauschbetrag");
+  const pauschbetrag = p.andererLohn === "ich" || p.andererLohn === "beide" ? 0 : w.wert("arbeitnehmerPauschbetrag");
   const einkommenCent = Math.max(einkunft(Math.max(jahr - pauschbetrag, 0)) - abzug, 0);
-  const tarif = (zvE: Cent): Cent => {
-    const est = tariflicheEinkommensteuer(zvE, tarifjahr, p.zusammenveranlagung);
-    return est + solidaritaetszuschlag(est, tarifjahr, p.zusammenveranlagung);
-  };
+  const tarif = einkommensteuer(p, tarifjahr);
   const steuerCent = tarif(p.zuVersteuerndesEinkommen + einkommenCent) - tarif(p.zuVersteuerndesEinkommen);
   const personCent = (b?.personCent ?? 0) * 12;
   return { monatCent: monat, jahrCent: jahr, firmaCent: (b?.firmaCent ?? 0) * 12, personCent, steuerCent, einkommenCent, nettoCent: jahr - personCent - steuerCent };
@@ -160,6 +173,17 @@ function gehaltGehtNicht(monat: Cent, d: Datei): string | null {
 }
 
 const SCHON_181 = (d: Datei): string | null => (d.gehalt.befreiung181 === false ? "Vorher braucht es die Befreiung von § 181 BGB in Satzung und Handelsregister. Ohne sie ist dein Vertrag mit der eigenen Firma nicht wirksam." : null);
+
+/** Zieht die Kosten einer schon vorhandenen Holding ab, wenn auf dem Weg kein Geld bei ihr ankommt. Dann zahlt sie die Person. */
+function mitHoldingkosten(x: Auszahlungsweg, d: Datei): Auszahlungsweg {
+  const kosten = d.holding?.gibtEsSchon ? d.holding.laufendeKosten : 0;
+  return x.zahlen && kosten > 0 ? weg(x.name, { ...x.zahlen, holdingCent: kosten, privatCent: x.zahlen.privatCent - kosten }, x.gehtNicht) : x;
+}
+
+/** Bei 100 % in eigener Hand fragt die Datei nach der Befreiung, siehe SCHON_181. */
+const selbstvertrag = (d: Datei): string[] => (d.gehalt.befreiung181 !== null ? [] : [
+  `${SELBSTVERTRAG}${d.firma.inhaber === "ich" ? "" : " Für deine Holding unterschreibst du auch selbst. Frag beim Notariat, ob sie dich ebenfalls befreien muss."}`,
+]);
 
 /** Gewinn nach Steuern ausschütten, direkt oder über die Holding. `g` ist ein Gehalt, das schon vorher abgeht. */
 function ausschuettungswege(ziel: "ich" | "holding", d: Datei, g: Gehaltsrechnung, tarifjahr: number, vorsatz = ""): Auszahlungsweg[] {
@@ -184,14 +208,14 @@ function ausschuettungswege(ziel: "ich" | "holding", d: Datei, g: Gehaltsrechnun
     const einbehalten = ausschuettung(betrag, betrag, jahr);
     const angaben = { zusammenveranlagung: p.zusammenveranlagung, zuVersteuerndesEinkommen: p.zuVersteuerndesEinkommen + g.einkommenCent, freierPauschbetrag: p.freierPauschbetrag, werbungskosten: 0, taetigMitEinfluss: p.taetigMitEinfluss };
     const namen = { abgeltung: "25 % und Soli", guenstigerpruefung: "auf Antrag persönlicher Steuersatz", teileinkuenfte: "auf Antrag Teileinkünfteverfahren" };
-    return vergleichePrivat(angaben, betrag, einbehalten.kapitalertragsteuer + einbehalten.solidaritaetszuschlag, teileinkuenfte, tarifjahr).map((v) => weg(
+    return vergleichePrivat(angaben, betrag, einbehalten.kapitalertragsteuer + einbehalten.solidaritaetszuschlag, teileinkuenfte, tarifjahr, einkommensteuer(p, tarifjahr)).map((v) => weg(
       `${vorsatz}${ziel === "holding" ? "Holding schüttet später aus, " : ""}${namen[v.weg]}`,
       { firmensteuernCent, ...gehaltsteil, privateSteuerCent: g.steuerCent + v.steuerCent, bleibtInFirmaCent, privatCent: g.nettoCent + betrag - v.steuerCent, ...mehr },
       grund(allgemein, v.gehtNicht),
     ));
   };
 
-  if (ziel === "ich") return privat(dividende, teileinkuenfteMoeglich(f.anteil, GANZ, p.taetigMitEinfluss, jahr), {});
+  if (ziel === "ich") return privat(dividende, teileinkuenfteMoeglich(f.anteil, GANZ, p.taetigMitEinfluss, jahr), {}).map((x) => mitHoldingkosten(x, d));
   const h = d.holding;
   if (!h) return [nicht(`${vorsatz}Holding`, "Es gibt keine Holding und keine ist geplant.")];
   const s = dividendensteuer(dividende, dividendeSteuerfrei(f.anteil, [], jahr), f.anteil, jahr);
@@ -219,8 +243,8 @@ function gehaltsbedingungen(monat: Cent, d: Datei, firmaCent: Cent): { bedingung
   const t = gehaltstexte(b, pruefung);
   const status = g.status === "nach-anteil" ? null : `Sozialversicherung: Nach deiner Angabe hat die Deutsche Rentenversicherung Bund festgestellt, dass ${g.status === "festgestellt-pflichtig" ? "Pflicht besteht" : "keine Pflicht besteht"}. Ändern sich Anteile, Stimmrechte oder Vertrag, gilt das nicht mehr sicher.`;
   return {
-    bedingungen: [...t.fehlt.map((x) => `Vor der ersten Zahlung nötig: ${x}`), ...t.ergebnis.map((x) => (status !== null && x === versicherungstext(pruefung) ? status : x))],
-    risiken: t.hinweise,
+    bedingungen: [...t.fehlt.map((x) => `Vor der ersten Zahlung nötig: ${x}`), ...selbstvertrag(d), ...t.ergebnis.map((x) => (status !== null && x === versicherungstext(pruefung) ? status : x))],
+    risiken: [...t.hinweise, ...(g.versicherung ? ["Umlagen für Krankheit, Mutterschaft und Insolvenzgeld und der Beitrag zur Berufsgenossenschaft können dazukommen. Sie fehlen hier, das Gehalt kostet die Firma dann etwas mehr."] : [])],
   };
 }
 
@@ -233,9 +257,9 @@ function gehaltsgruppen(d: Datei, w: Wissen, tarifjahr: number): { gehalt: Ausza
   const restSteuer = geht === null ? steuerAufTeil(d.firma.gewinn - g.jahrCent - g.firmaCent, rest, d.firma.hebesatz, d.jahr) : 0;
   const gehalt: Auszahlungsgruppe = {
     art: "gehalt", titel: AUSZAHLUNGSGRUPPEN.gehalt,
-    wege: [geht !== null ? nicht("Gehalt", geht) : weg(`Gehalt, ${titel(monat)}`, {
+    wege: [geht !== null ? nicht("Gehalt", geht) : mitHoldingkosten(weg(`Gehalt, ${titel(monat)}`, {
       firmensteuernCent: restSteuer, sozialabgabenFirmaCent: g.firmaCent, sozialabgabenPersonCent: g.personCent, privateSteuerCent: g.steuerCent, bleibtInFirmaCent: rest - restSteuer, privatCent: g.nettoCent,
-    }, SCHON_181(d))],
+    }, SCHON_181(d)), d)],
     ...(geht === null ? gehaltsbedingungen(monat, d, g.firmaCent) : { bedingungen: [], risiken: [] }),
   };
 
@@ -307,7 +331,7 @@ export function berechneAuszahlungsvergleich(inhalt: string): Auszahlungsverglei
       risiken: ["Die Firma behält immer erst 25 % und Soli ein. Was nach einem Antrag zu viel war, kommt mit dem Steuerbescheid zurück.", "Ausgeschüttetes Geld fehlt der Firma. Braucht sie es für Schulden oder Stammkapital, darf sie nicht ausschütten (§ 30 Abs. 1 GmbHG)."],
     },
     {
-      art: "einlage", titel: AUSZAHLUNGSGRUPPEN.einlage, wege: [einlagenweg(d, nachSteuern, firmensteuernCent, tarifjahr)],
+      art: "einlage", titel: AUSZAHLUNGSGRUPPEN.einlage, wege: [mitHoldingkosten(einlagenweg(d, nachSteuern, firmensteuernCent, tarifjahr), d)],
       bedingungen: [
         `Gezahlt wird noch ${jahr}. Es zählen die Werte vom 31.12.${jahr - 1}: Zuerst gilt der ausschüttbare Gewinn als ausgezahlt, erst danach das Einlagekonto (§ 27 Abs. 1 Satz 3 und 5 KStG).`,
         "Die Einlage steht im gesonderten Bescheid über das steuerliche Einlagekonto, und die Firma stellt die Steuerbescheinigung dafür rechtzeitig aus (§ 27 Abs. 2, 3 und 5 KStG). Fehlt sie, zählt alles als normale Ausschüttung.",
@@ -317,20 +341,22 @@ export function berechneAuszahlungsvergleich(inhalt: string): Auszahlungsverglei
     },
     {
       art: "darlehen-zurueck", titel: AUSZAHLUNGSGRUPPEN["darlehen-zurueck"],
-      wege: [p.darlehenAnFirma === 0 ? nicht("Darlehen zurückzahlen", "Die Firma schuldet dir kein Darlehen.") : weg("Darlehen zurückzahlen", { firmensteuernCent, bleibtInFirmaCent: nachSteuern - zurueck, privatCent: zurueck })],
+      wege: [p.darlehenAnFirma === 0 ? nicht("Darlehen zurückzahlen", "Die Firma schuldet dir kein Darlehen.") : mitHoldingkosten(weg("Darlehen zurückzahlen", { firmensteuernCent, bleibtInFirmaCent: nachSteuern - zurueck, privatCent: zurueck }), d)],
       bedingungen: ["Es gibt einen klaren Vertrag aus der Zeit vor der Auszahlung, und das Geld ist damals wirklich geflossen.", "Zurückgezahlt wird so, wie es im Vertrag steht. Zinsen kommen dazu, du versteuerst sie. Den Plan rechnet „pnpm steuern darlehen“."],
       risiken: [ABSCHLUSS, `Wird die Firma innerhalb von ${w.wert("anfechtungRueckzahlung") === 1 ? "einem Jahr" : `${w.wert("anfechtungRueckzahlung")} Jahren`} nach der Rückzahlung insolvent, kann die Insolvenzverwaltung das Geld zurückholen (§ 135 Abs. 1 Nr. 2 InsO).`],
     },
     {
       art: "darlehen-an-mich", titel: AUSZAHLUNGSGRUPPEN["darlehen-an-mich"],
-      wege: [weg("Darlehen an dich", { firmensteuernCent, privatCent: nachSteuern, davonSchuldenCent: nachSteuern }, SCHON_181(d))],
+      wege: [mitHoldingkosten(weg("Darlehen an dich", { firmensteuernCent, privatCent: nachSteuern, schuldenCent: nachSteuern }, SCHON_181(d)), d)],
       bedingungen: [
         "Das Geld gehört dir nicht. Du zahlst es ganz zurück, aus schon versteuertem Geld.",
         d.zinssatz === 0 ? "Gerechnet ist ohne Zinsen. Den Zins, auf den die Firma verzichtet, kann das Finanzamt als verdeckte Gewinnausschüttung ansetzen (H 8.5 KStH)." : `Dazu kommen nach deiner Annahme ${alsText(zinsen)} Zinsen im ersten Jahr. Du zahlst sie an die Firma, sie versteuert sie. In der Zeile sind sie nicht abgezogen.`,
         "Vor der Auszahlung schriftlich vereinbaren: Betrag, üblicher Zins, Raten, Ende und Sicherheit. Danach genau so zahlen. Den Plan rechnet „pnpm steuern darlehen“.",
+        ...selbstvertrag(d),
       ],
       risiken: [
         "Ist nicht ernsthaft mit der Rückzahlung zu rechnen, ist schon die Auszahlung eine verdeckte Gewinnausschüttung (H 8.5 KStH). Dann versteuerst du den ganzen Betrag und schuldest ihn vielleicht trotzdem.",
+        ...(d.zinssatz === 0 ? [] : ["Auch ein außergewöhnlich niedriger Zins ist eine verdeckte Gewinnausschüttung (H 8.5 KStH). Das Programm prüft deinen Zins nicht."]),
         "An Geschäftsführer darf die Firma kein Geld verleihen, das sie zum Erhalt des Stammkapitals braucht. Sonst ist es sofort zurückzuzahlen, egal was vereinbart ist (§ 43a GmbHG).",
         ABSCHLUSS,
       ],
@@ -341,7 +367,7 @@ export function berechneAuszahlungsvergleich(inhalt: string): Auszahlungsverglei
         ...beschluss,
         "Bei der Holding bleiben ab 10 % Anteil zu Jahresbeginn 95 % der Ausschüttung frei von Körperschaftsteuer, ab 15 % auch von Gewerbesteuer (§ 8b Abs. 1, 4 und 5 KStG, § 9 Nr. 2a GewStG).",
         "„Bleibt in der Holding“ ist noch nicht dein eigenes Geld. Erst die zweite Ausschüttung bringt es zu dir, und sie wird dann noch einmal besteuert.",
-        teileinkuenfte,
+        "Für das Teileinkünfteverfahren bei der zweiten Ausschüttung gelten dieselben Regeln wie bei der Ausschüttung an dich.",
       ],
       risiken: d.holding === null ? [] : ["Die Firma behält auch bei einer Ausschüttung an die Holding erst 25 % und Soli ein. Die Holding bekommt sie mit ihrer Steuererklärung angerechnet und wartet bis dahin auf das Geld.", "Die Holding kostet jedes Jahr Geld, auch ohne Ausschüttung. Wann und zu welchem Steuersatz sie später ausschüttet, weiß heute niemand."],
     },
@@ -356,6 +382,10 @@ export function berechneAuszahlungsvergleich(inhalt: string): Auszahlungsverglei
       `Deine Steuer ist der Unterschied zwischen deiner Steuer mit und ohne diesen Weg, bei ${alsText(p.zuVersteuerndesEinkommen)} anderem zu versteuernden Einkommen${p.zusammenveranlagung ? " von euch beiden" : ""}. Einbehaltene Lohnsteuer und Kapitalertragsteuer sind nur Vorauszahlungen darauf.`,
       `Steuertarif von ${tarifjahr}. Nach dem Gesetz vom Stand 01.01.2027 gilt er auch für ${jahr}. Ein neues Gesetz kann das noch ändern.`,
       `Auch spätere Ausschüttungen sind mit dem Recht von ${jahr} gerechnet.`,
+      ...(d.holding === null || d.holding.laufendeKosten === 0 ? [] : [d.holding.gibtEsSchon
+        ? `Deine Holding gibt es schon. Ihre laufenden Kosten von ${alsText(d.holding.laufendeKosten)} hast du auf jedem Weg, deshalb sind sie überall abgezogen. Kommt bei ihr keine Ausschüttung an, zahlst du sie aus eigenem Geld. Der Verlust der Holding und ein späterer Steuervorteil daraus fehlen hier.`
+        : `Die Holding ist nur geplant. Ihre laufenden Kosten von ${alsText(d.holding.laufendeKosten)} sind nur bei den Wegen über sie abgezogen. Kosten der Gründung fehlen.`]),
+      ...(p.kinder.length === 0 ? [] : [`Für ${p.kinder.length === 1 ? "ein Kind" : `${p.kinder.length} Kinder`} ist auf jedem Weg geprüft, ob Kindergeld oder Freibetrag mehr bringt (§ 31 EStG). Steigt dein Einkommen, kann der Freibetrag mehr bringen. Das senkt die Steuer auf diesem Weg.`]),
       "Das Gehalt läuft zwölf volle Monate in gleicher Höhe.",
       ...(d.gehalt.versicherung ? ["Sozialabgaben mit den Sätzen und Grenzen für 2027 und dem Zusatzbeitrag aus der Datei. Für die Steuer zählen nur diese Beiträge, keine weitere eigene Vorsorge."] : []),
     ],

@@ -24,7 +24,9 @@ export function monatsbeitraege(gehalt: Cent, v: Versicherungsangaben, w: Wissen
 
   const allein = v.sachsen ? w.wert("pflegeSachsenAllein") : 0;
   const pflegeHalb = halb(bisKranken, w.wert("pflegeversicherung") - allein);
-  const pflegeAllein = anteil(bisKranken, hundertstel(allein) + (v.kinderlosZuschlag ? hundertstel(w.wert("pflegeKinderlos")) : 0), 10_000);
+  const abschlaege = Math.min(Math.max(v.kinderUnter25 - 1, 0), w.wert("pflegeAbschlagKinder"));
+  // Zuschlag und Abschlag treffen nur die Person. Ohne Sachsen kann dieser Teil unter null liegen.
+  const pflegeAllein = anteil(bisKranken, hundertstel(allein) + (v.kinderlosZuschlag ? hundertstel(w.wert("pflegeKinderlos")) : 0) - abschlaege * hundertstel(w.wert("pflegeAbschlag")), 10_000);
   const b = {
     kranken: gleich(halb(bisKranken, w.wert("krankenversicherung")) + anteil(bisKranken, v.zusatzbeitrag, 200 * EIN_PROZENT)),
     pflege: { person: pflegeHalb + pflegeAllein, firma: pflegeHalb },

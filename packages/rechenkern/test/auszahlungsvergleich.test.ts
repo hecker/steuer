@@ -10,16 +10,16 @@ const BEISPIEL = JSON.parse(readFileSync(new URL("../../../beispiel/auszahlungsv
 /** Das Beispiel mit einzelnen anderen Angaben. undefined entfernt ein Feld. */
 const datei = (teile: Teile = {}, oben: Felder = {}): string => JSON.stringify({
   ...BEISPIEL, firma: { ...BEISPIEL.firma, ...teile.firma }, person: { ...BEISPIEL.person, ...teile.person }, gehalt: { ...BEISPIEL.gehalt, ...teile.gehalt },
-  holding: teile.holding === null ? null : { ...BEISPIEL.holding, ...teile.holding }, ausschluss: { ...BEISPIEL.ausschluss, ...teile.ausschluss }, ...oben,
+  holding: teile.holding === null ? null : { ...BEISPIEL.holding, gibtEsSchon: teile.firma?.inhaber === "meine-holding", ...teile.holding }, ausschluss: { ...BEISPIEL.ausschluss, ...teile.ausschluss }, ...oben,
 });
 const rechne = (teile: Teile = {}, oben: Felder = {}): Auszahlungsvergleich => berechneAuszahlungsvergleich(datei(teile, oben));
 const wege = (a: Auszahlungsvergleich, art: string): Auszahlungsweg[] => a.gruppen.find((g) => g.art === art)?.wege ?? [];
 const bricht = (inhalt: string, muster: RegExp): void => assert.throws(() => berechneAuszahlungsvergleich(inhalt), (f: Error) => muster.test(f.message) || assert.fail(f.message));
 
-const VERSICHERT = { zusatzbeitrag: "2,9", kinderlosZuschlag: true, sachsen: false, gesetzlichKrankenversichert: true, weitereAnstellung: false };
+const VERSICHERT = { zusatzbeitrag: "2,9", kinderlosZuschlag: true, kinderUnter25: 0, sachsen: false, gesetzlichKrankenversichert: true, weitereAnstellung: false };
 const PFLICHTIG: Teile = { firma: { anteil: "30", gewinn: "300000,00" }, gehalt: { sperrminoritaet: "keine", befreiung181: undefined, versicherung: VERSICHERT }, person: { zuVersteuerndesEinkommen: "0,00" } };
 const w = ladeWissen("auszahlungsvergleich", 2027);
-const angaben = { zusatzbeitrag: 2_900_000, kinderlosZuschlag: true, sachsen: false };
+const angaben = { zusatzbeitrag: 2_900_000, kinderlosZuschlag: true, kinderUnter25: 0, sachsen: false };
 
 test("Auszahlungsvergleich: Gehalt ohne Versicherungspflicht", () => {
   const [g] = wege(rechne(), "gehalt");
@@ -28,7 +28,7 @@ test("Auszahlungsvergleich: Gehalt ohne Versicherungspflicht", () => {
   assert.match(g!.name, /5\.000,00/);
   assert.deepEqual([g!.zahlen!.firmensteuernCent, g!.zahlen!.privateSteuerCent, g!.zahlen!.privatCent, g!.zahlen!.bleibtInFirmaCent], [0, 1_774_900, 4_225_100, 0]);
   // Eine andere Anstellung hat den Pauschbetrag verbraucht: 70.000 liegt in der Zone mit 42 %: 29.400 − 11.135,63 = 18.264,37
-  assert.equal(wege(rechne({ person: { andererLohn: true } }), "gehalt")[0]!.zahlen!.privateSteuerCent, 1_826_400);
+  assert.equal(wege(rechne({ person: { andererLohn: "ich" } }), "gehalt")[0]!.zahlen!.privateSteuerCent, 1_826_400);
 });
 
 test("Auszahlungsvergleich: Ausschüttung mit 25 % und mit Teileinkünfteverfahren", () => {
@@ -81,11 +81,12 @@ test("Auszahlungsvergleich: Darlehen in beide Richtungen", () => {
   // Schuldet die Firma mehr, als nach Steuern da ist, kommt nur das zurück.
   assert.equal(wege(rechne({ person: { darlehenAnFirma: "90000,00" } }), "darlehen-zurueck")[0]!.zahlen!.privatCent, 4_210_500);
   const anMich = a.gruppen.find((g) => g.art === "darlehen-an-mich")!;
-  assert.deepEqual([anMich.wege[0]!.zahlen!.privatCent, anMich.wege[0]!.zahlen!.davonSchuldenCent], [4_210_500, 4_210_500]);
+  assert.deepEqual([anMich.wege[0]!.zahlen!.privatCent, anMich.wege[0]!.zahlen!.schuldenCent], [4_210_500, 4_210_500]);
   // 42.105 × 5 % = 2.105,25
   assert.match(anMich.bedingungen.join(" "), /2\.105,25/);
   assert.match(anMich.risiken.join(" "), /verdeckte Gewinnausschüttung.*§ 43a GmbHG/);
   assert.match(rechne({}, { zinssatz: "0" }).gruppen.find((g) => g.art === "darlehen-an-mich")!.bedingungen.join(" "), /ohne Zinsen.*verdeckte/);
+  assert.match(rechne({}, { zinssatz: "0,1" }).gruppen.find((g) => g.art === "darlehen-an-mich")!.risiken.join(" "), /außergewöhnlich niedriger Zins/);
 });
 
 test("Auszahlungsvergleich: über die Holding", () => {
@@ -148,6 +149,11 @@ test("Auszahlungsvergleich: Gehalt mit Versicherungspflicht und Rest als Aussch�
   );
 });
 
+test("Auszahlungsvergleich: Umlagen stehen beim Gehalt mit Versicherungspflicht", () => {
+  assert.match(rechne(PFLICHTIG).gruppen[0]!.risiken.join(" "), /Umlagen.*Berufsgenossenschaft.*fehlen hier/);
+  assert.doesNotMatch(rechne().gruppen[0]!.risiken.join(" "), /Umlagen/);
+});
+
 test("Auszahlungsvergleich: höchstes Gehalt, das mit dem Anteil der Firma in den Betrag passt", () => {
   const gehalt = (betrag: string) => wege(rechne(PFLICHTIG, { betrag, mischungen: [] }), "gehalt")[0]!;
   // 12 × (4.000 + 846) = 58.152
@@ -205,19 +211,87 @@ test("Auszahlungsvergleich: auf jedem Weg ergeben alle Teile den Betrag", () => 
     [{}, {}], [PFLICHTIG, {}], [PFLICHTIG, { betrag: "187654,32", mischungen: [{ monatsgehalt: "2000,01" }, { monatsgehalt: "9123,45" }] }],
     [{ firma: { rechtsform: "ug", stammkapital: "1000,00", ausschuettbarerGewinn: "7777,77" }, holding: { rechtsform: "ug", stammkapital: "500,00" } }, { betrag: "98765,43" }],
     [{ firma: { inhaber: "meine-holding", anteil: "12", gewinn: "5000000,00" }, gehalt: { befreiung181: undefined, status: "festgestellt-frei" } }, { betrag: "123456,78" }],
+    [{ firma: { inhaber: "meine-holding" }, gehalt: { befreiung181: undefined, status: "festgestellt-frei" } }, { betrag: "2100,00", mischungen: [{ monatsgehalt: "50,00" }] }],
+    [{ holding: { gibtEsSchon: true }, person: { kinder: [{ freibetraege: "halb" }, { freibetraege: "voll" }] } }, {}],
     [{ person: { zusammenveranlagung: true, zuVersteuerndesEinkommen: "180000,00", freierPauschbetrag: "2000,00" } }, { betrag: "139999,99" }],
   ];
   for (const [teile, oben] of faelle) {
     const a = rechne(teile, oben);
     for (const { zahlen: z, rechenweg, name } of a.gruppen.flatMap((g) => g.wege)) {
       if (!z) continue;
-      const { davonSchuldenCent, ...rest } = z;
+      const { schuldenCent, ...rest } = z;
       assert.equal(Object.values(rest).reduce((x, y) => x + y, 0), a.betragCent, name);
-      assert.ok(Object.values(z).every((x) => Number.isSafeInteger(x) && x >= 0), name);
-      assert.ok(davonSchuldenCent <= z.privatCent);
+      assert.ok(Object.values(z).every((x) => Number.isSafeInteger(x)), name);
+      assert.ok(Object.values({ ...z, privatCent: 0 }).every((x) => x >= 0), name);
+      assert.ok(schuldenCent <= a.betragCent);
       assert.equal(a.betragCent + rechenweg.slice(0, -1).reduce((x, y) => x + y.cent, 0), rechenweg.at(-1)!.cent, name);
     }
   }
+});
+
+test("Auszahlungsvergleich: Kosten einer vorhandenen Holding auf jedem Weg, einer geplanten nur über sie", () => {
+  const privat = (a: Auszahlungsvergleich) => a.gruppen.flatMap((g) => g.wege).map((x) => x.zahlen?.privatCent ?? null);
+  const geplant = rechne();
+  const vorhanden = rechne({ holding: { gibtEsSchon: true } });
+  // Wege an dich: je 2.000 weniger. Wege über die Holding haben die Kosten in beiden Fällen schon, auch in der Steuer der Holding.
+  const ueberHolding = geplant.gruppen.flatMap((g) => g.wege.map(() => g.art === "holding"));
+  assert.deepEqual(privat(vorhanden), privat(geplant).map((x, i) => (x === null || ueberHolding[i] ? x : x - 200_000)));
+  assert.match(vorhanden.annahmen.join(" "), /2\.000,00 € hast du auf jedem Weg, deshalb sind sie überall abgezogen/);
+  assert.match(geplant.annahmen.join(" "), /nur geplant.*2\.000,00 € sind nur bei den Wegen über sie abgezogen/);
+  assert.doesNotMatch(rechne({ holding: null }).annahmen.join(" "), /Holding/);
+  // Anteile in der Holding: Gehalt 42.251 − 2.000. Die Mischung geht über die Holding und zieht die Kosten nur einmal ab.
+  const a = rechne({ firma: { inhaber: "meine-holding" }, gehalt: { befreiung181: undefined, status: "festgestellt-frei" } });
+  assert.deepEqual([wege(a, "gehalt")[0]!.zahlen!.privatCent, wege(a, "gehalt")[0]!.zahlen!.holdingCent], [4_025_100, 200_000]);
+  // 21.052,50 × 5 % = 1.052,63 − 2.000 ist unter null: keine Steuer der Holding
+  assert.equal(wege(a, "mischung")[0]!.zahlen!.holdingCent, 200_000);
+  // Höhere Kosten als Geld auf dem Weg: 42.105 − 50.000
+  assert.equal(wege(rechne({ holding: { gibtEsSchon: true, laufendeKosten: "50000,00" } }), "darlehen-an-mich")[0]!.zahlen!.privatCent, -789_500);
+  bricht(datei({ firma: { inhaber: "meine-holding" }, gehalt: { befreiung181: undefined }, holding: { gibtEsSchon: false } }), /„gibtEsSchon“ true/);
+  bricht(datei({ holding: { gibtEsSchon: undefined } }), /„gibtEsSchon“ fehlt/);
+});
+
+test("Auszahlungsvergleich: der Pauschbetrag hängt am eigenen Lohn, nicht an dem des Ehepartners", () => {
+  const steuer = (andererLohn: string) => wege(rechne({ person: { zusammenveranlagung: true, zuVersteuerndesEinkommen: "50000,00", andererLohn } }), "gehalt")[0]!.zahlen!.privateSteuerCent;
+  // Auf 50.000: 2 × 2.850 = 5.700. Mit Pauschbetrag 108.770: 2 × 12.121 = 24.242. Ohne 110.000: 2 × 12.347 = 24.694, also 452 mehr.
+  assert.deepEqual([steuer("nein"), steuer("ehepartner"), steuer("ich"), steuer("beide")], [1_854_200, 1_854_200, 1_899_400, 1_899_400]);
+  for (const alt of [true, false, undefined]) bricht(datei({ person: { zusammenveranlagung: true, andererLohn: alt } }), /Wer bekommt schon anderen Lohn.*"ehepartner" oder "beide"/);
+  for (const partner of ["ehepartner", "beide"]) bricht(datei({ person: { andererLohn: partner } }), /zählt nur bei „zusammenveranlagung“ true/);
+});
+
+test("Auszahlungsvergleich: Vertrag mit sich selbst auch unter 100 % und mit Holding", () => {
+  const bedingungen = (teile: Teile, art: string) => rechne(teile).gruppen.find((g) => g.art === art)!.bedingungen.join(" ");
+  const sechzig: Teile = { firma: { anteil: "60" }, gehalt: { befreiung181: undefined } };
+  const holding: Teile = { firma: { inhaber: "meine-holding" }, gehalt: { befreiung181: undefined, status: "festgestellt-frei" } };
+  for (const art of ["gehalt", "darlehen-an-mich"]) {
+    assert.match(bedingungen(sechzig, art), /Satzung sie davon befreit.*§ 181 BGB/, art);
+    assert.doesNotMatch(bedingungen(sechzig, art), /Für deine Holding/);
+    assert.match(bedingungen(holding, art), /§ 181 BGB.*Für deine Holding unterschreibst du auch selbst/, art);
+  }
+});
+
+test("Auszahlungsvergleich: Kinder, Freibetrag oder Kindergeld auf jedem Weg neu geprüft", () => {
+  const steuer = (person: Felder) => wege(rechne({ person }), "gehalt")[0]!.zahlen!.privateSteuerCent;
+  const voll = { freibetraege: "voll" };
+  // Je Kind 9.756 Freibetrag oder 3.108 Kindergeld. Auf 50.000 spart der Freibetrag 5.700 − 3.202 = 2.498: Kindergeld.
+  // Auf 108.770: 24.242 − 20.750 = 3.492, dann 20.750 − 17.424 = 3.326: beide Male Freibetrag. 17.424 + 2 × 3.108 = 23.640, minus 5.700.
+  assert.equal(steuer({ zusammenveranlagung: true, zuVersteuerndesEinkommen: "50000,00", kinder: [voll, voll] }), 1_794_000);
+  // Halb: 4.878 oder 1.554. Auf 80.000: 75.122 → 20.415, Soli 65 × 11,9 % = 7,73. Auf 138.770: 133.892 → 45.099, Soli 2.480,44. Kindergeld hebt sich auf.
+  assert.equal(steuer({ zuVersteuerndesEinkommen: "80000,00", kinder: [{ freibetraege: "halb" }] }), 2_468_400 + 247_271);
+  // Teileinkünfte: 80.000 + 25.263 = 105.263, mit Freibetrag 100.385 → 42.161,7 − 11.135,63 = 31.026. Soli 31.026 × 5,5 % = 1.706,43, höchstens 10.676 × 11,9 % = 1.270,44
+  const teil = wege(rechne({ person: { zuVersteuerndesEinkommen: "80000,00", kinder: [{ freibetraege: "halb" }] } }), "ausschuettung")[2]!;
+  assert.equal(teil.zahlen!.privateSteuerCent, 3_102_600 + 127_044 - 2_041_500 - 773);
+  bricht(datei({ person: { kinder: undefined } }), /„kinder“ fehlt/);
+});
+
+test("Sozialabgaben: Abschlag für das zweite bis fünfte Kind, nur für die Person", () => {
+  const pflege = (kinderUnter25: number, sachsen = false) => monatsbeitraege(400_000, { ...angaben, kinderlosZuschlag: false, kinderUnter25, sachsen }, w).pflege;
+  // 4.000 × 1,8 % = 72. Je Kind ab dem zweiten 0,25 % = 10 weniger, höchstens 40
+  assert.deepEqual([1, 2, 3, 5, 6].map((n) => pflege(n).person), [7_200, 6_200, 5_200, 3_200, 3_200]);
+  assert.equal(pflege(5).firma, 7_200);
+  // Sachsen: 52 + (1 − 0,25) % = 30
+  assert.deepEqual(pflege(2, true), { person: 8_200, firma: 5_200 });
+  bricht(datei({ ...PFLICHTIG, gehalt: { ...PFLICHTIG.gehalt, versicherung: { ...VERSICHERT, kinderUnter25: 1 } } }), /passen nicht zusammen/);
+  bricht(datei({ ...PFLICHTIG, person: { kinder: [{ freibetraege: "halb" }] } }), /Mit Kindergeld für ein eigenes Kind/);
 });
 
 test("Auszahlungsvergleich: feste Reihenfolge und keine Empfehlung", () => {

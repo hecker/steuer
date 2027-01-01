@@ -9,7 +9,7 @@ export const AUSZAHLUNGSVERGLEICH_FORMAT = "steuern-auszahlungsvergleich/1";
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const AUSZAHLUNG_AUSSCHLUESSE = {
   kirchensteuer: "Du oder dein Ehepartner zahlen Kirchensteuer.",
-  kinder: "Du oder dein Ehepartner bekommen Kindergeld oder haben Anspruch auf Kinderfreibeträge. Dann ändern sich Steuer und Pflegebeitrag.",
+  kindSonderfall: "Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.",
   andereKapitalertraege: "Es gibt noch andere Zinsen, Dividenden oder Gewinne aus Geldanlagen, die über dem Sparer-Pauschbetrag liegen. Ein Antrag auf den persönlichen Steuersatz gilt für alle zusammen.",
   lohnersatz: "Es gibt Elterngeld, Arbeitslosengeld, Krankengeld oder ähnliches, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.",
   verluste: "Du, die Firma oder die Holding haben Verluste aus früheren Jahren.",
@@ -27,6 +27,7 @@ export const AUSZAHLUNG_AUSSCHLUESSE = {
 export type AuszahlungAusschluss = keyof typeof AUSZAHLUNG_AUSSCHLUESSE;
 
 export const AUSZAHLUNG_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Geld, das schon versteuert in der Firma oder in der Holding liegt, also Gewinn aus früheren Jahren",
   "Welcher Weg der richtige ist. Das Programm zeigt Zahlen, Bedingungen und Risiken und empfiehlt nichts",
   "Ob ein Gehalt oder ein Zins angemessen ist. Das entscheidet das Finanzamt im Einzelfall",
   "Gehalt mit Sozialversicherung bis 2.000,00 € im Monat, also Minijob und Übergangsbereich",
@@ -39,6 +40,8 @@ export const AUSZAHLUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Zahlungen in anderen Jahren als 2027. Spätere Ausschüttungen sind mit dem Recht von 2027 gerechnet",
 ];
 
+/** Wer schon anderen Lohn bekommt. Der Arbeitnehmer-Pauschbetrag gilt je Person (§ 9a EStG). */
+export const ANDERER_LOHN = ["nein", "ich", "ehepartner", "beide"] as const;
 export const ANTEILSINHABER = ["ich", "meine-holding"] as const;
 /** nach-anteil: nach der Regel aus Anteil und Stimmen. Sonst nach dem Bescheid der Deutschen Rentenversicherung Bund. */
 export const VERSICHERUNGSSTATUS = ["nach-anteil", "festgestellt-pflichtig", "festgestellt-frei"] as const;
@@ -47,6 +50,8 @@ export interface Versicherungsangaben {
   zusatzbeitrag: Prozent;
   kinderlosZuschlag: boolean;
   sachsen: boolean;
+  /** eigene Kinder unter 25 Jahren, auch ohne Kindergeld */
+  kinderUnter25: number;
 }
 
 export interface Auszahlungsvergleichsdatei {
@@ -69,9 +74,12 @@ export interface Auszahlungsvergleichsdatei {
   };
   person: {
     zusammenveranlagung: boolean;
+    /** ohne Abzug der Freibeträge für Kinder */
     zuVersteuerndesEinkommen: Cent;
+    /** Ganzes Jahr Kindergeld, das älteste zuerst. voll: Kind beider zusammen veranlagter Eltern, oder der andere Elternteil ist tot oder lebt im Ausland */
+    kinder: { freibetraege: "voll" | "halb" }[];
     freierPauschbetrag: Cent;
-    andererLohn: boolean;
+    andererLohn: (typeof ANDERER_LOHN)[number];
     taetigMitEinfluss: boolean;
     /** Was die Anteile gekostet haben, mit allen Einlagen */
     anschaffungskosten: Cent;
@@ -88,7 +96,7 @@ export interface Auszahlungsvergleichsdatei {
   };
   /** Zins im Jahr für ein Darlehen der Firma an die Person */
   zinssatz: Prozent;
-  holding: { rechtsform: (typeof HOLDING_RECHTSFORMEN)[number]; stammkapital: Cent; hebesatz: number; laufendeKosten: Cent } | null;
+  holding: { rechtsform: (typeof HOLDING_RECHTSFORMEN)[number]; stammkapital: Cent; hebesatz: number; laufendeKosten: Cent; gibtEsSchon: boolean } | null;
   /** Monatsgehälter, bei denen der Rest ausgeschüttet wird */
   mischungen: Cent[];
 }

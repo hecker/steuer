@@ -29,9 +29,10 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"60000,00"`, `"2,9"`. 
 | `firma.einlagekonto` | steuerliches Einlagekonto der ganzen Firma am Ende des Vorjahres, aus dem Bescheid |
 | `firma.ausschuettbarerGewinn` | ausschüttbarer Gewinn im Sinn von § 27 Abs. 1 Satz 5 KStG am Ende des Vorjahres, aus der Steuererklärung der Firma. Unter null: `"0,00"` |
 | `person.zusammenveranlagung` | gemeinsame Steuererklärung mit dem Ehepartner |
-| `person.zuVersteuerndesEinkommen` | zu versteuerndes Einkommen ohne alles, was hier verglichen wird, bei Paaren zusammen |
+| `person.zuVersteuerndesEinkommen` | zu versteuerndes Einkommen ohne alles, was hier verglichen wird, bei Paaren zusammen. Freibeträge für Kinder noch nicht abziehen, auch wenn der Steuerbescheid sie abzieht. |
 | `person.freierPauschbetrag` | Teil des Sparer-Pauschbetrags, den nichts anderes verbraucht |
-| `person.andererLohn` | Gibt es schon anderen Lohn? Dann ist der Arbeitnehmer-Pauschbetrag verbraucht. |
+| `person.kinder` | je Kind mit Kindergeld für das ganze Jahr ein Eintrag `{ "freibetraege": "voll" }` oder `"halb"`, das älteste zuerst, sonst `[]`. `"voll"`: Kind von euch beiden bei gemeinsamer Steuererklärung, oder der andere Elternteil ist gestorben. Sonst `"halb"`. |
+| `person.andererLohn` | Wer bekommt schon anderen Lohn? `"nein"`, `"ich"`, bei gemeinsamer Steuererklärung auch `"ehepartner"` oder `"beide"`. Der Arbeitnehmer-Pauschbetrag gilt je Person: Nur dein eigener anderer Lohn verbraucht deinen. |
 | `person.taetigMitEinfluss` | Du arbeitest für die Firma und hast dort maßgeblichen Einfluss. |
 | `person.anschaffungskosten` | was deine Anteile gekostet haben, mit allen Einlagen |
 | `person.darlehenAnFirma` | was die Firma dir aus einem Darlehen noch schuldet |
@@ -41,13 +42,13 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"60000,00"`, `"2,9"`. 
 | `gehalt.befreiung181` | nur bei 100 % in eigener Hand: Steht die Befreiung von § 181 BGB in Satzung und Handelsregister? |
 | `gehalt.versicherung` | `null` ohne Versicherungspflicht, sonst die Felder unten |
 | `zinssatz` | Annahme: Zins im Jahr für ein Darlehen der Firma an dich |
-| `holding` | `null`, oder `rechtsform`, `stammkapital`, `hebesatz` und `laufendeKosten` je Jahr. Sie gehört dir allein. |
+| `holding` | `null`, oder `rechtsform`, `stammkapital`, `hebesatz`, `laufendeKosten` je Jahr und `gibtEsSchon`. Sie gehört dir allein. |
 | `mischungen` | Liste mit `monatsgehalt`. Der Rest wird ausgeschüttet. Ohne Mischung `[]` |
 | `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
 
-Bei Versicherungspflicht braucht `gehalt.versicherung`: `zusatzbeitrag` deiner Krankenkasse in Prozent, `kinderlosZuschlag` (keine Kinder und mindestens 23 Jahre alt), `sachsen` (Arbeitsort), `gesetzlichKrankenversichert` und `weitereAnstellung`.
+Bei Versicherungspflicht braucht `gehalt.versicherung`: `zusatzbeitrag` deiner Krankenkasse in Prozent, `kinderlosZuschlag` (keine Kinder und mindestens 23 Jahre alt), `kinderUnter25` (Zahl deiner Kinder unter 25, auch ohne Kindergeld), `sachsen` (Arbeitsort), `gesetzlichKrankenversichert` und `weitereAnstellung`.
 
-Die Fragen unter `ausschluss`: `kirchensteuer`, `kinder`, `andereKapitalertraege`, `lohnersatz`, `verluste`, `ausland`, `zahlungsprobleme`, `stammkapitalFehlt`, `nichtNachAnteilen`, `besondereStimmrechte`, `mehrAlsFestesGehalt`, `studiumOderRente`, `betrieb`, `andererGewinn`, `holdingMitAnderem`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
+Die Fragen unter `ausschluss`: `kirchensteuer`, `kindSonderfall`, `andereKapitalertraege`, `lohnersatz`, `verluste`, `ausland`, `zahlungsprobleme`, `stammkapitalFehlt`, `nichtNachAnteilen`, `besondereStimmrechte`, `mehrAlsFestesGehalt`, `studiumOderRente`, `betrieb`, `andererGewinn`, `holdingMitAnderem`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
 
 ## So rechnet das Programm
 
@@ -65,6 +66,10 @@ In jeder Zeile ergeben Steuern, Sozialabgaben, Kosten der Holding, was in Firma 
 
 **Deine Steuer** ist der Unterschied zwischen deiner Einkommensteuer mit und ohne diesen Weg. Lohnsteuer und Kapitalertragsteuer, die die Firma einbehält, sind Vorauszahlungen darauf.
 
+**Kinder:** Auf jedem Weg prüft das Programm neu, ob Kindergeld oder Freibetrag mehr bringt, für jedes Kind einzeln ([§ 31 EStG](https://www.gesetze-im-internet.de/estg/__31.html)). Für den Soli zählen die Freibeträge immer. Ab dem zweiten Kind unter 25 sinkt dein Beitrag zur Pflegeversicherung.
+
+**Kosten der Holding:** Gibt es die Holding schon, hast du ihre laufenden Kosten auf jedem Weg. Dann sind sie überall abgezogen. Kommt bei ihr nichts an, zahlst du sie aus eigenem Geld. Ist sie nur geplant, stehen die Kosten allein bei den Wegen über sie, und die Gründung fehlt.
+
 **Steuern der Firma** sind der Unterschied für den letzten Teil ihres Gewinns. Körperschaftsteuer und Messbetrag werden auf volle Euro abgerundet, der Gewerbeertrag auf volle 100 €.
 
 **Sozialabgaben** rechnet das Programm je Monat mit den Sätzen und Grenzen für 2027: Kranken- und Pflegeversicherung bis 6.375 €, Renten- und Arbeitslosenversicherung bis 8.850 €. Jeder Anteil wird für sich gerundet ([§ 2 BVV](https://www.gesetze-im-internet.de/beitrvv/__2.html)). Das ist eine Vorschau und keine Lohnabrechnung.
@@ -73,4 +78,4 @@ In jeder Zeile ergeben Steuern, Sozialabgaben, Kosten der Holding, was in Firma 
 
 ## Nicht gerechnet
 
-Eigene Kosten für Kranken- und Altersvorsorge ohne Versicherungspflicht, der Wert späterer Renten, Umlagen und Berufsgenossenschaft, Kirchensteuer, Kinder und alles, was `pnpm steuern umfang` nennt. Ob Gehalt oder Zins angemessen sind, entscheidet das Finanzamt.
+Eigene Kosten für Kranken- und Altersvorsorge ohne Versicherungspflicht, der Wert späterer Renten, Umlagen und Berufsgenossenschaft, Kirchensteuer, Geld, das schon versteuert in Firma oder Holding liegt, und alles, was `pnpm steuern umfang` nennt. Ob Gehalt oder Zins angemessen sind, entscheidet das Finanzamt.

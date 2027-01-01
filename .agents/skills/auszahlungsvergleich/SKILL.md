@@ -1,6 +1,6 @@
 ---
 name: auszahlungsvergleich
-description: Wege vergleichen, wie Geld aus der eigenen GmbH oder UG privat ankommt, für 2027. Gehalt als Geschäftsführer, Ausschüttung mit 25 % oder Teileinkünfteverfahren, Rückzahlung von Einlagen oder Darlehen, Darlehen der Firma, Weg über die Holding und Mischungen, mit demselben Betrag, Bedingungen und Risiken. Verwenden bei „Geld aus der GmbH holen“, „Gehalt oder Ausschüttung“, „Gewinn privat nutzen“, „Geld aus der Firma entnehmen“, „Geld aus der Holding privat“, „Verrechnungskonto“.
+description: Wege vergleichen, wie Geld aus der eigenen GmbH oder UG privat ankommt, für 2027. Gehalt als Geschäftsführer, Ausschüttung mit 25 % oder Teileinkünfteverfahren, Rückzahlung von Einlagen oder Darlehen, Darlehen der Firma, Weg über die Holding und Mischungen, mit demselben Betrag, Bedingungen und Risiken. Verwenden bei „Geld aus der GmbH holen“, „Gehalt oder Ausschüttung“, „Gewinn privat nutzen“, „Geld aus der Firma entnehmen“, „Verrechnungskonto“.
 ---
 
 # Geld aus der Firma privat nutzen
@@ -25,6 +25,7 @@ Will jemand nur ausprobieren, nimm `beispiel/auszahlungsvergleich-2027.json` und
 ## 1. Passt der Vergleich?
 
 - **Einzelunternehmen, freier Beruf oder GbR:** Dort gibt es diese Wege nicht. Geld für sich ist eine Privatentnahme.
+- **Liegt das Geld schon versteuert in der Firma oder in der Holding?** Das rechnet dieser Vergleich nicht, er beginnt mit Gewinn vor Steuern. Für eine Ausschüttung davon: `.agents/skills/gewinnausschuettung/SKILL.md`.
 - **Ist schon Geld ohne Vertrag oder Beschluss geflossen?** Dann vergleich nicht, sondern rate zu fachlicher Hilfe. Nachträglich lässt sich das nicht umbenennen.
 - Geh alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/auszahlungsvergleich/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
 
@@ -35,7 +36,10 @@ Lies `docs/auszahlungsvergleichsdatei.md`. Frag:
 - Um welchen Teil vom Gewinn geht es, vor Steuern? Mit welchem Gewinn rechnet die Firma im ganzen Jahr?
 - Wer hält die Anteile, die Person selbst oder ihre Holding? Wie viel Prozent?
 - Kann sie laut Gesellschaftsvertrag alle Beschlüsse verhindern? Gibt es einen Bescheid der Rentenversicherung?
-- Wie hoch ist das andere zu versteuernde Einkommen? Hilfe gibt der letzte Steuerbescheid. Bei Paaren zählt beides zusammen.
+- Wie hoch ist das andere zu versteuernde Einkommen? Hilfe gibt der letzte Steuerbescheid. Bei Paaren zählt beides zusammen. Hat der Bescheid Freibeträge für Kinder abgezogen, nimm das Einkommen davor.
+- Bekommt sie selbst schon anderen Lohn? Bei Paaren für jede Person einzeln fragen: Der Lohn des Ehepartners verbraucht ihren Pauschbetrag nicht.
+- Für welche Kinder gibt es das ganze Jahr Kindergeld? Sind es Kinder beider Ehepartner? Bei Versicherungspflicht auch: Wie viele Kinder sind unter 25?
+- Gibt es schon eine Holding, oder ist sie nur geplant? Was kostet sie im Jahr?
 - Hat sie der Firma Geld geliehen oder über das Stammkapital hinaus eingelegt? Lass dir den letzten Bescheid über das steuerliche Einlagekonto zeigen.
 - Welchen Zins und welche Monatsgehälter will sie sehen? Schlag keine Werte als üblich vor.
 

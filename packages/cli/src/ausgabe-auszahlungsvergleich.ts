@@ -9,8 +9,21 @@ const SPALTEN: [string, (z: Auszahlungszahlen) => number][] = [
   ["Bleibt in Firma", (z) => z.bleibtInFirmaCent],
   ["Bleibt in Holding", (z) => z.bleibtInHoldingCent],
   ["Privat auf dem Konto", (z) => z.privatCent],
-  ["davon Schulden", (z) => z.davonSchuldenCent],
+  ["Schulden danach", (z) => z.schuldenCent],
 ];
+
+/** Ein Grund, der für alle Wege der Gruppe gilt, steht nur einmal da. */
+function gruende(wege: readonly { nr: string; name: string; gehtNicht: string | null }[]): string[] {
+  const erster = wege[0]?.gehtNicht ?? null;
+  const alle = wege.length > 1 && erster !== null && wege.every((w) => w.gehtNicht?.startsWith(erster)) ? erster : null;
+  return [
+    ...(alle === null ? [] : [`  * ${alle}`]),
+    ...wege.map((w) => {
+      const rest = alle === null ? w.gehtNicht : (w.gehtNicht ?? "").slice(alle.length).trim();
+      return `  ${w.nr}: ${w.name}${rest ? `. * ${rest}` : ""}`;
+    }),
+  ];
+}
 
 export function auszahlungsvergleichText(a: Auszahlungsvergleich): string {
   const gruppen = a.gruppen.map((g, i) => ({ ...g, wege: g.wege.map((w, j) => ({ ...w, nr: `${i + 1}${g.wege.length > 1 ? String.fromCharCode(97 + j) : ""}` })) }));
@@ -23,7 +36,7 @@ export function auszahlungsvergleichText(a: Auszahlungsvergleich): string {
     ...(wege.some((w) => w.gehtNicht !== null) ? ["", "* Geht so nicht oder ist nicht gerechnet. Der Grund steht unten beim Weg."] : []),
     ...gruppen.flatMap((g, i) => [
       "", `${i + 1}. ${g.titel}`,
-      ...g.wege.map((w) => `  ${w.nr}: ${w.name}${w.gehtNicht === null ? "" : `. * ${w.gehtNicht}`}`),
+      ...gruende(g.wege),
       ...liste("Bedingungen:", g.bedingungen), ...liste("Risiken und Folgen:", g.risiken),
     ]),
     ...liste("Annahmen:", a.annahmen),

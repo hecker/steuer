@@ -652,6 +652,7 @@
 
 **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen**
 
+- Geld, das schon versteuert in der Firma oder in der Holding liegt, also Gewinn aus früheren Jahren
 - Welcher Weg der richtige ist. Das Programm zeigt Zahlen, Bedingungen und Risiken und empfiehlt nichts
 - Ob ein Gehalt oder ein Zins angemessen ist. Das entscheidet das Finanzamt im Einzelfall
 - Gehalt mit Sozialversicherung bis 2.000,00 € im Monat, also Minijob und Übergangsbereich
@@ -666,7 +667,7 @@
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
 - Du oder dein Ehepartner zahlen Kirchensteuer.
-- Du oder dein Ehepartner bekommen Kindergeld oder haben Anspruch auf Kinderfreibeträge. Dann ändern sich Steuer und Pflegebeitrag.
+- Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.
 - Es gibt noch andere Zinsen, Dividenden oder Gewinne aus Geldanlagen, die über dem Sparer-Pauschbetrag liegen. Ein Antrag auf den persönlichen Steuersatz gilt für alle zusammen.
 - Es gibt Elterngeld, Arbeitslosengeld, Krankengeld oder ähnliches, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.
 - Du, die Firma oder die Holding haben Verluste aus früheren Jahren.

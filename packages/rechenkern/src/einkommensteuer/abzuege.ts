@@ -45,14 +45,26 @@ export function vorsorge(a: Vorsorgeangaben, w: Wissen): EstVorsorge {
 }
 
 /** Eltern ohne gemeinsame Erklärung bekommen Höchst- und Pauschbeträge je zur Hälfte. */
-const teil = (k: EstKind, cent: Cent): Cent => (k.freibetraege === "voll" ? cent : cent / 2);
+const teil = (k: Pick<EstKind, "freibetraege">, cent: Cent): Cent => (k.freibetraege === "voll" ? cent : cent / 2);
 
 export const betreuung = (k: EstKind, w: Wissen): Cent => Math.min(auf(prozent(k.betreuungskosten, w.wert("betreuungAnteil"))), teil(k, w.wert("betreuungHoechstens")));
 export const schulgeld = (k: EstKind, w: Wissen): Cent => Math.min(auf(prozent(k.schulgeld, w.wert("schulgeldAnteil"))), teil(k, w.wert("schulgeldHoechstens")));
 export const ausbildungsfreibetrag = (k: EstKind, w: Wissen): Cent => auf(teil(k, w.wert("ausbildungsfreibetrag") / 12 * k.monateAuswaerts));
 /** Freibeträge nach § 32 Abs. 6 EStG. „voll“ ist das Doppelte der Beträge je Elternteil. */
-export const kinderfreibetrag = (k: EstKind, w: Wissen): Cent => (w.wert("kinderfreibetrag") + w.wert("betreuungsfreibetrag")) * (k.freibetraege === "voll" ? 2 : 1) / 12 * k.monate;
-export const kindergeld = (k: EstKind, w: Wissen): Cent => teil(k, w.wert("kindergeldMonat") * k.monate);
+export const kinderfreibetrag = (k: Pick<EstKind, "freibetraege" | "monate">, w: Wissen): Cent => (w.wert("kinderfreibetrag") + w.wert("betreuungsfreibetrag")) * (k.freibetraege === "voll" ? 2 : 1) / 12 * k.monate;
+export const kindergeld = (k: Pick<EstKind, "freibetraege" | "monate">, w: Wissen): Cent => teil(k, w.wert("kindergeldMonat") * k.monate);
+
+/** Freibetrag oder Kindergeld, für jedes Kind einzeln, das älteste zuerst (§ 31 EStG). `rest` ist das Einkommen nach den Freibeträgen, die mehr bringen. */
+export function familienausgleich<K extends { freibetragCent: Cent; kindergeldCent: Cent }>(kinder: readonly K[], einkommen: Cent, steuer: (einkommen: Cent) => Cent): { rest: Cent; kinder: (K & { ersparnisCent: Cent; freibetragBesser: boolean })[] } {
+  let rest = einkommen;
+  const werte = kinder.map((k) => {
+    const ersparnisCent = steuer(rest) - steuer(rest - k.freibetragCent);
+    const freibetragBesser = ersparnisCent > k.kindergeldCent;
+    if (freibetragBesser) rest -= k.freibetragCent;
+    return { ...k, ersparnisCent, freibetragBesser };
+  });
+  return { rest, kinder: werte };
+}
 
 /** § 24b EStG. Der Monat mit den meisten Kindern zählt als erstes Kind. */
 export function entlastungsbetrag(kinder: readonly EstKind[], w: Wissen): Cent {

@@ -23,12 +23,13 @@ export function teileinkuenfteMoeglich(anteilCent: Cent, stammkapital: Cent, tae
   return anteilCent * 100 >= stammkapital * w.wert(taetig ? "teileinkuenfteMitTaetigkeit" : "teileinkuenfteBeteiligung");
 }
 
-export function vergleichePrivat(p: Privatangaben, kapitalertrag: Cent, einbehalten: Cent, teileinkuenfte: boolean, jahr: number): Privatweg[] {
+/** `steuer`: Einkommensteuer und Soli auf ein Einkommen, wenn der Tarif allein nicht reicht, z. B. mit Kindern */
+export function vergleichePrivat(p: Privatangaben, kapitalertrag: Cent, einbehalten: Cent, teileinkuenfte: boolean, jahr: number, steuer?: (einkommen: Cent) => Cent): Privatweg[] {
   const w = ladeWissen("ausschuettung", jahr);
-  const tarif = (einkommen: Cent): Cent => {
+  const tarif = steuer ?? ((einkommen: Cent): Cent => {
     const est = tariflicheEinkommensteuer(Math.max(einkommen, 0), jahr, p.zusammenveranlagung);
     return est + solidaritaetszuschlag(est, jahr, p.zusammenveranlagung);
-  };
+  });
   const ohne = tarif(p.zuVersteuerndesEinkommen);
   const weg = (name: Privatweg["weg"], zaehltCent: Cent, steuerCent: Cent, gehtNicht: string | null = null): Privatweg => ({ weg: name, zaehltCent, steuerCent, erstattungCent: einbehalten - steuerCent, gehtNicht });
 

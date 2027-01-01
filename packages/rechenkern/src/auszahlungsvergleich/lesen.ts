@@ -7,7 +7,7 @@ import { EIN_PROZENT, HOLDING_RECHTSFORMEN } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import { SPERRMINORITAETEN } from "../lohn/format.ts";
 import { sozialversicherungNachAnteil } from "../lohn/vorbereitung.ts";
-import { ANTEILSINHABER, AUSZAHLUNGSVERGLEICH_FORMAT, AUSZAHLUNG_AUSSCHLUESSE, type AuszahlungAusschluss, type Auszahlungsvergleichsdatei, VERSICHERUNGSSTATUS, type Versicherungsangaben } from "./format.ts";
+import { ANDERER_LOHN, ANTEILSINHABER, AUSZAHLUNGSVERGLEICH_FORMAT, AUSZAHLUNG_AUSSCHLUESSE, type AuszahlungAusschluss, type Auszahlungsvergleichsdatei, VERSICHERUNGSSTATUS, type Versicherungsangaben } from "./format.ts";
 
 const HOECHSTENS = 1_000_000_000;
 
@@ -22,7 +22,8 @@ function leseVersicherung(l: HoldingLeser): Versicherungsangaben | null {
   if (!l.hat("versicherung")) l.melde("„versicherung“ fehlt. Besteht keine Versicherungspflicht, null eintragen.");
   if ((l.roh("versicherung") ?? null) === null) return null;
   const v = l.abschnitt("versicherung");
-  const angaben = { zusatzbeitrag: v.prozent("zusatzbeitrag", 10), kinderlosZuschlag: v.antwort("kinderlosZuschlag"), sachsen: v.antwort("sachsen") };
+  const angaben = { zusatzbeitrag: v.prozent("zusatzbeitrag", 10), kinderlosZuschlag: v.antwort("kinderlosZuschlag"), sachsen: v.antwort("sachsen"), kinderUnter25: v.ganzeZahl("kinderUnter25", 0, 20) };
+  if (angaben.kinderlosZuschlag && angaben.kinderUnter25 > 0) v.melde("„kinderlosZuschlag“ und „kinderUnter25“ passen nicht zusammen. Den Zuschlag zahlen nur Kinderlose.");
   v.nur("gesetzlichKrankenversichert", true, "Nicht unterstützt: Gehalt mit Versicherungspflicht und privater Krankenversicherung. Bitte an ein Lohnbüro wenden.");
   v.nur("weitereAnstellung", false, "Nicht unterstützt: eine zweite Anstellung neben einem versicherungspflichtigen Gehalt. Beide zählen für die Beiträge zusammen. Bitte an ein Lohnbüro wenden.");
   v.unbekannteFelder();
@@ -34,6 +35,17 @@ function leseGesellschaft(l: HoldingLeser, jahr: number) {
   const mindestens = ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");
   if (g.rechtsform === "gmbh" && g.stammkapital > 0 && g.stammkapital < mindestens) l.melde(`Eine GmbH hat mindestens ${alsText(mindestens)} Stammkapital (§ 5 Abs. 1 GmbHG). Mit weniger ist es eine UG.`);
   return g;
+}
+
+function leseAnderenLohn(p: HoldingLeser, zusammen: boolean) {
+  const wert = p.roh("andererLohn");
+  if (typeof wert === "boolean" || wert === undefined) {
+    p.melde(`„andererLohn“: Wer bekommt schon anderen Lohn? "nein" oder "ich"${zusammen ? `, "ehepartner" oder "beide"` : ""} eintragen. Der Arbeitnehmer-Pauschbetrag gilt je Person.`);
+    return "nein";
+  }
+  const lohn = p.auswahl("andererLohn", ANDERER_LOHN);
+  if (!zusammen && (lohn === "ehepartner" || lohn === "beide")) p.melde("„andererLohn“: Lohn des Ehepartners zählt nur bei „zusammenveranlagung“ true.");
+  return lohn;
 }
 
 export function leseAuszahlungsvergleich(inhalt: string): Auszahlungsvergleichsdatei {
@@ -63,8 +75,9 @@ export function leseAuszahlungsvergleich(inhalt: string): Auszahlungsvergleichsd
   if (betrag > firma.gewinn) l.melde(`„betrag“ (${alsText(betrag)}) ist höher als der Gewinn der Firma (${alsText(firma.gewinn)}). Verglichen wird nur Geld aus dem Gewinn dieses Jahres.`);
 
   const p = l.abschnitt("person");
+  const zusammenveranlagung = p.antwort("zusammenveranlagung");
   const person = {
-    zusammenveranlagung: p.antwort("zusammenveranlagung"), zuVersteuerndesEinkommen: p.positiv("zuVersteuerndesEinkommen"), freierPauschbetrag: p.positiv("freierPauschbetrag"), andererLohn: p.antwort("andererLohn"),
+    zusammenveranlagung, kinder: p.liste("kinder", (k) => ({ freibetraege: k.auswahl("freibetraege", ["voll", "halb"] as const) })), zuVersteuerndesEinkommen: p.positiv("zuVersteuerndesEinkommen"), freierPauschbetrag: p.positiv("freierPauschbetrag"), andererLohn: leseAnderenLohn(p, zusammenveranlagung),
     taetigMitEinfluss: p.antwort("taetigMitEinfluss"), anschaffungskosten: p.positiv("anschaffungskosten"), darlehenAnFirma: p.positiv("darlehenAnFirma"),
   };
   p.unbekannteFelder();
@@ -81,12 +94,15 @@ export function leseAuszahlungsvergleich(inhalt: string): Auszahlungsvergleichsd
   };
   g.unbekannteFelder();
 
+  if (gehalt.versicherung?.kinderlosZuschlag && !person.zusammenveranlagung && person.kinder.length > 0) l.melde("„kinderlosZuschlag“ passt nicht zu „kinder“. Mit Kindergeld für ein eigenes Kind fällt der Zuschlag weg.");
+
   const zinssatz = l.prozent("zinssatz", 20);
   if (!l.hat("holding")) l.melde("„holding“ fehlt. Gibt es keine und ist keine geplant, null eintragen.");
   let holding: Auszahlungsvergleichsdatei["holding"] = null;
   if ((l.roh("holding") ?? null) !== null) {
     const h = l.abschnitt("holding");
-    holding = { ...leseGesellschaft(h, jahr), laufendeKosten: h.positiv("laufendeKosten") };
+    holding = { ...leseGesellschaft(h, jahr), laufendeKosten: h.positiv("laufendeKosten"), gibtEsSchon: h.antwort("gibtEsSchon") };
+    if (firma.inhaber === "meine-holding" && !holding.gibtEsSchon) h.melde("Deine Holding hält die Anteile schon. Dann ist „gibtEsSchon“ true.");
     h.unbekannteFelder();
   } else if (firma.inhaber === "meine-holding") l.melde("Die Anteile gehören deiner Holding. Dann braucht es den Abschnitt „holding“.");
   const mischungen = l.liste("mischungen", (m) => m.groesserNull("monatsgehalt"));

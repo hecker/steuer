@@ -5,7 +5,7 @@ import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, gewerbesteuer as gewerbesteuerVon } from "../holding/steuern.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
 import {
-  type EstBelastungen, type EstVorsorge, belastungen, betreuung, entlastungsbetrag, haerteausgleich, haushaltsnah, kinderfreibetrag, kindergeld, schulgeld, vorsorge,
+  type EstBelastungen, type EstVorsorge, belastungen, betreuung, entlastungsbetrag, familienausgleich, haerteausgleich, haushaltsnah, kinderfreibetrag, kindergeld, schulgeld, vorsorge,
 } from "./abzuege.ts";
 import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
 import { type EstEintragung, eintragungen } from "./eintragungen.ts";
@@ -219,15 +219,8 @@ function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCe
   const ersatz = summe(personen.map((p) => p.lohnersatzCent));
   const tarif = (cent: Cent): { steuerCent: Cent; satz: string | null } => steuerMitProgression(ab(Math.max(cent, 0)), ersatz, jahr, splitting);
 
-  // Für jedes Kind einzeln, das älteste zuerst (§ 31 EStG).
-  let rest = vorKindern;
-  const kinder = [...a.kinder].sort((x, y) => x.geboren.localeCompare(y.geboren)).map((k): EstKindwerte => {
-    const [freibetragCent, kindergeldCent] = [kinderfreibetrag(k, w), kindergeld(k, w)];
-    const ersparnisCent = tarif(rest).steuerCent - tarif(rest - freibetragCent).steuerCent;
-    const freibetragBesser = ersparnisCent > kindergeldCent;
-    if (freibetragBesser) rest -= freibetragCent;
-    return { name: k.name, freibetragCent, kindergeldCent, ersparnisCent, freibetragBesser };
-  });
+  const sortiert = [...a.kinder].sort((x, y) => x.geboren.localeCompare(y.geboren)).map((k) => ({ name: k.name, freibetragCent: kinderfreibetrag(k, w), kindergeldCent: kindergeld(k, w) }));
+  const { rest, kinder }: { rest: Cent; kinder: EstKindwerte[] } = familienausgleich(sortiert, vorKindern, (cent) => tarif(cent).steuerCent);
 
   const alle = positive(personen.flatMap(einzelne)) + (kapital?.einkuenfteCent ?? 0);
   const gewerblich = positive(personen.map(gewerblicheEinkuenfte));
