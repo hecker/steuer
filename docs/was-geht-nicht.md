@@ -10,7 +10,7 @@
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen, Freiberufler und GbR | 2025, 2026 |
-| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
+| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto und dem privaten Verkauf einer Immobilie | 2025, 2026 |
 | **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
@@ -29,6 +29,7 @@
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
+| **Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze** | Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb | 2025, 2026, 2027 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
@@ -138,7 +139,7 @@
 - Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)
 - Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs
 - Einkünfte aus dem Ausland, außer Kapitalerträgen aus der Datei zur Anlage KAP
-- Private Verkäufe außer Krypto, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei
+- Private Verkäufe außer Krypto und Immobilien, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei
 - Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
@@ -158,7 +159,7 @@
 - Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.
 - Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
 - Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.
-- Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.
+- Du hast privat GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte und Immobilien stehen in ihren eigenen Dateien.
 - Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft.
 - Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.
 - Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.
@@ -646,6 +647,38 @@
 - Airdrop, für den du nichts getan hast
 - Verkäufe, die du einzeln bestimmten Käufen zuordnen willst
 - Wohnsitz in den Jahren der Datei ganz oder zeitweise im Ausland
+
+</details>
+
+**Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze**
+
+- Die Einkommensteuer selbst. Dieser Befehl nennt nur, welcher Betrag zu versteuern ist, die Steuer rechnet „est“ mit dieser Datei (2025 und 2026)
+- Ob deine Verkäufe ein Gewerbe sind. Das Programm zählt nur mit und bricht ab vier Objekten in fünf Jahren ab, entscheiden muss ein Mensch
+- Häusliches Arbeitszimmer von Selbständigen
+- Aufteilung nach etwas anderem als der Fläche, z. B. bei einem Laden im Erdgeschoss mit viel höherem Wert
+- Möbel, Einbauküche und anderes, was nicht zum Gebäude gehört
+- Grunderwerbsteuer, Umsatzsteuer und Schenkungsteuer
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du hast gebaut, geteilt oder gekauft, um gleich wieder zu verkaufen, z. B. mit Makler oder Vorvertrag schon während der Bauzeit. Das kann ein Gewerbe sein, auch bei einem einzigen Objekt.
+- Du hast vor dem Verkauf umfassend saniert, umgebaut oder erweitert, um besser zu verkaufen. Das kann ein Gewerbe sein.
+- Du hast Land in Bauplätze aufgeteilt und erschließen lassen oder einen Bebauungsplan betrieben. Das kann ein Gewerbe sein.
+- Du handelst beruflich mit Immobilien oder arbeitest hauptberuflich auf dem Bau, als Makler oder in der Architektur.
+- Das Objekt oder ein Teil davon gehört beim Verkauf zu einem Betrieb oder wurde früher einmal aus dem Privatvermögen in einen Betrieb eingelegt.
+- Das Objekt gehört einer GbR oder anderen Gesellschaft, einer Erbengemeinschaft oder mehreren Personen, die keine gemeinsame Steuererklärung abgeben.
+- Bei einer Schenkung, Erbschaft oder Trennung hast du etwas bezahlt, Schulden übernommen oder Geschwister, Miterben oder den Partner ausgezahlt.
+- Dein Anteil kam in mehreren Schritten zusammen, z. B. erst eine Hälfte, später die zweite.
+- Du verkaufst unter Wert an Angehörige, tauschst oder überträgst gegen Übernahme von Schulden, oder der Verkauf erfüllt einen Anspruch, z. B. auf Zugewinn.
+- Der Kaufpreis wird in verschiedenen Jahren gezahlt, als Rente, oder ein Teil hängt von einer Bedingung ab.
+- Vor dem Kaufvertrag gab es beim Kauf oder Verkauf einen bindenden Vorvertrag, ein bindendes Angebot oder ein Ankaufsrecht, oder der Vertrag war zuerst unwirksam.
+- Es gab eine Enteignung, eine Zwangsversteigerung deines Objekts, ein Umlegungsverfahren oder eine Rückgabe nach dem Vermögensgesetz.
+- Es geht um ein Erbbaurecht oder ein Haus auf fremdem Grund.
+- Das Haus, ein Anbau oder ein Ausbau ist beim Verkauf noch nicht fertig.
+- Zu einem selbst bewohnten Haus gehört mehr Land als üblich, oder ein Teil davon ließe sich als eigener Bauplatz verkaufen.
+- Andere haben Kosten für Kauf oder Bau übernommen oder bezuschusst, außer Eigenheimzulage und Investitionszulage.
+- Das Objekt liegt im Ausland, oder du wohnst beim Verkauf nicht in Deutschland.
+- Ein Verlust aus privaten Verkäufen eines anderen Jahres soll abgezogen werden.
 
 </details>
 

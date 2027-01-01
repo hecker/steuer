@@ -37,7 +37,7 @@ Die Freigrenzen gelten für alles zusammen, nicht nur für Krypto. Deshalb brauc
 | Feld | Bedeutung |
 | --- | --- |
 | `jahr` | Steuerjahr |
-| `andereVeraeusserungen` | Gewinn oder Verlust aus allen anderen steuerbaren privaten Verkäufen, z. B. Gold innerhalb eines Jahres. Ein Verlust steht mit Minus da. |
+| `andereVeraeusserungen` | Gewinn oder Verlust aus allen anderen steuerbaren privaten Verkäufen, z. B. Gold innerhalb eines Jahres oder eine Immobilie ([Immobilienverkaufsdatei](immobilienverkaufsdatei.md)). Ein Verlust steht mit Minus da. |
 | `andereLeistungen` | Überschuss aus anderen Leistungen nach § 22 Nr. 3 EStG, z. B. einer gelegentlichen Vermittlung |
 | `werbungskostenZufluesse` | Kosten, die direkt zu Staking oder Lending gehören |
 

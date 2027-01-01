@@ -41,6 +41,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorjahr-gmbh-2025.json` | Abschluss 2025 des Lampenladens, Werte mit Datei und Seite. Ergibt den Abschnitt `vorjahr` in `gmbh-abschluss-2026.json` |
 | `vorjahr-euer-2025.json` | EÜR 2025 der Filmwerkstatt, zum Vergleich mit `abgang-2026.json` |
 | `pruefung-2026.json` | Fotostudio mit Nachfrage, Außenprüfung, einer vergessenen Einnahme, alten Unterlagen und Verfahrensdokumentation. Mehrere Fälle in einer Datei, damit jeder Teil zu sehen ist |
+| `immobilienverkauf-2025.json` | Zweifamilienhaus, unten selbst bewohnt und oben vermietet, nach sieben Jahren verkauft, dazu eine geerbte Wohnung ohne Verkauf |
 | `wegzug-2026.json` | Gründerin zieht mit ihrer Holding und 5 % an einer zweiten GmbH ins Ausland |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
@@ -261,6 +262,18 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 | Solidaritätszuschlag | 19,70 | 5,5 % von 358,23, Bruchteile fallen weg |
 | Schon einbehalten | −211,00 | 200 + 11 |
 | **Nachzahlung** | **166,93** | |
+
+**Immobilienverkauf 2025:** Gekauft am 15.06.2018, verkauft am 20.05.2025, also in den zehn Jahren. Das Erdgeschoss (100 m²) war immer selbst bewohnt und ist frei. Steuerpflichtig ist das Obergeschoss: 60 von 160 m², also 3/8.
+
+| | ganzes Haus | 3/8 |
+| --- | --- | --- |
+| Verkaufspreis | 640.000 € | 240.000 € |
+| Kauf 400.000 €, Nebenkosten 32.000 €, Ausbau 16.000 € | 448.000 € | −168.000 € |
+| Abschreibung, nur Obergeschoss | 19.200 € | +19.200 € |
+| Maklerin 12.800 €, Bank 3.200 € | 16.000 € | −6.000 € |
+| **Gewinn** | | **85.200 €** |
+
+Die geerbte Wohnung kaufte die Großmutter am 03.10.2017. Die zehn Jahre enden am 03.10.2027, einem Sonntag und Feiertag. Sicher frei ist ein Vertrag ab dem 05.10.2027.
 
 **Schenkung 2026:** Steuerklasse II, Freibetrag 20.000 €. Erste Schenkung 12.000 €, jetzt 45.000 €, beide in zehn Jahren.
 
