@@ -1,0 +1,254 @@
+---
+import Abschnitt from '../components/Abschnitt.astro'
+import Daten from '../components/Daten.astro'
+import Links from '../components/Links.astro'
+import Seitenkopf from '../components/Seitenkopf.astro'
+import { config } from '../config'
+import Seite from '../layouts/Seite.astro'
+import { farben, MOTIVE, spanne, type Modus, type Motiv } from '../lib/marke'
+import { adresse, feste, website } from '../lib/seiten'
+
+const { titel, beschreibung, name, pfad, geaendert } = feste.design
+const modi: [Modus, string][] = [['hell', 'Für hellen Grund'], ['dunkel', 'Für dunklen Grund']]
+const wofuer: Record<string, string> = {
+  grund: 'Fläche',
+  text: 'Schrift, gefüllter Knopf',
+  leise: 'Nebentext',
+  linie: 'Trennlinien',
+  akzent: 'Tinte, Downloads, Fokus',
+  strich: 'Zeichnung, Unterstreichung',
+  'strich-leise': 'feine Linien der Zeichnung',
+  kontur: 'Rand des Deckels',
+}
+const schriften = [
+  ['h1', 'Überschrift'],
+  ['h2', 'Abschnitt'],
+  ['text', 'Text und Tabellen'],
+  ['neben', 'Knöpfe und Hinweise'],
+  ['klein', 'Kleinste Schrift'],
+]
+---
+
+<Seite titel={titel} beschreibung={beschreibung} vorschau="design">
+  <Daten
+    slot="head"
+    graph={[
+      { '@type': 'WebPage', '@id': adresse(pfad), url: adresse(pfad), name, description: beschreibung, inLanguage: 'de', dateModified: geaendert, isPartOf: website },
+    ]}
+  />
+
+  <Seitenkopf titel={`Gestaltung von ${config.name}`}>
+    <p>Ruhig wie eine kurze Rechnung auf Papier. Für KI-Agenten stehen alle Werte und Regeln in <a href="/design.md">design.md</a>.</p>
+  </Seitenkopf>
+
+  <Abschnitt titel="Zeichen und Schriftzug" id="zeichen">
+    <div class="paar">
+      {
+        modi.map(([modus]) => (
+          <div class="feld" style={`background:${farben[modus].grund}`}>
+            <img src={`/marke/zeichen-${modus}.svg`} alt="" width="64" height="64" />
+            <img src={`/marke/schriftzug-${modus}.svg`} alt="" height="24" />
+          </div>
+        ))
+      }
+    </div>
+    <div class="rollen">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Datei</th>
+            {modi.map(([, text]) => <th scope="col">{text}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            (Object.entries(MOTIVE) as [Motiv, string][]).map(([motiv, text]) => (
+              <tr>
+                <th scope="row">{text}</th>
+                {modi.map(([modus, grund]) => (
+                  <td>
+                    {['svg', 'png'].map((format) => (
+                      <a class="verweis" href={`/marke/${motiv}-${modus}.${format}`} download={`${config.name}-${motiv}-${modus}.${format}`} aria-label={`${text} als ${format.toUpperCase()}, ${grund.toLowerCase()}`}>
+                        {format.toUpperCase()}
+                      </a>
+                    ))}
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p>{config.name} schreibt man immer klein, auch am Satzanfang.</p>
+    <p>
+      Wer über {config.name} schreibt, darf Name und Zeichen dafür nutzen, aber nicht so, als käme das eigene Angebot von uns. Für
+      alles andere gilt die {config.githubSichtbar ? <a href={`${config.githubUrl}/blob/main/LICENSE.md`}>Lizenz</a> : 'Lizenz'}.
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel="Bierdeckel" id="bierdeckel">
+    <picture>
+      <source srcset="/marke/bierdeckel-dunkel.svg" media="(prefers-color-scheme: dark)" />
+      <img class="deckel" src="/marke/bierdeckel-hell.svg" alt="Ein Bierdeckel mit einer kurzen Rechnung lehnt an einem Bierglas, in dünnen Linien gezeichnet." width="520" height="590" />
+    </picture>
+    <p>Das Bild der Marke. Dünne Linien, eine kurze Rechnung, nur die Tinte ist blau.</p>
+  </Abschnitt>
+
+  <Abschnitt titel="Farben" id="farben">
+    <div class="rollen">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Hell</th>
+            <th scope="col">Dunkel</th>
+            <th scope="col">Wofür</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            Object.keys(farben.hell).map((rolle) => (
+              <tr>
+                <th scope="row">{rolle}</th>
+                {modi.map(([modus]) => (
+                  <td class="wert">
+                    <span class="feld probe" style={`background:${farben[modus][rolle]}`} />
+                    {farben[modus][rolle]}
+                  </td>
+                ))}
+                <td class="leise">{wofuer[rolle]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </Abschnitt>
+
+  <Abschnitt titel="Schrift" id="schrift">
+    <p>Geist, 400 für Text, 500 für Überschriften.</p>
+    <dl class="paare mitte">
+      {
+        schriften.map(([art, text]) => (
+          <div>
+            <dt>
+              {art}, {spanne(`schrift-${art}`)}
+            </dt>
+            <dd class:list={['schrift', { fett: art.startsWith('h') }]} style={`font-size:var(--schrift-${art})`}>{text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Abschnitt>
+
+  <Abschnitt titel="Abstände" id="abstaende">
+    <dl class="paare mitte">
+      {
+        ['a1', 'a2', 'a3', 'a4', 'luft'].map((a) => (
+          <div>
+            <dt>
+              {a}, {spanne(a)}
+            </dt>
+            <dd>
+              <span class="strecke" style={`width:var(--${a})`} />
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Abschnitt>
+
+  <Abschnitt titel="Bausteine" id="bausteine">
+    <dl class="paare">
+      <div>
+        <dt>Knopf</dt>
+        <dd inert><button type="button" class="knopf">Nein</button></dd>
+      </div>
+      <div>
+        <dt>Gefüllter Knopf</dt>
+        <dd inert><button type="button" class="knopf voll">An deinen Rechner schicken</button></dd>
+      </div>
+      <div>
+        <dt>Links</dt>
+        <dd><Links links={[feste.fristen, feste.vorlagen].map((s) => ({ text: s.name, url: s.pfad }))} /></dd>
+      </div>
+      <div>
+        <dt>Download</dt>
+        <dd><a class="verweis" href="/design.md" download>design.md</a></dd>
+      </div>
+      <div>
+        <dt>Hinweis</dt>
+        <dd class="hinweis">Keine Steuerberatung. Alle Zahlen im Beispiel sind erfunden.</dd>
+      </div>
+    </dl>
+  </Abschnitt>
+</Seite>
+
+<style>
+  .paar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--a3);
+  }
+
+  .feld {
+    border: var(--haarlinie);
+    border-radius: var(--radius);
+  }
+
+  .paar .feld {
+    display: grid;
+    gap: var(--a3);
+    place-items: center;
+    padding-block: var(--luft);
+  }
+
+  .paar img {
+    max-width: 70%;
+  }
+
+  .wert {
+    white-space: nowrap;
+  }
+
+  .probe {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: var(--a1);
+    border-radius: var(--radius-klein);
+    vertical-align: -0.15em;
+  }
+
+  td .verweis {
+    display: inline-block;
+    margin-block: calc(-1 * var(--a2));
+    padding-block: var(--a2);
+    margin-right: var(--a3);
+  }
+
+  .deckel {
+    width: min(100%, 18.5rem);
+    height: auto;
+  }
+
+  .mitte > div {
+    align-items: center;
+  }
+
+  .schrift {
+    color: var(--text);
+    line-height: var(--knapp);
+  }
+
+  .fett {
+    font-weight: 500;
+  }
+
+  .strecke {
+    display: block;
+    height: var(--a3);
+    background: var(--strich);
+  }
+</style>

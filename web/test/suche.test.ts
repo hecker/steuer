@@ -59,7 +59,8 @@ test('Seiten, Verweise, strukturierte Daten und Markdown passen zusammen', async
 
     const [md] = finde(html, /rel="alternate" type="text\/markdown" href="(.*?)"/g)
     const text = await hole(md!)
-    expect(text, md).toMatch(/^# \S/)
+    // design.md ist DESIGN.md aus dem Hauptordner, mit Werten davor
+    expect(text.replace(/^---\n[^]*?\n---\n+/, ''), md).toMatch(/^# \S/)
     expect(text, md).toContain(WEBSITE + pfad)
     expect(text.replace(/```[\s\S]*?```/g, ''), `${md}: Reste aus HTML`).not.toMatch(/<\/?[a-z]+[ >]|&[a-z]+;|\u00ad|\[\]\(|\]\([/#]/)
 
@@ -69,8 +70,9 @@ test('Seiten, Verweise, strukturierte Daten und Markdown passen zusammen', async
     expect(artikel.citation.length, `${pfad}: Quellen`).toBeGreaterThan(0)
     expect(karte).toContain(`<loc>${WEBSITE}${pfad}</loc><lastmod>${artikel.dateModified}</lastmod>`)
     expect(html, `${pfad}: Datum nicht sichtbar`).toContain(`<time datetime="${artikel.dateModified}">`)
+    expect(html, `${pfad}: Link zur Gruppe`).toMatch(/<a href="\/ratgeber\/[a-z-]+">Alle Ratgeber: /)
     expect(llms, 'llms.txt').toContain(`${WEBSITE}${pfad}.md`)
-    const weiter = finde(/>Weiterlesen<[\s\S]*?<\/ul>/.exec(html)![0], /href="(\/ratgeber\/[^"]+)"/g)
+    const weiter = finde(/>Weiterlesen<[\s\S]*?<\/ul>/.exec(html)![0], /href="(\/ratgeber\/[^"]+)">(?!Alle Ratgeber)/g)
     expect(weiter.length, `${pfad}: Weiterlesen`).toBeGreaterThanOrEqual(2)
     expect(weiter.length, `${pfad}: Weiterlesen`).toBeLessThanOrEqual(4)
   }

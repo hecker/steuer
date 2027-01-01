@@ -1,5 +1,6 @@
 ---
 import Abschnitt from '../components/Abschnitt.astro'
+import Seitenkopf from '../components/Seitenkopf.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
 
@@ -7,7 +8,7 @@ const { vollerName, ustIdNr, strasse, ort, email } = config.kontakt
 ---
 
 <Seite titel={`Impressum | ${config.name}`} beschreibung={`Wer hinter ${config.name} steht und wie du Kontakt aufnimmst.`}>
-  <div class="titel"><h1>Impressum</h1></div>
+  <Seitenkopf titel="Impressum" />
   <Abschnitt titel="Anbieter">
     <address>
       {vollerName}<br />

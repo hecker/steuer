@@ -1,0 +1,20 @@
+---
+/** Kopf jeder Seite außer der Startseite. Der Rückweg steht nur auf Unterseiten, zur Startseite führt der Name ganz oben. */
+interface Props {
+  titel: string
+  rueckweg?: { name: string; pfad: string }
+}
+const { titel, rueckweg } = Astro.props
+---
+
+<div class="titel">
+  {
+    rueckweg && (
+      <nav class="rueckweg leise" aria-label="Zurück">
+        <a href={rueckweg.pfad}>{rueckweg.name}</a>
+      </nav>
+    )
+  }
+  <h1>{titel}</h1>
+  <slot />
+</div>

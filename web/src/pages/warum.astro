@@ -3,6 +3,7 @@ import Abschnitt from '../components/Abschnitt.astro'
 import { config } from '../config'
 import Daten from '../components/Daten.astro'
 import Karikatur from '../components/Karikatur.astro'
+import Seitenkopf from '../components/Seitenkopf.astro'
 import Seite from '../layouts/Seite.astro'
 import { adresse, autor, feste, website } from '../lib/seiten'
 ---
@@ -23,13 +24,12 @@ import { adresse, autor, feste, website } from '../lib/seiten'
     ]}
   />
 
-  <div class="titel">
-    <h1>Warum {config.name}</h1>
+  <Seitenkopf titel={`Warum ${config.name}`}>
     <p>
       Das Steuerrecht machen wir nicht einfacher. Aber Steuern zu erledigen soll sich so einfach anfühlen wie eine
       Rechnung auf dem Bierdeckel.
     </p>
-  </div>
+  </Seitenkopf>
 
   <Abschnitt titel="Der Bierdeckel">
     <Karikatur zu="merz">

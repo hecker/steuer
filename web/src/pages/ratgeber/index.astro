@@ -1,5 +1,7 @@
 ---
 import Daten from '../../components/Daten.astro'
+import Links from '../../components/Links.astro'
+import Seitenkopf from '../../components/Seitenkopf.astro'
 import Seite from '../../layouts/Seite.astro'
 import { adresse, feste, gruppen, website } from '../../lib/seiten'
 
@@ -14,25 +16,18 @@ const { titel, beschreibung, name, pfad } = feste.ratgeber
     ]}
   />
 
-  <div class="titel">
-    <h1>Ratgeber</h1>
+  <Seitenkopf titel="Ratgeber">
     <p>
       Jede Anleitung hat eine Beispielrechnung mit erfundenen Zahlen und nennt ihre amtlichen Quellen.
     </p>
-  </div>
+  </Seitenkopf>
 
   {
     (await gruppen()).filter(({ zuerst }) => zuerst.length > 0).map(({ name, pfad, zuerst }) => (
       <section>
         <h2>{pfad ? <a href={pfad}>{name}</a> : name}</h2>
         <div class="inhalt">
-          <ul class="punkte">
-            {zuerst.map(({ id, data }) => (
-              <li>
-                <a href={`/ratgeber/${id}`}>{data.titel}</a>
-              </li>
-            ))}
-          </ul>
+          <Links links={zuerst.map(({ id, data }) => ({ text: data.titel, url: `/ratgeber/${id}` }))} />
         </div>
       </section>
     ))

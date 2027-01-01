@@ -126,10 +126,9 @@ const { zu } = Astro.props
     top: 0;
     left: 0;
     width: 12rem;
-    margin: 0;
-    padding: 0.75rem 0.75rem 0.4rem;
-    border: 1px solid var(--linie);
-    border-radius: 0.75rem;
+    padding: var(--a2);
+    border: var(--haarlinie);
+    border-radius: var(--radius);
     background: var(--grund);
     opacity: 0;
     visibility: hidden;
@@ -147,9 +146,9 @@ const { zu } = Astro.props
   }
 
   .karikatur figcaption {
-    padding-top: 0.35rem;
+    padding-top: var(--a1);
     color: var(--leise);
-    font-size: 0.8125rem;
+    font-size: var(--schrift-klein);
     text-align: center;
   }
 

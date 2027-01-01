@@ -2,6 +2,7 @@
 import Abschnitt from '../components/Abschnitt.astro'
 import Daten from '../components/Daten.astro'
 import Inhalt from '../components/Inhalt.astro'
+import Seitenkopf from '../components/Seitenkopf.astro'
 import Tage from '../components/Tage.astro'
 import Seite from '../layouts/Seite.astro'
 import {
@@ -37,8 +38,7 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
     ]}
   />
 
-  <div class="titel">
-    <h1>Steuerfristen 2027</h1>
+  <Seitenkopf titel="Steuerfristen 2027">
     <p>
       Für Selbstständige und kleine Firmen, deren Geschäftsjahr das Kalenderjahr ist. Wochenenden und Feiertage sind bei den
       Steuerfristen eingerechnet (<a href={quellen.ao108}>§&nbsp;108 AO</a>).
@@ -49,37 +49,39 @@ const sondervorauszahlung = voranmeldungen[1]!.frist
       gilt der Bescheid.
     </p>
     <Inhalt punkte={punkte} />
-  </div>
+  </Seitenkopf>
 
   <Abschnitt titel="Umsatzsteuer-Voranmeldung" id="voranmeldung">
     <p>Abgeben und bezahlen bis zum selben Tag.</p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Zeitraum</th>
-          <th scope="col">Frist</th>
-          <th scope="col">Mit Dauerfrist&shy;verlängerung</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          voranmeldungen.map(({ zeitraum, quartal, frist, verlaengert }) => (
-            <tr>
-              <th scope="row">
-                {zeitraum}
-                {quartal && <span class="quartal">und {quartal}</span>}
-              </th>
-              <td>
-                <time datetime={frist}>{datum(frist)}</time>
-              </td>
-              <td>
-                <time datetime={verlaengert}>{datum(verlaengert, verlaengert.startsWith('2028'))}</time>
-              </td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
+    <div class="rollen">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Zeitraum</th>
+            <th scope="col">Frist</th>
+            <th scope="col">Mit Dauerfrist&shy;verlängerung</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            voranmeldungen.map(({ zeitraum, quartal, frist, verlaengert }) => (
+              <tr>
+                <th scope="row">
+                  {zeitraum}
+                  {quartal && <><br /><span class="leise">und {quartal}</span></>}
+                </th>
+                <td>
+                  <time datetime={frist}>{datum(frist)}</time>
+                </td>
+                <td>
+                  <time datetime={verlaengert}>{datum(verlaengert, verlaengert.startsWith('2028'))}</time>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
     <p>
       Wer 2026 oder 2027 gegründet hat, meldet 2027 jeden Monat, auch bei kleiner Steuer. Die Ausnahme davon galt nur für die
       Jahre 2021 bis 2026. Nicht betroffen sind Kleinunternehmer und wer nur steuerfreie Umsätze ohne Vorsteuerabzug macht.
