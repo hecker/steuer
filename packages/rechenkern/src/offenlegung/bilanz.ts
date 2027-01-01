@@ -11,7 +11,7 @@ export interface Registerbilanz { aktiva: Bilanzzeile[]; passiva: Bilanzzeile[];
 
 const AKTIVA: Readonly<Record<string, string>> = {
   A: "Anlagevermögen", "A.I": "Immaterielle Vermögensgegenstände", "A.II": "Sachanlagen", "A.III": "Finanzanlagen",
-  B: "Umlaufvermögen", "B.I": "Vorräte", "B.II": "Forderungen und sonstige Vermögensgegenstände", "B.IV": "Kassenbestand, Guthaben bei Kreditinstituten und Schecks",
+  B: "Umlaufvermögen", "B.I": "Vorräte", "B.II": "Forderungen und sonstige Vermögensgegenstände", "B.III": "Wertpapiere", "B.IV": "Kassenbestand, Guthaben bei Kreditinstituten und Schecks",
   C: "Rechnungsabgrenzungsposten",
 };
 const PASSIVA: Readonly<Record<string, string>> = {

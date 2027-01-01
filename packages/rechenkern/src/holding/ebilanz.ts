@@ -53,6 +53,7 @@ function bucheAnlagen(p: Positionen, h: Holding, a: Holdingabschluss, angaben: E
 /** E-Bilanz der kleinen Holding */
 export function erstelleEBilanz(h: Holding, a: Holdingabschluss, erstellt: Tag): string {
   if (h.gruendung) throw new SteuernFehler("Die E-Bilanz-Datei für das Gründungsjahr wird nicht unterstützt: Zeitraum, fehlendes Vorjahr und Eröffnungsbilanz brauchen eigene Felder. Die Konten gibt --saldenliste aus.");
+  if (h.depot) throw new SteuernFehler("Die E-Bilanz-Datei mit Depot wird nicht unterstützt: Wertpapiere, Kryptowerte und die Werte der Steuerbilanz brauchen eigene Felder. Die Konten gibt --saldenliste aus.");
   const angaben = h.ebilanz;
   if (!angaben) throw new SteuernFehler("Für die E-Bilanz fehlt der Abschnitt „ebilanz“ in der Holdingdatei: Steuernummer, Adresse, Geschäftstätigkeit, Beginn des Vorjahres und frühere Abschreibungen. Ein Beispiel steht in docs/holdingdatei.md.");
   if (a.steuerbilanz.abgrenzungHandelsbilanzCent !== a.steuerbilanz.abgrenzungSteuerbilanzCent || h.vorjahr.abgrenzungNurHandelsbilanz !== 0) {

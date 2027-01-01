@@ -357,3 +357,24 @@ test("Halb eingezahltes Stammkapital: eigener Name, Herkunft mit Beleg, Zwischen
   const nichts = berechneBuecher(d([], "18100,00", "0,00"));
   assert.deepEqual([a1(nichts)?.text, nichts.summeCent, falsche(nichts)], ["Eingefordertes Kapital", 18_100_00, []]);
 });
+
+test("Holding mit Depot: Belege, Zwischenstand und Gegenprobe der Steuern", () => {
+  const b = berechneBuecher(leseJahresdateien([beispiel("holding-depot-2026")]));
+  assert.equal(b.ergebnisCent, 475_303);
+  assert.equal(b.pruefungen.some((p) => p.stand === "passt-nicht"), false);
+  // 97,80 Vorabpauschale + 61,25 + 150 + 37,60. Die Steuer auf die Vorabpauschale geht gegen die Bank, nicht gegen einen Ertrag.
+  assert.match(b.pruefungen.find((p) => p.was === "Anlage WA: Einbehaltene Kapitalertragsteuer")?.text ?? "", /^346,65 €, auch laut Konten/);
+  assert.equal(b.guv.find((z) => z.posten === "11")?.text, "Sonstige Zinsen und ähnliche Erträge");
+  const verkauf = b.belege.find((z) => z.herkunft.id === "depot.bewegungen Nr. 11");
+  assert.deepEqual([verkauf?.herkunft.beleg, verkauf?.datum, verkauf?.konten], ["2026-11-02-verkauf.pdf", "2026-11-02", ["1500", "1730", "3440"]]);
+
+  // Juni, auch ohne Werte zum 31.12.: 1.990 Gewinn + 600 + 350 − 149,59 Stückzinsen − 150 Beitrag
+  const roh = JSON.parse(beispiel("holding-depot-2026"));
+  delete roh.jahresende;
+  for (const w of roh.depot.wertpapiere) delete w.ende;
+  const juni = berechneBuecher(leseJahresdateien([JSON.stringify(roh)], { laufend: true }), { stand: "2026-06-30" });
+  assert.equal(juni.ergebnisCent, 264_041);
+  assert.equal(juni.konten.find((k) => k.konto === "1500")?.endeCent, 1_679_438);
+  assert.ok(juni.fehltNoch.some((t) => /^Depot: Kurse vom Jahresende/.test(t)));
+  bricht(() => leseJahresdateien([JSON.stringify(roh)]), /„ende“ fehlt/);
+});

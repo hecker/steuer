@@ -70,9 +70,11 @@ export function verlustabzug(steuer: "koerperschaftsteuer" | "gewerbesteuer", ge
     : verrechne(gewinn, vortrag, w.wert("verlustSockel"), w.wert("verlustDarueber"));
 }
 
-export function koerperschaftsteuer(zuVersteuern: Cent, jahr: number): { koerperschaftsteuer: Cent; solidaritaetszuschlag: Cent } {
+/** `auslandsanrechnung` nennt zur tariflichen Steuer, was von ausländischer Steuer angerechnet wird (§ 26 KStG). Festgesetzt wird der Rest. */
+export function koerperschaftsteuer(zuVersteuern: Cent, jahr: number, auslandsanrechnung: (tariflich: Cent) => Cent = () => 0): { koerperschaftsteuer: Cent; solidaritaetszuschlag: Cent } {
   const w = ladeWissen("koerperschaftsteuer", jahr);
-  const kst = abgerundet(Math.max(zuVersteuern, 0), w.wert("satz"), w.wert("rundung"));
+  const tariflich = abgerundet(Math.max(zuVersteuern, 0), w.wert("satz"), w.wert("rundung"));
+  const kst = abgerundet(tariflich - auslandsanrechnung(tariflich), 100, w.wert("rundung"));
   return { koerperschaftsteuer: kst, solidaritaetszuschlag: abgerundet(kst, w.wert("soliSatz"), 1) };
 }
 

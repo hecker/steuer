@@ -85,3 +85,19 @@ test("Holding: Abbruch mit Code 1, falscher Aufruf mit Code 2", () => {
     assert.equal(cli(...args).status, 2, args.join(" "));
   }
 });
+
+test("Holding mit Depot: Text, Saldenliste, keine E-Bilanz", () => {
+  const depot = join(wurzel, "beispiel/holding-depot-2026.json");
+  const { status, stdout } = cli("holding", depot);
+  assert.equal(status, 0);
+  assert.match(stdout, /Jahresüberschuss: 4\.753,03 €/);
+  assert.match(stdout, /Bitcoin \(Umlauf\) +0,4 +32\.746,67 € +30\.000,00 € +30\.000,00 € +32\.746,67 €/);
+  assert.match(stdout, /558,83 €, zugeflossen am 02\.01\.2026/);
+  assert.match(stdout, /US: einbehalten 45,00 €, anrechenbar 45,00 €, angerechnet 44,99 €/);
+  assert.match(stdout, /Halbe Teilfreistellung der Fonds +1\.792,52 €/);
+  assert.match(cli("holding", depot, "--saldenliste", ...OHNE_AUSZUG).stdout, /\n1730;30000,00;Kryptowerte im Umlaufvermögen\n/);
+  const ebilanz = cli("holding", depot, "--ebilanz", ...OHNE_AUSZUG);
+  assert.equal(ebilanz.status, 1);
+  assert.equal(ebilanz.stdout, "");
+  assert.match(ebilanz.stderr, /E-Bilanz-Datei mit Depot wird nicht unterstützt/);
+});

@@ -151,7 +151,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
   const soll = new Map<string, Felder>();
   const adressen = seiten.map(([p]) => new URL(p, "http://x").searchParams);
   const staende = [...new Set(adressen.filter((a) => a.has("stand")).map((a) => `${a.get("datei")} ${a.get("stand")}`))];
-  assert.equal(staende.length, 13 + 11 + 11 + 11); // GmbH 2025 alle Monate, GmbH und zwei Holdings 2026 bis Oktober, dazu je das ganze Jahr
+  assert.equal(staende.length, 13 + 11 + 11 + 11 + 11); // GmbH 2025 alle Monate, GmbH und drei Holdings 2026 bis Oktober, dazu je das ganze Jahr
   const buecher: Felder = new Map();
   // Vier auf einmal, damit der Test den Rechner nicht auslastet
   for (let i = 0; i < staende.length; i += 4) {
@@ -184,7 +184,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 30);
+  assert.equal(soll.size, 31);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });
