@@ -110,6 +110,20 @@ test("Ab 90 % Verwaltungsvermögen ist nichts begünstigt", () => {
   assert.equal(rechne(firma(2_000_000, { verwaltungsvermoegen: [depot(300_000)], finanzmittel: "1600000,00", jungeFinanzmittel: "1500000,00", ...schulden(900_000) })).firma.beguenstigt, false);
 });
 
+test("Test auf 90 %: Hinweis, wenn es auf Schulden gegen junges Geld ankommt (BFH II R 49/21, III.3.a)", () => {
+  const e = (jung: number, schuld: number, rest: object = {}) => rechne(firma(1_000_000, { finanzmittel: "950000,00", jungeFinanzmittel: euro(jung), ...schulden(schuld), ...rest })).firma;
+  // Erlasse: 900.000 + (50.000 − 500.000, mindestens 0) = 90 %. Urteil: 950.000 − 500.000 = 45 %
+  const strittig = e(900_000, 500_000);
+  assert.deepEqual([strittig.beguenstigt, strittig.quoten?.test90], [false, 90]);
+  assert.match(strittig.hinweise.join(), /nur 45 % Verwaltungsvermögen/);
+  // Urteil genau 90 %: beide gleich. Ein Cent mehr Schulden: nur das Urteil liegt darunter
+  assert.doesNotMatch(e(900_000, 50_000).hinweise.join(), /junge Geld/);
+  assert.match(e(900_000, 50_000.01).hinweise.join(), /junge Geld/);
+  // Unter 90 % auch nach den Erlassen, und ohne Betrieb gehen gar keine Schulden ab
+  assert.doesNotMatch(e(899_999, 500_000).hinweise.join(), /junge Geld/);
+  assert.doesNotMatch(e(900_000, 500_000, { hauptzweckBetrieb: false }).hinweise.join(), /junge Geld/);
+});
+
 test("Test auf 90 %: Beispiel aus den Erlassen vom 19.06.2024", () => {
   // Geld 150.000 − junges 90.000 = 60.000, − Schulden 70.000 = 0, + 90.000 + 210.000 = 300.000 von 500.000 €
   const e = rechne(firma(500_000, { verwaltungsvermoegen: [depot(110_000), depot(100_000, true)], finanzmittel: "150000,00", jungeFinanzmittel: "90000,00", ...schulden(70_000) }));

@@ -105,7 +105,7 @@ export {
 export * from "./schenkung/format.ts";
 export * from "./schenkung/firmenanteil-format.ts";
 export type { Firmenanteilergebnis, Ueberwachung } from "./schenkung/firmenanteil.ts";
-export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
+export { type Nachsteuer, type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
 export * from "./liquidation/format.ts";
 export { type Liquidationsbilanz, type Liquidationsergebnis, berechneLiquidation } from "./liquidation/liquidation.ts";
 export { type Steuerfolge } from "./liquidation/gesellschafter.ts";

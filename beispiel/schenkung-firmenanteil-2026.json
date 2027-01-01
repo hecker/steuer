@@ -102,7 +102,7 @@
       "altersversorgung": false,
       "investitionsplan": false,
       "bankOderVersicherung": false,
-      "schonVerkauft": false
+      "andererVerstoss": false
     }
   },
   "abzuege": [],

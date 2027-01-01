@@ -1,6 +1,6 @@
 # Die Schenkungsdatei
 
-Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json) und [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json).
+Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json) und [GmbH-Anteil, später verkauft](../beispiel/schenkung-nachsteuer-2025.json).
 
 ```sh
 pnpm steuern schenkung <datei>               # Steuer, Freibetrag, Frist für die Anzeige
@@ -123,6 +123,7 @@ Ein Anteil an genau einer GmbH oder UG, auch an einer Holding. `urkunde` muss be
 | `ausgangslohnsumme` | ab sechs Beschäftigten: Löhne der letzten fünf Wirtschaftsjahre im Durchschnitt, für die ganze Gesellschaft |
 | `wirtschaftsjahrEnde` | z. B. `"12-31"`. Ende Februar ist immer `"02-28"` |
 | `stand` | freiwillig, siehe unten |
+| `verstoss` | nur wenn der Anteil verkauft oder die Gesellschaft aufgelöst ist, siehe unten |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) unter „Firmenanteil“ |
 
 ### `ertragswert`
@@ -152,6 +153,26 @@ Für die jährliche Prüfung. Zähl alles ab dem Tag nach `am`. Löhne zählen b
 | `gewinneUndEinlagen` | Gewinne, die auf den Anteil entfallen, und Einlagen. Verluste lässt du weg |
 
 Ein Jahr später: `stand` neu ausfüllen, denselben Befehl noch einmal. Alle anderen Angaben bleiben, wie sie am Tag `am` waren.
+
+Steht am Ende fest, dass die Löhne zu niedrig oder die Ausschüttungen zu hoch waren, rechnet das Programm die Nachsteuer.
+
+### `verstoss`
+
+Für einen Verkauf oder eine Auflösung in der Behaltensfrist. Das Programm nennt die Nachsteuer und den letzten Tag für die Anzeige beim Finanzamt. Ist das Recht offen, steht dort eine Spanne und der Grund.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `verkaeufe` | Liste, sonst `[]`. Je Verkauf `am` (Tag des Kaufvertrags, nicht der Zahlung), `nennbetrag` und `erloesNeuAngelegt` (`true` bricht ab) |
+| `vorherGehalten` | Nennbetrag, den `an` schon vor der Übertragung hatte. Er gilt als zuerst verkauft |
+| `aufgeloestAm` | Tag der Auflösung oder `null`. Bei einer Insolvenz der Tag, an dem der Betrieb aufgegeben wurde, nicht der Tag des Antrags |
+
+Ist der ganze Anteil weg und gilt eine Mindestlohnsumme, braucht es auch `stand`, mit `bis` am Tag des letzten Verkaufs oder der Auflösung.
+
+**Insolvenz:** Hat die Gesellschaft oder die Insolvenzverwaltung wichtige Teile des Betriebs verkauft, z. B. Maschinen, Kundenstamm oder das Betriebsgrundstück, zählt schon dieser Verkauf als Verstoß (§ 13a Abs. 6 Satz 1 Nr. 4 ErbStG). Die Frist für die Anzeige läuft dann ab diesem Tag. Setz `andererVerstoss` unter `ausschluss` auf `true`. Das Programm bricht ab, weil es diesen Fall nicht rechnet.
+
+Enden die Ausschüttungen in `stand` zu früh, steht das im Ergebnis: Spätere sind dann nicht geprüft.
+
+Verschenkst oder vererbst du den Anteil weiter, ist das kein Verkauf und gehört nicht hierher. Bei einer Schenkung gelten die Fristen aber weiter: Verkauft die nächste Person, verlierst auch du die Befreiung (R E 13a.19 Abs. 5).
 
 ## `art` bei `abzuege`
 
