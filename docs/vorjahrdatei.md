@@ -60,7 +60,7 @@ Jede Zeile hat `posten`, `text`, `betrag`, `quelle` und `konten`. Die Konten ste
 
 ### GuV
 
-`art` ist `umsatz`, `ertrag`, `aufwand` oder `rohergebnis`. Aufwendungen trägst du ohne Minus ein. Manche Abschlüsse zeigen statt des Umsatzes nur ein Rohergebnis (§ 276 HGB). Dann bleibt der Umsatz offen.
+`art` ist `umsatz`, `ertrag`, `aufwand` oder `rohergebnis`. Aufwendungen trägst du ohne Minus ein. Manche Abschlüsse zeigen statt des Umsatzes nur ein Rohergebnis (§ 276 HGB). Dann bleibt der Umsatz offen. Mit `fuer: "gmbh"` bleibt er auch offen, wenn keine Zeile `umsatz` da ist. Gab es wirklich keinen, trag die Zeile mit `"0,00"` ein.
 
 ### `weitere`
 
@@ -83,7 +83,7 @@ Für Verlustvorträge und Einlagekonto zählt der Bescheid, nicht die Bilanz (§
 
 Ein Cent Unterschied bricht ab: Der Anfangsbestand muss genau die Schlussbilanz sein (§ 252 Abs. 1 Nr. 1 HGB). Ein Konto, das im richtigen Posten falsch zugeordnet ist, erkennt das Programm **nicht**.
 
-Die Ausgabe enthält den Abschnitt `vorjahr` für die Datei des neuen Jahres und unter „Noch offen“, was dort noch fehlt.
+Die Ausgabe nennt zuerst unter „Noch offen“, was noch fehlt, und enthält den Abschnitt `vorjahr` für die Datei des neuen Jahres. Die einzelnen Prüfungen zeigt `--json`.
 
 ## Erklärung
 

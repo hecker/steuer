@@ -70,8 +70,12 @@ function pruefeKonten(v: Vorjahresabschluss, fehler: string[]): Map<string, Alte
   return nachZiel;
 }
 
+/** Diese Salden prüft `gmbh` gegen die einzelnen Einträge der Buchungsdatei. Anlagegüter stehen in einer eigenen Zeile. */
+const EINZELN_BUCHEN = ["1110", "1200", "1310", "1320", "1330", "2200", "2210", "2420", "2430"] as const;
+
 function offeneListen(v: Vorjahresabschluss, hat: (...ziele: string[]) => boolean, gibtBereich: (muster: RegExp) => boolean): string[] {
   const n = v.jahr + 1;
+  const einzeln = EINZELN_BUCHEN.filter((k) => hat(k));
   if (v.fuer === "gmbh") {
     return [
       ...(hat("1600", "2600") ? ["„abgegrenzt“: je Rechnung auf 1600 und 2600 Text, Art, Betrag und Ende des Zeitraums."] : ["„abgegrenzt“: Auf 1600 und 2600 steht nichts. Trag [] ein."]),
@@ -79,7 +83,7 @@ function offeneListen(v: Vorjahresabschluss, hat: (...ziele: string[]) => boolea
       ...(hat("2110") ? ["„rueckstellungen“: je Rückstellung auf 2110 ein Eintrag. Die Beträge unter „vorjahr“ ergeben zusammen den Saldo."] : []),
       ...(hat("1300", "2300", "2350") ? ["„darlehen“: je Darlehen und Kaution auf 1300, 2300 und 2350 ein Eintrag."] : []),
       ...(hat("1010", "1015", "1020", "1030") ? [`Anlagegüter: jedes mit Restwert in die Buchungsdatei ${n}, mit „buchwertVorjahr“ aus dem Anlagenverzeichnis.`] : []),
-      ...(hat("1200", "2200") ? [`Offene Rechnungen vom 31.12.${v.jahr}: einzeln in die Buchungsdatei ${n}.`] : []),
+      ...(einzeln.length > 0 ? [`Offene Rechnungen, Anzahlungen, Guthaben und Löhne vom 31.12.${v.jahr} (${einzeln.join(", ")}): einzeln in die Buchungsdatei ${n}.`] : []),
     ];
   }
   return [
@@ -137,6 +141,10 @@ export function uebernehmeAbschluss(v: Vorjahresabschluss): Vorjahresuebernahme 
     const noetig = ugRuecklage(v.jahresergebnis.betrag, Math.max(-saldo("2020"), 0), nachJahr);
     if (einstellung < noetig) hinweise.push(`UG: Aus dem Ergebnis ${v.jahr} gehören ${alsText(noetig)} in die gesetzliche Rücklage (§ 5a Abs. 3 GmbHG), eingestellt sind ${alsText(einstellung)}. Klär das, bevor du weiterrechnest. Das Programm ändert den alten Abschluss nicht.`);
   }
+  const ohneVortrag = (["verlustvortragKoerperschaftsteuer", "verlustvortragGewerbesteuer"] as const).filter((n) => v.weitere[n]?.wert === 0 && v.weitere[n].grund !== null);
+  if (v.jahresergebnis.betrag < 0 && ohneVortrag.length > 0) {
+    hinweise.push(`${v.jahr} gab es einen Verlust von ${alsText(-v.jahresergebnis.betrag)}, bei ${ohneVortrag.map((n) => `„${n}“`).join(" und ")} steht aber 0. Stimmt die 0? Sieh im Bescheid zum 31.12.${v.jahr} nach. Ein vergessener Verlust kann Steuern kosten.`);
+  }
   hinweise.push("Geh die Tabelle mit alten und neuen Konten selbst durch. Ein falsches Konto im richtigen Posten fällt keiner Prüfung auf.");
 
   const konten = [...nachZiel].filter(([ziel]) => saldo(ziel) !== 0).sort(([a], [b]) => a.localeCompare(b)).map(([ziel, alte]): UebernommenesKonto => {
@@ -157,6 +165,7 @@ export function uebernehmeAbschluss(v: Vorjahresabschluss): Vorjahresuebernahme 
     }
   }
   if (arten.has("rohergebnis")) offen.push("„umsatz“: Der Abschluss zeigt nur ein Rohergebnis (§ 276 HGB). Den Umsatz nennt die Kontenliste oder deine alte Steuerberatung.");
+  else if (v.fuer === "gmbh" && !arten.has("umsatz")) offen.push(`„umsatz“: In „guv“ steht keine Zeile mit „umsatz“. Steckt er in einer Zeile mit „ertrag“, ändere dort „art“. Gab es ${v.jahr} keinen, trag eine Zeile „umsatz“ mit 0,00 ein.`);
   else {
     const zeilen = v.guv.filter((g) => g.art === "umsatz");
     const umsatz = summe(zeilen.map((g) => g.betrag));

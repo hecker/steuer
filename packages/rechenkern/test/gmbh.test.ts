@@ -164,6 +164,7 @@ test("Erinnerungswert von 1 €: bleibt in der Bilanz, beim Abgang Verlust oder 
   const pc = rechne([anlage("2023-01-09", { netto: "1500,00", steuer: "285,00", abschreibung: "digital-1-jahr", buchwertVorjahr: "1,00" })], angaben("30000,00", {}, vorher));
   assert.equal(salden(pc)["1020"], 100);
   bricht(/abgelaufen/, [alt({ buchwertVorjahr: "1,01" })], angaben("30000,00", {}, vorher));
+  bricht(/Mehr als 1,00 €/, [anlage("2023-01-09", { netto: "1500,00", steuer: "285,00", abschreibung: "digital-1-jahr", buchwertVorjahr: "1,01" })], angaben("30000,00", {}, vorher));
   // 2027 gilt dasselbe
   const spaeter = rechne([alt()], angaben("30000,00", { jahr: 2027 }, vorher), {}, 2027);
   assert.equal(salden(spaeter)["1020"], 100);

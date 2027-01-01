@@ -174,9 +174,8 @@ export function vergleicheVorjahr(v: Vorjahreserklaerung, neuerInhalt: string): 
   const alt = new Map(v.zeilen.map((z) => [z.schluessel, z]));
   const fehler: string[] = [];
   if (alt.size === 0) fehler.push("„zeilen“ ist leer. Trag jede ausgefüllte Zeile des alten Formulars ein.");
-  else pruefeSummen(v, alt, fehler);
+  const pruefungen = alt.size === 0 ? [] : pruefeSummen(v, alt, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  const pruefungen = pruefeSummen(v, alt, []);
 
   const neu = rechneNeu(v.anlage, neuerInhalt);
   if (neu.jahr !== nachJahr) throw new SteuernFehler(`Die Vorjahrdatei gilt für ${v.jahr}, die Datei aus „--anlage“ für ${neu.jahr}. Erwartet wird ${nachJahr}.`);

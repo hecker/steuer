@@ -11,16 +11,15 @@ function pruefungen(alle: readonly Pruefung[]): string[] {
 export function uebernahmeText(u: Vorjahresuebernahme): string {
   return [
     `Abschluss ${u.vonJahr} übernommen für ${u.nachJahr}: ${u.firma}`, "",
-    `Bilanz, Konten und Jahresergebnis passen zusammen.${u.offen.length > 0 ? " Ein paar Angaben fehlen noch, siehe „Noch offen“." : ""}`,
+    `Bilanz, Konten und Jahresergebnis passen zusammen: ${u.pruefungen.length} Prüfungen, alle ohne Unterschied.`,
+    ...liste("Noch offen:", u.offen),
     "", ...tabelle(["Neu", "Name", "Betrag", "Altes Konto", "davon", "Fundstelle"], u.konten.flatMap((k) => k.herkunft.map((h, i) => [
       i === 0 ? k.ziel : "", i === 0 ? kurz(k.name) : "", i === 0 ? alsText(k.betragCent) : "", kurz(`${h.konto} ${h.name}`), alsText(h.betragCent), stelle(h.quelle),
     ])), [2, 4]),
     "", ...tabelle(["Weitere Angabe", "Wert", "Fundstelle"], u.werte.map((w) => [w.name, w.wert, w.grund === null ? w.quellen.map(stelle).join("; ") : `ohne Fundstelle: ${w.grund}`]), [1]),
-    ...pruefungen(u.pruefungen),
     "", `Abschnitt „vorjahr“ für ${u.nachJahr}:`, "", JSON.stringify(u.vorjahr, null, 2),
-    ...liste("Noch offen:", u.offen),
     ...liste("Hinweise:", u.hinweise),
-    ...quellen(u.quellen), ...nichtUnterstuetzt(u.nichtUnterstuetzt), ...SCHLUSS, "",
+    "", `Grundlage: ${u.quellen.map((q) => q.titel).join(", ")}. Links und einzelne Prüfungen zeigt „--json“.`, ...nichtUnterstuetzt(u.nichtUnterstuetzt), ...SCHLUSS, "",
   ].join("\n");
 }
 
