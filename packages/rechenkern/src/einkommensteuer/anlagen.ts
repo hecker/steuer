@@ -17,11 +17,14 @@ import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
 import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
 
+/** Mit Angaben, die das Ergebnis der Anlage N nicht nennt */
+export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: number };
+
 /** Alles, was zu einer Person gehört, schon gerechnet */
 export interface Personenanlagen {
   person: EstPerson;
   betrieb: { buchhaltung: Buchhaltung; euer: Euer; hinweise: string[] } | null;
-  lohn: AnlageN | null;
+  lohn: Lohnanlage | null;
   kapital: AnlageKap | null;
   krypto: Kryptoergebnis | null;
   vermietung: AnlageV[];
@@ -29,7 +32,7 @@ export interface Personenanlagen {
 
 interface Gelesen {
   betrieb: NonNullable<Personenanlagen["betrieb"]>[];
-  lohn: AnlageN[];
+  lohn: Lohnanlage[];
   kapital: { ergebnis: AnlageKap; veranlagung: string }[];
   krypto: Kryptoergebnis[];
   vermietung: AnlageV[];
@@ -43,8 +46,10 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
     if (format === FORMAT) {
       const { buchhaltung, hinweise } = leseBuchhaltung(text);
       g.betrieb.push({ buchhaltung, euer: berechneEuer(buchhaltung), hinweise });
-    } else if (format === ANLAGE_N_FORMAT) g.lohn.push(berechneAnlageN(leseAnlageN(text)));
-    else if (format === ANLAGE_KAP_FORMAT) {
+    } else if (format === ANLAGE_N_FORMAT) {
+      const n = leseAnlageN(text);
+      g.lohn.push({ ...berechneAnlageN(n), steuerklassen: n.lohnsteuerbescheinigungen.map((b) => b.steuerklasse), homeofficeTage: n.homeoffice.tageOhneBetrieb + n.homeoffice.tageOhneAnderenArbeitsplatz });
+    } else if (format === ANLAGE_KAP_FORMAT) {
       const angaben = leseAnlageKap(text);
       g.kapital.push({ ergebnis: berechneAnlageKap(angaben), veranlagung: angaben.veranlagung });
     } else if (format === KRYPTO_FORMAT) g.krypto.push(berechneKrypto(text, jahr, heute));
@@ -63,6 +68,14 @@ function pruefeBetrieb({ person: p, betrieb }: Personenanlagen, jahr: number, fe
   if (firma.ende && jahrVon(firma.ende) <= jahr) fehler.push("Der Betrieb endete in diesem Jahr. Die Aufgabe eines Betriebs hat eigene Regeln (§ 16 EStG) und wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
   if (firma.rechtsform === "freiberufler" && p.gewerbesteuer !== null) fehler.push("Freiberufler zahlen keine Gewerbesteuer. Bei „gewerbesteuer“ gehört null hinein. Gibt es einen Gewerbesteuerbescheid, stimmt „rechtsform“ in der Buchungsdatei nicht.");
   if (firma.rechtsform === "einzelunternehmen" && p.gewerbesteuer === null) fehler.push("Für ein Gewerbe fehlt „gewerbesteuer“: entweder „messbetrag“ und „zuZahlen“ aus den Bescheiden oder „hebesatz“ der Gemeinde. Bei Freiberuflern gehört „freiberufler“ als „rechtsform“ in die Buchungsdatei.");
+}
+
+/** Antworten, die sich zwischen den Dateien einer Person widersprechen */
+function pruefeZusammen({ person: p, betrieb, lohn, kapital }: Personenanlagen, fehler: string[]): void {
+  if (kapital && (p.kirchensteuerpflichtig || (lohn?.kirchensteuerCent ?? 0) > 0)) fehler.push(`${p.name}: ${p.kirchensteuerpflichtig ? "„kirchensteuerpflichtig“ ist true" : "Vom Lohn wurde Kirchensteuer einbehalten"}, und es gibt Kapitalerträge. Mit Kirchensteuer gilt für sie ein anderer Steuersatz (§ 32d Abs. 1 Satz 3 bis 5 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
+  if (lohn && lohn.homeofficeTage > 0 && betrieb?.buchhaltung.buchungen.some((b) => b.art === "homeoffice")) fehler.push(`${p.name}: Tage im Homeoffice stehen in der Datei zur Anlage N und in der Buchungsdatei. Die Tagespauschale und ihr Höchstbetrag gelten für alle Tätigkeiten zusammen (§ 4 Abs. 5 Satz 1 Nr. 6c, § 9 Abs. 5 EStG). Die Aufteilung wird nicht unterstützt. Welche Tage gehören wohin? Bitte mit einer Steuerberatung klären.`);
+  const b = p.behinderung;
+  if (lohn && b && (b.grad >= 70 || (b.grad >= 50 && b.merkzeichen !== "nein"))) fehler.push(`${p.name}: In der Einkommensteuerdatei steht ein Grad der Behinderung von ${b.grad}, in der Datei zur Anlage N ist „behinderung“ false. Für den Arbeitsweg sind dann die tatsächlichen Kosten möglich (§ 9 Abs. 2 Satz 3 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
 }
 
 /** Liest und rechnet alle Anlagen und ordnet sie den Personen zu. Keine darf fehlen oder übrig bleiben. */
@@ -89,6 +102,7 @@ export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string
       vermietung: n.vermietung.flatMap((o) => nimm(g.vermietung, o, (x) => x.objekt, (x) => x.jahr, "die Vermietungsdatei") ?? []),
     };
     if (n.betrieb === null || p.betrieb !== null) pruefeBetrieb(p, a.jahr, fehler);
+    pruefeZusammen(p, fehler);
     return p;
   });
   const uebrig = [...g.betrieb.map((b) => b.buchhaltung.firma.name), ...g.lohn.map((x) => x.name), ...g.kapital.map((x) => x.ergebnis.name), ...g.krypto.map((x) => x.name), ...g.vermietung.map((x) => x.objekt)];

@@ -122,8 +122,9 @@
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
 - Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
 - Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
-- Günstigerprüfung nach altem Recht für Vorsorgebeiträge, Beiträge an Versicherer im Ausland
+- Beiträge an Versicherer im Ausland
 - Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden
+- Mobilitätsprämie für Menschen mit wenig Einkommen und einem Arbeitsweg über 20 km (§§ 101 bis 109 EStG)
 - Zinsen, Verspätungszuschlag und Säumniszuschlag
 - Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid
 
