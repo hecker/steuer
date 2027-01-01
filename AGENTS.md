@@ -21,6 +21,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Private Geldanlage: Krypto, Aktien privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 | Anlage V für eine vermietete Wohnung oder ein Haus | `.agents/skills/anlage-v/SKILL.md` |
+| Schenkung oder Erbschaft: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
 
@@ -84,6 +85,7 @@ pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json
 pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
 pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
+pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md
