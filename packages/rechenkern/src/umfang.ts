@@ -117,8 +117,8 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [...Object.values(EST_AUSSCHLUESSE), ...Object.values(AUSLAND_AUSSCHLUESSE)],
   },
   {
-    titel: "Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer",
-    fuerWen: "Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde",
+    titel: "Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer",
+    fuerWen: "Einzelunternehmen und GbR mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde",
     jahre: unterstuetzteJahre("gewerbesteuererklaerung"),
     nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GEWST_AUSSCHLUESSE),
@@ -139,7 +139,7 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
-    fuerWen: "GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze",
+    fuerWen: "GmbH und UG mit Beteiligungen, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze",
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AUSSCHLUESSE),

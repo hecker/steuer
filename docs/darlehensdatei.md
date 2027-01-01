@@ -75,5 +75,5 @@ Nahestehend im Sinn der Steuer auf Zinsen ist nicht jeder Verwandte. Gemeint ist
 
 ## Was in den Jahresabschluss gehört
 
-- **Holdingdatei:** Das Programm nennt `darlehen` und `vorgaenge`, wenn der Gesellschafter alle Anteile hält und die echten Zahlungen eingetragen sind. Gibt es mehrere Darlehen, braucht jedes ein eigenes `konto`. `marktueblich` musst du selbst beantworten.
+- **Holdingdatei:** Das Programm nennt `darlehen` und `vorgaenge`, wenn der Gesellschafter alle Anteile hält und die echten Zahlungen eingetragen sind. Bei mehreren Gesellschaftern trägst du das Darlehen selbst ein, mit den Feldern aus der [Holdingdatei](holdingdatei.md#gesellschafter-mehrere-gesellschafter). Gibt es mehrere Darlehen, braucht jedes ein eigenes `konto`. `marktueblich` musst du selbst beantworten.
 - **Abschlussdatei:** Bei einem Darlehen an die Gesellschaft nennt es den Eintrag für `darlehen` und die Zinsen für die Buchungsdatei.

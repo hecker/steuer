@@ -1,6 +1,6 @@
 # Holding
 
-Für kleine Holdings: GmbH oder UG mit einem Gesellschafter, ohne Angestellte, mit Beteiligungen an Start-ups. Der Rechenkern bereitet dafür Jahresabschluss, Körperschaftsteuer und Gewerbesteuer vor:
+Für kleine Holdings: GmbH oder UG mit einer oder mehreren Privatpersonen als Gesellschafter, ohne Angestellte, mit Beteiligungen an Start-ups. Der Rechenkern bereitet dafür Jahresabschluss, Körperschaftsteuer und Gewerbesteuer vor:
 
 ```sh
 pnpm steuern holding beispiel/holding-2026.json

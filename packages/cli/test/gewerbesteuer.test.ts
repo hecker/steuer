@@ -20,6 +20,16 @@ test("Gewerbesteuer: Text und JSON", () => {
   assert.equal(JSON.parse(cli("gewerbesteuer", BUCHUNGEN, ...ANGABEN, "--json").stdout).messbetragCent, 179200);
 });
 
+test("Gewerbesteuer einer GbR: mit Feststellungsdatei", () => {
+  const gbr = [beispiel("gbr-2025.json"), "--angaben", beispiel("gbr-gewerbesteuer-2025.json")];
+  const { status, stdout, stderr } = cli("gewerbesteuer", ...gbr, "--anlage", beispiel("gbr-feststellung-2025.json"));
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Vergütungen an Beteiligte +12\.000,00 €/);
+  assert.match(stdout, /Voraussichtliche Gewerbesteuer: 6\.814,20 €/);
+  assert.match(cli("gewerbesteuer", ...gbr).stderr, /fehlt die Feststellungsdatei/);
+  assert.equal(cli("gewerbesteuer", ...gbr, "--anlage", "a.json", "--anlage", "b.json").status, 2);
+});
+
 test("Gewerbesteuer: falsche Aufrufe", () => {
   assert.equal(cli("gewerbesteuer", BUCHUNGEN).status, 2);
   assert.equal(cli("gewerbesteuer", BUCHUNGEN, ...ANGABEN, "--xml").status, 2);

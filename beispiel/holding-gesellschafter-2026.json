@@ -1,0 +1,63 @@
+{
+  "format": "steuern-holding/1",
+  "jahr": 2026,
+  "gesellschaft": {
+    "name": "Muster Fjordblick Beteiligungen GmbH", "rechtsform": "gmbh", "sitz": "Musterstadt", "hebesatz": 400,
+    "gesellschafter": [
+      {"name": "Ada Beispiel", "anteil": "15000,00", "art": "privat"},
+      {"name": "Ben Muster", "anteil": "5000,00", "art": "privat"},
+      {"name": "Cleo Probe", "anteil": "5000,00", "art": "privat"}
+    ],
+    "kirchensteuer": true
+  },
+  "zweck": {"lautVertrag": "nur-beteiligungen", "tatsaechlich": "nur-beteiligungen", "imJahrGeaendert": false},
+  "umsatzsteuer": {"status": "nicht-unternehmer", "ustIdNr": false, "voranmeldung": "quartal", "auslandsrechnungen": false},
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "gesellschafterwechsel": false,
+    "mehrereGesellschafter": true,
+    "ausland": false,
+    "auslandSonstiges": false,
+    "personengesellschaft": false,
+    "konzernabschluss": false,
+    "arbeitnehmer": false,
+    "eigeneUmsaetze": false,
+    "mehrereBetriebsstaetten": false,
+    "abweichendesWirtschaftsjahr": false,
+    "anderesVermoegen": false,
+    "wertaufholung": false,
+    "ausleihungGefaehrdet": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "vorjahr": {
+    "salden": {"1010": "50000,00", "1500": "60000,00", "2000": "25000,00", "2010": "30000,00", "2030": "35000,00", "2300": "20000,00"},
+    "verlustvortragKoerperschaftsteuer": "0,00",
+    "verlustvortragGewerbesteuer": "0,00",
+    "einlagekonto": "30000,00",
+    "feststellung": "2026-05-04",
+    "umsatz": "0,00",
+    "arbeitnehmer": 0
+  },
+  "beteiligungen": [
+    {"konto": "1010", "name": "Seefunk GmbH", "anteilJahresbeginn": "30", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false}
+  ],
+  "darlehen": [
+    {"konto": "2300", "name": "Darlehen von Ben Muster", "art": "vom-gesellschafter", "gesellschafter": "Ben Muster", "zinssatz": "5", "zinsmethode": "30/360", "zinsenJahresbeginn": "0,00", "vorherSchriftlich": true, "marktueblich": true, "ueber25Prozent": false}
+  ],
+  "vorgaenge": [
+    {"art": "einlage", "datum": "2026-02-02", "text": "Zuzahlung Ada Beispiel", "betrag": "3600,00", "gesellschafter": "Ada Beispiel"},
+    {"art": "einlage", "datum": "2026-02-02", "text": "Zuzahlung Ben Muster", "betrag": "1200,00", "gesellschafter": "Ben Muster"},
+    {"art": "einlage", "datum": "2026-02-03", "text": "Zuzahlung Cleo Probe", "betrag": "1200,00", "gesellschafter": "Cleo Probe"},
+    {"art": "kosten", "datum": "2026-03-16", "text": "Beratung zum Gesellschaftsvertrag", "kategorie": "rechtsberatung", "betrag": "500,00", "zahlungsdatum": "2026-03-20"},
+    {"art": "dividende", "datum": "2026-05-29", "text": "Dividende 2025", "beteiligung": "Seefunk GmbH", "betrag": "20000,00", "kapitalertragsteuer": "5000,00", "solidaritaetszuschlag": "275,00", "ausEinlagekonto": "0,00", "steuerbescheinigung": true},
+    {"art": "ausschuettung", "datum": "2026-06-15", "text": "Ausschüttung an alle", "betrag": "12500,00", "nachAnteilen": true, "kapitalertragsteuer": "3083,74", "solidaritaetszuschlag": "169,59", "kirchensteuer": "165,04"},
+    {"art": "steuerzahlung", "datum": "2026-06-15", "text": "Kapitalertragsteuer auf die Ausschüttung", "steuer": "kapitalertragsteuer", "fuerJahr": 2026, "betrag": "3417,63"},
+    {"art": "zinszahlung", "datum": "2026-12-31", "text": "Zinsen an Ben Muster", "darlehen": "Darlehen von Ben Muster", "betrag": "1000,00"},
+    {"art": "kosten", "datum": "2026-12-31", "text": "Kontoführung", "kategorie": "kontofuehrung", "betrag": "120,00", "zahlungsdatum": "2026-12-31"}
+  ],
+  "jahresende": {"bank": "66605,74", "rueckstellungAbschluss": "1500,00", "wertminderungen": []}
+}

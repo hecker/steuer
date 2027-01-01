@@ -38,6 +38,7 @@ export function leseGewerbesteuerangaben(inhalt: string): Gewerbesteuerangaben {
     finanzierung: leseFinanzierung(l.abschnitt("finanzierung")),
     spenden: l.liste("spenden", (s) => ({ an: s.text("an"), betrag: s.groesserNull("betrag") })),
     verlustvortrag: l.positiv("verlustvortrag"),
+    gleicheBeteiligteSeitVerlust: l.hat("gleicheBeteiligteSeitVerlust") ? l.antwort("gleicheBeteiligteSeitVerlust") : null,
     vomFinanzamtVerlangt: l.antwort("vomFinanzamtVerlangt"),
     vorauszahlungen: l.positiv("vorauszahlungen"),
   };

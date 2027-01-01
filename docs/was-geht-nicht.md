@@ -11,10 +11,10 @@
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen, Freiberufler und GbR | 2025, 2026 |
 | **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto und Miete aus einigen anderen Staaten | 2025, 2026 |
-| **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
+| **Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen und GbR mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
-| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist | 2025, 2026, 2027 |
 | **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
@@ -199,11 +199,13 @@
 
 </details>
 
-**Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer**
+**Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer**
 
 - Entscheiden, ob du Freiberufler bist oder ein Gewerbe hast. Das entscheidet das Finanzamt
 - Betriebe mit Bilanz. Der Gewinn kommt immer aus der EÜR
-- Personengesellschaften, z. B. GbR und KG. Für eine GbR schätzt der Befehl „feststellung“ die Steuer
+- KG, OHG, GmbH & Co. KG und andere Personengesellschaften außer der GbR
+- Spenden einer GbR
+- Alte Verluste einer GbR, wenn seit dem Verlust jemand kam, ging oder die Anteile sich geändert haben (§ 10a Satz 4 und 5 GewStG)
 - Mitgliedsbeiträge als Kürzung und Spenden über 20 % des Gewinns
 - Kurz gemietete Fahrzeuge, wenn Zinsen, Mieten und Lizenzen damit über den Freibetrag kommen können
 - Hebesatz nachsehen. Ihn nennt die Gemeinde
@@ -263,7 +265,6 @@
 
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft, stille Gesellschaft und Erbengemeinschaft
 - Gesellschaften mit Bilanz. Der Gewinn kommt immer aus der EÜR
-- Gewerbesteuererklärung der GbR. Den Messbetrag kannst du aus dem Bescheid eintragen oder schätzen lassen
 - Entscheiden, ob die GbR ein Gewerbe hat oder einen freien Beruf ausübt. Das entscheidet das Finanzamt
 - Auto, Räume, Geräte und Darlehen der Beteiligten (Sonderbetriebsvermögen), Ergänzungsrechnungen nach dem Kauf eines Anteils
 - Wechsel der Beteiligten oder der Anteile im Jahr, Auflösung und Verkauf
@@ -301,7 +302,8 @@
 - Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
-- Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen
+- Vorabausschüttungen und Ausschüttungen aus Rücklagen
+- Mehrere Gesellschafter: eine GmbH oder andere Gesellschaft als Gesellschafter, Ausschüttungen oder Zuzahlungen, die nicht den Anteilen folgen, und eigene Anteile der Gesellschaft
 - Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen
 - Anteilskäufe mit später fälligem Kaufpreis
 - Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
@@ -317,7 +319,6 @@
 - Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.
 - Die Gesellschaft ist aufgelöst oder wird abgewickelt.
 - In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
-- Die Holding hat mehr als einen Gesellschafter.
 - Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
 - Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.
 - Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.

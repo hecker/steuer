@@ -1,6 +1,6 @@
 ---
 name: jahresabschluss-holding
-description: Jahresabschluss kleine Holding für 2025, 2026 oder 2027 vorbereiten, für GmbH oder UG mit einem Gesellschafter, die Beteiligungen hält. Unterlagen abfragen, mit dem Rechenkern Bilanz, GuV, Körperschaftsteuer und Gewerbesteuer rechnen, Ergebnis erklären, nächste Schritte nennen. Verwenden bei „Holding“, „Beteiligungen“, „Dividende“, „§ 8b“, „Offenlegung“, „E-Bilanz“.
+description: Jahresabschluss kleine Holding für 2025, 2026 oder 2027 vorbereiten, für GmbH oder UG mit einem oder mehreren Gesellschaftern, die Beteiligungen hält. Unterlagen abfragen, mit dem Rechenkern Bilanz, GuV, Körperschaftsteuer und Gewerbesteuer rechnen, Ergebnis erklären, nächste Schritte nennen. Verwenden bei „Holding“, „Beteiligungen“, „Dividende“, „§ 8b“, „Offenlegung“, „E-Bilanz“.
 ---
 
 # Jahresabschluss kleine Holding
@@ -18,11 +18,11 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst. Danach braucht es ein neues Terminal.
 
-Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich zu Schritt 5. Für das Jahr der Gründung gibt es `beispiel/holding-gruendung-2026.json`.
+Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich zu Schritt 5. Mit mehreren Gesellschaftern gibt es `beispiel/holding-gesellschafter-2026.json`, für das Jahr der Gründung `beispiel/holding-gruendung-2026.json`.
 
 ## 1. Passt das Werkzeug?
 
-Es passt für GmbH oder UG im Inland, ein Gesellschafter, Geschäftsjahr bis zum 31.12., auch im Jahr der Gründung, keine Angestellten, keine eigenen Umsätze. Hat die Gesellschaft ein laufendes Geschäft, nimm `.agents/skills/jahresabschluss-gmbh/SKILL.md`.
+Es passt für GmbH oder UG im Inland, nur Privatpersonen als Gesellschafter, Geschäftsjahr bis zum 31.12., auch im Jahr der Gründung, keine Angestellten, keine eigenen Umsätze. Hat die Gesellschaft ein laufendes Geschäft, nimm `.agents/skills/jahresabschluss-gmbh/SKILL.md`.
 
 Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/holding/format.ts` unter `AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Holding unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 
@@ -38,11 +38,13 @@ Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen
 
 Für die E-Bilanz des Gründungsjahres und der Eröffnungsbilanz und für das Unternehmensregister schreibt das Programm in diesem Jahr keine Dateien. Die Konten gibt `--saldenliste` aus.
 
+**Mehrere Gesellschafter:** Lass dir die Gesellschafterliste der Holding geben und trag jeden mit seinem Anteil in Euro ein (`docs/holdingdatei.md`). Frag bei jeder Zuzahlung und jedem Darlehen, von wem oder an wen. Frag auch, ob der Gewinn nach Anteilen verteilt wurde. Die Steuer auf eine Ausschüttung kommt aus `pnpm steuern ausschuettung`, nie aus deiner Rechnung.
+
 ## 2. Unterlagen
 
 Bitte um:
 
-- Gesellschaftsvertrag und Handelsregisterauszug
+- Gesellschaftsvertrag, Gesellschafterliste und Handelsregisterauszug
 - Abschluss des Vorjahres mit Kontensalden und den Beschluss dazu
 - Bescheide: Körperschaftsteuer, Gewerbesteuer, Verlustvorträge, steuerliches Einlagekonto, Vorauszahlungen
 - Kontoauszüge des ganzen Jahres
@@ -142,7 +144,7 @@ Nenne die Fristen aus der Ausgabe. Geh dann Schritt für Schritt vor, der Mensch
 
 1. **Anhang** schreiben, wenn nötig. Die Mindestpunkte stehen in der Ausgabe. Du darfst einen Entwurf im Datenordner anlegen, Zahlen nur aus der Ausgabe.
 2. **Abschluss** mit Datum unterschreiben (Geschäftsführung).
-3. **Beschluss** des Gesellschafters: Abschluss feststellen, über den Gewinn entscheiden, aufschreiben, unterschreiben. Vorlage für genau einen Gesellschafter: <https://steuern.dev/vorlagen/gesellschafterbeschluss-jahresabschluss.md>. Zahlen nur aus der Ausgabe.
+3. **Beschluss** der Gesellschafter: Abschluss feststellen, über den Gewinn entscheiden, aufschreiben, unterschreiben. Vorlage für genau einen Gesellschafter: <https://steuern.dev/vorlagen/gesellschafterbeschluss-jahresabschluss.md>. Sind es mehrere, kommt die Vorlage aus Schritt 7. Zahlen nur aus der Ausgabe.
 4. **E-Bilanz:** „Mein ELSTER“ nimmt sie nicht an. Nötig ist ein eigenes Programm, z. B. myebilanz. Die Kontensalden dafür:
 
    ```sh

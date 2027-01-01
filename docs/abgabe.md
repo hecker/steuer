@@ -68,6 +68,8 @@ Der Befehl rechnet zuerst wie sonst auch. Bricht die Rechnung ab, gibt es auch h
 | Voranmeldung, Zusammenfassende Meldung | `pnpm steuern abgabe buchungen-2026.json --zeitraum 2026-Q1` |
 | Umsatzsteuer-Jahreserklärung, EÜR | `pnpm steuern abgabe buchungen-2026.json` |
 | Gewerbesteuer | `pnpm steuern abgabe buchungen-2025.json --anlage gewerbesteuer-2025.json` |
+| Gewerbesteuer einer GbR | `pnpm steuern abgabe gbr-2025.json --anlage gewerbesteuer-2025.json --anlage feststellung-2025.json` |
+| Feststellungserklärung einer GbR | `pnpm steuern abgabe feststellung-2025.json --anlage gbr-2025.json` |
 | Jahresabschluss einer GmbH oder UG | `pnpm steuern abgabe buchungen-2026.json --anlage abschluss-2026.json` |
 | Jahresabschluss einer Holding | `pnpm steuern abgabe holding-2026.json` |
 | Hinterlegen oder Veröffentlichen | `pnpm steuern abgabe offenlegung-2026.json --anlage holding-2026.json` |
@@ -121,6 +123,7 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 
 - Der Befehl sieht nur, was in den Dateien steht. Eine Einnahme, die niemand eingetragen und nach der niemand gefragt hat, findet er nur über den Kontoauszug.
 - Steht „geschätzt“ nur in einem Text und nicht unter `schaetzungen`, ist das nur ein Hinweis.
+- Hinweise aus der Rechnung stehen bei Gewerbesteuer, Feststellung, Einkommensteuer und Holding auch hier. Bei anderen Dateien zeigt sie nur der eigene Befehl.
 - Trägst du Zahlen von Hand in „Mein ELSTER“ ein, hält dich niemand auf. Gesperrt sind nur die Dateien dieses Programms.
 - Bei einer Liquidation rechnet das Programm nur Zahlen. Eine Prüfung vor der Abgabe gibt es dafür nicht.
 - Lohnsteuer-Anmeldung, Gewinnausschüttung und Antrag auf andere Vorauszahlungen prüft der Befehl noch nicht. Die Werte zeigen `lohnsteuer`, `ausschuettung` und `vorauszahlungen`.
