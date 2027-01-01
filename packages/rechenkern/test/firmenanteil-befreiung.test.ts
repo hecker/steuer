@@ -114,3 +114,14 @@ test("Nachsteuer, die nicht sicher geht, bricht ab", () => {
   // Bisher ganz frei, nach dem Verkauf eines Teils nicht mehr: auch dann offen
   bricht(/Freibetrag für Pflege/, { verhaeltnis: "nichte-neffe", ...pflege }, { wert: "1100000,00", verstoss: { ...verkauft.verstoss, verkaeufe: [{ am: "2025-06-02", nennbetrag: "100,00", erloesNeuAngelegt: false }] } });
 });
+
+test("Zugewinn eingetragen: kein Hinweis, dass er fehlt, auch wenn erst die Nachsteuer Steuer bringt", () => {
+  // Bisher 425.000 − 212.500, unter den Freibeträgen. Danach 2.200.000 − 1.100.000 − 756.000 = 344.000, 15 %
+  const mit = rechne(witwe(2_200_000, geld(200_000)), verkauft);
+  assert.deepEqual([mit.steuerCent, mit.nachsteuer?.nachsteuerCent], [0, 5_160_000]);
+  assert.doesNotMatch(mit.hinweise.join("\n"), /Ohne Ehevertrag/);
+  // Ohne den Abschnitt: 1.444.000, 19 %
+  const ohne = rechne(witwe(2_200_000, { ...geld(200_000), zugewinn: undefined }), verkauft);
+  assert.deepEqual([ohne.steuerCent, ohne.nachsteuer?.nachsteuerCent], [0, 27_436_000]);
+  assert.match(ohne.hinweise.join("\n"), /Nachsteuer kann deshalb viel niedriger sein, auch null\. Mit dem Abschnitt „zugewinn“/);
+});
