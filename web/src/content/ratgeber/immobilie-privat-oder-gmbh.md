@@ -81,7 +81,7 @@ Im Beispiel erfüllt die eigene GmbH das, die Holding nicht. Ohne die Kürzung b
 
 Beides war am 1. Januar 2027 nicht beschlossen und ist nicht eingerechnet:
 
-- **Einkommensteuer:** Der Entwurf der Bundesregierung sieht 45&nbsp;% ab 250.000 Euro und 47&nbsp;% ab 280.000 Euro Einkommen vor (Bundestags-Drucksache 21/8235).
+- **Einkommensteuer:** Der Entwurf der Bundesregierung sieht 45&nbsp;% ab 250.000 Euro und 47&nbsp;% ab 280.000 Euro Einkommen vor, bei kleinen und mittleren Einkommen sinkt die Steuer meist etwas (Bundestags-Drucksache 21/8235).
 - **Grunderwerbsteuer:** Ein Entwurf des Finanzministeriums vom 23. November 2026 will ab Juli 2027 mehr Fälle mit Anteilen besteuern.
 
 ## Häufige Fehler

@@ -122,3 +122,14 @@ test('Umsatzsteuerverprobung: Mit der vergessenen Rechnung nennt das Programm ge
   const passt = steuern('buecher', 'beispiel/gmbh-2026.json', '--angaben', 'beispiel/gmbh-abschluss-2026.json', '--zeige', 'umsatzsteuer')
   assert.equal(passt.text.match(/^Voranmeldung \d\. Quartal 2026: passt$/gm)?.length, 4)
 })
+
+test('Hausverkauf: Leerstand nach dem Auszug schadet, wenn nicht immer und nicht über drei Kalenderjahre selbst bewohnt', () => {
+  assert.match(artikel('haus-verkaufen-steuer-zehn-jahre'), /schadet der Leerstand nur dann nicht, wenn du im Jahr des Auszugs und in den zwei Jahren davor dort gewohnt hast/)
+  const verkauf = (einzug: string) =>
+    steuern('immobilienverkauf', geaendert('immobilienverkauf-2025.json', (d) => {
+      const teil = d.objekte[0].teile[1]
+      teil.nutzung = [teil.nutzung[0], { ab: einzug, art: 'eigen' }, { ab: '2024-02-01', art: 'leer-nach-auszug' }]
+    })).text
+  assert.match(verkauf('2023-12-01'), /Zu versteuern: 85\.200,00 €/)
+  assert.match(verkauf('2022-12-01'), /Verkauf am 20\.05\.2025: steuerfrei/)
+})

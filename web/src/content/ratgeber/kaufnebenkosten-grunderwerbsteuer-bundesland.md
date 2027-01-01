@@ -57,7 +57,9 @@ Stand 1. Januar 2027. Es gilt der Satz des Landes, in dem die Immobilie steht. J
 | Schleswig-Holstein | [6,5&nbsp;%](https://www.schleswig-holstein.de/DE/fachinhalte/H/haushalt_landeshaushalt/Downloads/HHE2026/ep11.pdf?__blob=publicationFile&v=3) | 13.000 |
 | Thüringen | [5&nbsp;%](https://finanzen.thueringen.de/fileadmin/medien_tfm/bilanz_finanzaemter_2025_bf.pdf) | 10.000 |
 
-In Nordrhein-Westfalen liegt ein Gesetzentwurf für 5&nbsp;% im Landtag (Drucksache 18/21628). Er ist nicht beschlossen.
+In Nordrhein-Westfalen liegt ein [Gesetzentwurf für 5&nbsp;%](https://www.landtag.nrw.de/portal/WWW/dokumentenarchiv/Dokument/MMD18-21628.pdf) im Landtag. Er soll für Käufe ab dem 1. Januar 2027 gelten, war an diesem Tag aber nicht beschlossen. Bis dahin gelten 6,5&nbsp;%.
+
+Für Schleswig-Holstein führt der Link zum Haushaltsplan des Landes. Er nennt den Satz und das Gesetz dazu.
 
 ## Beispiel mit erfundenen Zahlen
 
@@ -93,7 +95,11 @@ Notar und Grundbuch sind nach den gesetzlichen Gebühren gerechnet. Die echte Re
 
 ## Was beim Makler gilt
 
-Kaufst du als Verbraucher eine Wohnung oder ein Einfamilienhaus, darfst du nicht mehr zahlen als der Verkäufer. Arbeitet der Makler für beide, zahlen beide gleich viel. Hat ihn nur der Verkäufer beauftragt, zahlst du erst, wenn der Verkäufer seinen Teil nachweislich gezahlt hat.
+Kaufst du als Verbraucher eine Wohnung oder ein Einfamilienhaus, kommt es darauf an, wer den Makler beauftragt hat:
+
+- **Ihr beide:** Ihr zahlt gleich viel.
+- **Nur der Verkäufer:** Du kannst dich im Vertrag an den Kosten beteiligen, aber höchstens so viel zahlen wie der Verkäufer. Fällig ist dein Teil erst, wenn der Verkäufer seinen nachweislich gezahlt hat.
+- **Nur du:** Du zahlst ihn, auch allein.
 
 ## Was du absetzen kannst
 

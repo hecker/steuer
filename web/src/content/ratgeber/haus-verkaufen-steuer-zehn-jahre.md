@@ -34,7 +34,7 @@ Nora hat im Juni 2018 ein Haus mit zwei Wohnungen gekauft und verkauft es im Mai
 | Kosten des Verkaufs | −6.000,00 |
 | **Gewinn** | **85.200,00** |
 
-Preis und Kosten werden nach der Fläche geteilt. Die 85.200 Euro kommen zu Noras übrigem Einkommen dazu. Bei einem Kaufvertrag ab dem 17. Juni 2028 wäre das ganze Haus steuerfrei.
+Preis und Kosten werden nach der Fläche geteilt. Die 85.200 Euro kommen zu Noras übrigem Einkommen dazu. Bei einem Verkaufsvertrag ab dem 17. Juni 2028 wäre das ganze Haus steuerfrei.
 
 **Mit deinen Zahlen rechnen:** Das Beispiel kommt aus `pnpm steuern immobilienverkauf beispiel/immobilienverkauf-2025.json`. Ohne Verkauf nennt dir der Befehl nur den ersten steuerfreien Tag. Die Steuer selbst rechnet er nicht. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/immobilienverkaufsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zum Immobilienverkauf](https://github.com/hecker/steuer/blob/main/.agents/skills/immobilienverkauf/SKILL.md).
 
@@ -60,9 +60,9 @@ Einer der beiden Wege reicht:
 | Eltern oder Geschwister, auch ohne Miete | nein |
 | Mieter, auch nur in einem Zimmer | nein, für diesen Teil |
 
-Leerstand nach deinem Auszug schadet nicht, wenn du nachweisen kannst, dass du verkaufen wolltest.
+**Steht die Wohnung nach deinem Auszug leer,** kommt es auf den Weg an. Beim ersten Weg schadet das nicht, wenn du nachweisen kannst, dass du verkaufen wolltest. Hast du nicht immer selbst dort gewohnt, schadet der Leerstand nur dann nicht, wenn du im Jahr des Auszugs und in den zwei Jahren davor dort gewohnt hast.
 
-**Bei einer Scheidung** gilt seit Dezember 2026 eine weitere Ausnahme: Gehört der Verkauf zur Scheidungsvereinbarung oder zum Scheidungsverfahren, zählt die eigene Nutzung bis zur Trennung.
+**Bei einer Scheidung** gibt es eine weitere Ausnahme: Gehört der Verkauf zur Scheidungsvereinbarung oder zum Scheidungsverfahren, zählt die eigene Nutzung bis zur Trennung. Sie steht seit Dezember 2026 im Gesetz und gilt für alle offenen Fälle, also auch für frühere Verkäufe, wenn der Steuerbescheid noch geändert werden kann.
 
 ## Wie viel zu versteuern ist
 

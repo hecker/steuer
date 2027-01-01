@@ -42,6 +42,8 @@ Kim gehört eine GmbH mit 140.000 Euro Gewinn vor Steuern. 60.000 Euro davon mö
 
 Kranken- und Altersvorsorge zahlt Kim selbst. Diese Kosten fehlen in allen Zeilen und können je nach Weg verschieden hoch sein. Mit höherem übrigem Einkommen kostet das Gehalt mehr Steuer. Die Tabelle ist deshalb keine Rangliste.
 
+Gerechnet ist mit dem Steuertarif von 2026, der nach dem Gesetz vom 1. Januar 2027 auch für 2027 gilt. Im Bundestag liegt ein [Entwurf für einen neuen Tarif](https://dserver.bundestag.de/btd/21/082/2108235.pdf), der schon für das ganze Jahr 2027 gelten soll, mit einem Grundfreibetrag von 12.564 statt 12.348 Euro. Wird er so beschlossen, ändern sich Kims Zahlen.
+
 Drei weitere Wege lassen sich nicht direkt daneben stellen, weil danach noch etwas offen ist:
 
 | Weg | Privat in Euro | Was offen bleibt |
