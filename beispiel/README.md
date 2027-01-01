@@ -116,3 +116,4 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Vermögen:** Anlagen 3.150 (Werkbank 1.800, Laptop 1.350) + Waren 9.000 + offene Rechnung 5.950 + Geld 40.465 + Versicherung 300 = **58.865,00 €**.
 - **Kapital und Schulden:** 25.000 + 8.070 + 10.919,15 + Steuern 4.317,85 (1.950 + 129,25 + 2.238,60) + Abschlusskosten 1.600 + Darlehen 4.000 + Anzahlung 2.000 + Umsatzsteuer 1.558 + Löhne 500 + Wartung 900 = **58.865,00 €**.
 - **Umsatzsteuer am 31.12.:** 950 + 380 + 228 = 1.558 €, genau die Voranmeldung für das 4. Quartal.
+- **Anlagenspiegel:** Kaufpreise 3.600 (Werkbank) + Zugang 2.100 (Laptop 1.800, Bohrmaschine 300) − Abgang 300 = 5.400 €. Abschreibungen 1.200 + 1.350 − 300 = 2.250 €. Bleiben **3.150,00 €**. Die Bohrmaschine ist ein geringwertiges Wirtschaftsgut: Sie kommt dazu und geht im selben Jahr wieder ab.

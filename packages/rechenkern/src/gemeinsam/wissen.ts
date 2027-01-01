@@ -16,6 +16,12 @@ import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { 
 import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" };
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
+import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
+import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
+import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
+import gewerbesteuer2027 from "../../wissen/2027/gewerbesteuer.json" with { type: "json" };
+import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { type: "json" };
+import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
@@ -59,11 +65,14 @@ export interface Formularzeile {
 /** Position der Taxonomie und die Seite, auf der ihr Wert positiv ist: "soll" oder "haben" */
 export type Taxonomieposition = readonly string[];
 
-/** Auszug aus der amtlichen HGB-Taxonomie für die E-Bilanz einer kleinen Holding */
+/** Auszug aus der amtlichen HGB-Taxonomie für die E-Bilanz einer kleinen Kapitalgesellschaft */
 export interface EBilanzwissen {
   /** Datum der Taxonomie, Teil der Namensräume */
   stand: string;
+  /** Konten der Holding */
   konten: Record<string, Taxonomieposition>;
+  /** Konten der GmbH mit laufendem Geschäft */
+  kontenGmbh: Record<string, Taxonomieposition>;
   ergebnisverwendung: Record<string, Taxonomieposition>;
   /** Position zu Oberposition und Vorzeichen in der Summe */
   summen: Record<string, readonly (string | number)[]>;
@@ -86,13 +95,13 @@ export interface Wissensdatei {
 export const wissensdateien: readonly Wissensdatei[] = [
   umsatzsteuer2025, umsatzsteuer2026, umsatzsteuer2027, sondervorauszahlung2027, euer2025, euer2026,
   umsatzsteuerjahr2026, umsatzsteuerjahr2027,
-  jahresabschluss2025, jahresabschluss2026,
-  koerperschaftsteuer2025, koerperschaftsteuer2026,
-  gewerbesteuer2025, gewerbesteuer2026,
-  ausschuettung2025, ausschuettung2026,
+  jahresabschluss2025, jahresabschluss2026, jahresabschluss2027,
+  koerperschaftsteuer2025, koerperschaftsteuer2026, koerperschaftsteuer2027,
+  gewerbesteuer2025, gewerbesteuer2026, gewerbesteuer2027,
+  ausschuettung2025, ausschuettung2026, ausschuettung2027,
   // Die Taxonomie 6.9 gilt auch für 2025 (BMF-Schreiben vom 10.06.2025).
-  { ...ebilanz2026, jahr: 2025 }, ebilanz2026,
-  fristen2025, fristen2026,
+  { ...ebilanz2026, jahr: 2025 }, ebilanz2026, ebilanz2027,
+  fristen2025, fristen2026, fristen2027,
   zusammenfassend2025, zusammenfassend2026, zusammenfassend2027,
   rechnung2025, rechnung2026, rechnung2027,
   anteilstausch2026, anteilstausch2027,
@@ -131,7 +140,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung",
-  koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding", ebilanz: "E-Bilanz",
+  koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Jahresabschluss", ebilanz: "E-Bilanz",
 };
 
 export function ladeWissen(thema: string, jahr: number): Wissen {
@@ -145,7 +154,7 @@ export function ladeWissen(thema: string, jahr: number): Wissen {
 
 /**
  * Grenzen für den Abzug von Kosten. Sie sperren auch die Vorsteuer (§ 15 Abs. 1a UStG) und sind deshalb schon für die
- * Voranmeldung nötig. Gibt es für ein Jahr noch keine EÜR, stehen sie im Wissen zur Umsatzsteuer.
+ * Voranmeldung nötig, außerdem für den Jahresabschluss. Gibt es für ein Jahr noch keine EÜR, stehen sie im Wissen zur Umsatzsteuer.
  */
 export function ladeAbzugsgrenzen(jahr: number): Wissen {
   return ladeWissen(unterstuetzteJahre("euer").includes(jahr) ? "euer" : "umsatzsteuer", jahr);

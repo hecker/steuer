@@ -109,5 +109,5 @@ export const NIE_ENTHALTEN: readonly string[] = [
   "Einkommensteuererklärung, Lohnsteuer",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "Personengesellschaften, z. B. GbR",
-  "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf",
+  "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf",
 ];

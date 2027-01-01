@@ -20,9 +20,19 @@ test("GmbH: Text, JSON und Saldenliste", () => {
   assert.match(cli("gmbh", buchungen, ...angaben, "--saldenliste").stdout, /^1020;3150,00;Geräte, Möbel und andere Anlagen\n/);
 });
 
+test("GmbH: E-Bilanz-Datei auf der Ausgabe, Hinweise daneben", () => {
+  const { status, stdout, stderr } = cli("gmbh", buchungen, ...angaben, "--ebilanz");
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /^<\?xml /);
+  assert.match(stdout, /<\/xbrli:xbrl>\n$/);
+  assert.match(stderr, /Entwurf/);
+  assert.match(stderr, /Anlagenspiegel kennt nur Anlagen aus der Buchungsdatei/);
+});
+
 test("GmbH: falsche Aufrufe", () => {
   assert.match(cli("gmbh", buchungen).stderr, /Bitte die Abschlussdatei angeben/);
-  assert.equal(cli("gmbh", buchungen, ...angaben, "--ebilanz").status, 2);
+  assert.match(cli("euer", buchungen, "--ebilanz").stderr, /nur bei „holding“ und „gmbh“/);
+  assert.match(cli("gmbh", buchungen, ...angaben, "--ebilanz", "--json").stderr, /Bitte nur eines angeben/);
   assert.equal(cli("euer", buchungen, ...angaben).status, 2);
   assert.match(cli("euer", buchungen).stderr, /Befehl „gmbh“/);
   const vertauscht = cli("gmbh", buchungen, "--angaben", buchungen);

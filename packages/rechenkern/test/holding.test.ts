@@ -450,7 +450,7 @@ test("Größe: zwei Stichtage zählen", () => {
 test("Fehler in der Datei brechen ab", () => {
   const faelle: [(d: Datei) => void, RegExp][] = [
     [(d) => { d.format = "steuern-buchungen/1"; }, /Unbekanntes Format/],
-    [(d) => { d.jahr = 2027; }, /2027 wird nicht unterstützt/],
+    [(d) => { d.jahr = 2028; }, /2028 wird nicht unterstützt/],
     [(d) => { d.jahresende.bank = "94579,51"; }, /Unterschied: 0,01 €/],
     [(d) => { d.vorjahr.salden["1500"] = "41500,01"; }, /gehen nicht auf/],
     [(d) => { d.vorjahr.salden["9999"] = "1,00"; }, /Konto 9999/],

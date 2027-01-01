@@ -64,8 +64,8 @@
     "steuernErledigt": true
   },
   "geldkonten": [
-    { "name": "Geschäftskonto", "jahresende": "40265,00" },
-    { "name": "Kasse", "jahresende": "200,00" }
+    { "name": "Geschäftskonto", "jahresende": "40265,00", "art": "bank" },
+    { "name": "Kasse", "jahresende": "200,00", "art": "kasse" }
   ],
   "vorraete": "9000,00",
   "sozialabgaben": "1750,00",
@@ -84,5 +84,14 @@
     { "steuer": "solidaritaetszuschlag", "fuerJahr": 2025, "betrag": "33,00", "datum": "2026-08-14" },
     { "steuer": "gewerbesteuer", "fuerJahr": 2025, "betrag": "500,00", "datum": "2026-08-21" },
     { "steuer": "koerperschaftsteuer", "fuerJahr": 2026, "betrag": "400,00", "datum": "2026-12-10" }
-  ]
+  ],
+  "ebilanz": {
+    "steuernummer": "9999012345678",
+    "strasse": "Musterstraße",
+    "hausnummer": "12",
+    "plz": "10115",
+    "ort": "Berlin",
+    "geschaeftstaetigkeit": "Handel mit Lampen und Montage",
+    "vorjahrBeginn": "2025-01-01"
+  }
 }
