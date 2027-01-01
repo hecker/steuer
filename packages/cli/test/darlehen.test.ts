@@ -41,6 +41,7 @@ test("Darlehen: Familie ohne Zinsen, langer Plan gekürzt", () => {
 });
 
 test("Darlehen: falsche Aufrufe", () => {
+  assert.match(cli("darlehen", "--jahr", "2026").stderr, /Die Datei mit deinen Angaben fehlt/);
   assert.equal(cli("darlehen", beispiel).status, 2);
   assert.equal(cli("darlehen", beispiel, "--jahr", "26").status, 2);
   assert.equal(cli("schenkung", beispiel, "--jahr", "2026").status, 2);
