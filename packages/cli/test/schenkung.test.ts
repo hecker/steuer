@@ -18,6 +18,14 @@ test("Schenkung: Text, JSON und Brief", () => {
   assert.match(cli("schenkung", beispiel, "--schreiben").stdout, /Anzeige einer Schenkung nach § 30 ErbStG[\s\S]*03\.05\.2021/);
 });
 
+test("Schenkung einer Immobilie: Rechenweg und Tage", () => {
+  const { status, stdout, stderr } = cli("schenkung", join(wurzel, "beispiel/schenkung-immobilie-2027.json"));
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Voraussichtliche Steuer: 2\.800,00 €/);
+  assert.match(stdout, /mal 11,179 \(Frau, 70 Jahre\)\s+335\.370,00 €/);
+  assert.match(stdout, /Diese Tage merken:\n- 20\.05\.2029: [^\n]+\n- 15\.03\.2032: /);
+});
+
 test("Schenkung: falsche Aufrufe", () => {
   assert.equal(cli("schenkung", beispiel, "--xml").status, 2);
   assert.equal(cli("schenkung", beispiel, "--json", "--schreiben").status, 2);

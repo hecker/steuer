@@ -27,6 +27,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `vorauszahlungen-2027.json` | Fahrradwerkstatt verliert einen großen Kunden: Steuern geschätzt, Vorauszahlungen zu hoch, Betrag zum Zurücklegen |
 | `vorauszahlungen-atelier-2026.json` | Atelier, Schätzung mit Gewinn und Umsatzsteuer aus `atelier-2026.json` |
+| `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
@@ -248,6 +249,13 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Für die erste Schenkung war nichts zu zahlen: 12.000 € lagen unter dem Freibetrag. Abzug 0 €
 - Mindeststeuer: 45.000 − 20.000 = 25.000 €, davon 15 % = 3.750 €. Es bleibt beim höheren Betrag
 - Anzeige: drei Monate ab 20.11.2026 ist der 20.02.2027, ein Samstag, also bis Montag, 22.02.2027
+
+**Schenkung einer Immobilie 2027:** Mietshaus, ganz vermietet, Wert 930.000 €.
+
+- Abschlag: 10 % = 93.000 €, es bleiben 837.000 €
+- Nießbrauch: 42.000 − 12.000 = 30.000 € im Jahr. Höchstens 930.000 / 18,6 = 50.000 €, also keine Kürzung. Mutter, 70 Jahre: 30.000 × 11,179 = 335.370 €
+- Kredit und Nießbrauch: 435.370 €, davon zählen 90 % = 391.833 €
+- 837.000 − 391.833 − 5.167 Notar = 440.000 €, nach dem Freibetrag 40.000 €, davon 7 % = **2.800 €**
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 

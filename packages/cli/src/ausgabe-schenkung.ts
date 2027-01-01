@@ -13,6 +13,7 @@ export function schenkungText(s: Schenkungsergebnis): string {
     s.anzeige.grund,
     ...(s.brief ? ["Vorlage für den Brief: derselbe Befehl mit --schreiben"] : []),
     ...s.rechnung.flatMap((r) => ["", ...tabelle([r.titel, ""], r.schritte.map((z) => [z.text, alsText(z.betragCent)]), [1])]),
+    ...liste("Diese Tage merken:", s.termine.map((t) => `${tagAlsText(t.am)}: ${t.was}`)),
     ...(schenkung ? [
       "", `Freibetrag für weitere Schenkungen von ${s.von}: noch ${alsText(s.freibetragRestCent)}`,
       ...s.zaehltNichtMehr.map((z) => `- ${alsText(z.wertCent)} vom ${tagAlsText(z.am)} zählen ab ${tagAlsText(z.ab)} nicht mehr mit`),
