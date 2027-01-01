@@ -8,6 +8,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 | Wunsch | Datei |
 | --- | --- |
+| Kann ich das selbst machen? Unterlagen für eine einmalige Prüfung durch eine Steuerberatung | `.agents/skills/eignung/SKILL.md` |
 | Umsatzsteuer-Voranmeldung, Zusammenfassende Meldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
 | Einnahmenüberschussrechnung (EÜR) | `.agents/skills/euer/SKILL.md` |
@@ -38,7 +39,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 3. **Pakete laden:** `cd steuern && pnpm install`. Wechsle immer im selben Befehl in den Ordner des Repos, sonst legt pnpm Dateien im falschen Ordner an. Das lädt nur die Pakete des Projekts und braucht keine Rückfrage.
 4. **Beispiel rechnen**, auch im Ordner des Repos: `pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3`
 5. **Ergebnis zeigen**, kurz und in Alltagssprache: dass die Firma erfunden ist, was zu zahlen ist, bis wann, und die Kennzahlen mit ihren Werten aus der Ausgabe. Nenn auch `pnpm app --beispiel`: Damit kann der Mensch dasselbe Beispiel im Browser ansehen.
-6. **Fragen, was gebraucht wird:** Voranmeldung, EÜR, Einkommensteuer oder Jahresabschluss einer GmbH oder UG, und für welchen Zeitraum. Sag vorher einmal: Es ist keine Steuerberatung, und was du liest, geht an deinen Anbieter. Lies keine echten Unterlagen, bevor der Mensch dir den Ordner nennt.
+6. **Fragen, was gebraucht wird:** Voranmeldung, EÜR, Einkommensteuer oder Jahresabschluss einer GmbH oder UG, und für welchen Zeitraum. Sag vorher einmal: Es ist keine Steuerberatung, und was du liest, geht an deinen Anbieter. Lies keine echten Unterlagen, bevor der Mensch dir den Ordner nennt. Ist unklar, ob sein Fall hier geht, fang mit `.agents/skills/eignung/SKILL.md` an.
 
 Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
 
@@ -94,6 +95,8 @@ pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
+pnpm steuern eignung --thema euer --thema est                     # Kann ich das selbst machen? Fragen dazu, auch --json
+pnpm steuern eignung beispiel/eignung-2025.json                   # Ergebnis je Thema, auch --json, --paket
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md

@@ -52,6 +52,8 @@ const AUFRUFE: readonly string[][] = [
   ["rechnung", "beispiel/e-rechnung-2026.xml", "--json"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.csv`, "--angaben", `${KONTO}/konto-csv-2026.json`, "--json"],
+  ["eignung", "--thema", "euer"],
+  ["eignung", "beispiel/eignung-2025.json", "--paket"],
   ["umfang"],
   ["--hilfe"],
 ];

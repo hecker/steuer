@@ -1,6 +1,6 @@
 /**
  * Erzeugt aus den Vorlagen in packages/rechenkern/wissen/seiten je Steuerjahr eine lesbare Seite in docs/steuerwissen,
- * dazu die Übersicht, llms.txt, docs/was-geht-nicht.md und in der README den Auftrag für KI-Agenten und die Kurzfassung dessen, was unterstützt ist und was nicht. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
+ * dazu die Übersicht, llms.txt, docs/was-geht-nicht.md, die Stände der Fragen im Beispiel zur Eignung und in der README den Auftrag für KI-Agenten und die Kurzfassung dessen, was unterstützt ist und was nicht. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
  *
  * node scripts/steuerwissen.ts            schreiben
  * node scripts/steuerwissen.ts --pruefen  nur vergleichen
@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NIE_ENTHALTEN, alsText, tagAlsText, umfang } from "@steuern/rechenkern";
+import { NIE_ENTHALTEN, alsText, erstelleFragebogen, tagAlsText, umfang } from "@steuern/rechenkern";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../packages/rechenkern/src/gemeinsam/wissen.ts";
 import { agenten } from "../web/src/lib/agenten.ts";
 import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteuer/zeitraum.ts";
@@ -16,6 +16,7 @@ import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteu
 const VORLAGEN = "packages/rechenkern/wissen/seiten";
 const ZIEL = "docs/steuerwissen";
 const UMFANG_DATEI = "docs/was-geht-nicht.md";
+const EIGNUNG_BEISPIEL = "beispiel/eignung-2025.json";
 const REPO = "https://github.com/hecker/steuern/blob/main";
 const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", altersvorsorgedepot: "Altersvorsorgedepot" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
@@ -170,6 +171,15 @@ function readme(wurzel: string): string {
   }, text);
 }
 
+/** Ändert sich eine Liste in `umfang`, passt der Stand im Beispiel nicht mehr. Die Antworten darin bleiben, wie sie sind. */
+function eignungsbeispiel(wurzel: string): string {
+  const fragen = erstelleFragebogen([]);
+  const daten = JSON.parse(readFileSync(join(wurzel, EIGNUNG_BEISPIEL), "utf8")) as { ohneBefehl: { stand: string }; themen: { thema: string; stand: string }[] };
+  daten.ohneBefehl.stand = fragen.ohneBefehl.stand;
+  for (const t of daten.themen) t.stand = fragen.themen.find((f) => f.thema === t.thema)?.stand ?? "";
+  return `${JSON.stringify(daten, null, 2)}\n`;
+}
+
 /** Alle erzeugten Dateien: Pfad und Inhalt. */
 export function erzeuge(wurzel: string): Map<string, string> {
   const seiten: Seite[] = [];
@@ -235,10 +245,11 @@ ${auftrag(wurzel)}
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
+- [Eignungsdatei](${REPO}/docs/eignungsdatei.md): Format der Antworten auf den Fragebogen, ob sich ein Fall zum Selbermachen eignet
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;
-  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", readme(wurzel)],
+  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", readme(wurzel)], [EIGNUNG_BEISPIEL, eignungsbeispiel(wurzel)],
     [UMFANG_DATEI, `<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/src/umfang.ts. Nicht von Hand ändern. -->\n\n# steuern: Was geht und was nicht\n\n${umfangMarkdown("##")}\n`]]);
 }
 

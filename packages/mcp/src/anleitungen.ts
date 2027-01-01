@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const WURZEL = resolve(import.meta.dirname, "../../..");
-const FORMATE = ["buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "gewerbesteuerdatei", "auskunftsdatei", "offenlegungsdatei", "verspaetungsdatei", "kontoabgleich", "e-rechnung"];
+const FORMATE = ["buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "gewerbesteuerdatei", "auskunftsdatei", "offenlegungsdatei", "verspaetungsdatei", "eignungsdatei", "kontoabgleich", "e-rechnung"];
 
 export interface Skill { name: string; titel: string; beschreibung: string }
 
@@ -28,6 +28,7 @@ const VORWORT = `Du arbeitest über den MCP-Server „steuern“ und hast vielle
 - Den Brief von „schenkung … --schreiben“ und den Antrag von „auskunft … --schreiben“ findest du im Feld „brief“ desselben Ergebnisses. Sag dazu: nur verwenden, wenn jeder Satz stimmt, und die eckigen Klammern füllt der Mensch aus. Steht bei „auskunft“ etwas im Feld „warnung“, sag das zuerst.
 - Das Protokoll von „offenlegung … --protokoll“ steht im Feld „protokoll“, der Inhalt der Datei für das Unternehmensregister im Feld „dokument“.
 - Die Briefe von „verspaetet … --vorlage“ stehen im Feld „vorlagen“ desselben Ergebnisses. Auch hier: nur verwenden, wenn jeder Satz stimmt. Ist „text“ leer, steht unter „grund“, warum der Brief nicht passt.
+- Das Dokument von „eignung … --paket“ steht im Feld „paket“.
 - Der Server öffnet keine Belege als Bild oder PDF-Text. Was du nicht sehen kannst, erfragst du. Nie raten.
 
 ---

@@ -28,6 +28,7 @@
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Selbst machen oder prüfen lassen: Fragebogen und Unterlagen für eine einmalige Prüfung** | Alle, die vor der Arbeit wissen wollen, ob ihr Fall hier geht | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -595,6 +596,16 @@
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
 
 </details>
+
+**Selbst machen oder prüfen lassen: Fragebogen und Unterlagen für eine einmalige Prüfung**
+
+- Beurteilen, ob deine Antworten stimmen. Was du nicht nennst, kann das Programm nicht wissen
+- Die Entscheidung für dich. „Geht mit Vorsicht“ heißt nur: Nach deinen Antworten liegt kein Fall vor, den das Programm ausschließt
+- Eine Steuerberatung auswählen, beauftragen oder ihren Preis nennen
+- Unterlagen verschicken. Das macht immer der Mensch
+- Längere Frist bei Land- und Forstwirtschaft, nach einem Schreiben des Finanzamts mit eigenem Tag und in der Umsatzsteuer, wenn die Tätigkeit im Jahr endete. Das Programm nennt dann keinen Tag
+- Ob die längere Frist auch gilt, wenn die Steuerberatung eine fertige Erklärung nur prüft
+- Fristen für freiwillige Erklärungen, Voranmeldungen, Offenlegung, Schenkung und Einspruch. Sie stehen bei den Befehlen dafür
 
 **Gar nicht enthalten**
 

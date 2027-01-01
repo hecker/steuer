@@ -92,6 +92,9 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["rechnung", { datei: "e-rechnung-2026.xml", "bild-brutto": "385,56" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: "konto/konto-csv-2026.json" }],
+    ["eignung", {}],
+    ["eignung", { thema: ["ustva", "euer"] }],
+    ["eignung", { datei: "eignung-2025.json" }],
     ["umfang", {}],
   ];
   const { result } = await v.frage("tools/list");

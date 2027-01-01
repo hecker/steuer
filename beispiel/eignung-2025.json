@@ -1,0 +1,85 @@
+{
+  "format": "steuern-eignung/1",
+  "ohneBefehl": {
+    "stand": "8ff86eee",
+    "trifftZu": [],
+    "unsicher": []
+  },
+  "anderes": [],
+  "frist": {
+    "finanzamtNenntTag": false,
+    "landUndForst": false,
+    "taetigkeitBeendet": false
+  },
+  "themen": [
+    {
+      "thema": "ustva",
+      "jahr": 2025,
+      "stand": "3723494e",
+      "trifftZu": [],
+      "unsicher": [],
+      "rechnung": {
+        "datei": "atelier-2025.json",
+        "zeitraum": "2025-Q1"
+      },
+      "fragen": [],
+      "belege": [
+        {
+          "was": "Ausgangsrechnungen 1. Quartal 2025",
+          "vorhanden": true
+        }
+      ]
+    },
+    {
+      "thema": "euer",
+      "jahr": 2025,
+      "stand": "86a3dc61",
+      "trifftZu": [],
+      "unsicher": [],
+      "rechnung": {
+        "datei": "atelier-2025.json"
+      },
+      "fragen": [
+        "Ist das Notebook richtig abgeschrieben?"
+      ],
+      "belege": [
+        {
+          "was": "Rechnung für das Notebook",
+          "vorhanden": true
+        },
+        {
+          "was": "Mietvertrag für den Büroplatz",
+          "vorhanden": false
+        }
+      ]
+    },
+    {
+      "thema": "anlage-v",
+      "jahr": 2025,
+      "name": "Wohnung Musterweg",
+      "stand": "f893bf36",
+      "trifftZu": [
+        10
+      ],
+      "unsicher": [],
+      "fragen": [
+        "Welche Abschreibung gilt nach der Erbschaft?"
+      ],
+      "belege": [
+        {
+          "was": "Erbschein",
+          "vorhanden": true
+        }
+      ]
+    },
+    {
+      "thema": "est",
+      "jahr": 2025,
+      "stand": "e782b0f1",
+      "trifftZu": [],
+      "unsicher": [],
+      "fragen": [],
+      "belege": []
+    }
+  ]
+}

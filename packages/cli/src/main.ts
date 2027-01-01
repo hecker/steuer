@@ -1,4 +1,5 @@
-import { readFileSync, statSync } from "node:fs";
+import { accessSync, constants, readFileSync, statSync } from "node:fs";
+import { dirname, isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
 import {
   E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
@@ -9,6 +10,7 @@ import {
   berechneAuskunft, berechneGewerbesteuererklaerung, berechneSchenkung, leseGewerbesteuerangaben,
   alsRtf, bereiteOffenlegungVor,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
+  type Rechenauftrag, type Rechenergebnis, erstelleFragebogen, leseEignung, pruefeEignung,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
@@ -18,6 +20,7 @@ import { anlageKapText } from "./ausgabe-anlage-kap.ts";
 import { anlageNText } from "./ausgabe-anlage-n.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { bescheidText } from "./ausgabe-bescheid.ts";
+import { PAKET_HINWEIS, eignungText, fragebogenText, paketText } from "./ausgabe-eignung.ts";
 import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
 import { gewerbesteuerText } from "./ausgabe-gewerbesteuer.ts";
 import { gmbhText } from "./ausgabe-gmbh.ts";
@@ -60,6 +63,8 @@ const HILFE = `Aufruf:
   pnpm steuern schenkung <datei> [--json | --schreiben]
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
+  pnpm steuern eignung [--thema est ...] [--json]
+  pnpm steuern eignung <datei> [--paket | --json]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
   pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
@@ -93,6 +98,9 @@ schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel und F
 verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei Schätzung und Ordnungsgeld.
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
 auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
+eignung: Kann ich das selbst machen? Fragebogen zu allen Themen, mit einem Ergebnis je Thema.
+  ohne Datei: zeigt die Themen, mit --thema die Fragen dazu. Mehrmals möglich.
+  --paket: Unterlagen für eine einmalige Prüfung. Speichern mit > pruefung.md. Es wird nichts versendet.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
@@ -105,7 +113,8 @@ das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
 das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md,
-das der Datei für verpasste Fristen in docs/verspaetungsdatei.md.
+das der Datei für verpasste Fristen in docs/verspaetungsdatei.md,
+das der Eignungsdatei in docs/eignungsdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -136,7 +145,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, vorlage: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
+      options: { thema: { type: "string", multiple: true }, paket: { type: "boolean", default: false }, zeitraum: { type: "string" }, vorlage: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -220,13 +229,57 @@ function anlageKap(inhalt: string, json: boolean): string {
   return json ? alsJson(ergebnis) : anlageKapText(ergebnis) + FUSS;
 }
 
+/** Startet den Befehl zu einem Thema der Eignungsdatei. So kommt jede Zahl aus derselben Rechnung wie im Terminal. */
+function rechneThema(ordner: string, thema: string, jahr: number, a: Rechenauftrag): Rechenergebnis {
+  const ab = (pfad: string): string => (ordner === "." || isAbsolute(pfad) || pfad.startsWith("~") ? pfad : `${ordner}/${pfad}`);
+  for (const pfad of [a.datei, ...(a.angaben === null ? [] : [a.angaben]), ...a.anlagen, ...a.auszuege].map(ab)) {
+    try {
+      if (!ausFreigabe(pfad, PDF_GRENZEN.bytes)) accessSync(eingabepfad(pfad), constants.R_OK);
+    } catch (fehler) {
+      throw new SteuernFehler(`Die Datei „${pfad}“ zu „${thema} ${jahr}“ lässt sich nicht lesen. ${fehler instanceof Lesefehler ? fehler.message : "Gibt es sie? Pfade gelten ab dem Ordner der Eignungsdatei."}`);
+    }
+  }
+  const aufruf = [
+    thema,
+    ...(a.zeitraum === null ? [] : [`--zeitraum=${a.zeitraum}`]), ...(a.angaben === null ? [] : [`--angaben=${ab(a.angaben)}`]), ...(thema === "krypto" ? [`--jahr=${jahr}`] : []),
+    ...a.anlagen.map((p) => `--anlage=${ab(p)}`), ...a.auszuege.map((p) => `--auszug=${ab(p)}`),
+  ];
+  try {
+    const { jahr: gerechnet, am, eingang, warnung } = JSON.parse(starte([...aufruf, "--json", "--", ab(a.datei)])) as { jahr?: number; am?: string; eingang?: string; warnung?: string | null };
+    const stichtag = am ?? eingang;
+    return { text: starte([...aufruf, "--", ab(a.datei)]).replace(FUSS, "").trimEnd(), jahr: gerechnet ?? (stichtag ? Number(stichtag.slice(0, 4)) : null), warnung: warnung ?? null };
+  } catch (fehler) {
+    if (fehler instanceof Aufruffehler) throw new SteuernFehler(`„rechnung“ bei „${thema} ${jahr}“: ${fehler.message}`);
+    if (fehler instanceof SteuernFehler) return { abbruch: fehler.meldungen };
+    throw fehler;
+  }
+}
+
+function eignung(datei: string | undefined, { json, paket, thema }: { json: boolean; paket: boolean; thema?: string[] | undefined }): string {
+  if (datei === undefined) {
+    if (paket) throw new Aufruffehler("--paket braucht die Eignungsdatei. Das Format steht in docs/eignungsdatei.md.");
+    const fragebogen = erstelleFragebogen(thema ?? []);
+    return json ? alsJson(fragebogen) : fragebogenText(fragebogen) + FUSS;
+  }
+  if (thema) throw new Aufruffehler("Bitte nur die Eignungsdatei oder nur --thema angeben.");
+  if (json && paket) throw new Aufruffehler("Bitte nur --json oder nur --paket angeben. Bei --json steht das Dokument unter „paket“.");
+  const ordner = datei.includes("/") || datei.includes("\\") ? dirname(datei) : ".";
+  const ergebnis = pruefeEignung(leseEignung(lies(datei)), heute(), (...a) => rechneThema(ordner, ...a));
+  const dokument = paketText(ergebnis) + FUSS;
+  if (json) return alsJson({ ...ergebnis, paket: dokument });
+  if (!paket) return eignungText(ergebnis) + FUSS;
+  process.stderr.write(`${PAKET_HINWEIS.join("\n")}\n`);
+  return dokument;
+}
+
 function starte(args: string[]): string {
   const { values, positionals } = argumente(args);
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet", "rechnung", "konto", "eignung"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (befehl !== "eignung" && (values.thema || values.paket)) throw new Aufruffehler("--thema und --paket gibt es nur bei „eignung“.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -256,6 +309,8 @@ function starte(args: string[]): string {
   if (befehl !== "offenlegung" && (values.rtf || values.protokoll)) throw new Aufruffehler("--rtf und --protokoll gibt es nur bei „offenlegung“.");
   if ([values.json, values.rtf, values.protokoll].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --rtf oder --protokoll.");
   if (befehl !== "konto" && befehl !== "gmbh" && befehl !== "gewerbesteuer" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „gmbh“ und „gewerbesteuer“.");
+  if (befehl === "eignung") return eignung(datei, values);
+  if (!datei) throw new Aufruffehler("Die Datei fehlt.");
   if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
   if (befehl === "anlage-v") return anlageV(lies(datei), values);
   if (befehl === "krypto") {

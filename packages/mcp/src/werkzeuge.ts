@@ -68,6 +68,13 @@ const BEFEHLE: readonly Werkzeug[] = [
       angaben: { type: "string", description: "Kontoangaben (JSON), bei CSV nötig, siehe Anleitung „docs/kontoabgleich.md“" },
     },
   },
+  {
+    name: "eignung", titel: "Kann ich das selbst machen?", beschreibung: "Fragebogen zu allen Themen. Ohne Angaben: die Themen. Mit „thema“: die Fragen dazu. Mit „datei“: je Thema „geht hier“, „geht mit Vorsicht“ oder „lass es prüfen“, Fristen und Unterlagen für eine einmalige Prüfung. Am Anfang aufrufen.",
+    felder: {
+      datei: { type: "string", description: "Eignungsdatei (JSON) mit den Antworten, Pfad ab dem freigegebenen Ordner. Nicht zusammen mit „thema“" },
+      thema: { type: "array", description: "Themen, deren Fragen du brauchst, z. B. ustva, euer, est" },
+    },
+  },
   { name: "umfang", titel: "Was geht und was nicht", beschreibung: "Nennt unterstützte und nicht unterstützte Fälle. Vor dem ersten Ergebnis mit dem Menschen durchgehen.", felder: {}, json: false },
 ];
 
