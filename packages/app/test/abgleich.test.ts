@@ -123,7 +123,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 12);
+  assert.equal(soll.size, 13);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });

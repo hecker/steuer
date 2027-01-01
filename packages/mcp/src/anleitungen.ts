@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const WURZEL = resolve(import.meta.dirname, "../../..");
-const FORMATE = ["buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "kontoabgleich", "e-rechnung"];
+const FORMATE = ["buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "kontoabgleich", "e-rechnung"];
 
 export interface Skill { name: string; titel: string; beschreibung: string }
 

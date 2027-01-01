@@ -29,6 +29,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Umsatzsteuer: Über welchen Zeitraum die private Nutzung eines Computers versteuert wird, wenn er in der Einkommensteuer nur ein Jahr Nutzungsdauer hat. Der Zeitraum ist deshalb anzugeben. Bei Geräten unter 500 € netto nimmt das Programm den Kaufmonat.
 - EÜR: In welche Zeile die anteilige Abschreibung eines privaten Geräts gehört. Das Programm nimmt die übrigen Betriebsausgaben.
 - EÜR: Ob bei einem privaten Gerät mit weniger als 10 % betrieblicher Nutzung doch etwas abziehbar ist. R 4.7 EStR nennt keine Grenze, das BMF-Schreiben zu gemischten Kosten schon. Das Programm zieht nichts ab.
+- Einkommensteuer: Die Zeilen in Anlage S und Anlage G. Beide gibt es nur elektronisch, geprüft haben wir nur einen Nachbau. Für 2026 sind alle Zeilen offen, weil sie sich verschoben haben.
+- Einkommensteuer: Wie das Finanzamt jeden Abzug auf volle Euro rundet. Das Programm rundet jeden Betrag zu Gunsten des Menschen, wie es die Anleitung zum Vordruck erlaubt, und weist auf Abweichungen hin.
+- Einkommensteuer: Kirchensteuer wird nicht festgesetzt. Satz, Kappung und Sonderfälle stehen in Gesetzen der Länder und Beschlüssen der Kirchen.
+- Bescheid: Welche Regel gilt, wenn ein elektronischer Bescheid Ende 2025 datiert und Anfang 2026 bereitgestellt ist. Das Programm bricht ab.
+- Bescheid: Ob ein Feiertag, der nur in einzelnen Ländern gilt, am Ort des Finanzamts oder des Empfängers zählt. Das Programm verschiebt nichts und nennt den früheren, sicheren Tag.
 - E-Rechnung: Mit welchem Schlüssel eine berichtigte Rechnung zu kennzeichnen ist, ist technisch nicht abschließend festgelegt (BMF-Schreiben vom 15.10.2026, Rn. 20 und 21). Das Programm fragt nach und schlägt keine Buchung vor.
 - E-Rechnung: Ob ein Liefertag je Position in einem Erweiterungsfeld (BT-X-85) als Zeitpunkt der Leistung reicht, ist nicht geregelt (UStAE 14.5 Abs. 1 Satz 6 sagt nur, dass die Pflichtangaben im Kern stehen). Das Programm fragt nach und schlägt keine Vorsteuer vor.
 - E-Rechnung: Einfache PDF für Leistungen bis Ende 2026 erlaubt das Gesetz bis 31.12.2026 (§ 27 Abs. 38 Nr. 1 UStG), das Bundesfinanzministerium bis 30.06.2027 (Fragen und Antworten, Frage 11, ohne Bindungswirkung). Das Programm nennt beides.

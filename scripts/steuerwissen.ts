@@ -219,6 +219,7 @@ ${auftrag(wurzel)}
 - [Was geht nicht](${REPO}/${UMFANG_DATEI}): alle Fälle, die das Programm nicht rechnet
 - [AGENTS.md](${REPO}/AGENTS.md): Regeln und Befehle für KI-Agenten
 - [Buchungsdatei](${REPO}/docs/buchungsdatei.md): Format der Eingabedatei für Voranmeldung und EÜR
+- [Einkommensteuerdatei](${REPO}/docs/einkommensteuerdatei.md): Format der zweiten Eingabedatei für die Einkommensteuer von Alleinstehenden mit einem Betrieb
 - [Holdingdatei](${REPO}/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Anteilstauschdatei](${REPO}/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
@@ -226,6 +227,7 @@ ${auftrag(wurzel)}
 - [Kryptodatei](${REPO}/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
 - [Datei für den Aktienvergleich](${REPO}/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
 - [Datei für das Altersvorsorgedepot](${REPO}/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
+- [Bescheiddatei](${REPO}/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;

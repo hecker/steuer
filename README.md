@@ -8,7 +8,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 
 ![Übersicht der App mit einem erfundenen Fotostudio: Die Umsatzsteuer für das 3. Quartal 2026 ist bis 12.10.2026 fällig, 476,92 € sind zu zahlen.](docs/bilder/app-beispiel.png)
 
-**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own tax filings: the advance and the annual VAT return, the cash-based profit statement (EÜR) and the annual accounts of a small holding company. Agent skills in the open [Agent Skills](https://agentskills.io) format read the receipts. A tested TypeScript engine does the maths, the AI agent never does. Nothing is submitted to the tax office. The project is in German because the law, the forms and ELSTER are. Issues in English are welcome.
+**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own tax filings: the advance and the annual VAT return, the cash-based profit statement (EÜR), the income tax return of single people with one business, and the annual accounts of a small holding company. Agent skills in the open [Agent Skills](https://agentskills.io) format read the receipts. A tested TypeScript engine does the maths, the AI agent never does. Nothing is submitted to the tax office. The project is in German because the law, the forms and ELSTER are. Issues in English are welcome.
 
 ## Was geht heute?
 
@@ -22,8 +22,10 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
+| **Einkommensteuer mit Soli und Abgleich der Vorauszahlungen** | Alleinstehende Einzelunternehmer und Freiberufler, die nur von ihrem einen Betrieb leben | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026 |
+| **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
@@ -34,16 +36,16 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 
 ## Was geht nicht?
 
-- Einkommensteuererklärung, Lohnsteuer
+- Einkommensteuer mit Lohn, Familie, Vermietung oder Kapitalerträgen, und die Lohnsteuer
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf
 
-Dazu kommen 221 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 260 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
-Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl mit Zeile und Kennzahl des amtlichen Formulars. Bei Holding und GmbH sind die meisten Zeilen noch nicht geprüft und stehen als „offen“ da. Erkennt das Programm einen Fall, den es nicht rechnen kann, bricht es mit einer Meldung ab.
+Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl mit Zeile und Kennzahl des amtlichen Formulars. Bei Einkommensteuer, Holding und GmbH sind viele Zeilen noch nicht geprüft und stehen als „offen“ da. Erkennt das Programm einen Fall, den es nicht rechnen kann, bricht es mit einer Meldung ab.
 
 ## Welche Version habe ich?
 
@@ -92,13 +94,15 @@ Alle Zahlen darin sind erfunden.
 ```sh
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
 pnpm steuern euer beispiel/atelier-2025.json
+pnpm steuern est beispiel/maklerin-2025.json --angaben beispiel/maklerin-einkommensteuer-2025.json
 pnpm steuern holding beispiel/holding-2026.json
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json
 pnpm steuern anlage-v beispiel/vermietung-2025.json
+pnpm steuern bescheid beispiel/bescheid-2025.json
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 
-Die Voranmeldung ergibt 114,50 €, die EÜR einen Gewinn von 14.979,34 €, die Holding einen Jahresüberschuss von 80.528,37 €, die GmbH einen von 10.919,15 €, die Vermietung einen Überschuss von 609,10 €. Der Rechenweg steht in [`beispiel/`](beispiel/README.md), alle Befehle stehen in [AGENTS.md](AGENTS.md#befehle).
+Die Voranmeldung ergibt 114,50 €, die EÜR einen Gewinn von 14.979,34 €, die Einkommensteuer der Maklerin eine Nachzahlung von 1.587,00 €, die Holding einen Jahresüberschuss von 80.528,37 €, die GmbH einen von 10.919,15 €, die Vermietung einen Überschuss von 609,10 €. Der Rechenweg steht in [`beispiel/`](beispiel/README.md), alle Befehle stehen in [AGENTS.md](AGENTS.md#befehle).
 
 ### Mit deinem KI-Agenten
 
@@ -134,7 +138,7 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist.
 5. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
 
-Für den Jahresabschluss einer Holding geht es genauso, das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md). Für eine GmbH oder UG mit laufendem Geschäft gibt es den Skill `jahresabschluss-gmbh` und die [Abschlussdatei](docs/abschlussdatei.md). Für eingebrachte GmbH-Anteile gibt es den Skill `anteilstausch`, das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Für eine vermietete Wohnung gibt es den Skill `anlage-v` und die [Vermietungsdatei](docs/vermietungsdatei.md). Mit einem Agenten durchgespielt sind diese drei Skills noch nicht.
+Für die Einkommensteuer gibt es den Skill `einkommensteuer` und die [Einkommensteuerdatei](docs/einkommensteuerdatei.md). Für den Jahresabschluss einer Holding geht es genauso, das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md). Für eine GmbH oder UG mit laufendem Geschäft gibt es den Skill `jahresabschluss-gmbh` und die [Abschlussdatei](docs/abschlussdatei.md). Für eingebrachte GmbH-Anteile gibt es den Skill `anteilstausch`, das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Für eine vermietete Wohnung gibt es den Skill `anlage-v` und die [Vermietungsdatei](docs/vermietungsdatei.md). Einen Bescheid vergleicht der Skill `steuerbescheid` mit deiner Erklärung, das Format steht in [`docs/bescheiddatei.md`](docs/bescheiddatei.md). Mit einem Agenten durchgespielt sind diese fünf Skills noch nicht.
 
 **Datenschutz:** Das Rechenprogramm läuft nur auf deinem Rechner. Was der Agent liest, also auch deine Belege, geht an den Anbieter des Agenten. Lies vorher, was er damit macht. Willst du das nicht, schreib die Buchungsdatei von Hand und nutze nur die Befehle oben.
 
@@ -168,6 +172,14 @@ Das geht, auch der Handyvertrag. Du nennst den betrieblichen Anteil, das Program
 ### Rechnet die KI meine Steuern aus?
 
 Nein. Der Agent ordnet Belege zu und erklärt. Jede Zahl im Ergebnis kommt aus Code mit Tests, deren Ergebnisse von Hand nachgerechnet sind. Prüfen solltest du trotzdem: Ordnet der Agent einen Beleg falsch zu, stimmt auch das Ergebnis nicht.
+
+### Kann ich damit meine Einkommensteuererklärung machen?
+
+Nur, wenn du alleinstehend bist, keine Kinder hast und allein von deinem Betrieb lebst. `pnpm steuern est` nimmt den Gewinn aus der EÜR, zieht Vorsorge und Spenden ab und vergleicht mit deinen Vorauszahlungen. Lohn, Vermietung, Kapitalerträge in der Erklärung oder ein Partner: Dann bricht es ab. Die Kirchensteuer rechnet es nicht.
+
+### Bis wann kann ich gegen einen Steuerbescheid Einspruch einlegen?
+
+Meist einen Monat, nachdem er als bekannt gegeben gilt. Das ist nicht das Datum im Bescheid, sondern beim Brief im Inland der vierte Tag nach dem Versand, verschoben auf einen Werktag. `pnpm steuern bescheid` rechnet den Tag aus, auch für Bescheide in „Mein ELSTER“, und zeigt, wo das Finanzamt abweicht. Ob sich ein Einspruch lohnt, sagt es nicht.
 
 ### Geht das auch für eine GmbH, UG oder Holding-GmbH?
 

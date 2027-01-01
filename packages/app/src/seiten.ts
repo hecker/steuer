@@ -233,7 +233,7 @@ const FEHLENDE_FRISTEN = [
   "Zusammenfassende Meldung",
   "Lohnsteuer",
   "Jahresabschluss bei UG und GmbH ohne Holdingdatei, den rechnet „pnpm steuern gmbh“",
-  "Fristen aus Bescheiden",
+  "Fristen aus Bescheiden, die rechnet „pnpm steuern bescheid“",
   "Fristverlängerungen vom Finanzamt",
 ];
 

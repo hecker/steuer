@@ -1,0 +1,24 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2025,
+  "firma": {
+    "name": "Versicherungsmaklerei Beispiel (erfunden)",
+    "rechtsform": "einzelunternehmen",
+    "umsatzsteuer": "ist",
+    "voranmeldung": "befreit"
+  },
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Provisionen Versicherer Nordlicht, 1. Quartal", "steuerfall": "steuerfrei-ohne-vorsteuer", "netto": "21400,00", "rechnungsdatum": "2025-03-14", "leistungsdatum": "2025-03-14", "zahlungsdatum": "2025-03-14"},
+    {"id": "e02", "art": "einnahme", "text": "Provisionen Versicherer Nordlicht, 2. Quartal", "steuerfall": "steuerfrei-ohne-vorsteuer", "netto": "19850,00", "rechnungsdatum": "2025-06-13", "leistungsdatum": "2025-06-13", "zahlungsdatum": "2025-06-13"},
+    {"id": "e03", "art": "einnahme", "text": "Provisionen Versicherer Nordlicht, 3. Quartal", "steuerfall": "steuerfrei-ohne-vorsteuer", "netto": "22300,00", "rechnungsdatum": "2025-09-12", "leistungsdatum": "2025-09-12", "zahlungsdatum": "2025-09-12"},
+    {"id": "e04", "art": "einnahme", "text": "Provisionen Versicherer Nordlicht, 4. Quartal", "steuerfall": "steuerfrei-ohne-vorsteuer", "netto": "24650,60", "rechnungsdatum": "2025-12-12", "leistungsdatum": "2025-12-12", "zahlungsdatum": "2025-12-12"},
+    {"id": "a01", "art": "ausgabe", "text": "Berufshaftpflicht", "kategorie": "beitraege", "steuerfall": "ohne-umsatzsteuer", "netto": "1480,00", "rechnungsdatum": "2025-02-03", "leistungsdatum": "2025-02-03", "zahlungsdatum": "2025-02-03"},
+    {"id": "a02", "art": "ausgabe", "text": "Miete Büro, 1. Quartal", "kategorie": "miete", "steuerfall": "ohne-umsatzsteuer", "netto": "1800,00", "rechnungsdatum": "2025-02-10", "leistungsdatum": "2025-02-10", "zahlungsdatum": "2025-02-10"},
+    {"id": "a03", "art": "ausgabe", "text": "Miete Büro, 2. Quartal", "kategorie": "miete", "steuerfall": "ohne-umsatzsteuer", "netto": "1800,00", "rechnungsdatum": "2025-05-12", "leistungsdatum": "2025-05-12", "zahlungsdatum": "2025-05-12"},
+    {"id": "a04", "art": "ausgabe", "text": "Miete Büro, 3. Quartal", "kategorie": "miete", "steuerfall": "ohne-umsatzsteuer", "netto": "1800,00", "rechnungsdatum": "2025-08-11", "leistungsdatum": "2025-08-11", "zahlungsdatum": "2025-08-11"},
+    {"id": "a05", "art": "ausgabe", "text": "Miete Büro, 4. Quartal", "kategorie": "miete", "steuerfall": "ohne-umsatzsteuer", "netto": "1800,00", "rechnungsdatum": "2025-11-10", "leistungsdatum": "2025-11-10", "zahlungsdatum": "2025-11-10"},
+    {"id": "a06", "art": "ausgabe", "text": "Anzeigen und Flyer", "kategorie": "werbung", "steuerfall": "inland-19", "netto": "2000,00", "steuer": "380,00", "vorsteuerabzug": false, "rechnungsdatum": "2025-04-16", "leistungsdatum": "2025-04-16", "zahlungsdatum": "2025-04-16"},
+    {"id": "a07", "art": "ausgabe", "text": "Maklersoftware, Jahresabo", "kategorie": "edv", "steuerfall": "inland-19", "netto": "1200,00", "steuer": "228,00", "vorsteuerabzug": false, "rechnungsdatum": "2025-07-08", "leistungsdatum": "2025-07-08", "zahlungsdatum": "2025-07-08"},
+    {"id": "p01", "art": "privatentnahme", "text": "Überweisungen auf das Privatkonto, Steuern und Versicherungen", "betrag": "52000,00", "zahlungsdatum": "2025-12-30"}
+  ]
+}

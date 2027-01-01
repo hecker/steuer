@@ -4,12 +4,15 @@ import {
   E_BILANZ_HINWEIS, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
   bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, leseVermietung, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
   berechneAktienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
+  berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
 import { aktienvergleichText } from "./ausgabe-aktienvergleich.ts";
 import { altersvorsorgedepotText } from "./ausgabe-altersvorsorgedepot.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
+import { bescheidText } from "./ausgabe-bescheid.ts";
+import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
 import { gmbhText } from "./ausgabe-gmbh.ts";
 import { holdingText } from "./ausgabe-holding.ts";
 import { kryptoText } from "./ausgabe-krypto.ts";
@@ -28,8 +31,10 @@ const HILFE = `Aufruf:
   pnpm steuern zm      <datei> --zeitraum 2026-Q1 [--json | --csv]
   pnpm steuern ust-jahr <datei> [--json]
   pnpm steuern euer    <datei> [--json]
+  pnpm steuern est     <datei> --angaben <einkommensteuerdatei> [--json]
   pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
   pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste]
+  pnpm steuern bescheid <datei> [--json]
   pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
   pnpm steuern konto   <datei> --auszug <auszug> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
   pnpm steuern anteilstausch <datei> [--json | --schreiben]
@@ -48,7 +53,9 @@ sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
 zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Frist.
 --csv: die Zeilen dieser Meldung für die Importfunktion in „Mein ELSTER“. Speichern mit > zm.csv. Es wird nichts versendet.
 ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
+est: Einkommensteuer und Soli für Alleinstehende mit einem Betrieb, aus Buchungsdatei und Einkommensteuerdatei.
 gmbh: Jahresabschluss und Steuern einer GmbH oder UG mit laufendem Geschäft, aus Buchungsdatei und Abschlussdatei.
+bescheid: Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist.
 --auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
 --schreiben: Vorlage für den jährlichen Nachweis an das Finanzamt.
@@ -64,7 +71,8 @@ rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und
 Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md,
 das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md,
 das der Vermietungsdatei in docs/vermietungsdatei.md,
-das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md.
+das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
+das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md.
 `;
 
 const stand = ermittleStand();
@@ -171,8 +179,8 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "anlage-v", "krypto", "aktienvergleich", "altersvorsorgedepot", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : ["krypto", "aktienvergleich", "altersvorsorgedepot"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "anlage-v", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : ["krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -192,8 +200,9 @@ function starte(args: string[]): string {
   if (befehl !== "rechnung" && [values["bild-brutto"], values.rechnungsdatum, values.leistungsdatum].some((w) => w !== undefined)) throw new Aufruffehler("--bild-brutto, --rechnungsdatum und --leistungsdatum gibt es nur bei „rechnung“.");
   if (befehl === "konto" && !values.auszug) throw new Aufruffehler("Bitte den Kontoauszug angeben, z. B. --auszug auszug.xml.");
   if (befehl === "gmbh" && values.angaben === undefined) throw new Aufruffehler("Bitte die Abschlussdatei angeben, z. B. --angaben abschluss-2026.json. Das Format steht in docs/abschlussdatei.md.");
+  if (befehl === "est" && values.angaben === undefined) throw new Aufruffehler("Bitte die Einkommensteuerdatei angeben, z. B. --angaben einkommensteuer-2025.json. Das Format steht in docs/einkommensteuerdatei.md.");
   if (befehl !== "konto" && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“.");
-  if (befehl !== "konto" && befehl !== "gmbh" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“ und „gmbh“.");
+  if (befehl !== "konto" && befehl !== "gmbh" && befehl !== "est" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „gmbh“ und „est“.");
   if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
   if (befehl === "anlage-v") return anlageV(lies(datei), values);
   if (befehl === "krypto") {
@@ -208,6 +217,10 @@ function starte(args: string[]): string {
   if (befehl === "altersvorsorgedepot") {
     const ergebnis = berechneAltersvorsorgedepot(lies(datei));
     return values.json ? alsJson(ergebnis) : altersvorsorgedepotText(ergebnis) + FUSS;
+  }
+  if (befehl === "bescheid") {
+    const vergleich = vergleicheBescheid(leseBescheid(lies(datei)), heute());
+    return values.json ? alsJson(vergleich) : bescheidText(vergleich) + FUSS;
   }
   if (befehl === "holding") return holding(lies(datei), values);
   if (befehl === "rechnung") return rechnung(datei, values);
@@ -230,6 +243,12 @@ function starte(args: string[]): string {
     }
     abschluss.hinweise.unshift(...(heute() <= `${abschluss.jahr}-12-31` ? [VORLAEUFIG] : []), ...hinweise);
     return values.json ? alsJson(abschluss) : gmbhText(abschluss) + FUSS;
+  }
+
+  if (befehl === "est") {
+    const ergebnis = berechneEinkommensteuer(buchhaltung, leseEinkommensteuer(lies(values.angaben ?? "")));
+    ergebnis.hinweise.unshift(...(heute() <= `${ergebnis.jahr}-12-31` ? [VORLAEUFIG] : []), ...hinweise);
+    return values.json ? alsJson(ergebnis) : einkommensteuerText(ergebnis) + FUSS;
   }
 
   if (befehl === "fristen" || befehl === "sondervorauszahlung") {

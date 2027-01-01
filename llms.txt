@@ -24,6 +24,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md): alle Fälle, die das Programm nicht rechnet
 - [AGENTS.md](https://github.com/hecker/steuern/blob/main/AGENTS.md): Regeln und Befehle für KI-Agenten
 - [Buchungsdatei](https://github.com/hecker/steuern/blob/main/docs/buchungsdatei.md): Format der Eingabedatei für Voranmeldung und EÜR
+- [Einkommensteuerdatei](https://github.com/hecker/steuern/blob/main/docs/einkommensteuerdatei.md): Format der zweiten Eingabedatei für die Einkommensteuer von Alleinstehenden mit einem Betrieb
 - [Holdingdatei](https://github.com/hecker/steuern/blob/main/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](https://github.com/hecker/steuern/blob/main/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Anteilstauschdatei](https://github.com/hecker/steuern/blob/main/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
@@ -31,6 +32,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Kryptodatei](https://github.com/hecker/steuern/blob/main/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
 - [Datei für den Aktienvergleich](https://github.com/hecker/steuern/blob/main/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
 - [Datei für das Altersvorsorgedepot](https://github.com/hecker/steuern/blob/main/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
+- [Bescheiddatei](https://github.com/hecker/steuern/blob/main/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
 
 ## Umsatzsteuer 2027
 

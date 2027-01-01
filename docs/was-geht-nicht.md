@@ -10,8 +10,10 @@
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
+| **Einkommensteuer mit Soli und Abgleich der Vorauszahlungen** | Alleinstehende Einzelunternehmer und Freiberufler, die nur von ihrem einen Betrieb leben | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026 |
+| **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
@@ -104,6 +106,45 @@
 - Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden
 - Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe
 
+**Einkommensteuer mit Soli und Abgleich der Vorauszahlungen**
+
+- Zusammenveranlagung, Kinder, Lohn, Rente, Vermietung, Kapitalerträge und private Verkäufe
+- Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
+- Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
+- Günstigerprüfung nach altem Recht für Vorsorgebeiträge, Beiträge an Versicherer im Ausland
+- Steuerberatungskosten, Spenden und Versicherungen, die schon in der Buchungsdatei stehen: Sie dürfen hier nicht noch einmal stehen
+- Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden
+- Zinsen, Verspätungszuschlag und Säumniszuschlag
+- Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du warst in diesem Jahr verheiratet oder verpartnert, auch getrennt lebend, oder dein Partner ist in diesem oder im letzten Jahr gestorben.
+- Du hast Kinder, für die es Kindergeld oder einen Freibetrag gibt, oder du bist alleinerziehend.
+- Du hast nicht das ganze Jahr in Deutschland gewohnt, oder du hattest Einkünfte aus dem Ausland oder dort Steuer gezahlt.
+- Du hattest Lohn, Gehalt oder eine Pension. Ein Minijob, den der Arbeitgeber pauschal versteuert, zählt nicht.
+- Du hast eine Rente oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
+- Du hattest Einnahmen oder Kosten aus Vermietung und Verpachtung.
+- Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, oder du willst Kapitalerträge in der Erklärung angeben, z. B. um Steuer zurückzubekommen.
+- Du hast privat mit Gewinn oder Verlust Kryptowerte, Grundstücke, GmbH-Anteile oder andere Dinge verkauft, oder du hattest weitere sonstige Einkünfte, z. B. aus Staking oder gelegentlicher Vermittlung.
+- Du hast einen zweiten Betrieb oder eine zweite selbständige Tätigkeit mit eigener Gewinnermittlung, bist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibst Land- und Forstwirtschaft.
+- Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.
+- Du hast Geld bekommen, das den Steuersatz erhöht, z. B. Arbeitslosengeld, Elterngeld, Krankengeld oder Mutterschaftsgeld.
+- Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll.
+- Du bist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).
+- Du willst Krankheitskosten, eine Behinderung, Pflege, Unterhalt oder andere außergewöhnliche Belastungen absetzen.
+- Du willst Handwerker, Haushaltshilfen, haushaltsnahe Dienste oder eine energetische Sanierung absetzen.
+- Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.
+- Du zahlst in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und willst das absetzen.
+- Du bist über die Künstlersozialkasse versichert.
+- Jemand zahlt dir einen Zuschuss zur Kranken-, Pflege- oder Rentenversicherung, oder dir wurden Beiträge zur Altersvorsorge erstattet.
+- Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.
+- Du willst Kosten für eine eigene Berufsausbildung, Schulgeld, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.
+- Von deinen Einnahmen hat jemand Einkommensteuer einbehalten, die angerechnet werden soll, z. B. Bauabzugsteuer.
+- Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).
+
+</details>
+
 **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer**
 
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
@@ -179,6 +220,17 @@
 - Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).
 
 </details>
+
+**Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist**
+
+- Ob ein Einspruch sinnvoll ist oder Erfolg hat
+- Förmliche Zustellung, öffentliche Bekanntgabe, Übergabe im Finanzamt, Versand per Fax, E-Mail oder an eine Steuerberatung
+- Bescheide, die an mehrere Personen gehen, z. B. bei Zusammenveranlagung
+- Gewerbesteuerbescheid der Gemeinde und Kirchensteuer, dort gelten teils Regeln der Länder
+- Selbst berechnete Steuer, die das Finanzamt ohne Bescheid annimmt, z. B. Voranmeldung und Umsatzsteuer-Jahreserklärung. Die Frist läuft dann ab dem Eingang
+- Änderungen nach Ablauf der Frist, z. B. bei „Vorbehalt der Nachprüfung“, und Wiedereinsetzung bei verpasster Frist
+- Zinsen, Verspätungszuschlag, Säumniszuschlag, Kirchensteuer und neue Vorauszahlungen im selben Bescheid
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
 
 **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)**
 
@@ -332,7 +384,7 @@
 
 **Gar nicht enthalten**
 
-- Einkommensteuererklärung, Lohnsteuer
+- Einkommensteuer mit Lohn, Familie, Vermietung oder Kapitalerträgen, und die Lohnsteuer
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf

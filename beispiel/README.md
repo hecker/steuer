@@ -19,6 +19,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
+| `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Buchungsdatei und Einkommensteuerdatei |
+| `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
@@ -80,6 +82,19 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Jahr:** 9.502,40 € zählen als 9.502 €, davon 19 % = 1.805,38 €. Vorsteuer 4 × 95 € und die vergessene Rechnung aus dem Mai mit 38 € = 418,00 €. Jahressteuer 1.387,38 €.
 - **Rest:** 1.387,38 − 1.425,00 = **−37,62 €** Erstattung. Davon −38,00 € durch die Rechnung und 0,38 € durch das Runden.
 - **Frist:** 31.07.2027 ist ein Samstag, also Montag, 02.08.2027.
+
+**Versicherungsmaklerin, Einkommensteuer 2025:**
+
+- **Gewinn:** Provisionen 88.200,60 €. Kosten 1.480 + 4 × 1.800 + 2.380 + 1.428 = 12.488 €, mit Umsatzsteuer, weil ihre Umsätze steuerfrei sind. Gewinn 75.712,60 €, in der Steuererklärung 75.712 €.
+- **Abzüge:** Basisrente 4.800 €. Krankenversicherung 8.400 € − 4 % für das Krankengeld = 8.064 €, dazu Pflege 1.680 €, zusammen 9.744 €. Das ist mehr als 2.800 €, Berufsunfähigkeit und Haftpflicht bringen deshalb nichts mehr. Spenden 300 €.
+- **Zu versteuern:** 75.712 − 4.800 − 9.744 − 300 = 60.868 €. Steuer: z = (60.868 − 17.443) / 10.000 = 4,3425, (176,64 × z + 2.397) × z + 1.015,13 = 14.755 €.
+- **Gewerbesteuer:** 75.700 − 24.500 = 51.200 € × 3,5 % = 1.792 €, × 410 % = 7.347,20 €. Angerechnet: 4 × 1.792 = 7.168 €.
+- **Rest:** 14.755 − 7.168 = 7.587 €, unter der Freigrenze für den Soli. Minus 6.000 € Vorauszahlungen: **1.587 €** Nachzahlung.
+
+**Bescheid an die Maklerin:** Ohne 300 € Spenden gilt der Pauschbetrag von 36 €.
+
+- **Steuer:** 75.712 − 4.800 − 9.744 − 36 = 61.132 €, nach Tarif 14.858 €, minus 7.168 € = 7.690 €, also 103 € mehr. Minus 6.000 € = **1.690 €** zu zahlen.
+- **Frist:** Brief vom Montag, 14.09.2026, plus 4 Tage = Freitag, 18.09. Ein Monat später ist Sonntag, der 18.10. Einspruch und Zahlung bis Montag, **19.10.2026**.
 
 **Tonstudio 2027:** Umsatzsteuer 2026 14.300 €, das ist mehr als 9.000 €: Meldung je Monat.
 

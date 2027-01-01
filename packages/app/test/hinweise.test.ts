@@ -25,11 +25,8 @@ function vergleiche(): Vergleich[] {
     const suche = `datei=${encodeURIComponent(datei)}`;
     // Die Hinweise zum Anteilstausch hängen am heutigen Tag, siehe tausch.test.ts.
     if (JSON.parse(inhalt).format.startsWith("steuern-anteilstausch")) return [];
-    // Ergänzt nur die Buchungsdatei und hat in der App keine Seite.
-    if (JSON.parse(inhalt).format.startsWith("steuern-abschluss")) return [];
-    if (JSON.parse(inhalt).format.startsWith("steuern-vermietung")) return []; // noch ohne Seite in der App
-    // Private Geldanlage gibt es nur als Befehl.
-    if (/^steuern-(krypto|aktienvergleich|altersvorsorgedepot)\//.test(JSON.parse(inhalt).format)) return [];
+    // Ergänzen nur die Buchungsdatei oder haben in der App keine Seite.
+    if (/^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid)\//.test(JSON.parse(inhalt).format)) return [];
     if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);

@@ -1,4 +1,8 @@
+import bescheid2025 from "../../wissen/2025/bescheid.json" with { type: "json" };
+import bescheid2026 from "../../wissen/2026/bescheid.json" with { type: "json" };
+import bescheid2027 from "../../wissen/2027/bescheid.json" with { type: "json" };
 import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
+import einkommensteuer2025 from "../../wissen/2025/einkommensteuer.json" with { type: "json" };
 import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
 import fristen2025 from "../../wissen/2025/fristen.json" with { type: "json" };
 import gewerbesteuer2025 from "../../wissen/2025/gewerbesteuer.json" with { type: "json" };
@@ -10,6 +14,7 @@ import umsatzsteuer2025 from "../../wissen/2025/umsatzsteuer.json" with { type: 
 import anteilstausch2026 from "../../wissen/2026/anteilstausch.json" with { type: "json" };
 import ausschuettung2026 from "../../wissen/2026/ausschuettung.json" with { type: "json" };
 import ebilanz2026 from "../../wissen/2026/ebilanz.json" with { type: "json" };
+import einkommensteuer2026 from "../../wissen/2026/einkommensteuer.json" with { type: "json" };
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
 import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
@@ -92,6 +97,8 @@ export interface Wissensdatei {
 export const wissensdateien: readonly Wissensdatei[] = [
   umsatzsteuer2025, umsatzsteuer2026, umsatzsteuer2027, sondervorauszahlung2027, euer2025, euer2026,
   umsatzsteuerjahr2026, umsatzsteuerjahr2027,
+  einkommensteuer2025, einkommensteuer2026,
+  bescheid2025, bescheid2026, bescheid2027,
   jahresabschluss2025, jahresabschluss2026,
   koerperschaftsteuer2025, koerperschaftsteuer2026,
   gewerbesteuer2025, gewerbesteuer2026,
@@ -141,7 +148,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   anteilstausch: "Anteilstausch",
   vermietung: "Anlage V",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
-  umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung",
+  umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding", ebilanz: "E-Bilanz",
 };
 

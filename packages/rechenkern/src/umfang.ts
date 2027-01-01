@@ -2,6 +2,9 @@
 import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
+import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
+import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/einkommensteuer.ts";
+import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
@@ -74,6 +77,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
   {
+    titel: "Einkommensteuer mit Soli und Abgleich der Vorauszahlungen",
+    fuerWen: "Alleinstehende Einzelunternehmer und Freiberufler, die nur von ihrem einen Betrieb leben",
+    jahre: unterstuetzteJahre("einkommensteuer"),
+    nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(EST_AUSSCHLUESSE),
+  },
+  {
     titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
     fuerWen: "GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze",
     jahre: unterstuetzteJahre("jahresabschluss"),
@@ -86,6 +96,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GMBH_AUSSCHLUESSE),
+  },
+  {
+    titel: "Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist",
+    fuerWen: "Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids",
+    jahre: unterstuetzteJahre("bescheid"),
+    nichtUnterstuetzt: BESCHEID_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
   },
   {
     titel: "E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)",
@@ -139,7 +156,7 @@ export const umfang = (): readonly Umfang[] => [
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [
-  "Einkommensteuererklärung, Lohnsteuer",
+  "Einkommensteuer mit Lohn, Familie, Vermietung oder Kapitalerträgen, und die Lohnsteuer",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "Personengesellschaften, z. B. GbR",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf",
