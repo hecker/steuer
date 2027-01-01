@@ -234,6 +234,7 @@ ${auftrag(wurzel)}
 - [Schenkungsdatei](${REPO}/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
+- [Erbfalldatei](${REPO}/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;

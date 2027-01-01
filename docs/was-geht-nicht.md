@@ -27,6 +27,7 @@
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung** | Erwachsene, die nach deutschem Recht erben oder erben könnten | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -560,6 +561,32 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung**
+
+- Wer erbt und wie viel, Testament, Pflichtteil, Erbvertrag und ob sich eine Ausschlagung lohnt. Dafür sind Notariat oder Anwalt zuständig
+- Anfechtung einer versäumten oder falschen Ausschlagung, und eine Frist, die wegen höherer Gewalt angehalten ist (§§ 206, 1954 BGB)
+- Überschuldeter Nachlass: Insolvenz und Begrenzung der Haftung. Hol dir sofort rechtlichen Rat (§ 1980 BGB)
+- Höhe der Steuern. Die Erbschaftsteuer rechnet `schenkung`, für Immobilien, Betriebe und GmbH-Anteile aber nicht
+- Die letzte Einkommensteuererklärung selbst: Das Programm nennt nur, bis wann sie fällig ist. Ob sie Pflicht ist, entscheidet es nicht
+- Steuervorteile beim Erben eines Betriebs oder von GmbH-Anteilen, ihre Bedingungen und Anträge (§§ 13a bis 13c, 19a, 28a ErbStG)
+- Nachlass in mehreren Schritten verteilen, Ausgleichszahlungen zwischen Erben und der Verkauf geerbter Sachen
+- Ob eine Steuer verjährt ist. Das Programm nennt nur, wann die Frist frühestens endet. Sie kann viel länger laufen
+- Selbstanzeige nach § 371 AO
+- Steuern und Fristen im Ausland, und Meldungen über Beteiligungen im Ausland (§ 138 Abs. 2 AO)
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+- Alles außer Steuern und Ausschlagung, z. B. Bestattung, Rente, Versicherungen, Verträge, Grundbuch und Erbschein
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Todestag steht nicht genau fest.
+- Für das Erbe gilt ausländisches Recht oder das ist unklar. So ist es oft, wenn die verstorbene Person im Ausland oder in mehreren Ländern gelebt hat, im Testament das Recht eines anderen Landes gewählt hat oder Staatsangehörige der Türkei, des Iran oder eines Nachfolgestaats der Sowjetunion war. Dann können ganz andere und auch kürzere Fristen gelten. Frag sofort ein Notariat oder eine Anwaltskanzlei.
+- Die erbende Person ist minderjährig, wird rechtlich betreut oder kann gerade nicht selbst entscheiden. Dann braucht eine Ausschlagung oft eine Genehmigung vom Gericht, und die Frist läuft anders. Frag sofort beim Nachlassgericht.
+- Es geht nicht um ein normales Erbe, sondern um Pflichtteil, Vermächtnis, Erbvertrag mit Gegenleistung oder Vor- und Nacherbschaft. Dafür ist ein Notariat oder eine Anwaltskanzlei zuständig.
+- Ein Testamentsvollstrecker, Nachlasspfleger, Nachlassverwalter oder Insolvenzverwalter kümmert sich um den Nachlass. Frag dort, wer welche Erklärung abgibt.
+- Zum Nachlass gehören Land- und Forstwirtschaft oder ein Anteil an einer Personengesellschaft, z. B. GbR, OHG oder KG. Dafür gelten teils andere Fristen und Regeln.
 
 </details>
 

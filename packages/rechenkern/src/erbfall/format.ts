@@ -1,0 +1,98 @@
+/** Die Erbfalldatei: ein Todesfall aus Sicht einer Person, die erbt oder erben könnte. Daraus entsteht die Liste mit Fristen. */
+import type { Tag } from "../gemeinsam/datum.ts";
+
+export const ERBFALL_FORMAT = "steuern-erbfall/1";
+
+export const ANNAHMEN = ["offen", "angenommen", "ausgeschlagen"] as const;
+export type Annahme = (typeof ANNAHMEN)[number];
+
+/** Wo sich der Erbe aufhielt, als er vom Erbe erfuhr. `ausland-reise`: nur zu Besuch oder im Urlaub dort */
+export const AUFENTHALTE = ["deutschland", "ausland-wohnsitz", "ausland-reise"] as const;
+export type Aufenthalt = (typeof AUFENTHALTE)[number];
+
+export const BETRIEBSARTEN = ["gewerbe", "freiberuf"] as const;
+
+/** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
+export const ERBFALL_AUSSCHLUESSE = {
+  todestagUnklar: "Der Todestag steht nicht genau fest.",
+  auslaendischesRecht: "Für das Erbe gilt ausländisches Recht oder das ist unklar. So ist es oft, wenn die verstorbene Person im Ausland oder in mehreren Ländern gelebt hat, im Testament das Recht eines anderen Landes gewählt hat oder Staatsangehörige der Türkei, des Iran oder eines Nachfolgestaats der Sowjetunion war. Dann können ganz andere und auch kürzere Fristen gelten. Frag sofort ein Notariat oder eine Anwaltskanzlei.",
+  nichtSelbst: "Die erbende Person ist minderjährig, wird rechtlich betreut oder kann gerade nicht selbst entscheiden. Dann braucht eine Ausschlagung oft eine Genehmigung vom Gericht, und die Frist läuft anders. Frag sofort beim Nachlassgericht.",
+  keinErbe: "Es geht nicht um ein normales Erbe, sondern um Pflichtteil, Vermächtnis, Erbvertrag mit Gegenleistung oder Vor- und Nacherbschaft. Dafür ist ein Notariat oder eine Anwaltskanzlei zuständig.",
+  andereVerwalten: "Ein Testamentsvollstrecker, Nachlasspfleger, Nachlassverwalter oder Insolvenzverwalter kümmert sich um den Nachlass. Frag dort, wer welche Erklärung abgibt.",
+  besondererBetrieb: "Zum Nachlass gehören Land- und Forstwirtschaft oder ein Anteil an einer Personengesellschaft, z. B. GbR, OHG oder KG. Dafür gelten teils andere Fristen und Regeln.",
+} as const;
+export type ErbfallAusschluss = keyof typeof ERBFALL_AUSSCHLUESSE;
+
+export interface Testamentangaben {
+  /** Tag, an dem das Nachlassgericht dem Erben den Inhalt bekannt gegeben hat. null: noch nicht */
+  bekanntgabe: Tag | null;
+  /** Ein deutsches Gericht, ein deutscher Notar oder Konsul hat es eröffnet, und daraus geht klar hervor, wie der Erbe mit dem Verstorbenen verwandt ist (§ 30 Abs. 3 ErbStG) */
+  eroeffnetUndVerhaeltnisKlar: boolean;
+}
+
+export interface Betriebsangaben {
+  art: (typeof BETRIEBSARTEN)[number];
+  kleinunternehmer: boolean;
+  /** Seit diesem Tag führen die Erben ihn weiter. null: nicht */
+  fortgefuehrtSeit: Tag | null;
+  /** Tag, an dem er geschlossen wurde. null: nicht */
+  geschlossenAm: Tag | null;
+}
+
+export interface Fehljahr {
+  jahr: number;
+  /** Kalenderjahr, in dem die verstorbene Person die Erklärung abgegeben hat. null: nie abgegeben */
+  abgegebenIn: number | null;
+}
+
+export interface Nacherklaerungsangaben {
+  /** Erträge aus Ländern außerhalb von EU und EFTA, oder das ist unklar */
+  ausserhalbEuEfta: boolean;
+  jahre: Fehljahr[];
+}
+
+export interface Erbfalldatei {
+  verstorben: string;
+  erbe: string;
+  todestag: Tag;
+  /** Seit diesem Tag weiß der Erbe vom Tod und davon, dass und warum er erbt */
+  bekanntSeit: Tag;
+  annahme: Annahme;
+  /** Letzter Wohnsitz nur im Ausland, es gilt aber deutsches Erbrecht */
+  letzterWohnsitzNurAusland: boolean;
+  aufenthaltErbe: Aufenthalt;
+  testament: Testamentangaben | null;
+  /** Zahl der Erben, den Erben dieser Datei mitgezählt */
+  erben: number;
+  /** Tag der verbindlichen Vereinbarung, die den ganzen Nachlass verteilt */
+  aufteilung: { am: Tag; rueckwirkend: boolean } | null;
+  verheiratet: boolean;
+  steuerberatung: boolean;
+  /** Jahre vor dem Todesjahr, für die noch eine Einkommensteuererklärung fehlt */
+  offeneJahre: number[];
+  nachlass: {
+    immobilie: boolean;
+    vermietung: boolean;
+    depot: boolean;
+    firmenanteile: boolean;
+    ausland: boolean;
+    betrieb: Betriebsangaben | null;
+  };
+  unversteuert: Nacherklaerungsangaben | null;
+}
+
+/** Erkennt das Programm nicht immer selbst */
+export const ERBFALL_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Wer erbt und wie viel, Testament, Pflichtteil, Erbvertrag und ob sich eine Ausschlagung lohnt. Dafür sind Notariat oder Anwalt zuständig",
+  "Anfechtung einer versäumten oder falschen Ausschlagung, und eine Frist, die wegen höherer Gewalt angehalten ist (§§ 206, 1954 BGB)",
+  "Überschuldeter Nachlass: Insolvenz und Begrenzung der Haftung. Hol dir sofort rechtlichen Rat (§ 1980 BGB)",
+  "Höhe der Steuern. Die Erbschaftsteuer rechnet `schenkung`, für Immobilien, Betriebe und GmbH-Anteile aber nicht",
+  "Die letzte Einkommensteuererklärung selbst: Das Programm nennt nur, bis wann sie fällig ist. Ob sie Pflicht ist, entscheidet es nicht",
+  "Steuervorteile beim Erben eines Betriebs oder von GmbH-Anteilen, ihre Bedingungen und Anträge (§§ 13a bis 13c, 19a, 28a ErbStG)",
+  "Nachlass in mehreren Schritten verteilen, Ausgleichszahlungen zwischen Erben und der Verkauf geerbter Sachen",
+  "Ob eine Steuer verjährt ist. Das Programm nennt nur, wann die Frist frühestens endet. Sie kann viel länger laufen",
+  "Selbstanzeige nach § 371 AO",
+  "Steuern und Fristen im Ausland, und Meldungen über Beteiligungen im Ausland (§ 138 Abs. 2 AO)",
+  "Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin",
+  "Alles außer Steuern und Ausschlagung, z. B. Bestattung, Rente, Versicherungen, Verträge, Grundbuch und Erbschein",
+];

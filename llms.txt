@@ -39,6 +39,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Schenkungsdatei](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
 - [Auskunftsdatei](https://github.com/hecker/steuern/blob/main/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
 - [Offenlegungsdatei](https://github.com/hecker/steuern/blob/main/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
+- [Erbfalldatei](https://github.com/hecker/steuern/blob/main/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
 
 ## Umsatzsteuer 2027
 

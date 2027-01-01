@@ -1,0 +1,75 @@
+# Die Erbfalldatei
+
+Eine JSON-Datei je Todesfall und je Person, die erbt oder erben könnte. Daraus entsteht eine Liste: was zu tun ist und bis wann. Beträge braucht sie nicht. Fertiges Beispiel: [`beispiel/erbfall-2026.json`](../beispiel/erbfall-2026.json).
+
+```sh
+pnpm steuern erbfall <datei>           # die Liste mit Fristen
+pnpm steuern erbfall <datei> --json    # zur Weiterverarbeitung
+```
+
+Die Liste hängt vom heutigen Tag ab. Ändert sich etwas, z. B. weil ein Testament auftaucht, ergänze die Datei und ruf sie neu ab.
+
+## Grundregeln
+
+- **Tage** haben die Form `JJJJ-MM-TT` und liegen zwischen Todestag und heute. Möglich sind Todestage von 2025 bis 2027.
+- **Trifft etwas nicht zu, schreib `null`** oder `false`. Fehlt ein Feld, bricht das Programm ab. So bleibt keine Frage still offen.
+- **Alles Unbekannte bricht ab**, auch ein Tippfehler im Feldnamen.
+
+## Kopf
+
+| Feld | Bedeutung |
+| --- | --- |
+| `format` | `"steuern-erbfall/1"` |
+| `verstorben`, `erbe` | Name der verstorbenen Person, und wer diese Liste braucht |
+| `todestag` | laut Sterbeurkunde |
+| `bekanntSeit` | Tag, an dem `erbe` vom Tod wusste und davon, dass und warum er oder sie erbt |
+| `annahme` | `"offen"`: noch nicht entschieden. `"angenommen"`: Erbe ausdrücklich angenommen oder Erbschein beantragt. `"ausgeschlagen"` bricht ab, weil die Liste dann nicht gilt |
+| `letzterWohnsitzNurAusland` | `true`, wenn die verstorbene Person zuletzt nur im Ausland gewohnt hat. Gilt dann ausländisches Erbrecht oder ist das unklar, setz auch `auslaendischesRecht` auf `true` |
+| `aufenthaltErbe` | Wo `erbe` war, als die Nachricht kam: `"deutschland"`, `"ausland-wohnsitz"` (lebt dort) oder `"ausland-reise"` (nur zu Besuch oder im Urlaub) |
+| `testament` | `null` ohne Testament. Sonst siehe unten, auch bei einem Erbvertrag ohne Gegenleistung |
+| `erben` | Zahl der Erben, `erbe` mitgezählt |
+| `aufteilung` | `null`, solange der Nachlass nicht ganz verteilt ist. Sonst `am` (Tag der verbindlichen Vereinbarung) und `rueckwirkend` (`true`, wenn sie ab dem Todestag gilt) |
+| `verheiratet` | `true`, wenn die verstorbene Person verheiratet war oder in eingetragener Lebenspartnerschaft lebte |
+| `steuerberatung` | `true`, wenn eine Steuerberatung oder ein Lohnsteuerhilfeverein die Erklärungen macht |
+| `offeneJahre` | Jahre vor dem Todesjahr, für die noch eine Einkommensteuererklärung fehlt: `[{ "jahr": 2025 }]`, sonst `[]` |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+
+## `testament`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `bekanntgabe` | Tag, an dem das Nachlassgericht `erbe` den Inhalt bekannt gegeben hat, meist der Tag, an dem der Brief ankam. `null`, wenn noch nicht. Dann rechnet das Programm den früheren, sicheren Tag |
+| `eroeffnetUndVerhaeltnisKlar` | `true`, wenn ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul es eröffnet hat **und** klar darin steht, wie ihr verwandt seid. Im Zweifel `false` |
+
+## `nachlass`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `immobilie` | Haus, Wohnung oder Grundstück, auch ein Anteil daran |
+| `vermietung` | `true`, wenn davon etwas vermietet ist |
+| `depot` | Konto mit Zinsen, Aktien, Fonds oder andere Wertpapiere |
+| `firmenanteile` | Anteile an einer GmbH oder UG |
+| `ausland` | irgendetwas davon liegt im Ausland, z. B. ein Konto |
+| `betrieb` | `null` ohne Betrieb. Sonst `art` (`"gewerbe"` oder `"freiberuf"`), `kleinunternehmer`, `fortgefuehrtSeit` und `geschlossenAm`, beide mit Tag oder `null`. Wird ein Betrieb ab dem Todestag weitergeführt, ist das der Todestag |
+
+## `unversteuert`
+
+`null`, wenn nichts aufgefallen ist. Sonst, wenn im Nachlass Geld auftaucht, für das Einnahmen in früheren Steuererklärungen fehlen:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `selbstBeteiligt` | `true`, wenn `erbe` schon vor dem Tod davon wusste, mitgemacht hat oder es auch die eigene Steuererklärung betrifft. Das bricht ab: Dann zuerst zu einer Steuerberatung oder Anwaltskanzlei |
+| `verfahrenOderPruefung` | `true`, wenn das Finanzamt schon prüft oder ermittelt. Das bricht ab |
+| `ausserhalbEuEfta` | `true`, wenn die Erträge aus einem Land außerhalb von EU, Island, Liechtenstein, Norwegen und der Schweiz kommen oder das unklar ist. Die Steuer kann dann viel länger festgesetzt werden |
+| `jahre` | je Jahr vor dem Todesjahr `jahr` und `abgegebenIn`: das Kalenderjahr, in dem die Erklärung beim Finanzamt ankam, oder `null`, wenn es nie eine gab |
+
+## Was die Liste bedeutet
+
+| Anzeige | `dringlichkeit` | Bedeutung |
+| --- | --- | --- |
+| War bis … | `vorbei` | Der Tag ist vorbei. Ob es erledigt ist, weiß das Programm nicht |
+| Möglichst bald | `sofort` | kein fester Tag, aber nicht liegen lassen |
+| Bis … | `termin` | letzter Tag |
+| Zu klären | `klaeren` | Ob etwas zu tun ist, steht nicht fest |
+
+Endet eine Frist am Wochenende oder an einem bundesweiten Feiertag, nennt die Liste den nächsten Werktag. Feiertage einzelner Länder verschieben den Tag nicht, darauf weist das Programm hin. Zwei Tage verschiebt es nie: sechs Monate für die Aufteilung und drei Monate nach § 27 HGB. So nennt es den sicheren Tag.

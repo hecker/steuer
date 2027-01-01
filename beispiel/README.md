@@ -22,6 +22,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
+| `erbfall-2026.json` | Zwei Geschwister erben eine vermietete Wohnung, ein Depot und einen Blumenladen, und ein Konto fehlte in der Steuer |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -233,3 +234,15 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Frist: ein Jahr nach dem 31.12.2026, also 31.12.2027
 
 **Offenlegung Holding 2026:** Reine Holding, also Anhang und Veröffentlichen. Vortrag nach dem Beschluss: 80.528,37 − 14.500 − 20.000 = **46.028,37 €**
+
+**Erbfall 2026:** Tod am Samstag, 12.12.2026. Mika weiß seit Montag, 14.12.2026 vom Erbe.
+
+- Ausschlagung: 14.12.2026 + 42 Tage = Montag, **25.01.2027**
+- Umsatzsteuer des Blumenladens: ein Monat ab Todestag = Dienstag, **12.01.2027**
+- Anzeige des Erbes: drei Monate ab 14.12.2026 ist Sonntag, 14.03.2027, also Montag, **15.03.2027**
+- Alte Schulden des Ladens: ebenfalls drei Monate, aber nicht verschoben, **14.03.2027**
+- Aufteilung rückwirkend: sechs Monate ab Todestag = **12.06.2027**
+- Einkommensteuer 2025: Freitag, **31.07.2026**, also schon vor dem Todestag
+- Einkommensteuer 2026, Gewinn des Ladens und gemeinsame Erklärung der Erben: 31.07.2027 ist ein Samstag, also Montag, **02.08.2027**
+- Fehlende Zinsen 2023, Erklärung 2024 abgegeben: Beginn Ende 2024, bei einem Versehen also bis Ende 2028, leichtfertig 2029, hinterzogen 2034
+- Fehlende Zinsen 2024, nie erklärt: Beginn spätestens Ende 2027, also 2031, 2032 und 2037

@@ -85,3 +85,5 @@ export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
 export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
+export * from "./erbfall/format.ts";
+export { type Aufgabe, type Dringlichkeit, type Erbfallergebnis, type Nacherklaerungsjahr, berechneErbfall } from "./erbfall/erbfall.ts";

@@ -42,6 +42,7 @@ import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" }
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
 import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "json" };
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
+import erbfall2027 from "../../wissen/2027/erbfall.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
@@ -138,6 +139,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
+  // Fristen und Grenzen gelten für 2025 bis 2027 gleich.
+  { ...erbfall2027, jahr: 2025 }, { ...erbfall2027, jahr: 2026 }, erbfall2027,
 ];
 
 export class Wissen {
@@ -174,6 +177,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer",
   auskunft: "Verbindliche Auskunft",
+  erbfall: "Erbfall",
   offenlegung: "Offenlegung",
   vermietung: "Anlage V",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",

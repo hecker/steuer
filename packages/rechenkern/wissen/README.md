@@ -92,6 +92,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
+- Erbfall: Ob sechs Monate für die Ausschlagung gelten, wenn der Erbe beim Beginn der Frist nur auf Reisen im Ausland war (§ 1944 Abs. 3 BGB). Das Programm rechnet sechs Wochen und weist darauf hin.
+- Erbfall: Der Anwendungserlass sagt nicht ausdrücklich, dass der Tod des Unternehmers den Besteuerungszeitraum verkürzt. Das folgt hier aus § 16 Abs. 3 UStG und Abschnitt 2.6 Abs. 5 UStAE. Das Programm nennt die kürzere Frist von einem Monat.
+- Erbfall: Ob der Monat nach § 18 Abs. 3 UStG bei einem Todestag am Monatsende, z. B. am 28. Februar, erst am Ende des Folgemonats endet. Das Programm nimmt den gleichen Tag des Folgemonats, also den früheren.
+- Erbfall: Wann mehrere Erben nur mit Zinsen und Dividenden eine gemeinsame Erklärung brauchen (§ 180 Abs. 3 Satz 1 Nr. 2 AO). Das hängt vom Fall ab. Das Programm zeigt es als „zu klären“.
+- Erbfall: Welcher Landesfeiertag die Frist beim Nachlassgericht verschiebt, wenn zwei Gerichte in verschiedenen Ländern zuständig sind. Das Programm verschiebt nicht und weist darauf hin.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
