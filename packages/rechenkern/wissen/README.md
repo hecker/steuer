@@ -32,6 +32,12 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Einkommensteuer: Die Zeilen in Anlage S und Anlage G. Beide gibt es nur elektronisch, geprüft haben wir nur einen Nachbau. Für 2026 sind alle Zeilen offen, weil sie sich verschoben haben.
 - Einkommensteuer: Wie das Finanzamt jeden Abzug auf volle Euro rundet. Das Programm rundet jeden Betrag zu Gunsten des Menschen, wie es die Anleitung zum Vordruck erlaubt, und weist auf Abweichungen hin.
 - Einkommensteuer: Kirchensteuer wird nicht festgesetzt. Satz, Kappung und Sonderfälle stehen in Gesetzen der Länder und Beschlüssen der Kirchen.
+- Erbfall: Ob sechs Monate zum Ausschlagen auch gelten, wenn der Erbe bei Beginn der Frist nur kurz im Ausland war. Das Programm nennt den früheren Tag nach sechs Wochen.
+- Erbfall: Ob ein Feiertag, der nur in einzelnen Ländern gilt, die Frist zum Ausschlagen verschiebt, hängt vom Ort der Erklärung ab. Das Programm verschiebt nichts und weist darauf hin.
+- Erbfall: Ob und ab wann ein Erbe einen geerbten Betrieb nach § 138 AO anzeigen muss. Das Programm rechnet ab dem Todestag.
+- Erbfall: Ob die letzte Umsatzsteuer-Jahreserklärung schon einen Monat nach dem Tod fällig ist. Das Programm nennt diesen früheren Tag und rät zur Nachfrage.
+- Erbfall: Ob sich die drei Monate beim geerbten Handelsgeschäft (§ 27 HGB) am Wochenende verschieben. Das Programm verschiebt sie nicht.
+- Erbfall: Ob Erben für ein gemeinsames Depot eine Feststellungserklärung brauchen, wenn die Bank die Steuer schon abgezogen hat. Das Programm nennt keine Frist und weist darauf hin.
 - Bescheid: Welche Regel gilt, wenn ein elektronischer Bescheid Ende 2025 datiert und Anfang 2026 bereitgestellt ist. Das Programm bricht ab.
 - Bescheid: Ob ein Feiertag, der nur in einzelnen Ländern gilt, am Ort des Finanzamts oder des Empfängers zählt. Das Programm verschiebt nichts und nennt den früheren, sicheren Tag.
 - E-Rechnung: Mit welchem Schlüssel eine berichtigte Rechnung zu kennzeichnen ist, ist technisch nicht abschließend festgelegt (BMF-Schreiben vom 15.10.2026, Rn. 20 und 21). Das Programm fragt nach und schlägt keine Buchung vor.

@@ -1,0 +1,40 @@
+{
+  "format": "steuern-erbfall/1",
+  "verstorben": "Karl Lindner (erfunden)",
+  "erbe": "Mia Lindner (erfunden)",
+  "todestag": "2026-11-28",
+  "kenntnis": "2026-11-28",
+  "berufung": "testament",
+  "bekanntgabe": "2026-12-18",
+  "testamentZuHause": false,
+  "letzterWohnsitz": "inland",
+  "erbeBeiFristbeginn": "inland",
+  "entscheidung": "offen",
+  "ehepartner": "keiner",
+  "miterben": true,
+  "geteiltAm": null,
+  "nachlass": {
+    "immobilie": "vermietet",
+    "betrieb": "keiner",
+    "depot": true,
+    "gmbhAnteile": "keine",
+    "auslandsvermoegen": false,
+    "schuldenHoeher": false,
+    "unversteuert": "nein"
+  },
+  "steuererklaerungen": [
+    { "jahr": 2025, "stand": "abgegeben" },
+    { "jahr": 2026, "stand": "offen", "pflicht": "ja" }
+  ],
+  "erledigt": [],
+  "ausschluss": {
+    "auslaendischesErbrecht": false,
+    "minderjaehrigOderBetreut": false,
+    "keinErbe": false,
+    "beschraenkterErbe": false,
+    "erbeUnklar": false,
+    "erbeVerstorben": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false
+  }
+}

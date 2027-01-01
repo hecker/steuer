@@ -22,6 +22,8 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json` und geh gleich zu Schritt 3.
 
+Geht es um einen Todesfall und ist noch nicht klar, was alles zu tun ist, beginn mit `.agents/skills/erbfall/SKILL.md`. Dort steht auch die Frist zum Ausschlagen.
+
 ## 1. Fragen
 
 - Schenkung oder Erbfall? Schon passiert oder geplant?

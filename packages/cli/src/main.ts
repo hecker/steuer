@@ -6,7 +6,7 @@ import {
   berechneAktienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
-  berechneAuskunft, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
+  berechneAuskunft, berechneErbfall, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
   alsRtf, bereiteOffenlegungVor,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
 } from "@steuern/rechenkern";
@@ -25,6 +25,7 @@ import { holdingText } from "./ausgabe-holding.ts";
 import { kryptoText } from "./ausgabe-krypto.ts";
 import { antragText, auskunftText } from "./ausgabe-auskunft.ts";
 import { liquidationText } from "./ausgabe-liquidation.ts";
+import { erbfallText } from "./ausgabe-erbfall.ts";
 import { anzeigeText, schenkungText } from "./ausgabe-schenkung.ts";
 import { RTF_HINWEIS, offenlegungsmappeText, protokollAusgabe } from "./ausgabe-offenlegung.ts";
 import { verspaetungText, vorlageText } from "./ausgabe-verspaetung.ts";
@@ -59,6 +60,7 @@ const HILFE = `Aufruf:
   pnpm steuern anlage-n <datei> [--json]
   pnpm steuern anlage-kap <datei> [--json]
   pnpm steuern schenkung <datei> [--json | --schreiben]
+  pnpm steuern erbfall <datei> [--json]
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
   pnpm steuern liquidation <datei> [--json]
@@ -92,6 +94,7 @@ krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen f�
 aktienvergleich: Aktien privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.
 altersvorsorgedepot: Zulagen und Steuervorteil ab 2027, im Vergleich mit einem normalen Depot.
 schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel und Frist für die Anzeige.
+erbfall: was nach einem Todesfall bei Gericht und Finanzamt bis wann zu tun ist.
 verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei Schätzung und Ordnungsgeld.
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
 auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
@@ -107,7 +110,7 @@ das der Vermietungsdatei in docs/vermietungsdatei.md,
 das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
-das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Liquidationsdatei in docs/liquidationsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md,
+das der Schenkungsdatei in docs/schenkungsdatei.md, das der Erbfalldatei in docs/erbfalldatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Liquidationsdatei in docs/liquidationsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md,
 das der Datei für verpasste Fristen in docs/verspaetungsdatei.md.
 `;
 
@@ -228,8 +231,8 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "liquidation", "offenlegung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "liquidation", "offenlegung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "liquidation", "offenlegung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "liquidation", "offenlegung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -285,6 +288,10 @@ function starte(args: string[]): string {
   }
   if (befehl === "anlage-n") return anlageN(lies(datei), values.json);
   if (befehl === "anlage-kap") return anlageKap(lies(datei), values.json);
+  if (befehl === "erbfall") {
+    const ergebnis = berechneErbfall(lies(datei), heute());
+    return values.json ? alsJson(ergebnis) : erbfallText(ergebnis) + FUSS;
+  }
   if (befehl === "schenkung") {
     const ergebnis = berechneSchenkung(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : (values.schreiben ? anzeigeText(ergebnis) : schenkungText(ergebnis)) + FUSS;

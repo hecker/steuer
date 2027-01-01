@@ -85,6 +85,8 @@ export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, be
 export * from "./gewerbesteuer/format.ts";
 export { leseGewerbesteuerangaben } from "./gewerbesteuer/lesen.ts";
 export { type Gewerbesteuererklaerung, berechneGewerbesteuererklaerung } from "./gewerbesteuer/gewerbesteuer.ts";
+export * from "./erbfall/format.ts";
+export { type Dringlichkeit, type Erbfallergebnis, type Erbfallschritt, berechneErbfall } from "./erbfall/erbfall.ts";
 export * from "./schenkung/format.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
 export * from "./liquidation/format.ts";

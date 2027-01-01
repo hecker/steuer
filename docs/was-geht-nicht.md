@@ -26,6 +26,7 @@
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Erbfall: was nach einem Todesfall bei Gericht und Finanzamt zu tun ist, mit Fristen** | Erwachsene, die nach deutschem Recht erben, allein oder mit anderen. Die Jahre meinen den Todestag | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 | **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
@@ -535,6 +536,32 @@
 - Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
 - Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
 - Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.
+
+</details>
+
+**Erbfall: was nach einem Todesfall bei Gericht und Finanzamt zu tun ist, mit Fristen**
+
+- Testament, Erbvertrag, Erbschein, Pflichtteil und Streit unter Erben. Das gehört zu einem Notariat oder Anwalt
+- Ob du das Erbe annehmen oder ausschlagen sollst
+- Alles außerhalb von Gericht und Finanzamt: Standesamt, Rente, Krankenkasse, Versicherungen, Miete und Verträge. Lebens- und Unfallversicherungen wollen oft sehr schnell Bescheid wissen
+- Die Steuer und der Wert des Erbes bei Immobilie, Betrieb oder GmbH-Anteilen. Die Anzeige beim Finanzamt ist trotzdem nötig
+- Die gemeinsame Erklärung der Erbengemeinschaft und die Aufteilung der Einkünfte. Genannt wird nur die Frist
+- Fristen, die das Finanzamt in einem Brief setzt, eine frühere Anforderung und Fristverlängerungen
+- Laufende Steuern eines geerbten Betriebs, z. B. Voranmeldungen, Lohnsteuer, Gewerbesteuer und Vorauszahlungen. Diese Termine laufen weiter
+- Wer erst später erfährt, dass sein Erbe beschränkt oder belastet ist, und andere Gründe, aus denen eine Frist später beginnt oder ruht. Das Programm nennt dann einen zu frühen Tag
+- Wenn die verstorbene Person in Deutschland nicht unbeschränkt steuerpflichtig war
+- Erbfälle vor 2025
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die verstorbene Person hat zuletzt überwiegend im Ausland gelebt und nicht deutsches Recht gewählt, oder sie hat im Testament das Recht eines anderen Landes gewählt.
+- Der Erbe ist minderjährig, oder jemand anderes entscheidet für ihn, z. B. in einer Betreuung.
+- Du bist nicht Erbe, sondern bekommst nur ein Vermächtnis oder einen Pflichtteil.
+- Es gibt eine Vor- oder Nacherbschaft oder eine Testamentsvollstreckung, oder das Gericht hat eine Nachlasspflegschaft, Nachlassverwaltung oder ein Nachlassinsolvenzverfahren angeordnet.
+- Es ist unklar oder strittig, wer erbt, z. B. bei mehreren Testamenten, oder du erbst aus mehreren Gründen zugleich.
+- Du bist Erbe einer Person, die selbst geerbt hat und gestorben ist, bevor sie sich entschieden hat.
+- Zum Nachlass gehört ein Betrieb der Land- oder Forstwirtschaft.
+- Zum Nachlass gehört ein Anteil an einer Personengesellschaft, z. B. GbR, OHG oder KG.
 
 </details>
 

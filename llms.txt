@@ -37,6 +37,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Bescheiddatei](https://github.com/hecker/steuern/blob/main/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
 - [Gewerbesteuerdatei](https://github.com/hecker/steuern/blob/main/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens
 - [Schenkungsdatei](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
+- [Erbfalldatei](https://github.com/hecker/steuern/blob/main/docs/erbfalldatei.md): Format der Eingabedatei für Schritte und Fristen nach einem Todesfall
 - [Auskunftsdatei](https://github.com/hecker/steuern/blob/main/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
 - [Liquidationsdatei](https://github.com/hecker/steuern/blob/main/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
 - [Offenlegungsdatei](https://github.com/hecker/steuern/blob/main/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
