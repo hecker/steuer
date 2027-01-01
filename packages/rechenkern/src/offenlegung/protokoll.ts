@@ -1,4 +1,5 @@
 /** Vorlage für Feststellung und Gewinnverwendung (§§ 29, 42a, 46 bis 48 GmbHG). Sie geht nicht an das Unternehmensregister. */
+import { verteilbar, verteilbarText } from "../gemeinsam/ausschuettbar.ts";
 import { tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
@@ -9,6 +10,8 @@ export interface Ergebnisverwendung {
   vortragCent: Cent;
   /** Nur UG, steht schon in der Bilanz */
   gesetzlicheRuecklageCent: Cent;
+  /** seit dem Ende des Geschäftsjahres, steht in der Bilanz noch im Vortrag */
+  schonAusgeschuettetCent: Cent;
   ausschuettungCent: Cent;
   neuerVortragCent: Cent;
   /** je Gesellschafter, nach Anteilen (§ 29 Abs. 3 GmbHG) */
@@ -26,17 +29,16 @@ export function ergebnisverwendung(d: Offenlegungsdatei, z: Abschlusszahlen): Er
   }
   const ungerade = gesellschafter.find((g) => g.anteil % 100 !== 0);
   if (ungerade) throw new SteuernFehler(`Der Anteil von ${ungerade.name} muss auf volle Euro lauten (§ 5 Abs. 2 GmbHG).`);
-  const verfuegbar = z.jahresergebnisCent + z.vortragCent - z.gesetzlicheRuecklageCent;
-  if (ausschuettung > Math.max(verfuegbar, 0)) {
-    throw new SteuernFehler(`Ausgeschüttet werden können höchstens ${alsText(Math.max(verfuegbar, 0))}: Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage. Rücklagen auflösen wird nicht unterstützt.`);
-  }
+  const stand = { jahresergebnis: z.jahresergebnisCent, vortrag: z.vortragCent, gesetzlicheRuecklage: z.gesetzlicheRuecklageCent, schonAusgeschuettet: d.beschluss.fruehereAusschuettungen };
+  const verfuegbar = verteilbar(stand);
+  if (ausschuettung > Math.max(verfuegbar, 0)) throw new SteuernFehler(`${verteilbarText(stand)} Rücklagen auflösen wird nicht unterstützt.`);
   const verteilung = ausschuettung === 0 ? [] : gesellschafter.map((g) => ({ name: g.name, betragCent: anteil(ausschuettung, g.anteil, anteile) }));
   if (ausschuettung > 0 && gesellschafter.some((g) => (BigInt(ausschuettung) * BigInt(g.anteil)) % BigInt(anteile) !== 0n)) {
     throw new SteuernFehler("Die Ausschüttung lässt sich nicht auf den Cent genau nach Anteilen verteilen. Bitte einen Betrag wählen, der aufgeht.");
   }
   return {
     jahresergebnisCent: z.jahresergebnisCent, vortragCent: z.vortragCent, gesetzlicheRuecklageCent: z.gesetzlicheRuecklageCent,
-    ausschuettungCent: ausschuettung, neuerVortragCent: verfuegbar - ausschuettung, verteilung,
+    schonAusgeschuettetCent: stand.schonAusgeschuettet, ausschuettungCent: ausschuettung, neuerVortragCent: verfuegbar - ausschuettung, verteilung,
   };
 }
 
@@ -73,6 +75,7 @@ export function protokollText(d: Offenlegungsdatei, z: Abschlusszahlen, v: Ergeb
     betrag(ergebnisname(v.jahresergebnisCent), v.jahresergebnisCent),
     ...(v.vortragCent === 0 ? [] : [betrag(v.vortragCent < 0 ? "Verlustvortrag" : "Gewinnvortrag", v.vortragCent)]),
     ...(v.gesetzlicheRuecklageCent === 0 ? [] : [betrag("Gesetzliche Rücklage nach § 5a Abs. 3 GmbHG", -v.gesetzlicheRuecklageCent)]),
+    ...(v.schonAusgeschuettetCent === 0 ? [] : [betrag(`Seit dem 31.12.${d.jahr} schon ausgeschüttet`, -v.schonAusgeschuettetCent)]),
     ...(v.ausschuettungCent === 0 ? [] : [betrag("Ausschüttung", -v.ausschuettungCent)]),
     betrag("Vortrag auf neue Rechnung", v.neuerVortragCent),
     ...(b.auszahlungAm === null ? [] : [

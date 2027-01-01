@@ -207,14 +207,92 @@ test("Tage, die nicht passen, brechen ab", () => {
   const tage = (rest: Datei, ausgezahltAm: string | null = null) => () => rechne((d) => { Object.assign(d.beschluss, rest); d.ausgezahltAm = ausgezahltAm; });
   bricht(tage({ beschlossenAm: "2026-05-10" }), /vor der Feststellung/);
   bricht(tage({ auszahlungAm: "2026-05-31" }), /vor dem Beschluss/);
-  bricht(() => rechne((d) => { Object.assign(d.beschluss, { beschlossenAm: "2026-12-30", auszahlungAm: "2027-01-04" }); d.ausgezahltAm = null; delete d.gesellschafter[1].privat; }), /verschiedenen Jahren/);
-  bricht(tage({}, "2026-06-16"), /anderen Tag als beschlossen/);
+  bricht(() => rechne((d) => { Object.assign(d.beschluss, { beschlossenAm: "2026-12-30", auszahlungAm: "2027-01-04" }); d.abschluss.spaeterAusgeschuettet = "0,00"; d.ausgezahltAm = null; delete d.gesellschafter[1].privat; }), /verschiedenen Jahren/);
+  bricht(tage({}, "2026-06-12"), /vor dem beschlossenen Tag/);
+  bricht(() => rechne((d) => { d.ausgezahltAm = "2027-01-04"; }, "2027-02-01"), /erst nach dem Jahr des Beschlusses/);
   bricht(() => rechne(() => {}, "2026-06-14"), /in der Zukunft/);
   bricht(() => rechne((d) => { d.abschluss.festgestelltAm = "2025-12-31"; }), /Vorabausschüttungen/);
   bricht(() => rechne((d) => { delete d.ausgezahltAm; }), /„ausgezahltAm“ fehlt/);
   // Geplanter Beschluss: rechnet, aber noch ohne Bescheinigung
   assert.equal(rechne((d) => { d.ausgezahltAm = null; }, "2026-05-20").bescheinigungen, null);
   assert.match(rechne((d) => { d.ausgezahltAm = null; }).hinweise.join(" "), /schon vorbei/);
+});
+
+test("Später ausgezahlt als beschlossen: Steuer und Frist bleiben, aber keine Bescheinigung (§ 44 Abs. 2 EStG)", () => {
+  const e = rechne((d) => { d.ausgezahltAm = "2026-06-16"; });
+  assert.deepEqual([e.anmeldung.faelligAm, e.anmeldung.zuZahlenCent], ["2026-06-15", 5_468_42]);
+  assert.equal(e.bescheinigungen, null);
+  assert.match(e.bescheinigungFehlt.join(" "), /später als beschlossen/);
+  assert.match(e.hinweise.join(" "), /erst am 16\.06\.2026\. Die Steuer war trotzdem am beschlossenen Tag fällig, dem 15\.06\.2026/);
+  assert.deepEqual([e.fuerAbschluss["ausgezahltAm"], e.fuerAbschluss["steuerGezahltAm"]], ["2026-06-16", "2026-06-15"]);
+});
+
+// Was seit dem Ende des Geschäftsjahres schon ausgeschüttet ist, steht im Abschluss noch im Vortrag.
+
+interface Stand { jahresergebnis: string; vortrag: string; ruecklage?: string; eigenkapital: string; frueher: string; betrag: string }
+const stand = (s: Stand) => (d: Datei): void => {
+  Object.assign(d.abschluss, { jahresergebnis: s.jahresergebnis, vortrag: s.vortrag, gesetzlicheRuecklage: s.ruecklage ?? "0,00" });
+  d.vorjahresende.eigenkapital = s.eigenkapital;
+  d.fruehereAusschuettungen = s.frueher;
+  d.beschluss.betrag = s.betrag;
+};
+const alsUg = (d: Datei): void => {
+  allein({ anteil: "1000,00" })(d);
+  Object.assign(d, { rechtsform: "ug", stammkapital: "1000,00" });
+};
+
+test("Frühere Ausschüttung, UG: die gesetzliche Rücklage bleibt in der Gesellschaft", () => {
+  // Eigenkapital: 1.000 + 4.000 alte Rücklage + 10.000 + 8.000 = 23.000. Rücklage 8.000 / 4 = 2.000
+  // Frei: 8.000 + 10.000 − 2.000 − 10.000 = 6.000
+  const ug = (betrag: string) => rechne((d) => { alsUg(d); stand({ jahresergebnis: "8000,00", vortrag: "10000,00", ruecklage: "2000,00", eigenkapital: "23000,00", frueher: "10000,00", betrag })(d); });
+  assert.equal(ug("6000,00").neuerVortragCent, 0);
+  bricht(() => ug("6000,01"), /höchstens 6\.000,00 €.*abzüglich 10\.000,00 €/);
+  bricht(() => ug("12000,00"), /höchstens 6\.000,00 €/);
+});
+
+test("Frühere Ausschüttung, GmbH mit Kapitalrücklage: die Rücklage wird nicht still verteilt", () => {
+  // Eigenkapital: 25.000 + 20.000 + 4.000 + 31.000 = 80.000. Frei: 31.000 + 4.000 − 4.000 = 31.000
+  const gmbhMit = (betrag: string) => rechne(stand({ jahresergebnis: "31000,00", vortrag: "4000,00", eigenkapital: "80000,00", frueher: "4000,00", betrag }));
+  assert.equal(gmbhMit("31000,00").neuerVortragCent, 0);
+  bricht(() => gmbhMit("31000,05"), /höchstens 31\.000,00 €/);
+  bricht(() => gmbhMit("35000,00"), /höchstens 31\.000,00 €/);
+  // Beispiel mit 4.000 früher: 31.000 + 4.000 − 4.000 − 20.000 = 11.000, auch im Beschluss
+  const e = rechne((d) => { d.fruehereAusschuettungen = "4000,00"; });
+  assert.equal(e.neuerVortragCent, 11_000_00);
+  assert.match(e.protokoll, /Gewinnvortrag: 4\.000,00 €\n- Seit dem 31\.12\.2025 schon ausgeschüttet: -4\.000,00 €\n- Ausschüttung: -20\.000,00 €\n- Vortrag auf neue Rechnung: 11\.000,00 €/);
+  assert.doesNotMatch(rechne().protokoll, /schon ausgeschüttet/);
+});
+
+test("Frühere Ausschüttung, Holding: dieselbe Grenze wie im Befehl „holding“", () => {
+  // Eigenkapital: 25.000 + 15.000 Kapitalrücklage + 10.000 + 50.000 = 100.000. Frei: 50.000 + 10.000 − 10.000 = 50.000
+  const dach = (betrag: string) => rechne((d) => {
+    allein({})(d);
+    d.firma = "Dach Holding GmbH (erfunden)";
+    stand({ jahresergebnis: "50000,00", vortrag: "10000,00", eigenkapital: "100000,00", frueher: "10000,00", betrag })(d);
+  });
+  assert.equal(dach("50000,00").neuerVortragCent, 0);
+  bricht(() => dach("50000,01"), /höchstens 50\.000,00 €/);
+});
+
+test("Älterer Abschluss: alles seit seinem Ende zählt, und die Frage danach ist Pflicht", () => {
+  const alt = (spaeter: string | null, betrag: string) => () => rechne((d) => {
+    Object.assign(d.abschluss, { jahr: 2024, festgestelltAm: "2025-06-02", ...(spaeter === null ? {} : { spaeterAusgeschuettet: spaeter }) });
+    d.fruehereAusschuettungen = "2000,00";
+    d.beschluss.betrag = betrag;
+  });
+  // 31.000 + 4.000 − 5.000 (2025) − 2.000 (2026) = 28.000
+  assert.equal(alt("5000,00", "28000,00")().neuerVortragCent, 0);
+  bricht(alt("5000,00", "28000,05"), /höchstens 28\.000,00 €.*abzüglich 7\.000,00 €/);
+  bricht(alt(null, "20000,00"), /vom 01\.01\.2025 bis zum 31\.12\.2025/);
+  bricht(() => rechne((d) => { d.abschluss.spaeterAusgeschuettet = "0,00"; }), /gibt es nur, wenn der Abschluss älter ist als 2025/);
+  // UG mit 3.000 Verlust im Jahr danach: 1.000 + 8.000 − 3.000 = 6.000 Eigenkapital. Frei: 6.000 − 1.000 − 2.000 = 3.000
+  const ug = (betrag: string) => () => rechne((d) => {
+    alsUg(d);
+    stand({ jahresergebnis: "8000,00", vortrag: "0,00", ruecklage: "2000,00", eigenkapital: "6000,00", frueher: "0,00", betrag })(d);
+    Object.assign(d.abschluss, { jahr: 2024, festgestelltAm: "2025-06-02", spaeterAusgeschuettet: "0,00" });
+  });
+  assert.ok(ug("3000,00")());
+  bricht(ug("3000,01"), /nur 3\.000,00 €/);
 });
 
 test("Jeder Ausschluss bricht ab, und jede Frage braucht eine Antwort", () => {
@@ -248,6 +326,20 @@ test("gmbh: abgerundete Kapitalertragsteuer bleibt als Ertrag", () => {
   assert.equal(saldo(a, "4100"), -75);
   assert.equal(a.jahresergebnisCent, 75);
   bricht(() => gmbh("26001,75", { betrag: "3999,00", kapitalertragsteuer: "999,75", solidaritaetszuschlag: "54,98", steuerGezahlt: "1054,73" }), /zu zahlen waren 1\.053,98 €/);
+});
+
+test("gmbh: wenige Cent Unterschied zum Formular sind Ertrag oder Aufwand", () => {
+  // Gerechnet 1.055,00. Gezahlt 1.054,95: Bank 30.000 − 2.945 − 1.054,95 = 26.000,05
+  const weniger = gmbh("26000,05", { steuerGezahlt: "1054,95" });
+  assert.deepEqual([saldo(weniger, "4100"), saldo(weniger, "2400"), weniger.jahresergebnisCent], [-5, 0, 5]);
+  // Gezahlt 1.055,03: Bank 25.999,97
+  const mehr = gmbh("25999,97", { steuerGezahlt: "1055,03" });
+  assert.deepEqual([saldo(mehr, "6400"), saldo(mehr, "2400"), mehr.jahresergebnisCent], [3, 0, -3]);
+  // Genau 20 Cent gehen, 21 nicht
+  assert.equal(gmbh("26000,20", { steuerGezahlt: "1054,80" }).jahresergebnisCent, 20);
+  bricht(() => gmbh("26000,21", { steuerGezahlt: "1054,79" }), /zu zahlen waren 1\.055,00 €/);
+  // Steuer am beschlossenen Tag, Auszahlung einen Tag später
+  assert.equal(saldo(gmbh("26000,00", { ausgezahltAm: "2026-05-06" }), "2400"), 0);
 });
 
 test("gmbh: Einlagen zurückgezahlt", () => {

@@ -342,12 +342,15 @@ export class GmbhBuchhalter {
         throw new SteuernFehler(`${ort}: Die Steuer passt nicht zu ${alsText(ausGewinn)} aus dem Gewinn. Rechne die Ausschüttung mit „pnpm steuern ausschuettung“ und übernimm „fuerAbschluss“. Ausländische Gesellschafter, Freistellungen und übernommene Steuer werden nicht unterstützt.`);
       }
       const einbehalten = x.kapitalertragsteuer + x.solidaritaetszuschlag + x.kirchensteuer;
-      const rest = x.kapitalertragsteuer % 100;
-      if (x.steuerGezahlt !== einbehalten - rest) throw new SteuernFehler(`${ort}: An das Finanzamt zu zahlen waren ${alsText(einbehalten - rest)}, die Kapitalertragsteuer auf volle Euro abgerundet (§ 44 Abs. 1 Satz 6 EStG). Angegeben sind ${alsText(x.steuerGezahlt)}. Das wird nicht unterstützt.`);
+      const zuZahlen = einbehalten - (x.kapitalertragsteuer % 100);
+      // Das Formular kann den Soli anders runden, deshalb sind wenige Cent Unterschied erlaubt.
+      const rest = einbehalten - x.steuerGezahlt;
+      if (Math.abs(x.steuerGezahlt - zuZahlen) > 20) throw new SteuernFehler(`${ort}: An das Finanzamt zu zahlen waren ${alsText(zuZahlen)}, die Kapitalertragsteuer auf volle Euro abgerundet (§ 44 Abs. 1 Satz 6 EStG). Angegeben sind ${alsText(x.steuerGezahlt)}. Das wird nicht unterstützt.`);
       this.journal.buche(x.ausgezahltAm, "2020", "1500", x.betrag - einbehalten, "Ausschüttung, Auszahlung an die Gesellschafter");
       this.journal.buche(x.ausgezahltAm, "2020", "2400", einbehalten, "Ausschüttung, einbehaltene Steuer");
       this.journal.buche(x.steuerGezahltAm, "2400", "1500", x.steuerGezahlt, "Kapitalertragsteuer, Soli und Kirchensteuer auf die Ausschüttung");
-      this.journal.buche(x.steuerGezahltAm, "2400", "4100", rest, "Abrundung der Kapitalertragsteuer auf volle Euro");
+      if (rest >= 0) this.journal.buche(x.steuerGezahltAm, "2400", "4100", rest, "Rundung der Steuer auf die Ausschüttung");
+      else this.journal.buche(x.steuerGezahltAm, "6400", "2400", -rest, "Rundung der Steuer auf die Ausschüttung");
     }
   }
 

@@ -36,7 +36,7 @@ Lies `docs/offenlegungsdatei.md`. Frag in Alltagssprache:
 - Schuldet die Gesellschaft Gesellschaftern noch etwas, auch Gehalt oder Rechnungen? Oder umgekehrt?
 - Bürgt die Gesellschaft für andere? Hat jemand aus Geschäftsführung, Aufsichtsrat oder Beirat Geld von ihr geliehen?
 - Ist ein Anhang nötig, dazu: gesicherte Schulden, sehr lange Schulden, große Verpflichtungen wie lange Mietverträge.
-- Für den Beschluss: Wer hält welchen Anteil? Was steht im Gesellschaftsvertrag dazu? Bleibt der Gewinn in der Gesellschaft oder wird etwas ausgeschüttet? Das entscheiden die Gesellschafter, du empfiehlst nichts.
+- Für den Beschluss: Wer hält welchen Anteil? Was steht im Gesellschaftsvertrag dazu? Bleibt der Gewinn in der Gesellschaft oder wird etwas ausgeschüttet? Wurde seit dem Ende des Geschäftsjahres schon etwas ausgeschüttet? Das entscheiden die Gesellschafter, du empfiehlst nichts.
 
 Geh alle Punkte aus `ausschluss` durch. Die Texte stehen in `packages/rechenkern/src/offenlegung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Ist Hinterlegen und Veröffentlichen möglich, erkläre den Unterschied und lass den Menschen wählen. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 

@@ -79,6 +79,7 @@ Bewertung und Zahl der Arbeitnehmer schreibt das Programm selbst. Lies jeden Sat
 | `besondereRegeln` | `true`, wenn der Gesellschaftsvertrag Mehrheit, Stimmen, Gewinn oder Zuständigkeit anders regelt. Dann bricht das Programm ab |
 | `gesellschafter` | Liste mit `name`, `anteil` am Stammkapital und bei Bedarf `vertretenDurch`. Zusammen ergeben sie das Stammkapital |
 | `ausschuettung` | Betrag vor Steuern, `"0,00"` bei keiner |
+| `fruehereAusschuettungen` | was seit dem Ende des Geschäftsjahres schon ausgeschüttet wurde, vor Steuern, sonst `"0,00"`. Die Bilanz zeigt dieses Geld noch im Vortrag |
 | `auszahlungAm` | nur mit Ausschüttung |
 
 Steuer, Anmeldung und Steuerbescheinigung zur Ausschüttung rechnet der Befehl [`ausschuettung`](ausschuettungsdatei.md). Eine Ausschüttung darf höchstens so hoch sein wie Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage. Das Protokoll geht nicht an das Unternehmensregister.

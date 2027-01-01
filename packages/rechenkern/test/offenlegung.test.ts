@@ -194,6 +194,12 @@ test("Beschluss: Verteilung nach Anteilen, Grenze der Ausschüttung (§ 29 GmbHG
   assert.equal(e.protokoll?.match(/Ja-Stimmen/g)?.length, 2);
   assert.equal(mit("18989,15").ergebnisverwendung?.neuerVortragCent, 0);
   bricht(() => mit("18989,16"), /höchstens 18\.989,15 €/);
+  // Seit dem Jahresende schon 8.000 ausgeschüttet: 18.989,15 − 8.000 = 10.989,15
+  const frueher = (betrag: string) => laden((d) => { Object.assign(d.beschluss, { ausschuettung: betrag, auszahlungAm: "2027-07-15", fruehereAusschuettungen: "8000,00" }); });
+  assert.equal(frueher("10000,00").ergebnisverwendung?.neuerVortragCent, 98_915);
+  assert.match(frueher("10000,00").protokoll ?? "", /Seit dem 31\.12\.2026 schon ausgeschüttet: -8\.000,00 €/);
+  bricht(() => frueher("10989,20"), /höchstens 10\.989,15 €/);
+  bricht(() => laden((d) => { delete d.beschluss.fruehereAusschuettungen; }), /fruehereAusschuettungen/);
   bricht(() => mit("0,01"), /nicht auf den Cent/);
   bricht(() => laden((d) => { d.beschluss.gesellschafter.pop(); }), /ergeben 15\.000,00 €, das Stammkapital ist 25\.000,00 €/);
   bricht(() => laden((d) => { d.beschluss.alleAnwesend = false; }), /§ 51 GmbHG/);

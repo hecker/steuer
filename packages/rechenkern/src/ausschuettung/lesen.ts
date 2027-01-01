@@ -1,6 +1,7 @@
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
+import { verteilbar, verteilbarText } from "../gemeinsam/ausschuettbar.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { alsText, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
@@ -63,9 +64,8 @@ function pruefeTage(l: HoldingLeser, d: Ausschuettungsdatei, heute: Tag): void {
     l.melde("Beschluss und Auszahlung liegen in verschiedenen Jahren. Wer die Gesellschaft beherrscht, muss die Ausschüttung in der Regel schon im Jahr des Beschlusses versteuern (H 20.2 EStH), die Bescheinigung nennt aber das Jahr der Auszahlung. Das wird nicht unterstützt. Ist noch nichts beschlossen, wählt beide Tage im selben Jahr.");
   }
   if (d.ausgezahltAm !== null && d.ausgezahltAm > heute) l.melde("„ausgezahltAm“ liegt in der Zukunft. Trag den Tag erst ein, wenn das Geld überwiesen ist, bis dahin null.");
-  if (d.ausgezahltAm !== null && d.ausgezahltAm !== d.auszahlungAm) {
-    l.melde(`Ausgezahlt wurde an einem anderen Tag als beschlossen. Die Steuer war trotzdem am beschlossenen Tag fällig, dem ${tagAlsText(d.auszahlungAm)} (§ 44 Abs. 2 EStG). Welcher Tag in die Steuerbescheinigung gehört, ist dann nicht eindeutig. Das wird nicht unterstützt.`);
-  }
+  if (d.ausgezahltAm !== null && d.ausgezahltAm < d.auszahlungAm) l.melde(`Ausgezahlt wurde vor dem beschlossenen Tag, dem ${tagAlsText(d.auszahlungAm)}. Wann die Steuer dann fällig war, ist nicht eindeutig. Das wird nicht unterstützt.`);
+  if (d.ausgezahltAm !== null && jahrVon(d.ausgezahltAm) !== jahrVon(d.auszahlungAm)) l.melde(`Ausgezahlt wurde erst nach dem Jahr des Beschlusses. Die Steuer war trotzdem am beschlossenen Tag fällig, dem ${tagAlsText(d.auszahlungAm)} (§ 44 Abs. 2 EStG). Der Rest wird nicht unterstützt.`);
 }
 
 function pruefeBetraege(l: HoldingLeser, d: Ausschuettungsdatei): void {
@@ -82,14 +82,15 @@ function pruefeBetraege(l: HoldingLeser, d: Ausschuettungsdatei): void {
     const pflicht = ugRuecklage(a.jahresergebnis, Math.max(-a.vortrag, 0), jahr);
     if (a.gesetzlicheRuecklage < pflicht) l.melde(`Eine UG muss aus diesem Gewinn mindestens ${alsText(pflicht)} in die gesetzliche Rücklage legen (§ 5a Abs. 3 GmbHG), angegeben sind ${alsText(a.gesetzlicheRuecklage)}.`);
   } else if (a.gesetzlicheRuecklage !== 0) l.melde("„gesetzlicheRuecklage“ gibt es nur bei einer UG mit weniger als 25.000 € Stammkapital. Andere Rücklagen werden nicht unterstützt.");
-  const verfuegbar = Math.max(a.jahresergebnis + a.vortrag - a.gesetzlicheRuecklage, 0);
-  if (d.betrag > verfuegbar) l.melde(`Ausgeschüttet werden können höchstens ${alsText(verfuegbar)}: Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage.`);
+  const stand = { ...a, schonAusgeschuettet: a.spaeterAusgeschuettet + d.fruehereAusschuettungen };
+  if (d.betrag > verteilbar(stand)) l.melde(verteilbarText(stand));
 
   if (a.jahr === jahr - 1 && v.eigenkapital < d.stammkapital + a.jahresergebnis + a.vortrag) {
     l.melde(`„eigenkapital“ passt nicht zum Abschluss: Stammkapital, Vortrag und Jahresergebnis sind zusammen schon ${alsText(d.stammkapital + a.jahresergebnis + a.vortrag)}.`);
   }
-  const frei = v.eigenkapital - d.stammkapital - d.fruehereAusschuettungen;
-  if (d.betrag > frei) l.melde(`Über dem Stammkapital lagen am 31.12.${jahr - 1} nur ${alsText(Math.max(frei, 0))}, frühere Ausschüttungen abgezogen. Mehr auszuzahlen kann das Stammkapital angreifen (§ 30 GmbHG). Das wird nicht unterstützt.`);
+  // Nach einem älteren Abschluss kann ein Verlust gefolgt sein. Dann bleibt auch die Rücklage der UG geschützt.
+  const frei = v.eigenkapital - d.stammkapital - a.gesetzlicheRuecklage - d.fruehereAusschuettungen;
+  if (d.betrag > frei) l.melde(`Über Stammkapital und gesetzlicher Rücklage lagen am 31.12.${jahr - 1} nur ${alsText(Math.max(frei, 0))}, frühere Ausschüttungen abgezogen. Mehr auszuzahlen kann das Stammkapital oder die Rücklage angreifen (§§ 5a und 30 GmbHG). Das wird nicht unterstützt.`);
 }
 
 export function leseAusschuettung(inhalt: string, heute: Tag): Ausschuettungsdatei {
@@ -116,11 +117,15 @@ export function leseAusschuettung(inhalt: string, heute: Tag): Ausschuettungsdat
   b.nur("besondereRegeln", false, "Regelt der Gesellschaftsvertrag Mehrheiten, Stimmen oder Gewinnverteilung anders als das Gesetz, passt die Vorlage nicht. Das wird nicht unterstützt.");
   const [a, v] = [l.abschnitt("abschluss"), l.abschnitt("vorjahresende")];
   if (!l.hat("ausgezahltAm")) l.melde("„ausgezahltAm“ fehlt. Ist das Geld noch nicht überwiesen, null eintragen.");
+  const abschlussjahr = a.ganzeZahl("jahr", 2000, jahr - 1);
+  const aelter = abschlussjahr < jahr - 1;
+  if (aelter && !a.hat("spaeterAusgeschuettet")) a.melde(`„spaeterAusgeschuettet“ fehlt: Was wurde vom 01.01.${abschlussjahr + 1} bis zum 31.12.${jahr - 1} ausgeschüttet, vor Steuern? Der Abschluss ${abschlussjahr} zeigt dieses Geld noch im Vortrag. War es nichts, "0,00" eintragen.`);
+  if (!aelter && a.hat("spaeterAusgeschuettet")) a.melde(`„spaeterAusgeschuettet“ gibt es nur, wenn der Abschluss älter ist als ${jahr - 1}. Was ${jahr} schon ausgeschüttet wurde, gehört unter „fruehereAusschuettungen“.`);
   const d: Ausschuettungsdatei = {
     firma: l.text("firma"), anschrift: l.text("anschrift"), sitz: l.text("sitz"), registergericht: l.text("registergericht"), registernummer: l.text("registernummer"),
     rechtsform: l.auswahl("rechtsform", ["gmbh", "ug"] as const),
     stammkapital: l.groesserNull("stammkapital"),
-    abschluss: { jahr: a.ganzeZahl("jahr", 2000, jahr - 1), festgestelltAm: a.tag("festgestelltAm"), jahresergebnis: a.betrag("jahresergebnis"), vortrag: a.betrag("vortrag"), gesetzlicheRuecklage: a.positiv("gesetzlicheRuecklage") },
+    abschluss: { jahr: abschlussjahr, festgestelltAm: a.tag("festgestelltAm"), jahresergebnis: a.betrag("jahresergebnis"), vortrag: a.betrag("vortrag"), gesetzlicheRuecklage: a.positiv("gesetzlicheRuecklage"), spaeterAusgeschuettet: a.hat("spaeterAusgeschuettet") ? a.positiv("spaeterAusgeschuettet") : 0 },
     vorjahresende: { eigenkapital: v.positiv("eigenkapital"), einlagekonto: v.positiv("einlagekonto") },
     fruehereAusschuettungen: l.positiv("fruehereAusschuettungen"),
     ort: b.text("ort"), beschlossenAm: b.tag("beschlossenAm"), auszahlungAm, betrag: b.groesserNull("betrag"),

@@ -13,7 +13,7 @@ Das Programm meldet nichts an und überweist nichts. Ob sich eine Ausschüttung 
 
 ## Reihenfolge
 
-1. Der Jahresabschluss ist fertig und festgestellt. Soll beides in einer Versammlung geschehen, nimm [`offenlegung --protokoll`](offenlegungsdatei.md).
+1. Der Jahresabschluss ist fertig und festgestellt. Soll beides in einer Versammlung geschehen, nimm [`offenlegung --protokoll`](offenlegungsdatei.md). Danach trägst du beides hier ein. Einen zweiten Beschluss braucht es nicht.
 2. Kirchensteuer beim Bundeszentralamt für Steuern (BZSt) abfragen, je privatem Gesellschafter.
 3. Rechnen, Beschluss fassen.
 4. Am Tag der Auszahlung anmelden, Steuer zahlen und den Rest überweisen. Alles am selben Tag.
@@ -34,9 +34,9 @@ Das Programm meldet nichts an und überweist nichts. Ob sich eine Ausschüttung 
 | `rechtsform`, `stammkapital` | `gmbh` oder `ug`, ganzes Stammkapital laut Vertrag |
 | `abschluss` | der festgestellte Abschluss, aus dem ausgeschüttet wird, siehe unten |
 | `vorjahresende` | Werte am 31.12. vor dem Jahr der Auszahlung, siehe unten |
-| `fruehereAusschuettungen` | was im Jahr der Auszahlung schon ausgeschüttet wurde, vor Steuern, sonst `"0,00"` |
+| `fruehereAusschuettungen` | was im Jahr der Auszahlung schon ausgeschüttet wurde, vor Steuern, sonst `"0,00"`. Es zählt für die Grenze und den neuen Vortrag |
 | `beschluss` | siehe unten |
-| `ausgezahltAm` | Tag der Überweisung, bis dahin `null` |
+| `ausgezahltAm` | Tag der Überweisung, bis dahin `null`. Liegt er nach dem beschlossenen Tag, rechnet das Programm Steuer und Frist, gibt aber keine Steuerbescheinigung aus. Davor oder erst im nächsten Jahr bricht ab |
 | `gesellschafter` | alle Gesellschafter, siehe unten |
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/ausschuettung/format.ts) |
 
@@ -47,8 +47,9 @@ Das Programm meldet nichts an und überweist nichts. Ob sich eine Ausschüttung 
 | `jahr`, `festgestelltAm` | Geschäftsjahr und Tag der Feststellung |
 | `jahresergebnis`, `vortrag` | Verluste mit Minus |
 | `gesetzlicheRuecklage` | nur UG unter 25.000 € Stammkapital: was aus diesem Ergebnis in die Rücklage geht. Sonst `"0,00"` |
+| `spaeterAusgeschuettet` | nur wenn der Abschluss nicht der letzte vor dem Jahr der Auszahlung ist, dann Pflicht: was nach seinem Ende bis zum 31.12. vor dem Jahr der Auszahlung ausgeschüttet wurde, vor Steuern |
 
-Ausgeschüttet werden kann höchstens Jahresergebnis und Vortrag, ohne die gesetzliche Rücklage.
+Ausgeschüttet werden kann höchstens Jahresergebnis und Vortrag, ohne die gesetzliche Rücklage und ohne das, was seit dem Ende dieses Geschäftsjahres schon ausgeschüttet wurde.
 
 ### `vorjahresende`
 

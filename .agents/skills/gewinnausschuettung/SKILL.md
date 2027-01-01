@@ -37,7 +37,7 @@ Lies `docs/ausschuettungsdatei.md`. Frag in Alltagssprache:
 - Was steht im Gesellschaftsvertrag zu Gewinn und Stimmen? Lass es nachsehen.
 - Wie viel soll ausgeschüttet werden, vor Steuern? An welchem Tag?
 - Gab es Einlagen zusätzlich zum Stammkapital? Dann brauchst du den letzten Bescheid über das steuerliche Einlagekonto.
-- Gab es in diesem Jahr schon eine Ausschüttung?
+- Wurde seit dem Ende des Geschäftsjahres schon etwas ausgeschüttet, auch Gewinn aus früheren Jahren? Der Abschluss zeigt dieses Geld noch im Vortrag.
 - Was hat die Abfrage der Kirchensteuer ergeben? Sie läuft über das Onlineportal des Bundeszentralamts für Steuern. Fehlt sie, trag `offen` ein und sag, dass das Ergebnis vorläufig ist. Frag nicht nach dem Glauben, nur nach der Antwort der Abfrage.
 - Nur auf Wunsch: Angaben für den privaten Vergleich.
 
@@ -61,7 +61,7 @@ Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder
 
 ## 4. Beschluss
 
-Derselbe Befehl mit `--protokoll`. Geh jeden Satz durch. Der Mensch füllt die eckigen Klammern und unterschreibt. Ändert sich ein Tag oder Betrag, schreib die Datei um und rechne neu.
+Haben die Gesellschafter die Ausschüttung schon mit der Vorlage aus `offenlegung --protokoll` beschlossen, überspring diesen Schritt. Sonst derselbe Befehl mit `--protokoll`. Geh jeden Satz durch. Der Mensch füllt die eckigen Klammern und unterschreibt. Ändert sich ein Tag oder Betrag, schreib die Datei um und rechne neu.
 
 ## 5. Anmeldung in „Mein ELSTER“
 
@@ -74,6 +74,6 @@ Sieht eine Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfind
 
 ## 6. Steuerbescheinigung und Ablage
 
-Trag `ausgezahltAm` ein und ruf den Befehl mit `--bescheinigung` auf. Der Mensch prüft und unterschreibt, jeder Gesellschafter bekommt seine. Beschluss, Übertragungsprotokoll und Bescheinigungen kommen in den Steuerordner.
+Trag `ausgezahltAm` ein und ruf den Befehl mit `--bescheinigung` auf. Der Mensch prüft und unterschreibt, jeder Gesellschafter bekommt seine. Wurde später ausgezahlt als beschlossen, gibt das Programm keine aus. Dann hilft das Finanzamt oder eine Steuerberatung. Beschluss, Übertragungsprotokoll und Bescheinigungen kommen in den Steuerordner.
 
 Für den nächsten Jahresabschluss einer GmbH oder UG mit laufendem Geschäft: `fuerAbschluss` aus `--json` gehört in die Abschlussdatei unter `ausschuettungen`.

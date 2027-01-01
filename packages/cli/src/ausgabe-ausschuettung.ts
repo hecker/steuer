@@ -43,7 +43,7 @@ export function ausschuettungText(e: Ausschuettungsergebnis): string {
     ]),
     "", `Vortrag auf neue Rechnung nach dem Beschluss: ${alsText(e.neuerVortragCent)}`,
     "", "So geht es weiter:", ...e.schritte.map((s, i) => `${i + 1}. ${s}`),
-    "", "Was die Gesellschafter privat beachten:", ...e.gesellschafter.flatMap(person),
+    "", "Was die Gesellschafter bei ihrer eigenen Steuer beachten:", ...(e.privateFolgen.length > 0 ? liste("Für alle, die privat beteiligt sind:", e.privateFolgen) : []), ...e.gesellschafter.flatMap(person),
     ...liste("Hinweise:", e.hinweise),
     ...liste("Nicht amtlich belegt:", e.offen),
     ...liste("Quellen:", e.quellen.map((q) => `${q.titel}: ${q.url}`)),

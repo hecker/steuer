@@ -12,6 +12,7 @@ export function beschlussText(d: Ausschuettungsdatei, neuerVortragCent: Cent, ve
   const [einziger] = d.gesellschafter;
   const am = tagAlsText(d.beschlossenAm);
   const a = d.abschluss;
+  const schon = a.spaeterAusgeschuettet + d.fruehereAusschuettungen;
   return [
     allein ? "Niederschrift über einen Gesellschafterbeschluss" : "Niederschrift über die Gesellschafterversammlung",
     "",
@@ -30,6 +31,7 @@ export function beschlussText(d: Ausschuettungsdatei, neuerVortragCent: Cent, ve
     betrag(a.jahresergebnis < 0 ? "Jahresfehlbetrag" : "Jahresüberschuss", a.jahresergebnis),
     ...(a.vortrag === 0 ? [] : [betrag(a.vortrag < 0 ? "Verlustvortrag" : "Gewinnvortrag", a.vortrag)]),
     ...(a.gesetzlicheRuecklage === 0 ? [] : [betrag("Gesetzliche Rücklage nach § 5a Abs. 3 GmbHG", -a.gesetzlicheRuecklage)]),
+    ...(schon === 0 ? [] : [betrag(`Seit dem 31.12.${a.jahr} schon ausgeschüttet`, -schon)]),
     betrag("Ausschüttung", -d.betrag),
     betrag("Vortrag auf neue Rechnung", neuerVortragCent),
     `Die Ausschüttung wird am ${tagAlsText(d.auszahlungAm)} ausgezahlt, vermindert um einzubehaltende Steuern${allein ? "." : ". Auf die Gesellschafter entfallen vor Steuern:"}`,

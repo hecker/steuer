@@ -1,3 +1,4 @@
+import { verteilbar } from "../gemeinsam/ausschuettbar.ts";
 import { type Tag, jahrVon, keinWerktag, landesfeiertage, naechsterWerktag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsEingabe, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -20,7 +21,7 @@ export interface Gesellschaftersteuer extends Kapitalertragsteuern {
   ausEinlagekontoCent: Cent;
   religionsgemeinschaft: string | null;
   auszahlungCent: Cent;
-  /** private Folgen in Worten */
+  /** private Folgen in Worten, nur was für diesen Gesellschafter besonders ist */
   folgen: string[];
   /** null: keine Angaben für den Vergleich */
   vergleich: Privatweg[] | null;
@@ -49,6 +50,8 @@ export interface Ausschuettungsergebnis {
   neuerVortragCent: Cent;
   einlagekonto: { ausschuettbarerGewinnCent: Cent; verwendetCent: Cent; bestandDanachCent: Cent };
   gesellschafter: Gesellschaftersteuer[];
+  /** gilt für alle privaten Gesellschafter, sonst leer */
+  privateFolgen: string[];
   anmeldung: KapitalertragsteuerAnmeldung;
   protokoll: string;
   /** null, solange `bescheinigungFehlt` etwas nennt */
@@ -81,17 +84,21 @@ function verteile(betrag: Cent, anteile: readonly Cent[]): Cent[] {
 function folgen(g: Empfaenger, d: Ausschuettungsdatei, ausEinlagekonto: Cent, w: Wissen, jahr: number): string[] {
   const einlage = ausEinlagekonto === 0 ? [] : [`${alsText(ausEinlagekonto)} sind Rückzahlung von Einlagen. Darauf fällt keine Kapitalertragsteuer an (§ 20 Abs. 1 Nr. 1 Satz 3 EStG). Der Betrag senkt die Anschaffungskosten des Anteils. Was darüber liegt, kann steuerpflichtig sein. Das rechnet dieser Befehl nicht.`];
   if (g.art === "gmbh") {
-    return [...einlage, "Eine GmbH zahlt auf eine Ausschüttung meist viel weniger Steuer, wenn sie am 1. Januar mindestens 10 % hielt (§ 8b KStG). Die Kapitalertragsteuer wird trotzdem abgezogen und später mit ihrer Körperschaftsteuer verrechnet. Ihren Abschluss rechnet „holding“, dort zählt diese Ausschüttung als Dividende."];
+    return [...einlage, "Körperschaftsteuer: Hielt die GmbH am 1. Januar mindestens 10 %, bleiben 95 % der Ausschüttung frei (§ 8b KStG). Gewerbesteuer: Dafür sind am 1. Januar mindestens 15 % nötig (§ 9 Nr. 2a GewStG). Die Kapitalertragsteuer wird trotzdem abgezogen und später mit ihrer Körperschaftsteuer verrechnet. Ihren Abschluss rechnet „holding“, dort zählt diese Ausschüttung als Dividende."];
   }
   const moeglich = teileinkuenfteMoeglich(g.anteil, d.stammkapital, g.privat?.taetigMitEinfluss ?? false, jahr);
-  const grenze = `${w.wert("teileinkuenfteBeteiligung")} % Anteil, oder ab ${w.wert("teileinkuenfteMitTaetigkeit")} % mit beruflicher Tätigkeit für die Gesellschaft und maßgeblichem Einfluss`;
+  return [...einlage, `Teileinkünfteverfahren: ${moeglich ? "Der Anteil reicht dafür nach deinen Angaben." : `Nötig sind mindestens ${w.wert("teileinkuenfteBeteiligung")} % Anteil, oder ab ${w.wert("teileinkuenfteMitTaetigkeit")} % mit beruflicher Tätigkeit für die Gesellschaft und maßgeblichem Einfluss.`}`];
+}
+
+function privateFolgen(d: Ausschuettungsdatei, w: Wissen, jahr: number): string[] {
+  const private_ = d.gesellschafter.filter((g) => g.art === "privat");
+  if (private_.length === 0) return [];
   return [
-    ...einlage,
     "Mit dem Abzug ist die Einkommensteuer auf die Ausschüttung in der Regel erledigt (§ 43 Abs. 5 EStG). Angeben lohnt sich nur, wenn einer der nächsten Punkte passt.",
     `Sparer-Pauschbetrag: Die eigene GmbH darf ihn nicht berücksichtigen. Ist er noch frei, geht das über die Einkommensteuererklärung mit Anlage KAP (§ 32d Abs. 4 EStG), bis ${alsText(w.wert("pauschbetrag"))} je Person.`,
     "Günstigerprüfung: Auf Antrag zählt der persönliche Steuersatz, wenn er niedriger ist. Dann müssen alle Kapitalerträge des Jahres in die Erklärung (§ 32d Abs. 6 EStG).",
-    `Teileinkünfteverfahren: Auf Antrag bleiben ${w.wert("teileinkuenfteSteuerfrei")} % steuerfrei, der Rest zählt mit dem persönlichen Steuersatz, und ${w.wert("teileinkuenfteKosten")} % der Kosten sind abziehbar. ${moeglich ? "Der Anteil reicht dafür nach deinen Angaben." : `Nötig sind mindestens ${grenze}.`} Der Antrag muss spätestens mit der ersten Steuererklärung für ${jahr} gestellt sein. Er gilt auch für die ${w.wert("teileinkuenfteFolgejahre")} Jahre danach. Wer ihn widerruft, kann ihn für diesen Anteil nicht neu stellen (§ 32d Abs. 2 Nr. 3 EStG).`,
-    ...(g.kirchensteuer === "keine" ? ["Zeigt die Abfrage wegen eines Sperrvermerks keine Kirchensteuer, obwohl jemand Mitglied ist, muss diese Person die Ausschüttung in der Steuererklärung angeben (§ 51a Abs. 2e EStG)."] : []),
+    `Teileinkünfteverfahren: Auf Antrag bleiben ${w.wert("teileinkuenfteSteuerfrei")} % steuerfrei, der Rest zählt mit dem persönlichen Steuersatz, und ${w.wert("teileinkuenfteKosten")} % der Kosten sind abziehbar. Der Antrag muss spätestens mit der ersten Steuererklärung für ${jahr} gestellt sein. Er gilt auch für die ${w.wert("teileinkuenfteFolgejahre")} Jahre danach. Wer ihn widerruft, kann ihn für diesen Anteil nicht neu stellen (§ 32d Abs. 2 Nr. 3 EStG).`,
+    ...(private_.some((g) => g.kirchensteuer === "keine") ? ["Zeigt die Abfrage wegen eines Sperrvermerks keine Kirchensteuer, obwohl jemand Mitglied ist, muss diese Person die Ausschüttung in der Steuererklärung angeben (§ 51a Abs. 2e EStG)."] : []),
   ];
 }
 
@@ -124,7 +131,7 @@ function schritte(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung, abfra
   const tagText = tagAlsText(a.faelligAm);
   return [
     ...(abfrageOffen ? ["Kirchensteuer beim Bundeszentralamt für Steuern abfragen, im Onlineportal des BZSt. Trag die Antwort ein und rechne neu. Erst dann stimmen Steuer und Auszahlung."] : []),
-    "Beschluss fassen und unterschreiben. Die Vorlage gibt „--protokoll“ aus. Die Geschäftsführung prüft vorher, ob die Gesellschaft danach noch alles bezahlen kann.",
+    "Beschluss fassen und unterschreiben. Die Vorlage gibt „--protokoll“ aus. Steht die Ausschüttung schon im Beschluss aus „offenlegung --protokoll“, fass keinen zweiten. Die Geschäftsführung prüft vorher, ob die Gesellschaft danach noch alles bezahlen kann.",
     `Kapitalertragsteuer-Anmeldung in „Mein ELSTER“ bis ${tagText} abgeben, mit dem Konto der Gesellschaft. Eine Kopie des Beschlusses geht an das Finanzamt, bei dem die Gesellschaft ihre Abzugssteuern anmeldet.`,
     ...(a.zuZahlenCent > 0 ? [`${alsText(a.zuZahlenCent)} an dieses Finanzamt zahlen, auch bis ${tagText}. Plane die Laufzeit der Überweisung ein.`] : ["Steuer ist keine zu zahlen. Die Anmeldung ist trotzdem Pflicht, mit dem Grund: Leistung aus dem steuerlichen Einlagekonto (§ 45a Abs. 1 Satz 2 und 3 EStG)."]),
     `Am ${tagAlsText(d.auszahlungAm)} den Gesellschaftern die Auszahlung überweisen, nicht den Betrag vor Steuern.`,
@@ -133,7 +140,10 @@ function schritte(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung, abfra
   ];
 }
 
-function sammleHinweise(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung, verwendet: Cent, w: Wissen, heute: Tag): string[] {
+/** später ausgezahlt als beschlossen: ändert die Steuer nicht */
+const spaeter = (d: Ausschuettungsdatei): boolean => d.ausgezahltAm !== null && d.ausgezahltAm !== d.auszahlungAm;
+
+function sammleHinweise(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung, verwendet: Cent, heute: Tag): string[] {
   const feiertag = landesfeiertage(jahrVon(a.faelligAm)).get(a.faelligAm);
   return [
     ...(d.gesellschafter.some((g) => g.kirchenabfrage === "offen") ? ["Vorläufig: Bei mindestens einem Gesellschafter fehlt die Abfrage der Kirchensteuer. Gerechnet ist ohne."] : []),
@@ -141,19 +151,17 @@ function sammleHinweise(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung,
     ...(a.verschobenWegen ? [`Der Auszahlungstag ist kein Werktag (${a.verschobenWegen}). Anmeldung und Zahlung haben deshalb bis ${tagAlsText(a.faelligAm)} Zeit (§ 108 Abs. 3 AO). Sicherer ist ein Werktag als Auszahlungstag.`] : []),
     ...(feiertag ? [`Am ${tagAlsText(a.faelligAm)} ist in manchen Ländern Feiertag (${feiertag}). Das Programm verschiebt die Frist deshalb nicht.`] : []),
     ...(a.kapitalertragsteuerCent !== a.abzufuehrendeKapitalertragsteuerCent ? [`Einbehalten werden ${alsText(a.kapitalertragsteuerCent)} Kapitalertragsteuer, abgeführt ${alsText(a.abzufuehrendeKapitalertragsteuerCent)}. Die Abrundung auf volle Euro steht im Gesetz (§ 44 Abs. 1 Satz 6 EStG). Der Rest bleibt in der Gesellschaft und ist ein kleiner Ertrag.`] : []),
+    ...(spaeter(d) ? [`Ausgezahlt wurde erst am ${tagAlsText(d.ausgezahltAm ?? d.auszahlungAm)}. Die Steuer war trotzdem am beschlossenen Tag fällig, dem ${tagAlsText(d.auszahlungAm)} (§ 44 Abs. 2 EStG).`] : []),
     "Die Steuer wird auch abgezogen, wenn ein Gesellschafter das Teileinkünfteverfahren nutzt oder selbst eine GmbH ist. Ein Freistellungsauftrag gilt bei der eigenen GmbH nicht.",
     "Behält die Gesellschaft zu wenig ein oder führt sie zu spät ab, haftet sie dafür (§ 44 Abs. 5 EStG).",
     ...(verwendet > 0 ? ["Vergleiche das Einlagekonto mit dem letzten Feststellungsbescheid, bevor du bescheinigst. Ist in der Bescheinigung zu wenig Einlagenrückgewähr genannt, lässt sich das nicht mehr ändern. Ist zu viel genannt, haftet die Gesellschaft für die Steuer (§ 27 Abs. 5 KStG). Gib die Bescheinigung gleich nach der Auszahlung aus."] : []),
     ...(d.vorjahresende.einlagekonto > 0 && verwendet === 0 ? ["Das Einlagekonto bleibt, wie es ist: Zuerst gilt immer der Gewinn als ausgeschüttet (§ 27 Abs. 1 Satz 3 KStG). Die Gesellschafter können das nicht anders wählen."] : []),
-    ...(d.gesellschafter.some((g) => g.privat !== null) ? [
-      "Der private Vergleich rechnet nur mit deinen Angaben. Er ist keine Empfehlung. Das Finanzamt rundet anders, kleine Abweichungen sind normal.",
-      `Der Antrag auf das Teileinkünfteverfahren bindet: Er wirkt auch auf die ${w.wert("teileinkuenfteFolgejahre")} folgenden Jahre, solange er nicht widerrufen wird.`,
-    ] : []),
+    ...(d.gesellschafter.some((g) => g.privat !== null) ? ["Der private Vergleich rechnet nur mit deinen Angaben. Er ist keine Empfehlung. Das Finanzamt rundet anders, kleine Abweichungen sind normal."] : []),
     "Die Vorlage für den Beschluss passt nur, wenn der Gesellschaftsvertrag nichts anderes sagt. Lies ihn vorher.",
   ];
 }
 
-const QUELLEN = ["estg43a", "estg44", "estg45a", "estg51a", "solzg4", "estg20", "estg32d", "estg3", "estg3c", "kstg27", "kstg8b", "gmbhg29", "gmbhg30", "gmbhg46", "gmbhg48", "aeao108", "abgeltung", "esth20", "kista", "bescheinigung", "elster"] as const;
+const QUELLEN = ["estg43", "estg43a", "estg44", "estg45a", "estg51a", "solzg4", "estg20", "estg32d", "estg3", "estg3c", "kstg27", "kstg8b", "gewstg9", "gmbhg5a", "gmbhg29", "gmbhg30", "gmbhg46", "gmbhg48", "aeao108", "abgeltung", "esth20", "kista", "bescheinigung", "elster"] as const;
 
 /** Steuer, Anmeldung, Beschluss, Bescheinigung und private Folgen einer Ausschüttung */
 export function berechneAusschuettung(inhalt: string, heute: Tag): Ausschuettungsergebnis {
@@ -182,11 +190,12 @@ export function berechneAusschuettung(inhalt: string, heute: Tag): Ausschuettung
   });
 
   const a = anmeldung(d, gesellschafter, w);
-  const neuerVortragCent = d.abschluss.jahresergebnis + d.abschluss.vortrag - d.abschluss.gesetzlicheRuecklage - d.betrag;
+  const neuerVortragCent = verteilbar({ ...d.abschluss, schonAusgeschuettet: d.abschluss.spaeterAusgeschuettet + d.fruehereAusschuettungen }) - d.betrag;
   const abfrageOffen = d.gesellschafter.some((g) => g.kirchenabfrage === "offen");
   const bescheinigungFehlt = [
     ...(w.datei.werte["bescheinigungMuster"]?.status === "belegt" ? [] : [`Für Auszahlungen ${jahr} ist das amtliche Muster hier nicht geprüft. Die Bescheinigung ist trotzdem Pflicht, wenn der Gesellschafter sie verlangt.`]),
     ...(abfrageOffen ? ["Die Abfrage der Kirchensteuer fehlt."] : []),
+    ...(spaeter(d) ? ["Ausgezahlt wurde später als beschlossen. Welcher Tag dann in die Bescheinigung gehört, ist hier nicht belegt. Frag das Finanzamt oder eine Steuerberatung. Die Bescheinigung ist trotzdem Pflicht, wenn der Gesellschafter sie verlangt."] : []),
     ...(d.ausgezahltAm === null ? ["Das Geld ist noch nicht ausgezahlt. Die Bescheinigung nennt den Zahlungstag und kommt deshalb danach."] : []),
   ];
   const offeneWerte = Object.entries(w.datei.werte).filter(([name, x]) => x.status === "offen" && name !== "bescheinigungMuster").map(([, x]) => `${x.text}.`);
@@ -194,17 +203,17 @@ export function berechneAusschuettung(inhalt: string, heute: Tag): Ausschuettung
   return {
     art: "ausschuettung", jahr, firma: d.firma, beschlossenAm: d.beschlossenAm, auszahlungAm: d.auszahlungAm, betragCent: d.betrag, neuerVortragCent,
     einlagekonto: { ausschuettbarerGewinnCent: gewinn, verwendetCent: verwendet, bestandDanachCent: d.vorjahresende.einlagekonto - frueherAusEinlagen - verwendet },
-    gesellschafter, anmeldung: a,
+    gesellschafter, privateFolgen: privateFolgen(d, w, jahr), anmeldung: a,
     protokoll: beschlussText(d, neuerVortragCent, gesellschafter),
     bescheinigungen: bescheinigungFehlt.length > 0 ? null : gesellschafter.map((g) => ({ name: g.name, text: bescheinigungText(d, g) })),
     bescheinigungFehlt,
     fuerAbschluss: {
-      beschlossenAm: d.beschlossenAm, ausgezahltAm: d.auszahlungAm, betrag: alsEingabe(d.betrag),
+      beschlossenAm: d.beschlossenAm, ausgezahltAm: d.ausgezahltAm ?? d.auszahlungAm, betrag: alsEingabe(d.betrag),
       kapitalertragsteuer: alsEingabe(a.kapitalertragsteuerCent), solidaritaetszuschlag: alsEingabe(a.solidaritaetszuschlagCent), kirchensteuer: alsEingabe(a.kirchensteuerCent),
       steuerGezahlt: alsEingabe(a.zuZahlenCent), steuerGezahltAm: a.faelligAm,
     },
     schritte: schritte(d, a, abfrageOffen),
-    hinweise: sammleHinweise(d, a, verwendet, w, heute),
+    hinweise: sammleHinweise(d, a, verwendet, heute),
     offen: offeneWerte,
     quellen: QUELLEN.map((k) => w.datei.quellen[k]).filter((q) => q !== undefined),
     nichtUnterstuetzt: AUSSCHUETTUNG_NICHT_UNTERSTUETZT,

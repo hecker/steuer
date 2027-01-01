@@ -63,8 +63,8 @@ export interface Ausschuettungsdatei {
   registernummer: string;
   rechtsform: "gmbh" | "ug";
   stammkapital: Cent;
-  /** Der festgestellte Abschluss, aus dem ausgeschüttet wird */
-  abschluss: { jahr: number; festgestelltAm: Tag; jahresergebnis: Cent; vortrag: Cent; gesetzlicheRuecklage: Cent };
+  /** Der festgestellte Abschluss, aus dem ausgeschüttet wird. `spaeterAusgeschuettet`: nach seinem Ende bis zum 31.12. vor dem Jahr der Auszahlung */
+  abschluss: { jahr: number; festgestelltAm: Tag; jahresergebnis: Cent; vortrag: Cent; gesetzlicheRuecklage: Cent; spaeterAusgeschuettet: Cent };
   /** Stand am 31.12. vor dem Jahr der Auszahlung (§ 27 Abs. 1 Satz 3 und 5 KStG) */
   vorjahresende: { eigenkapital: Cent; einlagekonto: Cent };
   /** Ausschüttungen, die im Jahr der Auszahlung schon geflossen sind */
@@ -73,7 +73,7 @@ export interface Ausschuettungsdatei {
   beschlossenAm: Tag;
   auszahlungAm: Tag;
   betrag: Cent;
-  /** null: noch nicht geschehen */
+  /** null: noch nicht geschehen. Nie vor `auszahlungAm` */
   ausgezahltAm: Tag | null;
   gesellschafter: Empfaenger[];
 }

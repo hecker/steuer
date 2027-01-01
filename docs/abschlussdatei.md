@@ -100,6 +100,7 @@ Gewinn aus früheren Jahren, der in diesem Jahr beschlossen und ausgezahlt wurde
 ```
 
 - `betrag` ist die ganze Ausschüttung vor Steuern. Sie darf nicht höher sein als der Gewinnvortrag samt Ergebnis des Vorjahres.
+- `steuerGezahlt` darf um höchstens 20 Cent vom gerechneten Betrag abweichen, denn das Formular kann anders runden. Der Unterschied ist Ertrag oder Aufwand.
 - Alle drei Tage müssen im Jahr des Abschlusses liegen.
 - `ausschluss.ausschuettung` bleibt `false`. `true` heißt: Es gab eine Ausschüttung, die hier nicht passt.
 

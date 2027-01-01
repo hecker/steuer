@@ -56,6 +56,7 @@
       }
     ],
     "ausschuettung": "20000,00",
+    "fruehereAusschuettungen": "0,00",
     "auszahlungAm": "2027-06-01"
   },
   "ausschluss": {
