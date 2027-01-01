@@ -42,6 +42,14 @@ test("Ehepartner erbt: Witwenrente und Ferienhaus im Ausland", () => {
   assert.match(cli("schenkung", datei, "--schreiben").stdout, /Spanien: 9\.000,00 €, entstanden am 10\.02\.2026/);
 });
 
+test("Erbe nach einer Adoption: Zeilen der Steuererklärung", () => {
+  const { status, stdout, stderr } = cli("schenkung", join(wurzel, "beispiel/erbfall-erklaerung-2026.json"));
+  assert.equal(status, 0, stderr);
+  // 300.000,80 + 310.000 + 3.000 − 2.000,40 − 16.200 − 400.000 = 194.800,40 €, 11 % von 194.800 €
+  assert.match(stdout, /Voraussichtliche Steuer: 21\.428,00 €/);
+  assert.match(stdout, /Erbschaftsteuererklärung\s+92\s+Steuerschulden des Verstorbenen\s+2\.001,00 €/);
+});
+
 test("Schenkung: falsche Aufrufe", () => {
   assert.equal(cli("schenkung", beispiel, "--xml").status, 2);
   assert.equal(cli("schenkung", beispiel, "--json", "--schreiben").status, 2);

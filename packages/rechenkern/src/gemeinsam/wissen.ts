@@ -46,6 +46,8 @@ import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json"
 import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" with { type: "json" };
 import schenkungBefreiung2027 from "../../wissen/2027/schenkung-befreiung.json" with { type: "json" };
 import schenkungAusland2027 from "../../wissen/2027/schenkung-ausland.json" with { type: "json" };
+import schenkungErklaerung2027 from "../../wissen/2027/schenkung-erklaerung.json" with { type: "json" };
+import schenkungAdoption2027 from "../../wissen/2027/schenkung-adoption.json" with { type: "json" };
 import schenkungVersorgung2027 from "../../wissen/2027/schenkung-versorgung.json" with { type: "json" };
 import vervielfaeltiger2025 from "../../wissen/2025/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2026 from "../../wissen/2026/vervielfaeltiger.json" with { type: "json" };
@@ -159,6 +161,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   // Anlage 9a zum BewG und der Erlass vom 10.10.2010 sind seitdem gleich.
   { ...schenkungAusland2027, jahr: 2025 }, { ...schenkungAusland2027, jahr: 2026 }, schenkungAusland2027,
   { ...schenkungVersorgung2027, jahr: 2025 }, { ...schenkungVersorgung2027, jahr: 2026 }, schenkungVersorgung2027,
+  { ...schenkungErklaerung2027, jahr: 2025 }, { ...schenkungErklaerung2027, jahr: 2026 }, schenkungErklaerung2027,
+  { ...schenkungAdoption2027, jahr: 2025 }, { ...schenkungAdoption2027, jahr: 2026 }, schenkungAdoption2027,
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
@@ -204,6 +208,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
   "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
   "schenkung-versorgung": "Renten für Hinterbliebene in der Erbschaftsteuer",
+  "schenkung-erklaerung": "Ausfüllhilfe zur Schenkung- und Erbschaftsteuererklärung", "schenkung-adoption": "Adoption in der Schenkung- und Erbschaftsteuer",
   "schenkung-ausland": "Auslandsvermögen in der Schenkung- und Erbschaftsteuer",
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",

@@ -8,8 +8,10 @@ import { HoldingLeser } from "../holding/lesen.ts";
 import {
   type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
 } from "./format.ts";
+import { leseAdoption } from "./adoption.ts";
 import { leseAusland } from "./ausland.ts";
 import { leseGegenstaende, lesePflege, lesePosition, leseZugewinn } from "./befreiung-lesen.ts";
+import { leseAbzugszeile, leseErklaerung, lesePositionszeile } from "./erklaerung.ts";
 import { leseAbzug, leseImmobilie } from "./immobilie-lesen.ts";
 import { versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
 import { leseVersorgung } from "./versorgung.ts";
@@ -56,19 +58,25 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
 
   const ausland = l.hat("ausland") ? leseAusland(l.abschnitt("ausland"), { art, am }, heute) : null;
 
+  const erklaerung = l.hat("erklaerung") ? leseErklaerung(l.abschnitt("erklaerung"), art) : null;
+
   const datei: Schenkungsdatei = {
-    art, am, verhaeltnis, immobilien, ausland,
+    art, am, verhaeltnis, immobilien, ausland, erklaerung,
+    adoption: l.hat("adoption") ? leseAdoption(l.abschnitt("adoption"), { am, verhaeltnis }) : null,
     von: l.text("von"),
     an: l.text("an"),
     bekanntSeit: erbfall || l.hat("bekanntSeit") ? l.tag("bekanntSeit") : am,
     urkunde: l.auswahl("urkunde", URKUNDEN),
     auslandsvermoegen: l.antwort("auslandsvermoegen"),
-    positionen: l.liste("positionen", (p) => lesePosition(p, art)),
+    positionen: l.liste("positionen", (p) => ({ ...lesePosition(p, art), formular: lesePositionszeile(p, erklaerung) })),
     gegenstaende: l.hat("gegenstaende") ? leseGegenstaende(l.abschnitt("gegenstaende")) : null,
     pflege: l.hat("pflege") ? lesePflege(l.abschnitt("pflege")) : null,
     zugewinn: l.hat("zugewinn") ? leseZugewinn(l.abschnitt("zugewinn"), { art, am, verhaeltnis }) : null,
     steuerUebernahme: l.jaNein("steuerUebernahme", false),
-    abzuege: l.liste("abzuege", (p) => leseAbzug(p, immobilien.length > 0 || ausland !== null)),
+    abzuege: l.liste("abzuege", (p) => {
+      const abzug = leseAbzug(p, immobilien.length > 0 || ausland !== null);
+      return { ...abzug, formular: leseAbzugszeile(p, erklaerung, abzug.art) };
+    }),
     erbfallkosten: erbfall ? leseErbfallkosten(l.abschnitt("erbfallkosten"), wissen.wert("erbfallkostenPauschale")) : null,
     geburtstag: null,
     versorgung: null,

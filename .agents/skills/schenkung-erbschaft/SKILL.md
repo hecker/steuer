@@ -1,6 +1,6 @@
 ---
 name: schenkung-erbschaft
-description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände und Immobilien ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Hausrat, Pflegefreibetrag, Zugewinnausgleich, Witwen- und Waisenrente, ausländische Steuer und vom Schenker übernommene Steuer berücksichtigen. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“, „Hausrat“, „Pflegefreibetrag“, „Zugewinnausgleich“, „Schenkungsteuer übernehmen“, „Haus im Ausland geerbt“, „ausländische Erbschaftsteuer“.
+description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände und Immobilien ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Hausrat, Pflegefreibetrag, Zugewinnausgleich, Witwen- und Waisenrente, ausländische Steuer, Adoption und vom Schenker übernommene Steuer berücksichtigen. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten, Zeilen der amtlichen Steuererklärung nennen. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“, „Hausrat“, „Pflegefreibetrag“, „Zugewinnausgleich“, „Schenkungsteuer übernehmen“, „Haus im Ausland geerbt“, „ausländische Erbschaftsteuer“, „Erbschaftsteuererklärung ausfüllen“, „Schenkungsteuererklärung“, „Adoption“.
 ---
 
 # Schenkung oder Erbschaft
@@ -20,14 +20,14 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen, vielleicht kurz nach einem To
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst.
 
-Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `beispiel/schenkung-immobilie-2027.json`, für den Tod des Ehepartners `beispiel/erbfall-ehepartner-2025.json` oder mit Witwenrente und Ferienhaus in Spanien `beispiel/erbfall-ausland-2026.json` und geh gleich zu Schritt 3.
+Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `beispiel/schenkung-immobilie-2027.json`, für den Tod des Ehepartners `beispiel/erbfall-ehepartner-2025.json`, mit Witwenrente und Ferienhaus in Spanien `beispiel/erbfall-ausland-2026.json` oder mit Adoption und Steuererklärung `beispiel/erbfall-erklaerung-2026.json` und geh gleich zu Schritt 3.
 
 ## 1. Fragen
 
 - Schenkung oder Erbfall? Schon passiert oder geplant?
 - Wann genau? Bei Geld zählt meist der Eingang auf dem Konto. Im Erbfall auch: Seit wann weißt du davon? Bei einer Schenkung: Hat der Beschenkte erst später davon erfahren?
 - **Wie genau seid ihr verwandt?** Lass es dir beschreiben, statt ein Wort zu übernehmen. Nichte und Neffe sind Kinder von Bruder oder Schwester, Großnichte und Großneffe sind `sonstige`. Frag nach Stiefkindern: Stief- und Adoptivkinder zählen wie leibliche, auch die von Kindern (`enkel`) und von Geschwistern (`nichte-neffe`). Der Ehepartner eines Stiefkindes ist `schwiegerkind`.
-- **Gab es in der Familie eine Adoption**, auch bei den Eltern oder Großeltern? Dann kann das Verhältnis günstiger sein als gedacht. Entscheide das nie selbst. Schreib es als offenen Punkt auf und rate zur Klärung mit einer Steuerberatung. Du kannst beide Möglichkeiten rechnen und nebeneinander zeigen, als „wenn … gilt“.
+- **Gab es in der Familie eine Adoption**, auch bei den Eltern oder Großeltern? Dann kann das Verhältnis günstiger sein als gedacht. Frag: Wer wurde adoptiert und von wem? War die Person damals minderjährig? Steht im Beschluss § 1772 BGB? Wann wurde er zugestellt, von welchem Gericht? Wurde die Adoption aufgehoben, oder gab es noch eine? Seid ihr über die neue oder die bisherige Familie verwandt? Lass dir den Beschluss zeigen, statt zu raten, und trag die Antworten unter `adoption` ein. Welches Verhältnis gilt, prüft das Programm. Bricht es ab, ist das ein offener Punkt für eine Steuerberatung.
 - Hat dieselbe Person in den letzten zehn Jahren schon etwas geschenkt, auch kleinere Beträge? Übliche Geschenke, z. B. zum Geburtstag, und Geld für Unterhalt oder Ausbildung zählen nicht. Gibt es dazu Bescheide?
 - Ist die Schenkung schon angezeigt? Wann, wie, und gibt es einen Beleg?
 - Bei einer Schenkung: Hat ein Notar sie beurkundet?
@@ -84,7 +84,14 @@ Ist die Schenkung erst geplant und eine Rechtsfrage offen, sag, dass es vorher e
 
 Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
-## 4. Anzeige
+## 4. Steuererklärung, nur wenn das Finanzamt sie verlangt
+
+1. Frag nach dem Brief des Finanzamts: Welche Vordrucke, bis wann?
+2. Trag `erklaerung` ein und frag je Eintrag, was es ist, für das Feld `formular`. Ist unklar, was dazu passt, nimm `anderes` und sag es.
+3. Rechne neu und geh Zeile für Zeile durch. „offen“ und Zeilen ohne Betrag füllt der Mensch selbst. Nenn die Anlagen, deren Zeilen das Programm nicht kennt.
+4. Passen die Zeilen nicht zum Vordruck des Finanzamts, zählt der Text, nicht die Nummer. Der Mensch unterschreibt und gibt selbst ab.
+
+## 5. Anzeige
 
 ```sh
 pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json --schreiben

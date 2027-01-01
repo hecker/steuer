@@ -1,0 +1,41 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "erbfall",
+  "von": "Ingeborg Schlehdorn (erfunden)",
+  "an": "Frauke Mirabell (erfunden)",
+  "am": "2026-09-14",
+  "bekanntSeit": "2026-10-02",
+  "verhaeltnis": "kind",
+  "adoption": {
+    "wer": "empfaenger",
+    "wirkung": "kind",
+    "familie": "bisherige",
+    "am": "1984-05-08",
+    "deutschesGericht": true,
+    "aufgehoben": false,
+    "weitereAdoption": false
+  },
+  "geburtstag": "1978-03-21",
+  "urkunde": "testament-eroeffnet",
+  "auslandsvermoegen": false,
+  "erklaerung": { "erwerbAls": "alleinerbe" },
+  "positionen": [
+    { "was": "Girokonto und Sparbuch", "betrag": "300000,80", "formular": "bankguthaben" },
+    { "was": "Depot", "betrag": "310000,00", "formular": "wertpapiere" }
+  ],
+  "gegenstaende": { "hausrat": "20000,00", "andere": "15000,00", "nichtBefreites": false, "frueherBefreit": false },
+  "abzuege": [{ "was": "Einkommensteuer 2025", "betrag": "2000,40", "formular": "steuerschuld" }],
+  "erbfallkosten": { "nachgewiesen": "16200,00", "pauschale": "15000,00" },
+  "versorgungsbezuege": false,
+  "fruehere": [],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}

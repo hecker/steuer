@@ -1,7 +1,7 @@
 /** Macht aus den Dateien im Ordner das, was die Seiten zeigen. Alle Zahlen kommen aus dem Rechenkern. */
 import {
-  type Buchhaltung, type Buchung, type Euer, type Holdingabschluss, type Tauschergebnis, type OffeneZahlung, SteuernFehler, type Tag, type Verlauf, type Zeitraumstand,
-  berechneAnteilstausch, berechneEuer, berechneHolding, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
+  type Buchhaltung, type Buchung, type Euer, type Holdingabschluss, type Schenkungsergebnis, type Tauschergebnis, type OffeneZahlung, SteuernFehler, type Tag, type Verlauf, type Zeitraumstand,
+  berechneAnteilstausch, berechneEuer, berechneHolding, berechneSchenkung, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
 } from "@steuern/rechenkern";
 import { endungVon } from "./beleg.ts";
 import { type Inhalt, Lesefehler, dateistand, durchsuche, liesText } from "@steuern/umgebung";
@@ -66,6 +66,15 @@ export interface Tausch extends Basis {
   fragen: Frage[];
 }
 
+/** Eine Schenkung oder ein Erbfall. `firma` nennt, wer von wem bekommt. */
+export interface Schenkung extends Basis {
+  art: "schenkung";
+  jahr: number;
+  firma: string;
+  ergebnis: Schenkungsergebnis;
+  fragen: Frage[];
+}
+
 export interface Kaputt extends Basis {
   art: "kaputt";
   /** Die Datei ist vielleicht in Ordnung, aber für dieses Jahr gibt es noch keine Regeln */
@@ -75,7 +84,7 @@ export interface Kaputt extends Basis {
   zeilen: readonly (number | null)[];
 }
 
-export type Datei = Betrieb | Holding | Tausch | Kaputt;
+export type Datei = Betrieb | Holding | Tausch | Schenkung | Kaputt;
 
 export interface Bestand {
   heute: Tag;
@@ -91,7 +100,7 @@ export interface Bestand {
   inhalt: Inhalt;
 }
 
-const FRAGENDATEI = /^offene-punkte(?:-(\d{4}))?\.md$/;
+const FRAGENDATEI = /^offene-punkte(?:-(\d{4}|schenkung))?\.md$/;
 const UNSER_NAME = /^(buchungen|holding|anteilstausch)/i;
 const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
 const nameVon = (pfad: string): string => pfad.slice(pfad.lastIndexOf("/") + 1);
@@ -116,7 +125,7 @@ export function leseFragen(text: string): string[] {
   return fragen.filter((f) => !f.erledigt && f.text !== "").map((f) => f.text);
 }
 
-type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht">;
+type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Schenkung, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht">;
 
 interface Geladen {
   datei: Gerechnet;
@@ -159,8 +168,12 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
       const ergebnis = berechneAnteilstausch(gelesen.text, heute);
       return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis } };
     }
+    if (format?.startsWith("steuern-schenkung/")) {
+      const ergebnis = berechneSchenkung(gelesen.text, heute);
+      return { genannt: genannteBelege(text), datei: { art: "schenkung", pfad, geaendert, jahr: Number(ergebnis.am.slice(0, 4)), firma: `${ergebnis.art === "schenkung" ? "Schenkung" : "Erbschaft"} von ${ergebnis.von} an ${ergebnis.an}`, ergebnis } };
+    }
     // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
-    if (format !== null && /^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|gewerbesteuer|auskunft|liquidation|offenlegung|verspaetet)\//.test(format)) return null;
+    if (format !== null && /^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|gewerbesteuer|auskunft|liquidation|offenlegung|verspaetet)\//.test(format)) return null;
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);
@@ -217,7 +230,7 @@ function kopfVon(text: string): { format: string | null; jahr: number | null } {
     if (typeof format !== "string" || !format.startsWith("steuern-")) return { format: null, jahr: null };
     return { format, jahr: Number.isInteger(jahr) ? (jahr as number) : null };
   } catch {
-    return { format: /"steuern-(buchungen|holding|anteilstausch)\//.test(text) ? "steuern-?" : null, jahr: null };
+    return { format: /"steuern-(buchungen|holding|anteilstausch|schenkung)\//.test(text) ? "steuern-?" : null, jahr: null };
   }
 }
 
@@ -285,7 +298,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     const nahe = ordnerVon(pfad);
     for (const name of genannt) for (const p of suche(name, nahe).pfade) benutzt.add(p);
     if (datei.art === "kaputt") dateien.push({ ...datei, ungebucht: [] });
-    else if (datei.art === "holding" || datei.art === "anteilstausch") dateien.push({ ...datei, ungebucht: [], fragen: [] });
+    else if (datei.art === "holding" || datei.art === "anteilstausch" || datei.art === "schenkung") dateien.push({ ...datei, ungebucht: [], fragen: [] });
     else {
       const belege = new Map(datei.buchhaltung.buchungen.flatMap((b) => (b.beleg !== null || b.art === "einnahme" || b.art === "ausgabe" || b.art === "anlage" ? [[b.id, suche(b.beleg, nahe)]] : [])));
       dateien.push({ ...datei, ungebucht: [], belege, zahlungAnderswo: new Map(), fragen: [] });
@@ -333,7 +346,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     } catch (fehler) {
       fragen = [{ text: fehler instanceof Lesefehler ? fehler.message : "Die Datei lässt sich nicht lesen.", quelle: pfad }];
     }
-    const passend = dateien.filter((d) => d.art !== "kaputt" && ordnerVon(d.pfad) === ordnerVon(pfad) && (!name[1] || Number(name[1]) === d.jahr));
+    const passend = dateien.filter((d) => d.art !== "kaputt" && ordnerVon(d.pfad) === ordnerVon(pfad) && (!name[1] || (name[1] === "schenkung" ? d.art === "schenkung" : d.art !== "schenkung" && Number(name[1]) === d.jahr)));
     for (const d of passend) if (d.art !== "kaputt") d.fragen.push(...fragen);
     if (passend.length === 0) fragenOhneDatei.push(...fragen);
   }

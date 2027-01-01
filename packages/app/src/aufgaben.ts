@@ -4,7 +4,7 @@ import type { Datei } from "./daten.ts";
 
 export interface Aufgabe {
   datei: Datei;
-  art: "voranmeldung" | "erklaerungen" | "abschluss" | "reparieren" | "klaeren" | "nachweis";
+  art: "voranmeldung" | "erklaerungen" | "abschluss" | "reparieren" | "klaeren" | "nachweis" | "anzeige";
   /** klaeren: Angaben passen nicht zusammen, Fristen können falsch sein. vorbei: Frist verstrichen. pruefen: gebuchte Zahlung passt nicht. spaeter: Zeitraum läuft noch. */
   dringlichkeit: "reparieren" | "klaeren" | "vorbei" | "offen" | "spaeter" | "pruefen";
   titel: string;
@@ -49,6 +49,14 @@ function ausDatei(datei: Datei, heute: Tag): Aufgabe[] {
       ...[...(versaeumnis?.faelle ?? []), ...(versaeumnis?.weitere ?? [])].map((f): Aufgabe => ({ ...leer, art: "nachweis", nachweisstand: f.stand, dringlichkeit: "klaeren", titel: `${nachweis(f.stichtag)} ${f.stand === "verspaetet" ? "kam zu spät" : f.stand === "abgelehnt" ? "nicht anerkannt" : f.stand === "zu-frueh" ? "kam zu früh" : "fehlt"}`, bis: f.frist })),
       ...(naechste ? [{ ...leer, art: "nachweis" as const, nachweisstand: naechste.stand, dringlichkeit: heute <= naechste.stichtag ? "spaeter" as const : "offen" as const, titel: `${nachweis(naechste.stichtag)}${naechste.stand === "abgegeben" ? ", klären, ob noch nötig" : ""}`, bis: naechste.frist }] : []),
     ];
+  }
+  if (datei.art === "schenkung") {
+    const { am, anzeige: { noetig, frist, beschenkter } } = datei.ergebnis;
+    if (!noetig || frist === null) return [];
+    const anzeige = (titel: string, bis: Tag): Aufgabe => ({ ...leer, art: "anzeige", dringlichkeit: am > heute ? "spaeter" : nachFrist(bis), titel, bis });
+    return beschenkter
+      ? [anzeige("Schenkung anzeigen, Frist für den Schenker", frist), anzeige("Schenkung anzeigen, Frist für den Beschenkten", beschenkter.frist)]
+      : [anzeige(`${datei.ergebnis.art === "schenkung" ? "Schenkung" : "Erbschaft"} beim Finanzamt anzeigen`, frist)];
   }
   const meldungen = datei.voranmeldungen.flatMap(({ stand, voranmeldung, zeitraum, gebuchtCent }): Aufgabe[] => {
     const titel = `Umsatzsteuer ${zeitraum.bezeichnung}`;

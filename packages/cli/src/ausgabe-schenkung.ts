@@ -1,4 +1,4 @@
-import { type Schenkungsergebnis, SteuernFehler, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type SchenkungEintrag, type Schenkungsergebnis, SteuernFehler, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 export function schenkungText(s: Schenkungsergebnis): string {
@@ -13,6 +13,7 @@ export function schenkungText(s: Schenkungsergebnis): string {
     s.anzeige.grund,
     ...(s.brief ? ["Vorlage für den Brief: derselbe Befehl mit --schreiben"] : []),
     ...s.rechnung.flatMap((r) => ["", ...tabelle([r.titel, ""], r.schritte.map((z) => [z.text, alsText(z.betragCent)]), [1])]),
+    ...ausfuellhilfeText(s),
     ...liste("Diese Tage merken:", s.termine.map((t) => `${tagAlsText(t.am)}: ${t.was}`)),
     ...(schenkung ? [
       "", `Freibetrag für weitere Schenkungen von ${s.von}: noch ${alsText(s.freibetragRestCent)}`,
@@ -23,6 +24,17 @@ export function schenkungText(s: Schenkungsergebnis): string {
     ...nichtUnterstuetzt(s.nichtUnterstuetzt),
     ...SCHLUSS, "",
   ].join("\n");
+}
+
+function ausfuellhilfeText({ ausfuellhilfe: a }: Schenkungsergebnis): string[] {
+  if (!a) return [];
+  const inhalt = (e: SchenkungEintrag): string => [...(e.wertCent === null ? [] : [alsText(e.wertCent)]), ...(e.eintrag ? [e.eintrag] : [])].join(". ");
+  return [
+    "", "Zeilen in der amtlichen Steuererklärung, falls das Finanzamt sie verlangt:", "",
+    ...tabelle(["Vordruck", "Zeile", "Was", "Eintragen"], a.eintraege.map((e) => [e.vordruck, e.zeile === null ? "offen" : String(e.zeile), e.was, inhalt(e)]), [1]),
+    ...liste("Diese Anlagen gehören dazu:", a.anlagen),
+    ...liste("Zum Ausfüllen:", a.hinweise),
+  ];
 }
 
 export function anzeigeText(s: Schenkungsergebnis): string {
