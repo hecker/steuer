@@ -26,7 +26,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
-| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten** | GmbH und UG mit Beteiligungen oder Depot, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
@@ -66,7 +66,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 812 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 830 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 

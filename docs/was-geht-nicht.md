@@ -14,7 +14,7 @@
 | **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
-| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten** | GmbH und UG mit Beteiligungen oder Depot, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
@@ -271,7 +271,7 @@
 
 </details>
 
-**Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer**
+**Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten**
 
 - Gründungsjahr mit Sacheinlage, mit Kapital, das am 31.12. nicht voll eingezahlt ist, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
 - E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz
@@ -284,7 +284,11 @@
 - Anteilskäufe mit später fälligem Kaufpreis
 - Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
 - Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
-- Zuschreibungen, Sachanlagen, Bestände in Fremdwährung
+- Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe, Kredite auf das Depot, Fremdwährungskonten, REITs, Spezialfonds, Kapitalmaßnahmen wie Aktiensplit oder Bezugsrechte
+- Depot: Staking, Lending und Tausch von Kryptowerten, Anteile ab 10 % an einer Aktiengesellschaft, Tätigkeit als Finanzunternehmen (§ 8b Abs. 7 KStG)
+- Depot: steuerliche Abschreibung auf Anleihen, Kryptowerte und Fonds im Umlaufvermögen, Abzug statt Anrechnung ausländischer Steuer, Käufe und Verkäufe, deren Geld erst im nächsten Jahr fließt
+- Depot: Umsatzlisten der Bank einlesen, E-Bilanz-Datei
+- Zuschreibungen auf Beteiligungen, Sachanlagen, Bestände in Fremdwährung
 - Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
 - E-Bilanz-Datei: Überleitung bei abweichender Steuerbilanz, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf nach früherer Abschreibung
 
@@ -296,7 +300,7 @@
 - Die Gesellschaft ist aufgelöst oder wird abgewickelt.
 - In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
 - Die Holding hat mehr als einen Gesellschafter.
-- Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
+- Ausländische Beteiligung außerhalb des Depots, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
 - Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.
 - Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.
 - Die Holding muss einen Konzernabschluss aufstellen.
@@ -304,11 +308,25 @@
 - Die Holding verkauft Leistungen oder vermietet etwas.
 - Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.
 - Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
-- Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.
+- Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten.
 - Eine früher abgeschriebene Beteiligung ist wieder mehr wert.
 - Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.
-- Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“.
+- Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt.
 - Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).
+- Depot: Die Gesellschaft ist Bank, Wertpapierinstitut oder gehört solchen Instituten zu mehr als 50 %, oder das ist unklar. Gewinne mit Aktien sind dann vielleicht voll steuerpflichtig (§ 8b Abs. 7 KStG).
+- Depot: Der Gesellschaft gehören 10 % oder mehr an einer Aktiengesellschaft aus dem Depot.
+- Depot: Kredit auf das Depot, auch ein überzogenes Verrechnungskonto.
+- Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe oder verliehene Wertpapiere.
+- Depot: Guthaben in fremder Währung am Jahresende oder Gewinne und Verluste aus dem Umtausch.
+- Depot: Aktiensplit, Bezugsrechte, Abspaltung, Fusion, Dividende in Aktien, Verschmelzung von Fonds, Rückzahlung von Kapital oder Dividende aus dem Einlagekonto.
+- Depot: Anteile an REITs. Für sie gilt die Steuerbefreiung für Aktien nicht (§ 19 Abs. 3 REITG).
+- Depot: Spezialfonds, geschlossene Fonds, Fonds als Personengesellschaft, vor 2018 gekaufte Fondsanteile oder ein Fonds, dessen Art sich geändert hat (§ 22 InvStG).
+- Depot: Beteiligung an einer niedrig besteuerten ausländischen Gesellschaft, für die das Außensteuergesetz gilt.
+- Depot: Anleihen ohne laufende Zinsen, Wandelanleihen, Anleihen mit Index oder in fremder Währung, oder der Schuldner kann vielleicht nicht zahlen.
+- Depot: Staking, Lending, Mining, Airdrops, Tausch von Kryptowerten gegeneinander, NFTs oder Gebühren, die in Kryptowerten gezahlt wurden.
+- Depot: Kauf oder Verkauf mit dem Gesellschafter oder anderen nahestehenden Personen.
+- Depot: Wertpapiere, die zwischen Anlagevermögen und Umlaufvermögen gewechselt haben.
+- Depot: Wertpapiere aus einer Einlage, Einbringung oder Umwandlung, eine übertragene Rücklage nach § 6b EStG oder eine frühere Abschreibung auf Aktien, die die Steuer gemindert hat.
 
 </details>
 

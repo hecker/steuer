@@ -301,3 +301,17 @@ test("Veröffentlichen ist endgültig, Vollmachten nur bei Vertretung", () => {
   assert.doesNotMatch(laden().protokoll ?? "", /Vollmacht/);
   assert.match(laden((d) => { d.beschluss.gesellschafter[1].vertretenDurch = "Lou Beispiel"; }).protokoll ?? "", /Vollmachten liegen in Textform vor/);
 });
+
+test("Holding mit Depot: Wertpapiere im Umlaufvermögen und Bewertung im Anhang", () => {
+  const [d, h] = [json("offenlegung-holding-2026.json"), json("holding-depot-2026.json")];
+  const null2 = { jahr: "0,00", vorjahr: "0,00" };
+  Object.assign(d, { firma: h.gesellschaft.name, forderungenUeberEinJahr: null2, schuldenUeberEinJahr: null2, forderungenGegenGesellschafter: null2, schuldenGegenueberGesellschaftern: null2, kredite: [] });
+  delete d.beschluss;
+  Object.assign(h.zweck, { lautVertrag: "nur-beteiligungen", tatsaechlich: "nur-beteiligungen" });
+  const e = bereiteOffenlegungVor(JSON.stringify(d), [JSON.stringify(h)], HEUTE);
+  const b = bilanz(e);
+  // Vorjahr: 10.000 + 70.000 Anlagevermögen, 70.000 Bank
+  for (const zeile of ["III. Finanzanlagen|55.000,00|80.000,00", "III. Wertpapiere|18.905,00|0,00", "Bilanzsumme|156.055,51|150.000,00"]) assert.ok(b.includes(zeile), `${zeile}\n${b.join("\n")}`);
+  assert.match(saetze(e), /im Umlaufvermögen: durchschnittliche Anschaffungskosten oder der niedrigere Kurswert am 31\.12\.\n/);
+  assert.match(saetze(e), /sonstige Vermögensgegenstände ohne Kryptowerte und Guthaben sind zum Nennwert bewertet/);
+});

@@ -141,7 +141,15 @@ Ohne Steuerberatung und ohne Verlängerung.
 - *Offen:* ob die Grenze mit nicht abziehbarer Umsatzsteuer zählt.
 - *Im Werkzeug:* Es zählt die ganze Ausgabe. Liegt sie nur ohne Umsatzsteuer unter 800 €, wird auch steuerlich verteilt, mit Hinweis.
 
+**Kryptowerte: Wann ist ein Kursverlust von Dauer?** Das [BMF-Schreiben vom 06.03.2025](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf) sagt dazu nichts. Die 5-%-Regel des [BMF-Schreibens vom 02.09.2016](https://ao.bundesfinanzministerium.de/esth/2016/C-Anhaenge/Anhang-09/VI/inhalt.html) gilt für börsennotierte Aktien und Aktienfonds im Anlagevermögen. *Im Werkzeug:* In der Handelsbilanz wird abgeschrieben, in der Steuerbilanz nicht. Das ist erlaubt, weil die steuerliche Abschreibung ein Wahlrecht ist ([§ 6 Abs. 1 Nr. 2 Satz 2 EStG](https://www.gesetze-im-internet.de/estg/__6.html)).
+
+**Kurs am 31.12. mit oder ohne Kaufgebühren?** Für die Handelsbilanz steht das nicht ausdrücklich im Gesetz ([§ 253 Abs. 4 HGB](https://www.gesetze-im-internet.de/hgb/__253.html)). *Im Werkzeug:* reiner Kurs, also der niedrigere Wert. Auf die Steuer wirkt das nicht.
+
+**Kryptowerte in Bilanz und GuV.** Eigene Posten gibt es nicht. *Im Werkzeug:* im Anlagevermögen ein eigener Posten bei den Finanzanlagen, im Umlaufvermögen sonstige Vermögensgegenstände, Gewinne und Verluste in den sonstigen betrieblichen Erträgen und Aufwendungen. Auf die Steuer wirkt das nicht.
+
 ## Noch nicht geprüft
+
+- Zeilen der Vordrucke für Fonds und für ausländische Steuern in der Körperschaftsteuererklärung.
 
 - Ob für die spätere Steuer aus der kleinen Abgrenzung eine Rückstellung nach § 249 HGB nötig ist.
 - Zeilen der Vordrucke (KSt 1 mit Anlagen, GewSt 1 A, Kapitalertragsteuer-Anmeldung). Belegt sind für 2025 nur zwei Angaben aus der Hilfe von „Mein ELSTER“: Der Abschnitt zu § 8b steht in der Anlage GK in den [Zeilen 150 bis 195](https://www.elster.de/eportal/helpGlobal?themaGlobal=help_kst_2025), der Gewinn in GewSt 1 A in [Zeile 39](https://www.elster.de/eportal/helpGlobal?themaGlobal=help_gewst_ufa_20_2025). Für 2026 gab es am 31.12.2026 noch keine Hilfe.

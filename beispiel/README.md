@@ -49,6 +49,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
+| `holding-depot-2026.json` | GmbH mit Beteiligung, Aktien, ETF, Anleihe und Bitcoin, Jahresabschluss |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 | `gmbh-gruendung-2026.json`, `gmbh-gruendung-abschluss-2026.json` | Teeschule als GmbH im Jahr der Gründung, mit Eröffnungsbilanz |
 | `holding-gruendung-2026.json` | Beteiligungs-UG im Jahr der Gründung, kauft ihre erste Beteiligung |
@@ -442,3 +443,17 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 
 - Steuer: z = (19.553 − 17.443) : 10.000 = 0,211. (176,64 × 0,211 + 2.397) × 0,211 + 1.015,13 = 1.528,76, abgerundet **1.528 €**
 - Angerechnete Gewerbesteuer: 4 × 553,94 = 2.215,76 €, höchstens die Steuer selbst, also 1.528 €. Die Vorauszahlung von **1.000 €** kommt zurück
+
+**Holding mit Depot 2026:** fünf Wertpapiere, Hebesatz 400 %.
+
+- Bitcoin: 0,6 für 40.100 + 9.020 = 49.120 €. Verkauf von 0,2 kostet 49.120 / 3 = 16.373,33 €, Gewinn 19.950 − 16.373,33 = **3.576,67 €**. Rest 32.746,67 €, Kurs 30.000 €: Abschreibung 2.746,67 € nur in der Handelsbilanz
+- Aktien: deutsche 6.990 − 5.000 = **1.990 €** Gewinn. US-Aktie 10.015 €, Kurs 9.000 €: Abschreibung 1.015 € nur in der Handelsbilanz
+- ETF: 23.980 − 20.000 = **3.980 €** Gewinn. Anleihe: −149,59 + 300 + 74,79 = 225,20 € Zinsen
+- Ergebnis vor Steuern: 3.576,67 + 1.990 + 3.980 + 900 Dividenden + 350 Ausschüttung + 225,20 − 2.746,67 − 1.015 − 24 Gebühr − 770 Kosten = **6.466,20 €**
+- Vorabpauschale 2025: 52 × 70 % × 2,53 % − 0,30 = 0,62092 € je Anteil. Für 800 + 200 × 6/12 = 900 Anteile **558,83 €**
+- Beim Verkauf verrechnet: (400 + 558,83) × 400 / 1.000 = 383,53 €
+- Teilfreistellung: 558,83 + 350 + (3.980 − 383,53) − 24 = 4.481,30 €, davon 80 % = 3.585,04 €
+- Einkommen: 6.466,20 + 2.746,67 + 1.015 + 558,83 − 383,53 − 1.990 + 99,50 − 3.585,04 = **4.927,63 €**
+- Körperschaftsteuer: 15 % = 739 €. US-Steuer höchstens 739 × 300 / 4.927,63 = 44,99 €, bleiben **694 €**, Soli 38,17 €
+- Gewerbesteuer: 4.927,63 + 1.792,52 (halbe Teilfreistellung) = 6.720,15 €, abgerundet 6.700 €, davon 3,5 % = 234 €, × 400 % = **936 €**
+- Jahresüberschuss: 6.466,20 − 694 − 38,17 − 936 − 45 (US-Steuer) = **4.753,03 €**
