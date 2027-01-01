@@ -155,17 +155,17 @@ interface Kontowahl { auszug?: string[] | undefined; kontoangaben?: string | und
 function vorAbgabe(dateien: readonly string[], werte: Kontowahl & { zeitraum?: string | undefined; jahr?: string | undefined }): Abgabepruefung {
   const { auszug, kontoangaben } = werte;
   const grund = werte["ohne-auszug"];
-  const fragen = new Map<string, string>();
+  const fragen = new Map<string, { name: string; text: string }>();
   for (const datei of dateien) {
     try {
-      for (const f of liesNachbarn(datei, FRAGENDATEI)) fragen.set(f.name, f.text);
+      for (const f of liesNachbarn(datei, FRAGENDATEI)) fragen.set(f.pfad, { name: f.name, text: f.text });
     } catch (fehler) {
       throw fehler instanceof Lesefehler ? new SteuernFehler(`Offene Punkte neben „${datei}“: ${fehler.message}`) : fehler;
     }
   }
   return pruefeAbgabe({
     dateien: dateien.map((d) => ({ name: basename(d), text: liesRoh(d) })),
-    fragen: [...fragen].map(([name, text]) => ({ name, text })),
+    fragen: [...fragen.values()],
     zeitraum: werte.zeitraum ?? null, jahr: werte.jahr === undefined ? null : Number(werte.jahr),
     konto: auszug ? { art: "auszug", gleicheAb: (buchungen) => gleicheDateienAb(buchungen, auszug, kontoangaben) } : grund === undefined ? null : { art: "ohne", grund: grund.trim() },
     heute: heute(),

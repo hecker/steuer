@@ -1,5 +1,5 @@
 import { realpathSync } from "node:fs";
-import { basename, dirname } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { Lesefehler, liesBytes, liesText, nachbarnamen } from "./ordner.ts";
 import { eingabepfad } from "./pfad.ts";
 
@@ -20,12 +20,12 @@ function pruefePfad(datei: string): void {
   if (teile.some((t) => t.startsWith("."))) throw new Lesefehler("Versteckte Dateien und Ordner werden nicht gelesen.");
 }
 
-/** Liest Dateien mit passendem Namen aus demselben Ordner. Der Name ist der Pfad, wie der Mensch ihn kennt. */
-export function liesNachbarn(datei: string, muster: RegExp): { name: string; text: string }[] {
+/** Liest Dateien mit passendem Namen aus demselben Ordner. Gleiche Namen in verschiedenen Ordnern unterscheidet `pfad`. */
+export function liesNachbarn(datei: string, muster: RegExp): { pfad: string; name: string; text: string }[] {
   const wurzel = process.env[NUR_ORDNER];
   if (wurzel !== undefined) {
     pruefePfad(datei);
-    return nachbarnamen(wurzel, datei, muster).map((name) => ({ name, text: liesText(wurzel, name).text }));
+    return nachbarnamen(wurzel, datei, muster).map((pfad) => ({ pfad, name: basename(pfad), text: liesText(wurzel, pfad).text }));
   }
   const pfad = eingabepfad(datei);
   let ordner: string;
@@ -36,7 +36,7 @@ export function liesNachbarn(datei: string, muster: RegExp): { name: string; tex
   }
   return nachbarnamen(ordner, basename(pfad), muster).map((name) => {
     try {
-      return { name, text: liesText(ordner, name).text };
+      return { pfad: join(ordner, name), name, text: liesText(ordner, name).text };
     } catch (fehler) {
       throw fehler instanceof Lesefehler ? new Lesefehler(`„${name}“: ${fehler.message}`) : fehler;
     }

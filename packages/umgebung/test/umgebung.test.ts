@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { eingabepfad, enthaelt, ermittleStand, fehlerhaftText, standText } from "../src/index.ts";
+import { Lesefehler, NUR_ORDNER, eingabepfad, enthaelt, ermittleStand, fehlerhaftText, liesNachbarn, standText } from "../src/index.ts";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const git = (ordner: string, ...args: string[]): string =>
@@ -97,4 +97,27 @@ test("Ordner enthält einen anderen, unabhängig von Schreibweise und Umweg", ()
   } finally {
     rmSync(basis, { recursive: true, force: true });
   }
+});
+
+test("Nachbardateien: nur aus demselben Ordner, Links brechen ab, auch im freigegebenen Ordner", { skip: process.platform === "win32" }, () => {
+  const o = realpathSync(mkdtempSync(join(tmpdir(), "steuern-nachbarn-")));
+  mkdirSync(join(o, "2026/offene-punkte-ordner.md"), { recursive: true });
+  writeFileSync(join(o, "offene-punkte.md"), "oben");
+  writeFileSync(join(o, "2026/offene-punkte-2026.md"), "richtig");
+  writeFileSync(join(o, "2026/andere.md"), "anders");
+  writeFileSync(join(o, "2026/a.json"), "{}");
+  const muster = /^offene-punkte.*\.md$/i;
+  const texte = (datei: string): string[] => liesNachbarn(datei, muster).map((n) => n.text);
+  assert.deepEqual(texte(join(o, "2026/a.json")), ["richtig"]);
+  process.env[NUR_ORDNER] = o;
+  try {
+    assert.deepEqual(texte("2026/a.json"), ["richtig"]);
+    assert.throws(() => texte("../a.json"), Lesefehler);
+  } finally {
+    delete process.env[NUR_ORDNER];
+  }
+  assert.throws(() => texte(join(o, "fehlt/a.json")), Lesefehler);
+  // Ein Link wird nicht still übergangen, sonst fehlten seine Fragen.
+  symlinkSync(join(o, "offene-punkte.md"), join(o, "2026/offene-punkte-link.md"));
+  assert.throws(() => texte(join(o, "2026/a.json")), /„offene-punkte-link\.md“: Symbolische Links/);
 });
