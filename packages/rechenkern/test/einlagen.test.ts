@@ -95,7 +95,7 @@ test("Halbes Stammkapital: nicht eingefordert ist nicht verloren, negatives Eige
   };
   // Verlust 7.300: Bilanz 25.000 − 12.500 − 7.300 = 5.200, mit dem offenen Teil 17.700. Bank 29.150 − 23.800
   const a = erstes({}, "5350,00", ohneUmsatz("3500,00"));
-  assert.ok(a.hinweise.some((h) => h.includes("5.200,00 €") && h.includes("nicht verloren") && h.includes("§ 49 Abs. 3")));
+  assert.ok(a.hinweise.some((h) => h.includes("5.200,00 €") && h.includes("12.500,00 € nicht eingefordertes Stammkapital sind darin nicht enthalten") && h.includes("Ruft zur Sicherheit sofort die Gesellschafter zusammen") && h.includes("§ 49 Abs. 3") && h.includes("§ 84 GmbHG")));
   // Genau 12.500 Verlust: Auch mit dem offenen Teil ist die Hälfte weg. Einen Cent weniger geht.
   bricht(() => erstes({}, "150,00", ohneUmsatz("8700,00")), /Hälfte des Stammkapitals ist verloren/);
   assert.equal(erstes({}, "150,01", ohneUmsatz("8699,99")).jahresergebnisCent, -1249999);
@@ -117,6 +117,22 @@ test("Zweites Jahr: nichts eingefordert, ganz oder teilweise gezahlt", () => {
   // Schon im Vorjahr eingefordert, jetzt gezahlt
   const spaet = rechne(zweites({ eingefordert: "0,00", einzahlungen: [{ datum: "2027-01-05", betrag: "12500,00" }] }, "42850,00", erstes({ eingefordert: "25000,00" })));
   assert.equal(spaet.bilanz.summeCent, 4360000);
+});
+
+test("Hinweise: Zinsen bei später Zahlung (§ 20 GmbHG) und Viertel je Anteil (§ 7 Abs. 2 GmbHG)", () => {
+  const zahl = (a: { hinweise: readonly string[] }): number[] => ["(§ 20 GmbHG)", "jeden einzelnen Geschäftsanteil"].map((t) => a.hinweise.filter((h) => h.includes(t)).length);
+  const am = (...tage: string[]): Datei => ({ eingefordert: "25000,00", einzahlungen: tage.map((datum) => ({ datum, betrag: "12500,00" })) });
+  // Eintragung am 18.05.2026. Nichts eingefordert und offen: keine Zinsen
+  assert.deepEqual(zahl(erstes()), [0, 1]);
+  assert.deepEqual(zahl(erstes({ eingefordert: "25000,00" })), [1, 1]);
+  // Alles gezahlt: am Tag der Eintragung, dann einen Tag später
+  assert.deepEqual(zahl(erstes(am("2026-04-20", "2026-05-18"), "41650,00")), [0, 0]);
+  assert.deepEqual(zahl(erstes(am("2026-04-20", "2026-05-19"), "41650,00")), [1, 1]);
+  assert.deepEqual(zahl(rechne(zweites(NICHTS))), [0, 1]);
+  assert.deepEqual(zahl(rechne(zweites(TEIL, "35350,00"))), [1, 1]);
+  // Am Jahresende ist nichts mehr offen, gezahlt wurde aber
+  const ganz = { eingefordert: "12500,00", einzahlungen: [{ datum: "2026-05-04", betrag: "12500,00" }] };
+  assert.deepEqual(zahl(rechneHolding(holding(ganz, "100000,00"))), [1, 0]);
 });
 
 test("Zweites Jahr: Abbrüche", () => {

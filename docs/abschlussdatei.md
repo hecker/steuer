@@ -122,13 +122,13 @@ Im Jahr der Gründung gibt es kein Vorjahr. Dann steht dieser Abschnitt an seine
 | `sofortFaellig` | Teil davon, der laut Vertrag sofort zu zahlen ist. Nur er steht als Anspruch in der Eröffnungsbilanz. Mit Aufgeld geht nur der ganze Betrag |
 | `eingefordert` | nur nötig, wenn am 31.12. noch Stammkapital fehlt: So viel war bis dahin zu zahlen, laut Vertrag oder nach einem Beschluss der Gesellschafter (§ 46 Nr. 2 GmbHG). `sofortFaellig` zählt mit |
 | `nurGeld` | `true`, wenn alle Einlagen Geld sind |
-| `einzahlungen` | `datum` und `betrag` jeder Einzahlung der Gründer. Nur Zahlungen aus diesem Jahr. Vor der Eintragung braucht eine GmbH mindestens 12.500 € und ein Viertel des Stammkapitals (§ 7 Abs. 2 GmbHG), eine UG alles |
+| `einzahlungen` | `datum` und `betrag` jeder Einzahlung der Gründer. Nur Zahlungen aus diesem Jahr. Vor der Eintragung braucht eine GmbH mindestens 12.500 € und ein Viertel auf jeden Geschäftsanteil (§ 7 Abs. 2 GmbHG), eine UG unter 25.000 € alles. Das Programm prüft nur die Summe, nicht jeden Anteil |
 | `kostenLautVertrag` | so viel Gründungskosten trägt die Gesellschaft laut Gesellschaftsvertrag höchstens, `"0,00"`, wenn dort nichts steht |
 | `kosten` | die `id` jeder Ausgabe für die Gründung, z. B. Notar und Handelsregister. Haben die Gründer alles selbst bezahlt, `[]` |
 
 - **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
 - **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, trag sie unter `abgrenzungen` ein, im Jahr der Gründung auch dann, wenn der Zeitraum vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
-- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das, z. B. 12.500 von 25.000 €. Gewinn und Steuern ändern sich dadurch nicht, nur die Bilanz: Was nicht eingefordert ist, wird vom gezeichneten Kapital abgezogen. Was eingefordert und nicht gezahlt ist, steht als Forderung da (§ 272 Abs. 1 HGB). Nennt schon der Vertrag feste Tage für spätere Zahlungen, zählt ein Teil ab seinem Tag als eingefordert. Das ist unsere Lesart, amtlich geklärt ist es nicht.
+- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das, z. B. 12.500 von 25.000 €. Der offene Betrag ändert Gewinn und Steuern nicht, nur die Bilanz: Was nicht eingefordert ist, wird vom gezeichneten Kapital abgezogen. Was eingefordert und nicht gezahlt ist, steht als Forderung da (§ 272 Abs. 1 HGB). Kommt eingefordertes Geld zu spät, schulden die Gesellschafter Zinsen (§ 20 GmbHG). Sie erhöhen Gewinn und Steuern, das Programm rechnet sie nicht. Nennt schon der Vertrag feste Tage für spätere Zahlungen, zählt ein Teil ab seinem Tag als eingefordert. Das ist unsere Lesart, amtlich geklärt ist es nicht.
 - **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
 - **Buchungsdatei:** `firma.gruendung` ist der Tag, an dem die Gesellschaft mit ihrer Tätigkeit anfing, Vorbereitungen zählen mit. Er liegt nie vor dem Notartermin. Die Einzahlungen der Gründer gehören nicht in die Buchungsdatei.
 - **Nächstes Jahr:** `folgejahr` aus `--json` gibt das `vorjahr` für die nächste Datei aus.
@@ -175,7 +175,8 @@ Nur nötig, wenn im `vorjahr` Konto 1350 oder 2005 steht, am 1. Januar also noch
 - `eingefordert`: So viel haben die Gesellschafter in diesem Jahr neu eingefordert.
 - `einzahlungen`: jede Zahlung aus diesem Jahr. Sie gehören nicht in die Buchungsdatei.
 - War nichts, trag `"0,00"` und `[]` ein. Der offene Teil bleibt dann stehen.
-- Eine UG unter 25.000 € und eine GmbH mit weniger als 12.500 € oder einem Viertel eingezahlt brechen ab (§ 5a Abs. 2, § 7 Abs. 2 GmbHG).
+- Eine UG unter 25.000 € und eine GmbH mit weniger als 12.500 € oder einem Viertel des Stammkapitals eingezahlt brechen ab (§ 5a Abs. 2, § 7 Abs. 2 GmbHG). Ob auf jeden Geschäftsanteil ein Viertel gezahlt ist, prüft das Programm nicht.
+- Zinsen für zu späte Zahlung (§ 20 GmbHG) rechnet das Programm nicht. Sie erhöhen Gewinn und Steuern.
 
 ### Konten für `salden`
 
@@ -234,7 +235,7 @@ Saldenliste und E-Bilanz entstehen erst, wenn [nichts mehr offen ist](abgabe.md)
 
 - **Geld:** Anfangsbestand und alle Zahlungen müssen genau die Kontostände am 31.12. ergeben. Sonst bricht es ab und nennt den Unterschied. Beim Suchen hilft [`buecher`](buecher.md) mit `--stand 2026-12`.
 - **Vorjahr:** Offene Rechnungen, Anlagen, Darlehen, Rückstellungen und Abgrenzungen müssen einzeln die Salden des Vorjahres ergeben.
-- **Kapital:** Bei Überschuldung gibt es kein Ergebnis. Dasselbe gilt ab 25.000 € Stammkapital, wenn die Hälfte davon verloren ist (§ 49 Abs. 3 GmbHG). Eine UG mit weniger Stammkapital bekommt dann den Abschluss mit einem Hinweis: Für sie zählt die drohende Zahlungsunfähigkeit (§ 5a Abs. 4 GmbHG).
+- **Kapital:** Bei Überschuldung gibt es kein Ergebnis. Dasselbe gilt ab 25.000 € Stammkapital, wenn die Hälfte davon verloren ist (§ 49 Abs. 3 GmbHG). Ist sie es nur ohne das nicht eingeforderte Stammkapital, kommt der Abschluss mit dem Rat, die Gesellschafter zur Sicherheit einzuberufen (§ 84 GmbHG). Eine UG mit weniger Stammkapital bekommt dann den Abschluss mit einem Hinweis: Für sie zählt die drohende Zahlungsunfähigkeit (§ 5a Abs. 4 GmbHG).
 - **Rücklage der UG:** Ein Viertel des Gewinns, nur solange das Stammkapital unter 25.000 € liegt (§ 5a Abs. 3 und 5 GmbHG).
 - **Lizenzen** stehen in der Buchungsdatei bei den Fremdleistungen. Könnten sie die Gewerbesteuer erhöhen, steht das in den Hinweisen.
 - **Gewerbesteuer:** Liegen Zinsen und alle Kosten, in denen Mieten, Leasing oder Lizenzen stecken können, zusammen über 200.000 €, bricht es ab.

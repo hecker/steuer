@@ -61,8 +61,8 @@ export interface Merkposten {
   kostenVorGewerbesteuer: Cent;
   /** Vorgänge ohne Zeitraum, die ganz vor dem Beginn der Gewerbesteuer zählen */
   ganzVorGewerbesteuer: string[];
-  /** Gibt es Vorgänge ohne Zeitraum, die ganz ab dem Beginn zählen? */
-  kostenAbGewerbesteuer: boolean;
+  /** Vorgänge ohne Zeitraum, die ganz ab dem Beginn zählen */
+  kostenAbGewerbesteuer: string[];
   /** Der Teil davon, der Zinsen sind */
   zinsenVorGewerbesteuer: Cent;
   hinweise: string[];
@@ -137,7 +137,7 @@ export class Buchhalter {
     this.ausschuettbar = summe([NICHT_EINGEFORDERT, "2010", "2015", "2020", "2030"].map((k) => this.journal.saldo(k))) - h.vorjahr.abgrenzungNurHandelsbilanz - h.vorjahr.einlagekonto;
     const leer = (): Guthaben => ({ einbehalten: 0, vorausgezahlt: 0 });
     this.merk = {
-      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], kostenAbGewerbesteuer: false, zinsenVorGewerbesteuer: 0, hinweise: [],
+      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], kostenAbGewerbesteuer: [], zinsenVorGewerbesteuer: 0, hinweise: [],
       steuernVorjahre: { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 }, umsatzsteuer: [],
       abgrenzungen: [], abgrenzungNurHandelsbilanz: h.vorjahr.abgrenzungNurHandelsbilanz,
       guthaben: { koerperschaftsteuer: leer(), solidaritaetszuschlag: leer(), gewerbesteuer: leer() },
@@ -366,7 +366,7 @@ export class Buchhalter {
     const vorher = this.merkeVorGewerbesteuer(v.leistungsdatum ?? v.ausland?.leistungsdatum ?? v.datum, v.kategorie, jahresteil, v.zeitraum, v.gruendungskosten);
     if (v.zeitraum || v.gruendungskosten) return;
     if (vorher !== 0) this.merk.ganzVorGewerbesteuer.push(`„${v.text}“ (${alsText(vorher)})`);
-    else if (v.kategorie !== "nicht-abziehbar") this.merk.kostenAbGewerbesteuer = true;
+    else if (v.kategorie !== "nicht-abziehbar") this.merk.kostenAbGewerbesteuer.push(`„${v.text}“`);
   }
 
   /** Die Handelsbilanz grenzt immer ab (§ 250 Abs. 1 HGB). Steuerlich kann das bei kleinen Ausgaben unterbleiben (§ 5 Abs. 5 Satz 2 EStG). */

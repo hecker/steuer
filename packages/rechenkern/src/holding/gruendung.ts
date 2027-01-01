@@ -3,7 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Posten } from "./abschluss.ts";
-import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, mehrGezahlt, mindesteinzahlung, pruefeStand } from "./einlagen.ts";
+import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, NUR_SUMME, mehrGezahlt, mindesteinzahlung, pruefeStand } from "./einlagen.ts";
 import type { Vorjahr } from "./format.ts";
 import type { HoldingLeser } from "./lesen.ts";
 
@@ -186,9 +186,10 @@ export function pruefeGruendungskosten(g: Gruendung, kosten: readonly Kostenpost
   };
 }
 
-/** `ganzDavor`: Kosten ohne Zeitraum, deren Leistungstag vor dem Beginn liegt. `kostenDanach`: Es gibt solche ab dem Beginn. `angabe`: wo ein Zeitraum hingehört. */
-export function gruendungshinweise(g: Gruendung, kostenVorBeginn: Cent, ganzDavor: readonly string[], kostenDanach: boolean, angabe: string): string[] {
+/** `ganzDavor`: Kosten ohne Zeitraum, deren Leistungstag vor dem Beginn liegt. `kostenDanach`: solche ab dem Beginn. `angabe`: wo ein Zeitraum hingehört. */
+export function gruendungshinweise(g: Gruendung, kostenVorBeginn: Cent, ganzDavor: readonly string[], kostenDanach: readonly string[], rechtsform: string, angabe: string): string[] {
   const jahr = jahrVon(g.vertrag);
+  const gezahltBis = (ende: Tag): Cent => summe(g.einzahlungen.filter((z) => z.datum <= ende).map((z) => z.betrag));
   const beginn = gewerbesteuerBeginn(g);
   return [
     `Das erste Geschäftsjahr geht vom ${tagAlsText(g.vertrag)} bis 31.12.${jahr} (Rumpfgeschäftsjahr). Steht im Gesellschaftsvertrag ein anderes Ende als der 31.12., gilt dieser Abschluss nicht.`,
@@ -198,8 +199,9 @@ export function gruendungshinweise(g: Gruendung, kostenVorBeginn: Cent, ganzDavo
       : [`Die Gewerbesteuer beginnt am ${tagAlsText(beginn)}: mit der Eintragung in das Handelsregister oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR).`]),
     ...(kostenVorBeginn !== 0 ? [`${alsText(kostenVorBeginn)} Kosten aus der Zeit davor mindern die Gewerbesteuer nicht, die Körperschaftsteuer schon. Die Gründung und ihre Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15).`] : []),
     ...(ganzDavor.length > 0 && beginn <= tag(jahr, 12, 31) ? [`Ganz zur Zeit vor dem ${tagAlsText(beginn)} zählen: ${ganzDavor.join(", ")}. Gilt davon etwas auch für die Zeit danach, z. B. eine im Voraus bezahlte Miete, trag den Zeitraum ${angabe} ein. Sonst ist die Gewerbesteuer zu hoch.`] : []),
-    ...(kostenDanach && beginn > g.vertrag && beginn <= tag(jahr, 12, 31) ? [`Kosten ohne Zeitraum mit Leistungstag ab dem ${tagAlsText(beginn)} zählen ganz zur Zeit danach. Rechnet eine davon auch Tage davor nach, z. B. Strom, Telefon oder Buchführung für frühere Monate, trag den Zeitraum ${angabe} ein. Sonst ist die Gewerbesteuer zu niedrig.`] : []),
-    ...(jahrVon(g.eintragung) > jahr && summe(g.einzahlungen.map((z) => z.betrag)) < g.stammkapital ? ["Das Programm prüft nicht, ob vor der Anmeldung beim Handelsregister genug eingezahlt war. Bei einer GmbH sind es mindestens 12.500 € und ein Viertel jedes Anteils (§ 7 Abs. 2 GmbHG), bei einer UG unter 25.000 € alles (§ 5a Abs. 2 GmbHG)."] : []),
+    ...(kostenDanach.length > 0 && beginn > g.vertrag && beginn <= tag(jahr, 12, 31) ? [`Kosten ohne Zeitraum mit Leistungstag ab dem ${tagAlsText(beginn)} zählen ganz zur Zeit danach: ${kostenDanach.join(", ")}. Rechnet eine davon auch Tage davor nach, z. B. Strom, Telefon oder Buchführung für frühere Monate, trag den Zeitraum ${angabe} ein. Sonst ist die Gewerbesteuer zu niedrig.`] : []),
+    ...(jahrVon(g.eintragung) > jahr && gezahltBis(tag(jahr, 12, 31)) < g.stammkapital ? ["Das Programm prüft nicht, ob vor der Anmeldung beim Handelsregister genug eingezahlt war. Bei einer GmbH sind es mindestens 12.500 € und ein Viertel jedes Anteils (§ 7 Abs. 2 GmbHG), bei einer UG unter 25.000 € alles (§ 5a Abs. 2 GmbHG)."] : []),
+    ...(jahrVon(g.eintragung) === jahr && gezahltBis(g.eintragung) < g.stammkapital && !mindesteinzahlung(rechtsform, g.stammkapital, jahr).ug ? [NUR_SUMME] : []),
     ...(g.aufgeld > 0 ? [`${alsText(g.aufgeld)} Aufgeld stehen in der Kapitalrücklage und im steuerlichen Einlagekonto. Trag das Einlagekonto in die Steuererklärung ein, sonst stellt das Finanzamt es zu niedrig fest (§ 27 Abs. 2 KStG).`] : []),
   ];
 }

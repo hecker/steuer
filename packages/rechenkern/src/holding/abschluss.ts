@@ -312,7 +312,7 @@ export function pruefeKapital({ jahr, rechtsform, eigenkapital, stammkapital, ni
     throw new SteuernFehler("Mindestens die Hälfte des Stammkapitals ist verloren. Die Geschäftsführung muss unverzüglich eine Gesellschafterversammlung einberufen (§ 49 Abs. 3 GmbHG). Bitte an eine Steuerberatung wenden.");
   }
   if (!ug && eigenkapital + nichtEingefordert < stammkapital && eigenkapital * 100 <= stammkapital * (100 - grenze)) {
-    return [`Das Eigenkapital in der Bilanz beträgt ${alsText(eigenkapital)}, höchstens die Hälfte des Stammkapitals. Davon sind ${alsText(nichtEingefordert)} nur nicht eingefordert und nicht verloren. Das Programm sieht deshalb keine Pflicht, sofort die Gesellschafter einzuberufen (§ 49 Abs. 3 GmbHG). Amtlich belegt ist diese Sicht nicht. Sprecht im Zweifel trotzdem miteinander.`];
+    return [`Das Eigenkapital in der Bilanz beträgt ${alsText(eigenkapital)}, höchstens die Hälfte des Stammkapitals. ${alsText(nichtEingefordert)} nicht eingefordertes Stammkapital sind darin nicht enthalten. Zählt man sie mit, ist weniger als die Hälfte verloren. Ob man das darf, haben wir nicht amtlich belegt. Ruft zur Sicherheit sofort die Gesellschafter zusammen und zeigt ihnen den Verlust an (§ 49 Abs. 3 GmbHG). Wer das als Geschäftsführung versäumt, kann sich strafbar machen (§ 84 GmbHG).`];
   }
   if (rechtsform === "ug" && !ug) {
     return [`Ab ${alsText(mindestens)} Stammkapital muss eine UG nichts mehr in die gesetzliche Rücklage einstellen (§ 5a Abs. 5 GmbHG).${ruecklage > 0 ? " Die bisherige Rücklage bleibt unverändert stehen." : ""}`];
@@ -520,9 +520,9 @@ export function berechneHolding(h: Holding): Holdingabschluss {
       zinsenJahresbeginn: Object.fromEntries([...buchhalter.offeneZinsen()].map(([name, cent]) => [name, alsEingabe(cent)])),
     },
     hinweise: [
-      ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, merk.ganzVorGewerbesteuer, merk.kostenAbGewerbesteuer, "beim Vorgang als „zeitraum“") : []),
+      ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, merk.ganzVorGewerbesteuer, merk.kostenAbGewerbesteuer, rechtsform, "beim Vorgang als „zeitraum“") : []),
       ...(gruendungskosten?.hinweise ?? []),
-      ...einlagenhinweise(stand, true),
+      ...einlagenhinweise(stand, g ?? h.einlagen, true),
       ...kapitalhinweise,
       ...(h.vorgaenge.some((v) => v.art === "kosten") ? [textpruefungHinweis("als „nebenleistung“ an den Vorgang", "zu „steuerzahlung“", "nicht-abziehbar")] : []),
       ...umsatzsteuerHinweise(h, umsatzsteuer, merk.umsatzsteuer),

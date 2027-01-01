@@ -63,8 +63,8 @@ export class GmbhBuchhalter {
   readonly ganzVorGewerbesteuer: string[] = [];
   /** Teil der Ausschüttungen, der das steuerliche Einlagekonto mindert (§ 27 Abs. 1 Satz 3 KStG) */
   einlagenrueckgewaehr: Cent = 0;
-  /** Gibt es Buchungen ohne Zeitraum, die ganz ab dem Beginn zählen? */
-  kostenAbGewerbesteuer = false;
+  /** Buchungen ohne Zeitraum, die ganz ab dem Beginn zählen */
+  readonly kostenAbGewerbesteuer: string[] = [];
   private readonly b: Buchhaltung;
   private readonly a: Abschlussangaben;
   private readonly jahr: number;
@@ -294,7 +294,7 @@ export class GmbhBuchhalter {
       if (FINANZIERUNGSKONTEN.includes(konto)) this.finanzierungVorGewerbesteuer += vorher;
       if (!abgrenzung && !g.kosten.includes(b.id)) {
         if (vorher !== 0) this.ganzVorGewerbesteuer.push(`„${b.id}“ (${alsText(vorher)})`);
-        else this.kostenAbGewerbesteuer = true;
+        else this.kostenAbGewerbesteuer.push(`„${b.id}“`);
       }
     }
     if (this.journal.bis !== null) return;

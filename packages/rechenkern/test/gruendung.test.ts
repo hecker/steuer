@@ -131,9 +131,11 @@ test("Anlage im Gründungsjahr gekauft und wieder abgegangen", () => {
 });
 
 test("Hinweis auf Kosten, die nachträglich für die Zeit vor der Gewerbesteuer abgerechnet sind", () => {
-  const hinweis = (a: Gmbhabschluss | Holdingabschluss): boolean => a.hinweise.some((h) => h.includes("Rechnet eine davon auch Tage davor nach"));
-  assert.ok(hinweis(gmbh()));
-  assert.ok(hinweis(holding()));
+  const hinweis = (a: Gmbhabschluss | Holdingabschluss): string | undefined => a.hinweise.find((h) => h.includes("Rechnet eine davon auch Tage davor nach"));
+  assert.match(hinweis(gmbh()) ?? "", /zur Zeit danach: „a04“/);
+  assert.match(hinweis(holding()) ?? "", /zur Zeit danach: „/);
+  // Gründungskosten und Kosten vor dem Beginn stehen nicht dabei
+  assert.doesNotMatch(hinweis(gmbh()) ?? "", /„a0[123]“/);
   // Beginn schon am Notartermin: Davor gibt es nichts
   assert.ok(!hinweis(gmbh((d) => { d.a.gruendung.geschaeftsbeginn = "2026-04-10"; })));
 });

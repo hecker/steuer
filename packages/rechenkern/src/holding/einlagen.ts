@@ -1,6 +1,7 @@
 import { type Tag, jahrVon, tag } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
+import type { Gruendung } from "./gruendung.ts";
 import type { Journal } from "./konten.ts";
 import type { HoldingLeser } from "./lesen.ts";
 
@@ -79,17 +80,26 @@ export function bucheEinlagen(j: Journal, e: Einlagen | null, jahr: number): voi
   for (const z of e.einzahlungen) j.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung auf das Stammkapital");
 }
 
-/** Was der Mensch zu offenem Stammkapital wissen muss */
-export function einlagenhinweise(s: Einlagenstand, mitAusschuettung: boolean): string[] {
+/** Der Mindestbetrag je Anteil lässt sich aus der Summe nicht ablesen. */
+export const NUR_SUMME = "Das Programm prüft nur die Summe der Einzahlungen. Bei einer GmbH muss vor der Anmeldung beim Handelsregister aber auf jeden einzelnen Geschäftsanteil ein Viertel gezahlt sein (§ 7 Abs. 2 GmbHG). Seht nach, ob das bei allen Gesellschaftern stimmt.";
+
+/** Was der Mensch zu offenem oder spät gezahltem Stammkapital wissen muss. `quelle`: woher die Einzahlungen dieses Jahres kommen. */
+export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen | null, mitAusschuettung: boolean): string[] {
   const offen = s.forderung + s.nichtEingefordert;
-  if (offen === 0) return [];
+  // Im Gründungsjahr ist eine Zahlung bis zur Eintragung der normale Ablauf.
+  const ab = quelle && "eintragung" in quelle ? quelle.eintragung : "";
+  const zinsen = s.forderung > 0 || (quelle?.einzahlungen.some((z) => z.datum > ab) ?? false)
+    ? ["Kam oder kommt eingefordertes Stammkapital zu spät, schulden die Gesellschafter dafür Zinsen (§ 20 GmbHG). Sie erhöhen Gewinn und Steuern. Das Programm rechnet sie nicht."] : [];
+  if (offen === 0) return zinsen;
   return [
     [
       `Vom Stammkapital sind am 31.12. ${alsText(offen)} offen.`,
       ...(s.nichtEingefordert > 0 ? [`${alsText(s.nichtEingefordert)} sind nicht eingefordert und in der Bilanz vom gezeichneten Kapital abgezogen.`] : []),
       ...(s.forderung > 0 ? [`${alsText(s.forderung)} sind eingefordert und stehen als Forderung in der Bilanz. Ist unsicher, ob sie gezahlt werden, stimmt dieser Wert nicht.`] : []),
-      "Die Gesellschafter schulden das Geld weiter. Gewinn und Steuern ändern sich dadurch nicht. In der Datei für das nächste Jahr gehört dazu der Abschnitt „einlagen“.",
+      "Die Gesellschafter schulden das Geld weiter. Der offene Betrag selbst ändert Gewinn und Steuern nicht. In der Datei für das nächste Jahr gehört dazu der Abschnitt „einlagen“.",
     ].join(" "),
+    ...zinsen,
+    ...(quelle && "eintragung" in quelle ? [] : [NUR_SUMME]),
     ...(mitAusschuettung && s.nichtEingefordert > 0 ? ["Solange Stammkapital nicht eingefordert ist, rechnet dieses Programm keine Ausschüttung. Der verfügbare Gewinn im Ergebnis ist deshalb nur der Gewinn laut Bilanz."] : []),
   ];
 }
