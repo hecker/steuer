@@ -44,8 +44,9 @@ Frag nach, auch wenn es selbstverständlich scheint:
 - Was ist die ortsübliche Warmmiete, und woher kommt die Zahl? Wohnt ein Angehöriger dort?
 - Kam Geld zwischen dem 22. Dezember und dem 10. Januar? Zu welchem Monat gehörte es, und wann war es fällig?
 - Wann wurde gearbeitet und wann bezahlt? Wurde etwas vergrößert oder deutlich besser als vorher? Dann ist es vielleicht keine Reparatur. Bist du unsicher, ist das ein offener Punkt.
+- Bei Arbeiten in den ersten drei Jahren nach dem Kauf: Frag nach allen, auch aus früheren Jahren, mit Tag und Nettobetrag. Für die 15-%-Grenze zählt auch, was die Wohnung deutlich besser macht. Nur Erweiterungen, jährliche Wartung und später entstandene Schäden zählen nicht.
 - Soll eine größere Reparatur verteilt werden? Erkläre beide Wege, die Wahl trifft der Mensch.
-- Welche früheren Reparaturen werden noch verteilt?
+- Welche früheren Reparaturen werden noch verteilt? Nur wenn sie spätestens im Jahr nach dem Ende der ersten drei Jahre seit dem Kauf bezahlt wurden: Was kosteten sie netto?
 
 Beim Hausgeld trennst du nach der Jahresabrechnung: umgelegt, nicht umgelegt, Erhaltungsrücklage. Die Zahlung in die Rücklage ist noch nicht abziehbar.
 

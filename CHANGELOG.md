@@ -17,6 +17,11 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 
 **Korrekturen an Teilen, die noch nicht freigegeben sind**
 
+- **Fehler in der Anlage V: 15-%-Grenze nach dem Kauf.** Betroffen sind nur Stände nach 0.1.0. Zwei Fälle zogen Reparaturen still sofort ab, obwohl sie nur über die Abschreibung zählen. Hast du in den ersten drei Jahren nach dem Kauf modernisiert oder repariert, rechne neu:
+  - Arbeiten, die die Wohnung deutlich besser machen, fehlten in der Grenze. Beispiel: 20.000 € netto für Bad, Heizung und Fenster und 10.000 € für den Maler bei einem Gebäude für 160.000 € ergaben 5.976 € Verlust statt 5.686 € Überschuss. Jetzt bricht das Programm ab und nennt die betroffenen Arbeiten. `nachtraeglicheKosten` brauchen dafür `erweiterung` und, wenn nichts größer wurde, `leistung` und `netto`.
+  - Früher verteilte Reparaturen unter `erhaltungFrueher` zählten nicht mit. Jetzt fragt das Programm nach `netto`. Stehen sie schon unter `weitereArbeiten`, nimm sie dort heraus.
+  - Begann der Besitz an einem 29. Februar, endeten die drei Jahre einen Tag zu spät, am 1. März statt am 28. Februar.
+- **Sicherheit im MCP-Server:** Der ganze Benutzerordner ließ sich auf Mac und Windows freigeben, wenn er beim Start anders geschrieben war, z. B. `/users/ich` statt `/Users/ich`. Jetzt vergleicht der Server die Ordner selbst und nicht ihre Namen. Betroffen sind nur Stände nach 0.1.0. Ergebnisse ändern sich nicht
 - **Einkommensteuer: Fehler behoben** (2025 und 2026). Betroffen sind nur Stände vor der nächsten Freigabe, in 0.1.0 gibt es diesen Teil nicht. Hast du mit `est` schon gerechnet, rechne neu:
   - **Krankenversicherung mit Krankengeld:** Die 4 %, die nicht zum Basisschutz gehören, fielen ganz weg. Jetzt zählen sie bis zum Höchstbetrag von 1.900 € oder 2.800 € mit. Bei kleinen Beiträgen war die Steuer zu hoch, im Beispiel mit 18.000 € Lohn 512 € statt 501 €
   - **Frist:** Das Programm nannte vier Jahre Zeit, auch wenn die Eingaben eine Pflicht zeigten. Bei Lohnersatz über 410 €, Steuerklasse 6, Lohn von beiden mit Steuerklasse 5, hohen erstatteten Beiträgen zur Krankenversicherung oder Kapitalerträgen ohne deutschen Steuerabzug nennt es jetzt nur die frühere Frist und den Grund
@@ -46,6 +51,8 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 - **E-Bilanz-Datei für Holding, GmbH und UG** (2025 bis 2027): `--ebilanz` bei `holding` und `gmbh` schreibt Bilanz, Gewinn- und Verlustrechnung, alle Konten, Anlagenspiegel und Betriebsvermögensvergleich als XBRL-Datei. Sie ist ein Entwurf: ERiC, das Prüfprogramm der Finanzverwaltung, hat sie noch nicht geprüft. Dafür gibt es in der Holdingdatei und der Abschlussdatei den neuen Abschnitt `ebilanz`, er ist freiwillig. Bisherige Ergebnisse ändern sich nicht.
 
 ## 0.1.0 (01.01.2027)
+
+> **Fehlerhaft, bitte nicht verwenden:** Betroffen ist der Jahresabschluss einer Holding mit dem Befehl `holding`, wenn das Finanzamt Zinsen oder Zuschläge zu Körperschaftsteuer, Soli oder Gewerbesteuer verlangt hat: Als normale Kosten eingetragen minderten sie die Steuer, obwohl sie das nicht dürfen, und die berechnete Steuer war zu niedrig. Bei einer UG ab 25.000 € Stammkapital kam außerdem zu Unrecht ein Teil des Gewinns in die gesetzliche Rücklage. Trifft eines davon auf dich zu, nimm den aktuellen Stand von `main` oder die nächste Version, trag bei Zinsen und Zuschlägen das Feld `nebenleistung` ein und rechne neu. Ist die Steuererklärung mit zu niedriger Steuer schon beim Finanzamt, melde und berichtige das sofort (§ 153 AO).
 
 Die erste Freigabe. Hast du das Programm schon vorher benutzt, lies zuerst „Falsche Ergebnisse vor dieser Freigabe“.
 

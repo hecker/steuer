@@ -8,13 +8,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ermittleStand, standText } from "@steuern/umgebung";
 
 const INHALT = [
   /^packages\/[^/]+\/src\//,
-  /^packages\/rechenkern\/wissen\//,
+  /^packages\/rechenkern\/wissen\/(?!seiten\/)/, // „seiten“ sind Vorlagen, fertig stehen sie in docs/steuerwissen
   /^packages\/cli\/beispiel\//,
   /^beispiel\//,
   /^\.agents\/skills\//,
@@ -25,13 +25,15 @@ const INHALT = [
 
 const LIESMICH = `# steuern
 
-Deutsche Steuermeldungen selbst vorbereiten: Umsatzsteuer-Voranmeldung, EÜR, kleine Jahresabschlüsse, E-Rechnungen prüfen. Läuft nur auf deinem Rechner und sendet nichts. Keine Steuerberatung.
+Deutsche Steuermeldungen selbst vorbereiten: Umsatzsteuer, EÜR, Einkommensteuer mit Lohn, Vermietung und Kapitalerträgen, Jahresabschluss kleiner GmbHs und UGs, Schenkung- und Erbschaftsteuer, Steuerbescheid und E-Rechnungen prüfen. Läuft nur auf deinem Rechner und sendet nichts. Keine Steuerberatung.
 
 \`\`\`sh
 steuern --hilfe             # alle Befehle
 steuern umfang              # was geht und was nicht
 steuern app --beispiel      # erfundene Firma im Browser
 \`\`\`
+
+**Nicht jeder Fall geht.** Trifft ein nicht unterstützter Fall auf dich zu, stimmt das Ergebnis nicht, und das Programm erkennt ihn nicht immer selbst. Lies vorher [docs/was-geht-nicht.md](docs/was-geht-nicht.md). Dieselbe Liste zeigt \`steuern umfang\`.
 
 - Das Format der Buchungsdatei steht in \`docs/buchungsdatei.md\`, erfundene Beispiele liegen in \`beispiel/\`.
 - Anleitungen für KI-Agenten liegen in \`.agents/skills/\`.
@@ -52,6 +54,16 @@ export function alsJavaScript(text: string, datei: string): string {
   });
 }
 
+/** Verweise auf Dateien, die nicht im Paket sind, führen zu GitHub. Aus „.ts“ wird „.js“. */
+export const mitVerweisen = (text: string, datei: string, imPaket: readonly string[]): string =>
+  text.replace(/\]\((?![a-z]+:|#|\/)([^)\s#]+)(#[^)\s]*)?\)/g, (ganz, ziel: string, anker = "") => {
+    const voll = posix.join(posix.dirname(datei), ziel);
+    // README.md schreibt das Skript neu, ihre Abschnitte gibt es nur auf GitHub.
+    const da = voll !== "README.md" && imPaket.some((d) => d === voll || d.startsWith(`${voll.replace(/\/$/, "")}/`));
+    if (!da) return `](https://github.com/hecker/steuern/blob/main/${voll}${anker})`;
+    return ziel.endsWith(".ts") ? `](${ziel.slice(0, -3)}.js${anker})` : ganz;
+  });
+
 const anleitung = (text: string): string =>
   ohnePnpm(text.replace(/^Alle Befehle laufen im Ordner dieses Repos\..*$/m, "Die Befehle laufen in jedem Ordner. Das Programm ist schon installiert."));
 
@@ -64,11 +76,11 @@ export function bauePaket(wurzel: string, paket: string): void {
     mkdirSync(dirname(join(paket, datei)), { recursive: true });
     writeFileSync(join(paket, datei), inhalt);
   };
-  const dateien = execFileSync("git", ["ls-files", "-z"], { cwd: wurzel, encoding: "utf8" }).split("\0");
-  for (const datei of dateien.filter((d) => INHALT.some((muster) => muster.test(d)))) {
+  const dateien = execFileSync("git", ["ls-files", "-z"], { cwd: wurzel, encoding: "utf8" }).split("\0").filter((d) => INHALT.some((muster) => muster.test(d)));
+  for (const datei of dateien) {
     const inhalt = readFileSync(join(wurzel, datei));
     if (datei.endsWith(".ts")) schreibe(datei.replace(/\.ts$/, ".js"), ohnePnpm(alsJavaScript(inhalt.toString("utf8"), datei)));
-    else if (datei.endsWith(".md") && datei !== "CHANGELOG.md") schreibe(datei, anleitung(inhalt.toString("utf8")));
+    else if (datei.endsWith(".md") && datei !== "CHANGELOG.md") schreibe(datei, mitVerweisen(anleitung(inhalt.toString("utf8")), datei, dateien));
     else schreibe(datei, inhalt);
   }
   schreibe("README.md", LIESMICH);
