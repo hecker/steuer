@@ -17,9 +17,6 @@
   "werte": {
     "mindestanteil": {"wert": 1, "einheit": "Prozent", "text": "Privater Verkauf: Ab diesem Anteil, irgendwann in den letzten fünf Jahren, gilt § 17 EStG", "quelle": "estg17", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
     "steuerpflichtigerTeil": {"wert": 60, "einheit": "Prozent", "text": "Privater Verkauf: steuerpflichtiger Teil von Preis, Kosten und Anschaffungskosten (Teileinkünfteverfahren)", "quelle": "estg3", "stelle": "Nr. 40 Satz 1 Buchst. c; § 3c Abs. 2 EStG", "geprueft": "2027-01-01", "status": "belegt"},
-    "freibetrag": {"wert": 906000, "einheit": "Cent", "text": "Privater Verkauf: Freibetrag beim Verkauf der ganzen GmbH, sonst der Teil für den verkauften Anteil. Er wird vom steuerpflichtigen Teil des Gewinns abgezogen", "quelle": "estg17", "stelle": "Abs. 3 Satz 1; R 17 Abs. 9 EStR", "geprueft": "2027-01-01", "status": "belegt"},
-    "freibetragGrenze": {"wert": 3610000, "einheit": "Cent", "text": "Privater Verkauf: Um jeden Euro über dieser Grenze sinkt der Freibetrag. Auch sie gilt nur mit dem Teil für den verkauften Anteil", "quelle": "estg17", "stelle": "Abs. 3 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
-    "tarifAb": {"wert": 2026, "einheit": "Jahr", "text": "Der Einkommensteuertarif und die Freigrenze beim Soli dieses Jahres gelten weiter, solange kein neues Gesetz sie ändert", "quelle": "estg32a", "stelle": "Abs. 1 Satz 2; § 3 Abs. 3 SolzG 1995", "geprueft": "2027-01-01", "status": "belegt"},
     "hoechststeuersatz": {"wert": 45, "einheit": "Prozent", "text": "Höchster Satz der Einkommensteuer, für das Rechenbeispiel zur Steuer des Gründers", "quelle": "estg32a", "stelle": "Abs. 1 Satz 2 Nr. 5", "geprueft": "2027-01-01", "status": "belegt"},
     "soliSatz": {"wert": 5.5, "einheit": "Prozent", "text": "Solidaritätszuschlag, für das Rechenbeispiel zur Steuer des Gründers", "quelle": "solzg4", "stelle": "Satz 1", "geprueft": "2027-01-01", "status": "belegt"}
   },

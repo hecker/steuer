@@ -1,5 +1,6 @@
 import type { Buchhaltung } from "../buchungen/format.ts";
 import { leseBuchhaltung } from "../buchungen/lesen.ts";
+import { mitTarifquellen, weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { type Tag, jahrVon, monatVon, monatsende, naechsterWerktag, plusTage, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe, volleEuro } from "../gemeinsam/geld.ts";
@@ -227,7 +228,7 @@ export function berechneVorauszahlungen(inhalt: string, buchungen: string | null
     ruecklage: berechneRuecklage(zahlungen, a.ruecklage, stand, jahr),
     anpassungBis, kirchensteuerFehlt: est?.kirchensteuerpflichtig ?? false, kirchensteuerBeispielCent, briefe, rechenweg,
     hinweise: [...alleHinweise({ a, steuern, zahlungen, gewinn: einkommen, heute, anpassungBis, vorAnrechnungCent: haupt.vorAnrechnungCent, kirchensteuerBeispielCent }), ...hinweise, ...gewinn.hinweise, ...(gelesen?.hinweise ?? [])],
-    quellen: quellen(a, w, briefe.length > 0),
+    quellen: est ? mitTarifquellen(quellen(a, w, briefe.length > 0), jahr) : quellen(a, w, briefe.length > 0),
     nichtUnterstuetzt: VORAUS_NICHT_UNTERSTUETZT,
   };
 }
@@ -248,6 +249,7 @@ function alleHinweise({ a, steuern, zahlungen, gewinn, heute, anpassungBis, vorA
   const ueberfaellig = zahlungen.filter((z) => z.ueberfaellig);
   return [
     "Das ist eine Schätzung aus deinen Annahmen. Die Steuer setzen Finanzamt und Gemeinde fest.",
+    ...(a.einkommensteuer ? weitergeltenderTarif(a.jahr).hinweise : []),
     ...(heute < a.stand ? [`„stand“ (${tagAlsText(a.stand)}) liegt in der Zukunft. Bitte prüfen.`] : []),
     ...(heute > plusTage(a.stand, ALT_NACH_TAGEN) ? [`Deine Angaben sind vom ${tagAlsText(a.stand)}. Seitdem ist mehr als ein Monat vergangen. Aktualisiere die Datei und rechne neu.`] : []),
     ...(heute > anpassungBis ? [`Seit dem ${tagAlsText(anpassungBis)} lassen sich die Vorauszahlungen für ${a.jahr} nicht mehr anpassen.`] : []),

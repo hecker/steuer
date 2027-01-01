@@ -139,13 +139,17 @@ test("Private Angaben: Grenzen und was nicht geht", () => {
   bricht(mit({}, 0), /Mit Kirchensteuer geht der Vergleich/);
 });
 
-test("Jahr 2027: rechnet, aber ohne privaten Vergleich", () => {
+test("Jahr 2027: rechnet, auch den privaten Vergleich", () => {
   const jahr27 = (d: Datei) => {
     Object.assign(d.abschluss, { jahr: 2026, festgestelltAm: "2027-04-05" });
     Object.assign(d.beschluss, { beschlossenAm: "2027-04-06", auszahlungAm: "2027-04-07" });
     d.ausgezahltAm = null;
   };
-  bricht(() => rechne(jahr27, "2027-05-01"), /für 2027 noch nicht/);
+  // Dieselben Zahlen wie 2026, von Hand gerechnet im Test „fester Satz, Günstigerprüfung und Teileinkünfteverfahren“
+  const mit = rechne(jahr27, "2027-05-01");
+  assert.deepEqual(mit.gesellschafter[1]?.vergleich?.map((x) => x.steuerCent), [1_846_25, 2_058_00, 1_303_00]);
+  assert.ok(mit.hinweise.some((h) => h.includes("Steuertarif von 2026")));
+  assert.ok(!rechne().hinweise.some((h) => h.includes("Steuertarif von")));
   assert.equal(rechne((d) => { jahr27(d); delete d.gesellschafter[1].privat; }, "2027-05-01").anmeldung.zuZahlenCent, 5_468_42);
   bricht(() => rechne((d) => { d.beschluss.auszahlungAm = "2028-01-10"; }), /2028 wird nicht unterstützt/);
 });

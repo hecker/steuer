@@ -1,3 +1,4 @@
+import type { Anteilsbruch } from "../einkommensteuer/freibetrag.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Prozent } from "../holding/format.ts";
@@ -26,7 +27,6 @@ export const WEGZUG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Entscheiden, in welchem Staat du nach einem Abkommen wohnst und welcher Staat besteuern darf. Das Programm nennt nur, wo das Abkommen steht",
   "Entscheiden, wo nach dem Umzug der Ort der Geschäftsleitung deiner Firma liegt",
   "Steuern im neuen Land und die Anrechnung von Steuer, hier oder dort",
-  "Steuer und Raten für Umzüge 2027. Der Steuertarif 2027 fehlt noch im Programm. Den steuerpflichtigen Gewinn rechnet es",
   "Kirchensteuer, Ermäßigungen wie Handwerkerkosten oder Gewerbesteuer, und Kinderfreibeträge",
   "Verkauf, Schenkung und hohe Ausschüttungen nach dem Umzug. Das Programm nennt nur die Grenze und die Pflicht, sie zu melden",
   "Zinsen, wenn du auf Raten verzichtest und dann doch nicht zurückkommst",
@@ -54,8 +54,12 @@ export interface Wegzuganteil {
   gesellschaft: string;
   sitz: (typeof SITZE)[number];
   leitung: (typeof LEITUNGEN)[number];
-  /** Am Tag des Umzugs */
+  /** Am Tag des Umzugs. Aus Nennbetrag und Stammkapital abgerundet, damit 0,9999999 % nie als 1 % zählt */
   anteil: Prozent;
+  /** Derselbe Anteil genau, für den Freibetrag */
+  bruch: Anteilsbruch;
+  /** Als Prozentzahl eingetragen, also vielleicht gerundet */
+  ausProzent: boolean;
   /** Höchster direkter und indirekter Anteil in den letzten fünf Jahren */
   hoechsterAnteil: Prozent;
   ausEinbringung: boolean;
