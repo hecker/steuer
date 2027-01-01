@@ -62,6 +62,8 @@ Von den 45,00 Euro Steuer, die in den USA einbehalten wurden, sind 44,99 Euro an
 
 **Mit deinen Zahlen rechnen:** Das Beispiel kommt aus `pnpm steuern holding beispiel/holding-depot-2026.json`. Umsatzlisten der Bank liest das Programm nicht ein, du trägst jede Abrechnung einzeln ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/holdingdatei.md#depot). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zum Jahresabschluss der Holding](https://github.com/hecker/steuer/blob/main/.agents/skills/jahresabschluss-holding/SKILL.md).
 
+**Vor dem Kauf vergleichen:** Ob privat oder in der Holding mehr übrig bleibt, rechnet ein anderer Befehl über mehrere Jahre mit deinen Annahmen. Für einen Aktien-ETF ist das `pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json`. Beispiele gibt es auch für [deutsche Aktien](/ratgeber/aktien-privat-oder-holding), ausländische Aktien und Bitcoin. Das Geld kann am Anfang privat sein oder schon in der Holding liegen. Anleihen und ein gemischtes Depot vergleicht dieser Befehl nicht. So ist die [Datei für den Vergleich aufgebaut](https://github.com/hecker/steuer/blob/main/docs/aktienvergleichsdatei.md).
+
 ## So steht das Depot in der Bilanz
 
 Die Firma entscheidet beim Kauf: Was dauerhaft bleiben soll, ist Anlagevermögen. Alles andere ist Umlaufvermögen. Angesetzt wird höchstens der Kaufpreis mit Nebenkosten. Kursgewinne stehen erst nach dem Verkauf in der Bilanz. Liegt der Kurs am 31. Dezember unter dem Kaufpreis, muss Umlaufvermögen in der Handelsbilanz auf den Kurs herunter.
@@ -92,7 +94,7 @@ Die übrigen Schritte stehen im [Ratgeber zum Jahresabschluss der Holding](/ratg
 - **Auf die Haltefrist warten.** Ein Jahr wie bei [privaten Bitcoin](/ratgeber/bitcoin-verkaufen-steuer) gibt es in der GmbH nicht.
 - **Verluste mit Aktien einplanen.** Sie senken die Steuer der GmbH nicht.
 - **Dividenden für steuerfrei halten.** Das gilt bei der Körperschaftsteuer erst ab 10&nbsp;% Anteil.
-- **Die zweite Steuer vergessen.** Willst du das Geld privat, kommt die Steuer auf die Ausschüttung dazu. Was am Ende bleibt, zeigt der [Vergleich privat oder Holding](/ratgeber/aktien-privat-oder-holding).
+- **Die zweite Steuer vergessen.** Willst du das Geld privat, kommt die Steuer auf die Ausschüttung dazu. Was am Ende bleibt, zeigt für deutsche Aktien der [Vergleich privat oder Holding](/ratgeber/aktien-privat-oder-holding).
 
 ## Wann du Hilfe holen solltest
 

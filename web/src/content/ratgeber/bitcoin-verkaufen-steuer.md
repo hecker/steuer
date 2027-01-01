@@ -5,7 +5,7 @@ beschreibung: "Nach mehr als einem Jahr ist der Gewinn aus Bitcoin steuerfrei. W
 kurz: "Liegen zwischen Kauf und Verkauf mehr als ein Jahr, ist der Gewinn aus privaten Bitcoin steuerfrei. Verkaufst du früher, bleibt er nur frei, wenn alle privaten Veräußerungsgewinne des Jahres zusammen unter 1.000 Euro liegen. Ein Tausch in eine andere Kryptowährung zählt wie ein Verkauf. Für Käufe ab 2027 plant das Finanzministerium neue Regeln, am 1. Januar 2027 war das ein Entwurf."
 reihe: 20
 veroeffentlicht: "2027-01-01"
-geaendert: "2027-01-01"
+geaendert: "2027-01-02"
 geprueft: "2027-01-01"
 lage: [geldanlage]
 stichworte: [krypto, geldanlage]
@@ -38,7 +38,7 @@ Dazu kommen 120 Euro Gewinn aus einem Goldverkauf innerhalb eines Jahres. Zusamm
 
 Steuerpflichtige Gewinne gehören in die Anlage SO der Steuererklärung. Ab der Erklärung für 2026 fragt sie laut Bundesregierung auch nach Verkäufen außerhalb der Haltefrist.
 
-**Mit deinen Zahlen rechnen:** Die Tabelle kommt aus `pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026`. Der Befehl zeigt zusätzlich 270 Euro aus Staking, die Mara auch versteuert. Trag deine Käufe und Verkäufe in eine eigene Datei ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/kryptodatei.md). Verkäufe ab 2027 rechnet das Programm nicht, solange das neue Gesetz offen ist. Alle Grenzen stehen in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Geldanlage](https://github.com/hecker/steuer/blob/main/.agents/skills/geldanlage/SKILL.md).
+**Mit deinen Zahlen rechnen:** Die Tabelle kommt aus `pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026`. Der Befehl zeigt zusätzlich 270 Euro aus Staking, die Mara auch versteuert. Trag deine Käufe und Verkäufe in eine eigene Datei ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/kryptodatei.md). Verkäufe ab 2027 rechnet dieser Befehl nicht, solange das neue Gesetz offen ist. Ob Bitcoin privat oder in einer Holding mehr übrig lässt, zeigt `pnpm steuern aktienvergleich beispiel/aktienvergleich-bitcoin-2027.json` mit Annahmen und nach geltendem Recht. Alle Grenzen stehen in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Geldanlage](https://github.com/hecker/steuer/blob/main/.agents/skills/geldanlage/SKILL.md).
 
 ## Die Regeln
 

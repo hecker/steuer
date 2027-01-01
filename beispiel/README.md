@@ -24,6 +24,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `auszahlungsvergleich-2027.json` | Alleingesellschafter vergleicht, wie 60.000 € Gewinn der GmbH privat ankommen: Gehalt, Ausschüttung, Rückzahlung, Darlehen, Holding und Mischung |
 | `immobilienvergleich-2027.json` | Privatperson vergleicht eine vermietete Wohnung für 300.000 €, privat, in der Holding und in einer eigenen GmbH, 2027 bis 2038 |
+| `aktienvergleich-etf-2027.json` | Privatperson vergleicht 150.000 € in einem Aktien-ETF über zehn Jahre, mit Vorabpauschale |
+| `aktienvergleich-ausland-2027.json` | 100.000 € liegen schon in der Holding: ausländische Aktien auf drei Wegen |
+| `aktienvergleich-bitcoin-2027.json` | Privatperson vergleicht 50.000 € in Bitcoin über drei Jahre, dazu der geplante Gesetzentwurf |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
@@ -224,6 +227,11 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Holding: 5 % von 42.105 € minus 2.000 € Kosten = 105,25 €, darauf 27,82 € Steuern. In der Holding bleiben 40.077,18 €.
 
 **Immobilienvergleich 2027:** Miete, Zins und Wertentwicklung sind erfundene Annahmen. Die Holding arbeitet auch für Tochterfirmen und verliert deshalb die erweiterte Kürzung, die eigene GmbH nicht. Privat liegt der Verkauf nach Ablauf der zehn Jahre.
+
+**Bitcoin-Vergleich 2027:** Kurs, Kosten und Steuersatz sind erfunden.
+
+- **Privat:** (50.000 € × 1,1 + 1.500 €) × 1,1 + 1.500 € = 63.650 €, × 1,1 = **70.015 €**. Die 1.500 € sind das Geld, das in der Holding für Kosten fehlt und privat gleich mit angelegt wird. Das zweite Mal geschieht das genau ein Jahr vor dem Verkauf. Der Gewinn daraus, 150 €, liegt unter 1.000 € und ist deshalb auch frei.
+- **Holding:** 48.500 € wachsen auf 64.553,50 €. Gewinn 16.053,50 € − Kosten von drei Jahren 4.500 € = 11.553,50 €. Körperschaftsteuer 13 % = 1.501 €, Solidaritätszuschlag 82,55 €, Gewerbesteuer 11.500 € × 3,5 % = 402 € × 410 % = 1.648,20 €. Zusammen **3.231,75 €**.
 
 **Altersvorsorgedepot 2027:** Rendite, Kosten und Steuersätze sind erfundene Annahmen. In den Jahren mit Kinderzulage gibt es keine zusätzliche Steuererstattung, weil die Zulage dann günstiger ist.
 

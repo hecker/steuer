@@ -168,8 +168,8 @@ anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, mit A
 --schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis, Anzeige der Schenkung oder Erbschaft, Antrag auf verbindliche Auskunft, Nachfrage zu Steuernummer und USt-IdNr., Ende der Tätigkeit.
 anlage-v: Überschuss aus der Vermietung von Wohnungen und Häusern, aus einer Vermietungsdatei. Mehrere Objekte gehen zusammen.
 krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen für ein Jahr.
-aktienvergleich: Aktien privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.
 immobilienvergleich: vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH, bis zum Verkauf und mit deinen Annahmen.
+aktienvergleich: Aktien, Fonds oder Bitcoin privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.
 altersvorsorgedepot: Zulagen und Steuervorteil ab 2027, im Vergleich mit einem normalen Depot.
 auszahlungsvergleich: Geld aus der eigenen Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding nebeneinander, ohne Empfehlung.
 schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel, GmbH-Anteil und Frist für die Anzeige.

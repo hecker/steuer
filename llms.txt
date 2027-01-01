@@ -33,10 +33,10 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Anteilstauschdatei](https://github.com/hecker/steuer/blob/main/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
 - [Vermietungsdatei](https://github.com/hecker/steuer/blob/main/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V, für eine vermietete Wohnung oder mehrere Objekte
 - [Kryptodatei](https://github.com/hecker/steuer/blob/main/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
-- [Datei für den Aktienvergleich](https://github.com/hecker/steuer/blob/main/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
 - [Datei für Geld von den Eltern](https://github.com/hecker/steuer/blob/main/docs/finanzierungsvergleichsdatei.md): Format der Annahmen für Darlehen oder Schenkung an das Kind oder seine Holding
 - [Datei für den Auszahlungsvergleich](https://github.com/hecker/steuer/blob/main/docs/auszahlungsvergleichsdatei.md): Format der Annahmen für Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich
 - [Datei für den Immobilienvergleich](https://github.com/hecker/steuer/blob/main/docs/immobilienvergleichsdatei.md): Format der Annahmen für eine vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH
+- [Datei für den Aktienvergleich](https://github.com/hecker/steuer/blob/main/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien, Fonds oder Bitcoin privat oder in der Holding
 - [Datei für das Altersvorsorgedepot](https://github.com/hecker/steuer/blob/main/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
 - [Bescheiddatei](https://github.com/hecker/steuer/blob/main/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
 - [Feststellungsdatei](https://github.com/hecker/steuer/blob/main/docs/feststellungsdatei.md): Format der Eingabedatei für GbR und gemeinsame Vermietung
@@ -82,7 +82,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 
 ## Aktien privat oder in der Holding 2027
 
-- [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
+- [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, dazu Fonds und Bitcoin, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
 
 ## Vermietete Immobilie privat oder in der GmbH 2027
 

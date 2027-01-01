@@ -1,6 +1,6 @@
 ---
 name: geldanlage
-description: Private Geldanlage und Steuern mit dem Menschen durchrechnen. Gewinne mit Krypto (Bitcoin, Ether, Staking, Haltefrist, Freigrenze), Aktien privat oder in der eigenen Holding vergleichen, Altersvorsorgedepot mit Zulagen gegen ein normales Depot rechnen. Verwenden bei „Krypto Steuer“, „Bitcoin verkauft“, „Haltefrist“, „Staking“, „Aktien über Holding oder privat“, „Altersvorsorgedepot“, „Riester-Nachfolger“.
+description: Private Geldanlage und Steuern mit dem Menschen durchrechnen. Gewinne mit Krypto (Bitcoin, Ether, Staking, Haltefrist, Freigrenze), Aktien, ETFs oder Bitcoin privat oder in der eigenen Holding vergleichen, Altersvorsorgedepot mit Zulagen gegen ein normales Depot rechnen. Verwenden bei „Krypto Steuer“, „Bitcoin verkauft“, „Haltefrist“, „Staking“, „Aktien über Holding oder privat“, „ETF in der GmbH“, „Bitcoin in der Holding“, „Altersvorsorgedepot“, „Riester-Nachfolger“.
 ---
 
 # Private Geldanlage
@@ -35,18 +35,19 @@ Format: `docs/kryptodatei.md`. Zum Ausprobieren: `beispiel/krypto-2026.json`.
 
 Bevor der Mensch die Zahlen einträgt: `pnpm steuern abgabe <datei> --jahr 2026`. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
-Fragt jemand nach Verkäufen ab 2027, sag: Das Recht dafür ist nicht entschieden, das Programm rechnet sie nicht.
+Fragt jemand nach Verkäufen ab 2027, sag: Das Recht dafür ist nicht entschieden, `krypto` rechnet sie nicht. Der Vergleich unten rechnet Bitcoin mit Annahmen nach geltendem Recht und zeigt den Entwurf getrennt.
 
-## Aktien privat oder in der Holding
+## Aktien, Fonds oder Bitcoin privat oder in der Holding
 
-Format: `docs/aktienvergleichsdatei.md`. Zum Ausprobieren: `beispiel/aktienvergleich-2027.json`.
+Format: `docs/aktienvergleichsdatei.md`. Zum Ausprobieren: `beispiel/aktienvergleich-2027.json`, auch mit `-etf-2027`, `-ausland-2027` und `-bitcoin-2027` am Ende.
 
-1. **Zuerst klären, woher das Geld kommt.** Eigenes, versteuertes Geld rechnet das Programm. Liegt es noch in einer eigenen GmbH, bricht es ab. Gerade dann lohnt sich eine Steuerberatung, denn die Ausschüttung an eine Holding wird anders besteuert als die an eine Person.
-2. **Fragen:** Wie viel Geld, wie viele Jahre, größter Anteil an einer Firma, Hebesatz am Sitz, jährliche Kosten der Holding, Gründungskosten, freier Sparer-Pauschbetrag.
-3. **Annahmen:** Kurs und Dividende nennt der Mensch. Schlag keine Werte als wahrscheinlich vor. Rate zu mindestens drei Läufen: seine Annahme, eine schlechtere und einer mit fallenden Kursen. Leg je Lauf eine Datei an.
-4. **Rechnen:** `pnpm steuern aktienvergleich <datei>`
-5. **Erklären:** Vergleich „Am Ende privat auf dem Konto“ auf beiden Seiten. „Bleibt in der Holding“ ist nur wichtig, wenn das Geld dort bleiben und neu angelegt werden soll. Lies Annahmen und Hinweise vor.
-6. Sag nie „mach das“ oder „das lohnt sich“. Sag, was mit welchen Annahmen herauskommt und wovon es abhängt.
+1. **Zuerst klären, woher das Geld kommt.** Eigenes, versteuertes Geld ist `"herkunft": "privat"`. Liegt es schon als Gewinn in der Holding, ist es `"holding"`, und das Programm vergleicht drei Wege. Liegt es noch in einer anderen eigenen GmbH, bricht es ab. Gerade dann lohnt sich eine Steuerberatung, denn die Ausschüttung an eine Holding wird anders besteuert als die an eine Person.
+2. **Worin angelegt?** Deutsche Aktien, ausländische Aktien, Aktienfonds, Mischfonds oder Bitcoin. Je Anlage eine Datei. Ob ein ETF Aktienfonds oder Mischfonds ist, steht in seinen Unterlagen. Steht es dort nicht, bleibt es offen. Bei ausländischen Aktien frag nach dem Land und lass den Menschen die Sätze in der Übersicht des BZSt nachsehen.
+3. **Fragen:** Wie viel Geld, wie viele Jahre, bei Aktien der größte Anteil an einer Firma, Hebesatz am Sitz, jährliche Kosten der Holding, bei Fonds der Teil davon für den Fonds, Gründungskosten, freier Sparer-Pauschbetrag. Gibt es die Holding ohnehin, zählen nur die Kosten, die dazukommen.
+4. **Annahmen:** Kurs, Dividende, bei Fonds den Basiszins und bei Bitcoin den eigenen Steuersatz nennt der Mensch. Zahlt er Solidaritätszuschlag, gehört der in den Steuersatz, z. B. 44,31 statt 42. Schlag keine Werte als wahrscheinlich vor. Rate zu mindestens drei Läufen: seine Annahme, eine schlechtere und einer mit fallenden Kursen. Leg je Lauf eine Datei an.
+5. **Rechnen:** `pnpm steuern aktienvergleich <datei>`
+6. **Erklären:** Vergleich „Am Ende privat auf dem Konto“ auf beiden Seiten. „Bleibt in der Holding“ ist nur wichtig, wenn das Geld dort bleiben und neu angelegt werden soll. Lies Annahmen und Hinweise vor. Bei Bitcoin sag dazu: Das Ergebnis gilt nach heutigem Recht, die Zeile zum Entwurf ist nur geplant.
+7. Sag nie „mach das“ oder „das lohnt sich“. Sag, was mit welchen Annahmen herauskommt und wovon es abhängt.
 
 ## Altersvorsorgedepot
 
