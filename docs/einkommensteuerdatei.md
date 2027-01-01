@@ -7,6 +7,7 @@ Die Datei enthält alles Private: Personen, Kinder, Vorsorge, Spenden, Krankheit
 | Einkünfte | Datei | Zuordnung über |
 | --- | --- | --- |
 | eigener Betrieb | [Buchungsdatei](buchungsdatei.md) | `name` der Firma |
+| Gewerbesteuer, nur mit `ausDatei` | [Gewerbesteuerdatei](gewerbesteuerdatei.md) | `betrieb`, gleich wie der Name der Firma |
 | Lohn | [Datei für die Anlage N](anlage-n-datei.md), je Person eine | `name` der Person |
 | Vermietung | [Vermietungsdatei](vermietungsdatei.md), je Wohnung eine | `objekt` |
 | Kapitalerträge | [Datei für die Anlage KAP](anlage-kap-datei.md) | `name` der Person |
@@ -105,7 +106,13 @@ Fehlen sie noch, schätzt das Programm aus Gewinn und Hebesatz der Gemeinde:
 "gewerbesteuer": { "hebesatz": 410, "hinzurechnungenOderKuerzungen": false }
 ```
 
-`hinzurechnungenOderKuerzungen` ist `true`, wenn der Betrieb zusammen mehr als 200.000 € Zinsen, Mieten und Lizenzen im Jahr hat, ein eigenes Grundstück oder Spenden. Dann braucht es die Bescheide.
+`hinzurechnungenOderKuerzungen` ist `true`, wenn der Betrieb zusammen mehr als 200.000 € Zinsen, Mieten und Lizenzen im Jahr hat, ein eigenes Grundstück oder Spenden. Dann braucht es die Bescheide oder eine Gewerbesteuerdatei.
+
+Genauer als der Hebesatz allein ist die [Gewerbesteuerdatei](gewerbesteuerdatei.md), mit der du auch die Gewerbesteuererklärung vorbereitest. Häng sie mit `--anlage` an. Ihr `betrieb` muss genau so heißen wie die Firma in der Buchungsdatei:
+
+```json
+"gewerbesteuer": { "ausDatei": true }
+```
 
 ## Was das Programm selbst entscheidet
 

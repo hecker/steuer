@@ -31,6 +31,7 @@ const BEFEHLE: readonly Werkzeug[] = [
   { name: "ust-jahr", titel: "Umsatzsteuer-Jahreserklärung", beschreibung: "Rechnet die Jahreserklärung und vergleicht sie mit den Voranmeldungen.", felder: { datei: buchungsdatei } },
   { name: "euer", titel: "Einnahmenüberschussrechnung", beschreibung: "Rechnet die EÜR mit Zeilen, Abschreibungen und Gewinn.", felder: { datei: buchungsdatei } },
   { name: "holding", titel: "Jahresabschluss kleine Holding", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer kleinen Holding.", felder: { datei: datei("Holdingdatei (JSON)") } },
+  { name: "gewerbesteuer", titel: "Gewerbesteuererklärung", beschreibung: "Gewerbesteuer eines Einzelunternehmens mit Freibetrag, Messbetrag, Pflicht und Frist für die Erklärung.", felder: { datei: buchungsdatei, angaben: datei("Gewerbesteuerdatei (JSON)") } },
   { name: "gmbh", titel: "Jahresabschluss GmbH oder UG", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer GmbH oder UG mit laufendem Geschäft.", felder: { datei: buchungsdatei, angaben: datei("Abschlussdatei (JSON)") } },
   {
     name: "offenlegung", titel: "Offenlegung beim Unternehmensregister", beschreibung: "Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten, Schritten und Vorlage für den Beschluss der Gesellschafter. Reicht nichts ein.",
@@ -44,7 +45,7 @@ const BEFEHLE: readonly Werkzeug[] = [
   { name: "bescheid", titel: "Steuerbescheid vergleichen", beschreibung: "Stellt erklärte und festgesetzte Werte gegenüber und rechnet das Ende der Einspruchsfrist. Für Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer und Gewerbesteuer-Messbetrag.", felder: { datei: datei("Bescheiddatei (JSON)") } },
   {
     name: "est", titel: "Einkommensteuer", beschreibung: "Einkommensteuer für Alleinstehende, Paare und Familien, mit Betrieb, Lohn, Vermietung, Kapitalerträgen und Krypto aus eigenen Dateien.",
-    felder: { datei: datei("Einkommensteuerdatei (JSON)"), anlage: { type: "array", description: "Dateien mit den Einkünften (JSON): Buchungsdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP, Pfade ab dem freigegebenen Ordner" } },
+    felder: { datei: datei("Einkommensteuerdatei (JSON)"), anlage: { type: "array", description: "Dateien mit den Einkünften (JSON): Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP, Pfade ab dem freigegebenen Ordner" } },
   },
   { name: "anlage-n", titel: "Anlage N", beschreibung: "Lohn und Werbungskosten von Angestellten, mit Vergleich zum Pauschbetrag.", felder: { datei: datei("Datei für die Anlage N (JSON)") } },
   { name: "anlage-kap", titel: "Anlage KAP", beschreibung: "Zinsen, Dividenden und Aktien mit Verlusten, ausländischer Steuer und 25 % Steuer.", felder: { datei: datei("Datei für die Anlage KAP (JSON)") } },

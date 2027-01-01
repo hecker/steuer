@@ -137,10 +137,14 @@ function personenwerte(p: Personenanlagen, jahr: number): EstPersonenwerte {
   };
 }
 
-function gewerbesteuer({ person }: Personenanlagen, gewinn: Cent, jahr: number, w: Wissen): EstGewerbesteuer | null {
+function gewerbesteuer({ person, gewerbesteuer: erklaerung }: Personenanlagen, gewinn: Cent, jahr: number, w: Wissen): EstGewerbesteuer | null {
   const g = person.gewerbesteuer;
   if (g === null) return null;
   if (g.art === "bescheid") return { name: person.name, messbetragCent: g.messbetrag, zuZahlenCent: g.zuZahlen, geschaetzt: false };
+  if (g.art === "datei") {
+    if (erklaerung === null) throw new SteuernFehler("Interner Fehler: Die Gewerbesteuerdatei wurde nicht gerechnet.");
+    return { name: person.name, messbetragCent: erklaerung.messbetragCent, zuZahlenCent: erklaerung.gewerbesteuerCent, geschaetzt: true };
+  }
   const ertrag = abgerundet(Math.max(gewinn, 0), 100, ladeWissen("gewerbesteuer", jahr).wert("ertragAbrundung"));
   const s = gewerbesteuerVon(ertrag - w.wert("gewerbesteuerFreibetrag"), g.hebesatz, jahr);
   return { name: person.name, messbetragCent: s.messbetrag, zuZahlenCent: s.gewerbesteuer, geschaetzt: true };
@@ -312,7 +316,9 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
     ? `Zu versteuern: ${alsText(e.zuVersteuernCent)}. Lohnersatz ${alsText(e.progression.lohnersatzCent)} ist steuerfrei, erhöht aber den Steuersatz auf ${e.progression.satz} %. Steuer: ${alsText(e.tariflicheSteuerCent)} (§§ 32a und 32b EStG).`
     : `Zu versteuern, auf volle Euro abgerundet: ${alsText(e.zuVersteuernCent)}. Steuer nach dem ${zusammen ? "Splittingtarif" : "Grundtarif"} (§ 32a EStG): ${alsText(e.tariflicheSteuerCent)}.`);
   for (const g of e.gewerbesteuer) {
-    if (g.geschaetzt) weg.push(`${wer(g.name)}Gewerbesteuer geschätzt: Gewinn auf volle 100 € abgerundet, minus Freibetrag ${alsText(w.wert("gewerbesteuerFreibetrag"))}, ergibt Messbetrag ${alsText(g.messbetragCent)} und Gewerbesteuer ${alsText(g.zuZahlenCent)}.`);
+    const datei = anlagen.some((p) => p.person.name === g.name && p.gewerbesteuer !== null);
+    if (datei) weg.push(`${wer(g.name)}Gewerbesteuer aus der Gewerbesteuerdatei gerechnet: Messbetrag ${alsText(g.messbetragCent)}, Gewerbesteuer ${alsText(g.zuZahlenCent)}. Den Weg dorthin zeigt der Befehl „gewerbesteuer“.`);
+    else if (g.geschaetzt) weg.push(`${wer(g.name)}Gewerbesteuer geschätzt: Gewinn auf volle 100 € abgerundet, minus Freibetrag ${alsText(w.wert("gewerbesteuerFreibetrag"))}, ergibt Messbetrag ${alsText(g.messbetragCent)} und Gewerbesteuer ${alsText(g.zuZahlenCent)}.`);
   }
   if (e.gewerbesteuer.length > 0) weg.push(`Angerechnete Gewerbesteuer: ${w.wert("gewerbesteuerFaktor")} × Messbetrag, höchstens die zu zahlende Gewerbesteuer und der Teil der Einkommensteuer, der auf das Gewerbe fällt: ${alsText(e.ermaessigungGewerbesteuerCent)} (§ 35 EStG).`);
   if (e.ermaessigungHaushaltCent > 0) weg.push(`Hilfe im Haushalt und Handwerker: ${w.wert("haushaltAnteil")} % der Arbeitskosten bis zu den Höchstbeträgen, das sind ${alsText(e.ermaessigungHaushaltCent)} weniger Steuer (§ 35a EStG).`);
@@ -335,7 +341,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...anlagen.flatMap((p) => [...(p.betrieb?.hinweise ?? []), ...(p.betrieb?.euer.hinweise ?? [])]),
     ...offen,
     ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“ und „krypto“."] : []),
-    ...(e.gewerbesteuer.some((g) => g.geschaetzt) ? ["Die Gewerbesteuer ist nur geschätzt. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
+    ...(e.gewerbesteuer.some((g) => g.geschaetzt) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
     ...(a.personen.some((p) => p.kirchensteuerpflichtig) ? ["Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis."] : []),
     ...(lohnkirche > auf(a.kirchensteuer.gezahlt) ? [`Vom Lohn wurden ${alsText(lohnkirche)} Kirchensteuer einbehalten. Unter „kirchensteuer“ steht weniger. Einbehaltene Kirchensteuer gehört dort dazu.`] : []),
     ...(e.freiwilligBis ? ["Nur mit Lohn ist die Erklärung oft freiwillig. In deinen Angaben zeigt nichts eine Pflicht, aber nicht alle Gründe stehen dort. Pflicht ist sie z. B. auch bei Steuerklasse IV mit Faktor, einem Freibetrag für den Lohnsteuerabzug oder Kapitalerträgen ohne deutschen Steuerabzug, die hier fehlen (§ 46 Abs. 2, § 32d Abs. 3 EStG). Dann gilt die frühere Frist."] : []),
