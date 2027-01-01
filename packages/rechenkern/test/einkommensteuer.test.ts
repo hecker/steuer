@@ -349,3 +349,90 @@ test("Anlagen: keine darf fehlen, übrig bleiben oder zum falschen Jahr gehören
   bricht(() => rechne(2025, { ...PAAR, personen: [person(), person()] }), /denselben Namen/);
   bricht(() => rechne(2025, { personen: [person({ gewerbesteuer: { messbetrag: "1,00", zuZahlen: "1,00" } })] }), /Ohne Betrieb/);
 });
+
+test("Krankengeld: Die 4 % zählen bis zum Höchstbetrag als weitere Vorsorge", () => {
+  const p = (kranken: string, pflege: string, rest: Felder = {}): Felder => ({
+    krankheitskostenAnspruch: true, krankenversicherung: { ...KRANKEN, art: "arbeitnehmer", beitraege: kranken, krankengeld: true }, pflegeversicherung: { ...PFLEGEVERSICHERUNG, beitraege: pflege }, ...rest,
+  });
+  const werte = (e: Einkommensteuer) => [e.sonstigeVorsorge.basisCent, e.sonstigeVorsorge.weitereCent, e.sonstigeVorsorge.abziehbarCent, e.zuVersteuernCent, e.einkommensteuerCent].map((c) => c / 100);
+  // 1.400 × 4 % = 56. Basis 1.344 + 250 = 1.594, zusammen 1.650. 18.000 - 1.230 - 1.650 - 36 = 15.084
+  // y = 0,2988: (932,30 × 0,2988 + 1.400) × 0,2988 = 501,56
+  assert.deepEqual(werte(angestellt(2025, "18000,00", p("1400,00", "250,00"))), [1594, 56, 1650, 15084, 501]);
+  // Basis 1.632 + 240 = 1.872, dazu 68: 1.940, höchstens 1.900. 18.000 - 1.230 - 1.900 - 36 = 14.834
+  // y = 0,2738: (932,30 × 0,2738 + 1.400) × 0,2738 = 453,21
+  assert.deepEqual(werte(angestellt(2025, "18000,00", p("1700,00", "240,00"))), [1872, 68, 1900, 14834, 453]);
+  // Basis 1.920 + 300 = 2.220 liegt schon darüber, die 80 zählen nicht. 14.514, y = 0,2418: 393,03
+  assert.deepEqual(werte(angestellt(2025, "18000,00", p("2000,00", "300,00"))), [2220, 80, 2220, 14514, 393]);
+});
+
+test("Zeigen die Eingaben eine Pflicht, gilt nur die frühere Frist", () => {
+  const frist = (e: Einkommensteuer) => [e.abgabefrist, e.freiwilligBis];
+  const pflicht = (e: Einkommensteuer, grund: RegExp, abgabe = "2026-07-31") => {
+    assert.deepEqual(frist(e), [abgabe, null]);
+    assert.match(e.hinweise[0] ?? "", grund);
+  };
+  // Grenze 410 €, auch aus Einkommensteuerdatei und Lohnsteuerbescheinigung zusammen
+  assert.deepEqual(frist(angestellt(2025, "40000,00", { lohnersatz: "410,00" })), ["2026-07-31", "2029-12-31"]);
+  pflicht(angestellt(2025, "40000,00", { lohnersatz: "410,01" }), /Pflicht.*Lohnersatz über 410,00 €/);
+  const einer = (p: Felder, rest: Felder, brutto = "40000,00") => rechne(2025, { personen: [person({ anlagen: MIT_LOHN, ...p })] }, lohn(2025, brutto, rest));
+  pflicht(einer({ lohnersatz: "300,00" }, { lohnersatz: "200,00" }), /Lohnersatz/);
+  pflicht(einer({}, { steuerklasse: 6 }), /Steuerklasse 6/);
+  // Erstattung über 410 € nur bei Lohn über 12.096 + 1.230 + 36 = 13.362 €
+  const erstattet = { krankenversicherung: { ...KRANKEN, beitraege: "2000,00", erstattet: "410,01" } };
+  pflicht(einer(erstattet, {}, "13362,01"), /erstattete Beiträge/);
+  assert.equal(einer(erstattet, {}, "13362,00").freiwilligBis, "2029-12-31");
+
+  const paar = (a: number, b: number) => rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: MIT_LOHN }), person({ name: "Bo", anlagen: MIT_LOHN })] }, lohn(2025, "40000,00", { steuerklasse: a }), lohn(2025, "20000,00", { steuerklasse: b }, "Bo"));
+  pflicht(paar(3, 5), /Steuerklasse 5/);
+  assert.equal(paar(4, 4).freiwilligBis, "2029-12-31");
+  // Nur eine Person mit Lohn: Steuerklasse 5 allein macht keine Pflicht
+  const allein = rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: MIT_LOHN }), person({ name: "Bo" })] }, lohn(2025, "40000,00", { steuerklasse: 5 }));
+  assert.equal(allein.freiwilligBis, "2029-12-31");
+
+  const kim = { personen: [person({ name: "Kim Beispiel (erfunden)", anlagen: { ...MIT_LOHN, kapital: true } })] };
+  const kap = JSON.parse(lies("anlage-kap-2026.json"));
+  const kimLohn = lohn(2026, "40000,00", {}, "Kim Beispiel (erfunden)");
+  pflicht(rechne(2026, kim, kimLohn, JSON.stringify(kap)), /ohne deutschen Steuerabzug/, "2027-08-02");
+  assert.equal(rechne(2026, kim, kimLohn, JSON.stringify({ ...kap, kursquelle: undefined, auslandsdepots: [] })).freiwilligBis, "2030-12-31");
+});
+
+test("Kirchensteuer und Kapitalerträge derselben Person brechen ab", () => {
+  const name = "Kim Beispiel (erfunden)";
+  const kap = (veranlagung = "einzeln") => JSON.stringify({ ...JSON.parse(lies("anlage-kap-2026.json")), veranlagung });
+  const kim = (rest: Felder = {}) => person({ name, anlagen: { ...MIT_LOHN, kapital: true }, ...rest });
+  const verdient = (kirchensteuer: string) => lohn(2026, "40000,00", { kirchensteuer }, name);
+  bricht(() => rechne(2026, { personen: [kim({ kirchensteuerpflichtig: true })] }, verdient("0,00"), kap()), /„kirchensteuerpflichtig“ ist true.*anderer Steuersatz/);
+  bricht(() => rechne(2026, { personen: [kim()] }, verdient("0,01"), kap()), /Vom Lohn wurde Kirchensteuer einbehalten.*anderer Steuersatz/);
+  // Ist nur der Partner ohne Kapitalerträge in der Kirche, bleibt der Satz gleich.
+  assert.ok(rechne(2026, { veranlagung: "zusammen", personen: [kim(), person({ name: "Bo", kirchensteuerpflichtig: true })] }, verdient("0,00"), kap("zusammen")).kapital);
+});
+
+test("Widersprüche zwischen den Dateien einer Person brechen ab", () => {
+  const mitTagen = JSON.stringify({ ...JSON.parse(lohn(2025, "40000,00")), homeoffice: { tageOhneBetrieb: 200, tageOhneAnderenArbeitsplatz: 0 } });
+  const eigener = (tage: number) => datei(2025, { ...FREI, name: "Test (erfunden)" }, [einnahme("steuerfrei-ohne-vorsteuer", "2025-05-05", { netto: "9000,00" }), ...(tage > 0 ? [{ id: "H1", art: "homeoffice", text: "Homeoffice", tage }] : [])]);
+  const beide = { personen: [person({ anlagen: { ...mitBetrieb, lohn: true } })] };
+  bricht(() => rechne(2025, beide, mitTagen, eigener(200)), /Homeoffice.*alle Tätigkeiten zusammen/);
+  assert.ok(rechne(2025, beide, mitTagen, eigener(0)));
+  assert.ok(rechne(2025, beide, lohn(2025, "40000,00"), eigener(200)));
+  // Bei zwei Personen hat jede ihren eigenen Höchstbetrag.
+  assert.ok(rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: MIT_LOHN }), person({ name: "Bo", anlagen: mitBetrieb })] }, mitTagen, eigener(200)));
+
+  const grad = (g: number, merkzeichen = "nein") => angestellt(2025, "40000,00", { behinderung: { grad: g, merkzeichen, hilflosOderBlind: false } });
+  for (const [g, m] of [[70, "nein"], [80, "nein"], [50, "G"], [60, "aG"]] as const) bricht(() => grad(g, m), /Grad der Behinderung von \d+.*tatsächlichen Kosten/);
+  assert.ok(grad(60));
+  assert.ok(grad(40, "G"));
+});
+
+test("§ 35a: Hinweis auf den gemeinsamen Haushalt nur bei Alleinstehenden", () => {
+  const haushalt = { minijob: "0,00", dienste: "100,00", handwerker: "0,00" };
+  const text = /anderen alleinstehenden Person/;
+  assert.match(angestellt(2025, "40000,00", {}, { haushalt }).hinweise.join(), text);
+  assert.doesNotMatch(angestellt(2025, "40000,00").hinweise.join(), text);
+  assert.doesNotMatch(rechne(2025, { ...PAAR, haushalt }, betrieb(2025, "40000,00")).hinweise.join(), text);
+});
+
+test("2027 bricht ab: Der Tarif steht nicht fest", () => {
+  bricht(() => leseEinkommensteuer(angaben(2027)), /2027 wird nicht unterstützt/);
+  bricht(() => tariflicheEinkommensteuer(3_000_000, 2027), /2027 wird nicht unterstützt/);
+  bricht(() => solidaritaetszuschlag(3_000_000, 2027), /2027 wird nicht unterstützt/);
+});

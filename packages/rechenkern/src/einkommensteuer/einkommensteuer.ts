@@ -89,7 +89,9 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent">
   abschluss: { einkommensteuerCent: Cent; solidaritaetszuschlagCent: Cent; summeCent: Cent };
   /** Ohne Steuerberatung, wenn eine Erklärung Pflicht ist */
   abgabefrist: Tag;
-  /** Nur Lohn: Die Erklärung kann freiwillig sein. Dann ist bis zu diesem Tag Zeit (§ 169 AO). */
+  /** Warum nach den Eingaben eine Erklärung Pflicht ist, obwohl es nur Lohn gibt. Nicht alle Gründe sind erkennbar. */
+  pflichtgruende: string[];
+  /** Nur Lohn und kein Grund für eine Pflicht erkennbar: Dann kann bis zu diesem Tag Zeit sein (§ 169 AO). */
   freiwilligBis: Tag | null;
   eintragungen: EstEintragung[];
   rechenweg: string[];
@@ -103,6 +105,24 @@ function lohnersatz({ person, lohn }: Personenanlagen, jahr: number): Cent {
   const pausch = ladeWissen("anlage-n", jahr).wert("pauschbetrag");
   const frei = lohn === null ? pausch : lohn.abzug === "pauschbetrag" ? pausch - lohn.pauschbetragCent : 0;
   return Math.max(0, ab(gesamt - frei));
+}
+
+/** Gründe für eine Pflicht trotz Lohnsteuerabzug, soweit die Eingaben sie zeigen (§ 46 Abs. 2, § 32d Abs. 3 EStG) */
+function pflichtgruende(a: Einkommensteuerangaben, anlagen: readonly Personenanlagen[], w: Wissen): string[] {
+  const grenze = w.wert("pflichtGrenze");
+  const loehne = anlagen.flatMap((p) => p.lohn ?? []);
+  // Vor Abzug des Pauschbetrags: Im Zweifel gilt die frühere Frist.
+  const ersatz = summe(anlagen.map((p) => p.person.lohnersatz + (p.lohn?.lohnersatzCent ?? 0)));
+  const erstattet = summe(a.personen.map((p) => p.krankenversicherung.erstattet + p.pflegeversicherung.erstattet));
+  const lohnGrenze = (w.wert("grundfreibetrag") + w.wert("sonderausgabenPauschbetrag")) * a.personen.length + ladeWissen("anlage-n", a.jahr).wert("pauschbetrag");
+  const klasse = (k: number): boolean => loehne.some((l) => l.steuerklassen.includes(k));
+  return [
+    ...(ersatz > grenze ? [`Lohnersatz über ${alsText(grenze)} (§ 46 Abs. 2 Nr. 1 EStG)`] : []),
+    ...(klasse(6) ? ["Lohn mit Steuerklasse 6, also in der Regel von mehreren Arbeitgebern gleichzeitig (§ 46 Abs. 2 Nr. 2 EStG)"] : []),
+    ...(erstattet > grenze && summe(loehne.map((l) => l.bruttoarbeitslohnCent)) > lohnGrenze ? [`erstattete Beiträge zur Kranken- und Pflegeversicherung über ${alsText(grenze)} (§ 46 Abs. 2 Nr. 3 EStG)`] : []),
+    ...(loehne.length > 1 && klasse(5) ? ["beide mit Lohn, einer davon mit Steuerklasse 5 (§ 46 Abs. 2 Nr. 3a EStG)"] : []),
+    ...(anlagen.some(({ kapital: k }) => k && (k.auslandsertraegeCent > 0 || k.verkaeufe.some((v) => v.gewinnCent > 0))) ? ["Kapitalerträge ohne deutschen Steuerabzug, z. B. aus einem ausländischen Depot (§ 32d Abs. 3 EStG)"] : []),
+  ];
 }
 
 function personenwerte(p: Personenanlagen, jahr: number): EstPersonenwerte {
@@ -245,6 +265,7 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   const soliRest = soli - angerechnet.soliLohnCent - angerechnet.soliKapitalCent - angerechnet.soliVorauszahlungenCent;
 
   const nurLohn = personen.every((p) => p.betrieb === null && p.vermietungCent === null && p.kryptoCent === null) && personen.some((p) => p.lohnCent !== null);
+  const pflicht = nurLohn ? pflichtgruende(a, anlagen, w) : [];
   const betriebe = personen.map((p, i) => (p.betrieb ? { freiberuf: p.betrieb.freiberuf, gewinnCent: p.betrieb.einkuenfteCent, steuer: steuerJe[i] ?? null } : null));
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0) };
   const { solidaritaetszuschlagCent: _, ...werte } = lauf;
@@ -254,7 +275,8 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
     gewerbesteuer: steuern, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest },
     abgabefrist: fristSteuererklaerungen(jahr),
-    freiwilligBis: nurLohn ? `${jahr + w.wert("antragsfrist")}-12-31` as Tag : null,
+    pflichtgruende: pflicht,
+    freiwilligBis: nurLohn && pflicht.length === 0 ? `${jahr + w.wert("antragsfrist")}-12-31` as Tag : null,
     eintragungen: eintragungen(a, betriebe, imTarif && kap ? kap.person : null, w),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
   };
@@ -274,7 +296,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
   }
   if (e.alleinerziehendCent > 0) weg.push(`Entlastungsbetrag für Alleinerziehende: ${alsText(e.alleinerziehendCent)} (§ 24b EStG).`);
   if (alter.beitraegeCent > 0) weg.push(`Altersvorsorge: gezahlt ${alsText(alter.beitraegeCent)}, Höchstbetrag ${alsText(alter.hoechstensCent)}${alter.arbeitgeberCent > 0 ? `, abzüglich des steuerfreien Anteils der Arbeitgeber ${alsText(alter.arbeitgeberCent)}` : ""}: abziehbar ${alsText(alter.abziehbarCent)} (§ 10 Abs. 3 EStG).`);
-  if (v.gekuerztCent > 0) weg.push(`Krankenversicherung mit Krankengeld: ${w.wert("krankengeldKuerzung")} % sind kein Basisschutz, das sind ${alsText(v.gekuerztCent)} (§ 10 Abs. 1 Nr. 3 EStG).`);
+  if (v.gekuerztCent > 0) weg.push(`Krankenversicherung mit Krankengeld: ${w.wert("krankengeldKuerzung")} % sind kein Basisschutz, das sind ${alsText(v.gekuerztCent)}. Sie zählen zu den weiteren Versicherungen (§ 10 Abs. 1 Nr. 3 und 3a EStG).`);
   weg.push(s.basisCent >= s.hoechstensCent
     ? `Kranken- und Pflegeversicherung: Der Basisschutz ${alsText(s.basisCent)} ist voll abziehbar. Er erreicht den Höchstbetrag ${alsText(s.hoechstensCent)}, weitere Versicherungen (${alsText(s.weitereCent)}) bringen nichts mehr (§ 10 Abs. 4 EStG).`
     : `Kranken- und Pflegeversicherung ${alsText(s.basisCent)} und weitere Versicherungen ${alsText(s.weitereCent)}, zusammen höchstens ${alsText(s.hoechstensCent)}: abziehbar ${alsText(s.abziehbarCent)} (§ 10 Abs. 4 EStG).`);
@@ -307,16 +329,18 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
   const lohnkirche = summe(anlagen.map((p) => p.lohn?.kirchensteuerCent ?? 0));
   const halb = a.kinder.some((k) => k.freibetraege === "halb");
   return [
+    ...(e.pflichtgruende.length > 0 ? [`Die Erklärung ist Pflicht, die Frist gilt: ${e.pflichtgruende.join(", ")}. Die vier Jahre für eine freiwillige Erklärung gelten nicht.`] : []),
     ...anlagen.flatMap((p) => [...(p.betrieb?.hinweise ?? []), ...(p.betrieb?.euer.hinweise ?? [])]),
     ...offen,
     ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“ und „krypto“."] : []),
     ...(e.gewerbesteuer.some((g) => g.geschaetzt) ? ["Die Gewerbesteuer ist nur geschätzt. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
     ...(a.personen.some((p) => p.kirchensteuerpflichtig) ? ["Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis."] : []),
     ...(lohnkirche > auf(a.kirchensteuer.gezahlt) ? [`Vom Lohn wurden ${alsText(lohnkirche)} Kirchensteuer einbehalten. Unter „kirchensteuer“ steht weniger. Einbehaltene Kirchensteuer gehört dort dazu.`] : []),
-    ...(e.freiwilligBis ? ["Nur mit Lohn ist die Erklärung oft freiwillig. Pflicht ist sie z. B. bei Lohnersatz über 410 €, den Steuerklassen III und V oder IV mit Faktor, oder Lohn von zwei Arbeitgebern gleichzeitig (§ 46 EStG)."] : []),
+    ...(e.freiwilligBis ? ["Nur mit Lohn ist die Erklärung oft freiwillig. In deinen Angaben zeigt nichts eine Pflicht, aber nicht alle Gründe stehen dort. Pflicht ist sie z. B. auch bei Steuerklasse IV mit Faktor, einem Freibetrag für den Lohnsteuerabzug oder Kapitalerträgen ohne deutschen Steuerabzug, die hier fehlen (§ 46 Abs. 2, § 32d Abs. 3 EStG). Dann gilt die frühere Frist."] : []),
     ...(e.kapital?.besteuerung === "tarif" ? ["Der normale Tarif für Kapitalerträge gilt nur auf Antrag. Setz dafür die Auswahl in der Anlage KAP und gib dort alle Kapitalerträge an, auch die mit Steuerabzug."] : []),
     ...(halb ? ["Bei „halb“ zählen die Höchst- und Pauschbeträge für das Kind je Elternteil zur Hälfte. Habt ihr etwas anderes vereinbart, gehört das in die Anlage K oder zur Steuerberatung."] : []),
     ...(a.haushalt.dienste > 0 && a.kinder.some((k) => k.betreuungskosten > 0) ? ["Kinderbetreuung zählt nur als Sonderausgabe, nicht noch einmal als Hilfe im Haushalt (§ 35a Abs. 5 EStG)."] : []),
+    ...(a.veranlagung === "einzeln" && a.haushalt.minijob + a.haushalt.dienste + a.haushalt.handwerker > 0 ? ["Wohnst du mit einer anderen alleinstehenden Person in einem Haushalt, gelten die Höchstbeträge für Hilfe im Haushalt und Handwerker für euch beide zusammen nur einmal (§ 35a Abs. 5 Satz 4 EStG). Das Programm rechnet mit den vollen Höchstbeträgen. Zieht die andere Person auch etwas ab, kann das zu viel sein."] : []),
     "Nichts doppelt angeben: Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch einmal in die Einkommensteuerdatei.",
     "Kleine Rundungen sind möglich: Das Finanzamt kann bei einzelnen Beträgen um einen Euro anders runden.",
   ];

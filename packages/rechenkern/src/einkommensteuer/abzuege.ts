@@ -26,13 +26,15 @@ export function vorsorge(a: Einkommensteuerangaben, w: Wissen): EstVorsorge {
   });
   const kinder = a.kinder.map((k) => auf(k.krankenversicherung.kranken) + auf(k.krankenversicherung.pflege));
   const basisCent = summe([...basis, ...kinder]);
-  const weitereCent = summe(a.personen.flatMap((p) => [auf(p.krankenversicherung.wahlleistungen), ...Object.values(p.weitereVorsorge).map(auf)]));
+  const gekuerztCent = summe(gekuerzt);
+  // Der Anteil für das Krankengeld bleibt eine weitere Vorsorge (§ 10 Abs. 1 Nr. 3a EStG, BMF-Schreiben zu Vorsorgeaufwendungen, Rz. 121).
+  const weitereCent = gekuerztCent + summe(a.personen.flatMap((p) => [auf(p.krankenversicherung.wahlleistungen), ...Object.values(p.weitereVorsorge).map(auf)]));
   const hoechstensCent = summe(a.personen.map((p) => w.wert(p.krankheitskostenAnspruch ? "vorsorgeHoechstensMitAnspruch" : "vorsorgeHoechstens")));
   return {
     altersvorsorge: { beitraegeCent, hoechstensCent: alterHoechstens, arbeitgeberCent, abziehbarCent: Math.max(0, Math.min(beitraegeCent, alterHoechstens) - arbeitgeberCent) },
     // Der Basisschutz zählt immer voll, der Rest nur bis zum Höchstbetrag (§ 10 Abs. 4 EStG).
     sonstigeVorsorge: { basisCent, weitereCent, hoechstensCent, abziehbarCent: Math.max(basisCent, Math.min(basisCent + weitereCent, hoechstensCent)) },
-    gekuerztCent: summe(gekuerzt),
+    gekuerztCent,
   };
 }
 
