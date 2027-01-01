@@ -46,11 +46,14 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Verkaufsdatei](https://github.com/hecker/steuern/blob/main/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
 - [Beteiligungsdatei](https://github.com/hecker/steuern/blob/main/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG
 - [Vorjahrdatei](https://github.com/hecker/steuern/blob/main/docs/vorjahrdatei.md): Format der Eingabedatei für die Übernahme des Abschlusses und den Vergleich der Steuererklärung des Vorjahres
+- [Prüfungsdatei](https://github.com/hecker/steuern/blob/main/docs/pruefungsdatei.md): Format der Eingabedatei für Nachfragen des Finanzamts, Außenprüfung, Berichtigung, Aufbewahrung und Verfahrensdokumentation
+- [Steuerordner](https://github.com/hecker/steuern/blob/main/docs/steuerordner.md): Belege prüfen, abgegebene Stände festhalten, Buchungen für eine Außenprüfung exportieren
 - [Offenlegungsdatei](https://github.com/hecker/steuern/blob/main/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](https://github.com/hecker/steuern/blob/main/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
 - [Ausschüttungsdatei](https://github.com/hecker/steuern/blob/main/docs/ausschuettungsdatei.md): Format der Eingabedatei für eine Gewinnausschüttung
 - [Erbfalldatei](https://github.com/hecker/steuern/blob/main/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
 - [Aktendatei](https://github.com/hecker/steuern/blob/main/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen
+- [Belegablage](https://github.com/hecker/steuern/blob/main/docs/belegablage.md): Belege nummerieren, mit Buchungen und Kontoumsätzen verbinden, Lücken finden
 
 ## Umsatzsteuer 2027
 

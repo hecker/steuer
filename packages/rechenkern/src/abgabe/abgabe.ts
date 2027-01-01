@@ -17,6 +17,7 @@ import { ANTEILSTAUSCH_FORMAT } from "../anteilstausch/format.ts";
 import { berechneAuskunft } from "../auskunft/auskunft.ts";
 import { AUSKUNFT_FORMAT } from "../auskunft/format.ts";
 import { AUSSCHUETTUNG_FORMAT } from "../ausschuettung/format.ts";
+import { BELEGLISTE_FORMAT } from "../belege/ablage.ts";
 import { BESCHEID_FORMAT } from "../bescheid/format.ts";
 import { WECHSEL_FORMAT } from "../beteiligungswechsel/format.ts";
 import { type Firma, FORMAT } from "../buchungen/format.ts";
@@ -46,6 +47,7 @@ import { LOHNSTEUER_FORMAT } from "../lohn/anmeldung-format.ts";
 import { LOHN_FORMAT } from "../lohn/format.ts";
 import { OFFENLEGUNG_FORMAT } from "../offenlegung/format.ts";
 import { bereiteOffenlegungVor } from "../offenlegung/offenlegung.ts";
+import { PRUEFUNG_FORMAT } from "../pruefung/format.ts";
 import { SCHENKUNG_FORMAT } from "../schenkung/format.ts";
 import { berechneSchenkung } from "../schenkung/schenkung.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
@@ -88,6 +90,9 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [LIQUIDATION_FORMAT]: "Zur Liquidation rechnet das Programm nur Zahlen, auch aus geplanten Vorgängen. Erklärungen und Abschlüsse dafür kann es nicht vor der Abgabe prüfen.",
   [AKTE_FORMAT]: "Die Akte sammelt nur Fristen. Dafür gibt es nichts abzugeben.",
   [VORJAHR_FORMAT]: "Die Vorjahrdatei dient nur zum Übernehmen und Vergleichen. Dafür gibt es nichts abzugeben.",
+  [PRUEFUNG_FORMAT]: "Die Prüfungsdatei ergibt Fristen und Vorlagen. Dafür prüft dieser Befehl nichts.",
+  [BELEGLISTE_FORMAT]: "Die Belegliste gehört zur Ablage der Belege. Dafür gibt es nichts abzugeben.",
+  "steuern-stand/1": "Ein festgehaltener Stand zeigt, was schon abgegeben ist. Prüf die Datei selbst, z. B. die Buchungsdatei.",
   [ERBFALL_FORMAT]: "Die Erbfalldatei ergibt nur eine Liste mit Fristen. Dafür gibt es nichts abzugeben.",
   [LOHN_FORMAT]: "Die Lohndatei bereitet eine Anstellung nur vor. Dafür gibt es nichts abzugeben.",
   [DARLEHENSFORMAT]: "Die Darlehensdatei rechnet nur Plan und Zinsen. Dafür gibt es nichts abzugeben.",

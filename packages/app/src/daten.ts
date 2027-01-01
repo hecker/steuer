@@ -4,21 +4,14 @@ import {
   ANTEILSTAUSCH_FORMAT, FORMAT as BUCHUNGEN, FRAGENDATEI, HOLDING_FORMAT, fragenBetreffen, leseFragen, trenneSchaetzungen,
   berechneAnteilstausch, berechneEuer, berechneHolding, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
 } from "@steuern/rechenkern";
-import { endungVon } from "./beleg.ts";
-import { type Inhalt, Lesefehler, dateistand, durchsuche, liesText } from "@steuern/umgebung";
+import { type Belegfund, type Inhalt, Lesefehler, belegsuche, dateistand, durchsuche, genannteBelege, istBelegdatei, liesText } from "@steuern/umgebung";
+
+export type { Belegfund };
 
 export interface Frage {
   text: string;
   /** Datei, in der sie steht */
   quelle: string;
-}
-
-export type Belegstand = "gefunden" | "nicht-gefunden" | "nur-text" | "fehlt" | "unbekannt";
-
-export interface Belegfund {
-  stand: Belegstand;
-  /** Gefundene Dateien im Ordner. Mehrere, wenn die Buchung mehrere nennt oder der Name mehrfach vorkommt. */
-  pfade: readonly string[];
 }
 
 interface Basis {
@@ -125,14 +118,6 @@ function zeilenZu(text: string, meldungen: readonly string[]): (number | null)[]
   return ids.map((id) => (id === undefined ? null : (zeilen.get(id) ?? null)));
 }
 
-const genannteBelege = (text: string): string[] => [...text.matchAll(/"beleg"\s*:\s*("(?:[^"\\\n]|\\.)*")/g)].flatMap(([, wert = '""']) => {
-  try {
-    return [JSON.parse(wert) as string];
-  } catch {
-    return [];
-  }
-});
-
 function lade(wurzel: string, pfad: string, heute: Tag): Geladen | "akte" | null {
   let geaendert: Date | null = null;
   let text = "";
@@ -146,7 +131,7 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | "akte" | null
     if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
     if (format?.startsWith("steuern-akte/")) return "akte";
     // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
-    if (format !== null && /^steuern-(abschluss|vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr)\//.test(format)) return null;
+    if (format !== null && /^steuern-(abschluss|vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege)\//.test(format)) return null;
     const { text: inhalt, schaetzungen } = trenneSchaetzungen(gelesen.text);
     if (format?.startsWith("steuern-anteilstausch/")) {
       const ergebnis = berechneAnteilstausch(inhalt, heute);
@@ -222,46 +207,6 @@ function versuche<T>(rechne: () => T): { wert: T | null; fehler: readonly string
   }
 }
 
-/** Belege haben Namen wie diese. Kontoauszüge und Tabellen gehören nicht zu einer einzelnen Buchung. */
-const BELEGARTIG = new Set(["pdf", "png", "jpg", "jpeg", "gif", "webp", "heic", "heif", "tif", "tiff", "txt", "xml", "html", "htm", "eml", "msg", "doc", "docx"]);
-const KEIN_BELEG = /konto-?ausz|kontoumsa|umsätze|elster|(ü|ue)bertragungsprotokoll/i;
-
-/** macOS speichert Umlaute anders als andere Systeme, und oft zählt Groß und Klein nicht. Deshalb eine gemeinsame Schreibweise. */
-const einheitlich = (name: string): string => name.normalize("NFC").replaceAll("\\", "/").toLowerCase();
-
-/** Vergleicht nur Namen. Der Beleg selbst wird nicht geöffnet. */
-function belegsuche(wurzel: string, inhalt: Inhalt): (beleg: string | null, nahe: string) => Belegfund {
-  const stamm = `${einheitlich(wurzel)}/`;
-  // „a/b/c.pdf“ ist auch als „b/c.pdf“ und „c.pdf“ zu finden.
-  const bekannt = new Map<string, string[]>();
-  for (const pfad of inhalt.dateien) {
-    for (let rest = einheitlich(pfad); ; rest = rest.slice(rest.indexOf("/") + 1)) {
-      const liste = bekannt.get(rest);
-      if (liste) liste.push(pfad);
-      else bekannt.set(rest, [pfad]);
-      if (!rest.includes("/")) break;
-    }
-  }
-  const finde = (name: string, nahe: string): string[] => {
-    const voll = einheitlich(name.trim());
-    const alle = bekannt.get(voll.startsWith(stamm) ? voll.slice(stamm.length) : voll.replace(/^\.\//, "")) ?? [];
-    const naheliegend = alle.filter((p) => p.startsWith(nahe));
-    return naheliegend.length > 0 ? naheliegend : alle;
-  };
-  // Eine Endung enthält einen Buchstaben, „24.08.2026“ ist keine.
-  const dateiname = (name: string): boolean => /\.(?=\d*[a-z])[a-z0-9]{2,5}$/i.test(name.trim());
-  return (beleg, nahe) => {
-    if (beleg === null) return { stand: "fehlt", pfade: [] };
-    const ganz = finde(beleg, nahe);
-    if (ganz.length > 0) return { stand: "gefunden", pfade: ganz };
-    const teile = beleg.split(/[,;]/).map((t) => finde(t, nahe));
-    const pfade = [...new Set(teile.flat())];
-    if (teile.length > 1 && teile.every((t) => t.length > 0)) return { stand: "gefunden", pfade };
-    if (!dateiname(beleg)) return { stand: "nur-text", pfade };
-    return { stand: inhalt.vollstaendig && inhalt.gesperrt.length === 0 ? "nicht-gefunden" : "unbekannt", pfade };
-  };
-}
-
 export function ladeBestand(wurzel: string, heute: Tag): Bestand {
   const inhalt = durchsuche(wurzel);
   const suche = belegsuche(wurzel, inhalt);
@@ -292,7 +237,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
   const ungebucht: string[] = [];
   for (const pfad of inhalt.dateien) {
     const name = nameVon(pfad);
-    if (benutzt.has(pfad) || !BELEGARTIG.has(endungVon(name)) || KEIN_BELEG.test(name.normalize("NFC"))) continue;
+    if (benutzt.has(pfad) || !istBelegdatei(name)) continue;
     // Zuständig ist die nächste Datei auf dem Weg nach oben.
     for (let ordner = ordnerVon(pfad); ; ordner = ordnerVon(ordner.slice(0, -1))) {
       const hier = nachOrdner.get(ordner);
