@@ -42,7 +42,7 @@ Kleinunternehmer nutzen dieselbe Anlage EÜR. Eine formlose Liste reicht nicht.
 3. **Größere Anschaffungen trennen.** Dinge, die du länger als ein Jahr nutzt, werden abgeschrieben. Dafür gibt es Regeln, siehe unten.
 4. **Pauschalen ergänzen.** Zum Beispiel Homeoffice-Tage und Fahrten mit dem privaten Auto.
 5. **In ELSTER eintragen.** Das Formular heißt „Einnahmenüberschussrechnung (Anlage EÜR)“. Hast du Geräte gekauft, füllst du auch die Anlage AVEÜR aus.
-6. **Gewinn übernehmen.** Er gehört in deine Einkommensteuererklärung, bei Freiberuflern in die Anlage S, beim Gewerbe in die Anlage G.
+6. **Gewinn übernehmen.** Er gehört in deine [Einkommensteuererklärung](/ratgeber/steuererklaerung-selbststaendige), bei Freiberuflern in die Anlage S, beim Gewerbe in die Anlage G.
 
 Für 2026 war das Formular am 31. Dezember 2026 in ELSTER noch nicht freigeschaltet. Abgeben musst du ohne Steuerberatung bis zum 2. August 2027.
 
