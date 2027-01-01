@@ -47,6 +47,7 @@ import { berechneAnlageV } from "../vermietung/anlagev.ts";
 import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
 import { ABGABE_NICHT_UNTERSTUETZT, type Abgabeeingabe, type Abgabepruefung, type Abgabepunkt, type Geschaetzt, type Punktart } from "./format.ts";
+import { VERSPAETUNG_FORMAT } from "../verspaetung/format.ts";
 import { frageAb, fragenBetreffen, leseFragen } from "./fragen.ts";
 import { pruefeKontoFuerAbgabe } from "./konto.ts";
 import { schaetzungText, trenneSchaetzungen, unmarkierteSchaetzungen } from "./schaetzung.ts";
@@ -69,6 +70,7 @@ const NICHTS_ABZUGEBEN: Readonly<Record<string, string>> = {
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen.",
   [ALTERSVORSORGE_FORMAT]: "Der Vergleich zum Altersvorsorgedepot ist eine Rechnung mit Annahmen.",
   [BESCHEID_FORMAT]: "Der Steuerbescheid kommt vom Finanzamt.",
+  [VERSPAETUNG_FORMAT]: "Die Datei für verpasste Fristen rechnet nur aus, was die Verspätung kostet.",
 };
 const NUR_ANLAGE: Readonly<Record<string, string>> = {
   [GMBH_FORMAT]: "Die Abschlussdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Abschlussdatei hinter --anlage.",

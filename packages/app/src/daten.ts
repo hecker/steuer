@@ -143,7 +143,7 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
     const { format, jahr } = kopfVon(gelesen.text);
     if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
     // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
-    if (format !== null && /^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|gewerbesteuer|auskunft|offenlegung)\//.test(format)) return null;
+    if (format !== null && /^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|gewerbesteuer|auskunft|offenlegung|verspaetet)\//.test(format)) return null;
     const { text: inhalt, schaetzungen } = trenneSchaetzungen(gelesen.text);
     if (format?.startsWith("steuern-anteilstausch/")) {
       const ergebnis = berechneAnteilstausch(inhalt, heute);

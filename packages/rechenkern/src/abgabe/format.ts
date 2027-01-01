@@ -75,5 +75,5 @@ export const ABGABE_NICHT_UNTERSTUETZT: readonly string[] = [
   "Kontoauszug zu einer Holdingdatei, zu mehreren Firmen auf einmal und zu privaten Dateien, z. B. Vermietung oder Lohn",
   "Zahlen, die du von Hand in „Mein ELSTER“ einträgst. Gesperrt werden nur die Dateien dieses Programms",
   "Berichtigung einer schon abgegebenen Erklärung und Anträge auf mehr Zeit",
-  "Aktienvergleich, Altersvorsorgedepot und Steuerbescheid. Dort gibt es nichts abzugeben",
+  "Aktienvergleich, Altersvorsorgedepot, Steuerbescheid und verpasste Fristen. Dort gibt es nichts abzugeben",
 ];

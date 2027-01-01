@@ -30,6 +30,7 @@ import { JAHR_NICHT_UNTERSTUETZT } from "./umsatzsteuer/jahreserklaerung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
 import { VERMIETUNG_NICHT_UNTERSTUETZT } from "./vermietung/anlagev.ts";
 import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
+import { VERSPAETUNG_AUSSCHLUESSE, VERSPAETUNG_NICHT_UNTERSTUETZT } from "./verspaetung/format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 
 export interface Umfang {
@@ -203,6 +204,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(SCHENKUNG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen",
+    fuerWen: "Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr",
+    jahre: unterstuetzteJahre("verspaetung"),
+    nichtUnterstuetzt: VERSPAETUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(VERSPAETUNG_AUSSCHLUESSE),
   },
   {
     titel: "Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag",

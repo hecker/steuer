@@ -106,7 +106,7 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 - Das Finanzamt kann die Frist verlängern ([§ 109 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__109.html)).
 - Der Erlass kennt vorläufige Angaben, wenn der Sachverhalt noch nicht abschließend bekannt ist und du keine Frist versäumen willst. Die Berichtigung kann dann später nachfolgen ([AEAO zu § 153](https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-153/inhalt.html)).
 - Merkst du später, dass etwas falsch war und dadurch zu wenig Steuer herauskommen kann, musst du das unverzüglich anzeigen und richtigstellen ([§ 153 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__153.html)).
-- Gibst du nichts ab, kann das Finanzamt selbst schätzen ([§ 162 AO](https://www.gesetze-im-internet.de/ao_1977/__162.html)).
+- Gibst du nichts ab, kann das Finanzamt selbst schätzen ([§ 162 AO](https://www.gesetze-im-internet.de/ao_1977/__162.html)). Was eine verpasste Frist kostet, rechnet `pnpm steuern verspaetet` ([Format](verspaetungsdatei.md)).
 - Vorsteuer aus einer Rechnung gibt es erst, wenn du die Rechnung hast ([§ 15 Abs. 1 Satz 1 Nr. 1 Satz 2 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15.html)).
 
 **Offen, dazu haben wir nichts Amtliches gefunden:** ob und wo du eine eigene Schätzung im Formular angeben musst, wann du selbst schätzen darfst und wie genau die Schätzung sein muss. In der Voranmeldung für 2026 gibt es Zeile 55 (Kennzahl 500) für ergänzende Angaben ([Vordruck für 2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf?__blob=publicationFile&v=7)). Dass sie dafür gedacht ist, steht dort nicht. Frag im Zweifel dein Finanzamt.
@@ -116,6 +116,6 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 - Der Befehl sieht nur, was in den Dateien steht. Eine Einnahme, die niemand eingetragen und nach der niemand gefragt hat, findet er nur über den Kontoauszug.
 - Steht „geschätzt“ nur in einem Text und nicht unter `schaetzungen`, ist das nur ein Hinweis.
 - Trägst du Zahlen von Hand in „Mein ELSTER“ ein, hält dich niemand auf. Gesperrt sind nur die Dateien dieses Programms.
-- Nicht geprüft werden Steuerbescheid, Aktienvergleich und Altersvorsorgedepot. Dort gibt es nichts abzugeben.
+- Nicht geprüft werden Steuerbescheid, Aktienvergleich, Altersvorsorgedepot und die Datei für verpasste Fristen. Dort gibt es nichts abzugeben.
 
 Quellen geprüft am 01.01.2027.

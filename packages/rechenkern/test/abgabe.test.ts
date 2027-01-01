@@ -240,7 +240,7 @@ test("Offenlegung ohne Feststellung und unfertiger Antrag: Nein", () => {
 
 test("Was nicht geht, bricht ab", () => {
   const nur = (name: string, mehr: Partial<Abgabeeingabe> = {}) => () => pruefeAbgabe({ ...holding(), konto: null, dateien: [{ name, text: lies(name) }], ...mehr });
-  for (const name of ["aktienvergleich-2027.json", "altersvorsorgedepot-2027.json", "bescheid-2025.json"]) bricht(nur(name), /nichts abzugeben/);
+  for (const name of ["aktienvergleich-2027.json", "altersvorsorgedepot-2027.json", "bescheid-2025.json", "verspaetet-2024.json"]) bricht(nur(name), /nichts abzugeben/);
   bricht(nur("gmbh-abschluss-2026.json"), /Nenn zuerst die Buchungsdatei/);
   bricht(nur("gewerbesteuer-2025.json"), /Nenn zuerst die Buchungsdatei/);
   bricht(nur("krypto-2026.json"), /--jahr 2026/);

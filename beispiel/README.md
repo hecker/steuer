@@ -22,6 +22,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
+| `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
@@ -236,3 +237,10 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 **Offenlegung Holding 2026:** Reine Holding, also Anhang und Veröffentlichen. Vortrag nach dem Beschluss: 80.528,37 − 14.500 − 20.000 = **46.028,37 €**
 
 **Buchbinderei, Prüfung vor der Abgabe:** Im 1. Quartal 800 € × 19 % = 152,00 € minus 11,40 € Vorsteuer, zu zahlen **140,60 €**. Auf dem Konto 1.000,00 + 952,00 − 71,40 − 300,00 (privat) = 1.580,60 €, wie der Endstand. Alles ist bestätigt, die Prüfung sagt Ja. Im 2. Quartal 500 € × 19 % = 95,00 € minus 38,00 € geschätzte Vorsteuer, vorläufig **57,00 €**. Schätzung und Frage sind offen, die Prüfung sagt Nein.
+
+**Verspätet 2024:** Einkommensteuer geschätzt auf 9.480 €, Vorauszahlungen 2.400 €, Bescheid vom 14.12.2026.
+
+- Bekannt gegeben: 14.12.2026 plus 4 Tage ist Freitag, 18.12.2026. Einspruch und Zahlung einen Monat später, bis Montag, 18.01.2027
+- Verspätungszuschlag: 1.8.2025 bis 18.12.2026 sind 17 angefangene Monate. 0,25 % von 7.080 € sind 17,70 €, also der Mindestbetrag von 25 €. 17 × 25 = **425 €**
+- Zinsen: 1.6. bis 18.12.2026 sind 6 volle Monate. 7.080 € abgerundet auf 7.050 €, × 6 × 0,15 % = 63,45 €, abgerundet **63 €**
+- Säumniszuschlag: Der 10.10.2026 ist ein Samstag, fällig also am 12.10. Gezahlt am 14.12., das sind 3 angefangene Monate. 1 % von 1.200 € × 3 = **36 €**
