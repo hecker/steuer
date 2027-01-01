@@ -181,7 +181,7 @@ test("Der Gewinn nennt sichtbar, was nicht unterstützt ist", async (t) => {
 });
 
 test("Jede Seite nennt Version und Commit, eine fehlerhafte Version warnt oben", async (t) => {
-  const fehlerhaft = { version: "9.8.7", gemeldet: "2027-02-01", fehler: "Erfundener Fehler.", wasTun: "Bitte 9.8.8 verwenden." };
+  const fehlerhaft = { version: "9.8.7", gemeldet: "2027-02-01", kurz: "Erfunden.", fehler: "Erfundener Fehler.", wasTun: "Bitte 9.8.8 verwenden." };
   for (const [pfad, text] of await alleSeiten(await starte(t, BEISPIEL))) {
     assert.ok(text.includes(`<p>${standText(STAND)}</p>\n</footer>`), pfad);
     assert.doesNotMatch(text, /Achtung/, pfad);

@@ -12,7 +12,7 @@ const wurzel = resolve(import.meta.dirname, "..");
 const lies = (datei: string): string => readFileSync(join(wurzel, datei), "utf8");
 const COMMIT = "0123456789".repeat(4);
 const CHANGELOG = "# Titel\n\n## 1.2.3 (05.01.2027)\n\n- Neu\n\n## 1.2.2 (04.01.2027)\n\n- Alt\n";
-const FEHLER: Fehlerhaft = { version: "1.2.3", gemeldet: "2027-02-01", fehler: "Erfundener Fehler.", wasTun: "Bitte 1.2.4 verwenden." };
+const FEHLER: Fehlerhaft = { version: "1.2.3", gemeldet: "2027-02-01", kurz: "Erfundener Fehler.", fehler: "Erfundener Fehler.", wasTun: "Bitte 1.2.4 verwenden." };
 
 function beispiel(faelle: Partial<Testfall>[], commit = COMMIT): string {
   const stand: Stand = { version: "1.2.3", commit, freigegeben: false, geaendert: false, fehlerhaft: null };
@@ -23,9 +23,11 @@ test("Fehlerhafte Versionen: vollständig und mit gleicher Warnung im Änderungs
   const liste = JSON.parse(lies("fehlerhafte-versionen.json")) as Fehlerhaft[];
   assert.ok(Array.isArray(liste));
   for (const f of liste) {
-    assert.deepEqual(Object.keys(f).sort(), ["fehler", "gemeldet", "version", "wasTun"]);
+    assert.deepEqual(Object.keys(f).sort(), ["fehler", "gemeldet", "kurz", "version", "wasTun"]);
     assert.match(f.gemeldet, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(f.fehler && f.wasTun);
+    // Am Handy soll die Warnung die Startseite nicht beherrschen.
+    assert.ok(f.kurz && f.kurz.length <= 300, `${f.version}: „kurz“ hat ${f.kurz?.length} Zeichen, erlaubt sind 1 bis 300.`);
     assert.ok(abschnitt(lies("CHANGELOG.md"), f.version)?.text.startsWith(warnung(f)), `CHANGELOG.md: Unter ${f.version} fehlt: ${warnung(f)}`);
   }
   assert.equal(new Set(liste.map((f) => f.version)).size, liste.length);
