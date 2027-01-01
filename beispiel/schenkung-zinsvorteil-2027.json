@@ -1,0 +1,28 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "schenkung",
+  "von": "Jule Muster (erfunden)",
+  "an": "Tim Muster (erfunden)",
+  "am": "2027-02-01",
+  "verhaeltnis": "geschwister",
+  "urkunde": "keine",
+  "auslandsvermoegen": false,
+  "positionen": [
+    {
+      "was": "Zinsvorteil aus dem Darlehen vom 01.02.2027",
+      "betrag": "25558,50"
+    }
+  ],
+  "abzuege": [],
+  "fruehere": [],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}

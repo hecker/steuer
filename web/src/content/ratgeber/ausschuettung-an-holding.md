@@ -5,7 +5,7 @@ beschreibung: "Wie viel Steuer bei einer Ausschüttung der GmbH an die Holding a
 kurz: "Schüttet eine GmbH an deine Holding aus, sind 95 % davon bei der Körperschaftsteuer steuerfrei, wenn die Holding am 1. Januar mindestens 10 % hält. Bei der Gewerbesteuer müssen es mindestens 15 % sein. Die GmbH behält trotzdem 25 % Kapitalertragsteuer plus Soli ein. Die Holding rechnet beides in ihrer Steuererklärung an."
 reihe: 6
 veroeffentlicht: "2026-12-31"
-geaendert: "2026-12-31"
+geaendert: "2027-01-01"
 geprueft: "2026-12-31"
 weiter: [holding-jahresabschluss-selber-machen, jahresabschluss-offenlegen-oder-hinterlegen, invest-zuschuss-wagniskapital]
 quellen:
@@ -84,7 +84,7 @@ Das Geld ist nicht verloren. Die Holding gibt es in ihrer Körperschaftsteuererk
 - **Den Stichtag übersehen.** Es zählt der Anteil am 1. Januar. Kauft die Holding im Laufe des Jahres mindestens 10 % auf einmal, gilt das bei der Körperschaftsteuer wie ein Kauf am 1. Januar. Bei der Gewerbesteuer gibt es das nicht.
 - **Keinen Tag im Beschluss nennen.** Dann gilt der Tag nach dem Beschluss als Auszahlung, und die Steuer ist sofort fällig.
 - **Einlagen mit Gewinn verwechseln.** Zahlt die GmbH früher eingezahltes Geld zurück, steht das in der Bescheinigung als Betrag aus dem Einlagekonto. Dafür gelten andere Regeln.
-- **Die zweite Stufe vergessen.** Die 95 % gelten nur zwischen den Firmen. Schüttet die Holding an dich privat aus, fällt darauf wieder Steuer an.
+- **Die zweite Stufe vergessen.** Die 95 % gelten nur zwischen den Firmen. Schüttet die Holding an dich privat aus, fällt darauf wieder Steuer an. Wie das geht, steht im [Ratgeber zur Ausschüttung an dich privat](/ratgeber/gewinn-aus-gmbh-ausschuetten).
 
 ## Wann du Hilfe holen solltest
 

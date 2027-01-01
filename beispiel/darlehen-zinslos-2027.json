@@ -1,0 +1,50 @@
+{
+  "format": "steuern-darlehen/1",
+  "fall": "familie",
+  "name": "Darlehen unter Geschwistern",
+  "geber": "Jule Muster (erfunden)",
+  "nehmer": "Tim Muster (erfunden)",
+  "zinssatz": "0",
+  "zinsmethode": "30/360",
+  "letzterTagZaehlt": true,
+  "auszahlungen": [
+    {
+      "datum": "2027-02-01",
+      "betrag": "60000,00"
+    }
+  ],
+  "rueckzahlung": {
+    "art": "endfaellig",
+    "rhythmus": "ende",
+    "ende": "2037-01-31"
+  },
+  "zahlungen": null,
+  "schriftlichAm": null,
+  "sicherheit": null,
+  "vergleichszins": null,
+  "nehmerZiehtZinsenAb": false,
+  "familie": {
+    "unabhaengig": true,
+    "fuerAnschaffung": false
+  },
+  "ausschluss": {
+    "rangruecktritt": false,
+    "verzicht": false,
+    "ausfall": false,
+    "geaendert": false,
+    "ohneVertrag": false,
+    "gewinnabhaengig": false,
+    "andereZinsen": false,
+    "fremdwaehrung": false,
+    "ausland": false,
+    "andereBeteiligte": false,
+    "betriebsvermoegen": false,
+    "minderjaehrig": false,
+    "geschenktesGeld": false,
+    "dritter": false,
+    "mittelbar": false,
+    "anteilGewechselt": false,
+    "keinGeld": false,
+    "lebenszeit": false
+  }
+}
