@@ -32,6 +32,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
 | `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
+| `erbfall-ausland-2026.json` | Ehefrau erbt Geld und ein Ferienhaus in Spanien, mit Witwenrente und Steuer in Spanien |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `anmeldung-2027.json` | Keramikladen meldet sich beim Finanzamt an und braucht eine USt-IdNr. |
@@ -339,6 +340,13 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Vermögen des Mannes bei der Hochzeit in Preisen von 2025: 75.500 × 121,9 / 75,5 = 121.900 €. Zugewinn 1.200.000 €, bei ihr 200.000 €
 - Ausgleich: die Hälfte von 1.000.000 = 500.000 €. Wegen des steuerfreien Hausrats mal 1.280.900 / 1.321.900 = 484.492,02 €, aufgerundet 484.493 €
 - 1.271.900 + 9.000 − 15.000 − 484.493 = 781.407 €. Nach 256.000 und 500.000 € Freibetrag bleiben 25.400 €, davon 7 % = **1.778 €**
+
+**Erbfall mit Ausland 2026:** 700.000 € Geld und ein Ferienhaus in Spanien, 240.000 € mit 40.000 € Kredit. Witwe, 68 Jahre.
+
+- Erwerb: 700.000 + 200.000 − 15.000 = 885.000 €
+- Witwenrente: 12 × 850 = 10.200 € × 11,725 = 119.595 €, dazu 4.600 € Sterbevierteljahr. Vom Versorgungsfreibetrag bleiben 256.000 − 124.195 = 131.805 €
+- 885.000 − 131.805 − 500.000 = 253.100 € (abgerundet), davon 11 % = 27.841 €
+- Spanien verlangt 9.000 €. Anrechenbar höchstens 27.841 × 200.000 / 900.000 = 6.186,89 €, aufgerundet 6.187 €. Es bleiben **21.654 €**
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 

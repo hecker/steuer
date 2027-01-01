@@ -1,6 +1,6 @@
 # Die Schenkungsdatei
 
-Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json) und [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json).
+Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json), [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json) und [Erbe mit Witwenrente und Ferienhaus in Spanien](../beispiel/erbfall-ausland-2026.json).
 
 ```sh
 pnpm steuern schenkung <datei>               # Steuer, Freibetrag, Frist für die Anzeige
@@ -34,7 +34,8 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `steuerUebernahme` | `true`, wenn der Schenker die ganze Steuer zahlt oder er oder der Verstorbene das einem anderen auferlegt hat. Die Steuer zählt dann selbst zum Erwerb (§ 10 Abs. 2 ErbStG). `steuerUebernommen` unter `ausschluss` bleibt `false`. Mit früheren Schenkungen aus zehn Jahren bricht das ab. Sonst weglassen |
 | `immobilien` | Liste der Immobilien in Deutschland, siehe unten. Ohne Immobilie weglassen |
 | `firmenanteil` | nur bei einem Anteil an einer GmbH oder UG, siehe [unten](#firmenanteil) |
-| `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `immobilien` oder `firmenanteil` braucht jeder Eintrag auch `art`, siehe [unten](#art-bei-abzuege) |
+| `ausland` | Immobilien im Ausland und die Steuer dort, siehe unten. Geht nicht zusammen mit `firmenanteil`. Sonst weglassen |
+| `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `immobilien`, `firmenanteil` oder `ausland` braucht jeder Eintrag auch `art`, siehe [unten](#art-bei-abzuege) |
 | `fruehere` | frühere Schenkungen derselben Person, sonst `[]` |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
@@ -48,12 +49,13 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 | --- | --- |
 | `erbfallkosten` | `nachgewiesen`: Beerdigung, Grab und Abwicklung laut Belegen. `pauschale`: dein Anteil an den 15.000 €, die es ohne Belege einmal je Erbfall gibt. Das Programm nimmt den höheren Betrag |
 | `geburtstag` | nur bei `kind`: Geburtstag des Kindes, für den Freibetrag bis 27 Jahre |
-| `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Das bricht ab, weil ihr Wert einen Freibetrag kürzt. Nur bei einem Kind ab 27 rechnet das Programm weiter, denn dort gibt es diesen Freibetrag nicht |
+| `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Dann ist `versorgung` Pflicht, außer bei einem Kind ab 27 |
+| `versorgung` | Renten und Zahlungen wegen des Todes, siehe unten |
 | `zugewinn` | nur bei `ehepartner`, siehe unten. Sonst weglassen |
 
 ## Was steuerfrei bleibt
 
-Zusammen mit `firmenanteil` brechen alle Angaben aus diesem Abschnitt, `zugewinn` und `steuerUebernahme` ab. Die Meldung sagt, was du stattdessen tun kannst.
+Zusammen mit `firmenanteil` brechen alle Angaben aus diesem Abschnitt, `zugewinn` und `steuerUebernahme` ab. Die Meldung sagt, was du stattdessen tun kannst. Auch `ausland` geht nicht zusammen mit `firmenanteil`.
 
 ### `gegenstaende`
 
@@ -92,6 +94,30 @@ Nur bei einer Schenkung:
 - `"unterhalt-ausbildung"`: Geld für angemessenen Unterhalt oder eine Ausbildung (§ 13 Abs. 1 Nr. 12 ErbStG)
 
 Einen festen Betrag gibt es für beides nicht. Das Programm nennt deshalb auch die Steuer ohne diese Befreiung.
+
+## `versorgung`
+
+Ehepartner haben im Erbfall zusätzlich bis zu 256.000 € frei, Kinder bis 27 Jahre je nach Alter 10.300 bis 52.000 €. Steuerfreie Renten wegen des Todes kürzen diesen Freibetrag um ihren Wert (§ 17 ErbStG). Das Programm rechnet den Wert nach den amtlichen Tabellen.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `geburtstag`, `geschlecht` | nur bei `ehepartner`: von dem, der erbt. `"mann"` oder `"frau"`, so heißen die Spalten der amtlichen Tabelle |
+| `renten` | Liste, sonst `[]` |
+| `einmalig` | Liste mit `was` und `betrag`, z. B. Sterbegeld, Abfindung oder die Summe für das Sterbevierteljahr, sonst `[]` |
+| `steuerpflichtig` | `true`, wenn eine Rente selbst als Erbe zählt: private Renten- oder Lebensversicherung, Zusage an einen beherrschenden Geschäftsführer oder Gesellschafter, oder mehr als 45 % des letzten Bruttolohns aus einem einzelnen Vertrag. Das bricht ab |
+| `aenderungSicher` | `true`, wenn beim Tod schon feststand, dass sich eine Rente später ändert. Das bricht ab |
+
+Jede Rente:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `was` | Name, z. B. `"Große Witwenrente"` |
+| `monatlich` | brutto. Bei der gesetzlichen Rente der Betrag nach dem Sterbevierteljahr und nach Anrechnung des eigenen Einkommens, laut Bescheid |
+| `zusatzImJahr` | Sonderzahlungen im Jahr, z. B. ein 13. Monatsbetrag, sonst `"0,00"` |
+| `dauer` | `"lebenslang"`, auch wenn die Rente bei neuer Heirat endet. `"befristet"` bei Waisenrente und kleiner Witwenrente auf zwei Jahre |
+| `von`, `bis` | nur bei `befristet`: ein Tag im ersten und im letzten Monat. Bei einem Kind das voraussichtliche Ende nach dem Stand am Todestag, z. B. Ende der Ausbildung |
+
+Das Programm zinst nicht dafür ab, dass eine Rente erst nach dem Sterbevierteljahr beginnt. Die Steuer ist dadurch eher etwas zu hoch.
 
 ## `zugewinn`
 
@@ -231,6 +257,49 @@ Ein Firmenanteil und manche Immobilien sind ganz oder zum Teil steuerfrei. Dann 
 
 Schulden der Immobilie stehen nur bei der Immobilie, nicht noch einmal hier. Schulden, die zum Firmenanteil selbst gehören, gehen nicht.
 
+## `ausland`
+
+Für Immobilien in einem anderen Staat. Verlangt er selbst Erbschaft- oder Schenkungsteuer, rechnet Deutschland sie an (§ 21 ErbStG): je Staat höchstens den Teil der deutschen Steuer, der auf das Vermögen dort entfällt.
+
+Wohnte der Schenker oder Verstorbene nicht in Deutschland, kommt hierher auch Geld und anderes aus dem Staat, der es besteuert. Alles andere im Ausland steht wie gewohnt unter `positionen`.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `geberWohnte` | `"deutschland"` oder `"ausland"`: wo der Schenker oder Verstorbene wohnte |
+| `empfaengerInDeutschland` | `false` bricht ab |
+| `weitererWohnsitz` | `true`, wenn einer von beiden in den letzten zehn Jahren auch in einem anderen Staat eine Wohnung zum Leben hatte oder umgezogen ist. Das bricht ab. Ein Ferienhaus zählt nicht |
+| `vermoegen` | Liste, siehe unten |
+| `steuern` | Liste, siehe unten. Ohne Steuer dort `[]` |
+| `schweizerBuerger` | nur im Erbfall, wenn Vermögen in der Schweiz liegt oder der Verstorbene im Ausland wohnte: `true`, wenn er Schweizer war. Das bricht ab |
+| `usBuerger` | nur mit Steuer aus den USA: `true`, wenn der Verstorbene Bürger der USA war. Das bricht ab |
+
+Jeder Eintrag unter `vermoegen`:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `was`, `staat` | Name und Länderkürzel mit zwei Buchstaben, z. B. `"ES"` für Spanien |
+| `art` | `"immobilie"` oder `"anderes"`. `anderes` geht nur mit `geberWohnte` `"ausland"` |
+| `wert` | was `an` davon bekommt, zum Marktpreis in Euro, bei einem halben Haus also die Hälfte |
+| `schulden` | Liste mit `was` und `betrag`, sonst `[]`: nur was direkt dazu gehört, z. B. der Kredit für den Kauf |
+| `vermietet` | nur bei `immobilie`: `"ganz"`, wenn alles als Wohnung vermietet ist, sonst `"nein"`. `"teilweise"` bricht ab. 10 % Abschlag rechnet das Programm nur in EU und EWR |
+| `familienheim` | nur bei `immobilie`: `true`, wenn die Befreiung als Familienheim infrage kommt. Das bricht ab |
+
+Jeder Eintrag unter `steuern`, einer je Staat:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `staat`, `betrag` | Länderkürzel und gezahlte Steuer in Euro |
+| `entstandenAm` | Tag, an dem die Steuer dort entstanden ist, meist der Todestag oder Tag der Schenkung. Mehr als fünf Jahre Abstand zu `am`: keine Anrechnung |
+| `erbschaftsteuer` | `false` bei anderen Abgaben, z. B. Steuer auf Wertzuwachs, Kataster- oder Stempelsteuer. Das bricht ab |
+| `endgueltig` | `false`, solange sie nicht festgesetzt und bezahlt ist oder noch sinken kann. Das bricht ab |
+| `nurDafuer` | `false`, wenn der Betrag auch andere Personen oder Sachen betrifft, die nicht unter `vermoegen` stehen. Das bricht ab |
+
+Fremde Währung rechnest du zum amtlichen Briefkurs vom Tag `am` um (R E 21 Abs. 3 ErbStR), auch bei der Steuer.
+
+**Abkommen** zur Erbschaftsteuer gibt es mit Dänemark, Frankreich, Griechenland, der Schweiz und den USA (Stand 01.01.2026). Bei Immobilien führen sie hier zum selben Ergebnis, mit Ausnahmen, die abbrechen: Schweizer Staatsbürger, Bürger der USA, Schenkungsteuer der USA. Das Abkommen mit der Schweiz gilt nur im Erbfall, das mit Griechenland nur für bewegliches Vermögen. Nach dem mit Frankreich kann auch Steuer auf Gegenstände und auf Anteile an Immobiliengesellschaften dort anrechenbar sein. Das rechnet das Programm nicht.
+
+Mit `zugewinn`, `pflege` oder `steuerUebernahme` bricht `steuern` ab. Lass `steuern` dann leer: Das Programm rechnet eine Obergrenze.
+
 ## `fruehere`
 
 Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt hat. Nicht dazu gehören steuerfreie Zuwendungen: übliche Gelegenheitsgeschenke, z. B. zum Geburtstag, und Geld für angemessenen Unterhalt oder Ausbildung (§ 13 Abs. 1 Nr. 12 und 14 ErbStG). Ist unklar, ob ein Geschenk noch üblich war, kläre das vorher.
@@ -239,7 +308,7 @@ Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt
 | --- | --- |
 | `am` | Tag der früheren Schenkung |
 | `wert` | Wert damals, vor dem persönlichen Freibetrag. Hat der Schenker damals die Steuer übernommen: mit dieser Steuer. Bei einer Immobilie nach Abschlag, Befreiung und Schulden, laut Bescheid |
-| `steuer` | Steuer, die dafür zu zahlen war, sonst `"0,00"` |
+| `steuer` | deutsche Steuer, die dafür zu zahlen war, sonst `"0,00"`. Wurde damals ausländische Steuer angerechnet: der Betrag davor |
 | `gleichesVerhaeltnis` | `false`, wenn das Verhältnis damals ein anderes war, z. B. noch nicht verheiratet |
 | `davorNochMehr` | `true`, wenn es in den zehn Jahren vor dieser Schenkung weitere gab, die hier nicht stehen |
 | `freibetragVerbraucht` | Freibetrag, der für diese Schenkung noch übrig war und verbraucht wurde, laut damaligem Bescheid oder Steuerberatung. War nichts mehr übrig: `"0,00"`. Pflicht bei `gleichesVerhaeltnis: false` oder `davorNochMehr: true`, und auch, wenn eine Schenkung in der Liste steht, die heute nicht mehr mitzählt, aber in den zehn Jahren vor dieser lag |
