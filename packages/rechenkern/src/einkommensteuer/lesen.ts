@@ -37,12 +37,16 @@ function leseKrankenversicherung(l: HoldingLeser): Krankenversicherung {
 }
 
 function leseGewerbesteuer(l: HoldingLeser, mindestens: number): Gewerbesteuerangabe {
+  if (l.hat("ausDatei")) {
+    l.nur("ausDatei", true, "„ausDatei“ gibt es nur mit true. Sonst „messbetrag“ und „zuZahlen“ oder „hebesatz“ eintragen.");
+    return { art: "datei" };
+  }
   if (!l.hat("hebesatz")) {
     const g = { art: "bescheid" as const, messbetrag: l.positiv("messbetrag"), zuZahlen: l.positiv("zuZahlen") };
     if (g.messbetrag === 0 && g.zuZahlen > 0) l.melde("„messbetrag“ ist 0,00, „zuZahlen“ nicht. Bitte beide Bescheide prüfen.");
     return g;
   }
-  l.nur("hinzurechnungenOderKuerzungen", false, "Bei der Gewerbesteuer kommt etwas hinzu oder geht etwas ab, z. B. bei hohen Zinsen und Mieten, eigenen Grundstücken oder Spenden aus dem Betrieb. Dann lässt sie sich hier nicht schätzen. Trag „messbetrag“ und „zuZahlen“ aus den Bescheiden ein.");
+  l.nur("hinzurechnungenOderKuerzungen", false, "Bei der Gewerbesteuer kommt etwas hinzu oder geht etwas ab, z. B. bei hohen Zinsen und Mieten, eigenen Grundstücken oder Spenden aus dem Betrieb. Dann lässt sie sich hier nicht schätzen. Trag „messbetrag“ und „zuZahlen“ aus den Bescheiden ein oder häng eine Gewerbesteuerdatei an und schreib „ausDatei“: true.");
   return { art: "hebesatz", hebesatz: l.ganzeZahl("hebesatz", mindestens, 2000) };
 }
 

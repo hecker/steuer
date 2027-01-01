@@ -6,7 +6,7 @@ import {
   berechneAktienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
-  berechneSchenkung,
+  berechneAuskunft, berechneGewerbesteuererklaerung, berechneSchenkung, leseGewerbesteuerangaben,
   alsRtf, bereiteOffenlegungVor,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
@@ -18,9 +18,11 @@ import { anlageNText } from "./ausgabe-anlage-n.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { bescheidText } from "./ausgabe-bescheid.ts";
 import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
+import { gewerbesteuerText } from "./ausgabe-gewerbesteuer.ts";
 import { gmbhText } from "./ausgabe-gmbh.ts";
 import { holdingText } from "./ausgabe-holding.ts";
 import { kryptoText } from "./ausgabe-krypto.ts";
+import { antragText, auskunftText } from "./ausgabe-auskunft.ts";
 import { anzeigeText, schenkungText } from "./ausgabe-schenkung.ts";
 import { RTF_HINWEIS, offenlegungsmappeText, protokollAusgabe } from "./ausgabe-offenlegung.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
@@ -39,6 +41,7 @@ const HILFE = `Aufruf:
   pnpm steuern ust-jahr <datei> [--json]
   pnpm steuern euer    <datei> [--json]
   pnpm steuern est     <datei> [--anlage <datei> ...] [--json]
+  pnpm steuern gewerbesteuer <datei> --angaben <gewerbesteuerdatei> [--json]
   pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
   pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste | --ebilanz]
   pnpm steuern offenlegung <datei> --anlage <abschluss> [--anlage <datei>] [--json | --rtf | --protokoll]
@@ -53,6 +56,7 @@ const HILFE = `Aufruf:
   pnpm steuern anlage-n <datei> [--json]
   pnpm steuern anlage-kap <datei> [--json]
   pnpm steuern schenkung <datei> [--json | --schreiben]
+  pnpm steuern auskunft <datei> [--json | --schreiben]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
   pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
@@ -65,7 +69,8 @@ zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Fri
 --csv: die Zeilen dieser Meldung für die Importfunktion in „Mein ELSTER“. Speichern mit > zm.csv. Es wird nichts versendet.
 ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
 est: Einkommensteuer und Soli für Alleinstehende, Paare und Familien, aus der Einkommensteuerdatei.
---anlage: Datei mit Einkünften dazu: Buchungsdatei, Lohn, Vermietung, Kapitalerträge oder Krypto. Mehrmals möglich.
+--anlage: Datei mit Einkünften dazu: Buchungsdatei, Gewerbesteuerdatei, Lohn, Vermietung, Kapitalerträge oder Krypto. Mehrmals möglich.
+gewerbesteuer: Gewerbesteuererklärung für ein Einzelunternehmen, aus Buchungsdatei und Gewerbesteuerdatei.
 gmbh: Jahresabschluss und Steuern einer GmbH oder UG mit laufendem Geschäft, aus Buchungsdatei und Abschlussdatei.
 offenlegung: Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten und Schritten.
   --anlage: die Dateien des Abschlusses, also Holdingdatei oder Buchungsdatei und Abschlussdatei.
@@ -76,12 +81,13 @@ bescheid: Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchs
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
 anlage-n: Lohn und Werbungskosten von Angestellten, verglichen mit dem Pauschbetrag.
 anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, mit Abgeltungsteuer.
---schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis oder Anzeige der Schenkung oder Erbschaft.
+--schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis, Anzeige der Schenkung oder Erbschaft, Antrag auf verbindliche Auskunft.
 anlage-v: Überschuss aus der Vermietung einer Wohnung oder eines Hauses, aus einer Vermietungsdatei.
 krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen für ein Jahr.
 aktienvergleich: Aktien privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.
 altersvorsorgedepot: Zulagen und Steuervorteil ab 2027, im Vergleich mit einem normalen Depot.
 schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel und Frist für die Anzeige.
+auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
@@ -93,7 +99,7 @@ das der Vermietungsdatei in docs/vermietungsdatei.md,
 das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
-das der Schenkungsdatei in docs/schenkungsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md.
+das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -213,8 +219,8 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "offenlegung", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "offenlegung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "offenlegung", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "offenlegung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -228,18 +234,19 @@ function starte(args: string[]): string {
   if (befehl !== "zm" && values.csv) throw new Aufruffehler("--csv gibt es nur bei „zm“.");
   if (values.json && values.csv) throw new Aufruffehler("Bitte nur --json oder nur --csv angeben.");
   if (values.json && values.xml) throw new Aufruffehler("Bitte nur --json oder nur --xml angeben.");
-  if (befehl !== "anteilstausch" && befehl !== "schenkung" && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“ und „schenkung“.");
+  if (!["anteilstausch", "schenkung", "auskunft"].includes(befehl ?? "") && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“, „schenkung“ und „auskunft“.");
   if (values.json && values.schreiben) throw new Aufruffehler("Bitte nur --json oder nur --schreiben angeben. Bei --json steht die Vorlage unter „schreiben“.");
   if ([values.json, values.saldenliste, values.ebilanz].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --saldenliste oder --ebilanz.");
   if (befehl !== "rechnung" && [values["bild-brutto"], values.rechnungsdatum, values.leistungsdatum].some((w) => w !== undefined)) throw new Aufruffehler("--bild-brutto, --rechnungsdatum und --leistungsdatum gibt es nur bei „rechnung“.");
   if (befehl === "konto" && !values.auszug) throw new Aufruffehler("Bitte den Kontoauszug angeben, z. B. --auszug auszug.xml.");
   if (befehl === "gmbh" && values.angaben === undefined) throw new Aufruffehler("Bitte die Abschlussdatei angeben, z. B. --angaben abschluss-2026.json. Das Format steht in docs/abschlussdatei.md.");
+  if (befehl === "gewerbesteuer" && values.angaben === undefined) throw new Aufruffehler("Bitte die Gewerbesteuerdatei angeben, z. B. --angaben gewerbesteuer-2026.json. Das Format steht in docs/gewerbesteuerdatei.md.");
   if (befehl !== "konto" && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“.");
   if (befehl !== "est" && befehl !== "offenlegung" && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“ und „offenlegung“.");
   if (befehl === "offenlegung" && !values.anlage) throw new Aufruffehler("Bitte die Dateien des Abschlusses angeben, z. B. --anlage holding-2026.json. Das Format steht in docs/offenlegungsdatei.md.");
   if (befehl !== "offenlegung" && (values.rtf || values.protokoll)) throw new Aufruffehler("--rtf und --protokoll gibt es nur bei „offenlegung“.");
   if ([values.json, values.rtf, values.protokoll].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --rtf oder --protokoll.");
-  if (befehl !== "konto" && befehl !== "gmbh" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“ und „gmbh“.");
+  if (befehl !== "konto" && befehl !== "gmbh" && befehl !== "gewerbesteuer" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „gmbh“ und „gewerbesteuer“.");
   if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
   if (befehl === "anlage-v") return anlageV(lies(datei), values);
   if (befehl === "krypto") {
@@ -269,6 +276,10 @@ function starte(args: string[]): string {
   if (befehl === "schenkung") {
     const ergebnis = berechneSchenkung(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : (values.schreiben ? anzeigeText(ergebnis) : schenkungText(ergebnis)) + FUSS;
+  }
+  if (befehl === "auskunft") {
+    const ergebnis = berechneAuskunft(lies(datei), heute());
+    return values.json ? alsJson(ergebnis) : (values.schreiben ? antragText(ergebnis) : auskunftText(ergebnis)) + FUSS;
   }
   if (befehl === "offenlegung") {
     const ergebnis = bereiteOffenlegungVor(lies(datei), (values.anlage ?? []).map(lies), heute());
@@ -307,6 +318,12 @@ function starte(args: string[]): string {
       return saldenlisteCsv(abschluss.saldenliste);
     }
     return values.json ? alsJson(abschluss) : gmbhText(abschluss) + FUSS;
+  }
+
+  if (befehl === "gewerbesteuer") {
+    const ergebnis = berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(lies(values.angaben ?? "")));
+    ergebnis.hinweise.unshift(...(heute() <= `${ergebnis.jahr}-12-31` ? [VORLAEUFIG_JAHR] : []), ...hinweise);
+    return values.json ? alsJson(ergebnis) : gewerbesteuerText(ergebnis) + FUSS;
   }
 
   if (befehl === "fristen" || befehl === "sondervorauszahlung") {

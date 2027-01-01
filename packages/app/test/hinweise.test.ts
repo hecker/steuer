@@ -26,7 +26,7 @@ function vergleiche(): Vergleich[] {
     // Die Hinweise zum Anteilstausch hängen am heutigen Tag, siehe tausch.test.ts.
     if (JSON.parse(inhalt).format.startsWith("steuern-anteilstausch")) return [];
     // Ergänzen nur die Buchungsdatei oder haben in der App keine Seite.
-    if (/^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|offenlegung)\//.test(JSON.parse(inhalt).format)) return [];
+    if (/^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|gewerbesteuer|auskunft|offenlegung)\//.test(JSON.parse(inhalt).format)) return [];
     if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);

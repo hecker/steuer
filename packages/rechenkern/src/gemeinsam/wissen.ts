@@ -10,6 +10,7 @@ import einkommensteuer2025 from "../../wissen/2025/einkommensteuer.json" with { 
 import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
 import fristen2025 from "../../wissen/2025/fristen.json" with { type: "json" };
 import gewerbesteuer2025 from "../../wissen/2025/gewerbesteuer.json" with { type: "json" };
+import gewerbesteuererklaerung2025 from "../../wissen/2025/gewerbesteuererklaerung.json" with { type: "json" };
 import jahresabschluss2025 from "../../wissen/2025/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2025 from "../../wissen/2025/koerperschaftsteuer.json" with { type: "json" };
 import krypto2025 from "../../wissen/2025/krypto.json" with { type: "json" };
@@ -22,6 +23,7 @@ import einkommensteuer2026 from "../../wissen/2026/einkommensteuer.json" with { 
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
 import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
+import gewerbesteuererklaerung2026 from "../../wissen/2026/gewerbesteuererklaerung.json" with { type: "json" };
 import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json" with { type: "json" };
 import krypto2026 from "../../wissen/2026/krypto.json" with { type: "json" };
@@ -29,6 +31,7 @@ import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" }
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
+import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
@@ -117,6 +120,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   jahresabschluss2025, jahresabschluss2026, jahresabschluss2027,
   koerperschaftsteuer2025, koerperschaftsteuer2026, koerperschaftsteuer2027,
   gewerbesteuer2025, gewerbesteuer2026, gewerbesteuer2027,
+  gewerbesteuererklaerung2025, gewerbesteuererklaerung2026,
   ausschuettung2025, ausschuettung2026, ausschuettung2027,
   // Die Taxonomie 6.9 gilt auch für 2025 (BMF-Schreiben vom 10.06.2025).
   { ...ebilanz2026, jahr: 2025 }, ebilanz2026, ebilanz2027,
@@ -130,6 +134,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
+  // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
+  { ...auskunft2027, jahr: 2026 }, auskunft2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
 ];
@@ -167,10 +173,12 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer",
+  auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
   vermietung: "Anlage V",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
+  gewerbesteuererklaerung: "Gewerbesteuererklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
   koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Jahresabschluss", ebilanz: "E-Bilanz",
 };

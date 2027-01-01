@@ -21,8 +21,10 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
+| `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
+| `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
@@ -106,6 +108,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
 - **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Gewerbesteuer der Maklerin 2025:** Gewinn 75.712,60 €, auf volle 100 € abgerundet 75.700 €. Minus 24.500 € Freibetrag = 51.200 €, davon 3,5 % = 1.792 € Messbetrag. Mal 410 % = **7.347,20 €**, abzüglich 6.000 € Vorauszahlungen bleiben 1.347,20 €. Die Hälfte der Miete, 3.600 €, liegt weit unter 200.000 €, es kommt nichts hinzu.
 
 **Bescheid an die Maklerin:** Ohne 300 € Spenden gilt der Pauschbetrag von 36 €.
 
@@ -215,6 +219,12 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Für die erste Schenkung war nichts zu zahlen: 12.000 € lagen unter dem Freibetrag. Abzug 0 €
 - Mindeststeuer: 45.000 − 20.000 = 25.000 €, davon 15 % = 3.750 €. Es bleibt beim höheren Betrag
 - Anzeige: drei Monate ab 20.11.2026 ist der 20.02.2027, ein Samstag, also bis Montag, 22.02.2027
+
+**Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
+
+- Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
+- Gebühr: 40 € bis 500 €, dann 3 × 21 €, 8 × 22,50 € und 2 × 30,50 €, zusammen **344 €**. Der letzte Schritt zählt auch angefangen
+- Entscheidung: sechs Monate ab 01.02.2027 sind der 01.08.2027, ein Sonntag, also bis Montag, 02.08.2027
 
 **Offenlegung GmbH 2026:** Der Abschluss kommt aus `gmbh-2026.json` und `gmbh-abschluss-2026.json`. Kleinstgesellschaft, also nur Buchstaben.
 

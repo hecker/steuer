@@ -6,11 +6,13 @@ import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
 import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
+import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
+import { GEWST_AUSSCHLUESSE, GEWST_NICHT_UNTERSTUETZT } from "./gewerbesteuer/format.ts";
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
 import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
@@ -88,6 +90,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(EST_AUSSCHLUESSE),
+  },
+  {
+    titel: "Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer",
+    fuerWen: "Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde",
+    jahre: unterstuetzteJahre("gewerbesteuererklaerung"),
+    nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(GEWST_AUSSCHLUESSE),
   },
   {
     titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
@@ -186,6 +195,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(SCHENKUNG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag",
+    fuerWen: "Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist",
+    jahre: unterstuetzteJahre("auskunft"),
+    nichtUnterstuetzt: [...AUSKUNFT_PRUEFT_NICHT, ...AUSKUNFT_NICHT_UNTERSTUETZT],
+    ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
   },
 ];
 

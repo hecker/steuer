@@ -11,6 +11,7 @@
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
+| **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
@@ -25,6 +26,7 @@
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -124,7 +126,7 @@
 - Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
 - Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
 - Beiträge an Versicherer im Ausland
-- Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden
+- Gewerbesteuer bei mehreren Gemeinden und in den anderen Fällen, in denen der Befehl „gewerbesteuer“ abbricht, außer mit Werten aus den Bescheiden
 - Mobilitätsprämie für Menschen mit wenig Einkommen und einem Arbeitsweg über 20 km (§§ 101 bis 109 EStG)
 - Zinsen, Verspätungszuschlag und Säumniszuschlag
 - Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid
@@ -152,6 +154,37 @@
 - Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).
 - Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.
 - Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).
+
+</details>
+
+**Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer**
+
+- Entscheiden, ob du Freiberufler bist oder ein Gewerbe hast. Das entscheidet das Finanzamt
+- Betriebe mit Bilanz. Der Gewinn kommt immer aus der EÜR
+- Personengesellschaften, z. B. GbR und KG
+- Mitgliedsbeiträge als Kürzung und Spenden über 20 % des Gewinns
+- Kurz gemietete Fahrzeuge, wenn Zinsen, Mieten und Lizenzen damit über den Freibetrag kommen können
+- Hebesatz nachsehen. Ihn nennt die Gemeinde
+- Vorauszahlungen für das nächste Jahr, Zinsen und Zuschläge
+- Lizenzen, die in der Buchungsdatei unter anderen Kosten stehen und die du nicht angibst
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Betrieb hatte in diesem Jahr Räume, Lager, Werkstätten oder andere feste Orte in mehr als einer Gemeinde, auch nur zeitweise. Dazu zählen ein Umzug in eine andere Gemeinde und Baustellen über sechs Monate. Die Steuer wird dann aufgeteilt (§ 28 GewStG, § 12 AO).
+- Der Betrieb hat einen festen Ort im Ausland (§ 9 Nr. 3 GewStG).
+- Du hast mehrere Betriebe, oder in der Buchungsdatei stecken auch freiberufliche Einkünfte. Ob das ein Betrieb ist oder mehrere, ist oft eine Frage des Einzelfalls (R 2.4 GewStR).
+- Zum Betrieb gehören Anteile an anderen Firmen, z. B. an einer GmbH, GbR oder KG (§ 8 Nr. 5 und 8, § 9 Nr. 2 und 2a GewStG).
+- Am Betrieb ist jemand still beteiligt, oder der Betrieb zahlt eine Rente oder dauernde Last, z. B. für den Kauf des Betriebs (§ 8 Nr. 1 Buchst. b und c GewStG).
+- Ein eigenes Grundstück, ein Gebäude oder ein Teil davon gehört zum Betrieb (§ 9 Nr. 1 GewStG). Auch die EÜR dafür rechnet das Programm nicht.
+- Der Betrieb hat ein Fahrzeug oder Fahrrad geleast oder auf Dauer gemietet. Das rechnet schon die EÜR nicht. Ein kurz gemieteter Wagen, z. B. auf einer Dienstreise, zählt hier nicht: Er gehört in „mietfahrzeuge“.
+- Du arbeitest als Hausgewerbetreibender zu Hause für andere Firmen (§ 11 Abs. 3 GewStG).
+- Du hast nur ein Reisegewerbe, z. B. mit Reisegewerbekarte (§ 35a GewStG).
+- Der Betrieb oder ein Teil davon kann von der Gewerbesteuer befreit sein, z. B. kleine Solaranlagen, Pflege oder Unterricht (§ 3 GewStG).
+- Der Betrieb oder ein Teil davon wurde in diesem Jahr verkauft, verpachtet, aufgegeben oder für längere Zeit eingestellt (R 2.6, R 7.1 Abs. 3 GewStR).
+- Du hast den Betrieb oder einen Teil davon in diesem Jahr gekauft, geerbt oder geschenkt bekommen, oder die Rechtsform hat gewechselt (§ 2 Abs. 5 GewStG).
+- In der Buchungsdatei stehen Kosten aus der Zeit vor der Eröffnung. Bei der Gewerbesteuer zählen sie nicht (H 2.5 (1) GewStH).
+- Du hast Zinsen, Mieten oder Lizenzen zurückbekommen, die in einem früheren Jahr den Gewerbeertrag erhöht haben (R 7.1 Abs. 1 GewStR).
+- Es gibt Spenden in das Vermögen einer Stiftung, oder aus einem früheren Jahr sind Spenden übrig, die noch nicht abgezogen sind (§ 9 Nr. 5 Satz 8 und 9 GewStG).
 
 </details>
 
@@ -500,6 +533,33 @@
 - Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
 - Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
 - Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.
+
+</details>
+
+**Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag**
+
+- Ob das Finanzamt eine Auskunft gibt und wie sie ausfällt. Einen Anspruch auf eine bestimmte Antwort gibt es nicht
+- Ob deine Rechtsansicht stimmt, ob Sachverhalt und Fragen genau genug sind und ob sich der Antrag lohnt
+- Die Steuerbeträge für den Gegenstandswert. Du rechnest sie vorher aus oder lässt sie rechnen
+- Welches Finanzamt zuständig ist. Eine Auskunft vom falschen Amt bindet nicht
+- Eine Steuer steigt und eine andere sinkt. Beispiel „Freiberufler oder Gewerbe?“: Bei Gewerbe kommt Gewerbesteuer dazu, dafür sinkt die Einkommensteuer (§ 35 EStG). Wie das für die Gebühr gegenzurechnen ist, ist nicht amtlich geklärt. Das Programm bricht ab
+- Einmalige und jährliche Steuern in einem Antrag, z. B. einmal Grunderwerbsteuer und jedes Jahr Einkommensteuer, und Fälle, die sich nur in manchen Jahren auswirken
+- Lohnsteuer, auch als Arbeitgeber. Dafür gibt es die kostenlose Anrufungsauskunft beim Betriebsstättenfinanzamt (§ 42e EStG)
+- Anträge, die vor 2026 eingegangen sind
+- Zusage nach einer Betriebsprüfung (§ 204 AO), Auskünfte des Zolls und der Gemeinde
+- Einspruch gegen die Auskunft, die Ablehnung oder die Gebühr
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Schritt ist im Wesentlichen schon passiert, lässt sich nicht mehr anders machen oder muss passieren, bevor das Finanzamt entschieden hat.
+- Es ist noch nicht ernsthaft geplant, oder das Finanzamt soll mehrere Varianten vergleichen.
+- Es geht vor allem darum, einen Steuervorteil zu erzielen, z. B. mit einem Steuersparmodell. Dass du Steuern sparst, reicht dafür nicht.
+- Es geht um die Steuer einer anderen Person oder Firma, die es schon gibt.
+- Für denselben Fall ist schon bei einem anderen Finanzamt oder beim Bundeszentralamt für Steuern eine Auskunft beantragt.
+- Der Schritt soll durch eine Firma passieren, die es noch nicht gibt.
+- Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
+- Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
+- Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
 
 </details>
 

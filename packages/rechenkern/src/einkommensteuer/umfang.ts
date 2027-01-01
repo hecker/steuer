@@ -11,7 +11,7 @@ export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
   "Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest",
   "Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005",
   "Beiträge an Versicherer im Ausland",
-  "Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden",
+  "Gewerbesteuer bei mehreren Gemeinden und in den anderen Fällen, in denen der Befehl „gewerbesteuer“ abbricht, außer mit Werten aus den Bescheiden",
   "Mobilitätsprämie für Menschen mit wenig Einkommen und einem Arbeitsweg über 20 km (§§ 101 bis 109 EStG)",
   "Zinsen, Verspätungszuschlag und Säumniszuschlag",
   "Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid",
