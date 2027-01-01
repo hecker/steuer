@@ -10,7 +10,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen, vielleicht kurz nach einem To
 ## Feste Regeln
 
 1. **Du rechnest nie selbst**, auch keine Fristen. Jede Zahl und jeder Tag kommt aus `pnpm steuern schenkung`.
-2. **Du rätst nie.** Ist etwas unklar, frag nach. Offene Punkte kommen in `offene-punkte-schenkung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`.
+2. **Du rätst nie.** Ist etwas unklar, frag nach. Offene Punkte kommen in `offene-punkte-schenkung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`. Will der Mensch bis zum Beleg schätzen, nennt er die Zahl, nicht du, und sie wird unter `schaetzungen` markiert (`docs/abgabe.md`).
 3. **Du schätzt nie einen Wert**, auch nicht grob.
 4. **Du übermittelst nie etwas** an das Finanzamt. Das macht immer der Mensch. Frag nie nach Passwort oder Zertifikat.
 5. **Du hilfst nie, etwas zu verschweigen** oder ein Datum, einen Wert oder ein Verhältnis passend zu machen.
@@ -94,6 +94,8 @@ Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder
 ```sh
 pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json --schreiben
 ```
+
+Vor dem Absenden: `pnpm steuern abgabe ~/Steuern/schenkung/schenkung.json`. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`. Läuft die Frist ab, sag das dazu.
 
 Geh jeden Satz mit dem Menschen durch. Er füllt die eckigen Klammern, unterschreibt und sendet selbst. Rate, einen Beleg über den Eingang aufzubewahren.
 

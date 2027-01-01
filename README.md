@@ -33,6 +33,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
 | **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
+| **Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze** | Alle, die mit einer Datei dieses Programms etwas abgeben | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
@@ -61,7 +62,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 720 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 731 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -159,7 +160,8 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 2. Starte deinen Agenten im Ordner `steuern` und sag, was du brauchst: „Bereite meine Umsatzsteuer-Voranmeldung für März 2026 vor. Meine Unterlagen liegen in ~/Steuern/2026.“
 3. Der Agent fragt nach, was fehlt, und legt deine Buchungsdatei in deinem Ordner an. Das Format steht in [`docs/buchungsdatei.md`](docs/buchungsdatei.md).
 4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist. Gibt es nur ein PDF, z. B. von der Kreditkarte, überträgt der Agent es in eine [Auszugsdatei](docs/auszugsdatei.md), und das Programm prüft, ob sie aufgeht. Aus Qonto und Stripe holt [`pnpm abruf`](docs/abruf.md) Umsätze und Belege.
-5. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
+5. Fehlt ein Beleg noch, kannst du die Zahl als [Schätzung](docs/abgabe.md) markieren. `pnpm steuern abgabe` sagt dir vor der Abgabe, ob noch etwas offen ist.
+6. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
 
 Für die Einkommensteuer gibt es den Skill `einkommensteuer` und die [Einkommensteuerdatei](docs/einkommensteuerdatei.md). Für den Jahresabschluss einer Holding geht es genauso, das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md). Für eine GmbH oder UG mit laufendem Geschäft gibt es den Skill `jahresabschluss-gmbh` und die [Abschlussdatei](docs/abschlussdatei.md). Für eingebrachte GmbH-Anteile gibt es den Skill `anteilstausch`, das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Für eine vermietete Wohnung gibt es den Skill `anlage-v` und die [Vermietungsdatei](docs/vermietungsdatei.md). Einen Bescheid vergleicht der Skill `steuerbescheid` mit deiner Erklärung, das Format steht in [`docs/bescheiddatei.md`](docs/bescheiddatei.md). Für Angestellte gibt es den Skill `anlage-n` und die [Datei für die Anlage N](docs/anlage-n-datei.md). Für Zinsen, Dividenden und Aktien gibt es `anlage-kap` und die [Datei für die Anlage KAP](docs/anlage-kap-datei.md). Mit einem Agenten durchgespielt sind diese Skills noch nicht.
 

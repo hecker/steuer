@@ -1,5 +1,6 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
 import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
+import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
@@ -175,6 +176,13 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: ABRUF_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    titel: "Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze",
+    fuerWen: "Alle, die mit einer Datei dieses Programms etwas abgeben",
+    jahre: unterstuetzteJahre("abgabe"),
+    nichtUnterstuetzt: ABGABE_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
   {

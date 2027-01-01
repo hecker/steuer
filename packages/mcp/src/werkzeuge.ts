@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { NUR_ORDNER, durchsuche } from "@steuern/umgebung";
 import { ANLEITUNGEN, anleitung } from "./anleitungen.ts";
 
-interface Feld { type: "string" | "array"; description: string; pflicht?: true; muster?: string; werte?: readonly string[] }
+interface Feld { type: "string" | "array"; description: string; pflicht?: true | undefined; muster?: string; werte?: readonly string[] }
 interface Werkzeug { name: string; titel: string; beschreibung: string; felder: Record<string, Feld>; json?: false }
 export interface Ergebnis { text: string; fehler: boolean }
 
@@ -95,6 +95,18 @@ const BEFEHLE: readonly Werkzeug[] = [
       angaben: { type: "string", description: "Kontoangaben (JSON), bei CSV nötig, siehe Anleitung „docs/kontoabgleich.md“" },
     },
   },
+  {
+    name: "abgabe", titel: "Prüfung vor der Abgabe", beschreibung: "Prüft vor jeder Abgabe alles auf einmal: geschätzte Zahlen, offene Fragen und unerklärte Umsätze. Nur „bereit“: true heißt, dass nichts offen ist. Sonst sag dem Menschen, was in „offen“ steht.",
+    felder: {
+      datei: datei("Datei, aus der etwas abgegeben wird (JSON)"),
+      anlage: { type: "array", description: "Weitere Dateien dazu (JSON), z. B. Abschlussdatei, Gewerbesteuerdatei oder die Anlagen der Einkommensteuer, Pfade ab dem freigegebenen Ordner" },
+      zeitraum: { ...zeitraum, pflicht: undefined, description: "Nur für Voranmeldung und Zusammenfassende Meldung: 2026-03 für einen Monat, 2026-Q1 für ein Quartal" },
+      jahr: { type: "string", description: "Nur bei einer Kryptodatei: Steuerjahr, z. B. 2026", muster: "^\\d{4}$" },
+      auszug: { type: "array", description: "Kontoauszüge (CAMT.053 oder CSV), Pfade ab dem freigegebenen Ordner" },
+      kontoangaben: { type: "string", description: "Kontoangaben (JSON), nur mit „auszug“" },
+      "ohne-auszug": { type: "string", description: "Grund, warum es keinen Auszug gibt. Nur wenn der Mensch das ausdrücklich so entscheidet, mit seinem Grund" },
+    },
+  },
   { name: "umfang", titel: "Was geht und was nicht", beschreibung: "Nennt unterstützte und nicht unterstützte Fälle. Vor dem ersten Ergebnis mit dem Menschen durchgehen.", felder: {}, json: false },
 ];
 
@@ -161,6 +173,8 @@ function rechne(wurzel: string, werkzeug: Werkzeug, werte: Record<string, unknow
   return new Promise((fertig) => {
     execFile(process.execPath, [PROGRAMM, ...args], { cwd: wurzel, env: { ...process.env, [NUR_ORDNER]: wurzel }, encoding: "utf8", maxBuffer: 50_000_000, timeout: FRIST_MS, signal: abbruch, windowsHide: true }, (fehler, stdout, stderr) => {
       if (!fehler) return fertig({ text: stdout, fehler: false });
+      // „abgabe“ hat ein Ergebnis, es lautet nur Nein.
+      if (fehler.code as unknown === 3 && stdout) return fertig({ text: stdout, fehler: false });
       if (fehler.code === 1 && stdout) return fertig({ text: stdout, fehler: true });
       // Bei falschen Angaben hängt das Programm seine Hilfe an. Sie gilt für das Terminal.
       if (fehler.code === 1 && stderr.startsWith("Abgebrochen") || fehler.code as unknown === 2) return fertig({ text: stderr.split("\n\nAufruf:")[0] ?? "", fehler: true });

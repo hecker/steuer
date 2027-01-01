@@ -2,7 +2,7 @@
 import { alsText, type Zeitraumstand } from "@steuern/rechenkern";
 import type { Betrieb } from "./daten.ts";
 import { type Html, html } from "./html.ts";
-import { type Rahmen, abschnitt, adresse, datum, geld, geruest, hinweise, klaerung, kopierwert, nichtEnthalten, ohneKlaeren, titelblock, umsatzsteuer, zeitraumadresse } from "./seiten.ts";
+import { type Rahmen, abschnitt, adresse, datum, geld, geruest, hinweise, klaerung, kopierwert, nichtEnthalten, ohneKlaeren, titelblock, umsatzsteuer, vorDemAbsenden, zeitraumadresse } from "./seiten.ts";
 
 export function elster(r: Rahmen, d: Betrieb, z: Zeitraumstand): Html {
   const v = z.voranmeldung;
@@ -14,8 +14,10 @@ export function elster(r: Rahmen, d: Betrieb, z: Zeitraumstand): Html {
     : z.stand === "gebucht" ? "Für diesen Zeitraum ist schon eine Zahlung gebucht. Wahrscheinlich ist er gemeldet."
     : z.stand === "weicht-ab" ? "Die gebuchte Zahlung passt nicht zur Berechnung. Bitte zuerst klären."
     : null;
+  const offen = v.abgabe.noetig && !["kommt", "laeuft", "gebucht"].includes(z.stand) ? vorDemAbsenden(d, z).anzahl : 0;
   return geruest(r, `Eintippen: Umsatzsteuer ${z.zeitraum.bezeichnung}`, d, "/umsatzsteuer", html`${titelblock(`Zum Eintippen: Umsatzsteuer ${z.zeitraum.bezeichnung}`, html`<a class="nicht-drucken" href="${zeitraumadresse(d, z.zeitraum.schluessel)}">Zurück zur Herkunft der Zahlen</a>`)}
 ${warnung && html`<p class="band warnung">${warnung}</p>`}
+${offen > 0 && html`<p class="band warnung">Noch nicht absenden: ${offen === 1 ? "1 Punkt ist" : `${offen} Punkte sind`} offen. <a href="${zeitraumadresse(d, z.zeitraum.schluessel)}#klaeren">Was noch fehlt</a></p>`}
 ${!v.abgabe.noetig && html`<p class="band" data-fremd>${v.abgabe.grund}</p>`}
 ${klaerung(d)}
 ${abschnitt("1. Formular öffnen", html`<p>In „Mein ELSTER“ unter <b>Alle Formulare</b>, <b>Umsatzsteuer</b>, <b>Umsatzsteuer-Voranmeldung</b>. Das Jahr ist <b>${v.jahr}</b>, der Zeitraum <b>${z.zeitraum.bezeichnung}</b>.${v.frist && html` Frist: ${datum(v.frist.faellig)}.`}</p>`)}

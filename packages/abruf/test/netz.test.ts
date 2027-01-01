@@ -48,7 +48,8 @@ test("Alle Befehle aus AGENTS.md, App, MCP-Server und „abruf“ ohne Auftrag: 
   const befehle = [...readFileSync(join(wurzel, "AGENTS.md"), "utf8").matchAll(/^pnpm steuern ([^#\n]+)/gm)].map((m) => m[1]!.trim().split(/\s+/));
   assert.ok(befehle.length > 25);
   await Promise.all([0, 1].map(async (spur) => {
-    for (const args of befehle.filter((_, i) => i % 2 === spur)) assert.ok([0, 1].includes((await starte("packages/cli/src/main.ts", args)).status), args.join(" "));
+    // „abgabe“ endet mit 3, wenn noch etwas offen ist
+    for (const args of befehle.filter((_, i) => i % 2 === spur)) assert.ok([0, 1, ...(args[0] === "abgabe" ? [3] : [])].includes((await starte("packages/cli/src/main.ts", args)).status), args.join(" "));
   }));
   for (const args of [[], ["--hilfe"], ["qonto"], ["stripe", "--von", "2026-01"], ["zugang", "qonto"]]) {
     const { status, text } = await starte("packages/abruf/src/main.ts", args);

@@ -10,7 +10,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 ## Feste Regeln
 
 1. **Du rechnest nie selbst.** Jede Zahl im Ergebnis kommt aus `pnpm steuern anlage-v`.
-2. **Du rätst nie.** Ist etwas unklar, frag nach. Offene Punkte kommen in `offene-punkte-vermietung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`.
+2. **Du rätst nie.** Ist etwas unklar, frag nach. Offene Punkte kommen in `offene-punkte-vermietung.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`. Will der Mensch bis zum Beleg schätzen, nennt er die Zahl, nicht du, und sie wird unter `schaetzungen` markiert (`docs/abgabe.md`).
 3. **Du schätzt nie** die ortsübliche Miete oder die Aufteilung auf Gebäude und Boden.
 4. **Du übermittelst nie etwas** an das Finanzamt. Frag nie nach Passwort oder Zertifikat.
 5. **Echte Daten liegen außerhalb dieses Repos**, z. B. in `~/Steuern/2025/`.
@@ -76,5 +76,13 @@ pnpm steuern anlage-v ~/Steuern/2025/vermietung-2025.json
 6. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
 Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
+
+**Zuerst prüfen**, ob noch etwas offen ist:
+
+```sh
+pnpm steuern abgabe ~/Steuern/2025/vermietung-2025.json
+```
+
+Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Eintragen und absenden macht der Mensch selbst in „Mein ELSTER“. Sieht eine Seite dort anders aus, geh nach dem, was er sieht.

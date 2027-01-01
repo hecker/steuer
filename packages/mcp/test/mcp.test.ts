@@ -12,6 +12,7 @@ const basis = realpathSync(mkdtempSync(join(tmpdir(), "steuern-mcp-")));
 const ordner = join(basis, "Steuern");
 cpSync(join(wurzel, "beispiel"), ordner, { recursive: true });
 cpSync(join(wurzel, "packages/cli/beispiel/konto"), join(ordner, "konto"), { recursive: true });
+cpSync(join(wurzel, "packages/cli/beispiel/abgabe"), join(ordner, "abgabe"), { recursive: true });
 /** Liegt neben dem freigegebenen Ordner und wäre eine gültige Buchungsdatei. */
 cpSync(join(wurzel, "beispiel/atelier-2025.json"), join(basis, "privat.json"));
 mkdirSync(join(ordner, ".versteckt"));
@@ -108,6 +109,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["rechnung", { datei: "e-rechnung-2026.xml", "bild-brutto": "385,56" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: "konto/konto-csv-2026.json" }],
+    ["abgabe", { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q1", auszug: ["abgabe/auszug-2026-q1.xml"], kontoangaben: "abgabe/konto-2026.json" }],
     ["umfang", {}],
   ];
   const { result } = await v.frage("tools/list");
@@ -122,6 +124,17 @@ test("Gleiche Zahlen wie im Terminal", async () => {
   // Von Hand gerechnet, siehe beispiel/README.md
   const ustva = JSON.parse((await v.rufe("ustva", { datei: "atelier-2025.json", zeitraum: "2025-Q1" })).text);
   assert.equal(ustva.positionen.at(-1).eingabe, "114,50");
+});
+
+test("Prüfung vor der Abgabe: Nein ist ein Ergebnis und kein Fehler", async () => {
+  const werte = { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q2", "ohne-auszug": "Konto von Hand verglichen" };
+  const { text, isError } = await v.rufe("abgabe", werte);
+  assert.equal(isError, false);
+  const a = JSON.parse(text);
+  assert.deepEqual([a.bereit, a.offen.map((p: { art: string }) => p.art)], [false, ["schaetzung", "frage"]]);
+  assert.match(a.offen[1].text, /Bahnfahrt/);
+  assert.equal(JSON.parse((await v.rufe("ustva", { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q2" })).text).vorlaeufig, true);
+  assert.equal((await v.rufe("abgabe", { datei: "aktienvergleich-2027.json" })).isError, true);
 });
 
 test("Außerhalb des Ordners ist nichts lesbar, auch nicht über Links", async () => {

@@ -10,7 +10,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 ## Feste Regeln
 
 1. **Du rechnest nie selbst.** Jede Zahl und jeder Tag kommt aus `pnpm steuern`.
-2. **Du rätst nie.** Fehlt ein Kauf, ein Kurs oder ein Satz, frag nach. Offene Punkte kommen in `offene-punkte-geldanlage.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`.
+2. **Du rätst nie.** Fehlt ein Kauf, ein Kurs oder ein Satz, frag nach. Offene Punkte kommen in `offene-punkte-geldanlage.md` neben der Datei: je Frage eine Zeile mit `- [ ]`, beantwortet `- [x]`. Will der Mensch bis zum Beleg schätzen, nennt er die Zahl, nicht du, und sie wird unter `schaetzungen` markiert (`docs/abgabe.md`).
 3. **Du empfiehlst keine Anlage** und sagst keine Kurse oder Renditen voraus.
 4. **Du übermittelst nie etwas** an das Finanzamt und fragst nie nach Passwort, Zertifikat, privatem Schlüssel oder Wiederherstellungswörtern.
 5. **Echte Daten liegen außerhalb dieses Repos**, z. B. in `~/Steuern/geldanlage/`.
@@ -32,6 +32,8 @@ Format: `docs/kryptodatei.md`. Zum Ausprobieren: `beispiel/krypto-2026.json`.
 5. **Rechnen:** `pnpm steuern krypto <datei> --jahr 2026`
 6. **Bestand vergleichen:** Passt der Bestand am Ende zu den echten Wallets? Wenn nicht, fehlt eine Bewegung. Klär das zuerst.
 7. **Erklären:** Was ist zu versteuern, was ist steuerfrei und warum? Dann offene Punkte und Hinweise, auch den zur geplanten Gesetzesänderung. Sag, dass die Zeilen der Anlage SO nicht geprüft sind.
+
+Bevor der Mensch die Zahlen einträgt: `pnpm steuern abgabe <datei> --jahr 2026`. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Fragt jemand nach Verkäufen ab 2027, sag: Das Recht dafür ist nicht entschieden, das Programm rechnet sie nicht.
 

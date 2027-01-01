@@ -376,3 +376,17 @@ test("Kalender: nur Offenes, ohne Beträge, jede Zeile höchstens 75 Bytes", () 
   const sonder = rechne(akte("person", [jahr("person", 2025)], { weitere: [{ was: "Brief an A; B, C\\D", bis: "2026-12-01" }] }));
   assert.match(kalenderdatei(sonder.fristen, HEUTE).replaceAll("\r\n ", ""), /Brief an A\\; B\\, C\\\\D/);
 });
+
+test("Übersicht: Eine Datei mit Schätzung wird ausgewertet und als vorläufig gemeldet", () => {
+  const dateien = beispiel();
+  const schaetzungen = [{ felder: ["betrag"], grund: "Beleg fehlt", grundlage: "Vorjahr", ersetztDurch: "Beleg" }];
+  const mit = dateien.map((d) => {
+    if (!d.pfad.endsWith("schenkung-2026.json")) return d;
+    const inhalt = JSON.parse(d.text);
+    return { ...d, text: JSON.stringify({ ...inhalt, positionen: [{ ...inhalt.positionen[0], schaetzungen }] }) };
+  });
+  const [ohne, u] = [berechneUebersicht(dateien, HEUTE), berechneUebersicht(mit, HEUTE)];
+  assert.deepEqual(u.fristen, ohne.fristen);
+  assert.deepEqual([ohne.schaetzungen.length, u.schaetzungen.length], [0, 1]);
+  assert.deepEqual(u.klaeren.filter((k) => !ohne.klaeren.some((o) => o.text === k.text)).map((k) => k.text), ["In „mira-sandkorn/schenkung-2026.json“ ist etwas geschätzt. Was daraus folgt, ist vorläufig."]);
+});

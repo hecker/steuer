@@ -37,7 +37,7 @@ test("Vorjahr: falsche Aufrufe und Abbruch ohne Ergebnis", () => {
   assert.match(cli("vorjahr", euer).stderr, /Datei für 2026 angeben/);
   assert.match(cli("vorjahr", abschluss, "--anlage", neu).stderr, /nur beim Vergleich/);
   assert.match(cli("vorjahr", euer, "--anlage", neu, "--anlage", neu).stderr, /nur eine Datei/);
-  assert.match(cli("euer", neu, "--anlage", euer).stderr, /„est“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“ und „vorjahr“/);
+  assert.match(cli("euer", neu, "--anlage", euer).stderr, /„est“, .*„vorjahr“/);
   const ordner = mkdtempSync(join(tmpdir(), "steuern-vorjahr-"));
   try {
     const falsch = join(ordner, "v.json");
