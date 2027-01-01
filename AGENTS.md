@@ -23,7 +23,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Private Geldanlage: Krypto, Aktien privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 | Anlage V für eine vermietete Wohnung oder ein Haus | `.agents/skills/anlage-v/SKILL.md` |
-| Schenkung oder Erbschaft, auch mit Immobilie: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
+| Schenkung oder Erbschaft, auch mit Immobilie, Hausrat, Pflege oder Zugewinn: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
 | GmbH oder UG auflösen: Sperrjahr, Bilanzen, Steuern der Liquidation, Verteilung | `.agents/skills/liquidation/SKILL.md` |
@@ -94,6 +94,7 @@ pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json     # Immobilie mit Nießbrauch und Kredit
+pnpm steuern schenkung beispiel/erbfall-ehepartner-2025.json      # Ehepartner erbt, mit Hausrat und Zugewinn
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern liquidation beispiel/liquidation-2027.json           # auch --json

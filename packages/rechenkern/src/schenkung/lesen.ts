@@ -6,15 +6,14 @@ import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  type Erwerbsposten, type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
+  type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
 } from "./format.ts";
+import { leseGegenstaende, lesePflege, lesePosition, leseZugewinn } from "./befreiung-lesen.ts";
 import { leseAbzug, leseImmobilie } from "./immobilie-lesen.ts";
 import { versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
 
 /** So lange nach dem Tod des Vaters gilt ein Kind noch als seines (§ 1593 BGB). Wer bis dahin geboren wird, kann erben (§ 1923 Abs. 2 BGB). */
 const TAGE_BIS_GEBURT = 300;
-
-const posten = (l: HoldingLeser): Erwerbsposten => ({ was: l.text("was"), betrag: l.groesserNull("betrag") });
 
 function leseFrueheren(l: HoldingLeser): FruehererErwerb {
   const am = l.tag("am");
@@ -60,7 +59,11 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
     bekanntSeit: erbfall || l.hat("bekanntSeit") ? l.tag("bekanntSeit") : am,
     urkunde: l.auswahl("urkunde", URKUNDEN),
     auslandsvermoegen: l.antwort("auslandsvermoegen"),
-    positionen: l.liste("positionen", posten),
+    positionen: l.liste("positionen", (p) => lesePosition(p, art)),
+    gegenstaende: l.hat("gegenstaende") ? leseGegenstaende(l.abschnitt("gegenstaende")) : null,
+    pflege: l.hat("pflege") ? lesePflege(l.abschnitt("pflege")) : null,
+    zugewinn: l.hat("zugewinn") ? leseZugewinn(l.abschnitt("zugewinn"), { art, am, verhaeltnis }) : null,
+    steuerUebernahme: l.jaNein("steuerUebernahme", false),
     abzuege: l.liste("abzuege", (p) => leseAbzug(p, immobilien.length > 0)),
     erbfallkosten: erbfall ? leseErbfallkosten(l.abschnitt("erbfallkosten"), wissen.wert("erbfallkostenPauschale")) : null,
     geburtstag: null,
@@ -83,7 +86,11 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   if (immobilien.filter((i) => i.familienheim).length > 1) l.melde("Mehr als ein Familienheim wird nicht unterstützt. Hauptsächlich leben kann man nur in einer Wohnung. Trag bei den anderen Immobilien „familienheim“ null ein.");
   if (erbfall && datei.abzuege.some((a) => a.art === "kosten")) l.melde("„kosten“ gibt es nur bei einer Schenkung. Kosten im Erbfall gehören zu „erbfallkosten“.");
   if (immobilien.length > 0 && !erbfall && datei.urkunde !== "deutscher-notar") l.melde("Wer eine Immobilie in Deutschland verschenkt, braucht dafür einen Notar (§ 311b BGB). Trag bei „urkunde“ „deutscher-notar“ ein. Andere Wege werden nicht unterstützt.");
-  if (datei.positionen.length === 0 && immobilien.length === 0) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
+  const geschenke = datei.positionen.filter((p) => p.steuerfrei);
+  if (geschenke.length > 0 && geschenke.length === datei.positionen.length && !datei.gegenstaende && immobilien.length === 0) l.melde("Alle „positionen“ sind als steuerfrei markiert. Dann gibt es hier nichts zu rechnen.");
+  if (geschenke.length > 0 && datei.abzuege.some((a) => a.art !== "kosten")) l.melde("„steuerfrei“ bei „positionen“ geht nicht zusammen mit „abzuege“. Ein Abzug, der zu etwas Steuerfreiem gehört, zählt nicht, und das teilt das Programm hier nicht auf.");
+  if (datei.pflege && datei.zugewinn) l.melde("„pflege“ und „zugewinn“ zusammen werden nicht unterstützt: Ob der Freibetrag für Pflege den Ausgleich kürzt, ist für uns nicht amtlich belegt. Ohne „pflege“ rechnet das Programm eine Obergrenze.");
+  if (datei.positionen.length === 0 && immobilien.length === 0 && !datei.gegenstaende) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
   if (am > heute && erbfall) l.melde(`Der Todestag ${tagAlsText(am)} liegt in der Zukunft.`);
   if (datei.bekanntSeit < am) l.melde("„bekanntSeit“ liegt vor „am“.");
   for (const f of datei.fruehere) {
@@ -93,6 +100,7 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
 
   if (fehler.length === 0) {
     const beginn = zeitraumBeginn(am, wissen);
+    if (datei.steuerUebernahme && datei.fruehere.some((x) => x.am >= beginn)) l.melde("„steuerUebernahme“ zusammen mit früheren Erwerben aus den letzten zehn Jahren wird nicht unterstützt. Wie beides zusammen zu rechnen ist, ist für uns nicht amtlich belegt.");
     for (const f of datei.fruehere.filter((x) => x.am >= beginn && x.freibetragVerbraucht === null)) {
       const davor = datei.fruehere.find((x) => x.am < beginn && x.am >= zeitraumBeginn(f.am, wissen));
       if (davor) l.melde(`Beim Erwerb vom ${tagAlsText(f.am)} fehlt „freibetragVerbraucht“. Der Erwerb vom ${tagAlsText(davor.am)} zählt heute nicht mehr mit, hat damals aber schon Freibetrag verbraucht. Trag ein, wie viel Freibetrag für den Erwerb vom ${tagAlsText(f.am)} noch übrig war, laut Bescheid oder Steuerberatung. War nichts mehr übrig: "0,00".`);
@@ -103,7 +111,7 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   for (const [frage, text] of Object.entries(SCHENKUNG_AUSSCHLUESSE) as [SchenkungAusschluss, string][]) if (a.antwort(frage)) fehler.push(`Nicht unterstützt: ${text}`);
   a.unbekannteFelder();
   l.unbekannteFelder();
-  if (fehler.length === 0 && summe(datei.abzuege.map((p) => p.betrag)) >= summe([...datei.positionen.map((p) => p.betrag), ...immobilien.map((i) => anteil(i.wert, i.anteil.zaehler, i.anteil.nenner) - summe(i.schulden.map((s) => s.betrag)))])) {
+  if (fehler.length === 0 && summe(datei.abzuege.map((p) => p.betrag)) >= summe([...datei.positionen.map((p) => p.betrag), datei.gegenstaende?.hausrat ?? 0, datei.gegenstaende?.andere ?? 0, ...immobilien.map((i) => anteil(i.wert, i.anteil.zaehler, i.anteil.nenner) - summe(i.schulden.map((s) => s.betrag)))])) {
     fehler.push("Die Abzüge sind so hoch wie der Erwerb oder höher. Es bleibt nichts zu versteuern. Solche Fälle werden nicht unterstützt.");
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);

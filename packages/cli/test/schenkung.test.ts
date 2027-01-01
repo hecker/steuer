@@ -26,6 +26,13 @@ test("Schenkung einer Immobilie: Rechenweg und Tage", () => {
   assert.match(stdout, /Diese Tage merken:\n- 20\.05\.2029: [^\n]+\n- 15\.03\.2032: /);
 });
 
+test("Ehepartner erbt: Hausrat und Zugewinn", () => {
+  const { status, stdout, stderr } = cli("schenkung", join(wurzel, "beispiel/erbfall-ehepartner-2025.json"));
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Voraussichtliche Steuer: 1\.778,00 €/);
+  assert.match(stdout, /Zugewinnausgleich, höchstens der Erwerb\s+-484\.493,00 €/);
+});
+
 test("Schenkung: falsche Aufrufe", () => {
   assert.equal(cli("schenkung", beispiel, "--xml").status, 2);
   assert.equal(cli("schenkung", beispiel, "--json", "--schreiben").status, 2);

@@ -1,7 +1,10 @@
 import { AUSKUNFT_VORHER } from "../auskunft/format.ts";
 import { type Tag, jahrVon, landesfeiertage, monatsende, naechsterWerktag, tagAlsText } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { GESCHENK_BEFREIUNGEN } from "./befreiung-format.ts";
+import { befreiungsquellen, befreiungswissen, rechneGegenstaende, rechnePflege, rechneZugewinn } from "./befreiung.ts";
 import { SCHENKUNG_NICHT_UNTERSTUETZT, type FruehererErwerb, type Schenkungsdatei, type Steuerklasse, VERHAELTNISSE } from "./format.ts";
 import { type Immobilienergebnis, type Termin, immobilieImBrief, immobilienhinweise, immobilienquellen, nichtAbziehbar, rechneImmobilie } from "./immobilie.ts";
 import { leseSchenkung } from "./lesen.ts";
@@ -27,6 +30,8 @@ export interface Schenkungsergebnis {
   immobilien: Omit<Immobilienergebnis, "schritte">[];
   /** Steuer, wenn die Befreiung für ein geerbtes Familienheim rückwirkend wegfällt. null ohne solche Befreiung */
   ohneFamilienheimCent: Cent | null;
+  /** Steuer, wenn das Finanzamt ein als üblich oder angemessen markiertes Geschenk nicht anerkennt. null ohne solches Geschenk */
+  ohneGeschenkbefreiungCent: Cent | null;
   termine: Termin[];
   rechnung: { titel: string; schritte: Rechenschritt[] }[];
   /** `frist` gilt für Erben oder Schenker. `beschenkter` steht nur da, wenn der Beschenkte später davon erfahren hat und deshalb länger Zeit hat */
@@ -99,13 +104,25 @@ function brief(d: Schenkungsdatei, immobilien: readonly Immobilienergebnis[]): s
     ...person(geber, d.von), ...person(schenkung ? "Beschenkte Person" : "Erwerber", d.an), "",
     ...(schenkung ? [`Ausgeführt am: ${tagAlsText(d.am)}`, ...(d.bekanntSeit > d.am ? [`Der beschenkten Person bekannt seit: ${tagAlsText(d.bekanntSeit)}`] : []), "Rechtsgrund: Schenkung"] : [`Todestag: ${tagAlsText(d.am)}`, "Sterbeort: [eintragen]", `Kenntnis seit: ${tagAlsText(d.bekanntSeit)}`, "Rechtsgrund: [gesetzliche Erbfolge, Testament, Vermächtnis oder Pflichtteil]"]),
     `Verhältnis des Erwerbers: ${verhaeltnisImBrief(d)}`, "",
-    "Gegenstand und Wert:", ...d.immobilien.flatMap((x, i) => immobilieImBrief(x, immobilien[i] as Immobilienergebnis)), ...d.positionen.map((p) => `- ${p.was}: ${alsText(p.betrag)}`),
+    "Gegenstand und Wert:", ...d.immobilien.flatMap((x, i) => immobilieImBrief(x, immobilien[i] as Immobilienergebnis)), ...d.positionen.map((p) => `- ${p.was}: ${alsText(p.betrag)}${p.steuerfrei ? `, ${GESCHENK_BEFREIUNGEN[p.steuerfrei]}` : ""}`),
+    ...(d.gegenstaende && d.gegenstaende.hausrat > 0 ? [`- Hausrat: ${alsText(d.gegenstaende.hausrat)}`] : []), ...(d.gegenstaende && d.gegenstaende.andere > 0 ? [`- Andere bewegliche Gegenstände [aufzählen]: ${alsText(d.gegenstaende.andere)}`] : []),
     ...(d.abzuege.length > 0 ? ["Davon gehen ab:", ...d.abzuege.map((p) => `- ${p.was}: ${alsText(p.betrag)}`)] : []), "",
     ...(d.fruehere.length > 0
       ? ["Frühere Zuwendungen derselben Person:", ...d.fruehere.map((f) => `- ${tagAlsText(f.am)}: [Art eintragen], ${alsText(f.wert)}`)]
       : ["Frühere Zuwendungen derselben Person: keine"]),
+    ...(d.pflege ? ["", "Der Erwerber hat die Person gepflegt oder unterhalten. Der Freibetrag nach § 13 Abs. 1 Nr. 9 ErbStG wird beantragt. Nachweise: [eintragen]"] : []),
+    ...(d.zugewinn ? ["", `Güterstand: Zugewinngemeinschaft seit ${tagAlsText(d.zugewinn.beginn)}. Der Ausgleich nach § 5 Abs. 1 ErbStG wird beantragt. Aufstellung der Vermögen: [beilegen]`] : []),
+    ...(d.steuerUebernahme ? ["", schenkung ? "Die Schenkungsteuer übernimmt: [Schenker oder andere Person eintragen]" : "Die Steuer soll nach dem Willen der verstorbenen Person zahlen: [eintragen]"] : []),
     "", "Mit freundlichen Grüßen", "", "", schenkung ? "[Unterschriften von Schenker und beschenkter Person]" : "[Unterschrift]",
   ].join("\n");
+}
+
+function zugewinnhinweise(d: Schenkungsdatei, nichtAbgezogen: Cent): string[] {
+  return [
+    "Der Zugewinnausgleich hier gilt nur für die Steuer. Geld bekommst du dadurch nicht. Das Finanzamt will das Vermögen von euch beiden am Anfang und am Ende sehen, mit Belegen.",
+    ...(d.zugewinn?.indexTodesjahr ? ["Den Preisindex für das Todesjahr hast du selbst eingetragen. Vergleich ihn mit dem Wert, den das Bundesfinanzministerium später veröffentlicht."] : []),
+    ...(nichtAbgezogen > 0 ? ["Ein Teil der übrigen Schulden zählt nicht, weil er auf Steuerfreies entfällt. Ob das den Zugewinnausgleich wieder erhöht, ist für uns nicht amtlich belegt. Das Programm erhöht ihn nicht. Die Steuer ist deshalb eine Obergrenze."] : []),
+  ];
 }
 
 /** Schenkung- und Erbschaftsteuer für einen Erwerb, mit früheren Erwerben derselben Person (§§ 10, 14 bis 19 ErbStG). */
@@ -118,15 +135,45 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
 
   const immobilien = d.immobilien.map((i) => rechneImmobilie(i, d, ladeWissen("schenkung-immobilie", jahrVon(d.am))));
   const rechnung: Schenkungsergebnis["rechnung"] = immobilien.map((i) => ({ titel: `Immobilie: ${i.was}`, schritte: i.schritte }));
-  const erwerb: Rechenschritt[] = [...immobilien.map((i) => ({ text: i.was, betragCent: i.restCent })), ...d.positionen.map((p) => ({ text: p.was, betragCent: p.betrag })), ...d.abzuege.map((p) => ({ text: p.was, betragCent: -p.betrag }))];
-  const nichtAbgezogen = nichtAbziehbar(d, immobilien);
+  const befreiung = befreiungswissen(d.am);
+  const gegenstaende = d.gegenstaende ? rechneGegenstaende(d.gegenstaende, klasse, befreiung) : null;
+  const erwerb: Rechenschritt[] = [...immobilien.map((i) => ({ text: i.was, betragCent: i.restCent })), ...d.positionen.flatMap((p) => [{ text: p.was, betragCent: p.betrag }, ...(p.steuerfrei ? [{ text: `Davon ab: ${GESCHENK_BEFREIUNGEN[p.steuerfrei]}`, betragCent: -p.betrag }] : [])]), ...(gegenstaende?.schritte ?? []), ...d.abzuege.map((p) => ({ text: p.was, betragCent: -p.betrag }))];
+  const nichtAbgezogen = nichtAbziehbar({ positionen: [...d.positionen, ...(d.gegenstaende ? [{ was: "Gegenstände", betrag: d.gegenstaende.hausrat + d.gegenstaende.andere, steuerfrei: null }] : [])], abzuege: d.abzuege }, immobilien);
   if (nichtAbgezogen > 0) erwerb.push({ text: "Nicht abziehbar: Anteil der Schulden, der auf Steuerfreies entfällt", betragCent: nichtAbgezogen });
   if (d.erbfallkosten) {
     const { nachgewiesen, pauschale } = d.erbfallkosten;
     const abzug = Math.max(nachgewiesen, pauschale);
     if (abzug > 0) erwerb.push({ text: nachgewiesen > pauschale ? "Erbfallkosten laut Belegen" : "Erbfallkosten, Pauschale", betragCent: -abzug });
   }
-  const wertCent = Math.max(0, summe(erwerb.map((s) => s.betragCent)));
+  const bisher = (): Cent => Math.max(0, summe(erwerb.map((s) => s.betragCent)));
+  if (d.pflege) {
+    const { freiCent, schritte } = rechnePflege(d.pflege, befreiung);
+    rechnung.push({ titel: "Freibetrag für Pflege (§ 13 Abs. 1 Nr. 9 ErbStG)", schritte });
+    erwerb.push({ text: "Freibetrag für Pflege, höchstens der Erwerb", betragCent: -Math.min(freiCent, bisher()) });
+  }
+  if (d.zugewinn) {
+    const befreit = summe(immobilien.map((i) => i.befreitCent - (i.lastenCent - i.abziehbarCent))) + (gegenstaende?.befreitCent ?? 0);
+    const erworben = summe([...d.positionen.map((p) => p.betrag), d.gegenstaende?.hausrat ?? 0, d.gegenstaende?.andere ?? 0, ...immobilien.map((i) => i.wertCent - i.lastenCent), ...d.abzuege.map((a) => -a.betrag)]);
+    const nachlass = d.zugewinn.steuerwert + d.zugewinn.vertraege;
+    if (erworben > nachlass) throw new SteuernFehler(`Die Angaben passen nicht zusammen: Du bekommst nach Schulden ${alsText(erworben)}, aber „steuerwert“ und „vertraege“ unter „zugewinn“ sind zusammen nur ${alsText(nachlass)}. Bitte prüfen.`);
+    const { freiCent, schritte } = rechneZugewinn(d.zugewinn, d.am, befreit);
+    rechnung.push({ titel: "Zugewinnausgleich (§ 5 Abs. 1 ErbStG)", schritte });
+    erwerb.push({ text: "Zugewinnausgleich, höchstens der Erwerb", betragCent: -Math.min(freiCent, bisher()) });
+    hinweise.push(...zugewinnhinweise(d, nichtAbgezogen));
+  }
+  if (d.steuerUebernahme) {
+    const ohne = bisher();
+    const netto = abgerundet(ohne - Math.min(versorgungsfreibetrag(d, wissen), ohne) - freibetragCent);
+    const darauf = steuer(netto, klasse, wissen);
+    rechnung.push({ titel: "Übernommene Steuer (§ 10 Abs. 2 ErbStG)", schritte: [
+      { text: "Erwerb ohne die Steuer", betragCent: ohne },
+      { text: "Zu versteuern nach Freibeträgen, auf 100 € abgerundet", betragCent: netto },
+      { text: `Steuer darauf, ${darauf.satz} %${darauf.haerteausgleich ? " mit Härteausgleich" : ""}`, betragCent: darauf.steuerCent },
+    ] });
+    erwerb.push({ text: "Übernommene Steuer, zählt als weiteres Geschenk", betragCent: darauf.steuerCent });
+    hinweise.push(`Die Steuer zahlt jemand anderes. Deshalb zählt sie selbst zum Erwerb, aber nur einmal. ${d.art === "schenkung" ? "Das gilt, wenn es zur Schenkung so vereinbart ist. " : ""}Zahlt diese Person nicht, kann sich das Finanzamt trotzdem an den Empfänger halten (§ 20 Abs. 1 ErbStG).`);
+  }
+  const wertCent = bisher();
   erwerb.push({ text: "Wert des Erwerbs", betragCent: wertCent });
   rechnung.push({ titel: d.art === "schenkung" ? "Was geschenkt wurde" : "Was geerbt wurde", schritte: erwerb });
 
@@ -187,7 +234,10 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
     steuerCent = 0;
   }
 
-  if (d.verhaeltnis === "ehepartner" && d.art === "erbfall" && steuerCent > 0) hinweise.push("Ohne Ehevertrag ist meist ein Teil als Zugewinnausgleich steuerfrei (§ 5 ErbStG). Der ist hier nicht abgezogen. Die Steuer ist dann eine Obergrenze.");
+  if (d.verhaeltnis === "ehepartner" && d.art === "erbfall" && steuerCent > 0 && !d.zugewinn) hinweise.push("Ohne Ehevertrag ist meist ein Teil als Zugewinnausgleich steuerfrei (§ 5 ErbStG). Der ist hier nicht abgezogen. Die Steuer ist dann eine Obergrenze. Mit dem Abschnitt „zugewinn“ rechnet das Programm ihn.");
+  if (d.pflege) hinweise.push("Den Freibetrag für Pflege gibt es nur, soweit das Geschenk oder Erbe ein angemessener Lohn dafür ist. Das entscheidet das Finanzamt. Sammle Nachweise: Pflegegrad oder Attest, Art und Dauer der Hilfe.");
+  const ohneGeschenkbefreiungCent = d.positionen.some((p) => p.steuerfrei) ? rechne({ ...d, positionen: d.positionen.map((p) => ({ ...p, steuerfrei: null })) }, heute).steuerCent : null;
+  if (ohneGeschenkbefreiungCent !== null) hinweise.push(`Für übliche Geschenke, Unterhalt und Ausbildung gibt es keinen festen Betrag. Es kommt auf Anlass und Vermögen an, und das Finanzamt entscheidet. Zu viel Unterhalt ist ganz steuerpflichtig, nicht nur der Teil darüber (§ 13 Abs. 2 ErbStG). Ohne diese Befreiung wäre die Steuer ${alsText(ohneGeschenkbefreiungCent)}.`);
   if (klasse !== 1) hinweise.push("Gab es in der Familie eine Adoption? Dann kann eine günstigere Steuerklasse gelten (§ 15 Abs. 1a ErbStG). Kläre das früh. Die Frist für die Anzeige läuft trotzdem weiter.");
   const a = anzeige(d, wissen, hinweise);
   if (a.frist && a.frist < heute) hinweise.unshift(`Die Frist für die Anzeige ist ${a.beschenkter ? "für den Schenker " : ""}am ${tagAlsText(a.frist)} abgelaufen${a.beschenkter && a.beschenkter.frist < heute ? `, für den Beschenkten am ${tagAlsText(a.beschenkter.frist)}` : ""}. Ist sie noch nicht beim Finanzamt, hol sie sofort nach. Eine verschwiegene Schenkung oder Erbschaft kann Steuerhinterziehung sein.`);
@@ -204,11 +254,11 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
   const jahre = wissen.wert("zusammenrechnungJahre");
   return {
     art: d.art, von: d.von, an: d.an, am: d.am, heute, verhaeltnis: VERHAELTNISSE[d.verhaeltnis], steuerklasse: klasse, freibetragCent, wertCent, steuerCent,
-    immobilien: immobilien.map(({ schritte: _, ...rest }) => rest), ohneFamilienheimCent, termine: zuImmobilien.termine, rechnung,
+    immobilien: immobilien.map(({ schritte: _, ...rest }) => rest), ohneFamilienheimCent, ohneGeschenkbefreiungCent, termine: zuImmobilien.termine, rechnung,
     anzeige: a,
     freibetragRestCent: Math.max(0, freibetragCent - frueherCent - wertCent),
     zaehltNichtMehr: [...fruehere.map((f) => ({ am: f.am, wertCent: f.wert })), { am: d.am, wertCent }].map((e) => ({ ...e, ab: nachJahren(e.am, jahre) })),
     brief: a.noetig ? brief(d, immobilien) : null,
-    hinweise, quellen: [...Object.values(wissen.datei.quellen), ...immobilienquellen(d)], nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
+    hinweise, quellen: [...Object.values(wissen.datei.quellen), ...immobilienquellen(d), ...befreiungsquellen(d)], nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
   };
 }

@@ -22,6 +22,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
+| `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
@@ -229,6 +230,13 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Nießbrauch: 42.000 − 12.000 = 30.000 € im Jahr. Höchstens 930.000 / 18,6 = 50.000 €, also keine Kürzung. Mutter, 70 Jahre: 30.000 × 11,179 = 335.370 €
 - Kredit und Nießbrauch: 435.370 €, davon zählen 90 % = 391.833 €
 - 837.000 − 391.833 − 5.167 Notar = 440.000 €, nach dem Freibetrag 40.000 €, davon 7 % = **2.800 €**
+
+**Erbfall unter Eheleuten 2025:** Nachlass 1.321.900 €, davon 50.000 € Hausrat. Hochzeit 2000.
+
+- Hausrat: 41.000 € frei, es bleiben 9.000 €
+- Vermögen des Mannes bei der Hochzeit in Preisen von 2025: 75.500 × 121,9 / 75,5 = 121.900 €. Zugewinn 1.200.000 €, bei ihr 200.000 €
+- Ausgleich: die Hälfte von 1.000.000 = 500.000 €. Wegen des steuerfreien Hausrats mal 1.280.900 / 1.321.900 = 484.492,02 €, aufgerundet 484.493 €
+- 1.271.900 + 9.000 − 15.000 − 484.493 = 781.407 €. Nach 256.000 und 500.000 € Freibetrag bleiben 25.400 €, davon 7 % = **1.778 €**
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 
