@@ -32,7 +32,7 @@ test("Schenkung: Seite zeigt dieselben Zahlen, Zeilen und Hinweise wie der Reche
   const feld = (name: string): string | undefined => new RegExp(`value="(-?\\d+)" data-feld="${name.replaceAll(".", "\\.")}"`).exec(text)?.[1];
   assert.equal(feld("schenkung.steuerCent"), "2142800");
   s.rechnung.forEach((r, i) => r.schritte.forEach((z, j) => assert.equal(feld(`schenkung.rechnung.${i}.${j}`), String(z.betragCent))));
-  assert.match(text, /value="2\.001"[^>]*data-cent="200100"/);
+  assert.match(text, /value="2001"[^>]*data-cent="200100"/);
   for (const h of [...s.hinweise, ...(s.ausfuellhilfe?.hinweise ?? [])]) assert.ok(text.includes(h), h);
   assert.match(text, /Liegt der Beschluss vor\?/);
   assert.doesNotMatch(text, /<nav|keine Buchung/);

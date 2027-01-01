@@ -693,15 +693,15 @@ ${abschnitt("Nächster Schritt", html`${aufgabenblock([d], r.bestand.heute, null
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
 ${abschnitt("Voraussichtliche Steuer", html`<p class="gross">${geld(s.steuerCent, "schenkung.steuerCent")}</p>
 <p>Steuerklasse ${"I".repeat(s.steuerklasse)}, persönlicher Freibetrag ${geld(s.freibetragCent, "schenkung.freibetragCent")} (${s.verhaeltnis}).</p>`)}
-${abschnitt("Rechenweg", html`${s.rechnung.map((t, i) => html`<table><caption data-fremd>${t.titel}</caption><tbody>${t.schritte.map((z, j) => html`<tr><th scope="row" data-fremd>${z.text}</th><td class="zahl">${geld(z.betragCent, `schenkung.rechnung.${i}.${j}`)}</td></tr>`)}</tbody></table>`)}`)}
+${abschnitt("Rechenweg", html`${s.rechnung.map((t, i) => html`<table><caption><span data-fremd>${t.titel}</span></caption><tbody>${t.schritte.map((z, j) => html`<tr><th scope="row"><span data-fremd>${z.text}</span></th><td class="zahl">${geld(z.betragCent, `schenkung.rechnung.${i}.${j}`)}</td></tr>`)}</tbody></table>`)}`)}
 ${s.termine.length > 0 && abschnitt("Diese Tage merken", html`<ul class="punkte">${s.termine.map((t) => html`<li>${datum(t.am)}: <span data-fremd>${t.was}</span></li>`)}</ul>`)}
 ${s.art === "schenkung" && abschnitt("Weitere Schenkungen", html`<p>Freibetrag für weitere Schenkungen derselben Person: noch ${geld(s.freibetragRestCent, "schenkung.freibetragRestCent")}.</p>
 <ul class="punkte">${s.zaehltNichtMehr.map((z, i) => html`<li>${geld(z.wertCent, `schenkung.zaehlt.${i}`)} vom ${datum(z.am)} zählen ab ${datum(z.ab)} nicht mehr mit.</li>`)}</ul>`)}
 ${a && abschnitt("Zeilen in der Steuererklärung", html`<p>Nur nötig, wenn das Finanzamt sie verlangt. Ein Klick auf einen Wert markiert ihn.</p>
 <table class="eintippen"><thead><tr><th scope="col">Zeile</th><th scope="col">Wofür</th><th scope="col" class="zahl">Eintragen</th></tr></thead><tbody>${a.eintraege.map((e, i) => html`<tr><th scope="row">${e.zeile ?? "offen"}</th>
-<td><span data-fremd>${e.was}</span><span class="klein" data-fremd>${e.vordruck}${e.eintrag && `. ${e.eintrag}`}</span></td>
-<td class="zahl">${e.wertCent !== null && kopierwert(e.wertCent, `schenkung.zeile.${i}`, alsText(e.wertCent).replace(/,\d\d\s€$/, ""), e.was)}</td></tr>`)}</tbody></table>
-<h3>Anlagen dazu</h3>${a.anlagen.length > 0 ? punkte(a.anlagen) : html`<p>Keine.</p>`}<h3>Zum Ausfüllen</h3>${punkte(a.hinweise)}`)}
+<td><span data-fremd>${e.was}</span><span class="klein"><span data-fremd>${e.vordruck}${e.eintrag && `. ${e.eintrag}`}</span></span></td>
+<td class="zahl">${e.wertCent !== null && kopierwert(e.wertCent, `schenkung.zeile.${i}`, String(e.wertCent / 100), e.was)}</td></tr>`)}</tbody></table>
+<h3>Anlagen dazu</h3>${a.anlagen.length > 0 ? punkte(a.anlagen) : html`<p>Keine.</p>`}<h3>Zum Ausfüllen</h3><div data-fremd>${punkte(a.hinweise)}</div>`)}
 ${abschnitt("Hinweise", html`<div data-fremd>${punkte(s.hinweise)}</div>`)}
 ${s.brief && abschnitt("Brief an das Finanzamt", html`<p>Die Vorlage liefert der Befehl <code>pnpm steuern schenkung</code> mit <code>--schreiben</code>.</p>`)}
 ${nichtEnthalten(s.nichtUnterstuetzt)}`);

@@ -51,6 +51,14 @@ function erwartet(pfad: string): Felder {
     });
     return felder;
   }
+  if (roh.format.startsWith("steuern-schenkung")) {
+    const s = cli("schenkung", voll);
+    for (const f of ["steuerCent", "freibetragCent", "freibetragRestCent"]) felder.set(`schenkung.${f}`, s[f]);
+    s.rechnung.forEach((r: { schritte: { betragCent: number }[] }, i: number) => r.schritte.forEach((z, j) => felder.set(`schenkung.rechnung.${i}.${j}`, z.betragCent)));
+    s.zaehltNichtMehr.forEach((z: { wertCent: number }, i: number) => felder.set(`schenkung.zaehlt.${i}`, z.wertCent));
+    s.ausfuellhilfe?.eintraege.forEach((e: { wertCent: number | null }, i: number) => { if (e.wertCent !== null) felder.set(`schenkung.zeile.${i}`, e.wertCent); });
+    return felder;
+  }
   if (roh.format.startsWith("steuern-holding")) {
     const h = cli("holding", voll);
     felder.set("holding.jahresergebnisCent", h.jahresergebnisCent).set("holding.bilanz.summeCent", h.bilanz.summeCent);
@@ -123,7 +131,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 13);
+  assert.equal(soll.size, 18);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });
