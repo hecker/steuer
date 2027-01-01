@@ -90,7 +90,7 @@ test("Rechnungen: Monat nach Ausstellung, Steuer 47,50, Fremdwährung ohne Betra
   });
   assert.deepEqual([rechnungen.length, rechnungen[1].status, rechnungen[1].bezahltAm, rechnungen[1].waehrung, rechnungen[1].brutto], [2, "offen", null, "USD", null]);
   assert.deepEqual(readdirSync(join(ziel, "belege/stripe/2026-03")).sort(), ["---AB-3_in_3.pdf", "AB-0002_in_2.pdf"]);
-  assert.match(ausgabe, /1 Entwürfe bei Stripe[\s\S]*1 Rechnungen sind in Fremdwährung/);
+  assert.match(ausgabe, /Entwürfe bei Stripe: 1\.[\s\S]*Rechnungen in Fremdwährung: 1\./);
   for (const a of anfragen.filter((x) => x.url.host !== "api.stripe.com")) assert.equal(a.kopf.get("authorization"), null);
 });
 

@@ -221,8 +221,8 @@ async function stripe(schluessel: string, monate: readonly Monat[], ziel: string
   });
   const fremd = monate.flatMap(im).filter((r) => r.bruttoCent === null).length;
   const hinweise = [
-    ...(entwuerfe > 0 ? [`${entwuerfe} Entwürfe bei Stripe sind keine Rechnungen und fehlen hier.`] : []),
-    ...(fremd > 0 ? [`${fremd} Rechnungen sind in Fremdwährung. In der Liste steht kein Betrag, er steht im PDF.`] : []),
+    ...(entwuerfe > 0 ? [`Entwürfe bei Stripe: ${entwuerfe}. Sie sind noch keine Rechnungen und fehlen hier.`] : []),
+    ...(fremd > 0 ? [`Rechnungen in Fremdwährung: ${fremd}. In der Liste steht dort kein Betrag, er steht im PDF.`] : []),
     "Auszahlungen sind Umbuchungen auf dein Bankkonto, keine Einnahmen. Gib beim Abgleich auch den Auszug der Bank an.",
   ];
   return `Von Stripe geholt nach „${ziel}“:\n${punkte([...zeilen, ...listen])}Rechnungen als PDF: ${pfade.size}, davon neu ${neu}\n${abschnitt("Gebühren getrennt vom Umsatz:", auszuege.map(summenText))}${abschnitt("Es fehlt etwas:", fehlen)}${abschnitt("Hinweise:", hinweise)}${WEITER(ziel, plaene.map((p) => p.datei))}`;

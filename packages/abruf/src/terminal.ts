@@ -2,8 +2,9 @@
 export async function frageVerdeckt(text: string): Promise<string | null> {
   const { stdin, stderr } = process;
   if (!stdin.isTTY || !stderr.isTTY) return null;
-  stderr.write(text);
+  // Erst das Echo abschalten, dann fragen: Sonst stünde ein sofort eingefügter Schlüssel sichtbar im Terminal.
   stdin.setRawMode(true);
+  stderr.write(text);
   stdin.setEncoding("utf8");
   stdin.resume();
   try {
