@@ -38,6 +38,7 @@ export function ausfuellhilfe({ jahr, jahresergebnisCent, koerperschaftsteuer: k
     eintrag("Anlage WA", "Einbehaltener Soli", k.anrechenbarerSolidaritaetszuschlag),
     eintrag("Anlage KSt 1 F", "Steuerliches Einlagekonto am Jahresende", steuerlichesEinlagekontoCent),
     eintrag("GewSt 1 A", "Gewinn aus Gewerbebetrieb", g.gewinn, belegt("gewerbesteuer", "gewinn")),
+    eintrag("GewSt 1 A", "Kosten vor Beginn der Gewerbesteuer, dem Gewinn hinzugerechnet", g.kostenVorBeginn),
     eintrag("GewSt 1 A", "Hinzurechnung von Dividenden unter 15 %", g.hinzurechnungDividenden),
     eintrag("GewSt 1 A", "Hinzurechnung von Zinsen", g.hinzurechnungFinanzierung),
     eintrag("GewSt 1 A", "Abgezogener Gewerbeverlust aus Vorjahren", -g.verlustabzug),

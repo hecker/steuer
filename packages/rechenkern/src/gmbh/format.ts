@@ -3,6 +3,7 @@ import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Nebenleistung } from "../gemeinsam/nebenleistungen.ts";
 import type { Gesellschaftsangaben } from "../holding/format.ts";
+import type { Gruendung } from "../holding/gruendung.ts";
 
 export const GMBH_FORMAT = "steuern-abschluss/1";
 
@@ -12,10 +13,10 @@ export const GMBH_AUSSCHLUESSE = {
   organschaft: "Organschaft oder Gewinnabführungsvertrag.",
   umwandlung: "Umwandlung, Verschmelzung, Spaltung oder Einbringung, auch wenn die Firma vorher ein Einzelunternehmen war und in diesem Jahr eingebracht wurde.",
   liquidation: "Die Gesellschaft ist aufgelöst oder wird abgewickelt.",
-  abweichendesWirtschaftsjahr: "Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.",
-  gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.",
+  abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
+  gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
   ausschuettung: "In diesem Jahr wurde Gewinn ausgeschüttet oder eine Ausschüttung beschlossen.",
-  kapital: "Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu.",
+  kapital: "Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu. Die Einlagen bei der Gründung zählen nicht, sie stehen unter „gruendung“.",
   beteiligungen: "Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.",
   immobilien: "Die Gesellschaft besitzt ein Grundstück oder Gebäude.",
   fahrzeuge: "Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder.",
@@ -87,6 +88,9 @@ export interface Abschlussangaben {
   sitz: string;
   hebesatz: number;
   arbeitnehmer: number;
+  /** Nur im Gründungsjahr. `kosten`: Ausgaben der Buchungsdatei, die Gründungskosten sind */
+  gruendung: (Gruendung & { kosten: readonly string[] }) | null;
+  /** Im Gründungsjahr die Werte der Eröffnung */
   vorjahr: {
     salden: ReadonlyMap<string, Cent>;
     verlustvortragKoerperschaftsteuer: Cent;

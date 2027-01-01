@@ -1,0 +1,51 @@
+{
+  "format": "steuern-holding/1",
+  "jahr": 2026,
+  "gesellschaft": {"name": "Muster Moorlicht Beteiligungen UG (haftungsbeschränkt)", "rechtsform": "ug", "sitz": "Musterstadt", "hebesatz": 400, "gesellschafter": "Kim Muster", "kirchensteuer": false},
+  "zweck": {"lautVertrag": "nur-beteiligungen", "tatsaechlich": "nur-beteiligungen", "imJahrGeaendert": false},
+  "umsatzsteuer": {"status": "nicht-unternehmer", "ustIdNr": false, "voranmeldung": "quartal", "auslandsrechnungen": false},
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "gesellschafterwechsel": false,
+    "mehrereGesellschafter": false,
+    "ausland": false,
+    "auslandSonstiges": false,
+    "personengesellschaft": false,
+    "konzernabschluss": false,
+    "arbeitnehmer": false,
+    "eigeneUmsaetze": false,
+    "mehrereBetriebsstaetten": false,
+    "abweichendesWirtschaftsjahr": false,
+    "anderesVermoegen": false,
+    "wertaufholung": false,
+    "ausleihungGefaehrdet": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "gruendung": {
+    "vertrag": "2026-08-03",
+    "eintragung": "2026-09-07",
+    "geschaeftsbeginn": "2026-10-01",
+    "stammkapital": "1000,00",
+    "aufgeld": "49000,00",
+    "sofortFaellig": "50000,00",
+    "nurGeld": true,
+    "einzahlungen": [{"datum": "2026-08-10", "betrag": "50000,00"}],
+    "kostenLautVertrag": "600,00"
+  },
+  "beteiligungen": [
+    {"konto": "1010", "name": "Nebelkrähe GmbH", "anteilJahresbeginn": "0", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false}
+  ],
+  "darlehen": [],
+  "vorgaenge": [
+    {"art": "kosten", "datum": "2026-08-03", "text": "Notar für die Gründung", "kategorie": "rechtsberatung", "betrag": "357,00", "zahlungsdatum": "2026-08-03", "gruendungskosten": true},
+    {"art": "kosten", "datum": "2026-08-31", "text": "Kontoführung August", "kategorie": "kontofuehrung", "betrag": "20,00", "zahlungsdatum": "2026-08-31"},
+    {"art": "kosten", "datum": "2026-09-07", "text": "Handelsregister", "kategorie": "sonstige", "betrag": "150,00", "zahlungsdatum": "2026-09-07", "gruendungskosten": true},
+    {"art": "anteilskauf", "datum": "2026-10-01", "text": "Kauf von 5 % der Nebelkrähe GmbH", "beteiligung": "Nebelkrähe GmbH", "anteil": "5", "betrag": "30000,00"},
+    {"art": "kosten", "datum": "2026-12-31", "text": "Kontoführung September bis Dezember", "kategorie": "kontofuehrung", "betrag": "40,00", "zahlungsdatum": "2026-12-31"}
+  ],
+  "jahresende": {"bank": "19433,00", "rueckstellungAbschluss": "400,00", "wertminderungen": []}
+}

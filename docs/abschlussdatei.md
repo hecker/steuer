@@ -39,11 +39,12 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `sitz`, `hebesatz` | Ort und Hebesatz der Gemeinde als Zahl |
 | `arbeitnehmer` | Durchschnitt im Jahr |
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/gmbh/format.ts) |
-| `vorjahr` | siehe unten |
+| `vorjahr` | siehe [unten](#vorjahr) |
+| `gruendung` | nur im Jahr der Gründung, statt `vorjahr`, siehe [unten](#gruendung) |
 | `geldkonten` | `name` und `jahresende` je Bankkonto, Kasse und Zahlungsdienst. Für die E-Bilanz auch `art`: `bank`, `kasse` oder `andere`, z. B. ein Zahlungsdienst ohne Banklizenz |
 | `vorraete` | Waren und Material am 31.12. laut Inventur, zu Einkaufspreisen ohne abziehbare Vorsteuer |
 | `sozialabgaben` | Anteil des Arbeitgebers, schon in den Buchungen `personal` enthalten |
-| `abgrenzungen` | Rechnungen für einen Zeitraum über den 31.12. hinaus: `buchung` (die `id`), `von`, `bis`. Sie müssen im Jahr bezahlt sein (§ 250 HGB) |
+| `abgrenzungen` | Rechnungen für einen Zeitraum über den 31.12. hinaus: `buchung` (die `id`), `von`, `bis`. Sie müssen im Jahr bezahlt sein (§ 250 HGB). Im Jahr der Gründung auch für kürzere Zeiträume, siehe [`gruendung`](#gruendung) |
 | `rueckstellungen` | `name`, `art` (`personal`, `uebrige`), `vorjahr`, `verbraucht`, `aufgeloest`, `jahresende` |
 | `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht |
 | `nebenleistungen` | freiwillig, Zinsen und Zuschläge zu Steuern, siehe [unten](#nebenleistungen) |
@@ -83,6 +84,38 @@ Ob Zinsen und Zuschläge des Finanzamts die Steuer mindern, hängt von der Steue
 - Klingt der Text einer Ausgabe nach Finanzamt und ist die Steuer unklar, bricht das Programm ab und fragt. Dasselbe gilt für Zahlungen an das Finanzamt ohne klaren Zweck.
 - **Der Text allein zeigt nie alles.** „Überweisung Mai“ erkennt das Programm nicht, und die Steuer wird dann zu niedrig. Schreib den Text so, wie er im Bescheid steht, und geh alle Ausgaben an Finanzamt, Gemeinde und Behörden selbst durch.
 - Zahlt das Finanzamt solche Zinsen zurück, buch eine negative Ausgabe mit demselben Eintrag. Zinsen auf eine Erstattung sind dagegen eine steuerpflichtige Einnahme, auch bei Körperschaft- und Gewerbesteuer.
+
+### `gruendung`
+
+Im Jahr der Gründung gibt es kein Vorjahr. Dann steht dieser Abschnitt an seiner Stelle. Das Programm macht daraus die Eröffnungsbilanz und rechnet vom Notartermin bis zum 31.12. Fertiges Beispiel: [`gmbh-gruendung-2026.json`](../beispiel/gmbh-gruendung-2026.json) und [`gmbh-gruendung-abschluss-2026.json`](../beispiel/gmbh-gruendung-abschluss-2026.json).
+
+```json
+"gruendung": {
+  "vertrag": "2026-04-10", "eintragung": "2026-05-18", "geschaeftsbeginn": "2026-06-01",
+  "stammkapital": "25000,00", "aufgeld": "0,00", "sofortFaellig": "12500,00", "nurGeld": true,
+  "einzahlungen": [{ "datum": "2026-04-20", "betrag": "12500,00" }, { "datum": "2026-09-01", "betrag": "12500,00" }],
+  "kostenLautVertrag": "2500,00",
+  "kosten": ["a01", "a02"]
+}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `vertrag` | Tag beim Notar. Hier beginnen Geschäftsjahr und Körperschaftsteuer |
+| `eintragung` | Tag der Eintragung in das Handelsregister, auch wenn er im nächsten Jahr liegt |
+| `geschaeftsbeginn` | erster Tag mit Tätigkeit nach außen, z. B. Werbung, Eröffnung oder erster Auftrag. `null`, wenn es noch keine gab |
+| `stammkapital`, `aufgeld` | laut Gesellschaftsvertrag. Aufgeld ist, was die Gründer darüber hinaus in die Rücklage zahlen, sonst `"0,00"` |
+| `sofortFaellig` | Teil davon, der laut Vertrag sofort zu zahlen ist. Nur er steht als Anspruch in der Eröffnungsbilanz. Mit Aufgeld geht nur der ganze Betrag |
+| `nurGeld` | `true`, wenn alle Einlagen Geld sind |
+| `einzahlungen` | `datum` und `betrag` jeder Einzahlung der Gründer. Am 31.12. muss alles da sein. Vor der Eintragung braucht eine GmbH mindestens 12.500 € und ein Viertel des Stammkapitals (§ 7 Abs. 2 GmbHG), eine UG alles |
+| `kostenLautVertrag` | so viel Gründungskosten trägt die Gesellschaft laut Gesellschaftsvertrag höchstens, `"0,00"`, wenn dort nichts steht |
+| `kosten` | die `id` jeder Ausgabe für die Gründung, z. B. Notar und Handelsregister. Haben die Gründer alles selbst bezahlt, `[]` |
+
+- **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
+- **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, trag sie unter `abgrenzungen` ein, im Jahr der Gründung auch dann, wenn der Zeitraum vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
+- **Abbruch:** Sacheinlage, nicht voll eingezahltes Kapital, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
+- **Buchungsdatei:** `firma.gruendung` ist der Tag, an dem die Gesellschaft mit ihrer Tätigkeit anfing, Vorbereitungen zählen mit. Er liegt nie vor dem Notartermin. Die Einzahlungen der Gründer gehören nicht in die Buchungsdatei.
+- **Nächstes Jahr:** `folgejahr` aus `--json` gibt das `vorjahr` für die nächste Datei aus.
 
 ### `vorjahr`
 

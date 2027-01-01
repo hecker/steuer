@@ -24,6 +24,7 @@ const ARTEN: Readonly<Record<string, string>> = { bank: "Bank", kasse: "Kasse", 
 
 /** E-Bilanz einer kleinen GmbH oder UG mit laufendem Geschäft */
 export function erstelleGmbhEBilanz({ firma }: Buchhaltung, a: Abschlussangaben, abschluss: Gmbhabschluss, erstellt: Tag): string {
+  if (a.gruendung) throw new SteuernFehler("Die E-Bilanz-Datei für das Gründungsjahr wird nicht unterstützt: Zeitraum, fehlendes Vorjahr und Eröffnungsbilanz brauchen eigene Felder. Die Konten gibt --saldenliste aus.");
   const angaben = a.ebilanz;
   if (!angaben) throw new SteuernFehler("Für die E-Bilanz fehlt der Abschnitt „ebilanz“ in der Abschlussdatei: Steuernummer, Adresse, Geschäftstätigkeit und Beginn des Vorjahres. Ein Beispiel steht in docs/abschlussdatei.md.");
   if (firma.steuernummer && firma.steuernummer !== angaben.steuernummer) throw new SteuernFehler("E-Bilanz: Die Steuernummer in der Abschlussdatei ist eine andere als in der Buchungsdatei.");
