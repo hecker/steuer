@@ -42,6 +42,7 @@ import buecher2027 from "../../wissen/2027/buecher.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import beteiligungswechsel2027 from "../../wissen/2027/beteiligungswechsel.json" with { type: "json" };
 import firmenverkauf2027 from "../../wissen/2027/firmenverkauf.json" with { type: "json" };
+import freibetragAnteile2027 from "../../wissen/2027/freibetrag-anteile.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
 import gewerbesteuer2027 from "../../wissen/2027/gewerbesteuer.json" with { type: "json" };
 import gruendung2027 from "../../wissen/2027/gruendung.json" with { type: "json" };
@@ -64,6 +65,7 @@ import vervielfaeltiger2026 from "../../wissen/2026/vervielfaeltiger.json" with 
 import vervielfaeltiger2027 from "../../wissen/2027/vervielfaeltiger.json" with { type: "json" };
 import erbfall2027 from "../../wissen/2027/erbfall.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
+import steuertarif2027 from "../../wissen/2027/steuertarif.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import vorauszahlungen2026 from "../../wissen/2026/vorauszahlungen.json" with { type: "json" };
 import vorauszahlungen2027 from "../../wissen/2027/vorauszahlungen.json" with { type: "json" };
@@ -196,6 +198,10 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...gruendung2027, jahr: 2025 }, { ...gruendung2027, jahr: 2026 }, gruendung2027,
   // Gleiches Recht für alle drei Jahre. Was erst ab 2027 gilt (bedingter Kaufpreis), bricht ab.
   { ...firmenverkauf2027, jahr: 2025 }, { ...firmenverkauf2027, jahr: 2026 }, firmenverkauf2027,
+  // § 17 Abs. 3 EStG ist für alle drei Jahre gleich.
+  { ...freibetragAnteile2027, jahr: 2025 }, { ...freibetragAnteile2027, jahr: 2026 }, freibetragAnteile2027,
+  // Nur für Jahre ohne eigenes Wissen zur Einkommensteuer.
+  steuertarif2027,
   { ...beteiligungswechsel2027, jahr: 2025 }, { ...beteiligungswechsel2027, jahr: 2026 }, beteiligungswechsel2027,
   // Fristen und Grenzen gelten für 2025 bis 2027 gleich.
   { ...erbfall2027, jahr: 2025 }, { ...erbfall2027, jahr: 2026 }, erbfall2027,
@@ -252,6 +258,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   liquidation: "Liquidation",
   vorauszahlungen: "Vorauszahlungen",
   firmenverkauf: "Firmenverkauf", beteiligungswechsel: "Beteiligungswechsel",
+  "freibetrag-anteile": "Freibetrag für Anteile", steuertarif: "Steuertarif",
   lohn: "Lohn vorbereiten", lohnsteuer: "Lohnsteuer-Anmeldung",
   vorjahr: "Vorjahr übernehmen",
   uebersicht: "Übersicht aller Fristen",

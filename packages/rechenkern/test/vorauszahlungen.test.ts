@@ -138,6 +138,12 @@ const gmbh = (aendere: (d: Objekt) => void = () => undefined) => werkstatt((d) =
   aendere(d);
 }, "2027-07-20");
 
+test("Tarif 2027: Hinweis auf den Gesetzentwurf nur bei Personen", () => {
+  const tarif = (v: ReturnType<typeof werkstatt>) => [v.hinweise.filter((h) => /Steuertarif von 2026.*21\/8235/.test(h)).length, v.quellen.filter((q) => q.titel.includes("21/8235")).length, v.quellen.filter((q) => q.titel === "§ 32a EStG").length];
+  assert.deepEqual(tarif(werkstatt()), [1, 1, 1]);
+  assert.deepEqual(tarif(gmbh()), [0, 0, 0]);
+});
+
 test("GmbH 2027: Körperschaftsteuer zu hoch, Gewerbesteuer zu niedrig", () => {
   const v = gmbh();
   // 30.000 + 30.000 + 1.000 = 61.000. 15 % = 9.150, davon 5,5 % = 503,25

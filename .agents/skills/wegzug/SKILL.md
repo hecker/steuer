@@ -33,7 +33,7 @@ Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen 
 ## 2. Zeiten und Anteile
 
 - **Wann hast du in den letzten zwölf Jahren in Deutschland gewohnt?** Mit genauen Tagen, z. B. aus Meldebescheinigungen.
-- **Welche Anteile hast du?** Auch kleine: Es zählt der höchste Stand der letzten fünf Jahre ab 1 %, auch im Ausland und über die eigene Holding.
+- **Welche Anteile hast du?** Auch kleine: Es zählt der höchste Stand der letzten fünf Jahre ab 1 %, auch im Ausland und über die eigene Holding. Für den Anteil am Umzugstag nimm Nennbetrag und Stammkapital aus der Gesellschafterliste, keine gerundete Prozentzahl.
 - **Was hast du dafür gezahlt?** Gründung, Kauf, spätere Einlagen. Nach einem Anteilstausch gelten meist die alten Anschaffungskosten.
 - **Geschenkt oder geerbt?** Dann brauchst du die Zeiten und den Kaufpreis der Vorbesitzer.
 - **Was sind sie am Umzugstag wert, und woher kommt die Zahl?** Buchwert und Stammkapital sind nicht der Wert. Kennt ihn niemand, `null`.

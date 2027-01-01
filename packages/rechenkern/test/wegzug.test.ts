@@ -170,15 +170,22 @@ test("Ausschüttungen sind bis zu einem Viertel des Werts ohne Nachteil", () => 
   assert.equal(erster(rechne()).ausschuettungsgrenzeCent, 131_250 * EURO);
 });
 
-test("Ohne Wert, Einkommen oder Tarif gibt es keine Steuer, aber die Warnung", () => {
+test("Ohne Wert oder Einkommen gibt es keine Steuer, aber die Warnung", () => {
   const ohneWert = rechne({ anteile: [anteil(), anteil({ gesellschaft: "Zweite GmbH", wert: null, wertGrundlage: null })], bescheid: "2027-11-30" });
   assert.deepEqual([ohneWert.ergebnis, ohneWert.zuVersteuernCent, ohneWert.steuer, ohneWert.raten[0]?.betragCent], ["wert-fehlt", null, null, null]);
   assert.match(ohneWert.kurz, /^ACHTUNG/);
   assert.match(rechne({ einkommen: null }).steuerFehlt ?? "", /„einkommen“ fehlt/);
-  const w2027 = rechne({ umzug: { letzterTag: "2027-06-30", land: "X" }, wohnzeiten: [{ von: "1990-01-01", bis: "2027-06-30" }] });
-  assert.deepEqual([w2027.ergebnis, w2027.zuVersteuernCent, w2027.steuer], ["steuer-offen", 300_000 * EURO, null]);
-  assert.match(w2027.steuerFehlt ?? "", /Steuertarif 2027/);
   bricht(() => rechne({ anteile: [anteil({ wertGrundlage: null })] }), /Woher kommt der Wert/);
+});
+
+test("Umzug 2027: Steuer mit dem Tarif von 2026, der nach dem Gesetz weiter gilt", () => {
+  const w = rechne({ umzug: { letzterTag: "2027-06-30", land: "X" }, wohnzeiten: [{ von: "1990-01-01", bis: "2027-06-30" }], bescheid: "2028-11-30" });
+  // Wie im ersten Test: 142.529 − 14.233 = 128.296, Soli 7.839,09. Ein Siebtel von 128.296 sind 18.328
+  assert.deepEqual([w.ergebnis, w.zuVersteuernCent, w.steuer?.einkommensteuerCent, w.steuer?.solidaritaetszuschlagCent, w.steuerFehlt], ["steuer", 300_000 * EURO, 128_296 * EURO, 783_909, null]);
+  assert.equal(w.raten[1]?.betragCent, 18_328 * EURO);
+  assert.ok(w.hinweise.some((h) => h.includes("Steuertarif von 2026")));
+  assert.ok(w.quellen.some((q) => q.titel === "§ 32a EStG"));
+  assert.ok(!rechne().hinweise.some((h) => h.includes("Steuertarif von")));
 });
 
 test("Steuererklärung und Formularzeilen", () => {

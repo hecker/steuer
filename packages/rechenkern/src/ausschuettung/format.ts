@@ -87,7 +87,7 @@ export const AUSSCHUETTUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gesellschafter mit Sperrvermerk bei der Kirchensteuer: Die Abfrage zeigt dann keine Kirchensteuer, sie ist privat nachzuerklären",
   "Auszahlung erst im Jahr nach dem Beschluss",
   "Steuer des Gesellschafters auf die Rückzahlung von Einlagen: Sie senkt die Anschaffungskosten des Anteils und kann darüber hinaus steuerpflichtig sein (§ 17 EStG)",
-  "Privater Vergleich mit Kirchensteuer, mit anderen Kapitalerträgen, mit Kindern, mit Lohnersatz wie Elterngeld, mit Steuerermäßigungen und ab 2027",
+  "Privater Vergleich mit Kirchensteuer, mit anderen Kapitalerträgen, mit Kindern, mit Lohnersatz wie Elterngeld und mit Steuerermäßigungen",
   "Steuer der Holding, die eine Ausschüttung bekommt. Das rechnet „holding“",
   "Korrektur einer schon gemeldeten Ausschüttung und Rückzahlung an die Gesellschaft",
   "Besondere Regeln im Gesellschaftsvertrag und Beschlüsse ohne Versammlung oder mit fehlenden Gesellschaftern",

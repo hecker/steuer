@@ -1,6 +1,7 @@
+import { tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, volleEuro } from "../gemeinsam/geld.ts";
-import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { abgerundet, hundertstel } from "../holding/steuern.ts";
 
 /** (a · y + b) · y + c mit y = Teil über `ab` in Zehntausend Euro, auf volle Euro abgerundet. Ganze Zahlen, damit nichts ungenau wird. */
@@ -14,6 +15,28 @@ function progression(euro: number, ab: number, a: number, b: number, c: number):
 const gerade = (euro: number, satz: number, abzug: number): number => Number((BigInt(euro) * BigInt(hundertstel(satz)) / 100n - BigInt(hundertstel(abzug))) / 100n);
 
 const euroWert = (w: Wissen, name: string): number => w.wert(name) / 100;
+
+/** Jahr, dessen Tarif und Soli-Freigrenze gelten. Für 2027 nennt das Gesetz keinen neuen Tarif, der von 2026 gilt weiter. */
+export function tarifjahr(jahr: number): number {
+  return unterstuetzteJahre("einkommensteuer").includes(jahr) ? jahr : ladeWissen("steuertarif", jahr).wert("tarifjahr");
+}
+
+/** Hinweis und Quellen, wenn der Tarif eines früheren Jahres weiter gilt. Text und Stand eines Gesetzentwurfs stehen im Wissen. */
+export function weitergeltenderTarif(jahr: number): { hinweise: string[]; quellen: Quelle[] } {
+  if (!unterstuetzteJahre("steuertarif").includes(jahr)) return { hinweise: [], quellen: [] };
+  const { werte, quellen } = ladeWissen("steuertarif", jahr).datei;
+  const stand = werte["tarifjahr"]?.geprueft;
+  const entwurf = werte["entwurf"];
+  return {
+    hinweise: [`Gerechnet nach geltendem Recht${stand ? `, Stand ${tagAlsText(stand)}` : ""}: Der Steuertarif von ${tarifjahr(jahr)} gilt auch für ${jahr}.${entwurf ? ` ${entwurf.text}` : ""}`],
+    quellen: Object.values(quellen),
+  };
+}
+
+/** Ergänzt die Quellen zum weitergeltenden Tarif, ohne eine doppelt zu nennen */
+export function mitTarifquellen<Q extends Pick<Quelle, "titel" | "url">>(quellen: readonly Q[], jahr: number): (Q | Quelle)[] {
+  return [...quellen, ...weitergeltenderTarif(jahr).quellen.filter((q) => !quellen.some((x) => x.url === q.url))];
+}
 
 /** Grundtarif nach § 32a Abs. 1 EStG, bei Zusammenveranlagung das Splitting nach Abs. 5. Ergebnis in Cent */
 export function tariflicheEinkommensteuer(zuVersteuern: Cent, jahr: number, splitting = false): Cent {
