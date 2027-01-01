@@ -10,6 +10,7 @@ import { Buchhalter } from "../holding/buchen.ts";
 import { AKTIVA, type Buchungssatz, GUV, type Konto, PASSIVA, kontenplan } from "../holding/konten.ts";
 import { stimmeSteuernAb } from "./abstimmung.ts";
 import { type Abschlusszeile, BUECHER_NICHT_UNTERSTUETZT, type Belegzeile, type Buecher, type Jahresdateien, type Journalzeile, type Kontoblatt, type Buchpruefung } from "./format.ts";
+import { gleicheUmsatzsteuerAb } from "./umsatzsteuer.ts";
 
 const BILANZGEWINN = "passiva:Bilanzgewinn";
 
@@ -257,6 +258,7 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
   const umsatz = [summe(journal.map((z) => z.betragCent)), summe(konten.map((k) => k.sollCent)), summe(konten.map((k) => k.habenCent))];
   if (umsatz[0] !== umsatz[1] || umsatz[0] !== umsatz[2]) throw new SteuernFehler("Interner Fehler: Journal und Kontoblätter sind nicht gleich.");
   const bank = konten.find((k) => k.konto === "1500");
+  const umsatzsteuer = gleicheUmsatzsteuerAb(d, journal, konten, stand, gewuenscht !== null);
   const pruefungen: Buchpruefung[] = [
     { thema: "buchfuehrung", was: "Soll gleich Haben", stand: "passt", text: `Im Journal und auf den Konten je ${alsText(umsatz[0] ?? 0)}.`, unterschiedCent: null, konten: [] },
     { thema: "buchfuehrung", was: "Vermögen gleich Kapital und Schulden", stand: "passt", text: `Je ${alsText(summeCent)}.`, unterschiedCent: null, konten: [] },
@@ -266,7 +268,7 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
       : { thema: "vorjahr", was: `Anfang ${jahr} gleich Schluss ${jahr - 1}`, stand: "offen", text: `Nicht geprüft: Die Dateien für ${jahr - 1} fehlen. Die Bilanz zeigt die Werte aus „vorjahr“, die Gewinn- und Verlustrechnung des Vorjahres ist nicht bekannt.`, unterschiedCent: null, konten: [] },
     ...pruefeGeld(d, bank, stand),
     ...(abschluss ? stimmeSteuernAb(abschluss, konten, journal) : [{ thema: "steuer", was: "Steuererklärung", stand: "offen", text: "Nicht geprüft: Steuern rechnet erst der Abschluss für das ganze Jahr.", unterschiedCent: null, konten: [] } satisfies Buchpruefung]),
-    { thema: "steuer", was: "Umsatzsteuer", stand: "offen", text: "Nicht geprüft: Vergleiche die Konten 1430 und 2410 selbst mit den Voranmeldungen und der Jahreserklärung.", unterschiedCent: null, konten: ["1430", "2410"] },
+    ...umsatzsteuer.pruefungen,
     ohneBeleg === 0
       ? { thema: "belege", was: "Belege", stand: "passt", text: `Alle ${mitBeleg} Einträge nennen einen Beleg. Ob er dazu passt, ist nicht geprüft.`, unterschiedCent: null, konten: [] }
       : { thema: "belege", was: "Belege", stand: "offen", text: `${ohneBeleg} von ${ohneBeleg + mitBeleg} Einträgen nennen keinen Beleg. Zu jeder Buchung gehört einer, zur Not ein selbst geschriebener.`, unterschiedCent: null, konten: [] },
@@ -277,7 +279,7 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
     aktiva: teile.aktiva, passiva: teile.passiva, summeCent, summeVorjahrCent, guv: teile.guv, ergebnisCent: teile.ergebnisCent,
     ergebnisVorjahrCent: vergleich.guvBekannt ? summe(teile.guv.map((z) => z.vorjahrCent ?? 0)) : null,
     vorjahr: vorjahr ? "dateien" : "salden",
-    konten, journal, belege, pruefungen,
+    konten, journal, belege, pruefungen, umsatzsteuer: umsatzsteuer.zeilen, umsatzsteuerHinweis: umsatzsteuer.hinweis,
     fehltNoch: gewuenscht === null ? [] : d.art === "gmbh" ? FEHLT_GMBH : FEHLT_HOLDING,
     hinweise: [...d.hinweise, ...(gewuenscht === null ? [] : [...ueberzogen(bank, stand), ...kapitalhinweise(d, teile)]), ...hinweise],
     nichtUnterstuetzt: BUECHER_NICHT_UNTERSTUETZT,

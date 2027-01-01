@@ -4,7 +4,7 @@ import {
   ANTEILSTAUSCH_FORMAT, FORMAT as BUCHUNGEN, FRAGENDATEI, HOLDING_FORMAT, fragenBetreffen, leseFragen, trenneSchaetzungen,
   berechneAnteilstausch, berechneEuer, berechneHolding, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
 } from "@steuern/rechenkern";
-import { type Belegfund, type Inhalt, Lesefehler, belegsuche, dateistand, durchsuche, genannteBelege, istBelegdatei, liesText } from "@steuern/umgebung";
+import { type Belegfund, type Inhalt, Lesefehler, MAX_BYTES, belegsuche, dateistand, durchsuche, genannteBelege, istBelegdatei, liesBytes, liesText } from "@steuern/umgebung";
 
 export type { Belegfund };
 
@@ -98,8 +98,10 @@ export interface Bestand {
   abschlussdateien: Abschlussdatei[];
   /** JSON-Dateien, die ein anderes Format haben */
   andere: string[];
-  /** Davon die, die sich gar nicht lesen lassen. Was darin steht, weiß die App nicht. */
+  /** Davon die, die sich nicht lesen lassen und eine Buchungs- oder Abschlussdatei sein könnten */
   unlesbar: string[];
+  /** Davon die, in denen „format“ fehlt oder vertippt ist, die aber Felder einer Buchungs- oder Abschlussdatei enthalten */
+  ohneFormat: string[];
   /** Offene Fragen, die zu keiner lesbaren Datei gehören */
   fragenOhneDatei: Frage[];
   /** Vielleicht vergessene Belege, die neben den Ordnern der Dateien liegen */
@@ -111,10 +113,12 @@ export interface Bestand {
 
 const FORMATE = { betrieb: BUCHUNGEN, holding: HOLDING_FORMAT, anteilstausch: ANTEILSTAUSCH_FORMAT } as const;
 const UNSER_NAME = /^(buchungen|holding|anteilstausch)/i;
+/** Akten haben eine eigene Seite. Die anderen ergänzen nur die Buchungsdatei oder gehören zu einem Befehl ohne Seite in der App. */
+const KEINE_BUECHER = /^steuern-(akte|vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege|wegzug|feststellung)\//;
 export const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
 const nameVon = (pfad: string): string => pfad.slice(pfad.lastIndexOf("/") + 1);
 
-type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht"> | (Abschlussdatei & { art: "abschlussdatei" }) | { art: "unlesbar" };
+type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht"> | (Abschlussdatei & { art: "abschlussdatei" }) | { art: "unlesbar" } | { art: "ohne-format" };
 
 interface Geladen {
   datei: Gerechnet;
@@ -137,17 +141,16 @@ function zeilenZu(text: string, meldungen: readonly string[]): (number | null)[]
 function lade(wurzel: string, pfad: string, heute: Tag): Geladen | "akte" | null {
   let geaendert: Date | null = null;
   let text = "";
-  const kaputt = (fehler: readonly string[], jahrFehlt: number | null = null): Geladen =>
-    ({ genannt: genannteBelege(text), datei: { art: "kaputt", pfad, geaendert, jahrFehlt, fehler, zeilen: zeilenZu(text, fehler), laufend: null, vielleichtBuchungen: vielleichtBuchungen(text) } });
+  const kaputt = (fehler: readonly string[], jahrFehlt: number | null = null, inhalt: string | null = text): Geladen =>
+    ({ genannt: genannteBelege(text), datei: { art: "kaputt", pfad, geaendert, jahrFehlt, fehler, zeilen: zeilenZu(text, fehler), laufend: null, vielleichtBuchungen: vielleichtBuchungen(inhalt) } });
   try {
     const gelesen = liesText(wurzel, pfad);
     geaendert = gelesen.geaendert;
     text = gelesen.text;
     const { format, jahr } = kopfVon(gelesen.text);
-    if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
+    if (format === null && !UNSER_NAME.test(nameVon(pfad))) return vielleichtUnsere(text) ? { genannt: [], datei: { art: "ohne-format" } } : null;
     if (format?.startsWith("steuern-akte/")) return "akte";
-    // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
-    if (format !== null && /^steuern-(vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege|wegzug|feststellung)\//.test(format)) return null;
+    if (format !== null && KEINE_BUECHER.test(format)) return null;
     const { text: inhalt, schaetzungen } = trenneSchaetzungen(gelesen.text);
     if (format?.startsWith("steuern-anteilstausch/")) {
       const ergebnis = berechneAnteilstausch(inhalt, heute);
@@ -186,7 +189,11 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | "akte" | null
     };
   } catch (fehler) {
     if (fehler instanceof SteuernFehler) return kaputt(fehler.meldungen);
-    if (fehler instanceof Lesefehler) return UNSER_NAME.test(nameVon(pfad)) ? kaputt([fehler.message]) : { genannt: [], datei: { art: "unlesbar" } };
+    if (fehler instanceof Lesefehler) {
+      const inhalt = rohtext(wurzel, pfad);
+      if (UNSER_NAME.test(nameVon(pfad))) return kaputt([fehler.message], null, inhalt);
+      return inhalt === null || vielleichtUnsere(inhalt) ? { genannt: [], datei: { art: "unlesbar" } } : null;
+    }
     return kaputt(["Beim Rechnen ist ein unerwarteter Fehler aufgetreten. Es gibt kein Ergebnis."]);
   }
 }
@@ -216,15 +223,48 @@ function kopfVon(text: string): { format: string | null; jahr: number | null } {
     if (typeof format !== "string" || !format.startsWith("steuern-")) return { format: null, jahr: null };
     return { format, jahr: Number.isInteger(jahr) ? (jahr as number) : null };
   } catch {
-    if (text.includes('"steuern-akte/')) return { format: "steuern-akte/", jahr: null };
+    if (formatfeld(text)?.startsWith("steuern-akte/")) return { format: "steuern-akte/", jahr: null };
     if (/"steuern-abschluss\//.test(text)) return { format: "steuern-abschluss/?", jahr: null };
     return { format: /"steuern-(buchungen|holding|anteilstausch)\//.test(text) ? "steuern-?" : null, jahr: null };
   }
 }
 
-/** Im Zweifel ja: Nur wenn die Datei klar etwas anderes ist, zählt sie nicht. */
-function vielleichtBuchungen(text: string): Kaputt["vielleichtBuchungen"] {
-  if (/"steuern-(holding|anteilstausch)\//.test(text)) return null;
+const FELDER = ["buchungen", "rechtsform", "steuerfall", "umsatzsteuerangaben", "umsatzsteuerjahr", "zusammenfassendeMeldung", "hebesatz", "geldkonten", "vorraete", "sozialabgaben", "abgrenzungen", "rueckstellungen"];
+
+/**
+ * Nur das Feld „format“ zählt, denn derselbe Text kann auch ein Beleg sein, z. B. „steuern-bescheid/2026.pdf“.
+ * Bei kaputtem JSON gilt es nur als erstes Feld der Datei. Sonst null, und die Datei zählt im Zweifel mit.
+ */
+function formatfeld(text: string): string | null {
+  try {
+    const format = (JSON.parse(text) as { format?: unknown } | null)?.format;
+    return typeof format === "string" ? format : null;
+  } catch {
+    return /^\s*\{\s*"format"\s*:\s*"([^"\n]*)"/.exec(text)?.[1] ?? null;
+  }
+}
+
+/** Könnte das eine Buchungs- oder Abschlussdatei sein? Zählt Felder im Text, damit es auch bei kaputtem JSON gilt. */
+function vielleichtUnsere(text: string): boolean {
+  if (KEINE_BUECHER.test(formatfeld(text) ?? "")) return false;
+  const hat = (feld: string): boolean => new RegExp(`(?<![\\p{L}\\d_])${feld}["'“”]?\\s*:`, "u").test(text);
+  return /"(steu[\w-]*|[\w-]*(buchung|abschluss)[\w-]*)\/\d*"/i.test(text) || FELDER.some(hat) || (hat("jahr") && hat("firma"));
+}
+
+/** Text einer Datei, die nicht als UTF-8 gespeichert ist. Umlaute stimmen nicht, Feldnamen schon, auch bei UTF-16. null: nicht zu öffnen */
+function rohtext(wurzel: string, pfad: string): string | null {
+  try {
+    return liesBytes(wurzel, pfad, MAX_BYTES).bytes.toString("latin1").replaceAll("\0", "");
+  } catch {
+    return null;
+  }
+}
+
+/** Im Zweifel ja: Nur wenn die Datei klar etwas anderes ist, zählt sie nicht. null als Text: Der Inhalt ist nicht bekannt. */
+function vielleichtBuchungen(text: string | null): Kaputt["vielleichtBuchungen"] {
+  if (text === null) return { jahr: null };
+  if (!vielleichtUnsere(text)) return null;
+  if (/^steuern-(holding|anteilstausch)\//.test(formatfeld(text) ?? "")) return null;
   try {
     const { jahr, firma } = (JSON.parse(text) ?? {}) as { jahr?: unknown; firma?: { rechtsform?: unknown } | null };
     const rechtsform = firma?.rechtsform;
@@ -251,6 +291,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
   const akten: string[] = [];
   const andere: string[] = [];
   const unlesbar: string[] = [];
+  const ohneFormat: string[] = [];
   const abschlussdateien: Abschlussdatei[] = [];
   const benutzt = new Set<string>();
   for (const [pfad, geladen] of ladeAlle(wurzel, inhalt.dateien.filter((d) => d.toLowerCase().endsWith(".json")), heute)) {
@@ -259,9 +300,10 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
       continue;
     }
     const { datei, genannt } = geladen;
-    if (datei.art === "unlesbar") {
+    if (datei.art === "unlesbar" || datei.art === "ohne-format") {
       andere.push(pfad);
-      unlesbar.push(pfad);
+      if (datei.art === "unlesbar") unlesbar.push(pfad);
+      else ohneFormat.push(pfad);
       continue;
     }
     const nahe = ordnerVon(pfad);
@@ -320,5 +362,5 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     for (const d of passend) if (d.art !== "kaputt") d.fragen.push(...fragen);
     if (passend.length === 0) fragenOhneDatei.push(...fragen);
   }
-  return { heute, wurzel, dateien, akten, abschlussdateien, andere, unlesbar, fragenOhneDatei, ungebucht, inhalt, sucheBeleg: suche };
+  return { heute, wurzel, dateien, akten, abschlussdateien, andere, unlesbar, ohneFormat, fragenOhneDatei, ungebucht, inhalt, sucheBeleg: suche };
 }

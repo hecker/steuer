@@ -49,7 +49,7 @@ const BEFEHLE: readonly Werkzeug[] = [
       angaben: { type: "string", description: "Abschlussdatei (JSON), nötig bei einer Buchungsdatei, Pfad ab dem freigegebenen Ordner" },
       vorjahr: { type: "array", description: "Dateien des Vorjahres (JSON): Holdingdatei, oder Buchungsdatei und Abschlussdatei, Pfade ab dem freigegebenen Ordner" },
       stand: { type: "string", description: "Zwischenstand am Ende dieses Monats, z. B. 2026-09. Ohne: das ganze Jahr mit Abschlussbuchungen", muster: "^\\d{4}-\\d{2}$" },
-      zeige: { type: "string", description: "Nur dieser Teil. Ohne kommt alles, das ist viel Text", werte: ["uebersicht", "saldenliste", "journal", "belege", "pruefung"] },
+      zeige: { type: "string", description: "Nur dieser Teil. Ohne kommt alles, das ist viel Text", werte: ["uebersicht", "saldenliste", "journal", "belege", "umsatzsteuer", "pruefung"] },
       konto: { type: "string", description: "Nur das Kontoblatt dieses Kontos, z. B. 1500. Nicht zusammen mit „zeige“", muster: "^\\d{4}$" },
     },
   },

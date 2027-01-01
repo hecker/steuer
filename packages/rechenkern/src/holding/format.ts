@@ -1,3 +1,4 @@
+import type { GemeldeteVoranmeldung } from "../buchungen/format.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Nebenleistung, Nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
@@ -72,6 +73,9 @@ export interface HoldingUmsatzsteuer {
   ustIdNr: boolean;
   voranmeldung: "monat" | "quartal";
   auslandsrechnungen: boolean;
+  /** Was gemeldet oder vom Finanzamt für das ganze Jahr festgesetzt ist, nur für den Abgleich mit den Konten */
+  voranmeldungen?: readonly GemeldeteVoranmeldung[] | null;
+  festgesetzt?: Cent | null;
 }
 
 export const ANBIETER = ["inland", "eu", "drittland"] as const;

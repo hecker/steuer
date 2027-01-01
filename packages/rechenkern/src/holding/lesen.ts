@@ -1,5 +1,5 @@
 import { leseJson } from "../buchungen/json.ts";
-import { Leser, STEUERNUMMER, STEUERNUMMER_FALSCH, istObjekt } from "../buchungen/lesen.ts";
+import { Leser, STEUERNUMMER, STEUERNUMMER_FALSCH, istObjekt, leseVoranmeldungen } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
@@ -179,12 +179,14 @@ function leseSteuerabzug(l: HoldingLeser, betrag: Cent, jahr: number, pflicht: b
   return { kapitalertragsteuer, solidaritaetszuschlag };
 }
 
-function leseUmsatzsteuer(l: HoldingLeser): HoldingUmsatzsteuer {
+function leseUmsatzsteuer(l: HoldingLeser, jahr: number): HoldingUmsatzsteuer {
   const u = {
     status: l.auswahl("status", HOLDING_UMSATZSTEUER),
     ustIdNr: l.antwort("ustIdNr"),
     voranmeldung: l.auswahl("voranmeldung", ["monat", "quartal"] as const),
     auslandsrechnungen: l.antwort("auslandsrechnungen"),
+    voranmeldungen: leseVoranmeldungen(l, jahr),
+    festgesetzt: l.hat("festgesetzt") ? l.betrag("festgesetzt") : null,
   };
   l.unbekannteFelder();
   return u;
@@ -493,7 +495,7 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
   const z = kopf.abschnitt("zweck");
   const zweck = { lautVertrag: z.auswahl("lautVertrag", ZWECKE), tatsaechlich: z.auswahl("tatsaechlich", ZWECKE), imJahrGeaendert: z.antwort("imJahrGeaendert") };
   z.unbekannteFelder();
-  const umsatzsteuer = leseUmsatzsteuer(kopf.abschnitt("umsatzsteuer"));
+  const umsatzsteuer = leseUmsatzsteuer(kopf.abschnitt("umsatzsteuer"), jahr);
   leseAusschluesse(kopf.abschnitt("ausschluss"));
   let annahmen: Annahmen = { wandlung: null, safe: null };
   if (kopf.hat("annahmen")) {

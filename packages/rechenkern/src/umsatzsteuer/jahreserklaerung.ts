@@ -297,10 +297,10 @@ function rechneZeilen(buchhaltung: Buchhaltung, zeilen: ReadonlyMap<string, Vorg
 }
 
 /** Rechnet einen Zeitraum wie die Voranmeldung, aber ohne Sondervorauszahlung und unabhängig vom Rhythmus der Firma. */
-const alsVoranmeldung = (firma: Firma, z: Zeitraum, vorgaenge: readonly Vorgang[]): Voranmeldung =>
+export const alsVoranmeldung = (firma: Firma, z: Zeitraum, vorgaenge: readonly Vorgang[]): Voranmeldung =>
   ausVorgaengen({ ...firma, voranmeldung: z.rhythmus, dauerfristverlaengerung: false, sondervorauszahlung: null }, z, vorgaenge);
 
-function vergleiche(firma: Firma, z: Zeitraum, gemeldet: GemeldeteVoranmeldung | null, sondervorauszahlung: Cent, vorgaenge: readonly Vorgang[]): Periodenvergleich & { ohneAbzugCent: Cent } {
+export function vergleiche(firma: Firma, z: Zeitraum, gemeldet: GemeldeteVoranmeldung | null, sondervorauszahlung: Cent, vorgaenge: readonly Vorgang[]): Periodenvergleich & { ohneAbzugCent: Cent } {
   const eigene = vorgaenge.filter((v) => v.datum !== null && v.datum >= z.von && v.datum <= z.bis);
   const ohne = (...ids: string[]): Cent => alsVoranmeldung(firma, z, eigene.filter((v) => !ids.includes(v.id))).vorauszahlungCent;
   const { positionen, vorauszahlungCent: ohneAbzugCent } = alsVoranmeldung(firma, z, eigene);
