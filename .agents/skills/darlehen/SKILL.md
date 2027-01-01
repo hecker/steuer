@@ -32,6 +32,7 @@ Will jemand nur ausprobieren, nimm `beispiel/darlehen-2026.json` und geh gleich 
 - Gibt es einen Beleg, was ein Fremder verlangt hätte, z. B. ein Angebot einer Bank?
 - Wofür ist das Geld? Zieht der Geldnehmer die Zinsen ab, z. B. bei einer vermieteten Wohnung?
 - Bei einer Gesellschaft: Wie viel Prozent hält der Gesellschafter? Leitet er sie? Ist es der Gesellschafter selbst oder jemand, der ihm nahesteht?
+- Hält der Gesellschafter mehr als 50 % und leiht der Gesellschaft Geld: Kamen alle Zinsen pünktlich? Wenn nicht: Konnte die Gesellschaft an diesen Tagen zahlen, und waren die Zinsen unstrittig? Im Zweifel `unklar`.
 - Nur wenn `docs/darlehensdatei.md` danach fragt: Beherrscht einer den anderen, wirtschaftlich oder persönlich? Verwandtschaft allein reicht nicht. Im Zweifel `unklar`.
 
 Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/darlehen/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
@@ -48,7 +49,7 @@ pnpm steuern darlehen ~/Steuern/darlehen/darlehen.json --jahr 2026
 
 1. **Warnungen** zuerst, in einfachen Worten.
 2. **Was fehlt** in der Liste zum Fremdvergleich, und was man jetzt noch tun kann. Was vor der Auszahlung fehlte, lässt sich nicht nachholen.
-3. **Zinsen:** was entstanden ist, was gezahlt wurde und wer es versteuert. Sag, dass der Geldgeber sie selbst in die Steuererklärung eintragen muss.
+3. **Zinsen:** was entstanden ist, was gezahlt wurde und wer es versteuert. Steht beim Betrag „offen“, nenn keinen und frag nach, was fehlt. Sag, dass der Geldgeber sie selbst in die Steuererklärung eintragen muss.
 4. **Niedrige oder keine Zinsen in der Familie:** Zeig alle Varianten und sag, dass das Finanzamt entscheidet. Für Steuer und Frist folge `.agents/skills/schenkung-erbschaft/SKILL.md`. Die Frist läuft ab der Auszahlung und kann schon vorbei sein.
 5. Der Tilgungsplan und alle Hinweise.
 

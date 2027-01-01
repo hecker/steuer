@@ -58,6 +58,7 @@ Auch ein geplantes Darlehen lässt sich so durchrechnen: `zahlungen` ist dann `n
 | `person` | `"gesellschafter"` oder `"nahestehende-person"`, z. B. Ehepartner oder Kind des Gesellschafters. Hält die Person selbst Anteile, ist sie `gesellschafter` |
 | `anteil` | Anteil des Gesellschafters in Prozent, den er selbst hält. Bei einer nahestehenden Person der Anteil des Gesellschafters, dem sie nahesteht. Weichen die Stimmrechte davon ab, kläre den Fall vorher |
 | `geschaeftsfuehrer` | `true`, wenn der private Partner des Darlehens die Gesellschaft leitet |
+| `zahlungsfaehig` | `"ja"`, `"nein"` oder `"unklar"`, darf fehlen. Konnte die Gesellschaft fällige Zinsen an den vereinbarten Tagen zahlen, und waren sie unstrittig? Wichtig nur, wenn ein Gesellschafter mit mehr als 50 % der Gesellschaft Geld leiht und Zinsen nicht pünktlich kamen. Fehlt die Antwort dann oder ist sie `"unklar"`, nennt das Programm keinen Betrag für die Steuererklärung |
 
 ## Was `beherrschung` bedeutet
 
@@ -67,7 +68,9 @@ Nahestehend im Sinn der Steuer auf Zinsen ist nicht jeder Verwandte. Gemeint ist
 
 - **Zinsen** rechnet das Programm taggenau auf den offenen Betrag und rundet je Kalenderjahr einmal, genau wie der Befehl `holding`. Zinseszins gibt es nicht.
 - **Zahlungstag:** Am Wochenende oder an einem bundesweiten Feiertag reicht der nächste Werktag. Der Plan rechnet die Zinsen trotzdem bis zum vereinbarten Tag. Wird wirklich später getilgt, laufen die Zinsen bis zur Zahlung weiter. Ein kleiner Rest bleibt dann als offene Zinsen stehen.
+- **Zu früh gezahlt:** Bis zu fünf Tage vor dem Termin dürfen es die Zinsen bis zum Termin sein. Das Programm rechnet sie dann bis zum Termin und nennt den Unterschied. Weil `holding` nur bis zum Tag der Zahlung rechnet, gibt es für dieses Jahr keine Werte für die Holdingdatei. Mehr im Voraus gezahlte Zinsen brechen ab.
 - **Steuerjahr beim privaten Geldgeber:** Es zählt der Tag der Zahlung. Regelmäßige Zinsen, die vom 22. Dezember bis 10. Januar fällig sind und gezahlt werden, zählen zu dem Jahr, zu dem sie gehören (§ 11 EStG).
+- **Gesellschafter mit mehr als 50 %:** Fällige Zinsen zählen schon am Tag der Fälligkeit, auch wenn sie nicht gezahlt sind. Das gilt, wenn die Gesellschaft zahlen konnte und der Anspruch unstrittig ist (BFH, Urteil vom 17.09.2025, VIII R 30/23). Noch nicht fällige Zinsen zählen nicht.
 - **Rückstand** heißt: Am Zahlungstag war bis dahin weniger gezahlt als vereinbart.
 
 ## Was in den Jahresabschluss gehört

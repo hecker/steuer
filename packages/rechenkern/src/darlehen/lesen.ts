@@ -5,7 +5,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { ZINSMETHODEN } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  BEHERRSCHUNG, DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHEN_AUSSCHLUESSE, type Darlehensdatei, type Darlehensfall, type DarlehenAusschluss, PERSONEN, RHYTHMUS_MONATE, type Rueckzahlung, TILGUNGSARTEN,
+  BEHERRSCHUNG, DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHEN_AUSSCHLUESSE, type Darlehensdatei, type Darlehensfall, type DarlehenAusschluss, PERSONEN, RHYTHMUS_MONATE, type Rueckzahlung, TILGUNGSARTEN, ZAHLUNGSFAEHIG,
 } from "./format.ts";
 
 /** Ein Feld, das null sein darf, aber nicht fehlen. */
@@ -54,7 +54,7 @@ export function leseDarlehensdatei(inhalt: string, heute: Tag): Darlehensdatei {
   const familie = fall === "familie";
 
   const g = familie ? null : l.abschnitt("gesellschaft");
-  const gesellschaft = g && { person: g.auswahl("person", PERSONEN), anteil: g.prozent("anteil", 100), geschaeftsfuehrer: g.antwort("geschaeftsfuehrer") };
+  const gesellschaft = g && { person: g.auswahl("person", PERSONEN), anteil: g.prozent("anteil", 100), geschaeftsfuehrer: g.antwort("geschaeftsfuehrer"), zahlungsfaehig: g.hat("zahlungsfaehig") && g.roh("zahlungsfaehig") !== null ? g.auswahl("zahlungsfaehig", ZAHLUNGSFAEHIG) : null };
   g?.unbekannteFelder();
   if (gesellschaft?.anteil === 0) g?.melde("„anteil“ muss größer als 0 sein. Bei einer nahestehenden Person zählt der Anteil des Gesellschafters, dem sie nahesteht.");
   const f = familie ? l.abschnitt("familie") : null;

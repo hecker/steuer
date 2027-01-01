@@ -48,7 +48,7 @@ export function berechneZinsvorteil(d: Darlehensdatei, plan: Tilgungsplan, wisse
   const am = erste!.datum;
   const allgemein = `Zahlt jemand keine oder zu niedrige Zinsen, kann der Vorteil eine Schenkung sein (BFH, Urteil vom 31.07.2024, II R 20/22). Ob es so ist, entscheidet das Finanzamt.${v && v.satz <= d.zinssatz ? " Dein Vergleichszins ist nicht höher als der vereinbarte. Erkennt das Finanzamt ihn an, gibt es keinen Vorteil." : ""}`;
   const offen = (grund: string): Zinsvorteil => ({ am, text: `${allgemein} Die Höhe ist offen: ${grund}`, faktor: null, genau: false, varianten: [] });
-  if (weitere) return offen("Bei mehreren Auszahlungen ist jede eine eigene Schenkung. Bitte für jede Auszahlung eine eigene Datei rechnen, wenn sie eigene Bedingungen hat, sonst beraten lassen.");
+  if (weitere) return offen("Es gibt mehrere Auszahlungen. Ob dann jede eine eigene Schenkung ist, haben wir amtlich nicht gefunden. Bitte beraten lassen.");
 
   let faktor: number;
   let genau = true;

@@ -86,7 +86,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Darlehen: Welcher Zins fremdüblich ist. Das Programm legt ihn nie fest und nennt nur die Belege, die man sammelt.
 - Darlehen: Welchen Wert ein Zinsvorteil bei laufender Tilgung oder angefangenen Jahren hat (§ 13 Abs. 1 BewG, Anlage 9a). Das Programm rechnet mit dem ganzen Betrag und aufgerundeten Jahren und nennt das Ergebnis eine Obergrenze.
 - Darlehen: Ob bei einem Zinsvorteil ein Vergleichszins über 5,5 % zählt. Der BFH (II R 20/22) hat nur über einen niedrigeren entschieden. Das Programm zeigt beide Werte.
-- Darlehen: Ob fällige, aber nicht gezahlte Zinsen einem beherrschenden Gesellschafter schon zufließen. Gefunden haben wir das amtlich nur für Ausschüttungen. Das Programm zählt sie bei Zahlung und weist darauf hin.
+- Darlehen: Ob fällige, aber nicht gezahlte Zinsen auch jemandem schon zufließen, der einem beherrschenden Gesellschafter nahesteht. Der BFH (VIII R 30/23) nennt nur den Gesellschafter selbst. Das Programm zählt sie bei Zahlung und weist darauf hin.
+- Darlehen: Wann Zinsen zufließen, die nach dem vereinbarten Ende weiterlaufen. Das Programm zählt sie bei Zahlung und weist darauf hin.
+- Darlehen: Ob bei mehreren Auszahlungen jede eine eigene Schenkung ist. Das Programm nennt dann keinen Wert.
 - Darlehen: Zu welchem Jahr regelmäßige Zinsen gehören, deren Zeitraum über den Jahreswechsel reicht. Das Programm nimmt das Jahr der Zahlung und weist darauf hin.
 - Darlehen: Ob ein zinsloses oder niedrig verzinstes Darlehen an eine GmbH mit mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
 - Darlehen: In welche Zeile der Anlage KAP die Zinsen gehören. Das Programm nennt keine.

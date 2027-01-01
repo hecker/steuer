@@ -33,7 +33,7 @@ export function darlehenText(e: Darlehensergebnis): string {
       ["Offene Zinsen am Jahresende", alsText(j.zinsenOffenEndeCent)],
     ], [1]),
     "", "Wer versteuert die Zinsen?", s.text,
-    ...(s.weg === "keine-zinsen" ? [] : [`Zinsen, die ${e.jahr} zählen: ${alsText(s.zinsenCent)}`]),
+    ...(s.weg === "keine-zinsen" ? [] : [`Zinsen, die ${e.jahr} zählen: ${s.zinsenCent === null ? "offen" : alsText(s.zinsenCent)}`]),
     ...(s.steuerCent === null || s.solidaritaetszuschlagCent === null ? [] : [`Darauf höchstens ${alsText(s.steuerCent)} Steuer und ${alsText(s.solidaritaetszuschlagCent)} Soli, ohne Sparer-Pauschbetrag und ohne Kirchensteuer`]),
     `Geldnehmer: ${s.nehmer}`,
     ...liste("Warnungen:", e.warnungen),
@@ -50,7 +50,7 @@ export function darlehenText(e: Darlehensergebnis): string {
     ...(e.holdingdatei ? ["", "Für die Holdingdatei (Befehl „holding“):", `„darlehen“: ${JSON.stringify(e.holdingdatei.darlehen)}`, ...e.holdingdatei.vorgaenge.map((v) => `„vorgaenge“: ${JSON.stringify(v)}`)] : []),
     ...(e.abschlussdatei ? [
       "", "Für die Abschlussdatei (Befehl „gmbh“):", `„darlehen“: ${JSON.stringify(e.abschlussdatei.darlehen)}`,
-      `In die Buchungsdatei gehören ${alsText(e.abschlussdatei.zinsaufwandCent)} Zinsen als Ausgabe, Kategorie „schuldzinsenUebrige“. Davon sind am Jahresende ${alsText(e.abschlussdatei.davonOffenCent)} noch nicht gezahlt („zahlungsdatum“: null).`,
+      ...(e.abschlussdatei.zinsaufwandCent === 0 ? [] : [`In die Buchungsdatei gehören ${alsText(e.abschlussdatei.zinsaufwandCent)} Zinsen als Ausgabe, Kategorie „schuldzinsenUebrige“. Davon sind am Jahresende ${alsText(e.abschlussdatei.davonOffenCent)} noch nicht gezahlt („zahlungsdatum“: null).`]),
     ] : []),
     ...liste("Hinweise:", e.hinweise),
     ...liste("Quellen:", e.quellen.map((q) => `${q.titel}: ${q.url}`)),

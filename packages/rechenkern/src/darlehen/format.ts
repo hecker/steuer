@@ -16,6 +16,7 @@ export const TILGUNGSARTEN = ["endfaellig", "gleiche-tilgung", "gleiche-rate"] a
 /** Monate zwischen zwei Zahlungen. `ende`: Zinsen erst mit der Rückzahlung */
 export const RHYTHMUS_MONATE = { monat: 1, quartal: 3, halbjahr: 6, jahr: 12, ende: 0 } as const;
 export const BEHERRSCHUNG = ["ja", "nein", "unklar"] as const;
+export const ZAHLUNGSFAEHIG = BEHERRSCHUNG;
 export const PERSONEN = ["gesellschafter", "nahestehende-person"] as const;
 
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
@@ -75,7 +76,13 @@ export interface Darlehensdatei {
   /** Geldgeber und die andere Seite: hat einer über den anderen beherrschenden Einfluss? null, wenn nicht nötig */
   beherrschung: (typeof BEHERRSCHUNG)[number] | null;
   familie: { unabhaengig: boolean; fuerAnschaffung: boolean } | null;
-  gesellschaft: { person: (typeof PERSONEN)[number]; anteil: Prozent; geschaeftsfuehrer: boolean } | null;
+  gesellschaft: {
+    person: (typeof PERSONEN)[number];
+    anteil: Prozent;
+    geschaeftsfuehrer: boolean;
+    /** Konnte die Gesellschaft fällige Zinsen zahlen, und waren sie unstrittig? null: nicht beantwortet, zählt wie unklar */
+    zahlungsfaehig: (typeof ZAHLUNGSFAEHIG)[number] | null;
+  } | null;
 }
 
 /** Erkennt das Programm nicht immer selbst */

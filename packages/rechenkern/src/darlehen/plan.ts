@@ -39,7 +39,6 @@ export class Zinslauf {
       this.stand = tag(jahrVon(silvester) + 1, 1, 1);
       // Der 1. Januar selbst zählt mit: ein Tag nach dem 31. Dezember
       this.produkt += BigInt(this.kapital) * BigInt(tageszahl(this.stand, this.regeln.zinsmethode) - tageszahl(silvester, this.regeln.zinsmethode));
-      if (bis < this.stand) throw new SteuernFehler("Interner Fehler: Zinsen vor dem Jahresbeginn.");
     }
     this.vor(bis);
     return this.fertig + this.gerundet();

@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { DARLEHEN_AUSSCHLUESSE, type Darlehensergebnis, berechneDarlehen, berechneHolding, berechneSchenkung, leseHolding, umfang } from "@steuern/rechenkern";
+import { angaben, rechne as rechneGmbh } from "./gmbh-hilfe.ts";
+import { ausgabe } from "./hilfe.ts";
 
 type Datei = Record<string, any>;
 const HEUTE = "2027-06-15";
@@ -116,7 +118,7 @@ test("Erster und letzter Zinstag: nur einer oder beide", () => {
 
 test("10-Tage-Regel: Zinsen für das alte Jahr, Anfang Januar gezahlt", () => {
   const zahlungen = (datum: string) => [{ datum, zinsen: "2000,00", tilgung: "0,00" }];
-  const zinsen = (datum: string, jahr: number) => rechne(firma("an-gesellschaft", { zahlungen: zahlungen(datum) }), jahr).steuer.zinsenCent;
+  const zinsen = (datum: string, jahr: number) => rechne(firma("an-gesellschaft", { zahlungen: zahlungen(datum) }, "50"), jahr).steuer.zinsenCent;
   // Fällig am 31.12.2026, Zinsen für 2026
   assert.deepEqual([zinsen("2027-01-10", 2026), zinsen("2027-01-10", 2027)], [200000, 0]);
   assert.deepEqual([zinsen("2027-01-11", 2026), zinsen("2027-01-11", 2027)], [0, 200000]);
@@ -129,11 +131,108 @@ test("10-Tage-Regel: fällig am 1. Januar im Plan, auch ohne Ende", () => {
 });
 
 test("10-Tage-Regel: nicht bei Zinsen in einer Summe, und offen bei einem Zeitraum über zwei Jahre", () => {
-  const summe = rechne(firma("an-gesellschaft", { rueckzahlung: { art: "endfaellig", rhythmus: "ende", ende: "2026-12-31" }, zahlungen: [{ datum: "2027-01-05", zinsen: "2000,00", tilgung: "50000,00" }] }));
+  const summe = rechne(firma("an-gesellschaft", { rueckzahlung: { art: "endfaellig", rhythmus: "ende", ende: "2026-12-31" }, zahlungen: [{ datum: "2027-01-05", zinsen: "2000,00", tilgung: "50000,00" }] }, "50"));
   assert.equal(summe.steuer.zinsenCent, 0);
-  const quer = rechne(firma("an-gesellschaft", { rueckzahlung: { art: "endfaellig", rhythmus: "jahr", ersteZahlung: "2027-01-05", ende: null }, zahlungen: [{ datum: "2027-01-05", zinsen: "2000,00", tilgung: "0,00" }] }), 2027);
+  const quer = rechne(firma("an-gesellschaft", { rueckzahlung: { art: "endfaellig", rhythmus: "jahr", ersteZahlung: "2027-01-05", ende: null }, zahlungen: [{ datum: "2027-01-05", zinsen: "2000,00", tilgung: "0,00" }] }, "50"), 2027);
   assert.equal(quer.steuer.zinsenCent, 200000);
   assert.ok(quer.hinweise.some((h) => h.startsWith("Offen: Die Zinsen")));
+});
+
+const mitAnteil = (anteil: string, zahlungsfaehig?: string, person = "gesellschafter") => ({ gesellschaft: { person, anteil, geschaeftsfuehrer: false, ...(zahlungsfaehig ? { zahlungsfaehig } : {}) }, ...(person === "gesellschafter" ? {} : { beherrschung: "nein" }) });
+
+test("Mehr als die Hälfte der Anteile: fällige Zinsen zählen auch ohne Zahlung (BFH, VIII R 30/23)", () => {
+  const zinsen = (jahr: number, rest: Datei, heute = HEUTE) => rechne(firma("an-gesellschaft", { zahlungen: [], ...rest }), jahr, heute).steuer.zinsenCent;
+  // 50.000 × 4 % = 2.000 €, fällig am 31.12.2026, nichts gezahlt
+  assert.equal(zinsen(2026, mitAnteil("100", "ja")), 200000);
+  assert.equal(zinsen(2026, mitAnteil("50,01", "ja")), 200000);
+  assert.equal(zinsen(2026, mitAnteil("50", "ja")), 0);
+  assert.equal(zinsen(2026, mitAnteil("100", "nein")), 0);
+  assert.equal(zinsen(2026, mitAnteil("100", "unklar")), null);
+  assert.equal(zinsen(2026, mitAnteil("100")), null);
+  // Am Tag der Fälligkeit kann noch gezahlt werden, am Tag danach ist es zu spät.
+  assert.equal(zinsen(2026, mitAnteil("100"), "2026-12-31"), 0);
+  assert.equal(zinsen(2026, mitAnteil("100"), "2027-01-01"), null);
+  // Die Zinsen für 2027 sind am 15.06.2027 noch nicht fällig, die für 2026 zählen nicht noch einmal.
+  assert.equal(zinsen(2027, mitAnteil("100")), 0);
+
+  const offen = rechne(firma("an-gesellschaft", { zahlungen: [], ...mitAnteil("100", "unklar") }));
+  assert.match(offen.steuer.text, /Offen: Zinsen waren fällig.*„zahlungsfaehig“/);
+  bricht(firma("an-gesellschaft", mitAnteil("100", "vielleicht")), /zahlungsfaehig/);
+});
+
+test("Mehr als die Hälfte der Anteile: spätere Zahlung zählt nicht doppelt", () => {
+  const e = (jahr: number, zahlungsfaehig: string | undefined, datum = "2027-03-01", zinsen = "2000,00") => rechne(firma("an-gesellschaft", { zahlungen: [{ datum, zinsen, tilgung: "0,00" }], ...mitAnteil("100", zahlungsfaehig) }), jahr).steuer.zinsenCent;
+  assert.deepEqual([e(2026, "ja"), e(2027, "ja")], [200000, 0]);
+  assert.deepEqual([e(2026, "nein"), e(2027, "nein")], [0, 200000]);
+  assert.deepEqual([e(2026, undefined), e(2027, undefined)], [null, null]);
+  // Bis 10. Januar zählt die Zahlung ohnehin zu 2026: keine Frage nötig.
+  assert.deepEqual([e(2026, undefined, "2027-01-10"), e(2027, undefined, "2027-01-10")], [200000, 0]);
+  assert.deepEqual([e(2026, undefined, "2027-01-11"), e(2026, "ja", "2027-01-11")], [null, 200000]);
+  // 1.500 € pünktlich, 500 € fehlen
+  assert.deepEqual([e(2026, "ja", "2026-12-31", "1500,00"), e(2026, "nein", "2026-12-31", "1500,00")], [200000, 150000]);
+});
+
+test("Mehr als die Hälfte der Anteile: nichts fällig, kein Hinweis", () => {
+  const summe = rechne(firma("an-gesellschaft", { rueckzahlung: { art: "endfaellig", rhythmus: "ende", ende: "2030-12-31" }, zahlungen: [] }));
+  assert.equal(summe.steuer.zinsenCent, 0);
+  assert.ok(![...summe.hinweise, summe.steuer.text].some((h) => h.startsWith("Offen") || h.includes("VIII R 30/23")));
+  // Nahestehende Person: offen, gezählt bei Zahlung
+  const nahe = rechne(firma("an-gesellschaft", { zahlungen: [], ...mitAnteil("100", undefined, "nahestehende-person") }));
+  assert.equal(nahe.steuer.zinsenCent, 0);
+  assert.ok(nahe.hinweise.some((h) => h.includes("auch für eine nahestehende Person")));
+  // Nach dem Ende läuft das Darlehen weiter.
+  const danach = rechne(firma("an-gesellschaft", { rueckzahlung: { art: "endfaellig", rhythmus: "ende", ende: "2026-06-30" }, zahlungen: [], ...mitAnteil("100", "ja") }));
+  // 50.000 × 4 % × 180/360
+  assert.equal(danach.steuer.zinsenCent, 100000);
+  assert.ok(danach.hinweise.some((h) => h.startsWith("Offen: Nach dem letzten vereinbarten Zahlungstag")));
+});
+
+test("Nach einer Sondertilgung gehören Zinsen zum richtigen Jahr", () => {
+  const datei = (rest: Datei) => ({
+    auszahlungen: [{ datum: "2025-01-01", betrag: "50000,00" }], schriftlichAm: "2024-12-20", rueckzahlung: { art: "endfaellig", rhythmus: "jahr", ersteZahlung: "2025-12-31", ende: "2030-12-31" },
+    // 2025: 50.000 × 4 % × 181/360 = 1.005,56 und 10.000 × 4 % × 179/360 = 198,89; gerundet zusammen 1.204,44 €. 2026: 10.000 × 4 % = 400 €
+    zahlungen: [{ datum: "2025-07-01", zinsen: "0,00", tilgung: "40000,00" }, { datum: "2025-12-31", zinsen: "1204,44", tilgung: "0,00" }, { datum: "2027-01-05", zinsen: "400,00", tilgung: "0,00" }], ...rest,
+  });
+  for (const jahre of [
+    [2025, 2026, 2027].map((jahr) => rechne(firma("an-gesellschaft", datei({})), jahr).steuer.zinsenCent),
+    [2025, 2026, 2027].map((jahr) => rechne(familie({ zinssatz: "4", letzterTagZaehlt: true, ...datei({}) }), jahr).steuer.zinsenCent),
+  ]) assert.deepEqual(jahre, [120444, 40000, 0]);
+});
+
+test("Wenige Tage vor dem Termin gezahlt: Zinsen bis zum Termin", () => {
+  const beispiel: Datei = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../beispiel/darlehen-2026.json"), "utf8"));
+  const mit = (tage: string[]) => ({ ...beispiel, zahlungen: beispiel["zahlungen"].map((z: Datei, i: number) => ({ ...z, datum: tage[i] })) });
+  const e = rechne(mit(["2026-06-29", "2026-09-29", "2026-12-30"]), 2026, "2027-01-15");
+  assert.deepEqual([e.jahreswerte.zinsenEntstandenCent, e.jahreswerte.zinsenOffenEndeCent, e.jahreswerte.kapitalEndeCent, e.steuer.zinsenCent], [82500, 0, 1800000, 82500]);
+  assert.deepEqual(e.rueckstaende, []);
+  // 2.000 × 5 % / 360 = 0,28 € je Tag, im Juni und im September. Der 30. und der 31. Dezember zählen bei 30/360 als ein Tag.
+  assert.ok(e.hinweise.some((h) => h.includes("wenige Tage vor dem Termin") && h.includes("0,56 € weniger")));
+  assert.equal(e.holdingdatei, null);
+  assert.ok(e.hinweise.some((h) => h.includes("„holding“ rechnet Zinsen nur bis zum Tag der Zahlung")));
+  // Fünf Tage gehen, sechs nicht.
+  assert.equal(rechne(mit(["2026-06-25", "2026-09-30", "2026-12-31"])).jahreswerte.zinsenEntstandenCent, 82500);
+  bricht(mit(["2026-06-24", "2026-09-30", "2026-12-31"]), /mehr Zinsen gezahlt als entstanden\. Prüf Tage und Beträge/);
+  // Nach Tagen gezahlte Zinsen bleiben nach Tagen gerechnet: 300 − 0,28
+  const genau = mit(["2026-06-29", "2026-09-30", "2026-12-31"]);
+  genau["zahlungen"][0].zinsen = "299,72";
+  const g = rechne(genau);
+  assert.deepEqual([g.jahreswerte.zinsenEntstandenCent, g.jahreswerte.zinsenOffenEndeCent], [82472, 0]);
+  assert.notEqual(g.holdingdatei, null);
+});
+
+test("Der Eintrag für die Abschlussdatei rechnet durch, auch ohne Zinsen", () => {
+  for (const zinslos of [true, false]) {
+    const e = rechne(firma("an-gesellschaft", {
+      auszahlungen: [{ datum: "2026-01-01", betrag: "50000,00" }], zahlungen: [],
+      ...(zinslos ? { zinssatz: "0", rueckzahlung: { art: "endfaellig", rhythmus: "ende", ende: "2030-12-31" } } : {}),
+    }));
+    const eintrag = e.abschlussdatei!.darlehen;
+    assert.equal("ueber25Prozent" in eintrag, !zinslos);
+    // 50.000 € neu auf dem Konto, die Zinsen sind am Jahresende noch nicht bezahlt
+    const a = rechneGmbh(zinslos ? [] : [ausgabe("ohne-umsatzsteuer", "2026-12-31", { kategorie: "schuldzinsenUebrige", netto: "2000,00", steuer: "0,00", zahlungsdatum: null })], angaben("80000,00", { darlehen: [eintrag] }));
+    assert.equal(a.folgejahr.darlehen[0]!["vorjahr"], "50000,00");
+    assert.equal(a.jahresergebnisCent, zinslos ? 0 : -200000);
+  }
 });
 
 test("Steuer in der Familie: 25 % mit Soli, Ausnahme nur bei Abzug und Beherrschung", () => {
@@ -257,10 +356,18 @@ test("Warnungen: verdeckte Gewinnausschüttung, Geschäftsführer, Rangrücktrit
   assert.ok(warnt(firma("an-gesellschaft", spaet, "50,01"), /vor der Auszahlung geschlossen/));
   assert.ok(!warnt(firma("an-gesellschaft", spaet, "50"), /vor der Auszahlung geschlossen/));
   assert.ok(warnt(firma("an-gesellschaft", { zahlungen: [] }), /nicht so gezahlt wie vereinbart/));
-  assert.ok(warnt(firma("an-gesellschaft"), /Rangrücktritt/));
+  // Nur Vorsorge, keine Warnung zu diesem Darlehen
+  assert.ok(!warnt(firma("an-gesellschaft"), /Rangrücktritt/));
+  assert.ok(rechne(firma("an-gesellschaft")).hinweise.some((h) => h.includes("Rangrücktritt")));
+  for (const fall of ["an-gesellschaft", "von-gesellschaft"]) assert.ok(rechne(firma(fall, { ...spaet, ...vergleich(fall === "an-gesellschaft" ? "3" : "5"), zahlungen: [] })).warnungen.every((w) => !w.includes("einer verdeckte ")));
+  // Zinslos: 50.000 × 5 % = 2.500 €
+  const zinslos = { zinssatz: "0", rueckzahlung: { art: "endfaellig", rhythmus: "ende", ende: "2030-12-31" } };
+  assert.ok(warnt(firma("von-gesellschaft", { ...zinslos, ...vergleich("5") }), /kostet keine Zinsen.*2\.500,00 €/));
+  assert.ok(warnt(firma("an-gesellschaft", vergleich("3")), /eine Ausschüttung und kein Zins/));
   const chef = (fall: string) => firma(fall, { gesellschaft: { person: "gesellschafter", anteil: "100", geschaeftsfuehrer: true } });
   assert.ok(warnt(chef("von-gesellschaft"), /§ 43a GmbHG/));
   assert.ok(!warnt(chef("an-gesellschaft"), /§ 43a GmbHG/));
+  assert.ok(rechne(firma("von-gesellschaft")).hinweise.some((h) => h.includes("Prokura")));
   assert.deepEqual(rechne(familie()).warnungen, []);
 });
 
