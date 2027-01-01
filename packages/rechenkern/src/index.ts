@@ -87,6 +87,9 @@ export {
 export { VORLAGEN, type Vorlage, type Vorlagenart } from "./verspaetung/vorlagen.ts";
 export * from "./auskunft/format.ts";
 export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, berechneAuskunft } from "./auskunft/auskunft.ts";
+export * from "./immobilienverkauf/format.ts";
+export { type Formularwert, type Immobilienverkaufsergebnis, type Objektergebnis, type Teilergebnis, type Verkaufsrechnung, berechneImmobilienverkauf } from "./immobilienverkauf/immobilienverkauf.ts";
+export { type Ausnahme, type Frist as Verkaufsfrist } from "./immobilienverkauf/nutzung.ts";
 export * from "./wegzug/format.ts";
 export { type Anteilsergebnis, type Leitungspruefung, type Wegzug, type Wegzugergebnis, type Wegzugsteuer, berechneWegzug } from "./wegzug/wegzug.ts";
 export { type Rate, type Rueckkehrfrist, type Wohndauer } from "./wegzug/fristen.ts";

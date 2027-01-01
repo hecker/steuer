@@ -41,6 +41,8 @@ import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { berechneHolding } from "../holding/abschluss.ts";
 import { HOLDING_FORMAT } from "../holding/format.ts";
 import { leseHolding } from "../holding/lesen.ts";
+import { IMMOBILIENVERKAUF_FORMAT } from "../immobilienverkauf/format.ts";
+import { berechneImmobilienverkauf } from "../immobilienverkauf/immobilienverkauf.ts";
 import { KRYPTO_FORMAT } from "../krypto/format.ts";
 import { berechneKrypto } from "../krypto/krypto.ts";
 import { LOHNSTEUER_FORMAT } from "../lohn/anmeldung-format.ts";
@@ -112,7 +114,7 @@ const NUR_ANLAGE: Readonly<Record<string, string>> = {
   [GEWST_FORMAT]: "Die Gewerbesteuerdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Gewerbesteuerdatei hinter --anlage.",
 };
 const BEKANNT: ReadonlySet<string> = new Set([
-  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT,
+  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT, IMMOBILIENVERKAUF_FORMAT,
   ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, FESTSTELLUNG_FORMAT, ...Object.keys(NICHT_PRUEFBAR),
 ]);
 function oeffne(name: string, inhalt: string): { datei: Datei; geschaetzt: Geschaetzt[] } {
@@ -224,6 +226,10 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
       if (e.jahr === null) throw new SteuernFehler("Eine Kryptodatei gilt für mehrere Jahre. Bitte das Steuerjahr angeben, z. B. --jahr 2026.");
       const r = berechneKrypto(haupt.text, e.jahr, e.heute);
       return { was: `Krypto ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+    }
+    case IMMOBILIENVERKAUF_FORMAT: {
+      const r = berechneImmobilienverkauf(haupt.text, e.heute);
+      return { was: `Immobilienverkauf ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: r.objekte.filter((o) => o.verkauf?.geplant).map((o) => `Der Verkauf von „${o.objekt}“ ist erst geplant.`), hinweise: [] };
     }
     case ANTEILSTAUSCH_FORMAT: {
       berechneAnteilstausch(haupt.text, e.heute);

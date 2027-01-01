@@ -131,7 +131,7 @@ class Bestaende {
 }
 
 /** Freigrenze, kein Freibetrag: Ab der Grenze zählt der ganze Betrag. */
-function topf(ausDateiCent: Cent, andereCent: Cent, freigrenzeCent: Cent): Kryptotopf {
+export function topf(ausDateiCent: Cent, andereCent: Cent, freigrenzeCent: Cent): Kryptotopf {
   const gesamtCent = summe([ausDateiCent, andereCent]);
   return { ausDateiCent, andereCent, gesamtCent, freigrenzeCent, zuVersteuernCent: gesamtCent >= freigrenzeCent ? gesamtCent : 0, verlustCent: gesamtCent < 0 ? -gesamtCent : 0 };
 }

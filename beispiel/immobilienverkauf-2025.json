@@ -1,0 +1,118 @@
+{
+  "format": "steuern-immobilienverkauf/1",
+  "name": "Nora Beispiel (erfunden)",
+  "jahr": 2025,
+  "andereVeraeusserungen": "0,00",
+  "objekteInFuenfJahren": 1,
+  "objekte": [
+    {
+      "objekt": "Zweifamilienhaus Musterweg 4",
+      "art": "haus",
+      "anteil": {
+        "zaehler": 1,
+        "nenner": 1
+      },
+      "erwerb": {
+        "art": "kauf",
+        "vertragAm": "2018-06-15",
+        "uebergangAm": "2018-08-01",
+        "preis": "400000,00",
+        "nebenkosten": "32000,00",
+        "baukosten": "16000,00",
+        "fertigAm": null
+      },
+      "unentgeltlich": null,
+      "teile": [
+        {
+          "name": "Erdgeschoss",
+          "flaeche": "100,00",
+          "abschreibung": "0,00",
+          "nutzung": [
+            {
+              "ab": "2018-08-01",
+              "art": "leer-vor-einzug"
+            },
+            {
+              "ab": "2018-09-15",
+              "art": "eigen"
+            }
+          ]
+        },
+        {
+          "name": "Obergeschoss",
+          "flaeche": "60,00",
+          "abschreibung": "19200,00",
+          "nutzung": [
+            {
+              "ab": "2018-08-01",
+              "art": "vermietet"
+            }
+          ]
+        }
+      ],
+      "scheidung": null,
+      "verkauf": {
+        "vertragAm": "2025-05-20",
+        "uebergangAm": "2025-07-01",
+        "gezahltAm": "2025-06-27",
+        "preis": "640000,00",
+        "kosten": [
+          {
+            "was": "Maklerin",
+            "betrag": "12800,00",
+            "teil": null
+          },
+          {
+            "was": "Vorfälligkeitsentschädigung der Bank",
+            "betrag": "3200,00",
+            "teil": null
+          }
+        ]
+      }
+    },
+    {
+      "objekt": "Wohnung am Beispielpark",
+      "art": "wohnung",
+      "anteil": {
+        "zaehler": 1,
+        "nenner": 1
+      },
+      "erwerb": {
+        "art": "kauf",
+        "vertragAm": "2017-10-03",
+        "uebergangAm": "2017-12-01",
+        "preis": "150000,00",
+        "nebenkosten": "12000,00",
+        "baukosten": "0,00",
+        "fertigAm": null
+      },
+      "unentgeltlich": {
+        "art": "erbschaft",
+        "am": "2023-02-10"
+      },
+      "teile": [],
+      "scheidung": null,
+      "verkauf": null
+    }
+  ],
+  "ausschluss": {
+    "zumVerkaufGebaut": false,
+    "modernisiertVorVerkauf": false,
+    "baulandErschlossen": false,
+    "beruflich": false,
+    "betriebsvermoegen": false,
+    "gesellschaft": false,
+    "teilweiseBezahlt": false,
+    "anteilSpaeter": false,
+    "verbilligt": false,
+    "raten": false,
+    "vorvertrag": false,
+    "staatlich": false,
+    "erbbaurecht": false,
+    "nichtFertig": false,
+    "grosseFlaeche": false,
+    "zuschuesse": false,
+    "ausland": false,
+    "verlusteAndererJahre": false
+  }
+}
