@@ -16,7 +16,7 @@ export const ANMELDUNG_AUSSCHLUESSE = {
   organschaft: ["Die Gesellschaft gehört steuerlich zu einer anderen Firma (Organschaft), oder sie nutzt ein Grundstück oder andere wichtige Dinge ihrer Gesellschafter (Betriebsaufspaltung).", "Dafür fragt der Fragebogen viel mehr ab."],
   mantel: ["Die Gesellschaft wurde auf Vorrat gegründet oder als leere Hülle gekauft.", "Dann gelten eigene Regeln, auch für die Voranmeldung (§ 18 Abs. 2 Satz 5 UStG)."],
   wirtschaftsjahr: ["Das Geschäftsjahr endet nicht am 31.12.", "Das wird nicht unterstützt."],
-  weitererBetrieb: ["Du bist schon selbständig oder vermietest etwas, oder du meldest eine Tätigkeit wieder an.", "Für die Umsatzsteuer zählen alle Tätigkeiten zusammen (§ 2 Abs. 1 UStG). Oft gibt es schon eine Steuernummer. Frag dein Finanzamt, ob es einen neuen Fragebogen braucht."],
+  weitererBetrieb: ["Du bist schon selbständig oder vermietest etwas, oder du meldest eine Tätigkeit wieder an.", "Für die Umsatzsteuer zählen alle Tätigkeiten zusammen (§ 2 Abs. 1 UStG). Oft gibt es schon eine Steuernummer. Die neue Tätigkeit musst du dem Finanzamt trotzdem innerhalb eines Monats nach dem Beginn mitteilen (§ 138 Abs. 1, 1b und 4 AO). Frag dort, ob es dafür einen neuen Fragebogen braucht."],
 } as const satisfies Record<string, readonly [frage: string, grund: string]>;
 export type AnmeldungAusschluss = keyof typeof ANMELDUNG_AUSSCHLUESSE;
 
