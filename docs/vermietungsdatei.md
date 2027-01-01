@@ -42,7 +42,14 @@ Fertiges Beispiel: [`vermietung-2025.json`](../beispiel/vermietung-2025.json). D
 
 Wie sich Kaufpreis und Nebenkosten auf Gebäude und Boden verteilen, rechnet das Programm nicht. Nimm die Aufteilung aus dem Kaufvertrag oder dem letzten Steuerbescheid.
 
-**`nachtraeglicheKosten`:** `text`, `jahr`, `betrag` und `kaufnah`. `kaufnah` ist `true`, wenn Arbeiten wegen der 15-%-Grenze nicht sofort abziehbar sind. Dann kommen `leistung` (Tag der Arbeiten) und `netto` dazu.
+**`nachtraeglicheKosten`:** `text`, `jahr` (der Arbeiten), `betrag` und `kaufnah`. `kaufnah` ist `true`, wenn Reparaturen wegen der [15-%-Grenze](#reparaturen) nicht sofort abziehbar sind. Dann kommen `leistung` (Tag der Arbeiten) und `netto` dazu.
+
+Bei `"kaufnah": false` kommt nach einem Kauf `erweiterung` dazu. Das Programm fragt danach bis zum Ende des Jahres, das auf die ersten drei Jahre folgt.
+
+| `erweiterung` | Bedeutung |
+| --- | --- |
+| `true` | Die Wohnung wurde größer, z. B. durch Anbau oder Ausbau des Dachs. Zählt nicht für die 15-%-Grenze |
+| `false` | Die Wohnung wurde deutlich besser, z. B. durch Bad, Heizung und Fenster. Zählt für die Grenze, mit `leistung` und `netto` |
 
 ## `wohnungen`
 
@@ -95,11 +102,13 @@ Fahrten mit dem eigenen Auto: `text`, `datum`, `kilometer` (ganze Zahl, hin und 
 | `betrag`, `netto` | mit und ohne Umsatzsteuer |
 | `verteilenAufJahre` | `1` für sofort. Größere Reparaturen darfst du auf 2 bis 5 Jahre verteilen, alle eines Jahres gleich |
 
-**`erhaltungFrueher`:** Reparaturen aus früheren Jahren, die noch verteilt werden: `jahr`, `betrag` (der ganze verteilte Betrag, nicht der Rest, nur für den vermieteten Teil) und `jahre`. Je Jahr ein Eintrag.
+**`erhaltungFrueher`:** Reparaturen aus früheren Jahren, die noch verteilt werden: `jahr`, `betrag` (der ganze verteilte Betrag, nicht der Rest, nur für den vermieteten Teil) und `jahre`. Je Jahr ein Eintrag. Nach einem Kauf kommt `netto` dazu, solange die 15-%-Grenze eine Rolle spielen kann: was diese Arbeiten ohne Umsatzsteuer kosteten, auch nur für den vermieteten Teil. Lass jährliche Wartung, später entstandene Schäden und Arbeiten nach den drei Jahren weg, notfalls `"0,00"`.
 
-**`weitereArbeiten`:** Nur in den ersten drei Jahren nach dem Kauf. Arbeiten aus früheren Jahren und solche, die noch nicht bezahlt sind: `text`, `leistung`, `netto`. Sie werden hier nicht abgezogen, zählen aber für die 15-%-Grenze. Trag dieselbe Arbeit nicht auch unter `erhaltung` ein.
+**`weitereArbeiten`:** Nur in den ersten drei Jahren nach dem Kauf. Arbeiten aus früheren Jahren und solche, die noch nicht bezahlt sind: `text`, `leistung`, `netto`. Sie werden hier nicht abgezogen, zählen aber für die 15-%-Grenze. Trag dieselbe Arbeit nicht auch unter `erhaltung`, `erhaltungFrueher` oder `nachtraeglicheKosten` ein, sonst zählt sie doppelt.
 
-**15-%-Grenze:** Kosten alle Arbeiten in den drei Jahren nach dem Kauf netto mehr als 15 % des Gebäudes, sind sie nur über die Abschreibung abziehbar. Das Programm bricht dann ab und nennt die betroffenen Arbeiten.
+**15-%-Grenze:** Kosten alle Arbeiten in den drei Jahren nach dem Kauf netto mehr als 15 % des Gebäudes, sind sie nur über die Abschreibung abziehbar ([§ 6 Abs. 1 Nr. 1a EStG](https://www.gesetze-im-internet.de/estg/__6.html)). Mit zählen auch Arbeiten, die die Wohnung deutlich besser machen. Nicht mit zählen Erweiterungen, jährliche Wartung und später entstandene Schäden. Wird die Grenze überschritten, bricht das Programm ab und nennt die Arbeiten, die noch sofort oder verteilt abgezogen werden.
+
+**Bis zur Grenze** prüft das Finanzamt in diesen drei Jahren in der Regel nicht, ob die Wohnung besser wurde. Solche Arbeiten gehören dann meist unter `erhaltung`. Ausnahmen sind eine Sanierung in Raten und ein Haus mit mehreren Wohnungen, von denen nur einzelne besser werden (BMF-Schreiben vom 26.01.2026, Rn. 77).
 
 ## Teilweise vermietet
 

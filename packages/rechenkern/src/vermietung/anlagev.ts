@@ -6,7 +6,7 @@ import type { Kaufnah, Vermietung, Zuordnung } from "./format.ts";
 import { endeKaufnah } from "./lesen.ts";
 
 export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst",
+  "Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen",
   "Mehrere Objekte in einer Datei. Jedes Haus und jede Eigentumswohnung braucht eine eigene Anlage V",
   "Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht",
   "Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden",
@@ -93,30 +93,35 @@ function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z:
 function pruefeKaufnah(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, hinweise: string[]): AnlageV["kaufnah"] {
   const g = v.gebaeude;
   if (g.erwerb !== "kauf") return null;
-  const bis = endeKaufnah(g.uebergang, wissen.wert("kaufnahJahre"));
+  const bis = endeKaufnah(g.uebergang, wissen);
   const satz = wissen.wert("kaufnahGrenze");
   const imZeitraum = (k: Kaufnah): boolean => k.leistung <= bis;
-  const verschoben = g.nachtraeglich.flatMap((n) => (n.kaufnah ? [n.kaufnah] : []));
+  const verschoben = g.nachtraeglich.flatMap((n) => (n.kaufnah && n.arbeiten ? [n.arbeiten] : []));
   const spaet = verschoben.find((k) => !imZeitraum(k));
   if (spaet) throw new SteuernFehler(`nachtraeglicheKosten „${spaet.text}“: Die Arbeiten liegen nach dem ${tagAlsText(bis)}, also nicht mehr in den drei Jahren nach dem Kauf. „kaufnah“ passt nicht.`);
   const sofort = [...v.erhaltung.filter((e) => e.art === "instandsetzung"), ...v.weitereArbeiten].filter(imZeitraum);
+  // Auch eine wesentliche Verbesserung zählt zur Grenze, obwohl sie schon für sich über die Abschreibung läuft (BMF vom 26.01.2026, Rn. 55).
+  const verbessert = g.nachtraeglich.flatMap((n) => (!n.kaufnah && n.arbeiten && imZeitraum(n.arbeiten) ? [n.arbeiten] : []));
+  // Ihr „netto“ gilt schon nur für den vermieteten Teil.
+  const frueher = v.erhaltungFrueher.filter((e) => e.netto > 0);
   const netto = (liste: readonly Kaufnah[]): Cent => summe(liste.map((k) => aufVermietet(k.netto, k.zuordnung)));
   const gebaeude = aufVermietet(g.gebaeudekosten, "gemeinsam");
   const grenze = anteil(gebaeude, satz, 100);
-  const bisher = netto([...sofort, ...verschoben]);
+  const bisher = netto([...sofort, ...verschoben, ...verbessert]) + summe(frueher.map((e) => e.netto));
   const darueber = bisher * 100 > gebaeude * satz;
-  if (darueber && sofort.length > 0) {
+  if (darueber && sofort.length + frueher.length > 0) {
     throw new SteuernFehler([
       `Die Arbeiten in den drei Jahren nach dem Kauf (bis ${tagAlsText(bis)}) kosten netto ${alsText(bisher)}. Das sind mehr als ${satz} % des Gebäudes (${alsText(grenze)}). Sie sind nicht sofort abziehbar, sondern nur über die Abschreibung (§ 6 Abs. 1 Nr. 1a EStG).`,
-      `Betroffen: ${sofort.map((k) => `„${k.text}“`).join(", ")}. Trag sie unter „nachtraeglicheKosten“ mit „kaufnah“: true ein, jede im Jahr der Arbeiten.`,
+      `Betroffen: ${[...sofort.map((k) => `„${k.text}“`), ...frueher.map((e) => `verteilte Reparaturen aus ${e.jahr}`)].join(", ")}. Trag sie unter „nachtraeglicheKosten“ mit „kaufnah“: true ein, jede im Jahr der Arbeiten.`,
       "Wurden davon schon Kosten in früheren Jahren abgezogen, müssen diese Steuerbescheide geändert werden. Sprich mit dem Finanzamt oder einer Steuerberatung.",
     ]);
   }
   if (!darueber && verschoben.length > 0) {
     throw new SteuernFehler(`Die Arbeiten in den drei Jahren nach dem Kauf kosten netto ${alsText(bisher)} und damit nicht mehr als ${satz} % des Gebäudes (${alsText(grenze)}). Dann ist „kaufnah“ falsch, und Reparaturen gehören unter „erhaltung“. Fehlen noch Arbeiten, trag sie unter „weitereArbeiten“ ein.`);
   }
+  if (!darueber && verbessert.length > 0) hinweise.push(`${verbessert.map((k) => `„${k.text}“`).join(", ")}: Das läuft hier über die Abschreibung. Liegen alle Arbeiten in den drei Jahren nach dem Kauf nicht über ${satz} % des Gebäudes, prüft das Finanzamt aber in der Regel nicht, ob die Wohnung besser wurde. Dann gehören sie meist unter „erhaltung“. Ausnahmen sind eine Sanierung in Raten und ein Haus mit mehreren Wohnungen, von denen nur einzelne besser werden (BMF-Schreiben vom 26.01.2026, Rn. 77).`);
   if (jahrVon(bis) < v.jahr) return null;
-  if (!darueber) hinweise.push(`Bis ${tagAlsText(bis)} zählen alle Arbeiten an der Wohnung für die ${satz}-%-Grenze: netto ${alsText(bisher)} von ${alsText(grenze)}. Wird sie überschritten, ändern sich auch frühere Jahre, und Reparaturen sind nur noch über die Abschreibung abziehbar.`);
+  if (!darueber) hinweise.push(`Bis ${tagAlsText(bis)} zählen alle Arbeiten an der Wohnung für die ${satz}-%-Grenze: netto ${alsText(bisher)} von ${alsText(grenze)}. Mitgezählt ist nur, was in der Datei steht, auch aus früheren Jahren. Wird sie überschritten, ändern sich auch frühere Jahre, und Reparaturen sind nur noch über die Abschreibung abziehbar.`);
   return { bis, grenzeCent: grenze, bisherCent: bisher };
 }
 
