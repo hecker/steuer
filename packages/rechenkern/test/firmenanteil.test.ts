@@ -31,11 +31,12 @@ test("Verwaltungsvermögen: amtliche Beispiele H E 13b.9 und 13b.25", () => {
   assert.equal(schritt(eins, /^Anteilige übrige Schulden/), -1_780_800);
   assert.equal(schritt(eins, /^Nicht begünstigt$/), 3_000_000);
   assert.equal(eins.firma.beguenstigtCent, 147_000_000);
-  assert.equal(eins.firma.quoten?.test90, 10);
+  // Seit dem Erlass vom 19.06.2024 mit Schulden gegen das alte Geld: 100.000 + 20.000 von 1.500.000 €
+  assert.equal(eins.firma.quoten?.test90, 8);
   const zwei = rechne(firma(1_800_000, { verwaltungsvermoegen: [depot(112_500), depot(12_500, true)], finanzmittel: "85000,00", jungeFinanzmittel: "20000,00", ...schulden(490_000) }));
   assert.equal(schritt(zwei, /^Anteilige übrige Schulden/), -2_148_900);
   assert.equal(zwei.firma.beguenstigtCent, 176_750_000);
-  assert.equal(zwei.firma.quoten?.test90, 11.67);
+  assert.equal(zwei.firma.quoten?.test90, 8.06);
   const drei = rechne(firma(500_000, { verwaltungsvermoegen: [depot(15_000), depot(10_000, true)], ...schulden(30_000) }));
   assert.equal(schritt(drei, /^Anteilige übrige Schulden/), -85_000);
 });
@@ -92,15 +93,27 @@ test("Mehr als 25 %, allein oder mit Poolvertrag (§ 13b Abs. 1 Nr. 3 ErbStG)", 
   bricht(firma(2_000_000, { ...klein, pool: { ...pool, beteiligung: "6000,00" } }), /zählt die Anteile aller Mitglieder/);
 });
 
-test("Ab 90 % Verwaltungsvermögen ist nichts begünstigt, bei strittigen Schulden Abbruch", () => {
+test("Ab 90 % Verwaltungsvermögen ist nichts begünstigt", () => {
   assert.equal(rechne(firma(2_000_000, { verwaltungsvermoegen: [depot(1_799_999)] })).firma.beguenstigt, true);
   const voll = rechne(firma(2_000_000, { verwaltungsvermoegen: [depot(1_800_000)] }));
   assert.deepEqual([voll.firma.beguenstigt, voll.steuerCent], [false, 30_400_000]);
   // Genau 90 % der Gesellschaft: 90.000,09 von 100.000,10 €. Der Anteil von 36 % wäre gerundet 32.400,03 von 36.000,04 €, also knapp weniger
   assert.equal(rechne(firma(100_000.1, { werteFuer: "gesellschaft", uebertragen: "9000,00", verwaltungsvermoegen: [depot(90_000.09)] })).firma.beguenstigt, false);
   const handel = { finanzmittel: "1900000,00", ...schulden(1_500_000) };
-  bricht(firma(2_000_000, handel), /II R 49\/21/);
-  assert.equal(rechne(firma(2_000_000, { ...handel, hauptzweckBetrieb: false })).firma.beguenstigt, false);
+  // Mit Betrieb gehen die Schulden ab: 400.000 von 2 Mio. = 20 %. Ohne: 95 %
+  const mitBetrieb = rechne(firma(2_000_000, handel));
+  assert.deepEqual([mitBetrieb.firma.beguenstigt, mitBetrieb.firma.quoten?.test90], [true, 20]);
+  assert.match(mitBetrieb.hinweise.join(), /II R 49\/21.*§ 42 AO/);
+  const ohneBetrieb = rechne(firma(2_000_000, { ...handel, hauptzweckBetrieb: false }));
+  assert.deepEqual([ohneBetrieb.firma.beguenstigt, ohneBetrieb.firma.quoten?.test90], [false, 95]);
+  // Junges Geld und übriges Verwaltungsvermögen mindern die Schulden nicht, der Sockel zählt nicht: 1.800.000 bleiben, 90 %
+  assert.equal(rechne(firma(2_000_000, { verwaltungsvermoegen: [depot(300_000)], finanzmittel: "1600000,00", jungeFinanzmittel: "1500000,00", ...schulden(900_000) })).firma.beguenstigt, false);
+});
+
+test("Test auf 90 %: Beispiel aus den Erlassen vom 19.06.2024", () => {
+  // Geld 150.000 − junges 90.000 = 60.000, − Schulden 70.000 = 0, + 90.000 + 210.000 = 300.000 von 500.000 €
+  const e = rechne(firma(500_000, { verwaltungsvermoegen: [depot(110_000), depot(100_000, true)], finanzmittel: "150000,00", jungeFinanzmittel: "90000,00", ...schulden(70_000) }));
+  assert.equal(e.firma.quoten?.test90, 60);
 });
 
 test("Ohne Betrieb gibt es keinen freien Sockel für Geld", () => {

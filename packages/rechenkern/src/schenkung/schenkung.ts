@@ -46,7 +46,7 @@ export interface Schenkungsergebnis {
 }
 
 /** Quellen, die nur für den Anteil an einer Firma zählen */
-const NUR_FIRMENANTEIL = /^(erbstg13|handbuch7|bfhPool|handbuch13|erbstg19a|handbuch19a|bewg)/;
+const NUR_FIRMENANTEIL = /^(erbstg13|handbuch7|bfhPool|bfh90|erlass90|handbuch13|erbstg19a|handbuch19a|bewg)/;
 
 /** Gleicher Tag nach `monate` Monaten, sonst der letzte des Monats (§ 188 Abs. 2 und 3 BGB). */
 function nachMonaten(t: Tag, monate: number): Tag {

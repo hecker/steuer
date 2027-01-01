@@ -96,15 +96,14 @@ interface Werte { wert: Cent; vermoegen: Cent; jung: Cent; geld: Cent; jungesGel
 function pruefeQuoten(w: Werte, f: Firmenanteil, wissen: Wissen) {
   const grenze90 = wissen.wert("verwaltungsvermoegenZuViel");
   const geldOhneJung = w.geld - w.jungesGeld;
+  // Schulden gehen nur von altem Geld ab und nur bei einem Betrieb, ohne Sockel (BFH II R 49/21, Erlasse vom 19.06.2024, Rz. 3 bis 5)
   const brutto = w.vermoegen + w.geld;
-  const nachSchulden = w.vermoegen + w.jungesGeld + Math.max(0, geldOhneJung - w.schulden);
-  const zuViel = mindestens(brutto, w.wert, grenze90);
-  if (zuViel && f.hauptzweckBetrieb && !mindestens(nachSchulden, w.wert, grenze90)) {
-    throw new SteuernFehler(`Der Anteil besteht zu mindestens ${grenze90} % aus Verwaltungsvermögen, wenn man Geld und Forderungen voll zählt, aber zu weniger, wenn man die Schulden davon abzieht. Nach dem Gesetz wäre nichts begünstigt. Der Bundesfinanzhof hat das für Handelsfirmen anders entschieden (II R 49/21). Was hier gilt, entscheidet das Programm nicht. Bitte an eine Steuerberatung wenden.`);
-  }
+  const fuer90 = f.hauptzweckBetrieb ? w.vermoegen + w.jungesGeld + Math.max(0, geldOhneJung - w.schulden) : brutto;
+  const zuViel = mindestens(fuer90, w.wert, grenze90);
+  const nurDurchSchulden = !zuViel && mindestens(brutto, w.wert, grenze90);
   const sockel = f.hauptzweckBetrieb ? prozent(w.wert, wissen.wert("finanzmittelSockel")) : 0;
   const fuer20 = w.vermoegen + Math.max(0, geldOhneJung - w.schulden - sockel) + w.jungesGeld;
-  return { zuViel, zuVielFuer100: ueber(fuer20, w.wert, wissen.wert("optionVerwaltungsvermoegen")), quoten: { test90: quote(brutto, w.wert), test20: quote(fuer20, w.wert) } };
+  return { zuViel, nurDurchSchulden, zuVielFuer100: ueber(fuer20, w.wert, wissen.wert("optionVerwaltungsvermoegen")), quoten: { test90: quote(fuer90, w.wert), test20: quote(fuer20, w.wert) } };
 }
 
 /** Was vom Anteil begünstigt ist, nach dem amtlichen Rechenschema (R E 13b.9 Abs. 2) */
@@ -209,6 +208,7 @@ export function berechneFirmenanteil(f: Firmenanteil, am: Tag, heute: Tag, wisse
   };
   const q = pruefeQuoten(ganz, f, wissen);
   if (q.zuViel) return nichts(`Der Anteil besteht zu mindestens ${wissen.wert("verwaltungsvermoegenZuViel")} % aus Verwaltungsvermögen (§ 13b Abs. 2 Satz 2 ErbStG).`, q.quoten);
+  if (q.nurDurchSchulden) hinweise.push(`Nur weil die Schulden vom Geld abgehen, liegt das Verwaltungsvermögen unter ${wissen.wert("verwaltungsvermoegenZuViel")} %. So rechnen der Bundesfinanzhof (II R 49/21) und die Finanzämter. Das Finanzamt kann prüfen, ob die Gestaltung missbräuchlich ist (§ 42 AO).`);
   const b = beguenstigtesVermoegen({ wert: wertCent, vermoegen: teil(ganz.vermoegen), jung: teil(ganz.jung), geld: teil(ganz.geld), jungesGeld: teil(ganz.jungesGeld), schulden: teil(ganz.schulden) }, f, wissen);
   if (b.beguenstigt > wissen.wert("beguenstigtHoechstens")) throw new SteuernFehler(`Das begünstigte Vermögen liegt über ${alsText(wissen.wert("beguenstigtHoechstens"))}. Dafür gelten eigene Regeln (§§ 13c, 28a ErbStG). Das wird nicht unterstützt.`);
   rechnung.push(b.block);
