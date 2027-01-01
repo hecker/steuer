@@ -37,6 +37,7 @@ Lies `docs/ausschuettungsdatei.md`. Frag in Alltagssprache:
 - Wer hält welchen Anteil, privat oder über eine eigene GmbH? Wohnen alle in Deutschland?
 - Was steht im Gesellschaftsvertrag zu Gewinn und Stimmen? Lass es nachsehen.
 - Wie viel soll ausgeschüttet werden, vor Steuern? An welchem Tag?
+- Ist das Stammkapital laut Vertrag voll eingezahlt? Wenn nein: Welchen Teil hatten die Gesellschafter am 31.12. vor der Auszahlung noch nicht eingefordert?
 - Gab es Einlagen zusätzlich zum Stammkapital? Dann brauchst du den letzten Bescheid über das steuerliche Einlagekonto.
 - Wurde seit dem Ende des Geschäftsjahres schon etwas ausgeschüttet, auch Gewinn aus früheren Jahren? Der Abschluss zeigt dieses Geld noch im Vortrag. Bei einer UG mit einem älteren Abschluss auch: Gab es danach Verluste?
 - Was hat die Abfrage der Kirchensteuer ergeben? Sie läuft über das Onlineportal des Bundeszentralamts für Steuern. Fehlt sie, trag `offen` ein und sag, dass das Ergebnis vorläufig ist. Frag nicht nach dem Glauben, nur nach der Antwort der Abfrage.

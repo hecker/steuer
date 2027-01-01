@@ -38,13 +38,13 @@ const uebernimm = (rest: Felder = {}): Vorjahresuebernahme => {
 test("Abschluss: das Beispiel ergibt genau den Abschnitt „vorjahr“ der Abschlussdatei 2026", () => {
   const u = uebernimm(alsFelder(beispiel("vorjahr-gmbh-2025.json")));
   const abschluss = alsFelder(beispiel("gmbh-abschluss-2026.json"));
-  const { abgegrenzt, steuernErledigt, ...erwartet } = abschluss["vorjahr"] as Felder;
+  const { abgegrenzt, steuernErledigt, stammkapitalLautVertrag, ...erwartet } = abschluss["vorjahr"] as Felder;
   assert.deepEqual(u.vorjahr, erwartet);
-  // Zusammen mit den zwei offenen Angaben liest der Jahresabschluss die Datei.
-  const fertig = leseAbschlussangaben(JSON.stringify({ ...abschluss, vorjahr: { ...u.vorjahr, abgegrenzt, steuernErledigt } }));
+  // Zusammen mit den drei offenen Angaben liest der Jahresabschluss die Datei.
+  const fertig = leseAbschlussangaben(JSON.stringify({ ...abschluss, vorjahr: { ...u.vorjahr, abgegrenzt, steuernErledigt, stammkapitalLautVertrag } }));
   assert.equal(fertig.vorjahr.salden.get("1500"), 3_000_000);
   // Ohne sie bricht er ab, statt 0 anzunehmen.
-  bricht(() => leseAbschlussangaben(JSON.stringify({ ...abschluss, vorjahr: u.vorjahr })), /abgegrenzt[\s\S]*steuernErledigt/);
+  bricht(() => leseAbschlussangaben(JSON.stringify({ ...abschluss, vorjahr: u.vorjahr })), /stammkapitalLautVertrag[\s\S]*abgegrenzt[\s\S]*steuernErledigt/);
   assert.match(u.offen.join("\n"), /abgegrenzt[\s\S]*steuernErledigt[\s\S]*rueckstellungen[\s\S]*darlehen[\s\S]*buchwertVorjahr[\s\S]*Offene Rechnungen/);
 });
 
@@ -102,6 +102,22 @@ test("Abschluss: Stammkapital der GmbH an der Grenze", () => {
   assert.equal(uebernimm(mit("25000,00", "1000,00")).konten.length, 3);
   bricht(() => uebernimm(mit("24999,99", "1000,01")), /mindestens 25\.000,00 €/);
   assert.match(uebernimm(mit("24999,99", "1000,01", { rechtsform: "ug" })).hinweise.join(), /250,01 € in die gesetzliche Rücklage/); // 1.000,01 / 4 = 250,0025, aufgerundet
+});
+
+test("Abschluss: offenes Stammkapital geht auf 2000, 2005 und 1350", () => {
+  // Bank 13.500 + Forderung 2.500 = 25.000 − 10.000 nicht eingefordert + Gewinn 1.000
+  const mit = (offen: string, eingefordert: string, bank: string, forderung: string, rest: Felder = {}): Vorjahresuebernahme => uebernimm({
+    bilanz: bilanz([zeile("B.II", forderung, ["1350", forderung]), zeile("B.IV", bank, ["1500", bank])], "16000,00", [zeile("A.I", eingefordert, ["2000", "25000,00"], ["2005", offen]), zeile("A.V", "1000,00", ["2030", "1000,00"])]), ...rest,
+  });
+  for (const fuer of ["gmbh", "holding"]) {
+    const u = mit("-10000,00", "15000,00", "13500,00", "2500,00", { fuer });
+    assert.deepEqual(u.vorjahr["salden"], { 1350: "2500,00", 1500: "13500,00", 2000: "25000,00", 2005: "-10000,00", 2030: "1000,00" });
+    assert.match(u.offen.join("\n"), /stammkapitalLautVertrag[\s\S]*„einlagen“: Was haben die Gesellschafter 2026/);
+  }
+  // Mindestens 12.500 müssen eingefordert sein (§ 7 Abs. 2 GmbHG). 25.000 − 12.500,01
+  bricht(() => uebernimm({ bilanz: bilanz([zeile("B.IV", "13499,99", ["1500", "13499,99"])], "13499,99", [zeile("A.I", "12499,99", ["2000", "25000,00"], ["2005", "-12500,01"]), zeile("A.V", "1000,00", ["2030", "1000,00"])]) }), /nur 12\.499,99 € eingefordert/);
+  bricht(() => uebernimm({ bilanz: bilanz([zeile("B.IV", "36000,00", ["1500", "36000,00"])], "36000,00", [zeile("A.I", "35000,00", ["2000", "25000,00"], ["2005", "10000,00"]), zeile("A.V", "1000,00", ["2030", "1000,00"])]) }), /steht mit Minus/);
+  assert.doesNotMatch(uebernimm().offen.join(), /„einlagen“/);
 });
 
 test("Abschluss: gesetzliche Rücklage der UG", () => {
@@ -201,9 +217,9 @@ test("Abschluss: Holding mit Beteiligung, Darlehen und Abgrenzung", () => {
     weitere: { ...WEITERE, verlustvortragKoerperschaftsteuer: wert("14200,00"), verlustvortragGewerbesteuer: wert("14200,00"), einlagekonto: wert("200000,00") },
   };
   const u = uebernimm(daten);
-  const { feststellung, ...erwartet } = alt;
+  const { feststellung, stammkapitalLautVertrag, ...erwartet } = alt;
   assert.deepEqual(u.vorjahr, erwartet);
-  assert.equal(leseHolding(JSON.stringify({ ...holding, vorjahr: { ...u.vorjahr, feststellung } })).vorjahr.salden.get("1110"), 5_000_000);
+  assert.equal(leseHolding(JSON.stringify({ ...holding, vorjahr: { ...u.vorjahr, feststellung, stammkapitalLautVertrag } })).vorjahr.salden.get("1110"), 5_000_000);
   assert.match(u.offen.join("\n"), /feststellung[\s\S]*beteiligungen[\s\S]*darlehen/);
   // Die Konten der Holding gibt es bei der GmbH nicht.
   bricht(() => uebernimm({ ...daten, fuer: "gmbh" }), /gehört zu|gibt es nicht/);

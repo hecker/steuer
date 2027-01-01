@@ -6,6 +6,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser, leseGeldstaende, leseGesellschaftsangaben, leseNebenleistung } from "../holding/lesen.ts";
+import { NICHT_EINGEFORDERT, NUR_NEGATIV, leseEinlagen, pruefeVertrag } from "../holding/einlagen.ts";
 import { anfangswerte, leseGruendung } from "../holding/gruendung.ts";
 import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN, type GmbhDarlehen } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
@@ -19,13 +20,15 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"]
       const cent = typeof wert === "string" ? leseBetrag(wert) : null;
       if (!SALDENKONTEN.has(konto)) l.melde(`Konto ${konto} gibt es hier nicht. Die Liste steht in docs/abschlussdatei.md.`);
       else if (cent === null) l.melde(`Konto ${konto}: Der Saldo muss ein Betrag wie "1234,56" sein.`);
-      else if (cent < 0 && konto !== "2020" && konto !== "2030") l.melde(`Konto ${konto}: Der Saldo darf nicht negativ sein. Negativ sind nur Verluste auf 2020 und 2030.`);
+      else if (cent < 0 && konto !== "2020" && konto !== "2030" && konto !== NICHT_EINGEFORDERT) l.melde(`Konto ${konto}: Der Saldo darf nicht negativ sein. Negativ sind nur Verluste auf 2020 und 2030 und nicht eingefordertes Stammkapital auf 2005.`);
+      else if (cent > 0 && konto === NICHT_EINGEFORDERT) l.melde(NUR_NEGATIV);
       else if (cent !== 0) salden.set(konto, cent);
     }
     const seite = (art: string): Cent => summe([...salden].filter(([k]) => GMBH_KONTEN.get(k)?.art === art).map(([, cent]) => cent));
     if (seite("aktiv") !== seite("passiv")) l.melde(`Die Salden gehen nicht auf: Vermögen ${alsText(seite("aktiv"))}, Kapital und Schulden ${alsText(seite("passiv"))}.`);
     if ((salden.get("2000") ?? 0) === 0) l.melde("Konto 2000 (Stammkapital) fehlt.");
   }
+  pruefeVertrag(l, salden.get("2000") ?? 0);
   const vorjahr = {
     salden,
     verlustvortragKoerperschaftsteuer: l.positiv("verlustvortragKoerperschaftsteuer"),
@@ -100,13 +103,15 @@ export function leseAbschlussangaben(json: string, { laufend = false }: { laufen
 
   const gruendung = kopf.hat("gruendung") ? leseGmbhGruendung(kopf.abschnitt("gruendung"), jahr) : null;
   if (gruendung && kopf.hat("vorjahr")) kopf.melde("Bitte nur „gruendung“ oder nur „vorjahr“ angeben. Im Jahr der Gründung gibt es kein Vorjahr.");
+  const vorjahr = gruendung ? { ...anfangswerte(gruendung), abgegrenzt: [], steuernErledigt: null } : leseVorjahr(kopf.abschnitt("vorjahr"), jahr);
   const angaben: Abschlussangaben = {
     jahr,
     sitz: kopf.text("sitz"),
     hebesatz: kopf.ganzeZahl("hebesatz", mindestens, 2000),
     arbeitnehmer: kopf.ganzeZahl("arbeitnehmer", 0, 100_000),
     gruendung,
-    vorjahr: gruendung ? { ...anfangswerte(gruendung), abgegrenzt: [], steuernErledigt: null } : leseVorjahr(kopf.abschnitt("vorjahr"), jahr),
+    vorjahr,
+    einlagen: leseEinlagen(kopf, jahr, gruendung ? new Map() : vorjahr.salden),
     geldkonten: kopf.liste("geldkonten", (l) => {
       const jahresende = laufend && !l.hat("jahresende") ? null : l.betrag("jahresende");
       return { name: l.text("name"), jahresende: jahresende ?? 0, art: l.hat("art") ? l.auswahl("art", GELDKONTO_ARTEN) : null, staende: leseGeldstaende(l, "staende", jahr, jahresende) };
@@ -155,7 +160,6 @@ export function leseAbschlussangaben(json: string, { laufend = false }: { laufen
   };
   kopf.unbekannteFelder();
 
-  const { vorjahr } = angaben;
   const steuersalden = ["1400", "1410", "1420", "2100", "2120", "2130"].some((k) => vorjahr.salden.has(k));
   if (!laufend && vorjahr.steuernErledigt === null && (steuersalden || angaben.steuern.some((s) => s.fuerJahr < jahr))) {
     fehler.push("vorjahr: „steuernErledigt“ fehlt. true: Alle Bescheide für frühere Jahre sind da und bezahlt oder erstattet. false: Etwas ist noch offen.");

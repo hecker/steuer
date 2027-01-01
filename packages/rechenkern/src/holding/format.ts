@@ -1,6 +1,7 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Nebenleistung, Nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
+import type { Einlagen } from "./einlagen.ts";
 import type { Gruendung } from "./gruendung.ts";
 
 export const HOLDING_FORMAT = "steuern-holding/1";
@@ -257,6 +258,8 @@ export interface Holding {
   gruendung: Gruendung | null;
   /** Im Gründungsjahr die Werte der Eröffnung */
   vorjahr: Vorjahr;
+  /** Nur wenn am 1. Januar Stammkapital offen war */
+  einlagen: Einlagen | null;
   beteiligungen: Beteiligung[];
   darlehen: Darlehen[];
   vorgaenge: HoldingVorgang[];

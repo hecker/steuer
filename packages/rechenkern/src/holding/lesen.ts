@@ -10,7 +10,8 @@ import {
   HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Steuerabzug, type Vorjahr,
   WANDLUNG_ANNAHMEN, type Wahlrechte, type Wertminderung, type Zahlung, ZINSMETHODEN, ZWECKE,
 } from "./format.ts";
-import { EINLAGENFORDERUNG, anfangswerte, leseGruendung, pruefeEinzahlung, pruefeEinzahlungJePerson } from "./gruendung.ts";
+import { NICHT_EINGEFORDERT, NUR_NEGATIV, einlagenstand, leseEinlagen, pruefeStand, pruefeVertrag } from "./einlagen.ts";
+import { anfangswerte, leseGruendung, pruefeEinzahlung, pruefeEinzahlungJePerson } from "./gruendung.ts";
 import { einlagenkonto, kontenplan } from "./konten.ts";
 import { abgerundet, vomHundert } from "./steuern.ts";
 
@@ -118,6 +119,7 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Vorjahr {
       else if (cent !== 0) salden.set(konto, cent);
     }
   }
+  pruefeVertrag(l, salden.get("2000") ?? 0);
   if (!l.hat("feststellung")) l.melde("„feststellung“ fehlt: Tag des Beschlusses über den Vorjahresabschluss, oder null.");
   const feststellung = l.roh("feststellung") === null ? null : l.tag("feststellung");
   if (feststellung !== null && jahrVon(feststellung) < jahr) l.melde(`Der Vorjahresabschluss kann nicht vor dem 01.01.${jahr} festgestellt sein.`);
@@ -495,11 +497,12 @@ function pruefe(h: Holding, fehler: string[]): void {
   let passiva = 0;
   for (const [nummer, cent] of salden) {
     const konto = plan.get(nummer);
-    if (!konto || (konto.art !== "aktiv" && konto.art !== "passiv") || nummer === "2040" || (nummer === EINLAGENFORDERUNG && !h.gruendung)) {
+    if (!konto || (konto.art !== "aktiv" && konto.art !== "passiv") || nummer === "2040") {
       fehler.push(`vorjahr: Konto ${nummer} ist als Anfangssaldo nicht möglich. Beteiligungen und Darlehen müssen auch in ihren Listen stehen.`);
       continue;
     }
-    if (cent < 0 && nummer !== "2020" && nummer !== "2030") fehler.push(`vorjahr: Konto ${nummer} darf nicht negativ sein.`);
+    if (cent > 0 && nummer === NICHT_EINGEFORDERT) fehler.push(`vorjahr: ${NUR_NEGATIV}`);
+    if (cent < 0 && nummer !== "2020" && nummer !== "2030" && nummer !== NICHT_EINGEFORDERT) fehler.push(`vorjahr: Konto ${nummer} darf nicht negativ sein.`);
     if (konto.art === "aktiv") aktiva += cent;
     else passiva += cent;
   }
@@ -511,6 +514,7 @@ function pruefe(h: Holding, fehler: string[]): void {
     const zinsen = summe(liste.map((d) => d.zinsenJahresbeginn));
     if (zinsen !== saldo(konto)) fehler.push(`vorjahr: Konto ${konto} hat ${alsText(saldo(konto))}, die Darlehen nennen aber ${alsText(zinsen)} offene Zinsen („zinsenJahresbeginn“).`);
   }
+  if (!h.gruendung) fehler.push(...pruefeStand(einlagenstand(saldo), h.gesellschaft.rechtsform, h.jahr, false).map((f) => `vorjahr: ${f}`));
   if (h.gruendung) pruefeGruendungsjahr(h, h.gruendung, fehler);
   else if (h.vorgaenge.some((v) => v.art === "kosten" && v.gruendungskosten)) fehler.push("„gruendungskosten“ gibt es nur im Jahr der Gründung, zusammen mit dem Abschnitt „gruendung“.");
   for (const b of h.beteiligungen) {
@@ -580,6 +584,7 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
   const gruendung = kopf.hat("gruendung") ? leseGruendung(kopf.abschnitt("gruendung"), jahr, mehrere) : null;
   if (gruendung && kopf.hat("vorjahr")) kopf.melde("Bitte nur „gruendung“ oder nur „vorjahr“ angeben. Im Jahr der Gründung gibt es kein Vorjahr.");
   const vorjahr = gruendung ? anfangswerte(gruendung) : leseVorjahr(kopf.abschnitt("vorjahr"), jahr);
+  const einlagen = leseEinlagen(kopf, jahr, gruendung ? new Map() : vorjahr.salden);
   const beteiligungen = kopf.liste("beteiligungen", leseBeteiligung);
   const darlehen = kopf.liste("darlehen", (l) => leseDarlehen(l, gesellschaft.gesellschafter));
   const vorgaenge = kopf.liste("vorgaenge", (l) => leseVorgang(l, jahr, umsatzsteuer, gesellschaft));
@@ -594,7 +599,7 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
   e.unbekannteFelder();
   const ebilanz = kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr) : null;
   kopf.unbekannteFelder();
-  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, gruendung, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende, kontostaende, ebilanz };
+  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, gruendung, vorjahr, einlagen, beteiligungen, darlehen, vorgaenge, jahresende, kontostaende, ebilanz };
   if (fehler.length === 0) pruefe(holding, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return holding;

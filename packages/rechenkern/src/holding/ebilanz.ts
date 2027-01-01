@@ -3,6 +3,7 @@ import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import type { Holdingabschluss } from "./abschluss.ts";
+import { NICHT_EINGEFORDERT } from "./einlagen.ts";
 import type { EBilanzangaben, Holding } from "./format.ts";
 import { type Konto, kontenplan } from "./konten.ts";
 
@@ -66,13 +67,13 @@ export function erstelleEBilanz(h: Holding, a: Holdingabschluss, erstellt: Tag):
       const konto = plan.get(nummer);
       if (!konto) throw new SteuernFehler(`Interner Fehler: Konto ${nummer} fehlt im Kontenplan.`);
       const falscheSeite = (konto.art === "aktiv" && saldoCent < 0) || (konto.art === "passiv" && saldoCent > 0);
-      if (falscheSeite && nummer !== "2020" && nummer !== "2040") {
+      if (falscheSeite && nummer !== "2020" && nummer !== "2040" && nummer !== NICHT_EINGEFORDERT) {
         throw new SteuernFehler(`E-Bilanz: Konto ${nummer} (${name}) steht mit ${alsText(Math.abs(saldoCent))} auf der falschen Seite der Bilanz. Das wird nicht unterstützt.`);
       }
       return w.konten[zuordnung(h, konto, saldoCent)];
     },
     anlagen: (p) => bucheAnlagen(p, h, a, angaben),
     jahresergebnisCent: a.jahresergebnisCent, einstellungRuecklageCent: a.einstellungRuecklageCent, bilanzsummeCent: a.bilanz.summeCent,
-    vorjahr: h.vorjahr.salden, einlagenCent: vonArt("einlage"), ausschuettungenCent: vonArt("ausschuettung"),
+    vorjahr: h.vorjahr.salden, einlagenCent: vonArt("einlage") + (h.einlagen?.eingefordert ?? 0), ausschuettungenCent: vonArt("ausschuettung"),
   }, erstellt);
 }

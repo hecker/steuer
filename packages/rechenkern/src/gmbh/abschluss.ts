@@ -9,6 +9,7 @@ import {
   VERLUST_GRUENDUNG, berechneFristen, bilanzposten, erstelleGuv, pruefeKapital, vorBeginn,
 } from "../holding/abschluss.ts";
 import { type Eintragung, ausfuellhilfe } from "../holding/ausfuellhilfe.ts";
+import { NICHT_EINGEFORDERT, einlagenhinweise, einlagenstand, pruefeDeckung, pruefeStand } from "../holding/einlagen.ts";
 import { type Gruendungsergebnis, eroeffnungsbilanz, gekuerzterFreibetrag, gewerbesteuerBeginn, gruendungshinweise, hochgerechneterUmsatz, pruefeFreibetrag, pruefeGruendungskosten, pruefeEinzahlung } from "../holding/gruendung.ts";
 import type { Buchungssatz, Journal } from "../holding/konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "../holding/offenlegung.ts";
@@ -48,10 +49,11 @@ export interface Gmbhabschluss {
 }
 
 export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Gründungsjahr mit Sacheinlage, mit Kapital, das am 31.12. nicht voll eingezahlt ist, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
+  "Gründungsjahr mit Sacheinlage, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
   "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
-  "Auflösung, Einlagen, Beteiligungen, Immobilien und Fahrzeuge",
+  "Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen, Immobilien und Fahrzeuge",
   "Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen",
+  "Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt",
   "Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse",
   "Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer",
@@ -191,8 +193,15 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
 
   const vortrag = j.saldo("2020");
   const stammkapital = j.saldo("2000");
-  const eigenkapital = summe([stammkapital, j.saldo("2010"), j.saldo("2015"), vortrag, ergebnis]);
-  const kapitalhinweise = pruefeKapital({ jahr: a.jahr, rechtsform: firma.rechtsform, eigenkapital, stammkapital, ruecklage: j.saldo("2015") });
+  const stand = einlagenstand((k) => j.saldo(k));
+  const eigenkapital = summe([stammkapital, 0 - stand.nichtEingefordert, j.saldo("2010"), j.saldo("2015"), vortrag, ergebnis]);
+  if (a.einlagen) {
+    const fehler = [...new Set([...pruefeStand(einlagenstand((k) => a.vorjahr.salden.get(k) ?? 0), firma.rechtsform, a.jahr, false), ...pruefeStand(stand, firma.rechtsform, a.jahr, true)])];
+    if (fehler.length > 0) throw new SteuernFehler(fehler);
+  }
+  const ungedeckt = a.ausschuettungen.length > 0 ? pruefeDeckung(eigenkapital - stammkapital + stand.nichtEingefordert, 0 - (a.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
+  if (ungedeckt) throw new SteuernFehler(`ausschuettungen: ${ungedeckt}`);
+  const kapitalhinweise = pruefeKapital({ jahr: a.jahr, rechtsform: firma.rechtsform, eigenkapital, stammkapital, nichtEingefordert: stand.nichtEingefordert, ruecklage: j.saldo("2015") });
   const ug = ugRegelnGelten(firma.rechtsform, stammkapital, a.jahr);
   const ruecklage = ug ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), a.jahr) : 0;
   j.schliesse(tag(a.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
@@ -241,6 +250,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     folgejahr: {
       vorjahr: {
         salden: Object.fromEntries(schlusssalden.filter(([, cent]) => cent !== 0).map(([konto, cent]) => [konto, alsEingabe(cent)])),
+        stammkapitalLautVertrag: alsEingabe(stammkapital),
         verlustvortragKoerperschaftsteuer: alsEingabe(kst.verlustvortragJahresende),
         verlustvortragGewerbesteuer: alsEingabe(gewst.verlustvortragJahresende),
         einlagekonto: alsEingabe(einlagekonto),
@@ -251,7 +261,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
     },
-    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
+    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, false), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
   };
 }

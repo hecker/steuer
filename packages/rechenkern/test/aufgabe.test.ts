@@ -148,6 +148,18 @@ test("„ende“ vor der letzten Zahlung bricht ab, am Tag der letzten Zahlung s
   // Auch im selben Monat: Die Frist der Jahreserklärung hängt am Tag.
   bricht(() => rechne({ ...monat, ende: "2026-12-14" }, spaet), /„b1“/);
   bricht(() => rechne({ ...monat, ende: "2026-11-05" }, [kamera({ ...verkauf, zahlungsdatum: "2026-12-01" })], { gegenstaende: [{ id: "b1", zu: "aufgabe" }] }), /„b1“/);
+  const meldung = (f: () => unknown): string => { try { f(); } catch (e) { return String(e); } return assert.fail("kein Abbruch"); };
+  assert.match(meldung(() => rechne({ ...monat, ende: "2026-12-14" }, spaet)), /Trag diesen Tag ein/);
+  // Zahlung erst 2027: gleich sagen, dass „ende“ wegbleibt. Ohne „ende“ rechnet es.
+  const naechstes = [{ ...spaet[0], zahlungsdatum: "2027-01-15" }];
+  const m = meldung(() => rechne({ ...monat, ende: "2026-12-31" }, naechstes));
+  assert.match(m, /erst nach 2026\. Nimm „ende“ deshalb aus der Datei für 2026 heraus/);
+  assert.doesNotMatch(m, /Trag diesen Tag ein/);
+  assert.equal(rechne(monat, naechstes).ende, null);
+  // „ende“ sogar vor der Aufgabe: nur eine Meldung
+  const vorher = meldung(() => rechne({ ...monat, ende: "2026-10-30" }, spaet));
+  assert.match(vorher, /liegt vor der Aufgabe/);
+  assert.doesNotMatch(vorher, /reichen darüber hinaus/);
   const e = rechne({ ...monat, ende: "2026-12-15" }, spaet);
   const bis = (was: RegExp) => e.schritte.find((s) => was.test(s.was));
   // Dezember: 10.01.2027 ist Sonntag, also 11.01. Jahreserklärung: 15.01.2027, ein Freitag.

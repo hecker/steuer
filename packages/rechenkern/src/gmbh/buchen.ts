@@ -7,7 +7,8 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { frageNachNebenleistung, nebenleistungskonto, nurAbziehbareSteuer, steuerverdacht } from "../gemeinsam/nebenleistungen.ts";
 import { ladeAbzugsgrenzen } from "../gemeinsam/wissen.ts";
-import { EINLAGENFORDERUNG, gewerbesteuerBeginn, vorGewerbesteuer } from "../holding/gruendung.ts";
+import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, bucheEinlagen, pruefeDeckung } from "../holding/einlagen.ts";
+import { gewerbesteuerBeginn, vorGewerbesteuer } from "../holding/gruendung.ts";
 import { kapitalertragsteuerPasst } from "../holding/steuern.ts";
 import { Journal, PROGRAMM, falscheSeite } from "../holding/konten.ts";
 import type { AbgrenzungVorjahr, Abschlussangaben, GmbhSteuer } from "./format.ts";
@@ -62,6 +63,8 @@ export class GmbhBuchhalter {
   readonly ganzVorGewerbesteuer: string[] = [];
   /** Teil der Ausschüttungen, der das steuerliche Einlagekonto mindert (§ 27 Abs. 1 Satz 3 KStG) */
   einlagenrueckgewaehr: Cent = 0;
+  /** Buchungen ohne Zeitraum, die ganz ab dem Beginn zählen */
+  readonly kostenAbGewerbesteuer: string[] = [];
   private readonly b: Buchhaltung;
   private readonly a: Abschlussangaben;
   private readonly jahr: number;
@@ -89,6 +92,7 @@ export class GmbhBuchhalter {
     if (fehlt.length > 0) throw new SteuernFehler(fehlt);
 
     this.gruendung();
+    bucheEinlagen(this.journal, angaben.einlagen, this.jahr);
     for (const b of buchhaltung.buchungen) {
       this.journal.herkunft = { art: "buchung", id: b.id, text: b.text, beleg: b.beleg };
       if (b.art === "einnahme") this.einnahme(b);
@@ -288,7 +292,10 @@ export class GmbhBuchhalter {
       const vorher = vorGewerbesteuer(g, jahresteil, leistungstag, abgrenzung ?? null, g.kosten.includes(b.id));
       this.kostenVorGewerbesteuer += konto === "6390" ? prozent(vorher, ladeAbzugsgrenzen(this.jahr).wert("bewirtungAbziehbar")) : vorher;
       if (FINANZIERUNGSKONTEN.includes(konto)) this.finanzierungVorGewerbesteuer += vorher;
-      if (vorher !== 0 && !abgrenzung && !g.kosten.includes(b.id)) this.ganzVorGewerbesteuer.push(`„${b.id}“ (${alsText(vorher)})`);
+      if (!abgrenzung && !g.kosten.includes(b.id)) {
+        if (vorher !== 0) this.ganzVorGewerbesteuer.push(`„${b.id}“ (${alsText(vorher)})`);
+        else this.kostenAbGewerbesteuer.push(`„${b.id}“`);
+      }
     }
     if (this.journal.bis !== null) return;
     if (konto === "7000" && this.lage(leistungstag) !== "spaeter" && this.lage(b.zahlungsdatum) === "spaeter") {
@@ -332,10 +339,11 @@ export class GmbhBuchhalter {
       else j.schliesse(this.ende, aufwand, konto, afa.afaCent, `Abschreibung: ${b.text}`);
       rest = afa.abgangCent;
       if (g && gewerbesteuerBeginn(g) <= this.ende) {
-        // Abschreibung der ganzen Monate vor dem Monat, in dem die Gewerbesteuer beginnt. Nach einem Abgang gibt es keine mehr.
+        // Abschreibung der ganzen Monate vor dem Monat, in dem die Gewerbesteuer beginnt. War die Anlage da schon weg, ist es die ganze.
         const bisMonat = abgang === "jahr" && b.abgang ? monatVon(b.abgang.datum) : 12;
         const monate = bisMonat - monatVon(b.leistungsdatum) + 1;
-        const vorher = Math.min(monatVon(gewerbesteuerBeginn(g)) - monatVon(b.leistungsdatum), monate);
+        const vorherWeg = abgang === "jahr" && b.abgang !== null && b.abgang.datum < gewerbesteuerBeginn(g);
+        const vorher = vorherWeg ? monate : Math.min(monatVon(gewerbesteuerBeginn(g)) - monatVon(b.leistungsdatum), monate);
         if (vorher > 0) this.kostenVorGewerbesteuer += anteil(afa.afaCent, vorher, monate);
       }
     }
@@ -434,12 +442,14 @@ export class GmbhBuchhalter {
   /** Erst nach dem Umbuchen des Vorjahresergebnisses: Verteilt werden kann nur der Gewinnvortrag. */
   private ausschuettungen(): void {
     const { salden, einlagekonto } = this.a.vorjahr;
-    // § 27 Abs. 1 Satz 5 KStG, Stand am Ende des Vorjahres
-    let gewinn = Math.max(summe(["2010", "2015", "2020", "2030"].map((k) => salden.get(k) ?? 0)) - einlagekonto, 0);
+    // § 27 Abs. 1 Satz 5 KStG, Stand am Ende des Vorjahres. Das Stammkapital zählt voll, auch wenn ein Teil nicht eingefordert ist (BMF vom 04.06.2003, Rn. 20).
+    let gewinn = Math.max(summe([NICHT_EINGEFORDERT, "2010", "2015", "2020", "2030"].map((k) => salden.get(k) ?? 0)) - einlagekonto, 0);
     for (const x of [...this.a.ausschuettungen].sort((p, q) => (p.ausgezahltAm < q.ausgezahltAm ? -1 : 1))) {
       const ort = `ausschuettungen: ${tagAlsText(x.ausgezahltAm)}`;
       const vortrag = this.journal.saldo("2020");
       if (x.betrag > vortrag) throw new SteuernFehler(`${ort}: Ausgeschüttet sind ${alsText(x.betrag)}, der Gewinnvortrag beträgt nur ${alsText(Math.max(vortrag, 0))}. Rücklagen und Gewinn des laufenden Jahres auszuschütten wird nicht unterstützt.`);
+      const ungedeckt = pruefeDeckung(summe(["2010", "2015", "2020"].map((k) => this.journal.saldo(k))) - x.betrag, 0 - (salden.get(NICHT_EINGEFORDERT) ?? 0));
+      if (ungedeckt) throw new SteuernFehler(`${ort}: ${ungedeckt}`);
       const ausGewinn = Math.min(x.betrag, gewinn);
       gewinn -= ausGewinn;
       this.einlagenrueckgewaehr += x.betrag - ausGewinn;

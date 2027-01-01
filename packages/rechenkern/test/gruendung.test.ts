@@ -46,7 +46,7 @@ test("GmbH im Gründungsjahr: Beispiel von Hand gerechnet", () => {
   assert.deepEqual(a.gruendung, {
     beginn: "2026-04-10", eintragung: "2026-05-18", gewerbesteuerBeginn: "2026-05-18", gruendungskostenCent: 157800,
     eroeffnungsbilanz: {
-      aktiva: [{ posten: "B.II.4", text: "Eingeforderte, noch nicht eingezahlte Einlagen", betragCent: 1250000 }],
+      aktiva: [{ posten: "B.II.5", text: "Eingeforderte, noch nicht eingezahlte Einlagen", betragCent: 1250000 }],
       passiva: [{ posten: "A.I", text: "Eingefordertes Kapital", betragCent: 1250000 }],
       summeCent: 1250000, gezeichnetesKapitalCent: 2500000, nichtEingefordertCent: 1250000,
     },
@@ -124,6 +124,20 @@ test("Anlage im Gründungsjahr gekauft und wieder abgegangen", () => {
   assert.equal(laptop(kaputt, "22372,00")().gewerbesteuer.kostenVorBeginn, 535000 + 1800000);
   // Beginn am 01.08.: April bis Juli 4/5 von 2.500 = 2.000, der Rest fällt danach weg. Die Miete ab Juni liegt weiter davor
   assert.equal(laptop(kaputt, "22372,00", "2026-08-01")().gewerbesteuer.kostenVorBeginn, 535000 + 200000);
+  // Kaputt am 15.08., Beginn am 20.08. im selben Monat: Da war sie schon weg, also zählen alle 18.000 davor
+  assert.equal(laptop(kaputt, "22372,00", "2026-08-20")().gewerbesteuer.kostenVorBeginn, 535000 + 1800000);
+  // Kaputt am Tag des Beginns: nur April bis Juli, der Rest gehört schon dazu
+  assert.equal(laptop(kaputt, "22372,00", "2026-08-15")().gewerbesteuer.kostenVorBeginn, 535000 + 200000);
+});
+
+test("Hinweis auf Kosten, die nachträglich für die Zeit vor der Gewerbesteuer abgerechnet sind", () => {
+  const hinweis = (a: Gmbhabschluss | Holdingabschluss): string | undefined => a.hinweise.find((h) => h.includes("Rechnet eine davon auch Tage davor nach"));
+  assert.match(hinweis(gmbh()) ?? "", /zur Zeit danach: „a04“/);
+  assert.match(hinweis(holding()) ?? "", /zur Zeit danach: „/);
+  // Gründungskosten und Kosten vor dem Beginn stehen nicht dabei
+  assert.doesNotMatch(hinweis(gmbh()) ?? "", /„a0[123]“/);
+  // Beginn schon am Notartermin: Davor gibt es nichts
+  assert.ok(!hinweis(gmbh((d) => { d.a.gruendung.geschaeftsbeginn = "2026-04-10"; })));
 });
 
 test("Im Voraus bezahlt: Der Zeitraum teilt die Kosten auch innerhalb des Gründungsjahres", () => {
@@ -238,7 +252,7 @@ test("Alle drei Jahre rechnen", () => {
 
 test("Gründung: Was nicht sicher geht, bricht ab", () => {
   const g = (rest: Datei) => () => gmbh((d) => { Object.assign(d.a.gruendung, rest); });
-  bricht(g({ einzahlungen: [{ datum: "2026-04-20", betrag: "12500,00" }] }), /fehlen 12\.500,00.*Nicht voll eingezahltes Kapital/);
+  bricht(g({ einzahlungen: [{ datum: "2026-04-20", betrag: "12500,00" }] }), /noch 12\.500,00 € fehlen, ist bei einer GmbH erlaubt.*„eingefordert“/);
   bricht(g({ einzahlungen: [{ datum: "2026-04-20", betrag: "25000,01" }] }), /Der Rest ist Aufgeld oder ein Darlehen/);
   bricht(g({ einzahlungen: [{ datum: "2026-04-09", betrag: "25000,00" }] }), /Einzahlung liegt vor „vertrag“/);
   bricht(g({ einzahlungen: [{ datum: "2027-01-02", betrag: "25000,00" }] }), /nur Einzahlungen aus 2026/);

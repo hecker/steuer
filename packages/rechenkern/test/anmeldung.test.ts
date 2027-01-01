@@ -192,6 +192,8 @@ test("Abbruch statt falscher Angaben", () => {
     assert.throws(() => laden((d) => { d.ausschluss[frage] = true; }), (f: unknown) => f instanceof SteuernFehler && f.message.includes(text));
     bricht(() => laden((d) => { delete d.ausschluss[frage]; }), new RegExp(frage));
   }
+  // Wer schon vermietet, muss die neue Tätigkeit trotzdem melden.
+  bricht(() => laden((d) => { d.ausschluss.weitererBetrieb = true; }), /trotzdem innerhalb eines Monats.*§ 138/);
   bricht(() => ug((d) => { d.beginn = "2026-11-24"; }), /vor dem Notartermin/);
   bricht(() => ug((d) => { d.gesellschaft.eintragung = "2026-11-24"; }), /„eintragung“ liegt vor/);
   bricht(() => ug((d) => { d.gewinnermittlung = "euer"; }), /machen immer eine Bilanz/);

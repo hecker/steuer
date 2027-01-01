@@ -65,8 +65,8 @@ export interface Ausschuettungsdatei {
   stammkapital: Cent;
   /** Der festgestellte Abschluss, aus dem ausgeschüttet wird. `spaeterAusgeschuettet`: nach seinem Ende bis zum 31.12. vor dem Jahr der Auszahlung. `spaetererVerlust`: im selben Zeitraum, nur UG */
   abschluss: { jahr: number; festgestelltAm: Tag; jahresergebnis: Cent; vortrag: Cent; gesetzlicheRuecklage: Cent; spaeterAusgeschuettet: Cent; spaetererVerlust: Cent };
-  /** Stand am 31.12. vor dem Jahr der Auszahlung (§ 27 Abs. 1 Satz 3 und 5 KStG) */
-  vorjahresende: { eigenkapital: Cent; einlagekonto: Cent };
+  /** Stand am 31.12. vor dem Jahr der Auszahlung (§ 27 Abs. 1 Satz 3 und 5 KStG). `nichtEingefordert`: Teil des Stammkapitals, der im Eigenkapital abgezogen ist */
+  vorjahresende: { eigenkapital: Cent; nichtEingefordert: Cent; einlagekonto: Cent };
   /** Ausschüttungen, die im Jahr der Auszahlung schon geflossen sind */
   fruehereAusschuettungen: Cent;
   ort: string;
