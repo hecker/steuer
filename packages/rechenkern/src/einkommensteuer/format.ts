@@ -33,7 +33,9 @@ export type Gewerbesteuerangabe =
   /** Werte aus den Bescheiden */
   | { art: "bescheid"; messbetrag: Cent; zuZahlen: Cent }
   /** Bescheide fehlen noch, aus Gewinn und Hebesatz geschätzt */
-  | { art: "hebesatz"; hebesatz: number };
+  | { art: "hebesatz"; hebesatz: number }
+  /** Bescheide fehlen noch, aus der angehängten Gewerbesteuerdatei gerechnet */
+  | { art: "datei" };
 
 export const KRANKENVERSICHERUNGEN = ["arbeitnehmer", "gesetzlich", "privat"] as const;
 export interface Krankenversicherung {
