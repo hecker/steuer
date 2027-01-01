@@ -143,7 +143,7 @@ function verguetung(b: Beteiligter, { buchhaltung, euer }: Extract<Grundlage, { 
 /** Schätzung wie im Gewerbesteuerbescheid: volle 100 €, Freibetrag, Hebesatz (§ 11 GewStG) */
 function gewerbesteuer(a: Feststellungsangaben, ertragCent: Cent): Feststellung["gewerbesteuer"] {
   const g = a.gewerbesteuer;
-  if (g === null) return null;
+  if (g === null || g.art === "offen") return null;
   if (g.art === "bescheid") return { messbetragCent: g.messbetrag, zuZahlenCent: g.zuZahlen, geschaetzt: false };
   const ertrag = abgerundet(Math.max(ertragCent, 0), 100, ladeWissen("gewerbesteuer", a.jahr).wert("ertragAbrundung"));
   const s = gewerbesteuerVon(ertrag - ladeWissen("einkommensteuer", a.jahr).wert("gewerbesteuerFreibetrag"), g.hebesatz, a.jahr);
@@ -312,7 +312,8 @@ function hinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, w: Wissen): st
     ...(g.art === "vermietung" && g.anlageV.kuerzungCent !== 0 ? [`Die Miete ist so niedrig, dass ${alsText(g.anlageV.kuerzungCent)} der Kosten nicht zählen. In welche Zeile der Anlage FE-V-Objekt die Kürzung gehört, ist offen.`] : []),
     ...(eigene ? ["Eigene Kosten für die Gemeinschaft zählen nur in dieser Erklärung, nicht später in der eigenen Steuererklärung. Hat die Gemeinschaft das Geld erstattet, ist es eine Ausgabe der Gemeinschaft und gehört nicht hierher."] : []),
     ...(e.beteiligte.some((b) => b.homeofficeTage > 0) ? [`Die Tagespauschale ist auf ${alsText(ladeWissen("euer", a.jahr).wert("homeofficeMax"))} im Jahr begrenzt, für alle Tätigkeiten einer Person zusammen. Hat jemand sie auch an anderer Stelle abgezogen, darf die Summe nicht darüber liegen.`] : []),
-    ...(a.art === "gewerblich" && e.summeCent > grenze ? [`Der Gewerbeertrag liegt über ${alsText(grenze)}. Die GbR muss zusätzlich eine eigene Gewerbesteuererklärung abgeben (§ 25 GewStDV). Die Steuer schuldet die GbR, nicht ihr einzeln (§ 5 Abs. 1 Satz 3 GewStG). Der Befehl „gewerbesteuer“ rechnet das noch nicht.`] : []),
+    ...(a.art === "gewerblich" && e.summeCent > grenze ? [`Der Gewerbeertrag liegt über ${alsText(grenze)}. Die GbR muss zusätzlich eine eigene Gewerbesteuererklärung abgeben (§ 25 GewStDV). Die Steuer schuldet die GbR, nicht ihr einzeln (§ 5 Abs. 1 Satz 3 GewStG). Die rechnet der Befehl „gewerbesteuer“, mit dieser Datei hinter --anlage.`] : []),
+    ...(a.gewerbesteuer?.art === "offen" ? ["Messbetrag und Gewerbesteuer sind offen und fehlen in den Eintragungen. Sobald die Bescheide da sind, tragt die Werte ein und rechnet neu. Vorher geht auch die Einkommensteuer der Beteiligten nicht."] : []),
     ...(e.gewerbesteuer?.geschaetzt ? ["Messbetrag und Gewerbesteuer sind geschätzt, ohne Hinzurechnungen und Kürzungen. Sobald die Bescheide da sind, tragt deren Werte ein und rechnet neu."] : []),
     ...(a.art === "freiberuflich" ? [`Ein freier Beruf bleibt es nur, wenn alle Beteiligten selbst freiberuflich arbeiten. Gewerbliche Umsätze können den ganzen Gewinn gewerblich machen. Nach der Rechtsprechung passiert das nicht, solange sie höchstens ${w.wert("gewerblichUmsatzProzent")} % des Umsatzes und höchstens ${alsText(w.wert("gewerblichUmsatzHoechstens"))} betragen (H 15.8 (5) EStH).`] : []),
     ...(glatt ? [] : [`${a.art === "vermietung" ? "Der Überschuss" : "Der Gewinn"} lässt sich nicht auf den Cent genau teilen. Das Programm gibt die übrigen Cent den größten Resten. Wie das Finanzamt das macht, ist nicht belegt. Der Bescheid kann um einen Cent abweichen.`]),

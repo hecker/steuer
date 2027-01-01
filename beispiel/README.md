@@ -44,7 +44,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `wegzug-2026.json` | Gründerin zieht mit ihrer Holding und 5 % an einer zweiten GmbH ins Ausland |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
-| `gbr-2025.json`, `gbr-feststellung-2025.json`, `gbr-einkommensteuer-2025.json` | GbR mit drei Beteiligten: EÜR, Aufteilung für die Feststellungserklärung, Einkommensteuer einer Beteiligten |
+| `gbr-2025.json`, `gbr-feststellung-2025.json`, `gbr-gewerbesteuer-2025.json`, `gbr-einkommensteuer-2025.json` | GbR mit drei Beteiligten: EÜR, Aufteilung für die Feststellungserklärung, Gewerbesteuererklärung, Einkommensteuer einer Beteiligten |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |

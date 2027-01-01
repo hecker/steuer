@@ -13,7 +13,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
 | Einnahmenüberschussrechnung (EÜR) | `.agents/skills/euer/SKILL.md` |
 | GbR oder gemeinsame Vermietung: Gewinn aufteilen, Feststellungserklärung | `.agents/skills/feststellung/SKILL.md` |
-| Gewerbesteuererklärung eines Einzelunternehmens | `.agents/skills/gewerbesteuer/SKILL.md` |
+| Gewerbesteuererklärung eines Einzelunternehmens oder einer GbR | `.agents/skills/gewerbesteuer/SKILL.md` |
 | Vorauszahlungen senken, Steuern schätzen, Geld für Steuern zurücklegen | `.agents/skills/vorauszahlungen/SKILL.md` |
 | Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital | `.agents/skills/einkommensteuer/SKILL.md` |
 | Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
@@ -94,6 +94,7 @@ pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # --anlage mehrmals möglich, auch --json
 pnpm steuern gewerbesteuer beispiel/maklerin-2025.json --angaben beispiel/gewerbesteuer-2025.json  # auch --json
+pnpm steuern gewerbesteuer beispiel/gbr-2025.json --angaben beispiel/gbr-gewerbesteuer-2025.json --anlage beispiel/gbr-feststellung-2025.json  # GbR
 pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json    # auch --anlage <buchungsdatei>, --json, --schreiben
 pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json  # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz

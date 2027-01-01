@@ -53,8 +53,11 @@ function leseBeteiligten(l: HoldingLeser, jahr: number, art: FeststellungArt): B
 
 function leseGewerbesteuer(l: HoldingLeser, jahr: number): Feststellungsgewerbesteuer {
   let g: Feststellungsgewerbesteuer;
-  if (l.hat("hebesatz")) {
-    l.nur("hinzurechnungenOderKuerzungen", false, "Bei der Gewerbesteuer kommt etwas hinzu oder geht etwas ab, z. B. bei hohen Zinsen und Mieten, eigenen Grundstücken, Spenden oder alten Verlusten. Dann lässt sie sich nicht schätzen. Trag „messbetrag“ und „zuZahlen“ aus den Bescheiden der GbR ein.");
+  if (l.hat("offen")) {
+    l.nur("offen", true, "„offen“ geht nur mit true. Sonst weglassen und die Werte oder den Hebesatz eintragen.");
+    g = { art: "offen" };
+  } else if (l.hat("hebesatz")) {
+    l.nur("hinzurechnungenOderKuerzungen", false, "Bei der Gewerbesteuer kommt etwas hinzu oder geht etwas ab, z. B. bei hohen Zinsen und Mieten, eigenen Grundstücken, Spenden oder alten Verlusten. Dann lässt sie sich hier nicht schätzen. Trag „messbetrag“ und „zuZahlen“ aus den Bescheiden der GbR ein. Gibt es noch keine, trag {\"offen\": true} ein und rechne mit dem Befehl „gewerbesteuer“.");
     g = { art: "hebesatz", hebesatz: l.ganzeZahl("hebesatz", ladeWissen("gewerbesteuer", jahr).wert("mindesthebesatz"), HOECHSTER_HEBESATZ) };
   } else {
     g = { art: "bescheid", messbetrag: l.positiv("messbetrag"), zuZahlen: l.positiv("zuZahlen") };
@@ -85,7 +88,7 @@ export function leseFeststellung(inhalt: string): Feststellungsangaben {
   let gewerbesteuer: Feststellungsgewerbesteuer | null = null;
   if (!l.hat("gewerbesteuer")) l.melde("„gewerbesteuer“ fehlt. Ohne Gewerbe null eintragen.");
   else if (l.roh("gewerbesteuer") === null) {
-    if (art === "gewerblich") l.melde("Für ein Gewerbe fehlt „gewerbesteuer“: „messbetrag“ und „zuZahlen“ aus den Bescheiden der GbR oder der „hebesatz“ der Gemeinde.");
+    if (art === "gewerblich") l.melde("Für ein Gewerbe fehlt „gewerbesteuer“: „messbetrag“ und „zuZahlen“ aus den Bescheiden der GbR, der „hebesatz“ der Gemeinde oder {\"offen\": true}.");
   } else if (art === "gewerblich") gewerbesteuer = leseGewerbesteuer(l.abschnitt("gewerbesteuer"), jahr);
   else l.melde("„gewerbesteuer“ gibt es nur bei „gewerblich“. Sonst null eintragen. Gibt es einen Gewerbesteuerbescheid, stimmt „art“ nicht.");
 

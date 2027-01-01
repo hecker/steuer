@@ -51,7 +51,7 @@ Lies `docs/feststellungsdatei.md`. Bitte um den Gesellschaftsvertrag oder den Gr
   - Unklar: offener Punkt. Beides ändert die Verteilung
 - **Eigene Kosten,** die jemand selbst bezahlt und nicht erstattet bekommen hat, mit Beleg
 - **Homeoffice und Kilometer** je Person. Zieht jemand die Tagespauschale schon an anderer Stelle ab, ist das ein offener Punkt
-- **Gewerbesteuer:** Werte aus beiden Bescheiden der GbR. Fehlen sie, der Hebesatz der Gemeinde
+- **Gewerbesteuer:** Werte aus beiden Bescheiden der GbR. Fehlen sie, der Hebesatz der Gemeinde. Gibt es alte Verluste, hohe Mieten oder Zinsen, `{"offen": true}`
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen, am besten von allen Beteiligten.
 
@@ -80,7 +80,7 @@ Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 6. Im Bereich **Prüfen** Fehler beheben. Fragt das Formular etwas, das hier nicht vorkommt: nicht raten, klären.
 7. Die Beteiligten prüfen alles. Über das **Versenden** entscheidet, wer die GbR vertritt oder die Erklärung abgibt.
 
-Liegt der Gewerbeertrag über dem Freibetrag, braucht die GbR auch eine Gewerbesteuererklärung. Die rechnet dieses Programm noch nicht. Sag das deutlich.
+Liegt der Gewerbeertrag über dem Freibetrag, braucht die GbR auch eine Gewerbesteuererklärung: `.agents/skills/gewerbesteuer/SKILL.md`.
 
 ## 6. Danach
 

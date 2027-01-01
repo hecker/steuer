@@ -306,6 +306,11 @@ test("Feststellungserklärung: genau eine Datei dazu und die Frist", () => {
   const a = pruefung([f, g]);
   assert.match(a.was, /^Feststellungserklärung 2025/);
   assert.equal(a.frist?.bis, "2026-07-31");
+  // Dieselben Dateien für die Gewerbesteuererklärung, die Buchungsdatei steht vorn
+  const s = { name: "gbr-gewerbesteuer-2025.json", text: lies("gbr-gewerbesteuer-2025.json") };
+  assert.match(pruefung([g, s, f]).was, /^Gewerbesteuererklärung 2025/);
+  bricht(() => pruefung([g, s]), /fehlt die Feststellungsdatei/);
+  bricht(() => pruefung([g, f]), /nenn zuerst die Feststellungsdatei/);
   bricht(() => pruefung([f]), /genau eine Datei hinter --anlage/);
   bricht(() => pruefung([f, { name: "atelier-2025.json", text: lies("atelier-2025.json") }]), /genau eine Datei hinter --anlage/);
 });

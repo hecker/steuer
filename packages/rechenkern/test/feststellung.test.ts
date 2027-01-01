@@ -5,6 +5,8 @@ import {
   type Einkommensteuer, EST_AUSSCHLUESSE, type Feststellung, berechneEinkommensteuer, berechneFeststellung, berechneGewerbesteuererklaerung, leseBuchhaltung, leseEinkommensteuer, leseFeststellung, leseGewerbesteuerangaben,
   leseGrundlage,
 } from "../src/index.ts";
+import { GEWST_AUSSCHLUESSE } from "../src/gewerbesteuer/format.ts";
+import type { Gewerbesteuererklaerung } from "../src/gewerbesteuer/gewerbesteuer.ts";
 import { verteile } from "../src/feststellung/feststellung.ts";
 import { ausschluesse, type FeststellungArt } from "../src/feststellung/format.ts";
 import { KLEIN, anlage, ausgabe, bricht, datei, einnahme, euer } from "./hilfe.ts";
@@ -200,7 +202,7 @@ test("Fehler in der Feststellungsdatei", () => {
   falsch(/nicht in 2025/, "freiberuflich", [person("Ada", 1, 2, { eigeneKosten: [{ text: "Kurs", art: "fortbildung", betrag: "1,00", datum: "2026-01-01" }] }), person("Ben", 1, 2)]);
   falsch(/nur bei „gewerblich“/, "freiberuflich", HALB, { gewerbesteuer: { hebesatz: 400, hinzurechnungenOderKuerzungen: false } });
   falsch(/Für ein Gewerbe fehlt/, "gewerblich", HALB, { gewerbesteuer: null });
-  falsch(/lässt sie sich nicht schätzen/, "gewerblich", HALB, { gewerbesteuer: { hebesatz: 400, hinzurechnungenOderKuerzungen: true } });
+  falsch(/lässt sie sich hier nicht schätzen/, "gewerblich", HALB, { gewerbesteuer: { hebesatz: 400, hinzurechnungenOderKuerzungen: true } });
   falsch(/beide Bescheide prüfen/, "gewerblich", HALB, { gewerbesteuer: { messbetrag: "0,00", zuZahlen: "1,00" } });
   falsch(/hebesatz/, "gewerblich", HALB, { gewerbesteuer: { hebesatz: 199, hinzurechnungenOderKuerzungen: false } });
   falsch(/Ein gemeinsamer Betrieb ist „gbr“/, "freiberuflich", HALB, { gemeinschaft: "miteigentum" });
@@ -230,7 +232,77 @@ test("EÜR der GbR: Zeile für die Feststellung, Persönliches bricht ab", () =>
   bricht(() => e([ausgabe("inland-19", "2025-03-03", { netto: "10,00", steuer: "1,90", kategorie: "telekommunikation", gemischteNutzung: { gegenstand: "vertrag", betrieblichProzent: 50 } })]), dort);
   bricht(() => e([anlage("2025-03-03", { netto: "1500,00", steuer: "285,00", abschreibung: "digital-1-jahr", abgang: { art: "entnahme", datum: "2025-09-01", teilwert: "400,00", einkaufspreis: "400,00" } })]), /privat übernehmen oder nutzen/);
   const buchhaltung = leseBuchhaltung(buecher("60000,00")).buchhaltung;
-  bricht(() => berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(lies("gewerbesteuer-2025.json"))), /Gewerbesteuererklärung einer GbR wird noch nicht unterstützt/);
+  bricht(() => berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(lies("gewerbesteuer-2025.json"))), /fehlt die Feststellungsdatei/);
+});
+
+// Gewerbesteuererklärung der GbR
+const gewst = (buchungen: string, feststellung: Roh | null, rest: Felder = {}): Gewerbesteuererklaerung => berechneGewerbesteuererklaerung(leseBuchhaltung(buchungen).buchhaltung, leseGewerbesteuerangaben(JSON.stringify({
+  format: "steuern-gewerbesteuer/1", jahr: 2025, betrieb: "Test GbR", gemeinde: "Beispielstadt", hebesatz: 400,
+  finanzierung: { schuldzinsen: null, mieteGeraete: null, mieteRaeume: null, lizenzen: "0,00", mietfahrzeuge: "0,00" },
+  spenden: [], verlustvortrag: "0,00", vomFinanzamtVerlangt: false, vorauszahlungen: "0,00", ausschluss: Object.fromEntries(Object.keys(GEWST_AUSSCHLUESSE).map((k) => [k, false])), ...rest,
+})), feststellung && leseFeststellung(JSON.stringify(feststellung)));
+const verguetung = (netto: string, kategorie = "fremdleistungen"): Felder => ausgabe("ohne-umsatzsteuer", "2025-06-06", { id: "lohn", netto, kategorie });
+const kosten = (betrag: string): Felder => ({ eigeneKosten: [{ text: "Kurs", art: "fortbildung", betrag, datum: "2025-05-05" }] });
+
+test("Gewerbesteuererklärung der GbR: Beispiel 2025", () => {
+  const g = berechneGewerbesteuererklaerung(leseBuchhaltung(lies("gbr-2025.json")).buchhaltung, leseGewerbesteuerangaben(lies("gbr-gewerbesteuer-2025.json")), leseFeststellung(lies("gbr-feststellung-2025.json")));
+  // 61.001 + 12.000 Vergütung - 1.000 eigene Kosten = 72.001 → 72.000 - 24.500 = 47.500 × 3,5 % = 1.662,50 → 1.662 × 410 % = 6.814,20
+  assert.deepEqual([g.gewinnEuerCent, g.gbr, g.gewinnCent], [6100100, { verguetungenCent: 1200000, eigeneKostenCent: 100000 }, 7200100]);
+  assert.deepEqual([g.gewerbeertragCent, g.freibetragCent, g.messbetragCent, g.gewerbesteuerCent, g.abschlussCent], [7200000, 2450000, 166200, 681420, 181420]);
+  assert.deepEqual([g.abgabe.pflicht, g.abgabe.frist], [true, "2026-07-31"]);
+  assert.deepEqual(g.eintragungen.map((e) => [e.zeile, e.betragCent]), [["39", 7200100], [null, 479900]]);
+  assert.ok(g.hinweise.some((h) => h.includes("1.662,00 € und 6.814,20 €")));
+});
+
+test("Gewerbesteuererklärung der GbR: Die Grenze von 24.500 € gilt mit Vergütung und eigenen Kosten", () => {
+  // EÜR immer 20.000, dazu 5.000 Vergütung. [eigene Kosten, Gewerbeertrag, Messbetrag, Steuer, Pflicht]
+  const faelle: [string | null, number, number, number, boolean][] = [
+    [null, 2500000, 1700, 6800, true], // 500 × 3,5 % = 17,50 → 17
+    ["499,99", 2450000, 0, 0, true], // 24.500,01
+    ["500,00", 2450000, 0, 0, false], // genau 24.500
+  ];
+  for (const [eigene, ertrag, mess, steuer, pflicht] of faelle) {
+    const f = angaben("gewerblich", [person("Ada", 1, 2, { verguetungen: ["lohn"], ...(eigene === null ? {} : kosten(eigene)) }), person("Ben", 1, 2)]);
+    const g = gewst(buecher("25000,00", [verguetung("5000,00")]), f);
+    assert.deepEqual([g.gewinnEuerCent, g.gewerbeertragCent, g.messbetragCent, g.gewerbesteuerCent, g.abgabe.pflicht], [2000000, ertrag, mess, steuer, pflicht], String(eigene));
+  }
+});
+
+test("Gewerbesteuererklärung der GbR: alte Verluste nur bei gleichen Beteiligten und Anteilen", () => {
+  const f = angaben("gewerblich", HALB);
+  const g = gewst(buecher("60000,00"), f, { verlustvortrag: "10000,00", gleicheBeteiligteSeitVerlust: true });
+  // 60.000 - 10.000 - 24.500 = 25.500 × 3,5 % = 892,50 → 892 × 400 % = 3.568
+  assert.deepEqual([g.verlustabzugCent, g.messbetragCent, g.gewerbesteuerCent, g.verlustvortragJahresendeCent], [1000000, 89200, 356800, 0]);
+  assert.ok(g.hinweise.some((h) => h.includes("Anlage EMU")));
+  bricht(() => gewst(buecher("60000,00"), f, { verlustvortrag: "10000,00" }), /„gleicheBeteiligteSeitVerlust“ fehlt/);
+  bricht(() => gewst(buecher("60000,00"), f, { verlustvortrag: "10000,00", gleicheBeteiligteSeitVerlust: false }), /für jede Person einzeln/);
+  assert.equal(gewst(buecher("-3000,00"), f).verlustvortragJahresendeCent, 300000);
+});
+
+test("Gewerbesteuererklärung der GbR: Hinzurechnung, wenn die Steuer in der Feststellung noch offen ist", () => {
+  const f = angaben("gewerblich", HALB, { gewerbesteuer: { offen: true } });
+  const g = gewst(buecher("60000,00"), f, { finanzierung: { schuldzinsen: null, mieteGeraete: null, mieteRaeume: "600000,00", lizenzen: "0,00", mietfahrzeuge: "0,00" } });
+  // Hälfte 300.000 - 200.000 = 100.000, davon ein Viertel. 85.000 - 24.500 = 60.500 × 3,5 % = 2.117,50 → 2.117 × 400 %
+  assert.deepEqual([g.hinzurechnungCent, g.messbetragCent, g.gewerbesteuerCent], [2500000, 211700, 846800]);
+  const offen = rechne(f, buecher("60000,00"));
+  assert.equal(offen.gewerbesteuer, null);
+  assert.ok(offen.hinweise.some((h) => h.includes("sind offen und fehlen")));
+  bricht(() => est([esPerson("Ada", MIT)], text(f), buecher("60000,00")), /ist die Gewerbesteuer offen/);
+  bricht(() => rechne(angaben("gewerblich", HALB, { gewerbesteuer: { offen: false } }), buecher("60000,00")), /nur mit true/);
+});
+
+test("Gewerbesteuererklärung der GbR: Was nicht passt, bricht ab", () => {
+  const f = angaben("gewerblich", HALB);
+  const b = buecher("60000,00");
+  bricht(() => gewst(b, null), /fehlt die Feststellungsdatei/);
+  bricht(() => gewst(b, angaben("freiberuflich", HALB)), /nur bei „gewerblich“/);
+  bricht(() => gewst(b, f, { hebesatz: 410 }), /Hebesatz ist 410 %, in der Feststellungsdatei stehen 400 %/);
+  bricht(() => gewst(b, f, { spenden: [{ an: "Verein", betrag: "10,00" }] }), /Spenden einer GbR/);
+  bricht(() => gewst(b, { ...f, name: "Andere GbR" }), /genau gleich/);
+  bricht(() => gewst(datei(2025, { ...GBR, rechtsform: "einzelunternehmen" }, [einnahme("steuerfrei-ohne-vorsteuer", "2025-05-05", { netto: "1,00" })]), f), /gehört nur zu einer GbR/);
+  bricht(() => gewst(datei(2025, { ...GBR, rechtsform: "einzelunternehmen" }, [einnahme("steuerfrei-ohne-vorsteuer", "2025-05-05", { netto: "1,00" })]), null, { gleicheBeteiligteSeitVerlust: true }), /nur bei einer GbR/);
+  const miete = angaben("gewerblich", [person("Ada", 1, 2, { verguetungen: ["lohn"] }), person("Ben", 1, 2)]);
+  bricht(() => gewst(buecher("60000,00", [verguetung("5000,00", "miete")]), miete), /nur für bezahlte Arbeit/);
 });
 
 // Übergabe an die Einkommensteuer

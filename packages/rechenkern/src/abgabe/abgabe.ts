@@ -139,8 +139,8 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
   const { buchhaltung } = leseBuchhaltung(text);
   const { jahr, firma } = buchhaltung;
   const nur = (format: string): Datei[] => anlagen.filter((a) => a.format === format);
-  const [abschluss, gewst] = [nur(GMBH_FORMAT), nur(GEWST_FORMAT)];
-  if (abschluss.length + gewst.length < anlagen.length || anlagen.length > 1) throw new SteuernFehler("Zu einer Buchungsdatei passt hinter --anlage nur eine Abschlussdatei oder eine Gewerbesteuerdatei. Für die Einkommensteuer nenn zuerst die Einkommensteuerdatei.");
+  const [abschluss, gewst, feststellung] = [nur(GMBH_FORMAT), nur(GEWST_FORMAT), nur(FESTSTELLUNG_FORMAT)];
+  if (abschluss.length + gewst.length + feststellung.length < anlagen.length || abschluss.length + gewst.length > 1 || feststellung.length > gewst.length) throw new SteuernFehler("Zu einer Buchungsdatei passt hinter --anlage nur eine Abschlussdatei oder eine Gewerbesteuerdatei, bei einer GbR mit ihrer Feststellungsdatei. Für die Feststellungserklärung nenn zuerst die Feststellungsdatei. Für die Einkommensteuer nenn zuerst die Einkommensteuerdatei.");
   if (z !== null) {
     if (anlagen.length > 0) throw new SteuernFehler("Mit --zeitraum wird eine Meldung zur Umsatzsteuer geprüft. Dazu gehört keine Datei hinter --anlage.");
     if (z.jahr !== jahr) throw new SteuernFehler(`Die Buchungsdatei gilt für ${jahr}, der Zeitraum für ${z.jahr}.`);
@@ -164,7 +164,7 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
     berechneGmbh(buchhaltung, leseAbschlussangaben(a.text));
     return { was: `Jahresabschluss ${jahr}: ${firma.name}`, jahr, zeit: ganzesJahr(jahr), frist: jahresfrist(jahr), fehlt: [], hinweise: [] };
   }
-  if (g) berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text));
+  if (g) berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text), feststellung[0] ? leseFeststellung(feststellung[0].text) : null);
   // Endet die Tätigkeit im Jahr, endet damit auch die Zeit, über die berichtet wird.
   const zeit = ganzesJahr(jahr);
   return {

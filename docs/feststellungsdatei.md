@@ -78,7 +78,13 @@ Gibt es sie noch nicht, schätzt das Programm mit dem Hebesatz der Gemeinde:
 "gewerbesteuer": { "hebesatz": 410, "hinzurechnungenOderKuerzungen": false }
 ```
 
-Das geht nur ohne Hinzurechnungen und Kürzungen, z. B. hohe Zinsen und Mieten, eigene Grundstücke oder Spenden. Die Gewerbesteuererklärung der GbR selbst rechnet das Programm noch nicht.
+Das geht nur ohne Hinzurechnungen und Kürzungen, z. B. hohe Zinsen und Mieten, eigene Grundstücke oder alte Verluste. Dann schreib, dass die Steuer noch offen ist:
+
+```json
+"gewerbesteuer": { "offen": true }
+```
+
+Die Steuer und die Gewerbesteuererklärung der GbR rechnet der Befehl `gewerbesteuer` mit dieser Datei hinter `--anlage` ([Gewerbesteuerdatei](gewerbesteuerdatei.md)). Solange sie offen ist, bricht der Befehl `est` ab.
 
 ## So rechnet das Programm
 

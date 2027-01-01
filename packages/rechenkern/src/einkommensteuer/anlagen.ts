@@ -110,6 +110,7 @@ function rechneFeststellungen(g: Gelesen, jahr: number, fehler: string[]): Fests
   const ergebnis = g.feststellung.flatMap((f) => {
     const stelle = g.grundlage.findIndex((x) => grundlagenname(x) === f.name);
     const grundlage = stelle < 0 ? undefined : g.grundlage.splice(stelle, 1)[0];
+    if (f.gewerbesteuer?.art === "offen") fehler.push(`In der Feststellungsdatei „${f.name}“ ist die Gewerbesteuer offen. Ein Teil davon senkt die Einkommensteuer (§ 35 EStG). Trag dort „messbetrag“ und „zuZahlen“ ein. Gibt es noch keine Bescheide, rechnet der Befehl „gewerbesteuer“ die Werte.`);
     if (f.jahr !== jahr) fehler.push(`Die Einkommensteuerdatei ist für ${jahr}, die Feststellungsdatei für „${f.name}“ für ${f.jahr}.`);
     if (grundlage) return [berechneFeststellung(f, grundlage)];
     fehler.push(`Zur Feststellungsdatei „${f.name}“ fehlt die ${f.art === "vermietung" ? "Vermietungsdatei mit „miteigentum“: true" : "Buchungsdatei mit „rechtsform“: \"gbr\""}. Häng sie mit --anlage an, der Name muss genau gleich sein.`);
