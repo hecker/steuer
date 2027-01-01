@@ -5,7 +5,7 @@ beschreibung: "Aktien in der Holding: Kursgewinne sind zu 95 % steuerfrei, Divid
 kurz: "In einer Holding sind Gewinne aus dem Verkauf von Aktien zu 95 % steuerfrei, privat kosten sie 25 % plus Soli. Willst du das Geld am Ende privat haben, kommt die Steuer auf die Ausschüttung und der Aufwand für die Holding dazu. In unserem Beispiel über zehn Jahre bleibt deshalb auf dem privaten Weg mehr übrig."
 reihe: 21
 veroeffentlicht: "2027-01-01"
-geaendert: "2027-01-01"
+geaendert: "2027-01-02"
 geprueft: "2027-01-01"
 lage: [geldanlage, gmbh-holding]
 stichworte: [geldanlage, holding, ausschuettung]
@@ -73,14 +73,14 @@ Dividenden werden in der Holding erst ab 10&nbsp;% Anteil bei der Körperschafts
 
 ## Worauf es ankommt
 
-- **Wo liegt das Geld heute?** Das Beispiel beginnt mit privatem Geld. Liegt es schon in der Holding, kostet der private Weg zuerst die [Steuer auf die Ausschüttung](/ratgeber/gewinn-aus-gmbh-ausschuetten). Diesen Fall rechnet der Befehl nicht.
+- **Wo liegt das Geld heute?** Das Beispiel beginnt mit privatem Geld. Liegt es schon in der Holding, kostet der private Weg zuerst die [Steuer auf die Ausschüttung](/ratgeber/gewinn-aus-gmbh-ausschuetten). Auch das rechnet der Befehl: Mit `"herkunft": "holding"` in der Datei zeigt er, was privat bleibt, was in der Holding bleibt und was herauskommt, wenn du ausschüttest und wieder einlegst.
 - **Brauchst du es privat?** Die zweite Steuer fällt erst an, wenn die Holding ausschüttet. Eingezahltes Geld kann steuerfrei zurückkommen, wenn das Finanzamt es als Einlage festgestellt hat.
 - **Kosten:** Eine Holding braucht jedes Jahr Buchhaltung, Abschluss und Steuererklärungen, auch in schlechten Jahren. Was dazugehört, steht im [Ratgeber zum Jahresabschluss der Holding](/ratgeber/holding-jahresabschluss-selber-machen).
 
 ## Häufige Fehler
 
 - **Nur auf die 95&nbsp;% schauen.** Sie gelten für den Gewinn in der Holding. Der Weg zu dir kostet noch einmal Steuer.
-- **Fonds und ETFs genauso behandeln.** Für sie gelten eigene Regeln. Diese Rechnung passt nur für einzelne Aktien.
+- **Fonds und ETFs genauso behandeln.** Für sie gelten eigene Regeln. Das Beispiel oben passt nur für einzelne deutsche Aktien. Für einen Aktien-ETF gibt es ein eigenes: `pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json`.
 - **Mit Verlusten planen.** Verkauft die Holding Aktien mit Verlust, senkt das ihre Steuer nicht.
 
 ## Wann du Hilfe holen solltest

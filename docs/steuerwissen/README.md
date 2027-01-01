@@ -15,7 +15,7 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanl
 
 ## Aktien privat oder in der Holding 2027
 
-- [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
+- [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, dazu Fonds und Bitcoin, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
 
 ## Vermietete Immobilie privat oder in der GmbH 2027
 

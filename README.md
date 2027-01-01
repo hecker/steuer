@@ -44,7 +44,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen** | Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen | 2027 |
 | **Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze** | Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb | 2025, 2026, 2027 |
-| **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
@@ -74,7 +74,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 1035 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1041 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 

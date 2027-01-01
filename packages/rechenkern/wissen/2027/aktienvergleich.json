@@ -14,6 +14,14 @@
     "estg10d": {"titel": "§ 10d EStG", "url": "https://www.gesetze-im-internet.de/estg/__10d.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "estg17": {"titel": "§ 17 EStG", "url": "https://www.gesetze-im-internet.de/estg/__17.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "estg20": {"titel": "§ 20 EStG", "url": "https://www.gesetze-im-internet.de/estg/__20.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg23": {"titel": "§ 23 EStG", "url": "https://www.gesetze-im-internet.de/estg/__23.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "invstg18": {"titel": "§ 18 InvStG", "url": "https://www.gesetze-im-internet.de/invstg_2018/__18.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "invstg19": {"titel": "§ 19 InvStG", "url": "https://www.gesetze-im-internet.de/invstg_2018/__19.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "invstg20": {"titel": "§ 20 InvStG", "url": "https://www.gesetze-im-internet.de/invstg_2018/__20.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "invstg21": {"titel": "§ 21 InvStG", "url": "https://www.gesetze-im-internet.de/invstg_2018/__21.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "kstg26": {"titel": "§ 26 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__26.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "kryptoBmf": {"titel": "BMF-Schreiben vom 06.03.2025 zu Kryptowerten (BStBl I S. 658)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.html", "geprueft": "2027-01-01"},
+    "kryptoEntwurf": {"titel": "BMF, Referentenentwurf vom 30.09.2026 zur Besteuerung bestimmter Kryptowerte", "url": "https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-09-30-Reform-Besteuerung-Kryptowerte-PV/0-Gesetz.html", "geprueft": "2027-01-01", "hinweis": "Ein Entwurf, kein geltendes Recht."},
     "estg32d": {"titel": "§ 32d EStG", "url": "https://www.gesetze-im-internet.de/estg/__32d.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."}
   },
   "werte": {
@@ -35,7 +43,14 @@
     "mindesthebesatz": {"wert": 280, "einheit": "Prozent", "text": "Niedrigster Hebesatz einer Gemeinde ab 2027", "quelle": "gewstg16", "stelle": "Abs. 4 Satz 2; § 36 Abs. 5b", "geprueft": "2027-01-01", "status": "belegt"},
     "abgeltungsteuer": {"wert": 25, "einheit": "Prozent", "text": "Einkommensteuer auf private Kapitalerträge, ohne Kirchensteuer", "quelle": "estg32d", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
     "sparerPauschbetrag": {"wert": 100000, "einheit": "Cent", "text": "So viele Kapitalerträge bleiben je Person und Jahr frei", "quelle": "estg20", "stelle": "Abs. 9 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
-    "privatHoechstens": {"wert": 1, "einheit": "Prozent", "text": "Ab dieser Beteiligung gilt für private Verkäufe § 17 EStG", "quelle": "estg17", "stelle": "Abs. 1 Satz 1", "geprueft": "2026-12-31", "status": "belegt"}
+    "privatHoechstens": {"wert": 1, "einheit": "Prozent", "text": "Ab dieser Beteiligung gilt für private Verkäufe § 17 EStG", "quelle": "estg17", "stelle": "Abs. 1 Satz 1", "geprueft": "2026-12-31", "status": "belegt"},
+    "teilfreistellungAktienfonds": {"wert": 30, "einheit": "Prozent", "text": "Aktienfonds im Privatvermögen: steuerfreier Teil der Erträge", "quelle": "invstg20", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "teilfreistellungMischfonds": {"wert": 15, "einheit": "Prozent", "text": "Mischfonds im Privatvermögen: steuerfreier Teil der Erträge", "quelle": "invstg20", "stelle": "Abs. 2 mit Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "auslaendischeSteuerHoechstens": {"wert": 25, "einheit": "Prozent", "text": "Privat: So viel ausländische Steuer auf einen Kapitalertrag ist höchstens anrechenbar, zusammen nie mehr als die deutsche Steuer darauf", "quelle": "estg32d", "stelle": "Abs. 5 Satz 1 und 3", "geprueft": "2027-01-01", "status": "belegt"},
+    "haltefristKrypto": {"wert": 1, "einheit": "Jahre", "text": "Bitcoin im Privatvermögen: Liegt zwischen Kauf und Verkauf nicht mehr als diese Zeit, ist der Gewinn zu versteuern", "quelle": "estg23", "stelle": "Abs. 1 Satz 1 Nr. 2 Satz 1; BMF-Schreiben Rn. 53 und 63", "geprueft": "2027-01-01", "status": "belegt"},
+    "freigrenzeKrypto": {"wert": 100000, "einheit": "Cent", "text": "Ist der Gewinn aus allen privaten Verkäufen eines Jahres niedriger, bleibt er steuerfrei", "quelle": "estg23", "stelle": "Abs. 3 Satz 5", "geprueft": "2027-01-01", "status": "belegt"},
+    "kryptoGeplant": {"wert": null, "einheit": "", "text": "Geplant, nicht beschlossen: Gewinne mit Bitcoin, die nach dem 31.12.2026 gekauft wurden, sollen privat immer Kapitalerträge sein, auch nach mehr als einem Jahr. Das Programm rechnet nach geltendem Recht und zeigt den Entwurf nur daneben", "quelle": "kryptoEntwurf", "stelle": "Artikel 1 Nr. 1 und 7", "geprueft": "2027-01-01", "status": "offen"},
+    "kostenAmFonds": {"wert": null, "einheit": "", "text": "Welche laufenden Kosten einer Holding hängen wirtschaftlich am Fonds und zählen deshalb nur zum Teil? Maßgebend ist, warum sie entstehen. Für Buchhaltung und Abschluss einer Holding, die nur Fonds hält, steht das nirgends ausdrücklich. Den Teil nennt der Mensch", "quelle": "invstg21", "stelle": "Satz 1; BMF-Schreiben vom 21.05.2019, Rz. 21.5", "geprueft": "2027-01-01", "status": "offen"}
   },
   "zeilen": {}
 }

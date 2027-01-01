@@ -12,8 +12,13 @@ const EINS = 10n ** 18n;
  */
 export function vorabpauschale(bestand: Menge, v: Pick<Fondsvorjahr, "preisAnfang" | "preisEnde" | "ausschuettung" | "zukaeufe">, jahr: number): Cent {
   const w = ladeWissen("wertpapiere", jahr);
+  return vorabpauschaleMitZins(bestand, v, w.wert("basisertragFaktor"), w.wert(`basiszins${jahr - 1}`));
+}
+
+/** Dieselbe Rechnung mit eigenem Basiszins, für Jahre, in denen er noch nicht bekannt ist */
+export function vorabpauschaleMitZins(bestand: Menge, v: Pick<Fondsvorjahr, "preisAnfang" | "preisEnde" | "ausschuettung" | "zukaeufe">, faktor: number, basiszins: number): Cent {
   const nenner = 10_000n * 10_000n;
-  const basisertrag = v.preisAnfang * BigInt(hundertstel(w.wert("basisertragFaktor"))) * BigInt(hundertstel(w.wert(`basiszins${jahr - 1}`)));
+  const basisertrag = v.preisAnfang * BigInt(hundertstel(faktor)) * BigInt(hundertstel(basiszins));
   const ausschuettung = v.ausschuettung * nenner;
   const mehrbetrag = (v.preisEnde - v.preisAnfang) * nenner + ausschuettung;
   const begrenzt = mehrbetrag < basisertrag ? mehrbetrag : basisertrag;

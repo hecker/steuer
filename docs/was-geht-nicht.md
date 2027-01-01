@@ -32,7 +32,7 @@
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen** | Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen | 2027 |
 | **Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze** | Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb | 2025, 2026, 2027 |
-| **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
@@ -775,7 +775,7 @@
 
 </details>
 
-**Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen**
+**Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen**
 
 - Beteiligungen ab 1 % an einer Firma, auch nur für kurze Zeit. Privat gilt dann § 17 EStG
 - Teileinkünfteverfahren und Günstigerprüfung mit dem persönlichen Steuersatz. Beides kann weniger Steuer bedeuten
@@ -783,19 +783,25 @@
 - Gebühren für Kauf, Verkauf und Depot
 - Besonderheiten der UG, z. B. ihre Pflicht zur Rücklage
 - Andere Gründe für oder gegen eine Holding, z. B. Haftung, Erbschaft, Aufwand und Kosten der Auflösung
+- Abzug statt Anrechnung ausländischer Steuer und ihre Erstattung durch das andere Land
+- Wechselkurse, Kosten in Kryptowerten, Kauf und Verkauf von Fonds oder Bitcoin während der Laufzeit
+- Steuerliche Abschreibungen der Holding auf gefallene Kurse vor dem Verkauf
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
-- Fonds und ETF. Für sie gilt das Investmentsteuergesetz mit eigenen Sätzen
-- Aktien ausländischer Firmen, bei denen ein anderer Staat Steuern auf die Dividende einbehält
-- Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien
+- Nur bei deutschen Aktien: Fonds und ETF. Für sie gilt das Investmentsteuergesetz mit eigenen Sätzen
+- Nur bei deutschen Aktien: Aktien ausländischer Firmen, bei denen ein anderer Staat Steuern auf die Dividende einbehält
+- Nur bei deutschen Aktien: Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien
 - Eine Holding, die Banken oder Finanzdienstleistern gehört oder selbst eine Bank oder ein Finanzdienstleister ist (§ 8b Abs. 7 KStG)
 - Andere Einnahmen, Verluste oder Kosten der Holding als in dieser Datei
-- Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste
+- Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste. Geld, das schon in der Holding liegt, geht mit "herkunft": "holding"
 - Aktienkauf auf Kredit
 - Kirchensteuer
 - Verluste aus früheren Jahren oder aus anderen Geldanlagen
 - Wohnsitz oder Holding außerhalb Deutschlands, oder ein geplanter Wegzug
+- Nur bei ausländischen Aktien: REITs, Fonds, Aktien aus mehreren Ländern mit verschiedenen Sätzen oder eine niedrig besteuerte Gesellschaft, für die das Außensteuergesetz gilt
+- Nur bei Fonds: Immobilienfonds, andere Fonds ohne feste Aktienquote, Spezialfonds, geschlossene Fonds oder ein Fonds, dessen Art nicht belegt ist
+- Nur bei Bitcoin: Staking, Lending, Mining, Tausch in andere Kryptowerte, Bitcoin-Zertifikate oder andere private Verkäufe im selben Jahr (§ 23 EStG)
 
 </details>
 
