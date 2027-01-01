@@ -165,6 +165,8 @@ test("GmbH-E-Bilanz: Anlagenspiegel mit Software, Verkauf, Anzahlungen und GWG",
 test("GmbH-E-Bilanz: UG mit Rücklage, Steuer für Vorjahre als Ertrag", () => {
   const [b, a] = beispiel();
   b.firma.rechtsform = "ug";
+  a.vorjahr.salden["2000"] = "1000,00";
+  a.vorjahr.salden["2010"] = "24000,00";
   // 300 mehr zurückgestellt als gezahlt: 797 − 500 = 297 Ertrag statt 3 Aufwand, das Ergebnis steigt auf 11.219,15
   a.vorjahr.salden["2100"] = "797,00";
   a.vorjahr.salden["2030"] = "4770,00";
@@ -173,6 +175,42 @@ test("GmbH-E-Bilanz: UG mit Rücklage, Steuer für Vorjahre als Ertrag", () => {
     "is.netIncome.tax.prevPeriodReceived": "297.00", "is.netIncome.tax.prevPeriodPaid": undefined, "is.netIncome": "11219.15",
     "incomeUse.gainLoss.additionRevenReserves.legalRes": "2804.79", "incomeUse.gainLoss": "16184.36", "bs.eqLiab.equity.profitLoss": "16184.36", "bs.eqLiab.equity.netIncome": null,
   });
+});
+
+test("GmbH-E-Bilanz: Anzahlungen auf Software und auf Geräte getrennt", () => {
+  const spaeter = { zahlungsdatum: "2026-12-01", rechnungsdatum: "2026-12-01", abschreibung: "linear", nutzungsdauerJahre: 3 };
+  const text = kurz([
+    anlage("2027-01-10", { gruppe: "immateriell", netto: "1000,00", steuer: "190,00", ...spaeter }),
+    anlage("2027-01-10", { netto: "500,00", steuer: "95,00", ...spaeter }),
+    // 30.000 − 1.190 − 595
+  ], "28215,00");
+  gleich(text, { "bs.ass.fixAss.intan.advPaym": "1000.00", "bs.ass.fixAss.intan": "1000.00", "bs.ass.fixAss.tan.inConstrAdvPaym": "500.00", "bs.ass.fixAss": "1500.00", "gross.addition": "1500.00" });
+  assert.ok(nachweise(text).includes("1015 bs.ass.fixAss.intan.advPaym 1000.00"));
+});
+
+test("GmbH-E-Bilanz: Zinsen an Gesellschafter und zu Steuern in eigenen Feldern", () => {
+  const INT = "is.netIncome.regular.fin.netInterest.expenses.regularInterest";
+  const zins = (netto: string, rest: Datei = {}) => ausgabe("ohne-umsatzsteuer", "2026-05-05", { kategorie: "schuldzinsenUebrige", netto, steuer: "0,00", ...rest });
+  const buchungen = [zins("1700,00"), ...["100,00", "20,00", "3,00", "4,00", "5,00", "6,00"].map((netto) => zins(netto, { text: "Finanzamt" }))];
+  const neben = [["umsatzsteuer", "nachzahlungszinsen"], ["gewerbesteuer", "nachzahlungszinsen"], ["lohnsteuer", "andere-zinsen"], ["umsatzsteuer", "hinterziehungszinsen"], ["umsatzsteuer", "zuschlag"], ["koerperschaftsteuer", "zuschlag"]];
+  const ids: string[] = JSON.parse(datei(2026, FIRMA, buchungen)).buchungen.map((b: Datei) => b.id);
+  const mit = (a: Datei = {}, b: Datei = {}) => {
+    const d = { art: "gesellschafter", vorjahr: "0,00", jahresende: "0,00" };
+    return erstelle(JSON.parse(datei(2026, FIRMA, buchungen)), JSON.parse(angaben("28162,00", {
+      ebilanz: EBILANZ, geldkonten: [{ name: "Bank", jahresende: "28162,00", art: "bank" }],
+      darlehen: [{ name: "A", ...d, ...a }, { name: "B", ...d, ...b }],
+      nebenleistungen: neben.map(([steuer, art], i) => ({ buchung: ids[i + 1], steuer, art })),
+    })));
+  };
+  // 1.700 Zinsen: 1.000 an A mit über 25 %, 500 an B, 200 an die Bank. Zusammen mit 138 zu Steuern 1.838.
+  gleich(mit({ zinsen: "1000,00", ueber25Prozent: true }, { zinsen: "500,00", ueber25Prozent: false }), {
+    [`${INT}.PartnersLoans.participationOver25pt`]: "1000.00", [`${INT}.PartnersLoans.other`]: "500.00", [`${INT}.PartnersLoans`]: "1500.00", [`${INT}.misc`]: "200.00",
+    [`${INT}.AO233a.deductible`]: "100.00", [`${INT}.AO233a.nondeductible`]: "20.00", [`${INT}.AO233a`]: "120.00",
+    [`${INT}.AO234to237.deductible`]: "3.00", [`${INT}.AO234to237.nonDeductible`]: "4.00", [`${INT}.relatedPayments.deduct`]: "5.00", [`${INT}.relatedPayments.nondeduct`]: "6.00", [INT]: "1838.00",
+  });
+  bricht(() => mit({ zinsen: "1000,00", ueber25Prozent: true }), /Beim Darlehen „B“ fehlt „zinsen“/);
+  bricht(() => mit({ zinsen: "1000,00" }, { zinsen: "0,00" }), /„ueber25Prozent“ fehlt/);
+  bricht(() => mit({ zinsen: "1700,01", ueber25Prozent: true }, { zinsen: "0,00" }), /nur 1\.700,00 € Zinsen/);
 });
 
 test("GmbH-E-Bilanz: fehlende Angaben brechen ab", () => {

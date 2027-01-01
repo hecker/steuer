@@ -135,16 +135,17 @@ const VORLAEUFIG = "Der Zeitraum ist noch nicht vorbei. Das Ergebnis ist vorläu
 function holding(inhalt: string, { json, saldenliste, ebilanz }: { json: boolean; saldenliste: boolean; ebilanz: boolean }): string {
   const daten = leseHolding(inhalt);
   const abschluss = berechneHolding(daten);
+  if (heute() <= `${abschluss.jahr}-12-31`) abschluss.hinweise.unshift(VORLAEUFIG);
+  const hinweise = abschluss.hinweise.map((h) => `Hinweis: ${h}\n`).join("");
   if (ebilanz) {
     const datei = erstelleEBilanz(daten, abschluss, heute());
-    process.stderr.write(`${E_BILANZ_HINWEIS}\n${E_BILANZ_HINWEIS_HOLDING}\n${FUSS}`);
+    process.stderr.write(`${E_BILANZ_HINWEIS}\n${E_BILANZ_HINWEIS_HOLDING}\n${hinweise}${FUSS}`);
     return datei;
   }
   if (saldenliste) {
-    process.stderr.write(FUSS); // Das E-Bilanz-Programm liest nur Konten, eine weitere Zeile würde es stören.
+    process.stderr.write(hinweise + FUSS); // Das E-Bilanz-Programm liest nur Konten, eine weitere Zeile würde es stören.
     return saldenlisteCsv(abschluss.saldenliste);
   }
-  if (heute() <= `${abschluss.jahr}-12-31`) abschluss.hinweise.unshift(VORLAEUFIG);
   return json ? alsJson(abschluss) : holdingText(abschluss) + FUSS;
 }
 
@@ -292,11 +293,11 @@ function starte(args: string[]): string {
       process.stderr.write(`${[E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, ...hinweise.map((h) => `Hinweis: ${h}`), ...abschluss.hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
       return datei;
     }
+    abschluss.hinweise.unshift(...(heute() <= `${abschluss.jahr}-12-31` ? [VORLAEUFIG] : []), ...hinweise);
     if (values.saldenliste) {
-      process.stderr.write(FUSS);
+      process.stderr.write(abschluss.hinweise.map((h) => `Hinweis: ${h}\n`).join("") + FUSS);
       return saldenlisteCsv(abschluss.saldenliste);
     }
-    abschluss.hinweise.unshift(...(heute() <= `${abschluss.jahr}-12-31` ? [VORLAEUFIG] : []), ...hinweise);
     return values.json ? alsJson(abschluss) : gmbhText(abschluss) + FUSS;
   }
 
