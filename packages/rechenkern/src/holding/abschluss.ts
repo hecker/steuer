@@ -5,6 +5,7 @@ import { textpruefungHinweis } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Eintragung, ausfuellhilfe } from "./ausfuellhilfe.ts";
 import { type Abgrenzung, Buchhalter, type Merkposten } from "./buchen.ts";
+import { depotbewertung } from "./depot/format.ts";
 import { DEPOT_GUV } from "./depot/konten.ts";
 import { type Depotergebnis, auslandsanrechnung } from "./depot/rechnen.ts";
 import { EIN_PROZENT, type Holding } from "./format.ts";
@@ -183,7 +184,11 @@ export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
   "Anteilskäufe mit später fälligem Kaufpreis",
   "Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer",
   "Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag",
-  "Zuschreibungen, Sachanlagen, Bestände in Fremdwährung",
+  "Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe, Kredite auf das Depot, Fremdwährungskonten, REITs, Spezialfonds, Kapitalmaßnahmen wie Aktiensplit oder Bezugsrechte",
+  "Depot: Staking, Lending und Tausch von Kryptowerten, Anteile ab 10 % an einer Aktiengesellschaft, Tätigkeit als Finanzunternehmen (§ 8b Abs. 7 KStG)",
+  "Depot: steuerliche Abschreibung auf Anleihen, Kryptowerte und Fonds im Umlaufvermögen, Abzug statt Anrechnung ausländischer Steuer, Käufe und Verkäufe, deren Geld erst im nächsten Jahr fließt",
+  "Depot: Umsatzlisten der Bank einlesen, E-Bilanz-Datei",
+  "Zuschreibungen auf Beteiligungen, Sachanlagen, Bestände in Fremdwährung",
   "Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten",
   "E-Bilanz-Datei: Überleitung bei abweichender Steuerbilanz, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf nach früherer Abschreibung",
 ];
@@ -379,6 +384,7 @@ function anhangspunkte(h: Holding, j: Journal, b: Bilanz): string[] {
   return [
     `Firma, Sitz (${h.gesellschaft.sitz}), Registergericht und Registernummer`,
     "Bewertungsmethoden: Beteiligungen und Ausleihungen zu Anschaffungskosten, bei dauerhafter Wertminderung niedriger",
+    ...(h.depot ? depotbewertung(h.depot) : []),
     ...h.jahresende.wertminderungen.map((w) => `Abschreibung auf ${w.beteiligung}: neuer Wert ${betrag(w.wert)}. Grund: ${w.nachweis}`),
     ...ausstehendeEinlagen(h).flatMap((e) => [
       ...(e.eingefordertCent > 0 ? [`Eingeforderte, noch nicht gezahlte Einlage bei ${e.beteiligung}: ${betrag(e.eingefordertCent)}, steht als Schuld in der Bilanz`] : []),
@@ -491,6 +497,9 @@ export function berechneHolding(h: Holding): Holdingabschluss {
   const abschluss = {
     jahr: h.jahr, bilanz, guv, ergebnisVorSteuernCent: vorSteuern, jahresergebnisCent: ergebnis, koerperschaftsteuer: kst, gewerbesteuer: gewst, steueraufwand,
     steuerlichesEinlagekontoCent: merk.einlagekonto,
+    depot: merk.depot && {
+      positionen: merk.depot.positionen, vorabpauschalen: merk.depot.vorabpauschalen, korrekturen: merk.depot.korrekturen, ausland: merk.depot.angerechnet,
+    },
   };
   return {
     art: "holding",
@@ -506,9 +515,6 @@ export function berechneHolding(h: Holding): Holdingabschluss {
       abgrenzungSteuerbilanzCent: j.saldo("1600") - merk.abgrenzungNurHandelsbilanz,
       ergebnisCent: kst.andereAbgrenzung,
       rechnungen: merk.abgrenzungen,
-    },
-    depot: merk.depot && {
-      positionen: merk.depot.positionen, vorabpauschalen: merk.depot.vorabpauschalen, korrekturen: merk.depot.korrekturen, ausland: merk.depot.angerechnet,
     },
     umsatzsteuer,
     ausstehendeEinlagen: ausstehendeEinlagen(h),

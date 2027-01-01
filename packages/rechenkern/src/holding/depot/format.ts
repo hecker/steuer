@@ -105,6 +105,15 @@ export type Depotbewegung = Basis & (
 );
 export const DEPOTBEWEGUNGEN = ["kauf", "verkauf", "dividende", "ausschuettung", "zinsen", "gebuehr", "quellensteuer-erstattung"] as const satisfies readonly Depotbewegung["art"][];
 
+/** Wie das Depot in der Handelsbilanz bewertet ist, für den Anhang. Nur was es gibt. */
+export function depotbewertung({ wertpapiere }: Pick<Depot, "wertpapiere">): string[] {
+  const hat = (zuordnung: Zuordnung): boolean => wertpapiere.some((w) => w.zuordnung === zuordnung && w.ende !== null);
+  return [
+    ...(hat("anlage") ? ["Wertpapiere und Kryptowerte im Anlagevermögen: durchschnittliche Anschaffungskosten, bei voraussichtlich dauernder Wertminderung der niedrigere Kurswert"] : []),
+    ...(hat("umlauf") ? ["Wertpapiere und Kryptowerte im Umlaufvermögen: durchschnittliche Anschaffungskosten oder der niedrigere Kurswert am 31.12."] : []),
+  ];
+}
+
 export interface Depot {
   wertpapiere: Wertpapier[];
   bewegungen: Depotbewegung[];

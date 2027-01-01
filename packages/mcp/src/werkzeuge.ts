@@ -31,7 +31,7 @@ const BEFEHLE: readonly Werkzeug[] = [
   { name: "zm", titel: "Zusammenfassende Meldung", beschreibung: "Umsätze mit Firmen in anderen EU-Ländern, mit eigener Frist.", felder: { datei: buchungsdatei, zeitraum } },
   { name: "ust-jahr", titel: "Umsatzsteuer-Jahreserklärung", beschreibung: "Rechnet die Jahreserklärung und vergleicht sie mit den Voranmeldungen.", felder: { datei: buchungsdatei } },
   { name: "euer", titel: "Einnahmenüberschussrechnung", beschreibung: "Rechnet die EÜR mit Zeilen, Abschreibungen und Gewinn.", felder: { datei: buchungsdatei } },
-  { name: "holding", titel: "Jahresabschluss kleine Holding", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer kleinen Holding.", felder: { datei: datei("Holdingdatei (JSON)") } },
+  { name: "holding", titel: "Jahresabschluss kleine Holding", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer kleinen Holding, auch mit Aktien, Fonds, Anleihen und Kryptowerten.", felder: { datei: datei("Holdingdatei (JSON)") } },
   { name: "gewerbesteuer", titel: "Gewerbesteuererklärung", beschreibung: "Gewerbesteuer eines Einzelunternehmens mit Freibetrag, Messbetrag, Pflicht und Frist für die Erklärung.", felder: { datei: buchungsdatei, angaben: datei("Gewerbesteuerdatei (JSON)") } },
   {
     name: "vorauszahlungen", titel: "Vorauszahlungen und Rücklage", beschreibung: "Schätzt die Steuern des Jahres mit Annahmen des Menschen, vergleicht sie mit den festgesetzten Vorauszahlungen, nennt den Betrag zum Zurücklegen je Monat und gibt Vorlagen für den Antrag auf niedrigere Vorauszahlungen.",

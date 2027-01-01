@@ -18,6 +18,9 @@ export { type Sondervorauszahlung, type SondervorauszahlungPosition, berechneSon
 export { type AbgangEintrag, type Anlagegut, type Euer, type EuerPosition, type GemischtEintrag, type GwgEintrag, berechneEuer } from "./euer/euer.ts";
 export { type Umfang, NIE_ENTHALTEN, umfang } from "./umfang.ts";
 export * from "./holding/format.ts";
+export { DEPOT_AUSSCHLUESSE, type Depot, type Depotbewegung } from "./holding/depot/format.ts";
+export { type Auslandseinkuenfte, type Depotkorrekturen, type Depotposition } from "./holding/depot/rechnen.ts";
+export { type Depotabschluss } from "./holding/abschluss.ts";
 export { leseHolding } from "./holding/lesen.ts";
 export * from "./holding/steuern.ts";
 export { type Buchungssatz } from "./holding/konten.ts";

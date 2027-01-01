@@ -10,10 +10,10 @@ export interface Eintragung {
   zeile: string | null;
 }
 
-type Zahlen = Pick<Holdingabschluss, "jahr" | "jahresergebnisCent" | "koerperschaftsteuer" | "gewerbesteuer" | "steueraufwand" | "steuerlichesEinlagekontoCent">;
+type Zahlen = Pick<Holdingabschluss, "jahr" | "jahresergebnisCent" | "koerperschaftsteuer" | "gewerbesteuer" | "steueraufwand" | "steuerlichesEinlagekontoCent"> & { depot?: Holdingabschluss["depot"] };
 
 /** Welche Zahl in welchen Vordruck gehört */
-export function ausfuellhilfe({ jahr, jahresergebnisCent, koerperschaftsteuer: k, gewerbesteuer: g, steueraufwand, steuerlichesEinlagekontoCent }: Zahlen): Eintragung[] {
+export function ausfuellhilfe({ jahr, jahresergebnisCent, koerperschaftsteuer: k, gewerbesteuer: g, steueraufwand, steuerlichesEinlagekontoCent, depot }: Zahlen): Eintragung[] {
   const belegt = (thema: string, schluessel: string): string | null => {
     const z = ladeWissen(thema, jahr).datei.zeilen[schluessel];
     return z?.status === "belegt" ? String(z.zeile) : null;
@@ -21,6 +21,23 @@ export function ausfuellhilfe({ jahr, jahresergebnisCent, koerperschaftsteuer: k
   // Belegt ist nur der Abschnitt, nicht die einzelne Zeile.
   const abschnitt8b = belegt("koerperschaftsteuer", "paragraf8b") === null ? null : "Abschnitt § 8b, Zeilen 150 bis 195";
   const eintrag = (vordruck: string, was: string, betragCent: Cent, zeile: string | null = null): Eintragung => ({ vordruck, was, betragCent, zeile });
+  const d = depot?.korrekturen;
+  const vordruckOffen = "Körperschaftsteuererklärung, Anlage offen";
+  const ausDepot = d ? [
+    eintrag("Anlage GK", "Andere Werte des Depots in der Steuerbilanz", d.andereBewertung),
+    eintrag("Anlage GK", "Steuerfreier Gewinn mit Aktien im Depot", -d.steuerfreierAktiengewinn, abschnitt8b),
+    eintrag("Anlage GK", "5 % dieses Gewinns, nicht abziehbar", d.nichtAbziehbarAktiengewinn, abschnitt8b),
+    eintrag("Anlage GK", "Nicht abziehbarer Verlust mit Aktien im Depot", d.nichtAbziehbarerAktienverlust, abschnitt8b),
+    eintrag(vordruckOffen, "Vorabpauschalen der Fonds", d.vorabpauschalen),
+    eintrag(vordruckOffen, "Beim Verkauf von Fonds verrechnete Vorabpauschalen", d.verrechneteVorabpauschalen),
+    eintrag(vordruckOffen, "Teilfreistellung der Fonds", d.teilfreistellung),
+    eintrag("Anlage GK", "Ausländische Quellensteuer im Aufwand", steueraufwand.ausland ?? 0),
+    ...depot.ausland.flatMap((a) => [
+      eintrag(vordruckOffen, `Einkünfte aus ${a.land}, nach Kosten`, a.einkuenfteCent),
+      eintrag(vordruckOffen, `Anrechenbare Quellensteuer aus ${a.land}, vor dem Höchstbetrag`, a.anrechenbarCent),
+    ]),
+    eintrag("GewSt 1 A", "Halbe Teilfreistellung der Fonds (§ 20 Abs. 5 InvStG)", g.teilfreistellungFonds ?? 0),
+  ] : [];
   const alle = [
     eintrag("Anlage GK", "Jahresüberschuss oder Jahresfehlbetrag laut Bilanz", jahresergebnisCent),
     eintrag("Anlage GK", "Steuerfreie Dividenden", -k.steuerfreieDividenden, abschnitt8b),
@@ -42,6 +59,7 @@ export function ausfuellhilfe({ jahr, jahresergebnisCent, koerperschaftsteuer: k
     eintrag("GewSt 1 A", "Hinzurechnung von Dividenden unter 15 %", g.hinzurechnungDividenden),
     eintrag("GewSt 1 A", "Hinzurechnung von Zinsen", g.hinzurechnungFinanzierung),
     eintrag("GewSt 1 A", "Abgezogener Gewerbeverlust aus Vorjahren", -g.verlustabzug),
+    ...ausDepot,
   ];
   return alle.filter((e) => e.betragCent !== 0);
 }
