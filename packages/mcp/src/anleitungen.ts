@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const WURZEL = resolve(import.meta.dirname, "../../..");
-const FORMATE = ["abgabe", "buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "verkaufsdatei", "beteiligungsdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "erbfalldatei", "gewerbesteuerdatei", "vorauszahlungsdatei", "lohndatei", "lohnsteuerdatei", "auskunftsdatei", "vorjahrdatei", "liquidationsdatei", "pruefungsdatei", "steuerordner", "offenlegungsdatei", "ausschuettungsdatei", "darlehensdatei", "verspaetungsdatei", "aktendatei", "kontoabgleich", "auszugsdatei", "abruf", "belegablage", "e-rechnung"];
+const FORMATE = ["abgabe", "buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "verkaufsdatei", "beteiligungsdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "erbfalldatei", "gewerbesteuerdatei", "vorauszahlungsdatei", "lohndatei", "lohnsteuerdatei", "auskunftsdatei", "vorjahrdatei", "liquidationsdatei", "pruefungsdatei", "steuerordner", "wegzugsdatei", "offenlegungsdatei", "ausschuettungsdatei", "darlehensdatei", "verspaetungsdatei", "aktendatei", "kontoabgleich", "auszugsdatei", "abruf", "belegablage", "e-rechnung"];
 
 export interface Skill { name: string; titel: string; beschreibung: string }
 

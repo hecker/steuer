@@ -61,6 +61,7 @@ import { leseVermietungen } from "../vermietung/objekte-lesen.ts";
 import { berechneAnlagenV } from "../vermietung/objekte.ts";
 import { VORAUS_FORMAT } from "../vorauszahlungen/format.ts";
 import { VORJAHR_FORMAT } from "../vorjahr/format.ts";
+import { WEGZUG_FORMAT } from "../wegzug/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT, type Abgabeeingabe, type Abgabepruefung, type Abgabepunkt, type Geschaetzt, type Punktart } from "./format.ts";
 import { LIQUIDATION_FORMAT } from "../liquidation/format.ts";
 import { VERSPAETUNG_FORMAT } from "../verspaetung/format.ts";
@@ -96,6 +97,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [ERBFALL_FORMAT]: "Die Erbfalldatei ergibt nur eine Liste mit Fristen. Dafür gibt es nichts abzugeben.",
   [LOHN_FORMAT]: "Die Lohndatei bereitet eine Anstellung nur vor. Dafür gibt es nichts abzugeben.",
   [DARLEHENSFORMAT]: "Die Darlehensdatei rechnet nur Plan und Zinsen. Dafür gibt es nichts abzugeben.",
+  [WEGZUG_FORMAT]: "Zum Umzug ins Ausland rechnet das Programm nur Zahlen und Fristen. Die Steuererklärung dafür kann es nicht vor der Abgabe prüfen.",
   [VERKAUF_FORMAT]: "Zum Firmenverkauf rechnet das Programm nur Zahlen. Dafür gibt es nichts abzugeben.",
   [WECHSEL_FORMAT]: "Zum Beteiligungswechsel rechnet das Programm nur Folgen für Anteile und Verluste. Dafür gibt es nichts abzugeben.",
   [LOHNSTEUER_FORMAT]: "Eine Lohnsteuer-Anmeldung kann das Programm noch nicht vor der Abgabe prüfen. Die Werte zeigt „pnpm steuern lohnsteuer“.",

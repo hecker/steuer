@@ -12,6 +12,7 @@ import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NIC
 import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
 import { WECHSEL_AUSSCHLUESSE, WECHSEL_NICHT_UNTERSTUETZT } from "./beteiligungswechsel/format.ts";
 import { BELEGE_NICHT_UNTERSTUETZT } from "./belege/verknuepfung.ts";
+import { WEGZUG_AUSSCHLUESSE, WEGZUG_NICHT_UNTERSTUETZT } from "./wegzug/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
@@ -344,6 +345,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("pruefung"),
     nichtUnterstuetzt: PRUEFUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [PRUEFUNG_AUSSCHLUESSE, AUSSENPRUEFUNG_AUSSCHLUESSE, BERICHTIGUNG_AUSSCHLUESSE, VERFAHREN_AUSSCHLUESSE].flatMap((a) => Object.values(a)),
+  },
+  {
+    titel: "Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung",
+    fuerWen: "Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding",
+    jahre: unterstuetzteJahre("wegzug"),
+    nichtUnterstuetzt: WEGZUG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(WEGZUG_AUSSCHLUESSE),
   },
 ];
 

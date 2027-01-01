@@ -1,0 +1,58 @@
+{
+  "format": "steuern-wegzug/1",
+  "name": "Mira Sandvoss (erfunden)",
+  "umzug": { "letzterTag": "2026-06-30", "land": "Portugal" },
+  "wohnzeiten": [
+    { "von": "1990-04-12", "bis": "2016-08-31" },
+    { "von": "2018-09-01", "bis": "2026-06-30" }
+  ],
+  "rueckkehrregelGenutzt": false,
+  "einkommen": {
+    "zuVersteuern": "60000.00",
+    "auslandNachUmzug": "20000.00",
+    "splitting": false,
+    "sonderfaelle": false
+  },
+  "anteile": [
+    {
+      "gesellschaft": "Sandvoss Beteiligungen GmbH",
+      "sitz": "inland",
+      "leitung": "allein",
+      "anteil": "100",
+      "hoechsterAnteil": "100",
+      "ausEinbringung": false,
+      "anschaffungskosten": "25000.00",
+      "wert": "525000.00",
+      "wertGrundlage": "Gutachten vom 12.05.2026",
+      "vorbesitzer": []
+    },
+    {
+      "gesellschaft": "Lichtwerk Software GmbH",
+      "sitz": "inland",
+      "leitung": "nicht",
+      "anteil": "5",
+      "hoechsterAnteil": "6.25",
+      "ausEinbringung": false,
+      "anschaffungskosten": "1250.00",
+      "wert": "4250.00",
+      "wertGrundlage": "Preis beim Verkauf an einen fremden Investor im März 2026",
+      "vorbesitzer": []
+    }
+  ],
+  "rueckkehr": null,
+  "bescheid": "2027-11-30",
+  "ausschluss": {
+    "wohnungBleibt": false,
+    "schonImAusland": false,
+    "oeffentlicherDienst": false,
+    "schenkung": false,
+    "betriebsvermoegen": false,
+    "andereRechte": false,
+    "ueberAndere": false,
+    "fonds": false,
+    "zuzugSteuer": false,
+    "gemischteKaeufe": false,
+    "betriebEingebracht": false,
+    "firmaZiehtMit": false
+  }
+}

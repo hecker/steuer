@@ -248,7 +248,7 @@ function befund(s: Schritt, t: Anteilstausch, bestand: Bestand, wissen: Wissen):
       if (s.wohin === "inland") return { titel, urteil: "unschaedlich", grund: "Ein Umzug in Deutschland ändert an der Sperrfrist nichts.", folgen: ["Der Nachweis geht an das Finanzamt, das jetzt für den Gründer zuständig ist."], quellen: [ERLASS("Rn. 22.29")] };
       return {
         titel, urteil: "vorher-klaeren", hoechstens: s.wohin === "eu-ewr" ? null : gewinn(), grund: "Beim Wegzug kann Deutschland den Wertzuwachs der Holding-Anteile besteuern, als wären sie verkauft.",
-        folgen: ["Leitet der Gründer die Holding aus einem Land außerhalb von EU und EWR, kann der Ort der Leitung mit umziehen. Das ist schädlich.", "Der Nachweis geht weiter an das Finanzamt, das § 6 Abs. 5 AStG nennt."],
+        folgen: ["Was das kosten kann, rechnet der Befehl „wegzug“ mit deinem eigenen Wert, siehe docs/wegzugsdatei.md.", "Leitet der Gründer die Holding aus einem Land außerhalb von EU und EWR, kann der Ort der Leitung mit umziehen. Das ist schädlich.", "Der Nachweis geht weiter an das Finanzamt, das § 6 Abs. 5 AStG nennt."],
         quellen: [["astg6", "Abs. 1"], ["umwstg22", "Abs. 2 Satz 5"], ERLASS("Rn. 22.17, 22.27 und 22.29")],
       };
     }
