@@ -9,7 +9,7 @@ import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/gel
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { inKurzerZeit, jahrDerUmsatzsteuer, jahrDerZahlung } from "./abfluss.ts";
 import type { Anteil } from "../umsatzsteuer/voranmeldung.ts";
-import { type AfaJahr, digitaleAfa, lineareAfa } from "./afa.ts";
+import { type AfaJahr, digitaleAfa, erinnerungswertHinweis, erinnerungswertJahr, lineareAfa, mitErinnerungswert } from "./afa.ts";
 
 export interface EuerPosition {
   schluessel: string;
@@ -230,6 +230,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     }
   };
 
+  const erinnerungswerte: string[] = [];
   for (const b of buchungen) {
     switch (b.art) {
       case "einnahme": {
@@ -287,16 +288,19 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
         }
         const abgang = b.abgang?.datum ?? null;
         const linear = (bis: Tag | null): AfaJahr => lineareAfa(wert, b.leistungsdatum, b.nutzungsdauerJahre ?? 0, jahr, b.buchwertVorjahr, b.id, bis);
-        const afa = b.abschreibung === "digital-1-jahr" ? digitaleAfa(wert, b.leistungsdatum, jahr) : linear(abgang);
+        const erinnerung = mitErinnerungswert(b, wissen.wert("erinnerungswert"));
+        if (b.abschreibung === "digital-1-jahr" && (b.buchwertVorjahr ?? 0) > 0 && !erinnerung) throw new SteuernFehler(`Buchung „${b.id}“: Mit „digital-1-jahr“ war der ganze Preis im Jahr des Kaufs abgezogen. Mehr als ${alsText(wissen.wert("erinnerungswert"))} kann bei „buchwertVorjahr“ nicht stehen. Wurde über mehrere Jahre abgeschrieben, nimm „linear“.`);
+        const afa = erinnerung ? erinnerungswertJahr(wert, b.buchwertVorjahr ?? 0, jahr, b.id, abgang) : b.abschreibung === "digital-1-jahr" ? digitaleAfa(wert, b.leistungsdatum, jahr) : linear(abgang);
         teile(b, afa.afaCent);
         ausAbgang(b, afa.afaCent, imBetrieb(b) ? afa.abgangCent : 0);
-        if (abgang !== null && jahrVon(abgang) === jahr && b.abschreibung === "linear") {
+        if (abgang !== null && jahrVon(abgang) === jahr && b.abschreibung === "linear" && !erinnerung) {
           const imErstenMonat = abgang.slice(0, 7) === b.leistungsdatum.slice(0, 7) || abgang.slice(5, 7) === "01";
           offeneFragen(b, abgang, afa, imErstenMonat ? 0 : linear(monatsende(abgang, -1)).afaCent);
         }
         if (b.gemischteNutzung?.einkommensteuer === "privat") break;
         anlageverzeichnis.push({ id: b.id, text: b.text, gruppe: b.gruppe, anschaffung: b.leistungsdatum, anschaffungskostenCent: wert, ...afa });
         if (jahrVon(b.leistungsdatum) < jahr) buche(`${b.gruppe}Anschaffungskosten`, wert, b.id);
+        if (erinnerung && afa.buchwertEndeCent > 0) erinnerungswerte.push(`„${b.id}“`);
         buche(`${b.gruppe}BuchwertAnfang`, afa.buchwertAnfangCent, b.id);
         buche(`${b.gruppe}Zugaenge`, afa.zugangCent, b.id);
         buche(`${b.gruppe}Afa`, afa.afaCent, b.id);
@@ -334,6 +338,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     }
   }
 
+  if (erinnerungswerte.length > 0) hinweise.push(erinnerungswertHinweis(erinnerungswerte));
   const homeoffice = konten.get("homeoffice");
   if (homeoffice && homeoffice.betrag > wissen.wert("homeofficeMax")) {
     homeoffice.betrag = wissen.wert("homeofficeMax");

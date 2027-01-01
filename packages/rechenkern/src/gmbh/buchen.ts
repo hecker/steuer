@@ -1,7 +1,7 @@
 import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einnahme } from "../buchungen/format.ts";
 import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
 import { kosten } from "../buchungen/zusammenhang.ts";
-import { lineareAfa } from "../euer/afa.ts";
+import { erinnerungswertHinweis, erinnerungswertJahr, lineareAfa, mitErinnerungswert } from "../euer/afa.ts";
 import { type Tag, jahrVon, monatVon, monatsende, tag, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
@@ -40,6 +40,7 @@ function spaeter(betrag: Cent, von: Tag, bis: Tag, jahr: number): Cent {
 export class GmbhBuchhalter {
   readonly journal: Journal;
   readonly hinweise: string[] = [];
+  private readonly erinnerungswerte: string[] = [];
   readonly abgegrenzt: AbgrenzungVorjahr[] = [];
   readonly vorauszahlungen: Record<GmbhSteuer, Cent> = { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 };
   readonly steuernVorjahre: Record<GmbhSteuer, Cent> = { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 };
@@ -75,6 +76,7 @@ export class GmbhBuchhalter {
         if (jahrVon(b.zahlungsdatum) === this.jahr) this.journal.buche(b.zahlungsdatum, "2410", "1500", b.richtung === "gezahlt" ? b.betrag : -b.betrag, b.text);
       } else throw new SteuernFehler(`Buchung „${b.id}“: „${b.art}“ gibt es bei UG und GmbH nicht. Geld zwischen Gesellschaft und Gesellschafter ist Gehalt, Erstattung, Darlehen, Einlage oder Ausschüttung.`);
     }
+    if (this.erinnerungswerte.length > 0) this.hinweise.push(erinnerungswertHinweis(this.erinnerungswerte));
     this.vorjahrAbgrenzungen();
     this.darlehen();
     this.rueckstellungen();
@@ -232,17 +234,22 @@ export class GmbhBuchhalter {
     const konto = b.gruppe === "immateriell" ? "1010" : "1020";
     const kauf = this.lage(b.leistungsdatum);
     this.eingang(b, b.abschreibung === "gwg" ? "6110" : konto, b.gruppe === "immateriell" ? "1015" : "1030", b.leistungsdatum);
-    const grenze = ladeAbzugsgrenzen(this.jahr).wert("gwgGrenzeNetto");
+    const grenzen = ladeAbzugsgrenzen(this.jahr);
+    const grenze = grenzen.wert("gwgGrenzeNetto");
     if (b.abschreibung === "gwg" && kauf === "jahr" && b.netto > grenze) throw new SteuernFehler(`Buchung „${b.id}“: ${alsText(b.netto)} netto liegt über der GWG-Grenze von ${alsText(grenze)}. Bitte über die Nutzungsdauer abschreiben.`);
 
     const abgang = b.abgang ? this.lage(b.abgang.datum) : "spaeter";
     let rest = 0;
-    if (b.abschreibung === "linear" && kauf !== "spaeter" && abgang !== "vorher") {
-      const afa = lineareAfa(kosten(this.b.firma, b, this.jahr), b.leistungsdatum, b.nutzungsdauerJahre ?? 0, this.jahr, b.buchwertVorjahr, b.id, abgang === "jahr" && b.abgang ? b.abgang.datum : null);
+    const erinnerung = mitErinnerungswert(b, grenzen.wert("erinnerungswert"));
+    if (b.abschreibung === "digital-1-jahr" && (b.buchwertVorjahr ?? 0) > 0 && !erinnerung) throw new SteuernFehler(`Buchung „${b.id}“: Bei „digital-1-jahr“ darf „buchwertVorjahr“ höchstens ${alsText(grenzen.wert("erinnerungswert"))} sein. Wurde über mehrere Jahre abgeschrieben, nimm „linear“.`);
+    if ((b.abschreibung === "linear" || erinnerung) && kauf !== "spaeter" && abgang !== "vorher") {
+      const weg = abgang === "jahr" && b.abgang ? b.abgang.datum : null;
+      const wert = kosten(this.b.firma, b, this.jahr);
+      const afa = erinnerung ? erinnerungswertJahr(wert, b.buchwertVorjahr ?? 0, this.jahr, b.id, weg) : lineareAfa(wert, b.leistungsdatum, b.nutzungsdauerJahre ?? 0, this.jahr, b.buchwertVorjahr, b.id, weg);
+      if (erinnerung && afa.buchwertEndeCent > 0) this.erinnerungswerte.push(`„${b.id}“`);
       this.merkeAnfang(konto, afa.buchwertAnfangCent);
-      const preis = kosten(this.b.firma, b, this.jahr);
-      if (kauf === "vorher") this.anlagen.anfangCent += preis;
-      if (abgang === "jahr") this.anlagen.abgangCent += preis;
+      if (kauf === "vorher") this.anlagen.anfangCent += wert;
+      if (abgang === "jahr") this.anlagen.abgangCent += wert;
       j.buche(this.ende, b.gruppe === "immateriell" ? "6105" : "6100", konto, afa.afaCent, `Abschreibung: ${b.text}`);
       rest = afa.abgangCent;
     }
