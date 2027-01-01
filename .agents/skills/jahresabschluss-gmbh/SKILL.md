@@ -60,7 +60,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen.
 
 Lies zuerst `docs/abschlussdatei.md` und `docs/buchungsdatei.md`. Nimm die Beispiele nur als Muster für den Aufbau. Hat dieses Programm das Vorjahr gerechnet, übernimm `folgejahr` aus der JSON-Ausgabe unverändert. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
-Vergleiche vorher Buchungen und Kontoauszug mit `pnpm steuern konto`, siehe `docs/kontoabgleich.md`.
+Vergleiche vorher Buchungen und Kontoauszug mit `pnpm steuern konto`, siehe `docs/kontoabgleich.md`. Gibt es nur ein PDF, übertrag es nach `docs/auszugsdatei.md`. Für Qonto und Stripe steht der Weg in `docs/abruf.md`.
 
 ## 5. Rechnen
 

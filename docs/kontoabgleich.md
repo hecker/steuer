@@ -1,6 +1,6 @@
 # Kontoauszug mit den Buchungen abgleichen
 
-`konto` vergleicht deinen Kontoauszug mit der [Buchungsdatei](buchungsdatei.md) und zeigt, was fehlt, doppelt ist oder abweicht. Es verändert keine Datei und sendet nichts.
+`konto` vergleicht deinen Kontoauszug mit der [Buchungsdatei](buchungsdatei.md) und zeigt, was fehlt, doppelt ist oder abweicht. Es verändert keine Datei und öffnet keine Verbindung ins Netz.
 
 ```sh
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml
@@ -12,7 +12,9 @@ Mehrere Auszüge gehen zusammen: `--auszug` für jede Datei wiederholen. Mit `--
 
 - **CAMT.053** ist am besten. So heißt der elektronische Kontoauszug der deutschen Banken. Er enthält Anfangs- und Endstand. Das Programm liest die Versionen 02 und 08. Kommt eine ZIP-Datei, entpacke sie zuerst.
 - **CSV** geht auch, du musst die Spalten einmal beschreiben (siehe unten).
-- MT940, PDF und Excel gehen nicht.
+- **Nur ein PDF,** z. B. von der Kreditkarte? Lass es in eine [Auszugsdatei](auszugsdatei.md) übertragen. Das Programm prüft, ob sie aufgeht.
+- **Qonto oder Stripe?** `pnpm abruf` holt Umsätze und Belege auf deinen Befehl, siehe [Abruf](abruf.md).
+- MT940 und Excel gehen nicht.
 
 Leg die Dateien in deinen Ordner außerhalb dieses Projekts und ändere sie nicht. Unterlagen, die für die Steuer wichtig sind, musst du aufbewahren ([§ 147 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html)).
 

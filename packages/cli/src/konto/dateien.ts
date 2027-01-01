@@ -1,11 +1,11 @@
 /** Liest die Auszüge von der Festplatte und reicht sie an den Rechenkern weiter. Verändert keine Datei. */
 import { readFileSync, statSync } from "node:fs";
 import { basename } from "node:path";
-import { KEINE_ANGABEN, type Kontoabgleich, type Kontoangaben, type Kontoauszug, SteuernFehler, gleicheKontoAb, leseBuchhaltung, leseKontoangaben } from "@steuern/rechenkern";
+import { KEINE_ANGABEN, type Kontoabgleich, type Kontoangaben, type Kontoauszug, SteuernFehler, gleicheKontoAb, leseAuszugsdatei, leseBuchhaltung, leseKontoangaben } from "@steuern/rechenkern";
 import { Lesefehler, ausFreigabe, eingabepfad } from "@steuern/umgebung";
 import { leseCamt } from "./camt.ts";
 import { leseCsv } from "./csv.ts";
-import { saeubere } from "./text.ts";
+import { HOECHSTENS_ZWECK, saeubere, zuLang } from "./text.ts";
 
 /** Die Deutsche Kreditwirtschaft empfiehlt höchstens 20 MB je CAMT-Datei (Anlage 3, Version 26.11, Kapitel 7). */
 export const HOECHSTENS_BYTES = 20 * 1024 * 1024;
@@ -45,14 +45,23 @@ function utf8(inhalt: Uint8Array, quelle: string): string {
   }
 }
 
+/** Auch ein übertragener Auszug enthält Texte von Fremden. */
+function ausJson(text: string, quelle: string): Kontoauszug {
+  const a = leseAuszugsdatei(text.replace(/^\uFEFF/, ""), quelle);
+  const umsaetze = a.umsaetze.map((u) => ({ ...u, name: saeubere(u.name, 300), zweck: saeubere(u.zweck), gegenkonto: u.gegenkonto === null ? null : saeubere(u.gegenkonto, 40) }));
+  const gekuerzt = a.umsaetze.filter((u) => u.zweck.length > HOECHSTENS_ZWECK).length;
+  return { ...a, konto: saeubere(a.konto, 80), umsaetze, hinweise: [...a.hinweise, ...zuLang(quelle, gekuerzt)] };
+}
+
 function auszuege(datei: string, angaben: Kontoangaben): Kontoauszug[] {
   const quelle = saeubere(basename(datei), 80);
   const inhalt = bytes(datei);
   const anfang = new TextDecoder("latin1").decode(inhalt.subarray(0, 200)).replace(/^ï»¿/, "").trimStart();
   if (anfang.startsWith("PK\u0003\u0004")) throw new SteuernFehler(`${quelle}: Das ist eine ZIP-Datei. Bitte zuerst entpacken und die Dateien darin angeben.`);
-  if (anfang.startsWith("%PDF")) throw new SteuernFehler(`${quelle}: PDF wird nicht gelesen. Bitte bei der Bank als CAMT.053 oder CSV herunterladen.`);
+  if (anfang.startsWith("%PDF")) throw new SteuernFehler(`${quelle}: PDF wird nicht gelesen. Bitte bei der Bank als CAMT.053 oder CSV herunterladen. Gibt es nur ein PDF, lass es in eine Datei übertragen, die das Programm prüft. Anleitung: docs/auszugsdatei.md`);
   if (/^(\{1:|:20:)/.test(anfang)) throw new SteuernFehler(`${quelle}: Das sieht nach MT940 aus und wird nicht unterstützt. Bitte bei der Bank als CAMT.053 oder CSV herunterladen.`);
   if (anfang.startsWith("<")) return leseCamt(utf8(inhalt, quelle), quelle);
+  if (anfang.startsWith("{")) return [ausJson(utf8(inhalt, quelle), quelle)];
   if (angaben.csv === null) {
     throw new SteuernFehler(`${quelle}: Das ist kein CAMT.053. Ist es eine CSV-Datei, beschreibe ihre Spalten unter „csv“ und gib die Datei mit --angaben an. Das Programm rät sie nicht. Anleitung: docs/kontoabgleich.md`);
   }

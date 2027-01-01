@@ -54,6 +54,8 @@ Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
 6. **Keine Steuerregel ohne amtliche Quelle.** Unbelegtes als offen kennzeichnen.
 7. **Ein Abbruch ist ein Ergebnis.** Umgeh ihn nicht durch eine andere Einordnung.
 
+**Ins Netz** geht nur `pnpm abruf qonto` und `pnpm abruf stripe`. Starte das nur, wenn der Mensch es gerade ausdrücklich will, und lies vorher `docs/abruf.md`. Den Schlüssel gibt er selbst im Terminal ein. Frag nie danach und lies ihn nie aus dem Schlüsselbund.
+
 Schreib mit Nutzern einfach, kurz und auf Deutsch. Es ist ein Werkzeug zum Selbermachen, keine Steuerberatung.
 
 ## Fehler melden
@@ -87,6 +89,7 @@ pnpm steuern offenlegung beispiel/offenlegung-gmbh-2026.json --anlage beispiel/g
 pnpm steuern bescheid beispiel/bescheid-2025.json                 # auch --json
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml                # auch PDF mit Rechnungsdaten, --json
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml  # auch --json, --angaben
+pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml --auszug packages/cli/beispiel/konto/kreditkarte-2026-03.json  # aus PDF übertragen, siehe docs/auszugsdatei.md
 pnpm steuern anteilstausch beispiel/anteilstausch-2026.json       # auch --json, --schreiben
 pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json             # mehrere Objekte, auch --json
@@ -101,6 +104,7 @@ pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json,
 pnpm steuern liquidation beispiel/liquidation-2027.json           # auch --json
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
+pnpm abruf qonto --von 2026-01 --bis 2026-03 --ziel <ordner>      # geht ins Netz, auch stripe, siehe docs/abruf.md
 pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md
 pnpm check                                                        # alle Prüfungen
 ```
@@ -115,6 +119,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `packages/rechenkern/wissen` | Steuersätze, Grenzen und Formularzeilen je Jahr, mit Quelle |
 | `packages/cli` | die Befehle oben |
 | `packages/umgebung` | Version und Commit des Programms, Pfade aus der Befehlszeile, Lesen nur im gewählten Ordner |
+| `packages/abruf` | holt Umsätze und Belege aus Qonto und Stripe, als einziger Teil mit Verbindung ins Netz |
 | `packages/app` | lokale App zum Ansehen, rechnet nicht selbst und ändert keine Datei |
 | `packages/mcp` | MCP-Server, liest nur und rechnet nur über `packages/cli` |
 | `.agents/skills` | Anleitungen für Agenten, hier werden sie gepflegt |
@@ -126,6 +131,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 
 ## Am Code arbeiten
 
+- Verbindungen ins Netz gibt es nur in `packages/abruf`. Nur der Einstieg `abruf` lädt dieses Paket.
 - Beträge sind ganze Cent. Der Rechenkern bleibt frei von Netz, Dateisystem und KI.
 - Zahlen und Formularzeilen gehören in das Wissen, nicht in den Code.
 - Nicht unterstützte Fälle brechen mit einer klaren Meldung ab.

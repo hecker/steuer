@@ -25,7 +25,7 @@ const INHALT = [
 
 const LIESMICH = `# steuern
 
-Deutsche Steuermeldungen selbst vorbereiten: Umsatzsteuer, EÜR, Einkommensteuer mit Lohn, Vermietung und Kapitalerträgen, Jahresabschluss kleiner GmbHs und UGs, Schenkung- und Erbschaftsteuer, Steuerbescheid und E-Rechnungen prüfen. Läuft nur auf deinem Rechner und sendet nichts. Keine Steuerberatung.
+Deutsche Steuermeldungen selbst vorbereiten: Umsatzsteuer, EÜR, Einkommensteuer mit Lohn, Vermietung und Kapitalerträgen, Jahresabschluss kleiner GmbHs und UGs, Schenkung- und Erbschaftsteuer, Steuerbescheid und E-Rechnungen prüfen. Rechnet nur auf deinem Rechner und sendet nichts an das Finanzamt. Keine Steuerberatung.
 
 \`\`\`sh
 steuern --hilfe             # alle Befehle
@@ -37,13 +37,13 @@ steuern app --beispiel      # erfundene Firma im Browser
 
 - Das Format der Buchungsdatei steht in \`docs/buchungsdatei.md\`, erfundene Beispiele liegen in \`beispiel/\`.
 - Anleitungen für KI-Agenten liegen in \`.agents/skills/\`.
-- Unter jeder Ausgabe stehen Version und Commit. Das Programm ruft nichts aus dem Netz ab. Ob deine Version fehlerhaft ist, zeigen das [Änderungsprotokoll](https://github.com/hecker/steuern/blob/main/CHANGELOG.md) und eine Warnung von npm beim Installieren.
+- Unter jeder Ausgabe stehen Version und Commit. Ins Netz geht nur \`steuern abruf qonto\` und \`steuern abruf stripe\`, siehe [docs/abruf.md](docs/abruf.md). Nach neuen Versionen sucht das Programm nicht. Ob deine Version fehlerhaft ist, zeigen das [Änderungsprotokoll](https://github.com/hecker/steuern/blob/main/CHANGELOG.md) und eine Warnung von npm beim Installieren.
 - Nutzung nach [LICENSE.md](LICENSE.md).
 `;
 
 /** Im Paket heißt der Befehl „steuern“. */
 export const ohnePnpm = (text: string): string =>
-  text.replace(/pnpm (?:-s )?steuern\b/g, "steuern").replace(/pnpm (app|mcp)\b/g, "steuern $1");
+  text.replace(/pnpm (?:-s )?steuern\b/g, "steuern").replace(/pnpm (abruf|app|mcp)\b/g, "steuern $1");
 
 /** Typen entfernen und Verweise auf die fertigen Dateien richten. Zeilen und Spalten bleiben gleich. */
 export function alsJavaScript(text: string, datei: string): string {

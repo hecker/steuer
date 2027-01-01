@@ -15,7 +15,8 @@ import { type Zahlung, eindeutigeNummern, gleicheNummer, gleicheReihe, nummernsu
 
 export const KONTO_NICHT_UNTERSTUETZT: readonly string[] = [
   "Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei",
-  "Andere Formate als CAMT.053 (Version 02 und 08) und CSV, z. B. MT940, PDF, Excel und ZIP. ZIP vorher entpacken",
+  "Andere Formate als CAMT.053 (Version 02 und 08), CSV und die Auszugsdatei, z. B. MT940 und Excel. ZIP vorher entpacken",
+  "PDF direkt einlesen. Der Auszug muss vorher in eine Auszugsdatei übertragen werden, und das PDF muss Anfangs- und Endstand nennen. Falsche Tage und Namen und zwei Fehler, die sich aufheben, erkennt die Prüfung nicht",
   "Konten und Umsätze in anderer Währung als Euro",
   "Vorgemerkte Umsätze, sie zählen nicht",
   "Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz",
