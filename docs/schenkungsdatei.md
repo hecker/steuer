@@ -48,7 +48,6 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 | `erbfallkosten` | `nachgewiesen`: Beerdigung, Grab und Abwicklung laut Belegen. `pauschale`: dein Anteil an den 15.000 €, die es ohne Belege einmal je Erbfall gibt. Das Programm nimmt den höheren Betrag |
 | `geburtstag` | nur bei `kind`: Geburtstag des Kindes, für den Freibetrag bis 27 Jahre |
 | `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Das bricht ab, weil ihr Wert einen Freibetrag kürzt. Nur bei einem Kind ab 27 rechnet das Programm weiter, denn dort gibt es diesen Freibetrag nicht |
-
 | `zugewinn` | nur bei `ehepartner`, siehe unten. Sonst weglassen |
 
 ## Was steuerfrei bleibt
@@ -99,9 +98,9 @@ Ehepaare ohne Ehevertrag leben in Zugewinngemeinschaft. Stirbt einer, bleibt bei
 | --- | --- |
 | `zugewinngemeinschaft` | `false` bei Gütertrennung, Gütergemeinschaft oder ausländischem Güterstand. Das bricht ab |
 | `erbeOderVermaechtnis` | `false`, wenn der Überlebende nichts erbt und kein Vermächtnis bekommt oder ausgeschlagen hat. Das bricht ab |
-| `geschenkeUntereinander` | `true` bei Geschenken zwischen euch über das Übliche hinaus. Das bricht ab |
+| `geschenkeUntereinander` | `true` bei Geschenken zwischen euch über das Übliche hinaus. Das bricht ab, ebenso ein Geschenk unter `fruehere` ab dem Tag `beginn` |
 | `vermoegenVermindert` | `true`, wenn einer in den letzten zehn Jahren ohne Zustimmung des anderen viel verschenkt oder verschwendet hat oder ihm schaden wollte. Das bricht ab |
-| `beginn` | Tag der Hochzeit. Bei späterem Wechsel in die Zugewinngemeinschaft der Tag des Vertrags. Ehen von vor dem 01.07.1958: dieser Tag. Ehen aus der DDR meist der 03.10.1990. Lebenspartnerschaften von vor 2005: 01.01.2005, mit dem Vermögen bei ihrem Beginn |
+| `beginn` | Tag der Hochzeit. Wurde eine Lebenspartnerschaft in eine Ehe umgewandelt: der Tag, an dem die Lebenspartnerschaft begann. Bei späterem Wechsel in die Zugewinngemeinschaft der Tag des Vertrags. Ehen von vor dem 01.07.1958: dieser Tag. Ehen aus der DDR meist der 03.10.1990. Nicht umgewandelte Lebenspartnerschaften von vor 2005: 01.01.2005, mit dem Vermögen bei ihrem Beginn |
 | `verstorbener`, `ueberlebender` | `anfang`: Vermögen am Tag `beginn`. `dazu`: Liste mit `am` und `betrag`, was die Person danach geerbt oder von anderen geschenkt bekam, sonst `[]`. `ende`: Vermögen am Todestag zu Marktpreisen |
 | `vertraege` | was der Überlebende am Nachlass vorbei bekommt und versteuern muss, z. B. aus einer Lebensversicherung des Verstorbenen. Nicht in `ende` und `steuerwert` mitzählen, aber auch unter `positionen` eintragen. Sonst `"0,00"` |
 | `steuerwert` | `ende` des Verstorbenen noch einmal, aber mit den Werten des Finanzamts, z. B. laut Bescheid für ein Haus. Vor Befreiungen, der ganze Nachlass, auch was andere erben |
@@ -109,7 +108,7 @@ Ehepaare ohne Ehevertrag leben in Zugewinngemeinschaft. Stirbt einer, bleibt bei
 
 Das Vermögen am Anfang rechnet das Programm in Preise des Todesjahres um. Ist es unbekannt, trag nicht einfach null ein: Das Finanzamt darf nicht vermuten, dass am Anfang nichts da war (§ 5 Abs. 1 Satz 3 ErbStG), und der Abzug wäre zu hoch.
 
-Ist beim Überlebenden etwas steuerfrei, z. B. das Familienheim oder Hausrat, kürzt das den Ausgleich (§ 5 Abs. 1 Satz 6 ErbStG). Auch das rechnet das Programm.
+Ist beim Überlebenden etwas steuerfrei, z. B. das Familienheim, kürzt das den Ausgleich (§ 5 Abs. 1 Satz 6 ErbStG). Auch das rechnet das Programm. Ob auch steuerfreier Hausrat und andere Gegenstände kürzen, ist rechtlich offen. Das Programm kürzt vorsichtshalber. Die Steuer ist dann eine Obergrenze, und das Ergebnis sagt es.
 
 ## `immobilien`
 

@@ -89,14 +89,15 @@ export function rechneZugewinn(z: Zugewinn, am: Tag, befreit: Cent): { freiCent:
   schritte.push({ text: "Gedachter Ausgleich: die Hälfte des Unterschieds", betragCent: forderung });
   if (forderung === 0) return { freiCent: 0, schritte };
   if (steuerwert <= 0) throw new SteuernFehler("Nicht unterstützt: Der „steuerwert“ des Nachlasses ist null oder negativ, obwohl es einen Zugewinn gibt.");
-  if (befreit > steuerwert) throw new SteuernFehler(`Nicht unterstützt: Steuerfrei sind ${alsText(befreit)}, mehr als der „steuerwert“ des ganzen Nachlasses (${alsText(steuerwert)}). Bitte prüfen.`);
   if (steuerwert < ende) {
     forderung = anteil(forderung, steuerwert, ende);
     schritte.push({ text: `Gekürzt, weil der steuerliche Wert niedriger ist: mal ${alsText(steuerwert)} geteilt durch ${alsText(ende)}`, betragCent: forderung });
   }
   if (befreit > 0) {
-    forderung = anteil(forderung, steuerwert - befreit, steuerwert);
-    schritte.push({ text: `Gekürzt wegen Steuerfreiem: mal ${alsText(steuerwert - befreit)} geteilt durch ${alsText(steuerwert)}`, betragCent: forderung });
+    // Mit hohen übrigen Schulden kann mehr steuerfrei sein, als der Nachlass wert ist.
+    const pflichtig = Math.max(0, steuerwert - befreit);
+    forderung = anteil(forderung, pflichtig, steuerwert);
+    schritte.push({ text: `Gekürzt wegen Steuerfreiem: mal ${alsText(pflichtig)} geteilt durch ${alsText(steuerwert)}`, betragCent: forderung });
   }
   const freiCent = aufVolleEuro(forderung);
   schritte.push({ text: "Zählt nicht als Erbe, auf volle Euro", betragCent: freiCent });

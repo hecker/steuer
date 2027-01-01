@@ -117,10 +117,11 @@ function brief(d: Schenkungsdatei, immobilien: readonly Immobilienergebnis[]): s
   ].join("\n");
 }
 
-function zugewinnhinweise(d: Schenkungsdatei, nichtAbgezogen: Cent): string[] {
+function zugewinnhinweise(d: Schenkungsdatei, nichtAbgezogen: Cent, freiCent: Cent, ohneGegenstaendeCent: Cent): string[] {
   return [
     "Der Zugewinnausgleich hier gilt nur für die Steuer. Geld bekommst du dadurch nicht. Das Finanzamt will das Vermögen von euch beiden am Anfang und am Ende sehen, mit Belegen.",
     ...(d.zugewinn?.indexTodesjahr ? ["Den Preisindex für das Todesjahr hast du selbst eingetragen. Vergleich ihn mit dem Wert, den das Bundesfinanzministerium später veröffentlicht."] : []),
+    ...(ohneGegenstaendeCent > freiCent ? [`Steuerfreier Hausrat und steuerfreie Gegenstände kürzen hier den Zugewinnausgleich, von ${alsText(ohneGegenstaendeCent)} auf ${alsText(freiCent)}. Ob das so sein muss, ist rechtlich offen (§ 5 Abs. 1 Satz 6 ErbStG). Die Steuer ist deshalb eine Obergrenze.`] : []),
     ...(nichtAbgezogen > 0 ? ["Ein Teil der übrigen Schulden zählt nicht, weil er auf Steuerfreies entfällt. Ob das den Zugewinnausgleich wieder erhöht, ist für uns nicht amtlich belegt. Das Programm erhöht ihn nicht. Die Steuer ist deshalb eine Obergrenze."] : []),
   ];
 }
@@ -159,7 +160,7 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
     const { freiCent, schritte } = rechneZugewinn(d.zugewinn, d.am, befreit);
     rechnung.push({ titel: "Zugewinnausgleich (§ 5 Abs. 1 ErbStG)", schritte });
     erwerb.push({ text: "Zugewinnausgleich, höchstens der Erwerb", betragCent: -Math.min(freiCent, bisher()) });
-    hinweise.push(...zugewinnhinweise(d, nichtAbgezogen));
+    hinweise.push(...zugewinnhinweise(d, nichtAbgezogen, freiCent, rechneZugewinn(d.zugewinn, d.am, befreit - (gegenstaende?.befreitCent ?? 0)).freiCent));
   }
   if (d.steuerUebernahme) {
     const ohne = bisher();

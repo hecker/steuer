@@ -90,6 +90,8 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   if (geschenke.length > 0 && geschenke.length === datei.positionen.length && !datei.gegenstaende && immobilien.length === 0) l.melde("Alle „positionen“ sind als steuerfrei markiert. Dann gibt es hier nichts zu rechnen.");
   if (geschenke.length > 0 && datei.abzuege.some((a) => a.art !== "kosten")) l.melde("„steuerfrei“ bei „positionen“ geht nicht zusammen mit „abzuege“. Ein Abzug, der zu etwas Steuerfreiem gehört, zählt nicht, und das teilt das Programm hier nicht auf.");
   if (datei.pflege && datei.zugewinn) l.melde("„pflege“ und „zugewinn“ zusammen werden nicht unterstützt: Ob der Freibetrag für Pflege den Ausgleich kürzt, ist für uns nicht amtlich belegt. Ohne „pflege“ rechnet das Programm eine Obergrenze.");
+  const geschenkInEhe = datei.zugewinn && datei.fruehere.find((f) => f.am >= (datei.zugewinn?.beginn ?? am));
+  if (geschenkInEhe) l.melde(`Unter „fruehere“ steht ein Geschenk des Verstorbenen vom ${tagAlsText(geschenkInEhe.am)}, also aus der Zeit des Zugewinns. Es kann auf den Ausgleich angerechnet werden und ändert auch alte Schenkungsteuer (§ 1380 BGB, § 29 Abs. 1 Nr. 3 ErbStG). Das wird nicht unterstützt. Ohne „zugewinn“ rechnet das Programm eine Obergrenze.`);
   if (datei.positionen.length === 0 && immobilien.length === 0 && !datei.gegenstaende) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
   if (am > heute && erbfall) l.melde(`Der Todestag ${tagAlsText(am)} liegt in der Zukunft.`);
   if (datei.bekanntSeit < am) l.melde("„bekanntSeit“ liegt vor „am“.");

@@ -33,12 +33,11 @@ Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `bei
 - Bei einer Schenkung: Hat ein Notar sie beurkundet?
 - Im Erbfall: Hat ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul ein Testament oder einen Erbvertrag **eröffnet**, und erbst du daraus? Ein Notar, der nur beim Erbschein geholfen hat, zählt nicht.
 - Erbt der Ehepartner oder ein Kind: Gibt es wegen des Todes **irgendeine Versorgung**? Frag einzeln nach Witwen-, Witwer- oder Waisenrente, Beamtenversorgung, Versorgungswerk, Betriebsrente und einmaligen Zahlungen wie Sterbegeld.
-
 - Gehören Hausrat, ein Auto oder andere Gegenstände dazu? Was sind sie heute wert, laut dem Menschen? Sind Münzen, Gold oder Edelsteine dabei?
 - Hat der Empfänger den Schenker oder Verstorbenen gepflegt? Wie viele Stunden, gab es dafür Geld oder einen Vertrag, und welche Nachweise gibt es?
 - Bei einer Schenkung: Zahlt der Schenker auch die Steuer? War ein Teil ein übliches Geschenk zu einem Anlass oder Geld für Ausbildung? Ob es üblich war, entscheidest du nicht. Nenn immer auch die Steuer ohne diese Befreiung.
 
-**Nur beim Tod des Ehepartners:** Gab es einen Ehevertrag? Ohne ihn lohnt sich `zugewinn`, wenn sonst Steuer anfällt. Rechne deshalb zuerst ohne. Frag dann beide Vermögen ab, am Tag der Hochzeit und am Todestag, und was jeder in der Ehe geerbt oder geschenkt bekommen hat. Ist das Vermögen am Anfang unbekannt, trag nie null ein, sondern schreib einen offenen Punkt. Fehlt der Preisindex für das Todesjahr, such ihn beim Statistischen Bundesamt und lass ihn bestätigen.
+**Nur beim Tod des Ehepartners:** Gab es einen Ehevertrag? Ohne ihn lohnt sich `zugewinn`, wenn sonst Steuer anfällt. Rechne deshalb zuerst ohne. Frag dann beide Vermögen ab, am Tag der Hochzeit und am Todestag, und was jeder in der Ehe geerbt oder von anderen geschenkt bekommen hat. Frag auch, ob ihr euch gegenseitig mehr als Übliches geschenkt habt, auch vor mehr als zehn Jahren. Das rechnet das Programm nicht. Wurde eine Lebenspartnerschaft in eine Ehe umgewandelt, zählt statt der Hochzeit ihr Beginn. Ist das Vermögen am Anfang unbekannt, trag nie null ein, sondern schreib einen offenen Punkt. Fehlt der Preisindex für das Todesjahr, such ihn beim Statistischen Bundesamt und lass ihn bestätigen.
 
 **Nur mit einer Immobilie**, je Immobilie:
 

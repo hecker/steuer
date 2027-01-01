@@ -153,6 +153,32 @@ test("Quellen nur zu dem, was vorkommt", () => {
   assert.match(titel(erbfall("ehepartner", 1_000, zugewinn(stand(0, 9_000), stand(0, 0), 9_000))), /Verbraucherpreisindex/);
 });
 
+test("Zugewinn: Hausrat kürzt den Ausgleich, und das Ergebnis nennt das offen", () => {
+  // Die Hälfte von 541.000 sind 270.500, mal 500.000 / 541.000 = 250.000
+  const d = erbfall("ehepartner", 500_000, { ...dinge(41_000, 0), ...zugewinn(stand(0, 541_000), stand(0, 0), 541_000) });
+  assert.equal(zeile(d, /^Zugewinnausgleich/), -25_000_000);
+  assert.match(rechne(d).hinweise.join("\n"), /von 270\.500,00 € auf 250\.000,00 €\. Ob das so sein muss, ist rechtlich offen.*Obergrenze/);
+  const ohneHausrat = erbfall("ehepartner", 500_000, zugewinn(stand(0, 500_000), stand(0, 0), 500_000));
+  assert.doesNotMatch(rechne(ohneHausrat).hinweise.join("\n"), /rechtlich offen/);
+});
+
+test("Zugewinn: mehr Steuerfreies als Nachlass ergibt keinen Ausgleich, aber keinen Abbruch", () => {
+  // Haus 600.000 frei, Geld 100.000, Schulden 400.000: Davon zählt 1/7 = 57.142,86. Bleiben 42.857,14
+  const d = erbfall("ehepartner", 100_000, { ...familienheim(600_000), ...zugewinn(stand(0, 300_000), stand(0, 0), 300_000), abzuege: [{ was: "Steuerschulden", betrag: euro(400_000), art: "allgemein" }] });
+  const r = rechne(d);
+  assert.equal(r.wertCent, 4_285_714);
+  assert.equal(r.steuerCent, 0);
+  assert.ok(r.hinweise.some((h) => h.includes("Obergrenze")));
+});
+
+test("Zugewinn: ein früheres Geschenk aus der Ehe bricht ab (§ 1380 BGB)", () => {
+  const mit = (am: string) => erbfall("ehepartner", 1_000, { ...zugewinn(stand(0, 9_000), stand(0, 0), 9_000), fruehere: [{ am, wert: "300000,00", steuer: "0,00", gleichesVerhaeltnis: true, davorNochMehr: false }] });
+  bricht(mit("2020-01-01"), /01\.01\.2020.*§ 1380 BGB/);
+  bricht(mit("2001-01-01"), /§ 1380 BGB/); // auch älter als zehn Jahre
+  bricht(mit("1995-06-01"), /§ 1380 BGB/);
+  assert.doesNotThrow(() => rechne(mit("1995-05-31")));
+});
+
 test("Abbrüche bei Befreiungen und Zugewinn", () => {
   bricht(datei("kind", 1, dinge(0, 0)), /weglassen/);
   bricht(datei("kind", 1, dinge(1, 0, { nichtBefreites: true })), /Münzen/);
