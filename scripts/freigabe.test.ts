@@ -31,6 +31,9 @@ test("Fehlerhafte Versionen: vollständig und mit gleicher Warnung im Änderungs
   assert.equal(new Set(liste.map((f) => f.version)).size, liste.length);
   // Ohne Eintrag in der Liste warnen Programm, Website und Freigabetext nicht.
   assert.equal(lies("CHANGELOG.md").split("> **Fehlerhaft, bitte nicht verwenden:**").length - 1, liste.length);
+  // Nach einer Freigabe wird die Nummer erhöht, sonst warnt auch der korrigierte Stand vor sich selbst.
+  const { version } = JSON.parse(lies("package.json"));
+  assert.ok(!liste.some((f) => f.version === version), `package.json: ${version} ist als fehlerhaft gekennzeichnet. Bitte erhöhen, siehe docs/freigabe.md.`);
 });
 
 test("Freigabe nur mit gültiger neuer Version, Änderungsprotokoll und ohne lokale Änderungen", () => {

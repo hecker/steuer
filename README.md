@@ -53,7 +53,7 @@ Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl m
 
 ## Welche Version habe ich?
 
-Unter jeder Ausgabe stehen Version und Commit, auch in der App. „Freigegeben“ heißt: genau der Stand einer [Freigabe](https://github.com/hecker/steuern/releases), für den alle Tests bestanden sind. Das Testprotokoll liegt dort dabei. „Nicht freigegeben“ ist ein Stand dazwischen, „Dateien geändert“ heißt, dass etwas am Programm verändert wurde.
+Unter jeder Ausgabe stehen Version und Commit, auch in der App. „Freigegeben“ heißt: genau der Stand einer [Freigabe](https://github.com/hecker/steuern/releases), für den alle Tests bestanden sind. Das Testprotokoll liegt dort dabei. „Nicht freigegeben“ ist ein Stand dazwischen. Er trägt schon die Nummer der nächsten Version. „Dateien geändert“ heißt, dass etwas am Programm verändert wurde.
 
 Schau vor jeder Abgabe ins [Änderungsprotokoll](CHANGELOG.md). Dort stehen geänderte Ergebnisse und fehlerhafte Versionen. Das Programm ruft nichts aus dem Netz ab und kann dich nicht selbst warnen.
 
