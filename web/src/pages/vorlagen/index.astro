@@ -1,6 +1,7 @@
 ---
 import Abschnitt from '../../components/Abschnitt.astro'
 import Daten from '../../components/Daten.astro'
+import Seitenkopf from '../../components/Seitenkopf.astro'
 import { config } from '../../config'
 import Seite from '../../layouts/Seite.astro'
 import { adresse, feste, website } from '../../lib/seiten'
@@ -17,10 +18,9 @@ const { titel, beschreibung, name, pfad } = feste.vorlagen
     ]}
   />
 
-  <div class="titel">
-    <h1>Vorlagen</h1>
+  <Seitenkopf titel="Vorlagen">
     <p>Rechnungen, Belege und Beschlüsse für Selbstständige und kleine Firmen. Kostenlos und ohne Anmeldung.</p>
-  </div>
+  </Seitenkopf>
 
   <ul class="liste">
     {
@@ -29,7 +29,7 @@ const { titel, beschreibung, name, pfad } = feste.vorlagen
           <h2>
             <a href={`/vorlagen/${v.slug}`}>{v.name}</a>
           </h2>
-          <div class="paar">
+          <div>
             <p class="leise">{v.kurz}</p>
             <p class="leise">
               {dateien(v)
@@ -50,10 +50,3 @@ const { titel, beschreibung, name, pfad } = feste.vorlagen
     </p>
   </Abschnitt>
 </Seite>
-
-<style>
-  .paar {
-    display: grid;
-    gap: 0.35rem;
-  }
-</style>

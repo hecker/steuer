@@ -59,7 +59,7 @@ const fontFace = `@font-face{font-family:Geist;src:url(${schrift}) format("woff2
       <nav aria-label="Hauptmenü">
         {
           haupt.map(({ name, ziel, breit }) => (
-            <a href={ziel} class:list={{ breit }} aria-current={pfad === ziel ? 'page' : undefined}>
+            <a href={ziel} class:list={{ breit }} aria-current={pfad === ziel ? 'page' : pfad.startsWith(`${ziel}/`) ? 'true' : undefined}>
               {name}
             </a>
           ))
@@ -72,6 +72,7 @@ const fontFace = `@font-face{font-family:Geist;src:url(${schrift}) format("woff2
       <p>Ein Werkzeug zum Selbermachen, keine Steuerberatung. <a href="/#grenzen">Grenzen</a></p>
       <a href="/vorlagen">Vorlagen</a>
       <a href="/warum">Warum {config.name}</a>
+      <a href="/design">Gestaltung</a>
       <a href="/impressum">Impressum</a>
       <a href="/datenschutz">Datenschutz</a>
       <span aria-live="polite"><button type="button" class="statistik-schalter" hidden></button></span>

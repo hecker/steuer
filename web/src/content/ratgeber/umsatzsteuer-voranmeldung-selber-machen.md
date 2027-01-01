@@ -94,7 +94,7 @@ Eine weitere Rechnung über 1.000 Euro hat der Kunde noch nicht bezahlt. Sie z�
 - **Auf die eigene Zahlung warten.** Vorsteuer darfst du abziehen, sobald du die Leistung und eine richtige Rechnung hast. Das gilt auch, wenn du noch nicht bezahlt hast.
 - **Rechnungen aus dem Ausland vergessen.** Steht keine Umsatzsteuer darauf, schuldest oft du sie.
 - **Vorsteuer ohne richtige Rechnung abziehen.** Kontoauszug oder Bestellbestätigung reichen nicht.
-- **Fehler liegen lassen.** Merkst du später, dass etwas nicht stimmt, schick dieselbe Voranmeldung sofort noch einmal, mit dem Haken „Berichtigte Anmeldung“.
+- **Fehler liegen lassen.** Merkst du später, dass etwas nicht stimmt, schick dieselbe Voranmeldung sofort noch einmal, mit dem Haken „Berichtigte Anmeldung“. Bei einer GmbH findest du solche Fehler mit der [Umsatzsteuerverprobung](/ratgeber/umsatzsteuerverprobung).
 
 ## Mehr Zeit bekommen
 

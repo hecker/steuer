@@ -267,3 +267,5 @@ Bekannte Fehler und Ideen stehen in den [Issues](https://github.com/hecker/steue
 [PolyForm Shield 1.0.0](LICENSE.md): Du darfst den Quellcode für eigene Zwecke nutzen und ändern, auch in der eigenen Firma. Ein Konkurrenzprodukt darfst du daraus nicht machen. Der Projektinhaber darf das Projekt auch selbst kommerziell anbieten.
 
 Für die [Vorlagen](https://steuer.so/vorlagen) gilt eine [Ausnahme](LICENSE-VORLAGEN.md): Du darfst die Vorlagen kostenlos für dich, deinen Betrieb und deine Kunden ausfüllen, anpassen und verwenden, auch geschäftlich. Ausgefüllte Dokumente gehören dir und dürfen weitergegeben werden. Nicht erlaubt ist, die leeren Vorlagen oder die Sammlung zu verkaufen oder als eigenes Vorlagenangebot zu veröffentlichen.
+
+Zeichen, Farben und Regeln für Texte und Bilder über steuer.so: [steuer.so/design](https://steuer.so/design), für KI-Agenten [DESIGN.md](DESIGN.md).

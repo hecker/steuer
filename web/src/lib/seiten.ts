@@ -44,6 +44,14 @@ export const feste = {
       `2003 sollte ein Bierdeckel reichen, um die eigene Steuer auszurechnen. Das Steuerrecht ist kompliziert geblieben. ${config.name} macht das Erledigen einfacher.`,
     geaendert: '2027-01-01',
   },
+  design: {
+    pfad: '/design',
+    name: 'Gestaltung',
+    titel: `Gestaltung von ${config.name}: Zeichen, Farben, Schrift`,
+    beschreibung:
+      'Zeichen und Schriftzug zum Herunterladen, Farben für hell und dunkel, Schrift, Abstände und Bausteine. Für KI-Agenten steht alles in einer Datei.',
+    geaendert: '2027-01-02',
+  },
 } as const
 
 export const ratgeber = async () => (await getCollection('ratgeber')).sort((a, b) => a.data.reihe - b.data.reihe)

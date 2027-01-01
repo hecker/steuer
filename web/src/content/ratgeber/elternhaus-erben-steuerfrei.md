@@ -89,4 +89,4 @@ Er erbt das gemeinsam bewohnte Haus ebenfalls steuerfrei und muss zehn Jahre ble
 
 ## Wann du Hilfe holen solltest
 
-Wenn du die sechs Monate nicht schaffst, wenn Geschwister miterben, wenn ein Teil vermietet ist oder du vor Ablauf der zehn Jahre ausziehen musst. Hast du kein Geld für die Steuer, frag nach einer Stundung: Müsstest du das Haus sonst verkaufen, sind bis zu zehn Jahre möglich.
+Wenn du die sechs Monate nicht schaffst, wenn Geschwister miterben, wenn ein Teil vermietet ist oder du vor Ablauf der zehn Jahre ausziehen musst. Hast du kein Geld für die Steuer, frag nach einer Stundung: Müsstest du das Haus sonst verkaufen, sind bis zu zehn Jahre möglich. Ob beim Verkauf auch Einkommensteuer anfällt, steht im [Ratgeber zum Hausverkauf](/ratgeber/haus-verkaufen-steuer-zehn-jahre).

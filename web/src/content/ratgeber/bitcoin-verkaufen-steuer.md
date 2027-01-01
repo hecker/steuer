@@ -71,4 +71,4 @@ Die neuen Regeln sollen für die gängigen Kryptowerte gelten, die zum Tauschen 
 
 ## Wann du Hilfe holen solltest
 
-Bei sehr vielen Käufen und Verkäufen, Mining, Lending, Coins in einer Firma, fehlenden Kaufdaten oder Gewinnen aus früheren Jahren, die du noch nicht angegeben hast.
+Bei sehr vielen Käufen und Verkäufen, Mining, Lending, [Coins in einer Firma](/ratgeber/aktien-etf-bitcoin-in-gmbh), fehlenden Kaufdaten oder Gewinnen aus früheren Jahren, die du noch nicht angegeben hast.

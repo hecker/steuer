@@ -1,0 +1,15 @@
+---
+interface Props {
+  links: { text: string; url: string }[]
+}
+---
+
+<ul class="punkte">
+  {
+    Astro.props.links.map(({ text, url }) => (
+      <li>
+        <a href={url}>{text}</a>
+      </li>
+    ))
+  }
+</ul>

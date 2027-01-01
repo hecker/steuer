@@ -80,7 +80,7 @@ Dividenden werden in der Holding erst ab 10&nbsp;% Anteil bei der Körperschafts
 ## Häufige Fehler
 
 - **Nur auf die 95&nbsp;% schauen.** Sie gelten für den Gewinn in der Holding. Der Weg zu dir kostet noch einmal Steuer.
-- **Fonds und ETFs genauso behandeln.** Für sie gelten eigene Regeln. Das Beispiel oben passt nur für einzelne deutsche Aktien. Für einen Aktien-ETF gibt es ein eigenes: `pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json`.
+- **Fonds und ETFs genauso behandeln.** Für sie gelten [eigene Regeln](/ratgeber/aktien-etf-bitcoin-in-gmbh). Das Beispiel oben passt nur für einzelne deutsche Aktien. Für einen Aktien-ETF gibt es ein eigenes: `pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json`.
 - **Mit Verlusten planen.** Verkauft die Holding Aktien mit Verlust, senkt das ihre Steuer nicht.
 
 ## Wann du Hilfe holen solltest

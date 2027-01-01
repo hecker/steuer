@@ -90,7 +90,7 @@ Der Jahreswert ist gedeckelt: höchstens der Wert des Hauses geteilt durch 18,6.
 
 - **Auf die Befreiung für das Familienheim hoffen.** Beim Kind gilt sie nur im [Erbfall](/ratgeber/elternhaus-erben-steuerfrei), bei einer Schenkung nicht.
 - **Den Nießbrauch später einfach löschen.** Wer ohne Gegenleistung verzichtet, schenkt womöglich noch einmal. Vorher klären.
-- **Zu früh verkaufen.** War das Haus vermietet und vor weniger als zehn Jahren gekauft, kann der Gewinn Einkommensteuer kosten. Der Kauf durch die Eltern zählt mit.
+- **Zu früh verkaufen.** War das Haus vermietet und vor weniger als zehn Jahren gekauft, kann der [Gewinn Einkommensteuer kosten](/ratgeber/haus-verkaufen-steuer-zehn-jahre). Der Kauf durch die Eltern zählt mit.
 - **Ältere Geldgeschenke vergessen.** Sie verbrauchen denselben Freibetrag.
 
 ## Wann du Hilfe holen solltest

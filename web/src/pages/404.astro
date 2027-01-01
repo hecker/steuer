@@ -1,15 +1,18 @@
 ---
+import Links from '../components/Links.astro'
+import Seitenkopf from '../components/Seitenkopf.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
 ---
 
 <Seite titel={`Seite nicht gefunden | ${config.name}`} beschreibung="Diese Adresse gibt es nicht." noindex>
-  <div class="titel">
-    <h1>Diese Seite gibt es nicht.</h1>
-    <ul class="punkte">
-      <li><a href="/">Startseite</a></li>
-      <li><a href="/ratgeber">Ratgeber: Voranmeldung, EÜR, Holding</a></li>
-      <li><a href="/fristen">Steuerfristen 2027</a></li>
-    </ul>
-  </div>
+  <Seitenkopf titel="Diese Seite gibt es nicht.">
+    <Links
+      links={[
+        { text: 'Startseite', url: '/' },
+        { text: 'Ratgeber: Voranmeldung, EÜR, Holding', url: '/ratgeber' },
+        { text: 'Steuerfristen 2027', url: '/fristen' },
+      ]}
+    />
+  </Seitenkopf>
 </Seite>

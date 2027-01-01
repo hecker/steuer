@@ -1,4 +1,6 @@
 ---
+import Links from './Links.astro'
+
 interface Props {
   punkte: { titel: string; id: string }[]
 }
@@ -7,14 +9,6 @@ interface Props {
 <nav aria-label="Auf dieser Seite">
   <details class="uebersicht">
     <summary>Auf dieser Seite</summary>
-    <ul class="punkte">
-      {
-        Astro.props.punkte.map(({ titel, id }) => (
-          <li>
-            <a href={`#${id}`}>{titel}</a>
-          </li>
-        ))
-      }
-    </ul>
+    <Links links={Astro.props.punkte.map(({ titel, id }) => ({ text: titel, url: `#${id}` }))} />
   </details>
 </nav>
