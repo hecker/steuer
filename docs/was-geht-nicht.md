@@ -12,6 +12,7 @@
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
 | **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
+| **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
@@ -187,6 +188,35 @@
 - In der Buchungsdatei stehen Kosten aus der Zeit vor der Eröffnung. Bei der Gewerbesteuer zählen sie nicht (H 2.5 (1) GewStH).
 - Du hast Zinsen, Mieten oder Lizenzen zurückbekommen, die in einem früheren Jahr den Gewerbeertrag erhöht haben (R 7.1 Abs. 1 GewStR).
 - Es gibt Spenden in das Vermögen einer Stiftung, oder aus einem früheren Jahr sind Spenden übrig, die noch nicht abgezogen sind (§ 9 Nr. 5 Satz 8 und 9 GewStG).
+
+</details>
+
+**Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen**
+
+- Gewinn aus den Buchungen für ein Jahr ohne EÜR und für GmbH und UG. Dann trägst du den bisherigen Gewinn selbst ein
+- Kirchensteuer. Sie fehlt im Ergebnis. Bekannte Zahlungen kannst du unter „weitereZahlungen“ eintragen
+- Kinderfreibeträge. Bei Vorauszahlungen zählen sie nicht (§ 37 Abs. 3 Satz 12 EStG), im Steuerbescheid können sie die Steuer senken
+- Kapitalerträge mit dem festen Satz von 25 %, Hilfe im Haushalt und Handwerker, Forschungszulage
+- Verlustrücktrag in frühere Jahre
+- Personengesellschaften, z. B. GbR und KG
+- Einspruch, Stundung, Zinsen und Zuschläge
+- Ob und wann Finanzamt oder Gemeinde dem Antrag folgen, und wie sie schon bezahlte Raten behandeln
+- Sondervorauszahlung für die Umsatzsteuer, außer unter „weitereZahlungen“. Den Betrag rechnet der Befehl „sondervorauszahlung“
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das Geschäftsjahr ist nicht das Kalenderjahr. Dann gelten andere Zahlungstage (§ 31 Abs. 2 KStG, § 19 Abs. 1 Satz 2 GewStG).
+- Bei Gewerbesteuer: Der Betrieb hat Räume, Lager oder andere feste Orte in mehr als einer Gemeinde oder zieht in diesem Jahr um (§ 28 GewStG).
+- Du oder dein Partner habt noch einen weiteren Betrieb, oder ihr seid an einer GbR, KG oder OHG beteiligt (§ 35 EStG).
+- Der Betrieb oder ein Teil davon wird in diesem Jahr verkauft, verschenkt oder aufgegeben.
+- Es gibt Einkünfte aus dem Ausland, oder du wohnst nicht das ganze Jahr in Deutschland.
+- Zum Betrieb oder zur Gesellschaft gehören Anteile an anderen Firmen, oder sie ist eine Holding. Dividenden und Verkäufe zählen anders (§ 8b KStG, § 9 Nr. 2a GewStG).
+- Bei Gewerbesteuer: Ein eigenes Grundstück oder Gebäude gehört zum Betrieb (§ 9 Nr. 1 GewStG).
+- Bei Gewerbesteuer: Zinsen, Mieten, Leasing und Lizenzen des Betriebs können zusammen über 200.000 € im Jahr liegen (§ 8 Nr. 1 GewStG).
+- Du erwartest einen Verlust aus einer Wohnung oder einem Haus, das du in diesem Jahr kaufst oder fertig baust. Er zählt bei Vorauszahlungen erst im nächsten Jahr (§ 37 Abs. 3 Satz 8 EStG).
+- Du bekommst Elterngeld, Arbeitslosengeld oder anderen Lohnersatz, eine Abfindung oder nutzt eine andere Sonderregel für den Steuersatz (§§ 32b, 34, 34a EStG).
+- Bei der Einkommensteuer soll ein Verlust aus einem anderen Jahr zählen (§ 10d EStG).
+- Der Betrieb oder die Gesellschaft kann ganz oder zum Teil von der Steuer befreit sein, z. B. kleine Solaranlagen, Pflege, Unterricht oder Gemeinnützigkeit (§ 3 GewStG, § 5 KStG).
 
 </details>
 

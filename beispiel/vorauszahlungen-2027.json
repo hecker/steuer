@@ -1,0 +1,96 @@
+{
+  "format": "steuern-vorauszahlungen/1",
+  "jahr": 2027,
+  "art": "person",
+  "betrieb": "Fahrradwerkstatt Beispiel (erfunden)",
+  "stand": "2027-04-20",
+  "beginn": null,
+  "finanzamt": "Finanzamt Beispielstadt (erfunden)",
+  "steuernummer": null,
+  "grund": "Ein großer Kunde lässt seine Räder seit Januar nicht mehr bei mir warten.",
+  "gewinn": {
+    "bis": "2027-03-31",
+    "bisher": "12000,00",
+    "rest": "hochrechnen"
+  },
+  "einkommensteuer": {
+    "veranlagung": "einzeln",
+    "weitereEinkuenfte": [],
+    "abzuege": "9000,00",
+    "davonSpendenUndAehnliches": "0,00",
+    "lohnsteuer": "0,00",
+    "soliVomLohn": "0,00",
+    "kirchensteuerpflichtig": false,
+    "festgesetzt": {
+      "raten": [
+        "3000,00",
+        "3000,00",
+        "3000,00",
+        "3000,00"
+      ],
+      "gezahlt": "3000,00"
+    },
+    "soliFestgesetzt": {
+      "raten": [
+        "0,00",
+        "0,00",
+        "0,00",
+        "0,00"
+      ],
+      "gezahlt": "0,00"
+    }
+  },
+  "koerperschaftsteuer": null,
+  "gewerbesteuer": {
+    "gemeinde": "Stadt Beispielstadt (erfunden)",
+    "hebesatz": 400,
+    "verlustvortrag": "0,00",
+    "festgesetzt": {
+      "raten": [
+        "1900,00",
+        "1900,00",
+        "1900,00",
+        "1900,00"
+      ],
+      "gezahlt": "1900,00"
+    }
+  },
+  "umsatzsteuer": {
+    "voranmeldung": "quartal",
+    "dauerfristverlaengerung": true,
+    "erwartet": [
+      {
+        "zeitraum": "2027-Q1",
+        "betrag": "1500,00"
+      },
+      {
+        "zeitraum": "2027-Q2",
+        "betrag": "1500,00"
+      },
+      {
+        "zeitraum": "2027-Q3",
+        "betrag": "1500,00"
+      },
+      {
+        "zeitraum": "2027-Q4",
+        "betrag": "1500,00"
+      }
+    ]
+  },
+  "weitereZahlungen": [],
+  "ruecklage": "2000,00",
+  "ausschluss": {
+    "abweichendesWirtschaftsjahr": false,
+    "mehrereGemeinden": false,
+    "weitererBetrieb": false,
+    "betriebsende": false,
+    "ausland": false,
+    "beteiligungen": false,
+    "grundbesitz": false,
+    "hoheFinanzierungskosten": false,
+    "vermietungNeu": false,
+    "sondertarif": false,
+    "verlustAnderesJahr": false,
+    "befreiung": false
+  }
+}

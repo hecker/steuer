@@ -45,6 +45,8 @@ import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "j
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
+import vorauszahlungen2026 from "../../wissen/2026/vorauszahlungen.json" with { type: "json" };
+import vorauszahlungen2027 from "../../wissen/2027/vorauszahlungen.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2027 from "../../wissen/2027/zusammenfassende-meldung.json" with { type: "json" };
@@ -131,6 +133,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   rechnung2025, rechnung2026, rechnung2027,
   anteilstausch2026, anteilstausch2027,
   vermietung2025, vermietung2026,
+  vorauszahlungen2026, vorauszahlungen2027,
   krypto2025, krypto2026,
   aktienvergleich2027, altersvorsorgedepot2027,
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
@@ -182,6 +185,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
   liquidation: "Liquidation",
+  vorauszahlungen: "Vorauszahlungen",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
