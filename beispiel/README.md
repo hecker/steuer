@@ -22,6 +22,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
+| `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -227,6 +228,12 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Am Jahresende offen: 24.000 − 3 × 2.000 = **18.000 €**
 - Zinsen über die ganze Laufzeit: 25 € × (12 + 11 + … + 1) = 25 × 78 = 1.950 €
 - Steuer: Die Gesellschafterin hält mindestens 10 %, also gilt ihr persönlicher Steuersatz ohne Sparer-Pauschbetrag
+
+**Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
+
+- Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
+- Gebühr: 40 € bis 500 €, dann 3 × 21 €, 8 × 22,50 € und 2 × 30,50 €, zusammen **344 €**. Der letzte Schritt zählt auch angefangen
+- Entscheidung: sechs Monate ab 01.02.2027 sind der 01.08.2027, ein Sonntag, also bis Montag, 02.08.2027
 
 **Offenlegung GmbH 2026:** Der Abschluss kommt aus `gmbh-2026.json` und `gmbh-abschluss-2026.json`. Kleinstgesellschaft, also nur Buchstaben.
 

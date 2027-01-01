@@ -31,6 +31,7 @@ import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" }
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
+import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import darlehen2027 from "../../wissen/2027/darlehen.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
@@ -136,6 +137,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
   // Die Vorschriften gelten 2025 bis 2027 gleich. Die Übergangsregel für Darlehen vor 2021 ist Ende 2023 ausgelaufen (§ 52 Abs. 33b EStG).
   { ...darlehen2027, jahr: 2025 }, { ...darlehen2027, jahr: 2026 }, darlehen2027,
+  // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
+  { ...auskunft2027, jahr: 2026 }, auskunft2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
 ];
@@ -174,6 +177,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer",
   darlehen: "Darlehen",
+  auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
   vermietung: "Anlage V",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
