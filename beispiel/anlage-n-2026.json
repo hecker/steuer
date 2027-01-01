@@ -1,0 +1,58 @@
+{
+  "format": "steuern-anlage-n/1",
+  "jahr": 2026,
+  "name": "Mara Beispiel (erfunden)",
+  "ausschluss": {
+    "versorgungsbezuege": false,
+    "abfindung": false,
+    "lohnOhneSteuerabzug": false,
+    "ausland": false,
+    "behinderung": false,
+    "doppelteHaushaltsfuehrung": false,
+    "arbeitszimmer": false,
+    "homeofficeAndereTaetigkeit": false,
+    "einzelneWege": false,
+    "mehrereStaettenOhneRueckkehr": false,
+    "faehreFlugSammelbefoerderung": false,
+    "ersteAusbildung": false,
+    "auslandsreisen": false,
+    "langeAuswaertstaetigkeit": false
+  },
+  "lohnsteuerbescheinigungen": [
+    {"arbeitgeber": "Erfundene Messgeräte GmbH", "steuerklasse": 1, "bruttoarbeitslohn": "48000,00", "lohnsteuer": "6312,00", "solidaritaetszuschlag": "0,00", "kirchensteuer": "0,00", "lohnersatz": "0,00", "fahrtkostenSteuerfrei": "0,00", "fahrtkostenPauschal": "240,00"}
+  ],
+  "arbeitswege": [
+    {"name": "Büro", "tage": 130, "kilometer": 24, "davonAuto": 24, "kostenOeffentliche": "0,00"}
+  ],
+  "homeoffice": {"tageOhneBetrieb": 85, "tageOhneAnderenArbeitsplatz": 0},
+  "arbeitsmittel": [
+    {"name": "Schreibtisch", "datum": "2026-04-10", "preis": "1190,00", "preisNetto": "1000,00", "beruflich": 100, "abzug": "verteilen", "nutzungsdauer": 13},
+    {"name": "Monitor", "datum": "2026-02-03", "preis": "297,50", "beruflich": 80, "abzug": "digital"},
+    {"name": "Laptoptasche", "datum": "2026-02-03", "preis": "119,00", "preisNetto": "100,00", "beruflich": 100, "abzug": "sofort"}
+  ],
+  "telefon": [
+    {"monat": 1, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 2, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 3, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 4, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 5, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 6, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 7, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 8, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 9, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 10, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 11, "betrag": "45,00", "ersetzt": "0,00"},
+    {"monat": 12, "betrag": "45,00", "ersetzt": "0,00"}
+  ],
+  "fortbildungen": [
+    {"name": "Kurs Statistik", "betrag": "380,00"}
+  ],
+  "gewerkschaft": "312,00",
+  "berufsverbaende": [],
+  "reisen": [
+    {"name": "Messe Leipzig", "fahrzeug": "auto", "kilometer": 320, "fahrkarten": "0,00", "uebernachtung": "89,00", "nebenkosten": "12,00", "tage": [{"art": "an-oder-abreise", "mahlzeiten": []}, {"art": "an-oder-abreise", "mahlzeiten": ["fruehstueck"]}], "ersetztReisekosten": "0,00", "ersetztVerpflegung": "0,00"}
+  ],
+  "weitere": [
+    {"name": "Bewerbungsfotos", "betrag": "24,50"}
+  ]
+}

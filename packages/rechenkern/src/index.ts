@@ -64,3 +64,9 @@ export { type Einkommensteuer, type EstEintragung, type EstGewerbesteuer, berech
 export * from "./bescheid/format.ts";
 export { leseBescheid } from "./bescheid/lesen.ts";
 export { type Bescheidvergleich, type Bescheidfrist, type Positionsvergleich, type Steuervergleich, vergleicheBescheid } from "./bescheid/bescheid.ts";
+export * from "./anlage-n/format.ts";
+export { leseAnlageN } from "./anlage-n/lesen.ts";
+export { type AnlageN, type AnlageNEintrag, type Werbungskostenposten, berechneAnlageN } from "./anlage-n/anlage-n.ts";
+export * from "./anlage-kap/format.ts";
+export { leseAnlageKap } from "./anlage-kap/lesen.ts";
+export { type AnlageKap, type AnlageKapEintrag, type Aktienverkauf, type Kapitalrechnung, berechneAnlageKap, herkunftText } from "./anlage-kap/anlage-kap.ts";

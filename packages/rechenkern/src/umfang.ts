@@ -1,6 +1,10 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
 import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
+import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
+import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
+import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
+import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/einkommensteuer.ts";
@@ -153,10 +157,24 @@ export const umfang = (): readonly Umfang[] => [
     nichtUnterstuetzt: ALTERSVORSORGE_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ALTERSVORSORGE_AUSSCHLUESSE),
   },
+  {
+    titel: "Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag",
+    fuerWen: "Angestellte mit Lohnsteuerbescheinigung",
+    jahre: unterstuetzteJahre("anlage-n"),
+    nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANLAGE_N_AUSSCHLUESSE),
+  },
+  {
+    titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer",
+    fuerWen: "Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland",
+    jahre: unterstuetzteJahre("anlage-kap"),
+    nichtUnterstuetzt: ANLAGE_KAP_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
+  },
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [
-  "Einkommensteuer mit Lohn, Familie, Vermietung oder Kapitalerträgen, und die Lohnsteuer",
+  "Einkommensteuer als Ganzes mit Lohn, Familie, Vermietung oder Kapitalerträgen. Die Anlagen N, V und KAP gibt es nur einzeln. Auch nicht die Lohnsteuer für Arbeitgeber",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "Personengesellschaften, z. B. GbR",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf",

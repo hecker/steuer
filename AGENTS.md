@@ -15,6 +15,8 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
+| Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
+| Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Private Geldanlage: Krypto, Aktien privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
@@ -80,6 +82,8 @@ pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
 pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
 pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json
 pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
+pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
+pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md

@@ -5,11 +5,14 @@ import {
   bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, leseVermietung, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
   berechneAktienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
+  berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
 import { aktienvergleichText } from "./ausgabe-aktienvergleich.ts";
 import { altersvorsorgedepotText } from "./ausgabe-altersvorsorgedepot.ts";
+import { anlageKapText } from "./ausgabe-anlage-kap.ts";
+import { anlageNText } from "./ausgabe-anlage-n.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { bescheidText } from "./ausgabe-bescheid.ts";
 import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
@@ -42,6 +45,8 @@ const HILFE = `Aufruf:
   pnpm steuern krypto  <datei> --jahr 2026 [--json]
   pnpm steuern aktienvergleich <datei> [--json]
   pnpm steuern altersvorsorgedepot <datei> [--json]
+  pnpm steuern anlage-n <datei> [--json]
+  pnpm steuern anlage-kap <datei> [--json]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
   pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
@@ -58,6 +63,8 @@ gmbh: Jahresabschluss und Steuern einer GmbH oder UG mit laufendem Geschäft, au
 bescheid: Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist.
 --auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
+anlage-n: Lohn und Werbungskosten von Angestellten, verglichen mit dem Pauschbetrag.
+anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, mit Abgeltungsteuer.
 --schreiben: Vorlage für den jährlichen Nachweis an das Finanzamt.
 anlage-v: Überschuss aus der Vermietung einer Wohnung oder eines Hauses, aus einer Vermietungsdatei.
 krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen für ein Jahr.
@@ -72,7 +79,8 @@ Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdate
 das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md,
 das der Vermietungsdatei in docs/vermietungsdatei.md,
 das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
-das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md.
+das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
+das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md.
 `;
 
 const stand = ermittleStand();
@@ -174,13 +182,25 @@ function anlageV(inhalt: string, { json }: { json: boolean }): string {
   return json ? alsJson(ergebnis) : anlageVText(ergebnis) + FUSS;
 }
 
+function anlageN(inhalt: string, json: boolean): string {
+  const ergebnis = berechneAnlageN(leseAnlageN(inhalt));
+  if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG);
+  return json ? alsJson(ergebnis) : anlageNText(ergebnis) + FUSS;
+}
+
+function anlageKap(inhalt: string, json: boolean): string {
+  const ergebnis = berechneAnlageKap(leseAnlageKap(inhalt));
+  if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG);
+  return json ? alsJson(ergebnis) : anlageKapText(ergebnis) + FUSS;
+}
+
 function starte(args: string[]): string {
   const { values, positionals } = argumente(args);
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "anlage-v", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : ["krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -222,6 +242,8 @@ function starte(args: string[]): string {
     const vergleich = vergleicheBescheid(leseBescheid(lies(datei)), heute());
     return values.json ? alsJson(vergleich) : bescheidText(vergleich) + FUSS;
   }
+  if (befehl === "anlage-n") return anlageN(lies(datei), values.json);
+  if (befehl === "anlage-kap") return anlageKap(lies(datei), values.json);
   if (befehl === "holding") return holding(lies(datei), values);
   if (befehl === "rechnung") return rechnung(datei, values);
   if (befehl === "konto") {

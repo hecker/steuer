@@ -33,15 +33,17 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
+| **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
+| **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 
 ## Was geht nicht?
 
-- Einkommensteuer mit Lohn, Familie, Vermietung oder Kapitalerträgen, und die Lohnsteuer
+- Einkommensteuer als Ganzes mit Lohn, Familie, Vermietung oder Kapitalerträgen. Die Anlagen N, V und KAP gibt es nur einzeln. Auch nicht die Lohnsteuer für Arbeitgeber
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf
 
-Dazu kommen 260 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 302 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -138,7 +140,7 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist.
 5. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
 
-Für die Einkommensteuer gibt es den Skill `einkommensteuer` und die [Einkommensteuerdatei](docs/einkommensteuerdatei.md). Für den Jahresabschluss einer Holding geht es genauso, das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md). Für eine GmbH oder UG mit laufendem Geschäft gibt es den Skill `jahresabschluss-gmbh` und die [Abschlussdatei](docs/abschlussdatei.md). Für eingebrachte GmbH-Anteile gibt es den Skill `anteilstausch`, das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Für eine vermietete Wohnung gibt es den Skill `anlage-v` und die [Vermietungsdatei](docs/vermietungsdatei.md). Einen Bescheid vergleicht der Skill `steuerbescheid` mit deiner Erklärung, das Format steht in [`docs/bescheiddatei.md`](docs/bescheiddatei.md). Mit einem Agenten durchgespielt sind diese fünf Skills noch nicht.
+Für die Einkommensteuer gibt es den Skill `einkommensteuer` und die [Einkommensteuerdatei](docs/einkommensteuerdatei.md). Für den Jahresabschluss einer Holding geht es genauso, das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md). Für eine GmbH oder UG mit laufendem Geschäft gibt es den Skill `jahresabschluss-gmbh` und die [Abschlussdatei](docs/abschlussdatei.md). Für eingebrachte GmbH-Anteile gibt es den Skill `anteilstausch`, das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Für eine vermietete Wohnung gibt es den Skill `anlage-v` und die [Vermietungsdatei](docs/vermietungsdatei.md). Einen Bescheid vergleicht der Skill `steuerbescheid` mit deiner Erklärung, das Format steht in [`docs/bescheiddatei.md`](docs/bescheiddatei.md). Für Angestellte gibt es den Skill `anlage-n` und die [Datei für die Anlage N](docs/anlage-n-datei.md). Für Zinsen, Dividenden und Aktien gibt es `anlage-kap` und die [Datei für die Anlage KAP](docs/anlage-kap-datei.md). Mit einem Agenten durchgespielt sind diese Skills noch nicht.
 
 **Datenschutz:** Das Rechenprogramm läuft nur auf deinem Rechner. Was der Agent liest, also auch deine Belege, geht an den Anbieter des Agenten. Lies vorher, was er damit macht. Willst du das nicht, schreib die Buchungsdatei von Hand und nutze nur die Befehle oben.
 
@@ -175,7 +177,7 @@ Nein. Der Agent ordnet Belege zu und erklärt. Jede Zahl im Ergebnis kommt aus C
 
 ### Kann ich damit meine Einkommensteuererklärung machen?
 
-Nur, wenn du alleinstehend bist, keine Kinder hast und allein von deinem Betrieb lebst. `pnpm steuern est` nimmt den Gewinn aus der EÜR, zieht Vorsorge und Spenden ab und vergleicht mit deinen Vorauszahlungen. Lohn, Vermietung, Kapitalerträge in der Erklärung oder ein Partner: Dann bricht es ab. Die Kirchensteuer rechnet es nicht.
+Nur, wenn du alleinstehend bist, keine Kinder hast und allein von deinem Betrieb lebst. `pnpm steuern est` nimmt den Gewinn aus der EÜR, zieht Vorsorge und Spenden ab und vergleicht mit deinen Vorauszahlungen. Lohn, Vermietung, Kapitalerträge in der Erklärung oder ein Partner: Dann bricht es ab. Die Anlagen N, V und KAP rechnet das Programm nur einzeln. Die Kirchensteuer rechnet es nicht.
 
 ### Bis wann kann ich gegen einen Steuerbescheid Einspruch einlegen?
 

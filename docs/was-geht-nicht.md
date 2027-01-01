@@ -21,6 +21,8 @@
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
+| **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
+| **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 
 ## Was geht nicht?
 
@@ -382,9 +384,67 @@
 
 </details>
 
+**Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag**
+
+- Wie viel Einkommensteuer am Ende zu zahlen ist oder zurückkommt
+- Steuerfreie Aufwandsentschädigungen, z. B. Übungsleiter oder Ehrenamt
+- Korrektur der Firmenwagenbesteuerung, z. B. mit Fahrtenbuch
+- Umzug aus beruflichen Gründen, Unfall auf dem Arbeitsweg, Berufskraftfahrer mit Übernachtung im Fahrzeug
+- Wege zu einem Sammelpunkt oder weiträumigen Tätigkeitsgebiet
+- Übernachtungen ab dem 49. Monat am selben Einsatzort, selbst bezahlte Anteile an gestellten Mahlzeiten
+- Arbeitsmittel, die vorher privat genutzt oder geschenkt wurden
+- Telefon und Internet mit nachgewiesenem höherem beruflichem Anteil
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Betriebsrente, Pension oder andere Versorgungsbezüge (Nr. 8, 9 oder 29 bis 32 der Lohnsteuerbescheinigung).
+- Abfindung, Entschädigung oder Lohn für mehrere Jahre (Nr. 10 der Lohnsteuerbescheinigung).
+- Lohn, von dem keine Lohnsteuer einbehalten wurde und der in keiner Lohnsteuerbescheinigung steht, z. B. von Arbeitgebern im Ausland. Ein pauschal versteuerter Minijob zählt nicht dazu.
+- Arbeit im Ausland mit steuerfreiem Lohn, Grenzgänger oder Wohnsitz im Ausland.
+- Grad der Behinderung von mindestens 70, oder mindestens 50 mit Merkzeichen „G“. Statt der Entfernungspauschale sind dann die tatsächlichen Kosten möglich.
+- Zweite Wohnung am Arbeitsort (doppelte Haushaltsführung).
+- Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale.
+- Die Homeoffice-Tagespauschale wird auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Der Höchstbetrag gilt für alles zusammen.
+- An manchen Tagen wurde nur der Hinweg oder nur der Rückweg gefahren. Dann zählt nur die halbe Pauschale.
+- An einem Tag mehrere erste Tätigkeitsstätten, ohne dazwischen nach Hause zu fahren.
+- Arbeitsweg mit Fähre oder Flugzeug oder kostenlos mit dem Sammeltransport des Arbeitgebers.
+- Kosten für die erste Ausbildung oder das erste Studium ohne Arbeitsvertrag. Das sind keine Werbungskosten.
+- Dienstreisen ins Ausland. Dort gelten andere Verpflegungspauschalen.
+- Länger als drei Monate an demselben auswärtigen Einsatzort. Die Verpflegungspauschale endet dann.
+
+</details>
+
+**Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer**
+
+- Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %
+- Anlage KAP-INV für Fonds und ETFs in ausländischen Depots, Anlage KAP-BET
+- Ob die ausländische Steuer nach dem Abkommen wirklich in dieser Höhe anrechenbar ist
+- Kryptowährungen, sie gehören nicht in die Anlage KAP
+- Zinsen vom Finanzamt auf Steuererstattungen, Erträge aus Lebensversicherungen
+- Wertlos gewordene oder ausgebuchte Aktien im ausländischen Depot
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du bist Mitglied einer Kirche, die Kirchensteuer erhebt, oder deine Bank hat Kirchensteuer einbehalten. Dann gilt ein anderer Steuersatz.
+- Fonds oder ETFs in einem ausländischen Depot. Sie gehören in die Anlage KAP-INV, mit Vorabpauschale und Teilfreistellung. In einem deutschen Depot rechnet die Bank das schon ab.
+- Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs.
+- Geld auf einem verzinsten Fremdwährungskonto, das du umgetauscht oder ausgegeben hast. Der Kursgewinn kann steuerpflichtig sein.
+- Bei Aktien im ausländischen Depot gab es Aktiensplit, Abspaltung, Fusion, Umtausch, Bezugsrechte oder Dividende in Aktien.
+- Aktien im ausländischen Depot sind geerbt, geschenkt, vom Arbeitgeber oder aus einem anderen Depot übertragen.
+- Du hattest in den letzten fünf Jahren mindestens 1 % an einer der Gesellschaften.
+- Zinsen oder Gewinnanteile von Angehörigen, von der eigenen GmbH oder von jemandem, mit dem ihr verflochten seid, auch Darlehen an andere Privatpersonen.
+- Konten oder Depots gehören zu einem Betrieb oder zu einer Vermietung.
+- Du hattest im Jahr deinen Wohnsitz nicht durchgehend in Deutschland oder auch einen in einem anderen Land.
+- Ihr gebt eine gemeinsame Steuererklärung ab, und beide haben Kapitalerträge oder ein gemeinsames Konto oder Depot.
+- Dividende einer deutschen Firma im ausländischen Depot. Für die deutsche Steuer darauf gibt es eigene Nachweise.
+- Auf einer Steuerbescheinigung steht ein Betrag zu Zeile 10, 11, 14 oder 15 der Anlage KAP oder ein Hinweis auf § 36a EStG oder auf Erträge, die der tariflichen Steuer unterliegen.
+- Ausländische Steuer aus einem Land ohne Doppelbesteuerungsabkommen mit Deutschland oder fiktive Quellensteuer.
+
+</details>
+
 **Gar nicht enthalten**
 
-- Einkommensteuer mit Lohn, Familie, Vermietung oder Kapitalerträgen, und die Lohnsteuer
+- Einkommensteuer als Ganzes mit Lohn, Familie, Vermietung oder Kapitalerträgen. Die Anlagen N, V und KAP gibt es nur einzeln. Auch nicht die Lohnsteuer für Arbeitgeber
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf

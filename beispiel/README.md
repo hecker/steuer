@@ -24,6 +24,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
+| `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
+| `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
 
@@ -156,3 +158,38 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Übrige Kosten:** umgelegt 12 × 145 + 120 = 1.860,00 €, Verwaltung 12 × 25 = 300,00 €, Fahrten 168 km × 0,30 € = 50,40 €.
 - **Überschuss:** 11.340,00 − 10.730,90 = **609,10 €**. In ganzen Euro, zu deinen Gunsten gerundet: 11.340 − 10.732 = 608 €.
 - **15-%-Grenze:** Arbeiten seit dem Kauf netto 2.400 + 5.000 + 150 = 7.550 € von 24.000 €.
+
+**Angestellte, Anlage N 2026:**
+
+| Werbungskosten | € | Rechenweg |
+| --- | ---: | --- |
+| Arbeitsweg | 945,60 | 130 Tage × 24 km × 0,38 € = 1.185,60, minus 240 Zuschuss |
+| Homeoffice | 510,00 | 85 Tage × 6 € |
+| Arbeitsmittel | 425,65 | Schreibtisch 1.190 / 156 Monate × 9 = 68,65, Monitor 297,50 × 80 % = 238, Tasche 119 |
+| Telefon | 108,00 | 45 € × 20 % = 9 €, 12 Monate |
+| Fortbildung, Bewerbung | 404,50 | 380 + 24,50 |
+| Dienstreise | 219,40 | 320 km × 0,30 = 96, Hotel 89, Parken 12, Verpflegung 14 + (14 − 5,60 für das Frühstück) |
+| Gewerkschaft | 312,00 | |
+| **Summe** | **2.925,15** | mehr als 1.230 + 312 |
+
+**Einkünfte:** 48.000 − 2.925,15 = **45.074,85 €**.
+
+**Kapitalerträge, Anlage KAP 2026:**
+
+| Schritt | € | Rechenweg |
+| --- | ---: | --- |
+| Verkauf von 15 Aktien | 2.994,00 | 3.300 $ / 1,10 = 3.000, minus Gebühr 6,60 $ / 1,10 = 6 |
+| Die 10 ältesten Stück | −804,00 | (1.000 + 5) $ / 1,25 |
+| 5 der nächsten 10 Stück | −627,09 | 1.500 $ / 1,20 = 1.250, Gebühr 4,17, davon die Hälfte |
+| Gewinn | 1.562,91 | |
+| Aktienverlust der deutschen Bank | −300,00 | |
+| Aktienverlust aus Vorjahren | −500,00 | |
+| Erträge der deutschen Bank | 1.400,00 | |
+| Ausländische Erträge | 350,00 | 110 $ / 1,10 = 100, 190 CHF / 0,95 = 200, Zinsen 50 |
+| Sparer-Pauschbetrag | −900,00 | 1.000 − 100, die an anderer Stelle verbraucht sind |
+| **Zu versteuern** | **1.612,91** | |
+| 25 % | 403,23 | |
+| Ausländische Steuer | −45,00 | 16,50 $ / 1,10 = 15, (66,50 − 38) CHF / 0,95 = 30 |
+| Solidaritätszuschlag | 19,70 | 5,5 % von 358,23, Bruchteile fallen weg |
+| Schon einbehalten | −211,00 | 200 + 11 |
+| **Nachzahlung** | **166,93** | |

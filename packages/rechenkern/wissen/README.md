@@ -67,6 +67,14 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anlage V: Ob das Feld für die Kürzung bei verbilligter Vermietung Nachkommastellen nimmt. Das Programm nennt den Prozentsatz mit zwei Stellen und weist darauf hin.
 - Anlage V: Wie nach späteren Baukosten bei degressiver Abschreibung (§ 7 Abs. 5a EStG) weiter abzuschreiben ist. H 7.4 EStH nennt den Fall nicht. Das Programm bricht ab.
 - Anlage V: Ob die drei Jahre nach dem Kauf am gleichen Kalendertag oder am Tag davor enden. Das BMF-Schreiben vom 26.01.2026 (Rn. 62) sagt nur „taggenau“. Das Programm zählt den gleichen Kalendertag noch mit.
+- Anlage N: Alle Zeilen für 2026, den Vordruck haben wir am 01.01.2027 nicht gefunden. Die Zeilen für 2025 stammen aus einem Nachdruck auf der Seite eines Softwareanbieters.
+- Anlage N: Wie Beträge mit Cent in Felder für ganze Euro kommen. Das Programm zeigt Cent.
+- Anlage N: Ob bei weniger als 10 % beruflicher Nutzung eines Arbeitsmittels etwas abziehbar ist. Das Programm bricht ab.
+- Anlage N: Eine amtliche Quelle für die Pauschale von 16 € für Kontoführung. Das Programm kennt keine.
+- Anlage KAP: Alle Zeilen für 2026, und die Zeilen für 2025 nur aus einem Nachdruck. Auch hier ist offen, wie auf ganze Euro zu runden ist.
+- Anlage KAP: Ob Gewinne mit Aktien deutscher Firmen im ausländischen Depot in Zeile 18 oder 19 gehören.
+- Anlage KAP: Wie das Finanzamt die Steuer von 25 % auf Cent oder Euro rundet. Das Programm rundet kaufmännisch auf Cent.
+- Anlage KAP: Vorabpauschale und Teilfreistellung für Fonds in ausländischen Depots sind nicht recherchiert, das Programm bricht ab. Kirchensteuer auf Kapitalerträge ebenso.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 

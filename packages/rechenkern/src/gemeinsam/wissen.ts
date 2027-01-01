@@ -1,6 +1,10 @@
 import bescheid2025 from "../../wissen/2025/bescheid.json" with { type: "json" };
 import bescheid2026 from "../../wissen/2026/bescheid.json" with { type: "json" };
 import bescheid2027 from "../../wissen/2027/bescheid.json" with { type: "json" };
+import anlageKap2025 from "../../wissen/2025/anlage-kap.json" with { type: "json" };
+import anlageKap2026 from "../../wissen/2026/anlage-kap.json" with { type: "json" };
+import anlageN2025 from "../../wissen/2025/anlage-n.json" with { type: "json" };
+import anlageN2026 from "../../wissen/2026/anlage-n.json" with { type: "json" };
 import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
 import einkommensteuer2025 from "../../wissen/2025/einkommensteuer.json" with { type: "json" };
 import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
@@ -112,6 +116,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   vermietung2025, vermietung2026,
   krypto2025, krypto2026,
   aktienvergleich2027, altersvorsorgedepot2027,
+  anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
 ];
 
 export class Wissen {
@@ -149,6 +154,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   vermietung: "Anlage V",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
+  "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
   koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding", ebilanz: "E-Bilanz",
 };
 

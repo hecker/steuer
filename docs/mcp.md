@@ -47,7 +47,7 @@ Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schr
 | --- | --- |
 | `dateien` | Namen der Dateien im Ordner, ohne Inhalt |
 | `anleitung` | Skills und Dateiformate lesen |
-| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `holding`, `gmbh`, `anteilstausch`, `anlage-v`, `krypto`, `aktienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `rechnung`, `konto`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen |
+| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `holding`, `gmbh`, `anteilstausch`, `anlage-v`, `krypto`, `aktienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-kap`, `rechnung`, `konto`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen |
 
 Jeder Skill aus `.agents/skills` ist auch ein Prompt. In manchen Programmen wählst du ihn aus einer Liste.
 
