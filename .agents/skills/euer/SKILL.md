@@ -36,7 +36,7 @@ Bitte um:
 - Zahlungen an das Finanzamt und die Voranmeldungen
 - Liste der Homeoffice-Tage und der Fahrten mit dem privaten Auto
 
-Gibt es schon eine Buchungsdatei aus den Voranmeldungen, ergänze sie. Jede Bewegung auf dem Geschäftskonto muss erklärt sein: Buchung, privat oder Umbuchung zwischen eigenen Konten (keine Buchung). Das prüft Schritt 4, wenn der Mensch den Auszug als CAMT.053 oder CSV herunterlädt.
+Gibt es schon eine Buchungsdatei aus den Voranmeldungen, ergänze sie. Jede Bewegung auf dem Geschäftskonto muss erklärt sein: Buchung, privat oder Umbuchung zwischen eigenen Konten (keine Buchung). Das prüft Schritt 4, wenn der Mensch den Auszug als CAMT.053 oder CSV herunterlädt. Gibt es nur ein PDF, z. B. von der Kreditkarte, übertrag es nach `docs/auszugsdatei.md`. Liegt das Konto bei Qonto oder läuft der Verkauf über Stripe, nenn ihm `docs/abruf.md`.
 
 ## 3. Buchungen schreiben
 
@@ -79,7 +79,7 @@ pnpm steuern euer ~/Steuern/2025/buchungen-2025.json
 
 Mit `--json` bekommst du dieselben Zahlen für die Weiterverarbeitung.
 
-**Kontoabgleich:** Liegt der Auszug als CAMT.053 oder CSV vor, lies `docs/kontoabgleich.md` und starte vor dem Erklären:
+**Kontoabgleich:** Liegt der Auszug als CAMT.053, CSV oder Auszugsdatei vor, lies `docs/kontoabgleich.md` und starte vor dem Erklären:
 
 ```sh
 pnpm steuern konto ~/Steuern/2025/buchungen-2025.json --auszug ~/Steuern/2025/auszug.xml --angaben ~/Steuern/2025/konto-2025.json

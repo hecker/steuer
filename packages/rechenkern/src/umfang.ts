@@ -18,6 +18,7 @@ import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
+import { ABRUF_NICHT_UNTERSTUETZT } from "./konto/auszugsdatei.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offenlegung/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
@@ -136,9 +137,16 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Kontoauszug mit den Buchungen abgleichen",
-    fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV",
+    fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: KONTO_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    titel: "Umsätze und Belege aus Qonto und Stripe holen",
+    fuerWen: "alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz",
+    jahre: unterstuetzteJahre("umsatzsteuer"),
+    nichtUnterstuetzt: ABRUF_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
   {

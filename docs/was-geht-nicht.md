@@ -17,7 +17,8 @@
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
-| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
+| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
+| **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
@@ -319,12 +320,25 @@
 **Kontoauszug mit den Buchungen abgleichen**
 
 - Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei
-- Andere Formate als CAMT.053 (Version 02 und 08) und CSV, z. B. MT940, PDF, Excel und ZIP. ZIP vorher entpacken
+- Andere Formate als CAMT.053 (Version 02 und 08), CSV und die Auszugsdatei, z. B. MT940 und Excel. ZIP vorher entpacken
+- PDF direkt einlesen. Der Auszug muss vorher in eine Auszugsdatei übertragen werden, und das PDF muss Anfangs- und Endstand nennen. Falsche Tage und Namen und zwei Fehler, die sich aufheben, erkennt die Prüfung nicht
 - Konten und Umsätze in anderer Währung als Euro
 - Vorgemerkte Umsätze, sie zählen nicht
 - Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz
 - Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
 - Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
+
+**Umsätze und Belege aus Qonto und Stripe holen**
+
+- Andere Banken und Zahlungsdienste als Qonto und Stripe
+- Der laufende Monat. Geholt werden nur ganze, abgelaufene Monate
+- Konten und Guthaben in anderer Währung als Euro. Stripe-Rechnungen in Fremdwährung stehen ohne Betrag in der Liste
+- Qonto: mehr als 10.000 Umsätze je Konto und Monat, vorgemerkte und abgelehnte Umsätze, Rechnungen ohne Umsatz und fremde Konten, die Qonto nur anzeigt
+- Stripe: Plattformen (Connect), Karten (Issuing), Kredite, Rücklagen, einbehaltene Steuer und Gutschriften als eigene Belege
+- Die Rechnungen, die Stripe dir über seine Gebühren schreibt. Welche Umsatzsteuer darauf liegt, steht nur dort
+- Welche Stripe-Rechnung zu welcher Zahlung gehört
+- An welchem Tag eine Zahlung über Stripe für die Steuer zählt. Die Datei nennt den Tag, an dem Stripe sie angelegt hat
+- Buchungen anlegen. Der Abruf legt nur Auszüge und Belege ab
 
 **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis**
 

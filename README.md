@@ -29,7 +29,8 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
-| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
+| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
+| **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
@@ -48,7 +49,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 411 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 421 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -58,7 +59,7 @@ Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl m
 
 Unter jeder Ausgabe stehen Version und Commit, auch in der App. „Freigegeben“ heißt: genau der Stand einer [Freigabe](https://github.com/hecker/steuern/releases), für den alle Tests bestanden sind. Das Testprotokoll liegt dort dabei. „Nicht freigegeben“ ist ein Stand dazwischen. Er trägt schon die Nummer der nächsten Version. „Dateien geändert“ heißt, dass etwas am Programm verändert wurde.
 
-Schau vor jeder Abgabe ins [Änderungsprotokoll](CHANGELOG.md). Dort stehen geänderte Ergebnisse und fehlerhafte Versionen. Das Programm ruft nichts aus dem Netz ab und kann dich nicht selbst warnen.
+Schau vor jeder Abgabe ins [Änderungsprotokoll](CHANGELOG.md). Dort stehen geänderte Ergebnisse und fehlerhafte Versionen. Das Programm sucht nicht nach neuen Versionen und kann dich nicht selbst warnen.
 
 ## Installation
 
@@ -143,12 +144,12 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 1. Lege einen Ordner **außerhalb** dieses Projekts an, z. B. `~/Steuern/2026/`. Dort kommen Belege und Kontoauszüge hinein.
 2. Starte deinen Agenten im Ordner `steuern` und sag, was du brauchst: „Bereite meine Umsatzsteuer-Voranmeldung für März 2026 vor. Meine Unterlagen liegen in ~/Steuern/2026.“
 3. Der Agent fragt nach, was fehlt, und legt deine Buchungsdatei in deinem Ordner an. Das Format steht in [`docs/buchungsdatei.md`](docs/buchungsdatei.md).
-4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist.
+4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist. Gibt es nur ein PDF, z. B. von der Kreditkarte, überträgt der Agent es in eine [Auszugsdatei](docs/auszugsdatei.md), und das Programm prüft, ob sie aufgeht. Aus Qonto und Stripe holt [`pnpm abruf`](docs/abruf.md) Umsätze und Belege.
 5. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
 
 Für die Einkommensteuer gibt es den Skill `einkommensteuer` und die [Einkommensteuerdatei](docs/einkommensteuerdatei.md). Für den Jahresabschluss einer Holding geht es genauso, das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md). Für eine GmbH oder UG mit laufendem Geschäft gibt es den Skill `jahresabschluss-gmbh` und die [Abschlussdatei](docs/abschlussdatei.md). Für eingebrachte GmbH-Anteile gibt es den Skill `anteilstausch`, das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Für eine vermietete Wohnung gibt es den Skill `anlage-v` und die [Vermietungsdatei](docs/vermietungsdatei.md). Einen Bescheid vergleicht der Skill `steuerbescheid` mit deiner Erklärung, das Format steht in [`docs/bescheiddatei.md`](docs/bescheiddatei.md). Für Angestellte gibt es den Skill `anlage-n` und die [Datei für die Anlage N](docs/anlage-n-datei.md). Für Zinsen, Dividenden und Aktien gibt es `anlage-kap` und die [Datei für die Anlage KAP](docs/anlage-kap-datei.md). Mit einem Agenten durchgespielt sind diese Skills noch nicht.
 
-**Datenschutz:** Das Rechenprogramm läuft nur auf deinem Rechner. Was der Agent liest, also auch deine Belege, geht an den Anbieter des Agenten. Lies vorher, was er damit macht. Willst du das nicht, schreib die Buchungsdatei von Hand und nutze nur die Befehle oben.
+**Datenschutz:** Das Rechenprogramm läuft nur auf deinem Rechner. Eine Verbindung ins Netz öffnet es nur, wenn du `pnpm abruf qonto` oder `pnpm abruf stripe` startest: dann zu Qonto oder Stripe, nur zum Lesen, mit einem Schlüssel aus dem Schlüsselbund deines Systems. Alle anderen Befehle, die App und der MCP-Server öffnen keine. Näheres steht unter [Abruf](docs/abruf.md#wann-eine-verbindung-entsteht). Was der Agent liest, also auch deine Belege, geht an den Anbieter des Agenten. Lies vorher, was er damit macht. Willst du das nicht, schreib die Buchungsdatei von Hand und nutze nur die Befehle oben.
 
 ## Deine Zahlen im Browser ansehen
 

@@ -13,7 +13,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
 | `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
-| [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern |
+| [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern, dazu eine Kreditkarte, aus einem PDF übertragen |
 | `anteilstausch-2026.json` | Gründerin bringt 70 % ihrer GmbH zum Buchwert in ihre Holding ein, dazu drei geplante Schritte |
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
@@ -127,6 +127,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Zugeordnet: 1.190,00 €, −59,50 € und 357,00 € für zwei Rechnungen (238,00 + 119,00).
 - Offen: −700,00 € und −59,50 € ohne Buchung, das Fachbuch (−42,80 €) ohne Umsatz, und eine Auszahlung von 288,50 € zu einer Rechnung über 297,50 € (9,00 € Gebühr nicht gebucht).
 - Unterschied: −700,00 − 59,50 + 42,80 − 9,00 = **−725,70 €**.
+
+**Kreditkarte März 2026:** −120,00 € + 120,00 − 35,70 − 23,80 = **−59,50 €**.
 
 **Anteilstausch 2026:** Übergang am 02.03.2026, die Sperrfrist läuft vom 03.03.2026 bis 02.03.2033.
 

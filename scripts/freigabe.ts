@@ -63,7 +63,7 @@ export function freigabetext(version: string, changelog: string, fehlerhaft: Feh
 
 - **Nicht jeder Fall ist unterstützt.** \`umfang.md\` nennt, was geht und was nicht. Trifft ein nicht unterstützter Fall zu, stimmt das Ergebnis nicht.
 - Eigene Berechnung, keine Steuerberatung. Bitte jedes Ergebnis vor der Abgabe prüfen.
-- Wird diese Version später als fehlerhaft erkannt, steht die Warnung hier oben und im [Änderungsprotokoll](https://github.com/hecker/steuern/blob/main/CHANGELOG.md). Das Programm selbst ruft nichts aus dem Netz ab.
+- Wird diese Version später als fehlerhaft erkannt, steht die Warnung hier oben und im [Änderungsprotokoll](https://github.com/hecker/steuern/blob/main/CHANGELOG.md). Das Programm selbst sucht nicht danach.
 
 ## Dateien
 

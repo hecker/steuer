@@ -52,6 +52,7 @@ const AUFRUFE: readonly string[][] = [
   ["rechnung", "beispiel/e-rechnung-2026.xml", "--json"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.csv`, "--angaben", `${KONTO}/konto-csv-2026.json`, "--json"],
+  ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--auszug", `${KONTO}/kreditkarte-2026-03.json`, "--json"],
   ["umfang"],
   ["--hilfe"],
 ];
@@ -97,6 +98,9 @@ test("Paket: Version und Commit stimmen auch ohne .git", () => {
 test("Paket: Befehl, App, MCP-Server, Skills und Lizenz sind dabei, Tests und TypeScript nicht", () => {
   const hilfe = execFileSync("npx", ["--no-install", "steuern", "app", "--hilfe"], { cwd: join(ziel, "leer"), encoding: "utf8", shell: process.platform === "win32" });
   assert.match(hilfe, /steuern app --beispiel/);
+  // „abruf“ ohne Auftrag zeigt nur die Hilfe und öffnet keine Verbindung.
+  const abruf = spawnSync(process.execPath, [join(installiert, "packages/cli/src/paket.js"), "abruf"], { encoding: "utf8" });
+  assert.match(abruf.stdout, /steuern abruf zugang qonto/, abruf.stderr);
   const frage = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } });
   const mcp = spawnSync(process.execPath, [join(installiert, "packages/cli/src/paket.js"), "mcp", join(installiert, "beispiel")], { input: `${frage}\n`, encoding: "utf8" });
   assert.equal(JSON.parse(mcp.stdout).result.serverInfo.version, ermittleStand(wurzel).version, mcp.stderr);
