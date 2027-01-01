@@ -14,12 +14,19 @@ export interface Gewinnschaetzung {
   /** Für das ganze Jahr */
   gewinnCent: Cent;
   ausBuchungen: boolean;
+  /** Aus so vielen Monaten ist der Rest des Jahres hochgerechnet. null: eigener Betrag oder nichts mehr offen */
+  hochgerechnetAusMonaten: number | null;
+  /** Steht oben beim Ergebnis */
+  warnung: string | null;
   rechenweg: string[];
   hinweise: string[];
 }
 
 /** Umsatzsteuer ist im Jahr nur ein durchlaufender Posten. Mitten im Jahr verzerrt sie den Gewinn: eingenommen, aber noch nicht gezahlt. */
 const UMSATZSTEUER: readonly string[] = ["vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "vorsteuer", "gezahlteUmsatzsteuer"];
+
+/** Darunter steht die Warnung oben beim Ergebnis. Eigene Grenze, keine Steuerregel. */
+const WENIGE_MONATE = 3;
 
 function ohneUmsatzsteuer(euer: Euer): Euer {
   const einnahmen = euer.einnahmen.filter((p) => !UMSATZSTEUER.includes(p.schluessel));
@@ -59,9 +66,11 @@ export function schaetzeGewinn(a: Vorauszahlungsdatei, buchhaltung: Buchhaltung 
     const offen = offeneZahlungen(buchhaltung).length;
     if (offen > 0) hinweise.push(`${offen} ${offen === 1 ? "Rechnung ist" : "Rechnungen sind"} noch nicht bezahlt und ${offen === 1 ? "fehlt" : "fehlen"} im bisherigen Gewinn. Erwartest du das Geld noch in diesem Jahr, gehört es in „rest“.`);
     hinweise.push(...voll.hinweise);
-  } else if (bis !== null) rechenweg.push(`Bisheriger Gewinn bis ${tagAlsText(bis)}, von dir angegeben: ${alsText(laufendCent)}.`);
+  } else if (bis !== null) rechenweg.push(`Bisheriger Gewinn bis ${tagAlsText(bis)}, von dir angegeben: ${alsText(laufendCent)}. Er muss ohne Umsatzsteuer sein und vor ${a.art === "person" ? "Einkommensteuer" : "Körperschaftsteuer"} und Gewerbesteuer.`);
 
   let restCent: Cent;
+  let hochgerechnetAusMonaten: number | null = null;
+  let warnung: string | null = null;
   if (rest.art === "betrag") {
     restCent = rest.betrag;
     if (letzter < 12) rechenweg.push(`${bis === null ? "Gewinn für das ganze Jahr" : "Gewinn für den Rest des Jahres"}, deine Annahme: ${alsText(restCent)}.`);
@@ -69,16 +78,19 @@ export function schaetzeGewinn(a: Vorauszahlungsdatei, buchhaltung: Buchhaltung 
     const erster = a.beginn === null ? 1 : monatVon(a.beginn);
     const gebucht = letzter - erster + 1;
     const offen = 12 - letzter;
+    if (offen > 0 && laufendCent < 0) throw new SteuernFehler(`Bis ${tagAlsText(bis ?? a.stand)} steht ein Verlust von ${alsText(-laufendCent)}. Einen Verlust rechnet das Programm nicht hoch, denn oft steckt ein einmaliger Kauf dahinter. Trag unter „gewinn“, „rest“ den Betrag ein, den du für die übrigen ${offen} Monate erwartest.`);
     restCent = anteil(laufendCent, offen, gebucht);
     if (offen > 0) {
-      rechenweg.push(`Annahme: Es geht so weiter wie bisher. ${alsText(laufendCent)} ÷ ${gebucht} Monate × ${offen} Monate = ${alsText(restCent)}.`);
+      hochgerechnetAusMonaten = gebucht;
+      if (gebucht < WENIGE_MONATE) warnung = `ACHTUNG, sehr unsicher: Das ganze Jahr ist aus nur ${gebucht === 1 ? "einem Monat" : `${gebucht} Monaten`} hochgerechnet. Ein einziger großer Auftrag oder Einkauf macht alle Beträge falsch. Besser: unter „rest“ einen eigenen Betrag eintragen.`;
+      rechenweg.push(`Annahme: Es geht so weiter wie bisher. ${alsText(laufendCent)} ÷ ${gebucht} ${gebucht === 1 ? "Monat" : "Monate"} × ${offen} ${offen === 1 ? "Monat" : "Monate"} = ${alsText(restCent)}.`);
       hinweise.push("Hochgerechnet wird der Durchschnitt der gebuchten Monate. Gab es einen einmaligen großen Auftrag oder schwankt dein Geschäft über das Jahr, trag unter „rest“ lieber einen eigenen Betrag ein.");
       if (a.beginn !== null && !a.beginn.endsWith("-01")) hinweise.push("Der erste Monat zählt beim Hochrechnen als ganzer Monat, auch wenn du mitten im Monat begonnen hast. Der Gewinn kann dadurch zu niedrig geschätzt sein.");
     }
   }
   const gewinnCent = laufendCent + festCent + restCent;
   rechenweg.push(`Erwarteter Gewinn ${a.jahr}: ${alsText(gewinnCent)}.`);
-  return { bisherCent: laufendCent + festCent, restCent, gewinnCent, ausBuchungen: bis !== null && bisher === null, rechenweg, hinweise };
+  return { bisherCent: laufendCent + festCent, restCent, gewinnCent, ausBuchungen: bis !== null && bisher === null, hochgerechnetAusMonaten, warnung, rechenweg, hinweise };
 }
 
 export function pruefeBuchhaltung(a: Vorauszahlungsdatei, { firma, jahr }: Buchhaltung): void {

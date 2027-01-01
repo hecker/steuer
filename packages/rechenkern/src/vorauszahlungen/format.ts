@@ -3,22 +3,26 @@ import type { Cent } from "../gemeinsam/geld.ts";
 
 export const VORAUS_FORMAT = "steuern-vorauszahlungen/1";
 
-/** Jede Frage muss mit true oder false beantwortet sein. true bricht ab. */
+/** Jede Frage, die zum Fall passt, muss mit true oder false beantwortet sein. true bricht ab. */
 export const VORAUS_AUSSCHLUESSE = {
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr ist nicht das Kalenderjahr. Dann gelten andere Zahlungstage (§ 31 Abs. 2 KStG, § 19 Abs. 1 Satz 2 GewStG).",
-  mehrereGemeinden: "Der Betrieb hat Räume, Lager oder andere feste Orte in mehr als einer Gemeinde oder zieht in diesem Jahr um (§ 28 GewStG).",
+  mehrereGemeinden: "Bei Gewerbesteuer: Der Betrieb hat Räume, Lager oder andere feste Orte in mehr als einer Gemeinde oder zieht in diesem Jahr um (§ 28 GewStG).",
   weitererBetrieb: "Du oder dein Partner habt noch einen weiteren Betrieb, oder ihr seid an einer GbR, KG oder OHG beteiligt (§ 35 EStG).",
   betriebsende: "Der Betrieb oder ein Teil davon wird in diesem Jahr verkauft, verschenkt oder aufgegeben.",
   ausland: "Es gibt Einkünfte aus dem Ausland, oder du wohnst nicht das ganze Jahr in Deutschland.",
   beteiligungen: "Zum Betrieb oder zur Gesellschaft gehören Anteile an anderen Firmen, oder sie ist eine Holding. Dividenden und Verkäufe zählen anders (§ 8b KStG, § 9 Nr. 2a GewStG).",
-  grundbesitz: "Ein eigenes Grundstück oder Gebäude gehört zum Betrieb (§ 9 Nr. 1 GewStG).",
-  hoheFinanzierungskosten: "Zinsen, Mieten, Leasing und Lizenzen des Betriebs können zusammen über 200.000 € im Jahr liegen (§ 8 Nr. 1 GewStG).",
+  grundbesitz: "Bei Gewerbesteuer: Ein eigenes Grundstück oder Gebäude gehört zum Betrieb (§ 9 Nr. 1 GewStG).",
+  hoheFinanzierungskosten: "Bei Gewerbesteuer: Zinsen, Mieten, Leasing und Lizenzen des Betriebs können zusammen über 200.000 € im Jahr liegen (§ 8 Nr. 1 GewStG).",
   vermietungNeu: "Du erwartest einen Verlust aus einer Wohnung oder einem Haus, das du in diesem Jahr kaufst oder fertig baust. Er zählt bei Vorauszahlungen erst im nächsten Jahr (§ 37 Abs. 3 Satz 8 EStG).",
   sondertarif: "Du bekommst Elterngeld, Arbeitslosengeld oder anderen Lohnersatz, eine Abfindung oder nutzt eine andere Sonderregel für den Steuersatz (§§ 32b, 34, 34a EStG).",
   verlustAnderesJahr: "Bei der Einkommensteuer soll ein Verlust aus einem anderen Jahr zählen (§ 10d EStG).",
   befreiung: "Der Betrieb oder die Gesellschaft kann ganz oder zum Teil von der Steuer befreit sein, z. B. kleine Solaranlagen, Pflege, Unterricht oder Gemeinnützigkeit (§ 3 GewStG, § 5 KStG).",
 } as const;
 export type VorausAusschluss = keyof typeof VORAUS_AUSSCHLUESSE;
+/** Zählen nur, wenn Gewerbesteuer anfällt. Freie Berufe betrifft das nicht. */
+export const NUR_BEI_GEWERBESTEUER: readonly VorausAusschluss[] = ["mehrereGemeinden", "grundbesitz", "hoheFinanzierungskosten"];
+/** Betreffen nur die Einkommensteuer, nicht GmbH und UG */
+export const NUR_BEI_PERSONEN: readonly VorausAusschluss[] = ["weitererBetrieb", "vermietungNeu", "sondertarif", "verlustAnderesJahr"];
 
 export const VORAUS_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gewinn aus den Buchungen für ein Jahr ohne EÜR und für GmbH und UG. Dann trägst du den bisherigen Gewinn selbst ein",

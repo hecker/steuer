@@ -7,7 +7,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import { leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
 import {
-  type EstAnnahmen, type Festsetzung, type Gewinnangabe, type GewstAnnahmen, type KstAnnahmen, type Rest, type UstAnnahmen, VORAUS_AUSSCHLUESSE, VORAUS_FORMAT, type VorausAusschluss, type Vorauszahlungsdatei,
+  type EstAnnahmen, type Festsetzung, type Gewinnangabe, type GewstAnnahmen, type KstAnnahmen, NUR_BEI_GEWERBESTEUER, NUR_BEI_PERSONEN, type Rest, type UstAnnahmen, VORAUS_AUSSCHLUESSE, VORAUS_FORMAT, type VorausAusschluss, type Vorauszahlungsdatei,
 } from "./format.ts";
 
 const HOECHSTER_HEBESATZ = 2000;
@@ -94,8 +94,8 @@ function leseUst(l: HoldingLeser, jahr: number): UstAnnahmen {
     const betrag = e.betrag("betrag");
     try {
       const z = leseZeitraum(zeitraum);
-      if (z.rhythmus !== voranmeldung) e.melde(`„zeitraum“ passt nicht zu „voranmeldung“: ${voranmeldung}.`);
-      if (z.jahr !== jahr) e.melde(`„zeitraum“ muss in ${jahr} liegen. Zahlungen für andere Jahre gehören in „weitereZahlungen“.`);
+      if (z.jahr === jahr && z.rhythmus !== voranmeldung) e.melde(`„zeitraum“ passt nicht zu „voranmeldung“: ${voranmeldung}.`);
+      if (z.jahr !== jahr && z.jahr !== jahr - 1) e.melde(`„zeitraum“ muss in ${jahr} liegen, oder in ${jahr - 1}, wenn er noch nicht bezahlt ist. Ältere Zahlungen gehören in „weitereZahlungen“.`);
     } catch (fehler) {
       if (!(fehler instanceof SteuernFehler)) throw fehler;
       e.melde(fehler.message);
@@ -104,6 +104,9 @@ function leseUst(l: HoldingLeser, jahr: number): UstAnnahmen {
   });
   const doppelt = erwartet.map((e) => e.zeitraum).filter((z, i, alle) => alle.indexOf(z) !== i);
   if (doppelt.length > 0) l.melde(`Doppelt in „erwartet“: ${doppelt.join(", ")}.`);
+  // Im Vorjahr kann ein anderer Rhythmus gegolten haben, aber nicht beide zugleich.
+  const vorjahr = erwartet.filter((e) => e.zeitraum.startsWith(`${jahr - 1}-`));
+  if (vorjahr.some((e) => e.zeitraum.includes("Q")) && vorjahr.some((e) => !e.zeitraum.includes("Q"))) l.melde(`„erwartet“ mischt für ${jahr - 1} Monate und Quartale.`);
   return { voranmeldung, dauerfristverlaengerung, erwartet };
 }
 
@@ -148,7 +151,12 @@ export function leseVorauszahlungen(inhalt: string): Vorauszahlungsdatei {
   for (const z of a.weitereZahlungen) if (z.faellig < stand) l.melde(`„weitereZahlungen“, ${z.was}: „faellig“ liegt vor „stand“. Ist es noch offen, trag „stand“ als Tag ein.`);
 
   const x = l.abschnitt("ausschluss");
-  for (const [frage, text] of Object.entries(VORAUS_AUSSCHLUESSE) as [VorausAusschluss, string][]) if (x.antwort(frage)) fehler.push(`Nicht unterstützt: ${text} Bitte an eine Steuerberatung wenden.`);
+  const trifftZu = (frage: VorausAusschluss): boolean => !(NUR_BEI_GEWERBESTEUER.includes(frage) && a.gewerbesteuer === null) && !(NUR_BEI_PERSONEN.includes(frage) && art === "gesellschaft");
+  for (const [frage, text] of Object.entries(VORAUS_AUSSCHLUESSE) as [VorausAusschluss, string][]) {
+    if (trifftZu(frage)) {
+      if (x.antwort(frage)) fehler.push(`Nicht unterstützt: ${text} Bitte an eine Steuerberatung wenden.`);
+    } else x.jaNein(frage, false); // darf fehlen, die Antwort ändert hier nichts
+  }
   x.unbekannteFelder();
   l.unbekannteFelder();
   if (fehler.length > 0) throw new SteuernFehler(fehler);

@@ -12,7 +12,7 @@ test("Vorauszahlungen: Text, JSON und Briefe", () => {
   const { status, stdout, stderr } = cli("vorauszahlungen", beispiel);
   assert.equal(status, 0, stderr);
   assert.match(stdout, /Das ist eine Schätzung mit deinen Annahmen, kein Steuerbescheid/);
-  assert.match(stdout, /Jeden Monat zurücklegen: 2\.078,00 €/);
+  assert.match(stdout, /Jeden Monat zurücklegen: 2\.078,00 €, zum ersten Mal jetzt, dann am Monatsanfang bis 12\/2027/);
   assert.match(stdout, /Einkommensteuer: 901,00 € je Termin/);
   assert.match(stdout, /18\.05\.2027\s+Gewerbesteuer, 2\. Rate/);
   assert.match(stdout, /sendet nichts/);

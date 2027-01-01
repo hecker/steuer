@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { VORAUS_AUSSCHLUESSE, berechneEuer, berechneRuecklage, berechneVorauszahlungen, leseBuchhaltung, passendeRate, vorauszahlungstermine } from "../src/index.ts";
-import { ladeWissen } from "../src/gemeinsam/wissen.ts";
 
 // Alle Erwartungen sind von Hand gerechnet, Steuer nach § 32a EStG in der Fassung ab 2026:
 // y = (zvE - 17.799) / 10.000, Steuer = (173,10 y + 2.397) y + 1.034,87, abgerundet auf volle Euro.
@@ -73,7 +72,7 @@ test("Zahlungstage: Wochenende und Feiertag verschieben auf den nächsten Werkta
 });
 
 test("Mindestbeträge: 400 € im Jahr und 100 € je Termin, bei der Gewerbesteuer 50 € je Termin", () => {
-  const w = ladeWissen("vorauszahlungen", 2027);
+  const w = 2027;
   for (const s of ["einkommensteuer", "koerperschaftsteuer"] as const) {
     assert.equal(passendeRate(s, 399_99, w), 0);
     assert.equal(passendeRate(s, 400_00, w), 100_00);
@@ -220,6 +219,10 @@ test("Ganzes Jahr gebucht: der Gewinn ist der aus der EÜR", () => {
 test("Kirchensteuer fehlt sichtbar, alte und künftige Angaben fallen auf", () => {
   const v = werkstatt((d) => { d["einkommensteuer"].kirchensteuerpflichtig = true; }, "2027-05-22");
   assert.equal(v.kirchensteuerFehlt, true);
+  // Vor Anrechnung der Gewerbesteuer: 6.894 × 9 % = 620,46, nicht 3.606 × 9 %
+  assert.equal(v.kirchensteuerBeispielCent, 62046);
+  assert.ok(v.quellen.some((q) => q.titel === "§ 51a EStG"));
+  assert.equal(werkstatt().kirchensteuerBeispielCent, null);
   assert.ok(v.hinweise.some((h) => /Kirchensteuer.*fehlt in allen Beträgen/.test(h)));
   assert.ok(v.hinweise.some((h) => /mehr als ein Monat vergangen/.test(h)));
   assert.ok(!werkstatt(undefined, "2027-05-21").hinweise.some((h) => /mehr als ein Monat/.test(h)));
@@ -246,6 +249,121 @@ test("Jeder ausgeschlossene Fall bricht ab, auch eine offene Frage", () => {
     assert.throws(() => werkstatt((d) => { d["ausschluss"][frage] = true; }), /Nicht unterstützt: .*Steuerberatung/, frage);
     assert.throws(() => werkstatt((d) => { delete d["ausschluss"][frage]; }), new RegExp(frage), frage);
   }
+});
+
+test("Ausschlussfragen zählen nur, wo sie passen", () => {
+  const gewerbe = ["mehrereGemeinden", "grundbesitz", "hoheFinanzierungskosten"];
+  const persoenlich = ["weitererBetrieb", "vermietungNeu", "sondertarif", "verlustAnderesJahr"];
+  const frei = (frage: string, antwort: boolean) => () => werkstatt((d) => { d["gewerbesteuer"] = null; d["ausschluss"][frage] = antwort; });
+  const firma = (frage: string, antwort: boolean) => () => gmbh((d) => { d["ausschluss"][frage] = antwort; });
+  for (const frage of Object.keys(VORAUS_AUSSCHLUESSE)) {
+    if (gewerbe.includes(frage)) assert.doesNotThrow(frei(frage, true), frage);
+    else assert.throws(frei(frage, true), /Nicht unterstützt/, frage);
+    if (persoenlich.includes(frage)) assert.doesNotThrow(firma(frage, true), frage);
+    else assert.throws(firma(frage, true), /Nicht unterstützt/, frage);
+  }
+  assert.doesNotThrow(() => werkstatt((d) => { d["gewerbesteuer"] = null; for (const f of gewerbe) delete d["ausschluss"][f]; }));
+  assert.doesNotThrow(() => gmbh((d) => { for (const f of persoenlich) delete d["ausschluss"][f]; }));
+  assert.throws(() => gmbh((d) => { d["ausschluss"].sondertarif = "ja"; }), /sondertarif/);
+});
+
+const januar = (aendere: (d: Objekt) => void = () => undefined, stand = "2027-01-05") => werkstatt((d) => {
+  Object.assign(d, { stand, gewinn: { bis: null, bisher: null, rest: "48000,00" } });
+  d["einkommensteuer"].festgesetzt.gezahlt = "0,00";
+  d["gewerbesteuer"].festgesetzt.gezahlt = "0,00";
+  aendere(d);
+}, stand);
+const vorjahr = (...zeitraeume: [string, string][]) => (d: Objekt) => { d["umsatzsteuer"].erwartet.unshift(...zeitraeume.map(([zeitraum, betrag]) => ({ zeitraum, betrag }))); };
+
+test("Jahresanfang: offene Umsatzsteuer aus dem Vorjahr fehlt nie still", () => {
+  assert.throws(() => januar(), /Es fehlen 2026-Q4 aus dem Vorjahr/);
+  const v = januar(vorjahr(["2026-Q4", "1500,00"]));
+  assert.deepEqual([v.zahlungen[0]?.faellig, v.zahlungen[0]?.betragCent], ["2027-02-10", 150000]);
+  // 1.500 + 7.600 + 12.000 + 6.000 = 27.100. (27.100 - 2.000) / 12 = 2.091,67. Ohne das Vorjahr wären es 1.966,67.
+  assert.deepEqual([v.ruecklage.summeCent, v.ruecklage.jeMonatCent], [2710000, 209200]);
+  // Nichts offen: "0,00" reicht
+  assert.equal(januar(vorjahr(["2026-Q4", "0,00"])).ruecklage.jeMonatCent, 196700);
+  // Zahlungstag 10.02.2027: an dem Tag noch nötig, danach nicht mehr. Ohne Verlängerung 11.01.2027, denn der 10.01. ist ein Sonntag.
+  assert.throws(() => januar(undefined, "2027-02-10"), /2026-Q4/);
+  assert.doesNotThrow(() => januar(undefined, "2027-02-11"));
+  const ohne = (d: Objekt) => { d["umsatzsteuer"].dauerfristverlaengerung = false; };
+  assert.throws(() => januar(ohne, "2027-01-11"), /2026-Q4/);
+  assert.doesNotThrow(() => januar(ohne, "2027-01-12"));
+  // Erst in diesem Jahr begonnen: kein Vorjahr
+  assert.doesNotThrow(() => januar((d) => { d["beginn"] = "2027-01-02"; }));
+});
+
+test("Jahresanfang mit Meldung je Monat: November und Dezember, auch nach einem Wechsel des Rhythmus", () => {
+  const monatlich = (dauer: boolean) => (d: Objekt) => {
+    d["umsatzsteuer"] = { voranmeldung: "monat", dauerfristverlaengerung: dauer, erwartet: Array.from({ length: 12 }, (_, i) => ({ zeitraum: `2027-${String(i + 1).padStart(2, "0")}`, betrag: "500,00" })) };
+  };
+  assert.throws(() => januar(monatlich(true)), /Es fehlen 2026-11, 2026-12 aus dem Vorjahr/);
+  assert.throws(() => januar(monatlich(false)), /Es fehlen 2026-12 aus dem Vorjahr/);
+  const v = januar((d) => { monatlich(true)(d); vorjahr(["2026-11", "400,00"], ["2026-12", "600,00"])(d); });
+  assert.deepEqual(v.zahlungen.slice(0, 2).map((z) => [z.faellig, z.betragCent]), [["2027-01-11", 40000], ["2027-02-10", 60000]]);
+  // 2026 je Quartal gemeldet, 2027 je Monat
+  assert.doesNotThrow(() => januar((d) => { monatlich(true)(d); vorjahr(["2026-Q4", "1000,00"])(d); }));
+  assert.throws(() => januar(vorjahr(["2026-Q4", "1,00"], ["2026-12", "1,00"])), /mischt für 2026/);
+  assert.throws(() => januar(vorjahr(["2025-Q4", "1,00"])), /„weitereZahlungen“/);
+});
+
+test("Steuern aus früheren Jahren: Hinweis, solange nichts eingetragen ist", () => {
+  const hinweis = /Steuern aus früheren Jahren/;
+  assert.ok(werkstatt().hinweise.some((h) => hinweis.test(h)));
+  assert.ok(!werkstatt((d) => { d["weitereZahlungen"] = [{ was: "Nachzahlung 2025", betrag: "100,00", faellig: "2027-05-03" }]; }).hinweise.some((h) => hinweis.test(h)));
+});
+
+test("Hochrechnung: Verlust bricht ab, wenige Monate warnen, der Brief nennt sie", () => {
+  const bis = (ende: string, bisher: string, rest = "hochrechnen") => werkstatt((d) => { d["gewinn"] = { bis: ende, bisher, rest }; });
+  assert.throws(() => bis("2027-01-31", "-5000,00"), /Verlust von 5\.000,00 €\. Einen Verlust rechnet das Programm nicht hoch.*übrigen 11 Monate/);
+  assert.throws(() => bis("2027-03-31", "-0,01"), /Einen Verlust/);
+  assert.equal(bis("2027-01-31", "-5000,00", "30000,00").gewinn.gewinnCent, 2500000);
+  const einer = bis("2027-01-31", "4000,00");
+  assert.equal(einer.gewinn.gewinnCent, 4800000);
+  assert.match(einer.gewinn.warnung ?? "", /aus nur einem Monat hochgerechnet/);
+  assert.match(einer.briefe[0]?.text ?? "", /bis Jahresende: 44\.000,00 €, hochgerechnet aus dem Durchschnitt von 1 Monat\n/);
+  assert.match(bis("2027-02-28", "8000,00").gewinn.warnung ?? "", /aus nur 2 Monaten/);
+  assert.equal(werkstatt().gewinn.warnung, null);
+  for (const b of werkstatt().briefe) assert.match(b.text, /bis Jahresende: 36\.000,00 €, hochgerechnet aus dem Durchschnitt von 3 Monaten\n/);
+  const eigen = bis("2027-01-31", "4000,00", "44000,00");
+  assert.equal(eigen.gewinn.warnung, null);
+  assert.doesNotMatch(eigen.briefe[0]?.text ?? "", /hochgerechnet/);
+});
+
+test("Kleiner Unterschied passt, der Monatsbetrag rechnet trotzdem genau", () => {
+  const est = (rate: string) => steuer(werkstatt((d) => { d["einkommensteuer"].festgesetzt = raten(rate, "0,00"); }), "einkommensteuer");
+  // 4 × 901 = 3.604 passend. 4 × 926 = 3.704 sind genau 100 € mehr, 4 × 926,01 mehr als 100 €
+  assert.equal(est("903,00").lage, "passt");
+  assert.equal(est("926,00").lage, "passt");
+  assert.equal(est("926,01").lage, "zu-hoch");
+  // Erwartet 3.606: bei 3.506 fehlen genau 100 €
+  assert.equal(est("876,50").lage, "passt");
+  assert.equal(est("876,49").lage, "zu-niedrig");
+  const v = werkstatt((d) => { d["einkommensteuer"].festgesetzt = raten("876,50", "3506,00"); });
+  assert.ok(v.zahlungen.some((z) => z.was === "Einkommensteuer, Nachzahlung nach dem Bescheid" && z.betragCent === 10000));
+});
+
+test("Nur der Soli ist zu hoch: Erklärung statt Brief", () => {
+  const v = werkstatt((d) => {
+    d["einkommensteuer"].festgesetzt = raten("901,00", "901,00");
+    d["gewerbesteuer"].festgesetzt = raten("822,00", "822,00");
+    d["einkommensteuer"].soliFestgesetzt = raten("50,00", "50,00");
+  });
+  assert.equal(steuer(v, "solidaritaetszuschlag").lage, "zu-hoch");
+  assert.deepEqual(v.briefe, []);
+  assert.ok(v.hinweise.some((h) => /^Nur der Solidaritätszuschlag/.test(h)));
+});
+
+test("Jahr vorbei und alles bezahlt: keine Aufforderung, weiter zu zahlen", () => {
+  const weiter = /Zahl sie weiter pünktlich/;
+  const v = januar((d) => {
+    d["einkommensteuer"].festgesetzt.gezahlt = "12000,00";
+    d["gewerbesteuer"].festgesetzt.gezahlt = "7600,00";
+    d["umsatzsteuer"].erwartet = [];
+  }, "2028-02-11");
+  assert.equal(v.ruecklage.summeCent, 0);
+  assert.ok(!v.hinweise.some((h) => weiter.test(h)));
+  assert.ok(werkstatt().hinweise.some((h) => weiter.test(h)));
 });
 
 test("Falsche und fehlende Angaben brechen ab", () => {

@@ -2,7 +2,7 @@ import type { Buchhaltung } from "../buchungen/format.ts";
 import { leseBuchhaltung } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon, monatVon, monatsende, naechsterWerktag, plusTage, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, summe, volleEuro } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, summe, volleEuro } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { voranmeldungsstaende } from "../ueberblick/ueberblick.ts";
 import { feiertagshinweise } from "../umsatzsteuer/pflicht.ts";
@@ -67,6 +67,8 @@ export interface Vorauszahlungsergebnis {
   /** So lange können Finanzamt und Gemeinde noch anpassen */
   anpassungBis: Tag;
   kirchensteuerFehlt: boolean;
+  /** Zur Größenordnung: 9 % der Einkommensteuer vor Anrechnung der Gewerbesteuer. null: keine Kirchensteuer */
+  kirchensteuerBeispielCent: Cent | null;
   briefe: Brief[];
   rechenweg: string[];
   hinweise: string[];
@@ -116,14 +118,19 @@ function offeneRaten(name: string, termine: readonly Tag[], { raten, gezahlt }: 
 }
 
 /** Rate je Termin in vollen Euro. Unter dem Mindestbetrag wird nichts festgesetzt (§ 37 Abs. 5 EStG, § 19 Abs. 5 GewStG). */
-export function passendeRate(steuer: Vorauszahlungssteuer, jahressteuer: Cent, w: Wissen): Cent {
+export function passendeRate(steuer: Vorauszahlungssteuer, jahressteuer: Cent, jahr: number): Cent {
   const rate = volleEuro(Math.floor(Math.max(jahressteuer, 0) / 4));
-  if (steuer === "gewerbesteuer") return rate < w.wert("mindestTerminGewerbesteuer") ? 0 : rate;
-  return jahressteuer < w.wert("mindestJahr") || rate < w.wert("mindestTermin") ? 0 : rate;
+  if (steuer === "gewerbesteuer") return rate < ladeWissen("gewerbesteuer", jahr).wert("vorauszahlungMindestTermin") ? 0 : rate;
+  // § 37 Abs. 5 EStG gilt für beide Steuern (§ 31 Abs. 1 KStG), die Werte stehen bei der Körperschaftsteuer.
+  const w = ladeWissen("koerperschaftsteuer", jahr);
+  return jahressteuer < w.wert("vorauszahlungMindestJahr") || rate < w.wert("vorauszahlungMindestTermin") ? 0 : rate;
 }
 
-/** Abweichungen in dieser Höhe entstehen schon durch das Abrunden der vier Raten. */
-const RUNDUNG: Cent = 4_00;
+/** So genau ist keine Schätzung: Bis zu diesem Unterschied im Jahr gilt „passt“. Eigene Grenze, keine Steuerregel. Der Monatsbetrag rechnet trotzdem genau. */
+const KLEINER_UNTERSCHIED: Cent = 100_00;
+
+/** Nur zur Größenordnung. Der Satz hängt vom Land und der Kirche ab. */
+const KIRCHENSTEUER_BEISPIEL_PROZENT = 9;
 
 function umsatzsteuerzahlungen(a: Vorauszahlungsdatei, buchhaltung: Buchhaltung | null, hinweise: string[]): Zahlung[] {
   const u = a.umsatzsteuer;
@@ -147,6 +154,11 @@ function umsatzsteuerzahlungen(a: Vorauszahlungsdatei, buchhaltung: Buchhaltung 
     const faellig = (s.voranmeldung.frist ?? abgabefrist(bis, u.dauerfristverlaengerung, w)).faellig;
     return s.stand !== "nicht-noetig" && offen > 0 ? [{ was: `Umsatzsteuer ${bezeichnung}`, faellig, betragCent: offen, ueberfaellig: faellig < a.stand }] : [];
   });
+
+  // Am Jahresanfang ist die Umsatzsteuer für das Ende des Vorjahres noch offen.
+  const fehltVorjahr = a.beginn !== null ? [] : zeitraeumeImJahr(a.jahr - 1, u.voranmeldung)
+    .filter((z) => abgabefrist(z.bis, u.dauerfristverlaengerung, w).faellig >= a.stand && !u.erwartet.some((e) => leseZeitraum(e.zeitraum).von <= z.bis && leseZeitraum(e.zeitraum).bis >= z.bis));
+  if (fehltVorjahr.length > 0) throw new SteuernFehler(`„umsatzsteuer“, „erwartet“: Es fehlen ${fehltVorjahr.map((z) => z.schluessel).join(", ")} aus dem Vorjahr, denn der Zahlungstag ist noch nicht vorbei. Ist schon bezahlt oder nichts zu zahlen, "0,00" eintragen. Hast du ${a.jahr - 1} in einem anderen Rhythmus gemeldet, nimm die Zeiträume von dort und trag alle ein, die noch offen sind.`);
 
   const zukunft = zeitraeumeImJahr(a.jahr, u.voranmeldung).filter((z) => (gebuchtBis === null || z.bis > gebuchtBis) && (a.beginn === null || z.bis >= a.beginn));
   const faelligAm = (bis: Tag): Tag => abgabefrist(bis, u.dauerfristverlaengerung, w).faellig;
@@ -186,13 +198,13 @@ export function berechneVorauszahlungen(inhalt: string, buchungen: string | null
   const zeile = (steuer: Vorauszahlungssteuer, erwartetCent: Cent, fuerVorauszahlung: Cent | null, f: Festsetzung): Steuervergleichszeile => {
     const termine = vorauszahlungstermine(steuer, jahr);
     const festgesetztCent = summe(f.raten);
-    const rate = fuerVorauszahlung === null ? null : passendeRate(steuer, fuerVorauszahlung, w);
+    const rate = fuerVorauszahlung === null ? null : passendeRate(steuer, fuerVorauszahlung, jahr);
     zahlungen.push(...offeneRaten(NAMEN[steuer], termine, f, stand));
     const restCent = erwartetCent - Math.max(festgesetztCent, f.gezahlt);
     if (restCent > 0) zahlungen.push({ was: `${NAMEN[steuer]}, Nachzahlung nach dem Bescheid`, faellig: null, betragCent: restCent, ueberfaellig: false });
     const ziel = rate === null ? erwartetCent : 4 * rate;
     // Zu hoch heißt: höher als die Raten, die das Finanzamt nach dieser Schätzung festsetzen würde.
-    const lage = festgesetztCent - ziel > RUNDUNG && festgesetztCent > erwartetCent ? "zu-hoch" : restCent > RUNDUNG ? "zu-niedrig" : "passt";
+    const lage = festgesetztCent - ziel > KLEINER_UNTERSCHIED && festgesetztCent > erwartetCent ? "zu-hoch" : restCent > KLEINER_UNTERSCHIED ? "zu-niedrig" : "passt";
     return {
       steuer, name: NAMEN[steuer], erwartetCent, festgesetztCent, gezahltCent: f.gezahlt, restCent, lage,
       passendeRateCent: lage === "zu-hoch" ? rate : null, naechsterTermin: termine.find((t) => t >= stand) ?? null,
@@ -207,45 +219,49 @@ export function berechneVorauszahlungen(inhalt: string, buchungen: string | null
   zahlungen.push(...a.weitereZahlungen.map((z) => ({ was: z.was, faellig: z.faellig, betragCent: z.betrag, ueberfaellig: false })));
   zahlungen.sort((x, y) => (x.faellig ?? "9999").localeCompare(y.faellig ?? "9999"));
 
+  const kirchensteuerBeispielCent = est?.kirchensteuerpflichtig && haupt.vorAnrechnungCent !== null ? anteil(haupt.vorAnrechnungCent, KIRCHENSTEUER_BEISPIEL_PROZENT, 100) : null;
   const anpassungBis = monatsende(`${jahr}-12-31`, w.wert("anpassungMonate"));
   const briefe = schreibeBriefe({ a, steuern, gewinn, messbetragCent: gewst?.messbetragCent ?? null });
   return {
     art: "vorauszahlungen", jahr, betrieb: a.betrieb, stand, gewinn, steuern, zahlungen,
     ruecklage: berechneRuecklage(zahlungen, a.ruecklage, stand, jahr),
-    anpassungBis, kirchensteuerFehlt: est?.kirchensteuerpflichtig ?? false, briefe, rechenweg,
-    hinweise: [...alleHinweise({ a, steuern, zahlungen, gewinn: einkommen, heute, anpassungBis }), ...hinweise, ...gewinn.hinweise, ...(gelesen?.hinweise ?? [])],
-    quellen: quellen(a, w),
+    anpassungBis, kirchensteuerFehlt: est?.kirchensteuerpflichtig ?? false, kirchensteuerBeispielCent, briefe, rechenweg,
+    hinweise: [...alleHinweise({ a, steuern, zahlungen, gewinn: einkommen, heute, anpassungBis, vorAnrechnungCent: haupt.vorAnrechnungCent, kirchensteuerBeispielCent }), ...hinweise, ...gewinn.hinweise, ...(gelesen?.hinweise ?? [])],
+    quellen: quellen(a, w, briefe.length > 0),
     nichtUnterstuetzt: VORAUS_NICHT_UNTERSTUETZT,
   };
 }
 
-const quellen = (a: Vorauszahlungsdatei, w: Wissen): Quelle[] => [
-  "estg37", "esth37", ...(a.art === "person" ? ["estg32a"] : ["kstg31"]), "solzg3", ...(a.gewerbesteuer ? [...(a.art === "person" ? ["estg35"] : []), "gewstg11", "gewstg19", "gewstr19"] : []), "ao108",
+const quellen = (a: Vorauszahlungsdatei, w: Wissen, antrag: boolean): Quelle[] => [
+  "estg37", "esth37", ...(a.art === "person" ? ["estg32a"] : ["kstg31"]), "solzg3", ...(a.gewerbesteuer ? [...(a.art === "person" ? ["estg35"] : []), "gewstg11", "gewstg19", "gewstr19"] : []), ...(a.einkommensteuer?.kirchensteuerpflichtig ? ["estg51a"] : []), ...(antrag ? ["elster"] : []), "ao108",
 ].flatMap((q) => w.datei.quellen[q] ?? []);
 
 const ALT_NACH_TAGEN = 31;
 
-interface Lage { a: Vorauszahlungsdatei; steuern: Steuervergleichszeile[]; zahlungen: Zahlung[]; gewinn: Cent; heute: Tag; anpassungBis: Tag }
+interface Lage { a: Vorauszahlungsdatei; steuern: Steuervergleichszeile[]; zahlungen: Zahlung[]; gewinn: Cent; heute: Tag; anpassungBis: Tag; vorAnrechnungCent: Cent | null; kirchensteuerBeispielCent: Cent | null }
 
-function alleHinweise({ a, steuern, zahlungen, gewinn, heute, anpassungBis }: Lage): string[] {
+function alleHinweise({ a, steuern, zahlungen, gewinn, heute, anpassungBis, vorAnrechnungCent, kirchensteuerBeispielCent }: Lage): string[] {
   const zuHoch = steuern.some((s) => s.passendeRateCent !== null);
+  const zuHochHaupt = steuern.some((s) => s.steuer !== "gewerbesteuer" && s.passendeRateCent !== null);
   const zuNiedrig = steuern.filter((s) => s.lage === "zu-niedrig");
-  const erstattung = steuern.filter((s) => s.restCent < -RUNDUNG);
+  const erstattung = steuern.filter((s) => s.restCent < -KLEINER_UNTERSCHIED);
   const ueberfaellig = zahlungen.filter((z) => z.ueberfaellig);
   return [
     "Das ist eine Schätzung aus deinen Annahmen. Die Steuer setzen Finanzamt und Gemeinde fest.",
     ...(heute < a.stand ? [`„stand“ (${tagAlsText(a.stand)}) liegt in der Zukunft. Bitte prüfen.`] : []),
     ...(heute > plusTage(a.stand, ALT_NACH_TAGEN) ? [`Deine Angaben sind vom ${tagAlsText(a.stand)}. Seitdem ist mehr als ein Monat vergangen. Aktualisiere die Datei und rechne neu.`] : []),
     ...(heute > anpassungBis ? [`Seit dem ${tagAlsText(anpassungBis)} lassen sich die Vorauszahlungen für ${a.jahr} nicht mehr anpassen.`] : []),
-    ...(a.einkommensteuer?.kirchensteuerpflichtig ? ["Du zahlst Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt in allen Beträgen, auch im Monatsbetrag. Leg dafür extra Geld zurück."] : []),
+    ...(a.einkommensteuer?.kirchensteuerpflichtig ? ["Du zahlst Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt in allen Beträgen, auch im Monatsbetrag. Leg dafür extra Geld zurück.", ...(kirchensteuerBeispielCent === null ? [] : [`Zur Größenordnung: Die Kirchensteuer rechnet von der Einkommensteuer vor Anrechnung der Gewerbesteuer (§ 51a Abs. 2 Satz 3 EStG), hier ${alsText(vorAnrechnungCent ?? 0)}. Bei ${KIRCHENSTEUER_BEISPIEL_PROZENT} % wären das ${alsText(kirchensteuerBeispielCent)} im Jahr. Dein Satz steht im letzten Bescheid. Vom Lohn einbehaltene Kirchensteuer geht davon ab. Mit Kindern ist es weniger, bei Ehepaaren kann es anders sein.`])] : []),
     ...(ueberfaellig.length > 0 ? [`Schon fällig und laut deinen Angaben nicht ganz bezahlt: ${ueberfaellig.map((z) => `${z.was} (${alsText(z.betragCent)})`).join(", ")}. Für jeden angefangenen Monat kann ein Säumniszuschlag dazukommen (§ 240 AO).`] : []),
     ...(zuHoch ? [
-      "Bis ein neuer Bescheid da ist, gelten die alten Beträge. Zahl sie weiter pünktlich. Der Monatsbetrag rechnet deshalb mit ihnen.",
+      ...(steuern.some((s) => s.gezahltCent < s.festgesetztCent) ? ["Bis ein neuer Bescheid da ist, gelten die alten Beträge. Zahl sie weiter pünktlich. Der Monatsbetrag rechnet deshalb mit ihnen."] : []),
       "Die Einkommensteuer und Körperschaftsteuer verteilt das Finanzamt auf gleich große Raten, auch wenn dein Gewinn im Jahr schwankt (H 37 EStH).",
       "Offen: Wie das Finanzamt die Raten rundet, steht nicht im Gesetz. Das Programm rundet auf volle Euro ab.",
       ...(steuern.some((s) => s.steuer === "gewerbesteuer" && s.passendeRateCent !== null) ? ["Ob die Gemeinde auch schon bezahlte Raten senkt, entscheidet sie selbst (R 19.2 Abs. 1 GewStR). Setzt das Finanzamt einen neuen Messbetrag fest, ist sie daran gebunden (§ 19 Abs. 3 GewStG)."] : []),
       "Stimmt die Schätzung nicht, kommt mit dem Steuerbescheid eine Nachzahlung. Begründe den Antrag nur mit Zahlen, die du belegen kannst.",
     ] : []),
+    ...(!zuHochHaupt && steuern.some((s) => s.steuer === "solidaritaetszuschlag" && s.lage === "zu-hoch") ? ["Nur der Solidaritätszuschlag ist nach dieser Schätzung zu hoch. Er folgt der Steuer, zu der er gehört. Eine Vorlage gibt es dafür nicht. Frag das Finanzamt, warum er so festgesetzt ist."] : []),
+    ...(a.weitereZahlungen.length === 0 ? ["Steuern aus früheren Jahren, z. B. eine Nachzahlung oder Umsatzsteuer aus der Jahreserklärung, sind nur enthalten, wenn du sie unter „weitereZahlungen“ einträgst. Dort steht bei dir nichts."] : []),
     ...(zuNiedrig.length > 0 ? [`Die Vorauszahlungen reichen voraussichtlich nicht: ${zuNiedrig.map((s) => `${s.name} ${alsText(s.restCent)}`).join(", ")}. Der Rest ist im Monatsbetrag enthalten. Das Finanzamt kann die Vorauszahlungen auch selbst erhöhen, dann wird ein Teil früher fällig.`] : []),
     ...(erstattung.length > 0 ? [`Voraussichtlich zu viel gezahlt wird bei: ${erstattung.map((s) => `${s.name} ${alsText(-s.restCent)}`).join(", ")}. Dieses Geld ist im Monatsbetrag nicht abgezogen, denn es kommt erst nach einem neuen Bescheid zurück.`] : []),
     ...(gewinn < 0 ? ["Du erwartest einen Verlust. Er kann auch die Steuer anderer Jahre senken (§ 10d EStG, § 10a GewStG). Das rechnet das Programm hier nicht."] : []),

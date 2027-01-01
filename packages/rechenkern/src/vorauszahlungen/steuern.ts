@@ -26,6 +26,8 @@ export interface Jahressteuer {
   /** Grundlage für die Vorauszahlungen. Kleine Abzüge zählen dort nicht mit */
   fuerVorauszahlungCent: Cent;
   soliCent: Cent;
+  /** Steuer vor Anrechnung der Gewerbesteuer. Davon rechnet die Kirchensteuer (§ 51a Abs. 2 Satz 3 EStG). null: Gesellschaft */
+  vorAnrechnungCent: Cent | null;
   rechenweg: string[];
 }
 
@@ -58,6 +60,7 @@ export function schaetzeEinkommensteuer(gewinn: Cent, e: EstAnnahmen, gewst: Gew
     steuerCent: voll.steuer - lohnsteuer,
     fuerVorauszahlungCent: Math.max(fuerVorauszahlung.steuer - lohnsteuer, 0),
     soliCent: soli - e.soliVomLohn,
+    vorAnrechnungCent: voll.tarif,
     rechenweg: [
       `Einkommensteuer: Gewinn ${alsText(betrieb)}${e.weitereEinkuenfte.map((x) => `, ${x.was} ${alsText(einkunft(x.betrag))}`).join("")}, minus Abzüge ${alsText(abzuege)}, zu versteuern ${alsText(voll.zuVersteuern)}. Steuer nach dem ${zusammen ? "Splittingtarif" : "Grundtarif"}: ${alsText(voll.tarif)} (§ 32a EStG).`,
       ...(voll.ermaessigung > 0 ? [`Davon ab: Anrechnung der Gewerbesteuer ${alsText(voll.ermaessigung)} (§ 35 EStG), bleiben ${alsText(voll.steuer)}.`] : []),
@@ -73,7 +76,7 @@ export function schaetzeKoerperschaftsteuer(einkommen: Cent, k: KstAnnahmen, jah
   const zuVersteuern = Math.max(einkommen - verlust.abzug, 0);
   const s = koerperschaftsteuer(zuVersteuern, jahr);
   return {
-    steuerCent: s.koerperschaftsteuer, fuerVorauszahlungCent: s.koerperschaftsteuer, soliCent: s.solidaritaetszuschlag,
+    steuerCent: s.koerperschaftsteuer, fuerVorauszahlungCent: s.koerperschaftsteuer, soliCent: s.solidaritaetszuschlag, vorAnrechnungCent: null,
     rechenweg: [`Körperschaftsteuer: Gewinn plus nicht abziehbare Kosten ${alsText(einkommen)}${verlust.abzug > 0 ? `, minus alte Verluste ${alsText(verlust.abzug)}` : ""}, davon ${ladeWissen("koerperschaftsteuer", jahr).wert("satz")} % = ${alsText(s.koerperschaftsteuer)}. Dazu Solidaritätszuschlag ${alsText(s.solidaritaetszuschlag)} (§ 23 KStG, § 4 SolzG).`],
   };
 }

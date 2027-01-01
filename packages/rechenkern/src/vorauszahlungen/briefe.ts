@@ -20,7 +20,7 @@ export function schreibeBriefe({ a, steuern, gewinn, messbetragCent }: Inhalt): 
     "",
     `Meine Schätzung, Stand ${tagAlsText(a.stand)}:`,
     ...(a.gewinn.bis === null ? [] : [`- Gewinn bis ${tagAlsText(a.gewinn.bis)}: ${alsText(gewinn.bisherCent)}`]),
-    ...(a.gewinn.bis?.endsWith("-12-31") ? [] : [`- erwarteter Gewinn ${a.gewinn.bis === null ? "im ganzen Jahr" : "bis Jahresende"}: ${alsText(gewinn.restCent)}`]),
+    ...(a.gewinn.bis?.endsWith("-12-31") ? [] : [`- erwarteter Gewinn ${a.gewinn.bis === null ? "im ganzen Jahr" : "bis Jahresende"}: ${alsText(gewinn.restCent)}${gewinn.hochgerechnetAusMonaten === null ? "" : `, hochgerechnet aus dem Durchschnitt von ${gewinn.hochgerechnetAusMonaten} ${gewinn.hochgerechnetAusMonaten === 1 ? "Monat" : "Monaten"}`}`]),
     `- Gewinn ${jahr} zusammen: ${alsText(gewinn.gewinnCent)}`,
   ];
   const kopf = (an: string, betreff: string, nummer: string): string[] => ["[Dein Name und deine Anschrift]", "", an, "[Anschrift]", "", "[Ort, Datum]", "", betreff, `${a.betrieb}, ${nummer}`, "", "Guten Tag,", ""];

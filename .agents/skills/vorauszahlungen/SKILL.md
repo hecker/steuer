@@ -28,20 +28,21 @@ Lass dir geben, was da ist:
 - den letzten **Bescheid über Vorauszahlungen** für Einkommensteuer oder Körperschaftsteuer und Soli. Oft steht er am Ende des Steuerbescheids
 - den letzten **Gewerbesteuerbescheid** der Gemeinde, mit Hebesatz
 - den letzten **Einkommensteuerbescheid**, für weitere Einkünfte und Abzüge
-- die **Buchungsdatei** dieses Jahres, falls es sie gibt. Für 2026 kann der Gewinn daraus kommen. Für 2027 und bei GmbH und UG nennt der Mensch den bisherigen Gewinn aus seiner Buchhaltung
+- die **Buchungsdatei** dieses Jahres, falls es sie gibt. Für 2026 kann der Gewinn daraus kommen. Für 2027 und bei GmbH und UG nennt der Mensch den bisherigen Gewinn aus seiner Buchhaltung: ohne Umsatzsteuer, und ohne Einkommen-, Körperschaft- oder Gewerbesteuer abzuziehen. Frag ausdrücklich nach, ob solche Zahlungen darin stecken. Dann braucht ihr den Betrag ohne sie
 - was für dieses Jahr **schon bezahlt** ist und wie viel Geld für Steuern auf der Seite liegt
 
 ## 2. Fragen und Datei schreiben
 
 Lies `docs/vorauszahlungsdatei.md`. Frag nach:
 
-- **Der Rest des Jahres:** Läuft es weiter wie bisher, oder kommt mehr oder weniger? Gab es einen einmaligen großen Auftrag? Dann ist ein eigener Betrag besser als `"hochrechnen"`.
-- **Umsatzsteuer** für jeden Zeitraum, der noch zu zahlen ist
+- **Der Rest des Jahres:** Läuft es weiter wie bisher, oder kommt mehr oder weniger? Gab es einen einmaligen großen Auftrag oder Einkauf, oder sind erst ein oder zwei Monate gebucht? Dann ist ein eigener Betrag besser als `"hochrechnen"`. Nach einem Verlust ist er Pflicht.
+- **Umsatzsteuer** für jeden Zeitraum, der noch zu zahlen ist, im Januar und Februar auch für das Ende des Vorjahres
+- **Offene Steuern aus früheren Jahren:** Nachzahlungen, auch für Umsatzsteuer, und Bescheide, die noch kommen. Sie gehören in `weitereZahlungen`.
 - **Weitere Einkünfte und Abzüge:** Passen die Werte aus dem letzten Bescheid noch?
-- **Kirchensteuer:** Das Programm rechnet sie nicht. Sag das deutlich, wenn jemand sie zahlt.
+- **Kirchensteuer:** Sie fehlt im Ergebnis, das Programm nennt nur eine Größenordnung. Sag das deutlich, wenn jemand sie zahlt.
 - **Grund**, falls ein Antrag geplant ist: ein bis zwei Sätze in den Worten des Menschen. Erfinde keinen.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vorauszahlungen/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vorauszahlungen/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Welche Fragen ohne Gewerbesteuer oder bei GmbH und UG wegfallen, steht in `docs/vorauszahlungsdatei.md`.
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen, vor allem die Annahmen.
 
@@ -53,7 +54,7 @@ pnpm steuern vorauszahlungen ~/Steuern/2027/vorauszahlungen-2027.json
 
 Kommt der Gewinn aus den Buchungen, häng die Buchungsdatei desselben Jahres an, z. B. `--anlage ~/Steuern/2026/buchungen-2026.json`.
 
-1. **Betrag je Monat** und ab wann. Sag dazu, dass er am Monatsanfang zurückgelegt wird.
+1. **Betrag je Monat.** Sag dazu: zum ersten Mal sofort, danach am Monatsanfang. Steht oben „ACHTUNG, sehr unsicher“, sag das zuerst und frag nach einem eigenen Betrag für den Rest des Jahres.
 2. **Die nächsten Zahlungstage.** Ist etwas überfällig, zuerst das.
 3. **Passen die Vorauszahlungen?** Zu hoch, zu niedrig oder passend, je Steuer.
 4. Auf welchen Annahmen das beruht, in wenigen Sätzen.
