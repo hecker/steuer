@@ -46,27 +46,28 @@ test('Agent anklicken: Der Auftrag ist auch kopiert, und da steht, was zu tun is
     await expect(links.nth(i)).toHaveAttribute('href', a.link(text))
     await links.nth(i).focus()
     await page.keyboard.press('Enter')
-    await expect(page.locator('.auftrag [role=status]')).toContainText(`Öffnet sich ${a.name}?`)
-    await expect(page.locator('.auftrag [role=status]')).toContainText('schon kopiert')
+    await expect(page.locator('.meldung')).toContainText(`Öffnet sich ${a.name}?`)
+    await expect(page.locator('.meldung')).toContainText('schon kopiert')
     await expect(page.locator('[data-fertig]')).toHaveAttribute('data-agent', a.name)
   }
   expect(await kopiert(page)).toBe(text)
 })
 
-test('Das Wort „Prompt“ zeigt den Auftrag und kopiert ihn, auch mit der Tastatur', async ({ page }) => {
+test('Das Wort „Prompt“ kopiert den Auftrag, auch mit der Tastatur', async ({ page }) => {
   test.skip(amHandy(), 'am Handy ohne Prompt')
   await page.addInitScript(ablage, true)
   await page.goto('/')
-  const wort = page.getByRole('button', { name: 'Prompt ansehen und kopieren' })
+  const wort = page.getByRole('button', { name: 'Prompt kopieren' })
   await expect(wort).toHaveText('Prompt')
-  await expect(page.locator('[data-auftrag]')).toBeHidden()
+  await expect(page.locator('.blase')).toHaveCSS('opacity', '0')
   await wort.focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('[data-auftrag]')).toBeVisible()
-  await expect(wort).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.locator('.auftrag [role=status]')).toContainText('Kopiert.')
-  await expect(page.locator('.auftrag [role=status]')).toContainText('füg den Prompt ein')
+  await expect(page.locator('.blase [role=status]')).toHaveText('kopiert')
+  await expect(page.locator('.blase')).toHaveCSS('opacity', '1')
   expect(await kopiert(page)).toBe(text)
+  // Der Text bleibt zu, und der Satz springt nicht
+  await expect(page.locator('[data-auftrag]')).toBeHidden()
+  await expect(page.locator('.blase [role=status]')).toHaveText('', { timeout: 4_000 })
 })
 
 test('Ohne Zwischenablage wird der Auftrag gezeigt und markiert', async ({ page }) => {
@@ -76,11 +77,11 @@ test('Ohne Zwischenablage wird der Auftrag gezeigt und markiert', async ({ page 
   await expect(page.locator('[data-auftrag]')).toBeHidden()
   // Der Klick auf einen Agenten zeigt den Prompt zum Kopieren von Hand
   await page.locator('[data-agent]').first().click()
-  await expect(page.locator('.auftrag [role=status]')).toContainText('Sonst kopier ihn von hier.')
+  await expect(page.locator('.meldung')).toContainText('Sonst kopier ihn von hier.')
   await expect(page.locator('[data-fertig]')).toHaveCount(0)
   await expect(page.locator('[data-auftrag]')).toBeVisible()
   await page.locator('.kopieren').click()
-  await expect(page.locator('.auftrag [role=status]')).toContainText('markiert')
+  await expect(page.locator('.meldung')).toContainText('markiert')
   expect((await page.evaluate(() => getSelection()!.toString())).replace(/\n+/g, '\n').trim()).toBe(text)
 })
 
@@ -110,7 +111,6 @@ test('Nichts auf der Startseite ist abgeschnitten', async ({ page }) => {
   for (const width of [1440, 768, 430, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    if (!amHandy()) await page.locator('.auftrag .kopieren').click()
     const zuBreit = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main section, main section *')].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.tagName}.${e.className}`),
     )

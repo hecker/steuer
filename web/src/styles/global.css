@@ -349,7 +349,12 @@ section {
   background: var(--akzent);
 }
 
-/* Das Wort „Prompt“ im Satz: gepunktet unterstrichen, zeigt und kopiert den Text. */
+/* Das Wort „Prompt“ im Satz kopiert den Text. Darüber steht bei Maus und Fokus „kopieren“, danach kurz „kopiert“ mit Haken. */
+.wort {
+  position: relative;
+  white-space: nowrap;
+}
+
 .auftrag .kopieren,
 .auftrag .kopieren:hover {
   min-width: 0;
@@ -364,9 +369,70 @@ section {
   transform: none;
 }
 
-.auftrag .kopieren:hover {
+.auftrag .kopieren:hover,
+.wort[data-fertig] .kopieren {
   color: var(--akzent);
   text-decoration-color: currentColor;
+}
+
+.wort[data-fertig] .kopieren {
+  text-decoration-style: solid;
+}
+
+.blase {
+  position: absolute;
+  bottom: calc(100% + 0.3rem);
+  left: 50%;
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.5rem;
+  background: var(--text);
+  color: var(--grund);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.25rem);
+  transition:
+    opacity 0.15s,
+    transform 0.15s ease-out;
+}
+
+.blase [role='status']:empty::before {
+  content: 'kopieren';
+}
+
+.wort:hover .blase,
+.kopieren:focus-visible + .blase,
+.wort[data-fertig] .blase {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.blase .haken {
+  display: none;
+  width: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.wort[data-fertig] .haken {
+  display: block;
+  animation: haken 0.3s 0.1s ease-out forwards;
+}
+
+@keyframes haken {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .auftrag button:active {
@@ -433,6 +499,8 @@ section {
 @media (prefers-reduced-motion: reduce) {
   .auftrag * {
     transition: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
 
@@ -450,6 +518,10 @@ section {
   .auftrag .kopieren {
     text-decoration: none;
     pointer-events: none;
+  }
+
+  .blase {
+    display: none;
   }
 
   [data-auftrag][hidden] {
