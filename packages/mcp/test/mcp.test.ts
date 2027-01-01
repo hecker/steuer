@@ -1,0 +1,257 @@
+import assert from "node:assert/strict";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { createInterface } from "node:readline";
+import { after, test } from "node:test";
+
+const wurzel = resolve(import.meta.dirname, "../../..");
+const SERVER = join(wurzel, "packages/mcp/src/main.ts");
+const basis = realpathSync(mkdtempSync(join(tmpdir(), "steuern-mcp-")));
+const ordner = join(basis, "Steuern");
+cpSync(join(wurzel, "beispiel"), ordner, { recursive: true });
+cpSync(join(wurzel, "packages/cli/beispiel/konto"), join(ordner, "konto"), { recursive: true });
+/** Liegt neben dem freigegebenen Ordner und wäre eine gültige Buchungsdatei. */
+cpSync(join(wurzel, "beispiel/atelier-2025.json"), join(basis, "privat.json"));
+mkdirSync(join(ordner, ".versteckt"));
+cpSync(join(wurzel, "beispiel/atelier-2025.json"), join(ordner, ".versteckt/a.json"));
+
+interface Antwort { id?: string | number; result?: any; error?: { code: number; message: string; data?: unknown } }
+
+class Verbindung {
+  readonly kind: ChildProcess;
+  readonly #offen = new Map<unknown, (a: Antwort) => void>();
+  readonly ohneId: Antwort[] = [];
+  #id = 0;
+  constructor(pfad = ordner) {
+    this.kind = spawn(process.execPath, [SERVER, pfad], { stdio: ["pipe", "pipe", "ignore"] });
+    createInterface({ input: this.kind.stdout! }).on("line", (zeile) => {
+      const antwort = JSON.parse(zeile) as Antwort & { jsonrpc: string };
+      assert.equal(antwort.jsonrpc, "2.0");
+      if (antwort.id === undefined) this.ohneId.push(antwort);
+      else this.#offen.get(antwort.id)?.(antwort);
+      this.#offen.delete(antwort.id);
+    });
+  }
+  roh(text: string): void { this.kind.stdin!.write(`${text}\n`); }
+  frage(method: string, params?: object, id: string | number = ++this.#id): Promise<Antwort> {
+    return new Promise((fertig) => {
+      this.#offen.set(id, fertig);
+      this.roh(JSON.stringify({ jsonrpc: "2.0", id, method, ...(params ? { params } : {}) }));
+    });
+  }
+  async anmelden(version = "2025-11-25"): Promise<any> {
+    const { result } = await this.frage("initialize", { protocolVersion: version, capabilities: {}, clientInfo: { name: "test", version: "1" } });
+    this.roh(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }));
+    return result;
+  }
+  async rufe(name: string, werte: object = {}): Promise<{ text: string; isError: boolean }> {
+    const { result, error } = await this.frage("tools/call", { name, arguments: werte });
+    assert.equal(error, undefined);
+    return { text: result.content[0].text, isError: result.isError };
+  }
+  ende(): void { this.kind.kill(); }
+}
+
+const v = new Verbindung();
+await v.anmelden();
+after(() => {
+  v.ende();
+  rmSync(basis, { recursive: true, force: true });
+});
+
+const cli = (...args: string[]) => spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { cwd: ordner, encoding: "utf8", env: { ...process.env, INIT_CWD: ordner } });
+
+test("Gleiche Zahlen wie im Terminal", async () => {
+  const faelle: [string, Record<string, string | string[]>][] = [
+    ["pruefen", { datei: "atelier-2025.json" }],
+    ["ustva", { datei: "atelier-2025.json", zeitraum: "2025-Q1" }],
+    ["ustva", { datei: "steuerordner/2026/buchungen-2026.json", zeitraum: "2026-Q3" }],
+    ["fristen", { datei: "monatlich-2027.json" }],
+    ["sondervorauszahlung", { datei: "monatlich-2027.json" }],
+    ["zm", { datei: "eu-kunden-2026.json", zeitraum: "2026-Q1" }],
+    ["ust-jahr", { datei: "jahreserklaerung-2026.json" }],
+    ["euer", { datei: "atelier-2025.json" }],
+    ["holding", { datei: "holding-2026.json" }],
+    ["gmbh", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json" }],
+    ["anteilstausch", { datei: "anteilstausch-2026.json" }],
+    ["anlage-kap", { datei: "anlage-kap-2026.json" }],
+    ["anlage-n", { datei: "anlage-n-2026.json" }],
+    ["est", { datei: "maklerin-2025.json", angaben: "maklerin-einkommensteuer-2025.json" }],
+    ["bescheid", { datei: "bescheid-2025.json" }],
+    ["altersvorsorgedepot", { datei: "altersvorsorgedepot-2027.json" }],
+    ["aktienvergleich", { datei: "aktienvergleich-2027.json" }],
+    ["krypto", { datei: "krypto-2026.json", jahr: "2026" }],
+    ["anlage-v", { datei: "vermietung-2025.json" }],
+    ["rechnung", { datei: "e-rechnung-2026.xml", "bild-brutto": "385,56" }],
+    ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
+    ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: "konto/konto-csv-2026.json" }],
+    ["umfang", {}],
+  ];
+  const { result } = await v.frage("tools/list");
+  const genannt = new Set(faelle.map(([name]) => name));
+  assert.deepEqual(result.tools.map((t: { name: string }) => t.name).filter((n: string) => !genannt.has(n)), ["dateien", "anleitung"]);
+  for (const [name, werte] of faelle) {
+    const args = Object.entries(werte).flatMap(([n, w]) => (n === "datei" ? [String(w)] : [w].flat().flatMap((x) => [`--${n}`, x])));
+    const terminal = cli(name, ...args, ...(name === "pruefen" || name === "umfang" ? [] : ["--json"]));
+    assert.equal(terminal.status, 0, terminal.stderr);
+    assert.deepEqual(await v.rufe(name, werte), { text: terminal.stdout, isError: false }, name);
+  }
+  // Von Hand gerechnet, siehe beispiel/README.md
+  const ustva = JSON.parse((await v.rufe("ustva", { datei: "atelier-2025.json", zeitraum: "2025-Q1" })).text);
+  assert.equal(ustva.positionen.at(-1).eingabe, "114,50");
+});
+
+test("Außerhalb des Ordners ist nichts lesbar, auch nicht über Links", async () => {
+  const pfade = ["../privat.json", "steuerordner/../../privat.json", join(basis, "privat.json"), "~/privat.json", "C:\\privat.json", "..\\privat.json", "./atelier-2025.json", ".versteckt/a.json", "steuerordner//2026/buchungen-2026.json"];
+  try {
+    symlinkSync(join(basis, "privat.json"), join(ordner, "link.json"));
+    symlinkSync(basis, join(ordner, "linkordner"), process.platform === "win32" ? "junction" : "dir");
+    pfade.push("link.json", "linkordner/privat.json");
+  } catch (fehler) {
+    assert.equal(process.platform, "win32", String(fehler)); // Dort sind Links ohne besondere Rechte verboten.
+  }
+  for (const datei of pfade) {
+    // Alle Wege, auf denen ein Befehl Dateien liest. Jeder Pfad einmal, die wichtigsten auf jedem Weg.
+    const wege = [["pruefen", { datei }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }]] as const;
+    for (const [name, werte] of /^\.\.\/|^link/.test(datei) ? wege : wege.slice(0, 1)) {
+      const { text, isError } = await v.rufe(name, werte);
+      assert.ok(isError, `${name} ${datei}`);
+      assert.match(text, /nur im freigegebenen Ordner|Versteckte Dateien|nicht erlaubt|Symbolische Links|lässt sich nicht lesen/, `${name} ${datei}`);
+      assert.doesNotMatch(text, /Atelier|26134/, `${name} ${datei}`);
+    }
+  }
+  const liste = JSON.parse((await v.rufe("dateien")).text);
+  assert.ok(liste.dateien.includes("atelier-2025.json"));
+  assert.deepEqual(liste.dateien.filter((d: string) => /privat|versteckt|link/.test(d)), []);
+});
+
+test("Abbruch des Rechenkerns ist ein Werkzeugfehler mit Grund", async () => {
+  const daten = JSON.parse(readFileSync(join(ordner, "atelier-2025.json"), "utf8"));
+  writeFileSync(join(ordner, "abbruch.json"), JSON.stringify({ ...daten, jahr: 1999 }));
+  const { text, isError } = await v.rufe("euer", { datei: "abbruch.json" });
+  assert.equal(isError, true);
+  assert.deepEqual(JSON.parse(text).fehler, JSON.parse(cli("euer", "abbruch.json", "--json").stdout).fehler);
+  assert.ok(JSON.parse(text).fehler.length > 0);
+  const pruefen = await v.rufe("pruefen", { datei: "abbruch.json" });
+  assert.equal(pruefen.isError, true);
+  assert.match(pruefen.text, /^Abgebrochen, kein Ergebnis:/);
+});
+
+test("Kaputte Dateien und zu große Dateien", async () => {
+  writeFileSync(join(ordner, "kaputt.json"), "{ nein");
+  writeFileSync(join(ordner, "latin.json"), Buffer.from([0x7b, 0xe4, 0x7d]));
+  writeFileSync(join(ordner, "gross.json"), "");
+  truncateSync(join(ordner, "gross.json"), 21_000_000);
+  for (const [datei, grund] of [["kaputt.json", /JSON/], ["latin.json", /UTF-8/], ["gross.json", /zu groß/], ["fehlt.json", /nicht lesen/], ["steuerordner", /keine normale Datei|nicht lesen/]] as const) {
+    const { text, isError } = await v.rufe("euer", { datei });
+    assert.ok(isError, datei);
+    assert.match(text, grund, datei);
+  }
+});
+
+test("Falsche Angaben: nichts wird zu einer Option des Programms", async () => {
+  for (const [name, werte, grund] of [
+    ["euer", {}, /„datei“ fehlt/],
+    ["euer", { datei: 5 }, /kurzen Text/],
+    ["euer", { datei: "a\0b" }, /kurzen Text/],
+    ["euer", { datei: "a".repeat(2000) }, /kurzen Text/],
+    ["euer", { datei: "--hilfe" }, /nicht lesen/],
+    ["ustva", { datei: "atelier-2025.json", zeitraum: "--xml" }, /„zeitraum“ passt nicht/],
+    ["ustva", { datei: "atelier-2025.json", zeitraum: "2025-Q1", xml: true }, /„xml“ gibt es hier nicht/],
+    ["konto", { datei: "konto/buchungen-2026.json", auszug: [] }, /Liste/],
+    ["rechnung", { datei: "e-rechnung-2026.xml", rechnungsdatum: "2026-01-01" }, /zusammen angeben/],
+    ["anleitung", { name: "../../../package.json" }, /Möglich sind/],
+  ] as const) {
+    const { text, isError } = await v.rufe(name, werte);
+    assert.ok(isError, name);
+    assert.match(text, grund);
+    assert.doesNotMatch(text, /Aufruf:/);
+  }
+});
+
+test("Skills: als Prompt und als Anleitung, aus derselben Datei", async () => {
+  const namen = readdirSync(join(wurzel, ".agents/skills")).sort();
+  const { result } = await v.frage("prompts/list");
+  assert.deepEqual(result.prompts.map((p: { name: string }) => p.name), namen);
+  for (const name of namen) {
+    const datei = readFileSync(join(wurzel, ".agents/skills", name, "SKILL.md"), "utf8").replaceAll("\r\n", "\n");
+    const prompt = (await v.frage("prompts/get", { name })).result.messages[0].content.text as string;
+    assert.ok(prompt.endsWith(datei.slice(datei.indexOf("\n# ") + 1)), name);
+    assert.equal((await v.rufe("anleitung", { name })).text, prompt);
+    // Was ein Skill zu lesen verlangt, muss auch ohne Terminal lesbar sein.
+    for (const [seite] of datei.matchAll(/docs\/[a-z-]+\.md/g)) assert.equal((await v.rufe("anleitung", { name: seite })).isError, false, `${name}: ${seite}`);
+  }
+  assert.equal((await v.frage("prompts/get", { name: "gibt-es-nicht" })).error?.code, -32602);
+});
+
+test("Neue Fassung des Protokolls: ohne Anmeldung, Version in jeder Anfrage", async () => {
+  const neu = new Verbindung();
+  try {
+    const meta = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} };
+    const entdeckt = (await neu.frage("server/discover", { _meta: meta })).result;
+    assert.equal(entdeckt.resultType, "complete");
+    assert.deepEqual(entdeckt.supportedVersions, ["2026-07-28"]);
+    assert.equal(entdeckt._meta["io.modelcontextprotocol/serverInfo"].name, "steuern");
+    const liste = (await neu.frage("tools/list", { _meta: meta })).result;
+    assert.equal(liste.cacheScope, "public");
+    assert.ok(liste.tools.every((t: any) => t.annotations.readOnlyHint === true && t.inputSchema.additionalProperties === false));
+    const ruf = (await neu.frage("tools/call", { _meta: meta, name: "pruefen", arguments: { datei: "atelier-2025.json" } })).result;
+    assert.deepEqual([ruf.resultType, ruf.isError], ["complete", false]);
+    const falsch = (await neu.frage("tools/list", { _meta: { ...meta, "io.modelcontextprotocol/protocolVersion": "1900-01-01" } })).error;
+    assert.deepEqual([falsch?.code, falsch?.data], [-32022, { supported: ["2026-07-28"], requested: "1900-01-01" }]);
+    assert.equal((await neu.frage("tools/list")).error?.code, -32602);
+    assert.equal((await neu.frage("tools/list", { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } })).error?.code, -32602);
+  } finally {
+    neu.ende();
+  }
+});
+
+test("Ältere Fassung: Version wird ausgehandelt", async () => {
+  for (const [gewuenscht, bekommt] of [["2025-06-18", "2025-06-18"], ["2024-11-05", "2024-11-05"], ["2025-03-26", "2025-11-25"], ["2099-01-01", "2025-11-25"]] as const) {
+    const alt = new Verbindung();
+    const info = await alt.anmelden(gewuenscht);
+    assert.equal(info.protocolVersion, bekommt);
+    assert.match(info.instructions, /Rechne nie selbst/);
+    assert.deepEqual((await alt.frage("ping")).result, {});
+    alt.ende();
+  }
+});
+
+test("Kaputte Nachrichten beenden den Server nicht", async () => {
+  v.ohneId.length = 0;
+  v.roh("kein json");
+  v.roh("");
+  v.roh("[]");
+  v.roh('{"jsonrpc":"2.0","id":null,"method":"ping"}');
+  v.roh(`{"jsonrpc":"2.0","id":1,"method":"${"x".repeat(1_100_000)}"}`);
+  v.roh('{"jsonrpc":"2.0","method":"notifications/unbekannt"}');
+  assert.equal((await v.frage("gibt/es/nicht")).error?.code, -32601);
+  assert.deepEqual(v.ohneId.map((a) => a.error?.code), [-32700, -32600, -32600, -32700]);
+  assert.equal((await v.frage("tools/call", { name: "elster-senden" })).error?.code, -32602);
+  assert.equal((await v.frage("tools/call", { name: "euer", arguments: [] })).error?.code, -32602);
+  assert.deepEqual((await v.frage("ping", undefined, "text-id")).id, "text-id");
+});
+
+test("Abgebrochene Anfrage bekommt keine Antwort, die nächste schon", async () => {
+  let beantwortet = false;
+  void v.frage("tools/call", { name: "euer", arguments: { datei: "atelier-2025.json" } }, "weg").then(() => { beantwortet = true; });
+  v.roh(JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: "weg" } }));
+  assert.equal((await v.rufe("umfang")).isError, false);
+  assert.equal(beantwortet, false);
+});
+
+test("Ohne Eingabe endet der Server, falsche Ordner lehnt er ab", async () => {
+  const start = (...args: string[]) => spawnSync(process.execPath, [SERVER, ...args], { input: "", encoding: "utf8" });
+  const gut = start(ordner);
+  assert.deepEqual([gut.status, gut.stdout], [0, ""]);
+  assert.equal(start().status, 2);
+  assert.equal(start(join(basis, "fehlt")).status, 1);
+  assert.equal(start(join(basis, "privat.json")).status, 1);
+  for (const zuGross of [homedir(), resolve(homedir(), "..")]) {
+    const { status, stderr } = start(zuGross);
+    assert.equal(status, 1);
+    assert.match(stderr, /ganzer Benutzerordner/);
+  }
+});

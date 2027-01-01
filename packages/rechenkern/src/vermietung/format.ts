@@ -1,0 +1,96 @@
+/** Die Vermietungsdatei: eine vermietete Wohnung oder ein Haus in Deutschland im Privatvermögen, ein Jahr. */
+import type { Tag } from "../gemeinsam/datum.ts";
+import type { Cent } from "../gemeinsam/geld.ts";
+
+export const VERMIETUNG_FORMAT = "steuern-vermietung/1";
+
+/** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
+export const VERMIETUNG_AUSSCHLUESSE = {
+  ferienwohnung: "Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise.",
+  befristet: "Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll.",
+  keineVermietungsabsicht: "Die Wohnung stand leer, und es wurde nicht ernsthaft ein Mieter gesucht.",
+  umsatzsteuer: "Die Vermietung ist umsatzsteuerpflichtig.",
+  keinWohnraum: "Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.",
+  zimmer: "Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).",
+  ausland: "Die Wohnung liegt im Ausland, oder du wohnst im Ausland.",
+  miteigentum: "Die Wohnung gehört mehreren Personen oder einer Gesellschaft, auch Ehepaaren gemeinsam.",
+  betriebsvermoegen: "Die Wohnung gehört zu einem Betrieb.",
+  unentgeltlich: "Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.",
+  niessbrauch: "Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.",
+  selbstGenutzt: "Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen.",
+  endeImJahr: "Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert.",
+  denkmal: "Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet.",
+  sonderabschreibung: "Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.",
+  andereNutzungsdauer: "Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.",
+  zuschuesse: "Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück.",
+  einrichtung: "Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.",
+} as const;
+export type VermietungAusschluss = keyof typeof VERMIETUNG_AUSSCHLUESSE;
+
+export const EINNAHME_ARTEN = ["miete", "nebenkosten", "nebenkosten-abrechnung", "miete-frueherer-jahre", "garage"] as const;
+export type MietEinnahmeArt = (typeof EINNAHME_ARTEN)[number];
+
+export const KOSTEN_ARTEN = ["schuldzinsen", "finanzierung", "umgelegt", "nicht-umgelegt", "sonstige"] as const;
+export type MietKostenArt = (typeof KOSTEN_ARTEN)[number];
+
+/** Gehört die Ausgabe nur zum vermieteten Teil oder zum ganzen Haus? */
+export const ZUORDNUNGEN = ["vermietet", "gemeinsam"] as const;
+export type Zuordnung = (typeof ZUORDNUNGEN)[number];
+
+export const ERHALTUNG_ARTEN = ["instandsetzung", "jaehrlich", "spaeterer-schaden"] as const;
+export type ErhaltungArt = (typeof ERHALTUNG_ARTEN)[number];
+
+/** Betrag, der in diesem Jahr zählt. Die 10-Tage-Regel ist schon angewendet. */
+export interface Geldbewegung<A extends string> {
+  text: string;
+  art: A;
+  betrag: Cent;
+}
+
+export interface Kaufnah {
+  text: string;
+  /** Tag, an dem gearbeitet wurde */
+  leistung: Tag;
+  netto: Cent;
+  zuordnung: Zuordnung;
+}
+
+export interface Erhaltung {
+  text: string;
+  art: ErhaltungArt;
+  bezahlt: Tag;
+  leistung: Tag;
+  betrag: Cent;
+  netto: Cent;
+  zuordnung: Zuordnung;
+  /** 1 heißt sofort */
+  verteilenAufJahre: number;
+}
+
+export interface Vermietung {
+  jahr: number;
+  objekt: string;
+  eigentumswohnung: boolean;
+  /** Wohnfläche in Hundertstel Quadratmetern */
+  flaeche: { gesamt: number; vermietet: number };
+  gebaeude: {
+    erwerb: "kauf" | "bau";
+    fertigstellungsjahr: number;
+    /** Kauf: Übergang von Nutzen und Lasten. Bau: Tag der Fertigstellung */
+    uebergang: Tag;
+    gebaeudekosten: Cent;
+    bodenkosten: Cent;
+    abschreibung: "linear" | "degressiv";
+    /** Abschreibung aller Vorjahre für das ganze Gebäude */
+    bisherAbgeschrieben: Cent;
+    nachtraeglich: { text: string; jahr: number; betrag: Cent; kaufnah: Kaufnah | null }[];
+  };
+  wohnungen: { name: string; vereinbart: Cent; ortsueblich: Cent; angehoerige: boolean }[];
+  einnahmen: Geldbewegung<MietEinnahmeArt>[];
+  ausgaben: (Geldbewegung<MietKostenArt> & { zuordnung: Zuordnung })[];
+  fahrten: { text: string; datum: Tag; kilometer: number; zuordnung: Zuordnung }[];
+  erhaltung: Erhaltung[];
+  weitereArbeiten: Kaufnah[];
+  erhaltungFrueher: { jahr: number; betrag: Cent; jahre: number }[];
+  hinweise: string[];
+}

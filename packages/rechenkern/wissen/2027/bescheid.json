@@ -1,0 +1,143 @@
+{
+  "jahr": 2027,
+  "thema": "bescheid",
+  "quellen": {
+    "ao122": {
+      "titel": "§ 122 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__122.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao122a": {
+      "titel": "§ 122a AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__122a.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "egao28": {
+      "titel": "Art. 97 § 28 EGAO, Anwendung von § 122a AO",
+      "url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__28.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao108": {
+      "titel": "§ 108 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "aeao108": {
+      "titel": "Anwendungserlass zu § 108 AO, Amtliches AO-Handbuch 2026",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Dritter-Teil/Erster-Abschnitt/Vierter-Unterabschnitt/Paragraf-108/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Auch der vierte Tag und der Monat im Ausland verschieben sich auf den nächsten Werktag."
+    },
+    "ao355": {
+      "titel": "§ 355 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__355.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao356": {
+      "titel": "§ 356 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__356.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao357": {
+      "titel": "§ 357 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__357.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao361": {
+      "titel": "§ 361 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__361.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "bgb188": {
+      "titel": "§ 188 BGB, Ende von Fristen",
+      "url": "https://www.gesetze-im-internet.de/bgb/__188.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "estg36": {
+      "titel": "§ 36 EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__36.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Gilt über § 31 Abs. 1 KStG auch für die Körperschaftsteuer und über § 1 Abs. 2 SolzG für den Soli."
+    },
+    "ustg18": {
+      "titel": "§ 18 UStG",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__18.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    }
+  },
+  "werte": {
+    "tageNachPost": {
+      "wert": 4,
+      "einheit": "Tage",
+      "text": "Brief im Inland: gilt so viele Tage nach der Aufgabe zur Post als bekannt gegeben",
+      "quelle": "ao122",
+      "stelle": "Abs. 2 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "monateNachPostAusland": {
+      "wert": 1,
+      "einheit": "Monate",
+      "text": "Brief ins Ausland: gilt so viele Monate nach der Aufgabe zur Post als bekannt gegeben",
+      "quelle": "ao122",
+      "stelle": "Abs. 2 Nr. 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "tageNachBereitstellung": {
+      "wert": 4,
+      "einheit": "Tage",
+      "text": "Elektronischer Bescheid: gilt so viele Tage nach der Bereitstellung zum Abruf als bekannt gegeben",
+      "quelle": "ao122a",
+      "stelle": "Abs. 4 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "einspruchMonate": {
+      "wert": 1,
+      "einheit": "Monate",
+      "text": "Einspruchsfrist nach der Bekanntgabe",
+      "quelle": "ao355",
+      "stelle": "Abs. 1 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "ohneBelehrungJahre": {
+      "wert": 1,
+      "einheit": "Jahre",
+      "text": "Einspruchsfrist nach der Bekanntgabe, wenn die Rechtsbehelfsbelehrung fehlt oder falsch ist",
+      "quelle": "ao356",
+      "stelle": "Abs. 2 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zahlungMonateEinkommensteuer": {
+      "wert": 1,
+      "einheit": "Monate",
+      "text": "Nachzahlung zu Einkommensteuer, Körperschaftsteuer und Soli nach der Bekanntgabe",
+      "quelle": "estg36",
+      "stelle": "Abs. 4 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zahlungMonateUmsatzsteuer": {
+      "wert": 1,
+      "einheit": "Monate",
+      "text": "Nachzahlung zur Umsatzsteuer nach der Bekanntgabe, wenn das Finanzamt abweichend festsetzt",
+      "quelle": "ustg18",
+      "stelle": "Abs. 4 Satz 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    }
+  },
+  "zeilen": {}
+}

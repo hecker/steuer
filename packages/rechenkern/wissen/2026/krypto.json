@@ -1,0 +1,17 @@
+{
+  "jahr": 2026,
+  "thema": "krypto",
+  "quellen": {
+    "estg22": {"titel": "§ 22 EStG", "url": "https://www.gesetze-im-internet.de/estg/__22.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg23": {"titel": "§ 23 EStG", "url": "https://www.gesetze-im-internet.de/estg/__23.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "bgb188": {"titel": "§ 188 BGB", "url": "https://www.gesetze-im-internet.de/bgb/__188.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "bmf": {"titel": "BMF-Schreiben vom 06.03.2025 zu Kryptowerten (BStBl I S. 658)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.html", "geprueft": "2027-01-01"},
+    "entwurf": {"titel": "BMF, Referentenentwurf vom 30.09.2026 zur Besteuerung bestimmter Kryptowerte", "url": "https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-09-30-Reform-Besteuerung-Kryptowerte-PV/0-Gesetz.html", "geprueft": "2027-01-01", "hinweis": "Ein Entwurf, kein geltendes Recht."}
+  },
+  "werte": {
+    "haltefrist": {"wert": 1, "einheit": "Jahre", "text": "Liegt zwischen Kauf und Verkauf nicht mehr als diese Zeit, ist der Gewinn steuerbar", "quelle": "estg23", "stelle": "Abs. 1 Satz 1 Nr. 2 Satz 1; BMF-Schreiben Rn. 53 und 63", "geprueft": "2027-01-01", "status": "belegt"},
+    "freigrenzeVeraeusserungen": {"wert": 100000, "einheit": "Cent", "text": "Ist der Gewinn aus allen privaten Verkäufen zusammen niedriger, bleibt er steuerfrei", "quelle": "estg23", "stelle": "Abs. 3 Satz 5", "geprueft": "2027-01-01", "status": "belegt"},
+    "freigrenzeLeistungen": {"wert": 25600, "einheit": "Cent", "text": "Sind die Einkünfte aus Leistungen zusammen niedriger, z. B. aus Staking, bleiben sie steuerfrei", "quelle": "estg22", "stelle": "Nr. 3 Satz 2", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}

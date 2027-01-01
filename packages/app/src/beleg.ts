@@ -1,5 +1,5 @@
 /** Belege ansehen. Gezeigt wird nur, was sicher nichts ausführt. Alles andere nennt die App mit Grund und Ort. */
-import { Lesefehler, liesBytes } from "./ordner.ts";
+import { Lesefehler, liesBytes } from "@steuern/umgebung";
 import { pdfGrund } from "./pdf.ts";
 
 const MB = 1_000_000;

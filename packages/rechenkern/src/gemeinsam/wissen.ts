@@ -1,21 +1,34 @@
+import bescheid2025 from "../../wissen/2025/bescheid.json" with { type: "json" };
+import bescheid2026 from "../../wissen/2026/bescheid.json" with { type: "json" };
+import bescheid2027 from "../../wissen/2027/bescheid.json" with { type: "json" };
+import anlageKap2025 from "../../wissen/2025/anlage-kap.json" with { type: "json" };
+import anlageKap2026 from "../../wissen/2026/anlage-kap.json" with { type: "json" };
+import anlageN2025 from "../../wissen/2025/anlage-n.json" with { type: "json" };
+import anlageN2026 from "../../wissen/2026/anlage-n.json" with { type: "json" };
 import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
+import einkommensteuer2025 from "../../wissen/2025/einkommensteuer.json" with { type: "json" };
 import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
 import fristen2025 from "../../wissen/2025/fristen.json" with { type: "json" };
 import gewerbesteuer2025 from "../../wissen/2025/gewerbesteuer.json" with { type: "json" };
 import jahresabschluss2025 from "../../wissen/2025/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2025 from "../../wissen/2025/koerperschaftsteuer.json" with { type: "json" };
+import krypto2025 from "../../wissen/2025/krypto.json" with { type: "json" };
 import rechnung2025 from "../../wissen/2025/rechnung.json" with { type: "json" };
 import umsatzsteuer2025 from "../../wissen/2025/umsatzsteuer.json" with { type: "json" };
 import anteilstausch2026 from "../../wissen/2026/anteilstausch.json" with { type: "json" };
 import ausschuettung2026 from "../../wissen/2026/ausschuettung.json" with { type: "json" };
 import ebilanz2026 from "../../wissen/2026/ebilanz.json" with { type: "json" };
+import einkommensteuer2026 from "../../wissen/2026/einkommensteuer.json" with { type: "json" };
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
 import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
 import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json" with { type: "json" };
+import krypto2026 from "../../wissen/2026/krypto.json" with { type: "json" };
 import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" };
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
+import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
+import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
@@ -31,6 +44,8 @@ import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json
 import zusammenfassend2027 from "../../wissen/2027/zusammenfassende-meldung.json" with { type: "json" };
 import umsatzsteuerjahr2026 from "../../wissen/2026/umsatzsteuerjahr.json" with { type: "json" };
 import umsatzsteuerjahr2027 from "../../wissen/2027/umsatzsteuerjahr.json" with { type: "json" };
+import vermietung2025 from "../../wissen/2025/vermietung.json" with { type: "json" };
+import vermietung2026 from "../../wissen/2026/vermietung.json" with { type: "json" };
 import { SteuernFehler } from "./fehler.ts";
 
 export interface Quelle {
@@ -95,6 +110,8 @@ export interface Wissensdatei {
 export const wissensdateien: readonly Wissensdatei[] = [
   umsatzsteuer2025, umsatzsteuer2026, umsatzsteuer2027, sondervorauszahlung2027, euer2025, euer2026,
   umsatzsteuerjahr2026, umsatzsteuerjahr2027,
+  einkommensteuer2025, einkommensteuer2026,
+  bescheid2025, bescheid2026, bescheid2027,
   jahresabschluss2025, jahresabschluss2026, jahresabschluss2027,
   koerperschaftsteuer2025, koerperschaftsteuer2026, koerperschaftsteuer2027,
   gewerbesteuer2025, gewerbesteuer2026, gewerbesteuer2027,
@@ -105,6 +122,10 @@ export const wissensdateien: readonly Wissensdatei[] = [
   zusammenfassend2025, zusammenfassend2026, zusammenfassend2027,
   rechnung2025, rechnung2026, rechnung2027,
   anteilstausch2026, anteilstausch2027,
+  vermietung2025, vermietung2026,
+  krypto2025, krypto2026,
+  aktienvergleich2027, altersvorsorgedepot2027,
+  anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
 ];
 
 export class Wissen {
@@ -139,7 +160,10 @@ export function unterstuetzteJahre(thema: string): number[] {
 const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
-  umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung",
+  vermietung: "Anlage V",
+  krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
+  umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
+  "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
   koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Jahresabschluss", ebilanz: "E-Bilanz",
 };
 

@@ -17,7 +17,7 @@ const VORLAGEN = "packages/rechenkern/wissen/seiten";
 const ZIEL = "docs/steuerwissen";
 const UMFANG_DATEI = "docs/was-geht-nicht.md";
 const REPO = "https://github.com/hecker/steuern/blob/main";
-const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)" };
+const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", altersvorsorgedepot: "Altersvorsorgedepot" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
 
 interface Seite { datei: string; thema: string; jahr: number; titel: string; beschreibung: string; inhalt: string }
@@ -26,7 +26,7 @@ function wertAlsText(wissen: Wissen, name: string): string {
   const cent = wissen.wert(name);
   const einheit = wissen.datei.werte[name]?.einheit;
   if (einheit === "Cent") return alsText(cent).replace(/,00 €$/, " €");
-  return einheit === "Prozent" ? `${cent} %` : String(cent);
+  return einheit === "Prozent" ? `${String(cent).replace(".", ",")} %` : String(cent);
 }
 
 function tabelle(kopf: readonly string[], zeilen: readonly (readonly string[])[]): string {
@@ -195,7 +195,7 @@ export function erzeuge(wurzel: string): Map<string, string> {
 
 # Steuerwissen für Selbstständige und kleine Firmen
 
-Kurze Antworten zur Umsatzsteuer-Voranmeldung und zur EÜR, je Steuerjahr, mit amtlicher Quelle und Prüfdatum. Dieselben Werte nutzt der Rechenkern dieses Projekts.
+Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanlage, je Steuerjahr, mit amtlicher Quelle und Prüfdatum. Dieselben Werte nutzt der Rechenkern dieses Projekts.
 
 ${abschnitte("", "##")}
 
@@ -219,9 +219,17 @@ ${auftrag(wurzel)}
 - [Was geht nicht](${REPO}/${UMFANG_DATEI}): alle Fälle, die das Programm nicht rechnet
 - [AGENTS.md](${REPO}/AGENTS.md): Regeln und Befehle für KI-Agenten
 - [Buchungsdatei](${REPO}/docs/buchungsdatei.md): Format der Eingabedatei für Voranmeldung und EÜR
+- [Einkommensteuerdatei](${REPO}/docs/einkommensteuerdatei.md): Format der zweiten Eingabedatei für die Einkommensteuer von Alleinstehenden mit einem Betrieb
 - [Holdingdatei](${REPO}/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
+- [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
+- [Datei für die Anlage KAP](${REPO}/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden und Aktien
 - [Anteilstauschdatei](${REPO}/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
+- [Vermietungsdatei](${REPO}/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V einer vermieteten Wohnung
+- [Kryptodatei](${REPO}/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
+- [Datei für den Aktienvergleich](${REPO}/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
+- [Datei für das Altersvorsorgedepot](${REPO}/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
+- [Bescheiddatei](${REPO}/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;

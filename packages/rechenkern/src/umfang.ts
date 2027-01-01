@@ -1,5 +1,14 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
+import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
+import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
+import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
+import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
+import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
+import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
+import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
+import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/einkommensteuer.ts";
+import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
@@ -7,12 +16,15 @@ import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
+import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
 import { JAHR_AUSSCHLUESSE } from "./buchungen/format.ts";
 import { JAHR_NICHT_UNTERSTUETZT } from "./umsatzsteuer/jahreserklaerung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
+import { VERMIETUNG_NICHT_UNTERSTUETZT } from "./vermietung/anlagev.ts";
+import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 
 export interface Umfang {
@@ -69,6 +81,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
   {
+    titel: "Einkommensteuer mit Soli und Abgleich der Vorauszahlungen",
+    fuerWen: "Alleinstehende Einzelunternehmer und Freiberufler, die nur von ihrem einen Betrieb leben",
+    jahre: unterstuetzteJahre("einkommensteuer"),
+    nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(EST_AUSSCHLUESSE),
+  },
+  {
     titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
     fuerWen: "GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze",
     jahre: unterstuetzteJahre("jahresabschluss"),
@@ -81,6 +100,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GMBH_AUSSCHLUESSE),
+  },
+  {
+    titel: "Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist",
+    fuerWen: "Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids",
+    jahre: unterstuetzteJahre("bescheid"),
+    nichtUnterstuetzt: BESCHEID_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
   },
   {
     titel: "E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)",
@@ -103,10 +129,52 @@ export const umfang = (): readonly Umfang[] => [
     nichtUnterstuetzt: TAUSCH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(TAUSCH_AUSSCHLUESSE),
   },
+  {
+    titel: "Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses",
+    fuerWen: "Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört",
+    jahre: unterstuetzteJahre("vermietung"),
+    nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(VERMIETUNG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen",
+    fuerWen: "Privatpersonen mit Wohnsitz in Deutschland",
+    jahre: unterstuetzteJahre("krypto"),
+    nichtUnterstuetzt: KRYPTO_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(KRYPTO_AUSSCHLUESSE),
+  },
+  {
+    titel: "Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",
+    fuerWen: "Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu",
+    jahre: unterstuetzteJahre("aktienvergleich"),
+    nichtUnterstuetzt: AKTIEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AKTIEN_AUSSCHLUESSE),
+  },
+  {
+    titel: "Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen",
+    fuerWen: "Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027",
+    jahre: unterstuetzteJahre("altersvorsorgedepot"),
+    nichtUnterstuetzt: ALTERSVORSORGE_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ALTERSVORSORGE_AUSSCHLUESSE),
+  },
+  {
+    titel: "Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag",
+    fuerWen: "Angestellte mit Lohnsteuerbescheinigung",
+    jahre: unterstuetzteJahre("anlage-n"),
+    nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANLAGE_N_AUSSCHLUESSE),
+  },
+  {
+    titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer",
+    fuerWen: "Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland",
+    jahre: unterstuetzteJahre("anlage-kap"),
+    nichtUnterstuetzt: ANLAGE_KAP_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
+  },
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [
-  "Einkommensteuererklärung, Lohnsteuer",
+  "Einkommensteuer als Ganzes mit Lohn, Familie, Vermietung oder Kapitalerträgen. Die Anlagen N, V und KAP gibt es nur einzeln. Auch nicht die Lohnsteuer für Arbeitgeber",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "Personengesellschaften, z. B. GbR",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf",

@@ -1,0 +1,154 @@
+import { leseJson } from "../buchungen/json.ts";
+import { istObjekt } from "../buchungen/lesen.ts";
+import { jahrDerZahlung } from "../euer/abfluss.ts";
+import { jahrVon, monatVon, tag } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { HoldingLeser } from "../holding/lesen.ts";
+import {
+  EINNAHME_ARTEN, ERHALTUNG_ARTEN, type Geldbewegung, KOSTEN_ARTEN, VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Kaufnah, type Vermietung, ZUORDNUNGEN, type Zuordnung,
+} from "./format.ts";
+
+/** Betrag mit Tag der Zahlung oder ein fester Betrag für mehrere Monate. Zählt die Zahlung zu einem anderen Jahr, ist der Betrag 0. */
+function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[], jahr: number, tage: number, hinweise: string[]): Geldbewegung<A> {
+  const text = l.text("text");
+  const art = l.auswahl("art", arten);
+  // Nur bei der Abrechnung der Nebenkosten fließt regelmäßig Geld an den Mieter zurück.
+  const cent = art === "nebenkosten-abrechnung" ? l.betrag("betrag") : l.groesserNull("betrag");
+  if (l.hat("vonMonat") || l.hat("bisMonat")) {
+    const von = l.ganzeZahl("vonMonat", 1, 12);
+    const bis = l.ganzeZahl("bisMonat", 1, 12);
+    if (bis < von) l.melde("„bisMonat“ liegt vor „vonMonat“.");
+    if (l.hat("datum") || l.hat("gehoertZuJahr") || l.hat("faelligkeit")) l.melde("„vonMonat“ und „bisMonat“ gehen nicht zusammen mit „datum“, „gehoertZuJahr“ oder „faelligkeit“.");
+    return { text, art, betrag: cent * Math.max(0, bis - von + 1) };
+  }
+  const datum = l.tag("datum");
+  const regelmaessig = l.hat("gehoertZuJahr") || l.hat("faelligkeit");
+  const w = regelmaessig ? { gehoertZuJahr: l.ganzeZahl("gehoertZuJahr", jahr - 1, jahr + 1), faelligkeit: l.tag("faelligkeit") } : null;
+  if (w === null && jahrVon(datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. Regelmäßige Zahlungen kurz vor oder nach dem Jahreswechsel brauchen „gehoertZuJahr“ und „faelligkeit“.`);
+  if (l.fehler.length > 0) return { text, art, betrag: 0 };
+  const zu = jahrDerZahlung(text, datum, w, tage);
+  if (zu.hinweis) hinweise.push(zu.hinweis);
+  else if (zu.jahr !== jahr) hinweise.push(`„${text}“ zählt nicht für ${jahr}, sondern für ${zu.jahr}.`);
+  return { text, art, betrag: zu.jahr === jahr ? cent : 0 };
+}
+
+function leseGebaeude(l: HoldingLeser, jahr: number, wissen: Wissen, ganz: boolean, zuordnung: (l: HoldingLeser) => Zuordnung): Vermietung["gebaeude"] {
+  const erwerb = l.auswahl("erwerb", ["kauf", "bau"] as const);
+  const fertigstellungsjahr = l.ganzeZahl("fertigstellungsjahr", 1000, jahr);
+  const uebergang = l.tag("uebergang");
+  const gebaeudekosten = l.groesserNull("gebaeudekosten");
+  const bodenkosten = l.positiv("bodenkosten");
+  const abschreibung = l.auswahl("abschreibung", ["linear", "degressiv"] as const);
+  const bisherAbgeschrieben = l.positiv("bisherAbgeschrieben");
+  const kaufjahr = jahrVon(uebergang);
+  if (kaufjahr > jahr) l.melde(`„uebergang“ liegt nach ${jahr}. Kosten vor dem Kauf oder der Fertigstellung werden nicht unterstützt.`);
+  if (erwerb === "bau" && fertigstellungsjahr !== kaufjahr) l.melde("Beim eigenen Bau ist „uebergang“ der Tag der Fertigstellung. Das Jahr passt nicht zu „fertigstellungsjahr“.");
+  if (erwerb === "kauf" && fertigstellungsjahr > kaufjahr) l.melde("Das Gebäude wurde erst nach dem Übergang fertig. Kauf eines unfertigen Gebäudes wird nicht unterstützt.");
+  if (kaufjahr === jahr && bisherAbgeschrieben !== 0) l.melde(`Die Abschreibung beginnt erst ${jahr}. „bisherAbgeschrieben“ muss "0,00" sein.`);
+
+  if (abschreibung === "degressiv") {
+    const stichtag = l.tag("baubeginnOderKaufvertrag");
+    const zahl = Number(stichtag.replaceAll("-", ""));
+    if (zahl <= wissen.wert("degressivNach") || zahl >= wissen.wert("degressivVor")) l.melde("Die degressive Abschreibung gibt es nur, wenn Baubeginn (eigener Bau) oder Kaufvertrag (Kauf) nach dem 30.09.2023 und vor dem 01.10.2029 liegen (§ 7 Abs. 5a EStG).");
+    if (erwerb === "kauf" && kaufjahr !== fertigstellungsjahr) l.melde("Die degressive Abschreibung gibt es beim Kauf nur, wenn die Wohnung bis zum Ende des Jahres der Fertigstellung gekauft wurde (§ 7 Abs. 5a EStG).");
+    if (stichtag > uebergang) l.melde("„baubeginnOderKaufvertrag“ liegt nach „uebergang“.");
+  }
+  const nachtraeglich = l.liste("nachtraeglicheKosten", (n) => {
+    const eintrag = { text: n.text("text"), jahr: n.ganzeZahl("jahr", Math.min(kaufjahr, jahr), jahr), betrag: n.groesserNull("betrag"), kaufnah: null as Kaufnah | null };
+    const z = zuordnung(n);
+    if (!ganz && z === "vermietet") n.melde("Nachträgliche Kosten nur für den vermieteten Teil werden nicht unterstützt, wenn du einen Teil selbst nutzt. Sie brauchen eine eigene Abschreibung.");
+    if (n.antwort("kaufnah")) {
+      if (erwerb !== "kauf") n.melde("„kaufnah“ gibt es nur nach einem Kauf.");
+      eintrag.kaufnah = { text: eintrag.text, leistung: n.tag("leistung"), netto: n.groesserNull("netto"), zuordnung: z };
+      if (eintrag.kaufnah.netto > eintrag.betrag) n.melde("„netto“ ist höher als „betrag“.");
+    }
+    return eintrag;
+  });
+  if (abschreibung === "degressiv" && nachtraeglich.length > 0) l.melde("Nachträgliche Kosten bei degressiver Abschreibung werden nicht unterstützt: Wie weiter abzuschreiben ist, haben wir nicht amtlich belegt gefunden.");
+  l.unbekannteFelder();
+  return { erwerb, fertigstellungsjahr, uebergang, gebaeudekosten, bodenkosten, abschreibung, bisherAbgeschrieben, nachtraeglich };
+}
+
+/** Liest und prüft die Vermietungsdatei. Bei jedem Fehler wird abgebrochen. */
+export function leseVermietung(json: string): Vermietung {
+  const daten = leseJson(json);
+  if (!istObjekt(daten)) throw new SteuernFehler("Die Vermietungsdatei muss ein JSON-Objekt enthalten.");
+  if (daten["format"] !== VERMIETUNG_FORMAT) throw new SteuernFehler(`Vermietungsdatei: Unbekanntes Format „${String(daten["format"])}“. Erwartet wird "format": "${VERMIETUNG_FORMAT}".`);
+  const fehler: string[] = [];
+  const kopf = new HoldingLeser(daten, "Vermietungsdatei", fehler);
+  kopf.roh("format");
+  const jahr = kopf.ganzeZahl("jahr", 2000, 2100);
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  const wissen = ladeWissen("vermietung", jahr);
+  const tage = wissen.wert("kurzeZeitTage");
+
+  const ausschluss = kopf.abschnitt("ausschluss");
+  for (const [feld, text] of Object.entries(VERMIETUNG_AUSSCHLUESSE)) {
+    if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+  }
+  ausschluss.unbekannteFelder();
+
+  const f = kopf.abschnitt("wohnflaeche");
+  const flaeche = { gesamt: f.groesserNull("gesamt"), vermietet: f.groesserNull("vermietet") };
+  if (flaeche.vermietet > flaeche.gesamt) f.melde("„vermietet“ ist größer als „gesamt“.");
+  f.unbekannteFelder();
+  const ganz = flaeche.vermietet === flaeche.gesamt;
+  const zuordnung = (l: HoldingLeser): Zuordnung => {
+    if (!ganz) return l.auswahl("zuordnung", ZUORDNUNGEN);
+    if (l.hat("zuordnung")) l.auswahl("zuordnung", ZUORDNUNGEN);
+    return "vermietet";
+  };
+
+  const hinweise: string[] = [];
+  const v: Vermietung = {
+    jahr, flaeche, hinweise,
+    objekt: kopf.text("objekt"),
+    eigentumswohnung: kopf.antwort("eigentumswohnung"),
+    gebaeude: leseGebaeude(kopf.abschnitt("gebaeude"), jahr, wissen, ganz, zuordnung),
+    wohnungen: kopf.liste("wohnungen", (l) => ({ name: l.text("name"), vereinbart: l.groesserNull("vereinbarteWarmmiete"), ortsueblich: l.groesserNull("ortsueblicheWarmmiete"), angehoerige: l.antwort("angehoerige") })),
+    einnahmen: kopf.liste("einnahmen", (l) => leseGeld(l, EINNAHME_ARTEN, jahr, tage, hinweise)),
+    ausgaben: kopf.liste("ausgaben", (l) => ({ ...leseGeld(l, KOSTEN_ARTEN, jahr, tage, hinweise), zuordnung: zuordnung(l) })),
+    fahrten: kopf.liste("fahrten", (l) => {
+      const fahrt = { text: l.text("text"), datum: l.tag("datum"), kilometer: l.ganzeZahl("kilometer", 1, 5000), zuordnung: zuordnung(l) };
+      if (jahrVon(fahrt.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}.`);
+      return fahrt;
+    }),
+    erhaltung: kopf.liste("erhaltung", (l) => {
+      const e = {
+        text: l.text("text"), art: l.auswahl("art", ERHALTUNG_ARTEN), bezahlt: l.tag("bezahlt"), leistung: l.tag("leistung"), betrag: l.groesserNull("betrag"), netto: l.groesserNull("netto"),
+        zuordnung: zuordnung(l), verteilenAufJahre: l.ganzeZahl("verteilenAufJahre", 1, wissen.wert("verteilungHoechstens")),
+      };
+      if (jahrVon(e.bezahlt) !== jahr) l.melde(`„bezahlt“ liegt nicht in ${jahr}. Es zählt der Tag der Zahlung.`);
+      if (e.netto > e.betrag) l.melde("„netto“ ist höher als „betrag“.");
+      return e;
+    }),
+    weitereArbeiten: kopf.liste("weitereArbeiten", (l) => ({ text: l.text("text"), leistung: l.tag("leistung"), netto: l.groesserNull("netto"), zuordnung: zuordnung(l) })),
+    erhaltungFrueher: kopf.liste("erhaltungFrueher", (l) => {
+      const e = { jahr: l.ganzeZahl("jahr", jahr - wissen.wert("verteilungHoechstens") + 1, jahr - 1), betrag: l.groesserNull("betrag"), jahre: l.ganzeZahl("jahre", wissen.wert("verteilungMindestens"), wissen.wert("verteilungHoechstens")) };
+      if (e.jahr + e.jahre <= jahr) l.melde(`Die Verteilung aus ${e.jahr} endete schon ${e.jahr + e.jahre - 1}. Lass den Eintrag weg.`);
+      return e;
+    }),
+  };
+  kopf.unbekannteFelder();
+
+  const { uebergang } = v.gebaeude;
+  const vorher = (wo: string, text: string, leistung: string): void => {
+    if (leistung < uebergang) fehler.push(`${wo} „${text}“: Die Arbeiten liegen vor dem Übergang der Wohnung. Das wird nicht unterstützt.`);
+  };
+  v.erhaltung.forEach((e) => vorher("erhaltung", e.text, e.leistung));
+  v.weitereArbeiten.forEach((e) => vorher("weitereArbeiten", e.text, e.leistung));
+  v.gebaeude.nachtraeglich.forEach((n) => n.kaufnah && vorher("nachtraeglicheKosten", n.text, n.kaufnah.leistung));
+  const verteilt = new Set(v.erhaltung.map((e) => e.verteilenAufJahre).filter((n) => n > 1));
+  if (verteilt.size > 1) fehler.push("erhaltung: Alle Reparaturen, die du verteilst, brauchen für ein Jahr dieselbe Zahl in „verteilenAufJahre“ (R 21.1 Abs. 6 EStR).");
+  const jahre = v.erhaltungFrueher.map((e) => e.jahr);
+  if (new Set(jahre).size !== jahre.length) fehler.push("erhaltungFrueher: Ein Jahr steht mehrfach in der Liste. Zähle die Beträge eines Jahres zusammen.");
+  if (jahre.some((j) => j < jahrVon(uebergang))) fehler.push("erhaltungFrueher: Ein Eintrag liegt vor dem Jahr des Übergangs.");
+  if (v.wohnungen.length === 0 && v.einnahmen.length > 0) fehler.push("„wohnungen“ ist leer, es gibt aber Einnahmen. Trag jede vermietete Wohnung ein.");
+  if (new Set(v.wohnungen.map((w) => w.angehoerige)).size > 1) fehler.push("wohnungen: Ein Teil ist an Angehörige vermietet, ein Teil an andere. Das wird nicht unterstützt, weil die Einnahmen in verschiedene Zeilen gehören.");
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  return v;
+}
+
+/** Letzter Tag, an dem Arbeiten noch für die 15-%-Grenze zählen */
+export const endeKaufnah = (uebergang: string, jahre: number): string => tag(jahrVon(uebergang) + jahre, monatVon(uebergang), Number(uebergang.slice(8)));

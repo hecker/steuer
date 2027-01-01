@@ -3,8 +3,7 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
-import { oeffneOrdner } from "./ordner.ts";
+import { eingabepfad, ermittleStand, fehlerhaftText, oeffneOrdner, standText } from "@steuern/umgebung";
 import { starteServer } from "./server.ts";
 
 const HILFE = `Aufruf:

@@ -1,0 +1,243 @@
+import { type Tag, jahrVon, monatVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import type { Kaufnah, Vermietung, Zuordnung } from "./format.ts";
+import { endeKaufnah } from "./lesen.ts";
+
+export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst",
+  "Mehrere Objekte in einer Datei. Jedes Haus und jede Eigentumswohnung braucht eine eigene Anlage V",
+  "Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht",
+  "Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden",
+  "Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre",
+  "Grundstück ohne Gebäude, Werbeflächen und Solaranlagen",
+  "Büro, Arbeitszimmer und Reisen mit Übernachtung für die Verwaltung. Ist die Wohnung deine erste Tätigkeitsstätte, weil du fast täglich dort bist, gelten auch für Fahrten andere Regeln",
+  "Gewinn aus dem Verkauf der Wohnung innerhalb von zehn Jahren",
+];
+
+export interface VermietungPosition {
+  schluessel: string;
+  text: string;
+  betragCent: Cent;
+  /** Ganze Euro, zu deinen Gunsten gerundet. null, wenn Zeile oder Rundung nicht amtlich geprüft sind */
+  eintragenEuro: number | null;
+  /** null: offen */
+  zeile: number | null;
+  /** null, wenn offen oder wenn die Zeile keine Kennzahl hat */
+  kennzahl: string | null;
+}
+
+export interface AnlageV {
+  art: "anlage-v";
+  jahr: number;
+  objekt: string;
+  einnahmenCent: Cent;
+  /** Vor einer Kürzung wegen verbilligter Vermietung */
+  werbungskostenCent: Cent;
+  kuerzungCent: Cent;
+  /** Einkünfte aus dieser Wohnung, negativ bei Verlust. Diese Zahl geht in die Einkommensteuer. */
+  ueberschussCent: Cent;
+  positionen: VermietungPosition[];
+  abschreibung: { methode: "linear" | "degressiv"; satzProzent: number; monate: number; bemessungCent: Cent; gebaeudeCent: Cent; abziehbarCent: Cent; restwertEndeCent: Cent };
+  /** null nach eigenem Bau oder wenn die drei Jahre vor diesem Jahr endeten */
+  kaufnah: { bis: Tag; grenzeCent: Cent; bisherCent: Cent } | null;
+  mieten: { name: string; prozent: string }[];
+  rechenweg: string[];
+  hinweise: string[];
+  nichtUnterstuetzt: readonly string[];
+}
+
+const TEILER = 1000; // ein Zehntel Prozent, damit 2,5 % eine ganze Zahl ist
+const zehntel = (satz: number): number => Math.round(satz * 10);
+const alsSatz = (satz: number): string => String(satz).replace(".", ",");
+/** Zwei Nachkommastellen, abgeschnitten, damit 65,999 nicht wie 66 aussieht */
+const alsProzent = (zaehler: number, nenner: number): string => {
+  const hundertstel = Number((BigInt(zaehler) * 10_000n) / BigInt(nenner));
+  return `${Math.trunc(hundertstel / 100)},${String(hundertstel % 100).padStart(2, "0")}`;
+};
+
+function linearerSatz(wissen: Wissen, fertig: number): number {
+  return wissen.wert(fertig >= 2023 ? "afaAb2023" : fertig >= 1925 ? "afa1925Bis2022" : "afaVor1925");
+}
+
+function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, rechenweg: string[], hinweise: string[]): AnlageV["abschreibung"] {
+  const g = v.gebaeude;
+  const kaufjahr = jahrVon(g.uebergang);
+  const monate = kaufjahr === v.jahr ? 13 - monatVon(g.uebergang) : 12;
+  const kosten = g.gebaeudekosten + summe(g.nachtraeglich.map((n) => n.betrag));
+  const rest = kosten - g.bisherAbgeschrieben;
+  if (rest < 0) throw new SteuernFehler("„bisherAbgeschrieben“ ist höher als die Kosten des Gebäudes.");
+  const degressiv = g.abschreibung === "degressiv";
+  const satz = degressiv ? wissen.wert("afaDegressiv") : linearerSatz(wissen, g.fertigstellungsjahr);
+  const bemessung = degressiv ? rest : kosten;
+  const gebaeude = Math.min(anteil(bemessung, zehntel(satz) * monate, TEILER * 12), rest);
+  const abziehbar = aufVermietet(gebaeude, "gemeinsam");
+  const teil = monate < 12 ? `, ${monate} von 12 Monaten` : "";
+  rechenweg.push(`Abschreibung: ${alsSatz(satz)} % von ${alsText(bemessung)}${degressiv ? " Restwert" : ""}${teil} = ${alsText(gebaeude)}${gebaeude === rest ? ", mehr ist nicht übrig" : ""}${abziehbar === gebaeude ? "" : `, davon für den vermieteten Teil ${alsText(abziehbar)}`}. Der Boden zählt nicht.`);
+
+  // Ohne spätere Kosten lässt sich prüfen, ob die Abschreibung der Vorjahre stimmen kann. Ein Euro je Jahr geht als Rundung durch.
+  if (kaufjahr < v.jahr && g.nachtraeglich.every((n) => n.jahr === v.jahr)) {
+    let erwartet = 0;
+    for (let jahr = kaufjahr; jahr < v.jahr; jahr++) {
+      const m = jahr === kaufjahr ? 13 - monatVon(g.uebergang) : 12;
+      const offen = g.gebaeudekosten - erwartet;
+      erwartet += Math.min(anteil(degressiv ? offen : g.gebaeudekosten, zehntel(satz) * m, TEILER * 12), offen);
+    }
+    if (Math.abs(erwartet - g.bisherAbgeschrieben) > 100 * (v.jahr - kaufjahr)) hinweise.push(`„bisherAbgeschrieben“ ist ${alsText(g.bisherAbgeschrieben)}. Nach den Angaben zum Gebäude wären es ${alsText(erwartet)}. Bitte mit den letzten Steuerbescheiden vergleichen.`);
+  }
+  return { methode: g.abschreibung, satzProzent: satz, monate, bemessungCent: bemessung, gebaeudeCent: gebaeude, abziehbarCent: abziehbar, restwertEndeCent: rest - gebaeude };
+}
+
+/** Kosten Arbeiten in den drei Jahren nach dem Kauf mehr als 15 % des Gebäudes, sind sie kein Erhaltungsaufwand (§ 6 Abs. 1 Nr. 1a EStG). */
+function pruefeKaufnah(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, hinweise: string[]): AnlageV["kaufnah"] {
+  const g = v.gebaeude;
+  if (g.erwerb !== "kauf") return null;
+  const bis = endeKaufnah(g.uebergang, wissen.wert("kaufnahJahre"));
+  const satz = wissen.wert("kaufnahGrenze");
+  const imZeitraum = (k: Kaufnah): boolean => k.leistung <= bis;
+  const verschoben = g.nachtraeglich.flatMap((n) => (n.kaufnah ? [n.kaufnah] : []));
+  const spaet = verschoben.find((k) => !imZeitraum(k));
+  if (spaet) throw new SteuernFehler(`nachtraeglicheKosten „${spaet.text}“: Die Arbeiten liegen nach dem ${tagAlsText(bis)}, also nicht mehr in den drei Jahren nach dem Kauf. „kaufnah“ passt nicht.`);
+  const sofort = [...v.erhaltung.filter((e) => e.art === "instandsetzung"), ...v.weitereArbeiten].filter(imZeitraum);
+  const netto = (liste: readonly Kaufnah[]): Cent => summe(liste.map((k) => aufVermietet(k.netto, k.zuordnung)));
+  const gebaeude = aufVermietet(g.gebaeudekosten, "gemeinsam");
+  const grenze = anteil(gebaeude, satz, 100);
+  const bisher = netto([...sofort, ...verschoben]);
+  const darueber = bisher * 100 > gebaeude * satz;
+  if (darueber && sofort.length > 0) {
+    throw new SteuernFehler([
+      `Die Arbeiten in den drei Jahren nach dem Kauf (bis ${tagAlsText(bis)}) kosten netto ${alsText(bisher)}. Das sind mehr als ${satz} % des Gebäudes (${alsText(grenze)}). Sie sind nicht sofort abziehbar, sondern nur über die Abschreibung (§ 6 Abs. 1 Nr. 1a EStG).`,
+      `Betroffen: ${sofort.map((k) => `„${k.text}“`).join(", ")}. Trag sie unter „nachtraeglicheKosten“ mit „kaufnah“: true ein, jede im Jahr der Arbeiten.`,
+      "Wurden davon schon Kosten in früheren Jahren abgezogen, müssen diese Steuerbescheide geändert werden. Sprich mit dem Finanzamt oder einer Steuerberatung.",
+    ]);
+  }
+  if (!darueber && verschoben.length > 0) {
+    throw new SteuernFehler(`Die Arbeiten in den drei Jahren nach dem Kauf kosten netto ${alsText(bisher)} und damit nicht mehr als ${satz} % des Gebäudes (${alsText(grenze)}). Dann ist „kaufnah“ falsch, und Reparaturen gehören unter „erhaltung“. Fehlen noch Arbeiten, trag sie unter „weitereArbeiten“ ein.`);
+  }
+  if (jahrVon(bis) < v.jahr) return null;
+  if (!darueber) hinweise.push(`Bis ${tagAlsText(bis)} zählen alle Arbeiten an der Wohnung für die ${satz}-%-Grenze: netto ${alsText(bisher)} von ${alsText(grenze)}. Wird sie überschritten, ändern sich auch frühere Jahre, und Reparaturen sind nur noch über die Abschreibung abziehbar.`);
+  return { bis, grenzeCent: grenze, bisherCent: bisher };
+}
+
+/** Anteil der Kosten, der bei verbilligter Vermietung zählt. null: alles zählt. */
+function pruefeMieten(v: Vermietung, wissen: Wissen): { zaehler: number; nenner: number } | null {
+  const [unter, voll] = [wissen.wert("mieteAufteilungUnter"), wissen.wert("mieteVollAb")];
+  const mindestens = (w: Vermietung["wohnungen"][number], satz: number): boolean => w.vereinbart * 100 >= w.ortsueblich * satz;
+  const billig = v.wohnungen.filter((w) => !mindestens(w, voll));
+  const [erste] = billig;
+  if (!erste) return null;
+  const mitte = billig.filter((w) => mindestens(w, unter));
+  if (mitte.length > 0) {
+    throw new SteuernFehler(mitte.map((w) => `wohnungen „${w.name}“: Die Miete beträgt ${alsProzent(w.vereinbart, w.ortsueblich)} % der ortsüblichen Miete. Zwischen ${unter} und ${voll} % hängt der Abzug von einer Prognose über viele Jahre ab. Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`));
+  }
+  if (v.wohnungen.length > 1) throw new SteuernFehler(`wohnungen „${erste.name}“: Die Miete liegt unter ${unter} % der ortsüblichen Miete. Bei mehreren Wohnungen in einer Datei wird das nicht unterstützt, weil die Kosten je Wohnung zu kürzen sind.`);
+  return { zaehler: erste.vereinbart, nenner: erste.ortsueblich };
+}
+
+/** Überschuss aus der Vermietung einer Wohnung oder eines Hauses, Zeile für Zeile wie in der Anlage V */
+export function berechneAnlageV(v: Vermietung): AnlageV {
+  const wissen = ladeWissen("vermietung", v.jahr);
+  const { gesamt, vermietet } = v.flaeche;
+  const aufVermietet = (cent: Cent, z: Zuordnung): Cent => (z === "gemeinsam" ? anteil(cent, vermietet, gesamt) : cent);
+  const rechenweg: string[] = [];
+  const hinweise = [...v.hinweise];
+  if (vermietet < gesamt) rechenweg.push(`Vermietet sind ${alsProzent(vermietet, gesamt)} % der Wohnfläche. Kosten für das ganze Haus zählen nur zu diesem Teil.`);
+
+  const verhaeltnis = pruefeMieten(v, wissen);
+  const kaufnah = pruefeKaufnah(v, wissen, aufVermietet, hinweise);
+  const abschreibung = schreibeAb(v, wissen, aufVermietet, rechenweg, hinweise);
+
+  const belegt = (schluessel: string) => {
+    const z = wissen.datei.zeilen[schluessel];
+    return z?.status === "belegt" ? z : null;
+  };
+  const position = (schluessel: string, text: string, betragCent: Cent, euro: number): VermietungPosition => {
+    const z = belegt(schluessel);
+    return { schluessel, text, betragCent, eintragenEuro: z ? euro : null, zeile: z?.zeile ?? null, kennzahl: z?.kennzahl || null };
+  };
+  const abgerundet = (cent: Cent): number => Math.floor(cent / 100) || 0;
+  const aufgerundet = (cent: Cent): number => Math.ceil(cent / 100) || 0;
+
+  const angehoerige = v.wohnungen.some((w) => w.angehoerige);
+  const ein = (art: string): Cent => summe(v.einnahmen.filter((e) => e.art === art).map((e) => e.betrag));
+  const einnahmen = [
+    angehoerige ? ["mieteAngehoerige", "Miete von Angehörigen, ohne Nebenkosten", ein("miete")] as const : ["miete", "Miete ohne Nebenkosten", ein("miete")] as const,
+    [angehoerige ? "nebenkostenAngehoerige" : "nebenkosten", "Laufende Nebenkosten vom Mieter", ein("nebenkosten")] as const,
+    [angehoerige ? "abrechnungAngehoerige" : "abrechnung", "Nachzahlung oder Erstattung aus der Nebenkostenabrechnung", ein("nebenkosten-abrechnung")] as const,
+    ["nachzahlung", "Mieten für frühere Jahre, verrechnete Kaution", ein("miete-frueherer-jahre")] as const,
+    ["garage", "Garage oder Stellplatz", ein("garage")] as const,
+  ].filter(([, , cent]) => cent !== 0).map(([s, t, cent]) => position(s, t, cent, abgerundet(cent)));
+
+  const kosten = (art: string): Cent => summe(v.ausgaben.filter((a) => a.art === art).map((a) => aufVermietet(a.betrag, a.zuordnung)));
+  const kilometer = summe(v.fahrten.map((f) => f.kilometer));
+  const fahrtkosten = summe(v.fahrten.map((f) => aufVermietet(f.kilometer * wissen.wert("kilometerCent"), f.zuordnung)));
+  if (kilometer > 0) rechenweg.push(`Fahrten: ${kilometer} km × ${alsText(wissen.wert("kilometerCent"))} = ${alsText(kilometer * wissen.wert("kilometerCent"))}${fahrtkosten === kilometer * wissen.wert("kilometerCent") ? "" : `, davon abziehbar ${alsText(fahrtkosten)}`}.`);
+
+  const sofort = (z: Zuordnung): Cent => summe(v.erhaltung.filter((e) => e.verteilenAufJahre === 1 && e.zuordnung === z).map((e) => aufVermietet(e.betrag, z)));
+  const neuVerteilt = v.erhaltung.filter((e) => e.verteilenAufJahre > 1);
+  const gesamtVerteilt = summe(neuVerteilt.map((e) => aufVermietet(e.betrag, e.zuordnung)));
+  const jahre = neuVerteilt[0]?.verteilenAufJahre ?? 1;
+  const verteilt = anteil(gesamtVerteilt, 1, jahre);
+  if (gesamtVerteilt > 0) {
+    rechenweg.push(`Reparaturen verteilt: ${alsText(gesamtVerteilt)} auf ${jahre} Jahre, ${v.jahr} zählen ${alsText(verteilt)}. Den Rest trägst du bis ${v.jahr + jahre - 1} jedes Jahr unter „erhaltungFrueher“ ein.`);
+    hinweise.push("Verteilen darfst du nur größere Reparaturen. Eine feste Grenze dafür steht nicht im Gesetz (§ 82b EStDV).");
+    const z = belegt("erhaltungGesamt");
+    if (z) hinweise.push(`In Zeile ${z.zeile} der Anlage V gehört der ganze Betrag der verteilten Reparaturen: ${aufgerundet(gesamtVerteilt)} €.`);
+  }
+  // Das letzte Jahr nimmt den Rest, damit genau der ganze Betrag abgezogen wird.
+  const frueher = v.erhaltungFrueher.map((e) => {
+    const rate = anteil(e.betrag, 1, e.jahre);
+    const cent = e.jahr + e.jahre - 1 === v.jahr ? e.betrag - rate * (e.jahre - 1) : rate;
+    return [`erhaltungVor${v.jahr - e.jahr}`, `Verteilte Reparaturen aus ${e.jahr}`, cent] as const;
+  }).sort(([a], [b]) => (a < b ? 1 : -1));
+
+  const werbungskosten = [
+    ["abschreibung", `Abschreibung des Gebäudes, ${abschreibung.methode}`, abschreibung.abziehbarCent] as const,
+    ["schuldzinsen", "Schuldzinsen, ohne Tilgung", kosten("schuldzinsen")] as const,
+    ["geldbeschaffung", "Kosten der Finanzierung", kosten("finanzierung")] as const,
+    ["erhaltungDirekt", "Reparaturen, sofort abgezogen", sofort("vermietet")] as const,
+    ["erhaltungAnteilig", "Reparaturen am ganzen Haus, nach Fläche", sofort("gemeinsam")] as const,
+    ["erhaltungVerteilt", `Verteilte Reparaturen aus ${v.jahr}`, verteilt] as const,
+    ...frueher,
+    ["umgelegt", "Umgelegte Kosten", kosten("umgelegt")] as const,
+    ["nichtUmgelegt", "Nicht umgelegte Kosten", kosten("nicht-umgelegt")] as const,
+    ["sonstige", fahrtkosten > 0 ? "Sonstige Kosten mit Fahrten" : "Sonstige Kosten", kosten("sonstige") + fahrtkosten] as const,
+  ].filter(([, , cent]) => cent !== 0).map(([s, t, cent]) => position(s, t, cent, aufgerundet(cent)));
+
+  const euro = (liste: readonly VermietungPosition[]): number => liste.reduce((s, p) => s + (p.eintragenEuro ?? 0), 0);
+  const einnahmenCent = summe(einnahmen.map((p) => p.betragCent));
+  const werbungskostenCent = summe(werbungskosten.map((p) => p.betragCent));
+  const kuerzungCent = verhaeltnis ? werbungskostenCent - anteil(werbungskostenCent, verhaeltnis.zaehler, verhaeltnis.nenner) : 0;
+  const positionen = [
+    ...einnahmen,
+    position("summeEinnahmen", "Summe der Einnahmen", einnahmenCent, euro(einnahmen)),
+    ...werbungskosten,
+    position("summeWerbungskosten", "Summe der Werbungskosten", werbungskostenCent, euro(werbungskosten)),
+    position("ueberschuss", verhaeltnis ? "Überschuss vor der Kürzung" : "Überschuss", einnahmenCent - werbungskostenCent, euro(einnahmen) - euro(werbungskosten)),
+  ];
+  if (verhaeltnis) {
+    const { zaehler, nenner } = verhaeltnis;
+    const prozent = alsProzent(nenner - zaehler, nenner);
+    rechenweg.push(`Verbilligte Vermietung: Die Miete beträgt ${alsProzent(zaehler, nenner)} % der ortsüblichen Miete. Die Kosten zählen nur zu diesem Teil, die Miete ganz (§ 21 Abs. 2 EStG). Kürzung: ${alsText(kuerzungCent)}.`);
+    const z = belegt("kuerzung");
+    positionen.push({ schluessel: "kuerzung", text: `Kürzung der Werbungskosten um ${prozent} %`, betragCent: -kuerzungCent, eintragenEuro: null, zeile: z?.zeile ?? null, kennzahl: z?.kennzahl ?? null });
+    hinweise.push(`Die Kosten trägst du in der Anlage V ungekürzt ein. ${z ? `In Zeile ${z.zeile} gehört der Prozentsatz der Kürzung, nicht der Betrag: ${prozent} %. Ob das Feld Nachkommastellen nimmt, ist nicht geprüft.` : "Die Kürzung ist gesondert anzugeben."}`);
+  }
+
+  if (v.eigentumswohnung) hinweise.push("Eigentumswohnung: Was vom Hausgeld in die Erhaltungsrücklage geht, ist noch nicht abziehbar. Es zählt erst, wenn die Verwaltung das Geld für Reparaturen ausgibt (BFH vom 14.01.2025, IX R 19/24). Dein Anteil steht in der Jahresabrechnung und gehört unter „erhaltung“.");
+  if (ein("miete") === 0) hinweise.push("Es gibt keine Miete. Kosten sind bei Leerstand nur abziehbar, wenn du ernsthaft vermieten willst. Heb Anzeigen und Nachrichten an Bewerber auf.");
+  else if (ein("nebenkosten") === 0) hinweise.push("Es gibt keine Nebenkosten vom Mieter. Sind sie im Mietvertrag nicht getrennt vereinbart, gibt es dafür in der Anlage V ein eigenes Feld.");
+  if (angehoerige) hinweise.push("Vermietung an Angehörige: Das Finanzamt erkennt sie nur an, wenn Vertrag und Zahlungen so sind wie unter Fremden (H 21.4 EStH).");
+  if (v.gebaeude.bodenkosten === 0) hinweise.push("„bodenkosten“ ist 0. Zu fast jeder Wohnung gehört ein Anteil am Boden, und er ist nicht abschreibbar. Bitte prüfen.");
+  if (belegt("miete") === null) hinweise.push(`Die Zeilen der Anlage V ${v.jahr} sind noch offen: Den amtlichen Vordruck haben wir nicht geprüft.`);
+  else hinweise.push("In die Anlage V gehören ganze Euro, gerundet zu deinen Gunsten. Die Summen dort können deshalb um wenige Euro vom genauen Ergebnis abweichen.");
+
+  return {
+    art: "anlage-v", jahr: v.jahr, objekt: v.objekt, einnahmenCent, werbungskostenCent, kuerzungCent,
+    ueberschussCent: einnahmenCent - werbungskostenCent + kuerzungCent,
+    positionen, abschreibung, kaufnah,
+    mieten: v.wohnungen.map((w) => ({ name: w.name, prozent: alsProzent(w.vereinbart, w.ortsueblich) })),
+    rechenweg, hinweise, nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
+  };
+}

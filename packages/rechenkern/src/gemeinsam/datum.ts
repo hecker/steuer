@@ -32,6 +32,12 @@ export function monatsende(t: Tag, monate = 0): Tag {
   return tag(jahrVon(t), monatVon(t) + monate + 1, 0);
 }
 
+/** Derselbe Tag `monate` später. Fehlt er im Zielmonat, dessen letzter Tag (§ 188 Abs. 2 und 3 BGB). */
+export function plusMonate(t: Tag, monate: number): Tag {
+  const gleicherTag = tag(jahrVon(t), monatVon(t) + monate, Number(t.slice(8, 10)));
+  return frueherer(gleicherTag, monatsende(t, monate));
+}
+
 export function frueherer(a: Tag, b: Tag): Tag {
   return a < b ? a : b;
 }

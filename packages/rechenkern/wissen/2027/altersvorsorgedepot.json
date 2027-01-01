@@ -1,0 +1,40 @@
+{
+  "jahr": 2027,
+  "thema": "altersvorsorgedepot",
+  "quellen": {
+    "estg10a": {"titel": "§ 10a EStG", "url": "https://www.gesetze-im-internet.de/estg/__10a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg20": {"titel": "§ 20 EStG", "url": "https://www.gesetze-im-internet.de/estg/__20.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg22": {"titel": "§ 22 EStG", "url": "https://www.gesetze-im-internet.de/estg/__22.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg32d": {"titel": "§ 32d EStG", "url": "https://www.gesetze-im-internet.de/estg/__32d.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg52": {"titel": "§ 52 EStG", "url": "https://www.gesetze-im-internet.de/estg/__52.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg79": {"titel": "§ 79 EStG", "url": "https://www.gesetze-im-internet.de/estg/__79.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg82": {"titel": "§ 82 EStG", "url": "https://www.gesetze-im-internet.de/estg/__82.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg84": {"titel": "§ 84 EStG", "url": "https://www.gesetze-im-internet.de/estg/__84.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg85": {"titel": "§ 85 EStG", "url": "https://www.gesetze-im-internet.de/estg/__85.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg86": {"titel": "§ 86 EStG", "url": "https://www.gesetze-im-internet.de/estg/__86.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg89": {"titel": "§ 89 EStG", "url": "https://www.gesetze-im-internet.de/estg/__89.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg93": {"titel": "§ 93 EStG", "url": "https://www.gesetze-im-internet.de/estg/__93.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "altzertg1": {"titel": "§ 1 AltZertG", "url": "https://www.gesetze-im-internet.de/altzertg/__1.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "invstg20": {"titel": "§ 20 InvStG", "url": "https://www.gesetze-im-internet.de/invstg_2018/__20.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "solzg4": {"titel": "§ 4 SolzG", "url": "https://www.gesetze-im-internet.de/solzg_1995/__4.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."}
+  },
+  "werte": {
+    "foerderhoechstbetrag": {"wert": 180000, "einheit": "Cent", "text": "So viel eigener Beitrag wird im Jahr höchstens gefördert", "quelle": "estg10a", "stelle": "Abs. 1 Satz 1; § 82 Abs. 1 Satz 1; § 84 Satz 1 Nr. 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "ersteStufeBis": {"wert": 36000, "einheit": "Cent", "text": "Bis zu diesem Beitrag gilt der höhere Satz der Grundzulage", "quelle": "estg84", "stelle": "Satz 1 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "ersteStufeSatz": {"wert": 50, "einheit": "Prozent", "text": "Grundzulage auf den ersten Teil des Beitrags", "quelle": "estg84", "stelle": "Satz 1 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "zweiteStufeSatz": {"wert": 25, "einheit": "Prozent", "text": "Grundzulage auf den Teil darüber", "quelle": "estg84", "stelle": "Satz 1 Nr. 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "bonusUnter25": {"wert": 20000, "einheit": "Cent", "text": "Einmaliger Bonus für junge Sparer", "quelle": "estg84", "stelle": "Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "bonusAltersgrenze": {"wert": 25, "einheit": "Jahre", "text": "Zu Beginn des Beitragsjahres darf dieses Lebensjahr noch nicht vollendet sein", "quelle": "estg84", "stelle": "Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "kinderzulageHoechstens": {"wert": 30000, "einheit": "Cent", "text": "Kinderzulage je Kind im Jahr, so hoch wie der Beitrag, aber höchstens dieser Betrag", "quelle": "estg85", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "mindesteigenbeitrag": {"wert": 12000, "einheit": "Cent", "text": "Ohne diesen eigenen Beitrag im Jahr gibt es keine Zulage", "quelle": "estg86", "stelle": "Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "foerderungSelbststaendigeBis": {"wert": 67, "einheit": "Jahre", "text": "Selbständige und Mitglieder eines Versorgungswerks dürfen dieses Lebensjahr noch nicht vollendet haben", "quelle": "estg10a", "stelle": "Abs. 1 Satz 5", "geprueft": "2027-01-01", "status": "belegt"},
+    "auszahlungFruehestens": {"wert": 65, "einheit": "Jahre", "text": "Frühester Beginn der Auszahlung, ohne eine frühere gesetzliche Rente", "quelle": "altzertg1", "stelle": "Abs. 1 Satz 1 Nr. 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "auszahlungSpaetestens": {"wert": 70, "einheit": "Jahre", "text": "Spätester Beginn der Auszahlung", "quelle": "altzertg1", "stelle": "Abs. 1 Satz 1 Nr. 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "auszahlungsplanMindestens": {"wert": 85, "einheit": "Jahre", "text": "So lange muss ein Auszahlungsplan mindestens laufen", "quelle": "altzertg1", "stelle": "Abs. 1 Satz 1 Nr. 4", "geprueft": "2027-01-01", "status": "belegt"},
+    "abgeltungsteuer": {"wert": 25, "einheit": "Prozent", "text": "Einkommensteuer auf private Kapitalerträge, ohne Kirchensteuer", "quelle": "estg32d", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "soli": {"wert": 5.5, "einheit": "Prozent", "text": "Solidaritätszuschlag auf die Abgeltungsteuer. Bruchteile eines Cents fallen weg", "quelle": "solzg4", "stelle": "Satz 1, 3 und 4", "geprueft": "2027-01-01", "status": "belegt"},
+    "sparerPauschbetrag": {"wert": 100000, "einheit": "Cent", "text": "So viele Kapitalerträge bleiben je Person und Jahr frei", "quelle": "estg20", "stelle": "Abs. 9 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "teilfreistellungAktienfonds": {"wert": 30, "einheit": "Prozent", "text": "Steuerfreier Teil der Erträge aus Aktienfonds im Privatvermögen", "quelle": "invstg20", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}

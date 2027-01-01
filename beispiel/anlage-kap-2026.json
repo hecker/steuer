@@ -1,0 +1,113 @@
+{
+  "format": "steuern-anlage-kap/1",
+  "jahr": 2026,
+  "name": "Kim Beispiel (erfunden)",
+  "veranlagung": "einzeln",
+  "ausschluss": {
+    "kirchensteuer": false,
+    "fondsImAuslandsdepot": false,
+    "andereWertpapiereImAuslandsdepot": false,
+    "fremdwaehrungskonto": false,
+    "kapitalmassnahmen": false,
+    "geerbtGeschenktUebertragen": false,
+    "beteiligung": false,
+    "nahestehende": false,
+    "betrieb": false,
+    "ausland": false,
+    "partnerMitKapitalertraegen": false,
+    "deutscheDividendeImAuslandsdepot": false,
+    "besondereZeilen": false,
+    "steuerOhneAbkommen": false
+  },
+  "sparerPauschbetragAnderswo": "100,00",
+  "verlustvortrag": {
+    "aktien": "500,00",
+    "sonstige": "0,00"
+  },
+  "kursquelle": "erfundene Kurse für das Beispiel",
+  "steuerbescheinigungen": [
+    {
+      "bank": "Musterbank (erfunden)",
+      "kapitalertraege": "1400,00",
+      "aktiengewinne": "0,00",
+      "aktiengewinneVorVerrechnung": "0,00",
+      "verlusteOhneAktien": "0,00",
+      "verlusteAktien": "300,00",
+      "sparerPauschbetrag": "600,00",
+      "kapitalertragsteuer": "200,00",
+      "solidaritaetszuschlag": "11,00",
+      "auslaendischeSteuerAngerechnet": "0,00",
+      "auslaendischeSteuerNichtAngerechnet": "0,00"
+    }
+  ],
+  "auslandsdepots": [
+    {
+      "name": "Beispiel Broker (erfunden)",
+      "wertpapiere": [
+        {
+          "name": "Nordlicht Corp. (erfunden)",
+          "sitz": "ausland",
+          "kaeufe": [
+            {
+              "datum": "2024-03-11",
+              "stueck": "10",
+              "betrag": "1000,00",
+              "gebuehren": "5,00",
+              "waehrung": "USD",
+              "kurs": "1,25"
+            },
+            {
+              "datum": "2025-06-02",
+              "stueck": "10",
+              "betrag": "1500,00",
+              "gebuehren": "5,00",
+              "waehrung": "USD",
+              "kurs": "1,20"
+            }
+          ],
+          "verkaeufe": [
+            {
+              "datum": "2026-09-14",
+              "stueck": "15",
+              "betrag": "3300,00",
+              "gebuehren": "6,60",
+              "waehrung": "USD",
+              "kurs": "1,10"
+            }
+          ]
+        }
+      ],
+      "ertraege": [
+        {
+          "datum": "2026-05-15",
+          "art": "dividende",
+          "name": "Nordlicht Corp. (erfunden)",
+          "betrag": "110,00",
+          "quellensteuer": "16,50",
+          "erstattungsanspruch": "0,00",
+          "waehrung": "USD",
+          "kurs": "1,10"
+        },
+        {
+          "datum": "2026-04-20",
+          "art": "dividende",
+          "name": "Bergbach AG, Schweiz (erfunden)",
+          "betrag": "190,00",
+          "quellensteuer": "66,50",
+          "erstattungsanspruch": "38,00",
+          "waehrung": "CHF",
+          "kurs": "0,95"
+        },
+        {
+          "datum": "2026-12-30",
+          "art": "zinsen",
+          "name": "Guthaben beim Broker",
+          "betrag": "50,00",
+          "quellensteuer": "0,00",
+          "erstattungsanspruch": "0,00",
+          "waehrung": "EUR"
+        }
+      ]
+    }
+  ]
+}

@@ -131,7 +131,7 @@ test("App, Rechenkern und Befehle messen nichts: PostHog gibt es nur auf der Web
 });
 
 test("Lizenzen: jedes ausgelieferte Paket ist geprüft", () => {
-  const manifeste = ["packages/cli", "packages/rechenkern", "web"].map((ordner) => `${ordner}/package.json`);
+  const manifeste = ["packages/app", "packages/cli", "packages/mcp", "packages/rechenkern", "packages/umgebung", "web"].map((ordner) => `${ordner}/package.json`);
   const fremd = manifeste.flatMap((datei) => {
     const { dependencies = {}, optionalDependencies = {}, peerDependencies = {} } = JSON.parse(readFileSync(join(wurzel, datei), "utf8"));
     return Object.entries({ ...dependencies, ...optionalDependencies, ...peerDependencies }).filter(([, version]) => version !== "workspace:*").map(([name]) => name);

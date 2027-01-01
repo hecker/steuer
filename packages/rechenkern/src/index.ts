@@ -46,5 +46,30 @@ export { type Nachweisfall, type Spanne, type Sperrjahr, type Tauschergebnis, ty
 export * from "./gmbh/format.ts";
 export { leseAbschlussangaben } from "./gmbh/lesen.ts";
 export { type Gmbhabschluss, berechneGmbh } from "./gmbh/abschluss.ts";
+export { VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Vermietung } from "./vermietung/format.ts";
+export { leseVermietung } from "./vermietung/lesen.ts";
+export { type AnlageV, VERMIETUNG_NICHT_UNTERSTUETZT, type VermietungPosition, berechneAnlageV } from "./vermietung/anlagev.ts";
+export * from "./krypto/format.ts";
+export { leseMenge, mengeAlsText } from "./krypto/menge.ts";
+export { type Kryptoabgang, type Kryptobestand, type Kryptoergebnis, type Kryptotopf, type Kryptozufluss, berechneKrypto } from "./krypto/krypto.ts";
+export * from "./aktienvergleich/format.ts";
+export { type Aktienvergleich, type Holdingjahr, type Privatjahr, type Vergleichsjahr, berechneAktienvergleich } from "./aktienvergleich/aktienvergleich.ts";
+export * from "./altersvorsorgedepot/format.ts";
+export {
+  type Altersvorsorgevergleich, type Ansparjahr, type Auszahlungsjahr, type Zulage, berechneAltersvorsorgedepot, berechneZulage, zusaetzlicherSteuervorteil,
+} from "./altersvorsorgedepot/altersvorsorgedepot.ts";
+export * from "./einkommensteuer/format.ts";
+export { leseEinkommensteuer } from "./einkommensteuer/lesen.ts";
+export { solidaritaetszuschlag, tariflicheEinkommensteuer } from "./einkommensteuer/tarif.ts";
+export { type Einkommensteuer, type EstEintragung, type EstGewerbesteuer, berechneEinkommensteuer } from "./einkommensteuer/einkommensteuer.ts";
+export * from "./bescheid/format.ts";
+export { leseBescheid } from "./bescheid/lesen.ts";
+export { type Bescheidvergleich, type Bescheidfrist, type Positionsvergleich, type Steuervergleich, vergleicheBescheid } from "./bescheid/bescheid.ts";
+export * from "./anlage-n/format.ts";
+export { leseAnlageN } from "./anlage-n/lesen.ts";
+export { type AnlageN, type AnlageNEintrag, type Werbungskostenposten, berechneAnlageN } from "./anlage-n/anlage-n.ts";
+export * from "./anlage-kap/format.ts";
+export { leseAnlageKap } from "./anlage-kap/lesen.ts";
+export { type AnlageKap, type AnlageKapEintrag, type Aktienverkauf, type Kapitalrechnung, berechneAnlageKap, herkunftText } from "./anlage-kap/anlage-kap.ts";
 export { type Anlagenspiegel } from "./gmbh/anlagen.ts";
 export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz } from "./gmbh/ebilanz.ts";

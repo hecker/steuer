@@ -1,0 +1,65 @@
+{
+  "format": "steuern-einkommensteuer/1",
+  "jahr": 2025,
+  "ausschluss": {
+    "partner": false,
+    "kinder": false,
+    "ausland": false,
+    "lohn": false,
+    "rente": false,
+    "vermietung": false,
+    "kapital": false,
+    "verkaeufe": false,
+    "weitererBetrieb": false,
+    "betriebsende": false,
+    "ersatzleistungen": false,
+    "verluste": false,
+    "alter": false,
+    "belastungen": false,
+    "haushalt": false,
+    "parteispenden": false,
+    "riester": false,
+    "kuenstlersozialkasse": false,
+    "zuschuesse": false,
+    "vorausgezahlt": false,
+    "weitereSonderausgaben": false,
+    "steuerabzug": false,
+    "sonderregeln": false
+  },
+  "kirchensteuerpflichtig": false,
+  "altersvorsorge": {
+    "gesetzlicheRente": "0,00",
+    "versorgungswerk": "0,00",
+    "basisrente": "4800,00"
+  },
+  "krankenversicherung": {
+    "art": "gesetzlich",
+    "beitraege": "8400,00",
+    "erstattet": "0,00",
+    "krankengeld": true,
+    "wahlleistungen": "0,00"
+  },
+  "pflegeversicherung": {
+    "beitraege": "1680,00",
+    "erstattet": "0,00"
+  },
+  "krankheitskostenAnspruch": false,
+  "weitereVorsorge": {
+    "arbeitslosigkeit": "0,00",
+    "erwerbsunfaehigkeit": "900,00",
+    "unfallHaftpflichtRisikoleben": "95,00"
+  },
+  "spenden": "300,00",
+  "kirchensteuer": {
+    "gezahlt": "0,00",
+    "erstattet": "0,00"
+  },
+  "gewerbesteuer": {
+    "hebesatz": 410,
+    "hinzurechnungenOderKuerzungen": false
+  },
+  "vorauszahlungen": {
+    "einkommensteuer": "6000,00",
+    "solidaritaetszuschlag": "0,00"
+  }
+}

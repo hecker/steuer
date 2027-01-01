@@ -1,0 +1,66 @@
+{
+  "format": "steuern-vermietung/1",
+  "jahr": 2025,
+  "objekt": "Musterweg 4, Wohnung 3, Beispielstadt",
+  "eigentumswohnung": true,
+  "ausschluss": {
+    "ferienwohnung": false,
+    "befristet": false,
+    "keineVermietungsabsicht": false,
+    "umsatzsteuer": false,
+    "keinWohnraum": false,
+    "zimmer": false,
+    "ausland": false,
+    "miteigentum": false,
+    "betriebsvermoegen": false,
+    "unentgeltlich": false,
+    "niessbrauch": false,
+    "selbstGenutzt": false,
+    "endeImJahr": false,
+    "denkmal": false,
+    "sonderabschreibung": false,
+    "andereNutzungsdauer": false,
+    "zuschuesse": false,
+    "einrichtung": false
+  },
+  "wohnflaeche": {"gesamt": "72,50", "vermietet": "72,50"},
+  "gebaeude": {
+    "erwerb": "kauf",
+    "fertigstellungsjahr": 1995,
+    "uebergang": "2024-07-01",
+    "gebaeudekosten": "160000,00",
+    "bodenkosten": "40000,00",
+    "abschreibung": "linear",
+    "bisherAbgeschrieben": "1600,00",
+    "nachtraeglicheKosten": []
+  },
+  "wohnungen": [
+    {"name": "Wohnung 3", "vereinbarteWarmmiete": "950,00", "ortsueblicheWarmmiete": "1000,00", "angehoerige": false}
+  ],
+  "einnahmen": [
+    {"text": "Miete", "art": "miete", "betrag": "800,00", "vonMonat": 1, "bisMonat": 12},
+    {"text": "Nebenkosten", "art": "nebenkosten", "betrag": "150,00", "vonMonat": 1, "bisMonat": 12},
+    {"text": "Abrechnung 2024, Erstattung an Mieter", "art": "nebenkosten-abrechnung", "betrag": "-60,00", "datum": "2025-09-15"},
+    {"text": "Miete Januar 2026", "art": "miete", "betrag": "800,00", "datum": "2025-12-30", "gehoertZuJahr": 2026, "faelligkeit": "2026-01-03"}
+  ],
+  "ausgaben": [
+    {"text": "Zinsen Darlehen", "art": "schuldzinsen", "betrag": "250,00", "vonMonat": 1, "bisMonat": 12},
+    {"text": "Hausgeld, auf den Mieter umgelegt", "art": "umgelegt", "betrag": "145,00", "vonMonat": 1, "bisMonat": 12},
+    {"text": "Grundsteuer", "art": "umgelegt", "betrag": "120,00", "datum": "2025-07-01"},
+    {"text": "Hausgeld, Verwaltung", "art": "nicht-umgelegt", "betrag": "25,00", "vonMonat": 1, "bisMonat": 12}
+  ],
+  "fahrten": [
+    {"text": "Ablesung und Übergabe der Heizung", "datum": "2025-10-08", "kilometer": 84},
+    {"text": "Eigentümerversammlung", "datum": "2025-05-14", "kilometer": 84}
+  ],
+  "erhaltung": [
+    {"text": "Neue Gastherme", "art": "instandsetzung", "bezahlt": "2025-10-10", "leistung": "2025-10-08", "betrag": "5950,00", "netto": "5000,00", "verteilenAufJahre": 5},
+    {"text": "Armatur im Bad", "art": "instandsetzung", "bezahlt": "2025-03-20", "leistung": "2025-03-12", "betrag": "178,50", "netto": "150,00", "verteilenAufJahre": 1}
+  ],
+  "weitereArbeiten": [
+    {"text": "Maler 2024", "leistung": "2024-08-20", "netto": "2400,00"}
+  ],
+  "erhaltungFrueher": [
+    {"jahr": 2024, "betrag": "2856,00", "jahre": 3}
+  ]
+}
