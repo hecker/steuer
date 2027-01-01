@@ -1,0 +1,38 @@
+{
+  "format": "steuern-immobilienvergleich/1",
+  "name": "Wohnung in Musterstadt (erfunden)",
+  "startjahr": 2027,
+  "jahre": 12,
+  "kauf": {
+    "kaufpreis": "300000.00",
+    "vertrag": "2026-11-16",
+    "nebenkosten": "6000.00",
+    "grunderwerbsteuersatz": "5",
+    "gebaeudeanteil": "80",
+    "fertigstellungsjahr": 1995
+  },
+  "kredit": { "betrag": "200000.00", "tilgung": "2", "zinssatzPrivat": "4", "zinssatzFirma": "4.5" },
+  "miete": { "imErstenJahr": "15000.00", "entwicklung": "2" },
+  "kosten": { "imErstenJahr": "3000.00", "davonGrundsteuer": "400.00", "entwicklung": "2" },
+  "verkauf": { "vertrag": "2038-11-15", "wertentwicklung": "2", "kosten": "3", "uebergangZumJahresende": true },
+  "privat": { "steuersatz": "42", "steuersatzVerkauf": "45", "solidaritaetszuschlag": false, "verlusteVerrechenbar": true, "freierPauschbetrag": "0.00" },
+  "holding": {
+    "hebesatz": 410,
+    "kuerzung": { "andereTaetigkeit": true, "gewerblicheBeteiligung": false, "fuerGesellschafterbetrieb": false, "andereEinnahmen": false },
+    "laufendeKosten": "1000.00",
+    "gruendungskosten": "0.00"
+  },
+  "eigeneGmbh": {
+    "hebesatz": 410,
+    "kuerzung": { "andereTaetigkeit": false, "gewerblicheBeteiligung": false, "fuerGesellschafterbetrieb": false, "andereEinnahmen": false },
+    "laufendeKosten": "2000.00",
+    "gruendungskosten": "2000.00",
+    "holding": { "laufendeKosten": "0.00", "gruendungskosten": "0.00" }
+  },
+  "grundbesitzwert": "280000.00",
+  "eigennutzung": { "angemesseneMiete": "18000.00", "gezahlteMiete": "12000.00" },
+  "ausschluss": {
+    "geldAusEigenerFirma": false, "keineWohnung": false, "gewerblicheVermietung": false, "verbilligt": false, "andereAbschreibung": false, "grosseArbeiten": false,
+    "kaufVonNahestehenden": false, "kreditVonNahestehenden": false, "grundstueckshandel": false, "mehrerePersonen": false, "vorhandeneVerluste": false, "kirchensteuer": false, "ausland": false
+  }
+}

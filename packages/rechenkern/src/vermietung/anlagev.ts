@@ -60,7 +60,7 @@ const alsProzent = (zaehler: number, nenner: number): string => {
   return `${Math.trunc(hundertstel / 100)},${String(hundertstel % 100).padStart(2, "0")}`;
 };
 
-function linearerSatz(wissen: Wissen, fertig: number): number {
+export function linearerSatz(wissen: Wissen, fertig: number): number {
   return wissen.wert(fertig >= 2023 ? "afaAb2023" : fertig >= 1925 ? "afa1925Bis2022" : "afaVor1925");
 }
 

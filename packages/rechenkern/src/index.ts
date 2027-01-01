@@ -59,6 +59,10 @@ export { leseMenge, mengeAlsText } from "./krypto/menge.ts";
 export { type Kryptoabgang, type Kryptobestand, type Kryptoergebnis, type Kryptotopf, type Kryptozufluss, berechneKrypto } from "./krypto/krypto.ts";
 export * from "./aktienvergleich/format.ts";
 export { type Aktienvergleich, type Holdingjahr, type Privatjahr, type Vergleichsjahr, berechneAktienvergleich } from "./aktienvergleich/aktienvergleich.ts";
+export * from "./immobilienvergleich/format.ts";
+export {
+  type Eigennutzung, type Firmenjahr, type Immobilienfirmenweg, type Immobilienvergleich, KUERZUNGEN, type Kuerzung, type Immobilienprivatweg, type Uebertragung, berechneImmobilienvergleich,
+} from "./immobilienvergleich/immobilienvergleich.ts";
 export * from "./altersvorsorgedepot/format.ts";
 export {
   type Altersvorsorgevergleich, type Ansparjahr, type Auszahlungsjahr, type Zulage, berechneAltersvorsorgedepot, berechneZulage, zusaetzlicherSteuervorteil,

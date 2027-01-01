@@ -89,7 +89,7 @@ export interface Beteiligungswechsel {
 }
 
 /** Letzter Tag, falls sich ein Fristende verschiebt. Auch Feiertage einzelner Länder zählen, weil das Land nicht bekannt ist. */
-function spaetestesEnde(t: Tag): Tag {
+export function spaetestesEnde(t: Tag): Tag {
   let ende = t;
   while (keinWerktag(ende) !== null || landesfeiertage(jahrVon(ende)).has(ende)) ende = plusTage(ende, 1);
   return ende;
