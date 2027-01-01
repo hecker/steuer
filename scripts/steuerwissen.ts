@@ -225,7 +225,7 @@ ${auftrag(wurzel)}
 - [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
 - [Datei für die Anlage KAP](${REPO}/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden und Aktien
 - [Anteilstauschdatei](${REPO}/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
-- [Vermietungsdatei](${REPO}/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V einer vermieteten Wohnung
+- [Vermietungsdatei](${REPO}/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V, für eine vermietete Wohnung oder mehrere Objekte
 - [Kryptodatei](${REPO}/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
 - [Datei für den Aktienvergleich](${REPO}/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
 - [Datei für das Altersvorsorgedepot](${REPO}/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot

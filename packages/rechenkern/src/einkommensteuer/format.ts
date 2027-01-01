@@ -69,7 +69,7 @@ export interface EstPerson {
     lohn: boolean;
     kapital: boolean;
     krypto: boolean;
-    /** „objekt“ aus jeder Vermietungsdatei */
+    /** „objekt“ aus jeder Vermietungsdatei. Gehört es beiden, steht es bei beiden. */
     vermietung: string[];
   };
   /** Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, soweit es nicht auf der Lohnsteuerbescheinigung steht */

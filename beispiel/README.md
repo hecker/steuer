@@ -32,6 +32,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
+| `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
 | `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
 
@@ -110,6 +111,13 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
 - **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Zwei vermietete Wohnungen 2025:** Ein Darlehen über 200.000 € bezahlte 90.000 € für den Lindenweg, 60.000 € für die Hafenstraße und 50.000 € für Privates. Zinsen 12 × 500 = 6.000 €: 2.700 €, 1.800 € und 1.500 €, die nicht zählen.
+
+- **Lindenweg, gehört beiden zur Hälfte:** Einnahmen 12 × 1.050 = 12.600 €. Kosten: Abschreibung 2 % von 150.000 = 3.000, Zinsen 2.700, Fenster 9.000 / 3 = 3.000, Reparatur aus 2023 4.000 / 4 = 1.000, umgelegt 1.680, nicht umgelegt 360, zusammen 11.740 €. Überschuss **860 €**, je 430 €. Für spätere Jahre bleiben 6.000 € (bis 2027) und 1.000 € (2026).
+- **Hafenstraße, gehört Jonas:** 12 × 800 = 9.600 € minus 2.400 + 1.800 + 1.140 + 300 = 5.640 €. Überschuss **3.960 €**.
+- **Zusammen 4.820 €:** Mara 430 €, Jonas 4.390 €.
+- **Auffällig zum Vorjahr:** Lindenweg Reparaturen 1.000 → 4.000 € und Überschuss 3.770 → 860 €, Hafenstraße umgelegte Kosten 900 → 1.140 € (26,7 %).
 
 **Gewerbesteuer der Maklerin 2025:** Gewinn 75.712,60 €, auf volle 100 € abgerundet 75.700 €. Minus 24.500 € Freibetrag = 51.200 €, davon 3,5 % = 1.792 € Messbetrag. Mal 410 % = **7.347,20 €**, abzüglich 6.000 € Vorauszahlungen bleiben 1.347,20 €. Die Hälfte der Miete, 3.600 €, liegt weit unter 200.000 €, es kommt nichts hinzu.
 

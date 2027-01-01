@@ -19,7 +19,7 @@
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
-| **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
+| **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
@@ -351,10 +351,11 @@
 
 </details>
 
-**Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses**
+**Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte**
 
 - Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen
-- Mehrere Objekte in einer Datei. Jedes Haus und jede Eigentumswohnung braucht eine eigene Anlage V
+- Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte
+- Darlehen, von denen ein Teil gezielt für eines der bezahlten Objekte getilgt wurde, und Umschuldungen mit zusätzlichem Geld
 - Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht
 - Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden
 - Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre
@@ -371,7 +372,7 @@
 - Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.
 - Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).
 - Die Wohnung liegt im Ausland, oder du wohnst im Ausland.
-- Die Wohnung gehört mehreren Personen oder einer Gesellschaft, auch Ehepaaren gemeinsam.
+- Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung kann die Datei für mehrere Objekte nehmen.
 - Die Wohnung gehört zu einem Betrieb.
 - Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.
 - Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.
@@ -382,6 +383,18 @@
 - Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.
 - Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück.
 - Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.
+- Nur bei einem Paar: Ihr seid nicht verheiratet oder verpartnert, oder ihr gebt keine gemeinsame Einkommensteuererklärung ab. Gehört euch etwas gemeinsam, braucht es dann eine eigene Erklärung für die Gemeinschaft (§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a AO).
+- Nur bei einem Paar: Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden.
+- Nur bei einem Paar: Das Finanzamt stellt die Einkünfte aus einem gemeinsamen Objekt gesondert fest oder hat dafür eine eigene Erklärung verlangt.
+- Nur bei einem Paar: Ihr habt vereinbart, Miete oder Kosten eines gemeinsamen Objekts anders zu teilen als nach euren Anteilen (R 21.6 EStR).
+- Nur bei einem Paar: Bei einem gemeinsamen Objekt hat nicht jeder Kauf oder Bau nach seinem Anteil bezahlt. Die Abschreibung bekommt nur, wer die Kosten getragen hat (R 21.6 EStR).
+- Nur bei einem Paar: Ein Objekt oder ein Anteil daran wurde zwischen euch verschenkt oder verkauft.
+- Nur bei einem Paar: Für ein Objekt fallen Zinsen aus einem Darlehen an, das einer seiner Eigentümer nicht selbst mit aufgenommen hat. Solche Zinsen sind oft nicht abziehbar (H 21.2 EStH).
+- Nur bei einem Darlehen für mehrere Zwecke: Das geliehene Geld lief über ein Konto mit anderem Geld, und es lässt sich nicht nachweisen, was damit bezahlt wurde.
+- Nur bei einem Darlehen für mehrere Zwecke: Das Darlehen war bei der ersten Zinszahlung dieses Jahres noch nicht ganz ausgezahlt oder noch nicht ganz verwendet.
+- Nur bei einem Darlehen für mehrere Zwecke: Ein Teil des Darlehens wurde gezielt für einen der Zwecke getilgt, oder es wurde später aufgestockt.
+- Nur bei einem Darlehen für mehrere Zwecke: Etwas, das mit dem Darlehen bezahlt wurde, ist inzwischen verkauft, verschenkt oder anders genutzt.
+- Nur bei einem Darlehen für mehrere Zwecke: Das Darlehen lautet auf eine fremde Währung oder hat ein solches Darlehen abgelöst.
 
 </details>
 

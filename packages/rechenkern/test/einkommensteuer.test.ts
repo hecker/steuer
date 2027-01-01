@@ -218,6 +218,27 @@ test("Beispiel Familie 2025: Lohn, Betrieb, Vermietung, zwei Kinder", () => {
   assert.deepEqual([feld("320")?.eingabe, feld("426")?.eingabe, feld("51")?.formular], ["4959", "4200", "Anlage Kind: Tim"]);
 });
 
+test("Familie mit mehreren Objekten: Jede Person versteuert ihren Anteil", () => {
+  const [LINDE, HAFEN] = ["Lindenweg 8, Wohnung 1, Beispielstadt", "Hafenstraße 2, Wohnung 5, Beispielstadt"];
+  const familie = (mara: string[], jonas: string[], aendern: (v: any, e: any) => void = () => {}) => {
+    const [e, v] = [JSON.parse(lies("familie-einkommensteuer-2025.json")), JSON.parse(lies("vermietungen-2025.json"))];
+    e.personen[0].anlagen.vermietung = mara;
+    e.personen[1].anlagen.vermietung = jonas;
+    aendern(v, e);
+    return berechneEinkommensteuer(leseEinkommensteuer(JSON.stringify(e)), [lies("familie-anlage-n-2025.json"), lies("atelier-2025.json"), JSON.stringify(v)], HEUTE);
+  };
+  const e = familie([LINDE], [LINDE, HAFEN]);
+  // Lindenweg 860, je zur Hälfte 430. Hafenstraße 3.960 nur Jonas. 56.770 + 430 + 14.979 + 430 + 3.960 = 76.569
+  assert.deepEqual(e.personen.map((p) => p.vermietungCent), [43000, 439000]);
+  assert.equal(e.summeEinkuenfteCent, 7656900);
+  bricht(() => familie([], [LINDE, HAFEN]), /„Lindenweg 8, Wohnung 1, Beispielstadt, Anteil von Mara Beispiel \(erfunden\)“/);
+  bricht(() => familie([LINDE, HAFEN], [LINDE, HAFEN]), /gehört nach der Vermietungsdatei nicht „Mara/);
+  bricht(() => familie([LINDE, LINDE], [LINDE, HAFEN]), /doppelt|mehrfach/);
+  bricht(() => familie([LINDE], [LINDE, HAFEN], (v) => { v.personen.reverse(); }), /in derselben Reihenfolge/);
+  bricht(() => familie([], [HAFEN], (v) => { v.personen.shift(); delete v.paar; v.objekte.shift(); v.darlehen = []; }), /auch wenn nur einer etwas gehört/);
+  bricht(() => familie([LINDE], [LINDE, HAFEN], (v) => { v.jahr = 2026; }), /2026|bisherAbgeschrieben/);
+});
+
 const PAAR = { veranlagung: "zusammen", personen: [person({ anlagen: mitBetrieb }), person({ name: "Bo" })] };
 test("Kinder: Freibetrag besser als Kindergeld, Soli immer mit Freibetrag", () => {
   const e = rechne(2025, { ...PAAR, kinder: [kind()] }, betrieb(2025, "200000,00"));
