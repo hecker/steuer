@@ -1,0 +1,47 @@
+{
+  "format": "steuern-beteiligungswechsel/1",
+  "gesellschaft": "Funkenflug Robotik GmbH (erfunden)",
+  "gruendung": "2023-04-12",
+  "anfang": {
+    "am": "2023-04-12",
+    "gesellschafter": [
+      { "name": "Ada Lindgrün (erfunden)", "nennbetrag": "15000,00" },
+      { "name": "Bo Steinfeld (erfunden)", "nennbetrag": "10000,00" }
+    ]
+  },
+  "schritte": [
+    { "art": "kapitalerhoehung", "am": "2025-06-02", "neueAnteile": [{ "name": "Nordlicht Kapital GmbH (erfunden)", "nennbetrag": "6250,00" }] },
+    { "art": "verkauf", "am": "2026-10-01", "von": "Bo Steinfeld (erfunden)", "an": "Nordlicht Kapital GmbH (erfunden)", "nennbetrag": "5000,00" },
+    { "art": "kapitalerhoehung", "am": "2027-07-01", "neueAnteile": [{ "name": "Nordlicht Kapital GmbH (erfunden)", "nennbetrag": "18750,00" }] }
+  ],
+  "kreise": [],
+  "weitereAbsprachen": "nein",
+  "verluste": {
+    "endeJahr": 2026,
+    "vortrag": { "koerperschaftsteuer": "900000,00", "gewerbesteuer": "870000,00" },
+    "bisZumWechsel": { "koerperschaftsteuer": "-200000,00", "gewerbesteuer": "-195000,00" },
+    "reserven": { "wertAllerAnteile": "750000,00", "eigenkapital": "50000,00", "ohneBeteiligungenUndAusland": true },
+    "fortfuehrung": {
+      "nurDieserBetrieb": "ja",
+      "pausiert": "nein",
+      "andererZweck": "nein",
+      "mitunternehmer": "nein",
+      "unterWert": "nein",
+      "verlusteVorPause": "nein"
+    }
+  },
+  "ausschluss": {
+    "mittelbar": false,
+    "konzern": false,
+    "sanierung": false,
+    "unentgeltlich": false,
+    "andereRechte": false,
+    "optionen": false,
+    "eigeneAnteile": false,
+    "umwandlung": false,
+    "organschaft": false,
+    "personengesellschaft": false,
+    "abweichendesJahr": false,
+    "andereVerluste": false
+  }
+}

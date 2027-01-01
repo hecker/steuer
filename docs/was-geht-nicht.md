@@ -19,6 +19,8 @@
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
+| **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
+| **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
@@ -347,6 +349,73 @@
 - Für die Anteile lief schon vorher eine Sperrfrist, z. B. aus einer früheren Einbringung oder Umwandlung.
 - Zusammen mit den Anteilen wurde ein Betrieb oder ein Teil davon eingebracht.
 - Die Anteile sind an verschiedenen Tagen auf die Holding übergegangen. Dann braucht jeder Tag eine eigene Datei.
+
+</details>
+
+**Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist**
+
+- Verkauf mit Verlust aus dem Privatvermögen
+- Privater Verkauf, wenn du in den letzten fünf Jahren immer unter 1 % hattest. Dann gilt die Steuer auf Kapitalerträge
+- Verkauf des Betriebs selbst statt der Anteile (Asset Deal) und Verkauf einer Einzelfirma oder Personengesellschaft
+- AG, börsennotierte Aktien und Genossenschaften
+- Kirchensteuer, Zinsen und Vorauszahlungen
+- Steuerermäßigungen und Kinderfreibeträge, die sich durch das höhere Einkommen ändern
+- Grunderwerbsteuer, wenn der GmbH Grundstücke gehören
+- Prüfen, ob der Preis stimmt, und alles, was im Kaufvertrag steht
+- Steuer des Gründers nach seinem eigenen Steuersatz, wenn die Sperrfrist verletzt ist
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Preis kommt nicht auf einmal: Raten, Rente, ein gestundeter Teil, Geld auf einem Treuhandkonto oder ein Darlehen an den Käufer (R 17 Abs. 7 EStR).
+- Der Preis steht noch nicht fest: Earn-out, Bonus nach Zielen oder eine spätere Anpassung des Preises. Für Verkäufe ab 2027 gibt es dafür eine neue Regel (§ 17 Abs. 2 Satz 7 EStG).
+- Der Verkäufer bekommt Anteile an der Firma des Käufers oder beteiligt sich dort wieder.
+- Der Käufer zahlt auch für etwas anderes als die Anteile, z. B. für ein Wettbewerbsverbot, Beratung, ein Gesellschafterdarlehen oder einen Gewinnanspruch (H 17 Abs. 7 EStH).
+- Der Preis ist kein Preis wie unter Fremden, z. B. beim Verkauf an Angehörige, an die eigene Firma oder teilweise geschenkt.
+- Verkäufer oder GmbH sitzt oder wohnt im Ausland, ist von dort zugezogen, oder der Preis ist nicht in Euro.
+- Die GmbH hält eigene Anteile, oder sie ist selbst der Käufer.
+- Auf die verkauften Anteile ist das Stammkapital nicht ganz eingezahlt.
+- Die GmbH hat Einlagen zurückgezahlt, das Kapital herabgesetzt oder wird aufgelöst (§ 17 Abs. 4 EStG).
+- Ein Darlehen an die GmbH oder eine Bürgschaft für sie ist ausgefallen und soll mitzählen (§ 17 Abs. 2a EStG).
+- Jemand hält die Anteile als Treuhänder, oder es gibt Optionen, Vorverträge oder virtuelle Anteile für Mitarbeiter, die beim Verkauf bezahlt werden.
+- In demselben Jahr gibt es noch einen Verkauf von Anteilen an dieser oder einer anderen Firma, beim gemeinsamen Versteuern auch durch den Ehepartner.
+- Die Anteile gehören zum Vermögen eines Einzelunternehmens oder einer Personengesellschaft, auch bei einer Betriebsaufspaltung (R 17 Abs. 1 EStR).
+- Die Anteile sind ganz oder teilweise geschenkt oder geerbt (§ 17 Abs. 2 Satz 5 EStG).
+- Die Anteile kamen aus einer Einbringung oder Umwandlung, z. B. Anteile an einer Holding, in die eine GmbH eingebracht wurde. Dafür gilt § 22 UmwStG, siehe den Befehl „anteilstausch“.
+- Die Anteile kamen verbilligt vom Arbeitgeber, oder der Gewinn kann Arbeitslohn sein.
+- Für das Jahr gibt es Besonderheiten bei der Steuer: Elterngeld, Arbeitslosengeld oder ähnliche Zahlungen, ausländische Einkünfte, eine Abfindung mit ermäßigtem Steuersatz oder einen Verlust aus einem anderen Jahr.
+- Die Holding ist eine Bank oder ein Finanzinstitut, oder einer Bank gehört mehr als die Hälfte der Holding und die Anteile waren von Anfang an zum schnellen Verkauf gedacht (§ 8b Abs. 7 KStG).
+- Die Holding hat die Anteile früher mit Wirkung für die Steuer abgeschrieben (§ 8b Abs. 2 Satz 4 KStG).
+- Zwischen Holding und GmbH oder zwischen Holding und ihrer Mutter gibt es einen Gewinnabführungsvertrag.
+- Die Holding hat Betriebsstätten in mehr als einer Gemeinde (§ 28 GewStG).
+- Das Geschäftsjahr der Holding ist nicht das Kalenderjahr.
+
+</details>
+
+**Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird**
+
+- Entscheiden, ob Erwerber sich nahestehen oder gemeinsame Interessen haben. Das gibst du an
+- Entscheiden, ob ein Antrag nach § 8d KStG möglich ist oder sich lohnt
+- Wert der GmbH und stille Reserven schätzen
+- Wandeldarlehen und SAFE vor der Umwandlung in Anteile. Danach zählen sie als Kapitalerhöhung
+- Kapitalerhöhung aus Rücklagen ohne neues Geld
+- AG, Genossenschaften und Personengesellschaften
+- Nutzen alter Verluste nach dem Wechsel und die Steuer des laufenden Jahres
+- Beschlüsse, Verträge, Notar und Handelsregister
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Bei einem Gesellschafter, der selbst eine Firma ist, hat in den letzten fünf Jahren der Besitzer gewechselt oder wechselt jetzt. Das zählt mit (§ 8c Abs. 1 Satz 1 KStG).
+- Anteile gehen innerhalb derselben Firmengruppe über, z. B. an die eigene Holding. Dafür gibt es eine Ausnahme (§ 8c Abs. 1 Satz 4 KStG).
+- Der Einstieg soll die GmbH vor der Pleite retten (§ 8c Abs. 1a KStG).
+- Anteile wurden verschenkt oder vererbt (BMF-Schreiben vom 28.11.2017, Rn. 4).
+- Stimmrechte oder Gewinnanteile weichen von den Nennbeträgen ab, z. B. durch Vorzugsanteile, Stimmbindung, Genussrechte oder stille Beteiligungen.
+- Jemand hat eine Option, ein Vorkaufsrecht mit festem Preis oder hält Anteile als Treuhänder.
+- Die GmbH hält eigene Anteile, hat Anteile eingezogen oder ihr Kapital herabgesetzt.
+- Es gab eine Verschmelzung, Spaltung oder einen Formwechsel der GmbH oder eines Gesellschafters.
+- Es gibt einen Gewinnabführungsvertrag.
+- Die GmbH ist an einer GbR, KG oder OHG beteiligt, oder eine solche Gesellschaft hält Anteile an der GmbH.
+- Das Geschäftsjahr ist nicht das Kalenderjahr.
+- Es gibt Verluste mit eigenen Regeln: einen Zinsvortrag, Verluste aus dem Ausland oder einen Verlustvortrag, der schon nach § 8d KStG festgestellt ist.
 
 </details>
 

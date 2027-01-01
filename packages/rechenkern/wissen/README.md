@@ -109,3 +109,12 @@ Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../ho
 
 - Sondervorauszahlung 2027: Die ELSTER-Hilfe zur Dauerfristverlängerung nennt noch Zeilen und Beispieljahre aus älteren Vordrucken, der Vordruck USt 1 H 2027 (BMF-Schreiben vom 18.12.2026) andere. Das Programm nimmt die Zeilen des Vordrucks.
 - Verbindliche Auskunft: Die StAuskV erlaubt den Antrag „schriftlich oder elektronisch“ (§ 1 Abs. 1), der Anwendungserlass verlangt ihn „schriftlich“ (zu § 89 AO, Nr. 3.4.1). Das Programm nennt beides und rät, den elektronischen Weg vorher zu erfragen.
+- Firmenverkauf: Die Zeilen in Anlage G und in den Erklärungen zur Körperschaft- und Gewerbesteuer sind nicht geprüft. Das Programm nennt keine Zeile.
+- Firmenverkauf: Wie das Finanzamt den Freibetrag nach § 17 Abs. 3 EStG rundet, wenn nur ein Teil der GmbH verkauft wird. Das Programm rundet kaufmännisch auf Cent.
+- Firmenverkauf: Der Tarif für 2027 ist der aus § 32a EStG in der Fassung vom 01.01.2027. Ändert ein Gesetz ihn im Lauf des Jahres, ändert sich das Ergebnis. Das Programm weist darauf hin.
+- Firmenverkauf: Ob der Gründer bei verletzter Sperrfrist den Freibetrag nach § 17 Abs. 3 EStG bekommt und wie hoch seine Steuer wirklich ist, rechnet das Programm nicht. Es zeigt ein Beispiel mit dem höchsten Steuersatz.
+- Beteiligungswechsel: Ob der Zeitraum von fünf Jahren mit jedem Erwerb neu zurückzählt. Das BMF-Schreiben vom 28.11.2017, Rn. 17, lässt ihn mit dem ersten Erwerb beginnen. Das Programm zählt bei jedem Schritt fünf Jahre zurück.
+- Beteiligungswechsel: Ob sich das Ende der fünf Jahre an einem Samstag, Sonntag oder Feiertag verschiebt (§ 108 Abs. 3 AO). Kommt es darauf an, bricht das Programm ab.
+- Beteiligungswechsel: Ob dieselben Anteile zweimal zählen, wenn sie hin und her oder innerhalb eines Kreises wechseln (BMF-Schreiben, Rn. 22 und 23). Kommt es darauf an, bricht das Programm ab.
+- Beteiligungswechsel: Das BMF-Schreiben beschreibt noch die frühere Grenze von 25 %. Es gilt das Gesetz: mehr als 50 % (§ 8c Abs. 1 Satz 1 KStG).
+- Beteiligungswechsel: Die gleich lautenden Erlasse der Länder zur Gewerbesteuer vom 29.11.2017 und 19.03.2021 sind nicht gelesen. Grundlage ist § 10a Satz 10 bis 12 GewStG.

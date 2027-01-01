@@ -22,6 +22,8 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Private Geldanlage: Krypto, Aktien privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
+| GmbH-Anteile verkaufen (Exit), privat oder über die Holding | `.agents/skills/firmenverkauf/SKILL.md` |
+| Investoren, Kapitalerhöhung oder neue Gesellschafter: Anteile und alte Verluste der GmbH | `.agents/skills/beteiligungswechsel/SKILL.md` |
 | Anlage V für eine vermietete Wohnung oder ein Haus | `.agents/skills/anlage-v/SKILL.md` |
 | Schenkung oder Erbschaft: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
@@ -85,6 +87,9 @@ pnpm steuern bescheid beispiel/bescheid-2025.json                 # auch --json
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml                # auch PDF mit Rechnungsdaten, --json
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml  # auch --json, --angaben
 pnpm steuern anteilstausch beispiel/anteilstausch-2026.json       # auch --json, --schreiben
+pnpm steuern firmenverkauf beispiel/firmenverkauf-2026.json         # auch --json
+pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage beispiel/anteilstausch-2026.json  # mit Prüfung der Sperrfrist
+pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json  # auch --json
 pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
 pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
 pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json

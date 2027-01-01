@@ -38,6 +38,11 @@ const BEFEHLE: readonly Werkzeug[] = [
     felder: { datei: datei("Offenlegungsdatei (JSON)"), anlage: { type: "array", pflicht: true, description: "Dateien des Abschlusses (JSON): Holdingdatei, oder Buchungsdatei und Abschlussdatei, Pfade ab dem freigegebenen Ordner" } },
   },
   { name: "anteilstausch", titel: "Anteilstausch", beschreibung: "Sperrfrist und jährlicher Nachweis nach dem Einbringen von GmbH-Anteilen in die eigene Holding.", felder: { datei: datei("Anteilstauschdatei (JSON)") } },
+  {
+    name: "firmenverkauf", titel: "Firmenverkauf", beschreibung: "Was nach Steuern bleibt, wenn eine Person oder ihre Holding Anteile an einer GmbH oder UG verkauft, mit Prüfung der Sperrfrist. Keine Empfehlung.",
+    felder: { datei: datei("Verkaufsdatei (JSON)"), anlage: { type: "array", description: "Nur wenn die Holding die Anteile aus einer Einbringung hat: die Anteilstauschdatei (JSON), genau eine, Pfad ab dem freigegebenen Ordner" } },
+  },
+  { name: "beteiligungswechsel", titel: "Investoren und alte Verluste", beschreibung: "Anteile nach Verkauf oder Kapitalerhöhung einer GmbH oder UG und was aus ihren alten Verlusten wird (§§ 8c, 8d KStG).", felder: { datei: datei("Beteiligungsdatei (JSON)") } },
   { name: "anlage-v", titel: "Anlage V", beschreibung: "Überschuss aus der Vermietung einer Wohnung oder eines Hauses in Deutschland.", felder: { datei: datei("Vermietungsdatei (JSON)") } },
   { name: "krypto", titel: "Krypto im Privatvermögen", beschreibung: "Gewinne aus Verkauf, Tausch und Bezahlen mit Kryptowerten, Staking, Haltefrist und Freigrenzen für ein Jahr.", felder: { datei: datei("Kryptodatei (JSON)"), jahr: { type: "string", pflicht: true, description: "Steuerjahr, z. B. 2026", muster: "^\\d{4}$" } } },
   { name: "aktienvergleich", titel: "Aktien privat oder in der Holding", beschreibung: "Vergleicht Aktien im Privatvermögen und in der eigenen Holding über mehrere Jahre, mit Annahmen des Menschen. Keine Empfehlung.", felder: { datei: datei("Datei für den Aktienvergleich (JSON)") } },

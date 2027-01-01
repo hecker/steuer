@@ -34,6 +34,8 @@ import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json"
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
+import beteiligungswechsel2027 from "../../wissen/2027/beteiligungswechsel.json" with { type: "json" };
+import firmenverkauf2027 from "../../wissen/2027/firmenverkauf.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
 import gewerbesteuer2027 from "../../wissen/2027/gewerbesteuer.json" with { type: "json" };
 import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { type: "json" };
@@ -141,6 +143,9 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
+  // Gleiches Recht für alle drei Jahre. Was erst ab 2027 gilt (bedingter Kaufpreis), bricht ab.
+  { ...firmenverkauf2027, jahr: 2025 }, { ...firmenverkauf2027, jahr: 2026 }, firmenverkauf2027,
+  { ...beteiligungswechsel2027, jahr: 2025 }, { ...beteiligungswechsel2027, jahr: 2026 }, beteiligungswechsel2027,
 ];
 
 export class Wissen {
@@ -178,6 +183,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   schenkung: "Schenkung- und Erbschaftsteuer",
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
+  firmenverkauf: "Firmenverkauf", beteiligungswechsel: "Beteiligungswechsel",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
