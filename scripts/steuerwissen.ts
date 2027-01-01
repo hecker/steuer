@@ -17,7 +17,7 @@ const VORLAGEN = "packages/rechenkern/wissen/seiten";
 const ZIEL = "docs/steuerwissen";
 const UMFANG_DATEI = "docs/was-geht-nicht.md";
 const REPO = "https://github.com/hecker/steuern/blob/main";
-const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", altersvorsorgedepot: "Altersvorsorgedepot" };
+const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
 
 interface Seite { datei: string; thema: string; jahr: number; titel: string; beschreibung: string; inhalt: string }
@@ -222,6 +222,7 @@ ${auftrag(wurzel)}
 - [Einkommensteuerdatei](${REPO}/docs/einkommensteuerdatei.md): Format der Eingabedatei für die Einkommensteuer von Alleinstehenden, Paaren und Familien
 - [Holdingdatei](${REPO}/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
+- [Bücher](${REPO}/docs/buecher.md): Journal, Konten, Belege und Zwischenstand einer GmbH, UG oder Holding
 - [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
 - [Datei für die Anlage KAP](${REPO}/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden und Aktien
 - [Anteilstauschdatei](${REPO}/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
@@ -238,6 +239,8 @@ ${auftrag(wurzel)}
 - [Lohndatei](${REPO}/docs/lohndatei.md): Format der Eingabedatei für die Vorbereitung einer Anstellung oder eines Geschäftsführergehalts
 - [Lohnsteuerdatei](${REPO}/docs/lohnsteuerdatei.md): Format der Eingabedatei für die Lohnsteuer-Anmeldung
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
+- [Anmeldungsdatei](${REPO}/docs/anmeldungsdatei.md): Format der Eingabedatei für den Fragebogen zur steuerlichen Erfassung und die USt-IdNr.
+- [Aufgabedatei](${REPO}/docs/aufgabedatei.md): Format der Eingabedatei, um eine Selbständigkeit zu beenden
 - [Liquidationsdatei](${REPO}/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
 - [Verkaufsdatei](${REPO}/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
 - [Beteiligungsdatei](${REPO}/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG

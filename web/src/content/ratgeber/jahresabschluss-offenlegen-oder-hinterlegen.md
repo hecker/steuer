@@ -7,7 +7,8 @@ reihe: 5
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [holding-jahresabschluss-selber-machen, ausschuettung-an-holding, gmbh-aufloesen]
+lage: [gmbh-holding]
+stichworte: [jahresabschluss, fristen, holding]
 quellen:
   - text: "§ 325 HGB: Pflicht zur Offenlegung"
     url: https://www.gesetze-im-internet.de/hgb/__325.html

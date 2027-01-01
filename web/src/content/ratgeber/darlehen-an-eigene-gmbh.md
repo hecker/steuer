@@ -7,7 +7,8 @@ reihe: 17
 veroeffentlicht: "2026-12-31"
 geaendert: "2027-01-01"
 geprueft: "2026-12-31"
-weiter: [gmbh-aufloesen, holding-jahresabschluss-selber-machen, ausschuettung-an-holding]
+lage: [gmbh-holding]
+stichworte: [gesellschafter, holding, krise]
 quellen:
   - text: "§ 5 Abs. 2a EStG: Schulden, die nur aus künftigen Gewinnen zu zahlen sind"
     url: https://www.gesetze-im-internet.de/estg/__5.html

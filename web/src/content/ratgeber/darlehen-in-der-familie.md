@@ -7,7 +7,8 @@ reihe: 22
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [darlehen-an-eigene-gmbh, erbfall-finanzamt-fristen, belege-aufbewahren]
+lage: [familie-erbe]
+stichworte: [schenkung, darlehen]
 quellen:
   - text: "Bundesfinanzhof, II R 20/22: zu niedrig verzinstes Darlehen unter Geschwistern"
     url: https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202410203/

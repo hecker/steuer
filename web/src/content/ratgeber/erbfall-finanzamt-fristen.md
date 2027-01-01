@@ -7,7 +7,8 @@ reihe: 24
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [darlehen-in-der-familie, belege-aufbewahren, geschaetzter-steuerbescheid]
+lage: [familie-erbe]
+stichworte: [erbe, schenkung]
 quellen:
   - text: "§ 1924 BGB: Wann Enkel ohne Testament erben"
     url: https://www.gesetze-im-internet.de/bgb/__1924.html

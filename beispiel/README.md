@@ -34,8 +34,12 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `darlehen-familie-2027.json` | Schwester leiht ihrem Bruder 60.000 € zu 3 %, zurückgezahlt nach zehn Jahren |
 | `darlehen-zinslos-2027.json` | dasselbe Darlehen ohne Zinsen |
 | `schenkung-zinsvorteil-2027.json` | der Zinsvorteil aus `darlehen-zinslos-2027.json` als Schenkung |
+| `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
+| `anmeldung-2027.json` | Keramikladen meldet sich beim Finanzamt an und braucht eine USt-IdNr. |
+| `anmeldung-ug-2026.json` | App-UG mit Gehalt für die Geschäftsführung, Fragebogen abgeschickt, Steuernummer fehlt noch |
+| `fotostudio-2026.json`, `aufgabe-2026.json` | Fotostudio hört Ende Oktober auf: Kamera verkauft, Laptop behalten, eine Rechnung noch offen |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
 | `erbfall-2026.json` | Zwei Geschwister erben eine vermietete Wohnung, ein Depot und einen Blumenladen, und ein Konto fehlte in der Steuer |
 | `erbfall-einfach-2026.json` | Zwei Geschwister erben Konto und Depot, ohne Testament, Immobilie und Betrieb |
@@ -57,6 +61,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `gmbh-gruendung-2026.json`, `gmbh-gruendung-abschluss-2026.json` | Teeschule als GmbH im Jahr der Gründung, mit Eröffnungsbilanz |
 | `holding-gruendung-2026.json` | Beteiligungs-UG im Jahr der Gründung, kauft ihre erste Beteiligung |
 | `vermietung-gemeinsam-2025.json`, `vermietung-feststellung-2025.json` | dieselbe Art Wohnung, gehört zwei Menschen zu 3/4 und 1/4 |
+| `gmbh-2025.json`, `gmbh-abschluss-2025.json` | Lampenladen ein Jahr früher, für den Vergleich mit dem Vorjahr |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
@@ -221,6 +226,19 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Umsatzsteuer am 31.12.:** 950 + 380 + 228 = 1.558 €, genau die Voranmeldung für das 4. Quartal.
 - **Anlagenspiegel:** Kaufpreise 3.600 (Werkbank) + Zugang 2.100 (Laptop 1.800, Bohrmaschine 300) − Abgang 300 = 5.400 €. Abschreibungen 1.200 + 1.350 − 300 = 2.250 €. Bleiben **3.150,00 €**. Die Bohrmaschine ist ein geringwertiges Wirtschaftsgut: Sie kommt dazu und geht im selben Jahr wieder ab.
 
+**Lampenladen, Vorjahr 2025:**
+
+- **Vor Steuern:** Umsatz 58.000 − Waren 21.000 − Löhne 15.020,02 − Abschreibung 600 − Miete 12.000 − Versicherung 300 (600 × 6/12) − Abschlusskosten 1.500 − Zinsen 330 = **7.249,98 €**.
+- **Steuern:** Körperschaftsteuer 7.249 × 15 % = 1.087,35, abgerundet 1.087 €. Soli 5,5 % = 59,78 €. Gewerbesteuer 7.200 × 3,5 % = 252 €, × 410 % = 1.033,20 €.
+- **Jahresüberschuss:** 7.249,98 − 1.087 − 59,78 − 1.033,20 = **5.070,00 €**.
+- **Schluss 2025 = Anfang 2026:** 2.400 + 8.000 + 2.380 + 30.000 + 300 = **43.080,00 €**.
+
+**Lampenladen, Zwischenstand am 30.09.2026:**
+
+- **Geld:** 30.000 + von Kunden 73.780 (2.380 + 71.400) + Umsatzsteuer zurück 19 − Lieferanten 46.993 − Umsatzsteuer 6.403 (190 + 6.213) − Steuern für 2025 1.133 − Tilgung 1.000 = **48.270,00 €**.
+- **Vorläufiges Ergebnis:** Umsatz 60.000 − Ware 24.000 − Bohrmaschine 300 − Miete 12.000 − Abschluss 2025 1.500 − Versicherung 600 − Software 240 − Bewirtung 100 − Steuern für 2025 3 = **21.257,00 €**. Am Jahresende sind es 10.919,15 €: Löhne, Abschreibung und Steuern fehlen noch.
+- **Summe:** Anlagen 4.200 (2.400 + Laptop 1.800) + Waren 8.000 + Umsatzsteuer 57 + Geld 48.270 + Versicherung 300 = **60.827,00 €**. Gegenüber stehen 25.000 + 8.070 + 21.257 + 1.500 + 5.000 = 60.827 €.
+
 **Vermietete Wohnung, Anlage V 2025:** gekauft zum 01.07.2024, Baujahr 1995.
 
 - **Einnahmen:** 12 × 800 Miete + 12 × 150 Nebenkosten − 60 Erstattung = 11.340,00 €. Die Januarmiete vom 30.12.2025 zählt nach der 10-Tage-Regel zu 2026.
@@ -319,11 +337,40 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Auf die Anteile: 127.308 € Einkommensteuer und 5,5 % von 144.156 € = 7.928,58 € Soli, zusammen **135.236,58 €**
 - Raten: 127.308 : 7 = 18.186,85 €, die erste 5 Cent mehr. Bescheid am 30.11.2027, erste Rate am 30.12.2027, die weiteren am 31.07.2028 bis 2033
 
+**Erbfall unter Eheleuten 2025:** Nachlass 1.321.900 €, davon 50.000 € Hausrat. Hochzeit 2000.
+
+- Hausrat: 41.000 € frei, es bleiben 9.000 €
+- Vermögen des Mannes bei der Hochzeit in Preisen von 2025: 75.500 × 121,9 / 75,5 = 121.900 €. Zugewinn 1.200.000 €, bei ihr 200.000 €
+- Ausgleich: die Hälfte von 1.000.000 = 500.000 €. Wegen des steuerfreien Hausrats mal 1.280.900 / 1.321.900 = 484.492,02 €, aufgerundet 484.493 €
+- 1.271.900 + 9.000 − 15.000 − 484.493 = 781.407 €. Nach 256.000 und 500.000 € Freibetrag bleiben 25.400 €, davon 7 % = **1.778 €**
+
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 
 - Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
 - Gebühr: 40 € bis 500 €, dann 3 × 21 €, 8 × 22,50 € und 2 × 30,50 €, zusammen **344 €**. Der letzte Schritt zählt auch angefangen
 - Entscheidung: sechs Monate ab 01.02.2027 sind der 01.08.2027, ein Sonntag, also bis Montag, 02.08.2027
+
+**Anmeldung 2027, Keramikladen:** Beginn am 01.02.2027.
+
+- Frist: ein Monat, also **01.03.2027**, ein Montag
+- Ist-Versteuerung: Im ersten Jahr zählt der geschätzte Umsatz bis 31.12., also 33.000 €. Das liegt unter 800.000 €, der Antrag ist möglich
+- Voranmeldung: 2027 jeden Monat, zuerst Februar bis **10.03.2027**
+
+**Anmeldung 2026, UG:** Notartermin am 25.11.2026, Beginn am 01.12.2026.
+
+- Frist: 25.12. und 26.12. sind Feiertage, der 27.12. ist ein Sonntag, also **28.12.2026**
+- Voranmeldung: 2026 je Quartal, weil −120 € nicht über 9.000 € liegt. Der 10.01.2027 ist ein Sonntag, also **11.01.2027**
+- Lohnsteuer: 400 × 12 = 4.800 €, über 1.080 und nicht über 5.000 €, also je Quartal
+
+**Betrieb aufgeben 2026:** Fotostudio, Ende am 31.10.2026.
+
+- EÜR: 25.107 € Einnahmen − 12.127 € Ausgaben = 12.980 €. Davon gehören 900 € und 300 € Kosten zur Aufgabe. Es bleiben 12.380 €
+- Offene Umsatzsteuer: 3.420 − 950 + 361 + 76 + 760 − 57 − 95 = 3.515 €, gezahlt 3.420 − 950 = 2.470 €, offen 1.045 €
+- Übergang: 4.760 € vom Kunden − 595 € an das Labor − 1.045 € = 3.120 €. Laufender Gewinn **15.500 €**
+- Probe ohne Umsatzsteuer: 18.000 + 4.000 − 5.000 − 500 − 1.000 € Abschreibung = 15.500 €
+- Kamera: 3.600 € über 36 Monate, 22 davon bis Oktober, Restbuchwert 1.400 €. Verkauft für 1.900 €, Gewinn 500 €
+- Aufgabegewinn: 500 € + 450 € für den Laptop − 300 € Räumung = **650 €**. Freibetrag ebenso hoch
+- Umsatzsteuer auf den behaltenen Laptop: 400 × 19 % = 76 €
 
 **Liquidation 2027:** Eine Gesellschafterin mit 25.000 € Stammkapital. Hebesatz 410 %, Ende am 28.04.2028.
 

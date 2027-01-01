@@ -7,7 +7,8 @@ reihe: 10
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [euer-selber-machen, belege-aufbewahren, investitionsabzugsbetrag-7g]
+lage: [selbststaendig]
+stichworte: [euer, anschaffung, belege]
 quellen:
   - text: "Amtliches Einkommensteuer-Handbuch 2025, R 4.2 Abs. 1: Grenzen von 10 % und 50 %"
     url: https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/r-4-2-1.html

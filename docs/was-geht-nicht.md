@@ -16,6 +16,7 @@
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist | 2025, 2026, 2027 |
+| **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -33,10 +34,12 @@
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
-| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie in Deutschland oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie in Deutschland oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.** | Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet | 2026, 2027 |
+| **Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen** | Einzelunternehmen und Freiberufler mit EÜR, die ihren einzigen Betrieb ganz aufgeben und in einem Jahr auflösen | 2026 |
 | **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 | **Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung** | Erwachsene, die nach deutschem Recht erben oder erben könnten | 2025, 2026, 2027 |
 | **Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte** | Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen | 2027 |
@@ -130,7 +133,7 @@
 - Übrige Schuldzinsen über 2.050 € (Anlage SZ)
 - Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden
 - Kosten und Geräte, die nur einzelnen Beteiligten einer GbR gehören. Eigene Kosten rechnet der Befehl „feststellung“
-- KG, OHG und andere Personengesellschaften außer der GbR, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe
+- KG, OHG und andere Personengesellschaften außer der GbR, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Verkauf des ganzen Betriebs. Für das Aufgeben gibt es den Befehl „aufgabe“, aber nicht für eine GbR
 
 **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien**
 
@@ -355,6 +358,17 @@
 - Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).
 
 </details>
+
+**Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende**
+
+- Einzelunternehmen, Vereine und Personengesellschaften. Alles, was beim Jahresabschluss selbst abbricht, bricht auch hier ab
+- Das Jahr der Gründung, auch als Vorjahr. Den Abschluss dafür rechnen „gmbh“ und „holding“
+- Zwischenstand mit anteiliger Abschreibung, Inventur, Rückstellungen und Steuern. Er zeigt nur, was bis zu dem Tag gebucht ist, und ist keine Bilanz im Sinne des Gesetzes
+- Zwischenstand, wenn sich ein Darlehen oder eine Kaution ohne einzelne Tage geändert hat
+- Eigene Blätter je Kunde, Lieferant oder Bankkonto. Offene Rechnungen und Geld stehen je auf einem Konto
+- Abgleich der Umsatzsteuer-Meldungen mit den Konten
+- Festschreiben, Protokoll der Änderungen und Verfahrensdokumentation. Die Dateien lassen sich jederzeit ändern
+- Export von Journal und Konten für die Betriebsprüfung oder für ein Buchhaltungsprogramm. Nur die Buchungsdatei gibt „export“ als CSV aus
 
 **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten**
 
@@ -754,10 +768,14 @@
 
 </details>
 
-**Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil und Anzeige an das Finanzamt**
+**Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich und Anzeige an das Finanzamt**
 
-- Steuerbefreiungen nach § 13 ErbStG außer dem Familienheim, z. B. für Hausrat, übliche Gelegenheitsgeschenke oder Pflege. Die Steuer ist dann zu hoch gerechnet
-- Steuerfreier Zugewinnausgleich beim Tod des Ehepartners (§ 5 ErbStG). Die Steuer ist dann zu hoch gerechnet
+- Andere Steuerbefreiungen nach § 13 ErbStG, z. B. für Kunst und Denkmäler, den Erlass von Schulden, weitergegebenes Pflegegeld, arme und kranke Eltern, Geschenke, die an die Eltern zurückfallen, und Spenden. Die Steuer ist dann zu hoch gerechnet
+- Hausrat, andere Gegenstände oder Pflege, wenn dafür schon einmal etwas von derselben Person steuerfrei war
+- Zugewinnausgleich, wenn die Ehe anders endet als durch Tod, der Überlebende nichts erbt oder ausschlägt, sich das Paar größere Geschenke gemacht hat oder einer Vermögen verschenkt oder verschwendet hat
+- Zugewinnausgleich zusammen mit dem Freibetrag für Pflege
+- Firmenanteil zusammen mit Hausrat, anderen Gegenständen, Pflege, üblichen Geschenken, Zugewinnausgleich oder übernommener Steuer
+- Übernommene Steuer, wenn es in den zehn Jahren davor weitere Geschenke gab oder nur ein Teil übernommen wird
 - Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)
 - Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht
 - Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen und Immobilien trägst du selbst ein
@@ -784,7 +802,7 @@
 - Zum Erwerb gehört eine Immobilie, die nicht unter „immobilien“ steht, z. B. im Ausland oder mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt.
 - Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Aktien einer nicht börsennotierten AG, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH, oder zu einem früheren Erwerb gehörte Firmenvermögen. Ein Anteil an genau einer GmbH oder UG geht über den Abschnitt „firmenanteil“.
 - Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die nicht bei einer Immobilie unter „nutzungsrecht“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.
-- Der Schenker oder jemand anderes übernimmt die Steuer.
+- Der Schenker oder jemand anderes übernimmt die Steuer, und „steuerUebernahme“ steht nicht auf true, oder er übernimmt nur einen Teil.
 - Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.
 - Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
 - Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
@@ -894,6 +912,57 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.**
+
+- Ob deine Tätigkeit ein freier Beruf oder ein Gewerbe ist. Das entscheidet das Finanzamt, im Zweifel frag dort
+- Welches Finanzamt zuständig ist. Die Suche steht auf www.bzst.de/gemfa
+- Zeilennummern und genaue Reihenfolge der Felder. Den Fragebogen gibt es nur elektronisch, geprüft haben wir die Hilfe von „Mein ELSTER“ und den älteren Vordruck für GmbH und UG
+- Ob deine Schätzungen stimmen und wie hoch die Vorauszahlungen werden
+- Felder für seltene Fälle: Bauleistungen und Gebäudereinigung, Verkäufe an Privatleute in anderen EU-Ländern (One-Stop-Shop), Zoll
+- Gewerbeanmeldung, Handelsregister, Transparenzregister, Kammer, Krankenkasse, Berufsgenossenschaft und Erlaubnisse
+- Betriebsnummer, Anmeldung der Beschäftigten und Lohnabrechnung
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du wohnst im Ausland, oder Sitz, Geschäftsleitung oder eine Betriebsstätte liegt dort.
+- Mehrere gründen zusammen ohne GmbH oder UG, z. B. als GbR, oder du beteiligst dich an einer Personengesellschaft.
+- Es geht um Land- und Forstwirtschaft.
+- Du übernimmst einen Betrieb oder wesentliche Teile davon, z. B. durch Kauf, Erbe, Schenkung, Pacht, Einbringung oder Umwandlung. Auch: Das Stammkapital ist nicht nur Geld.
+- Die Gesellschaft gehört steuerlich zu einer anderen Firma (Organschaft), oder sie nutzt ein Grundstück oder andere wichtige Dinge ihrer Gesellschafter (Betriebsaufspaltung).
+- Die Gesellschaft wurde auf Vorrat gegründet oder als leere Hülle gekauft.
+- Das Geschäftsjahr endet nicht am 31.12.
+- Du bist schon selbständig oder vermietest etwas, oder du meldest eine Tätigkeit wieder an.
+
+</details>
+
+**Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen**
+
+- Zeilen in Anlage EÜR, Anlage G und Anlage S für Übergang und Aufgabegewinn. Frag sie beim Finanzamt nach
+- Einkommensteuer und Gewerbesteuer selbst: „est“ und „gewerbesteuer“ brechen im Jahr der Aufgabe ab
+- Zahlungen, die später anders ausfallen, z. B. ein Kunde, der nicht zahlt. Das kann das Jahr der Aufgabe rückwirkend ändern
+- Einnahmen und Ausgaben nach der Aufgabe in späteren Jahren (§ 24 Nr. 2 EStG)
+- Ob es wirklich eine Aufgabe in einem Zug ist und ob etwas zur Aufgabe oder zum laufenden Geschäft gehört
+- Entnahme von Software mit Vorsteuer, Berichtigung der Vorsteuer (§ 15a UStG)
+- Krankenkasse, Kammer, Berufsgenossenschaft, Förderungen, Verträge und Kündigungen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Jemand übernimmt den Betrieb oder wesentliche Teile davon im Ganzen, z. B. durch Kauf, Schenkung, Erbe oder Einbringung in eine GmbH.
+- Du machst nur eine Pause, verpachtest den Betrieb oder machst mit denselben Dingen anders weiter.
+- Die Auflösung geht über den Jahreswechsel: Etwas Wichtiges wurde schon im Vorjahr verkauft oder entnommen, oder das passiert erst im nächsten Jahr.
+- Zum Betrieb gehört ein Grundstück, ein Gebäude, ein eigener Raum im eigenen Haus, ein Fahrzeug oder ein Anteil an einer GmbH.
+- Es sind noch Waren oder Material übrig, oder du hast welche für dich behalten.
+- Du bekommst Geld für Kunden, den Namen, eine Internetadresse, selbst gemachte Software oder Rechte.
+- Du hast früher einen Investitionsabzugsbetrag, eine Rücklage, Sonderabschreibungen, einen Sammelposten oder die Begünstigung für nicht entnommene Gewinne genutzt.
+- Du hast noch einen Betrieb oder eine andere selbständige Tätigkeit, oder du gibst nur einen Teil auf.
+- Du machst eine Bilanz statt einer EÜR.
+- Es geht um Land- und Forstwirtschaft.
+- Der Betrieb hat eine Betriebsstätte im Ausland, oder du ziehst ins Ausland.
+- Du verkaufst etwas an Angehörige oder Freunde unter Wert.
+- Es gibt Forderungen, Schulden oder Zahlungen, die nicht in der Buchungsdatei stehen: z. B. Kaution, Darlehen mit offenen Zinsen, im Voraus bezahlte Miete oder Versicherung, die du zurückbekommst, Anzahlungen von Kunden ohne Leistung, erwartete Erstattung oder Nachzahlung.
 
 </details>
 

@@ -443,7 +443,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
   const { rechtsform } = h.gesellschaft;
   const kapitalhinweise = pruefeKapital({ jahr: h.jahr, rechtsform, eigenkapital, stammkapital, ruecklage: j.saldo("2015") });
   const ruecklage = ugRegelnGelten(rechtsform, stammkapital, h.jahr) ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), h.jahr) : 0;
-  j.buche(tag(h.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
+  j.schliesse(tag(h.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
   const bilanz = erstelleBilanz(h, j, ergebnis, ruecklage);
 
   const { salden } = h.vorjahr;

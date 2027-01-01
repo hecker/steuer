@@ -7,7 +7,8 @@ reihe: 23
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [ausschuettung-an-holding, jahresabschluss-offenlegen-oder-hinterlegen, aktien-privat-oder-holding, gmbh-aufloesen]
+lage: [gmbh-holding]
+stichworte: [ausschuettung, gesellschafter, jahresabschluss]
 quellen:
   - text: "§ 29 GmbHG: Anspruch auf den Gewinn"
     url: https://www.gesetze-im-internet.de/gmbhg/__29.html

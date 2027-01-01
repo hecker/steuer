@@ -7,7 +7,8 @@ reihe: 21
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [ausschuettung-an-holding, holding-jahresabschluss-selber-machen, gewinn-aus-gmbh-ausschuetten, bitcoin-verkaufen-steuer]
+lage: [geldanlage, gmbh-holding]
+stichworte: [geldanlage, holding, ausschuettung]
 quellen:
   - text: "§ 8b KStG: Gewinne und Dividenden in der GmbH"
     url: https://www.gesetze-im-internet.de/kstg_1977/__8b.html

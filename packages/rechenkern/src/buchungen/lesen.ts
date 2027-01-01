@@ -553,8 +553,8 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       if (abschreibung === "gwg" && gruppe === "immateriell") l.melde("Ein GWG muss beweglich sein. Für Software „digital-1-jahr“ oder „linear“ verwenden.");
       if (abschreibung === "digital-1-jahr" && gruppe === "andere") l.melde("„digital-1-jahr“ gilt nur für Computer (Gruppe buero) und Software (Gruppe immateriell).");
       const buchwertVorjahr = l.betragOderNull("buchwertVorjahr");
-      if (buchwertVorjahr !== null && (abschreibung !== "linear" || jahrVon(eingang.leistungsdatum) >= jahr)) {
-        l.melde("„buchwertVorjahr“ gibt es nur bei linearer Abschreibung von Gütern aus früheren Jahren.");
+      if (buchwertVorjahr !== null && (abschreibung === "gwg" || jahrVon(eingang.leistungsdatum) >= jahr)) {
+        l.melde("„buchwertVorjahr“ gibt es nur bei Gütern aus früheren Jahren und nicht bei „gwg“.");
       }
       const gemischteNutzung = leseGemischtesGeraet(l, jahrVon(eingang.leistungsdatum) >= jahr);
       return { ...basis, art, gruppe, abschreibung, nutzungsdauerJahre, buchwertVorjahr, gemischteNutzung, abgang: leseAbgang(l, gemischteNutzung), ...eingang };

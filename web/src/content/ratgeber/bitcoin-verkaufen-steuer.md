@@ -7,7 +7,8 @@ reihe: 20
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [aktien-privat-oder-holding, belege-aufbewahren, geschaetzter-steuerbescheid]
+lage: [geldanlage]
+stichworte: [krypto, geldanlage]
 quellen:
   - text: "§ 23 EStG: Haltefrist, Freigrenze und Verluste"
     url: https://www.gesetze-im-internet.de/estg/__23.html

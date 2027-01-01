@@ -33,6 +33,11 @@ export class HoldingLeser extends Leser {
     return 0;
   }
 
+  /** Pflicht, außer im laufenden Jahr: Dann gibt es den Wert zum 31.12. noch nicht. */
+  amJahresende(feld: string, laufend: boolean): Cent {
+    return laufend && !this.hat(feld) ? 0 : this.positiv(feld);
+  }
+
   /** Muss ausdrücklich beantwortet werden. */
   antwort(feld: string): boolean {
     if (!this.hat(feld)) this.melde(`„${feld}“ fehlt. Bitte mit true oder false beantworten.`);
@@ -235,8 +240,7 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): H
   const art = l.auswahl("art", ARTEN);
   const datum = l.tag("datum");
   if (jahrVon(datum) !== jahr) l.melde(`Das Datum liegt nicht in ${jahr}.`);
-  const basis = { datum, text: l.text("text") };
-  if (l.hat("beleg")) l.text("beleg");
+  const basis = { datum, text: l.text("text"), beleg: l.textOderNull("beleg") };
   if (l.hat("notiz")) l.text("notiz");
   const kategorie = (): Kostenart => l.auswahl("kategorie", Object.keys(KOSTENARTEN) as Kostenart[]);
 
@@ -339,11 +343,26 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): H
 
 function leseWertminderung(l: HoldingLeser): Wertminderung {
   l.nur("dauerhaft", true, "Nur eine voraussichtlich dauerhafte Wertminderung wird abgeschrieben. Ist der Wert nur vorübergehend gesunken, den Eintrag weglassen.");
-  return { beteiligung: l.text("beteiligung"), wert: l.positiv("wert"), nachweis: l.text("nachweis") };
+  return { beteiligung: l.text("beteiligung"), wert: l.positiv("wert"), nachweis: l.text("nachweis"), beleg: l.textOderNull("beleg") };
 }
 
 function doppelte(werte: readonly string[]): string[] {
   return [...new Set(werte.filter((w, i) => werte.indexOf(w) !== i))];
+}
+
+/** Stände eines Geldkontos im Jahr. `jahresende` kommt als Stand am 31.12. dazu. */
+export function leseGeldstaende(l: HoldingLeser, feld: string, jahr: number, jahresende: Cent | null): { datum: Tag; betrag: Cent; beleg: string | null }[] {
+  const staende = l.hat(feld) ? l.liste(feld, (s) => {
+    const stand = { datum: s.tag("datum"), betrag: s.betrag("betrag"), beleg: s.textOderNull("beleg") };
+    if (jahrVon(stand.datum) !== jahr) s.melde(`„datum“ liegt nicht in ${jahr}.`);
+    return stand;
+  }) : [];
+  for (const t of doppelte(staende.map((s) => s.datum))) l.melde(`„${feld}“: Für ${tagAlsText(t)} gibt es mehrere Stände.`);
+  const ende = tag(jahr, 12, 31);
+  const amEnde = staende.find((s) => s.datum === ende);
+  if (jahresende === null) return staende;
+  if (amEnde && amEnde.betrag !== jahresende) l.melde(`Zum 31.12.${jahr} stehen zwei verschiedene Stände in der Datei: ${alsText(amEnde.betrag)} und ${alsText(jahresende)}.`);
+  return amEnde ? staende : [...staende, { datum: ende, betrag: jahresende, beleg: null }];
 }
 
 export function leseGesellschaftsangaben(l: HoldingLeser, jahr: number): Gesellschaftsangaben {
@@ -447,8 +466,8 @@ function pruefe(h: Holding, fehler: string[]): void {
   }
 }
 
-/** Liest und prüft den Inhalt einer Holdingdatei. Bei jedem Fehler wird abgebrochen. */
-export function leseHolding(json: string): Holding {
+/** Liest und prüft den Inhalt einer Holdingdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. */
+export function leseHolding(json: string, { laufend = false }: { laufend?: boolean } = {}): Holding {
   const daten = leseJson(json);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Datei muss ein JSON-Objekt enthalten.");
   if (daten["format"] !== HOLDING_FORMAT) {
@@ -497,16 +516,18 @@ export function leseHolding(json: string): Holding {
   const beteiligungen = kopf.liste("beteiligungen", leseBeteiligung);
   const darlehen = kopf.liste("darlehen", leseDarlehen);
   const vorgaenge = kopf.liste("vorgaenge", (l) => leseVorgang(l, jahr, umsatzsteuer));
-  const e = kopf.abschnitt("jahresende");
+  const e = laufend && !kopf.hat("jahresende") ? new HoldingLeser({}, "jahresende", fehler) : kopf.abschnitt("jahresende");
+  const bankFehlt = laufend && !e.hat("bank");
   const jahresende = {
-    bank: e.positiv("bank"),
-    rueckstellungAbschluss: e.positiv("rueckstellungAbschluss"),
-    wertminderungen: e.liste("wertminderungen", leseWertminderung),
+    bank: e.amJahresende("bank", laufend),
+    rueckstellungAbschluss: e.amJahresende("rueckstellungAbschluss", laufend),
+    wertminderungen: laufend && !e.hat("wertminderungen") ? [] : e.liste("wertminderungen", leseWertminderung),
   };
+  const kontostaende = leseGeldstaende(kopf, "kontostaende", jahr, bankFehlt ? null : jahresende.bank);
   e.unbekannteFelder();
   const ebilanz = kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr) : null;
   kopf.unbekannteFelder();
-  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, gruendung, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende, ebilanz };
+  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, gruendung, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende, kontostaende, ebilanz };
   if (fehler.length === 0) pruefe(holding, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return holding;

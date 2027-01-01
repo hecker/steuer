@@ -47,6 +47,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding: Ob die 800 € beim Wahlrecht zur Abgrenzung mit oder ohne nicht abziehbare Umsatzsteuer zählen. Im Zweifel verteilt das Programm die Kosten.
 - Holding: Wie ein SAFE beim Investor und die Wandlung eines Wandeldarlehens steuerlich behandelt werden. Das Programm rechnet nur mit einer bewusst gewählten Annahme.
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.
+- GmbH und UG: Ob ein Erinnerungswert von 1 € in der Handelsbilanz stehen bleiben darf. Das HGB nennt ihn nicht, belegt ist er für die Steuer (BFH VIII R 64/06). Das Programm übernimmt ihn, weil die Eröffnungsbilanz der Schlussbilanz des Vorjahres entsprechen muss (§ 252 Abs. 1 Nr. 1 HGB).
 - GmbH und UG: Ob die Nutzungsdauer von einem Jahr für Computer und Software (BMF-Schreiben vom 22.02.2022) auch in der Handelsbilanz gilt. Das Schreiben regelt nur die Steuer. Das Programm nimmt sie für neue Geräte nicht an und verlangt die tatsächliche Nutzungsdauer.
 - GmbH und UG: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, wie bei der Holding.
 - E-Bilanz: Ob ERiC, das Prüfprogramm der Finanzverwaltung, die Datei annimmt. Geprüft ist sie gegen Schema und Rechenregeln der amtlichen Taxonomie, 6.9 für 2025 und 2026, 6.10 für 2027. Die Liste der Mussfelder ist aus den Angaben der Taxonomie abgeleitet und mit einer amtlichen Beispieldatei verglichen.
@@ -58,6 +59,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Gründungsjahr: Welcher Tag bei Dividenden als Beginn des Erhebungszeitraums zählt. Bei Beteiligungen ab 10 % bricht das Programm ab.
 - Gründungsjahr: Auf welchen Tag genau die Eröffnungsbilanz gehört. Das Programm nimmt den Tag des Gesellschaftsvertrags.
 - Gründungsjahr: Ob der Höchstbetrag für Gründungskosten im Gesellschaftsvertrag die Umsatzsteuer enthält. Das Programm zählt sie mit.
+- Bücher: Wie ein Zwischenstand einer kleinen GmbH auszusehen hat. Ein amtliches Muster haben wir nicht gefunden. Das Programm bucht nur, was bis zu dem Tag passiert ist, und nennt, was fehlt.
+- Bücher: Wie sich die Dateien gegen unbemerkte Änderung schützen lassen (§ 239 Abs. 3 HGB, § 146 Abs. 4 AO, GoBD Rz. 92). Das Programm leistet das nicht. Auch den Tag der Erfassung (GoBD Rz. 94) kennen die Dateien nicht.
+- Bücher: Ob die Umsatzsteuer auf den Konten zu Voranmeldungen und Jahreserklärung passt, prüft das Programm nicht. Die Prüfung steht als offen da.
 - Jahresabschluss 2027: Die Werte sind der Stand vom 01.01.2027. Gesetze können sich noch rückwirkend ändern. Im Januar 2028 erneut prüfen.
 - Anteilstausch: Ob der letzte Nachweis noch verlangt wird, wenn er erst im achten Kalenderjahr fällig wäre. Das Programm rät dazu, ihn abzugeben.
 - Anteilstausch: Ob sich das Ende der Sperrfrist auf den nächsten Werktag verschiebt (§ 108 Abs. 3 AO). Für die Tage dazwischen steht „vorher klären“.
@@ -119,13 +123,25 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Verbindliche Auskunft: Wie einmalige und jährliche Auswirkungen zusammenzählen und ob Jahre ohne Unterschied in den Durchschnitt gehören (AEAO zu § 89 AO, Nr. 4.2.2 und 4.2.3). Das Programm bricht ab.
 - Verbindliche Auskunft: Über welche Jahre bei mehrjährigen Fällen der Durchschnitt zu bilden ist (AEAO zu § 89 AO, Nr. 4.2.3). Das Programm nimmt den beantragten Zeitraum.
 - Verbindliche Auskunft: Ob Gründer und Holding den Antrag auch bei Schritten in der Sperrfrist gemeinsam stellen müssen. § 1 Abs. 2 Nr. 5 StAuskV nennt § 21 UmwStG, nicht § 22. Das Programm rät, das Finanzamt zu fragen.
-- Schenkung und Erbschaft: Wie die Finanzverwaltung die Verteilung der übrigen Schulden nach § 10 Abs. 6a ErbStG anwendet. Das Handbuch 2020 ist älter als die Regel und verteilt in H E 7.4 (3), Beispiel 2, nach vollen Werten. Das Gesetz zieht vorher die eigenen Schulden jedes Gegenstands ab, das Programm folgt dem Gesetz.
 - Schenkung und Erbschaft: Ob Schulden auch beim geschenkten Familienheim unter Eheleuten wegfallen. R E 10.10 Abs. 2 nennt nur die geerbten, § 10 Abs. 6a Satz 1 ErbStG gilt für alle. Das Programm folgt dem Gesetz. Beim ganz steuerfreien Haus schützt das davor, dass ein Kredit andere Geschenke mindert.
 - Schenkung und Erbschaft: Wie § 16 BewG den Jahreswert begrenzt, wenn das Recht nur einen Teil des Hauses betrifft, und wie sich so ein Recht auf vermietete und andere Teile verteilt. Das Programm bricht ab, wenn es darauf ankommt.
 - Schenkung und Erbschaft: Ob Zinsen, die der Berechtigte weiter zahlt, den Jahreswert eines Nießbrauchs mindern. Das Programm bricht ab.
 - Schenkung und Erbschaft: Zu welcher Altersstufe der Geburtstag bei § 14 Abs. 2 BewG gehört („mehr als 30 Jahren bis zu 50 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe mit der längeren Frist.
 - Schenkung und Erbschaft: Die Vervielfältiger für 2025 und 2026 sind nur in Abdrucken gelesen, ebenso die Urteile BFH II R 37/16 und IX R 17/24.
 - Schenkung und Erbschaft: Eine eigene Bewertung von Immobilien nach §§ 176 bis 198 BewG. Das Programm übernimmt den Wert, den der Mensch einträgt.
+- Schenkung und Erbschaft: Ob es den Betrag für Hausrat und Gegenstände oder den Freibetrag für Pflege bei mehreren Erwerben von derselben Person noch einmal gibt (§ 13 Abs. 1 Nr. 1 und 9, § 14 ErbStG). Das Programm bricht ab.
+- Schenkung und Erbschaft: Ob Schmuck mit Edelsteinen oder Gold zu den befreiten Gegenständen gehört (§ 13 Abs. 1 Nr. 1 Satz 2 ErbStG). Die Doku rät, ihn im Zweifel ohne Befreiung einzutragen.
+- Schenkung und Erbschaft: Wie übernommene Steuer (§ 10 Abs. 2 ErbStG) mit früheren Erwerben (§ 14 ErbStG) zusammen zu rechnen ist. H E 10.5 zeigt nur den einzelnen Erwerb. Das Programm bricht ab.
+- Schenkung und Erbschaft: Ob der Freibetrag für Pflege und der Betrag für Hausrat den Zugewinnausgleich kürzen (§ 5 Abs. 1 Satz 6 ErbStG). Der Erlass vom 13.09.2021 zeigt nur das Familienheim. Dagegen spricht H E 5.1 (5): Dort kürzt Hausrat nichts, das Beispiel ist aber älter als Satz 6. Hausrat kürzt im Programm nach dem Wortlaut, und das Ergebnis nennt die Steuer eine Obergrenze. Mit Pflege bricht es ab.
+- Schenkung und Erbschaft: Ob übrige Schulden, die auf Steuerfreies entfallen, den Zugewinnausgleich wieder erhöhen. Der Erlass zeigt nur Schulden des Familienheims selbst. Das Programm erhöht ihn nicht und nennt die Steuer eine Obergrenze.
+- Schenkung und Erbschaft: Der Erlass der Länder vom 13.09.2021 und das BMF-Schreiben vom 23.02.2026 mit dem Preisindex sind nur in Abdrucken gelesen. Der Jahreswert für 2026 war am 01.01.2027 noch nicht veröffentlicht.
+- Anmeldung: Zeilen, Reihenfolge und genaue Feldnamen im Fragebogen zur steuerlichen Erfassung. Gelesen sind die Hilfe von „Mein ELSTER“ (Stand 202501) und der Vordruck für Kapitalgesellschaften von 2019, nicht das Formular selbst. Das Programm nennt keine Zeilen.
+- Anmeldung: Ob jemand mit nur steuerfreien Umsätzen bei der Kleinunternehmer-Regelung etwas ankreuzen soll. Das Programm lässt das Feld offen.
+- Anmeldung: Wie lange die Umsatzsteuer-Identifikationsnummer dauert und wie Rechnungen in andere EU-Länder vorher aussehen müssen. Das Bundeszentralamt für Steuern schreibt nur, die Weitergabe der Daten könne einige Wochen dauern.
+- Anmeldung: Welcher Monat für die Lohnsteuer zählt, wenn Personal erst nach der Eröffnung anfängt (§ 41a Abs. 2 Satz 4 EStG). Das Programm nimmt den ersten vollen Monat mit Lohn und weist darauf hin.
+- Aufgabe: In welche Zeilen der Anlagen EÜR, G und S Übergang und Aufgabegewinn gehören. Das Programm nennt keine.
+- Aufgabe: Ob der gemeine Wert behaltener Dinge die Umsatzsteuer enthält (§ 9 Abs. 2 BewG, § 16 Abs. 3 Satz 8 EStG). Das Programm rechnet ohne und nennt den möglichen Unterschied.
+- Aufgabe: Ob der Freibetrag gilt, wenn der 55. Geburtstag zwischen dem ersten Abgang und dem Ende der Aufgabe liegt (§ 16 Abs. 4 EStG). Das Programm lässt ihn offen.
 - Liquidation: Ob der Abschluss „für den Schluss eines jeden Jahres“ das Kalenderjahr oder zwölf Monate ab der Auflösung meint (§ 71 Abs. 1 GmbHG). Der Mensch wählt es.
 - Liquidation: Ob sich das Ende des Sperrjahres verschiebt, wenn es auf ein Wochenende oder einen Feiertag fällt. Das Programm verschiebt es nicht und nennt auch den sicheren Tag.
 - Liquidation: Bis wann die Steuererklärungen für den Abwicklungszeitraum abzugeben sind. § 149 Abs. 2 AO regelt nur Kalenderjahre und abweichende Wirtschaftsjahre. Das Programm rät, das Finanzamt zu fragen.
