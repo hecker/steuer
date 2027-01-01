@@ -1,15 +1,15 @@
 /** Bücher einer GmbH, UG oder Holding: von jeder Zahl im Abschluss zu Konto, Buchung und Beleg */
 import { basename } from "node:path";
-import { type Abschlusszeile, type Buchung, type Buecher, type Cent, type Herkunft, type Journalzeile, type Kontoblatt, type Buchpruefstand, alsText, schaetzungText } from "@steuern/rechenkern";
+import { type Abschlusszeile, type Buchung, type Buecher, type Cent, type Herkunft, type Journalzeile, type Kontoblatt, type Buchpruefstand, type Buchpruefung, type Umsatzsteuerposten, type Umsatzsteuerzeile, alsText, schaetzungText } from "@steuern/rechenkern";
 import { blaettere, blaetterleiste } from "./blaettern.ts";
 import { type Buchfuehrend, jahrVonDatei, ladeBuecher, monateBis, quelleVon, tagVon } from "./buecher.ts";
 import { type Betrieb, ordnerVon } from "./daten.ts";
 import { type Html, html } from "./html.ts";
 import { MONATE, type Rahmen, abschnitt, adresse, belegadresse, buchungsadresse, datum, geld, geruest, nichtEnthalten, punkte, titelblock } from "./seiten.ts";
 
-const ANSICHTEN = { uebersicht: "Übersicht", saldenliste: "Saldenliste", journal: "Journal", belege: "Belege" } as const;
+const ANSICHTEN = { uebersicht: "Übersicht", saldenliste: "Saldenliste", journal: "Journal", belege: "Belege", umsatzsteuer: "Umsatzsteuer" } as const;
 type Ansicht = keyof typeof ANSICHTEN;
-const PRUEFSTAND: Readonly<Record<Buchpruefstand, string>> = { passt: "Passt", "passt-nicht": "Passt nicht", offen: "Offen", "ohne-konto": "Ohne Konto" };
+const PRUEFSTAND: Readonly<Record<Buchpruefstand, string>> = { passt: "Passt", "nur-summe": "Summe stimmt", "passt-nicht": "Passt nicht", offen: "Offen", "ohne-konto": "Ohne Konto" };
 
 interface Ort {
   r: Rahmen;
@@ -68,26 +68,29 @@ ${z.ausGuvCent !== 0 && html`<tr><th scope="row"><a href="#guv">Ergebnis aus Gew
   })}<li><div class="posten ergebnis"><span class="kz"></span><span>${summe[0]}${vorjahr(summe[2], summe[3])}</span><span class="zahl">${geld(summe[1], feld(o, summe[3]))}</span></div></li></ul>`;
 }
 
-function pruefungen(o: Ort, b: Buecher): Html {
-  const rang: Readonly<Record<Buchpruefstand, number>> = { "passt-nicht": 0, offen: 1, passt: 2, "ohne-konto": 3 };
-  const liste = [...b.pruefungen].sort((x, y) => rang[x.stand] - rang[y.stand]);
+function pruefungen(o: Ort, b: Buecher, auswahl: readonly Buchpruefung[] = b.pruefungen): Html {
+  const rang: Readonly<Record<Buchpruefstand, number>> = { "passt-nicht": 0, offen: 1, "nur-summe": 2, passt: 3, "ohne-konto": 4 };
+  const liste = [...auswahl].sort((x, y) => rang[x.stand] - rang[y.stand]);
   const bekannt = new Set(b.konten.map((k) => k.konto));
   const zeige = (teil: typeof liste): Html => html`<ul class="zeilen">${teil.map((p) => {
     const konten = p.konten.filter((k) => bekannt.has(k));
     return html`<li><h3><span class="${p.stand === "passt-nicht" && "warnung"}">${PRUEFSTAND[p.stand]}:</span> <span data-fremd>${p.was}</span></h3>
 <p class="leise" data-fremd>${p.text}${p.unterschiedCent !== null && ` Unterschied ${alsText(p.unterschiedCent)}.`}</p>${konten.length > 0 && html`<p class="leise">${konten.length === 1 ? "Konto" : "Konten"} ${konten.map((k, i) => html`${i > 0 && ", "}<a href="${kontoziel(o, k)}">${k}</a>`)}</p>`}${(p.belege ?? []).map((name) => html`<p class="leise">${belegverweis(o, name)}</p>`)}</li>`;
   })}</ul>`;
-  const wichtig = liste.filter((p) => rang[p.stand] < 2);
-  const gut = liste.filter((p) => rang[p.stand] >= 2);
-  return html`${wichtig.length > 0 && zeige(wichtig)}${gut.length > 0 && html`<details><summary>${gut.filter((p) => p.stand === "passt").length} Prüfungen passen</summary>${zeige(gut)}</details>`}`;
+  const wichtig = liste.filter((p) => rang[p.stand] < 3);
+  const gut = liste.filter((p) => rang[p.stand] >= 3);
+  const passt = gut.filter((p) => p.stand === "passt").length;
+  return html`${wichtig.length > 0 && zeige(wichtig)}${gut.length > 0 && html`<details><summary>${passt === 1 ? "1 Prüfung passt" : `${passt} Prüfungen passen`}</summary>${zeige(gut)}</details>`}`;
 }
+
+const summenhinweis = (b: Buecher): Html | null => (b.umsatzsteuerHinweis === null ? null : html`<p class="leise">${b.umsatzsteuerHinweis}</p>`);
 
 function uebersicht(o: Ort, b: Buecher): Html {
   const davor = b.jahr - 1;
   const ergebnis = b.zwischenstand ? "Vorläufiges Ergebnis" : b.ergebnisCent < 0 ? "Jahresfehlbetrag" : "Jahresüberschuss";
   const summe = ["Summe", b.summeCent, b.summeVorjahrCent, "summeCent"] as const;
   return html`${b.fehltNoch.length > 0 && abschnitt("Noch nicht enthalten", html`<div data-fremd>${punkte(b.fehltNoch)}</div>`)}
-${abschnitt("Prüfungen", pruefungen(o, b), "pruefungen")}
+${abschnitt("Prüfungen", html`${summenhinweis(b)}${pruefungen(o, b)}`, "pruefungen")}
 ${abschnitt("Vermögen", html`<p class="leise">Kleiner darunter steht der Stand am 31.12.${davor}.</p>${postenliste(o, b.aktiva, davor, summe)}`)}
 ${abschnitt("Kapital und Schulden", postenliste(o, b.passiva, davor, summe))}
 ${abschnitt("Gewinn und Verlust", html`${b.zwischenstand && html`<p class="leise">Verglichen mit dem ganzen Jahr ${davor}.</p>`}${postenliste(o, b.guv, davor, [ergebnis, b.ergebnisCent, b.ergebnisVorjahrCent, "ergebnisCent"])}`, "guv")}
@@ -127,6 +130,36 @@ function belege(o: Ort, b: Buecher, wunschblatt: string | null): Html {
 ${blaetterleiste(blatt, (n) => ziel(o, { zeige: "belege", blatt: n }))}</section>`;
 }
 
+// ---------- Umsatzsteuer ----------
+
+function zeitraumtabelle(o: Ort, z: Umsatzsteuerzeile): Html {
+  const betrag = (cent: Cent, name: string): Html => html`<td class="zahl">${geld(cent, feld(o, `umsatzsteuer.${z.zeitraum}.${name}`))}</td>`;
+  const posten = (liste: readonly Umsatzsteuerposten[], name: string): Html[] => liste.map((p, i) =>
+    html`<tr><th scope="row">${p.herkunft ? html`${buchungstext(o, p.herkunft, p.herkunft.text)}<span class="klein" data-fremd>${p.text}</span><span class="klein">${quelle(o, p.herkunft)}</span>` : html`<span data-fremd>${p.text}</span>`}</th>${betrag(p.betragCent, `${name}.${i}`)}</tr>`);
+  const meldung = z.zeitraum.endsWith("-jahr") ? "Festgesetzt" : "Gemeldet";
+  const davon = (was: "berechnetCent" | "gemeldetCent"): Html | null => {
+    const [s, v] = [z.getrennt?.steuer[was] ?? null, z.getrennt?.vorsteuer[was] ?? null];
+    return s === null || v === null ? null : html`<span class="klein"><span class="zusammen">Steuer ${geld(s, feld(o, `umsatzsteuer.${z.zeitraum}.steuer.${was}`))},</span> <span class="zusammen">Vorsteuer ${geld(v, feld(o, `umsatzsteuer.${z.zeitraum}.vorsteuer.${was}`))}</span></span>`;
+  };
+  return html`<table><thead class="nur-vorlesen"><tr><th scope="col">Was</th><th scope="col">Betrag</th></tr></thead><tbody>
+<tr><th scope="row">Laut Konten</th>${betrag(z.kontoCent, "kontoCent")}</tr>${posten(z.erklaert, "erklaert")}
+<tr><th scope="row">Nach den Buchungen zu melden${davon("berechnetCent")}</th>${z.berechnetCent === null ? html`<td class="zahl">offen</td>` : betrag(z.berechnetCent, "berechnetCent")}</tr>
+<tr><th scope="row">${meldung}${davon("gemeldetCent")}</th>${z.gemeldetCent === null ? html`<td class="zahl">nicht in der Datei</td>` : betrag(z.gemeldetCent, "gemeldetCent")}</tr></tbody>
+${z.ungeklaertCent !== 0 && html`<tfoot><tr><th scope="row" class="warnung">Ungeklärt</th>${betrag(z.ungeklaertCent, "ungeklaertCent")}</tr></tfoot>`}</table>
+${z.moeglich.length > 0 && html`<table><caption>Mögliche Ursachen und ihre Wirkung auf die Meldung</caption><tbody>${posten(z.moeglich, "moeglich")}</tbody></table>`}`;
+}
+
+/** Was passt, ist zugeklappt. Alles andere steht offen da. */
+function umsatzsteuer(o: Ort, b: Buecher): Html {
+  const zeilen = new Set(b.umsatzsteuer.map((z) => z.bezeichnung));
+  const rest = b.pruefungen.filter((p) => p.thema === "umsatzsteuer" && !zeilen.has(p.was));
+  const konten = b.konten.filter((k) => ["1430", "2410"].includes(k.konto));
+  return html`${abschnitt("Umsatzsteuer", html`<p class="leise">Plus heißt: an das Finanzamt zu zahlen. ${konten.length > 0 && html`Verglichen ${konten.length === 1 ? "wird Konto" : "werden die Konten"} ${konten.map((k, i) => html`${i > 0 && " und "}${kontolink(o, k.konto)}`)} ohne Zahlungen und Umbuchungen.`}</p>${summenhinweis(b)}
+${b.umsatzsteuer.length === 0 && html`<p>Es gibt keinen Zeitraum zu vergleichen.</p>`}<ul class="postenliste">${b.umsatzsteuer.map((z) => html`<li><details${z.stand === "passt-nicht" && html` open`}><summary class="posten"><span class="kz"></span><span>${z.bezeichnung}</span><span class="${z.stand === "passt-nicht" && "warnung"}">${PRUEFSTAND[z.stand]}</span></summary>
+${z.stand !== "passt" && html`<p class="leise" data-fremd>${z.text}</p>`}${zeitraumtabelle(o, z)}</details></li>`)}</ul>`)}
+${rest.length > 0 && abschnitt("Zahlungen und Offenes", pruefungen(o, b, rest))}`;
+}
+
 // ---------- Seiten ----------
 
 /** Aus welcher Abschlussdatei Anfangsbestand und Abschluss stammen. Nur ein Mensch kann sehen, ob sie zur Firma gehört. */
@@ -164,7 +197,7 @@ export function buecherseite(r: Rahmen, d: Buchfuehrend, stand: string, zeige: s
   if (!Object.hasOwn(ANSICHTEN, ansicht)) return null;
   const o = { r, d, stand };
   return rahmen(o, ansicht as Ansicht, stand.length === 4 ? `Bücher ${stand}` : `Zwischenstand ${MONATE[Number(stand.slice(5)) - 1]} ${stand.slice(0, 4)}`, (b) =>
-    ansicht === "saldenliste" ? saldenliste(o, b) : ansicht === "journal" ? journal(o, b, blatt) : ansicht === "belege" ? belege(o, b, blatt) : uebersicht(o, b));
+    ansicht === "saldenliste" ? saldenliste(o, b) : ansicht === "journal" ? journal(o, b, blatt) : ansicht === "belege" ? belege(o, b, blatt) : ansicht === "umsatzsteuer" ? umsatzsteuer(o, b) : uebersicht(o, b));
 }
 
 /** null: Das Konto hat weder Anfangssaldo noch Buchungen. */

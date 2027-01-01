@@ -106,7 +106,7 @@ export function ordneEin(u: HoldingUmsatzsteuer, a: Auslandsleistung): Einordnun
 }
 
 /** Der Rechenkern der Voranmeldung kennt nur Firmen. Ohne Vorsteuerabzug rechnet er wie beim Kleinunternehmer. */
-function alsFirma(h: Holding): Firma {
+export function alsFirma(h: Holding): Firma {
   return {
     name: h.gesellschaft.name, rechtsform: h.gesellschaft.rechtsform,
     umsatzsteuer: h.umsatzsteuer.status === "vorsteuerabzug" ? "soll" : "kleinunternehmer",

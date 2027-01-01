@@ -11,6 +11,7 @@ import { Buchhalter } from "../holding/buchen.ts";
 import { AKTIVA, type Buchungssatz, GUV, type Konto, PASSIVA, kontenplan } from "../holding/konten.ts";
 import { stimmeSteuernAb } from "./abstimmung.ts";
 import { type Abschlusszeile, BUECHER_NICHT_UNTERSTUETZT, type Belegzeile, type Buecher, type Jahresdateien, type Journalzeile, type Kontoblatt, type Buchpruefung } from "./format.ts";
+import { gleicheUmsatzsteuerAb } from "./umsatzsteuer.ts";
 
 const BILANZGEWINN = "passiva:Bilanzgewinn";
 
@@ -95,10 +96,13 @@ function ausSalden(d: Jahresdateien): Vorjahreswerte {
   return { zeilen, guvBekannt: false };
 }
 
+export const istGruendungsjahr = (d: Jahresdateien): boolean => (d.art === "gmbh" ? d.angaben : d.holding).gruendung !== null;
+
 /** Die Eröffnungswerte müssen die Schlusswerte des Vorjahres sein (§ 252 Abs. 1 Nr. 1 HGB). */
 function ausDateien(d: Jahresdateien, vorjahr: Jahresdateien): Vorjahreswerte {
   const jahr = jahrDer(d);
   if (vorjahr.art !== d.art || jahrDer(vorjahr) !== jahr - 1) throw new SteuernFehler(`Die Dateien des Vorjahres müssen für ${jahr - 1} und dieselbe Art von Gesellschaft sein.`);
+  if (istGruendungsjahr(vorjahr)) throw new SteuernFehler(`${jahr - 1} ist das Jahr der Gründung. Bücher gibt es dafür noch nicht, auch nicht mit „--vorjahr“. Lass „--vorjahr“ weg: Dann rechnet „buecher“ ${jahr} mit den Anfangswerten aus „vorjahr“. Ob sie zum Abschluss ${jahr - 1} passen, prüft das Programm dann nicht.`);
   const b = berechneBuecher(vorjahr);
   const abschluss = vorjahr.art === "gmbh" ? berechneGmbh(vorjahr.buchhaltung, vorjahr.angaben) : berechneHolding(vorjahr.holding);
   const schluss = new Map(Object.entries(abschluss.folgejahr.vorjahr["salden"] as Record<string, string>).map(([konto, text]) => [konto, leseBetrag(text) ?? 0]));
@@ -239,13 +243,16 @@ function falscheKonten(d: Jahresdateien, falsch: readonly string[]): Buchpruefun
   });
 }
 
-/** Journal, Kontoblätter, Bilanz und GuV mit Vorjahr und Prüfungen. Mit `stand` ohne Abschlussbuchungen, sonst das ganze Jahr. */
-export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vorjahr = null }: { stand?: Tag | null; vorjahr?: Jahresdateien | null } = {}): Buecher {
+/**
+ * Journal, Kontoblätter, Bilanz und GuV mit Vorjahr und Prüfungen. Mit `stand` ohne Abschlussbuchungen, sonst das ganze Jahr.
+ * `nachGruendung`: Das Vorjahr ist das Jahr der Gründung, seine Dateien fehlen also nicht, lassen sich hier aber nicht vergleichen.
+ */
+export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vorjahr = null, nachGruendung = false }: { stand?: Tag | null; vorjahr?: Jahresdateien | null; nachGruendung?: boolean } = {}): Buecher {
   const jahr = jahrDer(d);
   ladeWissen("buecher", jahr);
   if (gewuenscht !== null && jahrVon(gewuenscht) !== jahr) throw new SteuernFehler(`Der Zwischenstand muss in ${jahr} liegen, nicht ${jahrVon(gewuenscht)}.`);
   // Im Gründungsjahr gibt es kein Vorjahr und keinen Stand am 01.01. Beides stünde hier falsch da.
-  if ((d.art === "gmbh" ? d.angaben : d.holding).gruendung) throw new SteuernFehler(`${jahr} ist das Jahr der Gründung. Bücher und Zwischenstand gibt es dafür noch nicht, auch nicht als Vorjahr. Den Abschluss mit allen Konten liefert „pnpm steuern ${d.art} … --saldenliste“.`);
+  if (istGruendungsjahr(d)) throw new SteuernFehler(`${jahr} ist das Jahr der Gründung. Bücher und Zwischenstand gibt es dafür noch nicht, auch nicht als Vorjahr. Den Abschluss mit allen Konten liefert „pnpm steuern ${d.art} … --saldenliste“.`);
   const stand = gewuenscht ?? tag(jahr, 12, 31);
   const { saetze, abschluss, falsch, hinweise } = bucheJahr(d, gewuenscht);
   const firma = firmaDer(d);
@@ -264,16 +271,17 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
   const umsatz = [summe(journal.map((z) => z.betragCent)), summe(konten.map((k) => k.sollCent)), summe(konten.map((k) => k.habenCent))];
   if (umsatz[0] !== umsatz[1] || umsatz[0] !== umsatz[2]) throw new SteuernFehler("Interner Fehler: Journal und Kontoblätter sind nicht gleich.");
   const bank = konten.find((k) => k.konto === "1500");
+  const umsatzsteuer = gleicheUmsatzsteuerAb(d, journal, konten, stand, gewuenscht !== null);
   const pruefungen: Buchpruefung[] = [
     { thema: "buchfuehrung", was: "Soll gleich Haben", stand: "passt", text: `Im Journal und auf den Konten je ${alsText(umsatz[0] ?? 0)}.`, unterschiedCent: null, konten: [] },
     { thema: "buchfuehrung", was: "Vermögen gleich Kapital und Schulden", stand: "passt", text: `Je ${alsText(summeCent)}.`, unterschiedCent: null, konten: [] },
     ...falscheKonten(d, falsch.filter((k) => k !== "1500")),
     vorjahr
       ? { thema: "vorjahr", was: `Anfang ${jahr} gleich Schluss ${jahr - 1}`, stand: "passt", text: `Alle Konten, gerechnet aus den Dateien für ${jahr - 1}.`, unterschiedCent: null, konten: [] }
-      : { thema: "vorjahr", was: `Anfang ${jahr} gleich Schluss ${jahr - 1}`, stand: "offen", text: `Nicht geprüft: Die Dateien für ${jahr - 1} fehlen. Die Bilanz zeigt die Werte aus „vorjahr“, die Gewinn- und Verlustrechnung des Vorjahres ist nicht bekannt.`, unterschiedCent: null, konten: [] },
+      : { thema: "vorjahr", was: `Anfang ${jahr} gleich Schluss ${jahr - 1}`, stand: "offen", text: `Nicht geprüft: ${nachGruendung ? `${jahr - 1} ist das Jahr der Gründung. Bücher gibt es dafür noch nicht, deshalb vergleicht das Programm die Anfangswerte nicht` : `Die Dateien für ${jahr - 1} sind nicht dabei. War ${jahr - 1} das Jahr der Gründung, ist das richtig so, denn dafür gibt es noch keine Bücher`}. Die Bilanz zeigt die Werte aus „vorjahr“, die Gewinn- und Verlustrechnung des Vorjahres ist nicht bekannt.`, unterschiedCent: null, konten: [] },
     ...pruefeGeld(d, bank, stand),
     ...(abschluss ? stimmeSteuernAb(abschluss, konten, journal) : [{ thema: "steuer", was: "Steuererklärung", stand: "offen", text: "Nicht geprüft: Steuern rechnet erst der Abschluss für das ganze Jahr.", unterschiedCent: null, konten: [] } satisfies Buchpruefung]),
-    { thema: "steuer", was: "Umsatzsteuer", stand: "offen", text: "Nicht geprüft: Vergleiche die Konten 1430 und 2410 selbst mit den Voranmeldungen und der Jahreserklärung.", unterschiedCent: null, konten: ["1430", "2410"] },
+    ...umsatzsteuer.pruefungen,
     ohneBeleg === 0
       ? { thema: "belege", was: "Belege", stand: "passt", text: `Alle ${mitBeleg} Einträge nennen einen Beleg. Ob er dazu passt, ist nicht geprüft.`, unterschiedCent: null, konten: [] }
       : { thema: "belege", was: "Belege", stand: "offen", text: `${ohneBeleg} von ${ohneBeleg + mitBeleg} Einträgen nennen keinen Beleg. Zu jeder Buchung gehört einer, zur Not ein selbst geschriebener.`, unterschiedCent: null, konten: [] },
@@ -284,7 +292,7 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
     aktiva: teile.aktiva, passiva: teile.passiva, summeCent, summeVorjahrCent, guv: teile.guv, ergebnisCent: teile.ergebnisCent,
     ergebnisVorjahrCent: vergleich.guvBekannt ? summe(teile.guv.map((z) => z.vorjahrCent ?? 0)) : null,
     vorjahr: vorjahr ? "dateien" : "salden",
-    konten, journal, belege, pruefungen,
+    konten, journal, belege, pruefungen, umsatzsteuer: umsatzsteuer.zeilen, umsatzsteuerHinweis: umsatzsteuer.hinweis,
     fehltNoch: gewuenscht === null ? [] : [...(d.art === "gmbh" ? FEHLT_GMBH : FEHLT_HOLDING), ...fehltEinlage(d)],
     hinweise: [...d.hinweise, ...(gewuenscht === null ? [] : [...ueberzogen(bank, stand), ...kapitalhinweise(d, teile, konten)]), ...hinweise],
     nichtUnterstuetzt: BUECHER_NICHT_UNTERSTUETZT,

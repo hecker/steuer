@@ -59,6 +59,10 @@ test("Bücher: JSON nur mit dem gewünschten Teil", () => {
 test("Bücher: falsche Aufrufe und Abbrüche", () => {
   assert.match(cli(beispiel("gmbh-2026.json")).stderr, /Die Dateien passen nicht zusammen.*--angaben/);
   assert.match(cli(beispiel("atelier-2025.json"), "--angaben", beispiel("gmbh-abschluss-2025.json")).stderr, /^Abgebrochen/);
+  assert.match(gmbh("--zeige", "umsatzsteuer").stdout, /Voranmeldung 2\. Quartal 2026: passt\n- Laut Konten: 6\.213,00 €\n- Nach den Buchungen zu melden: 6\.213,00 € \(Steuer 11\.400,00 €, Vorsteuer 5\.187,00 €\)\n- Gemeldet: 6\.213,00 € \(Steuer 11\.400,00 €, Vorsteuer 5\.187,00 €\)/);
+  assert.match(gmbh("--zeige", "umsatzsteuer").stdout, /Jahreserklärung 2026: offen\n(- .*\n)*- .*abgegebene Jahreserklärung ist damit nicht verglichen/);
+  const ust = JSON.parse(gmbh("--json", "--zeige", "umsatzsteuer").stdout);
+  assert.deepEqual([ust.umsatzsteuer.length, "journal" in ust, "aktiva" in ust], [5, false, false]);
   assert.equal(gmbh("--zeige", "alles").status, 2);
   assert.equal(gmbh("--zeige", "journal", "--konto", "1500").status, 2);
   assert.match(gmbh("--konto", "9999").stderr, /Konto 9999 hat in 2026 weder/);

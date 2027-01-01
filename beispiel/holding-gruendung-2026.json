@@ -33,7 +33,7 @@
     "aufgeld": "49000,00",
     "sofortFaellig": "50000,00",
     "nurGeld": true,
-    "einzahlungen": [{"datum": "2026-08-10", "betrag": "50000,00"}],
+    "einzahlungen": [{"datum": "2026-08-10", "betrag": "50000,00", "beleg": "auszug-08.pdf"}],
     "kostenLautVertrag": "600,00"
   },
   "beteiligungen": [

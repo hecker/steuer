@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { berechneGmbh, berechneHolding, leseAbschlussangaben, leseBuchhaltung, leseHolding } from "@steuern/rechenkern";
 import { type App, alleSeiten, neuerOrdner, starte, wurzel } from "./hilfe.ts";
 
 const BEISPIELE = join(wurzel, "beispiel");
@@ -52,6 +53,18 @@ test("Zwischenstand: heißt nicht Bilanz und nennt, was fehlt", async (t) => {
   await zeigt(app, "/buecher?datei=buchungen-2026.json&stand=2026", /Vorläufig, das Jahr läuft noch/);
 });
 
+test("Umsatzsteuer: Was nicht passt, steht offen da, mit Betrag, Buchung und Beleg", async (t) => {
+  const gmbh = lies("gmbh-2026.json");
+  gmbh.umsatzsteuerjahr.voranmeldungen["2026-Q3"] = "0,00"; // Auf den Konten stehen -57,00
+  gmbh.umsatzsteuerjahr.voranmeldungen["2026-Q4"] = "1558,00"; // Ohne Kennzahlen
+  const app = await starte(t, ordnerMit({ ...GMBH, "buchungen-2026.json": gmbh }), "2027-01-10");
+  const text = await zeigt(app, "/buecher?datei=buchungen-2026.json&zeige=umsatzsteuer", /2 Prüfungen passen nicht\./, /Voranmeldung 1\. Quartal 2026 Passt Was Betrag Laut Konten -19,00 € Nach den Buchungen zu melden Steuer 45,60 € , Vorsteuer 64,60 € -19,00 € Gemeldet Steuer 45,60 € , Vorsteuer 64,60 € -19,00 €/,
+    /Voranmeldung 3\. Quartal 2026 Passt nicht .*?Gemeldet 0,00 € Ungeklärt 57,00 € Mögliche Ursachen/, /Voranmeldung 4\. Quartal 2026 Summe stimmt /, /Jahreserklärung 2026 Offen [^<]*?abgegebene Jahreserklärung ist damit nicht verglichen/, /Passt nicht: Zahlung Umsatzsteuer 3\. Quartal 2026/, /Offen: Zahlung Umsatzsteuer 4\. Quartal 2026/);
+  assert.equal(text.match(/<details open>/g)?.length, 1);
+  for (const seite of [text, (await app.seite("/buecher?datei=buchungen-2026.json")).text]) assert.equal(seite.match(/Zwei Fehler können sich aufheben/g)?.length, 1);
+  assert.match(text, /Mögliche Ursachen[\s\S]*?<a href="\.\/buchung\?datei=buchungen-2026\.json/);
+});
+
 test("Überzogenes Konto: Hinweis statt Warnung, und der Auszug steht bei der Prüfung", async (t) => {
   const app = await starte(t, ordnerMit(GMBH), "2026-10-05");
   const mai = await zeigt(app, "/buecher?datei=buchungen-2026.json&stand=2026-05", /Hinweise .*?Das Geld auf Konto 1500 ist am 31\.05\.2026 im Minus: -/);
@@ -79,6 +92,29 @@ test("Jahr der Gründung: keine Bücher, die Abschlussdatei geht an keine andere
     assert.doesNotMatch((await app.seite(`/datei?datei=${datei}`)).text, /buecher\?/, datei);
   }
   await zeigt(app, "/buecher?datei=zwei%2Fgmbh.json", /könnte zu mehreren Buchungsdateien gehören/);
+});
+
+test("Jahr nach der Gründung: Die App sagt nicht, dass Dateien fehlen", async (t) => {
+  const holding = lies("holding-gruendung-2026.json");
+  const erstes = berechneHolding(leseHolding(JSON.stringify(holding)));
+  Object.assign(holding, { jahr: 2027, gruendung: undefined, vorjahr: { ...erstes.folgejahr.vorjahr, feststellung: "2027-05-03" }, vorgaenge: [] });
+  holding.beteiligungen[0].anteilJahresbeginn = "5";
+  holding.jahresende.rueckstellungAbschluss = "0,00";
+  const [buchungen, angaben] = [lies("gmbh-gruendung-2026.json"), lies("gmbh-gruendung-abschluss-2026.json")];
+  const gmbh = berechneGmbh(leseBuchhaltung(JSON.stringify(buchungen)).buchhaltung, leseAbschlussangaben(JSON.stringify(angaben)));
+  const neu = { ...buchungen, jahr: 2027, firma: { ...buchungen.firma, voranmeldung: "monat" }, buchungen: [buchungen.buchungen.find((b: { id: string }) => b.id === "g01"), { ...buchungen.buchungen.find((b: { id: string }) => b.id === "e02"), zahlungsdatum: "2027-01-10" }] };
+  const abschluss = {
+    ...angaben, jahr: 2027, gruendung: undefined, vorjahr: { ...gmbh.folgejahr.vorjahr, steuernErledigt: false }, geldkonten: [{ name: "Geschäftskonto", jahresende: "47600,00" }], // 41.650 + 5.950
+    rueckstellungen: [{ name: "Jahresabschluss", art: "uebrige", vorjahr: "1500,00", verbraucht: "0,00", aufgeloest: "0,00", jahresende: "1500,00" }],
+  };
+  // Eine Schätzung aus dem Jahr der Gründung geht hier nicht ein.
+  const geschaetzt = { ...angaben, schaetzungen: [{ felder: ["vorraete"], grund: "Inventur fehlt noch", grundlage: "Zählung im Regal", ersetztDurch: "Inventurliste" }] };
+  const app = await starte(t, ordnerMit({ "h/holding-2026.json": "holding-gruendung-2026.json", "h/holding-2027.json": holding, "g/b-2026.json": buchungen, "g/a-2026.json": geschaetzt, "g/b-2027.json": neu, "g/a-2027.json": abschluss }), "2028-01-10");
+  for (const datei of ["h%2Fholding-2027.json", "g%2Fb-2027.json"]) {
+    const text = await zeigt(app, `/buecher?datei=${datei}`, /Offen: Anfang 2027 gleich Schluss 2026 Nicht geprüft: 2026 ist das Jahr der Gründung\. Bücher gibt es dafür noch nicht/);
+    assert.doesNotMatch(text, /Die Dateien für 2026 sind nicht dabei|Vorjahr passt nicht|Geschätzte Angaben/, datei);
+  }
+  await zeigt(await starte(t, ordnerMit({ "holding-2027.json": holding }), "2028-01-10"), "/buecher?datei=holding-2027.json", /Die Dateien für 2026 sind nicht dabei/);
 });
 
 test("Geschätzte Angaben der Abschlussdatei stehen auf jeder Seite der Bücher", async (t) => {
@@ -123,8 +159,40 @@ test("Die Abschlussdatei einer anderen Firma wird nie still genommen", async (t)
   // Die eigene Abschlussdatei ist fehlerhaft, daneben liegt eine fremde
   await fall({ "b.json": b, "x.json": '{ "format": "steuern-abschluss/1", "jahr": 2026,', "y.json": "gmbh-abschluss-2026.json" }, kein, /mehrere Abschlussdateien: x\.json, y\.json/);
   const unlesbar = ordnerMit({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json" });
-  writeFileSync(join(unlesbar, "a.json"), Buffer.from('{"firma": "M\xfcller"}', "latin1"));
+  writeFileSync(join(unlesbar, "a.json"), Buffer.from('{"jahr": 2026, "firma": "M\xfcller"}', "latin1"));
   await zeigt(await starte(t, unlesbar, "2027-01-10"), "/buecher?datei=b.json", kein, /nicht lesen lassen: a\.json/);
+  writeFileSync(join(unlesbar, "a.json"), Buffer.from('\ufeff{"format": "steuern-buchungen/1", "text": "Müller"}', "utf16le"));
+  await zeigt(await starte(t, unlesbar, "2027-01-10"), "/buecher?datei=b.json", kein, /nicht lesen lassen: a\.json/);
+  // Ohne erkennbares Format, aber mit unseren Feldern: Die Zeile fehlt, ist vertippt, oder das JSON ist kaputt. Jede kann zu einer zweiten Firma gehören.
+  const { format: _, ...ohneZeile } = lies("gmbh-2026.json");
+  const { format: _a, ...ohneAbschluss } = lies("gmbh-abschluss-2026.json");
+  for (const a of [ohneZeile, { ...ohneZeile, format: "steurn-buchungen/1" }, { ...ohneZeile, fromat: "steuern-buchungen/1" }, { format: "steurn-abschluss/1" }, ohneAbschluss, { jahr: 2026, firma: { name: "Erfunden" } },
+    JSON.stringify(ohneZeile).slice(0, 300), JSON.stringify(ohneAbschluss).slice(0, 120), "{ jahr: 2026, buchungen: ["]) {
+    await fall({ "b.json": b, "a.json": a, "abschluss.json": "gmbh-abschluss-2026.json" }, kein, /Ob die Abschlussdatei abschluss\.json zu b\.json gehört, ist nicht sicher\. Ohne erkennbares Format: a\.json\./);
+  }
+  await fall({ "b.json": b, "x.json": ohneZeile }, kein, /Es fehlt die Abschlussdatei für 2026\..*Ohne erkennbares Format: x\.json/);
+  await fall({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json", "A/a.json": ohneZeile }, /58\.865,00 €/);
+  // Ein Beleg, der wie ein anderes Format heißt, macht aus der Buchungsdatei der anderen Firma keine fremde Datei.
+  for (const beleg of ["steuern-bescheid/2026.pdf", "steuern-holding/2026.pdf", "steuern-anteilstausch/1", "steuern-akte/2026.pdf"]) {
+    const a = mit((d) => { d.buchungen[0].steuer = "381,00"; d.buchungen[0].beleg = beleg; });
+    const { format: _f, ...ohne } = a as Record<string, unknown>;
+    for (const [inhalt, muster] of [[a, mehrere], [JSON.stringify(a).slice(0, -1), mehrere], [ohne, /nicht sicher\. Ohne erkennbares Format: a\.json/], [`{ "beleg": "${beleg}", "buchungen": [`, kein]] as const) {
+      await fall({ "b.json": b, "a.json": inhalt, "abschluss.json": "gmbh-abschluss-2026.json" }, kein, muster);
+    }
+    await fall({ "b.json": b, "buchungen-a.json": JSON.stringify(ohne).slice(0, -1), "abschluss.json": "gmbh-abschluss-2026.json" }, kein, /könnte zu mehreren Buchungsdateien gehören/);
+  }
+  // Fremde Dateien ohne unsere Felder sperren nichts, auch nicht leer, kaputt, mit unserem Dateinamen oder in anderer Kodierung.
+  const paypal = { transaction_details: [{ transaction_info: { transaction_id: "ERFUNDEN1", transaction_amount: { currency_code: "EUR", value: "-12.50" }, transaction_note: "Firma Müller, Jahr 2026" } }] };
+  const fremd = ordnerMit({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json", "paypal.json": paypal, "buchungen-paypal.json": paypal, "halb.json": JSON.stringify(paypal).slice(0, 90), "leer.json": "", "buchungen-leer.json": "", "x1.json": {}, "x2.json": "[]", "x3.json": "null", "x4.json": "kein JSON", "x5.json": '{ "format": "steuern-offenlegung/1", "jahr": 2026, "firma": "Erfunden",' });
+  writeFileSync(join(fremd, "latin1.json"), Buffer.from('{"note": "M\xfcller"}', "latin1"));
+  const app = await starte(t, fremd, "2027-01-10");
+  await zeigt(app, "/buecher?datei=b.json", /58\.865,00 €/, /stammen aus abschluss\.json/);
+  await zeigt(app, "/", /anderes Format und werden nicht gezeigt: [^.]*halb\.json, latin1\.json, leer\.json, paypal\.json/);
+  // Kontoangaben und Auszüge liegen laut Anleitung neben der Buchungsdatei. Sie enthalten das Feld „buchungen“, auch kaputt sperren sie nichts.
+  const neben = (pfad: string): string => readFileSync(new URL(`../../cli/beispiel/${pfad}`, import.meta.url), "utf8");
+  const angaben = neben("abgabe/konto-2026.json");
+  const stripe = { format: "stripe-rechnungen/1", rechnungen: [{ nummer: "E-1", buchungen: [] }] };
+  await fall({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json", "konto-2026.json": angaben, "konto-halb.json": angaben.slice(0, 200), "kreditkarte.json": neben("konto/kreditkarte-2026-03.json"), "stripe-rechnungen-2026-03.json": stripe }, /58\.865,00 €/, /stammen aus abschluss\.json/);
   // Was klar etwas anderes ist, stört nicht: andere Jahre, andere Rechtsform, eigene Ordner
   const ok = [/58\.865,00 €/, /stammen aus abschluss\.json/];
   await fall({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json", "a.json": mit((d) => { d.jahr = 2025; }), "c.json": mit((d) => { d.firma.rechtsform = "freiberufler"; d.buchungen[0].steuer = "381,00"; }), "A/a.json": steuerFalsch, "A/abschluss.json": "gmbh-abschluss-2026.json" }, ...ok);
@@ -142,7 +210,7 @@ test("Falscher Kontostand: Warnung auf jeder Ansicht", async (t) => {
   const angaben = lies("gmbh-abschluss-2026.json");
   angaben.geldkonten[0].staende[0].betrag = "48.071,00".replace(".", "");
   const app = await starte(t, ordnerMit({ "b.json": "gmbh-2026.json", "a.json": angaben }), "2026-10-05");
-  for (const zeige of ["uebersicht", "saldenliste", "journal", "belege"]) await zeigt(app, `/buecher?datei=b.json&zeige=${zeige}`, /Eine Prüfung passt nicht\./);
+  for (const zeige of ["uebersicht", "saldenliste", "journal", "belege", "umsatzsteuer"]) await zeigt(app, `/buecher?datei=b.json&zeige=${zeige}`, /Eine Prüfung passt nicht\./);
   await zeigt(app, "/buecher?datei=b.json", /Passt nicht: Geld am 30\.09\.2026 .*? Unterschied 1,00 €/);
 });
 

@@ -115,6 +115,11 @@ async function buecherFelder(datei: string, stand: string): Promise<Felder> {
     for (const k of b.konten) setze(`konto.${k.konto}.${f}`, k[f]);
   }
   for (const k of b.konten) for (const z of k.zeilen) { setze(`konto.${k.konto}.${z.nr}.betragCent`, z.sollCent - z.habenCent); setze(`konto.${k.konto}.${z.nr}.saldoCent`, z.saldoCent); }
+  for (const z of b.umsatzsteuer) {
+    for (const f of ["kontoCent", "berechnetCent", "gemeldetCent", "ungeklaertCent"]) setze(`umsatzsteuer.${z.zeitraum}.${f}`, z[f]);
+    for (const seite of ["steuer", "vorsteuer"]) for (const f of ["berechnetCent", "gemeldetCent"]) setze(`umsatzsteuer.${z.zeitraum}.${seite}.${f}`, z.getrennt?.[seite][f] ?? null);
+    for (const f of ["erklaert", "moeglich"]) z[f].forEach((p: { betragCent: number }, i: number) => setze(`umsatzsteuer.${z.zeitraum}.${f}.${i}`, p.betragCent));
+  }
   return felder;
 }
 

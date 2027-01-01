@@ -147,7 +147,7 @@ gmbh: Jahresabschluss und Steuern einer GmbH oder UG mit laufendem Geschäft, au
 buecher: Jede Zahl im Abschluss bis zu Konto, Buchung und Beleg, mit Vorjahr und Prüfungen. Für eine Holdingdatei ohne --angaben.
   --vorjahr: Dateien des Vorjahres. Dann steht auch dessen Gewinn- und Verlustrechnung da, und die Anfangswerte werden geprüft.
   --stand: Zwischenstand am Ende dieses Monats, ohne Abschlussbuchungen.
-  --zeige: uebersicht, saldenliste, journal, belege oder pruefung. --konto: Kontoblatt mit laufendem Saldo.
+  --zeige: uebersicht, saldenliste, journal, belege, umsatzsteuer oder pruefung. --konto: Kontoblatt mit laufendem Saldo.
 offenlegung: Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten und Schritten.
   --anlage: die Dateien des Abschlusses, also Holdingdatei oder Buchungsdatei und Abschlussdatei.
   --rtf: Datei zum Hochladen. Speichern mit > offenlegung.rtf. Es wird nichts versendet.

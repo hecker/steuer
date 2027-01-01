@@ -1,5 +1,5 @@
 /** Bücher einer GmbH, UG oder Holding: sucht die passenden Dateien im Ordner und merkt sich, was der Rechenkern daraus macht. */
-import { type Buecher, type Schaetzung, SteuernFehler, type Tag, berechneBuecher, leseJahresdateien, monatsstand, trenneSchaetzungen } from "@steuern/rechenkern";
+import { type Buecher, type Schaetzung, SteuernFehler, type Tag, berechneBuecher, istGruendungsjahr, leseJahresdateien, monatsstand, trenneSchaetzungen } from "@steuern/rechenkern";
 import { Lesefehler, dateistand, liesText } from "@steuern/umgebung";
 import { type Bestand, type Betrieb, type Datei, type Holding, type Kaputt, ordnerVon } from "./daten.ts";
 
@@ -17,20 +17,22 @@ export type Quelle = { pfade: string[]; fehlt: null } | { pfade: null; fehlt: st
 
 /**
  * Die Abschlussdatei nennt keine Firma. Deshalb nimmt die App sie nur, wenn im Ordner der Buchungsdatei für das Jahr
- * von beiden genau eine liegt. Auch fehlerhafte und unlesbare Dateien zählen: Sie können zu einer zweiten Firma gehören.
+ * von beiden genau eine liegt. Auch fehlerhafte und unlesbare Dateien und solche ohne Format zählen, wenn ihr Inhalt dazu passt: Sie können zu einer zweiten Firma gehören.
  */
-export function quelleVon({ dateien, abschlussdateien, unlesbar }: Bestand, d: Buchfuehrend): Quelle {
+export function quelleVon({ dateien, abschlussdateien, unlesbar, ohneFormat }: Bestand, d: Buchfuehrend): Quelle {
   if (d.art !== "betrieb") return { pfade: [d.pfad], fehlt: null };
   const hier = (pfad: string): boolean => ordnerVon(pfad) === ordnerVon(d.pfad);
   const vielleicht = (jahr: number | null): boolean => jahr === null || jahr === d.jahr;
   const alle = abschlussdateien.filter((a) => vielleicht(a.jahr)).map((a) => a.pfad);
   const passend = alle.filter(hier);
   const [eine] = passend;
+  const namenlos = ohneFormat.filter(hier);
+  const ohne = `Ohne erkennbares Format: ${namenlos.join(", ")}. Gehört so eine Datei zu deinen Büchern, prüf die Zeile „format“. Gehört sie nicht dazu, leg sie in einen anderen Ordner.`;
   const rat = "Leg jede Firma in einen eigenen Ordner.";
   if (!eine) {
     return { pfade: null, fehlt: alle.length === 0
-      ? `Es fehlt die Abschlussdatei für ${d.jahr}. Sie nennt unter anderem die Anfangswerte der Konten. Das Format steht in docs/abschlussdatei.md.`
-      : `Im Ordner der Buchungsdatei fehlt die Abschlussdatei für ${d.jahr}. In einem anderen Ordner liegt: ${alle.join(", ")}. Die App nimmt sie nicht, denn sie kann zu einer anderen Firma gehören. Gehört sie zu dieser, leg sie neben ${d.pfad}.` };
+      ? `Es fehlt die Abschlussdatei für ${d.jahr}. Sie nennt unter anderem die Anfangswerte der Konten. Das Format steht in docs/abschlussdatei.md.${namenlos.length > 0 ? ` ${ohne}` : ""}`
+      : `Im Ordner der Buchungsdatei fehlt die Abschlussdatei für ${d.jahr}. In einem anderen Ordner liegt: ${alle.join(", ")}. Die App nimmt sie nicht, denn sie kann zu einer anderen Firma gehören. Gehört sie zu dieser, leg sie neben ${d.pfad}.${namenlos.length > 0 ? ` ${ohne}` : ""}` };
   }
   if (passend.length > 1) return { pfade: null, fehlt: `Für ${d.jahr} gibt es mehrere Abschlussdateien: ${passend.join(", ")}. Die App rät nicht, welche gilt. ${rat}` };
   const firmen = dateien.filter((x) => hier(x.pfad) && (x.art === "kaputt" ? x.vielleichtBuchungen !== null && vielleicht(x.vielleichtBuchungen.jahr) : istGesellschaft(x) && x.jahr === d.jahr));
@@ -40,13 +42,14 @@ export function quelleVon({ dateien, abschlussdateien, unlesbar }: Bestand, d: B
   }
   const fraglich = unlesbar.filter(hier);
   if (fraglich.length > 0) return { pfade: null, fehlt: `Neben der Abschlussdatei ${eine} liegen Dateien, die sich nicht lesen lassen: ${fraglich.join(", ")}. Gehören sie zu einer zweiten Firma, wäre die Zuordnung falsch. ${rat}` };
+  if (namenlos.length > 0) return { pfade: null, fehlt: `Ob die Abschlussdatei ${eine} zu ${d.pfad} gehört, ist nicht sicher. ${ohne}` };
   return { pfade: [d.pfad, eine], fehlt: null };
 }
 
-/** Dieselbe Firma ein Jahr früher. null: gibt es nicht oder nicht eindeutig */
+/** Dieselbe Firma ein Jahr früher, auch das Jahr der Gründung. null: gibt es nicht oder nicht eindeutig */
 function vorjahrVon(bestand: Bestand, d: Buchfuehrend): string[] | null {
   const { jahr, firma } = kopf(d);
-  const frueher = bestand.dateien.filter((x): x is Betrieb | Holding => fuehrtBuecher(x) && x.art !== "kaputt" && x.jahr === jahr - 1 && x.firma === firma && (x.art === "holding") === (d.art !== "betrieb"));
+  const frueher = bestand.dateien.filter((x): x is Betrieb | Holding => (x.art === "holding" || istGesellschaft(x)) && x.jahr === jahr - 1 && x.firma === firma && (x.art === "holding") === (d.art !== "betrieb"));
   return frueher.length === 1 && frueher[0] ? quelleVon(bestand, frueher[0]).pfade : null;
 }
 
@@ -93,8 +96,12 @@ function rechne(wurzel: string, pfade: readonly string[], davor: readonly string
     const jahr = leseJahresdateien(lies(pfade), { laufend: stand !== null });
     let vorjahrFalsch: readonly string[] = [];
     if (davor) {
+      const eigene = [...schaetzungen];
       try {
-        return { buecher: berechneBuecher(jahr, { stand, vorjahr: leseJahresdateien(lies(davor)) }), fehler: [], vorjahrFalsch, schaetzungen };
+        const vorjahr = leseJahresdateien(lies(davor));
+        // Aus dem Jahr der Gründung geht nichts in diese Zahlen ein, auch keine Schätzung.
+        if (istGruendungsjahr(vorjahr)) return { buecher: berechneBuecher(jahr, { stand, nachGruendung: true }), fehler: [], vorjahrFalsch, schaetzungen: eigene };
+        return { buecher: berechneBuecher(jahr, { stand, vorjahr }), fehler: [], vorjahrFalsch, schaetzungen };
       } catch (fehler) {
         // Liegt es an diesem Jahr, bricht auch die Rechnung ohne Vorjahr ab und nennt den Grund.
         vorjahrFalsch = fehlertext(fehler);
