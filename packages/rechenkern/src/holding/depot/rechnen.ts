@@ -257,13 +257,16 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
     j.schliesse(ende, "1740", k.ertrag, e.stueckzinsen, `${w.name}, Zinsen bis 31.12., noch nicht gezahlt`);
 
     let handelswert = Math.min(p.kosten, e.kurswert);
-    if (w.zuordnung === "anlage" && e.kurswert < p.handelswert) {
+    // Steht der Kurs nicht unter dem Kaufkurs, liegt er nur wegen der Kaufgebühren unter dem Buchwert. Das ist keine Wertminderung.
+    const nurGebuehren = e.kurswert >= p.kosten - p.nebenkosten;
+    if (w.zuordnung === "anlage" && e.kurswert < p.handelswert && nurGebuehren && e.dauerhaft !== true) handelswert = p.handelswert;
+    else if (w.zuordnung === "anlage" && e.kurswert < p.handelswert && !nurGebuehren) {
       if (e.dauerhaft === null) throw new SteuernFehler(`${w.name}, „ende“: Der Kurswert ${alsText(e.kurswert)} liegt unter dem Buchwert ${alsText(p.handelswert)}. Bleibt das voraussichtlich so? Bitte "dauerhaft": true oder false ergänzen. Bei true muss abgeschrieben werden (§ 253 Abs. 3 Satz 5 HGB).`);
       if (!e.dauerhaft) {
         handelswert = p.handelswert;
         hinweise.push(`${w.name}: Der Kurswert liegt ${alsText(p.handelswert - e.kurswert)} unter dem Buchwert. Laut Datei ist das nur vorübergehend. Schreib den Grund auf. Im Anlagevermögen wäre eine Abschreibung trotzdem erlaubt (§ 253 Abs. 3 Satz 6 HGB), das rechnet dieses Programm nicht.`);
       }
-    } else if (e.dauerhaft === true) throw new SteuernFehler(`${w.name}, „ende“: „dauerhaft“ ist true, es ist aber nichts abzuschreiben. Die Frage gilt nur für Anlagevermögen mit einem Kurswert unter dem Buchwert.`);
+    } else if (e.dauerhaft === true) throw new SteuernFehler(`${w.name}, „ende“: „dauerhaft“ ist true, es ist aber nichts abzuschreiben. Die Frage gilt nur für Anlagevermögen mit einem Kurswert unter dem Buchwert. Kaufgebühren allein zählen nicht.`);
 
     let steuerwert = p.steuerwert;
     if (steuerlichAbschreiben(p, e)) {
@@ -306,6 +309,11 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
   }
   j.herkunft = PROGRAMM;
   const bestand = bis === null ? alle.flatMap(schliesse) : [];
+
+  const januar = bewegungen.filter((b) => (b.art === "dividende" || b.art === "ausschuettung") && monatVon(b.datum) === 1);
+  if (januar.length > 0) hinweise.push(`${[...new Set(januar.map((b) => b.wertpapier))].join(", ")}: Im Januar kam eine Dividende oder Ausschüttung. Entstand der Anspruch schon im Dezember, gehört sie in das alte Jahr (§ 252 Abs. 1 Nr. 5 HGB). Das rechnet dieses Programm nicht. Bitte die Abrechnung prüfen.`);
+  const ohneAbzug = bewegungen.filter((b) => (b.art === "ausschuettung" || b.art === "zinsen") && b.kapitalertragsteuer === 0);
+  if (ohneAbzug.length > 0) hinweise.push(`${[...new Set(ohneAbzug.map((b) => b.wertpapier))].join(", ")}: Laut Datei wurde auf Ausschüttungen oder Zinsen keine Kapitalertragsteuer einbehalten. Bei einer deutschen Bank ist das ungewöhnlich. Bitte prüfen, ob „betrag“ wirklich der Betrag vor Steuern ist.`);
 
   const teilfreistellungen = alle.map((p) => {
     const satz = TEILFREISTELLUNG[p.w.fondsart ?? "sonstiger-fonds"];
@@ -381,12 +389,18 @@ function naechstesJahr(p: Position): Record<string, unknown> {
   };
 }
 
-/** Anrechnung je Land: höchstens die deutsche Steuer auf diese Einkünfte (§ 26 Abs. 2 KStG, § 34c Abs. 1 EStG). Abgerundet, damit nie zu viel angerechnet wird. */
+/**
+ * Anrechnung je Land: höchstens die deutsche Steuer auf diese Einkünfte (§ 26 Abs. 2 KStG, § 34c Abs. 1 EStG). Abgerundet, damit nie zu viel angerechnet wird.
+ * Allgemeine Kosten mindern nur die Summe der Einkünfte. Deshalb können die Länder zusammen über der Körperschaftsteuer liegen. Mehr als sie wird nie angerechnet.
+ */
 export function auslandsanrechnung(ausland: readonly Auslandseinkuenfte[], koerperschaftsteuer: Cent, summeDerEinkuenfte: Cent): (Auslandseinkuenfte & { angerechnetCent: Cent })[] {
+  let rest = koerperschaftsteuer;
   return ausland.map((a) => {
     const einkuenfte = Math.min(Math.max(a.einkuenfteCent, 0), Math.max(summeDerEinkuenfte, 0));
     const hoechstens = einkuenfte === 0 ? 0 : Number((BigInt(koerperschaftsteuer) * BigInt(einkuenfte)) / BigInt(summeDerEinkuenfte));
-    return { ...a, angerechnetCent: Math.min(a.anrechenbarCent, hoechstens) };
+    const angerechnetCent = Math.min(a.anrechenbarCent, hoechstens, rest);
+    rest -= angerechnetCent;
+    return { ...a, angerechnetCent };
   });
 }
 

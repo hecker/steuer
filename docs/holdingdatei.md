@@ -273,19 +273,19 @@ Nur wenn die Gesellschaft Aktien, Fonds, ETFs, Anleihen oder Kryptowerte hat ode
 
 | Feld | Bedeutung |
 | --- | --- |
-| `dauerhaft` | Anlagevermögen: Bleibt der Wert voraussichtlich niedriger? Bei `true` muss die Handelsbilanz abschreiben. |
+| `dauerhaft` | Anlagevermögen: Bleibt der Wert voraussichtlich niedriger? Liegt der Kurs nur wegen der Kaufgebühren unter dem Buchwert, ist nichts anzugeben. Bei `true` muss die Handelsbilanz abschreiben. |
 | `steuerlicheAbschreibung` | Soll auch die Steuerbilanz abschreiben? Das ist ein Wahlrecht und geht nur bei Aktien und bei Aktienfonds im Anlagevermögen, wenn der Wert um mehr als 5 % gefallen ist. |
 | `nebenkosten` | was ein Kauf des Bestands am 31.12. an Gebühren kosten würde |
 | `mehrAlsHaelfteAktien` | nur Fonds: Steckt am 31.12. mehr als die Hälfte des Werts in börsennotierten Aktien? |
 
 ### `bewegungen`
 
-Jede hat `art`, `datum`, `wertpapier` und `beleg` (Dateiname der Abrechnung). Der Beleg ist Pflicht. Bei Kauf und Verkauf zählt der Handelstag. Fließt das Geld erst im nächsten Jahr, geht die Bank nicht auf, und das Programm bricht ab. Alle Beträge sind in Euro, so wie die Bank sie abgerechnet hat.
+Jede hat `art`, `datum`, `wertpapier` und `beleg` (Dateiname der Abrechnung). Der Beleg ist Pflicht. Bei Kauf und Verkauf zählt der Handelstag. Fließt das Geld erst im nächsten Jahr, geht die Bank nicht auf, und das Programm bricht ab. Bei Dividenden und Ausschüttungen zählt der Tag, an dem der Anspruch entsteht, bei deutschen Aktien der Beschluss der Hauptversammlung. Liegen Anspruch und Geld im selben Jahr, genügt der Tag der Zahlung. Entsteht der Anspruch im Dezember und kommt das Geld erst im Januar, gehört der Ertrag in das alte Jahr ([§ 252 Abs. 1 Nr. 5 HGB](https://www.gesetze-im-internet.de/hgb/__252.html)). Das unterstützt das Programm nicht. Trag ihn dann nicht einfach im Januar ein. Alle Beträge sind in Euro, so wie die Bank sie abgerechnet hat.
 
 | `art` | Weitere Felder |
 | --- | --- |
 | `kauf`, `verkauf` | `menge`, `kurswert` (ohne Gebühren), `gebuehren`, bei Anleihen `stueckzinsen` |
-| `dividende` | `betrag` vor allen Steuern, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung`. Deutsche Dividenden über 20.000 € im Jahr brauchen `seitEinemJahr`: Waren alle Aktien an dem Tag seit einem Jahr ununterbrochen da ([§ 36a EStG](https://www.gesetze-im-internet.de/estg/__36a.html))? |
+| `dividende` | `betrag` vor allen Steuern, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung`. Steht bei einer deutschen Dividende 0 Kapitalertragsteuer, ist `"ohneSteuerabzug": true` nötig: `betrag` ist wirklich die Dividende vor Steuern, sie kommt nicht aus dem Einlagekonto, und es wurde nichts einbehalten. Deutsche Dividenden über 20.000 € im Jahr brauchen `seitEinemJahr`: Waren alle Aktien an dem Tag seit einem Jahr ununterbrochen da ([§ 36a EStG](https://www.gesetze-im-internet.de/estg/__36a.html))? |
 | `dividende`, Ausland | dazu `quellensteuer` (einbehalten), `anrechenbar` (nach dem Steuerabkommen, siehe [Übersicht des BZSt](https://www.bzst.de/SharedDocs/Downloads/DE/EU_OECD/anrechenbare_ausl_quellensteuer_2026.pdf?__blob=publicationFile)), `erstattungsanspruch` (was das Land auf Antrag zurückzahlt) |
 | `ausschuettung`, `zinsen` | Fonds und Anleihen: `betrag` vor Steuern, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
 | `gebuehr` | `betrag`: laufende Kosten. Gilt eine Depotgebühr für mehrere Wertpapiere, teil sie auf und schreib auf, wie. |
@@ -298,7 +298,7 @@ Jede hat `art`, `datum`, `wertpapier` und `beleg` (Dateiname der Abrechnung). De
 - **Aktien:** Gewinne sind zu 95 % steuerfrei, Verluste und Abschreibungen zählen nicht. Dividenden sind voll steuerpflichtig, weil der Anteil unter 10 % liegt. Ab 10 % bricht das Programm ab.
 - **Fonds:** Ein Teil aller Gewinne, Verluste und Kosten bleibt außen vor, bei Aktienfonds 80 %, bei der Gewerbesteuer die Hälfte davon ([§ 20 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__20.html)). Die Vorabpauschale für das Vorjahr zählt am ersten Werktag des Jahres. Beim Verkauf mindert sie den Gewinn ([§§ 18, 19 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__18.html)).
 - **Kryptowerte:** Gewinne sind voll steuerpflichtig, eine Haltefrist gibt es nicht.
-- **Einbehaltene deutsche Steuer** wird mit Steuerbescheinigung angerechnet. **Ausländische Steuer** je Land höchstens bis zur deutschen Körperschaftsteuer auf diese Einkünfte ([§ 26 KStG](https://www.gesetze-im-internet.de/kstg_1977/__26.html)). Was übrig bleibt, verfällt.
+- **Einbehaltene deutsche Steuer** wird mit Steuerbescheinigung angerechnet. **Ausländische Steuer** je Land höchstens bis zur deutschen Körperschaftsteuer auf diese Einkünfte, zusammen höchstens bis zur ganzen Körperschaftsteuer ([§ 26 KStG](https://www.gesetze-im-internet.de/kstg_1977/__26.html)). Was übrig bleibt, verfällt.
 
 Werte und Quellen stehen in [`wertpapiere.json`](../packages/rechenkern/wissen/2027/wertpapiere.json), die offenen Fragen im [Holding-Wissen](../holding/wissen/README.md#9-strittig-oder-ungeklärt).
 

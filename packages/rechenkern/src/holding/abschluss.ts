@@ -172,7 +172,14 @@ export interface Holdingabschluss {
 /** Einen Rücktrag gibt es im ersten Jahr nicht. */
 export const VERLUST_GRUENDUNG = "Der Verlust wird in die nächsten Jahre vorgetragen. Gib dafür auch ohne Gewinn eine Steuererklärung ab, damit das Finanzamt ihn feststellt.";
 
-export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
+const DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe, Kredite auf das Depot, Fremdwährungskonten, REITs, Spezialfonds, Kapitalmaßnahmen wie Aktiensplit oder Bezugsrechte",
+  "Depot: Staking, Lending und Tausch von Kryptowerten, Anteile ab 10 % an einer Aktiengesellschaft, Tätigkeit als Finanzunternehmen (§ 8b Abs. 7 KStG)",
+  "Depot: steuerliche Abschreibung auf Anleihen, Kryptowerte und Fonds im Umlaufvermögen, Abzug statt Anrechnung ausländischer Steuer, Käufe und Verkäufe, deren Geld erst im nächsten Jahr fließt",
+  "Depot: Umsatzlisten der Bank einlesen, E-Bilanz-Datei",
+];
+
+const OHNE_DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gründungsjahr mit Sacheinlage, mit Kapital, das am 31.12. nicht voll eingezahlt ist, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
   "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
   "Dividenden aus einer Beteiligung ab 10 % im Gründungsjahr",
@@ -184,14 +191,12 @@ export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
   "Anteilskäufe mit später fälligem Kaufpreis",
   "Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer",
   "Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag",
-  "Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe, Kredite auf das Depot, Fremdwährungskonten, REITs, Spezialfonds, Kapitalmaßnahmen wie Aktiensplit oder Bezugsrechte",
-  "Depot: Staking, Lending und Tausch von Kryptowerten, Anteile ab 10 % an einer Aktiengesellschaft, Tätigkeit als Finanzunternehmen (§ 8b Abs. 7 KStG)",
-  "Depot: steuerliche Abschreibung auf Anleihen, Kryptowerte und Fonds im Umlaufvermögen, Abzug statt Anrechnung ausländischer Steuer, Käufe und Verkäufe, deren Geld erst im nächsten Jahr fließt",
-  "Depot: Umsatzlisten der Bank einlesen, E-Bilanz-Datei",
   "Zuschreibungen auf Beteiligungen, Sachanlagen, Bestände in Fremdwährung",
   "Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten",
   "E-Bilanz-Datei: Überleitung bei abweichender Steuerbilanz, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf nach früherer Abschreibung",
 ];
+
+export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [...OHNE_DEPOT_NICHT_UNTERSTUETZT, ...DEPOT_NICHT_UNTERSTUETZT];
 
 function berechneKst(h: Holding, j: Journal, merk: Merkposten, ergebnisVorSteuern: Cent, dividenden: readonly Dividendensteuer[]): Koerperschaftsteuer {
   const w = ladeWissen("koerperschaftsteuer", h.jahr);
@@ -548,7 +553,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
       ...werthaltigkeit(h, j, eigenkapital),
       ...sammleHinweise(h, { kst, gewst, bilanz, merk, freiesKapital: eigenkapital - stammkapital, ergebnis, ruecklage }),
     ],
-    nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
+    nichtUnterstuetzt: merk.depot ? HOLDING_NICHT_UNTERSTUETZT : OHNE_DEPOT_NICHT_UNTERSTUETZT,
   };
 }
 

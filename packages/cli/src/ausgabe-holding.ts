@@ -99,7 +99,7 @@ function depotText(d: Depotabschluss | null): string[] {
     ...liste("Vorabpauschalen:", d.vorabpauschalen.map((v) =>
       `${v.fonds}, für ${v.fuerJahr}: ${alsText(v.betragCent)}, zugeflossen am ${tagAlsText(v.zufluss)}, einbehaltene Kapitalertragsteuer ${alsText(v.kapitalertragsteuerCent)}`)),
     ...liste("Ausländische Quellensteuer:", d.ausland.map((a) =>
-      `${a.land}: einbehalten ${alsText(a.einbehaltenCent)}, anrechenbar ${alsText(a.anrechenbarCent)}, angerechnet ${alsText(a.angerechnetCent)}${a.angerechnetCent < a.anrechenbarCent ? ". Mehr geht nicht, weil die deutsche Steuer auf diese Einkünfte nicht höher ist. Auf Antrag ist statt der Anrechnung ein Abzug möglich (§ 34c Abs. 2 EStG), das rechnet dieses Programm nicht" : ""}`)),
+      `${a.land}: einbehalten ${alsText(a.einbehaltenCent)}, anrechenbar ${alsText(a.anrechenbarCent)}, angerechnet ${alsText(a.angerechnetCent)}${a.angerechnetCent < a.anrechenbarCent ? `, verfallen ${alsText(a.anrechenbarCent - a.angerechnetCent)}. Mehr geht nicht, weil die deutsche Körperschaftsteuer auf diese Einkünfte oder insgesamt nicht höher ist. Auf Antrag ist statt der Anrechnung ein Abzug möglich (§ 34c Abs. 2 EStG), das rechnet dieses Programm nicht` : ""}`)),
   ];
 }
 

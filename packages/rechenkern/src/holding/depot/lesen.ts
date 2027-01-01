@@ -125,7 +125,13 @@ function leseBewegung(l: HoldingLeser, jahr: number, wertpapiere: ReadonlyMap<st
       nurBei("aktie");
       const betrag = l.groesserNull("betrag");
       if (w?.land === "DE") {
-        return { ...basis, art, betrag, quellensteuer: 0, anrechenbar: 0, erstattungsanspruch: 0, seitEinemJahr: freiwillig(l, "seitEinemJahr"), ...leseSteuerabzug(l, jahr, voll(betrag), true, "25 % der Dividende") };
+        const vorher = l.fehler.length;
+        const abzug = leseSteuerabzug(l, jahr, voll(betrag), true, "25 % der Dividende");
+        // Bei 0 ist oft der Nettobetrag eingetragen. Die Bank ginge trotzdem auf.
+        if (abzug.kapitalertragsteuer === 0 && l.fehler.length === vorher && !l.jaNein("ohneSteuerabzug", false)) {
+          l.melde("Deutsche Dividende ohne Kapitalertragsteuer. Normal behält die Bank 25 % ein. Ist „betrag“ die Dividende vor Steuern? Kam sie aus dem Einlagekonto, gehört sie nicht hierher (Frage „kapitalmassnahmen“). Nur wenn beides geprüft ist und wirklich nichts einbehalten wurde, \"ohneSteuerabzug\": true eintragen.");
+        }
+        return { ...basis, art, betrag, quellensteuer: 0, anrechenbar: 0, erstattungsanspruch: 0, seitEinemJahr: freiwillig(l, "seitEinemJahr"), ...abzug };
       }
       const quellensteuer = l.positiv("quellensteuer");
       const anrechenbar = l.positiv("anrechenbar");

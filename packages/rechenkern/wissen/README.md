@@ -47,6 +47,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding: Ob die 800 € beim Wahlrecht zur Abgrenzung mit oder ohne nicht abziehbare Umsatzsteuer zählen. Im Zweifel verteilt das Programm die Kosten.
 - Holding: Wie ein SAFE beim Investor und die Wandlung eines Wandeldarlehens steuerlich behandelt werden. Das Programm rechnet nur mit einer bewusst gewählten Annahme.
 - Holding mit Depot: Ab welchem Kursverlust Kryptowerte steuerlich dauernd weniger wert sind. Das Programm schreibt sie nur in der Handelsbilanz ab.
+- Holding mit Depot: Ob börsengehandelte Fonds im Umlaufvermögen steuerlich abgeschrieben werden dürfen. Das Programm tut es nicht.
 - Holding mit Depot: Ob in der Handelsbilanz zum Kurs am 31.12. die Kaufgebühren gehören, und in welche Posten Kryptowerte gehören. Auf die Steuer wirkt beides nicht.
 - Holding mit Depot: Zeilen für Fonds und ausländische Steuern in der Körperschaftsteuererklärung. Das BMF-Schreiben zum Investmentsteuergesetz und die zum Basiszins 2025 und 2026 wurden als Kopie bei Verbänden gelesen.
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.

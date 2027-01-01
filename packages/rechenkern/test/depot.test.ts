@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { DEPOT_AUSSCHLUESSE, type Holdingabschluss, berechneHolding, erstelleEBilanz, leseHolding } from "../src/index.ts";
+import { DEPOT_AUSSCHLUESSE, type Holdingabschluss, berechneHolding, erstelleEBilanz, leseHolding, umfang } from "../src/index.ts";
 import { vorabpauschale } from "../src/holding/depot/vorabpauschale.ts";
 import { auslandsanrechnung } from "../src/holding/depot/rechnen.ts";
 import { leseMenge } from "../src/krypto/menge.ts";
@@ -221,6 +221,66 @@ test("Ausländische Quellensteuer: je Land höchstens die deutsche Steuer darauf
   assert.deepEqual(je([land("US", -100, 15_000)], 6_000, 40_000), [0]);
 });
 
+/** Je eine Aktie aus zwei Ländern, je 1.000 € Dividende mit 150 € anrechenbarer Steuer, dazu allgemeine Kosten */
+function zweiLaender(kosten: number): Datei {
+  const aktien = [aktie({ name: "Lakeview Inc", land: "US" }), aktie({ name: "Grachten NV", land: "NL" })];
+  const dividende = { betrag: "1000,00", quellensteuer: "150,00", anrechenbar: "150,00", erstattungsanspruch: "0,00", kapitalertragsteuer: "0,00", solidaritaetszuschlag: "0,00" };
+  const d = leer(aktien, aktien.map((a) => b("dividende", a.name, dividende)), euro(10_170_000 - kosten));
+  if (kosten > 0) d.vorgaenge = [{ art: "kosten", datum: "2026-06-01", text: "Kontoführung", kategorie: "kontofuehrung", betrag: euro(kosten), zahlungsdatum: "2026-06-01" }];
+  return d;
+}
+
+test("Dividenden aus zwei Ländern und allgemeine Kosten: zusammen höchstens die Körperschaftsteuer", () => {
+  // Einkommen 2.000 − Kosten, davon 15 %, auf volle Euro abgerundet. Je Land höchstens Steuer × 1.000 ÷ Einkommen und höchstens 150 €.
+  // Bei 50 € Kosten: 292 × 1.000 ÷ 1.950 = 149,74 für das erste Land, für das zweite bleiben 292 − 149,74 = 142,26.
+  const faelle = [[0, 30_000, [15_000, 15_000]], [5_000, 29_200, [14_974, 14_226]], [20_000, 27_000, [15_000, 12_000]], [50_000, 22_500, [15_000, 7_500]], [100_000, 15_000, [15_000, 0]], [160_000, 6_000, [6_000, 0]], [199_900, 0, [0, 0]], [250_000, 0, [0, 0]]] as const;
+  for (const [kosten, steuer, jeLand] of faelle) {
+    const a = rechne(zweiLaender(kosten));
+    const { koerperschaftsteuer: k } = a;
+    assert.equal(k.einkommenVorVerlustabzug, 200_000 - kosten);
+    assert.equal(k.anrechnungAusland, steuer, String(kosten));
+    assert.deepEqual([k.koerperschaftsteuer, k.solidaritaetszuschlag], [0, 0]);
+    assert.equal(a.depot?.ausland.reduce((s, x) => s + x.angerechnetCent, 0), steuer);
+    assert.deepEqual(a.depot?.ausland.map((x) => x.angerechnetCent), jeLand);
+  }
+});
+
+test("Ausländische Quellensteuer, gewürfelt: nie ein Absturz, nie mehr als je Land und insgesamt erlaubt", () => {
+  // Fester Startwert, damit ein Fehler wieder auftritt.
+  let z = 171;
+  const wuerfel = (bis: number): number => (z = (z * 48_271) % 2_147_483_647) % bis;
+  let begrenzt = 0;
+  for (let i = 0; i < 1_500; i++) {
+    const aktien = ["US", "NL", "CH", "FR"].slice(0, 2 + wuerfel(3)).map((land) => aktie({ name: `Probe ${land}`, land }));
+    let bank = 10_000_000;
+    const bewegungen = aktien.flatMap((a) => {
+      const betrag = 100 + wuerfel(300_000);
+      const steuer = Math.floor((betrag * wuerfel(16)) / 100);
+      const gebuehr = wuerfel(3) === 0 ? 1 + wuerfel(betrag) : 0;
+      bank += betrag - steuer - gebuehr;
+      const dividende = { betrag: euro(betrag), quellensteuer: euro(steuer), anrechenbar: euro(steuer), erstattungsanspruch: "0,00", kapitalertragsteuer: "0,00", solidaritaetszuschlag: "0,00" };
+      return [b("dividende", a.name, dividende), ...(gebuehr ? [b("gebuehr", a.name, { betrag: euro(gebuehr) })] : [])];
+    });
+    const kosten = wuerfel(400_000);
+    const vortrag = wuerfel(4) === 0 ? wuerfel(300_000) : 0;
+    const d = leer(aktien, bewegungen, euro(bank - kosten));
+    if (kosten > 0) d.vorgaenge = [{ art: "kosten", datum: "2026-06-01", text: "Kontoführung", kategorie: "kontofuehrung", betrag: euro(kosten), zahlungsdatum: "2026-06-01" }];
+    d.vorjahr.verlustvortragKoerperschaftsteuer = euro(vortrag);
+    const a = rechne(d);
+    const k = a.koerperschaftsteuer;
+    const tariflich = Math.floor((Math.max(k.zuVersteuerndesEinkommen, 0) * 15) / 10_000) * 100;
+    const angerechnet = a.depot?.ausland ?? [];
+    const gesamt = angerechnet.reduce((s, x) => s + x.angerechnetCent, 0);
+    assert.ok(gesamt <= tariflich && k.koerperschaftsteuer === Math.floor((tariflich - gesamt) / 100) * 100, `Fall ${i}`);
+    for (const x of angerechnet) {
+      assert.ok(x.angerechnetCent >= 0 && x.angerechnetCent <= x.anrechenbarCent, `Fall ${i}`);
+      if (x.angerechnetCent > 0) assert.ok(x.angerechnetCent <= (tariflich * Math.min(x.einkuenfteCent, k.einkommenVorVerlustabzug)) / k.einkommenVorVerlustabzug + 1e-6, `Fall ${i}`);
+    }
+    if (gesamt === tariflich && tariflich > 0) begrenzt++;
+  }
+  assert.ok(begrenzt > 50, `nur ${begrenzt} Fälle an der Grenze`);
+});
+
 test("Ausländische Dividende: Erstattungsanspruch wird Forderung, der Rest Aufwand, der nicht abziehbar ist", () => {
   const ch = aktie({ name: "Bergsee AG", land: "CH" });
   const dividende = { betrag: "1000,00", quellensteuer: "350,00", anrechenbar: "150,00", erstattungsanspruch: "200,00", kapitalertragsteuer: "0,00", solidaritaetszuschlag: "0,00" };
@@ -244,6 +304,43 @@ test("Deutsche Dividenden über 20.000 €: ohne ein Jahr Haltedauer keine Rechn
   assert.equal(mit(...mehr, { seitEinemJahr: true }).koerperschaftsteuer.anrechenbareKapitalertragsteuer, 500_000);
   bricht(() => mit("1000,00", "250,00", "13,75", "100736,25", { steuerbescheinigung: false }), /Ohne Steuerbescheinigung/);
   bricht(() => mit("1000,00", "200,00", "11,00", "100789,00"), /erwartet werden 250,00 €/);
+});
+
+test("Deutsche Dividende ohne Kapitalertragsteuer: nur mit ausdrücklicher Bestätigung", () => {
+  const mit = (rest: Datei) => rechne(leer([aktie()], [b("dividende", "Probe AG", { betrag: "736,25", kapitalertragsteuer: "0,00", solidaritaetszuschlag: "0,00", ...rest })], "100736,25"));
+  bricht(() => mit({}), /ohne Kapitalertragsteuer.*vor Steuern.*Einlagekonto.*ohneSteuerabzug/);
+  bricht(() => mit({ ohneSteuerabzug: false }), /ohne Kapitalertragsteuer/);
+  assert.equal(mit({ ohneSteuerabzug: true }).koerperschaftsteuer.einkommenVorVerlustabzug, 73_625);
+});
+
+test("Dividende im Januar und Ausschüttung ohne Steuerabzug: Hinweis", () => {
+  const dividende = (datum: string) => rechne(leer([aktie()], [b("dividende", "Probe AG", { datum, betrag: "1000,00", kapitalertragsteuer: "250,00", solidaritaetszuschlag: "13,75", steuerbescheinigung: true })], "100736,25"));
+  const hat = (a: Holdingabschluss, text: RegExp) => a.hinweise.some((h) => text.test(h));
+  assert.ok(hat(dividende("2026-01-31"), /Probe AG: Im Januar/));
+  assert.ok(!hat(dividende("2026-02-01"), /Im Januar/));
+  const a = rechne(leer([fonds()], [b("ausschuettung", "Probefonds", { betrag: "100,00", kapitalertragsteuer: "0,00", solidaritaetszuschlag: "0,00" })], "100100,00"));
+  assert.ok(hat(a, /Probefonds: Laut Datei wurde .* keine Kapitalertragsteuer/));
+});
+
+test("Gerade gekauft im Anlagevermögen: Kaufgebühren allein sind keine Wertminderung", () => {
+  const mit = (kurswert: string, rest: Datei = {}) => {
+    const kauf = b("kauf", "Probe AG", { menge: "100", kurswert: "10000,00", gebuehren: "10,00" });
+    return rechne(leer([aktie({ zuordnung: "anlage", anfang: null, ende: { menge: "100", kurswert, ...rest } })], [kauf], "89990,00"));
+  };
+  for (const kurs of ["10000,00", "10009,99", "10010,00", "12000,00"]) assert.equal(saldo(mit(kurs), "1700"), 1_001_000, kurs);
+  assert.equal(saldo(mit("10000,00", { dauerhaft: false }), "1700"), 1_001_000);
+  bricht(() => mit("10000,00", { dauerhaft: true }), /nichts abzuschreiben.*Kaufgebühren allein/);
+  bricht(() => mit("9999,99"), /Bleibt das voraussichtlich so/);
+  assert.equal(saldo(mit("9999,99", { dauerhaft: true }), "1700"), 999_999);
+});
+
+test("Nicht unterstützt: Die Zeilen zum Depot stehen nur mit Depot da, im Umfang immer", () => {
+  const ohne = beispiel();
+  const zeilen = (x: readonly string[]) => x.filter((t) => t.startsWith("Depot: ")).length;
+  assert.equal(zeilen(rechne(ohne).nichtUnterstuetzt), 4);
+  const holding = JSON.parse(readFileSync(join(wurzel, "beispiel/holding-2026.json"), "utf8"));
+  assert.equal(zeilen(rechne(holding).nichtUnterstuetzt), 0);
+  assert.ok(umfang().some((u) => zeilen(u.nichtUnterstuetzt) === 4));
 });
 
 test("Jede Frage im Depot muss mit false beantwortet sein", () => {

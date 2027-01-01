@@ -145,6 +145,8 @@ Ohne Steuerberatung und ohne Verlängerung.
 
 **Kurs am 31.12. mit oder ohne Kaufgebühren?** Für die Handelsbilanz steht das nicht ausdrücklich im Gesetz ([§ 253 Abs. 4 HGB](https://www.gesetze-im-internet.de/hgb/__253.html)). *Im Werkzeug:* reiner Kurs, also der niedrigere Wert. Auf die Steuer wirkt das nicht.
 
+**Börsengehandelte Fonds im Umlaufvermögen: Darf die Steuerbilanz abschreiben?** Das [BMF-Schreiben vom 02.09.2016](https://ao.bundesfinanzministerium.de/esth/2016/C-Anhaenge/Anhang-09/VI/inhalt.html) nennt in Rn. 17 börsengehandelte Wertpapiere des Umlaufvermögens, regelt Fonds in Rn. 24 aber nur im Anlagevermögen. *Im Werkzeug:* In der Handelsbilanz wird abgeschrieben, in der Steuerbilanz nicht. Das ist erlaubt, weil die steuerliche Abschreibung ein Wahlrecht ist.
+
 **Kryptowerte in Bilanz und GuV.** Eigene Posten gibt es nicht. *Im Werkzeug:* im Anlagevermögen ein eigener Posten bei den Finanzanlagen, im Umlaufvermögen sonstige Vermögensgegenstände, Gewinne und Verluste in den sonstigen betrieblichen Erträgen und Aufwendungen. Auf die Steuer wirkt das nicht.
 
 ## Noch nicht geprüft
