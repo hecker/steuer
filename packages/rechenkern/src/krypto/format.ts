@@ -31,7 +31,7 @@ export type Kryptoausschluss = keyof typeof KRYPTO_AUSSCHLUESSE;
 export const KRYPTO_NICHT_UNTERSTUETZT: readonly string[] = [
   "Verkäufe ab 2027, solange die geplante Änderung des Gesetzes nicht entschieden ist",
   "Verrechnung mit Verlusten aus anderen Jahren",
-  "Die Einkommensteuer selbst. Das Programm nennt nur, welcher Betrag zu versteuern ist",
+  "Die Einkommensteuer selbst. Dieser Befehl nennt nur, welcher Betrag zu versteuern ist, die Steuer rechnet „est“ mit dieser Datei",
   "Gemeinsame Wallets mehrerer Personen. Jede Person braucht eine eigene Datei",
   "Zeilen der Anlage SO",
 ];

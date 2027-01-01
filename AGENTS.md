@@ -11,7 +11,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Umsatzsteuer-Voranmeldung, Zusammenfassende Meldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
 | Einnahmenüberschussrechnung (EÜR) | `.agents/skills/euer/SKILL.md` |
-| Einkommensteuer für Alleinstehende mit einem Betrieb | `.agents/skills/einkommensteuer/SKILL.md` |
+| Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital | `.agents/skills/einkommensteuer/SKILL.md` |
 | Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
@@ -71,7 +71,7 @@ pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1   # Zusammenfass
 pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1 --csv  # für die Importfunktion in „Mein ELSTER“
 pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
-pnpm steuern est beispiel/maklerin-2025.json --angaben beispiel/maklerin-einkommensteuer-2025.json  # auch --json
+pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # --anlage mehrmals möglich, auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste
 pnpm steuern bescheid beispiel/bescheid-2025.json                 # auch --json

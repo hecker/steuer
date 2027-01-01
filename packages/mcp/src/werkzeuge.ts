@@ -13,7 +13,7 @@ interface Werkzeug { name: string; titel: string; beschreibung: string; felder: 
 export interface Ergebnis { text: string; fehler: boolean }
 
 const MAX_ZEICHEN = 1000;
-const MAX_AUSZUEGE = 24;
+const MAX_PFADE = 24;
 const MAX_LISTE = 2000;
 const FRIST_MS = 60_000;
 
@@ -38,7 +38,10 @@ const BEFEHLE: readonly Werkzeug[] = [
   { name: "aktienvergleich", titel: "Aktien privat oder in der Holding", beschreibung: "Vergleicht Aktien im Privatvermögen und in der eigenen Holding über mehrere Jahre, mit Annahmen des Menschen. Keine Empfehlung.", felder: { datei: datei("Datei für den Aktienvergleich (JSON)") } },
   { name: "altersvorsorgedepot", titel: "Altersvorsorgedepot", beschreibung: "Zulagen und Steuervorteil ab 2027 und Vergleich mit einem normalen Depot, mit Annahmen des Menschen. Keine Empfehlung.", felder: { datei: datei("Datei für das Altersvorsorgedepot (JSON)") } },
   { name: "bescheid", titel: "Steuerbescheid vergleichen", beschreibung: "Stellt erklärte und festgesetzte Werte gegenüber und rechnet das Ende der Einspruchsfrist. Nur für Bescheide zur Einkommensteuer.", felder: { datei: datei("Bescheiddatei (JSON)") } },
-  { name: "est", titel: "Einkommensteuer", beschreibung: "Einkommensteuer für Alleinstehende mit einem Betrieb. Der Gewinn kommt aus der Buchungsdatei, das Private aus der zweiten Datei.", felder: { datei: buchungsdatei, angaben: datei("Einkommensteuerdatei (JSON)") } },
+  {
+    name: "est", titel: "Einkommensteuer", beschreibung: "Einkommensteuer für Alleinstehende, Paare und Familien, mit Betrieb, Lohn, Vermietung, Kapitalerträgen und Krypto aus eigenen Dateien.",
+    felder: { datei: datei("Einkommensteuerdatei (JSON)"), anlage: { type: "array", description: "Dateien mit den Einkünften (JSON): Buchungsdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP, Pfade ab dem freigegebenen Ordner" } },
+  },
   { name: "anlage-n", titel: "Anlage N", beschreibung: "Lohn und Werbungskosten von Angestellten, mit Vergleich zum Pauschbetrag.", felder: { datei: datei("Datei für die Anlage N (JSON)") } },
   { name: "anlage-kap", titel: "Anlage KAP", beschreibung: "Zinsen, Dividenden und Aktien mit Verlusten, ausländischer Steuer und 25 % Steuer.", felder: { datei: datei("Datei für die Anlage KAP (JSON)") } },
   {
@@ -78,7 +81,7 @@ export const WERKZEUGLISTE = ALLE.map(({ name, titel, beschreibung, felder }) =>
       properties: Object.fromEntries(Object.entries(felder).map(([n, f]) => [n, {
         type: f.type,
         description: f.description,
-        ...(f.type === "array" ? { items: { type: "string" }, minItems: 1, maxItems: MAX_AUSZUEGE } : {}),
+        ...(f.type === "array" ? { items: { type: "string" }, minItems: 1, maxItems: MAX_PFADE } : {}),
         ...(f.muster ? { pattern: f.muster } : {}),
         ...(f.werte ? { enum: f.werte } : {}),
       }])),
@@ -100,7 +103,7 @@ function pruefe(felder: Record<string, Feld>, werte: Record<string, unknown>): s
     if (wert === undefined) {
       if (feld.pflicht) fehler.push(`Die Angabe „${name}“ fehlt: ${feld.description}.`);
     } else if (feld.type === "array") {
-      if (!Array.isArray(wert) || wert.length === 0 || wert.length > MAX_AUSZUEGE || !wert.every(textOk)) fehler.push(`„${name}“ braucht eine Liste mit 1 bis ${MAX_AUSZUEGE} Pfaden.`);
+      if (!Array.isArray(wert) || wert.length === 0 || wert.length > MAX_PFADE || !wert.every(textOk)) fehler.push(`„${name}“ braucht eine Liste mit 1 bis ${MAX_PFADE} Pfaden.`);
     } else if (!textOk(wert)) fehler.push(`„${name}“ braucht einen kurzen Text.`);
     else if ((feld.muster && !new RegExp(feld.muster).test(wert)) || (feld.werte && !feld.werte.includes(wert))) fehler.push(`„${name}“ passt nicht: ${feld.werte ? `Möglich sind ${feld.werte.join(", ")}` : feld.description}.`);
   }

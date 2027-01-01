@@ -219,7 +219,7 @@ ${auftrag(wurzel)}
 - [Was geht nicht](${REPO}/${UMFANG_DATEI}): alle Fälle, die das Programm nicht rechnet
 - [AGENTS.md](${REPO}/AGENTS.md): Regeln und Befehle für KI-Agenten
 - [Buchungsdatei](${REPO}/docs/buchungsdatei.md): Format der Eingabedatei für Voranmeldung und EÜR
-- [Einkommensteuerdatei](${REPO}/docs/einkommensteuerdatei.md): Format der zweiten Eingabedatei für die Einkommensteuer von Alleinstehenden mit einem Betrieb
+- [Einkommensteuerdatei](${REPO}/docs/einkommensteuerdatei.md): Format der Eingabedatei für die Einkommensteuer von Alleinstehenden, Paaren und Familien
 - [Holdingdatei](${REPO}/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten

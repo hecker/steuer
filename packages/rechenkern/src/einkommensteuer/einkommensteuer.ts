@@ -1,246 +1,323 @@
-import type { Buchhaltung } from "../buchungen/format.ts";
-import { berechneEuer } from "../euer/euer.ts";
-import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
+import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, summe, volleEuro } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
-import { abgerundet, gewerbesteuer as gewerbesteuerVon, vomHundert } from "../holding/steuern.ts";
+import { abgerundet, gewerbesteuer as gewerbesteuerVon } from "../holding/steuern.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
+import {
+  type EstBelastungen, type EstVorsorge, belastungen, betreuung, entlastungsbetrag, haerteausgleich, haushaltsnah, kinderfreibetrag, kindergeld, schulgeld, vorsorge,
+} from "./abzuege.ts";
+import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
+import { type EstEintragung, eintragungen } from "./eintragungen.ts";
 import type { Einkommensteuerangaben } from "./format.ts";
-import { solidaritaetszuschlag, tariflicheEinkommensteuer } from "./tarif.ts";
-
-export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Zusammenveranlagung, Kinder, Lohn, Rente, Vermietung, Kapitalerträge und private Verkäufe",
-  "Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest",
-  "Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005",
-  "Günstigerprüfung nach altem Recht für Vorsorgebeiträge, Beiträge an Versicherer im Ausland",
-  "Steuerberatungskosten, Spenden und Versicherungen, die schon in der Buchungsdatei stehen: Sie dürfen hier nicht noch einmal stehen",
-  "Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden",
-  "Zinsen, Verspätungszuschlag und Säumniszuschlag",
-  "Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid",
-];
-
-/** Cent zu Gunsten runden, wie es die amtliche Anleitung für die Formulare vorsieht */
-const auf = (cent: Cent): Cent => volleEuro(cent + 99);
-const ab = volleEuro;
+import { ab, auf, einkunft } from "./runden.ts";
+import { solidaritaetszuschlag, steuerMitProgression } from "./tarif.ts";
+import { EST_NICHT_UNTERSTUETZT } from "./umfang.ts";
 
 export interface EstGewerbesteuer {
+  name: string;
   messbetragCent: Cent;
   zuZahlenCent: Cent;
   /** true: aus Gewinn und Hebesatz geschätzt, nicht aus den Bescheiden */
   geschaetzt: boolean;
 }
 
-export interface EstEintragung {
-  formular: string;
-  text: string;
-  /** So gehört es ins Feld: volle Euro, oder die Ziffer einer Auswahl */
-  eingabe: string;
-  /** null: offen, nicht am amtlichen Vordruck geprüft */
-  zeile: number | null;
-  kennzahl: string | null;
+/** Einkünfte in vollen Euro, null ohne die Anlage */
+export interface EstPersonenwerte {
+  name: string;
+  betrieb: { firma: string; freiberuf: boolean; gewinnCent: Cent; einkuenfteCent: Cent } | null;
+  lohnCent: Cent | null;
+  vermietungCent: Cent | null;
+  kryptoCent: Cent | null;
+  /** Steuerfrei, erhöht aber den Steuersatz */
+  lohnersatzCent: Cent;
 }
 
-export interface Einkommensteuer {
-  art: "einkommensteuer";
-  jahr: number;
-  firma: string;
-  /** Laut EÜR, auf den Cent */
-  gewinnCent: Cent;
-  /** In vollen Euro */
-  einkuenfteCent: Cent;
-  altersvorsorge: { beitraegeCent: Cent; hoechstensCent: Cent; abziehbarCent: Cent };
-  sonstigeVorsorge: { basisCent: Cent; weitereCent: Cent; hoechstensCent: Cent; abziehbarCent: Cent };
-  /** Spenden und Kirchensteuer, mindestens der Pauschbetrag */
-  uebrigeSonderausgaben: { spendenCent: Cent; kirchensteuerCent: Cent; pauschbetrag: boolean; abziehbarCent: Cent };
+export interface EstKindwerte {
+  name: string;
+  freibetragCent: Cent;
+  kindergeldCent: Cent;
+  /** Weniger Steuer durch den Freibetrag */
+  ersparnisCent: Cent;
+  /** true: Der Freibetrag bringt mehr. Dann zählt er, und das Kindergeld kommt zur Steuer dazu. */
+  freibetragBesser: boolean;
+}
+
+/** Alles, was davon abhängt, ob Kapitalerträge im normalen Tarif stehen */
+interface Lauf {
+  summeEinkuenfteCent: Cent;
+  alleinerziehendCent: Cent;
+  gesamtbetragCent: Cent;
+  /** Mindestens der Pauschbetrag */
+  uebrigeSonderausgaben: { spendenCent: Cent; kirchensteuerCent: Cent; betreuungCent: Cent; schulgeldCent: Cent; pauschbetrag: boolean; abziehbarCent: Cent };
+  belastungen: EstBelastungen;
+  einkommenCent: Cent;
+  haerteausgleichCent: Cent;
+  kinder: EstKindwerte[];
   zuVersteuernCent: Cent;
+  /** Durchschnittlicher Steuersatz bei Lohnersatz, sonst null */
+  progression: { lohnersatzCent: Cent; satz: string } | null;
   tariflicheSteuerCent: Cent;
-  gewerbesteuer: EstGewerbesteuer | null;
+  /** § 32d Abs. 6 EStG */
+  auslaendischeSteuerCent: Cent;
   /** § 35 EStG */
   ermaessigungGewerbesteuerCent: Cent;
+  /** § 35a EStG */
+  ermaessigungHaushaltCent: Cent;
+  kindergeldCent: Cent;
   einkommensteuerCent: Cent;
   solidaritaetszuschlagCent: Cent;
-  vorauszahlungen: { einkommensteuerCent: Cent; solidaritaetszuschlagCent: Cent };
+}
+
+export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent">, Omit<EstVorsorge, "gekuerztCent"> {
+  art: "einkommensteuer";
+  jahr: number;
+  /** Alle Personen, mit „und“ verbunden */
+  name: string;
+  veranlagung: "einzeln" | "zusammen";
+  personen: EstPersonenwerte[];
+  gewerbesteuer: EstGewerbesteuer[];
+  /** tarif: Die Erträge stehen in „summeEinkuenfteCent“ und „tariflicheSteuerCent“. abgeltung: „steuerCent“ ist in „einkommensteuerCent“ enthalten. */
+  kapital: { besteuerung: "abgeltung" | "tarif"; einkuenfteCent: Cent; steuerCent: Cent; ersparnisCent: Cent } | null;
+  solidaritaetszuschlagCent: Cent;
+  /** Schon einbehalten oder gezahlt */
+  angerechnet: {
+    lohnsteuerCent: Cent; kapitalertragsteuerCent: Cent; vorauszahlungenCent: Cent;
+    soliLohnCent: Cent; soliKapitalCent: Cent; soliVorauszahlungenCent: Cent;
+  };
   /** Positiv: noch zu zahlen. Negativ: Erstattung. */
   abschluss: { einkommensteuerCent: Cent; solidaritaetszuschlagCent: Cent; summeCent: Cent };
-  /** Ohne Steuerberatung */
+  /** Ohne Steuerberatung, wenn eine Erklärung Pflicht ist */
   abgabefrist: Tag;
+  /** Nur Lohn: Die Erklärung kann freiwillig sein. Dann ist bis zu diesem Tag Zeit (§ 169 AO). */
+  freiwilligBis: Tag | null;
   eintragungen: EstEintragung[];
   rechenweg: string[];
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
 
-/** Krankengeldanspruch: 4 % des Beitrags nach Erstattung zählen nicht zum Basisschutz (§ 10 Abs. 1 Nr. 3 Buchst. a Satz 4 EStG). */
-function vorsorge(a: Einkommensteuerangaben, w: Wissen): Pick<Einkommensteuer, "altersvorsorge" | "sonstigeVorsorge"> & { gekuerztCent: Cent } {
-  const { krankenversicherung: k, pflegeversicherung: p, weitereVorsorge: v } = a;
-  const beitraegeCent = summe(Object.values(a.altersvorsorge).map(auf));
-  const alterHoechstens = w.wert("altersvorsorgeHoechstens");
+/** Lohnersatz nach Abzug des Arbeitnehmer-Pauschbetrags, soweit der Lohn ihn nicht schon verbraucht (§ 32b Abs. 2 Nr. 1 EStG) */
+function lohnersatz({ person, lohn }: Personenanlagen, jahr: number): Cent {
+  const gesamt = ab(person.lohnersatz + (lohn?.lohnersatzCent ?? 0));
+  const pausch = ladeWissen("anlage-n", jahr).wert("pauschbetrag");
+  const frei = lohn === null ? pausch : lohn.abzug === "pauschbetrag" ? pausch - lohn.pauschbetragCent : 0;
+  return Math.max(0, ab(gesamt - frei));
+}
 
-  const kranken = auf(k.beitraege) - ab(k.erstattet);
-  const gekuerztCent = k.krankengeld ? vomHundert(kranken, w.wert("krankengeldKuerzung")) : 0;
-  const basisCent = kranken - gekuerztCent + auf(p.beitraege) - ab(p.erstattet);
-  const weitereCent = summe([auf(k.wahlleistungen), ...Object.values(v).map(auf)]);
-  const hoechstensCent = w.wert(a.krankheitskostenAnspruch ? "vorsorgeHoechstensMitAnspruch" : "vorsorgeHoechstens");
+function personenwerte(p: Personenanlagen, jahr: number): EstPersonenwerte {
+  const b = p.betrieb;
   return {
-    altersvorsorge: { beitraegeCent, hoechstensCent: alterHoechstens, abziehbarCent: Math.min(beitraegeCent, alterHoechstens) },
-    // Der Basisschutz zählt immer voll, der Rest nur bis zum Höchstbetrag (§ 10 Abs. 4 EStG).
-    sonstigeVorsorge: { basisCent, weitereCent, hoechstensCent, abziehbarCent: Math.max(basisCent, Math.min(basisCent + weitereCent, hoechstensCent)) },
-    gekuerztCent,
+    name: p.person.name,
+    betrieb: b && { firma: b.buchhaltung.firma.name, freiberuf: b.buchhaltung.firma.rechtsform === "freiberufler", gewinnCent: b.euer.gewinnCent, einkuenfteCent: einkunft(b.euer.gewinnCent) },
+    lohnCent: p.lohn && einkunft(p.lohn.einkuenfteCent),
+    vermietungCent: p.vermietung.length === 0 ? null : einkunft(summe(p.vermietung.map((v) => v.ueberschussCent))),
+    kryptoCent: p.krypto && einkunft(p.krypto.veraeusserungen.zuVersteuernCent + p.krypto.leistungen.zuVersteuernCent),
+    lohnersatzCent: lohnersatz(p, jahr),
   };
 }
 
-function gewerbesteuer(a: Einkommensteuerangaben, gewinn: Cent, w: Wissen): EstGewerbesteuer | null {
-  const g = a.gewerbesteuer;
+function gewerbesteuer({ person }: Personenanlagen, gewinn: Cent, jahr: number, w: Wissen): EstGewerbesteuer | null {
+  const g = person.gewerbesteuer;
   if (g === null) return null;
-  if (g.art === "bescheid") return { messbetragCent: g.messbetrag, zuZahlenCent: g.zuZahlen, geschaetzt: false };
-  const ertrag = abgerundet(gewinn, 100, ladeWissen("gewerbesteuer", a.jahr).wert("ertragAbrundung"));
-  const s = gewerbesteuerVon(ertrag - w.wert("gewerbesteuerFreibetrag"), g.hebesatz, a.jahr);
-  return { messbetragCent: s.messbetrag, zuZahlenCent: s.gewerbesteuer, geschaetzt: true };
+  if (g.art === "bescheid") return { name: person.name, messbetragCent: g.messbetrag, zuZahlenCent: g.zuZahlen, geschaetzt: false };
+  const ertrag = abgerundet(Math.max(gewinn, 0), 100, ladeWissen("gewerbesteuer", jahr).wert("ertragAbrundung"));
+  const s = gewerbesteuerVon(ertrag - w.wert("gewerbesteuerFreibetrag"), g.hebesatz, jahr);
+  return { name: person.name, messbetragCent: s.messbetrag, zuZahlenCent: s.gewerbesteuer, geschaetzt: true };
 }
 
-const VORSORGE = "Anlage Vorsorgeaufwand";
-const SONDER = "Anlage Sonderausgaben";
-/** Felder, deren Zeile und Kennzahl im Wissen stehen, sobald sie am amtlichen Vordruck geprüft sind */
-const FELDER = {
-  versorgungswerk: [VORSORGE, "Beiträge zum berufsständischen Versorgungswerk"],
-  gesetzlicheRente: [VORSORGE, "Beiträge zur gesetzlichen Rentenversicherung"],
-  basisrente: [VORSORGE, "Beiträge zur Basisrente (Rürup)"],
-  krankenGesetzlich: [VORSORGE, "Gesetzliche Krankenversicherung, selbst gezahlt"],
-  krankenKrankengeld: [VORSORGE, "Davon mit Anspruch auf Krankengeld"],
-  pflegeGesetzlich: [VORSORGE, "Soziale Pflegeversicherung"],
-  erstattetGesetzlich: [VORSORGE, "Erstattete Beiträge zur Kranken- und Pflegeversicherung"],
-  erstattetKrankengeld: [VORSORGE, "Davon Krankenversicherung mit Anspruch auf Krankengeld"],
-  wahlleistungenGesetzlich: [VORSORGE, "Wahlleistungen und Zusatzversicherungen"],
-  krankenPrivat: [VORSORGE, "Private Krankenversicherung, nur Basisschutz"],
-  pflegePrivat: [VORSORGE, "Private Pflege-Pflichtversicherung"],
-  erstattetPrivat: [VORSORGE, "Erstattete Beiträge zur Kranken- und Pflegeversicherung"],
-  wahlleistungenPrivat: [VORSORGE, "Wahlleistungen und Zusatzversicherungen"],
-  arbeitslosigkeit: [VORSORGE, "Versicherungen gegen Arbeitslosigkeit"],
-  erwerbsunfaehigkeit: [VORSORGE, "Eigenständige Berufs- oder Erwerbsunfähigkeitsversicherung"],
-  unfallHaftpflichtRisikoleben: [VORSORGE, "Unfall-, Haftpflicht- und Risikolebensversicherung"],
-  krankheitskosten: [VORSORGE, "Anspruch auf steuerfreie Zuschüsse oder Beihilfen: 2 = Nein"],
-  kirchensteuerGezahlt: [SONDER, "Gezahlte Kirchensteuer"],
-  kirchensteuerErstattet: [SONDER, "Erstattete Kirchensteuer"],
-  spenden: [SONDER, "Spenden und Mitgliedsbeiträge im Inland, laut Bestätigungen"],
-} as const;
+const einzelne = (p: EstPersonenwerte): Cent[] => [p.betrieb?.einkuenfteCent ?? 0, p.lohnCent ?? 0, p.vermietungCent ?? 0, p.kryptoCent ?? 0];
+const positive = (werte: readonly Cent[]): Cent => summe(werte.filter((x) => x > 0));
 
-function eintragungen(a: Einkommensteuerangaben, einkuenfteCent: Cent, steuer: EstGewerbesteuer | null, w: Wissen): EstEintragung[] {
-  const ergebnis: EstEintragung[] = [];
-  const offen = (formular: string, text: string, cent: Cent): void => {
-    ergebnis.push({ formular, text, eingabe: String(cent / 100), zeile: null, kennzahl: null });
-  };
-  const zeile = (schluessel: keyof typeof FELDER, eingabe: string): void => {
-    const [formular, text] = FELDER[schluessel];
-    const z = w.datei.zeilen[schluessel];
-    const belegt = z?.status === "belegt" ? z : null;
-    ergebnis.push({ formular, text, eingabe, zeile: belegt?.zeile ?? null, kennzahl: belegt?.kennzahl ?? null });
-  };
-  const betrag = (schluessel: keyof typeof FELDER, cent: Cent): void => {
-    if (cent !== 0) zeile(schluessel, String(cent / 100));
-  };
-
-  offen(steuer === null ? "Anlage S" : "Anlage G", steuer === null ? "Gewinn aus freiberuflicher Tätigkeit" : "Gewinn als Einzelunternehmer", einkuenfteCent);
-  if (steuer !== null && steuer.messbetragCent > 0) {
-    const woher = steuer.geschaetzt ? ", geschätzt: Wert aus dem Bescheid nehmen" : "";
-    offen("Anlage G", `Gewerbesteuer-Messbetrag${woher}`, ab(steuer.messbetragCent));
-    offen("Anlage G", `Tatsächlich zu zahlende Gewerbesteuer${woher}`, auf(steuer.zuZahlenCent));
-  }
-  const { krankenversicherung: k, pflegeversicherung: p, weitereVorsorge: v } = a;
-  for (const feld of ["versorgungswerk", "gesetzlicheRente", "basisrente"] as const) betrag(feld, auf(a.altersvorsorge[feld]));
-  const erstattet = ab(k.erstattet) + ab(p.erstattet);
-  if (k.art === "gesetzlich") {
-    betrag("krankenGesetzlich", auf(k.beitraege));
-    if (k.krankengeld) betrag("krankenKrankengeld", auf(k.beitraege));
-    betrag("pflegeGesetzlich", auf(p.beitraege));
-    betrag("erstattetGesetzlich", erstattet);
-    if (k.krankengeld) betrag("erstattetKrankengeld", ab(k.erstattet));
-    betrag("wahlleistungenGesetzlich", auf(k.wahlleistungen));
-  } else {
-    betrag("krankenPrivat", auf(k.beitraege));
-    betrag("pflegePrivat", auf(p.beitraege));
-    betrag("erstattetPrivat", erstattet);
-    betrag("wahlleistungenPrivat", auf(k.wahlleistungen));
-  }
-  for (const feld of ["arbeitslosigkeit", "erwerbsunfaehigkeit", "unfallHaftpflichtRisikoleben"] as const) betrag(feld, auf(v[feld]));
-  if (!a.krankheitskostenAnspruch) zeile("krankheitskosten", "2");
-  betrag("kirchensteuerGezahlt", auf(a.kirchensteuer.gezahlt));
-  betrag("kirchensteuerErstattet", ab(a.kirchensteuer.erstattet));
-  betrag("spenden", auf(a.spenden));
-  return ergebnis;
+interface Eingang {
+  a: Einkommensteuerangaben;
+  personen: EstPersonenwerte[];
+  steuern: EstGewerbesteuer[];
+  v: EstVorsorge;
+  w: Wissen;
 }
 
-function pruefe({ jahr, firma }: Buchhaltung, a: Einkommensteuerangaben): void {
-  const fehler: string[] = [];
-  if (a.jahr !== jahr) fehler.push(`Die Einkommensteuerdatei ist für ${a.jahr}, die Buchungsdatei für ${jahr}.`);
-  if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") fehler.push("UG und GmbH zahlen Körperschaftsteuer. Dafür gibt es die Befehle „gmbh“ und „holding“.");
-  if (firma.ende && jahrVon(firma.ende) <= jahr) fehler.push("Der Betrieb endete in diesem Jahr. Die Aufgabe eines Betriebs hat eigene Regeln (§ 16 EStG) und wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
-  if (firma.rechtsform === "freiberufler" && a.gewerbesteuer !== null) fehler.push("Freiberufler zahlen keine Gewerbesteuer. Bei „gewerbesteuer“ gehört null hinein. Gibt es einen Gewerbesteuerbescheid, stimmt „rechtsform“ in der Buchungsdatei nicht.");
-  if (firma.rechtsform === "einzelunternehmen" && a.gewerbesteuer === null) fehler.push("Für ein Gewerbe fehlt „gewerbesteuer“: entweder „messbetrag“ und „zuZahlen“ aus den Bescheiden oder „hebesatz“ der Gemeinde. Bei Freiberuflern gehört „freiberufler“ als „rechtsform“ in die Buchungsdatei.");
-  if (fehler.length > 0) throw new SteuernFehler(fehler);
-}
+/** Vom Einkommen zur Steuer. `kapital` sind Kapitalerträge im normalen Tarif, mit der ausländischen Steuer darauf. */
+function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCent: Cent; auslandCent: Cent; tarifOhneCent: Cent } | null): Lauf {
+  const { jahr } = a;
+  const splitting = a.veranlagung === "zusammen";
+  const ohneKapital = summe(personen.flatMap(einzelne));
+  const summeEinkuenfteCent = ohneKapital + (kapital?.einkuenfteCent ?? 0);
+  if (ohneKapital < 0) throw new SteuernFehler("Die Einkünfte ergeben zusammen einen Verlust. Er kann in andere Jahre übertragen werden (§ 10d EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
+  const alleinerziehendCent = Math.min(entlastungsbetrag(a.kinder, w), summeEinkuenfteCent);
+  const gesamtbetragCent = summeEinkuenfteCent - alleinerziehendCent;
 
-/** Rechnet Einkommensteuer und Soli. Der Gewinn kommt aus der Buchungsdatei. */
-export function berechneEinkommensteuer(buchhaltung: Buchhaltung, angaben: Einkommensteuerangaben): Einkommensteuer {
-  pruefe(buchhaltung, angaben);
-  const { jahr } = angaben;
-  const w = ladeWissen("einkommensteuer", jahr);
-  const euer = berechneEuer(buchhaltung);
-  if (euer.gewinnCent < 0) throw new SteuernFehler("Das Jahr endet mit Verlust. Er kann in andere Jahre übertragen werden (§ 10d EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
-
-  const einkuenfteCent = ab(euer.gewinnCent);
-  const { altersvorsorge, sonstigeVorsorge, gekuerztCent } = vorsorge(angaben, w);
-
-  const spendenCent = auf(angaben.spenden);
-  const spendenHoechstens = abgerundet(einkuenfteCent, w.wert("spendenGrenze"), 1);
+  const spendenCent = auf(a.spenden);
+  const spendenHoechstens = abgerundet(gesamtbetragCent, w.wert("spendenGrenze"), 1);
   if (spendenCent > spendenHoechstens) throw new SteuernFehler(`Die Spenden liegen über ${w.wert("spendenGrenze")} % der Einkünfte (${alsText(spendenHoechstens)}). Der Rest geht in spätere Jahre über (§ 10b Abs. 1 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
-  const kirchensteuerCent = auf(angaben.kirchensteuer.gezahlt) - ab(angaben.kirchensteuer.erstattet);
-  const pauschbetrag = spendenCent + kirchensteuerCent <= w.wert("sonderausgabenPauschbetrag");
-  const uebrige = pauschbetrag ? w.wert("sonderausgabenPauschbetrag") : spendenCent + kirchensteuerCent;
+  const kirchensteuerCent = auf(a.kirchensteuer.gezahlt) - ab(a.kirchensteuer.erstattet);
+  const betreuungCent = summe(a.kinder.map((k) => betreuung(k, w)));
+  const schulgeldCent = summe(a.kinder.map((k) => schulgeld(k, w)));
+  const gezahlt = spendenCent + kirchensteuerCent + betreuungCent + schulgeldCent;
+  const pausch = w.wert("sonderausgabenPauschbetrag") * a.personen.length;
+  const uebrige = Math.max(gezahlt, pausch);
 
-  const zuVersteuernCent = ab(Math.max(einkuenfteCent - altersvorsorge.abziehbarCent - sonstigeVorsorge.abziehbarCent - uebrige, 0));
-  const tariflich = tariflicheEinkommensteuer(zuVersteuernCent, jahr);
-  const steuer = gewerbesteuer(angaben, einkuenfteCent, w);
-  const ermaessigung = steuer === null ? 0 : Math.min(steuer.messbetragCent * w.wert("gewerbesteuerFaktor"), auf(steuer.zuZahlenCent), tariflich);
-  const einkommensteuerCent = tariflich - ermaessigung;
-  const soli = solidaritaetszuschlag(einkommensteuerCent, jahr);
-  const { einkommensteuer: vorausEst, solidaritaetszuschlag: vorausSoli } = angaben.vorauszahlungen;
+  const b = belastungen(a, gesamtbetragCent, w);
+  const einkommenCent = gesamtbetragCent - v.altersvorsorge.abziehbarCent - v.sonstigeVorsorge.abziehbarCent - uebrige - b.abziehbarCent - b.pauschbetraegeCent;
+  const neben = personen.some((p) => p.lohnCent !== null) ? summe(personen.flatMap((p) => [p.betrieb?.einkuenfteCent ?? 0, p.vermietungCent ?? 0, p.kryptoCent ?? 0])) : 0;
+  const haerteausgleichCent = haerteausgleich(neben, w);
+  const vorKindern = einkommenCent - haerteausgleichCent;
 
-  const s = sonstigeVorsorge;
-  const rechenweg = [
-    `Gewinn laut EÜR ${alsText(euer.gewinnCent)}, auf volle Euro abgerundet: ${alsText(einkuenfteCent)}.`,
-    `Altersvorsorge: gezahlt ${alsText(altersvorsorge.beitraegeCent)}, Höchstbetrag ${alsText(altersvorsorge.hoechstensCent)}, abziehbar ${alsText(altersvorsorge.abziehbarCent)} (§ 10 Abs. 3 EStG).`,
-    ...(gekuerztCent > 0 ? [`Krankenversicherung mit Krankengeld: ${w.wert("krankengeldKuerzung")} % sind kein Basisschutz, das sind ${alsText(gekuerztCent)} (§ 10 Abs. 1 Nr. 3 EStG).`] : []),
-    s.basisCent >= s.hoechstensCent
-      ? `Kranken- und Pflegeversicherung: Der Basisschutz ${alsText(s.basisCent)} ist voll abziehbar. Er erreicht den Höchstbetrag ${alsText(s.hoechstensCent)}, weitere Versicherungen (${alsText(s.weitereCent)}) bringen nichts mehr (§ 10 Abs. 4 EStG).`
-      : `Kranken- und Pflegeversicherung ${alsText(s.basisCent)} und weitere Versicherungen ${alsText(s.weitereCent)}, zusammen höchstens ${alsText(s.hoechstensCent)}: abziehbar ${alsText(s.abziehbarCent)} (§ 10 Abs. 4 EStG).`,
-    pauschbetrag
-      ? `Spenden und Kirchensteuer ${alsText(spendenCent + kirchensteuerCent)} liegen nicht über dem Pauschbetrag. Es zählen ${alsText(uebrige)} (§ 10c EStG).`
-      : `Spenden ${alsText(spendenCent)} und gezahlte abzüglich erstatteter Kirchensteuer ${alsText(kirchensteuerCent)}: ${alsText(uebrige)}.`,
-    `Zu versteuern, auf volle Euro abgerundet: ${alsText(zuVersteuernCent)}. Steuer nach dem Grundtarif (§ 32a EStG): ${alsText(tariflich)}.`,
-    ...(steuer === null ? [] : [
-      ...(steuer.geschaetzt ? [`Gewerbesteuer geschätzt: Gewinn auf volle 100 € abgerundet, minus Freibetrag ${alsText(w.wert("gewerbesteuerFreibetrag"))}, ergibt Messbetrag ${alsText(steuer.messbetragCent)} und Gewerbesteuer ${alsText(steuer.zuZahlenCent)}.`] : []),
-      `Angerechnete Gewerbesteuer: der kleinste Betrag aus ${w.wert("gewerbesteuerFaktor")} × Messbetrag (${alsText(steuer.messbetragCent * w.wert("gewerbesteuerFaktor"))}), zu zahlender Gewerbesteuer (${alsText(auf(steuer.zuZahlenCent))}) und Einkommensteuer (${alsText(tariflich)}): ${alsText(ermaessigung)} (§ 35 EStG).`,
-    ]),
-    `Soli: Freigrenze ${alsText(w.wert("soliFreigrenze"))}, ${soli === 0 ? "nicht überschritten" : `Soli ${alsText(soli)}`} (§§ 3 und 4 SolzG).`,
-  ];
-  const hinweise = [
-    ...euer.hinweise,
-    ...(steuer?.geschaetzt ? ["Die Gewerbesteuer ist nur geschätzt. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
-    ...(angaben.kirchensteuerpflichtig ? ["Du bist in der Kirche. Das Finanzamt setzt zusätzlich Kirchensteuer fest. Dieses Programm berechnet sie nicht, sie fehlt in der Nachzahlung."] : []),
+  const ersatz = summe(personen.map((p) => p.lohnersatzCent));
+  const tarif = (cent: Cent): { steuerCent: Cent; satz: string | null } => steuerMitProgression(ab(Math.max(cent, 0)), ersatz, jahr, splitting);
+
+  // Für jedes Kind einzeln, das älteste zuerst (§ 31 EStG).
+  let rest = vorKindern;
+  const kinder = [...a.kinder].sort((x, y) => x.geboren.localeCompare(y.geboren)).map((k): EstKindwerte => {
+    const [freibetragCent, kindergeldCent] = [kinderfreibetrag(k, w), kindergeld(k, w)];
+    const ersparnisCent = tarif(rest).steuerCent - tarif(rest - freibetragCent).steuerCent;
+    const freibetragBesser = ersparnisCent > kindergeldCent;
+    if (freibetragBesser) rest -= freibetragCent;
+    return { name: k.name, freibetragCent, kindergeldCent, ersparnisCent, freibetragBesser };
+  });
+
+  const alle = positive(personen.flatMap(einzelne)) + (kapital?.einkuenfteCent ?? 0);
+  const gewerblich = positive(personen.map((p) => (p.betrieb && !p.betrieb.freiberuf ? p.betrieb.einkuenfteCent : 0)));
+  const anrechenbar = summe(steuern.map((s) => Math.min(Math.floor(s.messbetragCent * w.wert("gewerbesteuerFaktor")), auf(s.zuZahlenCent))));
+  const haushalt = haushaltsnah(a.haushalt, w);
+  const ermaessigt = (tariflich: Cent): { ausland: Cent; gewerbe: Cent; haushalt: Cent; rest: Cent } => {
+    const ausland = kapital ? Math.min(ab(kapital.auslandCent), Math.max(0, tariflich - kapital.tarifOhneCent)) : 0;
+    const gemindert = tariflich - ausland;
+    // Höchstbetrag: der Teil der Steuer, der auf die gewerblichen Einkünfte fällt (§ 35 Abs. 1 Satz 2 EStG).
+    const gewerbe = gewerblich === 0 ? 0 : Math.min(auf(anrechenbar), auf(anteil(gemindert, gewerblich, alle)), gemindert);
+    const fuerHaushalt = Math.min(haushalt, gemindert - gewerbe);
+    return { ausland, gewerbe, haushalt: fuerHaushalt, rest: gemindert - gewerbe - fuerHaushalt };
+  };
+
+  const zuVersteuernCent = ab(Math.max(rest, 0));
+  const { steuerCent: tariflich, satz } = tarif(rest);
+  const e = ermaessigt(tariflich);
+  const kindergeldCent = summe(kinder.map((k) => (k.freibetragBesser ? k.kindergeldCent : 0)));
+  // Für den Soli zählen die Freibeträge immer, auch wenn das Kindergeld besser war (§ 3 Abs. 2 SolzG).
+  const soliBasis = ermaessigt(tarif(vorKindern - summe(kinder.map((k) => k.freibetragCent))).steuerCent).rest;
+  return {
+    summeEinkuenfteCent, alleinerziehendCent, gesamtbetragCent,
+    uebrigeSonderausgaben: { spendenCent, kirchensteuerCent, betreuungCent, schulgeldCent, pauschbetrag: gezahlt <= pausch, abziehbarCent: uebrige },
+    belastungen: b, einkommenCent, haerteausgleichCent, kinder, zuVersteuernCent,
+    progression: satz === null ? null : { lohnersatzCent: ersatz, satz },
+    tariflicheSteuerCent: tariflich, auslaendischeSteuerCent: e.ausland, ermaessigungGewerbesteuerCent: e.gewerbe, ermaessigungHaushaltCent: e.haushalt,
+    kindergeldCent, einkommensteuerCent: e.rest + ab(kindergeldCent),
+    solidaritaetszuschlagCent: solidaritaetszuschlag(soliBasis, jahr, splitting),
+  };
+}
+
+/** Rechnet Einkommensteuer und Soli. Die Einkünfte kommen aus den Anlagen, jede wird hier mit ihren eigenen Regeln gerechnet. */
+export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte: readonly string[], heute: Tag): Einkommensteuer {
+  const { jahr } = a;
+  const w = ladeWissen("einkommensteuer", jahr);
+  const anlagen = ordneAnlagenZu(a, anlagenTexte, heute);
+  const personen = anlagen.map((p) => personenwerte(p, jahr));
+  const steuerJe = anlagen.map((p, i) => gewerbesteuer(p, personen[i]?.betrieb?.einkuenfteCent ?? 0, jahr, w));
+  const steuern = steuerJe.filter((s) => s !== null);
+  const v = vorsorge(a, w);
+  const eingang: Eingang = { a, personen, steuern, v, w };
+
+  // Kapitalerträge: erst mit dem festen Satz, dann im normalen Tarif. Der kleinere Betrag zählt (§ 32d Abs. 6 EStG).
+  const kap = anlagen.find((p) => p.kapital !== null);
+  const k = kap?.kapital ?? null;
+  const ohne = rechne(eingang, null);
+  const festSteuer = k ? ab(k.steuerCent) : 0;
+  const festSoli = k ? abgerundet(festSteuer, w.wert("soliSatz"), 1) : 0;
+  const mit = k && k.rechnung.einkuenfteCent > 0
+    ? rechne(eingang, { einkuenfteCent: ab(k.rechnung.einkuenfteCent), auslandCent: k.auslaendischeSteuerCent, tarifOhneCent: ohne.tariflicheSteuerCent })
+    : null;
+  const festGesamt = ohne.einkommensteuerCent + ohne.solidaritaetszuschlagCent + festSteuer + festSoli;
+  const ersparnis = mit ? festGesamt - mit.einkommensteuerCent - mit.solidaritaetszuschlagCent : 0;
+  const imTarif = mit !== null && ersparnis > 0;
+  const lauf = imTarif ? mit : ohne;
+  const einkommensteuerCent = lauf.einkommensteuerCent + (imTarif ? 0 : festSteuer);
+  const soli = lauf.solidaritaetszuschlagCent + (imTarif ? 0 : festSoli);
+
+  const angerechnet = {
+    lohnsteuerCent: auf(summe(anlagen.map((p) => p.lohn?.lohnsteuerCent ?? 0))),
+    kapitalertragsteuerCent: auf(k?.einbehalteneSteuerCent ?? 0),
+    vorauszahlungenCent: a.vorauszahlungen.einkommensteuer,
+    soliLohnCent: summe(anlagen.map((p) => p.lohn?.solidaritaetszuschlagCent ?? 0)),
+    soliKapitalCent: k?.einbehaltenerSolidaritaetszuschlagCent ?? 0,
+    soliVorauszahlungenCent: a.vorauszahlungen.solidaritaetszuschlag,
+  };
+  const estRest = einkommensteuerCent - angerechnet.lohnsteuerCent - angerechnet.kapitalertragsteuerCent - angerechnet.vorauszahlungenCent;
+  const soliRest = soli - angerechnet.soliLohnCent - angerechnet.soliKapitalCent - angerechnet.soliVorauszahlungenCent;
+
+  const nurLohn = personen.every((p) => p.betrieb === null && p.vermietungCent === null && p.kryptoCent === null) && personen.some((p) => p.lohnCent !== null);
+  const betriebe = personen.map((p, i) => (p.betrieb ? { freiberuf: p.betrieb.freiberuf, gewinnCent: p.betrieb.einkuenfteCent, steuer: steuerJe[i] ?? null } : null));
+  const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0) };
+  const { solidaritaetszuschlagCent: _, ...werte } = lauf;
+  const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
+    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, personen,
+    ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
+    gewerbesteuer: steuern, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
+    abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest },
+    abgabefrist: fristSteuererklaerungen(jahr),
+    freiwilligBis: nurLohn ? `${jahr + w.wert("antragsfrist")}-12-31` as Tag : null,
+    eintragungen: eintragungen(a, betriebe, imTarif && kap ? kap.person : null, w),
+    nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
+  };
+  return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, w), hinweise: hinweise(ergebnis, a, anlagen) };
+}
+
+function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVorsorge, anlagen: readonly Personenanlagen[], w: Wissen): string[] {
+  const { sonstigeVorsorge: s, altersvorsorge: alter, uebrigeSonderausgaben: u, belastungen: b } = e;
+  const zusammen = e.veranlagung === "zusammen";
+  const wer = (name: string): string => (zusammen ? `${name}: ` : "");
+  const weg: string[] = [];
+  for (const p of e.personen) {
+    if (p.betrieb) weg.push(`${wer(p.name)}Gewinn laut EÜR ${alsText(p.betrieb.gewinnCent)}, in vollen Euro ${alsText(p.betrieb.einkuenfteCent)}.`);
+    if (p.lohnCent !== null) weg.push(`${wer(p.name)}Lohn nach Abzug der Werbungskosten oder des Pauschbetrags ${alsText(p.lohnCent)} (Anlage N).`);
+    if (p.vermietungCent !== null) weg.push(`${wer(p.name)}Vermietung ${alsText(p.vermietungCent)} (Anlage V).`);
+    if (p.kryptoCent !== null) weg.push(`${wer(p.name)}Krypto nach den Freigrenzen ${alsText(p.kryptoCent)} (§§ 22 und 23 EStG).`);
+  }
+  if (e.alleinerziehendCent > 0) weg.push(`Entlastungsbetrag für Alleinerziehende: ${alsText(e.alleinerziehendCent)} (§ 24b EStG).`);
+  if (alter.beitraegeCent > 0) weg.push(`Altersvorsorge: gezahlt ${alsText(alter.beitraegeCent)}, Höchstbetrag ${alsText(alter.hoechstensCent)}${alter.arbeitgeberCent > 0 ? `, abzüglich des steuerfreien Anteils der Arbeitgeber ${alsText(alter.arbeitgeberCent)}` : ""}: abziehbar ${alsText(alter.abziehbarCent)} (§ 10 Abs. 3 EStG).`);
+  if (v.gekuerztCent > 0) weg.push(`Krankenversicherung mit Krankengeld: ${w.wert("krankengeldKuerzung")} % sind kein Basisschutz, das sind ${alsText(v.gekuerztCent)} (§ 10 Abs. 1 Nr. 3 EStG).`);
+  weg.push(s.basisCent >= s.hoechstensCent
+    ? `Kranken- und Pflegeversicherung: Der Basisschutz ${alsText(s.basisCent)} ist voll abziehbar. Er erreicht den Höchstbetrag ${alsText(s.hoechstensCent)}, weitere Versicherungen (${alsText(s.weitereCent)}) bringen nichts mehr (§ 10 Abs. 4 EStG).`
+    : `Kranken- und Pflegeversicherung ${alsText(s.basisCent)} und weitere Versicherungen ${alsText(s.weitereCent)}, zusammen höchstens ${alsText(s.hoechstensCent)}: abziehbar ${alsText(s.abziehbarCent)} (§ 10 Abs. 4 EStG).`);
+  const posten = ([["Spenden", u.spendenCent], ["Kirchensteuer", u.kirchensteuerCent], ["Kinderbetreuung", u.betreuungCent], ["Schulgeld", u.schulgeldCent]] as const).filter(([, c]) => c > 0);
+  weg.push(u.pauschbetrag
+    ? `Spenden, Kirchensteuer, Kinderbetreuung und Schulgeld liegen nicht über dem Pauschbetrag. Es zählen ${alsText(u.abziehbarCent)} (§ 10c EStG).`
+    : `Weitere Sonderausgaben: ${posten.map(([t, c]) => `${t} ${alsText(c)}`).join(", ")}. Zusammen ${alsText(u.abziehbarCent)}.`);
+  if (b.aufwendungenCent > 0) weg.push(`Außergewöhnliche Belastungen ${alsText(b.aufwendungenCent)}, davon selbst zu tragen ${alsText(b.zumutbarCent)}: abziehbar ${alsText(b.abziehbarCent)} (§ 33 EStG).`);
+  if (b.pauschbetraegeCent > 0) weg.push(`Pauschbeträge für Behinderung, Hinterbliebene, Pflege und auswärtige Ausbildung: ${alsText(b.pauschbetraegeCent)} (§§ 33a und 33b EStG).`);
+  if (e.haerteausgleichCent > 0) weg.push(`Kleine Nebeneinkünfte neben dem Lohn: ${alsText(e.haerteausgleichCent)} bleiben frei (§ 46 Abs. 3 EStG, § 70 EStDV).`);
+  for (const k of e.kinder) weg.push(`${k.name}: Der Freibetrag ${alsText(k.freibetragCent)} spart ${alsText(k.ersparnisCent)}, das Kindergeld beträgt ${alsText(k.kindergeldCent)}. ${k.freibetragBesser ? "Der Freibetrag ist besser. Das Kindergeld wird dafür zur Steuer gerechnet" : "Das Kindergeld ist besser oder gleich gut, der Freibetrag zählt nur für den Soli"} (§ 31 EStG).`);
+  weg.push(e.progression
+    ? `Zu versteuern: ${alsText(e.zuVersteuernCent)}. Lohnersatz ${alsText(e.progression.lohnersatzCent)} ist steuerfrei, erhöht aber den Steuersatz auf ${e.progression.satz} %. Steuer: ${alsText(e.tariflicheSteuerCent)} (§§ 32a und 32b EStG).`
+    : `Zu versteuern, auf volle Euro abgerundet: ${alsText(e.zuVersteuernCent)}. Steuer nach dem ${zusammen ? "Splittingtarif" : "Grundtarif"} (§ 32a EStG): ${alsText(e.tariflicheSteuerCent)}.`);
+  for (const g of e.gewerbesteuer) {
+    if (g.geschaetzt) weg.push(`${wer(g.name)}Gewerbesteuer geschätzt: Gewinn auf volle 100 € abgerundet, minus Freibetrag ${alsText(w.wert("gewerbesteuerFreibetrag"))}, ergibt Messbetrag ${alsText(g.messbetragCent)} und Gewerbesteuer ${alsText(g.zuZahlenCent)}.`);
+  }
+  if (e.gewerbesteuer.length > 0) weg.push(`Angerechnete Gewerbesteuer: ${w.wert("gewerbesteuerFaktor")} × Messbetrag, höchstens die zu zahlende Gewerbesteuer und der Teil der Einkommensteuer, der auf das Gewerbe fällt: ${alsText(e.ermaessigungGewerbesteuerCent)} (§ 35 EStG).`);
+  if (e.ermaessigungHaushaltCent > 0) weg.push(`Hilfe im Haushalt und Handwerker: ${w.wert("haushaltAnteil")} % der Arbeitskosten bis zu den Höchstbeträgen, das sind ${alsText(e.ermaessigungHaushaltCent)} weniger Steuer (§ 35a EStG).`);
+  const kap = anlagen.find((p) => p.kapital)?.kapital;
+  if (e.kapital && kap) weg.push(e.kapital.besteuerung === "tarif"
+    ? `Kapitalerträge ${alsText(e.kapital.einkuenfteCent)}: Der normale Tarif ist um ${alsText(e.kapital.ersparnisCent)} günstiger als der feste Satz. Sie stehen deshalb in den Einkünften (§ 32d Abs. 6 EStG).`
+    : `Kapitalerträge ${alsText(e.kapital.einkuenfteCent)}: Der feste Satz ist mindestens so günstig wie der normale Tarif. Steuer ${alsText(e.kapital.steuerCent)} (§ 32d EStG).`);
+  weg.push(`Soli: Freigrenze ${alsText(w.wert(zusammen ? "soliFreigrenzeSplitting" : "soliFreigrenze"))} für die Steuer nach dem Tarif${e.kapital?.besteuerung === "abgeltung" ? ", auf die feste Steuer für Kapitalerträge ohne Freigrenze" : ""}: ${alsText(e.solidaritaetszuschlagCent)} (§§ 3 und 4 SolzG).`);
+  return weg;
+}
+
+function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkommensteuerangaben, anlagen: readonly Personenanlagen[]): string[] {
+  const offen = anlagen.flatMap((p) => p.krypto?.offen.map((o) => `Krypto, offen: ${o}`) ?? []);
+  const lohnkirche = summe(anlagen.map((p) => p.lohn?.kirchensteuerCent ?? 0));
+  const halb = a.kinder.some((k) => k.freibetraege === "halb");
+  return [
+    ...anlagen.flatMap((p) => [...(p.betrieb?.hinweise ?? []), ...(p.betrieb?.euer.hinweise ?? [])]),
+    ...offen,
+    ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“ und „krypto“."] : []),
+    ...(e.gewerbesteuer.some((g) => g.geschaetzt) ? ["Die Gewerbesteuer ist nur geschätzt. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
+    ...(a.personen.some((p) => p.kirchensteuerpflichtig) ? ["Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis."] : []),
+    ...(lohnkirche > auf(a.kirchensteuer.gezahlt) ? [`Vom Lohn wurden ${alsText(lohnkirche)} Kirchensteuer einbehalten. Unter „kirchensteuer“ steht weniger. Einbehaltene Kirchensteuer gehört dort dazu.`] : []),
+    ...(e.freiwilligBis ? ["Nur mit Lohn ist die Erklärung oft freiwillig. Pflicht ist sie z. B. bei Lohnersatz über 410 €, den Steuerklassen III und V oder IV mit Faktor, oder Lohn von zwei Arbeitgebern gleichzeitig (§ 46 EStG)."] : []),
+    ...(e.kapital?.besteuerung === "tarif" ? ["Der normale Tarif für Kapitalerträge gilt nur auf Antrag. Setz dafür die Auswahl in der Anlage KAP und gib dort alle Kapitalerträge an, auch die mit Steuerabzug."] : []),
+    ...(halb ? ["Bei „halb“ zählen die Höchst- und Pauschbeträge für das Kind je Elternteil zur Hälfte. Habt ihr etwas anderes vereinbart, gehört das in die Anlage K oder zur Steuerberatung."] : []),
+    ...(a.haushalt.dienste > 0 && a.kinder.some((k) => k.betreuungskosten > 0) ? ["Kinderbetreuung zählt nur als Sonderausgabe, nicht noch einmal als Hilfe im Haushalt (§ 35a Abs. 5 EStG)."] : []),
+    "Nichts doppelt angeben: Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch einmal in die Einkommensteuerdatei.",
     "Kleine Rundungen sind möglich: Das Finanzamt kann bei einzelnen Beträgen um einen Euro anders runden.",
   ];
-  const abschluss = { einkommensteuerCent: einkommensteuerCent - vorausEst, solidaritaetszuschlagCent: soli - vorausSoli };
-  return {
-    art: "einkommensteuer", jahr, firma: buchhaltung.firma.name,
-    gewinnCent: euer.gewinnCent, einkuenfteCent, altersvorsorge, sonstigeVorsorge,
-    uebrigeSonderausgaben: { spendenCent, kirchensteuerCent, pauschbetrag, abziehbarCent: uebrige },
-    zuVersteuernCent, tariflicheSteuerCent: tariflich, gewerbesteuer: steuer, ermaessigungGewerbesteuerCent: ermaessigung,
-    einkommensteuerCent, solidaritaetszuschlagCent: soli,
-    vorauszahlungen: { einkommensteuerCent: vorausEst, solidaritaetszuschlagCent: vorausSoli },
-    abschluss: { ...abschluss, summeCent: abschluss.einkommensteuerCent + abschluss.solidaritaetszuschlagCent },
-    abgabefrist: fristSteuererklaerungen(jahr),
-    eintragungen: eintragungen(angaben, einkuenfteCent, steuer, w),
-    rechenweg, hinweise, nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
-  };
 }

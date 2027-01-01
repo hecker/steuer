@@ -1,31 +1,30 @@
+import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 
 export const EST_FORMAT = "steuern-einkommensteuer/1";
 
-/** Fälle mit eigenen Regeln. Jede Frage braucht ein Ja oder Nein, „ja“ bricht ab. */
+/** Fälle mit eigenen Regeln. Jede Frage braucht ein Ja oder Nein, „ja“ bricht ab. Bei einer gemeinsamen Erklärung gelten sie für beide. */
 export const EST_AUSSCHLUESSE = {
-  partner: "Du warst in diesem Jahr verheiratet oder verpartnert, auch getrennt lebend, oder dein Partner ist in diesem oder im letzten Jahr gestorben.",
-  kinder: "Du hast Kinder, für die es Kindergeld oder einen Freibetrag gibt, oder du bist alleinerziehend.",
-  ausland: "Du hast nicht das ganze Jahr in Deutschland gewohnt, oder du hattest Einkünfte aus dem Ausland oder dort Steuer gezahlt.",
-  lohn: "Du hattest Lohn, Gehalt oder eine Pension. Ein Minijob, den der Arbeitgeber pauschal versteuert, zählt nicht.",
-  rente: "Du hast eine Rente oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.",
-  vermietung: "Du hattest Einnahmen oder Kosten aus Vermietung und Verpachtung.",
-  kapital: "Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, oder du willst Kapitalerträge in der Erklärung angeben, z. B. um Steuer zurückzubekommen.",
-  verkaeufe: "Du hast privat mit Gewinn oder Verlust Kryptowerte, Grundstücke, GmbH-Anteile oder andere Dinge verkauft, oder du hattest weitere sonstige Einkünfte, z. B. aus Staking oder gelegentlicher Vermittlung.",
-  weitererBetrieb: "Du hast einen zweiten Betrieb oder eine zweite selbständige Tätigkeit mit eigener Gewinnermittlung, bist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibst Land- und Forstwirtschaft.",
+  partnerGestorben: "Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.",
+  ehepaarGetrenntVeranlagt: "Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.",
+  ausland: "Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.",
+  rente: "Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.",
+  kapitalOhneDatei: "Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.",
+  weitereEinkuenfte: "Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.",
+  weitererBetrieb: "Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibt Land- und Forstwirtschaft.",
   betriebsende: "Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.",
-  ersatzleistungen: "Du hast Geld bekommen, das den Steuersatz erhöht, z. B. Arbeitslosengeld, Elterngeld, Krankengeld oder Mutterschaftsgeld.",
-  verluste: "Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll.",
-  alter: "Du bist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).",
-  belastungen: "Du willst Krankheitskosten, eine Behinderung, Pflege, Unterhalt oder andere außergewöhnliche Belastungen absetzen.",
-  haushalt: "Du willst Handwerker, Haushaltshilfen, haushaltsnahe Dienste oder eine energetische Sanierung absetzen.",
+  verluste: "Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.",
+  alter: "Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).",
+  ohneRentenversicherung: "Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht.",
   parteispenden: "Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.",
   riester: "Du zahlst in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und willst das absetzen.",
   kuenstlersozialkasse: "Du bist über die Künstlersozialkasse versichert.",
-  zuschuesse: "Jemand zahlt dir einen Zuschuss zur Kranken-, Pflege- oder Rentenversicherung, oder dir wurden Beiträge zur Altersvorsorge erstattet.",
   vorausgezahlt: "Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.",
-  weitereSonderausgaben: "Du willst Kosten für eine eigene Berufsausbildung, Schulgeld, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.",
-  steuerabzug: "Von deinen Einnahmen hat jemand Einkommensteuer einbehalten, die angerechnet werden soll, z. B. Bauabzugsteuer.",
+  weitereSonderausgaben: "Du willst Kosten für eine eigene erste Ausbildung, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.",
+  unterhalt: "Du willst Unterhalt an Angehörige absetzen, z. B. an Eltern oder an ein Kind, für das es kein Kindergeld mehr gibt.",
+  besondereKinder: "Es geht um Enkel, oder ein Freibetrag für ein Kind wurde zwischen Eltern, Stief- oder Großeltern übertragen oder anders als je zur Hälfte aufgeteilt.",
+  energetisch: "Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).",
+  steuerabzug: "Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.",
   sonderregeln: "Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).",
 } as const;
 export type EstAusschluss = keyof typeof EST_AUSSCHLUESSE;
@@ -36,28 +35,96 @@ export type Gewerbesteuerangabe =
   /** Bescheide fehlen noch, aus Gewinn und Hebesatz geschätzt */
   | { art: "hebesatz"; hebesatz: number };
 
+export const KRANKENVERSICHERUNGEN = ["arbeitnehmer", "gesetzlich", "privat"] as const;
 export interface Krankenversicherung {
-  art: "gesetzlich" | "privat";
+  /** arbeitnehmer: gesetzlich, der Arbeitgeber führt den Beitrag ab. gesetzlich: selbst gezahlt. */
+  art: (typeof KRANKENVERSICHERUNGEN)[number];
   /** privat: nur der Teil für den Basisschutz */
   beitraege: Cent;
   erstattet: Cent;
+  /** Steuerfreier Zuschuss des Arbeitgebers, mindert den Basisschutz */
+  zuschuss: Cent;
   /** Nur gesetzlich: Der Beitrag schließt einen Anspruch auf Krankengeld ein. */
   krankengeld: boolean;
   wahlleistungen: Cent;
 }
 
-export interface Einkommensteuerangaben {
-  jahr: number;
+export const GEHBEHINDERUNGEN = ["nein", "G", "aG"] as const;
+export interface Behinderung {
+  /** 0, wenn nur „hilflosOderBlind“ festgestellt ist */
+  grad: number;
+  merkzeichen: (typeof GEHBEHINDERUNGEN)[number];
+  hilflosOderBlind: boolean;
+}
+
+export interface EstPerson {
+  name: string;
   kirchensteuerpflichtig: boolean;
-  altersvorsorge: { gesetzlicheRente: Cent; versorgungswerk: Cent; basisrente: Cent };
+  /** Welche Dateien mit --anlage dazugehören */
+  anlagen: {
+    /** Name der Firma in der Buchungsdatei */
+    betrieb: string | null;
+    lohn: boolean;
+    kapital: boolean;
+    krypto: boolean;
+    /** „objekt“ aus jeder Vermietungsdatei */
+    vermietung: string[];
+  };
+  /** Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, soweit es nicht auf der Lohnsteuerbescheinigung steht */
+  lohnersatz: Cent;
+  altersvorsorge: { arbeitnehmeranteil: Cent; arbeitgeberanteil: Cent; gesetzlicheRente: Cent; versorgungswerk: Cent; basisrente: Cent };
   krankenversicherung: Krankenversicherung;
-  pflegeversicherung: { beitraege: Cent; erstattet: Cent };
-  /** Andere übernehmen Krankheitskosten, ohne dass dafür Beiträge gezahlt werden (§ 10 Abs. 4 Satz 2 EStG) */
+  pflegeversicherung: { beitraege: Cent; erstattet: Cent; zuschuss: Cent };
+  /** Andere übernehmen Krankheitskosten oder zahlen steuerfrei mit (§ 10 Abs. 4 Satz 2 EStG) */
   krankheitskostenAnspruch: boolean;
   weitereVorsorge: { arbeitslosigkeit: Cent; erwerbsunfaehigkeit: Cent; unfallHaftpflichtRisikoleben: Cent };
+  behinderung: Behinderung | null;
+  hinterbliebenenPauschbetrag: boolean;
+  /** null bei Freiberuflern und ohne Betrieb */
+  gewerbesteuer: Gewerbesteuerangabe | null;
+}
+
+export const GRUENDE_AB_18 = ["ausbildung", "arbeitslos", "behinderung"] as const;
+export interface EstKind {
+  name: string;
+  geboren: Tag;
+  /** Monate mit Anspruch auf Kindergeld */
+  monate: number;
+  grundAb18: (typeof GRUENDE_AB_18)[number] | null;
+  /** voll: gemeinsames Kind bei gemeinsamer Erklärung, oder der andere Elternteil ist tot oder lebt im Ausland. Sonst halb. */
+  freibetraege: "voll" | "halb";
+  /** Monate, in denen das Kind bei dir wohnte und sonst kein Erwachsener */
+  monateAlleinerziehend: number;
+  betreuungskosten: Cent;
+  schulgeld: Cent;
+  /** Monate, in denen das volljährige Kind in Ausbildung war und auswärts wohnte */
+  monateAuswaerts: number;
+  krankenversicherung: { kranken: Cent; pflege: Cent };
+  behinderung: Behinderung | null;
+}
+
+export const BELASTUNGEN = ["krankheit", "pflege", "behinderung", "sonstige"] as const;
+export interface Belastung { art: (typeof BELASTUNGEN)[number]; aufwendungen: Cent; erstattet: Cent }
+
+export interface Pflege {
+  /** 5 zählt wie 4 */
+  pflegegrad: number;
+  /** Merkzeichen H */
+  hilflos: boolean;
+  /** Alle, die unbezahlt pflegen, mit dir */
+  pflegende: number;
+}
+
+export interface Einkommensteuerangaben {
+  jahr: number;
+  veranlagung: "einzeln" | "zusammen";
+  personen: EstPerson[];
+  kinder: EstKind[];
   spenden: Cent;
   kirchensteuer: { gezahlt: Cent; erstattet: Cent };
-  /** null bei Freiberuflern */
-  gewerbesteuer: Gewerbesteuerangabe | null;
+  belastungen: Belastung[];
+  pflege: Pflege[];
+  /** Nur Arbeitskosten, mit Rechnung und überwiesen */
+  haushalt: { minijob: Cent; dienste: Cent; handwerker: Cent };
   vorauszahlungen: { einkommensteuer: Cent; solidaritaetszuschlag: Cent };
 }

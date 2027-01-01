@@ -1,49 +1,93 @@
 # Die Einkommensteuerdatei
 
-Für die Einkommensteuer 2025 oder 2026 von Alleinstehenden, die nur von einem eigenen Betrieb leben, als Freiberufler oder mit Gewerbe.
+Für die Einkommensteuer 2025 oder 2026: allein oder als Paar mit gemeinsamer Erklärung, mit oder ohne Kinder.
 
-Gebraucht werden zwei Dateien:
+Die Datei enthält alles Private: Personen, Kinder, Vorsorge, Spenden, Krankheitskosten, Vorauszahlungen. Die Einkünfte kommen aus eigenen Dateien. Nimm nur, was es bei euch gibt:
 
-1. die normale [Buchungsdatei](buchungsdatei.md) für das ganze Jahr. Daraus kommt der Gewinn, du tippst ihn nicht neu
-2. die Einkommensteuerdatei mit allem Privaten: Vorsorge, Spenden, Kirchensteuer, Vorauszahlungen
-
-Fertiges Beispiel: [`maklerin-2025.json`](../beispiel/maklerin-2025.json) und [`maklerin-einkommensteuer-2025.json`](../beispiel/maklerin-einkommensteuer-2025.json). Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
+| Einkünfte | Datei | Zuordnung über |
+| --- | --- | --- |
+| eigener Betrieb | [Buchungsdatei](buchungsdatei.md) | `name` der Firma |
+| Lohn | [Datei für die Anlage N](anlage-n-datei.md), je Person eine | `name` der Person |
+| Vermietung | [Vermietungsdatei](vermietungsdatei.md), je Wohnung eine | `objekt` |
+| Kapitalerträge | [Datei für die Anlage KAP](anlage-kap-datei.md) | `name` der Person |
+| Krypto | [Kryptodatei](kryptodatei.md) | `name` der Person |
 
 ```sh
-pnpm steuern est <buchungsdatei> --angaben <einkommensteuerdatei>         # zum Lesen
-pnpm steuern est <buchungsdatei> --angaben <einkommensteuerdatei> --json  # zur Weiterverarbeitung
+pnpm steuern est <einkommensteuerdatei> --anlage <datei> --anlage <datei>   # --anlage so oft wie nötig
+pnpm steuern est <einkommensteuerdatei> --anlage <datei> --json             # zur Weiterverarbeitung
 ```
+
+Jede Datei muss zu einer Person gehören und jede angekündigte Datei muss dabei sein. Sonst bricht das Programm ab. Kein Betrag wird doppelt eingetippt.
+
+Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md):
+
+- [`familie-einkommensteuer-2025.json`](../beispiel/familie-einkommensteuer-2025.json): Paar mit zwei Kindern, Lohn, Betrieb und Vermietung
+- [`maklerin-einkommensteuer-2025.json`](../beispiel/maklerin-einkommensteuer-2025.json): alleinstehend mit Gewerbe
 
 ## Felder
 
-Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht. Gibt es nichts, `"0,00"` eintragen. Es zählt, was in diesem Jahr gezahlt wurde.
+Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht. Gibt es nichts, `"0,00"`, `[]` oder `null` eintragen, so wie im Beispiel. Es zählt, was in diesem Jahr gezahlt wurde.
 
 | Feld | Bedeutung |
 | --- | --- |
-| `format`, `jahr` | `"steuern-einkommensteuer/1"`, dasselbe Jahr wie die Buchungsdatei |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/einkommensteuer/format.ts) |
-| `kirchensteuerpflichtig` | `true`, wenn du in der Kirche bist. Die Kirchensteuer selbst rechnet das Programm nicht |
-| `altersvorsorge` | `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup). Nur eigene Beiträge |
-| `krankenversicherung` | siehe unten |
-| `pflegeversicherung` | `beitraege` und `erstattet`, nur die Pflichtversicherung |
-| `krankheitskostenAnspruch` | `true`, wenn andere einen Teil deiner Krankheitskosten oder Beiträge steuerfrei tragen, z. B. Beihilfe. Dann ist der Höchstbetrag niedriger |
-| `weitereVorsorge` | `arbeitslosigkeit`, `erwerbsunfaehigkeit` (nur eigenständige Verträge), `unfallHaftpflichtRisikoleben`. Keine Sachversicherungen wie Hausrat |
-| `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung |
-| `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch für andere Jahre. Nicht die Kirchensteuer, die eine Bank auf Zinsen einbehält |
-| `gewerbesteuer` | `null` bei Freiberuflern, sonst siehe unten |
-| `vorauszahlungen` | `einkommensteuer` und `solidaritaetszuschlag` für dieses Jahr, laut Vorauszahlungsbescheid und bezahlt |
+| `format`, `jahr` | `"steuern-einkommensteuer/1"`, dasselbe Jahr wie alle Anlagen |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/einkommensteuer/format.ts) |
+| `veranlagung` | `einzeln` oder `zusammen` (Ehe oder eingetragene Lebenspartnerschaft, gemeinsame Erklärung) |
+| `personen` | eine oder zwei, siehe unten. Die erste ist „Person A“ im Formular |
+| `kinder` | siehe unten |
+| `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung, von beiden |
+| `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die, die eine Bank auf Zinsen einbehält |
+| `belastungen` | je `art` ein Eintrag mit `aufwendungen` und `erstattet`: `krankheit`, `pflege`, `behinderung`, `sonstige` |
+| `pflege` | wen du zu Hause unbezahlt pflegst: `pflegegrad` (2 bis 5), `hilflos` (Merkzeichen H), `pflegende` (wie viele pflegen, mit dir) |
+| `haushalt` | `minijob`, `dienste` (z. B. Putzhilfe, Garten), `handwerker`. Nur Arbeitskosten, mit Rechnung und überwiesen. Auch aus der Nebenkostenabrechnung |
+| `vorauszahlungen` | `einkommensteuer` und `solidaritaetszuschlag` für dieses Jahr, laut Bescheid und bezahlt |
 
-Was schon als Betriebsausgabe in der Buchungsdatei steht, z. B. die Berufshaftpflicht, gehört nicht noch einmal hierher.
+Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch einmal hierher.
+
+### `personen`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `name` | genau wie in den Dateien zu Lohn, Kapital und Krypto |
+| `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Die Kirchensteuer selbst rechnet das Programm nicht |
+| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `vermietung` (Liste der `objekt`-Namen) |
+| `lohnersatz` | Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, laut Bescheinigung. Was auf der Lohnsteuerbescheinigung steht, gehört nur in die Datei für die Anlage N |
+| `altersvorsorge` | `arbeitnehmeranteil` (Nr. 23 der Lohnsteuerbescheinigung), `arbeitgeberanteil` (Nr. 22). Selbst gezahlt: `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup) |
+| `krankenversicherung` | siehe unten |
+| `pflegeversicherung` | `beitraege` (Nr. 26), `erstattet`, `zuschuss` des Arbeitgebers (Nr. 24 c) |
+| `krankheitskostenAnspruch` | `true`, wenn andere Krankheitskosten oder Beiträge steuerfrei mittragen: bei Angestellten, mit Beihilfe, oder wenn du über den angestellten Partner familienversichert bist. Dann ist der Höchstbetrag niedriger |
+| `weitereVorsorge` | `arbeitslosigkeit` (Nr. 27), `erwerbsunfaehigkeit` (nur eigenständige Verträge), `unfallHaftpflichtRisikoleben`. Keine Sachversicherungen wie Hausrat |
+| `behinderung` | `null` oder `grad`, `merkzeichen` (`nein`, `G`, `aG`) und `hilflosOderBlind` (Merkzeichen H, Bl, TBl oder Pflegegrad 4 oder 5) |
+| `hinterbliebenenPauschbetrag` | `true`, wenn Hinterbliebenenbezüge bewilligt sind, z. B. aus der Unfallversicherung |
+| `gewerbesteuer` | `null` ohne Gewerbe, sonst siehe unten |
 
 ### `krankenversicherung`
 
 | Feld | Bedeutung |
 | --- | --- |
-| `art` | `gesetzlich` oder `privat` |
-| `beitraege` | gesetzlich: die Beiträge laut Bescheinigung, mit Zusatzbeitrag. Privat: **nur der Basisschutz** laut Bescheinigung |
+| `art` | `arbeitnehmer` (gesetzlich, der Arbeitgeber führt ab), `gesetzlich` (selbst gezahlt oder familienversichert) oder `privat` |
+| `beitraege` | Angestellte: Nr. 25 der Lohnsteuerbescheinigung. Sonst laut Bescheinigung der Kasse. Privat: **nur der Basisschutz** |
 | `erstattet` | zurückgezahlte Beiträge, bei gesetzlich auch Prämien der Kasse laut Bescheinigung |
-| `krankengeld` | nur bei gesetzlich: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt. Dann zählen 4 % nicht zum Basisschutz |
+| `zuschuss` | steuerfreier Zuschuss des Arbeitgebers, Nr. 24 a oder b. Freiwillig gesetzlich versicherte Angestellte tragen den vollen Beitrag und hier den Zuschuss ein |
+| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. Dann zählen 4 % nicht zum Basisschutz |
 | `wahlleistungen` | alles darüber hinaus: Chefarzt, Zahnzusatz, Krankentagegeld, abzüglich Erstattungen |
+
+### `kinder`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `name`, `geboren` | Vorname und Geburtstag |
+| `monate` | Monate in diesem Jahr mit Anspruch auf Kindergeld, auch wenn es nicht beantragt war |
+| `grundAb18` | `null`, oder für Monate ab 18: `ausbildung` (bis 25), `arbeitslos` (bis 21), `behinderung` |
+| `freibetraege` | `voll` bei gemeinsamem Kind und gemeinsamer Erklärung, oder wenn der andere Elternteil tot ist oder im Ausland lebt. Sonst `halb` |
+| `monateAlleinerziehend` | Monate, in denen das Kind bei dir wohnte, du Kindergeld bekamst und kein anderer Erwachsener im Haushalt lebte |
+| `betreuungskosten` | Kita, Hort, Tagesmutter bis zum 14. Geburtstag, mit Rechnung und überwiesen. Ohne Essen, Sport und Unterricht |
+| `schulgeld` | für eine Privatschule, ohne Unterkunft, Betreuung und Essen |
+| `monateAuswaerts` | Monate ab 18, in denen das Kind in Ausbildung war und nicht zu Hause wohnte |
+| `krankenversicherung` | `kranken` und `pflege`: Beiträge des Kindes, die du trägst, nur Basisschutz |
+| `behinderung` | wie bei `personen`, wenn der Pauschbetrag des Kindes auf dich übertragen werden soll |
+
+Ob Kindergeld oder Freibetrag besser ist, rechnet das Programm für jedes Kind aus.
 
 ### `gewerbesteuer`
 
@@ -61,12 +105,21 @@ Fehlen sie noch, schätzt das Programm aus Gewinn und Hebesatz der Gemeinde:
 
 `hinzurechnungenOderKuerzungen` ist `true`, wenn der Betrieb zusammen mehr als 200.000 € Zinsen, Mieten und Lizenzen im Jahr hat, ein eigenes Grundstück oder Spenden. Dann braucht es die Bescheide.
 
+## Was das Programm selbst entscheidet
+
+- **Kindergeld oder Freibetrag**, für jedes Kind einzeln, das älteste zuerst ([§ 31 EStG](https://www.gesetze-im-internet.de/estg/__31.html)).
+- **Kapitalerträge mit festem Satz oder im normalen Tarif** ([§ 32d Abs. 6 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)). Ist der Tarif besser, steht der Antrag in der Liste der Einträge.
+- **Werbungskosten oder Pauschbetrag** bei Lohn, **Sonderausgaben oder Pauschbetrag**.
+- **Lohnersatz** ist steuerfrei, erhöht aber den Steuersatz ([§ 32b EStG](https://www.gesetze-im-internet.de/estg/__32b.html)).
+
+Ob für ein Paar zwei einzelne Erklärungen besser wären, rechnet es nicht.
+
 ## Wie gerundet wird
 
-Jeder Betrag wird zu deinen Gunsten auf volle Euro gerundet, so wie es die amtliche Anleitung für die Formulare erlaubt: Gewinn und Erstattungen ab, Beiträge und Spenden auf. Das Finanzamt kann einzelne Beträge um einen Euro anders runden.
+Jeder Betrag wird zu deinen Gunsten auf volle Euro gerundet, so wie es die amtliche Anleitung für die Formulare erlaubt: Einnahmen und Erstattungen ab, Beiträge und Verluste auf. Das Finanzamt kann einzelne Beträge um einen Euro anders runden.
 
 ## Was geprüft ist
 
-- **Tarif und Soli:** je 15 Einkommen für 2025 und 2026 mit dem [Rechner des Bundesfinanzministeriums](https://www.bmf-steuerrechner.de) verglichen, alle gleich. Die Abzüge davor rechnet jener Rechner nicht, sie sind von Hand nachgerechnet.
-- **Zeilen und Kennzahlen:** für 2025 in den Anlagen Vorsorgeaufwand und Sonderausgaben. Anlage S, Anlage G und alle Zeilen für 2026 sind „offen“.
+- **Tarif und Soli:** je 15 Einkommen im Grundtarif und je 8 im Splittingtarif für 2025 und 2026 mit dem [Rechner des Bundesfinanzministeriums](https://www.bmf-steuerrechner.de) verglichen, alle gleich. Den Steuersatz bei Lohnersatz vergleicht ein Test mit dem Beispiel im amtlichen Handbuch (H 32b EStH). Alles davor ist von Hand nachgerechnet.
+- **Zeilen und Kennzahlen:** für 2025 an den amtlichen Vordrucken. Alle Zeilen für 2026 sind „offen“.
 - Noch keine Steuerberatung hat diesen Teil gegengelesen.

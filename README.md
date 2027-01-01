@@ -22,7 +22,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
-| **Einkommensteuer mit Soli und Abgleich der Vorauszahlungen** | Alleinstehende Einzelunternehmer und Freiberufler, die nur von ihrem einen Betrieb leben | 2025, 2026 |
+| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -38,16 +38,16 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 
 ## Was geht nicht?
 
-- Einkommensteuer als Ganzes mit Lohn, Familie, Vermietung oder Kapitalerträgen. Die Anlagen N, V und KAP gibt es nur einzeln. Auch nicht die Lohnsteuer für Arbeitgeber
+- Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf
 
-Dazu kommen 302 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 307 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
-Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl mit Zeile und Kennzahl des amtlichen Formulars. Bei Einkommensteuer, Holding und GmbH sind viele Zeilen noch nicht geprüft und stehen als „offen“ da. Erkennt das Programm einen Fall, den es nicht rechnen kann, bricht es mit einer Meldung ab.
+Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl mit Zeile und Kennzahl des amtlichen Formulars. Bei Einkommensteuer 2026, Holding und GmbH sind viele Zeilen noch nicht geprüft und stehen als „offen“ da. Erkennt das Programm einen Fall, den es nicht rechnen kann, bricht es mit einer Meldung ab.
 
 ## Welche Version habe ich?
 
@@ -96,7 +96,8 @@ Alle Zahlen darin sind erfunden.
 ```sh
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
 pnpm steuern euer beispiel/atelier-2025.json
-pnpm steuern est beispiel/maklerin-2025.json --angaben beispiel/maklerin-einkommensteuer-2025.json
+pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json
+pnpm steuern est beispiel/familie-einkommensteuer-2025.json --anlage beispiel/familie-anlage-n-2025.json --anlage beispiel/atelier-2025.json --anlage beispiel/vermietung-2025.json
 pnpm steuern holding beispiel/holding-2026.json
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json
 pnpm steuern anlage-v beispiel/vermietung-2025.json
@@ -104,7 +105,7 @@ pnpm steuern bescheid beispiel/bescheid-2025.json
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 
-Die Voranmeldung ergibt 114,50 €, die EÜR einen Gewinn von 14.979,34 €, die Einkommensteuer der Maklerin eine Nachzahlung von 1.587,00 €, die Holding einen Jahresüberschuss von 80.528,37 €, die GmbH einen von 10.919,15 €, die Vermietung einen Überschuss von 609,10 €. Der Rechenweg steht in [`beispiel/`](beispiel/README.md), alle Befehle stehen in [AGENTS.md](AGENTS.md#befehle).
+Die Voranmeldung ergibt 114,50 €, die EÜR einen Gewinn von 14.979,34 €, die Einkommensteuer der Maklerin eine Nachzahlung von 1.587,00 €, die der Familie eine Erstattung von 1.534,00 €, die Holding einen Jahresüberschuss von 80.528,37 €, die GmbH einen von 10.919,15 €, die Vermietung einen Überschuss von 609,10 €. Der Rechenweg steht in [`beispiel/`](beispiel/README.md), alle Befehle stehen in [AGENTS.md](AGENTS.md#befehle).
 
 ### Mit deinem KI-Agenten
 
@@ -177,7 +178,7 @@ Nein. Der Agent ordnet Belege zu und erklärt. Jede Zahl im Ergebnis kommt aus C
 
 ### Kann ich damit meine Einkommensteuererklärung machen?
 
-Nur, wenn du alleinstehend bist, keine Kinder hast und allein von deinem Betrieb lebst. `pnpm steuern est` nimmt den Gewinn aus der EÜR, zieht Vorsorge und Spenden ab und vergleicht mit deinen Vorauszahlungen. Lohn, Vermietung, Kapitalerträge in der Erklärung oder ein Partner: Dann bricht es ab. Die Anlagen N, V und KAP rechnet das Programm nur einzeln. Die Kirchensteuer rechnet es nicht.
+Ja, in vielen Fällen: allein oder als Paar, mit Kindern, mit Lohn, eigenem Betrieb, vermieteter Wohnung, Kapitalerträgen und Krypto. `pnpm steuern est` rechnet alles zusammen, prüft, ob Kindergeld oder Freibetrag besser ist, und vergleicht mit Lohnsteuer und Vorauszahlungen. Bei Rente, Einkünften aus dem Ausland, Abfindungen oder Verlusten aus anderen Jahren bricht es ab. Die Kirchensteuer rechnet es nicht. Abgeben musst du selbst in „Mein ELSTER“.
 
 ### Bis wann kann ich gegen einen Steuerbescheid Einspruch einlegen?
 

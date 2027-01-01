@@ -48,7 +48,7 @@ export interface AnlageN {
 
 /** Erkennt das Programm nicht selbst. */
 export const ANLAGE_N_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Wie viel Einkommensteuer am Ende zu zahlen ist oder zurückkommt",
+  "Wie viel Einkommensteuer am Ende zu zahlen ist oder zurückkommt. Das rechnet der Befehl „est“ mit dieser Datei",
   "Steuerfreie Aufwandsentschädigungen, z. B. Übungsleiter oder Ehrenamt",
   "Korrektur der Firmenwagenbesteuerung, z. B. mit Fahrtenbuch",
   "Umzug aus beruflichen Gründen, Unfall auf dem Arbeitsweg, Berufskraftfahrer mit Übernachtung im Fahrzeug",

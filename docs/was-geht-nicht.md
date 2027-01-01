@@ -10,7 +10,7 @@
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
-| **Einkommensteuer mit Soli und Abgleich der Vorauszahlungen** | Alleinstehende Einzelunternehmer und Freiberufler, die nur von ihrem einen Betrieb leben | 2025, 2026 |
+| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -108,41 +108,46 @@
 - Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden
 - Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe
 
-**Einkommensteuer mit Soli und Abgleich der Vorauszahlungen**
+**Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien**
 
-- Zusammenveranlagung, Kinder, Lohn, Rente, Vermietung, Kapitalerträge und private Verkäufe
+- Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)
+- Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)
+- Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs
+- Einkünfte aus dem Ausland, außer Kapitalerträgen aus der Datei zur Anlage KAP
+- Private Verkäufe außer Krypto, Anteile an Personengesellschaften, Land- und Forstwirtschaft
+- Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
+- Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
+- Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
+- Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
 - Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
 - Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
 - Günstigerprüfung nach altem Recht für Vorsorgebeiträge, Beiträge an Versicherer im Ausland
-- Steuerberatungskosten, Spenden und Versicherungen, die schon in der Buchungsdatei stehen: Sie dürfen hier nicht noch einmal stehen
 - Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden
 - Zinsen, Verspätungszuschlag und Säumniszuschlag
 - Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
-- Du warst in diesem Jahr verheiratet oder verpartnert, auch getrennt lebend, oder dein Partner ist in diesem oder im letzten Jahr gestorben.
-- Du hast Kinder, für die es Kindergeld oder einen Freibetrag gibt, oder du bist alleinerziehend.
-- Du hast nicht das ganze Jahr in Deutschland gewohnt, oder du hattest Einkünfte aus dem Ausland oder dort Steuer gezahlt.
-- Du hattest Lohn, Gehalt oder eine Pension. Ein Minijob, den der Arbeitgeber pauschal versteuert, zählt nicht.
-- Du hast eine Rente oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
-- Du hattest Einnahmen oder Kosten aus Vermietung und Verpachtung.
-- Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, oder du willst Kapitalerträge in der Erklärung angeben, z. B. um Steuer zurückzubekommen.
-- Du hast privat mit Gewinn oder Verlust Kryptowerte, Grundstücke, GmbH-Anteile oder andere Dinge verkauft, oder du hattest weitere sonstige Einkünfte, z. B. aus Staking oder gelegentlicher Vermittlung.
-- Du hast einen zweiten Betrieb oder eine zweite selbständige Tätigkeit mit eigener Gewinnermittlung, bist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibst Land- und Forstwirtschaft.
+- Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.
+- Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.
+- Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.
+- Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
+- Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.
+- Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.
+- Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibt Land- und Forstwirtschaft.
 - Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.
-- Du hast Geld bekommen, das den Steuersatz erhöht, z. B. Arbeitslosengeld, Elterngeld, Krankengeld oder Mutterschaftsgeld.
-- Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll.
-- Du bist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).
-- Du willst Krankheitskosten, eine Behinderung, Pflege, Unterhalt oder andere außergewöhnliche Belastungen absetzen.
-- Du willst Handwerker, Haushaltshilfen, haushaltsnahe Dienste oder eine energetische Sanierung absetzen.
+- Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.
+- Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).
+- Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht.
 - Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.
 - Du zahlst in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und willst das absetzen.
 - Du bist über die Künstlersozialkasse versichert.
-- Jemand zahlt dir einen Zuschuss zur Kranken-, Pflege- oder Rentenversicherung, oder dir wurden Beiträge zur Altersvorsorge erstattet.
 - Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.
-- Du willst Kosten für eine eigene Berufsausbildung, Schulgeld, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.
-- Von deinen Einnahmen hat jemand Einkommensteuer einbehalten, die angerechnet werden soll, z. B. Bauabzugsteuer.
+- Du willst Kosten für eine eigene erste Ausbildung, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.
+- Du willst Unterhalt an Angehörige absetzen, z. B. an Eltern oder an ein Kind, für das es kein Kindergeld mehr gibt.
+- Es geht um Enkel, oder ein Freibetrag für ein Kind wurde zwischen Eltern, Stief- oder Großeltern übertragen oder anders als je zur Hälfte aufgeteilt.
+- Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).
+- Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.
 - Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).
 
 </details>
@@ -317,7 +322,7 @@
 
 - Verkäufe ab 2027, solange die geplante Änderung des Gesetzes nicht entschieden ist
 - Verrechnung mit Verlusten aus anderen Jahren
-- Die Einkommensteuer selbst. Das Programm nennt nur, welcher Betrag zu versteuern ist
+- Die Einkommensteuer selbst. Dieser Befehl nennt nur, welcher Betrag zu versteuern ist, die Steuer rechnet „est“ mit dieser Datei
 - Gemeinsame Wallets mehrerer Personen. Jede Person braucht eine eigene Datei
 - Zeilen der Anlage SO
 
@@ -386,7 +391,7 @@
 
 **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag**
 
-- Wie viel Einkommensteuer am Ende zu zahlen ist oder zurückkommt
+- Wie viel Einkommensteuer am Ende zu zahlen ist oder zurückkommt. Das rechnet der Befehl „est“ mit dieser Datei
 - Steuerfreie Aufwandsentschädigungen, z. B. Übungsleiter oder Ehrenamt
 - Korrektur der Firmenwagenbesteuerung, z. B. mit Fahrtenbuch
 - Umzug aus beruflichen Gründen, Unfall auf dem Arbeitsweg, Berufskraftfahrer mit Übernachtung im Fahrzeug
@@ -416,7 +421,7 @@
 
 **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer**
 
-- Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %
+- Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %. Das prüft der Befehl „est“ mit dieser Datei
 - Anlage KAP-INV für Fonds und ETFs in ausländischen Depots, Anlage KAP-BET
 - Ob die ausländische Steuer nach dem Abkommen wirklich in dieser Höhe anrechenbar ist
 - Kryptowährungen, sie gehören nicht in die Anlage KAP
@@ -444,7 +449,7 @@
 
 **Gar nicht enthalten**
 
-- Einkommensteuer als Ganzes mit Lohn, Familie, Vermietung oder Kapitalerträgen. Die Anlagen N, V und KAP gibt es nur einzeln. Auch nicht die Lohnsteuer für Arbeitgeber
+- Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf

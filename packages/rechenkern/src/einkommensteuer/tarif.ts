@@ -15,9 +15,10 @@ const gerade = (euro: number, satz: number, abzug: number): number => Number((Bi
 
 const euroWert = (w: Wissen, name: string): number => w.wert(name) / 100;
 
-/** Grundtarif nach § 32a Abs. 1 EStG, Ergebnis in Cent */
-export function tariflicheEinkommensteuer(zuVersteuern: Cent, jahr: number): Cent {
+/** Grundtarif nach § 32a Abs. 1 EStG, bei Zusammenveranlagung das Splitting nach Abs. 5. Ergebnis in Cent */
+export function tariflicheEinkommensteuer(zuVersteuern: Cent, jahr: number, splitting = false): Cent {
   if (!Number.isSafeInteger(zuVersteuern) || zuVersteuern < 0) throw new SteuernFehler("Interner Fehler: Der Tarif gilt nur für ganze Beträge ab 0.");
+  if (splitting) return 2 * tariflicheEinkommensteuer(Math.trunc(volleEuro(zuVersteuern) / 2), jahr);
   const w = ladeWissen("einkommensteuer", jahr);
   const x = volleEuro(zuVersteuern) / 100;
   const [grund, zone2, zone3, zone4] = ["grundfreibetrag", "zone2Bis", "zone3Bis", "zone4Bis"].map((n) => euroWert(w, n)) as [number, number, number, number];
@@ -29,9 +30,21 @@ export function tariflicheEinkommensteuer(zuVersteuern: Cent, jahr: number): Cen
   return euro * 100;
 }
 
-/** Soli auf die festgesetzte Einkommensteuer bei Einzelveranlagung (§§ 3 und 4 SolzG 1995). Bruchteile eines Cents fallen weg. */
-export function solidaritaetszuschlag(einkommensteuer: Cent, jahr: number): Cent {
+/**
+ * Lohnersatz wie Elterngeld ist steuerfrei, erhöht aber den Steuersatz (§ 32b EStG).
+ * Der Satz wird auf vier Nachkommastellen abgeschnitten, wie im Beispiel in H 32b des amtlichen Handbuchs.
+ */
+export function steuerMitProgression(zuVersteuern: Cent, lohnersatz: Cent, jahr: number, splitting = false): { steuerCent: Cent; satz: string | null } {
+  const satzEinkommen = volleEuro(zuVersteuern + lohnersatz);
+  if (lohnersatz === 0 || satzEinkommen === 0) return { steuerCent: tariflicheEinkommensteuer(zuVersteuern, jahr, splitting), satz: null };
+  const satz = BigInt(tariflicheEinkommensteuer(satzEinkommen, jahr, splitting)) * 1_000_000n / BigInt(satzEinkommen);
+  const euro = BigInt(volleEuro(zuVersteuern) / 100) * satz / 1_000_000n;
+  return { steuerCent: Number(euro) * 100, satz: `${satz / 10_000n},${String(satz % 10_000n).padStart(4, "0")}` };
+}
+
+/** Soli auf die festgesetzte Einkommensteuer (§§ 3 und 4 SolzG 1995). Bruchteile eines Cents fallen weg. */
+export function solidaritaetszuschlag(einkommensteuer: Cent, jahr: number, splitting = false): Cent {
   const w = ladeWissen("einkommensteuer", jahr);
-  const darueber = einkommensteuer - w.wert("soliFreigrenze");
+  const darueber = einkommensteuer - w.wert(splitting ? "soliFreigrenzeSplitting" : "soliFreigrenze");
   return darueber <= 0 ? 0 : Math.min(abgerundet(einkommensteuer, w.wert("soliSatz"), 1), abgerundet(darueber, w.wert("soliMilderung"), 1));
 }
