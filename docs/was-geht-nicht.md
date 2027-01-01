@@ -18,6 +18,7 @@
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
+| **Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze** | Alle, die mit einer Datei dieses Programms etwas abgeben | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
@@ -324,6 +325,18 @@
 - Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz
 - Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
 - Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
+
+**Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze**
+
+- Belege, Einnahmen und Konten, die in keiner Datei stehen und nach denen niemand gefragt hat
+- Eine Schätzung, die nicht unter „schaetzungen“ markiert ist. Auf Wörter wie „geschätzt“ im Text weist das Programm nur hin
+- Ob eine Schätzung richtig oder erlaubt ist, und ob du sie trotzdem abgeben darfst
+- Geschätzte Tage, Texte und Antworten mit Ja oder Nein. Sie gehören als Frage in die Liste offener Punkte
+- Schätzungen in Kontoangaben und im Kontoauszug
+- Kontoauszug zu einer Holdingdatei, zu mehreren Firmen auf einmal und zu privaten Dateien, z. B. Vermietung oder Lohn
+- Zahlen, die du von Hand in „Mein ELSTER“ einträgst. Gesperrt werden nur die Dateien dieses Programms
+- Berichtigung einer schon abgegebenen Erklärung und Anträge auf mehr Zeit
+- Aktienvergleich, Altersvorsorgedepot und Steuerbescheid. Dort gibt es nichts abzugeben
 
 **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis**
 

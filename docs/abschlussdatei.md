@@ -141,6 +141,8 @@ Nur für `--ebilanz` nötig.
 
 Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
 
+Saldenliste und E-Bilanz entstehen erst, wenn [nichts mehr offen ist](abgabe.md). Gib dazu auch den Kontoauszug an.
+
 **Sie ist ein Entwurf.** Schema und Rechenregeln der Taxonomie sind geprüft, das Prüfprogramm ERiC der Finanzverwaltung noch nicht. Das Programm versendet nichts.
 
 - Erlöse und Fremdleistungen sind nach Umsatzsteuerfall getrennt. Der Einkauf von Waren steht unter „nicht zuordenbar“.

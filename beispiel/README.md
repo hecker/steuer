@@ -14,6 +14,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern |
+| [`abgabe/`](../packages/cli/beispiel/abgabe) | Buchbinderei, erstes Halbjahr 2026: 1. Quartal geklärt, im 2. Quartal eine Schätzung und eine offene Frage |
 | `anteilstausch-2026.json` | Gründerin bringt 70 % ihrer GmbH zum Buchwert in ihre Holding ein, dazu drei geplante Schritte |
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
@@ -233,3 +234,5 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Frist: ein Jahr nach dem 31.12.2026, also 31.12.2027
 
 **Offenlegung Holding 2026:** Reine Holding, also Anhang und Veröffentlichen. Vortrag nach dem Beschluss: 80.528,37 − 14.500 − 20.000 = **46.028,37 €**
+
+**Buchbinderei, Prüfung vor der Abgabe:** Im 1. Quartal 800 € × 19 % = 152,00 € minus 11,40 € Vorsteuer, zu zahlen **140,60 €**. Auf dem Konto 1.000,00 + 952,00 − 71,40 − 300,00 (privat) = 1.580,60 €, wie der Endstand. Alles ist bestätigt, die Prüfung sagt Ja. Im 2. Quartal 500 € × 19 % = 95,00 € minus 38,00 € geschätzte Vorsteuer, vorläufig **57,00 €**. Schätzung und Frage sind offen, die Prüfung sagt Nein.
