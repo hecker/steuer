@@ -4,7 +4,7 @@ Was sich an Ergebnissen ändert und welche Fehler im Programm waren. Freigegeben
 
 Eine fehlerhafte Version trägt hier eine Warnung direkt unter ihrer Nummer.
 
-## 0.1.0 (31.12.2026)
+## 0.1.0 (01.01.2027)
 
 Die erste Freigabe. Hast du das Programm schon vorher benutzt, lies zuerst „Falsche Ergebnisse vor dieser Freigabe“.
 
