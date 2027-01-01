@@ -124,10 +124,10 @@ test('Eigene Ereignisse mit sprechenden Namen', async ({ page, baseURL }) => {
   await page.goto('/')
   await bereit('/')
   await bleiben()
-  await page.getByRole('button', { name: 'Prompt kopieren' }).click()
-  await kommt('prompt_kopiert')
   await page.getByText('Prompt ansehen').click()
   await kommt('prompt_angesehen')
+  await page.getByRole('button', { name: 'Prompt kopieren' }).click()
+  await kommt('prompt_kopiert')
   // Am Handy gibt es statt der Links den Knopf zum Teilen, aber nur, wenn der Browser teilen kann.
   const agent = page.locator('[data-agent]:visible').first()
   const senden = page.getByRole('button', { name: 'An deinen Rechner schicken' })
@@ -231,7 +231,7 @@ test('Die Frage ist klein, gleichwertig und verdeckt am Ende nichts', async ({ p
     if (width < 700) expect(ja!.height).toBeGreaterThanOrEqual(44)
     // Jeder Knopf und Link im Abschnitt „Ausprobieren“ bleibt beim Ansteuern frei.
     const verdeckt = await page.locator('.auftrag :is(a, button, summary)').evaluateAll((alle) =>
-      alle.filter((e) => (e as HTMLElement).offsetParent).filter((e) => {
+      alle.filter((e) => (e as HTMLElement).offsetParent && e.checkVisibility()).filter((e) => {
         e.scrollIntoView({ block: 'nearest' })
         const k = e.getBoundingClientRect()
         return [k.top + 2, k.bottom - 2].some((y) => !e.contains(document.elementFromPoint(k.left + k.width / 2, y)))

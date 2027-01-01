@@ -57,6 +57,8 @@ test('Auftrag kopieren mit der Tastatur, mit Rückmeldung', async ({ page }) => 
   await page.addInitScript(ablage, true)
   await page.goto('/')
   const knopf = page.locator('.kopieren')
+  await expect(knopf).toBeHidden()
+  await page.locator('.auftrag summary').click()
   await expect(knopf).toHaveText('Prompt kopieren')
   await knopf.focus()
   await page.keyboard.press('Enter')
@@ -70,14 +72,17 @@ test('Ohne Zwischenablage wird der Auftrag gezeigt und markiert', async ({ page 
   await page.addInitScript(ablage, false)
   await page.goto('/')
   await expect(page.locator('[data-auftrag]')).toBeHidden()
+  if (amHandy()) await page.locator('.auftrag summary').click()
+  else {
+    // Der Klick auf einen Agenten klappt den Prompt mit dem Knopf auf
+    await page.locator('[data-agent]').first().click()
+    await expect(page.locator('.auftrag [role=status]')).toContainText('Sonst nimm „Prompt kopieren“.')
+    await expect(page.locator('[data-fertig]')).toHaveCount(0)
+  }
+  await expect(page.locator('[data-auftrag]')).toBeVisible()
   await page.locator('.kopieren').click()
   await expect(page.locator('.auftrag [role=status]')).toContainText('markiert')
-  await expect(page.locator('[data-auftrag]')).toBeVisible()
   expect((await page.evaluate(() => getSelection()!.toString())).replace(/\n+/g, '\n').trim()).toBe(text)
-  if (amHandy()) return
-  await page.locator('[data-agent]').first().click()
-  await expect(page.locator('.auftrag [role=status]')).toContainText('Sonst nimm „Prompt kopieren“.')
-  await expect(page.locator('[data-fertig]')).toHaveCount(0)
 })
 
 test('Am Handy: teilen und kopieren statt toter Links', async ({ page }) => {
@@ -87,6 +92,7 @@ test('Am Handy: teilen und kopieren statt toter Links', async ({ page }) => {
   // Firefox kennt die Medienabfrage für Finger im Test nicht
   if (!(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches))) return expect(senden).toBeHidden()
   await expect(page.locator('.agenten')).toBeHidden()
+  await page.locator('.auftrag summary').click()
   await expect(page.locator('.kopieren')).toBeVisible()
   await expect(page.locator('.reihe .logo')).toHaveCount(5)
   await expect(page.locator('.reihe')).toBeVisible()

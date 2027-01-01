@@ -1,4 +1,5 @@
 ---
+import { config } from '../config'
 import { adresse } from '../lib/seiten'
 import Logo from './Logo.astro'
 import { agenten } from '../lib/agenten'
@@ -35,21 +36,29 @@ const auftrag = datei.replaceAll('\r\n', '\n').trim()
         ))
     }
   </ul>
-  <div class="knoepfe">
-    <button type="button" class="senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
-    <button type="button" class="kopieren">Prompt kopieren</button>
-    <p class="meldung" role="status"><span class="rechner">Für jeden anderen Agenten, der auf deinem Rechner Befehle ausführen darf</span></p>
-  </div>
+  <button type="button" class="senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
   <details>
-    <summary>Prompt ansehen</summary>
+    <summary>Anderer Agent? Prompt ansehen</summary>
     <div data-auftrag>{auftrag.split('\n').map((z) => <p>{z}</p>)}</div>
+    <div class="knoepfe">
+      <button type="button" class="kopieren">Prompt kopieren</button>
+      {
+        config.githubSichtbar && (
+          <p class="leise">
+            Lieber selbst? <a href={`${config.githubUrl}#von-hand-einrichten`}>Anleitung von Hand auf GitHub</a>
+          </p>
+        )
+      }
+    </div>
   </details>
+  <p class="meldung" role="status"></p>
 </div>
 
 <script>
   const kasten = document.querySelector<HTMLElement>('.auftrag')!
   const finde = <E extends HTMLElement>(wahl: string) => kasten.querySelector<E>(wahl)!
   const text = finde('[data-auftrag]'), kopieren = finde('.kopieren'), senden = finde('.senden'), meldung = finde('.meldung')
+  const klappe = finde<HTMLDetailsElement>('details')
   let zurueck = 0
 
   const kopiere = async () => {
@@ -62,7 +71,7 @@ const auftrag = datei.replaceAll('\r\n', '\n').trim()
   }
   const markiere = () => {
     // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
-    finde<HTMLDetailsElement>('details').open = true
+    klappe.open = true
     getSelection()!.selectAllChildren(text)
     meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
   }
@@ -85,6 +94,8 @@ const auftrag = datei.replaceAll('\r\n', '\n').trim()
     link.addEventListener('click', async () => {
       const name = link.dataset.agent, kopiert = await kopiere()
       if (kopiert) zeige(link)
+      // Der Knopf zum Kopieren steht beim Prompt
+      else klappe.open = true
       meldung.textContent = `Öffnet sich ${name}? Dann lies den Prompt und schick ihn ab. ${
         kopiert ? 'Sonst füg ihn selbst ein, er ist schon kopiert.' : 'Sonst nimm „Prompt kopieren“.'
       }`
