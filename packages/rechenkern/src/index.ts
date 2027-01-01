@@ -91,3 +91,8 @@ export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
 export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
+export * from "./akte/format.ts";
+export { type Ordnerdatei } from "./akte/beilagen.ts";
+export { type Jahresstand, type Uebersicht, berechneUebersicht } from "./akte/uebersicht.ts";
+export { ICS_HINWEIS, kalenderdatei } from "./akte/kalender.ts";
+export { type Zahlungsabgleich, type Zahlungsabweichung, type Zahlungsseite, abweichungText, jahreswechselText } from "./akte/zahlungen.ts";

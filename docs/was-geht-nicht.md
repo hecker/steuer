@@ -28,6 +28,7 @@
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei** | Alle, die für sich, ein Einzelunternehmen und kleine GmbHs oder UGs mehrere Fristen im Blick behalten wollen | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -593,6 +594,32 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei**
+
+- Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen
+- Was in keiner Akte steht. Ob sie vollständig ist, kann das Programm nicht wissen
+- Sozialversicherung, Minijob-Zentrale, Berufsgenossenschaft, Lohnsteuerbescheinigungen, Lohnsteuer-Jahresausgleich
+- Kapitalertragsteuer bei Ausschüttungen, Grundsteuer, Kammerbeiträge, Transparenzregister
+- Gesonderte Feststellungen, Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
+- Meldungen von Kleinunternehmern für einzelne Zeiträume, z. B. nach § 13b UStG. Trag sie unter „weitere“ ein
+- Einspruch gegen Bescheide der Gemeinde, z. B. über Gewerbesteuer, und deren Nachzahlung. Trag die Tage unter „weitere“ ein
+- Fristen, die nur in einem Brief stehen, wenn du sie nicht einträgst, z. B. nachträgliche Vorauszahlungen
+- Ob eine Abgabe oder Zahlung beim Finanzamt angekommen ist. Das Programm kennt nur, was in der Akte steht
+- Die Zahlung zur Umsatzsteuererklärung. Sie ist ohne Bescheid einen Monat nach der Abgabe fällig (§ 18 Abs. 4 UStG). Trag sie unter „weitere“ ein
+- Zahlungen zwischen den eigenen Firmen, die in keiner Akte stehen. Mit den Buchungen vergleicht das Programm sie nicht
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das Wirtschaftsjahr ist nicht das Kalenderjahr. Dann gelten andere Tage.
+- Der Betrieb oder die Gesellschaft ist beendet, in Auflösung oder insolvent, oder die Person ist verstorben oder ins Ausland gezogen.
+- Einkünfte aus Land- und Forstwirtschaft.
+- Es geht um eine Personengesellschaft, z. B. GbR, OHG oder KG.
+- Die Gesellschaft ist mittelgroß oder groß (§ 267 HGB), an der Börse, eine Bank oder eine Versicherung.
+- Meldungen begannen, endeten oder wechselten mitten im Jahr zwischen Monat und Quartal, oder die Dauerfristverlängerung galt nur für einen Teil des Jahres. Das meint nicht den Beginn der Tätigkeit, der steht unter „seit“.
 
 </details>
 

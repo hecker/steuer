@@ -259,7 +259,7 @@ const firmaJahr = (d: Datei): string => (d.art === "kaputt" ? d.pfad : `${d.firm
 const doppelt = (alle: readonly Datei[], d: Datei): boolean => d.art !== "kaputt" && alle.some((x) => x !== d && x.art === d.art && firmaJahr(x) === firmaJahr(d));
 const dateiname = (alle: readonly Datei[], d: Datei): string => (doppelt(alle, d) ? `${firmaJahr(d)} (${d.pfad})` : firmaJahr(d));
 
-function ordnerhinweise({ inhalt, andere, dateien, heute, ungebucht }: Bestand): Html | null {
+function ordnerhinweise({ inhalt, akten, andere, dateien, heute, ungebucht }: Bestand): Html | null {
   const mehrfach = dateien.filter((d) => doppelt(dateien, d));
   const jahr = Number(heute.slice(0, 4));
   // Eine Sperrfrist läuft über Jahre. Ihre Datei sagt nichts darüber, ob die Buchungen für dieses Jahr da sind.
@@ -271,13 +271,20 @@ function ordnerhinweise({ inhalt, andere, dateien, heute, ungebucht }: Bestand):
     ...(inhalt.vollstaendig ? [] : ["Der Ordner ist sehr groß oder tief verschachtelt. Die App hat nicht alles durchsucht. Wähle besser nur den Ordner mit deinen Steuern."]),
     ...(inhalt.gesperrt.length === 0 ? [] : [`Diese Ordner lassen sich nicht öffnen: ${inhalt.gesperrt.join(", ")}.`]),
     ...(inhalt.links === 0 ? [] : [`Übergangene Verknüpfungen (symbolische Links): ${inhalt.links}. Die App öffnet nur, was wirklich im Ordner liegt.`]),
-    ...(andere.length === 0 ? [] : [`Diese JSON-Dateien haben ein anderes Format und werden nicht gezeigt: ${andere.join(", ")}.`]),
+    ...(andere.length === 0 ? [] : [`Diese JSON-Dateien haben ein anderes Format und werden nicht gezeigt: ${andere.join(", ")}.${akten.length > 0 ? " Fristen aus Bescheid und Schenkung stehen trotzdem unter „Alle Fristen“." : ""}`]),
   ];
   return texte.length === 0 ? null : abschnitt("Zum Ordner", html`<div data-fremd>${punkte(texte)}</div>`);
 }
 
-export function startseite(r: Rahmen): Html {
+/** `alleFristen`: der Abschnitt aus den Akten, falls es welche gibt */
+export function startseite(r: Rahmen, alleFristen: Html | null): Html {
   const { bestand } = r;
+  if (bestand.dateien.length === 0 && alleFristen) {
+    return geruest(r, "Alles auf einen Blick", null, null, html`${titelblock("Alles auf einen Blick", html`Stand ${datum(bestand.heute)}, aus den Akten im Ordner`)}
+${alleFristen}
+${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(bestand.fragenOhneDatei))}
+${ordnerhinweise(bestand)}`);
+  }
   if (bestand.dateien.length === 0) {
     return geruest(r, "Leerer Ordner", null, null, html`${titelblock("Hier ist noch keine Buchungsdatei", "Sie enthält alle Einnahmen und Ausgaben eines Jahres. Aus ihr kommen die Zahlen.")}
 ${abschnitt("So geht es weiter", ersteSchritte(bestand))}
@@ -285,6 +292,7 @@ ${bestand.fragenOhneDatei.length > 0 && abschnitt("Offene Fragen", fragenliste(b
 ${ordnerhinweise(bestand)}`);
   }
   return geruest(r, "Alles auf einen Blick", null, null, html`${titelblock("Alles auf einen Blick", html`Stand ${datum(bestand.heute)}, aus allen Dateien im Ordner`)}
+${alleFristen}
 ${abschnitt("Nächster Schritt", aufgabenblock(bestand.dateien, bestand.heute, (d) => (doppelt(bestand.dateien, d) || d.art === "kaputt" ? dateiname(bestand.dateien, d) : d.firma)))}
 ${abschnitt("Dateien", html`<ul class="zeilen">${bestand.dateien.map((d) => html`<li><a href="${adresse("/datei", { datei: d.pfad })}" data-fremd>${dateiname(bestand.dateien, d)}</a>
 <span class="leise">${d.art === "kaputt" ? d.jahrFehlt !== null ? `${d.jahrFehlt} geht noch nicht` : html`<span class="warnung">nicht lesbar</span>` : d.art === "holding" ? "Jahresabschluss Holding" : d.art === "anteilstausch" ? "Sperrfrist und Nachweise" : "Umsatzsteuer und Gewinn"}</span></li>`)}</ul>`)}
@@ -689,7 +697,7 @@ ${abschnitt("Sie zeigt nur an", punkte([
     "Belege auswerten: Sie zeigt Text, Bilder und PDFs, vergleicht sie aber nicht mit der Buchung. PDFs mit Skripten oder Formularen zum Senden zeigt sie nicht.",
     "Den Kontoauszug abgleichen.",
   ]))}
-${abschnitt("Fristen", html`<p>Diese Fristen zeigt die App nicht:</p>${punkte(FEHLENDE_FRISTEN)}<p>Sie prüft nicht, welche Steuererklärungen du brauchst. Feiertage, die nur in einzelnen Bundesländern gelten, berücksichtigt sie nicht.</p>`, "fristen")}
+${abschnitt("Fristen", html`<p>Ohne Akten zeigt die App diese Fristen nicht:</p>${punkte(FEHLENDE_FRISTEN)}<p>Mit einer Akte je Person und Firma stehen sie unter <a href="${adresse("/fristen")}">Alle Fristen</a>.</p><p>Sie prüft nicht, welche Steuererklärungen du brauchst. Feiertage, die nur in einzelnen Bundesländern gelten, berücksichtigt sie nicht. Unter „Alle Fristen“ weist sie auf sie hin.</p>`, "fristen")}
 ${umfang().map((u) => abschnitt(`Nicht unterstützt: ${u.titel}`, html`<div data-fremd>${punkte(u.nichtUnterstuetzt)}
 ${u.ausschluesse.length > 0 && html`<p>Danach fragt das Programm. Trifft etwas davon zu, bricht es ab:</p>${punkte(u.ausschluesse)}`}</div>`))}
 ${abschnitt("Gar nicht enthalten", punkte(NIE_ENTHALTEN))}
@@ -697,6 +705,6 @@ ${abschnitt("Deine Daten", html`<p>Die App läuft nur auf diesem Rechner und ruf
 }
 
 export function meldung(r: Rahmen | null, titel: string, text: string): Html {
-  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], wurzel: "", andere: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
+  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], wurzel: "", akten: [], andere: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
   return geruest(r ?? leer, titel, null, null, titelblock(titel, text));
 }

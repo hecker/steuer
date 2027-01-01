@@ -1,0 +1,130 @@
+# Die Aktendatei
+
+Eine JSON-Datei je Person, Betrieb oder Gesellschaft, am besten mit dem Namen `akte.json`. Aus allen Akten zusammen entsteht eine Liste mit allen Fristen. Beispiel: [`beispiel/fristen/`](../beispiel/fristen) mit einer Person, ihrem Betrieb und zwei GmbHs.
+
+```sh
+pnpm steuern uebersicht <ordner>                              # alle Fristen, Überfälliges oben
+pnpm steuern uebersicht <ordner> --ics > steuerfristen.ics    # Kalenderdatei
+pnpm steuern uebersicht <ordner> --json                       # zur Weiterverarbeitung
+pnpm app <ordner>                                             # im Browser unter „Alle Fristen“
+```
+
+Das Programm liest nur. Ob etwas abgegeben oder bezahlt ist, weiß es allein aus der Akte.
+
+## Ordner
+
+Jede Person und Firma bekommt einen eigenen Ordner:
+
+```text
+Steuern/
+  mira/akte.json
+  mira/2026/schenkung.json
+  beratung/akte.json
+  beratung/2026/buchungen.json
+  gmbh/akte.json
+```
+
+Diese Dateien wertet die Übersicht mit aus. Sie gehören zur nächsten Akte weiter oben im Ordner:
+
+| Datei | Was daraus kommt |
+| --- | --- |
+| [Anteilstauschdatei](anteilstauschdatei.md) | jährlicher Nachweis zur Sperrfrist |
+| [Schenkungsdatei](schenkungsdatei.md) | Anzeige beim Finanzamt |
+| [Bescheiddatei](bescheiddatei.md) | Ende der Einspruchsfrist und Nachzahlung |
+| [Buchungsdatei](buchungsdatei.md) | keine Frist. Das Programm meldet, wenn Rhythmus oder Dauerfristverlängerung anders sind als in der Akte, und schlägt gebuchte Zahlungen zum Eintragen vor |
+
+Eine [Verspätungsdatei](verspaetungsdatei.md) wertet die Übersicht nicht aus. Liegt eine im Ordner, steht das unter „Bitte klären“.
+
+Lässt sich eine davon nicht auswerten, steht das unter „Bitte klären“. Ist eine **Akte** falsch, bricht das Programm ganz ab. Eine Liste, in der eine Firma fehlt, wäre gefährlich.
+
+## Felder
+
+| Feld | Bedeutung |
+| --- | --- |
+| `format` | `"steuern-akte/1"` |
+| `art` | `"person"`, `"betrieb"` (Einzelunternehmen, Freiberufler) oder `"gesellschaft"` (GmbH, UG) |
+| `name` | Name für Liste und Kalender, ohne Steuernummer |
+| `seit` | Tag, an dem Betrieb oder Gesellschaft begann. `null`, wenn das vor 2025 war, und bei Personen |
+| `jahre` | je Jahr ein Eintrag, siehe unten. 2025 bis 2027 |
+| `allesErledigtBis` | Bis zu diesem Tag sind alle fälligen Meldungen abgegeben und bezahlt und alle Vorauszahlungen bezahlt, z. B. `"2026-09-30"`. Spart das Abhaken alter Monate. `null`, wenn das niemand sicher weiß. Erklärungen, Bescheide, Nachweise und Anzeigen hakt das nicht ab |
+| `abgaben` | je Meldung, was abgegeben und was bezahlt ist, siehe unten |
+| `erledigt` | andere abgehakte Fristen, z. B. Vorauszahlungen: `{ "frist": "vorauszahlung-einkommensteuer-2026-Q4", "am": "2026-12-08" }`. Die Kennung steht in der Übersicht |
+| `weitere` | eigene Fristen: `{ "was": "…", "bis": "2026-11-30" }`, später mit `erledigtAm`. Ohne Beträge und lange Nummern, denn sie stehen im Kalender |
+| `zahlungen` | Zahlungen an oder von einer anderen Akte, siehe unten |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+
+Alle Felder sind nötig, leere Listen als `[]`. Unbekannte Felder brechen ab, auch Tippfehler.
+
+### Abgegeben und bezahlt
+
+Voranmeldung, Sondervorauszahlung und Lohnsteuer-Anmeldung haben zwei Schritte mit eigenem Tag. Erledigt sind sie erst, wenn beide getan sind. Bei der Zusammenfassenden Meldung reicht die Abgabe.
+
+```json
+{ "frist": "voranmeldung-2026-Q3", "abgegebenAm": "2026-10-08", "transferticket": "…", "ergebnis": "angenommen", "betrag": "476,92", "bezahltAm": "2026-10-09" }
+```
+
+Nur `frist` ist Pflicht, alles andere ist freiwillig:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `frist` | Kennung aus der Übersicht |
+| `abgegebenAm` | Tag der Übertragung |
+| `transferticket` | Nummer aus dem Übertragungsprotokoll. Sie kommt nicht in den Kalender |
+| `ergebnis` | `"angenommen"` oder `"abgelehnt"`. **Abgelehnt gilt als nicht abgegeben** |
+| `betrag` | angemeldeter Betrag, eine Erstattung mit Minus. Bei 0 € oder einer Erstattung ist nichts zu zahlen |
+| `bezahltAm` | Tag der Abbuchung auf deinem Kontoauszug. Für das Finanzamt zählt der Tag, an dem es das Geld bekommt ([§ 224 AO](https://www.gesetze-im-internet.de/ao_1977/__224.html)). Der kann später sein |
+| `lastschrift` | `true`, wenn das Finanzamt selbst abbucht. Das zählt als bezahlt. Ob wirklich abgebucht wurde, siehst du nur auf dem Konto |
+
+**Abgegeben, aber nicht bezahlt** bleibt in der Liste, mit demselben letzten Tag. Steht im selben Ordner eine Buchungsdatei mit einer Zahlung für diesen Zeitraum, schlägt das Programm sie vor. Eintragen musst du sie selbst.
+
+### Ein Jahr
+
+| Feld | Bedeutung |
+| --- | --- |
+| `jahr` | das Steuerjahr |
+| `steuerberatung` | Macht eine Steuerberatung **alle** Erklärungen dieser Akte? Dann ist die Frist länger |
+| `einkommensteuerPflicht` | nur bei Personen: Ist die Steuererklärung Pflicht? Ohne Pflicht bleiben vier Jahre. Im Zweifel `true` |
+| `stand` | für jeden Punkt der Tabelle unten ein Eintrag |
+| `meldungen` | nicht bei Personen: `voranmeldung` (`monat`, `quartal`, `keine`), `dauerfristverlaengerung`, `zusammenfassendeMeldung` (`monat`, `quartal`, `keine`), `lohnsteuer` (`monat`, `quartal`, `jahr`, `keine`) |
+| `vorauszahlungen` | je Steuer die Quartale, für die ein Bescheid eine Zahlung nennt, z. B. `{ "einkommensteuer": [1, 2, 3, 4] }`, sonst `[]`. Person: `einkommensteuer`. Betrieb: `gewerbesteuer`. Gesellschaft: `koerperschaftsteuer` und `gewerbesteuer` |
+
+### Der Stand
+
+| Art | Punkte | Möglicher `stand` |
+| --- | --- | --- |
+| Person | `einkommensteuer` | `fehlt`, `in-arbeit`, `abgegeben`, `bescheid-da`, `nicht-noetig` |
+| Betrieb | `umsatzsteuer`, `gewerbesteuer` | dieselben |
+| Betrieb | `euer` | dieselben ohne `bescheid-da` |
+| Gesellschaft | `koerperschaftsteuer`, `gewerbesteuer`, `umsatzsteuer` | wie bei der Person |
+| Gesellschaft | `ebilanz` | dieselben ohne `bescheid-da` |
+| Gesellschaft | `abschluss`, `feststellung` | `fehlt`, `in-arbeit`, `erledigt` |
+| Gesellschaft | `offenlegung` | `fehlt`, `in-arbeit`, `offengelegt` |
+
+- `am`: Tag, an dem es geschehen ist. Nötig bei `abgegeben`, `erledigt` und `offengelegt`. Bei `bescheid-da` das Datum des Bescheids.
+- `transferticket` und `ergebnis`: freiwillig bei Steuererklärungen, EÜR und E-Bilanz, wie oben. Eine abgelehnte Erklärung gilt als nicht abgegeben.
+- `bis`: nur wenn das Finanzamt eine andere Frist gesetzt oder sie verlängert hat.
+- `grund`: nötig bei `nicht-noetig`, z. B. `"Freiberuflich, kein Gewerbe"`.
+- `geprueft`: nur bei `bescheid-da`. `true` heißt: geprüft und bezahlt, es braucht keine Bescheiddatei.
+
+### Zahlungen zwischen den eigenen Akten
+
+`{ "am": "2026-07-01", "richtung": "an", "partner": "…", "art": "darlehen", "betrag": "15000,00" }`
+
+- Jede Zahlung steht in **beiden** Akten: beim Zahler mit `an`, beim Empfänger mit `von`. `am` ist der Tag auf dem eigenen Kontoauszug, `betrag` das, was dort wirklich steht.
+- `partner` ist der `name` der anderen Akte.
+- `art`: `ausschuettung`, `darlehen`, `darlehen-rueckzahlung`, `zinsen`, `gehalt`, `miete`, `rechnung`, `einlage`, `entnahme` oder `sonstiges`.
+
+Gleich heißt: derselbe Betrag und dieselbe Art, höchstens sieben Tage auseinander. Diese sieben Tage sind eine Festlegung des Programms, keine Steuerregel. Alles andere zeigt es als Abweichung. Ob eine Zahlung zwischen den Firmen steuerlich in Ordnung ist, prüft es nicht.
+
+## Wie die Tage entstehen
+
+- **Meldungen, Erklärungen und Vorauszahlungen:** Fällt der letzte Tag auf Samstag, Sonntag oder einen bundesweiten Feiertag, zählt der nächste Werktag. Bei einem Feiertag nur in einzelnen Ländern bleibt der frühere Tag stehen, mit Hinweis.
+- **Abschluss aufstellen, feststellen und offenlegen:** Das Programm verschiebt nicht, weil das nicht belegt ist. Es gibt einen Hinweis.
+- **EÜR und E-Bilanz:** Ein eigener Tag steht nicht im Gesetz. Das Programm nimmt die Frist der Steuererklärung, zu der sie gehören.
+- **Einspruch und freiwillige Erklärung** sind keine Pflicht. Ist der Tag vorbei, gelten sie nicht als überfällig.
+
+## Kalender
+
+`--ics` schreibt alles Offene und Überfällige als ganztägige Termine, am letzten Tag der Frist und ohne Erinnerung. Im Kalender stehen Namen, Fristen und Tage, aber keine Beträge, Steuernummern und Transfertickets. Legst du ihn bei einem Anbieter wie Google oder Apple ab, sieht der diese Angaben.
+
+Die Datei ändert sich nicht von selbst. Hast du etwas erledigt, schreib sie neu. Dieselbe Frist behält ihre Kennung, damit ein Kalender sie wiedererkennt. Ob er beim erneuten Import alte Termine ersetzt oder löscht, hängt vom Kalender ab. Am einfachsten ist ein eigener Kalender nur für Steuern, den du vorher leerst. Zum Abonnieren muss die Datei an einem Ort liegen, den dein Kalender lesen kann. Das Programm lädt sie nirgends hoch.

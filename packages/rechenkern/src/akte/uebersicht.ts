@@ -1,0 +1,192 @@
+/** Alle Fristen aus allen Akten eines Ordners, mit dem Stand je Jahr. */
+import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Quelle, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { type Ordnerdatei, ausBeilage, beilagenart, bescheideOhneDatei } from "./beilagen.ts";
+import { MIT_ZAHLUNG, schlageZahlungenVor, trageAbgabenEin } from "./abgaben.ts";
+import { AKTE_FORMAT, AKTE_NICHT_UNTERSTUETZT, type Akte, type Akteart, PUNKTE, PUNKT_STAENDE, type Punktstand, type Uebersichtsfrist } from "./format.ts";
+import { fristenAusAkte } from "./fristen.ts";
+import { leseAkte } from "./lesen.ts";
+import { type Zahlungsabgleich, gleicheZahlungenAb } from "./zahlungen.ts";
+
+export interface Jahresstand {
+  akte: string;
+  jahr: number;
+  punkte: {
+    schluessel: string;
+    bezeichnung: string;
+    stand: Punktstand;
+    text: string;
+    am: Tag | null;
+    /** null bei „nicht-noetig“ */
+    faellig: Tag | null;
+    zuSpaet: boolean;
+    grund: string | null;
+  }[];
+}
+
+export interface Uebersicht {
+  art: "uebersicht";
+  heute: Tag;
+  akten: { name: string; art: Akteart; datei: string }[];
+  /** Widersprüche und Lücken. Solange hier etwas steht, kann eine Frist fehlen oder falsch sein. */
+  klaeren: { akte: string | null; text: string }[];
+  /** Gebuchte Zahlungen, die zu einer offenen Meldung passen. Eingetragen ist davon nichts. */
+  vorschlaege: { akte: string; text: string }[];
+  /** Überfälliges zuerst, dann nach Tag. Erledigtes und Verstrichenes am Ende. */
+  fristen: Uebersichtsfrist[];
+  staende: Jahresstand[];
+  zahlungen: Zahlungsabgleich;
+  hinweise: string[];
+  quellen: Quelle[];
+  nichtUnterstuetzt: readonly string[];
+}
+
+const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
+
+/** null: kein JSON-Objekt mit unserem Format. Kaputte Dateien, in denen es vorkommt, gehen nicht still verloren. */
+function formatVon(text: string): string | null {
+  try {
+    const daten: unknown = JSON.parse(text);
+    const format = typeof daten === "object" && daten !== null ? (daten as Record<string, unknown>)["format"] : undefined;
+    return typeof format === "string" ? format : null;
+  } catch {
+    return /"(steuern-(?:akte|anteilstausch|schenkung|bescheid|buchungen|verspaetet)\/\d+)"/.exec(text)?.[1] ?? null;
+  }
+}
+
+function leseAkten(dateien: readonly Ordnerdatei[], heute: Tag): Akte[] {
+  const fehler: string[] = [];
+  const akten = dateien.flatMap(({ pfad, text }) => {
+    try {
+      return [leseAkte(pfad, text, heute)];
+    } catch (f) {
+      if (!(f instanceof SteuernFehler)) throw f;
+      fehler.push(...f.meldungen.map((m) => `„${pfad}“: ${m}`));
+      return [];
+    }
+  });
+  for (const [i, a] of akten.entries()) {
+    const davor = akten.slice(0, i);
+    const gleich = davor.find((b) => b.name === a.name);
+    if (gleich) fehler.push(`„${gleich.pfad}“ und „${a.pfad}“ haben denselben Namen „${a.name}“. Jede Person und Firma braucht genau eine Akte mit eigenem Namen.`);
+    const nachbar = davor.find((b) => ordnerVon(b.pfad) === ordnerVon(a.pfad));
+    if (nachbar) fehler.push(`„${nachbar.pfad}“ und „${a.pfad}“ liegen im selben Ordner. Jede Person und Firma braucht einen eigenen.`);
+  }
+  // Fehlt eine Akte nur, weil sie kaputt ist, wäre die Meldung über den Partner irreführend.
+  if (fehler.length === 0) {
+    for (const a of akten) for (const z of a.zahlungen) if (!akten.some((b) => b.name === z.partner)) fehler.push(`„${a.pfad}“: Für den Partner „${z.partner}“ unter „zahlungen“ gibt es keine Akte. Vorhanden: ${akten.map((b) => b.name).join(", ")}. Hier stehen nur Zahlungen zwischen eigenen Akten.`);
+  }
+  if (fehler.length > 0) throw new SteuernFehler([...new Set(fehler)]);
+  return akten;
+}
+
+/** Jahre, die in der Akte stehen müssten, damit die Übersicht bis heute vollständig ist */
+function fehlendeJahre(akte: Akte, heute: Tag): string[] {
+  const jahre = unterstuetzteJahre("uebersicht");
+  const jetzt = jahrVon(heute);
+  const ab = akte.seit === null ? Math.min(...jahre) : jahrVon(akte.seit);
+  const fehlend = jahre.filter((j) => j >= ab && j <= jetzt && !akte.jahre.some((x) => x.jahr === j));
+  return [
+    ...fehlend.map((j) => `Für ${j} steht nichts unter „jahre“. Alle Fristen für dieses Jahr fehlen hier.`),
+    ...(jetzt > Math.max(...jahre) ? [`Für ${jetzt} kennt dieses Programm noch keine Fristen. Hol dir eine neue Version.`] : []),
+  ];
+}
+
+function jahresstaende(akte: Akte, fristen: readonly Uebersichtsfrist[]): Jahresstand[] {
+  return akte.jahre.map(({ jahr, punkte }) => ({
+    akte: akte.name, jahr,
+    punkte: punkte.map((p) => {
+      const f = fristen.find((x) => x.kennung === `${p.schluessel}-${jahr}`);
+      return { schluessel: p.schluessel, bezeichnung: PUNKTE[akte.art][p.schluessel]?.bezeichnung ?? p.schluessel, stand: p.stand, text: p.ergebnis === "abgelehnt" ? "abgelehnt, zählt nicht" : PUNKT_STAENDE[p.stand], am: p.am, faellig: f?.faellig ?? null, zuSpaet: f?.zuSpaet ?? false, grund: p.grund };
+    }),
+  }));
+}
+
+/** „allesErledigtBis“ gilt nur für das, was laufend kommt. Erklärungen, Bescheide, Nachweise und Anzeigen sind dafür zu wichtig. */
+function hakeBisDahinAb({ allesErledigtBis: bis }: Akte, fristen: readonly Uebersichtsfrist[]): void {
+  if (bis !== null) for (const f of fristen) if (/^(voranmeldung|sondervorauszahlung|zusammenfassende-meldung|lohnsteuer|vorauszahlung)-/.test(f.kennung) && f.faellig <= bis) f.stand = "erledigt";
+}
+
+/** Hakt ab, was unter „erledigt“ steht. Was dort nicht hingehört, kommt zurück, damit kein Haken still verloren geht. */
+function hakeAb(akte: Akte, fristen: Uebersichtsfrist[]): string[] {
+  const eigenerStand = new Set(akte.jahre.flatMap((j) => j.punkte.map((p) => `${p.schluessel}-${j.jahr}`)));
+  return akte.erledigt.flatMap(({ frist: kennung, am }) => {
+    if (eigenerStand.has(kennung)) return [`„${kennung}“ steht unter „erledigt“. Trag dafür den Stand unter „jahre“ ein.`];
+    if (kennung.startsWith("nachweis-")) return [`„${kennung}“ steht unter „erledigt“. Trag den Eingang in die Anteilstauschdatei ein, sie prüft ihn.`];
+    if (kennung.startsWith("eigene-")) return [`„${kennung}“ steht unter „erledigt“. Trag dafür „erledigtAm“ unter „weitere“ ein.`];
+    if (MIT_ZAHLUNG.test(kennung)) return [`„${kennung}“ steht unter „erledigt“. Trag Abgabe und Zahlung getrennt unter „abgaben“ ein. Der Haken zählt nicht.`];
+    const treffer = fristen.filter((f) => f.kennung === kennung);
+    const zuFrueh = treffer.find((f) => f.ab !== null && am < f.ab);
+    if (zuFrueh?.ab) return [`„${kennung}“ ist am ${tagAlsText(am)} abgehakt, geht aber erst ab ${tagAlsText(zuFrueh.ab)}. Der Haken zählt deshalb nicht. Bitte prüfen.`];
+    for (const f of treffer) Object.assign(f, { stand: "erledigt", erledigtAm: am, zuSpaet: am > f.faellig });
+    return treffer.length > 0 ? [] : [`„${kennung}“ unter „erledigt“ gehört zu keiner Frist. Die Kennungen stehen in der Übersicht.`];
+  });
+}
+
+const RANG: Readonly<Record<Uebersichtsfrist["stand"], number>> = { ueberfaellig: 0, offen: 1, verstrichen: 2, erledigt: 2 };
+
+/** `dateien`: alle JSON-Dateien des Ordners, der alle Akten enthält. Andere Formate bleiben unbeachtet. `luecken`: was sich nicht lesen ließ. */
+export function berechneUebersicht(dateien: readonly Ordnerdatei[], heute: Tag, luecken: readonly string[] = []): Uebersicht {
+  const mitFormat = dateien.flatMap((d) => {
+    const format = formatVon(d.text);
+    return format === null ? [] : [{ ...d, format }];
+  }).sort((a, b) => (a.pfad < b.pfad ? -1 : 1));
+  const akten = leseAkten(mitFormat.filter((d) => d.format.startsWith(AKTE_FORMAT.replace(/\d+$/, ""))), heute);
+  if (akten.length === 0) throw new SteuernFehler(`In diesem Ordner liegt keine Akte. Leg je Person und Firma einen Ordner mit einer Datei „akte.json“ an. Das Format steht in docs/aktendatei.md.`);
+
+  const klaeren: Uebersicht["klaeren"] = luecken.map((text) => ({ akte: null, text }));
+  const beilagen = new Map<Akte, { art: NonNullable<ReturnType<typeof beilagenart>>; datei: Ordnerdatei }[]>();
+  for (const datei of mitFormat) {
+    if (datei.format.startsWith("steuern-verspaetet/")) klaeren.push({ akte: null, text: `„${datei.pfad}“ nennt verpasste Fristen. Die Übersicht wertet sie nicht aus: Einspruch, Zahlung und Antworten aus dieser Datei fehlen hier. „pnpm steuern verspaetet“ zeigt sie. Trag sie unter „weitere“ ein.` });
+    const art = beilagenart(datei.format);
+    if (art === null) continue;
+    // Zuständig ist die nächste Akte auf dem Weg nach oben.
+    const akte = akten.filter((a) => datei.pfad.startsWith(ordnerVon(a.pfad))).sort((a, b) => ordnerVon(b.pfad).length - ordnerVon(a.pfad).length)[0];
+    if (akte) beilagen.set(akte, [...(beilagen.get(akte) ?? []), { art, datei }]);
+    else klaeren.push({ akte: null, text: `„${datei.pfad}“ liegt in keinem Ordner mit einer Akte. Ihre Fristen fehlen hier.` });
+  }
+
+  const fristen: Uebersichtsfrist[] = [];
+  const staende: Jahresstand[] = [];
+  const vorschlaege: Uebersicht["vorschlaege"] = [];
+  for (const akte of akten) {
+    const beitraege = (beilagen.get(akte) ?? []).map(({ art, datei }) => ausBeilage(akte, art, datei, heute));
+    const eigene = [...fristenAusAkte(akte, heute), ...beitraege.flatMap((b) => b.fristen)];
+    const doppelt = [...new Set(eigene.map((f) => f.kennung).filter((k, i, alle) => alle.indexOf(k) !== i))];
+    hakeBisDahinAb(akte, eigene);
+    const ausAbgaben = trageAbgabenEin(akte, eigene);
+    const ausHaken = hakeAb(akte, eigene);
+    const gebucht = schlageZahlungenVor(eigene, beitraege.flatMap((b) => b.zahlungen ?? []));
+    vorschlaege.push(...gebucht.vorschlaege.map((text) => ({ akte: akte.name, text })));
+    const texte = [
+      ...fehlendeJahre(akte, heute),
+      ...beitraege.flatMap((b) => b.klaeren),
+      ...bescheideOhneDatei(akte, beitraege.flatMap((b) => b.bescheid ?? []), heute),
+      ...doppelt.map((k) => `Zwei Dateien ergeben dieselbe Frist „${k}“: ${eigene.filter((f) => f.kennung === k).map((f) => `„${f.datei}“`).join(" und ")}. Ist eine davon eine Kopie, nimm sie aus dem Ordner. Hake sie nicht unter „erledigt“ ab, das gälte für beide.`),
+      ...ausAbgaben, ...ausHaken, ...gebucht.klaeren,
+      ...offenlegungOhneBeschluss(akte),
+    ];
+    klaeren.push(...texte.map((text) => ({ akte: akte.name, text })));
+    fristen.push(...eigene);
+    staende.push(...jahresstaende(akte, eigene));
+  }
+  fristen.sort((a, b) => RANG[a.stand] - RANG[b.stand] || (a.faellig < b.faellig ? -1 : a.faellig > b.faellig ? 1 : 0));
+
+  return {
+    art: "uebersicht", heute, akten: akten.map((a) => ({ name: a.name, art: a.art, datei: a.pfad })), klaeren, vorschlaege, fristen, staende, zahlungen: gleicheZahlungenAb(akten),
+    hinweise: [
+      "Ob etwas erledigt ist, steht nur in der Akte. Das Programm sieht nicht, was beim Finanzamt angekommen ist.",
+      "Ein Zahltag ist erst eingehalten, wenn das Geld beim Finanzamt oder der Gemeinde ist. Überweise ein paar Tage vorher.",
+    ],
+    quellen: Object.values(ladeWissen("uebersicht", Math.max(...unterstuetzteJahre("uebersicht"))).datei.quellen),
+    nichtUnterstuetzt: AKTE_NICHT_UNTERSTUETZT,
+  };
+}
+
+function offenlegungOhneBeschluss(akte: Akte): string[] {
+  return akte.jahre.flatMap(({ jahr, punkte }) => {
+    const stand = (s: string): Punktstand | undefined => punkte.find((p) => p.schluessel === s)?.stand;
+    return stand("offenlegung") === "offengelegt" && stand("feststellung") !== "erledigt" ? [`Abschluss ${jahr}: Er ist offengelegt, aber noch nicht festgestellt. Offengelegt wird der festgestellte Abschluss (§ 325 Abs. 1 HGB). Bitte prüfen.`] : [];
+  });
+}

@@ -1,0 +1,31 @@
+{
+  "format": "steuern-anteilstausch/1",
+  "gruender": "Mira Sandkorn (erfunden)",
+  "holding": "Sandkorn Holding GmbH (erfunden)",
+  "gesellschaft": "Wolkenwerk GmbH (erfunden)",
+  "stammkapital": "25000,00",
+  "einbringung": {
+    "vertrag": "2026-02-16",
+    "uebergang": "2026-03-02",
+    "nennbetrag": "17500,00",
+    "stimmrechteDanach": "70",
+    "neueAnteile": "ja",
+    "anschaffungskosten": "17500,00",
+    "sonstigeGegenleistung": "0,00",
+    "antragGestellt": "2026-06-10",
+    "schlussbilanzAbgegeben": null,
+    "gemeinerWert": "720000,00",
+    "kosten": "2500,00"
+  },
+  "nachweise": [],
+  "schritte": [],
+  "ausschluss": {
+    "betriebsvermoegen": false,
+    "keineNatuerlichePerson": false,
+    "ausland": false,
+    "andererWert": false,
+    "schonGesperrt": false,
+    "mitBetrieb": false,
+    "verschiedeneTage": false
+  }
+}

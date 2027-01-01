@@ -98,6 +98,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Verspätung: Für verspätete Voranmeldungen und Lohnsteueranmeldungen nennt § 152 Abs. 8 AO keinen Satz. Der Betrag bleibt offen.
 - Verspätung: Das AO-Handbuch 2026 kennt den Zinssatz von 0,3 % ab 2027 noch nicht. Belegt ist er durch das Bundesgesetzblatt: Art. 20 Nr. 17 des Jahressteuergesetzes 2026 (BGBl. 2026 I Nr. 408) fasst § 238 Abs. 1a AO neu, Art. 22 regelt die Anwendung auf Zinsen ab 01.01.2027.
 - Verspätung: Seit welchem Jahr Kleinunternehmer keine Umsatzsteuer-Jahreserklärung mehr abgeben müssen. Geprüft ist nur das heutige Recht (§ 19 Abs. 1 Satz 2 UStG). Das Programm fragt nach der Pflicht und entscheidet sie nicht.
+- Alle Fristen: Ob sich die Tage für Aufstellen und Feststellen des Abschlusses an einem Wochenende verschieben (§ 264 Abs. 1 HGB, § 42a Abs. 2 GmbHG). Das Programm verschiebt nicht und weist darauf hin.
+- Alle Fristen: Ein eigener Tag für EÜR und E-Bilanz. § 60 EStDV und § 5b EStG nennen keinen. Das Programm nimmt die Frist der Steuererklärung.
+- Alle Fristen: Ob eine vom Finanzamt verlängerte Frist auf den nächsten Werktag rückt. Das hängt vom Schreiben ab (§ 108 Abs. 3 und 5 AO). Das Programm verschiebt nicht und weist darauf hin.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 

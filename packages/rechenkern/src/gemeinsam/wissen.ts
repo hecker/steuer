@@ -44,6 +44,7 @@ import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "j
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
+import uebersicht2027 from "../../wissen/2027/uebersicht.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2027 from "../../wissen/2027/zusammenfassende-meldung.json" with { type: "json" };
@@ -141,6 +142,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
+  // Die Fristen sind für alle drei Jahre gleich, die längeren Übergangsfristen für Erklärungen endeten mit 2024 (Art. 97 § 36 EGAO).
+  { ...uebersicht2027, jahr: 2025 }, { ...uebersicht2027, jahr: 2026 }, uebersicht2027,
 ];
 
 export class Wissen {
@@ -178,6 +181,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   schenkung: "Schenkung- und Erbschaftsteuer",
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
+  uebersicht: "Übersicht aller Fristen",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",

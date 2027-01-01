@@ -235,6 +235,7 @@ ${auftrag(wurzel)}
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
+- [Aktendatei](${REPO}/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;

@@ -82,6 +82,8 @@ export interface Bestand {
   /** Voller Pfad des Ordners */
   wurzel: string;
   dateien: Datei[];
+  /** Aktendateien. Aus ihnen kommt die Seite mit allen Fristen. */
+  akten: string[];
   /** JSON-Dateien, die ein anderes Format haben */
   andere: string[];
   /** Offene Fragen, die zu keiner lesbaren Datei gehören */
@@ -144,7 +146,7 @@ const genannteBelege = (text: string): string[] => [...text.matchAll(/"beleg"\s*
   }
 });
 
-function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
+function lade(wurzel: string, pfad: string, heute: Tag): Geladen | "akte" | null {
   let geaendert: Date | null = null;
   let text = "";
   const kaputt = (fehler: readonly string[], jahrFehlt: number | null = null): Geladen =>
@@ -155,6 +157,7 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
     text = gelesen.text;
     const { format, jahr } = kopfVon(gelesen.text);
     if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
+    if (format?.startsWith("steuern-akte/")) return "akte";
     if (format?.startsWith("steuern-anteilstausch/")) {
       const ergebnis = berechneAnteilstausch(gelesen.text, heute);
       return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis } };
@@ -193,9 +196,9 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
 }
 
 /** Gerechnetes je Ordner, damit nicht jede Seite alles neu rechnet. Gilt nur, solange Datei und Tag gleich bleiben. */
-const speicher = new Map<string, Map<string, { stand: string; geladen: Geladen | null }>>();
+const speicher = new Map<string, Map<string, { stand: string; geladen: Geladen | "akte" | null }>>();
 
-function ladeAlle(wurzel: string, pfade: readonly string[], heute: Tag): Map<string, Geladen | null> {
+function ladeAlle(wurzel: string, pfade: readonly string[], heute: Tag): Map<string, Geladen | "akte" | null> {
   const bisher = speicher.get(wurzel);
   const neu = new Map(pfade.flatMap((pfad) => {
     // Der Stand wird vor dem Lesen bestimmt: Ändert sich die Datei dazwischen, liest die nächste Seite neu.
@@ -217,6 +220,7 @@ function kopfVon(text: string): { format: string | null; jahr: number | null } {
     if (typeof format !== "string" || !format.startsWith("steuern-")) return { format: null, jahr: null };
     return { format, jahr: Number.isInteger(jahr) ? (jahr as number) : null };
   } catch {
+    if (text.includes('"steuern-akte/')) return { format: "steuern-akte/", jahr: null };
     return { format: /"steuern-(buchungen|holding|anteilstausch)\//.test(text) ? "steuern-?" : null, jahr: null };
   }
 }
@@ -274,11 +278,12 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
   const inhalt = durchsuche(wurzel);
   const suche = belegsuche(wurzel, inhalt);
   const dateien: Datei[] = [];
+  const akten: string[] = [];
   const andere: string[] = [];
   const benutzt = new Set<string>();
   for (const [pfad, geladen] of ladeAlle(wurzel, inhalt.dateien.filter((d) => d.toLowerCase().endsWith(".json")), heute)) {
-    if (!geladen) {
-      andere.push(pfad);
+    if (!geladen || geladen === "akte") {
+      (geladen ? akten : andere).push(pfad);
       continue;
     }
     const { datei, genannt } = geladen;
@@ -337,5 +342,5 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     for (const d of passend) if (d.art !== "kaputt") d.fragen.push(...fragen);
     if (passend.length === 0) fragenOhneDatei.push(...fragen);
   }
-  return { heute, wurzel, dateien, andere, fragenOhneDatei, ungebucht, inhalt };
+  return { heute, wurzel, dateien, akten, andere, fragenOhneDatei, ungebucht, inhalt };
 }
