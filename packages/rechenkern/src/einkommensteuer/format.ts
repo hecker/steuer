@@ -11,7 +11,7 @@ export const EST_AUSSCHLUESSE = {
   rente: "Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.",
   kapitalOhneDatei: "Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.",
   weitereEinkuenfte: "Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.",
-  weitererBetrieb: "Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibt Land- und Forstwirtschaft.",
+  weitererBetrieb: "Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft.",
   betriebsende: "Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.",
   verluste: "Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.",
   alter: "Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).",
@@ -71,6 +71,8 @@ export interface EstPerson {
     krypto: boolean;
     /** „objekt“ aus jeder Vermietungsdatei. Gehört es beiden, steht es bei beiden. */
     vermietung: string[];
+    /** „name“ aus jeder Feststellungsdatei, z. B. einer GbR. Fehlt das Feld, gibt es keine. */
+    beteiligungen: string[];
   };
   /** Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, soweit es nicht auf der Lohnsteuerbescheinigung steht */
   lohnersatz: Cent;
@@ -121,6 +123,8 @@ export interface Einkommensteuerangaben {
   jahr: number;
   veranlagung: "einzeln" | "zusammen";
   personen: EstPerson[];
+  /** Antwort auf die Nachfrage, ob eine Wohnung doppelt angehängt ist: Namen aus Vermietungs- und Feststellungsdatei, die verschiedene Wohnungen sind. Darf fehlen. */
+  verschiedeneWohnungen: string[];
   kinder: EstKind[];
   spenden: Cent;
   kirchensteuer: { gezahlt: Cent; erstattet: Cent };

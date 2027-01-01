@@ -35,6 +35,8 @@ Quellen zum Nachlesen: § 15 Abs. 2 und § 18 Abs. 1 EStG auf gesetze-im-interne
 
 Ist es geklärt und ein Gewerbe, weiter. Ist es offen, halt an: Der Mensch fragt das Finanzamt oder eine Steuerberatung. Ein Einkommensteuerbescheid als Freiberufler bindet bei der Gewerbesteuer nicht (H 14.1 GewStH). Gibt es beides nebeneinander, bricht das Programm ab.
 
+Eine **GbR** geht hier nicht. Ihren Gewinn teilt `.agents/skills/feststellung/SKILL.md` auf und schätzt dabei die Gewerbesteuer.
+
 ## 2. EÜR fertig machen
 
 Der Gewinn kommt aus der Buchungsdatei. Fehlt sie oder ist sie nicht geprüft, zuerst `.agents/skills/euer/SKILL.md`. Dort muss `rechtsform` `einzelunternehmen` sein.

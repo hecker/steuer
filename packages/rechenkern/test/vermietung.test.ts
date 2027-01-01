@@ -262,7 +262,7 @@ test("Verlust und Leerstand", () => {
 
 test("Ausschlüsse, fehlende Antworten und Tippfehler brechen ab", () => {
   for (const feld of Object.keys((JSON.parse(BEISPIEL) as Roh)["ausschluss"])) {
-    fehler((d) => { d.ausschluss[feld] = true; }, new RegExp(`„${feld}“: .*nicht unterstützt`));
+    fehler((d) => { d.ausschluss[feld] = true; }, new RegExp(`„${feld}“: .*${feld === "miteigentum" ? "Befehl „feststellung“" : "nicht unterstützt"}`));
     fehler((d) => { delete d.ausschluss[feld]; }, new RegExp(`„${feld}“ fehlt`));
   }
   fehler((d) => { d.mieten = []; }, /„mieten“ gibt es hier nicht/);

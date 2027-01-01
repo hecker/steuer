@@ -72,8 +72,8 @@ function leseGebaeude(l: HoldingLeser, jahr: number, wissen: Wissen, ganz: boole
   return { erwerb, fertigstellungsjahr, uebergang, gebaeudekosten, bodenkosten, abschreibung, bisherAbgeschrieben, nachtraeglich };
 }
 
-/** Liest und prüft die Vermietungsdatei. Bei jedem Fehler wird abgebrochen. */
-export function leseVermietung(json: string): Vermietung {
+/** Liest und prüft die Vermietungsdatei. Bei jedem Fehler wird abgebrochen. `gemeinsam`: Sie gehört zu einer Feststellungsdatei, „miteigentum“ ist dann erlaubt. */
+export function leseVermietung(json: string, { gemeinsam = false } = {}): Vermietung {
   const daten = leseJson(json);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Vermietungsdatei muss ein JSON-Objekt enthalten.");
   if (daten["format"] !== VERMIETUNG_FORMAT) throw new SteuernFehler(`Vermietungsdatei: Unbekanntes Format „${String(daten["format"])}“. Erwartet wird "format": "${VERMIETUNG_FORMAT}".`);
@@ -82,13 +82,13 @@ export function leseVermietung(json: string): Vermietung {
   kopf.roh("format");
   const jahr = kopf.ganzeZahl("jahr", 2000, 2100);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  const v = leseObjekt(kopf, jahr, true);
+  const v = leseObjekt(kopf, jahr, true, gemeinsam);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return v;
 }
 
 /** Ein Objekt mit allen Angaben. Fehler sammelt `kopf`. Gehört es einem Ehepaar, steht „miteigentum“ nicht in der Datei. */
-export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boolean): Vermietung {
+export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boolean, gemeinsam = false): Vermietung {
   const { fehler } = kopf;
   const wissen = ladeWissen("vermietung", jahr);
   const tage = wissen.wert("kurzeZeitTage");
@@ -96,7 +96,8 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   const ausschluss = kopf.abschnitt("ausschluss");
   for (const [feld, text] of Object.entries(VERMIETUNG_AUSSCHLUESSE)) {
     if (feld === "miteigentum" && !mitMiteigentum) continue;
-    if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} ${feld === "miteigentum" ? "Alles andere" : "Das"} wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+    if (!ausschluss.antwort(feld) || (gemeinsam && feld === "miteigentum")) continue;
+    ausschluss.melde(`„${feld}“: ${text} ${feld === "miteigentum" ? "Sonst rechnet der Befehl „feststellung“ Überschuss und Anteile, diese Datei hängst du dort mit --anlage an." : "Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden."}`);
   }
   ausschluss.unbekannteFelder();
 

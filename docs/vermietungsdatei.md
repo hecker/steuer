@@ -1,6 +1,6 @@
 # Vermietungsdatei
 
-Eine JSON-Datei je Jahr für vermietete Wohnungen und Häuser in Deutschland, die dir privat gehören. Gehört dir ein Objekt allein, reicht das Format auf dieser Seite. Für mehrere Objekte, gemeinsames Eigentum von Ehepaaren, geteilte Darlehen und den Vergleich mit dem Vorjahr gibt es [eine Datei für alle](#mehrere-objekte). Daraus rechnet das Programm den Überschuss für die **Anlage V** der Einkommensteuererklärung ([§ 21 EStG](https://www.gesetze-im-internet.de/estg/__21.html)).
+Eine JSON-Datei je Jahr für vermietete Wohnungen und Häuser in Deutschland, die dir privat gehören. Gehört dir ein Objekt allein, reicht das Format auf dieser Seite. Für mehrere Objekte, gemeinsames Eigentum von Ehepaaren, geteilte Darlehen und den Vergleich mit dem Vorjahr gibt es [eine Datei für alle](#mehrere-objekte). Gehört es mehreren, die keine gemeinsame Steuererklärung abgeben, rechnet der Befehl `feststellung` die Anteile. Daraus rechnet das Programm den Überschuss für die **Anlage V** der Einkommensteuererklärung ([§ 21 EStG](https://www.gesetze-im-internet.de/estg/__21.html)).
 
 ```sh
 pnpm steuern anlage-v <datei>          # zum Lesen
@@ -14,6 +14,13 @@ Fertige Beispiele: [`vermietung-2025.json`](../beispiel/vermietung-2025.json) f�
 - Alle Beträge sind mit Umsatzsteuer, nur `netto` ist ohne.
 - Jede Liste muss da sein. Gibt es nichts, schreib `[]`.
 - Bei jedem Fehler bricht das Programm ab.
+
+Gehört die Wohnung mehreren, gibt es zwei Wege:
+
+- **Ehepaar mit gemeinsamer Steuererklärung:** Nehmt [die Datei für mehrere Objekte](#mehrere-objekte), auch bei nur einer Wohnung.
+- **Alle anderen:** Trag `"miteigentum": true` ein und hier die Zahlen für die ganze Wohnung. Dann bricht `anlage-v` ab, und der Befehl `feststellung` rechnet Überschuss und Anteile, siehe [Feststellungsdatei](feststellungsdatei.md). Das geht auch für ein Ehepaar, z. B. wenn das Finanzamt eine Feststellungserklärung verlangt.
+
+Nehmt für eine Wohnung nur einen Weg, sonst zählt sie doppelt. `est` bricht dann ab oder fragt nach. Steht sie unter zwei Namen da, warnt es nur. Die Anteile zum Eintragen können sich zwischen den Wegen um bis zu 3 € unterscheiden: Die Datei für mehrere Objekte rundet jede Zeile und teilt dann auf, `feststellung` rundet jeden Anteil für sich.
 
 ## Kopf
 

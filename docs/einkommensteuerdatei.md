@@ -10,6 +10,7 @@ Die Datei enthält alles Private: Personen, Kinder, Vorsorge, Spenden, Krankheit
 | Gewerbesteuer, nur mit `ausDatei` | [Gewerbesteuerdatei](gewerbesteuerdatei.md) | `betrieb`, gleich wie der Name der Firma |
 | Lohn | [Datei für die Anlage N](anlage-n-datei.md), je Person eine | `name` der Person |
 | Vermietung | [Vermietungsdatei](vermietungsdatei.md), je Wohnung eine oder eine für alle | `objekt`, bei mehreren auch die Namen der Personen |
+| Anteil an einer GbR oder gemeinsamen Vermietung | [Feststellungsdatei](feststellungsdatei.md) und dazu die Buchungs- oder Vermietungsdatei der Gemeinschaft | `name` der Gemeinschaft und `name` der Person |
 | Kapitalerträge | [Datei für die Anlage KAP](anlage-kap-datei.md) | `name` der Person |
 | Krypto | [Kryptodatei](kryptodatei.md) | `name` der Person |
 
@@ -26,6 +27,7 @@ Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/REA
 
 - [`familie-einkommensteuer-2025.json`](../beispiel/familie-einkommensteuer-2025.json): Paar mit zwei Kindern, Lohn, Betrieb und Vermietung
 - [`maklerin-einkommensteuer-2025.json`](../beispiel/maklerin-einkommensteuer-2025.json): alleinstehend mit Gewerbe
+- [`gbr-einkommensteuer-2025.json`](../beispiel/gbr-einkommensteuer-2025.json): alleinstehend, Anteil an einer GbR und an einer gemeinsamen Wohnung
 
 ## Felder
 
@@ -37,6 +39,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/einkommensteuer/format.ts) |
 | `veranlagung` | `einzeln` oder `zusammen` (Ehe oder eingetragene Lebenspartnerschaft, gemeinsame Erklärung) |
 | `personen` | eine oder zwei, siehe unten. Die erste ist „Person A“ im Formular |
+| `verschiedeneWohnungen` | nur, wenn das Programm danach fragt: Namen aus Vermietungs- und Feststellungsdatei, z. B. `["Wohnung 1", "Wohnung 2"]`. Damit bestätigt ihr, dass es nicht dieselbe Wohnung ist. Sonst weglassen |
 | `kinder` | siehe unten |
 | `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung, von beiden |
 | `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die, die eine Bank auf Zinsen einbehält |
@@ -53,7 +56,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | --- | --- |
 | `name` | genau wie in den Dateien zu Lohn, Kapital und Krypto |
 | `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Die Kirchensteuer selbst rechnet das Programm nicht. Hat die Person Kapitalerträge, bricht es ab |
-| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `vermietung` (Liste der `objekt`-Namen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
+| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `vermietung` (Liste der `objekt`-Namen), `beteiligungen` (Liste der `name` aus den Feststellungsdateien, darf fehlen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
 | `lohnersatz` | Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, laut Bescheinigung. Was auf der Lohnsteuerbescheinigung steht, gehört nur in die Datei für die Anlage N |
 | `altersvorsorge` | `arbeitnehmeranteil` (Nr. 23 der Lohnsteuerbescheinigung), `arbeitgeberanteil` (Nr. 22). Selbst gezahlt: `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup) |
 | `krankenversicherung` | siehe unten |
@@ -62,7 +65,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | `weitereVorsorge` | `arbeitslosigkeit` (Nr. 27), `erwerbsunfaehigkeit` (nur eigenständige Verträge), `unfallHaftpflichtRisikoleben`. Keine Sachversicherungen wie Hausrat |
 | `behinderung` | `null` oder `grad`, `merkzeichen` (`nein`, `G`, `aG`) und `hilflosOderBlind` (Merkzeichen H, Bl, TBl oder Pflegegrad 4 oder 5) |
 | `hinterbliebenenPauschbetrag` | `true`, wenn Hinterbliebenenbezüge bewilligt sind, z. B. aus der Unfallversicherung |
-| `gewerbesteuer` | `null` ohne Gewerbe, sonst siehe unten |
+| `gewerbesteuer` | `null` ohne eigenes Gewerbe, sonst siehe unten. Die Gewerbesteuer einer GbR steht in der Feststellungsdatei |
 
 ### `krankenversicherung`
 

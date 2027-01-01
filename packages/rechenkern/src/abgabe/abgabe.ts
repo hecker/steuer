@@ -56,6 +56,9 @@ import { type Zeitraum, leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
 import { berechneAnlageV } from "../vermietung/anlagev.ts";
 import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
+import { berechneFeststellung, leseGrundlage } from "../feststellung/feststellung.ts";
+import { FESTSTELLUNG_FORMAT } from "../feststellung/format.ts";
+import { leseFeststellung } from "../feststellung/lesen.ts";
 import { VERMIETUNGEN_FORMAT } from "../vermietung/objekte-format.ts";
 import { leseVermietungen } from "../vermietung/objekte-lesen.ts";
 import { berechneAnlagenV } from "../vermietung/objekte.ts";
@@ -110,7 +113,7 @@ const NUR_ANLAGE: Readonly<Record<string, string>> = {
 };
 const BEKANNT: ReadonlySet<string> = new Set([
   FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT,
-  ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, ...Object.keys(NICHT_PRUEFBAR),
+  ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, FESTSTELLUNG_FORMAT, ...Object.keys(NICHT_PRUEFBAR),
 ]);
 function oeffne(name: string, inhalt: string): { datei: Datei; geschaetzt: Geschaetzt[] } {
   try {
@@ -183,7 +186,13 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
   const ohne = { fehlt: [], hinweise: [] };
   if (haupt.format === EST_FORMAT) {
     const r = berechneEinkommensteuer(leseEinkommensteuer(haupt.text), texte, e.heute);
-    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: [], hinweise: r.warnungen };
+  }
+  if (haupt.format === FESTSTELLUNG_FORMAT) {
+    const [grundlage, ...weitere] = texte.map(leseGrundlage);
+    if (!grundlage || weitere.length > 0) throw new SteuernFehler("Zu einer Feststellungsdatei gehört genau eine Datei hinter --anlage: die Buchungsdatei der GbR oder die Vermietungsdatei mit „miteigentum“: true.");
+    const r = berechneFeststellung(leseFeststellung(haupt.text), grundlage);
+    return { was: `Feststellungserklärung ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.abgabe.frist, text: `Feststellungserklärung für ${r.jahr} ohne Steuerberatung: bis ${tagAlsText(r.abgabe.frist)}` }, ...ohne };
   }
   if (haupt.format === OFFENLEGUNG_FORMAT) {
     const r = bereiteOffenlegungVor(haupt.text, texte, e.heute);

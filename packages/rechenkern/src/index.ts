@@ -90,6 +90,9 @@ export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, be
 export * from "./wegzug/format.ts";
 export { type Anteilsergebnis, type Leitungspruefung, type Wegzug, type Wegzugergebnis, type Wegzugsteuer, berechneWegzug } from "./wegzug/wegzug.ts";
 export { type Rate, type Rueckkehrfrist, type Wohndauer } from "./wegzug/fristen.ts";
+export * from "./feststellung/format.ts";
+export { leseFeststellung } from "./feststellung/lesen.ts";
+export { type Anteilswerte, type Feststellung, type Feststellungseintrag, berechneFeststellung, leseGrundlage } from "./feststellung/feststellung.ts";
 export * from "./gewerbesteuer/format.ts";
 export { leseGewerbesteuerangaben } from "./gewerbesteuer/lesen.ts";
 export { type Gewerbesteuererklaerung, berechneGewerbesteuererklaerung } from "./gewerbesteuer/gewerbesteuer.ts";

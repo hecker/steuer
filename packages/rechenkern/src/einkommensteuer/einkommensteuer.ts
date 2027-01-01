@@ -9,6 +9,7 @@ import {
 } from "./abzuege.ts";
 import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
 import { type EstEintragung, eintragungen } from "./eintragungen.ts";
+import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Einkommensteuerangaben } from "./format.ts";
 import { ab, auf, einkunft } from "./runden.ts";
 import { solidaritaetszuschlag, steuerMitProgression } from "./tarif.ts";
@@ -16,6 +17,8 @@ import { EST_NICHT_UNTERSTUETZT } from "./umfang.ts";
 
 export interface EstGewerbesteuer {
   name: string;
+  /** Nur bei einem Anteil: Name der GbR */
+  beteiligung?: string;
   messbetragCent: Cent;
   zuZahlenCent: Cent;
   /** true: aus Gewinn und Hebesatz geschätzt, nicht aus den Bescheiden */
@@ -26,7 +29,10 @@ export interface EstGewerbesteuer {
 export interface EstPersonenwerte {
   name: string;
   betrieb: { firma: string; freiberuf: boolean; gewinnCent: Cent; einkuenfteCent: Cent } | null;
+  /** Anteile an GbR und gemeinsamer Vermietung laut Feststellungsdatei */
+  beteiligungen: { name: string; einkunftsart: FeststellungArt; anteilCent: Cent; einkuenfteCent: Cent }[];
   lohnCent: Cent | null;
+  /** Mit Anteilen an gemeinsamer Vermietung */
   vermietungCent: Cent | null;
   kryptoCent: Cent | null;
   /** Steuerfrei, erhöht aber den Steuersatz */
@@ -75,6 +81,8 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent">
   /** Alle Personen, mit „und“ verbunden */
   name: string;
   veranlagung: "einzeln" | "zusammen";
+  /** Vor dem Ergebnis zu lesen: Trifft eine Warnung zu, ist das Ergebnis falsch. */
+  warnungen: string[];
   personen: EstPersonenwerte[];
   gewerbesteuer: EstGewerbesteuer[];
   /** tarif: Die Erträge stehen in „summeEinkuenfteCent“ und „tariflicheSteuerCent“. abgeltung: „steuerCent“ ist in „einkommensteuerCent“ enthalten. */
@@ -97,6 +105,15 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent">
   rechenweg: string[];
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
+}
+
+/** Dieselbe Wohnung unter zwei Namen erkennt das Programm nicht. Darum fragt es immer, wenn beides vorkommt. */
+function doppelteWohnung(anlagen: readonly Personenanlagen[]): string[] {
+  const namen = (liste: string[]): string => [...new Set(liste)].map((n) => `„${n}“`).join(", ");
+  const objekte = namen(anlagen.flatMap((p) => p.vermietung.map((v) => v.objekt)));
+  const gemeinsam = namen(anlagen.flatMap((p) => p.beteiligungen.filter((b) => b.feststellung.einkunftsart === "vermietung").map((b) => b.feststellung.name)));
+  if (objekte === "" || gemeinsam === "") return [];
+  return [`Sind das wirklich verschiedene Wohnungen? Laut Vermietungsdatei: ${objekte}. Laut Feststellungsdatei: ${gemeinsam}. Ist eine davon dieselbe unter anderem Namen, zählt sie hier doppelt und das Ergebnis ist falsch. Lass dann einen der beiden Wege weg und rechne neu.`];
 }
 
 /** Lohnersatz nach Abzug des Arbeitnehmer-Pauschbetrags, soweit der Lohn ihn nicht schon verbraucht (§ 32b Abs. 2 Nr. 1 EStG) */
@@ -127,17 +144,18 @@ function pflichtgruende(a: Einkommensteuerangaben, anlagen: readonly Personenanl
 
 function personenwerte(p: Personenanlagen, jahr: number): EstPersonenwerte {
   const b = p.betrieb;
+  const beteiligungen = p.beteiligungen.map(({ feststellung: f, anteil: a }) => ({ name: f.name, einkunftsart: f.einkunftsart, anteilCent: a.einkuenfteCent, einkuenfteCent: einkunft(a.einkuenfteCent) }));
+  const gemeinsam = beteiligungen.filter((x) => x.einkunftsart === "vermietung");
   return {
     name: p.person.name,
     betrieb: b && { firma: b.buchhaltung.firma.name, freiberuf: b.buchhaltung.firma.rechtsform === "freiberufler", gewinnCent: b.euer.gewinnCent, einkuenfteCent: einkunft(b.euer.gewinnCent) },
+    beteiligungen,
     lohnCent: p.lohn && einkunft(p.lohn.einkuenfteCent),
-    vermietungCent: p.vermietung.length === 0 ? null : einkunft(summe(p.vermietung.map((v) => v.ueberschussCent))),
+    vermietungCent: p.vermietung.length + gemeinsam.length === 0 ? null : einkunft(summe(p.vermietung.map((v) => v.ueberschussCent))) + summe(gemeinsam.map((x) => x.einkuenfteCent)),
     kryptoCent: p.krypto && einkunft(p.krypto.veraeusserungen.zuVersteuernCent + p.krypto.leistungen.zuVersteuernCent),
     lohnersatzCent: lohnersatz(p, jahr),
   };
 }
-
-const gewerblicheEinkuenfte = (p: EstPersonenwerte): Cent => (p.betrieb && !p.betrieb.freiberuf ? p.betrieb.einkuenfteCent : 0);
 
 function gewerbesteuer({ person, gewerbesteuer: erklaerung }: Personenanlagen, gewinn: Cent, jahr: number, w: Wissen): EstGewerbesteuer | null {
   const g = person.gewerbesteuer;
@@ -152,7 +170,16 @@ function gewerbesteuer({ person, gewerbesteuer: erklaerung }: Personenanlagen, g
   return { name: person.name, messbetragCent: s.messbetrag, zuZahlenCent: s.gewerbesteuer, geschaetzt: true };
 }
 
-const einzelne = (p: EstPersonenwerte): Cent[] => [p.betrieb?.einkuenfteCent ?? 0, p.lohnCent ?? 0, p.vermietungCent ?? 0, p.kryptoCent ?? 0];
+/** Anteile der Person an der Gewerbesteuer ihrer Gesellschaften (§ 35 Abs. 2 EStG) */
+const ausBeteiligungen = ({ person, beteiligungen }: Personenanlagen): EstGewerbesteuer[] => beteiligungen.flatMap(({ feststellung: f, anteil: a }) =>
+  f.gewerbesteuer ? [{ name: person.name, beteiligung: f.name, messbetragCent: a.messbetragCent ?? 0, zuZahlenCent: a.gewerbesteuerCent ?? 0, geschaetzt: f.gewerbesteuer.geschaetzt }] : []);
+
+/** Eigener Betrieb und Anteile derselben Einkunftsart zusammen, Verluste verrechnet */
+const betrieblich = (p: EstPersonenwerte, freiberuf: boolean): Cent =>
+  (p.betrieb?.freiberuf === freiberuf ? p.betrieb.einkuenfteCent : 0) + summe(p.beteiligungen.filter((b) => b.einkunftsart === (freiberuf ? "freiberuflich" : "gewerblich")).map((b) => b.einkuenfteCent));
+/** Je Einkunftsart ein Wert, darauf kommt es beim Höchstbetrag nach § 35 EStG an. */
+const gewerblicheEinkuenfte = (p: EstPersonenwerte): Cent => betrieblich(p, false);
+const einzelne = (p: EstPersonenwerte): Cent[] => [betrieblich(p, false), betrieblich(p, true), p.lohnCent ?? 0, p.vermietungCent ?? 0, p.kryptoCent ?? 0];
 const positive = (werte: readonly Cent[]): Cent => summe(werte.filter((x) => x > 0));
 
 interface Eingang {
@@ -185,7 +212,7 @@ function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCe
 
   const b = belastungen(a, gesamtbetragCent, w);
   const einkommenCent = gesamtbetragCent - v.altersvorsorge.abziehbarCent - v.sonstigeVorsorge.abziehbarCent - uebrige - b.abziehbarCent - b.pauschbetraegeCent;
-  const neben = personen.some((p) => p.lohnCent !== null) ? summe(personen.flatMap((p) => [p.betrieb?.einkuenfteCent ?? 0, p.vermietungCent ?? 0, p.kryptoCent ?? 0])) : 0;
+  const neben = personen.some((p) => p.lohnCent !== null) ? summe(personen.flatMap((p) => [betrieblich(p, false), betrieblich(p, true), p.vermietungCent ?? 0, p.kryptoCent ?? 0])) : 0;
   const haerteausgleichCent = haerteausgleich(neben, w);
   const vorKindern = einkommenCent - haerteausgleichCent;
 
@@ -240,7 +267,8 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   const anlagen = ordneAnlagenZu(a, anlagenTexte, heute);
   const personen = anlagen.map((p) => personenwerte(p, jahr));
   const steuerJe = anlagen.map((p, i) => gewerbesteuer(p, personen[i]?.betrieb?.einkuenfteCent ?? 0, jahr, w));
-  const steuern = steuerJe.filter((s) => s !== null);
+  const anteilJe = anlagen.map(ausBeteiligungen);
+  const steuern = anlagen.flatMap((_, i) => [...(steuerJe[i] ? [steuerJe[i]] : []), ...(anteilJe[i] ?? [])]);
   const v = vorsorge(a, w);
   const eingang: Eingang = { a, personen, steuern, v, w };
 
@@ -271,20 +299,24 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   const estRest = einkommensteuerCent - angerechnet.lohnsteuerCent - angerechnet.kapitalertragsteuerCent - angerechnet.vorauszahlungenCent;
   const soliRest = soli - angerechnet.soliLohnCent - angerechnet.soliKapitalCent - angerechnet.soliVorauszahlungenCent;
 
-  const nurLohn = personen.every((p) => p.betrieb === null && p.vermietungCent === null && p.kryptoCent === null) && personen.some((p) => p.lohnCent !== null);
+  const nurLohn = personen.every((p) => p.betrieb === null && p.beteiligungen.length === 0 && p.vermietungCent === null && p.kryptoCent === null) && personen.some((p) => p.lohnCent !== null);
   const pflicht = nurLohn ? pflichtgruende(a, anlagen, w) : [];
   const betriebe = personen.map((p, i) => (p.betrieb ? { freiberuf: p.betrieb.freiberuf, gewinnCent: p.betrieb.einkuenfteCent, steuer: steuerJe[i] ?? null } : null));
+  const anteile = anlagen.map((p, i) => p.beteiligungen.map(({ feststellung: f }, n) => ({
+    name: f.name, einkunftsart: f.einkunftsart, paarZusammen: f.paarZusammen, einkuenfteCent: personen[i]?.beteiligungen[n]?.einkuenfteCent ?? 0,
+    steuer: anteilJe[i]?.find((s) => s.beteiligung === f.name) ?? null,
+  })));
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0) };
   const { solidaritaetszuschlagCent: _, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
-    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, personen,
+    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: doppelteWohnung(anlagen), personen,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
     gewerbesteuer: steuern, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest },
     abgabefrist: fristSteuererklaerungen(jahr),
     pflichtgruende: pflicht,
     freiwilligBis: nurLohn && pflicht.length === 0 ? `${jahr + w.wert("antragsfrist")}-12-31` as Tag : null,
-    eintragungen: eintragungen(a, betriebe, imTarif && kap ? kap.person : null, w),
+    eintragungen: eintragungen(a, betriebe, anteile, imTarif && kap ? kap.person : null, w),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
   };
   return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, w), hinweise: hinweise(ergebnis, a, anlagen) };
@@ -297,8 +329,9 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
   const weg: string[] = [];
   for (const p of e.personen) {
     if (p.betrieb) weg.push(`${wer(p.name)}Gewinn laut EÜR ${alsText(p.betrieb.gewinnCent)}, in vollen Euro ${alsText(p.betrieb.einkuenfteCent)}.`);
+    for (const b of p.beteiligungen) weg.push(`${wer(p.name)}Anteil an „${b.name}“ ${alsText(b.anteilCent)}, in vollen Euro ${alsText(b.einkuenfteCent)}. Den Weg dorthin zeigt der Befehl „feststellung“.`);
     if (p.lohnCent !== null) weg.push(`${wer(p.name)}Lohn nach Abzug der Werbungskosten oder des Pauschbetrags ${alsText(p.lohnCent)} (Anlage N).`);
-    if (p.vermietungCent !== null) weg.push(`${wer(p.name)}Vermietung ${alsText(p.vermietungCent)} (Anlage V).`);
+    if (p.vermietungCent !== null) weg.push(`${wer(p.name)}Vermietung ${alsText(p.vermietungCent)} (${p.beteiligungen.some((b) => b.einkunftsart === "vermietung") ? "mit Anteilen an gemeinsamer Vermietung" : "Anlage V"}).`);
     if (p.kryptoCent !== null) weg.push(`${wer(p.name)}Krypto nach den Freigrenzen ${alsText(p.kryptoCent)} (§§ 22 und 23 EStG).`);
   }
   if (e.alleinerziehendCent > 0) weg.push(`Entlastungsbetrag für Alleinerziehende: ${alsText(e.alleinerziehendCent)} (§ 24b EStG).`);
@@ -319,12 +352,16 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
     ? `Zu versteuern: ${alsText(e.zuVersteuernCent)}. Lohnersatz ${alsText(e.progression.lohnersatzCent)} ist steuerfrei, erhöht aber den Steuersatz auf ${e.progression.satz} %. Steuer: ${alsText(e.tariflicheSteuerCent)} (§§ 32a und 32b EStG).`
     : `Zu versteuern, auf volle Euro abgerundet: ${alsText(e.zuVersteuernCent)}. Steuer nach dem ${zusammen ? "Splittingtarif" : "Grundtarif"} (§ 32a EStG): ${alsText(e.tariflicheSteuerCent)}.`);
   for (const g of e.gewerbesteuer) {
+    if (g.beteiligung !== undefined) {
+      if (g.messbetragCent > 0) weg.push(`${wer(g.name)}Gewerbesteuer von „${g.beteiligung}“, Anteil${g.geschaetzt ? ", geschätzt" : ""}: Messbetrag ${alsText(g.messbetragCent)}, Gewerbesteuer ${alsText(g.zuZahlenCent)}.`);
+      continue;
+    }
     const datei = anlagen.some((p) => p.person.name === g.name && p.gewerbesteuer !== null);
     if (datei) weg.push(`${wer(g.name)}Gewerbesteuer aus der Gewerbesteuerdatei gerechnet: Messbetrag ${alsText(g.messbetragCent)}, Gewerbesteuer ${alsText(g.zuZahlenCent)}. Den Weg dorthin zeigt der Befehl „gewerbesteuer“.`);
     else if (g.geschaetzt) weg.push(`${wer(g.name)}Gewerbesteuer geschätzt: Gewinn auf volle 100 € abgerundet, minus Freibetrag ${alsText(w.wert("gewerbesteuerFreibetrag"))}, ergibt Messbetrag ${alsText(g.messbetragCent)} und Gewerbesteuer ${alsText(g.zuZahlenCent)}.`);
   }
   for (const p of e.personen) if (gewerblicheEinkuenfte(p) <= 0 && e.gewerbesteuer.some((g) => g.name === p.name && g.messbetragCent > 0)) weg.push(`${wer(p.name)}Die gewerblichen Einkünfte sind zusammen nicht positiv. Der Messbetrag zählt deshalb nicht für die Anrechnung (BMF zu § 35 EStG, Rn. 10).`);
-  if (e.gewerbesteuer.length > 0) weg.push(`Angerechnete Gewerbesteuer: ${w.wert("gewerbesteuerFaktor")} × Messbetrag, höchstens die zu zahlende Gewerbesteuer und der Teil der Einkommensteuer, der auf das Gewerbe fällt: ${alsText(e.ermaessigungGewerbesteuerCent)} (§ 35 EStG).`);
+  if (e.gewerbesteuer.length > 0) weg.push(`Angerechnete Gewerbesteuer: ${w.wert("gewerbesteuerFaktor")} × Messbetrag, höchstens die zu zahlende Gewerbesteuer${e.gewerbesteuer.length > 1 ? ", für jeden Betrieb einzeln," : ""} und der Teil der Einkommensteuer, der auf das Gewerbe fällt: ${alsText(e.ermaessigungGewerbesteuerCent)} (§ 35 EStG).`);
   if (e.ermaessigungHaushaltCent > 0) weg.push(`Hilfe im Haushalt und Handwerker: ${w.wert("haushaltAnteil")} % der Arbeitskosten bis zu den Höchstbeträgen, das sind ${alsText(e.ermaessigungHaushaltCent)} weniger Steuer (§ 35a EStG).`);
   const kap = anlagen.find((p) => p.kapital)?.kapital;
   if (e.kapital && kap) weg.push(e.kapital.besteuerung === "tarif"
@@ -345,6 +382,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...anlagen.flatMap((p) => [...(p.betrieb?.hinweise ?? []), ...(p.betrieb?.euer.hinweise ?? [])]),
     ...offen,
     ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“ und „krypto“."] : []),
+    ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
     ...(e.gewerbesteuer.some((g) => g.geschaetzt) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
     ...(a.personen.some((p) => p.kirchensteuerpflichtig) ? ["Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis."] : []),
     ...(lohnkirche > auf(a.kirchensteuer.gezahlt) ? [`Vom Lohn wurden ${alsText(lohnkirche)} Kirchensteuer einbehalten. Unter „kirchensteuer“ steht weniger. Einbehaltene Kirchensteuer gehört dort dazu.`] : []),

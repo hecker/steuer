@@ -17,7 +17,8 @@ export interface Antwort {
 
 export function hole(port: number, pfad: string, kopf: Record<string, string> = {}, method = "GET"): Promise<Antwort> {
   return new Promise((gut, schlecht) => {
-    const r = request({ host: "127.0.0.1", port, path: pfad, method, headers: kopf }, (res) => {
+    // Je Abruf eine eigene Verbindung: App und Test teilen sich einen Prozess. Rechnet er länger als 5 Sekunden am Stück, schließt die App eine offene.
+    const r = request({ host: "127.0.0.1", port, path: pfad, method, headers: kopf, agent: false }, (res) => {
       const teile: Buffer[] = [];
       res.on("data", (t: Buffer) => teile.push(t));
       res.on("end", () => gut({ status: res.statusCode ?? 0, kopf: res.headers, text: Buffer.concat(teile).toString("utf8") }));

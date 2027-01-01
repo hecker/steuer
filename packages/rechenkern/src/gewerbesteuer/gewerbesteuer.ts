@@ -83,6 +83,7 @@ function finanzierungskosten(f: Finanzierungskosten, euer: Euer, fehler: string[
 function pruefe({ jahr, firma }: Buchhaltung, a: Gewerbesteuerangaben, fehler: string[]): void {
   if (firma.rechtsform === "freiberufler") fehler.push("In der Buchungsdatei steht „freiberufler“. Freie Berufe zahlen keine Gewerbesteuer. Ob du einen freien Beruf oder ein Gewerbe hast, entscheidet das Finanzamt, nicht dieses Programm (§ 15 Abs. 2, § 18 EStG).");
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") fehler.push("UG und GmbH haben keinen Freibetrag und brauchen eine Bilanz. Ihre Gewerbesteuer rechnen die Befehle „gmbh“ und „holding“.");
+  if (firma.rechtsform === "gbr") fehler.push("Die Gewerbesteuererklärung einer GbR wird noch nicht unterstützt: Bei ihr zählen auch Vergütungen an die Beteiligten und deren eigene Kosten (H 7.1 (3) GewStH). Den Gewinn teilt der Befehl „feststellung“ auf, dort lässt sich die Gewerbesteuer schätzen.");
   if (jahr !== a.jahr) fehler.push(`Die Buchungsdatei ist für ${jahr}, die Gewerbesteuerdatei für ${a.jahr}. Beide müssen dasselbe Jahr haben.`);
   if (firma.name !== a.betrieb) fehler.push(`Die Buchungsdatei gehört zu „${firma.name}“, die Gewerbesteuerdatei zu „${a.betrieb}“. Der Name muss genau gleich sein.`);
   if (firma.ende && jahrVon(firma.ende) <= jahr) fehler.push("Der Betrieb endete in diesem Jahr oder davor. Gewinne aus dem Ende des Betriebs zählen anders (R 7.1 Abs. 3 GewStR). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");

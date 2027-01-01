@@ -407,4 +407,7 @@ test("Buchungsdatei und Angaben müssen zusammenpassen", () => {
   assert.throws(() => atelier((d) => { d["gewerbesteuer"] = JSON.parse(WERKSTATT).gewerbesteuer; }), /Freie Berufe zahlen keine Gewerbesteuer/);
   assert.throws(() => atelier((d) => { d["umsatzsteuer"].dauerfristverlaengerung = true; }), /steht in der Buchungsdatei anders/);
   assert.throws(() => berechneVorauszahlungen(WERKSTATT, BUCHUNGEN, "2027-04-20"), /Beide müssen dasselbe Jahr haben/);
+  // Der Gewinn einer GbR ist nicht der Gewinn einer Person
+  assert.ok(BUCHUNGEN.includes('"freiberufler"'));
+  assert.throws(() => berechneVorauszahlungen(ATELIER, BUCHUNGEN.replace('"freiberufler"', '"gbr"'), "2026-04-20"), /Der Gewinn einer GbR gehört mehreren Personen/);
 });

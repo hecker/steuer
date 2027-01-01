@@ -1,0 +1,92 @@
+{
+  "format": "steuern-einkommensteuer/1",
+  "jahr": 2025,
+  "ausschluss": {
+    "partnerGestorben": false,
+    "ehepaarGetrenntVeranlagt": false,
+    "ausland": false,
+    "rente": false,
+    "kapitalOhneDatei": false,
+    "weitereEinkuenfte": false,
+    "weitererBetrieb": false,
+    "betriebsende": false,
+    "verluste": false,
+    "alter": false,
+    "ohneRentenversicherung": false,
+    "parteispenden": false,
+    "riester": false,
+    "kuenstlersozialkasse": false,
+    "vorausgezahlt": false,
+    "weitereSonderausgaben": false,
+    "unterhalt": false,
+    "besondereKinder": false,
+    "energetisch": false,
+    "steuerabzug": false,
+    "sonderregeln": false
+  },
+  "veranlagung": "einzeln",
+  "personen": [
+    {
+      "name": "Mia Muster (erfunden)",
+      "kirchensteuerpflichtig": false,
+      "anlagen": {
+        "betrieb": null,
+        "lohn": false,
+        "kapital": false,
+        "krypto": false,
+        "vermietung": [],
+        "beteiligungen": [
+          "Webwerk Beispiel GbR (erfunden)",
+          "Musterweg 9, Wohnung 1, Beispielstadt"
+        ]
+      },
+      "lohnersatz": "0,00",
+      "altersvorsorge": {
+        "arbeitnehmeranteil": "0,00",
+        "arbeitgeberanteil": "0,00",
+        "gesetzlicheRente": "0,00",
+        "versorgungswerk": "0,00",
+        "basisrente": "4800,00"
+      },
+      "krankenversicherung": {
+        "art": "gesetzlich",
+        "beitraege": "5000,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00",
+        "krankengeld": true,
+        "wahlleistungen": "0,00"
+      },
+      "pflegeversicherung": {
+        "beitraege": "1000,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00"
+      },
+      "krankheitskostenAnspruch": false,
+      "weitereVorsorge": {
+        "arbeitslosigkeit": "0,00",
+        "erwerbsunfaehigkeit": "900,00",
+        "unfallHaftpflichtRisikoleben": "95,00"
+      },
+      "behinderung": null,
+      "hinterbliebenenPauschbetrag": false,
+      "gewerbesteuer": null
+    }
+  ],
+  "kinder": [],
+  "spenden": "0,00",
+  "kirchensteuer": {
+    "gezahlt": "0,00",
+    "erstattet": "0,00"
+  },
+  "belastungen": [],
+  "pflege": [],
+  "haushalt": {
+    "minijob": "0,00",
+    "dienste": "0,00",
+    "handwerker": "0,00"
+  },
+  "vorauszahlungen": {
+    "einkommensteuer": "1000,00",
+    "solidaritaetszuschlag": "0,00"
+  }
+}

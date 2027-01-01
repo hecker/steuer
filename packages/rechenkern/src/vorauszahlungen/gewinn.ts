@@ -100,6 +100,7 @@ export function pruefeBuchhaltung(a: Vorauszahlungsdatei, { firma, jahr }: Buchh
   if (firma.ende) fehler.push("In der Buchungsdatei steht ein Ende der Tätigkeit. Das wird hier nicht unterstützt. Bitte an eine Steuerberatung wenden.");
   const gesellschaft = firma.rechtsform === "ug" || firma.rechtsform === "gmbh";
   if (gesellschaft !== (a.art === "gesellschaft")) fehler.push(`„art“ passt nicht zur Rechtsform in der Buchungsdatei („${firma.rechtsform}“).`);
+  if (firma.rechtsform === "gbr") fehler.push("In der Buchungsdatei steht „gbr“. Der Gewinn einer GbR gehört mehreren Personen. Das wird bei den Vorauszahlungen nicht unterstützt. Den Anteil jeder Person zeigt der Befehl „feststellung“.");
   if (firma.rechtsform === "freiberufler" && a.gewerbesteuer !== null) fehler.push("In der Buchungsdatei steht „freiberufler“. Freie Berufe zahlen keine Gewerbesteuer. Ob du einen freien Beruf oder ein Gewerbe hast, entscheidet das Finanzamt (§ 15 Abs. 2, § 18 EStG).");
   if (firma.rechtsform === "einzelunternehmen" && a.gewerbesteuer === null) fehler.push("In der Buchungsdatei steht „einzelunternehmen“. Dann fehlt „gewerbesteuer“, auch wenn bisher nichts zu zahlen war.");
   const neu = firma.gruendung !== null && jahrVon(firma.gruendung) === a.jahr ? firma.gruendung : null;

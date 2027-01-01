@@ -66,7 +66,7 @@ const FREMDLEISTUNGEN = ["5010", "5020", "5030", "5040", "5090"] as const;
 const finanzierungHoechstens = (j: Journal): Cent => summe(FINANZIERUNGSKONTEN.map((konto) => Math.max(j.saldo(konto), 0)));
 
 function pruefeFirma({ firma, jahr }: Buchhaltung, a: Abschlussangaben): void {
-  if (firma.rechtsform !== "ug" && firma.rechtsform !== "gmbh") throw new SteuernFehler("Den Jahresabschluss mit Bilanz gibt es nur für UG und GmbH. Für Einzelunternehmen und Freiberufler ist der Befehl „euer“ da.");
+  if (firma.rechtsform !== "ug" && firma.rechtsform !== "gmbh") throw new SteuernFehler("Den Jahresabschluss mit Bilanz gibt es nur für UG und GmbH. Für Einzelunternehmen, Freiberufler und GbR ist der Befehl „euer“ da.");
   if (jahr !== a.jahr) throw new SteuernFehler(`Die Buchungsdatei ist für ${jahr}, die Abschlussdatei für ${a.jahr}. Beide müssen dasselbe Jahr haben.`);
   const { gruendung: g } = a;
   if (g) {

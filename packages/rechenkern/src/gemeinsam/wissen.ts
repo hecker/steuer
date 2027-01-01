@@ -8,6 +8,7 @@ import anlageN2026 from "../../wissen/2026/anlage-n.json" with { type: "json" };
 import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
 import einkommensteuer2025 from "../../wissen/2025/einkommensteuer.json" with { type: "json" };
 import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
+import feststellung2025 from "../../wissen/2025/feststellung.json" with { type: "json" };
 import fristen2025 from "../../wissen/2025/fristen.json" with { type: "json" };
 import gewerbesteuer2025 from "../../wissen/2025/gewerbesteuer.json" with { type: "json" };
 import gewerbesteuererklaerung2025 from "../../wissen/2025/gewerbesteuererklaerung.json" with { type: "json" };
@@ -21,6 +22,7 @@ import ausschuettung2026 from "../../wissen/2026/ausschuettung.json" with { type
 import ebilanz2026 from "../../wissen/2026/ebilanz.json" with { type: "json" };
 import einkommensteuer2026 from "../../wissen/2026/einkommensteuer.json" with { type: "json" };
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
+import feststellung2026 from "../../wissen/2026/feststellung.json" with { type: "json" };
 import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
 import gewerbesteuererklaerung2026 from "../../wissen/2026/gewerbesteuererklaerung.json" with { type: "json" };
@@ -145,6 +147,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   koerperschaftsteuer2025, koerperschaftsteuer2026, koerperschaftsteuer2027,
   gewerbesteuer2025, gewerbesteuer2026, gewerbesteuer2027,
   gewerbesteuererklaerung2025, gewerbesteuererklaerung2026,
+  feststellung2025, feststellung2026,
   ausschuettung2025, ausschuettung2026, ausschuettung2027,
   // Die Taxonomie 6.9 gilt auch für 2025 (BMF-Schreiben vom 10.06.2025).
   { ...ebilanz2026, jahr: 2025 }, ebilanz2026, ebilanz2027,
@@ -241,7 +244,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
-  gewerbesteuererklaerung: "Gewerbesteuererklärung",
+  gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
   koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Gewinnausschüttung", ebilanz: "E-Bilanz",
   gruendung: "Jahresabschluss im Jahr der Gründung",

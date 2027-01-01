@@ -30,6 +30,8 @@ Frag nach dem Jahr und nach allen vermieteten Objekten, und wem sie gehören. Da
 
 Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vermietung/format.ts` unter `VERMIETUNG_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Bei einem Paar kommen die Fragen aus `PAAR_AUSSCHLUESSE` dazu, bei geteilten Darlehen die aus `DARLEHEN_AUSSCHLUESSE`, beide in `objekte-format.ts` im selben Ordner. Besonders oft trifft zu: Die Wohnung war vorher selbst bewohnt, sie ist geerbt, oder sie gehört auch Geschwistern oder einer GbR. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Anlage V unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 
+Gehört die Wohnung einem Ehepaar mit gemeinsamer Steuererklärung: Nimm die Datei für mehrere Objekte, auch bei nur einer Wohnung. Gehört sie anderen gemeinsam, oder verlangt das Finanzamt eine Feststellungserklärung: Setz `miteigentum` auf `true`, sammle die Zahlen für die ganze Wohnung wie hier beschrieben und rechne dann mit `.agents/skills/feststellung/SKILL.md` statt mit `anlage-v`. Nimm für eine Wohnung nie beide Wege, sonst zählt sie doppelt.
+
 ## 2. Unterlagen und Fragen
 
 Bitte um:

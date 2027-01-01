@@ -239,6 +239,41 @@ test("Beispiel Familie 2025: Lohn, Betrieb, Vermietung, zwei Kinder", () => {
   assert.deepEqual([feld("320")?.eingabe, feld("426")?.eingabe, feld("51")?.formular], ["4959", "4200", "Anlage Kind: Tim"]);
 });
 
+test("Dieselbe Wohnung zählt nie doppelt: Vermietungsdatei und Feststellungsdatei", () => {
+  const [LINDE, HAFEN] = ["Lindenweg 8, Wohnung 1, Beispielstadt", "Hafenstraße 2, Wohnung 5, Beispielstadt"];
+  const MUSTER = "Musterweg 9, Wohnung 1, Beispielstadt";
+  const familie = (name: string, antwort?: string[], aendern: (v: any, e: any, f: any) => void = () => {}) => {
+    const [e, v, f, w] = ["familie-einkommensteuer-2025.json", "vermietungen-2025.json", "vermietung-feststellung-2025.json", "vermietung-gemeinsam-2025.json"].map((d) => JSON.parse(lies(d)));
+    e.personen[0].anlagen = { ...e.personen[0].anlagen, vermietung: [LINDE], beteiligungen: [name] };
+    e.personen[1].anlagen = { ...e.personen[1].anlagen, vermietung: [LINDE, HAFEN], beteiligungen: [name] };
+    if (antwort) e.verschiedeneWohnungen = antwort;
+    Object.assign(f, { name, paarZusammen: true, beteiligte: e.personen.map((p: any) => ({ name: p.name, anteil: { zaehler: 1, nenner: 2 }, eigeneKosten: [], kilometer: 0 })) });
+    w.objekt = name;
+    aendern(v, e, f);
+    return berechneEinkommensteuer(leseEinkommensteuer(JSON.stringify(e)), [lies("familie-anlage-n-2025.json"), lies("atelier-2025.json"), ...[v, f, w].map((x) => JSON.stringify(x))], HEUTE);
+  };
+  // Gleicher Name: immer Abbruch, auch mit Antwort und anderer Schreibweise
+  bricht(() => familie(LINDE), /würde doppelt zählen/);
+  bricht(() => familie("lindenweg 8 Wohnung 1, Beispielstadt", [LINDE, "lindenweg 8 Wohnung 1, Beispielstadt"]), /würde doppelt zählen/);
+  bricht(() => familie(HAFEN), /würde doppelt zählen/);
+  bricht(() => familie("Hafenstrasse 2, Wohnung 5, Beispielstadt"), /würde doppelt zählen/);
+  // Anderer Name: Das Programm fragt nach. Eine Antwort zu einer anderen Wohnung zählt nicht.
+  bricht(() => familie(MUSTER), /Ist das dieselbe Wohnung\?/);
+  bricht(() => familie(MUSTER, [HAFEN, MUSTER]), /Ist das dieselbe Wohnung\?/);
+  bricht(() => familie(MUSTER, [LINDE]), /Ist das dieselbe Wohnung\?/);
+  // Lindenweg je 430, Hafenstraße 3.960 nur Jonas, Musterweg 609,10 / 2 = 304,55, in vollen Euro 304
+  const e = familie(MUSTER, [LINDE, MUSTER]);
+  assert.deepEqual(e.personen.map((p) => p.vermietungCent), [73400, 469400]);
+  // Gehört in der Vermietungsdatei nichts beiden, gibt es nichts zu fragen.
+  const allein = familie(MUSTER, undefined, (v, a) => {
+    v.objekte = v.objekte.filter((o: any) => o.objekt === HAFEN);
+    v.darlehen = [];
+    a.personen[0].anlagen.vermietung = [];
+    a.personen[1].anlagen.vermietung = [HAFEN];
+  });
+  assert.equal(allein.personen[0]?.vermietungCent, 30400);
+});
+
 test("Familie mit mehreren Objekten: Jede Person versteuert ihren Anteil", () => {
   const [LINDE, HAFEN] = ["Lindenweg 8, Wohnung 1, Beispielstadt", "Hafenstraße 2, Wohnung 5, Beispielstadt"];
   const familie = (mara: string[], jonas: string[], aendern: (v: any, e: any) => void = () => {}) => {

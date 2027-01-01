@@ -230,6 +230,7 @@ ${auftrag(wurzel)}
 - [Datei für den Aktienvergleich](${REPO}/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
 - [Datei für das Altersvorsorgedepot](${REPO}/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
 - [Bescheiddatei](${REPO}/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
+- [Feststellungsdatei](${REPO}/docs/feststellungsdatei.md): Format der Eingabedatei für GbR und gemeinsame Vermietung
 - [Gewerbesteuerdatei](${REPO}/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens
 - [Vorauszahlungsdatei](${REPO}/docs/vorauszahlungsdatei.md): Format der Eingabedatei für die Schätzung der Jahressteuer, den Antrag auf niedrigere Vorauszahlungen und den Betrag zum Zurücklegen
 - [Schenkungsdatei](${REPO}/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
@@ -250,6 +251,12 @@ ${auftrag(wurzel)}
 - [Erbfalldatei](${REPO}/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
 - [Aktendatei](${REPO}/docs/aktendatei.md): Format der Akte je Person und Firma für die Übersicht mit allen Fristen
 - [Belegablage](${REPO}/docs/belegablage.md): Belege nummerieren, mit Buchungen und Kontoumsätzen verbinden, Lücken finden
+- [Vor der Abgabe prüfen](${REPO}/docs/abgabe.md): Schätzungen markieren, offene Punkte finden
+- [Kontoabgleich](${REPO}/docs/kontoabgleich.md): Kontoauszug mit den Buchungen vergleichen
+- [Auszugsdatei](${REPO}/docs/auszugsdatei.md): Format für einen Kontoauszug aus einem PDF
+- [Abruf](${REPO}/docs/abruf.md): Umsätze und Belege aus Qonto und Stripe holen
+- [E-Rechnung](${REPO}/docs/e-rechnung.md): XRechnung und ZUGFeRD lesen und prüfen
+- [MCP-Server](${REPO}/docs/mcp.md): KI-Programm ohne Terminal verbinden
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;
