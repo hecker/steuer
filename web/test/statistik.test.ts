@@ -204,6 +204,34 @@ test('Widerruf wirkt auch in anderen offenen Tabs', async ({ page }) => {
   expect((await gespeichert(page)).ablage).toEqual([])
 })
 
+test('Widerruf wirkt in anderen Tabs auch, wenn der neue Cookie dort erst später zu lesen ist', async ({ page }) => {
+  // Jeder Tab läuft in einem eigenen Prozess. WebKit meldet die Änderung am Speicher manchmal, bevor der Cookie ankommt.
+  await page.addInitScript(() => {
+    const cookie = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie')!
+    let alt: string | undefined
+    addEventListener('storage', () => {
+      if (!cookie.get!.call(document).includes('statistik=nein')) return
+      alt ??= cookie.get!.call(document).replace('statistik=nein', 'statistik=ja')
+    }, { capture: true })
+    Object.defineProperty(document, 'cookie', { get: () => alt ?? cookie.get!.call(document), set: (wert) => cookie.set!.call(document, wert) })
+  })
+  const m = await mitschreiben(page)
+  await page.goto('/')
+  await antworten(page, 'Ja')
+  await expect.poll(m.namen, { timeout: 15_000 }).toContain('$pageview')
+  const zweiter = await page.context().newPage()
+  await zweiter.goto('/fristen')
+  await expect.poll(() => m.namen().filter((n) => n === '$pageview').length, { timeout: 15_000 }).toBe(2)
+  // Das liegt beim Widerruf noch in der Warteschlange und darf nicht mehr raus.
+  await page.locator('.figur button:visible').click()
+  await zweiter.locator('.statistik-schalter').click()
+  const bisher = m.anfragen.length
+  await benutzen(page)
+  expect(m.anfragen.slice(bisher)).toEqual([])
+  expect(m.namen()).not.toContain('bierdeckel_gedreht')
+  expect((await gespeichert(page)).ablage).toEqual([])
+})
+
 for (const [name, wert] of [['globalPrivacyControl', true], ['doNotTrack', '1']] as const)
   test(`${name} gilt als Nein, ohne Frage`, async ({ page }) => {
     await page.addInitScript(([n, w]) => Object.defineProperty(navigator, n as string, { get: () => w }), [name, wert])
