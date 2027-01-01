@@ -110,6 +110,10 @@ export { DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEH
 export { type Darlehensergebnis, type Darlehensjahr, type Darlehenssteuer, type Pruefpunkt, type Pruefstand, type Rueckstand, berechneDarlehen } from "./darlehen/darlehen.ts";
 export type { Planzeile, Tilgungsplan } from "./darlehen/plan.ts";
 export type { Zinsvorteil, Zinsvorteilsvariante } from "./darlehen/zinsvorteil.ts";
+export * from "./lohn/format.ts";
+export { type Gehaltspruefung, LOHN_PHASEN, type Lohnschritt, type Lohnvorbereitung, type Minijobkosten, bereiteLohnVor } from "./lohn/vorbereitung.ts";
+export * from "./lohn/anmeldung-format.ts";
+export { type LohnsteuerEintragung, type Lohnsteueranmeldung, type Lohnsteuerfrist, type Lohnsteuerzeitraum, berechneLohnsteuer } from "./lohn/anmeldung.ts";
 export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
