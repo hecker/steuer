@@ -18,7 +18,7 @@ const VORLAGEN = "packages/rechenkern/wissen/seiten";
 const ZIEL = "docs/steuerwissen";
 const UMFANG_DATEI = "docs/was-geht-nicht.md";
 const REPO = "https://github.com/hecker/steuer/blob/main";
-const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln" };
+const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", immobilienvergleich: "Vermietete Immobilie privat oder in der GmbH", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
 
 interface Seite { datei: string; thema: string; jahr: number; titel: string; beschreibung: string; inhalt: string }
@@ -230,6 +230,9 @@ ${auftrag(wurzel)}
 - [Vermietungsdatei](${REPO}/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V, für eine vermietete Wohnung oder mehrere Objekte
 - [Kryptodatei](${REPO}/docs/kryptodatei.md): Format der Eingabedatei für private Gewinne mit Kryptowerten
 - [Datei für den Aktienvergleich](${REPO}/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
+- [Datei für Geld von den Eltern](${REPO}/docs/finanzierungsvergleichsdatei.md): Format der Annahmen für Darlehen oder Schenkung an das Kind oder seine Holding
+- [Datei für den Auszahlungsvergleich](${REPO}/docs/auszahlungsvergleichsdatei.md): Format der Annahmen für Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich
+- [Datei für den Immobilienvergleich](${REPO}/docs/immobilienvergleichsdatei.md): Format der Annahmen für eine vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH
 - [Datei für das Altersvorsorgedepot](${REPO}/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
 - [Bescheiddatei](${REPO}/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
 - [Feststellungsdatei](${REPO}/docs/feststellungsdatei.md): Format der Eingabedatei für GbR und gemeinsame Vermietung
@@ -248,6 +251,8 @@ ${auftrag(wurzel)}
 - [Vorjahrdatei](${REPO}/docs/vorjahrdatei.md): Format der Eingabedatei für die Übernahme des Abschlusses und den Vergleich der Steuererklärung des Vorjahres
 - [Prüfungsdatei](${REPO}/docs/pruefungsdatei.md): Format der Eingabedatei für Nachfragen des Finanzamts, Außenprüfung, Berichtigung, Aufbewahrung und Verfahrensdokumentation
 - [Steuerordner](${REPO}/docs/steuerordner.md): Belege prüfen, abgegebene Stände festhalten, Buchungen für eine Außenprüfung exportieren
+- [Immobilienkaufdatei](${REPO}/docs/immobilienkaufdatei.md): Format der Eingabedatei für den Kauf eines Hauses oder einer Wohnung
+- [Immobilienverkaufsdatei](${REPO}/docs/immobilienverkaufsdatei.md): Format der Eingabedatei für den privaten Verkauf von Haus, Wohnung oder Grundstück
 - [Wegzugsdatei](${REPO}/docs/wegzugsdatei.md): Format der Eingabedatei für einen Umzug ins Ausland mit GmbH-Anteilen
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld

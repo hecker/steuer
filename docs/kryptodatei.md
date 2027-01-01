@@ -26,6 +26,7 @@ Grundlage sind [§ 22 Nr. 3](https://www.gesetze-im-internet.de/estg/__22.html) 
 | `format` | `"steuern-krypto/1"` |
 | `name` | Name der Person |
 | `methode` | `"fifo"`: Zuerst Gekauftes gilt als zuerst verkauft. `"durchschnitt"`: Die Kosten sind der Durchschnitt des Bestands, die Haltefrist folgt trotzdem FiFo (Rn. 61). Die Methode gilt für die ganze Datei. |
+| `aeltesteBestaetigt` | freiwillig, nur `true`: gilt für alle Umbuchungen eines Teils, siehe [unten](#so-rechnet-das-programm) |
 | `jahre` | Angaben je Steuerjahr, siehe unten |
 | `bewegungen` | alle Käufe, Verkäufe und so weiter |
 | `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
@@ -37,7 +38,7 @@ Die Freigrenzen gelten für alles zusammen, nicht nur für Krypto. Deshalb brauc
 | Feld | Bedeutung |
 | --- | --- |
 | `jahr` | Steuerjahr |
-| `andereVeraeusserungen` | Gewinn oder Verlust aus allen anderen steuerbaren privaten Verkäufen, z. B. Gold innerhalb eines Jahres. Ein Verlust steht mit Minus da. |
+| `andereVeraeusserungen` | Gewinn oder Verlust aus allen anderen steuerbaren privaten Verkäufen, z. B. Gold innerhalb eines Jahres oder eine Immobilie ([Immobilienverkaufsdatei](immobilienverkaufsdatei.md)). Ein Verlust steht mit Minus da. |
 | `andereLeistungen` | Überschuss aus anderen Leistungen nach § 22 Nr. 3 EStG, z. B. einer gelegentlichen Vermittlung |
 | `werbungskostenZufluesse` | Kosten, die direkt zu Staking oder Lending gehören |
 
@@ -64,5 +65,5 @@ Jede Bewegung hat `art`, `am`, `wallet`, `wert` (Kürzel wie `"BTC"`) und `menge
 - **Haltefrist:** Sie endet am Jahrestag des Kaufs. „Steuerfrei ab“ ist der Tag danach.
 - **Tausch:** Erlös ist der Marktwert dessen, was du bekommst (Rn. 58). Die neuen Kryptowerte kosten den Marktwert dessen, was du gibst, plus `gebuehrKauf` (Rn. 59).
 - **Runden:** Kosten, Erlös und Gebühren werden nach Menge aufgeteilt, kaufmännisch auf Cent. Gerundet wird die laufende Summe, deshalb geht kein Cent verloren.
-- **Umbuchung eines Teils:** Das Programm nimmt die ältesten Käufe mit. Das BMF-Schreiben regelt diesen Fall nicht, das Ergebnis nennt ihn als offen.
+- **Umbuchung eines Teils:** Lag in der Wallet nur ein Kauf, ist klar, was mitgeht. Bei mehreren nimmt das Programm die ältesten mit: In der neuen Wallet liegt danach, was du zuerst gekauft hast, in der alten bleibt das später Gekaufte. Das BMF-Schreiben regelt diesen Fall nicht. Das Ergebnis nennt ihn als offen, und `abgabe` sagt Nein. Willst du so rechnen, trag oben in der Datei einmal `"aeltesteBestaetigt": true` ein.
 - **Zeilen der Anlage SO** nennt das Programm nicht. Sie sind nicht am amtlichen Vordruck geprüft.

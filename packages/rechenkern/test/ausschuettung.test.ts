@@ -6,7 +6,7 @@ import {
   AUSSCHUETTUNG_AUSSCHLUESSE, type Ausschuettungsergebnis, berechneAusschuettung, berechneGmbh, erstelleGmbhEBilanz, kapitalertragsteuern, leseAbschlussangaben, leseBuchhaltung,
 } from "../src/index.ts";
 import { SALDEN, VORJAHR, angaben, rechne as rechneGmbh } from "./gmbh-hilfe.ts";
-import { bricht, werte } from "./hilfe.ts";
+import { ausgabe, bricht, werte } from "./hilfe.ts";
 
 // Jeder Erwartungswert ist von Hand gerechnet, der Rechenweg steht im Kommentar. Alle Namen und Zahlen sind erfunden.
 
@@ -394,4 +394,46 @@ test("gmbh: „fuerAbschluss“ passt ohne Änderung, und die E-Bilanz geht auf"
   const ang = leseAbschlussangaben(JSON.stringify(daten));
   const wert = werte(erstelleGmbhEBilanz(buchhaltung, ang, berechneGmbh(buchhaltung, ang), HEUTE));
   assert.equal(wert("BVV.profitLoss.withdrawalDistrib"), "6000.00");
+});
+
+test("gmbh: nicht eingefordertes Stammkapital, Ausschüttung nur mit voller Deckung (§ 30 Abs. 1 GmbHG)", () => {
+  const offen = (anfang: string, vortrag: string, rest: Datei = {}): Datei => ({ salden: { "1500": anfang, "2000": "25000,00", "2005": "-12500,00", "2020": vortrag }, ...rest });
+  const NICHTS = { eingefordert: "0,00", einzahlungen: [] };
+  const GANZ = { eingefordert: "12500,00", einzahlungen: [{ datum: "2026-01-02", betrag: "12500,00" }] };
+  const mit = (bank: string, vorjahr: Datei, einlagen: Datei = NICHTS, anders: Datei = {}, buchungen: Datei[] = []) => rechneGmbh(buchungen, angaben(bank, { ausschuettungen: [{ ...AUSSCHUETTUNG, ...anders }], einlagen }, vorjahr));
+  bricht(() => gmbh("13500,00", { }, offen("17500,00", "5000,00")), /„einlagen“ fehlt/);
+  // Nach 4.000 müssen 12.500 bleiben: 16.500 Vortrag reichen genau. Bank 12.500 + 16.500 − 4.000
+  const a = mit("25000,00", offen("29000,00", "16500,00"));
+  assert.deepEqual([saldo(a, "2020"), a.bilanz.summeCent, a.bilanz.nichtEingefordertCent], [-12_500_00, 25_000_00, 12_500_00]);
+  bricht(() => mit("24999,99", offen("28999,99", "16499,99")), /ausschuettungen: 05\.05\.2026: .*12\.500,00 € vom Stammkapital nicht eingefordert.*bleiben nur 12\.499,99 €.*§ 30 Abs\. 1 GmbHG/);
+  // Im selben Jahr eingefordert und gezahlt: Es zählt der 1. Januar. Bank 25.000 + 12.500
+  assert.equal(saldo(mit("37500,00", offen("29000,00", "16500,00"), GANZ), "2005"), 0);
+  bricht(() => mit("26000,00", offen("17500,00", "5000,00"), GANZ), /bleiben nur 1\.000,00 €/);
+  // Ein Cent Verlust im Jahr: Dann reicht es nicht mehr, mit einem Cent mehr Vortrag schon.
+  const verlust = [ausgabe("ohne-umsatzsteuer", "2026-07-01", { netto: "0,01", steuer: "0,00" })];
+  bricht(() => mit("24999,99", offen("29000,00", "16500,00"), NICHTS, {}, verlust), /mit dem Ergebnis dieses Jahres.*bleiben nur 12\.499,99 €/);
+  assert.equal(mit("25000,00", offen("29000,01", "16500,01"), NICHTS, {}, verlust).jahresergebnisCent, -1);
+  // § 27 KStG mit vollem Stammkapital (BMF vom 04.06.2003, Rn. 20): 29.000 − 25.000 − 3.000 = 1.000 aus Gewinn, 3.000 aus Einlagen. Steuer 250 + 13,75
+  const e = mit("25000,00", { salden: { "1500": "29000,00", "2000": "25000,00", "2005": "-12500,00", "2010": "3000,00", "2020": "13500,00" }, einlagekonto: "3000,00" }, NICHTS, { kapitalertragsteuer: "250,00", solidaritaetszuschlag: "13,75", steuerGezahlt: "263,75" });
+  assert.equal(e.steuerlichesEinlagekontoCent, 0);
+  assert.ok(a.nichtUnterstuetzt.some((t) => t.startsWith("Ausschüttungen mit nicht eingefordertem Stammkapital")));
+  // Schon am 1. Januar eingefordert: Die Forderung zählt zum Vermögen. Bank 17.500 + 12.500 − 4.000
+  const b = rechneGmbh([], angaben("26000,00", { ausschuettungen: [AUSSCHUETTUNG], einlagen: { eingefordert: "0,00", einzahlungen: [{ datum: "2026-01-02", betrag: "12500,00" }] } }, { salden: { "1350": "12500,00", "1500": "17500,00", "2000": "25000,00", "2020": "5000,00" } }));
+  assert.deepEqual([saldo(b, "2020"), saldo(b, "1350"), b.bilanz.summeCent], [-1_000_00, 0, 26_000_00]);
+});
+
+test("Nicht eingefordertes Stammkapital: Das Eigenkapital muss danach noch das ganze Stammkapital decken", () => {
+  // 25.000 − 12.500 + 4.000 + 31.000 = 47.500. Über dem vollen Stammkapital: 22.500
+  const mit = (betrag: string, rest: Datei = {}) => () => rechne((d) => {
+    Object.assign(d.vorjahresende, { eigenkapital: "47500,00", nichtEingefordert: "12500,00", ...rest });
+    d.beschluss.betrag = betrag;
+  });
+  const e = mit("22500,00")();
+  assert.deepEqual([e.einlagekonto.ausschuettbarerGewinnCent, e.einlagekonto.verwendetCent, e.neuerVortragCent], [22_500_00, 0, 12_500_00]);
+  assert.match(e.hinweise.join("\n"), /12\.500,00 € vom Stammkapital waren am 31\.12\.2025 nicht eingefordert/);
+  bricht(mit("22500,05"), /lagen am 31\.12\.2025 nur 22\.500,00 €/);
+  bricht(mit("20000,00", { eigenkapital: "47499,99" }), /ohne den nicht eingeforderten Teil.*schon 47\.500,00 €/);
+  bricht(mit("20000,00", { nichtEingefordert: "12500,01" }), /§ 7 Abs\. 2 GmbHG/);
+  bricht(mit("20000,00", { nichtEingefordert: undefined }), /„nichtEingefordert“ fehlt: .*31\.12\.2025/);
+  bricht(() => rechne((d) => { d.rechtsform = "ug"; d.stammkapital = "20000,00"; d.gesellschafter[0].anteil = "10000,00"; d.vorjahresende.nichtEingefordert = "1,00"; }), /§ 5a Abs\. 2 GmbHG/);
 });

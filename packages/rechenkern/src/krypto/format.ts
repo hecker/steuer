@@ -61,6 +61,8 @@ export interface Kryptojahr {
 export interface Kryptodatei {
   name: string;
   methode: Kryptomethode;
+  /** Bei der Umbuchung eines Teils gehen die zuerst gekauften Einheiten mit. So will es der Mensch rechnen, für die ganze Datei. */
+  aeltesteBestaetigt: boolean;
   jahre: readonly Kryptojahr[];
   bewegungen: readonly Kryptobewegung[];
 }

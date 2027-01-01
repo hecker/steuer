@@ -33,6 +33,30 @@ test("Ehepartner erbt: Hausrat und Zugewinn", () => {
   assert.match(stdout, /Zugewinnausgleich, höchstens der Erwerb\s+-484\.493,00 €/);
 });
 
+test("Ehepartner erbt: Witwenrente und Ferienhaus im Ausland", () => {
+  const datei = join(wurzel, "beispiel/erbfall-ausland-2026.json");
+  const { status, stdout, stderr } = cli("schenkung", datei);
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Voraussichtliche Steuer: 21\.654,00 €/);
+  assert.match(stdout, /Spanien: angerechnet\s+-6\.187,00 €/);
+  assert.match(cli("schenkung", datei, "--schreiben").stdout, /Spanien: 9\.000,00 €, entstanden am 10\.02\.2026/);
+});
+
+test("Erbe nach einer Adoption: Zeilen der Steuererklärung", () => {
+  const { status, stdout, stderr } = cli("schenkung", join(wurzel, "beispiel/erbfall-erklaerung-2026.json"));
+  assert.equal(status, 0, stderr);
+  // 300.000,80 + 310.000 + 3.000 − 2.000,40 − 16.200 − 400.000 = 194.800,40 €, 11 % von 194.800 €
+  assert.match(stdout, /Voraussichtliche Steuer: 21\.428,00 €/);
+  assert.match(stdout, /Erbschaftsteuererklärung\s+92\s+Steuerschulden des Verstorbenen\s+2\.001,00 €/);
+});
+
+test("Ehepartner erbt GmbH-Anteil, Hausrat und Geld, mit Zugewinn", () => {
+  const { status, stdout, stderr } = cli("schenkung", join(wurzel, "beispiel/erbfall-firmenanteil-2025.json"));
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Voraussichtliche Steuer: 25\.333,00 €/);
+  assert.match(stdout, /Zugewinnausgleich, höchstens der Erwerb\s+-732\.677,00 €/);
+});
+
 test("Schenkung: falsche Aufrufe", () => {
   assert.equal(cli("schenkung", beispiel, "--xml").status, 2);
   assert.equal(cli("schenkung", beispiel, "--json", "--schreiben").status, 2);

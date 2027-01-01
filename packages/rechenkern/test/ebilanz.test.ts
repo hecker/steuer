@@ -88,8 +88,8 @@ test("E-Bilanz: alle Mussfelder dabei, jedes Konto mit Saldo nachgewiesen", () =
 
 test("E-Bilanz: jedes feste Konto hat eine Position, jede Position eine Oberposition", () => {
   const ohne = [...kontenplan({ beteiligungen: [], darlehen: [], vorgaenge: [] }).keys()].filter((k) => !wissen.konten[k]);
-  // 1350 gibt es nur im Gründungsjahr, dafür gibt es keine Datei. 2030 ist am Jahresende leer, 2040 gibt es nur mit Ergebnisverwendung, 4430 hängt vom Vorzeichen ab.
-  assert.deepEqual(ohne, ["1350", "2030", "2040", "4430"]);
+  // 2030 ist am Jahresende leer, 2040 gibt es nur mit Ergebnisverwendung, 4430 hängt vom Vorzeichen ab.
+  assert.deepEqual(ohne, ["2030", "2040", "4430"]);
   for (const [position = ""] of [...Object.values(wissen.konten), ...Object.values(wissen.ergebnisverwendung)]) {
     let oben = position;
     while (wissen.summen[oben]) oben = String(wissen.summen[oben]?.[0]);
@@ -102,6 +102,7 @@ test("E-Bilanz: UG zeigt Bilanzgewinn und Ergebnisverwendung", () => {
   const d = leer((x) => {
     x.gesellschaft.rechtsform = "ug";
     x.vorjahr.salden = { "1500": "100000,00", "2000": "1000,00", "2010": "100000,00", "2030": "-1000,00" };
+    x.vorjahr.stammkapitalLautVertrag = "1000,00";
     x.vorjahr.einlagekonto = "76000,00";
     x.vorgaenge = [{ art: "steuerzahlung", datum: "2026-04-01", text: "Erstattung", steuer: "koerperschaftsteuer", fuerJahr: 2024, betrag: "-4000,00", erledigt: true }];
     x.jahresende.bank = "104000,00";

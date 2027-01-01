@@ -9,7 +9,7 @@ import { fuehrtBuecher, standAus } from "./buecher.ts";
 import { ladeBestand } from "./daten.ts";
 import { leseFilter } from "./filter.ts";
 import type { Html } from "./html.ts";
-import { type Rahmen, anteilstausch, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
+import { type Rahmen, anteilstausch, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, schenkung, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
 import { buecherseite, kontoseite } from "./seiten-buecher.ts";
 import { belegseite, buchung, buchungen, herkunftsseite } from "./seiten-buchungen.ts";
 import { elster } from "./seiten-elster.ts";
@@ -106,6 +106,7 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
   if (d.art === "kaputt") return gut(kaputtseite(r, d));
   if (d.art === "holding") return gut(holding(r, d));
   if (d.art === "anteilstausch") return gut(anteilstausch(r, d));
+  if (d.art === "schenkung") return gut(schenkung(r, d));
 
   switch (weg) {
     case "/umsatzsteuer":

@@ -1,6 +1,6 @@
 ---
 name: jahresabschluss-holding
-description: Jahresabschluss kleine Holding für 2025, 2026 oder 2027 vorbereiten, für GmbH oder UG mit einem oder mehreren Gesellschaftern, die Beteiligungen hält. Unterlagen abfragen, mit dem Rechenkern Bilanz, GuV, Körperschaftsteuer und Gewerbesteuer rechnen, Ergebnis erklären, nächste Schritte nennen. Verwenden bei „Holding“, „Beteiligungen“, „Dividende“, „§ 8b“, „Offenlegung“, „E-Bilanz“.
+description: Jahresabschluss kleine Holding für 2025, 2026 oder 2027 vorbereiten, für GmbH oder UG mit einem oder mehreren Gesellschaftern, die Beteiligungen, Aktien, Fonds, Anleihen oder Bitcoin hält. Unterlagen abfragen, mit dem Rechenkern Bilanz, GuV, Körperschaftsteuer und Gewerbesteuer rechnen, Ergebnis erklären, nächste Schritte nennen. Verwenden bei „Holding“, „Beteiligungen“, „Dividende“, „§ 8b“, „Aktien in der GmbH“, „ETF in der Holding“, „Bitcoin in der GmbH“, „Offenlegung“, „E-Bilanz“.
 ---
 
 # Jahresabschluss kleine Holding
@@ -18,7 +18,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst. Danach braucht es ein neues Terminal.
 
-Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich zu Schritt 5. Mit mehreren Gesellschaftern gibt es `beispiel/holding-gesellschafter-2026.json`, für das Jahr der Gründung `beispiel/holding-gruendung-2026.json`.
+Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich zu Schritt 5. Mit mehreren Gesellschaftern gibt es `beispiel/holding-gesellschafter-2026.json`, für das Jahr der Gründung `beispiel/holding-gruendung-2026.json`, mit Depot `beispiel/holding-depot-2026.json`.
 
 ## 1. Passt das Werkzeug?
 
@@ -28,10 +28,10 @@ Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen
 
 **Zuerst fragen: Kann die Gesellschaft alle Rechnungen bezahlen, auch in den nächsten 24 Monaten?** Bei Nein oder Zweifel hier aufhören und zu sofortiger Rechtsberatung raten.
 
-**Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug. Dann:
+**Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug, der Auszug ist ihr `beleg`. Dann:
 
 - Wann war der Notartermin, wann die Eintragung, wann die erste Tätigkeit nach außen? Erkläre, was nach außen heißt: z. B. Kauf einer Beteiligung oder ein verliehenes Darlehen. Ein Konto eröffnen und Geld einzahlen zählt nicht.
-- Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und ist bis zum 31.12. alles eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil als Stammkapital eintragen.
+- Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und wie viel ist bis zum 31.12. eingezahlt? Fehlt etwas: Wie viel davon haben die Gesellschafter schon eingefordert, durch Vertrag oder Beschluss? Das kommt in `eingefordert`. Nie den eingezahlten Teil als Stammkapital eintragen.
 - Bis zu welchem Betrag trägt die Gesellschaft laut Vertrag die Gründungskosten? Lass dir den Satz geben. Welche Rechnungen gehören dazu?
 - Gilt eine Rechnung für Monate vor und nach dem Beginn der Gewerbesteuer, z. B. Miete oder Versicherung im Voraus? Dann gehört der Zeitraum beim Vorgang als `zeitraum` in die Datei, sonst stimmt die Gewerbesteuer nicht.
 - Endet das Geschäftsjahr laut Vertrag am 31.12.? Bei Nein hier aufhören.
@@ -51,6 +51,7 @@ Bitte um:
 - Kauf- und Verkaufsverträge, Gesellschafterlisten der Beteiligungen
 - Darlehen, Wandeldarlehen, SAFEs, auch mit dem Gesellschafter
 - Steuerbescheinigungen zu jeder Dividende
+- Bei einem Depot: alle Abrechnungen des Jahres, Depotauszug zum 31.12. mit Kursen, Jahressteuerbescheinigung, bei Kryptowerten die Listen der Handelsplätze und Wallets
 - Rechnungen, auch die am 31.12. noch offenen und die aus dem Ausland
 - Hebesatz der Gemeinde für dieses Jahr, mit Quelle
 
@@ -63,7 +64,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen. Ausnahme: Der M
 - **Verkauf:** Wie viele Anteile von wie vielen? Preis ganz bezahlt? Kosten? Wurden die Anteile vom Gesellschafter in die Holding eingebracht? Bei Ja frag nach Sperrfrist und jährlichem Nachweis, dafür gibt es `.agents/skills/anteilstausch/SKILL.md`.
 - **Wert:** Geht es einer Beteiligung dauerhaft schlecht? Womit lässt sich das belegen? Sind Darlehen gefährdet?
 - **Anzeichen für weniger Wert:** Frag bei jeder Beteiligung danach, z. B. hohe Verluste, Geldnot, eine Finanzierungsrunde zu niedrigerem Preis.
-- **Eigenes Stammkapital:** Wie hoch ist es laut Gesellschaftsvertrag, und ist es voll eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
+- **Eigenes Stammkapital:** Wie hoch ist es laut Gesellschaftsvertrag, und ist es voll eingezahlt? Lass nachsehen und trag die Zahl in `stammkapitalLautVertrag` ein, nicht den Wert aus der alten Bilanz. Fehlt noch etwas aus der Gründung, lies `einlagen` in `docs/abschlussdatei.md` und frag, was in diesem Jahr eingefordert und gezahlt wurde. Fehlt etwas aus einer Erhöhung, hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
 - **Offene Einlage:** Ist die Stammeinlage jeder Beteiligung voll eingezahlt? Wenn nein: Wie viel fehlt, und wie viel davon hat die Gesellschaft schon angefordert?
 - **Darlehen mit dem Gesellschafter:** Vorher schriftlich vereinbart? Woran lässt sich sehen, dass der Zins marktüblich ist?
 - **Zinsen, Zuschläge und Bußgelder:** Hat das Finanzamt etwas davon verlangt? Zu welcher Steuer gehört es laut Bescheid? Das entscheidet, ob es die Steuer mindert (`nebenleistung`, siehe `docs/holdingdatei.md`). Geh dafür alle Zahlungen an Finanzamt, Gemeinde und Behörden im Kontoauszug durch: Das Programm erkennt sie nur am Text und nicht immer.
@@ -94,6 +95,17 @@ Geh bei Frage 4 jede Rechnung einzeln durch: Welche Firma steht darauf und wo si
 
 Die Wahl gilt für alle solchen Rechnungen zusammen. Hatte schon das Vorjahr abgegrenzte Kosten (Konto 1600), frag, ob sie steuerlich genauso behandelt wurden.
 
+**Aktien, Fonds, Anleihen oder Bitcoin:** Dann braucht die Datei den Abschnitt `depot` (`docs/holdingdatei.md`).
+
+1. Geh zuerst die 14 Fragen aus `angaben` durch, in kleinen Gruppen und in Alltagssprache. Die Texte stehen in `packages/rechenkern/src/holding/depot/format.ts`. Bei `finanzunternehmen` frag, wem die Gesellschaft gehört und ob sie eine Erlaubnis der BaFin hat. Ist es unklar, hier aufhören.
+2. Frag je Wertpapier: Soll es dauerhaft bleiben oder nicht? Was wurde beim Kauf entschieden? Ordne nie selbst zu.
+3. Frag bei Fonds nach der Art und dem Nachweis. Der Name des Fonds reicht nicht.
+4. Frag bei ausländischen Aktien: Wie viel Steuer hat das Land einbehalten, wie viel davon ist nach der Übersicht des BZSt anrechenbar, was erstattet das Land?
+5. Liegt ein Kurs unter dem Kaufpreis, bricht das Programm oft ab und fragt nach. Erkläre die Frage und lass den Menschen wählen: `dauerhaft` ist eine Einschätzung mit Begründung, `steuerlicheAbschreibung` ein Wahlrecht. Gib keine Empfehlung.
+6. Jede Abrechnung wird eine Bewegung mit Beleg. Das Geld auf dem Verrechnungskonto gehört zu `bank`.
+
+Ob ein Kauf oder Verkauf sinnvoll ist, beantwortest du nicht.
+
 **SAFE oder Wandlung:** Das ist steuerlich nicht abschließend geklärt. Erkläre die Möglichkeiten aus `holding/wissen/README.md`, Abschnitt 9, und lass den Menschen wählen. Wähle nie selbst.
 
 ## 4. Datei schreiben
@@ -118,7 +130,8 @@ pnpm steuern holding ~/Steuern/holding-2026/holding-2026.json
 
 - Zuerst Jahresüberschuss oder Fehlbetrag und was an Steuern zu zahlen ist oder zurückkommt.
 - Dann die **Annahmen**, falls welche dastehen, und was daran ungeklärt ist.
-- Dann, warum Dividenden und Verkäufe kaum besteuert werden und warum Verluste nicht zählen.
+- Dann die **Beteiligungen**: warum Dividenden ab 10 % Anteil und Verkäufe kaum besteuert werden und warum Verluste nicht zählen.
+- **Depot:** Erkläre, warum Handelsbilanz und Steuerbilanz verschiedene Werte haben können, was von Aktien und Fonds steuerfrei bleibt und dass Gewinne mit Kryptowerten voll zählen. Dividenden aus Aktien im Depot sind voll steuerpflichtig, weil der Anteil unter 10 % liegt. Nur Gewinne aus dem Verkauf von Aktien sind zu 95 % frei. Nenn angerechnete und verfallene ausländische Steuer und die offenen Punkte aus den Hinweisen.
 - **Steuern für Vorjahre** sind Aufwand, werden aber wieder hinzugerechnet. Die Ausgabe zeigt beides.
 - **Abgrenzung kleiner Beträge:** Zeigt die Ausgabe einen Unterschied zwischen Handelsbilanz und Steuerbilanz, erkläre ihn in einem Satz und sag, dass er in die Überleitung zur E-Bilanz gehört.
 - **Umsatzsteuer:** Was schuldet die Holding für Rechnungen aus dem Ausland, und warum? Welche Voranmeldungen sind nötig, und sind sie schon abgegeben? „Offen“ heißt: nicht gebucht und zu klären. Hat ein Anbieter zu Unrecht Steuer berechnet, rate zu einer berichtigten Rechnung.
@@ -153,7 +166,7 @@ Nenne die Fristen aus der Ausgabe. Geh dann Schritt für Schritt vor, der Mensch
 
    Die Datei entsteht nur, wenn nichts offen ist. Der Import ist noch nicht mit dem Programm ausprobiert. Vor dem Senden Bilanzsumme und Jahresergebnis vergleichen.
 
-   Nimmt das Programm des Menschen fertige XBRL-Dateien, geht auch `--ebilanz --ohne-auszug "<Grund>" > ~/Steuern/holding-2026/ebilanz.xml`. Dafür muss der Abschnitt `ebilanz` in der Holdingdatei stehen (`docs/holdingdatei.md`). Sag dazu, dass die Datei ein Entwurf ist: Das Prüfprogramm ERiC der Finanzverwaltung hat sie noch nicht geprüft.
+   Nimmt das Programm des Menschen fertige XBRL-Dateien, geht auch `--ebilanz --ohne-auszug "<Grund>" > ~/Steuern/holding-2026/ebilanz.xml`. Mit Depot geht das nicht. Dafür muss der Abschnitt `ebilanz` in der Holdingdatei stehen (`docs/holdingdatei.md`). Sag dazu, dass die Datei ein Entwurf ist: Das Prüfprogramm ERiC der Finanzverwaltung hat sie noch nicht geprüft.
 5. **Körperschaftsteuer- und Gewerbesteuererklärung** in „Mein ELSTER“. Die Ausfüllhilfe nennt Vordruck und Betrag. Steht bei der Zeile „offen“, ist sie nicht am amtlichen Vordruck geprüft: Sucht das Feld gemeinsam nach seiner Bezeichnung und nenne keine Zeilennummer. Weicht die Berechnung dort ab: nicht senden, den Unterschied suchen.
 6. **Umsatzsteuer:** Nennt die Ausgabe Voranmeldungen, trägt der Mensch die Kennzahlen in „Mein ELSTER“ ein. Die Umsatzsteuer-Jahreserklärung rechnet das Programm nicht aus der Holdingdatei.
 7. **Unternehmensregister:** offenlegen oder hinterlegen, je nach Ergebnis. Die Unterlagen dafür und die Vorlage für den Beschluss aus Schritt 3: `.agents/skills/offenlegung/SKILL.md`.

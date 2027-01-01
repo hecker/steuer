@@ -14,6 +14,7 @@ Die Datei enthält alles Private: Personen, Kinder, Vorsorge, Spenden, Krankheit
 | Miete oder freiberufliche Arbeit im Ausland | [Auslandsdatei](auslandsdatei.md), eine für alle, dazu die Vermietungsdatei oder Buchungsdatei | `person`, `objekt` und `staat` |
 | Kapitalerträge | [Datei für die Anlage KAP](anlage-kap-datei.md) | `name` der Person |
 | Krypto | [Kryptodatei](kryptodatei.md) | `name` der Person |
+| Privater Verkauf von Haus, Wohnung oder Grundstück | [Immobilienverkaufsdatei](immobilienverkaufsdatei.md), je Person eine | `name` der Person |
 
 ```sh
 pnpm steuern est <einkommensteuerdatei> --anlage <datei> --anlage <datei>   # --anlage so oft wie nötig
@@ -56,9 +57,9 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 
 | Feld | Bedeutung |
 | --- | --- |
-| `name` | genau wie in den Dateien zu Lohn, Kapital und Krypto |
+| `name` | genau wie in den Dateien zu Lohn, Kapital, Krypto und Immobilienverkauf |
 | `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Die Kirchensteuer selbst rechnet das Programm nicht. Hat die Person Kapitalerträge, bricht es ab |
-| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `vermietung` (Liste der `objekt`-Namen), `beteiligungen` (Liste der `name` aus den Feststellungsdateien, darf fehlen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
+| `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `immobilienverkauf` (`true` oder `false`, darf fehlen), `vermietung` (Liste der `objekt`-Namen), `beteiligungen` (Liste der `name` aus den Feststellungsdateien, darf fehlen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
 | `lohnersatz` | Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, laut Bescheinigung. Was auf der Lohnsteuerbescheinigung steht, gehört nur in die Datei für die Anlage N |
 | `altersvorsorge` | `arbeitnehmeranteil` (Nr. 23 der Lohnsteuerbescheinigung), `arbeitgeberanteil` (Nr. 22). Selbst gezahlt: `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup) |
 | `krankenversicherung` | siehe unten |
@@ -112,6 +113,8 @@ Fehlen sie noch, schätzt das Programm aus Gewinn und Hebesatz der Gemeinde:
 ```
 
 `hinzurechnungenOderKuerzungen` ist `true`, wenn der Betrieb zusammen mehr als 200.000 € Zinsen, Mieten und Lizenzen im Jahr hat, ein eigenes Grundstück oder Spenden. Dann braucht es die Bescheide oder eine Gewerbesteuerdatei.
+
+Mit dieser Schätzung sagt `abgabe` Nein, auch wenn sie aus der Feststellungsdatei einer GbR kommt. Trag vor der Abgabe die Werte aus den Bescheiden ein oder rechne mit der Gewerbesteuerdatei.
 
 Genauer als der Hebesatz allein ist die [Gewerbesteuerdatei](gewerbesteuerdatei.md), mit der du auch die Gewerbesteuererklärung vorbereitest. Häng sie mit `--anlage` an. Ihr `betrieb` muss genau so heißen wie die Firma in der Buchungsdatei:
 

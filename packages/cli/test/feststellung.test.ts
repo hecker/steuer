@@ -56,7 +56,9 @@ test("Einkommensteuer: Die Warnung vor einer doppelten Wohnung steht vor der Rec
     const e = lies("gbr-einkommensteuer-2025.json");
     e.personen[0].anlagen.vermietung = ["Meine Wohnung"];
     const args = [schreib("est.json", e), "--anlage", schreib("allein.json", { ...wohnung, objekt: "Meine Wohnung", ausschluss: { ...wohnung.ausschluss, miteigentum: false } }),
-      ...["gbr-2025.json", "gbr-feststellung-2025.json", "vermietung-gemeinsam-2025.json", "vermietung-feststellung-2025.json"].flatMap((n) => ["--anlage", beispiel(n)])];
+      // Mit den Werten aus den Bescheiden, denn eine geschätzte Gewerbesteuer hält die Abgabe auch auf
+      "--anlage", schreib("gbr.json", { ...lies("gbr-feststellung-2025.json"), gewerbesteuer: { messbetrag: "1662,00", zuZahlen: "6814,20" } }),
+      ...["gbr-2025.json", "vermietung-gemeinsam-2025.json", "vermietung-feststellung-2025.json"].flatMap((n) => ["--anlage", beispiel(n)])];
     const { status, stdout, stderr } = cli("est", ...args);
     assert.equal(status, 0, stderr);
     const stelle = stdout.search(/ACHTUNG: Sind das wirklich verschiedene Wohnungen\? .*„Meine Wohnung“.*„Musterweg 9, Wohnung 1, Beispielstadt“/);

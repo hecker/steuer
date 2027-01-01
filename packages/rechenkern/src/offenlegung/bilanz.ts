@@ -6,12 +6,12 @@ import type { Konto } from "../holding/konten.ts";
 import type { Zweijahresbetrag } from "./format.ts";
 
 export type Gliederungstiefe = "buchstaben" | "roemisch";
-export interface Bilanzzeile extends Zweijahresbetrag { posten: string; text: string; ebene: 1 | 2 | "davon" }
+export interface Bilanzzeile extends Zweijahresbetrag { posten: string; text: string; ebene: 1 | 2 | "davon" | "vorspalte" }
 export interface Registerbilanz { aktiva: Bilanzzeile[]; passiva: Bilanzzeile[]; summe: Zweijahresbetrag; forderungen: Zweijahresbetrag }
 
 const AKTIVA: Readonly<Record<string, string>> = {
   A: "Anlagevermögen", "A.I": "Immaterielle Vermögensgegenstände", "A.II": "Sachanlagen", "A.III": "Finanzanlagen",
-  B: "Umlaufvermögen", "B.I": "Vorräte", "B.II": "Forderungen und sonstige Vermögensgegenstände", "B.IV": "Kassenbestand, Guthaben bei Kreditinstituten und Schecks",
+  B: "Umlaufvermögen", "B.I": "Vorräte", "B.II": "Forderungen und sonstige Vermögensgegenstände", "B.III": "Wertpapiere", "B.IV": "Kassenbestand, Guthaben bei Kreditinstituten und Schecks",
   C: "Rechnungsabgrenzungsposten",
 };
 const PASSIVA: Readonly<Record<string, string>> = {
@@ -79,9 +79,20 @@ export function registerbilanz(e: {
 /** Setzt „davon“-Zeilen direkt unter einen Posten. Ein Teil darf nie größer sein als das Ganze. `hoechstens` ist das Ganze, wenn die verkürzte Bilanz es nicht einzeln zeigt. */
 export function mitDavon(liste: Bilanzzeile[], posten: string, davon: readonly (Zweijahresbetrag & { text: string })[], hoechstens?: Zweijahresbetrag & { text: string }): Bilanzzeile[] {
   const da = davon.filter((d) => d.jahr !== 0 || d.vorjahr !== 0);
-  const ganz = liste.find((z) => z.posten === posten && z.ebene !== "davon");
+  const ganz = liste.find((z) => z.posten === posten && typeof z.ebene === "number");
   const grenze = hoechstens ?? ganz;
   const zuGross = da.find((d) => d.jahr > (grenze?.jahr ?? 0) || d.vorjahr > (grenze?.vorjahr ?? 0));
   if (zuGross) throw new SteuernFehler(`„${zuGross.text}“ ist höher als der Posten „${grenze?.text ?? posten}“ in der Bilanz. Bitte prüfen.`);
   return liste.flatMap((z) => (z === ganz ? [z, ...da.map((d): Bilanzzeile => ({ posten: "", ebene: "davon", ...d }))] : [z]));
+}
+
+/** Nicht eingeforderte Einlagen stehen offen neben dem eingeforderten Kapital (§ 272 Abs. 1 Satz 2 HGB). Ohne solche Einlagen bleibt die Liste gleich. */
+export function mitNichtEingefordert(liste: Bilanzzeile[], gezeichnet: Zweijahresbetrag, offen: Zweijahresbetrag): Bilanzzeile[] {
+  if (offen.jahr === 0 && offen.vorjahr === 0) return liste;
+  const wohin = liste.some((z) => z.posten === "A.I") ? "A.I" : "A";
+  return liste.flatMap((z): Bilanzzeile[] => (z.posten !== wohin ? [z] : [
+    wohin === "A.I" ? { ...z, text: "Eingefordertes Kapital" } : z,
+    { posten: "", ebene: "vorspalte", text: "Zur Berechnung: gezeichnetes Kapital", ...gezeichnet },
+    { posten: "", ebene: "vorspalte", text: "Zur Berechnung: davon abgesetzt, nicht eingeforderte ausstehende Einlagen", ...offen },
+  ]));
 }

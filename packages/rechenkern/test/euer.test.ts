@@ -124,7 +124,7 @@ test("Lineare AfA: Buchwert aus altem Verzeichnis", () => {
   const b = (buchwertVorjahr: string, tag = "2024-01-10") => anlage(tag, { netto: "3000,00", steuer: "570,00", abschreibung: "linear", nutzungsdauerJahre: 3, buchwertVorjahr });
   assert.equal(kzEuer(euer(2026, IST, [b("999,00")]))["130"], "999,00"); // letztes Jahr nimmt den Rest
   bricht(() => euer(2026, IST, [b("3000,01")]), /höher als/);
-  bricht(() => euer(2026, IST, [b("1,01", "2020-01-10")]), /abgelaufen.*1,01 €.*Erinnerungswert/);
+  bricht(() => euer(2026, IST, [b("1,01", "2020-01-10")]), /abgelaufen.*1,01 €.*Erinnerungswert von höchstens 1,00 €/);
 });
 
 test("Erinnerungswert: bleibt bis zum Abgang stehen, dann ist er Restbuchwert", () => {
@@ -154,6 +154,9 @@ test("Erinnerungswert: bleibt bis zum Abgang stehen, dann ist er Restbuchwert", 
   // Verkauft für 50,00 + 9,50 Umsatzsteuer: Einnahmen 59,50, Ausgabe 1,00
   const verkauft = euer(2026, IST, [b({ abgang: { art: "verkauf", datum: "2026-05-15", steuerfall: "regel-19", netto: "50,00", steuer: "9,50", zahlungsdatum: "2026-05-15" } })]);
   assert.deepEqual([verkauft.summeEinnahmen.betragCent, verkauft.summeAusgaben.betragCent, kzEuer(verkauft)["135"]], [5950, 100, "1,00"]);
+  // Entnommen, Teilwert und heutiger Einkaufspreis 20,00: Einnahme 20,00, Umsatzsteuer 20,00 × 19 % = 3,80, Ausgabe 1,00
+  const entnommen = euer(2026, IST, [b({ abgang: { art: "entnahme", datum: "2026-05-31", teilwert: "20,00", einkaufspreis: "20,00" } })]);
+  assert.deepEqual([kzEuer(entnommen)["102"], kzEuer(entnommen)["140"], kzEuer(entnommen)["135"], entnommen.gewinnCent], ["20,00", "3,80", "1,00", 2280]);
   // Abgang erst im nächsten Jahr: Der Wert bleibt in diesem noch stehen.
   assert.deepEqual(werte(euer(2025, IST, [b({ abgang: { art: "verschrottung", datum: "2026-05-31" } })])), [[100, 0, 0, 0, 100]]);
 });

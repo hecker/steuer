@@ -3,6 +3,7 @@ import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "../gmbh/konten.ts";
 import { kontenplan } from "../holding/konten.ts";
+import { NICHT_EINGEFORDERT, NUR_NEGATIV, einlagenstand, pruefeStand } from "../holding/einlagen.ts";
 import { ugRegelnGelten, ugRuecklage } from "../holding/steuern.ts";
 import {
   type AltesKonto, type Bilanzseite, EINZELWERTE, type Einzelwertname, type Fundstelle, VORJAHR_ABSCHLUSS_NICHT_UNTERSTUETZT, type Vorjahresabschluss, type Ziel,
@@ -38,7 +39,7 @@ const HOLDING_BEREICHE: readonly (readonly [RegExp, Bilanzseite, string])[] = [
 ];
 
 export function zielkonto(fuer: Ziel, nummer: string): Zielkonto | null {
-  const fest = fuer === "gmbh" ? (SALDENKONTEN.has(nummer) ? GMBH_KONTEN.get(nummer) : undefined) : kontenplan({ beteiligungen: [], darlehen: [], vorgaenge: [] }).get(nummer);
+  const fest = fuer === "gmbh" ? (SALDENKONTEN.has(nummer) ? GMBH_KONTEN.get(nummer) : undefined) : kontenplan({ beteiligungen: [], darlehen: [], vorgaenge: [], depot: { wertpapiere: [], bewegungen: [] } }).get(nummer);
   if (fest && nummer !== "2040" && (fest.art === "aktiv" || fest.art === "passiv")) return { seite: fest.art === "aktiv" ? "aktiva" : "passiva", posten: grob(fest.posten), name: fest.name };
   const bereich = fuer === "holding" ? HOLDING_BEREICHE.find(([muster]) => muster.test(nummer)) : undefined;
   return bereich ? { seite: bereich[1], posten: bereich[2], name: null } : null;
@@ -65,26 +66,38 @@ function pruefeKonten(v: Vorjahresabschluss, fehler: string[]): Map<string, Alte
   }
   for (const [ziel, konten] of nachZiel) {
     const saldo = summe(konten.map((k) => k.betrag));
-    if (saldo < 0 && ziel !== "2020" && ziel !== "2030") fehler.push(`Konto ${ziel}: Der Saldo wäre ${alsText(saldo)}. Negativ sind nur Verluste auf 2020 und 2030.`);
+    if (saldo < 0 && ziel !== "2020" && ziel !== "2030" && ziel !== NICHT_EINGEFORDERT) fehler.push(`Konto ${ziel}: Der Saldo wäre ${alsText(saldo)}. Negativ sind nur Verluste auf 2020 und 2030 und nicht eingefordertes Stammkapital auf 2005.`);
+    if (saldo > 0 && ziel === NICHT_EINGEFORDERT) fehler.push(NUR_NEGATIV);
   }
   return nachZiel;
 }
 
+/** Diese Salden prüft `gmbh` gegen die einzelnen Einträge der Buchungsdatei. Anlagegüter stehen in einer eigenen Zeile. */
+const EINZELN_BUCHEN = ["1110", "1200", "1310", "1320", "1330", "2200", "2210", "2420", "2430"] as const;
+
 function offeneListen(v: Vorjahresabschluss, hat: (...ziele: string[]) => boolean, gibtBereich: (muster: RegExp) => boolean): string[] {
   const n = v.jahr + 1;
+  const einzeln = EINZELN_BUCHEN.filter((k) => hat(k));
+  const kapital = [
+    "„stammkapitalLautVertrag“: das ganze Stammkapital aus Gesellschaftsvertrag oder Handelsregister. Nicht von Konto 2000 abschreiben.",
+    ...(hat("1350", NICHT_EINGEFORDERT) ? [`„einlagen“: Was haben die Gesellschafter ${n} vom offenen Stammkapital eingefordert und gezahlt? Der Abschnitt steht neben „vorjahr“.`] : []),
+  ];
   if (v.fuer === "gmbh") {
     return [
+      ...kapital,
       ...(hat("1600", "2600") ? ["„abgegrenzt“: je Rechnung auf 1600 und 2600 Text, Art, Betrag und Ende des Zeitraums."] : ["„abgegrenzt“: Auf 1600 und 2600 steht nichts. Trag [] ein."]),
       ...(hat("1400", "1410", "1420", "2100", "2120", "2130") ? ["„steuernErledigt“: Sind alle Bescheide für frühere Jahre da und bezahlt?"] : []),
       ...(hat("2110") ? ["„rueckstellungen“: je Rückstellung auf 2110 ein Eintrag. Die Beträge unter „vorjahr“ ergeben zusammen den Saldo."] : []),
       ...(hat("1300", "2300", "2350") ? ["„darlehen“: je Darlehen und Kaution auf 1300, 2300 und 2350 ein Eintrag."] : []),
       ...(hat("1010", "1015", "1020", "1030") ? [`Anlagegüter: jedes mit Restwert in die Buchungsdatei ${n}, mit „buchwertVorjahr“ aus dem Anlagenverzeichnis.`] : []),
-      ...(hat("1200", "2200") ? [`Offene Rechnungen vom 31.12.${v.jahr}: einzeln in die Buchungsdatei ${n}.`] : []),
+      ...(einzeln.length > 0 ? [`Offene Rechnungen, Anzahlungen, Guthaben und Löhne vom 31.12.${v.jahr} (${einzeln.join(", ")}): einzeln in die Buchungsdatei ${n}.`] : []),
     ];
   }
   return [
+    ...kapital,
     "„feststellung“: Tag des Beschlusses über den Vorjahresabschluss, oder null.",
     ...(gibtBereich(/^10/) ? ["„beteiligungen“: je Konto 1010 bis 1099 ein Eintrag mit Anteil in Prozent."] : []),
+    ...(hat("1700", "1710", "1720", "1730", "1740") ? ["„depot“: je Wertpapier ein Eintrag mit Menge, Anschaffungskosten und den Werten aus Handelsbilanz und Steuerbilanz."] : []),
     ...(gibtBereich(/^(11|130|230)/) ? ["„darlehen“: je Darlehen ein Eintrag mit Zins und offenen Zinsen vom Jahresbeginn."] : []),
   ];
 }
@@ -123,8 +136,9 @@ export function uebernehmeAbschluss(v: Vorjahresabschluss): Vorjahresuebernahme 
   const stammkapital = saldo("2000");
   const mindestens = ladeWissen("jahresabschluss", nachJahr).wert("mindeststammkapital");
   if (stammkapital <= 0) fehler.push("Konto 2000 (Stammkapital) fehlt.");
-  else if (v.rechtsform === "gmbh" && stammkapital < mindestens) fehler.push(`Das Stammkapital beträgt ${alsText(stammkapital)}. Eine GmbH hat mindestens ${alsText(mindestens)} (§ 5 Abs. 1 GmbHG). Auf 2000 gehört der Betrag laut Vertrag.`);
-  const eigenkapital = summe(["2000", "2010", "2015", "2020", "2030"].map(saldo));
+  else if (v.rechtsform === "gmbh" && stammkapital < mindestens) fehler.push(`Das Stammkapital beträgt ${alsText(stammkapital)}. Eine GmbH hat mindestens ${alsText(mindestens)} (§ 5 Abs. 1 GmbHG). Auf 2000 gehört der Betrag laut Vertrag. Was davon noch offen ist, steht auf 1350 oder mit Minus auf 2005.`);
+  else fehler.push(...pruefeStand(einlagenstand(saldo), v.rechtsform, nachJahr, false));
+  const eigenkapital = summe(["2000", NICHT_EINGEFORDERT, "2010", "2015", "2020", "2030"].map(saldo));
   if (eigenkapital < 0) fehler.push(`Das Eigenkapital ist negativ (${alsText(eigenkapital)}). Eine überschuldete Gesellschaft wird nicht unterstützt. Lass dich sofort rechtlich beraten.`);
   if (einstellung > saldo("2015")) fehler.push("„einstellungRuecklage“ ist höher als Konto 2015. Die Rücklage muss darin enthalten sein.");
   if (einstellung > 0 && v.rechtsform === "gmbh") fehler.push("„einstellungRuecklage“ gibt es nur bei einer UG.");
@@ -136,6 +150,10 @@ export function uebernehmeAbschluss(v: Vorjahresabschluss): Vorjahresuebernahme 
   if (ugRegelnGelten(v.rechtsform, stammkapital, nachJahr)) {
     const noetig = ugRuecklage(v.jahresergebnis.betrag, Math.max(-saldo("2020"), 0), nachJahr);
     if (einstellung < noetig) hinweise.push(`UG: Aus dem Ergebnis ${v.jahr} gehören ${alsText(noetig)} in die gesetzliche Rücklage (§ 5a Abs. 3 GmbHG), eingestellt sind ${alsText(einstellung)}. Klär das, bevor du weiterrechnest. Das Programm ändert den alten Abschluss nicht.`);
+  }
+  const ohneVortrag = (["verlustvortragKoerperschaftsteuer", "verlustvortragGewerbesteuer"] as const).filter((n) => v.weitere[n]?.wert === 0 && v.weitere[n].grund !== null);
+  if (v.jahresergebnis.betrag < 0 && ohneVortrag.length > 0) {
+    hinweise.push(`${v.jahr} gab es einen Verlust von ${alsText(-v.jahresergebnis.betrag)}, bei ${ohneVortrag.map((n) => `„${n}“`).join(" und ")} steht aber 0. Stimmt die 0? Sieh im Bescheid zum 31.12.${v.jahr} nach. Ein vergessener Verlust kann Steuern kosten.`);
   }
   hinweise.push("Geh die Tabelle mit alten und neuen Konten selbst durch. Ein falsches Konto im richtigen Posten fällt keiner Prüfung auf.");
 
@@ -157,6 +175,7 @@ export function uebernehmeAbschluss(v: Vorjahresabschluss): Vorjahresuebernahme 
     }
   }
   if (arten.has("rohergebnis")) offen.push("„umsatz“: Der Abschluss zeigt nur ein Rohergebnis (§ 276 HGB). Den Umsatz nennt die Kontenliste oder deine alte Steuerberatung.");
+  else if (v.fuer === "gmbh" && !arten.has("umsatz")) offen.push(`„umsatz“: In „guv“ steht keine Zeile mit „umsatz“. Steckt er in einer Zeile mit „ertrag“, ändere dort „art“. Gab es ${v.jahr} keinen, trag eine Zeile „umsatz“ mit 0,00 ein.`);
   else {
     const zeilen = v.guv.filter((g) => g.art === "umsatz");
     const umsatz = summe(zeilen.map((g) => g.betrag));

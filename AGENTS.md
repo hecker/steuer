@@ -16,25 +16,29 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Gewerbesteuererklärung eines Einzelunternehmens oder einer GbR | `.agents/skills/gewerbesteuer/SKILL.md` |
 | Vorauszahlungen senken, Steuern schätzen, Geld für Steuern zurücklegen | `.agents/skills/vorauszahlungen/SKILL.md` |
 | Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital, Miete aus dem Ausland (Anlage AUS) | `.agents/skills/einkommensteuer/SKILL.md` |
-| Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
+| Jahresabschluss einer kleinen Holding (GmbH, UG), auch mit Aktien, Fonds oder Bitcoin | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | Woher eine Zahl der GmbH, UG oder Holding kommt: Journal, Konten, Belege, Zwischenstand | `.agents/skills/buecher/SKILL.md` |
 | Abschluss beim Unternehmensregister hinterlegen oder veröffentlichen, Beschluss der Gesellschafter | `.agents/skills/offenlegung/SKILL.md` |
 | Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung | `.agents/skills/gewinnausschuettung/SKILL.md` |
 | Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
 | Jemanden anstellen, Minijob, Gehalt als Geschäftsführer der eigenen GmbH, Lohnsteuer-Anmeldung | `.agents/skills/lohn/SKILL.md` |
+| Geld aus der eigenen GmbH oder UG privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding vergleichen | `.agents/skills/auszahlungsvergleich/SKILL.md` |
 | Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
 | Private Geldanlage: Krypto, Aktien privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
+| Vermietete Immobilie vor dem Kauf: privat, in der Holding oder in einer eigenen GmbH | `.agents/skills/immobilienvergleich/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 | GmbH-Anteile verkaufen (Exit), privat oder über die Holding | `.agents/skills/firmenverkauf/SKILL.md` |
 | Investoren, Kapitalerhöhung oder neue Gesellschafter: Anteile und alte Verluste der GmbH | `.agents/skills/beteiligungswechsel/SKILL.md` |
 | Anlage V für vermietete Wohnungen und Häuser, auch mehrere oder gemeinsam mit dem Ehepartner | `.agents/skills/anlage-v/SKILL.md` |
+| Haus oder Wohnung kaufen: Grunderwerbsteuer, Notar, Grundbuch, Kreditplan, Vermietung oder eigene Nutzung | `.agents/skills/immobilienkauf/SKILL.md` |
 | Todesfall: Was ist wann zu tun, Fristen, Nachlass | `.agents/skills/erbfall/SKILL.md` |
-| Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil, Hausrat, Pflege oder Zugewinn: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
+| Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil, Hausrat, Pflege, Zugewinn, Witwenrente, Adoption oder Steuer im Ausland: Steuer, Freibetrag, Anzeige, Steuererklärung | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Darlehen in der Familie oder zwischen GmbH oder UG und Gesellschafter | `.agents/skills/darlehen/SKILL.md` |
+| Geld der Eltern für die eigene Holding: Darlehen oder Schenkung im Vergleich | `.agents/skills/geld-von-eltern/SKILL.md` |
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
 | Selbständig machen, Fragebogen zur steuerlichen Erfassung, USt-IdNr. beantragen | `.agents/skills/anmeldung/SKILL.md` |
@@ -42,6 +46,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GmbH oder UG auflösen: Sperrjahr, Bilanzen, Steuern der Liquidation, Verteilung | `.agents/skills/liquidation/SKILL.md` |
 | Umstieg: Abschluss des Vorjahres übernehmen, Steuererklärung mit dem Vorjahr vergleichen | `.agents/skills/vorjahr/SKILL.md` |
 | Brief, Nachfrage oder Außenprüfung vom Finanzamt, Fehler in alten Erklärungen, Steuerordner prüfen, Aufbewahrung | `.agents/skills/nachfragen-finanzamt/SKILL.md` |
+| Haus, Wohnung oder Grundstück privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn | `.agents/skills/immobilienverkauf/SKILL.md` |
 | Umzug ins Ausland mit GmbH-Anteilen: Wegzugsteuer, Raten, Rückkehr, Ort der Geschäftsleitung | `.agents/skills/wegzug/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
@@ -103,6 +108,7 @@ pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json    # auch --anla
 pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json  # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
 pnpm steuern holding beispiel/holding-gesellschafter-2026.json    # mehrere Gesellschafter
+pnpm steuern holding beispiel/holding-depot-2026.json             # mit Aktien, Fonds, Anleihe und Bitcoin
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste, --ebilanz
 pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-gruendung-abschluss-2026.json  # Jahr der Gründung
 pnpm steuern buecher beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json --stand 2026-09  # auch --json, --vorjahr, --zeige, --konto
@@ -118,8 +124,12 @@ pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage bei
 pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json  # auch --json
 pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json             # mehrere Objekte, auch --json
+pnpm steuern immobilienkauf beispiel/immobilienkauf-2027.json     # Kauf einer vermieteten Wohnung, auch --json
+pnpm steuern immobilienkauf beispiel/immobilienkauf-gemischt-2027.json  # Haus mit eigener und vermieteter Wohnung
 pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
 pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json
+pnpm steuern auszahlungsvergleich beispiel/auszahlungsvergleich-2027.json  # auch --json
+pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json  # auch --json
 pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
 pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
@@ -129,6 +139,10 @@ pnpm steuern schenkung beispiel/schenkung-nachsteuer-2025.json    # GmbH-Anteil 
 pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json     # Immobilie mit Nießbrauch und Kredit
 pnpm steuern darlehen beispiel/darlehen-2026.json --jahr 2026     # auch --json
 pnpm steuern schenkung beispiel/erbfall-ehepartner-2025.json      # Ehepartner erbt, mit Hausrat und Zugewinn
+pnpm steuern schenkung beispiel/erbfall-ausland-2026.json         # Ehepartner erbt, mit Witwenrente und Ferienhaus in Spanien
+pnpm steuern schenkung beispiel/erbfall-erklaerung-2026.json      # Erbe nach Adoption, mit den Zeilen der Steuererklärung
+pnpm steuern schenkung beispiel/erbfall-firmenanteil-2025.json    # Ehepartner erbt GmbH-Anteil, Hausrat und Geld, mit Zugewinn
+pnpm steuern finanzierungsvergleich beispiel/finanzierungsvergleich-2027.json  # Geld der Eltern für die Holding, auch --json
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern anmeldung beispiel/anmeldung-2027.json               # auch --json, --schreiben
@@ -147,6 +161,7 @@ pnpm -s steuern festhalten beispiel/steuerordner/2026/buchungen-2026.json --fuer
 pnpm -s steuern export beispiel/steuerordner/2026/buchungen-2026.json  # CSV für eine Außenprüfung, auch --teil stammdaten, --teil felder
 pnpm steuern ablage beispiel/steuerordner/2026/belege --nach ~/Steuern/2026/belege  # zeigt nur, was passieren würde, mit --aufnehmen kopiert es nummeriert
 pnpm steuern belege beispiel/steuerordner/2026/buchungen-2026.json  # was fehlt, auch --json, --auszug
+pnpm steuern immobilienverkauf beispiel/immobilienverkauf-2025.json  # auch --json
 pnpm steuern wegzug beispiel/wegzug-2026.json                     # auch --json
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>

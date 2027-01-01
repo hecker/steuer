@@ -22,6 +22,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `beteiligungswechsel-2027.json` | Investor steigt in drei Schritten auf 60 %, die GmbH hat alte Verluste |
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
+| `auszahlungsvergleich-2027.json` | Alleingesellschafter vergleicht, wie 60.000 € Gewinn der GmbH privat ankommen: Gehalt, Ausschüttung, Rückzahlung, Darlehen, Holding und Mischung |
+| `immobilienvergleich-2027.json` | Privatperson vergleicht eine vermietete Wohnung für 300.000 €, privat, in der Holding und in einer eigenen GmbH, 2027 bis 2038 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
@@ -35,6 +37,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `darlehen-zinslos-2027.json` | dasselbe Darlehen ohne Zinsen |
 | `schenkung-zinsvorteil-2027.json` | der Zinsvorteil aus `darlehen-zinslos-2027.json` als Schenkung |
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
+| `erbfall-ausland-2026.json` | Ehefrau erbt Geld und ein Ferienhaus in Spanien, mit Witwenrente und Steuer in Spanien |
+| `erbfall-firmenanteil-2025.json` | Ehefrau erbt von ihrem Mann eine GmbH, Geld und Hausrat, mit Zugewinnausgleich |
+| `finanzierungsvergleich-2027.json` | Eltern geben 100.000 € für die Holding ihres Kindes: vier Wege, einer der Freibeträge ist fast verbraucht |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `anmeldung-2027.json` | Keramikladen meldet sich beim Finanzamt an und braucht eine USt-IdNr. |
@@ -49,6 +54,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorjahr-gmbh-2025.json` | Abschluss 2025 des Lampenladens, Werte mit Datei und Seite. Ergibt den Abschnitt `vorjahr` in `gmbh-abschluss-2026.json` |
 | `vorjahr-euer-2025.json` | EÜR 2025 der Filmwerkstatt, zum Vergleich mit `abgang-2026.json` |
 | `pruefung-2026.json` | Fotostudio mit Nachfrage, Außenprüfung, einer vergessenen Einnahme, alten Unterlagen und Verfahrensdokumentation. Mehrere Fälle in einer Datei, damit jeder Teil zu sehen ist |
+| `immobilienverkauf-2025.json` | Zweifamilienhaus, unten selbst bewohnt und oben vermietet, nach sieben Jahren verkauft, dazu eine geerbte Wohnung ohne Verkauf |
 | `wegzug-2026.json` | Gründerin zieht mit ihrer Holding und 5 % an einer zweiten GmbH ins Ausland |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
@@ -58,11 +64,14 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `ausland-einkommensteuer-2025.json`, `ausland-vermietungen-2025.json`, `ausland-2025.json` | die Maklerin mit vermieteten Wohnungen in Spanien und Großbritannien, zusammen mit `maklerin-2025.json` |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
+| `holding-depot-2026.json` | GmbH mit Beteiligung, Aktien, ETF, Anleihe und Bitcoin, Jahresabschluss |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 | `gmbh-gruendung-2026.json`, `gmbh-gruendung-abschluss-2026.json` | Teeschule als GmbH im Jahr der Gründung, mit Eröffnungsbilanz |
 | `holding-gesellschafter-2026.json` | Beteiligungs-GmbH mit drei Gesellschaftern: Dividende, Darlehen, Zuzahlung und Ausschüttung mit Kirchensteuer |
 | `holding-gruendung-2026.json` | Beteiligungs-UG im Jahr der Gründung, kauft ihre erste Beteiligung |
 | `vermietung-gemeinsam-2025.json`, `vermietung-feststellung-2025.json` | dieselbe Art Wohnung, gehört zwei Menschen zu 3/4 und 1/4 |
+| `immobilienkauf-2027.json` | Kauf einer vermieteten Wohnung in Sachsen mit Makler, Kredit und Sondertilgung |
+| `immobilienkauf-gemischt-2027.json` | Paar kauft ein Zweifamilienhaus in Hessen, eine Wohnung bewohnt es selbst, eine ist vermietet |
 | `gmbh-2025.json`, `gmbh-abschluss-2025.json` | Lampenladen ein Jahr früher, für den Vergleich mit dem Vorjahr |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
@@ -205,6 +214,17 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 
 **Aktienvergleich 2027:** Kurs und Dividende sind erfundene Annahmen, keine Vorhersage. Die Holding zahlt weniger Steuern, hat aber Kosten, und die Ausschüttung am Ende kostet noch einmal Steuer.
 
+**Geld von den Eltern 2027:** Zins, Gewinn und Steuersätze sind erfundene Annahmen. Der Vater hat 2021 schon 390.000 € verschenkt. Mit 40.000 € dazu sind es 30.000 € über dem Freibetrag, 7 % davon sind **2.100 €**. Ob er dem Kind nahesteht, ist unklar. Deshalb zählt bei ihm die höhere Steuer auf die Zinsen: 8.000 × 30 % = **2.400 €**.
+
+**Auszahlungsvergleich 2027:** Alle Angaben sind erfundene Annahmen. Die Steuern der Firma auf 60.000 €: Körperschaftsteuer 9.000 €, Soli 495 €, Gewerbesteuer 2.100 × 400 % = 8.400 €, zusammen 17.895 €. Es bleiben 42.105 €.
+
+- Gehalt 5.000 € im Monat: Das Einkommen steigt von 10.000 auf 10.000 + 60.000 − 1.230 = 68.770 €, die Steuer von 0 auf 17.749 €. Privat bleiben 42.251 €, davon gehen noch eigene Kranken- und Altersvorsorge ab.
+- Ausschüttung mit 25 %: (42.105 − 1.000) × 25 % = 10.276,25 €, Soli 565,19 €. Privat 31.263,56 €.
+- Teileinkünfteverfahren: 60 % sind 25.263 €, Steuer auf 35.263 € = 5.748 €. Privat 36.357 €.
+- Holding: 5 % von 42.105 € minus 2.000 € Kosten = 105,25 €, darauf 27,82 € Steuern. In der Holding bleiben 40.077,18 €.
+
+**Immobilienvergleich 2027:** Miete, Zins und Wertentwicklung sind erfundene Annahmen. Die Holding arbeitet auch für Tochterfirmen und verliert deshalb die erweiterte Kürzung, die eigene GmbH nicht. Privat liegt der Verkauf nach Ablauf der zehn Jahre.
+
 **Altersvorsorgedepot 2027:** Rendite, Kosten und Steuersätze sind erfundene Annahmen. In den Jahren mit Kinderzulage gibt es keine zusätzliche Steuererstattung, weil die Zulage dann günstiger ist.
 
 - **Verkauf von 0,06 BTC für 6.600 €, Gebühr 12 €:** zuerst 0,05 BTC aus dem Februar 2025. Die Haltefrist ist vorbei, der Gewinn von 5.500 − 10 − 4.010 = 1.480 € zählt nicht. Dann 0,01 BTC aus dem September 2025: 1.100 − 2 − 2.706 / 3 = **196 €**.
@@ -294,6 +314,18 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 | Schon einbehalten | −211,00 | 200 + 11 |
 | **Nachzahlung** | **166,93** | |
 
+**Immobilienverkauf 2025:** Gekauft am 15.06.2018, verkauft am 20.05.2025, also in den zehn Jahren. Das Erdgeschoss (100 m²) war immer selbst bewohnt und ist frei. Steuerpflichtig ist das Obergeschoss: 60 von 160 m², also 3/8.
+
+| | ganzes Haus | 3/8 |
+| --- | --- | --- |
+| Verkaufspreis | 640.000 € | 240.000 € |
+| Kauf 400.000 €, Nebenkosten 32.000 €, Ausbau 16.000 € | 448.000 € | −168.000 € |
+| Abschreibung, nur Obergeschoss | 19.200 € | +19.200 € |
+| Maklerin 12.800 €, Bank 3.200 € | 16.000 € | −6.000 € |
+| **Gewinn** | | **85.200 €** |
+
+Die geerbte Wohnung kaufte die Großmutter am 02.10.2017. Die zehn Jahre enden am 02.10.2027, einem Samstag. Sicher frei ist ein Vertrag ab dem 05.10.2027.
+
 **Schenkung 2026:** Steuerklasse II, Freibetrag 20.000 €. Erste Schenkung 12.000 €, jetzt 45.000 €, beide in zehn Jahren.
 
 - Alles zusammen: 12.000 + 45.000 − 20.000 = 37.000 €, davon 15 % = **5.550 €**
@@ -354,6 +386,19 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Ausgleich: die Hälfte von 1.000.000 = 500.000 €. Wegen des steuerfreien Hausrats mal 1.280.900 / 1.321.900 = 484.492,02 €, aufgerundet 484.493 €
 - 1.271.900 + 9.000 − 15.000 − 484.493 = 781.407 €. Nach 256.000 und 500.000 € Freibetrag bleiben 25.400 €, davon 7 % = **1.778 €**
 
+**Erbfall mit Ausland 2026:** 700.000 € Geld und ein Ferienhaus in Spanien, 240.000 € mit 40.000 € Kredit. Witwe, 68 Jahre.
+
+- Erwerb: 700.000 + 200.000 − 15.000 = 885.000 €
+- Witwenrente: 12 × 850 = 10.200 € × 11,725 = 119.595 €, dazu 4.600 € Sterbevierteljahr. Vom Versorgungsfreibetrag bleiben 256.000 − 124.195 = 131.805 €
+- 885.000 − 131.805 − 500.000 = 253.100 € (abgerundet), davon 11 % = 27.841 €
+- Spanien verlangt 9.000 €. Anrechenbar höchstens 27.841 × 200.000 / 900.000 = 6.186,89 €, aufgerundet 6.187 €. Es bleiben **21.654 €**
+
+**Erbfall unter Eheleuten mit GmbH 2025:** Anteil 2.000.000 €, Geld 1.500.000 €, Hausrat 50.000 €, zusammen 3.550.000 €.
+
+- Anteil: 85 % und 75.000 € Abzugsbetrag frei, zusammen 1.775.000 €. Es bleiben 225.000 €. Hausrat: 41.000 € frei, es bleiben 9.000 €
+- Ausgleich: die Hälfte von 3.550.000 − 550.000 = 1.500.000 €. Wegen des Steuerfreien mal 1.734.000 / 3.550.000 = 732.676,06 €, aufgerundet 732.677 €
+- 225.000 + 1.500.000 + 9.000 − 15.000 − 732.677 = 986.323 €. Nach 256.000 und 500.000 € Freibetrag bleiben 230.300 €, davon 11 % = **25.333 €**
+
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 
 - Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
@@ -399,6 +444,7 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Körperschaftsteuer** 15 % = 2.655,00 €, **Soli** 5,5 % = 146,02 €.
 - **Gewerbesteuer ab dem 18.05.:** Davor liegen 1.200 + 150 Gründungskosten, 500 Miete und ein Monat Laptop mit 50 €, zusammen 1.900 €. 19.600 × 3,5 % = 686 €, × 410 % = 2.812,60 €.
 - **Jahresüberschuss:** 17.700 − 2.655 − 146,02 − 2.812,60 = **12.086,38 €**. Bilanzsumme: Laptop 1.350 + Forderung 5.950 + Bank 41.650 = **48.950 €**.
+- **Wären am 31.12. nur 12.500 € gezahlt** und der Rest nicht eingefordert: Gewinn und Steuern bleiben gleich. Bank 29.150 €, eingefordertes Kapital 12.500 €, Bilanzsumme **36.450 €**.
 
 **Holding im Gründungsjahr 2026:** Kosten 357 + 20 + 150 + 40 und 400 für den Abschluss = **967 € Verlust**. Vor der Eintragung am 07.09. liegen 357 + 20 + 150 = 527 €, der Verlustvortrag für die Gewerbesteuer ist 440 €. Bilanzsumme: Beteiligung 30.000 + Bank 19.433 = **49.433 €**. Steuerliches Einlagekonto: 49.000 € Aufgeld.
 
@@ -512,3 +558,35 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 
 - Steuer: z = (19.553 − 17.443) : 10.000 = 0,211. (176,64 × 0,211 + 2.397) × 0,211 + 1.015,13 = 1.528,76, abgerundet **1.528 €**
 - Angerechnete Gewerbesteuer: 4 × 553,94 = 2.215,76 €, höchstens die Steuer selbst, also 1.528 €. Die Vorauszahlung von **1.000 €** kommt zurück
+
+**Kauf einer vermieteten Wohnung 2027:** 200.000 € in Sachsen.
+
+- Grunderwerbsteuer: 5,5 % = **11.000,00 €**. Bescheid vom 24.02.2027 plus vier Tage ist Sonntag, der 28.02., also Montag, der 01.03. Zu zahlen bis **01.04.2027**
+- Volle Gebühr bei 200.000 €: 435 €. Notar: 870 + 217,50 + 217,50 + 43,50 + 20 = 1.368,50 €, mit 19 % **1.628,52 €**. Grundbuch: 435 + 217,50 + 25 = **677,50 €**
+- Grundschuld 170.000 €, volle Gebühr 381 €. Notar: 381 + 76,20 + 20 = 477,20 €, mit 19 % 567,87 €. Dazu Grundbuch 381 €, zusammen **948,87 €**
+- Geldbedarf: 200.000 + 11.000 + 1.628,52 + 677,50 + 6.000 + 948,87 = **220.254,89 €**
+- Rate: 170.000 × 5,6 % : 12 = **793,33 €**. Zinsen der ersten Rate: 170.000 × 3,6 % : 12 = 510,00 €
+- Anschaffungskosten: 200.000 + 19.306,02 = 219.306,02 €, davon drei Viertel Gebäude = **164.479,52 €**
+- 2027: Miete 8 × 750 = 6.000 € − Zinsen 4.559,19 € − Abschreibung 164.479,52 × 2 % × 9/12 = 2.467,19 € − andere Kosten 1.080 × 9/12 + 948,87 = 1.758,87 € = **−2.785,25 €**
+
+**Haus halb selbst bewohnt, halb vermietet 2027:** 500.000 € in Hessen, vermietet sind 80 von 200 m² = 40 %.
+
+- Grunderwerbsteuer: je Person 6 % von 250.000 € = 15.000 €, zusammen **30.000 €**
+- Volle Gebühr bei 500.000 €: 935 €. Notar: 1.870 + 50 + 467,50 + 93,50 + 20 = 2.501 €, mit 19 % **2.976,19 €**. Grundbuch: 935 + 467,50 + 25 = **1.427,50 €**
+- Anschaffungskosten 534.403,69 €, davon 40 % = **213.761,48 €**. Mehr Kredit darf der vermieteten Wohnung nicht zugeordnet sein, hier sind es 200.000 €
+- Zinsen bis zum Ende der Zinsbindung: 67.968,98 € und 59.907,16 €. Getrennt bezahlt zählt der erste Kredit ganz, **67.968,98 €**. Nach Fläche zählen 40 % von beiden, 27.187,59 + 23.962,86 = **51.150,45 €**
+- Handwerker: 20 % von 4.500 € = **900 €**. Sanierung: 5 % von 18.000 € = 900 € in drei Jahren, zusammen **2.700 €**
+
+**Holding mit Depot 2026:** fünf Wertpapiere, Hebesatz 400 %.
+
+- Bitcoin: 0,6 für 40.100 + 9.020 = 49.120 €. Verkauf von 0,2 kostet 49.120 / 3 = 16.373,33 €, Gewinn 19.950 − 16.373,33 = **3.576,67 €**. Rest 32.746,67 €, Kurs 30.000 €: Abschreibung 2.746,67 € nur in der Handelsbilanz
+- Aktien: deutsche 6.990 − 5.000 = **1.990 €** Gewinn. US-Aktie 10.015 €, Kurs 9.000 €: Abschreibung 1.015 € nur in der Handelsbilanz
+- ETF: 23.980 − 20.000 = **3.980 €** Gewinn. Anleihe: −149,59 + 300 + 74,79 = 225,20 € Zinsen
+- Ergebnis vor Steuern: 3.576,67 + 1.990 + 3.980 + 900 Dividenden + 350 Ausschüttung + 225,20 − 2.746,67 − 1.015 − 24 Gebühr − 770 Kosten = **6.466,20 €**
+- Vorabpauschale 2025: 52 × 70 % × 2,53 % − 0,30 = 0,62092 € je Anteil. Für 800 + 200 × 6/12 = 900 Anteile **558,83 €**
+- Beim Verkauf verrechnet: (400 + 558,83) × 400 / 1.000 = 383,53 €
+- Teilfreistellung: 558,83 + 350 + (3.980 − 383,53) − 24 = 4.481,30 €, davon 80 % = 3.585,04 €
+- Einkommen: 6.466,20 + 2.746,67 + 1.015 + 558,83 − 383,53 − 1.990 + 99,50 − 3.585,04 = **4.927,63 €**
+- Körperschaftsteuer: 15 % = 739 €. US-Steuer höchstens 739 × 300 / 4.927,63 = 44,99 €, bleiben **694 €**, Soli 38,17 €
+- Gewerbesteuer: 4.927,63 + 1.792,52 (halbe Teilfreistellung) = 6.720,15 €, abgerundet 6.700 €, davon 3,5 % = 234 €, × 400 % = **936 €**
+- Jahresüberschuss: 6.466,20 − 694 − 38,17 − 936 − 45 (US-Steuer) = **4.753,03 €**

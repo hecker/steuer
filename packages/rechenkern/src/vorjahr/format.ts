@@ -24,7 +24,7 @@ export const ABSCHLUSS_AUSSCHLUESSE = {
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr endete nicht am 31.12.",
   gerundet: "Die Beträge in Bilanz oder Kontenliste sind auf volle Euro gerundet.",
   ueberschuldet: "In der Bilanz steht ein „nicht durch Eigenkapital gedeckter Fehlbetrag“.",
-  einlageOffen: "Das Stammkapital war nicht voll eingezahlt (ausstehende Einlagen).",
+  einlageOffen: "Stammkapital aus einer Kapitalerhöhung war noch nicht voll eingezahlt. Nicht gemeint ist offenes Stammkapital aus der Gründung: Das geht mit den Konten 1350 und 2005.",
   andereRuecklagen: "Es gibt Gewinnrücklagen, die keine gesetzliche Rücklage einer UG sind.",
   kontoImMinus: "Ein Bankkonto war am 31.12. im Minus.",
 } as const;

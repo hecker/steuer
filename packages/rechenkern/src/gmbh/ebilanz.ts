@@ -51,7 +51,7 @@ export function erstelleGmbhEBilanz({ firma }: Buchhaltung, a: Abschlussangaben,
       ] as const) if (cent !== 0) p.addiere(position, cent);
     },
     jahresergebnisCent: abschluss.jahresergebnisCent, einstellungRuecklageCent: abschluss.einstellungRuecklageCent, bilanzsummeCent: abschluss.bilanz.summeCent,
-    // Einlagen sind im Abschluss der GmbH ausgeschlossen.
-    vorjahr: a.vorjahr.salden, einlagenCent: 0, ausschuettungenCent: summe(a.ausschuettungen.map((x) => x.betrag)),
+    // Eingefordertes Stammkapital erhöht das Eigenkapital ohne Gewinn. Andere Einlagen sind ausgeschlossen.
+    vorjahr: a.vorjahr.salden, einlagenCent: a.einlagen?.eingefordert ?? 0, ausschuettungenCent: summe(a.ausschuettungen.map((x) => x.betrag)),
   }, erstellt);
 }

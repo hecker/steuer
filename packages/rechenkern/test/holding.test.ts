@@ -400,7 +400,7 @@ test("Krise: Überschuldung und halber Verlust des Stammkapitals brechen ab", ()
 test("UG: halber Verlust des Stammkapitals bricht erst ab 25.000 € ab, Stammkapital passt zur Rechtsform", () => {
   const mit = (rechtsform: string, kapital: string, betrag: string, bank: string, rest: Datei = {}) => () => rechne(leer((d) => {
     d.gesellschaft.rechtsform = rechtsform;
-    d.vorjahr.salden = { "1500": kapital, "2000": kapital, ...rest };
+    Object.assign(d.vorjahr, { salden: { "1500": kapital, "2000": kapital, ...rest }, stammkapitalLautVertrag: kapital });
     d.vorjahr.einlagekonto = "0,00";
     d.vorgaenge = [{ art: "kosten", datum: "2026-05-01", text: "Kosten", kategorie: "sonstige", betrag, zahlungsdatum: "2026-05-01" }];
     d.jahresende.bank = bank;
@@ -450,7 +450,7 @@ test("UG: gesetzliche Rücklage und Bilanzgewinn", () => {
   const gross = rechne(d);
   assert.equal(gross.einstellungRuecklageCent, 0);
   assert.ok(gross.hinweise.some((h) => h.includes("§ 5a Abs. 5 GmbHG")));
-  d.vorjahr.salden["2000"] = "24999,00";
+  d.vorjahr.salden["2000"] = d.vorjahr.stammkapitalLautVertrag = "24999,00";
   d.vorjahr.salden["2010"] = `${Number.parseInt(d.vorjahr.salden["2010"] ?? "0", 10) + 1},00`;
   const a = rechne(d);
   assert.equal(a.einstellungRuecklageCent, 1_650_710);
@@ -914,4 +914,10 @@ test("Wahlrecht für kleine Abgrenzung: Umkehr im nächsten Jahr und Ausschüttu
   const aus = { art: "ausschuettung", datum: "2026-07-01", text: "Ausschüttung", betrag: "240,00" };
   assert.equal(mit("240,00", [aus], "99760,00").steuerlichesEinlagekontoCent, 7476000);
   assert.equal(mit("0,00", [aus], "99823,30").steuerlichesEinlagekontoCent, 7500000); // 25 % und 5,5 % darauf einbehalten: 63,30
+});
+
+test("notiz ist freiwillig: null heißt dasselbe wie weglassen", () => {
+  const mit = (notiz: unknown): Datei => { const d = beispiel(); d.vorgaenge[0].notiz = notiz; return d; };
+  assert.deepEqual(rechne(mit(null)), rechne(mit(undefined)));
+  bricht(() => rechne(mit("")), /„notiz“ fehlt oder ist leer/);
 });

@@ -10,6 +10,16 @@
     "gruendung": "2022-03-01",
     "umsatzsteuerSeit": "immer"
   },
+  "umsatzsteuerangaben": { "sonderfall": "keiner" },
+  "umsatzsteuerjahr": {
+    "voranmeldungen": {
+      "2026-Q1": { "betrag": "-19,00", "kennzahlen": { "46": "240", "47": "45,60", "66": "19,00", "67": "45,60" } },
+      "2026-Q2": { "betrag": "6213,00", "kennzahlen": { "81": "60000", "66": "5187,00" } },
+      "2026-Q3": { "betrag": "-57,00", "kennzahlen": { "66": "57,00" } },
+      "2026-Q4": { "betrag": "1558,00", "kennzahlen": { "81": "8200" } }
+    },
+    "trifftZu": { "einfuhr": false, "vorsteuerberichtigung": false, "entnahmen": false, "wechsel": false, "geschaeftsveraeusserung": false, "steuerausweis": false, "sonderregelungen": false }
+  },
   "buchungen": [
     { "id": "e01", "art": "einnahme", "text": "Pendelleuchten, Rechnung aus 2025", "steuerfall": "regel-19", "netto": "2000,00", "steuer": "380,00", "rechnungsdatum": "2025-12-10", "leistungsdatum": "2025-12-10", "zahlungsdatum": "2026-01-15", "beleg": "belege/e01.pdf" },
     { "id": "e02", "art": "einnahme", "text": "Verkauf und Montage von Lampen, 1. Halbjahr", "steuerfall": "regel-19", "netto": "60000,00", "steuer": "11400,00", "rechnungsdatum": "2026-06-30", "leistungsdatum": "2026-06-30", "zahlungsdatum": "2026-07-10", "beleg": "belege/e02.pdf" },

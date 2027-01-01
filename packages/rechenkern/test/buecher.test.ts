@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { stimmeSteuernAb } from "../src/buecher/abstimmung.ts";
-import { type Buecher, type Jahresdateien, type Kontoblatt, berechneBuecher, berechneGmbh, leseJahresdateien, monatsstand, tagAlsText } from "../src/index.ts";
+import { type Buecher, type Jahresdateien, type Kontoblatt, berechneBuecher, berechneGmbh, berechneHolding, leseHolding, leseJahresdateien, monatsstand, tagAlsText } from "../src/index.ts";
 import { FIRMA, angaben } from "./gmbh-hilfe.ts";
 import { ausgabe, bricht, datei, einnahme } from "./hilfe.ts";
 
@@ -310,6 +310,19 @@ test("Jahr der Gründung bricht ab, auch als Vorjahr", () => {
   bricht(() => berechneBuecher(leseJahresdateien(gmbh)), /2026 ist das Jahr der Gründung.*steuern gmbh/);
   bricht(() => berechneBuecher(leseJahresdateien(gmbh), { stand: monatsstand("2026-09") }), /Jahr der Gründung/);
   bricht(() => berechneBuecher(leseJahresdateien([beispiel("holding-gruendung-2026")])), /2026 ist das Jahr der Gründung.*steuern holding/);
+  // Das Jahr danach rechnet ohne „--vorjahr“, und die Meldung sagt es.
+  const erstes = leseJahresdateien([beispiel("holding-gruendung-2026")]);
+  const text = JSON.parse(beispiel("holding-gruendung-2026"));
+  const { folgejahr } = berechneHolding(leseHolding(JSON.stringify(text)));
+  Object.assign(text, { jahr: 2027, gruendung: undefined, vorjahr: { ...folgejahr.vorjahr, feststellung: "2027-05-03" }, vorgaenge: [] });
+  text.beteiligungen[0].anteilJahresbeginn = "5";
+  text.jahresende.rueckstellungAbschluss = "0,00";
+  const zweites = leseJahresdateien([JSON.stringify(text)]);
+  bricht(() => berechneBuecher(zweites, { vorjahr: erstes }), /2026 ist das Jahr der Gründung\..*Lass „--vorjahr“ weg: Dann rechnet „buecher“ 2027 mit den Anfangswerten aus „vorjahr“\. Ob sie .* passen, prüft das Programm dann nicht/);
+  const vorjahr = (nachGruendung: boolean) => berechneBuecher(zweites, { nachGruendung }).pruefungen.find((p) => p.thema === "vorjahr");
+  assert.deepEqual([vorjahr(true)?.stand, vorjahr(false)?.stand], ["offen", "offen"]);
+  assert.match(vorjahr(true)?.text ?? "", /2026 ist das Jahr der Gründung\. Bücher gibt es dafür noch nicht/);
+  assert.match(vorjahr(false)?.text ?? "", /Die Dateien für 2026 sind nicht dabei\. War 2026 das Jahr der Gründung, ist das richtig so/);
 });
 
 test("Ausschüttung: jeder Satz führt zur Angabe und zum Beschluss, im Zwischenstand davor fehlt sie", () => {
@@ -322,4 +335,46 @@ test("Ausschüttung: jeder Satz führt zur Angabe und zum Beschluss, im Zwischen
   assert.deepEqual(falsche(b), []);
   const april = berechneBuecher(d("26600,00"), { stand: monatsstand("2026-04") });
   assert.equal(april.journal.some((z) => z.herkunft.id.startsWith("ausschuettungen")), false);
+});
+
+test("Halb eingezahltes Stammkapital: eigener Name, Herkunft mit Beleg, Zwischenstand vor und nach der Zahlung", () => {
+  const vorjahr = { salden: { "1500": "17500,00", "2000": "25000,00", "2005": "-12500,00", "2020": "5000,00" } };
+  const d = (einzahlungen: Felder[], bank: string, eingefordert = "12500,00"): Jahresdateien => klein({ einlagen: { eingefordert, beleg: "beschluss.pdf", einzahlungen } }, { bank, vorjahr });
+  const teil = d([{ datum: "2026-08-03", betrag: "5000,00", beleg: "auszug.pdf" }], "23100,00");
+  const a1 = (b: Buecher) => b.passiva.find((z) => z.posten === "A.I");
+  // Bank 17.500 + 600 + 5.000 = 23.100, offen 7.500: 30.600 = 25.000 + 5.000 + 600
+  const jahr = berechneBuecher(teil);
+  assert.deepEqual([jahr.summeCent, jahr.summeVorjahrCent, a1(jahr)?.text, a1(jahr)?.betragCent, a1(jahr)?.vorjahrCent], [30_600_00, 17_500_00, "Gezeichnetes oder eingefordertes Kapital", 25_000_00, 12_500_00]);
+  assert.deepEqual(falsche(jahr), []);
+  assert.deepEqual(jahr.belege.filter((z) => z.herkunft.id.startsWith("einlagen")).map((z) => [z.herkunft.id, z.herkunft.beleg]), [["einlagen.eingefordert", "beschluss.pdf"], ["einlagen.einzahlungen Nr. 1", "auszug.pdf"]]);
+  // Ende Juni: 17.500 + 1.000 = 18.500 = 12.500 + 5.000 + 1.000
+  const juni = berechneBuecher(teil, { stand: monatsstand("2026-06") });
+  assert.deepEqual([juni.summeCent, a1(juni)?.text, a1(juni)?.betragCent], [18_500_00, "Eingefordertes Kapital", 12_500_00]);
+  assert.ok(juni.fehltNoch.some((t) => t.startsWith("Neu eingefordertes Stammkapital")));
+  assert.deepEqual([falsche(juni), juni.hinweise.filter((h) => h.includes("Stammkapital"))], [[], []]);
+  // Ende August: 17.500 + 600 + 5.000 + 7.500
+  assert.equal(berechneBuecher(teil, { stand: monatsstand("2026-08") }).summeCent, 30_600_00);
+  const nichts = berechneBuecher(d([], "18100,00", "0,00"));
+  assert.deepEqual([a1(nichts)?.text, nichts.summeCent, falsche(nichts)], ["Eingefordertes Kapital", 18_100_00, []]);
+});
+
+test("Holding mit Depot: Belege, Zwischenstand und Gegenprobe der Steuern", () => {
+  const b = berechneBuecher(leseJahresdateien([beispiel("holding-depot-2026")]));
+  assert.equal(b.ergebnisCent, 475_303);
+  assert.equal(b.pruefungen.some((p) => p.stand === "passt-nicht"), false);
+  // 97,80 Vorabpauschale + 61,25 + 150 + 37,60. Die Steuer auf die Vorabpauschale geht gegen die Bank, nicht gegen einen Ertrag.
+  assert.match(b.pruefungen.find((p) => p.was === "Anlage WA: Einbehaltene Kapitalertragsteuer")?.text ?? "", /^346,65 €, auch laut Konten/);
+  assert.equal(b.guv.find((z) => z.posten === "11")?.text, "Sonstige Zinsen und ähnliche Erträge");
+  const verkauf = b.belege.find((z) => z.herkunft.id === "depot.bewegungen Nr. 11");
+  assert.deepEqual([verkauf?.herkunft.beleg, verkauf?.datum, verkauf?.konten], ["2026-11-02-verkauf.pdf", "2026-11-02", ["1500", "1730", "3440"]]);
+
+  // Juni, auch ohne Werte zum 31.12.: 1.990 Gewinn + 600 + 350 − 149,59 Stückzinsen − 150 Beitrag
+  const roh = JSON.parse(beispiel("holding-depot-2026"));
+  delete roh.jahresende;
+  for (const w of roh.depot.wertpapiere) delete w.ende;
+  const juni = berechneBuecher(leseJahresdateien([JSON.stringify(roh)], { laufend: true }), { stand: "2026-06-30" });
+  assert.equal(juni.ergebnisCent, 264_041);
+  assert.equal(juni.konten.find((k) => k.konto === "1500")?.endeCent, 1_679_438);
+  assert.ok(juni.fehltNoch.some((t) => /^Depot: Kurse vom Jahresende/.test(t)));
+  bricht(() => leseJahresdateien([JSON.stringify(roh)]), /„ende“ fehlt/);
 });

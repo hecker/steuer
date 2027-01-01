@@ -23,7 +23,7 @@ export interface Verstossfolge {
   /** Die erste führt zur ausführlichen Rechnung. Mehrere, wenn das Recht offen ist, die Steuer liegt dann dazwischen */
   korrekturen: Korrektur[];
   rechnung: Block[];
-  offen: string[];
+  offeneRechtsfragen: string[];
   hinweise: string[];
 }
 
@@ -86,7 +86,7 @@ export function verstossfolge(f: Firmenanteil, e: Firmenanteilergebnis, heute: T
 
   const gruende: string[] = [];
   const anzeigen: Verstossfolge["anzeigen"] = [];
-  const offen: string[] = [];
+  const offeneRechtsfragen: string[] = [];
   const schritte: Schritt[] = [{ text: "Begünstigter Teil des Anteils", betragCent: e.beguenstigtCent }];
   const satz = e.abschlag;
   const voll = (cent: Cent): Cent => Math.min(cent, euroAuf(cent, satz, 100));
@@ -149,15 +149,15 @@ export function verstossfolge(f: Firmenanteil, e: Firmenanteilergebnis, heute: T
   if (lohnFehlt > 0 && klasse !== 1 && !ganzWeg) {
     if (weg.length > 0 || zuVielAusgeschuettet > 0) throw new SteuernFehler("Nicht unterstützt: Zu wenig Lohn und zugleich ein anderer Verstoß, in Steuerklasse II oder III. Wie hoch die Entlastung nach § 19a ErbStG dann noch ist, lässt sich aus den amtlichen Quellen nicht sicher ableiten. Bitte an eine Steuerberatung wenden.");
     korrekturen.push(korrektur(hoechste, true));
-    offen.push("Entlastung in Steuerklasse II und III: Sie bleibt so hoch wie bisher (R E 13a.9 Abs. 1 Satz 10), oder sie steigt, weil jetzt mehr zu versteuern ist (§ 19a Abs. 3 ErbStG, R E 19a.3 Abs. 1 Satz 5)");
+    offeneRechtsfragen.push("Entlastung in Steuerklasse II und III: Sie bleibt so hoch wie bisher (R E 13a.9 Abs. 1 Satz 10), oder sie steigt, weil jetzt mehr zu versteuern ist (§ 19a Abs. 3 ErbStG, R E 19a.3 Abs. 1 Satz 5)");
   }
   if (ganzWeg && lohnFehlt > 0 && h.nachLohn < h.nachVerstoss) {
     korrekturen.push(korrektur({ ...hoechste, lohn: false }));
-    offen.push("Löhne, die die Gesellschaft nach dem Verkauf oder der Auflösung noch zahlt: Zählen sie mit, ist die Nachsteuer niedriger. Das amtliche Beispiel zählt nur bis zum Verkauf. Dort ging es aber um einen Betrieb, nicht um einen GmbH-Anteil (H E 13a.19, Beispiel 2)");
+    offeneRechtsfragen.push("Löhne, die die Gesellschaft nach dem Verkauf oder der Auflösung noch zahlt: Zählen sie mit, ist die Nachsteuer niedriger. Das amtliche Beispiel zählt nur bis zum Verkauf. Dort ging es aber um einen Betrieb, nicht um einen GmbH-Anteil (H E 13a.19, Beispiel 2)");
   }
   if (zuVielAusgeschuettet > 0 && u.ausschuettung.offenCent > 0) {
     korrekturen.push(korrektur({ ...hoechste, zuViel: Math.min(e.beguenstigtCent, Math.max(0, zuVielCent - u.ausschuettung.offenCent)) }));
-    offen.push(`Ausschüttungen aus dem nicht begünstigten Teil von ${alsText(u.ausschuettung.offenCent)}: Schaden sie nicht, ist die Nachsteuer niedriger. Für Entnahmen aus einem Betrieb ist das so (R E 13a.15 Abs. 1 Satz 7), für Ausschüttungen einer GmbH sagt es keine amtliche Quelle`);
+    offeneRechtsfragen.push(`Ausschüttungen aus dem nicht begünstigten Teil von ${alsText(u.ausschuettung.offenCent)}: Schaden sie nicht, ist die Nachsteuer niedriger. Für Entnahmen aus einem Betrieb ist das so (R E 13a.15 Abs. 1 Satz 7), für Ausschüttungen einer GmbH sagt es keine amtliche Quelle`);
   }
 
   schritte.push(
@@ -189,5 +189,5 @@ export function verstossfolge(f: Firmenanteil, e: Firmenanteilergebnis, heute: T
   else if (!ganzWeg && weg.length > 0 && !(stand && stand.bis === u.ende)) hinweise.push("Für den Rest läuft die Behaltensfrist weiter. Auch zu wenig Lohn und zu hohe Ausschüttungen können die Steuer später noch erhöhen.");
   if (ganzWeg && e.abzugsbetragCent > 0) hinweise.push("Der Abzugsbetrag ist ganz weggefallen. Damit beginnt auch die Sperre von zehn Jahren nicht, er ist für die nächste Schenkung von Firmenvermögen wieder frei (R E 13a.19 Abs. 7).");
   hinweise.push(`Die Anzeige muss schriftlich sein. Sie gilt als Steuererklärung und ist auch nötig, wenn keine Steuer entsteht. Das Finanzamt kann den Bescheid noch bis zum Ende des ${wissen.wert("festsetzungJahre")}. Jahres ändern, nachdem es davon erfahren hat (§ 13a Abs. 7 ErbStG).`);
-  return { ganzWeg, gruende, anzeigen, korrekturen, rechnung: [{ titel: "Steuerbefreiung nach dem Verstoß (§ 13a Abs. 3 und 6 ErbStG)", schritte }], offen, hinweise: [...new Set(hinweise)] };
+  return { ganzWeg, gruende, anzeigen, korrekturen, rechnung: [{ titel: "Steuerbefreiung nach dem Verstoß (§ 13a Abs. 3 und 6 ErbStG)", schritte }], offeneRechtsfragen, hinweise: [...new Set(hinweise)] };
 }

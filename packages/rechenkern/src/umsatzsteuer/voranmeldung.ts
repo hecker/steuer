@@ -12,7 +12,7 @@ import { type Frist, type Zeitraum, abgabefrist, gleicherZeitraum, istAbzugszeit
 
 /** Kennzahlen in Reihenfolge des Vordrucks. "grundlage" wird in vollen Euro eingetragen, "steuer" mit Cent. */
 const GRUNDLAGEN = ["81", "86", "41", "43", "48", "89", "93", "46", "84", "60", "21", "45"];
-const STEUER_AUF_GRUNDLAGE: Readonly<Record<string, "steuersatzRegel" | "steuersatzErmaessigt">> = {
+export const STEUER_AUF_GRUNDLAGE: Readonly<Record<string, "steuersatzRegel" | "steuersatzErmaessigt">> = {
   "81": "steuersatzRegel", "86": "steuersatzErmaessigt", "89": "steuersatzRegel", "93": "steuersatzErmaessigt",
 };
 const EIGENE_STEUERFELDER = ["47", "85"];

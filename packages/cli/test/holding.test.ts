@@ -75,6 +75,12 @@ test("Holding: Umsatzsteuer für Auslandsrechnungen, offene Einlage und Steuern 
   assert.match(stdout, /Offene Einlage bei Blitzkran GmbH: 3\.000,00 €, davon eingefordert und als Schuld gebucht 1\.000,00 €/);
   assert.match(stdout, /Gewerbesteuer für Vorjahre +70,00 €/);
   assert.match(stdout, /Vorläufiges Ergebnis/);
+  // Solange die Rechnung offen ist, gibt es keine Datei zum Abgeben.
+  for (const was of ["--ebilanz", "--saldenliste"]) {
+    const gesperrt = cli("holding", datei, was, ...OHNE_AUSZUG);
+    assert.equal(gesperrt.status, 1, was);
+    assert.match(`${gesperrt.stdout}${gesperrt.stderr}`, /erst, wenn nichts mehr offen ist[^]*Vorläufiges Ergebnis[^]*Paket der Bank/);
+  }
 });
 
 test("Holding: Abbruch mit Code 1, falscher Aufruf mit Code 2", () => {
@@ -84,4 +90,20 @@ test("Holding: Abbruch mit Code 1, falscher Aufruf mit Code 2", () => {
   for (const args of [["holding", beispiel, "--json", "--saldenliste"], ["euer", beispiel, "--saldenliste"], ["euer", beispiel, "--ebilanz"], ["holding", beispiel, "--ebilanz", "--saldenliste"], ["holding", beispiel, "--zeitraum", "2026-Q1"], ["holding"]]) {
     assert.equal(cli(...args).status, 2, args.join(" "));
   }
+});
+
+test("Holding mit Depot: Text, Saldenliste, keine E-Bilanz", () => {
+  const depot = join(wurzel, "beispiel/holding-depot-2026.json");
+  const { status, stdout } = cli("holding", depot);
+  assert.equal(status, 0);
+  assert.match(stdout, /Jahresüberschuss: 4\.753,03 €/);
+  assert.match(stdout, /Bitcoin \(Umlauf\) +0,4 +32\.746,67 € +30\.000,00 € +30\.000,00 € +32\.746,67 €/);
+  assert.match(stdout, /558,83 €, zugeflossen am 02\.01\.2026/);
+  assert.match(stdout, /US: einbehalten 45,00 €, anrechenbar 45,00 €, angerechnet 44,99 €/);
+  assert.match(stdout, /Halbe Teilfreistellung der Fonds +1\.792,52 €/);
+  assert.match(cli("holding", depot, "--saldenliste", ...OHNE_AUSZUG).stdout, /\n1730;30000,00;Kryptowerte im Umlaufvermögen\n/);
+  const ebilanz = cli("holding", depot, "--ebilanz", ...OHNE_AUSZUG);
+  assert.equal(ebilanz.status, 1);
+  assert.equal(ebilanz.stdout, "");
+  assert.match(ebilanz.stderr, /E-Bilanz-Datei mit Depot wird nicht unterstützt/);
 });

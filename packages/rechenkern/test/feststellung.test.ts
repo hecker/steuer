@@ -320,7 +320,9 @@ test("Vergessene Vergütung: Die Warnung bleibt in Gewerbesteuer und Einkommenst
   // Auch was sonst den Gewinn ändern kann, geht mit: Ada hat Homeoffice und eigene Kosten
   for (const t of ["Tagespauschale ist auf 1.260,00 €", "Eigene Kosten für die Gemeinschaft"]) assert.ok(ohne.hinweise.some((h) => h.includes(t)), t);
   const e = est([esPerson("Ada Beispiel (erfunden)", { beteiligungen: [roh.name] })], text(roh), lies("gbr-2025.json"));
-  assert.equal(e.offen.length, 4);
+  // Dazu kommt, dass die Gewerbesteuer der GbR hier nur geschätzt ist
+  assert.equal(e.offen.length, 5);
+  assert.match(e.offen[4] ?? "", /nur aus dem Hebesatz geschätzt/);
   assert.match(e.warnungen[0] ?? "", /^„Webwerk Beispiel GbR \(erfunden\)“: Ausgabe „v01“ nennt/);
   assert.ok(e.hinweise.some((h) => h.includes("Tagespauschale ist auf")));
   // Der Mensch sagt, dass es keine Vergütung war

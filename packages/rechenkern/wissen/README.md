@@ -38,6 +38,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - E-Rechnung: Ob ein Liefertag je Position in einem Erweiterungsfeld (BT-X-85) als Zeitpunkt der Leistung reicht, ist nicht geregelt (UStAE 14.5 Abs. 1 Satz 6 sagt nur, dass die Pflichtangaben im Kern stehen). Das Programm fragt nach und schlägt keine Vorsteuer vor.
 - E-Rechnung: Einfache PDF für Leistungen bis Ende 2026 erlaubt das Gesetz bis 31.12.2026 (§ 27 Abs. 38 Nr. 1 UStG), das Bundesfinanzministerium bis 30.06.2027 (Fragen und Antworten, Frage 11, ohne Bindungswirkung). Das Programm nennt beides.
 - EÜR: Ob beim Verkauf, der Entnahme oder dem Verlust eines Anlageguts der angefangene Monat bei der Abschreibung zählt. Das Programm zählt ihn voll und nennt den Betrag.
+- EÜR, GmbH und UG: Ob die Abschreibung bei 1 € oder bei 0 € endet. Der BFH nennt einen Erinnerungswert von 1 € (VIII R 64/06), R 5.4 Abs. 1 EStR kennt auch voll abgeschriebene Gegenstände. Das Programm schreibt bis 0 € ab und lässt einen übernommenen Erinnerungswert stehen.
+- Erinnerungswert: Das Urteil VIII R 64/06 haben wir nur in einem Nachdruck gelesen.
 - EÜR: Ob beim Verschrotten eines auch privat genutzten Geräts der ganze Restbuchwert zählt. Das Programm zieht ihn ganz ab und nennt den strittigen Teil.
 - EÜR: Ob Kleinunternehmer den Verkauf eines Anlageguts auch in Zeile 13 (Kennzahl 119) nennen. Die Zeile führt solche Umsätze auf, ist aber ein Teil von Zeile 12, und dort gehören sie nicht hin. Das Programm füllt nur Zeile 19.
 - Umsatzsteuer: Ob beim Verkauf oder der Entnahme eines anteilig zugeordneten Geräts nur der zugeordnete Teil zählt. Der Anwendungserlass sagt das nur für Grundstücke. Das Programm überträgt es auf Geräte.
@@ -47,6 +49,10 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding: Ob die 800 € beim Wahlrecht zur Abgrenzung mit oder ohne nicht abziehbare Umsatzsteuer zählen. Im Zweifel verteilt das Programm die Kosten.
 - Holding: Wie ein SAFE beim Investor und die Wandlung eines Wandeldarlehens steuerlich behandelt werden. Das Programm rechnet nur mit einer bewusst gewählten Annahme.
 - Holding: Ob ein zinsloses Darlehen von nur einem von mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
+- Holding mit Depot: Ab welchem Kursverlust Kryptowerte steuerlich dauernd weniger wert sind. Das Programm schreibt sie nur in der Handelsbilanz ab.
+- Holding mit Depot: Ob börsengehandelte Fonds im Umlaufvermögen steuerlich abgeschrieben werden dürfen. Das Programm tut es nicht.
+- Holding mit Depot: Ob in der Handelsbilanz zum Kurs am 31.12. die Kaufgebühren gehören, und in welche Posten Kryptowerte gehören. Auf die Steuer wirkt beides nicht.
+- Holding mit Depot: Zeilen für Fonds und ausländische Steuern in der Körperschaftsteuererklärung. Das BMF-Schreiben zum Investmentsteuergesetz und die zum Basiszins 2025 und 2026 wurden als Kopie bei Verbänden gelesen.
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.
 - GmbH und UG: Ob ein Erinnerungswert von 1 € in der Handelsbilanz stehen bleiben darf. Das HGB nennt ihn nicht, belegt ist er für die Steuer (BFH VIII R 64/06). Das Programm übernimmt ihn, weil die Eröffnungsbilanz der Schlussbilanz des Vorjahres entsprechen muss (§ 252 Abs. 1 Nr. 1 HGB).
 - GmbH und UG: Ob die Nutzungsdauer von einem Jahr für Computer und Software (BMF-Schreiben vom 22.02.2022) auch in der Handelsbilanz gilt. Das Schreiben regelt nur die Steuer. Das Programm nimmt sie für neue Geräte nicht an und verlangt die tatsächliche Nutzungsdauer.
@@ -115,6 +121,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Nachsteuer für einen Firmenanteil: Wann bei zu hohen Ausschüttungen die Monatsfrist für die Anzeige beginnt (§ 13a Abs. 7 Satz 2 ErbStG). Das Programm rechnet ab dem Ende des letzten Wirtschaftsjahrs in der Frist und weist darauf hin.
 - Nachsteuer für einen Firmenanteil: Wie ein Verkauf und zu hohe Ausschüttungen zusammen zählen. Das Programm bricht ab.
 - Nachsteuer für einen Firmenanteil: Mehrere Verkäufe in verschiedenen Jahren zeigt kein amtliches Beispiel. Das Programm kürzt jeden Teil nach seinem Jahr (§ 13a Abs. 6 Satz 2 ErbStG, R E 13a.19 Abs. 1 Satz 8). Den Prozentsatz bei zu wenig Lohn rundet es nicht.
+- Firmenanteil zusammen mit Pflege, Steuerklasse II und III: Ob der Freibetrag für Pflege den Vermögensanfall kürzt, nach dem sich die Entlastung verteilt (§ 19a Abs. 3 ErbStG). R E 19a.2 Abs. 1 Satz 3 nennt alle Befreiungen nach § 13, R E 10.1 zieht diese erst nach dem Vermögensanfall ab. Das Programm kürzt nicht, nennt die Steuer eine Obergrenze und zeigt den anderen Betrag.
+- Firmenanteil zusammen mit übernommener Steuer, Steuerklasse II und III: Ob die „errechnete Steuer“ (§ 10 Abs. 2 ErbStG) schon um die Entlastung nach § 19a gekürzt ist und ob sie zum Vermögensanfall zählt. Das Programm nimmt beides zulasten des Steuerpflichtigen an, nennt die Steuer eine Obergrenze und zeigt den günstigeren Betrag.
+- Firmenanteil mit übernommener Steuer: Wie eine Nachsteuer zählt. R E 13a.1 Abs. 3 stellt darauf ab, ob der Schenker die Steuer auch für diesen Fall übernommen hat. Das Programm bricht ab.
 - Firmenanteil in der Schenkungsdatei: Ob ein Pool ohne schriftlichen Vertrag reicht. R E 13b.6 Abs. 6 verlangt Schriftform, der Bundesfinanzhof bei einer GmbH für die Stimmbindung nicht (II R 25/16, Leitsatz 2). Das Programm bricht ab.
 - Darlehen: Welcher Zins fremdüblich ist. Das Programm legt ihn nie fest und nennt nur die Belege, die man sammelt.
 - Darlehen: Welchen Wert ein Zinsvorteil bei laufender Tilgung oder angefangenen Jahren hat (§ 13 Abs. 1 BewG, Anlage 9a). Das Programm rechnet mit dem ganzen Betrag und aufgerundeten Jahren und nennt das Ergebnis eine Obergrenze.
@@ -124,11 +133,14 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Darlehen: Ob bei mehreren Auszahlungen jede eine eigene Schenkung ist. Das Programm nennt dann keinen Wert.
 - Darlehen: Zu welchem Jahr regelmäßige Zinsen gehören, deren Zeitraum über den Jahreswechsel reicht. Das Programm nimmt das Jahr der Zahlung und weist darauf hin.
 - Darlehen: Ob ein zinsloses oder niedrig verzinstes Darlehen an eine GmbH mit mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
+- Geld von den Eltern: Um wie viel Anteile durch ein zinsloses oder niedrig verzinstes Darlehen an die Gesellschaft mehr wert werden (§ 7 Abs. 8 ErbStG, R E 7.5 Abs. 11 und 12 ErbStR). Das Programm nimmt als Obergrenze den ganzen Zinsvorteil.
 - Darlehen: In welche Zeile der Anlage KAP die Zinsen gehören. Das Programm nennt keine.
 - Lohnsteuer-Anmeldung: Ob die Lohnsteuer eines Teiljahres für die Grenzen von 1.080 € und 5.000 € nach Monaten oder Tagen auf ein Jahr umgerechnet wird (§ 41a Abs. 2 Satz 3 EStG). Kommt es darauf an, bricht das Programm ab.
 - Lohnsteuer-Anmeldung: Ob bei einer ersten Anstellung in einem älteren Betrieb der Tag der Eröffnung oder der erste Lohn zählt. § 41a Abs. 2 EStG stellt auf die Betriebsstätte ab, in der Lohn ermittelt wird (§ 41 Abs. 2 EStG), die Anleitung zum Formular (Nr. 6) auf den Betrieb. Kommt es darauf an, bricht das Programm ab.
 - Löhne in der EÜR: Ob Lohnsteuer und Sozialabgaben am Jahreswechsel als regelmäßig wiederkehrend zählen (§ 11 Abs. 2 Satz 2 EStG). Das amtliche Handbuch nennt nur Vorauszahlungen zur Umsatzsteuer (H 11 EStH). Das Programm fragt nach.
 - Minijob 2027: Die Umlagen für Krankheit, Mutterschaft und Insolvenzgeld. Das Programm nennt die Kosten ohne sie.
+- Auszahlungsvergleich: Ob ein Gehalt versicherungspflichtig ist, wenn die eigene Holding die Anteile hält. Das Programm rechnet es nur mit dem Bescheid der Deutschen Rentenversicherung Bund.
+- Auszahlungsvergleich: Umlagen und Berufsgenossenschaft für 2027. Sie fehlen in den Zahlen zum Gehalt.
 - Geschäftsführergehalt: Ob es ein neueres Rundschreiben zur Sozialversicherung als das vom 01.04.2022 gibt. Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ab welchem Betrag steuerliche Auswirkungen „erheblich“ sind (§ 89 Abs. 2 Satz 1 AO). Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ob beim gemeinsamen Antrag die Auswirkungen aller Beteiligten zusammenzählen. Das Programm zählt zusammen, was eingetragen ist, und weist darauf hin.
@@ -142,6 +154,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Schenkung und Erbschaft: Zu welcher Altersstufe der Geburtstag bei § 14 Abs. 2 BewG gehört („mehr als 30 Jahren bis zu 50 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe mit der längeren Frist.
 - Schenkung und Erbschaft: Die Vervielfältiger für 2025 und 2026 sind nur in Abdrucken gelesen, ebenso die Urteile BFH II R 37/16 und IX R 17/24.
 - Schenkung und Erbschaft: Eine eigene Bewertung von Immobilien nach §§ 176 bis 198 BewG. Das Programm übernimmt den Wert, den der Mensch einträgt.
+- Schenkung und Erbschaft: Ob der Wert einer Witwenrente abzuzinsen ist, weil sie erst nach dem Sterbevierteljahr beginnt (§ 17 ErbStG). R E 17 Abs. 3 ErbStR nennt die Zahlungen für das Sterbevierteljahr und die Rente danach nebeneinander, ohne Abzinsung. So rechnet das Programm.
 - Schenkung und Erbschaft: Ob es den Betrag für Hausrat und Gegenstände oder den Freibetrag für Pflege bei mehreren Erwerben von derselben Person noch einmal gibt (§ 13 Abs. 1 Nr. 1 und 9, § 14 ErbStG). Das Programm bricht ab.
 - Schenkung und Erbschaft: Ob Schmuck mit Edelsteinen oder Gold zu den befreiten Gegenständen gehört (§ 13 Abs. 1 Nr. 1 Satz 2 ErbStG). Die Doku rät, ihn im Zweifel ohne Befreiung einzutragen.
 - Schenkung und Erbschaft: Wie übernommene Steuer (§ 10 Abs. 2 ErbStG) mit früheren Erwerben (§ 14 ErbStG) zusammen zu rechnen ist. H E 10.5 zeigt nur den einzelnen Erwerb. Das Programm bricht ab.
@@ -155,6 +168,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Aufgabe: In welche Zeilen der Anlagen EÜR, G und S Übergang und Aufgabegewinn gehören. Das Programm nennt keine.
 - Aufgabe: Ob der gemeine Wert behaltener Dinge die Umsatzsteuer enthält (§ 9 Abs. 2 BewG, § 16 Abs. 3 Satz 8 EStG). Das Programm rechnet ohne und nennt den möglichen Unterschied.
 - Aufgabe: Ob der Freibetrag gilt, wenn der 55. Geburtstag zwischen dem ersten Abgang und dem Ende der Aufgabe liegt (§ 16 Abs. 4 EStG). Das Programm lässt ihn offen.
+- Schenkung und Erbschaft: Wie der Höchstbetrag bei der Anrechnung ausländischer Steuer (§ 21 ErbStG) zu rechnen ist, wenn nur ein Teil des Erwerbs im Ausland liegt und es frühere Erwerbe gab, und ob er vor oder nach der Grenze aus § 14 Abs. 3 ErbStG gilt. H E 21 zeigt nur Erwerbe ganz aus Auslandsvermögen. Auch zusammen mit Zugewinn, Pflege und übernommener Steuer fehlt eine amtliche Aussage. Das Programm bricht ab.
+- Schenkung und Erbschaft: Ob Schenkungsteuer der USA, die der Schenker zahlt, beim Beschenkten angerechnet wird. Das Programm bricht ab.
+- Schenkung und Erbschaft: Der Stand der Abkommen am 01.01.2027 war am 01.01.2027 noch nicht veröffentlicht, gelesen ist der vom 01.01.2026. Die Abkommen mit Dänemark, Griechenland und den USA sind nur in Abdrucken gelesen. Welche Staaten außerhalb von EU und EWR auf der Liste zu § 13d Abs. 3 Nr. 2 ErbStG stehen, fehlt im Wissen. Der Abschlag entfällt dort, und das Ergebnis nennt die Steuer eine Obergrenze.
 - Liquidation: Ob der Abschluss „für den Schluss eines jeden Jahres“ das Kalenderjahr oder zwölf Monate ab der Auflösung meint (§ 71 Abs. 1 GmbHG). Der Mensch wählt es.
 - Liquidation: Ob sich das Ende des Sperrjahres verschiebt, wenn es auf ein Wochenende oder einen Feiertag fällt. Das Programm verschiebt es nicht und nennt auch den sicheren Tag.
 - Liquidation: Bis wann die Steuererklärungen für den Abwicklungszeitraum abzugeben sind. § 149 Abs. 2 AO regelt nur Kalenderjahre und abweichende Wirtschaftsjahre. Das Programm rät, das Finanzamt zu fragen.
@@ -170,10 +186,19 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Aufbewahrung: Ob sich auch die Jahre aus § 147 Abs. 3 AO verschieben, wenn der 31.12. auf ein Wochenende fällt. Das Programm verschiebt nur die Frist des Finanzamts.
 - Berichtigung: Wie viele Tage „unverzüglich“ sind (§ 153 Abs. 1 AO). Eine feste Zahl haben wir in Gesetz und AEAO nicht gefunden. Das Programm nennt keine.
 - Export: Der Beschreibungsstandard für die `index.xml` ist nur auf Anfrage beim Hersteller der Prüfsoftware zu bekommen. Das Programm schreibt CSV und eine eigene Beschreibung der Felder.
+- Immobilienverkauf: Ob sich das Ende der zehn Jahre an einem Samstag, Sonntag oder Feiertag verschiebt (§ 23 Abs. 1 Satz 1 Nr. 1 EStG, § 108 Abs. 3 AO). Liegt der Vertrag in diesen Tagen, bricht das Programm ab.
+- Immobilienverkauf: Ob bei der eigenen Nutzung in den letzten drei Jahren der Tag des Vertrags oder der Übergabe zählt. Kommt es darauf an, bricht das Programm ab.
+- Immobilienverkauf: Wie das Finanzamt die Ausnahme bei Scheidung auslegt (§ 23 Abs. 1 Satz 1 Nr. 1 Satz 4 EStG, seit Dezember 2026). Ein BMF-Schreiben gab es am 01.01.2027 nicht. Das Programm rechnet nach dem Gesetz und weist darauf hin.
+- Immobilienverkauf: Ob eigene Kosten für eine Schenkung oder Erbschaft den Gewinn mindern, und ob ein Verkauf unter der Freigrenze in die Anlage SO gehört. Das Programm weist darauf hin.
+- Immobilienverkauf: Die Zeilen der Anlage SO für 2026 und 2027. Der Vordruck für 2025 ist in einem Nachdruck gelesen.
 - Umzug ins Ausland: Wie einzelne Tage mehrerer Zeiten bei der Grenze von sieben Jahren zu Monaten werden (§ 6 Abs. 2 AStG). Kommt es darauf an, bricht das Programm ab.
 - Umzug ins Ausland: Wie ein Betrag auf sieben Raten verteilt wird, der sich nicht glatt teilen lässt, und ob auch der Soli in Raten geht (§ 6 Abs. 4 AStG). Die erste Rate trägt die übrigen Cent, in den Raten steckt nur die Einkommensteuer.
 - Umzug ins Ausland: Ob sich der 31. Juli und das Ende der Rückkehrfrist am Wochenende verschieben, und ob die weiteren Raten später beginnen, wenn die erste ins neue Jahr rutscht. Das Programm nennt den früheren Tag.
 - Umzug ins Ausland: Die Zeilen in Anlage WA-ESt und Anlage G für 2026 und 2027. Die Zeilen für 2025 stammen aus der Hilfe von „Mein ELSTER“.
+- Immobilienkauf: Wie sich die 50 % für die Energieberatung nach § 35c Abs. 1 Satz 4 EStG auf die Jahre verteilen und ob die Grenze je Jahr für sie gilt. Das Programm rechnet sie nicht.
+- Immobilienkauf: Ob Handwerker in einer gekauften Wohnung schon vor dem Einzug nach § 35a EStG zählen. Das Programm weist darauf hin.
+- Immobilienkauf: Ob das Finanzamt eine Aufteilung auf Boden und Gebäude in Kaufverträgen bis zum 22.12.2026 annimmt (§ 6f EStG gilt erst danach). Das Programm weist darauf hin.
+- Immobilienkauf: Ob Thüringen seinen Zuschuss zur Grunderwerbsteuer beim ersten Eigenheim gerade zahlt. Das Programm rechnet ihn nicht und weist darauf hin.
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
@@ -201,6 +226,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Alle Fristen: Ob sich die Tage für Aufstellen und Feststellen des Abschlusses an einem Wochenende verschieben (§ 264 Abs. 1 HGB, § 42a Abs. 2 GmbHG). Das Programm verschiebt nicht und weist darauf hin.
 - Alle Fristen: Ein eigener Tag für EÜR und E-Bilanz. § 60 EStDV und § 5b EStG nennen keinen. Das Programm nimmt die Frist der Steuererklärung.
 - Alle Fristen: Ob eine vom Finanzamt verlängerte Frist auf den nächsten Werktag rückt. Das hängt vom Schreiben ab (§ 108 Abs. 3 und 5 AO). Das Programm verschiebt nicht und weist darauf hin.
+- Immobilienvergleich: Der Satz der Grunderwerbsteuer kommt aus der Datei. Die Sätze der Länder kennt der Immobilienkauf.
+- Immobilienvergleich: Ob sich das Ende der zehn Jahre beim privaten Verkauf verschiebt, wenn es auf ein Wochenende oder einen Feiertag fällt. Kommt es darauf an, bricht das Programm ab.
+- Immobilienvergleich: Ob eine verdeckte Gewinnausschüttung aus zu niedriger Miete unter die erweiterte Kürzung fällt, und wie hoch die angemessene Miete genau ist.
+- Immobilienvergleich: Ob die Firma in einem Verlustjahr auf die erweiterte Kürzung verzichten und den Verlust für die Gewerbesteuer behalten kann. Das Programm nimmt das an.
+- Immobilienvergleich: Wie weit Schenkungen frei von Grunderwerbsteuer sind, wenn mindestens 90 % der Anteile einer Firma mit Immobilie verschenkt werden.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
@@ -211,6 +241,7 @@ Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../ho
 **Widersprechen sich amtliche Quellen,** gilt die [Rangfolge in CONTRIBUTING.md](../../../CONTRIBUTING.md#wenn-amtliche-quellen-sich-widersprechen). Halte den Widerspruch hier fest: worum es geht, beide Quellen, was das Programm tut. Ist er nicht zu klären, gehört er in die Liste oben.
 
 - Sondervorauszahlung 2027: Die ELSTER-Hilfe zur Dauerfristverlängerung nennt noch Zeilen und Beispieljahre aus älteren Vordrucken, der Vordruck USt 1 H 2027 (BMF-Schreiben vom 18.12.2026) andere. Das Programm nimmt die Zeilen des Vordrucks.
+- Geld von den Eltern: Leiht das Kind Geld der Eltern an die eigene Holding weiter, zieht es die Zinsen ab. Nach § 32d Abs. 2 Nr. 1 Buchst. a EStG kann für nahestehende Eltern dann der persönliche Satz gelten. Das BMF-Schreiben vom 14.05.2025, Rz. 134, zählt die Einkünfte des Schuldners auf und nennt Kapitalerträge nicht. Das Programm zeigt beide Steuern, nimmt in der Übersicht die höhere und nennt die Frage offen.
 - Verbindliche Auskunft: Die StAuskV erlaubt den Antrag „schriftlich oder elektronisch“ (§ 1 Abs. 1), der Anwendungserlass verlangt ihn „schriftlich“ (zu § 89 AO, Nr. 3.4.1). Das Programm nennt beides und rät, den elektronischen Weg vorher zu erfragen.
 - Firmenverkauf: Die Zeilen in Anlage G und in den Erklärungen zur Körperschaft- und Gewerbesteuer sind nicht geprüft. Das Programm nennt keine Zeile.
 - Firmenverkauf, Liquidation und Umzug ins Ausland: Wie das Finanzamt den Freibetrag nach § 17 Abs. 3 EStG rundet, wenn es nur um einen Teil der GmbH geht. Das Programm rundet kaufmännisch auf Cent.

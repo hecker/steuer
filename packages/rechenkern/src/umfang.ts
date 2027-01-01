@@ -1,7 +1,10 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
 import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
+import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
+import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
 import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
+import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
@@ -14,6 +17,7 @@ import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NIC
 import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
 import { WECHSEL_AUSSCHLUESSE, WECHSEL_NICHT_UNTERSTUETZT } from "./beteiligungswechsel/format.ts";
 import { BELEGE_NICHT_UNTERSTUETZT } from "./belege/verknuepfung.ts";
+import { IMMOBILIENKAUF_AUSSCHLUESSE, IMMOBILIENKAUF_NICHT_UNTERSTUETZT, VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE } from "./immobilienkauf/format.ts";
 import { WEGZUG_AUSSCHLUESSE, WEGZUG_NICHT_UNTERSTUETZT } from "./wegzug/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { BUECHER_NICHT_UNTERSTUETZT } from "./buecher/format.ts";
@@ -29,9 +33,11 @@ import { GEWST_AUSSCHLUESSE, GEWST_NICHT_UNTERSTUETZT } from "./gewerbesteuer/fo
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
 import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
+import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { ABRUF_NICHT_UNTERSTUETZT } from "./konto/auszugsdatei.ts";
+import { IMMOBILIENVERKAUF_AUSSCHLUESSE, IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT } from "./immobilienverkauf/format.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { LIQUIDATION_AUSSCHLUESSE, LIQUIDATION_NICHT_UNTERSTUETZT } from "./liquidation/format.ts";
 import { LOHNSTEUER_AUSSCHLUESSE, LOHNSTEUER_NICHT_UNTERSTUETZT } from "./lohn/anmeldung-format.ts";
@@ -111,7 +117,7 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien",
-    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto und Miete aus einigen anderen Staaten",
+    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten",
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(EST_AUSSCHLUESSE), ...Object.values(AUSLAND_AUSSCHLUESSE)],
@@ -138,15 +144,15 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: FESTSTELLUNG_AUSSCHLUESSE,
   },
   {
-    titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
-    fuerWen: "GmbH und UG mit Beteiligungen, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze",
+    titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten",
+    fuerWen: "GmbH und UG mit Beteiligungen oder Depot, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze",
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(AUSSCHLUESSE),
+    ausschluesse: [...Object.values(AUSSCHLUESSE), ...Object.values(DEPOT_AUSSCHLUESSE)],
   },
   {
     titel: "Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer",
-    fuerWen: "Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist",
+    fuerWen: "Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung",
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GMBH_AUSSCHLUESSE),
@@ -254,11 +260,32 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(KRYPTO_AUSSCHLUESSE),
   },
   {
+    titel: "Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen",
+    fuerWen: "Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen",
+    jahre: unterstuetzteJahre("auszahlungsvergleich"),
+    nichtUnterstuetzt: AUSZAHLUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AUSZAHLUNG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze",
+    fuerWen: "Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb",
+    jahre: unterstuetzteJahre("immobilienverkauf"),
+    nichtUnterstuetzt: IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(IMMOBILIENVERKAUF_AUSSCHLUESSE),
+  },
+  {
     titel: "Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",
     fuerWen: "Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu",
     jahre: unterstuetzteJahre("aktienvergleich"),
     nichtUnterstuetzt: AKTIEN_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AKTIEN_AUSSCHLUESSE),
+  },
+  {
+    titel: "Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen",
+    fuerWen: "Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland",
+    jahre: unterstuetzteJahre("immobilienvergleich"),
+    nichtUnterstuetzt: IMMOBILIEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(IMMOBILIEN_AUSSCHLUESSE),
   },
   {
     titel: "Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen",
@@ -282,8 +309,8 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
   },
   {
-    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich und Anzeige an das Finanzamt",
-    fuerWen: "Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie in Deutschland oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben",
+    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt",
+    fuerWen: "Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben",
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(SCHENKUNG_AUSSCHLUESSE), ...Object.values(FIRMENANTEIL_AUSSCHLUESSE).map((t) => `Firmenanteil: ${t}`)],
@@ -294,6 +321,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("darlehen"),
     nichtUnterstuetzt: DARLEHEN_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(DARLEHENSVERTRAG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich",
+    fuerWen: "Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung",
+    jahre: unterstuetzteJahre("finanzierungsvergleich"),
+    nichtUnterstuetzt: FINANZIERUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(FINANZIERUNG_AUSSCHLUESSE),
   },
   {
     titel: "Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen",
@@ -353,7 +387,7 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert",
-    fuerWen: "GmbH und UG, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr",
+    fuerWen: "GmbH, UG und Holding, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr",
     jahre: unterstuetzteJahre("vorjahr"),
     nichtUnterstuetzt: VORJAHR_ABSCHLUSS_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ABSCHLUSS_AUSSCHLUESSE),
@@ -385,6 +419,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("wegzug"),
     nichtUnterstuetzt: WEGZUG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(WEGZUG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr",
+    fuerWen: "Privatpersonen, die ein fertiges Haus oder eine Wohnung in Deutschland kaufen, zum Selbstbewohnen, Vermieten oder beides. Das Jahr meint den Kaufvertrag",
+    jahre: unterstuetzteJahre("immobilienkauf"),
+    nichtUnterstuetzt: IMMOBILIENKAUF_NICHT_UNTERSTUETZT,
+    ausschluesse: [...Object.values(IMMOBILIENKAUF_AUSSCHLUESSE), ...Object.values(VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE)],
   },
 ];
 

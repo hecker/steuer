@@ -74,7 +74,7 @@ function kontennachweise(d: Bilanzdaten, w: EBilanzwissen, mitVerwendung: boolea
 
 function bucheBetriebsvermoegen(p: Positionen, d: Bilanzdaten): void {
   p.addiere("BVV.profitLoss.assetsCurrentYear", p.wert("bs.eqLiab.equity"));
-  p.addiere("BVV.profitLoss.assetsPreviousYear.assets", summe(["2000", "2010", "2015", "2020", "2030"].map((k) => d.vorjahr.get(k) ?? 0)));
+  p.addiere("BVV.profitLoss.assetsPreviousYear.assets", summe(["2000", "2005", "2010", "2015", "2020", "2030"].map((k) => d.vorjahr.get(k) ?? 0)));
   for (const [position, cent] of [["withdrawalDistrib", d.ausschuettungenCent], ["contribution", d.einlagenCent]] as const) {
     if (cent !== 0) p.addiere(`BVV.profitLoss.${position}`, cent);
   }

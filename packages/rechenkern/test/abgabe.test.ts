@@ -15,6 +15,8 @@ type Roh = Record<string, unknown>;
 const datei = (buchungen: Roh[], mehr: Roh = {}): string => JSON.stringify({ format: "steuern-buchungen/1", jahr: 2026, firma: { ...firma, ...(mehr["firma"] as Roh | undefined) }, buchungen }, null, 2);
 const geschaetzt = (b: Roh, s: Roh = {}): Roh => ({ ...b, schaetzungen: [{ ...SCHAETZUNG, ...s }] });
 
+/** Mit den Werten aus den Bescheiden. Der geschätzte Wert im Beispiel hält die Abgabe auf. */
+const mitBescheid = (name = "maklerin-einkommensteuer-2025.json"): string => JSON.stringify(JSON.parse(lies(name), (feld, wert) => (feld === "gewerbesteuer" && wert !== null ? { messbetrag: "1792,00", zuZahlen: "7347,20" } : wert)), null, 2);
 const VON_HAND = { art: "ohne", grund: "Konto von Hand verglichen" } as const;
 const pruefe = (text: string, mehr: Partial<Abgabeeingabe> = {}) => pruefeAbgabe({
   dateien: [{ name: "buchungen-2026.json", text }], fragen: [], zeitraum: "2026-Q1", jahr: null, konto: VON_HAND, heute: "2026-04-02", ...mehr,
@@ -116,7 +118,7 @@ test("Ganzes Jahr: Eine Zahlung Anfang Januar zählt mit, bei EÜR, Gewerbesteue
   assert.equal(jahr([{ name: "atelier-2025.json", text: atelier }], { zeitraum: "2025-Q4" }).bereit, true);
   const telefon = { id: "tel", art: "ausgabe", text: "Telefon Dezember", steuerfall: "inland-19", kategorie: "telekommunikation", netto: "50,00", steuer: "9,50", rechnungsdatum: "2026-01-02", leistungsdatum: "2026-01-02", zahlungsdatum: "2026-01-05", wiederkehrend: { gehoertZuJahr: 2025, faelligkeit: "2026-01-05" }, schaetzungen: [SCHAETZUNG] };
   const maklerin = { name: "maklerin-2025.json", text: mitSchaetzung("maklerin-2025.json", (b) => [...b, telefon]) };
-  for (const dateien of [[maklerin], [maklerin, { name: "g.json", text: lies("gewerbesteuer-2025.json") }], [{ name: "e.json", text: lies("maklerin-einkommensteuer-2025.json") }, maklerin]]) {
+  for (const dateien of [[maklerin], [maklerin, { name: "g.json", text: lies("gewerbesteuer-2025.json") }], [{ name: "e.json", text: mitBescheid() }, maklerin]]) {
     assert.deepEqual(jahr(dateien).offen.map((o) => o.art), ["schaetzung"], dateien.map((d) => d.name).join());
   }
   const frage = { fragen: [{ name: "offene-punkte-2025.md", text: "- [ ] 2026-01: Gehört die Telefonrechnung zu 2025?" }] };
@@ -258,10 +260,10 @@ test("Alle Formate: Beispiel ohne Offenes geht durch, mit Schätzung nicht", () 
   const faelle: [string[], Partial<Abgabeeingabe>?][] = [
     [["gmbh-2026.json", "gmbh-abschluss-2026.json"]], [["maklerin-2025.json", "gewerbesteuer-2025.json"]],
     [["maklerin-einkommensteuer-2025.json", "maklerin-2025.json"]], [["ausland-einkommensteuer-2025.json", "maklerin-2025.json", "ausland-vermietungen-2025.json", "ausland-2025.json"]], [["vermietung-2025.json"], { konto: null }], [["vermietungen-2025.json"], { konto: null }], [["anlage-n-2026.json"], { konto: null }],
-    [["anlage-kap-2026.json"], { konto: null }], [["krypto-2026.json"], { konto: null, jahr: 2026 }], [["schenkung-2026.json"], { konto: null }], [["anteilstausch-2026.json"], { konto: null }],
+    [["anlage-kap-2026.json"], { konto: null }], [["krypto-2026.json"], { konto: null, jahr: 2026 }], [["immobilienverkauf-2025.json"], { konto: null }], [["schenkung-2026.json"], { konto: null }], [["anteilstausch-2026.json"], { konto: null }],
   ];
   for (const [namen, mehr] of faelle) {
-    const eingabe = { ...holding(), dateien: namen.map((name) => ({ name, text: lies(name) })), ...mehr };
+    const eingabe = { ...holding(), dateien: namen.map((name) => ({ name, text: name.includes("-einkommensteuer-") ? mitBescheid(name) : lies(name) })), ...mehr };
     const a = pruefeAbgabe(eingabe);
     assert.deepEqual(a.offen, [], namen.join());
     const letzte = eingabe.dateien.at(-1)!;
@@ -308,7 +310,7 @@ test("Offenlegung ohne Feststellung und unfertiger Antrag: Nein", () => {
 
 test("Was nicht geht, bricht ab", () => {
   const nur = (name: string, mehr: Partial<Abgabeeingabe> = {}) => () => pruefeAbgabe({ ...holding(), konto: null, dateien: [{ name, text: lies(name) }], ...mehr });
-  for (const name of ["aktienvergleich-2027.json", "altersvorsorgedepot-2027.json", "bescheid-2025.json", "verspaetet-2024.json", "fristen/wolkenwerk/akte.json", "vorjahr-gmbh-2025.json", "erbfall-2026.json", "lohn-minijob-2027.json", "darlehen-2026.json", "firmenverkauf-2026.json", "beteiligungswechsel-2027.json"]) bricht(nur(name), /nichts abzugeben/);
+  for (const name of ["aktienvergleich-2027.json", "finanzierungsvergleich-2027.json", "auszahlungsvergleich-2027.json", "immobilienvergleich-2027.json", "altersvorsorgedepot-2027.json", "bescheid-2025.json", "verspaetet-2024.json", "fristen/wolkenwerk/akte.json", "vorjahr-gmbh-2025.json", "erbfall-2026.json", "lohn-minijob-2027.json", "darlehen-2026.json", "firmenverkauf-2026.json", "beteiligungswechsel-2027.json"]) bricht(nur(name), /nichts abzugeben/);
   for (const name of ["lohnsteuer-2027.json", "ausschuettung-2026.json", "vorauszahlungen-2027.json"]) bricht(nur(name), /noch nicht vor der Abgabe prüfen/);
   bricht(nur("liquidation-2027.json"), /nur Zahlen, auch aus geplanten/);
   bricht(nur("gmbh-abschluss-2026.json"), /Nenn zuerst die Buchungsdatei/);

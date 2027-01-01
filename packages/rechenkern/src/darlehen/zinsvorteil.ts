@@ -35,7 +35,9 @@ function jahre(von: Tag, bis: Tag): { jahre: number; voll: boolean } {
   return { jahre: n, voll: plusMonate(von, 12 * n) === bis };
 }
 
-export function berechneZinsvorteil(d: Darlehensdatei, plan: Tilgungsplan, wissen: Wissen): Zinsvorteil | null {
+type Vorteilsangaben = Pick<Darlehensdatei, "zinssatz" | "vergleichszins" | "auszahlungen" | "rueckzahlung">;
+
+export function berechneZinsvorteil(d: Vorteilsangaben, plan: Tilgungsplan, wissen: Wissen): Zinsvorteil | null {
   const gesetz = wissen.wert("zinsGeldsumme") * EIN_PROZENT;
   const v = d.vergleichszins;
   const saetze: { satz: Prozent; grund: string }[] = [];

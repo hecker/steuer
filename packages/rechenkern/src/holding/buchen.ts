@@ -1,8 +1,10 @@
 import { type Tag, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { type Depotergebnis, rechneDepot } from "./depot/rechnen.ts";
 import { type Darlehen, HOLDING_NEBENLEISTUNGEN, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
-import { EINLAGENFORDERUNG, gewerbesteuerBeginn, vorGewerbesteuer } from "./gruendung.ts";
+import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, bucheEinlagen, pruefeDeckung } from "./einlagen.ts";
+import { gewerbesteuerBeginn, vorGewerbesteuer } from "./gruendung.ts";
 import { Journal, PROGRAMM, einlagenkonto, falscheSeite, kontenplan } from "./konten.ts";
 import { frageNachNebenleistung, nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -60,8 +62,11 @@ export interface Merkposten {
   kostenVorGewerbesteuer: Cent;
   /** Vorgänge ohne Zeitraum, die ganz vor dem Beginn der Gewerbesteuer zählen */
   ganzVorGewerbesteuer: string[];
+  /** Vorgänge ohne Zeitraum, die ganz ab dem Beginn zählen */
+  kostenAbGewerbesteuer: string[];
   /** Der Teil davon, der Zinsen sind */
   zinsenVorGewerbesteuer: Cent;
+  depot: Depotergebnis | null;
   hinweise: string[];
 }
 
@@ -136,11 +141,13 @@ export class Buchhalter {
       gewerbesteuer: vorjahr("gewerbesteuer"),
       umsatzsteuer: vorjahr("umsatzsteuer"),
     };
-    // § 27 Abs. 1 Satz 5 KStG: Eigenkapital der Steuerbilanz des Vorjahres ohne Stammkapital und Einlagekonto
-    this.ausschuettbar = summe(["2010", "2015", "2020", "2030"].map((k) => this.journal.saldo(k))) - h.vorjahr.abgrenzungNurHandelsbilanz - h.vorjahr.einlagekonto;
+    // § 27 Abs. 1 Satz 5 KStG: Eigenkapital der Steuerbilanz des Vorjahres ohne Stammkapital und Einlagekonto.
+    // Das Stammkapital zählt voll, auch wenn ein Teil nicht eingefordert und im Eigenkapital abgezogen ist (BMF vom 04.06.2003, Rn. 20).
+    this.ausschuettbar = summe([NICHT_EINGEFORDERT, "2010", "2015", "2020", "2030"].map((k) => this.journal.saldo(k))) - h.vorjahr.abgrenzungNurHandelsbilanz - h.vorjahr.einlagekonto
+      + summe((h.depot?.wertpapiere ?? []).map(({ anfang: a }) => (a ? a.steuerwert - a.handelswert + a.vorabpauschalen : 0)));
     const leer = (): Guthaben => ({ einbehalten: 0, vorausgezahlt: 0 });
     this.merk = {
-      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], zinsenVorGewerbesteuer: 0, hinweise: [],
+      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], kostenAbGewerbesteuer: [], zinsenVorGewerbesteuer: 0, depot: null, hinweise: [],
       steuernVorjahre: { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 }, umsatzsteuer: [],
       abgrenzungen: [], abgrenzungNurHandelsbilanz: h.vorjahr.abgrenzungNurHandelsbilanz,
       guthaben: { koerperschaftsteuer: leer(), solidaritaetszuschlag: leer(), gewerbesteuer: leer() },
@@ -166,9 +173,10 @@ export class Buchhalter {
     const { feststellung } = this.h.vorjahr;
     const { gruendung } = this.h;
     for (const [i, z] of (gruendung?.einzahlungen ?? []).entries()) {
-      this.journal.herkunft = { art: "angabe", id: `gruendung.einzahlungen Nr. ${i + 1}`, text: "Einzahlung der Einlage", beleg: null };
+      this.journal.herkunft = { art: "angabe", id: `gruendung.einzahlungen Nr. ${i + 1}`, text: "Einzahlung der Einlage", beleg: z.beleg };
       this.journal.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung der Einlage bei der Gründung");
     }
+    bucheEinlagen(this.journal, this.h.einlagen, this.h.jahr);
     // Gleiche Tage bleiben in der Reihenfolge der Datei.
     const vorgaenge = [...this.h.vorgaenge].sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
     const feststellen = (): void => {
@@ -191,9 +199,22 @@ export class Buchhalter {
     this.journal.herkunft = PROGRAMM;
     if (!this.vortragVerfuegbar) feststellen();
     if (feststellung === null && !gruendung) this.merk.hinweise.push(`Der Abschluss ${this.h.jahr - 1} ist noch nicht festgestellt. Das muss zuerst geschehen, sonst können sich die Anfangswerte noch ändern.`);
+    this.bucheDepot();
     if (this.journal.bis === null) this.bucheJahresende();
     else for (const l of this.darlehen.values()) if (!l.gewandelt) this.bucheZinsen(l, this.ende, this.ende);
     this.journal.saetze.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
+  }
+
+  private bucheDepot(): void {
+    const { depot, gruendung } = this.h;
+    if (!depot) return;
+    const frueh = depot.bewegungen.find((b) => gruendung && b.datum < gewerbesteuerBeginn(gruendung));
+    if (gruendung && frueh) throw new SteuernFehler(`${frueh.wertpapier} (${tagAlsText(frueh.datum)}): Wer Wertpapiere kauft, ist schon nach außen tätig. Der Tag liegt aber vor dem Beginn der Gewerbesteuer am ${tagAlsText(gewerbesteuerBeginn(gruendung))}. Bitte „geschaeftsbeginn“ in „gruendung“ prüfen.`);
+    const d = rechneDepot(depot, this.h.jahr, this.journal);
+    this.merk.depot = d;
+    this.merk.guthaben.koerperschaftsteuer.einbehalten += d.kapitalertragsteuerCent;
+    this.merk.guthaben.solidaritaetszuschlag.einbehalten += d.solidaritaetszuschlagCent;
+    this.merk.hinweise.push(...d.hinweise);
   }
 
   /** Wer vor der Eintragung schon Anteile kauft, Geld verleiht oder Erträge hat, geht über Vorbereitungen hinaus (H 2.5 Abs. 2 GewStH). */
@@ -366,7 +387,9 @@ export class Buchhalter {
     }
     if (neben?.includes("nicht")) return;
     const vorher = this.merkeVorGewerbesteuer(v.leistungsdatum ?? v.ausland?.leistungsdatum ?? v.datum, v.kategorie, jahresteil, v.zeitraum, v.gruendungskosten);
-    if (vorher !== 0 && !v.zeitraum && !v.gruendungskosten) this.merk.ganzVorGewerbesteuer.push(`„${v.text}“ (${alsText(vorher)})`);
+    if (v.zeitraum || v.gruendungskosten) return;
+    if (vorher !== 0) this.merk.ganzVorGewerbesteuer.push(`„${v.text}“ (${alsText(vorher)})`);
+    else if (v.kategorie !== "nicht-abziehbar") this.merk.kostenAbGewerbesteuer.push(`„${v.text}“`);
   }
 
   /** Die Handelsbilanz grenzt immer ab (§ 250 Abs. 1 HGB). Steuerlich kann das bei kleinen Ausgaben unterbleiben (§ 5 Abs. 5 Satz 2 EStG). */
@@ -436,6 +459,8 @@ export class Buchhalter {
     const j = this.journal;
     if (!this.vortragVerfuegbar) this.brich(v, "Vor der Feststellung des Vorjahresabschlusses ist keine Ausschüttung möglich. Vorabausschüttungen werden nicht unterstützt.");
     if (v.betrag > j.saldo("2020")) this.brich(v, `Verfügbar sind nur ${alsText(Math.max(j.saldo("2020"), 0))} Gewinnvortrag. Ausschüttungen aus Rücklagen oder dem laufenden Gewinn werden nicht unterstützt.`);
+    const ungedeckt = pruefeDeckung(summe(["2010", "2015", "2020"].map((k) => j.saldo(k))) - v.betrag, 0 - (this.h.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0));
+    if (ungedeckt) this.brich(v, ungedeckt);
     const a = ausschuettung(v.betrag, this.ausschuettbar, this.h.jahr);
     if (a.ausEinlagekonto > this.merk.einlagekonto) this.brich(v, "Das steuerliche Einlagekonto reicht nicht aus. Bitte die Vorjahreswerte prüfen.");
     const ausGewinn = v.betrag - a.ausEinlagekonto;

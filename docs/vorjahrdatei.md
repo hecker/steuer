@@ -56,11 +56,12 @@ Jede Zeile hat `posten`, `text`, `betrag`, `quelle` und `konten`. Die Konten ste
 
 - **Bilanzgewinn** statt Gewinnvortrag und Jahresergebnis: `posten` ist `A`. Teil den Betrag auf 2020 und 2030 auf, die Aufteilung steht im Abschluss.
 - Hat eine Zeile kein eigenes Konto, z. B. der Jahresüberschuss, nimm die Zeile selbst und schreib bei `konto` `"GuV"`.
-- Verluste auf 2020 und 2030 sind negativ, sonst nichts.
+- Negativ sind nur Verluste auf 2020 und 2030 und nicht eingefordertes Stammkapital auf 2005.
+- **Stammkapital noch nicht ganz gezahlt:** Auf 2000 gehört das ganze Stammkapital, auf 2005 mit Minus, was nicht eingefordert ist. Beides steht im Posten `A.I`. Was eingefordert und nicht gezahlt ist, gehört auf 1350 im Posten `B.II`.
 
 ### GuV
 
-`art` ist `umsatz`, `ertrag`, `aufwand` oder `rohergebnis`. Aufwendungen trägst du ohne Minus ein. Manche Abschlüsse zeigen statt des Umsatzes nur ein Rohergebnis (§ 276 HGB). Dann bleibt der Umsatz offen.
+`art` ist `umsatz`, `ertrag`, `aufwand` oder `rohergebnis`. Aufwendungen trägst du ohne Minus ein. Manche Abschlüsse zeigen statt des Umsatzes nur ein Rohergebnis (§ 276 HGB). Dann bleibt der Umsatz offen. Mit `fuer: "gmbh"` bleibt er auch offen, wenn keine Zeile `umsatz` da ist. Gab es wirklich keinen, trag die Zeile mit `"0,00"` ein.
 
 ### `weitere`
 
@@ -83,7 +84,7 @@ Für Verlustvorträge und Einlagekonto zählt der Bescheid, nicht die Bilanz (§
 
 Ein Cent Unterschied bricht ab: Der Anfangsbestand muss genau die Schlussbilanz sein (§ 252 Abs. 1 Nr. 1 HGB). Ein Konto, das im richtigen Posten falsch zugeordnet ist, erkennt das Programm **nicht**.
 
-Die Ausgabe enthält den Abschnitt `vorjahr` für die Datei des neuen Jahres und unter „Noch offen“, was dort noch fehlt.
+Die Ausgabe nennt zuerst unter „Noch offen“, was noch fehlt, und enthält den Abschnitt `vorjahr` für die Datei des neuen Jahres. Die einzelnen Prüfungen zeigt `--json`. `stammkapitalLautVertrag` steht dort immer: Diese Zahl kommt aus dem Gesellschaftsvertrag oder dem Handelsregister.
 
 ## Erklärung
 

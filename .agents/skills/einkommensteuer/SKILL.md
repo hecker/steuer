@@ -47,6 +47,7 @@ Jede Art hat ihre eigene Datei und Anleitung. Mach sie zuerst fertig, jede mit i
 | Miete oder freiberufliche Arbeit im Ausland | unten, „Ausland“ |
 | Kapitalerträge | `.agents/skills/anlage-kap/SKILL.md` |
 | Krypto | `.agents/skills/geldanlage/SKILL.md` |
+| Haus, Wohnung oder Grundstück privat verkauft | `.agents/skills/immobilienverkauf/SKILL.md` |
 
 Tippe nie ein Ergebnis von Hand ab. Die Namen der Personen müssen in allen Dateien genau gleich sein.
 
@@ -75,7 +76,7 @@ Bitte nur um das, was zum Fall passt:
 - Krankheitskosten mit Erstattungen, Bescheid über den Grad der Behinderung, Pflegegrad
 - Rechnungen für Handwerker und Haushaltshilfe, Nebenkostenabrechnung mit den Anteilen nach § 35a
 - Vorauszahlungsbescheid und Zahlungen an das Finanzamt
-- **Gewerbe:** Bescheid über den Messbetrag und Gewerbesteuerbescheid. Fehlen sie: eine Gewerbesteuerdatei (`.agents/skills/gewerbesteuer/SKILL.md`) oder nur der Hebesatz der Gemeinde für dieses Jahr
+- **Gewerbe:** Bescheid über den Messbetrag und Gewerbesteuerbescheid. Fehlen sie: eine Gewerbesteuerdatei (`.agents/skills/gewerbesteuer/SKILL.md`) oder nur der Hebesatz der Gemeinde für dieses Jahr. Der Hebesatz allein ergibt eine Schätzung, damit sagt `abgabe` Nein
 
 Frag nach:
 

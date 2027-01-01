@@ -35,7 +35,10 @@ import krypto2026 from "../../wissen/2026/krypto.json" with { type: "json" };
 import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" };
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
 import abgabe2027 from "../../wissen/2027/abgabe.json" with { type: "json" };
+import finanzierungsvergleich2027 from "../../wissen/2027/finanzierungsvergleich.json" with { type: "json" };
+import auszahlungsvergleich2027 from "../../wissen/2027/auszahlungsvergleich.json" with { type: "json" };
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
+import immobilienvergleich2027 from "../../wissen/2027/immobilienvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
@@ -51,6 +54,7 @@ import gruendung2027 from "../../wissen/2027/gruendung.json" with { type: "json"
 import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
+import wertpapiere2027 from "../../wissen/2027/wertpapiere.json" with { type: "json" };
 import anmeldung2027 from "../../wissen/2027/anmeldung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
 import liquidation2027 from "../../wissen/2027/liquidation.json" with { type: "json" };
@@ -62,6 +66,10 @@ import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "j
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" with { type: "json" };
 import schenkungBefreiung2027 from "../../wissen/2027/schenkung-befreiung.json" with { type: "json" };
+import schenkungAusland2027 from "../../wissen/2027/schenkung-ausland.json" with { type: "json" };
+import schenkungErklaerung2027 from "../../wissen/2027/schenkung-erklaerung.json" with { type: "json" };
+import schenkungAdoption2027 from "../../wissen/2027/schenkung-adoption.json" with { type: "json" };
+import schenkungVersorgung2027 from "../../wissen/2027/schenkung-versorgung.json" with { type: "json" };
 import vervielfaeltiger2025 from "../../wissen/2025/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2026 from "../../wissen/2026/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2027 from "../../wissen/2027/vervielfaeltiger.json" with { type: "json" };
@@ -80,9 +88,12 @@ import umsatzsteuerjahr2026 from "../../wissen/2026/umsatzsteuerjahr.json" with 
 import umsatzsteuerjahr2027 from "../../wissen/2027/umsatzsteuerjahr.json" with { type: "json" };
 import wegzug2025 from "../../wissen/2025/wegzug.json" with { type: "json" };
 import wegzug2027 from "../../wissen/2027/wegzug.json" with { type: "json" };
+import immobilienkauf2027 from "../../wissen/2027/immobilienkauf.json" with { type: "json" };
 import vermietung2025 from "../../wissen/2025/vermietung.json" with { type: "json" };
 import vermietung2026 from "../../wissen/2026/vermietung.json" with { type: "json" };
 import verspaetung2026 from "../../wissen/2026/verspaetung.json" with { type: "json" };
+import immobilienverkauf2025 from "../../wissen/2025/immobilienverkauf.json" with { type: "json" };
+import immobilienverkauf2027 from "../../wissen/2027/immobilienverkauf.json" with { type: "json" };
 import { SteuernFehler } from "./fehler.ts";
 
 export interface Quelle {
@@ -93,7 +104,7 @@ export interface Quelle {
 }
 
 export interface Wert {
-  /** null, solange der Wert offen ist */
+  /** null, solange der Wert offen ist, oder wenn eine belegte Regel keine Zahl hat */
   wert: number | null;
   einheit: string;
   text: string;
@@ -160,6 +171,10 @@ export interface Wissensdatei {
   ebilanz?: EBilanzwissen;
   /** Vervielfältiger für lebenslange Nutzungen in Tausendsteln, je vollendetem Alter von 0 bis 100 (§ 14 Abs. 1 BewG) */
   vervielfaeltiger?: Record<"mann" | "frau", readonly number[]>;
+  /** Vervielfältiger für Renten auf bestimmte Zeit in Tausendsteln, je Laufzeit in Jahren von 0 bis 101 (Anlage 9a zu § 13 BewG) */
+  zeitrente?: readonly number[];
+  /** Länderkürzel der EU und des EWR ohne Deutschland */
+  euEwr?: readonly string[];
   /** Jahresdurchschnitt der Verbraucherpreise in Zehnteln, 2020 = 1000, für den Zugewinn (H E 5.1 Abs. 2) */
   verbraucherpreisindex?: Readonly<Record<string, number>>;
   /** Nur im Thema „ausland“ */
@@ -173,6 +188,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   bescheid2025, bescheid2026, bescheid2027,
   jahresabschluss2025, jahresabschluss2026, jahresabschluss2027,
   koerperschaftsteuer2025, koerperschaftsteuer2026, koerperschaftsteuer2027,
+  // Genannt ist das Jahr des Abschlusses. Die Regeln sind für alle drei gleich, die Basiszinsen stehen je Jahr darin.
+  { ...wertpapiere2027, jahr: 2025 }, { ...wertpapiere2027, jahr: 2026 }, wertpapiere2027,
   gewerbesteuer2025, gewerbesteuer2026, gewerbesteuer2027,
   gewerbesteuererklaerung2025, gewerbesteuererklaerung2026,
   feststellung2025, feststellung2026,
@@ -184,9 +201,11 @@ export const wissensdateien: readonly Wissensdatei[] = [
   rechnung2025, rechnung2026, rechnung2027,
   anteilstausch2026, anteilstausch2027,
   vermietung2025, vermietung2026,
+  // Das Jahr des Kaufvertrags. Alle Steuersätze der Länder gelten seit spätestens 01.07.2025, die Gebühren seit 01.06.2025.
+  { ...immobilienkauf2027, jahr: 2026 }, immobilienkauf2027,
   vorauszahlungen2026, vorauszahlungen2027,
   krypto2025, krypto2026,
-  aktienvergleich2027, altersvorsorgedepot2027,
+  aktienvergleich2027, auszahlungsvergleich2027, immobilienvergleich2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
   ausland2025, ausland2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
@@ -198,6 +217,11 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...darlehen2027, jahr: 2025 }, { ...darlehen2027, jahr: 2026 }, darlehen2027,
   // Seit dem 29.12.2020 unverändert (§ 5 Abs. 1 Satz 6 ErbStG). Die Tabelle der Verbraucherpreise wächst jedes Jahr.
   { ...schenkungBefreiung2027, jahr: 2025 }, { ...schenkungBefreiung2027, jahr: 2026 }, schenkungBefreiung2027,
+  // Anlage 9a zum BewG und der Erlass vom 10.10.2010 sind seitdem gleich.
+  { ...schenkungAusland2027, jahr: 2025 }, { ...schenkungAusland2027, jahr: 2026 }, schenkungAusland2027,
+  { ...schenkungVersorgung2027, jahr: 2025 }, { ...schenkungVersorgung2027, jahr: 2026 }, schenkungVersorgung2027,
+  { ...schenkungErklaerung2027, jahr: 2025 }, { ...schenkungErklaerung2027, jahr: 2026 }, schenkungErklaerung2027,
+  { ...schenkungAdoption2027, jahr: 2025 }, { ...schenkungAdoption2027, jahr: 2026 }, schenkungAdoption2027,
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
   aufgabe2026,
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
@@ -205,6 +229,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   pruefung2027,
   // § 6 AStG gilt seit 2022 unverändert. 2025 steht allein, weil nur dafür die Formularzeilen belegt sind.
   wegzug2025, { ...wegzug2027, jahr: 2026 }, wegzug2027,
+  // Das Recht ist für alle drei Jahre gleich, die Ausnahme bei Scheidung gilt in allen offenen Fällen (§ 52 Abs. 31 EStG). Die Zeilen sind nur für 2025 belegt.
+  immobilienverkauf2025, { ...immobilienverkauf2027, jahr: 2026 }, immobilienverkauf2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Die Regeln zur Abgabe gelten für heute, nicht für ein Steuerjahr. Der Erlass ist in der Fassung 2026 gelesen.
@@ -270,10 +296,14 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   darlehen: "Darlehen",
   "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
   aufgabe: "Betrieb aufgeben",
+  "schenkung-versorgung": "Renten für Hinterbliebene in der Erbschaftsteuer",
+  "schenkung-erklaerung": "Ausfüllhilfe zur Schenkung- und Erbschaftsteuererklärung", "schenkung-adoption": "Adoption in der Schenkung- und Erbschaftsteuer",
+  "schenkung-ausland": "Auslandsvermögen in der Schenkung- und Erbschaftsteuer",
   auskunft: "Verbindliche Auskunft",
   erbfall: "Erbfall",
   pruefung: "Nachfragen und Prüfungen",
   wegzug: "Umzug ins Ausland",
+  immobilienverkauf: "Immobilienverkauf",
   offenlegung: "Offenlegung",
   abgabe: "Prüfung vor der Abgabe",
   liquidation: "Liquidation",
@@ -285,15 +315,15 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   uebersicht: "Übersicht aller Fristen",
   anmeldung: "Anmeldung beim Finanzamt",
   buecher: "Journal und Konten",
-  vermietung: "Anlage V",
+  vermietung: "Anlage V", immobilienkauf: "Immobilienkauf",
   ausland: "Einkünfte aus dem Ausland",
   verspaetung: "Verspätete Steuererklärung",
-  krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
+  krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
   koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Gewinnausschüttung", ebilanz: "E-Bilanz",
-  gruendung: "Jahresabschluss im Jahr der Gründung",
+  gruendung: "Jahresabschluss im Jahr der Gründung", wertpapiere: "Depot im Jahresabschluss",
 };
 
 export function ladeWissen(thema: string, jahr: number): Wissen {

@@ -18,6 +18,9 @@ export { type Sondervorauszahlung, type SondervorauszahlungPosition, berechneSon
 export { type AbgangEintrag, type Anlagegut, type Euer, type EuerPosition, type GemischtEintrag, type GwgEintrag, berechneEuer } from "./euer/euer.ts";
 export { type Umfang, NIE_ENTHALTEN, umfang } from "./umfang.ts";
 export * from "./holding/format.ts";
+export { DEPOT_AUSSCHLUESSE, type Depot, type Depotbewegung } from "./holding/depot/format.ts";
+export { type Auslandseinkuenfte, type Depotkorrekturen, type Depotposition } from "./holding/depot/rechnen.ts";
+export { type Depotabschluss } from "./holding/abschluss.ts";
 export { leseHolding } from "./holding/lesen.ts";
 export * from "./holding/steuern.ts";
 export { type Buchungssatz, type Herkunft } from "./holding/konten.ts";
@@ -57,8 +60,15 @@ export { type AnlageV, VERMIETUNG_NICHT_UNTERSTUETZT, type VermietungPosition, b
 export * from "./krypto/format.ts";
 export { leseMenge, mengeAlsText } from "./krypto/menge.ts";
 export { type Kryptoabgang, type Kryptobestand, type Kryptoergebnis, type Kryptotopf, type Kryptozufluss, berechneKrypto } from "./krypto/krypto.ts";
+export * from "./auszahlungsvergleich/format.ts";
+export { AUSZAHLUNGSGRUPPEN, type Auszahlungsgruppe, type Auszahlungsvergleich, type Auszahlungsweg, type Auszahlungszahlen, berechneAuszahlungsvergleich } from "./auszahlungsvergleich/auszahlungsvergleich.ts";
+export { type Monatsbeitraege, monatsbeitraege } from "./auszahlungsvergleich/sozialversicherung.ts";
 export * from "./aktienvergleich/format.ts";
 export { type Aktienvergleich, type Holdingjahr, type Privatjahr, type Vergleichsjahr, berechneAktienvergleich } from "./aktienvergleich/aktienvergleich.ts";
+export * from "./immobilienvergleich/format.ts";
+export {
+  type Eigennutzung, type Firmenjahr, type Immobilienfirmenweg, type Immobilienvergleich, KUERZUNGEN, type Kuerzung, type Immobilienprivatweg, type Teileinkuenfte, type Uebertragung, berechneImmobilienvergleich,
+} from "./immobilienvergleich/immobilienvergleich.ts";
 export * from "./altersvorsorgedepot/format.ts";
 export {
   type Altersvorsorgevergleich, type Ansparjahr, type Auszahlungsjahr, type Zulage, berechneAltersvorsorgedepot, berechneZulage, zusaetzlicherSteuervorteil,
@@ -94,6 +104,14 @@ export { type Aufgabeergebnis, type Aufgabeposten, type Aufgabeschritt, type Fre
 export { leseAufgabe } from "./aufgabe/lesen.ts";
 export * from "./auskunft/format.ts";
 export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, berechneAuskunft } from "./auskunft/auskunft.ts";
+export * from "./immobilienkauf/format.ts";
+export { type Immobilienkaufergebnis, type SteuerJeKaeufer, berechneImmobilienkauf } from "./immobilienkauf/immobilienkauf.ts";
+export { type Gebuehren, type Gebuehrenzeile } from "./immobilienkauf/gebuehren.ts";
+export { type Kreditjahr, type Kreditplan } from "./immobilienkauf/kredit.ts";
+export { type Mietjahr, type Vermietungsergebnis, type Zinszuordnung } from "./immobilienkauf/vermietung.ts";
+export * from "./immobilienverkauf/format.ts";
+export { type Formularwert, type Immobilienverkaufsergebnis, type Objektergebnis, type Teilergebnis, type Verkaufsrechnung, berechneImmobilienverkauf } from "./immobilienverkauf/immobilienverkauf.ts";
+export { type Ausnahme, type Bedingung, type Frist as Verkaufsfrist } from "./immobilienverkauf/nutzung.ts";
 export * from "./wegzug/format.ts";
 export { type Anteilsergebnis, type Leitungspruefung, type Wegzug, type Wegzugergebnis, type Wegzugsteuer, berechneWegzug } from "./wegzug/wegzug.ts";
 export { type Rate, type Rueckkehrfrist, type Wohndauer } from "./wegzug/fristen.ts";
@@ -110,6 +128,7 @@ export {
   type Ruecklage, type Steuervergleichszeile, type Vorauszahlungsergebnis, type Vorauszahlungssteuer, type Zahlung as Steuerzahlung, berechneRuecklage, berechneVorauszahlungen, passendeRate, vorauszahlungstermine,
 } from "./vorauszahlungen/vorauszahlungen.ts";
 export * from "./schenkung/format.ts";
+export { type Ausfuellhilfe, type SchenkungEintrag } from "./schenkung/erklaerung.ts";
 export * from "./schenkung/firmenanteil-format.ts";
 export type { Firmenanteilergebnis, Ueberwachung } from "./schenkung/firmenanteil.ts";
 export { type Nachsteuer, type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
@@ -123,6 +142,8 @@ export { type Steuerfolge } from "./liquidation/gesellschafter.ts";
 export * from "./ausschuettung/format.ts";
 export { type Privatweg } from "./ausschuettung/privat.ts";
 export { type Ausschuettungsergebnis, type Gesellschaftersteuer, type KapitalertragsteuerAnmeldung, berechneAusschuettung, kapitalertragsteuern } from "./ausschuettung/ausschuettung.ts";
+export { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_FORMAT, FINANZIERUNG_NICHT_UNTERSTUETZT, type Finanzierungsausschluss } from "./finanzierungsvergleich/format.ts";
+export { type Elternzinsen, type Finanzierungsvergleich, type Finanzierungsweg, type Geschenk, type Holdingwirkung, berechneFinanzierungsvergleich } from "./finanzierungsvergleich/finanzierungsvergleich.ts";
 export { DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT, type DarlehenAusschluss, type Darlehensdatei, type Darlehensfall } from "./darlehen/format.ts";
 export { type Darlehensergebnis, type Darlehensjahr, type Darlehenssteuer, type Pruefpunkt, type Pruefstand, type Rueckstand, berechneDarlehen } from "./darlehen/darlehen.ts";
 export type { Planzeile, Tilgungsplan } from "./darlehen/plan.ts";
@@ -167,5 +188,5 @@ export { type Export, EXPORTTEILE, type Exportteil, exportiere } from "./steuero
 export { type Ablagebeleg, type Ablageplan, BELEGLISTE_DATEI, BELEGLISTE_FORMAT, type Belegliste, belegkennung, leseBelegliste, planeAblage } from "./belege/ablage.ts";
 export { BELEGE_NICHT_UNTERSTUETZT, type Belegdatei, type Umsatzstand, type Verknuepfung, verknuepfe } from "./belege/verknuepfung.ts";
 export * from "./buecher/format.ts";
-export { berechneBuecher } from "./buecher/buecher.ts";
+export { berechneBuecher, istGruendungsjahr } from "./buecher/buecher.ts";
 export { leseJahresdateien, monatsstand } from "./buecher/lesen.ts";

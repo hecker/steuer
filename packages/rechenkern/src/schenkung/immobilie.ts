@@ -28,7 +28,7 @@ const ALTERSSTUFEN = 9;
 const ART = { niessbrauch: "Nießbrauch", wohnrecht: "Wohnrecht" } as const;
 
 const qm = (f: Flaeche): string => `${alsText(f).replace(/ €$/, "")} m²`;
-const tausendstel = (n: number): string => `${Math.floor(n / 1000)},${String(n % 1000).padStart(3, "0")}`;
+export const tausendstel = (n: number): string => `${Math.floor(n / 1000)},${String(n % 1000).padStart(3, "0")}`;
 
 /** Vollendete Lebensjahre. Der Geburtstag selbst zählt schon mit (§ 187 Abs. 2, § 188 Abs. 2 BGB). */
 export function alter(geburtstag: Tag, am: Tag): number {
@@ -51,8 +51,8 @@ export function fruehesEnde(b: Berechtigter, am: Tag, wissen: Wissen): Tag {
   return nachJahren(am, wissen.wert(`fruehesEndeJahre${stufe}`));
 }
 
-/** Kapitalwert für den Anteil (§§ 14 bis 16 BewG) */
-function kapitalwert(n: Nutzungsrecht, i: Immobilie, am: Tag, wissen: Wissen, schritte: Rechenschritt[]): Cent {
+/** Was das Recht im Jahr wert ist, für die ganze Immobilie und höchstens die Grenze aus § 16 BewG */
+function jahreswerte(n: Nutzungsrecht, i: Immobilie, wissen: Wissen): { netto: Cent; grenze: Cent; jahreswert: Cent } {
   const netto = n.ertrag - n.kosten;
   const gesamt = i.flaechen?.gesamt ?? 1;
   const teil = n.flaeche ?? gesamt;
@@ -60,7 +60,14 @@ function kapitalwert(n: Nutzungsrecht, i: Immobilie, am: Tag, wissen: Wissen, sc
   if (teil !== gesamt && netto > grenze) {
     throw new SteuernFehler(`Nicht unterstützt: Das Nutzungsrecht an einem Teil von „${i.was}“ ist im Jahr ${alsText(netto)} wert, mehr als der Wert dieses Teils geteilt durch 18,6 (${alsText(grenze)}). Wie die Grenze aus § 16 BewG für einen Teil des Hauses gilt, ist für uns nicht amtlich belegt.`);
   }
-  const jahreswert = Math.min(netto, grenze);
+  return { netto, grenze, jahreswert: Math.min(netto, grenze) };
+}
+
+export const jahreswertAnteil = (n: Nutzungsrecht, i: Immobilie, am: Tag): Cent => anteil(jahreswerte(n, i, ladeWissen("schenkung-immobilie", jahrVon(am))).jahreswert, i.anteil.zaehler, i.anteil.nenner);
+
+/** Kapitalwert für den Anteil (§§ 14 bis 16 BewG) */
+function kapitalwert(n: Nutzungsrecht, i: Immobilie, am: Tag, wissen: Wissen, schritte: Rechenschritt[]): Cent {
+  const { netto, grenze, jahreswert } = jahreswerte(n, i, wissen);
   const alle = n.berechtigte.map((b) => ({ b, faktor: vervielfaeltiger(b, am) })).sort((x, y) => x.faktor - y.faktor);
   const gewaehlt = n.endet === "letzter-tod" ? alle.at(-1) : alle[0];
   if (!gewaehlt) throw new SteuernFehler("Interner Fehler: Berechtigter fehlt.");
@@ -75,7 +82,7 @@ function kapitalwert(n: Nutzungsrecht, i: Immobilie, am: Tag, wissen: Wissen, sc
 }
 
 /** Soweit die Immobilie steuerfrei ist, mindern Schulden die Steuer nicht (§ 10 Abs. 6a Satz 1 ErbStG). */
-const gekuerzt = (last: Cent, e: Pick<Immobilienergebnis, "wertCent" | "befreitCent">): Cent => anteil(last, e.wertCent - e.befreitCent, e.wertCent);
+export const gekuerzt = (last: Cent, e: Pick<Immobilienergebnis, "wertCent" | "befreitCent">): Cent => anteil(last, e.wertCent - e.befreitCent, e.wertCent);
 
 export function rechneImmobilie(i: Immobilie, d: Pick<Schenkungsdatei, "am" | "verhaeltnis">, wissen: Wissen): Immobilienergebnis {
   const wertCent = anteil(i.wert, i.anteil.zaehler, i.anteil.nenner);

@@ -154,10 +154,15 @@ test("Quellen nur zu dem, was vorkommt", () => {
 });
 
 test("Zugewinn: Hausrat kürzt den Ausgleich, und das Ergebnis nennt das offen", () => {
-  // Die Hälfte von 541.000 sind 270.500, mal 500.000 / 541.000 = 250.000
-  const d = erbfall("ehepartner", 500_000, { ...dinge(41_000, 0), ...zugewinn(stand(0, 541_000), stand(0, 0), 541_000) });
-  assert.equal(zeile(d, /^Zugewinnausgleich/), -25_000_000);
-  assert.match(rechne(d).hinweise.join("\n"), /von 270\.500,00 € auf 250\.000,00 €\. Ob das so sein muss, ist rechtlich offen.*Obergrenze/);
+  // Die Hälfte von 2.041.000 sind 1.020.500, mal 2.000.000 / 2.041.000 = 1.000.000
+  const d = erbfall("ehepartner", 2_000_000, { ...dinge(41_000, 0), ...zugewinn(stand(0, 2_041_000), stand(0, 0), 2_041_000) });
+  assert.equal(zeile(d, /^Zugewinnausgleich/), -100_000_000);
+  assert.match(rechne(d).hinweise.join("\n"), /von 1\.020\.500,00 € auf 1\.000\.000,00 €\. Ob das so sein muss, ist rechtlich offen.*Obergrenze/);
+  // Die Hälfte von 541.000 sind 270.500, mal 500.000 / 541.000 = 250.000. Ohne Steuer ist nichts offen
+  const ohneSteuer = erbfall("ehepartner", 500_000, { ...dinge(41_000, 0), ...zugewinn(stand(0, 541_000), stand(0, 0), 541_000) });
+  assert.equal(zeile(ohneSteuer, /^Zugewinnausgleich/), -25_000_000);
+  assert.equal(rechne(ohneSteuer).steuerCent, 0);
+  assert.doesNotMatch(rechne(ohneSteuer).hinweise.join("\n"), /Obergrenze/);
   const ohneHausrat = erbfall("ehepartner", 500_000, zugewinn(stand(0, 500_000), stand(0, 0), 500_000));
   assert.doesNotMatch(rechne(ohneHausrat).hinweise.join("\n"), /rechtlich offen/);
 });
@@ -168,7 +173,11 @@ test("Zugewinn: mehr Steuerfreies als Nachlass ergibt keinen Ausgleich, aber kei
   const r = rechne(d);
   assert.equal(r.wertCent, 4_285_714);
   assert.equal(r.steuerCent, 0);
-  assert.ok(r.hinweise.some((h) => h.includes("Obergrenze")));
+  assert.ok(!r.hinweise.some((h) => h.includes("Obergrenze")));
+  // Geld 2.100.000, Schulden 400.000: gesamt 2.700.000, davon Haus 600.000 = 2/9, nicht abziehbar 88.888,89. Gleicher Zugewinn, also kein Ausgleich
+  const mitSteuer = erbfall("ehepartner", 2_100_000, { ...familienheim(600_000), ...zugewinn(stand(0, 2_300_000), stand(0, 2_300_000), 2_300_000), abzuege: [{ was: "Steuerschulden", betrag: euro(400_000), art: "allgemein" }] });
+  assert.equal(rechne(mitSteuer).wertCent, 178_888_889);
+  assert.match(rechne(mitSteuer).hinweise.join("\n"), /auf Steuerfreies entfällt.*Obergrenze/);
 });
 
 test("Zugewinn: ein früheres Geschenk aus der Ehe bricht ab (§ 1380 BGB)", () => {

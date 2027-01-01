@@ -16,7 +16,7 @@ test("Startseite und Fristenseite: Überfälliges zuerst, dann was kommt", async
   // Nur ein nächster Schritt: Die Voranmeldung am 12.10. liegt vor allem, was aus den einzelnen Dateien kommt.
   assert.doesNotMatch(start.text, /Nächster Schritt/);
   assert.match(start.text, /Aus den einzelnen Dateien/);
-  assert.match(start.text, /Fristen aus Bescheid und Schenkung stehen trotzdem unter „Alle Fristen“/);
+  assert.match(start.text, /Fristen aus einem Bescheid stehen trotzdem unter „Alle Fristen“/);
   const { status, text } = await app.seite("/fristen");
   assert.equal(status, 200);
   const klar = ohneTags(text);

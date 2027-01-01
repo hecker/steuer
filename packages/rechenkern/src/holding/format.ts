@@ -1,6 +1,9 @@
+import type { GemeldeteVoranmeldung } from "../buchungen/format.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Nebenleistung, Nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
+import type { Einlagen } from "./einlagen.ts";
+import type { Depot } from "./depot/format.ts";
 import type { Gruendung } from "./gruendung.ts";
 
 export const HOLDING_FORMAT = "steuern-holding/1";
@@ -22,7 +25,7 @@ export const AUSSCHLUESSE = {
   umwandlung: "Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.",
   liquidation: "Die Gesellschaft ist aufgelöst oder wird abgewickelt.",
   gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
-  ausland: "Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.",
+  ausland: "Ausländische Beteiligung außerhalb des Depots, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.",
   auslandSonstiges: "Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.",
   personengesellschaft: "Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.",
   konzernabschluss: "Die Holding muss einen Konzernabschluss aufstellen.",
@@ -30,10 +33,10 @@ export const AUSSCHLUESSE = {
   eigeneUmsaetze: "Die Holding verkauft Leistungen oder vermietet etwas.",
   mehrereBetriebsstaetten: "Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.",
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
-  anderesVermoegen: "Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.",
+  anderesVermoegen: "Immobilien, Edelmetalle oder andere Anlagen. Nicht gemeint sind Beteiligungen, Darlehen und der Abschnitt „depot“ mit börsennotierten Aktien, Fonds, Anleihen und Kryptowerten.",
   wertaufholung: "Eine früher abgeschriebene Beteiligung ist wieder mehr wert.",
   ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.",
-  andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“.",
+  andereSteuerwerte: "Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“, und das Depot, das seine Steuerwerte selbst nennt.",
   verdeckteAusschuettung: "Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).",
 } as const;
 export type Ausschluss = keyof typeof AUSSCHLUESSE;
@@ -78,6 +81,9 @@ export interface HoldingUmsatzsteuer {
   ustIdNr: boolean;
   voranmeldung: "monat" | "quartal";
   auslandsrechnungen: boolean;
+  /** Was gemeldet oder vom Finanzamt für das ganze Jahr festgesetzt ist, nur für den Abgleich mit den Konten */
+  voranmeldungen?: readonly GemeldeteVoranmeldung[] | null;
+  festgesetzt?: Cent | null;
 }
 
 export const ANBIETER = ["inland", "eu", "drittland"] as const;
@@ -257,6 +263,8 @@ export interface Holding {
   gruendung: Gruendung | null;
   /** Im Gründungsjahr die Werte der Eröffnung */
   vorjahr: Vorjahr;
+  /** Nur wenn am 1. Januar Stammkapital offen war */
+  einlagen: Einlagen | null;
   beteiligungen: Beteiligung[];
   darlehen: Darlehen[];
   vorgaenge: HoldingVorgang[];
@@ -264,4 +272,6 @@ export interface Holding {
   /** Stände der Bank im Jahr, dazu der Stand am 31.12., wenn er angegeben ist */
   kontostaende: { datum: Tag; betrag: Cent; beleg: string | null }[];
   ebilanz: EBilanzangaben | null;
+  /** Börsennotierte Aktien, Fonds, Anleihen und Kryptowerte */
+  depot: Depot | null;
 }
