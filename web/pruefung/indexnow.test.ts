@@ -4,9 +4,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test, type TestContext } from 'node:test'
-import { senden, vergleichen, type Lage } from '../skripte/indexnow.ts'
+import { alle, senden, vergleichen, type Lage } from '../skripte/indexnow.ts'
 
-const W = 'https://steuern.dev'
+const W = 'https://steuer.so'
 const karte = (...pfade: string[]) => pfade.map((p) => `<loc>${W}${p}</loc>`).join('')
 
 function aufbau(t: TestContext) {
@@ -39,7 +39,7 @@ test('meldet nur geänderte, neue und gelöschte Seiten', async (t) => {
   veroeffentlichen()
   assert.deepEqual(await senden(lage), erwartet)
   assert.deepEqual(gesendet, [
-    { ziel: 'https://api.indexnow.org/indexnow', daten: { host: 'steuern.dev', key: lage.schluessel, keyLocation: `${W}/${lage.schluessel}.txt`, urlList: erwartet } },
+    { ziel: 'https://api.indexnow.org/indexnow', daten: { host: 'steuer.so', key: lage.schluessel, keyLocation: `${W}/${lage.schluessel}.txt`, urlList: erwartet } },
   ])
   assert.equal(existsSync(lage.merkzettel), false)
 })
@@ -53,6 +53,15 @@ test('sendet nichts vor dem Veröffentlichen, ohne Vergleich oder ohne Änderung
   assert.deepEqual(await vergleichen(lage), [])
   await senden(lage)
   assert.equal(gesendet.length, 0)
+})
+
+test('merkt nach einem Umzug alle Adressen, auch wenn sich kein Text unterscheidet', async (t) => {
+  const { lage, gesendet, veroeffentlichen } = aufbau(t)
+  veroeffentlichen()
+  const erwartet = [`${W}/`, `${W}/ratgeber/a`, `${W}/ratgeber/b`]
+  assert.deepEqual(await alle(lage), erwartet)
+  await senden(lage)
+  assert.deepEqual(gesendet[0]!.daten.urlList, erwartet)
 })
 
 test('behält die Liste, wenn IndexNow ablehnt', async (t) => {

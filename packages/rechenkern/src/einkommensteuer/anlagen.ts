@@ -1,6 +1,9 @@
 import { type AnlageKap, berechneAnlageKap } from "../anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_FORMAT } from "../anlage-kap/format.ts";
 import { leseAnlageKap } from "../anlage-kap/lesen.ts";
+import { type Auslandsposten, type Auslandsstaat, jeStaat, posten } from "../ausland/anrechnung.ts";
+import { AUSLAND_FORMAT, type Auslandsangaben } from "../ausland/format.ts";
+import { leseAusland } from "../ausland/lesen.ts";
 import { type AnlageN, berechneAnlageN } from "../anlage-n/anlage-n.ts";
 import { ANLAGE_N_FORMAT } from "../anlage-n/format.ts";
 import { leseAnlageN } from "../anlage-n/lesen.ts";
@@ -33,6 +36,8 @@ export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: nu
 /** Ein Objekt oder der Anteil einer Person daran */
 export interface Mietobjekt {
   objekt: string;
+  /** null: Deutschland */
+  staat: string | null;
   jahr: number;
   ueberschussCent: Cent;
   /** null: Die Datei für ein einzelnes Objekt nennt keinen Eigentümer. */
@@ -51,8 +56,12 @@ export interface Personenanlagen {
   lohn: Lohnanlage | null;
   kapital: AnlageKap | null;
   krypto: Kryptoergebnis | null;
+  /** Nur steuerpflichtige Objekte. Eine abgezogene ausländische Steuer ist schon weg. */
   vermietung: Mietobjekt[];
   beteiligungen: Beteiligung[];
+  ausland: Auslandsposten[];
+  /** Für Anlage AUS, Anrechnung und Steuersatz */
+  auslandsstaaten: Auslandsstaat[];
 }
 
 interface Gelesen {
@@ -62,6 +71,7 @@ interface Gelesen {
   kapital: { ergebnis: AnlageKap; veranlagung: string }[];
   krypto: Kryptoergebnis[];
   vermietung: Mietobjekt[];
+  ausland: Auslandsangaben[];
   /** „personen“ aus jeder Datei für mehrere Objekte */
   vermieter: string[][];
   /** Objekte aus diesen Dateien, die beiden gehören */
@@ -72,7 +82,7 @@ interface Gelesen {
 }
 
 function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
-  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], vermietung: [], vermieter: [], gemeinsam: [], feststellung: [], grundlage: [] };
+  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], vermietung: [], ausland: [], vermieter: [], gemeinsam: [], feststellung: [], grundlage: [] };
   for (const text of texte) {
     const daten = leseJson(text);
     const format = istObjekt(daten) ? daten["format"] : undefined;
@@ -91,16 +101,17 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
       g.kapital.push({ ergebnis: berechneAnlageKap(angaben), veranlagung: angaben.veranlagung });
     } else if (format === KRYPTO_FORMAT) g.krypto.push(berechneKrypto(text, jahr, heute));
     else if (format === VERMIETUNG_FORMAT) {
-      const { objekt, ueberschussCent } = berechneAnlageV(leseVermietung(text));
-      g.vermietung.push({ objekt, jahr: (daten as { jahr: number }).jahr, ueberschussCent, person: null });
+      const { objekt, ausland, ueberschussCent } = berechneAnlageV(leseVermietung(text));
+      g.vermietung.push({ objekt, staat: ausland?.staat ?? null, jahr: (daten as { jahr: number }).jahr, ueberschussCent, person: null });
     } else if (format === VERMIETUNGEN_FORMAT) {
       const v = leseVermietungen(text);
       g.vermieter.push(v.personen);
       for (const o of berechneAnlagenV(v).objekte) {
         if (o.anteile.length > 1) g.gemeinsam.push(o.objekt);
-        for (const a of o.anteile) g.vermietung.push({ objekt: o.objekt, jahr: v.jahr, ueberschussCent: a.ueberschussCent, person: a.name });
+        for (const a of o.anteile) g.vermietung.push({ objekt: o.objekt, staat: o.ausland?.staat ?? null, jahr: v.jahr, ueberschussCent: a.ueberschussCent, person: a.name });
       }
-    } else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Feststellungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP.`);
+    } else if (format === AUSLAND_FORMAT) g.ausland.push(leseAusland(text));
+    else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Feststellungsdatei, Auslandsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP.`);
   }
   return g;
 }
@@ -110,6 +121,7 @@ function rechneFeststellungen(g: Gelesen, jahr: number, fehler: string[]): Fests
   const ergebnis = g.feststellung.flatMap((f) => {
     const stelle = g.grundlage.findIndex((x) => grundlagenname(x) === f.name);
     const grundlage = stelle < 0 ? undefined : g.grundlage.splice(stelle, 1)[0];
+    if (f.gewerbesteuer?.art === "offen") fehler.push(`In der Feststellungsdatei „${f.name}“ ist die Gewerbesteuer offen. Ein Teil davon senkt die Einkommensteuer (§ 35 EStG). Trag dort „messbetrag“ und „zuZahlen“ ein. Gibt es noch keine Bescheide, rechnet der Befehl „gewerbesteuer“ die Werte.`);
     if (f.jahr !== jahr) fehler.push(`Die Einkommensteuerdatei ist für ${jahr}, die Feststellungsdatei für „${f.name}“ für ${f.jahr}.`);
     if (grundlage) return [berechneFeststellung(f, grundlage)];
     fehler.push(`Zur Feststellungsdatei „${f.name}“ fehlt die ${f.art === "vermietung" ? "Vermietungsdatei mit „miteigentum“: true" : "Buchungsdatei mit „rechtsform“: \"gbr\""}. Häng sie mit --anlage an, der Name muss genau gleich sein.`);
@@ -174,6 +186,43 @@ function pruefeZusammen({ person: p, betrieb, lohn, kapital, beteiligungen }: Pe
   if (lohn && b && (b.grad >= 70 || (b.grad >= 50 && b.merkzeichen !== "nein"))) fehler.push(`${p.name}: In der Einkommensteuerdatei steht ein Grad der Behinderung von ${b.grad}, in der Datei zur Anlage N ist „behinderung“ false. Für den Arbeitsweg sind dann die tatsächlichen Kosten möglich (§ 9 Abs. 2 Satz 3 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
 }
 
+/** Verbindet die Auslandsdatei mit Vermietung und Betrieb. Nichts darf fehlen oder übrig bleiben. */
+function ordneAuslandZu(personen: Personenanlagen[], dateien: readonly Auslandsangaben[], jahr: number, fehler: string[]): void {
+  if (dateien.length > 1) fehler.push("Es ist nur eine Auslandsdatei möglich. Sie gilt für alle Personen der Erklärung.");
+  const [datei] = dateien;
+  if (datei && datei.jahr !== jahr) fehler.push(`Die Einkommensteuerdatei ist für ${jahr}, die Auslandsdatei für ${datei.jahr}.`);
+  const offen = [...(datei?.einkuenfte ?? [])];
+  for (const p of personen) {
+    const { name } = p.person;
+    for (const m of p.vermietung) {
+      const stelle = offen.findIndex((e) => e.person === name && e.art === "vermietung" && e.text === m.objekt);
+      const e = stelle < 0 ? undefined : offen.splice(stelle, 1)[0];
+      if (e === undefined) {
+        if (m.staat !== null) fehler.push(`„${m.objekt}“ liegt in „${m.staat}“. Dafür fehlt bei „${name}“ ein Eintrag in der Auslandsdatei. Häng sie mit --anlage an.`);
+      } else if (e.staat !== m.staat) fehler.push(`„${m.objekt}“: In der Auslandsdatei steht „${e.staat}“, in der Vermietungsdatei ${m.staat === null ? "kein „staat“" : `„${m.staat}“`}.`);
+      else if (datei?.jahr === jahr) p.ausland.push(posten(e, m.ueberschussCent, jahr));
+    }
+    for (const e of offen.filter((x) => x.person === name && x.art === "freiberuflich")) {
+      offen.splice(offen.indexOf(e), 1);
+      if (p.betrieb?.buchhaltung.firma.rechtsform !== "freiberufler") fehler.push(`„${e.text}“: Freiberufliche Einkünfte aus dem Ausland brauchen bei „${name}“ einen Betrieb mit der Rechtsform „freiberufler“. Bei einem Gewerbe gelten andere Regeln, das wird nicht unterstützt.`);
+      else if (datei?.jahr === jahr) p.ausland.push(posten(e, null, jahr));
+    }
+    const abgezogen = new Map(p.ausland.filter((a) => a.art === "vermietung").map((a) => [a.text, a]));
+    p.vermietung = p.vermietung.flatMap((m) => {
+      const a = abgezogen.get(m.objekt);
+      return a === undefined ? [m] : a.folge === "steuerpflichtig" ? [{ ...m, ueberschussCent: a.einkuenfteCent }] : [];
+    });
+    if (datei?.jahr === jahr) p.auslandsstaaten = jeStaat(name, p.ausland, jahr, fehler);
+  }
+  for (const e of offen) fehler.push(`Auslandsdatei: „${e.text}“ gehört zu keiner Person oder zu keinem Objekt in „anlagen“. Prüf die Namen „${e.person}“ und „${e.text}“.`);
+  const [a, b] = personen;
+  const wahl = (p: Personenanlagen | undefined, staat: string) => p?.ausland.find((x) => x.staat === staat)?.behandlung;
+  for (const staat of new Set(a?.ausland.map((x) => x.staat))) {
+    const [x, y] = [wahl(a, staat), wahl(b, staat)];
+    if (x && y && x !== y) fehler.push(`Auslandsdatei: Ihr habt für „${staat}“ verschieden gewählt, eine Person „anrechnung“, die andere „abzug“. Das ist erlaubt (R 34c Abs. 4 Satz 2 EStR), aber der Höchstbetrag ist dafür nicht amtlich erklärt. Das wird nicht unterstützt. Wählt beide dasselbe oder fragt eine Steuerberatung.`);
+  }
+}
+
 /** Liest und rechnet alle Anlagen und ordnet sie den Personen zu. Keine darf fehlen oder übrig bleiben. */
 export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string[], heute: Tag): Personenanlagen[] {
   const g = lies(texte, a.jahr, heute);
@@ -219,12 +268,14 @@ export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string
         if (!g.feststellung.some((f) => f.name === b)) fehler.push(`Es fehlt die Feststellungsdatei für „${b}“. Häng sie mit --anlage an, der Name muss genau gleich sein.`);
         return feststellung && anteil ? [{ feststellung, anteil }] : [];
       }),
+      ausland: [], auslandsstaaten: [],
     };
     if (n.betrieb === null || p.betrieb !== null) pruefeBetrieb(p, a.jahr, fehler);
     pruefeZusammen(p, fehler);
     if (gewst && p.betrieb && fehler.length === 0) p.gewerbesteuer = berechneGewerbesteuererklaerung(p.betrieb.buchhaltung, gewst);
     return p;
   });
+  ordneAuslandZu(ergebnis, g.ausland, a.jahr, fehler);
   const uebrig = [...g.betrieb.map((b) => b.buchhaltung.firma.name), ...g.gewerbesteuer.map((x) => `Gewerbesteuerdatei ${x.betrieb}`), ...g.lohn.map((x) => x.name), ...g.kapital.map((x) => x.ergebnis.name), ...g.krypto.map((x) => x.name), ...g.vermietung.map((x) => (x.person === null ? x.objekt : `${x.objekt}, Anteil von ${x.person}`))];
   if (uebrig.length > 0) fehler.push(`Diese Anlagen gehören zu keiner Person in der Einkommensteuerdatei: ${uebrig.map((u) => `„${u}“`).join(", ")}. Prüf die Namen und den Abschnitt „anlagen“.`);
   if (ergebnis.filter((p) => p.kapital !== null).length > 1) fehler.push("Bei einer gemeinsamen Erklärung ist nur eine Datei zur Anlage KAP möglich. Haben beide Kapitalerträge, wird das nicht unterstützt.");

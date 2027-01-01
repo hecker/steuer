@@ -24,7 +24,7 @@ import { adresse, autor, feste, website } from '../lib/seiten'
   />
 
   <div class="titel">
-    <h1>Warum steuern.dev</h1>
+    <h1>Warum {config.name}</h1>
     <p>
       Das Steuerrecht machen wir nicht einfacher. Aber Steuern zu erledigen soll sich so einfach anfühlen wie eine
       Rechnung auf dem Bierdeckel.
@@ -41,7 +41,7 @@ import { adresse, autor, feste, website } from '../lib/seiten'
       </p>
     </Karikatur>
     <p>
-      Uns gefällt das Bild: ein paar Zeilen, eine Summe, fertig. Eine Reform fordern wir nicht. steuern.dev gehört zu keiner
+      Uns gefällt das Bild: ein paar Zeilen, eine Summe, fertig. Eine Reform fordern wir nicht. {config.name} gehört zu keiner
       Partei, und kein Politiker ist beteiligt oder unterstützt es.
     </p>
   </Abschnitt>
@@ -54,7 +54,7 @@ import { adresse, autor, feste, website } from '../lib/seiten'
 
   <Abschnitt titel="Wer das macht" id="autor">
     <p>
-      {config.kontakt.name} entwickelt steuern.dev und schreibt die <a href="/ratgeber">Ratgeber</a>. Er ist kein
+      {config.kontakt.name} entwickelt {config.name} und schreibt die <a href="/ratgeber">Ratgeber</a>. Er ist kein
       Steuerberater.
     </p>
   </Abschnitt>

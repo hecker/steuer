@@ -49,3 +49,16 @@ test("Schenkung: GmbH-Anteil mit Steuerbefreiung und Fristen", () => {
   assert.match(stdout, /1 BvR 804\/22/);
   assert.doesNotMatch(cli("schenkung", beispiel).stdout, /Quellen:[^]*(§ 13b ErbStG|§ 20\d BewG):/);
 });
+
+test("schenkung mit Nachsteuer: Anteil zur Hälfte im zweiten Jahr verkauft", () => {
+  const { status, stdout, stderr } = cli("schenkung", join(wurzel, "beispiel/schenkung-nachsteuer-2025.json"));
+  assert.equal(status, 0, stderr);
+  // 1.200.000 €: 45.000 − 20.000 = 25.000 €, wie Klasse I mit 7 % = 1.750
+  assert.match(stdout, /Steuer vor dem Verstoß: 1\.750,00 €/);
+  // Verkauft 600.000 €: vom Abschlag 510.000 bleibt ein Fünftel. 498.000 − 20.000 = 478.000 €, 25 % = 119.500
+  assert.match(stdout, /Voraussichtliche Nachsteuer: 117\.750,00 €/);
+  assert.match(stdout, /bis 07\.01\.2027: Verkauf vom 07\.12\.2026/);
+  // Zwei Anzeigen: Die der Schenkung darf nicht wie die des Verkaufs klingen
+  assert.match(stdout, /^Anzeige der Schenkung beim Finanzamt: /m);
+  assert.doesNotMatch(stdout, /^Anzeige beim Finanzamt/m);
+});

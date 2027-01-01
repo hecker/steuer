@@ -5,6 +5,8 @@ import anlageKap2025 from "../../wissen/2025/anlage-kap.json" with { type: "json
 import anlageKap2026 from "../../wissen/2026/anlage-kap.json" with { type: "json" };
 import anlageN2025 from "../../wissen/2025/anlage-n.json" with { type: "json" };
 import anlageN2026 from "../../wissen/2026/anlage-n.json" with { type: "json" };
+import ausland2025 from "../../wissen/2025/ausland.json" with { type: "json" };
+import ausland2026 from "../../wissen/2026/ausland.json" with { type: "json" };
 import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
 import einkommensteuer2025 from "../../wissen/2025/einkommensteuer.json" with { type: "json" };
 import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
@@ -42,6 +44,7 @@ import buecher2027 from "../../wissen/2027/buecher.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import beteiligungswechsel2027 from "../../wissen/2027/beteiligungswechsel.json" with { type: "json" };
 import firmenverkauf2027 from "../../wissen/2027/firmenverkauf.json" with { type: "json" };
+import freibetragAnteile2027 from "../../wissen/2027/freibetrag-anteile.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
 import gewerbesteuer2027 from "../../wissen/2027/gewerbesteuer.json" with { type: "json" };
 import gruendung2027 from "../../wissen/2027/gruendung.json" with { type: "json" };
@@ -64,6 +67,7 @@ import vervielfaeltiger2026 from "../../wissen/2026/vervielfaeltiger.json" with 
 import vervielfaeltiger2027 from "../../wissen/2027/vervielfaeltiger.json" with { type: "json" };
 import erbfall2027 from "../../wissen/2027/erbfall.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
+import steuertarif2027 from "../../wissen/2027/steuertarif.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import vorauszahlungen2026 from "../../wissen/2026/vorauszahlungen.json" with { type: "json" };
 import vorauszahlungen2027 from "../../wissen/2027/vorauszahlungen.json" with { type: "json" };
@@ -128,6 +132,22 @@ export interface EBilanzwissen {
   pflicht: Record<"bilanz" | "guv" | "betriebsvermoegen" | "ergebnisverwendung" | "anlagen", readonly string[]>;
 }
 
+/** Wie Deutschland Einkünfte aus diesem Staat behandelt. Steht er nicht im Wissen, bricht die Rechnung ab. */
+export interface Staatenregel {
+  /** false: Drittstaat im Sinne der §§ 2a und 32b EStG. Staaten des EWR außerhalb der EU sind nicht erfasst. */
+  eu: boolean;
+  /** "anrechnung" oder "freistellung" nach dem Abkommen, "ohneAbkommen" */
+  methode: string;
+  /** Einkünfte, für die die Regel gelesen ist */
+  arten: readonly string[];
+  /** Steuern, die der deutschen Einkommensteuer entsprechen. Leer bei Freistellung */
+  steuern: readonly string[];
+  quelle: string;
+  stelle: string;
+  geprueft: string;
+  status: string;
+}
+
 /** Eine Wissensdatei: ein Thema in einem Steuerjahr. Neue Themen sind neue Dateien. */
 export interface Wissensdatei {
   jahr: number;
@@ -142,6 +162,8 @@ export interface Wissensdatei {
   vervielfaeltiger?: Record<"mann" | "frau", readonly number[]>;
   /** Jahresdurchschnitt der Verbraucherpreise in Zehnteln, 2020 = 1000, für den Zugewinn (H E 5.1 Abs. 2) */
   verbraucherpreisindex?: Readonly<Record<string, number>>;
+  /** Nur im Thema „ausland“ */
+  staaten?: Record<string, Staatenregel>;
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
@@ -166,6 +188,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   krypto2025, krypto2026,
   aktienvergleich2027, altersvorsorgedepot2027,
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
+  ausland2025, ausland2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
   // Seit dem 29.12.2020 unverändert (§ 10 Abs. 6a ErbStG). Die Vervielfältiger ändern sich jedes Jahr.
@@ -196,6 +219,10 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...gruendung2027, jahr: 2025 }, { ...gruendung2027, jahr: 2026 }, gruendung2027,
   // Gleiches Recht für alle drei Jahre. Was erst ab 2027 gilt (bedingter Kaufpreis), bricht ab.
   { ...firmenverkauf2027, jahr: 2025 }, { ...firmenverkauf2027, jahr: 2026 }, firmenverkauf2027,
+  // § 17 Abs. 3 EStG ist für alle drei Jahre gleich.
+  { ...freibetragAnteile2027, jahr: 2025 }, { ...freibetragAnteile2027, jahr: 2026 }, freibetragAnteile2027,
+  // Nur für Jahre ohne eigenes Wissen zur Einkommensteuer.
+  steuertarif2027,
   { ...beteiligungswechsel2027, jahr: 2025 }, { ...beteiligungswechsel2027, jahr: 2026 }, beteiligungswechsel2027,
   // Fristen und Grenzen gelten für 2025 bis 2027 gleich.
   { ...erbfall2027, jahr: 2025 }, { ...erbfall2027, jahr: 2026 }, erbfall2027,
@@ -252,12 +279,14 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   liquidation: "Liquidation",
   vorauszahlungen: "Vorauszahlungen",
   firmenverkauf: "Firmenverkauf", beteiligungswechsel: "Beteiligungswechsel",
+  "freibetrag-anteile": "Freibetrag für Anteile", steuertarif: "Steuertarif",
   lohn: "Lohn vorbereiten", lohnsteuer: "Lohnsteuer-Anmeldung",
   vorjahr: "Vorjahr übernehmen",
   uebersicht: "Übersicht aller Fristen",
   anmeldung: "Anmeldung beim Finanzamt",
   buecher: "Journal und Konten",
   vermietung: "Anlage V",
+  ausland: "Einkünfte aus dem Ausland",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",

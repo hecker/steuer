@@ -160,8 +160,8 @@ export function holdingText(a: Holdingabschluss): string {
     ...rechnung("Kapital und Schulden", posten(b.passiva), [["Summe", b.summeCent]]),
     ...liste("Davon:", [
       ...(b.davonVortragCent === null ? [] : [`Im Bilanzgewinn enthaltener Vortrag: ${alsText(b.davonVortragCent)}`]),
-      ...(b.davonForderungenGegenGesellschafterCent === 0 ? [] : [`Forderungen gegen den Gesellschafter: ${alsText(b.davonForderungenGegenGesellschafterCent)}`]),
-      ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent === 0 ? [] : [`Verbindlichkeiten gegenüber dem Gesellschafter: ${alsText(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}`]),
+      ...(b.davonForderungenGegenGesellschafterCent === 0 ? [] : [`Forderungen gegen Gesellschafter: ${alsText(b.davonForderungenGegenGesellschafterCent)}`]),
+      ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent === 0 ? [] : [`Verbindlichkeiten gegenüber Gesellschaftern: ${alsText(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}`]),
       ...a.ausstehendeEinlagen.map((e) => `Offene Einlage bei ${e.beteiligung}: ${alsText(e.offenCent)}, davon eingefordert und als Schuld gebucht ${alsText(e.eingefordertCent)}, nicht in der Bilanz ${alsText(e.nichtEingefordertCent)}`),
     ]),
     ...rechnung(`Gewinn- und Verlustrechnung ${zeitraum(a)}`, posten(a.guv), [

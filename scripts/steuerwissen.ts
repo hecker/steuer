@@ -10,6 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NIE_ENTHALTEN, alsText, tagAlsText, umfang } from "@steuern/rechenkern";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../packages/rechenkern/src/gemeinsam/wissen.ts";
+import { ADRESSE, NAME } from "../web/src/adresse.ts";
 import { agenten } from "../web/src/lib/agenten.ts";
 import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteuer/zeitraum.ts";
 
@@ -158,7 +159,7 @@ function auftrag(wurzel: string): string {
   const text = readFileSync(join(wurzel, "web/src/lib/auftrag.txt"), "utf8").replaceAll("\r\n", "\n").trim();
   const links = agenten.flatMap((a) => a.web ? [`[${a.name}](${a.web(text)})`] : []).join(" oder ");
   const uebrige = agenten.filter((a) => !a.web).map((a) => a.name).join(", ");
-  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [steuern.dev](https://steuern.dev/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
+  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [${NAME}](${ADRESSE}/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
 }
 
 function readme(wurzel: string): string {
@@ -205,7 +206,7 @@ Stimmt etwas nicht mehr? Bitte [melden oder selbst verbessern](../../CONTRIBUTIN
 
 > ${KURZ}
 
-Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: https://steuern.dev
+Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: ${ADRESSE}
 
 ## Mit einem KI-Agenten einrichten
 
@@ -232,7 +233,7 @@ ${auftrag(wurzel)}
 - [Datei für das Altersvorsorgedepot](${REPO}/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
 - [Bescheiddatei](${REPO}/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
 - [Feststellungsdatei](${REPO}/docs/feststellungsdatei.md): Format der Eingabedatei für GbR und gemeinsame Vermietung
-- [Gewerbesteuerdatei](${REPO}/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens
+- [Gewerbesteuerdatei](${REPO}/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens oder einer GbR
 - [Vorauszahlungsdatei](${REPO}/docs/vorauszahlungsdatei.md): Format der Eingabedatei für die Schätzung der Jahressteuer, den Antrag auf niedrigere Vorauszahlungen und den Betrag zum Zurücklegen
 - [Schenkungsdatei](${REPO}/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
 - [Darlehensdatei](${REPO}/docs/darlehensdatei.md): Format der Eingabedatei für Darlehen in der Familie und mit der eigenen GmbH

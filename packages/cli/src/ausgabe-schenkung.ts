@@ -1,4 +1,4 @@
-import { type Firmenanteilergebnis, type Schenkungsergebnis, type Ueberwachung, SteuernFehler, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Firmenanteilergebnis, type Nachsteuer, type Schenkungsergebnis, type Ueberwachung, SteuernFehler, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const zahl = (n: number): string => String(n).replace(".", ",");
@@ -14,7 +14,7 @@ function fristenText(u: Ueberwachung): string[] {
       ? `- Löhne: zusammen mindestens ${alsText(lohnsumme.mindestensCent)} (${lohnsumme.prozent} % der Ausgangslohnsumme)${lohnsumme.bisherCent === null || lohnsumme.fehltCent === null ? "" : `. Bisher ${alsText(lohnsumme.bisherCent)}, es fehlen ${alsText(lohnsumme.fehltCent)}`}. Wird das verfehlt: Anzeige bis ${tagAlsText(lohnsumme.anzeigeBis)}`
       : "- Löhne: keine Mindestsumme nach deinen Angaben",
     "", ...tabelle(["Verkauf des ganzen Anteils", "Vom Abschlag bleiben"], u.zeitraeume.map((z) => [`${tagAlsText(z.von)} bis ${tagAlsText(z.bis)}`, `${z.bleibt} von ${u.jahre} Teilen`]), [1]),
-    "Der Abzugsbetrag fällt bei einem Verkauf des ganzen Anteils immer weg. Die Nachsteuer rechnet das Programm nicht.",
+    "Der Abzugsbetrag fällt bei einem Verkauf des ganzen Anteils immer weg. Trag einen Verkauf oder eine Auflösung unter „verstoss“ ein, dann rechnet das Programm die Nachsteuer.",
   ];
 }
 
@@ -26,20 +26,35 @@ function firmenanteilText(f: Firmenanteilergebnis): string[] {
   ];
 }
 
+function nachsteuerText(n: Nachsteuer): string[] {
+  const betrag = n.mindestensCent === null ? alsText(n.nachsteuerCent) : `zwischen ${alsText(n.mindestensCent)} und ${alsText(n.nachsteuerCent)}. Das Finanzamt könnte so oder so rechnen`;
+  return [
+    "", `Voraussichtliche Nachsteuer: ${betrag}`,
+    ...n.gruende.map((g) => `- ${g}`),
+    ...liste("Schriftlich beim Finanzamt anzeigen:", n.anzeigen.map((a) => `bis ${tagAlsText(a.bis)}: ${a.was}`)),
+    ...liste("Warum zwei Beträge? Das ist rechtlich offen. Unten steht die höhere Nachsteuer:", n.offen),
+    ...n.rechnung.flatMap((r) => ["", ...tabelle([r.titel, ""], r.schritte.map((z) => [z.text, alsText(z.betragCent)]), [1])]),
+    ...liste("Zur Nachsteuer:", n.hinweise),
+  ];
+}
+
 export function schenkungText(s: Schenkungsergebnis): string {
   const schenkung = s.art === "schenkung";
+  // Nach einem Verstoß gibt es eine zweite Anzeige, darum steht hier, welche gemeint ist
+  const anzeige = `Anzeige der ${schenkung ? "Schenkung" : "Erbschaft"} beim Finanzamt`;
   return [
     `${schenkung ? "Schenkung" : "Erbschaft"} von ${s.von} an ${s.an}, ${tagAlsText(s.am)}`,
     "",
-    `Voraussichtliche Steuer: ${alsText(s.steuerCent)}`,
+    `Voraussichtliche Steuer${s.nachsteuer ? " vor dem Verstoß" : ""}: ${alsText(s.steuerCent)}`,
     `Steuerklasse ${"I".repeat(s.steuerklasse)}, persönlicher Freibetrag ${alsText(s.freibetragCent)} (${s.verhaeltnis})`,
     ...(s.firmenanteil ? firmenanteilText(s.firmenanteil) : []),
-    "", s.anzeige.noetig && s.anzeige.frist ? `Anzeige beim Finanzamt${s.anzeige.beschenkter ? " durch den Schenker" : ""}: bis ${tagAlsText(s.anzeige.frist)} (${s.anzeige.fristText})` : "Anzeige beim Finanzamt: nach deinen Angaben nicht nötig",
+    ...(s.nachsteuer ? nachsteuerText(s.nachsteuer) : []),
+    "", s.anzeige.noetig && s.anzeige.frist ? `${anzeige}${s.anzeige.beschenkter ? " durch den Schenker" : ""}: bis ${tagAlsText(s.anzeige.frist)} (${s.anzeige.fristText})` : `${anzeige}: nach deinen Angaben nicht nötig`,
     ...(s.anzeige.beschenkter ? [`Anzeige durch den Beschenkten: bis ${tagAlsText(s.anzeige.beschenkter.frist)} (${s.anzeige.beschenkter.fristText})`] : []),
     s.anzeige.grund,
     ...(s.brief ? ["Vorlage für den Brief: derselbe Befehl mit --schreiben"] : []),
     ...s.rechnung.flatMap((r) => ["", ...tabelle([r.titel, ""], r.schritte.map((z) => [z.text, alsText(z.betragCent)]), [1])]),
-    ...(s.firmenanteil?.ueberwachung ? fristenText(s.firmenanteil.ueberwachung) : []),
+    ...(s.firmenanteil?.ueberwachung && !s.nachsteuer?.ganzWeg ? fristenText(s.firmenanteil.ueberwachung) : []),
     ...liste("Diese Tage merken:", s.termine.map((t) => `${tagAlsText(t.am)}: ${t.was}`)),
     ...(schenkung ? [
       "", `Freibetrag für weitere Schenkungen von ${s.von}: noch ${alsText(s.freibetragRestCent)}`,

@@ -4,7 +4,7 @@ import { type Tag, jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { verteilbar, verteilbarText } from "../gemeinsam/ausschuettbar.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { alsText, summe } from "../gemeinsam/geld.ts";
-import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import { ugRegelnGelten, ugRuecklage } from "../holding/steuern.ts";
 import {
@@ -14,7 +14,6 @@ import {
 const REGISTERNUMMER = /^HRB \d{1,7}( [A-Z]{1,3})?$/;
 
 function lesePrivat(l: HoldingLeser, jahr: number): Privatangaben {
-  if (!unterstuetzteJahre("einkommensteuer").includes(jahr)) l.melde(`Den Vergleich der privaten Steuer gibt es für ${jahr} noch nicht. Lass „privat“ weg, der Rest wird gerechnet.`);
   l.nur("andereKapitalertraege", false, "Mit anderen Kapitalerträgen geht der Vergleich nicht, denn die Günstigerprüfung gilt für alle zusammen. Lass „privat“ weg.");
   l.nur("besonderheiten", false, "Mit Kindern, Lohnersatz wie Elterngeld, besonderen Steuersätzen oder Steuerermäßigungen geht der Vergleich nicht. Lass „privat“ weg.");
   const p: Privatangaben = {

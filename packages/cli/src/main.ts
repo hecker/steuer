@@ -75,7 +75,7 @@ const HILFE = `Aufruf:
   pnpm steuern ust-jahr <datei> [--json]
   pnpm steuern euer    <datei> [--json]
   pnpm steuern est     <datei> [--anlage <datei> ...] [--json]
-  pnpm steuern gewerbesteuer <datei> --angaben <gewerbesteuerdatei> [--json]
+  pnpm steuern gewerbesteuer <datei> --angaben <gewerbesteuerdatei> [--anlage <feststellungsdatei>] [--json]
   pnpm steuern vorauszahlungen <datei> [--anlage <buchungsdatei>] [--json | --schreiben]
   pnpm steuern feststellung <datei> --anlage <buchungsdatei oder vermietungsdatei> [--json]
   pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
@@ -127,8 +127,9 @@ zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Fri
 --csv: die Zeilen dieser Meldung für die Importfunktion in „Mein ELSTER“. Speichern mit > zm.csv. Es wird nichts versendet.
 ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
 est: Einkommensteuer und Soli für Alleinstehende, Paare und Familien, aus der Einkommensteuerdatei.
---anlage: Datei mit Einkünften dazu: Buchungsdatei, Gewerbesteuerdatei, Feststellungsdatei, Lohn, Vermietung, Kapitalerträge oder Krypto. Mehrmals möglich.
-gewerbesteuer: Gewerbesteuererklärung für ein Einzelunternehmen, aus Buchungsdatei und Gewerbesteuerdatei.
+--anlage: Datei mit Einkünften dazu: Buchungsdatei, Gewerbesteuerdatei, Feststellungsdatei, Lohn, Vermietung, Einkünfte aus dem Ausland, Kapitalerträge oder Krypto. Mehrmals möglich.
+gewerbesteuer: Gewerbesteuererklärung für ein Einzelunternehmen oder eine GbR, aus Buchungsdatei und Gewerbesteuerdatei.
+  --anlage: nur bei einer GbR, ihre Feststellungsdatei.
 vorauszahlungen: Steuern des Jahres schätzen, mit festgesetzten Raten vergleichen, Betrag zum Zurücklegen je Monat.
   --anlage: Buchungsdatei für den bisherigen Gewinn und die Umsatzsteuer.
   --schreiben: Vorlage für den Antrag an Finanzamt und Gemeinde, zu hohe Vorauszahlungen zu senken.
@@ -195,7 +196,7 @@ rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und
   --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
 Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md,
 das der Schätzungen und offenen Punkte in docs/abgabe.md, das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md,
-das der Vermietungsdatei in docs/vermietungsdatei.md,
+das der Vermietungsdatei in docs/vermietungsdatei.md, das der Auslandsdatei in docs/auslandsdatei.md,
 das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
@@ -454,7 +455,8 @@ function starte(args: string[]): string {
   if (values.auszug && values["ohne-auszug"] !== undefined) throw new Aufruffehler("Bitte nur --auszug oder nur --ohne-auszug angeben.");
   if (values.kontoangaben !== undefined && !values.auszug) throw new Aufruffehler("--kontoangaben gibt es nur zusammen mit --auszug.");
   if (values["ohne-auszug"]?.trim() === "") throw new Aufruffehler("--ohne-auszug braucht einen Grund, z. B. --ohne-auszug \"Konto von Hand verglichen\".");
-  if (!["est", "feststellung", "offenlegung", "vorauszahlungen", "firmenverkauf", "vorjahr", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „feststellung“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „vorjahr“ und „abgabe“.");
+  if (!["est", "gewerbesteuer", "feststellung", "offenlegung", "vorauszahlungen", "firmenverkauf", "vorjahr", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „gewerbesteuer“, „feststellung“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „vorjahr“ und „abgabe“.");
+  if (befehl === "gewerbesteuer" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „gewerbesteuer“ geht nur eine Anlage: die Feststellungsdatei der GbR.");
   if (befehl === "vorauszahlungen" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „vorauszahlungen“ bitte nur eine Buchungsdatei mit --anlage angeben.");
   if (befehl === "firmenverkauf" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „firmenverkauf“ geht nur eine Anlage: die Anteilstauschdatei.");
   if (befehl === "vorjahr" && (values.anlage ?? []).length > 1) throw new Aufruffehler("Bei „vorjahr“ bitte nur eine Datei mit --anlage angeben.");
@@ -668,7 +670,8 @@ function starte(args: string[]): string {
   }
 
   if (befehl === "gewerbesteuer") {
-    const ergebnis = berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(lies(values.angaben ?? "")));
+    const [feststellung] = values.anlage ?? [];
+    const ergebnis = berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(lies(values.angaben ?? "")), feststellung === undefined ? null : leseFeststellung(lies(feststellung)));
     ergebnis.hinweise.unshift(...(heute() <= `${ergebnis.jahr}-12-31` ? [VORLAEUFIG_JAHR] : []), ...hinweise);
     return values.json ? alsJson(ergebnis) : gewerbesteuerText(ergebnis) + FUSS;
   }

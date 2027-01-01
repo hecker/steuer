@@ -87,7 +87,7 @@ Mit `offen` ist das Ergebnis vorläufig, und es gibt keine Steuerbescheinigung.
 
 ### `privat`
 
-Vergleicht drei Wege: fester Satz von 25 %, Günstigerprüfung und Teileinkünfteverfahren. Nur für 2025 und 2026 und ohne Kirchensteuer.
+Vergleicht drei Wege: fester Satz von 25 %, Günstigerprüfung und Teileinkünfteverfahren. Nur ohne Kirchensteuer. Für 2027 gilt nach heutigem Gesetz der Tarif von 2026. Ein Entwurf im Bundestag kann das noch ändern, das Programm weist darauf hin.
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -100,7 +100,7 @@ Vergleicht drei Wege: fester Satz von 25 %, Günstigerprüfung und Teileinkünft
 
 ## Danach: Jahresabschluss
 
-Bei einer GmbH oder UG mit laufendem Geschäft kommt `fuerAbschluss` aus `--json` in die [Abschlussdatei](abschlussdatei.md#ausschuettungen) für das Jahr der Auszahlung. Prüf vorher, ob die Steuer wirklich an diesem Tag und in dieser Höhe gezahlt wurde. Eine Holding trägt die Ausschüttung als Vorgang in die [Holdingdatei](holdingdatei.md) ein. Mehrere Gesellschafter und Kirchensteuer rechnet „holding“ dort nicht.
+Bei einer GmbH oder UG mit laufendem Geschäft kommt `fuerAbschluss` aus `--json` in die [Abschlussdatei](abschlussdatei.md#ausschuettungen) für das Jahr der Auszahlung. Prüf vorher, ob die Steuer wirklich an diesem Tag und in dieser Höhe gezahlt wurde. Eine Holding trägt die Ausschüttung als Vorgang in die [Holdingdatei](holdingdatei.md) ein. Dort stehen auch die Felder für mehrere Gesellschafter und Kirchensteuer.
 
 ## Was nicht belegt ist
 

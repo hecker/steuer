@@ -6,7 +6,7 @@ import { EINLAGENFORDERUNG, gewerbesteuerBeginn, vorGewerbesteuer } from "./grue
 import { Journal, PROGRAMM, einlagenkonto, falscheSeite, kontenplan } from "./konten.ts";
 import { frageNachNebenleistung, nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import { type Zugang, ausschuettung, dividendeSteuerfrei } from "./steuern.ts";
+import { type Zugang, ausschuettung, dividendeSteuerfrei, kapitalertragsteuerPasst } from "./steuern.ts";
 import { type Umsatzsteuerfall, umsatzsteuerfall } from "./umsatzsteuer.ts";
 import { type Kapitalaenderung, tageszahl, vortag, zinsen } from "./zinsen.ts";
 
@@ -87,9 +87,12 @@ interface Darlehenslauf {
   gewandelt: boolean;
 }
 
+/** Das Formular kann den Soli anders runden, deshalb sind je Ausschüttung wenige Cent Unterschied erlaubt. */
+const RUNDUNG_FORMULAR = 20;
+
 /** Zinsforderung oder Zinsschuld und Ertrags- oder Aufwandskonto je Darlehensart */
 function zinskonten(d: Darlehen): { offen: string; erfolg: string; vomGesellschafter: boolean } {
-  if (d.art === "vom-gesellschafter") return { offen: "2310", erfolg: "4300", vomGesellschafter: true };
+  if (d.art === "vom-gesellschafter") return { offen: "2310", erfolg: d.ueber25Prozent ? "4300" : "4305", vomGesellschafter: true };
   if (d.art === "an-gesellschafter") return { offen: "1310", erfolg: "3300", vomGesellschafter: false };
   return { offen: "1200", erfolg: "3200", vomGesellschafter: false };
 }
@@ -105,6 +108,10 @@ export class Buchhalter {
   /** Steuern aus Vorjahren: positiv ist eine Forderung, negativ eine Rückstellung */
   private readonly vorjahressteuern: Record<keyof typeof VORJAHRESKONTEN, Cent>;
   private ausschuettbar: Cent;
+  /** Spielraum für die Anmeldung, nur bei Ausschüttungen mit angegebener Steuer */
+  private rundungFormular = 0;
+  private abgerundet = 0;
+  private mitKirchensteuer = false;
   private vortragVerfuegbar = false;
 
   /** Mit `bis` entsteht ein Zwischenstand ohne Abschlussbuchungen, sonst das ganze Jahr. */
@@ -431,17 +438,28 @@ export class Buchhalter {
     if (v.betrag > j.saldo("2020")) this.brich(v, `Verfügbar sind nur ${alsText(Math.max(j.saldo("2020"), 0))} Gewinnvortrag. Ausschüttungen aus Rücklagen oder dem laufenden Gewinn werden nicht unterstützt.`);
     const a = ausschuettung(v.betrag, this.ausschuettbar, this.h.jahr);
     if (a.ausEinlagekonto > this.merk.einlagekonto) this.brich(v, "Das steuerliche Einlagekonto reicht nicht aus. Bitte die Vorjahreswerte prüfen.");
-    this.ausschuettbar -= v.betrag - a.ausEinlagekonto;
+    const ausGewinn = v.betrag - a.ausEinlagekonto;
+    if (v.steuer && !kapitalertragsteuerPasst(ausGewinn, v.steuer, this.h.jahr)) {
+      this.brich(v, `Die Steuer passt nicht zu ${alsText(ausGewinn)} aus dem Gewinn. Rechne die Ausschüttung mit „pnpm steuern ausschuettung“ und übernimm die Beträge aus „fuerAbschluss“. Freistellungen und übernommene Steuer werden nicht unterstützt.`);
+    }
+    const steuer = v.steuer ?? { kapitalertragsteuer: a.kapitalertragsteuer, solidaritaetszuschlag: a.solidaritaetszuschlag, kirchensteuer: 0 };
+    const einbehalten = steuer.kapitalertragsteuer + steuer.solidaritaetszuschlag + steuer.kirchensteuer;
+    if (v.steuer) {
+      this.rundungFormular += RUNDUNG_FORMULAR;
+      this.abgerundet += steuer.kapitalertragsteuer % 100;
+      if (steuer.kirchensteuer > 0) this.mitKirchensteuer = true;
+    }
+    this.ausschuettbar -= ausGewinn;
     this.merk.einlagekonto -= a.ausEinlagekonto;
     this.merk.ausEinlagekonto += a.ausEinlagekonto;
-    j.buche(v.datum, "2020", "1500", a.auszahlung, `${v.text}, Auszahlung`);
-    j.buche(v.datum, "2020", "2400", a.kapitalertragsteuer + a.solidaritaetszuschlag, `${v.text}, einbehaltene Steuer`);
+    j.buche(v.datum, "2020", "1500", v.betrag - einbehalten, `${v.text}, Auszahlung`);
+    j.buche(v.datum, "2020", "2400", einbehalten, `${v.text}, einbehaltene Steuer`);
   }
 
   private steuerzahlung(v: Vorgang<"steuerzahlung">): void {
     const j = this.journal;
     if (v.steuer === "kapitalertragsteuer") {
-      if (v.betrag > j.saldo("2400")) this.brich(v, `Einbehalten sind nur ${alsText(j.saldo("2400"))}.`);
+      if (v.betrag > j.saldo("2400") + this.rundungFormular) this.brich(v, `Einbehalten sind nur ${alsText(j.saldo("2400"))}.`);
       return j.buche(v.datum, "2400", "1500", v.betrag, v.text);
     }
     const { forderung, rueckstellung, unterschied } = VORJAHRESKONTEN[v.steuer];
@@ -521,8 +539,8 @@ export class Buchhalter {
   private pruefeKapitalertragsteuer(): void {
     const rest = this.journal.saldo("2400");
     // Abgeführt wird die Kapitalertragsteuer in vollen Euro (§ 44 Abs. 1 EStG).
-    if (rest < 100) this.journal.schliesse(this.ende, "2400", "3120", rest, "Abrundung der Kapitalertragsteuer");
-    else this.merk.hinweise.push(`${alsText(rest)} einbehaltene Kapitalertragsteuer mit Soli sind noch nicht abgeführt. Sie waren am Tag der Auszahlung fällig.`);
+    if (rest < Math.max(100, this.abgerundet + this.rundungFormular + 1)) this.journal.schliesse(this.ende, "2400", "3120", rest, "Abrundung der Kapitalertragsteuer");
+    else this.merk.hinweise.push(`${alsText(rest)} einbehaltene Kapitalertragsteuer mit Soli${this.mitKirchensteuer ? " und Kirchensteuer" : ""} sind noch nicht abgeführt. Sie waren am Tag der Auszahlung fällig.`);
   }
 
   private pruefeBank(): void {

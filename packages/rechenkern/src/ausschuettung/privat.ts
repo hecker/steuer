@@ -2,7 +2,7 @@
 import { type Cent, anteil } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, vomHundert } from "../holding/steuern.ts";
-import { solidaritaetszuschlag, tariflicheEinkommensteuer } from "../einkommensteuer/tarif.ts";
+import { solidaritaetszuschlag, tarifjahr, tariflicheEinkommensteuer } from "../einkommensteuer/tarif.ts";
 import type { Privatangaben } from "./format.ts";
 
 export interface Privatweg {
@@ -25,9 +25,10 @@ export function teileinkuenfteMoeglich(anteilCent: Cent, stammkapital: Cent, tae
 
 export function vergleichePrivat(p: Privatangaben, kapitalertrag: Cent, einbehalten: Cent, teileinkuenfte: boolean, jahr: number): Privatweg[] {
   const w = ladeWissen("ausschuettung", jahr);
+  const ab = tarifjahr(jahr);
   const tarif = (einkommen: Cent): Cent => {
-    const est = tariflicheEinkommensteuer(Math.max(einkommen, 0), jahr, p.zusammenveranlagung);
-    return est + solidaritaetszuschlag(est, jahr, p.zusammenveranlagung);
+    const est = tariflicheEinkommensteuer(Math.max(einkommen, 0), ab, p.zusammenveranlagung);
+    return est + solidaritaetszuschlag(est, ab, p.zusammenveranlagung);
   };
   const ohne = tarif(p.zuVersteuerndesEinkommen);
   const weg = (name: Privatweg["weg"], zaehltCent: Cent, steuerCent: Cent, gehtNicht: string | null = null): Privatweg => ({ weg: name, zaehltCent, steuerCent, erstattungCent: einbehalten - steuerCent, gehtNicht });

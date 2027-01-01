@@ -41,8 +41,9 @@ Gehört dir eine Holding, zählt dein Anteil an der Holding, nicht die Firmen da
 | `gesellschaft` | Name der Firma |
 | `sitz` | `"inland"` oder `"ausland"`, laut Gesellschaftsvertrag |
 | `leitung` | Führst du das Tagesgeschäft? `"allein"`, `"mit-anderen"` oder `"nicht"` |
-| `anteil` | dein Anteil am Tag des Umzugs |
-| `hoechsterAnteil` | dein höchster Anteil in den letzten fünf Jahren, direkt und über andere Firmen zusammen. In den letzten fünf Jahren geschenkt oder geerbt: auch der höchste Anteil der Vorbesitzer |
+| `nennbetrag` und `stammkapital` | dein Anteil am Tag des Umzugs in Euro und das ganze Stammkapital, beides aus der Gesellschafterliste. So wird der Freibetrag auf den Cent genau |
+| `anteil` | stattdessen geht auch der Anteil in Prozent, z. B. `"6,25"`. Nimm das nur, wenn die Zahl nicht gerundet ist: „33“ ist weniger als ein Drittel |
+| `hoechsterAnteil` | dein höchster Anteil in Prozent in den letzten fünf Jahren, direkt und über andere Firmen zusammen. In den letzten fünf Jahren geschenkt oder geerbt: auch der höchste Anteil der Vorbesitzer |
 | `ausEinbringung` | `true`, wenn du die Anteile für eingebrachte Anteile oder einen Betrieb bekommen hast, ohne damals den vollen Wert zu versteuern |
 | `anschaffungskosten` | was du für die Anteile gezahlt hast, mit Notar und späteren Einlagen. Geschenkt oder geerbt: was der letzte Käufer vor dir gezahlt hat. Nach einem Anteilstausch zum Buchwert: die alten Anschaffungskosten |
 | `wert` | Wert deiner Anteile am Tag des Umzugs, oder `null` |
@@ -65,7 +66,7 @@ Für das Jahr des Umzugs. Bei Zusammenveranlagung für beide zusammen.
 1. **Trifft es dich?** Mindestens 1 % an einer Firma in den letzten fünf Jahren, und mindestens sieben der letzten zwölf Jahre in Deutschland gewohnt.
 2. **Gewinn je Firma:** Wert minus Anschaffungskosten. Ein Verlust zählt nicht.
 3. **60 %** davon sind steuerpflichtig, minus Freibetrag von höchstens 9.060 € für 100 % der Firma. Über 36.100 € sinkt er ([§ 17 Abs. 3 EStG](https://www.gesetze-im-internet.de/estg/__17.html), R 17 Abs. 9 EStR).
-4. **Steuer:** Einkommensteuer und Soli mit dem Gewinn minus dieselbe Steuer ohne ihn. Für 2027 fehlt noch der Steuertarif, dann zeigt das Programm nur den Gewinn.
+4. **Steuer:** Einkommensteuer und Soli mit dem Gewinn minus dieselbe Steuer ohne ihn. Für 2027 gilt nach heutigem Gesetz der Tarif von 2026. Ein Entwurf im Bundestag kann das noch ändern, das Programm weist darauf hin.
 5. **Raten:** auf Antrag sieben gleiche, die erste einen Monat nach dem Bescheid, die anderen am 31. Juli der Folgejahre. Die erste Rate muss pünktlich gezahlt sein, auch wenn über den Antrag noch nicht entschieden ist. Sonst gibt es keine Raten. Der Soli steckt nicht in den Raten.
 6. **Rückkehr:** innerhalb von sieben Jahren kann die Steuer wegfallen, auf Antrag nach höchstens zwölf. Das gilt nur, solange die Anteile bei dir bleiben und die Ausschüttungen zusammen höchstens 25 % des Werts betragen.
 

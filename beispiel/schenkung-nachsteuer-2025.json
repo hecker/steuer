@@ -1,0 +1,65 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "schenkung",
+  "von": "Onkel Ruben Dommel (erfunden)",
+  "an": "Smilla Dommel (erfunden)",
+  "am": "2025-03-03",
+  "verhaeltnis": "nichte-neffe",
+  "urkunde": "deutscher-notar",
+  "auslandsvermoegen": false,
+  "positionen": [],
+  "firmenanteil": {
+    "gesellschaft": "Dommel Werkzeugbau GmbH (erfunden)",
+    "stammkapital": "25000,00",
+    "beteiligungVorher": "25000,00",
+    "uebertragen": "10000,00",
+    "verschonung": "85",
+    "hauptzweckBetrieb": true,
+    "werteFuer": "gesellschaft",
+    "wert": "3000000,00",
+    "toechter": "keine",
+    "verwaltungsvermoegen": [],
+    "finanzmittel": "200000,00",
+    "jungeFinanzmittel": "0,00",
+    "schulden": "0,00",
+    "schuldenDurchschnittDreiJahre": "0,00",
+    "beschaeftigte": 5,
+    "wirtschaftsjahrEnde": "12-31",
+    "verstoss": {
+      "verkaeufe": [
+        {
+          "am": "2026-12-07",
+          "nennbetrag": "5000,00",
+          "erloesNeuAngelegt": false
+        }
+      ],
+      "vorherGehalten": "0,00",
+      "aufgeloestAm": null
+    },
+    "ausschluss": {
+      "ausland": false,
+      "nichtDirektGehalten": false,
+      "eigeneAnteile": false,
+      "andereVerteilung": false,
+      "gegenleistungOderSchulden": false,
+      "weitergabe": false,
+      "familienunternehmen": false,
+      "altersversorgung": false,
+      "investitionsplan": false,
+      "bankOderVersicherung": false,
+      "andererVerstoss": false
+    }
+  },
+  "abzuege": [],
+  "fruehere": [],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}

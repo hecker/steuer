@@ -2,10 +2,10 @@
 titel: Laptop und Handy privat und geschäftlich absetzen
 suchtitel: "Laptop und Handy absetzen: privat und geschäftlich"
 beschreibung: "Laptop, Handy und Handyvertrag als Selbstständiger auch privat nutzen: was du 2026 absetzen kannst, in welche Zeile der EÜR es gehört und wie viel Vorsteuer geht."
-kurz: "Du setzt den geschäftlichen Teil ab. Nutzt du ein Gerät zu mehr als der Hälfte für die Arbeit, trägst du in der EÜR die ganzen Kosten als Ausgabe ein und den privaten Teil als Einnahme. Vom Handyvertrag ziehst du nur den geschäftlichen Anteil ab. Den Prozentsatz musst du mit deiner eigenen Nutzung begründen können."
+kurz: "Nutzt du als Selbstständiger Laptop oder Handy auch privat, setzt du nur den geschäftlichen Teil ab. Ist das mehr als die Hälfte, trägst du in der Einnahmenüberschussrechnung (EÜR) die ganzen Kosten als Ausgabe ein und den privaten Teil als Einnahme. Vom Handyvertrag ziehst du nur den geschäftlichen Anteil ab. Den Prozentsatz musst du mit deiner eigenen Nutzung begründen können."
 reihe: 10
 veroeffentlicht: "2026-12-31"
-geaendert: "2026-12-31"
+geaendert: "2027-01-01"
 geprueft: "2026-12-31"
 lage: [selbststaendig]
 stichworte: [euer, anschaffung, belege]

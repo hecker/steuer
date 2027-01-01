@@ -3,7 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Posten } from "./abschluss.ts";
-import type { Vorjahr } from "./format.ts";
+import type { Holdinggesellschafter, Vorjahr } from "./format.ts";
 import type { HoldingLeser } from "./lesen.ts";
 
 /** Steht im Jahr der Gründung an der Stelle von „vorjahr“. */
@@ -19,7 +19,8 @@ export interface Gruendung {
   aufgeld: Cent;
   /** Teil von Stammkapital und Aufgeld, der laut Vertrag sofort zu zahlen ist */
   sofortFaellig: Cent;
-  einzahlungen: readonly { datum: Tag; betrag: Cent }[];
+  /** `gesellschafter`: nur bei einer Holding mit mehreren Gesellschaftern */
+  einzahlungen: readonly { datum: Tag; betrag: Cent; gesellschafter: string | null }[];
   /** Höchstbetrag laut Gesellschaftsvertrag, den die Gesellschaft an Gründungskosten trägt */
   kostenLautVertrag: Cent;
 }
@@ -45,7 +46,8 @@ export interface Gruendungsergebnis {
 /** Konto für Einlagen, die die Gesellschafter noch schulden. Am Jahresende muss es leer sein. */
 export const EINLAGENFORDERUNG = "1350";
 
-export function leseGruendung(l: HoldingLeser, jahr: number): Gruendung {
+/** `jePerson`: Jede Einzahlung nennt, wer sie geleistet hat. */
+export function leseGruendung(l: HoldingLeser, jahr: number, jePerson = false): Gruendung {
   ladeWissen("gruendung", jahr);
   const vertrag = l.tag("vertrag");
   const eintragung = l.tag("eintragung");
@@ -55,7 +57,7 @@ export function leseGruendung(l: HoldingLeser, jahr: number): Gruendung {
     stammkapital: l.groesserNull("stammkapital"),
     aufgeld: l.positiv("aufgeld"),
     sofortFaellig: l.groesserNull("sofortFaellig"),
-    einzahlungen: l.liste("einzahlungen", (z) => ({ datum: z.tag("datum"), betrag: z.groesserNull("betrag") })),
+    einzahlungen: l.liste("einzahlungen", (z) => ({ datum: z.tag("datum"), betrag: z.groesserNull("betrag"), gesellschafter: jePerson ? z.text("gesellschafter") : null })),
     kostenLautVertrag: l.positiv("kostenLautVertrag"),
   };
   if (!l.hat("geschaeftsbeginn")) l.melde("„geschaeftsbeginn“ fehlt: Tag der ersten Tätigkeit nach außen, z. B. erster Auftrag, Werbung, Eröffnung oder Kauf einer Beteiligung. null, wenn es noch keine gab.");
@@ -91,6 +93,31 @@ export function pruefeEinzahlung(g: Gruendung, rechtsform: string): string[] {
     ? "Bei einer UG muss das ganze Stammkapital vor der Anmeldung beim Handelsregister eingezahlt sein (§ 5a Abs. 2 GmbHG)"
     : `Bei einer GmbH müssen vor der Anmeldung beim Handelsregister mindestens ${alsText(noetig)} eingezahlt sein (§ 7 Abs. 2 GmbHG)`;
   return [`gruendung: ${regel}. Bis zur Eintragung am ${tagAlsText(g.eintragung)} sind es laut Datei nur ${alsText(vorher)}. Bitte die Tage prüfen.`];
+}
+
+/** Mehrere Gründer: Jeder zahlt genau seinen Teil, vor der Anmeldung bei der UG alles und bei der GmbH ein Viertel (§ 5a Abs. 2, § 7 Abs. 2, § 19 Abs. 1 GmbHG). */
+export function pruefeEinzahlungJePerson(g: Gruendung, rechtsform: string, gesellschafter: readonly Holdinggesellschafter[]): string[] {
+  if (gesellschafter.length < 2) return [];
+  const jahr = jahrVon(g.vertrag);
+  const ug = rechtsform === "ug" && g.stammkapital < ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");
+  const viertel = ladeWissen("gruendung", jahr).wert("gmbhMindesteinzahlungAnteil");
+  const unbekannt = g.einzahlungen.filter((z) => !gesellschafter.some((p) => p.name === z.gesellschafter));
+  return [
+    ...unbekannt.map((z) => `gruendung: Die Einzahlung vom ${tagAlsText(z.datum)} nennt „${z.gesellschafter}“. Dieser Name steht nicht bei den Gesellschaftern.`),
+    ...gesellschafter.flatMap(({ name, anteil: nennbetrag }) => {
+      if (nennbetrag === null) return [];
+      const eigene = g.einzahlungen.filter((z) => z.gesellschafter === name);
+      const gezahlt = summe(eigene.map((z) => z.betrag));
+      const soll = anteil(g.stammkapital + g.aufgeld, nennbetrag, g.stammkapital);
+      if (Math.abs(gezahlt - soll) > 1) {
+        return [`gruendung: ${name} hat ${alsText(gezahlt)} eingezahlt. Nach dem Anteil am Stammkapital wären es ${alsText(soll)}. Zahlt jemand mehr oder weniger als seinen Teil, kann das eine Schenkung an die anderen sein (§ 7 Abs. 8 ErbStG). Das wird nicht unterstützt.`];
+      }
+      const vorher = summe(eigene.filter((z) => z.datum <= g.eintragung).map((z) => z.betrag));
+      const noetig = ug ? nennbetrag : prozent(nennbetrag, viertel);
+      if (vorher >= noetig) return [];
+      return [`gruendung: Vor der Anmeldung beim Handelsregister muss ${name} mindestens ${alsText(noetig)} eingezahlt haben (${ug ? "§ 5a Abs. 2" : "§ 7 Abs. 2"} GmbHG). Bis zur Eintragung am ${tagAlsText(g.eintragung)} sind es laut Datei nur ${alsText(vorher)}. Bitte die Tage prüfen.`];
+    }),
+  ];
 }
 
 /** Anfangswerte der neuen Gesellschaft in der Form des Vorjahres */

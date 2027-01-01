@@ -31,6 +31,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorauszahlungen-atelier-2026.json` | Atelier, Schätzung mit Gewinn und Umsatzsteuer aus `atelier-2026.json` |
 | `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
 | `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
+| `darlehen-familie-2027.json` | Schwester leiht ihrem Bruder 60.000 € zu 3 %, zurückgezahlt nach zehn Jahren |
+| `darlehen-zinslos-2027.json` | dasselbe Darlehen ohne Zinsen |
+| `schenkung-zinsvorteil-2027.json` | der Zinsvorteil aus `darlehen-zinslos-2027.json` als Schenkung |
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
@@ -39,6 +42,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `fotostudio-2026.json`, `aufgabe-2026.json` | Fotostudio hört Ende Oktober auf: Kamera verkauft, Laptop behalten, eine Rechnung noch offen |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
 | `erbfall-2026.json` | Zwei Geschwister erben eine vermietete Wohnung, ein Depot und einen Blumenladen, und ein Konto fehlte in der Steuer |
+| `erbfall-einfach-2026.json` | Zwei Geschwister erben Konto und Depot, ohne Testament, Immobilie und Betrieb |
 | `lohn-minijob-2027.json` | Fahrradwerkstatt stellt zum ersten Mal jemanden an, Minijob mit 8 Stunden in der Woche |
 | `lohn-geschaeftsfuehrung-2027.json` | Lampenladen plant ein Gehalt für die Geschäftsführung mit 60 % der Anteile, der Vertrag fehlt noch |
 | `lohnsteuer-2027.json` | Lohnsteuer-Anmeldung der Fahrradwerkstatt, 1. Quartal 2027 |
@@ -48,13 +52,15 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `wegzug-2026.json` | Gründerin zieht mit ihrer Holding und 5 % an einer zweiten GmbH ins Ausland |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
-| `gbr-2025.json`, `gbr-feststellung-2025.json`, `gbr-einkommensteuer-2025.json` | GbR mit drei Beteiligten: EÜR, Aufteilung für die Feststellungserklärung, Einkommensteuer einer Beteiligten |
+| `gbr-2025.json`, `gbr-feststellung-2025.json`, `gbr-gewerbesteuer-2025.json`, `gbr-einkommensteuer-2025.json` | GbR mit drei Beteiligten: EÜR, Aufteilung für die Feststellungserklärung, Gewerbesteuererklärung, Einkommensteuer einer Beteiligten |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
+| `ausland-einkommensteuer-2025.json`, `ausland-vermietungen-2025.json`, `ausland-2025.json` | die Maklerin mit vermieteten Wohnungen in Spanien und Großbritannien, zusammen mit `maklerin-2025.json` |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 | `gmbh-gruendung-2026.json`, `gmbh-gruendung-abschluss-2026.json` | Teeschule als GmbH im Jahr der Gründung, mit Eröffnungsbilanz |
+| `holding-gesellschafter-2026.json` | Beteiligungs-GmbH mit drei Gesellschaftern: Dividende, Darlehen, Zuzahlung und Ausschüttung mit Kirchensteuer |
 | `holding-gruendung-2026.json` | Beteiligungs-UG im Jahr der Gründung, kauft ihre erste Beteiligung |
 | `vermietung-gemeinsam-2025.json`, `vermietung-feststellung-2025.json` | dieselbe Art Wohnung, gehört zwei Menschen zu 3/4 und 1/4 |
 | `gmbh-2025.json`, `gmbh-abschluss-2025.json` | Lampenladen ein Jahr früher, für den Vergleich mit dem Vorjahr |
@@ -138,6 +144,14 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
 - **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Maklerin mit zwei Wohnungen im Ausland 2025:** Betrieb und Abzüge wie oben, 60.868 € ohne die Wohnungen.
+
+- **Valencia:** Miete 12 × 800 = 9.600 €, minus 2 % von 120.000 = 2.400 € Abschreibung und 12 × 100 = 1.200 € Verwaltung: 6.000 €. In Deutschland steuerpflichtig. Zu versteuern: 66.868 €.
+- **Leeds:** 12 × 700 = 8.400 €, minus 2.200 und 1.200 €: 5.000 €. Steuerfrei, erhöht nur den Steuersatz.
+- **Steuersatz:** 66.868 + 5.000 = 71.868 €. Steuer 0,42 × 71.868 − 10.911,92 = 19.272 €, das sind 26,8158 %. Davon 66.868 € = 17.931 €.
+- **Anrechnung:** höchstens 17.931 × 6.000 / 66.868 = 1.608,9, also 1.609 €. Gezahlt sind in Spanien 1.140 €, alles zählt.
+- **Rest:** 17.931 − 1.140 − 7.168 € Gewerbesteuer = 9.623 €. Minus 6.000 € Vorauszahlungen: **3.623 €** Nachzahlung.
 
 **Zwei vermietete Wohnungen 2025:** Ein Darlehen über 200.000 € bezahlte 90.000 € für den Lindenweg, 60.000 € für die Hafenstraße und 50.000 € für Privates. Zinsen 12 × 500 = 6.000 €: 2.700 €, 1.800 € und 1.500 €, die nicht zählen.
 
@@ -479,6 +493,15 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Ben: 18.333,67 + 6.000 = **24.333,67 €**
 - Mia: 18.333,66 + 12.000 = **30.333,66 €**
 - Gewerbesteuer: 72.001 €, abgerundet 72.000 − 24.500 = 47.500 €, davon 3,5 % = 1.662,50 €, abgerundet 1.662 €, × 410 % = **6.814,20 €**. Auf jeden entfallen 33,33 %: Messbetrag 553,94 €, Gewerbesteuer 2.271,17 €
+
+**Holding mit drei Gesellschaftern 2026:** Ada hält 60 %, Ben und Cleo je 20 %.
+
+- Ausschüttung 12.500 €: Ada 7.500 € mit 9 % Kirchensteuer, Ben und Cleo je 2.500 €
+- Kapitalertragsteuer: 7.500 / 4,09 = 1.833,74 €, dazu 2 × 625 € = **3.083,74 €**. Soli 100,85 + 2 × 34,37 = **169,59 €**. Kirchensteuer **165,04 €**
+- An das Finanzamt: 3.083 + 169,59 + 165,04 = **3.417,63 €**. Die 0,74 € bleiben der Holding
+- Ergebnis: 20.000 (Dividende) − 500 − 120 − 1.500 − 1.000 (Zinsen an Ben) + 0,74 = **16.880,74 €**
+- Steuern: 16.880,74 − 20.000 + 1.000 (5 %) = −2.119,26 €, also keine. 5.275 € einbehaltene Steuer kommen zurück
+- Bank: 60.000 + 6.000 + 14.725 − 620 − 1.000 − 12.499,26 = **66.605,74 €**
 
 **Gemeinsame Wohnung 2025:** Überschuss 609,10 €, gerechnet wie bei `vermietung-2025.json`.
 

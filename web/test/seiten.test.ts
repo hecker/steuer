@@ -21,6 +21,7 @@ const messen = () => {
   return {
     ueberlauf: document.documentElement.scrollWidth - innerWidth,
     tabelleImRand: [...document.querySelectorAll('table')].some((t) => kasten(t).right > kasten(t.parentElement!).right + 1),
+    befehlImRand: [...document.querySelectorAll('.text code')].some((c) => kasten(c).right > kasten(c.closest('.text > *')!).right + 1),
     brotkrumenImTitel: h1 ? [...document.querySelectorAll('.brotkrumen li')].some((e) => kasten(e).bottom > kasten(h1).top + 4) : false,
     linkeKante: [...new Set([...links('.kopf > a, main section, main section h2, .text > h2, .liste h2, .fuss, .fuss p'), ...(h1 ? [eins(kasten(h1).left)] : [])])],
     zweiteSpalte: links('main section > .inhalt, .text > p, .liste p'),
@@ -44,10 +45,35 @@ for (const width of BREITEN)
     if (process.env.ZEIGEN) console.log(width, JSON.stringify(Object.fromEntries(Object.keys(werte['/']!).map((n) => [n, verschieden(n as any)]))))
     expect(verschieden('ueberlauf')).toEqual([0])
     expect(Object.keys(werte).filter((p) => werte[p]!.tabelleImRand)).toEqual([])
+    expect(Object.keys(werte).filter((p) => werte[p]!.befehlImRand)).toEqual([])
     expect(Object.keys(werte).filter((p) => werte[p]!.brotkrumenImTitel)).toEqual([])
     for (const name of ['linkeKante', 'zweiteSpalte', 'ueberschriftOben', 'h1', 'h2', 'oben', 'unten'] as const)
       expect(verschieden(name), `${name}: ${JSON.stringify(Object.entries(werte).map(([p, w]) => [p, w[name]]))}`).toHaveLength(1)
   })
+
+test('Ratgeber: Zahl und %, € oder Euro bleiben in einer Zeile', async ({ page }) => {
+  for (const pfad of (await alleSeiten(page)).filter((p) => p.startsWith('/ratgeber'))) {
+    await page.goto(pfad)
+    const text = await page.locator('main').evaluate((m) => {
+      m.querySelectorAll('code').forEach((c) => c.remove())
+      return m.textContent
+    })
+    expect(text, pfad).not.toMatch(/\d[ \n]+(%|€|Euro\b)/)
+  }
+})
+
+test('Fuß: alle Links und „Statistik“ einer Zeile auf einer Höhe', async ({ browser, baseURL }) => {
+  for (const hasTouch of [true, false]) {
+    const page = await browser.newPage({ baseURL, hasTouch, isMobile: hasTouch, viewport: { width: 390, height: 844 } })
+    await page.goto('/warum')
+    await page.locator('.statistik button[value=nein]').click()
+    await expect(page.locator('.statistik-schalter')).toBeVisible()
+    const mitten = await page.locator('.fuss > a, .fuss button').evaluateAll((e) => e.map((x) => { const k = x.getBoundingClientRect(); return k.top + k.height / 2 }))
+    const zeilen = mitten.filter((m, i) => !mitten.slice(0, i).some((n) => Math.abs(n - m) < 12))
+    for (const m of mitten) expect(zeilen.some((z) => Math.abs(z - m) < 0.6), `Touch ${hasTouch}: ${mitten}`).toBe(true)
+    await page.close()
+  }
+})
 
 /** Jede Seite lädt das kleine Skript der Frage zur Statistik. PostHog selbst darf hier nie auftauchen. */
 /** Grenzen in Kilobyte, unkomprimiert. Der Server liefert Text komprimiert, die Zahl hängt so nicht vom Server ab. */

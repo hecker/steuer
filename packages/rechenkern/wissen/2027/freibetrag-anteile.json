@@ -1,0 +1,13 @@
+{
+  "jahr": 2027,
+  "thema": "freibetrag-anteile",
+  "quellen": {
+    "estg17": {"titel": "§ 17 EStG", "url": "https://www.gesetze-im-internet.de/estg/__17.html", "geprueft": "2027-01-01", "hinweis": "Gilt für den Verkauf, die Rückzahlung des Kapitals bei einer Auflösung (Abs. 4) und den Umzug ins Ausland (§ 6 Abs. 1 AStG)."},
+    "esth17": {"titel": "EStH 2025, R 17 und H 17", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/b-Gewerbebetrieb-15-17/Paragraf-17/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Amtliches Einkommensteuer-Handbuch."}
+  },
+  "werte": {
+    "freibetrag": {"wert": 906000, "einheit": "Cent", "text": "Private Anteile ab 1 %: Freibetrag für 100 % der Firma, sonst der Teil für den eigenen oder verkauften Anteil. Er wird vom steuerpflichtigen Teil des Gewinns abgezogen", "quelle": "estg17", "stelle": "Abs. 3 Satz 1; R 17 Abs. 9 EStR", "geprueft": "2027-01-01", "status": "belegt"},
+    "freibetragGrenze": {"wert": 3610000, "einheit": "Cent", "text": "Private Anteile ab 1 %: Um jeden Euro über dieser Grenze sinkt der Freibetrag. Auch sie gilt nur mit dem Teil für den Anteil", "quelle": "estg17", "stelle": "Abs. 3 Satz 2", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}

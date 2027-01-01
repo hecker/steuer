@@ -11,6 +11,7 @@ import { stripTypeScriptTypes } from "node:module";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ermittleStand, standText } from "@steuern/umgebung";
+import { ADRESSE } from "../web/src/adresse.ts";
 
 const INHALT = [
   /^packages\/[^/]+\/src\//,
@@ -96,7 +97,7 @@ export function bauePaket(wurzel: string, paket: string): void {
     ...(stand.freigegeben ? {} : { private: true }),
     type: "module",
     license: "SEE LICENSE IN LICENSE.md",
-    homepage: "https://steuern.dev",
+    homepage: ADRESSE,
     repository: { type: "git", url: "git+https://github.com/hecker/steuern.git" },
     bugs: "https://github.com/hecker/steuern/issues",
     engines,

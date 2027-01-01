@@ -66,7 +66,7 @@ Die Ausgabe nennt den Betrag, den der Gründer versteuert, und ein Beispiel mit 
 1. Preis minus Kosten minus Anschaffungskosten ist der Gewinn. Ein Verlust bricht ab.
 2. Davon sind 60 % steuerpflichtig ([§ 3 Nr. 40 Buchst. c](https://www.gesetze-im-internet.de/estg/__3.html), [§ 3c Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__3c.html)).
 3. Minus Freibetrag: 9.060 € für die ganze GmbH, bei 10 % der Anteile ein Zehntel. Er sinkt um jeden Euro, den die 60 % über 36.100 € liegen, auch hier nur anteilig.
-4. Steuer mit dem Verkauf minus Steuer ohne den Verkauf, mit Soli. Für 2027 gilt der Tarif von 2026, solange das Gesetz keinen neuen nennt.
+4. Steuer mit dem Verkauf minus Steuer ohne den Verkauf, mit Soli. Für 2027 gilt nach heutigem Gesetz der Tarif von 2026. Ein Entwurf im Bundestag kann das noch ändern, das Programm weist darauf hin.
 
 **Holding**, [§ 8b KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html):
 

@@ -99,6 +99,15 @@ test("CI: Die zwei Hälften ergeben zusammen „pnpm test“", () => {
   assert.deepEqual(teile, [1, 2].map((n) => ganz.replace("node --test ", `node --test --test-shard=${n}/2 `)));
 });
 
+test("CI: Auch beim Paket laufen auf jedem System beide Hälften von „pnpm protokoll“", () => {
+  const ci = readFileSync(join(wurzel, ".github/workflows/paket.yml"), "utf8");
+  const ganz: string = JSON.parse(readFileSync(join(wurzel, "package.json"), "utf8")).scripts.protokoll;
+  assert.match(ci, /^ {8}teil: \[1, 2\]$/m);
+  assert.doesNotMatch(ci, /exclude:/);
+  const befehle = [...ci.matchAll(/^ {6}- run: pnpm exec (node --test .+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(befehle, [ganz.replace("node --test ", "node --test --test-shard=${{ matrix.teil }}/2 ")]);
+});
+
 test("CLA: Vorlage für Pull Requests nennt die aktuelle Fassung", () => {
   const lies = (datei: string): string => readFileSync(join(wurzel, datei), "utf8");
   const vorlage = lies(".github/pull_request_template.md");

@@ -10,11 +10,11 @@
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen, Freiberufler und GbR | 2025, 2026 |
-| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
-| **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
+| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto und Miete aus einigen anderen Staaten | 2025, 2026 |
+| **Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen und GbR mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
-| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist | 2025, 2026, 2027 |
 | **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
@@ -28,7 +28,7 @@
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
-| **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
+| **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
@@ -140,7 +140,13 @@
 - Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)
 - Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)
 - Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs
-- Einkünfte aus dem Ausland, außer Kapitalerträgen aus der Datei zur Anlage KAP
+- Staaten, deren Abkommen hier nicht geprüft ist, z. B. Frankreich, Niederlande, Griechenland und Kroatien
+- Lohn für Arbeit im Ausland (Anlage N-AUS), Renten, Betriebsstätten und Beteiligungen im Ausland
+- Ein Jahr, in dem du zugezogen oder weggezogen bist, und Menschen ohne Wohnsitz in Deutschland (beschränkte Steuerpflicht)
+- Honorare und Lizenzen aus Staaten mit Abkommen, von denen dort Steuer einbehalten wurde
+- Gemeinsame Vermietung im Ausland, für die eine Feststellungserklärung nötig ist
+- Verluste aus Vermietung außerhalb der EU (§ 2a EStG)
+- Ob Anrechnung oder Abzug der ausländischen Steuer besser ist. Rechne beides mit je einer eigenen Datei
 - Private Verkäufe außer Krypto, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei
 - Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
@@ -158,7 +164,7 @@
 
 - Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.
 - Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.
-- Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.
+- Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, die weder in der Auslandsdatei noch in der Datei zur Anlage KAP stehen.
 - Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
 - Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.
 - Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.
@@ -177,14 +183,29 @@
 - Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).
 - Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.
 - Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).
+- Jemand von euch ist in diesem Jahr nach Deutschland gezogen oder weggezogen, oder hatte auch im Ausland eine Wohnung zur eigenen Nutzung.
+- Jemand hat im Ausland als Angestellter gearbeitet oder Lohn aus dem Ausland bekommen (Anlage N-AUS).
+- Jemand hat im Ausland ein Gewerbe, ein festes Büro oder eine Betriebsstätte, oder ist an einer ausländischen Gesellschaft mit mindestens 1 % oder als Mitunternehmer beteiligt.
+- Kunden oder Plattformen im Ausland haben von Honoraren oder Lizenzen Steuer einbehalten, und mit diesem Staat gibt es ein Doppelbesteuerungsabkommen.
+- Es gibt Zinsen, Dividenden oder Kursgewinne aus dem Ausland, die nicht in der Datei zur Anlage KAP stehen.
+- Jemand bekommt eine Rente oder Pension aus dem Ausland.
+- Jemand hat eine Immobilie im Ausland verkauft, oder ein Objekt wurde nicht das ganze Jahr nur zum Wohnen vermietet, sondern z. B. als Ferienwohnung.
+- Jemand ist Stifter oder Begünstigter einer ausländischen Familienstiftung oder eines Trusts.
+- Aus früheren Jahren gibt es einen noch nicht verrechneten Verlust aus einem Staat außerhalb der EU (§ 2a EStG).
+- Die ausländische Steuer gehört ganz oder zum Teil zu Einkünften eines anderen Jahres.
+- Du willst die ausländischen Einkünfte pauschal mit 25 % versteuern (§ 34c Abs. 5 EStG) oder eine fiktive Steuer anrechnen.
+- Der andere Staat lässt die Einkünfte wegen des Abkommens frei, besteuert sie nur ermäßigt oder ordnet sie anders ein als Deutschland.
+- Jemand ist Staatsbürger der USA oder hat eine Green Card.
 
 </details>
 
-**Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer**
+**Gewerbesteuererklärung für Einzelunternehmen und GbR, mit Freibetrag, Messbetrag und Gewerbesteuer**
 
 - Entscheiden, ob du Freiberufler bist oder ein Gewerbe hast. Das entscheidet das Finanzamt
 - Betriebe mit Bilanz. Der Gewinn kommt immer aus der EÜR
-- Personengesellschaften, z. B. GbR und KG. Für eine GbR schätzt der Befehl „feststellung“ die Steuer
+- KG, OHG, GmbH & Co. KG und andere Personengesellschaften außer der GbR
+- Spenden einer GbR
+- Alte Verluste einer GbR, wenn seit dem Verlust jemand kam, ging oder die Anteile sich geändert haben (§ 10a Satz 4 und 5 GewStG)
 - Mitgliedsbeiträge als Kürzung und Spenden über 20 % des Gewinns
 - Kurz gemietete Fahrzeuge, wenn Zinsen, Mieten und Lizenzen damit über den Freibetrag kommen können
 - Hebesatz nachsehen. Ihn nennt die Gemeinde
@@ -244,7 +265,6 @@
 
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft, stille Gesellschaft und Erbengemeinschaft
 - Gesellschaften mit Bilanz. Der Gewinn kommt immer aus der EÜR
-- Gewerbesteuererklärung der GbR. Den Messbetrag kannst du aus dem Bescheid eintragen oder schätzen lassen
 - Entscheiden, ob die GbR ein Gewerbe hat oder einen freien Beruf ausübt. Das entscheidet das Finanzamt
 - Auto, Räume, Geräte und Darlehen der Beteiligten (Sonderbetriebsvermögen), Ergänzungsrechnungen nach dem Kauf eines Anteils
 - Wechsel der Beteiligten oder der Anteile im Jahr, Auflösung und Verkauf
@@ -282,7 +302,8 @@
 - Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
-- Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen
+- Vorabausschüttungen und Ausschüttungen aus Rücklagen
+- Mehrere Gesellschafter: eine GmbH oder andere Gesellschaft als Gesellschafter, Ausschüttungen oder Zuzahlungen, die nicht den Anteilen folgen, und eigene Anteile der Gesellschaft
 - Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen
 - Anteilskäufe mit später fälligem Kaufpreis
 - Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
@@ -298,7 +319,6 @@
 - Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.
 - Die Gesellschaft ist aufgelöst oder wird abgewickelt.
 - In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
-- Die Holding hat mehr als einen Gesellschafter.
 - Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
 - Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.
 - Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.
@@ -405,7 +425,7 @@
 - Gesellschafter mit Sperrvermerk bei der Kirchensteuer: Die Abfrage zeigt dann keine Kirchensteuer, sie ist privat nachzuerklären
 - Auszahlung erst im Jahr nach dem Beschluss
 - Steuer des Gesellschafters auf die Rückzahlung von Einlagen: Sie senkt die Anschaffungskosten des Anteils und kann darüber hinaus steuerpflichtig sein (§ 17 EStG)
-- Privater Vergleich mit Kirchensteuer, mit anderen Kapitalerträgen, mit Kindern, mit Lohnersatz wie Elterngeld, mit Steuerermäßigungen und ab 2027
+- Privater Vergleich mit Kirchensteuer, mit anderen Kapitalerträgen, mit Kindern, mit Lohnersatz wie Elterngeld und mit Steuerermäßigungen
 - Steuer der Holding, die eine Ausschüttung bekommt. Das rechnet „holding“
 - Korrektur einer schon gemeldeten Ausschüttung und Rückzahlung an die Gesellschaft
 - Besondere Regeln im Gesellschaftsvertrag und Beschlüsse ohne Versammlung oder mit fehlenden Gesellschaftern
@@ -612,7 +632,7 @@
 - Die Vermietung ist umsatzsteuerpflichtig.
 - Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.
 - Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).
-- Die Wohnung liegt im Ausland, oder du wohnst im Ausland.
+- Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei.
 - Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung nimmt am besten die Datei für mehrere Objekte.
 - Die Wohnung gehört zu einem Betrieb.
 - Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.
@@ -791,7 +811,8 @@
 - Firmenanteil: Ein neues Urteil. Das Bundesverfassungsgericht prüft die Steuerbefreiung (1 BvR 804/22), die Regeln können sich ändern. Gerechnet ist mit dem Gesetz vom 01.01.2027
 - Firmenanteil: Einzelunternehmen, Praxen, Anteile an Personengesellschaften, Aktien und Land- und Forstwirtschaft. Nur Anteile an einer GmbH oder UG gehen
 - Firmenanteil: Begünstigtes Vermögen über 26 Mio. €, mit sinkendem Abschlag oder Erlass auf Antrag (§§ 13c, 28a ErbStG)
-- Firmenanteil: Nachsteuer nach einem Verkauf, zu hohen Ausschüttungen oder zu wenig Lohn. Das Programm zeigt Fristen und Grenzen, die Nachsteuer rechnet das Finanzamt
+- Firmenanteil: Nachsteuer, wenn Stammkapital zurückgezahlt, der Betrieb in Teilen verkauft, der Poolvertrag aufgehoben oder der Erlös neu angelegt wurde. Auch nicht, wenn verkauft und zugleich zu viel ausgeschüttet wurde
+- Firmenanteil: Der Abschlag für Familienunternehmen (§ 13a Abs. 9 ErbStG) und seine Nachsteuer. Dafür gelten die Regeln im Gesellschaftsvertrag 20 Jahre lang, jede Änderung gehört binnen eines Monats angezeigt
 - Firmenanteil: Ob ein Gegenstand Verwaltungsvermögen ist und was die Töchter einer Holding beitragen. Diese Werte trägst du selbst ein
 - Firmenanteil: Stundung der Steuer im Erbfall (§ 28 ErbStG)
 - Firmenanteil: Ob ein Poolvertrag oder Gesellschaftsvertrag die Bedingungen wirklich erfüllt
@@ -817,7 +838,7 @@
 - Firmenanteil: Vermögen der Gesellschaft ist für Betriebsrenten gesichert und dem Zugriff anderer Gläubiger entzogen.
 - Firmenanteil: Im Erbfall soll Verwaltungsvermögen nach einem Plan des Verstorbenen investiert oder für Löhne verwendet werden (§ 13b Abs. 5 ErbStG).
 - Firmenanteil: Die Gesellschaft oder eine Tochter ist eine Bank, ein Finanzdienstleister oder eine Versicherung.
-- Firmenanteil: Der Anteil oder wichtiges Vermögen der Gesellschaft ist nach der Übertragung schon verkauft, oder ein anderer Verstoß gegen die Behaltensfrist ist passiert. Dann läuft für die Anzeige beim Finanzamt nur ein Monat (§ 13a Abs. 7 ErbStG).
+- Firmenanteil: Seit der Übertragung ist etwas anderes passiert als ein Verkauf des Anteils oder die Auflösung der Gesellschaft: Stammkapital zurückgezahlt, wichtige Teile des Betriebs verkauft und der Erlös verteilt, wichtige Teile des Betriebs in einer Insolvenz verkauft (auch ohne dass Erlös verteilt wurde), Poolvertrag aufgehoben, Anteil eingebracht, getauscht, zum Teil gegen Geld weitergegeben oder als Abfindung hingegeben. Dann läuft für die Anzeige beim Finanzamt meist nur ein Monat (§ 13a Abs. 7 ErbStG).
 
 </details>
 
@@ -1189,7 +1210,6 @@
 - Entscheiden, in welchem Staat du nach einem Abkommen wohnst und welcher Staat besteuern darf. Das Programm nennt nur, wo das Abkommen steht
 - Entscheiden, wo nach dem Umzug der Ort der Geschäftsleitung deiner Firma liegt
 - Steuern im neuen Land und die Anrechnung von Steuer, hier oder dort
-- Steuer und Raten für Umzüge 2027. Der Steuertarif 2027 fehlt noch im Programm. Den steuerpflichtigen Gewinn rechnet es
 - Kirchensteuer, Ermäßigungen wie Handwerkerkosten oder Gewerbesteuer, und Kinderfreibeträge
 - Verkauf, Schenkung und hohe Ausschüttungen nach dem Umzug. Das Programm nennt nur die Grenze und die Pflicht, sie zu melden
 - Zinsen, wenn du auf Raten verzichtest und dann doch nicht zurückkommst
@@ -1215,7 +1235,7 @@
 
 **Gar nicht enthalten**
 
-- Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnabrechnung für Beschäftigte
+- Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf

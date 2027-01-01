@@ -63,13 +63,22 @@ Quellen: [§ 8b KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html), [
 - Maßgeblich ist der Feststellungsbescheid, nicht der Verlustvortrag der Bilanz. Beide weichen oft ab, weil § 8b Verluste streicht.
 - Gehen in fünf Jahren mehr als 50 % der Anteile an der Holding an einen Erwerber, ist der Vortrag grundsätzlich weg ([§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html)).
 
-## 6. Geschäfte mit dem Gesellschafter
+## 6. Geschäfte mit Gesellschaftern
 
 - **Verdeckte Gewinnausschüttung (vGA):** Ein Vorteil, den ein fremder Dritter nicht bekommen hätte. Er mindert das Einkommen nicht ([§ 8 Abs. 3 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8.html)) und gilt beim Gesellschafter als Ausschüttung ([§ 20 Abs. 1 Nr. 1 EStG](https://www.gesetze-im-internet.de/estg/__20.html)). Typisch: Darlehen an den Gesellschafter ohne oder mit zu wenig Zins, zu hoher Zins für sein Darlehen.
 - Wer die Gesellschaft beherrscht, braucht **vorher** eine klare Vereinbarung und muss sich daran halten. Rückwirkend geht nichts ([R 8.5 und H 8.5](https://ksth.bundesfinanzministerium.de/ksth/2022/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-8/inhalt.html)).
 - **Ausschüttung an den Gesellschafter:** Die Gesellschaft behält 25 % Kapitalertragsteuer und 5,5 % Soli darauf ein, dazu gegebenenfalls Kirchensteuer ([§ 43a EStG](https://www.gesetze-im-internet.de/estg/__43a.html)). Vorher muss sie in der Regel beim Bundeszentralamt für Steuern die Kirchensteuer abfragen ([§ 51a Abs. 2c EStG](https://www.gesetze-im-internet.de/estg/__51a.html)). Anmelden und zahlen muss sie **am Tag der Auszahlung**, nicht erst im Folgemonat ([§ 44 Abs. 1 Satz 5 EStG](https://www.gesetze-im-internet.de/estg/__44.html)). Nennt der Beschluss keinen Tag, gilt der Tag nach dem Beschluss (§ 44 Abs. 2).
 - **Einlagekonto:** Zuzahlungen in die Kapitalrücklage werden jedes Jahr gesondert erklärt. Eine Ausschüttung nimmt zuerst den Gewinn, erst danach die Einlagen ([§ 27 KStG](https://www.gesetze-im-internet.de/kstg_1977/__27.html)).
 - **Zinsen an den Gesellschafter** ab 10 % Beteiligung versteuert er mit seinem persönlichen Satz ([§ 32d Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)). Für ein normales Darlehen behält die Gesellschaft keine Kapitalertragsteuer ein ([§ 43 EStG](https://www.gesetze-im-internet.de/estg/__43.html)).
+
+**Mehrere Gesellschafter.** Bilanz, GuV und Steuern der Holding rechnen sich gleich. Dazu kommen diese Regeln:
+
+- **Verteilung:** Der Gewinn geht nach den Anteilen an alle, außer der Gesellschaftsvertrag sagt etwas anderes ([§ 29 Abs. 3 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__29.html)). *Im Werkzeug:* Eine andere Verteilung bricht ab.
+- **Beschluss:** Die Gesellschafter stellen den Abschluss fest und entscheiden über den Gewinn ([§ 46 Nr. 1](https://www.gesetze-im-internet.de/gmbhg/__46.html)). Es zählt die Mehrheit der Stimmen, jeder Euro Anteil ist eine Stimme ([§ 47 Abs. 1 und 2](https://www.gesetze-im-internet.de/gmbhg/__47.html)). Ohne Versammlung geht es nur, wenn alle in Textform zustimmen oder mit der Abgabe in Textform einverstanden sind ([§ 48 Abs. 2](https://www.gesetze-im-internet.de/gmbhg/__48.html)).
+- **Gründung:** Jeder zahlt im Verhältnis seiner Einlage ([§ 19 Abs. 1](https://www.gesetze-im-internet.de/gmbhg/__19.html)). Vor der Anmeldung muss auf jeden Anteil ein Viertel gezahlt sein ([§ 7 Abs. 2](https://www.gesetze-im-internet.de/gmbhg/__7.html)), bei der UG alles ([§ 5a Abs. 2](https://www.gesetze-im-internet.de/gmbhg/__5a.html)).
+- **Zuzahlung von einem allein:** Steigt dadurch der Wert der Anteile der anderen, gilt das als Schenkung an sie ([§ 7 Abs. 8 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__7.html)). *Im Werkzeug:* Zuzahlungen, die nicht den Anteilen folgen, brechen ab.
+- *Offen:* ob das auch für ein zinsloses Darlehen von nur einem Gesellschafter gilt. *Im Werkzeug:* rechnen und darauf hinweisen.
+- **Kirchensteuer und Runden:** Die Steuer wird je Person gerechnet und gerundet. *Im Werkzeug:* Das macht der Befehl `ausschuettung`, die Holdingdatei übernimmt die Summen.
 
 ## 7. Umsatzsteuer
 

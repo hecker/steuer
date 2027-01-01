@@ -53,7 +53,7 @@ for (const v of vorlagen) {
   })
 
   test(`${v.slug}: Markdown enthält Vorlage, Beispiel und alle Quellen`, () => {
-    const md = markdown(v, 'https://steuern.dev')
+    const md = markdown(v, 'https://steuer.so')
     for (const teil of ['## Vorlage', '## Pflicht', '## Freiwillig', '## Ausgefülltes Beispiel', '## Nutzung', 'Rechtsstand']) assert.ok(md.includes(teil), teil)
     for (const { url } of quellenVon(v)) assert.ok(md.includes(url), url)
     assert.doesNotMatch(md, /undefined|NaN/)

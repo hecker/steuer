@@ -1,4 +1,4 @@
-/** Die Vermietungsdatei: eine vermietete Wohnung oder ein Haus in Deutschland im Privatvermögen, ein Jahr. */
+/** Die Vermietungsdatei: eine vermietete Wohnung oder ein Haus im Privatvermögen, ein Jahr. */
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 
@@ -12,7 +12,7 @@ export const VERMIETUNG_AUSSCHLUESSE = {
   umsatzsteuer: "Die Vermietung ist umsatzsteuerpflichtig.",
   keinWohnraum: "Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.",
   zimmer: "Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).",
-  ausland: "Die Wohnung liegt im Ausland, oder du wohnst im Ausland.",
+  ausland: "Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei.",
   miteigentum: "Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung nimmt am besten die Datei für mehrere Objekte.",
   betriebsvermoegen: "Die Wohnung gehört zu einem Betrieb.",
   unentgeltlich: "Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.",
@@ -70,6 +70,8 @@ export interface Erhaltung {
 export interface Vermietung {
   jahr: number;
   objekt: string;
+  /** null: Deutschland */
+  staat: string | null;
   eigentumswohnung: boolean;
   /** Wohnfläche in Hundertstel Quadratmetern */
   flaeche: { gesamt: number; vermietet: number };

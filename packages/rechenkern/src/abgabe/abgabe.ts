@@ -43,6 +43,7 @@ import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { berechneHolding } from "../holding/abschluss.ts";
 import { HOLDING_FORMAT } from "../holding/format.ts";
 import { leseHolding } from "../holding/lesen.ts";
+import { AUSLAND_FORMAT } from "../ausland/format.ts";
 import { KRYPTO_FORMAT } from "../krypto/format.ts";
 import { berechneKrypto } from "../krypto/krypto.ts";
 import { LOHNSTEUER_FORMAT } from "../lohn/anmeldung-format.ts";
@@ -55,7 +56,7 @@ import { berechneSchenkung } from "../schenkung/schenkung.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
 import { berechneVoranmeldung } from "../umsatzsteuer/voranmeldung.ts";
 import { type Zeitraum, leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
-import { berechneAnlageV } from "../vermietung/anlagev.ts";
+import { type AnlageV, berechneAnlageV } from "../vermietung/anlagev.ts";
 import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
 import { berechneFeststellung, leseGrundlage } from "../feststellung/feststellung.ts";
@@ -114,9 +115,10 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
 const NUR_ANLAGE: Readonly<Record<string, string>> = {
   [GMBH_FORMAT]: "Die Abschlussdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Abschlussdatei hinter --anlage.",
   [GEWST_FORMAT]: "Die Gewerbesteuerdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Gewerbesteuerdatei hinter --anlage.",
+  [AUSLAND_FORMAT]: "Die Auslandsdatei gehört zu einer Einkommensteuerdatei. Nenn zuerst die Einkommensteuerdatei und die Auslandsdatei hinter --anlage.",
 };
 const BEKANNT: ReadonlySet<string> = new Set([
-  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT,
+  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT, AUSLAND_FORMAT,
   ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, FESTSTELLUNG_FORMAT, ...Object.keys(NICHT_PRUEFBAR),
 ]);
 function oeffne(name: string, inhalt: string): { datei: Datei; geschaetzt: Geschaetzt[] } {
@@ -139,12 +141,15 @@ const jahresfrist = (jahr: number, was = "Steuererklärungen"): Vorhaben["frist"
   return { bis, text: `${was} für ${jahr} ohne Steuerberatung: bis ${tagAlsText(bis)}` };
 };
 
+/** Was die Rechnung selbst als offen meldet, hält die Abgabe auf. Ihre übrigen Hinweise bleiben sichtbar. */
+const mitOffenen = (offen: readonly string[], hinweise: readonly string[]): Pick<Vorhaben, "fehlt" | "hinweise"> => ({ fehlt: [...offen], hinweise: hinweise.filter((h) => !offen.includes(h)) });
+
 function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | null): Vorhaben {
-  const { buchhaltung } = leseBuchhaltung(text);
+  const { buchhaltung, hinweise } = leseBuchhaltung(text);
   const { jahr, firma } = buchhaltung;
   const nur = (format: string): Datei[] => anlagen.filter((a) => a.format === format);
-  const [abschluss, gewst] = [nur(GMBH_FORMAT), nur(GEWST_FORMAT)];
-  if (abschluss.length + gewst.length < anlagen.length || anlagen.length > 1) throw new SteuernFehler("Zu einer Buchungsdatei passt hinter --anlage nur eine Abschlussdatei oder eine Gewerbesteuerdatei. Für die Einkommensteuer nenn zuerst die Einkommensteuerdatei.");
+  const [abschluss, gewst, feststellung] = [nur(GMBH_FORMAT), nur(GEWST_FORMAT), nur(FESTSTELLUNG_FORMAT)];
+  if (abschluss.length + gewst.length + feststellung.length < anlagen.length || abschluss.length + gewst.length > 1 || feststellung.length > gewst.length) throw new SteuernFehler("Zu einer Buchungsdatei passt hinter --anlage nur eine Abschlussdatei oder eine Gewerbesteuerdatei, bei einer GbR mit ihrer Feststellungsdatei. Für die Feststellungserklärung nenn zuerst die Feststellungsdatei. Für die Einkommensteuer nenn zuerst die Einkommensteuerdatei.");
   if (z !== null) {
     if (anlagen.length > 0) throw new SteuernFehler("Mit --zeitraum wird eine Meldung zur Umsatzsteuer geprüft. Dazu gehört keine Datei hinter --anlage.");
     if (z.jahr !== jahr) throw new SteuernFehler(`Die Buchungsdatei gilt für ${jahr}, der Zeitraum für ${z.jahr}.`);
@@ -168,18 +173,31 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
     berechneGmbh(buchhaltung, leseAbschlussangaben(a.text));
     return { was: `Jahresabschluss ${jahr}: ${firma.name}`, jahr, zeit: ganzesJahr(jahr), frist: jahresfrist(jahr), fehlt: [], hinweise: [] };
   }
-  if (g) berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text));
+  const gewerbesteuer = g && berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text), feststellung[0] ? leseFeststellung(feststellung[0].text) : null);
   // Endet die Tätigkeit im Jahr, endet damit auch die Zeit, über die berichtet wird.
   const zeit = ganzesJahr(jahr);
   return {
     was: g ? `Gewerbesteuererklärung ${jahr}: ${firma.name}` : `Buchungen ${jahr}: ${firma.name}`, jahr,
     zeit: firma.ende && firma.ende < zeit.bis && firma.ende >= zeit.von ? { ...zeit, bis: firma.ende } : zeit,
-    frist: jahresfrist(jahr), fehlt: [],
-    hinweise: g ? [] : ["Geprüft ist die Buchungsdatei für das ganze Jahr. Ob sich EÜR und Jahreserklärung daraus rechnen lassen, zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."],
+    frist: jahresfrist(jahr), ...(gewerbesteuer ? mitOffenen(gewerbesteuer.offen, [...hinweise, ...gewerbesteuer.hinweise])
+      : { fehlt: [], hinweise: ["Geprüft ist die Buchungsdatei für das ganze Jahr. Ob sich EÜR und Jahreserklärung daraus rechnen lassen, zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."] }),
   };
 }
 
 /** Rechnet einmal mit dem Rechenweg des Formats. Was dort abbricht, bricht auch hier ab. */
+/** Für steuerfreie Miete aus dem Ausland gibt es keine Anlage V. Der Titel darf sie dann nicht nennen. */
+function fuerVermietung(jahr: number, objekte: readonly Pick<AnlageV, "objekt" | "ausland">[], titel: string): Vorhaben {
+  const mit = objekte.filter((o) => o.ausland === null || o.ausland.folge === "steuerpflichtig");
+  const namen = (mit.length > 0 ? mit : objekte).map((o) => o.objekt).join(", ");
+  const inFormular = objekte.some((o) => o.ausland?.folge !== "ohneWirkung");
+  return {
+    was: `${mit.length > 0 ? titel : "Steuerfreie Miete aus dem Ausland, keine Anlage V,"} ${jahr}: ${namen}`, jahr, zeit: ganzesJahr(jahr), frist: inFormular ? jahresfrist(jahr) : null, fehlt: [],
+    hinweise: objekte.flatMap(({ objekt, ausland }) => ausland === null || ausland.folge === "steuerpflichtig" ? [] : [
+      `Für „${objekt}“ in „${ausland.staat}“ gibt es keine Anlage V, die Miete ist in Deutschland steuerfrei. ${ausland.folge === "progression" ? "Sie gehört nur in die Anlage AUS. Prüf dafür die Einkommensteuerdatei, mit Vermietungsdatei und Auslandsdatei hinter --anlage." : "Sie gehört in kein Formular."}`,
+    ]),
+  };
+}
+
 function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorhaben {
   const z = e.zeitraum === null ? null : leseZeitraum(e.zeitraum);
   const nur = NUR_ANLAGE[haupt.format];
@@ -190,13 +208,13 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
   const ohne = { fehlt: [], hinweise: [] };
   if (haupt.format === EST_FORMAT) {
     const r = berechneEinkommensteuer(leseEinkommensteuer(haupt.text), texte, e.heute);
-    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: r.warnungen, hinweise: [] };
+    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...mitOffenen(r.warnungen, r.hinweise) };
   }
   if (haupt.format === FESTSTELLUNG_FORMAT) {
     const [grundlage, ...weitere] = texte.map(leseGrundlage);
     if (!grundlage || weitere.length > 0) throw new SteuernFehler("Zu einer Feststellungsdatei gehört genau eine Datei hinter --anlage: die Buchungsdatei der GbR oder die Vermietungsdatei mit „miteigentum“: true.");
     const r = berechneFeststellung(leseFeststellung(haupt.text), grundlage);
-    return { was: `Feststellungserklärung ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.abgabe.frist, text: `Feststellungserklärung für ${r.jahr} ohne Steuerberatung: bis ${tagAlsText(r.abgabe.frist)}` }, ...ohne };
+    return { was: `Feststellungserklärung ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.abgabe.frist, text: `Feststellungserklärung für ${r.jahr} ohne Steuerberatung: bis ${tagAlsText(r.abgabe.frist)}` }, ...mitOffenen(r.offen, r.hinweise) };
   }
   if (haupt.format === OFFENLEGUNG_FORMAT) {
     const r = bereiteOffenlegungVor(haupt.text, texte, e.heute);
@@ -206,15 +224,15 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
   switch (haupt.format) {
     case HOLDING_FORMAT: {
       const r = berechneHolding(leseHolding(haupt.text));
-      return { was: `Jahresabschluss ${r.jahr}: ${r.firma}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return { was: `Jahresabschluss ${r.jahr}: ${r.firma}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: [], hinweise: r.hinweise };
     }
     case VERMIETUNG_FORMAT: {
       const r = berechneAnlageV(leseVermietung(haupt.text));
-      return { was: `Anlage V ${r.jahr}: ${r.objekt}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return fuerVermietung(r.jahr, [r], "Anlage V");
     }
     case VERMIETUNGEN_FORMAT: {
       const r = berechneAnlagenV(leseVermietungen(haupt.text));
-      return { was: `Anlagen V ${r.jahr}: ${r.objekte.map((o) => o.objekt).join(", ")}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return fuerVermietung(r.jahr, r.objekte, "Anlagen V");
     }
     case ANLAGE_N_FORMAT: {
       const r = berechneAnlageN(leseAnlageN(haupt.text));

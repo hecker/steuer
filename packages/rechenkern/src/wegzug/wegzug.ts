@@ -1,7 +1,8 @@
-import { steuerMitProgression, solidaritaetszuschlag } from "../einkommensteuer/tarif.ts";
+import { freibetragAnteile } from "../einkommensteuer/freibetrag.ts";
+import { steuerMitProgression, solidaritaetszuschlag, tarifjahr, mitTarifquellen, weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { type Tag, jahrVon, monatsende, naechsterWerktag, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
-import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
+import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
 import { WEGZUG_NICHT_UNTERSTUETZT, type Wegzuganteil, type Wegzugdatei, type Wegzugeinkommen } from "./format.ts";
 import { type Rate, type Rueckkehrfrist, type Wohndauer, ratenplan, rueckkehrfrist, wohndauer } from "./fristen.ts";
@@ -77,18 +78,10 @@ export interface Wegzug {
   nichtUnterstuetzt: readonly string[];
 }
 
-const HUNDERT_PROZENT = 100 * EIN_PROZENT;
 const dauerText = (d: Wohndauer): string => {
   const jahre = Math.trunc(d.monate / 12);
   return [jahre > 0 ? `${jahre} Jahre` : "", d.monate % 12 > 0 ? `${d.monate % 12} Monate` : "", d.tage > 0 ? `${d.tage} Tage` : ""].filter(Boolean).join(", ") || "0 Tage";
 };
-
-/** Freibetrag nach § 17 Abs. 3 EStG. Er richtet sich nach dem steuerpflichtigen Teil des Gewinns (R 17 Abs. 9 EStR). */
-function freibetrag(steuerpflichtig: Cent, teil: Prozent, w: Wissen): Cent {
-  const voll = anteil(w.wert("freibetrag"), teil, HUNDERT_PROZENT);
-  const grenze = anteil(w.wert("freibetragGrenze"), teil, HUNDERT_PROZENT);
-  return Math.min(steuerpflichtig, Math.max(0, voll - Math.max(0, steuerpflichtig - grenze)));
-}
 
 function pruefeAnteil(a: Wegzuganteil, d: Wegzugdatei, w: Wissen): Anteilsergebnis {
   const dauer = d.rueckkehrregelGenutzt || a.vorbesitzer.some((v) => v.rueckkehrregelGenutzt)
@@ -109,7 +102,7 @@ function pruefeAnteil(a: Wegzuganteil, d: Wegzugdatei, w: Wissen): Anteilsergebn
   if (a.wert === null) return { ...basis, ...leer, betroffen: true, grund };
   const gewinn = Math.max(0, a.wert - a.anschaffungskosten);
   const steuerpflichtig = anteil(gewinn, w.wert("steuerpflichtigerTeil"), 100);
-  const frei = freibetrag(steuerpflichtig, a.anteil, w);
+  const frei = freibetragAnteile(steuerpflichtig, a.bruch, w.datei.jahr).bleibt;
   return {
     ...basis, betroffen: true, grund, gewinnCent: gewinn, davonSteuerpflichtigCent: steuerpflichtig, freibetragCent: frei, zuVersteuernCent: steuerpflichtig - frei,
     ausschuettungsgrenzeCent: Math.trunc((a.wert * w.wert("ausschuettungProzent")) / 100),
@@ -117,7 +110,8 @@ function pruefeAnteil(a: Wegzuganteil, d: Wegzugdatei, w: Wissen): Anteilsergebn
 }
 
 /** Steuer mit dem Gewinn minus Steuer ohne ihn (BMF-Schreiben vom 15.12.2026, Tz. 6.4) */
-function berechneSteuer(e: Wegzugeinkommen, gewinn: Cent, jahr: number): Wegzugsteuer {
+function berechneSteuer(e: Wegzugeinkommen, gewinn: Cent, umzugsjahr: number): Wegzugsteuer {
+  const jahr = tarifjahr(umzugsjahr);
   const ohne = steuerMitProgression(e.zuVersteuern, e.auslandNachUmzug, jahr, e.splitting).steuerCent;
   const mit = steuerMitProgression(e.zuVersteuern + gewinn, e.auslandNachUmzug, jahr, e.splitting).steuerCent;
   const soli = solidaritaetszuschlag(mit, jahr, e.splitting) - solidaritaetszuschlag(ohne, jahr, e.splitting);
@@ -177,10 +171,10 @@ export function berechneWegzug(inhalt: string): Wegzug {
   const w = ladeWissen("wegzug", jahr);
   const anteile = d.anteile.map((a) => pruefeAnteil(a, d, w));
   const betroffen = anteile.filter((a) => a.betroffen);
+  const ausProzent = new Set(d.anteile.filter((a) => a.ausProzent && a.anteil !== 100 * EIN_PROZENT).map((a) => a.gesellschaft));
   const wertFehlt = betroffen.some((a) => a.zuVersteuernCent === null);
   const zuVersteuern = wertFehlt ? null : summe(betroffen.map((a) => a.zuVersteuernCent ?? 0));
-  const mitTarif = unterstuetzteJahre("einkommensteuer").includes(jahr);
-  const steuer = zuVersteuern !== null && zuVersteuern > 0 && mitTarif && d.einkommen ? berechneSteuer(d.einkommen, zuVersteuern, jahr) : null;
+  const steuer = zuVersteuern !== null && zuVersteuern > 0 && d.einkommen ? berechneSteuer(d.einkommen, zuVersteuern, jahr) : null;
   const ergebnis: Wegzugergebnis = betroffen.length === 0 ? "keine-wegzugsteuer" : wertFehlt ? "wert-fehlt" : zuVersteuern === 0 ? "kein-gewinn" : steuer ? "steuer" : "steuer-offen";
   const faellt = ergebnis === "wert-fehlt" || ergebnis === "steuer-offen" || ergebnis === "steuer";
 
@@ -206,12 +200,14 @@ export function berechneWegzug(inhalt: string): Wegzug {
       "Sinkt der Wert nach dem Umzug, bleibt die Steuer trotzdem bestehen (BMF-Schreiben vom 15.12.2026, Tz. 6.1.5.3).",
     ] : []),
     ...(anteile.some((a) => a.gewinnCent === 0) ? ["Ein Verlust aus einer Firma zählt nicht und mindert den Gewinn aus einer anderen nicht (BMF-Schreiben vom 15.12.2026, Tz. 6.1.4)."] : []),
+    ...(betroffen.some((a) => (a.freibetragCent ?? 0) > 0 && ausProzent.has(a.gesellschaft)) ? ["Dein Anteil steht als Prozentzahl in der Datei. Ist sie gerundet, kann der Freibetrag leicht abweichen. Genau wird er mit „nennbetrag“ und „stammkapital“ statt „anteil“."] : []),
     ...(steuer ? [
+      ...weitergeltenderTarif(jahr).hinweise,
       `${alsText(steuer.einkommensteuerCent)} Einkommensteuer sind der Unterschied zwischen der Steuer mit und ohne den Gewinn. Andere Abzüge von der Steuer und die Kirchensteuer rechnet das Programm nicht.`,
       "Was du nach dem Umzug verdienst und Deutschland nicht besteuert, erhöht im Umzugsjahr den Steuersatz (§ 32b Abs. 1 Satz 1 Nr. 2 EStG). Fehlt es bei „auslandNachUmzug“, ist die Steuer zu niedrig.",
     ] : []),
     ...(raten.length > 1 && raten.some((r) => r.keinWerktag && r.nummer > 1) ? ["Fällt der 31. Juli auf ein Wochenende, sorg dafür, dass das Geld am letzten Werktag davor da ist. Eine verspätete Rate macht den ganzen Rest fällig."] : []),
-    ...(rueckkehr && rueckkehr.urteil !== null && rueckkehr.urteil !== "zu-spaet" ? ["Willst du zurückkommen, kannst du beantragen, dass du bis dahin gar keine Raten zahlst. Stell den Antrag früh, am besten mit der Steuererklärung: Ist beim Termin der ersten Rate noch nicht entschieden, kannst du sonst den Aufschub verlieren. Kommst du dann doch nicht zurück, kommen Zinsen dazu (§ 6 Abs. 4 Satz 7 und 8 AStG)."] : []),
+    ...(rueckkehr && rueckkehr.urteil !== null && rueckkehr.urteil !== "zu-spaet" ? ["Willst du zurückkommen, kannst du beantragen, dass du bis dahin gar keine Raten zahlst. Stell den Antrag früh, am besten mit der Steuererklärung. Kommst du dann doch nicht zurück, kommen Zinsen dazu (§ 6 Abs. 4 Satz 7 und 8 AStG)."] : []),
     ...(rueckkehr?.urteil === "nur-mit-verlaengerung" ? [`Deine Rückkehr am ${tagAlsText(d.rueckkehr ?? "")} liegt nach Ablauf der sieben Jahre. Die Steuer fällt nur weg, wenn das Finanzamt die Frist vorher auf Antrag verlängert.`] : []),
     ...(rueckkehr?.urteil === "zu-spaet" ? [`Deine Rückkehr am ${tagAlsText(d.rueckkehr ?? "")} liegt nach der längsten möglichen Frist. Die Steuer fällt dann nicht weg.`] : []),
     ...(ergebnis === "keine-wegzugsteuer" ? ["Das gilt nur, wenn alle Zeiten und Anteile stimmen. Hast du Anteile geschenkt bekommen oder geerbt, zählt auch die Zeit der Vorbesitzer in Deutschland."] : []),
@@ -223,10 +219,11 @@ export function berechneWegzug(inhalt: string): Wegzug {
 
   const leitet = d.anteile.some((a) => a.leitung !== "nicht");
   const passt = (id: string): boolean => (id === "estg32b" ? steuer !== null : ["ao137", "kstg1", "kstg12"].includes(id) ? leitet : true);
+  const quellen = Object.entries(w.datei.quellen).filter(([id]) => passt(id)).map(([, q]) => q);
   return {
     art: "wegzug", name: d.name, jahr, letzterTag: d.letzterTag, land: d.land, ergebnis, kurz: kurztext(ergebnis, zuVersteuern, steuer), anteile,
     zuVersteuernCent: betroffen.length === 0 ? 0 : zuVersteuern, steuer,
-    steuerFehlt: ergebnis !== "steuer-offen" ? null : mitTarif ? "Die Steuer ist nicht gerechnet, weil „einkommen“ fehlt." : `Die Steuer ist nicht gerechnet, weil der Steuertarif ${jahr} noch nicht im Programm ist.`,
+    steuerFehlt: ergebnis === "steuer-offen" ? "Die Steuer ist nicht gerechnet, weil „einkommen“ fehlt." : null,
     steuererklaerungBis: naechsterWerktag(monatsende(tag(jahr, 12, 31), ladeWissen("fristen", jahr).wert("steuererklaerung"))),
     raten, rueckkehr, pflichten,
     leitung: d.anteile.map((a) => pruefeLeitung(a, w)),
@@ -238,11 +235,12 @@ export function berechneWegzug(inhalt: string): Wegzug {
     eintragen: faellt || ergebnis === "kein-gewinn" ? eintragen(w, d.rueckkehr !== null, d.einkommen === null || d.einkommen.auslandNachUmzug > 0) : [],
     hinweise,
     offeneRechtsfragen: [
+      ...(rueckkehr && rueckkehr.urteil !== null && rueckkehr.urteil !== "zu-spaet" ? ["Was gilt, wenn beim Termin der ersten Rate noch nicht über den Antrag wegen der Rückkehr entschieden ist, sagt das BMF-Schreiben nicht ausdrücklich. Der Rat, ihn früh zu stellen, ist deshalb nur Vorsicht."] : []),
       ...(raten.length > 0 ? ["Wie ein Betrag auf die Raten verteilt wird, der sich nicht durch sieben teilen lässt, ist nicht geregelt. Die erste Rate trägt hier die übrigen Cent.", "Ob auch der Soli in Raten gezahlt werden kann, steht nicht ausdrücklich im Gesetz. In den Raten steckt nur die Einkommensteuer.", "Ob sich der feste Termin 31. Juli am Wochenende auf den nächsten Werktag verschiebt, sagt das BMF-Schreiben nicht. Rechne nicht damit."] : []),
       ...(raten.length > 0 && ersteVerschoben !== null && raten[0] && jahrVon(raten[0].faellig) + 1 !== jahrVon(raten[1]?.faellig ?? "") ? ["Die erste Rate rutscht ins neue Jahr. Ob dann auch die weiteren Raten ein Jahr später beginnen, ist nicht geregelt. Hier steht der frühere Termin."] : []),
       ...(rueckkehr ? ["Ob sich die Frist für die Rückkehr am Wochenende verschiebt, ist nicht geregelt. Hier steht der frühere Tag."] : []),
     ],
-    quellen: Object.entries(w.datei.quellen).filter(([id]) => passt(id)).map(([, q]) => q),
+    quellen: steuer ? mitTarifquellen(quellen, jahr) : quellen,
     nichtUnterstuetzt: WEGZUG_NICHT_UNTERSTUETZT,
   };
 }

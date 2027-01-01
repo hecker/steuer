@@ -136,7 +136,7 @@ test("Riesige Dateien werden nicht gelesen", async (t) => {
 test("PDF: Harmloses geht, auch Links, Lesezeichen und angehängte E-Rechnung", () => {
   const gut: [string, Buffer][] = [
     ["einfach", pdf()],
-    ["Link zum Anklicken", pdf("", "7 0 obj<</Type/Annot/Subtype/Link/A<</S/URI/URI(https://steuern.dev)>>>>endobj")],
+    ["Link zum Anklicken", pdf("", "7 0 obj<</Type/Annot/Subtype/Link/A<</S/URI/URI(https://steuer.so)>>>>endobj")],
     ["Sprung beim Öffnen", pdf("/OpenAction [3 0 R /Fit]", "7 0 obj<</A<</S/URI/URI(x)>>>>endobj")],
     ["ZUGFeRD-Anhang", pdf("/Names<</EmbeddedFiles 8 0 R>>/AF[7 0 R]", strom("/Type/EmbeddedFile/Subtype/text#2Fxml/Filter/FlateDecode", deflateSync("<xml/>")))],
     ["Lesezeichen", pdf("/Outlines<</First 5 0 R/Last 6 0 R/Count 2>>")],

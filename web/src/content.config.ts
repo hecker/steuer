@@ -10,7 +10,7 @@ const ratgeber = defineCollection({
   schema: z.object({
     /** Überschrift auf der Seite und im Vorschaubild */
     titel: z.string().max(80),
-    /** Titel im Suchergebnis, ohne „| steuern.dev“ */
+    /** Titel im Suchergebnis, ohne „| steuer.so“ */
     suchtitel: z.string().max(60),
     beschreibung: z.string().min(80).max(165),
     /** Die Antwort in zwei bis vier Sätzen. Steht oben auf der Seite und in der llms.txt. */

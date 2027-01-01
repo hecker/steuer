@@ -3,7 +3,7 @@ import { istObjekt } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import { EIN_PROZENT } from "../holding/format.ts";
+import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import { LEITUNGEN, SITZE, WEGZUG_AUSSCHLUESSE, WEGZUG_FORMAT, type WegzugAusschluss, type Wegzuganteil, type Wegzugdatei, type Wegzugeinkommen, type Wohnzeit } from "./format.ts";
 
@@ -26,15 +26,37 @@ function oderNull<T>(l: HoldingLeser, feld: string, lies: () => T): T | null {
   return l.roh(feld) === null ? null : lies();
 }
 
+const HUNDERT_PROZENT = 100 * EIN_PROZENT;
+/** So weit darf der höchste Anteil gerundet unter dem heutigen liegen, z. B. "33,33" bei einem Drittel */
+const RUNDUNG = EIN_PROZENT / 100;
+
+/** Entweder „nennbetrag“ und „stammkapital“ oder „anteil“ in Prozent */
+function leseBruch(l: HoldingLeser): Pick<Wegzuganteil, "anteil" | "bruch" | "ausProzent"> {
+  const mitNennbetrag = l.hat("nennbetrag") || l.hat("stammkapital");
+  if (!mitNennbetrag) {
+    const anteil = l.prozent("anteil", 100);
+    if (anteil === 0) l.melde("„anteil“ muss größer als 0 sein.");
+    return { anteil, bruch: { teil: anteil, ganzes: HUNDERT_PROZENT }, ausProzent: true };
+  }
+  if (l.hat("anteil")) {
+    l.roh("anteil");
+    l.melde("Trag entweder „nennbetrag“ und „stammkapital“ ein oder „anteil“, nicht beides.");
+  }
+  const [teil, ganzes] = [l.groesserNull("nennbetrag"), l.groesserNull("stammkapital")];
+  if (teil > ganzes) l.melde("„nennbetrag“ ist höher als „stammkapital“.");
+  const anteil: Prozent = ganzes > 0 ? Number(BigInt(teil) * BigInt(HUNDERT_PROZENT) / BigInt(ganzes)) : 0;
+  return { anteil, bruch: { teil, ganzes }, ausProzent: false };
+}
+
 function leseAnteil(l: HoldingLeser, umzug: Tag, mindestens: number): Wegzuganteil {
   const a: Wegzuganteil = {
     gesellschaft: l.text("gesellschaft"), sitz: l.auswahl("sitz", SITZE), leitung: l.auswahl("leitung", LEITUNGEN),
-    anteil: l.prozent("anteil", 100), hoechsterAnteil: l.prozent("hoechsterAnteil", 100), ausEinbringung: l.antwort("ausEinbringung"),
+    ...leseBruch(l), hoechsterAnteil: l.prozent("hoechsterAnteil", 100), ausEinbringung: l.antwort("ausEinbringung"),
     anschaffungskosten: l.positiv("anschaffungskosten"), wert: oderNull(l, "wert", () => l.positiv("wert")), wertGrundlage: oderNull(l, "wertGrundlage", () => l.text("wertGrundlage")),
     vorbesitzer: l.liste("vorbesitzer", (v) => ({ name: v.text("name"), wohnzeiten: leseWohnzeiten(v, umzug), rueckkehrregelGenutzt: v.antwort("rueckkehrregelGenutzt") })),
   };
-  if (a.anteil === 0) l.melde("„anteil“ muss größer als 0 sein.");
-  if (a.hoechsterAnteil < a.anteil) l.melde("„hoechsterAnteil“ ist kleiner als „anteil“. Gemeint ist der höchste Anteil der letzten fünf Jahre, der heutige zählt mit.");
+  if (!a.ausProzent && a.hoechsterAnteil < a.anteil && a.anteil - a.hoechsterAnteil < RUNDUNG) a.hoechsterAnteil = a.anteil;
+  if (a.hoechsterAnteil < a.anteil) l.melde("„hoechsterAnteil“ ist kleiner als „anteil“ am Tag des Umzugs, auch wenn er aus „nennbetrag“ kommt. Gemeint ist der höchste Anteil der letzten fünf Jahre, der heutige zählt mit.");
   if (a.wert !== null && a.wertGrundlage === null) l.melde("„wertGrundlage“ fehlt: Woher kommt der Wert, z. B. \"Gutachten vom 12.05.2026\"?");
   if (a.ausEinbringung && a.hoechsterAnteil < mindestens) l.melde("Nicht unterstützt: Anteile aus einer Einbringung ohne Steuer, die unter 1 % liegen. Auch sie können zählen (§ 17 Abs. 6 EStG). Bitte an eine Steuerberatung wenden.");
   return a;

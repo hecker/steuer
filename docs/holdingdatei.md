@@ -1,6 +1,6 @@
 # Die Holdingdatei
 
-Eine JSON-Datei je Gesellschaft und Kalenderjahr, für GmbH und UG mit **einem** Gesellschafter, ohne Angestellte und ohne eigene Umsätze. Fertiges Beispiel: [`beispiel/holding-2026.json`](../beispiel/holding-2026.json).
+Eine JSON-Datei je Gesellschaft und Kalenderjahr, für GmbH und UG ohne Angestellte und ohne eigene Umsätze, deren Gesellschafter Privatpersonen sind. Fertige Beispiele: [`holding-2026.json`](../beispiel/holding-2026.json) mit einem Gesellschafter und [`holding-gesellschafter-2026.json`](../beispiel/holding-gesellschafter-2026.json) mit drei.
 
 Du beschreibst, **was passiert ist**. Die doppelte Buchführung macht das Programm daraus.
 
@@ -24,12 +24,33 @@ pnpm steuern holding <datei> --ebilanz --ohne-auszug "<Grund>"       # E-Bilanz 
 | Abschnitt | Felder |
 | --- | --- |
 | `format`, `jahr` | `"steuern-holding/1"`, 2025 bis 2027 |
-| `gesellschaft` | `name`, `rechtsform` (`gmbh`, `ug`), `sitz`, `hebesatz` (Zahl, von der Gemeinde), `gesellschafter`, `kirchensteuer` (`true`, wenn der Gesellschafter kirchensteuerpflichtig ist) |
+| `gesellschaft` | `name`, `rechtsform` (`gmbh`, `ug`), `sitz`, `hebesatz` (Zahl, von der Gemeinde), `gesellschafter` (ein Name, bei mehreren eine Liste, siehe unten), `kirchensteuer` (`true`, wenn ein Gesellschafter kirchensteuerpflichtig ist) |
 | `zweck` | siehe unten |
 | `umsatzsteuer` | siehe unten |
-| `ausschluss` | 19 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/holding/format.ts). |
+| `ausschluss` | 19 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund, außer bei `mehrereGesellschafter`: Das muss zu `gesellschafter` passen. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/holding/format.ts). |
 | `annahmen` | nur bei SAFE oder Wandlung, siehe unten |
 | `wahlrechte` | nur bei kleinen Rechnungen über den Jahreswechsel, siehe unten |
+
+### `gesellschafter`: mehrere Gesellschafter
+
+```json
+"gesellschafter": [
+  {"name": "Ada Beispiel", "anteil": "15000,00", "art": "privat"},
+  {"name": "Ben Muster", "anteil": "10000,00", "art": "privat"}
+]
+```
+
+`anteil` ist der Teil am Stammkapital in vollen Euro ([§ 5 Abs. 2 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__5.html)). Alle zusammen ergeben Konto 2000. Dazu kommt `"mehrereGesellschafter": true` unter `ausschluss`. Dann brauchen diese Einträge mehr Felder:
+
+| Eintrag | Zusätzlich |
+| --- | --- |
+| Darlehen an oder vom Gesellschafter | `gesellschafter`: der Name. Bei Zinsen an Gesellschafter auch `ueber25Prozent`: `true`, wenn die Person mehr als 25 % hält oder einer solchen Person nahesteht. Das braucht nur die E-Bilanz |
+| `einlage`, `einzahlungen` bei der Gründung | `gesellschafter`: der Name. Jeder zahlt im Jahr genau nach seinem Anteil |
+| `ausschuettung` | `nachAnteilen`, `kapitalertragsteuer`, `solidaritaetszuschlag`, `kirchensteuer` |
+
+Die Steuer auf die Ausschüttung rechnet [`ausschuettung`](ausschuettungsdatei.md). Übernimm die Beträge aus `fuerAbschluss`. Das gilt auch für einen einzigen Gesellschafter mit Kirchensteuer. `steuerGezahlt` daraus wird ein eigener Vorgang `steuerzahlung`.
+
+**Abbruch:** eine Gesellschaft als Gesellschafter, eine Verteilung oder Zuzahlung, die nicht den Anteilen folgt, und eigene Anteile. Die Regeln mit Quellen stehen im [Holding-Wissen, Abschnitt 6](../holding/wissen/README.md#6-geschäfte-mit-gesellschaftern).
 
 ### `zweck`: offenlegen oder nur hinterlegen?
 
@@ -133,7 +154,7 @@ Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt 
 | 2110 | Rückstellung für Abschluss und Offenlegung |
 | 2200 | offene Rechnungen |
 | 2300 bis 2309, 2310 | Darlehen vom Gesellschafter, offene Zinsen daraus |
-| 2400 | einbehaltene, noch nicht abgeführte Kapitalertragsteuer mit Soli |
+| 2400 | einbehaltene, noch nicht abgeführte Kapitalertragsteuer mit Soli und Kirchensteuer |
 | 2510 bis 2599 | eingeforderte, noch nicht gezahlte Einlage je Beteiligung: 2510 gehört zu 1010 |
 
 Das ist ein eigener kleiner Kontenplan, kein DATEV-Kontenrahmen.
@@ -171,8 +192,8 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 | `darlehen-auszahlung`, `darlehen-rueckzahlung`, `zinszahlung` | `darlehen`, `betrag` |
 | `wandlung` | `darlehen`, `beteiligung`, `anteil`, `zinsen` (`gewandelt` oder `bar`), `mitAbschlag` |
 | `bankzinsen` | `betrag`, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
-| `einlage` | `betrag`: Zuzahlung des Gesellschafters in die Kapitalrücklage |
-| `ausschuettung` | `betrag` vor Steuerabzug. Nur aus dem Gewinnvortrag. |
+| `einlage` | `betrag`: Zuzahlung in die Kapitalrücklage, bei mehreren Gesellschaftern je Person ein Vorgang mit `gesellschafter` |
+| `ausschuettung` | `betrag` vor Steuerabzug. Nur aus dem Gewinnvortrag. Bei mehreren Gesellschaftern oder Kirchensteuer auch die einbehaltene Steuer, siehe [oben](#gesellschafter-mehrere-gesellschafter) |
 | `steuerzahlung` | `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`, `kapitalertragsteuer`, `umsatzsteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `erledigt` (`true`, wenn der Bescheid für das Vorjahr abgeschlossen ist) |
 
 `kategorie`: `rechtsberatung`, `software`, `kontofuehrung`, `beitraege`, `jahresabschluss`, `sonstige`, `nicht-abziehbar`.

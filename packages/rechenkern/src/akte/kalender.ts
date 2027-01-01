@@ -24,7 +24,7 @@ function gefaltet(zeile: string): string {
   return [...teile, teil].join("\r\n");
 }
 
-/** Immer gleich für dieselbe Frist, damit ein Kalender sie beim nächsten Mal wiedererkennt. Der Name ist daraus nicht zu lesen. */
+/** Immer gleich für dieselbe Frist, damit ein Kalender sie beim nächsten Mal wiedererkennt. Der Name ist daraus nicht zu lesen. steuern.dev bleibt, sonst stünde jede Frist nach dem nächsten Import doppelt da. */
 const uid = (f: Uebersichtsfrist): string => `${pruefzahl(`${f.akte}\n${f.kennung}`)}@steuern.dev`;
 
 const kurz = (t: Tag): string => t.replaceAll("-", "");
@@ -47,5 +47,5 @@ export function kalenderdatei(fristen: readonly Uebersichtsfrist[], heute: Tag):
     "TRANSP:TRANSPARENT",
     "END:VEVENT",
   ]);
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//steuern.dev//steuern//DE", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Steuerfristen", ...termine, "END:VCALENDAR", ""].map(gefaltet).join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//steuer.so//steuern//DE", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Steuerfristen", ...termine, "END:VCALENDAR", ""].map(gefaltet).join("\r\n");
 }

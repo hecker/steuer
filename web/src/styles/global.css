@@ -456,7 +456,8 @@ section {
 /* Am Handy führen die Links ins Leere: Dort laufen diese Agenten nicht. Zu sehen ist nur, womit es geht. */
 @media (hover: none) and (pointer: coarse) {
   .kopf a,
-  .fuss > a {
+  .fuss > a,
+  .fuss button {
     padding-block: 0.7rem;
   }
 
@@ -614,6 +615,10 @@ section {
 
 .text li::marker {
   color: var(--leise);
+}
+
+.text code {
+  overflow-wrap: anywhere;
 }
 
 .text strong {

@@ -1,0 +1,40 @@
+{
+  "format": "steuern-erbfall/1",
+  "verstorben": "Karl Muster (erfunden)",
+  "erbe": "Lena Muster (erfunden)",
+  "todestag": "2026-12-10",
+  "bekanntSeit": "2026-12-10",
+  "annahme": "offen",
+  "ausschlagungEingang": null,
+  "ueberschuldet": "nein",
+  "letzterWohnsitzNurAusland": false,
+  "aufenthaltBeiFristbeginn": "deutschland",
+  "testament": null,
+  "erben": 2,
+  "aufteilung": null,
+  "verheiratet": false,
+  "steuerberatung": false,
+  "umsatzsteuer": "nein",
+  "vorjahr": "erledigt",
+  "offeneJahre": [],
+  "nachlass": {
+    "immobilie": false,
+    "vermietung": false,
+    "depot": true,
+    "firmenanteile": false,
+    "ausland": false,
+    "betrieb": null
+  },
+  "unversteuert": null,
+  "erledigt": [],
+  "ausschluss": {
+    "todestagUnklar": false,
+    "auslaendischesRecht": false,
+    "nichtSelbst": false,
+    "erbeVerstorben": false,
+    "erbfolgeUnklar": false,
+    "keinErbe": false,
+    "andereVerwalten": false,
+    "besondererBetrieb": false
+  }
+}
