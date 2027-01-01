@@ -91,7 +91,7 @@ Nenne die Fristen aus der Ausgabe. Jeden Schritt macht der Mensch selbst:
 4. **E-Bilanz:** „Mein ELSTER“ nimmt sie nicht an, nötig ist ein eigenes Programm. Die Konten dafür gibt `--saldenliste` aus. Der Import ist noch nicht ausprobiert. Nimmt das Programm des Menschen fertige XBRL-Dateien, geht auch `--ebilanz > ~/Steuern/gmbh-2026/ebilanz.xml`. Dafür braucht die Abschlussdatei den Abschnitt `ebilanz` und bei jedem Geldkonto `art` (`docs/abschlussdatei.md`). Sag dazu, dass die Datei ein Entwurf ist: Das Prüfprogramm ERiC der Finanzverwaltung hat sie noch nicht geprüft. Vor dem Senden Bilanzsumme und Jahresergebnis vergleichen.
 5. **Körperschaftsteuer- und Gewerbesteuererklärung** in „Mein ELSTER“. Steht bei der Zeile „offen“, sucht das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Weicht die Berechnung dort ab: nicht senden, den Unterschied suchen.
 6. **Umsatzsteuer-Jahreserklärung:** `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`.
-7. **Unternehmensregister:** hinterlegen oder offenlegen, je nach Ergebnis.
+7. **Unternehmensregister:** hinterlegen oder offenlegen, je nach Ergebnis. Die Unterlagen dafür und die Vorlage für den Beschluss aus Schritt 3: `.agents/skills/offenlegung/SKILL.md`.
 8. **Bescheide** später mit der Ausgabe vergleichen. Beide Dateien und die JSON-Ausgabe für das nächste Jahr aufheben.
 
 Sieht eine Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.

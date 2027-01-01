@@ -76,3 +76,7 @@ export { type Anlagenspiegel } from "./gmbh/anlagen.ts";
 export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz } from "./gmbh/ebilanz.ts";
 export * from "./schenkung/format.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
+export * from "./offenlegung/format.ts";
+export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
+export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
+export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";

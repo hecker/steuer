@@ -79,6 +79,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anlage KAP: Vorabpauschale und Teilfreistellung für Fonds in ausländischen Depots sind nicht recherchiert, das Programm bricht ab. Kirchensteuer auf Kapitalerträge ebenso.
 - Schenkung und Erbschaft: Ob das Stiefkind eines verstorbenen Kindes 200.000 € oder 400.000 € Freibetrag hat (§ 16 Abs. 1 Nr. 2 ErbStG). H E 15.1 stellt Stiefkinder nur für die Steuerklasse gleich. Der Mensch wählt das Verhältnis, die Doku rät zur Klärung.
 - Schenkung und Erbschaft: Ob ein Ereignis am Geburtstag noch zur jüngeren Altersstufe zählt (§ 17 Abs. 2 ErbStG: „mehr als 5 bis zu 10 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe, ab dem 27. Geburtstag gibt es nichts mehr.
+- Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
+- Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
+- Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
