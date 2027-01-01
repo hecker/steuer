@@ -44,7 +44,8 @@
         "anteil": "10000,00"
       }
     ],
-    "ausschuettung": "0,00"
+    "ausschuettung": "0,00",
+    "fruehereAusschuettungen": "0,00"
   },
   "ausschluss": {
     "abschlussWeichtAb": false,

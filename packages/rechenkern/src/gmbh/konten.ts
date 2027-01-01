@@ -91,6 +91,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["2210", "Anzahlungen von Kunden", "passiv", "C.3"],
   ["2300", "Darlehen von Gesellschaftern", "passiv", "C.8"],
   ["2350", "Bankdarlehen", "passiv", "C.2"],
+  ["2400", "Einbehaltene Steuer auf Ausschüttungen", "passiv", "C.8"],
   ["2410", "Geschuldete Umsatzsteuer", "passiv", "C.8"],
   ["2420", "Guthaben von Kunden", "passiv", "C.8"],
   ["2430", "Offene Löhne, Lohnsteuer und Sozialabgaben", "passiv", "C.8"],
@@ -178,5 +179,5 @@ export function erloeskonto(b: Einnahme): string {
 }
 
 export const GMBH_KONTEN: ReadonlyMap<string, Konto> = new Map(FEST.map(([nummer, name, art, posten]) => [nummer, { nummer, name, art, posten }]));
-/** Konten, für die es einen Schlusssaldo des Vorjahres geben kann. 2040 wird am Jahresende in 2015 und 2030 verrechnet, 1350 gibt es nur im Gründungsjahr. */
-export const SALDENKONTEN: ReadonlySet<string> = new Set([...GMBH_KONTEN.values()].filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040" && k.nummer !== "1350").map((k) => k.nummer));
+/** Konten, für die es einen Schlusssaldo des Vorjahres geben kann. 2040 wird am Jahresende in 2015 und 2030 verrechnet, 2400 ist dann immer bezahlt, 1350 gibt es nur im Gründungsjahr. */
+export const SALDENKONTEN: ReadonlySet<string> = new Set([...GMBH_KONTEN.values()].filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040" && k.nummer !== "2400" && k.nummer !== "1350").map((k) => k.nummer));

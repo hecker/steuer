@@ -15,7 +15,7 @@ export const GMBH_AUSSCHLUESSE = {
   liquidation: "Die Gesellschaft ist aufgelöst oder wird abgewickelt.",
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
   gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
-  ausschuettung: "In diesem Jahr wurde Gewinn ausgeschüttet oder eine Ausschüttung beschlossen.",
+  ausschuettung: "In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt.",
   kapital: "Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu. Die Einlagen bei der Gründung zählen nicht, sie stehen unter „gruendung“.",
   beteiligungen: "Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.",
   immobilien: "Die Gesellschaft besitzt ein Grundstück oder Gebäude.",
@@ -79,6 +79,20 @@ export interface GmbhSteuerzahlung {
   datum: Tag;
 }
 
+/** Ausschüttung eines festgestellten Gewinns früherer Jahre, in diesem Jahr beschlossen und ausgezahlt. Die Werte rechnet der Befehl „ausschuettung“. */
+export interface GmbhAusschuettung {
+  beschlossenAm: Tag;
+  ausgezahltAm: Tag;
+  /** vor Steuern */
+  betrag: Cent;
+  kapitalertragsteuer: Cent;
+  solidaritaetszuschlag: Cent;
+  kirchensteuer: Cent;
+  /** tatsächlich an das Finanzamt gezahlt, Kapitalertragsteuer auf volle Euro abgerundet */
+  steuerGezahlt: Cent;
+  steuerGezahltAm: Tag;
+}
+
 /** andere: z. B. ein Guthaben bei einem Zahlungsdienst, der keine Bank ist */
 export const GELDKONTO_ARTEN = ["bank", "kasse", "andere"] as const;
 
@@ -119,5 +133,6 @@ export interface Abschlussangaben {
   /** Zinsen und Zuschläge zu Steuern, je Ausgabe der Buchungsdatei */
   nebenleistungen: readonly (Nebenleistung & { buchung: string })[];
   steuern: readonly GmbhSteuerzahlung[];
+  ausschuettungen: readonly GmbhAusschuettung[];
   ebilanz: Gesellschaftsangaben | null;
 }

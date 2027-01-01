@@ -26,6 +26,8 @@ Es passt für kleine GmbH und UG im Inland, Geschäftsjahr bis zum 31.12., auch 
 
 **Zuerst fragen: Kann die Gesellschaft alle Rechnungen bezahlen, auch in den nächsten 24 Monaten?** Bei Nein oder Zweifel hier aufhören und zu sofortiger Rechtsberatung raten.
 
+Wurde in diesem Jahr Gewinn ausgeschüttet? Dann gehört das unter `ausschuettungen`, mit den Werten aus `.agents/skills/gewinnausschuettung/SKILL.md`.
+
 Geh dann alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/gmbh/format.ts` unter `GMBH_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` unter „Nicht unterstützt“ nennt.
 
 **Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug. Dann:

@@ -105,6 +105,8 @@ test("UG mit gesetzlicher Rücklage: Bilanzgewinn in beiden Jahren, mit Vortrag 
   // Davon 20.000 ausgeschüttet
   assert.equal(e.ergebnisverwendung?.neuerVortragCent, 2_952_127);
   assert.match(e.protokoll ?? "", /Gesetzliche Rücklage nach § 5a Abs\. 3 GmbHG: -16\.507,10 €/);
+  // Auszahlung erst im übernächsten Jahr: Ein Verlust dazwischen wäre nicht zu sehen
+  bricht(() => holding((d) => { mitFirma(d); d.beschluss.auszahlungAm = "2028-01-10"; }, ug), /Ein Verlust in der Zwischenzeit/);
   bricht(() => holding((d) => { mitFirma(d); d.firma = "Muster Kranichsee GmbH"; }, ug), /UG \(haftungsbeschränkt\)/);
 });
 
@@ -194,6 +196,12 @@ test("Beschluss: Verteilung nach Anteilen, Grenze der Ausschüttung (§ 29 GmbHG
   assert.equal(e.protokoll?.match(/Ja-Stimmen/g)?.length, 2);
   assert.equal(mit("18989,15").ergebnisverwendung?.neuerVortragCent, 0);
   bricht(() => mit("18989,16"), /höchstens 18\.989,15 €/);
+  // Seit dem Jahresende schon 8.000 ausgeschüttet: 18.989,15 − 8.000 = 10.989,15
+  const frueher = (betrag: string) => laden((d) => { Object.assign(d.beschluss, { ausschuettung: betrag, auszahlungAm: "2027-07-15", fruehereAusschuettungen: "8000,00" }); });
+  assert.equal(frueher("10000,00").ergebnisverwendung?.neuerVortragCent, 98_915);
+  assert.match(frueher("10000,00").protokoll ?? "", /Seit dem 31\.12\.2026 schon ausgeschüttet: -8\.000,00 €/);
+  bricht(() => frueher("10989,20"), /höchstens 10\.989,15 €/);
+  bricht(() => laden((d) => { delete d.beschluss.fruehereAusschuettungen; }), /fruehereAusschuettungen/);
   bricht(() => mit("0,01"), /nicht auf den Cent/);
   bricht(() => laden((d) => { d.beschluss.gesellschafter.pop(); }), /ergeben 15\.000,00 €, das Stammkapital ist 25\.000,00 €/);
   bricht(() => laden((d) => { d.beschluss.alleAnwesend = false; }), /§ 51 GmbHG/);

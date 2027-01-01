@@ -75,6 +75,8 @@ export interface Beschlussangaben {
   ort: string;
   gesellschafter: Gesellschafter[];
   ausschuettung: Cent;
+  /** seit dem Ende des Geschäftsjahres, vor diesem Beschluss */
+  fruehereAusschuettungen: Cent;
   auszahlungAm: Tag | null;
 }
 

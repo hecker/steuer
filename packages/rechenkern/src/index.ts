@@ -101,6 +101,9 @@ export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "
 export * from "./liquidation/format.ts";
 export { type Liquidationsbilanz, type Liquidationsergebnis, berechneLiquidation } from "./liquidation/liquidation.ts";
 export { type Steuerfolge } from "./liquidation/gesellschafter.ts";
+export * from "./ausschuettung/format.ts";
+export { type Privatweg } from "./ausschuettung/privat.ts";
+export { type Ausschuettungsergebnis, type Gesellschaftersteuer, type KapitalertragsteuerAnmeldung, berechneAusschuettung, kapitalertragsteuern } from "./ausschuettung/ausschuettung.ts";
 export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";

@@ -20,6 +20,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
+| `ausschuettung-2026.json` | Werkstatt schüttet 20.000 € an zwei Personen aus, eine mit Kirchensteuer, mit privatem Vergleich |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `vorauszahlungen-2027.json` | Fahrradwerkstatt verliert einen großen Kunden: Steuern geschätzt, Vorauszahlungen zu hoch, Betrag zum Zurücklegen |
 | `vorauszahlungen-atelier-2026.json` | Atelier, Schätzung mit Gewinn und Umsatzsteuer aus `atelier-2026.json` |
@@ -285,3 +286,11 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Verspätungszuschlag: 1.8.2025 bis 18.12.2026 sind 17 angefangene Monate. 0,25 % von 7.080 € sind 17,70 €, also der Mindestbetrag von 25 €. 17 × 25 = **425 €**
 - Zinsen: 1.6. bis 18.12.2026 sind 6 volle Monate. 7.080 € abgerundet auf 7.050 €, × 6 × 0,15 % = 63,45 €, abgerundet **63 €**
 - Säumniszuschlag: Der 10.10.2026 ist ein Samstag, fällig also am 12.10. Gezahlt am 14.12., das sind 3 angefangene Monate. 1 % von 1.200 € × 3 = **36 €**
+
+**Ausschüttung 2026:** 20.000 € aus 31.000 + 4.000 = 35.000 €, auf neue Rechnung bleiben **15.000 €**.
+
+- Anna, 60 %, mit 9 % Kirchensteuer: 12.000 / 4,09 = 2.933,99 € Kapitalertragsteuer, 161,36 € Soli, 264,06 € Kirchensteuer, Auszahlung **8.640,59 €**
+- Ben, 40 %: 8.000 × 25 % = 2.000 €, 110 € Soli, Auszahlung **5.890,00 €**
+- Finanzamt: 4.933 (abgerundet) + 271,36 + 264,06 = **5.468,42 €**, am Tag der Auszahlung, Montag, 15.06.2026
+- Ben privat, fester Satz: (8.000 − 1.000) × 25 % = 1.750 € und 96,25 € Soli = **1.846,25 €**
+- Ben privat, Teileinkünfte: 60 % von 8.000 minus 60 % von 500 = 4.500 €. Tarif 2026 auf 34.500 € minus Tarif auf 30.000 €: 5.520 − 4.217 = **1.303 €**

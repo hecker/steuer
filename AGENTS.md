@@ -17,6 +17,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | Abschluss beim Unternehmensregister hinterlegen oder veröffentlichen, Beschluss der Gesellschafter | `.agents/skills/offenlegung/SKILL.md` |
+| Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung | `.agents/skills/gewinnausschuettung/SKILL.md` |
 | Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
 | Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
@@ -87,6 +88,7 @@ pnpm steuern holding beispiel/holding-2026.json                   # auch --json,
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste, --ebilanz
 pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-gruendung-abschluss-2026.json  # Jahr der Gründung
 pnpm steuern offenlegung beispiel/offenlegung-gmbh-2026.json --anlage beispiel/gmbh-2026.json --anlage beispiel/gmbh-abschluss-2026.json  # auch --json, --rtf, --protokoll
+pnpm steuern ausschuettung beispiel/ausschuettung-2026.json         # auch --json, --protokoll, --bescheinigung
 pnpm steuern bescheid beispiel/bescheid-2025.json                 # auch --json
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml                # auch PDF mit Rechnungsdaten, --json
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml  # auch --json, --angaben

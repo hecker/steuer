@@ -49,6 +49,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht |
 | `nebenleistungen` | freiwillig, Zinsen und Zuschläge zu Steuern, siehe [unten](#nebenleistungen) |
 | `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
+| `ausschuettungen` | freiwillig, Ausschüttungen dieses Jahres, siehe [unten](#ausschuettungen) |
 | `ebilanz` | freiwillig, siehe [unten](#ebilanz) |
 
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
@@ -116,6 +117,25 @@ Im Jahr der Gründung gibt es kein Vorjahr. Dann steht dieser Abschnitt an seine
 - **Abbruch:** Sacheinlage, nicht voll eingezahltes Kapital, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
 - **Buchungsdatei:** `firma.gruendung` ist der Tag, an dem die Gesellschaft mit ihrer Tätigkeit anfing, Vorbereitungen zählen mit. Er liegt nie vor dem Notartermin. Die Einzahlungen der Gründer gehören nicht in die Buchungsdatei.
 - **Nächstes Jahr:** `folgejahr` aus `--json` gibt das `vorjahr` für die nächste Datei aus.
+
+### `ausschuettungen`
+
+Gewinn aus früheren Jahren, der in diesem Jahr beschlossen und ausgezahlt wurde. Der Befehl [`ausschuettung`](ausschuettungsdatei.md) rechnet die Werte und gibt sie mit `--json` unter `fuerAbschluss` aus. Trag ein, was wirklich gezahlt wurde.
+
+```json
+"ausschuettungen": [
+  {
+    "beschlossenAm": "2026-05-04", "ausgezahltAm": "2026-05-05", "betrag": "4000,00",
+    "kapitalertragsteuer": "1000,00", "solidaritaetszuschlag": "55,00", "kirchensteuer": "0,00",
+    "steuerGezahlt": "1055,00", "steuerGezahltAm": "2026-05-05"
+  }
+]
+```
+
+- `betrag` ist die ganze Ausschüttung vor Steuern. Sie darf nicht höher sein als der Gewinnvortrag samt Ergebnis des Vorjahres.
+- `steuerGezahlt` darf um höchstens 20 Cent vom gerechneten Betrag abweichen, denn das Formular kann anders runden. Der Unterschied ist Ertrag oder Aufwand.
+- Alle drei Tage müssen im Jahr des Abschlusses liegen.
+- `ausschluss.ausschuettung` bleibt `false`. `true` heißt: Es gab eine Ausschüttung, die hier nicht passt.
 
 ### `vorjahr`
 

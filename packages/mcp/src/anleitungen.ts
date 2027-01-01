@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const WURZEL = resolve(import.meta.dirname, "../../..");
-const FORMATE = ["buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "gewerbesteuerdatei", "vorauszahlungsdatei", "auskunftsdatei", "liquidationsdatei", "offenlegungsdatei", "verspaetungsdatei", "kontoabgleich", "auszugsdatei", "abruf", "e-rechnung"];
+const FORMATE = ["buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "gewerbesteuerdatei", "vorauszahlungsdatei", "auskunftsdatei", "liquidationsdatei", "offenlegungsdatei", "ausschuettungsdatei", "verspaetungsdatei", "kontoabgleich", "auszugsdatei", "abruf", "e-rechnung"];
 
 export interface Skill { name: string; titel: string; beschreibung: string }
 
@@ -26,6 +26,7 @@ const VORWORT = `Du arbeitest über den MCP-Server „steuern“ und hast vielle
 - Der Server liest nur. Kannst du selbst keine Dateien schreiben, zeig dem Menschen den vollständigen Inhalt der Buchungsdatei und bitte ihn, sie im freigegebenen Ordner zu speichern.
 - Dateien für „Mein ELSTER“, E-Bilanz und Unternehmensregister (--xml, --csv, --ebilanz, --saldenliste, --rtf) gibt es hier nicht. Die erzeugt der Mensch mit dem Programm im Terminal.
 - Den Brief von „schenkung … --schreiben“ und den Antrag von „auskunft … --schreiben“ findest du im Feld „brief“ desselben Ergebnisses. Sag dazu: nur verwenden, wenn jeder Satz stimmt, und die eckigen Klammern füllt der Mensch aus. Steht bei „auskunft“ etwas im Feld „warnung“, sag das zuerst.
+- „ausschuettung“: Die Vorlage für den Beschluss steht im Feld „protokoll“, die Steuerbescheinigungen stehen in „bescheinigungen“.
 - Das Protokoll von „offenlegung … --protokoll“ steht im Feld „protokoll“, der Inhalt der Datei für das Unternehmensregister im Feld „dokument“.
 - Die Briefe von „verspaetet … --vorlage“ stehen im Feld „vorlagen“ desselben Ergebnisses. Auch hier: nur verwenden, wenn jeder Satz stimmt. Ist „text“ leer, steht unter „grund“, warum der Brief nicht passt.
 - „pnpm abruf“ gibt es hier nicht, der Server geht nie ins Netz. Umsätze aus Qonto oder Stripe holt der Mensch selbst im Terminal. Die Dateien liest du danach mit „konto“.
