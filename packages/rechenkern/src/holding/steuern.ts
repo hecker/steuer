@@ -105,6 +105,11 @@ export function ausschuettung(betrag: Cent, ausschuettbarerGewinn: Cent, jahr: n
   return { ausEinlagekonto: betrag - ausGewinn, kapitalertragsteuer: kest, solidaritaetszuschlag: soli, auszahlung: betrag - kest - soli };
 }
 
+/** Nur unter 25.000 € Stammkapital gelten für die UG eigene Regeln: Rücklage und Versammlung (§ 5a Abs. 3 bis 5 GmbHG). */
+export function ugRegelnGelten(rechtsform: string, stammkapital: Cent, jahr: number): boolean {
+  return rechtsform === "ug" && stammkapital < ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");
+}
+
 /** UG: ein Viertel des Jahresüberschusses nach Abzug des Verlustvortrags (§ 5a Abs. 3 GmbHG), auf ganze Cent aufgerundet. */
 export function ugRuecklage(jahresueberschuss: Cent, verlustvortrag: Cent, jahr: number): Cent {
   const satz = BigInt(hundertstel(ladeWissen("jahresabschluss", jahr).wert("ugRuecklage")));

@@ -188,6 +188,8 @@
 
 **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer**
 
+- Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht
+- Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
 - Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen
 - Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen
@@ -225,6 +227,7 @@
 **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer**
 
 - Gründungsjahr, Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge
+- Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt
 - Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse
 - Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer
 - Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht

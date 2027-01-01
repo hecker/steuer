@@ -1,5 +1,6 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Nebenleistung, Nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
 
 export const HOLDING_FORMAT = "steuern-holding/1";
 
@@ -146,6 +147,10 @@ export const KOSTENARTEN = {
 } as const;
 export type Kostenart = keyof typeof KOSTENARTEN;
 
+export const HOLDING_NEBENLEISTUNGEN: Readonly<Record<Nebenleistungskonto, string>> = {
+  "233a abziehbar": "4310", "233a nicht abziehbar": "4315", "234bis237 abziehbar": "4320", "234bis237 nicht abziehbar": "4325", "andere abziehbar": "4330", "andere nicht abziehbar": "4335",
+};
+
 export const STEUERARTEN = ["koerperschaftsteuer", "solidaritaetszuschlag", "gewerbesteuer", "kapitalertragsteuer", "umsatzsteuer"] as const;
 export type Steuerart = (typeof STEUERARTEN)[number];
 
@@ -175,6 +180,8 @@ export type HoldingVorgang = Basis & (
     vorsteuer: Cent;
     leistungsdatum: Tag | null;
     ausland: Auslandsleistung | null;
+    /** Zinsen oder Zuschläge zu einer Steuer. Ersetzt das Konto der Kategorie. */
+    nebenleistung: Nebenleistung | null;
   }
   | { art: "kostenerstattung"; kategorie: Kostenart; betrag: Cent }
   | { art: "abgrenzung-aufloesung"; kategorie: Kostenart; betrag: Cent; steuerlichSchonAbgezogen: boolean }

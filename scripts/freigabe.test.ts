@@ -29,6 +29,8 @@ test("Fehlerhafte Versionen: vollständig und mit gleicher Warnung im Änderungs
     assert.ok(abschnitt(lies("CHANGELOG.md"), f.version)?.text.startsWith(warnung(f)), `CHANGELOG.md: Unter ${f.version} fehlt: ${warnung(f)}`);
   }
   assert.equal(new Set(liste.map((f) => f.version)).size, liste.length);
+  // Ohne Eintrag in der Liste warnen Programm, Website und Freigabetext nicht.
+  assert.equal(lies("CHANGELOG.md").split("> **Fehlerhaft, bitte nicht verwenden:**").length - 1, liste.length);
 });
 
 test("Freigabe nur mit gültiger neuer Version, Änderungsprotokoll und ohne lokale Änderungen", () => {
