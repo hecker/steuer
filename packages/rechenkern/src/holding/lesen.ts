@@ -10,7 +10,7 @@ import {
   HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Vorjahr,
   WANDLUNG_ANNAHMEN, type Wahlrechte, type Wertminderung, type Zahlung, ZINSMETHODEN, ZWECKE,
 } from "./format.ts";
-import { EINLAGENFORDERUNG, anfangswerte, leseGruendung, pruefeUgEinzahlung } from "./gruendung.ts";
+import { EINLAGENFORDERUNG, anfangswerte, leseGruendung, pruefeEinzahlung } from "./gruendung.ts";
 import { einlagenkonto, kontenplan } from "./konten.ts";
 import { abgerundet, vomHundert } from "./steuern.ts";
 
@@ -370,7 +370,7 @@ function leseEBilanz(l: HoldingLeser, jahr: number): EBilanzangaben {
 
 /** Im Gründungsjahr gibt es nichts aus früheren Jahren und nichts vor dem Notartermin. */
 function pruefeGruendungsjahr(h: Holding, g: NonNullable<Holding["gruendung"]>, fehler: string[]): void {
-  fehler.push(...pruefeUgEinzahlung(g, h.gesellschaft.rechtsform));
+  fehler.push(...pruefeEinzahlung(g, h.gesellschaft.rechtsform));
   const { status, voranmeldung } = h.umsatzsteuer;
   if (status !== "nicht-unternehmer" && voranmeldung === "quartal" && ladeWissen("umsatzsteuer", h.jahr).wert("gruenderMonatlich") === 1) {
     fehler.push(`umsatzsteuer: Wer ${h.jahr} als Unternehmer anfängt, meldet die Umsatzsteuer jeden Monat (§ 18 Abs. 2 Satz 4 UStG). Bitte „voranmeldung“ auf "monat" setzen.`);

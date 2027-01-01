@@ -102,6 +102,76 @@ test("Kosten vor der Gewerbesteuer: GWG, Bewirtung, nicht Abziehbares und Abgren
   }).gewerbesteuer.kostenVorBeginn, 142313);
 });
 
+test("Anlage im Gründungsjahr gekauft und wieder abgegangen", () => {
+  const laptop = (abgang: Datei, stand: string, eintragung = "2026-09-01") => () => gmbh((d) => {
+    Object.assign(buchung(d, "g01"), { netto: "18000,00", steuer: "3420,00", abgang });
+    Object.assign(d.a.gruendung, { eintragung, geschaeftsbeginn: null });
+    bank(d, stand);
+  });
+  const verkauf = { art: "verkauf", datum: "2026-10-20", steuerfall: "regel-19", netto: "15000,00", steuer: "2850,00", zahlungsdatum: "2026-10-20" };
+  // 18.000/36 × 7 Monate (April bis Oktober) = 3.500, davon April bis August 5/7 = 2.500. Davor auch: 1.350 + Miete 500 + 3.500.
+  // Bank 41.650 − 19.278 (Laptop teurer) + 17.850
+  const a = laptop(verkauf, "40222,00")();
+  assert.equal(a.gewerbesteuer.kostenVorBeginn, 785000);
+  // Gewinn 25.000 − 6.850 − 3.500 + (15.000 − 14.500) = 15.150. 23.000 × 3,5 % = 805, × 410 % = 3.300,50
+  assert.equal(a.ergebnisVorSteuernCent, 1515000);
+  assert.equal(a.gewerbesteuer.gewerbesteuer, 330050);
+  // Am Tag des Beginns verkauft geht, einen Tag später beginnen nicht
+  assert.equal(laptop(verkauf, "40222,00", "2026-10-20")().gewerbesteuer.kostenVorBeginn, 1350 * 100 + 50000 + 350000 + 300000);
+  bricht(laptop(verkauf, "40222,00", "2026-10-21"), /„g01“: Ein Verkauf vor dem 21\.10\.2026.*geschaeftsbeginn/);
+  // Im August kaputt: 5 Monate 2.500 und der Rest 15.500, alles davor
+  const kaputt = { art: "verschrottung", datum: "2026-08-15" };
+  assert.equal(laptop(kaputt, "22372,00")().gewerbesteuer.kostenVorBeginn, 535000 + 1800000);
+  // Beginn am 01.08.: April bis Juli 4/5 von 2.500 = 2.000, der Rest fällt danach weg. Die Miete ab Juni liegt weiter davor
+  assert.equal(laptop(kaputt, "22372,00", "2026-08-01")().gewerbesteuer.kostenVorBeginn, 535000 + 200000);
+});
+
+test("Im Voraus bezahlt: Der Zeitraum teilt die Kosten auch innerhalb des Gründungsjahres", () => {
+  const miete = (abgrenzungen: Datei[], rest: Datei = {}, stand = "41650,00") => () => gmbh((d) => {
+    Object.assign(buchung(d, "a04"), { leistungsdatum: "2026-05-02", rechnungsdatum: "2026-05-02", zahlungsdatum: "2026-05-02", ...rest });
+    d.a.abgrenzungen = abgrenzungen;
+    bank(d, stand);
+  });
+  const juni = { buchung: "a04", von: "2026-06-01", bis: "2026-12-31" };
+  // Juni bis Dezember liegt ganz nach dem 18.05.: wie im Beispiel 1.900 und 2.812,60
+  const a = miete([juni])();
+  assert.equal(a.gewerbesteuer.kostenVorBeginn, 190000);
+  assert.equal(a.gewerbesteuer.gewerbesteuer, 281260);
+  assert.deepEqual(a.folgejahr.vorjahr.abgegrenzt, []);
+  assert.ok(!a.hinweise.some((h) => h.includes("„a04“")));
+  // Ohne Zeitraum zählt der Tag der Leistung: 1.900 + 3.500, der Hinweis nennt die Buchung
+  const ohne = miete([])();
+  assert.equal(ohne.gewerbesteuer.kostenVorBeginn, 540000);
+  assert.ok(ohne.hinweise.some((h) => h.startsWith("Ganz zur Zeit vor dem 18.05.2026 zählen: „a03“ (500,00 €), „a04“ (3.500,00 €)")), ohne.hinweise.join("\n"));
+  // Mai bis Dezember: 17 von 245 Tagen = 242,86
+  assert.equal(miete([{ ...juni, von: "2026-05-01" }])().gewerbesteuer.kostenVorBeginn, 214286);
+  // Am Jahresende offen: geht, weil nichts ins nächste Jahr reicht
+  assert.equal(miete([juni], { zahlungsdatum: null }, "45150,00")().gewerbesteuer.kostenVorBeginn, 190000);
+  bricht(miete([{ ...juni, von: "2026-04-09" }]), /Der Zeitraum beginnt vor dem Notartermin/);
+  bricht(miete([{ ...juni, buchung: "e01" }]), /„e01“ ist eine Einnahme.*nichts zu verteilen/);
+  bricht(miete([juni], { leistungsdatum: "2027-01-02" }), /der Tag der Leistung liegt aber später/);
+});
+
+test("Holding: Zeitraum innerhalb des Gründungsjahres", () => {
+  // Konto 20 für September: 6 von 30 Tagen vor dem 07.09. = 4. 527 − 20 + 4
+  const a = holding((d) => { d.vorgaenge.find((v: Datei) => v.betrag === "20,00").zeitraum = { von: "2026-09-01", bis: "2026-09-30" }; });
+  assert.equal(a.gewerbesteuer.kostenVorBeginn, 51100);
+  assert.ok(!a.hinweise.some((h) => h.startsWith("Ganz zur Zeit")));
+  assert.ok(holding().hinweise.some((h) => h.startsWith("Ganz zur Zeit vor dem 07.09.2026")));
+});
+
+test("GmbH: Mindesteinzahlung vor der Eintragung", () => {
+  const ein = (vorher: string, nachher: string, stammkapital = "25000,00", stand = "41650,00") => () => gmbh((d) => {
+    Object.assign(d.a.gruendung, { stammkapital, einzahlungen: [{ datum: "2026-05-18", betrag: vorher }, { datum: "2026-09-01", betrag: nachher }] });
+    bank(d, stand);
+  });
+  assert.equal(ein("12500,00", "12500,00")().bilanz.summeCent, 4895000);
+  bricht(ein("12499,99", "12500,01"), /mindestens 12\.500,00.*§ 7 Abs\. 2 GmbHG/);
+  // Ein Viertel von 60.000 ist mehr als 12.500
+  assert.equal(ein("15000,00", "45000,00", "60000,00", "76650,00")().bilanz.summeCent, 8395000);
+  bricht(ein("14999,99", "45000,01", "60000,00", "76650,00"), /mindestens 15\.000,00/);
+});
+
 test("Eintragung erst im nächsten Jahr: keine Gewerbesteuer, kein Verlustvortrag dafür", () => {
   const ohneEinnahmen = (d: Gmbh): void => {
     d.b.buchungen = d.b.buchungen.filter((x: Datei) => x.art !== "einnahme");

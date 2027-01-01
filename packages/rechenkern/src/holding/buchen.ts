@@ -58,6 +58,8 @@ export interface Merkposten {
   ausEinlagekonto: Cent;
   /** Nur im Gründungsjahr: Kosten aus der Zeit vor der Gewerbesteuer, die die Körperschaftsteuer mindern */
   kostenVorGewerbesteuer: Cent;
+  /** Vorgänge ohne Zeitraum, die ganz vor dem Beginn der Gewerbesteuer zählen */
+  ganzVorGewerbesteuer: string[];
   /** Der Teil davon, der Zinsen sind */
   zinsenVorGewerbesteuer: Cent;
   hinweise: string[];
@@ -130,7 +132,7 @@ export class Buchhalter {
     this.ausschuettbar = summe(["2010", "2015", "2020", "2030"].map((k) => this.journal.saldo(k))) - h.vorjahr.abgrenzungNurHandelsbilanz - h.vorjahr.einlagekonto;
     const leer = (): Guthaben => ({ einbehalten: 0, vorausgezahlt: 0 });
     this.merk = {
-      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, zinsenVorGewerbesteuer: 0, hinweise: [],
+      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], zinsenVorGewerbesteuer: 0, hinweise: [],
       steuernVorjahre: { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 }, umsatzsteuer: [],
       abgrenzungen: [], abgrenzungNurHandelsbilanz: h.vorjahr.abgrenzungNurHandelsbilanz,
       guthaben: { koerperschaftsteuer: leer(), solidaritaetszuschlag: leer(), gewerbesteuer: leer() },
@@ -188,10 +190,12 @@ export class Buchhalter {
     }
   }
 
-  private merkeVorGewerbesteuer(datum: Tag, kategorie: keyof typeof KOSTENARTEN, betrag: Cent, zeitraum: { von: Tag; bis: Tag } | null = null, gruendungskosten = false): void {
+  private merkeVorGewerbesteuer(datum: Tag, kategorie: keyof typeof KOSTENARTEN, betrag: Cent, zeitraum: { von: Tag; bis: Tag } | null = null, gruendungskosten = false): Cent {
     const g = this.h.gruendung;
     // Nicht abziehbare Kosten sind im Gewinn für die Gewerbesteuer schon wieder enthalten.
-    if (g && kategorie !== "nicht-abziehbar") this.merk.kostenVorGewerbesteuer += vorGewerbesteuer(g, betrag, datum, zeitraum, gruendungskosten);
+    const vorher = g && kategorie !== "nicht-abziehbar" ? vorGewerbesteuer(g, betrag, datum, zeitraum, gruendungskosten) : 0;
+    this.merk.kostenVorGewerbesteuer += vorher;
+    return vorher;
   }
 
   private buche(v: HoldingVorgang): void {
@@ -342,7 +346,9 @@ export class Buchhalter {
       this.waehleAbgrenzung(v, ausgabe, spaeter);
       if (this.merk.abgrenzungNurHandelsbilanz === vorher) jahresteil -= spaeter;
     }
-    if (!neben?.includes("nicht")) this.merkeVorGewerbesteuer(v.leistungsdatum ?? v.ausland?.leistungsdatum ?? v.datum, v.kategorie, jahresteil, v.zeitraum, v.gruendungskosten);
+    if (neben?.includes("nicht")) return;
+    const vorher = this.merkeVorGewerbesteuer(v.leistungsdatum ?? v.ausland?.leistungsdatum ?? v.datum, v.kategorie, jahresteil, v.zeitraum, v.gruendungskosten);
+    if (vorher !== 0 && !v.zeitraum && !v.gruendungskosten) this.merk.ganzVorGewerbesteuer.push(`„${v.text}“ (${alsText(vorher)})`);
   }
 
   /** Die Handelsbilanz grenzt immer ab (§ 250 Abs. 1 HGB). Steuerlich kann das bei kleinen Ausgaben unterbleiben (§ 5 Abs. 5 Satz 2 EStG). */

@@ -94,21 +94,12 @@ Nur im Jahr der Gründung, **statt** `vorjahr`. Das Programm macht daraus die Er
 }
 ```
 
-| Feld | Bedeutung |
-| --- | --- |
-| `vertrag` | Tag beim Notar. Hier beginnen Geschäftsjahr und Körperschaftsteuer |
-| `eintragung` | Tag der Eintragung in das Handelsregister, auch wenn er im nächsten Jahr liegt |
-| `geschaeftsbeginn` | erster Tag mit Tätigkeit nach außen, z. B. Kauf der ersten Beteiligung. `null`, wenn es noch keine gab |
-| `stammkapital`, `aufgeld` | laut Gesellschaftsvertrag. Aufgeld ist, was die Gründer darüber hinaus in die Rücklage zahlen, sonst `"0,00"` |
-| `sofortFaellig` | Teil davon, der laut Vertrag sofort zu zahlen ist. Nur er steht als Anspruch in der Eröffnungsbilanz. Mit Aufgeld geht nur der ganze Betrag |
-| `nurGeld` | `true`, wenn alle Einlagen Geld sind |
-| `einzahlungen` | `datum` und `betrag` jeder Einzahlung der Gründer. Am 31.12. muss alles da sein |
-| `kostenLautVertrag` | so viel Gründungskosten trägt die Gesellschaft laut Gesellschaftsvertrag höchstens, `"0,00"`, wenn dort nichts steht |
+Die Felder stehen in der [Abschlussdatei](abschlussdatei.md#gruendung). `geschaeftsbeginn` ist bei einer Holding meist der Kauf der ersten Beteiligung.
 
 Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `kosten` das Feld `"gruendungskosten": true`. `anteilJahresbeginn` ist bei jeder Beteiligung `"0"`.
 
-- **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Für GmbH und UG ist das nicht ausdrücklich belegt, der Hinweis im Ergebnis nennt den Betrag.
-- **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, mach je Monat einen Vorgang oder nutz `zeitraum`, wenn sie über den 31.12. reicht. Sonst zählt der Tag der Leistung für den ganzen Betrag.
+- **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
+- **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, gib `zeitraum` an, auch wenn er vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
 - **Abbruch:** Sacheinlage, nicht voll eingezahltes Kapital, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
 - **Auch das bricht ab:** Dividenden aus einer Beteiligung ab 10 %, und Kauf, Verkauf oder verliehenes Geld vor dem Beginn der Gewerbesteuer.
 - **Umsatzsteuer:** Wer 2027 als Unternehmer anfängt, meldet jeden Monat (§ 18 Abs. 2 Satz 4 UStG).

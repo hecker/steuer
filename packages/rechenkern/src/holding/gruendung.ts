@@ -1,6 +1,6 @@
 import { type Tag, frueherer, jahrVon, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Posten } from "./abschluss.ts";
 import type { Vorjahr } from "./format.ts";
@@ -79,12 +79,18 @@ export function leseGruendung(l: HoldingLeser, jahr: number): Gruendung {
   return g;
 }
 
-export function pruefeUgEinzahlung(g: Gruendung, rechtsform: string): string[] {
-  const mindestens = ladeWissen("jahresabschluss", jahrVon(g.vertrag)).wert("mindeststammkapital");
+/** So viel Geld muss vor der Anmeldung beim Handelsregister da sein (§ 5a Abs. 2, § 7 Abs. 2 GmbHG). */
+export function pruefeEinzahlung(g: Gruendung, rechtsform: string): string[] {
+  const jahr = jahrVon(g.vertrag);
+  const wissen = ladeWissen("gruendung", jahr);
   const vorher = summe(g.einzahlungen.filter((z) => z.datum <= g.eintragung).map((z) => z.betrag));
-  return rechtsform === "ug" && g.stammkapital < mindestens && vorher < g.stammkapital
-    ? [`gruendung: Bei einer UG muss das ganze Stammkapital vor der Anmeldung beim Handelsregister eingezahlt sein (§ 5a Abs. 2 GmbHG). Bis zur Eintragung am ${tagAlsText(g.eintragung)} sind es laut Datei nur ${alsText(vorher)}. Bitte die Tage prüfen.`]
-    : [];
+  const ug = rechtsform === "ug" && g.stammkapital < ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");
+  const noetig = ug ? g.stammkapital : Math.max(wissen.wert("gmbhMindesteinzahlung"), prozent(g.stammkapital, wissen.wert("gmbhMindesteinzahlungAnteil")));
+  if (vorher >= noetig) return [];
+  const regel = ug
+    ? "Bei einer UG muss das ganze Stammkapital vor der Anmeldung beim Handelsregister eingezahlt sein (§ 5a Abs. 2 GmbHG)"
+    : `Bei einer GmbH müssen vor der Anmeldung beim Handelsregister mindestens ${alsText(noetig)} eingezahlt sein (§ 7 Abs. 2 GmbHG)`;
+  return [`gruendung: ${regel}. Bis zur Eintragung am ${tagAlsText(g.eintragung)} sind es laut Datei nur ${alsText(vorher)}. Bitte die Tage prüfen.`];
 }
 
 /** Anfangswerte der neuen Gesellschaft in der Form des Vorjahres */
@@ -157,7 +163,7 @@ export function pruefeGruendungskosten(g: Gruendung, kosten: readonly Kostenpost
   const markiert = kosten.filter((k) => k.gruendungskosten);
   const gesamt = summe(markiert.map((k) => k.bruttoCent));
   if (gesamt > g.kostenLautVertrag) {
-    throw new SteuernFehler(`Die Gesellschaft hat ${alsText(gesamt)} Gründungskosten gezahlt (mit Umsatzsteuer), laut Gesellschaftsvertrag trägt sie höchstens ${alsText(g.kostenLautVertrag)}. Den Rest schulden die Gründer. Zahlt ihn die Gesellschaft, droht eine verdeckte Gewinnausschüttung (§ 8 Abs. 3 KStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+    throw new SteuernFehler(`Die Gesellschaft hat ${alsText(gesamt)} Gründungskosten gezahlt (mit Umsatzsteuer), laut Gesellschaftsvertrag trägt sie höchstens ${alsText(g.kostenLautVertrag)}. Den Rest schulden die Gründer. Zahlt ihn die Gesellschaft, droht eine verdeckte Gewinnausschüttung (§ 8 Abs. 3 KStG). Haben die Gründer den Rest schon erstattet, kann das Programm auch das nicht abbilden. Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
   }
   const verdacht = kosten.filter((k) => !k.gruendungskosten && KLINGT_NACH_GRUENDUNG.test(k.text));
   return {
@@ -169,7 +175,8 @@ export function pruefeGruendungskosten(g: Gruendung, kosten: readonly Kostenpost
   };
 }
 
-export function gruendungshinweise(g: Gruendung, kostenVorBeginn: Cent): string[] {
+/** `ganzDavor`: Kosten ohne Zeitraum, deren Leistungstag vor dem Beginn liegt. `angabe`: wo ein Zeitraum hingehört. */
+export function gruendungshinweise(g: Gruendung, kostenVorBeginn: Cent, ganzDavor: readonly string[], angabe: string): string[] {
   const jahr = jahrVon(g.vertrag);
   const beginn = gewerbesteuerBeginn(g);
   return [
@@ -178,7 +185,8 @@ export function gruendungshinweise(g: Gruendung, kostenVorBeginn: Cent): string[
     ...(beginn > tag(jahr, 12, 31)
       ? [`Die Gewerbesteuer beginnt erst am ${tagAlsText(beginn)}. Für ${jahr} gibt es keine Gewerbesteuer und keinen Verlustvortrag dafür.`]
       : [`Die Gewerbesteuer beginnt am ${tagAlsText(beginn)}: mit der Eintragung in das Handelsregister oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR).`]),
-    ...(kostenVorBeginn !== 0 ? [`${alsText(kostenVorBeginn)} Kosten aus der Zeit davor mindern die Gewerbesteuer nicht, die Körperschaftsteuer schon. Ausdrücklich belegt ist das nur für Einzelunternehmen und Personengesellschaften (H 2.5 Abs. 1 GewStH). Bei GmbH und UG rechnet das Programm vorsichtig genauso. Lässt das Finanzamt die Kosten zu, wird die Gewerbesteuer niedriger oder der Verlustvortrag höher.`] : []),
+    ...(kostenVorBeginn !== 0 ? [`${alsText(kostenVorBeginn)} Kosten aus der Zeit davor mindern die Gewerbesteuer nicht, die Körperschaftsteuer schon. Die Gründung und ihre Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15).`] : []),
+    ...(ganzDavor.length > 0 && beginn <= tag(jahr, 12, 31) ? [`Ganz zur Zeit vor dem ${tagAlsText(beginn)} zählen: ${ganzDavor.join(", ")}. Gilt davon etwas auch für die Zeit danach, z. B. eine im Voraus bezahlte Miete, trag den Zeitraum ${angabe} ein. Sonst ist die Gewerbesteuer zu hoch.`] : []),
     ...(g.aufgeld > 0 ? [`${alsText(g.aufgeld)} Aufgeld stehen in der Kapitalrücklage und im steuerlichen Einlagekonto. Trag das Einlagekonto in die Steuererklärung ein, sonst stellt das Finanzamt es zu niedrig fest (§ 27 Abs. 2 KStG).`] : []),
   ];
 }

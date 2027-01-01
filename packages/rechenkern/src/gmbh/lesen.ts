@@ -91,7 +91,8 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
     abgrenzungen: kopf.liste("abgrenzungen", (l) => {
       const a = { buchung: l.text("buchung"), von: l.tag("von"), bis: l.tag("bis") };
       if (a.bis < a.von) l.melde("„bis“ liegt vor „von“.");
-      if (jahrVon(a.bis) <= jahr) l.melde(`Der Zeitraum endet schon ${jahrVon(a.bis)}. Dann gibt es nichts zu verteilen.`);
+      if (gruendung && a.von < gruendung.vertrag) l.melde("Der Zeitraum beginnt vor dem Notartermin. Kosten der Gründer aus dieser Zeit gehören nicht der Gesellschaft. Das wird nicht unterstützt.");
+      if (jahrVon(a.bis) < jahr || (jahrVon(a.bis) === jahr && !gruendung)) l.melde(`Der Zeitraum endet schon ${jahrVon(a.bis)}. Dann gibt es nichts zu verteilen.`);
       if (a.von < tag(jahr, 1, 1)) l.melde(`Der Zeitraum beginnt vor ${jahr}. Das wird nicht unterstützt: Ein Teil gehört in das Vorjahr.`);
       return a;
     }),

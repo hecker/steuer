@@ -503,7 +503,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
       zinsenJahresbeginn: Object.fromEntries([...buchhalter.offeneZinsen()].map(([name, cent]) => [name, alsEingabe(cent)])),
     },
     hinweise: [
-      ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn) : []),
+      ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, merk.ganzVorGewerbesteuer, "beim Vorgang als „zeitraum“") : []),
       ...(gruendungskosten?.hinweise ?? []),
       ...kapitalhinweise,
       ...(h.vorgaenge.some((v) => v.art === "kosten") ? [textpruefungHinweis("als „nebenleistung“ an den Vorgang", "zu „steuerzahlung“", "nicht-abziehbar")] : []),

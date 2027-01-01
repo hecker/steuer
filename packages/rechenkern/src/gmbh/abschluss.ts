@@ -9,7 +9,7 @@ import {
   VERLUST_GRUENDUNG, berechneFristen, bilanzposten, erstelleGuv, pruefeKapital, vorBeginn,
 } from "../holding/abschluss.ts";
 import { type Eintragung, ausfuellhilfe } from "../holding/ausfuellhilfe.ts";
-import { type Gruendungsergebnis, eroeffnungsbilanz, gekuerzterFreibetrag, gewerbesteuerBeginn, gruendungshinweise, hochgerechneterUmsatz, pruefeFreibetrag, pruefeGruendungskosten, pruefeUgEinzahlung } from "../holding/gruendung.ts";
+import { type Gruendungsergebnis, eroeffnungsbilanz, gekuerzterFreibetrag, gewerbesteuerBeginn, gruendungshinweise, hochgerechneterUmsatz, pruefeFreibetrag, pruefeGruendungskosten, pruefeEinzahlung } from "../holding/gruendung.ts";
 import type { Buchungssatz, Journal } from "../holding/konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "../holding/offenlegung.ts";
 import { gewerbesteuer, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug } from "../holding/steuern.ts";
@@ -71,7 +71,7 @@ function pruefeFirma({ firma, jahr }: Buchhaltung, a: Abschlussangaben): void {
   if (g) {
     if (firma.gruendung === null) throw new SteuernFehler("firma: „gruendung“ fehlt in der Buchungsdatei. Wann hat die Gesellschaft mit der Tätigkeit angefangen? Vorbereitungen zählen mit.");
     if (jahrVon(firma.gruendung) !== jahr || firma.gruendung < g.vertrag) throw new SteuernFehler(`„gruendung“ in der Buchungsdatei (${tagAlsText(firma.gruendung)}) passt nicht zum Notartermin am ${tagAlsText(g.vertrag)} in der Abschlussdatei. Die Gesellschaft kann frühestens an diesem Tag angefangen haben.`);
-    const fehler = pruefeUgEinzahlung(g, firma.rechtsform);
+    const fehler = pruefeEinzahlung(g, firma.rechtsform);
     if (fehler.length > 0) throw new SteuernFehler(fehler);
   } else if (firma.gruendung && jahrVon(firma.gruendung) >= jahr) {
     throw new SteuernFehler(`Laut Buchungsdatei begann die Gesellschaft am ${tagAlsText(firma.gruendung)}. Im Jahr der Gründung braucht die Abschlussdatei den Abschnitt „gruendung“ statt „vorjahr“. Ein Beispiel steht in docs/abschlussdatei.md.`);
@@ -247,7 +247,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
     },
-    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn) : []), ...(gruendungskosten?.hinweise ?? []), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage })],
+    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage })],
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
   };
 }
