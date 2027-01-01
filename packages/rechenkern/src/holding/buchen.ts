@@ -1,6 +1,7 @@
 import { type Tag, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { type Depotergebnis, rechneDepot } from "./depot/rechnen.ts";
 import { type Darlehen, HOLDING_NEBENLEISTUNGEN, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
 import { EINLAGENFORDERUNG, gewerbesteuerBeginn, vorGewerbesteuer } from "./gruendung.ts";
 import { Journal, einlagenkonto, kontenplan } from "./konten.ts";
@@ -62,6 +63,7 @@ export interface Merkposten {
   ganzVorGewerbesteuer: string[];
   /** Der Teil davon, der Zinsen sind */
   zinsenVorGewerbesteuer: Cent;
+  depot: Depotergebnis | null;
   hinweise: string[];
 }
 
@@ -129,10 +131,11 @@ export class Buchhalter {
       umsatzsteuer: vorjahr("umsatzsteuer"),
     };
     // § 27 Abs. 1 Satz 5 KStG: Eigenkapital der Steuerbilanz des Vorjahres ohne Stammkapital und Einlagekonto
-    this.ausschuettbar = summe(["2010", "2015", "2020", "2030"].map((k) => this.journal.saldo(k))) - h.vorjahr.abgrenzungNurHandelsbilanz - h.vorjahr.einlagekonto;
+    this.ausschuettbar = summe(["2010", "2015", "2020", "2030"].map((k) => this.journal.saldo(k))) - h.vorjahr.abgrenzungNurHandelsbilanz - h.vorjahr.einlagekonto
+      + summe((h.depot?.wertpapiere ?? []).map(({ anfang: a }) => (a ? a.steuerwert - a.handelswert + a.vorabpauschalen : 0)));
     const leer = (): Guthaben => ({ einbehalten: 0, vorausgezahlt: 0 });
     this.merk = {
-      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], zinsenVorGewerbesteuer: 0, hinweise: [],
+      dividenden: [], verkaeufe: [], einlagekonto: h.vorjahr.einlagekonto, ausEinlagekonto: 0, kostenVorGewerbesteuer: 0, ganzVorGewerbesteuer: [], zinsenVorGewerbesteuer: 0, depot: null, hinweise: [],
       steuernVorjahre: { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 }, umsatzsteuer: [],
       abgrenzungen: [], abgrenzungNurHandelsbilanz: h.vorjahr.abgrenzungNurHandelsbilanz,
       guthaben: { koerperschaftsteuer: leer(), solidaritaetszuschlag: leer(), gewerbesteuer: leer() },
@@ -174,8 +177,21 @@ export class Buchhalter {
     }
     if (!this.vortragVerfuegbar) feststellen();
     if (feststellung === null && !gruendung) this.merk.hinweise.push(`Der Abschluss ${this.h.jahr - 1} ist noch nicht festgestellt. Das muss zuerst geschehen, sonst können sich die Anfangswerte noch ändern.`);
+    this.bucheDepot();
     this.bucheJahresende();
     this.journal.saetze.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
+  }
+
+  private bucheDepot(): void {
+    const { depot, gruendung } = this.h;
+    if (!depot) return;
+    const frueh = depot.bewegungen.find((b) => gruendung && b.datum < gewerbesteuerBeginn(gruendung));
+    if (gruendung && frueh) throw new SteuernFehler(`${frueh.wertpapier} (${tagAlsText(frueh.datum)}): Wer Wertpapiere kauft, ist schon nach außen tätig. Der Tag liegt aber vor dem Beginn der Gewerbesteuer am ${tagAlsText(gewerbesteuerBeginn(gruendung))}. Bitte „geschaeftsbeginn“ in „gruendung“ prüfen.`);
+    const d = rechneDepot(depot, this.h.jahr, this.journal);
+    this.merk.depot = d;
+    this.merk.guthaben.koerperschaftsteuer.einbehalten += d.kapitalertragsteuerCent;
+    this.merk.guthaben.solidaritaetszuschlag.einbehalten += d.solidaritaetszuschlagCent;
+    this.merk.hinweise.push(...d.hinweise);
   }
 
   /** Wer vor der Eintragung schon Anteile kauft, Geld verleiht oder Erträge hat, geht über Vorbereitungen hinaus (H 2.5 Abs. 2 GewStH). */

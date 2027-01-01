@@ -5,6 +5,8 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { NEBENLEISTUNG_ARTEN, NEBENLEISTUNG_STEUERN, type Nebenleistung } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { leseDepot } from "./depot/lesen.ts";
+import { pruefeDepotanfang } from "./depot/rechnen.ts";
 import {
   ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, type EBilanzangaben, EIN_PROZENT, type Gesellschaftsangaben, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
   HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Vorjahr,
@@ -52,10 +54,10 @@ export class HoldingLeser extends Leser {
     return cent;
   }
 
-  abschnitt(feld: string): HoldingLeser {
+  abschnitt(feld: string, ort = feld): HoldingLeser {
     const wert = this.roh(feld);
     if (!istObjekt(wert)) this.melde(`Der Abschnitt „${feld}“ fehlt.`);
-    return new HoldingLeser(istObjekt(wert) ? wert : {}, feld, this.fehler);
+    return new HoldingLeser(istObjekt(wert) ? wert : {}, ort, this.fehler);
   }
 
   liste<T>(feld: string, lies: (l: HoldingLeser) => T): T[] {
@@ -423,6 +425,7 @@ function pruefe(h: Holding, fehler: string[]): void {
     const zinsen = summe(liste.map((d) => d.zinsenJahresbeginn));
     if (zinsen !== saldo(konto)) fehler.push(`vorjahr: Konto ${konto} hat ${alsText(saldo(konto))}, die Darlehen nennen aber ${alsText(zinsen)} offene Zinsen („zinsenJahresbeginn“).`);
   }
+  if (h.depot) fehler.push(...pruefeDepotanfang(h.depot, salden));
   if (h.gruendung) pruefeGruendungsjahr(h, h.gruendung, fehler);
   else if (h.vorgaenge.some((v) => v.art === "kosten" && v.gruendungskosten)) fehler.push("„gruendungskosten“ gibt es nur im Jahr der Gründung, zusammen mit dem Abschnitt „gruendung“.");
   for (const b of h.beteiligungen) {
@@ -505,8 +508,9 @@ export function leseHolding(json: string): Holding {
   };
   e.unbekannteFelder();
   const ebilanz = kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr) : null;
+  const depot = kopf.hat("depot") ? leseDepot(kopf.abschnitt("depot"), jahr) : null;
   kopf.unbekannteFelder();
-  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, gruendung, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende, ebilanz };
+  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, gruendung, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende, ebilanz, depot };
   if (fehler.length === 0) pruefe(holding, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return holding;

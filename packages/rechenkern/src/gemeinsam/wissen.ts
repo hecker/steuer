@@ -46,6 +46,7 @@ import gruendung2027 from "../../wissen/2027/gruendung.json" with { type: "json"
 import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
+import wertpapiere2027 from "../../wissen/2027/wertpapiere.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
 import liquidation2027 from "../../wissen/2027/liquidation.json" with { type: "json" };
 import lohn2027 from "../../wissen/2027/lohn.json" with { type: "json" };
@@ -145,6 +146,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   bescheid2025, bescheid2026, bescheid2027,
   jahresabschluss2025, jahresabschluss2026, jahresabschluss2027,
   koerperschaftsteuer2025, koerperschaftsteuer2026, koerperschaftsteuer2027,
+  // Genannt ist das Jahr des Abschlusses. Die Regeln sind für alle drei gleich, die Basiszinsen stehen je Jahr darin.
+  { ...wertpapiere2027, jahr: 2025 }, { ...wertpapiere2027, jahr: 2026 }, wertpapiere2027,
   gewerbesteuer2025, gewerbesteuer2026, gewerbesteuer2027,
   gewerbesteuererklaerung2025, gewerbesteuererklaerung2026,
   feststellung2025, feststellung2026,
@@ -247,7 +250,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
   koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Gewinnausschüttung", ebilanz: "E-Bilanz",
-  gruendung: "Jahresabschluss im Jahr der Gründung",
+  gruendung: "Jahresabschluss im Jahr der Gründung", wertpapiere: "Depot im Jahresabschluss",
 };
 
 export function ladeWissen(thema: string, jahr: number): Wissen {

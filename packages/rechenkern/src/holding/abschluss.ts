@@ -5,6 +5,8 @@ import { textpruefungHinweis } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Eintragung, ausfuellhilfe } from "./ausfuellhilfe.ts";
 import { type Abgrenzung, Buchhalter, type Merkposten } from "./buchen.ts";
+import { DEPOT_GUV } from "./depot/konten.ts";
+import { type Depotergebnis, auslandsanrechnung } from "./depot/rechnen.ts";
 import { EIN_PROZENT, type Holding } from "./format.ts";
 import { type Gruendungsergebnis, eroeffnungsbilanz, gewerbesteuerBeginn, gruendungshinweise, pruefeFreibetrag, pruefeGruendungskosten } from "./gruendung.ts";
 import { AKTIVA, type Buchungssatz, GUV, type Journal, PASSIVA } from "./konten.ts";
@@ -40,9 +42,14 @@ export interface Koerperschaftsteuer {
   nichtAbziehbareKosten: Cent;
   /** Abgrenzung nur in der Handelsbilanz: neu sofort abgezogen (minus), früher abgezogen (plus) */
   andereAbgrenzung: Cent;
+  /** Nur mit Depot: Summe der Korrekturen, einzeln unter `depot` im Abschluss */
+  korrekturDepot?: Cent;
   einkommenVorVerlustabzug: Cent;
   verlustabzug: Cent;
   zuVersteuerndesEinkommen: Cent;
+  /** Nur mit Depot: ausländische Steuer, die schon von der Körperschaftsteuer abgezogen ist */
+  anrechnungAusland?: Cent;
+  /** Festgesetzte Steuer, nach der Anrechnung ausländischer Steuer */
   koerperschaftsteuer: Cent;
   solidaritaetszuschlag: Cent;
   anrechenbareKapitalertragsteuer: Cent;
@@ -61,6 +68,8 @@ export interface Gewerbesteuer {
   kostenVorBeginn: Cent;
   hinzurechnungFinanzierung: Cent;
   hinzurechnungDividenden: Cent;
+  /** Nur mit Depot: halbe Teilfreistellung der Fonds (§ 20 Abs. 5 InvStG), bei Verlusten negativ */
+  teilfreistellungFonds?: Cent;
   kuerzungen: Cent;
   ertragVorVerlustabzug: Cent;
   verlustabzug: Cent;
@@ -79,6 +88,8 @@ export interface Steueraufwand {
   laufendesJahr: Cent;
   /** Aus Bescheiden für frühere Jahre, negativ bei Erstattung */
   vorjahre: { koerperschaftsteuer: Cent; solidaritaetszuschlag: Cent; gewerbesteuer: Cent };
+  /** Nur mit Depot: ausländische Quellensteuer (§ 10 Nr. 2 KStG) */
+  ausland?: Cent;
   /** So viel wird dem Jahresergebnis wieder hinzugerechnet */
   hinzurechnung: Cent;
 }
@@ -91,6 +102,9 @@ export interface AusstehendeEinlage {
   /** Steht nicht in der Bilanz */
   nichtEingefordertCent: Cent;
 }
+
+/** Depot ohne die Teile, die an anderer Stelle im Abschluss stehen */
+export type Depotabschluss = Pick<Depotergebnis, "positionen" | "vorabpauschalen" | "korrekturen"> & { ausland: Depotergebnis["angerechnet"] };
 
 /** Unterschied zwischen Handelsbilanz und Steuer bei der Abgrenzung (§ 5 Abs. 5 Satz 2 EStG) */
 export interface Steuerbilanz {
@@ -137,6 +151,7 @@ export interface Holdingabschluss {
   gewerbesteuer: Gewerbesteuer;
   steueraufwand: Steueraufwand;
   steuerbilanz: Steuerbilanz;
+  depot: Depotabschluss | null;
   umsatzsteuer: Holdingumsatzsteuer;
   ausstehendeEinlagen: AusstehendeEinlage[];
   steuerlichesEinlagekontoCent: Cent;
@@ -148,7 +163,7 @@ export interface Holdingabschluss {
   saldenliste: Saldo[];
   buchungen: Buchungssatz[];
   /** Der Abschnitt „vorjahr“ und die offenen Zinsen je Darlehen für die Datei des nächsten Jahres, Beträge schon als Text */
-  folgejahr: { vorjahr: Record<string, unknown>; zinsenJahresbeginn: Record<string, string> };
+  folgejahr: { vorjahr: Record<string, unknown>; zinsenJahresbeginn: Record<string, string>; depot?: Record<string, unknown> };
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -188,13 +203,20 @@ function berechneKst(h: Holding, j: Journal, merk: Merkposten, ergebnisVorSteuer
     nichtAbziehbareKosten: summe(["4190", "4315", "4325", "4335"].map((k) => j.saldo(k))),
     andereAbgrenzung: h.vorjahr.abgrenzungNurHandelsbilanz - merk.abgrenzungNurHandelsbilanz,
   };
-  const einkommen = summe([ergebnisVorSteuern, ...Object.values(kette)]);
+  const { depot } = merk;
+  const korrekturDepot = summe(Object.values(depot?.korrekturen ?? {}));
+  const einkommen = summe([ergebnisVorSteuern, ...Object.values(kette), korrekturDepot]);
   const verrechnet = verlustabzug("koerperschaftsteuer", einkommen, h.vorjahr.verlustvortragKoerperschaftsteuer, h.jahr);
-  const steuer = koerperschaftsteuer(einkommen - verrechnet.abzug, h.jahr);
+  const steuer = koerperschaftsteuer(einkommen - verrechnet.abzug, h.jahr, (tariflich) => {
+    if (!depot) return 0;
+    depot.angerechnet = auslandsanrechnung(depot.ausland, tariflich, einkommen);
+    return summe(depot.angerechnet.map((a) => a.angerechnetCent));
+  });
   const { koerperschaftsteuer: kst, solidaritaetszuschlag: soli } = merk.guthaben;
   return {
     ergebnisVorSteuern,
     ...kette,
+    ...(depot ? { korrekturDepot, anrechnungAusland: summe(depot.angerechnet.map((a) => a.angerechnetCent)) } : {}),
     einkommenVorVerlustabzug: einkommen,
     verlustabzug: 0 - verrechnet.abzug,
     zuVersteuerndesEinkommen: einkommen - verrechnet.abzug,
@@ -222,7 +244,8 @@ function berechneGewSt(h: Holding, j: Journal, merk: Merkposten, gewinn: Cent, d
   const { gruendung: g } = h;
   if (g) pruefeFreibetrag(g, j.saldo("4300") - merk.zinsenVorGewerbesteuer);
   const kostenVorBeginn = g ? vorBeginn(gewerbesteuerBeginn(g), h.jahr, gewinn, merk.kostenVorGewerbesteuer) : 0;
-  const ertrag = summe([gewinn, kostenVorBeginn, finanzierung, ausDividenden]);
+  const ausFonds = merk.depot?.teilfreistellungGewerbesteuerCent ?? 0;
+  const ertrag = summe([gewinn, kostenVorBeginn, finanzierung, ausDividenden, ausFonds]);
   const verrechnet = verlustabzug("gewerbesteuer", ertrag, h.vorjahr.verlustvortragGewerbesteuer, h.jahr);
   const steuer = gewerbesteuer(ertrag - verrechnet.abzug, h.gesellschaft.hebesatz, h.jahr);
   const vorauszahlungen = merk.guthaben.gewerbesteuer.vorausgezahlt;
@@ -231,6 +254,7 @@ function berechneGewSt(h: Holding, j: Journal, merk: Merkposten, gewinn: Cent, d
     kostenVorBeginn,
     hinzurechnungFinanzierung: finanzierung,
     hinzurechnungDividenden: ausDividenden,
+    ...(merk.depot ? { teilfreistellungFonds: ausFonds } : {}),
     kuerzungen: 0,
     ertragVorVerlustabzug: ertrag,
     verlustabzug: 0 - verrechnet.abzug,
@@ -416,7 +440,8 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     "ergänz bei diesem Vorgang \"gruendungskosten\": true",
   );
 
-  const vorSteuern = summe(erstelleGuv(j).filter((p) => p.posten !== "14").map((p) => p.betragCent));
+  const gliederung = h.depot ? { ...GUV, ...DEPOT_GUV } : GUV;
+  const vorSteuern = summe(erstelleGuv(j, gliederung).filter((p) => p.posten !== "14").map((p) => p.betragCent));
   // Je Beteiligung gerechnet, damit die Prozentgrenzen einzeln zählen
   const dividenden = h.beteiligungen.flatMap((b) => {
     const eigene = merk.dividenden.filter((d) => d.beteiligung === b.name);
@@ -428,14 +453,15 @@ export function berechneHolding(h: Holding): Holdingabschluss {
   buchhalter.bucheSteuer("solidaritaetszuschlag", kst.solidaritaetszuschlag);
   buchhalter.bucheSteuer("gewerbesteuer", gewst.gewerbesteuer);
 
-  const guv = erstelleGuv(j);
+  const guv = erstelleGuv(j, gliederung);
   const ergebnis = summe(guv.map((p) => p.betragCent));
   const steueraufwand: Steueraufwand = {
     laufendesJahr: kst.koerperschaftsteuer + kst.solidaritaetszuschlag + gewst.gewerbesteuer,
     vorjahre: merk.steuernVorjahre,
+    ...(merk.depot ? { ausland: merk.depot.auslaendischeSteuerCent } : {}),
     hinzurechnung: vorSteuern - ergebnis,
   };
-  if (steueraufwand.laufendesJahr + summe(Object.values(steueraufwand.vorjahre)) !== steueraufwand.hinzurechnung) throw new SteuernFehler("Interner Fehler: Der Steueraufwand geht nicht auf.");
+  if (steueraufwand.laufendesJahr + summe(Object.values(steueraufwand.vorjahre)) + (steueraufwand.ausland ?? 0) !== steueraufwand.hinzurechnung) throw new SteuernFehler("Interner Fehler: Der Steueraufwand geht nicht auf.");
   const umsatzsteuer = umsatzsteuerJahr(h, merk.umsatzsteuer);
   const vortrag = j.saldo("2020");
   const stammkapital = j.saldo("2000");
@@ -481,6 +507,9 @@ export function berechneHolding(h: Holding): Holdingabschluss {
       ergebnisCent: kst.andereAbgrenzung,
       rechnungen: merk.abgrenzungen,
     },
+    depot: merk.depot && {
+      positionen: merk.depot.positionen, vorabpauschalen: merk.depot.vorabpauschalen, korrekturen: merk.depot.korrekturen, ausland: merk.depot.angerechnet,
+    },
     umsatzsteuer,
     ausstehendeEinlagen: ausstehendeEinlagen(h),
     ausschuettbarerGewinnFolgejahrCent: Math.max(vortrag + ergebnis - ruecklage, 0),
@@ -502,6 +531,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
         abgrenzungNurHandelsbilanz: alsEingabe(merk.abgrenzungNurHandelsbilanz),
       },
       zinsenJahresbeginn: Object.fromEntries([...buchhalter.offeneZinsen()].map(([name, cent]) => [name, alsEingabe(cent)])),
+      ...(merk.depot ? { depot: merk.depot.folgejahr } : {}),
     },
     hinweise: [
       ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, merk.ganzVorGewerbesteuer, "beim Vorgang als „zeitraum“") : []),

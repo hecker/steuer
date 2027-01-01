@@ -1,0 +1,86 @@
+{
+  "format": "steuern-holding/1",
+  "jahr": 2026,
+  "gesellschaft": {"name": "Muster Silbersee Beteiligungen GmbH", "rechtsform": "gmbh", "sitz": "Musterstadt", "hebesatz": 400, "gesellschafter": "Toni Muster", "kirchensteuer": false},
+  "zweck": {"lautVertrag": "auch-anderes", "tatsaechlich": "auch-anderes", "imJahrGeaendert": false},
+  "umsatzsteuer": {"status": "nicht-unternehmer", "ustIdNr": false, "voranmeldung": "quartal", "auslandsrechnungen": false},
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "gesellschafterwechsel": false,
+    "mehrereGesellschafter": false,
+    "ausland": false,
+    "auslandSonstiges": false,
+    "personengesellschaft": false,
+    "konzernabschluss": false,
+    "arbeitnehmer": false,
+    "eigeneUmsaetze": false,
+    "mehrereBetriebsstaetten": false,
+    "abweichendesWirtschaftsjahr": false,
+    "anderesVermoegen": false,
+    "wertaufholung": false,
+    "ausleihungGefaehrdet": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "vorjahr": {
+    "salden": {"1010": "10000,00", "1500": "70000,00", "1700": "70000,00", "2000": "25000,00", "2010": "120000,00", "2020": "4500,00", "2110": "500,00"},
+    "verlustvortragKoerperschaftsteuer": "0,00",
+    "verlustvortragGewerbesteuer": "0,00",
+    "einlagekonto": "120000,00",
+    "feststellung": "2026-06-10",
+    "umsatz": "0,00",
+    "arbeitnehmer": 0
+  },
+  "beteiligungen": [
+    {"konto": "1010", "name": "Moorfunk GmbH", "anteilJahresbeginn": "20", "ausstehendeEinlage": "0,00", "anzeichenWertminderung": false}
+  ],
+  "darlehen": [],
+  "vorgaenge": [
+    {"art": "kosten", "datum": "2026-02-12", "text": "IHK-Beitrag", "kategorie": "beitraege", "betrag": "150,00", "zahlungsdatum": "2026-02-12"},
+    {"art": "abschlusskosten-vorjahr", "datum": "2026-06-10", "text": "Jahresabschluss 2025", "betrag": "500,00", "erledigt": true},
+    {"art": "kosten", "datum": "2026-12-31", "text": "Kontoführung 2026", "kategorie": "kontofuehrung", "betrag": "120,00", "zahlungsdatum": "2026-12-31"}
+  ],
+  "jahresende": {"bank": "52075,72", "rueckstellungAbschluss": "500,00", "wertminderungen": []},
+  "depot": {
+    "angaben": {
+      "finanzunternehmen": false,
+      "zehnProzent": false,
+      "kredit": false,
+      "derivate": false,
+      "fremdwaehrung": false,
+      "kapitalmassnahmen": false,
+      "reit": false,
+      "sonderfonds": false,
+      "niedrigBesteuert": false,
+      "besondereAnleihen": false,
+      "besondereKryptovorgaenge": false,
+      "nahestehende": false,
+      "umwidmung": false,
+      "besondereHerkunft": false
+    },
+    "wertpapiere": [
+      {"name": "Nordlicht Werke AG", "art": "aktie", "land": "DE", "zuordnung": "anlage", "anfang": {"menge": "200", "anschaffungskosten": "20000,00", "nebenkosten": "20,00", "handelswert": "20000,00", "steuerwert": "20000,00"}, "ende": {"menge": "150", "kurswert": "21000,00"}},
+      {"name": "Bluebird Tools Inc.", "art": "aktie", "land": "US", "zuordnung": "umlauf", "anfang": null, "ende": {"menge": "100", "kurswert": "9000,00", "steuerlicheAbschreibung": false}},
+      {"name": "Weltkorb Aktien ETF", "art": "fonds", "fondsart": "aktienfonds", "nachweisFondsart": "anlagebedingungen-weltkorb.pdf", "zuordnung": "anlage", "anfang": {"menge": "1000", "anschaffungskosten": "50000,00", "nebenkosten": "50,00", "handelswert": "50000,00", "steuerwert": "50000,00", "vorabpauschalen": "400,00"}, "vorjahr": {"preisAnfang": "52", "preisEnde": "56", "ausschuettungJeAnteil": "0,30", "zukaeufe": [{"monat": 7, "menge": "200"}], "kapitalertragsteuer": "97,80", "solidaritaetszuschlag": "5,37", "steuerbescheinigung": true}, "ende": {"menge": "600", "kurswert": "36600,00"}},
+      {"name": "Musterbund 3 % 2031", "art": "anleihe", "zuordnung": "umlauf", "anfang": null, "ende": {"menge": "10000", "kurswert": "9950,00", "stueckzinsen": "74,79"}},
+      {"name": "Bitcoin", "art": "krypto", "kaeufeZuordenbar": false, "zuordnung": "umlauf", "anfang": null, "ende": {"menge": "0,4", "kurswert": "30000,00"}}
+    ],
+    "bewegungen": [
+      {"art": "kauf", "datum": "2026-01-15", "wertpapier": "Bitcoin", "menge": "0,5", "kurswert": "40000,00", "gebuehren": "100,00", "beleg": "2026-01-15-kauf.pdf"},
+      {"art": "kauf", "datum": "2026-02-10", "wertpapier": "Bluebird Tools Inc.", "menge": "100", "kurswert": "10000,00", "gebuehren": "15,00", "beleg": "2026-02-10-kauf.pdf"},
+      {"art": "ausschuettung", "datum": "2026-03-20", "wertpapier": "Weltkorb Aktien ETF", "betrag": "350,00", "kapitalertragsteuer": "61,25", "solidaritaetszuschlag": "3,36", "steuerbescheinigung": true, "beleg": "2026-03-20-ausschuettung.pdf"},
+      {"art": "kauf", "datum": "2026-04-01", "wertpapier": "Musterbund 3 % 2031", "menge": "10000", "kurswert": "9900,00", "gebuehren": "5,00", "stueckzinsen": "149,59", "beleg": "2026-04-01-kauf.pdf"},
+      {"art": "verkauf", "datum": "2026-05-05", "wertpapier": "Nordlicht Werke AG", "menge": "50", "kurswert": "7000,00", "gebuehren": "10,00", "beleg": "2026-05-05-verkauf.pdf"},
+      {"art": "dividende", "datum": "2026-06-02", "wertpapier": "Nordlicht Werke AG", "betrag": "600,00", "kapitalertragsteuer": "150,00", "solidaritaetszuschlag": "8,25", "steuerbescheinigung": true, "beleg": "2026-06-02-dividende.pdf"},
+      {"art": "kauf", "datum": "2026-07-01", "wertpapier": "Bitcoin", "menge": "0,1", "kurswert": "9000,00", "gebuehren": "20,00", "beleg": "2026-07-01-kauf.pdf"},
+      {"art": "dividende", "datum": "2026-09-15", "wertpapier": "Bluebird Tools Inc.", "betrag": "300,00", "quellensteuer": "45,00", "anrechenbar": "45,00", "erstattungsanspruch": "0,00", "kapitalertragsteuer": "0,00", "solidaritaetszuschlag": "0,00", "beleg": "2026-09-15-dividende.pdf"},
+      {"art": "verkauf", "datum": "2026-10-01", "wertpapier": "Weltkorb Aktien ETF", "menge": "400", "kurswert": "24000,00", "gebuehren": "20,00", "beleg": "2026-10-01-verkauf.pdf"},
+      {"art": "zinsen", "datum": "2026-10-01", "wertpapier": "Musterbund 3 % 2031", "betrag": "300,00", "kapitalertragsteuer": "37,60", "solidaritaetszuschlag": "2,06", "steuerbescheinigung": true, "beleg": "2026-10-01-zinsen.pdf"},
+      {"art": "verkauf", "datum": "2026-11-02", "wertpapier": "Bitcoin", "menge": "0,2", "kurswert": "20000,00", "gebuehren": "50,00", "beleg": "2026-11-02-verkauf.pdf"},
+      {"art": "gebuehr", "datum": "2026-12-30", "wertpapier": "Weltkorb Aktien ETF", "betrag": "24,00", "beleg": "2026-12-30-gebuehr.pdf"}
+    ]
+  }
+}
