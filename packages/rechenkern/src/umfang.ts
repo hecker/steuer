@@ -18,6 +18,7 @@ import { WEGZUG_AUSSCHLUESSE, WEGZUG_NICHT_UNTERSTUETZT } from "./wegzug/format.
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { BUECHER_NICHT_UNTERSTUETZT } from "./buecher/format.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
+import { AUSLAND_AUSSCHLUESSE } from "./ausland/format.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
@@ -110,10 +111,10 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien",
-    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto",
+    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto und Miete aus einigen anderen Staaten",
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(EST_AUSSCHLUESSE),
+    ausschluesse: [...Object.values(EST_AUSSCHLUESSE), ...Object.values(AUSLAND_AUSSCHLUESSE)],
   },
   {
     titel: "Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer",
@@ -236,7 +237,7 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte",
-    fuerWen: "Menschen, denen vermietete Wohnungen oder Häuser in Deutschland privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung",
+    fuerWen: "Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung",
     jahre: unterstuetzteJahre("vermietung"),
     nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [
@@ -388,7 +389,7 @@ export const umfang = (): readonly Umfang[] => [
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [
-  "Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnabrechnung für Beschäftigte",
+  "Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf",

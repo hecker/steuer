@@ -26,8 +26,8 @@ export interface Vorjahresvergleich {
 }
 
 export interface AnlagenVObjekt extends Omit<AnlageV, "art" | "jahr" | "nichtUnterstuetzt"> {
-  /** „lfd. Nr. der Anlage“ */
-  nummer: number;
+  /** „lfd. Nr. der Anlage“. null: steuerfrei im Ausland, dann gibt es keine Anlage V */
+  nummer: number | null;
   anteile: ObjektAnteil[];
   vorjahr: Vorjahresvergleich | null;
 }
@@ -37,6 +37,7 @@ export interface AnlagenV {
   jahr: number;
   objekte: AnlagenVObjekt[];
   darlehen: { text: string; zahlungenCent: Cent; teile: { objekt: string; betragCent: Cent }[]; nichtAbziehbarCent: Cent; rechenweg: string }[];
+  /** Ohne steuerfreie Objekte im Ausland */
   summe: {
     einnahmenCent: Cent;
     werbungskostenCent: Cent;
@@ -110,14 +111,14 @@ function vergleiche(a: AnlageV, v: NonNullable<Vermietungsobjekt["vorjahr"]>): V
   return { zeilen, hinweise };
 }
 
-function rechneObjekt(o: Vermietungsobjekt, nummer: number, personA: string | undefined): AnlagenVObjekt {
+function rechneObjekt(o: Vermietungsobjekt, personA: string | undefined): AnlagenVObjekt {
   const { art: _art, jahr, nichtUnterstuetzt: _nicht, ...a } = berechneAnlageV(o.angaben);
   const wissen = ladeWissen("vermietung", jahr);
   const euro = a.positionen.find((p) => p.schluessel === "ueberschuss")?.eintragenEuro ?? null;
   const gewichte = o.eigentuemer.map((e) => e.zaehler * (o.eigentuemer.find((x) => x !== e)?.nenner ?? 1));
   const [cent, ganze] = [teile(a.ueberschussCent, gewichte), euro === null ? null : teile(euro, gewichte)];
   return {
-    nummer, ...a,
+    nummer: null, ...a,
     anteile: o.eigentuemer.map((e, i) => {
       const z = ganze && wissen.zeile(e.name === personA ? "zurechnungA" : "zurechnungB");
       return { name: e.name, anteil: `${e.zaehler}/${e.nenner}`, ueberschussCent: cent[i] ?? 0, eintragenEuro: ganze?.[i] ?? null, zeile: z?.zeile ?? null, kennzahl: z?.kennzahl ?? null };
@@ -131,9 +132,9 @@ export function berechneAnlagenV(v: Vermietungen): AnlagenV {
   const objekte = v.objekte.map((o) => ({ ...o, angaben: { ...o.angaben, ausgaben: [...o.angaben.ausgaben] } }));
   const darlehen = v.darlehen.map((d) => teileDarlehen(d, new Map(objekte.map((o) => [o.angaben.objekt, o.angaben]))));
   const fehler: string[] = [];
-  const gerechnet = objekte.flatMap((o, i) => {
+  const gerechnet = objekte.flatMap((o) => {
     try {
-      return [rechneObjekt(o, i + 1, v.personen[0])];
+      return [rechneObjekt(o, v.personen[0])];
     } catch (e) {
       if (!(e instanceof SteuernFehler)) throw e;
       fehler.push(...e.meldungen.map((m) => `„${o.angaben.objekt}“: ${m}`));
@@ -145,7 +146,9 @@ export function berechneAnlagenV(v: Vermietungen): AnlagenV {
   // Was für jedes Objekt gilt, steht nur einmal da.
   const fuerAlle = gerechnet.length > 1 ? (gerechnet[0]?.hinweise ?? []).filter((h) => gerechnet.every((o) => o.hinweise.includes(h))) : [];
   for (const o of gerechnet) o.hinweise = o.hinweise.filter((h) => !fuerAlle.includes(h));
-  const auf = (wert: (o: AnlagenVObjekt) => Cent): Cent => summe(gerechnet.map(wert));
+  const zaehlt = gerechnet.filter((o) => o.ausland === null || o.ausland.folge === "steuerpflichtig");
+  zaehlt.forEach((o, i) => { o.nummer = i + 1; });
+  const auf = (wert: (o: AnlagenVObjekt) => Cent): Cent => summe(zaehlt.map(wert));
   return {
     art: "anlagen-v", jahr: v.jahr, objekte: gerechnet, darlehen,
     summe: {
@@ -155,7 +158,8 @@ export function berechneAnlagenV(v: Vermietungen): AnlagenV {
     hinweise: [
       ...v.hinweise,
       ...fuerAlle,
-      ...(gerechnet.length > 1 ? ["Jedes Objekt bekommt eine eigene Anlage V. Die Summe ist für die Einkommensteuer, ein Feld dafür kennen wir in der Anlage V nicht."] : []),
+      ...(zaehlt.length < gerechnet.length ? ["Steuerfreie Objekte im Ausland bekommen keine Anlage V und fehlen in der Summe."] : []),
+      ...(zaehlt.length > 1 ? ["Jedes Objekt bekommt eine eigene Anlage V. Die Summe ist für die Einkommensteuer, ein Feld dafür kennen wir in der Anlage V nicht."] : []),
       ...(gerechnet.some((o) => o.anteile.length > 1) ? ["Gemeinsames Eigentum: Ihr füllt je Objekt nur eine Anlage V aus. Eine eigene Erklärung für die Gemeinschaft entfällt in der Regel, wenn ihr zusammen veranlagt werdet, die Einkünfte einfach zu ermitteln sind und die Aufteilung feststeht (AEAO zu § 180 AO, Nr. 4). Verlangt das Finanzamt sie trotzdem, sprich mit einer Steuerberatung."] : []),
       ...(darlehen.length > 0 ? ["Aufgeteilte Darlehen: Heb auf, was zeigt, wofür das Geld ausgegeben wurde, z. B. Kontoauszüge und Rechnungen. Auf welchem Grundstück die Grundschuld liegt, zählt nicht (H 21.2 EStH). Das Programm bleibt jedes Jahr beim Verhältnis der Verwendung, auch wenn das Darlehen kleiner wird."] : []),
     ],

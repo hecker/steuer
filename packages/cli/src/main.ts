@@ -127,7 +127,7 @@ zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Fri
 --csv: die Zeilen dieser Meldung für die Importfunktion in „Mein ELSTER“. Speichern mit > zm.csv. Es wird nichts versendet.
 ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
 est: Einkommensteuer und Soli für Alleinstehende, Paare und Familien, aus der Einkommensteuerdatei.
---anlage: Datei mit Einkünften dazu: Buchungsdatei, Gewerbesteuerdatei, Feststellungsdatei, Lohn, Vermietung, Kapitalerträge oder Krypto. Mehrmals möglich.
+--anlage: Datei mit Einkünften dazu: Buchungsdatei, Gewerbesteuerdatei, Feststellungsdatei, Lohn, Vermietung, Einkünfte aus dem Ausland, Kapitalerträge oder Krypto. Mehrmals möglich.
 gewerbesteuer: Gewerbesteuererklärung für ein Einzelunternehmen, aus Buchungsdatei und Gewerbesteuerdatei.
 vorauszahlungen: Steuern des Jahres schätzen, mit festgesetzten Raten vergleichen, Betrag zum Zurücklegen je Monat.
   --anlage: Buchungsdatei für den bisherigen Gewinn und die Umsatzsteuer.
@@ -195,7 +195,7 @@ rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und
   --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
 Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md,
 das der Schätzungen und offenen Punkte in docs/abgabe.md, das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md,
-das der Vermietungsdatei in docs/vermietungsdatei.md,
+das der Vermietungsdatei in docs/vermietungsdatei.md, das der Auslandsdatei in docs/auslandsdatei.md,
 das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,

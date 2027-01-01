@@ -15,7 +15,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GbR oder gemeinsame Vermietung: Gewinn aufteilen, Feststellungserklärung | `.agents/skills/feststellung/SKILL.md` |
 | Gewerbesteuererklärung eines Einzelunternehmens | `.agents/skills/gewerbesteuer/SKILL.md` |
 | Vorauszahlungen senken, Steuern schätzen, Geld für Steuern zurücklegen | `.agents/skills/vorauszahlungen/SKILL.md` |
-| Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital | `.agents/skills/einkommensteuer/SKILL.md` |
+| Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital, Miete aus dem Ausland (Anlage AUS) | `.agents/skills/einkommensteuer/SKILL.md` |
 | Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | Woher eine Zahl der GmbH, UG oder Holding kommt: Journal, Konten, Belege, Zwischenstand | `.agents/skills/buecher/SKILL.md` |
@@ -96,6 +96,7 @@ pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1 --csv --ohne-aus
 pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # --anlage mehrmals möglich, auch --json
+pnpm steuern est beispiel/ausland-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json --anlage beispiel/ausland-vermietungen-2025.json --anlage beispiel/ausland-2025.json  # Ausland, auch --json
 pnpm steuern gewerbesteuer beispiel/maklerin-2025.json --angaben beispiel/gewerbesteuer-2025.json  # auch --json
 pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json    # auch --anlage <buchungsdatei>, --json, --schreiben
 pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json  # auch --json

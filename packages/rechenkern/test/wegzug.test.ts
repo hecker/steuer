@@ -141,7 +141,10 @@ test("Erste Rate auch ohne Antwort auf den Antrag, mit dem Rest aus dem Bescheid
   assert.equal(ohneSoli.steuer?.solidaritaetszuschlagCent, 0);
   assert.match(text(ohneSoli), /Rest aus dem Bescheid bereit\. Er/);
   assert.ok(!text(rechne({ wohnzeiten: [{ von: "2025-01-01", bis: "2026-06-30" }] })).includes("Rate"));
-  assert.ok(rechne({ rueckkehr: "2030-01-01" }).hinweise.some((h) => h.includes("Stell den Antrag früh")));
+  const zurueck = rechne({ rueckkehr: "2030-01-01" });
+  assert.ok(zurueck.hinweise.some((h) => h.includes("Stell den Antrag früh, am besten mit der Steuererklärung. Kommst")));
+  assert.ok(zurueck.offeneRechtsfragen.some((h) => h.includes("sagt das BMF-Schreiben nicht ausdrücklich")));
+  assert.ok(!rechne().offeneRechtsfragen.some((h) => h.includes("wegen der Rückkehr")));
 });
 
 test("Zahlen in den Fragen stimmen mit dem Wissen überein", () => {

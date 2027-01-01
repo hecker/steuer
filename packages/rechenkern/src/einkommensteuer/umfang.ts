@@ -1,8 +1,10 @@
+import { AUSLAND_NICHT_UNTERSTUETZT } from "../ausland/umfang.ts";
+
 export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
   "Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)",
   "Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)",
   "Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs",
-  "Einkünfte aus dem Ausland, außer Kapitalerträgen aus der Datei zur Anlage KAP",
+  ...AUSLAND_NICHT_UNTERSTUETZT,
   "Private Verkäufe außer Krypto, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei",
   "Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester",
   "Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)",
