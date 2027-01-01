@@ -27,6 +27,7 @@ function vergleiche(): Vergleich[] {
     if (JSON.parse(inhalt).format.startsWith("steuern-anteilstausch")) return [];
     // Ergänzt nur die Buchungsdatei und hat in der App keine Seite.
     if (JSON.parse(inhalt).format.startsWith("steuern-abschluss")) return [];
+    if (JSON.parse(inhalt).format.startsWith("steuern-schenkung")) return [];
     if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);

@@ -222,6 +222,7 @@ ${auftrag(wurzel)}
 - [Holdingdatei](${REPO}/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Anteilstauschdatei](${REPO}/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
+- [Schenkungsdatei](${REPO}/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;

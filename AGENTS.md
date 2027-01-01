@@ -15,6 +15,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
+| Schenkung oder Erbschaft: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
 
@@ -70,6 +71,7 @@ pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml                # auch PDF mit Rechnungsdaten, --json
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml  # auch --json, --angaben
 pnpm steuern anteilstausch beispiel/anteilstausch-2026.json       # auch --json, --schreiben
+pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm check                                                        # alle Prüfungen
@@ -90,7 +92,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
-| `docs` | Format der Buchungsdatei, der Holdingdatei, der Abschlussdatei und der Anteilstauschdatei, Kontoabgleich, Konzepte |
+| `docs` | Format der Buchungsdatei, der Holdingdatei, der Abschlussdatei, der Anteilstauschdatei und der Schenkungsdatei, Kontoabgleich, Konzepte |
 | `docs/steuerwissen`, `docs/was-geht-nicht.md`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
 
 ## Am Code arbeiten

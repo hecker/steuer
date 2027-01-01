@@ -161,6 +161,8 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
     }
     // Ergänzt nur die Buchungsdatei, allein gibt es nichts zu zeigen.
     if (format?.startsWith("steuern-abschluss/")) return null;
+    // Dafür hat die App noch keine Seite, den Befehl „schenkung“ gibt es im Terminal.
+    if (format?.startsWith("steuern-schenkung/")) return null;
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);

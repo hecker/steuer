@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+const wurzel = resolve(import.meta.dirname, "../../..");
+const beispiel = join(wurzel, "beispiel/schenkung-2026.json");
+const cli = (...args: string[]) => spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { encoding: "utf8", cwd: wurzel });
+
+test("Schenkung: Text, JSON und Brief", () => {
+  const { status, stdout, stderr } = cli("schenkung", beispiel);
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Voraussichtliche Steuer: 5\.550,00 €/);
+  assert.match(stdout, /bis 22\.02\.2027/);
+  assert.match(stdout, /sendet nichts/);
+  assert.equal(JSON.parse(cli("schenkung", beispiel, "--json").stdout).steuerCent, 555000);
+  assert.match(cli("schenkung", beispiel, "--schreiben").stdout, /Anzeige einer Schenkung nach § 30 ErbStG[\s\S]*03\.05\.2021/);
+});
+
+test("Schenkung: falsche Aufrufe", () => {
+  assert.equal(cli("schenkung", beispiel, "--xml").status, 2);
+  assert.equal(cli("schenkung", beispiel, "--json", "--schreiben").status, 2);
+  assert.match(cli("schenkung", join(wurzel, "beispiel/holding-2026.json")).stderr, /steuern-schenkung\/1/);
+});

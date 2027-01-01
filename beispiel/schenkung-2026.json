@@ -1,0 +1,25 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "schenkung",
+  "von": "Tante Ottilie Birnbaum (erfunden)",
+  "an": "Jule Birnbaum (erfunden)",
+  "am": "2026-11-20",
+  "verhaeltnis": "nichte-neffe",
+  "urkunde": "keine",
+  "auslandsvermoegen": false,
+  "positionen": [{ "was": "Überweisung", "betrag": "45000,00" }],
+  "abzuege": [],
+  "fruehere": [
+    { "am": "2021-05-03", "wert": "12000,00", "steuer": "0,00", "gleichesVerhaeltnis": true, "davorNochMehr": false }
+  ],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}

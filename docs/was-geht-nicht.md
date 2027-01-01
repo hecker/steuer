@@ -15,6 +15,7 @@
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
+| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -218,6 +219,30 @@
 - Für die Anteile lief schon vorher eine Sperrfrist, z. B. aus einer früheren Einbringung oder Umwandlung.
 - Zusammen mit den Anteilen wurde ein Betrieb oder ein Teil davon eingebracht.
 - Die Anteile sind an verschiedenen Tagen auf die Holding übergegangen. Dann braucht jeder Tag eine eigene Datei.
+
+</details>
+
+**Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt**
+
+- Steuerbefreiungen nach § 13 ErbStG, z. B. für Hausrat, übliche Gelegenheitsgeschenke, Pflege oder das Familienheim. Die Steuer ist dann zu hoch gerechnet
+- Steuerfreier Zugewinnausgleich beim Tod des Ehepartners (§ 5 ErbStG). Die Steuer ist dann zu hoch gerechnet
+- Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)
+- Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht
+- Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen trägst du selbst ein
+- Wer was erbt, Testament, Pflichtteil und Erbvertrag
+- Schenkungen, die zurückgefordert oder zurückgegeben wurden
+- Die amtliche Steuererklärung. Das Finanzamt fordert sie an, wenn es sie braucht
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Zum Erwerb gehört ein Haus, eine Wohnung oder ein Grundstück, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie bestimmt.
+- Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Anteile an einer nicht börsennotierten GmbH oder AG oder Land- und Forstwirtschaft, oder das war bei einem früheren Erwerb so.
+- Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, z. B. Nießbrauch oder Wohnrecht, oder der Erwerb besteht aus einem solchen Recht.
+- Der Schenker oder jemand anderes übernimmt die Steuer.
+- Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.
+- Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
+- Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
+- Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.
 
 </details>
 

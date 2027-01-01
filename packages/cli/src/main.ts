@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
-  E_BILANZ_HINWEIS, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  E_BILANZ_HINWEIS, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSchenkung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
   bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
 } from "@steuern/rechenkern";
 import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
@@ -9,6 +9,7 @@ import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, u
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { gmbhText } from "./ausgabe-gmbh.ts";
 import { holdingText } from "./ausgabe-holding.ts";
+import { anzeigeText, schenkungText } from "./ausgabe-schenkung.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
 import { PDF_GRENZEN, istPdf, rechnungsdatenAusPdf } from "./pdf.ts";
 import { xmlAlsText } from "./xmltext.ts";
@@ -28,6 +29,7 @@ const HILFE = `Aufruf:
   pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
   pnpm steuern konto   <datei> --auszug <auszug> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
   pnpm steuern anteilstausch <datei> [--json | --schreiben]
+  pnpm steuern schenkung <datei> [--json | --schreiben]
   pnpm steuern umfang                      was unterstützt ist und was nicht
 
 Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
@@ -40,14 +42,15 @@ ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
 gmbh: Jahresabschluss und Steuern einer GmbH oder UG mit laufendem Geschäft, aus Buchungsdatei und Abschlussdatei.
 --auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
---schreiben: Vorlage für den jährlichen Nachweis an das Finanzamt.
+schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel und Frist für die Anzeige.
+--schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis oder Anzeige der Schenkung oder Erbschaft.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
   --bild-brutto: Brutto, das du im Bild der Rechnung siehst. Wird mit den Daten verglichen.
   --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
 Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md,
-das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md.
+das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md, das der Schenkungsdatei in docs/schenkungsdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -144,7 +147,7 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "schenkung", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
@@ -157,7 +160,7 @@ function starte(args: string[]): string {
   if (befehl !== "zm" && values.csv) throw new Aufruffehler("--csv gibt es nur bei „zm“.");
   if (values.json && values.csv) throw new Aufruffehler("Bitte nur --json oder nur --csv angeben.");
   if (values.json && values.xml) throw new Aufruffehler("Bitte nur --json oder nur --xml angeben.");
-  if (befehl !== "anteilstausch" && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“.");
+  if (befehl !== "anteilstausch" && befehl !== "schenkung" && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“ und „schenkung“.");
   if (values.json && values.schreiben) throw new Aufruffehler("Bitte nur --json oder nur --schreiben angeben. Bei --json steht die Vorlage unter „schreiben“.");
   if ([values.json, values.saldenliste, values.ebilanz].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --saldenliste oder --ebilanz.");
   if (befehl !== "rechnung" && [values["bild-brutto"], values.rechnungsdatum, values.leistungsdatum].some((w) => w !== undefined)) throw new Aufruffehler("--bild-brutto, --rechnungsdatum und --leistungsdatum gibt es nur bei „rechnung“.");
@@ -166,6 +169,10 @@ function starte(args: string[]): string {
   if (befehl !== "konto" && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“.");
   if (befehl !== "konto" && befehl !== "gmbh" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“ und „gmbh“.");
   if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
+  if (befehl === "schenkung") {
+    const ergebnis = berechneSchenkung(lies(datei), heute());
+    return values.json ? alsJson(ergebnis) : (values.schreiben ? anzeigeText(ergebnis) : schenkungText(ergebnis)) + FUSS;
+  }
   if (befehl === "holding") return holding(lies(datei), values);
   if (befehl === "rechnung") return rechnung(datei, values);
   if (befehl === "konto") {

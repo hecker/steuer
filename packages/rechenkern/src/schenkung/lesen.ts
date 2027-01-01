@@ -1,0 +1,85 @@
+import { leseJson } from "../buchungen/json.ts";
+import { istObjekt } from "../buchungen/lesen.ts";
+import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { HoldingLeser } from "../holding/lesen.ts";
+import {
+  type Erwerbsposten, type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
+} from "./format.ts";
+
+const posten = (l: HoldingLeser): Erwerbsposten => ({ was: l.text("was"), betrag: l.groesserNull("betrag") });
+
+function leseFrueheren(l: HoldingLeser): FruehererErwerb {
+  const am = l.tag("am");
+  const wert = l.groesserNull("wert");
+  const steuer = l.positiv("steuer");
+  const gleich = l.antwort("gleichesVerhaeltnis");
+  const davor = l.antwort("davorNochMehr");
+  let freibetragVerbraucht: Cent | null = null;
+  if (l.hat("freibetragVerbraucht")) freibetragVerbraucht = l.positiv("freibetragVerbraucht");
+  else if (!gleich || davor) {
+    l.melde("„freibetragVerbraucht“ fehlt. War das Verhältnis damals ein anderes oder gab es davor noch weitere Erwerbe, braucht das Programm den Freibetrag aus dem damaligen Bescheid.");
+  }
+  if (freibetragVerbraucht !== null && freibetragVerbraucht > wert) l.melde("„freibetragVerbraucht“ ist höher als „wert“.");
+  return { am, wert, steuer, freibetragVerbraucht };
+}
+
+function leseErbfallkosten(l: HoldingLeser, hoechstens: Cent): { nachgewiesen: Cent; pauschale: Cent } {
+  const kosten = { nachgewiesen: l.positiv("nachgewiesen"), pauschale: l.positiv("pauschale") };
+  if (kosten.pauschale > hoechstens) l.melde(`„pauschale“ darf höchstens ${alsText(hoechstens)} sein. Den Betrag gibt es nur einmal je Erbfall. Mehrere Erben teilen ihn.`);
+  l.unbekannteFelder();
+  return kosten;
+}
+
+export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
+  const daten = leseJson(inhalt);
+  if (!istObjekt(daten)) throw new SteuernFehler("Die Datei muss ein JSON-Objekt sein.");
+  if (daten["format"] !== SCHENKUNG_FORMAT) throw new SteuernFehler(`„format“ muss "${SCHENKUNG_FORMAT}" sein.`);
+  const fehler: string[] = [];
+  const l = new HoldingLeser(daten, "Datei", fehler);
+  l.roh("format");
+  const art = l.auswahl("art", ["schenkung", "erbfall"]);
+  const am = l.tag("am");
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  const wissen = ladeWissen("schenkung", jahrVon(am));
+  const erbfall = art === "erbfall";
+
+  const datei: Schenkungsdatei = {
+    art, am,
+    von: l.text("von"),
+    an: l.text("an"),
+    bekanntSeit: erbfall || l.hat("bekanntSeit") ? l.tag("bekanntSeit") : am,
+    verhaeltnis: l.auswahl("verhaeltnis", Object.keys(VERHAELTNISSE) as Verhaeltnis[]),
+    urkunde: l.auswahl("urkunde", URKUNDEN),
+    auslandsvermoegen: l.antwort("auslandsvermoegen"),
+    positionen: l.liste("positionen", posten),
+    abzuege: l.liste("abzuege", posten),
+    erbfallkosten: erbfall ? leseErbfallkosten(l.abschnitt("erbfallkosten"), wissen.wert("erbfallkostenPauschale")) : null,
+    geburtstag: null,
+    fruehere: l.liste("fruehere", leseFrueheren).sort((a, b) => (a.am < b.am ? -1 : 1)),
+  };
+  if (erbfall && datei.verhaeltnis === "kind") datei.geburtstag = l.tag("geburtstag");
+  if (erbfall && (datei.verhaeltnis === "kind" || datei.verhaeltnis === "ehepartner")) {
+    l.nur("versorgungsbezuege", false, "Mit Witwen-, Witwer- oder Waisenrente wird ein Freibetrag gekürzt. Den Wert der Rente rechnet das Programm nicht (§ 17 ErbStG). Das wird nicht unterstützt.");
+  }
+  if (datei.urkunde === "deutsches-nachlassgericht" && !erbfall) l.melde("„deutsches-nachlassgericht“ gibt es nur im Erbfall.");
+  if (datei.positionen.length === 0) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
+  if (am > heute && erbfall) l.melde(`Der Todestag ${tagAlsText(am)} liegt in der Zukunft.`);
+  if (datei.bekanntSeit < am) l.melde("„bekanntSeit“ liegt vor „am“.");
+  for (const f of datei.fruehere) {
+    if (f.am > am) l.melde(`Der Erwerb vom ${tagAlsText(f.am)} ist nicht früher als der vom ${tagAlsText(am)}.`);
+    if (f.am === am) l.melde("Was am selben Tag kam, gehört zusammen unter „positionen“.");
+  }
+
+  const a = l.abschnitt("ausschluss");
+  for (const [frage, text] of Object.entries(SCHENKUNG_AUSSCHLUESSE) as [SchenkungAusschluss, string][]) if (a.antwort(frage)) fehler.push(`Nicht unterstützt: ${text}`);
+  a.unbekannteFelder();
+  l.unbekannteFelder();
+  if (fehler.length === 0 && summe(datei.abzuege.map((p) => p.betrag)) >= summe(datei.positionen.map((p) => p.betrag))) {
+    fehler.push("Die Abzüge sind so hoch wie der Erwerb oder höher. Es bleibt nichts zu versteuern. Solche Fälle werden nicht unterstützt.");
+  }
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  return datei;
+}

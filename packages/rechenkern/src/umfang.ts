@@ -8,6 +8,7 @@ import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
+import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_NICHT_UNTERSTUETZT } from "./schenkung/format.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
 import { JAHR_AUSSCHLUESSE } from "./buchungen/format.ts";
@@ -102,6 +103,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("anteilstausch"),
     nichtUnterstuetzt: TAUSCH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(TAUSCH_AUSSCHLUESSE),
+  },
+  {
+    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt",
+    fuerWen: "Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben",
+    jahre: unterstuetzteJahre("schenkung"),
+    nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(SCHENKUNG_AUSSCHLUESSE),
   },
 ];
 

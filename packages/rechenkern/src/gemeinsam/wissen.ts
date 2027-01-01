@@ -18,6 +18,7 @@ import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" }
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
+import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
@@ -96,6 +97,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   zusammenfassend2025, zusammenfassend2026, zusammenfassend2027,
   rechnung2025, rechnung2026, rechnung2027,
   anteilstausch2026, anteilstausch2027,
+  // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
+  { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
 ];
 
 export class Wissen {
@@ -130,6 +133,7 @@ export function unterstuetzteJahre(thema: string): number[] {
 const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
+  schenkung: "Schenkung- und Erbschaftsteuer",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung",
   koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding", ebilanz: "E-Bilanz",
 };

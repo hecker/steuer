@@ -27,6 +27,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Holdingdatei](https://github.com/hecker/steuern/blob/main/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](https://github.com/hecker/steuern/blob/main/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Anteilstauschdatei](https://github.com/hecker/steuern/blob/main/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
+- [Schenkungsdatei](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
 
 ## Umsatzsteuer 2027
 

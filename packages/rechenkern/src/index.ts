@@ -45,3 +45,5 @@ export { type Nachweisfall, type Spanne, type Sperrjahr, type Tauschergebnis, ty
 export * from "./gmbh/format.ts";
 export { leseAbschlussangaben } from "./gmbh/lesen.ts";
 export { type Gmbhabschluss, berechneGmbh } from "./gmbh/abschluss.ts";
+export * from "./schenkung/format.ts";
+export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";

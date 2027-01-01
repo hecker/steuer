@@ -57,6 +57,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anteilstausch: Lösen mehrere Ereignisse die Steuer aus, z. B. Rückzahlungen von Einlagen und ein Verkauf, ergeben alle Einbringungsgewinne II zusammen höchstens den ganzen Wertzuwachs bis zur Einbringung. Das folgt aus § 22 Abs. 2 Satz 1 und 3 UmwStG, ausdrücklich steht es dort nicht.
 - Anteilstausch: Löschung wegen Vermögenslosigkeit, Ablehnung der Insolvenz mangels Masse, Verzicht auf Darlehen und Verpfändung. Das Programm sagt „vorher klären“.
 - Anteilstausch: Folgen bei Auflösung der Holding, Verschmelzungen mit Antrag auf Billigkeit und Wechsel in eine andere Kapitalgesellschaft. Das Programm sagt „vorher klären“.
+- Schenkung und Erbschaft: Ob eine Obergrenze nach § 14 Abs. 3 ErbStG mit Cent auf volle Euro gerundet wird. Das Programm schneidet nur Bruchteile von Cent ab.
+- Schenkung und Erbschaft: Ob ein Ereignis am Geburtstag noch zur jüngeren Altersstufe zählt (§ 17 Abs. 2 ErbStG: „mehr als 5 bis zu 10 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe, ab dem 27. Geburtstag gibt es nichts mehr.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
