@@ -110,6 +110,11 @@ export const NICHT_UNTERSTUETZT: readonly string[] = [
 /** Kategorien, bei denen Zahlungen um den Jahreswechsel oft unter die 10-Tage-Regel fallen. */
 const OFT_WIEDERKEHREND = new Set(["miete", "telekommunikation", "beitraege", "mieteBeweglich", "schuldzinsenAnlage", "schuldzinsenUebrige", "personal"]);
 
+/** Zeilen, die zur Summe der Einnahmen zählen */
+export const EUER_EINNAHMEN: ReadonlySet<string> = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "anlagenabgang", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
+/** Zeilen, die den Gewinn nicht ändern */
+export const EUER_NACHRICHTLICH: ReadonlySet<string> = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
+
 export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
     throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Dafür gibt es den Befehl „gmbh“, für kleine Holdings den Befehl „holding“.");
@@ -349,14 +354,12 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     const anteile = [...ids].map(([id, cent]) => ({ id, betragCent: cent }));
     return { schluessel, formular: z.formular ?? "", kennzahl: z.kennzahl, zeile: z.zeile, text: z.text, betragCent, eingabe: alsEingabe(betragCent), buchungen: [...ids.keys()], anteile, summeAnteileCent: summe([...ids.values()]) };
   };
-  const einnahmenSchluessel = new Set(["einnahmenKleinunternehmer", "einnahmenSteuerpflichtig", "einnahmenSteuerfrei", "anlagenabgang", "vereinnahmteUmsatzsteuer", "erstatteteUmsatzsteuer", "nutzungsentnahme"]);
-  const nachrichtlichSchluessel = new Set(["davonNichtSteuerbar", "bewirtungNichtAbziehbar", "nichtAbziehbar", "entnahmen", "einlagen"]);
   const alle = [...konten].map(([s, k]) => position(s, k.betrag, k.ids)).sort((a, b) => a.zeile - b.zeile);
   const aveuer = alle.filter((p) => p.formular === "Anlage AVEÜR");
   const euer = alle.filter((p) => p.formular !== "Anlage AVEÜR");
-  const einnahmen = euer.filter((p) => einnahmenSchluessel.has(p.schluessel));
-  const nachrichtlich = euer.filter((p) => nachrichtlichSchluessel.has(p.schluessel));
-  const ausgaben = euer.filter((p) => !einnahmenSchluessel.has(p.schluessel) && !nachrichtlichSchluessel.has(p.schluessel));
+  const einnahmen = euer.filter((p) => EUER_EINNAHMEN.has(p.schluessel));
+  const nachrichtlich = euer.filter((p) => EUER_NACHRICHTLICH.has(p.schluessel));
+  const ausgaben = euer.filter((p) => !EUER_EINNAHMEN.has(p.schluessel) && !EUER_NACHRICHTLICH.has(p.schluessel));
 
   const summeE = summe(einnahmen.map((p) => p.betragCent));
   const summeA = summe(ausgaben.map((p) => p.betragCent));

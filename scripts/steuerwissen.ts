@@ -240,6 +240,7 @@ ${auftrag(wurzel)}
 - [Liquidationsdatei](${REPO}/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
 - [Verkaufsdatei](${REPO}/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
 - [Beteiligungsdatei](${REPO}/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG
+- [Vorjahrdatei](${REPO}/docs/vorjahrdatei.md): Format der Eingabedatei für die Übernahme des Abschlusses und den Vergleich der Steuererklärung des Vorjahres
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
 - [Ausschüttungsdatei](${REPO}/docs/ausschuettungsdatei.md): Format der Eingabedatei für eine Gewinnausschüttung

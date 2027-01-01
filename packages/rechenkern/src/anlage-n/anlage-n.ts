@@ -10,6 +10,8 @@ export interface Werbungskostenposten {
 }
 
 export interface AnlageNEintrag {
+  /** Name der Zeile im Wissen, gleich in allen Jahren */
+  schluessel: string;
   was: string;
   /** null: Zeile nicht am Vordruck geprüft */
   zeile: number | null;
@@ -166,7 +168,7 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
     if (wert === 0 && !immer) return;
     const z = w.datei.zeilen[schluessel];
     const belegt = z?.status === "belegt";
-    ausfuellhilfe.push({ was, zeile: belegt ? z.zeile : null, kennzahl: belegt && z.kennzahl !== "" ? z.kennzahl : null, wert, einheit });
+    ausfuellhilfe.push({ schluessel, was, zeile: belegt ? z.zeile : null, kennzahl: belegt && z.kennzahl !== "" ? z.kennzahl : null, wert, einheit });
   };
   const klassen = [...new Set(bescheinigungen.filter((b) => b.steuerklasse < 6).map((b) => b.steuerklasse))];
   if (klassen.length === 1) eintrag("steuerklasse", "Steuerklasse", klassen[0] ?? 0, "Klasse");
