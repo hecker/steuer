@@ -188,7 +188,7 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
   const ohne = { fehlt: [], hinweise: [] };
   if (haupt.format === EST_FORMAT) {
     const r = berechneEinkommensteuer(leseEinkommensteuer(haupt.text), texte, e.heute);
-    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: [], hinweise: r.warnungen };
+    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: r.warnungen, hinweise: [] };
   }
   if (haupt.format === FESTSTELLUNG_FORMAT) {
     const [grundlage, ...weitere] = texte.map(leseGrundlage);
