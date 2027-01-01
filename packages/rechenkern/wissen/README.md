@@ -153,6 +153,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Erbfall: Der Anwendungserlass sagt nicht ausdrücklich, dass der Tod des Unternehmers den Besteuerungszeitraum verkürzt. Das folgt hier aus § 16 Abs. 3 UStG und Abschnitt 2.6 Abs. 5 UStAE. Das Programm nennt die kürzere Frist von einem Monat.
 - Erbfall: Wann mehrere Erben nur mit Zinsen und Dividenden eine gemeinsame Erklärung brauchen (§ 180 Abs. 3 Satz 1 Nr. 2 AO). Das hängt vom Fall ab. Das Programm zeigt es als „zu klären“.
 - Erbfall: Welcher Landesfeiertag die Frist beim Nachlassgericht verschiebt, wenn zwei Gerichte in verschiedenen Ländern zuständig sind. Das Programm verschiebt nicht und weist darauf hin.
+- Alle Fristen: Ob sich die Tage für Aufstellen und Feststellen des Abschlusses an einem Wochenende verschieben (§ 264 Abs. 1 HGB, § 42a Abs. 2 GmbHG). Das Programm verschiebt nicht und weist darauf hin.
+- Alle Fristen: Ein eigener Tag für EÜR und E-Bilanz. § 60 EStDV und § 5b EStG nennen keinen. Das Programm nimmt die Frist der Steuererklärung.
+- Alle Fristen: Ob eine vom Finanzamt verlängerte Frist auf den nächsten Werktag rückt. Das hängt vom Schreiben ab (§ 108 Abs. 3 und 5 AO). Das Programm verschiebt nicht und weist darauf hin.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 

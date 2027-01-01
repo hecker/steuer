@@ -11,6 +11,7 @@ import type { Html } from "./html.ts";
 import { type Rahmen, anteilstausch, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
 import { belegseite, buchung, buchungen, herkunftsseite } from "./seiten-buchungen.ts";
 import { elster } from "./seiten-elster.ts";
+import { fristen, fristenblock, kalender } from "./seiten-fristen.ts";
 
 const NUR_HIER = "127.0.0.1";
 
@@ -70,6 +71,12 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
   const gut = (inhalt: Html): Antwort => ({ status: 200, inhalt });
   const fehlt = (text: string): Antwort => ({ status: 404, inhalt: meldung(r, "Nicht gefunden", text) });
   if (weg === "/grenzen") return gut(grenzen(r));
+  if (weg === "/fristen") return gut(fristen(r));
+  if (weg === "/fristen.ics") {
+    const text = kalender(r.bestand);
+    if (text === null) return fehlt("Es gibt keine Akten, oder eine davon lässt sich nicht auswerten.");
+    return { status: 200, inhalt: { typ: "text/calendar; charset=utf-8", bytes: Buffer.from(text) }, kopf: { "Content-Disposition": 'attachment; filename="steuerfristen.ics"' } };
+  }
 
   if (weg === "/beleg" || weg === "/belegdatei") {
     // Auch dieser Name wird nur verglichen. Geöffnet wird der Pfad, den die App selbst im Ordner gefunden hat.
@@ -81,8 +88,8 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
     return { status: 200, inhalt: b, kopf: { "Content-Security-Policy": BELEG_CSP, "Content-Disposition": `inline; filename="beleg.${b.typ.split("/")[1]}"` } };
   }
 
-  const einzige = r.bestand.dateien.length === 1 && r.bestand.fragenOhneDatei.length === 0 ? r.bestand.dateien[0] : undefined;
-  if (weg === "/" && !einzige) return gut(startseite(r));
+  const einzige = r.bestand.dateien.length === 1 && r.bestand.fragenOhneDatei.length === 0 && r.bestand.akten.length === 0 ? r.bestand.dateien[0] : undefined;
+  if (weg === "/" && !einzige) return gut(startseite(r, fristenblock(r.bestand)));
   // Der Name aus der Adresse wird nur verglichen, nie geöffnet.
   const d = weg === "/" ? einzige : r.bestand.dateien.find((x) => x.pfad === suche.get("datei"));
   if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung", "/elster", "/herkunft"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");

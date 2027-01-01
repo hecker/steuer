@@ -1,0 +1,10 @@
+{
+  "format": "steuern-bescheid/1",
+  "name": "Mira Sandkorn (erfunden)",
+  "jahr": 2025,
+  "bescheiddatum": "2026-09-14",
+  "bekanntgabe": { "weg": "post-inland", "aufgabeZurPost": "2026-09-14", "angekommen": "2026-09-16" },
+  "rechtsbehelfsbelehrung": true,
+  "steuern": [{ "steuer": "einkommensteuer", "erklaert": "7400,00", "festgesetzt": "7400,00", "bezahlt": "6000,00", "restLautBescheid": "1400,00" }],
+  "positionen": []
+}

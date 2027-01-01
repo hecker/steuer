@@ -1,0 +1,35 @@
+{
+  "format": "steuern-akte/1",
+  "art": "person",
+  "name": "Mira Sandkorn (erfunden)",
+  "seit": null,
+  "jahre": [
+    {
+      "jahr": 2025,
+      "einkommensteuerPflicht": true,
+      "steuerberatung": false,
+      "stand": { "einkommensteuer": { "stand": "bescheid-da", "am": "2026-09-14" } },
+      "vorauszahlungen": { "einkommensteuer": [] }
+    },
+    {
+      "jahr": 2026,
+      "einkommensteuerPflicht": true,
+      "steuerberatung": false,
+      "stand": { "einkommensteuer": { "stand": "fehlt" } },
+      "vorauszahlungen": { "einkommensteuer": [1, 2, 3, 4] }
+    }
+  ],
+  "allesErledigtBis": "2026-09-30",
+  "abgaben": [],
+  "erledigt": [],
+  "weitere": [],
+  "zahlungen": [{ "am": "2026-08-10", "richtung": "von", "partner": "Sandkorn Beratung (erfunden)", "art": "entnahme", "betrag": "2000,00" }],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

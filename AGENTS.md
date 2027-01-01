@@ -8,6 +8,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 | Wunsch | Datei |
 | --- | --- |
+| Alle Fristen für Person, Betrieb und mehrere Firmen, Kalender | `.agents/skills/fristen-uebersicht/SKILL.md` |
 | Umsatzsteuer-Voranmeldung, Zusammenfassende Meldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
 | Einnahmenüberschussrechnung (EÜR) | `.agents/skills/euer/SKILL.md` |
@@ -122,6 +123,7 @@ pnpm steuern lohn beispiel/lohn-minijob-2027.json                 # auch --json
 pnpm steuern lohnsteuer beispiel/lohnsteuer-2027.json --zeitraum 2027-Q1  # auch --json
 pnpm steuern vorjahr beispiel/vorjahr-gmbh-2025.json              # Abschluss übernehmen, auch --json
 pnpm steuern vorjahr beispiel/vorjahr-euer-2025.json --anlage beispiel/abgang-2026.json  # Erklärung vergleichen, auch --json
+pnpm steuern uebersicht beispiel/fristen                          # alle Fristen aus allen Akten, auch --json, --ics
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm abruf qonto --von 2026-01 --bis 2026-03 --ziel <ordner>      # geht ins Netz, auch stripe, siehe docs/abruf.md

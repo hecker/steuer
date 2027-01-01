@@ -131,3 +131,8 @@ export * from "./vorjahr/format.ts";
 export { leseVorjahr } from "./vorjahr/lesen.ts";
 export { type Pruefung, type UebernommenerWert, type UebernommenesKonto, type Vorjahresuebernahme, uebernehmeAbschluss } from "./vorjahr/abschluss.ts";
 export { type Vergleichszeile, type Vorjahresvergleich, vergleicheVorjahr } from "./vorjahr/erklaerung.ts";
+export * from "./akte/format.ts";
+export { type Ordnerdatei } from "./akte/beilagen.ts";
+export { type Jahresstand, type Uebersicht, berechneUebersicht } from "./akte/uebersicht.ts";
+export { ICS_HINWEIS, hatTermine, kalenderdatei } from "./akte/kalender.ts";
+export { type Zahlungsabgleich, type Zahlungsabweichung, type Zahlungsseite, abweichungText, jahreswechselText } from "./akte/zahlungen.ts";
