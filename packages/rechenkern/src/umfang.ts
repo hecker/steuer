@@ -135,7 +135,7 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
-    fuerWen: "GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze",
+    fuerWen: "GmbH und UG mit Beteiligungen, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze",
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AUSSCHLUESSE),

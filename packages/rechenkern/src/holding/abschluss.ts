@@ -7,7 +7,7 @@ import { type Eintragung, ausfuellhilfe } from "./ausfuellhilfe.ts";
 import { type Abgrenzung, Buchhalter, type Merkposten } from "./buchen.ts";
 import { EIN_PROZENT, type Holding } from "./format.ts";
 import { type Gruendungsergebnis, eroeffnungsbilanz, gewerbesteuerBeginn, gruendungshinweise, pruefeFreibetrag, pruefeGruendungskosten } from "./gruendung.ts";
-import { AKTIVA, type Buchungssatz, GUV, type Journal, PASSIVA } from "./konten.ts";
+import { AKTIVA, type Buchungssatz, GESELLSCHAFTERZINSEN, GUV, type Journal, PASSIVA } from "./konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "./offenlegung.ts";
 import { type Dividendensteuer, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug, vomHundert } from "./steuern.ts";
 import { type Holdingumsatzsteuer, umsatzsteuerHinweise, umsatzsteuerJahr } from "./umsatzsteuer.ts";
@@ -163,7 +163,8 @@ export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
   "Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt",
   "Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen",
-  "Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen",
+  "Vorabausschüttungen und Ausschüttungen aus Rücklagen",
+  "Mehrere Gesellschafter: eine GmbH oder andere Gesellschaft als Gesellschafter, Ausschüttungen oder Zuzahlungen, die nicht den Anteilen folgen, und eigene Anteile der Gesellschaft",
   "Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen",
   "Anteilskäufe mit später fälligem Kaufpreis",
   "Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer",
@@ -217,10 +218,11 @@ export function vorBeginn(beginn: Tag, jahr: number, gewinn: Cent, kosten: Cent)
 }
 
 function berechneGewSt(h: Holding, j: Journal, merk: Merkposten, gewinn: Cent, dividenden: readonly Dividendensteuer[]): Gewerbesteuer {
-  const finanzierung = hinzurechnungFinanzierung(j.saldo("4300"), h.jahr);
+  const zinsen = summe(GESELLSCHAFTERZINSEN.map((k) => j.saldo(k)));
+  const finanzierung = hinzurechnungFinanzierung(zinsen, h.jahr);
   const ausDividenden = summe(dividenden.map((d) => d.hinzurechnungGewerbesteuer));
   const { gruendung: g } = h;
-  if (g) pruefeFreibetrag(g, j.saldo("4300") - merk.zinsenVorGewerbesteuer);
+  if (g) pruefeFreibetrag(g, zinsen - merk.zinsenVorGewerbesteuer);
   const kostenVorBeginn = g ? vorBeginn(gewerbesteuerBeginn(g), h.jahr, gewinn, merk.kostenVorGewerbesteuer) : 0;
   const ertrag = summe([gewinn, kostenVorBeginn, finanzierung, ausDividenden]);
   const verrechnet = verlustabzug("gewerbesteuer", ertrag, h.vorjahr.verlustvortragGewerbesteuer, h.jahr);
@@ -352,6 +354,7 @@ function werthaltigkeit(h: Holding, j: Journal, eigenkapital: Cent): string[] {
 
 function anhangspunkte(h: Holding, j: Journal, b: Bilanz): string[] {
   const betrag = (cent: Cent): string => alsText(cent);
+  const mehrere = h.gesellschaft.gesellschafter.length > 1;
   return [
     `Firma, Sitz (${h.gesellschaft.sitz}), Registergericht und Registernummer`,
     "Bewertungsmethoden: Beteiligungen und Ausleihungen zu Anschaffungskosten, bei dauerhafter Wertminderung niedriger",
@@ -361,11 +364,11 @@ function anhangspunkte(h: Holding, j: Journal, b: Bilanz): string[] {
       ...(e.nichtEingefordertCent > 0 ? [`Noch nicht eingeforderte Einlage bei ${e.beteiligung}: ${betrag(e.nichtEingefordertCent)}, steht nicht in der Bilanz. Als sonstige finanzielle Verpflichtung nennen, wenn sie für die Finanzlage wichtig ist, bei verbundenen Unternehmen gesondert (§ 285 Nr. 3a HGB)`] : []),
     ]),
     ...h.darlehen.filter((d) => d.art === "an-gesellschafter" && j.saldo(d.konto) !== 0).map((d) =>
-      `Kredit an ${h.gesellschaft.gesellschafter}: „${d.name}“, ${betrag(j.saldo(d.konto))}, Zinssatz ${prozentText(d.zinssatz)}, Bedingungen und zurückgezahlte Beträge. Pflicht, wenn der Gesellschafter Geschäftsführer ist`),
+      `Kredit an ${d.gesellschafter}: „${d.name}“, ${betrag(j.saldo(d.konto))}, Zinssatz ${prozentText(d.zinssatz)}, Bedingungen und zurückgezahlte Beträge. Pflicht, wenn ${mehrere ? "diese Person" : "der Gesellschafter"} Geschäftsführer ist`),
     ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0
-      ? [`Verbindlichkeiten gegenüber dem Gesellschafter: ${betrag(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}, dazu Schulden mit mehr als fünf Jahren Restlaufzeit`]
+      ? [`Verbindlichkeiten gegenüber ${mehrere ? "Gesellschaftern" : "dem Gesellschafter"}: ${betrag(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}, dazu Schulden mit mehr als fünf Jahren Restlaufzeit`]
       : []),
-    ...(b.davonForderungenGegenGesellschafterCent !== 0 ? [`Forderungen gegen den Gesellschafter: ${betrag(b.davonForderungenGegenGesellschafterCent)}`] : []),
+    ...(b.davonForderungenGegenGesellschafterCent !== 0 ? [`Forderungen gegen ${mehrere ? "Gesellschafter" : "den Gesellschafter"}: ${betrag(b.davonForderungenGegenGesellschafterCent)}`] : []),
     "Durchschnittliche Zahl der Arbeitnehmer: 0",
     "Bürgschaften und andere Haftungen, falls vorhanden",
     "Ungewöhnlich hohe oder seltene Erträge und Aufwendungen, z. B. aus Anteilsverkäufen",
@@ -388,20 +391,26 @@ export function berechneFristen(jahr: number, umsatzsteuer: boolean): Termin[] {
 
 function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerbesteuer; bilanz: Bilanz; merk: Merkposten; freiesKapital: Cent; ergebnis: Cent; ruecklage: Cent }): string[] {
   const hinweise = [...a.merk.hinweise];
+  const mehrere = h.gesellschaft.gesellschafter.length > 1;
   const aufrundung = ladeWissen("koerperschaftsteuer", h.jahr).wert("anrechnungAufrundung");
   const cent = a.kst.anrechenbareKapitalertragsteuer % aufrundung;
   if (cent !== 0) hinweise.push(`Das Finanzamt rundet die anzurechnende Kapitalertragsteuer auf volle Euro auf (§ 36 Abs. 3 EStG). Der Bescheid kann deshalb um ${alsText(aufrundung - cent)} günstiger sein.`);
   if (a.kst.einkommenVorVerlustabzug < 0) hinweise.push(h.gruendung ? VERLUST_GRUENDUNG : "Der Verlust wird vorgetragen. Ohne Verzicht prüft das Finanzamt zuerst einen Verlustrücktrag in die beiden Vorjahre (§ 10d EStG). Das rechnet dieses Programm nicht.");
   if (a.kst.koerperschaftsteuer > 0 || a.gewst.gewerbesteuer > 0) hinweise.push("Das Finanzamt und die Gemeinde können Vorauszahlungen für die Folgejahre festsetzen.");
   if (a.bilanz.davonForderungenGegenGesellschafterCent > Math.max(a.freiesKapital, 0)) {
-    hinweise.push("Das Darlehen an den Gesellschafter ist höher als das Eigenkapital über dem Stammkapital. Ist der Gesellschafter Geschäftsführer, kann es sofort zurückzuzahlen sein (§ 43a GmbHG). Bitte beraten lassen.");
+    hinweise.push("Forderungen gegen Gesellschafter sind höher als das Eigenkapital über dem Stammkapital. Führt die Person mit dem Darlehen die Geschäfte, kann es sofort zurückzuzahlen sein (§ 43a GmbHG). Bitte beraten lassen.");
   }
-  if (a.merk.ausEinlagekonto > 0) hinweise.push(`${alsText(a.merk.ausEinlagekonto)} der Ausschüttung kommen aus dem steuerlichen Einlagekonto. Das muss dem Gesellschafter bescheinigt werden, sonst gilt der Betrag als normale Ausschüttung (§ 27 KStG).`);
+  if (a.merk.ausEinlagekonto > 0) hinweise.push(`${alsText(a.merk.ausEinlagekonto)} der Ausschüttung kommen aus dem steuerlichen Einlagekonto. Das muss ${mehrere ? "jedem Gesellschafter für seinen Teil" : "dem Gesellschafter"} bescheinigt werden, sonst gilt der Betrag als normale Ausschüttung (§ 27 KStG).`);
   if (h.gesellschaft.rechtsform === "ug" && a.ergebnis < 0 && (h.vorjahr.salden.get("2015") ?? 0) > 0) hinweise.push("Die gesetzliche Rücklage darf Verluste ausgleichen. Das rechnet dieses Programm nicht.");
   if (a.merk.abgrenzungNurHandelsbilanz > 0 || a.kst.andereAbgrenzung !== 0) {
     hinweise.push("Handelsbilanz und Steuer weichen bei der Abgrenzung voneinander ab. Der Unterschied gehört in die Überleitungsrechnung zur E-Bilanz oder in eine eigene Steuerbilanz (§ 60 Abs. 2 EStDV). Latente Steuern nach § 274 HGB muss eine kleine Gesellschaft dafür nicht ansetzen (§ 274a Nr. 4 HGB).");
   }
-  hinweise.push("Zieht der Gesellschafter oder die Geschäftsführung ins Ausland? Prüf die Steuer vor dem Umzug mit dem Befehl „wegzug“ (§ 6 AStG, § 12 KStG).");
+  hinweise.push("Zieht ein Gesellschafter oder die Geschäftsführung ins Ausland? Prüf die Steuer vor dem Umzug mit dem Befehl „wegzug“ (§ 6 AStG, § 12 KStG).");
+  if (mehrere) {
+    hinweise.push("Über Abschluss und Gewinn beschließen alle Gesellschafter zusammen. Nach dem Gesetz zählt die Mehrheit, jeder Euro Anteil ist eine Stimme (§§ 46, 47 GmbHG). Ausgeschüttet wird nach Anteilen (§ 29 Abs. 3 GmbHG). Der Gesellschaftsvertrag kann anderes bestimmen.");
+    const zinslos = h.darlehen.filter((d) => d.art === "vom-gesellschafter" && d.zinssatz === 0);
+    if (zinslos.length > 0) hinweise.push(`Offen: Zinsloses Darlehen ${zinslos.map((d) => `„${d.name}“ von ${d.gesellschafter}`).join(", ")}. Davon haben auch die anderen Gesellschafter etwas. Ob das eine Schenkung an sie ist (§ 7 Abs. 8 ErbStG), bitte klären.`);
+  }
   if (a.ruecklage > 0) hinweise.push("Die Einstellung in die gesetzliche Rücklage (Konto 2040) ist kein Aufwand. Im E-Bilanz-Programm gehört sie zur Ergebnisverwendung.");
   return hinweise;
 }

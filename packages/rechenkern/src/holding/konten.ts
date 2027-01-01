@@ -70,7 +70,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["2130", "Rückstellung Solidaritätszuschlag", "passiv", "B.2"],
   ["2200", "Verbindlichkeiten aus Lieferungen und Leistungen", "passiv", "C.4"],
   ["2310", "Zinsschuld an Gesellschafter", "passiv", "C.8"],
-  ["2400", "Einbehaltene Kapitalertragsteuer mit Soli", "passiv", "C.8"],
+  ["2400", "Einbehaltene Kapitalertragsteuer mit Soli und Kirchensteuer", "passiv", "C.8"],
   ["2410", "Geschuldete Umsatzsteuer", "passiv", "C.8"],
   ["3000", "Dividenden, Beteiligung unter 10 %", "ertrag", "9"],
   ["3010", "Dividenden, Beteiligung ab 10 %", "ertrag", "9"],
@@ -92,6 +92,7 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["4190", "Steuerlich nicht abziehbare Kosten", "aufwand", "8"],
   ["4200", "Abschreibung auf Beteiligungen", "aufwand", "12"],
   ["4300", "Zinsen an Gesellschafter", "aufwand", "13"],
+  ["4305", "Zinsen an Gesellschafter mit höchstens 25 % Beteiligung", "aufwand", "13"],
   ["4310", "Zinsen nach § 233a AO, abziehbar", "aufwand", "13"],
   ["4315", "Zinsen nach § 233a AO, nicht abziehbar", "aufwand", "13"],
   ["4320", "Zinsen nach §§ 234 bis 237 AO, abziehbar", "aufwand", "13"],
@@ -103,6 +104,9 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["4420", "Gewerbesteuer", "aufwand", "14"],
   ["4430", "Steuern für Vorjahre", "aufwand", "14"],
 ];
+
+/** Die E-Bilanz trennt Zinsen an Gesellschafter nach der Höhe ihrer Beteiligung. Für die Steuer zählen beide gleich. */
+export const GESELLSCHAFTERZINSEN = ["4300", "4305"] as const;
 
 /** Anteil am 31.12., nach allen Käufen, Wandlungen und Verkäufen des Jahres */
 function anteilJahresende(h: Pick<Holding, "vorgaenge">, name: string, jahresbeginn: Prozent): Prozent {

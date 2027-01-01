@@ -4,14 +4,14 @@ import { leseJson } from "../buchungen/json.ts";
 import { type Tag, jahrVon, keinWerktag, monatsende, naechsterWerktag, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { ugRegelnGelten } from "../holding/steuern.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
 import { berechneGmbh } from "../gmbh/abschluss.ts";
 import { GMBH_FORMAT } from "../gmbh/format.ts";
 import { GMBH_KONTEN } from "../gmbh/konten.ts";
 import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { type Posten, type Saldo, berechneHolding } from "../holding/abschluss.ts";
-import { HOLDING_FORMAT } from "../holding/format.ts";
+import { HOLDING_FORMAT, type Holdinggesellschafter } from "../holding/format.ts";
 import { type Konto, kontenplan } from "../holding/konten.ts";
 import { leseHolding } from "../holding/lesen.ts";
 import type { Groessenklasse, Offenlegung } from "../holding/offenlegung.ts";
@@ -41,8 +41,8 @@ interface Quellabschluss {
   /** Nur die Beträge, die das Programm kennt. Darunter dürfen die Angaben nicht liegen. */
   forderungenGesellschafter: Zweijahresbetrag;
   schuldenGesellschafter: Zweijahresbetrag;
-  /** nur Holding */
-  gesellschafter: string | null;
+  /** nur Holding. `schuldetCent`: Darlehen und offene Zinsen dieser Person */
+  gesellschafter: (Holdinggesellschafter & { schuldetCent: Cent })[] | null;
   offeneEinlagenCent: Cent;
   darlehen: boolean;
 }
@@ -89,13 +89,15 @@ function ausHolding(inhalt: string): Quellabschluss {
   const a = berechneHolding(h);
   const vorher = (konten: string[]): Cent => summe(konten.map((k) => h.vorjahr.salden.get(k) ?? 0));
   const darlehen = (art: string): string[] => h.darlehen.filter((d) => d.art === art).map((d) => d.konto);
+  const schuldet = (name: string): Cent => summe(h.darlehen.filter((d) => d.art === "an-gesellschafter" && d.gesellschafter === name)
+    .map((d) => (a.saldenliste.find((s) => s.konto === d.konto)?.saldoCent ?? 0) + (leseBetrag(a.folgejahr.zinsenJahresbeginn[d.name] ?? "0,00") ?? 0)));
   return {
     art: "holding", jahr: h.jahr, sitz: h.gesellschaft.sitz, rechtsform: h.gesellschaft.rechtsform,
     aktiva: a.bilanz.aktiva, passiva: a.bilanz.passiva, summeCent: a.bilanz.summeCent, jahresergebnisCent: a.jahresergebnisCent, einstellungRuecklageCent: a.einstellungRuecklageCent,
     saldenliste: a.saldenliste, konten: [...kontenplan(h).values()], vorjahr: h.vorjahr.salden, offenlegung: a.offenlegung, arbeitnehmer: 0, stammkapitalCent: stammkapital(a.saldenliste),
     forderungenGesellschafter: { jahr: a.bilanz.davonForderungenGegenGesellschafterCent, vorjahr: vorher([...darlehen("an-gesellschafter"), "1310"]) },
     schuldenGesellschafter: { jahr: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: vorher([...darlehen("vom-gesellschafter"), "2310"]) },
-    gesellschafter: h.gesellschaft.gesellschafter, offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)),
+    gesellschafter: h.gesellschaft.gesellschafter.map((g) => ({ ...g, schuldetCent: schuldet(g.name) })), offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)),
     darlehen: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0,
   };
 }
@@ -157,16 +159,24 @@ function pruefeZusammenhang(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: 
   };
   mindestens("forderungenGegenGesellschafter", d.forderungenGegenGesellschafter, q.forderungenGesellschafter);
   mindestens("schuldenGegenueberGesellschaftern", d.schuldenGegenueberGesellschaftern, q.schuldenGesellschafter);
-  if (q.gesellschafter !== null && q.forderungenGesellschafter.jahr > 0 && d.kredite.length === 0 && d.geschaeftsfuehrung.some((n) => gleich(n, q.gesellschafter ?? ""))) {
-    fehler.push(`${q.gesellschafter} führt die Geschäfte und schuldet der Gesellschaft ${alsText(q.forderungenGesellschafter.jahr)}. Ein Kredit an die Geschäftsführung gehört in „kredite“ (§ 285 Nr. 9 Buchst. c HGB).`);
+  for (const g of q.gesellschafter ?? []) {
+    if (g.schuldetCent <= 0 || d.kredite.length > 0 || !d.geschaeftsfuehrung.some((n) => gleich(n, g.name))) continue;
+    fehler.push(`${g.name} führt die Geschäfte und schuldet der Gesellschaft ${alsText(g.schuldetCent)}. Ein Kredit an die Geschäftsführung gehört in „kredite“ (§ 285 Nr. 9 Buchst. c HGB).`);
   }
   const schulden = summe(q.passiva.filter((p) => p.posten.startsWith("C")).map((p) => p.betragCent));
   if (d.anhang) {
     if (d.anhang.schuldenUeberFuenfJahre > d.schuldenUeberEinJahr.jahr) fehler.push("„schuldenUeberFuenfJahre“ ist höher als „schuldenUeberEinJahr“.");
     if (summe(d.anhang.gesicherteSchulden.map((s) => s.betrag)) > schulden) fehler.push("„gesicherteSchulden“ sind zusammen höher als alle Verbindlichkeiten in der Bilanz.");
   }
-  if (q.gesellschafter !== null && d.beschluss && (d.beschluss.gesellschafter.length !== 1 || !gleich(d.beschluss.gesellschafter[0]?.name ?? "", q.gesellschafter))) {
-    fehler.push(`In der Holdingdatei ist ${q.gesellschafter} der einzige Gesellschafter. „beschluss“ nennt andere.`);
+  const [erster, ...weitere] = q.gesellschafter ?? [];
+  if (erster && d.beschluss) {
+    const genannt = d.beschluss.gesellschafter;
+    const passt = genannt.length === weitere.length + 1 && [erster, ...weitere].every((g) => genannt.some((x) => gleich(x.name, g.name) && (g.anteil === null || x.anteil === g.anteil)));
+    if (!passt) {
+      fehler.push(weitere.length === 0
+        ? `In der Holdingdatei ist ${erster.name} der einzige Gesellschafter. „beschluss“ nennt andere.`
+        : `In der Holdingdatei sind die Gesellschafter ${[erster, ...weitere].map((g) => `${g.name} (${alsText(g.anteil ?? 0)})`).join(", ")}. „beschluss“ nennt andere Namen oder Anteile.`);
+    }
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 }
