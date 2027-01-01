@@ -1,0 +1,88 @@
+{
+  "format": "steuern-abschluss/1",
+  "jahr": 2026,
+  "sitz": "Berlin",
+  "hebesatz": 410,
+  "arbeitnehmer": 1,
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "abweichendesWirtschaftsjahr": false,
+    "gesellschafterwechsel": false,
+    "ausschuettung": false,
+    "kapital": false,
+    "beteiligungen": false,
+    "immobilien": false,
+    "fahrzeuge": false,
+    "kapitalertraege": false,
+    "ausland": false,
+    "mehrereBetriebsstaetten": false,
+    "konzernabschluss": false,
+    "unfertigeLeistungen": false,
+    "forderungsausfall": false,
+    "fremdwaehrung": false,
+    "pensionen": false,
+    "foerderung": false,
+    "besondereRueckstellungen": false,
+    "weitereAbgrenzungen": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "vorjahr": {
+    "salden": {
+      "1020": "2400,00",
+      "1100": "8000,00",
+      "1200": "2380,00",
+      "1500": "30000,00",
+      "1600": "300,00",
+      "2000": "25000,00",
+      "2020": "3000,00",
+      "2030": "5070,00",
+      "2100": "497,00",
+      "2110": "1500,00",
+      "2120": "600,00",
+      "2130": "33,00",
+      "2200": "1190,00",
+      "2350": "6000,00",
+      "2410": "190,00"
+    },
+    "verlustvortragKoerperschaftsteuer": "0,00",
+    "verlustvortragGewerbesteuer": "0,00",
+    "einlagekonto": "0,00",
+    "umsatz": "58000,00",
+    "arbeitnehmer": 1,
+    "abgegrenzt": [
+      {
+        "text": "Betriebsversicherung bis Juni 2026",
+        "art": "beitraege",
+        "betrag": "300,00",
+        "bis": "2026-06-30"
+      }
+    ],
+    "steuernErledigt": true
+  },
+  "geldkonten": [
+    { "name": "Geschäftskonto", "jahresende": "40265,00" },
+    { "name": "Kasse", "jahresende": "200,00" }
+  ],
+  "vorraete": "9000,00",
+  "sozialabgaben": "1750,00",
+  "abgrenzungen": [
+    { "buchung": "e05", "von": "2026-10-01", "bis": "2027-09-30" },
+    { "buchung": "a06", "von": "2026-07-01", "bis": "2027-06-30" }
+  ],
+  "rueckstellungen": [
+    { "name": "Jahresabschluss", "art": "uebrige", "vorjahr": "1500,00", "verbraucht": "1500,00", "aufgeloest": "0,00", "jahresende": "1600,00" }
+  ],
+  "darlehen": [
+    { "name": "Bankdarlehen", "art": "bank", "vorjahr": "6000,00", "jahresende": "4000,00" }
+  ],
+  "steuern": [
+    { "steuer": "koerperschaftsteuer", "fuerJahr": 2025, "betrag": "600,00", "datum": "2026-08-14" },
+    { "steuer": "solidaritaetszuschlag", "fuerJahr": 2025, "betrag": "33,00", "datum": "2026-08-14" },
+    { "steuer": "gewerbesteuer", "fuerJahr": 2025, "betrag": "500,00", "datum": "2026-08-21" },
+    { "steuer": "koerperschaftsteuer", "fuerJahr": 2026, "betrag": "400,00", "datum": "2026-12-10" }
+  ]
+}

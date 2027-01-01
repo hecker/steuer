@@ -1,0 +1,102 @@
+# Die Abschlussdatei
+
+Für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft, 2025 oder 2026. Hält die Gesellschaft nur Beteiligungen, nimm die [Holdingdatei](holdingdatei.md).
+
+Gebraucht werden zwei Dateien:
+
+1. die normale [Buchungsdatei](buchungsdatei.md), dieselbe wie für die Voranmeldung
+2. die Abschlussdatei mit allem, was dort nicht steht: Bilanz des Vorjahres, Kontostände, Inventur, Rückstellungen, Darlehen, Steuerzahlungen
+
+Fertiges Beispiel: [`gmbh-2026.json`](../beispiel/gmbh-2026.json) und [`gmbh-abschluss-2026.json`](../beispiel/gmbh-abschluss-2026.json). Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
+
+```sh
+pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei>                # zum Lesen
+pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --json         # zur Weiterverarbeitung
+pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --saldenliste  # Konten für ein E-Bilanz-Programm
+```
+
+## Was in der Buchungsdatei anders ist
+
+In der Bilanz zählt, wann geleistet wurde, nicht wann gezahlt wurde (§ 252 Abs. 1 Nr. 4 und 5 HGB).
+
+- **Alle Rechnungen des Jahres** gehören hinein, auch am 31.12. unbezahlte, mit `"zahlungsdatum": null`.
+- **Offene Rechnungen vom 1. Januar** auch, mit Leistung im Vorjahr und dem Tag der Zahlung.
+- **Alle Anlagen** mit Restwert, auch aus früheren Jahren.
+- **Löhne** als Kategorie `personal`. Was am 31.12. offen ist, z. B. die Lohnsteuer für Dezember, als eigene Buchung ohne Zahlungsdatum.
+- **Nicht hinein** gehören Körperschaftsteuer, Soli, Gewerbesteuer, Auszahlung und Tilgung von Darlehen und Kautionen. Sie stehen in der Abschlussdatei. Zinsen sind normale Ausgaben.
+- `privatentnahme`, `privateinlage`, `homeoffice` und `kilometer` gibt es bei einer Gesellschaft nicht.
+- `digital-1-jahr` geht für neue Geräte nicht. Nimm `linear` mit der tatsächlichen Nutzungsdauer oder bei kleinen Beträgen `gwg`.
+
+## Felder
+
+Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`. Alles Unbekannte bricht ab. Gibt es in einer Liste nichts, schreib `[]`.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `format`, `jahr` | `"steuern-abschluss/1"`, dasselbe Jahr wie die Buchungsdatei |
+| `sitz`, `hebesatz` | Ort und Hebesatz der Gemeinde als Zahl |
+| `arbeitnehmer` | Durchschnitt im Jahr |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/gmbh/format.ts) |
+| `vorjahr` | siehe unten |
+| `geldkonten` | `name` und `jahresende` je Bankkonto, Kasse und Zahlungsdienst |
+| `vorraete` | Waren und Material am 31.12. laut Inventur, zu Einkaufspreisen ohne abziehbare Vorsteuer |
+| `sozialabgaben` | Anteil des Arbeitgebers, schon in den Buchungen `personal` enthalten |
+| `abgrenzungen` | Rechnungen für einen Zeitraum über den 31.12. hinaus: `buchung` (die `id`), `von`, `bis`. Sie müssen im Jahr bezahlt sein (§ 250 HGB) |
+| `rueckstellungen` | `name`, `art` (`personal`, `uebrige`), `vorjahr`, `verbraucht`, `aufgeloest`, `jahresende` |
+| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende` |
+| `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
+
+**Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
+
+**Rückstellungen:** `verbraucht` ist der Teil, für den die Rechnung jetzt da ist. `aufgeloest` ist der Teil, der nicht gebraucht wurde. Beispiel: 1.500 € für den Abschluss zurückgestellt, die Rechnung lautet auf 1.400 €. Dann sind 1.400 € verbraucht und 100 € aufgelöst.
+
+### `vorjahr`
+
+Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--json`. Ergänze nur `steuernErledigt` und vergleiche die Verlustvorträge mit den Bescheiden.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `salden` | Schlusssalden je Konto, siehe unten. Nur Verluste auf 2020 und 2030 sind negativ |
+| `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | laut Bescheid |
+| `umsatz`, `arbeitnehmer` | für die Größenklasse |
+| `abgegrenzt` | was schon bezahlt war und in dieses Jahr gehört: `text`, `art` (`umsatz` oder eine Kategorie), `betrag`, `bis` |
+| `steuernErledigt` | `true`, wenn alle Bescheide für frühere Jahre da und bezahlt sind. Der Unterschied zur Rückstellung ist dann Aufwand oder Ertrag dieses Jahres |
+
+### Konten für `salden`
+
+| Vermögen | | Kapital und Schulden | |
+| --- | --- | --- | --- |
+| 1010 | Software und andere immaterielle Anlagen | 2000 | Stammkapital |
+| 1020 | Geräte, Möbel, andere Anlagen | 2010 | Kapitalrücklage |
+| 1030 | Anzahlungen auf Anlagen | 2015 | Gesetzliche Rücklage der UG |
+| 1100 | Waren und Material | 2020 | Gewinnvortrag, Verlust negativ |
+| 1110 | Anzahlungen auf Waren | 2030 | Jahresergebnis, Verlust negativ |
+| 1200 | Offene Rechnungen an Kunden | 2100 | Rückstellung Gewerbesteuer |
+| 1300 | Hinterlegte Kautionen | 2110 | Sonstige Rückstellungen |
+| 1310 | Andere geleistete Anzahlungen | 2120 | Rückstellung Körperschaftsteuer |
+| 1320 | Guthaben bei Lieferanten | 2130 | Rückstellung Soli |
+| 1330 | Forderungen aus dem Verkauf von Anlagen | 2200 | Offene Rechnungen von Lieferanten |
+| 1400 | Forderung Körperschaftsteuer | 2210 | Anzahlungen von Kunden, netto |
+| 1410 | Forderung Soli | 2300 | Darlehen von Gesellschaftern |
+| 1420 | Forderung Gewerbesteuer | 2350 | Bankdarlehen |
+| 1430 | Forderung Umsatzsteuer | 2410 | Geschuldete Umsatzsteuer |
+| 1500 | Kasse und Bank | 2420 | Guthaben von Kunden |
+| 1600 | Im Voraus bezahlte Kosten | 2430 | Offene Löhne, Lohnsteuer, Sozialabgaben |
+| | | 2600 | Im Voraus erhaltene Erlöse |
+
+## Was das Programm prüft
+
+- **Geld:** Anfangsbestand und alle Zahlungen müssen genau die Kontostände am 31.12. ergeben. Sonst bricht es ab und nennt den Unterschied.
+- **Vorjahr:** Offene Rechnungen, Anlagen, Darlehen, Rückstellungen und Abgrenzungen müssen einzeln die Salden des Vorjahres ergeben.
+- **Kapital:** Bei Überschuldung oder wenn das halbe Stammkapital verloren ist, gibt es kein Ergebnis.
+- **Gewerbesteuer:** Liegen Zinsen und alle Kosten, in denen Mieten, Leasing oder Lizenzen stecken können, zusammen über 200.000 €, bricht es ab.
+
+Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die Ausgabe nennt den Betrag zum Vergleichen.
+
+## Quellen
+
+- Ansatz und Bewertung: §§ [246](https://www.gesetze-im-internet.de/hgb/__246.html), [249](https://www.gesetze-im-internet.de/hgb/__249.html), [250](https://www.gesetze-im-internet.de/hgb/__250.html), [252](https://www.gesetze-im-internet.de/hgb/__252.html), [253](https://www.gesetze-im-internet.de/hgb/__253.html), [255](https://www.gesetze-im-internet.de/hgb/__255.html) HGB
+- Gliederung: §§ [266](https://www.gesetze-im-internet.de/hgb/__266.html), [268](https://www.gesetze-im-internet.de/hgb/__268.html), [275](https://www.gesetze-im-internet.de/hgb/__275.html) HGB
+- Nicht abziehbar: [§ 4 Abs. 5 und 5b EStG](https://www.gesetze-im-internet.de/estg/__4.html), [§ 10 KStG](https://www.gesetze-im-internet.de/kstg_1977/__10.html)
+- Hinzurechnung: [§ 8 Nr. 1 GewStG](https://www.gesetze-im-internet.de/gewstg/__8.html)
+- Sätze und Grenzen: [`packages/rechenkern/wissen`](../packages/rechenkern/wissen/README.md)

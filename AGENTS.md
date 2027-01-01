@@ -12,6 +12,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
 | Einnahmenüberschussrechnung (EÜR) | `.agents/skills/euer/SKILL.md` |
 | Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
+| Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 
@@ -26,7 +27,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 3. **Pakete laden:** `cd steuern && pnpm install`. Wechsle immer im selben Befehl in den Ordner des Repos, sonst legt pnpm Dateien im falschen Ordner an. Das lädt nur die Pakete des Projekts und braucht keine Rückfrage.
 4. **Beispiel rechnen**, auch im Ordner des Repos: `pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3`
 5. **Ergebnis zeigen**, kurz und in Alltagssprache: dass die Firma erfunden ist, was zu zahlen ist, bis wann, und die Kennzahlen mit ihren Werten aus der Ausgabe. Nenn auch `pnpm app --beispiel`: Damit kann der Mensch dasselbe Beispiel im Browser ansehen.
-6. **Fragen, was gebraucht wird:** Voranmeldung, EÜR oder Jahresabschluss einer kleinen Holding, und für welchen Zeitraum. Sag vorher einmal: Es ist keine Steuerberatung, und was du liest, geht an deinen Anbieter. Lies keine echten Unterlagen, bevor der Mensch dir den Ordner nennt.
+6. **Fragen, was gebraucht wird:** Voranmeldung, EÜR oder Jahresabschluss einer GmbH oder UG, und für welchen Zeitraum. Sag vorher einmal: Es ist keine Steuerberatung, und was du liest, geht an deinen Anbieter. Lies keine echten Unterlagen, bevor der Mensch dir den Ordner nennt.
 
 Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
 
@@ -65,6 +66,7 @@ pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1 --csv  # für di
 pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
+pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml                # auch PDF mit Rechnungsdaten, --json
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml  # auch --json, --angaben
 pnpm steuern anteilstausch beispiel/anteilstausch-2026.json       # auch --json, --schreiben
@@ -88,7 +90,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
-| `docs` | Format der Buchungsdatei, der Holdingdatei und der Anteilstauschdatei, Kontoabgleich, Konzepte |
+| `docs` | Format der Buchungsdatei, der Holdingdatei, der Abschlussdatei und der Anteilstauschdatei, Kontoabgleich, Konzepte |
 | `docs/steuerwissen`, `docs/was-geht-nicht.md`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
 
 ## Am Code arbeiten

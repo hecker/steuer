@@ -1,0 +1,216 @@
+import type { Buchhaltung } from "../buchungen/format.ts";
+import { jahrVon, tag } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import {
+  type Bilanz, type Gewerbesteuer, type Koerperschaftsteuer, type Posten, type Saldo, type Steueraufwand, type Termin,
+  berechneFristen, bilanzposten, erstelleGuv, pruefeKapital,
+} from "../holding/abschluss.ts";
+import { type Eintragung, ausfuellhilfe } from "../holding/ausfuellhilfe.ts";
+import type { Buchungssatz, Journal } from "../holding/konten.ts";
+import { type Offenlegung, pruefeOffenlegung } from "../holding/offenlegung.ts";
+import { gewerbesteuer, koerperschaftsteuer, ugRuecklage, verlustabzug } from "../holding/steuern.ts";
+import { GmbhBuchhalter } from "./buchen.ts";
+import type { Abschlussangaben } from "./format.ts";
+import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA } from "./konten.ts";
+
+export interface Gmbhabschluss {
+  art: "gmbh";
+  jahr: number;
+  firma: string;
+  bilanz: Omit<Bilanz, "davonForderungenGegenGesellschafterCent">;
+  guv: Posten[];
+  ergebnisVorSteuernCent: Cent;
+  jahresergebnisCent: Cent;
+  /** Nur UG */
+  einstellungRuecklageCent: Cent;
+  koerperschaftsteuer: Koerperschaftsteuer;
+  gewerbesteuer: Gewerbesteuer;
+  steueraufwand: Steueraufwand;
+  steuerlichesEinlagekontoCent: Cent;
+  offenlegung: Offenlegung;
+  anhang: string[];
+  fristen: Termin[];
+  ausfuellhilfe: Eintragung[];
+  saldenliste: Saldo[];
+  buchungen: Buchungssatz[];
+  /** Für die Abschlussdatei des nächsten Jahres, Beträge schon als Text */
+  folgejahr: { vorjahr: Record<string, unknown>; rueckstellungen: Record<string, string>[]; darlehen: Record<string, string>[] };
+  hinweise: string[];
+  nichtUnterstuetzt: readonly string[];
+}
+
+export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Gründungsjahr, Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge",
+  "Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse",
+  "Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer",
+  "Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht",
+  "Verlustrücktrag, Zinsschranke, Forschungszulage",
+  "Mittelgroße und große Gesellschaften",
+  "E-Bilanz-Datei, die gibt es nur für die kleine Holding",
+  "Lohnabrechnung. Löhne und Sozialabgaben kommen fertig aus dem Lohnprogramm",
+];
+
+/** Konten, in denen Zinsen, Mieten, Leasing oder Lizenzen stecken können (§ 8 Nr. 1 GewStG) */
+const FINANZIERUNG = ["7000", "6310", "6315", "6345", "6355", "6360", "6380", "6400"] as const;
+
+function pruefeFirma({ firma, jahr }: Buchhaltung, a: Abschlussangaben): void {
+  if (firma.rechtsform !== "ug" && firma.rechtsform !== "gmbh") throw new SteuernFehler("Den Jahresabschluss mit Bilanz gibt es nur für UG und GmbH. Für Einzelunternehmen und Freiberufler ist der Befehl „euer“ da.");
+  if (jahr !== a.jahr) throw new SteuernFehler(`Die Buchungsdatei ist für ${jahr}, die Abschlussdatei für ${a.jahr}. Beide müssen dasselbe Jahr haben.`);
+  if (firma.gruendung && jahrVon(firma.gruendung) >= jahr) throw new SteuernFehler("Der Abschluss für das Jahr der Gründung wird nicht unterstützt: Es fehlen Eröffnungsbilanz und volles Geschäftsjahr.");
+  if (firma.ende) throw new SteuernFehler("Der Abschluss einer beendeten Gesellschaft wird nicht unterstützt.");
+}
+
+function berechneKst(a: Abschlussangaben, j: Journal, vorauszahlungen: GmbhBuchhalter["vorauszahlungen"], ergebnisVorSteuern: Cent): Koerperschaftsteuer {
+  const bewirtung = j.saldo("6390");
+  const nichtAbziehbareKosten = j.saldo("6490") + bewirtung - prozent(bewirtung, ladeWissen("euer", a.jahr).wert("bewirtungAbziehbar"));
+  const einkommen = ergebnisVorSteuern + nichtAbziehbareKosten;
+  const verrechnet = verlustabzug("koerperschaftsteuer", einkommen, a.vorjahr.verlustvortragKoerperschaftsteuer, a.jahr);
+  const steuer = koerperschaftsteuer(einkommen - verrechnet.abzug, a.jahr);
+  return {
+    ergebnisVorSteuern,
+    steuerfreieDividenden: 0, nichtAbziehbarDividenden: 0, steuerfreierVerkaufsgewinn: 0, nichtAbziehbarVerkaufsgewinn: 0,
+    nichtAbziehbarerVerkaufsverlust: 0, nichtAbziehbareAbschreibung: 0, andereAbgrenzung: 0,
+    nichtAbziehbareKosten,
+    einkommenVorVerlustabzug: einkommen,
+    verlustabzug: 0 - verrechnet.abzug,
+    zuVersteuerndesEinkommen: einkommen - verrechnet.abzug,
+    ...steuer,
+    anrechenbareKapitalertragsteuer: 0,
+    anrechenbarerSolidaritaetszuschlag: 0,
+    vorauszahlungenKoerperschaftsteuer: vorauszahlungen.koerperschaftsteuer,
+    vorauszahlungenSolidaritaetszuschlag: vorauszahlungen.solidaritaetszuschlag,
+    erstattungKoerperschaftsteuer: vorauszahlungen.koerperschaftsteuer - steuer.koerperschaftsteuer,
+    erstattungSolidaritaetszuschlag: vorauszahlungen.solidaritaetszuschlag - steuer.solidaritaetszuschlag,
+    verlustvortragJahresende: verrechnet.rest,
+  };
+}
+
+function berechneGewSt(a: Abschlussangaben, j: Journal, vorauszahlungen: Cent, gewinn: Cent): Gewerbesteuer {
+  // Obergrenze mit vollen Beträgen: Liegt sie im Freibetrag, ist die Hinzurechnung sicher 0.
+  const hoechstens = summe(FINANZIERUNG.map((konto) => Math.max(j.saldo(konto), 0)));
+  const freibetrag = ladeWissen("gewerbesteuer", a.jahr).wert("finanzierungFreibetrag");
+  if (hoechstens > freibetrag) {
+    throw new SteuernFehler(`Zinsen, Mieten, Leasing und Lizenzen können zusammen über dem Freibetrag von ${alsText(freibetrag)} liegen (§ 8 Nr. 1 GewStG, geprüft sind volle ${alsText(hoechstens)}). Dann erhöht ein Teil die Gewerbesteuer. Das wird nicht unterstützt.`);
+  }
+  const verrechnet = verlustabzug("gewerbesteuer", gewinn, a.vorjahr.verlustvortragGewerbesteuer, a.jahr);
+  const steuer = gewerbesteuer(gewinn - verrechnet.abzug, a.hebesatz, a.jahr);
+  return {
+    gewinn,
+    hinzurechnungFinanzierung: 0, hinzurechnungDividenden: 0, kuerzungen: 0,
+    ertragVorVerlustabzug: gewinn,
+    verlustabzug: 0 - verrechnet.abzug,
+    ...steuer,
+    hebesatzProzent: a.hebesatz,
+    vorauszahlungen,
+    nachzahlung: steuer.gewerbesteuer - vorauszahlungen,
+    verlustvortragJahresende: verrechnet.rest,
+  };
+}
+
+function anhangspunkte(a: Abschlussangaben, j: Journal): string[] {
+  const gesellschafter = j.saldo("2300");
+  return [
+    `Firma, Sitz (${a.sitz}), Registergericht und Registernummer`,
+    "Bewertungsmethoden: Anlagen zu Anschaffungskosten, linear abgeschrieben, geringwertige sofort. Waren zu Einkaufspreisen oder niedrigerem Marktwert. Rückstellungen in Höhe der voraussichtlichen Kosten",
+    "Bei Forderungen der Betrag mit mehr als einem Jahr Restlaufzeit, bei Schulden der Betrag bis zu einem Jahr und der darüber (§ 268 Abs. 4 und 5 HGB)",
+    ...(gesellschafter === 0 ? [] : [`Verbindlichkeiten gegenüber Gesellschaftern: ${alsText(gesellschafter)}`]),
+    `Durchschnittliche Zahl der Arbeitnehmer: ${a.arbeitnehmer}`,
+    "Schulden mit mehr als fünf Jahren Restlaufzeit und gesicherte Schulden, mit Art der Sicherheit",
+    "Kredite und Vorschüsse an die Geschäftsführung, Bürgschaften und andere Haftungen, falls vorhanden",
+    "Ungewöhnlich hohe oder seltene Erträge und Aufwendungen",
+  ];
+}
+
+function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaftsteuer; gewst: Gewerbesteuer; ug: boolean; ergebnis: Cent; ruecklage: Cent }): string[] {
+  const umsatzsteuer = j.saldo("2410") - j.saldo("1430");
+  return [
+    `Umsatzsteuer am 31.12.: ${umsatzsteuer < 0 ? `${alsText(-umsatzsteuer)} Guthaben` : `${alsText(umsatzsteuer)} Schuld`}. Vergleiche das mit den letzten Voranmeldungen und der Jahreserklärung. Bei Ist-Besteuerung steckt darin auch die Steuer auf offene Rechnungen. Cent-Unterschiede kommen vom Runden in der Voranmeldung, größere bitte klären.`,
+    ...(a.vorraete !== 0 ? ["Der Warenbestand zählt mit dem Einkaufspreis. Ist der Marktwert am 31.12. niedriger, gilt der niedrigere Wert (§ 253 Abs. 4 HGB). Trag ihn dann selbst ein."] : []),
+    ...(a.rueckstellungen.every((r) => r.jahresende === 0) ? ["Es gibt keine Rückstellungen. Üblich sind Kosten für Jahresabschluss und Steuererklärungen, nicht genommener Urlaub und fehlende Rechnungen. Solche Rückstellungen sind Pflicht, kein Wahlrecht (§ 249 Abs. 1 HGB)."] : []),
+    ...(a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0) && j.saldo("7000") === 0 ? ["Es gibt Darlehen, aber keine Zinsen. Sind Zinsen für dieses Jahr noch offen, gehören sie als Ausgabe mit „zahlungsdatum“: null in die Buchungsdatei."] : []),
+    ...(e.kst.einkommenVorVerlustabzug < 0 ? ["Der Verlust wird vorgetragen. Ohne Verzicht prüft das Finanzamt zuerst einen Verlustrücktrag in die beiden Vorjahre (§ 10d EStG). Das rechnet dieses Programm nicht."] : []),
+    ...(e.kst.koerperschaftsteuer > 0 || e.gewst.gewerbesteuer > 0 ? ["Das Finanzamt und die Gemeinde können Vorauszahlungen für die Folgejahre festsetzen."] : []),
+    ...(e.ug && e.ergebnis < 0 && j.saldo("2015") > 0 ? ["Die gesetzliche Rücklage darf Verluste ausgleichen. Das rechnet dieses Programm nicht."] : []),
+    ...(e.ruecklage > 0 ? ["Die Einstellung in die gesetzliche Rücklage (Konto 2040) ist kein Aufwand. Im E-Bilanz-Programm gehört sie zur Ergebnisverwendung."] : []),
+  ];
+}
+
+/** Jahresabschluss und Steuern einer kleinen GmbH oder UG mit laufendem Geschäft */
+export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmbhabschluss {
+  pruefeFirma(buchhaltung, a);
+  const { firma } = buchhaltung;
+  const buchhalter = new GmbhBuchhalter(buchhaltung, a);
+  const { journal: j, vorauszahlungen } = buchhalter;
+
+  const vorSteuern = summe(erstelleGuv(j, GMBH_GUV).filter((p) => p.posten !== "14").map((p) => p.betragCent));
+  const kst = berechneKst(a, j, vorauszahlungen, vorSteuern);
+  const gewst = berechneGewSt(a, j, vorauszahlungen.gewerbesteuer, kst.einkommenVorVerlustabzug);
+  buchhalter.bucheSteuer("koerperschaftsteuer", kst.koerperschaftsteuer);
+  buchhalter.bucheSteuer("solidaritaetszuschlag", kst.solidaritaetszuschlag);
+  buchhalter.bucheSteuer("gewerbesteuer", gewst.gewerbesteuer);
+  buchhalter.schliesse();
+
+  const guv = erstelleGuv(j, GMBH_GUV);
+  const ergebnis = summe(guv.map((p) => p.betragCent));
+  const steueraufwand: Steueraufwand = {
+    laufendesJahr: kst.koerperschaftsteuer + kst.solidaritaetszuschlag + gewst.gewerbesteuer,
+    vorjahre: buchhalter.steuernVorjahre,
+    hinzurechnung: vorSteuern - ergebnis,
+  };
+  if (steueraufwand.laufendesJahr + summe(Object.values(steueraufwand.vorjahre)) !== steueraufwand.hinzurechnung) throw new SteuernFehler("Interner Fehler: Der Steueraufwand geht nicht auf.");
+
+  const vortrag = j.saldo("2020");
+  const stammkapital = j.saldo("2000");
+  pruefeKapital(a.jahr, summe([stammkapital, j.saldo("2010"), j.saldo("2015"), vortrag, ergebnis]), stammkapital);
+  const ug = firma.rechtsform === "ug";
+  const ruecklage = ug ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), a.jahr) : 0;
+  j.buche(tag(a.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
+  const bilanz = { ...bilanzposten(j, { aktiva: GMBH_AKTIVA, passiva: GMBH_PASSIVA }, ergebnis, ruecklage), davonVerbindlichkeitenGegenueberGesellschafterCent: j.saldo("2300") };
+
+  const plan = [...GMBH_KONTEN.values()];
+  const { salden } = a.vorjahr;
+  const offenlegung = pruefeOffenlegung(
+    { jahr: a.jahr, zweck: { lautVertrag: "auch-anderes", tatsaechlich: "auch-anderes", imJahrGeaendert: false } },
+    { bilanzsummeCent: bilanz.summeCent, umsatzCent: j.posten(["ertrag"], "1"), arbeitnehmer: a.arbeitnehmer },
+    { bilanzsummeCent: summe(plan.filter((k) => k.art === "aktiv").map((k) => salden.get(k.nummer) ?? 0)), umsatzCent: a.vorjahr.umsatz, arbeitnehmer: a.vorjahr.arbeitnehmer },
+  );
+  const schlusssalden = plan
+    .filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040")
+    .map((k): [string, Cent] => [k.nummer, k.nummer === "2030" ? ergebnis - ruecklage : j.saldo(k.nummer)]);
+
+  const abschluss = {
+    jahr: a.jahr, guv, jahresergebnisCent: ergebnis, koerperschaftsteuer: kst, gewerbesteuer: gewst, steueraufwand, steuerlichesEinlagekontoCent: a.vorjahr.einlagekonto,
+  };
+  return {
+    art: "gmbh",
+    firma: firma.name,
+    ...abschluss,
+    bilanz,
+    guv: guv.filter((p) => p.betragCent !== 0),
+    ergebnisVorSteuernCent: vorSteuern,
+    einstellungRuecklageCent: ruecklage,
+    offenlegung,
+    anhang: anhangspunkte(a, j),
+    fristen: berechneFristen(a.jahr, firma.umsatzsteuer !== "kleinunternehmer"),
+    ausfuellhilfe: ausfuellhilfe(abschluss),
+    saldenliste: plan.map((k) => ({ konto: k.nummer, name: k.name, saldoCent: j.sollsaldo(k.nummer) })).filter((s) => s.saldoCent !== 0),
+    buchungen: j.saetze,
+    folgejahr: {
+      vorjahr: {
+        salden: Object.fromEntries(schlusssalden.filter(([, cent]) => cent !== 0).map(([konto, cent]) => [konto, alsEingabe(cent)])),
+        verlustvortragKoerperschaftsteuer: alsEingabe(kst.verlustvortragJahresende),
+        verlustvortragGewerbesteuer: alsEingabe(gewst.verlustvortragJahresende),
+        einlagekonto: alsEingabe(a.vorjahr.einlagekonto),
+        umsatz: alsEingabe(Math.max(j.posten(["ertrag"], "1"), 0)),
+        arbeitnehmer: a.arbeitnehmer,
+        abgegrenzt: buchhalter.abgegrenzt.map((x) => ({ ...x, betrag: alsEingabe(x.betrag) })),
+      },
+      rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
+      darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
+    },
+    hinweise: [...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage })],
+    nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
+  };
+}

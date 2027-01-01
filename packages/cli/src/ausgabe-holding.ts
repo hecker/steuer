@@ -4,12 +4,12 @@ import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 type Zeile = readonly [text: string, cent: number];
 
 /** Posten mit Betrag, leere Zeilen fallen weg, Summen am Ende bleiben immer stehen. */
-function rechnung(titel: string, zeilen: readonly Zeile[], ergebnis: readonly Zeile[]): string[] {
+export function rechnung(titel: string, zeilen: readonly Zeile[], ergebnis: readonly Zeile[]): string[] {
   const alle = [...zeilen.filter(([, cent]) => cent !== 0), ...ergebnis].map(([text, cent]) => [text, alsText(cent)]);
   return ["", ...tabelle([titel, ""], alle, [1])];
 }
 
-const posten = (p: readonly Posten[]): Zeile[] => p.map((x) => [`${x.posten}. ${x.text}`, x.betragCent]);
+export const posten = (p: readonly Posten[]): Zeile[] => p.map((x) => [`${x.posten}. ${x.text}`, x.betragCent]);
 
 const ERGEBNIS: Record<Offenlegung["ergebnis"], string> = {
   offenlegen: "Der Abschluss muss offengelegt werden. Hinterlegen ist nicht erlaubt.",
@@ -17,7 +17,7 @@ const ERGEBNIS: Record<Offenlegung["ergebnis"], string> = {
   "nicht-eindeutig": "Nicht eindeutig. Das Programm legt sich nicht fest. Bitte vor dem Einreichen klären.",
 };
 
-const ANHANG: Record<Offenlegung["anhang"], string> = {
+export const ANHANG: Record<Offenlegung["anhang"], string> = {
   noetig: "In den Anhang gehören mindestens:",
   "entbehrlich-mit-angaben-unter-der-bilanz": "Ein Anhang kann entfallen, wenn Haftungen und Kredite an die Geschäftsführung unter der Bilanz stehen. Sonst gehören hinein:",
   "nicht-eindeutig": "Ob ein Anhang nötig ist, hängt am Weg oben. Wird er erstellt, gehören mindestens hinein:",
@@ -27,7 +27,7 @@ function erstattung(cent: number): Zeile {
   return cent >= 0 ? ["Erstattung", cent] : ["Noch zu zahlen", -cent];
 }
 
-function offenlegungText(o: Offenlegung): string[] {
+export function offenlegungText(o: Offenlegung): string[] {
   return [
     "", "Offenlegen oder hinterlegen",
     ERGEBNIS[o.ergebnis],
@@ -78,25 +78,11 @@ function steuerbilanzText(s: Steuerbilanz): string[] {
   ];
 }
 
-export function holdingText(a: Holdingabschluss): string {
-  const { koerperschaftsteuer: k, gewerbesteuer: g, bilanz: b, steueraufwand: s } = a;
+type Steuerzahlen = Pick<Holdingabschluss, "jahr" | "jahresergebnisCent" | "ergebnisVorSteuernCent" | "koerperschaftsteuer" | "gewerbesteuer" | "steueraufwand">;
+
+export function steueraufwandText(a: Steuerzahlen): string[] {
+  const s = a.steueraufwand;
   return [
-    `Jahresabschluss und Steuern ${a.jahr}: ${a.firma}`,
-    "",
-    `${a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag"}: ${alsText(Math.abs(a.jahresergebnisCent))}`,
-    ...liste("Gerechnet mit diesen Annahmen:", a.annahmen.map((x) => `${x.thema}, gewählt „${x.gewaehlt}“: ${x.text}`)),
-    ...rechnung(`Bilanz am 31.12.${a.jahr}: Vermögen`, posten(b.aktiva), [["Summe", b.summeCent]]),
-    ...rechnung("Kapital und Schulden", posten(b.passiva), [["Summe", b.summeCent]]),
-    ...liste("Davon:", [
-      ...(b.davonVortragCent === null ? [] : [`Im Bilanzgewinn enthaltener Vortrag: ${alsText(b.davonVortragCent)}`]),
-      ...(b.davonForderungenGegenGesellschafterCent === 0 ? [] : [`Forderungen gegen den Gesellschafter: ${alsText(b.davonForderungenGegenGesellschafterCent)}`]),
-      ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent === 0 ? [] : [`Verbindlichkeiten gegenüber dem Gesellschafter: ${alsText(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}`]),
-      ...a.ausstehendeEinlagen.map((e) => `Offene Einlage bei ${e.beteiligung}: ${alsText(e.offenCent)}, davon eingefordert und als Schuld gebucht ${alsText(e.eingefordertCent)}, nicht in der Bilanz ${alsText(e.nichtEingefordertCent)}`),
-    ]),
-    ...rechnung(`Gewinn- und Verlustrechnung ${a.jahr}`, posten(a.guv), [
-      [`17. ${a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag"}`, a.jahresergebnisCent],
-      ...(a.einstellungRuecklageCent === 0 ? [] : [["Davon in die gesetzliche Rücklage", a.einstellungRuecklageCent] as const]),
-    ]),
     ...rechnung("Steuern im Aufwand, werden wieder hinzugerechnet", [
       ["Jahresergebnis", a.jahresergebnisCent],
       [`Körperschaftsteuer, Soli und Gewerbesteuer ${a.jahr}`, s.laufendesJahr],
@@ -104,7 +90,11 @@ export function holdingText(a: Holdingabschluss): string {
       ["Soli für Vorjahre", s.vorjahre.solidaritaetszuschlag],
       ["Gewerbesteuer für Vorjahre", s.vorjahre.gewerbesteuer],
     ], [["Ergebnis vor Steuern", a.ergebnisVorSteuernCent]]),
-    ...steuerbilanzText(a.steuerbilanz),
+  ];
+}
+
+export function steuernText({ koerperschaftsteuer: k, gewerbesteuer: g }: Steuerzahlen): string[] {
+  return [
     ...rechnung("Körperschaftsteuer", [
       ["Ergebnis vor Steuern", k.ergebnisVorSteuern],
       ["Steuerfreie Dividenden (ab 10 %)", k.steuerfreieDividenden],
@@ -141,6 +131,31 @@ export function holdingText(a: Holdingabschluss): string {
       erstattung(-g.nachzahlung),
       ["Verlustvortrag am Jahresende", g.verlustvortragJahresende],
     ]),
+  ];
+}
+
+export function holdingText(a: Holdingabschluss): string {
+  const { bilanz: b } = a;
+  return [
+    `Jahresabschluss und Steuern ${a.jahr}: ${a.firma}`,
+    "",
+    `${a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag"}: ${alsText(Math.abs(a.jahresergebnisCent))}`,
+    ...liste("Gerechnet mit diesen Annahmen:", a.annahmen.map((x) => `${x.thema}, gewählt „${x.gewaehlt}“: ${x.text}`)),
+    ...rechnung(`Bilanz am 31.12.${a.jahr}: Vermögen`, posten(b.aktiva), [["Summe", b.summeCent]]),
+    ...rechnung("Kapital und Schulden", posten(b.passiva), [["Summe", b.summeCent]]),
+    ...liste("Davon:", [
+      ...(b.davonVortragCent === null ? [] : [`Im Bilanzgewinn enthaltener Vortrag: ${alsText(b.davonVortragCent)}`]),
+      ...(b.davonForderungenGegenGesellschafterCent === 0 ? [] : [`Forderungen gegen den Gesellschafter: ${alsText(b.davonForderungenGegenGesellschafterCent)}`]),
+      ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent === 0 ? [] : [`Verbindlichkeiten gegenüber dem Gesellschafter: ${alsText(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}`]),
+      ...a.ausstehendeEinlagen.map((e) => `Offene Einlage bei ${e.beteiligung}: ${alsText(e.offenCent)}, davon eingefordert und als Schuld gebucht ${alsText(e.eingefordertCent)}, nicht in der Bilanz ${alsText(e.nichtEingefordertCent)}`),
+    ]),
+    ...rechnung(`Gewinn- und Verlustrechnung ${a.jahr}`, posten(a.guv), [
+      [`17. ${a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag"}`, a.jahresergebnisCent],
+      ...(a.einstellungRuecklageCent === 0 ? [] : [["Davon in die gesetzliche Rücklage", a.einstellungRuecklageCent] as const]),
+    ]),
+    ...steueraufwandText(a),
+    ...steuerbilanzText(a.steuerbilanz),
+    ...steuernText(a),
     ...umsatzsteuerText(a.umsatzsteuer),
     ...rechnung("Für das nächste Jahr", [], [
       ["Verfügbarer Gewinn für eine Ausschüttung", a.ausschuettbarerGewinnFolgejahrCent],

@@ -219,16 +219,22 @@ function berechneGewSt(h: Holding, j: Journal, merk: Merkposten, gewinn: Cent, d
   };
 }
 
-function erstelleGuv(j: Journal): Posten[] {
-  return Object.entries(GUV)
+export function erstelleGuv(j: Journal, gliederung: Readonly<Record<string, string>> = GUV): Posten[] {
+  return Object.entries(gliederung)
     .map(([posten, text]) => ({ posten, text, betragCent: j.posten(["ertrag"], posten) - j.posten(["aufwand"], posten) }))
-    .sort((a, b) => Number(a.posten) - Number(b.posten));
+    .sort((a, b) => a.posten.localeCompare(b.posten, "de", { numeric: true }));
 }
 
-function erstelleBilanz(h: Holding, j: Journal, ergebnis: Cent, ruecklage: Cent): Bilanz {
-  const aktiva = Object.entries(AKTIVA).map(([posten, text]) => ({ posten, text, betragCent: j.posten(["aktiv"], posten) }));
+interface Gliederung {
+  aktiva: Readonly<Record<string, string>>;
+  passiva: Readonly<Record<string, string>>;
+}
+
+/** Posten ohne Nullen. Bricht ab, wenn Vermögen und Kapital nicht gleich sind. */
+export function bilanzposten(j: Journal, gliederung: Gliederung, ergebnis: Cent, ruecklage: Cent): Pick<Bilanz, "aktiva" | "passiva" | "summeCent" | "davonVortragCent"> {
+  const aktiva = Object.entries(gliederung.aktiva).map(([posten, text]) => ({ posten, text, betragCent: j.posten(["aktiv"], posten) }));
   const vortrag = j.saldo("2020");
-  const passiva = Object.entries(PASSIVA).flatMap(([posten, text]): Posten[] => {
+  const passiva = Object.entries(gliederung.passiva).flatMap(([posten, text]): Posten[] => {
     // Mit Rücklage zeigt die Bilanz statt Vortrag und Jahresergebnis den Bilanzgewinn (§ 268 Abs. 1 HGB).
     if (posten === "A.IV") {
       return ruecklage > 0
@@ -240,23 +246,29 @@ function erstelleBilanz(h: Holding, j: Journal, ergebnis: Cent, ruecklage: Cent)
   });
   const summeAktiva = summe(aktiva.map((p) => p.betragCent));
   if (summeAktiva !== summe(passiva.map((p) => p.betragCent))) throw new SteuernFehler("Interner Fehler: Die Bilanz geht nicht auf.");
-  const vonArt = (art: string, zinskonto: string): Cent => summe([...h.darlehen.filter((d) => d.art === art).map((d) => j.saldo(d.konto)), j.saldo(zinskonto)]);
   return {
     aktiva: aktiva.filter((p) => p.betragCent !== 0),
     passiva: passiva.filter((p) => p.betragCent !== 0),
     summeCent: summeAktiva,
-    davonForderungenGegenGesellschafterCent: vonArt("an-gesellschafter", "1310"),
-    davonVerbindlichkeitenGegenueberGesellschafterCent: vonArt("vom-gesellschafter", "2310"),
     davonVortragCent: ruecklage > 0 ? vortrag : null,
   };
 }
 
+function erstelleBilanz(h: Holding, j: Journal, ergebnis: Cent, ruecklage: Cent): Bilanz {
+  const vonArt = (art: string, zinskonto: string): Cent => summe([...h.darlehen.filter((d) => d.art === art).map((d) => j.saldo(d.konto)), j.saldo(zinskonto)]);
+  return {
+    ...bilanzposten(j, { aktiva: AKTIVA, passiva: PASSIVA }, ergebnis, ruecklage),
+    davonForderungenGegenGesellschafterCent: vonArt("an-gesellschafter", "1310"),
+    davonVerbindlichkeitenGegenueberGesellschafterCent: vonArt("vom-gesellschafter", "2310"),
+  };
+}
+
 /** Prüft das Eigenkapital. Bei Überschuldung oder halbem Verlust des Stammkapitals gibt es kein Ergebnis. */
-function pruefeKapital(h: Holding, eigenkapital: Cent, stammkapital: Cent): void {
+export function pruefeKapital(jahr: number, eigenkapital: Cent, stammkapital: Cent): void {
   if (eigenkapital < 0) {
     throw new SteuernFehler("Die Schulden sind höher als das Vermögen (bilanzielle Überschuldung). Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen (§ 15a InsO).");
   }
-  const grenze = ladeWissen("jahresabschluss", h.jahr).wert("kapitalverlustVersammlung");
+  const grenze = ladeWissen("jahresabschluss", jahr).wert("kapitalverlustVersammlung");
   if (eigenkapital * 100 <= stammkapital * (100 - grenze)) {
     throw new SteuernFehler("Mindestens die Hälfte des Stammkapitals ist verloren. Die Geschäftsführung muss unverzüglich eine Gesellschafterversammlung einberufen (§ 49 Abs. 3 GmbHG). Bitte an eine Steuerberatung wenden.");
   }
@@ -327,7 +339,7 @@ function anhangspunkte(h: Holding, j: Journal, b: Bilanz): string[] {
 
 export const prozentText = (p: number): string => `${String(p / EIN_PROZENT).replace(".", ",")} %`;
 
-function berechneFristen(jahr: number, umsatzsteuer: boolean): Termin[] {
+export function berechneFristen(jahr: number, umsatzsteuer: boolean): Termin[] {
   const w = ladeWissen("jahresabschluss", jahr);
   const stichtag = tag(jahr, 12, 31);
   return [
@@ -387,7 +399,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
   const vortrag = j.saldo("2020");
   const stammkapital = j.saldo("2000");
   const eigenkapital = summe([stammkapital, j.saldo("2010"), j.saldo("2015"), vortrag, ergebnis]);
-  pruefeKapital(h, eigenkapital, stammkapital);
+  pruefeKapital(h.jahr, eigenkapital, stammkapital);
   const ruecklage = h.gesellschaft.rechtsform === "ug" ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), h.jahr) : 0;
   j.buche(tag(h.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
   const bilanz = erstelleBilanz(h, j, ergebnis, ruecklage);

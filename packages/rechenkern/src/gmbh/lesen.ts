@@ -1,0 +1,105 @@
+import { KATEGORIEN } from "../buchungen/format.ts";
+import { leseJson } from "../buchungen/json.ts";
+import { istObjekt } from "../buchungen/lesen.ts";
+import { jahrVon, tag } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { HoldingLeser } from "../holding/lesen.ts";
+import { type Abschlussangaben, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN } from "./format.ts";
+import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
+
+function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"] {
+  const salden = new Map<string, Cent>();
+  const roh = l.roh("salden");
+  if (!istObjekt(roh)) l.melde("Der Abschnitt „salden“ fehlt. Er enthält die Schlusssalden des Vorjahres je Konto.");
+  else {
+    for (const [konto, wert] of Object.entries(roh)) {
+      const cent = typeof wert === "string" ? leseBetrag(wert) : null;
+      if (!SALDENKONTEN.has(konto)) l.melde(`Konto ${konto} gibt es hier nicht. Die Liste steht in docs/abschlussdatei.md.`);
+      else if (cent === null) l.melde(`Konto ${konto}: Der Saldo muss ein Betrag wie "1234,56" sein.`);
+      else if (cent < 0 && konto !== "2020" && konto !== "2030") l.melde(`Konto ${konto}: Der Saldo darf nicht negativ sein. Negativ sind nur Verluste auf 2020 und 2030.`);
+      else if (cent !== 0) salden.set(konto, cent);
+    }
+    const seite = (art: string): Cent => summe([...salden].filter(([k]) => GMBH_KONTEN.get(k)?.art === art).map(([, cent]) => cent));
+    if (seite("aktiv") !== seite("passiv")) l.melde(`Die Salden gehen nicht auf: Vermögen ${alsText(seite("aktiv"))}, Kapital und Schulden ${alsText(seite("passiv"))}.`);
+    if ((salden.get("2000") ?? 0) === 0) l.melde("Konto 2000 (Stammkapital) fehlt.");
+  }
+  const vorjahr = {
+    salden,
+    verlustvortragKoerperschaftsteuer: l.positiv("verlustvortragKoerperschaftsteuer"),
+    verlustvortragGewerbesteuer: l.positiv("verlustvortragGewerbesteuer"),
+    einlagekonto: l.positiv("einlagekonto"),
+    umsatz: l.positiv("umsatz"),
+    arbeitnehmer: l.ganzeZahl("arbeitnehmer", 0, 100_000),
+    abgegrenzt: l.liste("abgegrenzt", (a) => {
+      const eintrag = { text: a.text("text"), art: a.auswahl("art", ["umsatz", ...KATEGORIEN] as const), betrag: a.groesserNull("betrag"), bis: a.tag("bis") };
+      if (jahrVon(eintrag.bis) < jahr) a.melde(`„bis“ liegt vor ${jahr}. Dann gibt es nichts mehr zu verteilen.`);
+      return eintrag;
+    }),
+    steuernErledigt: l.hat("steuernErledigt") ? l.jaNein("steuernErledigt", false) : null,
+  };
+  l.unbekannteFelder();
+  return vorjahr;
+}
+
+/** Liest und prüft die Abschlussdatei. Bei jedem Fehler wird abgebrochen. */
+export function leseAbschlussangaben(json: string): Abschlussangaben {
+  const daten = leseJson(json);
+  if (!istObjekt(daten)) throw new SteuernFehler("Die Abschlussdatei muss ein JSON-Objekt enthalten.");
+  if (daten["format"] !== GMBH_FORMAT) throw new SteuernFehler(`Abschlussdatei: Unbekanntes Format „${String(daten["format"])}“. Erwartet wird "format": "${GMBH_FORMAT}".`);
+  const fehler: string[] = [];
+  const kopf = new HoldingLeser(daten, "Abschlussdatei", fehler);
+  kopf.roh("format");
+  const jahr = kopf.ganzeZahl("jahr", 2000, 2100);
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  const mindestens = ladeWissen("gewerbesteuer", jahr).wert("mindesthebesatz");
+
+  const ausschluss = kopf.abschnitt("ausschluss");
+  for (const [feld, text] of Object.entries(GMBH_AUSSCHLUESSE)) {
+    if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+  }
+  ausschluss.unbekannteFelder();
+
+  const angaben: Abschlussangaben = {
+    jahr,
+    sitz: kopf.text("sitz"),
+    hebesatz: kopf.ganzeZahl("hebesatz", mindestens, 2000),
+    arbeitnehmer: kopf.ganzeZahl("arbeitnehmer", 0, 100_000),
+    vorjahr: leseVorjahr(kopf.abschnitt("vorjahr"), jahr),
+    geldkonten: kopf.liste("geldkonten", (l) => ({ name: l.text("name"), jahresende: l.betrag("jahresende") })),
+    vorraete: kopf.positiv("vorraete"),
+    sozialabgaben: kopf.positiv("sozialabgaben"),
+    abgrenzungen: kopf.liste("abgrenzungen", (l) => {
+      const a = { buchung: l.text("buchung"), von: l.tag("von"), bis: l.tag("bis") };
+      if (a.bis < a.von) l.melde("„bis“ liegt vor „von“.");
+      if (jahrVon(a.bis) <= jahr) l.melde(`Der Zeitraum endet schon ${jahrVon(a.bis)}. Dann gibt es nichts zu verteilen.`);
+      if (a.von < tag(jahr, 1, 1)) l.melde(`Der Zeitraum beginnt vor ${jahr}. Das wird nicht unterstützt: Ein Teil gehört in das Vorjahr.`);
+      return a;
+    }),
+    rueckstellungen: kopf.liste("rueckstellungen", (l) => {
+      const r = { name: l.text("name"), art: l.auswahl("art", ["personal", "uebrige"] as const), vorjahr: l.positiv("vorjahr"), verbraucht: l.positiv("verbraucht"), aufgeloest: l.positiv("aufgeloest"), jahresende: l.positiv("jahresende") };
+      const rest = r.vorjahr - r.verbraucht - r.aufgeloest;
+      if (rest < 0) l.melde("„verbraucht“ und „aufgeloest“ sind zusammen höher als „vorjahr“.");
+      else if (r.jahresende < rest) l.melde(`Von „vorjahr“ bleiben ${alsText(rest)} übrig, „jahresende“ ist niedriger. Trag den Unterschied unter „verbraucht“ oder „aufgeloest“ ein.`);
+      return r;
+    }),
+    darlehen: kopf.liste("darlehen", (l) => ({ name: l.text("name"), art: l.auswahl("art", GMBH_DARLEHEN), vorjahr: l.positiv("vorjahr"), jahresende: l.positiv("jahresende") })),
+    steuern: kopf.liste("steuern", (l) => {
+      const s = { steuer: l.auswahl("steuer", GMBH_STEUERN), fuerJahr: l.ganzeZahl("fuerJahr", jahr - 10, jahr), betrag: l.betrag("betrag"), datum: l.tag("datum") };
+      if (jahrVon(s.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. Hier stehen nur Zahlungen aus ${jahr}.`);
+      return s;
+    }),
+  };
+  kopf.unbekannteFelder();
+
+  const { vorjahr } = angaben;
+  const steuersalden = ["1400", "1410", "1420", "2100", "2120", "2130"].some((k) => vorjahr.salden.has(k));
+  if (vorjahr.steuernErledigt === null && (steuersalden || angaben.steuern.some((s) => s.fuerJahr < jahr))) {
+    fehler.push("vorjahr: „steuernErledigt“ fehlt. true: Alle Bescheide für frühere Jahre sind da und bezahlt oder erstattet. false: Etwas ist noch offen.");
+  }
+  const ids = angaben.abgrenzungen.map((a) => a.buchung);
+  if (new Set(ids).size !== ids.length) fehler.push("abgrenzungen: Eine Buchung steht mehrfach in der Liste.");
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  return angaben;
+}
