@@ -30,6 +30,8 @@ test("Witwenrente auf Lebenszeit mit Sterbevierteljahr", () => {
   assert.equal(r.steuerCent, 921_800);
   // Der 65. Geburtstag war am 01.03.2025, also „mehr als 65“: sechs Jahre (§ 14 Abs. 2 Nr. 5 BewG)
   assert.ok(r.hinweise.some((h) => h.includes("bis 10.03.2031")));
+  assert.match(r.hinweise.join("\n"), /nicht abgezinst/);
+  assert.doesNotMatch(rechne(erbfall("ehepartner", 100_000, versorgung([rente(900)]))).hinweise.join("\n"), /nicht abgezinst/);
   // 13. Monatsbetrag: (10.800 + 900) × 12,534 = 146.647,80
   assert.equal(rest(erbfall("ehepartner", 700_000, versorgung([rente(900, { zusatzImJahr: "900,00" })]))), 10_935_300);
 });

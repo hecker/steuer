@@ -20,7 +20,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen, vielleicht kurz nach einem To
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst.
 
-Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `beispiel/schenkung-immobilie-2027.json` für den Tod des Ehepartners `beispiel/erbfall-ehepartner-2025.json` oder mit Witwenrente und Ferienhaus in Spanien `beispiel/erbfall-ausland-2026.json` und geh gleich zu Schritt 3.
+Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `beispiel/schenkung-immobilie-2027.json`, für den Tod des Ehepartners `beispiel/erbfall-ehepartner-2025.json` oder mit Witwenrente und Ferienhaus in Spanien `beispiel/erbfall-ausland-2026.json` und geh gleich zu Schritt 3.
 
 ## 1. Fragen
 
@@ -52,7 +52,7 @@ Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `bei
 
 **Nur mit Ausland**, also Immobilie im Ausland oder Schenker oder Verstorbener von dort:
 
-- Wo wohnten beide, auch in den letzten zehn Jahren? Welche Staatsangehörigkeit hatte der Verstorbene? Nach ihr fragst du nur bei Schweiz und USA.
+- Wo wohnten beide, auch in den letzten zehn Jahren? Welche Staatsangehörigkeit hatte der Verstorbene? Nach ihr fragst du nur bei Schweiz und USA und wenn der Verstorbene im Ausland wohnte. Bei Frankreich: Hat der Staat dort auch Möbel, Autos, Kunst oder Anteile an einer Immobiliengesellschaft besteuert? Das rechnet das Programm nicht, es kann aber anrechenbar sein.
 - Verlangt der andere Staat Steuer? Ob dort eine anfällt, sagst du nie selbst. Rate zu einer Beratung in diesem Staat.
 - Welche Steuer genau, für wen und wofür? Gibt es Bescheid und Zahlungsbeleg? Betrifft sie auch andere Sachen oder Personen, teil sie nicht selbst auf, sondern schreib einen offenen Punkt.
 - Fremde Währung: Lass dir den amtlichen Briefkurs vom Todestag oder Tag der Schenkung nennen und die Umrechnung bestätigen.

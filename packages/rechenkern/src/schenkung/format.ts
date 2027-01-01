@@ -150,7 +150,7 @@ export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Zugewinnausgleich zusammen mit dem Freibetrag für Pflege",
   "Übernommene Steuer, wenn es in den zehn Jahren davor weitere Geschenke gab oder nur ein Teil übernommen wird",
   "Renten für Hinterbliebene, die selbst steuerpflichtig sind, mehr als vier Monate nach dem Todesmonat beginnen oder deren Höhe sich sicher ändert, und Waisenrente auf Lebenszeit",
-  "Ausländische Steuer zusammen mit Zugewinnausgleich, Pflegefreibetrag oder übernommener Steuer, und ausländische Steuer auf Konten und Wertpapiere, wenn der Schenker oder Verstorbene in Deutschland wohnte",
+  "Ausländische Steuer zusammen mit Zugewinnausgleich, Pflegefreibetrag oder übernommener Steuer, und ausländische Steuer auf Konten, Wertpapiere, Gegenstände und Anteile an Gesellschaften, wenn der Schenker oder Verstorbene in Deutschland wohnte. Steuer aus Frankreich auf Gegenstände und auf Gesellschaften mit Immobilien dort kann anrechenbar sein",
   "Immobilien im Ausland als Familienheim, mit Nießbrauch oder nur zum Teil vermietet, und Fälle mit Wohnsitz in mehreren Staaten",
   "Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)",
   "Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht",

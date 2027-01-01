@@ -122,12 +122,12 @@ function brief(d: Schenkungsdatei, immobilien: readonly Immobilienergebnis[]): s
   ].join("\n");
 }
 
-function zugewinnhinweise(d: Schenkungsdatei, nichtAbgezogen: Cent, freiCent: Cent, ohneGegenstaendeCent: Cent): string[] {
+function zugewinnhinweise(d: Schenkungsdatei, nichtAbgezogen: Cent, freiCent: Cent, ohneGegenstaendeCent: Cent, steuerCent: Cent): string[] {
   return [
     "Der Zugewinnausgleich hier gilt nur für die Steuer. Geld bekommst du dadurch nicht. Das Finanzamt will das Vermögen von euch beiden am Anfang und am Ende sehen, mit Belegen.",
     ...(d.zugewinn?.indexTodesjahr ? ["Den Preisindex für das Todesjahr hast du selbst eingetragen. Vergleich ihn mit dem Wert, den das Bundesfinanzministerium später veröffentlicht."] : []),
-    ...(ohneGegenstaendeCent > freiCent ? [`Steuerfreier Hausrat und steuerfreie Gegenstände kürzen hier den Zugewinnausgleich, von ${alsText(ohneGegenstaendeCent)} auf ${alsText(freiCent)}. Ob das so sein muss, ist rechtlich offen (§ 5 Abs. 1 Satz 6 ErbStG). Die Steuer ist deshalb eine Obergrenze.`] : []),
-    ...(nichtAbgezogen > 0 ? ["Ein Teil der übrigen Schulden zählt nicht, weil er auf Steuerfreies entfällt. Ob das den Zugewinnausgleich wieder erhöht, ist für uns nicht amtlich belegt. Das Programm erhöht ihn nicht. Die Steuer ist deshalb eine Obergrenze."] : []),
+    ...(steuerCent > 0 && ohneGegenstaendeCent > freiCent ? [`Steuerfreier Hausrat und steuerfreie Gegenstände kürzen hier den Zugewinnausgleich, von ${alsText(ohneGegenstaendeCent)} auf ${alsText(freiCent)}. Ob das so sein muss, ist rechtlich offen (§ 5 Abs. 1 Satz 6 ErbStG). Die Steuer ist deshalb eine Obergrenze.`] : []),
+    ...(steuerCent > 0 && nichtAbgezogen > 0 ? ["Ein Teil der übrigen Schulden zählt nicht, weil er auf Steuerfreies entfällt. Ob das den Zugewinnausgleich wieder erhöht, ist für uns nicht amtlich belegt. Das Programm erhöht ihn nicht. Die Steuer ist deshalb eine Obergrenze."] : []),
   ];
 }
 
@@ -163,6 +163,8 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
     rechnung.push({ titel: "Freibetrag für Pflege (§ 13 Abs. 1 Nr. 9 ErbStG)", schritte });
     erwerb.push({ text: "Freibetrag für Pflege, höchstens der Erwerb", betragCent: -Math.min(freiCent, bisher()) });
   }
+  // Ob etwas eine Obergrenze ist, zählt nur, wenn am Ende Steuer bleibt.
+  let zumZugewinn = (_: Cent): string[] => [];
   if (d.zugewinn) {
     const befreit = summe(einzelne.map((i) => i.befreitCent - (i.lastenCent - i.abziehbarCent))) + (gegenstaende?.befreitCent ?? 0);
     const erworben = summe([...d.positionen.map((p) => p.betrag), d.gegenstaende?.hausrat ?? 0, d.gegenstaende?.andere ?? 0, ...einzelne.map((i) => i.wertCent - i.lastenCent), ...d.abzuege.map((a) => -a.betrag)]);
@@ -171,7 +173,8 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
     const { freiCent, schritte } = rechneZugewinn(d.zugewinn, d.am, befreit);
     rechnung.push({ titel: "Zugewinnausgleich (§ 5 Abs. 1 ErbStG)", schritte });
     erwerb.push({ text: "Zugewinnausgleich, höchstens der Erwerb", betragCent: -Math.min(freiCent, bisher()) });
-    hinweise.push(...zugewinnhinweise(d, nichtAbgezogen, freiCent, rechneZugewinn(d.zugewinn, d.am, befreit - (gegenstaende?.befreitCent ?? 0)).freiCent));
+    const ohneGegenstaendeCent = rechneZugewinn(d.zugewinn, d.am, befreit - (gegenstaende?.befreitCent ?? 0)).freiCent;
+    zumZugewinn = (steuerCent) => zugewinnhinweise(d, nichtAbgezogen, freiCent, ohneGegenstaendeCent, steuerCent);
   }
   if (d.steuerUebernahme) {
     const ohne = bisher();
@@ -252,11 +255,12 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
     if (anrechnung.length > 0) rechnung.push({ titel: "Anrechnung der Steuer aus dem Ausland (§ 21 ErbStG)", schritte: [...a.schritte, { text: "Bleibt an deutscher Steuer, auf volle Euro", betragCent: steuerCent }] });
     hinweise.push(...a.hinweise);
   }
-  hinweise.push(...auslandshinweise(d, anrechnung, fruehere.length > 0));
   if (steuerCent > 0 && steuerCent <= wissen.wert("kleinbetrag")) {
     hinweise.push(`Gerechnet sind ${alsText(steuerCent)}. Bis ${alsText(wissen.wert("kleinbetrag"))} setzt das Finanzamt keine Steuer fest (§ 22 ErbStG).`);
     steuerCent = 0;
   }
+  hinweise.push(...zumZugewinn(steuerCent), ...auslandshinweise(d, anrechnung, fruehere.length > 0, steuerCent));
+  if (steuerCent > 0 && versorgungsrest.schritte.length > 0 && d.versorgung && d.versorgung.renten.length > 0) hinweise.push("Beginnt eine Rente erst nach dem Sterbevierteljahr oder später, ist das nicht abgezinst. R E 17 ErbStR nennt dafür keinen Abzug. Die Steuer kann dadurch etwas zu hoch sein.");
 
   if (d.verhaeltnis === "ehepartner" && d.art === "erbfall" && steuerCent > 0 && !d.zugewinn) hinweise.push("Ohne Ehevertrag ist meist ein Teil als Zugewinnausgleich steuerfrei (§ 5 ErbStG). Der ist hier nicht abgezogen. Die Steuer ist dann eine Obergrenze. Mit dem Abschnitt „zugewinn“ rechnet das Programm ihn" + (d.ausland?.steuern.length ? ", aber nicht zusammen mit Steuer aus dem Ausland." : "."));
   if (d.pflege) hinweise.push("Den Freibetrag für Pflege gibt es nur, soweit das Geschenk oder Erbe ein angemessener Lohn dafür ist. Das entscheidet das Finanzamt. Sammle Nachweise: Pflegegrad oder Attest, Art und Dauer der Hilfe.");

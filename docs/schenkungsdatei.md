@@ -211,7 +211,7 @@ Wohnte der Schenker oder Verstorbene nicht in Deutschland, kommt hierher auch Ge
 | `weitererWohnsitz` | `true`, wenn einer von beiden in den letzten zehn Jahren auch in einem anderen Staat eine Wohnung zum Leben hatte oder umgezogen ist. Das bricht ab. Ein Ferienhaus zählt nicht |
 | `vermoegen` | Liste, siehe unten |
 | `steuern` | Liste, siehe unten. Ohne Steuer dort `[]` |
-| `schweizerBuerger` | nur im Erbfall mit Vermögen in der Schweiz: `true`, wenn der Verstorbene Schweizer war. Das bricht ab |
+| `schweizerBuerger` | nur im Erbfall, wenn Vermögen in der Schweiz liegt oder der Verstorbene im Ausland wohnte: `true`, wenn er Schweizer war. Das bricht ab |
 | `usBuerger` | nur mit Steuer aus den USA: `true`, wenn der Verstorbene Bürger der USA war. Das bricht ab |
 
 Jeder Eintrag unter `vermoegen`:
@@ -237,7 +237,7 @@ Jeder Eintrag unter `steuern`, einer je Staat:
 
 Fremde Währung rechnest du zum amtlichen Briefkurs vom Tag `am` um (R E 21 Abs. 3 ErbStR), auch bei der Steuer.
 
-**Abkommen** zur Erbschaftsteuer gibt es mit Dänemark, Frankreich, Griechenland, der Schweiz und den USA (Stand 01.01.2026). Bei Immobilien führen sie hier zum selben Ergebnis, mit Ausnahmen, die abbrechen: Schweizer Staatsbürger, Bürger der USA, Schenkungsteuer der USA. Das Abkommen mit der Schweiz gilt nur im Erbfall, das mit Griechenland nur für bewegliches Vermögen.
+**Abkommen** zur Erbschaftsteuer gibt es mit Dänemark, Frankreich, Griechenland, der Schweiz und den USA (Stand 01.01.2026). Bei Immobilien führen sie hier zum selben Ergebnis, mit Ausnahmen, die abbrechen: Schweizer Staatsbürger, Bürger der USA, Schenkungsteuer der USA. Das Abkommen mit der Schweiz gilt nur im Erbfall, das mit Griechenland nur für bewegliches Vermögen. Nach dem mit Frankreich kann auch Steuer auf Gegenstände und auf Anteile an Immobiliengesellschaften dort anrechenbar sein. Das rechnet das Programm nicht.
 
 Mit `zugewinn`, `pflege` oder `steuerUebernahme` bricht `steuern` ab. Lass `steuern` dann leer: Das Programm rechnet eine Obergrenze.
 

@@ -1,4 +1,4 @@
-import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, plusMonate, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -6,7 +6,6 @@ import type { HoldingLeser } from "../holding/lesen.ts";
 import type { Erwerbsposten, Schenkungsdatei } from "./format.ts";
 import { type Immobilienergebnis, gekuerzt } from "./immobilie.ts";
 import type { Rechenschritt } from "./schenkung.ts";
-import { nachJahren } from "./tarif.ts";
 
 /** Länderkürzel mit zwei Buchstaben (ISO 3166-1) */
 export type Staat = string;
@@ -39,6 +38,9 @@ const THEMA = "schenkung-ausland";
 const NAMEN = new Intl.DisplayNames(["de"], { type: "region", fallback: "none" });
 const USA = "US";
 const SCHWEIZ = "CH";
+const FRANKREICH = "FR";
+/** Art. 5 Abs. 3, Art. 8 und 11 Abs. 2 Buchst. a des Abkommens, Nr. 4 des Protokolls */
+const FRANKREICH_OFFEN = "Frankreich darf auch Möbel, Autos und Kunst besteuern, die auf Dauer dort sind, und Anteile an Gesellschaften, deren Vermögen mehr als zur Hälfte aus Immobilien dort besteht. Diese Steuer kann Deutschland anrechnen (Art. 5, 8 und 11 des Abkommens). Das Programm rechnet das nicht. Mach den Antrag beim Finanzamt.";
 /** Eigene Gebiete der USA: Ob das Abkommen dort gilt, prüft das Programm nicht. */
 const US_GEBIETE = ["PR", "VI", "GU", "AS", "MP", "UM"];
 
@@ -61,7 +63,11 @@ function lesePosten(l: HoldingLeser, geberInland: boolean): Auslandsposten {
     schulden: l.liste("schulden", (s) => ({ was: s.text("was"), betrag: s.groesserNull("betrag") })), vermietet: false,
   };
   if (posten.art === "anderes") {
-    if (geberInland) l.melde("Wohnte der Schenker oder Verstorbene in Deutschland, gehören hier nur Immobilien hin. Konten, Wertpapiere und Gegenstände im Ausland kommen unter „positionen“. Steuer, die ein anderer Staat darauf erhebt, rechnet Deutschland nicht an und zieht sie auch nicht ab (BFH, II R 10/12).");
+    if (geberInland) {
+      l.melde(posten.staat === FRANKREICH
+        ? `Wohnte der Schenker oder Verstorbene in Deutschland, gehören hier nur Immobilien hin. Trag alles andere unter „positionen“ oder „gegenstaende“ ein. ${FRANKREICH_OFFEN}`
+        : "Wohnte der Schenker oder Verstorbene in Deutschland, gehören hier nur Immobilien hin. Konten, Wertpapiere und Gegenstände im Ausland kommen unter „positionen“ oder „gegenstaende“. Steuer, die ein anderer Staat darauf erhebt, rechnet Deutschland in der Regel nicht an (§ 21 Abs. 2 Nr. 1 ErbStG, § 121 BewG). Bei Konten und Wertpapieren zieht es sie ohne Abkommen auch nicht ab (BFH, II R 10/12).");
+    }
     return posten;
   }
   const vermietet = l.auswahl("vermietet", ["ganz", "teilweise", "nein"]);
@@ -100,7 +106,8 @@ export function leseAusland(l: HoldingLeser, kopf: Pick<Schenkungsdatei, "art" |
   }
   if (geberWohnte === "ausland" && mitSteuer.length > 0 && staaten.size > 1) l.melde(`Der ${geber} wohnte im Ausland, und das Vermögen liegt in mehreren Staaten. Welche Steuer dann worauf angerechnet wird, teilt das Programm nicht auf.`);
   if (geberWohnte === "ausland" && a.vermoegen.some((v) => v.staat === "GR" && v.art === "anderes")) l.melde("Bewegliches Vermögen in Griechenland wird nicht unterstützt: Dafür gilt ein eigenes Abkommen von 1910, das keine Anrechnung nennt.");
-  if (erbfall && staaten.has(SCHWEIZ)) l.nur("schweizerBuerger", false, "Der Verstorbene hatte die Schweizer Staatsangehörigkeit. Eine Immobilie in der Schweiz ist dann in Deutschland steuerfrei und erhöht nur den Steuersatz (Art. 10 Abs. 1 Buchst. a des Abkommens). Das wird nicht unterstützt.");
+  if (erbfall && geberWohnte === "ausland") l.nur("schweizerBuerger", false, "Der Verstorbene hatte die Schweizer Staatsangehörigkeit und wohnte im Ausland. Wohnte er in der Schweiz und ist auch der Erwerber Schweizer, darf Deutschland nicht das ganze Erbe besteuern (Art. 8 Abs. 2 des Abkommens mit der Schweiz). Das wird nicht unterstützt.");
+  else if (erbfall && staaten.has(SCHWEIZ)) l.nur("schweizerBuerger", false, "Der Verstorbene hatte die Schweizer Staatsangehörigkeit. Eine Immobilie in der Schweiz ist dann in Deutschland steuerfrei und erhöht nur den Steuersatz (Art. 10 Abs. 1 Buchst. a des Abkommens). Das wird nicht unterstützt.");
   if (mitSteuer.includes(USA)) {
     if (!erbfall) l.melde("Schenkungsteuer der USA wird nicht unterstützt: Dort zahlt sie der Schenker. Ob sie beim Beschenkten angerechnet wird, ist für uns nicht amtlich belegt.");
     if (geberWohnte === "ausland") l.melde("Steuer der USA wird nur angerechnet, wenn der Verstorbene in Deutschland wohnte. Andere Fälle werden nicht unterstützt.");
@@ -141,7 +148,7 @@ export function rechneAnrechnung(a: Ausland, am: Tag, posten: readonly Immobilie
   for (const s of a.steuern) {
     const staat = staatsname(s.staat);
     const [zuerst, danach] = s.entstandenAm < am ? [s.entstandenAm, am] : [am, s.entstandenAm];
-    if (danach > nachJahren(zuerst, jahre)) {
+    if (danach > plusMonate(zuerst, jahre * 12)) {
       hinweise.push(`${staat}: Zwischen der Steuer dort und der deutschen liegen mehr als ${jahre} Jahre. Sie wird deshalb nicht angerechnet (§ 21 Abs. 1 Satz 4 ErbStG).`);
       continue;
     }
@@ -157,20 +164,25 @@ export function rechneAnrechnung(a: Ausland, am: Tag, posten: readonly Immobilie
   return { anrechnungen, schritte, hinweise };
 }
 
-export function auslandshinweise(d: Schenkungsdatei, anrechnungen: readonly Anrechnung[], mitFrueheren: boolean): string[] {
+export function auslandshinweise(d: Schenkungsdatei, anrechnungen: readonly Anrechnung[], mitFrueheren: boolean, steuerCent: Cent): string[] {
   const a = d.ausland;
   if (!a) return [];
   const wissen = auslandswissen(d.am);
   const jahre = wissen.wert("anrechnungJahre");
   const mitSteuer = new Set(a.steuern.map((s) => s.staat));
-  const ohneAbschlag = a.vermoegen.filter((v) => v.vermietet && !wissen.datei.euEwr?.includes(v.staat));
+  const stand = wissen.wert("abkommenStand");
+  const spaeter = (s: Staat): string => (s === USA && d.art === "schenkung"
+    ? "Ob Deutschland Schenkungsteuer der USA beim Beschenkten anrechnet, ist für uns nicht amtlich belegt. Fällt dort eine an, frag beim Finanzamt nach."
+    : `Kommt sie noch, kann Deutschland sie auch später anrechnen, wenn sie innerhalb von ${jahre} Jahren entsteht (R E 21 Abs. 2 und 4 ErbStR). Rechne dann neu.`);
+  const ohneAbschlag = steuerCent === 0 ? [] : a.vermoegen.filter((v) => v.vermietet && !wissen.datei.euEwr?.includes(v.staat));
   return [
     `Werte und Steuern im Ausland zählen in Euro, zum amtlichen Briefkurs vom ${tagAlsText(d.am)} (R E 21 Abs. 3 ErbStR).`,
     ...(a.vermoegen.some((v) => v.art === "immobilie") ? ["Bei einer Immobilie im Ausland zählt der Preis, den man beim Verkauf bekäme (§ 31 BewG). Das Finanzamt kann Nachweise verlangen."] : []),
     ...(anrechnungen.length > 0 ? ["Die Steuer aus dem Ausland wird nur auf Antrag angerechnet. Das Finanzamt braucht den Bescheid von dort und den Beleg über die Zahlung, oft mit beglaubigter Übersetzung (§ 21 Abs. 3 ErbStG)."] : []),
     ...(anrechnungen.some((x) => x.angerechnetCent < x.steuerCent) ? ["Was nicht angerechnet wird, erstattet Deutschland nicht (H E 21 ErbStH). Trag es auch nicht unter „abzuege“ ein."] : []),
-    ...[...new Set(a.vermoegen.map((v) => v.staat))].filter((s) => !mitSteuer.has(s)).map((s) => `${staatsname(s)}: Hier ist keine Steuer eingetragen. Ob dort eine anfällt, prüft das Programm nicht. Kommt sie noch, kann Deutschland sie auch später anrechnen, wenn sie innerhalb von ${jahre} Jahren entsteht (R E 21 Abs. 2 und 4 ErbStR). Rechne dann neu.`),
-    ...[...mitSteuer].filter((s) => abkommen(s, wissen) && !(s === SCHWEIZ && d.art === "schenkung") && s !== "GR").map((s) => `${staatsname(s)}: Es gilt ein Abkommen zur Erbschaftsteuer. Auch danach rechnet Deutschland die Steuer von dort an.${s === USA ? " Stell den Antrag innerhalb eines Jahres, nachdem die Steuer in den USA endgültig festgesetzt und bezahlt ist (Art. 11 Abs. 7)." : ""}`),
+    ...[...new Set(a.vermoegen.map((v) => v.staat))].filter((s) => !mitSteuer.has(s)).map((s) => `${staatsname(s)}: Hier ist keine Steuer eingetragen. Ob dort eine anfällt, prüft das Programm nicht. ${spaeter(s)}`),
+    ...[...mitSteuer].filter((s) => abkommen(s, wissen) && !(s === SCHWEIZ && d.art === "schenkung") && s !== "GR").map((s) => `${staatsname(s)}: Es gilt ein Abkommen zur Erbschaftsteuer. Auch danach rechnet Deutschland die Steuer von dort an. Gelesen ist der Stand der Abkommen vom 01.01.${stand}${jahrVon(d.am) > stand ? `, der vom 01.01.${stand + 1} war noch nicht veröffentlicht. Prüf, ob sich etwas geändert hat` : ""}.${s === USA ? " Stell den Antrag innerhalb eines Jahres, nachdem die Steuer in den USA endgültig festgesetzt und bezahlt ist (Art. 11 Abs. 7)." : ""}`),
+    ...(a.geberWohnte === "deutschland" && a.vermoegen.some((v) => v.staat === FRANKREICH) ? [FRANKREICH_OFFEN] : []),
     ...ohneAbschlag.map((v) => `${v.was}: Der Abschlag für vermietete Wohnungen gilt außerhalb von EU und EWR nur, wenn der Staat auf einer Liste des Bundesfinanzministeriums steht (§ 13d Abs. 3 Nr. 2 ErbStG). Das Programm zieht ihn nicht ab. Die Steuer ist deshalb eine Obergrenze.`),
     ...(a.geberWohnte === "ausland" && anrechnungen.length > 0 ? ["Angerechnet ist nur Steuer auf Vermögen in diesem anderen Staat. Besteuert er auch ein Konto in Deutschland, kann mehr anrechenbar sein (§ 21 Abs. 2 Nr. 2 ErbStG). Das rechnet das Programm nicht."] : []),
     ...(mitFrueheren && anrechnungen.length > 0 ? ["„steuer“ bei früheren Erwerben muss die deutsche Steuer vor einer Anrechnung sein (H E 21). Prüf das mit dem alten Bescheid."] : []),

@@ -65,6 +65,9 @@ test("Fünf Jahre in beide Richtungen, der letzte Tag zählt mit (§ 21 Abs. 1 S
   assert.match(rechne(d("2020-03-09")).hinweise.join("\n"), /mehr als 5 Jahre/);
   assert.deepEqual(ergebnis(d("2027-06-30")), [2_500_000, 500_000]);
   bricht(d("2027-07-01"), /Zukunft/);
+  // Ab dem 29.02.2020 enden fünf Jahre am 28.02.2025 (§ 188 Abs. 3 BGB)
+  assert.deepEqual(ergebnis(d("2020-02-29", { am: "2025-02-28", bekanntSeit: undefined })), [2_500_000, 500_000]);
+  assert.deepEqual(ergebnis(d("2020-02-29", { am: "2025-03-01", bekanntSeit: undefined })), [3_000_000]);
 });
 
 test("Vermietet: 10 % weniger nur in EU und EWR, Schulden zählen dann nur zum Teil (§ 13d, § 10 Abs. 6a ErbStG)", () => {
@@ -98,7 +101,35 @@ test("Abkommen: Frankreich, Dänemark und Schweiz mit Anrechnung, USA nur im Erb
   bricht(schenkung("sonstige", 0, ausland([haus("US", 200_000)], [steuer("US", 1)], { usBuerger: false })), /Schenkungsteuer der USA/);
   // Griechenland: Das Abkommen gilt nur für bewegliches Vermögen
   assert.deepEqual(ergebnis(d("GR")), [12_400_000, 2_000_000]);
-  bricht(erbfall("sonstige", 0, ausland([geld("GR", 5_000)], [], { geberWohnte: "ausland" })), /1910/);
+  bricht(erbfall("sonstige", 0, ausland([geld("GR", 5_000)], [], { geberWohnte: "ausland", schweizerBuerger: false })), /1910/);
+});
+
+test("Frankreich: Steuer auf Gegenstände und Immobiliengesellschaften kann anrechenbar sein, wird aber nicht gerechnet", () => {
+  bricht(schenkung("sonstige", 1_000, ausland([geld("FR", 1)])), /Möbel, Autos und Kunst.*Art\. 5, 8 und 11.*rechnet das nicht/);
+  const hinweise = (staat: string) => rechne(schenkung("sonstige", 1_000, ausland([haus(staat, 50_000)]))).hinweise.join("\n");
+  assert.match(hinweise("FR"), /Möbel, Autos und Kunst/);
+  assert.doesNotMatch(hinweise("ES"), /Möbel/);
+  bricht(schenkung("sonstige", 1_000, ausland([geld("ES", 1)])), /in der Regel nicht an.*ohne Abkommen/);
+});
+
+test("Schweizer, der im Ausland wohnte: Frage auch ohne Vermögen in der Schweiz (Art. 8 Abs. 2)", () => {
+  const d = (rest: object) => erbfall("sonstige", 0, ausland([haus("ES", 120_000)], [], { geberWohnte: "ausland", ...rest }));
+  bricht(d({}), /„schweizerBuerger“ fehlt/);
+  bricht(d({ schweizerBuerger: true }), /nicht das ganze Erbe besteuern/);
+  assert.doesNotThrow(() => rechne(d({ schweizerBuerger: false })));
+});
+
+test("Offenes steht im Ergebnis: Stand der Abkommen, Schenkungsteuer der USA, Obergrenze nur mit Steuer", () => {
+  const stand = (am: string) => rechne(schenkung("sonstige", 300_000, ausland([haus("FR", 200_000)], [steuer("FR", 20_000)]), { am, bekanntSeit: undefined })).hinweise.join("\n");
+  assert.match(stand("2026-03-10"), /Stand der Abkommen vom 01\.01\.2026\./);
+  assert.match(stand("2027-03-10"), /01\.01\.2026, der vom 01\.01\.2027 war noch nicht veröffentlicht/);
+  const usa = (d: object) => rechne(d).hinweise.join("\n");
+  assert.match(usa(schenkung("sonstige", 0, ausland([haus("US", 50_000)]))), /Schenkungsteuer der USA.*nicht amtlich belegt/);
+  assert.doesNotMatch(usa(schenkung("sonstige", 0, ausland([haus("US", 50_000)]))), /auch später anrechnen/);
+  assert.match(usa(erbfall("sonstige", 0, ausland([haus("US", 50_000)]))), /auch später anrechnen/);
+  const gb = (wert: number) => usa(schenkung("sonstige", 0, ausland([haus("GB", wert, 0, { vermietet: "ganz" })])));
+  assert.match(gb(50_000), /Obergrenze/);
+  assert.doesNotMatch(gb(20_000), /Obergrenze/);
 });
 
 test("Quellen nur zu dem, was vorkommt", () => {

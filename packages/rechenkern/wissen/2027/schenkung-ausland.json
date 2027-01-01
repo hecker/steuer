@@ -10,14 +10,15 @@
     "erbstg13d": {"titel": "§ 13d ErbStG (Abschlag für vermietete Wohnungen)", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__13d.html", "geprueft": "2027-01-01"},
     "ewr": {"titel": "Auswärtiges Amt: Staaten der EU und des EWR", "url": "https://www.auswaertiges-amt.de/de/02-ewr-eu/606444", "geprueft": "2027-01-01"},
     "abkommen": {"titel": "BMF-Schreiben vom 07.01.2026, BStBl 2026 I S. 132 (Stand der Abkommen am 01.01.2026, Abschnitt I.3)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Internationales_Steuerrecht/Allgemeine_Informationen/2026-01-07-stand-DBA-1-januar-2026.pdf", "geprueft": "2027-01-01"},
-    "abkommenFR": {"titel": "Abkommen mit Frankreich vom 12.10.2006, Art. 5 und 11 Abs. 2, in BT-Drs. 16/5388", "url": "https://dserver.bundestag.de/btd/16/053/1605388.pdf", "geprueft": "2027-01-01"},
+    "abkommenFR": {"titel": "Abkommen mit Frankreich vom 12.10.2006, Art. 5, 8 und 11 Abs. 2 und Nr. 4 des Protokolls, in BT-Drs. 16/5388", "url": "https://dserver.bundestag.de/btd/16/053/1605388.pdf", "geprueft": "2027-01-01"},
     "abkommenCH": {"titel": "Abkommen mit der Schweiz vom 30.11.1978, Art. 1, 5, 8 und 10 Abs. 1, in BT-Drs. 8/3224", "url": "https://dserver.bundestag.de/btd/08/032/0803224.pdf", "geprueft": "2027-01-01"},
     "abkommenDK": {"titel": "Abkommen mit Dänemark vom 22.11.1995, Art. 25 und 26 (Abdruck)", "url": "https://datenbank.nwb.de/Dokument/94964_26/", "geprueft": "2027-01-01"},
     "abkommenUS": {"titel": "Abkommen mit den USA zur Erbschaftsteuer, Neufassung vom 21.12.2000, Art. 5 und 11 (Abdruck)", "url": "https://datenbank.nwb.de/Dokument/95113_11/", "geprueft": "2027-01-01"},
     "abkommenGR": {"titel": "Abkommen mit Griechenland vom 18.11.1910/01.12.1910, Art. 1: nur bewegliches Vermögen (Abdruck)", "url": "https://datenbank.nwb.de/Dokument/94979_1/", "geprueft": "2027-01-01"}
   },
   "werte": {
-    "anrechnungJahre": {"wert": 5, "einheit": "Jahre", "text": "So viel Zeit darf zwischen deutscher und ausländischer Steuer liegen, in beide Richtungen", "quelle": "erbstg21", "stelle": "Abs. 1 Satz 4, R E 21 Abs. 2 ErbStR", "geprueft": "2027-01-01", "status": "belegt"}
+    "anrechnungJahre": {"wert": 5, "einheit": "Jahre", "text": "So viel Zeit darf zwischen deutscher und ausländischer Steuer liegen, in beide Richtungen", "quelle": "erbstg21", "stelle": "Abs. 1 Satz 4, R E 21 Abs. 2 ErbStR", "geprueft": "2027-01-01", "status": "belegt"},
+    "abkommenStand": {"wert": 2026, "einheit": "Jahr", "text": "Stand der Abkommen zur Erbschaftsteuer, jeweils zum 1. Januar", "quelle": "abkommen", "stelle": "Abschnitt I.3", "geprueft": "2027-01-01", "status": "belegt"}
   },
   "zeilen": {},
   "euEwr": ["AT", "BE", "BG", "CY", "CZ", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MT", "NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK"]
