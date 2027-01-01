@@ -40,7 +40,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/einkommensteuer/format.ts) |
 | `veranlagung` | `einzeln` oder `zusammen` (Ehe oder eingetragene Lebenspartnerschaft, gemeinsame Erklärung) |
 | `personen` | eine oder zwei, siehe unten. Die erste ist „Person A“ im Formular |
-| `verschiedeneWohnungen` | nur, wenn das Programm danach fragt: Namen aus Vermietungs- und Feststellungsdatei, z. B. `["Wohnung 1", "Wohnung 2"]`. Damit bestätigt ihr, dass es nicht dieselbe Wohnung ist. Sonst weglassen |
+| `verschiedeneWohnungen` | nur, wenn das Programm danach fragt: Namen aus Vermietungs- und Feststellungsdatei, z. B. `["Wohnung 1", "Wohnung 2"]`. Damit bestätigst du, dass es nicht dieselbe Wohnung ist. Ohne diese Bestätigung sagt `abgabe` Nein. Sonst weglassen |
 | `kinder` | siehe unten |
 | `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung, von beiden |
 | `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die, die eine Bank auf Zinsen einbehält |

@@ -28,6 +28,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist | 2025, 2026, 2027 |
+| **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -46,10 +47,12 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
-| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie in Deutschland oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie in Deutschland oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.** | Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet | 2026, 2027 |
+| **Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen** | Einzelunternehmen und Freiberufler mit EÜR, die ihren einzigen Betrieb ganz aufgeben und in einem Jahr auflösen | 2026 |
 | **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 | **Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung** | Erwachsene, die nach deutschem Recht erben oder erben könnten | 2025, 2026, 2027 |
 | **Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte** | Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen | 2027 |
@@ -67,7 +70,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 836 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 883 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -124,6 +127,7 @@ pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/m
 pnpm steuern est beispiel/familie-einkommensteuer-2025.json --anlage beispiel/familie-anlage-n-2025.json --anlage beispiel/atelier-2025.json --anlage beispiel/vermietung-2025.json
 pnpm steuern holding beispiel/holding-2026.json
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json
+pnpm steuern buecher beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json --stand 2026-09
 pnpm steuern anlage-v beispiel/vermietung-2025.json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json
 pnpm steuern bescheid beispiel/bescheid-2025.json
@@ -219,6 +223,8 @@ Die Umsatzsteuer-Voranmeldung geht für jede GmbH und UG. Den Jahresabschluss mi
 - **Kleine Holding** (`pnpm steuern holding`): ein Gesellschafter, keine Angestellten, keine eigenen Umsätze, Beteiligungen nur an Kapitalgesellschaften in Deutschland.
 
 Alle Bedingungen stehen in der [Liste](docs/was-geht-nicht.md).
+
+Woher eine Zahl kommt, zeigt bei beiden `pnpm steuern buecher`: Konto, Buchung und Beleg, auch mitten im Jahr. In der App geht das mit Klicks. Wie, steht in [`docs/buecher.md`](docs/buecher.md).
 
 SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm rechnet dort nur mit einer Annahme, die du selbst wählst. „Mein ELSTER“ nimmt keine E-Bilanz an, dafür brauchst du ein eigenes Programm. `--saldenliste` gibt die Konten dafür aus, `--ebilanz` eine fertige XBRL-Datei als Entwurf. Beides ist mit einem solchen Programm noch nicht ausprobiert.
 

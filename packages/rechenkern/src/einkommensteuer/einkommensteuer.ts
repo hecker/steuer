@@ -110,13 +110,14 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent">
   nichtUnterstuetzt: readonly string[];
 }
 
-/** Dieselbe Wohnung unter zwei Namen erkennt das Programm nicht. Darum fragt es immer, wenn beides vorkommt. */
-function doppelteWohnung(anlagen: readonly Personenanlagen[]): string[] {
+/** Dieselbe Wohnung unter zwei Namen erkennt das Programm nicht. Darum fragt es, bis „verschiedeneWohnungen“ jedes Paar bestätigt. */
+function doppelteWohnung(anlagen: readonly Personenanlagen[], bestaetigt: readonly string[]): string[] {
+  const objekte = anlagen.flatMap((p) => p.vermietung.map((v) => v.objekt));
+  const gemeinsam = anlagen.flatMap((p) => p.beteiligungen.filter((b) => b.feststellung.einkunftsart === "vermietung").map((b) => b.feststellung.name));
+  const offen = objekte.flatMap((o) => gemeinsam.filter((g) => !bestaetigt.includes(o) || !bestaetigt.includes(g)).map((g) => [o, g] as const));
+  if (offen.length === 0) return [];
   const namen = (liste: string[]): string => [...new Set(liste)].map((n) => `„${n}“`).join(", ");
-  const objekte = namen(anlagen.flatMap((p) => p.vermietung.map((v) => v.objekt)));
-  const gemeinsam = namen(anlagen.flatMap((p) => p.beteiligungen.filter((b) => b.feststellung.einkunftsart === "vermietung").map((b) => b.feststellung.name)));
-  if (objekte === "" || gemeinsam === "") return [];
-  return [`Sind das wirklich verschiedene Wohnungen? Laut Vermietungsdatei: ${objekte}. Laut Feststellungsdatei: ${gemeinsam}. Ist eine davon dieselbe unter anderem Namen, zählt sie hier doppelt und das Ergebnis ist falsch. Lass dann einen der beiden Wege weg und rechne neu.`];
+  return [`Sind das wirklich verschiedene Wohnungen? Laut Vermietungsdatei: ${namen(offen.map(([o]) => o))}. Laut Feststellungsdatei: ${namen(offen.map(([, g]) => g))}. Ist eine davon dieselbe unter anderem Namen, zählt sie hier doppelt und das Ergebnis ist falsch. Lass dann einen der beiden Wege weg und rechne neu. Sind alle verschieden, trag die Namen in der Einkommensteuerdatei unter „verschiedeneWohnungen“ ein.`];
 }
 
 const geplanteVerkaeufe = (anlagen: readonly Personenanlagen[]): string[] => anlagen.some((p) => p.immobilienverkauf?.objekte.some((o) => o.verkauf?.geplant))
@@ -326,7 +327,7 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0) };
   const { solidaritaetszuschlagCent: _, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
-    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen), ...geplanteVerkaeufe(anlagen)], personen,
+    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen)], personen,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
     gewerbesteuer: steuern, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest },

@@ -24,6 +24,7 @@ import einkommensteuer2026 from "../../wissen/2026/einkommensteuer.json" with { 
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
 import feststellung2026 from "../../wissen/2026/feststellung.json" with { type: "json" };
 import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
+import aufgabe2026 from "../../wissen/2026/aufgabe.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
 import gewerbesteuererklaerung2026 from "../../wissen/2026/gewerbesteuererklaerung.json" with { type: "json" };
 import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
@@ -37,6 +38,7 @@ import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json"
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import darlehen2027 from "../../wissen/2027/darlehen.json" with { type: "json" };
+import buecher2027 from "../../wissen/2027/buecher.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import beteiligungswechsel2027 from "../../wissen/2027/beteiligungswechsel.json" with { type: "json" };
 import firmenverkauf2027 from "../../wissen/2027/firmenverkauf.json" with { type: "json" };
@@ -46,6 +48,7 @@ import gruendung2027 from "../../wissen/2027/gruendung.json" with { type: "json"
 import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
+import anmeldung2027 from "../../wissen/2027/anmeldung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
 import liquidation2027 from "../../wissen/2027/liquidation.json" with { type: "json" };
 import lohn2027 from "../../wissen/2027/lohn.json" with { type: "json" };
@@ -55,6 +58,7 @@ import pruefung2027 from "../../wissen/2027/pruefung.json" with { type: "json" }
 import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "json" };
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" with { type: "json" };
+import schenkungBefreiung2027 from "../../wissen/2027/schenkung-befreiung.json" with { type: "json" };
 import vervielfaeltiger2025 from "../../wissen/2025/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2026 from "../../wissen/2026/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2027 from "../../wissen/2027/vervielfaeltiger.json" with { type: "json" };
@@ -138,6 +142,8 @@ export interface Wissensdatei {
   ebilanz?: EBilanzwissen;
   /** Vervielfältiger für lebenslange Nutzungen in Tausendsteln, je vollendetem Alter von 0 bis 100 (§ 14 Abs. 1 BewG) */
   vervielfaeltiger?: Record<"mann" | "frau", readonly number[]>;
+  /** Jahresdurchschnitt der Verbraucherpreise in Zehnteln, 2020 = 1000, für den Zugewinn (H E 5.1 Abs. 2) */
+  verbraucherpreisindex?: Readonly<Record<string, number>>;
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
@@ -169,7 +175,10 @@ export const wissensdateien: readonly Wissensdatei[] = [
   vervielfaeltiger2025, vervielfaeltiger2026, vervielfaeltiger2027,
   // Die Vorschriften gelten 2025 bis 2027 gleich. Die Übergangsregel für Darlehen vor 2021 ist Ende 2023 ausgelaufen (§ 52 Abs. 33b EStG).
   { ...darlehen2027, jahr: 2025 }, { ...darlehen2027, jahr: 2026 }, darlehen2027,
+  // Seit dem 29.12.2020 unverändert (§ 5 Abs. 1 Satz 6 ErbStG). Die Tabelle der Verbraucherpreise wächst jedes Jahr.
+  { ...schenkungBefreiung2027, jahr: 2025 }, { ...schenkungBefreiung2027, jahr: 2026 }, schenkungBefreiung2027,
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
+  aufgabe2026,
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   lohn2027, lohnsteuer2026, lohnsteuer2027,
   pruefung2027,
@@ -181,6 +190,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Die Regeln zur Abgabe gelten für heute, nicht für ein Steuerjahr. Der Erlass ist in der Fassung 2026 gelesen.
   { ...abgabe2027, jahr: 2025 }, { ...abgabe2027, jahr: 2026 }, abgabe2027,
+  // Buchführungspflichten sind für alle drei Jahre gleich. Acht Jahre für Belege gelten seit 2025.
+  { ...buecher2027, jahr: 2025 }, { ...buecher2027, jahr: 2026 }, buecher2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
   // Das Jahr der Auflösung. Das Recht ist 2026 und 2027 gleich, die Steuersätze stehen je Jahr des Endes darin.
@@ -196,6 +207,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...vorjahr2027, jahr: 2025 }, { ...vorjahr2027, jahr: 2026 }, vorjahr2027,
   // Die Fristen sind für alle drei Jahre gleich, die längeren Übergangsfristen für Erklärungen endeten mit 2024 (Art. 97 § 36 EGAO).
   { ...uebersicht2027, jahr: 2025 }, { ...uebersicht2027, jahr: 2026 }, uebersicht2027,
+  // Das Jahr des Beginns. Was je Jahr anders ist, steht im Wissen zur Umsatzsteuer.
+  { ...anmeldung2027, jahr: 2026 }, anmeldung2027,
 ];
 
 export class Wissen {
@@ -232,6 +245,8 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
   darlehen: "Darlehen",
+  "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
+  aufgabe: "Betrieb aufgeben",
   auskunft: "Verbindliche Auskunft",
   erbfall: "Erbfall",
   pruefung: "Nachfragen und Prüfungen",
@@ -245,6 +260,8 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   lohn: "Lohn vorbereiten", lohnsteuer: "Lohnsteuer-Anmeldung",
   vorjahr: "Vorjahr übernehmen",
   uebersicht: "Übersicht aller Fristen",
+  anmeldung: "Anmeldung beim Finanzamt",
+  buecher: "Journal und Konten",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",

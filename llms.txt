@@ -27,6 +27,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Einkommensteuerdatei](https://github.com/hecker/steuern/blob/main/docs/einkommensteuerdatei.md): Format der Eingabedatei für die Einkommensteuer von Alleinstehenden, Paaren und Familien
 - [Holdingdatei](https://github.com/hecker/steuern/blob/main/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](https://github.com/hecker/steuern/blob/main/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
+- [Bücher](https://github.com/hecker/steuern/blob/main/docs/buecher.md): Journal, Konten, Belege und Zwischenstand einer GmbH, UG oder Holding
 - [Datei für die Anlage N](https://github.com/hecker/steuern/blob/main/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
 - [Datei für die Anlage KAP](https://github.com/hecker/steuern/blob/main/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden und Aktien
 - [Anteilstauschdatei](https://github.com/hecker/steuern/blob/main/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
@@ -43,6 +44,8 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Lohndatei](https://github.com/hecker/steuern/blob/main/docs/lohndatei.md): Format der Eingabedatei für die Vorbereitung einer Anstellung oder eines Geschäftsführergehalts
 - [Lohnsteuerdatei](https://github.com/hecker/steuern/blob/main/docs/lohnsteuerdatei.md): Format der Eingabedatei für die Lohnsteuer-Anmeldung
 - [Auskunftsdatei](https://github.com/hecker/steuern/blob/main/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
+- [Anmeldungsdatei](https://github.com/hecker/steuern/blob/main/docs/anmeldungsdatei.md): Format der Eingabedatei für den Fragebogen zur steuerlichen Erfassung und die USt-IdNr.
+- [Aufgabedatei](https://github.com/hecker/steuern/blob/main/docs/aufgabedatei.md): Format der Eingabedatei, um eine Selbständigkeit zu beenden
 - [Liquidationsdatei](https://github.com/hecker/steuern/blob/main/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
 - [Verkaufsdatei](https://github.com/hecker/steuern/blob/main/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
 - [Beteiligungsdatei](https://github.com/hecker/steuern/blob/main/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG
@@ -104,6 +107,10 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 ## Krypto im Privatvermögen 2026
 
 - [Wann sind Gewinne mit Krypto 2026 steuerfrei?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/krypto-haltefrist-freigrenze-2026.md): Haltefrist, Freigrenzen für Verkäufe und Staking und was als Verkauf zählt, für Kryptowerte im Privatvermögen 2026.
+
+## Selbständigkeit beenden oder in eine GmbH wechseln 2026
+
+- [Vom Einzelunternehmen in die GmbH: Was passiert steuerlich 2026?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md): Zwei Wege vom Einzelunternehmen in eine GmbH oder UG, wann stille Reserven versteuert werden und was sieben Jahre lang gilt.
 
 ## Umsatzsteuer 2025
 

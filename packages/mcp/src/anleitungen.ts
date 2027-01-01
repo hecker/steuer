@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const WURZEL = resolve(import.meta.dirname, "../../..");
-const FORMATE = ["abgabe", "buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "verkaufsdatei", "beteiligungsdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "erbfalldatei", "gewerbesteuerdatei", "vorauszahlungsdatei", "lohndatei", "lohnsteuerdatei", "feststellungsdatei", "auskunftsdatei", "vorjahrdatei", "liquidationsdatei", "pruefungsdatei", "steuerordner", "immobilienverkaufsdatei", "wegzugsdatei", "offenlegungsdatei", "ausschuettungsdatei", "darlehensdatei", "verspaetungsdatei", "aktendatei", "kontoabgleich", "auszugsdatei", "abruf", "belegablage", "e-rechnung"];
+const FORMATE = ["abgabe", "buchungsdatei", "holdingdatei", "abschlussdatei", "buecher", "anteilstauschdatei", "verkaufsdatei", "beteiligungsdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "erbfalldatei", "gewerbesteuerdatei", "vorauszahlungsdatei", "lohndatei", "lohnsteuerdatei", "feststellungsdatei", "auskunftsdatei", "vorjahrdatei", "anmeldungsdatei", "aufgabedatei", "liquidationsdatei", "pruefungsdatei", "steuerordner", "immobilienverkaufsdatei", "wegzugsdatei", "offenlegungsdatei", "ausschuettungsdatei", "darlehensdatei", "verspaetungsdatei", "aktendatei", "kontoabgleich", "auszugsdatei", "abruf", "belegablage", "e-rechnung"];
 
 export interface Skill { name: string; titel: string; beschreibung: string }
 
@@ -25,7 +25,7 @@ const VORWORT = `Du arbeitest über den MCP-Server „steuern“ und hast vielle
 - „docs/….md“ und andere Skills liest du mit „anleitung“. Installieren musst du nichts.
 - Der Server liest nur. Kannst du selbst keine Dateien schreiben, zeig dem Menschen den vollständigen Inhalt der Buchungsdatei und bitte ihn, sie im freigegebenen Ordner zu speichern.
 - Dateien für „Mein ELSTER“, E-Bilanz und Unternehmensregister (--xml, --csv, --ebilanz, --saldenliste, --rtf) und die Kalenderdatei (--ics) gibt es hier nicht. Die erzeugt der Mensch mit dem Programm im Terminal.
-- Den Brief von „schenkung … --schreiben“ und den Antrag von „auskunft … --schreiben“ findest du im Feld „brief“ desselben Ergebnisses. Sag dazu: nur verwenden, wenn jeder Satz stimmt, und die eckigen Klammern füllt der Mensch aus. Steht bei „auskunft“ etwas im Feld „warnung“, sag das zuerst.
+- Den Brief von „schenkung … --schreiben“, den Antrag von „auskunft … --schreiben“, das Schreiben von „anmeldung … --schreiben“ und die Mitteilung von „aufgabe … --schreiben“ findest du im Feld „brief“ desselben Ergebnisses. Sag dazu: nur verwenden, wenn jeder Satz stimmt, und die eckigen Klammern füllt der Mensch aus. Steht bei „auskunft“ oder „anmeldung“ etwas im Feld „warnung“, sag das zuerst.
 - „ausschuettung“: Die Vorlage für den Beschluss steht im Feld „protokoll“, die Steuerbescheinigungen stehen in „bescheinigungen“.
 - Steht in einem Ergebnis „vorlaeufig“: true, ist etwas geschätzt. Sag das zuerst, mit den Angaben aus „schaetzungen“. Vor jeder Abgabe rufst du „abgabe“ auf.
 - „festhalten“ und „export“ gibt es hier nicht, sie schreiben Dateien. Den Befehl führt der Mensch im Terminal aus.
