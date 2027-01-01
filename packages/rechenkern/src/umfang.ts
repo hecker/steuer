@@ -7,6 +7,7 @@ import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
 import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
+import { ANMELDUNG_AUSSCHLUESSE, ANMELDUNG_NICHT_UNTERSTUETZT } from "./anmeldung/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
 import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
@@ -297,6 +298,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("auskunft"),
     nichtUnterstuetzt: [...AUSKUNFT_PRUEFT_NICHT, ...AUSKUNFT_NICHT_UNTERSTUETZT],
     ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    titel: "Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.",
+    fuerWen: "Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet",
+    jahre: unterstuetzteJahre("anmeldung"),
+    nichtUnterstuetzt: ANMELDUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANMELDUNG_AUSSCHLUESSE).map(([frage]) => frage),
   },
   {
     titel: "Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung",

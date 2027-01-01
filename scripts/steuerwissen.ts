@@ -238,6 +238,7 @@ ${auftrag(wurzel)}
 - [Lohndatei](${REPO}/docs/lohndatei.md): Format der Eingabedatei für die Vorbereitung einer Anstellung oder eines Geschäftsführergehalts
 - [Lohnsteuerdatei](${REPO}/docs/lohnsteuerdatei.md): Format der Eingabedatei für die Lohnsteuer-Anmeldung
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
+- [Anmeldungsdatei](${REPO}/docs/anmeldungsdatei.md): Format der Eingabedatei für den Fragebogen zur steuerlichen Erfassung und die USt-IdNr.
 - [Liquidationsdatei](${REPO}/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
 - [Verkaufsdatei](${REPO}/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
 - [Beteiligungsdatei](${REPO}/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG

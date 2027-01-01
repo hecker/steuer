@@ -34,6 +34,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
+| `anmeldung-2027.json` | Keramikladen meldet sich beim Finanzamt an und braucht eine USt-IdNr. |
+| `anmeldung-ug-2026.json` | App-UG mit Gehalt für die Geschäftsführung, Fragebogen abgeschickt, Steuernummer fehlt noch |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
 | `erbfall-2026.json` | Zwei Geschwister erben eine vermietete Wohnung, ein Depot und einen Blumenladen, und ein Konto fehlte in der Steuer |
 | `lohn-minijob-2027.json` | Fahrradwerkstatt stellt zum ersten Mal jemanden an, Minijob mit 8 Stunden in der Woche |
@@ -328,6 +330,18 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
 - Gebühr: 40 € bis 500 €, dann 3 × 21 €, 8 × 22,50 € und 2 × 30,50 €, zusammen **344 €**. Der letzte Schritt zählt auch angefangen
 - Entscheidung: sechs Monate ab 01.02.2027 sind der 01.08.2027, ein Sonntag, also bis Montag, 02.08.2027
+
+**Anmeldung 2027, Keramikladen:** Beginn am 01.02.2027.
+
+- Frist: ein Monat, also **01.03.2027**, ein Montag
+- Ist-Versteuerung: Im ersten Jahr zählt der geschätzte Umsatz bis 31.12., also 33.000 €. Das liegt unter 800.000 €, der Antrag ist möglich
+- Voranmeldung: 2027 jeden Monat, zuerst Februar bis **10.03.2027**
+
+**Anmeldung 2026, UG:** Notartermin am 25.11.2026, Beginn am 01.12.2026.
+
+- Frist: 25.12. und 26.12. sind Feiertage, der 27.12. ist ein Sonntag, also **28.12.2026**
+- Voranmeldung: 2026 je Quartal, weil −120 € nicht über 9.000 € liegt. Der 10.01.2027 ist ein Sonntag, also **11.01.2027**
+- Lohnsteuer: 400 × 12 = 4.800 €, über 1.080 und nicht über 5.000 €, also je Quartal
 
 **Liquidation 2027:** Eine Gesellschafterin mit 25.000 € Stammkapital. Hebesatz 410 %, Ende am 28.04.2028.
 
