@@ -516,3 +516,54 @@ test("2027 bricht ab: Der Tarif steht nicht fest", () => {
   bricht(() => tariflicheEinkommensteuer(3_000_000, 2027), /2027 wird nicht unterstützt/);
   bricht(() => solidaritaetszuschlag(3_000_000, 2027), /2027 wird nicht unterstützt/);
 });
+
+/** Wohnung von Ada oder Bo, 2020 für 200.000 € gekauft, vermietet, 2025 verkauft */
+const immobilie = (preis: string, rest: Felder = {}): string => {
+  const d = JSON.parse(lies("immobilienverkauf-2025.json"));
+  const [haus] = d.objekte;
+  return JSON.stringify({ ...d, name: "Ada", ...rest, objekte: [{
+    ...haus, erwerb: { ...haus.erwerb, preis: "200000,00", nebenkosten: "0,00", baukosten: "0,00" }, teile: [{ name: "Wohnung", flaeche: "70,00", abschreibung: "0,00", nutzung: [{ ab: "2018-08-01", art: "vermietet" }] }],
+    verkauf: { ...haus.verkauf, preis, kosten: [] },
+  }] });
+};
+const krypto = (erloes: string, andereVeraeusserungen: string, name = "Ada"): string => JSON.stringify({
+  ...JSON.parse(lies("krypto-2026.json")), name, jahre: [{ jahr: 2025, andereVeraeusserungen, andereLeistungen: "300,50", werbungskostenZufluesse: "0,00" }],
+  bewegungen: [{ art: "kauf", am: "2025-02-03", wallet: "W", wert: "BTC", menge: "1", kaufpreis: "1000,00", gebuehr: "0,00" }, { art: "verkauf", am: "2025-04-04", wallet: "W", wert: "BTC", menge: "1", erloes, gebuehr: "0,00" }],
+});
+const MIT_IMMOBILIE = { ...ANLAGEN, immobilienverkauf: true };
+
+test("Immobilienverkauf: Der Gewinn kommt aus seiner Datei", () => {
+  // 230.036 − 200.000 = 30.036, minus Pauschbetrag 36 = 30.000. Steuer laut amtlichem Rechner 4.303 €
+  const e = rechne(2025, { personen: [person({ anlagen: MIT_IMMOBILIE })] }, immobilie("230036,00"));
+  assert.deepEqual([e.personen[0]?.privateVerkaeufeCent, e.zuVersteuernCent, e.einkommensteuerCent], [3_003_600, 3_000_000, 430_300]);
+  assert.match(e.rechenweg.join(), /Private Verkäufe nach der Freigrenze 30\.036,00 €/);
+  // Unter der Freigrenze und im Verlust zählt nichts.
+  for (const preis of ["200999,99", "150000,00"]) assert.equal(rechne(2025, { personen: [person({ anlagen: MIT_IMMOBILIE })] }, immobilie(preis)).summeEinkuenfteCent, 0);
+  // Neben Lohn ist die Erklärung Pflicht, nicht freiwillig.
+  assert.equal(rechne(2025, { personen: [person({ anlagen: { ...MIT_LOHN, immobilienverkauf: true } })] }, lohn(2025, "40000,00"), immobilie("230036,00")).freiwilligBis, null);
+  bricht(() => rechne(2025, { personen: [person({ anlagen: MIT_IMMOBILIE })] }), /fehlt die Immobilienverkaufsdatei/);
+  bricht(() => rechne(2025, { personen: [person()] }, immobilie("230036,00")), /gehören zu keiner Person/);
+  bricht(() => rechne(2026, { personen: [person({ anlagen: MIT_IMMOBILIE })] }, immobilie("230036,00")), /für 2025/);
+});
+
+test("Immobilienverkauf und Krypto: eine Freigrenze, nichts doppelt", () => {
+  const beide = { personen: [person({ anlagen: { ...MIT_IMMOBILIE, krypto: true } })] };
+  // 600 € aus Krypto und 500,60 € aus der Wohnung sind zusammen 1.100,60 €, dazu 300,50 € aus Leistungen: 1.401,10 €
+  const e = rechne(2025, beide, krypto("1600,00", "500,60"), immobilie("200500,60", { andereVeraeusserungen: "600,00" }));
+  assert.deepEqual([e.personen[0]?.privateVerkaeufeCent, e.personen[0]?.kryptoCent, e.summeEinkuenfteCent], [110_000, 30_100, 140_100]);
+  bricht(() => rechne(2025, beide, krypto("1600,00", "0,00"), immobilie("200500,60", { andereVeraeusserungen: "600,00" })), /dann stimmen beide überein/);
+});
+
+test("Private Verkäufe bei Paaren: Verlust der einen mindert den steuerpflichtigen Gewinn der anderen Person", () => {
+  const paar = (a: string, b: string) => rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: MIT_IMMOBILIE }), person({ name: "Bo", anlagen: MIT_IMMOBILIE })] }, immobilie(a), immobilie(b, { name: "Bo" }));
+  // 50.000 − 20.000
+  assert.equal(paar("250000,00", "180000,00").summeEinkuenfteCent, 3_000_000);
+  assert.match(paar("250000,00", "180000,00").rechenweg.join(), /Ada: Gewinn aus privaten Verkäufen um den Verlust der anderen Person gemindert: 20\.000,00 €/);
+  // Mehr Verlust als Gewinn, und jede Person hat ihre eigene Freigrenze.
+  assert.equal(paar("205000,00", "180000,00").summeEinkuenfteCent, 0);
+  assert.equal(paar("200999,99", "200999,99").summeEinkuenfteCent, 0);
+  assert.equal(paar("201000,00", "200999,99").summeEinkuenfteCent, 100_000);
+  // Auch ein Verlust aus Krypto: 5.000 − 400
+  const mitKrypto = rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: MIT_IMMOBILIE }), person({ name: "Bo", anlagen: { ...ANLAGEN, krypto: true } })] }, immobilie("205000,00"), krypto("600,00", "0,00", "Bo"));
+  assert.deepEqual(mitKrypto.personen.map((p) => [p.privateVerkaeufeCent, p.kryptoCent]), [[460_000, null], [null, 30_000]]);
+});

@@ -9,7 +9,7 @@ import {
   berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
   berechneDarlehen,
   berechneErbfall,
-  berechneAuskunft, berechneWegzug, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
+  berechneAuskunft, berechneImmobilienverkauf, berechneWegzug, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
   ICS_HINWEIS, berechneUebersicht, kalenderdatei,
   alsRtf, bereiteLohnVor, bereiteOffenlegungVor, berechneAusschuettung,
   berechneVorauszahlungen, berechneLohnsteuer,
@@ -49,6 +49,7 @@ import { verspaetungText, vorlageText } from "./ausgabe-verspaetung.ts";
 import { pruefungText, pruefungsvorlageText } from "./ausgabe-pruefung.ts";
 import { STAND_HINWEIS, ordnerText } from "./ausgabe-steuerordner.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
+import { immobilienverkaufText } from "./ausgabe-immobilienverkauf.ts";
 import { wegzugText } from "./ausgabe-wegzug.ts";
 import { uebersichtText } from "./ausgabe-uebersicht.ts";
 import { anlageVText, anlagenVText } from "./ausgabe-vermietung.ts";
@@ -107,6 +108,7 @@ const HILFE = `Aufruf:
   pnpm steuern ablage  <ordner> --nach <ablage> [--aufnehmen] [--json]
   pnpm steuern belege  <datei> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
   pnpm steuern wegzug  <datei> [--json]
+  pnpm steuern immobilienverkauf <datei> [--json]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
   pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
@@ -119,7 +121,7 @@ zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Fri
 --csv: die Zeilen dieser Meldung für die Importfunktion in „Mein ELSTER“. Speichern mit > zm.csv. Es wird nichts versendet.
 ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
 est: Einkommensteuer und Soli für Alleinstehende, Paare und Familien, aus der Einkommensteuerdatei.
---anlage: Datei mit Einkünften dazu: Buchungsdatei, Gewerbesteuerdatei, Feststellungsdatei, Lohn, Vermietung, Kapitalerträge oder Krypto. Mehrmals möglich.
+--anlage: Datei mit Einkünften dazu: Buchungsdatei, Gewerbesteuerdatei, Feststellungsdatei, Lohn, Vermietung, Kapitalerträge, Krypto oder Immobilienverkauf. Mehrmals möglich.
 gewerbesteuer: Gewerbesteuererklärung für ein Einzelunternehmen, aus Buchungsdatei und Gewerbesteuerdatei.
 vorauszahlungen: Steuern des Jahres schätzen, mit festgesetzten Raten vergleichen, Betrag zum Zurücklegen je Monat.
   --anlage: Buchungsdatei für den bisherigen Gewinn und die Umsatzsteuer.
@@ -174,6 +176,7 @@ ablage: nummeriert neue Belege aus einem Ordner und kopiert sie in die Ablage, j
   Ohne --aufnehmen zeigt der Befehl nur, was er tun würde.
 belege: verbindet Buchung, Beleg und Umsatz auf dem Konto und zeigt, was noch fehlt. Ändert nichts.
 wegzug: Umzug ins Ausland mit GmbH-Anteilen: Wegzugsteuer, Raten, Rückkehr, Ort der Geschäftsleitung.
+immobilienverkauf: Haus, Wohnung oder Grundstück privat verkaufen: erster steuerfreier Tag, eigene Nutzung, Gewinn, Freigrenze.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
@@ -196,6 +199,7 @@ das der Vorjahrdatei in docs/vorjahrdatei.md,
 das der Aktendatei für die Übersicht in docs/aktendatei.md,
 das der Prüfungsdatei in docs/pruefungsdatei.md. Ordner, Stände und Export beschreibt docs/steuerordner.md. Die Belegablage beschreibt docs/belegablage.md,
 das der Wegzugsdatei in docs/wegzugsdatei.md,
+das der Immobilienverkaufsdatei in docs/immobilienverkaufsdatei.md,
 das der Feststellungsdatei in docs/feststellungsdatei.md.
 `;
 
@@ -398,8 +402,8 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "wegzug", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "wegzug", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "wegzug", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "wegzug", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -511,6 +515,10 @@ function starte(args: string[]): string {
     const ergebnis = berechneDarlehen(lies(datei), Number(values.jahr), heute());
     if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG_JAHR);
     return values.json ? alsJson(ergebnis) : darlehenText(ergebnis) + FUSS;
+  }
+  if (befehl === "immobilienverkauf") {
+    const ergebnis = berechneImmobilienverkauf(lies(datei), heute());
+    return values.json ? alsJson(ergebnis) : immobilienverkaufText(ergebnis) + FUSS;
   }
   if (befehl === "wegzug") {
     const ergebnis = berechneWegzug(lies(datei));
