@@ -117,3 +117,5 @@ export * from "./beteiligungswechsel/format.ts";
 export {
   type Anteilszeile, type Beteiligungswechsel, type Verlustpruefung, type Verlustrechnung, type Wechselpruefung, type Wechselurteil, berechneBeteiligungswechsel, prozentText,
 } from "./beteiligungswechsel/beteiligungswechsel.ts";
+export * from "./erbfall/format.ts";
+export { type Aufgabe, type Dringlichkeit, type Erbfallergebnis, type Nacherklaerungsjahr, berechneErbfall } from "./erbfall/erbfall.ts";

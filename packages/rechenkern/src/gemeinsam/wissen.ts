@@ -50,6 +50,7 @@ import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" 
 import vervielfaeltiger2025 from "../../wissen/2025/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2026 from "../../wissen/2026/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2027 from "../../wissen/2027/vervielfaeltiger.json" with { type: "json" };
+import erbfall2027 from "../../wissen/2027/erbfall.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import vorauszahlungen2026 from "../../wissen/2026/vorauszahlungen.json" with { type: "json" };
@@ -164,6 +165,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   // Gleiches Recht für alle drei Jahre. Was erst ab 2027 gilt (bedingter Kaufpreis), bricht ab.
   { ...firmenverkauf2027, jahr: 2025 }, { ...firmenverkauf2027, jahr: 2026 }, firmenverkauf2027,
   { ...beteiligungswechsel2027, jahr: 2025 }, { ...beteiligungswechsel2027, jahr: 2026 }, beteiligungswechsel2027,
+  // Fristen und Grenzen gelten für 2025 bis 2027 gleich.
+  { ...erbfall2027, jahr: 2025 }, { ...erbfall2027, jahr: 2026 }, erbfall2027,
 ];
 
 export class Wissen {
@@ -200,6 +203,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
   auskunft: "Verbindliche Auskunft",
+  erbfall: "Erbfall",
   offenlegung: "Offenlegung",
   liquidation: "Liquidation",
   vorauszahlungen: "Vorauszahlungen",
