@@ -8,14 +8,14 @@ Für den Projektinhaber. Hintergrund ist [§ 87c AO](https://www.gesetze-im-inte
 
 ## Freigeben
 
-1. Pull Request nach `main` mit zwei Änderungen:
-   - `version` in `package.json` erhöhen. Bei der ersten Freigabe bleibt `0.1.0`. Danach: letzte Zahl für Korrekturen, mittlere Zahl für neue Fälle, Steuerjahre und geänderte Ergebnisse.
-   - In `CHANGELOG.md` aus „Noch nicht freigegeben“ die Überschrift `## 0.1.0 (TT.MM.JJJJ)` machen.
+1. Pull Request nach `main`:
+   - `version` in `package.json` prüfen. `main` trägt schon die nächste Nummer. Sie muss zum Inhalt passen: letzte Zahl für Korrekturen, mittlere Zahl für neue Fälle, Steuerjahre und geänderte Ergebnisse. Sonst anpassen.
+   - In `CHANGELOG.md` aus „Noch nicht freigegeben“ die Überschrift `## 0.2.0 (TT.MM.JJJJ)` machen und den Satz darunter zur Nummer entfernen.
 2. Nach dem Merge auf GitHub unter **Actions**, **Freigabe**, **Run workflow** den **Probelauf** starten. Er testet und baut alles, veröffentlicht aber nichts. Die Dateien liegen danach beim Lauf unter **Artifacts**.
 3. Dasselbe mit **Freigabe**. Schlägt ein Test fehl oder fehlt etwas aus Schritt 1, entsteht keine Freigabe.
-4. Alle Dateien der Freigabe herunterladen und auch außerhalb von GitHub aufheben.
-
-5. Auf npm veröffentlichen, sobald der Name feststeht, siehe unten.
+4. **Gleich danach die Nummer auf `main` erhöhen,** als Pull Request: `version` in `package.json` auf die nächste mittlere Zahl, z. B. nach 0.2.0 auf `0.3.0`, und in `CHANGELOG.md` oben wieder `## Noch nicht freigegeben` mit dem Satz „Dieser Stand nennt sich schon 0.3.0. Bis zur Freigabe steht „nicht freigegeben“ daneben.“ Sonst heißt der weiterentwickelte Stand wie die Freigabe und zeigt auch deren Warnungen.
+5. Alle Dateien der Freigabe herunterladen und auch außerhalb von GitHub aufheben.
+6. Auf npm veröffentlichen, sobald der Name feststeht, siehe unten.
 
 Die Frist von fünf Jahren beginnt mit dem Ende des Jahres, in dem die Version freigegeben wurde. Freigaben und ihre Dateien bis dahin nicht löschen, auch fehlerhafte nicht.
 
@@ -53,10 +53,11 @@ Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im R
    - Eintrag in `fehlerhafte-versionen.json`, je betroffener Version einer:
 
      ```json
-     [{"version": "0.1.0", "gemeldet": "2027-02-01", "fehler": "Was falsch ist und wen es betrifft.", "wasTun": "Was Betroffene tun sollen."}]
+     [{"version": "0.1.0", "gemeldet": "2027-02-01", "fehler": "Ob auch main betroffen ist, was falsch ist und wen es betrifft.", "wasTun": "Was Betroffene tun sollen."}]
      ```
 
    - In `CHANGELOG.md` direkt unter der Überschrift dieser Version: `> **Fehlerhaft, bitte nicht verwenden:** ` und dahinter `fehler` und `wasTun` im gleichen Wortlaut. Ein Test prüft das.
+   - `main` trägt schon die nächste Nummer und warnt deshalb nicht selbst. Sag am Anfang von `fehler`, ob auch der aktuelle Stand von `main` betroffen ist. Wenn ja, behebe den Fehler dort sofort oder rate ausdrücklich auch von `main` ab.
 2. **Warnung in die Freigabe schreiben,** nach dem Merge auf dem aktuellen `main`:
 
    ```sh
@@ -68,4 +69,4 @@ Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im R
 4. **Auf npm warnen,** falls die Version dort liegt: `npm deprecate steuern@0.2.0 "Fehlerhaft: … Bitte 0.2.1 installieren."` npm zeigt den Text bei jeder Installation. Die Version nicht löschen.
 5. **Korrigieren:** Fehler mit einem Test beheben, der ihn vorher gezeigt hätte, und eine neue Version freigeben. Danach die Warnung um die neue Version ergänzen und Schritt 2 bis 4 wiederholen.
 
-Das Programm ruft nichts aus dem Netz ab. Wer die fehlerhafte Version schon hat, sieht die Warnung deshalb erst auf GitHub, auf der Website oder nach einem `git pull`. Mit npm sieht man sie beim Installieren, danach nicht mehr von selbst. `npx steuern` nimmt außerdem eine schon geladene Version, `npx steuern@latest` immer die neueste.
+Das Programm ruft nichts aus dem Netz ab. Wer die fehlerhafte Version schon hat, sieht die Warnung deshalb erst auf GitHub oder auf der Website. Ein `git pull` holt den aktuellen Stand, dort steht sie nur noch in `CHANGELOG.md`. Mit npm sieht man sie beim Installieren, danach nicht mehr von selbst. `npx steuern` nimmt außerdem eine schon geladene Version, `npx steuern@latest` immer die neueste.
