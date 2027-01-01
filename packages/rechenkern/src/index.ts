@@ -45,3 +45,6 @@ export { type Nachweisfall, type Spanne, type Sperrjahr, type Tauschergebnis, ty
 export * from "./gmbh/format.ts";
 export { leseAbschlussangaben } from "./gmbh/lesen.ts";
 export { type Gmbhabschluss, berechneGmbh } from "./gmbh/abschluss.ts";
+export { VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Vermietung } from "./vermietung/format.ts";
+export { leseVermietung } from "./vermietung/lesen.ts";
+export { type AnlageV, VERMIETUNG_NICHT_UNTERSTUETZT, type VermietungPosition, berechneAnlageV } from "./vermietung/anlagev.ts";

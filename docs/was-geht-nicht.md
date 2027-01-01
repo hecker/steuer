@@ -15,6 +15,7 @@
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
+| **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
 
 ## Was geht nicht?
 
@@ -218,6 +219,40 @@
 - Für die Anteile lief schon vorher eine Sperrfrist, z. B. aus einer früheren Einbringung oder Umwandlung.
 - Zusammen mit den Anteilen wurde ein Betrieb oder ein Teil davon eingebracht.
 - Die Anteile sind an verschiedenen Tagen auf die Holding übergegangen. Dann braucht jeder Tag eine eigene Datei.
+
+</details>
+
+**Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses**
+
+- Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst
+- Mehrere Objekte in einer Datei. Jedes Haus und jede Eigentumswohnung braucht eine eigene Anlage V
+- Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht
+- Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden
+- Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre
+- Grundstück ohne Gebäude, Werbeflächen und Solaranlagen
+- Büro, Arbeitszimmer und Reisen mit Übernachtung für die Verwaltung. Ist die Wohnung deine erste Tätigkeitsstätte, weil du fast täglich dort bist, gelten auch für Fahrten andere Regeln
+- Gewinn aus dem Verkauf der Wohnung innerhalb von zehn Jahren
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise.
+- Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll.
+- Die Wohnung stand leer, und es wurde nicht ernsthaft ein Mieter gesucht.
+- Die Vermietung ist umsatzsteuerpflichtig.
+- Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.
+- Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).
+- Die Wohnung liegt im Ausland, oder du wohnst im Ausland.
+- Die Wohnung gehört mehreren Personen oder einer Gesellschaft, auch Ehepaaren gemeinsam.
+- Die Wohnung gehört zu einem Betrieb.
+- Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.
+- Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.
+- Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen.
+- Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert.
+- Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet.
+- Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.
+- Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.
+- Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück.
+- Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.
 
 </details>
 

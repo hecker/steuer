@@ -13,6 +13,8 @@ import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervor
 import { JAHR_AUSSCHLUESSE } from "./buchungen/format.ts";
 import { JAHR_NICHT_UNTERSTUETZT } from "./umsatzsteuer/jahreserklaerung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
+import { VERMIETUNG_NICHT_UNTERSTUETZT } from "./vermietung/anlagev.ts";
+import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 
 export interface Umfang {
@@ -102,6 +104,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("anteilstausch"),
     nichtUnterstuetzt: TAUSCH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(TAUSCH_AUSSCHLUESSE),
+  },
+  {
+    titel: "Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses",
+    fuerWen: "Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört",
+    jahre: unterstuetzteJahre("vermietung"),
+    nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(VERMIETUNG_AUSSCHLUESSE),
   },
 ];
 

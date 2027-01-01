@@ -18,6 +18,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
+| `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
 
@@ -116,3 +117,13 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Vermögen:** Anlagen 3.150 (Werkbank 1.800, Laptop 1.350) + Waren 9.000 + offene Rechnung 5.950 + Geld 40.465 + Versicherung 300 = **58.865,00 €**.
 - **Kapital und Schulden:** 25.000 + 8.070 + 10.919,15 + Steuern 4.317,85 (1.950 + 129,25 + 2.238,60) + Abschlusskosten 1.600 + Darlehen 4.000 + Anzahlung 2.000 + Umsatzsteuer 1.558 + Löhne 500 + Wartung 900 = **58.865,00 €**.
 - **Umsatzsteuer am 31.12.:** 950 + 380 + 228 = 1.558 €, genau die Voranmeldung für das 4. Quartal.
+
+**Vermietete Wohnung, Anlage V 2025:** gekauft zum 01.07.2024, Baujahr 1995.
+
+- **Einnahmen:** 12 × 800 Miete + 12 × 150 Nebenkosten − 60 Erstattung = 11.340,00 €. Die Januarmiete vom 30.12.2025 zählt nach der 10-Tage-Regel zu 2026.
+- **Abschreibung:** 2 % von 160.000 € = 3.200,00 €. Der Boden (40.000 €) zählt nicht.
+- **Zinsen:** 12 × 250 = 3.000,00 €.
+- **Reparaturen:** Armatur 178,50 €, Gastherme 5.950 / 5 = 1.190,00 €, Maler aus 2024 2.856 / 3 = 952,00 €.
+- **Übrige Kosten:** umgelegt 12 × 145 + 120 = 1.860,00 €, Verwaltung 12 × 25 = 300,00 €, Fahrten 168 km × 0,30 € = 50,40 €.
+- **Überschuss:** 11.340,00 − 10.730,90 = **609,10 €**. In ganzen Euro, zu deinen Gunsten gerundet: 11.340 − 10.732 = 608 €.
+- **15-%-Grenze:** Arbeiten seit dem Kauf netto 2.400 + 5.000 + 150 = 7.550 € von 24.000 €.

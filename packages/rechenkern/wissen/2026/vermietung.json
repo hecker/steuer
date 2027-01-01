@@ -1,0 +1,38 @@
+{
+  "jahr": 2026,
+  "thema": "vermietung",
+  "quellen": {
+    "estg6": {"titel": "§ 6 EStG", "url": "https://www.gesetze-im-internet.de/estg/__6.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg7": {"titel": "§ 7 EStG", "url": "https://www.gesetze-im-internet.de/estg/__7.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg9": {"titel": "§ 9 EStG", "url": "https://www.gesetze-im-internet.de/estg/__9.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg11": {"titel": "§ 11 EStG", "url": "https://www.gesetze-im-internet.de/estg/__11.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg21": {"titel": "§ 21 EStG", "url": "https://www.gesetze-im-internet.de/estg/__21.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estdv82b": {"titel": "§ 82b EStDV", "url": "https://www.gesetze-im-internet.de/estdv_1955/__82b.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "brkg5": {"titel": "§ 5 BRKG", "url": "https://www.gesetze-im-internet.de/brkg_2005/__5.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "h11": {"titel": "Amtliches Einkommensteuer-Handbuch 2025, H 11", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/6-Vereinnahmung-und-Verausgabung-11-11b/Paragraf-11/inhalt.html", "geprueft": "2027-01-01"},
+    "r74": {"titel": "Amtliches Einkommensteuer-Handbuch 2025, R 7.4 und H 7.4", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-7/inhalt.html", "geprueft": "2027-01-01"},
+    "r21": {"titel": "Amtliches Einkommensteuer-Handbuch 2025, R 21.1 bis R 21.3 mit Hinweisen", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/f-Vermietung-und-Verpachtung-21/Paragraf-21/inhalt.html", "geprueft": "2027-01-01"},
+    "bmf15": {"titel": "BMF-Schreiben vom 26.01.2026, Instandsetzung und Modernisierung von Gebäuden (IV C 1 - S 2253/00082/001/064)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-01-26-instandsetzung-modernisierung-gebaeude.pdf?__blob=publicationFile&v=5", "geprueft": "2027-01-01", "hinweis": "Gilt in allen offenen Fällen, also auch für 2025."}
+  },
+  "werte": {
+    "afaAb2023": {"wert": 3, "einheit": "Prozent", "text": "Abschreibung im Jahr für Wohngebäude, die ab 2023 fertig wurden", "quelle": "estg7", "stelle": "Abs. 4 Satz 1 Nr. 2 Buchst. a", "geprueft": "2027-01-01", "status": "belegt"},
+    "afa1925Bis2022": {"wert": 2, "einheit": "Prozent", "text": "Abschreibung im Jahr für Wohngebäude, die von 1925 bis 2022 fertig wurden", "quelle": "estg7", "stelle": "Abs. 4 Satz 1 Nr. 2 Buchst. b", "geprueft": "2027-01-01", "status": "belegt"},
+    "afaVor1925": {"wert": 2.5, "einheit": "Prozent", "text": "Abschreibung im Jahr für Wohngebäude, die vor 1925 fertig wurden", "quelle": "estg7", "stelle": "Abs. 4 Satz 1 Nr. 2 Buchst. c", "geprueft": "2027-01-01", "status": "belegt"},
+    "afaDegressiv": {"wert": 5, "einheit": "Prozent", "text": "Degressive Abschreibung für neue Wohngebäude, immer vom Restwert. Auch für Eigentumswohnungen (Abs. 5b)", "quelle": "estg7", "stelle": "Abs. 5a Satz 4", "geprueft": "2027-01-01", "status": "belegt"},
+    "degressivNach": {"wert": 20230930, "einheit": "Tag", "text": "Degressiv nur, wenn Baubeginn oder Kaufvertrag nach diesem Tag liegen (JJJJMMTT)", "quelle": "estg7", "stelle": "Abs. 5a Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "degressivVor": {"wert": 20291001, "einheit": "Tag", "text": "Degressiv nur, wenn Baubeginn oder Kaufvertrag vor diesem Tag liegen (JJJJMMTT)", "quelle": "estg7", "stelle": "Abs. 5a Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "kurzeZeitTage": {"wert": 10, "einheit": "Tage", "text": "Regelmäßige Zahlungen so nah am Jahreswechsel zählen zum Jahr, zu dem sie gehören. Auch die Fälligkeit muss darin liegen", "quelle": "h11", "stelle": "Allgemeines", "geprueft": "2027-01-01", "status": "belegt"},
+    "kaufnahGrenze": {"wert": 15, "einheit": "Prozent", "text": "Kosten die Arbeiten nach dem Kauf netto mehr als dieser Teil der Gebäudekosten, sind sie nur über die Abschreibung abziehbar", "quelle": "estg6", "stelle": "Abs. 1 Nr. 1a, für Vermietung über § 9 Abs. 5 Satz 2 EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "kaufnahJahre": {"wert": 3, "einheit": "Jahre", "text": "So lange nach dem Kauf zählen Arbeiten für die 15-%-Grenze, auf den Tag genau ab Übergang von Nutzen und Lasten", "quelle": "bmf15", "stelle": "Rn. 54 und 62", "geprueft": "2027-01-01", "status": "belegt"},
+    "verteilungMindestens": {"wert": 2, "einheit": "Jahre", "text": "Größere Reparaturen: kürzeste Verteilung", "quelle": "estdv82b", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "verteilungHoechstens": {"wert": 5, "einheit": "Jahre", "text": "Größere Reparaturen: längste Verteilung", "quelle": "estdv82b", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "mieteAufteilungUnter": {"wert": 50, "einheit": "Prozent", "text": "Liegt die Miete unter diesem Teil der ortsüblichen Miete, zählen die Kosten nur im selben Verhältnis", "quelle": "estg21", "stelle": "Abs. 2 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "mieteVollAb": {"wert": 66, "einheit": "Prozent", "text": "Ab diesem Teil der ortsüblichen Miete zählen alle Kosten, wenn auf Dauer vermietet ist. Verglichen wird mit umlagefähigen Nebenkosten (R 21.3 EStR)", "quelle": "estg21", "stelle": "Abs. 2 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "kilometerCent": {"wert": 30, "einheit": "Cent", "text": "Fahrten mit dem eigenen Auto zur vermieteten Wohnung, je gefahrenem Kilometer", "quelle": "brkg5", "stelle": "Abs. 2 Satz 1, über § 9 Abs. 1 Satz 3 Nr. 4a Satz 2 und Abs. 3 EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "volleEuro": {"wert": null, "einheit": "", "text": "Runden auf ganze Euro: Die Anleitung für 2026 haben wir nicht gefunden. Das Programm zeigt Cent", "quelle": "r21", "stelle": "keine Aussage", "geprueft": "2027-01-01", "status": "offen"},
+    "kuerzungNachkommastellen": {"wert": null, "einheit": "", "text": "Verbilligte Vermietung: Ob das Feld für die Kürzung in Prozent Nachkommastellen nimmt, ist nicht geprüft. Das Programm nennt Prozent und Betrag", "quelle": "r21", "stelle": "keine Aussage", "geprueft": "2027-01-01", "status": "offen"},
+    "degressivNachtraeglich": {"wert": null, "einheit": "", "text": "Nachträgliche Baukosten bei degressiver Abschreibung nach § 7 Abs. 5a EStG: H 7.4 nennt diesen Fall nicht. Das Programm bricht ab", "quelle": "r74", "stelle": "Nachträgliche Anschaffungs- oder Herstellungskosten", "geprueft": "2027-01-01", "status": "offen"},
+    "formularzeilen": {"wert": null, "einheit": "", "text": "Zeilen und Kennzahlen der Anlage V 2026: Den Vordruck haben wir nicht gefunden. Das Programm zeigt sie als offen", "quelle": "estg21", "stelle": "keine Aussage", "geprueft": "2027-01-01", "status": "offen"}
+  },
+  "zeilen": {}
+}
