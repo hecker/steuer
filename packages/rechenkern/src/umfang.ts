@@ -29,6 +29,7 @@ import { JAHR_NICHT_UNTERSTUETZT } from "./umsatzsteuer/jahreserklaerung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
 import { VERMIETUNG_NICHT_UNTERSTUETZT } from "./vermietung/anlagev.ts";
 import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
+import { DARLEHEN_AUSSCHLUESSE, PAAR_AUSSCHLUESSE } from "./vermietung/objekte-format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 
 export interface Umfang {
@@ -148,11 +149,15 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(TAUSCH_AUSSCHLUESSE),
   },
   {
-    titel: "Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses",
-    fuerWen: "Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört",
+    titel: "Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte",
+    fuerWen: "Menschen, denen vermietete Wohnungen oder Häuser in Deutschland privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung",
     jahre: unterstuetzteJahre("vermietung"),
     nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(VERMIETUNG_AUSSCHLUESSE),
+    ausschluesse: [
+      ...Object.values(VERMIETUNG_AUSSCHLUESSE),
+      ...Object.values(PAAR_AUSSCHLUESSE).map((t) => `Nur bei einem Paar: ${t}`),
+      ...Object.values(DARLEHEN_AUSSCHLUESSE).map((t) => `Nur bei einem Darlehen für mehrere Zwecke: ${t}`),
+    ],
   },
   {
     titel: "Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen",
