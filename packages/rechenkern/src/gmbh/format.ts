@@ -1,0 +1,102 @@
+import type { Kategorie } from "../buchungen/format.ts";
+import type { Tag } from "../gemeinsam/datum.ts";
+import type { Cent } from "../gemeinsam/geld.ts";
+
+export const GMBH_FORMAT = "steuern-abschluss/1";
+
+/** Fälle mit eigenen Regeln. Jede Frage braucht ein Ja oder Nein, „ja“ bricht ab. */
+export const GMBH_AUSSCHLUESSE = {
+  zahlungsprobleme: "Die Gesellschaft kann Rechnungen nicht bezahlen, ist vielleicht überschuldet oder das ist in den nächsten 24 Monaten absehbar. Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen.",
+  organschaft: "Organschaft oder Gewinnabführungsvertrag.",
+  umwandlung: "Umwandlung, Verschmelzung, Spaltung oder Einbringung, auch wenn die Firma vorher ein Einzelunternehmen war und in diesem Jahr eingebracht wurde.",
+  liquidation: "Die Gesellschaft ist aufgelöst oder wird abgewickelt.",
+  abweichendesWirtschaftsjahr: "Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.",
+  gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.",
+  ausschuettung: "In diesem Jahr wurde Gewinn ausgeschüttet oder eine Ausschüttung beschlossen.",
+  kapital: "Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu.",
+  beteiligungen: "Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.",
+  immobilien: "Die Gesellschaft besitzt ein Grundstück oder Gebäude.",
+  fahrzeuge: "Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder.",
+  kapitalertraege: "Die Gesellschaft hat Zinsen oder andere Kapitalerträge bekommen, von denen Steuer einbehalten wurde.",
+  ausland: "Geschäftsleitung oder Betriebsstätte im Ausland, ausländischer Gesellschafter oder Steuern, die im Ausland gezahlt wurden.",
+  mehrereBetriebsstaetten: "Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.",
+  konzernabschluss: "Die Gesellschaft gehört zu einer Gruppe, die einen Konzernabschluss aufstellen muss.",
+  unfertigeLeistungen: "Am 31.12. gab es angefangene, noch nicht fertige Aufträge, selbst hergestellte Waren oder selbst entwickelte Software, die als Vermögen gelten soll.",
+  forderungsausfall: "Bei offenen Rechnungen ist unsicher, ob der Kunde zahlt, oder ein Kunde hat endgültig nicht gezahlt.",
+  fremdwaehrung: "Am 31.12. gab es Guthaben, offene Rechnungen oder Darlehen in fremder Währung.",
+  pensionen: "Zusagen für Betriebsrenten, Abfindungen oder Beteiligungsprogramme für Mitarbeitende.",
+  foerderung: "Zuschüsse, Zulagen, Spenden, Sonderabschreibungen oder Investitionsabzugsbetrag.",
+  besondereRueckstellungen: "Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln.",
+  weitereAbgrenzungen: "Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“.",
+  andereSteuerwerte: "Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab.",
+  verdeckteAusschuettung: "Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).",
+} as const;
+export type GmbhAusschluss = keyof typeof GMBH_AUSSCHLUESSE;
+
+/** Auf die GuV umgelegter Teil einer Rechnung, der in spätere Jahre gehört (§ 250 HGB) */
+export interface AbgrenzungVorjahr {
+  text: string;
+  art: "umsatz" | Kategorie;
+  /** Teil ab dem 1. Januar dieses Jahres */
+  betrag: Cent;
+  bis: Tag;
+}
+
+export interface Rueckstellung {
+  name: string;
+  art: "personal" | "uebrige";
+  vorjahr: Cent;
+  /** Teil, für den in diesem Jahr Kosten gebucht sind */
+  verbraucht: Cent;
+  /** Teil, dessen Grund entfallen ist */
+  aufgeloest: Cent;
+  jahresende: Cent;
+}
+
+export const GMBH_DARLEHEN = ["bank", "gesellschafter", "kaution"] as const;
+export interface GmbhDarlehen {
+  name: string;
+  /** kaution: von der Gesellschaft hinterlegt */
+  art: (typeof GMBH_DARLEHEN)[number];
+  vorjahr: Cent;
+  jahresende: Cent;
+}
+
+export const GMBH_STEUERN = ["koerperschaftsteuer", "solidaritaetszuschlag", "gewerbesteuer"] as const;
+export type GmbhSteuer = (typeof GMBH_STEUERN)[number];
+export interface GmbhSteuerzahlung {
+  steuer: GmbhSteuer;
+  fuerJahr: number;
+  /** negativ: Erstattung */
+  betrag: Cent;
+  datum: Tag;
+}
+
+/** Was nicht in der Buchungsdatei steht. Entsteht nur durch `leseAbschlussangaben`. */
+export interface Abschlussangaben {
+  jahr: number;
+  sitz: string;
+  hebesatz: number;
+  arbeitnehmer: number;
+  vorjahr: {
+    salden: ReadonlyMap<string, Cent>;
+    verlustvortragKoerperschaftsteuer: Cent;
+    verlustvortragGewerbesteuer: Cent;
+    einlagekonto: Cent;
+    umsatz: Cent;
+    arbeitnehmer: number;
+    abgegrenzt: readonly AbgrenzungVorjahr[];
+    /** true: alle Bescheide für frühere Jahre sind da und bezahlt. null: nicht angegeben */
+    steuernErledigt: boolean | null;
+  };
+  /** Stand am 31.12. laut Auszug, auch Kasse und Zahlungsdienste */
+  geldkonten: readonly { name: string; jahresende: Cent }[];
+  /** Waren und Material am 31.12. laut Inventur, zu Einkaufspreisen */
+  vorraete: Cent;
+  /** Teil der Kategorie „personal“, der auf Sozialabgaben des Arbeitgebers entfällt */
+  sozialabgaben: Cent;
+  abgrenzungen: readonly { buchung: string; von: Tag; bis: Tag }[];
+  rueckstellungen: readonly Rueckstellung[];
+  darlehen: readonly GmbhDarlehen[];
+  steuern: readonly GmbhSteuerzahlung[];
+}

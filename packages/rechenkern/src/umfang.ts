@@ -2,6 +2,8 @@
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
+import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
+import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
@@ -74,6 +76,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(AUSSCHLUESSE),
   },
   {
+    titel: "Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer",
+    fuerWen: "Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr",
+    jahre: unterstuetzteJahre("jahresabschluss"),
+    nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(GMBH_AUSSCHLUESSE),
+  },
+  {
     titel: "E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)",
     fuerWen: "Alle, die Rechnungen von anderen Firmen bekommen",
     jahre: unterstuetzteJahre("rechnung"),
@@ -98,7 +107,7 @@ export const umfang = (): readonly Umfang[] => [
 
 export const NIE_ENTHALTEN: readonly string[] = [
   "Einkommensteuererklärung, Lohnsteuer",
-  "Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind",
+  "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "Personengesellschaften, z. B. GbR",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf",
 ];

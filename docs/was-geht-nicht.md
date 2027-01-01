@@ -11,6 +11,7 @@
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
+| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
@@ -135,6 +136,46 @@
 
 </details>
 
+**Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer**
+
+- Gründungsjahr, Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge
+- Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse
+- Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer
+- Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht
+- Verlustrücktrag, Zinsschranke, Forschungszulage
+- Mittelgroße und große Gesellschaften
+- E-Bilanz-Datei, die gibt es nur für die kleine Holding
+- Lohnabrechnung. Löhne und Sozialabgaben kommen fertig aus dem Lohnprogramm
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Gesellschaft kann Rechnungen nicht bezahlen, ist vielleicht überschuldet oder das ist in den nächsten 24 Monaten absehbar. Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen.
+- Organschaft oder Gewinnabführungsvertrag.
+- Umwandlung, Verschmelzung, Spaltung oder Einbringung, auch wenn die Firma vorher ein Einzelunternehmen war und in diesem Jahr eingebracht wurde.
+- Die Gesellschaft ist aufgelöst oder wird abgewickelt.
+- Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.
+- In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.
+- In diesem Jahr wurde Gewinn ausgeschüttet oder eine Ausschüttung beschlossen.
+- Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu.
+- Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.
+- Die Gesellschaft besitzt ein Grundstück oder Gebäude.
+- Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder.
+- Die Gesellschaft hat Zinsen oder andere Kapitalerträge bekommen, von denen Steuer einbehalten wurde.
+- Geschäftsleitung oder Betriebsstätte im Ausland, ausländischer Gesellschafter oder Steuern, die im Ausland gezahlt wurden.
+- Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.
+- Die Gesellschaft gehört zu einer Gruppe, die einen Konzernabschluss aufstellen muss.
+- Am 31.12. gab es angefangene, noch nicht fertige Aufträge, selbst hergestellte Waren oder selbst entwickelte Software, die als Vermögen gelten soll.
+- Bei offenen Rechnungen ist unsicher, ob der Kunde zahlt, oder ein Kunde hat endgültig nicht gezahlt.
+- Am 31.12. gab es Guthaben, offene Rechnungen oder Darlehen in fremder Währung.
+- Zusagen für Betriebsrenten, Abfindungen oder Beteiligungsprogramme für Mitarbeitende.
+- Zuschüsse, Zulagen, Spenden, Sonderabschreibungen oder Investitionsabzugsbetrag.
+- Rückstellungen für drohende Verluste aus Aufträgen, für Schadenersatz oder mit mehr als zwölf Monaten Laufzeit. Steuerlich gelten dafür eigene Regeln.
+- Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“.
+- Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab.
+- Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).
+
+</details>
+
 **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)**
 
 - Rechnungen, die du selbst schreibst, auch Gutschriften, mit denen du als Kunde abrechnest
@@ -183,6 +224,6 @@
 **Gar nicht enthalten**
 
 - Einkommensteuererklärung, Lohnsteuer
-- Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind
+- Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf

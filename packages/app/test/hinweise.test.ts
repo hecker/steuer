@@ -25,11 +25,13 @@ function vergleiche(): Vergleich[] {
     const suche = `datei=${encodeURIComponent(datei)}`;
     // Die Hinweise zum Anteilstausch hängen am heutigen Tag, siehe tausch.test.ts.
     if (JSON.parse(inhalt).format.startsWith("steuern-anteilstausch")) return [];
+    // Ergänzt nur die Buchungsdatei und hat in der App keine Seite.
+    if (JSON.parse(inhalt).format.startsWith("steuern-abschluss")) return [];
     if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);
     return [
-      ...(unterstuetzteJahre("euer").includes(buchhaltung.jahr) ? [{ seite: `/gewinn?${suche}`, befehl: ["euer", voll], ids }] : []),
+      ...(unterstuetzteJahre("euer").includes(buchhaltung.jahr) && !["ug", "gmbh"].includes(buchhaltung.firma.rechtsform) ? [{ seite: `/gewinn?${suche}`, befehl: ["euer", voll], ids }] : []),
       ...voranmeldungszeitraeume(buchhaltung.firma, buchhaltung.jahr).map(({ schluessel }) => ({ seite: `/umsatzsteuer?${suche}&zeitraum=${schluessel}`, befehl: ["ustva", voll, "--zeitraum", schluessel], ids })),
     ];
   });

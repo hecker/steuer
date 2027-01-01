@@ -64,7 +64,8 @@ function erwartet(pfad: string): Felder {
     for (const f of ["vorauszahlungCent", "umsatzsteuerCent", "vorsteuerCent"]) felder.set(`ustva.${zeitraum}.${f}`, v[f]);
     for (const p of v.positionen) position(felder, `ustva.${zeitraum}.${p.kennzahl}`, p);
   }
-  if (unterstuetzteJahre("euer").includes(roh.jahr)) euerFelder(felder, voll, roh);
+  // UG und GmbH haben keine EÜR, ihren Abschluss zeigt die App noch nicht.
+  if (unterstuetzteJahre("euer").includes(roh.jahr) && !["ug", "gmbh"].includes(roh.firma.rechtsform)) euerFelder(felder, voll, roh);
   for (const b of roh.buchungen) {
     if (b.netto ?? b.betrag) felder.set(`buchung.${b.id}.betrag`, cent(b.netto ?? b.betrag));
     if (b.steuer) felder.set(`buchung.${b.id}.steuer`, cent(b.steuer));
@@ -122,7 +123,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 11);
+  assert.equal(soll.size, 12);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });

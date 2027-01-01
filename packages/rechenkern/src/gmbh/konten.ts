@@ -1,0 +1,130 @@
+import type { Kategorie } from "../buchungen/format.ts";
+import type { Konto, Kontoart } from "../holding/konten.ts";
+
+/** Nummern nach § 266 Abs. 2 HGB */
+export const GMBH_AKTIVA = {
+  "A.I": "Immaterielle Vermögensgegenstände",
+  "A.II.3": "Andere Anlagen, Betriebs- und Geschäftsausstattung",
+  "A.II.4": "Geleistete Anzahlungen auf Anlagen",
+  "B.I.3": "Waren und Material",
+  "B.I.4": "Geleistete Anzahlungen auf Waren",
+  "B.II.1": "Forderungen aus Lieferungen und Leistungen",
+  "B.II.4": "Sonstige Vermögensgegenstände",
+  "B.IV": "Kasse und Bankguthaben",
+  C: "Rechnungsabgrenzungsposten",
+} as const;
+
+/** Nummern nach § 266 Abs. 3 HGB */
+export const GMBH_PASSIVA = {
+  "A.I": "Gezeichnetes Kapital",
+  "A.II": "Kapitalrücklage",
+  "A.III": "Gesetzliche Rücklage",
+  "A.IV": "Gewinnvortrag",
+  "A.V": "Jahresüberschuss",
+  "B.2": "Steuerrückstellungen",
+  "B.3": "Sonstige Rückstellungen",
+  "C.2": "Verbindlichkeiten gegenüber Kreditinstituten",
+  "C.3": "Erhaltene Anzahlungen",
+  "C.4": "Verbindlichkeiten aus Lieferungen und Leistungen",
+  "C.8": "Sonstige Verbindlichkeiten",
+  D: "Rechnungsabgrenzungsposten",
+} as const;
+
+/** Nummern nach § 275 Abs. 2 HGB */
+export const GMBH_GUV = {
+  "1": "Umsatzerlöse",
+  "4": "Sonstige betriebliche Erträge",
+  "5a": "Aufwendungen für Waren und Material",
+  "5b": "Aufwendungen für bezogene Leistungen",
+  "6a": "Löhne und Gehälter",
+  "6b": "Soziale Abgaben",
+  "7a": "Abschreibungen",
+  "8": "Sonstige betriebliche Aufwendungen",
+  "13": "Zinsen und ähnliche Aufwendungen",
+  "14": "Steuern vom Einkommen und vom Ertrag",
+} as const;
+
+/** Aufwandskonto je Kategorie der Buchungsdatei */
+export const AUFWANDSKONTO: Readonly<Record<Kategorie, string>> = {
+  waren: "5000", fremdleistungen: "5010", personal: "6000", miete: "6310", grundstueck: "6315", telekommunikation: "6320", reise: "6330", fortbildung: "6335",
+  beratung: "6340", mieteBeweglich: "6345", reparatur: "6350", beitraege: "6355", edv: "6360", arbeitsmittel: "6365", entsorgung: "6370",
+  verpackungTransport: "6375", werbung: "6380", schuldzinsenAnlage: "7000", schuldzinsenUebrige: "7000", geschenke: "6385", bewirtung: "6390",
+  fahrtkosten: "6395", nichtAbziehbar: "6490", uebrige: "6400",
+};
+
+const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
+  ["1010", "Software und andere immaterielle Anlagen", "aktiv", "A.I"],
+  ["1020", "Geräte, Möbel und andere Anlagen", "aktiv", "A.II.3"],
+  ["1030", "Anzahlungen auf Anlagen", "aktiv", "A.II.4"],
+  ["1100", "Waren und Material", "aktiv", "B.I.3"],
+  ["1110", "Anzahlungen auf Waren", "aktiv", "B.I.4"],
+  ["1200", "Offene Rechnungen an Kunden", "aktiv", "B.II.1"],
+  ["1300", "Hinterlegte Kautionen", "aktiv", "B.II.4"],
+  ["1310", "Andere geleistete Anzahlungen", "aktiv", "B.II.4"],
+  ["1320", "Guthaben bei Lieferanten", "aktiv", "B.II.4"],
+  ["1330", "Offene Forderungen aus dem Verkauf von Anlagen", "aktiv", "B.II.4"],
+  ["1400", "Forderung Körperschaftsteuer", "aktiv", "B.II.4"],
+  ["1410", "Forderung Solidaritätszuschlag", "aktiv", "B.II.4"],
+  ["1420", "Forderung Gewerbesteuer", "aktiv", "B.II.4"],
+  ["1430", "Forderung Umsatzsteuer", "aktiv", "B.II.4"],
+  ["1500", "Kasse und Bank", "aktiv", "B.IV"],
+  ["1600", "Im Voraus bezahlte Kosten", "aktiv", "C"],
+  ["2000", "Stammkapital", "passiv", "A.I"],
+  ["2010", "Kapitalrücklage", "passiv", "A.II"],
+  ["2015", "Gesetzliche Rücklage der UG", "passiv", "A.III"],
+  ["2020", "Gewinnvortrag oder Verlustvortrag", "passiv", "A.IV"],
+  ["2030", "Jahresergebnis", "passiv", "A.V"],
+  ["2040", "Einstellung in die gesetzliche Rücklage", "passiv", "A.V"],
+  ["2100", "Rückstellung Gewerbesteuer", "passiv", "B.2"],
+  ["2110", "Sonstige Rückstellungen", "passiv", "B.3"],
+  ["2120", "Rückstellung Körperschaftsteuer", "passiv", "B.2"],
+  ["2130", "Rückstellung Solidaritätszuschlag", "passiv", "B.2"],
+  ["2200", "Offene Rechnungen von Lieferanten", "passiv", "C.4"],
+  ["2210", "Anzahlungen von Kunden", "passiv", "C.3"],
+  ["2300", "Darlehen von Gesellschaftern", "passiv", "C.8"],
+  ["2350", "Bankdarlehen", "passiv", "C.2"],
+  ["2410", "Geschuldete Umsatzsteuer", "passiv", "C.8"],
+  ["2420", "Guthaben von Kunden", "passiv", "C.8"],
+  ["2430", "Offene Löhne, Lohnsteuer und Sozialabgaben", "passiv", "C.8"],
+  ["2600", "Im Voraus erhaltene Erlöse", "passiv", "D"],
+  ["4000", "Umsatzerlöse", "ertrag", "1"],
+  ["4100", "Andere Erträge", "ertrag", "4"],
+  ["4110", "Gewinn aus dem Verkauf von Anlagen", "ertrag", "4"],
+  ["4120", "Auflösung von Rückstellungen", "ertrag", "4"],
+  ["5000", "Waren und Material", "aufwand", "5a"],
+  ["5010", "Fremdleistungen", "aufwand", "5b"],
+  ["6000", "Löhne und Gehälter", "aufwand", "6a"],
+  ["6010", "Sozialabgaben des Arbeitgebers", "aufwand", "6b"],
+  ["6100", "Abschreibungen", "aufwand", "7a"],
+  ["6110", "Geringwertige Wirtschaftsgüter", "aufwand", "7a"],
+  ["6310", "Miete", "aufwand", "8"],
+  ["6315", "Grundstückskosten", "aufwand", "8"],
+  ["6320", "Telefon und Internet", "aufwand", "8"],
+  ["6330", "Reisekosten", "aufwand", "8"],
+  ["6335", "Fortbildung", "aufwand", "8"],
+  ["6340", "Beratung und Buchführung", "aufwand", "8"],
+  ["6345", "Miete und Leasing von Geräten", "aufwand", "8"],
+  ["6350", "Reparaturen", "aufwand", "8"],
+  ["6355", "Beiträge und Versicherungen", "aufwand", "8"],
+  ["6360", "Software und IT", "aufwand", "8"],
+  ["6365", "Arbeitsmittel", "aufwand", "8"],
+  ["6370", "Entsorgung", "aufwand", "8"],
+  ["6375", "Verpackung und Transport", "aufwand", "8"],
+  ["6380", "Werbung", "aufwand", "8"],
+  ["6385", "Geschenke", "aufwand", "8"],
+  ["6390", "Bewirtung", "aufwand", "8"],
+  ["6395", "Fahrtkosten", "aufwand", "8"],
+  ["6400", "Übrige Kosten", "aufwand", "8"],
+  ["6410", "Kosten aus Rückstellungen", "aufwand", "8"],
+  ["6420", "Verlust aus dem Abgang von Anlagen", "aufwand", "8"],
+  ["6490", "Steuerlich nicht abziehbare Kosten", "aufwand", "8"],
+  ["7000", "Zinsen für Darlehen", "aufwand", "13"],
+  ["7600", "Körperschaftsteuer", "aufwand", "14"],
+  ["7610", "Solidaritätszuschlag", "aufwand", "14"],
+  ["7620", "Gewerbesteuer", "aufwand", "14"],
+  ["7630", "Steuern für Vorjahre", "aufwand", "14"],
+];
+
+export const GMBH_KONTEN: ReadonlyMap<string, Konto> = new Map(FEST.map(([nummer, name, art, posten]) => [nummer, { nummer, name, art, posten }]));
+/** Konten, für die es einen Schlusssaldo des Vorjahres geben kann. 2040 wird am Jahresende in 2015 und 2030 verrechnet. */
+export const SALDENKONTEN: ReadonlySet<string> = new Set([...GMBH_KONTEN.values()].filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040").map((k) => k.nummer));

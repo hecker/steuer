@@ -112,7 +112,7 @@ const OFT_WIEDERKEHREND = new Set(["miete", "telekommunikation", "beitraege", "m
 
 export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
-    throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Für kleine Holdings gibt es den Befehl „holding“, andere Bilanzen werden nicht unterstützt.");
+    throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Dafür gibt es den Befehl „gmbh“, für kleine Holdings den Befehl „holding“.");
   }
   const wissen = ladeWissen("euer", jahr);
   const fehlt = fehlenderKaufstatus({ jahr, firma, buchungen });
