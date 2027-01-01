@@ -332,14 +332,6 @@ section {
   transition: stroke-dashoffset 0.3s ease-out;
 }
 
-.knoepfe {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
-  align-items: center;
-  margin-top: 1rem;
-}
-
 .auftrag button {
   min-width: 11rem;
   padding: 0.65rem 1.25rem;
@@ -357,62 +349,33 @@ section {
   background: var(--akzent);
 }
 
-/* Der Ausweg für andere Agenten steht beim Prompt und bleibt leise. */
+/* Das Wort „Prompt“ im Satz: gepunktet unterstrichen, zeigt und kopiert den Text. */
 .auftrag .kopieren,
 .auftrag .kopieren:hover {
-  border: 1px solid var(--linie);
-  background: var(--grund);
-  color: var(--text);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted var(--strich);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  transform: none;
 }
 
 .auftrag .kopieren:hover {
-  border-color: var(--kontur);
+  color: var(--akzent);
+  text-decoration-color: currentColor;
 }
 
 .auftrag button:active {
   transform: scale(0.98);
 }
 
-.auftrag summary {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-  width: fit-content;
-  min-height: 2.75rem;
-  padding-right: 0.25rem;
-  color: var(--leise);
-  cursor: pointer;
-  list-style: none;
-}
-
-.auftrag summary::-webkit-details-marker {
-  display: none;
-}
-
-.auftrag summary::after {
-  width: 0.45rem;
-  height: 0.45rem;
-  margin-top: -0.25rem;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  content: '';
-  transform: rotate(45deg);
-  transition: transform 0.2s ease-out;
-}
-
-.auftrag [open] summary::after {
-  margin-top: 0.2rem;
-  transform: rotate(225deg);
-}
-
-.auftrag summary:hover {
-  color: var(--text);
-}
-
 [data-auftrag] {
   display: grid;
   gap: 0.5rem;
-  margin-top: 0.75rem;
   padding-left: 1rem;
   border-left: 1.5px solid var(--strich-leise);
   overflow-wrap: anywhere;
@@ -468,16 +431,29 @@ section {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auftrag *,
-  .auftrag summary::after {
+  .auftrag * {
     transition: none !important;
   }
 }
 
 /* Von Anfang an da, damit beim Laden nichts springt. */
+[data-auftrag][hidden] {
+  display: none;
+}
+
+/* Ohne JavaScript steht der Prompt offen da, und das Wort ist kein Knopf. */
 @media (scripting: none) {
-  .auftrag button {
+  .auftrag .senden {
     display: none !important;
+  }
+
+  .auftrag .kopieren {
+    text-decoration: none;
+    pointer-events: none;
+  }
+
+  [data-auftrag][hidden] {
+    display: grid;
   }
 }
 

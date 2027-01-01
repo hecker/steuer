@@ -53,53 +53,51 @@ test('Agent anklicken: Der Auftrag ist auch kopiert, und da steht, was zu tun is
   expect(await kopiert(page)).toBe(text)
 })
 
-test('Auftrag kopieren mit der Tastatur, mit Rückmeldung', async ({ page }) => {
+test('Das Wort „Prompt“ zeigt den Auftrag und kopiert ihn, auch mit der Tastatur', async ({ page }) => {
+  test.skip(amHandy(), 'am Handy ohne Prompt')
   await page.addInitScript(ablage, true)
   await page.goto('/')
-  const knopf = page.locator('.kopieren')
-  await expect(knopf).toBeHidden()
-  await page.locator('.auftrag summary').click()
-  await expect(knopf).toHaveText('Prompt kopieren')
-  await knopf.focus()
+  const wort = page.getByRole('button', { name: 'Prompt ansehen und kopieren' })
+  await expect(wort).toHaveText('Prompt')
+  await expect(page.locator('[data-auftrag]')).toBeHidden()
+  await wort.focus()
   await page.keyboard.press('Enter')
-  await expect(knopf).toHaveText('Kopiert')
+  await expect(page.locator('[data-auftrag]')).toBeVisible()
+  await expect(wort).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('.auftrag [role=status]')).toContainText('Kopiert.')
   await expect(page.locator('.auftrag [role=status]')).toContainText('füg den Prompt ein')
   expect(await kopiert(page)).toBe(text)
-  await expect(knopf).toHaveText('Prompt kopieren', { timeout: 8_000 })
 })
 
 test('Ohne Zwischenablage wird der Auftrag gezeigt und markiert', async ({ page }) => {
+  test.skip(amHandy(), 'am Handy ohne Prompt')
   await page.addInitScript(ablage, false)
   await page.goto('/')
   await expect(page.locator('[data-auftrag]')).toBeHidden()
-  if (amHandy()) await page.locator('.auftrag summary').click()
-  else {
-    // Der Klick auf einen Agenten klappt den Prompt mit dem Knopf auf
-    await page.locator('[data-agent]').first().click()
-    await expect(page.locator('.auftrag [role=status]')).toContainText('Sonst nimm „Prompt kopieren“.')
-    await expect(page.locator('[data-fertig]')).toHaveCount(0)
-  }
+  // Der Klick auf einen Agenten zeigt den Prompt zum Kopieren von Hand
+  await page.locator('[data-agent]').first().click()
+  await expect(page.locator('.auftrag [role=status]')).toContainText('Sonst kopier ihn von hier.')
+  await expect(page.locator('[data-fertig]')).toHaveCount(0)
   await expect(page.locator('[data-auftrag]')).toBeVisible()
   await page.locator('.kopieren').click()
   await expect(page.locator('.auftrag [role=status]')).toContainText('markiert')
   expect((await page.evaluate(() => getSelection()!.toString())).replace(/\n+/g, '\n').trim()).toBe(text)
 })
 
-test('Am Handy: teilen und kopieren statt toter Links', async ({ page }) => {
+test('Am Handy: teilen statt toter Links', async ({ page }) => {
   await page.addInitScript(ablage, true)
   await page.goto('/')
   const senden = page.getByRole('button', { name: 'An deinen Rechner schicken' })
   // Firefox kennt die Medienabfrage für Finger im Test nicht
   if (!(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches))) return expect(senden).toBeHidden()
   await expect(page.locator('.agenten')).toBeHidden()
-  await page.locator('.auftrag summary').click()
-  await expect(page.locator('.kopieren')).toBeVisible()
+  await expect(page.locator('.kopieren')).toBeHidden()
   await expect(page.locator('.reihe .logo')).toHaveCount(5)
   await expect(page.locator('.reihe')).toBeVisible()
   // groß genug für den Finger
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 })
-    for (const e of await page.locator('.kopf a:visible, .auftrag button:visible, .auftrag summary').all()) expect((await e.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
+    for (const e of await page.locator('.kopf a:visible, .auftrag button:visible').all()) expect((await e.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
     // Name und Menü in einer Zeile
     expect((await page.locator('.kopf').boundingBox())!.height).toBeLessThan(110)
@@ -112,7 +110,7 @@ test('Nichts auf der Startseite ist abgeschnitten', async ({ page }) => {
   for (const width of [1440, 768, 430, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    await page.locator('.auftrag summary').click()
+    if (!amHandy()) await page.locator('.auftrag .kopieren').click()
     const zuBreit = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main section, main section *')].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.tagName}.${e.className}`),
     )
@@ -123,9 +121,11 @@ test('Nichts auf der Startseite ist abgeschnitten', async ({ page }) => {
 test('Ohne JavaScript bleiben Links und Auftrag, die Knöpfe fehlen', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false })
   await page.goto('/')
-  await expect(page.locator('.auftrag button:visible')).toHaveCount(0)
-  await expect(page.locator('[data-agent]').first()).toHaveAttribute('href', /^claude-cli:/)
-  await page.locator('.auftrag summary').click()
-  await expect(page.locator('[data-auftrag]')).toContainText('AGENTS.md')
+  await expect(page.getByRole('button', { name: 'An deinen Rechner schicken' })).toBeHidden()
+  if (!amHandy()) {
+    await expect(page.locator('[data-agent]').first()).toHaveAttribute('href', /^claude-cli:/)
+    await expect(page.locator('[data-auftrag]')).toContainText('AGENTS.md')
+    await expect(page.locator('[data-auftrag]')).toBeVisible()
+  }
   await page.close()
 })
