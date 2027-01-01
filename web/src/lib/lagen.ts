@@ -32,11 +32,11 @@ export const lagen: Record<Lage, { name: string; titel: string; suchtitel: strin
   },
   immobilien: {
     name: 'Immobilien',
-    titel: 'Steuern bei Immobilien',
-    suchtitel: 'Steuern bei Immobilien: vermieten und verkaufen',
+    titel: 'Immobilien vermieten, überschreiben und erben',
+    suchtitel: 'Steuern bei Immobilien: vermieten, schenken, erben',
     beschreibung:
-      'Wohnung oder Haus vermieten, renovieren, verkaufen: Anleitungen zu Mieteinnahmen, Abschreibung und Kosten, mit Beispielen und amtlichen Quellen.',
-    text: 'Bei einer vermieteten Wohnung zählt, was nach den Kosten von der Miete übrig bleibt. Welche Kosten sofort zählen und welche du über Jahre verteilst, macht oft den größten Unterschied.',
+      'Wohnung oder Haus vermieten, überschreiben oder erben: Anleitungen zu Anlage V, Nießbrauch und Elternhaus, mit Beispielen und amtlichen Quellen.',
+    text: 'Vermietest du, versteuerst du, was nach den Kosten von der Miete übrig bleibt. Überschreibst oder erbst du ein Haus, geht es um Schenkung- und Erbschaftsteuer. Dort zählen der Wert, die Freibeträge und ob jemand selbst darin wohnt.',
   },
   geldanlage: {
     name: 'Geldanlage',
