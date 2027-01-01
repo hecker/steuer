@@ -17,6 +17,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/bgb/__188.html
   - text: "BMF-Schreiben vom 6. März 2025 zu Kryptowerten"
     url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.html
+  - text: "Bundesregierung, Drucksache 21/9451, Antwort auf Frage 1: Anlage SO ab 2026"
+    url: https://dserver.bundestag.de/btd/21/094/2109451.pdf
   - text: "Referentenentwurf vom 30. September 2026 zur Besteuerung von Kryptowerten"
     url: https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-09-30-Reform-Besteuerung-Kryptowerte-PV/0-Gesetz.html
 ---
@@ -33,7 +35,9 @@ Mara kauft im Februar und im September 2025 Bitcoin. 2026 verkauft sie einen Tei
 
 Dazu kommen 120 Euro Gewinn aus einem Goldverkauf innerhalb eines Jahres. Zusammen sind das 1.306 Euro. Die Grenze von 1.000 Euro ist erreicht, also versteuert Mara die **ganzen 1.306 Euro** mit ihrem persönlichen Steuersatz. Die 1.480 Euro bleiben frei.
 
-**Mit deinen Zahlen rechnen:** Die Tabelle kommt aus `pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026`. Trag deine Käufe und Verkäufe in eine eigene Datei ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/kryptodatei.md). Verkäufe ab 2027 rechnet das Programm nicht, solange das neue Gesetz offen ist. Alle Grenzen stehen in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Geldanlage](https://github.com/hecker/steuern/blob/main/.agents/skills/geldanlage/SKILL.md).
+Steuerpflichtige Gewinne gehören in die Anlage SO der Steuererklärung. Ab der Erklärung für 2026 fragt sie laut Bundesregierung auch nach Verkäufen außerhalb der Haltefrist.
+
+**Mit deinen Zahlen rechnen:** Die Tabelle kommt aus `pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026`. Er zeigt zusätzlich 270 Euro aus Staking, die Mara auch versteuert. Trag deine Käufe und Verkäufe in eine eigene Datei ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/kryptodatei.md). Verkäufe ab 2027 rechnet das Programm nicht, solange das neue Gesetz offen ist. Alle Grenzen stehen in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Geldanlage](https://github.com/hecker/steuern/blob/main/.agents/skills/geldanlage/SKILL.md).
 
 ## Die Regeln
 

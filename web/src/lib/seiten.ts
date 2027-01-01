@@ -16,7 +16,7 @@ export const feste = {
     name: 'Ratgeber',
     titel: 'Ratgeber: Steuern selbst machen, Schritt für Schritt | steuern.dev',
     beschreibung:
-      'Anleitungen für Selbstständige, UG und GmbH: Voranmeldung, § 13b, EÜR, Holding, Offenlegung. Mit Beispielrechnung, häufigen Fehlern und amtlichen Quellen.',
+      'Anleitungen für Selbstständige, GmbH und Privatleute: Umsatzsteuer, EÜR, Holding, Bitcoin, Darlehen, Erbfall. Mit Beispielrechnung und amtlichen Quellen.',
     geaendert: '2027-01-01',
   },
   vorlagen: {

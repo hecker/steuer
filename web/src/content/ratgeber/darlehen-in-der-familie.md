@@ -79,7 +79,7 @@ Alle Geschenke derselben Person aus zehn Jahren zählen zusammen, auch das gesch
 - Laufzeit und Rückzahlung
 - Sicherheit, zum Beispiel eine Grundschuld, oder der Grund, warum es keine gibt
 
-Steht kein Ende im Vertrag, können beide mit drei Monaten Frist kündigen. Unterschreibt beide, bevor das Geld fließt, und überweist jede Zahlung pünktlich von Konto zu Konto.
+Steht kein Ende im Vertrag, können beide mit drei Monaten Frist kündigen. Sind auch keine Zinsen vereinbart, darf das Geld jederzeit ohne Kündigung zurückgezahlt werden. Unterschreibt beide, bevor das Geld fließt, und überweist jede Zahlung pünktlich von Konto zu Konto.
 
 Besonders genau schaut das Finanzamt hin, wenn jemand die Zinsen von der Steuer abziehen will, zum Beispiel für eine vermietete Wohnung. Dann muss der Vertrag so sein und so gelebt werden wie unter Fremden.
 

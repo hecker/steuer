@@ -41,9 +41,9 @@ Mara hat privat 200.000 Euro und legt sie von 2027 bis 2036 in Aktien an. Angeno
 | Steuer auf die Aus&shy;schüttung | 0,00 | 39.392,99 |
 | **Am Ende privat** | **342.281,48** | **310.964,32** |
 
-Solange das Geld in der Holding bleibt, ist dort etwas mehr. Holt Mara alles heraus, hat sie privat 31.317,16 Euro weniger.
+Nach dem Verkauf liegt in diesem Beispiel in der Holding etwas mehr. Holt Mara alles heraus, hat sie privat 31.317,16 Euro weniger.
 
-So sieht es mit anderen Annahmen aus, sonst ist alles gleich:
+So sieht es mit anderen Annahmen aus, sonst ist alles gleich. Bei +2&nbsp;% und −3&nbsp;% liegt auch in der Holding nach dem Verkauf weniger als privat.
 
 | Annahme | Am Ende privat: privater Weg | über die Holding |
 | --- | --- | --- |

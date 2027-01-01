@@ -9,6 +9,8 @@ geaendert: "2027-01-01"
 geprueft: "2027-01-01"
 weiter: [darlehen-in-der-familie, belege-aufbewahren, geschaetzter-steuerbescheid]
 quellen:
+  - text: "§ 1924 BGB: Wann Enkel ohne Testament erben"
+    url: https://www.gesetze-im-internet.de/bgb/__1924.html
   - text: "§ 1943 BGB: Annahme und Ausschlagung"
     url: https://www.gesetze-im-internet.de/bgb/__1943.html
   - text: "§ 1944 BGB: Sechs Wochen für die Ausschlagung"
@@ -102,6 +104,8 @@ Eine Steuererklärung für die Erbschaft brauchst du nur, wenn das Finanzamt sie
 | Enkel | 200.000&nbsp;€ |
 | Eltern und Großeltern | 100.000&nbsp;€ |
 | Geschwister und alle anderen | 20.000&nbsp;€ |
+
+Lebt der Elternteil nicht mehr, über den ein Enkel erbt, gelten für den Enkel 400.000 Euro. Ohne Testament ist das der übliche Fall, denn sonst erbt zuerst der Elternteil.
 
 ## Später: die letzte Steuererklärung
 

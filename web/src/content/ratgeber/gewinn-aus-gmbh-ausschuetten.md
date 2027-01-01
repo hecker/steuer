@@ -27,7 +27,7 @@ quellen:
     url: https://www.gesetze-im-internet.de/estg/__44.html
   - text: "§ 45a EStG: Anmeldung und Steuerbescheinigung"
     url: https://www.gesetze-im-internet.de/estg/__45a.html
-  - text: "§ 51a EStG: Abfrage der Kirchensteuer"
+  - text: "§ 51a Abs. 2c EStG: Abfrage der Kirchensteuer"
     url: https://www.gesetze-im-internet.de/estg/__51a.html
   - text: "§ 4 SolzG: Solidaritätszuschlag"
     url: https://www.gesetze-im-internet.de/solzg_1995/__4.html
@@ -65,7 +65,7 @@ Die Steuer der GmbH auf ihren Gewinn ist schon vorher angefallen. Ausgeschüttet
 
 1. **Abschluss feststellen.** Die Gesellschafter beschließen über Abschluss und Gewinn, in einer kleinen GmbH spätestens elf Monate nach Ende des Geschäftsjahres, sonst acht.
 2. **Prüfen, was verteilt werden darf.** Das Stammkapital muss gedeckt bleiben, und die Firma muss danach ihre Rechnungen zahlen können. Eine UG legt vorher ein Viertel des Jahresüberschusses, nach Abzug eines alten Verlusts, in die Rücklage.
-3. **Kirchensteuer abfragen.** Die GmbH fragt beim Bundeszentralamt für Steuern ab, ob sie für die Gesellschafter Kirchensteuer einbehalten muss.
+3. **Kirchensteuer abfragen.** Die GmbH fragt beim Bundeszentralamt für Steuern ab, ob sie für die Gesellschafter Kirchensteuer einbehalten muss. Das geschieht einmal im Jahr zwischen dem 1. September und dem 31. Oktober, und außerdem, wenn jemand neu dazukommt.
 4. **Beschluss schreiben,** mit Betrag und Tag der Auszahlung. Gehört dir alles allein, musst du ihn sofort aufschreiben und unterschreiben. Dafür gibt es eine [Vorlage](/vorlagen/gesellschafterbeschluss-jahresabschluss).
 5. **Steuer anmelden und zahlen.** Das macht die GmbH über ELSTER, spätestens am Tag der Auszahlung.
 6. **Den Rest überweisen** und jedem Gesellschafter eine Steuerbescheinigung geben.

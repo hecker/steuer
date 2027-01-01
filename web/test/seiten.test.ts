@@ -47,6 +47,13 @@ for (const width of BREITEN)
       expect(verschieden(name), `${name}: ${JSON.stringify(Object.entries(werte).map(([p, w]) => [p, w[name]]))}`).toHaveLength(1)
   })
 
+test('Kurze Antwort: Zahl und Prozentzeichen bleiben in einer Zeile', async ({ page }) => {
+  for (const pfad of (await alleSeiten(page)).filter((p) => p.startsWith('/ratgeber/'))) {
+    await page.goto(pfad)
+    expect(await page.locator('main h1 + p').textContent(), pfad).not.toMatch(/\d %/)
+  }
+})
+
 /** Jede Seite lädt das kleine Skript der Frage zur Statistik. PostHog selbst darf hier nie auftauchen. */
 /** Grenzen in Kilobyte, unkomprimiert. Der Server liefert Text komprimiert, die Zahl hängt so nicht vom Server ab. */
 const GRENZEN = { html: 43, skripte: 4, bilder: 0, schrift: 35, anfragen: 4 }
