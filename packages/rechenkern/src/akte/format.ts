@@ -178,13 +178,13 @@ export interface Akte {
 }
 
 /** Woran sich im Kalender und in der Liste erkennen lässt, worum es geht */
-export type Fristart = "meldung" | "zahlung" | "erklaerung" | "abschluss" | "offenlegung" | "nachweis" | "anzeige" | "einspruch" | "eigene";
+export type Uebersichtsart = "meldung" | "zahlung" | "erklaerung" | "abschluss" | "offenlegung" | "nachweis" | "anzeige" | "einspruch" | "eigene";
 
 export interface Uebersichtsfrist {
   /** Eindeutig je Akte, z. B. "voranmeldung-2026-Q3". Mit ihr wird die Frist unter „erledigt“ abgehakt. */
   kennung: string;
   akte: string;
-  art: Fristart;
+  art: Uebersichtsart;
   titel: string;
   faellig: Tag;
   /** Vorher geht es nicht, z. B. bevor das Quartal vorbei ist. null: jederzeit */
