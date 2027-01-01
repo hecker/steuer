@@ -49,9 +49,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.
 - GmbH und UG: Ob die Nutzungsdauer von einem Jahr für Computer und Software (BMF-Schreiben vom 22.02.2022) auch in der Handelsbilanz gilt. Das Schreiben regelt nur die Steuer. Das Programm nimmt sie für neue Geräte nicht an und verlangt die tatsächliche Nutzungsdauer.
 - GmbH und UG: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, wie bei der Holding.
-- E-Bilanz: Ob ERiC, das Prüfprogramm der Finanzverwaltung, die Datei annimmt. Geprüft ist sie gegen Schema und Rechenregeln der amtlichen Taxonomie 6.9. Die Liste der Mussfelder ist aus den Angaben der Taxonomie abgeleitet und mit einer amtlichen Beispieldatei verglichen.
+- E-Bilanz: Ob ERiC, das Prüfprogramm der Finanzverwaltung, die Datei annimmt. Geprüft ist sie gegen Schema und Rechenregeln der amtlichen Taxonomie, 6.9 für 2025 und 2026, 6.10 für 2027. Die Liste der Mussfelder ist aus den Angaben der Taxonomie abgeleitet und mit einer amtlichen Beispieldatei verglichen.
 - E-Bilanz: Ob für Jahresüberschuss und Bilanzgewinn in der Bilanz ein Kontennachweis nötig ist. Sie haben kein eigenes Konto, das Programm übermittelt deshalb keinen.
-- E-Bilanz: Zu welcher Position einzelne Konten gehören, ist nicht für jedes Konto amtlich geregelt, z. B. Soli bei Forderungen und Rückstellungen. Die Zuordnung steht in `2026/ebilanz.json`.
+- E-Bilanz: Zu welcher Position einzelne Konten gehören, ist nicht für jedes Konto amtlich geregelt, z. B. Soli bei Forderungen und Rückstellungen. Die Zuordnung steht in `2026/ebilanz.json` und `2027/ebilanz.json`.
+- E-Bilanz: Ob das Gehalt eines Gesellschafters in der Geschäftsführung getrennt zu übermitteln ist, wenn die Buchungsdatei es nicht trennt. Das Programm nennt es bei den übrigen Löhnen.
+- Jahresabschluss 2027: Die Werte sind der Stand vom 01.01.2027. Gesetze können sich noch rückwirkend ändern. Im Januar 2028 erneut prüfen.
 - Anteilstausch: Ob der letzte Nachweis noch verlangt wird, wenn er erst im achten Kalenderjahr fällig wäre. Das Programm rät dazu, ihn abzugeben.
 - Anteilstausch: Ob sich das Ende der Sperrfrist auf den nächsten Werktag verschiebt (§ 108 Abs. 3 AO). Für die Tage dazwischen steht „vorher klären“.
 - Anteilstausch: Ob es bei einem verpassten Nachweis Wiedereinsetzung gibt (§ 110 AO), und ob für den Einbringungsgewinn II der Freibetrag nach § 17 Abs. 3 EStG gilt. Das Programm zieht keinen ab.

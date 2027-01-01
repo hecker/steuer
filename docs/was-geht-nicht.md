@@ -11,8 +11,8 @@
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
-| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
-| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
+| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
@@ -196,7 +196,7 @@
 - Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht
 - Verlustrücktrag, Zinsschranke, Forschungszulage
 - Mittelgroße und große Gesellschaften
-- E-Bilanz-Datei, die gibt es nur für die kleine Holding
+- Handelsbilanz und Steuerbilanz mit verschiedenen Werten, auch in der E-Bilanz
 - Lohnabrechnung. Löhne und Sozialabgaben kommen fertig aus dem Lohnprogramm
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
@@ -452,4 +452,4 @@
 - Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
-- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf
+- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf

@@ -1,8 +1,8 @@
 import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
-  E_BILANZ_HINWEIS, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
-  bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, leseVermietung, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
+  E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleGmbhEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, leseVermietung, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
   berechneAktienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
@@ -36,7 +36,7 @@ const HILFE = `Aufruf:
   pnpm steuern euer    <datei> [--json]
   pnpm steuern est     <datei> [--anlage <datei> ...] [--json]
   pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
-  pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste]
+  pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste | --ebilanz]
   pnpm steuern bescheid <datei> [--json]
   pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
   pnpm steuern konto   <datei> --auszug <auszug> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
@@ -127,7 +127,7 @@ function holding(inhalt: string, { json, saldenliste, ebilanz }: { json: boolean
   const abschluss = berechneHolding(daten);
   if (ebilanz) {
     const datei = erstelleEBilanz(daten, abschluss, heute());
-    process.stderr.write(`${E_BILANZ_HINWEIS}\n${FUSS}`);
+    process.stderr.write(`${E_BILANZ_HINWEIS}\n${E_BILANZ_HINWEIS_HOLDING}\n${FUSS}`);
     return datei;
   }
   if (saldenliste) {
@@ -210,7 +210,7 @@ function starte(args: string[]): string {
   if (befehl !== "krypto" && values.jahr !== undefined) throw new Aufruffehler("--jahr gibt es nur bei „krypto“.");
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && befehl !== "gmbh" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“ und „gmbh“.");
-  if (befehl !== "holding" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“.");
+  if (befehl !== "holding" && befehl !== "gmbh" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“ und „gmbh“.");
   if (befehl !== "ustva" && values.xml) throw new Aufruffehler("--xml gibt es nur bei „ustva“.");
   if (befehl !== "zm" && values.csv) throw new Aufruffehler("--csv gibt es nur bei „zm“.");
   if (values.json && values.csv) throw new Aufruffehler("Bitte nur --json oder nur --csv angeben.");
@@ -264,7 +264,13 @@ function starte(args: string[]): string {
   }
 
   if (befehl === "gmbh") {
-    const abschluss = berechneGmbh(buchhaltung, leseAbschlussangaben(lies(values.angaben ?? "")));
+    const angaben = leseAbschlussangaben(lies(values.angaben ?? ""));
+    const abschluss = berechneGmbh(buchhaltung, angaben);
+    if (values.ebilanz) {
+      const datei = erstelleGmbhEBilanz(buchhaltung, angaben, abschluss, heute());
+      process.stderr.write(`${[E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, ...hinweise.map((h) => `Hinweis: ${h}`), ...abschluss.hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
+      return datei;
+    }
     if (values.saldenliste) {
       process.stderr.write(FUSS);
       return saldenlisteCsv(abschluss.saldenliste);
