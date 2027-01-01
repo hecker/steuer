@@ -2,7 +2,7 @@
 
 **steuern** ist ein Werkzeug für Selbstständige und kleine Firmen in Deutschland. Dein KI-Agent liest deine Belege, fragt nach und führt dich durch „Mein ELSTER“. Gerechnet wird in festem, getestetem Code. Was heute geht, steht in der [Tabelle](#was-geht-heute). Abgeben musst du immer selbst.
 
-Keine Steuerberatung. Website: <https://steuern.dev>
+Keine Steuerberatung. Website: <https://steuer.so>
 
 [Installation](#installation) · [Beispiel](#schnellstart-mit-der-beispielfirma) · [Was geht nicht?](#was-geht-nicht) · [Fehler melden](https://github.com/hecker/steuern/issues/new/choose)
 
@@ -95,7 +95,7 @@ Zeig mir zuerst das Beispiel mit erfundenen Zahlen.
 Frag mich dann, was ich brauche. Sende nichts ab.
 ```
 
-Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Richte%20https%3A%2F%2Fgithub.com%2Fhecker%2Fsteuern%20auf%20meinem%20Rechner%20ein.%0AHol%20das%20Repo%20in%20einen%20neuen%20Ordner%20%E2%80%9Esteuern%E2%80%9C%2C%20lies%20darin%20AGENTS.md%20und%20halte%20dich%20daran.%0AFehlt%20ein%20Programm%2C%20frag%20mich%2C%20bevor%20du%20es%20installierst.%0AZeig%20mir%20zuerst%20das%20Beispiel%20mit%20erfundenen%20Zahlen.%0AFrag%20mich%20dann%2C%20was%20ich%20brauche.%20Sende%20nichts%20ab.) oder [VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fagents%2Fnew%3Fprompt%3DRichte%2520https%253A%252F%252Fgithub.com%252Fhecker%252Fsteuern%2520auf%2520meinem%2520Rechner%2520ein.%250AHol%2520das%2520Repo%2520in%2520einen%2520neuen%2520Ordner%2520%25E2%2580%259Esteuern%25E2%2580%259C%252C%2520lies%2520darin%2520AGENTS.md%2520und%2520halte%2520dich%2520daran.%250AFehlt%2520ein%2520Programm%252C%2520frag%2520mich%252C%2520bevor%2520du%2520es%2520installierst.%250AZeig%2520mir%2520zuerst%2520das%2520Beispiel%2520mit%2520erfundenen%2520Zahlen.%250AFrag%2520mich%2520dann%252C%2520was%2520ich%2520brauche.%2520Sende%2520nichts%2520ab.). Links für Claude Code, Claude Desktop, Codex, Antigravity stehen auf [steuern.dev](https://steuern.dev/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.
+Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Richte%20https%3A%2F%2Fgithub.com%2Fhecker%2Fsteuern%20auf%20meinem%20Rechner%20ein.%0AHol%20das%20Repo%20in%20einen%20neuen%20Ordner%20%E2%80%9Esteuern%E2%80%9C%2C%20lies%20darin%20AGENTS.md%20und%20halte%20dich%20daran.%0AFehlt%20ein%20Programm%2C%20frag%20mich%2C%20bevor%20du%20es%20installierst.%0AZeig%20mir%20zuerst%20das%20Beispiel%20mit%20erfundenen%20Zahlen.%0AFrag%20mich%20dann%2C%20was%20ich%20brauche.%20Sende%20nichts%20ab.) oder [VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fagents%2Fnew%3Fprompt%3DRichte%2520https%253A%252F%252Fgithub.com%252Fhecker%252Fsteuern%2520auf%2520meinem%2520Rechner%2520ein.%250AHol%2520das%2520Repo%2520in%2520einen%2520neuen%2520Ordner%2520%25E2%2580%259Esteuern%25E2%2580%259C%252C%2520lies%2520darin%2520AGENTS.md%2520und%2520halte%2520dich%2520daran.%250AFehlt%2520ein%2520Programm%252C%2520frag%2520mich%252C%2520bevor%2520du%2520es%2520installierst.%250AZeig%2520mir%2520zuerst%2520das%2520Beispiel%2520mit%2520erfundenen%2520Zahlen.%250AFrag%2520mich%2520dann%252C%2520was%2520ich%2520brauche.%2520Sende%2520nichts%2520ab.). Links für Claude Code, Claude Desktop, Codex, Antigravity stehen auf [steuer.so](https://steuer.so/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.
 
 <!-- auftrag:ende -->
 
@@ -259,4 +259,4 @@ Bekannte Fehler und Ideen stehen in den [Issues](https://github.com/hecker/steue
 
 [PolyForm Shield 1.0.0](LICENSE.md): Du darfst den Quellcode für eigene Zwecke nutzen und ändern, auch in der eigenen Firma. Ein Konkurrenzprodukt darfst du daraus nicht machen. Der Projektinhaber darf das Projekt auch selbst kommerziell anbieten.
 
-Für die [Vorlagen](https://steuern.dev/vorlagen) gilt eine [Ausnahme](LICENSE-VORLAGEN.md): Du darfst die Vorlagen kostenlos für dich, deinen Betrieb und deine Kunden ausfüllen, anpassen und verwenden, auch geschäftlich. Ausgefüllte Dokumente gehören dir und dürfen weitergegeben werden. Nicht erlaubt ist, die leeren Vorlagen oder die Sammlung zu verkaufen oder als eigenes Vorlagenangebot zu veröffentlichen.
+Für die [Vorlagen](https://steuer.so/vorlagen) gilt eine [Ausnahme](LICENSE-VORLAGEN.md): Du darfst die Vorlagen kostenlos für dich, deinen Betrieb und deine Kunden ausfüllen, anpassen und verwenden, auch geschäftlich. Ausgefüllte Dokumente gehören dir und dürfen weitergegeben werden. Nicht erlaubt ist, die leeren Vorlagen oder die Sammlung zu verkaufen oder als eigenes Vorlagenangebot zu veröffentlichen.

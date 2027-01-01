@@ -2,6 +2,7 @@
  * Meldet geänderte Adressen an IndexNow (Bing und Dienste, die Bing nutzen). Google macht dort nicht mit.
  *
  *   pnpm indexnow            vor dem Veröffentlichen: vergleicht dist/ mit der Website und merkt sich die Unterschiede
+ *   pnpm indexnow --alle     nur nach einem Umzug: merkt sich alle Adressen aus dist/, ohne zu vergleichen
  *   pnpm indexnow --senden   danach: prüft, dass der neue Stand live ist, und meldet die gemerkten Adressen
  *
  * Verglichen wird der Text der .md-Dateien. Änderungen nur am Aussehen oder unter „Weiterlesen“ zählen deshalb nicht.
@@ -9,6 +10,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { ADRESSE } from '../src/adresse.ts'
 
 const EMPFANG = 'https://api.indexnow.org/indexnow'
 
@@ -51,6 +53,12 @@ export async function vergleichen(lage: Lage): Promise<string[]> {
   return geaendert
 }
 
+export async function alle(lage: Lage): Promise<string[]> {
+  const liste = adressen(neu(lage, '/sitemap.xml'))
+  writeFileSync(lage.merkzettel, JSON.stringify(liste, null, 2) + '\n')
+  return liste
+}
+
 export async function senden(lage: Lage): Promise<string[]> {
   if (!existsSync(lage.merkzettel)) throw new Error('Nichts gemerkt. Vor dem Veröffentlichen „pnpm indexnow“ ausführen.')
   const liste: string[] = JSON.parse(readFileSync(lage.merkzettel, 'utf8'))
@@ -73,8 +81,8 @@ export async function senden(lage: Lage): Promise<string[]> {
 if (import.meta.main) {
   const ordner = fileURLToPath(new URL('..', import.meta.url))
   const schluessel = readdirSync(`${ordner}public`).find((d) => /^[0-9a-f]{32}\.txt$/.test(d))!.slice(0, 32)
-  const lage = { website: 'https://steuern.dev', dist: `${ordner}dist`, merkzettel: `${ordner}.indexnow.json`, schluessel }
-  const { values } = parseArgs({ options: { senden: { type: 'boolean', default: false } } })
-  const liste = await (values.senden ? senden : vergleichen)(lage)
-  console.log([`${liste.length} ${liste.length === 1 ? 'Adresse' : 'Adressen'} ${values.senden ? 'gemeldet' : 'geändert, noch nichts gemeldet'}`, ...liste].join('\n'))
+  const lage = { website: ADRESSE, dist: `${ordner}dist`, merkzettel: `${ordner}.indexnow.json`, schluessel }
+  const { values } = parseArgs({ options: { senden: { type: 'boolean', default: false }, alle: { type: 'boolean', default: false } } })
+  const liste = await (values.senden ? senden : values.alle ? alle : vergleichen)(lage)
+  console.log([`${liste.length} ${liste.length === 1 ? 'Adresse' : 'Adressen'} ${values.senden ? 'gemeldet' : values.alle ? 'gemerkt, noch' : 'geändert, noch nichts gemeldet'}`, ...liste].join('\n'))
 }

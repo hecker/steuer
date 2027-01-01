@@ -25,6 +25,7 @@ const rufeWirklich: Rufe = (programm, args, eingabe) => {
 };
 
 const KONTO = "steuern";
+/** Der alte Name der Website bleibt: Unter einem neuen wären gespeicherte Schlüssel nicht mehr zu finden. */
 const name = (dienst: string): string => `steuern.dev ${dienst}`;
 /** Nur Zeichen, die in keinem der Programme eine Bedeutung haben. */
 export const ERLAUBTER_SCHLUESSEL = /^[A-Za-z0-9._:-]{8,400}$/;

@@ -3,7 +3,12 @@
   "name": "steuern",
   "main": "./src/worker.ts",
   "compatibility_date": "2026-12-30",
-  "routes": [{ "pattern": "steuern.dev", "custom_domain": true }],
+  // www.steuer.so und die früheren Adressen leitet eine Regel in Cloudflare um, noch vor dem Worker. So kostet das kein Tageskontingent.
+  // steuern.dev bleibt zugeordnet: „wrangler deploy“ löst Domains, die hier fehlen, samt DNS. Dann ginge die Umleitung ins Leere.
+  "routes": [
+    { "pattern": "steuer.so", "custom_domain": true },
+    { "pattern": "steuern.dev", "custom_domain": true }
+  ],
   "workers_dev": false,
   "preview_urls": false,
   "send_metrics": false,
@@ -15,7 +20,7 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
-  // Vorschau ohne eigene Domain, sonst würde sie steuern.dev übernehmen
+  // Vorschau ohne eigene Domain, sonst würde sie die echte Adresse übernehmen
   "env": {
     "vorschau": { "routes": [], "workers_dev": true }
   }

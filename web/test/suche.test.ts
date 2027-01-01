@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 /** Was Suchmaschinen und KI-Dienste lesen. Braucht keinen Browser, deshalb einmal. */
 test.beforeEach(() => test.skip(test.info().project.name !== 'chromium-computer', 'nur einmal'))
 
-const WEBSITE = 'https://steuern.dev'
+const WEBSITE = 'https://steuer.so'
 const TAG = /^\d{4}-\d\d-\d\d$/
 const finde = (html: string, muster: RegExp) => [...html.matchAll(muster)].map((m) => m[1]!)
 

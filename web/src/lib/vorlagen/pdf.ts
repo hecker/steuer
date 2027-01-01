@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import PDFDocument from 'pdfkit'
+import { NAME } from '../../adresse.ts'
 import type { Block } from './modell.ts'
 
 const MM = 72 / 25.4
@@ -23,7 +24,7 @@ export async function pdf(titel: string, bloecke: Block[]): Promise<Uint8Array> 
     subset: 'PDF/UA',
     autoFirstPage: false,
     bufferPages: true,
-    info: { Title: titel, Creator: 'steuern.dev', Producer: 'steuern.dev', CreationDate: fest, ModDate: fest },
+    info: { Title: titel, Creator: NAME, Producer: NAME, CreationDate: fest, ModDate: fest },
     // Die Typen kennen PDF/UA noch nicht.
   } as unknown as PDFKit.PDFDocumentOptions)
   const stuecke: Buffer[] = []
@@ -148,7 +149,7 @@ export async function pdf(titel: string, bloecke: Block[]): Promise<Uint8Array> 
   for (let i = start; i < start + count; i++) {
     doc.switchToPage(i)
     y = doc.page.height - 14 * MM
-    const text = `Ausgefülltes Beispiel mit erfundenen Daten. Vorlage von steuern.dev.${count > 1 ? ` Seite ${i + 1} von ${count}` : ''}`
+    const text = `Ausgefülltes Beispiel mit erfundenen Daten. Vorlage von ${NAME}.${count > 1 ? ` Seite ${i + 1} von ${count}` : ''}`
     if (i === start) wurzel.add(doc.struct('P', {}, () => void schreibe(text, RAND.links, breite, 8, 'normal', LEISE)))
     else zeichnung(() => void schreibe(text, RAND.links, breite, 8, 'normal', LEISE))
   }

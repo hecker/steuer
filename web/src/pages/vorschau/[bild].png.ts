@@ -11,7 +11,7 @@ import { vorlagen } from '../../lib/vorlagen'
 export const getStaticPaths = (async () => [
   { params: { bild: 'start' }, props: { titel: 'Steuern, so einfach wie auf dem Bierdeckel.' } },
   { params: { bild: 'fristen' }, props: { titel: 'Steuerfristen 2027' } },
-  { params: { bild: 'warum' }, props: { titel: 'Warum steuern.dev' } },
+  { params: { bild: 'warum' }, props: { titel: `Warum ${config.name}` } },
   { params: { bild: 'ratgeber' }, props: { titel: 'Ratgeber: Steuern selbst machen' } },
   { params: { bild: 'vorlagen' }, props: { titel: 'Kostenlose Vorlagen' } },
   ...(await gruppen()).filter((g) => g.pfad).map((g) => ({ params: { bild: g.lage as string }, props: { titel: g.titel } })),

@@ -116,4 +116,4 @@ Mira muss ihn zum ersten Mal bis 31. Mai 2027 abgeben, zuletzt bis 31. Mai 2033.
 
 Vor jeder Einbringung, vor einem Verkauf in der Sperrfrist, bei Umwandlungen und beim Umzug ins Ausland. Und sofort, wenn ein Nachweis fehlt. Hinterher lässt sich meist nichts mehr ändern.
 
-Steht dein Fall fest, rechnet [steuern.dev](/) mit deinen Werten Fristen und Gewinn aus und schreibt die Vorlage für den Brief.
+Steht dein Fall fest, rechnet [steuer.so](/) mit deinen Werten Fristen und Gewinn aus und schreibt die Vorlage für den Brief.

@@ -7,7 +7,7 @@ export const feste = {
   start: {
     pfad: '/',
     name: 'Startseite',
-    titel: 'Steuern selbst machen, als Selbstständiger oder kleine Firma | steuern.dev',
+    titel: `Steuern selbst machen, als Selbstständiger oder kleine Firma | ${config.name}`,
     beschreibung:
       'Ein Werkzeug für Selbstständige, UG und GmbH: Eine KI liest deine Belege, feste Regeln rechnen, du gibst in ELSTER ab. Für Voranmeldung, EÜR und kleine Holding.',
     geaendert: '2027-01-01',
@@ -15,7 +15,7 @@ export const feste = {
   ratgeber: {
     pfad: '/ratgeber',
     name: 'Ratgeber',
-    titel: 'Ratgeber: Steuern selbst machen, Schritt für Schritt | steuern.dev',
+    titel: `Ratgeber: Steuern selbst machen, Schritt für Schritt | ${config.name}`,
     beschreibung:
       'Anleitungen für Selbstständige, GmbH und Privatleute: Umsatzsteuer, EÜR, Holding, Bitcoin, Darlehen, Erbfall. Mit Beispielrechnung und amtlichen Quellen.',
     geaendert: '2027-01-01',
@@ -23,7 +23,7 @@ export const feste = {
   vorlagen: {
     pfad: '/vorlagen',
     name: 'Vorlagen',
-    titel: 'Kostenlose Vorlagen für Rechnung, Beleg, Beschluss | steuern.dev',
+    titel: `Kostenlose Vorlagen für Rechnung, Beleg, Beschluss | ${config.name}`,
     beschreibung:
       'Kostenlose Vorlagen für Selbstständige, UG und GmbH: Rechnung, Korrektur, Eigenbeleg, Bewirtung und mehr. Word, Excel, Markdown, mit amtlichen Quellen.',
     geaendert: '2026-12-31',
@@ -31,18 +31,18 @@ export const feste = {
   fristen: {
     pfad: '/fristen',
     name: 'Steuerfristen 2027',
-    titel: 'Steuerfristen 2027 für Selbstständige, UG und GmbH | steuern.dev',
+    titel: `Steuerfristen 2027 für Selbstständige, UG und GmbH | ${config.name}`,
     beschreibung:
       'Wichtige Steuertermine 2027: Umsatzsteuer-Voranmeldung, Vorauszahlungen, Steuererklärungen für 2026 und Offenlegung. Mit Wochenenden, Feiertagen und amtlichen Quellen.',
     geaendert: '2026-12-31',
   },
   warum: {
     pfad: '/warum',
-    name: 'Warum steuern.dev',
-    titel: 'Warum steuern.dev: die Idee vom Bierdeckel',
+    name: `Warum ${config.name}`,
+    titel: `Warum ${config.name}: die Idee vom Bierdeckel`,
     beschreibung:
-      '2003 sollte ein Bierdeckel reichen, um die eigene Steuer auszurechnen. Das Steuerrecht ist kompliziert geblieben. steuern.dev macht das Erledigen einfacher.',
-    geaendert: '2026-12-31',
+      `2003 sollte ein Bierdeckel reichen, um die eigene Steuer auszurechnen. Das Steuerrecht ist kompliziert geblieben. ${config.name} macht das Erledigen einfacher.`,
+    geaendert: '2027-01-01',
   },
 } as const
 
