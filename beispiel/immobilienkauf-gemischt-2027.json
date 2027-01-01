@@ -1,0 +1,134 @@
+{
+  "format": "steuern-immobilienkauf/1",
+  "objekt": "Zweifamilienhaus, Ahornstieg 3, Musterdorf",
+  "bundesland": "HE",
+  "art": "mehrfamilienhaus",
+  "nutzung": "gemischt",
+  "kaufvertrag": "2027-02-15",
+  "uebergang": "2027-07-01",
+  "ausschluss": {
+    "unfertig": false,
+    "zwangsversteigerung": false,
+    "erbbaurecht": false,
+    "unterWert": false,
+    "nutzungsrecht": false,
+    "gesellschaft": false,
+    "verkaeuferGemischt": false,
+    "ausland": false,
+    "umsatzsteuer": false,
+    "gewerberaum": false,
+    "denkmal": false,
+    "besondererKredit": false
+  },
+  "kaufpreis": {
+    "gesamt": "500000,00",
+    "davonInventar": "0,00",
+    "uebernommeneLeistungen": "0,00"
+  },
+  "kaeufer": [
+    {
+      "name": "Jonte Albers",
+      "anteil": "1/2",
+      "verhaeltnis": "fremd",
+      "eigenesGeld": "60000,00",
+      "geschenktesGeld": "40000,00",
+      "familiendarlehen": "0,00"
+    },
+    {
+      "name": "Liv Albers",
+      "anteil": "1/2",
+      "verhaeltnis": "fremd",
+      "eigenesGeld": "40000,00",
+      "geschenktesGeld": "0,00",
+      "familiendarlehen": "20000,00"
+    }
+  ],
+  "steuerbescheid": null,
+  "notar": {
+    "vollzug": "nur-behoerden",
+    "betreuung": true,
+    "weitereAuslagen": "0,00"
+  },
+  "grundschuld": {
+    "betrag": "400000,00",
+    "brief": false
+  },
+  "makler": null,
+  "weitereKosten": [
+    {
+      "text": "Umzug und Malerarbeiten",
+      "betrag": "12000,00"
+    }
+  ],
+  "kredite": [
+    {
+      "name": "Vermietete Wohnung",
+      "zweck": "vermietet",
+      "betrag": "200000,00",
+      "auszahlung": "2027-07-01",
+      "zinssatz": "3,6",
+      "anfangstilgung": "1",
+      "ersteRate": "2027-07-31",
+      "zinsbindungBis": "2037-06-30",
+      "sondertilgungen": []
+    },
+    {
+      "name": "Eigene Wohnung",
+      "zweck": "selbst",
+      "betrag": "200000,00",
+      "auszahlung": "2027-07-01",
+      "zinssatz": "3,6",
+      "anfangstilgung": "3",
+      "ersteRate": "2027-07-31",
+      "zinsbindungBis": "2037-06-30",
+      "sondertilgungen": []
+    }
+  ],
+  "vermietung": {
+    "fertigstellungsjahr": 1978,
+    "abschreibung": "linear",
+    "aufteilung": {
+      "grundlage": "arbeitshilfe",
+      "boden": "150000,00",
+      "gebaeude": "350000,00"
+    },
+    "flaecheGesamt": "200,00",
+    "flaecheVermietet": "80,00",
+    "getrenntBezahlt": true,
+    "mietbeginn": "2027-07-01",
+    "mieteImMonat": "800,00",
+    "nichtUmgelegtImJahr": "300,00",
+    "reparaturenImJahr": "500,00",
+    "steuer": {
+      "zuVersteuerndesEinkommen": "90000,00",
+      "zusammenveranlagung": true
+    },
+    "ausschluss": {
+      "ferienwohnung": false,
+      "verbilligt": false,
+      "selbstGenutzt": false,
+      "kuerzereNutzungsdauer": false,
+      "andereAufteilung": false
+    }
+  },
+  "selbstnutzung": {
+    "handwerker": {
+      "jahr": 2027,
+      "arbeitskosten": "4500,00",
+      "rechnungUndUeberweisung": true,
+      "gefoerdert": false
+    },
+    "sanierung": {
+      "text": "Neue Fenster der eigenen Wohnung",
+      "beginn": "2028-03-01",
+      "abschluss": "2028-05-15",
+      "kosten": "18000,00",
+      "herstellungBegonnen": "1976-04-01",
+      "bescheinigungFachunternehmen": true,
+      "gefoerdert": false,
+      "auchAlsHandwerker": false,
+      "nurSelbstBewohnt": true,
+      "vorherSchonGutGenug": false
+    }
+  }
+}

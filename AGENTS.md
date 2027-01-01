@@ -33,6 +33,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GmbH-Anteile verkaufen (Exit), privat oder über die Holding | `.agents/skills/firmenverkauf/SKILL.md` |
 | Investoren, Kapitalerhöhung oder neue Gesellschafter: Anteile und alte Verluste der GmbH | `.agents/skills/beteiligungswechsel/SKILL.md` |
 | Anlage V für vermietete Wohnungen und Häuser, auch mehrere oder gemeinsam mit dem Ehepartner | `.agents/skills/anlage-v/SKILL.md` |
+| Haus oder Wohnung kaufen: Grunderwerbsteuer, Notar, Grundbuch, Kreditplan, Vermietung oder eigene Nutzung | `.agents/skills/immobilienkauf/SKILL.md` |
 | Todesfall: Was ist wann zu tun, Fristen, Nachlass | `.agents/skills/erbfall/SKILL.md` |
 | Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil, Hausrat, Pflege, Zugewinn, Witwenrente, Adoption oder Steuer im Ausland: Steuer, Freibetrag, Anzeige, Steuererklärung | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Darlehen in der Familie oder zwischen GmbH oder UG und Gesellschafter | `.agents/skills/darlehen/SKILL.md` |
@@ -120,6 +121,8 @@ pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage bei
 pnpm steuern beteiligungswechsel beispiel/beteiligungswechsel-2027.json  # auch --json
 pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json             # mehrere Objekte, auch --json
+pnpm steuern immobilienkauf beispiel/immobilienkauf-2027.json     # Kauf einer vermieteten Wohnung, auch --json
+pnpm steuern immobilienkauf beispiel/immobilienkauf-gemischt-2027.json  # Haus mit eigener und vermieteter Wohnung
 pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
 pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json
 pnpm steuern auszahlungsvergleich beispiel/auszahlungsvergleich-2027.json  # auch --json

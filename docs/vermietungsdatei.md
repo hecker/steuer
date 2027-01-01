@@ -22,6 +22,8 @@ Gehört die Wohnung mehreren, gibt es zwei Wege:
 
 Nehmt für eine Wohnung nur einen Weg, sonst zählt sie doppelt. `est` bricht dann ab oder fragt nach. Steht sie unter zwei Namen da, warnt es, und `abgabe` sagt Nein, bis ihr mit `verschiedeneWohnungen` in der [Einkommensteuerdatei](einkommensteuerdatei.md) bestätigt, dass es verschiedene sind. Die Anteile zum Eintragen können sich zwischen den Wegen um einige Euro unterscheiden: Die Datei für mehrere Objekte rundet jede Zeile und teilt dann auf, `feststellung` rundet jeden Anteil für sich.
 
+Gerade gekauft? Der Befehl `immobilienkauf` rechnet die Kosten von Gebäude und Boden aus Kaufpreis und Nebenkosten und gibt die Abschnitte `gebaeude` und `ausgaben` aus, siehe [Immobilienkaufdatei](immobilienkaufdatei.md).
+
 ## Kopf
 
 | Feld | Bedeutung |
