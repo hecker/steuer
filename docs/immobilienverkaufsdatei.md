@@ -25,7 +25,7 @@ Grundlage sind [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html) u
 | `objekte` | siehe unten |
 | `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/immobilienverkauf/format.ts) |
 
-**`objekteInFuenfJahren`:** Jedes Haus, jede Eigentumswohnung und jedes Grundstück zählt einzeln, auch Geschenktes. Nicht mit zählen Geerbtes, was du selbst bewohnt hast, und was du mindestens zehn Jahre hattest ([BMF-Schreiben vom 26.03.2004](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-17/inhalt.html), Tz. 2, 9 und 10). Hast du weniger als fünf Jahre selbst dort gewohnt, zähl es im Zweifel mit. Ab vier Objekten bricht das Programm ab.
+**`objekteInFuenfJahren`:** Jedes Haus, jede Eigentumswohnung und jedes Grundstück zählt einzeln, auch Geschenktes. Nicht mit zählen Geerbtes, was du selbst bewohnt hast, und Häuser und Wohnungen, die mindestens zehn Jahre vermietet waren. Unbebautes Land zähl im Zweifel mit, auch wenn du es lange hattest ([BMF-Schreiben vom 26.03.2004](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-17/inhalt.html), Tz. 2, 3, 9 und 10). Hast du weniger als fünf Jahre selbst dort gewohnt, zähl es im Zweifel mit. Ab vier Objekten bricht das Programm ab.
 
 ## `objekte`
 
@@ -38,7 +38,7 @@ Grundlage sind [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html) u
 | `unentgeltlich` | `null`, wenn du selbst gekauft hast. Sonst `art` (`schenkung` oder `erbschaft`) und `am`. In `erwerb` steht dann der **letzte Kauf davor**, mit dessen Tagen und Kosten |
 | `teile` | Wohnungen und Räume mit ihrer Nutzung, siehe unten. Bei `grundstueck` immer `[]`. Sind die zehn Jahre schon vorbei, reicht auch sonst `[]` |
 | `scheidung` | `null` oder `trennungAm`. Nur, wenn der Verkauf Teil oder Folge einer Scheidungsfolgenvereinbarung oder eines Scheidungsverbundverfahrens vor dem Familiengericht ist |
-| `verkauf` | `null`, wenn noch nichts verkauft ist. Dann zeigt das Programm nur die Tage |
+| `verkauf` | `null`, wenn noch nichts verkauft ist. Dann zeigt das Programm nur die Tage: nach zehn Jahren und, wenn es passt, früher durch eigene Nutzung |
 
 ### `erwerb`
 
@@ -57,7 +57,7 @@ Grundlage sind [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html) u
 | Feld | Bedeutung |
 | --- | --- |
 | `name`, `flaeche` | z. B. `"Erdgeschoss"` und `"84,50"` m². Alles Nutzbare zusammen ergibt die ganze Fläche |
-| `abschreibung` | alle Abschreibungen auf diesen Teil bis zum Verkauf, auch Sonderabschreibungen und die des Vorgängers. Steht in den Anlagen V oder N. Ohne: `"0,00"` |
+| `abschreibung` | alle Abschreibungen auf diesen Teil bis zum Verkauf, auch Sonderabschreibungen und die des Vorgängers. Steht in den Anlagen V oder N. Nach einer Entnahme nur die Abschreibungen danach, nicht die aus der Zeit im Betrieb (Rz. 38). Ohne: `"0,00"` |
 | `nutzung` | lückenlos, jede Zeit mit ihrem ersten Tag `ab` und ihrer `art`. Die erste beginnt am Tag des Übergangs oder der Fertigstellung, je nachdem, was später ist. Auch die Nutzung durch den Vorgänger zählt (Rz. 26) |
 
 | `art` in `nutzung` | Wann | Zählt als eigene Nutzung |
@@ -80,17 +80,18 @@ Vermietest du nur ein Zimmer, ist es ein eigener Teil mit eigener Fläche. Eine 
 | --- | --- |
 | `vertragAm`, `uebergangAm`, `gezahltAm` | Notarvertrag, Übergang von Besitz, Nutzen und Lasten, Eingang des Kaufpreises. Ein Tag in der Zukunft ist ein geplanter Verkauf |
 | `preis` | Kaufpreis ohne Möbel und Einbauküche |
-| `kosten` | je Posten `was`, `betrag` und `teil` (Name eines Teils oder `null` für alles): Makler, Notar, Anzeigen, Vorfälligkeitsentschädigung der Bank |
+| `kosten` | je Posten `was`, `betrag` und `teil` (Name eines Teils oder `null` für alles): Makler, Notar, Anzeigen. Auch die Vorfälligkeitsentschädigung der Bank, wenn du den Kredit wegen des Verkaufs ablösen musst ([H 23 EStH](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/g-Sonstige-Einkuenfte-22-23/Paragraf-23/inhalt.html) „Werbungskosten“, BFH, VIII R 34/04) |
 
 ## So rechnet das Programm
 
 - **Zehn Jahre:** Von Vertrag zu Vertrag. Der Jahrestag gehört noch dazu, am Tag danach ist der Verkauf frei. Wurde auf gekauftem Land gebaut, zählt der Kauf des Landes (Rz. 9).
 - **Wochenende und Feiertag:** Ob sich das Ende der zehn Jahre dann verschiebt, ist nicht amtlich belegt. Für Verträge in diesen Tagen bricht das Programm ab und nennt den ersten sicheren Tag. Dabei zählen auch Feiertage, die nur in einem Land gelten.
 - **Eigene Nutzung, erster Weg:** von Übergang oder Fertigstellung bis zur Übergabe an den Käufer immer selbst bewohnt.
-- **Eigene Nutzung, zweiter Weg:** selbst bewohnt am 31. Dezember vor zwei Jahren, im ganzen Vorjahr und am 1. Januar des Jahres, in dem verkauft wird. Steht die Wohnung nach dem Auszug bis zum Verkauf leer, zählt das Jahr des Auszugs. Liegen Vertrag und Übergabe in verschiedenen Jahren und hängt das Ergebnis davon ab, bricht das Programm ab.
+- **Eigene Nutzung, zweiter Weg:** selbst bewohnt am 31. Dezember vor zwei Jahren, im ganzen Vorjahr und am 1. Januar des Jahres, in dem verkauft wird. Was danach im selben Jahr kommt, schadet nicht, auch keine Vermietung. Steht die Wohnung nach dem Auszug bis zum Verkauf leer, zählt das Jahr des Auszugs (Rz. 25). Liegen Vertrag und Übergabe in verschiedenen Jahren, prüft das Programm beide Tage. Kommt dabei nicht dasselbe heraus, bricht es ab.
+- **Noch nicht verkauft:** „Frei durch eigene Nutzung“ geht davon aus, dass alles so bleibt wie heute, und nennt die Bedingungen: dort wohnen bleiben, leer lassen und die Absicht zu verkaufen nachweisen, Verkauf wegen der Scheidung, oder Vertrag und Übergabe noch in diesem Jahr.
 - **Scheidung:** Bis zur räumlichen Trennung immer selbst bewohnt, oder im Jahr der Trennung und in den zwei Jahren davor nach demselben Muster. Die Ausnahme steht seit Dezember 2026 im Gesetz und gilt für alle offenen Fälle.
 - **Gewinn:** Preis minus Kauf, Nebenkosten und Bau, plus Abschreibung, minus Kosten des Verkaufs. Ist nur ein Teil frei, wird nach Fläche geteilt (Rz. 32). Danach kommt dein Anteil.
-- **Freigrenze:** Bleiben alle privaten Verkäufe des Jahres zusammen unter 1.000 €, sind sie frei. Ab 1.000,00 € zählt alles. Jeder Ehepartner hat seine eigene.
+- **Freigrenze:** Bleiben alle privaten Verkäufe des Jahres zusammen unter 1.000 €, sind sie frei. Ab 1.000,00 € zählt alles. Jeder Ehepartner hat seine eigene (Rz. 41).
 - **Zeilen der Anlage SO** gibt es nur für 2025. Für 2026 und 2027 lag der Vordruck nicht vor.
 
 ## Zusammen mit Krypto

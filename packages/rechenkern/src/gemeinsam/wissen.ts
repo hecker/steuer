@@ -91,7 +91,7 @@ export interface Quelle {
 }
 
 export interface Wert {
-  /** null, solange der Wert offen ist */
+  /** null, solange der Wert offen ist, oder wenn eine belegte Regel keine Zahl hat */
   wert: number | null;
   einheit: string;
   text: string;

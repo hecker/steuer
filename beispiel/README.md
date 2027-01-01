@@ -291,7 +291,7 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 | Maklerin 12.800 €, Bank 3.200 € | 16.000 € | −6.000 € |
 | **Gewinn** | | **85.200 €** |
 
-Die geerbte Wohnung kaufte die Großmutter am 03.10.2017. Die zehn Jahre enden am 03.10.2027, einem Sonntag und Feiertag. Sicher frei ist ein Vertrag ab dem 05.10.2027.
+Die geerbte Wohnung kaufte die Großmutter am 02.10.2017. Die zehn Jahre enden am 02.10.2027, einem Samstag. Sicher frei ist ein Vertrag ab dem 05.10.2027.
 
 **Schenkung 2026:** Steuerklasse II, Freibetrag 20.000 €. Erste Schenkung 12.000 €, jetzt 45.000 €, beide in zehn Jahren.
 

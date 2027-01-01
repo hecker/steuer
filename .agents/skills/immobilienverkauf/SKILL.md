@@ -66,7 +66,7 @@ pnpm steuern immobilienverkauf ~/Steuern/2025/immobilienverkauf-2025.json
 ```
 
 1. **Ergebnis:** frei, zum Teil frei oder nicht frei, und warum.
-2. **Erster steuerfreier Tag:** Er gilt für den Notarvertrag, nicht für die Übergabe. Fällt das Ende auf ein Wochenende oder einen Feiertag, nenn den späteren, sicheren Tag.
+2. **Erster steuerfreier Tag:** Er gilt für den Notarvertrag, nicht für die Übergabe. Fällt das Ende auf ein Wochenende oder einen Feiertag, nenn den späteren, sicheren Tag. Steht dort auch „Frei durch eigene Nutzung“, nenn beide Tage und lies die Bedingungen vor.
 3. **Gewinn:** Preis, Kosten und Abschreibung. Sag dazu: Das ist nicht die Steuer. Die rechnet `.agents/skills/einkommensteuer/SKILL.md` für 2025 und 2026. Dort wird `immobilienverkauf` auf `true` gesetzt und diese Datei mit `--anlage` angehängt.
 4. **Zeilen der Anlage SO:** nur für 2025. Steht dort „offen“, erfinde keine Zeile.
 5. **Hinweis auf ein Gewerbe:** Lies ihn vor, wenn er da ist.

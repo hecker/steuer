@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { IMMOBILIENVERKAUF_AUSSCHLUESSE, type Immobilienverkaufsergebnis, type Verkaufsrechnung, berechneImmobilienverkauf } from "../src/index.ts";
+import { ladeWissen } from "../src/gemeinsam/wissen.ts";
 import { zehnjahresfrist } from "../src/immobilienverkauf/nutzung.ts";
 import { bricht } from "./hilfe.ts";
 
@@ -43,8 +44,8 @@ test("Immobilienverkauf: Beispiel wie von Hand gerechnet", () => {
   assert.deepEqual(e.formular.map((f) => [f.zeile, f.kennzahl, f.wertCent]), [
     [38, "", 24_000_000], [39, "", 16_800_000], [40, "", 1_920_000], [41, "", 600_000], [42, "", 8_520_000], [43, "110", 8_520_000],
   ]);
-  // Geerbt: Der Kauf der Großmutter am 03.10.2017 zählt. Ende 03.10.2027, ein Feiertag und Sonntag.
-  assert.deepEqual([wohnung?.fristbeginn, wohnung?.frist.endet, wohnung?.frist.freiAb, wohnung?.frist.sicherAb], ["2017-10-03", "2027-10-03", "2027-10-04", "2027-10-05"]);
+  // Geerbt: Der Kauf der Großmutter am 02.10.2017 zählt. Ende 02.10.2027, ein Samstag, nächster Werktag Montag 04.10.
+  assert.deepEqual([wohnung?.fristbeginn, wohnung?.frist.endet, wohnung?.frist.freiAb, wohnung?.frist.sicherAb], ["2017-10-02", "2027-10-02", "2027-10-03", "2027-10-05"]);
 });
 
 test("Zehn Jahre: Der Jahrestag ist noch steuerpflichtig, der Tag danach frei", () => {
@@ -141,6 +142,34 @@ test("Eigene Nutzung: Hängt das Ergebnis am Jahr von Vertrag oder Übergabe, br
   assert.equal(urteil([["2020-05-01", "vermietet"], ["2024-06-01", "eigen"]], { verkauf: jahreswechsel }), null);
 });
 
+test("Eigene Nutzung: Auszug nach dem Jahreswechsel, Vertrag davor, dann leer", () => {
+  const erwerb = { ...ERWERB, vertragAm: "2018-06-01", uebergangAm: "2018-08-01" };
+  const jahreswechsel = { ...VERKAUF, vertragAm: "2024-12-10", uebergangAm: "2025-02-15", gezahltAm: "2025-02-15" };
+  const fall = (einzug: string, auszug = "2025-01-16") => urteil([["2018-08-01", "vermietet"], [einzug, "eigen"], [auszug, "leer-nach-auszug"]], { erwerb, verkauf: jahreswechsel });
+  // 2025 braucht den 31.12.2023, das ist erfüllt. 2024 braucht den 31.12.2022, das fehlt.
+  bricht(() => fall("2023-06-01"), /welcher der beiden Tage zählt/);
+  // Am 31.12.2022 schon eingezogen: beide Jahre erfüllt
+  assert.equal(fall("2022-12-31"), "drei-jahre");
+  bricht(() => fall("2023-01-01"), /welcher der beiden Tage zählt/);
+  // Auszug vor dem Vertrag: An beiden Tagen zählt das Jahr des Auszugs, 2024.
+  assert.equal(fall("2022-12-31", "2024-11-01"), "drei-jahre");
+  assert.equal(fall("2023-06-01", "2024-11-01"), null);
+  // Erst 2024 eingezogen: an keinem Tag erfüllt
+  assert.equal(fall("2024-01-01"), null);
+});
+
+test("Eigene Nutzung: Was nach dem 1.1. im Jahr des Verkaufs kommt, schadet nicht", () => {
+  const verkaufImMai = { ...VERKAUF, vertragAm: "2025-05-20", uebergangAm: "2025-05-20", gezahltAm: "2025-05-20" };
+  const fall = (...zeiten: [string, string][]) => urteil(zeiten, { verkauf: verkaufImMai });
+  // 31.12.2023, ganz 2024 und 01.01.2025 selbst bewohnt, im Februar vermietet, ab März wieder selbst
+  assert.equal(fall(["2020-05-01", "eigen"], ["2025-02-01", "vermietet"], ["2025-03-01", "eigen"]), "drei-jahre");
+  assert.equal(fall(["2020-05-01", "vermietet"], ["2023-12-31", "eigen"], ["2025-01-02", "vermietet"], ["2025-03-01", "eigen"], ["2025-04-01", "leer"]), "drei-jahre");
+  // Schon am 01.01.2025 vermietet
+  assert.equal(fall(["2020-05-01", "eigen"], ["2025-01-01", "vermietet"], ["2025-03-01", "eigen"]), null);
+  // Dezember 2024 vermietet: Das Vorjahr ist unterbrochen.
+  assert.equal(fall(["2020-05-01", "eigen"], ["2024-12-01", "vermietet"], ["2024-12-31", "eigen"]), null);
+});
+
 test("Eigene Nutzung: Arbeitszimmer, Kinder, Angehörige", () => {
   assert.equal(urteil([["2020-05-01", "arbeitszimmer"]]), "immer-selbst");
   assert.equal(urteil([["2020-05-01", "kind"]]), "immer-selbst");
@@ -159,8 +188,9 @@ test("Trennung und Scheidung", () => {
   const spaeter = (einzug: string): [string, string][] => [["2020-05-01", "vermietet"], [einzug, "eigen"], ["2023-08-10", "angehoerige"]];
   assert.equal(urteil(spaeter("2021-12-31"), { scheidung: { trennungAm: "2023-08-10" } }), "scheidung");
   assert.equal(urteil(spaeter("2022-01-01"), { scheidung: { trennungAm: "2023-08-10" } }), null);
-  // Schon vor der Trennung ausgezogen und vermietet
-  assert.equal(urteil([["2020-05-01", "eigen"], ["2023-03-01", "vermietet"]], { scheidung: { trennungAm: "2023-08-10" } }), null);
+  // Im Jahr der Trennung schon vorher vermietet: 31.12.2021, ganz 2022 und 01.01.2023 reichen. Seit 2022 vermietet reicht nicht.
+  assert.equal(urteil([["2020-05-01", "eigen"], ["2023-03-01", "vermietet"]], { scheidung: { trennungAm: "2023-08-10" } }), "scheidung");
+  assert.equal(urteil([["2020-05-01", "eigen"], ["2022-12-31", "vermietet"]], { scheidung: { trennungAm: "2023-08-10" } }), null);
   assert.match(rechne([objekt({ teile: [teil(nutzung(...zeiten))], scheidung: { trennungAm: "2023-08-10" } })]).offen.join(), /noch nicht veröffentlicht/);
 });
 
@@ -215,14 +245,60 @@ test("Noch nicht verkauft: erster freier Tag nach zehn Jahren und durch eigene N
   const plan = (zeiten: [string, string][]) => rechne([objekt({ teile: [teil(nutzung(...zeiten))], verkauf: null })], { jahr: 2027 }).objekte[0];
   // 10.03.2030 ist ein Sonntag, Werktag ist der 11.03.
   assert.deepEqual([plan([["2020-05-01", "vermietet"]])?.frist.freiAb, plan([["2020-05-01", "vermietet"]])?.frist.sicherAb], ["2030-03-11", "2030-03-12"]);
-  assert.equal(plan([["2020-05-01", "vermietet"]])?.freiDurchNutzungAb, null);
-  assert.equal(plan([["2020-05-01", "eigen"]])?.freiDurchNutzungAb, HEUTE);
-  assert.equal(plan([["2020-05-01", "vermietet"], ["2026-12-31", "eigen"]])?.freiDurchNutzungAb, "2028-01-01");
-  assert.equal(plan([["2020-05-01", "vermietet"], ["2027-01-01", "eigen"]])?.freiDurchNutzungAb, "2029-01-01");
+  assert.equal(plan([["2020-05-01", "vermietet"]])?.freiDurchNutzung, null);
+  assert.deepEqual(plan([["2020-05-01", "eigen"]])?.freiDurchNutzung, { ab: HEUTE, bis: null, bedingungen: ["bewohnt"] });
+  assert.equal(plan([["2020-05-01", "vermietet"], ["2026-12-31", "eigen"]])?.freiDurchNutzung?.ab, "2028-01-01");
+  assert.equal(plan([["2020-05-01", "vermietet"], ["2027-01-01", "eigen"]])?.freiDurchNutzung?.ab, "2029-01-01");
   // Geplanter Verkauf
   const geplant = rechne([objekt({ verkauf: { ...VERKAUF, vertragAm: "2027-02-01", uebergangAm: "2027-03-01", gezahltAm: "2027-03-01" } })], { jahr: 2027 });
   assert.equal(geplant.objekte[0]?.verkauf?.geplant, true);
   assert.deepEqual([geplant.formular, /nicht am amtlichen Vordruck/.test(geplant.offen.join())], [[], true]);
+});
+
+test("Noch nicht verkauft und schon ausgezogen: leer, vermietet, getrennt", () => {
+  const erwerb = { ...ERWERB, vertragAm: "2018-06-16", uebergangAm: "2018-08-01" };
+  const plan = (teile: [string, string][][], rest: Felder = {}) =>
+    rechne([objekt({ erwerb, teile: teile.map((z, i) => teil(nutzung(...z), { name: `Teil ${i}` })), verkauf: null, ...rest })], { jahr: 2027 }).objekte[0];
+  const frei = (...zeiten: [string, string][]) => plan([zeiten])?.freiDurchNutzung;
+  const leer = { ab: HEUTE, bis: null, bedingungen: ["leer"] };
+  // Immer selbst bewohnt, Auszug am 01.10.2026, leer: heute schon frei. Die zehn Jahre enden erst am 16.06.2028, einem Freitag.
+  const o = plan([[["2018-08-01", "eigen"], ["2026-10-01", "leer-nach-auszug"]]]);
+  assert.deepEqual([o?.freiDurchNutzung, o?.frist.sicherAb], [leer, "2028-06-17"]);
+  // Erst vermietet: Im Jahr des Auszugs 2026 zählen 31.12.2024, ganz 2025 und 01.01.2026.
+  assert.deepEqual(frei(["2018-08-01", "vermietet"], ["2024-12-31", "eigen"], ["2026-10-01", "leer-nach-auszug"]), leer);
+  assert.equal(frei(["2018-08-01", "vermietet"], ["2025-01-01", "eigen"], ["2026-10-01", "leer-nach-auszug"]), null);
+  // Nach dem Auszug vermietet oder ohne Absicht zu verkaufen leer
+  assert.equal(frei(["2018-08-01", "eigen"], ["2026-10-01", "vermietet"]), null);
+  assert.equal(frei(["2018-08-01", "eigen"], ["2026-10-01", "leer"]), null);
+
+  // Am 15.05.2027: Anfang 2027 noch selbst bewohnt, dann vermietet. Frei nur, wenn 2027 verkauft wird.
+  const imMai = (...zeiten: [string, string][]) =>
+    berechneImmobilienverkauf(datei([objekt({ erwerb, teile: [teil(nutzung(...zeiten))], verkauf: null })], { jahr: 2027 }), "2027-05-15").objekte[0]?.freiDurchNutzung;
+  assert.deepEqual(imMai(["2018-08-01", "eigen"], ["2027-02-01", "vermietet"]), { ab: "2027-05-15", bis: "2027-12-31", bedingungen: ["jahr"] });
+  assert.equal(imMai(["2018-08-01", "eigen"], ["2027-01-01", "vermietet"]), null);
+
+  // Trennung am 10.08.2025, der andere bleibt wohnen
+  const getrennt: [string, string][] = [["2018-08-01", "eigen"], ["2025-08-10", "angehoerige"]];
+  assert.equal(frei(...getrennt), null);
+  const scheidung = { scheidung: { trennungAm: "2025-08-10" } };
+  assert.deepEqual(plan([getrennt], scheidung)?.freiDurchNutzung, { ab: HEUTE, bis: null, bedingungen: ["scheidung"] });
+  assert.match(rechne([objekt({ erwerb, teile: [teil(nutzung(...getrennt))], verkauf: null, ...scheidung })], { jahr: 2027 }).offen.join(), /noch nicht veröffentlicht/);
+
+  // Zwei Teile: Der spätere zählt, und alle Bedingungen gelten zusammen.
+  const zwei = plan([[["2018-08-01", "eigen"], ["2026-10-01", "leer-nach-auszug"]], [["2018-08-01", "vermietet"], ["2026-03-01", "eigen"]]]);
+  assert.deepEqual(zwei?.freiDurchNutzung, { ab: "2028-01-01", bis: null, bedingungen: ["leer", "bewohnt"] });
+  assert.equal(plan([[["2018-08-01", "eigen"]], [["2018-08-01", "vermietet"]]])?.freiDurchNutzung, null);
+});
+
+test("Wissen: Jede Regel zur eigenen Nutzung und zum Gewinn ist für jedes Jahr mit Quelle belegt", () => {
+  for (const jahr of [2025, 2026, 2027]) {
+    const { werte, quellen } = ladeWissen("immobilienverkauf", jahr).datei;
+    for (const regel of ["eigenImmer", "eigenVorjahre", "leerNachAuszug", "eigenVorgaenger", "kind", "arbeitszimmer", "zimmerVermietet", "scheidung", "entnahme", "unentgeltlich", "abschreibung", "aufteilung", "vorfaelligkeit", "ehepaar", "vermietungLang", "eigenLang"]) {
+      const w = werte[regel];
+      assert.equal(w?.status, "belegt", `${jahr} ${regel}`);
+      assert.ok(w.stelle !== "" && quellen[w.quelle]?.url.startsWith("https://"), `${jahr} ${regel}`);
+    }
+  }
 });
 
 test("Abbrüche: Jahr der Zahlung, Lücken und jeder ausgeschlossene Fall", () => {

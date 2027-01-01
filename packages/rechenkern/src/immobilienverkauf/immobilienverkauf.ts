@@ -6,7 +6,7 @@ import { type Formularzeile, type Quelle, type Wissen, ladeWissen } from "../gem
 import { type Kryptotopf, steuerfreiAb, topf } from "../krypto/krypto.ts";
 import { IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT, type Objektteil, type Verkaufsobjekt } from "./format.ts";
 import { leseImmobilienverkauf } from "./lesen.ts";
-import { type Ausnahme, type Frist, freiDurchNutzung, pruefeNutzung, zehnjahresfrist } from "./nutzung.ts";
+import { type Ausnahme, type Frist, type Zeitfenster, freiDurchNutzung, pruefeNutzung, zehnjahresfrist } from "./nutzung.ts";
 
 export interface Teilergebnis {
   name: string;
@@ -37,8 +37,8 @@ export interface Objektergebnis {
   /** Kauf oder Entnahme, ab dem die zehn Jahre laufen */
   fristbeginn: Tag;
   frist: Frist;
-  /** Nur ohne Verkauf: erster Tag, an dem der Verkauf wegen eigener Nutzung frei wäre, wenn sie so weitergeht */
-  freiDurchNutzungAb: Tag | null;
+  /** Nur ohne Verkauf: ab wann und unter welchen Bedingungen der ganze Verkauf wegen eigener Nutzung frei wäre */
+  freiDurchNutzung: Zeitfenster | null;
   verkauf: Verkaufsrechnung | null;
 }
 
@@ -74,7 +74,7 @@ function rechneVerkauf(o: Verkaufsobjekt, frist: Frist, heute: Tag): Verkaufsrec
 
   const urteile = o.teile.map((t): { teil: Objektteil; frei: Ausnahme | null } => {
     const frei = pruefeNutzung(t.nutzung, v.vertragAm, v.uebergangAm, o.scheidung?.trennungAm ?? null);
-    if (frei === "unklar") throw new SteuernFehler(`${wo}, „${t.name}“: Der Vertrag und die Übergabe liegen in verschiedenen Jahren. Ob der Verkauf wegen eigener Nutzung frei ist, hängt davon ab, welches Jahr zählt. Das ist nicht amtlich belegt. Bitte an eine Steuerberatung wenden.`);
+    if (frei === "unklar") throw new SteuernFehler(`${wo}, „${t.name}“: Der Vertrag und die Übergabe liegen in verschiedenen Jahren. Ob der Verkauf wegen eigener Nutzung frei ist, hängt davon ab, welcher der beiden Tage zählt. Das ist nicht amtlich belegt. Bitte an eine Steuerberatung wenden.`);
     return { teil: t, frei };
   });
   const pflichtig = urteile.filter((u) => u.frei === null).map((u) => u.teil);
@@ -101,11 +101,9 @@ function rechneVerkauf(o: Verkaufsobjekt, frist: Frist, heute: Tag): Verkaufsrec
 
 function rechneObjekt(o: Verkaufsobjekt, jahre: number, heute: Tag): Objektergebnis {
   const frist = zehnjahresfrist(o.erwerb.vertragAm, jahre);
-  const frei = o.verkauf === null ? o.teile.map((t) => freiDurchNutzung(t.nutzung, heute)) : [];
-  const bekannt = frei.filter((t): t is Tag => t !== null);
   return {
     objekt: o.objekt, anteil: o.anteil, fristbeginn: o.erwerb.vertragAm, frist,
-    freiDurchNutzungAb: frei.length > 0 && bekannt.length === frei.length ? bekannt.reduce((a, b) => (a > b ? a : b)) : null,
+    freiDurchNutzung: o.verkauf === null ? freiDurchNutzung(o.teile.map((t) => t.nutzung), heute, o.scheidung?.trennungAm ?? null) : null,
     verkauf: rechneVerkauf(o, frist, heute),
   };
 }
@@ -144,7 +142,7 @@ export function berechneImmobilienverkauf(inhalt: string, heute: Tag): Immobilie
   const formular = formularwerte(pflichtig, wissen);
   const teilweise = objekte.some((o) => o.verkauf?.stand === "teilweise");
   const geteilt = pflichtig.some((o) => o.anteil.zaehler < o.anteil.nenner);
-  const scheidung = objekte.some((o) => o.verkauf?.teile.some((t) => t.frei === "scheidung"));
+  const scheidung = objekte.some((o) => o.verkauf?.teile.some((t) => t.frei === "scheidung") || o.freiDurchNutzung?.bedingungen.includes("scheidung"));
   const schnell = mitAngaben.some(({ angaben: o, pflichtig: p }) => p && o.verkauf !== null && o.verkauf.vertragAm < steuerfreiAb(o.erwerb.vertragAm, 5));
   const geschenkt = mitAngaben.some((o) => o.pflichtig && o.angaben.unentgeltlich !== null);
 
@@ -160,7 +158,7 @@ export function berechneImmobilienverkauf(inhalt: string, heute: Tag): Immobilie
     ...(formular.length > 0 ? ["Im Formular stehen volle Euro, zu deinen Gunsten gerundet. Die Zeilen können deshalb um wenige Euro vom Gewinn abweichen. Für die Freigrenze rechnet das Programm mit Cent."] : []),
     ...(d.objekteInFuenfJahren > 1 || schnell ? [`Achtung, Gewerbe: Auch wer weniger als ${wissen.wert("objektgrenze") + 1} Objekte in fünf Jahren verkauft, kann damit ein Gewerbe haben, wenn schon beim Kauf oder Bau ein schneller Verkauf geplant war. Dann gelten andere Regeln, und Gewerbesteuer kommt dazu. Kommen später Verkäufe dazu, kann das auch diesen betreffen.`] : []),
     ...(objekte.some((o) => o.verkauf?.geplant) ? ["Mindestens ein Verkauf ist erst geplant. Ändert sich ein Tag oder Betrag, rechne neu."] : []),
-    ...(objekte.some((o) => o.freiDurchNutzungAb !== null) ? ["„Frei durch eigene Nutzung“ gilt nur, wenn du bis dahin selbst dort wohnst und das Jahr davor ohne Unterbrechung. Der Kaufvertrag darf nicht früher sein."] : []),
+    ...(objekte.some((o) => o.freiDurchNutzung !== null) ? ["„Frei durch eigene Nutzung“ gilt nur, solange die genannten Bedingungen bis zur Übergabe stimmen. Der Kaufvertrag darf nicht früher sein. Trag den geplanten Verkauf unter „verkauf“ ein, dann prüft das Programm genau diese Tage."] : []),
   ];
   const offen = [
     ...(scheidung ? ["Scheidung: Die Ausnahme steht seit Dezember 2026 im Gesetz und gilt für alle offenen Fälle (§ 23 Abs. 1 Satz 1 Nr. 1 Satz 4, § 52 Abs. 31 EStG). Wie das Finanzamt sie auslegt, ist noch nicht veröffentlicht."] : []),

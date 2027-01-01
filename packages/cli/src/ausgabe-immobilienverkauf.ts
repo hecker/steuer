@@ -1,11 +1,16 @@
-import { type Ausnahme, type Immobilienverkaufsergebnis, type Objektergebnis, type Verkaufsrechnung, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Ausnahme, type Bedingung, type Immobilienverkaufsergebnis, type Objektergebnis, type Verkaufsrechnung, alsText, tagAlsText } from "@steuern/rechenkern";
 import { rechnung } from "./ausgabe-holding.ts";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const GRUND: Record<Ausnahme, string> = {
   "immer-selbst": "frei, immer selbst bewohnt",
-  "drei-jahre": "frei, im Jahr des Verkaufs und in den zwei Jahren davor selbst bewohnt",
+  "drei-jahre": "frei, im Jahr des Verkaufs oder Auszugs und in den zwei Jahren davor selbst bewohnt",
   scheidung: "frei, bis zur Trennung selbst bewohnt und wegen Scheidung verkauft",
+};
+const BEDINGUNG: Record<Exclude<Bedingung, "jahr">, string> = {
+  bewohnt: "du bis zur Übergabe dort wohnst",
+  leer: "es bis zur Übergabe leer bleibt und du nachweisen kannst, dass du verkaufen willst",
+  scheidung: "der Verkauf Teil oder Folge der Scheidungsvereinbarung oder des Scheidungsverfahrens ist",
 };
 const STAND: Record<Verkaufsrechnung["stand"], string> = {
   "frist-vorbei": "steuerfrei, die zehn Jahre sind vorbei",
@@ -16,13 +21,13 @@ const STAND: Record<Verkaufsrechnung["stand"], string> = {
 const flaeche = (hundertstel: number): string => `${Math.trunc(hundertstel / 100)},${String(hundertstel % 100).padStart(2, "0")} m²`;
 
 function objekt(o: Objektergebnis): string[] {
-  const { frist: f, verkauf: v } = o;
+  const { frist: f, freiDurchNutzung: n, verkauf: v } = o;
   const geteilt = o.anteil.zaehler < o.anteil.nenner;
   const zeilen = [
     "", `${o.objekt}${geteilt ? `, dein Anteil ${o.anteil.zaehler}/${o.anteil.nenner}` : ""}`,
     `Die zehn Jahre laufen seit ${tagAlsText(o.fristbeginn)} und enden am ${tagAlsText(f.endet)}.`,
-    `Erster steuerfreier Tag für den Kaufvertrag: ${tagAlsText(f.sicherAb)}${f.sicherAb === f.freiAb ? "" : `. Das Ende fällt auf ein Wochenende oder einen Feiertag. Nach dem Kalender wäre es der ${tagAlsText(f.freiAb)}, das ist aber nicht amtlich belegt`}.`,
-    ...(o.freiDurchNutzungAb === null ? [] : [`Frei durch eigene Nutzung: ab ${tagAlsText(o.freiDurchNutzungAb)}, wenn du bis zum Verkauf dort wohnst.`]),
+    `Nach zehn Jahren, erster steuerfreier Tag für den Kaufvertrag: ${tagAlsText(f.sicherAb)}${f.sicherAb === f.freiAb ? "" : `. Das Ende fällt auf ein Wochenende oder einen Feiertag. Nach dem Kalender wäre es der ${tagAlsText(f.freiAb)}, das ist aber nicht amtlich belegt`}.`,
+    ...(n === null ? [] : [`Frei durch eigene Nutzung: schon ab ${tagAlsText(n.ab)}, wenn ${n.bedingungen.filter((b) => b !== "jahr").map((b) => BEDINGUNG[b]).concat(n.bis === null ? [] : [`Vertrag und Übergabe spätestens am ${tagAlsText(n.bis)} sind`]).join(" und ")}.`]),
   ];
   if (v === null) return [...zeilen, "Noch kein Verkauf eingetragen."];
   zeilen.push(`Verkauf am ${tagAlsText(v.vertragAm)}${v.geplant ? " (geplant)" : ""}: ${STAND[v.stand]}.`);

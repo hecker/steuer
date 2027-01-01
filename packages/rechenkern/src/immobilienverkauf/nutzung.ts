@@ -1,4 +1,4 @@
-import { type Tag, jahrVon, landesfeiertage, keinWerktag, plusTage, tag } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, landesfeiertage, keinWerktag, plusTage, spaeterer, tag } from "../gemeinsam/datum.ts";
 import { steuerfreiAb } from "../krypto/krypto.ts";
 import type { Nutzung, Nutzungszeit } from "./format.ts";
 
@@ -18,47 +18,84 @@ function ausschliesslich(a: readonly Abschnitt[]): boolean {
   return /^v*e+n*$/.test(muster);
 }
 
-/** Letzte zusammenhängende Zeit mit eigener Nutzung, und ob danach nur noch Leerstand bis zum Ende kam */
-function letzteEigene(a: readonly Abschnitt[]): { von: Tag; bis: Tag; danachLeer: boolean } | null {
-  let ende = a.length - 1;
-  while (ende >= 0 && !EIGEN.has((a[ende] as Abschnitt).art)) ende--;
-  if (ende < 0) return null;
-  let anfang = ende;
-  while (anfang > 0 && EIGEN.has((a[anfang - 1] as Abschnitt).art)) anfang--;
-  const danach = a.slice(ende + 1);
-  return { von: (a[anfang] as Abschnitt).von, bis: (a[ende] as Abschnitt).bis, danachLeer: danach.length > 0 && danach.every((x) => x.art === "leer-nach-auszug") };
+interface Zeit { von: Tag; bis: Tag }
+
+/** Jede zusammenhängende Zeit mit eigener Nutzung. leer: danach kam bis zum Ende nur noch Leerstand nach dem Auszug. */
+function eigeneZeiten(a: readonly Abschnitt[]): (Zeit & { leer: boolean })[] {
+  const zeiten: (Zeit & { leer: boolean })[] = [];
+  a.forEach((x, i) => {
+    if (!EIGEN.has(x.art)) return;
+    const letzte = zeiten.at(-1);
+    const danach = a.slice(i + 1);
+    const leer = danach.length > 0 && danach.every((y) => y.art === "leer-nach-auszug");
+    const vorher = a[i - 1];
+    if (letzte && vorher && EIGEN.has(vorher.art)) Object.assign(letzte, { bis: x.bis, leer });
+    else zeiten.push({ von: x.von, bis: x.bis, leer });
+  });
+  return zeiten;
 }
 
 /** Am 31.12. des vorvorigen Jahres, das ganze Vorjahr und am 1.1. selbst bewohnt (EStH 2025, Anhang 26, Fußnote 251) */
-const dreiJahre = (z: { von: Tag; bis: Tag }, jahr: number): boolean => z.von <= tag(jahr - 2, 12, 31) && z.bis >= tag(jahr, 1, 1);
+const dreiJahre = (z: Zeit, jahr: number): boolean => z.von <= tag(jahr - 2, 12, 31) && z.bis >= tag(jahr, 1, 1);
+
+/** Drei Jahre bis zum Jahr des Auszugs, danach nur noch leer (Rz. 25 letzter Satz) */
+const leerNachDreiJahren = (a: readonly Abschnitt[]): boolean => eigeneZeiten(a).some((z) => z.leer && dreiJahre(z, jahrVon(z.bis)));
+/** Was nach diesen Tagen im selben Jahr kommt, schadet nicht. Deshalb zählt jede Zeit, nicht nur die letzte. */
+const dreiJahreBis = (a: readonly Abschnitt[], jahr: number): boolean => eigeneZeiten(a).some((z) => dreiJahre(z, jahr));
+
+function bisZurTrennung(nutzung: readonly Nutzungszeit[], trennungAm: Tag): boolean {
+  // Der Tag der Trennung gehört noch zur Zeit davor, auch wenn die nächste Nutzung an ihm beginnt.
+  const a = abschnitte(nutzung.filter((n) => n.ab < trennungAm), trennungAm);
+  return (ausschliesslich(a) && a.at(-1)?.art !== "leer-nach-auszug") || dreiJahreBis(a, jahrVon(trennungAm));
+}
 
 export type Ausnahme = "immer-selbst" | "drei-jahre" | "scheidung";
-/** unklar: Das Ergebnis hängt davon ab, ob das Jahr des Vertrags oder des Übergangs zählt. */
+/** unklar: Das Ergebnis hängt davon ab, ob der Tag des Vertrags oder des Übergangs zählt. */
 export type Nutzungsurteil = Ausnahme | "unklar" | null;
 
 export function pruefeNutzung(nutzung: readonly Nutzungszeit[], vertragAm: Tag, uebergangAm: Tag, trennungAm: Tag | null): Nutzungsurteil {
-  const a = abschnitte(nutzung, uebergangAm);
-  if (ausschliesslich(a)) return "immer-selbst";
-  const z = letzteEigene(a);
-  const jahre = z === null ? [] : z.danachLeer ? [jahrVon(z.bis)] : [...new Set([jahrVon(vertragAm), jahrVon(uebergangAm)])];
-  const urteile = jahre.map((j) => z !== null && dreiJahre(z, j));
-  if (urteile.length > 0 && urteile.every(Boolean)) return "drei-jahre";
-  if (trennungAm !== null) {
-    // Der Tag der Trennung gehört noch zur Zeit davor, auch wenn die nächste Nutzung an ihm beginnt.
-    const bisTrennung = abschnitte(nutzung.filter((n) => n.ab < trennungAm), trennungAm);
-    const t = letzteEigene(bisTrennung);
-    if (/^v*e+$/.test(bisTrennung.map((x) => (EIGEN.has(x.art) ? "e" : x.art === "leer-vor-einzug" ? "v" : "x")).join(""))) return "scheidung";
-    if (t !== null && t.bis === trennungAm && dreiJahre(t, jahrVon(trennungAm))) return "scheidung";
-  }
+  if (ausschliesslich(abschnitte(nutzung, uebergangAm))) return "immer-selbst";
+  const urteile = [vertragAm, uebergangAm].map((ende) => {
+    const a = abschnitte(nutzung, ende);
+    return dreiJahreBis(a, jahrVon(ende)) || leerNachDreiJahren(a);
+  });
+  if (urteile.every(Boolean)) return "drei-jahre";
+  if (trennungAm !== null && bisZurTrennung(nutzung, trennungAm)) return "scheidung";
   return urteile.some(Boolean) ? "unklar" : null;
 }
 
-/** Erster Tag, an dem ein Verkauf durch eigene Nutzung frei wäre, wenn alles so bleibt. null: zurzeit nicht selbst bewohnt. */
-export function freiDurchNutzung(nutzung: readonly Nutzungszeit[], heute: Tag): Tag | null {
+/** Wovon ein freier Verkauf noch abhängt: dort wohnen bleiben, leer lassen, Scheidungsvereinbarung, Verkauf noch in diesem Jahr */
+export type Bedingung = "bewohnt" | "leer" | "scheidung" | "jahr";
+export interface Zeitfenster {
+  ab: Tag;
+  /** Letzter Tag für Vertrag und Übergabe. null: kein Ende, solange die Bedingungen stimmen */
+  bis: Tag | null;
+  bedingungen: Bedingung[];
+}
+
+/** Wann ein Teil durch eigene Nutzung frei wäre, wenn alles so bleibt wie heute. Das Fenster ohne Ende steht vorn. */
+function fenster(nutzung: readonly Nutzungszeit[], heute: Tag, trennungAm: Tag | null): Zeitfenster[] {
   const a = abschnitte(nutzung, heute);
-  const z = letzteEigene(a);
-  if (z === null || z.bis !== heute) return null;
-  return ausschliesslich(a) ? heute : tag(jahrVon(z.von) + 2, 1, 1);
+  const jahr = jahrVon(heute);
+  const z = eigeneZeiten(a).at(-1);
+  const wohntDort = z !== undefined && z.bis === heute;
+  const ergebnis: Zeitfenster[] = [];
+  if (wohntDort) ergebnis.push({ ab: ausschliesslich(a) ? heute : spaeterer(heute, tag(jahrVon(z.von) + 2, 1, 1)), bis: null, bedingungen: ["bewohnt"] });
+  else if (ausschliesslich(a) || leerNachDreiJahren(a)) ergebnis.push({ ab: heute, bis: null, bedingungen: ["leer"] });
+  if (trennungAm !== null && bisZurTrennung(nutzung, trennungAm)) ergebnis.push({ ab: heute, bis: null, bedingungen: ["scheidung"] });
+  if (dreiJahreBis(a, jahr)) ergebnis.push({ ab: heute, bis: tag(jahr, 12, 31), bedingungen: ["jahr"] });
+  return ergebnis;
+}
+
+/** Erstes Fenster, in dem alle Teile durch eigene Nutzung frei wären. null: keines, wenn alles so bleibt. */
+export function freiDurchNutzung(teile: readonly (readonly Nutzungszeit[])[], heute: Tag, trennungAm: Tag | null): Zeitfenster | null {
+  const je = teile.map((n) => fenster(n, heute, trennungAm));
+  for (const ab of je.flat().map((f) => f.ab).sort()) {
+    const passend = je.map((alle) => alle.find((f) => f.ab <= ab && (f.bis === null || f.bis >= ab)));
+    if (!passend.every((f) => f !== undefined)) continue;
+    return { ab, bis: passend.map((f) => f.bis).filter((t) => t !== null).sort()[0] ?? null, bedingungen: [...new Set(passend.flatMap((f) => f.bedingungen))] };
+  }
+  return null;
 }
 
 export interface Frist {
