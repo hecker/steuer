@@ -1,7 +1,7 @@
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { jahrDerZahlung } from "../euer/abfluss.ts";
-import { jahrVon, monatVon, tag } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, plusMonate, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
@@ -55,13 +55,15 @@ function leseGebaeude(l: HoldingLeser, jahr: number, wissen: Wissen, ganz: boole
     if (stichtag > uebergang) l.melde("„baubeginnOderKaufvertrag“ liegt nach „uebergang“.");
   }
   const nachtraeglich = l.liste("nachtraeglicheKosten", (n) => {
-    const eintrag = { text: n.text("text"), jahr: n.ganzeZahl("jahr", Math.min(kaufjahr, jahr), jahr), betrag: n.groesserNull("betrag"), kaufnah: null as Kaufnah | null };
+    const eintrag = { text: n.text("text"), jahr: n.ganzeZahl("jahr", Math.min(kaufjahr, jahr), jahr), betrag: n.groesserNull("betrag"), kaufnah: n.antwort("kaufnah"), arbeiten: null as Kaufnah | null };
     const z = zuordnung(n);
     if (!ganz && z === "vermietet") n.melde("Nachträgliche Kosten nur für den vermieteten Teil werden nicht unterstützt, wenn du einen Teil selbst nutzt. Sie brauchen eine eigene Abschreibung.");
-    if (n.antwort("kaufnah")) {
-      if (erwerb !== "kauf") n.melde("„kaufnah“ gibt es nur nach einem Kauf.");
-      eintrag.kaufnah = { text: eintrag.text, leistung: n.tag("leistung"), netto: n.groesserNull("netto"), zuordnung: z };
-      if (eintrag.kaufnah.netto > eintrag.betrag) n.melde("„netto“ ist höher als „betrag“.");
+    if (eintrag.kaufnah && erwerb !== "kauf") n.melde("„kaufnah“ gibt es nur nach einem Kauf.");
+    const fragen = !eintrag.kaufnah && erwerb === "kauf" && (kannKaufnahSein(uebergang, eintrag.jahr, wissen) || n.hat("erweiterung"));
+    if (fragen && !n.hat("erweiterung")) n.melde("„erweiterung“ fehlt: Wurde die Wohnung größer, z. B. durch Anbau oder Ausbau des Dachs? Dann true. Sonst false, dazu „leistung“ und „netto“. Auch Arbeiten, die die Wohnung deutlich besser machen, zählen für die 15-%-Grenze (§ 6 Abs. 1 Nr. 1a EStG).");
+    else if (eintrag.kaufnah || fragen && !n.jaNein("erweiterung", false)) {
+      eintrag.arbeiten = { text: eintrag.text, leistung: n.tag("leistung"), netto: n.groesserNull("netto"), zuordnung: z };
+      if (eintrag.arbeiten.netto > eintrag.betrag) n.melde("„netto“ ist höher als „betrag“.");
     }
     return eintrag;
   });
@@ -101,11 +103,11 @@ export function leseVermietung(json: string): Vermietung {
   };
 
   const hinweise: string[] = [];
+  const objekt = kopf.text("objekt");
+  const eigentumswohnung = kopf.antwort("eigentumswohnung");
+  const gebaeude = leseGebaeude(kopf.abschnitt("gebaeude"), jahr, wissen, ganz, zuordnung);
   const v: Vermietung = {
-    jahr, flaeche, hinweise,
-    objekt: kopf.text("objekt"),
-    eigentumswohnung: kopf.antwort("eigentumswohnung"),
-    gebaeude: leseGebaeude(kopf.abschnitt("gebaeude"), jahr, wissen, ganz, zuordnung),
+    jahr, flaeche, hinweise, objekt, eigentumswohnung, gebaeude,
     wohnungen: kopf.liste("wohnungen", (l) => ({ name: l.text("name"), vereinbart: l.groesserNull("vereinbarteWarmmiete"), ortsueblich: l.groesserNull("ortsueblicheWarmmiete"), angehoerige: l.antwort("angehoerige") })),
     einnahmen: kopf.liste("einnahmen", (l) => leseGeld(l, EINNAHME_ARTEN, jahr, tage, hinweise)),
     ausgaben: kopf.liste("ausgaben", (l) => ({ ...leseGeld(l, KOSTEN_ARTEN, jahr, tage, hinweise), zuordnung: zuordnung(l) })),
@@ -125,7 +127,14 @@ export function leseVermietung(json: string): Vermietung {
     }),
     weitereArbeiten: kopf.liste("weitereArbeiten", (l) => ({ text: l.text("text"), leistung: l.tag("leistung"), netto: l.groesserNull("netto"), zuordnung: zuordnung(l) })),
     erhaltungFrueher: kopf.liste("erhaltungFrueher", (l) => {
-      const e = { jahr: l.ganzeZahl("jahr", jahr - wissen.wert("verteilungHoechstens") + 1, jahr - 1), betrag: l.groesserNull("betrag"), jahre: l.ganzeZahl("jahre", wissen.wert("verteilungMindestens"), wissen.wert("verteilungHoechstens")) };
+      const e = { jahr: l.ganzeZahl("jahr", jahr - wissen.wert("verteilungHoechstens") + 1, jahr - 1), betrag: l.groesserNull("betrag"), jahre: l.ganzeZahl("jahre", wissen.wert("verteilungMindestens"), wissen.wert("verteilungHoechstens")), netto: 0 };
+      const netto = l.hat("netto") ? l.positiv("netto") : null;
+      if (netto !== null && netto > e.betrag) l.melde("„netto“ ist höher als „betrag“.");
+      // Lange nach dem Kauf zählt die Angabe nicht, auch wenn sie dasteht.
+      if (gebaeude.erwerb === "kauf" && kannKaufnahSein(gebaeude.uebergang, e.jahr, wissen)) {
+        if (netto !== null) e.netto = netto;
+        else l.melde(`„netto“ fehlt: Was kosteten diese Arbeiten ohne Umsatzsteuer, soweit sie bis zum ${tagAlsText(endeKaufnah(gebaeude.uebergang, wissen))} gemacht wurden? Sie zählen für die 15-%-Grenze. Ohne jährliche Wartung und später entstandene Schäden, bei keinen anderen Arbeiten "0,00". Stehen sie schon unter „weitereArbeiten“, nimm sie dort heraus.`);
+      }
       if (e.jahr + e.jahre <= jahr) l.melde(`Die Verteilung aus ${e.jahr} endete schon ${e.jahr + e.jahre - 1}. Lass den Eintrag weg.`);
       return e;
     }),
@@ -138,7 +147,7 @@ export function leseVermietung(json: string): Vermietung {
   };
   v.erhaltung.forEach((e) => vorher("erhaltung", e.text, e.leistung));
   v.weitereArbeiten.forEach((e) => vorher("weitereArbeiten", e.text, e.leistung));
-  v.gebaeude.nachtraeglich.forEach((n) => n.kaufnah && vorher("nachtraeglicheKosten", n.text, n.kaufnah.leistung));
+  v.gebaeude.nachtraeglich.forEach((n) => n.arbeiten && vorher("nachtraeglicheKosten", n.text, n.arbeiten.leistung));
   const verteilt = new Set(v.erhaltung.map((e) => e.verteilenAufJahre).filter((n) => n > 1));
   if (verteilt.size > 1) fehler.push("erhaltung: Alle Reparaturen, die du verteilst, brauchen für ein Jahr dieselbe Zahl in „verteilenAufJahre“ (R 21.1 Abs. 6 EStR).");
   const jahre = v.erhaltungFrueher.map((e) => e.jahr);
@@ -151,4 +160,7 @@ export function leseVermietung(json: string): Vermietung {
 }
 
 /** Letzter Tag, an dem Arbeiten noch für die 15-%-Grenze zählen */
-export const endeKaufnah = (uebergang: string, jahre: number): string => tag(jahrVon(uebergang) + jahre, monatVon(uebergang), Number(uebergang.slice(8)));
+export const endeKaufnah = (uebergang: Tag, wissen: Wissen): Tag => plusMonate(uebergang, 12 * wissen.wert("kaufnahJahre"));
+
+/** Können Kosten dieses Jahres Arbeiten aus den drei Jahren betreffen? Ein Jahr Luft, weil Rechnung und Zahlung später kommen können. */
+const kannKaufnahSein = (uebergang: Tag, jahr: number, wissen: Wissen): boolean => jahr <= jahrVon(endeKaufnah(uebergang, wissen)) + 1;

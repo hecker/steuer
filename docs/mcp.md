@@ -7,7 +7,7 @@ Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite n
 ## Was der Server darf
 
 - **Lesen, sonst nichts.** Er ändert keine Datei und sendet nichts an das Finanzamt.
-- **Nur in einem Ordner,** den du beim Einrichten nennst. Alles außerhalb, versteckte Dateien und symbolische Links lehnt er ab. Deinen ganzen Benutzerordner nimmt er nicht.
+- **Nur in einem Ordner,** den du beim Einrichten nennst. Alles außerhalb, versteckte Dateien und symbolische Links lehnt er ab. Deinen ganzen Benutzerordner nimmt er nicht, egal wie du ihn schreibst.
 - **Kein Netz.** Er öffnet keine Verbindung und keinen Port.
 - **Kein Passwort, kein Zertifikat.** Er fragt nie danach.
 

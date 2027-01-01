@@ -1,7 +1,5 @@
-import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { sep } from "node:path";
-import { eingabepfad, ermittleStand, oeffneOrdner, standText } from "@steuern/umgebung";
+import { eingabepfad, enthaelt, ermittleStand, oeffneOrdner, standText } from "@steuern/umgebung";
 import { bediene } from "./protokoll.ts";
 
 const HILFE = `Aufruf:
@@ -30,8 +28,7 @@ try {
 } catch {
   beende(`„${eingabepfad(args[0])}“ ist kein Ordner oder lässt sich nicht öffnen.`, 1);
 }
-const zuhause = realpathSync(homedir());
-if (`${zuhause}${sep}`.startsWith(wurzel.endsWith(sep) ? wurzel : `${wurzel}${sep}`)) {
+if (enthaelt(wurzel, homedir())) {
   beende("Das ist dein ganzer Benutzerordner oder mehr. Bitte nur den Ordner mit deinen Steuerunterlagen freigeben, z. B. ~/Steuern.", 1);
 }
 

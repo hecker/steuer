@@ -8,7 +8,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 
 ![Übersicht der App mit einem erfundenen Fotostudio: Die Umsatzsteuer für das 3. Quartal 2026 ist bis 12.10.2026 fällig, 476,92 € sind zu zahlen.](docs/bilder/app-beispiel.png)
 
-**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own tax filings: the advance and the annual VAT return, the cash-based profit statement (EÜR), the income tax return of single people with one business, and the annual accounts of a small holding company. Agent skills in the open [Agent Skills](https://agentskills.io) format read the receipts. A tested TypeScript engine does the maths, the AI agent never does. Nothing is submitted to the tax office. The project is in German because the law, the forms and ELSTER are. Issues in English are welcome.
+**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own tax filings: the advance and the annual VAT return, the cash-based profit statement (EÜR), the income tax return of single people, couples and families, including wages, rental and capital income, and the annual accounts of small companies (GmbH and UG), with or without day-to-day business. Agent skills in the open [Agent Skills](https://agentskills.io) format read the receipts. A tested TypeScript engine does the maths, the AI agent never does. Nothing is submitted to the tax office. The project is in German because the law, the forms and ELSTER are. Issues in English are welcome.
 
 ## Was geht heute?
 
