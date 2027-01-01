@@ -257,7 +257,7 @@ test("Holding: Konto nur mit Begründung, Auszug bricht ab", () => {
 test("Alle Formate: Beispiel ohne Offenes geht durch, mit Schätzung nicht", () => {
   const faelle: [string[], Partial<Abgabeeingabe>?][] = [
     [["gmbh-2026.json", "gmbh-abschluss-2026.json"]], [["maklerin-2025.json", "gewerbesteuer-2025.json"]],
-    [["maklerin-einkommensteuer-2025.json", "maklerin-2025.json"]], [["vermietung-2025.json"], { konto: null }], [["vermietungen-2025.json"], { konto: null }], [["anlage-n-2026.json"], { konto: null }],
+    [["maklerin-einkommensteuer-2025.json", "maklerin-2025.json"]], [["ausland-einkommensteuer-2025.json", "maklerin-2025.json", "ausland-vermietungen-2025.json", "ausland-2025.json"]], [["vermietung-2025.json"], { konto: null }], [["vermietungen-2025.json"], { konto: null }], [["anlage-n-2026.json"], { konto: null }],
     [["anlage-kap-2026.json"], { konto: null }], [["krypto-2026.json"], { konto: null, jahr: 2026 }], [["schenkung-2026.json"], { konto: null }], [["anteilstausch-2026.json"], { konto: null }],
   ];
   for (const [namen, mehr] of faelle) {
@@ -291,6 +291,7 @@ test("Was nicht geht, bricht ab", () => {
   bricht(nur("liquidation-2027.json"), /nur Zahlen, auch aus geplanten/);
   bricht(nur("gmbh-abschluss-2026.json"), /Nenn zuerst die Buchungsdatei/);
   bricht(nur("gewerbesteuer-2025.json"), /Nenn zuerst die Buchungsdatei/);
+  bricht(nur("ausland-2025.json"), /Nenn zuerst die Einkommensteuerdatei/);
   bricht(nur("krypto-2026.json"), /--jahr 2026/);
   bricht(nur("holding-2026.json", { zeitraum: "2026-Q1" }), /nur zu einer Buchungsdatei/);
   bricht(nur("vermietung-2025.json", { konto: VON_HAND }), /keinen Kontoabgleich/);

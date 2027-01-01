@@ -4,6 +4,7 @@ import { jahrDerZahlung } from "../euer/abfluss.ts";
 import { type Tag, jahrVon, plusMonate, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { regelFuer, unbekannterStaat } from "../ausland/staaten.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
   EINNAHME_ARTEN, ERHALTUNG_ARTEN, type Geldbewegung, KOSTEN_ARTEN, VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Kaufnah, type Vermietung, ZUORDNUNGEN, type Zuordnung,
@@ -115,9 +116,14 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   const hinweise: string[] = [];
   const objekt = kopf.text("objekt");
   const eigentumswohnung = kopf.antwort("eigentumswohnung");
+  const staat = kopf.hat("staat") ? kopf.text("staat") : null;
+  const regel = staat ? regelFuer(staat, jahr) : null;
+  if (staat === "Deutschland") kopf.melde("„staat“ gibt es nur für Objekte im Ausland. Lass das Feld weg.");
+  else if (staat && regel === null) kopf.melde(unbekannterStaat(staat, jahr));
+  else if (staat && gemeinsam) kopf.melde("„staat“: Eine gemeinsame Vermietung im Ausland mit eigener Feststellungserklärung wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
   const gebaeude = leseGebaeude(kopf.abschnitt("gebaeude"), jahr, wissen, ganz, zuordnung);
   const v: Vermietung = {
-    jahr, flaeche, hinweise, objekt, eigentumswohnung, gebaeude,
+    jahr, flaeche, hinweise, objekt, staat, eigentumswohnung, gebaeude,
     wohnungen: kopf.liste("wohnungen", (l) => ({ name: l.text("name"), vereinbart: l.groesserNull("vereinbarteWarmmiete"), ortsueblich: l.groesserNull("ortsueblicheWarmmiete"), angehoerige: l.antwort("angehoerige") })),
     einnahmen: kopf.liste("einnahmen", (l) => leseGeld(l, EINNAHME_ARTEN, jahr, tage, hinweise)),
     ausgaben: kopf.liste("ausgaben", (l) => ({ ...leseGeld(l, KOSTEN_ARTEN, jahr, tage, hinweise), zuordnung: zuordnung(l) })),
@@ -150,6 +156,7 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
     }),
   };
   kopf.unbekannteFelder();
+  if (regel && !regel.eu && gebaeude.abschreibung === "degressiv") fehler.push("gebaeude: Die degressive Abschreibung gibt es nur für Gebäude in der EU und im EWR (§ 7 Abs. 5a EStG). Nimm „linear“.");
 
   const { uebergang } = v.gebaeude;
   const vorher = (wo: string, text: string, leistung: string): void => {

@@ -1,6 +1,6 @@
 # Vermietungsdatei
 
-Eine JSON-Datei je Jahr für vermietete Wohnungen und Häuser in Deutschland, die dir privat gehören. Gehört dir ein Objekt allein, reicht das Format auf dieser Seite. Für mehrere Objekte, gemeinsames Eigentum von Ehepaaren, geteilte Darlehen und den Vergleich mit dem Vorjahr gibt es [eine Datei für alle](#mehrere-objekte). Gehört es mehreren, die keine gemeinsame Steuererklärung abgeben, rechnet der Befehl `feststellung` die Anteile. Daraus rechnet das Programm den Überschuss für die **Anlage V** der Einkommensteuererklärung ([§ 21 EStG](https://www.gesetze-im-internet.de/estg/__21.html)).
+Eine JSON-Datei je Jahr für vermietete Wohnungen und Häuser, die dir privat gehören, in Deutschland und [einigen anderen Staaten](auslandsdatei.md#was-geht). Gehört dir ein Objekt allein, reicht das Format auf dieser Seite. Für mehrere Objekte, gemeinsames Eigentum von Ehepaaren, geteilte Darlehen und den Vergleich mit dem Vorjahr gibt es [eine Datei für alle](#mehrere-objekte). Gehört es mehreren, die keine gemeinsame Steuererklärung abgeben, rechnet der Befehl `feststellung` die Anteile. Daraus rechnet das Programm den Überschuss für die **Anlage V** der Einkommensteuererklärung ([§ 21 EStG](https://www.gesetze-im-internet.de/estg/__21.html)).
 
 ```sh
 pnpm steuern anlage-v <datei>          # zum Lesen
@@ -29,6 +29,7 @@ Nehmt für eine Wohnung nur einen Weg, sonst zählt sie doppelt. `est` bricht da
 | `format` | `"steuern-vermietung/1"` |
 | `jahr` | Steuerjahr |
 | `objekt` | Name für die Ausgabe |
+| `staat` | nur im Ausland, sonst weglassen: z. B. `"Spanien"`. Die Steuer von dort gehört nicht in diese Datei, sondern in die [Auslandsdatei](auslandsdatei.md). Gerechnet wird trotzdem nach deutschem Recht und in Euro |
 | `eigentumswohnung` | `true` oder `false` |
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/vermietung/format.ts) |
 | `wohnflaeche` | `gesamt` und `vermietet` in Quadratmetern, z. B. `"72,50"`. Ist alles vermietet, sind beide gleich. Leer stehende Räume, die du vermieten willst, zählen zu `vermietet` |

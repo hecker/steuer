@@ -76,6 +76,12 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anlage V: Ob das Feld für die Kürzung bei verbilligter Vermietung Nachkommastellen nimmt. Das Programm nennt den Prozentsatz mit zwei Stellen und weist darauf hin.
 - Anlage V: Wie nach späteren Baukosten bei degressiver Abschreibung (§ 7 Abs. 5a EStG) weiter abzuschreiben ist. H 7.4 EStH nennt den Fall nicht. Das Programm bricht ab.
 - Anlage V: Ob die drei Jahre nach dem Kauf am gleichen Kalendertag oder am Tag davor enden. Das BMF-Schreiben vom 26.01.2026 (Rn. 62) sagt nur „taggenau“. Das Programm zählt den gleichen Kalendertag noch mit.
+- Ausland: Alle Zeilen der Anlage AUS für 2026. Den Vordruck haben wir am 01.01.2027 nicht gefunden. Das Programm zeigt die Zeilen als offen.
+- Ausland: Wie der Höchstbetrag nach § 34c EStG zu runden ist, steht nicht im Gesetz. Das Programm rundet auf volle Euro auf, wie das Beispiel in H 34c Abs. 3 EStH.
+- Ausland: Wie der Höchstbetrag zu rechnen ist, wenn Kapitalerträge im normalen Tarif besteuert werden. Nach § 34c Abs. 1 Satz 3 EStG zählen sie nicht mit. Das Programm nimmt Steuer und Einkommen aus der Rechnung ohne Kapitalerträge.
+- Ausland: Das Verzeichnis ausländischer Steuern ohne Abkommen (Anhang 12 II 1 EStH) hat den Stand 01.01.2025. Das Programm nutzt es auch für 2026.
+- Ausland: Die Abkommen mit Italien, Portugal und Polen sind aus Bildern des Bundesgesetzblatts gelesen, das mit der Schweiz in ihrer amtlichen Sammlung, Artikel 6 des Abkommens mit den USA auf Englisch.
+- Ausland: Wie bei einem Paar zu rechnen ist, wenn für denselben Staat eine Person anrechnet und die andere abzieht. R 34c Abs. 4 EStR erlaubt es, ein Beispiel gibt es nicht. Das Programm bricht ab.
 - Anlage N: Alle Zeilen für 2026, den Vordruck haben wir am 01.01.2027 nicht gefunden. Die Zeilen für 2025 stammen aus einem Nachdruck auf der Seite eines Softwareanbieters.
 - Anlage N: Wie Beträge mit Cent in Felder für ganze Euro kommen. Das Programm zeigt Cent.
 - Anlage N: Ob bei weniger als 10 % beruflicher Nutzung eines Arbeitsmittels etwas abziehbar ist. Das Programm bricht ab.

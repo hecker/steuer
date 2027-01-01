@@ -47,6 +47,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `gbr-2025.json`, `gbr-feststellung-2025.json`, `gbr-einkommensteuer-2025.json` | GbR mit drei Beteiligten: EÜR, Aufteilung für die Feststellungserklärung, Einkommensteuer einer Beteiligten |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
+| `ausland-einkommensteuer-2025.json`, `ausland-vermietungen-2025.json`, `ausland-2025.json` | die Maklerin mit vermieteten Wohnungen in Spanien und Großbritannien, zusammen mit `maklerin-2025.json` |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
@@ -133,6 +134,14 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
 - **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Maklerin mit zwei Wohnungen im Ausland 2025:** Betrieb und Abzüge wie oben, 60.868 € ohne die Wohnungen.
+
+- **Valencia:** Miete 12 × 800 = 9.600 €, minus 2 % von 120.000 = 2.400 € Abschreibung und 12 × 100 = 1.200 € Verwaltung: 6.000 €. In Deutschland steuerpflichtig. Zu versteuern: 66.868 €.
+- **Leeds:** 12 × 700 = 8.400 €, minus 2.200 und 1.200 €: 5.000 €. Steuerfrei, erhöht nur den Steuersatz.
+- **Steuersatz:** 66.868 + 5.000 = 71.868 €. Steuer 0,42 × 71.868 − 10.911,92 = 19.272 €, das sind 26,8158 %. Davon 66.868 € = 17.931 €.
+- **Anrechnung:** höchstens 17.931 × 6.000 / 66.868 = 1.608,9, also 1.609 €. Gezahlt sind in Spanien 1.140 €, alles zählt.
+- **Rest:** 17.931 − 1.140 − 7.168 € Gewerbesteuer = 9.623 €. Minus 6.000 € Vorauszahlungen: **3.623 €** Nachzahlung.
 
 **Zwei vermietete Wohnungen 2025:** Ein Darlehen über 200.000 € bezahlte 90.000 € für den Lindenweg, 60.000 € für die Hafenstraße und 50.000 € für Privates. Zinsen 12 × 500 = 6.000 €: 2.700 €, 1.800 € und 1.500 €, die nicht zählen.
 

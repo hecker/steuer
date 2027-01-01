@@ -7,7 +7,7 @@ export const EST_FORMAT = "steuern-einkommensteuer/1";
 export const EST_AUSSCHLUESSE = {
   partnerGestorben: "Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.",
   ehepaarGetrenntVeranlagt: "Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.",
-  ausland: "Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.",
+  ausland: "Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, die weder in der Auslandsdatei noch in der Datei zur Anlage KAP stehen.",
   rente: "Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.",
   kapitalOhneDatei: "Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.",
   weitereEinkuenfte: "Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.",

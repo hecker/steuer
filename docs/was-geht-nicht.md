@@ -10,7 +10,7 @@
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen, Freiberufler und GbR | 2025, 2026 |
-| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
+| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto und Miete aus einigen anderen Staaten | 2025, 2026 |
 | **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen** | Freiberufler, Einzelunternehmen, kleine GmbH und UG | 2026, 2027 |
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
@@ -27,7 +27,7 @@
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
-| **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
+| **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
@@ -137,7 +137,13 @@
 - Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)
 - Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)
 - Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs
-- Einkünfte aus dem Ausland, außer Kapitalerträgen aus der Datei zur Anlage KAP
+- Staaten, deren Abkommen hier nicht geprüft ist, z. B. Frankreich, Niederlande, Griechenland und Kroatien
+- Lohn für Arbeit im Ausland (Anlage N-AUS), Renten, Betriebsstätten und Beteiligungen im Ausland
+- Ein Jahr, in dem du zugezogen oder weggezogen bist, und Menschen ohne Wohnsitz in Deutschland (beschränkte Steuerpflicht)
+- Honorare und Lizenzen aus Staaten mit Abkommen, von denen dort Steuer einbehalten wurde
+- Gemeinsame Vermietung im Ausland, für die eine Feststellungserklärung nötig ist
+- Verluste aus Vermietung außerhalb der EU (§ 2a EStG)
+- Ob Anrechnung oder Abzug der ausländischen Steuer besser ist. Rechne beides mit je einer eigenen Datei
 - Private Verkäufe außer Krypto, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei
 - Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
@@ -155,7 +161,7 @@
 
 - Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.
 - Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.
-- Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.
+- Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, die weder in der Auslandsdatei noch in der Datei zur Anlage KAP stehen.
 - Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
 - Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.
 - Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.
@@ -174,6 +180,19 @@
 - Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).
 - Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.
 - Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).
+- Jemand von euch ist in diesem Jahr nach Deutschland gezogen oder weggezogen, oder hatte auch im Ausland eine Wohnung zur eigenen Nutzung.
+- Jemand hat im Ausland als Angestellter gearbeitet oder Lohn aus dem Ausland bekommen (Anlage N-AUS).
+- Jemand hat im Ausland ein Gewerbe, ein festes Büro oder eine Betriebsstätte, oder ist an einer ausländischen Gesellschaft mit mindestens 1 % oder als Mitunternehmer beteiligt.
+- Kunden oder Plattformen im Ausland haben von Honoraren oder Lizenzen Steuer einbehalten, und mit diesem Staat gibt es ein Doppelbesteuerungsabkommen.
+- Es gibt Zinsen, Dividenden oder Kursgewinne aus dem Ausland, die nicht in der Datei zur Anlage KAP stehen.
+- Jemand bekommt eine Rente oder Pension aus dem Ausland.
+- Jemand hat eine Immobilie im Ausland verkauft, oder ein Objekt wurde nicht das ganze Jahr nur zum Wohnen vermietet, sondern z. B. als Ferienwohnung.
+- Jemand ist Stifter oder Begünstigter einer ausländischen Familienstiftung oder eines Trusts.
+- Aus früheren Jahren gibt es einen noch nicht verrechneten Verlust aus einem Staat außerhalb der EU (§ 2a EStG).
+- Die ausländische Steuer gehört ganz oder zum Teil zu Einkünften eines anderen Jahres.
+- Du willst die ausländischen Einkünfte pauschal mit 25 % versteuern (§ 34c Abs. 5 EStG) oder eine fiktive Steuer anrechnen.
+- Der andere Staat lässt die Einkünfte wegen des Abkommens frei, besteuert sie nur ermäßigt oder ordnet sie anders ein als Deutschland.
+- Jemand ist Staatsbürger der USA oder hat eine Green Card.
 
 </details>
 
@@ -598,7 +617,7 @@
 - Die Vermietung ist umsatzsteuerpflichtig.
 - Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.
 - Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).
-- Die Wohnung liegt im Ausland, oder du wohnst im Ausland.
+- Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei.
 - Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung nimmt am besten die Datei für mehrere Objekte.
 - Die Wohnung gehört zu einem Betrieb.
 - Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.
@@ -1146,7 +1165,7 @@
 
 **Gar nicht enthalten**
 
-- Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnabrechnung für Beschäftigte
+- Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf

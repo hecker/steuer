@@ -41,6 +41,7 @@ import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { berechneHolding } from "../holding/abschluss.ts";
 import { HOLDING_FORMAT } from "../holding/format.ts";
 import { leseHolding } from "../holding/lesen.ts";
+import { AUSLAND_FORMAT } from "../ausland/format.ts";
 import { KRYPTO_FORMAT } from "../krypto/format.ts";
 import { berechneKrypto } from "../krypto/krypto.ts";
 import { LOHNSTEUER_FORMAT } from "../lohn/anmeldung-format.ts";
@@ -110,9 +111,10 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
 const NUR_ANLAGE: Readonly<Record<string, string>> = {
   [GMBH_FORMAT]: "Die Abschlussdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Abschlussdatei hinter --anlage.",
   [GEWST_FORMAT]: "Die Gewerbesteuerdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Gewerbesteuerdatei hinter --anlage.",
+  [AUSLAND_FORMAT]: "Die Auslandsdatei gehört zu einer Einkommensteuerdatei. Nenn zuerst die Einkommensteuerdatei und die Auslandsdatei hinter --anlage.",
 };
 const BEKANNT: ReadonlySet<string> = new Set([
-  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT,
+  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT, AUSLAND_FORMAT,
   ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, FESTSTELLUNG_FORMAT, ...Object.keys(NICHT_PRUEFBAR),
 ]);
 function oeffne(name: string, inhalt: string): { datei: Datei; geschaetzt: Geschaetzt[] } {

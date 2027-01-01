@@ -1,0 +1,162 @@
+{
+  "format": "steuern-vermietungen/1",
+  "jahr": 2025,
+  "personen": [
+    "Ada Beispiel (erfunden)"
+  ],
+  "objekte": [
+    {
+      "objekt": "Wohnung Valencia (erfunden)",
+      "staat": "Spanien",
+      "eigentumswohnung": true,
+      "eigentuemer": [
+        {
+          "name": "Ada Beispiel (erfunden)",
+          "anteil": "1/1"
+        }
+      ],
+      "ausschluss": {
+        "ferienwohnung": false,
+        "befristet": false,
+        "keineVermietungsabsicht": false,
+        "umsatzsteuer": false,
+        "keinWohnraum": false,
+        "zimmer": false,
+        "ausland": false,
+        "miteigentum": false,
+        "betriebsvermoegen": false,
+        "unentgeltlich": false,
+        "niessbrauch": false,
+        "selbstGenutzt": false,
+        "endeImJahr": false,
+        "denkmal": false,
+        "sonderabschreibung": false,
+        "andereNutzungsdauer": false,
+        "zuschuesse": false,
+        "einrichtung": false
+      },
+      "wohnflaeche": {
+        "gesamt": "60,00",
+        "vermietet": "60,00"
+      },
+      "gebaeude": {
+        "erwerb": "kauf",
+        "fertigstellungsjahr": 1995,
+        "uebergang": "2015-01-01",
+        "gebaeudekosten": "120000,00",
+        "bodenkosten": "30000,00",
+        "abschreibung": "linear",
+        "bisherAbgeschrieben": "24000,00",
+        "nachtraeglicheKosten": []
+      },
+      "wohnungen": [
+        {
+          "name": "Wohnung",
+          "vereinbarteWarmmiete": "800,00",
+          "ortsueblicheWarmmiete": "800,00",
+          "angehoerige": false
+        }
+      ],
+      "einnahmen": [
+        {
+          "text": "Miete",
+          "art": "miete",
+          "betrag": "800,00",
+          "vonMonat": 1,
+          "bisMonat": 12
+        }
+      ],
+      "ausgaben": [
+        {
+          "text": "Hausverwaltung",
+          "art": "nicht-umgelegt",
+          "betrag": "100,00",
+          "vonMonat": 1,
+          "bisMonat": 12
+        }
+      ],
+      "fahrten": [],
+      "erhaltung": [],
+      "weitereArbeiten": [],
+      "erhaltungFrueher": [],
+      "vorjahr": null
+    },
+    {
+      "objekt": "Wohnung Leeds (erfunden)",
+      "staat": "Vereinigtes Königreich",
+      "eigentumswohnung": true,
+      "eigentuemer": [
+        {
+          "name": "Ada Beispiel (erfunden)",
+          "anteil": "1/1"
+        }
+      ],
+      "ausschluss": {
+        "ferienwohnung": false,
+        "befristet": false,
+        "keineVermietungsabsicht": false,
+        "umsatzsteuer": false,
+        "keinWohnraum": false,
+        "zimmer": false,
+        "ausland": false,
+        "miteigentum": false,
+        "betriebsvermoegen": false,
+        "unentgeltlich": false,
+        "niessbrauch": false,
+        "selbstGenutzt": false,
+        "endeImJahr": false,
+        "denkmal": false,
+        "sonderabschreibung": false,
+        "andereNutzungsdauer": false,
+        "zuschuesse": false,
+        "einrichtung": false
+      },
+      "wohnflaeche": {
+        "gesamt": "60,00",
+        "vermietet": "60,00"
+      },
+      "gebaeude": {
+        "erwerb": "kauf",
+        "fertigstellungsjahr": 1995,
+        "uebergang": "2015-01-01",
+        "gebaeudekosten": "110000,00",
+        "bodenkosten": "30000,00",
+        "abschreibung": "linear",
+        "bisherAbgeschrieben": "22000,00",
+        "nachtraeglicheKosten": []
+      },
+      "wohnungen": [
+        {
+          "name": "Wohnung",
+          "vereinbarteWarmmiete": "700,00",
+          "ortsueblicheWarmmiete": "700,00",
+          "angehoerige": false
+        }
+      ],
+      "einnahmen": [
+        {
+          "text": "Miete",
+          "art": "miete",
+          "betrag": "700,00",
+          "vonMonat": 1,
+          "bisMonat": 12
+        }
+      ],
+      "ausgaben": [
+        {
+          "text": "Hausverwaltung",
+          "art": "nicht-umgelegt",
+          "betrag": "100,00",
+          "vonMonat": 1,
+          "bisMonat": 12
+        }
+      ],
+      "fahrten": [],
+      "erhaltung": [],
+      "weitereArbeiten": [],
+      "erhaltungFrueher": [],
+      "vorjahr": null
+    }
+  ],
+  "darlehen": []
+}

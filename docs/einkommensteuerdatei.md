@@ -11,6 +11,7 @@ Die Datei enthält alles Private: Personen, Kinder, Vorsorge, Spenden, Krankheit
 | Lohn | [Datei für die Anlage N](anlage-n-datei.md), je Person eine | `name` der Person |
 | Vermietung | [Vermietungsdatei](vermietungsdatei.md), je Wohnung eine oder eine für alle | `objekt`, bei mehreren auch die Namen der Personen |
 | Anteil an einer GbR oder gemeinsamen Vermietung | [Feststellungsdatei](feststellungsdatei.md) und dazu die Buchungs- oder Vermietungsdatei der Gemeinschaft | `name` der Gemeinschaft und `name` der Person |
+| Miete oder freiberufliche Arbeit im Ausland | [Auslandsdatei](auslandsdatei.md), eine für alle, dazu die Vermietungsdatei oder Buchungsdatei | `person`, `objekt` und `staat` |
 | Kapitalerträge | [Datei für die Anlage KAP](anlage-kap-datei.md) | `name` der Person |
 | Krypto | [Kryptodatei](kryptodatei.md) | `name` der Person |
 
@@ -27,6 +28,7 @@ Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/REA
 
 - [`familie-einkommensteuer-2025.json`](../beispiel/familie-einkommensteuer-2025.json): Paar mit zwei Kindern, Lohn, Betrieb und Vermietung
 - [`maklerin-einkommensteuer-2025.json`](../beispiel/maklerin-einkommensteuer-2025.json): alleinstehend mit Gewerbe
+- [`ausland-einkommensteuer-2025.json`](../beispiel/ausland-einkommensteuer-2025.json): dieselbe Person mit vermieteten Wohnungen in Spanien und Großbritannien
 - [`gbr-einkommensteuer-2025.json`](../beispiel/gbr-einkommensteuer-2025.json): alleinstehend, Anteil an einer GbR und an einer gemeinsamen Wohnung
 
 ## Felder

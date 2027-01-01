@@ -64,6 +64,7 @@ function rechneNeu(anlage: Vorjahresanlage, inhalt: string): Neu {
     }
     case "anlage-v": {
       const v = berechneAnlageV(leseVermietung(inhalt));
+      if (v.ausland && v.ausland.folge !== "steuerpflichtig") throw new SteuernFehler(`„${v.objekt}“ liegt in „${v.ausland.staat}“. Die Miete ist in Deutschland steuerfrei und steht nicht in der Anlage V, ein Vergleich damit geht deshalb nicht.`);
       if (v.kuerzungCent !== 0) throw new SteuernFehler(`Anlage V ${v.jahr}: Ein Vergleich mit Kürzung wegen verbilligter Vermietung wird nicht unterstützt.`);
       return { name: v.objekt, jahr: v.jahr, werte: karte(v.positionen.map((p) => ({ ...p, wert: p.betragCent }))), hinweise: [] };
     }

@@ -5,6 +5,8 @@ import anlageKap2025 from "../../wissen/2025/anlage-kap.json" with { type: "json
 import anlageKap2026 from "../../wissen/2026/anlage-kap.json" with { type: "json" };
 import anlageN2025 from "../../wissen/2025/anlage-n.json" with { type: "json" };
 import anlageN2026 from "../../wissen/2026/anlage-n.json" with { type: "json" };
+import ausland2025 from "../../wissen/2025/ausland.json" with { type: "json" };
+import ausland2026 from "../../wissen/2026/ausland.json" with { type: "json" };
 import ausschuettung2025 from "../../wissen/2025/ausschuettung.json" with { type: "json" };
 import einkommensteuer2025 from "../../wissen/2025/einkommensteuer.json" with { type: "json" };
 import euer2025 from "../../wissen/2025/euer.json" with { type: "json" };
@@ -124,6 +126,22 @@ export interface EBilanzwissen {
   pflicht: Record<"bilanz" | "guv" | "betriebsvermoegen" | "ergebnisverwendung" | "anlagen", readonly string[]>;
 }
 
+/** Wie Deutschland Einkünfte aus diesem Staat behandelt. Steht er nicht im Wissen, bricht die Rechnung ab. */
+export interface Staatenregel {
+  /** false: Drittstaat im Sinne der §§ 2a und 32b EStG. Staaten des EWR außerhalb der EU sind nicht erfasst. */
+  eu: boolean;
+  /** "anrechnung" oder "freistellung" nach dem Abkommen, "ohneAbkommen" */
+  methode: string;
+  /** Einkünfte, für die die Regel gelesen ist */
+  arten: readonly string[];
+  /** Steuern, die der deutschen Einkommensteuer entsprechen. Leer bei Freistellung */
+  steuern: readonly string[];
+  quelle: string;
+  stelle: string;
+  geprueft: string;
+  status: string;
+}
+
 /** Eine Wissensdatei: ein Thema in einem Steuerjahr. Neue Themen sind neue Dateien. */
 export interface Wissensdatei {
   jahr: number;
@@ -136,6 +154,8 @@ export interface Wissensdatei {
   ebilanz?: EBilanzwissen;
   /** Vervielfältiger für lebenslange Nutzungen in Tausendsteln, je vollendetem Alter von 0 bis 100 (§ 14 Abs. 1 BewG) */
   vervielfaeltiger?: Record<"mann" | "frau", readonly number[]>;
+  /** Nur im Thema „ausland“ */
+  staaten?: Record<string, Staatenregel>;
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
@@ -160,6 +180,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   krypto2025, krypto2026,
   aktienvergleich2027, altersvorsorgedepot2027,
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
+  ausland2025, ausland2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
   // Seit dem 29.12.2020 unverändert (§ 10 Abs. 6a ErbStG). Die Vervielfältiger ändern sich jedes Jahr.
@@ -241,6 +262,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   vorjahr: "Vorjahr übernehmen",
   uebersicht: "Übersicht aller Fristen",
   vermietung: "Anlage V",
+  ausland: "Einkünfte aus dem Ausland",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",

@@ -80,7 +80,7 @@ test("Wissen: jeder Wert hat Quelle, Prüfdatum und Status", () => {
       assert.match(q.url, /^https:\/\//, `${ort} ${id}`);
       assert.ok(istTag(q.geprueft), `${ort} ${id}`);
     }
-    for (const [name, eintrag] of [...Object.entries(datei.werte), ...Object.entries(datei.zeilen)]) {
+    for (const [name, eintrag] of [...Object.entries(datei.werte), ...Object.entries(datei.zeilen), ...Object.entries(datei.staaten ?? {})]) {
       assert.ok(["belegt", "offen"].includes(eintrag.status), `${ort} ${name}`);
       assert.ok(istTag(eintrag.geprueft), `${ort} ${name}`);
       if (eintrag.status === "belegt") assert.ok(eintrag.quelle && datei.quellen[eintrag.quelle], `${ort} ${name}: Quelle fehlt`);

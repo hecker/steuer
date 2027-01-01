@@ -1,0 +1,41 @@
+{
+  "format": "steuern-ausland/1",
+  "jahr": 2025,
+  "ausschluss": {
+    "umzug": false,
+    "lohn": false,
+    "betrieb": false,
+    "lizenzen": false,
+    "kapital": false,
+    "rente": false,
+    "verkauf": false,
+    "familienstiftung": false,
+    "verlustVorjahre": false,
+    "anderesJahr": false,
+    "pauschal": false,
+    "andersBehandelt": false,
+    "usBuerger": false
+  },
+  "einkuenfte": [
+    {
+      "art": "vermietung",
+      "person": "Ada Beispiel (erfunden)",
+      "staat": "Spanien",
+      "objekt": "Wohnung Valencia (erfunden)",
+      "besteuert": true,
+      "steuer": {
+        "gezahlt": "1140,00",
+        "erstattungsanspruch": "0,00",
+        "art": "Einkommensteuer der Auslandsansässigen"
+      },
+      "behandlung": "anrechnung"
+    },
+    {
+      "art": "vermietung",
+      "person": "Ada Beispiel (erfunden)",
+      "staat": "Vereinigtes Königreich",
+      "objekt": "Wohnung Leeds (erfunden)",
+      "besteuert": true
+    }
+  ]
+}
