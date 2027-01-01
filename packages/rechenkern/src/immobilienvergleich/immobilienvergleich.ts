@@ -322,8 +322,8 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
       "Das ist eine Rechnung mit deinen Annahmen, keine Empfehlung und keine Prognose. Andere Annahmen können die Reihenfolge umdrehen.",
       `Alle Sätze sind geltendes Recht mit Stand 01.01.2027, auch für spätere Jahre. Die Körperschaftsteuer sinkt danach von 15 % (2027) in Schritten auf 10 % (ab 2032).`,
       privat.weg.verkaufSteuerpflichtig
-        ? `Privat ist der Verkauf steuerpflichtig, weil zwischen den beiden Kaufverträgen nicht mehr als zehn Jahre liegen. Sicher frei ist ein Verkaufsvertrag ab dem ${tagAlsText(privat.weg.steuerfreiAb)}. Zum Gewinn zählt auch die Abschreibung, die du vorher abgezogen hast.`
-        : "Privat ist der Verkauf nach geltendem Recht steuerfrei, weil zwischen den beiden Kaufverträgen mehr als zehn Jahre liegen. Ein Vertrag mit Bedingung oder fehlender Genehmigung zählt meist trotzdem ab der Unterschrift beim Notar.",
+        ? `Privat ist der Verkauf steuerpflichtig, weil zwischen Kaufvertrag und Verkaufsvertrag nicht mehr als zehn Jahre liegen. Sicher frei ist ein Verkaufsvertrag ab dem ${tagAlsText(privat.weg.steuerfreiAb)}. Zum Gewinn zählt auch die Abschreibung, die du vorher abgezogen hast.`
+        : "Privat ist der Verkauf nach geltendem Recht steuerfrei, weil zwischen Kaufvertrag und Verkaufsvertrag mehr als zehn Jahre liegen. Ein Vertrag mit Bedingung oder fehlender Genehmigung zählt meist trotzdem ab der Unterschrift beim Notar.",
       "In der Firma gibt es keine zehn Jahre. Der Gewinn aus dem Verkauf ist immer zu versteuern.",
       ...(privat.weg.verkaufSteuerpflichtig && privat.weg.verkaufsgewinnCent < 0 ? ["Privat bleibt ein Verlust aus dem Verkauf. Er mindert nur Gewinne aus anderen privaten Verkäufen und ist hier nicht bewertet."] : []),
       ...auszuschuetten.flatMap(([name, weg]) => [

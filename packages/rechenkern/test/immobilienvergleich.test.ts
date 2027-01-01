@@ -1,0 +1,206 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { IMMOBILIEN_AUSSCHLUESSE, KUERZUNG_FRAGEN, type Immobilienvergleich, berechneImmobilienvergleich } from "../src/index.ts";
+
+type Felder = Record<string, unknown>;
+const nein = (fragen: object): Record<string, boolean> => Object.fromEntries(Object.keys(fragen).map((k) => [k, false]));
+const ausschluss = nein(IMMOBILIEN_AUSSCHLUESSE);
+const kuerzung = nein(KUERZUNG_FRAGEN);
+const grund = {
+  format: "steuern-immobilienvergleich/1", name: "W (erfunden)", startjahr: 2027, jahre: 1,
+  kauf: { kaufpreis: "200000,00", vertrag: "2026-11-17", nebenkosten: "10000,00", grunderwerbsteuersatz: "5", gebaeudeanteil: "75", fertigstellungsjahr: 1995 },
+  kredit: { betrag: "100000,00", tilgung: "2", zinssatzPrivat: "4", zinssatzFirma: "5" },
+  miete: { imErstenJahr: "12000,00", entwicklung: "0" },
+  kosten: { imErstenJahr: "2000,00", davonGrundsteuer: "300,00", entwicklung: "0" },
+  verkauf: { vertrag: "2027-12-01", wertentwicklung: "20", kosten: "5", uebergangZumJahresende: true },
+  privat: { steuersatz: "40", steuersatzVerkauf: "45", solidaritaetszuschlag: false, verlusteVerrechenbar: true, freierPauschbetrag: "0,00" },
+  holding: { hebesatz: 400, kuerzung: { ...kuerzung, andereTaetigkeit: true }, laufendeKosten: "1000,00", gruendungskosten: "0,00" },
+  eigeneGmbh: { hebesatz: 400, kuerzung, laufendeKosten: "1000,00", gruendungskosten: "2000,00", holding: { laufendeKosten: "500,00", gruendungskosten: "0,00" } },
+  grundbesitzwert: null, eigennutzung: null, ausschluss,
+};
+/** Abschnitte werden ergänzt, alles andere ersetzt */
+const datei = (felder: Felder = {}): string => JSON.stringify({
+  ...grund,
+  ...Object.fromEntries(Object.entries(felder).map(([k, v]) => {
+    const alt = (grund as Felder)[k];
+    return [k, alt !== null && typeof alt === "object" && v !== null && typeof v === "object" ? { ...alt, ...v } : v];
+  })),
+});
+const rechne = (felder: Felder = {}): Immobilienvergleich => berechneImmobilienvergleich(datei(felder));
+const bricht = (felder: Felder, muster: RegExp): void => assert.throws(() => rechne(felder), (f: Error) => muster.test(f.message) || assert.fail(f.message));
+
+test("Immobilienvergleich: Kauf und privater Verkauf innerhalb von zehn Jahren", () => {
+  const v = rechne();
+  // 200.000 + 10.000 + 5 % von 200.000 = 220.000. Gebäude 75 % = 165.000, davon 2 % = 3.300
+  assert.deepEqual([v.kauf.grunderwerbsteuerCent, v.kauf.anschaffungskostenCent, v.kauf.gebaeudeCent, v.verlauf[0]!.abschreibungCent, v.kauf.eigenesGeldCent], [1_000_000, 22_000_000, 16_500_000, 330_000, 12_000_000]);
+  // 12.000 − 2.000 − 4.000 Zinsen − 3.300 = 2.700 × 40 % = 1.080
+  assert.deepEqual([v.verlauf[0]!.privat.ueberschussCent, v.privat.steuernLaufendCent], [270_000, 108_000]);
+  // Verkauf 240.000 − 12.000 − (220.000 − 3.300) = 11.300 × 45 % = 5.085
+  assert.deepEqual([v.privat.verkaufsgewinnCent, v.privat.verkaufSteuerpflichtig, v.privat.steuerVerkaufCent], [1_130_000, true, 508_500]);
+  // 12.000 − 2.000 − 4.000 − 2.000 Tilgung − 1.080 = 2.920. Dazu 240.000 − 12.000 − 98.000 − 5.085 = 124.915
+  assert.deepEqual([v.privat.amEndePrivatCent, v.privat.eingezahltCent, v.privat.plusCent], [12_783_500, 12_000_000, 783_500]);
+});
+
+test("Immobilienvergleich: Holding ohne erweiterte Kürzung", () => {
+  const h = rechne().holding;
+  const j = rechne().verlauf[0]!.holding;
+  // 12.000 − 2.000 − 1.000 − 5.000 Zinsen − 3.300 + 11.300 Verkauf = 12.000. KSt 15 % = 1.800, Soli 99
+  // Gewerbeertrag 12.000 − 300 Grundsteuer = 11.700 × 3,5 % = 409,50 → 409 × 400 % = 1.636
+  assert.deepEqual([j.einkommenCent, j.koerperschaftsteuerCent, j.solidaritaetszuschlagCent, j.gewerbesteuerCent], [1_200_000, 180_000, 9_900, 163_600]);
+  // 12.000 − 2.000 − 1.000 − 5.000 − 2.000 − 3.535 = −1.535. Dazu 240.000 − 12.000 − 98.000 = 130.000 → 128.465
+  // Ausschüttung 8.465 × 25 % = 2.116,25, Soli 116,39. 128.465 − 2.232,64 = 126.232,36
+  assert.deepEqual([h.kuerzung, h.bleibtInFirmaCent, h.ausschuettungCent, h.steuerAusschuettungCent, h.amEndePrivatCent, h.plusCent], ["keine", 12_846_500, 846_500, 223_264, 12_623_236, 623_236]);
+});
+
+test("Immobilienvergleich: eigene GmbH mit erweiterter Kürzung, Ausschüttung über die Holding", () => {
+  const g = rechne().eigeneGmbh;
+  // Ohne Gewerbesteuer: 2.000 − 1.899 + 130.000 = 130.101. Gewinn 130.101 − 122.000 = 8.101, davon 5 % = 405,05.
+  // Die Kosten der Holding von 500 sind höher, also keine Steuer der Holding. Eingezahlt 122.000 + 500
+  assert.deepEqual([g.kuerzung, g.steuernVerkaufsjahrCent, g.steuerHoldingCent, g.bleibtInFirmaCent, g.eingezahltCent, g.firmenkostenCent], ["immer", 189_900, 0, 13_010_100, 12_250_000, 350_000]);
+  // 7.601 × 25 % = 1.900,25, Soli 104,51. 130.101 − 2.004,76 = 128.096,24
+  assert.deepEqual([g.steuerAusschuettungCent, g.amEndePrivatCent, g.plusCent], [200_476, 12_809_624, 559_624]);
+  // Ohne Kürzung im Verkaufsjahr 1.636 weniger: 128.465. 5.965 × 25 % = 1.491,25, Soli 82,01. → 126.891,74
+  for (const fall of ["ohne-verkaufsjahr", "keine"] as const) assert.deepEqual(g.jeKuerzung[fall], { gewerbesteuerCent: 163_600, bleibtInFirmaCent: 12_846_500, amEndePrivatCent: 12_689_174 });
+});
+
+test("Immobilienvergleich: 5 % der Ausschüttung sind in der Holding steuerpflichtig, mit dem Satz des nächsten Jahres", () => {
+  const g = rechne({ eigeneGmbh: { holding: { laufendeKosten: "0,00", gruendungskosten: "0,00" } } }).eigeneGmbh;
+  // 405,05 × 14 % (2028) = 56,70 → 56, Soli 3,08. Gewerbesteuer 400 × 3,5 % = 14 × 400 % = 56
+  assert.equal(g.steuerHoldingCent, 5_600 + 308 + 5_600);
+});
+
+test("Immobilienvergleich: Übergang vor dem Jahresende kostet die Kürzung nur im Verkaufsjahr", () => {
+  const ohne = { kredit: { betrag: "0,00" }, jahre: 2, verkauf: { vertrag: "2028-06-01", wertentwicklung: "0", kosten: "0", uebergangZumJahresende: false } };
+  const g = rechne(ohne).eigeneGmbh;
+  assert.equal(g.kuerzung, "ohne-verkaufsjahr");
+  // 2027: 12.000 − 2.000 − 1.000 − 3.300 = 5.700 × 15 % = 855, Soli 47,02. Keine Gewerbesteuer
+  assert.equal(g.steuernLaufendCent, 85_500 + 4_702);
+  // 2028: 5.700 + 200.000 − (220.000 − 6.600) = −7.700, keine Steuer
+  assert.equal(g.steuernVerkaufsjahrCent, 0);
+  // Ohne Kürzung 2027: 5.700 − 300 = 5.400 × 3,5 % = 189 × 400 % = 756
+  assert.deepEqual([g.jeKuerzung.keine.gewerbesteuerCent, g.jeKuerzung["ohne-verkaufsjahr"].gewerbesteuerCent, g.jeKuerzung.immer.gewerbesteuerCent], [75_600, 0, 0]);
+});
+
+test("Immobilienvergleich: Verluste der Firma gehen ins nächste Jahr, privat sparen sie sofort", () => {
+  const v = rechne({ jahre: 2, miete: { imErstenJahr: "6000,00" }, verkauf: { vertrag: "2028-12-01", wertentwicklung: "10", kosten: "0" } });
+  // Privat 2027: 6.000 − 2.000 − 4.000 − 3.300 = −3.300 × 40 % = 1.320 Ersparnis. Geld: −2.000 Tilgung + 1.320 = −680
+  assert.deepEqual([v.verlauf[0]!.privat.steuerCent, v.verlauf[0]!.privat.nachgelegtCent], [-132_000, 68_000]);
+  const [erstes, zweites] = v.verlauf.map((j) => j.holding);
+  // Firma 2027: 6.000 − 2.000 − 1.000 − 5.000 − 3.300 = −5.300. Geld: −2.000 − 2.000 Tilgung = −4.000
+  assert.deepEqual([erstes!.einkommenCent, erstes!.koerperschaftsteuerCent, erstes!.nachgelegtCent], [-530_000, 0, 400_000]);
+  // 2028: Zinsen 98.000 × 5 % = 4.900, −5.200. Verkauf 242.000 − 213.400 = 28.600. Zusammen 23.400 − 5.300 = 18.100
+  // KSt 14 % = 2.534, Soli 139,37. Gewerbeertrag 23.400 − 300 − 5.600 = 17.500 × 3,5 % = 612,50 → 612 × 400 % = 2.448
+  assert.deepEqual([zweites!.zinsenCent, zweites!.tilgungCent, zweites!.einkommenCent], [490_000, 210_000, 2_340_000]);
+  assert.deepEqual([zweites!.koerperschaftsteuerCent, zweites!.solidaritaetszuschlagCent, zweites!.gewerbesteuerCent], [253_400, 13_937, 244_800]);
+});
+
+test("Immobilienvergleich: ein Viertel der Zinsen über 200.000 € zählt für die Gewerbesteuer", () => {
+  const v = rechne({
+    kauf: { kaufpreis: "10000000,00", nebenkosten: "0,00" }, kredit: { betrag: "9000000,00" }, miete: { imErstenJahr: "1000000,00" },
+    kosten: { imErstenJahr: "0,00", davonGrundsteuer: "0,00" }, verkauf: { wertentwicklung: "0", kosten: "0" },
+  });
+  // 10.500.000, Gebäude 7.875.000, Abschreibung 157.500. Verkauf 10.000.000 − 10.342.500 = −342.500
+  // 1.000.000 − 1.000 − 450.000 − 157.500 − 342.500 = 49.000. Dazu (450.000 − 200.000) ÷ 4 = 62.500 → 111.500 × 3,5 % = 3.902 × 400 %
+  assert.deepEqual([v.verlauf[0]!.holding.einkommenCent, v.verlauf[0]!.holding.gewerbesteuerCent], [4_900_000, 1_560_800]);
+});
+
+test("Immobilienvergleich: zehn Jahre zählen von Vertrag zu Vertrag", () => {
+  const mit = (kauf: string, verkauf: string) => rechne({ jahre: 10, kauf: { vertrag: kauf }, verkauf: { vertrag: verkauf, wertentwicklung: "2" } }).privat;
+  // 17.11.2036 ist ein Montag: am letzten Tag noch steuerpflichtig, am Tag danach frei
+  assert.equal(mit("2026-11-17", "2036-11-17").verkaufSteuerpflichtig, true);
+  assert.deepEqual([mit("2026-11-17", "2036-11-18").verkaufSteuerpflichtig, mit("2026-11-17", "2036-11-18").steuerVerkaufCent], [false, 0]);
+  // 16.11.2036 ist ein Sonntag: Ob der Montag noch dazugehört, ist offen
+  assert.equal(mit("2026-11-16", "2036-11-16").verkaufSteuerpflichtig, true);
+  assert.throws(() => mit("2026-11-16", "2036-11-17"), /16\.11\.2036.*18\.11\.2036/s);
+  assert.equal(mit("2026-11-16", "2036-11-18").verkaufSteuerpflichtig, false);
+  // 25.12.2036 ist Donnerstag, dann Feiertag und Wochenende: sicher ab Dienstag, 30.12.
+  assert.throws(() => mit("2026-12-25", "2036-12-29"), /30\.12\.2036/);
+  assert.equal(mit("2026-12-25", "2036-12-30").steuerfreiAb, "2036-12-30");
+  // 31.10.2036 ist Freitag und nur in manchen Ländern Feiertag, der 01.11. ein Samstag
+  assert.throws(() => mit("2026-10-31", "2036-11-03"), /04\.11\.2036/);
+  assert.equal(mit("2026-10-31", "2036-11-04").verkaufSteuerpflichtig, false);
+});
+
+test("Immobilienvergleich: Freigrenze von 1.000 € beim privaten Verkauf", () => {
+  // 217.700 − 216.700 = 1.000,00: nicht weniger als 1.000, also alles steuerpflichtig, 45 % = 450
+  const verkauf = { wertentwicklung: "8,85", kosten: "0" };
+  assert.deepEqual([rechne({ verkauf }).privat.verkaufsgewinnCent, rechne({ verkauf }).privat.steuerVerkaufCent], [100_000, 45_000]);
+  // Ein Cent mehr Nebenkosten: 999,99 bleiben frei
+  const knapp = rechne({ verkauf, kauf: { nebenkosten: "10000,01" } }).privat;
+  assert.deepEqual([knapp.verkaufsgewinnCent, knapp.steuerVerkaufCent], [99_999, 0]);
+  // Ein Verlust bringt keine Erstattung
+  const verlust = rechne({ verkauf: { wertentwicklung: "0" } }).privat;
+  assert.deepEqual([verlust.verkaufsgewinnCent < 0, verlust.steuerVerkaufCent], [true, 0]);
+});
+
+test("Immobilienvergleich: Solidaritätszuschlag privat", () => {
+  const v = rechne({ privat: { solidaritaetszuschlag: true } });
+  // 1.080 × 5,5 % = 59,40 und 5.085 × 5,5 % = 279,675 → 279,67
+  assert.deepEqual([v.privat.steuernLaufendCent, v.privat.steuerVerkaufCent], [113_940, 536_467]);
+});
+
+test("Immobilienvergleich: Abschreibung nach Baujahr und nie mehr als das Gebäude", () => {
+  const satz = (fertigstellungsjahr: number) => rechne({ kauf: { fertigstellungsjahr } }).kauf.abschreibungssatz;
+  assert.deepEqual([1924, 1925, 2022, 2023].map(satz), [2.5, 2, 2, 3]);
+  // 3 % von 165.000 = 4.950. 33 Jahre = 163.350, im 34. Jahr nur noch 1.650, danach nichts. Übrig bleibt der Boden mit 55.000
+  const v = rechne({ jahre: 40, kauf: { fertigstellungsjahr: 2024 }, verkauf: { vertrag: "2066-12-01", wertentwicklung: "0" } });
+  assert.deepEqual([32, 33, 34].map((i) => v.verlauf[i]!.abschreibungCent), [495_000, 165_000, 0]);
+  assert.equal(v.verkauf.buchwertCent, 5_500_000);
+  // Rate 6.000 bei 100.000 zu 4 %: Der Kredit ist vor dem Ende abbezahlt
+  assert.deepEqual([v.verlauf.at(-1)!.privat.zinsenCent, v.verlauf.reduce((s, j) => s + j.privat.tilgungCent, 0)], [0, 10_000_000]);
+});
+
+test("Immobilienvergleich: Körperschaftsteuer sinkt ab 2028 und bleibt ab 2032 bei 10 %", () => {
+  assert.deepEqual(rechne({ jahre: 7, verkauf: { vertrag: "2033-12-01" } }).verlauf.map((j) => j.koerperschaftsteuersatz), [15, 14, 13, 12, 11, 10, 10]);
+});
+
+test("Immobilienvergleich: spätere Übertragungen und Grunderwerbsteuer", () => {
+  const steuer = (v: Immobilienvergleich) => v.uebertragungen.map((u) => u.grunderwerbsteuerCent);
+  // Verkauf zum angenommenen Wert von 240.000 × 5 % = 12.000. Ohne amtlichen Wert bleibt der Rest offen
+  assert.deepEqual(steuer(rechne()), [1_200_000, null, null, 0]);
+  // 190.010 × 5 % = 9.500,50, abgerundet auf volle Euro
+  assert.deepEqual(steuer(rechne({ grundbesitzwert: "190010,00" })), [1_200_000, 950_000, 950_000, 0]);
+});
+
+test("Immobilienvergleich: Wohnung der Firma selbst nutzen", () => {
+  const eigennutzung = { angemesseneMiete: "18000,00", gezahlteMiete: "12000,00" };
+  // 6.000: KSt 900, Soli 49,50, Gewerbesteuer 210 × 400 % = 840. Privat 1.500 + 82,50
+  const e = rechne({ eigennutzung }).eigennutzung!;
+  assert.deepEqual([e.verdeckteAusschuettungCent, e.koerperschaftsteuerCent, e.solidaritaetszuschlagCent, e.gewerbesteuerCent, e.steuerPrivatCent], [600_000, 90_000, 4_950, 84_000, 158_250]);
+  // Mit erweiterter Kürzung ist die Gewerbesteuer offen, nicht null Euro
+  assert.equal(rechne({ eigennutzung, holding: { kuerzung } }).eigennutzung!.gewerbesteuerCent, null);
+  assert.equal(rechne({ eigennutzung: { angemesseneMiete: "12000,00", gezahlteMiete: "13000,00" } }).eigennutzung!.verdeckteAusschuettungCent, 0);
+});
+
+test("Immobilienvergleich: neutral, mit Geplantem und Offenem getrennt", () => {
+  const v = rechne();
+  assert.match(v.hinweise[0]!, /keine Empfehlung und keine Prognose/);
+  assert.ok(v.geplant.every((g) => /icht eingerechnet/.test(g)));
+  assert.ok(v.offen.length >= 5);
+});
+
+test("Immobilienvergleich: jede Frage zur Kürzung zählt", () => {
+  for (const frage of Object.keys(KUERZUNG_FRAGEN)) assert.equal(rechne({ eigeneGmbh: { kuerzung: { ...kuerzung, [frage]: true } } }).eigeneGmbh.kuerzung, "keine");
+});
+
+test("Immobilienvergleich: Abbrüche", () => {
+  for (const [frage, text] of Object.entries(IMMOBILIEN_AUSSCHLUESSE)) bricht({ ausschluss: { [frage]: true } }, new RegExp(text.slice(0, 20).replace(/[()]/g, "\\$&")));
+  bricht({ startjahr: 2026 }, /2026/);
+  bricht({ kredit: { betrag: "220000,01" } }, /0,01 € höher/);
+  assert.equal(rechne({ kredit: { betrag: "220000,00" } }).kauf.eigenesGeldCent, 0);
+  bricht({ miete: { imErstenJahr: "6000,00" }, privat: { verlusteVerrechenbar: false } }, /Verlust aus der Vermietung von 3\.300,00 €/);
+  bricht({ privat: { steuersatz: "47" } }, /über 45 %/);
+  bricht({ privat: { freierPauschbetrag: "1000,01" } }, /höchstens 1\.000,00 €/);
+  bricht({ kauf: { grunderwerbsteuersatz: "0" } }, /Bundesland/);
+  bricht({ kauf: { gebaeudeanteil: "100" } }, /Boden/);
+  bricht({ kauf: { vertrag: "2027-01-02" } }, /01\.01\.2027/);
+  bricht({ kauf: { fertigstellungsjahr: 2028 } }, /fertigstellungsjahr/);
+  bricht({ kosten: { davonGrundsteuer: "2000,01" } }, /höher als alle Kosten/);
+  bricht({ verkauf: { vertrag: "2028-01-01" } }, /letzten Jahr/);
+  bricht({ holding: { hebesatz: 279 } }, /280/);
+  bricht({ unbekannt: 1 }, /unbekannt/);
+  const { grundbesitzwert: _, ...ohneWert } = grund;
+  assert.throws(() => berechneImmobilienvergleich(JSON.stringify(ohneWert)), /grundbesitzwert/);
+  // Verlust über 1 Million € und danach Gewinn über 1 Million €
+  bricht({ jahre: 2, kauf: { kaufpreis: "10000000,00" }, kosten: { imErstenJahr: "2000000,00" }, verkauf: { vertrag: "2028-12-01" } }, /über 1 Million/);
+});

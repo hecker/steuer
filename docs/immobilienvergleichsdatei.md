@@ -1,0 +1,93 @@
+# Die Datei für den Immobilienvergleich
+
+Eine vermietete Wohnung privat kaufen, in der eigenen Holding oder in einer eigenen GmbH darunter? Das Programm rechnet alle drei Wege mit deinen Annahmen, Jahr für Jahr bis zum Verkauf. Fertiges Beispiel: [`beispiel/immobilienvergleich-2027.json`](../beispiel/immobilienvergleich-2027.json).
+
+```sh
+pnpm steuern immobilienvergleich <datei>
+pnpm steuern immobilienvergleich <datei> --json   # zur Weiterverarbeitung
+```
+
+**Es ist eine Rechnung mit Annahmen, keine Empfehlung und keine Prognose.** Niemand kennt künftige Mieten, Preise, Zinsen und Gesetze.
+
+## Felder
+
+Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`. Alles Unbekannte bricht ab.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `format` | `"steuern-immobilienvergleich/1"` |
+| `name` | Name der Rechnung |
+| `startjahr` | erstes Jahr, zurzeit nur `2027`. Die Immobilie geht am 1. Januar über. |
+| `jahre` | Dauer in ganzen Jahren, 1 bis 40. Am Ende wird verkauft. |
+| `kauf.kaufpreis` | Kaufpreis, höchstens 10 Millionen € |
+| `kauf.vertrag` | Tag des Kaufvertrags beim Notar, höchstens ein Jahr vor dem Übergang. Er zählt für die zehn Jahre. |
+| `kauf.nebenkosten` | Notar, Grundbuch und Makler für den Kauf, ohne Grunderwerbsteuer |
+| `kauf.grunderwerbsteuersatz` | Satz deines Bundeslands in Prozent. Sieh ihn beim Land nach, das Programm kennt ihn nicht. |
+| `kauf.gebaeudeanteil` | Anteil des Gebäudes am Kaufpreis in Prozent. Der Boden wird nicht abgeschrieben. |
+| `kauf.fertigstellungsjahr` | Jahr, in dem das Gebäude fertig war. Danach richtet sich die Abschreibung. |
+| `kredit.betrag` | Kredit der Bank, ohne Kredit `"0,00"` |
+| `kredit.tilgung` | Tilgung im ersten Jahr in Prozent. Die Rate bleibt gleich. |
+| `kredit.zinssatzPrivat`, `kredit.zinssatzFirma` | Zinssatz in Prozent. Firmen zahlen oft einen anderen. |
+| `miete.imErstenJahr`, `miete.entwicklung` | Kaltmiete im ersten Jahr und Annahme zur Änderung je Jahr in Prozent, auch mit Minus |
+| `kosten.imErstenJahr` | Kosten, die du nicht auf die Mieter umlegst, mit Reparaturen und der ganzen Grundsteuer. Zahlen die Mieter die Grundsteuer, zähl sie auch zur Miete. |
+| `kosten.davonGrundsteuer` | Grundsteuer in diesen Kosten |
+| `kosten.entwicklung` | Annahme zur Änderung je Jahr in Prozent. Gilt auch für die Kosten der Firmen. |
+| `verkauf.vertrag` | Tag des Verkaufsvertrags, im letzten Jahr der Rechnung |
+| `verkauf.wertentwicklung` | Annahme: Wertänderung je Jahr in Prozent, auch mit Minus |
+| `verkauf.kosten` | Kosten des Verkaufs in Prozent vom Preis |
+| `verkauf.uebergangZumJahresende` | `true`, wenn die Immobilie erst mit dem Ende des 31. Dezember übergeht. Wichtig für die Gewerbesteuer. |
+| `privat.steuersatz` | dein Steuersatz auf zusätzliches Einkommen (Grenzsteuersatz), ohne Solidaritätszuschlag, höchstens 45 |
+| `privat.steuersatzVerkauf` | dein Satz im Jahr des Verkaufs. Ein hoher Gewinn kann ihn erhöhen. |
+| `privat.solidaritaetszuschlag` | `true`, wenn du auf die Einkommensteuer Solidaritätszuschlag zahlst |
+| `privat.verlusteVerrechenbar` | `true`, wenn du genug andere Einkünfte hast, um Verluste aus der Vermietung im selben Jahr abzuziehen |
+| `privat.freierPauschbetrag` | freier Teil des Sparer-Pauschbetrags im Jahr der Ausschüttung, höchstens `"1000,00"` |
+| `holding.hebesatz`, `eigeneGmbh.hebesatz` | Hebesatz der Gewerbesteuer am Sitz der Firma, mindestens 280 |
+| `holding.laufendeKosten`, `holding.gruendungskosten` | zusätzliche Kosten je Jahr und einmalig. Gibt es die Holding schon, trag nur ein, was wegen der Immobilie dazukommt. |
+| `eigeneGmbh.laufendeKosten`, `eigeneGmbh.gruendungskosten` | dasselbe für die GmbH |
+| `eigeneGmbh.holding` | `laufendeKosten` und `gruendungskosten` der Holding, die es auf diesem Weg zusätzlich gibt |
+| `kuerzung` | in `holding` und `eigeneGmbh`: vier Fragen zur Gewerbesteuer, siehe unten |
+| `grundbesitzwert` | amtlicher Wert der Immobilie, oder `null`. Das Programm schätzt ihn nicht. |
+| `eigennutzung` | `null`, oder `angemesseneMiete` und `gezahlteMiete` im Jahr, wenn du in der Wohnung der Firma wohnst |
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
+
+Die Fragen unter `ausschluss`: `geldAusEigenerFirma`, `keineWohnung`, `gewerblicheVermietung`, `verbilligt`, `andereAbschreibung`, `grosseArbeiten`, `kaufVonNahestehenden`, `kreditVonNahestehenden`, `grundstueckshandel`, `mehrerePersonen`, `vorhandeneVerluste`, `kirchensteuer`, `ausland`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
+
+Die Fragen unter `kuerzung`. Ein `true` heißt: keine erweiterte Kürzung.
+
+| Frage | `true`, wenn |
+| --- | --- |
+| `andereTaetigkeit` | die Firma noch etwas anderes tut, als eigene Immobilien und eigenes Kapital zu verwalten, z. B. bezahlte Arbeit für Tochterfirmen |
+| `gewerblicheBeteiligung` | sie an einer gewerblichen Personengesellschaft beteiligt ist oder es eine Betriebsaufspaltung gibt |
+| `fuerGesellschafterbetrieb` | ein Teil der Immobilie dem Betrieb eines Gesellschafters dient |
+| `andereEinnahmen` | Maschinen mitvermietet werden, oder Einnahmen aus Strom (über 20 % der Miete) oder aus anderen Leistungen an Mieter (über 5 %) zu hoch sind |
+
+## So rechnet das Programm
+
+| | Privat | Holding oder GmbH |
+| --- | --- | --- |
+| Miete minus Kosten, Zinsen und Abschreibung | dein Steuersatz. Ein Verlust spart sofort Steuern. | Körperschaftsteuer und Solidaritätszuschlag. Ein Verlust geht ins nächste Jahr. |
+| Gewerbesteuer | keine | keine mit erweiterter Kürzung, sonst voll ([§ 9 Nr. 1 GewStG](https://www.gesetze-im-internet.de/gewstg/__9.html)) |
+| Gewinn aus dem Verkauf | steuerpflichtig, wenn zwischen den Verträgen nicht mehr als zehn Jahre liegen ([§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html)) | immer steuerpflichtig |
+| Geld auf deinem Konto | sofort | erst nach einer Ausschüttung, mit 25 % und Solidaritätszuschlag |
+
+**Abschreibung und Verkauf.** Was du abgeschrieben hast, erhöht später den Gewinn aus dem Verkauf, auch privat innerhalb der zehn Jahre. Unter 1.000 € Gewinn im Jahr bleibt privat alles frei.
+
+**Zehn Jahre.** Es zählen die Tage der beiden Verträge, nicht die Übergabe. Fällt das Ende auf ein Wochenende oder einen Feiertag und liegt der Verkauf genau in dieser Lücke, bricht das Programm ab.
+
+**Erweiterte Kürzung.** Das Programm rechnet immer alle drei Fälle: jedes Jahr, nicht im Verkaufsjahr, nie. Verkauft die Firma ihre letzte Immobilie mitten im Jahr, ist die Kürzung für das ganze Jahr weg. Dann fällt auch auf den Verkaufsgewinn Gewerbesteuer an ([H 9.2 GewStH](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-9/inhalt.html)). Ohne Kürzung zählt ein Viertel der Zinsen über 200.000 € im Jahr mit.
+
+**Eigene GmbH unter der Holding.** Nach dem Verkauf schüttet die GmbH ihren Gewinn an die Holding aus. Dort sind 5 % davon steuerpflichtig. Danach zahlt die Holding an dich aus.
+
+**Eingezahltes Geld.** Reicht die Miete nicht, legst du Geld nach. Was übrig bleibt, liegt ohne Zinsen auf dem Konto. Deshalb ist auf jedem Weg verschieden viel eigenes Geld gebunden. „Plus“ ist das Geld am Ende minus alles, was du eingezahlt hast. Wann du es eingezahlt hast, bewertet das Programm nicht.
+
+**Grunderwerbsteuer.** Beim Kauf ist sie überall gleich. Wechselt die Immobilie später zwischen dir und deiner Firma, fällt sie meist noch einmal an. Auch wer 90 % der Anteile einer GmbH mit Immobilie überträgt, löst sie aus ([§ 1 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__1.html)). Gerechnet wird dann auf den amtlichen Wert.
+
+**Selbst wohnen.** Vermietet dir die Firma die Wohnung zu billig, gilt der Unterschied als verdeckte Gewinnausschüttung. Der Maßstab ist nicht nur die ortsübliche Miete: Sie muss die Kosten decken und einen Gewinn bringen ([H 8.5 KStH](https://ksth.bundesfinanzministerium.de/ksth/2026/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-8/inhalt.html)). Die angemessene Miete gibst du an.
+
+**Rundung:** Alles kaufmännisch auf Cent. Körperschaftsteuer, Messbetrag und Grunderwerbsteuer werden auf volle Euro abgerundet, der Gewerbeertrag auf volle 100 €.
+
+**Stand** ist der 01.01.2027. Geplante Gesetze nennt die Ausgabe getrennt. Sie sind nicht eingerechnet.
+
+## Nicht gerechnet
+
+Liegt dein Geld noch in einer eigenen Firma, müsstest du es für den privaten Kauf erst ausschütten. Das verschiebt das Ergebnis stark. Das Programm rechnet diesen Fall nicht und bricht ab. Ebenso fehlen Kirchensteuer, mehrere Eigentümer, der Verkauf der GmbH-Anteile statt der Immobilie und alles, was `pnpm steuern umfang` nennt.

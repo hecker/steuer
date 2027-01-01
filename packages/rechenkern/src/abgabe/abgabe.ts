@@ -5,6 +5,7 @@
  */
 import { AKTE_FORMAT } from "../akte/format.ts";
 import { AKTIENVERGLEICH_FORMAT } from "../aktienvergleich/format.ts";
+import { IMMOBILIENVERGLEICH_FORMAT } from "../immobilienvergleich/format.ts";
 import { ALTERSVORSORGE_FORMAT } from "../altersvorsorgedepot/format.ts";
 import { berechneAnlageKap } from "../anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_FORMAT } from "../anlage-kap/format.ts";
@@ -88,6 +89,7 @@ interface Vorhaben {
 
 const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [IMMOBILIENVERGLEICH_FORMAT]: "Der Immobilienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [ALTERSVORSORGE_FORMAT]: "Der Vergleich zum Altersvorsorgedepot ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [BESCHEID_FORMAT]: "Der Steuerbescheid kommt vom Finanzamt. Dafür gibt es nichts abzugeben.",
   [VERSPAETUNG_FORMAT]: "Die Datei für verpasste Fristen rechnet nur aus, was die Verspätung kostet. Dafür gibt es nichts abzugeben.",

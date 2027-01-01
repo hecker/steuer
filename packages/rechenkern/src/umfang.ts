@@ -2,6 +2,7 @@
 import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
+import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
@@ -248,6 +249,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("aktienvergleich"),
     nichtUnterstuetzt: AKTIEN_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AKTIEN_AUSSCHLUESSE),
+  },
+  {
+    titel: "Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen",
+    fuerWen: "Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland",
+    jahre: unterstuetzteJahre("immobilienvergleich"),
+    nichtUnterstuetzt: IMMOBILIEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(IMMOBILIEN_AUSSCHLUESSE),
   },
   {
     titel: "Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen",

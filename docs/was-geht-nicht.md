@@ -30,6 +30,7 @@
 | **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
@@ -474,7 +475,7 @@
 - Berichtigung einer schon abgegebenen Erklärung und Anträge auf mehr Zeit
 - Erklärungen und Abschlüsse in der Liquidation einer GmbH oder UG
 - Lohnsteuer-Anmeldung, Gewinnausschüttung mit ihrer Anmeldung zur Kapitalertragsteuer und Antrag auf andere Vorauszahlungen. Die Werte zeigen die Befehle dafür, geprüft werden sie hier noch nicht
-- Aktienvergleich, Altersvorsorgedepot, Steuerbescheid, verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht. Dort gibt es nichts abzugeben
+- Aktienvergleich, Immobilienvergleich, Altersvorsorgedepot, Steuerbescheid, verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht. Dort gibt es nichts abzugeben
 
 **Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden**
 
@@ -670,6 +671,36 @@
 - Kirchensteuer
 - Verluste aus früheren Jahren oder aus anderen Geldanlagen
 - Wohnsitz oder Holding außerhalb Deutschlands, oder ein geplanter Wegzug
+
+</details>
+
+**Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen**
+
+- Kauf im Lauf des Jahres. Das Programm rechnet nur mit ganzen Jahren ab dem 1. Januar
+- Verkauf der GmbH-Anteile statt der Immobilie. Gerechnet wird dafür nur die Grunderwerbsteuer
+- Ausschüttungen, Gehalt oder Darlehen der Firma an dich in den Jahren vor dem Verkauf
+- Ausschüttung mit dem persönlichen Steuersatz statt mit 25 % (Teileinkünfteverfahren, Günstigerprüfung). Das kann weniger Steuer bedeuten
+- Gewinn aus dem Verkauf in eine neue Immobilie übertragen (§ 6b EStG)
+- Zinsen auf angespartes Geld, Vorfälligkeitsentschädigung, neue Zinsen nach Ende der Zinsbindung und Leerstand
+- Arbeiten an der Wohnung, die über die Abschreibung laufen, und Einrichtung, die mitgekauft wird
+- Kosten für das Ende der Firma und Besonderheiten der UG, z. B. ihre Pflicht zur Rücklage
+- Erbschaft- und Schenkungsteuer, Haftung, Bürgschaften und der eigene Zeitaufwand
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das eigene Geld liegt noch in einer Firma und müsste für den privaten Kauf erst ausgeschüttet werden
+- Büro, Laden, gemischt genutztes Haus, unbebautes Grundstück oder Erbbaurecht statt einer Wohnung oder eines Wohnhauses
+- Ferienwohnung, tageweise Vermietung oder Vermietung mit Zusatzleistungen wie in einem Hotel
+- Miete unter 66 % der ortsüblichen Miete, oder Vermietung an dich selbst oder an Angehörige
+- Degressive Abschreibung, Sonderabschreibung (§ 7b EStG), Denkmal, Sanierungsgebiet oder kürzere Nutzungsdauer mit Gutachten
+- Umbauten, Ausbauten oder in den ersten drei Jahren Arbeiten, die netto mehr als 15 % des Gebäudes kosten
+- Kauf von dir selbst, von deiner Firma oder von Angehörigen
+- Kredit von dir, von Angehörigen oder von einer eigenen Firma statt von einer Bank
+- Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren. Das kann ein gewerblicher Grundstückshandel sein
+- Mehrere Eigentümer oder mehrere Gesellschafter, auch Ehepaare
+- Alte Verluste der Holding oder der GmbH, oder eine Organschaft
+- Kirchensteuer
+- Immobilie, Wohnsitz oder Firma außerhalb Deutschlands, oder ein geplanter Wegzug
 
 </details>
 

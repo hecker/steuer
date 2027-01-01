@@ -17,6 +17,10 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanl
 
 - [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
 
+## Vermietete Immobilie privat oder in der GmbH 2027
+
+- [Vermietete Immobilie privat oder in der GmbH: Welche Steuern fallen 2027 an?](immobilie-privat-oder-gmbh-2027.md): Miete, Verkauf, Gewerbesteuer und Grunderwerbsteuer einer vermieteten Wohnung, privat und in einer GmbH oder Holding, Stand 2027.
+
 ## Altersvorsorgedepot 2027
 
 - [Altersvorsorgedepot 2027: Wie hoch sind Zulage und Steuervorteil?](altersvorsorgedepot-zulage-2027.md): Grundzulage, Kinderzulage, Bonus unter 25, Mindestbeitrag, Steuerabzug und Steuer bei der Auszahlung des Altersvorsorgedepots 2027.

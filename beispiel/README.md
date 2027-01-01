@@ -22,6 +22,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `beteiligungswechsel-2027.json` | Investor steigt in drei Schritten auf 60 %, die GmbH hat alte Verluste |
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
+| `immobilienvergleich-2027.json` | Privatperson vergleicht eine vermietete Wohnung für 300.000 €, privat, in der Holding und in einer eigenen GmbH, 2027 bis 2038 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
@@ -185,6 +186,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 **Krypto 2026:** Alle Bitcoin sind im Januar in die Hardware-Wallet umgebucht. Kaufdatum und Kosten gehen mit.
 
 **Aktienvergleich 2027:** Kurs und Dividende sind erfundene Annahmen, keine Vorhersage. Die Holding zahlt weniger Steuern, hat aber Kosten, und die Ausschüttung am Ende kostet noch einmal Steuer.
+
+**Immobilienvergleich 2027:** Miete, Zins und Wertentwicklung sind erfundene Annahmen. Die Holding arbeitet auch für Tochterfirmen und verliert deshalb die erweiterte Kürzung, die eigene GmbH nicht. Privat liegt der Verkauf nach Ablauf der zehn Jahre.
 
 **Altersvorsorgedepot 2027:** Rendite, Kosten und Steuersätze sind erfundene Annahmen. In den Jahren mit Kinderzulage gibt es keine zusätzliche Steuererstattung, weil die Zulage dann günstiger ist.
 
