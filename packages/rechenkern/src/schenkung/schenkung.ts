@@ -272,7 +272,8 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
 
   const nachsteuer = folge ? rechneNachsteuer(d, heute, folge, { steuerCent, entlastungCent }) : null;
 
-  if (d.verhaeltnis === "ehepartner" && d.art === "erbfall" && steuerCent > 0) hinweise.push("Ohne Ehevertrag ist meist ein Teil als Zugewinnausgleich steuerfrei (§ 5 ErbStG). Der ist hier nicht abgezogen. Die Steuer ist dann eine Obergrenze.");
+  const mitNachsteuer = (nachsteuer?.nachsteuerCent ?? 0) > 0;
+  if (d.verhaeltnis === "ehepartner" && d.art === "erbfall" && (steuerCent > 0 || mitNachsteuer)) hinweise.push(`Ohne Ehevertrag ist meist ein Teil als Zugewinnausgleich steuerfrei (§ 5 ErbStG). Der ist hier nicht abgezogen. Die Steuer ist dann eine Obergrenze.${mitNachsteuer ? " Das gilt auch für die neue Steuer nach dem Verstoß. Die Nachsteuer kann deshalb viel niedriger sein, auch null." : ""}`);
   if (klasse !== 1) hinweise.push("Gab es in der Familie eine Adoption? Dann kann eine günstigere Steuerklasse gelten (§ 15 Abs. 1a ErbStG). Kläre das früh. Die Frist für die Anzeige läuft trotzdem weiter.");
   const a = anzeige(d, wissen, hinweise);
   if (a.frist && a.frist < heute) hinweise.unshift(`Die Frist für die Anzeige ist ${a.beschenkter ? "für den Schenker " : ""}am ${tagAlsText(a.frist)} abgelaufen${a.beschenkter && a.beschenkter.frist < heute ? `, für den Beschenkten am ${tagAlsText(a.beschenkter.frist)}` : ""}. Ist sie noch nicht beim Finanzamt, hol sie sofort nach. Eine verschwiegene Schenkung oder Erbschaft kann Steuerhinterziehung sein.`);

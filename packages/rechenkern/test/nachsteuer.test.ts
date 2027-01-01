@@ -234,3 +234,17 @@ test("Mehrere Verkäufe am selben Tag sind eine Zeile und eine Anzeige", () => {
   assert.equal(zwei.n?.anzeigen.length, 1);
   assert.equal(new Set(zwei.n?.hinweise).size, zwei.n?.hinweise.length);
 });
+
+test("Ehepartner erbt: Hinweis auf den Zugewinnausgleich auch, wenn erst die Nachsteuer Steuer bringt", () => {
+  const witwe = { art: "erbfall", verhaeltnis: "ehepartner", urkunde: "keine", bekanntSeit: "2027-01-04", versorgungsbezuege: false, erbfallkosten: { nachgewiesen: "0,00", pauschale: "15000,00" }, positionen: [{ was: "Geld", betrag: "200000,00" }] };
+  const hinweis = (e: ReturnType<typeof rechne>) => e.hinweise.find((h) => h.includes("Zugewinnausgleich"));
+  // Bisher 225.000 + 200.000 − 15.000 = 410.000, unter den Freibeträgen von 756.000
+  // Ganz verkauft: 2.200.000 − 15.000 − 756.000 = 1.429.000, 19 %
+  const e = rechne(2_000_000, { verstoss: verkauf("2027-07-05") }, witwe);
+  assert.deepEqual([e.steuerCent, e.n?.nachsteuerCent], [0, 27_151_000]);
+  assert.match(hinweis(e) ?? "", /Obergrenze.*Nachsteuer kann deshalb viel niedriger sein/);
+  // Keine Steuer und keine Nachsteuer: kein Hinweis. Steuer ohne Verstoß: nichts zur Nachsteuer
+  assert.equal(hinweis(rechne(2_000_000, {}, witwe)), undefined);
+  assert.equal(hinweis(rechne(500_000, { verstoss: verkauf("2027-07-05") }, witwe)), undefined);
+  assert.doesNotMatch(hinweis(rechne(2_000_000, {}, { ...witwe, positionen: [{ was: "Geld", betrag: "900000,00" }] })) ?? "fehlt", /Nachsteuer|fehlt/);
+});
