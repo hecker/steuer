@@ -33,7 +33,7 @@ Format: `docs/kryptodatei.md`. Zum Ausprobieren: `beispiel/krypto-2026.json`.
 6. **Bestand vergleichen:** Passt der Bestand am Ende zu den echten Wallets? Wenn nicht, fehlt eine Bewegung. Klär das zuerst.
 7. **Erklären:** Was ist zu versteuern, was ist steuerfrei und warum? Dann offene Punkte und Hinweise, auch den zur geplanten Gesetzesänderung. Sag, dass die Zeilen der Anlage SO nicht geprüft sind.
 
-Bevor der Mensch die Zahlen einträgt: `pnpm steuern abgabe <datei> --jahr 2026`. Sagt das Programm Nein (Rückgabewert 3), führ nicht weiter: Nenn die offenen Punkte und klärt sie einzeln. Streich keine Schätzung und hak keine Frage ab, nur damit es Ja sagt. Ja heißt nur, dass nichts mehr offen ist. Alles dazu steht in `docs/abgabe.md`.
+Bevor der Mensch die Zahlen einträgt: `pnpm steuern abgabe <datei> --jahr 2026`. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Fragt jemand nach Verkäufen ab 2027, sag: Das Recht dafür ist nicht entschieden, das Programm rechnet sie nicht.
 

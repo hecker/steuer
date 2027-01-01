@@ -313,7 +313,6 @@ const belegWeg = (d: Betrieb): Buchung[] => d.buchhaltung.buchungen.filter((b) =
 /** Ohne das, was schon unter „Bitte klären“ steht */
 const programmhinweise = (d: Betrieb): string[] => [...new Set([...d.hinweise, ...(d.euer?.hinweise ?? [])])].filter((t) => !d.klaeren.includes(t));
 
-/** Alles Offene mit dem Weg zur Stelle, an der es steht */
 function schaetzungsblock(schaetzungen: readonly Schaetzung[]): Html | false {
   return schaetzungen.length > 0 && abschnitt("Geschätzte Angaben", html`<p>Kommt der Beleg, ersetzt er die Schätzung. Dann fällt der Eintrag hier weg.</p><div data-fremd>${punkte(schaetzungen.map((s) => schaetzungText(s)))}</div>`, "schaetzungen");
 }
@@ -321,6 +320,7 @@ function schaetzungsblock(schaetzungen: readonly Schaetzung[]): Html | false {
 /** Was sicher erst nach dem Zeitraum wichtig wird, hält ihn nicht auf. */
 const bisEnde = <T>(liste: readonly T[], ab: (x: T) => Tag | null, bis: Tag): T[] => liste.filter((x) => (ab(x) ?? bis) <= bis);
 
+/** Alles Offene mit dem Weg zur Stelle, an der es steht */
 function offeneListe(d: Betrieb): Html[] {
   const unbezahlt = new Set(d.offeneZahlungen.map((o) => o.id));
   // Was schon als Rechnung ohne Zahlung zählt, nicht noch einmal als Hinweis zählen
@@ -339,7 +339,7 @@ function offeneListe(d: Betrieb): Html[] {
   ];
 }
 
-/** Was in den Buchungen dieses Zeitraums noch fehlt. Offene Fragen und unklare Angaben gelten für die ganze Datei. */
+/** Was in den Buchungen dieses Zeitraums noch fehlt. Fragen und Schätzungen zählen, wenn sie nicht sicher später liegen, unklare Angaben immer. */
 export function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: Buchung[]; weg: Buchung[]; unbezahlt: Buchung[]; fragen: Frage[]; geschaetzt: Schaetzung[] } {
   const ids = new Set(z.voranmeldung?.positionen.flatMap((p) => p.buchungen));
   const ohne = ohneBeleg(d).filter((b) => ids.has(b.id));
@@ -364,7 +364,7 @@ function klaerliste(d: Betrieb, z: Zeitraumstand): Html {
     ...(unbezahlt.length === 0 ? [] : [html`Ohne Zahlungstag und deshalb nicht enthalten: ${namen(unbezahlt, "zahlungen")}. Schon bezahlt? Dann ändert sich das Ergebnis.`]),
     ...(ohne.length === 0 ? [] : [html`Kein Beleg genannt: ${namen(ohne, "ohne-beleg")}`]),
     ...(weg.length === 0 ? [] : [html`Beleg nicht im Ordner: ${namen(weg, "beleg-weg")}`]),
-    ...(fragen.length === 0 ? [] : [html`<a href="${offen}#fragen">${fragen.length === 1 ? "1 offene Frage" : `${fragen.length} offene Fragen`}</a> zum ganzen Jahr`]),
+    ...(fragen.length === 0 ? [] : [html`<a href="${offen}#fragen">${fragen.length === 1 ? "1 offene Frage" : `${fragen.length} offene Fragen`}</a>`]),
   ])}${konto}`;
 }
 

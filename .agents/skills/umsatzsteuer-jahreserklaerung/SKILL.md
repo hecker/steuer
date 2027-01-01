@@ -58,7 +58,7 @@ Fehlt etwas, nennt das Programm es. Zum Ausprobieren: `beispiel/jahreserklaerung
 pnpm steuern abgabe ~/Steuern/2026/buchungen-2026.json --auszug <auszug> --kontoangaben <kontoangaben>
 ```
 
-Sagt das Programm Nein (Rückgabewert 3), führ nicht weiter: Nenn die offenen Punkte und klärt sie einzeln. Streich keine Schätzung und hak keine Frage ab, nur damit es Ja sagt. Ja heißt nur, dass nichts mehr offen ist. Alles dazu steht in `docs/abgabe.md`. Gibt es keinen Kontoauszug, entscheidet der Mensch, ob und mit welchem Grund es mit `--ohne-auszug "<Grund>"` weitergeht.
+Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`. Gibt es keinen Kontoauszug, entscheidet der Mensch, ob und mit welchem Grund es mit `--ohne-auszug "<Grund>"` weitergeht.
 
 Ein Schritt nach dem anderen. Sieht die Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.
 

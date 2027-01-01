@@ -55,7 +55,7 @@ Fragen stehen in einer Datei im selben Ordner, deren Name mit `offene-punkte` be
 ```
 
 - `[ ]` ist offen, `[x]` ist erledigt.
-- Beginnt eine Frage mit einem Monat (`2026-10:`) oder Quartal (`2026-Q4:`), hält sie frühere Zeiträume nicht auf. Ohne so einen Anfang hält sie jede Abgabe auf.
+- Beginnt eine Frage mit einem Monat (`2026-10:`) oder Quartal (`2026-Q4:`), hält sie frühere Zeiträume nicht auf. Ohne so einen Anfang hält sie jede Abgabe auf. Für das ganze Jahr zählen alle Fragen.
 - Ein Jahr im Dateinamen gilt nur für dieses Jahr. Ein Thema im Namen, z. B. `offene-punkte-schenkung.md`, gilt nur dafür. Fragen, die deshalb nicht zählen, nennt der Befehl trotzdem.
 - Gibt es keine solche Datei, sagt der Befehl das.
 
@@ -79,7 +79,11 @@ Der Befehl rechnet zuerst wie sonst auch. Bricht die Rechnung ab, gibt es auch h
 
 Gibt es keinen passenden Auszug, z. B. bei einer Holdingdatei, nenn den Grund: `--ohne-auszug "Konto von Hand verglichen"`. Der Grund steht dann in der Ausgabe. Das entscheidest du, nicht dein KI-Programm.
 
-Ist etwas erst nach dem Zeitraum wichtig, hält es diesen nicht auf und steht getrennt da. Ein Zeitraum, der noch läuft, bekommt immer ein Nein.
+Mit `--zeitraum` gilt: Ist etwas erst danach wichtig, hält es diesen Zeitraum nicht auf und steht getrennt da. Eine frühere Schätzung hält dagegen auch jeden späteren Zeitraum auf, bis der Beleg da ist.
+
+**Ohne `--zeitraum` zählt alles, was in der Jahresdatei steht**, auch eine Zahlung im Januar danach. Sie kann noch zum alten Jahr gehören, z. B. die Umsatzsteuer für das 4. Quartal ([§ 11 EStG](https://www.gesetze-im-internet.de/estg/__11.html)). Gib deshalb auch den Auszug an, auf dem sie steht.
+
+Ein Zeitraum, der noch läuft, bekommt immer ein Nein.
 
 | Rückgabewert | Bedeutung |
 | --- | --- |
@@ -87,6 +91,8 @@ Ist etwas erst nach dem Zeitraum wichtig, hält es diesen nicht auf und steht ge
 | 3 | Nein, etwas ist offen |
 | 1 | abgebrochen, kein Ergebnis |
 | 2 | falscher Aufruf |
+
+**Für KI-Programme:** Nenn bei einem Nein die offenen Punkte und klär sie einzeln mit dem Menschen. Streich keine Schätzung und hak keine Frage ab, nur damit das Programm Ja sagt.
 
 ## 4. Dateien zum Abgeben
 
@@ -109,7 +115,7 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 - Gibst du nichts ab, kann das Finanzamt selbst schätzen ([§ 162 AO](https://www.gesetze-im-internet.de/ao_1977/__162.html)). Was eine verpasste Frist kostet, rechnet `pnpm steuern verspaetet` ([Format](verspaetungsdatei.md)).
 - Vorsteuer aus einer Rechnung gibt es erst, wenn du die Rechnung hast ([§ 15 Abs. 1 Satz 1 Nr. 1 Satz 2 UStG](https://www.gesetze-im-internet.de/ustg_1980/__15.html)).
 
-**Offen, dazu haben wir nichts Amtliches gefunden:** ob und wo du eine eigene Schätzung im Formular angeben musst, wann du selbst schätzen darfst und wie genau die Schätzung sein muss. In der Voranmeldung für 2026 gibt es Zeile 55 (Kennzahl 500) für ergänzende Angaben ([Vordruck für 2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf?__blob=publicationFile&v=7)). Dass sie dafür gedacht ist, steht dort nicht. Frag im Zweifel dein Finanzamt.
+**Offen, dazu haben wir nichts Amtliches gefunden:** ob und wo du eine eigene Schätzung im Formular angeben musst, wann du selbst schätzen darfst und wie genau die Schätzung sein muss. In der Voranmeldung für 2026 gibt es Zeile 55 (Kennzahl 500) für ergänzende Angaben ([Vordruck für 2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf?__blob=publicationFile&v=7)). Als Grund 1 steht dort „konnten steuererhebliche Sachverhalte nicht erklärt werden“. Ob eine eigene Schätzung darunter fällt, sagt der Vordruck nicht. Frag im Zweifel dein Finanzamt.
 
 ## Grenzen
 

@@ -125,7 +125,7 @@ Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig. Das Werkzeug ist neu. 
 pnpm steuern abgabe ~/Steuern/holding-2026/holding-2026.json --ohne-auszug "<Grund>"
 ```
 
-Den Kontoauszug kann das Programm bei einer Holding nicht abgleichen. Der Mensch vergleicht das Bankkonto selbst mit der Ausgabe und nennt den Grund. Sagt das Programm Nein (Rückgabewert 3), führ nicht weiter: Nenn die offenen Punkte und klärt sie einzeln. Streich keine Schätzung und hak keine Frage ab, nur damit es Ja sagt. Ja heißt nur, dass nichts mehr offen ist. Alles dazu steht in `docs/abgabe.md`.
+Den Kontoauszug kann das Programm bei einer Holding nicht abgleichen. Der Mensch vergleicht das Bankkonto selbst mit der Ausgabe und nennt den Grund. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Nenne die Fristen aus der Ausgabe. Geh dann Schritt für Schritt vor, der Mensch macht jeden selbst:
 

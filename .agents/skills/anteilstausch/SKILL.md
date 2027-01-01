@@ -88,7 +88,7 @@ Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder
 pnpm steuern anteilstausch ~/Steuern/anteilstausch/anteilstausch.json --schreiben
 ```
 
-- Vor dem Absenden: `pnpm steuern abgabe ~/Steuern/anteilstausch/anteilstausch.json`. Sagt das Programm Nein (Rückgabewert 3), führ nicht weiter: Nenn die offenen Punkte und klärt sie einzeln. Streich keine Schätzung und hak keine Frage ab, nur damit es Ja sagt. Ja heißt nur, dass nichts mehr offen ist. Alles dazu steht in `docs/abgabe.md`. Läuft die Frist ab, sag das dazu.
+- Vor dem Absenden: `pnpm steuern abgabe ~/Steuern/anteilstausch/anteilstausch.json`. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`. Läuft die Frist ab, sag das dazu.
 - Die Ausgabe enthält den Brief des Gründers, die Bestätigung der Holding und den Weg über „Mein ELSTER“.
 - Geh jeden Satz mit dem Menschen durch. Stimmt einer nicht, wird der Brief so nicht verwendet.
 - Den Brief gibt es erst nach dem Stichtag ab, nicht vorher.

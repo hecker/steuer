@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { type Abgabeeingabe, KEINE_ANGABEN, type Kontoauszug, type Kontoangaben, SteuernFehler, berechneVoranmeldung, gleicheKontoAb, leseBuchhaltung, leseFragen, pruefeAbgabe, trenneSchaetzungen, umfang, wissensdateien } from "../src/index.ts";
+import { type Abgabeeingabe, KEINE_ANGABEN, type Kontoauszug, type Kontoangaben, SteuernFehler, berechneEuer, berechneVoranmeldung, gleicheKontoAb, leseBuchhaltung, leseFragen, pruefeAbgabe, trenneSchaetzungen, umfang, wissensdateien } from "../src/index.ts";
 
 const beispiele = resolve(import.meta.dirname, "../../../beispiel");
 const lies = (name: string): string => readFileSync(join(beispiele, name), "utf8");
@@ -99,6 +99,37 @@ test("Nur was sicher nach dem Zeitraum liegt, hält ihn nicht auf", () => {
   assert.equal(fragen("2026-04-02: Bahnfahrt?").bereit, false);
 });
 
+test("Ganzes Jahr: Eine Zahlung Anfang Januar zählt mit, bei EÜR, Gewerbesteuer und Einkommensteuer", () => {
+  const mitSchaetzung = (name: string, aendere: (b: Roh[]) => Roh[]): string => {
+    const roh = JSON.parse(lies(name));
+    return JSON.stringify({ ...roh, buchungen: aendere(roh.buchungen) });
+  };
+  const jahr = (dateien: { name: string; text: string }[], mehr: Partial<Abgabeeingabe> = {}) => pruefeAbgabe({ dateien, fragen: [], zeitraum: null, jahr: null, konto: VON_HAND, heute: "2026-03-01", ...mehr });
+  const S = { ...SCHAETZUNG, felder: ["betrag"] };
+  const atelier = mitSchaetzung("atelier-2025.json", (b) => b.map((x) => (x["id"] === "u04" ? { ...x, schaetzungen: [S] } : x)));
+  const a = jahr([{ name: "atelier-2025.json", text: atelier }]);
+  assert.deepEqual([a.bereit, a.offen.map((o) => o.art), a.spaeter, a.schaetzungen[0]?.spaeter], [false, ["schaetzung"], [], false]);
+  // Von Hand: 1.000,00 mehr gezahlte Umsatzsteuer am 09.01.2026 sind 1.000,00 weniger Gewinn für 2025.
+  const gewinn = (betrag: string): number => berechneEuer(leseBuchhaltung(mitSchaetzung("atelier-2025.json", (b) => b.map((x) => (x["id"] === "u04" ? { ...x, betrag } : x)))).buchhaltung).gewinnCent;
+  assert.equal(gewinn("1274,90") - gewinn("2274,90"), 100000);
+  // Für das 4. Quartal selbst ist die Zahlung danach ohne Folgen.
+  assert.equal(jahr([{ name: "atelier-2025.json", text: atelier }], { zeitraum: "2025-Q4" }).bereit, true);
+  const telefon = { id: "tel", art: "ausgabe", text: "Telefon Dezember", steuerfall: "inland-19", kategorie: "telekommunikation", netto: "50,00", steuer: "9,50", rechnungsdatum: "2026-01-02", leistungsdatum: "2026-01-02", zahlungsdatum: "2026-01-05", wiederkehrend: { gehoertZuJahr: 2025, faelligkeit: "2026-01-05" }, schaetzungen: [SCHAETZUNG] };
+  const maklerin = { name: "maklerin-2025.json", text: mitSchaetzung("maklerin-2025.json", (b) => [...b, telefon]) };
+  for (const dateien of [[maklerin], [maklerin, { name: "g.json", text: lies("gewerbesteuer-2025.json") }], [{ name: "e.json", text: lies("maklerin-einkommensteuer-2025.json") }, maklerin]]) {
+    assert.deepEqual(jahr(dateien).offen.map((o) => o.art), ["schaetzung"], dateien.map((d) => d.name).join());
+  }
+  const frage = { fragen: [{ name: "offene-punkte-2025.md", text: "- [ ] 2026-01: Gehört die Telefonrechnung zu 2025?" }] };
+  assert.equal(jahr([{ name: "atelier-2025.json", text: lies("atelier-2025.json") }], frage).bereit, false);
+  assert.equal(jahr([{ name: "atelier-2025.json", text: lies("atelier-2025.json") }], { ...frage, zeitraum: "2025-Q4" }).bereit, true);
+});
+
+test("Eine frühere Schätzung hält auch spätere Zeiträume auf, und die Meldung sagt das", () => {
+  const a = pruefe(datei([einnahme, geschaetzt(ausgabe)]), { zeitraum: "2026-Q2", heute: "2026-07-01" });
+  assert.match(a.offen[0]?.text ?? "", /beginnt schon vor diesem Zeitraum, am 10\.03\.2026/);
+  assert.doesNotMatch(pruefe(datei([einnahme, geschaetzt(ausgabe)])).offen[0]?.text ?? "", /schon vor diesem Zeitraum/);
+});
+
 test("Spätere Buchungen ändern eine frühere Voranmeldung nicht, in allen Beispielen", () => {
   let verglichen = 0;
   for (const name of readdirSync(beispiele).filter((n) => n.endsWith(".json") && lies(n).includes('"steuern-buchungen/1"'))) {
@@ -190,6 +221,21 @@ test("Konto: Der Auszug muss den ganzen Zeitraum abdecken", () => {
   const neu = konto(text, [{ ...auszug, von: "2026-02-01", anfangCent: 0, endeCent: 107100 }]);
   assert.equal(neu.bereit, true);
   assert.match(neu.hinweise.join("\n"), /beginnt erst am 01\.02\.2026 mit 0,00 €/);
+});
+
+test("Konto, ganzes Jahr: Die Umsatzsteuer vom Januar danach muss auf einem Auszug stehen", () => {
+  const ust = { id: "u04", art: "umsatzsteuer", text: "Umsatzsteuer 2026-Q4", fuer: "2026-Q4", richtung: "gezahlt", betrag: "700,00", zahlungsdatum: "2027-01-08" };
+  const text = datei([einnahme, ausgabe, ust]);
+  const jahr = { ...auszug, bis: "2026-12-31" };
+  const nein = konto(text, [jahr], undefined, { zeitraum: null, heute: "2027-02-01" });
+  assert.deepEqual([nein.bereit, nein.offen.length], [false, 1]);
+  assert.match(nein.offen[0]?.text ?? "", /Zahlungstag 08\.01\.2027 steht in keinem Auszug: Buchung „u04“/);
+  assert.equal(konto(text, [jahr], undefined, { zeitraum: "2026-Q4", heute: "2027-02-01" }).bereit, true);
+  // Mit dem Auszug vom Januar: 1.571,00 − 700,00 − 20,00 = 851,00. Die 20,00 gehören zu 2027 und sind nur ein Hinweis.
+  const januar = { ...auszug, quelle: "q2.xml", nummer: 2, von: "2027-01-01", bis: "2027-01-31", anfangCent: 157100, endeCent: 85100, umsaetze: [umsatz("2027-01-08", -70000, "Finanzamt"), umsatz("2027-01-20", -2000, "Porto")] };
+  const ja = konto(text, [jahr, januar], undefined, { zeitraum: null, heute: "2027-02-01" });
+  assert.deepEqual([ja.offen, ja.bereit], [[], true]);
+  assert.match(ja.hinweise.join("\n"), /1 Umsatz im Auszug aus einem anderen Jahr als 2026: nicht geprüft\. Regelmäßige Zahlungen/);
 });
 
 test("Konto: Ein Abbruch des Abgleichs ist ein Nein mit Grund", () => {

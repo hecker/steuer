@@ -59,7 +59,7 @@ Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 pnpm steuern abgabe ~/Steuern/2026/anlage-n-2026.json
 ```
 
-Sagt das Programm Nein (Rückgabewert 3), führ nicht weiter: Nenn die offenen Punkte und klärt sie einzeln. Streich keine Schätzung und hak keine Frage ab, nur damit es Ja sagt. Ja heißt nur, dass nichts mehr offen ist. Alles dazu steht in `docs/abgabe.md`.
+Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Der Mensch trägt selbst in „Mein ELSTER“ ein. Den Lohn übernimmt ELSTER auf Wunsch aus den Daten des Arbeitgebers. Gleich ihn mit der Bescheinigung ab. Steht bei der Zeile „offen“, such mit dem Menschen das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Belege aufheben, sie werden nur auf Nachfrage verschickt.
 

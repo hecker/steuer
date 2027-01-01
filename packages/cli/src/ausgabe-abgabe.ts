@@ -18,9 +18,12 @@ export function abgabeText(a: Abgabepruefung): string {
     ...(a.spaeter.length > 0 ? liste("Erst für spätere Zeiträume offen, hält diese Abgabe nicht auf:", a.spaeter.map((p) => p.text)) : []),
     ...liste("Geprüft:", [...a.geprueft, ...(a.ohneAuszug === null ? [] : [`Kein Kontoauszug geprüft. Grund: ${a.ohneAuszug}`])]),
     ...liste("Hinweise:", a.hinweise),
-    ...liste("Was das Gesetz sagt:", a.regeln.map((r) => `${r.text} (${r.fundstelle})`)),
-    ...liste("Nicht amtlich geklärt:", a.offeneRechtsfragen),
-    "", "Die Links zu den Quellen stehen in docs/abgabe.md.",
+    // Nur wer eine Schätzung offen hat, braucht die Regeln dazu. Bei --json stehen sie immer.
+    ...(a.offen.some((p) => p.art === "schaetzung") ? [
+      ...liste("Was das Gesetz sagt:", a.regeln.map((r) => `${r.text} (${r.fundstelle})`)),
+      ...liste("Nicht amtlich geklärt:", a.offeneRechtsfragen),
+    ] : []),
+    "", "Regeln und Quellen dazu stehen in docs/abgabe.md.",
     ...nichtUnterstuetzt(a.nichtUnterstuetzt),
     ...SCHLUSS, "",
   ].join("\n");

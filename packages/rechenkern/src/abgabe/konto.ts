@@ -29,7 +29,8 @@ function luecken(k: Kontostand, von: Tag, bis: Tag, b: Kontobefund): void {
   if (!k.vollstaendig) b.offen.push(`Konto ${k.konto}: Ohne Anfangs- und Endstand lässt sich nicht prüfen, ob alle Umsätze da sind.`);
 }
 
-export function pruefeKontoFuerAbgabe(k: Kontoabgleich, firma: Firma, zeit: { von: Tag; bis: Tag }): Kontobefund {
+/** `ganzesJahr`: Dann zählt auch, was davor oder danach bezahlt ist. Es kann über die Zehn-Tage-Regel (§ 11 EStG) in dieses Jahr gehören. */
+export function pruefeKontoFuerAbgabe(k: Kontoabgleich, firma: Firma, zeit: { von: Tag; bis: Tag }, ganzesJahr: boolean): Kontobefund {
   const b: Kontobefund = { offen: [], spaeter: [], hinweise: [] };
   const von = firma.gruendung === null ? zeit.von : spaeterer(zeit.von, firma.gruendung);
   const bis = firma.ende ? frueherer(zeit.bis, firma.ende) : zeit.bis;
@@ -48,7 +49,7 @@ export function pruefeKontoFuerAbgabe(k: Kontoabgleich, firma: Firma, zeit: { vo
   /** Der früheste Tag zählt. Ohne Tag ist der Punkt immer offen. */
   const melde = (text: string, ids: { umsaetze?: readonly string[]; buchungen?: readonly string[] }): void => {
     const tage = [...(ids.umsaetze ?? []).map((id) => umsaetze.get(id)?.buchungstag), ...(ids.buchungen ?? []).map((id) => buchungen.get(id)?.zahlungsdatum)].filter((t) => typeof t === "string");
-    (tage.length > 0 && tage.every((t) => t > zeit.bis) ? b.spaeter : b.offen).push(text);
+    (!ganzesJahr && tage.length > 0 && tage.every((t) => t > zeit.bis) ? b.spaeter : b.offen).push(text);
   };
   const beteiligte = (g: Pick<Gruppe, "umsaetze" | "buchungen">): string => [...g.umsaetze.map(umsatz), ...g.buchungen.map(buchung)].join("; ");
 
@@ -65,9 +66,9 @@ export function pruefeKontoFuerAbgabe(k: Kontoabgleich, firma: Firma, zeit: { vo
   }
   for (const id of k.ausserhalb) {
     const t = buchungen.get(id)?.zahlungsdatum ?? null;
-    if (t !== null && t >= zeit.von && t <= zeit.bis) b.offen.push(`Zahlungstag ${tagAlsText(t)} steht in keinem Auszug: ${buchung(id)}`);
+    if (t !== null && (ganzesJahr || (t >= zeit.von && t <= zeit.bis))) b.offen.push(`Zahlungstag ${tagAlsText(t)} steht in keinem Auszug: ${buchung(id)}`);
   }
-  if (k.anderesJahr.length > 0) b.hinweise.push(`${k.anderesJahr.length === 1 ? "1 Umsatz" : `${k.anderesJahr.length} Umsätze`} im Auszug aus einem anderen Jahr als ${k.jahr}: nicht geprüft.`);
+  if (k.anderesJahr.length > 0) b.hinweise.push(`${k.anderesJahr.length === 1 ? "1 Umsatz" : `${k.anderesJahr.length} Umsätze`} im Auszug aus einem anderen Jahr als ${k.jahr}: nicht geprüft.${ganzesJahr ? ` Regelmäßige Zahlungen kurz vor oder nach dem Jahreswechsel, auch die Umsatzsteuer, können zu ${k.jahr} gehören (§ 11 EStG). Fehlt so eine, buch sie.` : ""}`);
   b.hinweise.push("Geprüft sind nur die Konten, deren Auszug du angegeben hast. Gibt es weitere Geschäftskonten, auch PayPal oder Kreditkarte, gib sie dazu an.");
   return b;
 }

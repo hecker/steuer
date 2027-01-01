@@ -208,19 +208,24 @@ export function pruefeAbgabe(e: Abgabeeingabe): Abgabepruefung {
   if (e.jahr !== null && haupt.format !== KRYPTO_FORMAT) throw new SteuernFehler("--jahr gibt es nur zu einer Kryptodatei.");
   const vorhaben = rechne(haupt, anlagen, e);
   const { zeit } = vorhaben;
+  // „Später“ gibt es nur bei einer Meldung für einen Teil des Jahres. Im Jahr zählt auch eine Zahlung danach: Die Zehn-Tage-Regel (§ 11 EStG) zieht sie zurück.
+  const nurBis = e.zeitraum === null || zeit === null ? null : zeit.bis;
   const wissen = wissenFuer(vorhaben.jahr);
   const offen: Abgabepunkt[] = [];
   const spaeter: Abgabepunkt[] = [];
   const hinweise = [...vorhaben.hinweise];
   const geprueft: string[] = [];
-  const melde = (art: Punktart, text: string, ab: Tag | null = null): void => void (ab !== null && zeit !== null && ab > zeit.bis ? spaeter : offen).push({ art, text });
+  const melde = (art: Punktart, text: string, ab: Tag | null = null): void => void (ab !== null && nurBis !== null && ab > nurBis ? spaeter : offen).push({ art, text });
 
   if (zeit !== null && e.heute <= zeit.bis) offen.push({ art: "zeitraum", text: `Die Zeit ist erst mit dem ${tagAlsText(zeit.bis)} vorbei. Bis dahin können Buchungen dazukommen.` });
   for (const text of vorhaben.fehlt) offen.push({ art: "angabe", text });
 
   const mehrere = dateien.length > 1;
-  const schaetzungen = gelesen.flatMap((g) => g.geschaetzt).map((s) => ({ ...s, spaeter: s.ab !== null && zeit !== null && s.ab > zeit.bis }));
-  for (const s of schaetzungen) melde("schaetzung", schaetzungText(s, mehrere ? s.datei : null), s.ab);
+  const schaetzungen = gelesen.flatMap((g) => g.geschaetzt).map((s) => ({ ...s, spaeter: s.ab !== null && nurBis !== null && s.ab > nurBis }));
+  for (const s of schaetzungen) {
+    const frueher = nurBis !== null && zeit !== null && s.ab !== null && s.ab < zeit.von;
+    melde("schaetzung", `${schaetzungText(s, mehrere ? s.datei : null)}${frueher ? ` Die Buchung beginnt schon vor diesem Zeitraum, am ${tagAlsText(s.ab as Tag)}. Sie kann auch eine frühere Meldung betreffen und hält jede spätere auf, bis der Beleg da ist.` : ""}`, s.ab);
+  }
   geprueft.push(`Schätzungen in ${dateien.map((d) => `„${d.name}“`).join(", ")}`);
   const verdacht = e.dateien.flatMap((d) => unmarkierteSchaetzungen(d.text).map((f) => (mehrere ? `„${d.name}“, ${f}` : f)));
   if (verdacht.length > 0) hinweise.push(`Das klingt nach einer Schätzung, ist aber nicht unter „schaetzungen“ markiert: ${verdacht.join("; ")}. Ist die Zahl geschätzt, markier sie.`);
@@ -229,7 +234,7 @@ export function pruefeAbgabe(e: Abgabeeingabe): Abgabepruefung {
   const listen = e.fragen.map((f) => ({ name: f.name, fragen: leseFragen(f.text), zaehlt: fragenBetreffen(f.name.split("/").at(-1) ?? f.name, vorhaben.jahr, formate) }));
   for (const l of listen) {
     if (l.zaehlt) for (const frage of l.fragen) melde("frage", `${frage} (${l.name})`, frageAb(frage));
-    else if (l.fragen.length > 0) hinweise.push(`In „${l.name}“ ${l.fragen.length === 1 ? "steht 1 offene Frage" : `stehen ${l.fragen.length} offene Fragen`} zu einem anderen Jahr oder Thema. Sie zählen hier nicht.`);
+    else if (l.fragen.length > 0) hinweise.push(`In „${l.name}“ ${l.fragen.length === 1 ? "steht 1 offene Frage" : `stehen ${l.fragen.length} offene Fragen`} zu einem anderen Jahr oder Thema. Das zählt hier nicht.`);
   }
   const gezaehlt = listen.filter((l) => l.zaehlt);
   if (gezaehlt.length > 0) geprueft.push(`Offene Fragen in ${gezaehlt.map((l) => `„${l.name}“`).join(", ")}`);
@@ -257,7 +262,7 @@ export function pruefeAbgabe(e: Abgabeeingabe): Abgabepruefung {
     if (firmen.length > 1) throw new SteuernFehler("Mehrere Buchungsdateien mit Kontoauszug gehen nicht in einem Aufruf. Prüf jede Buchungsdatei einzeln mit ihrem Auszug und gib hier --ohne-auszug mit diesem Grund an.");
     try {
       const k = konto.gleicheAb(f.datei.text);
-      const befund = pruefeKontoFuerAbgabe(k, f.firma, zeit ?? ganzesJahr(k.jahr));
+      const befund = pruefeKontoFuerAbgabe(k, f.firma, zeit ?? ganzesJahr(k.jahr), nurBis === null);
       abgleich = { ergebnis: k.ergebnis, unterschiedCent: k.vergleich.unterschiedCent };
       offen.push(...befund.offen.map((text): Abgabepunkt => ({ art: "konto", text })));
       spaeter.push(...befund.spaeter.map((text): Abgabepunkt => ({ art: "konto", text })));

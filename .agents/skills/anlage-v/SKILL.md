@@ -76,6 +76,6 @@ Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder
 pnpm steuern abgabe ~/Steuern/2025/vermietung-2025.json
 ```
 
-Sagt das Programm Nein (Rückgabewert 3), führ nicht weiter: Nenn die offenen Punkte und klärt sie einzeln. Streich keine Schätzung und hak keine Frage ab, nur damit es Ja sagt. Ja heißt nur, dass nichts mehr offen ist. Alles dazu steht in `docs/abgabe.md`.
+Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Eintragen und absenden macht der Mensch selbst in „Mein ELSTER“. Sieht eine Seite dort anders aus, geh nach dem, was er sieht.

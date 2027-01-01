@@ -113,7 +113,7 @@ pnpm steuern abgabe ~/Steuern/2025/einkommensteuer-2025.json --anlage <anlage>
 
 Jede Datei, die du bei `est` angehängt hast, gehört auch hier dazu. Ist eine Buchungsdatei dabei, kommt `--auszug` mit `--kontoangaben` dazu. Gibt es keinen Auszug, entscheidet der Mensch, ob und mit welchem Grund es mit `--ohne-auszug "<Grund>"` weitergeht.
 
-Sagt das Programm Nein (Rückgabewert 3), führ nicht weiter: Nenn die offenen Punkte und klärt sie einzeln. Streich keine Schätzung und hak keine Frage ab, nur damit es Ja sagt. Ja heißt nur, dass nichts mehr offen ist. Alles dazu steht in `docs/abgabe.md`.
+Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 

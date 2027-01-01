@@ -32,8 +32,10 @@ test("Beispiel: 1. Quartal Ja mit Rückgabewert 0, 2. Quartal Nein mit 3", () =>
   assert.equal(q1.status, 0, q1.stderr);
   assert.match(q1.stdout, /JA: In den geprüften Dateien ist nichts mehr offen\.\nDas heißt nicht, dass alles stimmt/);
   assert.match(q1.stdout, /Erst für spätere Zeiträume offen[^]*Buchung „a02“[^]*Bahnfahrt/);
+  assert.doesNotMatch(q1.stdout, /Was das Gesetz sagt/);
   const q2 = cli("abgabe", buchungen, "--zeitraum", "2026-Q2", ...OHNE);
   assert.equal(q2.status, 3);
+  assert.match(q2.stdout, /Was das Gesetz sagt/);
   assert.match(q2.stdout, /NEIN, noch nicht abgeben: 2 Punkte sind offen\.[^]*Geschätzt, der Beleg fehlt noch:\n- Buchung „a02“: netto 200,00, steuer 38,00\. Grund: [^]*Offene Fragen:\n- 2026-Q2: Bahnfahrt/);
   assert.match(q2.stdout, /Kein Kontoauszug geprüft\. Grund: Konto von Hand verglichen/);
   const json = cli("abgabe", buchungen, "--zeitraum", "2026-Q2", "--json");

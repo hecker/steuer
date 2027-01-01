@@ -65,6 +65,6 @@ Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder
 pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json --schreiben
 ```
 
-Vor dem Absenden: `pnpm steuern abgabe ~/Steuern/schenkung/schenkung.json`. Sagt das Programm Nein (Rückgabewert 3), führ nicht weiter: Nenn die offenen Punkte und klärt sie einzeln. Streich keine Schätzung und hak keine Frage ab, nur damit es Ja sagt. Ja heißt nur, dass nichts mehr offen ist. Alles dazu steht in `docs/abgabe.md`. Läuft die Frist ab, sag das dazu.
+Vor dem Absenden: `pnpm steuern abgabe ~/Steuern/schenkung/schenkung.json`. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`. Läuft die Frist ab, sag das dazu.
 
 Geh jeden Satz mit dem Menschen durch. Er füllt die eckigen Klammern, unterschreibt und sendet selbst. Rate, einen Beleg über den Eingang aufzubewahren.
