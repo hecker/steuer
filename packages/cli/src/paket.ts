@@ -3,6 +3,9 @@
 if (process.argv[2] === "app") {
   process.argv.splice(2, 1);
   await import("../../app/src/main.ts");
+} else if (process.argv[2] === "mcp") {
+  process.argv.splice(2, 1);
+  await import("../../mcp/src/main.ts");
 } else {
   await import("./main.ts");
 }

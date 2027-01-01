@@ -72,6 +72,7 @@ pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug pack
 pnpm steuern anteilstausch beispiel/anteilstausch-2026.json       # auch --json, --schreiben
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
+pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md
 pnpm check                                                        # alle Prüfungen
 ```
 
@@ -84,13 +85,14 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `packages/rechenkern` | Rechenregeln, ohne Netz, Dateizugriff und KI |
 | `packages/rechenkern/wissen` | Steuersätze, Grenzen und Formularzeilen je Jahr, mit Quelle |
 | `packages/cli` | die Befehle oben |
-| `packages/umgebung` | Version und Commit des Programms, Pfade aus der Befehlszeile |
+| `packages/umgebung` | Version und Commit des Programms, Pfade aus der Befehlszeile, Lesen nur im gewählten Ordner |
 | `packages/app` | lokale App zum Ansehen, rechnet nicht selbst und ändert keine Datei |
+| `packages/mcp` | MCP-Server, liest nur und rechnet nur über `packages/cli` |
 | `.agents/skills` | Anleitungen für Agenten, hier werden sie gepflegt |
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
-| `docs` | Format der Buchungsdatei, der Holdingdatei, der Abschlussdatei und der Anteilstauschdatei, Kontoabgleich, Konzepte |
+| `docs` | Format der Buchungsdatei, der Holdingdatei, der Abschlussdatei und der Anteilstauschdatei, Kontoabgleich, MCP-Server, Konzepte |
 | `docs/steuerwissen`, `docs/was-geht-nicht.md`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
 
 ## Am Code arbeiten

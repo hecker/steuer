@@ -9,6 +9,7 @@
   "scripts": {
     "steuern": "node packages/cli/src/main.ts",
     "app": "node packages/app/src/main.ts",
+    "mcp": "node packages/mcp/src/main.ts",
     "test": "node --test \"packages/*/test/**/*.test.ts\" \"scripts/*.test.ts\"",
     "protokoll": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/testprotokoll.ts --test-reporter-destination=testprotokoll.md \"packages/*/test/**/*.test.ts\" \"scripts/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/rechenkern",

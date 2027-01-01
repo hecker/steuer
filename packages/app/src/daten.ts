@@ -4,7 +4,7 @@ import {
   berechneAnteilstausch, berechneEuer, berechneHolding, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
 } from "@steuern/rechenkern";
 import { endungVon } from "./beleg.ts";
-import { type Inhalt, Lesefehler, dateistand, durchsuche, liesText } from "./ordner.ts";
+import { type Inhalt, Lesefehler, dateistand, durchsuche, liesText } from "@steuern/umgebung";
 
 export interface Frage {
   text: string;

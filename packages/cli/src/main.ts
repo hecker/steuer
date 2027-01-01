@@ -4,7 +4,7 @@ import {
   E_BILANZ_HINWEIS, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
   bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
 } from "@steuern/rechenkern";
-import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
+import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { gmbhText } from "./ausgabe-gmbh.ts";
@@ -30,6 +30,7 @@ const HILFE = `Aufruf:
   pnpm steuern anteilstausch <datei> [--json | --schreiben]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
+  pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
 
 Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
 --xml: Voranmeldung als Datei zum Hochladen in „Mein ELSTER“. Speichern mit > ustva.xml. Es wird nichts versendet.
@@ -66,8 +67,9 @@ function heute(): string {
 function lies(datei: string): string {
   const pfad = eingabepfad(datei);
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(pfad));
+    return new TextDecoder("utf-8", { fatal: true }).decode(ausFreigabe(datei, MAX_BYTES) ?? readFileSync(pfad));
   } catch (fehler) {
+    if (fehler instanceof Lesefehler) throw new SteuernFehler(`„${datei}“: ${fehler.message}`);
     const grund = fehler instanceof TypeError ? "Sie ist nicht als UTF-8 gespeichert." : "Gibt es sie?";
     throw new SteuernFehler(`Die Datei „${pfad}“ lässt sich nicht lesen. ${grund}`);
   }
@@ -115,9 +117,11 @@ function rechnung(datei: string, werte: Rechnungswerte): string {
   const pfad = eingabepfad(datei);
   let bytes: Buffer;
   try {
-    if (statSync(pfad).size > PDF_GRENZEN.bytes) throw new SteuernFehler("Datei nicht lesbar: Sie ist zu groß.");
-    bytes = readFileSync(pfad);
+    const frei = ausFreigabe(datei, PDF_GRENZEN.bytes);
+    if (!frei && statSync(pfad).size > PDF_GRENZEN.bytes) throw new SteuernFehler("Datei nicht lesbar: Sie ist zu groß.");
+    bytes = frei ?? readFileSync(pfad);
   } catch (fehler) {
+    if (fehler instanceof Lesefehler) throw new SteuernFehler(`„${datei}“: ${fehler.message}`);
     if (fehler instanceof SteuernFehler) throw fehler;
     throw new SteuernFehler(`Die Datei „${pfad}“ lässt sich nicht lesen. Gibt es sie?`);
   }

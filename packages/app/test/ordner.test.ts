@@ -4,7 +4,7 @@ import { mkdirSync, renameSync, symlinkSync, truncateSync, writeFileSync } from 
 import { join } from "node:path";
 import { test } from "node:test";
 import { leseFragen, ladeBestand } from "../src/daten.ts";
-import { Lesefehler, MAX_BYTES, durchsuche, liesText, oeffneOrdner } from "../src/ordner.ts";
+import { Lesefehler, MAX_BYTES, durchsuche, liesText, oeffneOrdner } from "@steuern/umgebung";
 import { neuerOrdner } from "./hilfe.ts";
 
 test("Findet Dateien, übergeht Verstecktes und symbolische Links", () => {

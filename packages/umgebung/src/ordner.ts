@@ -1,6 +1,6 @@
 /**
- * Einziger Zugriff auf Dateien des Nutzers. Nur lesen, nur im gewählten Ordner, nie über symbolische Links.
- * Der Browser nennt nie einen Pfad, der geöffnet wird: Er wählt nur aus dem, was `durchsuche` gefunden hat.
+ * Zugriff von App und MCP-Server auf Dateien des Nutzers. Nur lesen, nur im gewählten Ordner, nie über symbolische Links.
+ * In der App nennt der Browser nie einen Pfad, der geöffnet wird: Er wählt nur aus dem, was `durchsuche` gefunden hat.
  */
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join, sep } from "node:path";

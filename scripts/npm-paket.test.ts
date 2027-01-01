@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -79,9 +79,12 @@ test("Paket: Version und Commit stimmen auch ohne .git", () => {
   assert.equal(manifest.dependencies, undefined);
 });
 
-test("Paket: Befehl, App, Skills und Lizenz sind dabei, Tests und TypeScript nicht", () => {
+test("Paket: Befehl, App, MCP-Server, Skills und Lizenz sind dabei, Tests und TypeScript nicht", () => {
   const hilfe = execFileSync("npx", ["--no-install", "steuern", "app", "--hilfe"], { cwd: join(ziel, "leer"), encoding: "utf8", shell: process.platform === "win32" });
   assert.match(hilfe, /steuern app --beispiel/);
+  const frage = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } });
+  const mcp = spawnSync(process.execPath, [join(installiert, "packages/cli/src/paket.js"), "mcp", join(installiert, "beispiel")], { input: `${frage}\n`, encoding: "utf8" });
+  assert.equal(JSON.parse(mcp.stdout).result.serverInfo.version, ermittleStand(wurzel).version, mcp.stderr);
   const dateien = readdirSync(installiert, { recursive: true, encoding: "utf8" }).map((d) => d.replaceAll("\\", "/"));
   assert.deepEqual(dateien.filter((d) => /\.ts$|(^|\/)test(\/|$)|^(web|scripts|node_modules)(\/|$)/.test(d)), []);
   for (const datei of ["LICENSE.md", "LICENSE-VORLAGEN.md", "fehlerhafte-versionen.json", "packages/app/src/stil.css", "docs/buchungsdatei.md"]) assert.ok(existsSync(join(installiert, datei)), datei);

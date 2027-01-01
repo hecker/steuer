@@ -41,7 +41,7 @@ steuern app --beispiel      # erfundene Firma im Browser
 
 /** Im Paket heißt der Befehl „steuern“. */
 export const ohnePnpm = (text: string): string =>
-  text.replace(/pnpm (?:-s )?steuern\b/g, "steuern").replace(/pnpm app\b/g, "steuern app");
+  text.replace(/pnpm (?:-s )?steuern\b/g, "steuern").replace(/pnpm (app|mcp)\b/g, "steuern $1");
 
 /** Typen entfernen und Verweise auf die fertigen Dateien richten. Zeilen und Spalten bleiben gleich. */
 export function alsJavaScript(text: string, datei: string): string {
