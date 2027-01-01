@@ -2,6 +2,7 @@ import type { Buchhaltung } from "../buchungen/format.ts";
 import { schreibeEBilanz } from "../ebilanz/datei.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { summe } from "../gemeinsam/geld.ts";
 import type { Saldo } from "../holding/abschluss.ts";
 import type { Gmbhabschluss } from "./abschluss.ts";
 import type { Abschlussangaben } from "./format.ts";
@@ -49,7 +50,7 @@ export function erstelleGmbhEBilanz({ firma }: Buchhaltung, a: Abschlussangaben,
       ] as const) if (cent !== 0) p.addiere(position, cent);
     },
     jahresergebnisCent: abschluss.jahresergebnisCent, einstellungRuecklageCent: abschluss.einstellungRuecklageCent, bilanzsummeCent: abschluss.bilanz.summeCent,
-    // Einlagen und Ausschüttungen sind im Abschluss der GmbH ausgeschlossen.
-    vorjahr: a.vorjahr.salden, einlagenCent: 0, ausschuettungenCent: 0,
+    // Einlagen sind im Abschluss der GmbH ausgeschlossen.
+    vorjahr: a.vorjahr.salden, einlagenCent: 0, ausschuettungenCent: summe(a.ausschuettungen.map((x) => x.betrag)),
   }, erstellt);
 }

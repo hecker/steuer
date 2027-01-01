@@ -48,6 +48,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht |
 | `nebenleistungen` | freiwillig, Zinsen und Zuschläge zu Steuern, siehe [unten](#nebenleistungen) |
 | `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
+| `ausschuettungen` | freiwillig, Ausschüttungen dieses Jahres, siehe [unten](#ausschuettungen) |
 | `ebilanz` | freiwillig, siehe [unten](#ebilanz) |
 
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
@@ -83,6 +84,24 @@ Ob Zinsen und Zuschläge des Finanzamts die Steuer mindern, hängt von der Steue
 - Klingt der Text einer Ausgabe nach Finanzamt und ist die Steuer unklar, bricht das Programm ab und fragt. Dasselbe gilt für Zahlungen an das Finanzamt ohne klaren Zweck.
 - **Der Text allein zeigt nie alles.** „Überweisung Mai“ erkennt das Programm nicht, und die Steuer wird dann zu niedrig. Schreib den Text so, wie er im Bescheid steht, und geh alle Ausgaben an Finanzamt, Gemeinde und Behörden selbst durch.
 - Zahlt das Finanzamt solche Zinsen zurück, buch eine negative Ausgabe mit demselben Eintrag. Zinsen auf eine Erstattung sind dagegen eine steuerpflichtige Einnahme, auch bei Körperschaft- und Gewerbesteuer.
+
+### `ausschuettungen`
+
+Gewinn aus früheren Jahren, der in diesem Jahr beschlossen und ausgezahlt wurde. Der Befehl [`ausschuettung`](ausschuettungsdatei.md) rechnet die Werte und gibt sie mit `--json` unter `fuerAbschluss` aus. Trag ein, was wirklich gezahlt wurde.
+
+```json
+"ausschuettungen": [
+  {
+    "beschlossenAm": "2026-05-04", "ausgezahltAm": "2026-05-05", "betrag": "4000,00",
+    "kapitalertragsteuer": "1000,00", "solidaritaetszuschlag": "55,00", "kirchensteuer": "0,00",
+    "steuerGezahlt": "1055,00", "steuerGezahltAm": "2026-05-05"
+  }
+]
+```
+
+- `betrag` ist die ganze Ausschüttung vor Steuern. Sie darf nicht höher sein als der Gewinnvortrag samt Ergebnis des Vorjahres.
+- Alle drei Tage müssen im Jahr des Abschlusses liegen.
+- `ausschluss.ausschuettung` bleibt `false`. `true` heißt: Es gab eine Ausschüttung, die hier nicht passt.
 
 ### `vorjahr`
 

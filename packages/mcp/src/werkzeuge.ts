@@ -37,6 +37,10 @@ const BEFEHLE: readonly Werkzeug[] = [
     name: "offenlegung", titel: "Offenlegung beim Unternehmensregister", beschreibung: "Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten, Schritten und Vorlage für den Beschluss der Gesellschafter. Reicht nichts ein.",
     felder: { datei: datei("Offenlegungsdatei (JSON)"), anlage: { type: "array", pflicht: true, description: "Dateien des Abschlusses (JSON): Holdingdatei, oder Buchungsdatei und Abschlussdatei, Pfade ab dem freigegebenen Ordner" } },
   },
+  {
+    name: "ausschuettung", titel: "Gewinn ausschütten", beschreibung: "Kapitalertragsteuer, Anmeldung mit Frist, Vorlage für den Beschluss, Steuerbescheinigung und private Folgen einer Ausschüttung aus GmbH, UG oder Holding. Meldet und überweist nichts, keine Empfehlung.",
+    felder: { datei: datei("Ausschüttungsdatei (JSON)") },
+  },
   { name: "anteilstausch", titel: "Anteilstausch", beschreibung: "Sperrfrist und jährlicher Nachweis nach dem Einbringen von GmbH-Anteilen in die eigene Holding.", felder: { datei: datei("Anteilstauschdatei (JSON)") } },
   { name: "anlage-v", titel: "Anlage V", beschreibung: "Überschuss aus der Vermietung einer Wohnung oder eines Hauses in Deutschland.", felder: { datei: datei("Vermietungsdatei (JSON)") } },
   { name: "krypto", titel: "Krypto im Privatvermögen", beschreibung: "Gewinne aus Verkauf, Tausch und Bezahlen mit Kryptowerten, Staking, Haltefrist und Freigrenzen für ein Jahr.", felder: { datei: datei("Kryptodatei (JSON)"), jahr: { type: "string", pflicht: true, description: "Steuerjahr, z. B. 2026", muster: "^\\d{4}$" } } },

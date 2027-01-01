@@ -7,7 +7,7 @@ import {
   berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
   berechneAuskunft, berechneGewerbesteuererklaerung, berechneSchenkung, leseGewerbesteuerangaben,
-  alsRtf, bereiteOffenlegungVor,
+  alsRtf, bereiteOffenlegungVor, berechneAusschuettung,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
@@ -17,6 +17,7 @@ import { altersvorsorgedepotText } from "./ausgabe-altersvorsorgedepot.ts";
 import { anlageKapText } from "./ausgabe-anlage-kap.ts";
 import { anlageNText } from "./ausgabe-anlage-n.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
+import { ausschuettungText, beschlussAusgabe, bescheinigungAusgabe } from "./ausgabe-ausschuettung.ts";
 import { bescheidText } from "./ausgabe-bescheid.ts";
 import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
 import { gewerbesteuerText } from "./ausgabe-gewerbesteuer.ts";
@@ -47,6 +48,7 @@ const HILFE = `Aufruf:
   pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
   pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste | --ebilanz]
   pnpm steuern offenlegung <datei> --anlage <abschluss> [--anlage <datei>] [--json | --rtf | --protokoll]
+  pnpm steuern ausschuettung <datei> [--json | --protokoll | --bescheinigung]
   pnpm steuern bescheid <datei> [--json]
   pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
   pnpm steuern konto   <datei> --auszug <auszug> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
@@ -79,6 +81,9 @@ offenlegung: Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten 
   --anlage: die Dateien des Abschlusses, also Holdingdatei oder Buchungsdatei und Abschlussdatei.
   --rtf: Datei zum Hochladen. Speichern mit > offenlegung.rtf. Es wird nichts versendet.
   --protokoll: Vorlage für den Beschluss der Gesellschafter über Abschluss und Gewinn.
+ausschuettung: Gewinn an die Gesellschafter: Kapitalertragsteuer, Anmeldung, Frist und private Folgen.
+  --protokoll: Vorlage für den Beschluss der Gesellschafter.
+  --bescheinigung: Steuerbescheinigung je Gesellschafter, erst nach der Auszahlung.
 bescheid: Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist.
 --auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
@@ -105,7 +110,8 @@ das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
 das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md,
-das der Datei für verpasste Fristen in docs/verspaetungsdatei.md.
+das der Datei für verpasste Fristen in docs/verspaetungsdatei.md,
+das der Ausschüttungsdatei in docs/ausschuettungsdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -136,7 +142,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, vorlage: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
+      options: { zeitraum: { type: "string" }, vorlage: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -225,8 +231,8 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "offenlegung", "ausschuettung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "offenlegung", "ausschuettung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -253,8 +259,10 @@ function starte(args: string[]): string {
   if (befehl !== "konto" && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“.");
   if (befehl !== "est" && befehl !== "offenlegung" && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“ und „offenlegung“.");
   if (befehl === "offenlegung" && !values.anlage) throw new Aufruffehler("Bitte die Dateien des Abschlusses angeben, z. B. --anlage holding-2026.json. Das Format steht in docs/offenlegungsdatei.md.");
-  if (befehl !== "offenlegung" && (values.rtf || values.protokoll)) throw new Aufruffehler("--rtf und --protokoll gibt es nur bei „offenlegung“.");
-  if ([values.json, values.rtf, values.protokoll].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --rtf oder --protokoll.");
+  if (befehl !== "offenlegung" && values.rtf) throw new Aufruffehler("--rtf gibt es nur bei „offenlegung“.");
+  if (befehl !== "offenlegung" && befehl !== "ausschuettung" && values.protokoll) throw new Aufruffehler("--protokoll gibt es nur bei „offenlegung“ und „ausschuettung“.");
+  if (befehl !== "ausschuettung" && values.bescheinigung) throw new Aufruffehler("--bescheinigung gibt es nur bei „ausschuettung“.");
+  if ([values.json, values.rtf, values.protokoll, values.bescheinigung].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --rtf, --protokoll oder --bescheinigung.");
   if (befehl !== "konto" && befehl !== "gmbh" && befehl !== "gewerbesteuer" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „gmbh“ und „gewerbesteuer“.");
   if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
   if (befehl === "anlage-v") return anlageV(lies(datei), values);
@@ -303,6 +311,11 @@ function starte(args: string[]): string {
       return alsRtf(ergebnis.dokument);
     }
     return (values.protokoll ? protokollAusgabe(ergebnis) : offenlegungsmappeText(ergebnis)) + FUSS;
+  }
+  if (befehl === "ausschuettung") {
+    const ergebnis = berechneAusschuettung(lies(datei), heute());
+    if (values.json) return alsJson(ergebnis);
+    return (values.protokoll ? beschlussAusgabe(ergebnis) : values.bescheinigung ? bescheinigungAusgabe(ergebnis) : ausschuettungText(ergebnis)) + FUSS;
   }
   if (befehl === "holding") return holding(lies(datei), values);
   if (befehl === "rechnung") return rechnung(datei, values);

@@ -311,9 +311,9 @@ function sammleHinweise(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: bool
     ...(d.weg === "veroeffentlichen" && !mitAnhang ? ["Hinterlegen würde hier reichen. Ist erst veröffentlicht, lässt sich das nicht mehr in eine Hinterlegung ändern (§ 2 der Nutzungsbedingungen)."] : []),
     ...(d.beschluss ? ["Die Vorlage für den Beschluss enthält keine Entlastung: Über die eigene Entlastung darf niemand abstimmen (§ 47 Abs. 4 GmbHG). Lies vorher den Gesellschaftsvertrag."] : []),
     ...(ausschuettung > 0 ? [
-      "Bei einer Ausschüttung behält die Gesellschaft in der Regel Kapitalertragsteuer ein und meldet und zahlt sie am Tag der Auszahlung (§ 44 Abs. 1 EStG). Das rechnet dieser Befehl nicht.",
+      "Bei einer Ausschüttung behält die Gesellschaft in der Regel Kapitalertragsteuer ein und meldet und zahlt sie am Tag der Auszahlung (§ 44 Abs. 1 EStG). Das rechnet „ausschuettung“, mit Steuerbescheinigung für die Gesellschafter.",
       "Die Geschäftsführung muss vor der Auszahlung prüfen, ob die Gesellschaft danach noch alles bezahlen kann und das Stammkapital erhalten bleibt (§ 30 GmbHG, § 15b InsO).",
-      ...(q.art === "gmbh" ? [`„gmbh“ rechnet kein Jahr mit Ausschüttung. Der Abschluss für das Jahr der Auszahlung bricht dann ab.`] : []),
+      ...(q.art === "gmbh" ? ["Der Abschluss für das Jahr der Auszahlung braucht die Ausschüttung in der Abschlussdatei, unter „ausschuettungen“."] : []),
     ] : []),
   ];
 }

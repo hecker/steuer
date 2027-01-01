@@ -101,6 +101,18 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
       if (jahrVon(s.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. Hier stehen nur Zahlungen aus ${jahr}.`);
       return s;
     }),
+    ausschuettungen: kopf.hat("ausschuettungen") ? kopf.liste("ausschuettungen", (l) => {
+      const x = {
+        beschlossenAm: l.tag("beschlossenAm"), ausgezahltAm: l.tag("ausgezahltAm"), betrag: l.groesserNull("betrag"),
+        kapitalertragsteuer: l.positiv("kapitalertragsteuer"), solidaritaetszuschlag: l.positiv("solidaritaetszuschlag"), kirchensteuer: l.positiv("kirchensteuer"),
+        steuerGezahlt: l.positiv("steuerGezahlt"), steuerGezahltAm: l.tag("steuerGezahltAm"),
+      };
+      for (const feld of ["beschlossenAm", "ausgezahltAm", "steuerGezahltAm"] as const) {
+        if (jahrVon(x[feld]) !== jahr) l.melde(`„${feld}“ liegt nicht in ${jahr}. Unterstützt werden nur Ausschüttungen, bei denen Beschluss, Auszahlung und Zahlung der Steuer in dieses Jahr fallen.`);
+      }
+      if (x.ausgezahltAm < x.beschlossenAm) l.melde("„ausgezahltAm“ liegt vor dem Beschluss.");
+      return x;
+    }) : [],
     ebilanz: kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr) : null,
   };
   kopf.unbekannteFelder();

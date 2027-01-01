@@ -7,6 +7,7 @@ import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
+import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
@@ -119,6 +120,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("offenlegung"),
     nichtUnterstuetzt: OFFENLEGUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(OFFENLEGUNG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen",
+    fuerWen: "Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind",
+    jahre: unterstuetzteJahre("ausschuettung"),
+    nichtUnterstuetzt: AUSSCHUETTUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AUSSCHUETTUNG_AUSSCHLUESSE),
   },
   {
     titel: "Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist",

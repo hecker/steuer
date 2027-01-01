@@ -98,6 +98,10 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Verspätung: Für verspätete Voranmeldungen und Lohnsteueranmeldungen nennt § 152 Abs. 8 AO keinen Satz. Der Betrag bleibt offen.
 - Verspätung: Das AO-Handbuch 2026 kennt den Zinssatz von 0,3 % ab 2027 noch nicht. Belegt ist er durch das Bundesgesetzblatt: Art. 20 Nr. 17 des Jahressteuergesetzes 2026 (BGBl. 2026 I Nr. 408) fasst § 238 Abs. 1a AO neu, Art. 22 regelt die Anwendung auf Zinsen ab 01.01.2027.
 - Verspätung: Seit welchem Jahr Kleinunternehmer keine Umsatzsteuer-Jahreserklärung mehr abgeben müssen. Geprüft ist nur das heutige Recht (§ 19 Abs. 1 Satz 2 UStG). Das Programm fragt nach der Pflicht und entscheidet sie nicht.
+- Ausschüttung: Ob sie in Zeile 22 oder 23 der Kapitalertragsteuer-Anmeldung gehört. Die ELSTER-Hilfe nennt beide und erklärt den Unterschied nicht. Das Programm nennt beide.
+- Ausschüttung: Ob das Formular den Soli aus der abgerundeten Kapitalertragsteuer rechnet. Das Programm rechnet ihn je Gesellschafter aus der einbehaltenen Steuer.
+- Ausschüttung: Das Muster der Steuerbescheinigung für Auszahlungen 2025. Das geprüfte BMF-Schreiben gilt erst ab 2026. `--bescheinigung` bricht für 2025 ab.
+- Ausschüttung: Der Zeitpunkt des Zuflusses bei Gesellschaftern, die die Gesellschaft beherrschen, ist nur im Einkommensteuer-Handbuch 2023 nachgelesen (H 20.2). Liegen Beschluss und Auszahlung in verschiedenen Jahren, bricht das Programm ab.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 

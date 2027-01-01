@@ -45,7 +45,8 @@ export interface Gmbhabschluss {
 }
 
 export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Gründungsjahr, Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge",
+  "Gründungsjahr, Auflösung, Einlagen, Beteiligungen, Immobilien und Fahrzeuge",
+  "Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt",
   "Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse",
   "Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer",
@@ -128,7 +129,8 @@ function anhangspunkte(a: Abschlussangaben, j: Journal): string[] {
   ];
 }
 
-function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaftsteuer; gewst: Gewerbesteuer; ug: boolean; ergebnis: Cent; ruecklage: Cent }): string[] {
+function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaftsteuer; gewst: Gewerbesteuer; ug: boolean; ergebnis: Cent; ruecklage: Cent; einlagen: Cent }): string[] {
+  const { einlagen } = e;
   const umsatzsteuer = j.saldo("2410") - j.saldo("1430");
   const gewstWissen = ladeWissen("gewerbesteuer", a.jahr);
   const fremdleistungen = summe(FREMDLEISTUNGEN.map((konto) => Math.max(j.saldo(konto), 0)));
@@ -136,6 +138,7 @@ function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaft
   return [
     `Umsatzsteuer am 31.12.: ${umsatzsteuer < 0 ? `${alsText(-umsatzsteuer)} Guthaben` : `${alsText(umsatzsteuer)} Schuld`}. Vergleiche das mit den letzten Voranmeldungen und der Jahreserklärung. Bei Ist-Besteuerung steckt darin auch die Steuer auf offene Rechnungen. Cent-Unterschiede kommen vom Runden in der Voranmeldung, größere bitte klären.`,
     ...(mitLizenzen > gewstWissen.wert("finanzierungFreibetrag") ? [`Stecken in den Fremdleistungen von ${alsText(fremdleistungen)} Lizenzen oder andere Rechte auf Zeit? Davon zählt ein Viertel zu den Zinsen und Mieten. Liegt die Summe über dem Freibetrag, ist die Gewerbesteuer höher als hier gerechnet (§ 8 Nr. 1 Buchst. f GewStG). Das wird nicht unterstützt. Ohne Lizenzen ist nichts zu tun.`] : []),
+    ...(a.ausschuettungen.length > 0 ? [`Ausgeschüttet wurden ${alsText(summe(a.ausschuettungen.map((x) => x.betrag)))}. Das mindert den Gewinnvortrag, nicht das Ergebnis und nicht die Steuer der Gesellschaft.${einlagen > 0 ? ` ${alsText(einlagen)} davon mindern das steuerliche Einlagekonto. Vergleiche das mit den Steuerbescheinigungen.` : ""}`] : []),
     ...(a.vorraete !== 0 ? ["Der Warenbestand zählt mit dem Einkaufspreis. Ist der Marktwert am 31.12. niedriger, gilt der niedrigere Wert (§ 253 Abs. 4 HGB). Trag ihn dann selbst ein."] : []),
     ...(a.rueckstellungen.every((r) => r.jahresende === 0) ? ["Es gibt keine Rückstellungen. Üblich sind Kosten für Jahresabschluss und Steuererklärungen, nicht genommener Urlaub und fehlende Rechnungen. Solche Rückstellungen sind Pflicht, kein Wahlrecht (§ 249 Abs. 1 HGB)."] : []),
     ...(a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0) && ZINSEN_FUER_DARLEHEN.every((k) => j.saldo(k) === 0) ? ["Es gibt Darlehen, aber keine Zinsen. Sind Zinsen für dieses Jahr noch offen, gehören sie als Ausgabe mit „zahlungsdatum“: null in die Buchungsdatei."] : []),
@@ -190,8 +193,9 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     .filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040")
     .map((k): [string, Cent] => [k.nummer, k.nummer === "2030" ? ergebnis - ruecklage : j.saldo(k.nummer)]);
 
+  const einlagekonto = a.vorjahr.einlagekonto - buchhalter.einlagenrueckgewaehr;
   const abschluss = {
-    jahr: a.jahr, guv, jahresergebnisCent: ergebnis, koerperschaftsteuer: kst, gewerbesteuer: gewst, steueraufwand, steuerlichesEinlagekontoCent: a.vorjahr.einlagekonto,
+    jahr: a.jahr, guv, jahresergebnisCent: ergebnis, koerperschaftsteuer: kst, gewerbesteuer: gewst, steueraufwand, steuerlichesEinlagekontoCent: einlagekonto,
   };
   return {
     art: "gmbh",
@@ -213,7 +217,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
         salden: Object.fromEntries(schlusssalden.filter(([, cent]) => cent !== 0).map(([konto, cent]) => [konto, alsEingabe(cent)])),
         verlustvortragKoerperschaftsteuer: alsEingabe(kst.verlustvortragJahresende),
         verlustvortragGewerbesteuer: alsEingabe(gewst.verlustvortragJahresende),
-        einlagekonto: alsEingabe(a.vorjahr.einlagekonto),
+        einlagekonto: alsEingabe(einlagekonto),
         umsatz: alsEingabe(Math.max(j.posten(["ertrag"], "1"), 0)),
         arbeitnehmer: a.arbeitnehmer,
         abgegrenzt: buchhalter.abgegrenzt.map((x) => ({ ...x, betrag: alsEingabe(x.betrag) })),
@@ -221,7 +225,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
     },
-    hinweise: [...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage })],
+    hinweise: [...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
   };
 }

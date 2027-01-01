@@ -184,7 +184,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
-  koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Jahresabschluss", ebilanz: "E-Bilanz",
+  koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Gewinnausschüttung", ebilanz: "E-Bilanz",
 };
 
 export function ladeWissen(thema: string, jahr: number): Wissen {

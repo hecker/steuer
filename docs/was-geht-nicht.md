@@ -15,6 +15,7 @@
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
+| **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
@@ -229,7 +230,8 @@
 
 **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer**
 
-- Gründungsjahr, Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge
+- Gründungsjahr, Auflösung, Einlagen, Beteiligungen, Immobilien und Fahrzeuge
+- Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt
 - Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse
 - Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer
@@ -247,7 +249,7 @@
 - Die Gesellschaft ist aufgelöst oder wird abgewickelt.
 - Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.
 - In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.
-- In diesem Jahr wurde Gewinn ausgeschüttet oder eine Ausschüttung beschlossen.
+- In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt.
 - Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu.
 - Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.
 - Die Gesellschaft besitzt ein Grundstück oder Gebäude.
@@ -291,6 +293,38 @@
 - Bewertung oder Bilanzierung sind anders als im Vorjahr oder anders, als es das Programm rechnet, z. B. nicht lineare Abschreibung.
 - Es gibt Derivate, Sicherungsgeschäfte, miteinander verrechnete Posten, latente Steuern oder einen gekauften Firmenwert.
 - Besondere Umstände führen dazu, dass der Abschluss kein zutreffendes Bild der Lage zeigt (§ 264 Abs. 2 HGB).
+
+</details>
+
+**Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen**
+
+- Anmeldung absenden, Steuer überweisen, Kirchensteuer abfragen. Das macht immer der Mensch
+- Verdeckte Gewinnausschüttungen, z. B. zu hohes Gehalt oder private Kosten auf Firmenrechnung
+- Steuerbescheinigung für Auszahlungen vor 2026 und Sammelbescheinigungen. Ersatz für eine verlorene Bescheinigung
+- Gemeinsam gehaltene Anteile von Ehepaaren
+- Gesellschafter mit Sperrvermerk bei der Kirchensteuer: Die Abfrage zeigt dann keine Kirchensteuer, sie ist privat nachzuerklären
+- Auszahlung erst im Jahr nach dem Beschluss
+- Steuer des Gesellschafters auf die Rückzahlung von Einlagen: Sie senkt die Anschaffungskosten des Anteils und kann darüber hinaus steuerpflichtig sein (§ 17 EStG)
+- Privater Vergleich mit Kirchensteuer, mit anderen Kapitalerträgen, mit Kindern, mit Lohnersatz wie Elterngeld, mit Steuerermäßigungen und ab 2027
+- Steuer der Holding, die eine Ausschüttung bekommt. Das rechnet „holding“
+- Korrektur einer schon gemeldeten Ausschüttung und Rückzahlung an die Gesellschaft
+- Besondere Regeln im Gesellschaftsvertrag und Beschlüsse ohne Versammlung oder mit fehlenden Gesellschaftern
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Nach der Auszahlung kann die Gesellschaft in den nächsten 24 Monaten vielleicht nicht alles bezahlen, oder sie ist vielleicht überschuldet. Dann darf sie nicht einfach ausschütten, und die Geschäftsführung haftet.
+- Ausgeschüttet wird Gewinn eines Jahres, dessen Abschluss noch nicht festgestellt ist (Vorabausschüttung).
+- Über den Gewinn aus diesem Abschluss gibt es schon einen anderen Beschluss.
+- Ausgeschüttet wird auch Geld aus der Kapitalrücklage, aus anderen Rücklagen oder aus einer Herabsetzung des Stammkapitals.
+- Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile.
+- Statt Geld gibt es Sachwerte, oder die Ausschüttung wird gestundet, verrechnet oder in Raten gezahlt.
+- Die Gesellschaft zahlt den vollen Betrag aus und trägt die Steuer der Gesellschafter selbst.
+- Ein Gesellschafter wohnt oder sitzt im Ausland, ist eine Personengesellschaft, ein Verein oder eine Stiftung, hält den Anteil in einem Betrieb, zusammen mit anderen oder für andere, oder jemand hat ein Recht am Gewinn (Nießbrauch, Pfand).
+- Ein Gesellschafter hat eine Bescheinigung vom Finanzamt, nach der keine oder weniger Kapitalertragsteuer abgezogen wird.
+- Zwischen dem Ende des Geschäftsjahres und der Auszahlung wurden Anteile verkauft, verschenkt, vererbt, eingebracht oder neu ausgegeben.
+- In der Bilanz stehen selbst entwickelte Software oder andere selbst geschaffene Werte, aktive latente Steuern oder Vermögen für Betriebsrenten, oder es gibt Rückstellungen für Betriebsrenten.
+- Die Steuerbilanz weicht von der Handelsbilanz ab, oder das Geschäftsjahr ist nicht das Kalenderjahr.
+- Die Gesellschaft ist durch Umwandlung oder Einbringung entstanden, hat eine andere aufgenommen, hat einen Gewinnabführungsvertrag oder ist aufgelöst.
 
 </details>
 

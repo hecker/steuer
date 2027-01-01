@@ -40,9 +40,10 @@ export function ergebnisverwendung(d: Offenlegungsdatei, z: Abschlusszahlen): Er
   };
 }
 
+export const stimmen = (anteil: Cent): string => String(anteil / 100).replace(/\B(?=(\d{3})+$)/g, ".");
 const ergebnisname = (cent: Cent): string => (cent < 0 ? "Jahresfehlbetrag" : "Jahresüberschuss");
-const person = (g: { name: string; vertretenDurch: string | null }): string => `${g.name}${g.vertretenDurch ? `, vertreten durch ${g.vertretenDurch}` : ""}`;
-const ABSTIMMUNG = "Ja-Stimmen: [Zahl]   Nein-Stimmen: [Zahl]   Enthaltungen: [Zahl]   Ergebnis: [angenommen oder abgelehnt]";
+export const person = (g: { name: string; vertretenDurch: string | null }): string => `${g.name}${g.vertretenDurch ? `, vertreten durch ${g.vertretenDurch}` : ""}`;
+export const ABSTIMMUNG = "Ja-Stimmen: [Zahl]   Nein-Stimmen: [Zahl]   Enthaltungen: [Zahl]   Ergebnis: [angenommen oder abgelehnt]";
 
 export function protokollText(d: Offenlegungsdatei, z: Abschlusszahlen, v: Ergebnisverwendung): string {
   const b = d.beschluss;
@@ -61,7 +62,7 @@ export function protokollText(d: Offenlegungsdatei, z: Abschlusszahlen, v: Ergeb
       ? [`Alleiniger Gesellschafter: ${person(b.gesellschafter[0] ?? { name: "", vertretenDurch: null })}`, "", "Der alleinige Gesellschafter hält alle Geschäftsanteile. Er hält eine Gesellschafterversammlung ab, verzichtet auf Form und Frist der Einberufung und beschließt:"]
       : [
         "Leitung der Versammlung: [Name]", "", "Anwesend oder vertreten:",
-        ...b.gesellschafter.map((g) => `- ${person(g)}: Anteil ${alsText(g.anteil)}, ${String(g.anteil / 100).replace(/\B(?=(\d{3})+$)/g, ".")} Stimmen`),
+        ...b.gesellschafter.map((g) => `- ${person(g)}: Anteil ${alsText(g.anteil)}, ${stimmen(g.anteil)} Stimmen`),
         "", `Alle Gesellschafter sind anwesend oder vertreten und verzichten auf Form und Frist der Einberufung.${b.gesellschafter.some((g) => g.vertretenDurch !== null) ? " Nötige Vollmachten liegen in Textform vor." : ""}`,
       ]),
     "", "1. Jahresabschluss",

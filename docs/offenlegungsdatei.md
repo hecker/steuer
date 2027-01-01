@@ -81,7 +81,7 @@ Bewertung und Zahl der Arbeitnehmer schreibt das Programm selbst. Lies jeden Sat
 | `ausschuettung` | Betrag vor Steuern, `"0,00"` bei keiner |
 | `auszahlungAm` | nur mit Ausschüttung |
 
-Eine Ausschüttung darf höchstens so hoch sein wie Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage. Das Protokoll geht nicht an das Unternehmensregister.
+Steuer, Anmeldung und Steuerbescheinigung zur Ausschüttung rechnet der Befehl [`ausschuettung`](ausschuettungsdatei.md). Eine Ausschüttung darf höchstens so hoch sein wie Jahresergebnis und Vortrag, bei der UG ohne die gesetzliche Rücklage. Das Protokoll geht nicht an das Unternehmensregister.
 
 ## Fristen
 
