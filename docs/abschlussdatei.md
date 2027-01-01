@@ -50,6 +50,19 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
 | `ebilanz` | freiwillig, siehe [unten](#ebilanz) |
 
+### Belege und Tage im Jahr
+
+Diese Felder sind freiwillig. Sie machen die [Bücher](buecher.md) vollständig und ändern den Abschluss nicht.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `beleg` | Dateiname bei `rueckstellungen`, `darlehen`, `bewegungen`, `steuern`, `staende` und `vorjahr.abgegrenzt` |
+| `vorraeteBeleg`, `sozialabgabenBeleg` | Dateiname der Inventur und des Lohnjournals |
+| `darlehen[].bewegungen` | jede Auszahlung und Tilgung mit `datum` und `betrag`, Tilgung negativ. Zusammen mit `vorjahr` muss `jahresende` herauskommen |
+| `geldkonten[].staende` | Kontostand an einem Tag laut Auszug: `datum`, `betrag` |
+
+**Im laufenden Jahr** darf für einen Zwischenstand alles fehlen, was erst am 31.12. feststeht: `jahresende`, `vorraete`, `sozialabgaben`, `verbraucht` und `aufgeloest`. Lass das Feld weg, trag nicht 0 ein. Fehlt `jahresende` bei einem Darlehen, ist `bewegungen` Pflicht, ohne Zahlung `[]`. Der Jahresabschluss selbst verlangt weiter alles.
+
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
 
 **Rückstellungen:** `verbraucht` ist der Teil, für den die Rechnung jetzt da ist. `aufgeloest` ist der Teil, der nicht gebraucht wurde. Beispiel: 1.500 € für den Abschluss zurückgestellt, die Rechnung lautet auf 1.400 €. Dann sind 1.400 € verbraucht und 100 € aufgelöst.
@@ -148,7 +161,7 @@ Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto 
 
 ## Was das Programm prüft
 
-- **Geld:** Anfangsbestand und alle Zahlungen müssen genau die Kontostände am 31.12. ergeben. Sonst bricht es ab und nennt den Unterschied.
+- **Geld:** Anfangsbestand und alle Zahlungen müssen genau die Kontostände am 31.12. ergeben. Sonst bricht es ab und nennt den Unterschied. Beim Suchen hilft [`buecher`](buecher.md) mit `--stand 2026-12`.
 - **Vorjahr:** Offene Rechnungen, Anlagen, Darlehen, Rückstellungen und Abgrenzungen müssen einzeln die Salden des Vorjahres ergeben.
 - **Kapital:** Bei Überschuldung gibt es kein Ergebnis. Dasselbe gilt ab 25.000 € Stammkapital, wenn die Hälfte davon verloren ist (§ 49 Abs. 3 GmbHG). Eine UG mit weniger Stammkapital bekommt dann den Abschluss mit einem Hinweis: Für sie zählt die drohende Zahlungsunfähigkeit (§ 5a Abs. 4 GmbHG).
 - **Rücklage der UG:** Ein Viertel des Gewinns, nur solange das Stammkapital unter 25.000 € liegt (§ 5a Abs. 3 und 5 GmbHG).

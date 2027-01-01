@@ -8,6 +8,7 @@ import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
+import { BUECHER_NICHT_UNTERSTUETZT } from "./buecher/format.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
@@ -112,6 +113,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GMBH_AUSSCHLUESSE),
+  },
+  {
+    titel: "Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende",
+    fuerWen: "UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings",
+    jahre: unterstuetzteJahre("buecher"),
+    nichtUnterstuetzt: BUECHER_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
   },
   {
     titel: "Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten",

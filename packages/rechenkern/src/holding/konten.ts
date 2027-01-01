@@ -142,7 +142,22 @@ export interface Buchungssatz {
   haben: string;
   betragCent: Cent;
   text: string;
+  herkunft: Herkunft;
+  /** true: Abschlussbuchung zum 31.12., z. B. Abschreibung, Inventur oder Steuer des Jahres */
+  abschluss: boolean;
 }
+
+/** Woher ein Buchungssatz kommt. So führt jede Zahl zurück zur Datei und zum Beleg (§ 238 Abs. 1 Satz 3 HGB). */
+export interface Herkunft {
+  /** buchung: Buchungsdatei, vorgang: Holdingdatei, angabe: Abschnitt der Abschluss- oder Holdingdatei, programm: berechnet */
+  art: "buchung" | "vorgang" | "angabe" | "programm";
+  /** `id` der Buchung, Nummer des Vorgangs oder Name des Abschnitts, bei Listen mit Nummer */
+  id: string;
+  text: string;
+  beleg: string | null;
+}
+
+export const PROGRAMM: Herkunft = { art: "programm", id: "", text: "", beleg: null };
 
 /** Doppelte Buchführung: Jeder Satz hat ein Soll- und ein Habenkonto, deshalb gleichen sich die Summen immer aus. */
 export class Journal {
@@ -150,9 +165,14 @@ export class Journal {
   readonly konten: ReadonlyMap<string, Konto>;
   /** Soll minus Haben */
   private readonly salden = new Map<string, Cent>();
+  /** Gilt für alle folgenden Buchungen, bis sie neu gesetzt wird. */
+  herkunft: Herkunft = PROGRAMM;
+  /** Zwischenstand bis zu diesem Tag: Spätere Buchungen und Abschlussbuchungen fehlen. null: ganzes Jahr */
+  readonly bis: Tag | null;
 
-  constructor(konten: ReadonlyMap<string, Konto>, anfang: ReadonlyMap<string, Cent>) {
+  constructor(konten: ReadonlyMap<string, Konto>, anfang: ReadonlyMap<string, Cent>, bis: Tag | null = null) {
     this.konten = konten;
+    this.bis = bis;
     for (const [nummer, betrag] of anfang) {
       const { art } = this.konto(nummer);
       if (art !== "aktiv" && art !== "passiv") throw new SteuernFehler(`Konto ${nummer} hat keinen Anfangssaldo.`);
@@ -168,15 +188,20 @@ export class Journal {
   }
 
   /** Ein negativer Betrag dreht Soll und Haben, 0 bucht nichts. */
-  buche(datum: Tag, soll: string, haben: string, betrag: Cent, text: string): void {
+  buche(datum: Tag, soll: string, haben: string, betrag: Cent, text: string, abschluss = false): void {
     this.konto(soll);
     this.konto(haben);
     if (!Number.isSafeInteger(betrag)) throw new SteuernFehler("Interner Fehler: Buchung ohne ganze Centzahl.");
-    if (betrag === 0) return;
-    if (betrag < 0) return this.buche(datum, haben, soll, -betrag, text);
-    this.saetze.push({ datum, soll, haben, betragCent: betrag, text });
+    if (betrag === 0 || (this.bis !== null && (abschluss || datum > this.bis))) return;
+    if (betrag < 0) return this.buche(datum, haben, soll, -betrag, text, abschluss);
+    this.saetze.push({ datum, soll, haben, betragCent: betrag, text, herkunft: this.herkunft, abschluss });
     this.salden.set(soll, summe([this.salden.get(soll) ?? 0, betrag]));
     this.salden.set(haben, summe([this.salden.get(haben) ?? 0, -betrag]));
+  }
+
+  /** Abschlussbuchung. Im Zwischenstand gibt es sie nicht. */
+  schliesse(datum: Tag, soll: string, haben: string, betrag: Cent, text: string): void {
+    this.buche(datum, soll, haben, betrag, text, true);
   }
 
   sollsaldo(nummer: string): Cent {
@@ -196,3 +221,7 @@ export class Journal {
     return summe([...this.konten.values()].filter((k) => arten.includes(k.art) && k.posten === posten).map((k) => this.saldo(k.nummer)));
   }
 }
+
+/** Vermögen mit negativem Saldo und umgekehrt. Nur der Vortrag und das Ergebnis dürfen beides sein. */
+export const falscheSeite = (j: Journal): string[] =>
+  [...j.konten.values()].filter((k) => (k.art === "aktiv" || k.art === "passiv") && !["2020", "2030"].includes(k.nummer) && j.saldo(k.nummer) < 0).map((k) => k.nummer);

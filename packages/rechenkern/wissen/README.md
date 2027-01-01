@@ -53,6 +53,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - E-Bilanz: Ob für Jahresüberschuss und Bilanzgewinn in der Bilanz ein Kontennachweis nötig ist. Sie haben kein eigenes Konto, das Programm übermittelt deshalb keinen.
 - E-Bilanz: Zu welcher Position einzelne Konten gehören, ist nicht für jedes Konto amtlich geregelt, z. B. Soli bei Forderungen und Rückstellungen. Die Zuordnung steht in `2026/ebilanz.json` und `2027/ebilanz.json`.
 - E-Bilanz: Ob das Gehalt eines Gesellschafters in der Geschäftsführung getrennt zu übermitteln ist, wenn die Buchungsdatei es nicht trennt. Das Programm nennt es bei den übrigen Löhnen.
+- Bücher: Wie ein Zwischenstand einer kleinen GmbH auszusehen hat. Ein amtliches Muster haben wir nicht gefunden. Das Programm bucht nur, was bis zu dem Tag passiert ist, und nennt, was fehlt.
+- Bücher: Wie sich die Dateien gegen unbemerkte Änderung schützen lassen (§ 239 Abs. 3 HGB, § 146 Abs. 4 AO, GoBD Rz. 92). Das Programm leistet das nicht. Auch den Tag der Erfassung (GoBD Rz. 94) kennen die Dateien nicht.
+- Bücher: Ob die Umsatzsteuer auf den Konten zu Voranmeldungen und Jahreserklärung passt, prüft das Programm nicht. Die Prüfung steht als offen da.
 - Jahresabschluss 2027: Die Werte sind der Stand vom 01.01.2027. Gesetze können sich noch rückwirkend ändern. Im Januar 2028 erneut prüfen.
 - Anteilstausch: Ob der letzte Nachweis noch verlangt wird, wenn er erst im achten Kalenderjahr fällig wäre. Das Programm rät dazu, ihn abzugeben.
 - Anteilstausch: Ob sich das Ende der Sperrfrist auf den nächsten Werktag verschiebt (§ 108 Abs. 3 AO). Für die Tage dazwischen steht „vorher klären“.

@@ -61,7 +61,7 @@ const FINANZIERUNG = [...ZINSEN_FUER_DARLEHEN, "7110", "7120", "6310", "6315", "
 const FREMDLEISTUNGEN = ["5010", "5020", "5030", "5040", "5090"] as const;
 const finanzierungHoechstens = (j: Journal): Cent => summe(FINANZIERUNG.map((konto) => Math.max(j.saldo(konto), 0)));
 
-function pruefeFirma({ firma, jahr }: Buchhaltung, a: Abschlussangaben): void {
+export function pruefeFirma({ firma, jahr }: Buchhaltung, a: Abschlussangaben): void {
   if (firma.rechtsform !== "ug" && firma.rechtsform !== "gmbh") throw new SteuernFehler("Den Jahresabschluss mit Bilanz gibt es nur für UG und GmbH. Für Einzelunternehmen und Freiberufler ist der Befehl „euer“ da.");
   if (jahr !== a.jahr) throw new SteuernFehler(`Die Buchungsdatei ist für ${jahr}, die Abschlussdatei für ${a.jahr}. Beide müssen dasselbe Jahr haben.`);
   if (firma.gruendung && jahrVon(firma.gruendung) >= jahr) throw new SteuernFehler("Der Abschluss für das Jahr der Gründung wird nicht unterstützt: Es fehlen Eröffnungsbilanz und volles Geschäftsjahr.");
@@ -176,7 +176,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
   const kapitalhinweise = pruefeKapital({ jahr: a.jahr, rechtsform: firma.rechtsform, eigenkapital, stammkapital, ruecklage: j.saldo("2015") });
   const ug = ugRegelnGelten(firma.rechtsform, stammkapital, a.jahr);
   const ruecklage = ug ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), a.jahr) : 0;
-  j.buche(tag(a.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
+  j.schliesse(tag(a.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
   const bilanz = { ...bilanzposten(j, { aktiva: GMBH_AKTIVA, passiva: GMBH_PASSIVA }, ergebnis, ruecklage), davonVerbindlichkeitenGegenueberGesellschafterCent: j.saldo("2300") };
 
   const plan = [...GMBH_KONTEN.values()];
@@ -216,7 +216,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
         einlagekonto: alsEingabe(a.vorjahr.einlagekonto),
         umsatz: alsEingabe(Math.max(j.posten(["ertrag"], "1"), 0)),
         arbeitnehmer: a.arbeitnehmer,
-        abgegrenzt: buchhalter.abgegrenzt.map((x) => ({ ...x, betrag: alsEingabe(x.betrag) })),
+        abgegrenzt: buchhalter.abgegrenzt.map(({ beleg, ...x }) => ({ ...x, betrag: alsEingabe(x.betrag), ...(beleg === null ? {} : { beleg }) })),
       },
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),

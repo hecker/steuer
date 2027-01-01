@@ -30,6 +30,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
+| `gmbh-2025.json`, `gmbh-abschluss-2025.json` | Lampenladen ein Jahr früher, für den Vergleich mit dem Vorjahr |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
 | `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
@@ -168,6 +169,19 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Kapital und Schulden:** 25.000 + 8.070 + 10.919,15 + Steuern 4.317,85 (1.950 + 129,25 + 2.238,60) + Abschlusskosten 1.600 + Darlehen 4.000 + Anzahlung 2.000 + Umsatzsteuer 1.558 + Löhne 500 + Wartung 900 = **58.865,00 €**.
 - **Umsatzsteuer am 31.12.:** 950 + 380 + 228 = 1.558 €, genau die Voranmeldung für das 4. Quartal.
 - **Anlagenspiegel:** Kaufpreise 3.600 (Werkbank) + Zugang 2.100 (Laptop 1.800, Bohrmaschine 300) − Abgang 300 = 5.400 €. Abschreibungen 1.200 + 1.350 − 300 = 2.250 €. Bleiben **3.150,00 €**. Die Bohrmaschine ist ein geringwertiges Wirtschaftsgut: Sie kommt dazu und geht im selben Jahr wieder ab.
+
+**Lampenladen, Vorjahr 2025:**
+
+- **Vor Steuern:** Umsatz 58.000 − Waren 21.000 − Löhne 15.020,02 − Abschreibung 600 − Miete 12.000 − Versicherung 300 (600 × 6/12) − Abschlusskosten 1.500 − Zinsen 330 = **7.249,98 €**.
+- **Steuern:** Körperschaftsteuer 7.249 × 15 % = 1.087,35, abgerundet 1.087 €. Soli 5,5 % = 59,78 €. Gewerbesteuer 7.200 × 3,5 % = 252 €, × 410 % = 1.033,20 €.
+- **Jahresüberschuss:** 7.249,98 − 1.087 − 59,78 − 1.033,20 = **5.070,00 €**.
+- **Schluss 2025 = Anfang 2026:** 2.400 + 8.000 + 2.380 + 30.000 + 300 = **43.080,00 €**.
+
+**Lampenladen, Zwischenstand am 30.09.2026:**
+
+- **Geld:** 30.000 + von Kunden 73.780 (2.380 + 71.400) + Umsatzsteuer zurück 19 − Lieferanten 46.993 − Umsatzsteuer 6.403 (190 + 6.213) − Steuern für 2025 1.133 − Tilgung 1.000 = **48.270,00 €**.
+- **Vorläufiges Ergebnis:** Umsatz 60.000 − Ware 24.000 − Bohrmaschine 300 − Miete 12.000 − Abschluss 2025 1.500 − Versicherung 600 − Software 240 − Bewirtung 100 − Steuern für 2025 3 = **21.257,00 €**. Am Jahresende sind es 10.919,15 €: Löhne, Abschreibung und Steuern fehlen noch.
+- **Summe:** Anlagen 4.200 (2.400 + Laptop 1.800) + Waren 8.000 + Umsatzsteuer 57 + Geld 48.270 + Versicherung 300 = **60.827,00 €**. Gegenüber stehen 25.000 + 8.070 + 21.257 + 1.500 + 5.000 = 60.827 €.
 
 **Vermietete Wohnung, Anlage V 2025:** gekauft zum 01.07.2024, Baujahr 1995.
 

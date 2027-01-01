@@ -1,12 +1,12 @@
 import { KATEGORIEN } from "../buchungen/format.ts";
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
-import { jahrVon, tag } from "../gemeinsam/datum.ts";
+import { jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import { HoldingLeser, leseGesellschaftsangaben, leseNebenleistung } from "../holding/lesen.ts";
-import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN } from "./format.ts";
+import { HoldingLeser, leseGeldstaende, leseGesellschaftsangaben, leseNebenleistung } from "../holding/lesen.ts";
+import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN, type GmbhDarlehen } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
 
 function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"] {
@@ -33,7 +33,7 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"]
     umsatz: l.positiv("umsatz"),
     arbeitnehmer: l.ganzeZahl("arbeitnehmer", 0, 100_000),
     abgegrenzt: l.liste("abgegrenzt", (a) => {
-      const eintrag = { text: a.text("text"), art: a.auswahl("art", ["umsatz", ...KATEGORIEN] as const), betrag: a.groesserNull("betrag"), bis: a.tag("bis") };
+      const eintrag = { text: a.text("text"), art: a.auswahl("art", ["umsatz", ...KATEGORIEN] as const), betrag: a.groesserNull("betrag"), bis: a.tag("bis"), beleg: a.textOderNull("beleg") };
       if (jahrVon(eintrag.bis) < jahr) a.melde(`„bis“ liegt vor ${jahr}. Dann gibt es nichts mehr zu verteilen.`);
       return eintrag;
     }),
@@ -49,8 +49,30 @@ function leseEBilanz(l: HoldingLeser, jahr: number): Abschlussangaben["ebilanz"]
   return angaben;
 }
 
-/** Liest und prüft die Abschlussdatei. Bei jedem Fehler wird abgebrochen. */
-export function leseAbschlussangaben(json: string): Abschlussangaben {
+function leseGmbhDarlehen(l: HoldingLeser, jahr: number, laufend: boolean): GmbhDarlehen {
+  const art = l.auswahl("art", GMBH_DARLEHEN);
+  const vorjahr = l.positiv("vorjahr");
+  const bewegungen = l.hat("bewegungen") ? l.liste("bewegungen", (b) => {
+    const x = { datum: b.tag("datum"), betrag: b.betrag("betrag"), beleg: b.textOderNull("beleg") };
+    if (jahrVon(x.datum) !== jahr) b.melde(`„datum“ liegt nicht in ${jahr}.`);
+    return x;
+  }).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0)) : null;
+  let stand = vorjahr;
+  for (const b of bewegungen ?? []) {
+    stand += b.betrag;
+    if (stand < 0) l.melde(`„bewegungen“: Am ${tagAlsText(b.datum)} wäre mehr getilgt als offen. Eine Auszahlung ist positiv, eine Tilgung negativ.`);
+  }
+  // Im laufenden Jahr ergibt sich der Stand aus den Zahlungen.
+  const fehlt = laufend && !l.hat("jahresende");
+  if (fehlt && bewegungen === null) l.melde("Im laufenden Jahr fehlt „jahresende“. Dann trag jede Auszahlung und Tilgung unter „bewegungen“ ein, ohne Zahlung [].");
+  const jahresende = fehlt ? Math.max(stand, 0) : l.positiv("jahresende");
+  if (bewegungen !== null && stand >= 0 && stand !== jahresende) l.melde(`„vorjahr“ und „bewegungen“ ergeben ${alsText(stand)}, „jahresende“ ist ${alsText(jahresende)}.`);
+  const zinsen = art === "gesellschafter" && l.hat("zinsen") ? l.positiv("zinsen") : null;
+  return { name: l.text("name"), art, vorjahr, jahresende, bewegungen, beleg: l.textOderNull("beleg"), zinsen, ueber25Prozent: zinsen !== null && zinsen > 0 && l.antwort("ueber25Prozent") };
+}
+
+/** Liest und prüft die Abschlussdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. */
+export function leseAbschlussangaben(json: string, { laufend = false }: { laufend?: boolean } = {}): Abschlussangaben {
   const daten = leseJson(json);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Abschlussdatei muss ein JSON-Objekt enthalten.");
   if (daten["format"] !== GMBH_FORMAT) throw new SteuernFehler(`Abschlussdatei: Unbekanntes Format „${String(daten["format"])}“. Erwartet wird "format": "${GMBH_FORMAT}".`);
@@ -73,9 +95,14 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
     hebesatz: kopf.ganzeZahl("hebesatz", mindestens, 2000),
     arbeitnehmer: kopf.ganzeZahl("arbeitnehmer", 0, 100_000),
     vorjahr: leseVorjahr(kopf.abschnitt("vorjahr"), jahr),
-    geldkonten: kopf.liste("geldkonten", (l) => ({ name: l.text("name"), jahresende: l.betrag("jahresende"), art: l.hat("art") ? l.auswahl("art", GELDKONTO_ARTEN) : null })),
-    vorraete: kopf.positiv("vorraete"),
-    sozialabgaben: kopf.positiv("sozialabgaben"),
+    geldkonten: kopf.liste("geldkonten", (l) => {
+      const jahresende = laufend && !l.hat("jahresende") ? null : l.betrag("jahresende");
+      return { name: l.text("name"), jahresende: jahresende ?? 0, art: l.hat("art") ? l.auswahl("art", GELDKONTO_ARTEN) : null, staende: leseGeldstaende(l, "staende", jahr, jahresende) };
+    }),
+    vorraete: kopf.amJahresende("vorraete", laufend),
+    vorraeteBeleg: kopf.textOderNull("vorraeteBeleg"),
+    sozialabgaben: kopf.amJahresende("sozialabgaben", laufend),
+    sozialabgabenBeleg: kopf.textOderNull("sozialabgabenBeleg"),
     abgrenzungen: kopf.liste("abgrenzungen", (l) => {
       const a = { buchung: l.text("buchung"), von: l.tag("von"), bis: l.tag("bis") };
       if (a.bis < a.von) l.melde("„bis“ liegt vor „von“.");
@@ -84,20 +111,17 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
       return a;
     }),
     rueckstellungen: kopf.liste("rueckstellungen", (l) => {
-      const r = { name: l.text("name"), art: l.auswahl("art", ["personal", "uebrige"] as const), vorjahr: l.positiv("vorjahr"), verbraucht: l.positiv("verbraucht"), aufgeloest: l.positiv("aufgeloest"), jahresende: l.positiv("jahresende") };
+      const r = { name: l.text("name"), art: l.auswahl("art", ["personal", "uebrige"] as const), vorjahr: l.positiv("vorjahr"), verbraucht: l.amJahresende("verbraucht", laufend), aufgeloest: l.amJahresende("aufgeloest", laufend), jahresende: l.amJahresende("jahresende", laufend), beleg: l.textOderNull("beleg") };
+      if (laufend && !l.hat("jahresende")) return r;
       const rest = r.vorjahr - r.verbraucht - r.aufgeloest;
       if (rest < 0) l.melde("„verbraucht“ und „aufgeloest“ sind zusammen höher als „vorjahr“.");
       else if (r.jahresende < rest) l.melde(`Von „vorjahr“ bleiben ${alsText(rest)} übrig, „jahresende“ ist niedriger. Trag den Unterschied unter „verbraucht“ oder „aufgeloest“ ein.`);
       return r;
     }),
-    darlehen: kopf.liste("darlehen", (l) => {
-      const art = l.auswahl("art", GMBH_DARLEHEN);
-      const zinsen = art === "gesellschafter" && l.hat("zinsen") ? l.positiv("zinsen") : null;
-      return { name: l.text("name"), art, vorjahr: l.positiv("vorjahr"), jahresende: l.positiv("jahresende"), zinsen, ueber25Prozent: zinsen !== null && zinsen > 0 && l.antwort("ueber25Prozent") };
-    }),
+    darlehen: kopf.liste("darlehen", (l) => leseGmbhDarlehen(l, jahr, laufend)),
     nebenleistungen: kopf.hat("nebenleistungen") ? kopf.liste("nebenleistungen", (l) => ({ buchung: l.text("buchung"), ...leseNebenleistung(l) })) : [],
     steuern: kopf.liste("steuern", (l) => {
-      const s = { steuer: l.auswahl("steuer", GMBH_STEUERN), fuerJahr: l.ganzeZahl("fuerJahr", jahr - 10, jahr), betrag: l.betrag("betrag"), datum: l.tag("datum") };
+      const s = { steuer: l.auswahl("steuer", GMBH_STEUERN), fuerJahr: l.ganzeZahl("fuerJahr", jahr - 10, jahr), betrag: l.betrag("betrag"), datum: l.tag("datum"), beleg: l.textOderNull("beleg") };
       if (jahrVon(s.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. Hier stehen nur Zahlungen aus ${jahr}.`);
       return s;
     }),
@@ -107,7 +131,7 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
 
   const { vorjahr } = angaben;
   const steuersalden = ["1400", "1410", "1420", "2100", "2120", "2130"].some((k) => vorjahr.salden.has(k));
-  if (vorjahr.steuernErledigt === null && (steuersalden || angaben.steuern.some((s) => s.fuerJahr < jahr))) {
+  if (!laufend && vorjahr.steuernErledigt === null && (steuersalden || angaben.steuern.some((s) => s.fuerJahr < jahr))) {
     fehler.push("vorjahr: „steuernErledigt“ fehlt. true: Alle Bescheide für frühere Jahre sind da und bezahlt oder erstattet. false: Etwas ist noch offen.");
   }
   for (const liste of ["abgrenzungen", "nebenleistungen"] as const) {

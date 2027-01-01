@@ -5,10 +5,12 @@ import type { AddressInfo } from "node:net";
 import type { Tag } from "@steuern/rechenkern";
 import type { Stand } from "@steuern/umgebung";
 import { liesBeleg } from "./beleg.ts";
+import { fuehrtBuecher, standAus } from "./buecher.ts";
 import { ladeBestand } from "./daten.ts";
 import { leseFilter } from "./filter.ts";
 import type { Html } from "./html.ts";
 import { type Rahmen, anteilstausch, gewinn, grenzen, holding, kaputtseite, meldung, naheliegend, offenes, startseite, uebersicht, umsatzsteuer } from "./seiten.ts";
+import { buecherseite, kontoseite } from "./seiten-buecher.ts";
 import { belegseite, buchung, buchungen, herkunftsseite } from "./seiten-buchungen.ts";
 import { elster } from "./seiten-elster.ts";
 
@@ -85,8 +87,15 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
   if (weg === "/" && !einzige) return gut(startseite(r));
   // Der Name aus der Adresse wird nur verglichen, nie geöffnet.
   const d = weg === "/" ? einzige : r.bestand.dateien.find((x) => x.pfad === suche.get("datei"));
-  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung", "/elster", "/herkunft"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
+  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung", "/elster", "/herkunft", "/buecher", "/konto"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
   if (!d) return fehlt("Diese Datei liegt nicht mehr im Ordner.");
+  if (weg === "/buecher" || weg === "/konto") {
+    if (!fuehrtBuecher(d)) return fehlt("Bücher gibt es nur bei GmbH und UG.");
+    const stand = standAus(d, r.bestand.heute, suche.get("stand"));
+    if (stand === undefined) return fehlt("Diesen Stand gibt es in der Datei nicht.");
+    const inhalt = weg === "/buecher" ? buecherseite(r, d, stand, suche.get("zeige"), suche.get("blatt")) : kontoseite(r, d, stand, suche.get("konto") ?? "", suche.get("blatt"));
+    return inhalt ? gut(inhalt) : fehlt(weg === "/buecher" ? "Diese Ansicht gibt es nicht." : "Dieses Konto hat bis zu diesem Tag weder einen Anfangswert noch Buchungen.");
+  }
   if (d.art === "kaputt") return gut(kaputtseite(r, d));
   if (d.art === "holding") return gut(holding(r, d));
   if (d.art === "anteilstausch") return gut(anteilstausch(r, d));

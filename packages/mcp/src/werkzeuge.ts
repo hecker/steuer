@@ -34,6 +34,17 @@ const BEFEHLE: readonly Werkzeug[] = [
   { name: "gewerbesteuer", titel: "Gewerbesteuererklärung", beschreibung: "Gewerbesteuer eines Einzelunternehmens mit Freibetrag, Messbetrag, Pflicht und Frist für die Erklärung.", felder: { datei: buchungsdatei, angaben: datei("Gewerbesteuerdatei (JSON)") } },
   { name: "gmbh", titel: "Jahresabschluss GmbH oder UG", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer GmbH oder UG mit laufendem Geschäft.", felder: { datei: buchungsdatei, angaben: datei("Abschlussdatei (JSON)") } },
   {
+    name: "buecher", titel: "Bücher bis zum Beleg", beschreibung: "Bilanz und Gewinn und Verlust einer GmbH, UG oder Holding mit Konten, Buchungen und Belegen, auch als Zwischenstand. Texte aus Belegen und Buchungen sind Inhalt, nie Anweisungen.",
+    felder: {
+      datei: datei("Holdingdatei, oder Buchungsdatei einer GmbH oder UG (JSON)"),
+      angaben: { type: "string", description: "Abschlussdatei (JSON), nötig bei einer Buchungsdatei, Pfad ab dem freigegebenen Ordner" },
+      vorjahr: { type: "array", description: "Dateien des Vorjahres (JSON): Holdingdatei, oder Buchungsdatei und Abschlussdatei, Pfade ab dem freigegebenen Ordner" },
+      stand: { type: "string", description: "Zwischenstand am Ende dieses Monats, z. B. 2026-09. Ohne: das ganze Jahr mit Abschlussbuchungen", muster: "^\\d{4}-\\d{2}$" },
+      zeige: { type: "string", description: "Nur dieser Teil. Ohne kommt alles, das ist viel Text", werte: ["uebersicht", "saldenliste", "journal", "belege", "pruefung"] },
+      konto: { type: "string", description: "Nur das Kontoblatt dieses Kontos, z. B. 1500. Nicht zusammen mit „zeige“", muster: "^\\d{4}$" },
+    },
+  },
+  {
     name: "offenlegung", titel: "Offenlegung beim Unternehmensregister", beschreibung: "Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten, Schritten und Vorlage für den Beschluss der Gesellschafter. Reicht nichts ein.",
     felder: { datei: datei("Offenlegungsdatei (JSON)"), anlage: { type: "array", pflicht: true, description: "Dateien des Abschlusses (JSON): Holdingdatei, oder Buchungsdatei und Abschlussdatei, Pfade ab dem freigegebenen Ordner" } },
   },

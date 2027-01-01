@@ -73,6 +73,14 @@ export interface Kaputt extends Basis {
   fehler: readonly string[];
   /** Zeilen, in denen die genannten Buchungen stehen, je Meldung. null, wenn es keine eindeutige gibt */
   zeilen: readonly (number | null)[];
+  /** Holdingdatei, in der nur die Werte zum 31.12. fehlen: Ein Zwischenstand geht trotzdem. */
+  laufend: { jahr: number; firma: string } | null;
+}
+
+/** Ergänzt die Buchungsdatei einer GmbH oder UG */
+export interface Abschlussdatei {
+  pfad: string;
+  jahr: number | null;
 }
 
 export type Datei = Betrieb | Holding | Tausch | Kaputt;
@@ -82,6 +90,7 @@ export interface Bestand {
   /** Voller Pfad des Ordners */
   wurzel: string;
   dateien: Datei[];
+  abschlussdateien: Abschlussdatei[];
   /** JSON-Dateien, die ein anderes Format haben */
   andere: string[];
   /** Offene Fragen, die zu keiner lesbaren Datei gehören */
@@ -89,11 +98,13 @@ export interface Bestand {
   /** Vielleicht vergessene Belege, die neben den Ordnern der Dateien liegen */
   ungebucht: string[];
   inhalt: Inhalt;
+  /** Sucht einen genannten Beleg, zuerst im Ordner `nahe` */
+  sucheBeleg: (beleg: string | null, nahe: string) => Belegfund;
 }
 
 const FRAGENDATEI = /^offene-punkte(?:-(\d{4}))?\.md$/;
 const UNSER_NAME = /^(buchungen|holding|anteilstausch)/i;
-const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
+export const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
 const nameVon = (pfad: string): string => pfad.slice(pfad.lastIndexOf("/") + 1);
 
 /** Jeder Listenpunkt ist eine Frage, `[x]` heißt erledigt. Anderer Text geht nicht verloren, nur Überschriften fallen weg. */
@@ -116,7 +127,7 @@ export function leseFragen(text: string): string[] {
   return fragen.filter((f) => !f.erledigt && f.text !== "").map((f) => f.text);
 }
 
-type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht">;
+type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht"> | (Abschlussdatei & { art: "abschlussdatei" });
 
 interface Geladen {
   datei: Gerechnet;
@@ -148,7 +159,7 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
   let geaendert: Date | null = null;
   let text = "";
   const kaputt = (fehler: readonly string[], jahrFehlt: number | null = null): Geladen =>
-    ({ genannt: genannteBelege(text), datei: { art: "kaputt", pfad, geaendert, jahrFehlt, fehler, zeilen: zeilenZu(text, fehler) } });
+    ({ genannt: genannteBelege(text), datei: { art: "kaputt", pfad, geaendert, jahrFehlt, fehler, zeilen: zeilenZu(text, fehler), laufend: null } });
   try {
     const gelesen = liesText(wurzel, pfad);
     geaendert = gelesen.geaendert;
@@ -160,13 +171,20 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
       return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis } };
     }
     // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
-    if (format !== null && /^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|gewerbesteuer|auskunft|offenlegung|verspaetet)\//.test(format)) return null;
+    if (format !== null && /^steuern-(vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|gewerbesteuer|auskunft|offenlegung|verspaetet)\//.test(format)) return null;
+    if (format?.startsWith("steuern-abschluss/")) return { genannt: genannteBelege(text), datei: { art: "abschlussdatei", pfad, jahr } };
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);
     }
     if (format?.startsWith("steuern-holding/")) {
-      const abschluss = berechneHolding(leseHolding(gelesen.text));
+      const voll = versuche(() => berechneHolding(leseHolding(gelesen.text)));
+      if (!voll.wert) {
+        const { datei, genannt } = kaputt(voll.fehler);
+        const teil = versuche(() => leseHolding(gelesen.text, { laufend: true })).wert;
+        return { genannt, datei: { ...datei, laufend: teil && { jahr: teil.jahr, firma: teil.gesellschaft.name } } as Gerechnet };
+      }
+      const abschluss = voll.wert;
       return { genannt: genannteBelege(text), datei: { art: "holding", pfad, geaendert, jahr: abschluss.jahr, firma: abschluss.firma, abschluss } };
     }
     const { buchhaltung, hinweise, klaeren } = leseBuchhaltung(gelesen.text);
@@ -275,6 +293,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
   const suche = belegsuche(wurzel, inhalt);
   const dateien: Datei[] = [];
   const andere: string[] = [];
+  const abschlussdateien: Abschlussdatei[] = [];
   const benutzt = new Set<string>();
   for (const [pfad, geladen] of ladeAlle(wurzel, inhalt.dateien.filter((d) => d.toLowerCase().endsWith(".json")), heute)) {
     if (!geladen) {
@@ -284,7 +303,8 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     const { datei, genannt } = geladen;
     const nahe = ordnerVon(pfad);
     for (const name of genannt) for (const p of suche(name, nahe).pfade) benutzt.add(p);
-    if (datei.art === "kaputt") dateien.push({ ...datei, ungebucht: [] });
+    if (datei.art === "abschlussdatei") abschlussdateien.push({ pfad, jahr: datei.jahr });
+    else if (datei.art === "kaputt") dateien.push({ ...datei, ungebucht: [] });
     else if (datei.art === "holding" || datei.art === "anteilstausch") dateien.push({ ...datei, ungebucht: [], fragen: [] });
     else {
       const belege = new Map(datei.buchhaltung.buchungen.flatMap((b) => (b.beleg !== null || b.art === "einnahme" || b.art === "ausgabe" || b.art === "anlage" ? [[b.id, suche(b.beleg, nahe)]] : [])));
@@ -337,5 +357,5 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     for (const d of passend) if (d.art !== "kaputt") d.fragen.push(...fragen);
     if (passend.length === 0) fragenOhneDatei.push(...fragen);
   }
-  return { heute, wurzel, dateien, andere, fragenOhneDatei, ungebucht, inhalt };
+  return { heute, wurzel, dateien, abschlussdateien, andere, fragenOhneDatei, ungebucht, inhalt, sucheBeleg: suche };
 }

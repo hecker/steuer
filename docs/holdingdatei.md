@@ -132,7 +132,7 @@ Zinsen laufen ab dem Tag der Auszahlung. Zinseszins gibt es nicht.
 
 ## `vorgaenge`
 
-Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zusätze.
+Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zusätze. In `beleg` gehört der Dateiname, dann führen die [Bücher](buecher.md) bis dorthin.
 
 | `art` | Weitere Felder |
 | --- | --- |
@@ -202,7 +202,17 @@ Das Programm bucht die geschuldete Steuer, zeigt jede Rechnung mit Begründung u
 
 - `bank`: Kontostand am 31.12. laut Auszug. Ergeben die Vorgänge etwas anderes, bricht das Programm ab.
 - `rueckstellungAbschluss`: erwartete Kosten für diesen Abschluss
-- `wertminderungen`: `beteiligung`, `wert` (neuer Wert), `dauerhaft` (muss `true` sein), `nachweis`
+- `wertminderungen`: `beteiligung`, `wert` (neuer Wert), `dauerhaft` (muss `true` sein), `nachweis`, freiwillig `beleg`
+
+Für einen [Zwischenstand](buecher.md#zwischenstand) im laufenden Jahr darf der Abschnitt noch fehlen.
+
+## `kontostaende`
+
+Freiwillig: Kontostände im Jahr laut Auszug, z. B. an jedem Monatsende. Der Befehl [`buecher`](buecher.md) vergleicht sie mit den Vorgängen.
+
+```json
+"kontostaende": [{ "datum": "2026-06-30", "betrag": "1234,56", "beleg": "auszug-juni.pdf" }]
+```
 
 Zinsen, Abgrenzungen, Steuern und die Rücklage der UG bucht das Programm selbst.
 
