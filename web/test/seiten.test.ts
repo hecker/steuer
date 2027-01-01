@@ -52,7 +52,8 @@ for (const width of BREITEN)
 const GRENZEN = { html: 43, skripte: 4, bilder: 0, schrift: 35, anfragen: 4 }
 /** Nur hier kommt das Skript der Karikatur dazu. */
 const WARUM = { ...GRENZEN, skripte: 6, anfragen: 5 }
-const STARTSEITE = { html: 145, skripte: 30, bilder: 70, schrift: 35, anfragen: 10 }
+/** Die Links zu den Agenten tragen je den ganzen Prompt und stehen im Kopf und im Abschnitt, damit sie auch ohne JavaScript gehen. */
+const STARTSEITE = { html: 150, skripte: 30, bilder: 70, schrift: 35, anfragen: 10 }
 
 test('Größe, eigene Dateien und ruhiges Laden', async ({ page: erste, browser, baseURL }) => {
   for (const pfad of await alleSeiten(erste)) {

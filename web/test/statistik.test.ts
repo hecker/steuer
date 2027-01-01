@@ -14,7 +14,11 @@ const EINSTELLUNGEN = {
   heatmaps: true, sessionRecording: { endpoint: '/s/', recorderVersion: 'v2', version: 1 }, siteApps: [], supportedCompression: ['gzip', 'gzip-js'], surveys: false,
 }
 
-async function mitschreiben(page: Page) {
+/**
+ * PostHog nimmt für Ereignisse den Weg `/m/erste`, bis die Einstellungen da sind, danach `/m/weitere`.
+ * Mit `einstellungenSpaeter` kommen sie erst nach dem ersten Ereignis, sonst entscheidet der Zufall über den Weg.
+ */
+async function mitschreiben(page: Page, { einstellungenSpaeter = false } = {}) {
   // PostHog verwirft Ereignisse aus ferngesteuerten Browsern. Hier soll es sie senden.
   await page.context().addInitScript(() => {
     Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
@@ -22,13 +26,18 @@ async function mitschreiben(page: Page) {
   })
   const anfragen: string[] = []
   const ereignisse: Ereignis[] = []
+  const erstes = Promise.withResolvers<void>()
+  if (!einstellungenSpaeter) erstes.resolve()
   page.context().on('request', (a) => {
     const { pathname } = new URL(a.url())
     if (pathname.startsWith('/m/') || pathname.includes('posthog')) anfragen.push(pathname)
   })
   await page.context().route('**/m/**', async (weg) => {
     const a = weg.request()
-    if (a.method() === 'GET') return weg.fulfill({ json: EINSTELLUNGEN })
+    if (a.method() === 'GET') {
+      await erstes.promise
+      return weg.fulfill({ json: EINSTELLUNGEN })
+    }
     const roh = a.postDataBuffer()
     if (roh?.length) {
       const text = (roh[0] === 0x1f ? gunzipSync(roh) : roh).toString()
@@ -36,6 +45,7 @@ async function mitschreiben(page: Page) {
       ereignisse.push(...(Array.isArray(daten) ? daten : daten.batch ?? [daten]))
     }
     await weg.fulfill({ json: { status: 1 } })
+    if (new URL(a.url()).pathname === '/m/erste') erstes.resolve()
   })
   return { anfragen, ereignisse, namen: () => ereignisse.map((e) => e.event) }
 }
@@ -78,13 +88,15 @@ test('Nach Nein: nur die Entscheidung gespeichert, keine Anfrage, keine neue Fra
 })
 
 test('Nach Ja: Seitenaufruf, eigene Ereignisse und Aufzeichnung, nach dem Widerruf ist Schluss', async ({ page }) => {
-  const m = await mitschreiben(page)
+  const m = await mitschreiben(page, { einstellungenSpaeter: true })
   await page.goto('/')
   await antworten(page, 'Ja')
   await expect(frage(page)).toBeHidden()
   await expect.poll(m.namen, { timeout: 15_000 }).toContain('$pageview')
+  // Die Aufzeichnung beginnt mit den Einstellungen und geht raus, sobald jemand die Seite benutzt. Danach nehmen Ereignisse den zweiten Weg.
+  await expect.poll(async () => (await page.locator('h1').click(), m.namen()), { timeout: 15_000 }).toContain('$snapshot')
   await page.locator('.figur button:visible').click()
-  await expect.poll(m.namen, { timeout: 15_000 }).toEqual(expect.arrayContaining(['bierdeckel_gedreht', '$snapshot']))
+  await expect.poll(m.namen, { timeout: 15_000 }).toContain('bierdeckel_gedreht')
 
   const aufruf = m.ereignisse.find((e) => e.event === '$pageview')!.properties
   expect(aufruf).toMatchObject({ $process_person_profile: false, $geoip_disable: true, test: true })
@@ -131,15 +143,18 @@ test('Eigene Ereignisse mit sprechenden Namen', async ({ page, baseURL }) => {
     await kommt('prompt_kopiert')
   }
   // Am Handy gibt es statt der Links den Knopf zum Teilen, aber nur, wenn der Browser teilen kann.
-  const agent = page.locator('[data-agent]:visible').first()
   const senden = page.getByRole('button', { name: 'An deinen Rechner schicken' })
-  if (await agent.isVisible()) {
+  for (const [ort, stelle] of [['.start', 'oben'], ['.auftrag', 'unten']] as const) {
+    const agent = page.locator(`${ort} [data-agent]:visible`).first()
+    const ziel = (await agent.getAttribute('data-cloud')) === null ? 'rechner' : 'cloud'
     await agent.click()
-    await kommt('agent_angeklickt', { agent: await agent.getAttribute('data-agent') })
+    await kommt('agent_angeklickt', { agent: 'Claude Code', stelle, ziel })
   }
   if (await senden.isVisible()) {
     await senden.click()
-    await kommt('an_rechner_geschickt')
+    await kommt('an_rechner_geschickt', { stelle: 'unten' })
+    await page.locator('.start [data-senden]').first().click()
+    await kommt('an_rechner_geschickt', { stelle: 'oben', agent: 'Codex' })
   }
   await page.locator('main a[href^="https://github.com/hecker/steuern"]').first().click()
   await kommt('github_angeklickt', { ziel: expect.stringContaining('github.com/hecker/steuern') })
@@ -186,6 +201,34 @@ test('Widerruf wirkt auch in anderen offenen Tabs', async ({ page }) => {
   const bisher = m.anfragen.length
   await benutzen(page)
   expect(m.anfragen.slice(bisher)).toEqual([])
+  expect((await gespeichert(page)).ablage).toEqual([])
+})
+
+test('Widerruf wirkt in anderen Tabs auch, wenn der neue Cookie dort erst später zu lesen ist', async ({ page }) => {
+  // Jeder Tab läuft in einem eigenen Prozess. WebKit meldet die Änderung am Speicher manchmal, bevor der Cookie ankommt.
+  await page.addInitScript(() => {
+    const cookie = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie')!
+    let alt: string | undefined
+    addEventListener('storage', () => {
+      if (!cookie.get!.call(document).includes('statistik=nein')) return
+      alt ??= cookie.get!.call(document).replace('statistik=nein', 'statistik=ja')
+    }, { capture: true })
+    Object.defineProperty(document, 'cookie', { get: () => alt ?? cookie.get!.call(document), set: (wert) => cookie.set!.call(document, wert) })
+  })
+  const m = await mitschreiben(page)
+  await page.goto('/')
+  await antworten(page, 'Ja')
+  await expect.poll(m.namen, { timeout: 15_000 }).toContain('$pageview')
+  const zweiter = await page.context().newPage()
+  await zweiter.goto('/fristen')
+  await expect.poll(() => m.namen().filter((n) => n === '$pageview').length, { timeout: 15_000 }).toBe(2)
+  // Das liegt beim Widerruf noch in der Warteschlange und darf nicht mehr raus.
+  await page.locator('.figur button:visible').click()
+  await zweiter.locator('.statistik-schalter').click()
+  const bisher = m.anfragen.length
+  await benutzen(page)
+  expect(m.anfragen.slice(bisher)).toEqual([])
+  expect(m.namen()).not.toContain('bierdeckel_gedreht')
   expect((await gespeichert(page)).ablage).toEqual([])
 })
 

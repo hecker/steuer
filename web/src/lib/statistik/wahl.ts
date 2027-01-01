@@ -55,6 +55,15 @@ export const abgelehnt = () => {
 
 export const erlaubt = () => !abgelehnt() && wahlAus(document.cookie) === 'ja'
 
+const WIDERRUF = 'statistik-widerruf'
+
+/** Sagt anderen offenen Tabs Bescheid. Der Cookie allein reicht nicht: Safari meldet Änderungen am Speicher oft, bevor der neue Cookie dort zu lesen ist. */
+export function widerrufMelden() {
+  localStorage.setItem(WIDERRUF, '1')
+  localStorage.removeItem(WIDERRUF)
+}
+export const istWiderruf = (e: StorageEvent) => e.key === WIDERRUF
+
 /** Löscht alles, was PostHog auf dem Gerät abgelegt hat. */
 export function aufraeumen() {
   const seine = (name: string) => /^(__)?ph_|posthog/i.test(name)

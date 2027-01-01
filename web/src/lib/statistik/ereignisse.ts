@@ -2,10 +2,13 @@
 
 type Melden = (name: string, angaben?: Record<string, string>) => void
 
+/** Dieselben Agenten stehen im Kopf der Startseite und im Abschnitt „Ausprobieren“. */
+const stelle = (e: HTMLElement) => (e.closest('.auftrag') ? 'unten' : 'oben')
+
 /** Der erste Treffer zählt. */
 const KLICKS: [wahl: string, name: string, angaben?: (e: HTMLElement) => Record<string, string>][] = [
-  ['[data-agent]', 'agent_angeklickt', (e) => ({ agent: e.dataset.agent! })],
-  ['.auftrag .senden', 'an_rechner_geschickt'],
+  ['[data-agent]', 'agent_angeklickt', (e) => ({ agent: e.dataset.agent!, stelle: stelle(e), ziel: 'cloud' in e.dataset ? 'cloud' : 'rechner' })],
+  ['.auftrag .senden, [data-senden]', 'an_rechner_geschickt', (e) => ({ stelle: stelle(e), ...(e.dataset.senden && { agent: e.dataset.senden }) })],
   ['.auftrag button', 'prompt_kopiert'],
   ['a[href^="/vorlagen/"]:is([download], [href$=".pdf"])', 'vorlage_heruntergeladen', (e) => ({ datei: e.getAttribute('href')!.split('/').pop()! })],
   ['a[href^="https://github.com/hecker/steuern"]', 'github_angeklickt', (e) => ({ ziel: e.getAttribute('href')! })],

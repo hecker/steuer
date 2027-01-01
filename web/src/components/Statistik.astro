@@ -14,7 +14,7 @@
 </div>
 
 <script>
-  import { abgelehnt, aufraeumen, auffrischen, erlaubt, merken, wahlAus, type Wahl } from '../lib/statistik/wahl'
+  import { abgelehnt, aufraeumen, auffrischen, erlaubt, istWiderruf, merken, wahlAus, widerrufMelden, type Wahl } from '../lib/statistik/wahl'
 
   const frage = document.querySelector<HTMLElement>('.statistik')!
   const schalter = document.querySelector<HTMLButtonElement>('.statistik-schalter')!
@@ -34,9 +34,12 @@
     frage.hidden = true
     beschriften()
     if (art === 'ja') return laden()
+    widerrufMelden()
     aufraeumen()
     posthog?.then((p) => p.stoppen())
   }
+  // Widerruf in einem anderen Tab: gilt sofort, ohne auf den Cookie zu warten
+  addEventListener('storage', (e) => istWiderruf(e) && posthog?.then((p) => p.stoppen()))
 
   if (abgelehnt()) {
     // zählt als Nein: keine Frage, und ein früheres Ja gilt nicht mehr

@@ -2,6 +2,7 @@
   {
     "version": "0.1.0",
     "gemeldet": "2027-01-01",
+    "kurz": "Bei einer Holding kann sie zu wenig Steuer ausrechnen, bei einer Holding-UG ab 25.000 € Stammkapital eine falsche Rücklage. Im aktuellen Stand auf GitHub ist beides behoben. Schon mit 0.1.0 abgegeben? Dann neu rechnen und eine falsche Steuererklärung sofort berichtigen (§ 153 AO).",
     "fehler": "Das gilt nur für Version 0.1.0, nicht für den aktuellen Stand von „main“. Betroffen ist der Jahresabschluss einer Holding mit dem Befehl „holding“, wenn das Finanzamt Zinsen oder Zuschläge zu Körperschaftsteuer, Soli oder Gewerbesteuer verlangt hat: Als normale Kosten eingetragen minderten sie die Steuer, obwohl sie das nicht dürfen, und die berechnete Steuer war zu niedrig. Bei einer UG ab 25.000 € Stammkapital kam außerdem zu Unrecht ein Teil des Gewinns in die gesetzliche Rücklage.",
     "wasTun": "Trifft eines davon auf dich zu, nimm den aktuellen Stand von „main“ oder die nächste Version. In beiden ist das behoben. Unter den Ausgaben von „main“ steht bis zur nächsten Freigabe „Version 0.2.0“ und „nicht freigegeben“. Trag bei Zinsen und Zuschlägen das Feld „nebenleistung“ ein und rechne neu. Ist die Steuererklärung mit zu niedriger Steuer schon beim Finanzamt, melde und berichtige das sofort (§ 153 AO)."
   }

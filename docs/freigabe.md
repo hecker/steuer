@@ -53,10 +53,11 @@ Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im R
    - Eintrag in `fehlerhafte-versionen.json`, je betroffener Version einer:
 
      ```json
-     [{"version": "0.1.0", "gemeldet": "2027-02-01", "fehler": "Ob auch main betroffen ist, was falsch ist und wen es betrifft.", "wasTun": "Was Betroffene tun sollen."}]
+     [{"version": "0.1.0", "gemeldet": "2027-02-01", "kurz": "Wen es betrifft, was falsch ist, was zu tun ist.", "fehler": "Ob auch main betroffen ist, was falsch ist und wen es betrifft.", "wasTun": "Was Betroffene tun sollen."}]
      ```
 
    - In `CHANGELOG.md` direkt unter der Überschrift dieser Version: `> **Fehlerhaft, bitte nicht verwenden:** ` und dahinter `fehler` und `wasTun` im gleichen Wortlaut. Ein Test prüft das.
+   - `kurz` steht nur auf der Startseite der Website, höchstens 300 Zeichen. Davor setzt die Seite „Version … bitte nicht verwenden.“, dahinter den Link zu diesem Abschnitt im CHANGELOG. Programm, CHANGELOG und Freigabe zeigen immer die ausführliche Fassung.
    - `main` trägt schon die nächste Nummer und warnt deshalb nicht selbst. Sag am Anfang von `fehler`, ob auch der aktuelle Stand von `main` betroffen ist. Wenn ja, behebe den Fehler dort sofort oder rate ausdrücklich auch von `main` ab.
 2. **Warnung in die Freigabe schreiben,** nach dem Merge auf dem aktuellen `main`:
 

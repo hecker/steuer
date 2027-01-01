@@ -439,6 +439,10 @@ section {
   width: 20%;
 }
 
+.reihe a {
+  display: block;
+}
+
 .reihe .logo {
   width: 2.25rem;
   margin: 0 auto 0.4rem;

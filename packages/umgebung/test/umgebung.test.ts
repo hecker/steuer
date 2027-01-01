@@ -67,7 +67,7 @@ test("Stand ohne Git und ohne Archiv: Commit unbekannt, nie freigegeben", () => 
 
 test("Als fehlerhaft gekennzeichnete Version", () => {
   const ordner = repo();
-  const eintrag = { version: "1.2.3", gemeldet: "2027-02-01", fehler: "Erfundener Fehler.", wasTun: "Bitte 1.2.4 verwenden." };
+  const eintrag = { version: "1.2.3", gemeldet: "2027-02-01", kurz: "Erfunden.", fehler: "Erfundener Fehler.", wasTun: "Bitte 1.2.4 verwenden." };
   writeFileSync(join(ordner, "fehlerhafte-versionen.json"), JSON.stringify([{ ...eintrag, version: "1.2.2" }, eintrag]));
   const { fehlerhaft } = ermittleStand(ordner);
   assert.ok(fehlerhaft);
