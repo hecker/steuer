@@ -9,7 +9,7 @@ import { IST, ausgabe, bricht, datei, einnahme } from "./hilfe.ts";
 type Felder = Record<string, unknown>;
 const FIRMA: Felder = { ...IST, voranmeldung: "befreit" };
 const AUSSCHLUSS = Object.fromEntries(Object.keys(GEWST_AUSSCHLUESSE).map((k) => [k, false]));
-const FINANZIERUNG = { schuldzinsen: null, mieteGeraete: null, mieteRaeume: null, lizenzen: "0,00" };
+const FINANZIERUNG = { schuldzinsen: null, mieteGeraete: null, mieteRaeume: null, lizenzen: "0,00", mietfahrzeuge: "0,00" };
 const HEUTE = "2027-01-15";
 const lies = (name: string): string => readFileSync(new URL(`../../../beispiel/${name}`, import.meta.url), "utf8");
 
@@ -96,6 +96,30 @@ test("Hinzurechnung: Beträge aus der Buchungsdatei, Abweichung nach unten brauc
   const g = mit({ mieteRaeume: "440000,00", begruendung: "Nebenkosten laut Vertrag" });
   assert.equal(g.hinzurechnungCent, euro(7500));
   assert.match(g.hinweise.join(), /Nebenkosten laut Vertrag/);
+  // Ein Grund ohne Abweichung ist keine Abweichung, auch wenn der gebuchte Betrag noch einmal dasteht.
+  assert.doesNotMatch(mit({ mieteRaeume: "500000,00", begruendung: "Nebenkosten laut Vertrag" }).hinweise.join(), /weichst du/);
+  assert.match(mit({ mieteRaeume: "500000,01" , begruendung: "Nachtrag" }).hinweise.join(), /weichst du/);
+});
+
+test("Hinzurechnung: offene Rundung steht in der Ausgabe", () => {
+  const mit = (lizenzen: string, hebesatz = 400) => rechne("100000,00", { hebesatz, finanzierung: { ...FINANZIERUNG, lizenzen } }).hinweise.join("\n");
+  // Eine Stufe: 100 × 3,5 % = 3,50, bei 410 % sind das 14,35
+  assert.match(mit("900000,00", 410), /Offen: .*100,00 €.*3,50 €.*14,35 €/);
+  assert.match(mit("799999,00"), /Offen:/); // 199.999,75: knapp darunter kann das Runden noch entscheiden
+  assert.doesNotMatch(mit("799992,00"), /Offen:/); // 199.998
+});
+
+test("Mietwagen: kein Abbruch, solange er im Freibetrag nichts ändern kann", () => {
+  const mit = (mietfahrzeuge: string, lizenzen = "0,00") => rechne("100000,00", { finanzierung: { ...FINANZIERUNG, lizenzen, mietfahrzeuge } });
+  const wagen = mit("90,00");
+  assert.match(wagen.hinweise.join(), /Miete für Fahrzeuge \(90,00 €\) ändert die Steuer nicht/);
+  const { hinweise: _a, ...mitWagen } = wagen;
+  const { hinweise: _b, ...ohneWagen } = mit("0,00");
+  assert.deepEqual(mitWagen, ohneWagen);
+  // 25 % von 799.928 = 199.982, dazu 20 % von 90 = 18: genau 200.000
+  assert.equal(mit("90,00", "799928,00").hinzurechnungCent, 0);
+  bricht(() => mit("90,05", "799928,00"), /mietfahrzeuge.*200\.000,00 €/); // 18,01
+  bricht(() => mit("1000000,05"), /mietfahrzeuge/); // 20 % davon: 200.000,01
 });
 
 test("Versteckte Lizenzen: Hinweis, wenn andere Kosten die Grenze reißen können", () => {
@@ -107,6 +131,7 @@ test("Versteckte Lizenzen: Hinweis, wenn andere Kosten die Grenze reißen könne
 test("Spenden: Kürzung bis 20 % des Gewinns, darüber Abbruch", () => {
   const mit = (betrag: string, gewinn = "50000,00") => rechne(gewinn, { spenden: [{ an: "Tierheim (erfunden)", betrag }] });
   // 50.000 − 10.000 = 40.000 − 24.500 = 15.500 × 3,5 % = 542,50 → 542 × 400 % = 2.168
+  assert.match(mit("10000,00").hinweise.join(), /auch in der Einkommensteuerdatei/);
   assert.deepEqual([mit("10000,00").messbetragCent, mit("10000,00").gewerbesteuerCent], [euro(542), euro(2168)]);
   bricht(() => mit("10000,01"), /über 20 %/);
   bricht(() => mit("1,00", "-100,00"), /über 20 %/);

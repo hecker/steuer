@@ -44,8 +44,8 @@ Der Gewinn kommt aus der Buchungsdatei. Fehlt sie oder ist sie nicht geprüft, z
 Lies `docs/gewerbesteuerdatei.md`. Frag nach:
 
 - **Gemeinde und Hebesatz** für genau dieses Jahr. Der Mensch nennt ihn aus dem Bescheid oder von der Seite der Gemeinde. Schätz ihn nie.
-- **Zinsen, Mieten, Leasing, Lizenzen:** Meist reicht `null`, dann zählt die Buchungsdatei. Frag, ob in anderen Kosten noch Mieten oder Lizenzen stecken.
-- **Spenden vom Geschäftskonto**, mit Bestätigung
+- **Zinsen, Mieten, Leasing, Lizenzen:** Meist reicht `null`, dann zählt die Buchungsdatei. Frag, ob in anderen Kosten noch Mieten oder Lizenzen stecken. Ein Mietwagen auf einer Reise gehört in `mietfahrzeuge`.
+- **Spenden vom Geschäftskonto**, mit Bestätigung. Sie gehören auch in die Einkommensteuerdatei
 - **Bescheid über einen festgestellten Gewerbeverlust** zum Ende des Vorjahres
 - **Vorauszahlungen** an die Gemeinde für dieses Jahr
 - Hat das **Finanzamt** die Erklärung verlangt?

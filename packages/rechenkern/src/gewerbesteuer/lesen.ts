@@ -14,7 +14,7 @@ function leseFinanzierung(l: HoldingLeser): Finanzierungskosten {
     l.melde(`„${feld}“ fehlt. Stimmt der Betrag in der Buchungsdatei, null eintragen.`);
     return null;
   };
-  const f = { schuldzinsen: oderNull("schuldzinsen"), mieteGeraete: oderNull("mieteGeraete"), mieteRaeume: oderNull("mieteRaeume"), lizenzen: l.positiv("lizenzen"), begruendung: l.textOderNull("begruendung") };
+  const f = { schuldzinsen: oderNull("schuldzinsen"), mieteGeraete: oderNull("mieteGeraete"), mieteRaeume: oderNull("mieteRaeume"), lizenzen: l.positiv("lizenzen"), mietfahrzeuge: l.positiv("mietfahrzeuge"), begruendung: l.textOderNull("begruendung") };
   l.unbekannteFelder();
   return f;
 }

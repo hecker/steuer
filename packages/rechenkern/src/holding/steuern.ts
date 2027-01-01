@@ -76,10 +76,10 @@ export function koerperschaftsteuer(zuVersteuern: Cent, jahr: number): { koerper
   return { koerperschaftsteuer: kst, solidaritaetszuschlag: abgerundet(kst, w.wert("soliSatz"), 1) };
 }
 
-/** § 8 Nr. 1 GewStG, hier nur für Zinsen */
-export function hinzurechnungFinanzierung(gezahlteZinsen: Cent, jahr: number): Cent {
+/** § 8 Nr. 1 GewStG. Mieten und Lizenzen kommen schon mit ihrem Anteil herein. */
+export function hinzurechnungFinanzierung(finanzierungskosten: Cent, jahr: number): Cent {
   const w = ladeWissen("gewerbesteuer", jahr);
-  return vomHundert(Math.max(gezahlteZinsen - w.wert("finanzierungFreibetrag"), 0), w.wert("finanzierungAnteil"));
+  return vomHundert(Math.max(finanzierungskosten - w.wert("finanzierungFreibetrag"), 0), w.wert("finanzierungAnteil"));
 }
 
 export function gewerbesteuer(ertragNachVerlust: Cent, hebesatz: number, jahr: number): { gewerbeertragAbgerundet: Cent; messbetrag: Cent; gewerbesteuer: Cent } {

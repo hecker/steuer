@@ -55,10 +55,15 @@ const stand = (euer: Euer, ...kategorien: string[]): Cent => summe(euer.ausgaben
 /** In diesen Kategorien können Lizenzen und Mieten stecken, ohne dass die Buchungsdatei es zeigt. */
 const VERSTECKT = ["fremdleistungen", "grundstueck", "telekommunikation", "reise", "fortbildung", "edv", "werbung", "uebrige"];
 
+const GEBUCHT = { schuldzinsen: ["schuldzinsenAnlage", "schuldzinsenUebrige"], mieteGeraete: ["mieteBeweglich"], mieteRaeume: ["miete"] } as const;
+type Gebucht = keyof typeof GEBUCHT;
+
+const weichtAb = (f: Finanzierungskosten, euer: Euer): boolean => (Object.keys(GEBUCHT) as Gebucht[]).some((feld) => f[feld] !== null && f[feld] !== stand(euer, ...GEBUCHT[feld]));
+
 /** Nimmt die Beträge aus der Buchungsdatei, außer die Gewerbesteuerdatei nennt andere. Weniger als gebucht braucht einen Grund. */
-function finanzierungskosten(f: Finanzierungskosten, euer: Euer, fehler: string[]): Record<"schuldzinsen" | "mieteGeraete" | "mieteRaeume" | "lizenzen", Cent> {
-  const nimm = (feld: "schuldzinsen" | "mieteGeraete" | "mieteRaeume", ...kategorien: string[]): Cent => {
-    const gebucht = stand(euer, ...kategorien);
+function finanzierungskosten(f: Finanzierungskosten, euer: Euer, fehler: string[]): Record<Gebucht | "lizenzen", Cent> {
+  const nimm = (feld: Gebucht): Cent => {
+    const gebucht = stand(euer, ...GEBUCHT[feld]);
     const angegeben = f[feld];
     if (angegeben === null) {
       if (gebucht < 0) fehler.push(`„${feld}“: In der Buchungsdatei ist die Summe negativ (${alsText(gebucht)}). Trag den Betrag in der Gewerbesteuerdatei selbst ein.`);
@@ -68,9 +73,9 @@ function finanzierungskosten(f: Finanzierungskosten, euer: Euer, fehler: string[
     return angegeben;
   };
   return {
-    schuldzinsen: nimm("schuldzinsen", "schuldzinsenAnlage", "schuldzinsenUebrige"),
-    mieteGeraete: nimm("mieteGeraete", "mieteBeweglich"),
-    mieteRaeume: nimm("mieteRaeume", "miete"),
+    schuldzinsen: nimm("schuldzinsen"),
+    mieteGeraete: nimm("mieteGeraete"),
+    mieteRaeume: nimm("mieteRaeume"),
     lizenzen: f.lizenzen,
   };
 }
@@ -107,6 +112,10 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
   const finanzierungCent = summe(posten.map((p) => p.zaehltCent));
   const hinzurechnungCent = hinzurechnungFinanzierung(finanzierungCent, jahr);
   const freibetragFinanzierung = allgemein.wert("finanzierungFreibetrag");
+  // Elektrische Fahrzeuge zählen nur halb (§ 8 Nr. 1 Buchst. d Satz 2 GewStG). Der volle Anteil ist die Obergrenze.
+  const { mietfahrzeuge } = a.finanzierung;
+  const mitFahrzeugen = finanzierungCent + vomHundert(mietfahrzeuge, w.wert("mieteBeweglichAnteil"));
+  if (mietfahrzeuge > 0 && mitFahrzeugen > freibetragFinanzierung) fehler.push(`„mietfahrzeuge“: Mit der Miete für Fahrzeuge (${alsText(mietfahrzeuge)}) können Zinsen, Mieten und Lizenzen über ${alsText(freibetragFinanzierung)} liegen. Dann kommt es auf jedes Fahrzeug an, denn elektrische zählen nur halb (§ 8 Nr. 1 Buchst. d GewStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
 
   const spendenCent = summe(a.spenden.map((s) => auf(s.betrag)));
   const spendenHoechstens = vomHundert(Math.max(gewinn, 0), w.wert("spendenHoechstens"));
@@ -131,7 +140,7 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
 
   const gewinnzeile = allgemein.datei.zeilen["gewinn"];
   const eintrag = (was: string, betragCent: Cent, zeile: string | null = null): Eintragung => ({ vordruck: "GewSt 1 A", was, betragCent, zeile });
-  const quellen = [...Object.values(w.datei.quellen), ...["gewstg10a", "gewstg11", "gewstr14"].flatMap((q) => allgemein.datei.quellen[q] ?? [])];
+  const quellen = [...["gewstg7", "gewstg8", "gewstg9", "gewstg28", "gewstdv25", "gewsth"].flatMap((q) => w.datei.quellen[q] ?? []), ...["gewstg10a", "gewstg11", "gewstr14", "elsterGewst"].flatMap((q) => allgemein.datei.quellen[q] ?? [])];
 
   return {
     art: "gewerbesteuererklaerung", jahr, betrieb: a.betrieb, gemeinde: a.gemeinde, hebesatz: a.hebesatz,
@@ -150,7 +159,7 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
       ...posten.map((p) => eintrag(`${p.text}, voller Betrag`, p.betragCent)),
       ...a.spenden.map((s) => eintrag(`Spende an ${s.an}`, auf(s.betrag))),
     ],
-    hinweise: hinweise({ euer, a, kosten, finanzierungCent, freibetragFinanzierung, hinzurechnungCent, vorVerlust, abzug: verlust.abzug, rest: verlust.rest, pflicht: gruende.length > 0, buchhaltung }),
+    hinweise: hinweise({ euer, a, mitFahrzeugen, freibetragFinanzierung, stufe: allgemein.wert("ertragAbrundung"), messbetragJeStufe: vomHundert(allgemein.wert("ertragAbrundung"), allgemein.wert("messzahl")), hinzurechnungCent, vorVerlust, abzug: verlust.abzug, rest: verlust.rest, pflicht: gruende.length > 0, buchhaltung }),
     quellen,
     nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
   };
@@ -159,9 +168,12 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
 interface Lage {
   euer: Euer;
   a: Gewerbesteuerangaben;
-  kosten: { mieteGeraete: Cent; mieteRaeume: Cent };
-  finanzierungCent: Cent;
+  /** Finanzierungskosten, Mietfahrzeuge mit dem höchsten Anteil */
+  mitFahrzeugen: Cent;
   freibetragFinanzierung: Cent;
+  /** Auf ein Vielfaches davon wird der Gewerbeertrag abgerundet */
+  stufe: Cent;
+  messbetragJeStufe: Cent;
   hinzurechnungCent: Cent;
   vorVerlust: Cent;
   abzug: Cent;
@@ -176,11 +188,14 @@ function hinweise(x: Lage): string[] {
   const begonnen = x.buchhaltung.firma.gruendung;
   return [
     ...euer.hinweise,
-    ...(a.finanzierung.begruendung ? [`Bei den Finanzierungskosten weichst du von der Buchungsdatei ab. Dein Grund: ${a.finanzierung.begruendung}`] : []),
+    ...(a.finanzierung.begruendung && weichtAb(a.finanzierung, euer) ? [`Bei den Finanzierungskosten weichst du von der Buchungsdatei ab. Dein Grund: ${a.finanzierung.begruendung}`] : []),
     // Obergrenze mit vollen Beträgen. Liegt auch sie im Freibetrag, kann nichts fehlen.
-    ...(x.finanzierungCent + versteckt > x.freibetragFinanzierung && versteckt > 0 ? [`In anderen Kosten (${alsText(versteckt)}, z. B. Software, Werbung, Reisen, Fremdleistungen) können Mieten oder Lizenzen stecken. Zusammen mit den Finanzierungskosten können sie über ${alsText(x.freibetragFinanzierung)} liegen und die Steuer erhöhen. Prüf das und trag sie ein.`] : []),
-    ...(x.hinzurechnungCent > 0 ? ["Welche Mieten genau zählen, hängt vom Vertrag ab, z. B. bei Nebenkosten, Messeständen und kurzen Mieten (H 8.1 (4) GewStH). Lass die Beträge bei dieser Höhe von einer Steuerberatung prüfen."] : []),
-    ...(a.spenden.length > 0 ? ["Spenden zählen nur mit Bestätigung und nur, wenn sie vom Betrieb kamen. In der Buchungsdatei stehen sie als „privatentnahme“, nicht als Ausgabe. Spenden an Parteien zählen hier nicht (§ 9 Nr. 5 GewStG)."] : []),
+    ...(x.mitFahrzeugen + versteckt > x.freibetragFinanzierung && versteckt > 0 ? [`In anderen Kosten (${alsText(versteckt)}, z. B. Software, Werbung, Reisen, Fremdleistungen) können Mieten oder Lizenzen stecken. Zusammen mit den Finanzierungskosten können sie über ${alsText(x.freibetragFinanzierung)} liegen und die Steuer erhöhen. Prüf das und trag sie ein.`] : []),
+    ...(a.finanzierung.mietfahrzeuge > 0 ? [`Die Miete für Fahrzeuge (${alsText(a.finanzierung.mietfahrzeuge)}) ändert die Steuer nicht: Auch mit ihr bleiben Zinsen, Mieten und Lizenzen im Freibetrag von ${alsText(x.freibetragFinanzierung)}. Sie steht deshalb nicht in den Tabellen. Fragt „Mein ELSTER“ danach, trag sie dort selbst ein.`] : []),
+    // Auch knapp unter dem Freibetrag: Das Abrunden der vier Beträge nimmt zusammen weniger als 2 € weg.
+    ...(x.mitFahrzeugen + 2_00 > x.freibetragFinanzierung ? [`Offen: Wie das Finanzamt bei der Hinzurechnung die Zwischenschritte rundet, ist nicht belegt. Das Programm rundet jeden Betrag auf volle Euro ab und rechnet dann mit Cent. Liegt der Gewerbeertrag dicht an vollen ${alsText(x.stufe)}, kann der Messbetrag um rund ${alsText(x.messbetragJeStufe)} abweichen, die Steuer um rund ${alsText(vomHundert(x.messbetragJeStufe, a.hebesatz))}.`] : []),
+    ...(x.hinzurechnungCent > 0 ? ["Welche Mieten genau zählen, hängt vom Vertrag ab, z. B. bei Wartungskosten und Messeständen. Auch kurze Mieten zählen (H 8.1 (4) GewStH). Lass die Beträge bei dieser Höhe von einer Steuerberatung prüfen."] : []),
+    ...(a.spenden.length > 0 ? ["Spenden zählen nur mit Bestätigung und nur, wenn sie vom Betrieb kamen. In der Buchungsdatei stehen sie als „privatentnahme“, nicht als Ausgabe. Spenden an Parteien zählen hier nicht (§ 9 Nr. 5 GewStG). Trag die Spende auch in der Einkommensteuerdatei ein, dort zählt sie zusätzlich (§ 10b EStG)."] : []),
     ...(x.vorVerlust < 0 ? ["Der Gewerbeertrag ist negativ. Damit der Verlust in späteren Jahren zählt, muss das Finanzamt ihn feststellen. Dafür ist die Erklärung nötig, auch wenn sie sonst keine Pflicht wäre (§ 10a GewStG)."] : []),
     ...(x.abzug > 0 ? ["Alte Verluste werden vor dem Freibetrag abgezogen, auch wenn der Freibetrag allein gereicht hätte. Das lässt sich nicht abwählen (R 10a.1 Abs. 3 GewStR)."] : []),
     ...(begonnen && jahrVon(begonnen) === a.jahr && begonnen > tag(a.jahr, 1, 1) ? ["Der Betrieb begann in diesem Jahr. Der Freibetrag gilt trotzdem in voller Höhe (R 11.1 GewStR)."] : []),

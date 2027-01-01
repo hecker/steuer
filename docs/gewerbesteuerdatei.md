@@ -40,9 +40,14 @@ Ein Teil dieser Kosten kommt zum Gewinn wieder dazu, aber erst wenn zusammen meh
 | `mieteGeraete` | Miete und Leasing von Geräten. `null`: aus `mieteBeweglich` | 20 % |
 | `mieteRaeume` | Miete und Pacht für Räume. `null`: aus `miete` | 50 % |
 | `lizenzen` | Kosten für befristete Rechte, z. B. Lizenzen und Konzessionen. In der Buchungsdatei gibt es dafür keine eigene Kategorie, deshalb ist der Betrag immer anzugeben | 25 % |
+| `mietfahrzeuge` | Miete für kurz gemietete Fahrzeuge, z. B. ein Mietwagen auf einer Dienstreise, sonst `"0,00"`. Gebucht ist sie meist unter `reise`. Geleaste oder auf Dauer gemietete Fahrzeuge rechnet schon die EÜR nicht | nichts, siehe unten |
 | `begruendung` | nur nötig, wenn ein Betrag kleiner ist als gebucht, z. B. `"Nebenkosten laut Mietvertrag"` | |
 
 Trag die Beträge so ein, wie sie den Gewinn gemindert haben, also ohne abziehbare Umsatzsteuer.
+
+Mietfahrzeuge zählen mit 20 %, elektrische nur zur Hälfte ([§ 8 Nr. 1 Buchst. d GewStG](https://www.gesetze-im-internet.de/gewstg/__8.html)). Das Programm prüft nur: Bleibt alles zusammen auch mit 20 % bei höchstens 200.000 €, ändern sie die Steuer nicht. Sonst bricht es ab.
+
+**Offen:** Wie das Finanzamt die Zwischenschritte der Hinzurechnung rundet, ist nicht belegt. Der Messbetrag kann dadurch um rund 3,50 € abweichen. Kommt etwas hinzu, steht das auch in der Ausgabe.
 
 ## So rechnet das Programm
 

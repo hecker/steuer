@@ -8,7 +8,8 @@
     "schuldzinsen": null,
     "mieteGeraete": null,
     "mieteRaeume": null,
-    "lizenzen": "0,00"
+    "lizenzen": "0,00",
+    "mietfahrzeuge": "0,00"
   },
   "spenden": [],
   "verlustvortrag": "0,00",
