@@ -82,3 +82,7 @@ export {
 export { VORLAGEN, type Vorlage, type Vorlagenart } from "./verspaetung/vorlagen.ts";
 export * from "./schenkung/format.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
+export * from "./offenlegung/format.ts";
+export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
+export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
+export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";

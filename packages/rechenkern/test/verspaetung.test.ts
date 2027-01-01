@@ -168,6 +168,8 @@ test("Ordnungsgeld: Nachfrist über Ostern, Stufen und Beschwerde", () => {
   assert.equal(geld(offenlegung({ offengelegtAm: "2026-12-31" })).stand, "rechtzeitig");
   assert.equal(geld(offenlegung(), "2026-12-31").stand, "noch-zeit");
   assert.equal(geld(offenlegung(), "2027-01-01").stand, "ohne-androhung");
+  // Stichtag 31.12.2022: Die Frist endet am Sonntag, 31.12.2023.
+  assert.match(geld(offenlegung({ stichtag: "2022-12-31" })).erklaerung.join(" "), /31\.12\.2023[\s\S]*Ob sich die Frist dann verschiebt, ist nicht belegt/);
 
   // Montag, 15.02.2027 plus 6 Wochen ist Ostermontag, 29.03.2027
   const androhung = { zugestelltAm: "2027-02-15", betrag: "2500,00" };

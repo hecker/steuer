@@ -283,7 +283,8 @@ function ordnungsgeld(o: VerspaeteteOffenlegung, heute: Tag, w: Wissen, schritte
   const fehlt = o.offengelegtAm === null;
   const wochen = (t: Tag, n: number) => werktag(plusTage(t, 7 * n));
   const basis = { frist, nachfrist: null, vonCent: 0, bisCent: 0, kostenCent: 0, beschwerde: null };
-  const faq = "Eine längere Frist gibt es nicht, auch nicht mit Steuerberatung.";
+  const wochenende = werktag(frist).verschobenWegen;
+  const faq = `${wochenende === null ? "" : `Dieser Tag ist kein Werktag (${wochenende}). Ob sich die Frist dann verschiebt, ist nicht belegt. `}Eine längere Frist gibt es nicht, auch nicht mit Steuerberatung.`;
   if (!o.androhung) {
     if (!fehlt && (o.offengelegtAm ?? "") <= frist) return { ...basis, stand: "rechtzeitig", erklaerung: ["Rechtzeitig offengelegt."] };
     if (fehlt && heute <= frist) {
