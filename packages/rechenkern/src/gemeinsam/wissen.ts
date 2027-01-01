@@ -34,6 +34,8 @@ import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json"
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
+import beteiligungswechsel2027 from "../../wissen/2027/beteiligungswechsel.json" with { type: "json" };
+import firmenverkauf2027 from "../../wissen/2027/firmenverkauf.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
 import gewerbesteuer2027 from "../../wissen/2027/gewerbesteuer.json" with { type: "json" };
 import gruendung2027 from "../../wissen/2027/gruendung.json" with { type: "json" };
@@ -150,6 +152,9 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...liquidation2027, jahr: 2026 }, liquidation2027,
   // Die Regeln zur Gründung sind für alle drei Jahre dieselben.
   { ...gruendung2027, jahr: 2025 }, { ...gruendung2027, jahr: 2026 }, gruendung2027,
+  // Gleiches Recht für alle drei Jahre. Was erst ab 2027 gilt (bedingter Kaufpreis), bricht ab.
+  { ...firmenverkauf2027, jahr: 2025 }, { ...firmenverkauf2027, jahr: 2026 }, firmenverkauf2027,
+  { ...beteiligungswechsel2027, jahr: 2025 }, { ...beteiligungswechsel2027, jahr: 2026 }, beteiligungswechsel2027,
 ];
 
 export class Wissen {
@@ -189,6 +194,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   offenlegung: "Offenlegung",
   liquidation: "Liquidation",
   vorauszahlungen: "Vorauszahlungen",
+  firmenverkauf: "Firmenverkauf", beteiligungswechsel: "Beteiligungswechsel",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",

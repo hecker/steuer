@@ -1,0 +1,19 @@
+{
+  "jahr": 2027,
+  "thema": "beteiligungswechsel",
+  "quellen": {
+    "kstg8c": {"titel": "§ 8c KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__8c.html", "geprueft": "2027-01-01", "hinweis": "Die frühere Kürzung schon ab 25 % steht nicht mehr im Gesetz. Das BMF-Schreiben von 2017 beschreibt sie noch, es gilt das Gesetz."},
+    "kstg8d": {"titel": "§ 8d KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__8d.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "bmf8c": {"titel": "BMF-Schreiben vom 28.11.2017 zu § 8c KStG", "url": "https://ksth.bundesfinanzministerium.de/ksth/2026/B-Anlagen/Anlage-18/I/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Abdruck im amtlichen Körperschaftsteuer-Handbuch 2026, Anlage 18 I."},
+    "bmf8d": {"titel": "BMF-Schreiben vom 18.03.2021 zu § 8d KStG", "url": "https://ksth.bundesfinanzministerium.de/ksth/2026/B-Anlagen/Anlage-18/III/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Abdruck im amtlichen Körperschaftsteuer-Handbuch 2026, Anlage 18 III."},
+    "gewstg10a": {"titel": "§ 10a GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__10a.html", "geprueft": "2027-01-01", "hinweis": "Satz 10 bis 12: §§ 8c und 8d KStG gelten für den Gewerbeverlust entsprechend."},
+    "estg17": {"titel": "§ 17 EStG", "url": "https://www.gesetze-im-internet.de/estg/__17.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."}
+  },
+  "werte": {
+    "grenze": {"wert": 50, "einheit": "Prozent", "text": "Verlust einer GmbH: Gehen mehr Anteile als dieser Teil an einen Erwerber oder Erwerberkreis, fällt er weg. Genau dieser Teil ist noch unschädlich", "quelle": "kstg8c", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "zeitraum": {"wert": 5, "einheit": "Jahre", "text": "Verlust einer GmbH: In diesem Zeitraum werden alle Erwerbe eines Erwerberkreises zusammengezählt", "quelle": "kstg8c", "stelle": "Abs. 1 Satz 1; BMF-Schreiben vom 28.11.2017, Rn. 16 und 17", "geprueft": "2027-01-01", "status": "belegt"},
+    "beobachtungJahre": {"wert": 3, "einheit": "Jahre", "text": "Antrag nach § 8d KStG: So viele Jahre vor dem Jahr des Wechsels muss die GmbH denselben Betrieb haben, oder seit ihrer Gründung", "quelle": "kstg8d", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "privatGrenze": {"wert": 1, "einheit": "Prozent", "text": "Privater Gesellschafter: Ab diesem Anteil gilt beim Verkauf § 17 EStG, noch fünf Jahre lang nach dem Absinken", "quelle": "estg17", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}

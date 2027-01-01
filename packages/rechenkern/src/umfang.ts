@@ -8,10 +8,12 @@ import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
 import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
+import { WECHSEL_AUSSCHLUESSE, WECHSEL_NICHT_UNTERSTUETZT } from "./beteiligungswechsel/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
+import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { GEWST_AUSSCHLUESSE, GEWST_NICHT_UNTERSTUETZT } from "./gewerbesteuer/format.ts";
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
@@ -173,6 +175,20 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("anteilstausch"),
     nichtUnterstuetzt: TAUSCH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(TAUSCH_AUSSCHLUESSE),
+  },
+  {
+    titel: "Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist",
+    fuerWen: "Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal",
+    jahre: unterstuetzteJahre("firmenverkauf"),
+    nichtUnterstuetzt: VERKAUF_NICHT_UNTERSTUETZT.alle,
+    ausschluesse: [...Object.values(VERKAUF_AUSSCHLUESSE), ...Object.values(VERKAUF_AUSSCHLUESSE_PRIVAT), ...Object.values(VERKAUF_AUSSCHLUESSE_HOLDING)],
+  },
+  {
+    titel: "Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird",
+    fuerWen: "GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen",
+    jahre: unterstuetzteJahre("beteiligungswechsel"),
+    nichtUnterstuetzt: WECHSEL_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(WECHSEL_AUSSCHLUESSE),
   },
   {
     titel: "Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte",

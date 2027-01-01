@@ -108,3 +108,10 @@ export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
 export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
+export * from "./firmenverkauf/format.ts";
+export { type Sperrfristpruefung } from "./firmenverkauf/sperre.ts";
+export { type Firmenverkauf, type Holdingverkauf, type Privatverkauf, berechneFirmenverkauf } from "./firmenverkauf/firmenverkauf.ts";
+export * from "./beteiligungswechsel/format.ts";
+export {
+  type Anteilszeile, type Beteiligungswechsel, type Verlustpruefung, type Verlustrechnung, type Wechselpruefung, type Wechselurteil, berechneBeteiligungswechsel, prozentText,
+} from "./beteiligungswechsel/beteiligungswechsel.ts";
