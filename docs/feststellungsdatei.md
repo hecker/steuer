@@ -22,7 +22,7 @@ Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/REA
 ## Grundregeln
 
 - **Beträge** stehen in Anführungszeichen, mit zwei Nachkommastellen und ohne Tausenderpunkt: `"1234,56"`.
-- **Jedes Feld ist Pflicht.** Gibt es nichts, `"0,00"`, `0`, `[]` oder `null` eintragen, so wie im Beispiel.
+- **Jedes Feld ist Pflicht**, außer `keineVerguetung`. Gibt es nichts, `"0,00"`, `0`, `[]` oder `null` eintragen, so wie im Beispiel.
 - **Alles Unbekannte bricht ab**, auch ein Tippfehler im Feldnamen.
 
 ## Felder
@@ -35,6 +35,7 @@ Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/REA
 | `art` | `gewerblich`, `freiberuflich` oder `vermietung`. Ob es ein Gewerbe ist, entscheidet das Finanzamt, nicht dieses Programm |
 | `gemeinschaft` | `gbr`, oder bei Vermietung `miteigentum`: Ihr steht zusammen im Grundbuch und tretet nicht als GbR auf |
 | `beteiligte` | alle Beteiligten, siehe unten |
+| `keineVerguetung` | freiwillig, nur mit Betrieb: Liste der `id` von Ausgaben, die eine beteiligte Person nennen, aber nicht ihre Arbeit bezahlen, z. B. erstattete Auslagen |
 | `gewerbesteuer` | nur bei `gewerblich`, siehe unten. Sonst `null` |
 | `paarZusammen` | nur bei `vermietung`: `true`, wenn ihr genau zwei seid und zusammen eine Einkommensteuererklärung abgebt. Ohne Feststellungserklärung ist für euch die [Datei für mehrere Objekte](vermietungsdatei.md#mehrere-objekte) einfacher. Nehmt für eine Wohnung nur einen der beiden Wege |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Welche Fragen es gibt, hängt von `art` ab. Die Namen stehen in den Beispielen, die Bedeutung in [`format.ts`](../packages/rechenkern/src/feststellung/format.ts) |
@@ -50,7 +51,7 @@ Bei `freiberuflich` kommen zwei Fragen dazu: `nichtAlleFreiberuflich` und `auchG
 | `name` | Name der Person, in der Einkommensteuerdatei genau gleich |
 | `anteil` | Anteil als Bruch: `{ "zaehler": 1, "nenner": 3 }`. Alle Anteile zusammen müssen genau ein Ganzes ergeben |
 | `vorabgewinn` | fester Teil des Gewinns, den die Person vor der Verteilung bekommt. Er ist keine Ausgabe der GbR. Nur mit Betrieb |
-| `verguetungen` | Liste der `id` von Ausgaben in der Buchungsdatei, mit denen die GbR die Arbeit dieser Person bezahlt hat. Nennt eine andere Ausgabe ihren Namen, kommt ein Hinweis. Nur mit Betrieb |
+| `verguetungen` | Liste der `id` von Ausgaben in der Buchungsdatei, mit denen die GbR die Arbeit dieser Person bezahlt hat. Nennt eine andere Ausgabe ihren Namen, warnen `feststellung`, `gewerbesteuer` und `est`, und `abgabe` sagt Nein, bis die Ausgabe hier oder unter `keineVerguetung` steht. Nur mit Betrieb |
 | `eigeneKosten` | was die Person selbst für die Gemeinschaft bezahlt und nicht erstattet bekommen hat: `text`, `betrag`, `datum` der Zahlung und mit Betrieb `art` |
 | `kilometer` | Kilometer für die Gemeinschaft mit dem privaten Auto |
 | `homeofficeTage` | Tage im Homeoffice für die GbR. Nur mit Betrieb |
@@ -85,6 +86,8 @@ Das geht nur ohne Hinzurechnungen und Kürzungen, z. B. hohe Zinsen und Mieten, 
 ```
 
 Die Steuer und die Gewerbesteuererklärung der GbR rechnet der Befehl `gewerbesteuer` mit dieser Datei hinter `--anlage` ([Gewerbesteuerdatei](gewerbesteuerdatei.md)). Solange sie offen ist, bricht der Befehl `est` ab.
+
+Solange die Steuer offen oder nur geschätzt ist, sagt `abgabe` zur Feststellungserklärung Nein. Eine Schätzung von 0 € hält nichts auf. Passen die Werte hier nicht zur Gewerbesteuerdatei, bricht `gewerbesteuer` ab und nennt beide.
 
 ## So rechnet das Programm
 

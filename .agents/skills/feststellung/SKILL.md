@@ -48,6 +48,7 @@ Lies `docs/feststellungsdatei.md`. Bitte um den Gesellschaftsvertrag oder den Gr
 - **Bekommt jemand vorab Geld für seine Arbeit?** Frag genau: Bekommt die Person es auch, wenn kein Gewinn da ist?
   - Nur aus dem Gewinn: `vorabgewinn`, keine Ausgabe in der Buchungsdatei
   - In jedem Fall, laut Vertrag als Kosten der GbR: Ausgabe in der Buchungsdatei, ihre `id` unter `verguetungen`
+  - Warnt das Programm bei einer Ausgabe mit dem Namen einer Person, frag, wofür sie war. Keine Arbeit, z. B. erstattete Auslagen: `id` unter `keineVerguetung`. Das entscheidet der Mensch, nicht du
   - Unklar: offener Punkt. Beides ändert die Verteilung
 - **Eigene Kosten,** die jemand selbst bezahlt und nicht erstattet bekommen hat, mit Beleg
 - **Homeoffice und Kilometer** je Person. Zieht jemand die Tagespauschale schon an anderer Stelle ab, ist das ein offener Punkt
@@ -69,6 +70,14 @@ pnpm steuern feststellung ~/Steuern/2026/feststellung-2026.json --anlage ~/Steue
 Sind Punkte offen, ist das Ergebnis vorläufig. Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 5. Durch „Mein ELSTER“ führen
+
+**Zuerst prüfen**, ob noch etwas offen ist:
+
+```sh
+pnpm steuern abgabe ~/Steuern/2026/feststellung-2026.json --anlage ~/Steuern/2026/gbr-2026.json
+```
+
+Mit Betrieb gehört der Kontoauszug dazu. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 

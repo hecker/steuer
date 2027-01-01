@@ -28,7 +28,7 @@ export interface Gewerbesteuererklaerung {
   hebesatz: number;
   /** Gewinn laut EÜR, mit Cent */
   gewinnEuerCent: Cent;
-  /** Nur GbR: was zum Gewinn laut EÜR dazukommt und abgeht (H 7.1 (3) GewStH) */
+  /** Nur GbR: was zum Gewinn laut EÜR dazukommt (H 7.1 (3) GewStH) und abgeht (R 10a.3 Abs. 3 Satz 2 GewStR) */
   gbr: { verguetungenCent: Cent; eigeneKostenCent: Cent } | null;
   /** in vollen Euro, zu deinen Gunsten gerundet */
   gewinnCent: Cent;
@@ -50,6 +50,8 @@ export interface Gewerbesteuererklaerung {
   abgabe: { pflicht: boolean; gruende: string[]; frist: Tag };
   eintragungen: Eintragung[];
   hinweise: string[];
+  /** Teil der Hinweise: muss vor der Abgabe geklärt sein */
+  offen: string[];
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -87,7 +89,7 @@ function finanzierungskosten(f: Finanzierungskosten, euer: Euer, fehler: string[
 /** Was eine GbR zusätzlich braucht. Ihr Gewinn kommt aus der Feststellung, mit Vergütungen und eigenen Kosten der Beteiligten. */
 function pruefeGbr(a: Gewerbesteuerangaben, f: Feststellungsangaben | null, fehler: string[]): void {
   if (f === null) {
-    fehler.push("Bei einer GbR zählen auch Vergütungen an die Beteiligten und deren eigene Kosten (H 7.1 (3) GewStH). Dafür fehlt die Feststellungsdatei. Häng sie mit --anlage an, das Format steht in docs/feststellungsdatei.md.");
+    fehler.push("Bei einer GbR zählen auch Vergütungen an die Beteiligten (H 7.1 (3) GewStH) und deren eigene Kosten (R 10a.3 Abs. 3 Satz 2 GewStR). Dafür fehlt die Feststellungsdatei. Häng sie mit --anlage an, das Format steht in docs/feststellungsdatei.md.");
     return;
   }
   if (f.art !== "gewerblich") fehler.push(`In der Feststellungsdatei ist „art“ „${f.art}“. Gewerbesteuer gibt es nur bei „gewerblich“.`);
@@ -109,6 +111,14 @@ function pruefe({ jahr, firma }: Buchhaltung, a: Gewerbesteuerangaben, f: Festst
   if (firma.name !== a.betrieb) fehler.push(`Die Buchungsdatei gehört zu „${firma.name}“, die Gewerbesteuerdatei zu „${a.betrieb}“. Der Name muss genau gleich sein.`);
   if (firma.ende && jahrVon(firma.ende) <= jahr) fehler.push("Der Betrieb endete in diesem Jahr oder davor. Gewinne aus dem Ende des Betriebs zählen anders (R 7.1 Abs. 3 GewStR). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
   if (firma.gruendung && jahrVon(firma.gruendung) >= jahr && a.verlustvortrag > 0) fehler.push("Der Betrieb begann erst in diesem Jahr. Ein Verlust aus Vorjahren kann dann nicht festgestellt sein. Bitte „verlustvortrag“ prüfen.");
+}
+
+/** Die Feststellungsdatei gibt ihre Werte an die Einkommensteuer weiter. Passen sie nicht zu dieser Rechnung, ist eine der beiden falsch. */
+function pruefeWiderspruch(f: NonNullable<Feststellung["gewerbesteuer"]>, messbetrag: Cent, steuer: Cent): void {
+  if (f.messbetragCent === messbetrag && f.zuZahlenCent === steuer) return;
+  throw new SteuernFehler(`Gewerbesteuerdatei und Feststellungsdatei widersprechen sich. Nach der Gewerbesteuerdatei sind es ${alsText(messbetrag)} Messbetrag und ${alsText(steuer)} Gewerbesteuer, nach der Feststellungsdatei ${alsText(f.messbetragCent)} und ${alsText(f.zuZahlenCent)}. ${f.geschaetzt
+    ? "Die Feststellungsdatei schätzt nur mit dem Hebesatz, ohne Hinzurechnungen und alte Verluste."
+    : "Stehen dort Werte aus Bescheiden, vergleicht sie zuerst mit euren Angaben."} Prüft beide Dateien. Zum Rechnen tragt in der Feststellungsdatei bei „gewerbesteuer“ {"offen": true} ein. Danach gehören dort die Werte aus den Bescheiden hinein, vorher die aus dieser Rechnung.`);
 }
 
 /** Vom Gewinn laut EÜR bis zur Gewerbesteuer. Gerundet wird jede Angabe auf volle Euro zu Gunsten des Menschen, wie es die ELSTER-Hilfe erlaubt. */
@@ -158,6 +168,8 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
   const freibetragCent = Math.min(est.wert("gewerbesteuerFreibetrag"), ertrag);
   const steuer = gewerbesteuer(ertrag - freibetragCent, a.hebesatz, jahr);
 
+  if (gbr?.gewerbesteuer) pruefeWiderspruch(gbr.gewerbesteuer, steuer.messbetrag, steuer.gewerbesteuer);
+
   // Die Pflicht hängt am Betrag mit Cent, nicht am gerundeten.
   const genau = gewinnGenau + hinzurechnungCent - summe(a.spenden.map((s) => s.betrag));
   const grenze = w.wert("erklaerungspflichtUeber");
@@ -191,6 +203,7 @@ export function berechneGewerbesteuererklaerung(buchhaltung: Buchhaltung, a: Gew
       ...a.spenden.map((s) => eintrag(`Spende an ${s.an}`, auf(s.betrag))),
     ],
     hinweise: hinweise({ euer, a, gbr, verguetet, messbetrag: steuer.messbetrag, steuer: steuer.gewerbesteuer, mitFahrzeugen, freibetragFinanzierung, stufe: allgemein.wert("ertragAbrundung"), messbetragJeStufe: vomHundert(allgemein.wert("ertragAbrundung"), allgemein.wert("messzahl")), hinzurechnungCent, vorVerlust, abzug: verlust.abzug, rest: verlust.rest, pflicht: gruende.length > 0, buchhaltung }),
+    offen: gbr?.nichtZugeordnet ?? [],
     quellen,
     nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
   };
@@ -224,7 +237,7 @@ function hinweise(x: Lage): string[] {
   const versteckt = summe(VERSTECKT.map((k) => Math.max(stand(euer, k) - verguetung(k), 0))) + summe((gbr?.beteiligte ?? []).map((b) => b.eigeneKostenCent));
   const begonnen = x.buchhaltung.firma.gruendung;
   return [
-    ...euer.hinweise,
+    ...(gbr ? gbr.gewinnhinweise : euer.hinweise),
     ...(a.finanzierung.begruendung && weichtAb(a.finanzierung, euer) ? [`Bei den Finanzierungskosten weichst du von der Buchungsdatei ab. Dein Grund: ${a.finanzierung.begruendung}`] : []),
     // Obergrenze mit vollen Beträgen. Liegt auch sie im Freibetrag, kann nichts fehlen.
     ...(x.mitFahrzeugen + versteckt > x.freibetragFinanzierung && versteckt > 0 ? [`In anderen Kosten (${alsText(versteckt)}, z. B. Software, Werbung, Reisen, Fremdleistungen) können Mieten oder Lizenzen stecken. Zusammen mit den Finanzierungskosten können sie über ${alsText(x.freibetragFinanzierung)} liegen und die Steuer erhöhen. Prüf das und trag sie ein.`] : []),

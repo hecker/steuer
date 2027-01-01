@@ -40,7 +40,7 @@ pnpm steuern holding <datei> --ebilanz --ohne-auszug "<Grund>"       # E-Bilanz 
 ]
 ```
 
-`anteil` ist der Teil am Stammkapital in Euro. Alle zusammen ergeben Konto 2000. Dazu kommt `"mehrereGesellschafter": true` unter `ausschluss`. Dann brauchen diese Einträge mehr Felder:
+`anteil` ist der Teil am Stammkapital in vollen Euro ([§ 5 Abs. 2 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__5.html)). Alle zusammen ergeben Konto 2000. Dazu kommt `"mehrereGesellschafter": true` unter `ausschluss`. Dann brauchen diese Einträge mehr Felder:
 
 | Eintrag | Zusätzlich |
 | --- | --- |

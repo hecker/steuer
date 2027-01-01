@@ -83,6 +83,7 @@ function leseGesellschafter(l: HoldingLeser): Holdinggesellschafter[] {
   if (!Array.isArray(l.roh("gesellschafter"))) return [{ name: l.text("gesellschafter"), anteil: null }];
   const liste = l.liste("gesellschafter", (g) => {
     const person = { name: g.text("name"), anteil: g.groesserNull("anteil") };
+    if (person.anteil % 100 !== 0) g.melde("„anteil“ muss auf volle Euro lauten (§ 5 Abs. 2 GmbHG). Der Anteil steht in der Gesellschafterliste.");
     if (g.auswahl("art", GESELLSCHAFTER_ARTEN) !== "privat") g.melde("Nur Privatpersonen als Gesellschafter werden unterstützt. Bitte an eine Steuerberatung wenden.");
     return person;
   });

@@ -135,8 +135,11 @@ const jahresfrist = (jahr: number, was = "Steuererklärungen"): Vorhaben["frist"
   return { bis, text: `${was} für ${jahr} ohne Steuerberatung: bis ${tagAlsText(bis)}` };
 };
 
+/** Was die Rechnung selbst als offen meldet, hält die Abgabe auf. Ihre übrigen Hinweise bleiben sichtbar. */
+const mitOffenen = (offen: readonly string[], hinweise: readonly string[]): Pick<Vorhaben, "fehlt" | "hinweise"> => ({ fehlt: [...offen], hinweise: hinweise.filter((h) => !offen.includes(h)) });
+
 function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | null): Vorhaben {
-  const { buchhaltung } = leseBuchhaltung(text);
+  const { buchhaltung, hinweise } = leseBuchhaltung(text);
   const { jahr, firma } = buchhaltung;
   const nur = (format: string): Datei[] => anlagen.filter((a) => a.format === format);
   const [abschluss, gewst, feststellung] = [nur(GMBH_FORMAT), nur(GEWST_FORMAT), nur(FESTSTELLUNG_FORMAT)];
@@ -164,14 +167,14 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
     berechneGmbh(buchhaltung, leseAbschlussangaben(a.text));
     return { was: `Jahresabschluss ${jahr}: ${firma.name}`, jahr, zeit: ganzesJahr(jahr), frist: jahresfrist(jahr), fehlt: [], hinweise: [] };
   }
-  if (g) berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text), feststellung[0] ? leseFeststellung(feststellung[0].text) : null);
+  const gewerbesteuer = g && berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text), feststellung[0] ? leseFeststellung(feststellung[0].text) : null);
   // Endet die Tätigkeit im Jahr, endet damit auch die Zeit, über die berichtet wird.
   const zeit = ganzesJahr(jahr);
   return {
     was: g ? `Gewerbesteuererklärung ${jahr}: ${firma.name}` : `Buchungen ${jahr}: ${firma.name}`, jahr,
     zeit: firma.ende && firma.ende < zeit.bis && firma.ende >= zeit.von ? { ...zeit, bis: firma.ende } : zeit,
-    frist: jahresfrist(jahr), fehlt: [],
-    hinweise: g ? [] : ["Geprüft ist die Buchungsdatei für das ganze Jahr. Ob sich EÜR und Jahreserklärung daraus rechnen lassen, zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."],
+    frist: jahresfrist(jahr), ...(gewerbesteuer ? mitOffenen(gewerbesteuer.offen, [...hinweise, ...gewerbesteuer.hinweise])
+      : { fehlt: [], hinweise: ["Geprüft ist die Buchungsdatei für das ganze Jahr. Ob sich EÜR und Jahreserklärung daraus rechnen lassen, zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."] }),
   };
 }
 
@@ -186,13 +189,13 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
   const ohne = { fehlt: [], hinweise: [] };
   if (haupt.format === EST_FORMAT) {
     const r = berechneEinkommensteuer(leseEinkommensteuer(haupt.text), texte, e.heute);
-    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: [], hinweise: r.warnungen };
+    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...mitOffenen(r.offen, [...r.warnungen, ...r.hinweise]) };
   }
   if (haupt.format === FESTSTELLUNG_FORMAT) {
     const [grundlage, ...weitere] = texte.map(leseGrundlage);
     if (!grundlage || weitere.length > 0) throw new SteuernFehler("Zu einer Feststellungsdatei gehört genau eine Datei hinter --anlage: die Buchungsdatei der GbR oder die Vermietungsdatei mit „miteigentum“: true.");
     const r = berechneFeststellung(leseFeststellung(haupt.text), grundlage);
-    return { was: `Feststellungserklärung ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.abgabe.frist, text: `Feststellungserklärung für ${r.jahr} ohne Steuerberatung: bis ${tagAlsText(r.abgabe.frist)}` }, ...ohne };
+    return { was: `Feststellungserklärung ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.abgabe.frist, text: `Feststellungserklärung für ${r.jahr} ohne Steuerberatung: bis ${tagAlsText(r.abgabe.frist)}` }, ...mitOffenen(r.offen, r.hinweise) };
   }
   if (haupt.format === OFFENLEGUNG_FORMAT) {
     const r = bereiteOffenlegungVor(haupt.text, texte, e.heute);
@@ -202,7 +205,7 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
   switch (haupt.format) {
     case HOLDING_FORMAT: {
       const r = berechneHolding(leseHolding(haupt.text));
-      return { was: `Jahresabschluss ${r.jahr}: ${r.firma}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return { was: `Jahresabschluss ${r.jahr}: ${r.firma}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: [], hinweise: r.hinweise };
     }
     case VERMIETUNG_FORMAT: {
       const r = berechneAnlageV(leseVermietung(haupt.text));

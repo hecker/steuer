@@ -315,6 +315,48 @@ test("Feststellungserklärung: genau eine Datei dazu und die Frist", () => {
   bricht(() => pruefung([f, { name: "atelier-2025.json", text: lies("atelier-2025.json") }]), /genau eine Datei hinter --anlage/);
 });
 
+test("GbR: Mit offenen Punkten gibt es kein Ja, Warnungen bleiben sichtbar", () => {
+  const g = { name: "gbr-2025.json", text: lies("gbr-2025.json") };
+  const s = { name: "gbr-gewerbesteuer-2025.json", text: lies("gbr-gewerbesteuer-2025.json") };
+  const f = (rest: object, ohneVerguetung = false) => {
+    const roh = { ...JSON.parse(lies("gbr-feststellung-2025.json")), ...rest };
+    if (ohneVerguetung) roh.beteiligte[2].verguetungen = [];
+    return { name: "gbr-feststellung-2025.json", text: JSON.stringify(roh) };
+  };
+  const pruefung = (...dateien: { name: string; text: string }[]) => pruefeAbgabe({ dateien, fragen: [], zeitraum: null, jahr: null, konto: VON_HAND, heute: "2026-04-02" });
+  const punkte = (a: ReturnType<typeof pruefung>) => a.offen.map((p) => p.text);
+  const OFFEN = { gewerbesteuer: { offen: true } };
+  const BESCHEID = { gewerbesteuer: { messbetrag: "1662,00", zuZahlen: "6814,20" } };
+
+  const offen = pruefung(f(OFFEN), g);
+  assert.equal(offen.bereit, false);
+  assert.match(punkte(offen).join("\n"), /^Messbetrag und Gewerbesteuer sind offen und fehlen/);
+  const geschaetzt = pruefung(f({}), g);
+  assert.equal(geschaetzt.bereit, false);
+  assert.match(punkte(geschaetzt).join("\n"), /^Messbetrag und Gewerbesteuer sind geschätzt/);
+  const fertig = pruefung(f(BESCHEID), g);
+  assert.deepEqual([fertig.bereit, punkte(fertig)], [true, []]);
+  assert.ok(fertig.hinweise.some((h) => h.includes("Tagespauschale ist auf")));
+
+  // Die Gewerbesteuererklärung selbst darf abgegeben werden, solange die Bescheide fehlen.
+  const gewerbesteuer = pruefung(g, s, f(OFFEN));
+  assert.equal(gewerbesteuer.bereit, true);
+  assert.ok(gewerbesteuer.hinweise.some((h) => h.includes("1.662,00 € und 6.814,20 €")));
+  for (const a of [pruefung(g, s, f(OFFEN, true)), pruefung(f(BESCHEID, true), g)]) {
+    assert.equal(a.bereit, false);
+    assert.equal(punkte(a).filter((p) => /^Ausgabe „v0[1-4]“ nennt Mia Muster/.test(p)).length, 4);
+  }
+  assert.equal(pruefung(g, s, f({ ...OFFEN, keineVerguetung: ["v01", "v02", "v03", "v04"] }, true)).bereit, true);
+});
+
+test("Holding: Nicht abgeführte Steuer bleibt vor der Abgabe sichtbar", () => {
+  const roh = JSON.parse(lies("holding-gesellschafter-2026.json"));
+  roh.vorgaenge.find((v: { art: string }) => v.art === "steuerzahlung").betrag = "3317,63";
+  roh.jahresende.bank = "66705,74";
+  const a = pruefeAbgabe({ ...holding(), dateien: [{ name: "holding-2026.json", text: JSON.stringify(roh) }] });
+  assert.ok(a.hinweise.some((h) => h.startsWith("100,74 € einbehaltene Kapitalertragsteuer mit Soli und Kirchensteuer")));
+});
+
 test("Abgabe kennt jedes Format, zu dem es ein Beispiel gibt", () => {
   for (const name of readdirSync(beispiele).filter((n) => n.endsWith(".json"))) {
     try {

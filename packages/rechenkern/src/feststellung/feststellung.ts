@@ -69,6 +69,12 @@ export interface Feststellung {
   eintragungen: Feststellungseintrag[];
   rechenweg: string[];
   hinweise: string[];
+  /** Ausgaben, die eine beteiligte Person nennen und nicht zugeordnet sind. Auch in „gewinnhinweise“. */
+  nichtZugeordnet: string[];
+  /** Teil der Hinweise: kann Gewinn und Anteile ändern. Gehört deshalb auch zu Gewerbesteuer und Einkommensteuer. */
+  gewinnhinweise: string[];
+  /** Teil der Hinweise: muss vor der Abgabe dieser Erklärung geklärt sein */
+  offen: string[];
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -153,13 +159,13 @@ function gewerbesteuer(a: Feststellungsangaben, ertragCent: Cent): Feststellung[
 /** Ausgaben, in deren Text eine beteiligte Person vorkommt, ohne dass sie als Vergütung zugeordnet sind */
 function vergessen(a: Feststellungsangaben, { buchhaltung }: Extract<Grundlage, { art: "betrieb" }>): string[] {
   const woerter = (text: string): string[] => text.toLowerCase().match(/[\p{L}-]{2,}/gu) ?? [];
-  const zugeordnet = new Set(a.beteiligte.flatMap((b) => b.verguetungen));
+  const zugeordnet = new Set([...a.beteiligte.flatMap((b) => b.verguetungen), ...a.keineVerguetung]);
   return buchhaltung.buchungen.flatMap((x) => {
     if (x.art !== "ausgabe" || zugeordnet.has(x.id)) return [];
     const text = new Set(woerter(`${x.text} ${x.notiz ?? ""}`));
     // Was in Klammern steht, ist ein Zusatz und kein Name.
     const wer = a.beteiligte.filter((b) => woerter(b.name.replace(/\([^)]*\)/g, "")).some((n) => text.has(n)));
-    return wer.length > 0 ? [`Ausgabe „${x.id}“ nennt ${wer.map((b) => b.name).join(" und ")}, steht aber nicht unter „verguetungen“. Hat die GbR damit die Arbeit dieser Person bezahlt, trag „${x.id}“ dort ein. Sonst fehlt das Geld in den Einkünften dieser Person.`] : [];
+    return wer.length > 0 ? [`Ausgabe „${x.id}“ nennt ${wer.map((b) => b.name).join(" und ")}, steht aber nicht unter „verguetungen“. Hat die GbR damit die Arbeit dieser Person bezahlt, trag „${x.id}“ dort ein, sonst fehlt das Geld in ihren Einkünften. War es etwas anderes, z. B. erstattete Auslagen, trag „${x.id}“ unter „keineVerguetung“ ein.`] : [];
   });
 }
 
@@ -183,6 +189,7 @@ export function berechneFeststellung(a: Feststellungsangaben, g: Grundlage): Fes
   const ergebnisCent = g.art === "betrieb" ? g.euer.gewinnCent : g.anlageV.ueberschussCent;
   const vorab = summe(a.beteiligte.map((b) => b.vorabgewinn));
   if (vorab > 0 && vorab > ergebnisCent) fehler.push(`Die Vorabgewinne (${alsText(vorab)}) sind höher als der Gewinn (${alsText(ergebnisCent)}). Was dann gilt, hängt vom Vertrag ab. Bekommt jemand sein Geld auch ohne Gewinn, ist es keine Gewinnverteilung, sondern eine Vergütung: Dann gehört es als Ausgabe in die Buchungsdatei und unter „verguetungen“ (H 15.8 (3) EStH).`);
+  if (g.art === "betrieb") for (const id of a.keineVerguetung) if (!g.buchhaltung.buchungen.some((x) => x.id === id && x.art === "ausgabe")) fehler.push(`„keineVerguetung“: „${id}“ ist keine Ausgabe in der Buchungsdatei.`);
   const verguetungen = a.beteiligte.map((b) => (g.art === "betrieb" ? verguetung(b, g, fehler) : 0));
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
@@ -219,17 +226,23 @@ export function berechneFeststellung(a: Feststellungsangaben, g: Grundlage): Fes
       }[a.art],
     },
   };
+  const nichtZugeordnet = g.art === "betrieb" ? vergessen(a, g) : [];
+  const gewinn = gewinnhinweise(ergebnis, a, g, nichtZugeordnet);
+  const steueroffen = gewerbesteuerOffen(ergebnis, a);
   return {
     ...ergebnis,
     eintragungen: eintragungen(ergebnis, a, g, posten, w),
     rechenweg: rechenweg(ergebnis, a, posten),
-    hinweise: hinweise(ergebnis, a, g, w),
+    hinweise: hinweise(ergebnis, a, w, gewinn, steueroffen),
+    nichtZugeordnet,
+    gewinnhinweise: gewinn,
+    offen: [...nichtZugeordnet, ...steueroffen],
     quellen: quellen(a, g, w),
     nichtUnterstuetzt: FESTSTELLUNG_NICHT_UNTERSTUETZT,
   };
 }
 
-type Kern = Omit<Feststellung, "eintragungen" | "rechenweg" | "hinweise" | "quellen" | "nichtUnterstuetzt">;
+type Kern = Omit<Feststellung, "eintragungen" | "rechenweg" | "hinweise" | "nichtZugeordnet" | "gewinnhinweise" | "offen" | "quellen" | "nichtUnterstuetzt">;
 
 function eintragungen(e: Kern, a: Feststellungsangaben, g: Grundlage, posten: readonly Posten[][], w: Wissen): Feststellungseintrag[] {
   const liste: Feststellungseintrag[] = [];
@@ -300,21 +313,34 @@ function rechenweg(e: Kern, a: Feststellungsangaben, posten: readonly Posten[][]
   return weg;
 }
 
-function hinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, w: Wissen): string[] {
-  const grenze = ladeWissen("gewerbesteuererklaerung", a.jahr).wert("erklaerungspflichtUeber");
-  const glatt = a.beteiligte.every((b) => BigInt(Math.abs(e.verteiltCent)) * BigInt(b.anteil.zaehler) % BigInt(b.anteil.nenner) === 0n);
+function gewinnhinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, nichtZugeordnet: readonly string[]): string[] {
   const eigene = e.beteiligte.some((b) => b.eigeneKostenCent > 0);
   return [
-    ...(a.paarZusammen ? ["Ihr seid ein Paar mit gemeinsamer Steuererklärung. Dann ist meist keine Feststellung nötig, und ihr gebt nur eine Anlage V mit euren Anteilen ab. Ob das reicht, entscheidet das Finanzamt (§ 180 Abs. 3 AO). Verlangt es eine Erklärung oder gab es bisher eine, gebt sie ab."] : []),
-    ...(g.art === "betrieb" ? vergessen(a, g) : []),
+    ...nichtZugeordnet,
     // Zeilen und Rundung der Anlage V gelten in der Anlage FE-V-Objekt nicht.
     ...(g.art === "betrieb" ? [...g.hinweise, ...g.euer.hinweise] : g.anlageV.hinweise.filter((h) => !h.includes("der Anlage V") && !h.includes("In die Anlage V"))),
     ...(g.art === "vermietung" && g.anlageV.kuerzungCent !== 0 ? [`Die Miete ist so niedrig, dass ${alsText(g.anlageV.kuerzungCent)} der Kosten nicht zählen. In welche Zeile der Anlage FE-V-Objekt die Kürzung gehört, ist offen.`] : []),
     ...(eigene ? ["Eigene Kosten für die Gemeinschaft zählen nur in dieser Erklärung, nicht später in der eigenen Steuererklärung. Hat die Gemeinschaft das Geld erstattet, ist es eine Ausgabe der Gemeinschaft und gehört nicht hierher."] : []),
     ...(e.beteiligte.some((b) => b.homeofficeTage > 0) ? [`Die Tagespauschale ist auf ${alsText(ladeWissen("euer", a.jahr).wert("homeofficeMax"))} im Jahr begrenzt, für alle Tätigkeiten einer Person zusammen. Hat jemand sie auch an anderer Stelle abgezogen, darf die Summe nicht darüber liegen.`] : []),
-    ...(a.art === "gewerblich" && e.summeCent > grenze ? [`Der Gewerbeertrag liegt über ${alsText(grenze)}. Die GbR muss zusätzlich eine eigene Gewerbesteuererklärung abgeben (§ 25 GewStDV). Die Steuer schuldet die GbR, nicht ihr einzeln (§ 5 Abs. 1 Satz 3 GewStG). Die rechnet der Befehl „gewerbesteuer“, mit dieser Datei hinter --anlage.`] : []),
+  ];
+}
+
+/** Ohne festen Wert fehlt etwas in der Erklärung. Ergibt die Schätzung 0, ist nichts einzutragen. */
+function gewerbesteuerOffen(e: Kern, a: Feststellungsangaben): string[] {
+  return [
     ...(a.gewerbesteuer?.art === "offen" ? ["Messbetrag und Gewerbesteuer sind offen und fehlen in den Eintragungen. Sobald die Bescheide da sind, tragt die Werte ein und rechnet neu. Vorher geht auch die Einkommensteuer der Beteiligten nicht."] : []),
-    ...(e.gewerbesteuer?.geschaetzt ? ["Messbetrag und Gewerbesteuer sind geschätzt, ohne Hinzurechnungen und Kürzungen. Sobald die Bescheide da sind, tragt deren Werte ein und rechnet neu."] : []),
+    ...(e.gewerbesteuer?.geschaetzt && e.gewerbesteuer.messbetragCent > 0 ? ["Messbetrag und Gewerbesteuer sind geschätzt, ohne Hinzurechnungen und Kürzungen. Sobald die Bescheide da sind, tragt deren Werte ein und rechnet neu. Gebt die Schätzung nicht ab."] : []),
+  ];
+}
+
+function hinweise(e: Kern, a: Feststellungsangaben, w: Wissen, gewinn: readonly string[], steueroffen: readonly string[]): string[] {
+  const grenze = ladeWissen("gewerbesteuererklaerung", a.jahr).wert("erklaerungspflichtUeber");
+  const glatt = a.beteiligte.every((b) => BigInt(Math.abs(e.verteiltCent)) * BigInt(b.anteil.zaehler) % BigInt(b.anteil.nenner) === 0n);
+  return [
+    ...(a.paarZusammen ? ["Ihr seid ein Paar mit gemeinsamer Steuererklärung. Dann ist meist keine Feststellung nötig, und ihr gebt nur eine Anlage V mit euren Anteilen ab. Ob das reicht, entscheidet das Finanzamt (§ 180 Abs. 3 AO). Verlangt es eine Erklärung oder gab es bisher eine, gebt sie ab."] : []),
+    ...gewinn,
+    ...(a.art === "gewerblich" && e.summeCent > grenze ? [`Der Gewerbeertrag liegt über ${alsText(grenze)}. Die GbR muss zusätzlich eine eigene Gewerbesteuererklärung abgeben (§ 25 GewStDV). Die Steuer schuldet die GbR, nicht ihr einzeln (§ 5 Abs. 1 Satz 3 GewStG). Die rechnet der Befehl „gewerbesteuer“, mit dieser Datei hinter --anlage.`] : []),
+    ...steueroffen,
     ...(a.art === "freiberuflich" ? [`Ein freier Beruf bleibt es nur, wenn alle Beteiligten selbst freiberuflich arbeiten. Gewerbliche Umsätze können den ganzen Gewinn gewerblich machen. Nach der Rechtsprechung passiert das nicht, solange sie höchstens ${w.wert("gewerblichUmsatzProzent")} % des Umsatzes und höchstens ${alsText(w.wert("gewerblichUmsatzHoechstens"))} betragen (H 15.8 (5) EStH).`] : []),
     ...(glatt ? [] : [`${a.art === "vermietung" ? "Der Überschuss" : "Der Gewinn"} lässt sich nicht auf den Cent genau teilen. Das Programm gibt die übrigen Cent den größten Resten. Wie das Finanzamt das macht, ist nicht belegt. Der Bescheid kann um einen Cent abweichen.`]),
     `Das Programm nimmt die Anteile aus eurer Datei. ${a.gemeinschaft === "gbr" ? "Sie müssen zu eurem Vertrag passen. Ist nichts vereinbart, zählen die Werte eurer Beiträge, sonst gleiche Teile (§ 709 Abs. 3 BGB)." : "Sie müssen zum Grundbuch passen (§§ 743 und 748 BGB)."}`,
@@ -327,6 +353,6 @@ function hinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, w: Wissen): st
 function quellen(a: Feststellungsangaben, g: Grundlage, w: Wissen): Quelle[] {
   const zinsen = g.art === "betrieb" && g.buchhaltung.buchungen.some((b) => b.art === "ausgabe" && b.kategorie.startsWith("schuldzinsen"));
   const ids = ["ao180", "ao181", "ao182", "ao351", "ao18", ...(a.gemeinschaft === "gbr" ? ["ao183", "bgb709"] : ["ao183a", "bgb743", "bgb748"]),
-    ...(a.art === "vermietung" ? ["esth21", "aeao180"] : ["estg15", "esth15", "esth4", "euerVordruck", "estr42", ...(zinsen ? ["bmfZinsen"] : [])]), ...(a.art === "freiberuflich" ? ["estg18"] : []), ...(a.art === "gewerblich" ? ["estg35", "bmf35", "gewstg5", "gewstg11", "gewsth7"] : []), "elster"];
+    ...(a.art === "vermietung" ? ["esth21", "aeao180"] : ["estg15", "esth15", "esth4", "euerVordruck", "estr42", ...(zinsen ? ["bmfZinsen"] : [])]), ...(a.art === "freiberuflich" ? ["estg18"] : []), ...(a.art === "gewerblich" ? ["estg35", "bmf35", "gewstg5", "gewstg11", "gewsth7", "gewstr10a"] : []), "elster"];
   return ids.flatMap((id) => w.datei.quellen[id] ?? []);
 }

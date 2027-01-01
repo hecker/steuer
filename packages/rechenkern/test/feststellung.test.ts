@@ -269,7 +269,7 @@ test("Gewerbesteuererklärung der GbR: Die Grenze von 24.500 € gilt mit Vergü
 });
 
 test("Gewerbesteuererklärung der GbR: alte Verluste nur bei gleichen Beteiligten und Anteilen", () => {
-  const f = angaben("gewerblich", HALB);
+  const f = angaben("gewerblich", HALB, { gewerbesteuer: { offen: true } });
   const g = gewst(buecher("60000,00"), f, { verlustvortrag: "10000,00", gleicheBeteiligteSeitVerlust: true });
   // 60.000 - 10.000 - 24.500 = 25.500 × 3,5 % = 892,50 → 892 × 400 % = 3.568
   assert.deepEqual([g.verlustabzugCent, g.messbetragCent, g.gewerbesteuerCent, g.verlustvortragJahresendeCent], [1000000, 89200, 356800, 0]);
@@ -289,6 +289,49 @@ test("Gewerbesteuererklärung der GbR: Hinzurechnung, wenn die Steuer in der Fes
   assert.ok(offen.hinweise.some((h) => h.includes("sind offen und fehlen")));
   bricht(() => est([esPerson("Ada", MIT)], text(f), buecher("60000,00")), /ist die Gewerbesteuer offen/);
   bricht(() => rechne(angaben("gewerblich", HALB, { gewerbesteuer: { offen: false } }), buecher("60000,00")), /nur mit true/);
+});
+
+test("Gewerbesteuer- und Feststellungsdatei widersprechen sich: Abbruch mit beiden Werten", () => {
+  const b = buecher("60000,00");
+  const verlust = { verlustvortrag: "10000,00", gleicheBeteiligteSeitVerlust: true };
+  const miete = { finanzierung: { schuldzinsen: null, mieteGeraete: null, mieteRaeume: "600000,00", lizenzen: "0,00", mietfahrzeuge: "0,00" } };
+  const mit = (messbetrag: string, zuZahlen: string) => angaben("gewerblich", HALB, { gewerbesteuer: { messbetrag, zuZahlen } });
+  // Schätzung: 60.000 - 24.500 = 35.500 × 3,5 % = 1.242,50 → 1.242 × 400 % = 4.968. Mit Verlust 892 und 3.568, mit Miete 2.117 und 8.468
+  bricht(() => gewst(b, angaben("gewerblich", HALB), verlust), /892,00 € Messbetrag und 3\.568,00 € Gewerbesteuer, nach der Feststellungsdatei 1\.242,00 € und 4\.968,00 €.*ohne Hinzurechnungen und alte Verluste.*"offen": true/);
+  bricht(() => gewst(b, angaben("gewerblich", HALB), miete), /2\.117,00 € Messbetrag und 8\.468,00 € .* 1\.242,00 € und 4\.968,00 €/);
+  bricht(() => gewst(b, mit("1242,00", "4968,00"), verlust), /1\.242,00 € und 4\.968,00 €.*aus Bescheiden/);
+  bricht(() => gewst(b, mit("892,00", "3568,01"), verlust), /892,00 € und 3\.568,01 €/);
+  assert.equal(gewst(b, mit("892,00", "3568,00"), verlust).messbetragCent, 89200);
+  assert.equal(gewst(b, angaben("gewerblich", HALB)).messbetragCent, 124200);
+  // 20.000 - 10.000 liegt wie 20.000 unter dem Freibetrag: beide 0, kein Widerspruch
+  assert.equal(gewst(buecher("20000,00"), angaben("gewerblich", HALB), verlust).messbetragCent, 0);
+});
+
+test("Vergessene Vergütung: Die Warnung bleibt in Gewerbesteuer und Einkommensteuer sichtbar", () => {
+  const b = leseBuchhaltung(lies("gbr-2025.json")).buchhaltung;
+  const roh = JSON.parse(lies("gbr-feststellung-2025.json")) as Roh;
+  roh.beteiligte[2].verguetungen = [];
+  const g = () => berechneGewerbesteuererklaerung(b, leseGewerbesteuerangaben(lies("gbr-gewerbesteuer-2025.json")), leseFeststellung(text(roh)));
+  // 61.001 - 1.000 = 60.001 → 60.000 - 24.500 = 35.500 × 3,5 % = 1.242,50 → 1.242 × 410 % = 5.092,20. Mit Vergütung wären es 6.814,20.
+  const ohne = g();
+  assert.deepEqual([ohne.gewerbesteuerCent, ohne.offen.length], [509220, 4]);
+  assert.match(ohne.offen[0] ?? "", /^Ausgabe „v01“ nennt Mia Muster/);
+  assert.ok(ohne.offen.every((o) => ohne.hinweise.includes(o)));
+  // Auch was sonst den Gewinn ändern kann, geht mit: Ada hat Homeoffice und eigene Kosten
+  for (const t of ["Tagespauschale ist auf 1.260,00 €", "Eigene Kosten für die Gemeinschaft"]) assert.ok(ohne.hinweise.some((h) => h.includes(t)), t);
+  const e = est([esPerson("Ada Beispiel (erfunden)", { beteiligungen: [roh.name] })], text(roh), lies("gbr-2025.json"));
+  assert.equal(e.offen.length, 4);
+  assert.match(e.warnungen[0] ?? "", /^„Webwerk Beispiel GbR \(erfunden\)“: Ausgabe „v01“ nennt/);
+  assert.ok(e.hinweise.some((h) => h.includes("Tagespauschale ist auf")));
+  // Der Mensch sagt, dass es keine Vergütung war
+  roh.keineVerguetung = ["v01", "v02", "v03", "v04"];
+  assert.deepEqual(g().offen, []);
+  roh.keineVerguetung = ["v01", "v99"];
+  bricht(g, /„v99“ ist keine Ausgabe/);
+  roh.beteiligte[2].verguetungen = ["v01"];
+  roh.keineVerguetung = ["v01"];
+  bricht(g, /Nur eines kann stimmen/);
+  bricht(() => leseFeststellung(text({ ...JSON.parse(lies("vermietung-feststellung-2025.json")), keineVerguetung: [] })), /nur mit einem Betrieb/);
 });
 
 test("Gewerbesteuererklärung der GbR: Was nicht passt, bricht ab", () => {

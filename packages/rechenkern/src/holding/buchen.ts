@@ -111,6 +111,7 @@ export class Buchhalter {
   /** Spielraum für die Anmeldung, nur bei Ausschüttungen mit angegebener Steuer */
   private rundungFormular = 0;
   private abgerundet = 0;
+  private mitKirchensteuer = false;
   private vortragVerfuegbar = false;
 
   constructor(h: Holding) {
@@ -435,6 +436,7 @@ export class Buchhalter {
     if (v.steuer) {
       this.rundungFormular += RUNDUNG_FORMULAR;
       this.abgerundet += steuer.kapitalertragsteuer % 100;
+      if (steuer.kirchensteuer > 0) this.mitKirchensteuer = true;
     }
     this.ausschuettbar -= ausGewinn;
     this.merk.einlagekonto -= a.ausEinlagekonto;
@@ -522,7 +524,7 @@ export class Buchhalter {
     const rest = this.journal.saldo("2400");
     // Abgeführt wird die Kapitalertragsteuer in vollen Euro (§ 44 Abs. 1 EStG).
     if (rest < Math.max(100, this.abgerundet + this.rundungFormular + 1)) this.journal.buche(this.ende, "2400", "3120", rest, "Abrundung der Kapitalertragsteuer");
-    else this.merk.hinweise.push(`${alsText(rest)} einbehaltene Kapitalertragsteuer mit Soli sind noch nicht abgeführt. Sie waren am Tag der Auszahlung fällig.`);
+    else this.merk.hinweise.push(`${alsText(rest)} einbehaltene Kapitalertragsteuer mit Soli${this.mitKirchensteuer ? " und Kirchensteuer" : ""} sind noch nicht abgeführt. Sie waren am Tag der Auszahlung fällig.`);
   }
 
   private pruefeBank(): void {

@@ -58,6 +58,25 @@ test("Ausschüttung: Die Steuer kommt unverändert aus dem Befehl „ausschuettu
   assert.deepEqual([v.betrag, v.kapitalertragsteuer, v.solidaritaetszuschlag, v.kirchensteuer, vorgang(datei(), "steuerzahlung").betrag], [f.betrag, f.kapitalertragsteuer, f.solidaritaetszuschlag, f.kirchensteuer, f.steuerGezahlt]);
 });
 
+test("Anteile am Stammkapital lauten auf volle Euro (§ 5 Abs. 2 GmbHG)", () => {
+  const anteile = (ada: string, ben: string) => () => rechne((d) => { d.gesellschaft.gesellschafter[0].anteil = ada; d.gesellschaft.gesellschafter[1].anteil = ben; });
+  bricht(anteile("14999,50", "5000,50"), /auf volle Euro lauten/);
+  bricht(anteile("14999,99", "5000,01"), /auf volle Euro lauten/);
+});
+
+test("Nicht abgeführte Steuer: Kirchensteuer wird nur genannt, wenn sie einbehalten ist", () => {
+  const offen = (aendern: (d: Datei) => void) => rechne((d) => { aendern(d); }).hinweise.find((h) => h.includes("noch nicht abgeführt")) ?? "";
+  assert.match(offen((d) => { vorgang(d, "steuerzahlung").betrag = "3317,63"; d.jahresende.bank = "66705,74"; }), /^100,74 € .* mit Soli und Kirchensteuer sind/);
+  // Ohne Kirchensteuer: 12.500 × 25 % = 3.125, davon 5,5 % = 171,87. Einbehalten 3.296,87, gezahlt 3.196,87, offen 100
+  assert.match(offen((d) => {
+    d.gesellschaft.kirchensteuer = false;
+    Object.assign(vorgang(d, "ausschuettung"), { kapitalertragsteuer: "3125,00", solidaritaetszuschlag: "171,87", kirchensteuer: "0,00" });
+    vorgang(d, "steuerzahlung").betrag = "3196,87";
+    // 66.605,74 − 121,50 mehr ausgezahlt (3.418,37 − 3.296,87) + 220,76 weniger gezahlt (3.417,63 − 3.196,87)
+    d.jahresende.bank = "66705,00";
+  }), /^100,00 € .* mit Soli sind/);
+});
+
 test("Ausschüttung: andere Verteilung, falsche oder fehlende Steuer brechen ab", () => {
   const aus = (rest: Datei) => () => rechne((d) => { Object.assign(vorgang(d, "ausschuettung"), rest); });
   bricht(aus({ nachAnteilen: false }), /nicht nach den Anteilen/);
@@ -94,7 +113,7 @@ test("Ein Gesellschafter mit Kirchensteuer: mit den Beträgen aus „ausschuettu
 
 test("Anteile: Summe, Namen, Art und die Frage nach mehreren Gesellschaftern müssen passen", () => {
   const g = (aendern: (liste: Datei[], d: Datei) => void) => () => rechne((d) => { aendern(d.gesellschaft.gesellschafter, d); });
-  bricht(g((l) => { l[0].anteil = "15000,01"; }), /zusammen 25\.000,01 €, das Stammkapital beträgt 25\.000,00 €/);
+  bricht(g((l) => { l[0].anteil = "15001,00"; }), /zusammen 25\.001,00 €, das Stammkapital beträgt 25\.000,00 €/);
   bricht(g((l) => { l[2].name = "Ben Muster"; }), /mehrfach bei den Gesellschaftern/);
   bricht(g((l) => { l[2].art = "gesellschaft"; }), /Nur Privatpersonen/);
   bricht(g((l) => { l.length = 1; }), /mindestens zwei Personen/);

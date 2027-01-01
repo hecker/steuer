@@ -102,6 +102,8 @@ export interface Feststellungsangaben {
   art: FeststellungArt;
   gemeinschaft: Gemeinschaft;
   beteiligte: Beteiligter[];
+  /** Ids von Ausgaben, die eine beteiligte Person nennen, aber nicht ihre Arbeit bezahlen */
+  keineVerguetung: string[];
   /** nur gewerblich */
   gewerbesteuer: Feststellungsgewerbesteuer | null;
   /** Nur Vermietung: Die zwei Beteiligten sind ein Paar mit gemeinsamer Steuererklärung. */

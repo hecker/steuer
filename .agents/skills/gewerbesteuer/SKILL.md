@@ -35,7 +35,7 @@ Quellen zum Nachlesen: § 15 Abs. 2 und § 18 Abs. 1 EStG auf gesetze-im-interne
 
 Ist es geklärt und ein Gewerbe, weiter. Ist es offen, halt an: Der Mensch fragt das Finanzamt oder eine Steuerberatung. Ein Einkommensteuerbescheid als Freiberufler bindet bei der Gewerbesteuer nicht (H 14.1 GewStH). Gibt es beides nebeneinander, bricht das Programm ab.
 
-Bei einer **GbR** zuerst `.agents/skills/feststellung/SKILL.md` bis Schritt 4. Ihre Feststellungsdatei kommt hier bei jedem Befehl mit `--anlage` dazu, denn Vergütungen und eigene Kosten der Beteiligten zählen mit. KG und OHG brechen ab.
+Bei einer **GbR** zuerst `.agents/skills/feststellung/SKILL.md` bis Schritt 4. Ihre Feststellungsdatei kommt hier bei jedem Befehl mit `--anlage` dazu, denn Vergütungen und eigene Kosten der Beteiligten zählen mit. Widersprechen sich beide Dateien, bricht das Programm ab: Geh die Angaben durch und ändere nie nur eine Zahl, damit es passt. KG und OHG brechen ab.
 
 ## 2. EÜR fertig machen
 
@@ -78,6 +78,8 @@ Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder
 ```sh
 pnpm steuern abgabe ~/Steuern/2026/buchungen-2026.json --anlage ~/Steuern/2026/gewerbesteuer-2026.json --auszug <auszug> --kontoangaben <kontoangaben>
 ```
+
+Bei einer GbR dahinter noch `--anlage ~/Steuern/2026/feststellung-2026.json`.
 
 Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`. Gibt es keinen Kontoauszug, entscheidet der Mensch, ob und mit welchem Grund es mit `--ohne-auszug "<Grund>"` weitergeht.
 
