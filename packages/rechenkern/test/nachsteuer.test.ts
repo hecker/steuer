@@ -42,10 +42,10 @@ test("Ganz verkauft und zu wenig Lohn: H E 13a.19, Beispiel 2, und was daran off
   assert.deepEqual([e.steuerCent, e.n?.neueSteuerCent, e.n?.nachsteuerCent], [2_200_000, 32_870_000, 30_670_000]);
   // Ohne die Löhne: 2.040.000 € frei. 1.560.000 €, 19 % = 296.400, minus 22.000 = 274.400
   assert.equal(e.n?.mindestensCent, 27_440_000);
-  assert.match(e.n?.offen.join() ?? "", /nach dem Verkauf oder der Auflösung noch zahlt/);
+  assert.match(e.n?.offeneRechtsfragen.join() ?? "", /nach dem Verkauf oder der Auflösung noch zahlt/);
   // Genug Lohn: nichts offen
   const genug = rechne(4_000_000, { ...loehne, verstoss: verkauf("2030-06-03"), stand: stand("2030-06-03", 240_000) });
-  assert.deepEqual([genug.n?.nachsteuerCent, genug.n?.mindestensCent, genug.n?.offen], [27_440_000, null, []]);
+  assert.deepEqual([genug.n?.nachsteuerCent, genug.n?.mindestensCent, genug.n?.offeneRechtsfragen], [27_440_000, null, []]);
   bricht(/bis“ den 03\.06\.2030/, 4_000_000, { ...loehne, verstoss: verkauf("2030-06-03") });
   bricht(/bis“ den 03\.06\.2030/, 4_000_000, { ...loehne, verstoss: verkauf("2030-06-03"), stand: stand("2030-12-31", 220_000) });
 });
@@ -80,7 +80,7 @@ test("Ausschüttung mit nicht begünstigtem Teil: die Spanne steht im Ergebnis",
   assert.equal(e.steuerCent, 8_559_000);
   // 200.000 € mehr, davon waren 170.000 € frei: 740.600 €, 19 % = 140.714, mit Härteausgleich 90.000 + 50 % von 140.600 = 160.300, also 140.714
   assert.deepEqual([e.n?.nachsteuerCent, e.n?.mindestensCent], [5_512_400, 0]);
-  assert.match(e.n?.offen.join() ?? "", /436\.000,00 €/);
+  assert.match(e.n?.offeneRechtsfragen.join() ?? "", /436\.000,00 €/);
   // 486.000 € über der Grenze: mindestens 50.000 € schaden. 42.500 € mehr: 613.100 €, 90.000 + 50 % von 13.100 = 96.550, minus 85.590
   assert.equal(rechne(4_000_000, { verwaltungsvermoegen: wertpapiere, stand: stand("2031-12-31", 0, 636_000) }).n?.mindestensCent, 1_096_000);
 });

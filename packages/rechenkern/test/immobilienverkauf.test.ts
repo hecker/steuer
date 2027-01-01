@@ -89,7 +89,7 @@ test("Geschenkt, geerbt, entnommen: Welcher Tag zählt", () => {
   // Kauf 2020 durch die Mutter: Ihre Kosten zählen. 250.000 − 200.000
   const geerbt = rechne([objekt({ unentgeltlich: { art: "erbschaft", am: "2024-06-01" } })], { objekteInFuenfJahren: 0 });
   assert.equal(geerbt.veraeusserungen.zuVersteuernCent, 5_000_000);
-  assert.match(geerbt.offen.join(), /eigenen Kosten/);
+  assert.match(geerbt.offeneRechtsfragen.join(), /eigenen Kosten/);
   // Entnahme am 01.07.2019 mit 150.000 €: Der Kauf davor zählt nicht mehr. 250.000 − 150.000
   const entnahme = { ...ERWERB, art: "entnahme", vertragAm: "2019-07-01", uebergangAm: "2019-07-01", preis: "150000,00", nebenkosten: "0,00" };
   assert.equal(verkauf(objekt({ erwerb: entnahme, teile: [teil(nutzung(["2019-07-01", "vermietet"]))] })).gewinnCent, 10_000_000);
@@ -191,7 +191,7 @@ test("Trennung und Scheidung", () => {
   // Im Jahr der Trennung schon vorher vermietet: 31.12.2021, ganz 2022 und 01.01.2023 reichen. Seit 2022 vermietet reicht nicht.
   assert.equal(urteil([["2020-05-01", "eigen"], ["2023-03-01", "vermietet"]], { scheidung: { trennungAm: "2023-08-10" } }), "scheidung");
   assert.equal(urteil([["2020-05-01", "eigen"], ["2022-12-31", "vermietet"]], { scheidung: { trennungAm: "2023-08-10" } }), null);
-  assert.match(rechne([objekt({ teile: [teil(nutzung(...zeiten))], scheidung: { trennungAm: "2023-08-10" } })]).offen.join(), /noch nicht veröffentlicht/);
+  assert.match(rechne([objekt({ teile: [teil(nutzung(...zeiten))], scheidung: { trennungAm: "2023-08-10" } })]).offeneRechtsfragen.join(), /noch nicht veröffentlicht/);
 });
 
 test("Gewinn: Abschreibung erhöht, Kosten mindern, Anteil am Ende", () => {
@@ -252,7 +252,7 @@ test("Noch nicht verkauft: erster freier Tag nach zehn Jahren und durch eigene N
   // Geplanter Verkauf
   const geplant = rechne([objekt({ verkauf: { ...VERKAUF, vertragAm: "2027-02-01", uebergangAm: "2027-03-01", gezahltAm: "2027-03-01" } })], { jahr: 2027 });
   assert.equal(geplant.objekte[0]?.verkauf?.geplant, true);
-  assert.deepEqual([geplant.formular, /nicht am amtlichen Vordruck/.test(geplant.offen.join())], [[], true]);
+  assert.deepEqual([geplant.formular, /nicht am amtlichen Vordruck/.test(geplant.offeneRechtsfragen.join())], [[], true]);
 });
 
 test("Noch nicht verkauft und schon ausgezogen: leer, vermietet, getrennt", () => {
@@ -282,7 +282,7 @@ test("Noch nicht verkauft und schon ausgezogen: leer, vermietet, getrennt", () =
   assert.equal(frei(...getrennt), null);
   const scheidung = { scheidung: { trennungAm: "2025-08-10" } };
   assert.deepEqual(plan([getrennt], scheidung)?.freiDurchNutzung, { ab: HEUTE, bis: null, bedingungen: ["scheidung"] });
-  assert.match(rechne([objekt({ erwerb, teile: [teil(nutzung(...getrennt))], verkauf: null, ...scheidung })], { jahr: 2027 }).offen.join(), /noch nicht veröffentlicht/);
+  assert.match(rechne([objekt({ erwerb, teile: [teil(nutzung(...getrennt))], verkauf: null, ...scheidung })], { jahr: 2027 }).offeneRechtsfragen.join(), /noch nicht veröffentlicht/);
 
   // Zwei Teile: Der spätere zählt, und alle Bedingungen gelten zusammen.
   const zwei = plan([[["2018-08-01", "eigen"], ["2026-10-01", "leer-nach-auszug"]], [["2018-08-01", "vermietet"], ["2026-03-01", "eigen"]]]);

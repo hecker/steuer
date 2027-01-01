@@ -33,7 +33,7 @@ export function offenlegungsmappeText(e: Einreichung): string {
     ]),
     "", "So geht es weiter:", ...e.schritte.map((s, i) => `${i + 1}. ${s}`),
     ...liste("Hinweise:", e.hinweise),
-    ...liste("Nicht amtlich belegt:", e.offen),
+    ...liste("Nicht amtlich belegt:", e.offeneRechtsfragen),
     ...liste("Quellen:", e.quellen.map((q) => `${q.titel}: ${q.url}`)),
     ...nichtUnterstuetzt(e.nichtUnterstuetzt),
     ...SCHLUSS, "",

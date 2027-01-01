@@ -85,7 +85,7 @@ Das geht nur ohne Hinzurechnungen und Kürzungen, z. B. hohe Zinsen und Mieten, 
 "gewerbesteuer": { "offen": true }
 ```
 
-Die Steuer und die Gewerbesteuererklärung der GbR rechnet der Befehl `gewerbesteuer` mit dieser Datei hinter `--anlage` ([Gewerbesteuerdatei](gewerbesteuerdatei.md)). Solange sie offen ist, bricht der Befehl `est` ab.
+Läuft die Frist vor den Bescheiden ab, trag `messbetrag` und `zuZahlen` aus der Gewerbesteuererklärung der GbR ein. Die Steuer und die Gewerbesteuererklärung der GbR rechnet der Befehl `gewerbesteuer` mit dieser Datei hinter `--anlage` ([Gewerbesteuerdatei](gewerbesteuerdatei.md)). Solange sie offen ist, bricht der Befehl `est` ab.
 
 Solange die Steuer offen oder nur geschätzt ist, sagt `abgabe` zur Feststellungserklärung Nein. Eine Schätzung von 0 € hält nichts auf. Passen die Werte hier nicht zur Gewerbesteuerdatei, bricht `gewerbesteuer` ab und nennt beide.
 

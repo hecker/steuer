@@ -246,6 +246,8 @@ Steht `auslandsrechnungen` auf `true`, bekommt jeder Vorgang `kosten` das Feld `
 | `entgelt` | nur bei Fremdwährung: Betrag ohne Umsatzsteuer in Euro, umgerechnet mit dem [Kurs des Bundesfinanzministeriums](https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Umsatzsteuer/Umsatzsteuer_Umrechnungskurse/umsatzsteuer_umrechnungskurse.html). `betrag` bleibt, was abgebucht wurde. |
 | `vorsteuerabzug` | nur bei `status` `vorsteuerabzug`: Gehört die Leistung zu steuerpflichtigen Umsätzen? |
 
+**Offen heißt nicht fertig:** Steht bei einer Rechnung das Ergebnis „offen“, z. B. wegen `unklar`, fehlt ihre Umsatzsteuer noch. `abgabe` sagt dann Nein, und E-Bilanz und Saldenliste gibt es erst nach der Klärung.
+
 Das Programm bucht die geschuldete Steuer, zeigt jede Rechnung mit Begründung und nennt die nötigen Voranmeldungen mit Kennzahlen und Frist. Unklare Fälle bucht es ohne Steuer, zeigt sie als „offen“ und nennt, wie viel höchstens dazukommt. Das Ergebnis ist dann vorläufig.
 
 ## `jahresende`

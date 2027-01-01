@@ -77,5 +77,7 @@ export const ABGABE_NICHT_UNTERSTUETZT: readonly string[] = [
   "Berichtigung einer schon abgegebenen Erklärung und Anträge auf mehr Zeit",
   "Erklärungen und Abschlüsse in der Liquidation einer GmbH oder UG",
   "Lohnsteuer-Anmeldung, Gewinnausschüttung mit ihrer Anmeldung zur Kapitalertragsteuer und Antrag auf andere Vorauszahlungen. Die Werte zeigen die Befehle dafür, geprüft werden sie hier noch nicht",
+  "Fragebogen zur steuerlichen Erfassung und Mitteilungen zum Ende eines Betriebs. Die Werte zeigen „anmeldung“ und „aufgabe“, geprüft werden sie hier noch nicht",
+  "Steuererklärung nach einem Umzug ins Ausland und Antworten in einer Außenprüfung. Die Zahlen und Fristen zeigen „wegzug“ und „pruefung“",
   "Aktienvergleich, Immobilienvergleich, Altersvorsorgedepot, Steuerbescheid, verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht. Dort gibt es nichts abzugeben",
 ];

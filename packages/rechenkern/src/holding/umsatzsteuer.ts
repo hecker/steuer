@@ -177,12 +177,15 @@ export function umsatzsteuerJahr(h: Holding, faelle: readonly Umsatzsteuerfall[]
   };
 }
 
-export function umsatzsteuerHinweise(h: Holding, u: Holdingumsatzsteuer, faelle: readonly Umsatzsteuerfall[]): string[] {
-  const hinweise: string[] = [];
+/** Solange eine Rechnung offen ist, fehlt ihre Umsatzsteuer in Ergebnis und Bilanz. */
+export function offeneAuslandsrechnungen(u: Holdingumsatzsteuer): string[] {
   const offen = u.auslandsrechnungen.filter((r) => r.ergebnis === "offen");
-  if (offen.length > 0) {
-    hinweise.push(`Vorläufiges Ergebnis: Bei ${offen.length === 1 ? "einer Rechnung" : `${offen.length} Rechnungen`} aus dem Ausland ist die Umsatzsteuer offen. Es können bis zu ${alsText(summe(offen.map((r) => r.moeglicheSteuerCent)))} dazukommen. Sie sind nicht gebucht.`);
-  }
+  if (offen.length === 0) return [];
+  return [`Vorläufiges Ergebnis: Bei ${offen.length === 1 ? "einer Rechnung" : `${offen.length} Rechnungen`} aus dem Ausland ist die Umsatzsteuer offen. Es können bis zu ${alsText(summe(offen.map((r) => r.moeglicheSteuerCent)))} dazukommen. Sie sind nicht gebucht. ${offen.map((r) => `„${r.text}“ (${tagAlsText(r.rechnungstag)}): ${r.grund}`).join(" ")} Trag ein, was du geklärt hast, und rechne neu.`];
+}
+
+export function umsatzsteuerHinweise(h: Holding, u: Holdingumsatzsteuer, faelle: readonly Umsatzsteuerfall[]): string[] {
+  const hinweise: string[] = offeneAuslandsrechnungen(u);
   if (u.status === "unklar") hinweise.push("Ob die Holding umsatzsteuerlich Unternehmer ist, ist offen. Wer nur Beteiligungen hält und nichts gegen Entgelt leistet, ist es nicht (§ 2 UStG).");
   if ((u.status === "kleinunternehmer" || u.status === "vorsteuerabzug") && h.zweck.tatsaechlich === "nur-beteiligungen") {
     hinweise.push("Die Holding hält nur Beteiligungen, ist aber als Unternehmer eingetragen. Wer nur hält, ist kein Unternehmer und darf keine Vorsteuer abziehen (§ 2 UStG). Bitte klären.");
