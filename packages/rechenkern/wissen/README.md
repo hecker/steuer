@@ -65,7 +65,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anteilstausch: Löschung wegen Vermögenslosigkeit, Ablehnung der Insolvenz mangels Masse, Verzicht auf Darlehen und Verpfändung. Das Programm sagt „vorher klären“.
 - Anteilstausch: Folgen bei Auflösung der Holding, Verschmelzungen mit Antrag auf Billigkeit und Wechsel in eine andere Kapitalgesellschaft. Das Programm sagt „vorher klären“.
 - Anlage V: Alle Zeilen und das Runden für 2026. Vordruck und Anleitung haben wir nicht gefunden. Das Programm zeigt die Zeilen als offen und die Beträge mit Cent.
-- Anlage V 2025: Vordruck und Anleitung zum Hauptvordruck sind in Kopien eines Verlags und einer Bausparkasse gelesen, nicht auf einer Seite der Finanzverwaltung. Die Anleitung zur Anlage V selbst ist nicht gelesen.
+- Anlage V 2025: Die Anleitung zum Hauptvordruck ist in der Kopie einer Bausparkasse gelesen. Die Anleitung zur Anlage V haben wir nur für 2024 gefunden, als Kopie auf einer privaten Seite.
+- Anlage V, gemeinsames Eigentum: Wie ein ungerader Euro in Zeile 86 zu verteilen ist. Das Programm gibt ihn Person A.
+- Anlage V, Darlehen für mehrere Objekte: Ob das Verhältnis der Verwendung bei gleichmäßiger Tilgung bleibt, steht in keiner gelesenen Quelle ausdrücklich. Das Programm bleibt dabei. Bei gezielter Tilgung bricht es ab.
 - Anlage V: Ob das Feld für die Kürzung bei verbilligter Vermietung Nachkommastellen nimmt. Das Programm nennt den Prozentsatz mit zwei Stellen und weist darauf hin.
 - Anlage V: Wie nach späteren Baukosten bei degressiver Abschreibung (§ 7 Abs. 5a EStG) weiter abzuschreiben ist. H 7.4 EStH nennt den Fall nicht. Das Programm bricht ab.
 - Anlage V: Ob die drei Jahre nach dem Kauf am gleichen Kalendertag oder am Tag davor enden. Das BMF-Schreiben vom 26.01.2026 (Rn. 62) sagt nur „taggenau“. Das Programm zählt den gleichen Kalendertag noch mit.

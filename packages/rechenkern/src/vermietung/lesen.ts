@@ -10,7 +10,7 @@ import {
 } from "./format.ts";
 
 /** Betrag mit Tag der Zahlung oder ein fester Betrag für mehrere Monate. Zählt die Zahlung zu einem anderen Jahr, ist der Betrag 0. */
-function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[], jahr: number, tage: number, hinweise: string[]): Geldbewegung<A> {
+export function leseGeld<A extends string>(l: HoldingLeser, arten: readonly A[], jahr: number, tage: number, hinweise: string[]): Geldbewegung<A> {
   const text = l.text("text");
   const art = l.auswahl("art", arten);
   // Nur bei der Abrechnung der Nebenkosten fließt regelmäßig Geld an den Mieter zurück.
@@ -82,12 +82,21 @@ export function leseVermietung(json: string): Vermietung {
   kopf.roh("format");
   const jahr = kopf.ganzeZahl("jahr", 2000, 2100);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
+  const v = leseObjekt(kopf, jahr, true);
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+  return v;
+}
+
+/** Ein Objekt mit allen Angaben. Fehler sammelt `kopf`. Gehört es einem Ehepaar, steht „miteigentum“ nicht in der Datei. */
+export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boolean): Vermietung {
+  const { fehler } = kopf;
   const wissen = ladeWissen("vermietung", jahr);
   const tage = wissen.wert("kurzeZeitTage");
 
   const ausschluss = kopf.abschnitt("ausschluss");
   for (const [feld, text] of Object.entries(VERMIETUNG_AUSSCHLUESSE)) {
-    if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+    if (feld === "miteigentum" && !mitMiteigentum) continue;
+    if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} ${feld === "miteigentum" ? "Alles andere" : "Das"} wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
   }
   ausschluss.unbekannteFelder();
 
@@ -155,7 +164,6 @@ export function leseVermietung(json: string): Vermietung {
   if (jahre.some((j) => j < jahrVon(uebergang))) fehler.push("erhaltungFrueher: Ein Eintrag liegt vor dem Jahr des Übergangs.");
   if (v.wohnungen.length === 0 && v.einnahmen.length > 0) fehler.push("„wohnungen“ ist leer, es gibt aber Einnahmen. Trag jede vermietete Wohnung ein.");
   if (new Set(v.wohnungen.map((w) => w.angehoerige)).size > 1) fehler.push("wohnungen: Ein Teil ist an Angehörige vermietet, ein Teil an andere. Das wird nicht unterstützt, weil die Einnahmen in verschiedene Zeilen gehören.");
-  if (fehler.length > 0) throw new SteuernFehler(fehler);
   return v;
 }
 

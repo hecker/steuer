@@ -7,7 +7,8 @@ import { endeKaufnah } from "./lesen.ts";
 
 export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen",
-  "Mehrere Objekte in einer Datei. Jedes Haus und jede Eigentumswohnung braucht eine eigene Anlage V",
+  "Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte",
+  "Darlehen, von denen ein Teil gezielt für eines der bezahlten Objekte getilgt wurde, und Umschuldungen mit zusätzlichem Geld",
   "Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht",
   "Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden",
   "Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre",
@@ -40,6 +41,8 @@ export interface AnlageV {
   ueberschussCent: Cent;
   positionen: VermietungPosition[];
   abschreibung: { methode: "linear" | "degressiv"; satzProzent: number; monate: number; bemessungCent: Cent; gebaeudeCent: Cent; abziehbarCent: Cent; restwertEndeCent: Cent };
+  /** Verteilte Reparaturen, auch aus Vorjahren: was danach noch bleibt (§ 82b EStDV) */
+  verteilung: { ausJahr: number; betragCent: Cent; jahre: number; diesesJahrCent: Cent; restCent: Cent; letztesJahr: number }[];
   /** null nach eigenem Bau oder wenn die drei Jahre vor diesem Jahr endeten */
   kaufnah: { bis: Tag; grenzeCent: Cent; bisherCent: Cent } | null;
   mieten: { name: string; prozent: string }[];
@@ -186,14 +189,16 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
   const verteilt = anteil(gesamtVerteilt, 1, jahre);
   if (gesamtVerteilt > 0) {
     rechenweg.push(`Reparaturen verteilt: ${alsText(gesamtVerteilt)} auf ${jahre} Jahre, ${v.jahr} zählen ${alsText(verteilt)}. Den Rest trägst du bis ${v.jahr + jahre - 1} jedes Jahr unter „erhaltungFrueher“ ein.`);
-    hinweise.push("Verteilen darfst du nur größere Reparaturen. Eine feste Grenze dafür steht nicht im Gesetz (§ 82b EStDV).");
+    hinweise.push("Verteilen darfst du nur größere Reparaturen, und nur, wenn das Gebäude zu mehr als der Hälfte Wohnzwecken dient. Ab welchem Betrag eine Reparatur größer ist, steht nicht im Gesetz (§ 82b EStDV).");
     const z = belegt("erhaltungGesamt");
     if (z) hinweise.push(`In Zeile ${z.zeile} der Anlage V gehört der ganze Betrag der verteilten Reparaturen: ${aufgerundet(gesamtVerteilt)} €.`);
   }
+  const verteilung: AnlageV["verteilung"] = gesamtVerteilt > 0 ? [{ ausJahr: v.jahr, betragCent: gesamtVerteilt, jahre, diesesJahrCent: verteilt, restCent: gesamtVerteilt - verteilt, letztesJahr: v.jahr + jahre - 1 }] : [];
   // Das letzte Jahr nimmt den Rest, damit genau der ganze Betrag abgezogen wird.
   const frueher = v.erhaltungFrueher.map((e) => {
     const rate = anteil(e.betrag, 1, e.jahre);
     const cent = e.jahr + e.jahre - 1 === v.jahr ? e.betrag - rate * (e.jahre - 1) : rate;
+    verteilung.push({ ausJahr: e.jahr, betragCent: e.betrag, jahre: e.jahre, diesesJahrCent: cent, restCent: Math.max(0, e.betrag - rate * (v.jahr - e.jahr) - cent), letztesJahr: e.jahr + e.jahre - 1 });
     return [`erhaltungVor${v.jahr - e.jahr}`, `Verteilte Reparaturen aus ${e.jahr}`, cent] as const;
   }).sort(([a], [b]) => (a < b ? 1 : -1));
 
@@ -241,7 +246,7 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
   return {
     art: "anlage-v", jahr: v.jahr, objekt: v.objekt, einnahmenCent, werbungskostenCent, kuerzungCent,
     ueberschussCent: einnahmenCent - werbungskostenCent + kuerzungCent,
-    positionen, abschreibung, kaufnah,
+    positionen, abschreibung, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
     mieten: v.wohnungen.map((w) => ({ name: w.name, prozent: alsProzent(w.vereinbart, w.ortsueblich) })),
     rechenweg, hinweise, nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
   };

@@ -13,7 +13,7 @@ export const VERMIETUNG_AUSSCHLUESSE = {
   keinWohnraum: "Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.",
   zimmer: "Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).",
   ausland: "Die Wohnung liegt im Ausland, oder du wohnst im Ausland.",
-  miteigentum: "Die Wohnung gehört mehreren Personen oder einer Gesellschaft, auch Ehepaaren gemeinsam.",
+  miteigentum: "Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung kann die Datei für mehrere Objekte nehmen.",
   betriebsvermoegen: "Die Wohnung gehört zu einem Betrieb.",
   unentgeltlich: "Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.",
   niessbrauch: "Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.",

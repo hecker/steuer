@@ -15,13 +15,26 @@ import { type Gewerbesteuererklaerung, berechneGewerbesteuererklaerung } from ".
 import { leseGewerbesteuerangaben } from "../gewerbesteuer/lesen.ts";
 import { KRYPTO_FORMAT } from "../krypto/format.ts";
 import { type Kryptoergebnis, berechneKrypto } from "../krypto/krypto.ts";
-import { type AnlageV, berechneAnlageV } from "../vermietung/anlagev.ts";
+import { berechneAnlageV } from "../vermietung/anlagev.ts";
 import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
+import { VERMIETUNGEN_FORMAT } from "../vermietung/objekte-format.ts";
+import { leseVermietungen } from "../vermietung/objekte-lesen.ts";
+import { berechneAnlagenV } from "../vermietung/objekte.ts";
+import type { Cent } from "../gemeinsam/geld.ts";
 import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
 
 /** Mit Angaben, die das Ergebnis der Anlage N nicht nennt */
 export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: number };
+
+/** Ein Objekt oder der Anteil einer Person daran */
+export interface Mietobjekt {
+  objekt: string;
+  jahr: number;
+  ueberschussCent: Cent;
+  /** null: Die Datei für ein einzelnes Objekt nennt keinen Eigentümer. */
+  person: string | null;
+}
 
 /** Alles, was zu einer Person gehört, schon gerechnet */
 export interface Personenanlagen {
@@ -32,7 +45,7 @@ export interface Personenanlagen {
   lohn: Lohnanlage | null;
   kapital: AnlageKap | null;
   krypto: Kryptoergebnis | null;
-  vermietung: AnlageV[];
+  vermietung: Mietobjekt[];
 }
 
 interface Gelesen {
@@ -41,11 +54,13 @@ interface Gelesen {
   lohn: Lohnanlage[];
   kapital: { ergebnis: AnlageKap; veranlagung: string }[];
   krypto: Kryptoergebnis[];
-  vermietung: AnlageV[];
+  vermietung: Mietobjekt[];
+  /** „personen“ aus jeder Datei für mehrere Objekte */
+  vermieter: string[][];
 }
 
 function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
-  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], vermietung: [] };
+  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], vermietung: [], vermieter: [] };
   for (const text of texte) {
     const daten = leseJson(text);
     const format = istObjekt(daten) ? daten["format"] : undefined;
@@ -60,8 +75,14 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
       const angaben = leseAnlageKap(text);
       g.kapital.push({ ergebnis: berechneAnlageKap(angaben), veranlagung: angaben.veranlagung });
     } else if (format === KRYPTO_FORMAT) g.krypto.push(berechneKrypto(text, jahr, heute));
-    else if (format === VERMIETUNG_FORMAT) g.vermietung.push(berechneAnlageV(leseVermietung(text)));
-    else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP.`);
+    else if (format === VERMIETUNG_FORMAT) {
+      const { objekt, ueberschussCent } = berechneAnlageV(leseVermietung(text));
+      g.vermietung.push({ objekt, jahr: (daten as { jahr: number }).jahr, ueberschussCent, person: null });
+    } else if (format === VERMIETUNGEN_FORMAT) {
+      const v = leseVermietungen(text);
+      g.vermieter.push(v.personen);
+      for (const o of berechneAnlagenV(v).objekte) for (const a of o.anteile) g.vermietung.push({ objekt: o.objekt, jahr: v.jahr, ueberschussCent: a.ueberschussCent, person: a.name });
+    } else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP.`);
   }
   return g;
 }
@@ -96,6 +117,18 @@ export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string
     else if (jahrDer(treffer) !== a.jahr) fehler.push(`Die Einkommensteuerdatei ist für ${a.jahr}, ${was} für „${name}“ für ${jahrDer(treffer)}.`);
     return treffer ?? null;
   };
+  // Die erste Person ist im Vordruck Person A. Sonst landet ein Anteil in der falschen Kennzahl.
+  for (const personen of g.vermieter) {
+    if (personen.length !== a.personen.length || personen.some((p, i) => p !== a.personen[i]?.name)) fehler.push(`In der Vermietungsdatei stehen unter „personen“ ${personen.map((p) => `„${p}“`).join(" und ")}. Dort müssen dieselben Personen in derselben Reihenfolge stehen wie in der Einkommensteuerdatei, auch wenn nur einer etwas gehört.`);
+  }
+  const nimmObjekt = (objekt: string, name: string): Mietobjekt | null => {
+    const fremd = g.vermietung.filter((x) => x.objekt === objekt).map((x) => x.person);
+    if (fremd.length > 0 && !fremd.includes(null) && !fremd.includes(name)) {
+      fehler.push(`„${objekt}“ gehört nach der Vermietungsdatei nicht „${name}“, oder es steht bei dieser Person doppelt.`);
+      return null;
+    }
+    return nimm(g.vermietung, objekt, (x) => (x.person === null || x.person === name ? x.objekt : ""), (x) => x.jahr, "die Vermietungsdatei");
+  };
   const ergebnis = a.personen.map((person): Personenanlagen => {
     const { anlagen: n, name } = person;
     const kapital = n.kapital ? nimm(g.kapital, name, (k) => k.ergebnis.name, (k) => k.ergebnis.jahr, "die Datei zur Anlage KAP") : null;
@@ -108,14 +141,14 @@ export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string
       lohn: n.lohn ? nimm(g.lohn, name, (x) => x.name, (x) => x.jahr, "die Datei zur Anlage N") : null,
       kapital: kapital?.ergebnis ?? null,
       krypto: n.krypto ? nimm(g.krypto, name, (x) => x.name, (x) => x.jahr, "die Kryptodatei") : null,
-      vermietung: n.vermietung.flatMap((o) => nimm(g.vermietung, o, (x) => x.objekt, (x) => x.jahr, "die Vermietungsdatei") ?? []),
+      vermietung: n.vermietung.flatMap((o) => nimmObjekt(o, name) ?? []),
     };
     if (n.betrieb === null || p.betrieb !== null) pruefeBetrieb(p, a.jahr, fehler);
     pruefeZusammen(p, fehler);
     if (gewst && p.betrieb && fehler.length === 0) p.gewerbesteuer = berechneGewerbesteuererklaerung(p.betrieb.buchhaltung, gewst);
     return p;
   });
-  const uebrig = [...g.betrieb.map((b) => b.buchhaltung.firma.name), ...g.gewerbesteuer.map((x) => `Gewerbesteuerdatei ${x.betrieb}`), ...g.lohn.map((x) => x.name), ...g.kapital.map((x) => x.ergebnis.name), ...g.krypto.map((x) => x.name), ...g.vermietung.map((x) => x.objekt)];
+  const uebrig = [...g.betrieb.map((b) => b.buchhaltung.firma.name), ...g.gewerbesteuer.map((x) => `Gewerbesteuerdatei ${x.betrieb}`), ...g.lohn.map((x) => x.name), ...g.kapital.map((x) => x.ergebnis.name), ...g.krypto.map((x) => x.name), ...g.vermietung.map((x) => (x.person === null ? x.objekt : `${x.objekt}, Anteil von ${x.person}`))];
   if (uebrig.length > 0) fehler.push(`Diese Anlagen gehören zu keiner Person in der Einkommensteuerdatei: ${uebrig.map((u) => `„${u}“`).join(", ")}. Prüf die Namen und den Abschnitt „anlagen“.`);
   if (ergebnis.filter((p) => p.kapital !== null).length > 1) fehler.push("Bei einer gemeinsamen Erklärung ist nur eine Datei zur Anlage KAP möglich. Haben beide Kapitalerträge, wird das nicht unterstützt.");
   if (fehler.length > 0) throw new SteuernFehler([...new Set(fehler)]);
