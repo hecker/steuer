@@ -19,12 +19,11 @@ export const FIRMENANTEIL_AUSSCHLUESSE = {
   andereVerteilung: "Gewinn, Vermögen oder Stimmen sind anders verteilt als das Stammkapital, oder der Vertrag enthält andere Regeln, die den Wert des Anteils ändern.",
   gegenleistungOderSchulden: "Der Empfänger zahlt etwas für den Anteil oder übernimmt Schulden, die mit ihm zusammenhängen.",
   weitergabe: "Der Empfänger muss den Anteil ganz oder teilweise weitergeben, oder Erben teilen ihn anders auf, als er ihnen zusteht.",
-  fruehererFirmenanteil: "Von derselben Person kam in den letzten zehn Jahren schon begünstigtes Firmenvermögen.",
   familienunternehmen: "Es soll der zusätzliche Abschlag für Familienunternehmen gelten (§ 13a Abs. 9 ErbStG).",
   altersversorgung: "Vermögen der Gesellschaft ist für Betriebsrenten gesichert und dem Zugriff anderer Gläubiger entzogen.",
   investitionsplan: "Im Erbfall soll Verwaltungsvermögen nach einem Plan des Verstorbenen investiert oder für Löhne verwendet werden (§ 13b Abs. 5 ErbStG).",
   bankOderVersicherung: "Die Gesellschaft oder eine Tochter ist eine Bank, ein Finanzdienstleister oder eine Versicherung.",
-  schonVerkauft: "Der Anteil oder wichtiges Vermögen der Gesellschaft ist nach der Übertragung schon verkauft, oder ein anderer Verstoß gegen die Behaltensfrist ist passiert.",
+  schonVerkauft: "Der Anteil oder wichtiges Vermögen der Gesellschaft ist nach der Übertragung schon verkauft, oder ein anderer Verstoß gegen die Behaltensfrist ist passiert. Dann läuft für die Anzeige beim Finanzamt nur ein Monat (§ 13a Abs. 7 ErbStG).",
 } as const;
 export type FirmenanteilAusschluss = keyof typeof FIRMENANTEIL_AUSSCHLUESSE;
 
@@ -46,7 +45,14 @@ export interface Ertragswert {
 }
 
 /** Was seit der Übertragung geschehen ist, für die jährliche Prüfung */
-export interface Zwischenstand { bis: Tag; lohnsumme: Cent; ausschuettungen: Cent; gewinneUndEinlagen: Cent }
+export interface Zwischenstand {
+  /** Löhne zählen bis zum Ende der Behaltensfrist, Ausschüttungen nur bis zum Ende des letzten Wirtschaftsjahrs darin */
+  bis: Tag;
+  lohnsumme: Cent;
+  ausschuettungenBis: Tag;
+  ausschuettungen: Cent;
+  gewinneUndEinlagen: Cent;
+}
 
 export interface Firmenanteil {
   gesellschaft: string;
@@ -77,6 +83,7 @@ export interface Firmenanteil {
 
 /** Erkennt das Programm nicht immer selbst */
 export const FIRMENANTEIL_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Firmenanteil: Ein neues Urteil. Das Bundesverfassungsgericht prüft die Steuerbefreiung (1 BvR 804/22), die Regeln können sich ändern. Gerechnet ist mit dem Gesetz vom 01.01.2027",
   "Firmenanteil: Einzelunternehmen, Praxen, Anteile an Personengesellschaften, Aktien und Land- und Forstwirtschaft. Nur Anteile an einer GmbH oder UG gehen",
   "Firmenanteil: Begünstigtes Vermögen über 26 Mio. €, mit sinkendem Abschlag oder Erlass auf Antrag (§§ 13c, 28a ErbStG)",
   "Firmenanteil: Nachsteuer nach einem Verkauf, zu hohen Ausschüttungen oder zu wenig Lohn. Das Programm zeigt Fristen und Grenzen, die Nachsteuer rechnet das Finanzamt",

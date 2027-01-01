@@ -1,9 +1,9 @@
 import { AUSKUNFT_VORHER } from "../auskunft/format.ts";
 import { type Tag, jahrVon, landesfeiertage, monatsende, naechsterWerktag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
-import { SCHENKUNG_NICHT_UNTERSTUETZT, type FruehererErwerb, type Schenkungsdatei, type Steuerklasse, VERHAELTNISSE } from "./format.ts";
+import { SCHENKUNG_NICHT_UNTERSTUETZT, type AbzugArt, type FruehererErwerb, type Schenkungsdatei, type Steuerklasse, VERHAELTNISSE } from "./format.ts";
 import { type Firmenanteilergebnis, berechneFirmenanteil } from "./firmenanteil.ts";
 import { leseSchenkung } from "./lesen.ts";
 import { abgerundet, einordnung, nachJahren, steuer, versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
@@ -41,7 +41,7 @@ export interface Schenkungsergebnis {
 }
 
 /** Quellen, die nur für den Anteil an einer Firma zählen */
-const NUR_FIRMENANTEIL = /^(erbstg13|handbuch13|erbstg19a|handbuch19a|bewg)/;
+const NUR_FIRMENANTEIL = /^(erbstg13|handbuch7|bfhPool|handbuch13|erbstg19a|handbuch19a|bewg)/;
 
 /** Gleicher Tag nach `monate` Monaten, sonst der letzte des Monats (§ 188 Abs. 2 und 3 BGB). */
 function nachMonaten(t: Tag, monate: number): Tag {
@@ -112,6 +112,19 @@ function brief(d: Schenkungsdatei, anteil: Firmenanteilergebnis | null): string 
   ].join("\n");
 }
 
+/**
+ * Schulden ohne eigenen Gegenstand verteilen sich auf alles, was erworben wurde, nach dem Wert abzüglich der eigenen Schulden.
+ * Vom Teil, der auf das begünstigte Vermögen entfällt, zählt nur, was davon zu versteuern ist (§ 10 Abs. 6a Satz 3 bis 8 ErbStG). Ergebnis ist der Rest.
+ */
+function nichtAbziehbar(d: Schenkungsdatei, firma: Firmenanteilergebnis): Cent {
+  const von = (art: AbzugArt): Cent => summe(d.abzuege.filter((a) => a.art === art).map((a) => a.betrag));
+  const uebriges = summe(d.positionen.map((p) => p.betrag)) - von("position");
+  if (uebriges < 0) throw new SteuernFehler("Nicht unterstützt: Die Abzüge mit „art“ „position“ sind höher als alle „positionen“ zusammen.");
+  const gesamt = uebriges + firma.wertCent;
+  if (von("allgemein") > gesamt) throw new SteuernFehler("Nicht unterstützt: Die Schulden sind höher als alles, was erworben wurde.");
+  return firma.beguenstigt ? anteil(anteil(von("allgemein"), firma.beguenstigtCent, gesamt), firma.steuerfreiCent, firma.beguenstigtCent) : 0;
+}
+
 /** Entlastungsbetrag. Gerundet wie in H E 19a.2 und 19a.3: Anteil und eigene Steuer nach oben, Steuer nach Klasse I nach unten. */
 function entlastung(rest: Cent, anfall: Cent, eigeneSteuer: Cent, steuerKlasse1: Cent) {
   const hundertstel = (BigInt(rest) * 10_000n + BigInt(anfall) - 1n) / BigInt(anfall);
@@ -134,8 +147,10 @@ export function berechneSchenkung(inhalt: string, heute: Tag): Schenkungsergebni
     ...(firma && firma.steuerfreiCent > 0 ? [{ text: "Davon steuerfrei als Firmenvermögen", betragCent: -firma.steuerfreiCent }] : []),
     ...d.positionen.map((p) => ({ text: p.was, betragCent: p.betrag })), ...d.abzuege.map((p) => ({ text: p.was, betragCent: -p.betrag })),
   ];
-  // Ohne Erbfallkosten und Freibetrag (R E 19a.2 Abs. 1)
-  const vermoegensanfall = summe(erwerb.map((s) => s.betragCent));
+  const gekuerzt = firma ? nichtAbziehbar(d, firma) : 0;
+  if (gekuerzt > 0) erwerb.push({ text: "Nicht abziehbar: Anteil der Schulden, der auf Steuerfreies entfällt", betragCent: gekuerzt });
+  // Nur Schulden, die zu einem Gegenstand gehören, gehen ab. Freibeträge und alle anderen Schulden und Kosten nicht (R E 19a.2 Abs. 1 Satz 3 und 4)
+  const vermoegensanfall = (firma ? firma.wertCent - firma.steuerfreiCent : 0) + summe(d.positionen.map((p) => p.betrag)) - summe(d.abzuege.filter((a) => a.art === "position").map((a) => a.betrag));
   if (d.erbfallkosten) {
     const { nachgewiesen, pauschale } = d.erbfallkosten;
     const abzug = Math.max(nachgewiesen, pauschale);
@@ -219,7 +234,7 @@ export function berechneSchenkung(inhalt: string, heute: Tag): Schenkungsergebni
   if (a.frist && a.frist < heute) hinweise.unshift(`Die Frist für die Anzeige ist ${a.beschenkter ? "für den Schenker " : ""}am ${tagAlsText(a.frist)} abgelaufen${a.beschenkter && a.beschenkter.frist < heute ? `, für den Beschenkten am ${tagAlsText(a.beschenkter.frist)}` : ""}. Ist sie noch nicht beim Finanzamt, hol sie sofort nach. Eine verschwiegene Schenkung oder Erbschaft kann Steuerhinterziehung sein.`);
   if (a.noetig && steuerCent === 0) hinweise.push("Auch ohne Steuer gehört der Erwerb angezeigt: Das Finanzamt zählt ihn zehn Jahre lang mit.");
   hinweise.push("Zu zahlen ist erst nach dem Bescheid. Eine Steuererklärung gibst du nur ab, wenn das Finanzamt sie verlangt. Es muss dir dafür mindestens einen Monat Zeit geben (§ 31 Abs. 1 ErbStG).");
-  if (firma) hinweise.unshift("Die Steuerbefreiung für Firmenvermögen wird gerade vom Bundesverfassungsgericht geprüft (1 BvR 804/22). Ein Urteil war am 01.01.2027 nicht bekannt. Gerechnet ist mit dem Gesetz von diesem Tag. Ein Urteil kann alles hier ändern. Prüf vor jedem Schritt den Stand und sprich mit einer Steuerberatung.");
+  if (firma) hinweise.unshift("Das Bundesverfassungsgericht prüft die Steuerbefreiung für Firmenvermögen (1 BvR 804/22). Die Regeln können sich ändern. Am 01.01.2027 gab es kein Urteil, gerechnet ist mit dem Gesetz von diesem Tag. Prüf vor jedem Schritt den Stand.");
   else if (jahrVon(d.am) >= 2027) hinweise.push("Ein Verfahren zur Erbschaftsteuer liegt beim Bundesverfassungsgericht. Gerechnet ist mit dem Gesetz, Stand 01.01.2027. Prüf vor größeren Schritten, ob es sich geändert hat.");
 
   if (d.art === "schenkung" && d.am > heute) hinweise.push(`Ist vor der Schenkung eine Rechtsfrage offen? ${AUSKUNFT_VORHER}`);

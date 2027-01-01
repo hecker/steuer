@@ -82,7 +82,13 @@ test("Mehr als 25 %, allein oder mit Poolvertrag (§ 13b Abs. 1 Nr. 3 ErbStG)", 
   assert.equal(rechne(firma(2_000_000, { beteiligungVorher: "6251,00", uebertragen: "1,00" })).firma.beguenstigt, true);
   const pool = { beteiligung: "6251,00", verfuegung: true, stimmrecht: true, schriftlichAmStichtag: true };
   assert.equal(rechne(firma(2_000_000, { ...klein, pool })).firma.beguenstigt, true);
-  for (const fehlt of [{ beteiligung: "6250,00" }, { verfuegung: false }, { stimmrecht: false }, { schriftlichAmStichtag: false }]) assert.equal(rechne(firma(2_000_000, { ...klein, pool: { ...pool, ...fehlt } })).firma.beguenstigt, false);
+  for (const fehlt of [{ beteiligung: "6250,00" }, { verfuegung: false }, { stimmrecht: false }]) assert.equal(rechne(firma(2_000_000, { ...klein, pool: { ...pool, ...fehlt } })).firma.beguenstigt, false);
+  // Mündlich: strittig, aber nur, wenn es darauf ankommt (BFH II R 25/16 gegen R E 13b.6 Abs. 6)
+  const muendlich = { ...pool, schriftlichAmStichtag: false };
+  bricht(firma(2_000_000, { ...klein, pool: muendlich }), /II R 25\/16/);
+  assert.equal(rechne(firma(2_000_000, { ...klein, pool: { ...muendlich, stimmrecht: false } })).firma.beguenstigt, false);
+  assert.equal(rechne(firma(2_000_000, { ...klein, pool: { ...muendlich, beteiligung: "6250,00" } })).firma.beguenstigt, false);
+  assert.equal(rechne(firma(2_000_000, { pool: { ...muendlich, beteiligung: "25000,00" } })).firma.beguenstigt, true);
   bricht(firma(2_000_000, { ...klein, pool: { ...pool, beteiligung: "6000,00" } }), /zählt die Anteile aller Mitglieder/);
 });
 
@@ -90,6 +96,8 @@ test("Ab 90 % Verwaltungsvermögen ist nichts begünstigt, bei strittigen Schuld
   assert.equal(rechne(firma(2_000_000, { verwaltungsvermoegen: [depot(1_799_999)] })).firma.beguenstigt, true);
   const voll = rechne(firma(2_000_000, { verwaltungsvermoegen: [depot(1_800_000)] }));
   assert.deepEqual([voll.firma.beguenstigt, voll.steuerCent], [false, 30_400_000]);
+  // Genau 90 % der Gesellschaft: 90.000,09 von 100.000,10 €. Der Anteil von 36 % wäre gerundet 32.400,03 von 36.000,04 €, also knapp weniger
+  assert.equal(rechne(firma(100_000.1, { werteFuer: "gesellschaft", uebertragen: "9000,00", verwaltungsvermoegen: [depot(90_000.09)] })).firma.beguenstigt, false);
   const handel = { finanzmittel: "1900000,00", ...schulden(1_500_000) };
   bricht(firma(2_000_000, handel), /II R 49\/21/);
   assert.equal(rechne(firma(2_000_000, { ...handel, hauptzweckBetrieb: false })).firma.beguenstigt, false);
@@ -177,17 +185,64 @@ test("Fristen nach der Übertragung, mit Wochenende und Feiertagen", () => {
 
 test("Jährliche Prüfung: Löhne und Ausschüttungen", () => {
   const stand = (bis: string, lohnsumme: number, ausschuettungen: number, heute: string) => rechne(
-    firma(2_000_000, { beschaeftigte: 20, ausgangslohnsumme: "100000,00", stand: { bis, lohnsumme: euro(lohnsumme), ausschuettungen: euro(ausschuettungen), gewinneUndEinlagen: "80000,00" } }), {}, heute);
+    firma(2_000_000, { beschaeftigte: 20, ausgangslohnsumme: "100000,00", stand: { bis, lohnsumme: euro(lohnsumme), ausschuettungenBis: bis < "2031-12-31" ? bis : "2031-12-31", ausschuettungen: euro(ausschuettungen), gewinneUndEinlagen: "80000,00" } }), {}, heute);
   const unterwegs = stand("2027-12-31", 90_000, 230_000, "2028-02-01");
   assert.deepEqual([unterwegs.firma.ueberwachung?.lohnsumme?.fehltCent, unterwegs.firma.ueberwachung?.ausschuettung.zuVielCent], [31_000_000, 0]);
-  assert.doesNotMatch(unterwegs.hinweise.join(), /verfehlt|zu viel ausgeschüttet/);
+  assert.doesNotMatch(unterwegs.hinweise.join(), /verfehlt|über der Grenze/);
   const zuViel = stand("2027-12-31", 90_000, 230_000.01, "2028-02-01");
   assert.equal(zuViel.firma.ueberwachung?.ausschuettung.zuVielCent, 1);
-  assert.match(zuViel.hinweise.join(), /Bleibt es bis 31\.12\.2031 dabei/);
+  assert.match(zuViel.hinweise.join(), /bis 31\.12\.2031 zählen noch dagegen\. Bleibt es dabei, ist das ein Verstoß/);
   assert.match(stand("2032-01-04", 399_999, 0, "2032-02-01").hinweise.join(), /um 1,00 € verfehlt.*bis 05\.07\.2032\./);
   assert.match(stand("2032-01-04", 399_999, 0, "2032-07-06").hinweise.join(), /abgelaufen, hol es sofort nach/);
   assert.doesNotMatch(stand("2032-01-04", 400_000, 0, "2032-02-01").hinweise.join(), /verfehlt/);
-  bricht(firma(2_000_000, { stand: { bis: "2028-01-01", lohnsumme: "0,00", ausschuettungen: "0,00", gewinneUndEinlagen: "0,00" } }), /in der Zukunft/);
+  bricht(firma(2_000_000, { stand: { bis: "2028-01-01", lohnsumme: "0,00", ausschuettungenBis: "2027-02-01", ausschuettungen: "0,00", gewinneUndEinlagen: "0,00" } }), /„bis“ liegt in der Zukunft/);
+});
+
+test("Löhne und Ausschüttungen haben eigene Enden (§ 13a Abs. 3 und Abs. 6 Satz 1 Nr. 3 ErbStG)", () => {
+  // Übertragung 04.01.2027: Löhne bis 04.01.2032, Ausschüttungen bis 31.12.2031
+  const stand = (rest: object) => firma(2_000_000, { stand: { bis: "2032-01-04", lohnsumme: "0,00", ausschuettungenBis: "2031-12-31", ausschuettungen: "200000,00", gewinneUndEinlagen: "0,00", ...rest } });
+  const spaeter = (f: object) => rechne(f, {}, "2032-02-01");
+  const e = spaeter(stand({}));
+  assert.equal(e.firma.ueberwachung?.ausschuettung.zuVielCent, 5_000_000);
+  assert.match(e.hinweise.join(), /50\.000,00 € über der Grenze\. Das ist ein Verstoß/);
+  assert.equal(spaeter(stand({ ausschuettungen: "150000,00" })).firma.ueberwachung?.ausschuettung.zuVielCent, 0);
+  // Gewinn aus 2032 könnte den Verstoß verdecken, eine Ausschüttung aus 2032 ihn vortäuschen
+  assert.throws(() => spaeter(stand({ ausschuettungenBis: "2032-01-01", gewinneUndEinlagen: "100000,00" })), /nur bis 31\.12\.2031/);
+  assert.throws(() => spaeter(stand({ bis: "2032-01-05" })), /Löhne zählen nur bis 04\.01\.2032/);
+});
+
+test("Ausschüttung bis zur Höhe des nicht begünstigten Teils: offen, kein behaupteter Verstoß (R E 13a.15)", () => {
+  // Nicht begünstigt: 300.000 − 10 % von 1.700.000 = 130.000. Offen zwischen 150.000 und 280.000 €
+  const mit = (ausschuettungen: number) => rechne(firma(2_000_000, { verwaltungsvermoegen: [depot(300_000)], stand: { bis: "2031-12-31", lohnsumme: "0,00", ausschuettungenBis: "2031-12-31", ausschuettungen: euro(ausschuettungen), gewinneUndEinlagen: "0,00" } }), {}, "2032-02-01");
+  assert.equal(mit(280_000).firma.ueberwachung?.ausschuettung.offenCent, 13_000_000);
+  assert.match(mit(280_000).hinweise.join(), /Ob das schadet, ist offen/);
+  assert.doesNotMatch(mit(280_000).hinweise.join(), /Das ist ein Verstoß/);
+  assert.match(mit(280_000.01).hinweise.join(), /Das ist ein Verstoß/);
+  assert.doesNotMatch(mit(150_000).hinweise.join(), /über der Grenze/);
+});
+
+test("Kosten und Schulden neben dem Firmenanteil (§ 10 Abs. 6a ErbStG, R E 7.4 Abs. 4)", () => {
+  // Notar voll: 600.000 − 10.000 − 400.000 = 190.000 €, 11 % = 20.900
+  assert.equal(rechne(firma(4_000_000), { abzuege: [{ was: "Notar", betrag: "10000,00", art: "kosten" }] }).steuerCent, 2_090_000);
+  const erbe = (abzuege: object[], rest: object = {}) => rechne(firma(2_000_000), {
+    art: "erbfall", urkunde: "keine", bekanntSeit: "2027-01-10", geburtstag: "1980-01-01", versorgungsbezuege: false, erbfallkosten: { nachgewiesen: "0,00", pauschale: "15000,00" }, positionen: [{ was: "Konto", betrag: "500000,00" }], abzuege, ...rest,
+  });
+  // 2.000.000 von 2.500.000 € sind begünstigt: 80.000 von 100.000 €. Davon frei 1.775.000/2.000.000 = 71.000, es zählen 29.000
+  // 225.000 + 500.000 − 29.000 − 15.000 − 400.000 = 281.000 €, 11 % = 30.910
+  const schuld = [{ was: "Steuerschulden", betrag: "100000,00", art: "allgemein" }];
+  const e = erbe(schuld);
+  assert.equal(schritt(e, /^Nicht abziehbar/), 7_100_000);
+  assert.equal(e.steuerCent, 3_091_000);
+  // Autokredit 100.000 zuerst ab: 2.000.000 von 2.400.000 €. 48.000 → 40.000, davon 35.500 nicht abziehbar
+  assert.equal(schritt(erbe([{ was: "Autokredit", betrag: "100000,00", art: "position" }, { was: "Steuerschulden", betrag: "48000,00", art: "allgemein" }]), /^Nicht abziehbar/), 3_550_000);
+  // Bruder: 681.000 − 20.000 = 661.000 €. Klasse II 150.000 + 30.500 = 180.500, Klasse I 90.000 + 30.500 = 120.500 (Härteausgleich)
+  // Anteil 225.000 : 725.000 = 31,04 %, ohne Abzug der Steuerschulden. 56.028 − 37.403 = 18.625
+  assert.equal(erbe(schuld, { verhaeltnis: "geschwister", geburtstag: undefined, versorgungsbezuege: undefined }).steuerCent, 16_187_500);
+  bricht(firma(1_000_000), /art/, { abzuege: [{ was: "Notar", betrag: "1000,00" }] });
+  bricht(firma(1_000_000), /nur „kosten“ und „position“/, { abzuege: [{ was: "Abfindung", betrag: "1000,00", art: "allgemein" }] });
+  assert.throws(() => erbe([{ was: "Notar", betrag: "1000,00", art: "kosten" }]), /gehören zu „erbfallkosten“/);
+  assert.throws(() => erbe([{ was: "Kredit", betrag: "500000,01", art: "position" }]), /höher als alle „positionen“/);
+  assert.throws(() => erbe([{ was: "Schulden", betrag: "2500000,01", art: "allgemein" }]), /höher als alles/);
 });
 
 test("Geerbter GmbH-Anteil: Anzeige auch nach eröffnetem Testament (§ 30 Abs. 3 Satz 1 ErbStG)", () => {
@@ -200,7 +255,6 @@ test("Geerbter GmbH-Anteil: Anzeige auch nach eröffnetem Testament (§ 30 Abs. 
 test("Was nicht sicher geht, bricht ab", () => {
   for (const [frage, text] of Object.entries(FIRMENANTEIL_AUSSCHLUESSE)) assert.throws(() => rechne(firma(1_000_000, { ausschluss: { ...nein(FIRMENANTEIL_AUSSCHLUESSE), [frage]: true } })), (x) => x instanceof SteuernFehler && x.message.includes(text), frage);
   bricht(firma(1_000_000), /nur mit Notar/, { urkunde: "keine" });
-  bricht(firma(1_000_000), /Abs\. 6a/, { abzuege: [{ was: "Darlehen", betrag: "1000,00" }] });
   bricht(firma(1_000_000, { toechter: "fehlt" }), /§ 13b Abs\. 9/);
   bricht(firma(1_000_000, { uebertragen: "25001,00" }), /uebertragen/);
   bricht(firma(1_000_000), /Ein Anteil an genau einer GmbH/, { ausschluss: { ...nein(SCHENKUNG_AUSSCHLUESSE), betrieb: true } });

@@ -43,6 +43,15 @@ export type SchenkungAusschluss = keyof typeof SCHENKUNG_AUSSCHLUESSE;
 
 export interface Erwerbsposten { was: string; betrag: Cent }
 
+/** Wozu ein Abzug gehört. Mit einem Firmenanteil hängt davon ab, ob er gekürzt wird (§ 10 Abs. 6a ErbStG). */
+export const ABZUG_ARTEN = {
+  kosten: "Notar, Register und Steuererklärung bei einer Schenkung",
+  allgemein: "gehört zu keinem einzelnen Gegenstand, z. B. Vermächtnis in Geld, Pflichtteil oder Steuerschulden des Verstorbenen",
+  position: "gehört zu etwas unter „positionen“, z. B. der Kredit für ein Auto",
+} as const;
+export type AbzugArt = keyof typeof ABZUG_ARTEN;
+export interface Abzug extends Erwerbsposten { art: AbzugArt }
+
 /** Ein früherer Erwerb von derselben Person, mit dem Wert vor dem persönlichen Freibetrag */
 export interface FruehererErwerb {
   am: Tag;
@@ -67,7 +76,7 @@ export interface Schenkungsdatei {
   positionen: Erwerbsposten[];
   /** Anteil an einer GmbH oder UG, sonst null */
   firmenanteil: Firmenanteil | null;
-  abzuege: Erwerbsposten[];
+  abzuege: Abzug[];
   /** nur im Erbfall */
   erbfallkosten: { nachgewiesen: Cent; pauschale: Cent } | null;
   /** Kind unter 27 im Erbfall */

@@ -8,7 +8,8 @@ function fristenText(u: Ueberwachung): string[] {
   return [
     "", `Danach ${u.jahre} Jahre aufpassen, bis ${tagAlsText(u.ende)}. Prüf jedes Jahr nach dem Jahresabschluss:`,
     "- Anteil behalten, Stammkapital nicht zurückzahlen, keine wichtigen Teile des Betriebs verkaufen",
-    `- Ausschüttungen: höchstens ${alsText(ausschuettung.freiCent)} mehr als Gewinne und Einlagen, gezählt bis ${tagAlsText(ausschuettung.bis)}${ausschuettung.zuVielCent === null ? "" : `. Bisher zu viel: ${alsText(ausschuettung.zuVielCent)}`}`,
+    `- Ausschüttungen: höchstens ${alsText(ausschuettung.freiCent)} mehr als Gewinne und Einlagen, gezählt bis ${tagAlsText(ausschuettung.bis)}${ausschuettung.zuVielCent === null ? "" : `. Bisher darüber: ${alsText(ausschuettung.zuVielCent)}`}`,
+    ...(ausschuettung.offenCent > 0 ? [`  Offen: Ob der nicht begünstigte Teil von ${alsText(ausschuettung.offenCent)} zusätzlich ausgeschüttet werden darf. Sicher ist nur die Grenze oben`] : []),
     lohnsumme
       ? `- Löhne: zusammen mindestens ${alsText(lohnsumme.mindestensCent)} (${lohnsumme.prozent} % der Ausgangslohnsumme)${lohnsumme.bisherCent === null || lohnsumme.fehltCent === null ? "" : `. Bisher ${alsText(lohnsumme.bisherCent)}, es fehlen ${alsText(lohnsumme.fehltCent)}`}. Wird das verfehlt: Anzeige bis ${tagAlsText(lohnsumme.anzeigeBis)}`
       : "- Löhne: keine Mindestsumme nach deinen Angaben",

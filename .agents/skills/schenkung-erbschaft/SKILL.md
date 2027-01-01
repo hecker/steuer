@@ -44,10 +44,11 @@ Sag zuerst: Das Bundesverfassungsgericht prüft diese Steuerbefreiung (1 BvR 804
 
 Frag dann einzeln, und lass dir Belege zeigen:
 
-- **Anteil:** Stammkapital, was der Schenker oder Verstorbene selbst hielt, was übergeht. Waren es nicht mehr als 25 %: Gibt es einen schriftlichen Poolvertrag?
+- **Anteil:** Stammkapital, was der Schenker oder Verstorbene selbst hielt, was übergeht. Waren es nicht mehr als 25 %: Gibt es einen Poolvertrag, und war er an dem Tag schriftlich?
 - **Wert:** Gibt es einen Bescheid, ein Gutachten oder einen Verkauf unter Fremden im letzten Jahr? Sonst `ertragswert` mit den drei letzten Steuerbilanzen.
 - **Verwaltungsvermögen**, bei einer Holding meist der wichtigste Punkt: vermietete Immobilien, Aktien und Fonds, Beteiligungen bis 25 %, Kunst oder Gold, Geld und Forderungen. Was kam in den letzten zwei Jahren dazu? Hat die Firma Töchter, brauchst du dieselben Zahlen von ihnen. Fehlen sie, trag `"fehlt"` ein.
 - **Beschäftigte und Löhne** der letzten fünf Jahre, auch in den Töchtern.
+- **Kosten und Schulden:** Notar und Register bei einer Schenkung. Im Erbfall letzte Rechnungen, Steuerschulden, Vermächtnisse. Jeder Eintrag unter `abzuege` braucht `art`.
 - **85 oder 100 %:** Das wählt der Mensch. Du kannst beides rechnen und nebeneinander zeigen, mit den längeren Fristen bei 100 %. Den Antrag stellt er selbst, er ist endgültig.
 
 Geh danach alle Fragen aus `firmenanteil.ausschluss` durch (`packages/rechenkern/src/schenkung/firmenanteil-format.ts`).
@@ -84,4 +85,4 @@ Geh jeden Satz mit dem Menschen durch. Er füllt die eckigen Klammern, unterschr
 
 ## 5. Jedes Jahr nach der Übertragung eines Firmenanteils
 
-Nimm dieselbe Datei und frag nach Löhnen, Ausschüttungen, Gewinnen und Einlagen seit dem Tag der Übertragung. Trag sie unter `stand` ein und rechne neu. Alles andere bleibt, wie es war. Frag auch, ob etwas verkauft, aufgelöst oder umgebaut wurde oder geplant ist. Ist ein Verstoß schon passiert, läuft eine kurze Frist für die Anzeige: gleich zu einer Steuerberatung. Die Nachsteuer rechnet das Programm nicht.
+Nimm dieselbe Datei und frag nach Löhnen, Ausschüttungen, Gewinnen und Einlagen seit dem Tag der Übertragung. Trag sie unter `stand` ein und rechne neu. Löhne und Ausschüttungen haben dort eigene Enden, beide Tage stehen in der Ausgabe. Alles andere bleibt, wie es war. Frag auch, ob etwas verkauft, aufgelöst oder umgebaut wurde oder geplant ist. Ist ein Verstoß schon passiert, läuft eine kurze Frist für die Anzeige: gleich zu einer Steuerberatung. Die Nachsteuer rechnet das Programm nicht.

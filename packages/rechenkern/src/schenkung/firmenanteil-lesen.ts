@@ -44,9 +44,11 @@ function lesePool(l: HoldingLeser): Pool {
 }
 
 function leseStand(l: HoldingLeser, am: Tag, heute: Tag): Zwischenstand {
-  const stand = { bis: l.tag("bis"), lohnsumme: l.positiv("lohnsumme"), ausschuettungen: l.positiv("ausschuettungen"), gewinneUndEinlagen: l.positiv("gewinneUndEinlagen") };
-  if (stand.bis <= am) l.melde("„bis“ muss nach „am“ liegen.");
-  if (stand.bis > heute) l.melde(`„bis“ liegt in der Zukunft: ${tagAlsText(stand.bis)}.`);
+  const stand = { bis: l.tag("bis"), lohnsumme: l.positiv("lohnsumme"), ausschuettungenBis: l.tag("ausschuettungenBis"), ausschuettungen: l.positiv("ausschuettungen"), gewinneUndEinlagen: l.positiv("gewinneUndEinlagen") };
+  for (const feld of ["bis", "ausschuettungenBis"] as const) {
+    if (stand[feld] <= am) l.melde(`„${feld}“ muss nach „am“ liegen.`);
+    if (stand[feld] > heute) l.melde(`„${feld}“ liegt in der Zukunft: ${tagAlsText(stand[feld])}.`);
+  }
   l.unbekannteFelder();
   return stand;
 }

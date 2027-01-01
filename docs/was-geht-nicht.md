@@ -522,6 +522,7 @@
 - Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen trägst du selbst ein
 - Wer was erbt, Testament, Pflichtteil und Erbvertrag
 - Schenkungen, die zurückgefordert oder zurückgegeben wurden
+- Firmenanteil: Ein neues Urteil. Das Bundesverfassungsgericht prüft die Steuerbefreiung (1 BvR 804/22), die Regeln können sich ändern. Gerechnet ist mit dem Gesetz vom 01.01.2027
 - Firmenanteil: Einzelunternehmen, Praxen, Anteile an Personengesellschaften, Aktien und Land- und Forstwirtschaft. Nur Anteile an einer GmbH oder UG gehen
 - Firmenanteil: Begünstigtes Vermögen über 26 Mio. €, mit sinkendem Abschlag oder Erlass auf Antrag (§§ 13c, 28a ErbStG)
 - Firmenanteil: Nachsteuer nach einem Verkauf, zu hohen Ausschüttungen oder zu wenig Lohn. Das Programm zeigt Fristen und Grenzen, die Nachsteuer rechnet das Finanzamt
@@ -546,12 +547,11 @@
 - Firmenanteil: Gewinn, Vermögen oder Stimmen sind anders verteilt als das Stammkapital, oder der Vertrag enthält andere Regeln, die den Wert des Anteils ändern.
 - Firmenanteil: Der Empfänger zahlt etwas für den Anteil oder übernimmt Schulden, die mit ihm zusammenhängen.
 - Firmenanteil: Der Empfänger muss den Anteil ganz oder teilweise weitergeben, oder Erben teilen ihn anders auf, als er ihnen zusteht.
-- Firmenanteil: Von derselben Person kam in den letzten zehn Jahren schon begünstigtes Firmenvermögen.
 - Firmenanteil: Es soll der zusätzliche Abschlag für Familienunternehmen gelten (§ 13a Abs. 9 ErbStG).
 - Firmenanteil: Vermögen der Gesellschaft ist für Betriebsrenten gesichert und dem Zugriff anderer Gläubiger entzogen.
 - Firmenanteil: Im Erbfall soll Verwaltungsvermögen nach einem Plan des Verstorbenen investiert oder für Löhne verwendet werden (§ 13b Abs. 5 ErbStG).
 - Firmenanteil: Die Gesellschaft oder eine Tochter ist eine Bank, ein Finanzdienstleister oder eine Versicherung.
-- Firmenanteil: Der Anteil oder wichtiges Vermögen der Gesellschaft ist nach der Übertragung schon verkauft, oder ein anderer Verstoß gegen die Behaltensfrist ist passiert.
+- Firmenanteil: Der Anteil oder wichtiges Vermögen der Gesellschaft ist nach der Übertragung schon verkauft, oder ein anderer Verstoß gegen die Behaltensfrist ist passiert. Dann läuft für die Anzeige beim Finanzamt nur ein Monat (§ 13a Abs. 7 ErbStG).
 
 </details>
 

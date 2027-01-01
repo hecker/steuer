@@ -30,7 +30,7 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `auslandsvermoegen` | `true`, wenn etwas davon im Ausland liegt, z. B. ein Konto |
 | `positionen` | Liste mit `was` und `betrag`: der Wert am Tag `am`. `[]` nur, wenn es allein um einen Firmenanteil geht |
 | `firmenanteil` | nur bei einem Anteil an einer GmbH oder UG, siehe [unten](#firmenanteil) |
-| `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile |
+| `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `firmenanteil` braucht jeder Eintrag auch `art`, siehe [unten](#art-bei-abzuege) |
 | `fruehere` | frühere Schenkungen derselben Person, sonst `[]` |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
@@ -48,7 +48,7 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 
 ## `firmenanteil`
 
-Ein Anteil an genau einer GmbH oder UG, auch an einer Holding. `urkunde` muss bei einer Schenkung `"deutscher-notar"` oder `"ausland"` sein, `abzuege` bleibt leer.
+Ein Anteil an genau einer GmbH oder UG, auch an einer Holding. `urkunde` muss bei einer Schenkung `"deutscher-notar"` oder `"ausland"` sein. Jeder Eintrag unter `abzuege` braucht eine [`art`](#art-bei-abzuege).
 
 **Achtung:** Das Bundesverfassungsgericht prüft diese Steuerbefreiung (1 BvR 804/22). Gerechnet ist mit dem Gesetz vom 01.01.2027. Ein Urteil kann alles ändern.
 
@@ -56,7 +56,7 @@ Ein Anteil an genau einer GmbH oder UG, auch an einer Holding. `urkunde` muss be
 | --- | --- |
 | `gesellschaft` | Name |
 | `stammkapital`, `beteiligungVorher`, `uebertragen` | Nennbeträge: ganzes Stammkapital, was `von` vorher selbst hielt, was davon übergeht |
-| `pool` | nur nötig, wenn `von` nicht mehr als 25 % hielt: `beteiligung` (Nennbetrag aller Mitglieder zusammen), `verfuegung` (alle dürfen nur nach gleichen Regeln oder nur an Mitglieder übertragen), `stimmrecht` (alle stimmen einheitlich), `schriftlichAmStichtag` |
+| `pool` | nur nötig, wenn `von` nicht mehr als 25 % hielt: `beteiligung` (Nennbetrag aller Mitglieder zusammen), `verfuegung` (alle dürfen nur nach gleichen Regeln oder nur an Mitglieder übertragen), `stimmrecht` (alle stimmen einheitlich), `schriftlichAmStichtag` (`false` bricht ab, weil Finanzamt und Bundesfinanzhof das verschieden sehen). Gewohnheit reicht für `stimmrecht` nicht |
 | `verschonung` | `"85"` oder `"100"` Prozent. Für 100 gelten strengere Regeln und sieben statt fünf Jahre |
 | `hauptzweckBetrieb` | `true`, wenn die Gesellschaft vor allem ein Gewerbe, einen freien Beruf oder Landwirtschaft betreibt. Bei einer Holding zählen die Töchter. `false`, wenn sie vor allem Vermögen verwaltet |
 | `werteFuer` | `"gesellschaft"`, wenn alle Beträge unten für die ganze Gesellschaft gelten, `"anteil"`, wenn sie schon auf den übertragenen Anteil gerechnet sind, wie im Bescheid des Finanzamts |
@@ -88,14 +88,27 @@ Das vereinfachte Verfahren nach §§ 199 bis 203 BewG, immer für die ganze Gese
 | `verkaufImLetztenJahr` | `true` bricht ab: Dann gilt der Preis |
 | `verfahrenPasstNicht` | `true` bricht ab. Gemeint sind z. B. Firmen, die neu sind, stark wachsen, in der Krise stecken, die Branche gewechselt haben oder kompliziert verflochten sind |
 
+### `art` bei `abzuege`
+
+Der Firmenanteil ist zum Teil steuerfrei. Deshalb zählen Schulden nur gekürzt (§ 10 Abs. 6a ErbStG), und das Programm muss wissen, wozu ein Abzug gehört:
+
+| Wert | Bedeutung |
+| --- | --- |
+| `kosten` | nur bei einer Schenkung: Notar, Handelsregister und Hilfe bei der Steuererklärung. Nie gekürzt (R E 7.4 Abs. 4). Beratung vor der Schenkung zählt nicht |
+| `allgemein` | nur im Erbfall: gehört zu keinem einzelnen Gegenstand, z. B. letzte Rechnungen, Steuerschulden, Vermächtnis in Geld oder Pflichtteil. Das Programm kürzt |
+| `position` | gehört zu etwas unter `positionen`, z. B. der Kredit für ein Auto |
+
+Schulden, die zum Firmenanteil selbst gehören, gehen nicht.
+
 ### `stand`
 
-Für die jährliche Prüfung. Zähl alles ab dem Tag nach `am` bis `bis`.
+Für die jährliche Prüfung. Zähl alles ab dem Tag nach `am`. Löhne zählen bis zum Ende der Behaltensfrist, Ausschüttungen nur bis zum Ende des letzten Wirtschaftsjahrs darin. Beide Tage stehen in der Ausgabe. Ein späterer Tag bricht ab.
 
 | Feld | Bedeutung |
 | --- | --- |
-| `bis` | letzter Tag, den du mitzählst |
+| `bis` | letzter Tag, den du bei den Löhnen mitzählst |
 | `lohnsumme` | gezahlte Löhne der ganzen Gesellschaft seit der Übertragung |
+| `ausschuettungenBis` | letzter Tag, den du bei Ausschüttungen, Gewinnen und Einlagen mitzählst |
 | `ausschuettungen` | offene und verdeckte Ausschüttungen auf den übertragenen Anteil |
 | `gewinneUndEinlagen` | Gewinne, die auf den Anteil entfallen, und Einlagen. Verluste lässt du weg |
 

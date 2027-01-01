@@ -17,6 +17,8 @@
     "handbuch17": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 17 (Versorgungsbezüge)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/III-Berechnung-der-Steuer/Paragraf-17/inhalt.html", "geprueft": "2027-01-01"},
     "handbuch19": {"titel": "Erbschaftsteuer-Handbuch 2020, H E 19 (Härteausgleich)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/III-Berechnung-der-Steuer/Paragraf-19/inhalt.html", "geprueft": "2027-01-01"},
     "erbstg13a": {"titel": "§ 13a ErbStG", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__13a.html", "geprueft": "2027-01-01"},
+    "handbuch7": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 7.4 Abs. 4 (Kosten für Notar und Register)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html", "geprueft": "2027-01-01"},
+    "bfhPool": {"titel": "Bundesfinanzhof, Urteil vom 20.02.2019, II R 25/16 (Pool ohne Schriftform)", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201910103/", "geprueft": "2027-01-01"},
     "handbuch13a": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 13a.1 bis 13a.21 und Hinweise (Verschonung, Lohnsumme, Behaltensfrist)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/II-Wertermittlung/Paragraf-13a/inhalt.html", "geprueft": "2027-01-01"},
     "erbstg13b": {"titel": "§ 13b ErbStG", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__13b.html", "geprueft": "2027-01-01"},
     "handbuch13b": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 13b.6 bis 13b.29 und Hinweise (Mindestbeteiligung, Verwaltungsvermögen)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/II-Wertermittlung/Paragraf-13b/inhalt.html", "geprueft": "2027-01-01"},
@@ -28,7 +30,7 @@
     "bewg201": {"titel": "§ 201 BewG", "url": "https://www.gesetze-im-internet.de/bewg/__201.html", "geprueft": "2027-01-01"},
     "bewg202": {"titel": "§ 202 BewG", "url": "https://www.gesetze-im-internet.de/bewg/__202.html", "geprueft": "2027-01-01"},
     "bewg203": {"titel": "§ 203 BewG", "url": "https://www.gesetze-im-internet.de/bewg/__203.html", "geprueft": "2027-01-01"},
-    "bverfg": {"titel": "Bundesverfassungsgericht, Pressemitteilung 49/2026 zu 1 BvR 804/22", "url": "https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/DE/2026/bvg26-049.html", "geprueft": "2027-01-01", "hinweis": "Die Verhandlung war für den 13.10.2026 angekündigt. Ein Urteil war am 01.01.2027 nicht zu finden."}
+    "bverfg": {"titel": "Bundesverfassungsgericht, Pressemitteilung 49/2026 zu 1 BvR 804/22", "url": "https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/DE/2026/bvg26-049.html", "geprueft": "2027-01-01", "hinweis": "Die Verhandlung war für den 13.10.2026 angekündigt. Das Gericht kündigt auf seiner Terminseite (Stand 30.12.2026) kein Urteil dazu an."}
   },
   "werte": {
     "freibetragEhepartner": {"wert": 50000000, "einheit": "Cent", "text": "Persönlicher Freibetrag: Ehe- und Lebenspartner", "quelle": "erbstg16", "stelle": "Abs. 1 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"},
