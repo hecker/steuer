@@ -1,11 +1,11 @@
 ---
-/** Kurze Warnung vor fehlerhaften Versionen des Programms, siehe docs/freigabe.md. Ausführlich steht sie im Änderungsprotokoll. Ohne Einträge erscheint nichts. */
+/** Kurze Warnung vor fehlerhaften Versionen des Programms, siehe docs/freigabe.md. Ausführlich steht sie im Änderungsprotokoll. Ohne Eintrag mit „website“ erscheint nichts. */
 import protokoll from '../../../CHANGELOG.md?raw'
 import liste from '../../../fehlerhafte-versionen.json'
 import { config } from '../config'
 import Abschnitt from './Abschnitt.astro'
 
-const versionen: { version: string; kurz: string }[] = liste
+const versionen = (liste as { version: string; kurz: string; website?: boolean }[]).filter((v) => v.website)
 
 /** Sprungziel, wie GitHub es aus der Überschrift bildet: „0.1.0 (01.01.2027)“ wird „010-01012027“ */
 function stelle(version: string) {
