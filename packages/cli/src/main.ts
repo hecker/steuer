@@ -29,6 +29,7 @@ const HILFE = `Aufruf:
   pnpm steuern konto   <datei> --auszug <auszug> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
   pnpm steuern anteilstausch <datei> [--json | --schreiben]
   pnpm steuern umfang                      was unterstützt ist und was nicht
+  pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
 
 Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
 --xml: Voranmeldung als Datei zum Hochladen in „Mein ELSTER“. Speichern mit > ustva.xml. Es wird nichts versendet.

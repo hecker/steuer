@@ -104,6 +104,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 - Versionen, Freigabe und fehlerhafte Versionen: `docs/freigabe.md`. Eine Freigabe startet nur der Eigentümer.
 - Neues Steuerjahr: `docs/neues-steuerjahr.md`. Widersprechen sich amtliche Quellen, gilt die Rangfolge in `CONTRIBUTING.md`.
 - Nach Änderungen am Wissen, an `packages/rechenkern/wissen/seiten` oder am Umfang: `pnpm wissen`.
+- Ein npm-Paket zum Ausprobieren baut `pnpm npm-paket <ordner>`. Veröffentlichen darf nur der Eigentümer.
 - Nach Änderungen an Skills: `pnpm skills`. Skills nennen keine Werkzeuge eines einzelnen Agenten.
 - Pull Request: Trag unter „Wer hat was geprüft?“ nur ein, was du wirklich geprüft hast. Trag nie etwas für einen Menschen ein und stimm nie für ihn der CLA zu.
 - Vor dem Commit: `pnpm check`. Gemergt wird nur von `@hecker`.
