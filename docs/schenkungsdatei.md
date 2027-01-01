@@ -54,7 +54,7 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 | `wert` | Wert der **ganzen** Immobilie am Tag `am`, auch wenn `an` nur einen Anteil bekommt. Schulden und Nießbrauch nicht selbst abziehen |
 | `wertLaut` | `"bescheid"` (Bescheid über den Grundbesitzwert), `"gutachten"`, `"kaufpreis"` oder `"erwartet"`. Nur mit einem Bescheid steht der Wert fest |
 | `anteil` | was `an` davon bekommt, z. B. `"1/2"`, für alles `"1/1"` |
-| `flaechen` | `gesamt`: ganze Wohn- und Nutzfläche. `vermietet`: davon als Wohnung vermietet, auch wenn sie gerade leer steht und wieder vermietet wird. Umsonst überlassen zählt nicht, Gewerbe auch nicht. In Anführungszeichen mit zwei Nachkommastellen: `"87,50"`. Für ein unbebautes Grundstück `null` |
+| `flaechen` | `gesamt`: ganze Wohn- und Nutzfläche. `vermietet`: davon als Wohnung vermietet, auch wenn sie gerade leer steht und wieder vermietet wird. Umsonst überlassen zählt nicht, Gewerbe auch nicht. Garagen, Nebenräume und Nebengebäude nicht mitzählen. In Anführungszeichen mit zwei Nachkommastellen: `"87,50"`. Für ein unbebautes Grundstück `null` |
 | `familienheim` | siehe unten, sonst `null` |
 | `schulden` | Liste mit `was` und `betrag`, sonst `[]`: nur der Teil, den `an` sofort übernimmt, und Zahlungen für die Immobilie, z. B. an Geschwister. Ein Kredit gehört hierher, wenn er für Kauf, Bau, Umbau oder Erhalt war. Eine Grundschuld allein reicht nicht. Was der Schenker weiter bezahlt, gehört nicht hierher |
 | `nutzungsrecht` | siehe unten, sonst `null` |
@@ -65,7 +65,7 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 
 ### `familienheim`
 
-Steuerfrei bleibt die selbst bewohnte Wohnung nur in diesen Fällen (§ 13 Abs. 1 Nr. 4a bis 4c ErbStG):
+Steuerfrei bleibt die selbst bewohnte Hauptwohnung nur in diesen Fällen (§ 13 Abs. 1 Nr. 4a bis 4c ErbStG):
 
 | Wer | Was |
 | --- | --- |
@@ -75,8 +75,8 @@ Steuerfrei bleibt die selbst bewohnte Wohnung nur in diesen Fällen (§ 13 Abs. 
 
 | Feld | Bedeutung |
 | --- | --- |
-| `flaeche` | Wohnfläche dieser Wohnung. Die Grenze von 200 m² rechnet das Programm |
-| `lebensmittelpunkt` | nur bei einer Schenkung: `true`, wenn das Paar dort gemeinsam hauptsächlich lebt |
+| `flaeche` | Wohnfläche dieser Wohnung. Nur eine Immobilie in der Datei kann ein Familienheim haben. Die Grenze von 200 m² rechnet das Programm |
+| `lebensmittelpunkt` | `true`, wenn das die Hauptwohnung ist. Bei einer Schenkung: das Paar lebt dort gemeinsam. Im Erbfall: `an` lebt dort oder wird es nach dem Einzug. Eine Ferien- oder Zweitwohnung, auch am Arbeitsort oder fürs Wochenende, ist nicht steuerfrei: dann `familienheim` auf `null` |
 | `verstorbenerWohnteDort` | nur im Erbfall: `"bis-zuletzt"`, `"zwingend-verhindert"`, z. B. wegen Pflege im Heim, oder `"nein"` |
 | `einzugAm` | nur im Erbfall: Tag, seit dem `an` dort wohnt, auch wenn das schon vorher war. Steht der Einzug noch aus: `null`. Nach sechs Monaten bricht das Programm ab |
 

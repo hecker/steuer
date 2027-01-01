@@ -23,8 +23,8 @@ function leseFamilienheim(l: HoldingLeser, kopf: Kopf, heute: Tag): Familienheim
     l.melde(erbfall ? "Steuerfrei erben können ein Familienheim nur Ehepartner, Kinder und Enkel, deren Elternteil nicht mehr lebt (§ 13 Abs. 1 Nr. 4b und 4c ErbStG). Sonst null eintragen."
       : "Steuerfrei verschenken kann man ein Familienheim nur an den Ehe- oder Lebenspartner (§ 13 Abs. 1 Nr. 4a ErbStG). Sonst null eintragen.");
   }
+  l.nur("lebensmittelpunkt", true, `Steuerfrei ist nur die Wohnung, in der ${erbfall ? "du hauptsächlich lebst oder nach dem Einzug leben wirst" : "ihr gemeinsam euren Lebensmittelpunkt habt"}, keine Ferien- oder Zweitwohnung (R E 13.3 Abs. 2${erbfall ? " und R E 13.4 Abs. 3 und 7" : ""} ErbStR). Sonst „familienheim“ auf null setzen.`);
   if (!erbfall) {
-    l.nur("lebensmittelpunkt", true, "Steuerfrei ist nur die Wohnung, in der ihr gemeinsam euren Lebensmittelpunkt habt, keine Ferien- oder Zweitwohnung. Sonst „familienheim“ auf null setzen.");
     l.unbekannteFelder();
     return { flaeche, einzugAm: null, pflege: false };
   }
@@ -34,7 +34,7 @@ function leseFamilienheim(l: HoldingLeser, kopf: Kopf, heute: Tag): Familienheim
   const spaetestens = plusMonate(kopf.am, ladeWissen("schenkung-immobilie", jahrVon(kopf.am)).wert("familienheimEinzugMonate"));
   if (einzugAm !== null && einzugAm > heute) l.melde("„einzugAm“ liegt in der Zukunft. Bist du noch nicht eingezogen, null eintragen.");
   else if ((einzugAm ?? heute) > spaetestens) {
-    l.melde(`Der Einzug war nicht bis ${tagAlsText(spaetestens)}, also sechs Monate nach dem Tod. Dann musst du dem Finanzamt zeigen, warum es nicht früher ging (BFH, II R 37/16). Ob das reicht, entscheidet das Programm nicht. Das wird nicht unterstützt.`);
+    l.melde(`Der Einzug war nicht bis ${tagAlsText(spaetestens)}, also sechs Monate nach dem Tod. Dann musst du dem Finanzamt zeigen, warum es nicht früher ging (BFH, II R 37/16). Ob das reicht, entscheidet das Programm nicht. Konntest du aus zwingenden Gründen nicht einziehen, z. B. wegen Pflegebedürftigkeit oder weil das Kind minderjährig ist, kann die Befreiung trotzdem gelten (R E 13.4 Abs. 2 und 7 ErbStR). Beides wird nicht unterstützt, kläre es mit einer Steuerberatung.`);
   }
   l.unbekannteFelder();
   return { flaeche, einzugAm, pflege: gewohnt === "zwingend-verhindert" };

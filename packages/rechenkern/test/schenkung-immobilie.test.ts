@@ -26,7 +26,7 @@ const erbfall = (verhaeltnis: string, immobilien: object[], rest: object = {}) =
   art: "erbfall", verhaeltnis, urkunde: "keine", bekanntSeit: AM, erbfallkosten: { nachgewiesen: "0,00", pauschale: "0,00" },
   ...(verhaeltnis === "kind" ? { geburtstag: "1980-05-01" } : {}), ...(["kind", "ehepartner"].includes(verhaeltnis) ? { versorgungsbezuege: false } : {}), ...rest,
 });
-const heim = (flaeche: number, rest: object = {}) => ({ flaeche: euro(flaeche), verstorbenerWohnteDort: "bis-zuletzt", einzugAm: "2027-02-01", ...rest });
+const heim = (flaeche: number, rest: object = {}) => ({ flaeche: euro(flaeche), lebensmittelpunkt: true, verstorbenerWohnteDort: "bis-zuletzt", einzugAm: "2027-02-01", ...rest });
 const rechne = (d: object, heute = HEUTE) => berechneSchenkung(JSON.stringify(d), heute);
 const bricht = (d: object, meldung: RegExp, heute = HEUTE) => assert.throws(() => rechne(d, heute), (f) => f instanceof SteuernFehler && meldung.test(f.message));
 
@@ -81,7 +81,7 @@ test("Übrige Schulden zählen nicht, soweit sie auf Steuerfreies entfallen (§ 
   assert.deepEqual([e.wertCent, e.steuerCent], [16_500_000, 0]);
   // Fällt die Befreiung weg: 300.000 + 200.000 − 50.000 − 15.000 = 435.000, minus 400.000 = 35.000, 7 % = 2.450
   assert.equal(e.ohneFamilienheimCent, 245_000);
-  assert.match(e.hinweise.join("\n"), /rückwirkend weg\. Die Steuer wäre dann 2\.450,00 €/);
+  assert.match(e.hinweise.join("\n"), /Fällt sie ganz weg, wäre die Steuer 2\.450,00 €/);
   // Nur vermietet: Haus 500.000, Konto 500.000, Vermächtnis 100.000. 50.000 auf das Haus, davon 10 % = 5.000 zählen nicht.
   // 450.000 + 500.000 − 95.000 = 855.000
   const v = erbfall("sonstige", [immo(500_000, { flaechen: qm(100, 100) })], { positionen: [{ was: "Konto", betrag: "500000,00" }], abzuege: [{ was: "Vermächtnis", betrag: "100000,00", art: "allgemein" }] });
@@ -169,6 +169,30 @@ test("Einzug in sechs Monaten, auch wenn die Frist auf einen Sonntag fällt", ()
   bricht(d("2026-08-31", null), /nicht bis 28\.02\.2027/, "2027-03-01");
   bricht(d("2027-01-04", "2027-07-01"), /in der Zukunft/);
   assert.match(rechne(erbfall("kind", [immo(400_000, { familienheim: heim(100, { verstorbenerWohnteDort: "zwingend-verhindert" }) })])).hinweise.join(), /Pflegegrad/);
+});
+
+test("Familienheim nur als Hauptwohnung und nur eines (R E 13.3 Abs. 2, R E 13.4 Abs. 3 und 7)", () => {
+  const zweitwohnung = immo(600_000, { familienheim: heim(100, { lebensmittelpunkt: false }) });
+  for (const v of ["kind", "ehepartner"]) bricht(erbfall(v, [zweitwohnung]), /hauptsächlich lebst.*Ferien- oder Zweitwohnung/);
+  const { lebensmittelpunkt: _, ...ohneFrage } = heim(100);
+  bricht(erbfall("kind", [immo(600_000, { familienheim: ohneFrage })]), /„lebensmittelpunkt“ fehlt/);
+  const frei = immo(600_000, { familienheim: heim(100) });
+  const pauschale = { erbfallkosten: { nachgewiesen: "0,00", pauschale: "15000,00" } };
+  bricht(erbfall("kind", [frei, frei], pauschale), /Mehr als ein Familienheim/);
+  // Zweites Haus steuerpflichtig: 600.000 − 15.000 − 400.000 = 185.000, 11 % = 20.350
+  assert.equal(rechne(erbfall("kind", [frei, immo(600_000)], pauschale)).steuerCent, 2_035_000);
+  const geschenkt = immo(600_000, { familienheim: { flaeche: "100,00", lebensmittelpunkt: true } });
+  bricht(schenkung([geschenkt, geschenkt], { verhaeltnis: "ehepartner" }), /Mehr als ein Familienheim/);
+});
+
+test("Quellen nur zu dem, was vorkommt", () => {
+  const titel = (d: object) => rechne(d).quellen.map((q) => q.titel).join("\n");
+  const vermietet = titel(schenkung([immo(400_000, { flaechen: qm(100, 100) })]));
+  assert.match(vermietet, /§ 13d ErbStG/);
+  assert.doesNotMatch(vermietet, /Familienheim|Nießbrauch|§ 16 BewG/);
+  const geerbt = titel(erbfall("kind", [immo(400_000, { familienheim: heim(100) })]));
+  assert.match(geerbt, /§ 13 ErbStG[\s\S]*II R 37\/16/);
+  assert.doesNotMatch(geerbt, /§ 13d ErbStG|§ 311b/);
 });
 
 test("Familienheim unter Eheleuten geschenkt: ganz frei, ohne Frist", () => {

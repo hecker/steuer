@@ -520,7 +520,7 @@
 - Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)
 - Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht
 - Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen und Immobilien trägst du selbst ein
-- Familienheim, wenn der Einzug länger als sechs Monate dauert, der Verstorbene ohne zwingenden Grund ausgezogen war oder jemand ein Nutzungsrecht daran hat
+- Familienheim, wenn es mehr als eines ist, der Einzug länger als sechs Monate dauert, auch aus zwingenden Gründen, der Verstorbene ohne zwingenden Grund ausgezogen war oder jemand ein Nutzungsrecht daran hat
 - Immobilien, die beim Teilen des Erbes oder wegen Testament oder Vertrag an jemand anderen gehen
 - Immobilien mit Schulden und Nutzungsrechten, die zusammen so hoch sind wie ihr Wert oder höher
 - Nießbrauch oder Wohnrecht nur an einem Teil des Hauses, wenn das Haus zugleich vermietet ist oder der Jahreswert über der Grenze für diesen Teil liegt

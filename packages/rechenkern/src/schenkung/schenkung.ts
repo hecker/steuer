@@ -116,7 +116,7 @@ function rechne(d: Schenkungsdatei, heute: Tag): Schenkungsergebnis {
   const { klasse, freibetragCent } = einordnung(d.verhaeltnis, d.art, wissen);
   const hinweise: string[] = [];
 
-  const immobilien = d.immobilien.length > 0 ? d.immobilien.map((i) => rechneImmobilie(i, d, ladeWissen("schenkung-immobilie", jahrVon(d.am)))) : [];
+  const immobilien = d.immobilien.map((i) => rechneImmobilie(i, d, ladeWissen("schenkung-immobilie", jahrVon(d.am))));
   const rechnung: Schenkungsergebnis["rechnung"] = immobilien.map((i) => ({ titel: `Immobilie: ${i.was}`, schritte: i.schritte }));
   const erwerb: Rechenschritt[] = [...immobilien.map((i) => ({ text: i.was, betragCent: i.restCent })), ...d.positionen.map((p) => ({ text: p.was, betragCent: p.betrag })), ...d.abzuege.map((p) => ({ text: p.was, betragCent: -p.betrag }))];
   const nichtAbgezogen = nichtAbziehbar(d, immobilien);

@@ -80,6 +80,7 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   }
   if (datei.urkunde === "testament-eroeffnet" && !erbfall) l.melde("„testament-eroeffnet“ gibt es nur im Erbfall.");
   if (datei.urkunde === "deutscher-notar" && erbfall) l.melde("„deutscher-notar“ gibt es nur bei einer Schenkung. Im Erbfall zählt nur, ob ein Testament oder Erbvertrag in Deutschland eröffnet wurde: dann „testament-eroeffnet“, sonst „keine“. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht.");
+  if (immobilien.filter((i) => i.familienheim).length > 1) l.melde("Mehr als ein Familienheim wird nicht unterstützt. Hauptsächlich leben kann man nur in einer Wohnung. Trag bei den anderen Immobilien „familienheim“ null ein.");
   if (erbfall && datei.abzuege.some((a) => a.art === "kosten")) l.melde("„kosten“ gibt es nur bei einer Schenkung. Kosten im Erbfall gehören zu „erbfallkosten“.");
   if (immobilien.length > 0 && !erbfall && datei.urkunde !== "deutscher-notar") l.melde("Wer eine Immobilie in Deutschland verschenkt, braucht dafür einen Notar (§ 311b BGB). Trag bei „urkunde“ „deutscher-notar“ ein. Andere Wege werden nicht unterstützt.");
   if (datei.positionen.length === 0 && immobilien.length === 0) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");

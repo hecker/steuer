@@ -138,8 +138,8 @@ export function immobilienhinweise(d: Schenkungsdatei, heute: Tag, steuerCent: C
     if (f && !schenkung) {
       const jahre = wissen.wert("familienheimJahre");
       if (f.einzugAm === null) termine.push({ am: plusMonate(d.am, wissen.wert("familienheimEinzugMonate")), was: `${i.was}: bis dahin selbst einziehen. Gerechnet ist, als wärst du rechtzeitig eingezogen` });
-      termine.push({ am: nachJahren(d.am, jahre), was: `${i.was}: bis dahin selbst darin wohnen und Eigentümer bleiben, sonst entfällt die Befreiung ganz` });
-      hinweise.push(`${i.was}: Ziehst du vor Ablauf von ${jahre} Jahren aus, vermietest, verkaufst oder verschenkst du, fällt die Befreiung rückwirkend weg${ohneFamilienheimCent === null ? "" : `. Die Steuer wäre dann ${alsText(ohneFamilienheimCent)}`}. Das musst du dem Finanzamt melden (§ 153 Abs. 2 AO). Ausnahme nur aus zwingenden Gründen, z. B. Pflege im Heim.`);
+      termine.push({ am: nachJahren(d.am, jahre), was: `${i.was}: bis dahin selbst hauptsächlich darin wohnen und Eigentümer bleiben, sonst entfällt die Befreiung ganz oder teilweise` });
+      hinweise.push(`${i.was}: Ziehst du vor Ablauf von ${jahre} Jahren aus, vermietest, verkaufst oder verschenkst du, fällt die Befreiung rückwirkend weg, bei einem Teil der Wohnung entsprechend${ohneFamilienheimCent === null ? "" : `. Fällt sie ganz weg, wäre die Steuer ${alsText(ohneFamilienheimCent)}`}. Das musst du dem Finanzamt melden (§ 153 Abs. 2 AO). Ausnahme nur aus zwingenden Gründen, z. B. Pflege im Heim.`);
       if (f.pflege) hinweise.push(`${i.was}: Dass der Verstorbene aus zwingenden Gründen nicht mehr dort wohnte, musst du belegen, z. B. mit dem Pflegegrad.`);
     }
     if (i.schulden.length > 0) hinweise.push(`${i.was}: Eine Schuld gehört nur hierher, wenn sie für Kauf, Bau, Umbau oder Erhalt dieser Immobilie war oder die Gegenleistung für sie ist, und du sie sofort übernimmst. Eine Grundschuld allein reicht nicht.`);
@@ -169,11 +169,32 @@ export function immobilienhinweise(d: Schenkungsdatei, heute: Tag, steuerCent: C
   return { hinweise, termine: termine.sort((a, b) => (a.am < b.am ? -1 : a.am > b.am ? 1 : 0)) };
 }
 
-/** Quellen zu Immobilien, mit der Tabelle nur, wenn sie gebraucht wurde */
+/** Diese Quellen zeigt das Ergebnis nur, wenn der Fall vorkommt. Alle anderen gelten für jede Immobilie. */
+const NUR_WENN: Readonly<Record<string, (d: Schenkungsdatei, i: Immobilie) => boolean>> = {
+  erbstg10: (_, i) => i.schulden.length > 0 || i.nutzungsrecht !== null || i.familienheim !== null || (i.flaechen?.vermietet ?? 0) > 0,
+  drucksache: (d) => d.abzuege.some((a) => a.art === "allgemein"),
+  erbstg13: (_, i) => i.familienheim !== null,
+  handbuch13: (_, i) => i.familienheim !== null,
+  einzug: (d, i) => d.art === "erbfall" && i.familienheim !== null,
+  erbstg13d: (_, i) => (i.flaechen?.vermietet ?? 0) > 0,
+  handbuch13d: (_, i) => (i.flaechen?.vermietet ?? 0) > 0,
+  estdv11d: (_, i) => (i.flaechen?.vermietet ?? 0) > 0,
+  handbuch7: (d) => d.art === "schenkung",
+  handbuch9: (d) => d.art === "schenkung",
+  bgb311b: (d) => d.art === "schenkung",
+  grestg3: (d, i) => d.art === "schenkung" && (i.schulden.length > 0 || i.nutzungsrecht !== null),
+  teilentgelt: (d, i) => d.art === "schenkung" && i.schulden.length > 0,
+  bewg14: (_, i) => i.nutzungsrecht !== null,
+  bewg15: (_, i) => i.nutzungsrecht !== null,
+  bewg16: (_, i) => i.nutzungsrecht !== null,
+  niessbrauch: (_, i) => i.nutzungsrecht?.art === "niessbrauch",
+};
+
 export function immobilienquellen(d: Schenkungsdatei): Quelle[] {
   if (d.immobilien.length === 0) return [];
   const themen = ["schenkung-immobilie", ...(d.immobilien.some((i) => i.nutzungsrecht && !i.nutzungsrecht.imWertEnthalten) ? ["vervielfaeltiger"] : [])];
-  return themen.flatMap((t) => Object.values(ladeWissen(t, jahrVon(d.am)).datei.quellen));
+  return themen.flatMap((t) => Object.entries(ladeWissen(t, jahrVon(d.am)).datei.quellen))
+    .filter(([id]) => !NUR_WENN[id] || d.immobilien.some((i) => NUR_WENN[id]?.(d, i))).map(([, q]) => q);
 }
 
 /** Zeilen für die Anzeige (§ 30 Abs. 4 Nr. 3 ErbStG) */

@@ -39,7 +39,7 @@ Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json` oder mit Haus 
 - Liegt sie in Deutschland? Welcher Anteil daran wird übertragen?
 - Gibt es einen Bescheid über den Wert, ein Gutachten oder einen Kaufpreis aus dem letzten Jahr? Sonst nur ein Betrag, den der Mensch selbst nennt (`erwartet`). Schlag nie einen vor. Wie das Finanzamt bewertet, steht in `docs/schenkungsdatei.md`.
 - Wie groß ist die ganze Fläche, und was davon ist als Wohnung vermietet? Zahlt dort wirklich jemand Miete?
-- Wohnte der Verstorbene bis zuletzt dort? Zieht der Erbe selbst ein, und wann? Bei Eheleuten: Lebt ihr dort zusammen?
+- Wohnte der Verstorbene bis zuletzt dort? Zieht der Erbe selbst ein, und wann? Lebt er dort hauptsächlich, oder ist es nur eine Zweit-, Ferien- oder Wochenendwohnung? Die ist nicht steuerfrei. Bei Eheleuten: Lebt ihr dort zusammen?
 - Welche Kredite übernimmst du sofort? Wofür waren sie? Zahlt der Schenker etwas davon weiter?
 - Behält jemand Nießbrauch oder Wohnrecht? Auf Lebenszeit, für das ganze Haus, für wen, was ist es im Jahr wert? Hat das Gutachten das Recht schon abgezogen?
 - Geht die Immobilie wegen Testament, Vertrag oder Teilung des Erbes an jemand anderen?
