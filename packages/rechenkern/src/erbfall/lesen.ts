@@ -5,7 +5,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  ANNAHMEN, AUFENTHALTE, BETRIEBSARTEN, type Betriebsangaben, ERBFALL_AUSSCHLUESSE, ERBFALL_FORMAT, type ErbfallAusschluss, type Erbfalldatei, type Nacherklaerungsangaben, type Testamentangaben,
+  ANNAHMEN, AUFENTHALTE, BETRIEBSARTEN, UMSATZSTEUER, type Betriebsangaben, ERBFALL_AUSSCHLUESSE, ERBFALL_FORMAT, type ErbfallAusschluss, type Erbfalldatei, type Nacherklaerungsangaben, type Testamentangaben,
 } from "./format.ts";
 
 const FRUEHESTES_JAHR = 1990;
@@ -35,7 +35,6 @@ const leseTestament = (l: HoldingLeser): Testamentangaben => ({
 
 const leseBetrieb = (l: HoldingLeser): Betriebsangaben => ({
   art: l.auswahl("art", BETRIEBSARTEN),
-  kleinunternehmer: l.antwort("kleinunternehmer"),
   fortgefuehrtSeit: oderNull(l, "fortgefuehrtSeit", () => l.tag("fortgefuehrtSeit")),
   geschlossenAm: oderNull(l, "geschlossenAm", () => l.tag("geschlossenAm")),
 });
@@ -79,12 +78,13 @@ export function leseErbfall(inhalt: string, heute: Tag): Erbfalldatei {
     bekanntSeit: l.tag("bekanntSeit"),
     annahme: l.auswahl("annahme", ANNAHMEN),
     letzterWohnsitzNurAusland: l.antwort("letzterWohnsitzNurAusland"),
-    aufenthaltErbe: l.auswahl("aufenthaltErbe", AUFENTHALTE),
+    aufenthaltBeiFristbeginn: oderNull(l, "aufenthaltBeiFristbeginn", () => l.auswahl("aufenthaltBeiFristbeginn", AUFENTHALTE)),
     testament: unterabschnitt(l, "testament", leseTestament),
     erben: l.ganzeZahl("erben", 1, 1000),
     aufteilung: unterabschnitt(l, "aufteilung", (a) => ({ am: a.tag("am"), rueckwirkend: a.antwort("rueckwirkend") })),
     verheiratet: l.antwort("verheiratet"),
     steuerberatung: l.antwort("steuerberatung"),
+    umsatzsteuer: l.auswahl("umsatzsteuer", UMSATZSTEUER),
     offeneJahre: l.liste("offeneJahre", (j) => j.ganzeZahl("jahr", FRUEHESTES_JAHR, todesjahr - 1)).sort((a, b) => a - b),
     nachlass: {
       immobilie: n.antwort("immobilie"),
@@ -112,6 +112,9 @@ export function leseErbfall(inhalt: string, heute: Tag): Erbfalldatei {
     pruefeTag("fortgefuehrtSeit", betrieb?.fortgefuehrtSeit);
     pruefeTag("geschlossenAm", betrieb?.geschlossenAm);
     if (betrieb?.fortgefuehrtSeit && betrieb.geschlossenAm && betrieb.geschlossenAm < betrieb.fortgefuehrtSeit) l.melde("„geschlossenAm“ liegt vor „fortgefuehrtSeit“.");
+    const begonnen = datei.testament?.bekanntgabe !== null;
+    if (begonnen && datei.aufenthaltBeiFristbeginn === null) l.melde("„aufenthaltBeiFristbeginn“ fehlt. Wo warst du an dem Tag, an dem die Frist begann? Bei einem Testament ist das meist der Tag der Bekanntgabe durch das Gericht.");
+    if (!begonnen && datei.aufenthaltBeiFristbeginn !== null) l.melde("Das Gericht hat das Testament noch nicht bekannt gegeben, also hat die Frist noch nicht begonnen. Schreib bei „aufenthaltBeiFristbeginn“ null. Trag später ein, wo du am Tag der Bekanntgabe warst.");
     if (datei.aufteilung && datei.erben === 1) l.melde("Bei nur einem Erben gibt es keine Aufteilung. Schreib bei „aufteilung“ null.");
     if (datei.nachlass.vermietung && !datei.nachlass.immobilie) l.melde("„vermietung“ ist true, „immobilie“ aber false. Gehört die vermietete Immobilie zum Nachlass, setz beides auf true. Untervermietung wird nicht unterstützt.");
     if (new Set(datei.offeneJahre).size < datei.offeneJahre.length) l.melde("In „offeneJahre“ steht ein Jahr doppelt.");

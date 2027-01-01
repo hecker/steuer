@@ -25,12 +25,13 @@ Die Liste hängt vom heutigen Tag ab. Ändert sich etwas, z. B. weil ein Testame
 | `bekanntSeit` | Tag, an dem `erbe` vom Tod wusste und davon, dass und warum er oder sie erbt |
 | `annahme` | `"offen"`: noch nicht entschieden. `"angenommen"`: Erbe ausdrücklich angenommen oder Erbschein beantragt. `"ausgeschlagen"` bricht ab, weil die Liste dann nicht gilt |
 | `letzterWohnsitzNurAusland` | `true`, wenn die verstorbene Person zuletzt nur im Ausland gewohnt hat. Gilt dann ausländisches Erbrecht oder ist das unklar, setz auch `auslaendischesRecht` auf `true` |
-| `aufenthaltErbe` | Wo `erbe` war, als die Nachricht kam: `"deutschland"`, `"ausland-wohnsitz"` (lebt dort) oder `"ausland-reise"` (nur zu Besuch oder im Urlaub) |
+| `aufenthaltBeiFristbeginn` | Wo `erbe` an dem Tag **war**, an dem die Frist zur Ausschlagung begann. Ohne Testament ist das `bekanntSeit`. Mit Testament ist es der Tag der Bekanntgabe durch das Gericht, oder `bekanntSeit`, wenn das später war. `"deutschland"`, auch wenn `erbe` im Ausland lebt und nur zu Besuch hier war. `"ausland-wohnsitz"`: war an diesem Tag im Ausland und lebt dort. `"ausland-reise"`: war nur zu Besuch oder im Urlaub dort. `null`, wenn das Gericht das Testament noch nicht bekannt gegeben hat. Trag es danach gleich nach |
 | `testament` | `null` ohne Testament. Sonst siehe unten, auch bei einem Erbvertrag ohne Gegenleistung |
 | `erben` | Zahl der Erben, `erbe` mitgezählt |
 | `aufteilung` | `null`, solange der Nachlass nicht ganz verteilt ist. Sonst `am` (Tag der verbindlichen Vereinbarung) und `rueckwirkend` (`true`, wenn sie ab dem Todestag gilt) |
 | `verheiratet` | `true`, wenn die verstorbene Person verheiratet war oder in eingetragener Lebenspartnerschaft lebte |
 | `steuerberatung` | `true`, wenn eine Steuerberatung oder ein Lohnsteuerhilfeverein die Erklärungen macht |
+| `umsatzsteuer` | `"ja"`, wenn die verstorbene Person Umsatzsteuer erklären musste. Das geht auch ohne Betrieb, z. B. bei einem vermieteten Laden, einer Ferienwohnung oder einer Solaranlage. `"nein"`, wenn sicher nicht, z. B. als Kleinunternehmer. Sonst `"unklar"` |
 | `offeneJahre` | Jahre vor dem Todesjahr, für die noch eine Einkommensteuererklärung fehlt: `[{ "jahr": 2025 }]`, sonst `[]` |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
@@ -50,7 +51,7 @@ Die Liste hängt vom heutigen Tag ab. Ändert sich etwas, z. B. weil ein Testame
 | `depot` | Konto mit Zinsen, Aktien, Fonds oder andere Wertpapiere |
 | `firmenanteile` | Anteile an einer GmbH oder UG |
 | `ausland` | irgendetwas davon liegt im Ausland, z. B. ein Konto |
-| `betrieb` | `null` ohne Betrieb. Sonst `art` (`"gewerbe"` oder `"freiberuf"`), `kleinunternehmer`, `fortgefuehrtSeit` und `geschlossenAm`, beide mit Tag oder `null`. Wird ein Betrieb ab dem Todestag weitergeführt, ist das der Todestag |
+| `betrieb` | `null` ohne Betrieb. Sonst `art` (`"gewerbe"` oder `"freiberuf"`), `fortgefuehrtSeit` und `geschlossenAm`, beide mit Tag oder `null`. Wird ein Betrieb ab dem Todestag weitergeführt, ist das der Todestag |
 
 ## `unversteuert`
 
@@ -64,6 +65,8 @@ Die Liste hängt vom heutigen Tag ab. Ändert sich etwas, z. B. weil ein Testame
 | `jahre` | je Jahr vor dem Todesjahr `jahr` und `abgegebenIn`: das Kalenderjahr, in dem die Erklärung beim Finanzamt ankam, oder `null`, wenn es nie eine gab |
 
 ## Was die Liste bedeutet
+
+Oben steht die Ausschlagung, dann fehlende Einnahmen, dann die Termine der nächsten sechs Wochen. Danach kommt, was vorbei ist, was keinen festen Tag hat, und alles Spätere. Endet die Ausschlagung erst in mehr als sechs Wochen, steht sie bei den späteren Terminen.
 
 | Anzeige | `dringlichkeit` | Bedeutung |
 | --- | --- | --- |

@@ -38,16 +38,18 @@ Frag nur das:
 - Wann war der Todesfall, und seit wann weißt du, dass du erbst?
 - Hast du das Erbe schon angenommen, z. B. einen Erbschein beantragt? Oder überlegst du noch?
 - Gibt es ein Testament? Hat das Nachlassgericht dir schon geschrieben, und wann kam der Brief an?
+- **Wo warst du an dem Tag, an dem die Frist begann?** Ohne Testament ist das der Tag, an dem du vom Erbe erfahren hast. Mit Testament ist es meist der Tag, an dem der Brief vom Gericht kam. Nenn den Tag in der Frage. Es zählt, wo der Mensch war, nicht wo er gemeldet ist.
 
 Ist noch offen, ob der Mensch erben will, klär auch gleich den Auslandsbezug und die Fragen aus `ausschluss`. Davon hängt die Frist ab. Füll die Datei so weit wie nötig und nenn die Frist zur Ausschlagung zuerst. Sag dazu: Ein Brief oder eine E-Mail reicht nicht, und die Erklärung muss bis dahin beim Gericht sein.
 
 ## 2. Der Rest, in Ruhe
 
-- Wo hat die verstorbene Person zuletzt gelebt? Wo warst du, als du davon erfahren hast: in Deutschland, dauerhaft im Ausland oder nur auf Reisen?
+- Wo hat die verstorbene Person zuletzt gelebt?
 - Erbst du allein oder mit anderen? Ist schon alles verbindlich verteilt, ab wann gilt das?
 - War sie verheiratet? Macht eine Steuerberatung die Erklärungen? Für welche Jahre fehlt noch eine?
 - Was gehört dazu: Immobilie, Miete, Konten und Wertpapiere, Anteile an einer GmbH oder UG, etwas im Ausland?
 - Gab es einen Betrieb oder eine freie Tätigkeit? Läuft er weiter oder ist er geschlossen, seit wann?
+- Musste sie Umsatzsteuer erklären? Frag auch ohne Betrieb danach, z. B. bei einem vermieteten Laden, einer Ferienwohnung oder einer Solaranlage. Weiß der Mensch es nicht, nimm `unklar`.
 
 Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/erbfall/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
 
@@ -66,7 +68,7 @@ pnpm steuern erbfall ~/Steuern/erbfall/erbfall.json
 1. **Was als Erstes ansteht**, höchstens drei Punkte, mit Tag und nächstem Schritt. Steht dort „War bis“, frag zuerst, ob es schon erledigt ist.
 2. **Was später kommt**, als kurze Liste mit Tagen. Biete an, sie als Datei zu speichern.
 3. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“, in Alltagssprache.
-4. Bei fehlenden Einnahmen: Sag nie, ein Jahr sei verjährt. Die Tabelle nennt nur, wann die Frist frühestens endet.
+4. Bei fehlenden Einnahmen: Sag nie, ein Jahr sei verjährt. Die Tabelle nennt nur, bis wann er mindestens mit einer Nachforderung rechnen sollte.
 
 Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 

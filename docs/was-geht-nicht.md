@@ -573,7 +573,7 @@
 - Die letzte Einkommensteuererklärung selbst: Das Programm nennt nur, bis wann sie fällig ist. Ob sie Pflicht ist, entscheidet es nicht
 - Steuervorteile beim Erben eines Betriebs oder von GmbH-Anteilen, ihre Bedingungen und Anträge (§§ 13a bis 13c, 19a, 28a ErbStG)
 - Nachlass in mehreren Schritten verteilen, Ausgleichszahlungen zwischen Erben und der Verkauf geerbter Sachen
-- Ob eine Steuer verjährt ist. Das Programm nennt nur, wann die Frist frühestens endet. Sie kann viel länger laufen
+- Ob eine Steuer verjährt ist. Das Programm nennt nur, bis wann du mindestens mit einer Nachforderung rechnen solltest. Es kann länger dauern
 - Selbstanzeige nach § 371 AO
 - Steuern und Fristen im Ausland, und Meldungen über Beteiligungen im Ausland (§ 138 Abs. 2 AO)
 - Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin

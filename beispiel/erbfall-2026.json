@@ -6,12 +6,13 @@
   "bekanntSeit": "2026-12-14",
   "annahme": "offen",
   "letzterWohnsitzNurAusland": false,
-  "aufenthaltErbe": "deutschland",
+  "aufenthaltBeiFristbeginn": "deutschland",
   "testament": null,
   "erben": 2,
   "aufteilung": null,
   "verheiratet": false,
   "steuerberatung": false,
+  "umsatzsteuer": "ja",
   "offeneJahre": [{ "jahr": 2025 }],
   "nachlass": {
     "immobilie": true,
@@ -21,7 +22,6 @@
     "ausland": false,
     "betrieb": {
       "art": "gewerbe",
-      "kleinunternehmer": false,
       "fortgefuehrtSeit": null,
       "geschlossenAm": null
     }

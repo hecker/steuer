@@ -5,10 +5,10 @@ import { ERBFALL_AUSSCHLUESSE, type Erbfallergebnis, SteuernFehler, berechneErbf
 const HEUTE = "2027-12-31";
 const ohne = Object.fromEntries(Object.keys(ERBFALL_AUSSCHLUESSE).map((k) => [k, false]));
 const leer = { immobilie: false, vermietung: false, depot: false, firmenanteile: false, ausland: false, betrieb: null };
-const laden = { art: "gewerbe", kleinunternehmer: false, fortgefuehrtSeit: null, geschlossenAm: null };
+const laden = { art: "gewerbe", fortgefuehrtSeit: null, geschlossenAm: null };
 const datei = (rest: object = {}, nachlass: object = {}) => ({
   format: "steuern-erbfall/1", verstorben: "Ada Erfunden", erbe: "Bo Erfunden", todestag: "2027-03-01", bekanntSeit: "2027-03-01", annahme: "offen",
-  letzterWohnsitzNurAusland: false, aufenthaltErbe: "deutschland", testament: null, erben: 1, aufteilung: null, verheiratet: false, steuerberatung: false,
+  letzterWohnsitzNurAusland: false, aufenthaltBeiFristbeginn: "deutschland", testament: null, erben: 1, aufteilung: null, verheiratet: false, steuerberatung: false, umsatzsteuer: "ja",
   offeneJahre: [], nachlass: { ...leer, ...nachlass }, unversteuert: null, ausschluss: ohne, ...rest,
 });
 const am = (tag: string, rest: object = {}, nachlass: object = {}) => datei({ todestag: tag, bekanntSeit: tag, ...rest }, nachlass);
@@ -39,15 +39,15 @@ test("Ausschlagung: Landesfeiertag verschiebt nicht, steht aber im Hinweis", () 
 
 test("Ausschlagung mit Auslandsbezug: sechs Monate, am Monatsende der letzte Tag", () => {
   // 31.08.2026 + 6 Monate = 28.02.2027, ein Sonntag
-  assert.equal(frist(rechne(am("2026-08-31", { aufenthaltErbe: "ausland-wohnsitz" })), "ausschlagung"), "2027-03-01");
+  assert.equal(frist(rechne(am("2026-08-31", { aufenthaltBeiFristbeginn: "ausland-wohnsitz" })), "ausschlagung"), "2027-03-01");
   assert.equal(frist(rechne(am("2027-03-01", { letzterWohnsitzNurAusland: true })), "ausschlagung"), "2027-09-01");
-  const reise = rechne(am("2027-03-01", { aufenthaltErbe: "ausland-reise" }));
+  const reise = rechne(am("2027-03-01", { aufenthaltBeiFristbeginn: "ausland-reise" }));
   assert.equal(frist(reise, "ausschlagung"), "2027-04-12");
   assert.ok(hinweis(reise, /nicht sicher/));
 });
 
 test("Ausschlagung: Beginn mit Kenntnis, bei Testament nicht vor der Bekanntgabe", () => {
-  const mit = (bekanntgabe: string | null) => datei({ bekanntSeit: "2027-03-08", testament: { bekanntgabe, eroeffnetUndVerhaeltnisKlar: false } });
+  const mit = (bekanntgabe: string | null) => datei({ bekanntSeit: "2027-03-08", aufenthaltBeiFristbeginn: bekanntgabe ? "deutschland" : null, testament: { bekanntgabe, eroeffnetUndVerhaeltnisKlar: false } });
   assert.equal(frist(rechne(datei({ bekanntSeit: "2027-03-08" })), "ausschlagung"), "2027-04-19");
   assert.equal(frist(rechne(mit("2027-04-12")), "ausschlagung"), "2027-05-24");
   // Bekanntgabe vor der Kenntnis: Die spätere Kenntnis zählt.
@@ -56,6 +56,34 @@ test("Ausschlagung: Beginn mit Kenntnis, bei Testament nicht vor der Bekanntgabe
   assert.equal(ohneBrief?.frist, "2027-04-19");
   assert.match(ohneBrief?.rechenweg ?? "", /sichere Tag/);
   assert.match(ohneBrief?.tun.join(" ") ?? "", /Frag heute noch/);
+});
+
+test("Ausschlagung: Es zählt der Aufenthalt am Tag, an dem die Frist beginnt", () => {
+  // Lebt im Ausland, erfährt dort am 03.11.2026 davon. Bekanntgabe am 14.12.2026.
+  const mit = (aufenthaltBeiFristbeginn: string | null, bekanntgabe: string | null = "2026-12-14") =>
+    datei({ todestag: "2026-11-02", bekanntSeit: "2026-11-03", aufenthaltBeiFristbeginn, testament: { bekanntgabe, eroeffnetUndVerhaeltnisKlar: false } });
+  // An dem Tag in Deutschland: 14.12.2026 + 42 Tage = Montag, 25.01.2027
+  assert.equal(frist(rechne(mit("deutschland")), "ausschlagung"), "2027-01-25");
+  // An dem Tag im Ausland: 14.06.2027, Montag. Die Liste nennt den Tag, auf den es ankommt.
+  const ausland = suche(rechne(mit("ausland-wohnsitz"), "2027-01-01"), "ausschlagung");
+  assert.equal(ausland?.frist, "2027-06-14");
+  assert.match(ausland?.tun[0] ?? "", /am 14\.12\.2026 im Ausland/);
+  // Noch keine Bekanntgabe: sechs Wochen ab 03.11.2026 = Dienstag, 15.12.2026. Der Aufenthalt steht noch nicht fest.
+  assert.equal(frist(rechne(mit(null, null)), "ausschlagung"), "2026-12-15");
+  bricht(mit("ausland-wohnsitz", null), /noch nicht begonnen/);
+  bricht(mit(null), /Wo warst du an dem Tag/);
+  bricht(datei({ aufenthaltBeiFristbeginn: null }), /Wo warst du an dem Tag/);
+});
+
+test("Reihenfolge: nahe Termine vor Aufgaben ohne Tag, spätere danach", () => {
+  const unversteuert = { selbstBeteiligt: false, verfahrenOderPruefung: false, ausserhalbEuEfta: false, jahre: [{ jahr: 2024, abgegebenIn: 2025 }] };
+  const d = am("2026-12-12", { bekanntSeit: "2026-12-14", offeneJahre: [{ jahr: 2025 }], unversteuert }, { depot: true });
+  assert.deepEqual(ids(rechne(d, "2027-01-11")), ["ausschlagung", "nacherklaerung", "umsatzsteuer", "einkommensteuer-2025", "testament-abgeben", "depot", "anzeige-erbschaft", "einkommensteuer-2026"]);
+  // Die Anzeige bis 15.03.2027 rückt 42 Tage vorher auf, am 01.02.2027
+  const stelle = (heute: string) => { const l = ids(rechne(d, heute)); return l.indexOf("anzeige-erbschaft") < l.indexOf("depot"); };
+  assert.deepEqual([stelle("2027-01-31"), stelle("2027-02-01")], [false, true]);
+  // Sechs Monate Zeit: Die Ausschlagung verdrängt nichts, was bald fällig ist.
+  assert.equal(ids(rechne(am("2026-12-12", { aufenthaltBeiFristbeginn: "ausland-wohnsitz" }), "2027-01-11"))[0], "umsatzsteuer");
 });
 
 test("Ausschlagung steht oben, am letzten Tag noch offen, danach vorbei", () => {
@@ -100,16 +128,25 @@ test("Offene Jahre: bekannter Termin oder gleich beim Finanzamt fragen", () => {
   assert.match(suche(e, "einkommensteuer-2022")?.tun.join(" ") ?? "", /31\.12\.2026/);
 });
 
-test("Umsatzsteuer: ein Monat ab Todestag, nicht bei Kleinunternehmern", () => {
-  const mit = (tag: string, b: object = {}) => rechne(am(tag, {}, { betrieb: { ...laden, ...b } }));
+test("Umsatzsteuer: ein Monat ab Todestag, auch ohne Betrieb", () => {
+  const mit = (tag: string, umsatzsteuer = "ja") => rechne(am(tag, { umsatzsteuer }, { betrieb: laden }));
   assert.equal(frist(mit("2027-03-01"), "umsatzsteuer"), "2027-04-01");
   // 31.01. + 1 Monat = 28.02.2027, Sonntag
   assert.equal(frist(mit("2027-01-31"), "umsatzsteuer"), "2027-03-01");
   // 01.04.2027 + 1 Monat = 1. Mai, Samstag und Feiertag
   assert.equal(frist(mit("2027-04-01"), "umsatzsteuer"), "2027-05-03");
-  const klein = mit("2027-03-01", { kleinunternehmer: true });
+  const klein = mit("2027-03-01", "nein");
   assert.equal(suche(klein, "umsatzsteuer"), undefined);
   assert.ok(hinweis(klein, /Kleinunternehmer/));
+  // Vermieteter Laden ohne Betrieb
+  const n = { immobilie: true, vermietung: true };
+  assert.equal(frist(rechne(datei({}, n)), "umsatzsteuer"), "2027-04-01");
+  const unklar = suche(rechne(datei({ umsatzsteuer: "unklar" }, n)), "umsatzsteuer");
+  assert.equal(unklar?.frist, "2027-04-01");
+  assert.match(unklar?.was ?? "", /^Klären/);
+  const ohneSteuer = rechne(datei({ umsatzsteuer: "nein" }, n));
+  assert.equal(suche(ohneSteuer, "umsatzsteuer"), undefined);
+  assert.ok(hinweis(ohneSteuer, /Auch beim Vermieten kann Umsatzsteuer anfallen/));
 });
 
 test("Betrieb melden: weitergeführt, geschlossen, beides oder noch offen", () => {
@@ -132,7 +169,7 @@ test("Haftung nach § 27 HGB: drei Monate, nicht verschoben, nie vor dem Ende de
   const n = { betrieb: laden };
   // 06.03. + 3 Monate = Sonntag, 06.06.2027. Das Programm nennt den sicheren Tag.
   assert.equal(frist(rechne(am("2027-03-06", { annahme: "angenommen" }, n)), "betrieb-haftung"), "2027-06-06");
-  const ausland = { aufenthaltErbe: "ausland-wohnsitz" };
+  const ausland = { aufenthaltBeiFristbeginn: "ausland-wohnsitz" };
   assert.equal(frist(rechne(am("2027-03-01", ausland, n)), "betrieb-haftung"), "2027-09-01");
   assert.equal(frist(rechne(am("2027-03-01", { ...ausland, annahme: "angenommen" }, n)), "betrieb-haftung"), "2027-06-01");
 });

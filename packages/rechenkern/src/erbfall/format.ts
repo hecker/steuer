@@ -6,9 +6,12 @@ export const ERBFALL_FORMAT = "steuern-erbfall/1";
 export const ANNAHMEN = ["offen", "angenommen", "ausgeschlagen"] as const;
 export type Annahme = (typeof ANNAHMEN)[number];
 
-/** Wo sich der Erbe aufhielt, als er vom Erbe erfuhr. `ausland-reise`: nur zu Besuch oder im Urlaub dort */
+/** Wo der Erbe an dem Tag war, an dem die Frist zur Ausschlagung beginnt (§ 1944 Abs. 3 BGB). `ausland-reise`: nur zu Besuch oder im Urlaub dort */
 export const AUFENTHALTE = ["deutschland", "ausland-wohnsitz", "ausland-reise"] as const;
 export type Aufenthalt = (typeof AUFENTHALTE)[number];
+
+/** Musste die verstorbene Person Umsatzsteuer erklären? Auch ohne Betrieb möglich, z. B. bei einem vermieteten Laden. */
+export const UMSATZSTEUER = ["ja", "nein", "unklar"] as const;
 
 export const BETRIEBSARTEN = ["gewerbe", "freiberuf"] as const;
 
@@ -32,7 +35,6 @@ export interface Testamentangaben {
 
 export interface Betriebsangaben {
   art: (typeof BETRIEBSARTEN)[number];
-  kleinunternehmer: boolean;
   /** Seit diesem Tag führen die Erben ihn weiter. null: nicht */
   fortgefuehrtSeit: Tag | null;
   /** Tag, an dem er geschlossen wurde. null: nicht */
@@ -60,7 +62,8 @@ export interface Erbfalldatei {
   annahme: Annahme;
   /** Letzter Wohnsitz nur im Ausland, es gilt aber deutsches Erbrecht */
   letzterWohnsitzNurAusland: boolean;
-  aufenthaltErbe: Aufenthalt;
+  /** null, solange das Gericht ein Testament noch nicht bekannt gegeben hat: Dann hat die Frist noch nicht begonnen */
+  aufenthaltBeiFristbeginn: Aufenthalt | null;
   testament: Testamentangaben | null;
   /** Zahl der Erben, den Erben dieser Datei mitgezählt */
   erben: number;
@@ -68,6 +71,7 @@ export interface Erbfalldatei {
   aufteilung: { am: Tag; rueckwirkend: boolean } | null;
   verheiratet: boolean;
   steuerberatung: boolean;
+  umsatzsteuer: (typeof UMSATZSTEUER)[number];
   /** Jahre vor dem Todesjahr, für die noch eine Einkommensteuererklärung fehlt */
   offeneJahre: number[];
   nachlass: {
@@ -90,7 +94,7 @@ export const ERBFALL_NICHT_UNTERSTUETZT: readonly string[] = [
   "Die letzte Einkommensteuererklärung selbst: Das Programm nennt nur, bis wann sie fällig ist. Ob sie Pflicht ist, entscheidet es nicht",
   "Steuervorteile beim Erben eines Betriebs oder von GmbH-Anteilen, ihre Bedingungen und Anträge (§§ 13a bis 13c, 19a, 28a ErbStG)",
   "Nachlass in mehreren Schritten verteilen, Ausgleichszahlungen zwischen Erben und der Verkauf geerbter Sachen",
-  "Ob eine Steuer verjährt ist. Das Programm nennt nur, wann die Frist frühestens endet. Sie kann viel länger laufen",
+  "Ob eine Steuer verjährt ist. Das Programm nennt nur, bis wann du mindestens mit einer Nachforderung rechnen solltest. Es kann länger dauern",
   "Selbstanzeige nach § 371 AO",
   "Steuern und Fristen im Ausland, und Meldungen über Beteiligungen im Ausland (§ 138 Abs. 2 AO)",
   "Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin",

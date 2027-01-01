@@ -17,6 +17,12 @@
       "url": "https://www.gesetze-im-internet.de/bgb/__1944.html",
       "geprueft": "2027-01-01"
     },
+    "bgh1944": {
+      "titel": "BGH, Beschluss vom 16.01.2019, IV ZB 20/18 (Tagesausflug ins Ausland)",
+      "url": "https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE312162019&psml=bsjrsprod.psml&max=true",
+      "geprueft": "2027-01-01",
+      "hinweis": "Ein Tagesausflug verlängert die Frist nicht. Ob eine längere Reise genügt, lässt der Beschluss offen."
+    },
     "bgb1945": {
       "titel": "§ 1945 BGB",
       "url": "https://www.gesetze-im-internet.de/bgb/__1945.html",
@@ -155,6 +161,11 @@
       "url": "https://www.gesetze-im-internet.de/estg/__32a.html",
       "geprueft": "2027-01-01"
     },
+    "estg37": {
+      "titel": "§ 37 EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__37.html",
+      "geprueft": "2027-01-01"
+    },
     "esth26": {
       "titel": "Einkommensteuer-Handbuch 2025, H 26 „Tod eines Ehegatten“",
       "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/III-Veranlagung-25-30/Paragraf-26/inhalt.html",
@@ -188,6 +199,11 @@
     "erbengemeinschaft": {
       "titel": "BMF-Schreiben vom 14.03.2006, geändert am 27.12.2018, Erbengemeinschaft und ihre Auseinandersetzung, Tz. 1 bis 9",
       "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-13/I/inhalt.html",
+      "geprueft": "2027-01-01"
+    },
+    "ustg2": {
+      "titel": "§ 2 UStG",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__2.html",
       "geprueft": "2027-01-01"
     },
     "ustg16": {
@@ -258,7 +274,7 @@
     "umsatzsteuerMonate": {
       "wert": 1,
       "einheit": "Monat",
-      "text": "Umsatzsteuererklärung nach dem Ende des Betriebs oder dem Tod des Unternehmers",
+      "text": "Umsatzsteuererklärung, wenn die Tätigkeit nur einen Teil des Jahres dauerte. Dass auch der Tod das Jahr verkürzt, ist aus § 16 Abs. 3 UStG und Abschnitt 2.6 Abs. 5 UStAE hergeleitet",
       "quelle": "ustg18",
       "stelle": "Abs. 3 Satz 2",
       "geprueft": "2027-01-01",

@@ -26,7 +26,7 @@ export interface Nacherklaerungsjahr {
   art: "berichtigen" | "nachholen";
   /** Jahr, an dessen Ende die Festsetzungsfrist zu laufen beginnt, im Zweifel das spätere */
   beginn: number;
-  /** Frühestens am Ende dieses Jahres endet die Frist, je nachdem, was passiert ist */
+  /** Bis zum Ende dieses Jahres ist mindestens mit einer Nachforderung zu rechnen, je nachdem, was passiert ist */
   ende: { normal: number; leichtfertig: number; hinterzogen: number };
 }
 
@@ -61,12 +61,12 @@ const nachMonaten = (ab: Tag, monate: number): { frist: Tag; rechenweg: string }
   amWerktag(plusMonate(ab, monate), `${monate} ${monate === 1 ? "Monat" : "Monate"} ab ${tagAlsText(ab)}`, "§ 108 Abs. 3 AO");
 
 /** Ohne Bekanntgabe durch das Gericht läuft bei einem Testament noch keine Frist. Gerechnet wird dann der frühere, sichere Tag. */
-function ausschlagungsfrist({ d, w }: Lage): { frist: Tag; rechenweg: string; ohneVerschiebung: Tag } {
+function ausschlagungsfrist({ d, w }: Lage): { ab: Tag; frist: Tag; rechenweg: string; ohneVerschiebung: Tag } {
   const ab = spaeterer(d.bekanntSeit, d.testament?.bekanntgabe ?? d.bekanntSeit);
-  const lang = d.letzterWohnsitzNurAusland || d.aufenthaltErbe === "ausland-wohnsitz";
+  const lang = d.letzterWohnsitzNurAusland || d.aufenthaltBeiFristbeginn === "ausland-wohnsitz";
   const dauer = lang ? w.wert("ausschlagungMonateAusland") : w.wert("ausschlagungWochen");
   const ende = lang ? plusMonate(ab, dauer) : plusTage(ab, dauer * 7);
-  return { ...amWerktag(ende, `${dauer} ${lang ? "Monate" : "Wochen"} ab ${tagAlsText(ab)}`, "§ 193 BGB"), ohneVerschiebung: ende };
+  return { ab, ...amWerktag(ende, `${dauer} ${lang ? "Monate" : "Wochen"} ab ${tagAlsText(ab)}`, "§ 193 BGB"), ohneVerschiebung: ende };
 }
 
 function erbeEntscheiden(lage: Lage): Aufgabe[] {
@@ -80,7 +80,7 @@ function erbeEntscheiden(lage: Lage): Aufgabe[] {
     }));
   }
   if (d.annahme === "angenommen") return liste;
-  const { frist, rechenweg } = ausschlagungsfrist(lage);
+  const { ab, frist, rechenweg } = ausschlagungsfrist(lage);
   const nochNicht = d.testament !== null && d.testament.bekanntgabe === null;
   liste.push(aufgabe(lage, {
     id: "ausschlagung", was: "Entscheiden, ob du das Erbe annimmst", frist,
@@ -88,6 +88,7 @@ function erbeEntscheiden(lage: Lage): Aufgabe[] {
     tun: frist < heute ? [
       nochNicht ? "Der sichere Tag ist vorbei. Die Frist läuft bei einem Testament aber erst ab der Bekanntgabe durch das Gericht. Frag heute noch beim Nachlassgericht nach." : "Die Frist ist vorbei. Ohne Ausschlagung gilt das Erbe als angenommen. Willst du es nicht, frag sofort eine Anwaltskanzlei.",
     ] : [
+      ...(d.aufenthaltBeiFristbeginn === "ausland-wohnsitz" && !d.letzterWohnsitzNurAusland ? [`Die sechs Monate gelten nur, weil du am ${tagAlsText(ab)} im Ausland warst. Warst du an diesem Tag in Deutschland, auch nur zu Besuch, hast du nur sechs Wochen. Ändere dann die Datei.`] : []),
       "Wer erben will, muss hier nichts tun. Nach der Frist gilt das Erbe als angenommen, auch mit allen Schulden.",
       "Wer nicht erben will, erklärt das persönlich beim Nachlassgericht oder lässt die Unterschrift beglaubigen, z. B. im Notariat. Ein einfacher Brief oder eine E-Mail reicht nicht.",
       "Die Erklärung muss bis zu diesem Tag beim Gericht ankommen. Mach früh einen Termin. Auch das Nachlassgericht an deinem Wohnort nimmt sie an.",
@@ -97,7 +98,7 @@ function erbeEntscheiden(lage: Lage): Aufgabe[] {
   }));
   hinweise.push("Schlägst du aus, geht das Erbe an andere, oft an deine Kinder. Für sie läuft eine eigene Frist.");
   hinweise.push("Die übrigen Aufgaben gelten, wenn du erbst. Liegt ein Termin beim Finanzamt vor deiner Entscheidung, bitte dort um mehr Zeit.");
-  if (d.aufenthaltErbe === "ausland-reise" && !d.letzterWohnsitzNurAusland) hinweise.push("Du warst nur auf Reisen im Ausland, als du vom Erbe erfahren hast. Ob dann sechs Monate gelten, ist nicht sicher. Gerechnet sind deshalb die kürzeren sechs Wochen.");
+  if (d.aufenthaltBeiFristbeginn === "ausland-reise" && !d.letzterWohnsitzNurAusland) hinweise.push("Du warst nur auf Reisen im Ausland, als die Frist begann. Ein Tagesausflug verlängert sie nicht (BGH, IV ZB 20/18). Bei längeren Reisen ist das nicht sicher. Gerechnet sind deshalb die kürzeren sechs Wochen.");
   if (d.letzterWohnsitzNurAusland) hinweise.push("Die sechs Monate gelten nur, wenn wirklich deutsches Erbrecht gilt, z. B. weil das im Testament steht. Lass das sofort in einem Notariat prüfen.");
   return liste;
 }
@@ -159,6 +160,7 @@ function einkommensteuer(lage: Lage): Aufgabe[] {
     hinweise.push(`Ehe- oder Lebenspartner: Für ${todesjahr} ist noch eine gemeinsame Erklärung möglich, zusammen mit den Erben. Im Jahr ${todesjahr + 1} gilt für die verwitwete Person meist noch der günstigere Splittingtarif (§ 26, § 32a Abs. 6 EStG).`);
     hinweise.push("Die Frist für die gemeinsame Erklärung richtet sich auch nach deinen eigenen Einkünften, wenn du der Ehe- oder Lebenspartner bist.");
   }
+  hinweise.push("Verlangt das Finanzamt noch Vorauszahlungen für die verstorbene Person, bitte es schriftlich, sie anzupassen (§ 37 Abs. 3 EStG).");
   hinweise.push("Verluste, die die verstorbene Person nicht verrechnet hat, gehen nicht auf die Erben über. In einer gemeinsamen Erklärung mit dem Ehepartner für das Todesjahr zählen sie noch (R 10d Abs. 9 EStR).");
   hinweise.push("Wird eine Frist für eine Steuererklärung knapp, bitte das Finanzamt vorher schriftlich um mehr Zeit (§ 109 AO). Ein Todesfall ist ein guter Grund, ein Anspruch besteht nicht.");
   if (d.steuerberatung) hinweise.push("Das Finanzamt kann die Erklärung auch früher verlangen. Dann gilt sein Schreiben (§ 149 Abs. 4 AO).");
@@ -220,24 +222,35 @@ function gemeinschaft(lage: Lage): Aufgabe[] {
   return liste;
 }
 
+/** Hängt nicht am Betrieb: Auch wer vermietet oder Strom verkauft, ist Unternehmer (§ 2 Abs. 1 UStG). */
+function umsatzsteuer(lage: Lage): Aufgabe[] {
+  const { d, w, hinweise } = lage;
+  const n = d.nachlass;
+  if (d.umsatzsteuer === "nein") {
+    if (n.betrieb) hinweise.push("Du hast angegeben, dass keine Umsatzsteuererklärung nötig war, z. B. wegen der Kleinunternehmerregelung. Verlangt das Finanzamt trotzdem eine, gilt dessen Frist (§ 18 Abs. 3, § 19 Abs. 1 UStG).");
+    if (n.vermietung) hinweise.push("Auch beim Vermieten kann Umsatzsteuer anfallen, z. B. bei einem Laden, einem Büro, einer Ferienwohnung oder einem Stellplatz. Sieh in den alten Steuerbescheiden nach. Dann gilt eine Frist von nur einem Monat ab dem Todestag.");
+    return [];
+  }
+  const unklar = d.umsatzsteuer === "unklar";
+  return [aufgabe(lage, {
+    id: "umsatzsteuer", was: unklar ? `Klären, ob für ${d.verstorben} eine Umsatzsteuererklärung nötig ist` : `Letzte Umsatzsteuererklärung für ${d.verstorben}`, ...nachMonaten(d.todestag, w.wert("umsatzsteuerMonate")),
+    tun: [
+      ...(unklar ? ["Sieh nach alten Umsatzsteuerbescheiden oder Voranmeldungen, oder frag beim Finanzamt. War keine Erklärung nötig, ist hier nichts zu tun."] : []),
+      "Mit dem Tod endet das Umsatzsteuerjahr. Deshalb gilt hier nur ein Monat statt der üblichen Frist, auch mit Steuerberatung.",
+      "Das ergibt sich aus dem Gesetz. Eine amtliche Stelle, die den Todesfall ausdrücklich nennt, kennen wir nicht. Halte dich an den früheren Tag oder frag das Finanzamt.",
+      "Ist das nicht zu schaffen, bitte das Finanzamt gleich schriftlich um mehr Zeit.",
+      "Offene Voranmeldungen bis zum Todestag gehören auch dazu. Sie sind in der Regel am 10. Tag nach ihrem Zeitraum fällig.",
+    ],
+    grundlage: "§ 2 Abs. 1, § 16 Abs. 3, § 18 Abs. 1 und 3 UStG, Abschnitt 2.6 Abs. 5 UStAE",
+  })];
+}
+
 function betrieb(lage: Lage): Aufgabe[] {
   const { d, w, hinweise } = lage;
   const b = d.nachlass.betrieb;
   if (!b) return [];
   const gewerbe = b.art === "gewerbe";
   const liste: Aufgabe[] = [];
-  if (b.kleinunternehmer) hinweise.push("Als Kleinunternehmer war die verstorbene Person von der Umsatzsteuererklärung befreit. Verlangt das Finanzamt trotzdem eine, gilt dessen Frist (§ 19 Abs. 1 UStG).");
-  else {
-    liste.push(aufgabe(lage, {
-      id: "umsatzsteuer", was: `Letzte Umsatzsteuererklärung für ${d.verstorben}`, ...nachMonaten(d.todestag, w.wert("umsatzsteuerMonate")),
-      tun: [
-        "Mit dem Tod endet das Umsatzsteuerjahr des Unternehmers. Deshalb gilt hier nur ein Monat statt der üblichen Frist, auch mit Steuerberatung.",
-        "Ist das nicht zu schaffen, bitte das Finanzamt gleich schriftlich um mehr Zeit.",
-        "Offene Voranmeldungen bis zum Todestag gehören auch dazu. Sie sind in der Regel am 10. Tag nach ihrem Zeitraum fällig.",
-      ],
-      grundlage: "§ 16 Abs. 3, § 18 Abs. 1 und 3 UStG, Abschnitt 2.6 Abs. 5 UStAE",
-    }));
-  }
   const meldung = (id: string, was: string, ab: Tag, weiter: boolean): Aufgabe => aufgabe(lage, {
     id, was, ...nachMonaten(ab, w.wert("betriebsmeldungMonate")),
     tun: [
@@ -273,7 +286,7 @@ function betrieb(lage: Lage): Aufgabe[] {
     id: "betrieb-gewinn", was: `Gewinn des Betriebs bis zum Todestag, ${jahr}`, ...erklaerungsfrist(lage, jahr),
     tun: [
       "Schließ die Zahlen am Todestag ab: Bis dahin zählt der Gewinn für die verstorbene Person, danach für die Erben. Die Gewinnermittlung gehört zur letzten Einkommensteuererklärung.",
-      ...(gewerbe ? [`Lag der Gewerbeertrag über ${alsText(w.wert("gewerbesteuerGrenze"))}, kommt eine Gewerbesteuererklärung dazu. Führt ihr den Betrieb weiter, gilt er für die Gewerbesteuer als neu gegründet.`] : []),
+      ...(gewerbe ? [`Lag der Gewerbeertrag über ${alsText(w.wert("gewerbesteuerGrenze"))}, kommt eine Gewerbesteuererklärung dazu. Dasselbe gilt, wenn das Finanzamt für das Jahr davor einen Gewerbeverlust festgestellt hat. Führt ihr den Betrieb weiter, gilt er für die Gewerbesteuer als neu gegründet.`] : []),
     ],
     grundlage: gewerbe ? "§ 149 AO, § 2 Abs. 5 GewStG, § 25 GewStDV" : "§ 149 AO",
   }));
@@ -344,20 +357,28 @@ function nacherklaerung(lage: Lage): { aufgaben: Aufgabe[]; jahre: Nacherklaerun
   };
 }
 
-const RANG: Record<Dringlichkeit, number> = { vorbei: 1, sofort: 2, termin: 3, klaeren: 4 };
-/** Die Ausschlagung steht immer oben: Nur diese Frist lässt sich nicht verlängern. */
-const rang = (a: Aufgabe): number => (a.id === "ausschlagung" ? 0 : RANG[a.dringlichkeit]);
+/** Termine in dieser Zeit stehen vor Aufgaben ohne festen Tag. So lang wie die kurze Frist zur Ausschlagung. */
+const BALD_TAGE = 42;
+
+/** Oben steht, was sich nicht verlängern lässt oder keinen Aufschub verträgt: Ausschlagung, dann fehlende Einnahmen. */
+function rang(a: Aufgabe, heute: Tag): number {
+  const spaeter = a.dringlichkeit === "termin" && a.frist !== null && a.frist > plusTage(heute, BALD_TAGE);
+  if (spaeter) return 5;
+  if (a.id === "ausschlagung") return 0;
+  if (a.id === "nacherklaerung") return 1;
+  return { termin: 2, vorbei: 3, sofort: 4, klaeren: 6 }[a.dringlichkeit];
+}
 
 /** Was nach einem Todesfall steuerlich zu tun ist, mit Fristen. Beträge rechnet diese Funktion nicht. */
 export function berechneErbfall(inhalt: string, heute: Tag): Erbfallergebnis {
   const d = leseErbfall(inhalt, heute);
   const lage: Lage = { d, w: ladeWissen("erbfall", jahrVon(d.todestag)), heute, hinweise: [] };
   const nach = nacherklaerung(lage);
-  const aufgaben = [...erbeEntscheiden(lage), ...nach.aufgaben, anzeigeErbschaft(lage), ...betrieb(lage), ...depotUndAnteile(lage), ...einkommensteuer(lage), ...gemeinschaft(lage)];
+  const aufgaben = [...erbeEntscheiden(lage), ...nach.aufgaben, anzeigeErbschaft(lage), ...umsatzsteuer(lage), ...betrieb(lage), ...depotUndAnteile(lage), ...einkommensteuer(lage), ...gemeinschaft(lage)];
   if (aufgaben.some((a) => a.dringlichkeit === "vorbei")) lage.hinweise.unshift("Mindestens ein Tag ist schon vorbei. Ist das erledigt, ist alles gut. Sonst hol es bald nach oder ruf beim Finanzamt an. Bei der Ausschlagung hilft nur eine Anwaltskanzlei.");
   return {
     verstorben: d.verstorben, erbe: d.erbe, todestag: d.todestag, heute,
-    aufgaben: aufgaben.sort((a, b) => rang(a) - rang(b) || (a.frist ?? "").localeCompare(b.frist ?? "")),
+    aufgaben: aufgaben.sort((a, b) => rang(a, heute) - rang(b, heute) || (a.frist ?? "").localeCompare(b.frist ?? "")),
     nacherklaerung: nach.jahre,
     hinweise: [...new Set(lage.hinweise)],
     quellen: Object.values(lage.w.datei.quellen), nichtUnterstuetzt: ERBFALL_NICHT_UNTERSTUETZT,
