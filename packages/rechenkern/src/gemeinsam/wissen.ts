@@ -90,6 +90,8 @@ import immobilienkauf2027 from "../../wissen/2027/immobilienkauf.json" with { ty
 import vermietung2025 from "../../wissen/2025/vermietung.json" with { type: "json" };
 import vermietung2026 from "../../wissen/2026/vermietung.json" with { type: "json" };
 import verspaetung2026 from "../../wissen/2026/verspaetung.json" with { type: "json" };
+import immobilienverkauf2025 from "../../wissen/2025/immobilienverkauf.json" with { type: "json" };
+import immobilienverkauf2027 from "../../wissen/2027/immobilienverkauf.json" with { type: "json" };
 import { SteuernFehler } from "./fehler.ts";
 
 export interface Quelle {
@@ -100,7 +102,7 @@ export interface Quelle {
 }
 
 export interface Wert {
-  /** null, solange der Wert offen ist */
+  /** null, solange der Wert offen ist, oder wenn eine belegte Regel keine Zahl hat */
   wert: number | null;
   einheit: string;
   text: string;
@@ -223,6 +225,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   pruefung2027,
   // § 6 AStG gilt seit 2022 unverändert. 2025 steht allein, weil nur dafür die Formularzeilen belegt sind.
   wegzug2025, { ...wegzug2027, jahr: 2026 }, wegzug2027,
+  // Das Recht ist für alle drei Jahre gleich, die Ausnahme bei Scheidung gilt in allen offenen Fällen (§ 52 Abs. 31 EStG). Die Zeilen sind nur für 2025 belegt.
+  immobilienverkauf2025, { ...immobilienverkauf2027, jahr: 2026 }, immobilienverkauf2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Die Regeln zur Abgabe gelten für heute, nicht für ein Steuerjahr. Der Erlass ist in der Fassung 2026 gelesen.
@@ -295,6 +299,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   erbfall: "Erbfall",
   pruefung: "Nachfragen und Prüfungen",
   wegzug: "Umzug ins Ausland",
+  immobilienverkauf: "Immobilienverkauf",
   offenlegung: "Offenlegung",
   abgabe: "Prüfung vor der Abgabe",
   liquidation: "Liquidation",

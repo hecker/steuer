@@ -182,6 +182,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Aufbewahrung: Ob sich auch die Jahre aus § 147 Abs. 3 AO verschieben, wenn der 31.12. auf ein Wochenende fällt. Das Programm verschiebt nur die Frist des Finanzamts.
 - Berichtigung: Wie viele Tage „unverzüglich“ sind (§ 153 Abs. 1 AO). Eine feste Zahl haben wir in Gesetz und AEAO nicht gefunden. Das Programm nennt keine.
 - Export: Der Beschreibungsstandard für die `index.xml` ist nur auf Anfrage beim Hersteller der Prüfsoftware zu bekommen. Das Programm schreibt CSV und eine eigene Beschreibung der Felder.
+- Immobilienverkauf: Ob sich das Ende der zehn Jahre an einem Samstag, Sonntag oder Feiertag verschiebt (§ 23 Abs. 1 Satz 1 Nr. 1 EStG, § 108 Abs. 3 AO). Liegt der Vertrag in diesen Tagen, bricht das Programm ab.
+- Immobilienverkauf: Ob bei der eigenen Nutzung in den letzten drei Jahren der Tag des Vertrags oder der Übergabe zählt. Kommt es darauf an, bricht das Programm ab.
+- Immobilienverkauf: Wie das Finanzamt die Ausnahme bei Scheidung auslegt (§ 23 Abs. 1 Satz 1 Nr. 1 Satz 4 EStG, seit Dezember 2026). Ein BMF-Schreiben gab es am 01.01.2027 nicht. Das Programm rechnet nach dem Gesetz und weist darauf hin.
+- Immobilienverkauf: Ob eigene Kosten für eine Schenkung oder Erbschaft den Gewinn mindern, und ob ein Verkauf unter der Freigrenze in die Anlage SO gehört. Das Programm weist darauf hin.
+- Immobilienverkauf: Die Zeilen der Anlage SO für 2026 und 2027. Der Vordruck für 2025 ist in einem Nachdruck gelesen.
 - Umzug ins Ausland: Wie einzelne Tage mehrerer Zeiten bei der Grenze von sieben Jahren zu Monaten werden (§ 6 Abs. 2 AStG). Kommt es darauf an, bricht das Programm ab.
 - Umzug ins Ausland: Wie ein Betrag auf sieben Raten verteilt wird, der sich nicht glatt teilen lässt, und ob auch der Soli in Raten geht (§ 6 Abs. 4 AStG). Die erste Rate trägt die übrigen Cent, in den Raten steckt nur die Einkommensteuer.
 - Umzug ins Ausland: Ob sich der 31. Juli und das Ende der Rückkehrfrist am Wochenende verschieben, und ob die weiteren Raten später beginnen, wenn die erste ins neue Jahr rutscht. Das Programm nennt den früheren Tag.

@@ -5,7 +5,7 @@ export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
   "Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)",
   "Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs",
   ...AUSLAND_NICHT_UNTERSTUETZT,
-  "Private Verkäufe außer Krypto, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei",
+  "Private Verkäufe außer Krypto und Immobilien, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei",
   "Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester",
   "Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)",
   "Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln",

@@ -5,6 +5,7 @@ import { ANTEILSTAUSCH_FORMAT } from "../anteilstausch/format.ts";
 import { AUSKUNFT_FORMAT } from "../auskunft/format.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import { GEWST_FORMAT } from "../gewerbesteuer/format.ts";
+import { IMMOBILIENVERKAUF_FORMAT } from "../immobilienverkauf/format.ts";
 import { KRYPTO_FORMAT } from "../krypto/format.ts";
 import { OFFENLEGUNG_FORMAT } from "../offenlegung/format.ts";
 import { SCHENKUNG_FORMAT } from "../schenkung/format.ts";
@@ -45,7 +46,7 @@ export function frageAb(frage: string): Tag | null {
 /** Listen mit diesem Zusatz im Namen betreffen nur diese Dateien. Ein anderer Zusatz zählt immer. */
 const THEMEN: Readonly<Record<string, readonly string[]>> = {
   schenkung: [SCHENKUNG_FORMAT], offenlegung: [OFFENLEGUNG_FORMAT], gewerbesteuer: [GEWST_FORMAT], auskunft: [AUSKUNFT_FORMAT],
-  geldanlage: [KRYPTO_FORMAT, ANLAGE_KAP_FORMAT], vermietung: [VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT], anteilstausch: [ANTEILSTAUSCH_FORMAT], liquidation: [LIQUIDATION_FORMAT], feststellung: [FESTSTELLUNG_FORMAT],
+  geldanlage: [KRYPTO_FORMAT, ANLAGE_KAP_FORMAT], vermietung: [VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT], immobilienverkauf: [IMMOBILIENVERKAUF_FORMAT], anteilstausch: [ANTEILSTAUSCH_FORMAT], liquidation: [LIQUIDATION_FORMAT], feststellung: [FESTSTELLUNG_FORMAT],
 };
 
 /** Gehört die Liste zu dem, was abgegeben wird? Nur ein anderes Jahr oder ein bekanntes anderes Thema schließt sie aus. */

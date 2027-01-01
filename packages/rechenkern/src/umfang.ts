@@ -35,6 +35,7 @@ import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { ABRUF_NICHT_UNTERSTUETZT } from "./konto/auszugsdatei.ts";
+import { IMMOBILIENVERKAUF_AUSSCHLUESSE, IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT } from "./immobilienverkauf/format.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { LIQUIDATION_AUSSCHLUESSE, LIQUIDATION_NICHT_UNTERSTUETZT } from "./liquidation/format.ts";
 import { LOHNSTEUER_AUSSCHLUESSE, LOHNSTEUER_NICHT_UNTERSTUETZT } from "./lohn/anmeldung-format.ts";
@@ -114,7 +115,7 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien",
-    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto und Miete aus einigen anderen Staaten",
+    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen, Krypto, dem privaten Verkauf einer Immobilie und Miete aus einigen anderen Staaten",
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(EST_AUSSCHLUESSE), ...Object.values(AUSLAND_AUSSCHLUESSE)],
@@ -262,6 +263,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("auszahlungsvergleich"),
     nichtUnterstuetzt: AUSZAHLUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AUSZAHLUNG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze",
+    fuerWen: "Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb",
+    jahre: unterstuetzteJahre("immobilienverkauf"),
+    nichtUnterstuetzt: IMMOBILIENVERKAUF_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(IMMOBILIENVERKAUF_AUSSCHLUESSE),
   },
   {
     titel: "Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",
