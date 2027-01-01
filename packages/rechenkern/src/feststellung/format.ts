@@ -13,7 +13,7 @@ export type Gemeinschaft = (typeof GEMEINSCHAFTEN)[number];
 const IMMER = {
   andereGesellschaft: "Es geht um eine KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft, stille Gesellschaft, Erbengemeinschaft oder eine Gesellschaft nach ausländischem Recht.",
   andereBeteiligte: "Beteiligt ist jemand, der minderjährig ist, im Ausland wohnt, seinen Anteil für andere hält oder keine natürliche Person ist, z. B. eine GmbH oder eine andere GbR.",
-  wechsel: "Im Jahr kam jemand dazu, ging oder starb, oder die Anteile haben sich geändert.",
+  wechsel: "Im Jahr kam jemand dazu, ging oder starb, oder die Anteile haben sich geändert. Habt ihr die Gemeinschaft erst im Jahr gegründet und seid seitdem alle dabei, ist das kein Wechsel.",
   andereVerteilung: "Gewinn und Verlust werden nicht alle nach demselben festen Anteil verteilt, z. B. nach Umsatz, Gewinnstufen oder mit verzinstem Kapital, oder Verluste trägt nur ein Teil von euch. Ein fester Vorabgewinn in einer GbR mit Betrieb zählt hier nicht.",
   rueckwirkend: "Die Verteilung wurde erst nach Beginn des Jahres für das ganze Jahr vereinbart oder geändert (H 15.8 (3) EStH).",
   anteilUebernommen: "Jemand hat seinen Anteil gekauft, geerbt, geschenkt bekommen oder dafür etwas anderes als Geld eingebracht, z. B. einen Betrieb, ein Auto oder Geräte.",
@@ -22,7 +22,7 @@ const IMMER = {
 
 const BETRIEB = {
   angehoerige: "Beteiligte sind miteinander verwandt, z. B. Eltern und Kinder oder Geschwister. Dann prüft das Finanzamt, ob die Verteilung angemessen ist (H 15.9 EStH). Ehe- und Lebenspartner zählen hier nicht.",
-  eigeneWirtschaftsgueter: "Jemand überlässt der GbR eigene Räume, Grundstücke, Fahrzeuge, Geräte oder Rechte, hat ihr Geld geliehen oder seinen Anteil mit einem Kredit bezahlt. Auch kostenlos.",
+  eigeneWirtschaftsgueter: "Jemand überlässt der GbR eigene Räume, Grundstücke, Fahrzeuge, Geräte oder Rechte, hat ihr Geld geliehen oder seinen Anteil mit einem Kredit bezahlt. Auch kostenlos. Nicht gemeint sind ein eigener Laptop, ein Telefon oder ein Auto, die höchstens zur Hälfte beruflich genutzt werden (R 4.2 (1) und (2) EStR), und Homeoffice in einem Raum, der auch privat genutzt wird.",
   besondereKosten: "Jemand will eigene Kosten für die GbR absetzen, für die es eigene Regeln gibt: Auto im Betrieb, Arbeitszimmer, Geräte und Möbel, Zinsen, Essen auf Reisen, Bewirtung, Geschenke oder Wege zwischen Wohnung und Betrieb.",
 } as const;
 

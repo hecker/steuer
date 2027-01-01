@@ -39,6 +39,8 @@ Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/REA
 | `paarZusammen` | nur bei `vermietung`: `true`, wenn ihr genau zwei seid und zusammen eine Einkommensteuererklärung abgebt |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Welche Fragen es gibt, hängt von `art` ab. Die Namen stehen in den Beispielen, die Bedeutung in [`format.ts`](../packages/rechenkern/src/feststellung/format.ts) |
 
+**Eigener Laptop, Telefon, Auto:** Zu mehr als der Hälfte beruflich genutzt gehören sie steuerlich zum Betrieb ([R 4.2 EStR](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/inhalt.html)). Dann ist `eigeneWirtschaftsgueter` `true`, und das Programm bricht ab. Bei höchstens der Hälfte bleibt es `false`. Kosten für das Gerät selbst setzt dann niemand ab. Homeoffice geht, solange der Raum auch privat genutzt wird.
+
 Bei `freiberuflich` kommen zwei Fragen dazu: `nichtAlleFreiberuflich` und `auchGewerblich`.
 
 ## `beteiligte`
@@ -48,7 +50,7 @@ Bei `freiberuflich` kommen zwei Fragen dazu: `nichtAlleFreiberuflich` und `auchG
 | `name` | Name der Person, in der Einkommensteuerdatei genau gleich |
 | `anteil` | Anteil als Bruch: `{ "zaehler": 1, "nenner": 3 }`. Alle Anteile zusammen müssen genau ein Ganzes ergeben |
 | `vorabgewinn` | fester Teil des Gewinns, den die Person vor der Verteilung bekommt. Er ist keine Ausgabe der GbR. Nur mit Betrieb |
-| `verguetungen` | Liste der `id` von Ausgaben in der Buchungsdatei, mit denen die GbR die Arbeit dieser Person bezahlt hat. Nur mit Betrieb |
+| `verguetungen` | Liste der `id` von Ausgaben in der Buchungsdatei, mit denen die GbR die Arbeit dieser Person bezahlt hat. Nennt eine andere Ausgabe ihren Namen, kommt ein Hinweis. Nur mit Betrieb |
 | `eigeneKosten` | was die Person selbst für die Gemeinschaft bezahlt und nicht erstattet bekommen hat: `text`, `betrag`, `datum` der Zahlung und mit Betrieb `art` |
 | `kilometer` | Kilometer für die Gemeinschaft mit dem privaten Auto |
 | `homeofficeTage` | Tage im Homeoffice für die GbR. Nur mit Betrieb |

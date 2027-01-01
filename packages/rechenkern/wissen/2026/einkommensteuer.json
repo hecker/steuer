@@ -25,7 +25,7 @@
     "estdv70": {"titel": "§ 70 EStDV", "url": "https://www.gesetze-im-internet.de/estdv_1955/__70.html", "geprueft": "2027-01-01"},
     "abgabenordnung169": {"titel": "§ 169 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__169.html", "geprueft": "2027-01-01"},
     "kindervergleich": {"titel": "Amtliches Einkommensteuer-Handbuch 2025, H 31 und R 2", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/IV-Tarif-31-34b/Paragraf-31/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Kindergeld und Freibeträge werden je Kind einzeln verglichen."},
-    "bmfGewerbesteuer": {"titel": "BMF-Schreiben zu § 35 EStG vom 03.11.2016 mit Änderungen, Amtliches Einkommensteuer-Handbuch 2025, Anhang 27b I", "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-27b/I/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Höchstbetrag bei mehreren Einkunftsarten und bei Ehegatten, Rn. 9 und 16."},
+    "bmfGewerbesteuer": {"titel": "BMF-Schreiben zu § 35 EStG vom 03.11.2016 mit Änderungen, Amtliches Einkommensteuer-Handbuch 2025, Anhang 27b I", "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-27b/I/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Höchstbetrag bei mehreren Einkunftsarten und bei Ehegatten, Rn. 9, 10 und 16."},
     "bmfVorsorge": {"titel": "BMF-Schreiben zu Vorsorgeaufwendungen, Amtliches Einkommensteuer-Handbuch 2025, Anhang 1a II", "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-01a/II/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Zuschüsse mindern den Basisschutz, Rz. 115. Gemeinsamer Höchstbetrag bei Ehegatten."}
   },
   "werte": {

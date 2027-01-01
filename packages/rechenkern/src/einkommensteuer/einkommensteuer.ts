@@ -167,6 +167,7 @@ const ausBeteiligungen = ({ person, beteiligungen }: Personenanlagen): EstGewerb
 const betrieblich = (p: EstPersonenwerte, freiberuf: boolean): Cent =>
   (p.betrieb?.freiberuf === freiberuf ? p.betrieb.einkuenfteCent : 0) + summe(p.beteiligungen.filter((b) => b.einkunftsart === (freiberuf ? "freiberuflich" : "gewerblich")).map((b) => b.einkuenfteCent));
 /** Je Einkunftsart ein Wert, darauf kommt es beim Höchstbetrag nach § 35 EStG an. */
+const gewerblicheEinkuenfte = (p: EstPersonenwerte): Cent => betrieblich(p, false);
 const einzelne = (p: EstPersonenwerte): Cent[] => [betrieblich(p, false), betrieblich(p, true), p.lohnCent ?? 0, p.vermietungCent ?? 0, p.kryptoCent ?? 0];
 const positive = (werte: readonly Cent[]): Cent => summe(werte.filter((x) => x > 0));
 
@@ -218,8 +219,9 @@ function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCe
   });
 
   const alle = positive(personen.flatMap(einzelne)) + (kapital?.einkuenfteCent ?? 0);
-  const gewerblich = positive(personen.map((p) => betrieblich(p, false)));
-  const anrechenbar = summe(steuern.map((s) => Math.min(Math.floor(s.messbetragCent * w.wert("gewerbesteuerFaktor")), auf(s.zuZahlenCent))));
+  const gewerblich = positive(personen.map(gewerblicheEinkuenfte));
+  // Ohne positive gewerbliche Einkünfte zählt der Messbetrag dieser Person nicht, auch nicht beim Partner (BMF zu § 35 EStG, Rn. 10).
+  const anrechenbar = summe(steuern.filter((s) => personen.some((p) => p.name === s.name && gewerblicheEinkuenfte(p) > 0)).map((s) => Math.min(Math.floor(s.messbetragCent * w.wert("gewerbesteuerFaktor")), auf(s.zuZahlenCent))));
   const haushalt = haushaltsnah(a.haushalt, w);
   const ermaessigt = (tariflich: Cent): { ausland: Cent; gewerbe: Cent; haushalt: Cent; rest: Cent } => {
     const ausland = kapital ? Math.min(ab(kapital.auslandCent), Math.max(0, tariflich - kapital.tarifOhneCent)) : 0;
@@ -347,6 +349,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
     if (datei) weg.push(`${wer(g.name)}Gewerbesteuer aus der Gewerbesteuerdatei gerechnet: Messbetrag ${alsText(g.messbetragCent)}, Gewerbesteuer ${alsText(g.zuZahlenCent)}. Den Weg dorthin zeigt der Befehl „gewerbesteuer“.`);
     else if (g.geschaetzt) weg.push(`${wer(g.name)}Gewerbesteuer geschätzt: Gewinn auf volle 100 € abgerundet, minus Freibetrag ${alsText(w.wert("gewerbesteuerFreibetrag"))}, ergibt Messbetrag ${alsText(g.messbetragCent)} und Gewerbesteuer ${alsText(g.zuZahlenCent)}.`);
   }
+  for (const p of e.personen) if (gewerblicheEinkuenfte(p) <= 0 && e.gewerbesteuer.some((g) => g.name === p.name && g.messbetragCent > 0)) weg.push(`${wer(p.name)}Die gewerblichen Einkünfte sind zusammen nicht positiv. Der Messbetrag zählt deshalb nicht für die Anrechnung (BMF zu § 35 EStG, Rn. 10).`);
   if (e.gewerbesteuer.length > 0) weg.push(`Angerechnete Gewerbesteuer: ${w.wert("gewerbesteuerFaktor")} × Messbetrag, höchstens die zu zahlende Gewerbesteuer${e.gewerbesteuer.length > 1 ? ", für jeden Betrieb einzeln," : ""} und der Teil der Einkommensteuer, der auf das Gewerbe fällt: ${alsText(e.ermaessigungGewerbesteuerCent)} (§ 35 EStG).`);
   if (e.ermaessigungHaushaltCent > 0) weg.push(`Hilfe im Haushalt und Handwerker: ${w.wert("haushaltAnteil")} % der Arbeitskosten bis zu den Höchstbeträgen, das sind ${alsText(e.ermaessigungHaushaltCent)} weniger Steuer (§ 35a EStG).`);
   const kap = anlagen.find((p) => p.kapital)?.kapital;

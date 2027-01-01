@@ -143,6 +143,27 @@ test("Vergütung: nur was die GbR im Jahr bezahlt und ganz abgezogen hat", () =>
   bricht(() => mit({ ...ausgabe("ohne-umsatzsteuer", "2025-12-01", arbeit), zahlungsdatum: "2026-02-01" }), /nicht in voller Höhe/);
 });
 
+test("Vergessene Vergütung: Hinweis, wenn eine Ausgabe eine beteiligte Person nennt", () => {
+  const mit = (text: string, verguetungen: string[] = [], notiz?: string) => rechne(
+    angaben("freiberuflich", [person("Ada Beispiel (Büro)", 1, 2, { verguetungen }), person("Ben Muster", 1, 2)]),
+    buecher("10000,00", [ausgabe("ohne-umsatzsteuer", "2025-06-01", { netto: "1000,00", text, ...(notiz ? { notiz } : {}) })]),
+  ).hinweise.filter((h) => h.includes("steht aber nicht unter „verguetungen“"));
+  assert.match(mit("Honorar an Ada")[0] ?? "", /^Ausgabe „b2“ nennt Ada Beispiel/);
+  assert.equal(mit("Honorar MUSTER").length, 1);
+  assert.equal(mit("Honorar", [], "für Ben").length, 1);
+  assert.equal(mit("Honorar an Ada", ["b2"]).length, 0);
+  assert.equal(mit("Adapter für das Büro").length, 0); // nur ganze Wörter, ohne Zusatz in Klammern
+});
+
+test("Formularzeilen der Anlage FE-G stehen in der Reihenfolge des Vordrucks, Quellen passen zum Fall", () => {
+  const f = rechne(JSON.parse(lies("gbr-feststellung-2025.json")), lies("gbr-2025.json"));
+  assert.deepEqual(f.eintragungen.filter((e) => e.formular === "Anlage FE-G").map((e) => e.zeile), [3, 6, 7, 27, 28, 105, 106, 106, 124, 124, 124, 125, 125, 125]);
+  const schuldzinsen = (x: Feststellung) => x.quellen.some((q) => q.titel.includes("§ 4 Abs. 4a"));
+  assert.equal(schuldzinsen(f), false);
+  const zins = ausgabe("ohne-umsatzsteuer", "2025-06-01", { netto: "100,00", kategorie: "schuldzinsenUebrige" });
+  assert.equal(schuldzinsen(rechne(angaben("freiberuflich", HALB), buecher("10000,00", [zins]))), true);
+});
+
 test("Beispiel gemeinsame Wohnung 2025", () => {
   const roh = JSON.parse(lies("vermietung-feststellung-2025.json")) as Roh;
   const f = rechne(roh, lies("vermietung-gemeinsam-2025.json"));
@@ -262,6 +283,21 @@ test("Einkommensteuer: Verlust im eigenen Gewerbe mindert den Anteil", () => {
   // 30.000 - 5.000 - 36 = 24.964, z = 0,7521: 2.917,8…
   assert.equal(e.zuVersteuernCent, 2496400);
   assert.equal(e.tariflicheSteuerCent, 291700);
+});
+
+test("Einkommensteuer: Paar, eine Person ist gewerblich im Minus, ihr Messbetrag aus der GbR zählt nicht", () => {
+  const laden = (name: string, gewinn: string) => eigener(gewinn).replace("Eigener Laden", name);
+  const bert = esPerson("Bert", { betrieb: "Laden Bert" }, { gewerbesteuer: { messbetrag: "1000,00", zuZahlen: "4100,00" } });
+  const g = { gewerbesteuer: { hebesatz: 410, hinzurechnungenOderKuerzungen: false } };
+  // Ada: 60.000 aus der GbR - 80.000 = -20.000. GbR: 95.500 × 3,5 % = 3.342,50, abgerundet 3.342, die Hälfte 1.671
+  const a = est([esPerson("Ada", { ...MIT, betrieb: "Laden Ada" }, { gewerbesteuer: { messbetrag: "0,00", zuZahlen: "0,00" } }), bert], text(angaben("gewerblich", [person("Ada", 1, 2), person("Ben", 1, 2)], g)), buecher("120000,00"), laden("Laden Ada", "-80000,00"), laden("Laden Bert", "80000,00"));
+  // 80.000 - 20.000 - 72 = 59.928, je Person 29.964: 4.293 × 2. Nur Bert: 4 × 1.000
+  assert.deepEqual([a.tariflicheSteuerCent, a.ermaessigungGewerbesteuerCent, a.einkommensteuerCent], [858600, 400000, 458600]);
+  assert.ok(a.rechenweg.some((z) => z.startsWith("Ada: ") && z.includes("Rn. 10")));
+  // Auch ohne eigenen Laden: 8.000 Anteil - 9.000 eigene Kosten
+  const kosten = [{ text: "Kurs", art: "fortbildung", betrag: "9000,00", datum: "2025-05-05" }];
+  const b = est([esPerson("Ada", MIT), bert], text(angaben("gewerblich", [person("Ada", 1, 10, { eigeneKosten: kosten }), person("Ben", 9, 10)], g)), buecher("80000,00"), laden("Laden Bert", "80000,00"));
+  assert.equal(b.ermaessigungGewerbesteuerCent, 400000);
 });
 
 test("Einkommensteuer: Beispiel mit GbR und gemeinsamer Wohnung", () => {

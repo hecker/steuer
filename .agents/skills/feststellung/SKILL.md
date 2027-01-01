@@ -29,7 +29,9 @@ pnpm steuern feststellung beispiel/vermietung-feststellung-2025.json --anlage be
 
 Frag zuerst: Welches Jahr? Wer ist beteiligt? Ein gemeinsamer Betrieb oder eine gemeinsame Wohnung?
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/feststellung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft trifft zu: Eine GmbH ist beteiligt, jemand kam im Jahr dazu, jemand nutzt sein Auto oder einen eigenen Raum dauerhaft für die GbR, Verwandte sind dabei.
+Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/feststellung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft trifft zu: Eine GmbH ist beteiligt, jemand kam nach der Gründung im Jahr dazu, Verwandte sind dabei.
+
+Frag bei eigenen Sachen genau: Nutzt jemand Laptop, Telefon oder Auto zu mehr als der Hälfte für die Arbeit, oder einen Raum nur dafür? Dann ist die Antwort auf `eigeneWirtschaftsgueter` ja, auch wenn es nichts kostet.
 
 **Gewerbe oder freier Beruf?** Das entscheidest du nie, auch nicht als Vermutung. Frag nach dem letzten Feststellungsbescheid, einer Gewerbeanmeldung und einem Gewerbesteuerbescheid. Ist es offen, halt an: Die Beteiligten fragen das Finanzamt oder eine Steuerberatung.
 

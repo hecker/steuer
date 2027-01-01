@@ -150,6 +150,19 @@ function gewerbesteuer(a: Feststellungsangaben, ertragCent: Cent): Feststellung[
   return { messbetragCent: s.messbetrag, zuZahlenCent: s.gewerbesteuer, geschaetzt: true };
 }
 
+/** Ausgaben, in deren Text eine beteiligte Person vorkommt, ohne dass sie als Vergütung zugeordnet sind */
+function vergessen(a: Feststellungsangaben, { buchhaltung }: Extract<Grundlage, { art: "betrieb" }>): string[] {
+  const woerter = (text: string): string[] => text.toLowerCase().match(/[\p{L}-]{2,}/gu) ?? [];
+  const zugeordnet = new Set(a.beteiligte.flatMap((b) => b.verguetungen));
+  return buchhaltung.buchungen.flatMap((x) => {
+    if (x.art !== "ausgabe" || zugeordnet.has(x.id)) return [];
+    const text = new Set(woerter(`${x.text} ${x.notiz ?? ""}`));
+    // Was in Klammern steht, ist ein Zusatz und kein Name.
+    const wer = a.beteiligte.filter((b) => woerter(b.name.replace(/\([^)]*\)/g, "")).some((n) => text.has(n)));
+    return wer.length > 0 ? [`Ausgabe „${x.id}“ nennt ${wer.map((b) => b.name).join(" und ")}, steht aber nicht unter „verguetungen“. Hat die GbR damit die Arbeit dieser Person bezahlt, trag „${x.id}“ dort ein. Sonst fehlt das Geld in den Einkünften dieser Person.`] : [];
+  });
+}
+
 interface Posten { zeile: string; text: string; betragCent: Cent }
 
 /** Eigene Kosten einer Person, nach Zeilen der Anlage SE zusammengezählt */
@@ -211,7 +224,7 @@ export function berechneFeststellung(a: Feststellungsangaben, g: Grundlage): Fes
     eintragungen: eintragungen(ergebnis, a, g, posten, w),
     rechenweg: rechenweg(ergebnis, a, posten),
     hinweise: hinweise(ergebnis, a, g, w),
-    quellen: quellen(a, w),
+    quellen: quellen(a, g, w),
     nichtUnterstuetzt: FESTSTELLUNG_NICHT_UNTERSTUETZT,
   };
 }
@@ -253,6 +266,10 @@ function eintragungen(e: Kern, a: Feststellungsangaben, g: Grundlage, posten: re
     betrag("messbetragPerson", b.messbetragCent ?? 0, b.name, geschaetzt);
     betrag("gewerbesteuerPerson", b.gewerbesteuerCent ?? 0, b.name, geschaetzt);
   }
+  // Wie im Vordruck: erst die Zeilen für alle, dann je Zeile die Personen
+  const einkuenfte = w.zeile(`${a.art}Schluessel`).formular;
+  const ab = liste.findIndex((e) => e.formular === einkuenfte);
+  liste.push(...liste.splice(ab).sort((x, y) => (x.zeile ?? 0) - (y.zeile ?? 0)));
   if (a.art === "vermietung") return liste;
   e.beteiligte.forEach((b, i) => {
     const eigene = posten[i] ?? [];
@@ -289,6 +306,7 @@ function hinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, w: Wissen): st
   const eigene = e.beteiligte.some((b) => b.eigeneKostenCent > 0);
   return [
     ...(a.paarZusammen ? ["Ihr seid ein Paar mit gemeinsamer Steuererklärung. Dann ist meist keine Feststellung nötig, und ihr gebt nur eine Anlage V mit euren Anteilen ab. Ob das reicht, entscheidet das Finanzamt (§ 180 Abs. 3 AO). Verlangt es eine Erklärung oder gab es bisher eine, gebt sie ab."] : []),
+    ...(g.art === "betrieb" ? vergessen(a, g) : []),
     // Zeilen und Rundung der Anlage V gelten in der Anlage FE-V-Objekt nicht.
     ...(g.art === "betrieb" ? [...g.hinweise, ...g.euer.hinweise] : g.anlageV.hinweise.filter((h) => !h.includes("der Anlage V") && !h.includes("In die Anlage V"))),
     ...(g.art === "vermietung" && g.anlageV.kuerzungCent !== 0 ? [`Die Miete ist so niedrig, dass ${alsText(g.anlageV.kuerzungCent)} der Kosten nicht zählen. In welche Zeile der Anlage FE-V-Objekt die Kürzung gehört, ist offen.`] : []),
@@ -305,8 +323,9 @@ function hinweise(e: Kern, a: Feststellungsangaben, g: Grundlage, w: Wissen): st
   ];
 }
 
-function quellen(a: Feststellungsangaben, w: Wissen): Quelle[] {
+function quellen(a: Feststellungsangaben, g: Grundlage, w: Wissen): Quelle[] {
+  const zinsen = g.art === "betrieb" && g.buchhaltung.buchungen.some((b) => b.art === "ausgabe" && b.kategorie.startsWith("schuldzinsen"));
   const ids = ["ao180", "ao181", "ao182", "ao351", "ao18", ...(a.gemeinschaft === "gbr" ? ["ao183", "bgb709"] : ["ao183a", "bgb743", "bgb748"]),
-    ...(a.art === "vermietung" ? ["esth21", "aeao180"] : ["estg15", "esth15", "esth4", "euerVordruck", "bmfZinsen"]), ...(a.art === "freiberuflich" ? ["estg18"] : []), ...(a.art === "gewerblich" ? ["estg35", "bmf35", "gewstg5", "gewstg11", "gewsth7"] : []), "elster"];
+    ...(a.art === "vermietung" ? ["esth21", "aeao180"] : ["estg15", "esth15", "esth4", "euerVordruck", "estr42", ...(zinsen ? ["bmfZinsen"] : [])]), ...(a.art === "freiberuflich" ? ["estg18"] : []), ...(a.art === "gewerblich" ? ["estg35", "bmf35", "gewstg5", "gewstg11", "gewsth7"] : []), "elster"];
   return ids.flatMap((id) => w.datei.quellen[id] ?? []);
 }
