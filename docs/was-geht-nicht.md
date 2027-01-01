@@ -391,7 +391,7 @@
 - Gesellschafter mit Sperrvermerk bei der Kirchensteuer: Die Abfrage zeigt dann keine Kirchensteuer, sie ist privat nachzuerklären
 - Auszahlung erst im Jahr nach dem Beschluss
 - Steuer des Gesellschafters auf die Rückzahlung von Einlagen: Sie senkt die Anschaffungskosten des Anteils und kann darüber hinaus steuerpflichtig sein (§ 17 EStG)
-- Privater Vergleich mit Kirchensteuer, mit anderen Kapitalerträgen, mit Kindern, mit Lohnersatz wie Elterngeld, mit Steuerermäßigungen und ab 2027
+- Privater Vergleich mit Kirchensteuer, mit anderen Kapitalerträgen, mit Kindern, mit Lohnersatz wie Elterngeld und mit Steuerermäßigungen
 - Steuer der Holding, die eine Ausschüttung bekommt. Das rechnet „holding“
 - Korrektur einer schon gemeldeten Ausschüttung und Rückzahlung an die Gesellschaft
 - Besondere Regeln im Gesellschaftsvertrag und Beschlüsse ohne Versammlung oder mit fehlenden Gesellschaftern
@@ -1120,7 +1120,6 @@
 - Entscheiden, in welchem Staat du nach einem Abkommen wohnst und welcher Staat besteuern darf. Das Programm nennt nur, wo das Abkommen steht
 - Entscheiden, wo nach dem Umzug der Ort der Geschäftsleitung deiner Firma liegt
 - Steuern im neuen Land und die Anrechnung von Steuer, hier oder dort
-- Steuer und Raten für Umzüge 2027. Der Steuertarif 2027 fehlt noch im Programm. Den steuerpflichtigen Gewinn rechnet es
 - Kirchensteuer, Ermäßigungen wie Handwerkerkosten oder Gewerbesteuer, und Kinderfreibeträge
 - Verkauf, Schenkung und hohe Ausschüttungen nach dem Umzug. Das Programm nennt nur die Grenze und die Pflicht, sie zu melden
 - Zinsen, wenn du auf Raten verzichtest und dann doch nicht zurückkommst

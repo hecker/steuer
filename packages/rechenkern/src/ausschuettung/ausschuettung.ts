@@ -5,6 +5,7 @@ import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, vomHundert } from "../holding/steuern.ts";
 import { AUSSCHUETTUNG_NICHT_UNTERSTUETZT, type Ausschuettungsdatei, type Empfaenger } from "./format.ts";
 import { leseAusschuettung } from "./lesen.ts";
+import { weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { type Privatweg, teileinkuenfteMoeglich, vergleichePrivat } from "./privat.ts";
 import { beschlussText, bescheinigungText } from "./vorlagen.ts";
 
@@ -156,7 +157,7 @@ function sammleHinweise(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung,
     "Behält die Gesellschaft zu wenig ein oder führt sie zu spät ab, haftet sie dafür (§ 44 Abs. 5 EStG).",
     ...(verwendet > 0 ? ["Vergleiche das Einlagekonto mit dem letzten Feststellungsbescheid, bevor du bescheinigst. Ist in der Bescheinigung zu wenig Einlagenrückgewähr genannt, lässt sich das nicht mehr ändern. Ist zu viel genannt, haftet die Gesellschaft für die Steuer (§ 27 Abs. 5 KStG). Gib die Bescheinigung gleich nach der Auszahlung aus."] : []),
     ...(d.vorjahresende.einlagekonto > 0 && verwendet === 0 ? ["Das Einlagekonto bleibt, wie es ist: Zuerst gilt immer der Gewinn als ausgeschüttet (§ 27 Abs. 1 Satz 3 KStG). Die Gesellschafter können das nicht anders wählen."] : []),
-    ...(d.gesellschafter.some((g) => g.privat !== null) ? ["Der private Vergleich rechnet nur mit deinen Angaben. Er ist keine Empfehlung. Das Finanzamt rundet anders, kleine Abweichungen sind normal."] : []),
+    ...(d.gesellschafter.some((g) => g.privat !== null) ? ["Der private Vergleich rechnet nur mit deinen Angaben. Er ist keine Empfehlung. Das Finanzamt rundet anders, kleine Abweichungen sind normal.", ...weitergeltenderTarif(jahrVon(d.auszahlungAm)).hinweise] : []),
     "Die Vorlage für den Beschluss passt nur, wenn der Gesellschaftsvertrag nichts anderes sagt. Lies ihn vorher.",
   ];
 }
@@ -215,7 +216,7 @@ export function berechneAusschuettung(inhalt: string, heute: Tag): Ausschuettung
     schritte: schritte(d, a, abfrageOffen),
     hinweise: sammleHinweise(d, a, verwendet, heute),
     offen: offeneWerte,
-    quellen: QUELLEN.map((k) => w.datei.quellen[k]).filter((q) => q !== undefined),
+    quellen: [...QUELLEN.map((k) => w.datei.quellen[k]).filter((q) => q !== undefined), ...(d.gesellschafter.some((g) => g.privat !== null) ? weitergeltenderTarif(jahr).quellen : [])],
     nichtUnterstuetzt: AUSSCHUETTUNG_NICHT_UNTERSTUETZT,
   };
 }

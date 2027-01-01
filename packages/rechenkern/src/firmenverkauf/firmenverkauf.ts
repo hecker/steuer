@@ -1,8 +1,9 @@
 /** Was bleibt vom Verkauf einer GmbH? Privat nach § 17 EStG, über die Holding nach § 8b KStG. */
-import { solidaritaetszuschlag, tariflicheEinkommensteuer } from "../einkommensteuer/tarif.ts";
+import { freibetragAnteile } from "../einkommensteuer/freibetrag.ts";
+import { solidaritaetszuschlag, tarifjahr as tarifjahrFuer, tariflicheEinkommensteuer, weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, anteil } from "../gemeinsam/geld.ts";
+import { type Cent, alsText } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { ausschuettung, gewerbesteuer, koerperschaftsteuer, verlustabzug, vomHundert } from "../holding/steuern.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
@@ -65,18 +66,11 @@ export interface Firmenverkauf {
   nichtUnterstuetzt: readonly string[];
 }
 
-/** Freibetrag nach § 17 Abs. 3 EStG, vom schon auf 60 % gekürzten Gewinn (R 17 Abs. 9 EStR) */
-export function freibetrag(steuerpflichtig: Cent, nennbetrag: Cent, stammkapital: Cent, wissen: Wissen): { anteil: Cent; bleibt: Cent } {
-  const voll = anteil(wissen.wert("freibetrag"), nennbetrag, stammkapital);
-  const ueber = Math.max(0, steuerpflichtig - anteil(wissen.wert("freibetragGrenze"), nennbetrag, stammkapital));
-  return { anteil: voll, bleibt: Math.min(steuerpflichtig, Math.max(0, voll - ueber)) };
-}
-
 function privat(v: Verkaufsangaben, p: Verkaeuferangaben, gewinn: Cent, jahr: number, wissen: Wissen): Privatverkauf {
   const steuerpflichtigerTeilCent = vomHundert(gewinn, wissen.wert("steuerpflichtigerTeil"));
-  const f = freibetrag(steuerpflichtigerTeilCent, v.nennbetrag, v.stammkapital, wissen);
+  const f = freibetragAnteile(steuerpflichtigerTeilCent, { teil: v.nennbetrag, ganzes: v.stammkapital }, jahr);
   const einkuenfteCent = steuerpflichtigerTeilCent - f.bleibt;
-  const tarifjahr = Math.min(jahr, wissen.wert("tarifAb"));
+  const tarifjahr = tarifjahrFuer(jahr);
   const est = (cent: Cent) => tariflicheEinkommensteuer(cent, tarifjahr, p.zusammen);
   const [ohne, mit] = [est(p.zuVersteuern), est(p.zuVersteuern + einkuenfteCent)];
   return {
@@ -111,10 +105,10 @@ function ueberHolding(h: Holdingangaben, gewinn: Cent, jahr: number): Holdingver
   };
 }
 
-function hinweisePrivat(p: Privatverkauf, v: Verkaufsangaben, jahr: number): string[] {
+function hinweisePrivat(v: Verkaufsangaben, jahr: number): string[] {
   return [
     "Gerechnet ist der Unterschied zwischen deiner Steuer mit und ohne Verkauf. Stimmt dein übriges Einkommen nicht, ändert sich auch dieser Betrag.",
-    ...(p.tarifjahr === jahr ? [] : [`Gerechnet mit dem Steuertarif von ${p.tarifjahr}. Nach dem Gesetz vom Stand 01.01.2027 gilt er auch für ${jahr}. Ein neues Gesetz kann das noch ändern.`]),
+    ...weitergeltenderTarif(jahr).hinweise,
     "Den ermäßigten Steuersatz für außerordentliche Einkünfte gibt es für diesen Gewinn nicht (§ 34 Abs. 2 EStG).",
     ...(v.nennbetrag < v.stammkapital ? ["Als Anschaffungskosten zählen nur die der verkauften Anteile. Zahlungen in die Kapitalrücklage verteilen sich gleichmäßig auf alle deine Anteile (§ 17 Abs. 2a Satz 5 EStG)."] : []),
     "Der Gewinn gehört in die Einkommensteuererklärung, in die Anlage G. Die Zeile haben wir nicht an einer amtlichen Quelle geprüft. Der Befehl „est“ rechnet den Verkauf nicht mit.",
@@ -158,7 +152,7 @@ export function berechneFirmenverkauf(inhalt: string, anteilstauschdatei: string
     gewinnCent, privat: p, holding: h, steuerCent, bleibtCent: v.kaufpreis - v.verkaufskosten - steuerCent, sperrfrist, frist: fristSteuererklaerungen(jahr),
     hinweise: [
       `Die Steuer gehört in das Jahr ${jahr}, weil die Anteile am ${tagAlsText(v.uebergang)} übergehen. Wann das Geld kommt, spielt keine Rolle.`,
-      ...(p ? hinweisePrivat(p, v, jahr) : []),
+      ...(p ? hinweisePrivat(v, jahr) : []),
       ...(h ? hinweiseHolding(h, gewinnCent, sperrfrist) : []),
       ...(2 * v.nennbetrag > v.stammkapital ? ["Mehr als die Hälfte der GmbH wechselt den Besitzer. Hat sie noch Verluste aus Vorjahren, können sie wegfallen. Das prüft der Befehl „beteiligungswechsel“."] : []),
     ],

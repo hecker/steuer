@@ -1,6 +1,6 @@
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, volleEuro } from "../gemeinsam/geld.ts";
-import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { abgerundet, hundertstel } from "../holding/steuern.ts";
 
 /** (a · y + b) · y + c mit y = Teil über `ab` in Zehntausend Euro, auf volle Euro abgerundet. Ganze Zahlen, damit nichts ungenau wird. */
@@ -14,6 +14,21 @@ function progression(euro: number, ab: number, a: number, b: number, c: number):
 const gerade = (euro: number, satz: number, abzug: number): number => Number((BigInt(euro) * BigInt(hundertstel(satz)) / 100n - BigInt(hundertstel(abzug))) / 100n);
 
 const euroWert = (w: Wissen, name: string): number => w.wert(name) / 100;
+
+/** Jahr, dessen Tarif und Soli-Freigrenze gelten. Für 2027 nennt das Gesetz keinen neuen Tarif, der von 2026 gilt weiter. */
+export function tarifjahr(jahr: number): number {
+  return unterstuetzteJahre("einkommensteuer").includes(jahr) ? jahr : ladeWissen("steuertarif", jahr).wert("tarifjahr");
+}
+
+/** Hinweis und Quellen, wenn der Tarif eines früheren Jahres weiter gilt */
+export function weitergeltenderTarif(jahr: number): { hinweise: string[]; quellen: Quelle[] } {
+  const ab = tarifjahr(jahr);
+  if (ab === jahr) return { hinweise: [], quellen: [] };
+  return {
+    hinweise: [`Gerechnet mit dem Steuertarif von ${ab}. Nach dem Gesetz vom Stand 01.01.2027 gilt er auch für ${jahr}. Ein neues Gesetz kann das noch ändern.`],
+    quellen: Object.values(ladeWissen("steuertarif", jahr).datei.quellen),
+  };
+}
 
 /** Grundtarif nach § 32a Abs. 1 EStG, bei Zusammenveranlagung das Splitting nach Abs. 5. Ergebnis in Cent */
 export function tariflicheEinkommensteuer(zuVersteuern: Cent, jahr: number, splitting = false): Cent {

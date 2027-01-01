@@ -1,7 +1,8 @@
 /** Was jeder Gesellschafter bekommt und wie es bei ihm besteuert wird */
 import { sperrfrist } from "../anteilstausch/sperrfrist.ts";
+import { freibetragAnteile } from "../einkommensteuer/freibetrag.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
-import { type Cent, anteil, summe } from "../gemeinsam/geld.ts";
+import { type Cent, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, gewerbesteuer, vomHundert } from "../holding/steuern.ts";
 import type { Liquidation, Liquidationsgesellschafter } from "./format.ts";
@@ -52,10 +53,7 @@ function privat(g: Liquidationsgesellschafter, gewinn: Cent, stammkapital: Cent,
   if (gewinn < 0 && !g.verlustZaehlt) return { zaehlt: null, freibetrag: 0 };
   const teil = vomHundert(gewinn, wissen.wert("teileinkuenfte"));
   if (teil <= 0) return { zaehlt: teil, freibetrag: 0 };
-  // Freibetrag und Grenze gelten für den steuerpflichtigen Teil (R 17 Abs. 9 EStR) und nur im Verhältnis der eigenen Anteile.
-  const hoechstens = anteil(wissen.wert("freibetrag"), g.nennbetrag, stammkapital);
-  const grenze = anteil(wissen.wert("freibetragGrenze"), g.nennbetrag, stammkapital);
-  const freibetrag = Math.min(teil, Math.max(hoechstens - Math.max(teil - grenze, 0), 0));
+  const freibetrag = freibetragAnteile(teil, { teil: g.nennbetrag, ganzes: stammkapital }, wissen.datei.jahr).bleibt;
   return { zaehlt: teil - freibetrag, freibetrag };
 }
 

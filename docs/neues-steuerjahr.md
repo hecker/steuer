@@ -14,6 +14,7 @@ Die Zeitpunkte zeigen, wann die Unterlagen bisher da waren. Sie können sich än
 
 - [ ] **Gesetze noch einmal prüfen.** Quelle: [Gesetze im Internet](https://www.gesetze-im-internet.de). Dort steht die Fassung des Tages, an dem du nachsiehst. Jeden Wert mit Fundstelle und Prüfdatum eintragen.
 - [ ] **Anteilstausch.** §§ 21 und 22 UmwStG, § 3 Nr. 40 EStG und den Umwandlungssteuererlass auf Änderungen prüfen. Ohne neue Wissensdatei rechnet das Programm mit dem letzten geprüften Jahr weiter und weist darauf hin.
+- [ ] **Einkommensteuertarif und Soli.** § 32a EStG, § 3 SolzG 1995 und noch nicht eingearbeitete Gesetze prüfen. Gilt der alte Tarif weiter, ein `steuertarif.json` für das Jahr anlegen. Gibt es einen neuen Tarif, darf das alte Jahr nicht weiter benutzt werden.
 - [ ] **Fristen und Feiertage.** Quelle: Abgabenordnung und Feiertagsgesetze. Trifft ein Feiertag, der nur in einem Bundesland gilt, eine Abgabefrist? Der Test „Landesfeiertage“ prüft das, das neue Jahr dort eintragen.
 - [ ] **Körperschaft- und Gewerbesteuer für das abgelaufene Jahr.** Quelle: Vordrucke und Hilfe in „Mein ELSTER“. Für 2026 gab es die Hilfe am 31.12.2026 noch nicht. Fehlt sie, bleiben die Zeilen `offen`, später erneut nachsehen.
 
