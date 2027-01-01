@@ -76,7 +76,7 @@ Im Beispiel muss beides bis zum 31. März 2027 unterschrieben sein. Eine Erhöhu
 | unter 50&nbsp;%, du kannst aber laut Gesellschafts&shy;vertrag jeden Beschluss verhindern | nicht pflichtig |
 | unter 50&nbsp;%, ohne dieses Recht | pflichtig |
 
-Das Recht muss im Gesellschaftsvertrag stehen. Eine Absprache daneben oder eine Klausel im Anstellungsvertrag reicht nicht.
+Eine Absprache neben dem Gesellschaftsvertrag oder eine Klausel im Anstellungsvertrag reicht nicht.
 
 Sicher weißt du es erst nach einer Feststellung der Deutschen Rentenversicherung Bund. Den Antrag kannst du schon vor dem Beginn stellen. Arbeitet die GmbH fast nur für einen Kunden, frag dort auch nach der Rentenversicherung für Selbständige.
 

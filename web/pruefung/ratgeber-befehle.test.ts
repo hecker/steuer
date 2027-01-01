@@ -12,8 +12,10 @@ const ablage = mkdtempSync(join(tmpdir(), 'ratgeber-'))
 after(() => rmSync(ablage, { recursive: true }))
 
 const artikel = (name: string) => readFileSync(new URL(`${name}.md`, ORDNER), 'utf8').replaceAll('&shy;', '').replaceAll('&nbsp;', ' ')
+// pnpm setzt INIT_CWD auf web, das Programm löst Pfade danach auf. Die Befehle im Artikel gelten für den Hauptordner.
+const env = { ...process.env, INIT_CWD: HAUPTORDNER }
 const steuern = (...angaben: string[]) => {
-  const { status, stdout, stderr } = spawnSync(process.execPath, ['packages/cli/src/main.ts', ...angaben], { cwd: HAUPTORDNER, encoding: 'utf8' })
+  const { status, stdout, stderr } = spawnSync(process.execPath, ['packages/cli/src/main.ts', ...angaben], { cwd: HAUPTORDNER, env, encoding: 'utf8' })
   return { status, text: stdout + stderr }
 }
 /** Ein Beispiel aus dem Hauptordner, für einen Fall aus dem Artikel geändert */
