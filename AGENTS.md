@@ -16,7 +16,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Gewerbesteuererklärung eines Einzelunternehmens oder einer GbR | `.agents/skills/gewerbesteuer/SKILL.md` |
 | Vorauszahlungen senken, Steuern schätzen, Geld für Steuern zurücklegen | `.agents/skills/vorauszahlungen/SKILL.md` |
 | Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital, Miete aus dem Ausland (Anlage AUS) | `.agents/skills/einkommensteuer/SKILL.md` |
-| Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
+| Jahresabschluss einer kleinen Holding (GmbH, UG), auch mit Aktien, Fonds oder Bitcoin | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | Woher eine Zahl der GmbH, UG oder Holding kommt: Journal, Konten, Belege, Zwischenstand | `.agents/skills/buecher/SKILL.md` |
 | Abschluss beim Unternehmensregister hinterlegen oder veröffentlichen, Beschluss der Gesellschafter | `.agents/skills/offenlegung/SKILL.md` |
@@ -107,6 +107,7 @@ pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json    # auch --anla
 pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json  # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
 pnpm steuern holding beispiel/holding-gesellschafter-2026.json    # mehrere Gesellschafter
+pnpm steuern holding beispiel/holding-depot-2026.json             # mit Aktien, Fonds, Anleihe und Bitcoin
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste, --ebilanz
 pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-gruendung-abschluss-2026.json  # Jahr der Gründung
 pnpm steuern buecher beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json --stand 2026-09  # auch --json, --vorjahr, --zeige, --konto

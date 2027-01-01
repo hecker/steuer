@@ -1,6 +1,6 @@
 # Die Holdingdatei
 
-Eine JSON-Datei je Gesellschaft und Kalenderjahr, für GmbH und UG ohne Angestellte und ohne eigene Umsätze, deren Gesellschafter Privatpersonen sind. Fertige Beispiele: [`holding-2026.json`](../beispiel/holding-2026.json) mit einem Gesellschafter und [`holding-gesellschafter-2026.json`](../beispiel/holding-gesellschafter-2026.json) mit drei.
+Eine JSON-Datei je Gesellschaft und Kalenderjahr, für GmbH und UG ohne Angestellte und ohne eigene Umsätze, deren Gesellschafter Privatpersonen sind. Fertige Beispiele: [`holding-2026.json`](../beispiel/holding-2026.json) mit einem Gesellschafter, [`holding-gesellschafter-2026.json`](../beispiel/holding-gesellschafter-2026.json) mit drei und [`holding-depot-2026.json`](../beispiel/holding-depot-2026.json) mit Aktien, Fonds und Bitcoin.
 
 Du beschreibst, **was passiert ist**. Die doppelte Buchführung macht das Programm daraus.
 
@@ -154,6 +154,7 @@ Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt 
 | 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG, auch wenn aus ihr inzwischen eine GmbH wurde. Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil |
 | 1350, 2005 | Stammkapital, das noch fehlt: eingefordert auf 1350, nicht eingefordert mit Minus auf 2005, z. B. `"-12500,00"`. Dann ist auch [`einlagen`](abschlussdatei.md#einlagen) nötig |
 | 2020, 2030 | Vortrag, Ergebnis des Vorjahres |
+| 1440, 1700 bis 1740 | nur mit [`depot`](#depot), dort erklärt |
 | 1430, 2410 | Umsatzsteuer: Forderung, Schuld |
 | 2100, 2120, 2130 | Rückstellungen: Gewerbesteuer, Körperschaftsteuer, Soli |
 | 2110 | Rückstellung für Abschluss und Offenlegung |
@@ -264,6 +265,81 @@ Freiwillig: Kontostände im Jahr laut Auszug, z. B. an jedem Monatsende. Der Bef
 ```
 
 Zinsen, Abgrenzungen, Steuern und die Rücklage der UG bucht das Programm selbst.
+
+## `depot`
+
+Nur wenn die Gesellschaft Aktien, Fonds, ETFs, Anleihen oder Kryptowerte hat oder im Jahr hatte. Anteile an einer GmbH oder UG gehören zu `beteiligungen`. Das Geld auf dem Verrechnungskonto zählt zu `bank`, im Vorjahr zu Konto 1500. Umsatzlisten der Bank liest das Programm nicht ein: Jede Abrechnung wird eine Bewegung.
+
+| Feld | Inhalt |
+| --- | --- |
+| `angaben` | 14 Fragen, jede mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`depot/format.ts`](../packages/rechenkern/src/holding/depot/format.ts). |
+| `wertpapiere` | alles, was am 1. Januar da war oder im Jahr dazukam |
+| `bewegungen` | Käufe, Verkäufe und Erträge des Jahres |
+
+**Die wichtigste Frage ist `finanzunternehmen`.** Ist die Gesellschaft eine Bank, ein Wertpapierinstitut oder gehört sie solchen Instituten zu mehr als 50 %, sind Gewinne mit Aktien vielleicht voll steuerpflichtig ([§ 8b Abs. 7 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html)). Ist das unklar, `true` eintragen. Das Programm bricht dann ab.
+
+### `wertpapiere`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `name`, `art` | `aktie`, `fonds` (auch ETF), `anleihe`, `krypto`. Jeder Name nur einmal. |
+| `zuordnung` | `anlage`: soll dauerhaft bleiben. `umlauf`: alles andere. Das entscheidet die Gesellschaft beim Kauf ([§ 247 Abs. 2 HGB](https://www.gesetze-im-internet.de/hgb/__247.html)). Ein Wechsel wird nicht unterstützt. |
+| `land` | nur Aktien: Sitz der Gesellschaft, z. B. `"DE"`, `"US"` |
+| `fondsart`, `nachweisFondsart` | nur Fonds: `aktienfonds`, `mischfonds`, `immobilienfonds`, `auslands-immobilienfonds`, `sonstiger-fonds`, dazu der Dateiname des Nachweises, z. B. der Anlagebedingungen |
+| `kaeufeZuordenbar` | nur Kryptowerte: Lässt sich sagen, welcher Kauf verkauft wurde? Bei `true` wird jeder Kauf ein eigenes Wertpapier mit eigenem Namen. Bei `false` zählt der Durchschnitt. |
+| `anfang` | Bestand am 1. Januar, `null` bei neuen |
+| `vorjahr` | nur Fonds mit `anfang`, für die Vorabpauschale |
+| `ende` | Bestand am 31.12., `null`, wenn alles verkauft ist |
+
+**`anfang`:** `menge`, `anschaffungskosten` (mit Gebühren, ohne Abschreibungen), `nebenkosten` (die Gebühren darin), `handelswert` und `steuerwert` (Werte in Handelsbilanz und Steuerbilanz). Bei Fonds dazu `vorabpauschalen`: schon versteuerte Vorabpauschalen, die noch kein Verkauf verrechnet hat. Bei Anleihen dazu `stueckzinsen`: Zinsen bis zum 31.12. des Vorjahres, die erst später gezahlt werden.
+
+**`vorjahr`:** `preisAnfang`, `preisEnde` und `ausschuettungJeAnteil` in Euro je Anteil, alle aus dem Vorjahr. `zukaeufe` sind im Vorjahr gekaufte Anteile, die am 31.12. noch da waren, mit `monat` und `menge`. `kapitalertragsteuer`, `solidaritaetszuschlag` und `steuerbescheinigung` nennen, was die Bank für die Vorabpauschale im Januar einbehalten hat. `beleg` ist die Abrechnung dazu, freiwillig.
+
+**`ende`:** `menge` und `kurswert` (Menge mal Kurs am 31.12. in Euro). Bei Anleihen dazu `stueckzinsen`. Die übrigen Felder verlangt das Programm nur, wenn der Kurs gefallen ist oder früher abgeschrieben wurde:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `dauerhaft` | Anlagevermögen: Bleibt der Wert voraussichtlich niedriger? Liegt der Kurs nur wegen der Kaufgebühren unter dem Buchwert, ist nichts anzugeben. Bei `true` muss die Handelsbilanz abschreiben. |
+| `steuerlicheAbschreibung` | Soll auch die Steuerbilanz abschreiben? Das ist ein Wahlrecht und geht nur bei Aktien und bei Aktienfonds im Anlagevermögen, wenn der Wert um mehr als 5 % gefallen ist. |
+| `nebenkosten` | was ein Kauf des Bestands am 31.12. an Gebühren kosten würde |
+| `mehrAlsHaelfteAktien` | nur Fonds: Steckt am 31.12. mehr als die Hälfte des Werts in börsennotierten Aktien? |
+
+### `bewegungen`
+
+Jede hat `art`, `datum`, `wertpapier` und `beleg` (Dateiname der Abrechnung). Der Beleg ist Pflicht. Bei Kauf und Verkauf zählt der Handelstag. Fließt das Geld erst im nächsten Jahr, geht die Bank nicht auf, und das Programm bricht ab. Bei Dividenden und Ausschüttungen zählt der Tag, an dem der Anspruch entsteht, bei deutschen Aktien der Beschluss der Hauptversammlung. Liegen Anspruch und Geld im selben Jahr, genügt der Tag der Zahlung. Entsteht der Anspruch im Dezember und kommt das Geld erst im Januar, gehört der Ertrag in das alte Jahr ([§ 252 Abs. 1 Nr. 5 HGB](https://www.gesetze-im-internet.de/hgb/__252.html)). Das unterstützt das Programm nicht. Trag ihn dann nicht einfach im Januar ein. Alle Beträge sind in Euro, so wie die Bank sie abgerechnet hat.
+
+| `art` | Weitere Felder |
+| --- | --- |
+| `kauf`, `verkauf` | `menge`, `kurswert` (ohne Gebühren), `gebuehren`, bei Anleihen `stueckzinsen` |
+| `dividende` | `betrag` vor allen Steuern, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung`. Steht bei einer deutschen Dividende 0 Kapitalertragsteuer, ist `"ohneSteuerabzug": true` nötig: `betrag` ist wirklich die Dividende vor Steuern, sie kommt nicht aus dem Einlagekonto, und es wurde nichts einbehalten. Deutsche Dividenden über 20.000 € im Jahr brauchen `seitEinemJahr`: Waren alle Aktien an dem Tag seit einem Jahr ununterbrochen da ([§ 36a EStG](https://www.gesetze-im-internet.de/estg/__36a.html))? |
+| `dividende`, Ausland | dazu `quellensteuer` (einbehalten), `anrechenbar` (nach dem Steuerabkommen, siehe [Übersicht des BZSt](https://www.bzst.de/SharedDocs/Downloads/DE/EU_OECD/anrechenbare_ausl_quellensteuer_2026.pdf?__blob=publicationFile)), `erstattungsanspruch` (was das Land auf Antrag zurückzahlt) |
+| `ausschuettung`, `zinsen` | Fonds und Anleihen: `betrag` vor Steuern, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
+| `gebuehr` | `betrag`: laufende Kosten. Gilt eine Depotgebühr für mehrere Wertpapiere, teil sie auf und schreib auf, wie. |
+| `quellensteuer-erstattung` | `betrag`: Geld, das ein anderes Land erstattet hat |
+
+### So rechnet das Programm
+
+- **Mehrere Käufe:** Durchschnitt der Anschaffungskosten je Wertpapier ([§ 256 Satz 2 mit § 240 Abs. 4 HGB](https://www.gesetze-im-internet.de/hgb/__256.html)).
+- **Handelsbilanz:** Umlaufvermögen höchstens zum Kurs am 31.12. Anlagevermögen nur bei dauernder Wertminderung niedriger. Steigt der Kurs wieder, wird zugeschrieben, höchstens bis zu den Anschaffungskosten ([§ 253 HGB](https://www.gesetze-im-internet.de/hgb/__253.html)).
+- **Aktien:** Gewinne sind zu 95 % steuerfrei, Verluste und Abschreibungen zählen nicht. Dividenden sind voll steuerpflichtig, weil der Anteil unter 10 % liegt. Ab 10 % bricht das Programm ab.
+- **Fonds:** Ein Teil aller Gewinne, Verluste und Kosten bleibt außen vor, bei Aktienfonds 80 %, bei der Gewerbesteuer die Hälfte davon ([§ 20 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__20.html)). Die Vorabpauschale für das Vorjahr zählt am ersten Werktag des Jahres. Beim Verkauf mindert sie den Gewinn ([§§ 18, 19 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__18.html)).
+- **Kryptowerte:** Gewinne sind voll steuerpflichtig, eine Haltefrist gibt es nicht.
+- **Einbehaltene deutsche Steuer** wird mit Steuerbescheinigung angerechnet. **Ausländische Steuer** je Land höchstens bis zur deutschen Körperschaftsteuer auf diese Einkünfte, zusammen höchstens bis zur ganzen Körperschaftsteuer ([§ 26 KStG](https://www.gesetze-im-internet.de/kstg_1977/__26.html)). Was übrig bleibt, verfällt.
+
+Werte und Quellen stehen in [`wertpapiere.json`](../packages/rechenkern/wissen/2027/wertpapiere.json), die offenen Fragen im [Holding-Wissen](../holding/wissen/README.md#9-strittig-oder-ungeklärt).
+
+**Nächstes Jahr:** `--json` gibt unter `folgejahr.depot` den Anfang der neuen Datei aus. Felder mit `null` trägst du ein. Die `angaben` beantwortest du jedes Jahr neu.
+
+### Konten des Depots
+
+| Konto | Inhalt |
+| --- | --- |
+| 1440 | Erstattungsanspruch ausländische Quellensteuer |
+| 1700, 1710 | Anlagevermögen: Wertpapiere, Kryptowerte |
+| 1720, 1730 | Umlaufvermögen: Wertpapiere, Kryptowerte |
+| 1740 | Zinsen aus Anleihen, noch nicht gezahlt |
+
+Die Salden im `vorjahr` müssen zu `anfang` passen, sonst bricht das Programm ab. Mit Depot gibt es keine `--ebilanz`. Die Konten gibt `--saldenliste` aus, die Überleitung zur Steuerbilanz gehört im E-Bilanz-Programm dazu.
 
 ## `ebilanz`
 

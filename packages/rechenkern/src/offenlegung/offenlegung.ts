@@ -11,6 +11,7 @@ import { GMBH_FORMAT } from "../gmbh/format.ts";
 import { GMBH_KONTEN } from "../gmbh/konten.ts";
 import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { type Posten, type Saldo, berechneHolding } from "../holding/abschluss.ts";
+import { depotbewertung } from "../holding/depot/format.ts";
 import { HOLDING_FORMAT, type Holdinggesellschafter } from "../holding/format.ts";
 import { type Konto, kontenplan } from "../holding/konten.ts";
 import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, pruefeDeckung } from "../holding/einlagen.ts";
@@ -46,6 +47,8 @@ interface Quellabschluss {
   gesellschafter: (Holdinggesellschafter & { schuldetCent: Cent })[] | null;
   offeneEinlagenCent: Cent;
   darlehen: boolean;
+  /** nur Holding: Sätze zur Bewertung des Depots */
+  depotbewertung: readonly string[];
 }
 
 export interface Einreichung {
@@ -99,7 +102,7 @@ function ausHolding(inhalt: string): Quellabschluss {
     forderungenGesellschafter: { jahr: a.bilanz.davonForderungenGegenGesellschafterCent, vorjahr: vorher([...darlehen("an-gesellschafter"), "1310"]) },
     schuldenGesellschafter: { jahr: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: vorher([...darlehen("vom-gesellschafter"), "2310"]) },
     gesellschafter: h.gesellschaft.gesellschafter.map((g) => ({ ...g, schuldetCent: schuldet(g.name) })), offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)),
-    darlehen: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0,
+    darlehen: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent !== 0, depotbewertung: h.depot ? depotbewertung(h.depot) : [],
   };
 }
 
@@ -114,7 +117,7 @@ function ausGmbh(buchungen: string, angaben: string): Quellabschluss {
     saldenliste: g.saldenliste, konten: [...GMBH_KONTEN.values()], vorjahr: a.vorjahr.salden, offenlegung: g.offenlegung, arbeitnehmer: a.arbeitnehmer, stammkapitalCent: stammkapital(g.saldenliste),
     forderungenGesellschafter: { jahr: 0, vorjahr: 0 },
     schuldenGesellschafter: { jahr: g.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: a.vorjahr.salden.get("2300") ?? 0 },
-    gesellschafter: null, offeneEinlagenCent: 0, darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0),
+    gesellschafter: null, offeneEinlagenCent: 0, darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0), depotbewertung: [],
   };
 }
 
@@ -227,8 +230,9 @@ function bewertungstexte(q: Quellabschluss, b: Registerbilanz): string[] {
     ...(aktiv("A.I", "A.II") ? ["Immaterielle Anlagen und Sachanlagen sind zu Anschaffungskosten bewertet, abnutzbare vermindert um lineare Abschreibungen."] : []),
     ...(q.art === "gmbh" && q.saldenliste.some((s) => s.konto === "6110") ? ["Geringwertige Anlagen sind im Jahr des Kaufs voll abgeschrieben."] : []),
     ...(aktiv("A.III") ? ["Finanzanlagen sind zu Anschaffungskosten bewertet, bei voraussichtlich dauernder Wertminderung mit dem niedrigeren Wert."] : []),
+    ...q.depotbewertung.map((satz) => `${satz}.`.replace(/\.\.$/, ".")),
     ...(aktiv("B.I") ? ["Vorräte sind zu Anschaffungskosten oder zum niedrigeren Marktwert bewertet."] : []),
-    ...(aktiv("B.II", "B.IV") ? ["Forderungen, sonstige Vermögensgegenstände und Guthaben sind zum Nennwert bewertet."] : []),
+    ...(aktiv("B.II", "B.IV") ? [`Forderungen, sonstige Vermögensgegenstände${q.depotbewertung.length > 0 ? " ohne Kryptowerte" : ""} und Guthaben sind zum Nennwert bewertet.`] : []),
     ...(passiv("B") ? ["Rückstellungen sind in Höhe des Betrags angesetzt, der nach vernünftiger kaufmännischer Beurteilung nötig ist."] : []),
     ...(passiv("C") ? ["Verbindlichkeiten sind mit dem Erfüllungsbetrag angesetzt."] : []),
   ];

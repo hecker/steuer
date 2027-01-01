@@ -32,6 +32,7 @@ import { GEWST_AUSSCHLUESSE, GEWST_NICHT_UNTERSTUETZT } from "./gewerbesteuer/fo
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
 import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
+import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { ABRUF_NICHT_UNTERSTUETZT } from "./konto/auszugsdatei.ts";
@@ -142,11 +143,11 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: FESTSTELLUNG_AUSSCHLUESSE,
   },
   {
-    titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
-    fuerWen: "GmbH und UG mit Beteiligungen, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze",
+    titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer, auch mit Aktien, Fonds, Anleihen und Kryptowerten",
+    fuerWen: "GmbH und UG mit Beteiligungen oder Depot, mit Privatpersonen als Gesellschafter, ohne Angestellte und Umsätze",
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(AUSSCHLUESSE),
+    ausschluesse: [...Object.values(AUSSCHLUESSE), ...Object.values(DEPOT_AUSSCHLUESSE)],
   },
   {
     titel: "Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer",

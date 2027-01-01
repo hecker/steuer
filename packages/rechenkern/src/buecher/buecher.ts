@@ -5,6 +5,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Gmbhabschluss, berechneGmbh, pruefeFirma } from "../gmbh/abschluss.ts";
 import { GmbhBuchhalter, STEUERKONTEN } from "../gmbh/buchen.ts";
 import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA } from "../gmbh/konten.ts";
+import { DEPOT_GUV } from "../holding/depot/konten.ts";
 import { type Holdingabschluss, berechneHolding, pruefeKapital } from "../holding/abschluss.ts";
 import { NICHT_EINGEFORDERT, einlagenstand } from "../holding/einlagen.ts";
 import { Buchhalter } from "../holding/buchen.ts";
@@ -121,7 +122,7 @@ function ausDateien(d: Jahresdateien, vorjahr: Jahresdateien): Vorjahreswerte {
 /** Jede Zeile ist die Summe ihrer Konten. Nur das Ergebnis kommt zusätzlich aus der Gewinn- und Verlustrechnung. */
 function erstelleZeilen(d: Jahresdateien, blaetter: Kontoblatt[], abschluss: Lauf["abschluss"], vorjahr: Vorjahreswerte): Pick<Buecher, "aktiva" | "passiva" | "guv" | "ergebnisCent"> {
   const plan = planDer(d);
-  const gliederung: Readonly<Record<string, Readonly<Record<string, string>>>> = d.art === "gmbh" ? { aktiva: GMBH_AKTIVA, passiva: GMBH_PASSIVA, guv: GMBH_GUV } : { aktiva: AKTIVA, passiva: PASSIVA, guv: GUV };
+  const gliederung: Readonly<Record<string, Readonly<Record<string, string>>>> = d.art === "gmbh" ? { aktiva: GMBH_AKTIVA, passiva: GMBH_PASSIVA, guv: GMBH_GUV } : { aktiva: AKTIVA, passiva: PASSIVA, guv: { ...GUV, ...(d.holding.depot ? DEPOT_GUV : {}) } };
   // Was nicht eingefordert ist, ist im Posten A.I abgezogen. Er heißt dann anders (§ 272 Abs. 1 HGB).
   const offen = [blaetter.find((b) => b.konto === NICHT_EINGEFORDERT)?.endeCent ?? 0, saldenDer(d).get(NICHT_EINGEFORDERT) ?? 0].map((x) => x !== 0);
   const kapital = offen[0] && offen[1] ? "Eingefordertes Kapital" : offen[0] || offen[1] ? "Gezeichnetes oder eingefordertes Kapital" : null;
@@ -224,6 +225,8 @@ const FEHLT_HOLDING = [
   "Steuern des Jahres: Einbehaltene Steuer und Vorauszahlungen stehen als Forderung, nicht im Ergebnis",
 ];
 
+const FEHLT_DEPOT = "Depot: Kurse vom Jahresende, also Abschreibungen und Zuschreibungen, und Zinsen aus Anleihen, die noch nicht gezahlt sind";
+
 /** Ein überzogenes Konto ist im Jahr normal. Ob der Betrag stimmt, zeigt der Kontostand, nicht das Vorzeichen. */
 const ueberzogen = (bank: Kontoblatt | undefined, stand: Tag): string[] => (bank && bank.endeCent < 0
   ? [`Das Geld auf Konto 1500 ist am ${tagAlsText(stand)} im Minus: ${alsText(bank.endeCent)}. Es steht hier mit Minus beim Vermögen. Ist das Konto laut Auszug nicht überzogen, fehlt eine Buchung oder ein Datum ist falsch.`]
@@ -293,7 +296,7 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
     ergebnisVorjahrCent: vergleich.guvBekannt ? summe(teile.guv.map((z) => z.vorjahrCent ?? 0)) : null,
     vorjahr: vorjahr ? "dateien" : "salden",
     konten, journal, belege, pruefungen, umsatzsteuer: umsatzsteuer.zeilen, umsatzsteuerHinweis: umsatzsteuer.hinweis,
-    fehltNoch: gewuenscht === null ? [] : [...(d.art === "gmbh" ? FEHLT_GMBH : FEHLT_HOLDING), ...fehltEinlage(d)],
+    fehltNoch: gewuenscht === null ? [] : [...(d.art === "gmbh" ? FEHLT_GMBH : [...FEHLT_HOLDING, ...(d.holding.depot ? [FEHLT_DEPOT] : [])]), ...fehltEinlage(d)],
     hinweise: [...d.hinweise, ...(gewuenscht === null ? [] : [...ueberzogen(bank, stand), ...kapitalhinweise(d, teile, konten)]), ...hinweise],
     nichtUnterstuetzt: BUECHER_NICHT_UNTERSTUETZT,
   };

@@ -1,6 +1,7 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, summe } from "../gemeinsam/geld.ts";
+import { DEPOTKONTEN } from "./depot/konten.ts";
 import { EIN_PROZENT, type Holding, type Prozent } from "./format.ts";
 
 export type Kontoart = "aktiv" | "passiv" | "ertrag" | "aufwand";
@@ -16,10 +17,14 @@ export interface Konto {
 export const AKTIVA = {
   "A.III.1": "Anteile an verbundenen Unternehmen",
   "A.III.3": "Beteiligungen",
+  "A.III.5": "Wertpapiere des Anlagevermögens",
   "A.III.6": "Sonstige Ausleihungen",
+  // Eigener Posten nach § 265 Abs. 5 HGB. Finanzanlage: BMF-Schreiben vom 06.03.2025, Rn. 41
+  "A.III.7": "Kryptowerte",
   "B.II.4": "Sonstige Vermögensgegenstände",
   // Gesondert auszuweisen (§ 272 Abs. 1 Satz 3 HGB), § 266 HGB hat dafür keine Nummer.
   "B.II.5": "Eingeforderte, noch nicht eingezahlte Einlagen",
+  "B.III.2": "Sonstige Wertpapiere",
   "B.IV": "Guthaben bei Kreditinstituten",
   C: "Rechnungsabgrenzungsposten",
 } as const;
@@ -124,9 +129,10 @@ function anteilJahresende(h: Pick<Holding, "vorgaenge">, name: string, jahresbeg
 /** Eingeforderte, noch nicht gezahlte Einlage bei der Beteiligung auf diesem Konto: 1010 wird 2510 */
 export const einlagenkonto = (beteiligung: string): string => `25${beteiligung.slice(2)}`;
 
-export function kontenplan(h: Pick<Holding, "beteiligungen" | "darlehen" | "vorgaenge">): ReadonlyMap<string, Konto> {
+export function kontenplan(h: Pick<Holding, "beteiligungen" | "darlehen" | "vorgaenge"> & { depot?: Holding["depot"] }): ReadonlyMap<string, Konto> {
   const konten: Konto[] = [
     ...FEST.map(([nummer, name, art, posten]) => ({ nummer, name, art, posten })),
+    ...(h.depot ? DEPOTKONTEN : []),
     ...h.beteiligungen.flatMap((b): Konto[] => {
       // Mit der Mehrheit ist es ein verbundenes Unternehmen (§ 271 Abs. 2, § 290 Abs. 2 Nr. 1 HGB).
       const verbunden = anteilJahresende(h, b.name, b.anteilJahresbeginn) > 50 * EIN_PROZENT;

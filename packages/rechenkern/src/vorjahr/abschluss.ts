@@ -39,7 +39,7 @@ const HOLDING_BEREICHE: readonly (readonly [RegExp, Bilanzseite, string])[] = [
 ];
 
 export function zielkonto(fuer: Ziel, nummer: string): Zielkonto | null {
-  const fest = fuer === "gmbh" ? (SALDENKONTEN.has(nummer) ? GMBH_KONTEN.get(nummer) : undefined) : kontenplan({ beteiligungen: [], darlehen: [], vorgaenge: [] }).get(nummer);
+  const fest = fuer === "gmbh" ? (SALDENKONTEN.has(nummer) ? GMBH_KONTEN.get(nummer) : undefined) : kontenplan({ beteiligungen: [], darlehen: [], vorgaenge: [], depot: { wertpapiere: [], bewegungen: [] } }).get(nummer);
   if (fest && nummer !== "2040" && (fest.art === "aktiv" || fest.art === "passiv")) return { seite: fest.art === "aktiv" ? "aktiva" : "passiva", posten: grob(fest.posten), name: fest.name };
   const bereich = fuer === "holding" ? HOLDING_BEREICHE.find(([muster]) => muster.test(nummer)) : undefined;
   return bereich ? { seite: bereich[1], posten: bereich[2], name: null } : null;
@@ -97,6 +97,7 @@ function offeneListen(v: Vorjahresabschluss, hat: (...ziele: string[]) => boolea
     ...kapital,
     "„feststellung“: Tag des Beschlusses über den Vorjahresabschluss, oder null.",
     ...(gibtBereich(/^10/) ? ["„beteiligungen“: je Konto 1010 bis 1099 ein Eintrag mit Anteil in Prozent."] : []),
+    ...(hat("1700", "1710", "1720", "1730", "1740") ? ["„depot“: je Wertpapier ein Eintrag mit Menge, Anschaffungskosten und den Werten aus Handelsbilanz und Steuerbilanz."] : []),
     ...(gibtBereich(/^(11|130|230)/) ? ["„darlehen“: je Darlehen ein Eintrag mit Zins und offenen Zinsen vom Jahresbeginn."] : []),
   ];
 }

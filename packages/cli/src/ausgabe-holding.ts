@@ -1,4 +1,4 @@
-import { type Auslandsrechnung, type Holdingabschluss, type Holdingumsatzsteuer, type Offenlegung, type Posten, type Steuerbilanz, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Auslandsrechnung, type Depotabschluss, type Holdingabschluss, type Holdingumsatzsteuer, type Offenlegung, type Posten, type Steuerbilanz, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 type Zeile = readonly [text: string, cent: number];
@@ -78,6 +78,31 @@ function steuerbilanzText(s: Steuerbilanz): string[] {
   ];
 }
 
+function depotText(d: Depotabschluss | null): string[] {
+  if (!d) return [];
+  const { korrekturen: k } = d;
+  return [
+    ...(d.positionen.length === 0 ? [] : ["", ...tabelle(
+      ["Depot am Jahresende", "Menge", "Gekauft für", "Kurswert", "Handelsbilanz", "Steuerbilanz", "Vorabpauschalen"],
+      d.positionen.map((p) => [`${p.name} (${p.zuordnung === "anlage" ? "Anlage" : "Umlauf"})`, p.menge, alsText(p.anschaffungskostenCent), alsText(p.kurswertCent), alsText(p.handelsbilanzCent), alsText(p.steuerbilanzCent), alsText(p.vorabpauschalenCent)]),
+      [1, 2, 3, 4, 5, 6],
+    ), "Vorabpauschalen: schon versteuert, stehen nur in der Steuerbilanz und mindern später den Gewinn beim Verkauf."]),
+    ...rechnung("Korrekturen aus dem Depot für die Steuer", [
+      ["Andere Werte in der Steuerbilanz", k.andereBewertung],
+      ["Vorabpauschalen der Fonds", k.vorabpauschalen],
+      ["Beim Verkauf verrechnete Vorabpauschalen", k.verrechneteVorabpauschalen],
+      ["Gewinn mit Aktien", k.steuerfreierAktiengewinn],
+      ["5 % davon", k.nichtAbziehbarAktiengewinn],
+      ["Verlust mit Aktien", k.nichtAbziehbarerAktienverlust],
+      ["Teilfreistellung der Fonds", k.teilfreistellung],
+    ], [["Zusammen", Object.values(k).reduce((a, b) => a + b, 0)]]),
+    ...liste("Vorabpauschalen:", d.vorabpauschalen.map((v) =>
+      `${v.fonds}, für ${v.fuerJahr}: ${alsText(v.betragCent)}, zugeflossen am ${tagAlsText(v.zufluss)}, einbehaltene Kapitalertragsteuer ${alsText(v.kapitalertragsteuerCent)}`)),
+    ...liste("Ausländische Quellensteuer:", d.ausland.map((a) =>
+      `${a.land}: einbehalten ${alsText(a.einbehaltenCent)}, anrechenbar ${alsText(a.anrechenbarCent)}, angerechnet ${alsText(a.angerechnetCent)}${a.angerechnetCent < a.anrechenbarCent ? `, verfallen ${alsText(a.anrechenbarCent - a.angerechnetCent)}. Mehr geht nicht, weil die deutsche Körperschaftsteuer auf diese Einkünfte oder insgesamt nicht höher ist. Auf Antrag ist statt der Anrechnung ein Abzug möglich (§ 34c Abs. 2 EStG), das rechnet dieses Programm nicht` : ""}`)),
+  ];
+}
+
 /** „2026“, im Gründungsjahr „10.04.2026 bis 31.12.2026“ */
 export const zeitraum = (a: Pick<Holdingabschluss, "jahr" | "gruendung">): string => (a.gruendung ? `${tagAlsText(a.gruendung.beginn)} bis 31.12.${a.jahr}` : String(a.jahr));
 
@@ -106,6 +131,7 @@ export function steueraufwandText(a: Steuerzahlen): string[] {
       ["Körperschaftsteuer für Vorjahre", s.vorjahre.koerperschaftsteuer],
       ["Soli für Vorjahre", s.vorjahre.solidaritaetszuschlag],
       ["Gewerbesteuer für Vorjahre", s.vorjahre.gewerbesteuer],
+      ["Ausländische Quellensteuer", s.ausland ?? 0],
     ], [["Ergebnis vor Steuern", a.ergebnisVorSteuernCent]]),
   ];
 }
@@ -122,11 +148,13 @@ export function steuernText({ koerperschaftsteuer: k, gewerbesteuer: g }: Steuer
       ["Abschreibung auf Beteiligungen", k.nichtAbziehbareAbschreibung],
       ["Nicht abziehbare Kosten", k.nichtAbziehbareKosten],
       ["Andere Abgrenzung als in der Handelsbilanz", k.andereAbgrenzung],
+      ["Korrekturen aus dem Depot, einzeln oben", k.korrekturDepot ?? 0],
     ], [
       ["Einkommen vor Verlustabzug", k.einkommenVorVerlustabzug],
       ["Verlustabzug", k.verlustabzug],
       ["Zu versteuern", k.zuVersteuerndesEinkommen],
-      ["Körperschaftsteuer", k.koerperschaftsteuer],
+      ...(k.anrechnungAusland ? [["Angerechnete ausländische Steuer", 0 - k.anrechnungAusland] as const] : []),
+      [k.anrechnungAusland ? "Körperschaftsteuer nach Anrechnung" : "Körperschaftsteuer", k.koerperschaftsteuer],
       ["Schon einbehalten oder vorausgezahlt", k.anrechenbareKapitalertragsteuer + k.vorauszahlungenKoerperschaftsteuer],
       erstattung(k.erstattungKoerperschaftsteuer),
       ["Soli", k.solidaritaetszuschlag],
@@ -139,6 +167,7 @@ export function steuernText({ koerperschaftsteuer: k, gewerbesteuer: g }: Steuer
       ["Kosten vor Beginn der Gewerbesteuer", g.kostenVorBeginn],
       ["Hinzurechnung Zinsen", g.hinzurechnungFinanzierung],
       ["Hinzurechnung Dividenden unter 15 %", g.hinzurechnungDividenden],
+      ["Halbe Teilfreistellung der Fonds", g.teilfreistellungFonds ?? 0],
     ], [
       ["Gewerbeertrag vor Verlustabzug", g.ertragVorVerlustabzug],
       ["Verlustabzug", g.verlustabzug],
@@ -175,6 +204,7 @@ export function holdingText(a: Holdingabschluss): string {
     ]),
     ...steueraufwandText(a),
     ...steuerbilanzText(a.steuerbilanz),
+    ...depotText(a.depot),
     ...steuernText(a),
     ...umsatzsteuerText(a.umsatzsteuer),
     ...rechnung("Für das nächste Jahr", [], [

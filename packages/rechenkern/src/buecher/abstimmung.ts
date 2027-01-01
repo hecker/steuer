@@ -11,6 +11,8 @@ const KONTEN = {
   holding: { steuern: { koerperschaftsteuer: "4400", solidaritaetszuschlag: "4410", gewerbesteuer: "4420" }, vorjahre: "4430", nichtAbziehbar: ["4190", "4315", "4325", "4335"] },
 } as const;
 
+const ZUSAMMEN = "Gewinne und Verluste mit Aktien und Fonds stehen auf denselben Konten. Einzeln zeigt sie der Jahresabschluss.";
+
 /** Was die Konten zu einer Zeile sagen. `konten: null`: Die Zahl kommt nicht aus den Konten. */
 type Gegenprobe = { konten: string[]; cent: Cent; spielraum?: Cent } | { konten: null; text: string };
 
@@ -32,8 +34,8 @@ export function stimmeSteuernAb(abschluss: Gmbhabschluss | Holdingabschluss, bla
   const mit = (konten: readonly string[], cent: Cent, spielraum = 0): Gegenprobe => ({ konten: konten.filter((x) => blatt.has(x)), cent, spielraum });
   const ohne = (text: string): Gegenprobe => ({ konten: null, text });
   const pauschal = (cent: Cent, wert: string): Cent => vomHundert(cent, ladeWissen("koerperschaftsteuer", jahr).wert(wert));
-  /** Einbehalten heißt: Forderung an das Finanzamt gegen einen Ertrag. Vorauszahlungen gehen gegen die Bank. */
-  const einbehalten = (konto: string): Gegenprobe => mit([konto], summe(journal.filter((z) => z.soll === konto && ertragskonten.has(z.haben)).map((z) => z.betragCent)));
+  /** Einbehalten heißt: Forderung an das Finanzamt gegen einen Ertrag. Vorauszahlungen gehen gegen die Bank, die Steuer auf eine Vorabpauschale auch. */
+  const einbehalten = (konto: string): Gegenprobe => mit([konto], summe(journal.filter((z) => z.soll === konto && (ertragskonten.has(z.haben) || z.herkunft.id.startsWith("depot."))).map((z) => z.betragCent)));
   // Nur die Holding hat Dividenden, Anteilsverkäufe und Abschreibungen auf Beteiligungen. Bei der GmbH bedeuten dieselben Nummern etwas anderes.
   const holding = abschluss.art === "holding";
   const nurHolding = (konten: readonly string[]): readonly string[] => (holding ? konten : []);
@@ -42,8 +44,9 @@ export function stimmeSteuernAb(abschluss: Gmbhabschluss | Holdingabschluss, bla
   const verkaufGesamt = holding ? saldo("3100") - saldo("4010") - saldo("4000") : 0;
   const zeile = (s: Eintragungsschluessel): Cent => abschluss.ausfuellhilfe.find((e) => e.schluessel === s)?.betragCent ?? 0;
   // Steuerfreies steht dort ohne Minus, mindert aber das Einkommen.
-  const mindert = (s: Eintragungsschluessel): boolean => s === "dividenden" || s === "verkaufsgewinn";
-  const ausGk = summe(abschluss.ausfuellhilfe.filter((e) => e.vordruck === "Anlage GK" && e.schluessel !== "ergebnis").map((e) => (mindert(e.schluessel) ? -e.betragCent : e.betragCent)));
+  const mindert = (s: Eintragungsschluessel): boolean => s === "dividenden" || s === "verkaufsgewinn" || s === "depotAktiengewinn";
+  const ausFonds: readonly Eintragungsschluessel[] = ["fondsVorabpauschalen", "fondsVerrechnet", "fondsTeilfreistellung"];
+  const ausGk = summe(abschluss.ausfuellhilfe.filter((e) => (e.vordruck === "Anlage GK" && e.schluessel !== "ergebnis") || ausFonds.includes(e.schluessel)).map((e) => (mindert(e.schluessel) ? -e.betragCent : e.betragCent)));
   // Je Beteiligung wird einzeln gerundet, höchstens ein Cent je Dividende.
   const jeDividende = journal.filter((z) => z.haben === "3010").length;
 
@@ -69,6 +72,17 @@ export function stimmeSteuernAb(abschluss: Gmbhabschluss | Holdingabschluss, bla
     gewerbeDividenden: () => ohne("Berechnet aus den steuerfreien Dividenden, je Beteiligung."),
     gewerbeZinsen: () => ohne("Berechnet aus den Zinsen, nach Abzug des Freibetrags."),
     gewerbeverlust: () => ohne("Vortrag laut Bescheid, höchstens bis zur gesetzlichen Grenze abgezogen."),
+    depotBewertung: () => ohne("Unterschied zwischen Handelsbilanz und Steuerbilanz im Depot. Er steht auf keinem Konto."),
+    depotAktiengewinn: () => ohne(ZUSAMMEN),
+    depotAktiengewinnPauschal: () => ohne(ZUSAMMEN),
+    depotAktienverlust: () => ohne(ZUSAMMEN),
+    fondsVorabpauschalen: () => ohne("Berechnet aus den Preisen des Fonds im Vorjahr. Es fließt kein Geld, deshalb gibt es kein Konto."),
+    fondsVerrechnet: () => ohne("Berechnet aus schon versteuerten Vorabpauschalen. Sie stehen nur in der Steuerbilanz."),
+    fondsTeilfreistellung: () => ohne("Berechnet aus den Erträgen je Fonds und seiner Art."),
+    steuernAusland: () => mit(nurHolding(["4440"]), summe(nurHolding(["4440"]).map(saldo))),
+    auslandEinkuenfte: () => ohne("Berechnet aus den Dividenden je Land, nach Kosten."),
+    auslandSteuer: () => ohne("Laut Abrechnung der Bank und Steuerabkommen."),
+    gewerbeTeilfreistellung: () => ohne("Die Hälfte der Teilfreistellung der Fonds."),
   };
 
   const vergleiche = (was: string, erklaert: Cent, probe: Gegenprobe): Buchpruefung => {
