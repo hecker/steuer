@@ -7,7 +7,8 @@ reihe: 32
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [haus-ueberschreiben-niessbrauch, elternhaus-erben-steuerfrei, gmbh-anteile-verschenken-vererben]
+lage: [familie-erbe]
+stichworte: [schenkung, erbschaft, freibetrag]
 quellen:
   - text: "§ 13 ErbStG: übliche Geschenke"
     url: https://www.gesetze-im-internet.de/erbstg_1974/__13.html

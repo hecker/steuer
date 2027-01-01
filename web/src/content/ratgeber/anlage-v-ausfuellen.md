@@ -7,7 +7,8 @@ reihe: 35
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [steuererklaerung-selbststaendige, haus-ueberschreiben-niessbrauch]
+lage: [immobilien]
+stichworte: [immobilie, vermietung, einkommensteuer, elster]
 quellen:
   - text: "Finanzverwaltung NRW: Vordruck Anlage V 2025"
     url: https://www.finanzamt.nrw.de/dokumente/anlage-v-einkuenfte-aus-vermietungverpachtung-bebauter-grundstuecke-2025

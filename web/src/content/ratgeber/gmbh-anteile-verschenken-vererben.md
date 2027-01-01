@@ -7,7 +7,8 @@ reihe: 33
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [freibetrag-schenkung-erbschaft, gmbh-anteile-in-holding-einbringen, wegzugsteuer-gmbh-anteile]
+lage: [familie-erbe, gmbh-holding]
+stichworte: [schenkung, erbschaft, beteiligung, gesellschafter]
 quellen:
   - text: "§ 13a ErbStG: Befreiung, Fristen, Löhne"
     url: https://www.gesetze-im-internet.de/erbstg_1974/__13a.html

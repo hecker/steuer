@@ -7,7 +7,8 @@ reihe: 31
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [freibetrag-schenkung-erbschaft, haus-ueberschreiben-niessbrauch]
+lage: [familie-erbe, immobilien]
+stichworte: [erbschaft, immobilie, freibetrag]
 quellen:
   - text: "§ 13 Abs. 1 Nr. 4b und 4c ErbStG: Familienheim"
     url: https://www.gesetze-im-internet.de/erbstg_1974/__13.html

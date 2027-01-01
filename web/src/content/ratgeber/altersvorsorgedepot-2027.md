@@ -7,7 +7,8 @@ reihe: 36
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [steuererklaerung-selbststaendige]
+lage: [geldanlage, selbststaendig]
+stichworte: [altersvorsorge, foerderung, steuern-senken]
 quellen:
   - text: "§ 84 EStG: Grundzulage und Bonus"
     url: https://www.gesetze-im-internet.de/estg/__84.html

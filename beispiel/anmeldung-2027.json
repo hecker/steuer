@@ -1,0 +1,17 @@
+{
+  "format": "steuern-anmeldung/1",
+  "name": "Ronja Kupferberg – Keramik (erfunden)",
+  "art": "einzelunternehmen",
+  "taetigkeit": "Herstellung und Verkauf von handgemachtem Geschirr im eigenen Laden und im Internet",
+  "beginn": "2027-02-01",
+  "umsatz": { "jahr": "33000,00", "folgejahr": "45000,00" },
+  "gewinn": { "jahr": "9500,00", "folgejahr": "18000,00" },
+  "umsatzsteuer": { "art": "normal", "nurSteuerfreieUmsaetze": false, "erwarteteSteuer": "3200,00", "versteuerung": "ist" },
+  "ustId": { "brauche": true, "fragebogenAbgeschickt": null, "steuernummerErhalten": false, "antragBzst": null },
+  "gewinnermittlung": "euer",
+  "beschaeftigte": null,
+  "ausschluss": {
+    "ausland": false, "personengesellschaft": false, "landwirtschaft": false, "uebernahme": false,
+    "organschaft": false, "mantel": false, "wirtschaftsjahr": false, "weitererBetrieb": false
+  }
+}

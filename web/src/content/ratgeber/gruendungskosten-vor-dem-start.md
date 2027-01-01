@@ -7,7 +7,8 @@ reihe: 15
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [euer-selber-machen, umsatzsteuer-voranmeldung-gruender-2027, umsatzsteuer-erstattung-euer, belege-aufbewahren]
+lage: [selbststaendig, gmbh-holding]
+stichworte: [gruendung, euer, steuern-senken]
 quellen:
   - text: "Amtliches Einkommensteuer-Handbuch 2025, H 4.7: Vorweggenommene Betriebsausgaben"
     url: https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/h-4-7.html

@@ -1,10 +1,11 @@
 ---
+import Brotkrumen from '../../components/Brotkrumen.astro'
 import Daten from '../../components/Daten.astro'
 import Seite from '../../layouts/Seite.astro'
-import { adresse, feste, ratgeber, website } from '../../lib/seiten'
+import { adresse, brotkrumen, feste, gruppen, website } from '../../lib/seiten'
 
 const { titel, beschreibung, name, pfad } = feste.ratgeber
-const alle = await ratgeber()
+const start = { name: feste.start.name, pfad: feste.start.pfad }
 ---
 
 <Seite titel={titel} beschreibung={beschreibung} vorschau="ratgeber">
@@ -12,26 +13,32 @@ const alle = await ratgeber()
     slot="head"
     graph={[
       { '@type': 'CollectionPage', '@id': adresse(pfad), url: adresse(pfad), name, description: beschreibung, inLanguage: 'de', isPartOf: website },
+      brotkrumen([start, { name, pfad }]),
     ]}
   />
 
   <div class="titel">
+    <Brotkrumen stufen={[start]} />
     <h1>Ratgeber</h1>
     <p>
       Jede Anleitung hat eine Beispielrechnung mit erfundenen Zahlen und nennt ihre amtlichen Quellen.
     </p>
   </div>
 
-  <ul class="liste">
-    {
-      alle.map(({ id, data }) => (
-        <li>
-          <h2>
-            <a href={`/ratgeber/${id}`}>{data.titel}</a>
-          </h2>
-          <p class="leise">{data.beschreibung}</p>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    (await gruppen()).filter(({ zuerst }) => zuerst.length > 0).map(({ name, pfad, zuerst }) => (
+      <section>
+        <h2>{pfad ? <a href={pfad}>{name}</a> : name}</h2>
+        <div class="inhalt">
+          <ul class="punkte">
+            {zuerst.map(({ id, data }) => (
+              <li>
+                <a href={`/ratgeber/${id}`}>{data.titel}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
 </Seite>

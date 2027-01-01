@@ -62,7 +62,16 @@ test("Einkommensteuer: Die Warnung vor einer doppelten Wohnung steht vor der Rec
     const stelle = stdout.search(/ACHTUNG: Sind das wirklich verschiedene Wohnungen\? .*„Meine Wohnung“.*„Musterweg 9, Wohnung 1, Beispielstadt“/);
     assert.ok(stelle > 0 && stelle < stdout.indexOf("So entsteht das zu versteuernde Einkommen"));
     assert.equal(JSON.parse(cli("est", ...args, "--json").stdout).warnungen.length, 1);
-    assert.match(cli("abgabe", ...args, "--ohne-auszug", "Test").stdout, /wirklich verschiedene Wohnungen/);
+    // Alle anderen Dateien sind abgabereif. Nur diese Frage ist offen, bis beide Namen bestätigt sind.
+    const pruefe = () => {
+      const { status, stdout } = cli("abgabe", ...args, "--ohne-auszug", "Test", "--json");
+      return [status, JSON.parse(stdout).offen.map((p: { text: string }) => p.text.slice(0, 41))];
+    };
+    assert.deepEqual(pruefe(), [3, ["Sind das wirklich verschiedene Wohnungen?"]]);
+    schreib("est.json", { ...e, verschiedeneWohnungen: ["Meine Wohnung"] });
+    assert.deepEqual(pruefe(), [3, ["Sind das wirklich verschiedene Wohnungen?"]]);
+    schreib("est.json", { ...e, verschiedeneWohnungen: ["Meine Wohnung", "Musterweg 9, Wohnung 1, Beispielstadt"] });
+    assert.deepEqual(pruefe(), [0, []]);
   } finally {
     rmSync(ordner, { recursive: true });
   }

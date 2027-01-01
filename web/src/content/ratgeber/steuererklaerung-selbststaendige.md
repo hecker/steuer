@@ -7,7 +7,8 @@ reihe: 37
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [euer-selber-machen, umsatzsteuer-voranmeldung-selber-machen, anlage-v-ausfuellen]
+lage: [selbststaendig]
+stichworte: [einkommensteuer, euer, elster]
 quellen:
   - text: "§ 25 EStG: Abgabe über ELSTER"
     url: https://www.gesetze-im-internet.de/estg/__25.html

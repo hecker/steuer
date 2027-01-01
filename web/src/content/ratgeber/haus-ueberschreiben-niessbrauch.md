@@ -7,7 +7,8 @@ reihe: 30
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [freibetrag-schenkung-erbschaft, elternhaus-erben-steuerfrei, anlage-v-ausfuellen]
+lage: [familie-erbe, immobilien]
+stichworte: [schenkung, immobilie, freibetrag]
 quellen:
   - text: "§ 10 ErbStG: was vom Wert abgeht"
     url: https://www.gesetze-im-internet.de/erbstg_1974/__10.html

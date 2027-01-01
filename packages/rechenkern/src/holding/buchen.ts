@@ -3,7 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Darlehen, HOLDING_NEBENLEISTUNGEN, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
 import { EINLAGENFORDERUNG, gewerbesteuerBeginn, vorGewerbesteuer } from "./gruendung.ts";
-import { Journal, einlagenkonto, kontenplan } from "./konten.ts";
+import { Journal, PROGRAMM, einlagenkonto, falscheSeite, kontenplan } from "./konten.ts";
 import { frageNachNebenleistung, nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Zugang, ausschuettung, dividendeSteuerfrei } from "./steuern.ts";
@@ -107,10 +107,11 @@ export class Buchhalter {
   private ausschuettbar: Cent;
   private vortragVerfuegbar = false;
 
-  constructor(h: Holding) {
+  /** Mit `bis` entsteht ein Zwischenstand ohne Abschlussbuchungen, sonst das ganze Jahr. */
+  constructor(h: Holding, bis: Tag | null = null) {
     this.h = h;
-    this.ende = tag(h.jahr, 12, 31);
-    this.journal = new Journal(kontenplan(h), h.vorjahr.salden);
+    this.ende = bis ?? tag(h.jahr, 12, 31);
+    this.journal = new Journal(kontenplan(h), h.vorjahr.salden, bis);
     this.beteiligungskonto = new Map(h.beteiligungen.map((b) => [b.name, b.konto]));
     for (const d of h.darlehen) {
       const kapital = this.journal.saldo(d.konto);
@@ -157,12 +158,17 @@ export class Buchhalter {
   private bucheJahr(): void {
     const { feststellung } = this.h.vorjahr;
     const { gruendung } = this.h;
-    for (const z of gruendung?.einzahlungen ?? []) this.journal.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung der Einlage bei der Gründung");
+    for (const [i, z] of (gruendung?.einzahlungen ?? []).entries()) {
+      this.journal.herkunft = { art: "angabe", id: `gruendung.einzahlungen Nr. ${i + 1}`, text: "Einzahlung der Einlage", beleg: null };
+      this.journal.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung der Einlage bei der Gründung");
+    }
     // Gleiche Tage bleiben in der Reihenfolge der Datei.
     const vorgaenge = [...this.h.vorgaenge].sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
     const feststellen = (): void => {
       const text = `Ergebnis ${this.h.jahr - 1} auf neue Rechnung vorgetragen`;
-      this.journal.buche(feststellung !== null && feststellung <= this.ende ? feststellung : this.ende, "2030", "2020", this.journal.saldo("2030"), text);
+      this.journal.herkunft = PROGRAMM;
+      if (feststellung !== null && feststellung <= this.ende) this.journal.buche(feststellung, "2030", "2020", this.journal.saldo("2030"), text);
+      else this.journal.schliesse(this.ende, "2030", "2020", this.journal.saldo("2030"), text);
     };
     for (const v of vorgaenge) {
       if (!this.vortragVerfuegbar && feststellung !== null && feststellung <= v.datum) {
@@ -170,11 +176,16 @@ export class Buchhalter {
         this.vortragVerfuegbar = true;
       }
       this.pruefeVorGewerbesteuer(v);
+      // Im Zwischenstand zählt eine spätere Rechnung nur, soweit sie schon bezahlt ist.
+      if (v.datum > this.ende && v.art !== "kosten") continue;
+      this.journal.herkunft = { art: "vorgang", id: String(this.h.vorgaenge.indexOf(v) + 1), text: v.text, beleg: v.beleg };
       this.buche(v);
     }
+    this.journal.herkunft = PROGRAMM;
     if (!this.vortragVerfuegbar) feststellen();
     if (feststellung === null && !gruendung) this.merk.hinweise.push(`Der Abschluss ${this.h.jahr - 1} ist noch nicht festgestellt. Das muss zuerst geschehen, sonst können sich die Anfangswerte noch ändern.`);
-    this.bucheJahresende();
+    if (this.journal.bis === null) this.bucheJahresende();
+    else for (const l of this.darlehen.values()) if (!l.gewandelt) this.bucheZinsen(l, this.ende, this.ende);
     this.journal.saetze.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
   }
 
@@ -323,7 +334,7 @@ export class Buchhalter {
     v.zahlungen.forEach((z, i) => {
       const offen = z.datum === null || z.datum > this.ende;
       const name = v.zahlungen.length === 1 ? v.text : `${v.text}, Teil ${i + 1} von ${v.zahlungen.length}`;
-      const [datum, gegen, text] = offen ? [v.datum, "2200", `${name}, am Jahresende offen`] : [z.datum ?? v.datum, "1500", name];
+      const [datum, gegen, text] = offen ? [v.datum, "2200", `${name}, ${this.journal.bis === null ? "am Jahresende" : `am ${tagAlsText(this.ende)}`} offen`] : [z.datum ?? v.datum, "1500", name];
       const vorsteuer = anteil(ausRechnung, bezahlt + z.betrag, v.betrag) - anteil(ausRechnung, bezahlt, v.betrag);
       bezahlt += z.betrag;
       this.journal.buche(datum, konto, gegen, z.betrag - vorsteuer, text);
@@ -337,11 +348,11 @@ export class Buchhalter {
       this.journal.buche(entstanden, "1430", "2410", u.vorsteuer, `${v.text}, Umsatzsteuer nach § 13b UStG`);
     }
     let jahresteil = v.betrag - ausRechnung + steuerAlsKosten;
-    if (v.zeitraum && v.zeitraum.bis > this.ende) {
+    if (v.zeitraum && v.zeitraum.bis > this.ende && this.journal.bis === null) {
       const bis = tageszahl(v.zeitraum.bis, "30/360");
       const ausgabe = v.betrag - ausRechnung + steuerAlsKosten;
       const spaeter = anteil(ausgabe, bis - tageszahl(this.ende, "30/360"), bis - tageszahl(vortag(v.zeitraum.von), "30/360"));
-      this.journal.buche(this.ende, "1600", konto, spaeter, `${v.text}, Anteil ab ${this.h.jahr + 1}`);
+      this.journal.schliesse(this.ende, "1600", konto, spaeter, `${v.text}, Anteil ab ${this.h.jahr + 1}`);
       const vorher = this.merk.abgrenzungNurHandelsbilanz;
       this.waehleAbgrenzung(v, ausgabe, spaeter);
       if (this.merk.abgrenzungNurHandelsbilanz === vorher) jahresteil -= spaeter;
@@ -391,11 +402,11 @@ export class Buchhalter {
     this.journal.buche(v.datum, vomGesellschafter ? konto : "1500", vomGesellschafter ? "1500" : konto, v.betrag, v.text);
   }
 
-  private bucheZinsen(l: Darlehenslauf, bis: Tag, datum: Tag): void {
+  private bucheZinsen(l: Darlehenslauf, bis: Tag, datum: Tag, abschluss = false): void {
     const betrag = zinsen(l.daten, l.aenderungen, this.h.jahr, bis);
     const { offen, erfolg, vomGesellschafter } = zinskonten(l.daten);
     l.zinsenOffen += betrag;
-    this.journal.buche(datum, vomGesellschafter ? erfolg : offen, vomGesellschafter ? offen : erfolg, betrag, `Zinsen ${this.h.jahr}, ${l.daten.name}`);
+    this.journal.buche(datum, vomGesellschafter ? erfolg : offen, vomGesellschafter ? offen : erfolg, betrag, `Zinsen ${this.h.jahr}, ${l.daten.name}`, abschluss);
   }
 
   private wandlung(v: Vorgang<"wandlung">): void {
@@ -470,23 +481,27 @@ export class Buchhalter {
           this.merk.zinsenVorGewerbesteuer += betrag;
         }
       }
-      if (!l.gewandelt) this.bucheZinsen(l, ende, ende);
+      if (!l.gewandelt) this.bucheZinsen(l, ende, ende, true);
       if (l.zinsenOffen < 0) throw new SteuernFehler(`Darlehen „${l.daten.name}“: Es wurden ${alsText(-l.zinsenOffen)} mehr Zinsen gezahlt als berechnet. Bitte Zinssatz, „zinsmethode“ und „letzterTagZaehlt“ mit dem Vertrag vergleichen.`);
     }
     if (j.saldo("2110") !== 0) this.merk.hinweise.push(`Von der Rückstellung für den Abschluss ${this.h.jahr - 1} sind noch ${alsText(j.saldo("2110"))} übrig. Ist alles bezahlt, bei „abschlusskosten-vorjahr“ „erledigt“ auf true setzen.`);
     if (j.saldo("1600") !== 0 && this.h.vorjahr.salden.has("1600") && !this.h.vorgaenge.some((v) => v.art === "abgrenzung-aufloesung")) {
       this.merk.hinweise.push("Im Vorjahr abgegrenzte Kosten stehen noch unverändert in der Bilanz. Gehören sie in dieses Jahr, einen Vorgang „abgrenzung-aufloesung“ ergänzen.");
     }
-    j.buche(ende, "4140", "2110", this.h.jahresende.rueckstellungAbschluss, `Rückstellung für den Jahresabschluss ${this.h.jahr}`);
+    j.herkunft = { art: "angabe", id: "jahresende.rueckstellungAbschluss", text: "Rückstellung für den Jahresabschluss", beleg: null };
+    j.schliesse(ende, "4140", "2110", this.h.jahresende.rueckstellungAbschluss, `Rückstellung für den Jahresabschluss ${this.h.jahr}`);
     this.bucheEinlagen();
+    j.herkunft = PROGRAMM;
     // Schuld und Forderung aus Umsatzsteuer bestehen gegenüber demselben Finanzamt.
     const schuld = j.saldo("2410");
-    j.buche(ende, "2410", "1430", schuld < 0 ? schuld : Math.min(schuld, j.saldo("1430")), "Umsatzsteuer mit Vorsteuer verrechnet");
-    for (const w of this.h.jahresende.wertminderungen) {
+    j.schliesse(ende, "2410", "1430", schuld < 0 ? schuld : Math.min(schuld, j.saldo("1430")), "Umsatzsteuer mit Vorsteuer verrechnet");
+    for (const [i, w] of this.h.jahresende.wertminderungen.entries()) {
+      j.herkunft = { art: "angabe", id: `jahresende.wertminderungen Nr. ${i + 1}`, text: w.beteiligung, beleg: w.beleg };
       const verlust = j.saldo(this.konto(w.beteiligung)) - w.wert;
       if (verlust <= 0) throw new SteuernFehler(`Wertminderung „${w.beteiligung}“: Der neue Wert ist nicht niedriger als der Buchwert.`);
-      j.buche(ende, "4200", this.konto(w.beteiligung), verlust, `Abschreibung ${w.beteiligung}`);
+      j.schliesse(ende, "4200", this.konto(w.beteiligung), verlust, `Abschreibung ${w.beteiligung}`);
     }
+    j.herkunft = PROGRAMM;
     this.pruefeKapitalertragsteuer();
     this.pruefeBank();
   }
@@ -498,14 +513,15 @@ export class Buchhalter {
       const aenderung = b.eingefordert - this.journal.saldo(konto);
       const gezahlt = summe(this.h.vorgaenge.flatMap((v) => (v.art === "anteilskauf" && v.beteiligung === b.name && v.anteil === 0 ? [v.betrag] : [])));
       if (-aenderung > gezahlt) throw new SteuernFehler(`„${b.name}“: Die eingeforderte Einlage ist um ${alsText(-aenderung)} gesunken, gezahlt wurden laut Datei ${alsText(gezahlt)}. Zahlungen als „anteilskauf“ mit „anteil“ "0" eintragen.`);
-      this.journal.buche(this.ende, b.konto, konto, aenderung, `Eingeforderte Einlage ${b.name}`);
+      this.journal.herkunft = { art: "angabe", id: `beteiligungen Nr. ${this.h.beteiligungen.indexOf(b) + 1}`, text: `Eingeforderte Einlage ${b.name}`, beleg: null };
+      this.journal.schliesse(this.ende, b.konto, konto, aenderung, `Eingeforderte Einlage ${b.name}`);
     }
   }
 
   private pruefeKapitalertragsteuer(): void {
     const rest = this.journal.saldo("2400");
     // Abgeführt wird die Kapitalertragsteuer in vollen Euro (§ 44 Abs. 1 EStG).
-    if (rest < 100) this.journal.buche(this.ende, "2400", "3120", rest, "Abrundung der Kapitalertragsteuer");
+    if (rest < 100) this.journal.schliesse(this.ende, "2400", "3120", rest, "Abrundung der Kapitalertragsteuer");
     else this.merk.hinweise.push(`${alsText(rest)} einbehaltene Kapitalertragsteuer mit Soli sind noch nicht abgeführt. Sie waren am Tag der Auszahlung fällig.`);
   }
 
@@ -515,6 +531,11 @@ export class Buchhalter {
     if (gerechnet !== bank) {
       throw new SteuernFehler(`Die Bank geht nicht auf: Aus den Vorgängen ergeben sich ${alsText(gerechnet)}, laut Kontoauszug sind es ${alsText(bank)}. Unterschied: ${alsText(bank - gerechnet)}. Es fehlt ein Vorgang oder ein Betrag ist falsch.`);
     }
+  }
+
+  /** Nur im Zwischenstand. Liefert Konten auf der falschen Seite, statt abzubrechen. */
+  ordneZwischenstand(): string[] {
+    return falscheSeite(this.journal);
   }
 
   offeneZinsen(): Map<string, Cent> {
@@ -527,7 +548,7 @@ export class Buchhalter {
     const { einbehalten, vorausgezahlt } = this.merk.guthaben[steuer];
     const verrechnet = Math.min(betrag, einbehalten + vorausgezahlt);
     const text = `${this.journal.konten.get(aufwand)?.name ?? steuer} ${this.h.jahr}`;
-    this.journal.buche(this.ende, aufwand, forderung, verrechnet, text);
-    this.journal.buche(this.ende, aufwand, rueckstellung, betrag - verrechnet, text);
+    this.journal.schliesse(this.ende, aufwand, forderung, verrechnet, text);
+    this.journal.schliesse(this.ende, aufwand, rueckstellung, betrag - verrechnet, text);
   }
 }

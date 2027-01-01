@@ -7,7 +7,8 @@ reihe: 34
 veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
-weiter: [gmbh-anteile-in-holding-einbringen, gmbh-anteile-verschenken-vererben]
+lage: [gmbh-holding]
+stichworte: [ausland, beteiligung, gesellschafter]
 quellen:
   - text: "§ 6 AStG: Wegzugsteuer, Raten, Rückkehr"
     url: https://www.gesetze-im-internet.de/astg/__6.html

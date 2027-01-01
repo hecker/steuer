@@ -1,0 +1,34 @@
+{
+  "jahr": 2027,
+  "thema": "buecher",
+  "quellen": {
+    "hgb238": {"titel": "§ 238 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__238.html", "geprueft": "2027-01-01"},
+    "hgb239": {"titel": "§ 239 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__239.html", "geprueft": "2027-01-01"},
+    "hgb242": {"titel": "§ 242 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__242.html", "geprueft": "2027-01-01"},
+    "hgb252": {"titel": "§ 252 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__252.html", "geprueft": "2027-01-01"},
+    "hgb257": {"titel": "§ 257 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__257.html", "geprueft": "2027-01-01"},
+    "hgb265": {"titel": "§ 265 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__265.html", "geprueft": "2027-01-01"},
+    "ao145": {"titel": "§ 145 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__145.html", "geprueft": "2027-01-01"},
+    "ao146": {"titel": "§ 146 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__146.html", "geprueft": "2027-01-01"},
+    "ao147": {"titel": "§ 147 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__147.html", "geprueft": "2027-01-01"},
+    "gobd": {"titel": "GoBD, BMF-Schreiben vom 28.11.2019 (BStBl I S. 1269)", "url": "https://esth.bundesfinanzministerium.de/ao/2025/Anhaenge/BMF-Schreiben-und-gleichlautende-Laendererlasse/Anhang-33/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Geändert am 11.03.2024 (BStBl I S. 374) und am 14.07.2025. Die hier genannten Randziffern sind davon nicht betroffen."}
+  },
+  "werte": {
+    "aufbewahrungBuecher": {"wert": 10, "einheit": "Jahre", "text": "Bücher, Journal, Konten, Inventare und Abschlüsse aufbewahren", "quelle": "hgb257", "stelle": "Abs. 1 Nr. 1, Abs. 4, ebenso § 147 Abs. 3 AO", "geprueft": "2027-01-01", "status": "belegt"},
+    "aufbewahrungBelege": {"wert": 8, "einheit": "Jahre", "text": "Belege zu den Buchungen aufbewahren", "quelle": "hgb257", "stelle": "Abs. 1 Nr. 4, Abs. 4, ebenso § 147 Abs. 3 AO", "geprueft": "2027-01-01", "status": "belegt"},
+    "aufbewahrungBriefe": {"wert": 6, "einheit": "Jahre", "text": "Geschäftsbriefe aufbewahren", "quelle": "hgb257", "stelle": "Abs. 1 Nr. 2 und 3, Abs. 4, ebenso § 147 Abs. 3 AO", "geprueft": "2027-01-01", "status": "belegt"},
+    "kontenJeBuchung": {"wert": 2, "einheit": "Konten", "text": "Jeder Geschäftsvorfall steht auf mindestens zwei Konten, im Soll und im Haben", "quelle": "gobd", "stelle": "Rz. 83", "geprueft": "2027-01-01", "status": "belegt"},
+    "regelVerfolgbar": {"wert": 1, "einheit": "Regel", "text": "Jeder Geschäftsvorfall muss sich von der Entstehung bis zur Abwicklung verfolgen lassen: vom Beleg über Journal und Konto zu Bilanz und Steuererklärung und zurück", "quelle": "hgb238", "stelle": "Abs. 1 Satz 3, § 145 Abs. 1 AO, GoBD Rz. 32 und 33", "geprueft": "2027-01-01", "status": "belegt"},
+    "regelBeleg": {"wert": 1, "einheit": "Regel", "text": "Jede Buchung braucht einen Beleg. Gibt es keinen fremden, ist ein eigener zu schreiben", "quelle": "gobd", "stelle": "Rz. 61 und 82", "geprueft": "2027-01-01", "status": "belegt"},
+    "regelZuordnung": {"wert": 1, "einheit": "Regel", "text": "Beleg und Buchung müssen sich gegenseitig finden lassen, z. B. über eine Belegnummer", "quelle": "gobd", "stelle": "Rz. 71 bis 73", "geprueft": "2027-01-01", "status": "belegt"},
+    "regelJournal": {"wert": 1, "einheit": "Regel", "text": "Das Journal ordnet die Buchungen nach der Zeit, die Konten ordnen sie nach der Sache", "quelle": "gobd", "stelle": "Rz. 83, § 239 Abs. 2 HGB", "geprueft": "2027-01-01", "status": "belegt"},
+    "regelZwischenstand": {"wert": 1, "einheit": "Regel", "text": "Ein Abschluss zu einem Zwischenstand braucht Eröffnungs- und alle Abschlussbuchungen auf den Konten. Der Zwischenstand des Programms hat keine Abschlussbuchungen und ist deshalb kein Abschluss", "quelle": "gobd", "stelle": "Rz. 96", "geprueft": "2027-01-01", "status": "belegt"},
+    "regelAnfang": {"wert": 1, "einheit": "Regel", "text": "Die Anfangswerte müssen die Schlusswerte des Vorjahres sein", "quelle": "hgb252", "stelle": "Abs. 1 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "regelVorjahr": {"wert": 1, "einheit": "Regel", "text": "In Bilanz und Gewinn- und Verlustrechnung steht zu jedem Posten der Betrag des Vorjahres", "quelle": "hgb265", "stelle": "Abs. 2 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "regelLeerposten": {"wert": 1, "einheit": "Regel", "text": "Ein Posten ohne Betrag entfällt nur, wenn er auch im Vorjahr leer war", "quelle": "hgb265", "stelle": "Abs. 8", "geprueft": "2027-01-01", "status": "belegt"},
+    "festschreibung": {"wert": null, "einheit": "", "text": "Schutz gegen unbemerkte Änderung. § 239 Abs. 3 HGB und § 146 Abs. 4 AO verlangen, dass der ursprüngliche Inhalt feststellbar bleibt. Die Dateien sind einfache Textdateien. Journalfunktion hat eine solche Aufzeichnung nur mit Schutz gegen Ändern und Löschen. Das Programm leistet das nicht", "quelle": "gobd", "stelle": "Rz. 92", "geprueft": "2027-01-01", "status": "offen"},
+    "erfassungsdatum": {"wert": null, "einheit": "", "text": "Tag der Erfassung je Buchung. Die GoBD nennen ihn als Inhalt des Journals, die Dateien kennen ihn nicht", "quelle": "gobd", "stelle": "Rz. 94", "geprueft": "2027-01-01", "status": "offen"},
+    "zwischenstandVordruck": {"wert": null, "einheit": "", "text": "Amtliches Muster für einen Zwischenstand einer kleinen GmbH. Wir haben keines gefunden. Was im Zwischenstand fehlt, nennt das Programm", "quelle": "hgb242", "stelle": "nennt nur den Schluss des Geschäftsjahrs", "geprueft": "2027-01-01", "status": "offen"}
+  },
+  "zeilen": {}
+}

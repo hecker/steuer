@@ -7,7 +7,8 @@ reihe: 3
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [steuererklaerung-selbststaendige, umsatzsteuer-voranmeldung-selber-machen, reverse-charge-software-ausland]
+lage: [selbststaendig]
+stichworte: [euer, elster]
 quellen:
   - text: "Bundesfinanzministerium: Anlage EÜR 2026 mit Anleitung"
     url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile

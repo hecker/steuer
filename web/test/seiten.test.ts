@@ -22,6 +22,7 @@ const messen = () => {
     ueberlauf: document.documentElement.scrollWidth - innerWidth,
     tabelleImRand: [...document.querySelectorAll('table')].some((t) => kasten(t).right > kasten(t.parentElement!).right + 1),
     befehlImRand: [...document.querySelectorAll('.text code')].some((c) => kasten(c).right > kasten(c.closest('.text > *')!).right + 1),
+    brotkrumenImTitel: h1 ? [...document.querySelectorAll('.brotkrumen li')].some((e) => kasten(e).bottom > kasten(h1).top + 4) : false,
     linkeKante: [...new Set([...links('.kopf > a, main section, main section h2, .text > h2, .liste h2, .fuss, .fuss p'), ...(h1 ? [eins(kasten(h1).left)] : [])])],
     zweiteSpalte: links('main section > .inhalt, .text > p, .liste p'),
     ueberschriftOben: h1 ? eins(kasten(h1).top) : null,
@@ -45,6 +46,7 @@ for (const width of BREITEN)
     expect(verschieden('ueberlauf')).toEqual([0])
     expect(Object.keys(werte).filter((p) => werte[p]!.tabelleImRand)).toEqual([])
     expect(Object.keys(werte).filter((p) => werte[p]!.befehlImRand)).toEqual([])
+    expect(Object.keys(werte).filter((p) => werte[p]!.brotkrumenImTitel)).toEqual([])
     for (const name of ['linkeKante', 'zweiteSpalte', 'ueberschriftOben', 'h1', 'h2', 'oben', 'unten'] as const)
       expect(verschieden(name), `${name}: ${JSON.stringify(Object.entries(werte).map(([p, w]) => [p, w[name]]))}`).toHaveLength(1)
   })

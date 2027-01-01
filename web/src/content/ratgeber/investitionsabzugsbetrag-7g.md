@@ -7,7 +7,8 @@ reihe: 14
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [laptop-handy-privat-geschaeftlich, euer-selber-machen, gruendungskosten-vor-dem-start]
+lage: [selbststaendig]
+stichworte: [euer, anschaffung, steuern-senken]
 quellen:
   - text: "§ 7g EStG: Investitionsabzugsbetrag und Sonderabschreibung"
     url: https://www.gesetze-im-internet.de/estg/__7g.html

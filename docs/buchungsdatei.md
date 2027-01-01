@@ -45,7 +45,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
 | `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
 | `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn du nie gewechselt hast, egal wann du angefangen hast, sonst der erste Tag nach dem Wechsel, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
-| `ende` | nur wenn die Tätigkeit endet: letzter Tag. Sie endet erst, wenn alles abgewickelt ist, auch späte Verkäufe und Zahlungen. Danach verlangt das Programm keine Voranmeldung mehr. |
+| `ende` | nur wenn die Tätigkeit endet: letzter Tag. Sie endet erst, wenn alles abgewickelt ist, auch späte Verkäufe und Zahlungen. Danach verlangt das Programm keine Voranmeldung mehr. Was beim Aufhören zu rechnen ist, steht in der [Aufgabedatei](aufgabedatei.md). |
 
 ## `umsatzsteuerangaben`
 
@@ -256,7 +256,7 @@ Was vor der ersten Anstellung zu tun ist: [Lohndatei](lohndatei.md). Lohnsteuer 
 | `gruppe` | `buero` (Computer, Möbel), `andere` (Maschinen, Werkzeug), `immateriell` (gekaufte Software) |
 | `abschreibung` | `gwg`: bis 800 € netto und allein nutzbar, sofort abziehbar. `digital-1-jahr`: Computer und Software, sofort abziehbar. `linear`: über mehrere Jahre. |
 | `nutzungsdauerJahre` | Pflicht bei `linear`. Bei `gwg` nur für Geräte mit `umsatzsteuer`: `ganz` ab 500 € netto. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
-| `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis |
+| `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis. Steht ein altes Gerät dort nur noch mit 1 € (Erinnerungswert), trag `"1,00"` ein, auch bei `digital-1-jahr`: Es wird nicht weiter abgeschrieben, und der Euro zählt erst als Ausgabe, wenn das Gerät weg ist. Ist die Nutzungsdauer vorbei und mehr übrig, bricht das Programm ab. Bei `gwg` gibt es das Feld nicht. |
 | `kaufAlsKleinunternehmer` | wie oben. Ohne Angabe rechnet das Programm mit dem Stand von heute und sagt das. Kommt die Rechnung erst in diesem Jahr, bricht die Voranmeldung für diesen Zeitraum ab. Mit `abgang` ist die Angabe Pflicht, wenn das Ergebnis davon abhängt. Betrifft sie nur die EÜR, rechnet die Voranmeldung auch ohne. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
 | `gemischteNutzung` | nur bei Geräten, die du auch privat nutzt, siehe unten |
 | `abgang` | nur wenn du das Gut verkauft, privat übernommen, verschrottet oder verloren hast |
