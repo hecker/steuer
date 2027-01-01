@@ -112,6 +112,9 @@ function offeneUmsatzsteuer(echt: Buchhaltung, kopie: Buchhaltung, vorjahre: Cen
   return steuer - zahlungen + vorjahre;
 }
 
+const zahlungen = (x: Buchung): (Tag | null)[] =>
+  x.art === "anlage" ? [x.zahlungsdatum, x.abgang?.art === "verkauf" ? x.abgang.zahlungsdatum : null] : x.art === "einnahme" || x.art === "ausgabe" ? [x.zahlungsdatum] : [];
+
 /** Buchungen nach dem letzten Tag in der Umsatzsteuer. Dann wären letzte Voranmeldung und Frist der Jahreserklärung falsch. */
 function nachEnde(b: Buchhaltung, ende: Tag): string[] {
   const ids = b.buchungen.flatMap((x) => {
@@ -133,8 +136,10 @@ function pruefe(a: Aufgabedatei, b: Buchhaltung): string[] {
   if (firma.rechtsform === "gbr") return ["Das Ende einer GbR wird nicht unterstützt: Gewinn und Freibetrag gehören jedem Beteiligten einzeln. Bitte an eine Steuerberatung wenden."];
   if (a.jahr !== jahr) return [`Die Buchungsdatei gilt für ${jahr}, die Aufgabedatei für ${a.jahr}.`];
   if (firma.ende && firma.ende < a.aufgabe) fehler.push(`„ende“ in der Buchungsdatei (${tagAlsText(firma.ende)}) liegt vor der Aufgabe am ${wann}. Es ist der Tag, an dem auch die letzte Rechnung bezahlt ist, nie ein früherer.`);
-  const danach = firma.ende ? nachEnde(b, firma.ende) : [];
-  if (firma.ende && danach.length > 0) fehler.push(`„ende“ in der Buchungsdatei ist der ${tagAlsText(firma.ende)}, aber diese Buchungen reichen darüber hinaus: ${danach.map((id) => `„${id}“`).join(", ")}. In der Umsatzsteuer endet die Tätigkeit erst mit der letzten Zahlung, nicht mit der Aufgabe. Trag diesen Tag ein. Sonst stimmen die letzten Fristen nicht.`);
+  const danach = firma.ende && firma.ende >= a.aufgabe ? nachEnde(b, firma.ende) : [];
+  // Liegt eine Zahlung im nächsten Jahr, gehört „ende“ noch gar nicht in diese Datei.
+  const imNaechstenJahr = b.buchungen.some((x) => danach.includes(x.id) && zahlungen(x).some((t) => t !== null && jahrVon(t) > jahr));
+  if (firma.ende && danach.length > 0) fehler.push(`„ende“ in der Buchungsdatei ist der ${tagAlsText(firma.ende)}, aber diese Buchungen reichen darüber hinaus: ${danach.map((id) => `„${id}“`).join(", ")}. In der Umsatzsteuer endet die Tätigkeit erst mit der letzten Zahlung, nicht mit der Aufgabe. ${imNaechstenJahr ? `Mindestens eine Zahlung liegt erst nach ${jahr}. Nimm „ende“ deshalb aus der Datei für ${jahr} heraus.` : "Trag diesen Tag ein."} Sonst stimmen die letzten Fristen nicht.`);
   if (firma.gruendung && a.aufgabe < firma.gruendung) fehler.push("„aufgabe“ liegt vor „gruendung“.");
 
   const anlagen = b.buchungen.filter((x) => x.art === "anlage");
@@ -279,7 +284,7 @@ export function berechneAufgabe(a: Aufgabedatei, b: Buchhaltung): Aufgabeergebni
   const strittig = summe(entnahmen.map((x) => x.strittig));
   if (entnahmen.length > 0) hinweise.push(`Auf behaltene Dinge fallen ${alsText(summe(entnahmen.map((x) => x.steuer)))} Umsatzsteuer an, berechnet vom heutigen Einkaufspreis (§ 3 Abs. 1b, § 10 Abs. 4 UStG). Sie gehört in die Voranmeldung für den Tag der Entnahme und mindert den Gewinn nicht (§ 12 Nr. 3 EStG).${strittig > 0 ? ` Offen ist, ob beim gemeinen Wert der Preis mit oder ohne Umsatzsteuer zählt. Gerechnet ist ohne. Zählt sie mit, ist der Gewinn aus der Aufgabe bis zu ${alsText(strittig)} höher. Frag das Finanzamt.` : ""}`);
   const spaeteKosten = b.buchungen.filter((x) => kostenIds.has(x.id) && x.art === "ausgabe" && x.leistungsdatum > a.aufgabe).map((x) => `„${x.id}“`);
-  if (spaeteKosten.length > 0) hinweise.push(`Kosten nach dem Tag der Aufgabe: ${spaeteKosten.join(", ")}. Sie mindern hier den Gewinn aus der Aufgabe. Bei Kosten, die nur weiterlaufen, z. B. Miete bis zum Ende der Kündigungsfrist, ist nicht amtlich geklärt, ob sie dorthin gehören oder nachträgliche Ausgaben sind (§ 24 Nr. 2 EStG). Abziehbar sind sie in beiden Fällen, aber Freibetrag und Steuersatz können anders ausfallen. Frag das Finanzamt.`);
+  if (spaeteKosten.length > 0) hinweise.push(`Kosten nach dem Tag der Aufgabe: ${spaeteKosten.join(", ")}. Sie mindern hier den Gewinn aus der Aufgabe. Bei Kosten, die nur weiterlaufen, z. B. Miete bis zum Ende der Kündigungsfrist, haben wir nicht amtlich belegt, ob sie dorthin gehören oder nachträgliche Ausgaben sind (§ 24 Nr. 2 EStG). Abziehbar sind sie in beiden Fällen, aber Freibetrag und Steuersatz können anders ausfallen. Frag das Finanzamt.`);
   const freibetrag = pruefeFreibetrag(a, aufgabegewinnCent, erster, wissen);
   const person = persoenlich(a, wissen);
   if (aufgabegewinnCent > 0 && person !== "nein") {
