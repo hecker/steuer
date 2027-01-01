@@ -164,6 +164,17 @@ test("15-%-Grenze: früher verteilte Reparaturen zählen mit", () => {
   fehler(dazu("4000,01"), /„Dach“, verteilte Reparaturen aus 2024/);
   // Auch wenn die drei Jahre 2024 endeten: Der Abzug 2025 wäre trotzdem falsch.
   fehler((d) => { frueher({ netto: "30000,00" })(d); Object.assign(d.gebaeude, { uebergang: "2021-07-01", bisherAbgeschrieben: "11200,00" }); }, /mehr als 15 %/);
+  // Kauf 2010: 15 % × 60.000 = 9.000. Die 10.000 von 2024 zählen nicht mehr, 11.900 / 3 = 3.966,67 bleiben abziehbar.
+  const alt = (uebergang: string, bisher: string) => (d: Roh): void => {
+    neuGekauft(d);
+    Object.assign(d.gebaeude, { uebergang, gebaeudekosten: "60000,00", bisherAbgeschrieben: bisher });
+    d.erhaltungFrueher = [{ jahr: 2024, betrag: "11900,00", jahre: 3, netto: "10000,00" }];
+  };
+  const lange = mit(alt("2010-07-01", "17400,00"));
+  assert.deepEqual([cent(lange, "erhaltungVor1"), lange.kaufnah], [396667, null]);
+  // Rand: Die drei Jahre enden 2023, bezahlt werden kann bis 2024. Enden sie 2022, zählt 2024 nicht mehr.
+  fehler(alt("2020-12-31", "4900,00"), /netto 10\.000,00 €/);
+  assert.equal(cent(mit(alt("2019-12-31", "6100,00")), "erhaltungVor1"), 396667);
   // „netto“ gilt schon nur für den vermieteten Teil, die Grenze ebenso: 15 % × 160.000 × 50 % = 12.000
   const halb = (netto: string) => (d: Roh): void => { frueher({ netto })(d); d.wohnflaeche.vermietet = "50,00"; };
   assert.equal(mit(halb("12000,00")).kaufnah?.bisherCent, 1200000);

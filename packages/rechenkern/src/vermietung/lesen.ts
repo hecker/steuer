@@ -128,9 +128,13 @@ export function leseVermietung(json: string): Vermietung {
     weitereArbeiten: kopf.liste("weitereArbeiten", (l) => ({ text: l.text("text"), leistung: l.tag("leistung"), netto: l.groesserNull("netto"), zuordnung: zuordnung(l) })),
     erhaltungFrueher: kopf.liste("erhaltungFrueher", (l) => {
       const e = { jahr: l.ganzeZahl("jahr", jahr - wissen.wert("verteilungHoechstens") + 1, jahr - 1), betrag: l.groesserNull("betrag"), jahre: l.ganzeZahl("jahre", wissen.wert("verteilungMindestens"), wissen.wert("verteilungHoechstens")), netto: 0 };
-      if (l.hat("netto")) e.netto = l.positiv("netto");
-      else if (gebaeude.erwerb === "kauf" && kannKaufnahSein(gebaeude.uebergang, e.jahr, wissen)) l.melde(`„netto“ fehlt: Was kosteten diese Arbeiten ohne Umsatzsteuer, soweit sie bis zum ${tagAlsText(endeKaufnah(gebaeude.uebergang, wissen))} gemacht wurden? Sie zählen für die 15-%-Grenze. Ohne jährliche Wartung und später entstandene Schäden, bei keinen anderen Arbeiten "0,00". Stehen sie schon unter „weitereArbeiten“, nimm sie dort heraus.`);
-      if (e.netto > e.betrag) l.melde("„netto“ ist höher als „betrag“.");
+      const netto = l.hat("netto") ? l.positiv("netto") : null;
+      if (netto !== null && netto > e.betrag) l.melde("„netto“ ist höher als „betrag“.");
+      // Lange nach dem Kauf zählt die Angabe nicht, auch wenn sie dasteht.
+      if (gebaeude.erwerb === "kauf" && kannKaufnahSein(gebaeude.uebergang, e.jahr, wissen)) {
+        if (netto !== null) e.netto = netto;
+        else l.melde(`„netto“ fehlt: Was kosteten diese Arbeiten ohne Umsatzsteuer, soweit sie bis zum ${tagAlsText(endeKaufnah(gebaeude.uebergang, wissen))} gemacht wurden? Sie zählen für die 15-%-Grenze. Ohne jährliche Wartung und später entstandene Schäden, bei keinen anderen Arbeiten "0,00". Stehen sie schon unter „weitereArbeiten“, nimm sie dort heraus.`);
+      }
       if (e.jahr + e.jahre <= jahr) l.melde(`Die Verteilung aus ${e.jahr} endete schon ${e.jahr + e.jahre - 1}. Lass den Eintrag weg.`);
       return e;
     }),
