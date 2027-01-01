@@ -19,6 +19,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
+| `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
@@ -213,3 +214,10 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Für die erste Schenkung war nichts zu zahlen: 12.000 € lagen unter dem Freibetrag. Abzug 0 €
 - Mindeststeuer: 45.000 − 20.000 = 25.000 €, davon 15 % = 3.750 €. Es bleibt beim höheren Betrag
 - Anzeige: drei Monate ab 20.11.2026 ist der 20.02.2027, ein Samstag, also bis Montag, 22.02.2027
+
+**Verspätet 2024:** Einkommensteuer geschätzt auf 9.480 €, Vorauszahlungen 2.400 €, Bescheid vom 14.12.2026.
+
+- Bekannt gegeben: 14.12.2026 plus 4 Tage ist Freitag, 18.12.2026. Einspruch und Zahlung einen Monat später, bis Montag, 18.01.2027
+- Verspätungszuschlag: 1.8.2025 bis 18.12.2026 sind 17 angefangene Monate. 0,25 % von 7.080 € sind 17,70 €, also der Mindestbetrag von 25 €. 17 × 25 = **425 €**
+- Zinsen: 1.6. bis 18.12.2026 sind 6 volle Monate. 7.080 € abgerundet auf 7.050 €, × 6 × 0,15 % = 63,45 €, abgerundet **63 €**
+- Säumniszuschlag: Der 10.10.2026 ist ein Samstag, fällig also am 12.10. Gezahlt am 14.12., das sind 3 angefangene Monate. 1 % von 1.200 € × 3 = **36 €**

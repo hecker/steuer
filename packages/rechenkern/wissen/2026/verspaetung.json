@@ -1,0 +1,601 @@
+{
+  "jahr": 2026,
+  "thema": "verspaetung",
+  "quellen": {
+    "ao108": {
+      "titel": "§ 108 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "aeao108": {
+      "titel": "Anwendungserlass zu § 108 AO, Amtliches AO-Handbuch 2026",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Dritter-Teil/Erster-Abschnitt/Vierter-Unterabschnitt/Paragraf-108/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Die Verschiebung auf den nächsten Werktag gilt auch für die Frist zur Abgabe der Steuererklärung."
+    },
+    "ao109": {
+      "titel": "§ 109 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__109.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao110": {
+      "titel": "§ 110 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__110.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao149": {
+      "titel": "§ 149 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__149.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "aeao149": {
+      "titel": "Anwendungserlass zu § 149 AO, Amtliches AO-Handbuch 2026",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-149/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Nennt die Abgabetage für 2019 bis 2024. Mit ihnen ist die Rechnung verglichen."
+    },
+    "ao152": {
+      "titel": "§ 152 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__152.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "aeao152": {
+      "titel": "Anwendungserlass zu § 152 AO, Amtliches AO-Handbuch 2026",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-152/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Nr. 5: Auch ohne Pflicht zur Festsetzung darf das Finanzamt den Zuschlag festsetzen. Nr. 8: Bei der Höhe gibt es keinen Spielraum."
+    },
+    "egao36": {
+      "titel": "Art. 97 § 36 EGAO, längere Fristen für 2020 bis 2024",
+      "url": "https://www.gesetze-im-internet.de/aoeg_1977/art_97__36.html",
+      "geprueft": "2027-01-01"
+    },
+    "ao162": {
+      "titel": "§ 162 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__162.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao164": {
+      "titel": "§ 164 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__164.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao222": {
+      "titel": "§ 222 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__222.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao224": {
+      "titel": "§ 224 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__224.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao227": {
+      "titel": "§ 227 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__227.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao233a": {
+      "titel": "§ 233a AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__233a.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "aeao233a": {
+      "titel": "Anwendungserlass zu § 233a AO, Amtliches AO-Handbuch 2026",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Fuenfter-Teil/Zweiter-Abschnitt/Erster-Unterabschnitt/Paragraf-233a/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Das Handbuch 2026 kennt den Satz ab 2027 noch nicht. Es gilt das Gesetz."
+    },
+    "ao238": {
+      "titel": "§ 238 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Abs. 1a Nr. 3 mit 0,3 Prozent ab 01.01.2027 stammt aus Art. 20 des Jahressteuergesetzes 2026 (BGBl. 2026 I Nr. 408). Anwendung: Art. 97 § 15 Abs. 20 EGAO."
+    },
+    "ao239": {
+      "titel": "§ 239 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__239.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao240": {
+      "titel": "§ 240 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__240.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "aeao240": {
+      "titel": "Anwendungserlass zu § 240 AO, Amtliches AO-Handbuch 2026",
+      "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Fuenfter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-240/inhalt.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Nr. 1: Beginn bei verspäteter Anmeldung. Nr. 5: wann ein Erlass in Betracht kommt."
+    },
+    "ao357": {
+      "titel": "§ 357 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__357.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao361": {
+      "titel": "§ 361 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__361.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "bgb188": {
+      "titel": "§ 188 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__188.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ustg18": {
+      "titel": "§ 18 UStG",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__18.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "hgb325": {
+      "titel": "§ 325 HGB",
+      "url": "https://www.gesetze-im-internet.de/hgb/__325.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "hgb335": {
+      "titel": "§ 335 HGB",
+      "url": "https://www.gesetze-im-internet.de/hgb/__335.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "hgb335a": {
+      "titel": "§ 335a HGB",
+      "url": "https://www.gesetze-im-internet.de/hgb/__335a.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "famfg16": {
+      "titel": "§ 16 FamFG mit § 222 ZPO",
+      "url": "https://www.gesetze-im-internet.de/famfg/__16.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Gilt über § 335 Abs. 2 und § 335a Abs. 1 HGB. § 222 Abs. 2 ZPO verschiebt das Ende auf den nächsten Werktag."
+    },
+    "jvkostg": {
+      "titel": "Kostenverzeichnis zum JVKostG",
+      "url": "https://www.gesetze-im-internet.de/jvkostg/anlage.html",
+      "geprueft": "2027-01-01"
+    },
+    "bfj": {
+      "titel": "Bundesamt für Justiz, Fragen zur Vollstreckung",
+      "url": "https://www.bundesjustizamt.de/DE/Themen/OrdnungsgeldVollstreckung/Jahresabschluesse/Vollstreckung/Fragen/Fragen_node.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "100,00 Euro Gebühr zuzüglich 3,50 Euro Auslagen für die Zustellung. Sie bleiben auch, wenn innerhalb der Nachfrist offengelegt wird."
+    }
+  },
+  "werte": {
+    "erklaerungMonate": {
+      "wert": 7,
+      "einheit": "Monate",
+      "text": "Steuererklärung ohne Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "ao149",
+      "stelle": "Abs. 2 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "erklaerungMonate2020": {
+      "wert": 10,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2020 ohne Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 3",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "erklaerungMonate2021": {
+      "wert": 10,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2021 ohne Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 3",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "erklaerungMonate2022": {
+      "wert": 9,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2022 ohne Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 3",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "erklaerungMonate2023": {
+      "wert": 8,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2023 ohne Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 3",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "beratenMonate": {
+      "wert": 14,
+      "einheit": "Monate",
+      "text": "Steuererklärung mit Steuerberatung: bis Ende Februar des zweiten Jahres",
+      "quelle": "ao149",
+      "stelle": "Abs. 3",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "beratenMonate2020": {
+      "wert": 20,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2020 mit Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "beratenMonate2021": {
+      "wert": 20,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2021 mit Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "beratenMonate2022": {
+      "wert": 19,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2022 mit Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "beratenMonate2023": {
+      "wert": 17,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2023 mit Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "beratenMonate2024": {
+      "wert": 16,
+      "einheit": "Monate",
+      "text": "Steuererklärung für 2024 mit Steuerberatung: so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagPflichtMonate": {
+      "wert": 14,
+      "einheit": "Monate",
+      "text": "Danach muss das Finanzamt den Verspätungszuschlag in der Regel festsetzen",
+      "quelle": "ao152",
+      "stelle": "Abs. 2 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagPflichtMonate2020": {
+      "wert": 20,
+      "einheit": "Monate",
+      "text": "Für 2020: Danach muss das Finanzamt den Verspätungszuschlag in der Regel festsetzen",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 5",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagPflichtMonate2021": {
+      "wert": 20,
+      "einheit": "Monate",
+      "text": "Für 2021: Danach muss das Finanzamt den Verspätungszuschlag in der Regel festsetzen",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 5",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagPflichtMonate2022": {
+      "wert": 19,
+      "einheit": "Monate",
+      "text": "Für 2022: Danach muss das Finanzamt den Verspätungszuschlag in der Regel festsetzen",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 5",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagPflichtMonate2023": {
+      "wert": 17,
+      "einheit": "Monate",
+      "text": "Für 2023: Danach muss das Finanzamt den Verspätungszuschlag in der Regel festsetzen",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 5",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagPflichtMonate2024": {
+      "wert": 16,
+      "einheit": "Monate",
+      "text": "Für 2024: Danach muss das Finanzamt den Verspätungszuschlag in der Regel festsetzen",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 5",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagSatz": {
+      "wert": 25,
+      "einheit": "Hundertstel Prozent",
+      "text": "Verspätungszuschlag je angefangenem Monat, von der Steuer nach Abzug von Vorauszahlungen und einbehaltener Steuer",
+      "quelle": "ao152",
+      "stelle": "Abs. 5 Satz 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagMindest": {
+      "wert": 2500,
+      "einheit": "Cent",
+      "text": "Verspätungszuschlag je angefangenem Monat, mindestens",
+      "quelle": "ao152",
+      "stelle": "Abs. 5 Satz 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagMessbetrag": {
+      "wert": 2500,
+      "einheit": "Cent",
+      "text": "Verspätungszuschlag je angefangenem Monat bei der Gewerbesteuererklärung",
+      "quelle": "ao152",
+      "stelle": "Abs. 6 Satz 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagHoechst": {
+      "wert": 2500000,
+      "einheit": "Cent",
+      "text": "Verspätungszuschlag höchstens",
+      "quelle": "ao152",
+      "stelle": "Abs. 10",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinslaufMonate": {
+      "wert": 15,
+      "einheit": "Monate",
+      "text": "Zinsen beginnen so lange nach Ende des Jahres",
+      "quelle": "ao233a",
+      "stelle": "Abs. 2 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinslaufMonate2020": {
+      "wert": 21,
+      "einheit": "Monate",
+      "text": "Für 2020: Zinsen beginnen so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 7",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinslaufMonate2021": {
+      "wert": 21,
+      "einheit": "Monate",
+      "text": "Für 2021: Zinsen beginnen so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 7",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinslaufMonate2022": {
+      "wert": 20,
+      "einheit": "Monate",
+      "text": "Für 2022: Zinsen beginnen so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 7",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinslaufMonate2023": {
+      "wert": 18,
+      "einheit": "Monate",
+      "text": "Für 2023: Zinsen beginnen so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 7",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinslaufMonate2024": {
+      "wert": 17,
+      "einheit": "Monate",
+      "text": "Für 2024: Zinsen beginnen so lange nach Ende des Jahres",
+      "quelle": "egao36",
+      "stelle": "Abs. 3 Nr. 7",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinsBis2026": {
+      "wert": 15,
+      "einheit": "Hundertstel Prozent",
+      "text": "Zinsen je vollem Monat vom 01.01.2019 bis 31.12.2026",
+      "quelle": "ao238",
+      "stelle": "Abs. 1a Nr. 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinsAb2027": {
+      "wert": 30,
+      "einheit": "Hundertstel Prozent",
+      "text": "Zinsen je vollem Monat ab 01.01.2027",
+      "quelle": "ao238",
+      "stelle": "Abs. 1a Nr. 3",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinsRundung": {
+      "wert": 5000,
+      "einheit": "Cent",
+      "text": "Betrag für die Zinsen: abgerundet auf ein Vielfaches davon",
+      "quelle": "ao238",
+      "stelle": "Abs. 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinsMindest": {
+      "wert": 1000,
+      "einheit": "Cent",
+      "text": "Zinsen werden erst ab diesem Betrag festgesetzt",
+      "quelle": "ao239",
+      "stelle": "Abs. 2 Satz 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "saeumnisSatz": {
+      "wert": 100,
+      "einheit": "Hundertstel Prozent",
+      "text": "Säumniszuschlag je angefangenem Monat",
+      "quelle": "ao240",
+      "stelle": "Abs. 1 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "saeumnisRundung": {
+      "wert": 5000,
+      "einheit": "Cent",
+      "text": "Betrag für den Säumniszuschlag: abgerundet auf ein Vielfaches davon",
+      "quelle": "ao240",
+      "stelle": "Abs. 1 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "schonfristTage": {
+      "wert": 3,
+      "einheit": "Tage",
+      "text": "Bei Überweisung bis so viele Tage nach Fälligkeit kein Säumniszuschlag",
+      "quelle": "ao240",
+      "stelle": "Abs. 3 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "umsatzsteuerJahrFaellig": {
+      "wert": 1,
+      "einheit": "Monate",
+      "text": "Nachzahlung aus der Umsatzsteuer-Jahreserklärung: fällig so lange nach ihrem Eingang",
+      "quelle": "ustg18",
+      "stelle": "Abs. 4 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "offenlegungMonate": {
+      "wert": 12,
+      "einheit": "Monate",
+      "text": "Offenlegung spätestens so lange nach dem Stichtag",
+      "quelle": "hgb325",
+      "stelle": "Abs. 1a Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "nachfristWochen": {
+      "wert": 6,
+      "einheit": "Wochen",
+      "text": "Nachfrist nach Zugang der Androhung",
+      "quelle": "hgb335",
+      "stelle": "Abs. 3 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "ordnungsgeldMindest": {
+      "wert": 250000,
+      "einheit": "Cent",
+      "text": "Ordnungsgeld mindestens",
+      "quelle": "hgb335",
+      "stelle": "Abs. 1 Satz 4",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "ordnungsgeldHoechst": {
+      "wert": 2500000,
+      "einheit": "Cent",
+      "text": "Ordnungsgeld höchstens, ohne Kapitalmarkt",
+      "quelle": "hgb335",
+      "stelle": "Abs. 1 Satz 4",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "ordnungsgeldKleinst": {
+      "wert": 50000,
+      "einheit": "Cent",
+      "text": "Ordnungsgeld bei Offenlegung nach der Nachfrist, Kleinstkapitalgesellschaft mit Hinterlegung",
+      "quelle": "hgb335",
+      "stelle": "Abs. 4 Satz 2 Nr. 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "ordnungsgeldKlein": {
+      "wert": 100000,
+      "einheit": "Cent",
+      "text": "Ordnungsgeld bei Offenlegung nach der Nachfrist, kleine Kapitalgesellschaft",
+      "quelle": "hgb335",
+      "stelle": "Abs. 4 Satz 2 Nr. 2",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "ordnungsgeldUebrige": {
+      "wert": 250000,
+      "einheit": "Cent",
+      "text": "Ordnungsgeld bei Offenlegung nach der Nachfrist, übrige Gesellschaften",
+      "quelle": "hgb335",
+      "stelle": "Abs. 4 Satz 2 Nr. 3",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "verfahrensgebuehr": {
+      "wert": 10000,
+      "einheit": "Cent",
+      "text": "Gebühr für das Ordnungsgeldverfahren, je Person",
+      "quelle": "jvkostg",
+      "stelle": "Nr. 1210",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zustellauslagen": {
+      "wert": 350,
+      "einheit": "Cent",
+      "text": "Auslagen für die Zustellung der Androhung",
+      "quelle": "bfj",
+      "stelle": "Zahlungsaufforderung, Zusammensetzung des Betrags",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "beschwerdeWochen": {
+      "wert": 2,
+      "einheit": "Wochen",
+      "text": "Beschwerde gegen das festgesetzte Ordnungsgeld",
+      "quelle": "hgb335a",
+      "stelle": "Abs. 2 Satz 1",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zuschlagVoranmeldung": {
+      "wert": null,
+      "einheit": "Cent",
+      "text": "Verspätungszuschlag bei verspäteter Voranmeldung oder Lohnsteueranmeldung: Das Gesetz nennt keinen Satz, das Finanzamt entscheidet nach Dauer, Häufigkeit und Höhe",
+      "quelle": "ao152",
+      "stelle": "Abs. 8",
+      "geprueft": "2027-01-01",
+      "status": "offen"
+    }
+  },
+  "zeilen": {}
+}

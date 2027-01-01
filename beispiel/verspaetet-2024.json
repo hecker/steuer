@@ -1,0 +1,48 @@
+{
+  "format": "steuern-verspaetet/1",
+  "name": "Mira Sand, Illustratorin (erfunden)",
+  "erklaerungen": [
+    {
+      "steuer": "einkommensteuer",
+      "jahr": 2024,
+      "frist": "gesetzlich",
+      "eingegangenAm": null,
+      "festgesetzt": "9480,00",
+      "vorauszahlungen": "2400,00",
+      "abzugsbetraege": "0,00",
+      "vorabGezahlt": false,
+      "bescheid": {
+        "bescheiddatum": "2026-12-14",
+        "bekanntgabe": { "weg": "post-inland", "aufgabeZurPost": "2026-12-14" },
+        "rechtsbehelfsbelehrung": true,
+        "geschaetzt": true,
+        "vorbehalt": true,
+        "einspruchAm": null
+      }
+    }
+  ],
+  "zahlungen": [
+    {
+      "steuer": "umsatzsteuer",
+      "betrag": "1234,56",
+      "faelligAm": "2026-10-10",
+      "grundlage": "anmeldung",
+      "angemeldetAm": "2026-10-08",
+      "weg": "ueberweisung",
+      "gezahltAm": "2026-12-14"
+    }
+  ],
+  "offenlegung": null,
+  "ausschluss": {
+    "landwirtschaft": false,
+    "geaenderterBescheid": false,
+    "rueckwirkung": false,
+    "spaeteVorauszahlungen": false,
+    "betriebBeendet": false,
+    "teilzahlung": false,
+    "stundungGewaehrt": false,
+    "steuerstraftat": false,
+    "insolvenz": false,
+    "kapitalmarkt": false
+  }
+}
