@@ -6,6 +6,8 @@ Eine fehlerhafte Version trägt hier eine Warnung direkt unter ihrer Nummer.
 
 ## Noch nicht freigegeben
 
+Dieser Stand nennt sich schon 0.2.0. Bis zur Freigabe steht „nicht freigegeben“ daneben.
+
 **Falsche Ergebnisse in 0.1.0 beim Jahresabschluss der Holding**
 
 Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der noch nicht freigegebene Befehl `gmbh`.
@@ -52,7 +54,7 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 
 ## 0.1.0 (01.01.2027)
 
-> **Fehlerhaft, bitte nicht verwenden:** Betroffen ist der Jahresabschluss einer Holding mit dem Befehl „holding“, wenn das Finanzamt Zinsen oder Zuschläge zu Körperschaftsteuer, Soli oder Gewerbesteuer verlangt hat: Als normale Kosten eingetragen minderten sie die Steuer, obwohl sie das nicht dürfen, und die berechnete Steuer war zu niedrig. Bei einer UG ab 25.000 € Stammkapital kam außerdem zu Unrecht ein Teil des Gewinns in die gesetzliche Rücklage. Trifft eines davon auf dich zu, nimm die nächste Version oder den aktuellen Stand von „main“. Dort ist beides behoben, auch wenn er bis zur nächsten Freigabe noch 0.1.0 heißt. Trag bei Zinsen und Zuschlägen das Feld „nebenleistung“ ein und rechne neu. Ist die Steuererklärung mit zu niedriger Steuer schon beim Finanzamt, melde und berichtige das sofort (§ 153 AO).
+> **Fehlerhaft, bitte nicht verwenden:** Das gilt nur für Version 0.1.0, nicht für den aktuellen Stand von „main“. Betroffen ist der Jahresabschluss einer Holding mit dem Befehl „holding“, wenn das Finanzamt Zinsen oder Zuschläge zu Körperschaftsteuer, Soli oder Gewerbesteuer verlangt hat: Als normale Kosten eingetragen minderten sie die Steuer, obwohl sie das nicht dürfen, und die berechnete Steuer war zu niedrig. Bei einer UG ab 25.000 € Stammkapital kam außerdem zu Unrecht ein Teil des Gewinns in die gesetzliche Rücklage. Trifft eines davon auf dich zu, nimm den aktuellen Stand von „main“ oder die nächste Version. In beiden ist das behoben. Unter den Ausgaben von „main“ steht bis zur nächsten Freigabe „Version 0.2.0“ und „nicht freigegeben“. Trag bei Zinsen und Zuschlägen das Feld „nebenleistung“ ein und rechne neu. Ist die Steuererklärung mit zu niedriger Steuer schon beim Finanzamt, melde und berichtige das sofort (§ 153 AO).
 
 Die erste Freigabe. Hast du das Programm schon vorher benutzt, lies zuerst „Falsche Ergebnisse vor dieser Freigabe“.
 
@@ -62,6 +64,7 @@ Die erste Freigabe. Hast du das Programm schon vorher benutzt, lies zuerst „Fa
 - **Einnahmenüberschussrechnung (EÜR)** für 2025 und 2026: `euer` rechnet den Gewinn mit Abschreibungen und Anlageverzeichnis.
 - **Umsatzsteuer-Jahreserklärung** für 2026 und 2027: `ust-jahr` vergleicht sie mit den gemeldeten Voranmeldungen und erklärt den Rest.
 - **Zusammenfassende Meldung** für 2025 bis 2027: `zm` stellt Umsätze mit Firmen in anderen EU-Ländern zusammen, nennt die Frist und vergleicht mit der Voranmeldung.
+- **Jahresabschluss einer kleinen Holding** für 2025 und 2026: `holding` rechnet Bilanz, Gewinn und Verlust, Körperschaft- und Gewerbesteuer.
 - **Anteilstausch** für 2026 und 2027: `anteilstausch` überwacht Sperrfrist und jährlichen Nachweis, wenn GmbH-Anteile zum Buchwert in die eigene Holding gingen, prüft geplante Schritte und schreibt den Brief vor.
 - **Geräte im Betrieb:** Auch privat genutzte Geräte und Verträge gehen mit `gemischteNutzung`, Verkauf, Entnahme, Verschrottung und Verlust mit `abgang`.
 - **E-Rechnungen** (XRechnung, ZUGFeRD): `rechnung` rechnet erhaltene Rechnungen nach, nennt fehlende Pflichtangaben und schlägt Buchungen vor. Steuerfall und Kategorie bestätigst du. [Anleitung](https://github.com/hecker/steuern/blob/main/docs/e-rechnung.md)
