@@ -40,8 +40,13 @@ import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { 
 import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
+import liquidation2027 from "../../wissen/2027/liquidation.json" with { type: "json" };
 import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "json" };
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
+import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" with { type: "json" };
+import vervielfaeltiger2025 from "../../wissen/2025/vervielfaeltiger.json" with { type: "json" };
+import vervielfaeltiger2026 from "../../wissen/2026/vervielfaeltiger.json" with { type: "json" };
+import vervielfaeltiger2027 from "../../wissen/2027/vervielfaeltiger.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
@@ -111,6 +116,8 @@ export interface Wissensdatei {
   /** Aufbau der USt-IdNr. nach dem Länderkürzel, als regulärer Ausdruck */
   ustIdNr?: Record<string, string>;
   ebilanz?: EBilanzwissen;
+  /** Vervielfältiger für lebenslange Nutzungen in Tausendsteln, je vollendetem Alter von 0 bis 100 (§ 14 Abs. 1 BewG) */
+  vervielfaeltiger?: Record<"mann" | "frau", readonly number[]>;
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
@@ -135,12 +142,17 @@ export const wissensdateien: readonly Wissensdatei[] = [
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
+  // Seit dem 29.12.2020 unverändert (§ 10 Abs. 6a ErbStG). Die Vervielfältiger ändern sich jedes Jahr.
+  { ...schenkungImmobilie2027, jahr: 2025 }, { ...schenkungImmobilie2027, jahr: 2026 }, schenkungImmobilie2027,
+  vervielfaeltiger2025, vervielfaeltiger2026, vervielfaeltiger2027,
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
+  // Das Jahr der Auflösung. Das Recht ist 2026 und 2027 gleich, die Steuersätze stehen je Jahr des Endes darin.
+  { ...liquidation2027, jahr: 2026 }, liquidation2027,
 ];
 
 export class Wissen {
@@ -175,9 +187,10 @@ export function unterstuetzteJahre(thema: string): number[] {
 const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
-  schenkung: "Schenkung- und Erbschaftsteuer",
+  schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
+  liquidation: "Liquidation",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",

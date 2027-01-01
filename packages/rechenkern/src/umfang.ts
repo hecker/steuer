@@ -19,6 +19,7 @@ import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
+import { LIQUIDATION_AUSSCHLUESSE, LIQUIDATION_NICHT_UNTERSTUETZT } from "./liquidation/format.ts";
 import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offenlegung/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { FIRMENANTEIL_AUSSCHLUESSE } from "./schenkung/firmenanteil-format.ts";
@@ -192,8 +193,8 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
   },
   {
-    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, GmbH-Anteil und Anzeige an das Finanzamt",
-    fuerWen: "Privatpersonen, die Geld, Wertpapiere, Gegenstände oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben",
+    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil und Anzeige an das Finanzamt",
+    fuerWen: "Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie in Deutschland oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben",
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(SCHENKUNG_AUSSCHLUESSE), ...Object.values(FIRMENANTEIL_AUSSCHLUESSE).map((t) => `Firmenanteil: ${t}`)],
@@ -211,6 +212,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("auskunft"),
     nichtUnterstuetzt: [...AUSKUNFT_PRUEFT_NICHT, ...AUSKUNFT_NICHT_UNTERSTUETZT],
     ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    titel: "Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung",
+    fuerWen: "Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen",
+    jahre: unterstuetzteJahre("liquidation"),
+    nichtUnterstuetzt: LIQUIDATION_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(LIQUIDATION_AUSSCHLUESSE),
   },
 ];
 

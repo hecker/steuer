@@ -25,9 +25,10 @@
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
-| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, GmbH-Anteil und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie in Deutschland oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -513,13 +514,20 @@
 
 </details>
 
-**Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, GmbH-Anteil und Anzeige an das Finanzamt**
+**Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil und Anzeige an das Finanzamt**
 
-- Steuerbefreiungen nach § 13 ErbStG, z. B. für Hausrat, übliche Gelegenheitsgeschenke, Pflege oder das Familienheim. Die Steuer ist dann zu hoch gerechnet
+- Steuerbefreiungen nach § 13 ErbStG außer dem Familienheim, z. B. für Hausrat, übliche Gelegenheitsgeschenke oder Pflege. Die Steuer ist dann zu hoch gerechnet
 - Steuerfreier Zugewinnausgleich beim Tod des Ehepartners (§ 5 ErbStG). Die Steuer ist dann zu hoch gerechnet
 - Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)
 - Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht
-- Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen trägst du selbst ein
+- Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen und Immobilien trägst du selbst ein
+- Familienheim, wenn es mehr als eines ist, der Einzug länger als sechs Monate dauert, auch aus zwingenden Gründen, der Verstorbene ohne zwingenden Grund ausgezogen war oder jemand ein Nutzungsrecht daran hat
+- Immobilien, die beim Teilen des Erbes oder wegen Testament oder Vertrag an jemand anderen gehen
+- Immobilien mit Schulden und Nutzungsrechten, die zusammen so hoch sind wie ihr Wert oder höher
+- Nießbrauch oder Wohnrecht nur an einem Teil des Hauses, wenn das Haus zugleich vermietet ist oder der Jahreswert über der Grenze für diesen Teil liegt
+- Schulden, die der Schenker weiter bezahlt oder die erst nach seinem Tod übergehen, und versprochene Pflege. Sie mindern die Steuer heute nicht
+- Familienheim unter Eheleuten, wenn nur ein Kredit abbezahlt oder ein Umbau bezahlt wird
+- Einkommensteuer und Grunderwerbsteuer bei der Übertragung. Das Programm weist nur darauf hin
 - Wer was erbt, Testament, Pflichtteil und Erbvertrag
 - Schenkungen, die zurückgefordert oder zurückgegeben wurden
 - Firmenanteil: Ein neues Urteil. Das Bundesverfassungsgericht prüft die Steuerbefreiung (1 BvR 804/22), die Regeln können sich ändern. Gerechnet ist mit dem Gesetz vom 01.01.2027
@@ -533,9 +541,9 @@
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
-- Zum Erwerb gehört ein Haus, eine Wohnung oder ein Grundstück, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie bestimmt.
+- Zum Erwerb gehört eine Immobilie, die nicht unter „immobilien“ steht, z. B. im Ausland oder mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt.
 - Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Aktien einer nicht börsennotierten AG, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH, oder zu einem früheren Erwerb gehörte Firmenvermögen. Ein Anteil an genau einer GmbH oder UG geht über den Abschnitt „firmenanteil“.
-- Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, z. B. Nießbrauch oder Wohnrecht, oder der Erwerb besteht aus einem solchen Recht.
+- Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die nicht bei einer Immobilie unter „nutzungsrecht“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.
 - Der Schenker oder jemand anderes übernimmt die Steuer.
 - Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.
 - Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
@@ -611,6 +619,45 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung**
+
+- Gesellschafterdarlehen, die nicht ganz zurückgezahlt werden
+- Liquidationen, die länger als drei Jahre dauern
+- Auflösung im Lauf des Jahres ohne kurzes Geschäftsjahr bis zur Auflösung
+- Menschen mit weniger als 1 % der Anteile und Gesellschaften mit weniger als 15 %
+- Löschung ohne Vermögen (§ 394 FamFG), Nachtragsliquidation und Fortsetzung der GmbH
+- Verschmelzung und Verkauf: Das Programm nennt nur die Folgen und rechnet sie nicht
+- Steuer bei laufender Sperrfrist: Das Programm warnt nur. Die Folgen eines Anteilstauschs rechnet „anteilstausch“
+- Kirchensteuer, Sparer-Pauschbetrag und der persönliche Steuersatz der Gesellschafter
+- Steuererklärungen, E-Bilanz, Anhang und Lagebericht für die Liquidation. Das Programm liefert nur die Zahlen
+- Umsatzsteuer: Das Programm führt nur das Konto. Die Meldungen rechnet „ustva“
+- Arbeitsrecht, Verträge, Kosten für Notar und Register
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die GmbH kann fällige Rechnungen nicht bezahlen, das Vermögen deckt die Schulden womöglich nicht, oder ein Insolvenzverfahren läuft. Dann kann eine Pflicht zum Insolvenzantrag bestehen, auch für Liquidatoren (§ 15a InsO). Bitte sofort an eine Kanzlei für Insolvenzrecht wenden.
+- Das Stammkapital ist nicht voll eingezahlt.
+- Nach der Auflösung wurde oder wird vor der Schlussverteilung schon etwas an Gesellschafter gezahlt, auch ein Gewinn aus einem früheren Jahr, ein Abschlag oder ein Darlehen.
+- Gesellschafter bekommen statt Geld auch Gegenstände, Rechte oder Forderungen.
+- Der Gesellschaftsvertrag oder ein Beschluss verteilt den Rest anders als nach den Geschäftsanteilen, oder die GmbH hält eigene Anteile.
+- Eine Schuld ist streitig, noch nicht fällig oder der Gläubiger meldet sich nicht, sodass Geld hinterlegt oder Sicherheit geleistet werden muss.
+- Ein Gesellschafter oder eine ihm nahestehende Person schuldet der GmbH Geld.
+- Gesellschafter oder ihnen nahestehende Personen kaufen etwas unter Wert, oder die GmbH zahlt ihnen mehr als üblich.
+- Ein Gläubiger verzichtet auf sein Geld, auch ein Gesellschafter auf sein Darlehen.
+- Der GmbH gehört ein Grundstück oder Gebäude.
+- Die GmbH hält Anteile an anderen Gesellschaften, Fonds, Wertpapiere oder Krypto, oder es gibt einen Organkreis.
+- Die GmbH bekommt Zinsen oder andere Erträge, von denen schon Kapitalertragsteuer abgezogen ist.
+- Ein Posten hat in der Steuerbilanz einen anderen Wert als in der Handelsbilanz.
+- Das Geschäftsjahr war vor der Auflösung nicht das Kalenderjahr. Ein kurzes Geschäftsjahr bis zur Auflösung ist erlaubt.
+- Es gab oder gibt Betriebsstätten in mehreren Gemeinden oder im Ausland, oder die GmbH zieht während der Liquidation um.
+- Zinsen, Mieten, Leasing und Lizenzen kosten in der ganzen Liquidation zusammen mehr als 200.000 €, oder andere Beträge sind bei der Gewerbesteuer hinzuzurechnen oder zu kürzen, z. B. Spenden.
+- In den letzten fünf Jahren haben mehr als 50 % der Anteile den Besitzer gewechselt, und es gibt Verlustvorträge.
+- Die GmbH ist mittelgroß oder groß, oder ihr Abschluss muss geprüft werden.
+- Ein Gesellschafter wohnt oder sitzt nicht in Deutschland.
+- Ein Mensch hält seine Anteile in einem Betrieb oder über eine Personengesellschaft oder Treuhand.
 
 </details>
 

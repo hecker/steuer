@@ -2,22 +2,20 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon, plusTage, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  ABZUG_ARTEN, type Abzug, type AbzugArt, type Erwerbsposten, type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
+  type Erwerbsposten, type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
 } from "./format.ts";
 import { leseFirmenanteil } from "./firmenanteil-lesen.ts";
+import { leseAbzug, leseImmobilie } from "./immobilie-lesen.ts";
 import { versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
 
 /** So lange nach dem Tod des Vaters gilt ein Kind noch als seines (§ 1593 BGB). Wer bis dahin geboren wird, kann erben (§ 1923 Abs. 2 BGB). */
 const TAGE_BIS_GEBURT = 300;
 
 const posten = (l: HoldingLeser): Erwerbsposten => ({ was: l.text("was"), betrag: l.groesserNull("betrag") });
-
-/** Ohne Firmenanteil wird kein Abzug gekürzt, dann braucht es die Art nicht. */
-const leseAbzug = (l: HoldingLeser, mitArt: boolean): Abzug => ({ ...posten(l), art: mitArt || l.hat("art") ? l.auswahl("art", Object.keys(ABZUG_ARTEN) as AbzugArt[]) : "allgemein" });
 
 function leseFrueheren(l: HoldingLeser): FruehererErwerb {
   const am = l.tag("am");
@@ -53,18 +51,19 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   const wissen = ladeWissen("schenkung", jahrVon(am));
   const erbfall = art === "erbfall";
+  const verhaeltnis = l.auswahl("verhaeltnis", Object.keys(VERHAELTNISSE) as Verhaeltnis[]);
+  const immobilien = l.hat("immobilien") ? l.liste("immobilien", (i) => leseImmobilie(i, { art, am, verhaeltnis }, heute)) : [];
 
   const datei: Schenkungsdatei = {
-    art, am,
+    art, am, verhaeltnis, immobilien,
     von: l.text("von"),
     an: l.text("an"),
     bekanntSeit: erbfall || l.hat("bekanntSeit") ? l.tag("bekanntSeit") : am,
-    verhaeltnis: l.auswahl("verhaeltnis", Object.keys(VERHAELTNISSE) as Verhaeltnis[]),
     urkunde: l.auswahl("urkunde", URKUNDEN),
     auslandsvermoegen: l.antwort("auslandsvermoegen"),
     positionen: l.liste("positionen", posten),
     firmenanteil: l.hat("firmenanteil") ? leseFirmenanteil(l.abschnitt("firmenanteil"), am, heute, wissen.wert("lohnsummeAbMehrAls1")) : null,
-    abzuege: l.liste("abzuege", (p) => leseAbzug(p, l.hat("firmenanteil"))),
+    abzuege: l.liste("abzuege", (p) => leseAbzug(p, immobilien.length > 0 || l.hat("firmenanteil"))),
     erbfallkosten: erbfall ? leseErbfallkosten(l.abschnitt("erbfallkosten"), wissen.wert("erbfallkostenPauschale")) : null,
     geburtstag: null,
     fruehere: l.liste("fruehere", leseFrueheren).sort((a, b) => (a.am < b.am ? -1 : 1)),
@@ -87,8 +86,10 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
     if (!erbfall && datei.urkunde === "keine") l.melde("Ein Anteil an einer GmbH geht nur mit Notar über (§ 15 Abs. 3 GmbHG). „urkunde“ muss \"deutscher-notar\" oder \"ausland\" sein.");
     if (!erbfall && datei.abzuege.some((a) => a.art === "allgemein")) l.melde("Bei einer Schenkung mit Firmenanteil gehen unter „abzuege“ nur „kosten“ und „position“. Zahlt der Empfänger etwas dafür oder übernimmt er Schulden, wird das nicht unterstützt.");
   }
+  if (immobilien.filter((i) => i.familienheim).length > 1) l.melde("Mehr als ein Familienheim wird nicht unterstützt. Hauptsächlich leben kann man nur in einer Wohnung. Trag bei den anderen Immobilien „familienheim“ null ein.");
   if (erbfall && datei.abzuege.some((a) => a.art === "kosten")) l.melde("„kosten“ gibt es nur bei einer Schenkung. Kosten im Erbfall gehören zu „erbfallkosten“.");
-  if (datei.positionen.length === 0 && !datei.firmenanteil) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
+  if (immobilien.length > 0 && !erbfall && datei.urkunde !== "deutscher-notar") l.melde("Wer eine Immobilie in Deutschland verschenkt, braucht dafür einen Notar (§ 311b BGB). Trag bei „urkunde“ „deutscher-notar“ ein. Andere Wege werden nicht unterstützt.");
+  if (datei.positionen.length === 0 && immobilien.length === 0 && !datei.firmenanteil) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
   if (am > heute && erbfall) l.melde(`Der Todestag ${tagAlsText(am)} liegt in der Zukunft.`);
   if (datei.bekanntSeit < am) l.melde("„bekanntSeit“ liegt vor „am“.");
   for (const f of datei.fruehere) {
@@ -108,7 +109,8 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   for (const [frage, text] of Object.entries(SCHENKUNG_AUSSCHLUESSE) as [SchenkungAusschluss, string][]) if (a.antwort(frage)) fehler.push(`Nicht unterstützt: ${text}`);
   a.unbekannteFelder();
   l.unbekannteFelder();
-  if (fehler.length === 0 && !datei.firmenanteil && datei.abzuege.length > 0 && summe(datei.abzuege.map((p) => p.betrag)) >= summe(datei.positionen.map((p) => p.betrag))) {
+  // Der Wert eines Firmenanteils steht hier noch nicht fest, deshalb prüft ihn erst die Verteilung der Schulden.
+  if (fehler.length === 0 && !datei.firmenanteil && summe(datei.abzuege.map((p) => p.betrag)) >= summe([...datei.positionen.map((p) => p.betrag), ...immobilien.map((i) => anteil(i.wert, i.anteil.zaehler, i.anteil.nenner) - summe(i.schulden.map((s) => s.betrag)))])) {
     fehler.push("Die Abzüge sind so hoch wie der Erwerb oder höher. Es bleibt nichts zu versteuern. Solche Fälle werden nicht unterstützt.");
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);

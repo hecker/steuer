@@ -238,6 +238,16 @@ test("Kosten und Schulden neben dem Firmenanteil (§ 10 Abs. 6a ErbStG, R E 7.4 
   // Bruder: 681.000 − 20.000 = 661.000 €. Klasse II 150.000 + 30.500 = 180.500, Klasse I 90.000 + 30.500 = 120.500 (Härteausgleich)
   // Anteil 225.000 : 725.000 = 31,04 %, ohne Abzug der Steuerschulden. 56.028 − 37.403 = 18.625
   assert.equal(erbe(schuld, { verhaeltnis: "geschwister", geburtstag: undefined, versorgungsbezuege: undefined }).steuerCent, 16_187_500);
+  // Dazu ein vermietetes Haus: 600.000, 60.000 frei, vom Kredit 100.000 zählen 90.000, bleiben 450.000. Nach eigenem Kredit ist es 500.000 wert
+  // 300.000 Steuerschulden auf 2.000.000 + 500.000 + 500.000: Firma 200.000, davon 177.500 nicht. Haus 50.000, davon 5.000 nicht. Konto 50.000 voll
+  const haus = { was: "Haus", wert: "600000,00", wertLaut: "bescheid", anteil: "1/1", flaechen: { gesamt: "100,00", vermietet: "100,00" }, familienheim: null, schulden: [{ was: "Kredit", betrag: "100000,00" }], nutzungsrecht: null, gekauftAm: null, weitergabe: false };
+  const viel = [{ was: "Steuerschulden", betrag: "300000,00", art: "allgemein" }];
+  const alles = erbe(viel, { immobilien: [haus], urkunde: "testament-eroeffnet" });
+  assert.equal(schritt(alles, /^Nicht abziehbar/), 18_250_000);
+  // 225.000 + 450.000 + 500.000 − 117.500 − 15.000 = 1.042.500. Minus 400.000 = 642.500 €: 90.000 + die Hälfte von 42.500 = 111.250 (Härteausgleich)
+  assert.deepEqual([alles.wertCent, alles.steuerCent, alles.anzeige.noetig], [104_250_000, 11_125_000, true]);
+  // Bruder: 1.022.500 €. 30 % = 306.750, Klasse I 19 % = 194.275. Anteil 225.000 : 1.175.000 = 19,15 %: 58.743 − 37.203 = 21.540
+  assert.equal(erbe(viel, { immobilien: [haus], verhaeltnis: "geschwister", geburtstag: undefined, versorgungsbezuege: undefined }).steuerCent, 28_521_000);
   bricht(firma(1_000_000), /art/, { abzuege: [{ was: "Notar", betrag: "1000,00" }] });
   bricht(firma(1_000_000), /nur „kosten“ und „position“/, { abzuege: [{ was: "Abfindung", betrag: "1000,00", art: "allgemein" }] });
   assert.throws(() => erbe([{ was: "Notar", betrag: "1000,00", art: "kosten" }]), /gehören zu „erbfallkosten“/);

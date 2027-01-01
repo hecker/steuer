@@ -21,8 +21,10 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
+| `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
+| `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -230,11 +232,28 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Steuer: 72.000 + 280.000 + 100.000 − 400.000 = 52.000 €, davon 7 % = **3.640 €**
 - Fristen: Anteil behalten bis 01.09.2031. Löhne zusammen mindestens 3 × 480.000 = 1.440.000 €
 
+**Schenkung einer Immobilie 2027:** Mietshaus, ganz vermietet, Wert 930.000 €.
+
+- Abschlag: 10 % = 93.000 €, es bleiben 837.000 €
+- Nießbrauch: 42.000 − 12.000 = 30.000 € im Jahr. Höchstens 930.000 / 18,6 = 50.000 €, also keine Kürzung. Mutter, 70 Jahre: 30.000 × 11,179 = 335.370 €
+- Kredit und Nießbrauch: 435.370 €, davon zählen 90 % = 391.833 €
+- 837.000 − 391.833 − 5.167 Notar = 440.000 €, nach dem Freibetrag 40.000 €, davon 7 % = **2.800 €**
+
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 
 - Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
 - Gebühr: 40 € bis 500 €, dann 3 × 21 €, 8 × 22,50 € und 2 × 30,50 €, zusammen **344 €**. Der letzte Schritt zählt auch angefangen
 - Entscheidung: sechs Monate ab 01.02.2027 sind der 01.08.2027, ein Sonntag, also bis Montag, 02.08.2027
+
+**Liquidation 2027:** Eine Gesellschafterin mit 25.000 € Stammkapital. Hebesatz 410 %, Ende am 28.04.2028.
+
+- Vermögen im letzten Abschluss: 60.000 + 11.900 + 3.000 − 12.780 € Schulden = 62.120 €
+- Gewinn: 20.000 € Software, −500 € Laptops, −3.900 € Kosten = 15.600 €. Am Ende liegen 77.720 € auf dem Konto
+- Körperschaftsteuer: 14 %, weil die Liquidation 2028 endet, 2.184,00 €, dazu 120,12 € Soli
+- Gewerbesteuer: 12 und 4 von 16 Monaten, also 11.700 und 3.900 €. Messbetrag 409 und 136 €, Steuer 1.676,90 und 557,60 €
+- Zu verteilen: 77.720 − 4.538,62 = **73.181,38 €**. Davon sind 48.181,38 € Kapitalertrag
+- Einbehalten: 12.045,35 € Kapitalertragsteuer und 662,49 € Soli. Überwiesen werden **60.473,54 €**
+- Sperrjahr: Aufruf am 01.02.2027, Ende am 01.02.2028, verteilen ab 02.02.2028
 
 **Offenlegung GmbH 2026:** Der Abschluss kommt aus `gmbh-2026.json` und `gmbh-abschluss-2026.json`. Kleinstgesellschaft, also nur Buchstaben.
 

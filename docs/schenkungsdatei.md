@@ -1,6 +1,6 @@
 # Die Schenkungsdatei
 
-Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertiges Beispiel: [`beispiel/schenkung-2026.json`](../beispiel/schenkung-2026.json), mit GmbH-Anteil: [`beispiel/schenkung-firmenanteil-2026.json`](../beispiel/schenkung-firmenanteil-2026.json).
+Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json) und [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json).
 
 ```sh
 pnpm steuern schenkung <datei>               # Steuer, Freibetrag, Frist für die Anzeige
@@ -23,14 +23,15 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `format` | `"steuern-schenkung/1"` |
 | `art` | `"schenkung"` oder `"erbfall"` |
 | `von`, `an` | Schenker oder verstorbene Person, und wer etwas bekommt |
-| `am` | Tag, an dem die Schenkung ausgeführt war, bei Geld meist der Eingang auf dem Konto. Im Erbfall der Todestag |
+| `am` | Tag, an dem die Schenkung ausgeführt war, bei Geld meist der Eingang auf dem Konto. Bei einer Immobilie der Tag, an dem beim Notar alles für das Grundbuch erklärt ist, nicht die Eintragung. Im Erbfall der Todestag |
 | `bekanntSeit` | Tag, an dem `an` davon erfahren hat. Im Erbfall Pflicht. Bei einer Schenkung nur nötig, wenn das später war als `am`. Dann haben Schenker und Beschenkter verschiedene Fristen für die Anzeige |
 | `verhaeltnis` | Was `an` für `von` ist, siehe unten |
 | `urkunde` | Bei einer Schenkung `"deutscher-notar"`, wenn ein deutscher Notar sie beurkundet hat. Im Erbfall `"testament-eroeffnet"`, wenn ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul ein Testament oder einen Erbvertrag eröffnet hat und `an` daraus erbt. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht. `"ausland"` bei Notar oder Gericht im Ausland, sonst `"keine"` |
 | `auslandsvermoegen` | `true`, wenn etwas davon im Ausland liegt, z. B. ein Konto |
-| `positionen` | Liste mit `was` und `betrag`: der Wert am Tag `am`. `[]` nur, wenn es allein um einen Firmenanteil geht |
+| `positionen` | Liste mit `was` und `betrag`: der Wert am Tag `am`. Ohne Immobilien. `[]`, wenn es nur um eine Immobilie oder einen Firmenanteil geht |
+| `immobilien` | Liste der Immobilien in Deutschland, siehe unten. Ohne Immobilie weglassen |
 | `firmenanteil` | nur bei einem Anteil an einer GmbH oder UG, siehe [unten](#firmenanteil) |
-| `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `firmenanteil` braucht jeder Eintrag auch `art`, siehe [unten](#art-bei-abzuege) |
+| `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `immobilien` oder `firmenanteil` braucht jeder Eintrag auch `art`, siehe [unten](#art-bei-abzuege) |
 | `fruehere` | frühere Schenkungen derselben Person, sonst `[]` |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
@@ -45,6 +46,56 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 | `erbfallkosten` | `nachgewiesen`: Beerdigung, Grab und Abwicklung laut Belegen. `pauschale`: dein Anteil an den 15.000 €, die es ohne Belege einmal je Erbfall gibt. Das Programm nimmt den höheren Betrag |
 | `geburtstag` | nur bei `kind`: Geburtstag des Kindes, für den Freibetrag bis 27 Jahre |
 | `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Das bricht ab, weil ihr Wert einen Freibetrag kürzt. Nur bei einem Kind ab 27 rechnet das Programm weiter, denn dort gibt es diesen Freibetrag nicht |
+
+## `immobilien`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `was` | kurze Bezeichnung, z. B. `"Haus Musterweg 3"` |
+| `wert` | Wert der **ganzen** Immobilie am Tag `am`, auch wenn `an` nur einen Anteil bekommt. Schulden und Nießbrauch nicht selbst abziehen |
+| `wertLaut` | `"bescheid"` (Bescheid über den Grundbesitzwert), `"gutachten"`, `"kaufpreis"` oder `"erwartet"`. Nur mit einem Bescheid steht der Wert fest |
+| `anteil` | was `an` davon bekommt, z. B. `"1/2"`, für alles `"1/1"` |
+| `flaechen` | `gesamt`: ganze Wohn- und Nutzfläche. `vermietet`: davon als Wohnung vermietet, auch wenn sie gerade leer steht und wieder vermietet wird. Umsonst überlassen zählt nicht, Gewerbe auch nicht. Garagen, Nebenräume und Nebengebäude nicht mitzählen. In Anführungszeichen mit zwei Nachkommastellen: `"87,50"`. Für ein unbebautes Grundstück `null` |
+| `familienheim` | siehe unten, sonst `null` |
+| `schulden` | Liste mit `was` und `betrag`, sonst `[]`: nur der Teil, den `an` sofort übernimmt, und Zahlungen für die Immobilie, z. B. an Geschwister. Ein Kredit gehört hierher, wenn er für Kauf, Bau, Umbau oder Erhalt war. Eine Grundschuld allein reicht nicht. Was der Schenker weiter bezahlt, gehört nicht hierher |
+| `nutzungsrecht` | siehe unten, sonst `null` |
+| `gekauftAm` | Tag des Kaufvertrags des Schenkers oder Verstorbenen. Nicht gekauft oder unbekannt: `null` |
+| `weitergabe` | `true`, wenn die Immobilie wegen Testament, Vertrag oder Teilung des Erbes ganz oder teilweise an jemand anderen geht oder `an` dadurch mehr davon bekommt. Das bricht ab |
+
+**Woher kommt der Wert?** Das Finanzamt stellt ihn in einem eigenen Bescheid fest (§ 157 BewG). Eigentumswohnungen, Ein- und Zweifamilienhäuser vergleicht es mit Verkäufen ähnlicher Häuser (Vergleichswert). Bei Mietshäusern geht es von der Miete aus (Ertragswert). Fehlen Vergleiche, zählen Grund und Gebäude (Sachwert). Unbebautes Land rechnet es nach Fläche und Bodenrichtwert (§§ 179, 182 BewG). Ist die Immobilie weniger wert, kannst du das nachweisen: mit einem Gutachten des Gutachterausschusses oder eines anerkannten Sachverständigen oder mit einem Kaufpreis aus dem Jahr davor oder danach (§ 198 BewG). Das Programm ermittelt keinen Wert.
+
+### `familienheim`
+
+Steuerfrei bleibt die selbst bewohnte Hauptwohnung nur in diesen Fällen (§ 13 Abs. 1 Nr. 4a bis 4c ErbStG):
+
+| Wer | Was |
+| --- | --- |
+| Ehe- oder Lebenspartner, geschenkt | ganz frei, ohne Frist danach |
+| Ehe- oder Lebenspartner, geerbt | ganz frei, wenn er einzieht oder bleibt und zehn Jahre dort wohnt |
+| Kind oder Enkel, dessen Elternteil nicht mehr lebt, geerbt | höchstens 200 m² frei, sonst dieselben Bedingungen |
+
+| Feld | Bedeutung |
+| --- | --- |
+| `flaeche` | Wohnfläche dieser Wohnung. Nur eine Immobilie in der Datei kann ein Familienheim haben. Die Grenze von 200 m² rechnet das Programm |
+| `lebensmittelpunkt` | `true`, wenn das die Hauptwohnung ist. Bei einer Schenkung: das Paar lebt dort gemeinsam. Im Erbfall: `an` lebt dort oder wird es nach dem Einzug. Eine Ferien- oder Zweitwohnung, auch am Arbeitsort oder fürs Wochenende, ist nicht steuerfrei: dann `familienheim` auf `null` |
+| `verstorbenerWohnteDort` | nur im Erbfall: `"bis-zuletzt"`, `"zwingend-verhindert"`, z. B. wegen Pflege im Heim, oder `"nein"` |
+| `einzugAm` | nur im Erbfall: Tag, seit dem `an` dort wohnt, auch wenn das schon vorher war. Steht der Einzug noch aus: `null`. Nach sechs Monaten bricht das Programm ab |
+
+### `nutzungsrecht`
+
+Nießbrauch oder Wohnrecht auf Lebenszeit, das `an` dulden muss. Alle Beträge gelten für die **ganze** Immobilie und ein Jahr, den Anteil rechnet das Programm.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `art` | `"niessbrauch"` oder `"wohnrecht"` |
+| `jahresertrag` | Beim Nießbrauch die Miete im Jahr, beim Wohnrecht die übliche Miete dafür. Schwankt sie, der erwartete Durchschnitt |
+| `jahreskosten` | Kosten im Jahr, die der Berechtigte selbst trägt und nicht vom Mieter zurückbekommt, sonst `"0,00"` |
+| `flaeche` | nur nötig, wenn das Recht nicht für das ganze Haus gilt |
+| `lebenslang` | `false` bricht ab |
+| `zahltSchuldzinsen` | `true`, wenn der Berechtigte weiter Zinsen für einen Kredit der Immobilie zahlt. Das bricht ab |
+| `berechtigte` | eine oder zwei Personen mit `geburtstag` und `geschlecht` (`"mann"` oder `"frau"`). Die amtliche Tabelle kennt nur diese beiden |
+| `endet` | nur bei zwei Personen: `"erster-tod"` oder `"letzter-tod"` |
+| `imWertEnthalten` | `true`, wenn Gutachten, Kaufpreis oder Bescheid das Recht schon abgezogen haben. Dann zählt es nicht noch einmal |
 
 ## `firmenanteil`
 
@@ -88,18 +139,6 @@ Das vereinfachte Verfahren nach §§ 199 bis 203 BewG, immer für die ganze Gese
 | `verkaufImLetztenJahr` | `true` bricht ab: Dann gilt der Preis |
 | `verfahrenPasstNicht` | `true` bricht ab. Gemeint sind z. B. Firmen, die neu sind, stark wachsen, in der Krise stecken, die Branche gewechselt haben oder kompliziert verflochten sind |
 
-### `art` bei `abzuege`
-
-Der Firmenanteil ist zum Teil steuerfrei. Deshalb zählen Schulden nur gekürzt (§ 10 Abs. 6a ErbStG), und das Programm muss wissen, wozu ein Abzug gehört:
-
-| Wert | Bedeutung |
-| --- | --- |
-| `kosten` | nur bei einer Schenkung: Notar, Handelsregister und Hilfe bei der Steuererklärung. Nie gekürzt (R E 7.4 Abs. 4). Beratung vor der Schenkung zählt nicht |
-| `allgemein` | nur im Erbfall: gehört zu keinem einzelnen Gegenstand, z. B. letzte Rechnungen, Steuerschulden, Vermächtnis in Geld oder Pflichtteil. Das Programm kürzt |
-| `position` | gehört zu etwas unter `positionen`, z. B. der Kredit für ein Auto |
-
-Schulden, die zum Firmenanteil selbst gehören, gehen nicht.
-
 ### `stand`
 
 Für die jährliche Prüfung. Zähl alles ab dem Tag nach `am`. Löhne zählen bis zum Ende der Behaltensfrist, Ausschüttungen nur bis zum Ende des letzten Wirtschaftsjahrs darin. Beide Tage stehen in der Ausgabe. Ein späterer Tag bricht ab.
@@ -114,6 +153,18 @@ Für die jährliche Prüfung. Zähl alles ab dem Tag nach `am`. Löhne zählen b
 
 Ein Jahr später: `stand` neu ausfüllen, denselben Befehl noch einmal. Alle anderen Angaben bleiben, wie sie am Tag `am` waren.
 
+## `art` bei `abzuege`
+
+Ein Firmenanteil und manche Immobilien sind ganz oder zum Teil steuerfrei. Dann zählen Schulden nur gekürzt (§ 10 Abs. 6a ErbStG). Dafür muss das Programm wissen, wozu ein Abzug gehört:
+
+| Wert | Bedeutung |
+| --- | --- |
+| `kosten` | nur bei einer Schenkung: Notar, Grundbuch, Handelsregister und die Hilfe bei der Steuererklärung. Nie gekürzt (R E 7.4 Abs. 4). Beratung vor der Schenkung und Grunderwerbsteuer zählen nicht |
+| `allgemein` | gehört zu keinem einzelnen Gegenstand, z. B. letzte Rechnungen, Vermächtnis in Geld, Pflichtteil oder Steuerschulden des Verstorbenen. Mit `firmenanteil` nur im Erbfall |
+| `position` | gehört zu etwas unter `positionen`, z. B. der Kredit für ein Auto |
+
+Schulden der Immobilie stehen nur bei der Immobilie, nicht noch einmal hier. Schulden, die zum Firmenanteil selbst gehören, gehen nicht.
+
 ## `fruehere`
 
 Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt hat. Nicht dazu gehören steuerfreie Zuwendungen: übliche Gelegenheitsgeschenke, z. B. zum Geburtstag, und Geld für angemessenen Unterhalt oder Ausbildung (§ 13 Abs. 1 Nr. 12 und 14 ErbStG). Ist unklar, ob ein Geschenk noch üblich war, kläre das vorher.
@@ -121,7 +172,7 @@ Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt
 | Feld | Bedeutung |
 | --- | --- |
 | `am` | Tag der früheren Schenkung |
-| `wert` | Wert damals, vor dem persönlichen Freibetrag |
+| `wert` | Wert damals, vor dem persönlichen Freibetrag. Bei einer Immobilie nach Abschlag, Befreiung und Schulden, laut Bescheid |
 | `steuer` | Steuer, die dafür zu zahlen war, sonst `"0,00"` |
 | `gleichesVerhaeltnis` | `false`, wenn das Verhältnis damals ein anderes war, z. B. noch nicht verheiratet |
 | `davorNochMehr` | `true`, wenn es in den zehn Jahren vor dieser Schenkung weitere gab, die hier nicht stehen |
