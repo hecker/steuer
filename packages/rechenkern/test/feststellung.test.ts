@@ -242,10 +242,11 @@ const esPerson = (name: string, anlagen: Felder, rest: Felder = {}): Felder => (
   krankheitskostenAnspruch: false, weitereVorsorge: { arbeitslosigkeit: "0,00", erwerbsunfaehigkeit: "0,00", unfallHaftpflichtRisikoleben: "0,00" },
   behinderung: null, hinterbliebenenPauschbetrag: false, gewerbesteuer: null, ...rest,
 });
-const est = (personen: Felder[], ...anlagen: string[]): Einkommensteuer => berechneEinkommensteuer(leseEinkommensteuer(JSON.stringify({
+const est = (personen: Felder[], ...anlagen: string[]): Einkommensteuer => estMit({}, personen, ...anlagen);
+const estMit = (rest: Felder, personen: Felder[], ...anlagen: string[]): Einkommensteuer => berechneEinkommensteuer(leseEinkommensteuer(JSON.stringify({
   format: "steuern-einkommensteuer/1", jahr: 2025, ausschluss: Object.fromEntries(Object.keys(EST_AUSSCHLUESSE).map((k) => [k, false])), veranlagung: personen.length === 2 ? "zusammen" : "einzeln", personen, kinder: [],
   spenden: "0,00", kirchensteuer: { gezahlt: "0,00", erstattet: "0,00" }, belastungen: [], pflege: [], haushalt: { minijob: "0,00", dienste: "0,00", handwerker: "0,00" },
-  vorauszahlungen: { einkommensteuer: "0,00", solidaritaetszuschlag: "0,00" },
+  vorauszahlungen: { einkommensteuer: "0,00", solidaritaetszuschlag: "0,00" }, ...rest,
 })), anlagen, HEUTE);
 const MIT = { beteiligungen: ["Test GbR"] };
 const text = (roh: Roh): string => JSON.stringify(roh);
@@ -340,6 +341,9 @@ test("Einkommensteuer: Warnung, wenn dieselbe Wohnung unter zwei Namen doppelt z
   assert.equal(e.personen[0]?.vermietungCent, 91300);
   assert.equal(e.warnungen.length, 1);
   assert.match(e.warnungen[0] ?? "", /wirklich verschiedene Wohnungen\?.*„Allein“.*„Gemeinsam“/);
+  const bestaetigt = (verschiedeneWohnungen: string[]) => estMit({ verschiedeneWohnungen }, [esPerson("Ada", { vermietung: ["Allein"], beteiligungen: ["Gemeinsam"] })], allein, gemeinsam, f);
+  assert.match(bestaetigt(["Allein"]).warnungen[0] ?? "", /„Allein“.*„Gemeinsam“/);
+  assert.deepEqual([bestaetigt(["Allein", "Gemeinsam"]).warnungen, bestaetigt(["Allein", "Gemeinsam"]).personen[0]?.vermietungCent], [[], 91300]);
   const nurAnteil = est([esPerson("Ada", { beteiligungen: ["Gemeinsam"] })], gemeinsam, f);
   assert.deepEqual([nurAnteil.personen[0]?.vermietungCent, nurAnteil.warnungen], [30400, []]);
   assert.deepEqual(est([esPerson("Ada", { vermietung: ["Allein"] })], allein).warnungen, []);

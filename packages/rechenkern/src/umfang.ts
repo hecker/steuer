@@ -7,13 +7,16 @@ import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
 import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
+import { ANMELDUNG_AUSSCHLUESSE, ANMELDUNG_NICHT_UNTERSTUETZT } from "./anmeldung/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
+import { AUFGABE_AUSSCHLUESSE, AUFGABE_NICHT_UNTERSTUETZT } from "./aufgabe/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
 import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
 import { WECHSEL_AUSSCHLUESSE, WECHSEL_NICHT_UNTERSTUETZT } from "./beteiligungswechsel/format.ts";
 import { BELEGE_NICHT_UNTERSTUETZT } from "./belege/verknuepfung.ts";
 import { WEGZUG_AUSSCHLUESSE, WEGZUG_NICHT_UNTERSTUETZT } from "./wegzug/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
+import { BUECHER_NICHT_UNTERSTUETZT } from "./buecher/format.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
@@ -149,6 +152,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(GMBH_AUSSCHLUESSE),
   },
   {
+    titel: "Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende",
+    fuerWen: "UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings",
+    jahre: unterstuetzteJahre("buecher"),
+    nichtUnterstuetzt: BUECHER_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
     titel: "Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten",
     fuerWen: "Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings",
     jahre: unterstuetzteJahre("offenlegung"),
@@ -272,7 +282,7 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
   },
   {
-    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil und Anzeige an das Finanzamt",
+    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich und Anzeige an das Finanzamt",
     fuerWen: "Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie in Deutschland oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben",
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
@@ -298,6 +308,20 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("auskunft"),
     nichtUnterstuetzt: [...AUSKUNFT_PRUEFT_NICHT, ...AUSKUNFT_NICHT_UNTERSTUETZT],
     ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    titel: "Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.",
+    fuerWen: "Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet",
+    jahre: unterstuetzteJahre("anmeldung"),
+    nichtUnterstuetzt: ANMELDUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANMELDUNG_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    titel: "Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen",
+    fuerWen: "Einzelunternehmen und Freiberufler mit EÜR, die ihren einzigen Betrieb ganz aufgeben und in einem Jahr auflösen",
+    jahre: unterstuetzteJahre("aufgabe"),
+    nichtUnterstuetzt: AUFGABE_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AUFGABE_AUSSCHLUESSE).map(([frage]) => frage),
   },
   {
     titel: "Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung",

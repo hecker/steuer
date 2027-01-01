@@ -135,6 +135,7 @@ pnpm steuern holding ~/Steuern/holding-2026/holding-2026.json
 - **Umsatzsteuer:** Was schuldet die Holding für Rechnungen aus dem Ausland, und warum? Welche Voranmeldungen sind nötig, und sind sie schon abgegeben? „Offen“ heißt: nicht gebucht und zu klären. Hat ein Anbieter zu Unrecht Steuer berechnet, rate zu einer berichtigten Rechnung.
 - **Zweifel am Wert einer Beteiligung:** Gib den Hinweis weiter, ohne ihn selbst rechtlich zu bewerten.
 - **Offenlegen oder hinterlegen:** Bei „nicht eindeutig“ beide Wege mit ihren Folgen nennen. Gib keine Empfehlung und lass es klären.
+- **Woher eine Zahl kommt:** `.agents/skills/buecher/SKILL.md` führt von jeder Zahl zu Vorgang und Beleg. Passt der Kontostand nicht, hilft es beim Suchen.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
 - Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 

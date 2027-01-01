@@ -4,6 +4,7 @@ import {
 } from "@steuern/rechenkern";
 import { type Stand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { type Aufgabe, aufgaben } from "./aufgaben.ts";
+import { fuehrtBuecher } from "./buecher.ts";
 import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt, Tausch } from "./daten.ts";
 import { tageVon } from "./filter.ts";
 import { type Html, html } from "./html.ts";
@@ -19,7 +20,7 @@ export interface Rahmen {
 /** So viele Einträge stehen auf einer Seite, danach führt ein Verweis weiter. */
 const KURZ = 20;
 
-type Bereich = "/datei" | "/umsatzsteuer" | "/gewinn" | "/offen" | "/buchungen";
+type Bereich = "/datei" | "/umsatzsteuer" | "/gewinn" | "/offen" | "/buchungen" | "/buecher";
 
 /** Immer relativ: Die Seiten liegen unter einem zufälligen Pfad, den nur der Server kennt. */
 export function adresse(weg: string, werte: Record<string, string> = {}): string {
@@ -99,9 +100,10 @@ export const zeitraumadresse = (d: Betrieb, zeitraum: string): string => adresse
 export const elsteradresse = (d: Betrieb, zeitraum: string): string => adresse("/elster", { datei: d.pfad, zeitraum });
 
 export function geruest(r: Rahmen, titel: string, datei: Datei | null, bereich: Bereich | null, inhalt: Html): Html {
-  const wege: readonly (readonly [Bereich, string])[] = [
-    ["/datei", "Übersicht"], ["/umsatzsteuer", "Umsatzsteuer"], ["/gewinn", "Gewinn"], ["/offen", "Offen"], ["/buchungen", "Buchungen"],
-  ];
+  const buecher = datei !== null && fuehrtBuecher(datei);
+  const wege: readonly (readonly [Bereich, string])[] = datei?.art === "betrieb"
+    ? [["/datei", "Übersicht"], ["/umsatzsteuer", "Umsatzsteuer"], buecher ? ["/buecher", "Bücher"] : ["/gewinn", "Gewinn"], ["/offen", "Offen"], ["/buchungen", "Buchungen"]]
+    : buecher ? [["/datei", "Übersicht"], ["/buecher", "Bücher"]] : [];
   return html`<!doctype html>
 <html lang="de">
 <head>
@@ -116,7 +118,7 @@ export function geruest(r: Rahmen, titel: string, datei: Datei | null, bereich: 
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
 <header class="kopf">
 <a href="./">steuern</a>
-${datei?.art === "betrieb" && html`<nav aria-label="Bereiche">${wege.map(([weg, text]) =>
+${datei && wege.length > 0 && html`<nav aria-label="Bereiche">${wege.map(([weg, text]) =>
     html`<a href="${adresse(weg, { datei: datei.pfad })}"${weg === bereich && html` aria-current="page"`}>${text}</a>`)}</nav>`}
 </header>
 ${r.stand?.fehlerhaft && html`<p class="band warnung" data-fremd><strong>Achtung:</strong> ${fehlerhaftText(r.stand.fehlerhaft)}</p>`}
@@ -232,7 +234,7 @@ const FEHLENDE_FRISTEN = [
   "Sondervorauszahlung bei Dauerfristverlängerung, einmal im Jahr",
   "Zusammenfassende Meldung",
   "Lohnsteuer",
-  "Jahresabschluss bei UG und GmbH ohne Holdingdatei, den rechnet „pnpm steuern gmbh“",
+  "Jahresabschluss bei UG und GmbH ohne Holdingdatei, diese Fristen nennt „pnpm steuern gmbh“",
   "Fristen aus Bescheiden, die rechnet „pnpm steuern bescheid“",
   "Fristverlängerungen vom Finanzamt",
 ];
@@ -309,7 +311,8 @@ ${abschnitt("Warum", html`<div data-fremd>${punkte(d.fehler)}</div><p>Sobald es 
   const meldungen = d.fehler.map((f, i) => (d.zeilen[i] ? `Zeile ${d.zeilen[i]}: ${f}` : f));
   return geruest(r, "Datei nicht lesbar", d, null, html`${titelblock("Diese Datei lässt sich nicht auswerten", "Deshalb gibt es hier keine Zahlen. Die App rechnet nie mit einem Teil der Datei.")}
 ${abschnitt("Was nicht stimmt", html`<div data-fremd>${punkte(meldungen.slice(0, 50))}</div>${meldungen.length > 50 && html`<p>Und ${meldungen.length - 50} weitere.</p>`}`)}
-${abschnitt("So geht es weiter", html`${auftrag(`Bitte berichtige die Datei „${r.bestand.wurzel}/${d.pfad}“. Rate nicht, frag mich, wenn etwas unklar ist. Das Programm meldet: ${meldungen.slice(0, 10).join(" ")}`)}<p>Danach diese Seite neu laden.</p>`)}`);
+${abschnitt("So geht es weiter", html`${auftrag(`Bitte berichtige die Datei „${r.bestand.wurzel}/${d.pfad}“. Rate nicht, frag mich, wenn etwas unklar ist. Das Programm meldet: ${meldungen.slice(0, 10).join(" ")}`)}<p>Danach diese Seite neu laden.</p>`)}
+${d.laufend && abschnitt("Zwischenstand", html`<p>Der Abschluss geht noch nicht. Den Stand zum Monatsende zeigt die App trotzdem. <a href="${adresse("/buecher", { datei: d.pfad })}">Bücher öffnen</a></p>`)}`);
 }
 
 // ---------- Übersicht eines Betriebs ----------
@@ -379,6 +382,7 @@ function klaerliste(d: Betrieb, z: Zeitraumstand): Html {
 export function uebersicht(r: Rahmen, d: Betrieb): Html {
   const { heute } = r.bestand;
   const offen = offeneListe(d);
+  const gesellschaft: boolean = fuehrtBuecher(d);
   return geruest(r, "Übersicht", d, "/datei", html`${titelblock("Übersicht", d.geaendert && html`Datei vom ${d.geaendert.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}, ${d.geaendert.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr`)}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], heute, null))}
 ${abschnitt("Umsatzsteuer", d.voranmeldungen.length === 0
@@ -390,6 +394,7 @@ ${abschnitt("Einnahmen, Ausgaben, Gewinn", d.euer
 <div><dt>Ausgaben</dt><dd>${geld(d.euer.summeAusgaben.betragCent, "euer.summeAusgaben")}</dd></div>
 <div class="ergebnis"><dt>${d.euer.gewinnCent >= 0 ? "Gewinn" : "Verlust"}</dt><dd>${geld(d.euer.gewinnCent, "euer.gewinnCent", alsText(Math.abs(d.euer.gewinnCent)))}</dd></div>
 </dl><p><a href="${adresse("/gewinn", { datei: d.pfad })}">Alle Posten ansehen</a></p>`
+    : gesellschaft ? html`<p>Eine ${d.buchhaltung.firma.rechtsform === "ug" ? "UG" : "GmbH"} hat keine EÜR. <a href="${adresse("/buecher", { datei: d.pfad })}">Bücher öffnen</a>: Bilanz, Gewinn und Verlust, Konten und Belege.</p>`
     : html`<div data-fremd>${punkte(d.euerFehler)}</div>`)}
 ${abschnitt("Offen", offen.length === 0
     ? html`<p>In den Dateien ist nichts als offen erkennbar.</p>`
@@ -510,7 +515,7 @@ function euerliste(d: Betrieb, positionen: readonly EuerPosition[], summe: EuerP
   })}${summe && html`<li><div class="posten ergebnis"><span class="kz">${summe.kennzahl}</span><span>${summe.text}<span class="klein">Zeile ${summe.zeile}</span></span><span class="zahl">${geld(summe.betragCent, `euer.${summe.schluessel}`)}</span></div></li>`}</ul>`;
 }
 
-const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+export const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 
 /** Balken und Zahl in einer Zelle. Der Balken wiederholt nur die Zahl, deshalb ist er für Vorleseprogramme unsichtbar. */
 const balken = (cent: Cent, hoechstens: Cent, feld: string): Html => html`<td class="zahl mit-balken"><div>${geld(cent, feld)}<svg class="balken" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect height="4" width="${hoechstens > 0 ? Math.round((Math.max(cent, 0) / hoechstens) * 1000) / 10 : 0}"/></svg></div></td>`;
@@ -644,12 +649,13 @@ export function holding(r: Rahmen, d: Holding): Html {
   const a = d.abschluss;
   const { heute } = r.bestand;
   const wort = a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag";
-  return geruest(r, "Holding", d, null, html`${titelblock(`Jahresabschluss ${d.jahr}`, heute <= `${d.jahr}-12-31` ? "Vorläufig, das Jahr läuft noch." : null)}
+  return geruest(r, "Holding", d, "/datei", html`${titelblock(`Jahresabschluss ${d.jahr}`, heute <= `${d.jahr}-12-31` ? "Vorläufig, das Jahr läuft noch." : null)}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], heute, null))}
 ${schaetzungsblock(d.schaetzungen)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
 ${abschnitt(wort, html`<p class="gross">${geld(a.jahresergebnisCent, "holding.jahresergebnisCent", alsText(Math.abs(a.jahresergebnisCent)))}</p>
 ${a.annahmen.length > 0 && html`<p>Gerechnet mit diesen Annahmen:</p><div data-fremd>${punkte(a.annahmen.map((x) => `${x.thema}: ${x.text}`))}</div>`}`)}
+${fuehrtBuecher(d) && abschnitt("Bis zum Beleg", html`<p><a href="${adresse("/buecher", { datei: d.pfad })}">Bücher öffnen</a>: von jeder Zahl zu Konto, Buchung und Beleg, auch mitten im Jahr.</p>`)}
 ${abschnitt("Steuern", html`<table><tbody>
 ${steuerzeile("Körperschaftsteuer", a.koerperschaftsteuer.koerperschaftsteuer, -a.koerperschaftsteuer.erstattungKoerperschaftsteuer, "holding.koerperschaftsteuer.koerperschaftsteuer", "holding.koerperschaftsteuer.-erstattungKoerperschaftsteuer")}
 ${steuerzeile("Solidaritätszuschlag", a.koerperschaftsteuer.solidaritaetszuschlag, -a.koerperschaftsteuer.erstattungSolidaritaetszuschlag, "holding.koerperschaftsteuer.solidaritaetszuschlag", "holding.koerperschaftsteuer.-erstattungSolidaritaetszuschlag")}
@@ -659,7 +665,7 @@ ${abschnitt("Bilanz", html`${postentabelle("Vermögen", a.bilanz.aktiva, "holdin
 ${postentabelle("Kapital und Schulden", a.bilanz.passiva, "holding.passiva", ["Summe", a.bilanz.summeCent, "holding.bilanz.summeCent"])}`)}
 ${abschnitt("Gewinn und Verlust", postentabelle("Gewinn- und Verlustrechnung", a.guv, "holding.guv", [wort, a.jahresergebnisCent, "holding.jahresergebnisCent"]))}
 ${a.hinweise.length > 0 && abschnitt("Hinweise", html`<div data-fremd>${punkte(a.hinweise)}</div>`)}
-${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe, Rechenweg der Steuern, das Depot im Einzelnen und die Belege hinter den Zahlen zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>`)}
+${abschnitt("Noch nicht in der App", html`<p>Offenlegung, Anhang, Ausfüllhilfe, Rechenweg der Steuern und das Depot im Einzelnen zeigt die App bei Holdings noch nicht. Das vollständige Ergebnis liefert der Befehl <code>pnpm steuern holding</code>.</p>`)}
 ${nichtEnthalten(a.nichtUnterstuetzt)}`);
 }
 
@@ -711,7 +717,8 @@ ${abschnitt("Sie zeigt nur an", punkte([
     "An das Finanzamt senden: Das machst du in „Mein ELSTER“.",
     "Erkennen, ob eine Meldung abgeschickt ist: Sichtbar ist nur eine gebuchte Zahlung.",
     "Belege auswerten: Sie zeigt Text, Bilder und PDFs, vergleicht sie aber nicht mit der Buchung. PDFs mit Skripten oder Formularen zum Senden zeigt sie nicht.",
-    "Den Kontoauszug abgleichen.",
+    "Den Kontoauszug Zeile für Zeile abgleichen. Bei GmbH und UG vergleicht sie nur den Kontostand, den die Datei nennt.",
+    "Bücher festschreiben oder Änderungen protokollieren: Die Dateien lassen sich jederzeit ändern.",
   ]))}
 ${abschnitt("Fristen", html`<p>Ohne Akten zeigt die App diese Fristen nicht:</p>${punkte(FEHLENDE_FRISTEN)}<p>Mit einer Akte je Person und Firma stehen sie unter <a href="${adresse("/fristen")}">Alle Fristen</a>.</p><p>Sie prüft nicht, welche Steuererklärungen du brauchst. Feiertage, die nur in einzelnen Bundesländern gelten, berücksichtigt sie nicht. Unter „Alle Fristen“ weist sie auf sie hin.</p>`, "fristen")}
 ${umfang().map((u) => abschnitt(`Nicht unterstützt: ${u.titel}`, html`<div data-fremd>${punkte(u.nichtUnterstuetzt)}
@@ -721,6 +728,6 @@ ${abschnitt("Deine Daten", html`<p>Die App läuft nur auf diesem Rechner und ruf
 }
 
 export function meldung(r: Rahmen | null, titel: string, text: string): Html {
-  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], wurzel: "", akten: [], andere: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], versteckt: [], links: 0, vollstaendig: true, gesperrt: [] } } };
+  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], abschlussdateien: [], sucheBeleg: () => ({ stand: "fehlt", pfade: [] }), wurzel: "", akten: [], andere: [], unlesbar: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], versteckt: [], links: 0, vollstaendig: true, gesperrt: [] } } };
   return geruest(r ?? leer, titel, null, null, titelblock(titel, text));
 }

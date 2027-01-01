@@ -1,0 +1,29 @@
+{
+  "format": "steuern-aufgabe/1",
+  "jahr": 2026,
+  "aufgabe": "2026-10-31",
+  "gegenstaende": [
+    {"id": "a01", "zu": "aufgabe"},
+    {"id": "a02", "zu": "aufgabe", "gemeinerWert": "450,00"}
+  ],
+  "kosten": [{"id": "x02"}],
+  "vollstaendig": true,
+  "umsatzsteuerVorjahreOffen": "0,00",
+  "hatPersonal": false,
+  "freibetrag": {"geburtstag": "1968-03-12", "dauerndBerufsunfaehig": false, "schonGenutzt": false},
+  "ausschluss": {
+    "ganzUebertragen": false,
+    "nurPause": false,
+    "mehrereJahre": false,
+    "grundstueck": false,
+    "waren": false,
+    "firmenwert": false,
+    "ruecklagen": false,
+    "weitererBetrieb": false,
+    "bilanz": false,
+    "landwirtschaft": false,
+    "ausland": false,
+    "unterWert": false,
+    "nichtErfasst": false
+  }
+}

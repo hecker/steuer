@@ -1,0 +1,71 @@
+{
+  "format": "steuern-abschluss/1",
+  "jahr": 2025,
+  "sitz": "Berlin",
+  "hebesatz": 410,
+  "arbeitnehmer": 1,
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "abweichendesWirtschaftsjahr": false,
+    "gesellschafterwechsel": false,
+    "ausschuettung": false,
+    "kapital": false,
+    "beteiligungen": false,
+    "immobilien": false,
+    "fahrzeuge": false,
+    "kapitalertraege": false,
+    "ausland": false,
+    "mehrereBetriebsstaetten": false,
+    "konzernabschluss": false,
+    "unfertigeLeistungen": false,
+    "forderungsausfall": false,
+    "fremdwaehrung": false,
+    "pensionen": false,
+    "foerderung": false,
+    "besondereRueckstellungen": false,
+    "weitereAbgrenzungen": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "vorjahr": {
+    "salden": {
+      "1020": "3000,00",
+      "1100": "8000,00",
+      "1500": "25000,00",
+      "2000": "25000,00",
+      "2030": "3000,00",
+      "2350": "8000,00"
+    },
+    "verlustvortragKoerperschaftsteuer": "0,00",
+    "verlustvortragGewerbesteuer": "0,00",
+    "einlagekonto": "0,00",
+    "umsatz": "51000,00",
+    "arbeitnehmer": 1,
+    "abgegrenzt": []
+  },
+  "geldkonten": [
+    { "name": "Geschäftskonto", "jahresende": "29800,00", "art": "bank" },
+    { "name": "Kasse", "jahresende": "200,00", "art": "kasse" }
+  ],
+  "vorraete": "8000,00",
+  "vorraeteBeleg": "belege/inventur.pdf",
+  "sozialabgaben": "2500,00",
+  "sozialabgabenBeleg": "belege/lohnjournal.pdf",
+  "abgrenzungen": [
+    { "buchung": "a05", "von": "2025-07-01", "bis": "2026-06-30" }
+  ],
+  "rueckstellungen": [
+    { "name": "Jahresabschluss", "art": "uebrige", "vorjahr": "0,00", "verbraucht": "0,00", "aufgeloest": "0,00", "jahresende": "1500,00", "beleg": "belege/angebot-abschluss.pdf" }
+  ],
+  "darlehen": [
+    { "name": "Bankdarlehen", "art": "bank", "vorjahr": "8000,00", "jahresende": "6000,00", "bewegungen": [{ "datum": "2025-12-30", "betrag": "-2000,00", "beleg": "belege/darlehen.pdf" }] }
+  ],
+  "steuern": [
+    { "steuer": "koerperschaftsteuer", "fuerJahr": 2025, "betrag": "487,00", "datum": "2025-12-10", "beleg": "belege/vorauszahlungen.pdf" },
+    { "steuer": "solidaritaetszuschlag", "fuerJahr": 2025, "betrag": "26,78", "datum": "2025-12-10", "beleg": "belege/vorauszahlungen.pdf" },
+    { "steuer": "gewerbesteuer", "fuerJahr": 2025, "betrag": "536,20", "datum": "2025-11-17", "beleg": "belege/vorauszahlungen-gewerbesteuer.pdf" }
+  ]
+}

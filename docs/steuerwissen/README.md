@@ -45,6 +45,10 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanl
 
 - [Wann sind Gewinne mit Krypto 2026 steuerfrei?](krypto-haltefrist-freigrenze-2026.md): Haltefrist, Freigrenzen für Verkäufe und Staking und was als Verkauf zählt, für Kryptowerte im Privatvermögen 2026.
 
+## Selbständigkeit beenden oder in eine GmbH wechseln 2026
+
+- [Vom Einzelunternehmen in die GmbH: Was passiert steuerlich 2026?](einzelunternehmen-in-gmbh-umwandeln-2026.md): Zwei Wege vom Einzelunternehmen in eine GmbH oder UG, wann stille Reserven versteuert werden und was sieben Jahre lang gilt.
+
 ## Umsatzsteuer 2025
 
 - [Ist- oder Soll-Versteuerung 2025: Wann muss ich die Umsatzsteuer zahlen?](ist-versteuerung-oder-soll-versteuerung-2025.md): Unterschied zwischen Ist- und Soll-Versteuerung 2025 und bis zu welchem Umsatz die Ist-Versteuerung möglich ist.

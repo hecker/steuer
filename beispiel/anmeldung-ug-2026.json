@@ -1,0 +1,17 @@
+{
+  "format": "steuern-anmeldung/1",
+  "name": "Lindwurm Apps UG (haftungsbeschränkt), erfunden",
+  "art": "ug",
+  "taetigkeit": "Entwicklung und Vertrieb von Lern-Apps",
+  "beginn": "2026-12-01",
+  "gesellschaft": { "notartermin": "2026-11-25", "eintragung": null },
+  "umsatz": { "jahr": "2000,00", "folgejahr": "60000,00" },
+  "gewinn": { "jahr": "-1500,00", "folgejahr": "12000,00" },
+  "umsatzsteuer": { "art": "normal", "nurSteuerfreieUmsaetze": false, "erwarteteSteuer": "-120,00", "versteuerung": "soll" },
+  "ustId": { "brauche": true, "fragebogenAbgeschickt": "2026-12-10", "steuernummerErhalten": false, "antragBzst": null },
+  "beschaeftigte": { "anzahl": 2, "davonMinijobs": 1, "davonFamilie": 0, "beginn": "2026-12-01", "lohnsteuerErsterMonat": "400,00" },
+  "ausschluss": {
+    "ausland": false, "personengesellschaft": false, "landwirtschaft": false, "uebernahme": false,
+    "organschaft": false, "mantel": false, "wirtschaftsjahr": false, "weitererBetrieb": false
+  }
+}

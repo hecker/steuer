@@ -156,7 +156,7 @@ Zinsen laufen ab dem Tag der Auszahlung. Zinseszins gibt es nicht.
 
 ## `vorgaenge`
 
-Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zusätze.
+Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zusätze. In `beleg` gehört der Dateiname, dann führen die [Bücher](buecher.md) bis dorthin.
 
 | `art` | Weitere Felder |
 | --- | --- |
@@ -226,7 +226,17 @@ Das Programm bucht die geschuldete Steuer, zeigt jede Rechnung mit Begründung u
 
 - `bank`: Kontostand am 31.12. laut Auszug. Ergeben die Vorgänge etwas anderes, bricht das Programm ab.
 - `rueckstellungAbschluss`: erwartete Kosten für diesen Abschluss
-- `wertminderungen`: `beteiligung`, `wert` (neuer Wert), `dauerhaft` (muss `true` sein), `nachweis`
+- `wertminderungen`: `beteiligung`, `wert` (neuer Wert), `dauerhaft` (muss `true` sein), `nachweis`, freiwillig `beleg`
+
+Für einen [Zwischenstand](buecher.md#zwischenstand) im laufenden Jahr darf der Abschnitt noch fehlen.
+
+## `kontostaende`
+
+Freiwillig: Kontostände im Jahr laut Auszug, z. B. an jedem Monatsende. Der Befehl [`buecher`](buecher.md) vergleicht sie mit den Vorgängen.
+
+```json
+"kontostaende": [{ "datum": "2026-06-30", "betrag": "1234,56", "beleg": "auszug-juni.pdf" }]
+```
 
 Zinsen, Abgrenzungen, Steuern und die Rücklage der UG bucht das Programm selbst.
 
@@ -257,7 +267,7 @@ Nur wenn die Gesellschaft Aktien, Fonds, ETFs, Anleihen oder Kryptowerte hat ode
 
 **`anfang`:** `menge`, `anschaffungskosten` (mit Gebühren, ohne Abschreibungen), `nebenkosten` (die Gebühren darin), `handelswert` und `steuerwert` (Werte in Handelsbilanz und Steuerbilanz). Bei Fonds dazu `vorabpauschalen`: schon versteuerte Vorabpauschalen, die noch kein Verkauf verrechnet hat. Bei Anleihen dazu `stueckzinsen`: Zinsen bis zum 31.12. des Vorjahres, die erst später gezahlt werden.
 
-**`vorjahr`:** `preisAnfang`, `preisEnde` und `ausschuettungJeAnteil` in Euro je Anteil, alle aus dem Vorjahr. `zukaeufe` sind im Vorjahr gekaufte Anteile, die am 31.12. noch da waren, mit `monat` und `menge`. `kapitalertragsteuer`, `solidaritaetszuschlag` und `steuerbescheinigung` nennen, was die Bank für die Vorabpauschale im Januar einbehalten hat.
+**`vorjahr`:** `preisAnfang`, `preisEnde` und `ausschuettungJeAnteil` in Euro je Anteil, alle aus dem Vorjahr. `zukaeufe` sind im Vorjahr gekaufte Anteile, die am 31.12. noch da waren, mit `monat` und `menge`. `kapitalertragsteuer`, `solidaritaetszuschlag` und `steuerbescheinigung` nennen, was die Bank für die Vorabpauschale im Januar einbehalten hat. `beleg` ist die Abrechnung dazu, freiwillig.
 
 **`ende`:** `menge` und `kurswert` (Menge mal Kurs am 31.12. in Euro). Bei Anleihen dazu `stueckzinsen`. Die übrigen Felder verlangt das Programm nur, wenn der Kurs gefallen ist oder früher abgeschrieben wurde:
 

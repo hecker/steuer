@@ -4,7 +4,7 @@ import { type Cent, alsEingabe, alsText, anteil, summe } from "../../gemeinsam/g
 import { ladeWissen } from "../../gemeinsam/wissen.ts";
 import { centAnteil, mengeAlsText } from "../../krypto/menge.ts";
 import type { Menge } from "../../krypto/format.ts";
-import type { Journal } from "../konten.ts";
+import { type Journal, PROGRAMM } from "../konten.ts";
 import { abgerundet, vomHundert } from "../steuern.ts";
 import type { Depot, Depotbewegung, Depotschluss, Wertpapier } from "./format.ts";
 import { depotkonten } from "./konten.ts";
@@ -101,7 +101,7 @@ class Position {
   }
 }
 
-/** Bucht das Depot für das ganze Jahr und sammelt, was für die Steuern zählt. */
+/** Bucht das Depot und sammelt, was für die Steuern zählt. Im Zwischenstand fehlen spätere Bewegungen und die Bewertung am 31.12. */
 export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebnis {
   const wissen = ladeWissen("wertpapiere", jahr);
   const [anfang, ende] = [tag(jahr, 1, 1), tag(jahr, 12, 31)];
@@ -254,7 +254,7 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
     }
     if (!e) return [];
     const k = depotkonten(w);
-    j.buche(ende, "1740", k.ertrag, e.stueckzinsen, `${w.name}, Zinsen bis 31.12., noch nicht gezahlt`);
+    j.schliesse(ende, "1740", k.ertrag, e.stueckzinsen, `${w.name}, Zinsen bis 31.12., noch nicht gezahlt`);
 
     let handelswert = Math.min(p.kosten, e.kurswert);
     if (w.zuordnung === "anlage" && e.kurswert < p.handelswert) {
@@ -277,8 +277,8 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
 
     const handelsergebnis = handelswert - p.handelswert;
     const steuerergebnis = steuerwert - p.steuerwert;
-    if (handelsergebnis < 0) j.buche(ende, k.abschreibung, k.bestand, -handelsergebnis, `${w.name}, Abschreibung auf den Kurs am 31.12.`);
-    else j.buche(ende, k.bestand, "3450", handelsergebnis, `${w.name}, Zuschreibung`);
+    if (handelsergebnis < 0) j.schliesse(ende, k.abschreibung, k.bestand, -handelsergebnis, `${w.name}, Abschreibung auf den Kurs am 31.12.`);
+    else j.schliesse(ende, k.bestand, "3450", handelsergebnis, `${w.name}, Zuschreibung`);
     p.andereBewertung += steuerergebnis - handelsergebnis;
     if (steuerergebnis !== 0) p.ordneEin(steuerergebnis);
     p.handelswert = handelswert;
@@ -290,14 +290,22 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
   };
 
   const alle = [...positionen.values()];
-  for (const p of alle) {
+  for (const [i, p] of alle.entries()) {
+    j.herkunft = PROGRAMM;
     j.buche(anfang, depotkonten(p.w).ertrag, "1740", p.w.anfang?.stueckzinsen ?? 0, `${p.w.name}, Zinsen ${jahr - 1}, schon im Vorjahr erfasst`);
-    if (p.w.vorjahr) vorab(p, p.w.vorjahr);
+    if (!p.w.vorjahr) continue;
+    j.herkunft = { art: "angabe", id: `depot.wertpapiere Nr. ${i + 1}`, text: `${p.w.name}, Vorabpauschale ${jahr - 1}`, beleg: p.w.vorjahr.beleg };
+    vorab(p, p.w.vorjahr);
   }
-  const bewegungen = [...depot.bewegungen].sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
-  pruefeHaltedauer(bewegungen, wissen.wert("haltedauerFreibetrag"));
-  for (const b of bewegungen) bewege(b);
-  const bestand = alle.flatMap(schliesse);
+  const { bis } = j;
+  const bewegungen = depot.bewegungen.filter((b) => bis === null || b.datum <= bis).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
+  if (bis === null) pruefeHaltedauer(bewegungen, wissen.wert("haltedauerFreibetrag"));
+  for (const b of bewegungen) {
+    j.herkunft = { art: "angabe", id: `depot.bewegungen Nr. ${depot.bewegungen.indexOf(b) + 1}`, text: `${b.wertpapier}, ${b.art}`, beleg: b.beleg };
+    bewege(b);
+  }
+  j.herkunft = PROGRAMM;
+  const bestand = bis === null ? alle.flatMap(schliesse) : [];
 
   const teilfreistellungen = alle.map((p) => {
     const satz = TEILFREISTELLUNG[p.w.fondsart ?? "sonstiger-fonds"];
@@ -317,7 +325,7 @@ export function rechneDepot(depot: Depot, jahr: number, j: Journal): Depotergebn
   };
 
   if (von("steuerwert") !== von("handelswert") || von("ausgleich") !== 0) hinweise.push("Depot: Handelsbilanz und Steuerbilanz haben verschiedene Werte. Der Unterschied gehört in die Überleitungsrechnung zur E-Bilanz oder in eine eigene Steuerbilanz (§ 60 Abs. 2 EStDV). Heb die Werte für das nächste Jahr auf.");
-  if (depot.wertpapiere.some((w) => w.zuordnung === "umlauf" && w.ende)) hinweise.push("Depot: Im Umlaufvermögen steht in der Handelsbilanz höchstens der reine Kurs vom 31.12., ohne Kaufgebühren. Ob sie dazugehören, ist nicht ausdrücklich geregelt. Auf die Steuer wirkt das nicht.");
+  if (bestand.some((b) => b.zuordnung === "umlauf")) hinweise.push("Depot: Im Umlaufvermögen steht in der Handelsbilanz höchstens der reine Kurs vom 31.12., ohne Kaufgebühren. Ob sie dazugehören, ist nicht ausdrücklich geregelt. Auf die Steuer wirkt das nicht.");
   if (alle.some((p) => p.w.art === "krypto")) hinweise.push("Kryptowerte: Gewinne sind voll steuerpflichtig, auch nach mehr als einem Jahr. Die Haltefrist gilt nur für Privatpersonen. Heb Tageskurse, Wallets und die Abrechnungen der Handelsplätze auf.");
   if (alle.some((p) => p.aktiengewinne.length > 0 || p.aktienverlust > 0)) hinweise.push("Aktien: Gewinne sind zu 95 % steuerfrei, Verluste zählen nicht (§ 8b Abs. 2 und 3 KStG). Das setzt voraus, dass die Gesellschaft kein Finanzunternehmen im Besitz von Banken oder Wertpapierinstituten ist (§ 8b Abs. 7 KStG).");
   if (alle.some((p) => p.w.art === "fonds")) hinweise.push("Fonds: Die Teilfreistellung hängt an der Art des Fonds. Heb Anlagebedingungen oder die Angabe der Fondsgesellschaft auf. Nach einem Verlust kann das Finanzamt Nachweise für die ganze Zeit verlangen, wenn die Art von dir nachgewiesen wurde (§ 20 Abs. 4 InvStG).");

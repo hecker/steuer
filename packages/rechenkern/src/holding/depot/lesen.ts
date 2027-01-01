@@ -66,7 +66,7 @@ function leseFondsvorjahr(l: HoldingLeser): Fondsvorjahr {
   return {
     preisAnfang: menge(l, "preisAnfang"), preisEnde: menge(l, "preisEnde"), ausschuettung: menge(l, "ausschuettungJeAnteil", true),
     zukaeufe: l.liste("zukaeufe", (z) => ({ monat: z.ganzeZahl("monat", 1, 12), menge: menge(z, "menge") })),
-    kapitalertragsteuer, solidaritaetszuschlag: l.positiv("solidaritaetszuschlag"),
+    kapitalertragsteuer, solidaritaetszuschlag: l.positiv("solidaritaetszuschlag"), beleg: l.hat("beleg") && l.roh("beleg") !== null ? l.text("beleg") : null,
   };
 }
 
@@ -76,7 +76,7 @@ const leseSchluss = (l: HoldingLeser, art: Wertpapierart): Depotschluss => ({
   mehrAlsHaelfteAktien: art === "fonds" ? freiwillig(l, "mehrAlsHaelfteAktien") : null,
 });
 
-function leseWertpapier(l: HoldingLeser): Wertpapier {
+function leseWertpapier(l: HoldingLeser, laufend: boolean): Wertpapier {
   const name = l.text("name");
   const art = l.auswahl("art", WERTPAPIERARTEN);
   const land = art === "aktie" ? l.text("land") : null;
@@ -90,7 +90,7 @@ function leseWertpapier(l: HoldingLeser): Wertpapier {
     zuordnung: l.auswahl("zuordnung", ZUORDNUNGEN),
     kaeufeZuordenbar: art === "krypto" && l.antwort("kaeufeZuordenbar"),
     vorjahr: vorjahr && leseFondsvorjahr(vorjahr),
-    ende: abschnittOderNull(l, "ende", name, "Ist am 31.12. nichts mehr da", (a) => leseSchluss(a, art)),
+    ende: laufend && !l.hat("ende") ? null : abschnittOderNull(l, "ende", name, "Ist am 31.12. nichts mehr da", (a) => leseSchluss(a, art)),
   };
   vorjahr?.unbekannteFelder();
   if (!vorjahr && l.hat("vorjahr") && l.roh("vorjahr") !== null) l.melde("„vorjahr“ gibt es nur bei Fonds mit Bestand am 1. Januar.");
@@ -154,11 +154,12 @@ function leseBewegung(l: HoldingLeser, jahr: number, wertpapiere: ReadonlyMap<st
   }
 }
 
-export function leseDepot(l: HoldingLeser, jahr: number): Depot {
+/** `laufend`: Der Bestand am 31.12. darf noch fehlen. */
+export function leseDepot(l: HoldingLeser, jahr: number, laufend = false): Depot {
   const a = l.abschnitt("angaben", "depot, „angaben“");
   for (const [feld, text] of Object.entries(DEPOT_AUSSCHLUESSE)) if (a.antwort(feld)) a.melde(`${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
   a.unbekannteFelder();
-  const wertpapiere = l.liste("wertpapiere", leseWertpapier);
+  const wertpapiere = l.liste("wertpapiere", (w) => leseWertpapier(w, laufend));
   const namen = new Map(wertpapiere.map((w) => [w.name, w]));
   if (namen.size !== wertpapiere.length) l.melde("Ein Wertpapier steht mehrfach in der Liste „wertpapiere“. Jeder „name“ darf nur einmal vorkommen.");
   const depot = { wertpapiere, bewegungen: l.liste("bewegungen", (b) => leseBewegung(b, jahr, namen)) };

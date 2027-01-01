@@ -55,6 +55,8 @@ export interface Fondsvorjahr {
   zukaeufe: { monat: number; menge: Menge }[];
   kapitalertragsteuer: Cent;
   solidaritaetszuschlag: Cent;
+  /** Abrechnung der Bank über die Vorabpauschale */
+  beleg: string | null;
 }
 
 /** Werte am 31.12. null: nicht angegeben. Was nötig ist, prüft die Berechnung. */
