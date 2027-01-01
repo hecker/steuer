@@ -2,6 +2,7 @@
 import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
+import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
 import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
@@ -253,6 +254,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("krypto"),
     nichtUnterstuetzt: KRYPTO_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(KRYPTO_AUSSCHLUESSE),
+  },
+  {
+    titel: "Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen",
+    fuerWen: "Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen",
+    jahre: unterstuetzteJahre("auszahlungsvergleich"),
+    nichtUnterstuetzt: AUSZAHLUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AUSZAHLUNG_AUSSCHLUESSE),
   },
   {
     titel: "Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",

@@ -135,6 +135,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Lohnsteuer-Anmeldung: Ob bei einer ersten Anstellung in einem älteren Betrieb der Tag der Eröffnung oder der erste Lohn zählt. § 41a Abs. 2 EStG stellt auf die Betriebsstätte ab, in der Lohn ermittelt wird (§ 41 Abs. 2 EStG), die Anleitung zum Formular (Nr. 6) auf den Betrieb. Kommt es darauf an, bricht das Programm ab.
 - Löhne in der EÜR: Ob Lohnsteuer und Sozialabgaben am Jahreswechsel als regelmäßig wiederkehrend zählen (§ 11 Abs. 2 Satz 2 EStG). Das amtliche Handbuch nennt nur Vorauszahlungen zur Umsatzsteuer (H 11 EStH). Das Programm fragt nach.
 - Minijob 2027: Die Umlagen für Krankheit, Mutterschaft und Insolvenzgeld. Das Programm nennt die Kosten ohne sie.
+- Auszahlungsvergleich: Ob ein Gehalt versicherungspflichtig ist, wenn die eigene Holding die Anteile hält. Das Programm rechnet es nur mit dem Bescheid der Deutschen Rentenversicherung Bund.
+- Auszahlungsvergleich: Umlagen und Berufsgenossenschaft für 2027. Sie fehlen in den Zahlen zum Gehalt.
 - Geschäftsführergehalt: Ob es ein neueres Rundschreiben zur Sozialversicherung als das vom 01.04.2022 gibt. Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ab welchem Betrag steuerliche Auswirkungen „erheblich“ sind (§ 89 Abs. 2 Satz 1 AO). Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ob beim gemeinsamen Antrag die Auswirkungen aller Beteiligten zusammenzählen. Das Programm zählt zusammen, was eingetragen ist, und weist darauf hin.

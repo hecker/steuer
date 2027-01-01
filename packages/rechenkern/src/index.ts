@@ -57,6 +57,9 @@ export { type AnlageV, VERMIETUNG_NICHT_UNTERSTUETZT, type VermietungPosition, b
 export * from "./krypto/format.ts";
 export { leseMenge, mengeAlsText } from "./krypto/menge.ts";
 export { type Kryptoabgang, type Kryptobestand, type Kryptoergebnis, type Kryptotopf, type Kryptozufluss, berechneKrypto } from "./krypto/krypto.ts";
+export * from "./auszahlungsvergleich/format.ts";
+export { AUSZAHLUNGSGRUPPEN, type Auszahlungsgruppe, type Auszahlungsvergleich, type Auszahlungsweg, type Auszahlungszahlen, berechneAuszahlungsvergleich } from "./auszahlungsvergleich/auszahlungsvergleich.ts";
+export { type Monatsbeitraege, monatsbeitraege } from "./auszahlungsvergleich/sozialversicherung.ts";
 export * from "./aktienvergleich/format.ts";
 export { type Aktienvergleich, type Holdingjahr, type Privatjahr, type Vergleichsjahr, berechneAktienvergleich } from "./aktienvergleich/aktienvergleich.ts";
 export * from "./altersvorsorgedepot/format.ts";
