@@ -114,14 +114,56 @@ test("Freibetrag: 45.000 €, ab 136.000 € Gewinn weniger, ab 181.000 € nich
   assert.equal(mitGewinn("20000,00", { schonGenutzt: true }).moeglich, "nein");
 });
 
-test("Freibetrag: 55 wird man mit dem Ende des Tages vor dem Geburtstag", () => {
+test("Freibetrag: 55 vor dem Ende der Aufgabe reicht, danach nicht, auch nicht im selben Jahr (BMF vom 20.12.2005, Abschnitt IV)", () => {
   // Erster Gegenstand 20.10., letzter 31.10.2026
   assert.equal(mitGewinn("20000,00", { geburtstag: "1971-10-20" }).moeglich, "ja");
-  assert.equal(mitGewinn("20000,00", { geburtstag: "1971-10-21" }).moeglich, "offen");
-  assert.equal(mitGewinn("20000,00", { geburtstag: "1971-10-21" }).betragCent, null);
-  assert.equal(mitGewinn("20000,00", { geburtstag: "1971-10-31" }).moeglich, "offen");
-  assert.equal(mitGewinn("20000,00", { geburtstag: "1971-11-01" }).moeglich, "nein");
+  assert.equal(mitGewinn("20000,00", { geburtstag: "1971-10-21" }).betragCent, 2000000);
+  assert.equal(mitGewinn("20000,00", { geburtstag: "1971-10-31" }).moeglich, "ja");
+  // Geburtstag am 01.11.: Das Lebensjahr endet mit dem 31.10., dem Tag der Aufgabe.
+  assert.deepEqual([mitGewinn("20000,00", { geburtstag: "1971-11-01" }).moeglich, mitGewinn("20000,00", { geburtstag: "1971-11-01" }).betragCent], ["offen", null]);
+  assert.equal(mitGewinn("20000,00", { geburtstag: "1971-11-02" }).moeglich, "nein");
+  assert.equal(mitGewinn("20000,00", { geburtstag: "1971-12-15" }).moeglich, "nein");
   assert.equal(mitGewinn("20000,00", { geburtstag: "1990-01-01", dauerndBerufsunfaehig: true }).moeglich, "ja");
+});
+
+test("Hinweis zu Freibetrag und niedrigerem Satz nur, wenn es ihn geben kann", () => {
+  const hinweise = (freibetrag: Felder, gemeinerWert = "2000,00"): string =>
+    rechne(IST, [kamera(entnahme)], { gegenstaende: [{ id: "b1", zu: "aufgabe", gemeinerWert }], freibetrag: { geburtstag: "1960-01-01", dauerndBerufsunfaehig: false, schonGenutzt: false, ...freibetrag } }).hinweise.join("\n");
+  assert.match(hinweise({}), /Ob du ihn jetzt nutzt[^]*§ 34 Abs\. 3/);
+  // Erst im Dezember 55: nur die Fünftelregelung
+  const spaeter = hinweise({ geburtstag: "1971-12-15" });
+  assert.doesNotMatch(spaeter, /Ob du ihn jetzt nutzt|§ 34 Abs\. 3/);
+  assert.match(spaeter, /Fünftelregelung/);
+  // Freibetrag verbraucht, der niedrigere Satz hat eine eigene Grenze
+  assert.doesNotMatch(hinweise({ schonGenutzt: true }), /Ob du ihn jetzt nutzt/);
+  assert.match(hinweise({ schonGenutzt: true }), /§ 34 Abs\. 3/);
+  // Verlust von 1.400, und bei 0 € Wert ist auch die Umsatzsteuer darauf nicht strittig
+  assert.doesNotMatch(hinweise({}, "0,00"), /§ 34|höher/);
+});
+
+test("„ende“ vor der letzten Zahlung bricht ab, am Tag der letzten Zahlung stimmen die Fristen", () => {
+  const monat = { ...IST, voranmeldung: "monat" };
+  const spaet = [einnahme("regel-19", "2026-10-16", { netto: "4000,00", steuer: "760,00", zahlungsdatum: "2026-12-15" })];
+  bricht(() => rechne({ ...monat, ende: "2026-11-05" }, spaet), /05\.11\.2026.*„b1“.*letzten Zahlung/);
+  // Auch im selben Monat: Die Frist der Jahreserklärung hängt am Tag.
+  bricht(() => rechne({ ...monat, ende: "2026-12-14" }, spaet), /„b1“/);
+  bricht(() => rechne({ ...monat, ende: "2026-11-05" }, [kamera({ ...verkauf, zahlungsdatum: "2026-12-01" })], { gegenstaende: [{ id: "b1", zu: "aufgabe" }] }), /„b1“/);
+  const e = rechne({ ...monat, ende: "2026-12-15" }, spaet);
+  const bis = (was: RegExp) => e.schritte.find((s) => was.test(s.was));
+  // Dezember: 10.01.2027 ist Sonntag, also 11.01. Jahreserklärung: 15.01.2027, ein Freitag.
+  assert.deepEqual([bis(/Letzte Voranmeldung/)?.was, bis(/Letzte Voranmeldung/)?.bis, bis(/Umsatzsteuererklärung/)?.bis], ["Letzte Voranmeldung: Dezember 2026", "2027-01-11", "2027-01-15"]);
+  // Die Umsatzsteuer selbst wird erst nach dem Ende gezahlt. Das ist kein Fehler.
+  assert.ok(rechne({ ...monat, ende: "2026-12-15" }, [...spaet, { art: "umsatzsteuer", richtung: "gezahlt", betrag: "760,00", fuer: "2026-12", zahlungsdatum: "2027-01-08", text: "USt" }]));
+});
+
+test("Miete nach der Aufgabe wegen der Kündigungsfrist", () => {
+  const miete = (tag: string): Felder => ausgabe("inland-19", tag, { kategorie: "miete", netto: "500,00", steuer: "95,00" });
+  bricht(() => rechne(IST, [miete("2026-10-31"), miete("2026-11-30")]), /„b2“.*Kündigungsfrist/);
+  const e = rechne(IST, [miete("2026-10-31"), miete("2026-11-30")], { kosten: [{ id: "b2" }] });
+  // Oktober laufend, November bei der Aufgabe. Die Vorsteuer mindert keinen Gewinn.
+  assert.deepEqual([e.laufenderGewinnCent, e.aufgabegewinnCent], [-50000, -50000]);
+  assert.ok(e.hinweise.some((h) => h.includes("„b2“") && h.includes("§ 24 Nr. 2")));
+  bricht(() => rechne(IST, [ausgabe("inland-19", "2027-01-31", { netto: "500,00", steuer: "95,00", zahlungsdatum: null })], { kosten: [{ id: "b1" }] }), /2027/);
 });
 
 test("Fristen: Finanzamt ein Monat mit Wochenende, letzte Voranmeldung, Jahreserklärung ein Monat nach dem Ende", () => {

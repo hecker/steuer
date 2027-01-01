@@ -37,7 +37,7 @@ Fehlt sie oder ist sie nicht geprüft, zuerst `.agents/skills/euer/SKILL.md`. Da
 - **Was gehört alles zum Betrieb?** Geh gemeinsam durch Büro, Werkstatt und Tasche: Rechner, Handy, Möbel, Kamera, Werkzeug, Maschinen. Auch voll abgeschriebene Dinge zählen. Fehlt etwas in der Datei, trag es als `anlage` mit dem damaligen Kauf nach.
 - **Was wurde aus jedem Ding?** Verkauft, behalten, weggeworfen oder verloren. Das kommt in `abgang`. Behalten heißt `entnahme`.
 - **Welche Rechnungen sind noch offen?** An Kunden und eigene, mit `"zahlungsdatum": null`.
-- **`ende`** bleibt weg, bis alles bezahlt ist.
+- **`ende`** bleibt weg, bis alles bezahlt ist. Dann ist es der Tag der letzten Zahlung, nicht der Tag der Aufgabe.
 
 ## 3. Fragen und Datei schreiben
 
@@ -46,7 +46,7 @@ Lies `docs/aufgabedatei.md`. Frag nach:
 - Wann ging das letzte wichtige Ding weg? Das ist der Tag der Aufgabe, nicht der Tag der Gewerbeabmeldung.
 - Ging das Ding nur wegen des Aufhörens weg oder ohnehin? Im Zweifel offen lassen und das Finanzamt fragen.
 - Für wie viel könnte man behaltene Dinge gebraucht verkaufen? Der Mensch sieht bei gebrauchten Angeboten nach und hebt das auf. Schätz den Wert nie selbst.
-- Welche Ausgaben gab es nur wegen des Aufhörens?
+- Welche Ausgaben gab es nur wegen des Aufhörens? Frag auch: Läuft die Miete wegen der Kündigungsfrist noch weiter? Miete nach dem Tag der Aufgabe kommt unter `kosten`, getrennt von der Miete davor. Miete für das nächste Jahr rechnet das Programm nicht.
 - Ist aus früheren Jahren noch Umsatzsteuer offen?
 - Geburtstag, dauernde Berufsunfähigkeit, und ob der Freibetrag schon einmal genutzt wurde.
 

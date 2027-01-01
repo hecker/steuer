@@ -22,13 +22,13 @@ Deine Kundschaft, dein Name und alte Geräte sind oft mehr wert, als in den Büc
 
 Du gibst den ganzen Betrieb in die GmbH und bekommst dafür neue Anteile. Dann darf die GmbH auf Antrag die alten Buchwerte weiterführen, und du zahlst erst einmal keine Steuer auf die stillen Reserven. Dafür gilt unter anderem:
 
-- **Der ganze Betrieb** muss übergehen, auch alles Wichtige, das du lieber privat behalten würdest.
-- **Der Antrag** muss beim Finanzamt der GmbH sein, spätestens wenn sie dort zum ersten Mal ihre steuerliche Schlussbilanz abgibt. Ohne Antrag zählt der volle Wert.
+- **Der ganze Betrieb** muss übergehen, auch alles Wichtige, das du lieber privat behalten würdest. Behältst du davon etwas zurück oder überlässt es der GmbH nur zur Nutzung, gilt diese Regel für den ganzen Betrieb nicht.
+- **Der Antrag** muss beim Finanzamt der GmbH sein, spätestens wenn sie dort zum ersten Mal ihre steuerliche Schlussbilanz abgibt. Ohne Antrag zählt der volle Wert. Nur dann kommen der Freibetrag ab 55 und der niedrigere Steuersatz für eine Betriebsaufgabe infrage.
 - **Die Schulden** dürfen nicht höher sein als das Vermögen.
 - **Geld oder ein Darlehen neben den Anteilen** ist nur begrenzt möglich: bis 25 % des Buchwerts oder bis 500.000 €, aber nie mehr als der Buchwert.
 - **Der Stichtag** darf höchstens 8 Monate zurückliegen.
 
-Danach läuft eine Frist von 7 Jahren. Verkaufst du die neuen Anteile vorher, versteuerst du den Gewinn von damals nachträglich. Mit jedem vollen Jahr sinkt er um ein Siebtel. Auch andere Schritte können das auslösen, z. B. die GmbH aufzulösen. Jedes Jahr bis zum 31. Mai musst du dem Finanzamt nachweisen, wem die Anteile gehören.
+Danach läuft eine Frist von 7 Jahren. Verkaufst du die neuen Anteile vorher, versteuerst du den Gewinn von damals nachträglich. Mit jedem vollen Jahr sinkt er um ein Siebtel. Auch andere Schritte können das auslösen, z. B. die GmbH aufzulösen. Jedes Jahr bis zum 31. Mai musst du dem Finanzamt nachweisen, wem die Anteile gehören. **Ohne diesen Nachweis gelten sie als verkauft.** Dann versteuerst du den Gewinn von damals nachträglich, obwohl du nichts verkauft hast.
 
 ## Weg 2: GmbH mit Geld gründen, dann den Betrieb übertragen
 
@@ -56,6 +56,7 @@ Steuerjahr 2026, geprüft am 01.01.2027.
 
 - [§ 20 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__20.html): Abs. 2 Satz 2 Nr. 4 Buchst. a; Abs. 2 Satz 2 Nr. 4 Buchst. b; Abs. 6 Satz 3; Abs. 1 bis 6. Geprüft am 01.01.2027.
 - [§ 22 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__22.html): Abs. 1 Satz 1; Abs. 1 und 3. Geprüft am 01.01.2027.
+- [Umwandlungssteuer-Erlass vom 02.01.2025 (EStH 2025, Anhang 28)](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-28/anhang-28.html): Rn. 20.06. Geprüft am 01.01.2027. Rn. 20.06: Alle wesentlichen Betriebsgrundlagen müssen übergehen. Überlassen zur Nutzung reicht nicht.
 - [Einkommensteuer-Handbuch 2025, R 4.5 Abs. 6 EStR](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/r-4-5-6.html): Satz 2. Geprüft am 01.01.2027. Bei der Aufgabe wird so gerechnet, als wärst du kurz vorher von der EÜR zur Bilanz gewechselt.
 - [§ 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__1.html): Abs. 1a. Geprüft am 01.01.2027.
 - [§ 16 EStG](https://www.gesetze-im-internet.de/estg/__16.html): Abs. 3. Geprüft am 01.01.2027.

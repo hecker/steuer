@@ -2,11 +2,12 @@ import { entnahmesteuer, imBetrieb } from "../buchungen/abgang.ts";
 import type { AbgangArt, Anlage, Buchhaltung, Buchung } from "../buchungen/format.ts";
 import { type Euer, berechneEuer } from "../euer/euer.ts";
 import { jahrDerUmsatzsteuer } from "../euer/abfluss.ts";
-import { type Tag, istTag, jahrVon, keinWerktag, naechsterWerktag, plusMonate, tag, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, istTag, jahrVon, keinWerktag, monatsende, naechsterWerktag, plusMonate, plusTage, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { erklaerungsfrist } from "../umsatzsteuer/jahreserklaerung.ts";
+import { vorgaengeAusBuchungen } from "../umsatzsteuer/vorgaenge.ts";
 import { berechneVoranmeldung } from "../umsatzsteuer/voranmeldung.ts";
 import { abgabefrist, istVerlaengert, zeitraeumeImJahr } from "../umsatzsteuer/zeitraum.ts";
 import { schreibeAufgabe } from "./brief.ts";
@@ -27,7 +28,7 @@ export interface Aufgabeposten {
 }
 
 export interface Freibetrag {
-  /** offen: Der Geburtstag liegt mitten in der Aufgabe. */
+  /** offen: Der Geburtstag ist der Tag nach der Aufgabe. */
   moeglich: "ja" | "nein" | "offen";
   /** null, solange es offen ist */
   betragCent: Cent | null;
@@ -67,7 +68,7 @@ export interface Aufgabeergebnis {
 }
 
 /** Quellen der Seite zum Wechsel in eine GmbH. Sie gehören nicht zu dieser Rechnung. */
-const NUR_EINBRINGUNG: ReadonlySet<string> = new Set(["umwstg20", "umwstg22", "ustg1"]);
+const NUR_EINBRINGUNG: ReadonlySet<string> = new Set(["umwstg20", "umwstg22", "umwste", "ustg1"]);
 
 const nach = (zahlung: Tag | null, jahr: number): boolean => zahlung === null || jahrVon(zahlung) > jahr;
 
@@ -111,6 +112,18 @@ function offeneUmsatzsteuer(echt: Buchhaltung, kopie: Buchhaltung, vorjahre: Cen
   return steuer - zahlungen + vorjahre;
 }
 
+/** Buchungen nach dem letzten Tag in der Umsatzsteuer. Dann wären letzte Voranmeldung und Frist der Jahreserklärung falsch. */
+function nachEnde(b: Buchhaltung, ende: Tag): string[] {
+  const ids = b.buchungen.flatMap((x) => {
+    if (x.art !== "einnahme" && x.art !== "ausgabe" && x.art !== "anlage") return [];
+    const tage = [x.rechnungsdatum, x.leistungsdatum, x.zahlungsdatum, ...(x.art === "anlage" && x.abgang ? [x.abgang.datum, x.abgang.art === "verkauf" ? x.abgang.zahlungsdatum : null] : [])];
+    return tage.some((t) => t !== null && t > ende) ? [x.id] : [];
+  });
+  // Auch was die Umsatzsteuer aus einer Buchung erst später ableitet, z. B. nach einer Minderung.
+  const spaeter = vorgaengeAusBuchungen(b).filter((v) => v.datum !== null && v.datum > monatsende(ende)).map((v) => v.id);
+  return [...new Set([...ids, ...spaeter])];
+}
+
 /** Was nicht zusammenpasst oder eine eigene Regel hätte */
 function pruefe(a: Aufgabedatei, b: Buchhaltung): string[] {
   const { jahr, firma } = b;
@@ -119,6 +132,8 @@ function pruefe(a: Aufgabedatei, b: Buchhaltung): string[] {
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") return ["Eine GmbH oder UG wird nicht aufgegeben, sondern aufgelöst. Dafür gibt es den Befehl „liquidation“."];
   if (a.jahr !== jahr) return [`Die Buchungsdatei gilt für ${jahr}, die Aufgabedatei für ${a.jahr}.`];
   if (firma.ende && firma.ende < a.aufgabe) fehler.push(`„ende“ in der Buchungsdatei (${tagAlsText(firma.ende)}) liegt vor der Aufgabe am ${wann}. Es ist der Tag, an dem auch die letzte Rechnung bezahlt ist, nie ein früherer.`);
+  const danach = firma.ende ? nachEnde(b, firma.ende) : [];
+  if (firma.ende && danach.length > 0) fehler.push(`„ende“ in der Buchungsdatei ist der ${tagAlsText(firma.ende)}, aber diese Buchungen reichen darüber hinaus: ${danach.map((id) => `„${id}“`).join(", ")}. In der Umsatzsteuer endet die Tätigkeit erst mit der letzten Zahlung, nicht mit der Aufgabe. Trag diesen Tag ein. Sonst stimmen die letzten Fristen nicht.`);
   if (firma.gruendung && a.aufgabe < firma.gruendung) fehler.push("„aufgabe“ liegt vor „gruendung“.");
 
   const anlagen = b.buchungen.filter((x) => x.art === "anlage");
@@ -154,10 +169,18 @@ function pruefe(a: Aufgabedatei, b: Buchhaltung): string[] {
   for (const x of b.buchungen) {
     if (x.art !== "einnahme" && x.art !== "ausgabe" && x.art !== "anlage") continue;
     if (jahrVon(x.leistungsdatum) > jahr) fehler.push(`„${x.id}“ betrifft erst ${jahrVon(x.leistungsdatum)}. Einnahmen und Ausgaben nach dem Jahr der Aufgabe werden nicht unterstützt (§ 24 Nr. 2 EStG).`);
-    else if (x.leistungsdatum > a.aufgabe && !a.kosten.includes(x.id)) fehler.push(`„${x.id}“ liegt am ${tagAlsText(x.leistungsdatum)} nach der Aufgabe am ${wann}. Fiel eine Ausgabe nur wegen der Aufgabe an, nenn sie unter „kosten“. Lief der Betrieb noch, ist „aufgabe“ zu früh. Alles andere wird nicht unterstützt.`);
+    else if (x.leistungsdatum > a.aufgabe && !a.kosten.includes(x.id)) fehler.push(`„${x.id}“ liegt am ${tagAlsText(x.leistungsdatum)} nach der Aufgabe am ${wann}. Fiel eine Ausgabe nur wegen der Aufgabe an, nenn sie unter „kosten“, auch Miete, die nur wegen der Kündigungsfrist weiterläuft. Lief der Betrieb noch, ist „aufgabe“ zu früh. Alles andere wird nicht unterstützt.`);
     if (x.wiederkehrend && x.wiederkehrend.gehoertZuJahr > jahr) fehler.push(`„${x.id}“ gehört zu ${x.wiederkehrend.gehoertZuJahr}, nach der Aufgabe. Im Voraus gezahlte Beträge werden nicht unterstützt.`);
   }
   return fehler;
+}
+
+/** 55 oder dauernd berufsunfähig: Das gilt für den Freibetrag und für den niedrigeren Satz nach § 34 Abs. 3 EStG. */
+function persoenlich(a: Aufgabedatei, wissen: Wissen): "ja" | "nein" | "offen" {
+  const ab = geburtstagIm(a.freibetrag.geburtstag, wissen.wert("freibetragAlter"));
+  if (a.freibetrag.dauerndBerufsunfaehig || ab <= a.aufgabe) return "ja";
+  // Das Lebensjahr endet dann genau mit dem Tag der Aufgabe.
+  return ab === plusTage(a.aufgabe, 1) ? "offen" : "nein";
 }
 
 function pruefeFreibetrag(a: Aufgabedatei, gewinn: Cent, erster: Tag, wissen: Wissen): Freibetrag {
@@ -168,12 +191,11 @@ function pruefeFreibetrag(a: Aufgabedatei, gewinn: Cent, erster: Tag, wissen: Wi
   if (gewinn <= 0) return nein("Es gibt keinen Gewinn aus der Aufgabe.");
   if (schonGenutzt) return nein("Du hast ihn schon einmal genutzt. Es gibt ihn nur einmal im Leben.");
   const ab = geburtstagIm(geburtstag, alter);
-  if (!dauerndBerufsunfaehig && ab > a.aufgabe) return nein(`Du bist bei der Aufgabe noch nicht ${alter} und nicht dauernd berufsunfähig.`);
+  const person = persoenlich(a, wissen);
+  if (person === "nein") return nein(`Du bist bei der Aufgabe noch nicht ${alter} und nicht dauernd berufsunfähig. Später im selben Jahr ${alter} zu werden, reicht nicht (BMF vom 20.12.2005, Abschnitt IV).`);
   if (voll === 0) return nein(`Der Gewinn ist zu hoch. Ab ${alsText(wissen.wert("freibetragGrenze") + wissen.wert("freibetrag"))} bleibt vom Freibetrag nichts übrig.`);
-  if (!dauerndBerufsunfaehig && ab > erster) {
-    return { moeglich: "offen", betragCent: null, grund: `Du wirst ${alter}, während du den Betrieb auflöst (am ${tagAlsText(ab)}, der erste Gegenstand ging am ${tagAlsText(erster)}). Ob das reicht, haben wir in keiner amtlichen Quelle gefunden. Frag das Finanzamt.` };
-  }
-  return { moeglich: "ja", betragCent: Math.min(voll, gewinn), grund: dauerndBerufsunfaehig ? "Du bist dauernd berufsunfähig. Das Finanzamt will dafür einen Nachweis, z. B. vom Amtsarzt oder der Rentenversicherung." : `Du bist ${alter} oder älter.` };
+  if (person === "offen") return { moeglich: "offen", betragCent: null, grund: `Dein ${alter}. Geburtstag ist der Tag nach der Aufgabe. Ob das reicht, haben wir in keiner amtlichen Quelle gefunden. Frag das Finanzamt.` };
+  return { moeglich: "ja", betragCent: Math.min(voll, gewinn), grund: dauerndBerufsunfaehig ? "Du bist dauernd berufsunfähig. Das Finanzamt will dafür einen Nachweis, z. B. vom Amtsarzt oder der Rentenversicherung." : ab > erster ? `Du wirst ${alter}, bevor die Auflösung endet. Das reicht (BMF vom 20.12.2005, Abschnitt IV).` : `Du bist ${alter} oder älter.` };
 }
 
 function bestimmeSchritte(a: Aufgabedatei, b: Buchhaltung, wissen: Wissen, offen: boolean): Aufgabeschritt[] {
@@ -253,9 +275,18 @@ export function berechneAufgabe(a: Aufgabedatei, b: Buchhaltung): Aufgabeergebni
     const steuer = x ? entnahmesteuer(firma, x) : null;
     return p.art === "entnahme" && steuer && steuer.steuer > 0 ? [{ steuer: steuer.steuer, strittig: prozent(p.wertCent, steuer.satz) }] : [];
   });
-  if (entnahmen.length > 0) hinweise.push(`Auf behaltene Dinge fallen ${alsText(summe(entnahmen.map((x) => x.steuer)))} Umsatzsteuer an, berechnet vom heutigen Einkaufspreis (§ 3 Abs. 1b, § 10 Abs. 4 UStG). Sie gehört in die Voranmeldung für den Tag der Entnahme und mindert den Gewinn nicht (§ 12 Nr. 3 EStG). Offen ist, ob beim gemeinen Wert der Preis mit oder ohne Umsatzsteuer zählt. Gerechnet ist ohne. Zählt sie mit, ist der Gewinn aus der Aufgabe bis zu ${alsText(summe(entnahmen.map((x) => x.strittig)))} höher. Frag das Finanzamt.`);
-  if (a.freibetrag.dauerndBerufsunfaehig || jahrVon(a.aufgabe) - jahrVon(a.freibetrag.geburtstag) >= wissen.wert("freibetragAlter")) {
-    hinweise.push("Der Freibetrag kommt nur auf Antrag und nur einmal im Leben. Ob du ihn jetzt nutzt, entscheidest du. Auch der niedrigere Steuersatz für den Gewinn aus der Aufgabe kommt nur auf Antrag und nur einmal (§ 34 Abs. 3 EStG). Ohne ihn kann die Fünftelregelung gelten (§ 34 Abs. 1 EStG). Beides rechnet das Programm nicht.");
+  const strittig = summe(entnahmen.map((x) => x.strittig));
+  if (entnahmen.length > 0) hinweise.push(`Auf behaltene Dinge fallen ${alsText(summe(entnahmen.map((x) => x.steuer)))} Umsatzsteuer an, berechnet vom heutigen Einkaufspreis (§ 3 Abs. 1b, § 10 Abs. 4 UStG). Sie gehört in die Voranmeldung für den Tag der Entnahme und mindert den Gewinn nicht (§ 12 Nr. 3 EStG).${strittig > 0 ? ` Offen ist, ob beim gemeinen Wert der Preis mit oder ohne Umsatzsteuer zählt. Gerechnet ist ohne. Zählt sie mit, ist der Gewinn aus der Aufgabe bis zu ${alsText(strittig)} höher. Frag das Finanzamt.` : ""}`);
+  const spaeteKosten = b.buchungen.filter((x) => kostenIds.has(x.id) && x.art === "ausgabe" && x.leistungsdatum > a.aufgabe).map((x) => `„${x.id}“`);
+  if (spaeteKosten.length > 0) hinweise.push(`Kosten nach dem Tag der Aufgabe: ${spaeteKosten.join(", ")}. Sie mindern hier den Gewinn aus der Aufgabe. Bei Kosten, die nur weiterlaufen, z. B. Miete bis zum Ende der Kündigungsfrist, ist nicht amtlich geklärt, ob sie dorthin gehören oder nachträgliche Ausgaben sind (§ 24 Nr. 2 EStG). Abziehbar sind sie in beiden Fällen, aber Freibetrag und Steuersatz können anders ausfallen. Frag das Finanzamt.`);
+  const freibetrag = pruefeFreibetrag(a, aufgabegewinnCent, erster, wissen);
+  const person = persoenlich(a, wissen);
+  if (aufgabegewinnCent > 0 && person !== "nein") {
+    hinweise.push([
+      ...(freibetrag.moeglich === "ja" ? ["Der Freibetrag kommt nur auf Antrag und nur einmal im Leben. Ob du ihn jetzt nutzt, entscheidest du."] : []),
+      `Den niedrigeren Steuersatz für den Gewinn aus der Aufgabe gibt es nur auf Antrag und nur einmal im Leben (§ 34 Abs. 3 EStG).${person === "offen" ? " Ob du alt genug bist, ist hier genauso offen wie beim Freibetrag." : ""}`,
+      "Ohne ihn kann die Fünftelregelung gelten (§ 34 Abs. 1 EStG). Beides rechnet das Programm nicht.",
+    ].join(" "));
   } else if (aufgabegewinnCent > 0) hinweise.push("Für den Gewinn aus der Aufgabe kann die Fünftelregelung gelten (§ 34 Abs. 1 EStG). Das Programm rechnet sie nicht.");
   if (offen.length > 0) hinweise.push("Zahlt ein Kunde am Ende weniger oder gar nicht, ändert das den Gewinn im Jahr der Aufgabe nachträglich. Sag es dem Finanzamt dann.");
   if (firma.umsatzsteuer === "kleinunternehmer" && posten.some((p) => p.art === "entnahme")) hinweise.push("Als Kleinunternehmer zahlst du auf behaltene Dinge keine Umsatzsteuer.");
@@ -266,7 +297,7 @@ export function berechneAufgabe(a: Aufgabedatei, b: Buchhaltung): Aufgabeergebni
     uebergang: { offeneEinnahmenCent, offeneAusgabenCent, offeneUmsatzsteuerCent, gewinnCent: uebergangCent, buchungen: offen },
     laufenderGewinnCent: laufendCent + uebergangCent,
     posten, kosten, aufgabegewinnCent,
-    freibetrag: pruefeFreibetrag(a, aufgabegewinnCent, erster, wissen),
+    freibetrag,
     brief: schreibeAufgabe({ freiberuflich, firma: firma.name, aufgabe: a.aufgabe, ende: firma.ende ?? null }),
     schritte: bestimmeSchritte(a, b, wissen, offen.length > 0),
     hinweise: [...new Set([...hinweise, ...echt.hinweise.filter((h) => !h.startsWith("Die Tätigkeit endet am") && !h.startsWith("Noch nicht bezahlt"))])],

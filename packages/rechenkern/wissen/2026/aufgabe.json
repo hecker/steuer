@@ -11,6 +11,9 @@
     "r46": {"titel": "Einkommensteuer-Handbuch 2025, Anlage zu R 4.6 EStR", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/r-4-6-anlage.html", "geprueft": "2027-01-01"},
     "h162": {"titel": "Einkommensteuer-Handbuch 2025, H 16 (2) EStH", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/b-Gewerbebetrieb-15-17/Paragraf-16/h-16-2.html", "geprueft": "2027-01-01"},
     "h1614": {"titel": "Einkommensteuer-Handbuch 2025, H 16 (14) EStH", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/b-Gewerbebetrieb-15-17/Paragraf-16/h-16-14.html", "geprueft": "2027-01-01"},
+    "bmf2005": {"titel": "BMF-Schreiben vom 20.12.2005, Freibetrag und Tarifermäßigung bei der Betriebsaufgabe (EStH 2025, Anhang 16 XII)", "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-16/XII/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Abschnitt IV: Wer erst nach dem Ende der Aufgabe 55 wird, bekommt weder Freibetrag noch Tarifermäßigung, auch im selben Jahr. Bei einer Aufgabe über zwei Jahre reicht der Geburtstag vor dem Ende, auch für das erste Jahr. Daraus folgt, dass er auch innerhalb eines Jahres reicht. Dieser letzte Schritt steht dort nicht wörtlich."},
+    "bgb187": {"titel": "§ 187 BGB", "url": "https://www.gesetze-im-internet.de/bgb/__187.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2: Der Tag der Geburt zählt beim Lebensalter mit. Das Lebensjahr endet deshalb am Tag vor dem Geburtstag."},
+    "estg24": {"titel": "§ 24 EStG", "url": "https://www.gesetze-im-internet.de/estg/__24.html", "geprueft": "2027-01-01", "hinweis": "Nr. 2: Einnahmen und Ausgaben nach dem Ende einer Tätigkeit. Ob Miete bis zum Ende der Kündigungsfrist dazu zählt oder zu den Kosten der Aufgabe, ist offen."},
     "gewstr71": {"titel": "Gewerbesteuer-Handbuch 2024, R 7.1 Abs. 3 GewStR", "url": "https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-7/inhalt.html", "geprueft": "2027-01-01"},
     "ao138": {"titel": "§ 138 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__138.html", "geprueft": "2027-01-01"},
     "ao108": {"titel": "§ 108 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html", "geprueft": "2027-01-01"},
@@ -22,6 +25,7 @@
     "ustae26": {"titel": "Umsatzsteuer-Anwendungserlass, Abschnitt 2.6", "url": "https://usth.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/I-Steuergegenstand-und-Geltungsbereich/Paragraf-2/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Abs. 6: Unternehmer bleibst du, bis alles abgewickelt ist."},
     "umwstg20": {"titel": "§ 20 UmwStG", "url": "https://www.gesetze-im-internet.de/umwstg_2006/__20.html", "geprueft": "2027-01-01"},
     "umwstg22": {"titel": "§ 22 UmwStG", "url": "https://www.gesetze-im-internet.de/umwstg_2006/__22.html", "geprueft": "2027-01-01"},
+    "umwste": {"titel": "Umwandlungssteuer-Erlass vom 02.01.2025 (EStH 2025, Anhang 28)", "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-28/anhang-28.html", "geprueft": "2027-01-01", "hinweis": "Rn. 20.06: Alle wesentlichen Betriebsgrundlagen müssen übergehen. Überlassen zur Nutzung reicht nicht."},
     "ustg1": {"titel": "§ 1 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__1.html", "geprueft": "2027-01-01"}
   },
   "werte": {
