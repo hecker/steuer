@@ -121,9 +121,14 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 
 - Der Befehl sieht nur, was in den Dateien steht. Eine Einnahme, die niemand eingetragen und nach der niemand gefragt hat, findet er nur über den Kontoauszug.
 - Steht „geschätzt“ nur in einem Text und nicht unter `schaetzungen`, ist das nur ein Hinweis.
+- Alle Hinweise und offenen Punkte aus der Rechnung stehen auch hier, bei jeder Datei, die der Befehl prüft. Offene Punkte halten die Abgabe auf. Hinweise nicht, auch wenn sie mit „Offen“ oder „Bitte klären“ beginnen: Meist ist dort eine Regel nicht amtlich geklärt. Lies sie trotzdem vor der Abgabe.
+- Die Werte und Hinweise der Anlagen N, KAP und V und von Krypto zeigt bei der Einkommensteuer nur ihr eigener Befehl. Prüf auch diese Dateien einzeln mit `abgabe`.
+- Lässt sich die EÜR, die Umsatzsteuer-Jahreserklärung oder die Zusammenfassende Meldung aus einer Buchungsdatei nicht rechnen, steht der Grund bei den Hinweisen. Ein Ja gilt dann nicht für sie.
 - Trägst du Zahlen von Hand in „Mein ELSTER“ ein, hält dich niemand auf. Gesperrt sind nur die Dateien dieses Programms.
 - Bei einer Liquidation rechnet das Programm nur Zahlen. Eine Prüfung vor der Abgabe gibt es dafür nicht.
 - Lohnsteuer-Anmeldung, Gewinnausschüttung und Antrag auf andere Vorauszahlungen prüft der Befehl noch nicht. Die Werte zeigen `lohnsteuer`, `ausschuettung` und `vorauszahlungen`.
+- Auch den Fragebogen zur steuerlichen Erfassung und das Ende eines Betriebs prüft der Befehl noch nicht. Die Werte und Fristen zeigen `anmeldung` und `aufgabe`.
+- Für den Umzug ins Ausland und eine Außenprüfung zeigen `wegzug` und `pruefung` nur Zahlen, Fristen und Vorlagen. Geprüft wird dafür nichts.
 - Nicht geprüft werden Steuerbescheid, Aktienvergleich, Altersvorsorgedepot, die Datei für verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht, z. B. Akte, Vorjahr, Erbfall, Lohn, Darlehen, Firmenverkauf und Beteiligungswechsel. Dort gibt es nichts abzugeben.
 
 Quellen geprüft am 01.01.2027.

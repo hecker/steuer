@@ -30,6 +30,7 @@ import { berechneEinkommensteuer } from "../einkommensteuer/einkommensteuer.ts";
 import { EST_FORMAT } from "../einkommensteuer/format.ts";
 import { leseEinkommensteuer } from "../einkommensteuer/lesen.ts";
 import { ERBFALL_FORMAT } from "../erbfall/format.ts";
+import { berechneEuer } from "../euer/euer.ts";
 import { VERKAUF_FORMAT } from "../firmenverkauf/format.ts";
 import { type Tag, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -53,8 +54,10 @@ import { PRUEFUNG_FORMAT } from "../pruefung/format.ts";
 import { SCHENKUNG_FORMAT } from "../schenkung/format.ts";
 import { berechneSchenkung } from "../schenkung/schenkung.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
+import { berechneJahreserklaerung } from "../umsatzsteuer/jahreserklaerung.ts";
 import { berechneVoranmeldung } from "../umsatzsteuer/voranmeldung.ts";
 import { type Zeitraum, leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
+import { berechneZusammenfassendeMeldung } from "../umsatzsteuer/zusammenfassend.ts";
 import { berechneAnlageV } from "../vermietung/anlagev.ts";
 import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
@@ -70,6 +73,7 @@ import { WEGZUG_FORMAT } from "../wegzug/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT, type Abgabeeingabe, type Abgabepruefung, type Abgabepunkt, type Geschaetzt, type Punktart } from "./format.ts";
 import { LIQUIDATION_FORMAT } from "../liquidation/format.ts";
 import { VERSPAETUNG_FORMAT } from "../verspaetung/format.ts";
+import { sammleMeldungen } from "./meldungen.ts";
 import { frageAb, fragenBetreffen, leseFragen } from "./fragen.ts";
 import { pruefeKontoFuerAbgabe } from "./konto.ts";
 import { schaetzungText, trenneSchaetzungen, unmarkierteSchaetzungen } from "./schaetzung.ts";
@@ -83,8 +87,9 @@ interface Vorhaben {
   /** Ende der Zeit, über die berichtet wird. null: Die Datei hat keinen Zeitraum */
   zeit: { von: Tag; bis: Tag } | null;
   frist: { bis: Tag; text: string } | null;
-  /** Was das Format selbst noch als fehlend meldet */
-  fehlt: string[];
+  /** Alles, was gerechnet wurde, unverändert. Offene Punkte und Hinweise daraus holt `sammleMeldungen`, für jede Dateiart gleich. */
+  ergebnisse: readonly unknown[];
+  /** Was nur diese Prüfung weiß */
   hinweise: string[];
 }
 
@@ -115,10 +120,14 @@ const NUR_ANLAGE: Readonly<Record<string, string>> = {
   [GMBH_FORMAT]: "Die Abschlussdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Abschlussdatei hinter --anlage.",
   [GEWST_FORMAT]: "Die Gewerbesteuerdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Gewerbesteuerdatei hinter --anlage.",
 };
-const BEKANNT: ReadonlySet<string> = new Set([
+/** Jede Dateiart steht in genau einer der beiden Listen. Ein Test sucht im Quelltext nach neuen. */
+export const GEPRUEFTE_FORMATE: readonly string[] = [
   FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT,
-  ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, FESTSTELLUNG_FORMAT, ...Object.keys(NICHT_PRUEFBAR),
-]);
+  ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, FESTSTELLUNG_FORMAT,
+];
+export const NICHT_GEPRUEFTE_FORMATE: readonly string[] = Object.keys(NICHT_PRUEFBAR);
+const BEKANNT: ReadonlySet<string> = new Set([...GEPRUEFTE_FORMATE, ...NICHT_GEPRUEFTE_FORMATE]);
+
 function oeffne(name: string, inhalt: string): { datei: Datei; geschaetzt: Geschaetzt[] } {
   try {
     const { text, schaetzungen } = trenneSchaetzungen(inhalt);
@@ -139,6 +148,16 @@ const jahresfrist = (jahr: number, was = "Steuererklärungen"): Vorhaben["frist"
   return { bis, text: `${was} für ${jahr} ohne Steuerberatung: bis ${tagAlsText(bis)}` };
 };
 
+/** Für Meldungen, die aus derselben Datei kommen, aber vielleicht gar nicht gefragt sind. Ein Abbruch ist dann kein Nein, steht aber da. */
+function auchGerechnet(was: string, rechnung: () => unknown): { ergebnisse: unknown[]; hinweise: string[] } {
+  try {
+    return { ergebnisse: [rechnung()], hinweise: [] };
+  } catch (fehler) {
+    if (!(fehler instanceof SteuernFehler)) throw fehler;
+    return { ergebnisse: [], hinweise: [`${was} lässt sich mit dieser Datei noch nicht rechnen. Ein Ja gilt dafür nicht. Grund: ${fehler.meldungen.join(" ")}`] };
+  }
+}
+
 function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | null): Vorhaben {
   const { buchhaltung } = leseBuchhaltung(text);
   const { jahr, firma } = buchhaltung;
@@ -151,31 +170,34 @@ function fuerBuchungen(text: string, anlagen: readonly Datei[], z: Zeitraum | nu
     const was = `Umsatzsteuer ${z.bezeichnung}: ${firma.name}`;
     if (firma.voranmeldung !== z.rhythmus) {
       return {
-        was, jahr, zeit: z, frist: null, fehlt: [],
+        was, jahr, zeit: z, frist: null, ergebnisse: [berechneZusammenfassendeMeldung(buchhaltung, z.schluessel)],
         hinweise: [firma.voranmeldung === "befreit" ? "Laut Datei gibst du keine Voranmeldung ab. Die Prüfung gilt für eine Zusammenfassende Meldung."
           : `Laut Datei gibst du die Voranmeldung je ${firma.voranmeldung === "monat" ? "Monat" : "Quartal"} ab. Für ${z.bezeichnung} gilt die Prüfung nur für eine Zusammenfassende Meldung.`, "Die Frist der Zusammenfassenden Meldung zeigt „pnpm steuern zm“."],
       };
     }
     const v = berechneVoranmeldung(buchhaltung, z.schluessel);
+    const zm = v.positionen.some((p) => p.kennzahl === "21" || p.kennzahl === "41") ? auchGerechnet("Die Zusammenfassende Meldung", () => berechneZusammenfassendeMeldung(buchhaltung, z.schluessel)) : { ergebnisse: [], hinweise: [] };
     return {
-      was, jahr, zeit: z, fehlt: [], hinweise: v.abgabe.noetig ? [] : [v.abgabe.grund],
+      was, jahr, zeit: z, ergebnisse: [v, ...zm.ergebnisse], hinweise: [...(v.abgabe.noetig ? [] : [v.abgabe.grund]), ...zm.hinweise],
       frist: v.frist && { bis: v.frist.faellig, text: `Voranmeldung für ${z.bezeichnung}: bis ${tagAlsText(v.frist.faellig)}${v.frist.verschobenWegen ? ` (der ${tagAlsText(v.frist.gesetzlich)} ist kein Werktag: ${v.frist.verschobenWegen})` : ""}` },
     };
   }
   const [a] = abschluss;
   const [g] = gewst;
   if (a) {
-    berechneGmbh(buchhaltung, leseAbschlussangaben(a.text));
-    return { was: `Jahresabschluss ${jahr}: ${firma.name}`, jahr, zeit: ganzesJahr(jahr), frist: jahresfrist(jahr), fehlt: [], hinweise: [] };
+    const r = berechneGmbh(buchhaltung, leseAbschlussangaben(a.text));
+    return { was: `Jahresabschluss ${jahr}: ${firma.name}`, jahr, zeit: ganzesJahr(jahr), frist: jahresfrist(jahr), ergebnisse: [r], hinweise: [] };
   }
-  if (g) berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text));
+  const bilanz = firma.rechtsform === "ug" || firma.rechtsform === "gmbh";
+  const gerechnet = g ? [{ ergebnisse: [berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(g.text))], hinweise: [] }]
+    : [...(bilanz ? [] : [auchGerechnet("Die EÜR", () => berechneEuer(buchhaltung))]), auchGerechnet("Die Umsatzsteuer-Jahreserklärung", () => berechneJahreserklaerung(buchhaltung))];
   // Endet die Tätigkeit im Jahr, endet damit auch die Zeit, über die berichtet wird.
   const zeit = ganzesJahr(jahr);
   return {
     was: g ? `Gewerbesteuererklärung ${jahr}: ${firma.name}` : `Buchungen ${jahr}: ${firma.name}`, jahr,
     zeit: firma.ende && firma.ende < zeit.bis && firma.ende >= zeit.von ? { ...zeit, bis: firma.ende } : zeit,
-    frist: jahresfrist(jahr), fehlt: [],
-    hinweise: g ? [] : ["Geprüft ist die Buchungsdatei für das ganze Jahr. Ob sich EÜR und Jahreserklärung daraus rechnen lassen, zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."],
+    frist: jahresfrist(jahr), ergebnisse: gerechnet.flatMap((x) => x.ergebnisse),
+    hinweise: [...(g ? [] : ["Geprüft ist die Buchungsdatei für das ganze Jahr. Die Werte zeigen „pnpm steuern euer“ und „pnpm steuern ust-jahr“."]), ...gerechnet.flatMap((x) => x.hinweise)],
   };
 }
 
@@ -187,59 +209,59 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
   if (haupt.format !== FORMAT && z !== null) throw new SteuernFehler("--zeitraum gibt es nur zu einer Buchungsdatei.");
   if (haupt.format === FORMAT) return fuerBuchungen(haupt.text, anlagen, z);
   const texte = anlagen.map((a) => a.text);
-  const ohne = { fehlt: [], hinweise: [] };
   if (haupt.format === EST_FORMAT) {
     const r = berechneEinkommensteuer(leseEinkommensteuer(haupt.text), texte, e.heute);
-    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), fehlt: r.warnungen, hinweise: [] };
+    return { was: `Einkommensteuer ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
   }
   if (haupt.format === FESTSTELLUNG_FORMAT) {
     const [grundlage, ...weitere] = texte.map(leseGrundlage);
     if (!grundlage || weitere.length > 0) throw new SteuernFehler("Zu einer Feststellungsdatei gehört genau eine Datei hinter --anlage: die Buchungsdatei der GbR oder die Vermietungsdatei mit „miteigentum“: true.");
     const r = berechneFeststellung(leseFeststellung(haupt.text), grundlage);
-    return { was: `Feststellungserklärung ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.abgabe.frist, text: `Feststellungserklärung für ${r.jahr} ohne Steuerberatung: bis ${tagAlsText(r.abgabe.frist)}` }, ...ohne };
+    return { was: `Feststellungserklärung ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.abgabe.frist, text: `Feststellungserklärung für ${r.jahr} ohne Steuerberatung: bis ${tagAlsText(r.abgabe.frist)}` }, ergebnisse: [r], hinweise: [] };
   }
   if (haupt.format === OFFENLEGUNG_FORMAT) {
     const r = bereiteOffenlegungVor(haupt.text, texte, e.heute);
-    return { was: `Offenlegung ${r.jahr}: ${r.firma}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.frist.tag, text: r.frist.text }, fehlt: r.fehltNoch, hinweise: [] };
+    return { was: `Offenlegung ${r.jahr}: ${r.firma}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: { bis: r.frist.tag, text: r.frist.text }, ergebnisse: [r], hinweise: [] };
   }
   if (anlagen.length > 0) throw new SteuernFehler(`Zu „${haupt.name}“ gehört keine Datei hinter --anlage.`);
   switch (haupt.format) {
     case HOLDING_FORMAT: {
       const r = berechneHolding(leseHolding(haupt.text));
-      return { was: `Jahresabschluss ${r.jahr}: ${r.firma}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return { was: `Jahresabschluss ${r.jahr}: ${r.firma}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
     }
     case VERMIETUNG_FORMAT: {
       const r = berechneAnlageV(leseVermietung(haupt.text));
-      return { was: `Anlage V ${r.jahr}: ${r.objekt}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return { was: `Anlage V ${r.jahr}: ${r.objekt}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
     }
     case VERMIETUNGEN_FORMAT: {
       const r = berechneAnlagenV(leseVermietungen(haupt.text));
-      return { was: `Anlagen V ${r.jahr}: ${r.objekte.map((o) => o.objekt).join(", ")}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return { was: `Anlagen V ${r.jahr}: ${r.objekte.map((o) => o.objekt).join(", ")}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
     }
     case ANLAGE_N_FORMAT: {
       const r = berechneAnlageN(leseAnlageN(haupt.text));
-      return { was: `Anlage N ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return { was: `Anlage N ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
     }
     case ANLAGE_KAP_FORMAT: {
       const r = berechneAnlageKap(leseAnlageKap(haupt.text));
-      return { was: `Anlage KAP ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return { was: `Anlage KAP ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
     }
     case KRYPTO_FORMAT: {
       if (e.jahr === null) throw new SteuernFehler("Eine Kryptodatei gilt für mehrere Jahre. Bitte das Steuerjahr angeben, z. B. --jahr 2026.");
       const r = berechneKrypto(haupt.text, e.jahr, e.heute);
-      return { was: `Krypto ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ...ohne };
+      return { was: `Krypto ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
     }
     case ANTEILSTAUSCH_FORMAT: {
-      berechneAnteilstausch(haupt.text, e.heute);
-      return { was: "Nachweis zum Anteilstausch", jahr: null, zeit: null, frist: null, fehlt: [], hinweise: ["Die Fristen zeigt „pnpm steuern anteilstausch“."] };
+      const r = berechneAnteilstausch(haupt.text, e.heute);
+      return { was: "Nachweis zum Anteilstausch", jahr: null, zeit: null, frist: null, ergebnisse: [r],
+        hinweise: [...(r.versaeumnis ? ["ACHTUNG: Ein früherer Nachweis fehlt oder kam zu spät. Die Folgen stehen hier, die Beträge zeigt „pnpm steuern anteilstausch“."] : []), "Die Fristen zeigt „pnpm steuern anteilstausch“."] };
     }
     case SCHENKUNG_FORMAT: {
-      berechneSchenkung(haupt.text, e.heute);
-      return { was: "Anzeige einer Schenkung oder Erbschaft", jahr: null, zeit: null, frist: null, fehlt: [], hinweise: ["Die Frist für die Anzeige zeigt „pnpm steuern schenkung“."] };
+      const r = berechneSchenkung(haupt.text, e.heute);
+      return { was: "Anzeige einer Schenkung oder Erbschaft", jahr: null, zeit: null, frist: null, ergebnisse: [r], hinweise: ["Die Frist für die Anzeige zeigt „pnpm steuern schenkung“."] };
     }
     default: {
       const r = berechneAuskunft(haupt.text, e.heute);
-      return { was: `Antrag auf verbindliche Auskunft: ${r.vorhaben}`, jahr: null, zeit: null, frist: null, fehlt: r.fehlt, hinweise: [] };
+      return { was: `Antrag auf verbindliche Auskunft: ${r.vorhaben}`, jahr: null, zeit: null, frist: null, ergebnisse: [r], hinweise: [] };
     }
   }
 }
@@ -260,12 +282,13 @@ export function pruefeAbgabe(e: Abgabeeingabe): Abgabepruefung {
   const wissen = wissenFuer(vorhaben.jahr);
   const offen: Abgabepunkt[] = [];
   const spaeter: Abgabepunkt[] = [];
-  const hinweise = [...vorhaben.hinweise];
+  const meldungen = sammleMeldungen(vorhaben.ergebnisse);
+  const hinweise = [...vorhaben.hinweise, ...meldungen.hinweise];
   const geprueft: string[] = [];
   const melde = (art: Punktart, text: string, ab: Tag | null = null): void => void (ab !== null && nurBis !== null && ab > nurBis ? spaeter : offen).push({ art, text });
 
   if (zeit !== null && e.heute <= zeit.bis) offen.push({ art: "zeitraum", text: `Die Zeit ist erst mit dem ${tagAlsText(zeit.bis)} vorbei. Bis dahin können Buchungen dazukommen.` });
-  for (const text of vorhaben.fehlt) offen.push({ art: "angabe", text });
+  for (const text of meldungen.offen) offen.push({ art: "angabe", text });
 
   const mehrere = dateien.length > 1;
   const schaetzungen = gelesen.flatMap((g) => g.geschaetzt).map((s) => ({ ...s, spaeter: s.ab !== null && nurBis !== null && s.ab > nurBis }));
@@ -289,9 +312,12 @@ export function pruefeAbgabe(e: Abgabeeingabe): Abgabepruefung {
 
   const firmen: { datei: Datei; firma: Firma }[] = [];
   for (const d of dateien.filter((x) => x.format === FORMAT)) {
-    const { buchhaltung, klaeren } = leseBuchhaltung(d.text);
+    const gelesene = leseBuchhaltung(d.text);
+    const { buchhaltung, klaeren } = gelesene;
     firmen.push({ datei: d, firma: buchhaltung.firma });
     for (const text of klaeren) offen.push({ art: "klaeren", text: mehrere ? `„${d.name}“: ${text}` : text });
+    // Manche Rechnung übernimmt diese Hinweise schon, jeder soll nur einmal dastehen.
+    for (const text of gelesene.hinweise) if (!klaeren.includes(text) && !hinweise.includes(text)) hinweise.push(mehrere ? `„${d.name}“: ${text}` : text);
   }
 
   const mitKonto = [...firmen.map((f) => f.datei), ...dateien.filter((d) => d.format === HOLDING_FORMAT)];

@@ -52,7 +52,7 @@ Jede Bewegung hat `art`, `am`, `wallet`, `wert` (Kürzel wie `"BTC"`) und `menge
 | `zahlung` | mit Krypto bezahlt: `entgelt` ist der vereinbarte Preis in Euro, `gebuehr` |
 | `gebuehr` | in Krypto bezahlte Gebühr: `marktwert` der hingegebenen Menge |
 | `tausch` | `bekommenWert`, `bekommenMenge`, `marktwertGegeben`, `marktwertBekommen` (oder `null`, wenn er sich nicht ermitteln lässt), `gebuehrVerkauf`, `gebuehrKauf` |
-| `umbuchung` | `nach`: die andere eigene Wallet. `menge` ist, was dort ankommt. |
+| `umbuchung` | `nach`: die andere eigene Wallet. `menge` ist, was dort ankommt. Freiwillig `aeltesteBestaetigt`: `true`, siehe unten |
 | `zufluss` | `quelle`: `staking`, `lending` oder `airdrop-mit-leistung`, und `marktwert` am Tag des Zugangs |
 
 **Gebühren in Krypto** sind selbst eine Veräußerung, denn du bezahlst damit eine Leistung (Rn. 54 und 60). Trag sie als eigene Bewegung `gebuehr` ein. Gehört die Gebühr zu einem Verkauf, steht ihr Wert in Euro zusätzlich dort bei `gebuehr`.
@@ -64,5 +64,5 @@ Jede Bewegung hat `art`, `am`, `wallet`, `wert` (Kürzel wie `"BTC"`) und `menge
 - **Haltefrist:** Sie endet am Jahrestag des Kaufs. „Steuerfrei ab“ ist der Tag danach.
 - **Tausch:** Erlös ist der Marktwert dessen, was du bekommst (Rn. 58). Die neuen Kryptowerte kosten den Marktwert dessen, was du gibst, plus `gebuehrKauf` (Rn. 59).
 - **Runden:** Kosten, Erlös und Gebühren werden nach Menge aufgeteilt, kaufmännisch auf Cent. Gerundet wird die laufende Summe, deshalb geht kein Cent verloren.
-- **Umbuchung eines Teils:** Das Programm nimmt die ältesten Käufe mit. Das BMF-Schreiben regelt diesen Fall nicht, das Ergebnis nennt ihn als offen.
+- **Umbuchung eines Teils:** Das Programm nimmt die ältesten Käufe mit. Das BMF-Schreiben regelt diesen Fall nicht, das Ergebnis nennt ihn als offen, und `abgabe` sagt Nein. Willst du so rechnen, trag bei der Umbuchung `"aeltesteBestaetigt": true` ein.
 - **Zeilen der Anlage SO** nennt das Programm nicht. Sie sind nicht am amtlichen Vordruck geprüft.

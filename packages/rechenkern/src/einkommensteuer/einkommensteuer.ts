@@ -8,6 +8,7 @@ import {
   type EstBelastungen, type EstVorsorge, belastungen, betreuung, entlastungsbetrag, haerteausgleich, haushaltsnah, kinderfreibetrag, kindergeld, schulgeld, vorsorge,
 } from "./abzuege.ts";
 import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
+import { anlageSoHinweis } from "../krypto/krypto.ts";
 import { type EstEintragung, eintragungen } from "./eintragungen.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Einkommensteuerangaben } from "./format.ts";
@@ -83,6 +84,8 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent">
   veranlagung: "einzeln" | "zusammen";
   /** Vor dem Ergebnis zu lesen: Trifft eine Warnung zu, ist das Ergebnis falsch. */
   warnungen: string[];
+  /** Muss vor der Abgabe geklärt sein. Steht auch in „hinweise“. */
+  offen: string[];
   personen: EstPersonenwerte[];
   gewerbesteuer: EstGewerbesteuer[];
   /** tarif: Die Erträge stehen in „summeEinkuenfteCent“ und „tariflicheSteuerCent“. abgeltung: „steuerCent“ ist in „einkommensteuerCent“ enthalten. */
@@ -310,7 +313,7 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0) };
   const { solidaritaetszuschlagCent: _, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
-    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: doppelteWohnung(anlagen, a.verschiedeneWohnungen), personen,
+    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: doppelteWohnung(anlagen, a.verschiedeneWohnungen), offen: offenePunkte(anlagen, steuern), personen,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
     gewerbesteuer: steuern, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest },
@@ -372,8 +375,22 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
   return weg;
 }
 
+/**
+ * Eine Schätzung aus dem Hebesatz gehört nicht in die Erklärung. Ergibt sie 0, ist nichts einzutragen.
+ * Wer die Gewerbesteuer mit der Gewerbesteuerdatei rechnet („ausDatei“), schätzt nicht.
+ */
+function offenePunkte(anlagen: readonly Personenanlagen[], steuern: readonly EstGewerbesteuer[]): string[] {
+  const geschaetzt = steuern.filter((g) => g.geschaetzt && g.messbetragCent > 0);
+  const gemeinsam = [...new Set(geschaetzt.flatMap((g) => g.beteiligung ?? []))];
+  const eigene = geschaetzt.filter((g) => g.beteiligung === undefined && anlagen.some((p) => p.person.name === g.name && p.person.gewerbesteuer?.art === "hebesatz"));
+  return [
+    ...anlagen.flatMap((p) => p.krypto?.offen.map((o) => `Krypto: ${o}`) ?? []),
+    ...gemeinsam.map((name) => `Die Gewerbesteuer von „${name}“ ist nur aus dem Hebesatz geschätzt. Trag in der Feststellungsdatei „messbetrag“ und „zuZahlen“ aus den Bescheiden oder aus der Gewerbesteuererklärung ein.`),
+    ...eigene.map((g) => `Die Gewerbesteuer von ${g.name} ist nur aus dem Hebesatz geschätzt. Trag „messbetrag“ und „zuZahlen“ aus den Bescheiden ein. Fehlen sie noch, rechne mit einer Gewerbesteuerdatei und trag "ausDatei": true ein.`),
+  ];
+}
+
 function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkommensteuerangaben, anlagen: readonly Personenanlagen[]): string[] {
-  const offen = anlagen.flatMap((p) => p.krypto?.offen.map((o) => `Krypto, offen: ${o}`) ?? []);
   const lohnkirche = summe(anlagen.map((p) => p.lohn?.kirchensteuerCent ?? 0));
   const halb = a.kinder.some((k) => k.freibetraege === "halb");
   // Steuerklasse 6 allein beweist nicht, dass es mehrere Arbeitgeber gleichzeitig gab.
@@ -381,7 +398,8 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
   return [
     ...(e.pflichtgruende.length > 0 ? [`${nurKlasse6 ? "Sehr wahrscheinlich musst du eine Erklärung abgeben" : "Die Erklärung ist Pflicht"}: ${e.pflichtgruende.join(", ")}. Sie ist ${nurKlasse6 ? "dann " : ""}schon am ${tagAlsText(e.abgabefrist)} fällig, nicht erst nach vier Jahren wie eine freiwillige. Auch nach diesem Tag musst du sie noch abgeben.`] : []),
     ...anlagen.flatMap((p) => [...(p.betrieb?.hinweise ?? []), ...(p.betrieb?.euer.hinweise ?? [])]),
-    ...offen,
+    ...e.offen,
+    ...(anlagen.some((p) => p.krypto) ? [anlageSoHinweis(e.jahr)] : []),
     ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“ und „krypto“."] : []),
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
     ...(e.gewerbesteuer.some((g) => g.geschaetzt) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),

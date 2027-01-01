@@ -78,7 +78,7 @@ Gibt es sie noch nicht, schätzt das Programm mit dem Hebesatz der Gemeinde:
 "gewerbesteuer": { "hebesatz": 410, "hinzurechnungenOderKuerzungen": false }
 ```
 
-Das geht nur ohne Hinzurechnungen und Kürzungen, z. B. hohe Zinsen und Mieten, eigene Grundstücke oder Spenden. Die Gewerbesteuererklärung der GbR selbst rechnet das Programm noch nicht.
+Das geht nur ohne Hinzurechnungen und Kürzungen, z. B. hohe Zinsen und Mieten, eigene Grundstücke oder Spenden. Läuft die Frist vor den Bescheiden ab, trag `messbetrag` und `zuZahlen` aus der Gewerbesteuererklärung der GbR ein. Die Gewerbesteuererklärung der GbR selbst rechnet das Programm noch nicht.
 
 ## So rechnet das Programm
 

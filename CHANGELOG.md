@@ -20,6 +20,13 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 
 **Korrekturen an Teilen, die noch nicht freigegeben sind**
 
+- **`abgabe` verschluckte Hinweise und offene Punkte.** Betroffen sind nur Stände nach 0.1.0. Hast du mit einem Ja abgegeben, prüf noch einmal:
+  - Bei allen Dateiarten stehen jetzt alle Hinweise und offenen Punkte der Rechnung in der Ausgabe. Vorher fehlten sie z. B. bei Anlage V, N und KAP, Krypto, `gmbh`, `holding`, Feststellung und Offenlegung.
+  - **Krypto, auch in `est`:** Ging nur ein Teil eines Bestands in eine andere Wallet, kam trotzdem ein Ja. Jetzt kommt ein Nein, bis du die Reihenfolge mit `"aeltesteBestaetigt": true` bestätigst. Die Rechnung selbst ist gleich.
+  - **Einkommensteuer:** Eine nur aus dem Hebesatz geschätzte Gewerbesteuer hält die Abgabe jetzt auf, die eigene und die einer GbR.
+  - Lässt sich EÜR, Jahreserklärung oder Zusammenfassende Meldung nicht rechnen, steht das jetzt mit dem Grund da.
+  - Anmeldung und Aufgabe eines Betriebs stehen jetzt klar als nicht geprüft in den Grenzen.
+  - In `--json` heißen die offenen Rechtsfragen bei `offenlegung` jetzt `offeneRechtsfragen` statt `offen`.
 - **Fehler in der Anlage V: 15-%-Grenze nach dem Kauf.** Betroffen sind nur Stände nach 0.1.0. Zwei Fälle zogen Reparaturen still sofort ab, obwohl sie nur über die Abschreibung zählen. Hast du in den ersten drei Jahren nach dem Kauf modernisiert oder repariert, rechne neu:
   - Arbeiten, die die Wohnung deutlich besser machen, fehlten in der Grenze. Beispiel: 20.000 € netto für Bad, Heizung und Fenster und 10.000 € für den Maler bei einem Gebäude für 160.000 € ergaben 5.976 € Verlust statt 5.686 € Überschuss. Jetzt bricht das Programm ab und nennt die betroffenen Arbeiten. `nachtraeglicheKosten` brauchen dafür `erweiterung` und, wenn nichts größer wurde, `leistung` und `netto`.
   - Früher verteilte Reparaturen unter `erhaltungFrueher` zählten nicht mit. Jetzt fragt das Programm nach `netto`. Stehen sie schon unter `weitereArbeiten`, nimm sie dort heraus.

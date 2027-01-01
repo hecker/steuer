@@ -67,7 +67,7 @@ export interface Einreichung {
   protokoll: string | null;
   schritte: string[];
   hinweise: string[];
-  offen: string[];
+  offeneRechtsfragen: string[];
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
 }
@@ -394,7 +394,7 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
     protokoll: verwendung ? protokollText(d, zahlen, verwendung) : null,
     schritte: d.uebermitteltAm === null ? baueSchritte(d, mitAnhang) : ["Leg den PDF-Beleg in deinen Steuerordner, wenn er noch fehlt. Du findest ihn auf der Plattform unter „Meine Daten“ bei den Aufträgen, sobald der Abschluss eingestellt ist."],
     hinweise: sammleHinweise(d, q, mitAnhang, feststellungBis, heute),
-    offen: Object.values(w.datei.werte).filter((x) => x.status === "offen").map((x) => `${x.text}.`),
+    offeneRechtsfragen: Object.values(w.datei.werte).filter((x) => x.status === "offen").map((x) => `${x.text}.`),
     quellen: Object.values(w.datei.quellen),
     nichtUnterstuetzt: OFFENLEGUNG_NICHT_UNTERSTUETZT,
   };

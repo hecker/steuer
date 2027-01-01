@@ -36,7 +36,8 @@ function leseBewegung(l: HoldingLeser): Kryptobewegung {
     case "umbuchung": {
       const nach = l.text("nach");
       if (nach === basis.wallet) l.melde("„nach“ ist dieselbe Wallet.");
-      return { art, ...basis, nach };
+      if (l.hat("aeltesteBestaetigt")) l.nur("aeltesteBestaetigt", true, "„aeltesteBestaetigt“ gibt es nur mit true. Sonst weglassen.");
+      return { art, ...basis, nach, aeltesteBestaetigt: l.hat("aeltesteBestaetigt") };
     }
     case "tausch": {
       const bekommenWert = kryptowert(l, "bekommenWert");

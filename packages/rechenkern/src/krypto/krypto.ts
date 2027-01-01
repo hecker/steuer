@@ -62,6 +62,7 @@ export interface Kryptoergebnis {
   leistungen: Kryptotopf;
   bestand: Kryptobestand[];
   hinweise: string[];
+  /** Muss vor der Abgabe geklärt sein */
   offen: string[];
   nichtUnterstuetzt: readonly string[];
   quellen: Quelle[];
@@ -148,6 +149,9 @@ function veraeusserung(b: Kryptobewegung): { art: Abgangsart; erloes: Cent; gebu
   }
 }
 
+/** Kein offener Punkt: Daran kann niemand vor der Abgabe etwas ändern. */
+export const anlageSoHinweis = (jahr: number): string => `Anlage SO ${jahr}: Die Zeilen sind nicht am amtlichen Vordruck geprüft. Such dort die Abschnitte „Leistungen“ und „Private Veräußerungsgeschäfte“, Teil „Kryptowerte“.`;
+
 const REFORM = "Haltefrist: Das Bundesfinanzministerium will sie für Kryptowerte abschaffen, die nach dem 31.12.2026 angeschafft werden oder zufließen. Stand 01.01.2027 ist das ein Entwurf vom 30.09.2026, kein Gesetz. Für ältere Bestände soll laut Entwurf das bisherige Recht bleiben. Die Tage „steuerfrei ab“ gelten nach heutigem Recht.";
 
 export function berechneKrypto(inhalt: string, jahr: number, heute: Tag): Kryptoergebnis {
@@ -164,6 +168,7 @@ export function berechneKrypto(inhalt: string, jahr: number, heute: Tag): Krypto
   const abgaenge: Kryptoabgang[] = [];
   const zufluesse: Kryptozufluss[] = [];
   const offen: string[] = [];
+  const bestaetigt: string[] = [];
   const spaeter = datei.bewegungen.filter((b) => jahrVon(b.am) > jahr).length;
 
   datei.bewegungen.forEach((b, i) => {
@@ -178,7 +183,7 @@ export function berechneKrypto(inhalt: string, jahr: number, heute: Tag): Krypto
     const teile = bestaende.abgang(b, nr);
     if (b.art === "umbuchung") {
       const geblieben = bestaende.liste(haltefrist).some((x) => x.wallet === b.wallet && x.wert === b.wert);
-      if (geblieben) offen.push(`Umbuchung vom ${tagAlsText(b.am)}: Nur ein Teil von ${b.wert} ging nach „${b.nach}“. Welche Käufe dabei mitgehen, regelt das BMF-Schreiben nicht. Das Programm nimmt die ältesten.`);
+      if (geblieben) (b.aeltesteBestaetigt ? bestaetigt : offen).push(`Umbuchung vom ${tagAlsText(b.am)}: Nur ein Teil von ${b.wert} ging nach „${b.nach}“. Welche Käufe dabei mitgehen, regelt das BMF-Schreiben nicht. Das Programm nimmt die ältesten. ${b.aeltesteBestaetigt ? "Das hast du bestätigt." : "Davon hängen Gewinn und Haltefrist ab. Willst du so rechnen, trag bei der Umbuchung \"aeltesteBestaetigt\": true ein. Im Zweifel frag vorher dein Finanzamt."}`);
       for (const t of teile) bestaende.zugang(b.nach, b.wert, t);
       return;
     }
@@ -209,8 +214,9 @@ export function berechneKrypto(inhalt: string, jahr: number, heute: Tag): Krypto
     ...(spaeter > 0 ? [`Nicht gerechnet sind Bewegungen nach ${jahr}: ${spaeter}.`] : []),
     "Marktwerte prüft das Programm nicht. Du darfst einen Tageskurs nehmen, wenn du das immer gleich machst. Heb die Kursquelle auf.",
     REFORM,
+    ...bestaetigt,
+    anlageSoHinweis(jahr),
   ];
-  offen.push(`Anlage SO ${jahr}: Die Zeilen sind nicht am amtlichen Vordruck geprüft. Such dort die Abschnitte „Leistungen“ und „Private Veräußerungsgeschäfte“, Teil „Kryptowerte“.`);
   return {
     art: "krypto", name: datei.name, jahr, methode: datei.methode, abgaenge, nichtSteuerbarCent: gewinne(false), veraeusserungen, zufluesse,
     werbungskostenZufluesseCent: angaben.werbungskostenZufluesse, leistungen, bestand: bestaende.liste(haltefrist), hinweise, offen,

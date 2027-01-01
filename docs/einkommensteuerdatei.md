@@ -111,6 +111,8 @@ Fehlen sie noch, schätzt das Programm aus Gewinn und Hebesatz der Gemeinde:
 
 `hinzurechnungenOderKuerzungen` ist `true`, wenn der Betrieb zusammen mehr als 200.000 € Zinsen, Mieten und Lizenzen im Jahr hat, ein eigenes Grundstück oder Spenden. Dann braucht es die Bescheide oder eine Gewerbesteuerdatei.
 
+Mit dieser Schätzung sagt `abgabe` Nein, auch wenn sie aus der Feststellungsdatei einer GbR kommt. Trag vor der Abgabe die Werte aus den Bescheiden ein oder rechne mit der Gewerbesteuerdatei.
+
 Genauer als der Hebesatz allein ist die [Gewerbesteuerdatei](gewerbesteuerdatei.md), mit der du auch die Gewerbesteuererklärung vorbereitest. Häng sie mit `--anlage` an. Ihr `betrieb` muss genau so heißen wie die Firma in der Buchungsdatei:
 
 ```json
