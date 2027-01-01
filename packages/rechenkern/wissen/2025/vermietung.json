@@ -3,12 +3,11 @@
   "thema": "vermietung",
   "quellen": {
     "anleitung": {"titel": "Anleitung zum Hauptvordruck ESt 1 A 2025 (September 2025), „Cent-Beträge runden Sie zu Ihren Gunsten auf volle Euro-Beträge“", "url": "https://www.schwaebisch-hall.de/content/dam/dambsh/bsh/foerderungen/bausparf%C3%B6rderung/arbeitnehmersparzulage/Anltg_ESt_1_A_25.pdf", "geprueft": "2027-01-01", "hinweis": "Gelesen in der Kopie einer Bausparkasse."},
-    "vordruck": {"titel": "Anlage V 2025, amtlicher Vordruck (September 2025)", "url": "https://www.buhl.de/steuer/wp-content/uploads/sites/31/2026/02/Anlage_V_2025.pdf", "geprueft": "2027-01-01", "hinweis": "Gelesen in der Kopie eines Verlags. Auf den Seiten der Finanzverwaltung haben wir die Datei nicht gefunden."},
+    "vordruck": {"titel": "Anlage V 2025, amtlicher Vordruck (September 2025), Finanzverwaltung Nordrhein-Westfalen", "url": "https://www.finanzamt.nrw.de/dokumente/anlage-v-einkuenfte-aus-vermietungverpachtung-bebauter-grundstuecke-2025", "geprueft": "2027-01-01"},
     "anleitungV": {"titel": "Anleitung zur Anlage V 2024, mit Musterfall der Eheleute Muster", "url": "http://www.steuerhexe.de/wp-content/uploads/2025/05/Anlage-V-2024-Anleitung.pdf", "geprueft": "2027-01-01", "hinweis": "Gelesen in einer Kopie auf einer privaten Seite. Die Anleitung für 2025 haben wir nicht gefunden."},
     "ao180": {"titel": "§ 180 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__180.html", "geprueft": "2027-01-01"},
     "aeao180": {"titel": "Anwendungserlass zur Abgabenordnung (AEAO) 2026, zu § 180", "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Dritter-Abschnitt/Zweiter-Unterabschnitt/I/Paragraf-180/ae-180.html", "geprueft": "2027-01-01"},
     "bmfZinsen": {"titel": "BMF-Schreiben vom 16.04.2004, Schuldzinsen bei teilweise vermieteten Gebäuden (Einkommensteuer-Handbuch 2025, Anhang 30 VII)", "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-30/VII/inhalt.html", "geprueft": "2027-01-01"},
-    "vordruckNrw": {"titel": "Anlage V 2025, amtlicher Vordruck (September 2025), Finanzverwaltung Nordrhein-Westfalen", "url": "https://www.finanzamt.nrw.de/dokumente/anlage-v-einkuenfte-aus-vermietungverpachtung-bebauter-grundstuecke-2025", "geprueft": "2027-01-01"},
     "estg6": {"titel": "§ 6 EStG", "url": "https://www.gesetze-im-internet.de/estg/__6.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "estg7": {"titel": "§ 7 EStG", "url": "https://www.gesetze-im-internet.de/estg/__7.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "estg9": {"titel": "§ 9 EStG", "url": "https://www.gesetze-im-internet.de/estg/__9.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
@@ -69,8 +68,8 @@
     "sonstige": {"zeile": 82, "kennzahl": "49", "text": "Sonstige Kosten", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
     "summeWerbungskosten": {"zeile": 83, "kennzahl": "", "text": "Summe der Werbungskosten", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
     "ueberschuss": {"zeile": 85, "kennzahl": "", "text": "Überschuss vor Kürzung wegen verbilligter Vermietung", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
-    "zurechnungA": {"zeile": 86, "kennzahl": "20", "text": "Zurechnung des Überschusses, steuerpflichtige Person, Ehemann oder Person A", "quelle": "vordruckNrw", "geprueft": "2027-01-01", "status": "belegt"},
-    "zurechnungB": {"zeile": 86, "kennzahl": "21", "text": "Zurechnung des Überschusses, Ehefrau oder Person B", "quelle": "vordruckNrw", "geprueft": "2027-01-01", "status": "belegt"},
+    "zurechnungA": {"zeile": 86, "kennzahl": "20", "text": "Zurechnung des Überschusses, steuerpflichtige Person, Ehemann oder Person A", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "zurechnungB": {"zeile": 86, "kennzahl": "21", "text": "Zurechnung des Überschusses, Ehefrau oder Person B", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
     "kuerzung": {"zeile": 87, "kennzahl": "50", "text": "Kürzung wegen verbilligter Vermietung, in Prozent", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"}
   }
 }

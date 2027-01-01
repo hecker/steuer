@@ -65,7 +65,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anteilstausch: Löschung wegen Vermögenslosigkeit, Ablehnung der Insolvenz mangels Masse, Verzicht auf Darlehen und Verpfändung. Das Programm sagt „vorher klären“.
 - Anteilstausch: Folgen bei Auflösung der Holding, Verschmelzungen mit Antrag auf Billigkeit und Wechsel in eine andere Kapitalgesellschaft. Das Programm sagt „vorher klären“.
 - Anlage V: Alle Zeilen und das Runden für 2026. Vordruck und Anleitung haben wir nicht gefunden. Das Programm zeigt die Zeilen als offen und die Beträge mit Cent.
-- Anlage V 2025: Vordruck und Anleitung zum Hauptvordruck sind in Kopien eines Verlags und einer Bausparkasse gelesen, nicht auf einer Seite der Finanzverwaltung. Die Anleitung zur Anlage V selbst ist nicht gelesen.
+- Anlage V 2025: Die Anleitung zum Hauptvordruck ist in der Kopie einer Bausparkasse gelesen. Die Anleitung zur Anlage V haben wir nur für 2024 gefunden, als Kopie auf einer privaten Seite.
+- Anlage V, gemeinsames Eigentum: Wie ein ungerader Euro in Zeile 86 zu verteilen ist. Das Programm gibt ihn Person A.
+- Anlage V, Darlehen für mehrere Objekte: Ob das Verhältnis der Verwendung bei gleichmäßiger Tilgung bleibt, steht in keiner gelesenen Quelle ausdrücklich. Das Programm bleibt dabei. Bei gezielter Tilgung bricht es ab.
 - Anlage V: Ob das Feld für die Kürzung bei verbilligter Vermietung Nachkommastellen nimmt. Das Programm nennt den Prozentsatz mit zwei Stellen und weist darauf hin.
 - Anlage V: Wie nach späteren Baukosten bei degressiver Abschreibung (§ 7 Abs. 5a EStG) weiter abzuschreiben ist. H 7.4 EStH nennt den Fall nicht. Das Programm bricht ab.
 - Anlage V: Ob die drei Jahre nach dem Kauf am gleichen Kalendertag oder am Tag davor enden. Das BMF-Schreiben vom 26.01.2026 (Rn. 62) sagt nur „taggenau“. Das Programm zählt den gleichen Kalendertag noch mit.
@@ -92,6 +94,12 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
+- Verspätung: Ob das Finanzamt beim Verspätungszuschlag den Soli mitzählt (§ 152 Abs. 5 AO). Gerechnet ist ohne Soli, mit Hinweis.
+- Verspätung: Ob sich das Ende der 14 Monate, ab dem der Zuschlag Pflicht ist, am Wochenende auf den nächsten Werktag verschiebt (§ 152 Abs. 2 Nr. 1, § 108 Abs. 3 AO). Betrifft 2025: Sonntag, 28.02.2027. Viel spricht für Montag, 01.03.2027: „binnen 14 Monaten“ ist ein abgegrenzter Zeitraum und damit eine Frist (Anwendungserlass zu § 108 AO, Nr. 1), und mit Steuerberatung endet die Abgabefrist selbst erst dann. Den § 152 AO nennt der Erlass dort aber nicht. Das Programm zeigt für den Montag „offen“ und sagt, was dafür spricht.
+- Verspätung: Ob sich auch das Ende eines angefangenen Monats am Wochenende verschiebt, bei Verspätungs- und Säumniszuschlag. Das Programm zählt den Monat und weist darauf hin.
+- Verspätung: Für verspätete Voranmeldungen und Lohnsteueranmeldungen nennt § 152 Abs. 8 AO keinen Satz. Der Betrag bleibt offen.
+- Verspätung: Das AO-Handbuch 2026 kennt den Zinssatz von 0,3 % ab 2027 noch nicht. Belegt ist er durch das Bundesgesetzblatt: Art. 20 Nr. 17 des Jahressteuergesetzes 2026 (BGBl. 2026 I Nr. 408) fasst § 238 Abs. 1a AO neu, Art. 22 regelt die Anwendung auf Zinsen ab 01.01.2027.
+- Verspätung: Seit welchem Jahr Kleinunternehmer keine Umsatzsteuer-Jahreserklärung mehr abgeben müssen. Geprüft ist nur das heutige Recht (§ 19 Abs. 1 Satz 2 UStG). Das Programm fragt nach der Pflicht und entscheidet sie nicht.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
