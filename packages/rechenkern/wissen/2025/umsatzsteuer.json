@@ -13,6 +13,7 @@
     "ustdv48": {"titel": "§ 48 UStDV", "url": "https://www.gesetze-im-internet.de/ustdv_1980/__48.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "ao108": {"titel": "§ 108 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "elsterUpload": {"titel": "ELSTER-Hilfe: Hochladen von Formulardaten", "url": "https://www.elster.de/elsterweb/helpGlobal?themaGlobal=ustva_upload", "geprueft": "2026-12-31"},
+    "elsterSchema": {"titel": "ERiC-Dokumentation der Steuerverwaltung: Schema UStVA-2025.xsd und Jahresdokumentation UStVA 2025, veröffentlicht vom DigitalService des Bundes", "url": "https://github.com/digitalservicebund/d-box-morphological-box-public/tree/main/sources/ELSTER/Dev%20Dokumentation/Datenarten/ElsterAnmeldung/UStVA", "geprueft": "2027-01-01"},
     "ustg3": {"titel": "§ 3 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__3.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "ustg10": {"titel": "§ 10 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__10.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "ustg15": {"titel": "§ 15 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__15.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
@@ -22,6 +23,7 @@
     "ustae": {"titel": "Umsatzsteuer-Anwendungserlass, Stand 13.11.2026", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile", "geprueft": "2026-12-31"}
   },
   "werte": {
+    "elsterSchema": {"wert": 2025, "einheit": "Version", "text": "XML-Datei der Voranmeldung zum Hochladen in „Mein ELSTER“: Version des amtlichen Schemas", "quelle": "elsterSchema", "stelle": "UStVA-2025.xsd", "geprueft": "2027-01-01", "status": "belegt"},
     "steuersatzRegel": {"wert": 19, "einheit": "Prozent", "text": "Allgemeiner Steuersatz", "quelle": "ustg12", "stelle": "Abs. 1; Vordruck Zeile 13", "geprueft": "2026-12-31", "status": "belegt"},
     "steuersatzErmaessigt": {"wert": 7, "einheit": "Prozent", "text": "Ermäßigter Steuersatz", "quelle": "ustg12", "stelle": "Abs. 2; Vordruck Zeile 14", "geprueft": "2026-12-31", "status": "belegt"},
     "abgabetag": {"wert": 10, "einheit": "Tag des Folgemonats", "text": "Voranmeldung und Zahlung bis zum 10. Tag nach Ablauf des Zeitraums", "quelle": "ustg18", "stelle": "Abs. 1 Satz 1 und 4", "geprueft": "2026-12-31", "status": "belegt"},

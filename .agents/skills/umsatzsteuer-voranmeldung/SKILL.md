@@ -114,7 +114,15 @@ Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 
 Sieht die Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.
 
-**Nullmeldung:** Auch ohne Umsätze ist die Meldung abzugeben. Welche Eingabe ELSTER dafür verlangt, ist hier nicht amtlich belegt. Bitte der Prüfung im Formular folgen.
+**Statt Schritt 3 und 4 eine Datei hochladen** (2025 und 2026): Trag die 13-stellige Steuernummer als `steuernummer` unter `firma` ein und schreib die Datei:
+
+```sh
+pnpm -s steuern ustva ~/Steuern/2026/buchungen-2026.json --zeitraum 2026-Q1 --xml > ~/Steuern/2026/ustva-2026-Q1.xml
+```
+
+Der Mensch lädt sie im Formular selbst hoch. Die Datei füllt nur das Formular. Ausprobiert ist das mit „Mein ELSTER“ noch nicht: Vergleicht danach jede Kennzahl. Klappt es nicht, von Hand eintragen. Bei „Bitte klären“ und für eine Berichtigung keine Datei hochladen.
+
+**Nullmeldung:** Auch ohne Umsätze ist die Meldung abzugeben. Pflicht ist Kennzahl 83, hier mit 0,00. Sonst der Prüfung im Formular folgen.
 
 Sobald die Zahlung auf dem Kontoauszug steht, als Buchung `umsatzsteuer` ergänzen. Die EÜR braucht sie.
 

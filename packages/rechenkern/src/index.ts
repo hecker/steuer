@@ -6,6 +6,7 @@ export * from "./buchungen/format.ts";
 export { type Gelesen, leseBuchhaltung } from "./buchungen/lesen.ts";
 export { type Vorgang, vorgaengeAusBuchungen } from "./umsatzsteuer/vorgaenge.ts";
 export { type Frist, type Zeitraum, leseZeitraum } from "./umsatzsteuer/zeitraum.ts";
+export { USTVA_XML_HINWEIS, erstelleVoranmeldungXml } from "./umsatzsteuer/ustvaxml.ts";
 export { type Anteil, type Position, type Voranmeldung, ausVorgaengen, berechneVoranmeldung } from "./umsatzsteuer/voranmeldung.ts";
 export { type ZmAbgleich, type ZmArt, type ZmMeldung, type ZmZeile, type ZusammenfassendeMeldung, berechneZusammenfassendeMeldung } from "./umsatzsteuer/zusammenfassend.ts";
 export * from "./ueberblick/ueberblick.ts";

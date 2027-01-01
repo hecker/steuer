@@ -1,11 +1,11 @@
 # Vom Rechenkern zum lokalen Steuerprogramm
 
-Konzept, Stand 31.12.2026. Gebaut ist eine erste Fassung von Schritt 1: `pnpm app` zeigt den Steuerordner im Browser. Alles andere ist geplant.
+Konzept, Stand 01.01.2027. Gebaut sind eine erste Fassung von Schritt 1 (`pnpm app` zeigt den Steuerordner im Browser) und Schritt 3 für 2025 und 2026 (`ustva … --xml`). Alles andere ist geplant.
 
 ## Empfehlung
 
 1. **Zuerst eine App ohne eigenen Versand.** Sie liest die Buchungsdatei, prüft, rechnet und zeigt, was in „Mein ELSTER“ einzutragen ist.
-2. **Dann eine Datei zum Hochladen** für die Voranmeldung. „Mein ELSTER“ nimmt sie an. Ob dafür eine Hersteller-ID nötig ist, steht in der Beschreibung im ERiC-Paket und ist noch zu klären.
+2. **Dann eine Datei zum Hochladen** für die Voranmeldung. Gebaut für 2025 und 2026. Die ELSTER-Hilfe nennt keine Hersteller-ID als Voraussetzung und übernimmt Kennzahl 09 nicht [3]. Ausprobiert ist das Hochladen noch nicht.
 3. **Zuletzt der direkte Versand** mit der amtlichen Bibliothek ERiC. Die Registrierung dafür sofort beantragen, sie kostet nichts und kann dauern.
 
 Technik: **Tauri**. Der Rechenkern läuft darin unverändert, und ERiC lässt sich gut anbinden.
@@ -33,7 +33,7 @@ ERiC („ELSTER Rich Client“) ist die C-Bibliothek der Steuerverwaltung. Sie p
 
 ## Zwischenschritt: Datei hochladen
 
-„Mein ELSTER“ kann eine XML-Datei für die Umsatzsteuer-Voranmeldung einlesen [3]. Der Mensch prüft sie dort und sendet selbst. Das spart Tippfehler und braucht kein Zertifikat in unserer App. Die genaue Beschreibung der Datei liegt im ERiC-Paket. Für die EÜR ist kein solcher Weg bekannt.
+„Mein ELSTER“ kann eine XML-Datei für die Umsatzsteuer-Voranmeldung einlesen [3]. Der Mensch prüft sie dort und sendet selbst. Das spart Tippfehler und braucht kein Zertifikat in unserer App. Die genaue Beschreibung der Datei liegt im ERiC-Paket. Für 2025 und 2026 hat sie der DigitalService des Bundes veröffentlicht [5], für 2027 fehlt sie noch. Für die EÜR ist kein solcher Weg bekannt.
 
 ## App-Technik
 
@@ -98,3 +98,4 @@ Die App bleibt ohne Konto und ohne Server. Das Zertifikat bleibt auf dem Rechner
 2. ERiC-Lizenzvertrag, veröffentlicht von Dritten: [Release 41, englisch](https://help.scopevisio.com/en/articles/467538-licence-agreement-eric-release-41), [Stand 19.04.2018](https://rechtlogisch.de/wp-content/uploads/2018/04/Lizenzvertrag-Stand-20180419.pdf)
 3. ELSTER-Hilfe zum Hochladen der Voranmeldung: <https://www.elster.de/elsterweb/helpGlobal?themaGlobal=ustva_upload>
 4. Tauri, Programme und Dateien mitliefern: <https://v2.tauri.app/develop/sidecar/>
+5. ERiC-Dokumentation zur Voranmeldung, veröffentlicht vom DigitalService des Bundes: <https://github.com/digitalservicebund/d-box-morphological-box-public/tree/main/sources/ELSTER/Dev%20Dokumentation/Datenarten/ElsterAnmeldung/UStVA>

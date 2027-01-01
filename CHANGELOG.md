@@ -6,6 +6,7 @@ Eine fehlerhafte Version trägt hier eine Warnung direkt unter ihrer Nummer.
 
 ## Noch nicht freigegeben
 
+- **Voranmeldung als XML-Datei** (2025 und 2026): `ustva <datei> --zeitraum 2026-Q4 --xml` schreibt eine Datei, die „Mein ELSTER“ in das Formular übernimmt. Geprüft ist sie gegen das amtliche Schema, mit „Mein ELSTER“ noch nicht ausprobiert. Die Buchungsdatei hat dafür das freiwillige Feld `steuernummer`. Für 2027 fehlt das amtliche Schema, dort bricht `--xml` ab. Bisherige Ergebnisse ändern sich nicht.
 - **E-Bilanz-Datei für die kleine Holding** (2025 und 2026): `holding <datei> --ebilanz` schreibt Bilanz, Gewinn- und Verlustrechnung, alle Konten, Anlagenspiegel und Betriebsvermögensvergleich als XBRL-Datei. Sie ist ein Entwurf: ERiC, das Prüfprogramm der Finanzverwaltung, hat sie noch nicht geprüft. Dafür gibt es in der Holdingdatei den neuen Abschnitt `ebilanz`, er ist freiwillig. Bisherige Ergebnisse ändern sich nicht.
 
 ## 0.1.0 (01.01.2027)

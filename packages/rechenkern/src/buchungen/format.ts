@@ -14,6 +14,8 @@ export type Rhythmus = (typeof RHYTHMEN)[number];
 
 export interface Firma {
   name: string;
+  /** 13-stellig im bundeseinheitlichen Format, nur für die XML-Datei der Voranmeldung nötig */
+  steuernummer?: string | null;
   rechtsform: Rechtsform;
   umsatzsteuer: UmsatzsteuerArt;
   voranmeldung: Rhythmus;

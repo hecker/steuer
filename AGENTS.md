@@ -57,6 +57,7 @@ Vermutet der Mensch einen Fehler im Programm, hilf ihm beim Melden:
 pnpm install                                                      # einmalig
 pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1  # auch --json
+pnpm steuern ustva beispiel/atelier-2026.json --zeitraum 2026-Q1 --xml  # zum Hochladen in „Mein ELSTER“
 pnpm steuern fristen beispiel/monatlich-2027.json                  # auch --json
 pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json      # auch --json
 pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1   # Zusammenfassende Meldung, auch --json

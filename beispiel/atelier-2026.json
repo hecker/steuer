@@ -3,7 +3,7 @@
   "jahr": 2026,
   "firma": {
     "name": "Atelier Beispiel (erfunden)",
-    "rechtsform": "freiberufler",
+    "steuernummer": "9999012345678", "rechtsform": "freiberufler",
     "umsatzsteuer": "ist",
     "voranmeldung": "quartal"
   },

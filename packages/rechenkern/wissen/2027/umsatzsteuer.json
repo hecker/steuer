@@ -24,6 +24,7 @@
     "ustae": {"titel": "Umsatzsteuer-Anwendungserlass, Stand 13.11.2026", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile", "geprueft": "2026-12-31"}
   },
   "werte": {
+    "elsterSchema": {"wert": null, "einheit": "Version", "text": "XML-Datei der Voranmeldung zum Hochladen in „Mein ELSTER“: Das amtliche Schema für 2027 ist öffentlich nicht zu finden, es liegt im ERiC-Paket für Entwickler.", "quelle": "elsterUpload", "stelle": "Besonderheiten beim Hochladen", "geprueft": "2027-01-01", "status": "offen"},
     "steuersatzRegel": {"wert": 19, "einheit": "Prozent", "text": "Allgemeiner Steuersatz", "quelle": "ustg12", "stelle": "Abs. 1; Vordruck Zeile 13", "geprueft": "2026-12-31", "status": "belegt"},
     "steuersatzErmaessigt": {"wert": 7, "einheit": "Prozent", "text": "Ermäßigter Steuersatz", "quelle": "ustg12", "stelle": "Abs. 2; Vordruck Zeile 14", "geprueft": "2026-12-31", "status": "belegt"},
     "abgabetag": {"wert": 10, "einheit": "Tag des Folgemonats", "text": "Voranmeldung und Zahlung bis zum 10. Tag nach Ablauf des Zeitraums", "quelle": "ustg18", "stelle": "Abs. 1 Satz 1 und 4", "geprueft": "2026-12-31", "status": "belegt"},

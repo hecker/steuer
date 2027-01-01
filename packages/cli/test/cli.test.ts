@@ -26,6 +26,15 @@ test("Beispielfirma 2025: vier Voranmeldungen", () => {
   }
 });
 
+test("Voranmeldung als XML: Datei auf stdout, Hinweise auf stderr", () => {
+  const ok = cli("ustva", beispiel("atelier-2026.json"), "--zeitraum", "2026-Q1", "--xml");
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /^<\?xml [^]*<Zeitraum>41<[^]*<\/Anmeldungssteuern>\n$/);
+  assert.match(ok.stderr, /nicht versendet/);
+  assert.equal(cli("euer", beispiel("atelier-2026.json"), "--xml").status, 2);
+  assert.equal(cli("ustva", beispiel("atelier-2026.json"), "--zeitraum", "2026-Q1", "--xml", "--json").status, 2);
+});
+
 test("Beispielfirma 2025: EÜR", () => {
   const { status, stdout } = cli("euer", beispiel("atelier-2025.json"), "--json");
   assert.equal(status, 0);
