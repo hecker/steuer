@@ -190,8 +190,8 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
   },
   {
-    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt",
-    fuerWen: "Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben",
+    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch und Anzeige an das Finanzamt",
+    fuerWen: "Privatpersonen, die Geld, Wertpapiere, Gegenstände oder eine Immobilie in Deutschland geschenkt bekommen oder erben",
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(SCHENKUNG_AUSSCHLUESSE),
