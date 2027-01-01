@@ -1,0 +1,79 @@
+{
+  "format": "steuern-vorauszahlungen/1",
+  "jahr": 2026,
+  "art": "person",
+  "betrieb": "Atelier Beispiel (erfunden)",
+  "stand": "2026-04-05",
+  "beginn": null,
+  "finanzamt": "Finanzamt Beispielstadt (erfunden)",
+  "steuernummer": null,
+  "grund": "Mein größter Auftrag aus dem letzten Jahr ist ausgelaufen.",
+  "gewinn": {
+    "bis": "2026-03-31",
+    "bisher": null,
+    "rest": "30000,00"
+  },
+  "einkommensteuer": {
+    "veranlagung": "einzeln",
+    "weitereEinkuenfte": [],
+    "abzuege": "7000,00",
+    "davonSpendenUndAehnliches": "0,00",
+    "lohnsteuer": "0,00",
+    "soliVomLohn": "0,00",
+    "kirchensteuerpflichtig": false,
+    "festgesetzt": {
+      "raten": [
+        "1500,00",
+        "1500,00",
+        "1500,00",
+        "1500,00"
+      ],
+      "gezahlt": "1500,00"
+    },
+    "soliFestgesetzt": {
+      "raten": [
+        "0,00",
+        "0,00",
+        "0,00",
+        "0,00"
+      ],
+      "gezahlt": "0,00"
+    }
+  },
+  "koerperschaftsteuer": null,
+  "gewerbesteuer": null,
+  "umsatzsteuer": {
+    "voranmeldung": "quartal",
+    "dauerfristverlaengerung": false,
+    "erwartet": [
+      {
+        "zeitraum": "2026-Q2",
+        "betrag": "1200,00"
+      },
+      {
+        "zeitraum": "2026-Q3",
+        "betrag": "1200,00"
+      },
+      {
+        "zeitraum": "2026-Q4",
+        "betrag": "1200,00"
+      }
+    ]
+  },
+  "weitereZahlungen": [],
+  "ruecklage": "0,00",
+  "ausschluss": {
+    "abweichendesWirtschaftsjahr": false,
+    "mehrereGemeinden": false,
+    "weitererBetrieb": false,
+    "betriebsende": false,
+    "ausland": false,
+    "beteiligungen": false,
+    "grundbesitz": false,
+    "hoheFinanzierungskosten": false,
+    "vermietungNeu": false,
+    "sondertarif": false,
+    "verlustAnderesJahr": false,
+    "befreiung": false
+  }
+}
