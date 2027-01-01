@@ -35,7 +35,7 @@ Lies `docs/buecher.md`. Frag für einen Zwischenstand nach:
 pnpm steuern buecher ~/Steuern/gmbh-2026/buchungen-2026.json --angaben ~/Steuern/gmbh-2026/abschluss-2026.json --stand 2026-09
 ```
 
-Ohne `--stand` gilt das ganze Jahr mit allen Abschlussbuchungen. Liegen die Dateien des Vorjahres da, gib jede mit `--vorjahr` dazu. War das Vorjahr das Jahr der Gründung, lass `--vorjahr` weg: Dafür gibt es noch keine Bücher, die Anfangswerte kommen dann aus `vorjahr`.
+Ohne `--stand` gilt das ganze Jahr mit allen Abschlussbuchungen. Liegen die Dateien des Vorjahres da, gib jede mit `--vorjahr` dazu. War das Vorjahr das Jahr der Gründung, lass `--vorjahr` weg: Dafür gibt es noch keine Bücher, die Anfangswerte kommen dann aus `vorjahr`. Dass der Vergleich mit dem Vorjahr offen bleibt, ist dann richtig.
 
 ## 3. Eine Zahl erklären
 
@@ -52,7 +52,7 @@ Nenn zuerst alles, was **nicht passt**, dann was **offen** ist, mit dem Grund au
 - **Geld passt nicht:** Trag Kontostände an mehreren Monatsenden ein. Der erste Monat, der nicht passt, enthält den Fehler. Vergleich ihn mit `pnpm steuern konto`, siehe `docs/kontoabgleich.md`.
 - **Vorjahr passt nicht:** Die Ausgabe nennt die Konten. Frag, welcher Abschluss gilt, der festgestellte oder der neu gerechnete. Ändere keinen von beiden von dir aus.
 - **Beleg fehlt:** `--zeige belege` nennt alle. Ein selbst geschriebener Beleg geht nur, wenn es keinen fremden gibt, und der Mensch schreibt ihn.
-- **Umsatzsteuer:** `--zeige umsatzsteuer` zeigt je Zeitraum Konten, Buchungen und Meldung. Ist sie offen, frag nach den gemeldeten Beträgen (Kennzahl 83 und alle anderen Kennzahlen aus dem Übertragungsprotokoll) und trag sie ein, siehe `docs/buecher.md`. Nimm dafür nie die Beträge, die das Programm gerechnet hat.
+- **Umsatzsteuer:** `--zeige umsatzsteuer` zeigt je Zeitraum Konten, Buchungen und Meldung. Ist sie offen, frag nach den gemeldeten Beträgen (Kennzahl 83 und alle anderen Kennzahlen aus dem Übertragungsprotokoll) und trag sie ein, siehe `docs/buecher.md`. Nimm dafür nie die Beträge, die das Programm gerechnet hat. Die Jahreserklärung bleibt offen, bis das Finanzamt festgesetzt hat und der Betrag unter `festgesetzt` steht.
 - **Umsatzsteuer „Summe stimmt“:** Sag nicht „passt“. Zwei Fehler können sich aufheben. Frag nach den `kennzahlen` der Meldung und nenn die Paare aus der Ausgabe.
 - **Umsatzsteuer passt nicht:** Nenn Zeitraum, Betrag und die möglichen Buchungen. Das sind Hinweise. Auch die Datei kann falsch sein, z. B. doppelt gebucht. Öffnet gemeinsam Beleg und Meldung. Ändere keine Buchung, nur damit es aufgeht. War die Meldung falsch und die Steuer zu niedrig, sag, dass sie unverzüglich zu berichtigen ist (§ 153 AO). Der Mensch gibt sie selbst ab.
 

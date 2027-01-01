@@ -307,11 +307,11 @@ test("Jahr der Gründung bricht ab, auch als Vorjahr", () => {
   text.beteiligungen[0].anteilJahresbeginn = "5";
   text.jahresende.rueckstellungAbschluss = "0,00";
   const zweites = leseJahresdateien([JSON.stringify(text)]);
-  bricht(() => berechneBuecher(zweites, { vorjahr: erstes }), /2026 ist das Jahr der Gründung\..*Lass „--vorjahr“ weg: Dann rechnet „buecher“ 2027 mit den Anfangswerten aus „vorjahr“/);
+  bricht(() => berechneBuecher(zweites, { vorjahr: erstes }), /2026 ist das Jahr der Gründung\..*Lass „--vorjahr“ weg: Dann rechnet „buecher“ 2027 mit den Anfangswerten aus „vorjahr“\. Ob sie .* passen, prüft das Programm dann nicht/);
   const vorjahr = (nachGruendung: boolean) => berechneBuecher(zweites, { nachGruendung }).pruefungen.find((p) => p.thema === "vorjahr");
   assert.deepEqual([vorjahr(true)?.stand, vorjahr(false)?.stand], ["offen", "offen"]);
   assert.match(vorjahr(true)?.text ?? "", /2026 ist das Jahr der Gründung\. Bücher gibt es dafür noch nicht/);
-  assert.match(vorjahr(false)?.text ?? "", /Die Dateien für 2026 fehlen/);
+  assert.match(vorjahr(false)?.text ?? "", /Die Dateien für 2026 sind nicht dabei\. War 2026 das Jahr der Gründung, ist das richtig so/);
 });
 
 test("Ausschüttung: jeder Satz führt zur Angabe und zum Beschluss, im Zwischenstand davor fehlt sie", () => {

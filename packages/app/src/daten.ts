@@ -113,8 +113,8 @@ export interface Bestand {
 
 const FORMATE = { betrieb: BUCHUNGEN, holding: HOLDING_FORMAT, anteilstausch: ANTEILSTAUSCH_FORMAT } as const;
 const UNSER_NAME = /^(buchungen|holding|anteilstausch)/i;
-/** Akten haben eine eigene Seite. Die anderen ergänzen nur die Buchungsdatei oder gehören zu einem Befehl ohne Seite in der App. */
-const KEINE_BUECHER = /^steuern-(akte|vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege|wegzug|feststellung)\//;
+/** Akten haben eine eigene Seite. Die anderen ergänzen nur die Buchungsdatei, gehören zu einem Befehl ohne Seite in der App oder zum Kontoabgleich. */
+const KEINE_BUECHER = /^(kontoangaben|kontoauszug|stripe-rechnungen|steuern-(akte|vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege|wegzug|feststellung))\//;
 export const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
 const nameVon = (pfad: string): string => pfad.slice(pfad.lastIndexOf("/") + 1);
 

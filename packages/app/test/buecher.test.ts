@@ -59,7 +59,7 @@ test("Umsatzsteuer: Was nicht passt, steht offen da, mit Betrag, Buchung und Bel
   gmbh.umsatzsteuerjahr.voranmeldungen["2026-Q4"] = "1558,00"; // Ohne Kennzahlen
   const app = await starte(t, ordnerMit({ ...GMBH, "buchungen-2026.json": gmbh }), "2027-01-10");
   const text = await zeigt(app, "/buecher?datei=buchungen-2026.json&zeige=umsatzsteuer", /2 Prüfungen passen nicht\./, /Voranmeldung 1\. Quartal 2026 Passt Was Betrag Laut Konten -19,00 € Nach den Buchungen zu melden Steuer 45,60 € , Vorsteuer 64,60 € -19,00 € Gemeldet Steuer 45,60 € , Vorsteuer 64,60 € -19,00 €/,
-    /Voranmeldung 3\. Quartal 2026 Passt nicht .*?Gemeldet 0,00 € Ungeklärt 57,00 € Mögliche Ursachen/, /Voranmeldung 4\. Quartal 2026 Summe stimmt /, /Jahreserklärung 2026 Passt/, /Passt nicht: Zahlung Umsatzsteuer 3\. Quartal 2026/, /Offen: Zahlung Umsatzsteuer 4\. Quartal 2026/);
+    /Voranmeldung 3\. Quartal 2026 Passt nicht .*?Gemeldet 0,00 € Ungeklärt 57,00 € Mögliche Ursachen/, /Voranmeldung 4\. Quartal 2026 Summe stimmt /, /Jahreserklärung 2026 Offen [^<]*?abgegebene Jahreserklärung ist damit nicht verglichen/, /Passt nicht: Zahlung Umsatzsteuer 3\. Quartal 2026/, /Offen: Zahlung Umsatzsteuer 4\. Quartal 2026/);
   assert.equal(text.match(/<details open>/g)?.length, 1);
   for (const seite of [text, (await app.seite("/buecher?datei=buchungen-2026.json")).text]) assert.equal(seite.match(/Zwei Fehler können sich aufheben/g)?.length, 1);
   assert.match(text, /Mögliche Ursachen[\s\S]*?<a href="\.\/buchung\?datei=buchungen-2026\.json/);
@@ -112,9 +112,9 @@ test("Jahr nach der Gründung: Die App sagt nicht, dass Dateien fehlen", async (
   const app = await starte(t, ordnerMit({ "h/holding-2026.json": "holding-gruendung-2026.json", "h/holding-2027.json": holding, "g/b-2026.json": buchungen, "g/a-2026.json": geschaetzt, "g/b-2027.json": neu, "g/a-2027.json": abschluss }), "2028-01-10");
   for (const datei of ["h%2Fholding-2027.json", "g%2Fb-2027.json"]) {
     const text = await zeigt(app, `/buecher?datei=${datei}`, /Offen: Anfang 2027 gleich Schluss 2026 Nicht geprüft: 2026 ist das Jahr der Gründung\. Bücher gibt es dafür noch nicht/);
-    assert.doesNotMatch(text, /Die Dateien für 2026 fehlen|Vorjahr passt nicht|Geschätzte Angaben/, datei);
+    assert.doesNotMatch(text, /Die Dateien für 2026 sind nicht dabei|Vorjahr passt nicht|Geschätzte Angaben/, datei);
   }
-  await zeigt(await starte(t, ordnerMit({ "holding-2027.json": holding }), "2028-01-10"), "/buecher?datei=holding-2027.json", /Die Dateien für 2026 fehlen/);
+  await zeigt(await starte(t, ordnerMit({ "holding-2027.json": holding }), "2028-01-10"), "/buecher?datei=holding-2027.json", /Die Dateien für 2026 sind nicht dabei/);
 });
 
 test("Geschätzte Angaben der Abschlussdatei stehen auf jeder Seite der Bücher", async (t) => {
@@ -188,6 +188,11 @@ test("Die Abschlussdatei einer anderen Firma wird nie still genommen", async (t)
   const app = await starte(t, fremd, "2027-01-10");
   await zeigt(app, "/buecher?datei=b.json", /58\.865,00 €/, /stammen aus abschluss\.json/);
   await zeigt(app, "/", /anderes Format und werden nicht gezeigt: [^.]*halb\.json, latin1\.json, leer\.json, paypal\.json/);
+  // Kontoangaben und Auszüge liegen laut Anleitung neben der Buchungsdatei. Sie enthalten das Feld „buchungen“, auch kaputt sperren sie nichts.
+  const neben = (pfad: string): string => readFileSync(new URL(`../../cli/beispiel/${pfad}`, import.meta.url), "utf8");
+  const angaben = neben("abgabe/konto-2026.json");
+  const stripe = { format: "stripe-rechnungen/1", rechnungen: [{ nummer: "E-1", buchungen: [] }] };
+  await fall({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json", "konto-2026.json": angaben, "konto-halb.json": angaben.slice(0, 200), "kreditkarte.json": neben("konto/kreditkarte-2026-03.json"), "stripe-rechnungen-2026-03.json": stripe }, /58\.865,00 €/, /stammen aus abschluss\.json/);
   // Was klar etwas anderes ist, stört nicht: andere Jahre, andere Rechtsform, eigene Ordner
   const ok = [/58\.865,00 €/, /stammen aus abschluss\.json/];
   await fall({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json", "a.json": mit((d) => { d.jahr = 2025; }), "c.json": mit((d) => { d.firma.rechtsform = "freiberufler"; d.buchungen[0].steuer = "381,00"; }), "A/a.json": steuerFalsch, "A/abschluss.json": "gmbh-abschluss-2026.json" }, ...ok);

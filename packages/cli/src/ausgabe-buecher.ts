@@ -107,7 +107,7 @@ function umsatzsteuer(b: Buecher): string[] {
         `- Nach den Buchungen zu melden: ${z.berechnetCent === null ? z.text : alsText(z.berechnetCent)}${davon("berechnetCent")}`,
         `- ${jahr ? "Vom Finanzamt festgesetzt" : "Gemeldet"}: ${z.gemeldetCent === null ? "steht nicht in der Datei" : alsText(z.gemeldetCent)}${davon("gemeldetCent")}`,
         ...(z.stand === "passt-nicht" ? [`- Ungeklärt: ${alsText(z.ungeklaertCent)}. ${z.text}`] : []),
-        ...(z.stand === "nur-summe" ? [`- ${z.text}`] : []),
+        ...(z.stand === "nur-summe" || (jahr && z.stand === "offen" && z.berechnetCent !== null) ? [`- ${z.text}`] : []),
         ...(z.moeglich.length === 0 ? [] : ["- Mögliche Ursachen, mit ihrer Wirkung auf die Meldung:", ...z.moeglich.map(posten)]),
       ];
     }),

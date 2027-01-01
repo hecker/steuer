@@ -366,7 +366,7 @@ export function gleicheUmsatzsteuerAb(d: Jahresdateien, journal: readonly Journa
     // Auch zwischen Konto und Buchungen können sich zwei Fehler aufheben, deshalb zählt jede einzelne Buchung.
     const gut = ungeklaertCent === 0 && kennzahlen.length === 0 && fraglich.length === 0;
     const istJahr = kopf.zeitraum.endsWith("-jahr");
-    const art: Umsatzsteuerzeile["stand"] = !gut ? "passt-nicht" : kopf.gemeldetCent === null ? (istJahr ? "passt" : "offen") : ungeprueft ? "nur-summe" : "passt";
+    const art: Umsatzsteuerzeile["stand"] = !gut ? "passt-nicht" : kopf.gemeldetCent === null ? "offen" : ungeprueft ? "nur-summe" : "passt";
     const gruende = erklaert.map((e) => `${alsText(e.betragCent)} ${e.herkunft ? `${name(e.herkunft)}, ` : ""}${e.text}`);
     const meldung = kopf.gemeldetCent !== null ? `${istJahr ? "Festgesetzt" : "Gemeldet"} ${alsText(kopf.gemeldetCent)}` : `Nach den Buchungen ${istJahr ? "ergibt die Jahreserklärung" : "zu melden"} ${alsText(berechnetCent)}`;
     return {
@@ -379,9 +379,9 @@ export function gleicheUmsatzsteuerAb(d: Jahresdateien, journal: readonly Journa
         ...(gefunden ? [gefunden.text] : []),
         ...(kennzahlen.length > 0 ? [`${ungeklaertCent === 0 ? "Die Summe stimmt, einzelne Kennzahlen aber nicht. " : ""}${kennzahlen.join(". ")}.`] : []),
         ...(art === "nur-summe" ? ungeprueft ?? [] : []),
-        ...(art === "passt" && kopf.gemeldetCent !== null ? ["Auch jede Kennzahl stimmt. Nur Fehler, die sich in derselben Kennzahl aufheben, wären nicht zu sehen."] : []),
-        ...(art === "passt" && istJahr ? ["Eine schon abgegebene Jahreserklärung ist damit nicht verglichen."] : []),
-        ...(art === "offen" ? [`Was gemeldet ist, steht nicht in der Datei.`] : []),
+        ...(art === "passt" ? ["Auch jede Kennzahl stimmt. Nur Fehler, die sich in derselben Kennzahl aufheben, wären nicht zu sehen."] : []),
+        ...(istJahr && kopf.gemeldetCent === null ? ["Eine schon abgegebene Jahreserklärung ist damit nicht verglichen: Was das Finanzamt festgesetzt hat („festgesetzt“), steht nicht in der Datei."] : []),
+        ...(art === "offen" && !istJahr ? [`Was gemeldet ist, steht nicht in der Datei.`] : []),
       ].join(" "),
     };
   }

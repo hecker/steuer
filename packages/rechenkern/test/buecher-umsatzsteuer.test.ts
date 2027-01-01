@@ -42,7 +42,8 @@ test("Alles gemeldet und gezahlt: Meldungen, Jahreserklärung und Konten sind gl
     { art: "umsatzsteuer", richtung: "gezahlt", betrag: "152,00", zahlungsdatum: "2026-04-10", fuer: "2026-Q1" }], { gemeldet: { ...NULL, "2026-Q1": "152,00" } }));
   assert.deepEqual(kurz(zeile(b, "2026-Q1")), ["nur-summe", 152_00, 152_00, 152_00, 0]);
   assert.deepEqual(kurz(zeile(b, "2026-Q2")), ["nur-summe", 0, 0, 0, 0]);
-  assert.deepEqual(kurz(zeile(b, "2026-jahr")), ["passt", 152_00, 152_00, null, 0]);
+  assert.deepEqual(kurz(zeile(b, "2026-jahr")), ["offen", 152_00, 152_00, null, 0]);
+  assert.match(zeile(b, "2026-jahr").text, /abgegebene Jahreserklärung ist damit nicht verglichen/);
   assert.equal(pruefung(b, "Zahlung Umsatzsteuer 1. Quartal 2026").stand, "passt");
   assert.ok(b.pruefungen.every((p) => p.stand !== "passt-nicht"));
 });
@@ -98,7 +99,7 @@ test("Rechnung nach der Leistung: Vorsteuer steht früher auf dem Konto als in d
   assert.deepEqual(zeile(b, "2026-jahr").erklaert, []);
   // Rechnung erst im neuen Jahr: Auch die Jahreserklärung enthält sie nicht.
   const spaeter = gehtAuf(buecher([kauf("2026-12-20", "500,00", "95,00", { rechnungsdatum: "2027-01-05", zahlungsdatum: null })], { gemeldet: NULL }));
-  assert.deepEqual([kurz(zeile(spaeter, "2026-jahr")), posten(zeile(spaeter, "2026-jahr").erklaert)], [["passt", -95_00, 0, null, 0], [["b1", 95_00]]]);
+  assert.deepEqual([kurz(zeile(spaeter, "2026-jahr")), posten(zeile(spaeter, "2026-jahr").erklaert)], [["offen", -95_00, 0, null, 0], [["b1", 95_00]]]);
   assert.match(zeile(spaeter, "2026-jahr").text, /In der Meldung: nach 2026/);
 });
 
@@ -176,6 +177,7 @@ test("Festgesetzte Jahressteuer gegen die Konten", () => {
   const buchungen = [verkauf("2026-02-10", "1000,00", "190,00"), kauf("2026-05-10", "100,00", "19,00")];
   const gleich = zeile(gehtAuf(buecher(buchungen, { gemeldet: null, jahr: { festgesetzt: "171,00" } })), "2026-jahr");
   assert.deepEqual(kurz(gleich), ["nur-summe", 171_00, 171_00, 171_00, 0]);
+  assert.doesNotMatch(gleich.text, /nicht verglichen/);
   const z = zeile(gehtAuf(buecher(buchungen, { gemeldet: null, jahr: { festgesetzt: "190,00" } })), "2026-jahr");
   assert.deepEqual([kurz(z), posten(z.moeglich)], [["passt-nicht", 171_00, 171_00, 190_00, 19_00], [["b2", -19_00]]]);
 });

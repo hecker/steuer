@@ -67,9 +67,12 @@ test("Gründung: Jeder Satz nennt seine Angabe, Einzahlungen auch den Beleg", ()
   // Alles andere bildet das Programm oder es steht in der Datei. Kein Satz ist ohne Kennung.
   for (const a of [g, h]) assert.ok(a.buchungen.every((s) => s.herkunft.art === "programm" || s.herkunft.id !== ""));
   // Ohne „beleg“ rechnet das Programm gleich und nennt keinen.
-  const ohne = gmbh((d) => { for (const z of d.a.gruendung.einzahlungen) delete z.beleg; });
-  assert.deepEqual(einzahlungen(ohne).map((z) => z[4]), [angabe(1, null), angabe(2, null)]);
-  assert.deepEqual([ohne.ergebnisVorSteuernCent, ohne.saldenliste], [g.ergebnisVorSteuernCent, g.saldenliste]);
+  for (const beleg of [undefined, null]) {
+    const ohne = gmbh((d) => { for (const z of d.a.gruendung.einzahlungen) z.beleg = beleg; });
+    assert.deepEqual(einzahlungen(ohne).map((z) => z[4]), [angabe(1, null), angabe(2, null)]);
+    assert.deepEqual([ohne.ergebnisVorSteuernCent, ohne.saldenliste], [g.ergebnisVorSteuernCent, g.saldenliste]);
+  }
+  assert.throws(() => gmbh((d) => { d.a.gruendung.einzahlungen[0].beleg = ""; }), /„beleg“ fehlt oder ist leer/);
 });
 
 test("UG-Holding im Gründungsjahr: Beispiel von Hand gerechnet", () => {

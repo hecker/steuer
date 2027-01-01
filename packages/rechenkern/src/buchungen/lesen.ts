@@ -60,8 +60,9 @@ export class Leser {
     return "";
   }
 
+  /** Freiwilliges Feld. null heißt dasselbe wie weglassen. */
   textOderNull(feld: string): string | null {
-    return this.hat(feld) ? this.text(feld) : null;
+    return this.hat(feld) && this.roh(feld) !== null ? this.text(feld) : null;
   }
 
   auswahl<T extends string>(feld: string, erlaubt: readonly T[]): T {
