@@ -152,6 +152,27 @@ test("Gewerbesteuer: niedriger Hebesatz, Bescheid, und nie mehr als die Einkomme
   assert.deepEqual(est(2025, "20000,00", { gewerbesteuer: { hebesatz: 410, hinzurechnungenOderKuerzungen: false } }, {}, GEWERBE).gewerbesteuer, [{ name: "Ada", messbetragCent: 0, zuZahlenCent: 0, geschaetzt: true }]);
 });
 
+test("Gewerbesteuer bei Paaren: ohne positive gewerbliche Einkünfte zählt der Messbetrag nicht", () => {
+  const paar = (...ada: string[]) => {
+    const gewinn = ada.map((g, i) => JSON.parse(betrieb(2025, g, GEWERBE, "Laden Ada")).buchungen.map((b: Felder) => ({ ...b, id: `b${i + 1}` }))).flat();
+    return rechne(2025, { veranlagung: "zusammen", personen: [
+      person({ anlagen: { ...ANLAGEN, betrieb: "Laden Ada" }, gewerbesteuer: { messbetrag: "1671,00", zuZahlen: "6851,10" } }),
+      person({ name: "Bert", anlagen: { ...ANLAGEN, betrieb: "Laden Bert" }, gewerbesteuer: { messbetrag: "1000,00", zuZahlen: "4100,00" } }),
+    ] }, datei(2025, { ...GEWERBE, name: "Laden Ada" }, gewinn), betrieb(2025, "80000,00", GEWERBE, "Laden Bert"));
+  };
+  // 80.000 - 20.000 - 72 = 59.928, je Person 29.964: z = 1,2521, 4.293,3… × 2 = 8.586. Nur Bert: 4 × 1.000
+  const verlust = paar("-20000,00");
+  assert.deepEqual([verlust.tariflicheSteuerCent, verlust.ermaessigungGewerbesteuerCent, verlust.einkommensteuerCent], [858600, 400000, 458600]);
+  assert.ok(verlust.rechenweg.some((z) => z.startsWith("Ada: ") && z.includes("Rn. 10")));
+  // Genau 0 € ist auch nicht positiv. 79.928, je Person 39.964: z = 2,2521, 7.309,3… × 2
+  const genauNull = paar("5000,00", "-5000,00");
+  assert.deepEqual([genauNull.tariflicheSteuerCent, genauNull.ermaessigungGewerbesteuerCent], [1461800, 400000]);
+  // Ab 1 € zählen beide: 4 × 1.671 + 4 × 1.000
+  const knapp = paar("1,00");
+  assert.equal(knapp.ermaessigungGewerbesteuerCent, 1068400);
+  assert.ok(!knapp.rechenweg.some((z) => z.includes("Rn. 10")));
+});
+
 test("Abzüge höher als der Gewinn: keine negative Steuer", () => {
   const e = est(2025, "5000,00", { altersvorsorge: { ...VORSORGE, gesetzlicheRente: "9000,00" } });
   assert.deepEqual([e.zuVersteuernCent, e.einkommensteuerCent], [0, 0]);
