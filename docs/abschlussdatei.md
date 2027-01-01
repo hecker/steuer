@@ -23,7 +23,7 @@ In der Bilanz zählt, wann geleistet wurde, nicht wann gezahlt wurde (§ 252 Abs
 - **Alle Rechnungen des Jahres** gehören hinein, auch am 31.12. unbezahlte, mit `"zahlungsdatum": null`.
 - **Offene Rechnungen vom 1. Januar** auch, mit Leistung im Vorjahr und dem Tag der Zahlung.
 - **Alle Anlagen** mit Restwert, auch aus früheren Jahren. Für die E-Bilanz auch voll abgeschriebene, die noch da sind: Sonst fehlen sie im Anlagenspiegel.
-- **Löhne** als Kategorie `personal`. Was am 31.12. offen ist, z. B. die Lohnsteuer für Dezember, als eigene Buchung ohne Zahlungsdatum.
+- **Löhne** als Kategorie `personal`, siehe [Löhne buchen](buchungsdatei.md#löhne-buchen). Was am 31.12. offen ist, z. B. die Lohnsteuer für Dezember, als eigene Buchung ohne Zahlungsdatum.
 - **Nicht hinein** gehören Körperschaftsteuer, Soli, Gewerbesteuer, Auszahlung und Tilgung von Darlehen und Kautionen. Sie stehen in der Abschlussdatei. Zinsen für Darlehen sind normale Ausgaben.
 - **Zinsen und Zuschläge des Finanzamts** sind Ausgaben, brauchen aber einen Eintrag unter [`nebenleistungen`](#nebenleistungen). Bußgelder, Ordnungsgelder und Geldstrafen bekommen die Kategorie `nichtAbziehbar`.
 - `privatentnahme`, `privateinlage`, `homeoffice` und `kilometer` gibt es bei einer Gesellschaft nicht.

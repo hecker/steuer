@@ -108,6 +108,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Darlehen: Zu welchem Jahr regelmäßige Zinsen gehören, deren Zeitraum über den Jahreswechsel reicht. Das Programm nimmt das Jahr der Zahlung und weist darauf hin.
 - Darlehen: Ob ein zinsloses oder niedrig verzinstes Darlehen an eine GmbH mit mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
 - Darlehen: In welche Zeile der Anlage KAP die Zinsen gehören. Das Programm nennt keine.
+- Lohnsteuer-Anmeldung: Ob die Lohnsteuer eines Teiljahres für die Grenzen von 1.080 € und 5.000 € nach Monaten oder Tagen auf ein Jahr umgerechnet wird (§ 41a Abs. 2 Satz 3 EStG). Kommt es darauf an, bricht das Programm ab.
+- Lohnsteuer-Anmeldung: Ob bei einer ersten Anstellung in einem älteren Betrieb der Tag der Eröffnung oder der erste Lohn zählt. § 41a Abs. 2 EStG stellt auf die Betriebsstätte ab, in der Lohn ermittelt wird (§ 41 Abs. 2 EStG), die Anleitung zum Formular (Nr. 6) auf den Betrieb. Kommt es darauf an, bricht das Programm ab.
+- Löhne in der EÜR: Ob Lohnsteuer und Sozialabgaben am Jahreswechsel als regelmäßig wiederkehrend zählen (§ 11 Abs. 2 Satz 2 EStG). Das amtliche Handbuch nennt nur Vorauszahlungen zur Umsatzsteuer (H 11 EStH). Das Programm fragt nach.
+- Minijob 2027: Die Umlagen für Krankheit, Mutterschaft und Insolvenzgeld. Das Programm nennt die Kosten ohne sie.
+- Geschäftsführergehalt: Ob es ein neueres Rundschreiben zur Sozialversicherung als das vom 01.04.2022 gibt. Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ab welchem Betrag steuerliche Auswirkungen „erheblich“ sind (§ 89 Abs. 2 Satz 1 AO). Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ob beim gemeinsamen Antrag die Auswirkungen aller Beteiligten zusammenzählen. Das Programm zählt zusammen, was eingetragen ist, und weist darauf hin.
 - Verbindliche Auskunft: Wie gegenzurechnen ist, wenn die eigene Ansicht bei einer Steuer oder in einem Jahr teurer wäre, z. B. mehr Gewerbesteuer und dafür weniger Einkommensteuer (§ 35 EStG). Das Programm bricht ab.

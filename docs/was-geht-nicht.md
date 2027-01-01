@@ -36,6 +36,8 @@
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 | **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 | **Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung** | Erwachsene, die nach deutschem Recht erben oder erben könnten | 2025, 2026, 2027 |
+| **Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte** | Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen | 2027 |
+| **Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist** | Arbeitgeber mit einem Lohnprogramm oder Lohnbüro | 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -895,9 +897,61 @@
 
 </details>
 
+**Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte**
+
+- Lohnabrechnung, Nettolohn und Beiträge zur Sozialversicherung je Monat. Dafür brauchst du ein zugelassenes Lohnprogramm oder Lohnbüro
+- Meldungen an Krankenkasse, Minijob-Zentrale, Berufsgenossenschaft, Bundesagentur für Arbeit und Rentenversicherung. Du machst sie selbst oder dein Lohnprogramm
+- Ob ein Gehalt angemessen ist. Das entscheidet das Finanzamt im Einzelfall, feste Beträge gibt es nicht
+- Ob jemand sozialversicherungspflichtig ist. Verbindlich entscheidet das die Deutsche Rentenversicherung Bund
+- Umlagen für Krankheit, Mutterschaft und Insolvenzgeld und der Beitrag zur Berufsgenossenschaft. Sie kommen zu den genannten Kosten dazu
+- Mindestlöhne einzelner Branchen und Tarifverträge. Sie können höher sein als der gesetzliche Mindestlohn
+- Ein Lohn unter dem Mindestlohn, der in den ersten sechs Monaten für vorher Langzeitarbeitslose erlaubt ist (§ 22 Abs. 4 MiLoG)
+- Arbeitsverträge und andere arbeitsrechtliche Fragen, z. B. Kündigung, Urlaub, Arbeitsschutz und Betriebsrat
+- Gehalt für Gesellschafter einer GbR oder anderen Personengesellschaft und für dich selbst als Einzelunternehmer. Dort gibt es keinen Lohn an sich selbst
+- Beschäftigungen, die vor 2027 beginnen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Person wohnt oder arbeitet im Ausland.
+- Ausbildung oder Praktikum, auch während eines Studiums, oder die Person ist unter 18 Jahre alt.
+- Die Person ist mit dir oder einem Gesellschafter verheiratet, verwandt oder verschwägert oder lebt mit ihm zusammen. Das eigene Gehalt als Gesellschafter ist nicht gemeint.
+- Die Arbeit ist von vornherein auf höchstens drei Monate oder 70 Arbeitstage im Jahr begrenzt und soll als kurzfristige Beschäftigung frei von Beiträgen sein.
+- Die Person arbeitet in deinem Privathaushalt, nicht im Betrieb.
+- Du verleihst die Person an andere Firmen, oder sie kommt von einer Zeitarbeitsfirma.
+- Die Person hat noch einen anderen Minijob oder mehrere Arbeitsverhältnisse bei dir. Minijobs werden zusammengezählt (§ 8 Abs. 2 SGB IV). Ein normaler Hauptjob woanders ist nicht gemeint.
+- Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.
+- Nur bei Anstellung und Geschäftsführung: Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge.
+- Die Person hält ihre Anteile nicht selbst, sondern z. B. über eine Holding, oder sie ist gar nicht beteiligt.
+- Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags.
+- Das Gehalt soll auch für Arbeit gelten, die vor dem Vertrag lag.
+
+</details>
+
+**Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist**
+
+- Lohnabrechnung: Lohnsteuer, Soli und Kirchensteuer je Person rechnet ein Lohnprogramm. Das Programm prüft die Summen nicht gegen die einzelnen Löhne
+- Beiträge und Meldungen zur Sozialversicherung, auch an die Minijob-Zentrale
+- Die Pauschsteuer von 2 % für Minijobs. Sie geht an die Minijob-Zentrale und gehört nicht in die Lohnsteuer-Anmeldung
+- Verrechnung mit anderen Steuern, Widerruf der Lastschrift und ergänzende Angaben an das Finanzamt (Kennzahlen 21, 23, 26, 29 und 500)
+- Säumniszuschlag und Verspätungszuschlag ausrechnen. Für den Säumniszuschlag gibt es den Befehl „verspaetet“
+- Versand an das Finanzamt und eine Datei zum Hochladen. Du tippst die Werte selbst in „Mein ELSTER“ oder sendest sie aus dem Lohnprogramm
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Ein Betrag ist negativ, z. B. weil Lohnsteuer neu berechnet oder beim Lohnsteuer-Jahresausgleich erstattet wurde.
+- Im Zeitraum steckt Lohnsteuer für Lohn aus einem anderen Kalenderjahr. Sie ist getrennt anzumelden (§ 41a Abs. 1 Satz 1 Nr. 1 EStG).
+- Jemand zahlt Kirchensteuer an eine andere Gemeinschaft als die evangelische oder die römisch-katholische Kirche, z. B. alt-katholisch oder jüdisch.
+- Du behältst Beiträge zur Arbeitskammer (Saarland) oder zur Arbeitnehmerkammer (Bremen) ein.
+- Du ziehst den Förderbetrag zur betrieblichen Altersversorgung ab (§ 100 EStG).
+- Du betreibst Handelsschiffe und behältst Lohnsteuer der Besatzung ein (§ 41a Abs. 4 EStG).
+- Du gibst eine Haftungserklärung für Anteile ab, die Beschäftigte vergünstigt bekommen haben (§ 19a Abs. 4a EStG).
+- Die Löhne werden an mehreren Orten abgerechnet. Für jede Betriebsstätte ist eine eigene Anmeldung nötig (§ 41a Abs. 1 EStG).
+
+</details>
+
 **Gar nicht enthalten**
 
-- Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber
+- Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnabrechnung für Beschäftigte
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf

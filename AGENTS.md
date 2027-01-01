@@ -19,6 +19,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Abschluss beim Unternehmensregister hinterlegen oder veröffentlichen, Beschluss der Gesellschafter | `.agents/skills/offenlegung/SKILL.md` |
 | Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung | `.agents/skills/gewinnausschuettung/SKILL.md` |
 | Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
+| Jemanden anstellen, Minijob, Gehalt als Geschäftsführer der eigenen GmbH, Lohnsteuer-Anmeldung | `.agents/skills/lohn/SKILL.md` |
 | Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
@@ -116,6 +117,8 @@ pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json,
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern liquidation beispiel/liquidation-2027.json           # auch --json
 pnpm steuern erbfall beispiel/erbfall-2026.json                   # auch --json
+pnpm steuern lohn beispiel/lohn-minijob-2027.json                 # auch --json
+pnpm steuern lohnsteuer beispiel/lohnsteuer-2027.json --zeitraum 2027-Q1  # auch --json
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm abruf qonto --von 2026-01 --bis 2026-03 --ziel <ordner>      # geht ins Netz, auch stripe, siehe docs/abruf.md
