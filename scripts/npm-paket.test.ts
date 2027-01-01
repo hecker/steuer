@@ -33,6 +33,8 @@ const AUFRUFE: readonly string[][] = [
   ["holding", "beispiel/holding-2026.json", "--json"],
   ["holding", "beispiel/holding-2026.json", "--saldenliste"],
   ["feststellung", "beispiel/gbr-feststellung-2025.json", "--anlage", "beispiel/gbr-2025.json", "--json"],
+  ["feststellung", "beispiel/vermietung-feststellung-2025.json", "--anlage", "beispiel/vermietung-gemeinsam-2025.json", "--json"],
+  ["est", "beispiel/gbr-einkommensteuer-2025.json", ...["gbr-2025", "gbr-feststellung-2025", "vermietung-gemeinsam-2025", "vermietung-feststellung-2025"].flatMap((name) => ["--anlage", `beispiel/${name}.json`]), "--json"],
   ["gewerbesteuer", "beispiel/maklerin-2025.json", "--angaben", "beispiel/gewerbesteuer-2025.json", "--json"],
   ["gmbh", "beispiel/gmbh-2026.json", "--angaben", "beispiel/gmbh-abschluss-2026.json", "--json"],
   ["anteilstausch", "beispiel/anteilstausch-2026.json", "--json"],
