@@ -2,6 +2,7 @@ import type { Buchhaltung } from "../buchungen/format.ts";
 import { jahrVon, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/geld.ts";
+import { textpruefungHinweis } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
   type Bilanz, type Gewerbesteuer, type Koerperschaftsteuer, type Posten, type Saldo, type Steueraufwand, type Termin,
@@ -45,6 +46,7 @@ export interface Gmbhabschluss {
 
 export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gründungsjahr, Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge",
+  "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt",
   "Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse",
   "Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer",
   "Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht",
@@ -219,7 +221,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
     },
-    hinweise: [...kapitalhinweise, ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage })],
+    hinweise: [...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage })],
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
   };
 }

@@ -405,6 +405,8 @@ test("UG: halber Verlust des Stammkapitals bricht erst ab 25.000 € ab, Stammka
   assert.ok(klein.hinweise.some((h) => h.includes("§ 5a Abs. 4 GmbHG")));
   bricht(mit("ug", "25000,00", "12500,00", "12500,00"), /§ 49 Abs\. 3 GmbHG/);
   bricht(mit("gmbh", "24999,99", "1,00", "24998,99"), /mindestens 25\.000,00 €.*§ 5 Abs\. 1 GmbHG/);
+  // Halb eingezahlte GmbH: Auf 2000 gehört der Nennbetrag, die Rechtsform bleibt.
+  bricht(mit("gmbh", "12500,00", "1,00", "12499,00"), /ganze Stammkapital laut Gesellschaftsvertrag, nicht der eingezahlte Teil.*Ändere dann nicht die Rechtsform/);
   // Eine frühere UG behält ihre alte Rücklage auch als GmbH.
   const frueher = mit("gmbh", "25000,00", "100,00", "25400,00", { "1500": "25500,00", "2015": "500,00" })();
   assert.equal(posten(frueher.bilanz.passiva)["A.III Gesetzliche Rücklage"], 50_000);
@@ -426,6 +428,9 @@ test("Zinsen und Zuschläge des Finanzamts: abziehbar je nach Steuer, sonst Nach
   bricht(() => mit({}), /Zu welcher Steuer gehört „Verspätungszuschlag“/);
   bricht(() => mit({ text: "Ordnungsgeld" }), /„nicht-abziehbar“/);
   bricht(() => mit({ text: "Gewerbesteuer 2025", kategorie: "nicht-abziehbar" }), /gehört sie zu „steuerzahlung“/);
+  bricht(() => mit({ text: "Gewerbesteuervorauszahlung Q2" }), /gehört sie zu „steuerzahlung“/);
+  bricht(() => mit({ text: "Zahlung Finanzamt" }), /Wofür ging „Zahlung Finanzamt“ an das Finanzamt/);
+  assert.ok(mit({ text: "Überweisung Mai" }).hinweise.some((h) => h.includes("nur am Text und findet nicht alle")));
   const schon = mit({ kategorie: "nicht-abziehbar" });
   assert.equal(schon.koerperschaftsteuer.koerperschaftsteuer, 1_500_000);
   assert.ok(schon.hinweise.some((h) => h.includes("nebenleistung")));

@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "version": "0.1.0",
+    "gemeldet": "2027-01-01",
+    "fehler": "Betroffen ist der Jahresabschluss einer Holding mit dem Befehl „holding“, wenn das Finanzamt Zinsen oder Zuschläge zu Körperschaftsteuer, Soli oder Gewerbesteuer verlangt hat: Als normale Kosten eingetragen minderten sie die Steuer, obwohl sie das nicht dürfen, und die berechnete Steuer war zu niedrig. Bei einer UG ab 25.000 € Stammkapital kam außerdem zu Unrecht ein Teil des Gewinns in die gesetzliche Rücklage.",
+    "wasTun": "Trifft eines davon auf dich zu, nimm die nächste Version oder den aktuellen Stand von „main“. Dort ist beides behoben, auch wenn er bis zur nächsten Freigabe noch 0.1.0 heißt. Trag bei Zinsen und Zuschlägen das Feld „nebenleistung“ ein und rechne neu. Ist die Steuererklärung mit zu niedriger Steuer schon beim Finanzamt, melde und berichtige das sofort (§ 153 AO)."
+  }
+]

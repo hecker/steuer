@@ -80,7 +80,8 @@ Ob Zinsen und Zuschläge des Finanzamts die Steuer mindern, hängt von der Steue
 | `zuschlag` | Verspätungszuschlag, Säumniszuschlag, Zwangsgeld, Verzögerungsgeld und Kosten |
 
 - Betrifft ein Bescheid mehrere Steuern, mach je Steuer eine Buchung.
-- Klingt der Text einer Ausgabe nach Finanzamt und ist die Steuer unklar, bricht das Programm ab und fragt. Es erkennt nur den Text: Schreib ihn so, wie er im Bescheid steht.
+- Klingt der Text einer Ausgabe nach Finanzamt und ist die Steuer unklar, bricht das Programm ab und fragt. Dasselbe gilt für Zahlungen an das Finanzamt ohne klaren Zweck.
+- **Der Text allein zeigt nie alles.** „Überweisung Mai“ erkennt das Programm nicht, und die Steuer wird dann zu niedrig. Schreib den Text so, wie er im Bescheid steht, und geh alle Ausgaben an Finanzamt, Gemeinde und Behörden selbst durch.
 - Zahlt das Finanzamt solche Zinsen zurück, buch eine negative Ausgabe mit demselben Eintrag. Zinsen auf eine Erstattung sind dagegen eine steuerpflichtige Einnahme, auch bei Körperschaft- und Gewerbesteuer.
 
 ### `vorjahr`
@@ -96,6 +97,8 @@ Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--js
 | `steuernErledigt` | `true`, wenn alle Bescheide für frühere Jahre da und bezahlt sind. Der Unterschied zur Rückstellung ist dann Aufwand oder Ertrag dieses Jahres |
 
 ### Konten für `salden`
+
+Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil. Ist es nicht voll eingezahlt, wird der Abschluss nicht unterstützt.
 
 | Vermögen | | Kapital und Schulden | |
 | --- | --- | --- | --- |

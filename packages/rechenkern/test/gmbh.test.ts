@@ -68,7 +68,7 @@ test("Verlust des halben Stammkapitals: UG unter 25.000 € bekommt den Abschlus
   assert.ok(!rechne(...verlust("ug", "1000,00", "499,99", "500,01")).hinweise.some((h) => h.includes("§ 5a")));
   bricht(/§ 49 Abs\. 3 GmbHG/, ...verlust("ug", "25000,00", "12500,00", "12500,00"));
   bricht(/Überschuldung/, ...verlust("ug", "1000,00", "1000,01", "-0,01").map((x, i) => (i === 1 ? angaben("1000,00", {}, { salden: { "1500": "1000,00", "2000": "1000,00" } }) : i === 0 ? [ausgabe("ohne-umsatzsteuer", "2026-03-03", { netto: "1000,01", steuer: "0,00", zahlungsdatum: null })] : x)) as Parameters<typeof rechne>);
-  bricht(/mindestens 25\.000,00 €.*"rechtsform": "ug"/, ...verlust("gmbh", "1000,00", "1,00", "999,00"));
+  bricht(/mindestens 25\.000,00 €.*nicht der eingezahlte Teil.*"rechtsform": "ug"/, ...verlust("gmbh", "1000,00", "1,00", "999,00"));
 });
 
 test("Zinsen und Zuschläge des Finanzamts: abziehbar je nach Steuer (§ 10 Nr. 2 KStG, § 4 Abs. 5b EStG)", () => {
@@ -94,7 +94,7 @@ test("Zinsen und Zuschläge des Finanzamts: abziehbar je nach Steuer (§ 10 Nr. 
   // Klar abziehbar, nicht abziehbar gebucht oder keine Steuer: gerechnet wird nach der Kategorie.
   assert.deepEqual(steuern(mit("Säumniszuschlag Umsatzsteuer", null)), mitAbzug);
   assert.deepEqual(steuern(mit("Zinsen auf Körperschaftsteuer", null, "nichtAbziehbar")), ohne);
-  for (const text of ["Säumniszuschlag Krankenkasse", "Darlehenszinsen Bank", "Zinsen, umsatzsteuerfrei"]) assert.ok(!mit(text, null).hinweise.some((h) => h.includes("nebenleistungen")), text);
+  for (const text of ["Säumniszuschlag Krankenkasse", "Darlehenszinsen Bank", "Zinsen, umsatzsteuerfrei"]) assert.ok(!mit(text, null).hinweise.some((h) => h.includes("sieht nach Zinsen")), text);
   assert.deepEqual(steuern(mit("Verspätungszuschlag Spedition", { steuer: "keine" })), mitAbzug);
 
   const wirft = (muster: RegExp, ...args: Parameters<typeof mit>): void => assert.throws(() => mit(...args), (f) => f instanceof SteuernFehler && muster.test(f.meldungen.join("\n")), String(muster));
@@ -102,6 +102,11 @@ test("Zinsen und Zuschläge des Finanzamts: abziehbar je nach Steuer (§ 10 Nr. 
   assert.deepEqual(steuern(mit("Bußgeld Falschparken", null, "nichtAbziehbar")), ohne);
   wirft(/sonst zählt sie doppelt/, "Gewerbesteuer 2026", null, "nichtAbziehbar");
   assert.deepEqual(steuern(mit("Gewerbesteuererklärung 2025", null, "uebrige")), mitAbzug);
+  for (const text of ["Gewerbesteuervorauszahlung Q2", "KSt 2023"]) wirft(/unter „steuern“, sonst zählt sie doppelt/, text, null, "uebrige");
+  for (const text of ["Zahlung Finanzamt", "Steuernachzahlung 2022"]) for (const kategorie of ["uebrige", "nichtAbziehbar"]) wirft(/Wofür ging .* an das Finanzamt\?/, text, null, kategorie);
+  wirft(/Zu welcher Steuer gehört „FA Berlin Zinsen“/, "FA Berlin Zinsen", null);
+  // Was der Text nicht verrät, rechnet das Programm mit. Der Hinweis dazu steht immer da.
+  assert.ok(mit("Überweisung Mai", null).hinweise.some((h) => h.includes("nur am Text und findet nicht alle")));
   wirft(/„z1“ ist keine Ausgabe|„x“ ist keine Ausgabe/, "Miete", { buchung: "x", steuer: "keine" });
   wirft(/gibt es keine „art“/, "Miete", { steuer: "keine", art: "zuschlag" });
 });

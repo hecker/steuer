@@ -1,6 +1,7 @@
 import { type Tag, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
+import { textpruefungHinweis } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Eintragung, ausfuellhilfe } from "./ausfuellhilfe.ts";
 import { type Abgrenzung, Buchhalter, type Merkposten } from "./buchen.ts";
@@ -148,6 +149,8 @@ export interface Holdingabschluss {
 }
 
 export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht",
+  "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt",
   "Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen",
   "Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen",
   "Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen",
@@ -267,7 +270,7 @@ function erstelleBilanz(h: Holding, j: Journal, ergebnis: Cent, ruecklage: Cent)
 export function pruefeKapital({ jahr, rechtsform, eigenkapital, stammkapital, ruecklage }: { jahr: number; rechtsform: string; eigenkapital: Cent; stammkapital: Cent; ruecklage: Cent }): string[] {
   const mindestens = ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");
   if (rechtsform === "gmbh" && stammkapital < mindestens) {
-    throw new SteuernFehler(`Das Stammkapital beträgt ${alsText(stammkapital)}, bei einer GmbH sind es mindestens ${alsText(mindestens)} (§ 5 Abs. 1 GmbHG). Ist die Gesellschaft eine UG (haftungsbeschränkt)? Dann trag "rechtsform": "ug" ein. Sonst prüf das Konto 2000.`);
+    throw new SteuernFehler(`Das Stammkapital beträgt ${alsText(stammkapital)}, bei einer GmbH sind es mindestens ${alsText(mindestens)} (§ 5 Abs. 1 GmbHG). Auf Konto 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht der eingezahlte Teil (§ 272 Abs. 1 HGB). Ist es noch nicht voll eingezahlt, wird das nicht unterstützt. Ändere dann nicht die Rechtsform, sonst entsteht eine falsche Rücklage. Nur wenn im Vertrag weniger als ${alsText(mindestens)} stehen, ist es eine UG: "rechtsform": "ug".`);
   }
   if (eigenkapital < 0) {
     throw new SteuernFehler("Die Schulden sind höher als das Vermögen (bilanzielle Überschuldung). Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen (§ 15a InsO).");
@@ -472,6 +475,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     },
     hinweise: [
       ...kapitalhinweise,
+      ...(h.vorgaenge.some((v) => v.art === "kosten") ? [textpruefungHinweis("als „nebenleistung“ an den Vorgang", "zu „steuerzahlung“", "nicht-abziehbar")] : []),
       ...umsatzsteuerHinweise(h, umsatzsteuer, merk.umsatzsteuer),
       ...werthaltigkeit(h, j, eigenkapital),
       ...sammleHinweise(h, { kst, gewst, bilanz, merk, freiesKapital: eigenkapital - stammkapital, ergebnis, ruecklage }),

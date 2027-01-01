@@ -103,7 +103,7 @@ Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt 
 | 1300 bis 1309, 1310 | Darlehen an den Gesellschafter, offene Zinsen daraus |
 | 1400, 1410, 1420 | Forderungen: Körperschaftsteuer, Soli, Gewerbesteuer |
 | 1500, 1600 | Bank, im Voraus bezahlte Kosten |
-| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG, auch wenn aus ihr inzwischen eine GmbH wurde |
+| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG, auch wenn aus ihr inzwischen eine GmbH wurde. Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil. Ist es nicht voll eingezahlt, wird das nicht unterstützt |
 | 2020, 2030 | Vortrag, Ergebnis des Vorjahres |
 | 1430, 2410 | Umsatzsteuer: Forderung, Schuld |
 | 2100, 2120, 2130 | Rückstellungen: Gewerbesteuer, Körperschaftsteuer, Soli |
@@ -162,6 +162,8 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 ```
 
 Die Steuer selbst gehört zu `steuerzahlung`. Bußgelder bekommen die Kategorie `nicht-abziehbar`.
+
+Fehlt die Angabe und klingt der `text` nach Finanzamt, fragt das Programm nach. **Der Text allein zeigt nie alles:** „Überweisung Mai“ erkennt es nicht, und die Steuer wird dann zu niedrig. Geh alle Kosten an Finanzamt, Gemeinde und Behörden selbst durch.
 
 Körperschaftsteuer, Soli und Gewerbesteuer für Vorjahre mindern den Gewinn, aber nicht das Einkommen. Das Programm rechnet sie selbst wieder hinzu und zeigt sie eigens.
 
