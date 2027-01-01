@@ -1,7 +1,7 @@
 import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einnahme } from "../buchungen/format.ts";
 import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
 import { kosten } from "../buchungen/zusammenhang.ts";
-import { erinnerungswertHinweis, erinnerungswertJahr, lineareAfa, mitErinnerungswert } from "../euer/afa.ts";
+import { afaregel, anlageAfa, erinnerungswertHinweis } from "../euer/afa.ts";
 import { type Tag, jahrVon, monatVon, monatsende, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
@@ -316,13 +316,13 @@ export class GmbhBuchhalter {
     if (g && b.abschreibung === "gwg" && kauf === "jahr") this.kostenVorGewerbesteuer += vorGewerbesteuer(g, kosten(this.b.firma, b, this.jahr), b.leistungsdatum, null, false);
     const abgang = b.abgang ? this.lage(b.abgang.datum) : "spaeter";
     let rest = 0;
-    const erinnerung = mitErinnerungswert(b, grenzen.wert("erinnerungswert"));
-    if (b.abschreibung === "digital-1-jahr" && (b.buchwertVorjahr ?? 0) > 0 && !erinnerung) throw new SteuernFehler(`Buchung „${b.id}“: Bei „digital-1-jahr“ darf „buchwertVorjahr“ höchstens ${alsText(grenzen.wert("erinnerungswert"))} sein. Wurde über mehrere Jahre abgeschrieben, nimm „linear“.`);
-    if ((b.abschreibung === "linear" || erinnerung) && kauf !== "spaeter" && abgang !== "vorher") {
+    const erinnerungswert = grenzen.wert("erinnerungswert");
+    const regel = afaregel(b, erinnerungswert);
+    if (regel !== "sofort" && kauf !== "spaeter" && abgang !== "vorher") {
       const weg = abgang === "jahr" && b.abgang ? b.abgang.datum : null;
       const wert = kosten(this.b.firma, b, this.jahr);
-      const afa = erinnerung ? erinnerungswertJahr(wert, b.buchwertVorjahr ?? 0, this.jahr, b.id, weg) : lineareAfa(wert, b.leistungsdatum, b.nutzungsdauerJahre ?? 0, this.jahr, b.buchwertVorjahr, b.id, weg);
-      if (erinnerung && afa.buchwertEndeCent > 0) this.erinnerungswerte.push(`„${b.id}“`);
+      const afa = anlageAfa(b, wert, this.jahr, erinnerungswert, weg);
+      if (regel === "erinnerungswert" && afa.buchwertEndeCent > 0) this.erinnerungswerte.push(`„${b.id}“`);
       this.merkeAnfang(konto, afa.buchwertAnfangCent);
       if (kauf === "vorher") this.anlagen.anfangCent += wert;
       if (abgang === "jahr") this.anlagen.abgangCent += wert;

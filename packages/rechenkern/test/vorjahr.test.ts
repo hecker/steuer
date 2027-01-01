@@ -119,12 +119,20 @@ test("Abschluss: gesetzliche Rücklage der UG", () => {
   bricht(() => uebernimm({ einstellungRuecklage: wert("0,00") }), /größer als 0,00/);
 });
 
-test("Abschluss: Rohergebnis lässt den Umsatz offen, fehlender Umsatz ist 0 mit Grund", () => {
+test("Abschluss: Rohergebnis lässt den Umsatz offen, fehlt er ganz, fragt die GmbH nach", () => {
   const roh = uebernimm({ guv: guv(["rohergebnis", "3000,00"], ["aufwand", "2000,00"]) });
   assert.equal("umsatz" in roh.vorjahr, false);
   assert.match(roh.offen.join(), /Rohergebnis \(§ 276 HGB\)/);
   bricht(() => uebernimm({ guv: guv(["rohergebnis", "3000,00"], ["umsatz", "0,00"], ["aufwand", "2000,00"]) }), /schließen sich aus/);
-  const ohne = uebernimm({ guv: guv(["ertrag", "1000,00"]) });
+  // Vielleicht steckt er aus Versehen in „ertrag“.
+  const gmbh = uebernimm({ guv: guv(["ertrag", "1000,00"]) });
+  assert.equal("umsatz" in gmbh.vorjahr, false);
+  assert.match(gmbh.offen.join(), /„umsatz“.*keine Zeile.*„ertrag“.*2025 keinen/);
+  const null0 = uebernimm({ guv: guv(["umsatz", "0,00"], ["ertrag", "1000,00"]) });
+  assert.equal(null0.vorjahr["umsatz"], "0,00");
+  assert.doesNotMatch(null0.offen.join(), /„umsatz“/);
+  // Bei einer Holding ist kein Umsatz der Normalfall.
+  const ohne = uebernimm({ fuer: "holding", guv: guv(["ertrag", "1000,00"]) });
   assert.equal(ohne.vorjahr["umsatz"], "0,00");
   assert.match(ohne.werte.find((w) => w.feld === "umsatz")?.grund ?? "", /kein Umsatz/);
   bricht(() => uebernimm({ guv: [] }), /„guv“ ist leer/);
@@ -141,6 +149,34 @@ test("Abschluss: unbekannte Werte bleiben offen, 0 braucht einen Grund, alles an
   for (const quelle of [undefined, {}, { datei: "a.pdf" }, { datei: " ", seite: 1 }, { datei: "a.pdf", seite: 0 }, { datei: "a.pdf", seite: 1.5 }, { datei: "a.pdf", seite: "1" }]) {
     bricht(() => uebernimm({ jahresergebnis: { betrag: "1000,00", quelle } }), /Fundstelle fehlt/);
   }
+});
+
+test("Abschluss: Verlust im alten Jahr und Verlustvortrag 0 ohne Fundstelle ergibt eine Rückfrage", () => {
+  // Bank 24.000 = 25.000 − 1.000
+  const mit = (ergebnis: "verlust" | "gewinn", weitere: Felder): string => uebernimm(ergebnis === "gewinn" ? { weitere: { ...WEITERE, ...weitere } } : {
+    bilanz: bilanz([zeile("B.IV", "24000,00", ["1500", "24000,00"])], "24000,00", [zeile("A.I", "25000,00", ["2000", "25000,00"]), zeile("A.V", "-1000,00", ["2030", "-1000,00"])]),
+    guv: guv(["umsatz", "3000,00"], ["aufwand", "4000,00"]), jahresergebnis: wert("-1000,00"), weitere: { ...WEITERE, ...weitere },
+  }).hinweise.join("\n");
+  const null0 = { betrag: "0,00", grund: "kein Verlust" };
+  assert.match(mit("verlust", { verlustvortragKoerperschaftsteuer: null0, verlustvortragGewerbesteuer: null0 }), /Verlust von 1\.000,00 €, bei „verlustvortragKoerperschaftsteuer“ und „verlustvortragGewerbesteuer“ steht aber 0/);
+  assert.match(mit("verlust", { verlustvortragGewerbesteuer: null0 }), /, bei „verlustvortragGewerbesteuer“ steht/);
+  // Aus einem Bescheid, noch offen oder mit Gewinn: keine Rückfrage
+  assert.doesNotMatch(mit("verlust", {}), /Stimmt die 0/);
+  assert.doesNotMatch(mit("verlust", { verlustvortragKoerperschaftsteuer: null, verlustvortragGewerbesteuer: null }), /Stimmt die 0/);
+  assert.doesNotMatch(mit("gewinn", { verlustvortragKoerperschaftsteuer: null0 }), /Stimmt die 0/);
+});
+
+test("Abschluss: Anzahlungen, Guthaben und Löhne stehen unter „Noch offen“", () => {
+  // Aktiva: 25.900 Bank + 100. Passiva: 26.000 + 100 = 26.100 Bank.
+  for (const [ziel, posten] of [["1110", "B.I"], ["1310", "B.II"], ["1320", "B.II"], ["1330", "B.II"]] as const) {
+    const u = uebernimm({ bilanz: bilanz([zeile(posten, "100,00", [ziel, "100,00"]), zeile("B.IV", "25900,00", ["1500", "25900,00"])], "26000,00", (GRUND["bilanz"] as Felder)["passiva"] as Felder[]) });
+    assert.match(u.offen.join("\n"), new RegExp(`Anzahlungen.*31\\.12\\.2025 \\(${ziel}\\): einzeln`));
+  }
+  for (const ziel of ["2210", "2420", "2430"]) {
+    const u = uebernimm({ bilanz: bilanz([zeile("B.IV", "26100,00", ["1500", "26100,00"])], "26100,00", [...(GRUND["bilanz"] as Felder)["passiva"] as Felder[], zeile("C", "100,00", [ziel, "100,00"])]) });
+    assert.match(u.offen.join("\n"), new RegExp(`\\(${ziel}\\): einzeln`));
+  }
+  assert.doesNotMatch(uebernimm().offen.join("\n"), /Offene Rechnungen/);
 });
 
 test("Abschluss: jede Ausschlussfrage bricht ab, auch ohne Antwort", () => {
