@@ -279,7 +279,7 @@
 - Gründungsjahr mit Sacheinlage, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
 - E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz
 - Dividenden aus einer Beteiligung ab 10 % im Gründungsjahr
-- Erhöhung des eigenen Stammkapitals, Ausschüttungen mit nicht eingefordertem Stammkapital. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht
+- Erhöhung des eigenen Stammkapitals. Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
 - Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen
@@ -321,6 +321,7 @@
 - E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz
 - Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen, Immobilien und Fahrzeuge
 - Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen
+- Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt
 - Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse
 - Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer
@@ -416,7 +417,6 @@
 - Ausgeschüttet wird Gewinn eines Jahres, dessen Abschluss noch nicht festgestellt ist (Vorabausschüttung).
 - Über den Gewinn aus diesem Abschluss gibt es schon einen anderen Beschluss.
 - Ausgeschüttet wird auch Geld aus der Kapitalrücklage, aus anderen Rücklagen oder aus einer Herabsetzung des Stammkapitals.
-- Ein Teil des Stammkapitals ist noch nicht eingefordert, oder er war es am 1. Januar des Jahres der Auszahlung noch nicht. Wie viel dann ausgeschüttet werden darf, haben wir nicht amtlich belegt (§ 30 Abs. 1 GmbHG).
 - Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile.
 - Statt Geld gibt es Sachwerte, oder die Ausschüttung wird gestundet, verrechnet oder in Raten gezahlt.
 - Die Gesellschaft zahlt den vollen Betrag aus und trägt die Steuer der Gesellschafter selbst.
@@ -1103,7 +1103,7 @@
 - Das Geschäftsjahr endete nicht am 31.12.
 - Die Beträge in Bilanz oder Kontenliste sind auf volle Euro gerundet.
 - In der Bilanz steht ein „nicht durch Eigenkapital gedeckter Fehlbetrag“.
-- Das Stammkapital war nicht voll eingezahlt (ausstehende Einlagen).
+- Stammkapital aus einer Kapitalerhöhung war noch nicht voll eingezahlt. Nicht gemeint ist offenes Stammkapital aus der Gründung: Das geht mit den Konten 1350 und 2005.
 - Es gibt Gewinnrücklagen, die keine gesetzliche Rücklage einer UG sind.
 - Ein Bankkonto war am 31.12. im Minus.
 

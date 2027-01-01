@@ -150,7 +150,7 @@ Gewinn aus früheren Jahren, der in diesem Jahr beschlossen und ausgezahlt wurde
 - `betrag` ist die ganze Ausschüttung vor Steuern. Sie darf nicht höher sein als der Gewinnvortrag samt Ergebnis des Vorjahres.
 - `steuerGezahlt` darf um höchstens 20 Cent vom gerechneten Betrag abweichen, denn das Formular kann anders runden. Der Unterschied ist Ertrag oder Aufwand.
 - Alle drei Tage müssen im Jahr des Abschlusses liegen.
-- Ist ein Teil des Stammkapitals nicht eingefordert oder war er es am 1. Januar, bricht das Programm ab.
+- War am 1. Januar ein Teil des Stammkapitals nicht eingefordert, müssen Rücklagen und Gewinnvortrag nach der Ausschüttung noch mindestens so hoch sein, am 31.12. auch mit dem Ergebnis des Jahres. Dann ist das ganze Stammkapital sicher gedeckt (§ 30 Abs. 1 GmbHG). Sonst bricht das Programm ab.
 - `ausschluss.ausschuettung` bleibt `false`. `true` heißt: Es gab eine Ausschüttung, die hier nicht passt.
 
 ### `vorjahr`
@@ -160,6 +160,7 @@ Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--js
 | Feld | Bedeutung |
 | --- | --- |
 | `salden` | Schlusssalden je Konto, siehe unten. Negativ sind nur Verluste auf 2020 und 2030 und nicht eingefordertes Stammkapital auf 2005 |
+| `stammkapitalLautVertrag` | das ganze Stammkapital am 1. Januar, abgelesen aus Gesellschaftsvertrag oder Handelsregister, nicht von Konto 2000. Weicht Konto 2000 ab, bricht das Programm ab: Dann steht dort z. B. nur der eingezahlte Teil |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | laut Bescheid |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
 | `abgegrenzt` | was schon bezahlt war und in dieses Jahr gehört: `text`, `art` (`umsatz` oder eine Kategorie), `betrag`, `bis` |
@@ -237,7 +238,7 @@ Saldenliste und E-Bilanz entstehen erst, wenn [nichts mehr offen ist](abgabe.md)
 
 - **Geld:** Anfangsbestand und alle Zahlungen müssen genau die Kontostände am 31.12. ergeben. Sonst bricht es ab und nennt den Unterschied. Beim Suchen hilft [`buecher`](buecher.md) mit `--stand 2026-12`.
 - **Vorjahr:** Offene Rechnungen, Anlagen, Darlehen, Rückstellungen und Abgrenzungen müssen einzeln die Salden des Vorjahres ergeben.
-- **Kapital:** Bei Überschuldung gibt es kein Ergebnis. Dasselbe gilt ab 25.000 € Stammkapital, wenn die Hälfte davon verloren ist (§ 49 Abs. 3 GmbHG). Ist sie es nur ohne das nicht eingeforderte Stammkapital, kommt der Abschluss mit dem Rat, die Gesellschafter zur Sicherheit einzuberufen (§ 84 GmbHG). Eine UG mit weniger Stammkapital bekommt dann den Abschluss mit einem Hinweis: Für sie zählt die drohende Zahlungsunfähigkeit (§ 5a Abs. 4 GmbHG).
+- **Kapital:** Bei Überschuldung gibt es kein Ergebnis. Dasselbe gilt ab 25.000 € Stammkapital, wenn die Hälfte davon verloren ist (§ 49 Abs. 3 GmbHG). Ist sie es nur ohne das nicht eingeforderte Stammkapital, kommt der Abschluss mit einem Hinweis. Ab einem Verlust von einem Viertel des Stammkapitals rät er, die Gesellschafter zur Sicherheit sofort einzuberufen (§ 84 GmbHG). Das Viertel haben wir gewählt. Eine UG mit weniger Stammkapital bekommt dann den Abschluss mit einem Hinweis: Für sie zählt die drohende Zahlungsunfähigkeit (§ 5a Abs. 4 GmbHG).
 - **Rücklage der UG:** Ein Viertel des Gewinns, nur solange das Stammkapital unter 25.000 € liegt (§ 5a Abs. 3 und 5 GmbHG).
 - **Lizenzen** stehen in der Buchungsdatei bei den Fremdleistungen. Könnten sie die Gewerbesteuer erhöhen, steht das in den Hinweisen.
 - **Gewerbesteuer:** Liegen Zinsen und alle Kosten, in denen Mieten, Leasing oder Lizenzen stecken können, zusammen über 200.000 €, bricht es ab.

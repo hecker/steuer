@@ -57,9 +57,12 @@ Ausgeschüttet werden kann höchstens Jahresergebnis und Vortrag, ohne die geset
 | Feld | Bedeutung |
 | --- | --- |
 | `eigenkapital` | ganzes Eigenkapital laut Bilanz: Stammkapital, Rücklagen, Vortrag und Jahresergebnis |
+| `nichtEingefordert` | Teil des Stammkapitals, den die Gesellschafter noch nicht eingefordert hatten, sonst `"0,00"`. Er ist im Eigenkapital laut Bilanz schon abgezogen |
 | `einlagekonto` | steuerliches Einlagekonto laut Feststellungsbescheid. Ohne frühere Einlagen `"0,00"` |
 
 Daraus rechnet das Programm, ob ein Teil Rückzahlung von Einlagen ist (§ 27 KStG). Zuerst gilt immer der Gewinn als ausgeschüttet. Wählen lässt sich das nicht.
+
+Ist Stammkapital nicht eingefordert, rechnet das Programm nur, wenn das Eigenkapital nach der Ausschüttung noch das ganze Stammkapital deckt. Dann ist die Grenze aus § 30 Abs. 1 GmbHG sicher eingehalten.
 
 ### `beschluss`
 

@@ -2,7 +2,7 @@ import { type Tag, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Darlehen, HOLDING_NEBENLEISTUNGEN, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
-import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, AUSSCHUETTUNG_OFFEN, bucheEinlagen } from "./einlagen.ts";
+import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, bucheEinlagen, pruefeDeckung } from "./einlagen.ts";
 import { gewerbesteuerBeginn, vorGewerbesteuer } from "./gruendung.ts";
 import { Journal, PROGRAMM, einlagenkonto, falscheSeite, kontenplan } from "./konten.ts";
 import { frageNachNebenleistung, nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
@@ -436,7 +436,8 @@ export class Buchhalter {
     const j = this.journal;
     if (!this.vortragVerfuegbar) this.brich(v, "Vor der Feststellung des Vorjahresabschlusses ist keine Ausschüttung möglich. Vorabausschüttungen werden nicht unterstützt.");
     if (v.betrag > j.saldo("2020")) this.brich(v, `Verfügbar sind nur ${alsText(Math.max(j.saldo("2020"), 0))} Gewinnvortrag. Ausschüttungen aus Rücklagen oder dem laufenden Gewinn werden nicht unterstützt.`);
-    if ((this.h.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0) !== 0 || j.saldo(NICHT_EINGEFORDERT) !== 0) this.brich(v, AUSSCHUETTUNG_OFFEN);
+    const ungedeckt = pruefeDeckung(summe(["2010", "2015", "2020"].map((k) => j.saldo(k))) - v.betrag, 0 - (this.h.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0));
+    if (ungedeckt) this.brich(v, ungedeckt);
     const a = ausschuettung(v.betrag, this.ausschuettbar, this.h.jahr);
     if (a.ausEinlagekonto > this.merk.einlagekonto) this.brich(v, "Das steuerliche Einlagekonto reicht nicht aus. Bitte die Vorjahreswerte prüfen.");
     this.ausschuettbar -= v.betrag - a.ausEinlagekonto;

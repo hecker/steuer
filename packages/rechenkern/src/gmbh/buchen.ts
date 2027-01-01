@@ -7,7 +7,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { frageNachNebenleistung, nebenleistungskonto, nurAbziehbareSteuer, steuerverdacht } from "../gemeinsam/nebenleistungen.ts";
 import { ladeAbzugsgrenzen } from "../gemeinsam/wissen.ts";
-import { AUSSCHUETTUNG_OFFEN, EINLAGENFORDERUNG, NICHT_EINGEFORDERT, bucheEinlagen } from "../holding/einlagen.ts";
+import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, bucheEinlagen, pruefeDeckung } from "../holding/einlagen.ts";
 import { gewerbesteuerBeginn, vorGewerbesteuer } from "../holding/gruendung.ts";
 import { kapitalertragsteuerPasst } from "../holding/steuern.ts";
 import { Journal, PROGRAMM, falscheSeite } from "../holding/konten.ts";
@@ -442,13 +442,14 @@ export class GmbhBuchhalter {
   /** Erst nach dem Umbuchen des Vorjahresergebnisses: Verteilt werden kann nur der Gewinnvortrag. */
   private ausschuettungen(): void {
     const { salden, einlagekonto } = this.a.vorjahr;
-    if (this.a.ausschuettungen.length > 0 && ((salden.get(NICHT_EINGEFORDERT) ?? 0) !== 0 || this.journal.saldo(NICHT_EINGEFORDERT) !== 0)) throw new SteuernFehler(`ausschuettungen: ${AUSSCHUETTUNG_OFFEN}`);
-    // § 27 Abs. 1 Satz 5 KStG, Stand am Ende des Vorjahres
-    let gewinn = Math.max(summe(["2010", "2015", "2020", "2030"].map((k) => salden.get(k) ?? 0)) - einlagekonto, 0);
+    // § 27 Abs. 1 Satz 5 KStG, Stand am Ende des Vorjahres. Das Stammkapital zählt voll, auch wenn ein Teil nicht eingefordert ist (BMF vom 04.06.2003, Rn. 20).
+    let gewinn = Math.max(summe([NICHT_EINGEFORDERT, "2010", "2015", "2020", "2030"].map((k) => salden.get(k) ?? 0)) - einlagekonto, 0);
     for (const x of [...this.a.ausschuettungen].sort((p, q) => (p.ausgezahltAm < q.ausgezahltAm ? -1 : 1))) {
       const ort = `ausschuettungen: ${tagAlsText(x.ausgezahltAm)}`;
       const vortrag = this.journal.saldo("2020");
       if (x.betrag > vortrag) throw new SteuernFehler(`${ort}: Ausgeschüttet sind ${alsText(x.betrag)}, der Gewinnvortrag beträgt nur ${alsText(Math.max(vortrag, 0))}. Rücklagen und Gewinn des laufenden Jahres auszuschütten wird nicht unterstützt.`);
+      const ungedeckt = pruefeDeckung(summe(["2010", "2015", "2020"].map((k) => this.journal.saldo(k))) - x.betrag, 0 - (salden.get(NICHT_EINGEFORDERT) ?? 0));
+      if (ungedeckt) throw new SteuernFehler(`${ort}: ${ungedeckt}`);
       const ausGewinn = Math.min(x.betrag, gewinn);
       gewinn -= ausGewinn;
       this.einlagenrueckgewaehr += x.betrag - ausGewinn;

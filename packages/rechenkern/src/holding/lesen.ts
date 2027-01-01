@@ -10,7 +10,7 @@ import {
   HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Vorjahr,
   WANDLUNG_ANNAHMEN, type Wahlrechte, type Wertminderung, type Zahlung, ZINSMETHODEN, ZWECKE,
 } from "./format.ts";
-import { NICHT_EINGEFORDERT, NUR_NEGATIV, einlagenstand, leseEinlagen, pruefeStand } from "./einlagen.ts";
+import { NICHT_EINGEFORDERT, NUR_NEGATIV, einlagenstand, leseEinlagen, pruefeStand, pruefeVertrag } from "./einlagen.ts";
 import { anfangswerte, leseGruendung, pruefeEinzahlung } from "./gruendung.ts";
 import { einlagenkonto, kontenplan } from "./konten.ts";
 import { abgerundet, vomHundert } from "./steuern.ts";
@@ -99,6 +99,7 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Vorjahr {
       else if (cent !== 0) salden.set(konto, cent);
     }
   }
+  pruefeVertrag(l, salden.get("2000") ?? 0);
   if (!l.hat("feststellung")) l.melde("„feststellung“ fehlt: Tag des Beschlusses über den Vorjahresabschluss, oder null.");
   const feststellung = l.roh("feststellung") === null ? null : l.tag("feststellung");
   if (feststellung !== null && jahrVon(feststellung) < jahr) l.melde(`Der Vorjahresabschluss kann nicht vor dem 01.01.${jahr} festgestellt sein.`);

@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   type Gmbhabschluss, type Holdingabschluss, berechneGmbh, berechneHolding, bereiteOffenlegungVor, erstelleEBilanz, erstelleGmbhEBilanz, leseAbschlussangaben, leseBuchhaltung, leseHolding,
 } from "../src/index.ts";
+import { angaben, rechne as rechneGmbh } from "./gmbh-hilfe.ts";
 import { bricht, werte } from "./hilfe.ts";
 
 // Testdaten werden frei verändert, auch zu ungültigen Dateien.
@@ -95,7 +96,10 @@ test("Halbes Stammkapital: nicht eingefordert ist nicht verloren, negatives Eige
   };
   // Verlust 7.300: Bilanz 25.000 − 12.500 − 7.300 = 5.200, mit dem offenen Teil 17.700. Bank 29.150 − 23.800
   const a = erstes({}, "5350,00", ohneUmsatz("3500,00"));
-  assert.ok(a.hinweise.some((h) => h.includes("5.200,00 €") && h.includes("12.500,00 € nicht eingefordertes Stammkapital sind darin nicht enthalten") && h.includes("Ruft zur Sicherheit sofort die Gesellschafter zusammen") && h.includes("§ 49 Abs. 3") && h.includes("§ 84 GmbHG")));
+  assert.ok(a.hinweise.some((h) => h.includes("12.500,00 € nicht eingefordert und 7.300,00 € durch Verluste verloren. In der Bilanz bleiben 5.200,00 €") && h.includes("Ruft zur Sicherheit sofort die Gesellschafter zusammen") && h.includes("§ 49 Abs. 3") && h.includes("§ 84 GmbHG")));
+  // Ab einem Viertel Verlust, 6.250, klingt der Hinweis dringend. Darunter nicht. Bank 29.150 − 20.300 − Miete
+  const ton = (x: Gmbhabschluss): string => x.hinweise.filter((h) => h.includes("§ 49 Abs. 3")).map((h) => (h.includes("sofort") ? "dringend" : "ruhig")).join();
+  assert.deepEqual([ton(a), ton(erstes({}, "6400,00", ohneUmsatz("2450,00"))), ton(erstes({}, "6400,01", ohneUmsatz("2449,99")))], ["dringend", "dringend", "ruhig"]);
   // Genau 12.500 Verlust: Auch mit dem offenen Teil ist die Hälfte weg. Einen Cent weniger geht.
   bricht(() => erstes({}, "150,00", ohneUmsatz("8700,00")), /Hälfte des Stammkapitals ist verloren/);
   assert.equal(erstes({}, "150,01", ohneUmsatz("8699,99")).jahresergebnisCent, -1249999);
@@ -180,15 +184,23 @@ function holding(einlagen: Datei, bank: string, aendern: (h: Datei) => void = ()
 }
 const rechneHolding = (h: string): Holdingabschluss => berechneHolding(leseHolding(h));
 
-test("Holding: offene Einlagen im Folgejahr, Ausschüttung bricht ab", () => {
+test("Holding: offene Einlagen im Folgejahr, Ausschüttung nur mit voller Deckung", () => {
   const a = rechneHolding(holding(NICHTS, "87500,00"));
   assert.deepEqual([a.bilanz.summeCent, a.bilanz.passiva[0]?.text, a.bilanz.passiva[0]?.betragCent, a.steuerlichesEinlagekontoCent], [8750000, "Eingefordertes Kapital", 1250000, 7500000]);
   const b = rechneHolding(holding({ eingefordert: "12500,00", einzahlungen: [{ datum: "2026-05-04", betrag: "12500,00" }] }, "100000,00"));
   // Die Zahlung auf das Stammkapital ist kein Zugang im Einlagekonto (§ 27 Abs. 1 Satz 1 KStG).
   assert.deepEqual([b.bilanz.summeCent, b.bilanz.nichtEingefordertCent, b.steuerlichesEinlagekontoCent], [10000000, 0, 7500000]);
   const ausschuettung = { art: "ausschuettung", datum: "2026-06-15", text: "Ausschüttung", betrag: "10000,00" };
-  bricht(() => rechneHolding(holding({ eingefordert: "12500,00", einzahlungen: [{ datum: "2026-05-04", betrag: "12500,00" }] }, "110000,00", (h) => { h.vorgaenge = [ausschuettung]; Object.assign(h.vorjahr.salden, { "1500": "107500,00", "2020": "20000,00" }); })), /§ 30 Abs\. 1 GmbHG/);
-  bricht(() => leseHolding(holding(NICHTS, "87500,00", (h) => { h.gesellschaft.rechtsform = "ug"; h.vorjahr.salden["2000"] = "24000,00"; h.vorjahr.salden["1500"] = "86500,00"; })), /§ 5a Abs\. 2 GmbHG/);
+  const GANZ = { eingefordert: "12500,00", einzahlungen: [{ datum: "2026-05-04", betrag: "12500,00" }] };
+  // Gewinn nach § 27 KStG: 107.500 − 25.000 − 75.000 = 7.500, also 2.500 aus Einlagen. Steuer 1.875 + 103,12, noch nicht gezahlt. Bank 107.500 + 12.500 − 10.000 + 1.978,12
+  const c = rechneHolding(holding(GANZ, "111978,12", (h) => { h.vorgaenge = [ausschuettung]; Object.assign(h.vorjahr.salden, { "1500": "107500,00", "2020": "20000,00" }); }));
+  assert.deepEqual([c.steuerlichesEinlagekontoCent, c.bilanz.nichtEingefordertCent], [7250000, 0]);
+  // Ohne Rücklage: Nach 10.000 müssen 12.500 bleiben. Steuer 2.500 + 137,50. Bank 12.500 + 22.500 − 10.000 + 2.637,50
+  const ohne = (bank: string, vortrag: string, ende: string, kosten: Datei[] = []) => () => rechneHolding(holding(NICHTS, ende, (h) => { h.vorgaenge = [ausschuettung, ...kosten]; Object.assign(h.vorjahr, { einlagekonto: "0,00", salden: { "1500": bank, "2000": "25000,00", "2005": "-12500,00", "2020": vortrag } }); }));
+  assert.equal(ohne("35000,00", "22500,00", "27637,50")().bilanz.nichtEingefordertCent, 1250000);
+  bricht(ohne("34999,99", "22499,99", "27637,49"), /Ausschüttung.*bleiben nur 12\.499,99 €.*§ 30 Abs\. 1 GmbHG/);
+  bricht(ohne("35000,00", "22500,00", "27637,49", [{ art: "kosten", datum: "2026-07-01", text: "Porto", kategorie: "sonstige", betrag: "0,01", zahlungsdatum: "2026-07-01" }]), /mit dem Ergebnis dieses Jahres.*12\.499,99 €/);
+  bricht(() => leseHolding(holding(NICHTS, "87500,00", (h) => { h.gesellschaft.rechtsform = "ug"; h.vorjahr.salden["2000"] = h.vorjahr.stammkapitalLautVertrag = "24000,00"; h.vorjahr.salden["1500"] = "86500,00"; })), /§ 5a Abs\. 2 GmbHG/);
   const h = leseHolding(holding(TEIL_2026, "92500,00"));
   const w = werte(erstelleEBilanz(h, berechneHolding(h), "2027-03-01" as never));
   assert.deepEqual([w("bs.ass.currAss.receiv.other.unpaidCapital"), w("BVV.profitLoss.contribution")], ["7500.00", "12500.00"]);
@@ -197,12 +209,12 @@ const TEIL_2026 = { eingefordert: "12500,00", einzahlungen: [{ datum: "2026-03-1
 
 test("Unternehmensregister: gezeichnetes Kapital und offener Teil stehen neben dem eingeforderten Kapital", () => {
   const null2 = { jahr: "0,00", vorjahr: "0,00" };
-  const zeilen = (einlagen: Datei, bank: string, aendern: (d: Datei) => void = () => {}): string[] => {
+  const zeilen = (einlagen: Datei, bank: string, aendern: (d: Datei) => void = () => {}, abschluss: (h: Datei) => void = () => {}): string[] => {
     const d = json("offenlegung-holding-2026.json");
     Object.assign(d, { forderungenUeberEinJahr: null2, schuldenUeberEinJahr: null2, forderungenGegenGesellschafter: null2, schuldenGegenueberGesellschaftern: null2, kredite: [] });
     delete d.beschluss;
     aendern(d);
-    return bereiteOffenlegungVor(JSON.stringify(d), [holding(einlagen, bank)], "2027-06-30" as never).dokument.flatMap((b) => (b.art === "tabelle" && b.betraege ? b.zeilen.map((z) => z.zellen.join("|")) : []));
+    return bereiteOffenlegungVor(JSON.stringify(d), [holding(einlagen, bank, abschluss)], "2027-06-30" as never).dokument.flatMap((b) => (b.art === "tabelle" && b.betraege ? b.zeilen.map((z) => z.zellen.join("|")) : []));
   };
   const n = zeilen(NICHTS, "87500,00");
   const i = n.indexOf("I. Eingefordertes Kapital|12.500,00|12.500,00");
@@ -213,5 +225,23 @@ test("Unternehmensregister: gezeichnetes Kapital und offener Teil stehen neben d
   assert.ok(t.includes("davon eingeforderte, noch nicht eingezahlte Einlagen|7.500,00|0,00"));
   assert.ok(t.includes("Bilanzsumme|100.000,00|87.500,00"));
   const beschluss = { ...json("offenlegung-holding-2026.json").beschluss, ausschuettung: "100,00", auszahlungAm: "2027-07-01" };
-  bricht(() => zeilen(NICHTS, "87500,00", (d) => { d.beschluss = beschluss; }), /§ 30 Abs\. 1 GmbHG/);
+  // Nach 100 € Ausschüttung müssen 12.500 bleiben. Bank 12.500 + Vortrag
+  const mit = (vortrag: string, bank: string) => () => zeilen(NICHTS, bank, (d) => { d.beschluss = beschluss; }, (h) => Object.assign(h.vorjahr, { einlagekonto: "0,00", salden: { "1500": bank, "2000": "25000,00", "2005": "-12500,00", "2020": vortrag } }));
+  assert.ok(mit("12600,00", "25100,00")().includes("I. Eingefordertes Kapital|12.500,00|12.500,00"));
+  bricht(mit("12599,99", "25099,99"), /beschluss: .*bleiben nur 12\.499,99 €.*§ 30 Abs\. 1 GmbHG/);
+});
+
+test("Stammkapital laut Vertrag: Steht auf 2000 nur der eingezahlte Teil, bricht es ab", () => {
+  // Vertrag 50.000, gezahlt 25.000. Die alte Bilanz zeigt nur „Eingefordertes Kapital 25.000“.
+  const gmbh = (vorjahr: Datei, rest: Datei = {}) => () => rechneGmbh([], angaben("30000,00", rest, vorjahr));
+  bricht(gmbh({ stammkapitalLautVertrag: "50000,00" }), /Laut Vertrag beträgt das Stammkapital 50\.000,00 €, auf Konto 2000 stehen 25\.000,00 €/);
+  bricht(gmbh({ stammkapitalLautVertrag: "25000,01" }), /Laut Vertrag/);
+  bricht(gmbh({ stammkapitalLautVertrag: undefined }), /„stammkapitalLautVertrag“ fehlt/);
+  const richtig = { stammkapitalLautVertrag: "50000,00", salden: { "1500": "30000,00", "2000": "50000,00", "2005": "-25000,00", "2020": "5000,00" } };
+  const a = gmbh(richtig, { einlagen: NICHTS })();
+  assert.deepEqual([a.bilanz.gezeichnetesKapitalCent, a.bilanz.nichtEingefordertCent, a.bilanz.summeCent], [5000000, 2500000, 3000000]);
+  assert.equal(a.folgejahr.vorjahr["stammkapitalLautVertrag"], "50000,00");
+  bricht(() => leseHolding(holding(NICHTS, "87500,00", (h) => { h.vorjahr.stammkapitalLautVertrag = "50000,00"; })), /Laut Vertrag beträgt das Stammkapital 50\.000,00 €/);
+  // Auch bei einer UG, für die 2000 allein keinen Fehler zeigt
+  bricht(() => leseHolding(holding(undefined, "0,00", (h) => { h.gesellschaft.rechtsform = "ug"; h.vorjahr.stammkapitalLautVertrag = "2000,00"; h.vorjahr.salden = { "1500": "1000,00", "2000": "1000,00" }; })), /Laut Vertrag beträgt das Stammkapital 2\.000,00 €/);
 });

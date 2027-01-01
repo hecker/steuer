@@ -15,7 +15,7 @@ test("Vorjahr: Abschluss als Text und JSON", () => {
   const { status, stdout, stderr } = cli("vorjahr", abschluss);
   assert.equal(status, 0, stderr);
   assert.match(stdout, /1500 .*30\.000,00 €.*1600 Kasse.*412,50 €.*abschluss-2025\.pdf, Seite 6/);
-  assert.match(stdout, /Noch offen:\n- „abgegrenzt“/);
+  assert.match(stdout, /Noch offen:\n- „stammkapitalLautVertrag“[^\n]*\n- „abgegrenzt“/);
   assert.match(stdout, /sendet nichts/);
   const json = JSON.parse(cli("vorjahr", abschluss, "--json").stdout) as { vorjahr: unknown };
   // Der Text zeigt denselben Abschnitt, den der Mensch kopiert.

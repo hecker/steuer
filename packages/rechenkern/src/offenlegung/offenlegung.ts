@@ -13,7 +13,7 @@ import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { type Posten, type Saldo, berechneHolding } from "../holding/abschluss.ts";
 import { HOLDING_FORMAT } from "../holding/format.ts";
 import { type Konto, kontenplan } from "../holding/konten.ts";
-import { AUSSCHUETTUNG_OFFEN, EINLAGENFORDERUNG, NICHT_EINGEFORDERT } from "../holding/einlagen.ts";
+import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, pruefeDeckung } from "../holding/einlagen.ts";
 import { leseHolding } from "../holding/lesen.ts";
 import type { Groessenklasse, Offenlegung } from "../holding/offenlegung.ts";
 import { type Bilanzzeile, type Registerbilanz, mitDavon, mitNichtEingefordert, registerbilanz } from "./bilanz.ts";
@@ -346,7 +346,9 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
     { text: "eingeforderte, noch nicht eingezahlte Einlagen", jahr: 0 - saldo(EINLAGENFORDERUNG), vorjahr: q.vorjahr.get(EINLAGENFORDERUNG) ?? 0 },
   ], { text: "Forderungen und sonstige Vermögensgegenstände", ...b.forderungen });
   const nichtEingefordert = { jahr: 0 - saldo(NICHT_EINGEFORDERT), vorjahr: 0 - (q.vorjahr.get(NICHT_EINGEFORDERT) ?? 0) };
-  if (nichtEingefordert.jahr > 0 && (d.beschluss?.ausschuettung ?? 0) > 0) throw new SteuernFehler(AUSSCHUETTUNG_OFFEN);
+  const betrag = d.beschluss?.ausschuettung ?? 0;
+  const ungedeckt = betrag > 0 ? pruefeDeckung(summe(["2010", "2015", "2020"].map(saldo)) + q.jahresergebnisCent - q.einstellungRuecklageCent - betrag, nichtEingefordert.jahr) : null;
+  if (ungedeckt) throw new SteuernFehler(`beschluss: ${ungedeckt}`);
   b.passiva = mitNichtEingefordert(b.passiva, { jahr: q.stammkapitalCent, vorjahr: q.vorjahr.get("2000") ?? 0 }, nichtEingefordert);
   b.passiva = mitDavon(b.passiva, "C", [
     { text: "mit einer Restlaufzeit bis zu einem Jahr", jahr: Math.max(schulden.jahr - d.schuldenUeberEinJahr.jahr, 0), vorjahr: Math.max(schulden.vorjahr - d.schuldenUeberEinJahr.vorjahr, 0) },

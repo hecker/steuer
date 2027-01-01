@@ -6,7 +6,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser, leseGeldstaende, leseGesellschaftsangaben, leseNebenleistung } from "../holding/lesen.ts";
-import { NICHT_EINGEFORDERT, NUR_NEGATIV, leseEinlagen } from "../holding/einlagen.ts";
+import { NICHT_EINGEFORDERT, NUR_NEGATIV, leseEinlagen, pruefeVertrag } from "../holding/einlagen.ts";
 import { anfangswerte, leseGruendung } from "../holding/gruendung.ts";
 import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN, type GmbhDarlehen } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
@@ -28,6 +28,7 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"]
     if (seite("aktiv") !== seite("passiv")) l.melde(`Die Salden gehen nicht auf: Vermögen ${alsText(seite("aktiv"))}, Kapital und Schulden ${alsText(seite("passiv"))}.`);
     if ((salden.get("2000") ?? 0) === 0) l.melde("Konto 2000 (Stammkapital) fehlt.");
   }
+  pruefeVertrag(l, salden.get("2000") ?? 0);
   const vorjahr = {
     salden,
     verlustvortragKoerperschaftsteuer: l.positiv("verlustvortragKoerperschaftsteuer"),

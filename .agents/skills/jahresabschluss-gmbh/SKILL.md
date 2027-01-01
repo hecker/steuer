@@ -42,7 +42,8 @@ Geh dann alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gr
 
 Bitte um:
 
-- Abschluss des Vorjahres mit Kontensalden, im Jahr der Gründung Gesellschaftsvertrag und Registerauszug
+- Abschluss des Vorjahres mit Kontensalden, im Jahr der Gründung den Registerauszug
+- Gesellschaftsvertrag, jedes Jahr für die Höhe des Stammkapitals
 - Liste der am 1. Januar offenen Rechnungen, an Kunden und von Lieferanten, und das Anlagenverzeichnis
 - Bescheide: Körperschaftsteuer, Gewerbesteuer, Verlustvorträge, Einlagekonto, Vorauszahlungen
 - Kontoauszüge des ganzen Jahres, auch Kasse und Zahlungsdienste
@@ -56,6 +57,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen.
 
 ## 3. Nachfragen
 
+- **Eigenes Stammkapital, jedes Jahr:** Wie hoch ist es laut Gesellschaftsvertrag oder Handelsregister, und ist es voll eingezahlt? Lass nachsehen und trag die Zahl in `stammkapitalLautVertrag` ein, nicht den Wert aus der alten Bilanz. Steht dort „Eingefordertes Kapital“, ist ein Teil offen. Fehlt noch etwas aus der Gründung, lies `einlagen` in `docs/abschlussdatei.md` und frag, was in diesem Jahr eingefordert und gezahlt wurde. Fehlt etwas aus einer Erhöhung, hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
 - **Über den Jahreswechsel:** Gilt eine Rechnung für einen Zeitraum, z. B. Versicherung, Software-Abo, Wartung? Dann braucht es `abgrenzungen`.
 - **Rückstellungen:** Welche Kosten gehören in das Jahr, aber die Rechnung fehlt noch? Frag nach Jahresabschluss, Steuererklärungen, nicht genommenem Urlaub. Den Betrag nennt der Mensch.
 - **Alte Rückstellungen:** Kam die Rechnung, und wie hoch war sie?

@@ -9,7 +9,7 @@ import {
   VERLUST_GRUENDUNG, berechneFristen, bilanzposten, erstelleGuv, pruefeKapital, vorBeginn,
 } from "../holding/abschluss.ts";
 import { type Eintragung, ausfuellhilfe } from "../holding/ausfuellhilfe.ts";
-import { einlagenhinweise, einlagenstand, pruefeStand } from "../holding/einlagen.ts";
+import { NICHT_EINGEFORDERT, einlagenhinweise, einlagenstand, pruefeDeckung, pruefeStand } from "../holding/einlagen.ts";
 import { type Gruendungsergebnis, eroeffnungsbilanz, gekuerzterFreibetrag, gewerbesteuerBeginn, gruendungshinweise, hochgerechneterUmsatz, pruefeFreibetrag, pruefeGruendungskosten, pruefeEinzahlung } from "../holding/gruendung.ts";
 import type { Buchungssatz, Journal } from "../holding/konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "../holding/offenlegung.ts";
@@ -53,6 +53,7 @@ export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
   "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
   "Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen, Immobilien und Fahrzeuge",
   "Ausschüttungen, die nicht im selben Jahr beschlossen, ausgezahlt und versteuert wurden, Vorabausschüttungen und Auszahlungen aus Rücklagen",
+  "Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt",
   "Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse",
   "Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer",
@@ -198,6 +199,8 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     const fehler = [...new Set([...pruefeStand(einlagenstand((k) => a.vorjahr.salden.get(k) ?? 0), firma.rechtsform, a.jahr, false), ...pruefeStand(stand, firma.rechtsform, a.jahr, true)])];
     if (fehler.length > 0) throw new SteuernFehler(fehler);
   }
+  const ungedeckt = a.ausschuettungen.length > 0 ? pruefeDeckung(eigenkapital - stammkapital + stand.nichtEingefordert, 0 - (a.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
+  if (ungedeckt) throw new SteuernFehler(`ausschuettungen: ${ungedeckt}`);
   const kapitalhinweise = pruefeKapital({ jahr: a.jahr, rechtsform: firma.rechtsform, eigenkapital, stammkapital, nichtEingefordert: stand.nichtEingefordert, ruecklage: j.saldo("2015") });
   const ug = ugRegelnGelten(firma.rechtsform, stammkapital, a.jahr);
   const ruecklage = ug ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), a.jahr) : 0;
@@ -247,6 +250,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     folgejahr: {
       vorjahr: {
         salden: Object.fromEntries(schlusssalden.filter(([, cent]) => cent !== 0).map(([konto, cent]) => [konto, alsEingabe(cent)])),
+        stammkapitalLautVertrag: alsEingabe(stammkapital),
         verlustvortragKoerperschaftsteuer: alsEingabe(kst.verlustvortragJahresende),
         verlustvortragGewerbesteuer: alsEingabe(gewst.verlustvortragJahresende),
         einlagekonto: alsEingabe(einlagekonto),

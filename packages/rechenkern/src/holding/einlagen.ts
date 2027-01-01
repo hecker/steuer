@@ -107,10 +107,27 @@ export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen 
     ].join(" "),
     ...zinsen,
     ...(quelle && "eintragung" in quelle ? [] : [NUR_SUMME]),
-    ...(s.nichtEingefordert > 0 ? [`Solange Stammkapital nicht eingefordert ist, rechnet dieses Programm keine Ausschüttung.${holding ? " Der verfügbare Gewinn im Ergebnis ist deshalb nur der Gewinn laut Bilanz." : ""}`] : []),
+    ...(s.nichtEingefordert > 0 ? [`Ausschütten rechnet dieses Programm nur, wenn danach Rücklagen und Gewinnvortrag noch mindestens ${alsText(s.nichtEingefordert)} betragen, so viel wie am Anfang des Jahres nicht eingefordert ist.${holding ? " Der verfügbare Gewinn im Ergebnis ist der Gewinn laut Bilanz, ohne diese Grenze." : ""}`] : []),
   ];
 }
 
-/** Ausschüttung mit nicht eingefordertem Stammkapital: Die Steuerformel ist klar (BMF vom 04.06.2003, Rn. 20), die Grenze nach § 30 GmbHG nicht. */
-export const AUSSCHUETTUNG_OFFEN = "Ein Teil des Stammkapitals war zu Beginn des Jahres oder ist noch nicht eingefordert. Wie viel dann ausgeschüttet werden darf, ohne das Stammkapital anzugreifen (§ 30 Abs. 1 GmbHG), haben wir nicht amtlich belegt. Das wird nicht unterstützt.";
+/**
+ * Mit nicht eingefordertem Stammkapital rechnet das Programm nur den sicheren Fall: Auch ohne den offenen Teil deckt das Vermögen nach der
+ * Ausschüttung noch das ganze Stammkapital. Mehr kann § 30 Abs. 1 GmbHG nicht verlangen. Ob weniger reicht, ist nicht amtlich belegt.
+ * `ruecklagen`: Rücklagen, Vortrag und Ergebnis nach der Ausschüttung. `offen`: am 1. Januar des Jahres der Ausschüttung nicht eingefordert.
+ */
+export function pruefeDeckung(ruecklagen: Cent, offen: Cent, mitErgebnis = false): string | null {
+  if (offen === 0 || ruecklagen >= offen) return null;
+  return `Am Anfang des Jahres der Ausschüttung waren ${alsText(offen)} vom Stammkapital nicht eingefordert. Sicher erlaubt ist die Ausschüttung, wenn danach Rücklagen und Gewinnvortrag ${mitErgebnis ? "mit dem Ergebnis dieses Jahres " : ""}noch mindestens so hoch sind. Hier ${ruecklagen < 0 ? "fehlen sogar" : "bleiben nur"} ${alsText(Math.abs(ruecklagen))}. Ob das Stammkapital trotzdem unberührt bleibt (§ 30 Abs. 1 GmbHG), haben wir nicht amtlich belegt. Das wird nicht unterstützt. Ist alles eingefordert, gilt diese Grenze ab dem nächsten Jahr nicht mehr.`;
+}
 
+/** Das Stammkapital laut Vertrag als eigene Angabe: Steht auf 2000 nur der eingezahlte Teil, ginge die Bilanz sonst trotzdem auf. */
+export function pruefeVertrag(l: HoldingLeser, konto2000: Cent): void {
+  if (!l.hat("stammkapitalLautVertrag")) {
+    return l.melde("„stammkapitalLautVertrag“ fehlt: das ganze Stammkapital am 1. Januar, wie es im Gesellschaftsvertrag oder Handelsregister steht. Bitte dort nachsehen und nicht von Konto 2000 abschreiben. So fällt auf, wenn in der alten Bilanz nur der eingezahlte Teil steht.");
+  }
+  const vertrag = l.groesserNull("stammkapitalLautVertrag");
+  if (vertrag > 0 && konto2000 > 0 && vertrag !== konto2000) {
+    l.melde(`Laut Vertrag beträgt das Stammkapital ${alsText(vertrag)}, auf Konto 2000 stehen ${alsText(konto2000)}. Auf 2000 gehört das ganze Stammkapital. Ist ein Teil noch nicht gezahlt, steht er auf 1350 (eingefordert) oder mit Minus auf 2005 (nicht eingefordert), siehe „einlagen“ in docs/abschlussdatei.md (§ 272 Abs. 1 HGB).`);
+  }
+}

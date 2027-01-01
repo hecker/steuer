@@ -218,7 +218,7 @@ Meist einen Monat, nachdem er als bekannt gegeben gilt. Das ist nicht das Datum 
 
 Die Umsatzsteuer-Voranmeldung geht für jede GmbH und UG. Den Jahresabschluss mit Bilanz, Körperschaft- und Gewerbesteuer gibt es für zwei Fälle:
 
-- **Laufendes Geschäft** (`pnpm steuern gmbh`): kleine GmbH oder UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist.
+- **Laufendes Geschäft** (`pnpm steuern gmbh`): kleine GmbH oder UG, auch mit Angestellten und im Jahr der Gründung. Bei einer GmbH darf ein Teil des Stammkapitals noch offen sein.
 - **Kleine Holding** (`pnpm steuern holding`): ein Gesellschafter, keine Angestellten, keine eigenen Umsätze, Beteiligungen nur an Kapitalgesellschaften in Deutschland.
 
 Alle Bedingungen stehen in der [Liste](docs/was-geht-nicht.md).

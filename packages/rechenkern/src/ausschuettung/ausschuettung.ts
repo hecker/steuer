@@ -154,6 +154,7 @@ function sammleHinweise(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung,
     ...(spaeter(d) ? [`Ausgezahlt wurde erst am ${tagAlsText(d.ausgezahltAm ?? d.auszahlungAm)}. Die Steuer war trotzdem am beschlossenen Tag fällig, dem ${tagAlsText(d.auszahlungAm)} (§ 44 Abs. 2 EStG).`] : []),
     "Die Steuer wird auch abgezogen, wenn ein Gesellschafter das Teileinkünfteverfahren nutzt oder selbst eine GmbH ist. Ein Freistellungsauftrag gilt bei der eigenen GmbH nicht.",
     "Behält die Gesellschaft zu wenig ein oder führt sie zu spät ab, haftet sie dafür (§ 44 Abs. 5 EStG).",
+    ...(d.vorjahresende.nichtEingefordert > 0 ? [`${alsText(d.vorjahresende.nichtEingefordert)} vom Stammkapital waren am 31.12.${jahrVon(d.auszahlungAm) - 1} nicht eingefordert. Hat die Gesellschaft seitdem Verlust gemacht, kann die Auszahlung das Stammkapital angreifen (§ 30 Abs. 1 GmbHG). Das sieht das Programm hier nicht, erst der Abschluss prüft es. Schaut vorher auf die aktuellen Zahlen.`] : []),
     ...(verwendet > 0 ? ["Vergleiche das Einlagekonto mit dem letzten Feststellungsbescheid, bevor du bescheinigst. Ist in der Bescheinigung zu wenig Einlagenrückgewähr genannt, lässt sich das nicht mehr ändern. Ist zu viel genannt, haftet die Gesellschaft für die Steuer (§ 27 Abs. 5 KStG). Gib die Bescheinigung gleich nach der Auszahlung aus."] : []),
     ...(d.vorjahresende.einlagekonto > 0 && verwendet === 0 ? ["Das Einlagekonto bleibt, wie es ist: Zuerst gilt immer der Gewinn als ausgeschüttet (§ 27 Abs. 1 Satz 3 KStG). Die Gesellschafter können das nicht anders wählen."] : []),
     ...(d.gesellschafter.some((g) => g.privat !== null) ? ["Der private Vergleich rechnet nur mit deinen Angaben. Er ist keine Empfehlung. Das Finanzamt rundet anders, kleine Abweichungen sind normal."] : []),
@@ -169,6 +170,7 @@ export function berechneAusschuettung(inhalt: string, heute: Tag): Ausschuettung
   const jahr = jahrVon(d.auszahlungAm);
   const w = ladeWissen("ausschuettung", jahr);
 
+  // Auch mit offenem Stammkapital zählt der volle Nennbetrag (BMF vom 04.06.2003, Rn. 20).
   const gewinn = Math.max(d.vorjahresende.eigenkapital - d.stammkapital - d.vorjahresende.einlagekonto, 0);
   const frueherAusEinlagen = Math.max(d.fruehereAusschuettungen - gewinn, 0);
   const verwendet = Math.max(d.betrag - Math.max(gewinn - d.fruehereAusschuettungen, 0), 0);

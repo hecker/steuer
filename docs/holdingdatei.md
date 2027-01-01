@@ -100,7 +100,7 @@ Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `ko
 
 - **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
 - **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, gib `zeitraum` an, auch wenn er vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
-- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das mit `eingefordert`, siehe [Abschlussdatei](abschlussdatei.md#gruendung). In den Jahren danach gehört der Abschnitt [`einlagen`](abschlussdatei.md#einlagen) dazu. Solange ein Teil nicht eingefordert ist, bricht jede Ausschüttung ab.
+- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das mit `eingefordert`, siehe [Abschlussdatei](abschlussdatei.md#gruendung). In den Jahren danach gehört der Abschnitt [`einlagen`](abschlussdatei.md#einlagen) dazu. War am 1. Januar ein Teil nicht eingefordert, geht eine Ausschüttung nur, wenn Rücklagen und Gewinnvortrag danach noch mindestens so hoch sind.
 - **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
 - **Auch das bricht ab:** Dividenden aus einer Beteiligung ab 10 %, und Kauf, Verkauf oder verliehenes Geld vor dem Beginn der Gewerbesteuer.
 - **Umsatzsteuer:** Wer 2027 als Unternehmer anfängt, meldet jeden Monat (§ 18 Abs. 2 Satz 4 UStG).
@@ -110,6 +110,7 @@ Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `ko
 | Feld | Bedeutung |
 | --- | --- |
 | `salden` | Schlusssaldo je Konto, positiv auf der üblichen Seite. Verluste auf 2020 und 2030 sind negativ, auch nicht eingefordertes Stammkapital auf 2005. |
+| `stammkapitalLautVertrag` | das ganze Stammkapital am 1. Januar, abgelesen aus Gesellschaftsvertrag oder Handelsregister. Weicht Konto 2000 ab, bricht das Programm ab |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | aus den **Bescheiden**, nicht aus der Bilanz |
 | `feststellung` | Tag des Beschlusses über den Vorjahresabschluss, oder `null` |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |

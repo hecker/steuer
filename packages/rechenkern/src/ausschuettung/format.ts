@@ -10,7 +10,6 @@ export const AUSSCHUETTUNG_AUSSCHLUESSE = {
   vorab: "Ausgeschüttet wird Gewinn eines Jahres, dessen Abschluss noch nicht festgestellt ist (Vorabausschüttung).",
   schonVerwendet: "Über den Gewinn aus diesem Abschluss gibt es schon einen anderen Beschluss.",
   ruecklagen: "Ausgeschüttet wird auch Geld aus der Kapitalrücklage, aus anderen Rücklagen oder aus einer Herabsetzung des Stammkapitals.",
-  nichtEingefordert: "Ein Teil des Stammkapitals ist noch nicht eingefordert, oder er war es am 1. Januar des Jahres der Auszahlung noch nicht. Wie viel dann ausgeschüttet werden darf, haben wir nicht amtlich belegt (§ 30 Abs. 1 GmbHG).",
   nichtNachAnteilen: "Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile.",
   keinGeld: "Statt Geld gibt es Sachwerte, oder die Ausschüttung wird gestundet, verrechnet oder in Raten gezahlt.",
   steuerUebernommen: "Die Gesellschaft zahlt den vollen Betrag aus und trägt die Steuer der Gesellschafter selbst.",
@@ -66,8 +65,8 @@ export interface Ausschuettungsdatei {
   stammkapital: Cent;
   /** Der festgestellte Abschluss, aus dem ausgeschüttet wird. `spaeterAusgeschuettet`: nach seinem Ende bis zum 31.12. vor dem Jahr der Auszahlung. `spaetererVerlust`: im selben Zeitraum, nur UG */
   abschluss: { jahr: number; festgestelltAm: Tag; jahresergebnis: Cent; vortrag: Cent; gesetzlicheRuecklage: Cent; spaeterAusgeschuettet: Cent; spaetererVerlust: Cent };
-  /** Stand am 31.12. vor dem Jahr der Auszahlung (§ 27 Abs. 1 Satz 3 und 5 KStG) */
-  vorjahresende: { eigenkapital: Cent; einlagekonto: Cent };
+  /** Stand am 31.12. vor dem Jahr der Auszahlung (§ 27 Abs. 1 Satz 3 und 5 KStG). `nichtEingefordert`: Teil des Stammkapitals, der im Eigenkapital abgezogen ist */
+  vorjahresende: { eigenkapital: Cent; nichtEingefordert: Cent; einlagekonto: Cent };
   /** Ausschüttungen, die im Jahr der Auszahlung schon geflossen sind */
   fruehereAusschuettungen: Cent;
   ort: string;
