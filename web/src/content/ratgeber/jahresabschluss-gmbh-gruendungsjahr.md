@@ -65,7 +65,7 @@ Daneben steht der Rest: gezeichnetes Kapital 25.000 Euro, davon 12.500 Euro noch
 
 ## Der erste Jahresabschluss
 
-Die Teeschule wurde am 18. Mai eingetragen und hat am 1. Juni eröffnet. Bis Dezember sind auch die zweiten 12.500 Euro eingezahlt. Der Hebesatz ist 410 %.
+Die Teeschule wurde am 18. Mai eingetragen und hat am 1. Juni eröffnet. Bis Dezember sind auch die zweiten 12.500 Euro eingezahlt. Der Hebesatz ist 410&nbsp;%.
 
 | 10.04. bis 31.12.2026 | Euro |
 | --- | --- |
@@ -73,7 +73,7 @@ Die Teeschule wurde am 18. Mai eingetragen und hat am 1. Juni eröffnet. Bis Dez
 | Abschreibung | −450,00 |
 | übrige Kosten | −6.850,00 |
 | **Ergebnis vor Steuern** | **17.700,00** |
-| Körperschaft&shy;steuer 15 % | −2.655,00 |
+| Körperschaft&shy;steuer 15&nbsp;% | −2.655,00 |
 | Soli | −146,02 |
 | Gewerbe&shy;steuer | −2.812,60 |
 | **Jahres&shy;überschuss** | **12.086,38** |

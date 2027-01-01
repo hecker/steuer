@@ -38,20 +38,20 @@ Erfunden: Alle Anteile der Birkenblatt Software GmbH gehen am 30. September 2026
 
 | | privat | Holding, von Anfang an |
 | --- | --- | --- |
-| steuer&shy;pflichtig | 60 %: 279.000&nbsp;€ | 5 %: 23.250&nbsp;€ |
+| steuer&shy;pflichtig | 60&nbsp;%: 279.000&nbsp;€ | 5&nbsp;%: 23.250&nbsp;€ |
 | Steuer | 127.177,78&nbsp;€ | 7.007,98&nbsp;€ |
 | **es bleiben** | **362.822,22&nbsp;€ bei dir** | **482.992,02&nbsp;€ in der Holding** |
 
-Privat ist mit 80.000 Euro übrigem Einkommen gerechnet, die Holding mit Hebesatz 410 %. Kirchensteuer fehlt.
+Privat ist mit 80.000 Euro übrigem Einkommen gerechnet, die Holding mit Hebesatz 410&nbsp;%. Kirchensteuer fehlt.
 
 **Die beiden Zahlen sind nicht direkt vergleichbar.** Schüttet die Holding den ganzen Gewinn aus, kommen davon 337.196,62 Euro bei dir an. Die 25.000 Euro Einsatz liegen dann noch in der Holding. Der Vorteil der Holding ist also vor allem, dass mehr Geld für neue Anlagen bleibt, solange du es nicht privat brauchst.
 
-**Selbst nachrechnen:** `pnpm steuern firmenverkauf beispiel/firmenverkauf-2026.json` zeigt die private Seite. Für die Holding steht `beispiel/firmenverkauf-holding-2027.json` bereit, mit anderen Zahlen und einer verletzten Sperrfrist. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/verkaufsdatei.md). Verluste, Raten und Preise, die vom späteren Erfolg abhängen, rechnet das Programm nicht.
+**Selbst nachrechnen:** `pnpm steuern firmenverkauf beispiel/firmenverkauf-2026.json` zeigt die private Seite. `pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage beispiel/anteilstausch-2026.json` zeigt eine Holding, mit anderen Zahlen und einer verletzten Sperrfrist. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/verkaufsdatei.md). Verluste, Raten und Preise, die vom späteren Erfolg abhängen, rechnet das Programm nicht.
 
 ## Was privat gilt
 
-- **Ab 1 %:** Es reicht, wenn du irgendwann in den letzten fünf Jahren mindestens 1 % hattest. Lagst du immer darunter, gilt die Steuer auf Kapitalerträge.
-- **Freibetrag:** Bei 100 % der Anteile höchstens 9.060 Euro. Er schrumpft ab 36.100 Euro Gewinn und ist bei größeren Verkäufen weg. Für kleinere Anteile gilt er nur anteilig.
+- **Ab 1&nbsp;%:** Es reicht, wenn du irgendwann in den letzten fünf Jahren mindestens 1&nbsp;% hattest. Lagst du immer darunter, gilt die Steuer auf Kapitalerträge.
+- **Freibetrag:** Bei 100&nbsp;% der Anteile höchstens 9.060 Euro. Er schrumpft ab 36.100 Euro Gewinn und ist bei größeren Verkäufen weg. Für kleinere Anteile gilt er nur anteilig.
 - **Kein ermäßigter Steuersatz:** Die „Fünftelregelung“ gibt es für diesen Gewinn nicht.
 - **Welches Jahr?** Es zählt der Tag, an dem die Anteile übergehen. Wann das Geld kommt, ist meistens egal.
 - **Erklärung:** Für einen Verkauf 2026 bis zum 2. August 2027, ohne Steuerberatung.
@@ -65,11 +65,11 @@ Das hilft kurz vor dem Verkauf in der Regel nicht.
 - **Anteile an die Holding verkaufen** ist selbst ein Verkauf. Du versteuerst den Gewinn sofort.
 - **Anteile steuerfrei einbringen** geht unter Bedingungen, startet aber eine Sperrfrist von sieben Jahren. Verkauft die Holding vorher, versteuerst du den damaligen Wertzuwachs rückwirkend. Je volles Jahr fällt ein Siebtel weg.
 
-Im zweiten Beispiel des Programms verkauft eine Holding elf Monate nach dem Einbringen. Sie zahlt 13.461,21 Euro. Zusätzlich muss der Gründer rückwirkend 700.000 Euro Gewinn versteuern, zu 60 %. Mehr dazu steht in [Anteile in die Holding einbringen](/ratgeber/gmbh-anteile-in-holding-einbringen).
+Im zweiten Beispiel des Programms verkauft eine Holding elf Monate nach dem Einbringen. Sie zahlt 13.461,21 Euro. Zusätzlich muss der Gründer rückwirkend 700.000 Euro Gewinn versteuern, zu 60&nbsp;%. Mehr dazu steht in [Anteile in die Holding einbringen](/ratgeber/gmbh-anteile-in-holding-einbringen).
 
 ## Anteile für 1 Euro abgeben
 
-Auch das ist ein Verkauf. Sind die Anteile mehr wert, klär die Folgen vorher, vor allem unter Angehörigen. Ist die GmbH wirklich nichts mehr wert, entsteht ab 1 % ein Verlust, der privat zu 60 % zählen kann.
+Auch das ist ein Verkauf. Sind die Anteile mehr wert, klär die Folgen vorher, vor allem unter Angehörigen. Ist die GmbH wirklich nichts mehr wert, entsteht ab 1&nbsp;% ein Verlust, der privat zu 60&nbsp;% zählen kann.
 
 ## Häufige Fehler
 

@@ -44,7 +44,7 @@ quellen:
 | --- | --- | --- |
 | GbR | Feststellungs&shy;erklärung mit [EÜR](/ratgeber/euer-selber-machen) | bei gemeinsamem Gewinn oder Verlust |
 | GbR | Umsatz&shy;steuer | nach den normalen Regeln für Unternehmen |
-| GbR | Gewerbe&shy;steuer | bei einem Gewerbe mit mehr als 24.500&nbsp;€ Gewerbe&shy;ertrag |
+| GbR | Gewerbe&shy;steuer | bei einem Gewerbe mit mehr als 24.500&nbsp;€ Gewerbe&shy;ertrag, mit festgestelltem Gewerbe&shy;verlust aus dem Vorjahr oder nach Aufforderung |
 | jede Person | Einkommen&shy;steuer | mit ihrem Anteil |
 
 Ohne Steuerberatung ist die Feststellungserklärung für 2026 am **2. August 2027** fällig. Sie geht nur elektronisch, zum Beispiel über „Mein ELSTER“.
@@ -79,7 +79,7 @@ Mias Vergütung ist kein Lohn. Sie zählt bei ihr wieder zum Gewinn, obwohl die 
 
 ## Und die Gewerbesteuer?
 
-Sie trifft nur ein Gewerbe. Arbeiten alle in einem freien Beruf, fällt keine an. Im Beispiel rechnet das Programm mit Vergütungen und eigenen Kosten und kommt bei einem Hebesatz von 410 % auf geschätzt 6.814,20 Euro. Zahlen muss die GbR.
+Sie trifft nur ein Gewerbe. Arbeiten alle in einem freien Beruf, fällt keine an. Im Beispiel rechnet das Programm mit Vergütungen und eigenen Kosten und kommt bei einem Hebesatz von 410&nbsp;% auf geschätzt 6.814,20 Euro. Zahlen muss die GbR.
 
 Jede Person bekommt ein Drittel davon bei der eigenen Einkommensteuer berücksichtigt. Dafür zählt nur der feste Anteil. Bens Vorab-Gewinn und Mias Vergütung ändern daran nichts. Wie die Anrechnung funktioniert, steht in [Gewerbesteuer berechnen](/ratgeber/gewerbesteuer-berechnen).
 

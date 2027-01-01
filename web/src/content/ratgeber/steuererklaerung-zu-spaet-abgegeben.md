@@ -59,7 +59,7 @@ Mit erfundenen Zahlen: Die Erklärung für 2025 war am 31. Juli 2026 fällig und
 | 20.000&nbsp;€ Steuer, 2.000&nbsp;€ voraus&shy;gezahlt | 90&nbsp;€ |
 | 6.000&nbsp;€ Steuer, 6.500&nbsp;€ voraus&shy;gezahlt, also Erstattung | 50&nbsp;€ |
 
-Je angefangenem Monat sind es 0,25 % der Steuer, die nach Vorauszahlungen und Lohnsteuer übrig bleibt, mindestens 25 Euro. In allen drei Fällen kann das Finanzamt auch auf den Zuschlag verzichten.
+Je angefangenem Monat sind es 0,25&nbsp;% der Steuer, die nach Vorauszahlungen und Lohnsteuer übrig bleibt, mindestens 25 Euro. Gerechnet ist ohne Soli. Ob das Finanzamt ihn mitzählt, ist nicht ausdrücklich geregelt. In allen drei Fällen kann das Finanzamt auch auf den Zuschlag verzichten.
 
 **Bei einer Erstattung** muss es selbst nach Ende Februar keinen festsetzen. Es darf aber.
 
@@ -68,15 +68,15 @@ Je angefangenem Monat sind es 0,25 % der Steuer, die nach Vorauszahlungen und Lo
 Hier gibt es zwei getrennte Zuschläge:
 
 - **Zu spät angemeldet:** Das Gesetz nennt keinen festen Satz. Das Finanzamt schaut, wie lange und wie oft du zu spät bist und wie hoch die Steuer ist.
-- **Zu spät gezahlt:** 1 % je angefangenem Monat. Das entsteht von selbst, ohne Bescheid. Bei einer Überweisung bleiben die ersten drei Tage frei.
+- **Zu spät gezahlt:** 1&nbsp;% je angefangenem Monat. Das entsteht von selbst, ohne Bescheid. Bei einer Überweisung bleiben die ersten drei Tage frei.
 
-**Beispiel:** Im dritten Quartal 2026 sind 1.230 Euro Umsatzsteuer fällig, letzter Tag ist der 12. Oktober. Angemeldet wird am 14. Oktober. Erst damit beginnt die Säumnis, und die freien Tage enden am 19. Oktober. Das Geld kommt am 20. Oktober an: **12 Euro** Säumniszuschlag, 1 % von abgerundet 1.200 Euro.
+**Beispiel:** Im dritten Quartal 2026 sind 1.230 Euro Umsatzsteuer fällig, letzter Tag ist der 12. Oktober. Angemeldet wird am 14. Oktober. Erst damit beginnt die Säumnis, und die freien Tage enden am 19. Oktober. Das Geld kommt am 20. Oktober an: **12 Euro** Säumniszuschlag, 1&nbsp;% von abgerundet 1.200 Euro.
 
 Brauchst du regelmäßig mehr Zeit, hilft die [Dauerfristverlängerung](/ratgeber/dauerfristverlaengerung-sondervorauszahlung).
 
 ## Zinsen kommen erst später
 
-Zinsen auf eine Nachzahlung für 2025 beginnen am 1. April 2027. Seit Januar 2027 sind es 0,3 % je vollem Monat, davor 0,15 %. Sie hängen davon ab, wann der Bescheid kommt, und können dich auch treffen, wenn du pünktlich warst.
+Zinsen auf eine Nachzahlung für 2025 beginnen am 1. April 2027. Seit Januar 2027 sind es 0,3&nbsp;% je vollem Monat, davor 0,15&nbsp;%. Sie hängen davon ab, wann der Bescheid kommt, und können dich auch treffen, wenn du pünktlich warst.
 
 ## Was du jetzt tun kannst
 

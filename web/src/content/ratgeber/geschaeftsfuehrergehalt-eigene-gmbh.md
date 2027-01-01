@@ -26,6 +26,8 @@ quellen:
     url: https://www.tk.de/resource/blob/2125872/98c302ed0a2e34b32bb95ac5e3f5e1ba/rs-statusfeststellung-01-04-2022-data.pdf
   - text: "§ 39e EStG: Steuerdaten abrufen"
     url: https://www.gesetze-im-internet.de/estg/__39e.html
+  - text: "§ 41 EStG: Betriebsstätte für den Lohn"
+    url: https://www.gesetze-im-internet.de/estg/__41.html
   - text: "§ 41a EStG: Lohnsteuer-Anmeldung"
     url: https://www.gesetze-im-internet.de/estg/__41a.html
   - text: "§ 41b EStG: Lohnsteuerbescheinigung"
@@ -70,9 +72,11 @@ Im Beispiel muss beides bis zum 31. März 2027 unterschrieben sein. Eine Erhöhu
 
 | Dein Anteil | in der Regel |
 | --- | --- |
-| 50 % oder mehr | nicht pflichtig |
-| unter 50 %, du kannst aber jeden Beschluss verhindern | nicht pflichtig |
-| unter 50 %, ohne dieses Recht | pflichtig |
+| 50&nbsp;% oder mehr | nicht pflichtig |
+| unter 50&nbsp;%, du kannst aber laut Gesellschafts&shy;vertrag jeden Beschluss verhindern | nicht pflichtig |
+| unter 50&nbsp;%, ohne dieses Recht | pflichtig |
+
+Das Recht muss im Gesellschaftsvertrag stehen. Eine Absprache daneben oder eine Klausel im Anstellungsvertrag reicht nicht.
 
 Sicher weißt du es erst nach einer Feststellung der Deutschen Rentenversicherung Bund. Den Antrag kannst du schon vor dem Beginn stellen. Arbeitet die GmbH fast nur für einen Kunden, frag dort auch nach der Rentenversicherung für Selbständige.
 
@@ -86,7 +90,11 @@ Auch ohne Sozialversicherung behält die GmbH Lohnsteuer ein. Wie viel, rechnet 
 | bis 5.000&nbsp;€ | jedes Quartal |
 | darüber | jeden Monat |
 
-Im ersten Jahr zählt der erste volle Monat, auf ein Jahr hochgerechnet. Nehmen wir an, das Lohnprogramm nennt für April 480 Euro. Das sind 5.760 Euro im Jahr, also meldet der Lampenladen monatlich an. Für April geht das bis zum **10. Mai 2027**:
+**Neu eröffnet und gleich Gehalt:** Hier zählt der erste volle Monat nach der Eröffnung, auf ein Jahr hochgerechnet.
+
+**Die GmbH gibt es schon, sie zahlt aber zum ersten Mal Gehalt:** Hier ist offen, wie oft du anmeldest. Das Gesetz stellt auf die Betriebsstätte ab, in der der Lohn abgerechnet wird, die Anleitung zum Formular auf den Betrieb. Frag das Finanzamt vor der ersten Zahlung.
+
+So ist es beim Lampenladen. Nehmen wir an, das Lohnprogramm nennt für April 480 Euro. Dann kommt einmal im Jahr oder jeden Monat infrage. Antwortet das Finanzamt „jeden Monat“, ist die Anmeldung für April bis zum **10. Mai 2027** fällig:
 
 | Zeile, Kennzahl | Wert |
 | --- | --- |
@@ -97,7 +105,7 @@ Im ersten Jahr zählt der erste volle Monat, auf ein Jahr hochgerechnet. Nehmen 
 
 Eine Dauerfristverlängerung gibt es hier nicht. Nach dem Jahr folgt die Lohnsteuerbescheinigung, für 2027 bis zum 29. Februar 2028.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern lohn beispiel/lohn-geschaeftsfuehrung-2027.json` prüft Gehalt, Vertrag und Termine, `pnpm steuern lohnsteuer` ordnet die Werte den Zeilen zu. So sind die Dateien für [Gehalt](https://github.com/hecker/steuern/blob/main/docs/lohndatei.md) und [Anmeldung](https://github.com/hecker/steuern/blob/main/docs/lohnsteuerdatei.md) aufgebaut. Die Lohnabrechnung selbst macht das Programm nicht.
+**Mit deinen Zahlen rechnen:** `pnpm steuern lohn beispiel/lohn-geschaeftsfuehrung-2027.json` prüft Gehalt, Vertrag und Termine, `pnpm steuern lohnsteuer` ordnet die Werte den Zeilen zu. Ist offen, wie oft du anmeldest, bricht es ab, bis du die Antwort des Finanzamts einträgst. So sind die Dateien für [Gehalt](https://github.com/hecker/steuern/blob/main/docs/lohndatei.md) und [Anmeldung](https://github.com/hecker/steuern/blob/main/docs/lohnsteuerdatei.md) aufgebaut. Die Lohnabrechnung selbst macht das Programm nicht.
 
 ## Häufige Fehler
 

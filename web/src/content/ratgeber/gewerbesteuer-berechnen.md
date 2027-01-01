@@ -34,15 +34,15 @@ quellen:
 
 ## Beispiel mit 60.000 Euro Gewinn
 
-Erfundene Zahlen für 2027, der Hebesatz ist 410 %:
+Erfundene Zahlen für 2027, der Hebesatz ist 410&nbsp;%:
 
 | | Einzel&shy;unternehmen | GmbH |
 | --- | --- | --- |
 | Gewinn | 60.000&nbsp;€ | 60.000&nbsp;€ |
 | Freibetrag | −24.500&nbsp;€ | keiner |
 | bleibt | 35.500&nbsp;€ | 60.000&nbsp;€ |
-| × 3,5 % = Mess&shy;betrag | 1.242&nbsp;€ | 2.100&nbsp;€ |
-| **× 410 % = Gewerbe&shy;steuer** | **5.092,20&nbsp;€** | **8.610,00&nbsp;€** |
+| × 3,5&nbsp;% = Mess&shy;betrag | 1.242&nbsp;€ | 2.100&nbsp;€ |
+| **× 410&nbsp;% = Gewerbe&shy;steuer** | **5.092,20&nbsp;€** | **8.610,00&nbsp;€** |
 
 Der Gewinn wird vorher auf volle 100 Euro abgerundet, der Messbetrag auf volle Euro. Der Gewinn zählt, der Umsatz spielt für den Freibetrag keine Rolle.
 
@@ -52,10 +52,10 @@ Deine Einkommensteuer sinkt um das Vierfache des Messbetrags, höchstens um die 
 
 | Hebesatz | Gewerbe&shy;steuer | davon angerechnet |
 | --- | --- | --- |
-| 410 % | 5.092,20&nbsp;€ | 4.968&nbsp;€ |
-| 490 % | 6.085,80&nbsp;€ | 4.968&nbsp;€ |
+| 410&nbsp;% | 5.092,20&nbsp;€ | 4.968&nbsp;€ |
+| 490&nbsp;% | 6.085,80&nbsp;€ | 4.968&nbsp;€ |
 
-Bis zu einem Hebesatz von 400 % kann sich beides ganz ausgleichen. Darüber bleibt ein Rest.
+Bis zu einem Hebesatz von 400&nbsp;% kann sich beides ganz ausgleichen. Darüber bleibt ein Rest.
 
 **Achtung bei wenig Einkommen:** Angerechnet wird nur gegen die Einkommensteuer, die auf dein Gewerbe entfällt. Ist sie niedriger, verfällt der Rest. Auf später verschieben kannst du ihn nicht.
 
@@ -66,8 +66,10 @@ Bei der GmbH gibt es keine Anrechnung. Sie zahlt im Beispiel zusätzlich 9.000 E
 | | zahlt | Erklärung |
 | --- | --- | --- |
 | Freier Beruf | nein | nein |
-| Einzel&shy;unternehmen, [GbR](/ratgeber/gbr-steuererklaerung-gewinn-aufteilen) | über dem Freibetrag | ab mehr als 24.500&nbsp;€ oder nach Aufforderung |
+| Einzel&shy;unternehmen, [GbR](/ratgeber/gbr-steuererklaerung-gewinn-aufteilen) | über dem Freibetrag | ab mehr als 24.500&nbsp;€, mit altem Gewerbe&shy;verlust oder nach Aufforderung |
 | GmbH, UG | ab dem ersten Gewinn | immer |
+
+Ein alter Gewerbeverlust zählt, wenn ihn das Finanzamt zum Ende des Vorjahres festgestellt hat. Dann ist die Erklärung auch bei kleinem Gewinn Pflicht.
 
 Die Erklärung geht an das Finanzamt, für 2026 bis zum 2. August 2027 ohne Steuerberatung. Das Finanzamt setzt den Messbetrag fest, die Gemeinde schickt danach die Rechnung.
 
@@ -81,7 +83,7 @@ Ein Teil von Zinsen, Mieten, Leasing und Lizenzen wird dem Gewinn wieder zugerec
 
 `pnpm steuern gewerbesteuer beispiel/maklerin-2025.json --angaben beispiel/gewerbesteuer-2025.json` rechnet ein Beispiel aus einer EÜR mit 75.712 Euro Gewinn. Heraus kommen 7.347,20 Euro und die Werte für das Formular. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/gewerbesteuerdatei.md).
 
-Die Tabellen oben stammen aus dem Befehl `pnpm steuern vorauszahlungen`. Er rechnet für [Einzelunternehmen und GmbH](https://github.com/hecker/steuern/blob/main/docs/vorauszahlungsdatei.md) voraus und zeigt auch die Anrechnung. Den Hebesatz nennt dir deine Gemeinde, er ist mindestens 280 %.
+Die Tabellen oben stammen aus dem Befehl `pnpm steuern vorauszahlungen`. Er rechnet für [Einzelunternehmen und GmbH](https://github.com/hecker/steuern/blob/main/docs/vorauszahlungsdatei.md) voraus und zeigt auch die Anrechnung. Den Hebesatz nennt dir deine Gemeinde, er ist mindestens 280&nbsp;%.
 
 ## Häufige Fehler
 

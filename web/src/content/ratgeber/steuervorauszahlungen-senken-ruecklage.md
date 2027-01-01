@@ -39,7 +39,7 @@ Fällt der Tag auf ein Wochenende oder einen Feiertag, zählt der nächste Werkt
 
 ## Beispiel: Der größte Kunde ist weg
 
-Eine erfundene Fahrradwerkstatt hat von Januar bis März 2027 noch 12.000 Euro Gewinn gemacht. Geht es so weiter, sind es 48.000 Euro im Jahr. 9.000 Euro Abzüge kommen weg, zum Beispiel für die Krankenversicherung. Der Hebesatz ist 400 %.
+Eine erfundene Fahrradwerkstatt hat von Januar bis März 2027 noch 12.000 Euro Gewinn gemacht. Geht es so weiter, sind es 48.000 Euro im Jahr. 9.000 Euro Abzüge kommen weg, zum Beispiel für die Krankenversicherung. Der Hebesatz ist 400&nbsp;%.
 
 | | fest&shy;gesetzt | erwartet | neue Rate |
 | --- | --- | --- | --- |
