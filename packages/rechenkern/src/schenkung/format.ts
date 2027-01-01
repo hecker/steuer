@@ -29,9 +29,9 @@ export type Urkunde = (typeof URKUNDEN)[number];
 
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const SCHENKUNG_AUSSCHLUESSE = {
-  immobilie: "Zum Erwerb gehört ein Haus, eine Wohnung oder ein Grundstück, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie bestimmt.",
+  immobilie: "Zum Erwerb gehört eine Immobilie, die nicht unter „immobilien“ steht, z. B. im Ausland oder mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt.",
   betrieb: "Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Anteile an einer nicht börsennotierten GmbH oder AG oder Land- und Forstwirtschaft, oder das war bei einem früheren Erwerb so.",
-  nutzungsrecht: "Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, z. B. Nießbrauch oder Wohnrecht, oder der Erwerb besteht aus einem solchen Recht.",
+  nutzungsrecht: "Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die nicht bei einer Immobilie unter „nutzungsrecht“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.",
   steuerUebernommen: "Der Schenker oder jemand anderes übernimmt die Steuer.",
   auslandOhneInland: "Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.",
   auslandssteuer: "Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.",
@@ -41,6 +41,62 @@ export const SCHENKUNG_AUSSCHLUESSE = {
 export type SchenkungAusschluss = keyof typeof SCHENKUNG_AUSSCHLUESSE;
 
 export interface Erwerbsposten { was: string; betrag: Cent }
+
+/** Wozu ein Abzug gehört. Gibt es eine Immobilie, hängt davon ab, ob er gekürzt wird (§ 10 Abs. 6a ErbStG). */
+export const ABZUG_ARTEN = {
+  kosten: "Notar, Grundbuch und Steuererklärung bei einer Schenkung",
+  allgemein: "gehört zu keinem einzelnen Gegenstand, z. B. Vermächtnis in Geld, Pflichtteil oder Steuerschulden des Verstorbenen",
+  position: "gehört zu etwas unter „positionen“, z. B. der Kredit für ein Auto",
+} as const;
+export type AbzugArt = keyof typeof ABZUG_ARTEN;
+export interface Abzug extends Erwerbsposten { art: AbzugArt }
+
+export const WERT_LAUT = { bescheid: "Bescheid", gutachten: "Gutachten", kaufpreis: "Kaufpreis", erwartet: "eigener Erwartung" } as const;
+export type WertLaut = keyof typeof WERT_LAUT;
+
+/** Hundertstel Quadratmeter */
+export type Flaeche = number;
+
+export interface Berechtigter { geburtstag: Tag; geschlecht: "mann" | "frau" }
+
+/** Nießbrauch oder Wohnrecht auf Lebenszeit, das `an` dulden muss. Beträge für die ganze Immobilie und ein Jahr. */
+export interface Nutzungsrecht {
+  art: "niessbrauch" | "wohnrecht";
+  ertrag: Cent;
+  kosten: Cent;
+  /** Fläche, für die das Recht gilt */
+  flaeche: Flaeche | null;
+  berechtigte: Berechtigter[];
+  /** Nur bei zwei Berechtigten */
+  endet: "erster-tod" | "letzter-tod" | null;
+  /** Das Recht hat den Wert der Immobilie schon gesenkt (§ 10 Abs. 6b ErbStG) */
+  imWertEnthalten: boolean;
+}
+
+export interface Familienheim {
+  /** Wohnfläche der Wohnung, die selbst bewohnt wird */
+  flaeche: Flaeche;
+  /** Im Erbfall: Tag des Einzugs, null solange er noch aussteht. Bei einer Schenkung immer null */
+  einzugAm: Tag | null;
+  /** Der Verstorbene konnte aus zwingenden Gründen nicht mehr dort wohnen */
+  pflege: boolean;
+}
+
+export interface Immobilie {
+  was: string;
+  /** Wert der ganzen Immobilie */
+  wert: Cent;
+  wertLaut: WertLaut;
+  anteil: { zaehler: number; nenner: number };
+  /** null bei einem unbebauten Grundstück */
+  flaechen: { gesamt: Flaeche; vermietet: Flaeche } | null;
+  familienheim: Familienheim | null;
+  /** Nur der Teil, den `an` übernimmt */
+  schulden: Erwerbsposten[];
+  nutzungsrecht: Nutzungsrecht | null;
+  /** Kaufvertrag des Schenkers oder Verstorbenen, null wenn nicht gekauft oder unbekannt */
+  gekauftAm: Tag | null;
+}
 
 /** Ein früherer Erwerb von derselben Person, mit dem Wert vor dem persönlichen Freibetrag */
 export interface FruehererErwerb {
@@ -64,7 +120,8 @@ export interface Schenkungsdatei {
   urkunde: Urkunde;
   auslandsvermoegen: boolean;
   positionen: Erwerbsposten[];
-  abzuege: Erwerbsposten[];
+  immobilien: Immobilie[];
+  abzuege: Abzug[];
   /** nur im Erbfall */
   erbfallkosten: { nachgewiesen: Cent; pauschale: Cent } | null;
   /** Kind unter 27 im Erbfall */
@@ -74,11 +131,18 @@ export interface Schenkungsdatei {
 
 /** Erkennt das Programm nicht immer selbst */
 export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Steuerbefreiungen nach § 13 ErbStG, z. B. für Hausrat, übliche Gelegenheitsgeschenke, Pflege oder das Familienheim. Die Steuer ist dann zu hoch gerechnet",
+  "Steuerbefreiungen nach § 13 ErbStG außer dem Familienheim, z. B. für Hausrat, übliche Gelegenheitsgeschenke oder Pflege. Die Steuer ist dann zu hoch gerechnet",
   "Steuerfreier Zugewinnausgleich beim Tod des Ehepartners (§ 5 ErbStG). Die Steuer ist dann zu hoch gerechnet",
   "Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)",
   "Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht",
-  "Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen trägst du selbst ein",
+  "Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen und Immobilien trägst du selbst ein",
+  "Familienheim, wenn der Einzug länger als sechs Monate dauert, der Verstorbene ohne zwingenden Grund ausgezogen war oder jemand ein Nutzungsrecht daran hat",
+  "Immobilien, die beim Teilen des Erbes oder wegen Testament oder Vertrag an jemand anderen gehen",
+  "Immobilien mit Schulden und Nutzungsrechten, die zusammen so hoch sind wie ihr Wert oder höher",
+  "Nießbrauch oder Wohnrecht nur an einem Teil des Hauses, wenn das Haus zugleich vermietet ist oder der Jahreswert über der Grenze für diesen Teil liegt",
+  "Schulden, die der Schenker weiter bezahlt oder die erst nach seinem Tod übergehen, und versprochene Pflege. Sie mindern die Steuer heute nicht",
+  "Familienheim unter Eheleuten, wenn nur ein Kredit abbezahlt oder ein Umbau bezahlt wird",
+  "Einkommensteuer und Grunderwerbsteuer bei der Übertragung. Das Programm weist nur darauf hin",
   "Wer was erbt, Testament, Pflichtteil und Erbvertrag",
   "Schenkungen, die zurückgefordert oder zurückgegeben wurden",
   "Die amtliche Steuererklärung. Das Finanzamt fordert sie an, wenn es sie braucht",
