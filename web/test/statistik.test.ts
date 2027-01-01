@@ -143,15 +143,18 @@ test('Eigene Ereignisse mit sprechenden Namen', async ({ page, baseURL }) => {
     await kommt('prompt_kopiert')
   }
   // Am Handy gibt es statt der Links den Knopf zum Teilen, aber nur, wenn der Browser teilen kann.
-  const agent = page.locator('[data-agent]:visible').first()
   const senden = page.getByRole('button', { name: 'An deinen Rechner schicken' })
-  if (await agent.isVisible()) {
+  for (const [ort, stelle] of [['.start', 'oben'], ['.auftrag', 'unten']] as const) {
+    const agent = page.locator(`${ort} [data-agent]:visible`).first()
+    const ziel = (await agent.getAttribute('data-cloud')) === null ? 'rechner' : 'cloud'
     await agent.click()
-    await kommt('agent_angeklickt', { agent: await agent.getAttribute('data-agent') })
+    await kommt('agent_angeklickt', { agent: 'Claude Code', stelle, ziel })
   }
   if (await senden.isVisible()) {
     await senden.click()
-    await kommt('an_rechner_geschickt')
+    await kommt('an_rechner_geschickt', { stelle: 'unten' })
+    await page.locator('.start [data-senden]').first().click()
+    await kommt('an_rechner_geschickt', { stelle: 'oben', agent: 'Codex' })
   }
   await page.locator('main a[href^="https://github.com/hecker/steuern"]').first().click()
   await kommt('github_angeklickt', { ziel: expect.stringContaining('github.com/hecker/steuern') })

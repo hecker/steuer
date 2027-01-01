@@ -33,7 +33,7 @@ export function starten() {
     person_profiles: 'never',
     respect_dnt: true,
     // Die Links zu den Agenten enthalten den ganzen Prompt. Dort zählen nur die eigenen Ereignisse, mit dem Namen des Agenten.
-    autocapture: { capture_copied_text: false, css_selector_ignorelist: ['.auftrag'] },
+    autocapture: { capture_copied_text: false, css_selector_ignorelist: ['.auftrag', '.start'] },
     capture_pageview: true,
     capture_pageleave: true,
     capture_heatmaps: true,

@@ -3,7 +3,8 @@ import { ENGE, FELD as TRESEN, hoehe, MITTE } from '../../lib/kopf/feld'
 import { FORMEN, STAPEL } from '../../lib/kopf/feldbau'
 import { ALLEIN, ansage, FELD, knapp } from '../../lib/kopf/paar'
 import '../../styles/kopf.css'
-import { agenten } from '../../lib/agenten'
+import { jeLogo } from '../../lib/agenten'
+import { auftrag, auftragHandy } from '../../lib/auftrag'
 import Logo from '../Logo.astro'
 import Paar from './Paar.astro'
 ---
@@ -14,10 +15,31 @@ import Paar from './Paar.astro'
     Für Selbstständige und kleine Firmen: Eine KI liest deine Belege, feste Regeln rechnen, und du gibst die Zahlen in
     ELSTER ab.
   </p>
-  <a class="start" href="#ausprobieren">
-    Mit deinem KI-Agenten starten
-    <span>{[...new Set(agenten.map((a) => a.logo))].map((name) => <Logo name={name} />)}</span>
-  </a>
+  <div class="start" role="group" aria-labelledby="start">
+    <span id="start">Mit deinem KI-Agenten starten</span>
+    <ul>
+      {
+        jeLogo.map((a) => (
+          <li>
+            <a class="rechner" href={a.link(auftrag)} data-agent={a.name} title={`In ${a.name} öffnen`} aria-label={`In ${a.name} öffnen`}>
+              <Logo name={a.logo} />
+            </a>
+            {a.handy ? (
+              <a class="handy" href={a.handy.link(auftragHandy)} data-agent={a.name} data-cloud aria-label="In Claude öffnen">
+                <Logo name={a.logo} wieder />
+              </a>
+            ) : (
+              <a class="handy" href="#ausprobieren" data-senden={a.name} aria-label={`${a.name} öffnet sich am Rechner: Seite dorthin schicken`}>
+                <Logo name={a.logo} wieder />
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="hinweis handy">Claude öffnet sich in der Cloud, zum Ausprobieren. Die anderen öffnen sich nur am Rechner.</p>
+    <p class="meldung" role="status"></p>
+  </div>
 
   <!-- Das Stylesheet zeigt genau eine der beiden Figuren, das Skript lädt nur deren Bewegung. -->
   <div class="figur allein">

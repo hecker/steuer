@@ -28,16 +28,49 @@ body {
 .start {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1rem;
+  position: relative;
+  column-gap: 1rem;
   align-items: center;
   order: 1;
-  padding-block: 0.25rem;
-  text-decoration: none;
 }
 
-.start span {
+/* Die Klickflächen sind größer als die Logos, der Rand zählt beim Ausrichten nicht mit. */
+.start ul {
   display: flex;
-  gap: 0.7rem;
+  margin-inline: -0.625rem;
+}
+
+.start a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+}
+
+.start .handy {
+  display: none;
+}
+
+.start a:hover {
+  background: var(--linie);
+}
+
+.start a:focus-visible {
+  outline-offset: -2px;
+}
+
+.start .meldung,
+.start .hinweis {
+  flex-basis: 100%;
+  margin-top: 0.25rem;
+  color: var(--leise);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.start .meldung:empty {
+  margin: 0;
 }
 
 .start .logo {
@@ -197,6 +230,17 @@ body {
     order: 0;
   }
 
+  /* über dem leeren Rand der Figur, damit nach dem Klick nichts verrutscht */
+  .start .meldung {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 1;
+    width: max-content;
+    max-width: 38rem;
+    transform: translateX(-50%);
+  }
+
   .allein {
     display: none;
   }
@@ -235,9 +279,17 @@ body {
   }
 }
 
-/* Am Handy steht die Reihe gleich darunter im Abschnitt. */
+/* Am Handy öffnet nur Claude, die anderen Logos schicken die Seite an den Rechner. */
 @media (hover: none) and (pointer: coarse) {
-  .start {
+  .start .rechner {
     display: none;
+  }
+
+  .start a.handy {
+    display: grid;
+  }
+
+  .start p.handy {
+    display: block;
   }
 }

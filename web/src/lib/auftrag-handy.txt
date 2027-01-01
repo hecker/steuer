@@ -1,0 +1,5 @@
+Lies AGENTS.md in diesem Repo und halte dich daran. Diese Sitzung läuft in der Cloud und ist nur zum Ausprobieren.
+Zeig mir zuerst das Beispiel mit erfundenen Zahlen.
+Erklär mir dann kurz und einfach, was das Programm kann und was nicht.
+Frag mich hier nicht nach echten Belegen oder Steuerdaten. Dafür soll ich steuern.dev an meinem Rechner öffnen.
+Sende nichts ab.
