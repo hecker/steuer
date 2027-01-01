@@ -74,7 +74,7 @@ test("Vergleich mit ETF, ausländischen Aktien und Bitcoin: Entwurf und dritter 
   assert.match(bitcoin, /Nur falls der Entwurf zu Kryptowerten Gesetz wird: .*Das ist geplant und gilt noch nicht/);
   const ausland = text("ausland");
   assert.match(ausland, /Steuer auf die Ausschüttung am Anfang +26\.111,25 € +26\.111,25 €/);
-  assert.match(ausland, /Bleibt das Geld in der Holding, liegen dort am Ende 174\.958,05 €\. Zuerst ausgeschüttet und wieder eingelegt wären es 127\.817,72 €/);
+  assert.match(ausland, /Bleibt das Geld in der Holding, liegen dort am Ende 174\.905,30 €\. Zuerst ausgeschüttet und wieder eingelegt wären es 127\.764,97 €/);
   assert.match(ausland, /Ausländische Quellensteuer, einbehalten und davon angerechnet/);
 });
 

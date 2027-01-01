@@ -49,7 +49,7 @@ Bei anderen Anlagen fallen `fonds`, `auslaendischeAktien` und `keineAktien` weg.
 | `"auslaendische-aktien"` | `quellensteuer`: so viel Prozent der Dividende behält das andere Land ein. `anrechenbar`: so viel davon ist in Deutschland anrechenbar, höchstens 15. Den Satz je Land nennt die [Übersicht des BZSt](https://www.bzst.de/SharedDocs/Downloads/DE/EU_OECD/anrechenbare_ausl_quellensteuer_2026.pdf?__blob=publicationFile). |
 | `"aktienfonds"` | `basiszins`: Annahme für den Basiszins der Vorabpauschale in Prozent, für alle Jahre gleich. Auch ETFs, die mehr als 50 % Aktien halten müssen |
 | `"mischfonds"` | `basiszins` wie oben. Fonds, die mindestens 25 % Aktien halten müssen |
-| `"bitcoin"` | `steuersatz`: persönlicher Steuersatz in Prozent. Er zählt nur bei einem Verkauf innerhalb eines Jahres. |
+| `"bitcoin"` | `steuersatz`: persönlicher Steuersatz in Prozent. Er zählt nur bei einem Verkauf innerhalb eines Jahres. Das Programm rechnet keinen Solidaritätszuschlag dazu. Fällt er bei dir an, trag den Satz mit Zuschlag ein, z. B. `"44,31"` statt `"42"`. |
 
 Ob ein Fonds Aktienfonds oder Mischfonds ist, steht in seinen Unterlagen. Ordne ihn nicht nach Gefühl ein.
 
@@ -80,7 +80,7 @@ Die Körperschaftsteuer sinkt nach geltendem Recht von 15 % (2027) auf 14, 13, 1
 
 | | Privat | Holding |
 | --- | --- | --- |
-| Ausländische Dividende | Anrechenbare ausländische Steuer mindert die 25 % ([§ 32d Abs. 5 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)). | Sie mindert nur die Körperschaftsteuer, nicht die Gewerbesteuer ([§ 26 KStG](https://www.gesetze-im-internet.de/kstg_1977/__26.html)). Der Rest verfällt. |
+| Ausländische Dividende | Anrechenbare ausländische Steuer mindert die 25 % ([§ 32d Abs. 5 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)). | Sie mindert nur die Körperschaftsteuer, nicht die Gewerbesteuer ([§ 26 KStG](https://www.gesetze-im-internet.de/kstg_1977/__26.html)). Angerechnet wird höchstens der Teil der Körperschaftsteuer, der auf die Dividende nach Abzug der laufenden Kosten entfällt ([§ 34c Abs. 1 Satz 4 EStG](https://www.gesetze-im-internet.de/estg/__34c.html)). Der Rest verfällt. |
 | Aktienfonds | 30 % aller Erträge und Gewinne sind steuerfrei ([§ 20 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__20.html)). | 80 % sind steuerfrei, bei der Gewerbesteuer 40 %. |
 | Mischfonds | 15 % sind steuerfrei. | 40 % sind steuerfrei, bei der Gewerbesteuer 20 %. |
 | Bitcoin | Nach mehr als einem Jahr ist der Gewinn steuerfrei. Vorher gilt der persönliche Steuersatz, wenn der Gewinn 1.000 € erreicht ([§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html)). | Der Gewinn ist immer voll steuerpflichtig. |

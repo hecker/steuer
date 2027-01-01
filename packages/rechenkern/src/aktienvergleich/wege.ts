@@ -191,7 +191,8 @@ export class Holdingweg extends Weg {
     this.verlustGewerbesteuer = restGewst;
 
     const tariflich = abgerundet(zuVersteuern, koerperschaftsteuersatz(jahr, w), w.wert("rundungKoerperschaftsteuer"));
-    const ausland = e.anrechenbar > 0 ? [{ land: "", einkuenfteCent: e.dividende, einbehaltenCent: e.quellensteuer, anrechenbarCent: e.anrechenbar }] : [];
+    // Zu den ausländischen Einkünften zählt die Dividende nach Abzug der Kosten (§ 26 Abs. 1 KStG mit § 34c Abs. 1 Satz 4 EStG).
+    const ausland = e.anrechenbar > 0 ? [{ land: "", einkuenfteCent: Math.max(e.dividende - d.laufendeKosten, 0), einbehaltenCent: e.quellensteuer, anrechenbarCent: e.anrechenbar }] : [];
     const angerechnet = summe(auslandsanrechnung(ausland, tariflich, einkommen).map((a) => a.angerechnetCent));
     const kst = abgerundet(tariflich - angerechnet, 100, w.wert("rundungKoerperschaftsteuer"));
     const soli = abgerundet(kst, w.wert("soli"), 1);

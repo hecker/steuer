@@ -81,12 +81,29 @@ test("Ausländische Aktien: Anrechnung privat auf 25 %, in der Holding nur auf d
   const { privat: p, holding: h } = a.verlauf[0]!;
   // Privat: 12.000 × 25 % = 3.000 − 450 = 2.550, Soli 140,25. 113.000 − 900 − 2.690,25
   assert.deepEqual([p.quellensteuerCent, p.angerechnetCent, p.steuerCent, p.wertEndeCent], [90_000, 45_000, 269_025, 10_940_975]);
-  // Holding: Einkommen 2.500 × 15 % = 375, alles angerechnet, 75 verfallen. Gewerbesteuer 87 × 4 = 348. 113.000 − 900 − 1.000 − 348
-  assert.deepEqual([h.angerechnetCent, h.koerperschaftsteuerCent, h.solidaritaetszuschlagCent, h.gewerbesteuerCent, h.wertEndeCent], [37_500, 0, 0, 34_800, 11_075_200]);
+  // Holding: Einkommen 2.500 × 15 % = 375. Davon entfallen auf die Dividende nach Kosten 375 × 2.000 ÷ 2.500 = 300. Rest 75, Soli 4,12.
+  // Gewerbesteuer 87 × 4 = 348. 113.000 − 900 − 1.000 − 75 − 4,12 − 348
+  assert.deepEqual([h.angerechnetCent, h.koerperschaftsteuerCent, h.solidaritaetszuschlagCent, h.gewerbesteuerCent, h.wertEndeCent], [30_000, 7_500, 412, 34_800, 11_067_288]);
   // Unter dem Pauschbetrag gibt es keine deutsche Steuer und damit keine Anrechnung.
   assert.equal(rechne("auslaendische-aktien", { dividende: "1", kursentwicklung: "0" }).verlauf[0]!.privat.angerechnetCent, 0);
   // Ohne Quellensteuer wie deutsche Aktien
   assert.deepEqual(rechne("auslaendische-aktien", { jahre: 5 }, {}, { quellensteuer: "0", anrechenbar: "0" }).holding, rechne("aktien", { jahre: 5 }).holding);
+});
+
+test("Ausländische Aktien in der Holding: Kosten mindern den Höchstbetrag (§ 34c Abs. 1 Satz 4 EStG)", () => {
+  const jahre = (laufendeKosten: string, felder: Felder = {}) => rechne("auslaendische-aktien", { kursentwicklung: "20", ...felder }, { laufendeKosten }, { quellensteuer: "15" }).verlauf;
+  // 3.000 + 5 % von 20.000 − 2.000 = 2.000 × 15 % = 300. Höchstens 300 × (3.000 − 2.000) ÷ 2.000 = 150. Rest 150, Soli 8,25
+  const h = jahre("2000,00")[0]!.holding;
+  assert.deepEqual([h.einkommenCent, h.angerechnetCent, h.koerperschaftsteuerCent, h.solidaritaetszuschlagCent], [200_000, 15_000, 15_000, 825]);
+  // Kosten über der Dividende: 500 × 15 % = 75, nichts angerechnet
+  const teuer = jahre("3500,00")[0]!.holding;
+  assert.deepEqual([teuer.einkommenCent, teuer.angerechnetCent, teuer.koerperschaftsteuerCent], [50_000, 0, 7_500]);
+  // Ohne Verkauf ist alles Einkommen ausländisch: 1.000 × 15 % = 150, ganz angerechnet
+  const ohneVerkauf = jahre("2000,00", { jahre: 2 })[0]!.holding;
+  assert.deepEqual([ohneVerkauf.angerechnetCent, ohneVerkauf.koerperschaftsteuerCent], [15_000, 0]);
+  // Zurück eingelegt: 73.888,75. Dividende 2.216,66, 5 % von 14.777,75 = 738,89. 2.216,66 + 738,89 − 2.000 = 955,55 × 15 % = 143. 143 × 216,66 ÷ 955,55 = 32,42
+  const e = jahre("2000,00", { herkunft: "holding" })[0]!.einlage!;
+  assert.deepEqual([e.einkommenCent, e.angerechnetCent, e.koerperschaftsteuerCent], [95_555, 3_242, 11_000]);
 });
 
 test("Bitcoin: nach einem Jahr Laufzeit zu versteuern, danach frei, in der Holding immer voll", () => {
@@ -95,6 +112,9 @@ test("Bitcoin: nach einem Jahr Laufzeit zu versteuern, danach frei, in der Holdi
   assert.deepEqual([a.privat.nachVerkaufCent, a.geplant], [10_580_000, { steuernCent: 237_375, nachVerkaufCent: 10_762_625 }]);
   // Holding: 9.000 × 15 % = 1.350, Soli 74,25, Gewerbesteuer 315 × 4 = 1.260. 109.000 − 2.684,25
   assert.equal(a.holding.bleibtInHoldingCent, 10_631_575);
+  assert.ok(a.annahmen.some((x) => /Steuersatz von 42 %.*Solidaritätszuschlag/.test(x)));
+  // Mit Zuschlag eingetragen: 10.000 × 44,31 %
+  assert.equal(rechne("bitcoin", {}, {}, { steuersatz: "44,31" }).privat.steuernCent, 443_100);
   const b = rechne("bitcoin", { jahre: 2 }, { laufendeKosten: "0,00" });
   // Privat frei. Der Entwurf steht nur daneben: 20.000 × 25 % = 5.000, Soli 275
   assert.deepEqual([b.privat.steuernCent, b.privat.nachVerkaufCent, b.geplant], [0, 12_100_000, { steuernCent: 527_500, nachVerkaufCent: 11_572_500 }]);

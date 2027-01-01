@@ -1,6 +1,7 @@
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
+import { EIN_PROZENT } from "../holding/format.ts";
 import { AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_NICHT_UNTERSTUETZT, type Aktienvergleichsdatei, type Anlageart, type Geldherkunft } from "./format.ts";
 import { leseAktienvergleich } from "./lesen.ts";
 import { type Holdingjahr, Holdingweg, type Privatjahr, Privatweg, abgeltungsteuer, koerperschaftsteuersatz } from "./wege.ts";
@@ -120,8 +121,8 @@ function quellenFuer({ anlage, startjahr }: Aktienvergleichsdatei): Quelle[] {
   const bitcoin = ["estg23", "kryptoBmf", "kryptoEntwurf"];
   const dazu: readonly string[] = { aktien: [], "auslaendische-aktien": ["kstg26"], aktienfonds: fonds, mischfonds: fonds, bitcoin }[anlage.art];
   const eigene = Object.entries(ladeWissen("aktienvergleich", startjahr).datei.quellen).filter(([name]) => ![...fonds, ...bitcoin, "kstg26"].includes(name) || dazu.includes(name));
-  const { bzst } = ladeWissen("wertpapiere", startjahr).datei.quellen;
-  return [...eigene.map(([, q]) => q), ...(anlage.art === "auslaendische-aktien" && bzst ? [bzst] : [])];
+  const { bzst, estg34c } = ladeWissen("wertpapiere", startjahr).datei.quellen;
+  return [...eigene.map(([, q]) => q), ...(anlage.art === "auslaendische-aktien" ? [estg34c, bzst].filter((q) => q !== undefined) : [])];
 }
 
 function annahmen(d: Aktienvergleichsdatei, bis: number): string[] {
@@ -142,8 +143,8 @@ function annahmen(d: Aktienvergleichsdatei, bis: number): string[] {
     ...(bitcoin ? [] : ["Einbehaltene Kapitalertragsteuer bekommt die Holding im selben Jahr voll angerechnet."]),
     ...(ausHolding ? ["Das Geld in der Holding ist Gewinn, der am Anfang frei ausgeschüttet werden darf. Die Ausschüttung verbraucht den Pauschbetrag des ersten Jahres."] : []),
     ...(fonds ? [`Der Basiszins ist jedes Jahr ${String(anlage.basiszins / 1_000_000).replace(".", ",")} %, wie in der Datei angegeben. In Wirklichkeit gibt ihn das BMF jedes Jahr neu bekannt.`, "Die Kosten im Fonds selbst stecken schon in deiner Annahme zum Kurs."] : []),
-    ...(anlage.art === "auslaendische-aktien" ? ["Alle Aktien kommen aus Ländern mit denselben Sätzen. Was von der ausländischen Steuer nicht anrechenbar ist, gilt als verloren. Zahlt das Land es auf Antrag zurück, sieht das Ergebnis besser aus."] : []),
-    ...(bitcoin ? ["Andere private Verkäufe gibt es in dem Jahr nicht. Sie würden die Freigrenze mit verbrauchen."] : []),
+    ...(anlage.art === "auslaendische-aktien" ? ["Alle Aktien kommen aus Ländern mit denselben Sätzen. Was von der ausländischen Steuer nicht anrechenbar ist, gilt als verloren. Zahlt das Land es auf Antrag zurück, sieht das Ergebnis besser aus.", "Alle laufenden Kosten der Holding hängen an diesen Aktien. Sie mindern deshalb auch, wie viel ausländische Steuer anrechenbar ist."] : []),
+    ...(bitcoin ? [`Innerhalb eines Jahres gilt privat der Steuersatz von ${String(anlage.steuersatz / EIN_PROZENT).replace(".", ",")} % aus der Datei. Solidaritätszuschlag kommt nicht dazu. Fällt er bei dir an, trag den Satz mit Zuschlag ein, z. B. 44,31 statt 42.`, "Andere private Verkäufe gibt es in dem Jahr nicht. Sie würden die Freigrenze mit verbrauchen."] : []),
   ];
 }
 
