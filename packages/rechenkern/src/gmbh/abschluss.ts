@@ -1,7 +1,7 @@
 import type { Buchhaltung } from "../buchungen/format.ts";
 import { jahrVon, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
   type Bilanz, type Gewerbesteuer, type Koerperschaftsteuer, type Posten, type Saldo, type Steueraufwand, type Termin,
@@ -11,6 +11,7 @@ import { type Eintragung, ausfuellhilfe } from "../holding/ausfuellhilfe.ts";
 import type { Buchungssatz, Journal } from "../holding/konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "../holding/offenlegung.ts";
 import { gewerbesteuer, koerperschaftsteuer, ugRuecklage, verlustabzug } from "../holding/steuern.ts";
+import { type Anlagenspiegel, anlagenspiegel } from "./anlagen.ts";
 import { GmbhBuchhalter } from "./buchen.ts";
 import type { Abschlussangaben } from "./format.ts";
 import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA } from "./konten.ts";
@@ -29,6 +30,7 @@ export interface Gmbhabschluss {
   gewerbesteuer: Gewerbesteuer;
   steueraufwand: Steueraufwand;
   steuerlichesEinlagekontoCent: Cent;
+  anlagenspiegel: Anlagenspiegel;
   offenlegung: Offenlegung;
   anhang: string[];
   fristen: Termin[];
@@ -48,7 +50,7 @@ export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht",
   "Verlustrücktrag, Zinsschranke, Forschungszulage",
   "Mittelgroße und große Gesellschaften",
-  "E-Bilanz-Datei, die gibt es nur für die kleine Holding",
+  "Handelsbilanz und Steuerbilanz mit verschiedenen Werten, auch in der E-Bilanz",
   "Lohnabrechnung. Löhne und Sozialabgaben kommen fertig aus dem Lohnprogramm",
 ];
 
@@ -63,8 +65,7 @@ function pruefeFirma({ firma, jahr }: Buchhaltung, a: Abschlussangaben): void {
 }
 
 function berechneKst(a: Abschlussangaben, j: Journal, vorauszahlungen: GmbhBuchhalter["vorauszahlungen"], ergebnisVorSteuern: Cent): Koerperschaftsteuer {
-  const bewirtung = j.saldo("6390");
-  const nichtAbziehbareKosten = j.saldo("6490") + bewirtung - prozent(bewirtung, ladeWissen("euer", a.jahr).wert("bewirtungAbziehbar"));
+  const nichtAbziehbareKosten = j.saldo("6490") + j.saldo("6391");
   const einkommen = ergebnisVorSteuern + nichtAbziehbareKosten;
   const verrechnet = verlustabzug("koerperschaftsteuer", einkommen, a.vorjahr.verlustvortragKoerperschaftsteuer, a.jahr);
   const steuer = koerperschaftsteuer(einkommen - verrechnet.abzug, a.jahr);
@@ -133,7 +134,7 @@ function sammleHinweise(a: Abschlussangaben, j: Journal, e: { kst: Koerperschaft
     ...(e.kst.einkommenVorVerlustabzug < 0 ? ["Der Verlust wird vorgetragen. Ohne Verzicht prüft das Finanzamt zuerst einen Verlustrücktrag in die beiden Vorjahre (§ 10d EStG). Das rechnet dieses Programm nicht."] : []),
     ...(e.kst.koerperschaftsteuer > 0 || e.gewst.gewerbesteuer > 0 ? ["Das Finanzamt und die Gemeinde können Vorauszahlungen für die Folgejahre festsetzen."] : []),
     ...(e.ug && e.ergebnis < 0 && j.saldo("2015") > 0 ? ["Die gesetzliche Rücklage darf Verluste ausgleichen. Das rechnet dieses Programm nicht."] : []),
-    ...(e.ruecklage > 0 ? ["Die Einstellung in die gesetzliche Rücklage (Konto 2040) ist kein Aufwand. Im E-Bilanz-Programm gehört sie zur Ergebnisverwendung."] : []),
+    ...(e.ruecklage > 0 ? ["Die Einstellung in die gesetzliche Rücklage (Konto 2040) ist kein Aufwand. Trägst du die Saldenliste in ein E-Bilanz-Programm ein, gehört sie dort zur Ergebnisverwendung. Mit „--ebilanz“ ist das schon so."] : []),
   ];
 }
 
@@ -191,6 +192,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
     guv: guv.filter((p) => p.betragCent !== 0),
     ergebnisVorSteuernCent: vorSteuern,
     einstellungRuecklageCent: ruecklage,
+    anlagenspiegel: anlagenspiegel(j, a.vorjahr.salden, buchhalter.anlagen),
     offenlegung,
     anhang: anhangspunkte(a, j),
     fristen: berechneFristen(a.jahr, firma.umsatzsteuer !== "kleinunternehmer"),

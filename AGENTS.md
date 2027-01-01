@@ -73,7 +73,7 @@ pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern est beispiel/maklerin-2025.json --angaben beispiel/maklerin-einkommensteuer-2025.json  # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
-pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste
+pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste, --ebilanz
 pnpm steuern bescheid beispiel/bescheid-2025.json                 # auch --json
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml                # auch PDF mit Rechnungsdaten, --json
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml  # auch --json, --angaben

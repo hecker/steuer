@@ -177,5 +177,5 @@ export const NIE_ENTHALTEN: readonly string[] = [
   "Einkommensteuer als Ganzes mit Lohn, Familie, Vermietung oder Kapitalerträgen. Die Anlagen N, V und KAP gibt es nur einzeln. Auch nicht die Lohnsteuer für Arbeitgeber",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "Personengesellschaften, z. B. GbR",
-  "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf",
+  "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf",
 ];

@@ -196,8 +196,8 @@ export interface Wertminderung {
   nachweis: string;
 }
 
-/** Angaben, die nur die E-Bilanz braucht */
-export interface EBilanzangaben {
+/** Angaben zur Gesellschaft, die nur die E-Bilanz braucht */
+export interface Gesellschaftsangaben {
   /** 13 Stellen, wie im ELSTER-Format */
   steuernummer: string;
   strasse: string;
@@ -208,6 +208,9 @@ export interface EBilanzangaben {
   geschaeftstaetigkeit: string;
   /** Meist der 1. Januar, nach einer Gründung im Vorjahr später */
   vorjahrBeginn: Tag;
+}
+
+export interface EBilanzangaben extends Gesellschaftsangaben {
   /** Abschreibungen aus Vorjahren auf Beteiligungen, die am Jahresanfang noch da waren */
   fruehereAbschreibungen: { beteiligung: string; betrag: Cent }[];
 }

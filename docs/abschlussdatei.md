@@ -1,6 +1,6 @@
 # Die Abschlussdatei
 
-Für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft, 2025 oder 2026. Hält die Gesellschaft nur Beteiligungen, nimm die [Holdingdatei](holdingdatei.md).
+Für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft, 2025 bis 2027. Hält die Gesellschaft nur Beteiligungen, nimm die [Holdingdatei](holdingdatei.md).
 
 Gebraucht werden zwei Dateien:
 
@@ -13,6 +13,7 @@ Fertiges Beispiel: [`gmbh-2026.json`](../beispiel/gmbh-2026.json) und [`gmbh-abs
 pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei>                # zum Lesen
 pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --json         # zur Weiterverarbeitung
 pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --saldenliste  # Konten für ein E-Bilanz-Programm
+pnpm -s steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --ebilanz > ebilanz.xml  # Entwurf der E-Bilanz
 ```
 
 ## Was in der Buchungsdatei anders ist
@@ -21,7 +22,7 @@ In der Bilanz zählt, wann geleistet wurde, nicht wann gezahlt wurde (§ 252 Abs
 
 - **Alle Rechnungen des Jahres** gehören hinein, auch am 31.12. unbezahlte, mit `"zahlungsdatum": null`.
 - **Offene Rechnungen vom 1. Januar** auch, mit Leistung im Vorjahr und dem Tag der Zahlung.
-- **Alle Anlagen** mit Restwert, auch aus früheren Jahren.
+- **Alle Anlagen** mit Restwert, auch aus früheren Jahren. Für die E-Bilanz auch voll abgeschriebene, die noch da sind: Sonst fehlen sie im Anlagenspiegel.
 - **Löhne** als Kategorie `personal`. Was am 31.12. offen ist, z. B. die Lohnsteuer für Dezember, als eigene Buchung ohne Zahlungsdatum.
 - **Nicht hinein** gehören Körperschaftsteuer, Soli, Gewerbesteuer, Auszahlung und Tilgung von Darlehen und Kautionen. Sie stehen in der Abschlussdatei. Zinsen sind normale Ausgaben.
 - `privatentnahme`, `privateinlage`, `homeoffice` und `kilometer` gibt es bei einer Gesellschaft nicht.
@@ -38,13 +39,14 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `arbeitnehmer` | Durchschnitt im Jahr |
 | `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/gmbh/format.ts) |
 | `vorjahr` | siehe unten |
-| `geldkonten` | `name` und `jahresende` je Bankkonto, Kasse und Zahlungsdienst |
+| `geldkonten` | `name` und `jahresende` je Bankkonto, Kasse und Zahlungsdienst. Für die E-Bilanz auch `art`: `bank`, `kasse` oder `andere`, z. B. ein Zahlungsdienst ohne Banklizenz |
 | `vorraete` | Waren und Material am 31.12. laut Inventur, zu Einkaufspreisen ohne abziehbare Vorsteuer |
 | `sozialabgaben` | Anteil des Arbeitgebers, schon in den Buchungen `personal` enthalten |
 | `abgrenzungen` | Rechnungen für einen Zeitraum über den 31.12. hinaus: `buchung` (die `id`), `von`, `bis`. Sie müssen im Jahr bezahlt sein (§ 250 HGB) |
 | `rueckstellungen` | `name`, `art` (`personal`, `uebrige`), `vorjahr`, `verbraucht`, `aufgeloest`, `jahresende` |
 | `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende` |
 | `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
+| `ebilanz` | freiwillig, siehe [unten](#ebilanz) |
 
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
 
@@ -83,6 +85,32 @@ Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--js
 | 1500 | Kasse und Bank | 2420 | Guthaben von Kunden |
 | 1600 | Im Voraus bezahlte Kosten | 2430 | Offene Löhne, Lohnsteuer, Sozialabgaben |
 | | | 2600 | Im Voraus erhaltene Erlöse |
+
+## `ebilanz`
+
+Nur für `--ebilanz` nötig.
+
+```json
+"ebilanz": {
+  "steuernummer": "9999012345678",
+  "strasse": "Beispielweg",
+  "hausnummer": "1",
+  "plz": "12345",
+  "ort": "Musterstadt",
+  "geschaeftstaetigkeit": "Handel mit Lampen",
+  "vorjahrBeginn": "2025-01-01"
+}
+```
+
+- `steuernummer`: 13 Ziffern, so wie „Mein ELSTER“ sie zeigt. Die fünfte ist immer 0.
+- `vorjahrBeginn`: meist der 1. Januar. Begann die Gesellschaft erst im Vorjahr, der Tag des Beginns.
+
+Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
+
+**Sie ist ein Entwurf.** Schema und Rechenregeln der Taxonomie sind geprüft, das Prüfprogramm ERiC der Finanzverwaltung noch nicht. Das Programm versendet nichts.
+
+- Erlöse und Fremdleistungen sind nach Umsatzsteuerfall getrennt. Der Einkauf von Waren steht unter „nicht zuordenbar“.
+- Das Gehalt eines Gesellschafters in der Geschäftsführung steht bei den übrigen Löhnen. Die Buchungsdatei trennt es nicht.
 
 ## Was das Programm prüft
 

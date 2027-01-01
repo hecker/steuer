@@ -6,7 +6,7 @@ import { tag } from "../src/gemeinsam/datum.ts";
 import { ladeWissen } from "../src/gemeinsam/wissen.ts";
 import { kontenplan } from "../src/holding/konten.ts";
 import { berechneHolding, erstelleEBilanz, leseHolding } from "../src/index.ts";
-import { bricht } from "./hilfe.ts";
+import { bricht, nachweise, verschoben, werte } from "./hilfe.ts";
 
 // Testdaten werden frei verändert, auch zu ungültigen Dateien.
 type Datei = any;
@@ -40,20 +40,6 @@ function erstelle(d: Datei, erstellt = tag(d.jahr + 1, 3, 1)): string {
   const h = leseHolding(JSON.stringify(d));
   return erstelleEBilanz(h, berechneHolding(h), erstellt);
 }
-
-/** Werte je Position. null: ohne Wert übermittelt, undefined: nicht in der Datei */
-function werte(datei: string): (position: string) => string | null | undefined {
-  const gefunden = new Map<string, string | null>();
-  for (const [, name = "", nil, wert = ""] of datei.matchAll(/^ {2}<de-gaap-ci:(\S+) contextRef="[^"]+" unitRef="EUR" (?:(xsi:nil)="true"\/>|decimals="2">([^<]*)<.*)$/gm)) {
-    assert.ok(!gefunden.has(name), `${name} steht doppelt in der Datei`);
-    gefunden.set(name, nil ? null : wert);
-  }
-  return (position) => gefunden.get(position);
-}
-
-/** Kontennachweise als "Konto Position Betrag" */
-const nachweise = (datei: string): string[] =>
-  [...datei.matchAll(/positionName contextRef="D-AKTJAHR">de-gaap-ci:([^<]+)<[\s\S]*?accountNumber contextRef="D-AKTJAHR">(\d+)<[\s\S]*?amount [^>]*>([^<]+)</g)].map(([, p, k, b]) => `${k} ${p} ${b}`);
 
 const TC = "is.netIncome.regular.operatingTC";
 const FIN = "is.netIncome.regular.fin";
@@ -197,6 +183,26 @@ test("E-Bilanz: Stammdaten, Sonderzeichen und Jahr 2025", () => {
   const vorjahr = erstelle(d);
   assert.match(vorjahr, /<xbrli:instant>2025-12-31</);
   assert.match(vorjahr, /fiscalPreviousYearBegin contextRef="D-AKTJAHR">2024-03-01</);
+});
+
+test("E-Bilanz: 2027 mit Taxonomie 6.10, sonst gleiche Zahlen", () => {
+  // Alle Daten ein Jahr später. Für diese Werte ändert sich 2027 kein Steuersatz.
+  const d = verschoben(beispiel(), 1);
+  const datei = erstelle(d);
+  const [neu, alt] = [werte(datei), werte(erstelle(beispiel()))];
+  for (const position of ["bs.ass", "is.netIncome", "is.netIncome.tax", "all", "BVV.profitLoss"]) assert.equal(neu(position), alt(position), position);
+  assert.match(datei, /de-gaap-ci-2026-04-01-shell-fiscal\.xsd/);
+  assert.match(datei, /<xbrli:instant>2027-12-31</);
+  assert.doesNotMatch(datei, /2025-04-01|transmissionNotYetPossible/);
+  assert.match(erstelle(beispiel()), /transmissionNotYetPossible/);
+  const anzahl = (text: string, muster: RegExp): number => [...text.matchAll(muster)].length;
+  assert.equal(anzahl(datei, /accountbalances\.notPossible contextRef="D-AKTJAHR" xsi:nil="true"/g), nachweise(datei).length);
+  assert.equal(anzahl(erstelle(beispiel()), /notPossible/g), 0);
+  // Neues Mussfeld, in 6.9 unzulässig
+  assert.deepEqual([neu("is.netIncome.otherTaxes.GrSt"), alt("is.netIncome.otherTaxes.GrSt")], [null, undefined]);
+  const pflicht = ladeWissen("ebilanz", 2027).datei.ebilanz?.pflicht ?? assert.fail();
+  for (const position of [...pflicht.bilanz, ...pflicht.guv]) assert.notEqual(neu(position), undefined, position);
+  bricht(() => erstelle(d, tag(2027, 12, 31)), /noch nicht vorbei/);
 });
 
 test("E-Bilanz: unklare und nicht unterstützte Fälle brechen ab", () => {

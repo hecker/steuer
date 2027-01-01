@@ -1,6 +1,7 @@
 import type { Kategorie } from "../buchungen/format.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Gesellschaftsangaben } from "../holding/format.ts";
 
 export const GMBH_FORMAT = "steuern-abschluss/1";
 
@@ -72,6 +73,9 @@ export interface GmbhSteuerzahlung {
   datum: Tag;
 }
 
+/** andere: z. B. ein Guthaben bei einem Zahlungsdienst, der keine Bank ist */
+export const GELDKONTO_ARTEN = ["bank", "kasse", "andere"] as const;
+
 /** Was nicht in der Buchungsdatei steht. Entsteht nur durch `leseAbschlussangaben`. */
 export interface Abschlussangaben {
   jahr: number;
@@ -90,7 +94,12 @@ export interface Abschlussangaben {
     steuernErledigt: boolean | null;
   };
   /** Stand am 31.12. laut Auszug, auch Kasse und Zahlungsdienste */
-  geldkonten: readonly { name: string; jahresende: Cent }[];
+  geldkonten: readonly {
+    name: string;
+    jahresende: Cent;
+    /** Nur für die E-Bilanz nötig. null: nicht angegeben */
+    art: (typeof GELDKONTO_ARTEN)[number] | null;
+  }[];
   /** Waren und Material am 31.12. laut Inventur, zu Einkaufspreisen */
   vorraete: Cent;
   /** Teil der Kategorie „personal“, der auf Sozialabgaben des Arbeitgebers entfällt */
@@ -99,4 +108,5 @@ export interface Abschlussangaben {
   rueckstellungen: readonly Rueckstellung[];
   darlehen: readonly GmbhDarlehen[];
   steuern: readonly GmbhSteuerzahlung[];
+  ebilanz: Gesellschaftsangaben | null;
 }

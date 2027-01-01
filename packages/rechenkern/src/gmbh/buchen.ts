@@ -5,10 +5,10 @@ import { lineareAfa } from "../euer/afa.ts";
 import { type Tag, jahrVon, monatVon, monatsende, tag, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
-import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { ladeAbzugsgrenzen } from "../gemeinsam/wissen.ts";
 import { Journal } from "../holding/konten.ts";
 import type { AbgrenzungVorjahr, Abschlussangaben, GmbhSteuer } from "./format.ts";
-import { AUFWANDSKONTO, GMBH_KONTEN } from "./konten.ts";
+import { AUFWANDSKONTO, GMBH_KONTEN, erloeskonto } from "./konten.ts";
 
 const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forderung: string; rueckstellung: string; name: string }>> = {
   koerperschaftsteuer: { aufwand: "7600", forderung: "1400", rueckstellung: "2120", name: "Körperschaftsteuer" },
@@ -42,6 +42,8 @@ export class GmbhBuchhalter {
   readonly abgegrenzt: AbgrenzungVorjahr[] = [];
   readonly vorauszahlungen: Record<GmbhSteuer, Cent> = { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 };
   readonly steuernVorjahre: Record<GmbhSteuer, Cent> = { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 };
+  /** Anschaffungskosten der Anlagen, die am Jahresanfang da waren und die in diesem Jahr abgegangen sind, ohne GWG */
+  readonly anlagen = { anfangCent: 0, abgangCent: 0 };
   private readonly b: Buchhaltung;
   private readonly a: Abschlussangaben;
   private readonly jahr: number;
@@ -79,6 +81,8 @@ export class GmbhBuchhalter {
     // Erst nach der Prüfung, damit eine Abweichung nicht im Warenverbrauch verschwindet.
     this.journal.buche(this.ende, "5000", "1100", this.journal.saldo("1100") - angaben.vorraete, "Bestand laut Inventur");
     this.sozialabgaben();
+    const bewirtung = this.journal.saldo("6390");
+    this.journal.buche(this.ende, "6391", "6390", bewirtung - prozent(bewirtung, ladeAbzugsgrenzen(this.jahr).wert("bewirtungAbziehbar")), "Nicht abziehbarer Teil der Bewirtung");
   }
 
   private merkeAnfang(konto: string, betrag: Cent): void {
@@ -113,7 +117,7 @@ export class GmbhBuchhalter {
     const [leistung, zahlung] = [this.lage(leistungstag), this.lage(b.zahlungsdatum)];
     const brutto = b.netto + b.steuer;
     const kunde = brutto < 0 ? "2420" : "1200";
-    const erloes = b.steuerfall === "kein-umsatz" ? "4100" : "4000";
+    const erloes = erloeskonto(b);
     if (leistung === "vorher" && zahlung !== "vorher") this.merkeAnfang(kunde, Math.abs(brutto));
     if (leistung !== "vorher" && zahlung === "vorher") this.merkeAnfang("2210", b.netto);
     if (leistung === "jahr") {
@@ -170,8 +174,15 @@ export class GmbhBuchhalter {
     return steuer - abziehbareVorsteuer(this.b.firma, b, steuer);
   }
 
+  /** Fremdleistungen sind für die E-Bilanz nach ihrer Umsatzsteuer getrennt. */
+  private leistungskonto(b: Ausgabe): string {
+    if (b.steuerfall.startsWith("13b-")) return this.eigeneSteuer(b) === 0 ? "5030" : "5040";
+    if (b.steuerfall.startsWith("eu-erwerb")) return "5090";
+    return abziehbareVorsteuer(this.b.firma, b) === 0 ? "5020" : "5010";
+  }
+
   private ausgabe(b: Ausgabe): void {
-    const konto = AUFWANDSKONTO[b.kategorie];
+    const konto = b.kategorie === "fremdleistungen" ? this.leistungskonto(b) : AUFWANDSKONTO[b.kategorie];
     const abgrenzung = this.abgrenzung(b);
     const leistungstag = abgrenzung?.leistung ?? b.leistungsdatum;
     this.eingang(b, konto, b.kategorie === "waren" ? "1110" : "1310", leistungstag);
@@ -196,7 +207,7 @@ export class GmbhBuchhalter {
     const konto = b.gruppe === "immateriell" ? "1010" : "1020";
     const kauf = this.lage(b.leistungsdatum);
     this.eingang(b, b.abschreibung === "gwg" ? "6110" : konto, "1030", b.leistungsdatum);
-    const grenze = ladeWissen("euer", this.jahr).wert("gwgGrenzeNetto");
+    const grenze = ladeAbzugsgrenzen(this.jahr).wert("gwgGrenzeNetto");
     if (b.abschreibung === "gwg" && kauf === "jahr" && b.netto > grenze) throw new SteuernFehler(`Buchung „${b.id}“: ${alsText(b.netto)} netto liegt über der GWG-Grenze von ${alsText(grenze)}. Bitte über die Nutzungsdauer abschreiben.`);
 
     const abgang = b.abgang ? this.lage(b.abgang.datum) : "spaeter";
@@ -204,7 +215,10 @@ export class GmbhBuchhalter {
     if (b.abschreibung === "linear" && kauf !== "spaeter" && abgang !== "vorher") {
       const afa = lineareAfa(kosten(this.b.firma, b, this.jahr), b.leistungsdatum, b.nutzungsdauerJahre ?? 0, this.jahr, b.buchwertVorjahr, b.id, abgang === "jahr" && b.abgang ? b.abgang.datum : null);
       this.merkeAnfang(konto, afa.buchwertAnfangCent);
-      j.buche(this.ende, "6100", konto, afa.afaCent, `Abschreibung: ${b.text}`);
+      const preis = kosten(this.b.firma, b, this.jahr);
+      if (kauf === "vorher") this.anlagen.anfangCent += preis;
+      if (abgang === "jahr") this.anlagen.abgangCent += preis;
+      j.buche(this.ende, b.gruppe === "immateriell" ? "6105" : "6100", konto, afa.afaCent, `Abschreibung: ${b.text}`);
       rest = afa.abgangCent;
     }
     if (!b.abgang || abgang === "spaeter") return;
@@ -232,7 +246,7 @@ export class GmbhBuchhalter {
       const umsatz = r.art === "umsatz";
       this.merkeAnfang(umsatz ? "2600" : "1600", r.betrag);
       const rest = spaeter(r.betrag, neujahr, r.bis, this.jahr);
-      if (r.art === "umsatz") this.journal.buche(this.ende, "2600", "4000", r.betrag - rest, `Erlös aus dem Vorjahr: ${r.text}`);
+      if (r.art === "umsatz") this.journal.buche(this.ende, "2600", "4090", r.betrag - rest, `Erlös aus dem Vorjahr: ${r.text}`);
       else this.journal.buche(this.ende, AUFWANDSKONTO[r.art], "1600", r.betrag - rest, `Kosten aus dem Vorjahr: ${r.text}`);
       if (rest !== 0) this.abgegrenzt.push({ ...r, betrag: rest });
     }

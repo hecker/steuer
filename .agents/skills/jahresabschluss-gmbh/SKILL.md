@@ -1,6 +1,6 @@
 ---
 name: jahresabschluss-gmbh
-description: Jahresabschluss einer kleinen GmbH oder UG mit laufendem Geschäft für 2025 oder 2026 vorbereiten, auch mit Angestellten. Unterlagen abfragen, mit dem Rechenkern Bilanz, GuV, Körperschaftsteuer und Gewerbesteuer rechnen, Ergebnis erklären, nächste Schritte nennen. Verwenden bei „Jahresabschluss GmbH“, „Jahresabschluss UG“, „Bilanz“, „Körperschaftsteuer“, „Gewerbesteuer“, „Rückstellungen“. Hält die Gesellschaft nur Beteiligungen, gilt jahresabschluss-holding.
+description: Jahresabschluss einer kleinen GmbH oder UG mit laufendem Geschäft für 2025, 2026 oder 2027 vorbereiten, auch mit Angestellten. Unterlagen abfragen, mit dem Rechenkern Bilanz, GuV, Körperschaftsteuer und Gewerbesteuer rechnen, Ergebnis erklären, nächste Schritte nennen. Verwenden bei „Jahresabschluss GmbH“, „Jahresabschluss UG“, „Bilanz“, „Körperschaftsteuer“, „Gewerbesteuer“, „Rückstellungen“, „E-Bilanz“. Hält die Gesellschaft nur Beteiligungen, gilt jahresabschluss-holding.
 ---
 
 # Jahresabschluss GmbH und UG
@@ -85,7 +85,7 @@ Nenne die Fristen aus der Ausgabe. Jeden Schritt macht der Mensch selbst:
 1. **Anhang** oder Angaben unter der Bilanz schreiben. Die Mindestpunkte stehen in der Ausgabe.
 2. **Abschluss** mit Datum unterschreiben (Geschäftsführung).
 3. **Beschluss** der Gesellschafter: Abschluss feststellen, über den Gewinn entscheiden.
-4. **E-Bilanz:** „Mein ELSTER“ nimmt sie nicht an, nötig ist ein eigenes Programm. Die Konten dafür gibt `--saldenliste` aus. Der Import ist noch nicht ausprobiert. Vor dem Senden Bilanzsumme und Jahresergebnis vergleichen.
+4. **E-Bilanz:** „Mein ELSTER“ nimmt sie nicht an, nötig ist ein eigenes Programm. Die Konten dafür gibt `--saldenliste` aus. Der Import ist noch nicht ausprobiert. Nimmt das Programm des Menschen fertige XBRL-Dateien, geht auch `--ebilanz > ~/Steuern/gmbh-2026/ebilanz.xml`. Dafür braucht die Abschlussdatei den Abschnitt `ebilanz` und bei jedem Geldkonto `art` (`docs/abschlussdatei.md`). Sag dazu, dass die Datei ein Entwurf ist: Das Prüfprogramm ERiC der Finanzverwaltung hat sie noch nicht geprüft. Vor dem Senden Bilanzsumme und Jahresergebnis vergleichen.
 5. **Körperschaftsteuer- und Gewerbesteuererklärung** in „Mein ELSTER“. Steht bei der Zeile „offen“, sucht das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Weicht die Berechnung dort ab: nicht senden, den Unterschied suchen.
 6. **Umsatzsteuer-Jahreserklärung:** `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`.
 7. **Unternehmensregister:** hinterlegen oder offenlegen, je nach Ergebnis.

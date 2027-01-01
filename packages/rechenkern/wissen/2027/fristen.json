@@ -1,0 +1,22 @@
+{
+  "jahr": 2027,
+  "thema": "fristen",
+  "quellen": {
+    "ao149": {"titel": "§ 149 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__149.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ao152": {"titel": "§ 152 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__152.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ao233a": {"titel": "§ 233a AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__233a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ao238": {"titel": "§ 238 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "ao240": {"titel": "§ 240 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__240.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."}
+  },
+  "werte": {
+    "steuererklaerung": {"wert": 7, "einheit": "Monate", "text": "Abgabe der Steuererklärungen ohne Steuerberatung, gerechnet ab Jahresende", "quelle": "ao149", "stelle": "Abs. 2 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "verspaetungszuschlagPflicht": {"wert": 14, "einheit": "Monate", "text": "Ab dieser Verspätung nach Jahresende ist ein Verspätungszuschlag grundsätzlich vorgeschrieben", "quelle": "ao152", "stelle": "Abs. 2 Nr. 1; Ausnahmen in Abs. 3", "geprueft": "2027-01-01", "status": "belegt"},
+    "verspaetungszuschlagSatz": {"wert": 0.25, "einheit": "Prozent", "text": "Verspätungszuschlag je angefangenem Monat auf die Nachzahlung", "quelle": "ao152", "stelle": "Abs. 5 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "verspaetungszuschlagMindest": {"wert": 2500, "einheit": "Cent", "text": "Verspätungszuschlag je angefangenem Monat: Mindestbetrag", "quelle": "ao152", "stelle": "Abs. 5 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "saeumniszuschlag": {"wert": 1, "einheit": "Prozent", "text": "Säumniszuschlag je angefangenem Monat bei verspäteter Zahlung", "quelle": "ao240", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "zinsbeginn": {"wert": 15, "einheit": "Monate", "text": "Nachzahlungen und Erstattungen werden ab so vielen Monaten nach Jahresende verzinst", "quelle": "ao233a", "stelle": "Abs. 2 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "zinssatzBis2026": {"wert": 0.15, "einheit": "Prozent", "text": "Zinssatz je Monat vom 01.01.2019 bis 31.12.2026", "quelle": "ao238", "stelle": "Abs. 1a Nr. 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "zinssatzAb2027": {"wert": 0.3, "einheit": "Prozent", "text": "Zinssatz je Monat ab 01.01.2027", "quelle": "ao238", "stelle": "Abs. 1a Nr. 3", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}
