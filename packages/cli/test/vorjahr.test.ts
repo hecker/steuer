@@ -16,8 +16,13 @@ test("Vorjahr: Abschluss als Text und JSON", () => {
   assert.equal(status, 0, stderr);
   assert.match(stdout, /1500 .*30\.000,00 €.*1600 Kasse.*412,50 €.*abschluss-2025\.pdf, Seite 6/);
   assert.match(stdout, /Noch offen:\n- „abgegrenzt“/);
+  // Was fehlt, steht vor den Tabellen. Prüfungen und Links stehen nur in der JSON-Ausgabe.
+  assert.ok(stdout.indexOf("Noch offen:") < stdout.indexOf("Altes Konto"));
+  assert.match(stdout, /15 Prüfungen, alle ohne Unterschied/);
+  assert.doesNotMatch(stdout, /gedruckte Summe|https:/);
   assert.match(stdout, /sendet nichts/);
-  const json = JSON.parse(cli("vorjahr", abschluss, "--json").stdout) as { vorjahr: unknown };
+  const json = JSON.parse(cli("vorjahr", abschluss, "--json").stdout) as { vorjahr: unknown; pruefungen: unknown[]; quellen: unknown[] };
+  assert.deepEqual([json.pruefungen.length, json.quellen.length], [15, 12]);
   // Der Text zeigt denselben Abschnitt, den der Mensch kopiert.
   assert.deepEqual(JSON.parse(/\n(\{\n[\s\S]*?\n\})\n/.exec(stdout)?.[1] ?? ""), json.vorjahr);
 });

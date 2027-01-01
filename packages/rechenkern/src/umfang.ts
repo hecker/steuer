@@ -353,7 +353,7 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert",
-    fuerWen: "GmbH und UG, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr",
+    fuerWen: "GmbH, UG und Holding, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr",
     jahre: unterstuetzteJahre("vorjahr"),
     nichtUnterstuetzt: VORJAHR_ABSCHLUSS_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ABSCHLUSS_AUSSCHLUESSE),

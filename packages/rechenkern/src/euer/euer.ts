@@ -9,7 +9,7 @@ import { type Cent, alsEingabe, alsText, prozent, summe } from "../gemeinsam/gel
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { inKurzerZeit, jahrDerUmsatzsteuer, jahrDerZahlung } from "./abfluss.ts";
 import type { Anteil } from "../umsatzsteuer/voranmeldung.ts";
-import { type AfaJahr, digitaleAfa, erinnerungswertHinweis, erinnerungswertJahr, lineareAfa, mitErinnerungswert } from "./afa.ts";
+import { type AfaJahr, afaregel, anlageAfa, erinnerungswertHinweis } from "./afa.ts";
 
 export interface EuerPosition {
   schluessel: string;
@@ -307,20 +307,19 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
           break;
         }
         const abgang = b.abgang?.datum ?? null;
-        const linear = (bis: Tag | null): AfaJahr => lineareAfa(wert, b.leistungsdatum, b.nutzungsdauerJahre ?? 0, jahr, b.buchwertVorjahr, b.id, bis);
-        const erinnerung = mitErinnerungswert(b, wissen.wert("erinnerungswert"));
-        if (b.abschreibung === "digital-1-jahr" && (b.buchwertVorjahr ?? 0) > 0 && !erinnerung) throw new SteuernFehler(`Buchung „${b.id}“: Mit „digital-1-jahr“ war der ganze Preis im Jahr des Kaufs abgezogen. Mehr als ${alsText(wissen.wert("erinnerungswert"))} kann bei „buchwertVorjahr“ nicht stehen. Wurde über mehrere Jahre abgeschrieben, nimm „linear“.`);
-        const afa = erinnerung ? erinnerungswertJahr(wert, b.buchwertVorjahr ?? 0, jahr, b.id, abgang) : b.abschreibung === "digital-1-jahr" ? digitaleAfa(wert, b.leistungsdatum, jahr) : linear(abgang);
+        const erinnerungswert = wissen.wert("erinnerungswert");
+        const regel = afaregel(b, erinnerungswert);
+        const afa = anlageAfa(b, wert, jahr, erinnerungswert, abgang);
         teile(b, afa.afaCent);
         ausAbgang(b, afa.afaCent, imBetrieb(b) ? afa.abgangCent : 0);
-        if (abgang !== null && jahrVon(abgang) === jahr && b.abschreibung === "linear" && !erinnerung) {
+        if (abgang !== null && jahrVon(abgang) === jahr && regel === "linear") {
           const imErstenMonat = abgang.slice(0, 7) === b.leistungsdatum.slice(0, 7) || abgang.slice(5, 7) === "01";
-          offeneFragen(b, abgang, afa, imErstenMonat ? 0 : linear(monatsende(abgang, -1)).afaCent);
+          offeneFragen(b, abgang, afa, imErstenMonat ? 0 : anlageAfa(b, wert, jahr, erinnerungswert, monatsende(abgang, -1)).afaCent);
         }
         if (b.gemischteNutzung?.einkommensteuer === "privat") break;
         anlageverzeichnis.push({ id: b.id, text: b.text, gruppe: b.gruppe, anschaffung: b.leistungsdatum, anschaffungskostenCent: wert, ...afa });
         if (jahrVon(b.leistungsdatum) < jahr) buche(`${b.gruppe}Anschaffungskosten`, wert, b.id);
-        if (erinnerung && afa.buchwertEndeCent > 0) erinnerungswerte.push(`„${b.id}“`);
+        if (regel === "erinnerungswert" && afa.buchwertEndeCent > 0) erinnerungswerte.push(`„${b.id}“`);
         buche(`${b.gruppe}BuchwertAnfang`, afa.buchwertAnfangCent, b.id);
         buche(`${b.gruppe}Zugaenge`, afa.zugangCent, b.id);
         buche(`${b.gruppe}Afa`, afa.afaCent, b.id);
