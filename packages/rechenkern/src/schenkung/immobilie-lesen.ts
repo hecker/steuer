@@ -89,8 +89,8 @@ export function leseImmobilie(l: HoldingLeser, kopf: Kopf, heute: Tag): Immobili
   return immobilie;
 }
 
-/** Ohne Immobilie wird kein Abzug gekürzt, dann braucht es die Art nicht. */
-export function leseAbzug(l: HoldingLeser, mitImmobilie: boolean): Abzug {
+/** Ohne Immobilie und Firmenanteil wird kein Abzug gekürzt, dann braucht es die Art nicht. */
+export function leseAbzug(l: HoldingLeser, mitArt: boolean): Abzug {
   const posten = { was: l.text("was"), betrag: l.groesserNull("betrag") };
-  return { ...posten, art: mitImmobilie || l.hat("art") ? l.auswahl("art", Object.keys(ABZUG_ARTEN) as AbzugArt[]) : "allgemein" };
+  return { ...posten, art: mitArt || l.hat("art") ? l.auswahl("art", Object.keys(ABZUG_ARTEN) as AbzugArt[]) : "allgemein" };
 }

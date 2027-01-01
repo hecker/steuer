@@ -1,6 +1,6 @@
 ---
 name: schenkung-erbschaft
-description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände und Immobilien ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“.
+description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände, Immobilien und einen GmbH-Anteil ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“, „GmbH-Anteile verschenken“, „Firma vererben“, „Verwaltungsvermögen“, „Lohnsumme“, „Behaltensfrist“.
 ---
 
 # Schenkung oder Erbschaft
@@ -49,6 +49,21 @@ Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen 
 
 Eltern sind zwei Personen: Jeder Elternteil hat einen eigenen Freibetrag und braucht eine eigene Datei. Frag, wem das Geld gehörte.
 
+### Nur bei einem Anteil an einer GmbH oder UG
+
+Sag zuerst: Das Bundesverfassungsgericht prüft diese Steuerbefreiung (1 BvR 804/22), ein Urteil kann alles ändern. Such auf der Seite des Gerichts, ob es inzwischen ein Urteil gibt. Gibt es eines, rechne nicht weiter und rate zu einer Steuerberatung. Der Vertrag gehört in jedem Fall vorher zu Steuerberatung und Notariat.
+
+Frag dann einzeln, und lass dir Belege zeigen:
+
+- **Anteil:** Stammkapital, was der Schenker oder Verstorbene selbst hielt, was übergeht. Waren es nicht mehr als 25 %: Gibt es einen Poolvertrag, und war er an dem Tag schriftlich?
+- **Wert:** Gibt es einen Bescheid, ein Gutachten oder einen Verkauf unter Fremden im letzten Jahr? Sonst `ertragswert` mit den drei letzten Steuerbilanzen.
+- **Verwaltungsvermögen**, bei einer Holding meist der wichtigste Punkt: vermietete Immobilien, Aktien und Fonds, Beteiligungen bis 25 %, Kunst oder Gold, Geld und Forderungen. Was kam in den letzten zwei Jahren dazu? Hat die Firma Töchter, brauchst du dieselben Zahlen von ihnen. Fehlen sie, trag `"fehlt"` ein.
+- **Beschäftigte und Löhne** der letzten fünf Jahre, auch in den Töchtern.
+- **Kosten und Schulden:** Notar und Register bei einer Schenkung. Im Erbfall letzte Rechnungen, Steuerschulden, Vermächtnisse. Jeder Eintrag unter `abzuege` braucht `art`.
+- **85 oder 100 %:** Das wählt der Mensch. Du kannst beides rechnen und nebeneinander zeigen, mit den längeren Fristen bei 100 %. Den Antrag stellt er selbst, er ist endgültig.
+
+Geh danach alle Fragen aus `firmenanteil.ausschluss` durch (`packages/rechenkern/src/schenkung/firmenanteil-format.ts`).
+
 ## 2. Datei schreiben
 
 Lies `docs/schenkungsdatei.md`. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
@@ -63,7 +78,8 @@ pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json
 2. **Steuer**, mit Steuerklasse und Freibetrag in einem Satz.
 3. **Frühere Schenkungen:** was mitzählt und ab wann nicht mehr.
 4. **Mit Immobilie:** den Rechenweg in zwei, drei Sätzen und jeden Tag unter „Diese Tage merken“. Beim geerbten Familienheim auch die Steuer, falls die Befreiung wegfällt.
-5. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“.
+5. **Bei einem Firmenanteil:** ob und warum er begünstigt ist, was nicht begünstigt ist, und was in den nächsten fünf oder sieben Jahren gilt: behalten, Löhne, Ausschüttungen, mit den Tagen aus der Ausgabe.
+6. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“.
 
 Ob sich eine Schenkung lohnt oder wie man sie aufteilt, empfiehlst du nicht. Du kannst Varianten rechnen, die der Mensch nennt. Auch ob ein Nießbrauch sinnvoll ist oder jemand im Familienheim bleiben soll, entscheidet der Mensch. Vor einer Schenkung mit Haus rate zu Notar und Steuerberatung.
 
@@ -78,3 +94,7 @@ pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json --schreiben
 ```
 
 Geh jeden Satz mit dem Menschen durch. Er füllt die eckigen Klammern, unterschreibt und sendet selbst. Rate, einen Beleg über den Eingang aufzubewahren.
+
+## 5. Jedes Jahr nach der Übertragung eines Firmenanteils
+
+Nimm dieselbe Datei und frag nach Löhnen, Ausschüttungen, Gewinnen und Einlagen seit dem Tag der Übertragung. Trag sie unter `stand` ein und rechne neu. Löhne und Ausschüttungen haben dort eigene Enden, beide Tage stehen in der Ausgabe. Alles andere bleibt, wie es war. Frag auch, ob etwas verkauft, aufgelöst oder umgebaut wurde oder geplant ist. Ist ein Verstoß schon passiert, läuft eine kurze Frist für die Anzeige: gleich zu einer Steuerberatung. Die Nachsteuer rechnet das Programm nicht.

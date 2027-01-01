@@ -97,6 +97,8 @@ export {
   type Ruecklage, type Steuervergleichszeile, type Vorauszahlungsergebnis, type Vorauszahlungssteuer, type Zahlung as Steuerzahlung, berechneRuecklage, berechneVorauszahlungen, passendeRate, vorauszahlungstermine,
 } from "./vorauszahlungen/vorauszahlungen.ts";
 export * from "./schenkung/format.ts";
+export * from "./schenkung/firmenanteil-format.ts";
+export type { Firmenanteilergebnis, Ueberwachung } from "./schenkung/firmenanteil.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
 export * from "./liquidation/format.ts";
 export { type Liquidationsbilanz, type Liquidationsergebnis, berechneLiquidation } from "./liquidation/liquidation.ts";

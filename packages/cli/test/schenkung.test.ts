@@ -31,3 +31,14 @@ test("Schenkung: falsche Aufrufe", () => {
   assert.equal(cli("schenkung", beispiel, "--json", "--schreiben").status, 2);
   assert.match(cli("schenkung", join(wurzel, "beispiel/holding-2026.json")).stderr, /steuern-schenkung\/1/);
 });
+
+test("Schenkung: GmbH-Anteil mit Steuerbefreiung und Fristen", () => {
+  const { status, stdout, stderr } = cli("schenkung", join(wurzel, "beispiel/schenkung-firmenanteil-2026.json"));
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Voraussichtliche Steuer: 3\.640,00 €/);
+  assert.match(stdout, /Wert 1\.600\.000,00 €, davon steuerfrei 1\.248\.000,00 €/);
+  assert.match(stdout, /Danach 5 Jahre aufpassen, bis 01\.09\.2031/);
+  assert.match(stdout, /mindestens 1\.440\.000,00 €.*Anzeige bis 01\.03\.2032/);
+  assert.match(stdout, /1 BvR 804\/22/);
+  assert.doesNotMatch(cli("schenkung", beispiel).stdout, /Quellen:[^]*(§ 13b ErbStG|§ 20\d BewG):/);
+});

@@ -1,6 +1,7 @@
 /** Die Schenkungsdatei: eine Schenkung oder ein Erbfall, aus Sicht einer Person, die etwas bekommt. */
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import { FIRMENANTEIL_NICHT_UNTERSTUETZT, type Firmenanteil } from "./firmenanteil-format.ts";
 
 export const SCHENKUNG_FORMAT = "steuern-schenkung/1";
 
@@ -30,7 +31,7 @@ export type Urkunde = (typeof URKUNDEN)[number];
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const SCHENKUNG_AUSSCHLUESSE = {
   immobilie: "Zum Erwerb gehört eine Immobilie, die nicht unter „immobilien“ steht, z. B. im Ausland oder mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt.",
-  betrieb: "Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Anteile an einer nicht börsennotierten GmbH oder AG oder Land- und Forstwirtschaft, oder das war bei einem früheren Erwerb so.",
+  betrieb: "Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Aktien einer nicht börsennotierten AG, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH, oder zu einem früheren Erwerb gehörte Firmenvermögen. Ein Anteil an genau einer GmbH oder UG geht über den Abschnitt „firmenanteil“.",
   nutzungsrecht: "Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die nicht bei einer Immobilie unter „nutzungsrecht“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.",
   steuerUebernommen: "Der Schenker oder jemand anderes übernimmt die Steuer.",
   auslandOhneInland: "Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.",
@@ -42,9 +43,9 @@ export type SchenkungAusschluss = keyof typeof SCHENKUNG_AUSSCHLUESSE;
 
 export interface Erwerbsposten { was: string; betrag: Cent }
 
-/** Wozu ein Abzug gehört. Gibt es eine Immobilie, hängt davon ab, ob er gekürzt wird (§ 10 Abs. 6a ErbStG). */
+/** Wozu ein Abzug gehört. Mit einer Immobilie oder einem Firmenanteil hängt davon ab, ob er gekürzt wird (§ 10 Abs. 6a ErbStG). */
 export const ABZUG_ARTEN = {
-  kosten: "Notar, Grundbuch und Steuererklärung bei einer Schenkung",
+  kosten: "Notar, Grundbuch, Handelsregister und Steuererklärung bei einer Schenkung",
   allgemein: "gehört zu keinem einzelnen Gegenstand, z. B. Vermächtnis in Geld, Pflichtteil oder Steuerschulden des Verstorbenen",
   position: "gehört zu etwas unter „positionen“, z. B. der Kredit für ein Auto",
 } as const;
@@ -120,6 +121,8 @@ export interface Schenkungsdatei {
   urkunde: Urkunde;
   auslandsvermoegen: boolean;
   positionen: Erwerbsposten[];
+  /** Anteil an einer GmbH oder UG, sonst null */
+  firmenanteil: Firmenanteil | null;
   immobilien: Immobilie[];
   abzuege: Abzug[];
   /** nur im Erbfall */
@@ -145,5 +148,6 @@ export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Einkommensteuer und Grunderwerbsteuer bei der Übertragung. Das Programm weist nur darauf hin",
   "Wer was erbt, Testament, Pflichtteil und Erbvertrag",
   "Schenkungen, die zurückgefordert oder zurückgegeben wurden",
+  ...FIRMENANTEIL_NICHT_UNTERSTUETZT,
   "Die amtliche Steuererklärung. Das Finanzamt fordert sie an, wenn es sie braucht",
 ];
