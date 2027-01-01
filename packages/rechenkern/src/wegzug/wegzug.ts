@@ -211,7 +211,7 @@ export function berechneWegzug(inhalt: string): Wegzug {
       "Was du nach dem Umzug verdienst und Deutschland nicht besteuert, erhöht im Umzugsjahr den Steuersatz (§ 32b Abs. 1 Satz 1 Nr. 2 EStG). Fehlt es bei „auslandNachUmzug“, ist die Steuer zu niedrig.",
     ] : []),
     ...(raten.length > 1 && raten.some((r) => r.keinWerktag && r.nummer > 1) ? ["Fällt der 31. Juli auf ein Wochenende, sorg dafür, dass das Geld am letzten Werktag davor da ist. Eine verspätete Rate macht den ganzen Rest fällig."] : []),
-    ...(rueckkehr && rueckkehr.urteil !== null && rueckkehr.urteil !== "zu-spaet" ? ["Willst du zurückkommen, kannst du beantragen, dass du bis dahin gar keine Raten zahlst. Stell den Antrag früh, am besten mit der Steuererklärung: Ist beim Termin der ersten Rate noch nicht entschieden, kannst du sonst den Aufschub verlieren. Kommst du dann doch nicht zurück, kommen Zinsen dazu (§ 6 Abs. 4 Satz 7 und 8 AStG)."] : []),
+    ...(rueckkehr && rueckkehr.urteil !== null && rueckkehr.urteil !== "zu-spaet" ? ["Willst du zurückkommen, kannst du beantragen, dass du bis dahin gar keine Raten zahlst. Stell den Antrag früh, am besten mit der Steuererklärung. Kommst du dann doch nicht zurück, kommen Zinsen dazu (§ 6 Abs. 4 Satz 7 und 8 AStG)."] : []),
     ...(rueckkehr?.urteil === "nur-mit-verlaengerung" ? [`Deine Rückkehr am ${tagAlsText(d.rueckkehr ?? "")} liegt nach Ablauf der sieben Jahre. Die Steuer fällt nur weg, wenn das Finanzamt die Frist vorher auf Antrag verlängert.`] : []),
     ...(rueckkehr?.urteil === "zu-spaet" ? [`Deine Rückkehr am ${tagAlsText(d.rueckkehr ?? "")} liegt nach der längsten möglichen Frist. Die Steuer fällt dann nicht weg.`] : []),
     ...(ergebnis === "keine-wegzugsteuer" ? ["Das gilt nur, wenn alle Zeiten und Anteile stimmen. Hast du Anteile geschenkt bekommen oder geerbt, zählt auch die Zeit der Vorbesitzer in Deutschland."] : []),
@@ -238,6 +238,7 @@ export function berechneWegzug(inhalt: string): Wegzug {
     eintragen: faellt || ergebnis === "kein-gewinn" ? eintragen(w, d.rueckkehr !== null, d.einkommen === null || d.einkommen.auslandNachUmzug > 0) : [],
     hinweise,
     offeneRechtsfragen: [
+      ...(rueckkehr && rueckkehr.urteil !== null && rueckkehr.urteil !== "zu-spaet" ? ["Was gilt, wenn beim Termin der ersten Rate noch nicht über den Antrag wegen der Rückkehr entschieden ist, sagt das BMF-Schreiben nicht ausdrücklich. Der Rat, ihn früh zu stellen, ist deshalb nur Vorsicht."] : []),
       ...(raten.length > 0 ? ["Wie ein Betrag auf die Raten verteilt wird, der sich nicht durch sieben teilen lässt, ist nicht geregelt. Die erste Rate trägt hier die übrigen Cent.", "Ob auch der Soli in Raten gezahlt werden kann, steht nicht ausdrücklich im Gesetz. In den Raten steckt nur die Einkommensteuer.", "Ob sich der feste Termin 31. Juli am Wochenende auf den nächsten Werktag verschiebt, sagt das BMF-Schreiben nicht. Rechne nicht damit."] : []),
       ...(raten.length > 0 && ersteVerschoben !== null && raten[0] && jahrVon(raten[0].faellig) + 1 !== jahrVon(raten[1]?.faellig ?? "") ? ["Die erste Rate rutscht ins neue Jahr. Ob dann auch die weiteren Raten ein Jahr später beginnen, ist nicht geregelt. Hier steht der frühere Termin."] : []),
       ...(rueckkehr ? ["Ob sich die Frist für die Rückkehr am Wochenende verschiebt, ist nicht geregelt. Hier steht der frühere Tag."] : []),
