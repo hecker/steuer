@@ -100,6 +100,8 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["lohnsteuer", { datei: "lohnsteuer-2027.json", zeitraum: "2027-Q1" }],
     ["vorjahr", { datei: "vorjahr-gmbh-2025.json" }],
     ["vorjahr", { datei: "vorjahr-euer-2025.json", anlage: "abgang-2026.json" }],
+    ["pruefung", { datei: "pruefung-2026.json" }],
+    ["ordner", { datei: "steuerordner/2026/buchungen-2026.json" }],
     ["offenlegung", { datei: "offenlegung-gmbh-2026.json", anlage: ["gmbh-2026.json", "gmbh-abschluss-2026.json"] }],
     ["verspaetet", { datei: "verspaetet-2024.json" }],
     ["erbfall", { datei: "erbfall-2026.json" }],
@@ -108,6 +110,8 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["anlage-v", { datei: "vermietungen-2025.json" }],
     ["rechnung", { datei: "e-rechnung-2026.xml", "bild-brutto": "385,56" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
+    ["belege", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],
+    ["belege", { datei: "steuerordner/2026/buchungen-2026.json" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: "konto/konto-csv-2026.json" }],
     ["abgabe", { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q1", auszug: ["abgabe/auszug-2026-q1.xml"], kontoangaben: "abgabe/konto-2026.json" }],
     ["umfang", {}],
@@ -148,7 +152,7 @@ test("Außerhalb des Ordners ist nichts lesbar, auch nicht über Links", async (
   }
   for (const datei of pfade) {
     // Alle Wege, auf denen ein Befehl Dateien liest. Jeder Pfad einmal, die wichtigsten auf jedem Weg.
-    const wege = [["pruefen", { datei }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }], ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", datei] }]] as const;
+    const wege = [["pruefen", { datei }], ["belege", { datei }], ["belege", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }], ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", datei] }], ["ordner", { datei }], ["ordner", { datei: "atelier-2025.json", stand: [datei] }]] as const;
     for (const [name, werte] of /^\.\.\/|^link|^\.versteckt/.test(datei) || datei === join(basis, "privat.json") ? wege : wege.slice(0, 1)) {
       const { text, isError } = await v.rufe(name, werte);
       assert.ok(isError, `${name} ${datei}`);

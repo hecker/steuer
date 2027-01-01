@@ -136,6 +136,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Liquidation: Das BMF-Schreiben vom 26.08.2003 und das Urteil I R 35/12 haben wir nur in Nachdrucken gelesen.
 - Vorjahr vergleichen: Ab welcher Abweichung das Finanzamt nachfragt. § 88 Abs. 5 Satz 4 AO verbietet weitgehend, das zu veröffentlichen. Das Programm nennt Zeilen ab 500 € und mehr als 25 % Abweichung und sagt, dass diese Grenze selbst gewählt ist.
 - Vorjahr vergleichen: Die Zeilen der Anlagen V, N und KAP für 2026. Ohne sie lässt sich 2026 nicht mit 2027 vergleichen, das Programm bricht ab.
+- Nachfragen: Ob sich ein Tag verschiebt, den das Finanzamt im Brief selbst nennt, wenn er auf ein Wochenende oder einen Feiertag fällt (§ 108 Abs. 3 und 5 AO). Das Programm verschiebt nicht und weist darauf hin.
+- Außenprüfung: Ob sich das Ende der sechs Monate verschiebt, nach denen ein Mitwirkungsverlangen möglich ist (§ 200a Abs. 1 AO). Der AEAO 2026 enthält nichts zu § 200a. Das Programm verschiebt nicht.
+- Aufbewahrung: Ob sich auch die Jahre aus § 147 Abs. 3 AO verschieben, wenn der 31.12. auf ein Wochenende fällt. Das Programm verschiebt nur die Frist des Finanzamts.
+- Berichtigung: Wie viele Tage „unverzüglich“ sind (§ 153 Abs. 1 AO). Eine feste Zahl haben wir in Gesetz und AEAO nicht gefunden. Das Programm nennt keine.
+- Export: Der Beschreibungsstandard für die `index.xml` ist nur auf Anfrage beim Hersteller der Prüfsoftware zu bekommen. Das Programm schreibt CSV und eine eigene Beschreibung der Felder.
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.

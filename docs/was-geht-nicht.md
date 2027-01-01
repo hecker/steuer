@@ -22,6 +22,7 @@
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053, CSV oder aus einem PDF übertragen | 2025, 2026, 2027 |
 | **Umsätze und Belege aus Qonto und Stripe holen** | alle mit einem Konto bei Qonto oder Stripe in Euro. Nur dieser Befehl geht ins Netz | 2025, 2026, 2027 |
 | **Prüfung vor der Abgabe: Schätzungen, offene Fragen und unerklärte Umsätze** | Alle, die mit einer Datei dieses Programms etwas abgeben | 2025, 2026, 2027 |
+| **Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden** | alle mit einer Buchungsdatei und Belegen als Dateien | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
@@ -42,6 +43,7 @@
 | **Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert** | GmbH und UG, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr | 2025, 2026, 2027 |
 | **Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen** | Selbständige, Angestellte, Vermieter und Anleger mit Anlage EÜR, V, N oder KAP. Genannt ist das neue Jahr | 2026 |
 | **Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei** | Alle, die für sich, ein Einzelunternehmen und kleine GmbHs oder UGs mehrere Fristen im Blick behalten wollen | 2025, 2026, 2027 |
+| **Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen** | Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr | 2027 |
 
 ## Was geht nicht?
 
@@ -436,6 +438,16 @@
 - Erklärungen und Abschlüsse in der Liquidation einer GmbH oder UG
 - Lohnsteuer-Anmeldung, Gewinnausschüttung mit ihrer Anmeldung zur Kapitalertragsteuer und Antrag auf andere Vorauszahlungen. Die Werte zeigen die Befehle dafür, geprüft werden sie hier noch nicht
 - Aktienvergleich, Altersvorsorgedepot, Steuerbescheid, verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht. Dort gibt es nichts abzugeben
+
+**Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden**
+
+- Ob ein Beleg inhaltlich zur Buchung passt. Verbunden wird, was im Feld „beleg“ steht
+- Belege lesen, z. B. Betrag und Tag aus PDF oder Foto, und Buchungen daraus vorschlagen
+- Derselbe Beleg als zwei verschiedene Dateien, z. B. Foto und PDF. Gleich ist nur, was Byte für Byte gleich ist
+- Tabellen, Kontoauszüge und gepackte Dateien (ZIP) in der Belegablage. Sie werden übergangen und genannt
+- Ob bei einem verkauften Anlagegut auch der Beleg für den Verkauf da ist. Ein eigenes Feld gibt es dafür nicht. Beide Belege passen mit Komma in das Feld „beleg“
+- Einen Beleg aus der Ablage entfernen oder ersetzen
+- Schutz vor Änderungen: Die Prüfsumme zeigt eine Änderung, verhindert sie aber nicht. Eine Sicherung ersetzt sie auch nicht
 
 **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis**
 
@@ -1029,6 +1041,39 @@
 - Es geht um eine Personengesellschaft, z. B. GbR, OHG oder KG.
 - Die Gesellschaft ist mittelgroß oder groß (§ 267 HGB), an der Börse, eine Bank oder eine Versicherung.
 - Meldungen begannen, endeten oder wechselten mitten im Jahr zwischen Monat und Quartal, oder die Dauerfristverlängerung galt nur für einen Teil des Jahres. Das meint nicht den Beginn der Tätigkeit, der steht unter „seit“.
+
+</details>
+
+**Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen**
+
+- Ob das Finanzamt eine Antwort, eine Verschiebung oder eine längere Frist akzeptiert, und was bei einer Prüfung herauskommt
+- Selbstanzeige, Steuerstrafverfahren und die Frage, ob etwas Absicht war
+- Ob deine Aufzeichnungen ordnungsmäßig sind. Eine Bestätigung dafür gibt es auch vom Finanzamt nicht
+- Prüfungen ohne Ankündigung (Umsatzsteuer-, Lohnsteuer- und Kassen-Nachschau) und Prüfungen der Renten- oder Krankenversicherung
+- Kassen, auch der Export daraus, und Daten aus der Lohnabrechnung
+- Aufbewahrung von Lieferscheinen, Zollunterlagen, privaten Unterlagen bei sehr hohen Einkünften (§ 147a AO) und Fristen außerhalb des Steuerrechts, z. B. für Verträge, Gewährleistung oder Personalakten
+- Berichtigung einer Voranmeldung oder Zusammenfassenden Meldung. Dafür gibst du eine berichtigte Meldung ab
+- Erbschaft-, Schenkung-, Grund- und Lohnsteuer, Feststellungserklärungen und Gesellschaften mit mehreren Inhabern wie GbR
+- Ob ein alter Bescheid nach dem Hinweis auf einen Fehler zu deinen Gunsten geändert wird
+- Was nach einer Außenprüfung in anderen Erklärungen zu berichtigen ist (§ 153 Abs. 4 AO). Das Programm weist auf die Pflicht hin, prüft sie aber nicht
+- Ende der Mitwirkungsverzögerung durch die Schlussbesprechung (§ 200a Abs. 2 Satz 5 AO). War sie vorher, ist das Verzögerungsgeld niedriger als berechnet
+- Zuschlag zum Mitwirkungsverzögerungsgeld, Verzögerungsgeld nach § 146 Abs. 2c AO und Zwangsgeld
+- Andere Gründe, aus denen die Frist des Finanzamts später endet, z. B. nachträglich gemeldete Daten oder ein Grundlagenbescheid (§ 171 AO)
+- Förmliche Zustellung und Briefe an eine Steuerberatung
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+- Prüfung des Steuerordners: Lücken in Rechnungsnummern und doppelte Nummern in verschiedenen Jahren
+- Festgehaltene Stände: Wer Datei und Prüfsumme hat, kann beides neu erzeugen. Der Schutz entsteht erst, wenn die Prüfsumme auch woanders liegt
+- Export: nur Buchungsdateien, keine index.xml nach dem Beschreibungsstandard der Prüfsoftware und kein Versand
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Betrieb ist eine Bank, eine Versicherung oder ein Wertpapierinstitut. Für Belege gelten dort andere Fristen (Art. 97 § 19a Abs. 3 EGAO).
+- Es läuft ein Straf- oder Bußgeldverfahren wegen Steuern, oder die Steuerfahndung hat sich gemeldet.
+- Es geht um Kapitalerträge aus Ländern außerhalb von EU und EFTA oder um eine beherrschte Gesellschaft dort. Die Frist des Finanzamts beginnt dann oft später (§ 170 Abs. 6 und 7 AO).
+- Es gibt Geschäfte mit eigenen oder nahestehenden Firmen im Ausland. Für diese Unterlagen gilt eine eigene Frist von 30 Tagen (§ 90 Abs. 4 AO).
+- Die falsche Angabe könnte Absicht oder grob leichtsinnig gewesen sein, oder es fehlten bewusst Einnahmen. Dann geht es um eine Selbstanzeige (§§ 371, 378 AO).
+- Für diese Steuer und dieses Jahr ist eine Außenprüfung angekündigt oder läuft schon.
+- Der Betrieb nutzt eine Registrierkasse, ein Kassenprogramm oder eine offene Ladenkasse. Dafür gelten eigene Regeln (§§ 146, 146a AO).
 
 </details>
 

@@ -132,6 +132,8 @@ interface MitBeleg extends Basis {
 
 export interface Einnahme extends MitBeleg {
   art: "einnahme";
+  /** Nummer der eigenen Rechnung. Rechnet nicht mit, damit findet das Programm nur doppelte Nummern. */
+  rechnungsnummer?: string | null;
   steuerfall: EinnahmeFall;
   ustIdKunde: string | null;
   /** Stand am Tag der Zahlung. Nur nötig, wenn das Geld in einem früheren Jahr kam als die Leistung. null: nicht angegeben */

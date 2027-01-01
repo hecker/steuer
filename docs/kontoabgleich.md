@@ -1,6 +1,6 @@
 # Kontoauszug mit den Buchungen abgleichen
 
-`konto` vergleicht deinen Kontoauszug mit der [Buchungsdatei](buchungsdatei.md) und zeigt, was fehlt, doppelt ist oder abweicht. Es verändert keine Datei und öffnet keine Verbindung ins Netz.
+`konto` vergleicht deinen Kontoauszug mit der [Buchungsdatei](buchungsdatei.md) und zeigt, was fehlt, doppelt ist oder abweicht. Es verändert keine Datei und öffnet keine Verbindung ins Netz. Welcher Beleg dazugehört, zeigt [`belege`](belegablage.md).
 
 ```sh
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml

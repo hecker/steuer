@@ -49,6 +49,7 @@ import liquidation2027 from "../../wissen/2027/liquidation.json" with { type: "j
 import lohn2027 from "../../wissen/2027/lohn.json" with { type: "json" };
 import lohnsteuer2026 from "../../wissen/2026/lohnsteuer.json" with { type: "json" };
 import lohnsteuer2027 from "../../wissen/2027/lohnsteuer.json" with { type: "json" };
+import pruefung2027 from "../../wissen/2027/pruefung.json" with { type: "json" };
 import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "json" };
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" with { type: "json" };
@@ -164,6 +165,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   lohn2027, lohnsteuer2026, lohnsteuer2027,
+  pruefung2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Die Regeln zur Abgabe gelten für heute, nicht für ein Steuerjahr. Der Erlass ist in der Fassung 2026 gelesen.
@@ -221,6 +223,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   darlehen: "Darlehen",
   auskunft: "Verbindliche Auskunft",
   erbfall: "Erbfall",
+  pruefung: "Nachfragen und Prüfungen",
   offenlegung: "Offenlegung",
   abgabe: "Prüfung vor der Abgabe",
   liquidation: "Liquidation",

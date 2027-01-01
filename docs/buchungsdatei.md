@@ -121,6 +121,7 @@ Fehlt ein Beleg und du willst die Zahl bis dahin schätzen, markier sie mit `sch
 | --- | --- |
 | `steuerfall` | siehe unten |
 | `netto`, `steuer` | wie auf der Rechnung. Statt beidem geht auch nur `brutto`. Bei Steuerfällen ohne deutsche Steuer nur `netto`. |
+| `rechnungsnummer` | nur bei `einnahme`, freiwillig: die Nummer deiner Rechnung. Rechnet nicht mit. [`ordner`](steuerordner.md) findet damit doppelte Nummern. |
 | `rechnungsdatum`, `leistungsdatum` | bei Leistungen über einen Zeitraum: der letzte Tag |
 | `zahlungsdatum` | Tag auf dem Kontoauszug, oder `null`, wenn noch offen |
 | `korrektur` | `true` bei Gutschrift oder Rückzahlung, dann ist der Betrag negativ. `leistungsdatum` ist der Tag der Änderung, siehe [Nachlässe und Gutschriften](#nachlässe-und-gutschriften). |

@@ -11,6 +11,7 @@ import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
 import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
 import { WECHSEL_AUSSCHLUESSE, WECHSEL_NICHT_UNTERSTUETZT } from "./beteiligungswechsel/format.ts";
+import { BELEGE_NICHT_UNTERSTUETZT } from "./belege/verknuepfung.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
@@ -33,6 +34,7 @@ import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offe
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { FIRMENANTEIL_AUSSCHLUESSE } from "./schenkung/firmenanteil-format.ts";
 import { ERBFALL_AUSSCHLUESSE, ERBFALL_NICHT_UNTERSTUETZT } from "./erbfall/format.ts";
+import { AUSSENPRUEFUNG_AUSSCHLUESSE, BERICHTIGUNG_AUSSCHLUESSE, PRUEFUNG_AUSSCHLUESSE, PRUEFUNG_NICHT_UNTERSTUETZT, VERFAHREN_AUSSCHLUESSE } from "./pruefung/format.ts";
 import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_NICHT_UNTERSTUETZT } from "./schenkung/format.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
@@ -186,6 +188,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
   {
+    titel: "Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden",
+    fuerWen: "alle mit einer Buchungsdatei und Belegen als Dateien",
+    jahre: unterstuetzteJahre("umsatzsteuer"),
+    nichtUnterstuetzt: BELEGE_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
     titel: "Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis",
     fuerWen: "Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland",
     jahre: unterstuetzteJahre("anteilstausch"),
@@ -328,6 +337,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("uebersicht"),
     nichtUnterstuetzt: AKTE_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AKTE_AUSSCHLUESSE),
+  },
+  {
+    titel: "Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen",
+    fuerWen: "Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr",
+    jahre: unterstuetzteJahre("pruefung"),
+    nichtUnterstuetzt: PRUEFUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: [PRUEFUNG_AUSSCHLUESSE, AUSSENPRUEFUNG_AUSSCHLUESSE, BERICHTIGUNG_AUSSCHLUESSE, VERFAHREN_AUSSCHLUESSE].flatMap((a) => Object.values(a)),
   },
 ];
 

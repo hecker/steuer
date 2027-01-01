@@ -24,6 +24,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
+| Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
 | Private Geldanlage: Krypto, Aktien privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 | GmbH-Anteile verkaufen (Exit), privat oder über die Holding | `.agents/skills/firmenverkauf/SKILL.md` |
@@ -36,6 +37,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
 | GmbH oder UG auflösen: Sperrjahr, Bilanzen, Steuern der Liquidation, Verteilung | `.agents/skills/liquidation/SKILL.md` |
 | Umstieg: Abschluss des Vorjahres übernehmen, Steuererklärung mit dem Vorjahr vergleichen | `.agents/skills/vorjahr/SKILL.md` |
+| Brief, Nachfrage oder Außenprüfung vom Finanzamt, Fehler in alten Erklärungen, Steuerordner prüfen, Aufbewahrung | `.agents/skills/nachfragen-finanzamt/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
 
@@ -125,6 +127,12 @@ pnpm steuern vorjahr beispiel/vorjahr-gmbh-2025.json              # Abschluss ü
 pnpm steuern vorjahr beispiel/vorjahr-euer-2025.json --anlage beispiel/abgang-2026.json  # Erklärung vergleichen, auch --json
 pnpm steuern uebersicht beispiel/fristen                          # alle Fristen aus allen Akten, auch --json, --ics
 pnpm steuern abgabe packages/cli/beispiel/abgabe/buchungen-2026.json --zeitraum 2026-Q2 --ohne-auszug "Beispiel"  # vor jeder Abgabe: Ist noch etwas offen? Auch --auszug, --kontoangaben, --anlage, --json
+pnpm steuern pruefung beispiel/pruefung-2026.json                 # auch --json, --vorlage antwort
+pnpm steuern ordner beispiel/steuerordner/2026/buchungen-2026.json  # doppelte Buchungen und Nummern, auch --json, --stand
+pnpm -s steuern festhalten beispiel/steuerordner/2026/buchungen-2026.json --fuer "Umsatzsteuer 2026-Q3" --am 2026-10-08  # abgegebener Stand mit Prüfsummen
+pnpm -s steuern export beispiel/steuerordner/2026/buchungen-2026.json  # CSV für eine Außenprüfung, auch --teil stammdaten, --teil felder
+pnpm steuern ablage beispiel/steuerordner/2026/belege --nach ~/Steuern/2026/belege  # zeigt nur, was passieren würde, mit --aufnehmen kopiert es nummeriert
+pnpm steuern belege beispiel/steuerordner/2026/buchungen-2026.json  # was fehlt, auch --json, --auszug
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm abruf qonto --von 2026-01 --bis 2026-03 --ziel <ordner>      # geht ins Netz, auch stripe, siehe docs/abruf.md
@@ -151,7 +159,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
-| `docs` | Formate der Eingabedateien, Kontoabgleich, MCP-Server, Konzepte |
+| `docs` | Formate der Eingabedateien, Kontoabgleich, Belegablage, Steuerordner, MCP-Server, Konzepte |
 | `docs/steuerwissen`, `docs/was-geht-nicht.md`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
 
 ## Am Code arbeiten
