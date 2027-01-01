@@ -87,7 +87,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
 | `docs` | Format der Buchungsdatei, der Holdingdatei und der Anteilstauschdatei, Kontoabgleich, Konzepte |
-| `docs/steuerwissen`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
+| `docs/steuerwissen`, `docs/was-geht-nicht.md`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
 
 ## Am Code arbeiten
 
