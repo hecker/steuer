@@ -5,6 +5,7 @@
     {
       "steuer": "einkommensteuer",
       "jahr": 2024,
+      "abgabepflicht": true,
       "frist": "gesetzlich",
       "eingegangenAm": null,
       "festgesetzt": "9480,00",

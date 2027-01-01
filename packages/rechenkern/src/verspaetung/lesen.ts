@@ -6,8 +6,9 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { alsText } from "../gemeinsam/geld.ts";
 import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
+import { gesetzlicheFrist } from "./monate.ts";
 import {
-  ERKLAERUNGEN, type Erklaerungssteuer, FRISTARTEN, GROESSEN, type SpaeteZahlung, VERSPAETUNG_AUSSCHLUESSE, VERSPAETUNG_FORMAT, type VerspaetungBescheid,
+  ERKLAERUNGEN, type Erklaerungssteuer, FRISTARTEN, type Fristart, GROESSEN, type SpaeteZahlung, VERSPAETUNG_AUSSCHLUESSE, VERSPAETUNG_FORMAT, type VerspaetungBescheid,
   type Verspaetungsdatei, type VerspaeteteErklaerung, type VerspaeteteOffenlegung, ZAHLUNGSSTEUERN, type Zahlungssteuer,
 } from "./format.ts";
 
@@ -48,17 +49,36 @@ function leseBescheidangaben(l: HoldingLeser, heute: Tag): VerspaetungBescheid |
   return zugangsweg && { bescheiddatum, zugangsweg, ...rest };
 }
 
+/** Fristen vom Finanzamt, die es nach dem Gesetz nicht geben kann */
+function pruefeFristBis(l: HoldingLeser, jahr: number, fristart: Fristart, fristBis: Tag): void {
+  const w = ladeWissen("verspaetung", jahr);
+  const allein = gesetzlicheFrist(w, jahr, false);
+  const beraten = gesetzlicheFrist(w, jahr, true);
+  if (fristart === "angeordnet") {
+    if (fristBis < allein.rechnerisch) l.melde(`„fristBis“ liegt vor der gesetzlichen Frist (${tagAlsText(allein.ende)}). Früher darf das Finanzamt die Erklärung nicht verlangen (§ 149 Abs. 4 Satz 6 AO). Bitte das Schreiben prüfen.`);
+    else if (fristBis >= beraten.rechnerisch) l.melde(`„angeordnet“ gibt es nur vor dem ${tagAlsText(beraten.rechnerisch)}. Danach gilt ohnehin die Frist mit Steuerberatung: dann „steuerberatung“.`);
+  } else if (fristBis <= allein.ende) {
+    l.melde(fristart === "verlaengert" ? `„fristBis“ liegt nicht nach der gesetzlichen Frist (${tagAlsText(allein.ende)}). Das ist keine Verlängerung. Gab es keine, dann „gesetzlich“.`
+      : `„aufgefordert“ meint nur eine Aufforderung nach dem Ende der gesetzlichen Frist (${tagAlsText(allein.ende)}, § 152 Abs. 5 Satz 3 AO). Kam sie vorher, dann „gesetzlich“.`);
+  }
+}
+
 function leseErklaerung(l: HoldingLeser, heute: Tag): VerspaeteteErklaerung {
   const steuer = l.auswahl("steuer", Object.keys(ERKLAERUNGEN) as Erklaerungssteuer[]);
   const jahre = unterstuetzteJahre("verspaetung");
   const jahr = l.ganzeZahl("jahr", Math.min(...jahre), Math.max(...jahre));
   const fristart = l.auswahl("frist", FRISTARTEN);
+  let abgabepflicht: boolean | null = null;
+  if (!l.hat("abgabepflicht")) l.melde("„abgabepflicht“ fehlt. Musstest du diese Erklärung abgeben? true oder false, und null, wenn es nicht geklärt ist.");
+  else if (l.roh("abgabepflicht") !== null) abgabepflicht = l.antwort("abgabepflicht");
+  if (abgabepflicht !== true && (fristart === "angeordnet" || fristart === "aufgefordert")) l.melde("Fordert das Finanzamt eine Erklärung an, ist die Abgabe Pflicht (§ 149 Abs. 1 Satz 2 AO). Dann „abgabepflicht“: true.");
+  if (abgabepflicht === false && fristart === "verlaengert") l.melde("Ohne Pflicht zur Abgabe gibt es keine Frist, die verlängert werden kann. Bitte klären, ob die Abgabe Pflicht war. Wenn nicht, dann „gesetzlich“.");
   let fristBis: Tag | null = null;
   if (fristart === "gesetzlich" || fristart === "steuerberatung") {
     if (l.hat("fristBis")) l.melde(`„fristBis“ gibt es nicht bei „${fristart}“. Diesen Tag rechnet das Programm.`);
   } else {
     fristBis = l.tag("fristBis");
-    if (fristBis <= `${jahr}-12-31`) l.melde("„fristBis“ muss nach dem Ende des Steuerjahres liegen.");
+    if (jahre.includes(jahr)) pruefeFristBis(l, jahr, fristart, fristBis);
   }
   const eingegangenAm = vergangenOderNull(l, "eingegangenAm", heute);
   if (eingegangenAm !== null && eingegangenAm <= `${jahr}-12-31`) l.melde("„eingegangenAm“ liegt vor dem Ende des Steuerjahres.");
@@ -81,12 +101,13 @@ function leseErklaerung(l: HoldingLeser, heute: Tag): VerspaeteteErklaerung {
   const bescheid = b && leseBescheidangaben(b, heute);
   if (bescheid) {
     if (bescheid.bescheiddatum <= `${jahr}-12-31`) l.melde("Der Bescheid ist vor dem Ende des Steuerjahres datiert. Bitte prüfen.");
+    if (bescheid.geschaetzt && abgabepflicht === false) l.melde("Das Finanzamt hat geschätzt, geht also von einer Pflicht zur Abgabe aus. Bitte klären, ob du abgeben musstest. Bis dahin „abgabepflicht“: null.");
     if (eingegangenAm === null && !bescheid.geschaetzt) l.melde("Es gibt einen Bescheid, aber keine Erklärung und keine Schätzung. Steht im Bescheid „geschätzt“ oder „§ 162 AO“? Dann „geschaetzt“: true.");
     if (eingegangenAm !== null && eingegangenAm > bescheid.bescheiddatum && !bescheid.geschaetzt) l.melde("„eingegangenAm“ liegt nach dem Bescheid. Ohne Schätzung passt das nicht zusammen. Bitte beide Tage prüfen.");
     if (steuer === "umsatzsteuer" && !bescheid.geschaetzt) l.melde("Bei der Umsatzsteuer setzt schon deine Jahreserklärung die Steuer fest. Weicht ein späterer Bescheid davon ab, ändert er sie. Das wird nicht unterstützt.");
     if (!messbetrag && festgesetzt === null) l.melde("Mit Bescheid ist „festgesetzt“ nötig: der Betrag aus dem Bescheid, bei einer Schätzung der geschätzte.");
   }
-  return { steuer, jahr, fristart, fristBis, eingegangenAm, festgesetzt, vorauszahlungen, abzugsbetraege, vorabGezahlt, bescheid };
+  return { steuer, jahr, abgabepflicht, fristart, fristBis, eingegangenAm, festgesetzt, vorauszahlungen, abzugsbetraege, vorabGezahlt, bescheid };
 }
 
 function leseZahlung(l: HoldingLeser, heute: Tag): SpaeteZahlung {
@@ -100,9 +121,12 @@ function leseZahlung(l: HoldingLeser, heute: Tag): SpaeteZahlung {
     angemeldetAm = vergangen(l, "angemeldetAm", heute);
   } else if (l.hat("angemeldetAm")) l.melde("„angemeldetAm“ gibt es nur bei „anmeldung“.");
   const weg = l.auswahl("weg", ["ueberweisung", "lastschrift"]);
+  let mandatRechtzeitig: boolean | null = null;
+  if (weg === "lastschrift") mandatRechtzeitig = l.antwort("mandatRechtzeitig");
+  else if (l.hat("mandatRechtzeitig")) l.melde("„mandatRechtzeitig“ gibt es nur bei „lastschrift“.");
   const gezahltAm = vergangenOderNull(l, "gezahltAm", heute);
   if (weg === "lastschrift" && gezahltAm === null) l.melde("Bei „lastschrift“ muss das Geld schon abgebucht sein. Wurde es nicht abgebucht, ist die Steuer noch offen: dann „ueberweisung“ und null.");
-  return { steuer, betrag, faelligAm, grundlage, angemeldetAm, weg, gezahltAm };
+  return { steuer, betrag, faelligAm, grundlage, angemeldetAm, weg, mandatRechtzeitig, gezahltAm };
 }
 
 function leseOffenlegung(l: HoldingLeser, heute: Tag): VerspaeteteOffenlegung {

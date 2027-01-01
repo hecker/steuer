@@ -34,6 +34,7 @@ Vorlagen: `einspruch`, `aussetzung`, `stundung`, `erlass` (nur für Säumniszusc
 | --- | --- |
 | `steuer` | `einkommensteuer`, `koerperschaftsteuer`, `umsatzsteuer` (Jahreserklärung), `gewerbesteuermessbetrag` |
 | `jahr` | Steuerjahr, 2020 bis 2026 |
+| `abgabepflicht` | `true`, wenn du diese Erklärung abgeben musstest, sonst `false`. Nicht geklärt: `null`. Siehe unten |
 | `frist` | woher der Abgabetag kommt, siehe unten |
 | `fristBis` | Abgabetag laut Finanzamt. Nur bei `angeordnet`, `verlaengert` und `aufgefordert` |
 | `eingegangenAm` | Tag, an dem die Erklärung beim Finanzamt einging, oder `null` |
@@ -53,7 +54,19 @@ Beim Messbetrag `festgesetzt`, `vorauszahlungen`, `abzugsbetraege` und `vorabGez
 | `verlaengert` | das Finanzamt hat die Frist verlängert |
 | `aufgefordert` | du konntest davon ausgehen, keine Erklärung abgeben zu müssen, und wurdest dann dazu aufgefordert |
 
+Nicht möglich sind Tage, die das Gesetz nicht zulässt: eine Verlängerung oder Aufforderung, die nicht über die gesetzliche Frist hinausgeht, und eine Anordnung vor dieser Frist.
+
 Eine Erinnerung an eine Erklärung, die du ohnehin abgeben musst, ist keine dieser Arten. Dann gilt `gesetzlich`.
+
+### `abgabepflicht`
+
+Ohne Pflicht zur Abgabe gibt es keinen Verspätungszuschlag ([§ 152 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__152.html)). Steht dort `null`, bleibt der Zuschlag offen. Fordert das Finanzamt die Erklärung an, ist sie immer Pflicht.
+
+| Steuer | Oft keine Pflicht |
+| --- | --- |
+| Einkommensteuer | Nur Lohn mit Lohnsteuer und keiner der Gründe aus [§ 46 Abs. 2 Nr. 1 bis 7 EStG](https://www.gesetze-im-internet.de/estg/__46.html). Gründe für eine Pflicht sind z. B. andere Einkünfte oder Elterngeld über 410 €, mehrere Arbeitgeber zugleich oder Steuerklasse 5 bei einem Paar. Was es aus deinen Angaben erkennt, nennt `est` |
+| Umsatzsteuer | Kleinunternehmer nach heutigem Recht ([§ 19 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html)). Ältere Jahre sind nicht geprüft, im Zweifel `null` |
+| Gewerbesteuer-Messbetrag | Einzelunternehmen mit höchstens 24.500 € Gewerbeertrag ([§ 25 GewStDV](https://www.gesetze-im-internet.de/gewstdv_1955/__25.html)). Eine GmbH oder UG muss immer abgeben, außer sie ist von der Steuer befreit |
 
 ### `bescheid`
 
@@ -76,6 +89,7 @@ Eine Erinnerung an eine Erklärung, die du ohnehin abgeben musst, ist keine dies
 | `grundlage` | `bescheid` oder `anmeldung` (Umsatzsteuer und Lohnsteuer) |
 | `angemeldetAm` | nur bei `anmeldung`: Tag, an dem sie beim Finanzamt einging |
 | `weg` | `ueberweisung` oder `lastschrift` |
+| `mandatRechtzeitig` | nur bei `lastschrift`: `true`, wenn das Finanzamt das SEPA-Mandat spätestens am Fälligkeitstag hatte, bei späterer Anmeldung spätestens am Tag der Anmeldung. Kam es später oder scheiterte eine Abbuchung, `false`: Dann zählt der Tag, an dem das Geld einging |
 | `gezahltAm` | Tag, an dem das Geld beim Amt einging, nicht der Tag deiner Überweisung. Noch offen: `null` |
 
 ## `offenlegung`

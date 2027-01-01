@@ -16,6 +16,8 @@ test("Verpasste Frist: Text, JSON und Vorlagen", () => {
   assert.match(stdout, /sendet nichts/);
   assert.equal(JSON.parse(cli("verspaetet", beispiel, "--json").stdout).zahlungen[0].betragCent, 3600);
   assert.match(cli("verspaetet", beispiel, "--vorlage", "erlass").stdout, /verspricht keinen Erfolg[\s\S]*36,00 €/);
+  assert.match(stdout, /0,25 % von 7\.080,00 €[\s\S]*zu 0,15 %[\s\S]* 1 % von 1\.200,00 €/);
+  assert.match(cli("verspaetet", beispiel, "--vorlage", "einspruch").stdout, /eckigen Klammern/);
 });
 
 test("Verpasste Frist: falsche Aufrufe", () => {
@@ -26,5 +28,6 @@ test("Verpasste Frist: falsche Aufrufe", () => {
   const unpassend = cli("verspaetet", beispiel, "--vorlage", "stundung");
   assert.equal(unpassend.status, 1);
   assert.match(unpassend.stderr, /schon gezahlt/);
+  assert.match(unpassend.stderr, /unter „zahlungen“ ein/);
   assert.match(cli("verspaetet", join(wurzel, "beispiel/holding-2026.json")).stderr, /steuern-verspaetet\/1/);
 });

@@ -6,7 +6,7 @@ import {
   ERKLAERUNGEN, type SpaeteZahlung, VERSPAETUNG_NICHT_UNTERSTUETZT, type VerspaeteteErklaerung, type VerspaeteteOffenlegung, ZAHLUNGSSTEUERN,
 } from "./format.ts";
 import { leseVerspaetung } from "./lesen.ts";
-import { angefangeneMonate, monatsabschluss, nurWegenWochenende, volleMonate } from "./monate.ts";
+import { angefangeneMonate, gesetzlicheFrist, jahreswert, monatsabschluss, nurWegenWochenende, volleMonate } from "./monate.ts";
 import { type Vorlage, erstelleVorlagen } from "./vorlagen.ts";
 
 /** Sätze stehen im Wissen in Hundertstel Prozent. */
@@ -44,7 +44,8 @@ export interface Zinsen {
 export interface Erklaerungsfolge {
   bezeichnung: string;
   jahr: number;
-  abgabe: Bescheidfrist;
+  /** null: Die Abgabe war nicht Pflicht. */
+  abgabe: Bescheidfrist | null;
   zuschlag: Verspaetungszuschlag;
   /** null: keine Zinsen nach dem Gesetz oder nicht zu rechnen, siehe zinsenGrund */
   zinsen: Zinsen | null;
@@ -106,24 +107,24 @@ export interface Verspaetung {
   nichtUnterstuetzt: readonly string[];
 }
 
-/** Die Werte für 2020 bis 2024 weichen ab und tragen das Jahr im Namen (Art. 97 § 36 EGAO). */
-const jahreswert = (w: Wissen, name: string, jahr: number): number => w.wert(w.datei.werte[`${name}${jahr}`] ? `${name}${jahr}` : name);
+/** Hundertstel Prozent als Text: 25 wird „0,25 %“, 30 wird „0,3 %“ */
+export const prozentText = (satz: number): string => `${String(satz / 100).replace(".", ",")} %`;
 
 const volle = (n: number): string => (n === 1 ? "1 voller Monat" : `${n} volle Monate`);
 const WOCHENENDE = "Der letzte volle Monat endete an einem Wochenende oder Feiertag. Ob sich auch dieses Ende auf den nächsten Werktag verschiebt, ist offen. Dann wäre es ein Monat weniger.";
 
 function abgabefrist(e: VerspaeteteErklaerung, w: Wissen): Bescheidfrist {
-  if (e.fristBis !== null) return werktag(e.fristBis);
-  return werktag(monatsende(`${e.jahr}-12-01`, jahreswert(w, e.fristart === "steuerberatung" ? "beratenMonate" : "erklaerungMonate", e.jahr)));
+  return e.fristBis !== null ? werktag(e.fristBis) : gesetzlicheFrist(w, e.jahr, e.fristart === "steuerberatung");
 }
 
 /** Steuer nach Abzug von Vorauszahlungen und einbehaltener Steuer. null: noch nicht bekannt */
 const unterschied = (e: VerspaeteteErklaerung): Cent | null => (e.festgesetzt === null ? null : e.festgesetzt - e.vorauszahlungen - e.abzugsbetraege);
 
 /** § 152 AO. Gezählt wird bis zum Eingang, ohne Erklärung bis der erste Bescheid wirksam wird (Abs. 9). */
-function verspaetungszuschlag(e: VerspaeteteErklaerung, frist: Tag, bekannt: Tag | null, heute: Tag, w: Wissen, rechenweg: string[], hinweise: string[]): Verspaetungszuschlag {
+function verspaetungszuschlag(e: VerspaeteteErklaerung, frist: Tag | null, bekannt: Tag | null, heute: Tag, w: Wissen, rechenweg: string[], hinweise: string[]): Verspaetungszuschlag {
   const laeuftWeiter = e.eingegangenAm === null && bekannt === null;
   const bis = [e.eingegangenAm, bekannt].filter((t) => t !== null).sort()[0] ?? heute;
+  if (frist === null) return { ergebnis: "keiner", grund: "Du musstest diese Erklärung nicht abgeben. Ohne Pflicht gibt es keinen Verspätungszuschlag (§ 152 Abs. 1 Satz 1 AO).", monate: 0, vonCent: 0, bisCent: 0, mindestensCent: 0, laeuftWeiter: false };
   const monate = angefangeneMonate(plusTage(frist, 1), bis);
   const nichts = { monate, vonCent: 0, bisCent: 0, mindestensCent: 0, laeuftWeiter };
   if (monate === 0) return { ...nichts, ergebnis: "keiner", grund: laeuftWeiter ? `Die Erklärung ist noch nicht zu spät. Zeit ist bis ${tagAlsText(frist)}.` : "Die Frist ist eingehalten." };
@@ -139,10 +140,12 @@ function verspaetungszuschlag(e: VerspaeteteErklaerung, frist: Tag, bekannt: Tag
 
   rechenweg.push(`Verspätung: ${tagAlsText(plusTage(frist, 1))} bis ${tagAlsText(bis)}${laeuftWeiter ? " (heute)" : bis === e.eingegangenAm ? " (Eingang der Erklärung)" : " (erster Bescheid, § 152 Abs. 9 AO)"}, das ${monate === 1 ? "ist 1 angefangener Monat" : `sind ${monate} angefangene Monate`}.`);
   if (messbetrag) rechenweg.push(`Zuschlag: ${monate} × ${alsText(jeMonatMindest)} (§ 152 Abs. 6 AO).`);
-  else if (rest !== null) rechenweg.push(`Zuschlag je Monat: 0,25 % von ${alsText(Math.max(rest, 0))}, mindestens ${alsText(jeMonatMindest)}. Mal ${monate} ${monate === 1 ? "Monat" : "Monate"}, abgerundet auf volle Euro: ${alsText(betragCent ?? 0)} (§ 152 Abs. 5 und 10 AO).`);
+  else if (rest !== null) rechenweg.push(`Zuschlag je Monat: ${prozentText(w.wert("zuschlagSatz"))} von ${alsText(Math.max(rest, 0))}, mindestens ${alsText(jeMonatMindest)}. Mal ${monate} ${monate === 1 ? "Monat" : "Monate"}, abgerundet auf volle Euro: ${alsText(betragCent ?? 0)} (§ 152 Abs. 5 und 10 AO).`);
   if (nurWegenWochenende(plusTage(frist, 1), bis)) hinweise.push(WOCHENENDE);
 
   const kann = (grund: string): Verspaetungszuschlag => ({ ergebnis: "kann", grund, monate, vonCent: 0, bisCent: betragCent, mindestensCent, laeuftWeiter });
+  const offen = (grund: string): Verspaetungszuschlag => ({ ...kann(grund), ergebnis: "offen" });
+  if (e.abgabepflicht === null) return offen("Es ist nicht geklärt, ob du diese Erklärung abgeben musstest. Ohne Pflicht gibt es keinen Zuschlag (§ 152 Abs. 1 Satz 1 AO). Der Betrag gilt nur, wenn die Abgabe Pflicht war.");
   if (e.fristart === "verlaengert") return kann("Das Finanzamt hatte die Frist verlängert. Dann muss es keinen Zuschlag festsetzen, darf es aber (§ 152 Abs. 3 Nr. 1 AO).");
   // Für die Gewerbesteuererklärung gelten diese beiden Ausnahmen nicht (§ 152 Abs. 6 Satz 1 AO).
   if (!messbetrag && e.festgesetzt !== null && e.festgesetzt <= 0) return kann("Die Steuer ist 0 € oder negativ. Dann muss das Finanzamt keinen Zuschlag festsetzen, darf es aber (§ 152 Abs. 3 Nr. 2 AO).");
@@ -151,8 +154,7 @@ function verspaetungszuschlag(e: VerspaeteteErklaerung, frist: Tag, bekannt: Tag
   const monatePflicht = jahreswert(w, "zuschlagPflichtMonate", e.jahr);
   const pflicht = e.fristart === "angeordnet" ? { rechnerisch: frist, ende: frist } : werktag(monatsende(`${e.jahr}-12-01`, monatePflicht));
   if (bis <= pflicht.rechnerisch) return kann(`Ein Zuschlag ist erst Pflicht, wenn die Erklärung nach dem ${tagAlsText(pflicht.rechnerisch)} noch fehlt. Davor entscheidet das Finanzamt (§ 152 Abs. 1 und 2 AO).`);
-  const offen = (grund: string): Verspaetungszuschlag => ({ ergebnis: "offen", grund, monate, vonCent: 0, bisCent: betragCent, mindestensCent, laeuftWeiter });
-  if (bis <= pflicht.ende) return offen(`Der letzte Tag vor der Pflicht, der ${tagAlsText(pflicht.rechnerisch)}, war kein Werktag. Ob er sich auf den ${tagAlsText(pflicht.ende)} verschiebt, ist nicht ausdrücklich geregelt. Davon hängt ab, ob das Finanzamt den Zuschlag festsetzen muss oder nur darf.`);
+  if (bis <= pflicht.ende) return offen(`Der letzte Tag vor der Pflicht, der ${tagAlsText(pflicht.rechnerisch)}, war kein Werktag. Viel spricht dafür, dass er sich auf den ${tagAlsText(pflicht.ende)} verschiebt (§ 108 Abs. 3 AO), ausdrücklich geregelt ist es nicht. Davon hängt ab, ob das Finanzamt den Zuschlag festsetzen muss oder nur darf.`);
   if (betragCent === null) return offen("Ob das Finanzamt den Zuschlag festsetzen muss, hängt davon ab, ob noch Steuer zu zahlen ist. Die Steuer steht noch nicht fest.");
   return {
     ergebnis: "muss", monate, vonCent: betragCent, bisCent: betragCent, mindestensCent, laeuftWeiter,
@@ -180,7 +182,7 @@ function nachzahlungszinsen(e: VerspaeteteErklaerung, bekannt: Tag | null, heute
   const voll = volleEuro(Math.floor(genau / HUNDERTSTEL));
   if (monate === 0) return keine(wirksam === null ? `Zinsen laufen erst ab ${tagAlsText(beginn)}, und nur für volle Monate.` : `Keine Zinsen: Sie laufen erst ab ${tagAlsText(beginn)}, und nur für volle Monate (§ 233a Abs. 2, § 238 Abs. 1 AO).`);
   rechenweg.push(`Zinsen: ${alsText(rest)}, abgerundet ${alsText(gerundet)}, vom ${tagAlsText(beginn)} bis ${tagAlsText(ende)}${wirksam === null ? " (heute)" : ""}. ${[
-    ...(monateBis2026 > 0 ? [`${volle(monateBis2026)} zu 0,15 %`] : []), ...(monateAb2027 > 0 ? [`${volle(monateAb2027)} zu 0,3 %`] : []),
+    ...(monateBis2026 > 0 ? [`${volle(monateBis2026)} zu ${prozentText(w.wert("zinsBis2026"))}`] : []), ...(monateAb2027 > 0 ? [`${volle(monateAb2027)} zu ${prozentText(w.wert("zinsAb2027"))}`] : []),
   ].join(" und ")}, abgerundet auf volle Euro: ${alsText(voll)} (§ 233a, § 238 Abs. 1a und § 239 Abs. 2 AO).`);
   if (jahrVon(ende) > ZINSSATZ_GEPRUEFT_BIS) hinweise.push(`Der Zinssatz ist nur bis ${ZINSSATZ_GEPRUEFT_BIS} geprüft. Bitte nachsehen, ob er noch gilt (§ 238 Abs. 1a AO).`);
   if (voll < w.wert("zinsMindest")) return keine(`Zinsen unter ${alsText(w.wert("zinsMindest"))} werden nicht festgesetzt (§ 239 Abs. 2 AO).${wirksam === null ? " Das ist der Stand heute, es kann noch mehr werden." : ""}`);
@@ -192,8 +194,8 @@ function erklaerungsfolge(e: VerspaeteteErklaerung, heute: Tag, schritte: Schrit
   const w = ladeWissen("verspaetung", e.jahr);
   const bezeichnung = ERKLAERUNGEN[e.steuer];
   const name = `${bezeichnung} ${e.jahr}`;
-  const abgabe = abgabefrist(e, w);
-  const rechenweg = [`Abgabe bis ${tagAlsText(abgabe.rechnerisch)}.${verschoben(abgabe)}`];
+  const abgabe = e.abgabepflicht === false ? null : abgabefrist(e, w);
+  const rechenweg = abgabe ? [`Abgabe bis ${tagAlsText(abgabe.rechnerisch)}.${verschoben(abgabe)}`] : [];
   const hinweise: string[] = [];
   let bekannt: Bescheidfrist | null = null;
   let einspruch: Erklaerungsfolge["einspruch"] = null;
@@ -216,7 +218,7 @@ function erklaerungsfolge(e: VerspaeteteErklaerung, heute: Tag, schritte: Schrit
     if (b.einspruchAm !== null && !eingelegt) hinweise.push("Der Einspruch kam nach dem Ende der Frist an. Ohne Wiedereinsetzung ist er unzulässig.");
     if (!einspruch.vorbei && !eingelegt) schritte.push({ bis: heute <= monat.ende ? monat.ende : ende.ende, text: `${name}: ${b.geschaetzt ? "Stimmt die Schätzung nicht, muss der Einspruch bis dahin beim Finanzamt sein. Die fehlende Erklärung kann danach folgen." : "Letzter Tag für einen Einspruch, falls du einen einlegen willst."}` });
     if (b.geschaetzt) {
-      hinweise.push("Die Schätzung ersetzt die Erklärung nicht. Du musst sie weiter abgeben (§ 149 Abs. 1 Satz 4 AO).");
+      hinweise.push(e.abgabepflicht === null ? "Eine Schätzung ersetzt keine Pflicht zur Abgabe. Ob du abgeben musst, ist noch zu klären. Musst du, gilt das weiter (§ 149 Abs. 1 Satz 4 AO)." : "Die Schätzung ersetzt die Erklärung nicht. Du musst sie weiter abgeben (§ 149 Abs. 1 Satz 4 AO).");
       hinweise.push(b.vorbehalt
         ? "Der Bescheid steht unter Vorbehalt der Nachprüfung. Solange der gilt, kannst du auch nach der Einspruchsfrist eine Änderung beantragen, mit der fertigen Erklärung (§ 164 Abs. 2 AO). Das Finanzamt kann den Vorbehalt aber jederzeit aufheben. Und nur ein Einspruch macht eine Aussetzung der Zahlung möglich."
         : "Im Bescheid steht kein Vorbehalt der Nachprüfung. Dann zählt die Einspruchsfrist besonders: Danach lässt sich die Schätzung nur noch in wenigen Fällen ändern.");
@@ -227,16 +229,21 @@ function erklaerungsfolge(e: VerspaeteteErklaerung, heute: Tag, schritte: Schrit
     faelligAm = werktag(plusMonate(e.eingegangenAm, w.wert("umsatzsteuerJahrFaellig"))).ende;
   }
 
-  const zuschlag = verspaetungszuschlag(e, abgabe.ende, bekannt?.ende ?? null, heute, w, rechenweg, hinweise);
+  const zuschlag = verspaetungszuschlag(e, abgabe?.ende ?? null, bekannt?.ende ?? null, heute, w, rechenweg, hinweise);
   const { zinsen, grund } = nachzahlungszinsen(e, bekannt?.ende ?? null, heute, w, rechenweg, hinweise);
   if (e.fristart === "aufgefordert") hinweise.push("Die Frist aus der Aufforderung zählt nur, wenn du vorher davon ausgehen konntest, keine Erklärung abgeben zu müssen (§ 152 Abs. 5 Satz 3 AO). Sonst rechnet das Finanzamt ab der gesetzlichen Frist, und es wird mehr.");
   if (zuschlag.ergebnis !== "keiner" && e.bescheid?.geschaetzt) hinweise.push("Gerechnet ist mit der geschätzten Steuer. Ändert das Finanzamt den Bescheid, ändern sich auch Zuschlag und Zinsen (§ 152 Abs. 12, § 233a Abs. 5 AO).");
+  if (zuschlag.ergebnis !== "keiner" && e.bescheid) hinweise.push("Ein Verspätungszuschlag ist eine eigene Entscheidung, auch wenn er mit auf dem Steuerbescheid steht (§ 152 Abs. 11 AO). Ein Einspruch nur gegen die Steuer greift ihn nicht an. Sinkt die Steuer, passt das Finanzamt ihn an (§ 152 Abs. 12 AO). Bist du aus einem anderen Grund gegen ihn, muss das im Einspruch stehen. Kam er mit eigenem Schreiben, hat er eine eigene Frist.");
   if (zuschlag.ergebnis === "kann") hinweise.push("Ist die Verspätung entschuldbar und machst du das glaubhaft, entfällt dieser Zuschlag (§ 152 Abs. 1 Satz 2 AO).");
-  if (e.eingegangenAm === null) {
+  if (abgabe === null) {
+    if (e.eingegangenAm === null) hinweise.push(`Du kannst die Erklärung freiwillig abgeben, z. B. für eine Erstattung.${e.steuer === "einkommensteuer" ? " Bis wann, nennt „est“." : ""}`);
+  } else if (e.eingegangenAm === null && e.abgabepflicht === null) {
+    schritte.push({ bis: heute <= abgabe.ende ? abgabe.ende : null, text: `${name}: klären, ob du eine Erklärung abgeben musst, z. B. beim Finanzamt. Wenn ja, abgeben.` });
+  } else if (e.eingegangenAm === null) {
     schritte.push({ bis: heute <= abgabe.ende ? abgabe.ende : null, text: `${name}: Erklärung abgeben.${zuschlag.laeuftWeiter && zuschlag.monate > 0 ? ` Ab ${tagAlsText(plusTage(monatsabschluss(plusTage(abgabe.ende, 1), zuschlag.monate), 1))} zählt ein weiterer Monat für den Zuschlag.` : ""}` });
   }
   if (faelligAm !== null && faelligAm >= heute) schritte.push({ bis: faelligAm, text: `${name}: Nachzahlung muss beim Finanzamt sein, soweit noch offen. Steht im Bescheid ein anderer Tag, gilt der.` });
-  hinweise.push(...regionaleFeiertage([abgabe.ende, ...(bekannt ? [bekannt.ende] : []), ...(einspruch ? [einspruch.ende] : []), ...(faelligAm ? [faelligAm] : [])]));
+  hinweise.push(...regionaleFeiertage([...(abgabe ? [abgabe.ende] : []), ...(bekannt ? [bekannt.ende] : []), ...(einspruch ? [einspruch.ende] : []), ...(faelligAm ? [faelligAm] : [])]));
   return { bezeichnung, jahr: e.jahr, abgabe, zuschlag, zinsen, zinsenGrund: grund, bekanntgabe: bekannt, einspruch, faelligAm, rechenweg, hinweise };
 }
 
@@ -253,12 +260,13 @@ function saeumnis(z: SpaeteZahlung, heute: Tag, w: Wissen, schritte: Schritt[]):
   const jeMonatCent = (grundbetragCent * w.wert("saeumnisSatz")) / HUNDERTSTEL;
   const offen = z.gezahltAm === null;
   const bis = z.gezahltAm ?? heute;
-  const monate = z.weg === "lastschrift" || bis <= schonfrist.ende ? 0 : angefangeneMonate(beginn, bis);
+  const lastschrift = z.mandatRechtzeitig === true;
+  const monate = lastschrift || bis <= schonfrist.ende ? 0 : angefangeneMonate(beginn, bis);
   const rechenweg = [
     `Fällig am ${tagAlsText(faellig.rechnerisch)}.${verschoben(faellig)}`,
     ...(spaetAngemeldet ? [`Angemeldet erst am ${tagAlsText(letzter)}. Die Säumnis beginnt am Tag danach.`] : []),
-    ...(z.weg === "lastschrift" ? ["Bei einer Lastschrift gilt die Steuer als am Fälligkeitstag gezahlt (§ 224 Abs. 2 Nr. 3 AO)."] : [`Schonfrist bei Überweisung: bis ${tagAlsText(schonfrist.ende)} (§ 240 Abs. 3 AO).`]),
-    ...(monate > 0 ? [`Säumnis vom ${tagAlsText(beginn)} bis ${tagAlsText(bis)}${offen ? " (heute)" : ""}: ${monate === 1 ? "1 angefangener Monat" : `${monate} angefangene Monate`}. 1 % von ${alsText(grundbetragCent)} × ${monate} = ${alsText(monate * jeMonatCent)} (§ 240 Abs. 1 AO).`] : []),
+    ...(lastschrift ? ["Das Mandat lag rechtzeitig vor. Dann gilt die Steuer als am Fälligkeitstag gezahlt (§ 224 Abs. 2 Nr. 3 AO)."] : [...(z.weg === "lastschrift" ? ["Das Mandat kam erst nach der Fälligkeit. Dann zählt der Tag, an dem das Geld beim Amt war."] : []), `Schonfrist: bis ${tagAlsText(schonfrist.ende)} (§ 240 Abs. 3 AO).`]),
+    ...(monate > 0 ? [`Säumnis vom ${tagAlsText(beginn)} bis ${tagAlsText(bis)}${offen ? " (heute)" : ""}: ${monate === 1 ? "1 angefangener Monat" : `${monate} angefangene Monate`}. ${prozentText(w.wert("saeumnisSatz"))} von ${alsText(grundbetragCent)} × ${monate} = ${alsText(monate * jeMonatCent)} (§ 240 Abs. 1 AO).`] : []),
   ];
   if (offen) {
     const nochZeit = heute <= faellig.ende;
@@ -270,6 +278,7 @@ function saeumnis(z: SpaeteZahlung, heute: Tag, w: Wissen, schritte: Schritt[]):
     rechenweg,
     hinweise: [
       ...(monate > 0 && nurWegenWochenende(beginn, bis) ? [WOCHENENDE] : []),
+      ...(lastschrift && bis > schonfrist.ende ? ["Abgebucht wurde erst deutlich nach der Fälligkeit. Lag das nur am Amt, schadet es dir nicht. Scheiterte vorher eine Abbuchung, z. B. weil Geld auf dem Konto fehlte, gilt das nicht (Anwendungserlass zu § 224 AO, Nr. 2). Dann „mandatRechtzeitig“: false eintragen und neu rechnen."] : []),
       ...(monate > 0 ? ["Säumniszuschläge entstehen von selbst, ohne Bescheid. Auf Antrag kann das Finanzamt sie erlassen, z. B. bei plötzlicher Krankheit oder einem offenbaren Versehen nach sonst pünktlicher Zahlung (Anwendungserlass zu § 240 AO, Nr. 5)."] : []),
       ...(spaetAngemeldet ? ["Für die verspätete Anmeldung kann zusätzlich ein Verspätungszuschlag kommen. Das Gesetz nennt dafür keinen Satz, der Betrag ist offen (§ 152 Abs. 8 AO)."] : []),
       ...regionaleFeiertage([faellig.ende, schonfrist.ende]),
@@ -352,10 +361,10 @@ export function berechneVerspaetung(inhalt: string, heute: Tag): Verspaetung {
   // Erst feste Tage, der früheste zuerst, dann was sofort zu tun ist.
   schritte.sort((a, b) => ((a.bis ?? "9999") < (b.bis ?? "9999") ? -1 : (a.bis ?? "9999") > (b.bis ?? "9999") ? 1 : 0));
   const q = w.datei.quellen;
-  const genutzt = [...(d.erklaerungen.length ? ["ao152", "aeao152", "egao36", "ao233a", "ao238"] : []), ...(d.zahlungen.length ? ["ao240", "aeao240"] : []), ...(d.offenlegung ? ["hgb335", "hgb335a", "bfj"] : [])];
+  const genutzt = [...(d.erklaerungen.length ? ["ao149", "ao152", "aeao152", "egao36", "ao233a", "ao238", "jstg2026"] : []), ...(d.zahlungen.length ? ["ao240", "aeao240"] : []), ...(d.offenlegung ? ["hgb335", "hgb335a", "bfj"] : [])];
   return {
     art: "verspaetung", name: d.name, stand: heute, schritte, erklaerungen, zahlungen, offenlegung,
-    vorlagen: erstelleVorlagen(d, erklaerungen, zahlungen, heute),
+    vorlagen: erstelleVorlagen(d, erklaerungen, zahlungen, heute, prozentText(w.wert("zinsStundungAussetzung"))),
     hinweise: [
       ...(d.erklaerungen.some((e) => e.steuer === "einkommensteuer" || e.steuer === "koerperschaftsteuer") ? ["Gerechnet ist ohne Soli. Ob das Finanzamt ihn beim Verspätungszuschlag mitzählt, ist offen. Zinsen gibt es auf den Soli nicht."] : []),
       ...(d.erklaerungen.length ? ["Ein Verspätungszuschlag oder Zinsen gelten erst mit Bescheid. Steht dort ein anderer Betrag, frag nach dem Rechenweg."] : []),

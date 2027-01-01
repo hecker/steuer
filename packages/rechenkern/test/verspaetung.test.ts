@@ -10,13 +10,13 @@ const bricht = (rest: object, meldung: RegExp, heute = "2027-06-30") => assert.t
 
 // Nachzahlung 14.000 − 1.980 = 12.020 €, davon 0,25 % = 30,05 € je Monat
 const erklaerung = (rest: object = {}) => ({
-  steuer: "einkommensteuer", jahr: 2024, frist: "gesetzlich", eingegangenAm: null, festgesetzt: "14000,00", vorauszahlungen: "1980,00", abzugsbetraege: "0,00", vorabGezahlt: false, bescheid: null, ...rest,
+  steuer: "einkommensteuer", jahr: 2024, abgabepflicht: true, frist: "gesetzlich", eingegangenAm: null, festgesetzt: "14000,00", vorauszahlungen: "1980,00", abzugsbetraege: "0,00", vorabGezahlt: false, bescheid: null, ...rest,
 });
 const umsatzsteuer = (rest: object = {}) => {
   const { abzugsbetraege: _, ...e } = erklaerung({ steuer: "umsatzsteuer", vorauszahlungen: "0,00", ...rest });
   return e;
 };
-const messbetrag = { steuer: "gewerbesteuermessbetrag", jahr: 2024, frist: "gesetzlich", eingegangenAm: "2026-05-04", bescheid: null };
+const messbetrag = { steuer: "gewerbesteuermessbetrag", jahr: 2024, abgabepflicht: true, frist: "gesetzlich", eingegangenAm: "2026-05-04", bescheid: null };
 // Aufgabe zur Post 14.12.2026, plus 4 Tage: bekannt gegeben am Freitag, 18.12.2026
 const bescheid = (rest: object = {}) => ({
   bescheiddatum: "2026-12-14", bekanntgabe: { weg: "post-inland", aufgabeZurPost: "2026-12-14" }, rechtsbehelfsbelehrung: true, geschaetzt: true, vorbehalt: true, einspruchAm: null, ...rest,
@@ -52,8 +52,8 @@ test("Abgabetage und Zinsbeginn je Jahr wie im Anwendungserlass zu §§ 149, 152
   ];
   for (const [jahr, allein, beraten, zinsbeginn] of faelle) {
     const f = folge(erklaerung({ jahr }), "2027-12-31");
-    assert.deepEqual([f.abgabe.ende, f.zinsen?.beginn], [allein, zinsbeginn], String(jahr));
-    assert.equal(folge(erklaerung({ jahr, frist: "steuerberatung" }), "2027-12-31").abgabe.ende, beraten, String(jahr));
+    assert.deepEqual([f.abgabe?.ende, f.zinsen?.beginn], [allein, zinsbeginn], String(jahr));
+    assert.equal(folge(erklaerung({ jahr, frist: "steuerberatung" }), "2027-12-31").abgabe?.ende, beraten, String(jahr));
   }
 });
 
@@ -106,6 +106,41 @@ test("Verspätungszuschlag: Frist vom Finanzamt", () => {
   assert.match(folge(erklaerung({ frist: "aufgefordert", fristBis: "2026-05-29" })).hinweise.join(" "), /gesetzlichen Frist/);
 });
 
+test("Ohne Pflicht zur Abgabe kein Verspätungszuschlag, ungeklärt bleibt offen", () => {
+  // 2023 allein bis Montag, 02.09.2024. Bis 01.12.2026 sind es 27 angefangene Monate zu 25 € = 675 €
+  const e = (abgabepflicht: boolean | null, festgesetzt: string, rest: object = {}) => erklaerung({ jahr: 2023, eingegangenAm: "2026-12-01", vorauszahlungen: "0,00", abzugsbetraege: "1000,00", abgabepflicht, festgesetzt, ...rest });
+  assert.deepEqual(zuschlag(e(true, "1050,00")), ["muss", 27, 67_500, 67_500]); // 50 € nachzuzahlen
+  assert.deepEqual(zuschlag(e(true, "400,00")), ["kann", 27, 0, 67_500]); // 600 € Erstattung
+  for (const betrag of ["1050,00", "400,00"]) {
+    assert.deepEqual(zuschlag(e(false, betrag)), ["keiner", 0, 0, 0]);
+    assert.deepEqual(zuschlag(e(null, betrag)), ["offen", 27, 0, 67_500]);
+  }
+  const frei = folge(e(false, "11000,00"));
+  assert.equal(frei.abgabe, null);
+  // Zinsen gibt es auch freiwillig: 10.000 € ab 01.07.2025 bis heute, 30.06.2027. 18 Monate zu 0,15 % und 6 zu 0,3 % sind 4,5 % = 450 €
+  assert.equal(frei.zinsen?.betragCent, 45_000);
+  const offen = rechne({ erklaerungen: [e(null, "1050,00", { eingegangenAm: null })] }, "2027-06-30");
+  assert.match(offen.schritte.map((s) => s.text).join(), /klären, ob du eine Erklärung abgeben musst/);
+  assert.match(rechne({ erklaerungen: [e(false, "400,00", { eingegangenAm: null })] }, "2027-06-30").vorlagen.find((v) => v.art === "fristverlaengerung")?.grund ?? "", /Ohne Pflicht/);
+  bricht({ erklaerungen: [e(undefined as never, "400,00")] }, /„abgabepflicht“ fehlt/);
+  bricht({ erklaerungen: [e(false, "400,00", { frist: "aufgefordert", fristBis: "2026-10-30" })] }, /Abgabe Pflicht/);
+  bricht({ erklaerungen: [e(false, "400,00", { frist: "verlaengert", fristBis: "2026-10-30" })] }, /Ohne Pflicht/);
+  bricht({ erklaerungen: [erklaerung({ abgabepflicht: false, bescheid: bescheid() })] }, /geht also von einer Pflicht/);
+});
+
+test("Fristen vom Finanzamt, die es nicht geben kann, brechen ab", () => {
+  const mit = (frist: string, fristBis: string, jahr = 2024) => ({ erklaerungen: [erklaerung({ jahr, frist, fristBis })] });
+  // 2024: allein bis Donnerstag, 31.07.2025, mit Steuerberatung bis 30.04.2026
+  for (const tag of ["2025-02-28", "2025-07-31"]) bricht(mit("verlaengert", tag), /keine Verlängerung/);
+  for (const tag of ["2025-05-30", "2025-07-31"]) bricht(mit("aufgefordert", tag), /nach dem Ende der gesetzlichen Frist/);
+  bricht(mit("angeordnet", "2025-07-30"), /§ 149 Abs\. 4 Satz 6 AO/);
+  bricht(mit("angeordnet", "2026-04-30"), /dann „steuerberatung“/);
+  for (const [frist, tag] of [["verlaengert", "2025-08-01"], ["aufgefordert", "2025-08-01"], ["angeordnet", "2025-07-31"], ["angeordnet", "2026-04-29"]] as const) assert.doesNotThrow(() => rechne(mit(frist, tag), "2027-06-30"));
+  // 2023 endet am Samstag, 31.08.2024, also am Montag, 02.09.: Eine „Verlängerung“ bis dahin ist keine. Anordnen geht zum 31.08.
+  bricht(mit("verlaengert", "2024-09-02", 2023), /keine Verlängerung/);
+  assert.doesNotThrow(() => rechne(mit("angeordnet", "2024-08-31", 2023), "2027-06-30"));
+});
+
 test("Schätzung: Der Zuschlag endet mit dem ersten Bescheid, Einspruch und Zahlung enden am nächsten Werktag", () => {
   for (const eingegangenAm of [null, "2027-01-20"]) {
     const f = folge(erklaerung({ festgesetzt: "9480,00", vorauszahlungen: "2400,00", eingegangenAm, bescheid: bescheid() }), "2027-01-29");
@@ -144,7 +179,19 @@ test("Säumniszuschlag: Samstag, Schonfrist und Monatsgrenzen", () => {
   const faelle: [string, number][] = [["2026-10-15", 0], ["2026-10-16", 1], ["2026-11-12", 1], ["2026-11-13", 2], ["2026-12-12", 2]];
   for (const [gezahltAm, monate] of faelle) assert.deepEqual([saeumnis(zahlung({ gezahltAm })).monate, saeumnis(zahlung({ gezahltAm })).betragCent], [monate, monate * 1_200], gezahltAm);
   assert.equal(saeumnis(zahlung({ betrag: "49,99", gezahltAm: "2026-12-12" })).betragCent, 0);
-  assert.equal(saeumnis(zahlung({ weg: "lastschrift", gezahltAm: "2026-12-12" })).betragCent, 0);
+  assert.equal(saeumnis(zahlung({ weg: "lastschrift", mandatRechtzeitig: true, gezahltAm: "2026-12-12" })).betragCent, 0);
+});
+
+test("Lastschrift zählt nur als pünktlich, wenn das Mandat rechtzeitig vorlag", () => {
+  // 5.000 €, fällig Dienstag, 10.03.2026. 11.03. bis 10.09.2026 sind 6 Monate zu 50 € = 300 €
+  const s = (mandatRechtzeitig: boolean | undefined, gezahltAm = "2026-09-10") => zahlung({ betrag: "5000,00", faelligAm: "2026-03-10", angemeldetAm: "2026-03-10", weg: "lastschrift", mandatRechtzeitig, gezahltAm });
+  assert.deepEqual([saeumnis(s(false)).monate, saeumnis(s(false)).betragCent], [6, 30_000]);
+  assert.equal(saeumnis(s(false, "2026-03-13")).betragCent, 0); // Schonfrist bis Freitag, 13.03.
+  assert.equal(saeumnis(s(true)).betragCent, 0);
+  assert.match(saeumnis(s(true)).hinweise.join(" "), /Scheiterte vorher eine Abbuchung/);
+  assert.doesNotMatch(saeumnis(s(true, "2026-03-12")).hinweise.join(" "), /Scheiterte/);
+  bricht({ zahlungen: [s(undefined)] }, /mandatRechtzeitig/);
+  bricht({ zahlungen: [zahlung({ mandatRechtzeitig: true })] }, /nur bei „lastschrift“/);
 });
 
 test("Säumniszuschlag: Schonfrist endet am Feiertag, offene Zahlung, späte Anmeldung", () => {
@@ -196,6 +243,11 @@ test("Vorlagen: passend oder mit Grund abgelehnt", () => {
   const geschaetzt = vorlagen({ erklaerungen: [erklaerung({ bescheid: bescheid() })] }, "2027-01-04");
   assert.match(geschaetzt["einspruch"]?.text ?? "", /Einspruch gegen den Bescheid über Einkommensteuer 2024 vom 14\.12\.2026/);
   assert.equal(geschaetzt["einspruch"]?.bis, "2027-01-18");
+  assert.match(geschaetzt["einspruch"]?.text ?? "", /\[Nur wenn du auch gegen einen Verspätungszuschlag/);
+  assert.match(geschaetzt["aussetzung"]?.hinweis ?? "", /0,5 % Zinsen für jeden vollen Monat \(§ 237/);
+  assert.match(geschaetzt["stundung"]?.grund ?? "", /unter „zahlungen“ ein, fällig am 18\.01\.2027/);
+  const eingetragen = zahlung({ steuer: "einkommensteuer", grundlage: "bescheid", angemeldetAm: undefined, faelligAm: "2027-01-18" });
+  assert.match(vorlagen({ erklaerungen: [erklaerung({ bescheid: bescheid() })], zahlungen: [eingetragen] }, "2027-01-04")["stundung"]?.hinweis ?? "", /0,5 % Zinsen für jeden vollen Monat \(§ 234/);
   assert.match(geschaetzt["aussetzung"]?.text ?? "", /§ 361 Abs\. 2 AO/);
   assert.match(geschaetzt["fristverlaengerung"]?.grund ?? "", /schon einen Bescheid/);
   const vorbei = vorlagen({ erklaerungen: [erklaerung({ bescheid: bescheid() })] }, "2027-01-19");
@@ -221,7 +273,7 @@ test("Nicht unterstützte Fälle und Widersprüche brechen ab", () => {
   bricht({ erklaerungen: [erklaerung({ bescheid: bescheid({ geschaetzt: false }) })] }, /keine Erklärung und keine Schätzung/);
   bricht({ erklaerungen: [umsatzsteuer({ eingegangenAm: "2026-10-01", bescheid: bescheid({ geschaetzt: false }) })] }, /Jahreserklärung die Steuer fest/);
   bricht({ erklaerungen: [{ ...messbetrag, festgesetzt: "100,00" }] }, /Messbetrag weglassen/);
-  bricht({ zahlungen: [zahlung({ weg: "lastschrift" })] }, /abgebucht/);
+  bricht({ zahlungen: [zahlung({ weg: "lastschrift", mandatRechtzeitig: true })] }, /abgebucht/);
   bricht({ zahlungen: [zahlung({ steuer: "einkommensteuer" })] }, /nur bei Umsatzsteuer und Lohnsteuer/);
   bricht({ offenlegung: offenlegung({ stichtag: "2021-12-31" }) }, /Stichtage vor/);
   bricht({ offenlegung: offenlegung({ androhung: { zugestelltAm: "2027-02-15", betrag: "103,50" } }) }, /nicht die Kosten/);

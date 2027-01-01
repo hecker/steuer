@@ -12,7 +12,7 @@
       "titel": "Anwendungserlass zu § 108 AO, Amtliches AO-Handbuch 2026",
       "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Dritter-Teil/Erster-Abschnitt/Vierter-Unterabschnitt/Paragraf-108/inhalt.html",
       "geprueft": "2027-01-01",
-      "hinweis": "Die Verschiebung auf den nächsten Werktag gilt auch für die Frist zur Abgabe der Steuererklärung."
+      "hinweis": "Eine Frist ist ein abgegrenzter Zeitraum. Die Verschiebung auf den nächsten Werktag gilt auch für die Frist zur Abgabe der Steuererklärung (§ 149 AO). § 152 AO ist dort nicht genannt."
     },
     "ao109": {
       "titel": "§ 109 AO",
@@ -48,7 +48,7 @@
       "titel": "Anwendungserlass zu § 152 AO, Amtliches AO-Handbuch 2026",
       "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-152/inhalt.html",
       "geprueft": "2027-01-01",
-      "hinweis": "Nr. 5: Auch ohne Pflicht zur Festsetzung darf das Finanzamt den Zuschlag festsetzen. Nr. 8: Bei der Höhe gibt es keinen Spielraum."
+      "hinweis": "Nr. 5: Auch ohne Pflicht zur Festsetzung darf das Finanzamt den Zuschlag festsetzen. Nr. 7: Bei der Höhe gibt es keinen Spielraum."
     },
     "egao36": {
       "titel": "Art. 97 § 36 EGAO, längere Fristen für 2020 bis 2024",
@@ -101,7 +101,7 @@
       "titel": "§ 238 AO",
       "url": "https://www.gesetze-im-internet.de/ao_1977/__238.html",
       "geprueft": "2027-01-01",
-      "hinweis": "Abs. 1a Nr. 3 mit 0,3 Prozent ab 01.01.2027 stammt aus Art. 20 des Jahressteuergesetzes 2026 (BGBl. 2026 I Nr. 408). Anwendung: Art. 97 § 15 Abs. 20 EGAO."
+      "hinweis": "Abs. 1a Nr. 3 mit 0,3 Prozent ab 01.01.2027 stammt aus Art. 20 Nr. 17 des Jahressteuergesetzes 2026. Anwendung: Art. 97 § 15 Abs. 20 EGAO."
     },
     "ao239": {
       "titel": "§ 239 AO",
@@ -179,6 +179,42 @@
       "url": "https://www.bundesjustizamt.de/DE/Themen/OrdnungsgeldVollstreckung/Jahresabschluesse/Vollstreckung/Fragen/Fragen_node.html",
       "geprueft": "2027-01-01",
       "hinweis": "100,00 Euro Gebühr zuzüglich 3,50 Euro Auslagen für die Zustellung. Sie bleiben auch, wenn innerhalb der Nachfrist offengelegt wird."
+    },
+    "jstg2026": {
+      "titel": "Jahressteuergesetz 2026 vom 21.12.2026, BGBl. 2026 I Nr. 408, Art. 20 Nr. 17 und Art. 22",
+      "url": "https://www.recht.bund.de/bgbl/1/2026/408/VO.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Ausgegeben am 22.12.2026, im PDF des Bundesgesetzblatts gelesen. Art. 20 Nr. 17 fasst § 238 Abs. 1a AO neu, Art. 22 regelt die Anwendung auf Zinsen, die nach dem 31.12.2026 entstehen."
+    },
+    "ao234": {
+      "titel": "§ 234 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__234.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "ao237": {
+      "titel": "§ 237 AO",
+      "url": "https://www.gesetze-im-internet.de/ao_1977/__237.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."
+    },
+    "estg46": {
+      "titel": "§ 46 EStG",
+      "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Abs. 2 Nr. 1 bis 7: Pflicht trotz Lohnsteuer. Nr. 8: freiwillig auf Antrag."
+    },
+    "gewstdv25": {
+      "titel": "§ 25 GewStDV",
+      "url": "https://www.gesetze-im-internet.de/gewstdv_1955/__25.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Wer eine Gewerbesteuererklärung abgeben muss."
+    },
+    "ustg19": {
+      "titel": "§ 19 UStG",
+      "url": "https://www.gesetze-im-internet.de/ustg_1980/__19.html",
+      "geprueft": "2027-01-01",
+      "hinweis": "Abs. 1 Satz 2: Kleinunternehmer ohne Erklärungspflicht, außer das Finanzamt fordert sie auf. Geprüft ist nur die heutige Fassung."
     }
   },
   "werte": {
@@ -438,8 +474,17 @@
       "wert": 30,
       "einheit": "Hundertstel Prozent",
       "text": "Zinsen je vollem Monat ab 01.01.2027",
+      "quelle": "jstg2026",
+      "stelle": "Art. 20 Nr. 17: § 238 Abs. 1a Nr. 3 AO",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "zinsStundungAussetzung": {
+      "wert": 50,
+      "einheit": "Hundertstel Prozent",
+      "text": "Zinsen je vollem Monat bei Stundung, und bei Aussetzung der Vollziehung, soweit der Einspruch keinen Erfolg hat (§§ 234, 237 AO)",
       "quelle": "ao238",
-      "stelle": "Abs. 1a Nr. 3",
+      "stelle": "Abs. 1 Satz 1",
       "geprueft": "2027-01-01",
       "status": "belegt"
     },

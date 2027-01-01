@@ -1,4 +1,4 @@
-import { type Erklaerungsfolge, type Ordnungsgeldstand, type Saeumnis, SteuernFehler, type Verspaetung, type Vorlagenart, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Erklaerungsfolge, type Ordnungsgeldstand, type Saeumnis, SteuernFehler, type Verspaetung, type Vorlage, type Vorlagenart, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt } from "./ausgabe.ts";
 
 function zuschlagText({ zuschlag: z }: Erklaerungsfolge): string {
@@ -11,7 +11,7 @@ function zuschlagText({ zuschlag: z }: Erklaerungsfolge): string {
 function erklaerungText(e: Erklaerungsfolge): string[] {
   const { zinsen: z } = e;
   return [
-    "", `${e.bezeichnung} ${e.jahr}`, `- Abgabe bis ${tagAlsText(e.abgabe.ende)}`, `- ${zuschlagText(e)}`,
+    "", `${e.bezeichnung} ${e.jahr}`, e.abgabe ? `- Abgabe bis ${tagAlsText(e.abgabe.ende)}` : "- Abgabe: nicht Pflicht", `- ${zuschlagText(e)}`,
     z ? `- Zinsen: ${z.hoechstens ? "höchstens " : ""}${alsText(z.betragCent)}${z.laeuftWeiter ? ", Stand heute, es kann noch mehr werden" : ""}` : `- ${e.zinsenGrund ?? ""}`,
     ...(e.einspruch ? [`- Einspruch: ${e.einspruch.vorbei ? "Frist endete am" : "möglich bis"} ${tagAlsText(e.einspruch.ende)}`] : []),
     ...(e.faelligAm ? [`- Nachzahlung fällig am ${tagAlsText(e.faelligAm)}`] : []),
@@ -46,10 +46,18 @@ export function verspaetungText(v: Verspaetung): string {
     ...liste("Zu tun, feste Termine zuerst:", v.schritte.map((s) => `${s.bis ? `bis ${tagAlsText(s.bis)}` : "sofort"}: ${s.text}`)),
     ...v.erklaerungen.flatMap(erklaerungText), ...v.zahlungen.flatMap(zahlungText), ...(v.offenlegung ? offenlegungText(v.offenlegung) : []),
     ...(arten.length > 0 ? ["", `Passende Vorlagen, derselbe Befehl mit --vorlage und einem davon: ${arten.join(", ")}`] : []),
-    ...liste("Allgemein:", [...v.hinweise, "Ob ein Antrag oder Einspruch Erfolg hat, sagt dieses Programm nicht."]),
+    ...liste("Allgemein:", v.hinweise),
     ...liste("Quellen:", v.quellen.map((q) => `${q.titel}: ${q.url}`)),
     ...nichtUnterstuetzt(v.nichtUnterstuetzt), ...SCHLUSS, "",
   ].join("\n");
+}
+
+/** Nur die Einspruchsfrist schließt den Brief danach aus. */
+function termin({ art, bis }: Vorlage): string[] {
+  if (bis === null) return [];
+  const tag = tagAlsText(bis);
+  if (art === "einspruch") return [`Ankommen muss der Brief spätestens am ${tag}.`];
+  return [`Am besten kommt der Brief bis zum ${tag} an. ${art === "fristverlaengerung" ? "Danach geht es nur noch rückwirkend." : "Danach können Säumniszuschläge entstehen."}`];
 }
 
 export function vorlageText(v: Verspaetung, art: Vorlagenart): string {
@@ -62,7 +70,7 @@ export function vorlageText(v: Verspaetung, art: Vorlagenart): string {
   return [
     "Vorlage, nur verwenden, wenn jeder Satz stimmt. Die eckigen Klammern füllst du selbst aus.",
     "Über den Antrag entscheidet die Behörde. Diese Vorlage verspricht keinen Erfolg.",
-    ...passend.flatMap((x) => ["", `${x.titel}, ${x.fuer}`, ...(x.bis ? [`Ankommen muss der Brief spätestens am ${tagAlsText(x.bis)}.`] : []), strich, x.text ?? "", strich]),
+    ...passend.flatMap((x) => ["", `${x.titel}, ${x.fuer}`, ...termin(x), ...(x.hinweis ? [x.hinweis] : []), strich, x.text ?? "", strich]),
     ...SCHLUSS, "",
   ].join("\n");
 }

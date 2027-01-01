@@ -34,6 +34,10 @@ Frag nach allen Briefen und Nachrichten im Postfach von „Mein ELSTER“, auch 
 - **Bundesamt für Justiz:** Androhung oder Entscheidung, Tag der Zustellung auf dem gelben Umschlag, angedrohter Betrag.
 - **Fristen vom Finanzamt:** verlängert, früher angefordert oder erstmals aufgefordert? Eine bloße Erinnerung ändert die Frist nicht.
 
+**Musste die Erklärung überhaupt abgegeben werden?** Frag das bei jeder Erklärung, bevor du einen Zuschlag nennst. Viele Angestellte geben freiwillig ab, dann gibt es keinen. Was für und gegen eine Pflicht spricht, steht in `docs/verspaetungsdatei.md` unter `abgabepflicht`. Ist es nicht klar, trag `null` ein und schreib es als offenen Punkt auf. Setz nie selbst `false`.
+
+**Bei Lastschrift:** Seit wann hat das Finanzamt das Mandat, und ist eine Abbuchung gescheitert?
+
 Frag dann, ob eine Steuerberatung beauftragt ist, und geh alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/verspaetung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
 
 ## 2. Datei schreiben
@@ -63,6 +67,6 @@ Nur, wenn der Mensch einen will:
 pnpm steuern verspaetet ~/Steuern/verspaetet/verspaetet.json --vorlage einspruch
 ```
 
-Möglich sind `einspruch`, `aussetzung`, `stundung`, `erlass` und `fristverlaengerung`. Geh jeden Satz mit dem Menschen durch. Er füllt die eckigen Klammern, unterschreibt und sendet selbst. Ein Brief muss am letzten Tag angekommen sein, nicht nur abgeschickt. Rate, einen Beleg über den Eingang aufzubewahren.
+Möglich sind `einspruch`, `aussetzung`, `stundung`, `erlass` und `fristverlaengerung`. Was Stundung und Aussetzung kosten können, steht über dem Brief. Sag es, bevor der Mensch sich entscheidet. Geh jeden Satz mit dem Menschen durch. Er füllt die eckigen Klammern, unterschreibt und sendet selbst. Ein Einspruch muss am letzten Tag angekommen sein, nicht nur abgeschickt. Rate, einen Beleg über den Eingang aufzubewahren.
 
 Ist der Einspruch schon verspätet oder geht es um viel Geld, rate zu einer Steuerberatung. Versprich nichts.

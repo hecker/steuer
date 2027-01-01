@@ -41,6 +41,8 @@ export interface VerspaetungBescheid {
 export interface VerspaeteteErklaerung {
   steuer: Erklaerungssteuer;
   jahr: number;
+  /** War die Abgabe Pflicht? Ohne Pflicht kein Zuschlag (§ 152 Abs. 1 Satz 1 AO). null: nicht geklärt */
+  abgabepflicht: boolean | null;
   fristart: Fristart;
   /** Abgabetag laut Finanzamt, nur bei „angeordnet“, „verlaengert“ und „aufgefordert“ */
   fristBis: Tag | null;
@@ -63,6 +65,8 @@ export interface SpaeteZahlung {
   grundlage: "bescheid" | "anmeldung";
   angemeldetAm: Tag | null;
   weg: "ueberweisung" | "lastschrift";
+  /** Nur bei Lastschrift: Das Mandat lag rechtzeitig vor (§ 224 Abs. 2 Nr. 3 AO). Sonst null */
+  mandatRechtzeitig: boolean | null;
   /** Tag der Gutschrift beim Finanzamt. null: noch offen */
   gezahltAm: Tag | null;
 }
