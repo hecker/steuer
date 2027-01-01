@@ -112,7 +112,7 @@ export {
 export * from "./schenkung/format.ts";
 export * from "./schenkung/firmenanteil-format.ts";
 export type { Firmenanteilergebnis, Ueberwachung } from "./schenkung/firmenanteil.ts";
-export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
+export { type Nachsteuer, type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
 export * from "./anmeldung/format.ts";
 export { type Anmeldungsergebnis, berechneAnmeldung } from "./anmeldung/anmeldung.ts";
 export { type Anmeldungsfeld } from "./anmeldung/felder.ts";

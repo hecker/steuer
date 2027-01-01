@@ -2,7 +2,7 @@ import { type Tag, jahrVon, plusMonate, plusTage, tagAlsText } from "../gemeinsa
 import { type Cent, summe } from "../gemeinsam/geld.ts";
 import type { HoldingLeser } from "../holding/lesen.ts";
 import {
-  type Betriebsergebnis, type Ertragswert, FIRMENANTEIL_AUSSCHLUESSE, type Firmenanteil, type FirmenanteilAusschluss, type Pool, TOECHTER, VERWALTUNGSVERMOEGEN, type Verwaltungsvermoegensart, type Zwischenstand,
+  type Betriebsergebnis, type Ertragswert, FIRMENANTEIL_AUSSCHLUESSE, type Firmenanteil, type FirmenanteilAusschluss, type Pool, TOECHTER, VERWALTUNGSVERMOEGEN, type Verstoss, type Verwaltungsvermoegensart, type Zwischenstand,
 } from "./firmenanteil-format.ts";
 
 const MONATE_IM_JAHR = 12;
@@ -53,6 +53,28 @@ function leseStand(l: HoldingLeser, am: Tag, heute: Tag): Zwischenstand {
   return stand;
 }
 
+function leseVerstoss(l: HoldingLeser, am: Tag, heute: Tag, uebertragen: Cent): Verstoss {
+  const pruefeTag = (t: Tag, feld: string): void => {
+    if (t <= am) l.melde(`„${feld}“ muss nach der Übertragung liegen.`);
+    if (t > heute) l.melde(`„${feld}“ liegt in der Zukunft: ${tagAlsText(t)}. Nur was schon geschehen ist, gehört hierher.`);
+  };
+  const verkaeufe = l.liste("verkaeufe", (v) => {
+    const verkauf = { am: v.tag("am"), nennbetrag: v.groesserNull("nennbetrag") };
+    if (v.antwort("erloesNeuAngelegt")) v.melde("Der Erlös ist ganz oder zum Teil neu angelegt. Ob die Nachsteuer dann entfällt (§ 13a Abs. 6 Satz 3 und 4 ErbStG), entscheidet das Programm nicht. Bitte an eine Steuerberatung wenden. Den Verkauf musst du trotzdem binnen eines Monats anzeigen.");
+    return verkauf;
+  }).sort((a, b) => (a.am < b.am ? -1 : 1));
+  for (const v of verkaeufe) pruefeTag(v.am, "am");
+  const aufgeloestAm = l.tagOderNull("aufgeloestAm");
+  if (aufgeloestAm) pruefeTag(aufgeloestAm, "aufgeloestAm");
+  const letzter = verkaeufe.at(-1);
+  if (aufgeloestAm && letzter && letzter.am > aufgeloestAm) l.melde("Ein Verkauf nach der Auflösung wird nicht unterstützt.");
+  const vorherGehalten = verkaeufe.length > 0 || l.hat("vorherGehalten") ? l.positiv("vorherGehalten") : 0;
+  if (summe(verkaeufe.map((v) => v.nennbetrag)) > vorherGehalten + uebertragen) l.melde("Verkauft ist mehr, als der Empfänger mit „vorherGehalten“ und „uebertragen“ hatte.");
+  if (verkaeufe.length === 0 && !aufgeloestAm) l.melde("„verstoss“ braucht einen Verkauf oder „aufgeloestAm“. Ohne beides lass den Abschnitt weg.");
+  l.unbekannteFelder();
+  return { verkaeufe, vorherGehalten, aufgeloestAm };
+}
+
 export function leseFirmenanteil(l: HoldingLeser, am: Tag, heute: Tag, hoechstensOhneLohnsumme: number): Firmenanteil {
   const gesellschaft = l.text("gesellschaft");
   const stammkapital = l.groesserNull("stammkapital");
@@ -93,6 +115,7 @@ export function leseFirmenanteil(l: HoldingLeser, am: Tag, heute: Tag, hoechsten
     beschaeftigte, ausgangslohnsumme: mitLohnsumme || l.hat("ausgangslohnsumme") ? l.positiv("ausgangslohnsumme") : 0,
     wirtschaftsjahrEnde: gueltig ? ende : "12-31",
     stand: l.hat("stand") && l.roh("stand") !== null ? leseStand(l.abschnitt("stand"), am, heute) : null,
+    verstoss: l.hat("verstoss") && l.roh("verstoss") !== null ? leseVerstoss(l.abschnitt("verstoss"), am, heute, uebertragen) : null,
   };
   const a = l.abschnitt("ausschluss");
   for (const [frage, text] of Object.entries(FIRMENANTEIL_AUSSCHLUESSE) as [FirmenanteilAusschluss, string][]) if (a.antwort(frage)) l.fehler.push(`Nicht unterstützt: ${text}`);

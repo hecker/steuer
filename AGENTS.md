@@ -123,6 +123,7 @@ pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json  # Anteil an einer GmbH oder UG
+pnpm steuern schenkung beispiel/schenkung-nachsteuer-2025.json    # GmbH-Anteil in der Behaltensfrist verkauft
 pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json     # Immobilie mit Nießbrauch und Kredit
 pnpm steuern darlehen beispiel/darlehen-2026.json --jahr 2026     # auch --json
 pnpm steuern schenkung beispiel/erbfall-ehepartner-2025.json      # Ehepartner erbt, mit Hausrat und Zugewinn

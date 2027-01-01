@@ -23,7 +23,7 @@ export const FIRMENANTEIL_AUSSCHLUESSE = {
   altersversorgung: "Vermögen der Gesellschaft ist für Betriebsrenten gesichert und dem Zugriff anderer Gläubiger entzogen.",
   investitionsplan: "Im Erbfall soll Verwaltungsvermögen nach einem Plan des Verstorbenen investiert oder für Löhne verwendet werden (§ 13b Abs. 5 ErbStG).",
   bankOderVersicherung: "Die Gesellschaft oder eine Tochter ist eine Bank, ein Finanzdienstleister oder eine Versicherung.",
-  schonVerkauft: "Der Anteil oder wichtiges Vermögen der Gesellschaft ist nach der Übertragung schon verkauft, oder ein anderer Verstoß gegen die Behaltensfrist ist passiert. Dann läuft für die Anzeige beim Finanzamt nur ein Monat (§ 13a Abs. 7 ErbStG).",
+  andererVerstoss: "Seit der Übertragung ist etwas anderes passiert als ein Verkauf des Anteils oder die Auflösung der Gesellschaft: Stammkapital zurückgezahlt, wichtige Teile des Betriebs verkauft und der Erlös verteilt, wichtige Teile des Betriebs in einer Insolvenz verkauft (auch ohne dass Erlös verteilt wurde), Poolvertrag aufgehoben, Anteil eingebracht, getauscht, zum Teil gegen Geld weitergegeben oder als Abfindung hingegeben. Dann läuft für die Anzeige beim Finanzamt meist nur ein Monat (§ 13a Abs. 7 ErbStG).",
 } as const;
 export type FirmenanteilAusschluss = keyof typeof FIRMENANTEIL_AUSSCHLUESSE;
 
@@ -54,6 +54,16 @@ export interface Zwischenstand {
   gewinneUndEinlagen: Cent;
 }
 
+/** Verkauf des Anteils oder Auflösung der Gesellschaft nach der Übertragung (§ 13a Abs. 6 Satz 1 Nr. 4 ErbStG) */
+export interface Verstoss {
+  /** Nach Datum sortiert. `am` ist der Tag des Kaufvertrags */
+  verkaeufe: { am: Tag; nennbetrag: Cent }[];
+  /** Nennbetrag, den der Empfänger schon vor der Übertragung hatte */
+  vorherGehalten: Cent;
+  /** Bei einer Insolvenz erst der Tag, an dem der Betrieb aufgegeben wurde. Ein früherer Verkauf wesentlicher Betriebsgrundlagen zählt auch schon und gehört zu `andererVerstoss` */
+  aufgeloestAm: Tag | null;
+}
+
 export interface Firmenanteil {
   gesellschaft: string;
   stammkapital: Cent;
@@ -79,6 +89,7 @@ export interface Firmenanteil {
   /** Ende des Wirtschaftsjahrs, z. B. "12-31" */
   wirtschaftsjahrEnde: string;
   stand: Zwischenstand | null;
+  verstoss: Verstoss | null;
 }
 
 /** Erkennt das Programm nicht immer selbst */
@@ -86,7 +97,8 @@ export const FIRMENANTEIL_NICHT_UNTERSTUETZT: readonly string[] = [
   "Firmenanteil: Ein neues Urteil. Das Bundesverfassungsgericht prüft die Steuerbefreiung (1 BvR 804/22), die Regeln können sich ändern. Gerechnet ist mit dem Gesetz vom 01.01.2027",
   "Firmenanteil: Einzelunternehmen, Praxen, Anteile an Personengesellschaften, Aktien und Land- und Forstwirtschaft. Nur Anteile an einer GmbH oder UG gehen",
   "Firmenanteil: Begünstigtes Vermögen über 26 Mio. €, mit sinkendem Abschlag oder Erlass auf Antrag (§§ 13c, 28a ErbStG)",
-  "Firmenanteil: Nachsteuer nach einem Verkauf, zu hohen Ausschüttungen oder zu wenig Lohn. Das Programm zeigt Fristen und Grenzen, die Nachsteuer rechnet das Finanzamt",
+  "Firmenanteil: Nachsteuer, wenn Stammkapital zurückgezahlt, der Betrieb in Teilen verkauft, der Poolvertrag aufgehoben oder der Erlös neu angelegt wurde. Auch nicht, wenn verkauft und zugleich zu viel ausgeschüttet wurde",
+  "Firmenanteil: Der Abschlag für Familienunternehmen (§ 13a Abs. 9 ErbStG) und seine Nachsteuer. Dafür gelten die Regeln im Gesellschaftsvertrag 20 Jahre lang, jede Änderung gehört binnen eines Monats angezeigt",
   "Firmenanteil: Ob ein Gegenstand Verwaltungsvermögen ist und was die Töchter einer Holding beitragen. Diese Werte trägst du selbst ein",
   "Firmenanteil: Stundung der Steuer im Erbfall (§ 28 ErbStG)",
   "Firmenanteil: Ob ein Poolvertrag oder Gesellschaftsvertrag die Bedingungen wirklich erfüllt",
