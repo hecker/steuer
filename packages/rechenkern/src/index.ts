@@ -91,3 +91,5 @@ export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
 export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
+export { type Ablagebeleg, type Ablageplan, BELEGLISTE_DATEI, BELEGLISTE_FORMAT, type Belegliste, belegkennung, leseBelegliste, planeAblage } from "./belege/ablage.ts";
+export { BELEGE_NICHT_UNTERSTUETZT, type Belegdatei, type Umsatzstand, type Verknuepfung, verknuepfe } from "./belege/verknuepfung.ts";

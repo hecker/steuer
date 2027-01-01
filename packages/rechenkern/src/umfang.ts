@@ -7,6 +7,7 @@ import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
+import { BELEGE_NICHT_UNTERSTUETZT } from "./belege/verknuepfung.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
@@ -139,6 +140,13 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: KONTO_NICHT_UNTERSTUETZT,
+    ausschluesse: [],
+  },
+  {
+    titel: "Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden",
+    fuerWen: "alle mit einer Buchungsdatei und Belegen als Dateien",
+    jahre: unterstuetzteJahre("umsatzsteuer"),
+    nichtUnterstuetzt: BELEGE_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
   {
