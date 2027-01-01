@@ -6,6 +6,17 @@ Eine fehlerhafte Version trägt hier eine Warnung direkt unter ihrer Nummer.
 
 ## Noch nicht freigegeben
 
+**Falsche Ergebnisse in 0.1.0 beim Jahresabschluss der Holding**
+
+Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der noch nicht freigegebene Befehl `gmbh`.
+
+- **UG ab 25.000 € Stammkapital:** Das Programm stellte ein Viertel des Gewinns in die gesetzliche Rücklage. Diese Pflicht endet mit 25.000 € Stammkapital (§ 5a Abs. 5 GmbHG). Jetzt bleibt der Gewinn im Bilanzgewinn. Jahresergebnis und Steuern ändern sich nicht. Ist der Abschluss schon festgestellt oder offengelegt, lass die Korrektur von einer Steuerberatung prüfen
+- **Zinsen und Zuschläge des Finanzamts:** Als Kosten eingetragen minderten sie immer die Steuer. Gehören sie zu Körperschaftsteuer, Soli oder Gewerbesteuer, ist das falsch (§ 10 Nr. 2 KStG, § 4 Abs. 5b EStG), und die Steuer war zu niedrig. Bei Umsatzsteuer und Lohnsteuer mindern sie den Gewinn weiter, außer Hinterziehungszinsen und der Zuschlag nach § 162 Abs. 4 AO. Das neue Feld `nebenleistung` in der [Holdingdatei](https://github.com/hecker/steuern/blob/main/docs/holdingdatei.md) und `nebenleistungen` in der [Abschlussdatei](https://github.com/hecker/steuern/blob/main/docs/abschlussdatei.md) halten die Steuer fest. Ist sie nach dem Text der Ausgabe unklar, bricht das Programm ab und fragt. Auch Bußgelder, Gewerbesteuer und andere Zahlungen an das Finanzamt als normale Kosten brechen ab, wenn der Text sie erkennen lässt, z. B. „Gewerbesteuervorauszahlung“, „KSt 2023“ oder „Zahlung Finanzamt“. Alles findet das Programm so nicht. Jeder Abschluss erinnert deshalb daran, die Ausgaben selbst durchzugehen
+- **UG unter 25.000 € Stammkapital mit hohem Verlust:** War das halbe Stammkapital verloren, brach das Programm mit einer Pflicht ab, die für sie nicht gilt. Jetzt rechnet es und weist auf die richtige hin: Gesellschafter einberufen bei drohender Zahlungsunfähigkeit (§ 5a Abs. 4 GmbHG). Bei Überschuldung bricht es weiter ab
+- **GmbH unter 25.000 € Stammkapital** bricht jetzt ab, das gibt es nach § 5 Abs. 1 GmbHG nicht. Auf Konto 2000 gehört das ganze Stammkapital laut Vertrag, auch wenn erst ein Teil eingezahlt ist. Nicht voll eingezahltes Stammkapital wird nicht unterstützt. Eine frühere UG darf ihre gesetzliche Rücklage als GmbH behalten, das brach vorher ab
+
+**Korrekturen an Teilen, die noch nicht freigegeben sind**
+
 - **Fehler in der Anlage V: 15-%-Grenze nach dem Kauf.** Betroffen sind nur Stände nach 0.1.0. Zwei Fälle zogen Reparaturen still sofort ab, obwohl sie nur über die Abschreibung zählen. Hast du in den ersten drei Jahren nach dem Kauf modernisiert oder repariert, rechne neu:
   - Arbeiten, die die Wohnung deutlich besser machen, fehlten in der Grenze. Beispiel: 20.000 € netto für Bad, Heizung und Fenster und 10.000 € für den Maler bei einem Gebäude für 160.000 € ergaben 5.976 € Verlust statt 5.686 € Überschuss. Jetzt bricht das Programm ab und nennt die betroffenen Arbeiten. `nachtraeglicheKosten` brauchen dafür `erweiterung` und, wenn nichts größer wurde, `leistung` und `netto`.
   - Früher verteilte Reparaturen unter `erhaltungFrueher` zählten nicht mit. Jetzt fragt das Programm nach `netto`. Stehen sie schon unter `weitereArbeiten`, nimm sie dort heraus.
@@ -17,6 +28,12 @@ Eine fehlerhafte Version trägt hier eine Warnung direkt unter ihrer Nummer.
   - **Frist:** Das Programm nannte vier Jahre Zeit, auch wenn die Eingaben eine Pflicht zeigten. Bei Lohnersatz über 410 €, Steuerklasse 6, Lohn von beiden mit Steuerklasse 5, hohen erstatteten Beiträgen zur Krankenversicherung oder Kapitalerträgen ohne deutschen Steuerabzug nennt es jetzt nur die frühere Frist und den Grund
   - **Kirche und Kapitalerträge:** Zeigt die Einkommensteuerdatei oder der Lohn Kirchensteuer, bricht das Programm jetzt ab, weil ein anderer Steuersatz gilt
   - **Widersprüche zwischen den Dateien:** Homeoffice in Lohn und Betrieb derselben Person und eine Behinderung, die in der Datei zur Anlage N fehlt, brechen jetzt ab
+- **E-Bilanz:** Zinsen an Gesellschafter, Zinsen und Zuschläge zu Steuern und Anzahlungen auf Software stehen jetzt in ihren eigenen Feldern. Für Zinsen an Gesellschafter braucht ein Darlehen `zinsen` und `ueber25Prozent`, sonst fragt `--ebilanz` nach. Anzahlungen auf Software haben das neue Konto 1015. Stehen sie im Vorjahr auf 1030, trag sie in `salden` auf 1015 um
+- **`gmbh`** weist darauf hin, wenn Lizenzen unter den Fremdleistungen die Gewerbesteuer erhöhen könnten
+- **`--saldenliste`** zeigt bei `holding` und `gmbh` jetzt auch die Hinweise, getrennt von der Liste
+
+**Neu**
+
 - **Schenkung- und Erbschaftsteuer** (2025 bis 2027): `schenkung <datei>` rechnet die Steuer mit Freibetrag, Härteausgleich und früheren Schenkungen aus zehn Jahren, nennt die Frist für die Anzeige und schreibt mit `--schreiben` den Brief an das Finanzamt. Format: [Schenkungsdatei](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md). Geprüft mit den Beispielen aus dem Erbschaftsteuer-Handbuch, noch keine Steuerberatung hat es gegengelesen. Immobilien, Betriebe, GmbH-Anteile und Nießbrauch brechen ab. Bisherige Ergebnisse ändern sich nicht
 - **Anlage KAP für Zinsen, Dividenden und Aktien** (2025 und 2026): `anlage-kap <datei>` rechnet deutsche Steuerbescheinigungen und ausländische Depots zusammen, mit ältesten Käufen zuerst, getrennten Aktienverlusten, Sparer-Pauschbetrag, ausländischer Steuer, 25 % Steuer und Solidaritätszuschlag. Die Datei dafür beschreibt [docs/anlage-kap-datei.md](https://github.com/hecker/steuern/blob/main/docs/anlage-kap-datei.md). Kirchensteuer und Fonds oder ETFs in ausländischen Depots brechen ab. Formularzeilen gibt es nur für 2025, gelesen in einem Nachdruck des Vordrucks. Noch keine Steuerberatung hat diesen Teil gegengelesen. Bisherige Ergebnisse ändern sich nicht
 - **Anlage N für Angestellte** (2025 und 2026): `anlage-n <datei>` rechnet Entfernungspauschale, Homeoffice, Arbeitsmittel, Telefon, Fortbildung und Dienstreisen und vergleicht sie mit dem Arbeitnehmer-Pauschbetrag. Die Datei dafür beschreibt [docs/anlage-n-datei.md](https://github.com/hecker/steuern/blob/main/docs/anlage-n-datei.md). Die Einkommensteuer selbst rechnet `est`. Formularzeilen gibt es nur für 2025, gelesen in einem Nachdruck des Vordrucks. Noch keine Steuerberatung hat diesen Teil gegengelesen. Bisherige Ergebnisse ändern sich nicht
@@ -35,6 +52,8 @@ Eine fehlerhafte Version trägt hier eine Warnung direkt unter ihrer Nummer.
 - **E-Bilanz-Datei für Holding, GmbH und UG** (2025 bis 2027): `--ebilanz` bei `holding` und `gmbh` schreibt Bilanz, Gewinn- und Verlustrechnung, alle Konten, Anlagenspiegel und Betriebsvermögensvergleich als XBRL-Datei. Sie ist ein Entwurf: ERiC, das Prüfprogramm der Finanzverwaltung, hat sie noch nicht geprüft. Dafür gibt es in der Holdingdatei und der Abschlussdatei den neuen Abschnitt `ebilanz`, er ist freiwillig. Bisherige Ergebnisse ändern sich nicht.
 
 ## 0.1.0 (01.01.2027)
+
+> **Fehlerhaft, bitte nicht verwenden:** Betroffen ist der Jahresabschluss einer Holding mit dem Befehl „holding“, wenn das Finanzamt Zinsen oder Zuschläge zu Körperschaftsteuer, Soli oder Gewerbesteuer verlangt hat: Als normale Kosten eingetragen minderten sie die Steuer, obwohl sie das nicht dürfen, und die berechnete Steuer war zu niedrig. Bei einer UG ab 25.000 € Stammkapital kam außerdem zu Unrecht ein Teil des Gewinns in die gesetzliche Rücklage. Trifft eines davon auf dich zu, nimm die nächste Version oder den aktuellen Stand von „main“. Dort ist beides behoben, auch wenn er bis zur nächsten Freigabe noch 0.1.0 heißt. Trag bei Zinsen und Zuschlägen das Feld „nebenleistung“ ein und rechne neu. Ist die Steuererklärung mit zu niedriger Steuer schon beim Finanzamt, melde und berichtige das sofort (§ 153 AO).
 
 Die erste Freigabe. Hast du das Programm schon vorher benutzt, lies zuerst „Falsche Ergebnisse vor dieser Freigabe“.
 

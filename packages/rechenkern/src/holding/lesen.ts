@@ -3,6 +3,7 @@ import { Leser, STEUERNUMMER, STEUERNUMMER_FALSCH, istObjekt } from "../buchunge
 import { type Tag, jahrVon, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
+import { NEBENLEISTUNG_ARTEN, NEBENLEISTUNG_STEUERN, type Nebenleistung } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
   ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, type EBilanzangaben, EIN_PROZENT, type Gesellschaftsangaben, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
@@ -222,6 +223,13 @@ function leseZahlungen(l: HoldingLeser, betrag: Cent, jahr: number): Zahlung[] {
   return zahlungen;
 }
 
+export function leseNebenleistung(l: HoldingLeser): Nebenleistung {
+  const steuer = l.auswahl("steuer", NEBENLEISTUNG_STEUERN);
+  if (steuer !== "keine") return { steuer, art: l.auswahl("art", NEBENLEISTUNG_ARTEN) };
+  if (l.hat("art")) l.melde("Bei „steuer“: „keine“ gibt es keine „art“.");
+  return { steuer, art: null };
+}
+
 function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): HoldingVorgang {
   const art = l.auswahl("art", ARTEN);
   const datum = l.tag("datum");
@@ -279,8 +287,15 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): H
         if (ausland) l.melde("„vorsteuer“ gilt nur für deutsche Rechnungen.");
         if (vorsteuer > hoechsteVorsteuer(betrag, jahr)) l.melde(`${alsText(vorsteuer)} Vorsteuer passt nicht zum Betrag.`);
       }
+      let nebenleistung: Nebenleistung | null = null;
+      if (l.hat("nebenleistung")) {
+        const n = l.abschnitt("nebenleistung");
+        nebenleistung = leseNebenleistung(n);
+        n.unbekannteFelder();
+        if (zeitraum && nebenleistung.steuer !== "keine") l.melde("„nebenleistung“ und „zeitraum“ zusammen werden nicht unterstützt.");
+      }
       const leistungsdatum = vorsteuer > 0 ? l.tag("leistungsdatum") : null;
-      return { ...basis, art, kategorie: kategorie(), betrag, zahlungen, zeitraum, vorsteuer, leistungsdatum, ausland };
+      return { ...basis, art, kategorie: kategorie(), betrag, zahlungen, zeitraum, vorsteuer, leistungsdatum, ausland, nebenleistung };
     }
     case "abgrenzung-aufloesung": {
       const steuerlichSchonAbgezogen = l.hat("steuerlichSchonAbgezogen") && l.antwort("steuerlichSchonAbgezogen");
@@ -387,7 +402,6 @@ function pruefe(h: Holding, fehler: string[]): void {
   }
   if (aktiva !== passiva) fehler.push(`vorjahr: Die Salden gehen nicht auf. Vermögen ${alsText(aktiva)}, Kapital und Schulden ${alsText(passiva)}.`);
   if (saldo("2000") <= 0) fehler.push("vorjahr: Das Stammkapital (Konto 2000) fehlt.");
-  if (h.gesellschaft.rechtsform === "gmbh" && saldo("2015") !== 0) fehler.push("vorjahr: Die gesetzliche Rücklage (Konto 2015) gibt es nur bei der UG.");
   for (const [konto, art] of [["1200", "Ausleihungen"], ["1310", "an-gesellschafter"], ["2310", "vom-gesellschafter"]] as const) {
     const liste = h.darlehen.filter((d) => (art === "Ausleihungen" ? !d.art.includes("gesellschafter") : d.art === art));
     const zinsen = summe(liste.map((d) => d.zinsenJahresbeginn));

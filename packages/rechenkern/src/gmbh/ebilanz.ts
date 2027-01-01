@@ -6,7 +6,7 @@ import type { Saldo } from "../holding/abschluss.ts";
 import type { Gmbhabschluss } from "./abschluss.ts";
 import type { Abschlussangaben } from "./format.ts";
 
-export const E_BILANZ_HINWEIS_GMBH = "Bitte selbst prüfen: Der Anlagenspiegel kennt nur Anlagen aus der Buchungsdatei. Was ganz abgeschrieben, aber noch da ist, muss dort auch stehen, sonst sind Anschaffungskosten und Abschreibungen zu niedrig. Gehalt an Gesellschafter, die die Geschäfte führen, trennt die Buchungsdatei nicht ab, die E-Bilanz hat dafür ein eigenes Feld.";
+export const E_BILANZ_HINWEIS_GMBH = "Bitte selbst prüfen: Der Anlagenspiegel kennt nur Anlagen aus der Buchungsdatei. Was ganz abgeschrieben, aber noch da ist, muss dort auch stehen, sonst sind Anschaffungskosten und Abschreibungen zu niedrig. Die Buchungsdatei trennt nicht ab: Gehalt an Gesellschafter, die die Geschäfte führen, Miete an Gesellschafter und offene Rechnungen mit ihnen. Offene Löhne, Lohnsteuer und Sozialabgaben stehen zusammen bei den übrigen Schulden. Die E-Bilanz hat dafür jeweils eigene Felder.";
 
 /** Das Geld steht im Hauptbuch auf einem Konto. Die E-Bilanz verlangt jedes Geldkonto einzeln, als 1501, 1502 und so weiter. */
 function einzelneGeldkonten(a: Abschlussangaben, salden: readonly Saldo[]): { salden: Saldo[]; art: Map<string, string> } {
@@ -27,6 +27,10 @@ export function erstelleGmbhEBilanz({ firma }: Buchhaltung, a: Abschlussangaben,
   const angaben = a.ebilanz;
   if (!angaben) throw new SteuernFehler("Für die E-Bilanz fehlt der Abschnitt „ebilanz“ in der Abschlussdatei: Steuernummer, Adresse, Geschäftstätigkeit und Beginn des Vorjahres. Ein Beispiel steht in docs/abschlussdatei.md.");
   if (firma.steuernummer && firma.steuernummer !== angaben.steuernummer) throw new SteuernFehler("E-Bilanz: Die Steuernummer in der Abschlussdatei ist eine andere als in der Buchungsdatei.");
+  if (abschluss.saldenliste.some((s) => s.konto === "7000")) {
+    const offen = a.darlehen.filter((d) => d.art === "gesellschafter" && d.zinsen === null).map((d) => `E-Bilanz: Beim Darlehen „${d.name}“ fehlt „zinsen“: So viel Zinsen bekam der Gesellschafter für dieses Jahr, "0,00" bei keinen. Dazu „ueber25Prozent“: true, wenn er mehr als 25 % der Anteile hält oder einer solchen Person nahesteht.`);
+    if (offen.length > 0) throw new SteuernFehler(offen);
+  }
   const geld = einzelneGeldkonten(a, abschluss.saldenliste);
   const s = abschluss.anlagenspiegel;
   return schreibeEBilanz({
