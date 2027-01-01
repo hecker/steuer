@@ -28,6 +28,7 @@
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.** | Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet | 2026, 2027 |
 | **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 
 ## Was geht nicht?
@@ -594,6 +595,29 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.**
+
+- Ob deine Tätigkeit ein freier Beruf oder ein Gewerbe ist. Das entscheidet das Finanzamt, im Zweifel frag dort
+- Welches Finanzamt zuständig ist. Die Suche steht auf www.bzst.de/gemfa
+- Zeilennummern und genaue Reihenfolge der Felder. Den Fragebogen gibt es nur elektronisch, geprüft haben wir die Hilfe von „Mein ELSTER“ und den älteren Vordruck für GmbH und UG
+- Ob deine Schätzungen stimmen und wie hoch die Vorauszahlungen werden
+- Felder für seltene Fälle: Bauleistungen und Gebäudereinigung, Verkäufe an Privatleute in anderen EU-Ländern (One-Stop-Shop), Zoll
+- Gewerbeanmeldung, Handelsregister, Transparenzregister, Kammer, Krankenkasse, Berufsgenossenschaft und Erlaubnisse
+- Betriebsnummer, Anmeldung der Beschäftigten und Lohnabrechnung
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du wohnst im Ausland, oder Sitz, Geschäftsleitung oder eine Betriebsstätte liegt dort.
+- Mehrere gründen zusammen ohne GmbH oder UG, z. B. als GbR, oder du beteiligst dich an einer Personengesellschaft.
+- Es geht um Land- und Forstwirtschaft.
+- Du übernimmst einen Betrieb oder wesentliche Teile davon, z. B. durch Kauf, Erbe, Schenkung, Pacht, Einbringung oder Umwandlung. Auch: Das Stammkapital ist nicht nur Geld.
+- Die Gesellschaft gehört steuerlich zu einer anderen Firma (Organschaft), oder sie nutzt ein Grundstück oder andere wichtige Dinge ihrer Gesellschafter (Betriebsaufspaltung).
+- Die Gesellschaft wurde auf Vorrat gegründet oder als leere Hülle gekauft.
+- Das Geschäftsjahr endet nicht am 31.12.
+- Du bist schon selbständig oder vermietest etwas, oder du meldest eine Tätigkeit wieder an.
 
 </details>
 

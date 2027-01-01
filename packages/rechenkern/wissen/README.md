@@ -89,6 +89,10 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Verbindliche Auskunft: Wie einmalige und jährliche Auswirkungen zusammenzählen und ob Jahre ohne Unterschied in den Durchschnitt gehören (AEAO zu § 89 AO, Nr. 4.2.2 und 4.2.3). Das Programm bricht ab.
 - Verbindliche Auskunft: Über welche Jahre bei mehrjährigen Fällen der Durchschnitt zu bilden ist (AEAO zu § 89 AO, Nr. 4.2.3). Das Programm nimmt den beantragten Zeitraum.
 - Verbindliche Auskunft: Ob Gründer und Holding den Antrag auch bei Schritten in der Sperrfrist gemeinsam stellen müssen. § 1 Abs. 2 Nr. 5 StAuskV nennt § 21 UmwStG, nicht § 22. Das Programm rät, das Finanzamt zu fragen.
+- Anmeldung: Zeilen, Reihenfolge und genaue Feldnamen im Fragebogen zur steuerlichen Erfassung. Gelesen sind die Hilfe von „Mein ELSTER“ (Stand 202501) und der Vordruck für Kapitalgesellschaften von 2019, nicht das Formular selbst. Das Programm nennt keine Zeilen.
+- Anmeldung: Ob jemand mit nur steuerfreien Umsätzen bei der Kleinunternehmer-Regelung etwas ankreuzen soll. Das Programm lässt das Feld offen.
+- Anmeldung: Wie lange die Umsatzsteuer-Identifikationsnummer dauert und wie Rechnungen in andere EU-Länder vorher aussehen müssen. Das Bundeszentralamt für Steuern schreibt nur, die Weitergabe der Daten könne einige Wochen dauern.
+- Anmeldung: Welcher Monat für die Lohnsteuer zählt, wenn Personal erst nach der Eröffnung anfängt (§ 41a Abs. 2 Satz 4 EStG). Das Programm nimmt den ersten vollen Monat mit Lohn und weist darauf hin.
 - Liquidation: Ob der Abschluss „für den Schluss eines jeden Jahres“ das Kalenderjahr oder zwölf Monate ab der Auflösung meint (§ 71 Abs. 1 GmbHG). Der Mensch wählt es.
 - Liquidation: Ob sich das Ende des Sperrjahres verschiebt, wenn es auf ein Wochenende oder einen Feiertag fällt. Das Programm verschiebt es nicht und nennt auch den sicheren Tag.
 - Liquidation: Bis wann die Steuererklärungen für den Abwicklungszeitraum abzugeben sind. § 149 Abs. 2 AO regelt nur Kalenderjahre und abweichende Wirtschaftsjahre. Das Programm rät, das Finanzamt zu fragen.

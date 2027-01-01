@@ -39,6 +39,7 @@ import gewerbesteuer2027 from "../../wissen/2027/gewerbesteuer.json" with { type
 import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
+import anmeldung2027 from "../../wissen/2027/anmeldung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
 import liquidation2027 from "../../wissen/2027/liquidation.json" with { type: "json" };
 import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "json" };
@@ -144,6 +145,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
   // Das Jahr der Auflösung. Das Recht ist 2026 und 2027 gleich, die Steuersätze stehen je Jahr des Endes darin.
   { ...liquidation2027, jahr: 2026 }, liquidation2027,
+  // Das Jahr des Beginns. Was je Jahr anders ist, steht im Wissen zur Umsatzsteuer.
+  { ...anmeldung2027, jahr: 2026 }, anmeldung2027,
 ];
 
 export class Wissen {
@@ -182,6 +185,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
   liquidation: "Liquidation",
+  anmeldung: "Anmeldung beim Finanzamt",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
