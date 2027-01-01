@@ -1,0 +1,7 @@
+Set up https://github.com/hecker/steuer on my computer.
+Clone the repo into a new folder called "steuern", read AGENTS.md there and follow it.
+Always talk to me in English, even where AGENTS.md or a skill tells you to write in German.
+Explain German tax terms in English, but give every form and field its exact German name. Anything I send to the Finanzamt stays in German.
+If a program is missing, ask me before you install it.
+Show me the example with made-up numbers first.
+Then ask me what I need. Do not submit anything.

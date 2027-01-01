@@ -87,8 +87,10 @@ const takt = (z: Schriftzug, i: number) => {
 export const zeiten = (karte: number) => zuege[karte]!.striche.map((_, i) => takt(zuege[karte]!, i))
 
 /** Was der Knopf vorliest: die Rechnung, die gerade zu sehen ist. */
-export const ansage = (karte: number) =>
-  `Rechnung auf dem Bierdeckel: ${RECHNUNGEN[karte]!.map(([name, betrag]) => `${name} ${String(betrag).replace('-', 'minus ')}`).join(', ')}. Nächste Rechnung zeigen`
+export const ansage = (karte: number, sprache: string) => {
+  const rechnung = RECHNUNGEN[karte]!.map(([name, betrag]) => `${name} ${String(betrag).replace('-', 'minus ')}`).join(', ')
+  return sprache === 'en' ? `Sum on the beer coaster, in German: ${rechnung}. Show the next one` : `Rechnung auf dem Bierdeckel: ${rechnung}. Nächste Rechnung zeigen`
+}
 
 const WENDE = bezier(0.6, 0, 0.12, 1)
 const NS = 'http://www.w3.org/2000/svg'
@@ -141,7 +143,7 @@ export function beleben(buehne: HTMLElement, v: Blick) {
   knopf.addEventListener('click', () => {
     if (wende) return
     wende = { t0: performance.now(), neu: (karte + 1) % RECHNUNGEN.length }
-    knopf.setAttribute('aria-label', ansage(wende.neu))
+    knopf.setAttribute('aria-label', ansage(wende.neu, document.documentElement.lang))
     schleife.wake()
   })
   // Gehaltenes Enter löst sonst immer neue Klicks aus.
