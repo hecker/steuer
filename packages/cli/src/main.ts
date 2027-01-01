@@ -1,8 +1,8 @@
 import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
-  SteuernFehler, berechneAnteilstausch, berechneEuer, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
-  bestimmeVoranmeldungspflicht, leseBetrag, leseBuchhaltung, leseHolding, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
+  E_BILANZ_HINWEIS, SteuernFehler, berechneAnteilstausch, berechneEuer, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  bestimmeVoranmeldungspflicht, erstelleEBilanz, leseBetrag, leseBuchhaltung, leseHolding, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
 } from "@steuern/rechenkern";
 import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
@@ -22,7 +22,7 @@ const HILFE = `Aufruf:
   pnpm steuern zm      <datei> --zeitraum 2026-Q1 [--json]
   pnpm steuern ust-jahr <datei> [--json]
   pnpm steuern euer    <datei> [--json]
-  pnpm steuern holding <datei> [--json | --saldenliste]
+  pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
   pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
   pnpm steuern konto   <datei> --auszug <auszug> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
   pnpm steuern anteilstausch <datei> [--json | --schreiben]
@@ -37,6 +37,7 @@ ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
 --schreiben: Vorlage für den jährlichen Nachweis an das Finanzamt.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
+--ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
   --bild-brutto: Brutto, das du im Bild der Rechnung siehst. Wird mit den Daten verglichen.
   --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
@@ -71,7 +72,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
+      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -80,8 +81,14 @@ function argumente(args: string[]) {
 
 const VORLAEUFIG = "Der Zeitraum ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
 
-function holding(inhalt: string, { json, saldenliste }: { json: boolean; saldenliste: boolean }): string {
-  const abschluss = berechneHolding(leseHolding(inhalt));
+function holding(inhalt: string, { json, saldenliste, ebilanz }: { json: boolean; saldenliste: boolean; ebilanz: boolean }): string {
+  const daten = leseHolding(inhalt);
+  const abschluss = berechneHolding(daten);
+  if (ebilanz) {
+    const datei = erstelleEBilanz(daten, abschluss, heute());
+    process.stderr.write(`${E_BILANZ_HINWEIS}\n${FUSS}`);
+    return datei;
+  }
   if (saldenliste) {
     process.stderr.write(FUSS); // Das E-Bilanz-Programm liest nur Konten, eine weitere Zeile würde es stören.
     return saldenlisteCsv(abschluss.saldenliste);
@@ -140,9 +147,10 @@ function starte(args: string[]): string {
   if (!mitZeitraum && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“ und „zm“.");
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“.");
+  if (befehl !== "holding" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“.");
   if (befehl !== "anteilstausch" && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“.");
   if (values.json && values.schreiben) throw new Aufruffehler("Bitte nur --json oder nur --schreiben angeben. Bei --json steht die Vorlage unter „schreiben“.");
-  if (values.json && values.saldenliste) throw new Aufruffehler("Bitte nur --json oder nur --saldenliste angeben.");
+  if ([values.json, values.saldenliste, values.ebilanz].filter(Boolean).length > 1) throw new Aufruffehler("Bitte nur eines angeben: --json, --saldenliste oder --ebilanz.");
   if (befehl !== "rechnung" && [values["bild-brutto"], values.rechnungsdatum, values.leistungsdatum].some((w) => w !== undefined)) throw new Aufruffehler("--bild-brutto, --rechnungsdatum und --leistungsdatum gibt es nur bei „rechnung“.");
   if (befehl === "konto" && !values.auszug) throw new Aufruffehler("Bitte den Kontoauszug angeben, z. B. --auszug auszug.xml.");
   if (befehl !== "konto" && (values.auszug || values.angaben !== undefined)) throw new Aufruffehler("--auszug und --angaben gibt es nur bei „konto“.");

@@ -25,6 +25,7 @@ const rechne = (d: Datei): Holdingabschluss => berechneHolding(leseHolding(JSON.
 function leer(aendern: (d: Datei) => void = () => {}): Datei {
   const d = beispiel();
   delete d.annahmen;
+  delete d.ebilanz;
   d.vorjahr = {
     ...d.vorjahr, salden: { "1500": "100000,00", "2000": "25000,00", "2010": "75000,00" },
     verlustvortragKoerperschaftsteuer: "0,00", verlustvortragGewerbesteuer: "0,00", einlagekonto: "75000,00",
@@ -476,6 +477,7 @@ test("Werte für das nächste Jahr passen wieder in eine Datei", () => {
   // Dasselbe Beispiel ein Jahr früher, damit das Folgejahr im Wissen steht
   const d2025 = JSON.parse(JSON.stringify(erstes).replaceAll("2027-", "#-").replaceAll("2026-", "2025-").replaceAll("#-", "2026-"));
   d2025.jahr = 2025;
+  d2025.ebilanz.vorjahrBeginn = "2024-01-01";
   const a = rechne(d2025);
   const naechstes = leer((d) => {
     d.annahmen = { safe: "wie-forderung" };

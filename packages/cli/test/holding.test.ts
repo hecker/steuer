@@ -36,6 +36,16 @@ test("Beispielholding: Text, JSON und Saldenliste", () => {
   assert.match(liste, /\n4420;5136,00;Gewerbesteuer\n$/);
 });
 
+test("Holding: E-Bilanz nur als Datei auf der Ausgabe, Hinweise daneben", () => {
+  const { status, stdout, stderr } = cli("holding", beispiel, "--ebilanz");
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<xbrli:xbrl [\s\S]*>337259\.37<[\s\S]*<\/xbrli:xbrl>\n$/);
+  assert.match(stderr, /Entwurf[\s\S]*nicht mit ERiC geprüft/);
+  const ohne = cli("holding", geaendert((d) => { delete d["ebilanz"]; }), "--ebilanz");
+  assert.equal(ohne.status, 1);
+  assert.match(ohne.stderr, /fehlt der Abschnitt „ebilanz“/);
+});
+
 test("Holding: Widerspruch beim Zweck zeigt beide Wege", () => {
   const { stdout } = cli("holding", geaendert((d) => { (d["zweck"] ?? {})["lautVertrag"] = "auch-anderes"; }));
   assert.match(stdout, /Nicht eindeutig[\s\S]*Widerspruch[\s\S]*Weg „offenlegen“[\s\S]*Weg „hinterlegen“[\s\S]*Ordnungsgeld/);
@@ -69,7 +79,7 @@ test("Holding: Abbruch mit Code 1, falscher Aufruf mit Code 2", () => {
   const krise = cli("holding", geaendert((d) => { (d["ausschluss"] ?? {})["zahlungsprobleme"] = true; }), "--json");
   assert.equal(krise.status, 1);
   assert.match(JSON.parse(krise.stdout).fehler.join(), /sofort rechtlich beraten/);
-  for (const args of [["holding", beispiel, "--json", "--saldenliste"], ["euer", beispiel, "--saldenliste"], ["holding", beispiel, "--zeitraum", "2026-Q1"], ["holding"]]) {
+  for (const args of [["holding", beispiel, "--json", "--saldenliste"], ["euer", beispiel, "--saldenliste"], ["euer", beispiel, "--ebilanz"], ["holding", beispiel, "--ebilanz", "--saldenliste"], ["holding", beispiel, "--zeitraum", "2026-Q1"], ["holding"]]) {
     assert.equal(cli(...args).status, 2, args.join(" "));
   }
 });

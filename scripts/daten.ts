@@ -14,7 +14,7 @@ const FOTO = /\.jpe?g$/i;
 /** Prüfsummen und Kennungen in Lockdateien sind keine Steuerdaten. */
 const OHNE_INHALT = /(^|\/)pnpm-lock\.yaml$/;
 /** Offizielle oder offensichtlich erfundene Beispiele, ohne Leerzeichen. */
-const ERLAUBT = new Set(["DE89370400440532013000", "12/345/67890", "123/456/78901", "123/4567/8901"]);
+const ERLAUBT = new Set(["DE89370400440532013000", "12/345/67890", "123/456/78901", "123/4567/8901", "9999012345678"]);
 
 /** Prüfziffer nach ISO 13616 (Rest 97), damit beliebige Kennungen nicht auffallen. */
 export function istIban(text: string): boolean {
