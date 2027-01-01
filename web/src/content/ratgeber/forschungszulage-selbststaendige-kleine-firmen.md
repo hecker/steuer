@@ -7,7 +7,8 @@ reihe: 13
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [investitionsabzugsbetrag-7g, gruendungskosten-vor-dem-start, invest-zuschuss-wagniskapital]
+lage: [selbststaendig, gmbh-holding]
+stichworte: [foerderung, gruendung, steuern-senken]
 quellen:
   - text: "§ 3 FZulG: Welche Kosten zählen"
     url: https://www.gesetze-im-internet.de/fzulg/__3.html

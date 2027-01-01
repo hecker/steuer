@@ -1,6 +1,7 @@
-import { defineCollection, reference } from 'astro:content'
+import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
+import { LAGEN } from './lib/lagen'
 
 const tag = z.iso.date()
 
@@ -20,7 +21,10 @@ const ratgeber = defineCollection({
     geaendert: tag,
     /** Tag, an dem alle Quellen zuletzt geöffnet und verglichen wurden */
     geprueft: tag,
-    weiter: z.array(reference('ratgeber')).min(1),
+    /** Lebenslagen aus src/lib/lagen.ts. Die erste ordnet den Artikel in der Übersicht und in den Brotkrumen ein. */
+    lage: z.array(z.enum(LAGEN)).min(1),
+    /** Zwei bis vier Themen. Daraus entsteht „Weiterlesen“, siehe src/lib/verwandt.ts. Vorhandene wiederverwenden. */
+    stichworte: z.array(z.string().regex(/^[a-z0-9-]+$/)).min(2).max(4),
     quellen: z.array(z.object({ text: z.string(), url: z.url() })).min(1),
   }),
 })

@@ -1,8 +1,10 @@
 import { defineConfig } from 'astro/config'
+import { alsMarkdown } from './src/lib/alsMarkdown.ts'
 
 export default defineConfig({
   site: 'https://steuern.dev',
   trailingSlash: 'never',
+  integrations: [alsMarkdown()],
   // Behält Leerzeichen zwischen Text und Links, die im Quelltext auf einer neuen Zeile stehen.
   compressHTML: true,
   build: { format: 'file', inlineStylesheets: 'always' },

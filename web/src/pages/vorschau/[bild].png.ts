@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import satori from 'satori'
 import { config } from '../../config'
 import { ALLEIN, bild, FELD } from '../../lib/kopf/paar'
-import { ratgeber } from '../../lib/seiten'
+import { gruppen, ratgeber } from '../../lib/seiten'
 import { vorlagen } from '../../lib/vorlagen'
 
 /** Vorschaubilder für geteilte Links, je Seite eines. Entstehen beim Bauen aus Überschrift und Figur. */
@@ -14,6 +14,7 @@ export const getStaticPaths = (async () => [
   { params: { bild: 'warum' }, props: { titel: 'Warum steuern.dev' } },
   { params: { bild: 'ratgeber' }, props: { titel: 'Ratgeber: Steuern selbst machen' } },
   { params: { bild: 'vorlagen' }, props: { titel: 'Kostenlose Vorlagen' } },
+  ...(await gruppen()).filter((g) => g.pfad).map((g) => ({ params: { bild: g.lage as string }, props: { titel: g.titel } })),
   ...vorlagen.map((v) => ({ params: { bild: v.slug }, props: { titel: `Vorlage: ${v.name}` } })),
   ...(await ratgeber()).map(({ id, data }) => ({ params: { bild: id }, props: { titel: data.titel } })),
 ]) satisfies GetStaticPaths

@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro'
-import { getEntries, render } from 'astro:content'
+import { render } from 'astro:content'
 import Abschnitt from '../../components/Abschnitt.astro'
 import Brotkrumen from '../../components/Brotkrumen.astro'
 import Inhalt from '../../components/Inhalt.astro'
@@ -8,7 +8,8 @@ import Daten from '../../components/Daten.astro'
 import { config } from '../../config'
 import Seite from '../../layouts/Seite.astro'
 import { datum } from '../../lib/fristen'
-import { adresse, autor, brotkrumen, feste, ratgeber, website } from '../../lib/seiten'
+import { adresse, autor, brotkrumen, feste, gruppen, ratgeber, website } from '../../lib/seiten'
+import { verwandte } from '../../lib/verwandt'
 
 export const getStaticPaths = (async () =>
   (await ratgeber()).map((eintrag) => ({ params: { slug: eintrag.id }, props: { eintrag } }))) satisfies GetStaticPaths
@@ -16,10 +17,14 @@ export const getStaticPaths = (async () =>
 const { eintrag } = Astro.props
 const { titel, suchtitel, beschreibung, kurz, veroeffentlicht, geaendert, geprueft, quellen } = eintrag.data
 const { Content, headings } = await render(eintrag)
-const weiter = await getEntries(eintrag.data.weiter)
+const alle = await ratgeber()
+const weiter = verwandte(eintrag.id, alle.map(({ id, data, body = '' }) => ({ id, ...data, quellen: data.quellen.map(({ url }) => url), text: body }))).map(
+  (id) => alle.find((a) => a.id === id)!,
+)
+const gruppe = (await gruppen()).find(({ lage }) => lage === eintrag.data.lage[0])!
 
 const pfad = `/ratgeber/${eintrag.id}`
-const stufen = [feste.start, feste.ratgeber].map(({ name, pfad }) => ({ name, pfad }))
+const stufen = [feste.start, feste.ratgeber, ...(gruppe.pfad ? [{ name: gruppe.name, pfad: gruppe.pfad }] : [])].map(({ name, pfad }) => ({ name, pfad }))
 ---
 
 <Seite titel={`${suchtitel} | ${config.name}`} beschreibung={beschreibung} vorschau={eintrag.id} artikel={{ veroeffentlicht, geaendert }}>
@@ -47,12 +52,13 @@ const stufen = [feste.start, feste.ratgeber].map(({ name, pfad }) => ({ name, pf
 
   <article>
     <div class="titel">
-      <Brotkrumen stufen={stufen} />
+      {/* Höchstens zwei, mehr passen auf ein Handy nicht in eine Zeile. Zur Startseite führt der Name oben. */}
+      <Brotkrumen stufen={stufen.slice(-2)} />
       <h1>{titel}</h1>
       <p>{kurz}</p>
       <p class="leise">
-        Von <a href="/warum#autor">{config.kontakt.name}</a>, kein Steuerberater. Quellen geprüft am
-        <time datetime={geprueft}>{datum(geprueft, true)}</time>.
+        Von <a href="/warum#autor">{config.kontakt.name}</a>, kein Steuerberater. Veröffentlicht am
+        <time datetime={veroeffentlicht}>{datum(veroeffentlicht, true)}</time>{geaendert !== veroeffentlicht && <Fragment>, geändert am <time datetime={geaendert}>{datum(geaendert, true)}</time></Fragment>}, Quellen geprüft am <time datetime={geprueft}>{datum(geprueft, true)}</time>.
       </p>
       <Inhalt punkte={[...headings.filter(({ depth }) => depth === 2).map(({ text, slug }) => ({ titel: text, id: slug })), { titel: 'Quellen', id: 'quellen' }]} />
     </div>

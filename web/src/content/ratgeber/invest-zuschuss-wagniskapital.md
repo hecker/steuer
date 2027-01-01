@@ -7,7 +7,8 @@ reihe: 12
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [ausschuettung-an-holding, holding-jahresabschluss-selber-machen, forschungszulage-selbststaendige-kleine-firmen]
+lage: [geldanlage, gmbh-holding]
+stichworte: [foerderung, beteiligung]
 quellen:
   - text: "INVEST-Förderrichtlinie vom 15. Dezember 2026, Bundesanzeiger AT 28.12.2026 B1"
     url: https://www.bundesanzeiger.de/pub/publication/cGyB1uKbYobPTKYkUjl/content/cGyB1uKbYobPTKYkUjl/BAnz%20AT%2028.12.2026%20B1.pdf?inline

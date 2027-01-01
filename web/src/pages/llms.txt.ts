@@ -1,12 +1,11 @@
 import { config } from '../config'
 import auftrag from '../lib/auftrag.txt?raw'
-import { adresse, feste, ratgeber } from '../lib/seiten'
+import { adresse, feste, gruppen } from '../lib/seiten'
 import { vorlagen } from '../lib/vorlagen'
 import { STAND } from '../lib/vorlagen/modell'
 
 /** Übersicht für KI-Dienste nach https://llmstxt.org, aus denselben Angaben wie die Seiten. */
 export async function GET() {
-  const alle = await ratgeber()
   const zeilen = [
     `# ${config.name}`,
     '',
@@ -22,10 +21,16 @@ export async function GET() {
     auftrag.trim(),
     '```',
     '',
-    '## Ratgeber',
+    'Jede Seite gibt es auch als reinen Markdown-Text: an die Adresse „.md“ anhängen, bei der Startseite `/index.md`. Die Links unten führen dorthin.',
     '',
-    ...alle.map(({ id, data }) => `- [${data.titel}](${adresse(`/ratgeber/${id}`)}): ${data.kurz} (Geprüft: ${data.geprueft})`),
-    '',
+    ...(await gruppen())
+      .filter(({ zuerst }) => zuerst.length > 0)
+      .flatMap(({ name, zuerst }) => [
+        `## Ratgeber: ${name}`,
+        '',
+        ...zuerst.map(({ id, data }) => `- [${data.titel}](${adresse(`/ratgeber/${id}.md`)}): ${data.kurz} (Geprüft: ${data.geprueft})`),
+        '',
+      ]),
     '## Vorlagen',
     '',
     `Zum Ausfüllen, je Datei mit Pflichtangaben, Beispiel und amtlichen Quellen. Rechtsstand ${STAND}. Übersicht: ${adresse(feste.vorlagen.pfad)}`,
@@ -34,7 +39,7 @@ export async function GET() {
     '',
     '## Weitere Seiten',
     '',
-    ...[feste.fristen, feste.warum].map((s) => `- [${s.name}](${adresse(s.pfad)}): ${s.beschreibung}`),
+    ...[feste.fristen, feste.warum].map((s) => `- [${s.name}](${adresse(`${s.pfad}.md`)}): ${s.beschreibung}`),
     '',
   ]
   return new Response(zeilen.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
