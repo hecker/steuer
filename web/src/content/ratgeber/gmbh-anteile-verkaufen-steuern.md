@@ -44,7 +44,7 @@ Erfunden: Alle Anteile der Birkenblatt Software GmbH gehen am 30. September 2026
 
 Privat ist mit 80.000 Euro übrigem Einkommen gerechnet, die Holding mit Hebesatz 410&nbsp;%. Kirchensteuer fehlt.
 
-**Die beiden Zahlen sind nicht direkt vergleichbar.** Schüttet die Holding den ganzen Gewinn aus, kommen davon 337.196,62 Euro bei dir an. Die 25.000 Euro Einsatz liegen dann noch in der Holding. Der Vorteil der Holding ist also vor allem, dass mehr Geld für neue Anlagen bleibt, solange du es nicht privat brauchst.
+**Die beiden Zahlen sind nicht direkt vergleichbar.** Schüttet die Holding den ganzen Gewinn aus, kommen davon 337.196,62 Euro bei dir an. Die 25.000 Euro Einsatz liegen dann noch in der Holding. Der Vorteil der Holding ist also vor allem, dass mehr Geld für [neue Anlagen](/ratgeber/aktien-privat-oder-holding) bleibt, solange du es nicht privat brauchst.
 
 **Selbst nachrechnen:** `pnpm steuern firmenverkauf beispiel/firmenverkauf-2026.json` zeigt die private Seite. `pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage beispiel/anteilstausch-2026.json` zeigt eine Holding, mit anderen Zahlen und einer verletzten Sperrfrist. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/verkaufsdatei.md). Verluste, Raten und Preise, die vom späteren Erfolg abhängen, rechnet das Programm nicht.
 
@@ -79,4 +79,4 @@ Auch das ist ein Verkauf. Sind die Anteile mehr wert, klär die Folgen vorher, v
 
 ## Wann du Hilfe holen solltest
 
-Vor der Unterschrift, bei jedem größeren Betrag. Immer bei Raten, Earn-out, Rückbeteiligung, geschenkten oder geerbten Anteilen, Wegzug ins Ausland und laufender Sperrfrist.
+Vor der Unterschrift, bei jedem größeren Betrag. Immer bei Raten, Earn-out, Rückbeteiligung, [geschenkten oder geerbten Anteilen](/ratgeber/gmbh-anteile-verschenken-vererben), [Wegzug ins Ausland](/ratgeber/wegzugsteuer-gmbh-anteile) und laufender Sperrfrist.

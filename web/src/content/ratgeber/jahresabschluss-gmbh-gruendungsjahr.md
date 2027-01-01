@@ -56,7 +56,7 @@ Sie zeigt, womit die GmbH startet. Bei einer Bargründung ist das nur das Geld, 
 
 **Erfundenes Beispiel:** Die Teeschule Nebelhorn GmbH war am 10. April 2026 beim Notar. Das Stammkapital ist 25.000 Euro, die Hälfte ist sofort fällig.
 
-| Eröffnungsbilanz, 10.04.2026 | Euro |
+| Eröffnungsbilanz, 10.04.2026 | in Euro |
 | --- | --- |
 | Vermögen: eingeforderte, noch nicht gezahlte Einlagen | 12.500 |
 | Kapital: eingefordertes Kapital | 12.500 |
@@ -67,7 +67,7 @@ Daneben steht der Rest: gezeichnetes Kapital 25.000 Euro, davon 12.500 Euro noch
 
 Die Teeschule wurde am 18. Mai eingetragen und hat am 1. Juni eröffnet. Bis Dezember sind auch die zweiten 12.500 Euro eingezahlt. Der Hebesatz ist 410&nbsp;%.
 
-| 10.04. bis 31.12.2026 | Euro |
+| 10.04. bis 31.12.2026 | in Euro |
 | --- | --- |
 | Umsatz | 25.000,00 |
 | Abschreibung | −450,00 |

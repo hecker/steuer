@@ -57,7 +57,7 @@ Erfunden: Die Lampenladen Glimmer GmbH erwartet 80.000 Euro Gewinn im Jahr, vor 
 
 Bei hohem Gewinn gibt es deshalb trotzdem eine Obergrenze. Macht die GmbH wenig Gewinn, darf ein niedriges, übliches Gehalt auch über der Faustregel liegen. Heb Vergleichszahlen auf, zum Beispiel eine Gehaltsstudie.
 
-**Ist das Gehalt zu hoch,** ist der zu hohe Teil eine verdeckte Gewinnausschüttung. Er senkt dann den Gewinn der GmbH nicht.
+**Ist das Gehalt zu hoch,** ist der zu hohe Teil eine verdeckte Gewinnausschüttung. Er senkt dann den Gewinn der GmbH nicht. Gewinn zahlst du dir besser mit einem [Beschluss](/ratgeber/gewinn-aus-gmbh-ausschuetten) aus.
 
 ## Erst vereinbaren, dann zahlen
 

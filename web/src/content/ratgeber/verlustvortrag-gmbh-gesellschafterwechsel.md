@@ -90,7 +90,7 @@ Bis dahin gilt die Regel. Stützt du einen [Einspruch](/ratgeber/einspruchsfrist
 - **Wandeldarlehen vergessen.** Werden sie zu Anteilen, ist das eine Kapitalerhöhung.
 - **Den Verlust des laufenden Jahres übersehen.** Auch er kann bis zum Tag des Wechsels wegfallen.
 - **Den Wert nicht belegen.** Heb Beteiligungsvertrag, Bewertung und Zwischenabschluss auf.
-- **Annehmen, dass Geschenke nie zählen.** Ausgenommen sind nur Erbfälle und das unentgeltliche Vorziehen des Erbes unter Angehörigen.
+- **Annehmen, dass [Geschenke](/ratgeber/gmbh-anteile-verschenken-vererben) nie zählen.** Ausgenommen sind nur Erbfälle und das unentgeltliche Vorziehen des Erbes unter Angehörigen.
 
 ## Wann du Hilfe holen solltest
 

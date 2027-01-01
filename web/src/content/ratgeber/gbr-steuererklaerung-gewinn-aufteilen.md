@@ -67,7 +67,7 @@ Vom Gewinn gehen zuerst Bens 6.000 Euro ab. Der Rest von 55.001 Euro wird gedrit
 
 Mias Vergütung ist kein Lohn. Sie zählt bei ihr wieder zum Gewinn, obwohl die GbR sie abgezogen hat.
 
-**Selbst nachrechnen:** `pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json` rechnet dieses Beispiel. Die Ausgabe nennt auch die Zeilen der Formulare. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/feststellungsdatei.md). Auch gemeinsame Vermietung geht. Nicht unterstützt sind KG und OHG, Gesellschaften mit Bilanz und ein Wechsel der Beteiligten im Jahr.
+**Selbst nachrechnen:** `pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json` rechnet dieses Beispiel. Die Ausgabe nennt auch die Zeilen der Formulare. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/feststellungsdatei.md). Auch gemeinsame [Vermietung](/ratgeber/anlage-v-ausfuellen) geht. Nicht unterstützt sind KG und OHG, Gesellschaften mit Bilanz und ein Wechsel der Beteiligten im Jahr.
 
 ## Diese Formulare brauchst du
 
@@ -81,7 +81,7 @@ Mias Vergütung ist kein Lohn. Sie zählt bei ihr wieder zum Gewinn, obwohl die 
 
 Sie trifft nur ein Gewerbe. Arbeiten alle in einem freien Beruf, fällt keine an. Im Beispiel rechnet das Programm mit Vergütungen und eigenen Kosten und kommt bei einem Hebesatz von 410&nbsp;% auf geschätzt 6.814,20 Euro. Zahlen muss die GbR.
 
-Jede Person bekommt ein Drittel davon bei der eigenen Einkommensteuer berücksichtigt. Dafür zählt nur der feste Anteil. Bens Vorab-Gewinn und Mias Vergütung ändern daran nichts. Wie die Anrechnung funktioniert, steht in [Gewerbesteuer berechnen](/ratgeber/gewerbesteuer-berechnen).
+Jede Person bekommt ein Drittel davon bei der eigenen [Einkommensteuer](/ratgeber/steuererklaerung-selbststaendige) berücksichtigt. Dafür zählt nur der feste Anteil. Bens Vorab-Gewinn und Mias Vergütung ändern daran nichts. Wie die Anrechnung funktioniert, steht in [Gewerbesteuer berechnen](/ratgeber/gewerbesteuer-berechnen).
 
 ## Was gilt ohne Vertrag?
 

@@ -110,7 +110,7 @@ Lebt der Elternteil nicht mehr, über den ein Enkel erbt, gelten für den Enkel 
 
 ## Später: die letzte Steuererklärung
 
-Die Erben geben sie für die verstorbene Person ab, wenn sie Pflicht ist. Sie reicht vom 1. Januar bis zum Todestag und hat ohne Steuerberatung bis Ende Juli des nächsten Jahres Zeit. Fehlt noch ein früheres Jahr, kann dessen Frist schon bald enden. Wird es knapp, bitte das Finanzamt schriftlich um mehr Zeit.
+Die Erben geben sie für die verstorbene Person ab, wenn sie Pflicht ist. Sie reicht vom 1. Januar bis zum Todestag und hat ohne Steuerberatung bis Ende Juli des nächsten Jahres Zeit. Fehlt noch ein früheres Jahr, kann dessen Frist schon bald enden oder [vorbei sein](/ratgeber/steuererklaerung-zu-spaet-abgegeben). Wird es knapp, bitte das Finanzamt schriftlich um mehr Zeit.
 
 Erben mehrere zusammen, gehören ihnen auch Zinsen und Mieten gemeinsam. Teilt ihr den Nachlass innerhalb von sechs Monaten verbindlich auf, erkennt das Finanzamt das für diese Einnahmen in der Regel ab dem Todestag an.
 

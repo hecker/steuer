@@ -59,7 +59,7 @@ Bis zu einem Hebesatz von 400&nbsp;% kann sich beides ganz ausgleichen. Darüber
 
 **Achtung bei wenig Einkommen:** Angerechnet wird nur gegen die Einkommensteuer, die auf dein Gewerbe entfällt. Ist sie niedriger, verfällt der Rest. Auf später verschieben kannst du ihn nicht.
 
-Bei der GmbH gibt es keine Anrechnung. Sie zahlt im Beispiel zusätzlich 9.000 Euro Körperschaftsteuer und 495 Euro Soli. Daraus folgt noch nicht, welche Form günstiger ist, denn bei der GmbH kommen Gehalt und Ausschüttung dazu.
+Bei der GmbH gibt es keine Anrechnung. Sie zahlt im Beispiel zusätzlich 9.000 Euro Körperschaftsteuer und 495 Euro Soli. Daraus folgt noch nicht, welche Form günstiger ist, denn bei der GmbH kommen [Gehalt](/ratgeber/geschaeftsfuehrergehalt-eigene-gmbh) und [Ausschüttung](/ratgeber/gewinn-aus-gmbh-ausschuetten) dazu.
 
 ## Wer zahlt und wer erklärt?
 
@@ -89,7 +89,7 @@ Die Tabellen oben stammen aus dem Befehl `pnpm steuern vorauszahlungen`. Er rech
 
 - **Gewerbesteuer als Ausgabe abziehen.** Sie senkt den Gewinn nicht.
 - **Kleinunternehmer mit steuerfrei verwechseln.** Das gilt nur für die Umsatzsteuer.
-- **Die Anrechnung nicht eintragen.** Messbetrag und gezahlte Gewerbesteuer gehören in die Anlage G.
+- **Die Anrechnung nicht eintragen.** Messbetrag und gezahlte Gewerbesteuer gehören in die [Anlage G](/ratgeber/steuererklaerung-selbststaendige).
 - **Zwei Zahlungstermine durcheinanderbringen.** Die [Raten der Gewerbesteuer](/ratgeber/steuervorauszahlungen-senken-ruecklage) liegen in anderen Monaten als die der Einkommensteuer.
 
 ## Wann du Hilfe holen solltest

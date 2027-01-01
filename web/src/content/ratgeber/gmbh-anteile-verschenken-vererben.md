@@ -51,7 +51,7 @@ Ein Vater schenkt seiner Tochter am 1. Februar 2027 seine ganze Werkstatt GmbH. 
 | Zu versteuern | 0&nbsp;€ | 1.100.000&nbsp;€ |
 | **Steuer** | **0&nbsp;€** | **209.000&nbsp;€** |
 
-Vom [Freibetrag](/ratgeber/freibetrag-schenkung-erbschaft) der Tochter sind danach noch 287.500 Euro übrig. Verkauft sie die GmbH innerhalb von fünf Jahren, fällt die Befreiung ganz oder teilweise weg: im ersten Jahr der ganze Abschlag, danach jedes Jahr ein Fünftel weniger.
+Vom [Freibetrag](/ratgeber/freibetrag-schenkung-erbschaft) der Tochter sind danach noch 287.500 Euro übrig. [Verkauft](/ratgeber/gmbh-anteile-verkaufen-steuern) sie die GmbH innerhalb von fünf Jahren, fällt die Befreiung ganz oder teilweise weg: im ersten Jahr der ganze Abschlag, danach jedes Jahr ein Fünftel weniger.
 
 **Mit deinen Zahlen rechnen:** `pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json` rechnet eine Holding mit Wertpapieren. Für deine GmbH füllst du in einer eigenen Datei `firmenanteil` aus. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
 

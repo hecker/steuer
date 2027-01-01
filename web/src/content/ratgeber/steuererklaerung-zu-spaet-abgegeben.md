@@ -80,7 +80,7 @@ Zinsen auf eine Nachzahlung für 2025 beginnen am 1. April 2027. Seit Januar 202
 
 ## Was du jetzt tun kannst
 
-1. **Abgeben,** auch wenn du das Geld noch nicht hast.
+1. **Abgeben,** auch wenn du das Geld noch nicht hast. So geht die [Steuererklärung für Selbstständige](/ratgeber/steuererklaerung-selbststaendige).
 2. **Zahlen,** sobald die Steuer fällig ist. Geht das nicht, beantrage vorher eine Stundung.
 3. **Den Grund nennen,** wenn du nichts dafür kannst, zum Beispiel bei schwerer Krankheit. Machst du das glaubhaft, entfällt der Verspätungszuschlag.
 4. **Um eine längere Frist bitten.** Dafür gibt es in „Mein ELSTER“ den „Antrag auf Fristverlängerung“. Das geht auch rückwirkend, einen Anspruch darauf hast du nicht.

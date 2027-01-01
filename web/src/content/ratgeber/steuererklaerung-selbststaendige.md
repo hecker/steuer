@@ -49,13 +49,13 @@ quellen:
 
 Du brauchst nur S oder G, je nach Tätigkeit. Dazu kommen je nach Leben weitere, etwa Anlage N für einen Job, Anlage Kind, Anlage KAP für Kapitalerträge oder die [Anlage V](/ratgeber/anlage-v-ausfuellen) für eine vermietete Wohnung.
 
-Mit einem Gewerbe gibst du auch eine Gewerbesteuererklärung ab, wenn dein Gewerbeertrag über 24.500 Euro liegt. Die Umsatzsteuererklärung ist eine eigene Erklärung.
+Mit einem Gewerbe gibst du auch eine [Gewerbesteuererklärung](/ratgeber/gewerbesteuer-berechnen) ab, wenn dein Gewerbeertrag über 24.500 Euro liegt. Die Umsatzsteuererklärung ist eine eigene Erklärung.
 
 ## Bis wann?
 
 - **Ohne Steuerberatung:** 2. August 2027 für das Jahr 2026. Der 31. Juli ist ein Samstag.
 - **Mit Steuerberatung:** 29. Februar 2028.
-- **Zu spät:** für jeden angefangenen Monat 0,25 % der noch offenen Steuer, mindestens 25 Euro im Monat.
+- **[Zu spät](/ratgeber/steuererklaerung-zu-spaet-abgegeben):** für jeden angefangenen Monat 0,25 % der noch offenen Steuer, mindestens 25 Euro im Monat.
 
 Abgeben musst du, wenn deine Einkünfte 2026 zusammen über 12.348 Euro liegen, als zusammen veranlagtes Paar über dem Doppelten. Neben einem Job als Angestellter reicht schon ein Gewinn über 410 Euro. Das Finanzamt kann dich auch darunter auffordern.
 
@@ -85,14 +85,14 @@ Von der Krankenkasse fehlen 264 Euro. Ihr Beitrag enthält Krankengeld, und daf�
 3. **Bescheinigungen sammeln:** Krankenkasse, Rente, Spenden, Bank.
 4. **Daten abrufen.** Vieles hat das Finanzamt schon. Vergleich es mit deinen Unterlagen.
 5. **Formulare ausfüllen und prüfen** lassen, ELSTER zeigt fehlende Angaben.
-6. **Absenden und Bescheid vergleichen.** Gegen Fehler hast du einen Monat Zeit für einen Einspruch.
+6. **Absenden und Bescheid vergleichen.** Gegen Fehler hast du einen Monat Zeit für einen [Einspruch](/ratgeber/einspruchsfrist-steuerbescheid-pruefen).
 
 ## Häufige Fehler
 
 - **Private Kosten in die EÜR schreiben.** Krankenkasse und Rente gehören in die Anlage Vorsorgeaufwand.
 - **Die Einkommensteuer als Ausgabe buchen.** Sie mindert den Gewinn nicht.
 - **Die Gewerbesteuer vergessen.** Sie wird teilweise auf die Einkommensteuer angerechnet. Dafür muss der Messbetrag in der Anlage G stehen.
-- **Kein Geld zurücklegen.** Nach dem ersten guten Jahr kommen Nachzahlung und neue Vorauszahlungen oft gleichzeitig.
+- **Kein Geld zurücklegen.** Nach dem ersten guten Jahr kommen Nachzahlung und neue [Vorauszahlungen](/ratgeber/steuervorauszahlungen-senken-ruecklage) oft gleichzeitig.
 
 Auch Kleinunternehmer geben alle diese Formulare ab. Die Regel betrifft nur die Umsatzsteuer.
 
