@@ -2,10 +2,10 @@
 titel: "Geschätzter Steuerbescheid: Was du jetzt tun musst"
 suchtitel: "Geschätzter Steuerbescheid: Einspruch und Fristen"
 beschreibung: "Das Finanzamt hat deine GmbH oder UG geschätzt? So rechnest du die Einspruchsfrist, reichst die Erklärung nach und rettest den Verlustvortrag. Stand 2026."
-kurz: "Leg innerhalb eines Monats Einspruch gegen jeden Bescheid ein und reich die fehlende Erklärung nach. Das gilt auch, wenn der Bescheid unter Vorbehalt der Nachprüfung steht. Der Einspruch stoppt die Zahlung nicht, dafür brauchst du einen eigenen Antrag. Ist die Frist vorbei und gibt es keinen Vorbehalt, bleibt eine zu hohe Schätzung meistens bestehen."
+kurz: "Hat das Finanzamt deine Steuer geschätzt, leg innerhalb eines Monats Einspruch gegen jeden Bescheid ein und reich die fehlende Erklärung nach. Das gilt auch, wenn der Bescheid unter Vorbehalt der Nachprüfung steht. Der Einspruch stoppt die Zahlung nicht, dafür brauchst du einen eigenen Antrag. Ist die Frist vorbei und gibt es keinen Vorbehalt, bleibt eine zu hohe Schätzung meistens bestehen."
 reihe: 18
 veroeffentlicht: "2026-12-31"
-geaendert: "2026-12-31"
+geaendert: "2027-01-01"
 geprueft: "2026-12-31"
 lage: [finanzamt, selbststaendig, gmbh-holding]
 stichworte: [einspruch, fristen, jahresabschluss]

@@ -2,10 +2,10 @@
 titel: Umsatzsteuer-Voranmeldung selber machen
 suchtitel: Umsatzsteuer-Voranmeldung selber machen in ELSTER
 beschreibung: "So machst du die Umsatzsteuer-Voranmeldung selbst: welche Kennzahlen du in ELSTER brauchst, wohin die Ausgaben gehören und wann du zahlst. Mit Beispiel."
-kurz: "Ja, das geht ohne Steuerberatung. Du zählst die Umsatzsteuer aus deinen Rechnungen zusammen, ziehst die Umsatzsteuer aus deinen Ausgaben ab und schickst das Ergebnis über ELSTER ans Finanzamt. Zeit hast du bis zum 10. Tag nach Ende des Monats oder Quartals, und bis dahin musst du auch zahlen."
+kurz: "Die Umsatzsteuer-Voranmeldung kannst du ohne Steuerberatung selbst machen. Du zählst die Umsatzsteuer aus deinen Rechnungen zusammen, ziehst die Umsatzsteuer aus deinen Ausgaben ab und schickst das Ergebnis über ELSTER ans Finanzamt. Zeit hast du bis zum 10. Tag nach Ende des Monats oder Quartals, und bis dahin musst du auch zahlen."
 reihe: 1
 veroeffentlicht: "2026-12-31"
-geaendert: "2026-12-31"
+geaendert: "2027-01-01"
 geprueft: "2026-12-31"
 lage: [selbststaendig, gmbh-holding]
 stichworte: [umsatzsteuer, voranmeldung, elster]

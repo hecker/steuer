@@ -46,7 +46,12 @@ test('Seiten, Verweise, strukturierte Daten und Markdown passen zusammen', async
     const art = (name: string) => graph.filter((g) => g['@type'] === name)
     for (const { itemListElement: liste } of art('BreadcrumbList'))
       expect(liste.map((l: any) => [l.position, seiten.has(new URL(l.item).pathname)])).toEqual(liste.map((_: unknown, i: number) => [i + 1, true]))
-    if (pfad === '/') expect(art('SoftwareApplication')).toHaveLength(1)
+    if (pfad === '/') {
+      const [programm] = art('SoftwareApplication')
+      const sichtbar = /<main[\s\S]*<\/main>/.exec(html)![0]
+      for (const system of programm.operatingSystem.split(', ')) expect(sichtbar, 'Betriebssystem nicht sichtbar').toContain(system)
+      expect(await hole('/index.md'), 'Kosten am Handy').toContain('bezahltes Claude-Abo')
+    }
 
     const [md] = finde(html, /rel="alternate" type="text\/markdown" href="(.*?)"/g)
     const text = await hole(md!)
