@@ -137,6 +137,8 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | "akte" | null
       const ergebnis = berechneAnteilstausch(inhalt, heute);
       return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis, schaetzungen } };
     }
+    // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
+    if (format !== null && /^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|gewerbesteuer|auskunft|wegzug|offenlegung|verspaetet)\//.test(format)) return null;
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);

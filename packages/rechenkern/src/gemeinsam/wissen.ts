@@ -68,6 +68,8 @@ import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json
 import zusammenfassend2027 from "../../wissen/2027/zusammenfassende-meldung.json" with { type: "json" };
 import umsatzsteuerjahr2026 from "../../wissen/2026/umsatzsteuerjahr.json" with { type: "json" };
 import umsatzsteuerjahr2027 from "../../wissen/2027/umsatzsteuerjahr.json" with { type: "json" };
+import wegzug2025 from "../../wissen/2025/wegzug.json" with { type: "json" };
+import wegzug2027 from "../../wissen/2027/wegzug.json" with { type: "json" };
 import vermietung2025 from "../../wissen/2025/vermietung.json" with { type: "json" };
 import vermietung2026 from "../../wissen/2026/vermietung.json" with { type: "json" };
 import verspaetung2026 from "../../wissen/2026/verspaetung.json" with { type: "json" };
@@ -166,6 +168,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   lohn2027, lohnsteuer2026, lohnsteuer2027,
   pruefung2027,
+  // § 6 AStG gilt seit 2022 unverändert. 2025 steht allein, weil nur dafür die Formularzeilen belegt sind.
+  wegzug2025, { ...wegzug2027, jahr: 2026 }, wegzug2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Die Regeln zur Abgabe gelten für heute, nicht für ein Steuerjahr. Der Erlass ist in der Fassung 2026 gelesen.
@@ -224,6 +228,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   auskunft: "Verbindliche Auskunft",
   erbfall: "Erbfall",
   pruefung: "Nachfragen und Prüfungen",
+  wegzug: "Umzug ins Ausland",
   offenlegung: "Offenlegung",
   abgabe: "Prüfung vor der Abgabe",
   liquidation: "Liquidation",

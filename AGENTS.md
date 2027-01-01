@@ -38,6 +38,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GmbH oder UG auflösen: Sperrjahr, Bilanzen, Steuern der Liquidation, Verteilung | `.agents/skills/liquidation/SKILL.md` |
 | Umstieg: Abschluss des Vorjahres übernehmen, Steuererklärung mit dem Vorjahr vergleichen | `.agents/skills/vorjahr/SKILL.md` |
 | Brief, Nachfrage oder Außenprüfung vom Finanzamt, Fehler in alten Erklärungen, Steuerordner prüfen, Aufbewahrung | `.agents/skills/nachfragen-finanzamt/SKILL.md` |
+| Umzug ins Ausland mit GmbH-Anteilen: Wegzugsteuer, Raten, Rückkehr, Ort der Geschäftsleitung | `.agents/skills/wegzug/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
 
@@ -133,6 +134,7 @@ pnpm -s steuern festhalten beispiel/steuerordner/2026/buchungen-2026.json --fuer
 pnpm -s steuern export beispiel/steuerordner/2026/buchungen-2026.json  # CSV für eine Außenprüfung, auch --teil stammdaten, --teil felder
 pnpm steuern ablage beispiel/steuerordner/2026/belege --nach ~/Steuern/2026/belege  # zeigt nur, was passieren würde, mit --aufnehmen kopiert es nummeriert
 pnpm steuern belege beispiel/steuerordner/2026/buchungen-2026.json  # was fehlt, auch --json, --auszug
+pnpm steuern wegzug beispiel/wegzug-2026.json                     # auch --json
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm abruf qonto --von 2026-01 --bis 2026-03 --ziel <ordner>      # geht ins Netz, auch stripe, siehe docs/abruf.md
