@@ -23,6 +23,8 @@ export interface Minijobkosten {
   summeCent: Cent;
 }
 
+export type Geschaeftsfuehrung = Extract<Beschaeftigung, { art: "geschaeftsfuehrung" }>;
+
 export interface Gehaltspruefung {
   /** Alle Gehälter an Gesellschafter in der Geschäftsführung, für ein ganzes Jahr */
   gehaelterJahrCent: Cent;
@@ -92,14 +94,20 @@ function minijobkosten(b: Extract<Beschaeftigung, { art: "minijob" }>, wissen: W
   return { lohnCent: b.monatslohn, posten, summeCent: summe([b.monatslohn, ...posten.map((p) => p.cent)]) };
 }
 
-function pruefeGehalt(b: Extract<Beschaeftigung, { art: "geschaeftsfuehrung" }>, wissen: Wissen): Gehaltspruefung {
+/** Wer die Hälfte hält oder alle Beschlüsse verhindern kann, ist in der Regel nicht versicherungspflichtig. */
+export function sozialversicherungNachAnteil(b: Pick<Geschaeftsfuehrung, "anteil" | "sperrminoritaet">, wissen: Wissen): Gehaltspruefung["sozialversicherung"] {
+  return b.anteil >= wissen.wert("beherrschendAb") * EIN_PROZENT || b.sperrminoritaet === "umfassend" ? "in-der-regel-nicht" : "in-der-regel-ja";
+}
+
+/** `abgabenEnthalten`: Vom Gewinn ist der Anteil der Firma an den Sozialabgaben schon abgezogen. */
+export function pruefeGehalt(b: Geschaeftsfuehrung, wissen: Wissen, abgabenEnthalten = false): Gehaltspruefung {
   const gehaelterJahrCent = (b.monatsgehalt + b.weitereGehaelter) * 12;
   const gewinnDanachCent = b.gewinnVorGehalt === null ? null : b.gewinnVorGehalt - gehaelterJahrCent;
-  const sozialversicherung = b.anteil >= wissen.wert("beherrschendAb") * EIN_PROZENT || b.sperrminoritaet === "umfassend" ? "in-der-regel-nicht" : "in-der-regel-ja";
+  const sozialversicherung = sozialversicherungNachAnteil(b, wissen);
   const grenze = minijobGrenze(wissen);
   if (sozialversicherung === "in-der-regel-ja" && b.monatsgehalt <= grenze) throw new SteuernFehler(`Ein Gehalt bis ${alsText(grenze)} im Monat wäre hier ein Minijob in der Geschäftsführung. Das wird nicht unterstützt. Bitte an ein Lohnbüro oder eine Steuerberatung wenden.`);
   // Der Jahresüberschuss sinkt auch um den Anteil der Firma an den Sozialabgaben. Ihn kennt nur das Lohnprogramm.
-  const mitSozialabgaben = sozialversicherung === "in-der-regel-ja" || b.weitereGehaelter > 0;
+  const mitSozialabgaben = !abgabenEnthalten && (sozialversicherung === "in-der-regel-ja" || b.weitereGehaelter > 0);
   const luft = gewinnDanachCent === null ? null : gewinnDanachCent - gehaelterJahrCent;
   const kommtDaraufAn = luft !== null && luft >= 0 && mitSozialabgaben;
   return {
@@ -143,14 +151,16 @@ function schritte(d: Lohndatei, versichert: boolean, wissen: Wissen): Lohnschrit
   return s.filter((x) => x !== false);
 }
 
-function gehaltstexte(b: Extract<Beschaeftigung, { art: "geschaeftsfuehrung" }>, g: Gehaltspruefung): { ergebnis: string[]; fehlt: string[]; hinweise: string[] } {
+export const versicherungstext = (g: Gehaltspruefung): string => (g.sozialversicherung === "in-der-regel-nicht"
+  ? "Sozialversicherung: in der Regel keine Pflicht, weil du Beschlüsse verhindern kannst. Kranken- und Altersvorsorge zahlst du dann selbst. Sicher ist es erst mit der Feststellung der Deutschen Rentenversicherung Bund."
+  : "Sozialversicherung: in der Regel Pflicht, weil du nicht alle Beschlüsse verhindern kannst. Die Krankenkasse lässt deinen Status von der Deutschen Rentenversicherung Bund prüfen (§ 7a Abs. 1 Satz 2 SGB IV).");
+
+export function gehaltstexte(b: Geschaeftsfuehrung, g: Gehaltspruefung): { ergebnis: string[]; fehlt: string[]; hinweise: string[] } {
   const ergebnis = [
     g.beherrschend === "ja"
       ? "Mehr als die Hälfte der Anteile: Du beherrschst die Firma in der Regel. Das Finanzamt erkennt nur an, was vorher klar vereinbart war und genau so gezahlt wird. Alles andere ist eine verdeckte Gewinnausschüttung und mindert den Gewinn nicht (R 8.5 Abs. 2 KStR)."
       : "Höchstens die Hälfte der Anteile: Auch dann kannst du als beherrschend gelten, z. B. wenn mehrere Gesellschafter gemeinsam handeln. Behandle den Vertrag so, als wäre es so: vorher, klar, schriftlich und genau so gezahlt (H 8.5 KStH).",
-    g.sozialversicherung === "in-der-regel-nicht"
-      ? "Sozialversicherung: in der Regel keine Pflicht, weil du Beschlüsse verhindern kannst. Kranken- und Altersvorsorge zahlst du dann selbst. Sicher ist es erst mit der Feststellung der Deutschen Rentenversicherung Bund."
-      : "Sozialversicherung: in der Regel Pflicht, weil du nicht alle Beschlüsse verhindern kannst. Die Krankenkasse lässt deinen Status von der Deutschen Rentenversicherung Bund prüfen (§ 7a Abs. 1 Satz 2 SGB IV).",
+    versicherungstext(g),
     ...(g.gewinnDanachCent === null ? [] : [g.sozialabgabenHoechstensCent !== null
       ? `Gehälter im Jahr: ${alsText(g.gehaelterJahrCent)}. Danach bleiben ${alsText(g.gewinnDanachCent)} Gewinn vor Steuern. Davon geht noch der Anteil der Firma an den Sozialabgaben ab${g.sozialversicherung === "in-der-regel-ja" ? "" : ", wenn für die anderen Gehälter Pflicht besteht"}. Nur wenn er höchstens ${alsText(g.sozialabgabenHoechstensCent)} im Jahr beträgt, ist die Faustregel der Finanzverwaltung erfüllt, die im Regelfall für ein angemessenes Gehalt spricht (BMF 14.10.2002, Rn. 16). Den Anteil nennt das Lohnprogramm. Eine Obergrenze nach Größe und Branche gilt trotzdem (Rn. 17).`
       : g.faustregelErfuellt

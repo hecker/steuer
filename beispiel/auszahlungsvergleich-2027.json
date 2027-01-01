@@ -1,0 +1,58 @@
+{
+  "format": "steuern-auszahlungsvergleich/1",
+  "name": "Kim Beispiel (erfunden)",
+  "jahr": 2027,
+  "betrag": "60000,00",
+  "firma": {
+    "rechtsform": "gmbh",
+    "stammkapital": "25000,00",
+    "hebesatz": 400,
+    "gewinn": "140000,00",
+    "anteil": "100",
+    "inhaber": "ich",
+    "kapitalruecklage": "30000,00",
+    "einlagekonto": "30000,00",
+    "ausschuettbarerGewinn": "0,00"
+  },
+  "person": {
+    "zusammenveranlagung": false,
+    "zuVersteuerndesEinkommen": "10000,00",
+    "freierPauschbetrag": "1000,00",
+    "andererLohn": false,
+    "taetigMitEinfluss": true,
+    "anschaffungskosten": "55000,00",
+    "darlehenAnFirma": "20000,00"
+  },
+  "gehalt": {
+    "weitereGehaelter": "0,00",
+    "sperrminoritaet": "umfassend",
+    "status": "nach-anteil",
+    "befreiung181": true,
+    "versicherung": null
+  },
+  "zinssatz": "5",
+  "holding": {
+    "rechtsform": "gmbh",
+    "stammkapital": "25000,00",
+    "hebesatz": 400,
+    "laufendeKosten": "2000,00"
+  },
+  "mischungen": [{ "monatsgehalt": "2500,00" }],
+  "ausschluss": {
+    "kirchensteuer": false,
+    "kinder": false,
+    "andereKapitalertraege": false,
+    "lohnersatz": false,
+    "verluste": false,
+    "ausland": false,
+    "zahlungsprobleme": false,
+    "stammkapitalFehlt": false,
+    "nichtNachAnteilen": false,
+    "besondereStimmrechte": false,
+    "mehrAlsFestesGehalt": false,
+    "studiumOderRente": false,
+    "betrieb": false,
+    "andererGewinn": false,
+    "holdingMitAnderem": false
+  }
+}

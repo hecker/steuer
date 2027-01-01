@@ -1,7 +1,7 @@
 import { type Cent, prozent, summe } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 import { vomHundert } from "../holding/steuern.ts";
-import type { Behinderung, Einkommensteuerangaben, EstKind } from "./format.ts";
+import type { Behinderung, Einkommensteuerangaben, EstKind, EstPerson } from "./format.ts";
 import { ab, auf } from "./runden.ts";
 
 export interface EstVorsorge {
@@ -10,8 +10,14 @@ export interface EstVorsorge {
   gekuerztCent: Cent;
 }
 
+/** Nur diese Angaben zählen für die Vorsorge. */
+export interface Vorsorgeangaben {
+  personen: readonly Pick<EstPerson, "altersvorsorge" | "krankenversicherung" | "pflegeversicherung" | "weitereVorsorge" | "krankheitskostenAnspruch">[];
+  kinder: readonly Pick<EstKind, "krankenversicherung">[];
+}
+
 /** Vorsorge aller Personen zusammen. Bei Ehegatten verdoppelt sich der Höchstbetrag der Altersvorsorge, die übrigen werden addiert (§ 10 Abs. 3 und 4 EStG). */
-export function vorsorge(a: Einkommensteuerangaben, w: Wissen): EstVorsorge {
+export function vorsorge(a: Vorsorgeangaben, w: Wissen): EstVorsorge {
   const arbeitgeberCent = summe(a.personen.map((p) => auf(p.altersvorsorge.arbeitgeberanteil)));
   const beitraegeCent = summe(a.personen.flatMap((p) => Object.values(p.altersvorsorge).map(auf)));
   const alterHoechstens = w.wert("altersvorsorgeHoechstens") * a.personen.length;

@@ -22,6 +22,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `beteiligungswechsel-2027.json` | Investor steigt in drei Schritten auf 60 %, die GmbH hat alte Verluste |
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
+| `auszahlungsvergleich-2027.json` | Alleingesellschafter vergleicht, wie 60.000 € Gewinn der GmbH privat ankommen: Gehalt, Ausschüttung, Rückzahlung, Darlehen, Holding und Mischung |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
@@ -185,6 +186,13 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 **Krypto 2026:** Alle Bitcoin sind im Januar in die Hardware-Wallet umgebucht. Kaufdatum und Kosten gehen mit.
 
 **Aktienvergleich 2027:** Kurs und Dividende sind erfundene Annahmen, keine Vorhersage. Die Holding zahlt weniger Steuern, hat aber Kosten, und die Ausschüttung am Ende kostet noch einmal Steuer.
+
+**Auszahlungsvergleich 2027:** Alle Angaben sind erfundene Annahmen. Die Steuern der Firma auf 60.000 €: Körperschaftsteuer 9.000 €, Soli 495 €, Gewerbesteuer 2.100 × 400 % = 8.400 €, zusammen 17.895 €. Es bleiben 42.105 €.
+
+- Gehalt 5.000 € im Monat: Das Einkommen steigt von 10.000 auf 10.000 + 60.000 − 1.230 = 68.770 €, die Steuer von 0 auf 17.749 €. Privat bleiben 42.251 €, davon gehen noch eigene Kranken- und Altersvorsorge ab.
+- Ausschüttung mit 25 %: (42.105 − 1.000) × 25 % = 10.276,25 €, Soli 565,19 €. Privat 31.263,56 €.
+- Teileinkünfteverfahren: 60 % sind 25.263 €, Steuer auf 35.263 € = 5.748 €. Privat 36.357 €.
+- Holding: 5 % von 42.105 € minus 2.000 € Kosten = 105,25 €, darauf 27,82 € Steuern. In der Holding bleiben 40.077,18 €.
 
 **Altersvorsorgedepot 2027:** Rendite, Kosten und Steuersätze sind erfundene Annahmen. In den Jahren mit Kinderzulage gibt es keine zusätzliche Steuererstattung, weil die Zulage dann günstiger ist.
 
