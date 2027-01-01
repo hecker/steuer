@@ -5,7 +5,7 @@ beschreibung: "So löst du eine kleine GmbH oder UG auf: Beschluss, Gläubigerau
 kurz: "Eine GmbH endet in drei Schritten: Auflösung, Liquidation, Löschung. Das übrige Geld darfst du frühestens ein Jahr nach dem Gläubigeraufruf verteilen. Dein eingezahltes Stammkapital kommt normalerweise steuerfrei zurück, der Rest wird wie eine Ausschüttung besteuert. Bis zur Löschung laufen Abschlüsse und Steuererklärungen weiter."
 reihe: 19
 veroeffentlicht: "2026-12-31"
-geaendert: "2026-12-31"
+geaendert: "2027-01-01"
 geprueft: "2026-12-31"
 weiter: [gmbh-anteile-in-holding-einbringen, darlehen-an-eigene-gmbh, jahresabschluss-offenlegen-oder-hinterlegen]
 quellen:
@@ -101,6 +101,8 @@ Die GmbH behält auch bei der Holding zuerst 10.550 Euro ein und führt sie ans
 - **Anteile gekauft?** Dann zählt dein Kaufpreis, nicht das Stammkapital. Nach Erbe oder Geschenk zählt, was der Vorgänger bezahlt hat.
 
 **Bleibt weniger als das Stammkapital,** hast du einen Verlust. Kommen von 25.000 Euro nur 10.000 zurück, sind das 15.000 Euro. Ab 1 % Anteil zählen davon privat 60 %, also 9.000 Euro, gegen deine anderen Einkünfte. Bei der Holding zählt nichts. Meist wirkt der Verlust erst im Jahr, in dem die Liquidation endet.
+
+**Mit deinen Zahlen rechnen:** Der Befehl `pnpm steuern liquidation` nennt die Termine und rechnet Bilanzen, Steuern der GmbH und die Verteilung. Er gilt für kleine GmbHs und UGs, die alle Schulden bezahlen können, und für Auflösungen 2026 und 2027. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/liquidationsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
 
 ## Diese Pflichten laufen weiter
 

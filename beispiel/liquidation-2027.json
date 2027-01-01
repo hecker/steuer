@@ -1,0 +1,71 @@
+{
+  "format": "steuern-liquidation/1",
+  "firma": "Erfunden Software GmbH",
+  "rechtsform": "gmbh",
+  "stammkapital": "25000,00",
+  "einlagekonto": "0,00",
+  "sonderausweis": "0,00",
+  "verlustvortragKoerperschaftsteuer": "0,00",
+  "verlustvortragGewerbesteuer": "0,00",
+  "letzterAbschluss": "2026-12-31",
+  "beschluss": "2026-12-15",
+  "aufloesung": "2027-01-01",
+  "glaeubigeraufruf": "2027-02-01",
+  "verteilung": "2028-04-28",
+  "abschluesse": "kalenderjahr",
+  "hebesaetze": { "2027": 410, "2028": 410 },
+  "vermoegen": [
+    { "name": "Geschäftskonto", "art": "bank", "buchwert": "60000,00" },
+    { "name": "Forderung an Kundin", "art": "forderung", "buchwert": "11900,00" },
+    { "name": "Laptops", "art": "gegenstand", "buchwert": "3000,00", "niedrigererWert": "2000,00" }
+  ],
+  "schulden": [
+    { "name": "Rechnung Hosting", "art": "verbindlichkeit", "betrag": "2380,00" },
+    { "name": "Jahresabschluss 2026", "art": "rueckstellung", "betrag": "1500,00" },
+    { "name": "Umsatzsteuer Ende 2026", "art": "umsatzsteuer", "betrag": "1900,00" },
+    { "name": "Körperschaftsteuer 2026", "art": "steuer", "betrag": "2000,00" },
+    { "name": "Darlehen von Mia", "art": "gesellschafterdarlehen", "betrag": "5000,00" }
+  ],
+  "vorgaenge": [
+    { "art": "umsatzsteuer-zahlung", "datum": "2027-01-11", "betrag": "1900,00" },
+    { "art": "kosten", "datum": "2027-01-15", "was": "Notar und Register", "netto": "400,00", "umsatzsteuer": "76,00", "zaehltFuerSteuer": true },
+    { "art": "einzug", "datum": "2027-01-20", "posten": "Forderung an Kundin", "betrag": "11900,00" },
+    { "art": "zahlung", "datum": "2027-01-25", "posten": "Rechnung Hosting", "betrag": "2380,00" },
+    { "art": "verkauf", "datum": "2027-02-15", "posten": "Laptops", "netto": "2500,00", "umsatzsteuer": "475,00" },
+    { "art": "ertrag", "datum": "2027-03-31", "was": "Verkauf der eigenen Software", "netto": "20000,00", "umsatzsteuer": "3800,00", "bezahltAm": "2027-04-15", "zaehltFuerSteuer": true },
+    { "art": "umsatzsteuer-zahlung", "datum": "2027-04-12", "betrag": "4199,00" },
+    { "art": "zahlung", "datum": "2027-05-10", "posten": "Jahresabschluss 2026", "betrag": "1500,00", "umsatzsteuer": "285,00" },
+    { "art": "zahlung", "datum": "2027-06-01", "posten": "Darlehen von Mia", "betrag": "5000,00" },
+    { "art": "umsatzsteuer-erstattung", "datum": "2027-07-20", "betrag": "285,00" },
+    { "art": "zahlung", "datum": "2027-08-16", "posten": "Körperschaftsteuer 2026", "betrag": "2000,00" },
+    { "art": "kosten", "datum": "2027-12-01", "was": "Eröffnungsbilanz und Beratung", "netto": "2000,00", "umsatzsteuer": "380,00", "zaehltFuerSteuer": true },
+    { "art": "umsatzsteuer-erstattung", "datum": "2028-01-20", "betrag": "380,00" },
+    { "art": "kosten", "datum": "2028-02-15", "was": "Abschlüsse, Schlussrechnung und Notar", "netto": "1500,00", "umsatzsteuer": "285,00", "zaehltFuerSteuer": true },
+    { "art": "umsatzsteuer-erstattung", "datum": "2028-04-20", "betrag": "285,00" }
+  ],
+  "gesellschafter": [
+    { "name": "Mia Erfunden", "art": "mensch", "nennbetrag": "25000,00", "anschaffungskosten": "25000,00", "eingebrachtAm": null, "kirchensteuer": false, "verlustZaehlt": true }
+  ],
+  "ausschluss": {
+    "insolvenz": false,
+    "einlagenOffen": false,
+    "ausschuettungInLiquidation": false,
+    "sachverteilung": false,
+    "andereVerteilung": false,
+    "streitigeSchulden": false,
+    "gesellschafterSchuldet": false,
+    "verdeckteAusschuettung": false,
+    "glaeubigerVerzichtet": false,
+    "immobilien": false,
+    "beteiligungen": false,
+    "steuerabzug": false,
+    "andereSteuerwerte": false,
+    "abweichendesWirtschaftsjahr": false,
+    "mehrereGemeinden": false,
+    "hoheFinanzierungskosten": false,
+    "verlusteUnsicher": false,
+    "nichtKlein": false,
+    "auslandGesellschafter": false,
+    "nichtPrivatvermoegen": false
+  }
+}
