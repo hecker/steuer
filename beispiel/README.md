@@ -24,6 +24,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
+| `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -227,6 +228,16 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
 - Gebühr: 40 € bis 500 €, dann 3 × 21 €, 8 × 22,50 € und 2 × 30,50 €, zusammen **344 €**. Der letzte Schritt zählt auch angefangen
 - Entscheidung: sechs Monate ab 01.02.2027 sind der 01.08.2027, ein Sonntag, also bis Montag, 02.08.2027
+
+**Liquidation 2027:** Eine Gesellschafterin mit 25.000 € Stammkapital. Hebesatz 410 %, Ende am 28.04.2028.
+
+- Vermögen im letzten Abschluss: 60.000 + 11.900 + 3.000 − 12.780 € Schulden = 62.120 €
+- Gewinn: 20.000 € Software, −500 € Laptops, −3.900 € Kosten = 15.600 €. Am Ende liegen 77.720 € auf dem Konto
+- Körperschaftsteuer: 14 %, weil die Liquidation 2028 endet, 2.184,00 €, dazu 120,12 € Soli
+- Gewerbesteuer: 12 und 4 von 16 Monaten, also 11.700 und 3.900 €. Messbetrag 409 und 136 €, Steuer 1.676,90 und 557,60 €
+- Zu verteilen: 77.720 − 4.538,62 = **73.181,38 €**. Davon sind 48.181,38 € Kapitalertrag
+- Einbehalten: 12.045,35 € Kapitalertragsteuer und 662,49 € Soli. Überwiesen werden **60.473,54 €**
+- Sperrjahr: Aufruf am 01.02.2027, Ende am 01.02.2028, verteilen ab 02.02.2028
 
 **Offenlegung GmbH 2026:** Der Abschluss kommt aus `gmbh-2026.json` und `gmbh-abschluss-2026.json`. Kleinstgesellschaft, also nur Buchstaben.
 

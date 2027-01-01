@@ -1,4 +1,5 @@
 /** Offene Fragen aus „offene-punkte….md“ neben einer Datei. */
+import { LIQUIDATION_FORMAT } from "../liquidation/format.ts";
 import { ANLAGE_KAP_FORMAT } from "../anlage-kap/format.ts";
 import { ANTEILSTAUSCH_FORMAT } from "../anteilstausch/format.ts";
 import { AUSKUNFT_FORMAT } from "../auskunft/format.ts";
@@ -42,7 +43,7 @@ export function frageAb(frage: string): Tag | null {
 /** Listen mit diesem Zusatz im Namen betreffen nur diese Dateien. Ein anderer Zusatz zählt immer. */
 const THEMEN: Readonly<Record<string, readonly string[]>> = {
   schenkung: [SCHENKUNG_FORMAT], offenlegung: [OFFENLEGUNG_FORMAT], gewerbesteuer: [GEWST_FORMAT], auskunft: [AUSKUNFT_FORMAT],
-  geldanlage: [KRYPTO_FORMAT, ANLAGE_KAP_FORMAT], vermietung: [VERMIETUNG_FORMAT], anteilstausch: [ANTEILSTAUSCH_FORMAT],
+  geldanlage: [KRYPTO_FORMAT, ANLAGE_KAP_FORMAT], vermietung: [VERMIETUNG_FORMAT], anteilstausch: [ANTEILSTAUSCH_FORMAT], liquidation: [LIQUIDATION_FORMAT],
 };
 
 /** Gehört die Liste zu dem, was abgegeben wird? Nur ein anderes Jahr oder ein bekanntes anderes Thema schließt sie aus. */

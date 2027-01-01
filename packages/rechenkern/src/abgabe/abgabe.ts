@@ -47,6 +47,7 @@ import { berechneAnlageV } from "../vermietung/anlagev.ts";
 import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
 import { ABGABE_NICHT_UNTERSTUETZT, type Abgabeeingabe, type Abgabepruefung, type Abgabepunkt, type Geschaetzt, type Punktart } from "./format.ts";
+import { LIQUIDATION_FORMAT } from "../liquidation/format.ts";
 import { VERSPAETUNG_FORMAT } from "../verspaetung/format.ts";
 import { frageAb, fragenBetreffen, leseFragen } from "./fragen.ts";
 import { pruefeKontoFuerAbgabe } from "./konto.ts";
@@ -66,11 +67,12 @@ interface Vorhaben {
   hinweise: string[];
 }
 
-const NICHTS_ABZUGEBEN: Readonly<Record<string, string>> = {
-  [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen.",
-  [ALTERSVORSORGE_FORMAT]: "Der Vergleich zum Altersvorsorgedepot ist eine Rechnung mit Annahmen.",
-  [BESCHEID_FORMAT]: "Der Steuerbescheid kommt vom Finanzamt.",
-  [VERSPAETUNG_FORMAT]: "Die Datei für verpasste Fristen rechnet nur aus, was die Verspätung kostet.",
+const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
+  [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [ALTERSVORSORGE_FORMAT]: "Der Vergleich zum Altersvorsorgedepot ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [BESCHEID_FORMAT]: "Der Steuerbescheid kommt vom Finanzamt. Dafür gibt es nichts abzugeben.",
+  [VERSPAETUNG_FORMAT]: "Die Datei für verpasste Fristen rechnet nur aus, was die Verspätung kostet. Dafür gibt es nichts abzugeben.",
+  [LIQUIDATION_FORMAT]: "Zur Liquidation rechnet das Programm nur Zahlen, auch aus geplanten Vorgängen. Erklärungen und Abschlüsse dafür kann es nicht vor der Abgabe prüfen.",
 };
 const NUR_ANLAGE: Readonly<Record<string, string>> = {
   [GMBH_FORMAT]: "Die Abschlussdatei gehört zu einer Buchungsdatei. Nenn zuerst die Buchungsdatei und die Abschlussdatei hinter --anlage.",
@@ -78,7 +80,7 @@ const NUR_ANLAGE: Readonly<Record<string, string>> = {
 };
 const BEKANNT: ReadonlySet<string> = new Set([
   FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, KRYPTO_FORMAT,
-  ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, ...Object.keys(NICHTS_ABZUGEBEN),
+  ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, ...Object.keys(NICHT_PRUEFBAR),
 ]);
 function oeffne(name: string, inhalt: string): { datei: Datei; geschaetzt: Geschaetzt[] } {
   try {
@@ -86,8 +88,8 @@ function oeffne(name: string, inhalt: string): { datei: Datei; geschaetzt: Gesch
     const daten = leseJson(text);
     const format = istObjekt(daten) ? daten["format"] : undefined;
     if (typeof format !== "string" || !BEKANNT.has(format)) throw new SteuernFehler("Das ist keine Datei dieses Programms. Die erste Zeile nennt das Format, z. B. \"format\": \"steuern-buchungen/1\".");
-    const nichts = NICHTS_ABZUGEBEN[format];
-    if (nichts !== undefined) throw new SteuernFehler(`${nichts} Dafür gibt es nichts abzugeben.`);
+    const grund = NICHT_PRUEFBAR[format];
+    if (grund !== undefined) throw new SteuernFehler(grund);
     return { datei: { name, text, format }, geschaetzt: schaetzungen.map((s) => ({ ...s, datei: name, spaeter: false })) };
   } catch (fehler) {
     throw fehler instanceof SteuernFehler ? new SteuernFehler(fehler.meldungen.map((m) => `„${name}“: ${m}`)) : fehler;

@@ -116,6 +116,7 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 - Der Befehl sieht nur, was in den Dateien steht. Eine Einnahme, die niemand eingetragen und nach der niemand gefragt hat, findet er nur über den Kontoauszug.
 - Steht „geschätzt“ nur in einem Text und nicht unter `schaetzungen`, ist das nur ein Hinweis.
 - Trägst du Zahlen von Hand in „Mein ELSTER“ ein, hält dich niemand auf. Gesperrt sind nur die Dateien dieses Programms.
+- Bei einer Liquidation rechnet das Programm nur Zahlen. Eine Prüfung vor der Abgabe gibt es dafür nicht.
 - Nicht geprüft werden Steuerbescheid, Aktienvergleich, Altersvorsorgedepot und die Datei für verpasste Fristen. Dort gibt es nichts abzugeben.
 
 Quellen geprüft am 01.01.2027.

@@ -126,7 +126,7 @@ test("Spätere Buchungen ändern eine frühere Voranmeldung nicht, in allen Beis
 test("Fragenlisten: anderes Jahr und anderes Thema zählen nicht, ein unbekannter Name schon", () => {
   const liste = (name: string) => pruefe(datei([einnahme]), { fragen: [{ name, text: "- [ ] Was ist das?" }] });
   for (const name of ["offene-punkte.md", "offene-punkte-2026.md", "offene-punkte-umsatz.md", "Offene-Punkte-März.md"]) assert.equal(liste(name).bereit, false, name);
-  for (const name of ["offene-punkte-2025.md", "offene-punkte-schenkung.md"]) {
+  for (const name of ["offene-punkte-2025.md", "offene-punkte-schenkung.md", "offene-punkte-liquidation.md"]) {
     const a = liste(name);
     assert.equal(a.bereit, true, name);
     assert.match(a.hinweise.join("\n"), /1 offene Frage zu einem anderen Jahr oder Thema/);
@@ -241,6 +241,7 @@ test("Offenlegung ohne Feststellung und unfertiger Antrag: Nein", () => {
 test("Was nicht geht, bricht ab", () => {
   const nur = (name: string, mehr: Partial<Abgabeeingabe> = {}) => () => pruefeAbgabe({ ...holding(), konto: null, dateien: [{ name, text: lies(name) }], ...mehr });
   for (const name of ["aktienvergleich-2027.json", "altersvorsorgedepot-2027.json", "bescheid-2025.json", "verspaetet-2024.json"]) bricht(nur(name), /nichts abzugeben/);
+  bricht(nur("liquidation-2027.json"), /nur Zahlen, auch aus geplanten/);
   bricht(nur("gmbh-abschluss-2026.json"), /Nenn zuerst die Buchungsdatei/);
   bricht(nur("gewerbesteuer-2025.json"), /Nenn zuerst die Buchungsdatei/);
   bricht(nur("krypto-2026.json"), /--jahr 2026/);
