@@ -42,7 +42,7 @@ quellen:
 
 ## Für wen passt das?
 
-Gemeint ist eine GmbH oder UG, die Anteile an anderen Firmen hält und sonst wenig macht: ein Bankkonto, ein paar Rechnungen, ab und zu eine Dividende. Das Geschäftsjahr ist das Kalenderjahr.
+Gemeint ist eine GmbH oder UG, die Anteile an anderen Firmen hält und sonst wenig macht: ein Bankkonto, ein paar Rechnungen, ab und zu eine Dividende. Das Geschäftsjahr ist das Kalenderjahr. Hat sie auch ein Depot, lies dazu den [Ratgeber zu Aktien, ETF und Bitcoin in der GmbH](/ratgeber/aktien-etf-bitcoin-in-gmbh).
 
 **Hör hier auf, wenn die Gesellschaft ihre Rechnungen nicht mehr bezahlen kann oder mehr Schulden als Vermögen hat.** Dann laufen kurze gesetzliche Fristen. Hol dir sofort Rechtsrat.
 

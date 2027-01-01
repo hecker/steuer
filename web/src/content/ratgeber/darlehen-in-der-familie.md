@@ -96,4 +96,4 @@ Wer das Geld verleiht. Bei einem privaten Darlehen sind es meist 25&nbsp;% plus 
 
 ## Wann du Hilfe holen solltest
 
-Bei Minderjährigen, hohen Beträgen, einem Haus als Sicherheit, Geld aus einer Firma oder wenn die Zinsen abgezogen werden sollen. Geht das Geld an deine GmbH, lies den [Ratgeber zum Darlehen an die eigene GmbH](/ratgeber/darlehen-an-eigene-gmbh).
+Bei Minderjährigen, hohen Beträgen, einem Haus als Sicherheit, Geld aus einer Firma oder wenn die Zinsen abgezogen werden sollen. Geht das Geld an deine GmbH, lies den [Ratgeber zum Darlehen an die eigene GmbH](/ratgeber/darlehen-an-eigene-gmbh). Geben dir die Eltern Geld für deine Holding, hilft der [Vergleich von Darlehen und Schenkung](/ratgeber/geld-von-eltern-fuer-holding).
