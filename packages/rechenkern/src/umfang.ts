@@ -12,6 +12,7 @@ import { WECHSEL_AUSSCHLUESSE, WECHSEL_NICHT_UNTERSTUETZT } from "./beteiligungs
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
+import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
@@ -244,6 +245,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(SCHENKUNG_AUSSCHLUESSE), ...Object.values(FIRMENANTEIL_AUSSCHLUESSE).map((t) => `Firmenanteil: ${t}`)],
+  },
+  {
+    titel: "Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich",
+    fuerWen: "Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG",
+    jahre: unterstuetzteJahre("darlehen"),
+    nichtUnterstuetzt: DARLEHEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(DARLEHENSVERTRAG_AUSSCHLUESSE),
   },
   {
     titel: "Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen",

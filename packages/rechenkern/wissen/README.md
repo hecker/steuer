@@ -99,6 +99,15 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Firmenanteil in der Schenkungsdatei: Welches Wirtschaftsjahr bei den Ausschüttungen das letzte „in die Fünfjahresfrist fallende“ ist (§ 13a Abs. 6 Satz 1 Nr. 3 ErbStG). Das Programm nimmt das letzte, das in der Frist endet.
 - Firmenanteil in der Schenkungsdatei: Ob Ausschüttungen bis zur Höhe des nicht begünstigten Vermögens bei der Grenze von 150.000 € außer Betracht bleiben. R E 13a.15 Abs. 1 Satz 7 sagt das für Entnahmen, Abs. 6 wendet die Entnahmeregel auf Ausschüttungen „sinngemäß“ an und nennt nur 150.000 €. Das Programm zeigt beides und nennt den Bereich dazwischen offen.
 - Firmenanteil in der Schenkungsdatei: Ob ein Pool ohne schriftlichen Vertrag reicht. R E 13b.6 Abs. 6 verlangt Schriftform, der Bundesfinanzhof bei einer GmbH für die Stimmbindung nicht (II R 25/16, Leitsatz 2). Das Programm bricht ab.
+- Darlehen: Welcher Zins fremdüblich ist. Das Programm legt ihn nie fest und nennt nur die Belege, die man sammelt.
+- Darlehen: Welchen Wert ein Zinsvorteil bei laufender Tilgung oder angefangenen Jahren hat (§ 13 Abs. 1 BewG, Anlage 9a). Das Programm rechnet mit dem ganzen Betrag und aufgerundeten Jahren und nennt das Ergebnis eine Obergrenze.
+- Darlehen: Ob bei einem Zinsvorteil ein Vergleichszins über 5,5 % zählt. Der BFH (II R 20/22) hat nur über einen niedrigeren entschieden. Das Programm zeigt beide Werte.
+- Darlehen: Ob fällige, aber nicht gezahlte Zinsen auch jemandem schon zufließen, der einem beherrschenden Gesellschafter nahesteht. Der BFH (VIII R 30/23) nennt nur den Gesellschafter selbst. Das Programm zählt sie bei Zahlung und weist darauf hin.
+- Darlehen: Wann Zinsen zufließen, die nach dem vereinbarten Ende weiterlaufen. Das Programm zählt sie bei Zahlung und weist darauf hin.
+- Darlehen: Ob bei mehreren Auszahlungen jede eine eigene Schenkung ist. Das Programm nennt dann keinen Wert.
+- Darlehen: Zu welchem Jahr regelmäßige Zinsen gehören, deren Zeitraum über den Jahreswechsel reicht. Das Programm nimmt das Jahr der Zahlung und weist darauf hin.
+- Darlehen: Ob ein zinsloses oder niedrig verzinstes Darlehen an eine GmbH mit mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
+- Darlehen: In welche Zeile der Anlage KAP die Zinsen gehören. Das Programm nennt keine.
 - Verbindliche Auskunft: Ab welchem Betrag steuerliche Auswirkungen „erheblich“ sind (§ 89 Abs. 2 Satz 1 AO). Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ob beim gemeinsamen Antrag die Auswirkungen aller Beteiligten zusammenzählen. Das Programm zählt zusammen, was eingetragen ist, und weist darauf hin.
 - Verbindliche Auskunft: Wie gegenzurechnen ist, wenn die eigene Ansicht bei einer Steuer oder in einem Jahr teurer wäre, z. B. mehr Gewerbesteuer und dafür weniger Einkommensteuer (§ 35 EStG). Das Programm bricht ab.
