@@ -27,6 +27,7 @@ import { LIQUIDATION_AUSSCHLUESSE, LIQUIDATION_NICHT_UNTERSTUETZT } from "./liqu
 import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offenlegung/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { FIRMENANTEIL_AUSSCHLUESSE } from "./schenkung/firmenanteil-format.ts";
+import { ERBFALL_AUSSCHLUESSE, ERBFALL_NICHT_UNTERSTUETZT } from "./erbfall/format.ts";
 import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_NICHT_UNTERSTUETZT } from "./schenkung/format.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
@@ -264,6 +265,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("liquidation"),
     nichtUnterstuetzt: LIQUIDATION_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(LIQUIDATION_AUSSCHLUESSE),
+  },
+  {
+    titel: "Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung",
+    fuerWen: "Erwachsene, die nach deutschem Recht erben oder erben könnten",
+    jahre: unterstuetzteJahre("erbfall"),
+    nichtUnterstuetzt: ERBFALL_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ERBFALL_AUSSCHLUESSE),
   },
 ];
 

@@ -22,6 +22,8 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 
 Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json` oder mit Haus `beispiel/schenkung-immobilie-2027.json` und geh gleich zu Schritt 3.
 
+Gab es gerade einen Todesfall, biete zuerst die Liste mit allen Fristen an: `.agents/skills/erbfall/SKILL.md`.
+
 ## 1. Fragen
 
 - Schenkung oder Erbfall? Schon passiert oder geplant?

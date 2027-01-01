@@ -45,6 +45,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Offenlegungsdatei](https://github.com/hecker/steuern/blob/main/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](https://github.com/hecker/steuern/blob/main/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
 - [Ausschüttungsdatei](https://github.com/hecker/steuern/blob/main/docs/ausschuettungsdatei.md): Format der Eingabedatei für eine Gewinnausschüttung
+- [Erbfalldatei](https://github.com/hecker/steuern/blob/main/docs/erbfalldatei.md): Format der Eingabedatei für die Liste mit Fristen nach einem Todesfall
 
 ## Umsatzsteuer 2027
 

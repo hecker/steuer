@@ -27,6 +27,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GmbH-Anteile verkaufen (Exit), privat oder über die Holding | `.agents/skills/firmenverkauf/SKILL.md` |
 | Investoren, Kapitalerhöhung oder neue Gesellschafter: Anteile und alte Verluste der GmbH | `.agents/skills/beteiligungswechsel/SKILL.md` |
 | Anlage V für vermietete Wohnungen und Häuser, auch mehrere oder gemeinsam mit dem Ehepartner | `.agents/skills/anlage-v/SKILL.md` |
+| Todesfall: Was ist wann zu tun, Fristen, Nachlass | `.agents/skills/erbfall/SKILL.md` |
 | Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
@@ -112,6 +113,7 @@ pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json     # Immobilie mi
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern liquidation beispiel/liquidation-2027.json           # auch --json
+pnpm steuern erbfall beispiel/erbfall-2026.json                   # auch --json
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm abruf qonto --von 2026-01 --bis 2026-03 --ziel <ordner>      # geht ins Netz, auch stripe, siehe docs/abruf.md

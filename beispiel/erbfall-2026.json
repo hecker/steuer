@@ -1,0 +1,52 @@
+{
+  "format": "steuern-erbfall/1",
+  "verstorben": "Hanne Silberbach (erfunden)",
+  "erbe": "Mika Silberbach (erfunden)",
+  "todestag": "2026-12-12",
+  "bekanntSeit": "2026-12-14",
+  "annahme": "offen",
+  "ausschlagungEingang": null,
+  "ueberschuldet": "nein",
+  "letzterWohnsitzNurAusland": false,
+  "aufenthaltBeiFristbeginn": "deutschland",
+  "testament": null,
+  "erben": 2,
+  "aufteilung": null,
+  "verheiratet": false,
+  "steuerberatung": false,
+  "umsatzsteuer": "ja",
+  "vorjahr": "offen",
+  "offeneJahre": [],
+  "nachlass": {
+    "immobilie": true,
+    "vermietung": true,
+    "depot": true,
+    "firmenanteile": false,
+    "ausland": false,
+    "betrieb": {
+      "art": "gewerbe",
+      "fortgefuehrtSeit": null,
+      "geschlossenAm": null
+    }
+  },
+  "unversteuert": {
+    "selbstBeteiligt": false,
+    "verfahrenOderPruefung": false,
+    "ausserhalbEuEfta": false,
+    "jahre": [
+      { "jahr": 2023, "abgegebenIn": 2024 },
+      { "jahr": 2024, "abgegebenIn": null }
+    ]
+  },
+  "erledigt": [],
+  "ausschluss": {
+    "todestagUnklar": false,
+    "auslaendischesRecht": false,
+    "nichtSelbst": false,
+    "erbeVerstorben": false,
+    "erbfolgeUnklar": false,
+    "keinErbe": false,
+    "andereVerwalten": false,
+    "besondererBetrieb": false
+  }
+}

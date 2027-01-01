@@ -133,6 +133,10 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Ausschüttung: Ob das Formular den Soli aus der abgerundeten Kapitalertragsteuer rechnet. Das Programm rechnet ihn je Gesellschafter aus der einbehaltenen Steuer.
 - Ausschüttung: Das Muster der Steuerbescheinigung für Auszahlungen 2025. Das geprüfte BMF-Schreiben gilt erst ab 2026. `--bescheinigung` bricht für 2025 ab.
 - Ausschüttung: Welcher Tag in die Steuerbescheinigung gehört, wenn später ausgezahlt wurde als beschlossen. Steuer und Frist rechnet das Programm, die Bescheinigung hält es zurück.
+- Erbfall: Ob sechs Monate für die Ausschlagung gelten, wenn der Erbe beim Beginn der Frist länger auf Reisen im Ausland war (§ 1944 Abs. 3 BGB). Ein Tagesausflug genügt nicht (BGH, IV ZB 20/18). Das Programm rechnet sechs Wochen und weist darauf hin.
+- Erbfall: Der Anwendungserlass sagt nicht ausdrücklich, dass der Tod des Unternehmers den Besteuerungszeitraum verkürzt. Das folgt hier aus § 16 Abs. 3 UStG und Abschnitt 2.6 Abs. 5 UStAE. Das Programm nennt die kürzere Frist von einem Monat.
+- Erbfall: Wann mehrere Erben nur mit Zinsen und Dividenden eine gemeinsame Erklärung brauchen (§ 180 Abs. 3 Satz 1 Nr. 2 AO). Das hängt vom Fall ab. Das Programm zeigt es als „zu klären“.
+- Erbfall: Welcher Landesfeiertag die Frist beim Nachlassgericht verschiebt, wenn zwei Gerichte in verschiedenen Ländern zuständig sind. Das Programm verschiebt nicht und weist darauf hin.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
