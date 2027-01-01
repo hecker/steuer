@@ -100,7 +100,7 @@ Vergleicht drei Wege: fester Satz von 25 %, Günstigerprüfung und Teileinkünft
 
 ## Danach: Jahresabschluss
 
-Bei einer GmbH oder UG mit laufendem Geschäft kommt `fuerAbschluss` aus `--json` in die [Abschlussdatei](abschlussdatei.md#ausschuettungen) für das Jahr der Auszahlung. Prüf vorher, ob die Steuer wirklich an diesem Tag und in dieser Höhe gezahlt wurde. Eine Holding trägt die Ausschüttung als Vorgang in die [Holdingdatei](holdingdatei.md) ein. Mehrere Gesellschafter und Kirchensteuer rechnet „holding“ dort nicht.
+Bei einer GmbH oder UG mit laufendem Geschäft kommt `fuerAbschluss` aus `--json` in die [Abschlussdatei](abschlussdatei.md#ausschuettungen) für das Jahr der Auszahlung. Prüf vorher, ob die Steuer wirklich an diesem Tag und in dieser Höhe gezahlt wurde. Eine Holding trägt die Ausschüttung als Vorgang in die [Holdingdatei](holdingdatei.md) ein. Dort stehen auch die Felder für mehrere Gesellschafter und Kirchensteuer.
 
 ## Was nicht belegt ist
 

@@ -1,6 +1,6 @@
 # Bauplan Holding
 
-Zielfall: GmbH oder UG, ein Gesellschafter, keine Angestellten, wenige Buchungen, Beteiligungen an deutschen Kapitalgesellschaften. Stand 31.12.2026.
+Zielfall: GmbH oder UG, Privatpersonen als Gesellschafter, keine Angestellten, wenige Buchungen, Beteiligungen an deutschen Kapitalgesellschaften. Stand 31.12.2026.
 
 ## 1. Was das Werkzeug tut
 

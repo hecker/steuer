@@ -98,6 +98,7 @@ pnpm steuern gewerbesteuer beispiel/gbr-2025.json --angaben beispiel/gbr-gewerbe
 pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json    # auch --anlage <buchungsdatei>, --json, --schreiben
 pnpm steuern feststellung beispiel/gbr-feststellung-2025.json --anlage beispiel/gbr-2025.json  # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
+pnpm steuern holding beispiel/holding-gesellschafter-2026.json    # mehrere Gesellschafter
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste, --ebilanz
 pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-gruendung-abschluss-2026.json  # Jahr der Gründung
 pnpm steuern offenlegung beispiel/offenlegung-gmbh-2026.json --anlage beispiel/gmbh-2026.json --anlage beispiel/gmbh-abschluss-2026.json  # auch --json, --rtf, --protokoll

@@ -51,6 +51,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 | `gmbh-gruendung-2026.json`, `gmbh-gruendung-abschluss-2026.json` | Teeschule als GmbH im Jahr der Gründung, mit Eröffnungsbilanz |
+| `holding-gesellschafter-2026.json` | Beteiligungs-GmbH mit drei Gesellschaftern: Dividende, Darlehen, Zuzahlung und Ausschüttung mit Kirchensteuer |
 | `holding-gruendung-2026.json` | Beteiligungs-UG im Jahr der Gründung, kauft ihre erste Beteiligung |
 | `vermietung-gemeinsam-2025.json`, `vermietung-feststellung-2025.json` | dieselbe Art Wohnung, gehört zwei Menschen zu 3/4 und 1/4 |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
@@ -432,6 +433,15 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Ben: 18.333,67 + 6.000 = **24.333,67 €**
 - Mia: 18.333,66 + 12.000 = **30.333,66 €**
 - Gewerbesteuer: 72.001 €, abgerundet 72.000 − 24.500 = 47.500 €, davon 3,5 % = 1.662,50 €, abgerundet 1.662 €, × 410 % = **6.814,20 €**. Auf jeden entfallen 33,33 %: Messbetrag 553,94 €, Gewerbesteuer 2.271,17 €
+
+**Holding mit drei Gesellschaftern 2026:** Ada hält 60 %, Ben und Cleo je 20 %.
+
+- Ausschüttung 12.500 €: Ada 7.500 € mit 9 % Kirchensteuer, Ben und Cleo je 2.500 €
+- Kapitalertragsteuer: 7.500 / 4,09 = 1.833,74 €, dazu 2 × 625 € = **3.083,74 €**. Soli 100,85 + 2 × 34,37 = **169,59 €**. Kirchensteuer **165,04 €**
+- An das Finanzamt: 3.083 + 169,59 + 165,04 = **3.417,63 €**. Die 0,74 € bleiben der Holding
+- Ergebnis: 20.000 (Dividende) − 500 − 120 − 1.500 − 1.000 (Zinsen an Ben) + 0,74 = **16.880,74 €**
+- Steuern: 16.880,74 − 20.000 + 1.000 (5 %) = −2.119,26 €, also keine. 5.275 € einbehaltene Steuer kommen zurück
+- Bank: 60.000 + 6.000 + 14.725 − 620 − 1.000 − 12.499,26 = **66.605,74 €**
 
 **Gemeinsame Wohnung 2025:** Überschuss 609,10 €, gerechnet wie bei `vermietung-2025.json`.
 
