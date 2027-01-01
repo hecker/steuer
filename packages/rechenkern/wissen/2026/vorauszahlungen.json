@@ -1,0 +1,32 @@
+{
+  "jahr": 2026,
+  "thema": "vorauszahlungen",
+  "quellen": {
+    "estg37": {"titel": "§ 37 EStG", "url": "https://www.gesetze-im-internet.de/estg/__37.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "esth37": {"titel": "Amtliches Einkommensteuer-Handbuch 2025, H 37", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/VI-Steuererhebung-36-47/1-Erhebung-der-Einkommensteuer-36-37b/Paragraf-37/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Abschnitte „Anpassung“ und „Verteilung von Vorauszahlungen“: gleich große Teilbeträge, auch bei ungleichem Gewinn im Jahr."},
+    "estg32a": {"titel": "§ 32a EStG", "url": "https://www.gesetze-im-internet.de/estg/__32a.html", "geprueft": "2027-01-01", "hinweis": "Der Tarif gilt „ab dem Veranlagungszeitraum 2026“."},
+    "estg35": {"titel": "§ 35 EStG", "url": "https://www.gesetze-im-internet.de/estg/__35.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg51a": {"titel": "§ 51a EStG", "url": "https://www.gesetze-im-internet.de/estg/__51a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "solzg3": {"titel": "§ 3 SolzG 1995", "url": "https://www.gesetze-im-internet.de/solzg_1995/__3.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "kstg31": {"titel": "§ 31 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__31.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg11": {"titel": "§ 11 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__11.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg19": {"titel": "§ 19 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__19.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstr19": {"titel": "Amtliches Gewerbesteuer-Handbuch 2024, R 19.1 und R 19.2", "url": "https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/V-Entstehung-Festsetzung-und-Erhebung-der-Steuer/Paragraf-19/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Wer anpasst, und dass es im Ermessen der Gemeinde steht, ob schon bezahlte Raten sinken."},
+    "ao108": {"titel": "§ 108 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "elster": {"titel": "„Mein ELSTER“, Liste aller Formulare", "url": "https://www.elster.de/eportal/formulare-leistungen/alleformulare", "geprueft": "2027-01-01", "hinweis": "Dort steht das Formular „Antrag auf Anpassung von Vorauszahlungen“. Seinen Inhalt haben wir nicht geprüft."}
+  },
+  "werte": {
+    "tarifjahr": {"wert": 2026, "einheit": "Jahr", "text": "Jahr, dessen Tarif, Soli-Freigrenze und Freibetrag bei der Gewerbesteuer gelten", "quelle": "estg32a", "stelle": "Abs. 1 Satz 2; § 3 Abs. 3 SolzG 1995; § 11 Abs. 1 Satz 3 Nr. 1 GewStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "einkommensteuerTag": {"wert": 10, "einheit": "Tag", "text": "Einkommensteuer und Körperschaftsteuer: Tag, an dem die Vorauszahlung fällig ist", "quelle": "estg37", "stelle": "Abs. 1 Satz 1; § 31 Abs. 1 KStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "einkommensteuerErsterMonat": {"wert": 3, "einheit": "Monat", "text": "Einkommensteuer und Körperschaftsteuer: Monat der ersten Vorauszahlung, dann alle drei Monate", "quelle": "estg37", "stelle": "Abs. 1 Satz 1; § 31 Abs. 1 KStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "gewerbesteuerTag": {"wert": 15, "einheit": "Tag", "text": "Gewerbesteuer: Tag, an dem die Vorauszahlung fällig ist", "quelle": "gewstg19", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "gewerbesteuerErsterMonat": {"wert": 2, "einheit": "Monat", "text": "Gewerbesteuer: Monat der ersten Vorauszahlung, dann alle drei Monate", "quelle": "gewstg19", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "mindestJahr": {"wert": 40000, "einheit": "Cent", "text": "Einkommensteuer und Körperschaftsteuer: Vorauszahlungen gibt es erst ab diesem Betrag im Jahr", "quelle": "estg37", "stelle": "Abs. 5 Satz 1; § 31 Abs. 1 KStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "mindestTermin": {"wert": 10000, "einheit": "Cent", "text": "Einkommensteuer und Körperschaftsteuer: Vorauszahlungen gibt es erst ab diesem Betrag je Termin", "quelle": "estg37", "stelle": "Abs. 5 Satz 1; § 31 Abs. 1 KStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "mindestTerminGewerbesteuer": {"wert": 5000, "einheit": "Cent", "text": "Gewerbesteuer: Vorauszahlungen gibt es erst ab diesem Betrag je Termin. Er wird auf volle Euro abgerundet", "quelle": "gewstg19", "stelle": "Abs. 5", "geprueft": "2027-01-01", "status": "belegt"},
+    "anpassungMonate": {"wert": 15, "einheit": "Monate", "text": "So lange nach Ende des Jahres können Finanzamt und Gemeinde die Vorauszahlungen noch anpassen", "quelle": "estg37", "stelle": "Abs. 3 Satz 3; § 31 Abs. 1 KStG; § 19 Abs. 3 Satz 2 und 3 GewStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "kleineAbzuegeBis": {"wert": 60000, "einheit": "Cent", "text": "Spenden, Kirchensteuer, Kinderbetreuung, Schulgeld, Ausbildung, Unterhalt und außergewöhnliche Belastungen zählen bei den Vorauszahlungen nur, wenn sie zusammen über diesem Betrag liegen", "quelle": "estg37", "stelle": "Abs. 3 Satz 4", "geprueft": "2027-01-01", "status": "belegt"},
+    "rundungEinkommensteuer": {"wert": null, "einheit": "", "text": "Wie das Finanzamt eine Rate der Einkommensteuer oder Körperschaftsteuer rundet. § 37 EStG sagt dazu nichts. Das Programm rundet den Vorschlag auf volle Euro ab und weist darauf hin.", "quelle": "estg37", "stelle": "ganzer Paragraf", "geprueft": "2027-01-01", "status": "offen"}
+  },
+  "zeilen": {}
+}

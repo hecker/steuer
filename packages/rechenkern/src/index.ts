@@ -79,6 +79,12 @@ export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, be
 export * from "./gewerbesteuer/format.ts";
 export { leseGewerbesteuerangaben } from "./gewerbesteuer/lesen.ts";
 export { type Gewerbesteuererklaerung, berechneGewerbesteuererklaerung } from "./gewerbesteuer/gewerbesteuer.ts";
+export * from "./vorauszahlungen/format.ts";
+export { type Brief } from "./vorauszahlungen/briefe.ts";
+export { type Gewinnschaetzung } from "./vorauszahlungen/gewinn.ts";
+export {
+  type Ruecklage, type Steuervergleichszeile, type Vorauszahlungsergebnis, type Vorauszahlungssteuer, type Zahlung as Steuerzahlung, berechneRuecklage, berechneVorauszahlungen, passendeRate, vorauszahlungstermine,
+} from "./vorauszahlungen/vorauszahlungen.ts";
 export * from "./schenkung/format.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
 export * from "./offenlegung/format.ts";

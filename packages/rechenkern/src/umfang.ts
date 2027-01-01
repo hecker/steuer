@@ -29,6 +29,7 @@ import { JAHR_NICHT_UNTERSTUETZT } from "./umsatzsteuer/jahreserklaerung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
 import { VERMIETUNG_NICHT_UNTERSTUETZT } from "./vermietung/anlagev.ts";
 import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
+import { VORAUS_AUSSCHLUESSE, VORAUS_NICHT_UNTERSTUETZT } from "./vorauszahlungen/format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 
 export interface Umfang {
@@ -97,6 +98,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("gewerbesteuererklaerung"),
     nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GEWST_AUSSCHLUESSE),
+  },
+  {
+    titel: "Vorauszahlungen: Steuern des Jahres schätzen, zu hohe Raten erkennen und Geld zurücklegen, mit Annahmen",
+    fuerWen: "Freiberufler, Einzelunternehmen, kleine GmbH und UG",
+    jahre: unterstuetzteJahre("vorauszahlungen"),
+    nichtUnterstuetzt: VORAUS_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(VORAUS_AUSSCHLUESSE),
   },
   {
     titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
