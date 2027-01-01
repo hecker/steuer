@@ -23,6 +23,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
+| `lohn-minijob-2027.json` | Fahrradwerkstatt stellt zum ersten Mal jemanden an, Minijob mit 8 Stunden in der Woche |
+| `lohn-geschaeftsfuehrung-2027.json` | Lampenladen plant ein Gehalt für die Geschäftsführung mit 60 % der Anteile, der Vertrag fehlt noch |
+| `lohnsteuer-2027.json` | Lohnsteuer-Anmeldung der Fahrradwerkstatt, 1. Quartal 2027 |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -109,6 +112,12 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
 - **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Minijob 2027:** Grenze 14,60 € × 130 ÷ 3 = 632,67 €, aufgerundet 633 €. Für 8 Stunden mindestens 14,60 × 8 × 13 ÷ 3 = 506,14 €. Kosten: 540,00 € Lohn + 17,5 % Krankenversicherung 94,50 € + 15 % Rentenversicherung 81,00 € + 2 % Pauschsteuer 10,80 € = **726,30 €** ohne Umlagen.
+
+**Geschäftsführergehalt 2027:** 3.000 € × 12 = 36.000 €. Von 80.000 € Gewinn bleiben **44.000 €**, mehr als die Gehälter.
+
+**Lohnsteuer, 1. Quartal 2027:** 2026 waren es 2.140 €, also jedes Quartal. 612,48 € Lohnsteuer + 75,00 € pauschal = 687,48 €. Dazu Soli 4,12 €, Kirchensteuer 5,25 € + 18,36 € + 22,05 €. Zu zahlen: **737,26 €** bis 12.04.2027, weil der 10. ein Samstag ist.
 
 **Gewerbesteuer der Maklerin 2025:** Gewinn 75.712,60 €, auf volle 100 € abgerundet 75.700 €. Minus 24.500 € Freibetrag = 51.200 €, davon 3,5 % = 1.792 € Messbetrag. Mal 410 % = **7.347,20 €**, abzüglich 6.000 € Vorauszahlungen bleiben 1.347,20 €. Die Hälfte der Miete, 3.600 €, liegt weit unter 200.000 €, es kommt nichts hinzu.
 

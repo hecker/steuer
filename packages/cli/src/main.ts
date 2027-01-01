@@ -7,7 +7,7 @@ import {
   berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
   berechneAuskunft, berechneGewerbesteuererklaerung, berechneSchenkung, leseGewerbesteuerangaben,
-  alsRtf, bereiteOffenlegungVor,
+  alsRtf, bereiteLohnVor, bereiteOffenlegungVor, berechneLohnsteuer,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
@@ -24,6 +24,7 @@ import { gmbhText } from "./ausgabe-gmbh.ts";
 import { holdingText } from "./ausgabe-holding.ts";
 import { kryptoText } from "./ausgabe-krypto.ts";
 import { antragText, auskunftText } from "./ausgabe-auskunft.ts";
+import { lohnText, lohnsteuerText } from "./ausgabe-lohn.ts";
 import { anzeigeText, schenkungText } from "./ausgabe-schenkung.ts";
 import { RTF_HINWEIS, offenlegungsmappeText, protokollAusgabe } from "./ausgabe-offenlegung.ts";
 import { verspaetungText, vorlageText } from "./ausgabe-verspaetung.ts";
@@ -60,11 +61,13 @@ const HILFE = `Aufruf:
   pnpm steuern schenkung <datei> [--json | --schreiben]
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
+  pnpm steuern lohn    <datei> [--json]
+  pnpm steuern lohnsteuer <datei> --zeitraum 2027-Q1 [--json]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
   pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
 
-Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
+Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal, nur bei „lohnsteuer“ auch 2026 für das ganze Jahr.
 --xml: Voranmeldung als Datei zum Hochladen in „Mein ELSTER“. Speichern mit > ustva.xml. Es wird nichts versendet.
 fristen: Meldung je Monat oder Quartal, mit allen Abgabetagen des Jahres.
 sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
@@ -93,6 +96,8 @@ schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel und F
 verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei Schätzung und Ordnungsgeld.
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
 auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
+lohn: Geschäftsführergehalt, Minijob oder erste Anstellung vorbereiten, mit allen Schritten und Fristen.
+lohnsteuer: Lohnsteuer-Anmeldung aus den Summen deines Lohnprogramms, mit Zeitraum und Frist.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
@@ -105,7 +110,7 @@ das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
 das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
 das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md,
-das der Datei für verpasste Fristen in docs/verspaetungsdatei.md.
+das der Lohndatei in docs/lohndatei.md, das der Lohnsteuerdatei in docs/lohnsteuerdatei.md, das der Datei für verpasste Fristen in docs/verspaetungsdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -225,12 +230,12 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "offenlegung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "auskunft", "lohn", "lohnsteuer", "offenlegung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "auskunft", "lohn", "lohnsteuer", "offenlegung", "verspaetet"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
-  const mitZeitraum = befehl === "ustva" || befehl === "zm";
+  const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
-  if (!mitZeitraum && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“ und „zm“.");
+  if (!mitZeitraum && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“, „zm“ und „lohnsteuer“.");
   if (befehl === "krypto" && !/^20\d{2}$/.test(values.jahr ?? "")) throw new Aufruffehler("Bitte das Steuerjahr angeben, z. B. --jahr 2026.");
   if (befehl !== "krypto" && values.jahr !== undefined) throw new Aufruffehler("--jahr gibt es nur bei „krypto“.");
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
@@ -293,6 +298,14 @@ function starte(args: string[]): string {
   if (befehl === "auskunft") {
     const ergebnis = berechneAuskunft(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : (values.schreiben ? antragText(ergebnis) : auskunftText(ergebnis)) + FUSS;
+  }
+  if (befehl === "lohn") {
+    const ergebnis = bereiteLohnVor(lies(datei), heute());
+    return values.json ? alsJson(ergebnis) : lohnText(ergebnis) + FUSS;
+  }
+  if (befehl === "lohnsteuer") {
+    const ergebnis = berechneLohnsteuer(lies(datei), values.zeitraum ?? "", heute());
+    return values.json ? alsJson(ergebnis) : lohnsteuerText(ergebnis) + FUSS;
   }
   if (befehl === "offenlegung") {
     const ergebnis = bereiteOffenlegungVor(lies(datei), (values.anlage ?? []).map(lies), heute());

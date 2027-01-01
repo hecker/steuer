@@ -83,6 +83,10 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Gewerbesteuererklärung: Die gleich lautenden Erlasse der Länder zu § 8 Nr. 1 GewStG (02.07.2012 und 06.04.2022) sind nur über das Gewerbesteuer-Handbuch 2024 gelesen. Welche Mieten und Lizenzen genau zählen, entscheidet das Programm nicht.
 - Schenkung und Erbschaft: Ob das Stiefkind eines verstorbenen Kindes 200.000 € oder 400.000 € Freibetrag hat (§ 16 Abs. 1 Nr. 2 ErbStG). H E 15.1 stellt Stiefkinder nur für die Steuerklasse gleich. Der Mensch wählt das Verhältnis, die Doku rät zur Klärung.
 - Schenkung und Erbschaft: Ob ein Ereignis am Geburtstag noch zur jüngeren Altersstufe zählt (§ 17 Abs. 2 ErbStG: „mehr als 5 bis zu 10 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe, ab dem 27. Geburtstag gibt es nichts mehr.
+- Lohnsteuer-Anmeldung: Ob die Lohnsteuer eines Teiljahres für die Grenzen von 1.080 € und 5.000 € nach Monaten oder Tagen auf ein Jahr umgerechnet wird (§ 41a Abs. 2 Satz 3 EStG). Kommt es darauf an, bricht das Programm ab.
+- Löhne in der EÜR: Ob Lohnsteuer und Sozialabgaben am Jahreswechsel als regelmäßig wiederkehrend zählen (§ 11 Abs. 2 Satz 2 EStG). Das amtliche Handbuch nennt nur Vorauszahlungen zur Umsatzsteuer (H 11 EStH). Das Programm fragt nach.
+- Minijob 2027: Die Umlagen für Krankheit, Mutterschaft und Insolvenzgeld. Das Programm nennt die Kosten ohne sie.
+- Geschäftsführergehalt: Ob es ein neueres Rundschreiben zur Sozialversicherung als das vom 01.04.2022 gibt. Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ab welchem Betrag steuerliche Auswirkungen „erheblich“ sind (§ 89 Abs. 2 Satz 1 AO). Das Programm weist darauf hin.
 - Verbindliche Auskunft: Ob beim gemeinsamen Antrag die Auswirkungen aller Beteiligten zusammenzählen. Das Programm zählt zusammen, was eingetragen ist, und weist darauf hin.
 - Verbindliche Auskunft: Wie gegenzurechnen ist, wenn die eigene Ansicht bei einer Steuer oder in einem Jahr teurer wäre, z. B. mehr Gewerbesteuer und dafür weniger Einkommensteuer (§ 35 EStG). Das Programm bricht ab.

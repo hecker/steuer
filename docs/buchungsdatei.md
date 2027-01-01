@@ -211,7 +211,7 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 
 | Wert | Inhalt |
 | --- | --- |
-| `waren`, `fremdleistungen`, `personal` | Waren und Material; Leistungen von Subunternehmern; Löhne |
+| `waren`, `fremdleistungen`, `personal` | Waren und Material; Leistungen von Subunternehmern; [Löhne](#löhne-buchen) |
 | `miete`, `grundstueck` | Miete für Räume außerhalb der Wohnung, kein häusliches Arbeitszimmer; sonstige Kosten für betriebliche Räume, z. B. Strom |
 | `mieteBeweglich`, `reparatur` | Miete und Leasing von Geräten (nicht Autos); Reparaturen |
 | `telekommunikation`, `edv`, `arbeitsmittel` | Telefon und Internet; Software-Abos und Hosting; Bürobedarf und Fachbücher |
@@ -226,6 +226,25 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | `uebrige` | alles andere |
 
 `gemischteNutzung` teilt laufende Kosten, die betrieblich und privat sind. Siehe [unten](#betrieblich-und-privat-gemischtenutzung).
+
+### Löhne buchen
+
+Die Abrechnung kommt aus einem Lohnprogramm oder Lohnbüro. Gebucht wird jede Überweisung, mit `"kategorie": "personal"` und `"steuerfall": "ohne-umsatzsteuer"`:
+
+| Zahlung | Betrag |
+| --- | --- |
+| an die Person | Nettolohn |
+| an das Finanzamt | Lohnsteuer, Soli und Kirchensteuer laut Anmeldung. Schreib „Lohnsteuer“ in `text`. Bei GmbH und UG bricht das Programm sonst ab und fragt, welche Steuer es war |
+| an Krankenkasse oder Minijob-Zentrale | der ganze Betrag: Abzug der Person und dein Anteil |
+| an die Berufsgenossenschaft | Beitrag für die Beschäftigten |
+
+Zusammen sind das Bruttolohn und dein Anteil. Buch den Bruttolohn deshalb nicht noch einmal. Beispiel: 2.600,00 € brutto, 1.800,00 € netto, 250,00 € Lohnsteuer, 1.096,00 € an die Krankenkasse. Kosten: 3.146,00 €, davon 546,00 € dein Anteil.
+
+- **EÜR:** Es zählt der Tag der Zahlung. Wird Lohn für Dezember bis zum 10. Januar fällig und gezahlt, gehört er mit `wiederkehrend` noch in das alte Jahr (§ 11 Abs. 2 EStG). Ob das auch für Lohnsteuer und Sozialabgaben gilt, haben wir nicht amtlich belegt. Was nach dem 10. Januar gezahlt wird, zählt immer im neuen Jahr (H 11 EStH).
+- **GmbH und UG:** Was am 31.12. offen ist, steht ohne Zahlungsdatum in der Datei. Deinen Anteil an den Sozialabgaben nennst du in der [Abschlussdatei](abschlussdatei.md) unter `sozialabgaben`.
+- **An dich selbst** zahlst du als Einzelunternehmer oder Freiberufler keinen Lohn. Das sind Privatentnahmen.
+
+Was vor der ersten Anstellung zu tun ist: [Lohndatei](lohndatei.md). Lohnsteuer anmelden: [Lohnsteuerdatei](lohnsteuerdatei.md).
 
 ## Nur bei `anlage`: Dinge, die du länger nutzt
 

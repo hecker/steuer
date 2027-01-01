@@ -1,0 +1,32 @@
+{
+  "jahr": 2027,
+  "thema": "lohnsteuer",
+  "quellen": {
+    "estg41a": {"titel": "§ 41a EStG", "url": "https://www.gesetze-im-internet.de/estg/__41a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "vordruck": {"titel": "Muster der Lohnsteuer-Anmeldung 2027 mit Anleitung (BMF, 21.10.2026)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Lohnsteuer/2026-10-21-Muster-Lohnsteuer-Anmeldung-2027.html", "geprueft": "2027-01-01"},
+    "lsth41a": {"titel": "Amtliches Lohnsteuer-Handbuch 2026, R 41a.1 und R 41a.2 LStR", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/VI-Steuererhebung-36-47/2-Steuerabzug-vom-Arbeitslohn-Lohnsteuer-38-42g/Paragraf-41a/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Nennt den Stand für 2026. Die Ausgabe für 2027 war am Prüfdatum nicht erschienen."},
+    "ao108": {"titel": "§ 108 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "solzg4": {"titel": "§ 4 SolZG", "url": "https://www.gesetze-im-internet.de/solzg_1995/__4.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."}
+  },
+  "werte": {
+    "grenzeJahr": {"wert": 108000, "einheit": "Cent", "text": "Lohnsteuer des Vorjahres, bis zu der nur einmal im Jahr angemeldet wird", "quelle": "estg41a", "stelle": "Abs. 2 Satz 2 Halbsatz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "grenzeQuartal": {"wert": 500000, "einheit": "Cent", "text": "Lohnsteuer des Vorjahres, bis zu der je Quartal angemeldet wird. Darüber jeden Monat", "quelle": "estg41a", "stelle": "Abs. 2 Satz 2 Halbsatz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "abgabetag": {"wert": 10, "einheit": "Tag", "text": "Tag nach dem Ende des Zeitraums, bis zu dem anzumelden und zu zahlen ist", "quelle": "estg41a", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "kleinbetrag": {"wert": 100, "einheit": "Cent", "text": "Gesamtbetrag, unter dem das Finanzamt nichts erhebt und nichts erstattet", "quelle": "vordruck", "stelle": "Anleitung Nr. 8", "geprueft": "2027-01-01", "status": "belegt"},
+    "saeumnisProzent": {"wert": 1, "einheit": "Prozent", "text": "Säumniszuschlag je angefangenem Monat auf den auf 50 € abgerundeten Betrag, ohne Kirchensteuer", "quelle": "vordruck", "stelle": "Anleitung Nr. 7", "geprueft": "2027-01-01", "status": "belegt"},
+    "soliSatz": {"wert": 5.5, "einheit": "Prozent", "text": "Solidaritätszuschlag, höchstens von der Lohnsteuer", "quelle": "solzg4", "stelle": "Satz 1", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {
+    "berichtigt": {"zeile": 9, "kennzahl": "10", "text": "Berichtigte Anmeldung (1 = Ja)", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "arbeitnehmer": {"zeile": 10, "kennzahl": "86", "text": "Zahl der Arbeitnehmer, mit Aushilfen, Teilzeit und Minijobs", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "lohnsteuer": {"zeile": 13, "kennzahl": "42", "text": "Summe der einzubehaltenden Lohnsteuer", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "pauschal": {"zeile": 14, "kennzahl": "41", "text": "Summe der pauschalen Lohnsteuer, ohne § 37b EStG", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "pauschal37b": {"zeile": 15, "kennzahl": "44", "text": "Summe der pauschalen Lohnsteuer nach § 37b EStG", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "verbleibend": {"zeile": 18, "kennzahl": "48", "text": "Verbleibende Lohnsteuer", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "soli": {"zeile": 19, "kennzahl": "49", "text": "Solidaritätszuschlag", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "kirchePauschal": {"zeile": 20, "kennzahl": "47", "text": "Pauschale Kirchensteuer im vereinfachten Verfahren", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "kircheEvangelisch": {"zeile": 21, "kennzahl": "61", "text": "Evangelische Kirchensteuer", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "kircheKatholisch": {"zeile": 22, "kennzahl": "62", "text": "Römisch-katholische Kirchensteuer", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
+    "gesamt": {"zeile": 34, "kennzahl": "83", "text": "Gesamtbetrag", "formular": "Lohnsteuer-Anmeldung 2027", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"}
+  }
+}

@@ -19,6 +19,8 @@ import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
+import { LOHNSTEUER_AUSSCHLUESSE, LOHNSTEUER_NICHT_UNTERSTUETZT } from "./lohn/anmeldung-format.ts";
+import { GEHALT_AUSSCHLUESSE, LOHN_AUSSCHLUESSE, LOHN_NICHT_UNTERSTUETZT } from "./lohn/format.ts";
 import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offenlegung/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_NICHT_UNTERSTUETZT } from "./schenkung/format.ts";
@@ -211,10 +213,24 @@ export const umfang = (): readonly Umfang[] => [
     nichtUnterstuetzt: [...AUSKUNFT_PRUEFT_NICHT, ...AUSKUNFT_NICHT_UNTERSTUETZT],
     ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
   },
+  {
+    titel: "Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte",
+    fuerWen: "Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen",
+    jahre: unterstuetzteJahre("lohn"),
+    nichtUnterstuetzt: LOHN_NICHT_UNTERSTUETZT,
+    ausschluesse: [...Object.values(LOHN_AUSSCHLUESSE), ...Object.values(GEHALT_AUSSCHLUESSE)],
+  },
+  {
+    titel: "Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist",
+    fuerWen: "Arbeitgeber mit einem Lohnprogramm oder Lohnbüro",
+    jahre: unterstuetzteJahre("lohnsteuer"),
+    nichtUnterstuetzt: LOHNSTEUER_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(LOHNSTEUER_AUSSCHLUESSE),
+  },
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [
-  "Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber",
+  "Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnabrechnung für Beschäftigte",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "Personengesellschaften, z. B. GbR",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf",
