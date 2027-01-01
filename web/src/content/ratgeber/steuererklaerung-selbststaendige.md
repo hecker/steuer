@@ -54,7 +54,7 @@ Mit einem Gewerbe gibst du auch eine Gewerbesteuererklärung ab, wenn dein Gewer
 
 - **Ohne Steuerberatung:** 2. August 2027 für das Jahr 2026. Der 31. Juli ist ein Samstag.
 - **Mit Steuerberatung:** 29. Februar 2028.
-- **Zu spät:** 0,25 % der noch offenen Steuer je angefangenem Monat, mindestens 25 Euro.
+- **Zu spät:** für jeden angefangenen Monat 0,25 % der noch offenen Steuer, mindestens 25 Euro im Monat.
 
 Abgeben musst du, wenn deine Einkünfte 2026 zusammen über 12.348 Euro liegen, als zusammen veranlagtes Paar über dem Doppelten. Neben einem Job als Angestellter reicht schon ein Gewinn über 410 Euro. Das Finanzamt kann dich auch darunter auffordern.
 

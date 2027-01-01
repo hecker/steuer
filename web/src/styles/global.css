@@ -606,6 +606,10 @@ section {
   color: var(--leise);
 }
 
+.text code {
+  overflow-wrap: anywhere;
+}
+
 .text strong {
   font-weight: 500;
 }

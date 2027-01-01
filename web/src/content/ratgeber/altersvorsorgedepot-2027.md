@@ -55,8 +55,10 @@ Einzahlen darfst du bis zu 6.840 Euro im Jahr. Gefördert werden nur 1.800 Euro.
 
 - Angestellte und Azubis mit Pflicht zur Rentenversicherung, Beamte, Minijobber ohne Befreiung von der Rentenversicherung
 - **neu:** Selbstständige mit Gewerbe oder freiem Beruf unter 67, wenn sie für das Jahr eine Steuererklärung abgeben
-- **neu:** Pflichtmitglieder eines Versorgungswerks, wenn sie dort der Meldung ihrer Daten zugestimmt haben. Das gilt auch für Beamte
+- **neu:** angestellte Pflichtmitglieder eines Versorgungswerks unter 67, wenn sie dort der Meldung ihrer Daten zugestimmt haben
 - Ehepartner ohne eigenen Anspruch, mit höchstens 175 Euro Grundzulage
+
+Beamte und Mitglieder eines Versorgungswerks müssen der Meldung bis zum Ende des Beitragsjahres zustimmen, für 2027 also bis zum 31. Dezember 2027.
 
 Die Zulagen gibt es nur auf Antrag. Dafür hast du bis zum Ende des zweiten Jahres nach dem Beitrag Zeit, für 2027 also bis Ende 2029. Meist übernimmt das der Anbieter, wenn du ihn beauftragst.
 
@@ -70,14 +72,14 @@ Nimmst du das Geld früher oder anders heraus, zahlst du Zulagen und Steuervorte
 
 Das hängt an Annahmen, die niemand kennt: Rendite, Kosten und dein Steuersatz im Alter. In unserer Rechnung bringt das Altersvorsorgedepot bei 1.800 Euro im Jahr und 35 % Steuersatz über 30 Jahre 14.301 Euro mehr. Bei einer Sparerin von 23 Jahren mit 600 Euro im Jahr und 20 % Steuersatz liegt das normale Depot um 1.802 Euro vorn.
 
-Angenommen sind 5 % Rendite beim Sparen und 2 % in der Auszahlung, 0,8 % Kosten im Altersvorsorgedepot und 0,2 % im normalen Depot, 20 % Steuer im Alter und 1.000 Euro freier Sparerpauschbetrag. Andere Annahmen drehen das Ergebnis.
+Angenommen sind 5 % Rendite beim Sparen und 2 % in der Auszahlung, 0,8 % Kosten im Altersvorsorgedepot und 0,2 % im normalen Depot, 20 % Steuer im Alter und 1.000 Euro freier Sparerpauschbetrag. Die Auszahlung beginnt in dem Jahr, in dem du 67 wirst, und läuft 20 Jahre. Mit einem Jahr mehr werden aus 14.301 Euro 13.905 Euro. Andere Annahmen können das Ergebnis drehen.
 
 **Mit deinen Zahlen rechnen:** `pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json` rechnet Zulagen und Erstattung Jahr für Jahr und stellt ein normales Depot daneben. Kopier die Datei und setz deine Annahmen ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/altersvorsorgedatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
 
 ## Häufige Fehler
 
 - **Den Riester-Vertrag vorschnell kündigen.** Alte Verträge laufen mit der alten Förderung weiter. Schließt du einen neuen ab, gilt die neue Förderung für alle deine Verträge.
-- **Die Steuer im Alter vergessen.** Der Stand im Depot gehört dir nicht ganz.
+- **Die Steuer im Alter vergessen.** Vom Stand im Depot geht noch Steuer ab.
 - **Die Zulage für dasselbe Kind zweimal erwarten.** Nur ein Elternteil bekommt sie.
 - **Ohne Steuererklärung auf die Förderung bauen.** Bei Selbstständigen hängt sie daran.
 - **Kosten übersehen.** Kostet das Altersvorsorgedepot im Beispiel 1,3 statt 0,8 % im Jahr, liegt das normale Depot um 1.669 Euro vorn.

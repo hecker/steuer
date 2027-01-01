@@ -41,6 +41,7 @@ quellen:
 | Eltern, Großeltern im Erbfall | 100.000&nbsp;€ | I |
 | Eltern, Großeltern bei einer Schenkung | 20.000&nbsp;€ | II |
 | Geschwister, Nichte, Neffe, Schwieger&shy;kind | 20.000&nbsp;€ | II |
+| Schwieger&shy;eltern, Stief&shy;eltern, geschiedener Ehepartner | 20.000&nbsp;€ | II |
 | Alle anderen, auch Partner ohne Trauschein | 20.000&nbsp;€ | III |
 
 Ein Kind kann also von Mutter und Vater je 400.000 Euro bekommen. Bekommt es Geld von den Großeltern, gilt dafür ein eigener Freibetrag.

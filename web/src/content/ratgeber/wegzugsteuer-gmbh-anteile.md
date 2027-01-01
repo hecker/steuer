@@ -47,7 +47,7 @@ Eine Gründerin hält 100 % ihrer Software GmbH. Sie hat 25.000 Euro eingezahlt,
 | Soli darauf | 7.839,09&nbsp;€ |
 | **Zusammen** | **136.135,09&nbsp;€** |
 
-Mit Raten zahlt sie siebenmal 18.328 Euro Einkommensteuer. Kommt der Bescheid am 15. Oktober 2027, ist die erste Rate bis zum 15. November 2027 fällig, die übrigen jeweils am 31. Juli ab 2028. Der Soli steckt nicht in den Raten und ist mit der ersten fällig.
+Mit Raten zahlt sie siebenmal 18.328 Euro Einkommensteuer. Kommt der Bescheid am 15. Oktober 2027, ist die erste Rate bis zum 15. November 2027 fällig, die übrigen jeweils am 31. Juli ab 2028. Ob auch der Soli in Raten geht, ist nicht geklärt. Halte ihn zur ersten Rate bereit.
 
 **Mit deinen Zahlen rechnen:** `pnpm steuern wegzug beispiel/wegzug-2026.json` rechnet einen Umzug mit zwei Firmen. Mit einer eigenen Datei bekommst du Steuer, Raten und alle Termine für dich. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/wegzugsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
 
@@ -77,4 +77,4 @@ Auch für Fonds und ETFs im Privatvermögen gibt es eine Wegzugsteuer. Sie greif
 
 ## Wann du Hilfe holen solltest
 
-Immer, und zwar Monate vor dem Umzug. Das neue Land kann den Gewinn später noch einmal besteuern, das regelt nur das jeweilige Abkommen. Ist der Umzug passiert, lässt sich wenig retten. Mit der eigenen Rechnung weißt du vorher, um wie viel Geld es geht.
+Immer, und zwar Monate vor dem Umzug. Das neue Land kann den Gewinn später noch einmal besteuern, das regelt nur das jeweilige Abkommen. Nach dem Umzug bleiben meist nur die Raten und die Rückkehr. Mit der eigenen Rechnung weißt du vorher, um wie viel Geld es geht.

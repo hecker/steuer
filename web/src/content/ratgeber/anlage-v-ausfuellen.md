@@ -13,6 +13,8 @@ quellen:
     url: https://www.finanzamt.nrw.de/dokumente/anlage-v-einkuenfte-aus-vermietungverpachtung-bebauter-grundstuecke-2025
   - text: "§ 21 EStG: Vermietung und verbilligte Miete"
     url: https://www.gesetze-im-internet.de/estg/__21.html
+  - text: "BMF-Schreiben vom 08.10.2004, Rn. 11 bis 15: verbilligte Miete, mit den heutigen Grenzen in den Fußnoten"
+    url: https://esth.bundesfinanzministerium.de/esth/2024/C-Anhaenge/Anhang-30/II/inhalt.html
   - text: "§ 9 EStG: Werbungskosten"
     url: https://www.gesetze-im-internet.de/estg/__9.html
   - text: "§ 7 EStG: Abschreibung von Gebäuden"
@@ -75,9 +77,9 @@ Grundlage ist der Kaufpreis mit Notar, Grundbuch, Makler und Grunderwerbsteuer, 
 - **Verteilt:** Größere Reparaturen darfst du auf zwei bis fünf Jahre aufteilen.
 - **Über die Abschreibung:** Kosten Reparaturen und Modernisierung in den ersten drei Jahren nach dem Kauf netto mehr als 15 % des Gebäudes, zählen sie zum Gebäude. Arbeiten, die jedes Jahr anfallen, bleiben außen vor. Bei 200.000 Euro liegt die Grenze bei 30.000 Euro.
 
-## Günstig an Angehörige vermieten
+## Günstig vermieten, auch an Angehörige
 
-Ab **66 %** der ortsüblichen Miete ziehst du alle Kosten ab. Unter **50 %** zählt nur der bezahlte Anteil. Dazwischen kommt es darauf an, ob du auf Dauer einen Überschuss erwarten kannst. Verglichen wird die Miete samt Nebenkosten.
+Ab **66 %** der ortsüblichen Miete ziehst du alle Kosten ab. Unter **50 %** zählt nur der bezahlte Anteil. Dazwischen ziehst du alle Kosten ab, wenn du auf Dauer einen Überschuss erwarten kannst. Sonst zählt auch hier nur der bezahlte Anteil. Verglichen wird die Miete samt Nebenkosten. Das gilt bei jedem Mieter.
 
 ## Häufige Fehler
 

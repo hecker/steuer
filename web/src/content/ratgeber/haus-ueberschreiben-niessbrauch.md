@@ -13,6 +13,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/erbstg_1974/__10.html
   - text: "§ 14 BewG: Wert eines Rechts auf Lebenszeit und Neuberechnung nach frühem Tod"
     url: https://www.gesetze-im-internet.de/bewg/__14.html
+  - text: "BMF-Schreiben vom 22.10.2026: Faktoren nach Alter und Geschlecht ab 2027"
+    url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Erbschaft_Schenkungsteuerrecht/2026-10-22-bewert-lebensl-nutzung-leistung-1-1-27.pdf?__blob=publicationFile
   - text: "§ 16 BewG: Obergrenze für den Jahreswert"
     url: https://www.gesetze-im-internet.de/bewg/__16.html
   - text: "§ 198 BewG: Gutachten oder Kaufpreis"
@@ -37,6 +39,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/bgb/__311b.html
   - text: "§ 2325 BGB: Pflichtteil und Schenkungen"
     url: https://www.gesetze-im-internet.de/bgb/__2325.html
+  - text: "BGH, Urteil vom 29.06.2016, IV ZR 474/15, Rn. 9 bis 15: Zehnjahresfrist bei Nießbrauch und Wohnrecht, mit dem Urteil IV ZR 132/93 von 1994"
+    url: https://www.bundesgerichtshof.de/SharedDocs/Entscheidungen/DE/Zivilsenate/IV_ZS/2015/IV_ZR_474-15.pdf?__blob=publicationFile&v=1
   - text: "§ 3 GrEStG: keine Grunderwerbsteuer"
     url: https://www.gesetze-im-internet.de/grestg_1983/__3.html
   - text: "§ 23 EStG: Verkauf innerhalb von zehn Jahren"
@@ -57,7 +61,7 @@ Eine Mutter ist 68 und überschreibt ihrem Sohn am 15. März 2027 ihr Haus. Ein 
 | Zu versteuern, abgerundet | 87.600&nbsp;€ | 300.000&nbsp;€ |
 | **Steuer, 11 %** | **9.636&nbsp;€** | **33.000&nbsp;€** |
 
-Die 11,795 kommen aus einer amtlichen Tabelle nach Alter und Geschlecht. Wäre die Mutter 79, läge der Faktor bei 7,977 und die Steuer bei 17.204 Euro.
+Die 11,795 kommen aus der amtlichen Tabelle für 2027 nach Alter und Geschlecht. Wäre die Mutter 79, läge der Faktor bei 7,977 und die Steuer bei 17.204 Euro.
 
 Der Jahreswert ist gedeckelt: höchstens der Wert des Hauses geteilt durch 18,6.
 
@@ -69,7 +73,9 @@ Der Jahreswert ist gedeckelt: höchstens der Wert des Hauses geteilt durch 18,6.
 | --- | --- |
 | Zehn Jahre, Freibetrag | Danach ist der [Freibetrag](/ratgeber/freibetrag-schenkung-erbschaft) wieder voll da. Sie läuft auch mit Nießbrauch ab der Schenkung. |
 | Ein bis zehn Jahre, früher Tod | Je nach Alter. Im Beispiel sind es sechs Jahre, bis 15. März 2033. Stirbt die Mutter vorher, zählt nur die echte Dauer des Nießbrauchs und der Sohn zahlt nach. |
-| Zehn Jahre, Pflichtteil | Für Geschwister zählt das Haus mit jedem Jahr ein Zehntel weniger. Ob diese Frist bei einem Nießbrauch überhaupt anläuft, klärst du vorher beim Notar. |
+| Zehn Jahre, Pflichtteil | Behältst du den Nießbrauch am ganzen Haus, läuft sie in der Regel nicht an. |
+
+**Zum Pflichtteil:** Ein Geschenk zählt für den Pflichtteil der Geschwister sonst mit jedem Jahr ein Zehntel weniger. Mit Nießbrauch am ganzen Haus fällt dieser Abschlag in der Regel weg, auch wenn die Schenkung länger als zehn Jahre her ist. Bei einem Wohnrecht kommt es auf den Einzelfall an. Klär das vor dem Vertrag beim Notar.
 
 ## Das gilt außerdem
 
