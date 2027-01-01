@@ -87,7 +87,7 @@ Mit `offen` ist das Ergebnis vorläufig, und es gibt keine Steuerbescheinigung.
 
 ### `privat`
 
-Vergleicht drei Wege: fester Satz von 25 %, Günstigerprüfung und Teileinkünfteverfahren. Nur ohne Kirchensteuer. Für 2027 gilt der Tarif von 2026, solange das Gesetz keinen neuen nennt.
+Vergleicht drei Wege: fester Satz von 25 %, Günstigerprüfung und Teileinkünfteverfahren. Nur ohne Kirchensteuer. Für 2027 gilt nach heutigem Gesetz der Tarif von 2026. Ein Entwurf im Bundestag kann das noch ändern, das Programm weist darauf hin.
 
 | Feld | Bedeutung |
 | --- | --- |

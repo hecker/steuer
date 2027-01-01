@@ -54,6 +54,8 @@ test("Privat: das Jahr des Übergangs zählt, 2027 mit dem Tarif von 2026", () =
   assert.equal(v2026.steuerCent, v2027.steuerCent);
   assert.ok(v2027.hinweise.some((h) => h.includes("Steuertarif von 2026")));
   assert.ok(!v2026.hinweise.some((h) => h.includes("Steuertarif von")));
+  const titel = (v: typeof v2027) => v.quellen.map((q) => q.titel);
+  assert.deepEqual(titel(v2027).slice(titel(v2026).length), ["§ 52 EStG", "§ 3 SolzG 1995", "§ 6 SolzG 1995", "Entwurf eines Einkommensteuerreformgesetzes 2027 (Bundestagsdrucksache 21/8235)"]);
   assert.equal(v2027.frist, "2028-07-31");
   // 2025 gilt der eigene Tarif: 42 % × 80.000 − 10.911,92 = 22.688, 42 % × 140.000 − 10.911,92 = 47.888
   assert.equal(privat({ uebergang: "2025-06-30" }).privat?.einkommensteuerCent, 2520000);
@@ -136,6 +138,13 @@ test("Sperrfrist: nur der eingebrachte Teil, und die Steuer der Holding bleibt g
   assert.equal(v.sperrfrist?.einbringungsgewinnCent, 12000000); // ein Fünftel von 600.000
   assert.ok(v.sperrfrist?.hinweise.some((h) => h.includes("läuft die Sperrfrist weiter")));
   assert.equal(v.bleibtCent, v.kaufpreisCent - v.steuerCent);
+});
+
+test("Sperrfrist: Einbringung 2027, der Hinweis zum Tarif gilt dem Gründer", () => {
+  const tarif = (v: Firmenverkauf) => [v.sperrfrist?.hinweise.filter((h) => h.includes("Steuertarif von 2026")).length, v.quellen.filter((q) => q.titel.includes("21/8235")).length];
+  const neu = tausch({ einbringung: { ...TAUSCH.einbringung, vertrag: "2027-01-04", uebergang: "2027-01-04", antragGestellt: null, schlussbilanzAbgegeben: null } });
+  assert.deepEqual(tarif(gesperrt("2027-03-03", neu)), [1, 1]);
+  assert.deepEqual(tarif(gesperrt("2027-03-03")), [0, 0]); // Einbringung 2026
 });
 
 test("Sperrfrist vorbei: keine Steuer beim Gründer", () => {

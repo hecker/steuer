@@ -3,6 +3,7 @@ import { type Tauschergebnis, berechneAnteilstausch } from "../anteilstausch/ant
 import { ANTEILSTAUSCH_FORMAT } from "../anteilstausch/format.ts";
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
+import { weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, leseBetrag } from "../gemeinsam/geld.ts";
@@ -75,6 +76,7 @@ export function pruefeSperrfrist(inhalt: string, v: Verkaufsangaben, h: Holdinga
       ...(t.buchwert.ergebnis === "offen" ? ["Ob die Einbringung zum Buchwert gilt, ist nach der Anteilstauschdatei noch offen. Die Rechnung geht davon aus."] : []),
       ...(verletzt ? schritt.folgen.filter((f) => !f.startsWith("Dazu kommt der normale Verkaufsgewinn")) : schritt.folgen),
       ...(verletzt ? [
+        ...weitergeltenderTarif(jahrVon(t.uebergang)).hinweise,
         "Hat der Gründer die Steuer bezahlt und das Finanzamt das bescheinigt, kann die Holding ihre Anschaffungskosten auf Antrag erhöhen (§ 22 Abs. 5, § 23 Abs. 2 Satz 3 UmwStG). Ihre eigene Steuer auf den Verkauf sinkt dann. Das rechnet das Programm nicht.",
         ...(t.nennbetragCent === h.davonEingebracht ? [] : ["Für alle anderen eingebrachten Anteile läuft die Sperrfrist weiter, und der jährliche Nachweis bleibt Pflicht."]),
       ] : []),

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { tarifjahr, weitergeltenderTarif } from "../src/einkommensteuer/tarif.ts";
+import { mitTarifquellen, tarifjahr, weitergeltenderTarif } from "../src/einkommensteuer/tarif.ts";
 import { freibetragAnteile } from "../src/einkommensteuer/freibetrag.ts";
 import { ladeWissen } from "../src/gemeinsam/wissen.ts";
 import {
@@ -31,7 +31,7 @@ const umzug = (anteil: Felder, gewinn = "210,00") => berechneWegzug(JSON.stringi
   rueckkehr: null, bescheid: null, ausschluss: nein(WEGZUG_AUSSCHLUESSE),
 }));
 const beimUmzug = (...werte: Parameters<typeof umzug>) => umzug(...werte).anteile[0]?.freibetragCent;
-const GERUNDET = /Prozentzahl mit Nachkommastellen/;
+const GERUNDET = /als Prozentzahl in der Datei/;
 
 test("Freibetrag nach § 17 Abs. 3 EStG, von Hand gerechnet", () => {
   const zehntel = { teil: 2_500_00, ganzes: 25_000_00 };
@@ -56,7 +56,11 @@ test("Umzug: gerundete Prozentzahl geht weiter, mit Hinweis auf den Nennbetrag",
   const gerundet = umzug({ anteil: "1,008333" });
   assert.equal(gerundet.anteile[0]?.freibetragCent, 9_135);
   assert.ok(gerundet.hinweise.some((h) => GERUNDET.test(h)));
-  assert.ok(!umzug({ anteil: "10" }).hinweise.some((h) => GERUNDET.test(h)));
+  // "33" kann ein Drittel sein: 2.989,80 statt 3.020 Freibetrag. Nur 100 % sind sicher genau.
+  const volle = umzug({ anteil: "33" }, "10000,00");
+  assert.equal(volle.anteile[0]?.freibetragCent, 298_980);
+  assert.ok(volle.hinweise.some((h) => GERUNDET.test(h)));
+  assert.ok(!umzug({ anteil: "100", hoechsterAnteil: "100" }).hinweise.some((h) => GERUNDET.test(h)));
   // Auch bei 1 Mio. € Stammkapital ist der Nennbetrag keine Prozentzahl
   assert.ok(!umzug({ nennbetrag: "12345,00", stammkapital: "1000000,00" }).hinweise.some((h) => GERUNDET.test(h)));
 });
@@ -84,7 +88,17 @@ test("Umzug: knapp unter 1 % bleibt unter 1 %", () => {
 test("Tarif 2027: nach dem Gesetz der von 2026", () => {
   assert.deepEqual([2025, 2026, 2027].map(tarifjahr), [2025, 2026, 2026]);
   assert.deepEqual(weitergeltenderTarif(2026), { hinweise: [], quellen: [] });
-  assert.match(weitergeltenderTarif(2027).hinweise[0] ?? "", /Steuertarif von 2026.*auch für 2027/);
+  const { hinweise, quellen } = weitergeltenderTarif(2027);
+  const { werte } = ladeWissen("steuertarif", 2027).datei;
+  assert.equal(hinweise.length, 1);
+  assert.match(hinweise[0] ?? "", /^Gerechnet nach geltendem Recht, Stand 01\.01\.2027: Der Steuertarif von 2026 gilt auch für 2027\. Im Bundestag liegt ein Entwurf .*21\/8235/);
+  assert.ok(hinweise[0]?.endsWith(werte["entwurf"]?.text ?? "fehlt"));
+  assert.ok(quellen.some((q) => q.titel.includes("21/8235")));
+  // Ein Entwurf ist kein Recht: Mit ihm lässt sich nicht rechnen.
+  bricht(() => ladeWissen("steuertarif", 2027).wert("entwurf"), /nicht belegt/);
+  const eigene = { titel: "§ 32a EStG", url: quellen[0]?.url ?? "" };
+  assert.deepEqual(mitTarifquellen([eigene], 2027), [eigene, ...quellen.slice(1)]);
+  assert.deepEqual(mitTarifquellen([eigene], 2026), [eigene]);
   assert.equal(ladeWissen("vorauszahlungen", 2027).wert("tarifjahr"), tarifjahr(2027));
   bricht(() => tarifjahr(2028), /2028 wird nicht unterstützt/);
 });

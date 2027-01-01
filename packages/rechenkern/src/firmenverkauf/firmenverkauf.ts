@@ -1,6 +1,6 @@
 /** Was bleibt vom Verkauf einer GmbH? Privat nach § 17 EStG, über die Holding nach § 8b KStG. */
 import { freibetragAnteile } from "../einkommensteuer/freibetrag.ts";
-import { solidaritaetszuschlag, tarifjahr as tarifjahrFuer, tariflicheEinkommensteuer, weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
+import { solidaritaetszuschlag, tarifjahr as tarifjahrFuer, tariflicheEinkommensteuer, mitTarifquellen, weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText } from "../gemeinsam/geld.ts";
@@ -146,6 +146,9 @@ export function berechneFirmenverkauf(inhalt: string, anteilstauschdatei: string
     if (!q) throw new SteuernFehler(`Interner Fehler: Quelle „${name}“ fehlt.`);
     return { titel: q.titel, url: q.url };
   };
+  const quellen = (p ? ["estg17", "estg3", "estg3c", "estg32a", "estg34", "esth17"] : ["kstg8b", "ksth8b", "gewstg7", ...(sperrfrist ? ["umwstg22"] : [])]).map(quelle);
+  // Die Steuer des Gründers gehört in das Jahr der Einbringung.
+  const tarifAus = p ? jahr : sperrfrist?.verletzt ? sperrfrist.jahr : null;
   return {
     art: "firmenverkauf", jahr, gesellschaft: v.gesellschaft, verkaeufer: v.verkaeufer, uebergang: v.uebergang, geplant: v.uebergang > heute,
     nennbetragCent: v.nennbetrag, stammkapitalCent: v.stammkapital, kaufpreisCent: v.kaufpreis, verkaufskostenCent: v.verkaufskosten, anschaffungskostenCent: v.anschaffungskosten,
@@ -156,7 +159,7 @@ export function berechneFirmenverkauf(inhalt: string, anteilstauschdatei: string
       ...(h ? hinweiseHolding(h, gewinnCent, sperrfrist) : []),
       ...(2 * v.nennbetrag > v.stammkapital ? ["Mehr als die Hälfte der GmbH wechselt den Besitzer. Hat sie noch Verluste aus Vorjahren, können sie wegfallen. Das prüft der Befehl „beteiligungswechsel“."] : []),
     ],
-    quellen: (p ? ["estg17", "estg3", "estg3c", "estg32a", "estg34", "esth17"] : ["kstg8b", "ksth8b", "gewstg7", ...(sperrfrist ? ["umwstg22"] : [])]).map(quelle),
+    quellen: tarifAus === null ? quellen : mitTarifquellen(quellen, tarifAus).map(({ titel, url }) => ({ titel, url })),
     nichtUnterstuetzt: VERKAUF_NICHT_UNTERSTUETZT[v.verkaeufer],
   };
 }

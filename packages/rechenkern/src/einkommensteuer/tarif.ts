@@ -1,3 +1,4 @@
+import { tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, volleEuro } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
@@ -20,14 +21,21 @@ export function tarifjahr(jahr: number): number {
   return unterstuetzteJahre("einkommensteuer").includes(jahr) ? jahr : ladeWissen("steuertarif", jahr).wert("tarifjahr");
 }
 
-/** Hinweis und Quellen, wenn der Tarif eines früheren Jahres weiter gilt */
+/** Hinweis und Quellen, wenn der Tarif eines früheren Jahres weiter gilt. Text und Stand eines Gesetzentwurfs stehen im Wissen. */
 export function weitergeltenderTarif(jahr: number): { hinweise: string[]; quellen: Quelle[] } {
-  const ab = tarifjahr(jahr);
-  if (ab === jahr) return { hinweise: [], quellen: [] };
+  if (!unterstuetzteJahre("steuertarif").includes(jahr)) return { hinweise: [], quellen: [] };
+  const { werte, quellen } = ladeWissen("steuertarif", jahr).datei;
+  const stand = werte["tarifjahr"]?.geprueft;
+  const entwurf = werte["entwurf"];
   return {
-    hinweise: [`Gerechnet mit dem Steuertarif von ${ab}. Nach dem Gesetz vom Stand 01.01.2027 gilt er auch für ${jahr}. Ein neues Gesetz kann das noch ändern.`],
-    quellen: Object.values(ladeWissen("steuertarif", jahr).datei.quellen),
+    hinweise: [`Gerechnet nach geltendem Recht${stand ? `, Stand ${tagAlsText(stand)}` : ""}: Der Steuertarif von ${tarifjahr(jahr)} gilt auch für ${jahr}.${entwurf ? ` ${entwurf.text}` : ""}`],
+    quellen: Object.values(quellen),
   };
+}
+
+/** Ergänzt die Quellen zum weitergeltenden Tarif, ohne eine doppelt zu nennen */
+export function mitTarifquellen<Q extends Pick<Quelle, "titel" | "url">>(quellen: readonly Q[], jahr: number): (Q | Quelle)[] {
+  return [...quellen, ...weitergeltenderTarif(jahr).quellen.filter((q) => !quellen.some((x) => x.url === q.url))];
 }
 
 /** Grundtarif nach § 32a Abs. 1 EStG, bei Zusammenveranlagung das Splitting nach Abs. 5. Ergebnis in Cent */

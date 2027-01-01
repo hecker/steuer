@@ -1,3 +1,4 @@
+import { mitTarifquellen, weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { verteilbar } from "../gemeinsam/ausschuettbar.ts";
 import { type Tag, jahrVon, keinWerktag, landesfeiertage, naechsterWerktag, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsEingabe, alsText, anteil, summe } from "../gemeinsam/geld.ts";
@@ -5,7 +6,6 @@ import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, vomHundert } from "../holding/steuern.ts";
 import { AUSSCHUETTUNG_NICHT_UNTERSTUETZT, type Ausschuettungsdatei, type Empfaenger } from "./format.ts";
 import { leseAusschuettung } from "./lesen.ts";
-import { weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
 import { type Privatweg, teileinkuenfteMoeglich, vergleichePrivat } from "./privat.ts";
 import { beschlussText, bescheinigungText } from "./vorlagen.ts";
 
@@ -201,6 +201,7 @@ export function berechneAusschuettung(inhalt: string, heute: Tag): Ausschuettung
   ];
   const offeneWerte = Object.entries(w.datei.werte).filter(([name, x]) => x.status === "offen" && name !== "bescheinigungMuster").map(([, x]) => `${x.text}.`);
 
+  const quellen = QUELLEN.map((k) => w.datei.quellen[k]).filter((q) => q !== undefined);
   return {
     art: "ausschuettung", jahr, firma: d.firma, beschlossenAm: d.beschlossenAm, auszahlungAm: d.auszahlungAm, betragCent: d.betrag, neuerVortragCent,
     einlagekonto: { ausschuettbarerGewinnCent: gewinn, verwendetCent: verwendet, bestandDanachCent: d.vorjahresende.einlagekonto - frueherAusEinlagen - verwendet },
@@ -216,7 +217,7 @@ export function berechneAusschuettung(inhalt: string, heute: Tag): Ausschuettung
     schritte: schritte(d, a, abfrageOffen),
     hinweise: sammleHinweise(d, a, verwendet, heute),
     offen: offeneWerte,
-    quellen: [...QUELLEN.map((k) => w.datei.quellen[k]).filter((q) => q !== undefined), ...(d.gesellschafter.some((g) => g.privat !== null) ? weitergeltenderTarif(jahr).quellen : [])],
+    quellen: d.gesellschafter.some((g) => g.privat !== null) ? mitTarifquellen(quellen, jahr) : quellen,
     nichtUnterstuetzt: AUSSCHUETTUNG_NICHT_UNTERSTUETZT,
   };
 }

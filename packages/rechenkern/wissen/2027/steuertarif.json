@@ -5,10 +5,12 @@
     "estg32a": {"titel": "§ 32a EStG", "url": "https://www.gesetze-im-internet.de/estg/__32a.html", "geprueft": "2027-01-01", "hinweis": "Der Tarif gilt „ab dem Veranlagungszeitraum 2026“. Ein späteres Gesetz kann ihn für 2027 noch ändern."},
     "estg52": {"titel": "§ 52 EStG", "url": "https://www.gesetze-im-internet.de/estg/__52.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1 Satz 1: Diese Fassung gilt erstmals für den Veranlagungszeitraum 2027. Abs. 32a nennt für den Tarif 2027 nichts anderes. Art. 8 des Gesetzes vom 21.12.2026 (BGBl. 2026 I Nr. 412), im Text noch nicht eingearbeitet, ändert den Tarif nicht."},
     "solzg3": {"titel": "§ 3 SolzG 1995", "url": "https://www.gesetze-im-internet.de/solzg_1995/__3.html", "geprueft": "2027-01-01", "hinweis": "Abs. 3: Freigrenze 20.350 €, bei Zusammenveranlagung 40.700 €."},
-    "solzg6": {"titel": "§ 6 SolzG 1995", "url": "https://www.gesetze-im-internet.de/solzg_1995/__6.html", "geprueft": "2027-01-01", "hinweis": "Abs. 27: Die Freigrenze gilt erstmals für den Veranlagungszeitraum 2026. Ein Ende ist nicht genannt."}
+    "solzg6": {"titel": "§ 6 SolzG 1995", "url": "https://www.gesetze-im-internet.de/solzg_1995/__6.html", "geprueft": "2027-01-01", "hinweis": "Abs. 27: Die Freigrenze gilt erstmals für den Veranlagungszeitraum 2026. Ein Ende ist nicht genannt."},
+    "entwurf": {"titel": "Entwurf eines Einkommensteuerreformgesetzes 2027 (Bundestagsdrucksache 21/8235)", "url": "https://dserver.bundestag.de/btd/21/082/2108235.pdf", "geprueft": "2027-01-01", "hinweis": "Noch kein Gesetz. Gelesen sind Art. 1 Nr. 4 (neuer § 32a Abs. 1 EStG ab dem Veranlagungszeitraum 2027), Art. 1 Nr. 8 und Art. 7 (Inkrafttreten am 01.01.2027). Den Soli ändert der Entwurf nicht."}
   },
   "werte": {
-    "tarifjahr": {"wert": 2026, "einheit": "Jahr", "text": "Der Einkommensteuertarif und die Freigrenze beim Soli aus diesem Jahr gelten nach dem Gesetz auch für 2027", "quelle": "estg32a", "stelle": "Abs. 1 Satz 2; § 52 Abs. 1 Satz 1 EStG; § 3 Abs. 3 und § 6 Abs. 27 SolzG 1995", "geprueft": "2027-01-01", "status": "belegt"}
+    "tarifjahr": {"wert": 2026, "einheit": "Jahr", "text": "Der Einkommensteuertarif und die Freigrenze beim Soli aus diesem Jahr gelten nach dem Gesetz auch für 2027", "quelle": "estg32a", "stelle": "Abs. 1 Satz 2; § 52 Abs. 1 Satz 1 EStG; § 3 Abs. 3 und § 6 Abs. 27 SolzG 1995", "geprueft": "2027-01-01", "status": "belegt"},
+    "entwurf": {"wert": null, "einheit": "", "text": "Im Bundestag liegt ein Entwurf mit einem neuen Tarif, der rückwirkend ab 01.01.2027 gelten könnte (Drucksache 21/8235). Bei hohen Einkommen wäre die Steuer dann höher, sonst meist etwas niedriger.", "quelle": "entwurf", "stelle": "Art. 1 Nr. 4 und Nr. 8, Art. 7", "geprueft": "2027-01-01", "status": "offen"}
   },
   "zeilen": {}
 }
