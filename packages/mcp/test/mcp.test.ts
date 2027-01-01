@@ -96,6 +96,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["darlehen", { datei: "darlehen-2026.json", jahr: "2026" }],
     ["schenkung", { datei: "erbfall-ehepartner-2025.json" }],
     ["auskunft", { datei: "auskunft-2027.json" }],
+    ["anmeldung", { datei: "anmeldung-2027.json" }],
     ["liquidation", { datei: "liquidation-2027.json" }],
     ["ausschuettung", { datei: "ausschuettung-2026.json" }],
     ["lohn", { datei: "lohn-minijob-2027.json" }],

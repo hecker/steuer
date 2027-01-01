@@ -46,6 +46,7 @@ import gruendung2027 from "../../wissen/2027/gruendung.json" with { type: "json"
 import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
+import anmeldung2027 from "../../wissen/2027/anmeldung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
 import liquidation2027 from "../../wissen/2027/liquidation.json" with { type: "json" };
 import lohn2027 from "../../wissen/2027/lohn.json" with { type: "json" };
@@ -197,6 +198,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...vorjahr2027, jahr: 2025 }, { ...vorjahr2027, jahr: 2026 }, vorjahr2027,
   // Die Fristen sind für alle drei Jahre gleich, die längeren Übergangsfristen für Erklärungen endeten mit 2024 (Art. 97 § 36 EGAO).
   { ...uebersicht2027, jahr: 2025 }, { ...uebersicht2027, jahr: 2026 }, uebersicht2027,
+  // Das Jahr des Beginns. Was je Jahr anders ist, steht im Wissen zur Umsatzsteuer.
+  { ...anmeldung2027, jahr: 2026 }, anmeldung2027,
 ];
 
 export class Wissen {
@@ -246,6 +249,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   lohn: "Lohn vorbereiten", lohnsteuer: "Lohnsteuer-Anmeldung",
   vorjahr: "Vorjahr übernehmen",
   uebersicht: "Übersicht aller Fristen",
+  anmeldung: "Anmeldung beim Finanzamt",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
