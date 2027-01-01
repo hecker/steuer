@@ -81,6 +81,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Ausland: Wie der Höchstbetrag zu rechnen ist, wenn Kapitalerträge im normalen Tarif besteuert werden. Nach § 34c Abs. 1 Satz 3 EStG zählen sie nicht mit. Das Programm nimmt Steuer und Einkommen aus der Rechnung ohne Kapitalerträge.
 - Ausland: Das Verzeichnis ausländischer Steuern ohne Abkommen (Anhang 12 II 1 EStH) hat den Stand 01.01.2025. Das Programm nutzt es auch für 2026.
 - Ausland: Die Abkommen mit Italien, Portugal und Polen sind aus Bildern des Bundesgesetzblatts gelesen, das mit der Schweiz in ihrer amtlichen Sammlung, Artikel 6 des Abkommens mit den USA auf Englisch.
+- Ausland: Ob Einkünfte für den Höchstbetrag nach § 34c Abs. 1 Satz 3 EStG als besteuert gelten, wenn dort nur wegen eines Freibetrags keine Steuer anfällt. Für Abkommen, die eine Besteuerung verlangen, sagt das BMF-Schreiben vom 20.06.2013 (Tz. 2.3) ja. Die Anleitung zur Auslandsdatei schickt sonst zum Finanzamt.
 - Ausland: Wie bei einem Paar zu rechnen ist, wenn für denselben Staat eine Person anrechnet und die andere abzieht. R 34c Abs. 4 EStR erlaubt es, ein Beispiel gibt es nicht. Das Programm bricht ab.
 - Anlage N: Alle Zeilen für 2026, den Vordruck haben wir am 01.01.2027 nicht gefunden. Die Zeilen für 2025 stammen aus einem Nachdruck auf der Seite eines Softwareanbieters.
 - Anlage N: Wie Beträge mit Cent in Felder für ganze Euro kommen. Das Programm zeigt Cent.

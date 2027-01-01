@@ -9,6 +9,7 @@ import {
   type EstBelastungen, type EstVorsorge, belastungen, betreuung, entlastungsbetrag, haerteausgleich, haushaltsnah, kinderfreibetrag, kindergeld, schulgeld, vorsorge,
 } from "./abzuege.ts";
 import type { Auslandsposten } from "../ausland/anrechnung.ts";
+import { regelFuer } from "../ausland/staaten.ts";
 import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
 import { type EstEintragung, eintragungen } from "./eintragungen.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
@@ -397,9 +398,12 @@ function auslandHinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, aus
   const verloren = e.anrechnungen.filter((s) => s.angerechnetCent < s.steuerCent);
   const ohne = [...new Set(ausland.filter((p) => p.folge === "ohneWirkung").map((p) => `„${p.staat}“`))];
   const abzug = ausland.some((p) => p.behandlung === "abzug" && p.steuerCent > 0);
+  // Das Verzeichnis im Handbuch hat den Stand 01.01.2025.
+  const verzeichnis = e.jahr === 2025 ? [] : [...new Set(ausland.filter((p) => p.steuerCent > 0 && regelFuer(p.staat, e.jahr)?.methode === "ohneAbkommen").map((p) => `„${p.staat}“`))];
   return [
     ...verloren.map((s) => `Von der Steuer aus „${s.staat}“ gehen ${alsText(s.steuerCent - s.angerechnetCent)} verloren, mehr als der Höchstbetrag wird nicht angerechnet. Bei Vermietung kannst du stattdessen „abzug“ wählen. Rechne zum Vergleich auch damit.`),
     ...(ausland.some((p) => p.behandlung && p.steuerCent > 0) ? ["Ausländische Steuer: Es zählt nur, was festgesetzt und gezahlt ist und was du nicht zurückholen kannst. Du brauchst den Steuerbescheid oder die Quittung aus dem Ausland, bei Bedarf übersetzt (§ 68b EStDV). Umgerechnet wird mit dem Euro-Referenzkurs der Europäischen Zentralbank oder dem monatlichen Umsatzsteuer-Umrechnungskurs (R 34c Abs. 1 EStR)."] : []),
+    ...(verzeichnis.length > 0 ? [`${verzeichnis.join(" und ")}: Ob die Steuer von dort zählt, steht in einem amtlichen Verzeichnis mit Stand 01.01.2025. Ein neueres haben wir nicht gefunden. Frag vor der Abgabe beim Finanzamt nach, ob das für ${e.jahr} noch gilt.`] : []),
     ...(abzug ? ["Abgezogene ausländische Steuer: Trag sie in der Anlage V des Objekts zusätzlich bei den sonstigen Kosten ein. Der Befehl „anlage-v“ kennt sie nicht."] : []),
     ...(ohne.length > 0 ? [`Miete aus ${ohne.join(" und ")} ist in Deutschland steuerfrei und ändert auch den Steuersatz nicht. Sie gehört in kein Formular.`] : []),
     ...(ausland.some((p) => p.art === "freiberuflich") ? ["Freiberufliche Einkünfte aus dem Ausland: In der Buchungsdatei muss das volle Honorar stehen, vor Abzug der ausländischen Steuer. Die Steuer darf dort nicht als Ausgabe stehen. Das prüft das Programm nicht."] : []),

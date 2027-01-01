@@ -146,9 +146,11 @@ function pruefeMieten(v: Vermietung, wissen: Wissen): { zaehler: number; nenner:
   return { zaehler: erste.vereinbart, nenner: erste.ortsueblich };
 }
 
-function auslandHinweise({ staat, folge }: NonNullable<AnlageV["ausland"]>): string[] {
+function auslandHinweise({ staat, folge }: NonNullable<AnlageV["ausland"]>, verlustAusserhalbEu: boolean): string[] {
+  const verlust = "Das Objekt macht Verlust und liegt außerhalb der EU und des EWR. Solche Verluste zählen nur gegen Mieten aus demselben Staat (§ 2a EStG). Bleibt dort insgesamt ein Verlust, bricht die Einkommensteuer mit „est“ ab. Frag dann eine Steuerberatung.";
   return [
-    {
+    ...(verlustAusserhalbEu ? [verlust] : []),
+    verlustAusserhalbEu && folge === "progression" ? `Das Objekt liegt in „${staat}“. Die Miete ist in Deutschland steuerfrei und gehört nur in die Anlage AUS, nicht in die Anlage V.` : {
       steuerpflichtig: `Das Objekt liegt in „${staat}“. Die Miete ist in Deutschland steuerpflichtig und gehört in die Anlage V und in die Anlage AUS. Steuer, die du dort auf die Miete gezahlt hast, gehört in die Auslandsdatei, nicht zu den Ausgaben hier.`,
       progression: `Das Objekt liegt in „${staat}“. Die Miete ist in Deutschland steuerfrei, erhöht aber deinen Steuersatz (§ 32b EStG). Sie gehört nur in die Anlage AUS.`,
       ohneWirkung: `Das Objekt liegt in „${staat}“. Die Miete ist in Deutschland steuerfrei und ändert auch den Steuersatz nicht (§ 32b Abs. 1 Satz 2 Nr. 3 EStG). Auch ein Verlust zählt nicht.`,
@@ -261,15 +263,15 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
   else if (ein("nebenkosten") === 0) hinweise.push("Es gibt keine Nebenkosten vom Mieter. Sind sie im Mietvertrag nicht getrennt vereinbart, gibt es dafür in der Anlage V ein eigenes Feld.");
   if (angehoerige) hinweise.push("Vermietung an Angehörige: Das Finanzamt erkennt sie nur an, wenn Vertrag und Zahlungen so sind wie unter Fremden (H 21.4 EStH).");
   if (v.gebaeude.bodenkosten === 0) hinweise.push("„bodenkosten“ ist 0. Zu fast jeder Wohnung gehört ein Anteil am Boden, und er ist nicht abschreibbar. Bitte prüfen.");
-  if (ausland) hinweise.push(...auslandHinweise(ausland));
+  const ueberschussCent = einnahmenCent - werbungskostenCent + kuerzungCent;
+  if (ausland) hinweise.push(...auslandHinweise(ausland, regel?.eu === false && ueberschussCent < 0));
   if (frei) hinweise.push("Diese Rechnung zeigt nur den Überschuss nach deutschem Recht. Trag keine Zeile davon in die Anlage V ein.");
   else if (belegt("miete") === null) hinweise.push(`Die Zeilen der Anlage V ${v.jahr} sind noch offen: Den amtlichen Vordruck haben wir nicht geprüft.`);
   else hinweise.push("In die Anlage V gehören ganze Euro, gerundet zu deinen Gunsten. Die Summen dort können deshalb um wenige Euro vom genauen Ergebnis abweichen.");
 
   return {
     art: "anlage-v", jahr: v.jahr, objekt: v.objekt, ausland, einnahmenCent, werbungskostenCent, kuerzungCent,
-    ueberschussCent: einnahmenCent - werbungskostenCent + kuerzungCent,
-    positionen, abschreibung, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
+    ueberschussCent, positionen, abschreibung, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
     mieten: v.wohnungen.map((w) => ({ name: w.name, prozent: alsProzent(w.vereinbart, w.ortsueblich) })),
     rechenweg, hinweise, nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
   };

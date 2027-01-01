@@ -21,6 +21,8 @@ export interface Auslandsstaat {
   arten: Auslandseinkunft["art"][];
   /** In vollen Euro */
   einkuenfteCent: Cent;
+  /** Nur steuerfreie Einkünfte, je Quelle in vollen Euro. Die Anlage AUS will für jede einen Eintrag. */
+  einzeln: { quelle: string; einkuenfteCent: Cent }[];
   /** Anzurechnen, in vollen Euro */
   anrechenbarCent: Cent;
   /** Schon bei den Einkünften abgezogen, in vollen Euro */
@@ -59,9 +61,11 @@ export function jeStaat(name: string, alle: readonly Auslandsposten[], jahr: num
     const [erster] = zaehlt;
     if (!erster || erster.folge === "ohneWirkung") continue;
     const steuer = (b: string): Cent => auf(summe(zaehlt.filter((p) => p.behandlung === b).map((p) => p.steuerCent)));
+    const einzeln = erster.folge === "progression" ? zaehlt.map((p) => ({ quelle: p.text, einkuenfteCent: einkunft(p.einkuenfteCent) })) : [];
     ergebnis.push({
       staat, folge: erster.folge, quellen: zaehlt.map((p) => p.text), arten: [...new Set(zaehlt.map((p) => p.art))],
-      einkuenfteCent: einkunft(summe(zaehlt.map((p) => p.einkuenfteCent))), anrechenbarCent: steuer("anrechnung"), abgezogenCent: steuer("abzug"), grundlage: regel.stelle,
+      // Der Steuersatz rechnet mit denselben Zahlen, die im Formular stehen.
+      einkuenfteCent: erster.folge === "progression" ? summe(einzeln.map((x) => x.einkuenfteCent)) : einkunft(summe(zaehlt.map((p) => p.einkuenfteCent))), einzeln, anrechenbarCent: steuer("anrechnung"), abgezogenCent: steuer("abzug"), grundlage: regel.stelle,
     });
   }
   return ergebnis;
@@ -85,7 +89,12 @@ export function rechneAn(staaten: readonly Auslandsstaat[], tariflich: Cent, zuV
   });
 }
 
-const HERKUNFT: Record<Auslandseinkunft["art"], string> = { vermietung: "Anlage V", freiberuflich: "Anlage S" };
+/** Wo dieselben Einkünfte sonst in der Erklärung stehen. Die Zeile fehlt, solange sie offen ist. */
+function herkunft(art: Auslandseinkunft["art"], jahr: number): string {
+  const [anlage, thema, schluessel] = art === "vermietung" ? ["Anlage V", "vermietung", "zurechnungA"] as const : ["Anlage S", "einkommensteuer", "freiberuf"] as const;
+  const z = ladeWissen(thema, jahr).datei.zeilen[schluessel];
+  return z?.status === "belegt" && z.zeile !== null ? `${anlage}, Zeile ${z.zeile}` : anlage;
+}
 
 /** Zeilen der Anlage AUS. Jede Person hat ihre eigene, mehr Staaten brauchen eine weitere. */
 export function auslandEintragungen(personen: readonly { name: string; ausland: readonly Auslandsstaat[] }[], jahr: number): EstEintragung[] {
@@ -93,9 +102,9 @@ export function auslandEintragungen(personen: readonly { name: string; ausland: 
   const ergebnis: EstEintragung[] = [];
   const grenze = (name: string): number | null => (datei.werte[name]?.status === "belegt" ? datei.werte[name].wert : null);
   for (const p of personen) {
-    const gruppe = (folge: Auslandsstaat["folge"], name: string, fuelle: (s: Auslandsstaat, platz: number, trage: (schluessel: string, text: string, eingabe: string) => void) => void): void => {
+    const gruppe = <T>(eintraege: readonly T[], name: string, fuelle: (s: T, platz: number, trage: (schluessel: string, text: string, eingabe: string) => void) => void): void => {
       const je = grenze(name);
-      p.ausland.filter((s) => s.folge === folge).forEach((s, i) => {
+      eintraege.forEach((s, i) => {
         const anlage = je === null ? 1 : Math.trunc(i / je) + 1;
         const formular = `Anlage AUS${personen.length > 1 ? `: ${p.name}` : ""}${anlage > 1 ? ` (${anlage}. Anlage)` : ""}`;
         fuelle(s, je === null ? i + 1 : (i % je) + 1, (schluessel, text, eingabe) => {
@@ -106,16 +115,16 @@ export function auslandEintragungen(personen: readonly { name: string; ausland: 
       });
     };
     const euro = (cent: Cent): string => String(volleEuro(cent) / 100);
-    gruppe("steuerpflichtig", "staatenJeAnlage", (s, platz, trage) => {
+    gruppe(p.ausland.filter((s) => s.folge === "steuerpflichtig"), "staatenJeAnlage", (s, platz, trage) => {
       const spalte = `${s.staat}, Spalte ${platz}: `;
       trage("staat", `${spalte}Staat`, s.staat);
       trage("quelle", `${spalte}Einkunftsquellen`, s.quellen.join(", "));
-      trage("enthalten", `${spalte}Enthalten in Anlage und Zeile`, s.arten.map((a) => HERKUNFT[a]).join(", "));
+      trage("enthalten", `${spalte}Enthalten in Anlage und Zeile`, s.arten.map((a) => herkunft(a, jahr)).join(" und "));
       trage(`einkuenfte${platz}`, `${spalte}Einkünfte`, euro(s.einkuenfteCent));
       if (s.abgezogenCent > 0) trage(`abgezogen${platz}`, `${spalte}Abgezogene ausländische Steuer`, euro(s.abgezogenCent));
       if (s.anrechenbarCent > 0) trage(`angerechnet${platz}`, `${spalte}Anzurechnende ausländische Steuer`, euro(s.anrechenbarCent));
     });
-    gruppe("progression", "freigestelltJeAnlage", (s, platz, trage) => trage(`frei${platz}`, `${s.staat}, ${s.quellen.join(", ")}, Vermietung: steuerfreie Einkünfte`, euro(s.einkuenfteCent)));
+    gruppe(p.ausland.flatMap((s) => s.einzeln.map((x) => ({ staat: s.staat, ...x }))), "freigestelltJeAnlage", (s, platz, trage) => trage(`frei${platz}`, `${s.staat}, ${s.quelle}, Vermietung: steuerfreie Einkünfte`, euro(s.einkuenfteCent)));
   }
   return ergebnis;
 }

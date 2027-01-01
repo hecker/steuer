@@ -44,13 +44,15 @@ Beträge stehen in Euro und in Anführungszeichen, z. B. `"1234,56"`.
 | `staat` | wie in der Tabelle oben geschrieben |
 | `objekt` | nur `vermietung`: Name wie in der [Vermietungsdatei](vermietungsdatei.md). Dort steht derselbe `staat`, und von dort kommt der Überschuss. Gehört das Objekt beiden, bekommt jeder einen Eintrag mit seinem Teil der Steuer |
 | `text` | nur `freiberuflich`: wofür, z. B. der Auftrag |
-| `besteuert` | `true`, wenn der andere Staat diese Einkünfte besteuert. Sonst zählen sie nicht für den Höchstbetrag |
+| `besteuert` | `true`, wenn der andere Staat diese Einkünfte besteuert. Sonst zählen sie nicht für den Höchstbetrag. Fällt nur wegen eines Freibetrags keine Steuer an, siehe unten |
 | `einnahmen`, `kosten` | nur `freiberuflich`: der Teil aus der Buchungsdatei, der zu diesem Staat gehört, mit allen Kosten, die damit zusammenhängen |
 | `dortAusgeuebtOderVerwertet` | nur `freiberuflich`: `true`, wenn du dort gearbeitet hast oder die Arbeit dort verwertet wird. Sonst bricht es ab |
 | `steuer` | `gezahlt`: festgesetzt und gezahlt. `erstattungsanspruch`: was du zurückholen kannst, auch wenn du es nicht tust. `art`: der Name der Steuer. Eine andere Steuer, z. B. Grundsteuer, zählt nicht |
 | `behandlung` | `anrechnung` oder `abzug`. Je Person und Staat nur eines davon |
 
 Bei steuerfreier Miete fallen `steuer` und `behandlung` weg.
+
+**Besteuert, aber 0 € Steuer:** Erfasst der andere Staat die Miete und es fällt nur wegen eines Freibetrags keine Steuer an, gilt sie als besteuert, also `true`. So legt das Bundesfinanzministerium Abkommen aus, die eine Besteuerung verlangen, z. B. das mit dem Vereinigten Königreich ([Schreiben vom 20.06.2013](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Internationales_Steuerrecht/Allgemeine_Informationen/2013-07-20-rueckfallklauseln.pdf?__blob=publicationFile&v=3), Tz. 2.3). Heb den Bescheid von dort auf. Ob das auch für den Höchstbetrag der Anrechnung gilt, haben wir nicht belegt gefunden. Frag dann beim Finanzamt nach. Taucht die Miete dort gar nicht in der Steuer auf, ist es `false`.
 
 **Umrechnen:** Steuer in fremder Währung rechnest du mit dem Referenzkurs der Europäischen Zentralbank am Tag der Zahlung um. Erlaubt ist auch der monatliche Umsatzsteuer-Umrechnungskurs (R 34c Abs. 1 EStR).
 

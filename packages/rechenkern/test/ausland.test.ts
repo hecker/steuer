@@ -53,10 +53,10 @@ const mitAuftrag = (eintraege: Felder[], rechtsform = "freiberufler"): Einkommen
 const zeilen = (e: Einkommensteuer): unknown[] => e.eintragungen.filter((x) => x.formular.startsWith("Anlage AUS")).map((x) => [x.zeile, x.kennzahl, x.eingabe]);
 
 test("Höchstbetrag wie im amtlichen Beispiel H 34c (3) EStH 2025", () => {
-  const staat = { staat: "Spanien", folge: "steuerpflichtig", quellen: [], arten: [], einkuenfteCent: 650000, anrechenbarCent: 200000, abgezogenCent: 0, grundlage: "" } as const;
+  const staat = { staat: "Spanien", folge: "steuerpflichtig", quellen: [], arten: [], einzeln: [], einkuenfteCent: 650000, anrechenbarCent: 200000, abgezogenCent: 0, grundlage: "" } as const;
   // 21.758 × 6.500 / 101.060 = 1.399,4…, aufgerundet 1.400
-  assert.deepEqual(rechneAn([{ ...staat, quellen: [], arten: [] }], 2175800, 10106000).map((s) => [s.hoechstensCent, s.angerechnetCent]), [[140000, 140000]]);
-  assert.equal(rechneAn([{ ...staat, quellen: [], arten: [] }], 0, 0)[0]?.angerechnetCent, 0);
+  assert.deepEqual(rechneAn([{ ...staat, quellen: [], arten: [], einzeln: [] }], 2175800, 10106000).map((s) => [s.hoechstensCent, s.angerechnetCent]), [[140000, 140000]]);
+  assert.equal(rechneAn([{ ...staat, quellen: [], arten: [], einzeln: [] }], 0, 0)[0]?.angerechnetCent, 0);
 });
 
 test("Spanien: Anrechnung unter und über dem Höchstbetrag, Abzug", () => {
@@ -225,4 +225,46 @@ test("Gemeinsame Vermietung im Ausland bricht in der Feststellung ab", () => {
   const roh = JSON.parse(lies("vermietung-gemeinsam-2025.json")) as Felder;
   assert.ok(leseGrundlage(JSON.stringify(roh)));
   for (const staat of ["Spanien", "USA", "Italien"]) bricht(() => leseGrundlage(JSON.stringify({ ...roh, staat })), /gemeinsame Vermietung im Ausland/);
+});
+
+test("Steuerfreie Miete: jede Wohnung ist ein eigener Eintrag, der sechste kommt in eine zweite Anlage", () => {
+  const mit = (objekte: [string, string, string][]): Einkommensteuer => rechne(2025, [person("Ada", { betrieb: "Test (erfunden)", vermietung: objekte.map(([o]) => o) })], [
+    betrieb(2025, "50000,00"), ausland(objekte.map(([objekt, staat]) => miete(staat, undefined, { objekt }))),
+    ...objekte.map(([objekt, staat, garage]) => wohnung(staat, objekt, 2025, { einnahmen: [{ text: "Miete", art: "miete", betrag: "1000,00", vonMonat: 1, bisMonat: 12 }, { text: "Garage", art: "garage", betrag: garage, datum: "2025-05-05" }] })),
+  ]);
+  const uk = "Vereinigtes Königreich";
+  const zwei = mit([["Haus", uk, "0,50"], ["Turm", uk, "0,60"]]);
+  assert.deepEqual(zeilen(zwei), [[36, "810", "10000"], [37, "811", "10000"]]);
+  // Satz wie im Formular: 49.964 + 20.000 = 69.964, Steuer 0,42 × 69.964 - 10.911,92 = 18.472, also 26,4021 %. 49.964 × 26,4021 % = 13.191,5
+  assert.deepEqual([zwei.progression, zwei.einkommensteuerCent], [{ lohnersatzCent: 0, auslandCent: 2000000, satz: "26,4021" }, 1319100]);
+  const sechs = mit(["A", "B", "C", "D", "E", "F"].map((o, i) => [o, i < 3 ? uk : "USA", "1,00"]));
+  const aus = sechs.eintragungen.filter((x) => x.formular.startsWith("Anlage AUS"));
+  assert.deepEqual(aus.map((x) => [x.formular, x.zeile]), [...[36, 37, 38, 39, 40].map((z) => ["Anlage AUS", z]), ["Anlage AUS (2. Anlage)", 36]]);
+});
+
+test("Anlage AUS Zeile 6 nennt Anlage und Zeile, 2026 nur die Anlage", () => {
+  const sechs = (e: Einkommensteuer): string | undefined => e.eintragungen.find((x) => x.text.includes("Enthalten in"))?.eingabe;
+  assert.equal(sechs(mitHaus(miete("Spanien", "1900,00"))), "Anlage V, Zeile 86");
+  assert.equal(sechs(mitAuftrag([auftrag("Brasilien", "20000,00", "5000,00", "4000,00")])), "Anlage S, Zeile 6");
+});
+
+test("Der Stand des Verzeichnisses steht nur 2026 und nur ohne Abkommen im Ergebnis", () => {
+  const hinweis = (jahr: number, staat: string): boolean => {
+    const e = rechne(jahr, [person("Ada", { vermietung: ["Haus"] })], [wohnung(staat, "Haus", jahr, jahr === 2026 ? { gebaeude: { erwerb: "kauf", fertigstellungsjahr: 1980, uebergang: "2015-01-01", gebaeudekosten: "100000,00", bodenkosten: "20000,00", abschreibung: "linear", bisherAbgeschrieben: "22000,00", nachtraeglicheKosten: [] } } : {}), ausland([miete(staat, "1,00")], { jahr })]);
+    if (jahr === 2026) assert.equal(e.eintragungen.find((x) => x.text.includes("Enthalten in"))?.eingabe, "Anlage V");
+    return e.hinweise.some((h) => h.includes(`„${staat}“`) && h.includes("Stand 01.01.2025"));
+  };
+  assert.deepEqual([hinweis(2026, "Peru"), hinweis(2025, "Peru"), hinweis(2026, "Spanien")], [true, false, false]);
+});
+
+test("Anlage V warnt selbst bei Verlust außerhalb der EU", () => {
+  // 12.000 - 2.000 - 10.000 = 0, mit einem Cent mehr Kosten ein Verlust
+  const hinweise = (staat: string, kosten: string): string => berechneAnlageV(leseVermietung(wohnung(staat, "Haus", 2025, { ausgaben: [{ text: "Dach", art: "sonstige", betrag: kosten, datum: "2025-05-05" }] }))).hinweise.join("\n");
+  for (const staat of ["USA", "Schweiz"]) {
+    assert.match(hinweise(staat, "10000,01"), /§ 2a EStG/);
+    assert.doesNotMatch(hinweise(staat, "10000,00"), /§ 2a EStG/);
+  }
+  assert.doesNotMatch(hinweise("USA", "10000,01"), /erhöht aber deinen Steuersatz/);
+  assert.match(hinweise("USA", "10000,00"), /erhöht aber deinen Steuersatz/);
+  assert.doesNotMatch(hinweise("Spanien", "10000,01"), /§ 2a EStG/);
 });
