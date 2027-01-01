@@ -58,13 +58,7 @@ const stufen = [feste.start, feste.ratgeber, ...(gruppe.pfad ? [{ name: gruppe.n
       <p>{kurz}</p>
       <p class="leise">
         Von <a href="/warum#autor">{config.kontakt.name}</a>, kein Steuerberater. Veröffentlicht am
-        <time datetime={veroeffentlicht}>{datum(veroeffentlicht, true)}</time>{
-          geaendert !== veroeffentlicht && (
-            <>
-              , geändert am <time datetime={geaendert}>{datum(geaendert, true)}</time>
-            </>
-          )
-        }, Quellen geprüft am <time datetime={geprueft}>{datum(geprueft, true)}</time>.
+        <time datetime={veroeffentlicht}>{datum(veroeffentlicht, true)}</time>{geaendert !== veroeffentlicht && <Fragment>, geändert am <time datetime={geaendert}>{datum(geaendert, true)}</time></Fragment>}, Quellen geprüft am <time datetime={geprueft}>{datum(geprueft, true)}</time>.
       </p>
       <Inhalt punkte={[...headings.filter(({ depth }) => depth === 2).map(({ text, slug }) => ({ titel: text, id: slug })), { titel: 'Quellen', id: 'quellen' }]} />
     </div>
