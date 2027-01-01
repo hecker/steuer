@@ -1,5 +1,29 @@
-import { type Schenkungsergebnis, SteuernFehler, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Firmenanteilergebnis, type Schenkungsergebnis, type Ueberwachung, SteuernFehler, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
+
+const zahl = (n: number): string => String(n).replace(".", ",");
+
+function fristenText(u: Ueberwachung): string[] {
+  const { lohnsumme, ausschuettung } = u;
+  return [
+    "", `Danach ${u.jahre} Jahre aufpassen, bis ${tagAlsText(u.ende)}. Prüf jedes Jahr nach dem Jahresabschluss:`,
+    "- Anteil behalten, Stammkapital nicht zurückzahlen, keine wichtigen Teile des Betriebs verkaufen",
+    `- Ausschüttungen: höchstens ${alsText(ausschuettung.freiCent)} mehr als Gewinne und Einlagen, gezählt bis ${tagAlsText(ausschuettung.bis)}${ausschuettung.zuVielCent === null ? "" : `. Bisher zu viel: ${alsText(ausschuettung.zuVielCent)}`}`,
+    lohnsumme
+      ? `- Löhne: zusammen mindestens ${alsText(lohnsumme.mindestensCent)} (${lohnsumme.prozent} % der Ausgangslohnsumme)${lohnsumme.bisherCent === null || lohnsumme.fehltCent === null ? "" : `. Bisher ${alsText(lohnsumme.bisherCent)}, es fehlen ${alsText(lohnsumme.fehltCent)}`}. Wird das verfehlt: Anzeige bis ${tagAlsText(lohnsumme.anzeigeBis)}`
+      : "- Löhne: keine Mindestsumme nach deinen Angaben",
+    "", ...tabelle(["Verkauf des ganzen Anteils", "Vom Abschlag bleiben"], u.zeitraeume.map((z) => [`${tagAlsText(z.von)} bis ${tagAlsText(z.bis)}`, `${z.bleibt} von ${u.jahre} Teilen`]), [1]),
+    "Der Abzugsbetrag fällt bei einem Verkauf des ganzen Anteils immer weg. Die Nachsteuer rechnet das Programm nicht.",
+  ];
+}
+
+function firmenanteilText(f: Firmenanteilergebnis): string[] {
+  return [
+    "", `Anteil an ${f.gesellschaft}: Wert ${alsText(f.wertCent)}, davon steuerfrei ${alsText(f.steuerfreiCent)}`,
+    f.beguenstigt ? `Begünstigt mit ${f.abschlag} % Abschlag auf ${alsText(f.beguenstigtCent)}` : `Nicht begünstigt: ${f.grund}`,
+    ...(f.quoten ? [`Verwaltungsvermögen: ${zahl(f.quoten.test90)} % für die Grenze von 90 %, ${zahl(f.quoten.test20)} % für die Grenze von 20 %`] : []),
+  ];
+}
 
 export function schenkungText(s: Schenkungsergebnis): string {
   const schenkung = s.art === "schenkung";
@@ -8,11 +32,13 @@ export function schenkungText(s: Schenkungsergebnis): string {
     "",
     `Voraussichtliche Steuer: ${alsText(s.steuerCent)}`,
     `Steuerklasse ${"I".repeat(s.steuerklasse)}, persönlicher Freibetrag ${alsText(s.freibetragCent)} (${s.verhaeltnis})`,
+    ...(s.firmenanteil ? firmenanteilText(s.firmenanteil) : []),
     "", s.anzeige.noetig && s.anzeige.frist ? `Anzeige beim Finanzamt${s.anzeige.beschenkter ? " durch den Schenker" : ""}: bis ${tagAlsText(s.anzeige.frist)} (${s.anzeige.fristText})` : "Anzeige beim Finanzamt: nach deinen Angaben nicht nötig",
     ...(s.anzeige.beschenkter ? [`Anzeige durch den Beschenkten: bis ${tagAlsText(s.anzeige.beschenkter.frist)} (${s.anzeige.beschenkter.fristText})`] : []),
     s.anzeige.grund,
     ...(s.brief ? ["Vorlage für den Brief: derselbe Befehl mit --schreiben"] : []),
     ...s.rechnung.flatMap((r) => ["", ...tabelle([r.titel, ""], r.schritte.map((z) => [z.text, alsText(z.betragCent)]), [1])]),
+    ...(s.firmenanteil?.ueberwachung ? fristenText(s.firmenanteil.ueberwachung) : []),
     ...(schenkung ? [
       "", `Freibetrag für weitere Schenkungen von ${s.von}: noch ${alsText(s.freibetragRestCent)}`,
       ...s.zaehltNichtMehr.map((z) => `- ${alsText(z.wertCent)} vom ${tagAlsText(z.am)} zählen ab ${tagAlsText(z.ab)} nicht mehr mit`),

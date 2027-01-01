@@ -21,6 +21,7 @@ import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offenlegung/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
+import { FIRMENANTEIL_AUSSCHLUESSE } from "./schenkung/firmenanteil-format.ts";
 import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_NICHT_UNTERSTUETZT } from "./schenkung/format.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
@@ -190,11 +191,11 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
   },
   {
-    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt",
-    fuerWen: "Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben",
+    titel: "Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, GmbH-Anteil und Anzeige an das Finanzamt",
+    fuerWen: "Privatpersonen, die Geld, Wertpapiere, Gegenstände oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben",
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(SCHENKUNG_AUSSCHLUESSE),
+    ausschluesse: [...Object.values(SCHENKUNG_AUSSCHLUESSE), ...Object.values(FIRMENANTEIL_AUSSCHLUESSE).map((t) => `Firmenanteil: ${t}`)],
   },
   {
     titel: "Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag",

@@ -80,6 +80,8 @@ export * from "./gewerbesteuer/format.ts";
 export { leseGewerbesteuerangaben } from "./gewerbesteuer/lesen.ts";
 export { type Gewerbesteuererklaerung, berechneGewerbesteuererklaerung } from "./gewerbesteuer/gewerbesteuer.ts";
 export * from "./schenkung/format.ts";
+export * from "./schenkung/firmenanteil-format.ts";
+export type { Firmenanteilergebnis, Ueberwachung } from "./schenkung/firmenanteil.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
 export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";

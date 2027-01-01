@@ -1,6 +1,7 @@
 /** Die Schenkungsdatei: eine Schenkung oder ein Erbfall, aus Sicht einer Person, die etwas bekommt. */
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import { FIRMENANTEIL_NICHT_UNTERSTUETZT, type Firmenanteil } from "./firmenanteil-format.ts";
 
 export const SCHENKUNG_FORMAT = "steuern-schenkung/1";
 
@@ -30,7 +31,7 @@ export type Urkunde = (typeof URKUNDEN)[number];
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const SCHENKUNG_AUSSCHLUESSE = {
   immobilie: "Zum Erwerb gehört ein Haus, eine Wohnung oder ein Grundstück, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie bestimmt.",
-  betrieb: "Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Anteile an einer nicht börsennotierten GmbH oder AG oder Land- und Forstwirtschaft, oder das war bei einem früheren Erwerb so.",
+  betrieb: "Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Aktien einer nicht börsennotierten AG, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH, oder zu einem früheren Erwerb gehörte Firmenvermögen. Ein Anteil an genau einer GmbH oder UG geht über den Abschnitt „firmenanteil“.",
   nutzungsrecht: "Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, z. B. Nießbrauch oder Wohnrecht, oder der Erwerb besteht aus einem solchen Recht.",
   steuerUebernommen: "Der Schenker oder jemand anderes übernimmt die Steuer.",
   auslandOhneInland: "Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.",
@@ -64,6 +65,8 @@ export interface Schenkungsdatei {
   urkunde: Urkunde;
   auslandsvermoegen: boolean;
   positionen: Erwerbsposten[];
+  /** Anteil an einer GmbH oder UG, sonst null */
+  firmenanteil: Firmenanteil | null;
   abzuege: Erwerbsposten[];
   /** nur im Erbfall */
   erbfallkosten: { nachgewiesen: Cent; pauschale: Cent } | null;
@@ -81,5 +84,6 @@ export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen trägst du selbst ein",
   "Wer was erbt, Testament, Pflichtteil und Erbvertrag",
   "Schenkungen, die zurückgefordert oder zurückgegeben wurden",
+  ...FIRMENANTEIL_NICHT_UNTERSTUETZT,
   "Die amtliche Steuererklärung. Das Finanzamt fordert sie an, wenn es sie braucht",
 ];

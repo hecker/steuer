@@ -1,8 +1,10 @@
 import { AUSKUNFT_VORHER } from "../auskunft/format.ts";
 import { type Tag, jahrVon, landesfeiertage, monatsende, naechsterWerktag, tagAlsText } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { SCHENKUNG_NICHT_UNTERSTUETZT, type FruehererErwerb, type Schenkungsdatei, type Steuerklasse, VERHAELTNISSE } from "./format.ts";
+import { type Firmenanteilergebnis, berechneFirmenanteil } from "./firmenanteil.ts";
 import { leseSchenkung } from "./lesen.ts";
 import { abgerundet, einordnung, nachJahren, steuer, versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
 
@@ -21,6 +23,8 @@ export interface Schenkungsergebnis {
   freibetragCent: Cent;
   /** Wert des Erwerbs nach Abzügen, vor dem Freibetrag */
   wertCent: Cent;
+  /** Wert und Steuerbefreiung eines GmbH-Anteils, mit Fristen danach. Sonst null */
+  firmenanteil: Firmenanteilergebnis | null;
   /** Steuer, die das Finanzamt voraussichtlich festsetzt */
   steuerCent: Cent;
   rechnung: { titel: string; schritte: Rechenschritt[] }[];
@@ -35,6 +39,9 @@ export interface Schenkungsergebnis {
   quellen: Quelle[];
   nichtUnterstuetzt: readonly string[];
 }
+
+/** Quellen, die nur für den Anteil an einer Firma zählen */
+const NUR_FIRMENANTEIL = /^(erbstg13|handbuch13|erbstg19a|handbuch19a|bewg)/;
 
 /** Gleicher Tag nach `monate` Monaten, sonst der letzte des Monats (§ 188 Abs. 2 und 3 BGB). */
 function nachMonaten(t: Tag, monate: number): Tag {
@@ -65,11 +72,11 @@ function fristAb(kenntnis: Tag, wissen: Wissen, hinweise: string[]): Anzeigefris
 function anzeige(d: Schenkungsdatei, wissen: Wissen, hinweise: string[]): Schenkungsergebnis["anzeige"] {
   const unnoetig = (grund: string) => ({ noetig: false, grund, frist: null, fristText: null, beschenkter: null });
   if (d.urkunde === "deutscher-notar") return unnoetig("Ein deutscher Notar hat die Schenkung beurkundet und meldet sie (§ 30 Abs. 3 Satz 2 ErbStG).");
-  if (d.urkunde === "testament-eroeffnet" && !d.auslandsvermoegen) {
+  if (d.urkunde === "testament-eroeffnet" && !d.auslandsvermoegen && !d.firmenanteil) {
     hinweise.push("Ohne eigene Anzeige geht es nur, wenn du aus dem eröffneten Testament oder Erbvertrag erbst und daraus klar hervorgeht, wie du mit dem Verstorbenen verwandt bist. Im Zweifel anzeigen.");
     return unnoetig("Ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul hat das Testament oder den Erbvertrag eröffnet (§ 30 Abs. 3 Satz 1 ErbStG).");
   }
-  if (d.art === "erbfall") return { noetig: true, grund: "Wer erbt, muss das schriftlich anzeigen (§ 30 Abs. 1 ErbStG).", ...fristAb(d.bekanntSeit, wissen, hinweise), beschenkter: null };
+  if (d.art === "erbfall") return { noetig: true, grund: `Wer erbt, muss das schriftlich anzeigen (§ 30 Abs. 1 ErbStG).${d.firmenanteil ? " Gehört ein GmbH-Anteil dazu, gilt das auch nach einem eröffneten Testament (§ 30 Abs. 3 Satz 1 ErbStG)." : ""}`, ...fristAb(d.bekanntSeit, wissen, hinweise), beschenkter: null };
   // Der Schenker kennt die Schenkung ab dem Tag der Ausführung, auch wenn der Beschenkte erst später davon erfährt.
   const schenker = fristAb(d.am, wissen, hinweise);
   const beschenkter = d.bekanntSeit > d.am ? fristAb(d.bekanntSeit, wissen, hinweise) : null;
@@ -83,7 +90,7 @@ function anzeige(d: Schenkungsdatei, wissen: Wissen, hinweise: string[]): Schenk
 const verhaeltnisImBrief = (d: Schenkungsdatei): string =>
   d.verhaeltnis === "sonstige" ? "[eintragen, z. B. Großneffe oder Lebensgefährtin]" : `[genau eintragen, zur Auswahl: ${VERHAELTNISSE[d.verhaeltnis]}]`;
 
-function brief(d: Schenkungsdatei): string {
+function brief(d: Schenkungsdatei, anteil: Firmenanteilergebnis | null): string {
   const schenkung = d.art === "schenkung";
   const geber = schenkung ? "Schenker" : "Verstorbene Person";
   const person = (wer: string, name: string): string[] => [`${wer}: ${name}`, "  Steuer-Identifikationsnummer: [eintragen]", "  Beruf: [eintragen]", `  ${wer === "Verstorbene Person" ? "Letzte Anschrift" : "Anschrift"}: [eintragen]`];
@@ -94,13 +101,23 @@ function brief(d: Schenkungsdatei): string {
     ...person(geber, d.von), ...person(schenkung ? "Beschenkte Person" : "Erwerber", d.an), "",
     ...(schenkung ? [`Ausgeführt am: ${tagAlsText(d.am)}`, ...(d.bekanntSeit > d.am ? [`Der beschenkten Person bekannt seit: ${tagAlsText(d.bekanntSeit)}`] : []), "Rechtsgrund: Schenkung"] : [`Todestag: ${tagAlsText(d.am)}`, "Sterbeort: [eintragen]", `Kenntnis seit: ${tagAlsText(d.bekanntSeit)}`, "Rechtsgrund: [gesetzliche Erbfolge, Testament, Vermächtnis oder Pflichtteil]"]),
     `Verhältnis des Erwerbers: ${verhaeltnisImBrief(d)}`, "",
-    "Gegenstand und Wert:", ...d.positionen.map((p) => `- ${p.was}: ${alsText(p.betrag)}`),
+    "Gegenstand und Wert:",
+    ...(d.firmenanteil && anteil ? [`- Geschäftsanteil an ${d.firmenanteil.gesellschaft}, Nennbetrag ${alsText(d.firmenanteil.uebertragen)}: ${alsText(anteil.wertCent)}`] : []),
+    ...d.positionen.map((p) => `- ${p.was}: ${alsText(p.betrag)}`),
     ...(d.abzuege.length > 0 ? ["Davon gehen ab:", ...d.abzuege.map((p) => `- ${p.was}: ${alsText(p.betrag)}`)] : []), "",
     ...(d.fruehere.length > 0
       ? ["Frühere Zuwendungen derselben Person:", ...d.fruehere.map((f) => `- ${tagAlsText(f.am)}: [Art eintragen], ${alsText(f.wert)}`)]
       : ["Frühere Zuwendungen derselben Person: keine"]),
     "", "Mit freundlichen Grüßen", "", "", schenkung ? "[Unterschriften von Schenker und beschenkter Person]" : "[Unterschrift]",
   ].join("\n");
+}
+
+/** Entlastungsbetrag. Gerundet wie in H E 19a.2 und 19a.3: Anteil und eigene Steuer nach oben, Steuer nach Klasse I nach unten. */
+function entlastung(rest: Cent, anfall: Cent, eigeneSteuer: Cent, steuerKlasse1: Cent) {
+  const hundertstel = (BigInt(rest) * 10_000n + BigInt(anfall) - 1n) / BigInt(anfall);
+  const eigenCent = Number((BigInt(eigeneSteuer) * hundertstel + 999_999n) / 1_000_000n) * 100;
+  const klasse1Cent = Number((BigInt(steuerKlasse1) * hundertstel) / 1_000_000n) * 100;
+  return { anteilProzent: Number(hundertstel) / 100, eigenCent, klasse1Cent, entlastungCent: Math.min(eigeneSteuer, Math.max(0, eigenCent - klasse1Cent)) };
 }
 
 /** Schenkung- und Erbschaftsteuer für einen Erwerb, mit früheren Erwerben derselben Person (§§ 10, 14 bis 19 ErbStG). */
@@ -110,7 +127,15 @@ export function berechneSchenkung(inhalt: string, heute: Tag): Schenkungsergebni
   const { klasse, freibetragCent } = einordnung(d.verhaeltnis, d.art, wissen);
   const hinweise: string[] = [];
 
-  const erwerb: Rechenschritt[] = [...d.positionen.map((p) => ({ text: p.was, betragCent: p.betrag })), ...d.abzuege.map((p) => ({ text: p.was, betragCent: -p.betrag }))];
+  const firma = d.firmenanteil ? berechneFirmenanteil(d.firmenanteil, d.am, heute, wissen) : null;
+  if (firma) hinweise.push(...firma.hinweise);
+  const erwerb: Rechenschritt[] = [
+    ...(firma ? [{ text: `Anteil an ${firma.gesellschaft}`, betragCent: firma.wertCent }] : []),
+    ...(firma && firma.steuerfreiCent > 0 ? [{ text: "Davon steuerfrei als Firmenvermögen", betragCent: -firma.steuerfreiCent }] : []),
+    ...d.positionen.map((p) => ({ text: p.was, betragCent: p.betrag })), ...d.abzuege.map((p) => ({ text: p.was, betragCent: -p.betrag })),
+  ];
+  // Ohne Erbfallkosten und Freibetrag (R E 19a.2 Abs. 1)
+  const vermoegensanfall = summe(erwerb.map((s) => s.betragCent));
   if (d.erbfallkosten) {
     const { nachgewiesen, pauschale } = d.erbfallkosten;
     const abzug = Math.max(nachgewiesen, pauschale);
@@ -118,7 +143,7 @@ export function berechneSchenkung(inhalt: string, heute: Tag): Schenkungsergebni
   }
   const wertCent = Math.max(0, summe(erwerb.map((s) => s.betragCent)));
   erwerb.push({ text: "Wert des Erwerbs", betragCent: wertCent });
-  const rechnung = [{ titel: d.art === "schenkung" ? "Was geschenkt wurde" : "Was geerbt wurde", schritte: erwerb }];
+  const rechnung = [...(firma?.rechnung ?? []), { titel: d.art === "schenkung" ? "Was geschenkt wurde" : "Was geerbt wurde", schritte: erwerb }];
 
   // Mehr als den Erwerb selbst kann dieser Freibetrag nicht mindern, er gilt nicht für frühere Schenkungen.
   const versorgung = Math.min(versorgungsfreibetrag(d, wissen), wertCent);
@@ -172,6 +197,17 @@ export function berechneSchenkung(inhalt: string, heute: Tag): Schenkungsergebni
     );
     if (hoechstens < mindestens) rechnung.push({ titel: "Obergrenze: die Hälfte dieses Erwerbs (§ 14 Abs. 3 ErbStG)", schritte: [{ text: "Höchste Steuer", betragCent: hoechstens }] });
   }
+  if (firma && firma.restCent > 0 && firma.abschlag === wissen.wert("abschlagRegel") && klasse !== 1 && steuerCent > 0) {
+    if (fruehere.length > 0) throw new SteuernFehler("Auf den Teil des Firmenanteils, der zu versteuern ist, gibt es in Steuerklasse II und III eine Entlastung (§ 19a ErbStG). Zusammen mit früheren Schenkungen derselben Person rechnet das Programm sie nicht. Bitte an eine Steuerberatung wenden.");
+    const e = entlastung(firma.restCent, vermoegensanfall, steuerCent, steuer(allein, 1, wissen).steuerCent);
+    steuerCent -= e.entlastungCent;
+    rechnung.push({ titel: `Entlastung für Firmenvermögen: Steuersatz wie Steuerklasse I (§ 19a ErbStG), Anteil ${String(e.anteilProzent).replace(".", ",")} %`, schritte: [
+      { text: `Anteil an der Steuer nach Klasse ${"I".repeat(klasse)}`, betragCent: e.eigenCent },
+      { text: "Anteil an der Steuer nach Klasse I", betragCent: -e.klasse1Cent },
+      { text: "Entlastung", betragCent: e.entlastungCent },
+      { text: "Steuer danach", betragCent: steuerCent },
+    ] });
+  }
   if (steuerCent > 0 && steuerCent <= wissen.wert("kleinbetrag")) {
     hinweise.push(`Gerechnet sind ${alsText(steuerCent)}. Bis ${alsText(wissen.wert("kleinbetrag"))} setzt das Finanzamt keine Steuer fest (§ 22 ErbStG).`);
     steuerCent = 0;
@@ -183,17 +219,18 @@ export function berechneSchenkung(inhalt: string, heute: Tag): Schenkungsergebni
   if (a.frist && a.frist < heute) hinweise.unshift(`Die Frist für die Anzeige ist ${a.beschenkter ? "für den Schenker " : ""}am ${tagAlsText(a.frist)} abgelaufen${a.beschenkter && a.beschenkter.frist < heute ? `, für den Beschenkten am ${tagAlsText(a.beschenkter.frist)}` : ""}. Ist sie noch nicht beim Finanzamt, hol sie sofort nach. Eine verschwiegene Schenkung oder Erbschaft kann Steuerhinterziehung sein.`);
   if (a.noetig && steuerCent === 0) hinweise.push("Auch ohne Steuer gehört der Erwerb angezeigt: Das Finanzamt zählt ihn zehn Jahre lang mit.");
   hinweise.push("Zu zahlen ist erst nach dem Bescheid. Eine Steuererklärung gibst du nur ab, wenn das Finanzamt sie verlangt. Es muss dir dafür mindestens einen Monat Zeit geben (§ 31 Abs. 1 ErbStG).");
-  if (jahrVon(d.am) >= 2027) hinweise.push("Ein Verfahren zur Erbschaftsteuer liegt beim Bundesverfassungsgericht. Gerechnet ist mit dem Gesetz, Stand 01.01.2027. Prüf vor größeren Schritten, ob es sich geändert hat.");
+  if (firma) hinweise.unshift("Die Steuerbefreiung für Firmenvermögen wird gerade vom Bundesverfassungsgericht geprüft (1 BvR 804/22). Ein Urteil war am 01.01.2027 nicht bekannt. Gerechnet ist mit dem Gesetz von diesem Tag. Ein Urteil kann alles hier ändern. Prüf vor jedem Schritt den Stand und sprich mit einer Steuerberatung.");
+  else if (jahrVon(d.am) >= 2027) hinweise.push("Ein Verfahren zur Erbschaftsteuer liegt beim Bundesverfassungsgericht. Gerechnet ist mit dem Gesetz, Stand 01.01.2027. Prüf vor größeren Schritten, ob es sich geändert hat.");
 
   if (d.art === "schenkung" && d.am > heute) hinweise.push(`Ist vor der Schenkung eine Rechtsfrage offen? ${AUSKUNFT_VORHER}`);
 
   const jahre = wissen.wert("zusammenrechnungJahre");
   return {
-    art: d.art, von: d.von, an: d.an, am: d.am, heute, verhaeltnis: VERHAELTNISSE[d.verhaeltnis], steuerklasse: klasse, freibetragCent, wertCent, steuerCent, rechnung,
+    art: d.art, von: d.von, an: d.an, am: d.am, heute, verhaeltnis: VERHAELTNISSE[d.verhaeltnis], steuerklasse: klasse, freibetragCent, wertCent, firmenanteil: firma, steuerCent, rechnung,
     anzeige: a,
     freibetragRestCent: Math.max(0, freibetragCent - frueherCent - wertCent),
     zaehltNichtMehr: [...fruehere.map((f) => ({ am: f.am, wertCent: f.wert })), { am: d.am, wertCent }].map((e) => ({ ...e, ab: nachJahren(e.am, jahre) })),
-    brief: a.noetig ? brief(d) : null,
-    hinweise, quellen: Object.values(wissen.datei.quellen), nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
+    brief: a.noetig ? brief(d, firma) : null,
+    hinweise, quellen: Object.entries(wissen.datei.quellen).filter(([name]) => firma !== null || !NUR_FIRMENANTEIL.test(name)).map(([, q]) => q), nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
   };
 }

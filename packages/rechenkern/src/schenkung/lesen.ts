@@ -8,6 +8,7 @@ import { HoldingLeser } from "../holding/lesen.ts";
 import {
   type Erwerbsposten, type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
 } from "./format.ts";
+import { leseFirmenanteil } from "./firmenanteil-lesen.ts";
 import { versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
 
 /** So lange nach dem Tod des Vaters gilt ein Kind noch als seines (§ 1593 BGB). Wer bis dahin geboren wird, kann erben (§ 1923 Abs. 2 BGB). */
@@ -59,6 +60,7 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
     urkunde: l.auswahl("urkunde", URKUNDEN),
     auslandsvermoegen: l.antwort("auslandsvermoegen"),
     positionen: l.liste("positionen", posten),
+    firmenanteil: l.hat("firmenanteil") ? leseFirmenanteil(l.abschnitt("firmenanteil"), am, heute, wissen.wert("lohnsummeAbMehrAls1")) : null,
     abzuege: l.liste("abzuege", posten),
     erbfallkosten: erbfall ? leseErbfallkosten(l.abschnitt("erbfallkosten"), wissen.wert("erbfallkostenPauschale")) : null,
     geburtstag: null,
@@ -78,7 +80,11 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   }
   if (datei.urkunde === "testament-eroeffnet" && !erbfall) l.melde("„testament-eroeffnet“ gibt es nur im Erbfall.");
   if (datei.urkunde === "deutscher-notar" && erbfall) l.melde("„deutscher-notar“ gibt es nur bei einer Schenkung. Im Erbfall zählt nur, ob ein Testament oder Erbvertrag in Deutschland eröffnet wurde: dann „testament-eroeffnet“, sonst „keine“. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht.");
-  if (datei.positionen.length === 0) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
+  if (datei.firmenanteil) {
+    if (!erbfall && datei.urkunde === "keine") l.melde("Ein Anteil an einer GmbH geht nur mit Notar über (§ 15 Abs. 3 GmbHG). „urkunde“ muss \"deutscher-notar\" oder \"ausland\" sein.");
+    if (datei.abzuege.length > 0) l.melde("„abzuege“ gehen nicht zusammen mit „firmenanteil“. Schulden und Lasten zählen dann nur zum Teil (§ 10 Abs. 6a ErbStG), und das Programm teilt sie nicht auf. Im Erbfall stehen Beerdigung und Abwicklung unter „erbfallkosten“.");
+  }
+  if (datei.positionen.length === 0 && !datei.firmenanteil) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
   if (am > heute && erbfall) l.melde(`Der Todestag ${tagAlsText(am)} liegt in der Zukunft.`);
   if (datei.bekanntSeit < am) l.melde("„bekanntSeit“ liegt vor „am“.");
   for (const f of datei.fruehere) {
@@ -98,7 +104,7 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   for (const [frage, text] of Object.entries(SCHENKUNG_AUSSCHLUESSE) as [SchenkungAusschluss, string][]) if (a.antwort(frage)) fehler.push(`Nicht unterstützt: ${text}`);
   a.unbekannteFelder();
   l.unbekannteFelder();
-  if (fehler.length === 0 && summe(datei.abzuege.map((p) => p.betrag)) >= summe(datei.positionen.map((p) => p.betrag))) {
+  if (fehler.length === 0 && datei.abzuege.length > 0 && summe(datei.abzuege.map((p) => p.betrag)) >= summe(datei.positionen.map((p) => p.betrag))) {
     fehler.push("Die Abzüge sind so hoch wie der Erwerb oder höher. Es bleibt nichts zu versteuern. Solche Fälle werden nicht unterstützt.");
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);

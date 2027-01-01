@@ -1,0 +1,227 @@
+import { type Tag, jahrVon, landesfeiertage, naechsterWerktag, plusMonate, plusTage, tagAlsText } from "../gemeinsam/datum.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
+import type { Wissen } from "../gemeinsam/wissen.ts";
+import type { Ertragswert, Firmenanteil } from "./firmenanteil-format.ts";
+import { letztesWirtschaftsjahr } from "./firmenanteil-lesen.ts";
+import { nachJahren } from "./tarif.ts";
+
+interface Schritt { text: string; betragCent: Cent }
+interface Block { titel: string; schritte: Schritt[] }
+
+export interface Ueberwachung {
+  /** Letzter Tag der Behaltensfrist und der Lohnsummenfrist */
+  ende: Tag;
+  jahre: number;
+  /** Wird der ganze Anteil in diesem Zeitraum verkauft, bleiben so viele Teile von `jahre` des Abschlags */
+  zeitraeume: { von: Tag; bis: Tag; bleibt: number }[];
+  lohnsumme: { mindestensCent: Cent; prozent: number; bisherCent: Cent | null; fehltCent: Cent | null; anzeigeBis: Tag } | null;
+  ausschuettung: { bis: Tag; freiCent: Cent; zuVielCent: Cent | null };
+}
+
+export interface Firmenanteilergebnis {
+  gesellschaft: string;
+  /** Wert des übertragenen Anteils vor der Steuerbefreiung */
+  wertCent: Cent;
+  beguenstigt: boolean;
+  /** Warum der Anteil nicht begünstigt ist */
+  grund: string | null;
+  beguenstigtCent: Cent;
+  steuerfreiCent: Cent;
+  /** Teil des begünstigten Vermögens, der trotzdem zu versteuern ist. Auf ihn gibt es die Entlastung nach § 19a ErbStG */
+  restCent: Cent;
+  /** Abschlag in Prozent, null ohne Begünstigung */
+  abschlag: number | null;
+  /** Anteil des Verwaltungsvermögens in Prozent, zwei Nachkommastellen, für 90 % und für 20 % */
+  quoten: { test90: number; test20: number } | null;
+  rechnung: Block[];
+  hinweise: string[];
+  ueberwachung: Ueberwachung | null;
+}
+
+const EURO = 100n;
+/** a · b / c auf volle Euro nach oben. So runden die amtlichen Beispiele, zugunsten des Steuerpflichtigen (H E 13b.9, 13b.25). */
+const euroAuf = (a: Cent, b: number, c: number): Cent => {
+  const nenner = BigInt(c) * EURO;
+  return Number((BigInt(a) * BigInt(b) + nenner - 1n) / nenner) * 100;
+};
+const quote = (teil: Cent, ganzes: Cent): number => anteil(teil, 10_000, ganzes) / 100;
+/** Vergleich ohne Rundung: teil/ganzes gegen satz % */
+const mindestens = (teil: Cent, ganzes: Cent, satz: number): boolean => BigInt(teil) * 100n >= BigInt(ganzes) * BigInt(satz);
+const ueber = (teil: Cent, ganzes: Cent, satz: number): boolean => BigInt(teil) * 100n > BigInt(ganzes) * BigInt(satz);
+
+/** Wert der ganzen Gesellschaft aus eigenen Zahlen (§§ 199 bis 203, § 11 Abs. 2 Satz 3 BewG) */
+function ertragswert(e: Ertragswert, wissen: Wissen): { wertCent: Cent; block: Block } {
+  const satz = wissen.wert("ertragsteuerAbschlag");
+  const faktor = wissen.wert("kapitalisierungsfaktor");
+  const ergebnisse = e.jahre.map((j) => {
+    const vorSteuern = j.gewinn + j.hinzu - j.ab;
+    return { text: `Betriebsergebnis bis ${tagAlsText(j.endetAm)}, nach ${satz} % für Steuern`, betragCent: vorSteuern > 0 ? vorSteuern - prozent(vorSteuern, satz) : vorSteuern };
+  });
+  const gesamt = summe(ergebnisse.map((x) => x.betragCent));
+  if (gesamt <= 0) throw new SteuernFehler("Die drei Jahre ergeben zusammen keinen Gewinn. Wie dann zu bewerten ist, entscheidet das Programm nicht. Nötig ist ein Gutachten.");
+  const jahresertrag = anteil(gesamt, 1, e.jahre.length);
+  const ertrag = anteil(gesamt, Math.round(faktor * 100), e.jahre.length * 100);
+  const nachErtrag = ertrag + e.nichtNotwendig + e.beteiligungen + e.jungeEinlagen;
+  const wertCent = Math.max(nachErtrag, e.substanzwert);
+  return { wertCent, block: { titel: "Wert der ganzen Gesellschaft, vereinfachtes Ertragswertverfahren", schritte: [
+    ...ergebnisse,
+    { text: "Durchschnitt der drei Jahre", betragCent: jahresertrag },
+    { text: `Durchschnitt mal ${String(faktor).replace(".", ",")}`, betragCent: ertrag },
+    { text: "Vermögen, das der Betrieb nicht braucht", betragCent: e.nichtNotwendig },
+    { text: "Beteiligungen", betragCent: e.beteiligungen },
+    { text: "Einlagen der letzten zwei Jahre", betragCent: e.jungeEinlagen },
+    { text: "Zusammen", betragCent: nachErtrag },
+    { text: "Substanzwert, mindestens anzusetzen", betragCent: e.substanzwert },
+    { text: "Wert der Gesellschaft", betragCent: wertCent },
+  ] } };
+}
+
+/** Mindestbeteiligung, allein oder mit Poolvertrag (§ 13b Abs. 1 Nr. 3 ErbStG). null: erfüllt */
+function zuKlein(f: Firmenanteil, wissen: Wissen): string | null {
+  const grenze = wissen.wert("mindestbeteiligung");
+  if (ueber(f.beteiligungVorher, f.stammkapital, grenze)) return null;
+  const allein = `Der Schenker oder Verstorbene hielt nicht mehr als ${grenze} % am Stammkapital`;
+  if (!f.pool) return `${allein}, und es gibt keinen Poolvertrag.`;
+  if (!f.pool.verfuegung || !f.pool.stimmrecht || !f.pool.schriftlich) return `${allein}, und der Poolvertrag erfüllt nicht alle Bedingungen: gleiche Regeln für die Weitergabe, einheitliche Stimmen und schriftlich am Tag der Übertragung.`;
+  return ueber(f.pool.beteiligung, f.stammkapital, grenze) ? null : `Auch alle Mitglieder des Pools zusammen hielten nicht mehr als ${grenze} % am Stammkapital.`;
+}
+
+interface Werte { wert: Cent; vermoegen: Cent; jung: Cent; geld: Cent; jungesGeld: Cent; schulden: Cent }
+
+/** Was vom Anteil begünstigt ist, nach dem amtlichen Rechenschema (R E 13b.9 Abs. 2) */
+function beguenstigtesVermoegen(w: Werte, f: Firmenanteil, wissen: Wissen) {
+  const sockelSatz = wissen.wert("finanzmittelSockel");
+  const freiSatz = wissen.wert("verwaltungsvermoegenUnschaedlich");
+  const grenze90 = wissen.wert("verwaltungsvermoegenZuViel");
+  const geldOhneJung = w.geld - w.jungesGeld;
+  const brutto = w.vermoegen + w.geld;
+  const nachSchulden = w.vermoegen + w.jungesGeld + Math.max(0, geldOhneJung - w.schulden);
+  const zuViel = mindestens(brutto, w.wert, grenze90);
+  if (zuViel && f.hauptzweckBetrieb && !mindestens(nachSchulden, w.wert, grenze90)) {
+    throw new SteuernFehler(`Der Anteil besteht zu mindestens ${grenze90} % aus Verwaltungsvermögen, wenn man Geld und Forderungen voll zählt, aber zu weniger, wenn man die Schulden davon abzieht. Nach dem Gesetz wäre nichts begünstigt. Der Bundesfinanzhof hat das für Handelsfirmen anders entschieden (II R 49/21). Was hier gilt, entscheidet das Programm nicht. Bitte an eine Steuerberatung wenden.`);
+  }
+  const sockel = f.hauptzweckBetrieb ? prozent(w.wert, sockelSatz) : 0;
+  const geldZuViel = Math.max(0, geldOhneJung - w.schulden - sockel);
+  const restSchulden = w.schulden - Math.min(w.schulden, geldOhneJung);
+  const saldo = w.vermoegen - w.jung + geldZuViel;
+  const anteiligeSchulden = Math.min(saldo, euroAuf(restSchulden, saldo, w.wert + restSchulden));
+  const netto = saldo - anteiligeSchulden;
+  const basis = Math.max(0, w.wert - netto - w.jung - w.jungesGeld);
+  const unschaedlich = Math.min(netto, euroAuf(basis, freiSatz, 100));
+  const steuerpflichtig = Math.min(w.wert, netto - unschaedlich + w.jung + w.jungesGeld);
+  const block: Block = { titel: `Verwaltungsvermögen im Anteil (§ 13b ErbStG)`, schritte: [
+    { text: "Verwaltungsvermögen ohne Geld", betragCent: w.vermoegen },
+    { text: "Davon jünger als zwei Jahre", betragCent: -w.jung },
+    { text: "Geld und Forderungen", betragCent: w.geld },
+    { text: "Davon in zwei Jahren eingelegt", betragCent: -w.jungesGeld },
+    { text: "Schulden, mit dem Geld verrechnet", betragCent: -(w.schulden - restSchulden) },
+    { text: f.hauptzweckBetrieb ? `Geld bis ${sockelSatz} % des Werts zählt nicht` : "Freier Sockel für Geld: keiner ohne Betrieb", betragCent: -Math.min(sockel, Math.max(0, geldOhneJung - w.schulden)) },
+    { text: "Zwischensumme", betragCent: saldo },
+    { text: "Anteilige übrige Schulden", betragCent: -anteiligeSchulden },
+    { text: `Unschädlich, höchstens ${freiSatz} % des übrigen Werts`, betragCent: -unschaedlich },
+    { text: "Junges Verwaltungsvermögen und junges Geld, immer voll", betragCent: w.jung + w.jungesGeld },
+    { text: "Nicht begünstigt", betragCent: steuerpflichtig },
+  ] };
+  return { zuViel, block, beguenstigt: w.wert - steuerpflichtig, quoten: { test90: quote(brutto, w.wert), test20: quote(w.vermoegen + geldZuViel + w.jungesGeld, w.wert) }, zuVielFuer100: ueber(w.vermoegen + geldZuViel + w.jungesGeld, w.wert, wissen.wert("optionVerwaltungsvermoegen")) };
+}
+
+const fristende = (t: Tag, monate: number): Tag => naechsterWerktag(plusMonate(t, monate));
+
+function ueberwachung(f: Firmenanteil, am: Tag, heute: Tag, option: boolean, wissen: Wissen, hinweise: string[]): Ueberwachung {
+  const art = option ? "Option" : "Regel";
+  const jahre = wissen.wert(`behaltensfrist${art}`);
+  const ende = nachJahren(am, jahre);
+  const { stand } = f;
+  const vorbei = stand !== null && stand.bis >= ende;
+  if (stand && stand.bis > ende) hinweise.push(`Die Frist endete am ${tagAlsText(ende)}. Löhne nach diesem Tag zählen nicht mehr mit. Prüf, ob sie in „stand“ enthalten sind.`);
+
+  let lohnsumme: Ueberwachung["lohnsumme"] = null;
+  const stufe = [1, 2, 3].filter((i) => f.beschaeftigte > wissen.wert(`lohnsummeAbMehrAls${i}`)).length;
+  if (stufe > 0 && f.ausgangslohnsumme > 0) {
+    const satz = wissen.wert(`lohnsumme${art}${stufe}`);
+    const mindestensCent = prozent(f.ausgangslohnsumme, satz);
+    const anzeigeBis = fristende(ende, wissen.wert("anzeigeLohnsummeMonate"));
+    const fehltCent = stand ? Math.max(0, mindestensCent - stand.lohnsumme) : null;
+    lohnsumme = { mindestensCent, prozent: satz, bisherCent: stand?.lohnsumme ?? null, fehltCent, anzeigeBis };
+    const feiertag = landesfeiertage(jahrVon(anzeigeBis)).get(anzeigeBis);
+    if (feiertag) hinweise.push(`Der ${tagAlsText(anzeigeBis)} ist in manchen Bundesländern ein Feiertag (${feiertag}). Richte dich trotzdem nach diesem Tag.`);
+    if (vorbei && fehltCent) hinweise.unshift(`Die Mindestlohnsumme ist um ${alsText(fehltCent)} verfehlt. Melde das dem Finanzamt schriftlich bis ${tagAlsText(anzeigeBis)}${anzeigeBis < heute ? ". Diese Frist ist abgelaufen, hol es sofort nach" : ""}. Der Abschlag sinkt um denselben Prozentsatz, um den der Lohn zu niedrig war (§ 13a Abs. 3 Satz 5 und Abs. 7 ErbStG).`);
+  }
+
+  const bis = letztesWirtschaftsjahr(f.wirtschaftsjahrEnde, ende);
+  const freiCent = wissen.wert("ausschuettungFrei");
+  const zuVielCent = stand ? Math.max(0, stand.ausschuettungen - stand.gewinneUndEinlagen - freiCent) : null;
+  if (stand && zuVielCent) {
+    hinweise.unshift(stand.bis < bis
+      ? `Bisher sind ${alsText(zuVielCent)} zu viel ausgeschüttet. Bleibt es bis ${tagAlsText(bis)} dabei, ist das ein Verstoß. Gewinne und Einlagen bis dahin zählen dagegen. Kläre das jetzt mit einer Steuerberatung.`
+      : `Es sind ${alsText(zuVielCent)} zu viel ausgeschüttet. Das ist ein Verstoß gegen die Behaltensfrist und gehört binnen eines Monats schriftlich angezeigt (§ 13a Abs. 6 Satz 1 Nr. 3 und Abs. 7 ErbStG).`);
+  }
+  return {
+    ende, jahre, lohnsumme, ausschuettung: { bis, freiCent, zuVielCent },
+    zeitraeume: Array.from({ length: jahre }, (_, i) => ({ von: plusTage(nachJahren(am, i), 1), bis: nachJahren(am, i + 1), bleibt: i })),
+  };
+}
+
+/** Steuerbefreiung für einen Anteil an einer GmbH oder UG (§§ 13a, 13b ErbStG) */
+export function berechneFirmenanteil(f: Firmenanteil, am: Tag, heute: Tag, wissen: Wissen): Firmenanteilergebnis {
+  const rechnung: Block[] = [];
+  const hinweise: string[] = [];
+  let gesamt: Cent;
+  if (typeof f.wert === "number") gesamt = f.wert;
+  else {
+    const e = ertragswert(f.wert, wissen);
+    gesamt = e.wertCent;
+    rechnung.push(e.block);
+    hinweise.push("Der Ertragswert ist eine Vorbereitung. Den Wert stellt das Finanzamt der Gesellschaft fest. Der Faktor 13,75 passt nicht zu jeder Firma.");
+  }
+  const teil = (cent: Cent): Cent => (f.werteFuer === "anteil" ? cent : anteil(cent, f.uebertragen, f.stammkapital));
+  const wertCent = teil(gesamt);
+  if (f.werteFuer === "gesellschaft") rechnung.push({ titel: "Wert des Anteils", schritte: [
+    { text: "Wert der Gesellschaft", betragCent: gesamt },
+    { text: `Davon ${alsText(f.uebertragen)} von ${alsText(f.stammkapital)} Stammkapital`, betragCent: wertCent },
+  ] });
+
+  const nichts = (grund: string, quoten: Firmenanteilergebnis["quoten"]): Firmenanteilergebnis => ({
+    gesellschaft: f.gesellschaft, wertCent, beguenstigt: false, grund, beguenstigtCent: 0, steuerfreiCent: 0, restCent: 0, abschlag: null, quoten, rechnung, hinweise, ueberwachung: null,
+  });
+  const klein = zuKlein(f, wissen);
+  if (klein) return nichts(klein, null);
+
+  const jung = teil(summe(f.verwaltungsvermoegen.filter((v) => v.jung).map((v) => v.betrag)));
+  const geld = teil(f.finanzmittel);
+  const b = beguenstigtesVermoegen({ wert: wertCent, vermoegen: teil(summe(f.verwaltungsvermoegen.map((v) => v.betrag))), jung, geld, jungesGeld: Math.min(geld, teil(f.jungeFinanzmittel)), schulden: teil(f.schulden) }, f, wissen);
+  if (b.zuViel) return nichts(`Der Anteil besteht zu mindestens ${wissen.wert("verwaltungsvermoegenZuViel")} % aus Verwaltungsvermögen (§ 13b Abs. 2 Satz 2 ErbStG).`, b.quoten);
+  if (b.beguenstigt > wissen.wert("beguenstigtHoechstens")) throw new SteuernFehler(`Das begünstigte Vermögen liegt über ${alsText(wissen.wert("beguenstigtHoechstens"))}. Dafür gelten eigene Regeln (§§ 13c, 28a ErbStG). Das wird nicht unterstützt.`);
+  rechnung.push(b.block);
+
+  const option = f.verschonung === "100" && !b.zuVielFuer100;
+  if (f.verschonung === "100" && !option) hinweise.push(`100 % gibt es nicht: Mehr als ${wissen.wert("optionVerwaltungsvermoegen")} % des Anteils sind Verwaltungsvermögen. Gerechnet ist mit ${wissen.wert("abschlagRegel")} % (§ 13a Abs. 10 Satz 2 ErbStG, R E 13a.21 Abs. 4).`);
+  if (option) hinweise.push("100 % gibt es nur auf schriftlichen Antrag beim Finanzamt, und er lässt sich nicht zurücknehmen. Er geht, bis der Steuerbescheid endgültig ist (R E 13a.21 Abs. 2).");
+  const abschlag = wissen.wert(option ? "abschlagOption" : "abschlagRegel");
+  const verschont = Math.min(b.beguenstigt, euroAuf(b.beguenstigt, abschlag, 100));
+  const danach = b.beguenstigt - verschont;
+  const hoechstens = wissen.wert("abzugsbetrag");
+  const kuerzung = Math.floor((Math.max(0, danach - hoechstens) * wissen.wert("abzugsbetragKuerzung")) / 10_000) * 100;
+  const abzugsbetrag = option ? 0 : Math.min(danach, Math.max(0, hoechstens - kuerzung));
+  const restCent = danach - abzugsbetrag;
+  rechnung.push({ titel: "Steuerbefreiung (§ 13a ErbStG)", schritte: [
+    { text: "Wert des Anteils", betragCent: wertCent },
+    { text: "Davon begünstigt", betragCent: b.beguenstigt },
+    { text: `Abschlag ${abschlag} %`, betragCent: -verschont },
+    ...(option ? [] : [{ text: "Abzugsbetrag", betragCent: -abzugsbetrag }]),
+    { text: "Vom begünstigten Teil zu versteuern", betragCent: restCent },
+    { text: "Nicht begünstigter Teil", betragCent: wertCent - b.beguenstigt },
+  ] });
+
+  if (f.schuldenGekuerzt) hinweise.push("Die Schulden zählen nur bis zum Durchschnitt der letzten drei Jahre, weil der Anstieg nicht aus dem Betrieb kam (§ 13b Abs. 8 Satz 2 ErbStG).");
+  if (f.schulden > 0) hinweise.push("Schulden, die wirtschaftlich nicht belasten, dürfen nicht unter „schulden“ stehen, z. B. bei einem Rangrücktritt (R E 13b.28 Abs. 2).");
+  if (f.pool) hinweise.push("Der Poolvertrag muss bis zum Ende der Behaltensfrist gelten, auch für den Empfänger. Wird er aufgehoben oder sinkt der Pool auf 25 % oder weniger, fällt die Befreiung anteilig weg (R E 13a.17).");
+  if (!option) hinweise.push("Den Abzugsbetrag gibt es für Firmenvermögen von derselben Person nur einmal in zehn Jahren (§ 13a Abs. 2 Satz 3 ErbStG).");
+  const u = ueberwachung(f, am, heute, option, wissen, hinweise);
+  hinweise.push(`Ein Verstoß gegen die Behaltensfrist gehört innerhalb von ${wissen.wert("anzeigeVerstossMonate")} Monat schriftlich angezeigt, auch wenn keine Steuer entsteht (§ 13a Abs. 7 ErbStG). Dazu zählen Verkauf, Auflösung, Rückzahlung von Stammkapital und der Verkauf wichtiger Teile des Betriebs.`);
+  return {
+    gesellschaft: f.gesellschaft, wertCent, beguenstigt: b.beguenstigt > 0, grund: b.beguenstigt > 0 ? null : "Nach Abzug des Verwaltungsvermögens bleibt nichts Begünstigtes übrig.",
+    beguenstigtCent: b.beguenstigt, steuerfreiCent: verschont + abzugsbetrag, restCent, abschlag: b.beguenstigt > 0 ? abschlag : null, quoten: b.quoten, rechnung, hinweise, ueberwachung: b.beguenstigt > 0 ? u : null,
+  };
+}

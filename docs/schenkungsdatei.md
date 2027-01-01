@@ -1,6 +1,6 @@
 # Die Schenkungsdatei
 
-Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertiges Beispiel: [`beispiel/schenkung-2026.json`](../beispiel/schenkung-2026.json).
+Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertiges Beispiel: [`beispiel/schenkung-2026.json`](../beispiel/schenkung-2026.json), mit GmbH-Anteil: [`beispiel/schenkung-firmenanteil-2026.json`](../beispiel/schenkung-firmenanteil-2026.json).
 
 ```sh
 pnpm steuern schenkung <datei>               # Steuer, Freibetrag, Frist für die Anzeige
@@ -28,7 +28,8 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `verhaeltnis` | Was `an` für `von` ist, siehe unten |
 | `urkunde` | Bei einer Schenkung `"deutscher-notar"`, wenn ein deutscher Notar sie beurkundet hat. Im Erbfall `"testament-eroeffnet"`, wenn ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul ein Testament oder einen Erbvertrag eröffnet hat und `an` daraus erbt. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht. `"ausland"` bei Notar oder Gericht im Ausland, sonst `"keine"` |
 | `auslandsvermoegen` | `true`, wenn etwas davon im Ausland liegt, z. B. ein Konto |
-| `positionen` | Liste mit `was` und `betrag`: der Wert am Tag `am` |
+| `positionen` | Liste mit `was` und `betrag`: der Wert am Tag `am`. `[]` nur, wenn es allein um einen Firmenanteil geht |
+| `firmenanteil` | nur bei einem Anteil an einer GmbH oder UG, siehe [unten](#firmenanteil) |
 | `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile |
 | `fruehere` | frühere Schenkungen derselben Person, sonst `[]` |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
@@ -44,6 +45,61 @@ Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amt
 | `erbfallkosten` | `nachgewiesen`: Beerdigung, Grab und Abwicklung laut Belegen. `pauschale`: dein Anteil an den 15.000 €, die es ohne Belege einmal je Erbfall gibt. Das Programm nimmt den höheren Betrag |
 | `geburtstag` | nur bei `kind`: Geburtstag des Kindes, für den Freibetrag bis 27 Jahre |
 | `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Das bricht ab, weil ihr Wert einen Freibetrag kürzt. Nur bei einem Kind ab 27 rechnet das Programm weiter, denn dort gibt es diesen Freibetrag nicht |
+
+## `firmenanteil`
+
+Ein Anteil an genau einer GmbH oder UG, auch an einer Holding. `urkunde` muss bei einer Schenkung `"deutscher-notar"` oder `"ausland"` sein, `abzuege` bleibt leer.
+
+**Achtung:** Das Bundesverfassungsgericht prüft diese Steuerbefreiung (1 BvR 804/22). Gerechnet ist mit dem Gesetz vom 01.01.2027. Ein Urteil kann alles ändern.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `gesellschaft` | Name |
+| `stammkapital`, `beteiligungVorher`, `uebertragen` | Nennbeträge: ganzes Stammkapital, was `von` vorher selbst hielt, was davon übergeht |
+| `pool` | nur nötig, wenn `von` nicht mehr als 25 % hielt: `beteiligung` (Nennbetrag aller Mitglieder zusammen), `verfuegung` (alle dürfen nur nach gleichen Regeln oder nur an Mitglieder übertragen), `stimmrecht` (alle stimmen einheitlich), `schriftlichAmStichtag` |
+| `verschonung` | `"85"` oder `"100"` Prozent. Für 100 gelten strengere Regeln und sieben statt fünf Jahre |
+| `hauptzweckBetrieb` | `true`, wenn die Gesellschaft vor allem ein Gewerbe, einen freien Beruf oder Landwirtschaft betreibt. Bei einer Holding zählen die Töchter. `false`, wenn sie vor allem Vermögen verwaltet |
+| `werteFuer` | `"gesellschaft"`, wenn alle Beträge unten für die ganze Gesellschaft gelten, `"anteil"`, wenn sie schon auf den übertragenen Anteil gerechnet sind, wie im Bescheid des Finanzamts |
+| `wert` oder `ertragswert` | Wert am Tag `am` aus Bescheid, Gutachten oder Verkauf unter Fremden, oder eigene Zahlen, siehe unten |
+| `toechter` | `"keine"`, `"eingerechnet"` oder `"fehlt"` (bricht ab). Bei Beteiligungen an Personengesellschaften und bei mehr als 25 % an Kapitalgesellschaften zählen deren Verwaltungsvermögen, Geld und Schulden mit deiner Quote in die Felder unten. Forderungen und Schulden zwischen den Firmen bleiben weg. Die Beteiligung selbst steht dort nicht |
+| `verwaltungsvermoegen` | Liste mit `art`, `was`, `betrag` (Wert am Tag `am`) und `unterZweiJahre` (gehört seit weniger als zwei Jahren zur Firma). `art`: `grundstueck` (anderen überlassen), `kleinbeteiligung` (25 % oder weniger), `sammlung` (Kunst, Gold, Oldtimer), `wertpapiere` |
+| `finanzmittel` | Geld, Guthaben und alle Forderungen, auch aus Rechnungen und Darlehen. Kryptowerte gehören dazu |
+| `jungeFinanzmittel` | in den letzten zwei Jahren eingelegtes Geld minus Entnahmen und Ausschüttungen, mindestens `"0,00"` |
+| `schulden` | alle Schulden und Rückstellungen, ohne solche, die wirtschaftlich nicht belasten |
+| `schuldenDurchschnittDreiJahre` | Durchschnitt am Ende der letzten drei Wirtschaftsjahre |
+| `schuldenanstiegAusBetrieb` | nur wenn `schulden` höher ist: Kam der Anstieg aus dem laufenden Betrieb? |
+| `beschaeftigte` | Köpfe am Tag `am`, Töchter über 25 % mit deiner Quote, aufgerundet. Minijobs und angestellte Geschäftsführer zählen mit. Nicht mit zählen Mutterschutz, Ausbildung, Bezug von Kranken- oder Elterngeld, Saison- und Leiharbeit |
+| `ausgangslohnsumme` | ab sechs Beschäftigten: Löhne der letzten fünf Wirtschaftsjahre im Durchschnitt, für die ganze Gesellschaft |
+| `wirtschaftsjahrEnde` | z. B. `"12-31"`. Ende Februar ist immer `"02-28"` |
+| `stand` | freiwillig, siehe unten |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) unter „Firmenanteil“ |
+
+### `ertragswert`
+
+Das vereinfachte Verfahren nach §§ 199 bis 203 BewG, immer für die ganze Gesellschaft.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `jahre` | die letzten drei vollen Wirtschaftsjahre vor `am`, je mit `endetAm`, `gewinn` (laut Steuerbilanz, darf negativ sein), `hinzu` und `ab` |
+| `hinzu` | Liste mit `was` und `betrag`: Körperschaft- und Gewerbesteuer, Sonderabschreibungen, Abschreibung auf den Firmenwert, einmalige Verluste, Kosten von Vermögen, das der Betrieb nicht braucht |
+| `ab` | ebenso: einmalige Gewinne, erstattete Ertragsteuern, Erträge aus Beteiligungen und aus Vermögen, das der Betrieb nicht braucht, fehlender angemessener Lohn der Geschäftsführung |
+| `nichtNotwendig`, `beteiligungen`, `jungeEinlagen` | Werte, die extra dazukommen: Vermögen, das der Betrieb nicht braucht, Beteiligungen, Einlagen der letzten zwei Jahre, jeweils nach Abzug zugehöriger Schulden. Bei Anteilen an Kapitalgesellschaften bleiben die Schulden unberücksichtigt |
+| `substanzwert` | Wert aller Gegenstände minus Schulden. Weniger wird nie angesetzt |
+| `verkaufImLetztenJahr` | `true` bricht ab: Dann gilt der Preis |
+| `verfahrenPasstNicht` | `true` bricht ab. Gemeint sind z. B. Firmen, die neu sind, stark wachsen, in der Krise stecken, die Branche gewechselt haben oder kompliziert verflochten sind |
+
+### `stand`
+
+Für die jährliche Prüfung. Zähl alles ab dem Tag nach `am` bis `bis`.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `bis` | letzter Tag, den du mitzählst |
+| `lohnsumme` | gezahlte Löhne der ganzen Gesellschaft seit der Übertragung |
+| `ausschuettungen` | offene und verdeckte Ausschüttungen auf den übertragenen Anteil |
+| `gewinneUndEinlagen` | Gewinne, die auf den Anteil entfallen, und Einlagen. Verluste lässt du weg |
+
+Ein Jahr später: `stand` neu ausfüllen, denselben Befehl noch einmal. Alle anderen Angaben bleiben, wie sie am Tag `am` waren.
 
 ## `fruehere`
 
