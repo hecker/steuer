@@ -1,6 +1,7 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
 import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
+import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
 import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
@@ -294,6 +295,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("darlehen"),
     nichtUnterstuetzt: DARLEHEN_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(DARLEHENSVERTRAG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich",
+    fuerWen: "Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung",
+    jahre: unterstuetzteJahre("finanzierungsvergleich"),
+    nichtUnterstuetzt: FINANZIERUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(FINANZIERUNG_AUSSCHLUESSE),
   },
   {
     titel: "Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen",

@@ -20,7 +20,7 @@ import { leseVersorgung } from "./versorgung.ts";
 /** So lange nach dem Tod des Vaters gilt ein Kind noch als seines (§ 1593 BGB). Wer bis dahin geboren wird, kann erben (§ 1923 Abs. 2 BGB). */
 const TAGE_BIS_GEBURT = 300;
 
-function leseFrueheren(l: HoldingLeser): FruehererErwerb {
+export function leseFrueheren(l: HoldingLeser): FruehererErwerb {
   const am = l.tag("am");
   const wert = l.groesserNull("wert");
   const steuer = l.positiv("steuer");

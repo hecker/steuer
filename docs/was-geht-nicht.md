@@ -36,6 +36,7 @@
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
+| **Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich** | Eltern und ein erwachsenes Kind, dem die Holding (GmbH oder UG) allein gehört. Das Jahr meint die Auszahlung | 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 | **Anmeldung beim Finanzamt: Fragebogen zur steuerlichen Erfassung und USt-IdNr.** | Wer allein als Einzelunternehmen oder freiberuflich anfängt oder eine GmbH oder UG mit Geld gründet | 2026, 2027 |
@@ -878,6 +879,41 @@
 - Der Anteil an der Gesellschaft lag im Steuerjahr einmal unter und einmal ab 10 %, oder einmal bis und einmal über 50 %.
 - Es wurde kein Geld verliehen, sondern z. B. ein Kaufpreis, ein Erbteil oder ein Gehalt gestundet.
 - Das Darlehen endet mit dem Tod einer Person, oder Geldgeber oder Geldnehmer sind seit der Auszahlung verstorben.
+
+</details>
+
+**Geld von den Eltern für die eigene Holding: Darlehen oder Schenkung, an das Kind oder direkt an die Holding, im Vergleich**
+
+- Ob ein Zins üblich ist und ob das Finanzamt ein Darlehen anerkennt
+- Ob die Eltern dem Kind oder der Holding im Sinn des Steuerrechts nahestehen. Das beantwortest du selbst, bei „unklar“ zeigt das Programm beides
+- Um wie viel die Anteile durch Geld oder ein zinsloses Darlehen wirklich mehr wert werden. Gerechnet ist die Obergrenze
+- Steuer, wenn das Kind später Geld aus der Holding holt, auch um Zinsen oder Raten an die Eltern zu zahlen
+- Erbschaftsteuer im Todesfall. Das Programm nennt nur, welche Forderung dann offen wäre
+- Kirchensteuer auf Zinsen. Zahlt jemand Kirchensteuer, fehlen die Darlehen, bei denen Zinsen zu versteuern sind. Die anderen Wege rechnet das Programm
+- Verlustrücktrag der Holding in Jahre vor der Auszahlung und der Verzicht auf den Rücktrag (§ 10d Abs. 1 EStG). Innerhalb der Laufzeit ist der Rücktrag gerechnet
+- Günstigerprüfung und Teileinkünfteverfahren auf Antrag. Beides kann weniger Steuer bedeuten
+- Persönlicher Steuersatz, der sich durch die Zinsen oder über die Jahre ändert
+- Änderungen während der Laufzeit, z. B. andere Zinsen, Stundung, vorzeitige Rückzahlung oder Ausfall
+- Was die Holding mit dem Geld verdient. Es ist auf allen Wegen gleich und fehlt deshalb
+- Kosten, z. B. für Notar, Beratung, Buchhaltung und Sicherheiten
+- Bürgschaft oder Pfand der Eltern statt Geld
+- Großeltern, Geschwister, Partner oder Freunde als Geldgeber
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Neben dem Kind hat noch jemand Anteile an der Holding, z. B. ein Elternteil. Dann kann ein Vorteil bei mehreren ankommen
+- Das Kind ist minderjährig
+- Es ist unklar, wem das Geld gehört, z. B. bei einem gemeinsamen Konto der Eltern, oder es kommt von jemand anderem
+- Eine Bank oder ein anderer Dritter leiht der Holding Geld, und die Eltern haben dort Geld angelegt oder geben eine Sicherheit (§ 32d Abs. 2 Nr. 1 Buchst. c EStG)
+- Rangrücktritt, Verzicht, Zinsen nach Gewinn, stille Beteiligung oder Umwandlung in Anteile
+- Es ist schon jetzt zweifelhaft, ob das Geld zurückkommt
+- Geld, Darlehen oder Anteile gehören zu einem Betrieb der Eltern oder des Kindes
+- Die Eltern zahlen die Schenkungsteuer
+- Zur Schenkung gehören eine Gegenleistung, eine Auflage, ein Nießbrauch oder ein Recht auf Rückgabe
+- Das Geld ist für eine bestimmte Immobilie oder deren Kredit bestimmt
+- Jemand wohnt im Ausland, oder die Holding hat dort Sitz oder Leitung
+- Die Holding hat Verluste aus früheren Jahren, macht ohne diese Zinsen Verlust oder gehört zu einer Organschaft
+- Das Geschäftsjahr der Holding ist nicht das Kalenderjahr
 
 </details>
 
