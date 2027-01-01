@@ -6,7 +6,7 @@ const ohne = Object.fromEntries(Object.keys(SCHENKUNG_AUSSCHLUESSE).map((k) => [
 const datei = (verhaeltnis: string, adoption: object, rest: object = {}) => ({
   format: "steuern-schenkung/1", art: "schenkung", von: "Ada Erfunden", an: "Bo Erfunden", am: "2027-01-04", verhaeltnis, urkunde: "keine", auslandsvermoegen: false,
   positionen: [{ was: "Geld", betrag: "500000,00" }], abzuege: [], fruehere: [], ausschluss: ohne,
-  adoption: { wer: "empfaenger", wirkung: "kind", familie: "bisherige", am: "1990-05-01", deutschesGericht: true, aufgehoben: false, weitereAdoption: false, ...adoption }, ...rest,
+  adoption: { wer: "empfaenger", wirkung: "kind", familie: "bisherige", am: "1990-05-01", deutschesGericht: true, aufgehoben: false, weitereAdoption: false, nurStiefkind: false, ...adoption }, ...rest,
 });
 const rechne = (d: object) => berechneSchenkung(JSON.stringify(d), "2027-06-30");
 const bricht = (d: object, meldung: RegExp) => assert.throws(() => rechne(d), (f) => f instanceof SteuernFehler && meldung.test(f.message));
@@ -21,6 +21,27 @@ test("Als Kind adoptiert: In der bisherigen Familie bleiben Steuerklasse und Fre
     for (const v of ["enkel", "enkel-elternteil-verstorben", "urenkel", "eltern-grosseltern", "nichte-neffe", "sonstige"]) rechne(datei(v, { wirkung }));
     for (const v of ["stiefelternteil", "schwiegerkind", "schwiegereltern"]) bricht(datei(v, { wirkung }), /§ 1755 BGB[\s\S]*entscheidet das Programm nicht/);
   }
+});
+
+test("Nur über ein Stiefkind: Abbruch, wo die Adoption die Verbindung löst oder nicht herstellt", () => {
+  for (const v of ["kind", "enkel", "enkel-elternteil-verstorben", "urenkel", "nichte-neffe"]) {
+    for (const wirkung of ["kind", "erwachsen-stark"]) {
+      bricht(datei(v, { wirkung, nurStiefkind: true }), /nur verschwägert, nicht verwandt[\s\S]*Obergrenze/);
+      bricht(datei(v, { wirkung, nurStiefkind: undefined }), /„nurStiefkind“ fehlt/);
+    }
+    // Bei der Adoption eines Erwachsenen bleibt die bisherige Familie, wie sie war. In der neuen zählt ein Stiefkind nach der Adoption eines Kindes.
+    rechne(datei(v, { wirkung: "erwachsen", nurStiefkind: true }));
+    rechne(datei(v, { familie: "neue", nurStiefkind: undefined }));
+  }
+  bricht(datei("geschwister", { nurStiefkind: true }), /nur verschwägert/);
+  const neu = { wer: "dazwischen", wirkung: "erwachsen", familie: "neue", mitAdoptierendem: true };
+  for (const v of ["enkel", "enkel-elternteil-verstorben", "urenkel"]) {
+    bricht(datei(v, { ...neu, nurStiefkind: true }), /Stiefkind des adoptierten Erwachsenen/);
+    bricht(datei(v, { ...neu, nurStiefkind: undefined }), /„nurStiefkind“ fehlt/);
+  }
+  rechne(datei("eltern-grosseltern", { ...neu, nurStiefkind: undefined }));
+  // Obergrenze: 500.000 − 20.000 = 480.000, 30 % = 144.000
+  assert.equal(rechne(datei("sonstige", { nurStiefkind: true })).steuerCent, 14_400_000);
 });
 
 test("Als Kind adoptiert: In der neuen Familie zählt jedes Verhältnis", () => {

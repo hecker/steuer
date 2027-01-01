@@ -10,7 +10,12 @@ const erbfall = (erwerbAls: string, rest: object = {}) => ({
   positionen: [{ was: "Konto", betrag: "500000,99", ...(["alleinerbe", "miterbe"].includes(erwerbAls) ? { formular: "bankguthaben" } : {}) }], ...rest,
 });
 const haus = (rest: object = {}) => ({ was: "Haus", wert: "500000,00", wertLaut: "gutachten", anteil: "1/1", flaechen: { gesamt: "200,00", vermietet: "0,00" }, familienheim: null, schulden: [], nutzungsrecht: null, gekauftAm: null, weitergabe: false, ...rest });
-const hilfe = (d: object) => { const a = berechneSchenkung(JSON.stringify(d), "2027-06-30").ausfuellhilfe; assert.ok(a); return a; };
+const hilfe = (d: object) => {
+  const a = berechneSchenkung(JSON.stringify(d), "2027-06-30").ausfuellhilfe;
+  assert.ok(a);
+  for (const e of a.eintraege) assert.equal((e.wertCent ?? 0) % 100, 0, `${e.was}: nur volle Euro`);
+  return a;
+};
 /** Vordruck gekürzt, Zeile, Betrag in Euro */
 const werte = (d: object) => hilfe(d).eintraege.filter((e) => e.wertCent !== null).map((e) => [e.vordruck.split(" ").at(-1), e.zeile, (e.wertCent ?? 0) / 100]);
 const bricht = (d: object, meldung: RegExp) => assert.throws(() => berechneSchenkung(JSON.stringify(d), "2027-06-30"), (f) => f instanceof SteuernFehler && meldung.test(f.message));
@@ -26,7 +31,7 @@ test("Schenkung: Vermögen ab, Kosten und Schulden auf volle Euro, gleiche Zeile
     positionen: [{ was: "Konto A", betrag: "1000,60", formular: "bankguthaben" }, { was: "Konto B", betrag: "1000,60", formular: "bankguthaben" }, { was: "Depot", betrag: "900000,99", formular: "wertpapiere" }],
     gegenstaende: { hausrat: "5000,00", andere: "0,00", nichtBefreites: false, frueherBefreit: false },
     abzuege: [{ was: "Notar", betrag: "300,01", formular: "nebenkosten" }, { was: "Beratung", betrag: "200,00", formular: "steuerberatung" }, { was: "Kredit", betrag: "4000,00", formular: "schuld" }, { was: "Rente an Bruder", betrag: "1000,00", formular: "gegenleistung" }],
-    fruehere: [{ am: "2020-02-01", wert: "10000,00", steuer: "0,00", gleichesVerhaeltnis: true, davorNochMehr: false }],
+    fruehere: [{ am: "2020-02-01", wert: "10000,67", steuer: "0,00", gleichesVerhaeltnis: true, davorNochMehr: false }],
   })), [
     ["Schenkungsteuererklärung", 57, 900_000], ["Schenkungsteuererklärung", 62, 2_001], ["Schenkungsteuererklärung", 86, 5_000], ["Schenkungsteuererklärung", 90, 301], ["Schenkungsteuererklärung", 91, 200], ["Schenkungsteuererklärung", 94, 10_000],
     ["Auflagen", 2, 4_000], ["Auflagen", 10, 4_000], ["Auflagen", 12, 1_000], ["Auflagen", 20, 1_000],
@@ -59,6 +64,9 @@ test("Miterbe: keine eigenen Beträge dort, wo der ganze Nachlass hingehört", (
   const a = hilfe(erbfall("miterbe"));
   const konto = a.eintraege.find((e) => e.zeile === 56);
   assert.deepEqual([konto?.wertCent, konto?.eintrag], [null, "Wert im ganzen Nachlass, nicht nur dein Teil"]);
+  // Ein Vorausvermächtnis steht im Mantelbogen und in der Anlage
+  const voraus = hilfe(erbfall("miterbe", { positionen: [{ was: "Auto", betrag: "9000,00", formular: "vermaechtnis" }] })).eintraege;
+  assert.deepEqual([110, 33].map((z) => voraus.find((e) => e.zeile === z)?.wertCent), [null, 900_000]);
   assert.match(a.hinweise.join(), /Jeder Erbe braucht dazu eine eigene Anlage Erwerber/);
 });
 

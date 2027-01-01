@@ -13,7 +13,8 @@
     "am": "1984-05-08",
     "deutschesGericht": true,
     "aufgehoben": false,
-    "weitereAdoption": false
+    "weitereAdoption": false,
+    "nurStiefkind": false
   },
   "geburtstag": "1978-03-21",
   "urkunde": "testament-eroeffnet",

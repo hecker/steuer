@@ -152,7 +152,7 @@ function aufgabentext(a: Aufgabe): string {
   }
   if (a.art === "anzeige") {
     if (a.dringlichkeit === "spaeter") return "Erst wenn die Schenkung ausgeführt ist.";
-    return a.dringlichkeit === "vorbei" ? "Ob du sie angezeigt hast, sieht die App nicht. Falls nicht, hol es heute noch nach." : "Formlos an das Finanzamt für Erbschaft- und Schenkungsteuer. Die Vorlage liefert der Befehl mit --schreiben.";
+    return a.dringlichkeit === "vorbei" ? "Ob du sie angezeigt hast, sieht die App nicht. Falls nicht, hol es bald nach." : "Formlos an das Finanzamt für Erbschaft- und Schenkungsteuer. Die Vorlage liefert der Befehl mit --schreiben.";
   }
   if (a.dringlichkeit === "pruefen" && a.zahlungCent === null) return "Eine Angabe fehlt. Was genau, steht auf der nächsten Seite.";
   if (a.dringlichkeit === "reparieren") return "So lange fehlen hier Zahlen. Was nicht stimmt, steht auf der nächsten Seite.";
@@ -688,8 +688,12 @@ export function schenkung(r: Rahmen, d: Schenkung): Html {
   const s = d.ergebnis;
   const a = s.ausfuellhilfe;
   const wort = s.art === "schenkung" ? "Schenkung" : "Erbschaft";
+  const { heute } = r.bestand;
+  // Die Anzeige ist einmalig. Auch lange nach der Frist gehört sie offen auf diese Seite.
+  const { jetzt, frueher } = aufgaben([d], heute);
+  const [erste, ...danach] = [...jetzt, ...frueher];
   return geruest(r, wort, d, null, html`${titelblock(html`<span data-fremd>${wort} von ${s.von} an ${s.an}</span>`, html`${s.am > r.bestand.heute ? "Geplant für den " : ""}${datum(s.am)}`)}
-${abschnitt("Nächster Schritt", html`${aufgabenblock([d], r.bestand.heute, null)}<p>${s.anzeige.grund}</p>`)}
+${abschnitt("Nächster Schritt", html`${erste ? naechsterSchritt(erste, heute, null) : html`<p>Eine Anzeige beim Finanzamt ist nach deinen Angaben nicht nötig.</p>`}${danach.length > 0 && aufgabenliste(danach, heute, null)}<p>${s.anzeige.grund}</p>`)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
 ${abschnitt("Voraussichtliche Steuer", html`<p class="gross">${geld(s.steuerCent, "schenkung.steuerCent")}</p>
 <p>Steuerklasse ${"I".repeat(s.steuerklasse)}, persönlicher Freibetrag ${geld(s.freibetragCent, "schenkung.freibetragCent")} (${s.verhaeltnis}).</p>`)}
@@ -698,9 +702,9 @@ ${s.termine.length > 0 && abschnitt("Diese Tage merken", html`<ul class="punkte"
 ${s.art === "schenkung" && abschnitt("Weitere Schenkungen", html`<p>Freibetrag für weitere Schenkungen derselben Person: noch ${geld(s.freibetragRestCent, "schenkung.freibetragRestCent")}.</p>
 <ul class="punkte">${s.zaehltNichtMehr.map((z, i) => html`<li>${geld(z.wertCent, `schenkung.zaehlt.${i}`)} vom ${datum(z.am)} zählen ab ${datum(z.ab)} nicht mehr mit.</li>`)}</ul>`)}
 ${a && abschnitt("Zeilen in der Steuererklärung", html`<p>Nur nötig, wenn das Finanzamt sie verlangt. Ein Klick auf einen Wert markiert ihn.</p>
-<table class="eintippen"><thead><tr><th scope="col">Zeile</th><th scope="col">Wofür</th><th scope="col" class="zahl">Eintragen</th></tr></thead><tbody>${a.eintraege.map((e, i) => html`<tr><th scope="row">${e.zeile ?? "offen"}</th>
-<td><span data-fremd>${e.was}</span><span class="klein"><span data-fremd>${e.vordruck}${e.eintrag && `. ${e.eintrag}`}</span></span></td>
-<td class="zahl">${e.wertCent !== null && kopierwert(e.wertCent, `schenkung.zeile.${i}`, String(e.wertCent / 100), e.was)}</td></tr>`)}</tbody></table>
+${[...new Set(a.eintraege.map((e) => e.vordruck))].map((v) => html`<table class="eintippen"><caption>${v}</caption><thead><tr><th scope="col">Zeile</th><th scope="col">Wofür</th><th scope="col" class="zahl">Eintragen</th></tr></thead><tbody>${a.eintraege.map((e, i) => e.vordruck === v && html`<tr><th scope="row" class="ganz">${e.zeile ?? "offen"}</th>
+<td><span data-fremd>${e.was}</span>${e.eintrag && html`<span class="klein"><span data-fremd>${e.eintrag}</span></span>`}</td>
+<td class="zahl">${e.wertCent === null ? e.angabe : kopierwert(e.wertCent, `schenkung.zeile.${i}`, String(e.wertCent / 100), e.was)}</td></tr>`)}</tbody></table>`)}
 <h3>Anlagen dazu</h3>${a.anlagen.length > 0 ? punkte(a.anlagen) : html`<p>Keine.</p>`}<h3>Zum Ausfüllen</h3><div data-fremd>${punkte(a.hinweise)}</div>`)}
 ${abschnitt("Hinweise", html`<div data-fremd>${punkte(s.hinweise)}</div>`)}
 ${s.brief && abschnitt("Brief an das Finanzamt", html`<p>Die Vorlage liefert der Befehl <code>pnpm steuern schenkung</code> mit <code>--schreiben</code>.</p>`)}

@@ -28,7 +28,7 @@ export function schenkungText(s: Schenkungsergebnis): string {
 
 function ausfuellhilfeText({ ausfuellhilfe: a }: Schenkungsergebnis): string[] {
   if (!a) return [];
-  const inhalt = (e: SchenkungEintrag): string => [...(e.wertCent === null ? [] : [alsText(e.wertCent)]), ...(e.eintrag ? [e.eintrag] : [])].join(". ");
+  const inhalt = (e: SchenkungEintrag): string => [...(e.wertCent === null ? [] : [alsText(e.wertCent)]), ...(e.angabe ? [e.angabe] : []), ...(e.eintrag ? [e.eintrag] : [])].join(". ");
   return [
     "", "Zeilen in der amtlichen Steuererklärung, falls das Finanzamt sie verlangt:", "",
     ...tabelle(["Vordruck", "Zeile", "Was", "Eintragen"], a.eintraege.map((e) => [e.vordruck, e.zeile === null ? "offen" : String(e.zeile), e.was, inhalt(e)]), [1]),

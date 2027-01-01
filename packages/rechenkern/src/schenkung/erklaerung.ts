@@ -36,9 +36,15 @@ export interface SchenkungEintrag {
   was: string;
   /** Volle Euro. null, wenn das Programm den Betrag nicht kennt, dann sagt `eintrag`, was hingehört */
   wertCent: Cent | null;
+  /** Was statt eines Betrags hineingehört, z. B. „ja“ oder „1/1“ */
+  angabe: string | null;
+  /** Was dabei zu beachten ist */
   eintrag: string | null;
 }
 export interface Ausfuellhilfe { eintraege: SchenkungEintrag[]; anlagen: string[]; hinweise: string[] }
+
+/** Für Miterben. Auch ein Vorausvermächtnis steht im Mantelbogen und in der Anlage Erwerber. */
+const VERMAECHTNISSE = "Alle Vermächtnisse aus dem Nachlass, auch die an Erben";
 
 const istErbe = (e: ErwerbAls): boolean => e === "alleinerbe" || e === "miterbe";
 
@@ -91,30 +97,30 @@ export function ausfuellhilfe(d: Schenkungsdatei, immobilien: readonly Immobilie
   const erbe = istErbe(e);
   const person = schenkung ? "sch" : "erw";
   const mantel = schenkung ? "sch" : "erb";
-  const zeile = (schluessel: string, wertCent: Cent | null, eintrag: string | null = null): void => {
+  const zeile = (schluessel: string, wertCent: Cent | null, eintrag: string | null = null, angabe: string | null = null): void => {
     const z = wissen.zeile(schluessel);
-    eintraege.push({ vordruck: z.formular ?? "", zeile: z.zeile, was: z.text, wertCent, eintrag });
+    eintraege.push({ vordruck: z.formular ?? "", zeile: z.zeile, was: z.text, wertCent, angabe, eintrag });
   };
   const nr = (schluessel: string): number | null => wissen.zeile(schluessel).zeile;
-  const offen = (vordruck: string, was: string, wertCent: Cent | null, eintrag: string): void => { eintraege.push({ vordruck: wissen.zeile(vordruck).formular ?? "", zeile: null, was, wertCent, eintrag }); };
+  const offen = (vordruck: string, was: string, wertCent: Cent | null, eintrag: string): void => { eintraege.push({ vordruck: wissen.zeile(vordruck).formular ?? "", zeile: null, was, wertCent, angabe: null, eintrag }); };
   /** Im Mantelbogen steht der ganze Nachlass. Ein Miterbe kennt aus der Datei nur seinen Teil. */
   const vermoegen = (schluessel: string, cent: Cent, eintrag: string | null = null): void => {
     if (cent > 0) zeile(`${mantel}${schluessel}`, e === "miterbe" ? null : cent, e === "miterbe" ? "Wert im ganzen Nachlass, nicht nur dein Teil" : eintrag);
   };
 
-  zeile(`${person}Verwandtschaft`, null, `genau, z. B. „Tochter“ oder „Sohn des Bruders“, nicht „Neffe“${d.verhaeltnis.startsWith("enkel") ? ". Dazu, ob das Kind, von dem du abstammst, noch lebt" : ""}`);
-  if (schenkung) zeile("schSteuertraeger", null, d.steuerUebernahme ? "Zuwender (Schenker), oder Dritter mit Name und Anschrift" : "Erwerber (Beschenkter)");
+  zeile(`${person}Verwandtschaft`, null, `Genau, z. B. „Tochter“ oder „Sohn des Bruders“, nicht „Neffe“${d.verhaeltnis.startsWith("enkel") ? ". Dazu, ob das Kind, von dem du abstammst, noch lebt" : ""}`);
+  if (schenkung) zeile("schSteuertraeger", null, d.steuerUebernahme ? "Oder Dritter, mit Name und Anschrift" : null, d.steuerUebernahme ? "Zuwender" : "Erwerber");
 
   const freibetragVersorgung = versorgungsfreibetrag(d, ladeWissen("schenkung", jahrVon(d.am)));
   if (!schenkung && freibetragVersorgung > 0) {
-    zeile("erwVersorgung", null, d.versorgung ? "ja" : "nein");
+    zeile("erwVersorgung", null, null, d.versorgung ? "ja" : "nein");
     for (const r of d.versorgung?.renten ?? []) zeile("erwVersorgungsbetrag", ab(r.monatlich * MONATE + r.zusatzImJahr), `Jahresbetrag: ${r.was}${r.monate === null ? "" : ". Dazu, bis wann sie voraussichtlich läuft"}`);
     for (const x of d.versorgung?.einmalig ?? []) zeile("erwVersorgungsbetrag", ab(x.betrag), `Einmalbetrag: ${x.was}`);
   }
   if (zugewinnCent > 0) zeile("erwZugewinn", auf(zugewinnCent), "Berechnung beilegen");
   const auslandssteuer = summe((d.ausland?.steuern ?? []).map((s) => s.betrag));
   if (auslandssteuer > 0) zeile(`${person}Auslandssteuer`, auf(auslandssteuer), "Bescheid und Zahlungsbeleg beilegen");
-  if (erbe) zeile("erwErbanteil", null, e === "alleinerbe" ? "1/1" : "dein Anteil als Bruch, z. B. 1/2");
+  if (erbe) zeile("erwErbanteil", null, e === "alleinerbe" ? null : "Dein Anteil, z. B. 1/2", e === "alleinerbe" ? "1/1" : null);
 
   const inEuEwr = ladeWissen("schenkung-ausland", jahrVon(d.am)).datei.euEwr ?? [];
   const auslandswert = (dritt: boolean): Cent => summe((d.ausland?.vermoegen ?? []).flatMap((v, i) => (v.art === "immobilie" && inEuEwr.includes(v.staat) !== dritt ? [imAusland[i]?.wertCent ?? 0] : [])));
@@ -140,6 +146,7 @@ export function ausfuellhilfe(d: Schenkungsdatei, immobilien: readonly Immobilie
       if (z === "anderes") offen(`${mantel}Rechte`, d.positionen.filter((p) => p.formular === z).map((p) => p.was).join(", "), e === "miterbe" ? null : betrag, "Passende Zeile selbst suchen oder ein eigenes Blatt beilegen");
       else if (z === "vertrag" || z === "vermaechtnis") {
         zeile(z === "vertrag" ? "erwVertrag" : "erwVermaechtnis", betrag);
+        if (z === "vermaechtnis" && !d.abzuege.some((a) => a.formular === "vermaechtnis")) zeile("erbVermaechtnis", null, VERMAECHTNISSE);
         if (z === "vertrag") zeile("erbAusserhalbNachlass", betrag, "Dazu dein Name und die Art des Anspruchs. Auch, was andere so bekommen haben");
       } else vermoegen(gross(z), betrag);
     }
@@ -153,12 +160,13 @@ export function ausfuellhilfe(d: Schenkungsdatei, immobilien: readonly Immobilie
     vermoegen("Darlehen", auf(aus("darlehen") + summe(d.immobilien.flatMap((i) => i.schulden.map((s) => s.betrag))) + summe(imAusland.map((i) => i.lastenCent))), `Mit den Schulden der Immobilien. Ist etwas davon kein Darlehen, gehört es in Zeile ${nr("erbSonstige")}`);
     vermoegen("Steuerschuld", auf(aus("steuerschuld")));
     vermoegen("Sonstige", auf(aus("sonstige")));
-    vermoegen("Vermaechtnis", auf(aus("vermaechtnis")));
+    if (e === "miterbe" && aus("vermaechtnis") > 0) zeile("erbVermaechtnis", null, VERMAECHTNISSE);
+    else vermoegen("Vermaechtnis", auf(aus("vermaechtnis")));
     vermoegen("Pflichtteil", auf(aus("pflichtteil")));
     const pauschbetrag = alsText(ladeWissen("schenkung", jahrVon(d.am)).wert("erbfallkostenPauschale"));
     if (d.erbfallkosten && d.erbfallkosten.nachgewiesen > d.erbfallkosten.pauschale) zeile("erbErbfallkosten", null, `Kosten aller Erben zusammen, nur wenn sie über ${pauschbetrag} liegen. Grabpflege nur für ein Jahr`);
     hinweise.push(`Erbfallkosten: Der Vordruck nennt noch den alten Pauschbetrag. Es gelten ${pauschbetrag} (§ 10 Abs. 5 Nr. 3 ErbStG). Liegen alle Kosten zusammen nicht darüber, lass die Zeilen ab ${nr("erbErbfallkosten")} dafür leer. Das Finanzamt zieht den Pauschbetrag von selbst ab.`);
-    zeile("erbSchenkungen", null, "alle Geschenke des Verstorbenen mit Wert und Tag, auch an andere Personen");
+    zeile("erbSchenkungen", null, "Alle Geschenke des Verstorbenen mit Wert und Tag, auch an andere Personen");
   }
   if (schenkung) {
     for (const [z, schluessel] of [["nebenkosten", "schNebenkosten"], ["steuerberatung", "schSteuerberatung"]] as const) {
@@ -167,8 +175,8 @@ export function ausfuellhilfe(d: Schenkungsdatei, immobilien: readonly Immobilie
     }
   }
 
-  zeile(`${person}Schenkungen`, null, d.fruehere.length > 0 ? "ja" : "nein, wenn es auch vor mehr als zehn Jahren keine gab");
-  for (const f of d.fruehere) zeile(`${person}Schenkung`, f.wert, `vom ${tagAlsText(f.am)}. Dazu die Art und das Finanzamt mit Steuernummer`);
+  zeile(`${person}Schenkungen`, null, d.fruehere.length > 0 ? null : "Nur, wenn es auch vor mehr als zehn Jahren keine gab", d.fruehere.length > 0 ? "ja" : "nein");
+  for (const f of d.fruehere) zeile(`${person}Schenkung`, ab(f.wert), `Vom ${tagAlsText(f.am)}. Dazu die Art und das Finanzamt mit Steuernummer`);
 
   for (const p of d.positionen) if (p.steuerfrei) zeile(`${person}Antraege`, null, `${p.was}, ${alsText(p.betrag)}: ${GESCHENK_BEFREIUNGEN[p.steuerfrei]}`);
   if (d.pflege) zeile(`${person}Antraege`, null, "Freibetrag für Pflege nach § 13 Abs. 1 Nr. 9 ErbStG, mit Art, Dauer und Nachweisen");

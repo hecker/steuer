@@ -569,6 +569,12 @@ td.zahl {
   font-size: 1.125rem;
 }
 
+.eintippen .ganz {
+  -webkit-hyphens: none;
+  hyphens: none;
+  white-space: nowrap;
+}
+
 .gross-kz {
   font-weight: 500;
   font-variant-numeric: tabular-nums;

@@ -27,7 +27,7 @@ Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `bei
 - Schenkung oder Erbfall? Schon passiert oder geplant?
 - Wann genau? Bei Geld zählt meist der Eingang auf dem Konto. Im Erbfall auch: Seit wann weißt du davon? Bei einer Schenkung: Hat der Beschenkte erst später davon erfahren?
 - **Wie genau seid ihr verwandt?** Lass es dir beschreiben, statt ein Wort zu übernehmen. Nichte und Neffe sind Kinder von Bruder oder Schwester, Großnichte und Großneffe sind `sonstige`. Frag nach Stiefkindern: Stief- und Adoptivkinder zählen wie leibliche, auch die von Kindern (`enkel`) und von Geschwistern (`nichte-neffe`). Der Ehepartner eines Stiefkindes ist `schwiegerkind`.
-- **Gab es in der Familie eine Adoption**, auch bei den Eltern oder Großeltern? Dann kann das Verhältnis günstiger sein als gedacht. Frag: Wer wurde adoptiert und von wem? War die Person damals minderjährig? Steht im Beschluss § 1772 BGB? Wann wurde er zugestellt, von welchem Gericht? Wurde die Adoption aufgehoben, oder gab es noch eine? Seid ihr über die neue oder die bisherige Familie verwandt? Lass dir den Beschluss zeigen, statt zu raten, und trag die Antworten unter `adoption` ein. Welches Verhältnis gilt, prüft das Programm. Bricht es ab, ist das ein offener Punkt für eine Steuerberatung.
+- **Gab es in der Familie eine Adoption**, auch bei den Eltern oder Großeltern? Dann kann das Verhältnis günstiger sein als gedacht. Frag: Wer wurde adoptiert und von wem? War die Person damals minderjährig? Steht im Beschluss § 1772 BGB? Wann wurde er zugestellt, von welchem Gericht? Wurde die Adoption aufgehoben, oder gab es noch eine? Seid ihr über die neue oder die bisherige Familie verwandt, und wirklich verwandt oder nur über ein Stiefkind? Lass dir den Beschluss zeigen, statt zu raten, und trag die Antworten unter `adoption` ein. Welches Verhältnis gilt, prüft das Programm. Bricht es ab, ist das ein offener Punkt für eine Steuerberatung.
 - Hat dieselbe Person in den letzten zehn Jahren schon etwas geschenkt, auch kleinere Beträge? Übliche Geschenke, z. B. zum Geburtstag, und Geld für Unterhalt oder Ausbildung zählen nicht. Gibt es dazu Bescheide?
 - Ist die Schenkung schon angezeigt? Wann, wie, und gibt es einen Beleg?
 - Bei einer Schenkung: Hat ein Notar sie beurkundet?
@@ -71,7 +71,7 @@ Lies `docs/schenkungsdatei.md`. Zeig die Angaben als kurze Tabelle und lass sie 
 pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json
 ```
 
-1. **Frist für die Anzeige.** Nennt das Programm zwei, sag beide und für wen sie gelten. Ist sie vorbei, zuerst das: heute noch nachholen. War die Anzeige lange verschwiegen, vorher zu einer Steuerberatung oder Anwältin.
+1. **Frist für die Anzeige.** Nennt das Programm zwei, sag beide und für wen sie gelten. Ist sie vorbei, zuerst das: bald nachholen. War die Anzeige lange verschwiegen, vorher zu einer Steuerberatung oder Anwältin.
 2. **Steuer**, mit Steuerklasse und Freibetrag in einem Satz.
 3. **Frühere Schenkungen:** was mitzählt und ab wann nicht mehr.
 4. **Mit Immobilie:** den Rechenweg in zwei, drei Sätzen und jeden Tag unter „Diese Tage merken“. Beim geerbten Familienheim auch die Steuer, falls die Befreiung wegfällt.

@@ -56,12 +56,13 @@ Das Programm prüft, ob `verhaeltnis` trotz oder wegen einer Adoption gilt. Pass
 | `am` | Tag, an dem der Beschluss dem Adoptierenden zugestellt wurde. Ab 1977 |
 | `deutschesGericht` | `false` bei einem Gericht oder einer Behörde im Ausland oder in der DDR. Das bricht ab |
 | `aufgehoben`, `weitereAdoption` | `true` bricht ab |
+| `nurStiefkind` | `true`, wenn das Verhältnis nur über ein Stiefkind besteht. Das bricht ab. Nötig bei `kind`, `enkel`, `enkel-elternteil-verstorben`, `urenkel` und `nichte-neffe` über die bisherige Familie, außer bei `"erwachsen"`, und bei `"erwachsen"` mit `"neue"` und `"dazwischen"` |
 | `mitAdoptierendem` | nur bei `"erwachsen"` und `"neue"`: `true`, wenn `von` oder `an` selbst adoptiert hat |
 
 | Fall | Was gilt |
 | --- | --- |
 | Kind adoptiert, neue Familie | wie ein leibliches Kind, mit allen Verwandten (§ 1754 BGB) |
-| Kind adoptiert, bisherige Familie | Steuerklasse und Freibetrag bleiben für Kinder, Enkel, Eltern, Großeltern, Geschwister, Nichten und Neffen (§ 15 Abs. 1a ErbStG). Bei Stief- und Schwiegerverwandten bricht das Programm ab |
+| Kind adoptiert, bisherige Familie | Steuerklasse und Freibetrag bleiben für Kinder, Enkel, Eltern, Großeltern, Geschwister, Nichten und Neffen (§ 15 Abs. 1a ErbStG). Bei Stief- und Schwiegerverwandten, auch Stiefkindern, bricht das Programm ab |
 | Erwachsener adoptiert, neue Familie | verwandt nur mit dem Adoptierenden, auch die Kinder und Enkel des Adoptierten. Sonst `sonstige` (§ 1770 Abs. 1 BGB) |
 | Erwachsener adoptiert, bisherige Familie | bleibt, wie es war (§ 1770 Abs. 2 BGB) |
 

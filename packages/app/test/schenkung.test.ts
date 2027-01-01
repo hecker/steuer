@@ -34,8 +34,22 @@ test("Schenkung: Seite zeigt dieselben Zahlen, Zeilen und Hinweise wie der Reche
   s.rechnung.forEach((r, i) => r.schritte.forEach((z, j) => assert.equal(feld(`schenkung.rechnung.${i}.${j}`), String(z.betragCent))));
   assert.match(text, /value="2001"[^>]*data-cent="200100"/);
   for (const h of [...s.hinweise, ...(s.ausfuellhilfe?.hinweise ?? [])]) assert.ok(text.includes(h), h);
+  assert.match(text, /nach deinen Angaben nicht nötig/);
+  assert.match(text, /<td class="zahl">1\/1<\/td>/);
   assert.match(text, /Liegt der Beschluss vor\?/);
   assert.doesNotMatch(text, /<nav|keine Buchung/);
+});
+
+test("Schenkung: Eine lange verpasste Anzeige steht offen auf der Seite, frühere Schenkungen in vollen Euro", async (t) => {
+  const d = JSON.parse(beispiel("schenkung-2026.json"));
+  const inhalt = JSON.stringify({
+    ...d, erklaerung: { erwerbAls: "schenkung" }, positionen: d.positionen.map((p: object) => ({ ...p, formular: "bankguthaben" })), abzuege: [],
+    fruehere: [{ am: "2021-05-03", wert: "12345,67", steuer: "0,00", gleichesVerhaeltnis: true, davorNochMehr: false }],
+  });
+  const { text } = await (await starte(t, ordner({ "schenkung.json": inhalt }), "2028-06-01")).seite("/");
+  assert.match(text, /<h3><a[^>]*><span data-fremd>Schenkung beim Finanzamt anzeigen/);
+  assert.doesNotMatch(text, /Gerade steht nichts an|<details>|12345[.,]67"/);
+  assert.match(text, /value="12345"/);
 });
 
 test("Schenkung: neben anderen Dateien, mit Namen aus der Datei nur als Text", async (t) => {

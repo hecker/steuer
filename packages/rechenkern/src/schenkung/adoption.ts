@@ -18,12 +18,19 @@ export interface Adoption {
 
 /** Steuerklassen I und II Nr. 1 bis 3. Sie gelten weiter, auch wenn die Verwandtschaft durch die Adoption erloschen ist (§ 15 Abs. 1a ErbStG). */
 const BLEIBT: readonly Verhaeltnis[] = ["kind", "enkel", "enkel-elternteil-verstorben", "urenkel", "eltern-grosseltern", "geschwister", "nichte-neffe"];
+/** Darunter fallen auch Stiefkinder. Sie sind nur verschwägert, § 15 Abs. 1a ErbStG spricht aber von Verwandtschaft. */
+const AUCH_STIEFKIND: readonly Verhaeltnis[] = ["kind", "enkel", "enkel-elternteil-verstorben", "urenkel", "nichte-neffe"];
 /** Was nach der Adoption eines Erwachsenen zum Adoptierenden selbst besteht (§ 1770 Abs. 1 BGB, BT-Drs. 7/3061 S. 54) */
 const ZUM_ADOPTIERENDEN: Readonly<Record<Adoption["wer"], readonly Verhaeltnis[]>> = {
   empfaenger: ["kind"],
   geber: ["eltern-grosseltern"],
   dazwischen: ["enkel", "enkel-elternteil-verstorben", "urenkel", "eltern-grosseltern"],
 };
+
+/** Fragt, wo es darauf ankommt, und bricht ab, wenn das Verhältnis nur über ein Stiefkind besteht. */
+function pruefeStiefkind(l: HoldingLeser, v: Verhaeltnis, grund: string): void {
+  if ((AUCH_STIEFKIND.includes(v) || l.hat("nurStiefkind")) && l.antwort("nurStiefkind")) l.melde(`${grund} Ob das Verhältnis für die Steuer trotzdem zählt, ist für uns nicht amtlich belegt. Mit „sonstige“ rechnet das Programm eine Obergrenze.`);
+}
 
 export function leseAdoption(l: HoldingLeser, d: Pick<Schenkungsdatei, "am" | "verhaeltnis">): Adoption {
   const erstesJahr = ladeWissen(THEMA, jahrVon(d.am)).wert("erstesJahr");
@@ -43,12 +50,14 @@ export function leseAdoption(l: HoldingLeser, d: Pick<Schenkungsdatei, "am" | "v
   if (v === "ehepartner" || v === "frueherer-ehepartner") l.melde("Unter Ehepartnern und geschiedenen Ehepartnern ändert eine Adoption nichts. Lass den Abschnitt weg.");
   else if (a.familie === "bisherige") {
     if (a.wirkung !== "erwachsen" && v !== "sonstige" && !BLEIBT.includes(v)) l.melde("Die Verwandtschaft mit der bisherigen Familie erlischt meist (§ 1755 BGB). Für Stief- und Schwiegereltern und Schwiegerkinder hilft § 15 Abs. 1a ErbStG nicht, dann gilt „sonstige“. Bei einer Adoption durch Verwandte oder den Ehepartner eines Elternteils kann die Verwandtschaft fortbestehen (§§ 1755 Abs. 2, 1756 BGB). Das entscheidet das Programm nicht.");
+    else if (a.wirkung !== "erwachsen" && v !== "sonstige") pruefeStiefkind(l, v, "Ein Stiefkind ist nur verschwägert, nicht verwandt. § 15 Abs. 1a ErbStG nennt aber nur erloschene Verwandtschaft.");
   } else if (a.wirkung === "erwachsen" && v !== "sonstige") {
     const direkt = l.antwort("mitAdoptierendem");
     if (!direkt && (v === "kind" || v === "stiefelternteil")) l.melde("Der Ehepartner des Adoptierenden wird mit einem adoptierten Erwachsenen nicht verschwägert (§ 1770 Abs. 1 BGB). Ob der Erwachsene für die Steuer trotzdem Stiefkind ist, ist für uns nicht amtlich belegt. Mit „sonstige“ rechnet das Programm eine Obergrenze.");
     else if (!direkt || !ZUM_ADOPTIERENDEN[a.wer].includes(v)) l.melde("Die Adoption eines Erwachsenen wirkt nur zwischen dem Adoptierenden, dem Adoptierten und dessen Kindern und Enkeln, nicht für andere Verwandte und Ehepartner (§ 1770 Abs. 1 BGB). Über die neue Familie gilt hier „sonstige“. Seid ihr auch über die bisherige Familie verwandt, trag „familie“ „bisherige“ und dieses Verhältnis ein.");
+    else if (a.wer === "dazwischen" && v !== "eltern-grosseltern") pruefeStiefkind(l, v, "Ein Stiefkind des adoptierten Erwachsenen wird mit dem Adoptierenden nicht verschwägert (§ 1770 Abs. 1 BGB).");
   }
-  if (l.hat("mitAdoptierendem")) l.roh("mitAdoptierendem");
+  for (const feld of ["mitAdoptierendem", "nurStiefkind"]) if (l.hat(feld)) l.roh(feld);
   l.unbekannteFelder();
   return a;
 }
