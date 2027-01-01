@@ -18,21 +18,28 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`.
 
-Will jemand nur ausprobieren, geh mit `beispiel/gmbh-2026.json` und `beispiel/gmbh-abschluss-2026.json` gleich zu Schritt 5.
+Will jemand nur ausprobieren, geh mit `beispiel/gmbh-2026.json` und `beispiel/gmbh-abschluss-2026.json` gleich zu Schritt 5. Für das Jahr der Gründung gibt es `beispiel/gmbh-gruendung-2026.json` und `beispiel/gmbh-gruendung-abschluss-2026.json`.
 
 ## 1. Passt das Werkzeug?
 
-Es passt für kleine GmbH und UG im Inland, volles Kalenderjahr, ab dem zweiten Geschäftsjahr. Hält die Gesellschaft nur Beteiligungen, nimm `.agents/skills/jahresabschluss-holding/SKILL.md`.
+Es passt für kleine GmbH und UG im Inland, Geschäftsjahr bis zum 31.12., auch im Jahr der Gründung. Hält die Gesellschaft nur Beteiligungen, nimm `.agents/skills/jahresabschluss-holding/SKILL.md`.
 
 **Zuerst fragen: Kann die Gesellschaft alle Rechnungen bezahlen, auch in den nächsten 24 Monaten?** Bei Nein oder Zweifel hier aufhören und zu sofortiger Rechtsberatung raten.
 
 Geh dann alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/gmbh/format.ts` unter `GMBH_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` unter „Nicht unterstützt“ nennt.
 
+**Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug. Dann:
+
+- Wann war der Notartermin, wann die Eintragung, wann die erste Tätigkeit nach außen? Erkläre, was nach außen heißt: Werbung, Eröffnung, Verträge mit Kunden. Ein Konto eröffnen und Geld einzahlen zählt nicht.
+- Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und ist bis zum 31.12. alles eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil als Stammkapital eintragen.
+- Bis zu welchem Betrag trägt die Gesellschaft laut Vertrag die Gründungskosten? Lass dir den Satz geben. Welche Rechnungen gehören dazu?
+- Endet das Geschäftsjahr laut Vertrag am 31.12.? Bei Nein hier aufhören.
+
 ## 2. Unterlagen
 
 Bitte um:
 
-- Abschluss des Vorjahres mit Kontensalden
+- Abschluss des Vorjahres mit Kontensalden, im Jahr der Gründung Gesellschaftsvertrag und Registerauszug
 - Liste der am 1. Januar offenen Rechnungen, an Kunden und von Lieferanten, und das Anlagenverzeichnis
 - Bescheide: Körperschaftsteuer, Gewerbesteuer, Verlustvorträge, Einlagekonto, Vorauszahlungen
 - Kontoauszüge des ganzen Jahres, auch Kasse und Zahlungsdienste
@@ -88,7 +95,7 @@ Nenne die Fristen aus der Ausgabe. Jeden Schritt macht der Mensch selbst:
 1. **Anhang** oder Angaben unter der Bilanz schreiben. Die Mindestpunkte stehen in der Ausgabe.
 2. **Abschluss** mit Datum unterschreiben (Geschäftsführung).
 3. **Beschluss** der Gesellschafter: Abschluss feststellen, über den Gewinn entscheiden.
-4. **E-Bilanz:** „Mein ELSTER“ nimmt sie nicht an, nötig ist ein eigenes Programm. Die Konten dafür gibt `--saldenliste` aus. Der Import ist noch nicht ausprobiert. Nimmt das Programm des Menschen fertige XBRL-Dateien, geht auch `--ebilanz > ~/Steuern/gmbh-2026/ebilanz.xml`. Dafür braucht die Abschlussdatei den Abschnitt `ebilanz` und bei jedem Geldkonto `art` (`docs/abschlussdatei.md`). Sag dazu, dass die Datei ein Entwurf ist: Das Prüfprogramm ERiC der Finanzverwaltung hat sie noch nicht geprüft. Vor dem Senden Bilanzsumme und Jahresergebnis vergleichen.
+4. **E-Bilanz:** Im Jahr der Gründung auch für die Eröffnungsbilanz. Dafür und für das Gründungsjahr gibt es keine `--ebilanz`-Datei, nur `--saldenliste`. „Mein ELSTER“ nimmt sie nicht an, nötig ist ein eigenes Programm. Die Konten dafür gibt `--saldenliste` aus. Der Import ist noch nicht ausprobiert. Nimmt das Programm des Menschen fertige XBRL-Dateien, geht auch `--ebilanz > ~/Steuern/gmbh-2026/ebilanz.xml`. Dafür braucht die Abschlussdatei den Abschnitt `ebilanz` und bei jedem Geldkonto `art` (`docs/abschlussdatei.md`). Sag dazu, dass die Datei ein Entwurf ist: Das Prüfprogramm ERiC der Finanzverwaltung hat sie noch nicht geprüft. Vor dem Senden Bilanzsumme und Jahresergebnis vergleichen.
 5. **Körperschaftsteuer- und Gewerbesteuererklärung** in „Mein ELSTER“. Steht bei der Zeile „offen“, sucht das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Weicht die Berechnung dort ab: nicht senden, den Unterschied suchen.
 6. **Umsatzsteuer-Jahreserklärung:** `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`.
 7. **Unternehmensregister:** hinterlegen oder offenlegen, je nach Ergebnis. Die Unterlagen dafür und die Vorlage für den Beschluss aus Schritt 3: `.agents/skills/offenlegung/SKILL.md`.

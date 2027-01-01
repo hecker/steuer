@@ -13,7 +13,7 @@
 | **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
 | **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
-| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
+| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
@@ -191,6 +191,9 @@
 
 **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer**
 
+- Gründungsjahr mit Sacheinlage, mit Kapital, das am 31.12. nicht voll eingezahlt ist, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
+- E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz
+- Dividenden aus einer Beteiligung ab 10 % im Gründungsjahr
 - Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
@@ -209,7 +212,7 @@
 - Organschaft oder Gewinnabführungsvertrag.
 - Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.
 - Die Gesellschaft ist aufgelöst oder wird abgewickelt.
-- In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.
+- In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
 - Die Holding hat mehr als einen Gesellschafter.
 - Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
 - Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.
@@ -218,7 +221,7 @@
 - Die Holding hat Arbeitnehmer oder zahlt ein Geschäftsführergehalt.
 - Die Holding verkauft Leistungen oder vermietet etwas.
 - Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.
-- Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.
+- Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
 - Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.
 - Eine früher abgeschriebene Beteiligung ist wieder mehr wert.
 - Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.
@@ -229,7 +232,9 @@
 
 **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer**
 
-- Gründungsjahr, Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge
+- Gründungsjahr mit Sacheinlage, mit Kapital, das am 31.12. nicht voll eingezahlt ist, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag
+- E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz
+- Auflösung, Ausschüttungen, Einlagen, Beteiligungen, Immobilien und Fahrzeuge
 - Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Ausgaben, wenn der Text sie nicht nennt
 - Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse
 - Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, Computer und Software mit einem Jahr Nutzungsdauer
@@ -245,10 +250,10 @@
 - Organschaft oder Gewinnabführungsvertrag.
 - Umwandlung, Verschmelzung, Spaltung oder Einbringung, auch wenn die Firma vorher ein Einzelunternehmen war und in diesem Jahr eingebracht wurde.
 - Die Gesellschaft ist aufgelöst oder wird abgewickelt.
-- Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.
-- In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.
+- Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.
+- In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.
 - In diesem Jahr wurde Gewinn ausgeschüttet oder eine Ausschüttung beschlossen.
-- Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu.
+- Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu. Die Einlagen bei der Gründung zählen nicht, sie stehen unter „gruendung“.
 - Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.
 - Die Gesellschaft besitzt ein Grundstück oder Gebäude.
 - Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder.

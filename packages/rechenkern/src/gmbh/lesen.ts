@@ -6,6 +6,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser, leseGesellschaftsangaben, leseNebenleistung } from "../holding/lesen.ts";
+import { anfangswerte, leseGruendung } from "../holding/gruendung.ts";
 import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
 
@@ -43,6 +44,14 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"]
   return vorjahr;
 }
 
+function leseGmbhGruendung(l: HoldingLeser, jahr: number): NonNullable<Abschlussangaben["gruendung"]> {
+  const roh = l.roh("kosten");
+  const kosten = Array.isArray(roh) ? roh.filter((x): x is string => typeof x === "string") : [];
+  if (!Array.isArray(roh) || kosten.length !== roh.length) l.melde("„kosten“ muss eine Liste mit der „id“ jeder Ausgabe für die Gründung sein, z. B. [\"a01\", \"a02\"]. Hat die Gesellschaft keine bezahlt, [] schreiben.");
+  if (new Set(kosten).size !== kosten.length) l.melde("„kosten“: Eine Ausgabe steht mehrfach in der Liste.");
+  return { kosten, ...leseGruendung(l, jahr) };
+}
+
 function leseEBilanz(l: HoldingLeser, jahr: number): Abschlussangaben["ebilanz"] {
   const angaben = leseGesellschaftsangaben(l, jahr);
   l.unbekannteFelder();
@@ -67,12 +76,15 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
   }
   ausschluss.unbekannteFelder();
 
+  const gruendung = kopf.hat("gruendung") ? leseGmbhGruendung(kopf.abschnitt("gruendung"), jahr) : null;
+  if (gruendung && kopf.hat("vorjahr")) kopf.melde("Bitte nur „gruendung“ oder nur „vorjahr“ angeben. Im Jahr der Gründung gibt es kein Vorjahr.");
   const angaben: Abschlussangaben = {
     jahr,
     sitz: kopf.text("sitz"),
     hebesatz: kopf.ganzeZahl("hebesatz", mindestens, 2000),
     arbeitnehmer: kopf.ganzeZahl("arbeitnehmer", 0, 100_000),
-    vorjahr: leseVorjahr(kopf.abschnitt("vorjahr"), jahr),
+    gruendung,
+    vorjahr: gruendung ? { ...anfangswerte(gruendung), abgegrenzt: [], steuernErledigt: null } : leseVorjahr(kopf.abschnitt("vorjahr"), jahr),
     geldkonten: kopf.liste("geldkonten", (l) => ({ name: l.text("name"), jahresende: l.betrag("jahresende"), art: l.hat("art") ? l.auswahl("art", GELDKONTO_ARTEN) : null })),
     vorraete: kopf.positiv("vorraete"),
     sozialabgaben: kopf.positiv("sozialabgaben"),
@@ -98,6 +110,7 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
     nebenleistungen: kopf.hat("nebenleistungen") ? kopf.liste("nebenleistungen", (l) => ({ buchung: l.text("buchung"), ...leseNebenleistung(l) })) : [],
     steuern: kopf.liste("steuern", (l) => {
       const s = { steuer: l.auswahl("steuer", GMBH_STEUERN), fuerJahr: l.ganzeZahl("fuerJahr", jahr - 10, jahr), betrag: l.betrag("betrag"), datum: l.tag("datum") };
+      if (gruendung && s.fuerJahr < jahr) l.melde(`Für ${s.fuerJahr} gab es die Gesellschaft noch nicht.`);
       if (jahrVon(s.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. Hier stehen nur Zahlungen aus ${jahr}.`);
       return s;
     }),

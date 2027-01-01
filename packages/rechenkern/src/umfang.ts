@@ -108,7 +108,7 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer",
-    fuerWen: "Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr",
+    fuerWen: "Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung",
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GMBH_AUSSCHLUESSE),

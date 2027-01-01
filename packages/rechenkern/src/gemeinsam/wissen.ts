@@ -36,6 +36,7 @@ import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
 import gewerbesteuer2027 from "../../wissen/2027/gewerbesteuer.json" with { type: "json" };
+import gruendung2027 from "../../wissen/2027/gruendung.json" with { type: "json" };
 import jahresabschluss2027 from "../../wissen/2027/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2027 from "../../wissen/2027/koerperschaftsteuer.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
@@ -141,6 +142,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
+  // Die Regeln zur Gründung sind für alle drei Jahre dieselben.
+  { ...gruendung2027, jahr: 2025 }, { ...gruendung2027, jahr: 2026 }, gruendung2027,
 ];
 
 export class Wissen {
@@ -185,6 +188,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   gewerbesteuererklaerung: "Gewerbesteuererklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
   koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Jahresabschluss", ebilanz: "E-Bilanz",
+  gruendung: "Jahresabschluss im Jahr der Gründung",
 };
 
 export function ladeWissen(thema: string, jahr: number): Wissen {

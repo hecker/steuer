@@ -1,6 +1,7 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Nebenleistung, Nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
+import type { Gruendung } from "./gruendung.ts";
 
 export const HOLDING_FORMAT = "steuern-holding/1";
 
@@ -20,7 +21,7 @@ export const AUSSCHLUESSE = {
   organschaft: "Organschaft oder Gewinnabführungsvertrag.",
   umwandlung: "Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.",
   liquidation: "Die Gesellschaft ist aufgelöst oder wird abgewickelt.",
-  gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.",
+  gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
   mehrereGesellschafter: "Die Holding hat mehr als einen Gesellschafter.",
   ausland: "Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.",
   auslandSonstiges: "Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.",
@@ -29,7 +30,7 @@ export const AUSSCHLUESSE = {
   arbeitnehmer: "Die Holding hat Arbeitnehmer oder zahlt ein Geschäftsführergehalt.",
   eigeneUmsaetze: "Die Holding verkauft Leistungen oder vermietet etwas.",
   mehrereBetriebsstaetten: "Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.",
-  abweichendesWirtschaftsjahr: "Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.",
+  abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
   anderesVermoegen: "Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.",
   wertaufholung: "Eine früher abgeschriebene Beteiligung ist wieder mehr wert.",
   ausleihungGefaehrdet: "Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.",
@@ -182,6 +183,8 @@ export type HoldingVorgang = Basis & (
     ausland: Auslandsleistung | null;
     /** Zinsen oder Zuschläge zu einer Steuer. Ersetzt das Konto der Kategorie. */
     nebenleistung: Nebenleistung | null;
+    /** Notar, Handelsregister und andere Kosten der eigenen Gründung */
+    gruendungskosten: boolean;
   }
   | { art: "kostenerstattung"; kategorie: Kostenart; betrag: Cent }
   | { art: "abgrenzung-aufloesung"; kategorie: Kostenart; betrag: Cent; steuerlichSchonAbgezogen: boolean }
@@ -229,6 +232,9 @@ export interface Holding {
   umsatzsteuer: HoldingUmsatzsteuer;
   annahmen: Annahmen;
   wahlrechte: Wahlrechte;
+  /** Nur im Gründungsjahr */
+  gruendung: Gruendung | null;
+  /** Im Gründungsjahr die Werte der Eröffnung */
   vorjahr: Vorjahr;
   beteiligungen: Beteiligung[];
   darlehen: Darlehen[];

@@ -80,8 +80,11 @@ function formatVon(inhalt: string): string {
 
 const stammkapital = (salden: readonly Saldo[]): Cent => -(salden.find((s) => s.konto === "2000")?.saldoCent ?? 0);
 
+const GRUENDUNGSJAHR = "Die Unterlagen für das Unternehmensregister gibt es für das Gründungsjahr noch nicht: Die Vorlagen zeigen ein volles Jahr und ein Vorjahr. Ob hinterlegen reicht und bis wann, sagt der Abschluss selbst.";
+
 function ausHolding(inhalt: string): Quellabschluss {
   const h = leseHolding(inhalt);
+  if (h.gruendung) throw new SteuernFehler(GRUENDUNGSJAHR);
   const a = berechneHolding(h);
   const vorher = (konten: string[]): Cent => summe(konten.map((k) => h.vorjahr.salden.get(k) ?? 0));
   const darlehen = (art: string): string[] => h.darlehen.filter((d) => d.art === art).map((d) => d.konto);
@@ -99,6 +102,7 @@ function ausHolding(inhalt: string): Quellabschluss {
 function ausGmbh(buchungen: string, angaben: string): Quellabschluss {
   const { buchhaltung } = leseBuchhaltung(buchungen);
   const a = leseAbschlussangaben(angaben);
+  if (a.gruendung) throw new SteuernFehler(GRUENDUNGSJAHR);
   const g = berechneGmbh(buchhaltung, a);
   return {
     art: "gmbh", jahr: g.jahr, sitz: a.sitz, rechtsform: buchhaltung.firma.rechtsform === "ug" ? "ug" : "gmbh",

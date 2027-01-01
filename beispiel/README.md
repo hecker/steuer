@@ -30,6 +30,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
+| `gmbh-gruendung-2026.json`, `gmbh-gruendung-abschluss-2026.json` | Teeschule als GmbH im Jahr der Gründung, mit Eröffnungsbilanz |
+| `holding-gruendung-2026.json` | Beteiligungs-UG im Jahr der Gründung, kauft ihre erste Beteiligung |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
 | `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
@@ -226,6 +228,16 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Gegenstandswert: 39.900 : 3 = 13.300 € im Durchschnitt
 - Gebühr: 40 € bis 500 €, dann 3 × 21 €, 8 × 22,50 € und 2 × 30,50 €, zusammen **344 €**. Der letzte Schritt zählt auch angefangen
 - Entscheidung: sechs Monate ab 01.02.2027 sind der 01.08.2027, ein Sonntag, also bis Montag, 02.08.2027
+
+**GmbH im Gründungsjahr 2026:** Notar am 10.04., Eintragung am 18.05., Eröffnung am 01.06.
+
+- **Eröffnungsbilanz am 10.04.:** Sofort zu zahlen ist die Hälfte von 25.000 €. Anspruch 12.500 € = eingefordertes Kapital 12.500 €.
+- **Ergebnis vor Steuern:** Umsatz 25.000 − Notar 1.200 − Handelsregister 150 − Miete 4.000 − Abschluss 1.500 − Laptop 1.800 / 36 × 9 = 450 → 17.700 €.
+- **Körperschaftsteuer** 15 % = 2.655,00 €, **Soli** 5,5 % = 146,02 €.
+- **Gewerbesteuer ab dem 18.05.:** Davor liegen 1.200 + 150 Gründungskosten, 500 Miete und ein Monat Laptop mit 50 €, zusammen 1.900 €. 19.600 × 3,5 % = 686 €, × 410 % = 2.812,60 €.
+- **Jahresüberschuss:** 17.700 − 2.655 − 146,02 − 2.812,60 = **12.086,38 €**. Bilanzsumme: Laptop 1.350 + Forderung 5.950 + Bank 41.650 = **48.950 €**.
+
+**Holding im Gründungsjahr 2026:** Kosten 357 + 20 + 150 + 40 und 400 für den Abschluss = **967 € Verlust**. Vor der Eintragung am 07.09. liegen 357 + 20 + 150 = 527 €, der Verlustvortrag für die Gewerbesteuer ist 440 €. Bilanzsumme: Beteiligung 30.000 + Bank 19.433 = **49.433 €**. Steuerliches Einlagekonto: 49.000 € Aufgeld.
 
 **Offenlegung GmbH 2026:** Der Abschluss kommt aus `gmbh-2026.json` und `gmbh-abschluss-2026.json`. Kleinstgesellschaft, also nur Buchstaben.
 

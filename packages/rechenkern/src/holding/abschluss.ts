@@ -6,6 +6,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Eintragung, ausfuellhilfe } from "./ausfuellhilfe.ts";
 import { type Abgrenzung, Buchhalter, type Merkposten } from "./buchen.ts";
 import { EIN_PROZENT, type Holding } from "./format.ts";
+import { type Gruendungsergebnis, eroeffnungsbilanz, gewerbesteuerBeginn, gruendungshinweise, pruefeFreibetrag, pruefeGruendungskosten } from "./gruendung.ts";
 import { AKTIVA, type Buchungssatz, GUV, type Journal, PASSIVA } from "./konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "./offenlegung.ts";
 import { type Dividendensteuer, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug, vomHundert } from "./steuern.ts";
@@ -56,6 +57,8 @@ export interface Koerperschaftsteuer {
 
 export interface Gewerbesteuer {
   gewinn: Cent;
+  /** Nur im Gründungsjahr: Kosten aus der Zeit vor der Gewerbesteuer */
+  kostenVorBeginn: Cent;
   hinzurechnungFinanzierung: Cent;
   hinzurechnungDividenden: Cent;
   kuerzungen: Cent;
@@ -121,6 +124,8 @@ export interface Holdingabschluss {
   art: "holding";
   jahr: number;
   firma: string;
+  /** Nur im Gründungsjahr */
+  gruendung: Gruendungsergebnis | null;
   annahmen: Annahme[];
   bilanz: Bilanz;
   guv: Posten[];
@@ -148,7 +153,13 @@ export interface Holdingabschluss {
   nichtUnterstuetzt: readonly string[];
 }
 
+/** Einen Rücktrag gibt es im ersten Jahr nicht. */
+export const VERLUST_GRUENDUNG = "Der Verlust wird in die nächsten Jahre vorgetragen. Gib dafür auch ohne Gewinn eine Steuererklärung ab, damit das Finanzamt ihn feststellt.";
+
 export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Gründungsjahr mit Sacheinlage, mit Kapital, das am 31.12. nicht voll eingezahlt ist, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
+  "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
+  "Dividenden aus einer Beteiligung ab 10 % im Gründungsjahr",
   "Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt",
   "Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen",
@@ -198,15 +209,26 @@ function berechneKst(h: Holding, j: Journal, merk: Merkposten, ergebnisVorSteuer
   };
 }
 
+/** Beginnt die Gewerbesteuer erst nach dem 31.12., zählt das ganze Jahr nicht. */
+export function vorBeginn(beginn: Tag, jahr: number, gewinn: Cent, kosten: Cent): Cent {
+  if (beginn <= tag(jahr, 12, 31)) return kosten;
+  if (gewinn > 0) throw new SteuernFehler(`Es gibt Gewinn, aber die Gewerbesteuer beginnt laut Datei erst nach ${jahr}. Das passt nicht zusammen. Bitte „geschaeftsbeginn“ in „gruendung“ prüfen.`);
+  return 0 - gewinn;
+}
+
 function berechneGewSt(h: Holding, j: Journal, merk: Merkposten, gewinn: Cent, dividenden: readonly Dividendensteuer[]): Gewerbesteuer {
   const finanzierung = hinzurechnungFinanzierung(j.saldo("4300"), h.jahr);
   const ausDividenden = summe(dividenden.map((d) => d.hinzurechnungGewerbesteuer));
-  const ertrag = summe([gewinn, finanzierung, ausDividenden]);
+  const { gruendung: g } = h;
+  if (g) pruefeFreibetrag(g, j.saldo("4300") - merk.zinsenVorGewerbesteuer);
+  const kostenVorBeginn = g ? vorBeginn(gewerbesteuerBeginn(g), h.jahr, gewinn, merk.kostenVorGewerbesteuer) : 0;
+  const ertrag = summe([gewinn, kostenVorBeginn, finanzierung, ausDividenden]);
   const verrechnet = verlustabzug("gewerbesteuer", ertrag, h.vorjahr.verlustvortragGewerbesteuer, h.jahr);
   const steuer = gewerbesteuer(ertrag - verrechnet.abzug, h.gesellschaft.hebesatz, h.jahr);
   const vorauszahlungen = merk.guthaben.gewerbesteuer.vorausgezahlt;
   return {
     gewinn,
+    kostenVorBeginn,
     hinzurechnungFinanzierung: finanzierung,
     hinzurechnungDividenden: ausDividenden,
     kuerzungen: 0,
@@ -369,7 +391,7 @@ function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerb
   const aufrundung = ladeWissen("koerperschaftsteuer", h.jahr).wert("anrechnungAufrundung");
   const cent = a.kst.anrechenbareKapitalertragsteuer % aufrundung;
   if (cent !== 0) hinweise.push(`Das Finanzamt rundet die anzurechnende Kapitalertragsteuer auf volle Euro auf (§ 36 Abs. 3 EStG). Der Bescheid kann deshalb um ${alsText(aufrundung - cent)} günstiger sein.`);
-  if (a.kst.einkommenVorVerlustabzug < 0) hinweise.push("Der Verlust wird vorgetragen. Ohne Verzicht prüft das Finanzamt zuerst einen Verlustrücktrag in die beiden Vorjahre (§ 10d EStG). Das rechnet dieses Programm nicht.");
+  if (a.kst.einkommenVorVerlustabzug < 0) hinweise.push(h.gruendung ? VERLUST_GRUENDUNG : "Der Verlust wird vorgetragen. Ohne Verzicht prüft das Finanzamt zuerst einen Verlustrücktrag in die beiden Vorjahre (§ 10d EStG). Das rechnet dieses Programm nicht.");
   if (a.kst.koerperschaftsteuer > 0 || a.gewst.gewerbesteuer > 0) hinweise.push("Das Finanzamt und die Gemeinde können Vorauszahlungen für die Folgejahre festsetzen.");
   if (a.bilanz.davonForderungenGegenGesellschafterCent > Math.max(a.freiesKapital, 0)) {
     hinweise.push("Das Darlehen an den Gesellschafter ist höher als das Eigenkapital über dem Stammkapital. Ist der Gesellschafter Geschäftsführer, kann es sofort zurückzuzahlen sein (§ 43a GmbHG). Bitte beraten lassen.");
@@ -387,6 +409,11 @@ function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerb
 export function berechneHolding(h: Holding): Holdingabschluss {
   const buchhalter = new Buchhalter(h);
   const { journal: j, merk } = buchhalter;
+  const { gruendung: g } = h;
+  const gruendungskosten = g && pruefeGruendungskosten(
+    g, h.vorgaenge.flatMap((v) => (v.art === "kosten" ? [{ name: `Vorgang vom ${v.datum}`, text: v.text, bruttoCent: v.betrag, gruendungskosten: v.gruendungskosten }] : [])),
+    "ergänz bei diesem Vorgang \"gruendungskosten\": true",
+  );
 
   const vorSteuern = summe(erstelleGuv(j).filter((p) => p.posten !== "14").map((p) => p.betragCent));
   // Je Beteiligung gerechnet, damit die Prozentgrenzen einzeln zählen
@@ -423,11 +450,12 @@ export function berechneHolding(h: Holding): Holdingabschluss {
   const offenlegung = pruefeOffenlegung(
     h,
     { bilanzsummeCent: bilanz.summeCent, umsatzCent: 0, arbeitnehmer: 0 },
-    {
+    g ? { bilanzsummeCent: bilanz.summeCent, umsatzCent: 0, arbeitnehmer: 0 } : {
       bilanzsummeCent: summe(plan.filter((k) => k.art === "aktiv").map((k) => salden.get(k.nummer) ?? 0)),
       umsatzCent: h.vorjahr.umsatz,
       arbeitnehmer: h.vorjahr.arbeitnehmer,
     },
+    g !== null,
   );
   const schlusssalden = plan
     .filter((k) => (k.art === "aktiv" || k.art === "passiv") && k.nummer !== "2040")
@@ -440,6 +468,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
   return {
     art: "holding",
     firma: h.gesellschaft.name,
+    gruendung: g && { beginn: g.vertrag, eintragung: g.eintragung, gewerbesteuerBeginn: gewerbesteuerBeginn(g), eroeffnungsbilanz: eroeffnungsbilanz(g), gruendungskostenCent: gruendungskosten?.summeCent ?? 0 },
     annahmen: erklaereAnnahmen(h),
     ...abschluss,
     guv: guv.filter((p) => p.betragCent !== 0),
@@ -474,6 +503,8 @@ export function berechneHolding(h: Holding): Holdingabschluss {
       zinsenJahresbeginn: Object.fromEntries([...buchhalter.offeneZinsen()].map(([name, cent]) => [name, alsEingabe(cent)])),
     },
     hinweise: [
+      ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn) : []),
+      ...(gruendungskosten?.hinweise ?? []),
       ...kapitalhinweise,
       ...(h.vorgaenge.some((v) => v.art === "kosten") ? [textpruefungHinweis("als „nebenleistung“ an den Vorgang", "zu „steuerzahlung“", "nicht-abziehbar")] : []),
       ...umsatzsteuerHinweise(h, umsatzsteuer, merk.umsatzsteuer),

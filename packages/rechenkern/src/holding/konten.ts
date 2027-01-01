@@ -51,6 +51,7 @@ export const GUV = {
 const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["1200", "Zinsforderungen aus Ausleihungen", "aktiv", "B.II.4"],
   ["1310", "Zinsforderung gegen Gesellschafter", "aktiv", "B.II.4"],
+  ["1350", "Ausstehende Einlagen der Gesellschafter, nur im Gründungsjahr", "aktiv", "B.II.4"],
   ["1400", "Forderung Körperschaftsteuer", "aktiv", "B.II.4"],
   ["1410", "Forderung Solidaritätszuschlag", "aktiv", "B.II.4"],
   ["1420", "Forderung Gewerbesteuer", "aktiv", "B.II.4"],
