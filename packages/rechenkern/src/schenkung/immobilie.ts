@@ -3,6 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Berechtigter, type Flaeche, type Immobilie, type Nutzungsrecht, type Schenkungsdatei, WERT_LAUT } from "./format.ts";
+import type { Firmenanteilergebnis } from "./firmenanteil.ts";
 import type { Rechenschritt } from "./schenkung.ts";
 import { nachJahren } from "./tarif.ts";
 
@@ -109,15 +110,17 @@ export function rechneImmobilie(i: Immobilie, d: Pick<Schenkungsdatei, "am" | "v
 /**
  * Schulden ohne eigenen Gegenstand verteilen sich auf alles, was erworben wurde, nach dem Wert abzüglich der eigenen Schulden.
  * Der Teil, der auf Steuerfreies entfällt, zählt nicht (§ 10 Abs. 6a Satz 3, 5 und 7 ErbStG). Ergebnis ist dieser Teil.
+ * Beim Firmenanteil geht es nur um das begünstigte Vermögen, gekürzt um dessen steuerfreien Teil (Satz 6 und 8).
  */
-export function nichtAbziehbar(d: Pick<Schenkungsdatei, "positionen" | "abzuege">, immobilien: readonly Immobilienergebnis[]): Cent {
+export function nichtAbziehbar(d: Pick<Schenkungsdatei, "positionen" | "abzuege">, immobilien: readonly Immobilienergebnis[], firma: Firmenanteilergebnis | null): Cent {
   const von = (art: string): Cent => summe(d.abzuege.filter((a) => a.art === art).map((a) => a.betrag));
   const allgemein = von("allgemein");
   const uebriges = summe(d.positionen.map((p) => p.betrag)) - von("position");
   if (uebriges < 0) throw new SteuernFehler("Nicht unterstützt: Die Abzüge mit „art“ „position“ sind höher als alle „positionen“ zusammen.");
-  const gesamt = uebriges + summe(immobilien.map((i) => i.wertCent - i.lastenCent));
-  if (allgemein > gesamt) throw new SteuernFehler("Nicht unterstützt: Die Schulden sind höher als alles, was erworben wurde.");
-  return summe(immobilien.map((i) => anteil(anteil(allgemein, i.wertCent - i.lastenCent, gesamt), i.befreitCent, i.wertCent)));
+  const gesamt = uebriges + summe(immobilien.map((i) => i.wertCent - i.lastenCent)) + (firma?.wertCent ?? 0);
+  if (allgemein + von("kosten") > gesamt) throw new SteuernFehler("Nicht unterstützt: Die Schulden und Kosten sind höher als alles, was erworben wurde.");
+  const ausFirma = firma?.beguenstigt ? anteil(anteil(allgemein, firma.beguenstigtCent, gesamt), firma.steuerfreiCent, firma.beguenstigtCent) : 0;
+  return ausFirma + summe(immobilien.map((i) => anteil(anteil(allgemein, i.wertCent - i.lastenCent, gesamt), i.befreitCent, i.wertCent)));
 }
 
 /** Verwandte in gerader Linie, Stiefkinder und deren Ehepartner zahlen keine Grunderwerbsteuer (§ 3 Nr. 4 und 6 GrEStG). */

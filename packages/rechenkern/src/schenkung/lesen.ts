@@ -8,6 +8,7 @@ import { HoldingLeser } from "../holding/lesen.ts";
 import {
   type Erwerbsposten, type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
 } from "./format.ts";
+import { leseFirmenanteil } from "./firmenanteil-lesen.ts";
 import { leseAbzug, leseImmobilie } from "./immobilie-lesen.ts";
 import { versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
 
@@ -61,7 +62,8 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
     urkunde: l.auswahl("urkunde", URKUNDEN),
     auslandsvermoegen: l.antwort("auslandsvermoegen"),
     positionen: l.liste("positionen", posten),
-    abzuege: l.liste("abzuege", (p) => leseAbzug(p, immobilien.length > 0)),
+    firmenanteil: l.hat("firmenanteil") ? leseFirmenanteil(l.abschnitt("firmenanteil"), am, heute, wissen.wert("lohnsummeAbMehrAls1")) : null,
+    abzuege: l.liste("abzuege", (p) => leseAbzug(p, immobilien.length > 0 || l.hat("firmenanteil"))),
     erbfallkosten: erbfall ? leseErbfallkosten(l.abschnitt("erbfallkosten"), wissen.wert("erbfallkostenPauschale")) : null,
     geburtstag: null,
     fruehere: l.liste("fruehere", leseFrueheren).sort((a, b) => (a.am < b.am ? -1 : 1)),
@@ -80,10 +82,14 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   }
   if (datei.urkunde === "testament-eroeffnet" && !erbfall) l.melde("„testament-eroeffnet“ gibt es nur im Erbfall.");
   if (datei.urkunde === "deutscher-notar" && erbfall) l.melde("„deutscher-notar“ gibt es nur bei einer Schenkung. Im Erbfall zählt nur, ob ein Testament oder Erbvertrag in Deutschland eröffnet wurde: dann „testament-eroeffnet“, sonst „keine“. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht.");
+  if (datei.firmenanteil) {
+    if (!erbfall && datei.urkunde === "keine") l.melde("Ein Anteil an einer GmbH geht nur mit Notar über (§ 15 Abs. 3 GmbHG). „urkunde“ muss \"deutscher-notar\" oder \"ausland\" sein.");
+    if (!erbfall && datei.abzuege.some((a) => a.art === "allgemein")) l.melde("Bei einer Schenkung mit Firmenanteil gehen unter „abzuege“ nur „kosten“ und „position“. Zahlt der Empfänger etwas dafür oder übernimmt er Schulden, wird das nicht unterstützt.");
+  }
   if (immobilien.filter((i) => i.familienheim).length > 1) l.melde("Mehr als ein Familienheim wird nicht unterstützt. Hauptsächlich leben kann man nur in einer Wohnung. Trag bei den anderen Immobilien „familienheim“ null ein.");
   if (erbfall && datei.abzuege.some((a) => a.art === "kosten")) l.melde("„kosten“ gibt es nur bei einer Schenkung. Kosten im Erbfall gehören zu „erbfallkosten“.");
   if (immobilien.length > 0 && !erbfall && datei.urkunde !== "deutscher-notar") l.melde("Wer eine Immobilie in Deutschland verschenkt, braucht dafür einen Notar (§ 311b BGB). Trag bei „urkunde“ „deutscher-notar“ ein. Andere Wege werden nicht unterstützt.");
-  if (datei.positionen.length === 0 && immobilien.length === 0) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
+  if (datei.positionen.length === 0 && immobilien.length === 0 && !datei.firmenanteil) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
   if (am > heute && erbfall) l.melde(`Der Todestag ${tagAlsText(am)} liegt in der Zukunft.`);
   if (datei.bekanntSeit < am) l.melde("„bekanntSeit“ liegt vor „am“.");
   for (const f of datei.fruehere) {
@@ -103,7 +109,8 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   for (const [frage, text] of Object.entries(SCHENKUNG_AUSSCHLUESSE) as [SchenkungAusschluss, string][]) if (a.antwort(frage)) fehler.push(`Nicht unterstützt: ${text}`);
   a.unbekannteFelder();
   l.unbekannteFelder();
-  if (fehler.length === 0 && summe(datei.abzuege.map((p) => p.betrag)) >= summe([...datei.positionen.map((p) => p.betrag), ...immobilien.map((i) => anteil(i.wert, i.anteil.zaehler, i.anteil.nenner) - summe(i.schulden.map((s) => s.betrag)))])) {
+  // Der Wert eines Firmenanteils steht hier noch nicht fest, deshalb prüft ihn erst die Verteilung der Schulden.
+  if (fehler.length === 0 && !datei.firmenanteil && summe(datei.abzuege.map((p) => p.betrag)) >= summe([...datei.positionen.map((p) => p.betrag), ...immobilien.map((i) => anteil(i.wert, i.anteil.zaehler, i.anteil.nenner) - summe(i.schulden.map((s) => s.betrag)))])) {
     fehler.push("Die Abzüge sind so hoch wie der Erwerb oder höher. Es bleibt nichts zu versteuern. Solche Fälle werden nicht unterstützt.");
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);

@@ -250,6 +250,15 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Mindeststeuer: 45.000 − 20.000 = 25.000 €, davon 15 % = 3.750 €. Es bleibt beim höheren Betrag
 - Anzeige: drei Monate ab 20.11.2026 ist der 20.02.2027, ein Samstag, also bis Montag, 22.02.2027
 
+**Schenkung mit Firmenanteil 2026:** 40 % einer Holding an das Kind, dazu 100.000 € Geld. Die Werte gelten für die ganze Gesellschaft.
+
+- Ertrag nach 30 % für Steuern: 175.000, 210.000 und 245.000 €, im Durchschnitt 210.000 €. Mal 13,75 = 2.887.500 €, dazu Beteiligungen 1.112.500 € = 4.000.000 €. Davon 40 % = **1.600.000 €**
+- Verwaltungsvermögen im Anteil: Depot 400.000 €, davon 40.000 € jung. Geld 320.000 − 120.000 Schulden = 200.000 €, weniger als 15 % von 1.600.000 €, zählt also nicht
+- 360.000 − 10 % von 1.200.000 = 240.000 €, dazu 40.000 € junges Vermögen: **280.000 €** nicht begünstigt, 1.320.000 € begünstigt
+- 15 % von 1.320.000 = 198.000 €. Abzugsbetrag 150.000 − 48.000 : 2 = 126.000 €. Es bleiben 72.000 €
+- Steuer: 72.000 + 280.000 + 100.000 − 400.000 = 52.000 €, davon 7 % = **3.640 €**
+- Fristen: Anteil behalten bis 01.09.2031. Löhne zusammen mindestens 3 × 480.000 = 1.440.000 €
+
 **Schenkung einer Immobilie 2027:** Mietshaus, ganz vermietet, Wert 930.000 €.
 
 - Abschlag: 10 % = 93.000 €, es bleiben 837.000 €
