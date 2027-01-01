@@ -72,7 +72,7 @@ Dazu kommen deine Steuernummer, Anschrift und Unterschrift.
 
 ## Wenn du Belege nicht mehr hast
 
-Finde zuerst heraus, was wirklich fehlt. `pnpm steuern belege <buchungsdatei>` zeigt Buchungen ohne Beleg. Im [erfundenen Steuerordner](https://github.com/hecker/steuern/tree/main/beispiel/steuerordner/2026) sind das zwei von 21 Buchungen: Speicherkarten und ein Geschäftsessen. Wie du Belege und Buchungen verbindest, steht in der [Anleitung zur Belegablage](https://github.com/hecker/steuern/blob/main/docs/belegablage.md).
+Finde zuerst heraus, was wirklich fehlt. `pnpm steuern belege deine-datei.json` zeigt Buchungen ohne Beleg. Im [erfundenen Steuerordner](https://github.com/hecker/steuern/tree/main/beispiel/steuerordner/2026) sind das zwei von 21 Buchungen: Speicherkarten und ein Geschäftsessen. Wie du Belege und Buchungen verbindest, steht in der [Anleitung zur Belegablage](https://github.com/hecker/steuern/blob/main/docs/belegablage.md).
 
 - **Rechnung:** Kopie beim Verkäufer oder im Kundenkonto holen.
 - **Nachweis der Zahlung:** Kontoauszug beilegen.
