@@ -1,0 +1,18 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {"name": "Fotostudio Beispiel (erfunden)", "rechtsform": "einzelunternehmen", "umsatzsteuer": "ist", "umsatzsteuerSeit": "immer", "voranmeldung": "quartal"},
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Fotos für einen Katalog", "steuerfall": "regel-19", "netto": "18000,00", "steuer": "3420,00", "rechnungsdatum": "2026-02-12", "leistungsdatum": "2026-02-10", "zahlungsdatum": "2026-02-20"},
+    {"id": "e02", "art": "einnahme", "text": "Porträts, noch nicht bezahlt", "steuerfall": "regel-19", "netto": "4000,00", "steuer": "760,00", "rechnungsdatum": "2026-10-20", "leistungsdatum": "2026-10-16", "zahlungsdatum": null},
+    {"id": "x01", "art": "ausgabe", "text": "Miete Studio Januar bis September", "kategorie": "miete", "steuerfall": "inland-19", "netto": "5000,00", "steuer": "950,00", "rechnungsdatum": "2026-09-30", "leistungsdatum": "2026-09-30", "zahlungsdatum": "2026-09-30"},
+    {"id": "x02", "art": "ausgabe", "text": "Räumung des Studios", "kategorie": "entsorgung", "steuerfall": "inland-19", "netto": "300,00", "steuer": "57,00", "rechnungsdatum": "2026-10-30", "leistungsdatum": "2026-10-30", "zahlungsdatum": "2026-10-30"},
+    {"id": "x03", "art": "ausgabe", "text": "Fotolabor, noch nicht bezahlt", "kategorie": "fremdleistungen", "steuerfall": "inland-19", "netto": "500,00", "steuer": "95,00", "rechnungsdatum": "2026-10-19", "leistungsdatum": "2026-10-15", "zahlungsdatum": null},
+    {"id": "a01", "art": "anlage", "text": "Kamera", "gruppe": "andere", "abschreibung": "linear", "nutzungsdauerJahre": 3, "steuerfall": "inland-19", "netto": "3600,00", "steuer": "684,00", "rechnungsdatum": "2025-01-15", "leistungsdatum": "2025-01-15", "zahlungsdatum": "2025-01-15",
+      "abgang": {"art": "verkauf", "datum": "2026-10-31", "steuerfall": "regel-19", "netto": "1900,00", "steuer": "361,00", "zahlungsdatum": "2026-10-31"}},
+    {"id": "a02", "art": "anlage", "text": "Laptop", "gruppe": "buero", "abschreibung": "digital-1-jahr", "steuerfall": "inland-19", "netto": "1500,00", "steuer": "285,00", "rechnungsdatum": "2024-03-04", "leistungsdatum": "2024-03-04", "zahlungsdatum": "2024-03-04",
+      "abgang": {"art": "entnahme", "datum": "2026-10-31", "teilwert": "400,00", "einkaufspreis": "400,00"}},
+    {"id": "u01", "art": "umsatzsteuer", "text": "Umsatzsteuer 1. Quartal", "richtung": "gezahlt", "betrag": "3420,00", "fuer": "2026-Q1", "zahlungsdatum": "2026-04-10"},
+    {"id": "u02", "art": "umsatzsteuer", "text": "Erstattung 3. Quartal", "richtung": "erstattet", "betrag": "950,00", "fuer": "2026-Q3", "zahlungsdatum": "2026-10-15"}
+  ]
+}

@@ -22,6 +22,7 @@ import ebilanz2026 from "../../wissen/2026/ebilanz.json" with { type: "json" };
 import einkommensteuer2026 from "../../wissen/2026/einkommensteuer.json" with { type: "json" };
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
 import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
+import aufgabe2026 from "../../wissen/2026/aufgabe.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
 import gewerbesteuererklaerung2026 from "../../wissen/2026/gewerbesteuererklaerung.json" with { type: "json" };
 import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
@@ -137,6 +138,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
+  aufgabe2026,
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
@@ -179,6 +181,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer",
+  aufgabe: "Betrieb aufgeben",
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
   liquidation: "Liquidation",

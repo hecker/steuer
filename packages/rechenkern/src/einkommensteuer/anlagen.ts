@@ -72,7 +72,7 @@ function pruefeBetrieb({ person: p, betrieb }: Personenanlagen, jahr: number, fe
     return;
   }
   const { firma } = betrieb.buchhaltung;
-  if (firma.ende && jahrVon(firma.ende) <= jahr) fehler.push("Der Betrieb endete in diesem Jahr. Die Aufgabe eines Betriebs hat eigene Regeln (§ 16 EStG) und wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
+  if (firma.ende && jahrVon(firma.ende) <= jahr) fehler.push("Der Betrieb endete in diesem Jahr. Die Aufgabe eines Betriebs hat eigene Regeln (§ 16 EStG) und wird hier nicht unterstützt. Gewinn und Übergang rechnet der Befehl „aufgabe“. Bitte an eine Steuerberatung wenden.");
   if (firma.rechtsform === "freiberufler" && p.gewerbesteuer !== null) fehler.push("Freiberufler zahlen keine Gewerbesteuer. Bei „gewerbesteuer“ gehört null hinein. Gibt es einen Gewerbesteuerbescheid, stimmt „rechtsform“ in der Buchungsdatei nicht.");
   if (firma.rechtsform === "einzelunternehmen" && p.gewerbesteuer === null) fehler.push("Für ein Gewerbe fehlt „gewerbesteuer“: „messbetrag“ und „zuZahlen“ aus den Bescheiden, „hebesatz“ der Gemeinde oder „ausDatei“ mit einer Gewerbesteuerdatei. Bei Freiberuflern gehört „freiberufler“ als „rechtsform“ in die Buchungsdatei.");
 }

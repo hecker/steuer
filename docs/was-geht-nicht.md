@@ -28,6 +28,7 @@
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen** | Einzelunternehmen und Freiberufler mit EÜR, die ihren einzigen Betrieb ganz aufgeben und in einem Jahr auflösen | 2026 |
 | **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 
 ## Was geht nicht?
@@ -112,7 +113,7 @@
 - Betriebsausgabenpauschalen, steuerfreie Nebentätigkeiten (Übungsleiter, Ehrenamt)
 - Übrige Schuldzinsen über 2.050 € (Anlage SZ)
 - Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden
-- Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe
+- Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Verkauf des ganzen Betriebs. Für das Aufgeben gibt es den Befehl „aufgabe“
 
 **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien**
 
@@ -594,6 +595,34 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Selbständigkeit beenden: letzter Gewinn, Übergang, Gewinn aus der Aufgabe, Abmeldungen und Fristen**
+
+- Zeilen in Anlage EÜR, Anlage G und Anlage S für Übergang und Aufgabegewinn. Frag sie beim Finanzamt nach
+- Einkommensteuer und Gewerbesteuer selbst: „est“ und „gewerbesteuer“ brechen im Jahr der Aufgabe ab
+- Zahlungen, die später anders ausfallen, z. B. ein Kunde, der nicht zahlt. Das kann das Jahr der Aufgabe rückwirkend ändern
+- Einnahmen und Ausgaben nach der Aufgabe in späteren Jahren (§ 24 Nr. 2 EStG)
+- Ob es wirklich eine Aufgabe in einem Zug ist und ob etwas zur Aufgabe oder zum laufenden Geschäft gehört
+- Entnahme von Software mit Vorsteuer, Berichtigung der Vorsteuer (§ 15a UStG)
+- Krankenkasse, Kammer, Berufsgenossenschaft, Förderungen, Verträge und Kündigungen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Jemand übernimmt den Betrieb oder wesentliche Teile davon im Ganzen, z. B. durch Kauf, Schenkung, Erbe oder Einbringung in eine GmbH.
+- Du machst nur eine Pause, verpachtest den Betrieb oder machst mit denselben Dingen anders weiter.
+- Die Auflösung geht über den Jahreswechsel: Etwas Wichtiges wurde schon im Vorjahr verkauft oder entnommen, oder das passiert erst im nächsten Jahr.
+- Zum Betrieb gehört ein Grundstück, ein Gebäude, ein eigener Raum im eigenen Haus, ein Fahrzeug oder ein Anteil an einer GmbH.
+- Es sind noch Waren oder Material übrig, oder du hast welche für dich behalten.
+- Du bekommst Geld für Kunden, den Namen, eine Internetadresse, selbst gemachte Software oder Rechte.
+- Du hast früher einen Investitionsabzugsbetrag, eine Rücklage, Sonderabschreibungen, einen Sammelposten oder die Begünstigung für nicht entnommene Gewinne genutzt.
+- Du hast noch einen Betrieb oder eine andere selbständige Tätigkeit, oder du gibst nur einen Teil auf.
+- Du machst eine Bilanz statt einer EÜR.
+- Es geht um Land- und Forstwirtschaft.
+- Der Betrieb hat eine Betriebsstätte im Ausland, oder du ziehst ins Ausland.
+- Du verkaufst etwas an Angehörige oder Freunde unter Wert.
+- Es gibt Forderungen, Schulden oder Zahlungen, die nicht in der Buchungsdatei stehen: z. B. Kaution, Darlehen mit offenen Zinsen, im Voraus bezahlte Miete oder Versicherung, die du zurückbekommst, Anzahlungen von Kunden ohne Leistung, erwartete Erstattung oder Nachzahlung.
 
 </details>
 

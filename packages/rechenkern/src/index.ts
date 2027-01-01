@@ -80,6 +80,9 @@ export {
   type Erklaerungsfolge, type Ordnungsgeldstand, type Saeumnis, type Verspaetung, type Verspaetungszuschlag, type Zinsen, berechneVerspaetung,
 } from "./verspaetung/verspaetung.ts";
 export { VORLAGEN, type Vorlage, type Vorlagenart } from "./verspaetung/vorlagen.ts";
+export * from "./aufgabe/format.ts";
+export { type Aufgabeergebnis, type Aufgabeposten, type Aufgabeschritt, type Freibetrag, berechneAufgabe } from "./aufgabe/aufgabe.ts";
+export { leseAufgabe } from "./aufgabe/lesen.ts";
 export * from "./auskunft/format.ts";
 export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, berechneAuskunft } from "./auskunft/auskunft.ts";
 export * from "./gewerbesteuer/format.ts";

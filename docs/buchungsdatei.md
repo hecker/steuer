@@ -45,7 +45,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | `gesamtumsatzVorjahr` | Pflicht für Kleinunternehmer |
 | `gruendung` | Tag, an dem die Tätigkeit begann, Vorbereitungen zählen mit. Kleinunternehmer brauchen ihn im Gründungsjahr statt `gesamtumsatzVorjahr`, alle anderen für `fristen` und `sondervorauszahlung`. |
 | `umsatzsteuerSeit` | Seit wann du durchgehend Kleinunternehmer bist oder durchgehend normal besteuert wirst: `immer`, wenn du nie gewechselt hast, egal wann du angefangen hast, sonst der erste Tag nach dem Wechsel, z. B. `2026-01-01`. Ein Wechsel zwischen `ist` und `soll` zählt hier nicht. Das Programm fragt danach, wenn Vorsteuer davon abhängt. Siehe [Wechsel](#kleinunternehmer-geworden-oder-nicht-mehr). |
-| `ende` | nur wenn die Tätigkeit endet: letzter Tag. Sie endet erst, wenn alles abgewickelt ist, auch späte Verkäufe und Zahlungen. Danach verlangt das Programm keine Voranmeldung mehr. |
+| `ende` | nur wenn die Tätigkeit endet: letzter Tag. Sie endet erst, wenn alles abgewickelt ist, auch späte Verkäufe und Zahlungen. Danach verlangt das Programm keine Voranmeldung mehr. Was beim Aufhören zu rechnen ist, steht in der [Aufgabedatei](aufgabedatei.md). |
 
 ## `umsatzsteuerangaben`
 
