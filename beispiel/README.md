@@ -31,6 +31,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorauszahlungen-atelier-2026.json` | Atelier, Schätzung mit Gewinn und Umsatzsteuer aus `atelier-2026.json` |
 | `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
 | `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
+| `darlehen-familie-2027.json` | Schwester leiht ihrem Bruder 60.000 € zu 3 %, zurückgezahlt nach zehn Jahren |
+| `darlehen-zinslos-2027.json` | dasselbe Darlehen ohne Zinsen |
+| `schenkung-zinsvorteil-2027.json` | der Zinsvorteil aus `darlehen-zinslos-2027.json` als Schenkung |
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
@@ -39,6 +42,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `fotostudio-2026.json`, `aufgabe-2026.json` | Fotostudio hört Ende Oktober auf: Kamera verkauft, Laptop behalten, eine Rechnung noch offen |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
 | `erbfall-2026.json` | Zwei Geschwister erben eine vermietete Wohnung, ein Depot und einen Blumenladen, und ein Konto fehlte in der Steuer |
+| `erbfall-einfach-2026.json` | Zwei Geschwister erben Konto und Depot, ohne Testament, Immobilie und Betrieb |
 | `lohn-minijob-2027.json` | Fahrradwerkstatt stellt zum ersten Mal jemanden an, Minijob mit 8 Stunden in der Woche |
 | `lohn-geschaeftsfuehrung-2027.json` | Lampenladen plant ein Gehalt für die Geschäftsführung mit 60 % der Anteile, der Vertrag fehlt noch |
 | `lohnsteuer-2027.json` | Lohnsteuer-Anmeldung der Fahrradwerkstatt, 1. Quartal 2027 |
