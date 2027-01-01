@@ -16,6 +16,7 @@
 | **GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten** | GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten und im Jahr der Gründung, wenn das Kapital am 31.12. voll eingezahlt ist | 2025, 2026, 2027 |
+| **Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende** | UG und GmbH, deren Abschluss das Programm rechnet, auch kleine Holdings | 2025, 2026, 2027 |
 | **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Gewinn ausschütten: Beschluss, Kapitalertragsteuer, Steuerbescheinigung und private Folgen** | Kleine GmbH und UG, auch Holdings, mit Gesellschaftern in Deutschland, die privat oder über eine GmbH beteiligt sind | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -357,6 +358,17 @@
 - Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).
 
 </details>
+
+**Journal, Kontoblatt, Saldenliste und Belegliste, mit Vorjahr und Zwischenstand zu jedem Monatsende**
+
+- Einzelunternehmen, Vereine und Personengesellschaften. Alles, was beim Jahresabschluss selbst abbricht, bricht auch hier ab
+- Das Jahr der Gründung, auch als Vorjahr. Den Abschluss dafür rechnen „gmbh“ und „holding“
+- Zwischenstand mit anteiliger Abschreibung, Inventur, Rückstellungen und Steuern. Er zeigt nur, was bis zu dem Tag gebucht ist, und ist keine Bilanz im Sinne des Gesetzes
+- Zwischenstand, wenn sich ein Darlehen oder eine Kaution ohne einzelne Tage geändert hat
+- Eigene Blätter je Kunde, Lieferant oder Bankkonto. Offene Rechnungen und Geld stehen je auf einem Konto
+- Abgleich der Umsatzsteuer-Meldungen mit den Konten
+- Festschreiben, Protokoll der Änderungen und Verfahrensdokumentation. Die Dateien lassen sich jederzeit ändern
+- Export von Journal und Konten für die Betriebsprüfung oder für ein Buchhaltungsprogramm. Nur die Buchungsdatei gibt „export“ als CSV aus
 
 **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten**
 

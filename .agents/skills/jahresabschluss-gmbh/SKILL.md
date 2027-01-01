@@ -78,7 +78,7 @@ Vergleiche vorher Buchungen und Kontoauszug mit `pnpm steuern konto`, siehe `doc
 pnpm steuern gmbh ~/Steuern/gmbh-2026/buchungen-2026.json --angaben ~/Steuern/gmbh-2026/abschluss-2026.json
 ```
 
-Passen Kontostand oder Vorjahr nicht, fehlt ein Vorgang oder ein Betrag ist falsch. Sucht gemeinsam. Erfinde nie einen Ausgleichsposten.
+Passen Kontostand oder Vorjahr nicht, fehlt ein Vorgang oder ein Betrag ist falsch. Sucht gemeinsam: `pnpm steuern buecher` mit denselben Dateien und `--stand 2026-12` zeigt die Konten trotzdem, siehe `.agents/skills/buecher/SKILL.md`. Erfinde nie einen Ausgleichsposten.
 
 ## 6. Erklären
 
@@ -86,6 +86,7 @@ Passen Kontostand oder Vorjahr nicht, fehlt ein Vorgang oder ein Betrag ist fals
 - Dann, warum der Gewinn nicht dem Kontostand entspricht: offene Rechnungen, Abschreibung, Waren, Rückstellungen.
 - **Umsatzsteuer:** Vergleiche den Betrag am 31.12. aus den Hinweisen mit den noch nicht bezahlten Voranmeldungen.
 - **Offenlegen oder hinterlegen:** Nenne das Ergebnis und die Folgen. Bei „nicht eindeutig“ keine Empfehlung.
+- **Woher eine Zahl kommt:** `.agents/skills/buecher/SKILL.md` führt von jeder Zahl zu Buchung und Beleg und prüft die Zeilen der Steuererklärung gegen die Konten.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
 - Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 

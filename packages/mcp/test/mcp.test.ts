@@ -79,6 +79,8 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["gewerbesteuer", { datei: "maklerin-2025.json", angaben: "gewerbesteuer-2025.json" }],
     ["vorauszahlungen", { datei: "vorauszahlungen-atelier-2026.json", anlage: ["atelier-2026.json"] }],
     ["gmbh", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json" }],
+    ["buecher", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json", vorjahr: ["gmbh-2025.json", "gmbh-abschluss-2025.json"], zeige: "journal" }],
+    ["buecher", { datei: "gmbh-2026.json", angaben: "gmbh-abschluss-2026.json", stand: "2026-09", konto: "1500" }],
     ["anteilstausch", { datei: "anteilstausch-2026.json" }],
     ["firmenverkauf", { datei: "firmenverkauf-2026.json" }],
     ["firmenverkauf", { datei: "firmenverkauf-holding-2027.json", anlage: ["anteilstausch-2026.json"] }],
