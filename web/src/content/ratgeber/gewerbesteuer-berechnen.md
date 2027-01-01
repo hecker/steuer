@@ -81,9 +81,9 @@ Ein Teil von Zinsen, Mieten, Leasing und Lizenzen wird dem Gewinn wieder zugerec
 
 ## Mit deinen Zahlen rechnen
 
-`pnpm steuern gewerbesteuer beispiel/maklerin-2025.json --angaben beispiel/gewerbesteuer-2025.json` rechnet ein Beispiel aus einer EÜR mit 75.712 Euro Gewinn. Heraus kommen 7.347,20 Euro und die Werte für das Formular. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/gewerbesteuerdatei.md).
+`pnpm steuern gewerbesteuer beispiel/maklerin-2025.json --angaben beispiel/gewerbesteuer-2025.json` rechnet ein Beispiel aus einer EÜR mit 75.712 Euro Gewinn. Heraus kommen 7.347,20 Euro und die Werte für das Formular. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/gewerbesteuerdatei.md).
 
-Die Tabellen oben stammen aus dem Befehl `pnpm steuern vorauszahlungen`. Er rechnet für [Einzelunternehmen und GmbH](https://github.com/hecker/steuern/blob/main/docs/vorauszahlungsdatei.md) voraus und zeigt auch die Anrechnung. Den Hebesatz nennt dir deine Gemeinde, er ist mindestens 280&nbsp;%.
+Die Tabellen oben stammen aus dem Befehl `pnpm steuern vorauszahlungen`. Er rechnet für [Einzelunternehmen und GmbH](https://github.com/hecker/steuer/blob/main/docs/vorauszahlungsdatei.md) voraus und zeigt auch die Anrechnung. Den Hebesatz nennt dir deine Gemeinde, er ist mindestens 280&nbsp;%.
 
 ## Häufige Fehler
 

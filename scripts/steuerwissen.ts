@@ -17,7 +17,7 @@ import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteu
 const VORLAGEN = "packages/rechenkern/wissen/seiten";
 const ZIEL = "docs/steuerwissen";
 const UMFANG_DATEI = "docs/was-geht-nicht.md";
-const REPO = "https://github.com/hecker/steuern/blob/main";
+const REPO = "https://github.com/hecker/steuer/blob/main";
 const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)", krypto: "Krypto im Privatvermögen", aktienvergleich: "Aktien privat oder in der Holding", immobilienvergleich: "Vermietete Immobilie privat oder in der GmbH", altersvorsorgedepot: "Altersvorsorgedepot", aufgabe: "Selbständigkeit beenden oder in eine GmbH wechseln" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
 

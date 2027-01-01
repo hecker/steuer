@@ -55,7 +55,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 ## Einrichten und Beispiel zeigen
 
-1. **Repo holen**, wenn es noch fehlt: `git clone https://github.com/hecker/steuern.git` im aktuellen Ordner. Gibt es dort schon einen Ordner `steuern`, überschreib nichts und frag. Such nicht an anderen Stellen des Rechners.
+1. **Repo holen**, wenn es noch fehlt: `git clone https://github.com/hecker/steuer.git steuern` im aktuellen Ordner. Gibt es dort schon einen Ordner `steuern`, überschreib nichts und frag. Such nicht an anderen Stellen des Rechners.
 2. **Programme prüfen**, ohne etwas zu installieren: `git --version`, `node --version` (ab 22.18), `pnpm --version`. Fehlt eines oder ist es zu alt, sag wofür es gebraucht wird, und frag vor der Installation.
 3. **Pakete laden:** `cd steuern && pnpm install`. Wechsle immer im selben Befehl in den Ordner des Repos, sonst legt pnpm Dateien im falschen Ordner an. Das lädt nur die Pakete des Projekts und braucht keine Rückfrage.
 4. **Beispiel rechnen**, auch im Ordner des Repos: `pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3`
@@ -85,7 +85,7 @@ Vermutet der Mensch einen Fehler im Programm, hilf ihm beim Melden:
 1. Bau außerhalb des Repos ein möglichst kleines Beispiel. Erfinde Namen, Daten und Beträge neu, ändere nicht nur die echten ab.
 2. Rechne damit. Tritt der Fehler dort nicht auf, sag das.
 3. Schreib den Text passend zum Formular in `.github/ISSUE_TEMPLATE`, mit der Version aus der Ausgabe, und zeig ihn dem Menschen.
-4. **Schick nie selbst etwas ab.** Der Mensch prüft den Text und meldet ihn unter <https://github.com/hecker/steuern/issues/new/choose>. Sicherheitslücken nur privat, siehe `SECURITY.md`.
+4. **Schick nie selbst etwas ab.** Der Mensch prüft den Text und meldet ihn unter <https://github.com/hecker/steuer/issues/new/choose>. Sicherheitslücken nur privat, siehe `SECURITY.md`.
 
 ## Befehle
 

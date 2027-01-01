@@ -79,7 +79,7 @@ Eine Mutter schenkt ihrer Tochter am 15. Juni 2019 300.000 Euro und am 1. März 
 
 Jede Schenkung hat ihre eigene Frist. Die 200.000 Euro von 2027 zählen noch bis zum März 2037 mit.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern schenkung beispiel/schenkung-2026.json` zeigt einen Fall mit Tante und Nichte. In deiner eigenen Datei trägst du alte Geschenke unter `fruehere` ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
+**Mit deinen Zahlen rechnen:** `pnpm steuern schenkung beispiel/schenkung-2026.json` zeigt einen Fall mit Tante und Nichte. In deiner eigenen Datei trägst du alte Geschenke unter `fruehere` ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/schenkungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 ## Muss das Finanzamt davon wissen?
 

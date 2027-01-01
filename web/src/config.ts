@@ -6,7 +6,7 @@ export const config = {
   fruehere: ['steuern.dev', 'steuernselbst.de'],
   /** Blendet alle Verweise auf den Quellcode ein. Nur true, solange das Repo öffentlich ist. */
   githubSichtbar: true,
-  githubUrl: 'https://github.com/hecker/steuern',
+  githubUrl: 'https://github.com/hecker/steuer',
   kontakt: {
     name: 'Jan Hecker',
     /** Für Impressum und Datenschutz */

@@ -60,7 +60,7 @@ An das Finanzamt gehen 5.468,42 Euro, auch am 15. Juni. Die Kapitalertragsteuer 
 
 Die Steuer der GmbH auf ihren Gewinn ist schon vorher angefallen. Ausgeschüttet wird, was danach übrig ist. 2027 gelten für den Abzug dieselben Sätze.
 
-**Mit deinen Zahlen rechnen:** Das Beispiel kommt aus `pnpm steuern ausschuettung beispiel/ausschuettung-2026.json`. Mit `--protokoll` bekommst du einen Entwurf für den Beschluss, mit `--bescheinigung` nach der Auszahlung die Steuerbescheinigungen. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/ausschuettungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Gewinnausschüttung](https://github.com/hecker/steuern/blob/main/.agents/skills/gewinnausschuettung/SKILL.md).
+**Mit deinen Zahlen rechnen:** Das Beispiel kommt aus `pnpm steuern ausschuettung beispiel/ausschuettung-2026.json`. Mit `--protokoll` bekommst du einen Entwurf für den Beschluss, mit `--bescheinigung` nach der Auszahlung die Steuerbescheinigungen. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/ausschuettungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Gewinnausschüttung](https://github.com/hecker/steuer/blob/main/.agents/skills/gewinnausschuettung/SKILL.md).
 
 ## Schritt für Schritt
 

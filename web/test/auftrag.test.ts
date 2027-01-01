@@ -142,7 +142,7 @@ test('Am Handy: Claude in der Cloud, sonst teilen statt toter Links', async ({ p
   await expect(page.locator('[data-agent]:not([data-cloud]):visible')).toHaveCount(0)
   const claude = new URL((await page.locator('.start [data-cloud]').getAttribute('href'))!)
   expect(claude.origin + claude.pathname).toBe('https://claude.ai/code/new')
-  expect([...claude.searchParams]).toEqual([['repo', 'hecker/steuern'], ['q', textHandy]])
+  expect([...claude.searchParams]).toEqual([['repo', 'hecker/steuer'], ['q', textHandy]])
   expect(claude.search).not.toContain('+')
   expect(textHandy).not.toContain('auf meinem Rechner ein')
   await expect(page.locator('.reihe a')).toHaveAttribute('href', claude.href)

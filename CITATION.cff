@@ -7,8 +7,8 @@ authors:
   - family-names: Hecker
     given-names: Jan
 url: "https://steuer.so"
-repository-code: "https://github.com/hecker/steuern"
-license-url: "https://github.com/hecker/steuern/blob/main/LICENSE.md"
+repository-code: "https://github.com/hecker/steuer"
+license-url: "https://github.com/hecker/steuer/blob/main/LICENSE.md"
 keywords:
   - Umsatzsteuer-Voranmeldung
   - Einnahmenüberschussrechnung

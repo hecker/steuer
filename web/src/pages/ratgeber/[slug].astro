@@ -2,13 +2,13 @@
 import type { GetStaticPaths } from 'astro'
 import { render } from 'astro:content'
 import Abschnitt from '../../components/Abschnitt.astro'
-import Brotkrumen from '../../components/Brotkrumen.astro'
 import Inhalt from '../../components/Inhalt.astro'
 import Daten from '../../components/Daten.astro'
+import Rueckweg from '../../components/Rueckweg.astro'
 import { config } from '../../config'
 import Seite from '../../layouts/Seite.astro'
 import { datum } from '../../lib/fristen'
-import { adresse, autor, brotkrumen, feste, gruppen, ratgeber, website } from '../../lib/seiten'
+import { adresse, autor, brotkrumen, feste, ratgeber, website } from '../../lib/seiten'
 import { verwandte } from '../../lib/verwandt'
 
 export const getStaticPaths = (async () =>
@@ -21,10 +21,8 @@ const alle = await ratgeber()
 const weiter = verwandte(eintrag.id, alle.map(({ id, data, body = '' }) => ({ id, ...data, quellen: data.quellen.map(({ url }) => url), text: body }))).map(
   (id) => alle.find((a) => a.id === id)!,
 )
-const gruppe = (await gruppen()).find(({ lage }) => lage === eintrag.data.lage[0])!
 
 const pfad = `/ratgeber/${eintrag.id}`
-const stufen = [feste.start, feste.ratgeber, ...(gruppe.pfad ? [{ name: gruppe.name, pfad: gruppe.pfad }] : [])].map(({ name, pfad }) => ({ name, pfad }))
 ---
 
 <Seite titel={`${suchtitel} | ${config.name}`} beschreibung={beschreibung} vorschau={eintrag.id} artikel={{ veroeffentlicht, geaendert }}>
@@ -46,14 +44,13 @@ const stufen = [feste.start, feste.ratgeber, ...(gruppe.pfad ? [{ name: gruppe.n
         isPartOf: website,
         citation: quellen.map(({ url }) => url),
       },
-      brotkrumen([...stufen, { name: titel, pfad }]),
+      brotkrumen(feste.ratgeber, { name: titel, pfad }),
     ]}
   />
 
   <article>
     <div class="titel">
-      {/* Höchstens zwei, mehr passen auf ein Handy nicht in eine Zeile. Zur Startseite führt der Name oben. */}
-      <Brotkrumen stufen={stufen.slice(-2)} />
+      <Rueckweg {...feste.ratgeber} />
       <h1>{titel}</h1>
       <p>{kurz}</p>
       <p class="leise">

@@ -46,7 +46,7 @@ Privat ist mit 80.000 Euro übrigem Einkommen gerechnet, die Holding mit Hebesat
 
 **Die beiden Zahlen sind nicht direkt vergleichbar.** Schüttet die Holding den ganzen Gewinn aus, kommen davon 337.196,62 Euro bei dir an. Die 25.000 Euro Einsatz liegen dann noch in der Holding. Der Vorteil der Holding ist also vor allem, dass mehr Geld für [neue Anlagen](/ratgeber/aktien-privat-oder-holding) bleibt, solange du es nicht privat brauchst.
 
-**Selbst nachrechnen:** `pnpm steuern firmenverkauf beispiel/firmenverkauf-2026.json` zeigt die private Seite. `pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage beispiel/anteilstausch-2026.json` zeigt eine Holding, mit anderen Zahlen und einer verletzten Sperrfrist. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/verkaufsdatei.md). Verluste, Raten und Preise, die vom späteren Erfolg abhängen, rechnet das Programm nicht.
+**Selbst nachrechnen:** `pnpm steuern firmenverkauf beispiel/firmenverkauf-2026.json` zeigt die private Seite. `pnpm steuern firmenverkauf beispiel/firmenverkauf-holding-2027.json --anlage beispiel/anteilstausch-2026.json` zeigt eine Holding, mit anderen Zahlen und einer verletzten Sperrfrist. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/verkaufsdatei.md). Verluste, Raten und Preise, die vom späteren Erfolg abhängen, rechnet das Programm nicht.
 
 ## Was privat gilt
 
