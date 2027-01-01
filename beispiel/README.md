@@ -19,6 +19,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
+| `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
@@ -213,3 +214,11 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Für die erste Schenkung war nichts zu zahlen: 12.000 € lagen unter dem Freibetrag. Abzug 0 €
 - Mindeststeuer: 45.000 − 20.000 = 25.000 €, davon 15 % = 3.750 €. Es bleibt beim höheren Betrag
 - Anzeige: drei Monate ab 20.11.2026 ist der 20.02.2027, ein Samstag, also bis Montag, 22.02.2027
+
+**Darlehen 2026:** 24.000 € ab 01.04.2026 zu 5 %, jeder Monat zählt 30 Tage. Zwölf Quartale bis 31.03.2029.
+
+- Tilgung: 24.000 / 12 = 2.000 € je Quartal
+- Zinsen je Quartal: 24.000 × 5 % / 4 = 300 €, danach 22.000 × 5 % / 4 = 275 € und 20.000 × 5 % / 4 = 250 €. Zusammen **825 €** für 2026
+- Am Jahresende offen: 24.000 − 3 × 2.000 = **18.000 €**
+- Zinsen über die ganze Laufzeit: 25 € × (12 + 11 + … + 1) = 25 × 78 = 1.950 €
+- Steuer: Die Gesellschafterin hält mindestens 10 %, also gilt ihr persönlicher Steuersatz ohne Sparer-Pauschbetrag

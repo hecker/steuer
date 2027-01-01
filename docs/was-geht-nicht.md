@@ -24,6 +24,7 @@
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -473,6 +474,41 @@
 - Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
 - Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
 - Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.
+
+</details>
+
+**Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich**
+
+- Ob ein Zins fremdüblich ist. Das Programm nennt nur die Belege, die man dafür sammelt
+- Ob ein Vertrag wirksam ist, z. B. wenn jemand ihn auf beiden Seiten unterschreibt (§ 181 BGB)
+- Die Höhe einer verdeckten Gewinnausschüttung. Das Programm nennt nur den Unterschied zum Vergleichszins
+- Kirchensteuer auf die Zinsen
+- Zinsen aus diesen Darlehen in den Befehlen „anlage-kap“ und „est“. Sie gehören in die Steuererklärung, dort rechnet das Programm sie nicht mit
+- Die Zeile für die Zinsen in der Anlage KAP
+- Begrenzter Zinsabzug bei sehr hohen Zinsen (Zinsschranke, § 4h EStG)
+- Ob das Darlehen nach dem Gesellschaftsrecht erlaubt ist (§§ 30, 43a GmbHG)
+- Ob bei einem Darlehen an eine Gesellschaft ein Mitgesellschafter beschenkt wird (§ 7 Abs. 8 ErbStG)
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Es gibt einen Rangrücktritt. Muss die Gesellschaft nur aus künftigen Gewinnen oder Einnahmen zurückzahlen, verschwindet die Schuld aus der Steuerbilanz und erhöht den Gewinn (§ 5 Abs. 2a EStG, BMF-Schreiben vom 08.09.2006). Der Wortlaut entscheidet.
+- Jemand verzichtet auf Darlehen oder Zinsen, auch nur teilweise, vorübergehend oder mit Besserungsschein. Bei einer Gesellschaft ist nur der Teil eine Einlage, der noch etwas wert war. Beim Gesellschafter gilt dieser Teil als zugeflossen, der Rest kann bei der Gesellschaft Gewinn sein (H 8.9 KStH). In der Familie kann es eine Schenkung sein.
+- Das Geld oder die Zinsen sind ganz oder teilweise verloren oder gefährdet, z. B. durch Zahlungsprobleme oder Insolvenz, oder damit war schon bei der Auszahlung zu rechnen.
+- Der Vertrag wurde nach der ersten Auszahlung geändert, z. B. Zins, Rate oder Laufzeit, oder Zahlungen wurden gestundet.
+- Es gibt gar keine Vereinbarung, das Geld läuft nur über ein Verrechnungskonto.
+- Zins oder Rückzahlung hängen vom Gewinn ab, oder das Darlehen kann in Anteile getauscht werden, z. B. stille Beteiligung, Wandeldarlehen oder SAFE.
+- Der Zins ist nicht fest, es gibt Zinseszins, Gebühren, einen Abschlag bei der Auszahlung oder tilgungsfreie Zeiten mit späteren Raten.
+- Das Darlehen lautet auf eine fremde Währung.
+- Jemand der Beteiligten wohnt oder sitzt nicht in Deutschland.
+- Auf einer Seite stehen mehrere Personen, eine Personengesellschaft wie GbR oder KG, eine Genossenschaft, eine Stiftung, oder zwei Gesellschaften leihen einander Geld.
+- Der private Geldgeber hält das Darlehen in einem eigenen Betrieb, oder es gehört zu einer Betriebsaufspaltung.
+- Jemand der Beteiligten ist minderjährig oder steht unter Betreuung.
+- Das verliehene Geld hat der Geldgeber vorher vom Geldnehmer oder von dessen Familie geschenkt bekommen. Dann zählt das Darlehen in der Familie oft nicht (BMF-Schreiben vom 23.12.2010, Rn. 10 bis 14).
+- Eine Bank oder ein anderer Dritter ist verbunden, z. B. weil der Geldgeber für einen Kredit Geld anlegt oder bürgt (§ 32d Abs. 2 Nr. 1 Buchst. c EStG).
+- Der Gesellschafter hält Anteile an der Gesellschaft auch oder nur über eine andere Gesellschaft oder einen Treuhänder.
+- Der Anteil an der Gesellschaft lag im Steuerjahr einmal unter und einmal ab 10 %, oder einmal bis und einmal über 50 %.
+- Es wurde kein Geld verliehen, sondern z. B. ein Kaufpreis, ein Erbteil oder ein Gehalt gestundet.
+- Das Darlehen endet mit dem Tod einer Person, oder Geldgeber oder Geldnehmer sind seit der Auszahlung verstorben.
 
 </details>
 

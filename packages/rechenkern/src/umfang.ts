@@ -9,6 +9,7 @@ import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
+import { DARLEHEN_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
@@ -178,6 +179,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(SCHENKUNG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich",
+    fuerWen: "Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG",
+    jahre: unterstuetzteJahre("darlehen"),
+    nichtUnterstuetzt: DARLEHEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(DARLEHEN_AUSSCHLUESSE),
   },
 ];
 

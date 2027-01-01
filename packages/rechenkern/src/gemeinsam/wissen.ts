@@ -30,6 +30,7 @@ import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: 
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
+import darlehen2027 from "../../wissen/2027/darlehen.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import fristen2027 from "../../wissen/2027/fristen.json" with { type: "json" };
 import gewerbesteuer2027 from "../../wissen/2027/gewerbesteuer.json" with { type: "json" };
@@ -129,6 +130,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
+  // Die Vorschriften gelten 2025 bis 2027 gleich. Die Übergangsregel für Darlehen vor 2021 ist Ende 2023 ausgelaufen (§ 52 Abs. 33b EStG).
+  { ...darlehen2027, jahr: 2025 }, { ...darlehen2027, jahr: 2026 }, darlehen2027,
 ];
 
 export class Wissen {
@@ -164,6 +167,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer",
+  darlehen: "Darlehen",
   vermietung: "Anlage V",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",

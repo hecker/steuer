@@ -79,6 +79,13 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anlage KAP: Vorabpauschale und Teilfreistellung für Fonds in ausländischen Depots sind nicht recherchiert, das Programm bricht ab. Kirchensteuer auf Kapitalerträge ebenso.
 - Schenkung und Erbschaft: Ob das Stiefkind eines verstorbenen Kindes 200.000 € oder 400.000 € Freibetrag hat (§ 16 Abs. 1 Nr. 2 ErbStG). H E 15.1 stellt Stiefkinder nur für die Steuerklasse gleich. Der Mensch wählt das Verhältnis, die Doku rät zur Klärung.
 - Schenkung und Erbschaft: Ob ein Ereignis am Geburtstag noch zur jüngeren Altersstufe zählt (§ 17 Abs. 2 ErbStG: „mehr als 5 bis zu 10 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe, ab dem 27. Geburtstag gibt es nichts mehr.
+- Darlehen: Welcher Zins fremdüblich ist. Das Programm legt ihn nie fest und nennt nur die Belege, die man sammelt.
+- Darlehen: Welchen Wert ein Zinsvorteil bei laufender Tilgung oder angefangenen Jahren hat (§ 13 Abs. 1 BewG, Anlage 9a). Das Programm rechnet mit dem ganzen Betrag und aufgerundeten Jahren und nennt das Ergebnis eine Obergrenze.
+- Darlehen: Ob bei einem Zinsvorteil ein Vergleichszins über 5,5 % zählt. Der BFH (II R 20/22) hat nur über einen niedrigeren entschieden. Das Programm zeigt beide Werte.
+- Darlehen: Ob fällige, aber nicht gezahlte Zinsen einem beherrschenden Gesellschafter schon zufließen. Gefunden haben wir das amtlich nur für Ausschüttungen. Das Programm zählt sie bei Zahlung und weist darauf hin.
+- Darlehen: Zu welchem Jahr regelmäßige Zinsen gehören, deren Zeitraum über den Jahreswechsel reicht. Das Programm nimmt das Jahr der Zahlung und weist darauf hin.
+- Darlehen: Ob ein zinsloses oder niedrig verzinstes Darlehen an eine GmbH mit mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
+- Darlehen: In welche Zeile der Anlage KAP die Zinsen gehören. Das Programm nennt keine.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 

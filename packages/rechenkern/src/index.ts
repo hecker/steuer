@@ -76,3 +76,7 @@ export { type Anlagenspiegel } from "./gmbh/anlagen.ts";
 export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz } from "./gmbh/ebilanz.ts";
 export * from "./schenkung/format.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
+export { DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHEN_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT, type DarlehenAusschluss, type Darlehensdatei, type Darlehensfall } from "./darlehen/format.ts";
+export { type Darlehensergebnis, type Darlehensjahr, type Darlehenssteuer, type Pruefpunkt, type Pruefstand, type Rueckstand, berechneDarlehen } from "./darlehen/darlehen.ts";
+export type { Planzeile, Tilgungsplan } from "./darlehen/plan.ts";
+export type { Zinsvorteil, Zinsvorteilsvariante } from "./darlehen/zinsvorteil.ts";
