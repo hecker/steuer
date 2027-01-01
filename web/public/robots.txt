@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://steuern.dev/sitemap.xml
+Sitemap: https://steuer.so/sitemap.xml

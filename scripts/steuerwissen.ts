@@ -10,6 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NIE_ENTHALTEN, alsText, tagAlsText, umfang } from "@steuern/rechenkern";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../packages/rechenkern/src/gemeinsam/wissen.ts";
+import { ADRESSE, NAME } from "../web/src/adresse.ts";
 import { agenten } from "../web/src/lib/agenten.ts";
 import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteuer/zeitraum.ts";
 
@@ -158,7 +159,7 @@ function auftrag(wurzel: string): string {
   const text = readFileSync(join(wurzel, "web/src/lib/auftrag.txt"), "utf8").replaceAll("\r\n", "\n").trim();
   const links = agenten.flatMap((a) => a.web ? [`[${a.name}](${a.web(text)})`] : []).join(" oder ");
   const uebrige = agenten.filter((a) => !a.web).map((a) => a.name).join(", ");
-  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [steuern.dev](https://steuern.dev/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
+  return `\`\`\`text\n${text}\n\`\`\`\n\nMit fertigem Prompt öffnen: ${links}. Links für ${uebrige} stehen auf [${NAME}](${ADRESSE}/#ausprobieren), GitHub lässt sie nicht zu. Abschicken musst du den Prompt immer selbst.`;
 }
 
 function readme(wurzel: string): string {
@@ -205,7 +206,7 @@ Stimmt etwas nicht mehr? Bitte [melden oder selbst verbessern](../../CONTRIBUTIN
 
 > ${KURZ}
 
-Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: https://steuern.dev
+Kein Ersatz für Steuerberatung. Das Werkzeug sendet nichts an das Finanzamt. Website: ${ADRESSE}
 
 ## Mit einem KI-Agenten einrichten
 

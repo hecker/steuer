@@ -1,5 +1,9 @@
+import { NAME } from './adresse.ts'
+
 export const config = {
-  name: 'steuern.dev',
+  name: NAME,
+  /** Leiten mit 301 auf die Adresse um. Eingerichtet in Cloudflare, nicht im Repo. */
+  fruehere: ['steuern.dev', 'steuernselbst.de'],
   /** Blendet alle Verweise auf den Quellcode ein. Nur true, solange das Repo öffentlich ist. */
   githubSichtbar: true,
   githubUrl: 'https://github.com/hecker/steuern',
@@ -10,6 +14,6 @@ export const config = {
     ustIdNr: 'DE466083144',
     strasse: 'Kalkarer Str. 47c',
     ort: '47574 Goch',
-    email: 'kontakt@steuern.dev',
+    email: `kontakt@${NAME}`,
   },
 }

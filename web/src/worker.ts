@@ -2,6 +2,7 @@
  * Reicht Messdaten an PostHog in Frankfurt weiter. Alles andere liefert Cloudflare ohne diesen Worker aus (wrangler.jsonc):
  * So bleiben die Seiten kostenlos und auch dann erreichbar, wenn das Tageskontingent des Workers verbraucht ist.
  */
+import { ADRESSE } from './adresse.ts'
 import { PFAD, SCHLUESSEL, WEGE, wahlAus } from './lib/statistik/wahl.ts'
 
 interface Umgebung {
@@ -31,7 +32,7 @@ export async function weiterleiten(anfrage: Request, holen: typeof fetch = fetch
     kopf.get('DNT') !== '1' &&
     kopf.get('Sec-GPC') !== '1' &&
     ['same-origin', null].includes(kopf.get('Sec-Fetch-Site')) &&
-    (hostname === 'steuern.dev' || hostname.endsWith('.workers.dev'))
+    (hostname === new URL(ADRESSE).hostname || hostname.endsWith('.workers.dev'))
   if (!darf) return new Response(null, { status: 403, headers: kopfzeilen })
 
   // Neue Kopfzeilen statt der alten: So gehen weder Cookies noch IP-Adresse, Browserkennung oder Herkunft mit.

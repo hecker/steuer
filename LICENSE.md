@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 Jan Hecker (https://steuern.dev)
+Required Notice: Copyright 2026 Jan Hecker (https://steuer.so)
 
 # PolyForm Shield License 1.0.0
 

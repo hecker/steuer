@@ -15,7 +15,7 @@ function empfang() {
 
 const heute = Math.floor(Date.now() / 864e5)
 const JA = `statistik=ja.1.${heute}`
-const senden = (kopf: Record<string, string>, pfad = '/m/weitere?compression=gzip-js', host = 'steuern.dev') =>
+const senden = (kopf: Record<string, string>, pfad = '/m/weitere?compression=gzip-js', host = 'steuer.so') =>
   new Request(`https://${host}${pfad}`, { method: 'POST', body: 'x', headers: kopf })
 
 test('Mit Ja geht nur der Inhalt weiter, ohne Cookies, IP-Adresse, Browserkennung und Herkunft', async () => {
@@ -23,7 +23,7 @@ test('Mit Ja geht nur der Inhalt weiter, ohne Cookies, IP-Adresse, Browserkennun
   const antwort = await weiterleiten(
     senden({
       Cookie: `a=b; ${JA}`, 'Content-Type': 'text/plain', 'CF-Connecting-IP': '192.0.2.1', 'X-Forwarded-For': '192.0.2.1', 'X-Real-IP': '192.0.2.1',
-      'User-Agent': 'Test', Referer: 'https://steuern.dev/warum', 'Accept-Language': 'de', 'Sec-Fetch-Site': 'same-origin',
+      'User-Agent': 'Test', Referer: 'https://steuer.so/warum', 'Accept-Language': 'de', 'Sec-Fetch-Site': 'same-origin',
     }),
     holen,
   )
@@ -42,7 +42,7 @@ test('Ohne gültiges Ja, mit Signal gegen Tracking oder von fremden Seiten geht 
     { Cookie: `statistik=ja.1.${heute + 9}` }, { Cookie: `xstatistik=ja.1.${heute}` }, { Cookie: JA, DNT: '1' }, { Cookie: JA, 'Sec-GPC': '1' }, { Cookie: JA, 'Sec-Fetch-Site': 'cross-site' },
   ]
   for (const kopf of faelle) assert.equal((await weiterleiten(senden(kopf), holen)).status, 403, JSON.stringify(kopf))
-  assert.equal((await weiterleiten(senden({ Cookie: JA }, '/m/erste', 'localhost'), holen)).status, 403)
+  for (const host of ['localhost', 'steuern.dev', 'www.steuer.so']) assert.equal((await weiterleiten(senden({ Cookie: JA }, '/m/erste', host), holen)).status, 403, host)
   assert.deepEqual(raus, [])
 })
 
@@ -50,7 +50,7 @@ test('Nur die nötigen Wege, nur das eigene Projekt', async () => {
   const { raus, holen } = empfang()
   for (const pfad of ['/m/', '/m/flags/', '/m/static/array.js', '/m/api/projects', '/m/erste/../api', '/m/e/', '/m/i/v0/e/', '/m/einstellungen'])
     assert.equal((await weiterleiten(senden({ Cookie: JA }, pfad), holen)).status, 404, pfad)
-  const lesen = (pfad: string) => weiterleiten(new Request(`https://steuern.dev${pfad}`, { headers: { Cookie: JA } }), holen)
+  const lesen = (pfad: string) => weiterleiten(new Request(`https://steuer.so${pfad}`, { headers: { Cookie: JA } }), holen)
   assert.equal((await lesen('/m/array/phc_fremd/config')).status, 404)
   assert.equal((await lesen('/m/erste')).status, 404)
   assert.deepEqual(raus, [])
@@ -70,5 +70,5 @@ test('Kein Weg sieht aus wie einer von PostHog, sonst sperren ihn Werbeblocker',
 
 test('Alles andere liefern die statischen Dateien', async () => {
   const ASSETS = { fetch: async () => new Response('Seite') }
-  assert.equal(await (await worker.fetch(new Request('https://steuern.dev/gibt-es-nicht'), { ASSETS })).text(), 'Seite')
+  assert.equal(await (await worker.fetch(new Request('https://steuer.so/gibt-es-nicht'), { ASSETS })).text(), 'Seite')
 })

@@ -7,6 +7,7 @@ import 'posthog-js/dist/web-vitals'
 import 'posthog-js/dist/exception-autocapture'
 import { AnalyticsExtensions, ErrorTrackingExtensions, SessionReplayExtensions } from 'posthog-js/dist/extension-bundles'
 import posthog from 'posthog-js/dist/module.slim.no-external'
+import { ADRESSE } from '../../adresse'
 import { beobachten } from './ereignisse'
 import { aufraeumen, erlaubt, PFAD, SCHLUESSEL, WEGE } from './wahl'
 
@@ -50,7 +51,7 @@ export function starten() {
     before_send: (ereignis) => (laeuft && erlaubt() ? ereignis : null),
   })
   // Den Standort würde PostHog aus der Adresse des Workers raten.
-  posthog.register({ $geoip_disable: true, ...(location.hostname !== 'steuern.dev' && { test: true }) })
+  posthog.register({ $geoip_disable: true, ...(location.origin !== ADRESSE && { test: true }) })
   beobachten((name, angaben) => laeuft && posthog.capture(name, angaben))
 
   // Abgelaufene Frist oder Rückkehr aus dem Seitenspeicher des Browsers

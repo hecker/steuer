@@ -6,7 +6,7 @@ import Seite from '../layouts/Seite.astro'
 const { vollerName, ustIdNr, strasse, ort, email } = config.kontakt
 ---
 
-<Seite titel="Impressum | steuern.dev" beschreibung="Wer hinter steuern.dev steht und wie du Kontakt aufnimmst.">
+<Seite titel={`Impressum | ${config.name}`} beschreibung={`Wer hinter ${config.name} steht und wie du Kontakt aufnimmst.`}>
   <div class="titel"><h1>Impressum</h1></div>
   <Abschnitt titel="Anbieter">
     <address>
@@ -16,6 +16,7 @@ const { vollerName, ustIdNr, strasse, ort, email } = config.kontakt
     </address>
     <p>Umsatzsteuer-Identifikationsnummer: {ustIdNr}</p>
     <p>Verantwortlich für den Inhalt: {vollerName}, Anschrift wie oben</p>
+    <p>Diese Angaben gelten für {config.name}. Von {config.fruehere.join(' und ')} leiten wir hierher weiter.</p>
     <p class="leise">Schrift, Figur und Logos: <a href="/lizenzen.txt">Lizenzen</a> (Englisch)</p>
     <p class="leise">
       Namen und Logos der KI-Agenten sind Marken ihrer Inhaber. Sie stehen hier nur zur Beschreibung, eine Verbindung zu den

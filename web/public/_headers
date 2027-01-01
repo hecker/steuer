@@ -1,5 +1,6 @@
 /*
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -7,11 +8,11 @@
 
 # Der Text als Markdown ist dieselbe Seite. In Suchergebnissen soll die Seite stehen.
 /*.md
-  Link: <https://steuern.dev/:splat>; rel="canonical"
+  Link: <https://steuer.so/:splat>; rel="canonical"
 
 /index.md
   ! Link
-  Link: <https://steuern.dev/>; rel="canonical"
+  Link: <https://steuer.so/>; rel="canonical"
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

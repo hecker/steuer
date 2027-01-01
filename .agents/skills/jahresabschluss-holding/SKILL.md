@@ -144,7 +144,7 @@ Nenne die Fristen aus der Ausgabe. Geh dann Schritt für Schritt vor, der Mensch
 
 1. **Anhang** schreiben, wenn nötig. Die Mindestpunkte stehen in der Ausgabe. Du darfst einen Entwurf im Datenordner anlegen, Zahlen nur aus der Ausgabe.
 2. **Abschluss** mit Datum unterschreiben (Geschäftsführung).
-3. **Beschluss** der Gesellschafter: Abschluss feststellen, über den Gewinn entscheiden, aufschreiben, unterschreiben. Vorlage für genau einen Gesellschafter: <https://steuern.dev/vorlagen/gesellschafterbeschluss-jahresabschluss.md>. Sind es mehrere, kommt die Vorlage aus Schritt 7. Zahlen nur aus der Ausgabe.
+3. **Beschluss** der Gesellschafter: Abschluss feststellen, über den Gewinn entscheiden, aufschreiben, unterschreiben. Vorlage für genau einen Gesellschafter: <https://steuer.so/vorlagen/gesellschafterbeschluss-jahresabschluss.md>. Sind es mehrere, kommt die Vorlage aus Schritt 7. Zahlen nur aus der Ausgabe.
 4. **E-Bilanz:** „Mein ELSTER“ nimmt sie nicht an. Nötig ist ein eigenes Programm, z. B. myebilanz. Die Kontensalden dafür:
 
    ```sh
