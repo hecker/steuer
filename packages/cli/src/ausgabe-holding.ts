@@ -78,6 +78,19 @@ function steuerbilanzText(s: Steuerbilanz): string[] {
   ];
 }
 
+/** „2026“, im Gründungsjahr „10.04.2026 bis 31.12.2026“ */
+export const zeitraum = (a: Pick<Holdingabschluss, "jahr" | "gruendung">): string => (a.gruendung ? `${tagAlsText(a.gruendung.beginn)} bis 31.12.${a.jahr}` : String(a.jahr));
+
+export function eroeffnungText({ gruendung: g }: Pick<Holdingabschluss, "gruendung">): string[] {
+  if (!g) return [];
+  const { eroeffnungsbilanz: e } = g;
+  return [
+    ...rechnung(`Eröffnungsbilanz am ${tagAlsText(g.beginn)}: Vermögen`, posten(e.aktiva), [["Summe", e.summeCent]]),
+    ...rechnung("Kapital", posten(e.passiva), [["Summe", e.summeCent]]),
+    ...(e.nichtEingefordertCent === 0 ? [] : liste("Davon:", [`Gezeichnetes Kapital ${alsText(e.gezeichnetesKapitalCent)}, davon noch nicht eingefordert ${alsText(e.nichtEingefordertCent)}. Beides steht in der Bilanz neben dem eingeforderten Kapital (§ 272 Abs. 1 HGB)`])),
+  ];
+}
+
 type Steuerzahlen = Pick<Holdingabschluss, "jahr" | "jahresergebnisCent" | "ergebnisVorSteuernCent" | "koerperschaftsteuer" | "gewerbesteuer" | "steueraufwand">;
 
 export function steueraufwandText(a: Steuerzahlen): string[] {
@@ -119,6 +132,7 @@ export function steuernText({ koerperschaftsteuer: k, gewerbesteuer: g }: Steuer
     ]),
     ...rechnung("Gewerbesteuer", [
       ["Gewinn", g.gewinn],
+      ["Kosten vor Beginn der Gewerbesteuer", g.kostenVorBeginn],
       ["Hinzurechnung Zinsen", g.hinzurechnungFinanzierung],
       ["Hinzurechnung Dividenden unter 15 %", g.hinzurechnungDividenden],
     ], [
@@ -141,6 +155,7 @@ export function holdingText(a: Holdingabschluss): string {
     "",
     `${a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag"}: ${alsText(Math.abs(a.jahresergebnisCent))}`,
     ...liste("Gerechnet mit diesen Annahmen:", a.annahmen.map((x) => `${x.thema}, gewählt „${x.gewaehlt}“: ${x.text}`)),
+    ...eroeffnungText(a),
     ...rechnung(`Bilanz am 31.12.${a.jahr}: Vermögen`, posten(b.aktiva), [["Summe", b.summeCent]]),
     ...rechnung("Kapital und Schulden", posten(b.passiva), [["Summe", b.summeCent]]),
     ...liste("Davon:", [
@@ -149,7 +164,7 @@ export function holdingText(a: Holdingabschluss): string {
       ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent === 0 ? [] : [`Verbindlichkeiten gegenüber dem Gesellschafter: ${alsText(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}`]),
       ...a.ausstehendeEinlagen.map((e) => `Offene Einlage bei ${e.beteiligung}: ${alsText(e.offenCent)}, davon eingefordert und als Schuld gebucht ${alsText(e.eingefordertCent)}, nicht in der Bilanz ${alsText(e.nichtEingefordertCent)}`),
     ]),
-    ...rechnung(`Gewinn- und Verlustrechnung ${a.jahr}`, posten(a.guv), [
+    ...rechnung(`Gewinn- und Verlustrechnung ${zeitraum(a)}`, posten(a.guv), [
       [`17. ${a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag"}`, a.jahresergebnisCent],
       ...(a.einstellungRuecklageCent === 0 ? [] : [["Davon in die gesetzliche Rücklage", a.einstellungRuecklageCent] as const]),
     ]),

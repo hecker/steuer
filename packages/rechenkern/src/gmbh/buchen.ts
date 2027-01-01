@@ -2,14 +2,15 @@ import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einna
 import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
 import { kosten } from "../buchungen/zusammenhang.ts";
 import { lineareAfa } from "../euer/afa.ts";
-import { type Tag, jahrVon, monatVon, monatsende, tag, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, monatVon, monatsende, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { frageNachNebenleistung, nebenleistungskonto, nurAbziehbareSteuer, steuerverdacht } from "../gemeinsam/nebenleistungen.ts";
 import { ladeAbzugsgrenzen } from "../gemeinsam/wissen.ts";
+import { EINLAGENFORDERUNG, gewerbesteuerBeginn, vorGewerbesteuer } from "../holding/gruendung.ts";
 import { Journal } from "../holding/konten.ts";
 import type { AbgrenzungVorjahr, Abschlussangaben, GmbhSteuer } from "./format.ts";
-import { AUFWANDSKONTO, GMBH_KONTEN, GMBH_NEBENLEISTUNGEN, erloeskonto } from "./konten.ts";
+import { AUFWANDSKONTO, GMBH_KONTEN, GMBH_NEBENLEISTUNGEN, ZINSEN_FUER_DARLEHEN, erloeskonto } from "./konten.ts";
 
 const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forderung: string; rueckstellung: string; name: string }>> = {
   koerperschaftsteuer: { aufwand: "7600", forderung: "1400", rueckstellung: "2120", name: "Körperschaftsteuer" },
@@ -19,6 +20,12 @@ const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forderung: st
 
 /** Konten, deren Anfangssaldo sich aus den einzelnen Einträgen ergeben muss. So fällt ein vergessener Eintrag auf. */
 const NACHGERECHNET = ["1010", "1015", "1020", "1030", "1110", "1200", "1300", "1310", "1320", "1330", "1600", "2110", "2200", "2210", "2300", "2350", "2420", "2430", "2600"] as const;
+
+/** Konten, in denen Zinsen, Mieten, Leasing oder Lizenzen stecken können (§ 8 Nr. 1 GewStG) */
+export const FINANZIERUNGSKONTEN: readonly string[] = [...ZINSEN_FUER_DARLEHEN, "7110", "7120", "6310", "6315", "6345", "6355", "6360", "6380", "6400"];
+
+/** Konten, deren Kosten dem Einkommen wieder hinzugerechnet werden */
+export const NICHT_ABZIEHBAR: readonly string[] = ["6490", "6391", "7115", "7125", "7135"];
 
 /** Ganze Monate, wenn der Zeitraum aus ganzen Monaten besteht, sonst Tage. */
 function spanne(von: Tag, bis: Tag): number {
@@ -45,6 +52,12 @@ export class GmbhBuchhalter {
   readonly steuernVorjahre: Record<GmbhSteuer, Cent> = { koerperschaftsteuer: 0, solidaritaetszuschlag: 0, gewerbesteuer: 0 };
   /** Anschaffungskosten der Anlagen, die am Jahresanfang da waren und die in diesem Jahr abgegangen sind, ohne GWG */
   readonly anlagen = { anfangCent: 0, abgangCent: 0 };
+  /** Nur im Gründungsjahr: Kosten aus der Zeit vor der Gewerbesteuer, die die Körperschaftsteuer mindern */
+  kostenVorGewerbesteuer = 0;
+  /** Der Teil davon, der bei Zinsen und Mieten zählen könnte */
+  finanzierungVorGewerbesteuer = 0;
+  /** Buchungen ohne Zeitraum, die ganz vor dem Beginn der Gewerbesteuer zählen */
+  readonly ganzVorGewerbesteuer: string[] = [];
   private readonly b: Buchhaltung;
   private readonly a: Abschlussangaben;
   private readonly jahr: number;
@@ -67,6 +80,7 @@ export class GmbhBuchhalter {
     fehlt.push(...angaben.nebenleistungen.filter((x) => !ausgaben.has(x.buchung)).map((x) => `nebenleistungen: „${x.buchung}“ ist keine Ausgabe in der Buchungsdatei.`));
     if (fehlt.length > 0) throw new SteuernFehler(fehlt);
 
+    this.gruendung();
     for (const b of buchhaltung.buchungen) {
       if (b.art === "einnahme") this.einnahme(b);
       else if (b.art === "ausgabe") this.ausgabe(b);
@@ -89,6 +103,28 @@ export class GmbhBuchhalter {
     this.journal.buche(this.ende, "6391", "6390", bewirtung - prozent(bewirtung, ladeAbzugsgrenzen(this.jahr).wert("bewirtungAbziehbar")), "Nicht abziehbarer Teil der Bewirtung");
   }
 
+  /** Einzahlungen der Gründer. Vor dem Notartermin gibt es die Gesellschaft nicht, vor der Gewerbesteuer keine Einnahmen. */
+  private gruendung(): void {
+    const g = this.a.gruendung;
+    if (!g) return;
+    const fehler: string[] = [];
+    const ausgaben = new Set(this.b.buchungen.filter((b) => b.art === "ausgabe").map((b) => b.id));
+    for (const id of g.kosten) if (!ausgaben.has(id)) fehler.push(`gruendung: „${id}“ in „kosten“ ist keine Ausgabe in der Buchungsdatei.`);
+    const beginn = gewerbesteuerBeginn(g);
+    for (const b of this.b.buchungen) {
+      const tage = ["leistungsdatum" in b ? b.leistungsdatum : null, "zahlungsdatum" in b ? b.zahlungsdatum : null].filter((t) => t !== null);
+      if (tage.some((t) => t < g.vertrag)) fehler.push(`Buchung „${b.id}“: Ein Tag liegt vor dem Notartermin am ${tagAlsText(g.vertrag)}. Kosten und Umsätze der Gründer aus dieser Zeit gehören nicht der Gesellschaft. Das wird nicht unterstützt.`);
+      else if (b.art === "einnahme" && tage.some((t) => t < beginn)) fehler.push(`Buchung „${b.id}“: Eine Einnahme vor dem ${tagAlsText(beginn)}. Dann war die Gesellschaft schon nach außen tätig. Bitte „geschaeftsbeginn“ in „gruendung“ prüfen.`);
+    }
+    for (const b of this.b.buchungen) {
+      if (b.art !== "anlage" || b.abgang?.art !== "verkauf") continue;
+      const { datum, zahlungsdatum } = b.abgang;
+      if (datum < beginn || (zahlungsdatum !== null && zahlungsdatum < beginn)) fehler.push(`Buchung „${b.id}“: Ein Verkauf vor dem ${tagAlsText(beginn)}. Dann war die Gesellschaft schon nach außen tätig. Bitte „geschaeftsbeginn“ in „gruendung“ prüfen.`);
+    }
+    if (fehler.length > 0) throw new SteuernFehler(fehler);
+    for (const z of g.einzahlungen) this.journal.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung der Einlage bei der Gründung");
+  }
+
   private merkeAnfang(konto: string, betrag: Cent): void {
     this.anfang.set(konto, (this.anfang.get(konto) ?? 0) + betrag);
   }
@@ -103,6 +139,12 @@ export class GmbhBuchhalter {
   private abgrenzung(b: Einnahme | Ausgabe): { von: Tag; bis: Tag; leistung: Tag } | null {
     const a = this.a.abgrenzungen.find((x) => x.buchung === b.id);
     if (!a) return null;
+    if (a.bis <= this.ende) {
+      // Nur im Jahr der Gründung: Der Zeitraum teilt die Kosten in die Zeit vor und nach dem Beginn der Gewerbesteuer.
+      if (b.art === "einnahme") throw new SteuernFehler(`abgrenzungen: „${b.id}“ ist eine Einnahme, und der Zeitraum endet schon ${this.jahr}. Dann gibt es nichts zu verteilen.`);
+      if (this.lage(b.leistungsdatum) !== "jahr") throw new SteuernFehler(`abgrenzungen: Der Zeitraum von „${b.id}“ endet ${this.jahr}, der Tag der Leistung liegt aber später. Bitte prüfen.`);
+      return { von: a.von, bis: a.bis, leistung: b.leistungsdatum };
+    }
     // § 250 HGB verlangt eine Zahlung vor dem Stichtag.
     if (b.zahlungsdatum === null || this.lage(b.zahlungsdatum) === "spaeter") {
       throw new SteuernFehler(`abgrenzungen: „${b.id}“ ist am 31.12.${this.jahr} noch nicht bezahlt. Dann zählt nur der Teil bis zum Jahresende als Forderung oder Schuld. Das wird nicht unterstützt.`);
@@ -213,7 +255,16 @@ export class GmbhBuchhalter {
     if (imJahr && abgrenzung) {
       const rest = spaeter(betrag, abgrenzung.von, abgrenzung.bis, this.jahr);
       this.journal.buche(this.ende, "1600", konto, rest, `Kosten für die Zeit ab 01.01.${this.jahr + 1}: ${b.text}`);
-      this.abgegrenzt.push({ text: b.text, art: b.kategorie, betrag: rest, bis: abgrenzung.bis });
+      if (rest !== 0) this.abgegrenzt.push({ text: b.text, art: b.kategorie, betrag: rest, bis: abgrenzung.bis });
+    }
+    const g = this.a.gruendung;
+    // Waren zählen erst mit dem Verkauf. Nicht abziehbare Kosten sind im Gewinn für die Gewerbesteuer schon wieder enthalten.
+    if (g && imJahr && b.kategorie !== "waren" && !NICHT_ABZIEHBAR.includes(konto)) {
+      const jahresteil = betrag - (abgrenzung ? spaeter(betrag, abgrenzung.von, abgrenzung.bis, this.jahr) : 0);
+      const vorher = vorGewerbesteuer(g, jahresteil, leistungstag, abgrenzung ?? null, g.kosten.includes(b.id));
+      this.kostenVorGewerbesteuer += konto === "6390" ? prozent(vorher, ladeAbzugsgrenzen(this.jahr).wert("bewirtungAbziehbar")) : vorher;
+      if (FINANZIERUNGSKONTEN.includes(konto)) this.finanzierungVorGewerbesteuer += vorher;
+      if (vorher !== 0 && !abgrenzung && !g.kosten.includes(b.id)) this.ganzVorGewerbesteuer.push(`„${b.id}“ (${alsText(vorher)})`);
     }
     if (konto === "7000" && this.lage(leistungstag) !== "spaeter" && this.lage(b.zahlungsdatum) === "spaeter") {
       this.hinweise.push(`„${b.id}“: Diese Zinsen sind am 31.12. offen und stehen bei den Rechnungen von Lieferanten. In Bilanz und E-Bilanz gehören sie zu den Schulden bei der Bank oder beim Gesellschafter. Das trennt das Programm nicht.`);
@@ -235,6 +286,8 @@ export class GmbhBuchhalter {
     const grenze = ladeAbzugsgrenzen(this.jahr).wert("gwgGrenzeNetto");
     if (b.abschreibung === "gwg" && kauf === "jahr" && b.netto > grenze) throw new SteuernFehler(`Buchung „${b.id}“: ${alsText(b.netto)} netto liegt über der GWG-Grenze von ${alsText(grenze)}. Bitte über die Nutzungsdauer abschreiben.`);
 
+    const g = this.a.gruendung;
+    if (g && b.abschreibung === "gwg" && kauf === "jahr") this.kostenVorGewerbesteuer += vorGewerbesteuer(g, kosten(this.b.firma, b, this.jahr), b.leistungsdatum, null, false);
     const abgang = b.abgang ? this.lage(b.abgang.datum) : "spaeter";
     let rest = 0;
     if (b.abschreibung === "linear" && kauf !== "spaeter" && abgang !== "vorher") {
@@ -245,10 +298,20 @@ export class GmbhBuchhalter {
       if (abgang === "jahr") this.anlagen.abgangCent += preis;
       j.buche(this.ende, b.gruppe === "immateriell" ? "6105" : "6100", konto, afa.afaCent, `Abschreibung: ${b.text}`);
       rest = afa.abgangCent;
+      if (g && gewerbesteuerBeginn(g) <= this.ende) {
+        // Abschreibung der ganzen Monate vor dem Monat, in dem die Gewerbesteuer beginnt. Nach einem Abgang gibt es keine mehr.
+        const bisMonat = abgang === "jahr" && b.abgang ? monatVon(b.abgang.datum) : 12;
+        const monate = bisMonat - monatVon(b.leistungsdatum) + 1;
+        const vorher = Math.min(monatVon(gewerbesteuerBeginn(g)) - monatVon(b.leistungsdatum), monate);
+        if (vorher > 0) this.kostenVorGewerbesteuer += anteil(afa.afaCent, vorher, monate);
+      }
     }
     if (!b.abgang || abgang === "spaeter") return;
     if (b.abgang.art !== "verkauf") {
-      if (abgang === "jahr") j.buche(b.abgang.datum, "6420", konto, rest, `Abgang: ${b.text}`);
+      if (abgang === "jahr") {
+        j.buche(b.abgang.datum, "6420", konto, rest, `Abgang: ${b.text}`);
+        if (g) this.kostenVorGewerbesteuer += vorGewerbesteuer(g, rest, b.abgang.datum, null, false);
+      }
       return;
     }
     const v = b.abgang;

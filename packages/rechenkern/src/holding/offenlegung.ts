@@ -58,8 +58,8 @@ function reineHolding(z: Zweckangaben, gruende: string[]): boolean | null {
   return z.lautVertrag === "nur-beteiligungen";
 }
 
-/** Offenlegen oder nur hinterlegen? `vorjahr` und `jahr` sind die beiden Stichtage nach § 267 Abs. 4 HGB. */
-export function pruefeOffenlegung(h: Pick<Holding, "jahr" | "zweck">, jahr: Groesse, vorjahr: Groesse): Offenlegung {
+/** Offenlegen oder nur hinterlegen? `vorjahr` und `jahr` sind die beiden Stichtage nach § 267 Abs. 4 HGB. Bei einer Neugründung zählt nur der erste Stichtag, `vorjahr` ist dann derselbe mit dem Umsatz auf zwölf Monate hochgerechnet. */
+export function pruefeOffenlegung(h: Pick<Holding, "jahr" | "zweck">, jahr: Groesse, vorjahr: Groesse, gruendungsjahr = false): Offenlegung {
   const w = ladeWissen("jahresabschluss", h.jahr);
   if (!haeltEin(jahr, "klein", h.jahr) || !haeltEin(vorjahr, "klein", h.jahr)) {
     throw new SteuernFehler("Die Gesellschaft überschreitet die Grenzen für kleine Gesellschaften (§ 267 HGB). Das wird nicht unterstützt.");
@@ -97,11 +97,15 @@ export function pruefeOffenlegung(h: Pick<Holding, "jahr" | "zweck">, jahr: Groe
     return { ergebnis: "offenlegen", groessenklasse: "klein", gruende, frist, anhang: "noetig", wege: [offenlegen] };
   }
   if (!kleinstJetzt && !kleinstVorher) {
-    const klar = ["Die Grenzen für Kleinstgesellschaften sind an beiden Stichtagen überschritten (§ 267a Abs. 1 HGB)."];
+    const klar = [gruendungsjahr ? "Die Grenzen für Kleinstgesellschaften sind am ersten Stichtag überschritten (§ 267 Abs. 4 Satz 2, § 267a Abs. 1 HGB)." : "Die Grenzen für Kleinstgesellschaften sind an beiden Stichtagen überschritten (§ 267a Abs. 1 HGB)."];
     offenlegen.folgen.pop();
     return { ergebnis: "offenlegen", groessenklasse: "klein", gruende: klar, frist, anhang: "noetig", wege: [offenlegen] };
   }
-  if (kleinstJetzt !== kleinstVorher) gruende.push("Die Grenzen für Kleinstgesellschaften sind nur an einem der beiden Stichtage eingehalten. Dann zählt die Einordnung davor (§ 267 Abs. 4 HGB).");
+  if (kleinstJetzt !== kleinstVorher) {
+    gruende.push(gruendungsjahr
+      ? "Die Grenzen für Kleinstgesellschaften sind eingehalten, mit dem Umsatz auf zwölf Monate hochgerechnet aber nicht. Ob im kurzen ersten Jahr hochzurechnen ist, haben wir nicht belegt (§ 267 Abs. 1 Nr. 2 HGB)."
+      : "Die Grenzen für Kleinstgesellschaften sind nur an einem der beiden Stichtage eingehalten. Dann zählt die Einordnung davor (§ 267 Abs. 4 HGB).");
+  }
   if (rein === null || kleinstJetzt !== kleinstVorher) {
     offenlegen.folgen.push(`Ist die Gesellschaft doch eine Kleinstgesellschaft, kostet auch dieser Weg nur ${alsText(gebuehrKleinst)}, und der Anhang kann entfallen.`);
     return { ergebnis: "nicht-eindeutig", groessenklasse: "nicht-eindeutig", gruende, frist, anhang: "nicht-eindeutig", wege: [offenlegen, hinterlegen] };
@@ -116,6 +120,6 @@ export function pruefeOffenlegung(h: Pick<Holding, "jahr" | "zweck">, jahr: Groe
       "Dieser Weg ist freiwillig. Dann ist mehr öffentlich als nötig.",
     ],
   };
-  gruende.push("Zweck und Tätigkeit gehen über Beteiligungen hinaus, und die Grenzen für Kleinstgesellschaften sind eingehalten.");
+  gruende.push("Zweck und Tätigkeit gehen über Beteiligungen hinaus, und die Grenzen für Kleinstgesellschaften sind eingehalten." + (gruendungsjahr ? " Im Jahr der Gründung zählt nur der erste Stichtag (§ 267 Abs. 4 Satz 2 HGB)." : ""));
   return { ergebnis: "hinterlegen-moeglich", groessenklasse: "kleinst", gruende, frist, anhang: "entbehrlich-mit-angaben-unter-der-bilanz", wege: [hinterlegen, freiwillig] };
 }

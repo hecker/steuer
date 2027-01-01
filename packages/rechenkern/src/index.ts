@@ -22,6 +22,7 @@ export { leseHolding } from "./holding/lesen.ts";
 export * from "./holding/steuern.ts";
 export { type Buchungssatz } from "./holding/konten.ts";
 export { type Groesse, type Offenlegung, type Weg, pruefeOffenlegung } from "./holding/offenlegung.ts";
+export { type Eroeffnungsbilanz, type Gruendung, type Gruendungsergebnis } from "./holding/gruendung.ts";
 export { type Eintragung } from "./holding/ausfuellhilfe.ts";
 export { type Auslandsrechnung, type Holdingumsatzsteuer, type Umsatzsteuermeldung } from "./holding/umsatzsteuer.ts";
 export { type AusstehendeEinlage, type Bilanz, type Holdingabschluss, type Posten, type Saldo, type Steueraufwand, type Steuerbilanz, berechneHolding, saldenlisteCsv } from "./holding/abschluss.ts";

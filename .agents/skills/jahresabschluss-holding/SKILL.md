@@ -18,15 +18,25 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen. Schreib einfach, kurz und auf
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst. Danach braucht es ein neues Terminal.
 
-Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich zu Schritt 5.
+Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich zu Schritt 5. Für das Jahr der Gründung gibt es `beispiel/holding-gruendung-2026.json`.
 
 ## 1. Passt das Werkzeug?
 
-Es passt für GmbH oder UG im Inland, ein Gesellschafter, volles Kalenderjahr, keine Angestellten, keine eigenen Umsätze. Hat die Gesellschaft ein laufendes Geschäft, nimm `.agents/skills/jahresabschluss-gmbh/SKILL.md`.
+Es passt für GmbH oder UG im Inland, ein Gesellschafter, Geschäftsjahr bis zum 31.12., auch im Jahr der Gründung, keine Angestellten, keine eigenen Umsätze. Hat die Gesellschaft ein laufendes Geschäft, nimm `.agents/skills/jahresabschluss-gmbh/SKILL.md`.
 
 Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/holding/format.ts` unter `AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Holding unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 
 **Zuerst fragen: Kann die Gesellschaft alle Rechnungen bezahlen, auch in den nächsten 24 Monaten?** Bei Nein oder Zweifel hier aufhören und zu sofortiger Rechtsberatung raten.
+
+**Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug. Dann:
+
+- Wann war der Notartermin, wann die Eintragung, wann die erste Tätigkeit nach außen? Erkläre, was nach außen heißt: z. B. Kauf einer Beteiligung oder ein verliehenes Darlehen. Ein Konto eröffnen und Geld einzahlen zählt nicht.
+- Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und ist bis zum 31.12. alles eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil als Stammkapital eintragen.
+- Bis zu welchem Betrag trägt die Gesellschaft laut Vertrag die Gründungskosten? Lass dir den Satz geben. Welche Rechnungen gehören dazu?
+- Gilt eine Rechnung für Monate vor und nach dem Beginn der Gewerbesteuer, z. B. Miete oder Versicherung im Voraus? Dann gehört der Zeitraum beim Vorgang als `zeitraum` in die Datei, sonst stimmt die Gewerbesteuer nicht.
+- Endet das Geschäftsjahr laut Vertrag am 31.12.? Bei Nein hier aufhören.
+
+Für die E-Bilanz des Gründungsjahres und der Eröffnungsbilanz und für das Unternehmensregister schreibt das Programm in diesem Jahr keine Dateien. Die Konten gibt `--saldenliste` aus.
 
 ## 2. Unterlagen
 

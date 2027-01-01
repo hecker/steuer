@@ -49,3 +49,18 @@ test("GmbH und Holding: Hinweise zum Abschluss auch neben der Saldenliste, nie d
     assert.doesNotMatch(stdout, /Hinweis/);
   }
 });
+
+test("GmbH und Holding im Gründungsjahr: Eröffnungsbilanz und kurzes Jahr im Text", () => {
+  const gmbh = ["gmbh", join(wurzel, "beispiel/gmbh-gruendung-2026.json"), "--angaben", join(wurzel, "beispiel/gmbh-gruendung-abschluss-2026.json")];
+  const text = cli(...gmbh).stdout;
+  assert.match(text, /Eröffnungsbilanz am 10\.04\.2026/);
+  assert.match(text, /Gezeichnetes Kapital 25\.000,00 €, davon noch nicht eingefordert 12\.500,00 €/);
+  assert.match(text, /Gewinn- und Verlustrechnung 10\.04\.2026 bis 31\.12\.2026/);
+  assert.match(text, /Kosten vor Beginn der Gewerbesteuer +1\.900,00 €/);
+  assert.match(text, /Jahresüberschuss: 12\.086,38 €/);
+  const abbruch = cli(...gmbh, "--ebilanz");
+  assert.equal(abbruch.status, 1);
+  assert.equal(abbruch.stdout, "");
+  assert.match(cli("holding", join(wurzel, "beispiel/holding-gruendung-2026.json")).stdout, /Eröffnungsbilanz am 03\.08\.2026[\s\S]*Jahresfehlbetrag +-967,00 €/);
+  assert.doesNotMatch(cli("gmbh", buchungen, ...angaben).stdout, /Eröffnungsbilanz am|vor Beginn der Gewerbesteuer/);
+});
