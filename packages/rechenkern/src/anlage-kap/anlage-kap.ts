@@ -21,6 +21,8 @@ export interface Aktienverkauf {
 }
 
 export interface AnlageKapEintrag {
+  /** Name der Zeile im Wissen, gleich in allen Jahren */
+  schluessel: string;
   was: string;
   /** null: Zeile nicht am Vordruck geprüft */
   zeile: number | null;
@@ -157,7 +159,7 @@ export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
     if (wertCent === 0 && !immer) return;
     const z = w.datei.zeilen[schluessel];
     const belegt = z?.status === "belegt";
-    ausfuellhilfe.push({ was, zeile: belegt ? z.zeile : null, kennzahl: belegt && z.kennzahl !== "" ? z.kennzahl : null, wertCent });
+    ausfuellhilfe.push({ schluessel, was, zeile: belegt ? z.zeile : null, kennzahl: belegt && z.kennzahl !== "" ? z.kennzahl : null, wertCent });
   };
   const mitBank = a.steuerbescheinigungen.length > 0;
   eintrag("kapitalertraege", "Kapitalerträge laut Steuerbescheinigungen", von("kapitalertraege"), mitBank);

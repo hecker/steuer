@@ -27,6 +27,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
 | GmbH oder UG auflösen: Sperrjahr, Bilanzen, Steuern der Liquidation, Verteilung | `.agents/skills/liquidation/SKILL.md` |
+| Umstieg: Abschluss des Vorjahres übernehmen, Steuererklärung mit dem Vorjahr vergleichen | `.agents/skills/vorjahr/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
 
@@ -96,6 +97,8 @@ pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json,
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern liquidation beispiel/liquidation-2027.json           # auch --json
+pnpm steuern vorjahr beispiel/vorjahr-gmbh-2025.json              # Abschluss übernehmen, auch --json
+pnpm steuern vorjahr beispiel/vorjahr-euer-2025.json --anlage beispiel/abgang-2026.json  # Erklärung vergleichen, auch --json
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md

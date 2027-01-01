@@ -89,7 +89,7 @@ Die Wahl gilt für alle solchen Rechnungen zusammen. Hatte schon das Vorjahr abg
 Lies zuerst `docs/holdingdatei.md`. Nimm `beispiel/holding-2026.json` nur als Muster für den Aufbau. Die Datei heißt `holding-<jahr>.json` und liegt im Datenordner. Trag in `beleg` den Dateinamen ein.
 
 - Jede Bewegung auf dem Konto wird ein Vorgang.
-- Hat dieses Programm das Vorjahr gerechnet, übernimm `folgejahr` aus der JSON-Ausgabe unverändert. Nur `feststellung` ergänzen und die Verlustvorträge mit den Bescheiden vergleichen.
+- Hat dieses Programm das Vorjahr gerechnet, übernimm `folgejahr` aus der JSON-Ausgabe unverändert. Nur `feststellung` ergänzen und die Verlustvorträge mit den Bescheiden vergleichen. Kommt der alte Abschluss von einer Steuerberatung oder aus anderer Software, folge `.agents/skills/vorjahr/SKILL.md`.
 - Kosten brutto eintragen.
 
 Zeig die Vorgänge als kurze Tabelle und lass sie bestätigen.

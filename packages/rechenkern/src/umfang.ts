@@ -32,6 +32,8 @@ import { VERMIETUNG_NICHT_UNTERSTUETZT } from "./vermietung/anlagev.ts";
 import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
 import { VERSPAETUNG_AUSSCHLUESSE, VERSPAETUNG_NICHT_UNTERSTUETZT } from "./verspaetung/format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
+import { vergleichbareJahre } from "./vorjahr/erklaerung.ts";
+import { ABSCHLUSS_AUSSCHLUESSE, ERKLAERUNG_AUSSCHLUESSE, VORJAHR_ABSCHLUSS_NICHT_UNTERSTUETZT, VORJAHR_ERKLAERUNG_NICHT_UNTERSTUETZT } from "./vorjahr/format.ts";
 
 export interface Umfang {
   titel: string;
@@ -218,6 +220,20 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("liquidation"),
     nichtUnterstuetzt: LIQUIDATION_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(LIQUIDATION_AUSSCHLUESSE),
+  },
+  {
+    titel: "Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert",
+    fuerWen: "GmbH und UG, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr",
+    jahre: unterstuetzteJahre("vorjahr"),
+    nichtUnterstuetzt: VORJAHR_ABSCHLUSS_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ABSCHLUSS_AUSSCHLUESSE),
+  },
+  {
+    titel: "Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen",
+    fuerWen: "Selbständige, Angestellte, Vermieter und Anleger mit Anlage EÜR, V, N oder KAP. Genannt ist das neue Jahr",
+    jahre: vergleichbareJahre(),
+    nichtUnterstuetzt: VORJAHR_ERKLAERUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ERKLAERUNG_AUSSCHLUESSE),
   },
 ];
 

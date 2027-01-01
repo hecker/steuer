@@ -94,3 +94,7 @@ export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
 export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
+export * from "./vorjahr/format.ts";
+export { leseVorjahr } from "./vorjahr/lesen.ts";
+export { type Pruefung, type UebernommenerWert, type UebernommenesKonto, type Vorjahresuebernahme, uebernehmeAbschluss } from "./vorjahr/abschluss.ts";
+export { type Vergleichszeile, type Vorjahresvergleich, vergleicheVorjahr } from "./vorjahr/erklaerung.ts";

@@ -102,6 +102,8 @@ Will der Mensch die Zahlen selbst ansehen, geht das mit `pnpm app <Datenordner>`
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig.
 
+Liegt die abgegebene EÜR des Vorjahres vor, biete den Vergleich Zeile für Zeile an: `.agents/skills/vorjahr/SKILL.md`. Er zeigt oft, was vergessen wurde.
+
 ## 6. Durch „Mein ELSTER“ führen
 
 Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.

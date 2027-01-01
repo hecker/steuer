@@ -1,0 +1,25 @@
+{
+  "jahr": 2027,
+  "thema": "vorjahr",
+  "quellen": {
+    "hgb252": {"titel": "§ 252 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__252.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1 Nr. 1: Die Werte der Eröffnungsbilanz müssen mit denen der Schlussbilanz des Vorjahres übereinstimmen."},
+    "hgb265": {"titel": "§ 265 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__265.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1 und 2: Die Gliederung bleibt gleich, und zu jedem Posten steht der Betrag des Vorjahres."},
+    "hgb266": {"titel": "§ 266 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__266.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1: Kleine Gesellschaften dürfen die Bilanz auf Buchstaben und römische Zahlen verkürzen, Kleinstgesellschaften auf Buchstaben. Die Kontostände stehen dann nicht in der Bilanz."},
+    "hgb268": {"titel": "§ 268 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__268.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1: Bilanzgewinn statt Gewinnvortrag und Jahresergebnis. Abs. 3: nicht durch Eigenkapital gedeckter Fehlbetrag."},
+    "hgb272": {"titel": "§ 272 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__272.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1: Gezeichnetes Kapital steht mit dem Nennbetrag in der Bilanz."},
+    "hgb275": {"titel": "§ 275 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__275.html", "geprueft": "2027-01-01", "hinweis": "Aufbau der Gewinn- und Verlustrechnung, Abs. 5 für Kleinstgesellschaften."},
+    "hgb276": {"titel": "§ 276 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__276.html", "geprueft": "2027-01-01", "hinweis": "Kleine Gesellschaften dürfen statt des Umsatzes ein Rohergebnis zeigen. Der Umsatz ist dann nicht ablesbar."},
+    "gmbhg5a": {"titel": "§ 5a GmbHG", "url": "https://www.gesetze-im-internet.de/gmbhg/__5a.html", "geprueft": "2027-01-01", "hinweis": "Abs. 3: gesetzliche Rücklage der UG."},
+    "estg10d": {"titel": "§ 10d EStG", "url": "https://www.gesetze-im-internet.de/estg/__10d.html", "geprueft": "2027-01-01", "hinweis": "Abs. 4: Der Verlustvortrag wird gesondert festgestellt. Es zählt der Bescheid, nicht die Bilanz."},
+    "gewstg10a": {"titel": "§ 10a GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__10a.html", "geprueft": "2027-01-01", "hinweis": "Satz 6: Auch der Gewerbeverlust wird gesondert festgestellt."},
+    "kstg27": {"titel": "§ 27 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__27.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2: Das steuerliche Einlagekonto wird gesondert festgestellt."},
+    "estdv60": {"titel": "§ 60 EStDV", "url": "https://www.gesetze-im-internet.de/estdv_1955/__60.html", "geprueft": "2027-01-01", "hinweis": "Abs. 2: Weicht die Steuer von der Handelsbilanz ab, gibt es eine Überleitung oder eine eigene Steuerbilanz."},
+    "estdv82b": {"titel": "§ 82b EStDV", "url": "https://www.gesetze-im-internet.de/estdv_1955/__82b.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1: Größere Reparaturen lassen sich gleichmäßig auf zwei bis fünf Jahre verteilen."},
+    "ao88": {"titel": "§ 88 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__88.html", "geprueft": "2027-01-01", "hinweis": "Abs. 5 Satz 4: Einzelheiten der Risikomanagementsysteme dürfen nicht veröffentlicht werden, soweit das die Gleichmäßigkeit der Besteuerung gefährden könnte."}
+  },
+  "werte": {
+    "bilanzidentitaet": {"wert": 0, "einheit": "Cent", "text": "Erlaubter Unterschied zwischen Schlussbilanz und Anfangsbestand des neuen Jahres", "quelle": "hgb252", "stelle": "Abs. 1 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "nachfrageAb": {"wert": null, "einheit": "Cent", "text": "Abweichung vom Vorjahr, ab der das Finanzamt nachfragt", "quelle": "ao88", "stelle": "Abs. 5 Satz 4, nicht veröffentlicht", "geprueft": "2027-01-01", "status": "offen"}
+  },
+  "zeilen": {}
+}

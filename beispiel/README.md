@@ -24,6 +24,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
+| `vorjahr-gmbh-2025.json` | Abschluss 2025 des Lampenladens, Werte mit Datei und Seite. Ergibt den Abschnitt `vorjahr` in `gmbh-abschluss-2026.json` |
+| `vorjahr-euer-2025.json` | EÜR 2025 der Filmwerkstatt, zum Vergleich mit `abgang-2026.json` |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -221,6 +223,18 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Für die erste Schenkung war nichts zu zahlen: 12.000 € lagen unter dem Freibetrag. Abzug 0 €
 - Mindeststeuer: 45.000 − 20.000 = 25.000 €, davon 15 % = 3.750 €. Es bleibt beim höheren Betrag
 - Anzeige: drei Monate ab 20.11.2026 ist der 20.02.2027, ein Samstag, also bis Montag, 22.02.2027
+
+**Abschluss 2025 übernehmen:** Bilanz mit 43.080 € auf beiden Seiten.
+
+- Aktiva: 2.400 + 8.000 + 2.380 + 30.000 + 300 = 43.080 €. Auf 1500 stehen Kasse und Bank zusammen: 412,50 + 29.587,50 = **30.000 €**
+- Passiva: 25.000 + 3.000 + 5.070 + 2.630 + 7.380 = 43.080 €
+- Jahresergebnis: 58.000 − 31.000 − 9.600 − 2.000 − 800 − 8.220 − 180 − 1.130 = **5.070 €**
+
+**EÜR 2025 und 2026 vergleichen:** Einnahmen 9.000 + 1.710 = 10.710 €, Ausgaben 2.940 + 600 + 1.311 + 399 = 5.250 €, Gewinn **5.460 €**.
+
+- Restwerte Ende 2025: Kamera 3.600 − 1.200 und Kamerakran 1.200 − 240, zusammen **3.360 €**. Damit beginnt auch 2026
+- Gewinn 2026: 1.940 €, also 3.520 € oder 64 % weniger. Das fällt auf
+- Ausgaben 2026: 4.367 €, also 883 € oder 17 % weniger. Das fällt nicht auf
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 

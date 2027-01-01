@@ -45,6 +45,7 @@ import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "j
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
+import vorjahr2027 from "../../wissen/2027/vorjahr.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2027 from "../../wissen/2027/zusammenfassende-meldung.json" with { type: "json" };
@@ -144,6 +145,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
   // Das Jahr der Auflösung. Das Recht ist 2026 und 2027 gleich, die Steuersätze stehen je Jahr des Endes darin.
   { ...liquidation2027, jahr: 2026 }, liquidation2027,
+  // Genannt ist das neue Jahr. Die Regeln zum Anschluss an das Vorjahr gelten für alle drei.
+  { ...vorjahr2027, jahr: 2025 }, { ...vorjahr2027, jahr: 2026 }, vorjahr2027,
 ];
 
 export class Wissen {
@@ -182,6 +185,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
   liquidation: "Liquidation",
+  vorjahr: "Vorjahr übernehmen",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",

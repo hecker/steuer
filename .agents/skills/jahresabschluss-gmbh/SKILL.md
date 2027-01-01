@@ -58,7 +58,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen.
 
 ## 4. Dateien schreiben
 
-Lies zuerst `docs/abschlussdatei.md` und `docs/buchungsdatei.md`. Nimm die Beispiele nur als Muster für den Aufbau. Hat dieses Programm das Vorjahr gerechnet, übernimm `folgejahr` aus der JSON-Ausgabe unverändert. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
+Lies zuerst `docs/abschlussdatei.md` und `docs/buchungsdatei.md`. Nimm die Beispiele nur als Muster für den Aufbau. Hat dieses Programm das Vorjahr gerechnet, übernimm `folgejahr` aus der JSON-Ausgabe unverändert. Kommt der alte Abschluss von einer Steuerberatung oder aus anderer Software, folge `.agents/skills/vorjahr/SKILL.md`. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
 Vergleiche vorher Buchungen und Kontoauszug mit `pnpm steuern konto`, siehe `docs/kontoabgleich.md`.
 

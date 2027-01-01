@@ -86,7 +86,7 @@ Ob Zinsen und Zuschläge des Finanzamts die Steuer mindern, hängt von der Steue
 
 ### `vorjahr`
 
-Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--json`. Ergänze nur `steuernErledigt` und vergleiche die Verlustvorträge mit den Bescheiden.
+Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--json`. Ergänze nur `steuernErledigt` und vergleiche die Verlustvorträge mit den Bescheiden. Kommt er aus anderer Software oder einer Kanzlei, hilft die [Vorjahrdatei](vorjahrdatei.md).
 
 | Feld | Bedeutung |
 | --- | --- |

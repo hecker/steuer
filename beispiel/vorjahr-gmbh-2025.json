@@ -1,0 +1,130 @@
+{
+  "format": "steuern-vorjahr/1",
+  "art": "abschluss",
+  "jahr": 2025,
+  "firma": "Lampenladen Glimmer GmbH (erfunden)",
+  "rechtsform": "gmbh",
+  "fuer": "gmbh",
+  "ausschluss": {
+    "entwurf": false,
+    "geaendert": false,
+    "andereSteuerwerte": false,
+    "abweichendesWirtschaftsjahr": false,
+    "gerundet": false,
+    "ueberschuldet": false,
+    "einlageOffen": false,
+    "andereRuecklagen": false,
+    "kontoImMinus": false
+  },
+  "bilanz": {
+    "aktiva": [
+      {
+        "posten": "A.II",
+        "text": "Sachanlagen",
+        "betrag": "2400,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 2},
+        "konten": [
+          {"konto": "0650", "name": "Büroeinrichtung", "ziel": "1020", "betrag": "1500,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 6}},
+          {"konto": "0640", "name": "Ladeneinrichtung", "ziel": "1020", "betrag": "900,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 6}}
+        ]
+      },
+      {
+        "posten": "B.I",
+        "text": "Vorräte",
+        "betrag": "8000,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 2},
+        "konten": [{"konto": "1140", "name": "Waren", "ziel": "1100", "betrag": "8000,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 6}}]
+      },
+      {
+        "posten": "B.II",
+        "text": "Forderungen und sonstige Vermögensgegenstände",
+        "betrag": "2380,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 2},
+        "konten": [{"konto": "1210", "name": "Forderungen aus Lieferungen und Leistungen", "ziel": "1200", "betrag": "2380,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 6}}]
+      },
+      {
+        "posten": "B.IV",
+        "text": "Kassenbestand und Guthaben bei Kreditinstituten",
+        "betrag": "30000,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 2},
+        "konten": [
+          {"konto": "1600", "name": "Kasse", "ziel": "1500", "betrag": "412,50", "quelle": {"datei": "abschluss-2025.pdf", "seite": 6}},
+          {"konto": "1800", "name": "Bank", "ziel": "1500", "betrag": "29587,50", "quelle": {"datei": "abschluss-2025.pdf", "seite": 6}}
+        ]
+      },
+      {
+        "posten": "C",
+        "text": "Rechnungsabgrenzungsposten",
+        "betrag": "300,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 2},
+        "konten": [{"konto": "1900", "name": "Aktive Rechnungsabgrenzung", "ziel": "1600", "betrag": "300,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 6}}]
+      }
+    ],
+    "summeAktiva": {"betrag": "43080,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 2}},
+    "passiva": [
+      {
+        "posten": "A.I",
+        "text": "Gezeichnetes Kapital",
+        "betrag": "25000,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 3},
+        "konten": [{"konto": "2900", "name": "Gezeichnetes Kapital", "ziel": "2000", "betrag": "25000,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}}]
+      },
+      {
+        "posten": "A.IV",
+        "text": "Gewinnvortrag",
+        "betrag": "3000,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 3},
+        "konten": [{"konto": "2970", "name": "Gewinnvortrag vor Verwendung", "ziel": "2020", "betrag": "3000,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}}]
+      },
+      {
+        "posten": "A.V",
+        "text": "Jahresüberschuss",
+        "betrag": "5070,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 3},
+        "konten": [{"konto": "GuV", "name": "Jahresüberschuss laut Bilanz", "ziel": "2030", "betrag": "5070,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 3}}]
+      },
+      {
+        "posten": "B",
+        "text": "Rückstellungen",
+        "betrag": "2630,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 3},
+        "konten": [
+          {"konto": "3035", "name": "Gewerbesteuerrückstellung", "ziel": "2100", "betrag": "497,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}},
+          {"konto": "3040", "name": "Körperschaftsteuerrückstellung", "ziel": "2120", "betrag": "600,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}},
+          {"konto": "3020", "name": "Rückstellung Solidaritätszuschlag", "ziel": "2130", "betrag": "33,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}},
+          {"konto": "3095", "name": "Rückstellung für Abschlusskosten", "ziel": "2110", "betrag": "1500,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}}
+        ]
+      },
+      {
+        "posten": "C",
+        "text": "Verbindlichkeiten",
+        "betrag": "7380,00",
+        "quelle": {"datei": "abschluss-2025.pdf", "seite": 3},
+        "konten": [
+          {"konto": "3150", "name": "Darlehen Bank", "ziel": "2350", "betrag": "6000,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}},
+          {"konto": "3310", "name": "Verbindlichkeiten aus Lieferungen und Leistungen", "ziel": "2200", "betrag": "1190,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}},
+          {"konto": "3820", "name": "Umsatzsteuer-Vorauszahlungen", "ziel": "2410", "betrag": "190,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 7}}
+        ]
+      }
+    ],
+    "summePassiva": {"betrag": "43080,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 3}}
+  },
+  "guv": [
+    {"art": "umsatz", "text": "Umsatzerlöse", "betrag": "58000,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}},
+    {"art": "aufwand", "text": "Materialaufwand", "betrag": "31000,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}},
+    {"art": "aufwand", "text": "Löhne und Gehälter", "betrag": "9600,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}},
+    {"art": "aufwand", "text": "Soziale Abgaben", "betrag": "2000,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}},
+    {"art": "aufwand", "text": "Abschreibungen", "betrag": "800,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}},
+    {"art": "aufwand", "text": "Sonstige betriebliche Aufwendungen", "betrag": "8220,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}},
+    {"art": "aufwand", "text": "Zinsen und ähnliche Aufwendungen", "betrag": "180,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}},
+    {"art": "aufwand", "text": "Steuern vom Einkommen und vom Ertrag", "betrag": "1130,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}}
+  ],
+  "jahresergebnis": {"betrag": "5070,00", "quelle": {"datei": "abschluss-2025.pdf", "seite": 4}},
+  "einstellungRuecklage": null,
+  "weitere": {
+    "verlustvortragKoerperschaftsteuer": {"betrag": "0,00", "grund": "Im Bescheid für 2024 steht kein Verlustvortrag, 2025 gab es Gewinn"},
+    "verlustvortragGewerbesteuer": {"betrag": "0,00", "grund": "Im Bescheid für 2024 steht kein Gewerbeverlust, 2025 gab es Gewinn"},
+    "einlagekonto": {"betrag": "0,00", "quelle": {"datei": "bescheid-einlagekonto-2025.pdf", "seite": 1}},
+    "arbeitnehmer": {"anzahl": 1, "quelle": {"datei": "abschluss-2025.pdf", "seite": 5}}
+  }
+}
