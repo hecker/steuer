@@ -8,6 +8,7 @@ import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts
 import { frageNachNebenleistung, nebenleistungskonto, nurAbziehbareSteuer, steuerverdacht } from "../gemeinsam/nebenleistungen.ts";
 import { ladeAbzugsgrenzen } from "../gemeinsam/wissen.ts";
 import { EINLAGENFORDERUNG, gewerbesteuerBeginn, vorGewerbesteuer } from "../holding/gruendung.ts";
+import { kapitalertragsteuerPasst } from "../holding/steuern.ts";
 import { Journal } from "../holding/konten.ts";
 import type { AbgrenzungVorjahr, Abschlussangaben, GmbhSteuer } from "./format.ts";
 import { AUFWANDSKONTO, GMBH_KONTEN, GMBH_NEBENLEISTUNGEN, ZINSEN_FUER_DARLEHEN, erloeskonto } from "./konten.ts";
@@ -58,6 +59,8 @@ export class GmbhBuchhalter {
   finanzierungVorGewerbesteuer = 0;
   /** Buchungen ohne Zeitraum, die ganz vor dem Beginn der Gewerbesteuer zählen */
   readonly ganzVorGewerbesteuer: string[] = [];
+  /** Teil der Ausschüttungen, der das steuerliche Einlagekonto mindert (§ 27 Abs. 1 Satz 3 KStG) */
+  einlagenrueckgewaehr: Cent = 0;
   private readonly b: Buchhaltung;
   private readonly a: Abschlussangaben;
   private readonly jahr: number;
@@ -93,6 +96,7 @@ export class GmbhBuchhalter {
     this.darlehen();
     this.rueckstellungen();
     this.steuerzahlungen();
+    this.ausschuettungen();
     this.pruefeAnfang();
     this.pruefeGeld();
     // Erst nach der Prüfung, damit eine Abweichung nicht im Warenverbrauch verschwindet.
@@ -382,6 +386,34 @@ export class GmbhBuchhalter {
       } else if (j.saldo(k.forderung) < 0 || j.saldo(k.rueckstellung) < 0) {
         throw new SteuernFehler(`${k.name}: Für frühere Jahre ist mehr geflossen, als am Jahresanfang in der Bilanz stand. Sind alle Bescheide da und bezahlt, trag „steuernErledigt“: true ein. Der Unterschied ist dann Aufwand oder Ertrag dieses Jahres.`);
       }
+    }
+  }
+
+  /** Erst nach dem Umbuchen des Vorjahresergebnisses: Verteilt werden kann nur der Gewinnvortrag. */
+  private ausschuettungen(): void {
+    const { salden, einlagekonto } = this.a.vorjahr;
+    // § 27 Abs. 1 Satz 5 KStG, Stand am Ende des Vorjahres
+    let gewinn = Math.max(summe(["2010", "2015", "2020", "2030"].map((k) => salden.get(k) ?? 0)) - einlagekonto, 0);
+    for (const x of [...this.a.ausschuettungen].sort((p, q) => (p.ausgezahltAm < q.ausgezahltAm ? -1 : 1))) {
+      const ort = `ausschuettungen: ${tagAlsText(x.ausgezahltAm)}`;
+      const vortrag = this.journal.saldo("2020");
+      if (x.betrag > vortrag) throw new SteuernFehler(`${ort}: Ausgeschüttet sind ${alsText(x.betrag)}, der Gewinnvortrag beträgt nur ${alsText(Math.max(vortrag, 0))}. Rücklagen und Gewinn des laufenden Jahres auszuschütten wird nicht unterstützt.`);
+      const ausGewinn = Math.min(x.betrag, gewinn);
+      gewinn -= ausGewinn;
+      this.einlagenrueckgewaehr += x.betrag - ausGewinn;
+      if (!kapitalertragsteuerPasst(ausGewinn, x, this.jahr)) {
+        throw new SteuernFehler(`${ort}: Die Steuer passt nicht zu ${alsText(ausGewinn)} aus dem Gewinn. Rechne die Ausschüttung mit „pnpm steuern ausschuettung“ und übernimm „fuerAbschluss“. Ausländische Gesellschafter, Freistellungen und übernommene Steuer werden nicht unterstützt.`);
+      }
+      const einbehalten = x.kapitalertragsteuer + x.solidaritaetszuschlag + x.kirchensteuer;
+      const zuZahlen = einbehalten - (x.kapitalertragsteuer % 100);
+      // Das Formular kann den Soli anders runden, deshalb sind wenige Cent Unterschied erlaubt.
+      const rest = einbehalten - x.steuerGezahlt;
+      if (Math.abs(x.steuerGezahlt - zuZahlen) > 20) throw new SteuernFehler(`${ort}: An das Finanzamt zu zahlen waren ${alsText(zuZahlen)}, die Kapitalertragsteuer auf volle Euro abgerundet (§ 44 Abs. 1 Satz 6 EStG). Angegeben sind ${alsText(x.steuerGezahlt)}. Das wird nicht unterstützt.`);
+      this.journal.buche(x.ausgezahltAm, "2020", "1500", x.betrag - einbehalten, "Ausschüttung, Auszahlung an die Gesellschafter");
+      this.journal.buche(x.ausgezahltAm, "2020", "2400", einbehalten, "Ausschüttung, einbehaltene Steuer");
+      this.journal.buche(x.steuerGezahltAm, "2400", "1500", x.steuerGezahlt, "Kapitalertragsteuer, Soli und Kirchensteuer auf die Ausschüttung");
+      if (rest >= 0) this.journal.buche(x.steuerGezahltAm, "2400", "4100", rest, "Rundung der Steuer auf die Ausschüttung");
+      else this.journal.buche(x.steuerGezahltAm, "6400", "2400", -rest, "Rundung der Steuer auf die Ausschüttung");
     }
   }
 

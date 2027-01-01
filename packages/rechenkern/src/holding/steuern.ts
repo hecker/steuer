@@ -105,6 +105,18 @@ export function ausschuettung(betrag: Cent, ausschuettbarerGewinn: Cent, jahr: n
   return { ausEinlagekonto: betrag - ausGewinn, kapitalertragsteuer: kest, solidaritaetszuschlag: soli, auszahlung: betrag - kest - soli };
 }
 
+/**
+ * Passt die einbehaltene Steuer zum Kapitalertrag? Ohne Kirchensteuer sind es 25 %, mit ihr gilt je Gesellschafter: 4 × Steuer + Kirchensteuer = Ertrag.
+ * Beides ist dieselbe Gleichung (§ 32d Abs. 1 Satz 4 und 5 EStG). Je Gesellschafter weicht sie durch Runden um höchstens drei Cent ab, deshalb ist ein kleiner Unterschied erlaubt.
+ */
+export function kapitalertragsteuerPasst(kapitalertrag: Cent, s: { kapitalertragsteuer: Cent; solidaritaetszuschlag: Cent; kirchensteuer: Cent }, jahr: number): boolean {
+  const w = ladeWissen("ausschuettung", jahr);
+  const hoechste = vomHundert(s.kapitalertragsteuer, w.wert("kirchensteuerHoch"));
+  return Math.abs(s.kapitalertragsteuer * w.wert("kirchensteuerTeiler") + s.kirchensteuer - kapitalertrag) <= 50
+    && Math.abs(abgerundet(s.kapitalertragsteuer, w.wert("soliSatz"), 1) - s.solidaritaetszuschlag) <= 20
+    && s.kirchensteuer <= hoechste + 20;
+}
+
 /** Nur unter 25.000 € Stammkapital gelten für die UG eigene Regeln: Rücklage und Versammlung (§ 5a Abs. 3 bis 5 GmbHG). */
 export function ugRegelnGelten(rechtsform: string, stammkapital: Cent, jahr: number): boolean {
   return rechtsform === "ug" && stammkapital < ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");

@@ -109,6 +109,7 @@
       "2210": ["bs.eqLiab.liab.advPaym", "haben"],
       "2300": ["bs.eqLiab.liab.shareholders.gmbh", "haben"],
       "2350": ["bs.eqLiab.liab.bank.other", "haben"],
+      "2400": ["bs.eqLiab.liab.other.theroffTax.otherTaxes", "haben"],
       "2410": ["bs.eqLiab.liab.other.theroffTax.vat", "haben"],
       "2420": ["bs.eqLiab.liab.other.other", "haben"],
       "2430": ["bs.eqLiab.liab.other.other", "haben"],

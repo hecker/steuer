@@ -376,6 +376,11 @@ test("Bankzinsen, Einlage und Ausschüttung aus dem Vortrag", () => {
     aendern(d);
   }));
   bricht(() => aus({}), /Verfügbar sind nur 0,00/);
+  // Zwei Ausschüttungen im Jahr: Vortrag 10.000 + 50.000, nach den ersten 10.000 sind noch 50.000 frei, die Kapitalrücklage nicht
+  bricht(() => aus({}, (d) => {
+    d.vorjahr.salden = { "1500": "100000,00", "2000": "25000,00", "2010": "15000,00", "2020": "10000,00", "2030": "50000,00" };
+    d.vorgaenge = ["10000,00", "50000,01"].map((betrag) => ({ art: "ausschuettung", datum: "2026-06-20", text: "Ausschüttung", betrag }));
+  }), /Verfügbar sind nur 50\.000,00 €/);
   bricht(() => aus({ datum: "2026-06-01" }), /Feststellung/);
   bricht(() => aus({}, (d) => { d.gesellschaft.kirchensteuer = true; }), /Kirchensteuer/);
 });

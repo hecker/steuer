@@ -150,4 +150,4 @@ Nenne die Fristen aus der Ausgabe. Geh dann Schritt für Schritt vor, der Mensch
 
 Sieht eine Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.
 
-Bei einer geplanten **Ausschüttung** vorher sagen: Die Kapitalertragsteuer ist am Tag der Auszahlung anzumelden und zu zahlen, nicht später.
+Bei einer geplanten **Ausschüttung** vorher sagen: Die Kapitalertragsteuer ist am Tag der Auszahlung anzumelden und zu zahlen, nicht später. Alles dazu steht in `.agents/skills/gewinnausschuettung/SKILL.md`.

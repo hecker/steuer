@@ -237,6 +237,7 @@ ${auftrag(wurzel)}
 - [Liquidationsdatei](${REPO}/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 - [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
+- [Ausschüttungsdatei](${REPO}/docs/ausschuettungsdatei.md): Format der Eingabedatei für eine Gewinnausschüttung
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;
