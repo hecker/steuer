@@ -25,7 +25,6 @@ function leseFestsetzung(l: HoldingLeser, feld: string): Festsetzung {
 
 /** Das Feld muss dastehen. null heißt: trifft nicht zu. */
 function oderNull<T>(l: HoldingLeser, feld: string, lies: (l: HoldingLeser) => T): T | null {
-  // `hat` ist auch bei null falsch, `roh` unterscheidet beides.
   const wert = l.roh(feld);
   if (wert === null) return null;
   if (wert === undefined) {
@@ -123,14 +122,15 @@ export function leseVorauszahlungen(inhalt: string): Vorauszahlungsdatei {
   if (jahrVon(stand) < jahr) l.melde(`„stand“ liegt vor ${jahr}. Trag den Tag ein, für den deine Angaben gelten.`);
   if (stand > letzterTag) l.melde(`Die Vorauszahlungen für ${jahr} lassen sich nur bis ${tagAlsText(letzterTag)} anpassen (§ 37 Abs. 3 Satz 3 EStG, § 19 Abs. 3 GewStG). Jetzt zählt die Steuererklärung.`);
 
+  const text = (feld: string): string | null => (l.roh(feld) === null ? null : l.textOderNull(feld));
   const art = l.auswahl("art", ["person", "gesellschaft"] as const);
   const a: Vorauszahlungsdatei = {
     jahr, art, stand,
     betrieb: l.text("betrieb"),
     beginn: l.hat("beginn") && l.roh("beginn") !== null ? l.tag("beginn") : null,
     finanzamt: l.text("finanzamt"),
-    steuernummer: l.textOderNull("steuernummer"),
-    grund: l.textOderNull("grund"),
+    steuernummer: text("steuernummer"),
+    grund: text("grund"),
     gewinn: leseGewinn(l.abschnitt("gewinn"), jahr, stand),
     einkommensteuer: oderNull(l, "einkommensteuer", leseEst),
     koerperschaftsteuer: oderNull(l, "koerperschaftsteuer", leseKst),

@@ -152,7 +152,7 @@ function umsatzsteuerzahlungen(a: Vorauszahlungsdatei, buchhaltung: Buchhaltung 
   const faelligAm = (bis: Tag): Tag => abgabefrist(bis, u.dauerfristverlaengerung, w).faellig;
   const fehlt = zukunft.filter((z) => faelligAm(z.bis) >= a.stand && !erwartet.has(z.schluessel));
   if (fehlt.length > 0) throw new SteuernFehler(`„umsatzsteuer“, „erwartet“: Es fehlen ${fehlt.map((z) => z.schluessel).join(", ")}. Wie viel Umsatzsteuer nach Abzug der Vorsteuer erwartest du? Rechnest du mit nichts, "0,00" eintragen.`);
-  if (gebuchtBis === null && zukunft.some((z) => faelligAm(z.bis) < a.stand && !erwartet.has(z.schluessel))) hinweise.push("Umsatzsteuer aus Zeiträumen, deren Zahlungstag vorbei ist und die nicht in der Datei stehen, gilt hier als bezahlt.");
+  if (zukunft.some((z) => faelligAm(z.bis) < a.stand && !erwartet.has(z.schluessel))) hinweise.push("Umsatzsteuer aus Zeiträumen, deren Zahlungstag vorbei ist und die nicht in der Datei stehen, gilt hier als bezahlt.");
   if (u.voranmeldung === "monat" && u.dauerfristverlaengerung) hinweise.push("Mit Dauerfristverlängerung und Meldung je Monat ist eine Sondervorauszahlung nötig, im Regelfall bis 10. Februar. Sie ist hier nicht enthalten. Den Betrag zeigt der Befehl „sondervorauszahlung“. Ist sie noch offen, trag sie unter „weitereZahlungen“ ein.");
   return [...ausBuchungen, ...u.erwartet.flatMap((e): Zahlung[] => {
     const z = leseZeitraum(e.zeitraum);

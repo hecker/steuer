@@ -32,6 +32,10 @@ const BEFEHLE: readonly Werkzeug[] = [
   { name: "euer", titel: "Einnahmenüberschussrechnung", beschreibung: "Rechnet die EÜR mit Zeilen, Abschreibungen und Gewinn.", felder: { datei: buchungsdatei } },
   { name: "holding", titel: "Jahresabschluss kleine Holding", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer kleinen Holding.", felder: { datei: datei("Holdingdatei (JSON)") } },
   { name: "gewerbesteuer", titel: "Gewerbesteuererklärung", beschreibung: "Gewerbesteuer eines Einzelunternehmens mit Freibetrag, Messbetrag, Pflicht und Frist für die Erklärung.", felder: { datei: buchungsdatei, angaben: datei("Gewerbesteuerdatei (JSON)") } },
+  {
+    name: "vorauszahlungen", titel: "Vorauszahlungen und Rücklage", beschreibung: "Schätzt die Steuern des Jahres mit Annahmen des Menschen, vergleicht sie mit den festgesetzten Vorauszahlungen, nennt den Betrag zum Zurücklegen je Monat und gibt Vorlagen für den Antrag auf niedrigere Vorauszahlungen.",
+    felder: { datei: datei("Vorauszahlungsdatei (JSON)"), anlage: { type: "array", description: "Höchstens eine Buchungsdatei (JSON) für den bisherigen Gewinn und die Umsatzsteuer, Pfad ab dem freigegebenen Ordner" } },
+  },
   { name: "gmbh", titel: "Jahresabschluss GmbH oder UG", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer GmbH oder UG mit laufendem Geschäft.", felder: { datei: buchungsdatei, angaben: datei("Abschlussdatei (JSON)") } },
   {
     name: "offenlegung", titel: "Offenlegung beim Unternehmensregister", beschreibung: "Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten, Schritten und Vorlage für den Beschluss der Gesellschafter. Reicht nichts ein.",

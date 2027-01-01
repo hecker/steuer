@@ -73,6 +73,7 @@ export function schaetzeGewinn(a: Vorauszahlungsdatei, buchhaltung: Buchhaltung 
     if (offen > 0) {
       rechenweg.push(`Annahme: Es geht so weiter wie bisher. ${alsText(laufendCent)} ÷ ${gebucht} Monate × ${offen} Monate = ${alsText(restCent)}.`);
       hinweise.push("Hochgerechnet wird der Durchschnitt der gebuchten Monate. Gab es einen einmaligen großen Auftrag oder schwankt dein Geschäft über das Jahr, trag unter „rest“ lieber einen eigenen Betrag ein.");
+      if (a.beginn !== null && !a.beginn.endsWith("-01")) hinweise.push("Der erste Monat zählt beim Hochrechnen als ganzer Monat, auch wenn du mitten im Monat begonnen hast. Der Gewinn kann dadurch zu niedrig geschätzt sein.");
     }
   }
   const gewinnCent = laufendCent + festCent + restCent;
