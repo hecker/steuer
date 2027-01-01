@@ -76,6 +76,9 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # ratgeber-befehle.test.ts startet das Programm und braucht dessen Pakete
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
       - run: pnpm test:vorlagen
       - run: pnpm build
   kopfbereich:

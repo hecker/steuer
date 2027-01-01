@@ -59,7 +59,7 @@ Mit Raten zahlt sie siebenmal 18.328 Euro Einkommensteuer. Kommt der Bescheid am
 - **Erste Rate pünktlich zahlen:** ein Siebtel innerhalb eines Monats nach dem Bescheid, auch wenn über den Antrag noch nicht entschieden ist. Sonst gibt es keine Raten.
 - **Jedes Jahr bis 31. Juli** deine Anschrift mitteilen und bestätigen, dass dir die Anteile noch gehören.
 
-Zinsen fallen nicht an. Zahlst du zu spät, wird der ganze Rest fällig. Verkaufst oder verschenkst du Anteile, wird der Teil fällig, der darauf entfällt. Dasselbe gilt, wenn die Firma nach dem Umzug zusammen mehr als ein Viertel des damaligen Werts ausschüttet.
+Zinsen fallen nicht an. Zahlst du zu spät, wird der ganze Rest fällig. [Verkaufst](/ratgeber/gmbh-anteile-verkaufen-steuern) oder verschenkst du Anteile, wird der Teil fällig, der darauf entfällt. Dasselbe gilt, wenn die Firma nach dem Umzug zusammen mehr als ein Viertel des damaligen Werts ausschüttet.
 
 ## Wenn du zurückkommst
 

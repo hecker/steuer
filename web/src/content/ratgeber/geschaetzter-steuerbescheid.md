@@ -116,7 +116,7 @@ Die 1 % bleiben auch dann, wenn die Steuer später sinkt. Bezahl oder beantrage
 
 ## Der Verspätungszuschlag
 
-Ist die Erklärung zu spät, darf das Finanzamt einen Zuschlag festsetzen. Ab einem festen Tag muss es das grundsätzlich:
+Ist die [Erklärung zu spät](/ratgeber/steuererklaerung-zu-spaet-abgegeben), darf das Finanzamt einen Zuschlag festsetzen. Ab einem festen Tag muss es das grundsätzlich:
 
 | Erklärung für | Zuschlag ist Pflicht, wenn sie fehlt nach |
 | --- | --- |
