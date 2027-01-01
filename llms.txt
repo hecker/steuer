@@ -38,6 +38,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Gewerbesteuerdatei](https://github.com/hecker/steuern/blob/main/docs/gewerbesteuerdatei.md): Format der Eingabedatei für die Gewerbesteuererklärung eines Einzelunternehmens
 - [Schenkungsdatei](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md): Format der Eingabedatei für Schenkung- und Erbschaftsteuer
 - [Auskunftsdatei](https://github.com/hecker/steuern/blob/main/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
+- [Wegzugsdatei](https://github.com/hecker/steuern/blob/main/docs/wegzugsdatei.md): Format der Eingabedatei für einen Umzug ins Ausland mit GmbH-Anteilen
 - [Offenlegungsdatei](https://github.com/hecker/steuern/blob/main/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
 
 ## Umsatzsteuer 2027

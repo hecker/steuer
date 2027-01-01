@@ -7,6 +7,7 @@ import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NICHT } from "./auskunft/format.ts";
+import { WEGZUG_AUSSCHLUESSE, WEGZUG_NICHT_UNTERSTUETZT } from "./wegzug/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
@@ -202,6 +203,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("auskunft"),
     nichtUnterstuetzt: [...AUSKUNFT_PRUEFT_NICHT, ...AUSKUNFT_NICHT_UNTERSTUETZT],
     ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
+  },
+  {
+    titel: "Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung",
+    fuerWen: "Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding",
+    jahre: unterstuetzteJahre("wegzug"),
+    nichtUnterstuetzt: WEGZUG_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(WEGZUG_AUSSCHLUESSE),
   },
 ];
 

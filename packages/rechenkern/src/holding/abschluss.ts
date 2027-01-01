@@ -379,6 +379,7 @@ function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerb
   if (a.merk.abgrenzungNurHandelsbilanz > 0 || a.kst.andereAbgrenzung !== 0) {
     hinweise.push("Handelsbilanz und Steuer weichen bei der Abgrenzung voneinander ab. Der Unterschied gehört in die Überleitungsrechnung zur E-Bilanz oder in eine eigene Steuerbilanz (§ 60 Abs. 2 EStDV). Latente Steuern nach § 274 HGB muss eine kleine Gesellschaft dafür nicht ansetzen (§ 274a Nr. 4 HGB).");
   }
+  hinweise.push("Zieht der Gesellschafter oder die Geschäftsführung ins Ausland, kann das sofort Steuer kosten, auch ohne Verkauf (§ 6 AStG, § 12 KStG). Prüf das vor dem Umzug mit dem Befehl „wegzug“.");
   if (a.ruecklage > 0) hinweise.push("Die Einstellung in die gesetzliche Rücklage (Konto 2040) ist kein Aufwand. Im E-Bilanz-Programm gehört sie zur Ergebnisverwendung.");
   return hinweise;
 }

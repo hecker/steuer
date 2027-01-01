@@ -27,6 +27,7 @@
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
+| **Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung** | Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -560,6 +561,36 @@
 - Mehrere müssten den Antrag gemeinsam stellen, oder eine Firma wird umgewandelt: GbR, andere Personengesellschaft, Erbengemeinschaft, Organschaft, Verschmelzung, Spaltung, Formwechsel, Einbringung in eine Personengesellschaft. Die Einbringung in eine GmbH, UG oder AG ist nicht gemeint.
 - Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
 - Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+
+</details>
+
+**Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung**
+
+- Den Wert deiner Anteile schätzen. Du trägst ihn selbst ein, am besten aus einem Gutachten
+- Entscheiden, in welchem Staat du nach einem Abkommen wohnst und welcher Staat besteuern darf. Das Programm nennt nur, wo das Abkommen steht
+- Entscheiden, wo nach dem Umzug der Ort der Geschäftsleitung deiner Firma liegt
+- Steuern im neuen Land und die Anrechnung von Steuer, hier oder dort
+- Steuer und Raten für Umzüge 2027. Der Steuertarif 2027 fehlt noch im Programm. Den steuerpflichtigen Gewinn rechnet es
+- Kirchensteuer, Ermäßigungen wie Handwerkerkosten oder Gewerbesteuer, und Kinderfreibeträge
+- Verkauf, Schenkung und hohe Ausschüttungen nach dem Umzug. Das Programm nennt nur die Grenze und die Pflicht, sie zu melden
+- Zinsen, wenn du auf Raten verzichtest und dann doch nicht zurückkommst
+- Steuer auf deutsche Einkünfte nach dem Umzug, auch die erweiterte nach § 2 AStG, und Erbschaft- und Schenkungsteuer
+- Umzüge vor 2025
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du behältst in Deutschland eine Wohnung oder ein Zimmer, das du jederzeit nutzen kannst, auch bei Partner oder Familie, oder du bist weiter lange am Stück hier (§§ 8 und 9 AO). Dann endet deine Steuerpflicht in Deutschland vielleicht nicht. Die Wegzugsteuer kann trotzdem anfallen, das hängt vom Abkommen mit dem anderen Staat ab (§ 6 Abs. 1 Satz 1 Nr. 3 AStG).
+- Du hattest schon vor dem Umzug auch im Ausland eine Wohnung. Dann kann die Steuer schon früher entstanden sein, oder ein Abkommen kann sie ausschließen (BMF-Schreiben vom 15.12.2026, Tz. 6.1.4.3 und 6.1.7).
+- Du ziehst für den deutschen Staat ins Ausland, z. B. als Diplomat. Dann kann deine Steuerpflicht hier weitergehen (§ 1 Abs. 2 EStG).
+- Du verschenkst oder vererbst Anteile an jemanden, der nicht in Deutschland wohnt, oder hast das rund um den Umzug vor. Das löst die Steuer auch ohne eigenen Umzug aus (§ 6 Abs. 1 Satz 1 Nr. 2 AStG).
+- Anteile gehören zu einem Betrieb, auch im Ausland, oder du legst sie rund um den Umzug in einen ein.
+- Du hast Optionen, Genussrechte, ein Wandeldarlehen oder andere Rechte auf Anteile, oder Anteile an einer Genossenschaft.
+- Du hältst Anteile über einen Treuhänder, eine GbR, eine KG oder eine Stiftung. Anteile, die deiner Holding-GmbH gehören, sind damit nicht gemeint: Dann zählt dein Anteil an der Holding.
+- Du hast Fonds oder ETFs privat, und einer davon hat mindestens 500.000 € gekostet, oder dir gehörte in den letzten fünf Jahren mindestens 1 % davon, oder es ist ein Spezialfonds. Dafür gibt es eine eigene Wegzugsteuer (§ 19 Abs. 3 und § 49 Abs. 5 InvStG).
+- Als du nach Deutschland gezogen bist, hat der andere Staat den Wertzuwachs der Anteile besteuert. Dann kann ein anderer Kaufpreis gelten (§ 17 Abs. 2 Satz 3 EStG).
+- Anteile an derselben Firma kamen zu verschiedenen Preisen zu dir, und ein Teil davon ist heute weniger wert als bezahlt. Gewinn und Verlust werden dann nicht verrechnet (BMF-Schreiben vom 15.12.2026, Tz. 6.1.4).
+- Du hast in den letzten sieben Jahren einen Betrieb, einen Teil davon oder einen Anteil an einer GbR oder KG ohne Steuer in eine GmbH eingebracht. Der Umzug kann dann weitere Steuer auslösen (§ 22 Abs. 1 UmwStG).
+- Auch die Firma verlegt ihren Sitz laut Gesellschaftsvertrag ins Ausland, oder sie wird rund um den Umzug aufgelöst oder umgewandelt (§ 17 Abs. 4 und 5 EStG).
 
 </details>
 

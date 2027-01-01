@@ -22,6 +22,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
+| `wegzug-2026.json` | Gründerin zieht mit ihrer Holding und 5 % an einer zweiten GmbH ins Ausland |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -219,6 +220,16 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Für die erste Schenkung war nichts zu zahlen: 12.000 € lagen unter dem Freibetrag. Abzug 0 €
 - Mindeststeuer: 45.000 − 20.000 = 25.000 €, davon 15 % = 3.750 €. Es bleibt beim höheren Betrag
 - Anzeige: drei Monate ab 20.11.2026 ist der 20.02.2027, ein Samstag, also bis Montag, 22.02.2027
+
+**Umzug ins Ausland 2026:** Letzter Tag in Deutschland 30.06.2026, davor eine Zeit im Ausland. Einkommen ohne die Anteile 60.000 €, nach dem Umzug 20.000 € im Ausland.
+
+- Zeit in Deutschland seit dem 01.07.2014: 2 Jahre 2 Monate und 7 Jahre 10 Monate, zusammen 10 Jahre. Nötig sind 7
+- Holding: 525.000 − 25.000 = 500.000 € Gewinn, 60 % sind 300.000 €, kein Freibetrag
+- Zweite GmbH: 4.250 − 1.250 = 3.000 €, 60 % sind 1.800 €, minus 5 % von 9.060 € = 453 €, bleiben 1.347 €
+- Steuersatz mit Gewinn: (0,45 × 381.347 − 19.470,38) = 152.135 €, geteilt durch 381.347 sind 39,8941 %. Mal 361.347 € = 144.156 €
+- Steuersatz ohne Gewinn: (0,42 × 80.000 − 11.135,63) = 22.464 €, geteilt durch 80.000 sind 28,08 %. Mal 60.000 € = 16.848 €
+- Auf die Anteile: 127.308 € Einkommensteuer und 5,5 % von 144.156 € = 7.928,58 € Soli, zusammen **135.236,58 €**
+- Raten: 127.308 : 7 = 18.186,85 €, die erste 5 Cent mehr. Bescheid am 30.11.2027, erste Rate am 30.12.2027, die weiteren am 31.07.2028 bis 2033
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 
