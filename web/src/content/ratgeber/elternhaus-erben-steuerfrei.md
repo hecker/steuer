@@ -57,7 +57,7 @@ Ein Vater stirbt am 20. August 2026. Seine Tochter ist 41 und erbt allein: ein H
 
 Zieht sie vor dem 20. August 2036 wieder aus, werden die 62.250 Euro nachträglich fällig. Der Betrag wird nicht mit den Jahren kleiner.
 
-**Bei 250 Quadratmetern** wären 200 von 250 frei, also 600.000 Euro. Zu den übrigen 150.000 Euro kommt das Konto. Zusammen liegt das hier noch unter dem Freibetrag, die Steuer bleibt null.
+**Bei 250 Quadratmetern** wären 200 von 250 frei, also 600.000 Euro. Zu den übrigen 150.000 Euro kommt das Konto. Zusammen liegt das hier noch unter dem [Freibetrag](/ratgeber/freibetrag-schenkung-erbschaft), die Steuer bleibt null.
 
 **Mit deinen Zahlen rechnen:** Der Befehl `pnpm steuern schenkung` rechnet auch Erbfälle. In der Datei steht dann `erbfall` statt `schenkung`, und beim Haus füllst du `familienheim` aus. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
 
@@ -78,7 +78,7 @@ Den Auszug musst du dem Finanzamt von dir aus melden.
 
 ## Häufige Fehler
 
-- **Den Erbfall nicht anzeigen.** Gehört ein Haus zum Erbe, hast du drei Monate, auch wenn keine Steuer herauskommt und ein Testament eröffnet wurde.
+- **Den Erbfall nicht anzeigen.** Gehört ein Haus zum Erbe, hast du [drei Monate](/ratgeber/erbfall-finanzamt-fristen), auch wenn keine Steuer herauskommt und ein Testament eröffnet wurde.
 - **Erst renovieren, dann einziehen.** Eine Renovierung verlängert die sechs Monate nur unter engen Bedingungen.
 - **Den Kredit voll abziehen.** Schulden auf dem steuerfreien Teil zählen nicht.
 - **Zu Lebzeiten überschreiben** und dieselbe Befreiung erwarten. Für Kinder gibt es sie nur im Erbfall. Was dann gilt, steht in [Haus überschreiben](/ratgeber/haus-ueberschreiben-niessbrauch).

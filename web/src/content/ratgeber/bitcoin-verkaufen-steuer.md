@@ -38,7 +38,7 @@ Dazu kommen 120 Euro Gewinn aus einem Goldverkauf innerhalb eines Jahres. Zusamm
 
 Steuerpflichtige Gewinne gehören in die Anlage SO der Steuererklärung. Ab der Erklärung für 2026 fragt sie laut Bundesregierung auch nach Verkäufen außerhalb der Haltefrist.
 
-**Mit deinen Zahlen rechnen:** Die Tabelle kommt aus `pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026`. Er zeigt zusätzlich 270 Euro aus Staking, die Mara auch versteuert. Trag deine Käufe und Verkäufe in eine eigene Datei ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/kryptodatei.md). Verkäufe ab 2027 rechnet das Programm nicht, solange das neue Gesetz offen ist. Alle Grenzen stehen in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Geldanlage](https://github.com/hecker/steuern/blob/main/.agents/skills/geldanlage/SKILL.md).
+**Mit deinen Zahlen rechnen:** Die Tabelle kommt aus `pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026`. Der Befehl zeigt zusätzlich 270 Euro aus Staking, die Mara auch versteuert. Trag deine Käufe und Verkäufe in eine eigene Datei ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/kryptodatei.md). Verkäufe ab 2027 rechnet das Programm nicht, solange das neue Gesetz offen ist. Alle Grenzen stehen in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md). Mit einer KI im Terminal hilft die [Anleitung zur Geldanlage](https://github.com/hecker/steuern/blob/main/.agents/skills/geldanlage/SKILL.md).
 
 ## Die Regeln
 
