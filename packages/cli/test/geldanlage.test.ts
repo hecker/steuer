@@ -39,6 +39,25 @@ test("Aktienvergleich: Text und JSON nennen dieselben Werte und keine Empfehlung
   assert.deepEqual([a.privat.nachVerkaufCent, a.holding.privatAusgeschuettetCent], [34_228_148, 31_096_432]);
 });
 
+test("Immobilienvergleich: Text und JSON nennen dieselben Werte, alle Wege nebeneinander und keine Empfehlung", () => {
+  const { status, stdout } = cli("immobilienvergleich", beispiel("immobilienvergleich-2027.json"));
+  assert.equal(status, 0);
+  const v = JSON.parse(cli("immobilienvergleich", beispiel("immobilienvergleich-2027.json"), "--json").stdout);
+  assert.equal(v.verlauf.length, 12);
+  assert.match(stdout, /keine Empfehlung und keine Prognose/);
+  assert.doesNotMatch(stdout, /bringt .* mehr/);
+  assert.match(stdout, /Am Ende privat auf dem Konto +239\.631,86 € +187\.367,96 € +200\.119,76 €/);
+  assert.deepEqual([v.privat.amEndePrivatCent, v.holding.amEndePrivatCent, v.eigeneGmbh.amEndePrivatCent], [23_963_186, 18_736_796, 20_011_976]);
+  // Auf Antrag: Holding 76.969,65 × 60 % × 42 % = 19.396,35, GmbH 75.798,82 × 60 % × 42 % = 19.101,30
+  assert.match(stdout, /Auf Antrag, 60 % mit deinem Steuersatz: Steuer +19\.396,35 € +19\.101,30 €/);
+  assert.deepEqual([v.holding.teileinkuenfte.amEndePrivatCent, v.eigeneGmbh.teileinkuenfte.amEndePrivatCent], [18_827_235, 20_101_040]);
+  assert.ok(v.quellen.some((q: { url: string }) => q.url.endsWith("/estg/__32d.html")));
+  assert.match(stdout, /egal über wie viele Jahre/);
+  assert.doesNotMatch(stdout, /fällt dafür allein keine an/);
+  assert.match(stdout, /Verkaufsvertrag ab dem 18\.11\.2036/);
+  assert.match(stdout, /Geplante Gesetze:/);
+});
+
 test("Altersvorsorgedepot: Text und JSON nennen dieselben Werte und kein Versprechen", () => {
   const { status, stdout } = cli("altersvorsorgedepot", beispiel("altersvorsorgedepot-2027.json"));
   assert.equal(status, 0);

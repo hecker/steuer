@@ -38,6 +38,7 @@ import abgabe2027 from "../../wissen/2027/abgabe.json" with { type: "json" };
 import finanzierungsvergleich2027 from "../../wissen/2027/finanzierungsvergleich.json" with { type: "json" };
 import auszahlungsvergleich2027 from "../../wissen/2027/auszahlungsvergleich.json" with { type: "json" };
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
+import immobilienvergleich2027 from "../../wissen/2027/immobilienvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
 import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type: "json" };
@@ -204,7 +205,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...immobilienkauf2027, jahr: 2026 }, immobilienkauf2027,
   vorauszahlungen2026, vorauszahlungen2027,
   krypto2025, krypto2026,
-  aktienvergleich2027, auszahlungsvergleich2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
+  aktienvergleich2027, auszahlungsvergleich2027, immobilienvergleich2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026,
   ausland2025, ausland2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
@@ -317,7 +318,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   vermietung: "Anlage V", immobilienkauf: "Immobilienkauf",
   ausland: "Einkünfte aus dem Ausland",
   verspaetung: "Verspätete Steuererklärung",
-  krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
+  krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP",
