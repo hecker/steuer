@@ -23,6 +23,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
+| **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -44,7 +45,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 324 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 346 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 

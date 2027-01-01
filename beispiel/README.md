@@ -21,6 +21,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
+| `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
@@ -104,6 +105,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
 - **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Gewerbesteuer der Maklerin 2025:** Gewinn 75.712,60 €, auf volle 100 € abgerundet 75.700 €. Minus 24.500 € Freibetrag = 51.200 €, davon 3,5 % = 1.792 € Messbetrag. Mal 410 % = **7.347,20 €**, abzüglich 6.000 € Vorauszahlungen bleiben 1.347,20 €. Die Hälfte der Miete, 3.600 €, liegt weit unter 200.000 €, es kommt nichts hinzu.
 
 **Bescheid an die Maklerin:** Ohne 300 € Spenden gilt der Pauschbetrag von 36 €.
 

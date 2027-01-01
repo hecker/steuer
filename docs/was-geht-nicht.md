@@ -11,6 +11,7 @@
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
 | **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
+| **Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer** | Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
@@ -123,7 +124,7 @@
 - Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
 - Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
 - Beiträge an Versicherer im Ausland
-- Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden
+- Gewerbesteuer bei mehreren Gemeinden und in den anderen Fällen, in denen der Befehl „gewerbesteuer“ abbricht, außer mit Werten aus den Bescheiden
 - Mobilitätsprämie für Menschen mit wenig Einkommen und einem Arbeitsweg über 20 km (§§ 101 bis 109 EStG)
 - Zinsen, Verspätungszuschlag und Säumniszuschlag
 - Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid
@@ -151,6 +152,36 @@
 - Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).
 - Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.
 - Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).
+
+</details>
+
+**Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer**
+
+- Entscheiden, ob du Freiberufler bist oder ein Gewerbe hast. Das entscheidet das Finanzamt
+- Betriebe mit Bilanz. Der Gewinn kommt immer aus der EÜR
+- Personengesellschaften, z. B. GbR und KG
+- Mitgliedsbeiträge als Kürzung und Spenden über 20 % des Gewinns
+- Hebesatz nachsehen. Ihn nennt die Gemeinde
+- Vorauszahlungen für das nächste Jahr, Zinsen und Zuschläge
+- Lizenzen, die in der Buchungsdatei unter anderen Kosten stehen und die du nicht angibst
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Betrieb hatte in diesem Jahr Räume, Lager, Werkstätten oder andere feste Orte in mehr als einer Gemeinde, auch nur zeitweise. Dazu zählen ein Umzug in eine andere Gemeinde und Baustellen über sechs Monate. Die Steuer wird dann aufgeteilt (§ 28 GewStG, § 12 AO).
+- Der Betrieb hat einen festen Ort im Ausland (§ 9 Nr. 3 GewStG).
+- Du hast mehrere Betriebe, oder in der Buchungsdatei stecken auch freiberufliche Einkünfte. Ob das ein Betrieb ist oder mehrere, ist oft eine Frage des Einzelfalls (R 2.4 GewStR).
+- Zum Betrieb gehören Anteile an anderen Firmen, z. B. an einer GmbH, GbR oder KG (§ 8 Nr. 5 und 8, § 9 Nr. 2 und 2a GewStG).
+- Am Betrieb ist jemand still beteiligt, oder der Betrieb zahlt eine Rente oder dauernde Last, z. B. für den Kauf des Betriebs (§ 8 Nr. 1 Buchst. b und c GewStG).
+- Ein eigenes Grundstück, ein Gebäude oder ein Teil davon gehört zum Betrieb (§ 9 Nr. 1 GewStG). Auch die EÜR dafür rechnet das Programm nicht.
+- In den Kosten steckt Miete oder Leasing für Fahrzeuge oder Fahrräder. Für elektrische gelten andere Anteile (§ 8 Nr. 1 Buchst. d GewStG).
+- Du arbeitest als Hausgewerbetreibender zu Hause für andere Firmen (§ 11 Abs. 3 GewStG).
+- Du hast nur ein Reisegewerbe, z. B. mit Reisegewerbekarte (§ 35a GewStG).
+- Der Betrieb oder ein Teil davon kann von der Gewerbesteuer befreit sein, z. B. kleine Solaranlagen, Pflege oder Unterricht (§ 3 GewStG).
+- Der Betrieb oder ein Teil davon wurde in diesem Jahr verkauft, verpachtet, aufgegeben oder für längere Zeit eingestellt (R 2.6, R 7.1 Abs. 3 GewStR).
+- Du hast den Betrieb oder einen Teil davon in diesem Jahr gekauft, geerbt oder geschenkt bekommen, oder die Rechtsform hat gewechselt (§ 2 Abs. 5 GewStG).
+- In der Buchungsdatei stehen Kosten aus der Zeit vor der Eröffnung. Bei der Gewerbesteuer zählen sie nicht (H 2.5 (1) GewStH).
+- Du hast Zinsen, Mieten oder Lizenzen zurückbekommen, die in einem früheren Jahr den Gewerbeertrag erhöht haben (R 7.1 Abs. 1 GewStR).
+- Es gibt Spenden in das Vermögen einer Stiftung, oder aus einem früheren Jahr sind Spenden übrig, die noch nicht abgezogen sind (§ 9 Nr. 5 Satz 8 und 9 GewStG).
 
 </details>
 

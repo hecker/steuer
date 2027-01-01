@@ -1,0 +1,23 @@
+{
+  "jahr": 2025,
+  "thema": "gewerbesteuererklaerung",
+  "quellen": {
+    "gewstg7": {"titel": "§ 7 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__7.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg8": {"titel": "§ 8 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__8.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg9": {"titel": "§ 9 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__9.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstg28": {"titel": "§ 28 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__28.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "gewstdv25": {"titel": "§ 25 GewStDV", "url": "https://www.gesetze-im-internet.de/gewstdv_1955/__25.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg15": {"titel": "§ 15 EStG", "url": "https://www.gesetze-im-internet.de/estg/__15.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg18": {"titel": "§ 18 EStG", "url": "https://www.gesetze-im-internet.de/estg/__18.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "esth15": {"titel": "Amtliches Einkommensteuer-Handbuch 2025, H 15.6", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/b-Gewerbebetrieb-15-17/Paragraf-15/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Beispiele für freie Berufe und Gewerbe. Nennt den Stand für 2025."},
+    "gewsth": {"titel": "Amtliches Gewerbesteuer-Handbuch 2024, § 8 GewStG", "url": "https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-8/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Nennt den Stand für 2024. Eine neuere Ausgabe haben wir am Prüfdatum nicht gelesen."}
+  },
+  "werte": {
+    "mieteBeweglichAnteil": {"wert": 20, "einheit": "Prozent", "text": "Miete und Leasing von Geräten: Teil, der als Finanzierungskosten zählt", "quelle": "gewstg8", "stelle": "Nr. 1 Buchst. d Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "mieteRaeumeAnteil": {"wert": 50, "einheit": "Prozent", "text": "Miete und Pacht für Räume und Grundstücke: Teil, der als Finanzierungskosten zählt", "quelle": "gewstg8", "stelle": "Nr. 1 Buchst. e", "geprueft": "2027-01-01", "status": "belegt"},
+    "lizenzenAnteil": {"wert": 25, "einheit": "Prozent", "text": "Zeitlich befristete Rechte, z. B. Lizenzen und Konzessionen: Teil, der als Finanzierungskosten zählt", "quelle": "gewstg8", "stelle": "Nr. 1 Buchst. f Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "spendenHoechstens": {"wert": 20, "einheit": "Prozent", "text": "Spenden aus dem Betrieb: Höchstbetrag der Kürzung als Teil des Gewinns", "quelle": "gewstg9", "stelle": "Nr. 5 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "erklaerungspflichtUeber": {"wert": 2450000, "einheit": "Cent", "text": "Eine Gewerbesteuererklärung ist Pflicht, wenn der Gewerbeertrag über diesem Betrag liegt", "quelle": "gewstdv25", "stelle": "Abs. 1 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}
