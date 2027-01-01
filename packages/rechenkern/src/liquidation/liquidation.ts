@@ -73,8 +73,8 @@ function bilanz(d: Liquidation, art: Liquidationsbilanz["art"], stichtag: Tag, s
   return { art, stichtag, aktiva, passiva, bilanzsummeCent, ergebnis: davor ? { vorSteuernCent, steuernCent, nachSteuernCent: vorSteuernCent - steuernCent } : null };
 }
 
-function hinweise(d: Liquidation, e: { gewinn: Cent; folgen: Steuerfolge[]; auskehrung: Auskehrung; sperrjahr: Sperrjahr; heute: Tag }): string[] {
-  const { gewinn, folgen, auskehrung, heute } = e;
+function hinweise(d: Liquidation, e: { gewinn: Cent; folgen: Steuerfolge[]; auskehrung: Auskehrung; sperrjahr: Sperrjahr; heute: Tag; satz: number; satzAmAnfang: number }): string[] {
+  const { gewinn, folgen, auskehrung, heute, satz, satzAmAnfang } = e;
   const endjahr = jahrVon(d.verteilung);
   const recht = rechtsjahr(endjahr);
   const menschen = folgen.filter((f) => f.art === "mensch");
@@ -85,6 +85,7 @@ function hinweise(d: Liquidation, e: { gewinn: Cent; folgen: Steuerfolge[]; ausk
     ...folgen.flatMap((f) => (f.sperrfrist ? [f.sperrfrist.text] : [])),
     ...(d.verteilung > heute ? ["Das ist ein Plan. Ändern sich Beträge, Tage oder Gesetze, rechne neu. Die echten Zahlen stehen erst am Tag der Verteilung fest."] : []),
     ...(endjahr > recht ? [`Für Jahre nach ${recht} rechnet das Programm mit den heute bekannten Gesetzen. Der Körperschaftsteuersatz dieser Jahre steht schon fest, Hebesätze können sich ändern.`] : []),
+    ...(gewinn > 0 && jahrVon(d.aufloesung) < endjahr && satz !== satzAmAnfang ? [`Auf den ganzen Gewinn kommt der Körperschaftsteuersatz des Jahres, in dem die Liquidation endet: ${satz} % statt ${satzAmAnfang} %. Das folgt aus einem Urteil zum Recht am Ende des Zeitraums (BFH vom 23.01.2013, I R 35/12, Rn. 14). Eine amtliche Aussage genau zum sinkenden Satz ab 2028 haben wir nicht gefunden.`] : []),
     ...(d.aufloesung > d.beschluss ? [`Die Liquidation beginnt erst nach dem Beschluss. Das gilt nur, wenn der ${tagAlsText(d.aufloesung)} als Tag der Auflösung im Beschluss steht. Sonst wirkt er sofort (H 11 KStH).`] : []),
     ...(d.verteilung < e.sperrjahr.sicherAb ? [`Das Sperrjahr endet an einem freien Tag (${e.sperrjahr.keinWerktag}). Ob es sich dadurch verlängert, sagt das Gesetz nicht klar. Sicher ist die Verteilung ab ${tagAlsText(e.sperrjahr.sicherAb)}.`] : []),
     "Verteile erst, wenn alle Steuern bezahlt sind oder das Geld dafür sicher zurückliegt. Wer als Liquidator zu früh verteilt, haftet selbst (§ 73 Abs. 3 GmbHG).",
@@ -142,7 +143,7 @@ export function berechneLiquidation(inhalt: string, heute: Tag): Liquidationserg
     },
     steuern: { ...steuern, vorauszahlungenCent: schluss.vorauszahlungen, nochZuZahlenCent },
     auskehrung, gesellschafter: folgen, wege: wege(d, wissen),
-    hinweise: hinweise(d, { gewinn: gewinnCent, folgen, auskehrung, sperrjahr: sperre, heute }),
+    hinweise: hinweise(d, { gewinn: gewinnCent, folgen, auskehrung, sperrjahr: sperre, heute, satz: steuern.satz, satzAmAnfang: wissen.wert(`satz${jahrVon(d.aufloesung)}`) }),
     offen: Object.values(wissen.datei.werte).filter((w) => w.status === "offen").map((w) => w.text),
     quellen: Object.values(wissen.datei.quellen), nichtUnterstuetzt: LIQUIDATION_NICHT_UNTERSTUETZT,
   };

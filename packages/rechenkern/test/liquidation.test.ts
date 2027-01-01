@@ -86,6 +86,8 @@ test("Steuersatz: Ende im Dezember oder Januar", () => {
   const d = (verteilung: string, bisJahr: number) => datei({ verteilung, hebesaetze: hebesaetze(2026, bisJahr), vorgaenge: [ertrag("2026-05-04", "10000,00")] });
   assert.equal(rechne(d("2027-12-31", 2027)).steuern.koerperschaftsteuerCent, 150_000);
   assert.equal(rechne(d("2028-01-03", 2028)).steuern.koerperschaftsteuerCent, 140_000);
+  assert.match(rechne(d("2028-01-03", 2028)).hinweise.join("\n"), /14 % statt 15 %/);
+  assert.doesNotMatch(rechne(d("2027-12-31", 2027)).hinweise.join("\n"), /statt 15 %/);
 });
 
 test("Gewerbesteuer: angefangene Monate zählen voll", () => {
