@@ -6,8 +6,8 @@ import type { Ertragswert, Firmenanteil } from "./firmenanteil-format.ts";
 import { letztesWirtschaftsjahr } from "./firmenanteil-lesen.ts";
 import { nachJahren } from "./tarif.ts";
 
-interface Schritt { text: string; betragCent: Cent }
-interface Block { titel: string; schritte: Schritt[] }
+export interface Schritt { text: string; betragCent: Cent }
+export interface Block { titel: string; schritte: Schritt[] }
 
 export interface Ueberwachung {
   /** Letzter Tag der Behaltensfrist und der Lohnsummenfrist */
@@ -31,6 +31,9 @@ export interface Firmenanteilergebnis {
   steuerfreiCent: Cent;
   /** Teil des begünstigten Vermögens, der trotzdem zu versteuern ist. Auf ihn gibt es die Entlastung nach § 19a ErbStG */
   restCent: Cent;
+  abzugsbetragCent: Cent;
+  /** Der Schenker kam nur mit einem Pool über die Mindestbeteiligung */
+  poolNoetig: boolean;
   /** Abschlag in Prozent, null ohne Begünstigung */
   abschlag: number | null;
   /** Anteil des Verwaltungsvermögens in Prozent, zwei Nachkommastellen, für 90 % und für 20 % */
@@ -42,7 +45,7 @@ export interface Firmenanteilergebnis {
 
 const EURO = 100n;
 /** a · b / c auf volle Euro nach oben. So runden die amtlichen Beispiele, zugunsten des Steuerpflichtigen (H E 13b.9, 13b.25). */
-const euroAuf = (a: Cent, b: number, c: number): Cent => {
+export const euroAuf = (a: Cent, b: number, c: number): Cent => {
   const nenner = BigInt(c) * EURO;
   return Number((BigInt(a) * BigInt(b) + nenner - 1n) / nenner) * 100;
 };
@@ -96,15 +99,17 @@ interface Werte { wert: Cent; vermoegen: Cent; jung: Cent; geld: Cent; jungesGel
 function pruefeQuoten(w: Werte, f: Firmenanteil, wissen: Wissen) {
   const grenze90 = wissen.wert("verwaltungsvermoegenZuViel");
   const geldOhneJung = w.geld - w.jungesGeld;
+  // Schulden gehen nur von altem Geld ab und nur bei einem Betrieb, ohne Sockel (BFH II R 49/21, Erlasse vom 19.06.2024, Rz. 3 bis 5)
   const brutto = w.vermoegen + w.geld;
-  const nachSchulden = w.vermoegen + w.jungesGeld + Math.max(0, geldOhneJung - w.schulden);
-  const zuViel = mindestens(brutto, w.wert, grenze90);
-  if (zuViel && f.hauptzweckBetrieb && !mindestens(nachSchulden, w.wert, grenze90)) {
-    throw new SteuernFehler(`Der Anteil besteht zu mindestens ${grenze90} % aus Verwaltungsvermögen, wenn man Geld und Forderungen voll zählt, aber zu weniger, wenn man die Schulden davon abzieht. Nach dem Gesetz wäre nichts begünstigt. Der Bundesfinanzhof hat das für Handelsfirmen anders entschieden (II R 49/21). Was hier gilt, entscheidet das Programm nicht. Bitte an eine Steuerberatung wenden.`);
-  }
+  const fuer90 = f.hauptzweckBetrieb ? w.vermoegen + w.jungesGeld + Math.max(0, geldOhneJung - w.schulden) : brutto;
+  const zuViel = mindestens(fuer90, w.wert, grenze90);
+  // Der Bundesfinanzhof zieht Schulden auch vom jungen Geld ab (II R 49/21, III.3.a), die Erlasse nicht. Gerechnet ist nach den Erlassen
+  const nachUrteil = w.vermoegen + Math.max(0, w.geld - w.schulden);
+  const nachUrteilDarunter = zuViel && f.hauptzweckBetrieb && !mindestens(nachUrteil, w.wert, grenze90) ? quote(nachUrteil, w.wert) : null;
+  const nurDurchSchulden = !zuViel && mindestens(brutto, w.wert, grenze90);
   const sockel = f.hauptzweckBetrieb ? prozent(w.wert, wissen.wert("finanzmittelSockel")) : 0;
   const fuer20 = w.vermoegen + Math.max(0, geldOhneJung - w.schulden - sockel) + w.jungesGeld;
-  return { zuViel, zuVielFuer100: ueber(fuer20, w.wert, wissen.wert("optionVerwaltungsvermoegen")), quoten: { test90: quote(brutto, w.wert), test20: quote(fuer20, w.wert) } };
+  return { zuViel, nurDurchSchulden, nachUrteilDarunter, zuVielFuer100: ueber(fuer20, w.wert, wissen.wert("optionVerwaltungsvermoegen")), quoten: { test90: quote(fuer90, w.wert), test20: quote(fuer20, w.wert) } };
 }
 
 /** Was vom Anteil begünstigt ist, nach dem amtlichen Rechenschema (R E 13b.9 Abs. 2) */
@@ -137,7 +142,7 @@ function beguenstigtesVermoegen(w: Werte, f: Firmenanteil, wissen: Wissen): { bl
   return { block, beguenstigt: w.wert - steuerpflichtig };
 }
 
-const fristende = (t: Tag, monate: number): Tag => naechsterWerktag(plusMonate(t, monate));
+export const fristende = (t: Tag, monate: number): Tag => naechsterWerktag(plusMonate(t, monate));
 
 function ueberwachung(f: Firmenanteil, am: Tag, heute: Tag, option: boolean, offenCent: Cent, wissen: Wissen, hinweise: string[]): Ueberwachung {
   const art = option ? "Option" : "Regel";
@@ -178,6 +183,13 @@ function ueberwachung(f: Firmenanteil, am: Tag, heute: Tag, option: boolean, off
   };
 }
 
+/** Abzugsbetrag auf das, was der Abschlag übrig lässt, mit Gleitzone (§ 13a Abs. 2 ErbStG) */
+export function abzugsbetrag(danach: Cent, wissen: Wissen): Cent {
+  const hoechstens = wissen.wert("abzugsbetrag");
+  const kuerzung = Math.floor((Math.max(0, danach - hoechstens) * wissen.wert("abzugsbetragKuerzung")) / 10_000) * 100;
+  return Math.min(danach, Math.max(0, hoechstens - kuerzung));
+}
+
 /** Steuerbefreiung für einen Anteil an einer GmbH oder UG (§§ 13a, 13b ErbStG) */
 export function berechneFirmenanteil(f: Firmenanteil, am: Tag, heute: Tag, wissen: Wissen): Firmenanteilergebnis {
   const rechnung: Block[] = [];
@@ -198,7 +210,7 @@ export function berechneFirmenanteil(f: Firmenanteil, am: Tag, heute: Tag, wisse
   ] });
 
   const nichts = (grund: string, quoten: Firmenanteilergebnis["quoten"]): Firmenanteilergebnis => ({
-    gesellschaft: f.gesellschaft, wertCent, beguenstigt: false, grund, beguenstigtCent: 0, steuerfreiCent: 0, restCent: 0, abschlag: null, quoten, rechnung, hinweise, ueberwachung: null,
+    gesellschaft: f.gesellschaft, wertCent, beguenstigt: false, grund, beguenstigtCent: 0, steuerfreiCent: 0, restCent: 0, abzugsbetragCent: 0, poolNoetig: false, abschlag: null, quoten, rechnung, hinweise, ueberwachung: null,
   });
   const klein = zuKlein(f, wissen);
   if (klein) return nichts(klein, null);
@@ -208,7 +220,9 @@ export function berechneFirmenanteil(f: Firmenanteil, am: Tag, heute: Tag, wisse
     geld: f.finanzmittel, jungesGeld: Math.min(f.finanzmittel, f.jungeFinanzmittel), schulden: f.schulden,
   };
   const q = pruefeQuoten(ganz, f, wissen);
+  if (q.nachUrteilDarunter !== null) hinweise.push(`Hier kommt es auf das junge Geld an. Gerechnet ist wie beim Finanzamt: Schulden gehen davon nicht ab (Erlasse vom 19.06.2024). Der Bundesfinanzhof hat sie auch davon abgezogen (II R 49/21). Dann wären es nur ${String(q.nachUrteilDarunter).replace(".", ",")} % Verwaltungsvermögen, und ein Teil des Anteils könnte steuerfrei sein. Sprich mit einer Steuerberatung.`);
   if (q.zuViel) return nichts(`Der Anteil besteht zu mindestens ${wissen.wert("verwaltungsvermoegenZuViel")} % aus Verwaltungsvermögen (§ 13b Abs. 2 Satz 2 ErbStG).`, q.quoten);
+  if (q.nurDurchSchulden) hinweise.push(`Nur weil die Schulden vom Geld abgehen, liegt das Verwaltungsvermögen unter ${wissen.wert("verwaltungsvermoegenZuViel")} %. So rechnen der Bundesfinanzhof (II R 49/21) und die Finanzämter. Das Finanzamt kann prüfen, ob die Gestaltung missbräuchlich ist (§ 42 AO).`);
   const b = beguenstigtesVermoegen({ wert: wertCent, vermoegen: teil(ganz.vermoegen), jung: teil(ganz.jung), geld: teil(ganz.geld), jungesGeld: teil(ganz.jungesGeld), schulden: teil(ganz.schulden) }, f, wissen);
   if (b.beguenstigt > wissen.wert("beguenstigtHoechstens")) throw new SteuernFehler(`Das begünstigte Vermögen liegt über ${alsText(wissen.wert("beguenstigtHoechstens"))}. Dafür gelten eigene Regeln (§§ 13c, 28a ErbStG). Das wird nicht unterstützt.`);
   rechnung.push(b.block);
@@ -219,15 +233,13 @@ export function berechneFirmenanteil(f: Firmenanteil, am: Tag, heute: Tag, wisse
   const abschlag = wissen.wert(option ? "abschlagOption" : "abschlagRegel");
   const verschont = Math.min(b.beguenstigt, euroAuf(b.beguenstigt, abschlag, 100));
   const danach = b.beguenstigt - verschont;
-  const hoechstens = wissen.wert("abzugsbetrag");
-  const kuerzung = Math.floor((Math.max(0, danach - hoechstens) * wissen.wert("abzugsbetragKuerzung")) / 10_000) * 100;
-  const abzugsbetrag = option ? 0 : Math.min(danach, Math.max(0, hoechstens - kuerzung));
-  const restCent = danach - abzugsbetrag;
+  const abzug = option ? 0 : abzugsbetrag(danach, wissen);
+  const restCent = danach - abzug;
   rechnung.push({ titel: "Steuerbefreiung (§ 13a ErbStG)", schritte: [
     { text: "Wert des Anteils", betragCent: wertCent },
     { text: "Davon begünstigt", betragCent: b.beguenstigt },
     { text: `Abschlag ${abschlag} %`, betragCent: -verschont },
-    ...(option ? [] : [{ text: "Abzugsbetrag", betragCent: -abzugsbetrag }]),
+    ...(option ? [] : [{ text: "Abzugsbetrag", betragCent: -abzug }]),
     { text: "Vom begünstigten Teil zu versteuern", betragCent: restCent },
     { text: "Nicht begünstigter Teil", betragCent: wertCent - b.beguenstigt },
   ] });
@@ -240,6 +252,6 @@ export function berechneFirmenanteil(f: Firmenanteil, am: Tag, heute: Tag, wisse
   hinweise.push(`Ein Verstoß gegen die Behaltensfrist gehört innerhalb von ${wissen.wert("anzeigeVerstossMonate")} Monat schriftlich angezeigt, auch wenn keine Steuer entsteht (§ 13a Abs. 7 ErbStG). Dazu zählen Verkauf, Auflösung, Rückzahlung von Stammkapital und der Verkauf wichtiger Teile des Betriebs.`);
   return {
     gesellschaft: f.gesellschaft, wertCent, beguenstigt: true, grund: null,
-    beguenstigtCent: b.beguenstigt, steuerfreiCent: verschont + abzugsbetrag, restCent, abschlag, quoten: q.quoten, rechnung, hinweise, ueberwachung: u,
+    beguenstigtCent: b.beguenstigt, steuerfreiCent: verschont + abzug, restCent, abzugsbetragCent: abzug, poolNoetig: !ueber(f.beteiligungVorher, f.stammkapital, wissen.wert("mindestbeteiligung")), abschlag, quoten: q.quoten, rechnung, hinweise, ueberwachung: u,
   };
 }
