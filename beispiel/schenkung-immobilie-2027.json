@@ -1,0 +1,45 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "schenkung",
+  "von": "Renate Quittenbaum (erfunden)",
+  "an": "Malte Quittenbaum (erfunden)",
+  "am": "2027-03-15",
+  "verhaeltnis": "kind",
+  "urkunde": "deutscher-notar",
+  "auslandsvermoegen": false,
+  "positionen": [],
+  "immobilien": [
+    {
+      "was": "Mietshaus Musterweg 3",
+      "wert": "930000,00",
+      "wertLaut": "gutachten",
+      "anteil": "1/1",
+      "flaechen": { "gesamt": "250,00", "vermietet": "250,00" },
+      "familienheim": null,
+      "schulden": [{ "was": "Kredit für den Kauf", "betrag": "100000,00" }],
+      "nutzungsrecht": {
+        "art": "niessbrauch",
+        "jahresertrag": "42000,00",
+        "jahreskosten": "12000,00",
+        "lebenslang": true,
+        "zahltSchuldzinsen": false,
+        "berechtigte": [{ "geburtstag": "1956-08-14", "geschlecht": "frau" }],
+        "imWertEnthalten": false
+      },
+      "gekauftAm": "2019-05-20",
+      "weitergabe": false
+    }
+  ],
+  "abzuege": [{ "was": "Notar und Grundbuch", "betrag": "5167,00", "art": "kosten" }],
+  "fruehere": [],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: schenkung-erbschaft
-description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere und Gegenstände ausrechnen. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“.
+description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände und Immobilien ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“.
 ---
 
 # Schenkung oder Erbschaft
@@ -20,7 +20,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen, vielleicht kurz nach einem To
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst.
 
-Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json` und geh gleich zu Schritt 3.
+Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json` oder mit Haus `beispiel/schenkung-immobilie-2027.json` und geh gleich zu Schritt 3.
 
 ## 1. Fragen
 
@@ -33,6 +33,17 @@ Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json` und geh gleich
 - Bei einer Schenkung: Hat ein Notar sie beurkundet?
 - Im Erbfall: Hat ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul ein Testament oder einen Erbvertrag **eröffnet**, und erbst du daraus? Ein Notar, der nur beim Erbschein geholfen hat, zählt nicht.
 - Erbt der Ehepartner oder ein Kind: Gibt es wegen des Todes **irgendeine Versorgung**? Frag einzeln nach Witwen-, Witwer- oder Waisenrente, Beamtenversorgung, Versorgungswerk, Betriebsrente und einmaligen Zahlungen wie Sterbegeld.
+
+**Nur mit einer Immobilie**, je Immobilie:
+
+- Liegt sie in Deutschland? Welcher Anteil daran wird übertragen?
+- Gibt es einen Bescheid über den Wert, ein Gutachten oder einen Kaufpreis aus dem letzten Jahr? Sonst nur ein Betrag, den der Mensch selbst nennt (`erwartet`). Schlag nie einen vor. Wie das Finanzamt bewertet, steht in `docs/schenkungsdatei.md`.
+- Wie groß ist die ganze Fläche, und was davon ist als Wohnung vermietet? Zahlt dort wirklich jemand Miete?
+- Wohnte der Verstorbene bis zuletzt dort? Zieht der Erbe selbst ein, und wann? Lebt er dort hauptsächlich, oder ist es nur eine Zweit-, Ferien- oder Wochenendwohnung? Die ist nicht steuerfrei. Bei Eheleuten: Lebt ihr dort zusammen?
+- Welche Kredite übernimmst du sofort? Wofür waren sie? Zahlt der Schenker etwas davon weiter?
+- Behält jemand Nießbrauch oder Wohnrecht? Auf Lebenszeit, für das ganze Haus, für wen, was ist es im Jahr wert? Hat das Gutachten das Recht schon abgezogen?
+- Geht die Immobilie wegen Testament, Vertrag oder Teilung des Erbes an jemand anderen?
+- Wann hat der Schenker oder Verstorbene sie gekauft?
 
 Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/schenkung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
 
@@ -51,9 +62,10 @@ pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json
 1. **Frist für die Anzeige.** Nennt das Programm zwei, sag beide und für wen sie gelten. Ist sie vorbei, zuerst das: heute noch nachholen. War die Anzeige lange verschwiegen, vorher zu einer Steuerberatung oder Anwältin.
 2. **Steuer**, mit Steuerklasse und Freibetrag in einem Satz.
 3. **Frühere Schenkungen:** was mitzählt und ab wann nicht mehr.
-4. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“.
+4. **Mit Immobilie:** den Rechenweg in zwei, drei Sätzen und jeden Tag unter „Diese Tage merken“. Beim geerbten Familienheim auch die Steuer, falls die Befreiung wegfällt.
+5. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“.
 
-Ob sich eine Schenkung lohnt oder wie man sie aufteilt, empfiehlst du nicht. Du kannst Varianten rechnen, die der Mensch nennt.
+Ob sich eine Schenkung lohnt oder wie man sie aufteilt, empfiehlst du nicht. Du kannst Varianten rechnen, die der Mensch nennt. Auch ob ein Nießbrauch sinnvoll ist oder jemand im Familienheim bleiben soll, entscheidet der Mensch. Vor einer Schenkung mit Haus rate zu Notar und Steuerberatung.
 
 Ist die Schenkung erst geplant und eine Rechtsfrage offen, sag, dass es vorher eine verbindliche Auskunft des Finanzamts geben kann: `.agents/skills/verbindliche-auskunft/SKILL.md`.
 
