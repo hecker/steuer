@@ -118,11 +118,15 @@ export function leseLohnsteuer(inhalt: string): Lohnsteuerdatei {
 
   const jahr = l.ganzeZahl("jahr", 2000, 2100);
   const betriebSeit = l.tag("betriebSeit");
+  const lohnSeit = l.tag("lohnSeit");
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   ladeWissen("lohnsteuer", jahr); // Ein Jahr ohne Regeln bricht hier ab.
   if (jahrVon(betriebSeit) > jahr) l.melde(`„betriebSeit“ liegt nach ${jahr}.`);
+  if (jahrVon(lohnSeit) > jahr) l.melde(`„lohnSeit“ liegt nach ${jahr}. Dann gibt es noch nichts anzumelden.`);
+  if (lohnSeit < betriebSeit) l.melde("„lohnSeit“ liegt vor „betriebSeit“. Gab es schon vor der Eröffnung Lohn, trag diesen Tag auch bei „betriebSeit“ ein.");
 
   const neu = jahrVon(betriebSeit) === jahr;
+  const ersterLohn = jahrVon(lohnSeit) === jahr;
   const nullbar = (feld: string): Cent | null => {
     if (!l.hat(feld)) l.melde(`„${feld}“ fehlt. Gibt es keinen Betrag, null eintragen.`);
     return (l.roh(feld) ?? null) === null ? null : l.positiv(feld);
@@ -131,11 +135,12 @@ export function leseLohnsteuer(inhalt: string): Lohnsteuerdatei {
   const lohnsteuerErsterVollerMonat = nullbar("lohnsteuerErsterVollerMonat");
   if (neu && lohnsteuerVorjahr !== null) l.melde(`Der Betrieb besteht erst seit ${tagAlsText(betriebSeit)}. „lohnsteuerVorjahr“ muss dann null sein.`);
   if (!neu && lohnsteuerVorjahr === null) l.melde(`„lohnsteuerVorjahr“ fehlt: die Lohnsteuer für ${jahr - 1}, einbehalten und pauschal. Gab es keine, "0,00" eintragen.`);
-  if (!neu && lohnsteuerErsterVollerMonat !== null) l.melde("„lohnsteuerErsterVollerMonat“ zählt nur, wenn der Betrieb in diesem Jahr eröffnet wurde. Sonst null eintragen.");
+  if (ersterLohn && (lohnsteuerVorjahr ?? 0) > 0) l.melde(`Lohn gibt es erst seit ${tagAlsText(lohnSeit)}, „lohnsteuerVorjahr“ ist aber nicht 0,00. Eines davon stimmt nicht.`);
+  if (!ersterLohn && lohnsteuerErsterVollerMonat !== null) l.melde("„lohnsteuerErsterVollerMonat“ zählt nur, wenn es in diesem Jahr den ersten Lohn gab. Sonst null eintragen.");
   if (!l.hat("rhythmusLautFinanzamt")) l.melde("„rhythmusLautFinanzamt“ fehlt. Hat das Finanzamt nichts mitgeteilt, null eintragen.");
   const rhythmusLautFinanzamt = (l.roh("rhythmusLautFinanzamt") ?? null) === null ? null : l.auswahl("rhythmusLautFinanzamt", ANMELDERHYTHMEN);
 
-  const datei: Lohnsteuerdatei = { arbeitgeber: l.text("arbeitgeber"), jahr, betriebSeit, lohnsteuerVorjahr, lohnsteuerErsterVollerMonat, rhythmusLautFinanzamt, anmeldungen: l.liste("anmeldungen", leseSummen) };
+  const datei: Lohnsteuerdatei = { arbeitgeber: l.text("arbeitgeber"), jahr, betriebSeit, lohnSeit, lohnsteuerVorjahr, lohnsteuerErsterVollerMonat, rhythmusLautFinanzamt, anmeldungen: l.liste("anmeldungen", leseSummen) };
   l.unbekannteFelder();
   const doppelt = datei.anmeldungen.map((x) => x.zeitraum).filter((z, i, alle) => alle.indexOf(z) !== i);
   if (doppelt.length > 0) fehler.push(`Mehrere Einträge für ${[...new Set(doppelt)].join(", ")}. Je Zeitraum gibt es nur eine Anmeldung. Bei einer Berichtigung den alten Eintrag ersetzen.`);
@@ -151,33 +156,51 @@ function stufe(cent: Cent, u: Umrechnung, wissen: Wissen): Anmelderhythmus {
   return bis("grenzeJahr") ? "jahr" : bis("grenzeQuartal") ? "quartal" : "monat";
 }
 
-/** Nach § 41a Abs. 2 EStG, null, wenn er sich noch nicht sicher bestimmen lässt */
-function gesetzlicherRhythmus(d: Lohnsteuerdatei, wissen: Wissen): { rhythmus: Anmelderhythmus | null; grund: string } {
+interface Ergebnis { rhythmus: Anmelderhythmus | null; grund: string }
+
+/** Erster voller Kalendermonat ab einem Tag, als Monatserster */
+const ersterVollerMonat = (ab: Tag): Tag => (ab.endsWith("-01") ? ab : plusTage(monatsende(ab), 1));
+
+/** § 41a Abs. 2 EStG, wenn die Betriebsstätte seit `seit` besteht. null, wenn es sich so nicht sicher bestimmen lässt */
+function rhythmusSeit(seit: Tag, d: Lohnsteuerdatei, wissen: Wissen): Ergebnis {
   const vorjahr = d.jahr - 1;
   const grenzen = `Bis ${alsText(wissen.wert("grenzeJahr"))} einmal im Jahr, bis ${alsText(wissen.wert("grenzeQuartal"))} jedes Quartal, darüber jeden Monat`;
-  if (d.lohnsteuerVorjahr === null) {
-    if (d.lohnsteuerErsterVollerMonat === null) return { rhythmus: null, grund: "Der Betrieb ist neu. Maßgebend ist die Lohnsteuer des ersten vollen Kalendermonats nach der Eröffnung, auf ein Jahr umgerechnet (§ 41a Abs. 2 Satz 4 EStG). „lohnsteuerErsterVollerMonat“ ist noch null." };
-    const u = { zaehler: 12, nenner: 1 };
-    return { rhythmus: stufe(d.lohnsteuerErsterVollerMonat, u, wissen), grund: `Neuer Betrieb: Lohnsteuer des ersten vollen Kalendermonats ${alsText(d.lohnsteuerErsterVollerMonat)} × 12 = ${alsText(d.lohnsteuerErsterVollerMonat * 12)}. ${grenzen} (§ 41a Abs. 2 Satz 2 und 4 EStG).` };
+  if (jahrVon(seit) === d.jahr) {
+    const monat = ersterVollerMonat(seit);
+    // Vor dem ersten Lohn gab es keine Lohnsteuer. Ein Monat, in dem der Lohn erst anfing, steht nicht in der Datei.
+    const betrag = monat === ersterVollerMonat(d.lohnSeit) ? d.lohnsteuerErsterVollerMonat : plusTage(monatsende(monat), 1) <= d.lohnSeit ? 0 : null;
+    if (betrag === null) return { rhythmus: null, grund: "Maßgebend ist die Lohnsteuer des ersten vollen Kalendermonats nach der Eröffnung, auf ein Jahr umgerechnet (§ 41a Abs. 2 Satz 4 EStG). Sie steht noch nicht in der Datei („lohnsteuerErsterVollerMonat“)." };
+    return { rhythmus: stufe(betrag, { zaehler: 12, nenner: 1 }, wissen), grund: `Neu in diesem Jahr: Lohnsteuer des ersten vollen Kalendermonats ${alsText(betrag)} × 12 = ${alsText(betrag * 12)}. ${grenzen} (§ 41a Abs. 2 Satz 2 und 4 EStG).` };
   }
-  const cent = d.lohnsteuerVorjahr;
-  if (d.betriebSeit <= tag(vorjahr, 1, 1)) return { rhythmus: stufe(cent, { zaehler: 1, nenner: 1 }, wissen), grund: `Lohnsteuer ${vorjahr}: ${alsText(cent)}. ${grenzen} (§ 41a Abs. 2 Satz 2 EStG).` };
+  const cent = d.lohnsteuerVorjahr ?? 0;
+  if (seit <= tag(vorjahr, 1, 1)) return { rhythmus: stufe(cent, { zaehler: 1, nenner: 1 }, wissen), grund: `Lohnsteuer ${vorjahr}: ${alsText(cent)}. ${grenzen} (§ 41a Abs. 2 Satz 2 EStG).` };
 
   // Wie umzurechnen ist, steht nicht im Gesetz. Nur wenn jeder Weg zum selben Ergebnis führt, ist es sicher.
-  const angefangen = 13 - monatVon(d.betriebSeit);
-  const voll = d.betriebSeit.endsWith("-01") ? angefangen : angefangen - 1;
+  const angefangen = 13 - monatVon(seit);
+  const voll = seit.endsWith("-01") ? angefangen : angefangen - 1;
   const wege: Umrechnung[] = [
     { zaehler: 12, nenner: angefangen }, ...(voll > 0 ? [{ zaehler: 12, nenner: voll }] : []),
-    { zaehler: tageZwischen(tag(vorjahr, 1, 1), tag(d.jahr, 1, 1)), nenner: tageZwischen(d.betriebSeit, tag(d.jahr, 1, 1)) },
+    { zaehler: tageZwischen(tag(vorjahr, 1, 1), tag(d.jahr, 1, 1)), nenner: tageZwischen(seit, tag(d.jahr, 1, 1)) },
   ];
   const stufen = new Set(wege.map((u) => stufe(cent, u, wissen)));
   const jahresbetraege = wege.map((u) => anteil(cent, u.zaehler, u.nenner));
   const spanne = [Math.min(...jahresbetraege), Math.max(...jahresbetraege)].map(alsText);
-  const gerechnet = `Lohnsteuer ${vorjahr}: ${alsText(cent)} seit ${tagAlsText(d.betriebSeit)}, auf ein Jahr umgerechnet ${spanne[0] === spanne[1] ? spanne[0] : `je nach Rechenweg ${spanne[0]} bis ${spanne[1]}`}`;
+  const gerechnet = `Lohnsteuer ${vorjahr}: ${alsText(cent)} seit ${tagAlsText(seit)}, auf ein Jahr umgerechnet ${spanne[0] === spanne[1] ? spanne[0] : `je nach Rechenweg ${spanne[0]} bis ${spanne[1]}`}`;
   const [einzige] = stufen;
   return stufen.size === 1 && einzige
     ? { rhythmus: einzige, grund: `${gerechnet}. ${grenzen} (§ 41a Abs. 2 Satz 2 und 3 EStG).` }
     : { rhythmus: null, grund: `${gerechnet}. Ob nach Monaten oder Tagen umzurechnen ist, steht nicht im Gesetz (§ 41a Abs. 2 Satz 3 EStG). Hier führen die Wege zu verschiedenen Zeiträumen.` };
+}
+
+/**
+ * Das Gesetz fragt, seit wann die Betriebsstätte besteht, also der Ort, an dem der Lohn ermittelt wird (§ 41 Abs. 2 EStG).
+ * Die Anleitung zum Formular (Nr. 6) spricht vom Betrieb. Sicher ist nur, was nach beidem gleich ist.
+ */
+function gesetzlicherRhythmus(d: Lohnsteuerdatei, wissen: Wissen): Ergebnis {
+  const betrieb = rhythmusSeit(d.betriebSeit, d, wissen);
+  const lohn = rhythmusSeit(d.lohnSeit, d, wissen);
+  if (betrieb.rhythmus === lohn.rhythmus && (betrieb.rhythmus !== null || d.betriebSeit === d.lohnSeit)) return lohn;
+  return { rhythmus: null, grund: `Den Betrieb gibt es seit ${tagAlsText(d.betriebSeit)}, Lohn seit ${tagAlsText(d.lohnSeit)}. Welcher Tag zählt, ist nicht eindeutig: Das Gesetz fragt nach der Betriebsstätte, in der Lohn ermittelt wird (§ 41 Abs. 2, § 41a Abs. 2 EStG), die Anleitung zum Formular (Nr. 6) nach dem Betrieb. Ab dem Betrieb: ${betrieb.rhythmus ? RHYTHMUS[betrieb.rhythmus] : "noch nicht sicher"}. Ab dem ersten Lohn: ${lohn.rhythmus ? RHYTHMUS[lohn.rhythmus] : "noch nicht sicher"}. ${lohn.grund}` };
 }
 
 function bestimmeRhythmus(d: Lohnsteuerdatei, wissen: Wissen): { rhythmus: Anmelderhythmus; grund: string; hinweise: string[] } {
@@ -201,7 +224,7 @@ export function berechneLohnsteuer(inhalt: string, schluessel: string, heute: Ta
   const wissen = ladeWissen("lohnsteuer", d.jahr);
   const { rhythmus, grund, hinweise: zumRhythmus } = bestimmeRhythmus(d, wissen);
 
-  const passend = zeitraeume(d.jahr, rhythmus).filter((z) => z.bis >= d.betriebSeit);
+  const passend = zeitraeume(d.jahr, rhythmus).filter((z) => z.bis >= d.lohnSeit);
   const fremd = [schluessel, ...d.anmeldungen.map((a) => a.zeitraum)].filter((s) => !passend.some((z) => z.schluessel === zeitraum(s).schluessel));
   if (fremd.length > 0) throw new SteuernFehler(`${[...new Set(fremd)].join(", ")} passt nicht. Anzumelden ist ${RHYTHMUS[rhythmus]}: ${passend.map((z) => z.schluessel).join(", ")}. ${grund}`);
   const z = passend.find((x) => x.schluessel === schluessel);

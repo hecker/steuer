@@ -10,7 +10,7 @@ const NULL: Felder = {
   kirchensteuerEvangelisch: "0,00", kirchensteuerKatholisch: "0,00", kirchensteuerPauschal: "0,00", gesamt: "0,00",
 };
 const datei = (zeitraum: string, summen: Felder = {}, rest: Felder = {}): Felder => ({
-  format: "steuern-lohnsteuer/1", arbeitgeber: "Test (erfunden)", jahr: Number(zeitraum.slice(0, 4)), betriebSeit: "2020-01-01",
+  format: "steuern-lohnsteuer/1", arbeitgeber: "Test (erfunden)", jahr: Number(zeitraum.slice(0, 4)), betriebSeit: "2020-01-01", lohnSeit: rest["betriebSeit"] ?? "2020-01-01",
   lohnsteuerVorjahr: zeitraum.includes("Q") ? "3000,00" : zeitraum.length === 4 ? "500,00" : "9000,00", lohnsteuerErsterVollerMonat: null, rhythmusLautFinanzamt: null,
   anmeldungen: [{ zeitraum, ...NULL, ...summen }], ausschluss: Object.fromEntries(Object.keys(LOHNSTEUER_AUSSCHLUESSE).map((k) => [k, false])), ...rest,
 });
@@ -76,7 +76,38 @@ test("Anmeldung: neuer Betrieb nach dem ersten vollen Monat", () => {
   assert.equal(rechne("2027-02", {}, neu(null, { rhythmusLautFinanzamt: "monat" })).rhythmus, "monat");
   bricht(() => rechne("2027-02", {}, neu("90,00", { lohnsteuerVorjahr: "10,00" })), /„lohnsteuerVorjahr“ muss dann null sein/);
   bricht(() => rechne("2027-02", {}, { lohnsteuerVorjahr: null }), /„lohnsteuerVorjahr“ fehlt/);
-  bricht(() => rechne("2027-02", {}, { lohnsteuerErsterVollerMonat: "90,00" }), /zählt nur, wenn der Betrieb in diesem Jahr eröffnet/);
+  bricht(() => rechne("2027-02", {}, { lohnsteuerErsterVollerMonat: "90,00" }), /zählt nur, wenn es in diesem Jahr den ersten Lohn gab/);
+});
+
+test("Anmeldung: erster Lohn in einem älteren Betrieb", () => {
+  const alt = (lohnSeit: string, lohnsteuerVorjahr: string, lohnsteuerErsterVollerMonat: string | null, rest: Felder = {}): Felder => ({ betriebSeit: "2015-01-01", lohnSeit, lohnsteuerVorjahr, lohnsteuerErsterVollerMonat, ...rest });
+  // Erster Lohn 01.02.2027: ab dem Betrieb 0,00 € im Vorjahr (Jahr), ab dem Lohn 900,00 € × 12 = 10.800,00 € (Monat). Nicht sicher
+  bricht(() => rechne("2027", {}, alt("2027-02-01", "0,00", "900,00")), /Ab dem Betrieb: einmal im Jahr\. Ab dem ersten Lohn: jeden Monat\..*10\.800,00 €.*rhythmusLautFinanzamt/);
+  bricht(() => rechne("2027", {}, alt("2027-02-01", "0,00", null)), /Ab dem ersten Lohn: noch nicht sicher.*rhythmusLautFinanzamt/);
+  const monat = rechne("2027-02", {}, alt("2027-02-01", "0,00", "900,00", { rhythmusLautFinanzamt: "monat" }));
+  assert.equal(monat.rhythmus, "monat");
+  // Vor dem ersten Lohn ist nichts anzumelden
+  assert.equal(monat.fristen[0]?.zeitraum.schluessel, "2027-02");
+  // 90,00 € × 12 = 1.080,00 €: nach beidem einmal im Jahr. Ein Cent mehr, und es kommt darauf an
+  assert.equal(rechne("2027", {}, alt("2027-02-01", "0,00", "90,00")).rhythmus, "jahr");
+  bricht(() => rechne("2027", {}, alt("2027-02-01", "0,00", "90,01")), /Ab dem ersten Lohn: jedes Quartal/);
+
+  // Lohn seit 01.10.2026, 1.500,00 € bis Dezember: ohne Umrechnung Quartal, × 12 / 3 = 6.000,00 € und × 365 / 92 = 5.951,09 € Monat
+  bricht(() => rechne("2027-Q1", {}, alt("2026-10-01", "1500,00", null)), /Ab dem Betrieb: jedes Quartal\. Ab dem ersten Lohn: jeden Monat/);
+  // 1.200,00 €: × 12 / 3 = 4.800,00 €, × 365 / 92 = 4.760,87 €. Überall Quartal
+  assert.equal(rechne("2027-Q1", {}, alt("2026-10-01", "1200,00", null)).rhythmus, "quartal");
+
+  // Eröffnet am 10.01.2027, erster Lohn am 01.06.: Im Februar, dem ersten vollen Monat, gab es keine Lohnsteuer
+  const spaeter = (monatslohnsteuer: string): Felder => ({ betriebSeit: "2027-01-10", lohnSeit: "2027-06-01", lohnsteuerVorjahr: null, lohnsteuerErsterVollerMonat: monatslohnsteuer });
+  bricht(() => rechne("2027", {}, spaeter("100,00")), /Ab dem Betrieb: einmal im Jahr\. Ab dem ersten Lohn: jedes Quartal/);
+  assert.equal(rechne("2027", {}, spaeter("50,00")).rhythmus, "jahr");
+  // Eröffnet am 01.03., erster Lohn am 15.03.: Der März ist der erste volle Monat des Betriebs, aber nicht des Lohns
+  bricht(() => rechne("2027", {}, { ...spaeter("50,00"), betriebSeit: "2027-03-01", lohnSeit: "2027-03-15" }), /Ab dem Betrieb: noch nicht sicher/);
+
+  bricht(() => rechne("2027", {}, alt("2027-02-01", "10,00", null)), /„lohnsteuerVorjahr“ ist aber nicht 0,00/);
+  bricht(() => rechne("2027", {}, alt("2014-12-31", "0,00", null)), /„lohnSeit“ liegt vor „betriebSeit“/);
+  bricht(() => rechne("2027", {}, alt("2028-01-01", "0,00", null)), /„lohnSeit“ liegt nach 2027/);
+  bricht(() => rechne("2027", {}, { lohnSeit: undefined }), /lohnSeit/);
 });
 
 test("Anmeldung: Mitteilung des Finanzamts geht vor, mit Hinweis", () => {

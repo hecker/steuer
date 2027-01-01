@@ -5,7 +5,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
-import { type Beschaeftigung, GEHALT_AUSSCHLUESSE, LOHN_ARTEN, LOHN_AUSSCHLUESSE, LOHN_FORMAT, LOHN_RECHTSFORMEN, type Lohndatei, SPERRMINORITAETEN } from "./format.ts";
+import { type Beschaeftigung, GEHALT_AUSSCHLUESSE, KEIN_MINIJOB_AUSSCHLUESSE, LOHN_ARTEN, LOHN_AUSSCHLUESSE, LOHN_FORMAT, LOHN_RECHTSFORMEN, type Lohndatei, SPERRMINORITAETEN } from "./format.ts";
 
 const WOCHE_HOECHSTENS = 6000;
 const WOHIN = "Bitte an ein Lohnbüro oder eine Steuerberatung wenden.";
@@ -53,9 +53,11 @@ export function leseLohn(inhalt: string): Lohndatei {
   l.roh("format");
 
   const b = l.abschnitt("beschaeftigung");
-  const gehalt = b.roh("art") === "geschaeftsfuehrung";
+  const art = b.roh("art");
   const a = l.abschnitt("ausschluss");
-  leseAusschluesse(a, gehalt ? { ...LOHN_AUSSCHLUESSE, ...GEHALT_AUSSCHLUESSE } : LOHN_AUSSCHLUESSE);
+  leseAusschluesse(a, {
+    ...LOHN_AUSSCHLUESSE, ...(art === "minijob" ? {} : KEIN_MINIJOB_AUSSCHLUESSE), ...(art === "geschaeftsfuehrung" ? GEHALT_AUSSCHLUESSE : {}),
+  });
   a.unbekannteFelder();
   const beginn = l.tag("beginn");
   if (fehler.length > 0) throw new SteuernFehler(fehler);
@@ -72,7 +74,7 @@ export function leseLohn(inhalt: string): Lohndatei {
     if (datei.rechtsform !== "gmbh" && datei.rechtsform !== "ug") fehler.push("Ein Geschäftsführergehalt gibt es nur bei GmbH und UG. Als Einzelunternehmer oder Freiberufler zahlst du dir keinen Lohn: Was du entnimmst, ist keine Ausgabe (§ 12 EStG).");
     // Was vor der Vereinbarung liegt, erkennt das Finanzamt bei beherrschenden Gesellschaftern nicht an (R 8.5 Abs. 2 KStR).
     for (const [name, t] of [["vertragAm", g.vertragAm], ["beschlussAm", g.beschlussAm]] as const) {
-      if (t !== null && t >= beginn) fehler.push(`„${name}“ (${tagAlsText(t)}) liegt nicht vor „beginn“ (${tagAlsText(beginn)}). Das Gehalt muss vorher vereinbart sein, sonst droht eine verdeckte Gewinnausschüttung (R 8.5 Abs. 2 KStR). Nimm einen späteren Beginn.`);
+      if (t !== null && t >= beginn) fehler.push(`„${name}“ (${tagAlsText(t)}) liegt nicht vor „beginn“ (${tagAlsText(beginn)}). Das Gehalt muss vorher vereinbart sein, sonst droht eine verdeckte Gewinnausschüttung (R 8.5 Abs. 2 KStR).${g.anteil > 50 * EIN_PROZENT ? "" : " Das gilt für beherrschende Gesellschafter. Mit kleinerem Anteil kannst du dazugehören, wenn ihr gemeinsam handelt (H 8.5 KStH)."} Nimm einen späteren Beginn.`);
     }
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);

@@ -606,6 +606,7 @@
 - Ob jemand sozialversicherungspflichtig ist. Verbindlich entscheidet das die Deutsche Rentenversicherung Bund
 - Umlagen für Krankheit, Mutterschaft und Insolvenzgeld und der Beitrag zur Berufsgenossenschaft. Sie kommen zu den genannten Kosten dazu
 - Mindestlöhne einzelner Branchen und Tarifverträge. Sie können höher sein als der gesetzliche Mindestlohn
+- Ein Lohn unter dem Mindestlohn, der in den ersten sechs Monaten für vorher Langzeitarbeitslose erlaubt ist (§ 22 Abs. 4 MiLoG)
 - Arbeitsverträge und andere arbeitsrechtliche Fragen, z. B. Kündigung, Urlaub, Arbeitsschutz und Betriebsrat
 - Gehalt für Gesellschafter einer GbR oder anderen Personengesellschaft und für dich selbst als Einzelunternehmer. Dort gibt es keinen Lohn an sich selbst
 - Beschäftigungen, die vor 2027 beginnen
@@ -613,13 +614,14 @@
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
 - Die Person wohnt oder arbeitet im Ausland.
-- Ausbildung, Praktikum, Studium, Rente, unter 18 Jahre, oder die Person war vorher ein Jahr oder länger arbeitslos.
+- Ausbildung oder Praktikum, auch während eines Studiums, oder die Person ist unter 18 Jahre alt.
 - Die Person ist mit dir oder einem Gesellschafter verheiratet, verwandt oder verschwägert oder lebt mit ihm zusammen. Das eigene Gehalt als Gesellschafter ist nicht gemeint.
 - Die Arbeit ist von vornherein auf höchstens drei Monate oder 70 Arbeitstage im Jahr begrenzt und soll als kurzfristige Beschäftigung frei von Beiträgen sein.
 - Die Person arbeitet in deinem Privathaushalt, nicht im Betrieb.
 - Du verleihst die Person an andere Firmen, oder sie kommt von einer Zeitarbeitsfirma.
 - Die Person hat noch einen anderen Minijob oder mehrere Arbeitsverhältnisse bei dir. Minijobs werden zusammengezählt (§ 8 Abs. 2 SGB IV). Ein normaler Hauptjob woanders ist nicht gemeint.
 - Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.
+- Nur bei Anstellung und Geschäftsführung: Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge.
 - Die Person hält ihre Anteile nicht selbst, sondern z. B. über eine Holding, oder sie ist gar nicht beteiligt.
 - Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags.
 - Das Gehalt soll auch für Arbeit gelten, die vor dem Vertrag lag.

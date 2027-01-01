@@ -12,7 +12,7 @@ export const SPERRMINORITAETEN = ["keine", "teilweise", "umfassend"] as const;
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const LOHN_AUSSCHLUESSE = {
   ausland: "Die Person wohnt oder arbeitet im Ausland.",
-  besonderePerson: "Ausbildung, Praktikum, Studium, Rente, unter 18 Jahre, oder die Person war vorher ein Jahr oder länger arbeitslos.",
+  besonderePerson: "Ausbildung oder Praktikum, auch während eines Studiums, oder die Person ist unter 18 Jahre alt.",
   angehoerige: "Die Person ist mit dir oder einem Gesellschafter verheiratet, verwandt oder verschwägert oder lebt mit ihm zusammen. Das eigene Gehalt als Gesellschafter ist nicht gemeint.",
   kurzfristig: "Die Arbeit ist von vornherein auf höchstens drei Monate oder 70 Arbeitstage im Jahr begrenzt und soll als kurzfristige Beschäftigung frei von Beiträgen sein.",
   privathaushalt: "Die Person arbeitet in deinem Privathaushalt, nicht im Betrieb.",
@@ -21,6 +21,11 @@ export const LOHN_AUSSCHLUESSE = {
   mehrAlsFestesGehalt: "Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.",
 } as const;
 export type LohnAusschluss = keyof typeof LOHN_AUSSCHLUESSE;
+
+/** Gilt nicht für Minijobs: Dort zahlt der Arbeitgeber für Studierende und Rentner dieselben Beiträge (§ 249b SGB V, § 172 Abs. 3 SGB VI). */
+export const KEIN_MINIJOB_AUSSCHLUESSE = {
+  studiumOderRente: "Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge.",
+} as const;
 
 /** Nur für ein Gehalt an Gesellschafter in der Geschäftsführung */
 export const GEHALT_AUSSCHLUESSE = {
@@ -65,7 +70,7 @@ export interface Lohndatei {
   beschaeftigung: Beschaeftigung;
 }
 
-export const SOFORTMELDUNG_BRANCHEN = "Bau, Gaststätten und Hotels, Personenbeförderung, Spedition, Transport, Logistik und Lieferdienste, Schausteller, Gebäudereinigung, Messebau, Fleischwirtschaft, Prostitution, Wachdienste, Friseur und Kosmetik";
+export const SOFORTMELDUNG_BRANCHEN = "Bau, Gaststätten und Hotels, Personenbeförderung, Spedition, Transport, Logistik und Lieferdienste, Schausteller, Gebäudereinigung, Messebau, Fleischwirtschaft (nicht das Fleischerhandwerk, z. B. eine Metzgerei), Prostitution, Wachdienste, Friseur und Kosmetik";
 
 /** Erkennt das Programm nicht immer selbst */
 export const LOHN_NICHT_UNTERSTUETZT: readonly string[] = [
@@ -75,6 +80,7 @@ export const LOHN_NICHT_UNTERSTUETZT: readonly string[] = [
   "Ob jemand sozialversicherungspflichtig ist. Verbindlich entscheidet das die Deutsche Rentenversicherung Bund",
   "Umlagen für Krankheit, Mutterschaft und Insolvenzgeld und der Beitrag zur Berufsgenossenschaft. Sie kommen zu den genannten Kosten dazu",
   "Mindestlöhne einzelner Branchen und Tarifverträge. Sie können höher sein als der gesetzliche Mindestlohn",
+  "Ein Lohn unter dem Mindestlohn, der in den ersten sechs Monaten für vorher Langzeitarbeitslose erlaubt ist (§ 22 Abs. 4 MiLoG)",
   "Arbeitsverträge und andere arbeitsrechtliche Fragen, z. B. Kündigung, Urlaub, Arbeitsschutz und Betriebsrat",
   "Gehalt für Gesellschafter einer GbR oder anderen Personengesellschaft und für dich selbst als Einzelunternehmer. Dort gibt es keinen Lohn an sich selbst",
   "Beschäftigungen, die vor 2027 beginnen",

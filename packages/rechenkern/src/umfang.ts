@@ -20,7 +20,7 @@ import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
 import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { LOHNSTEUER_AUSSCHLUESSE, LOHNSTEUER_NICHT_UNTERSTUETZT } from "./lohn/anmeldung-format.ts";
-import { GEHALT_AUSSCHLUESSE, LOHN_AUSSCHLUESSE, LOHN_NICHT_UNTERSTUETZT } from "./lohn/format.ts";
+import { GEHALT_AUSSCHLUESSE, KEIN_MINIJOB_AUSSCHLUESSE, LOHN_AUSSCHLUESSE, LOHN_NICHT_UNTERSTUETZT } from "./lohn/format.ts";
 import { OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT } from "./offenlegung/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_NICHT_UNTERSTUETZT } from "./schenkung/format.ts";
@@ -218,7 +218,7 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen",
     jahre: unterstuetzteJahre("lohn"),
     nichtUnterstuetzt: LOHN_NICHT_UNTERSTUETZT,
-    ausschluesse: [...Object.values(LOHN_AUSSCHLUESSE), ...Object.values(GEHALT_AUSSCHLUESSE)],
+    ausschluesse: [...Object.values(LOHN_AUSSCHLUESSE), ...Object.values(KEIN_MINIJOB_AUSSCHLUESSE).map((t) => `Nur bei Anstellung und Geschäftsführung: ${t}`), ...Object.values(GEHALT_AUSSCHLUESSE)],
   },
   {
     titel: "Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist",

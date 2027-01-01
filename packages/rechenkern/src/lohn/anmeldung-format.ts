@@ -42,9 +42,11 @@ export interface Lohnsteuerdatei {
   arbeitgeber: string;
   jahr: number;
   betriebSeit: Tag;
+  /** erster Lohn, nach einem ganzen Kalenderjahr ohne Lohn der erste danach */
+  lohnSeit: Tag;
   /** einbehaltene und pauschale Lohnsteuer des Vorjahres, null, wenn es den Betrieb noch nicht gab */
   lohnsteuerVorjahr: Cent | null;
-  /** nur bei Eröffnung in diesem Jahr: Lohnsteuer des ersten vollen Kalendermonats, null, solange sie nicht feststeht */
+  /** nur bei erstem Lohn in diesem Jahr: Lohnsteuer des ersten vollen Kalendermonats ab „lohnSeit“, null, solange sie nicht feststeht */
   lohnsteuerErsterVollerMonat: Cent | null;
   /** nur, wenn das Finanzamt etwas anderes mitgeteilt hat */
   rhythmusLautFinanzamt: Anmelderhythmus | null;

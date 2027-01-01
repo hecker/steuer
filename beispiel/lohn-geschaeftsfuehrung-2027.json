@@ -18,6 +18,7 @@
   "ausschluss": {
     "ausland": false,
     "besonderePerson": false,
+    "studiumOderRente": false,
     "angehoerige": false,
     "kurzfristig": false,
     "privathaushalt": false,

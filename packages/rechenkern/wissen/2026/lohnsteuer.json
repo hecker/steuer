@@ -3,6 +3,7 @@
   "thema": "lohnsteuer",
   "quellen": {
     "estg41a": {"titel": "§ 41a EStG", "url": "https://www.gesetze-im-internet.de/estg/__41a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg41": {"titel": "§ 41 EStG", "url": "https://www.gesetze-im-internet.de/estg/__41.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "vordruck": {"titel": "Muster der Lohnsteuer-Anmeldung 2026 mit Anleitung (BMF, 21.08.2025)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Lohnsteuer/2025-08-14-Muster-Lohnsteuer-Anmeldung-2026.html", "geprueft": "2027-01-01"},
     "lsth41a": {"titel": "Amtliches Lohnsteuer-Handbuch 2026, R 41a.1 und R 41a.2 LStR", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/VI-Steuererhebung-36-47/2-Steuerabzug-vom-Arbeitslohn-Lohnsteuer-38-42g/Paragraf-41a/inhalt.html", "geprueft": "2027-01-01"},
     "ao108": {"titel": "§ 108 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__108.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},

@@ -27,8 +27,13 @@ export interface Gehaltspruefung {
   /** Alle Gehälter an Gesellschafter in der Geschäftsführung, für ein ganzes Jahr */
   gehaelterJahrCent: Cent;
   gewinnDanachCent: Cent | null;
-  /** Faustregel aus Rn. 16 des BMF-Schreibens: Danach bleibt mindestens so viel Gewinn, wie Gehalt gezahlt wird. null ohne Gewinn */
+  /**
+   * Faustregel aus Rn. 16 des BMF-Schreibens: Danach bleibt mindestens so viel Gewinn, wie Gehalt gezahlt wird.
+   * null ohne Gewinn, oder wenn es auf den Anteil der Firma an den Sozialabgaben ankommt
+   */
   faustregelErfuellt: boolean | null;
+  /** Wie hoch dieser Anteil im Jahr sein darf, damit die Faustregel erfüllt ist. null, wenn es darauf nicht ankommt */
+  sozialabgabenHoechstensCent: Cent | null;
   beherrschend: "ja" | "moeglich";
   sozialversicherung: "in-der-regel-nicht" | "in-der-regel-ja";
 }
@@ -93,8 +98,12 @@ function pruefeGehalt(b: Extract<Beschaeftigung, { art: "geschaeftsfuehrung" }>,
   const sozialversicherung = b.anteil >= wissen.wert("beherrschendAb") * EIN_PROZENT || b.sperrminoritaet === "umfassend" ? "in-der-regel-nicht" : "in-der-regel-ja";
   const grenze = minijobGrenze(wissen);
   if (sozialversicherung === "in-der-regel-ja" && b.monatsgehalt <= grenze) throw new SteuernFehler(`Ein Gehalt bis ${alsText(grenze)} im Monat wäre hier ein Minijob in der Geschäftsführung. Das wird nicht unterstützt. Bitte an ein Lohnbüro oder eine Steuerberatung wenden.`);
+  // Der Jahresüberschuss sinkt auch um den Anteil der Firma an den Sozialabgaben. Ihn kennt nur das Lohnprogramm.
+  const mitSozialabgaben = sozialversicherung === "in-der-regel-ja" || b.weitereGehaelter > 0;
+  const luft = gewinnDanachCent === null ? null : gewinnDanachCent - gehaelterJahrCent;
+  const kommtDaraufAn = luft !== null && luft >= 0 && mitSozialabgaben;
   return {
-    gehaelterJahrCent, gewinnDanachCent, faustregelErfuellt: gewinnDanachCent === null ? null : gewinnDanachCent >= gehaelterJahrCent,
+    gehaelterJahrCent, gewinnDanachCent, faustregelErfuellt: luft === null || kommtDaraufAn ? null : luft >= 0, sozialabgabenHoechstensCent: kommtDaraufAn ? luft : null,
     // Mehr als die Hälfte der Stimmen ist die Regel, mit besonderen Umständen reicht weniger (H 8.5 III KStH).
     beherrschend: b.anteil > 50 * EIN_PROZENT ? "ja" : "moeglich", sozialversicherung,
   };
@@ -118,7 +127,7 @@ function schritte(d: Lohndatei, versichert: boolean, wissen: Wissen): Lohnschrit
     versichert && d.sofortmeldung && { phase: "Zum Beginn", bis: beginn, text: "Sofortmeldung an die Rentenversicherung, spätestens wenn die Arbeit beginnt. In deiner Branche ist sie Pflicht.", fundstelle: "§ 28a Abs. 4 SGB IV" },
     !gehalt && { phase: "Zum Beginn", bis: beginn, text: `Arbeitsvertrag, Teil 1: Name und Anschrift beider Seiten, Lohn und Arbeitszeit ${d.sofortmeldung ? "auf Papier mit Unterschrift aushändigen. Eine E-Mail reicht in deiner Branche nicht." : "aushändigen, auf Papier oder als Datei mit Bitte um Empfangsbestätigung."}`, fundstelle: "§ 2 Abs. 1 NachwG" },
     { phase: "Zum Beginn", bis: beginn, text: minijob ? "Steuer festlegen: 2 % Pauschsteuer an die Minijob-Zentrale oder Lohnsteuer nach Steuerklasse. Nur im zweiten Fall Steuerdaten (ELStAM) abrufen." : "Steuerdaten der Person (ELStAM) mit dem Lohnprogramm abrufen.", fundstelle: minijob ? "§ 40a Abs. 2 EStG" : "§ 39e Abs. 4 Satz 2 EStG" },
-    minijob && { phase: "Zum Beginn", bis: null, text: "Rentenversicherung: Die Person zahlt einen eigenen Anteil, außer sie beantragt schriftlich bei dir die Befreiung. Den Antrag aufbewahren und melden.", fundstelle: "§ 6 Abs. 1b SGB VI" },
+    minijob && { phase: "Zum Beginn", bis: null, text: "Rentenversicherung: Die Person zahlt einen eigenen Anteil, außer sie beantragt schriftlich bei dir die Befreiung. Den Antrag aufbewahren und melden. Bei voller Altersrente nach der Regelaltersgrenze zahlt sie nichts, außer sie will. Dein Beitrag bleibt gleich.", fundstelle: "§ 6 Abs. 1b, § 5 Abs. 4 und § 172 Abs. 3 SGB VI" },
     !gehalt && { phase: "Danach", bis: plusTage(beginn, wissen.wert("nachweisTage")), text: "Arbeitsvertrag, Teil 2: Beginn, Befristung, Ort, Tätigkeit, Probezeit, Überstunden und Arbeit auf Abruf.", fundstelle: "§ 2 Abs. 1 NachwG" },
     !d.bereitsArbeitgeber && versichert && { phase: "Danach", bis: plusTage(beginn, 28), text: "Berufsgenossenschaft: prüfen, ob der Betrieb angemeldet ist, und melden, dass es jetzt Beschäftigte gibt. Ein neuer Betrieb meldet sich innerhalb einer Woche nach der Eröffnung.", fundstelle: "§ 192 Abs. 1 und 2 SGB VII" },
     !gehalt && { phase: "Danach", bis: plusMonate(beginn, wissen.wert("nachweisMonate")), text: "Arbeitsvertrag, Teil 3: Urlaub, Fortbildung, Altersvorsorge, Kündigung und geltende Tarifverträge. Am einfachsten steht alles von Anfang an in einem Vertrag.", fundstelle: "§ 2 Abs. 1 NachwG" },
@@ -127,7 +136,8 @@ function schritte(d: Lohndatei, versichert: boolean, wissen: Wissen): Lohnschrit
     versichert && { phase: "Jeden Monat", bis: null, text: `Beiträge an ${stelle} zahlen, spätestens am drittletzten Bankarbeitstag desselben Monats. Den Tag nennt das Lohnprogramm.`, fundstelle: "§ 23 Abs. 1 SGB IV" },
     !gehalt && (minijob || d.sofortmeldung) && { phase: "Jeden Monat", bis: null, text: `Beginn, Ende und Dauer jedes Arbeitstags aufschreiben, spätestens ${wissen.wert("aufzeichnungTage")} Tage danach, und zwei Jahre aufbewahren.`, fundstelle: "§ 17 Abs. 1 MiLoG" },
     { phase: "Jeden Monat", bis: null, text: minijob ? "Lohnsteuer-Anmeldung: nur nötig, wenn es andere Lohnsteuer gibt oder das Finanzamt dich nicht befreit hat. Zeitraum und Frist zeigt „pnpm steuern lohnsteuer“." : "Lohnsteuer anmelden und zahlen, je nach Höhe monatlich, im Quartal oder jährlich. Zeitraum, Zeilen und Frist zeigt „pnpm steuern lohnsteuer“.", fundstelle: minijob ? "§ 41a Abs. 1 Satz 4 EStG, R 41a.1 Abs. 1 LStR" : "§ 41a EStG" },
-    versichert && { phase: "Nach dem Jahresende", bis: tag(jahr + 1, 2, 16), text: "Löhne des Jahres für die Berufsgenossenschaft melden (Jahresmeldung zur Unfallversicherung).", fundstelle: "§ 28a Abs. 2a SGB IV" },
+    versichert && { phase: "Nach dem Jahresende", bis: tag(jahr + 1, 2, wissen.wert("jahresmeldungTag")), text: `Jahresmeldung zur Sozialversicherung an ${stelle}, mit der ersten Abrechnung im neuen Jahr, spätestens an diesem Tag. Meist sendet sie das Lohnprogramm.`, fundstelle: minijob ? "§ 10 Abs. 1 und § 13 Abs. 1 DEÜV" : "§ 10 Abs. 1 DEÜV" },
+    versichert && { phase: "Nach dem Jahresende", bis: tag(jahr + 1, 2, wissen.wert("unfallmeldungTag")), text: "Löhne des Jahres für die Berufsgenossenschaft melden (Jahresmeldung zur Unfallversicherung).", fundstelle: "§ 28a Abs. 2a SGB IV" },
     !minijob && { phase: "Nach dem Jahresende", bis: bescheinigungBis(jahr), text: "Lohnsteuerbescheinigung elektronisch senden und der Person geben.", fundstelle: "§ 41b Abs. 1 EStG, § 93c Abs. 1 Nr. 1 AO" },
   ];
   return s.filter((x) => x !== false);
@@ -141,7 +151,9 @@ function gehaltstexte(b: Extract<Beschaeftigung, { art: "geschaeftsfuehrung" }>,
     g.sozialversicherung === "in-der-regel-nicht"
       ? "Sozialversicherung: in der Regel keine Pflicht, weil du Beschlüsse verhindern kannst. Kranken- und Altersvorsorge zahlst du dann selbst. Sicher ist es erst mit der Feststellung der Deutschen Rentenversicherung Bund."
       : "Sozialversicherung: in der Regel Pflicht, weil du nicht alle Beschlüsse verhindern kannst. Die Krankenkasse lässt deinen Status von der Deutschen Rentenversicherung Bund prüfen (§ 7a Abs. 1 Satz 2 SGB IV).",
-    ...(g.gewinnDanachCent === null ? [] : [g.faustregelErfuellt
+    ...(g.gewinnDanachCent === null ? [] : [g.sozialabgabenHoechstensCent !== null
+      ? `Gehälter im Jahr: ${alsText(g.gehaelterJahrCent)}. Danach bleiben ${alsText(g.gewinnDanachCent)} Gewinn vor Steuern. Davon geht noch der Anteil der Firma an den Sozialabgaben ab${g.sozialversicherung === "in-der-regel-ja" ? "" : ", wenn für die anderen Gehälter Pflicht besteht"}. Nur wenn er höchstens ${alsText(g.sozialabgabenHoechstensCent)} im Jahr beträgt, ist die Faustregel der Finanzverwaltung erfüllt, die im Regelfall für ein angemessenes Gehalt spricht (BMF 14.10.2002, Rn. 16). Den Anteil nennt das Lohnprogramm. Eine Obergrenze nach Größe und Branche gilt trotzdem (Rn. 17).`
+      : g.faustregelErfuellt
       ? `Gehälter im Jahr: ${alsText(g.gehaelterJahrCent)}. Danach bleiben ${alsText(g.gewinnDanachCent)} Gewinn vor Steuern, also mindestens genauso viel. Nach der Faustregel der Finanzverwaltung spricht das im Regelfall für ein angemessenes Gehalt (BMF 14.10.2002, Rn. 16). Eine Obergrenze nach Größe und Branche gilt trotzdem (Rn. 17).`
       : `Gehälter im Jahr: ${alsText(g.gehaelterJahrCent)}. Danach bleiben ${alsText(g.gewinnDanachCent)} vor Steuern, also weniger als die Gehälter. Die Faustregel der Finanzverwaltung hilft dir dann nicht (BMF 14.10.2002, Rn. 16). Zu hoch ist das Gehalt deshalb nicht automatisch: Bei wenig Gewinn zählt das untere Ende vergleichbarer Gehälter (Rn. 18).`]),
   ];
@@ -157,7 +169,7 @@ function gehaltstexte(b: Extract<Beschaeftigung, { art: "geschaeftsfuehrung" }>,
     "Das Gehalt senkt den Gewinn der Firma und ist bei dir Lohn. Auch ohne Sozialversicherung behält die Firma Lohnsteuer ein.",
     ...(g.sozialversicherung === "in-der-regel-nicht"
       ? ["Arbeitet die Firma auf Dauer und im Wesentlichen nur für einen Kunden und hat keine versicherungspflichtigen Beschäftigten, kannst du als Selbständiger rentenversicherungspflichtig sein (§ 2 Satz 1 Nr. 9 SGB VI). Frag die Rentenversicherung."]
-      : ["Zum Gehalt kommt der Anteil der Firma an den Sozialabgaben. Er senkt den Gewinn zusätzlich und ist oben nicht abgezogen."]),
+      : ["Zum Gehalt kommt der Anteil der Firma an den Sozialabgaben. Er senkt den Gewinn zusätzlich."]),
   ];
   return { ergebnis, fehlt, hinweise };
 }
@@ -178,6 +190,7 @@ export function bereiteLohnVor(inhalt: string, heute: Tag): Lohnvorbereitung {
   const passt = (id: string): boolean => {
     if (/^(gmbhg|ksth|bmf2002|statusRund|sgb4_7a|sgb6_2$)/.test(id)) return gehalt !== null;
     if (/^(sgb5_|zusatz|sgb6_|aag7|estg40a)/.test(id)) return kosten !== null;
+    if (id === "deuev13") return kosten !== null;
     if (id === "sgb4_20") return b.art === "angestellt";
     if (/^(nachwg|milo|aufenthg)/.test(id)) return gehalt === null;
     if (/^(sgb|deuev)/.test(id)) return versichert;

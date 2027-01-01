@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GEHALT_AUSSCHLUESSE, LOHN_AUSSCHLUESSE, type Lohnvorbereitung, bereiteLohnVor } from "../src/index.ts";
+import { GEHALT_AUSSCHLUESSE, KEIN_MINIJOB_AUSSCHLUESSE, LOHN_AUSSCHLUESSE, type Lohnvorbereitung, bereiteLohnVor } from "../src/index.ts";
 import { angaben, rechne as gmbh } from "./gmbh-hilfe.ts";
 import { IST, ausgabe, bricht, euer, kzEuer } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
 const nein = (fragen: object): Felder => Object.fromEntries(Object.keys(fragen).map((k) => [k, false]));
-const ALLE = { ...LOHN_AUSSCHLUESSE, ...GEHALT_AUSSCHLUESSE };
+const ANGESTELLT = { ...LOHN_AUSSCHLUESSE, ...KEIN_MINIJOB_AUSSCHLUESSE };
+const ALLE = { ...ANGESTELLT, ...GEHALT_AUSSCHLUESSE };
+const FRAGEN: Record<string, object> = { minijob: LOHN_AUSSCHLUESSE, angestellt: ANGESTELLT, geschaeftsfuehrung: ALLE };
 
 const bereite = (beschaeftigung: Felder, rest: Felder = {}, heute = "2027-01-01"): Lohnvorbereitung => bereiteLohnVor(JSON.stringify({
   format: "steuern-lohn/1", arbeitgeber: "Test (erfunden)", rechtsform: beschaeftigung["art"] === "geschaeftsfuehrung" ? "gmbh" : "einzelunternehmen", beginn: "2027-03-01",
-  bereitsArbeitgeber: false, sofortmeldung: false, beschaeftigung, ausschluss: nein(beschaeftigung["art"] === "geschaeftsfuehrung" ? ALLE : LOHN_AUSSCHLUESSE), ...rest,
+  bereitsArbeitgeber: false, sofortmeldung: false, beschaeftigung, ausschluss: nein(FRAGEN[String(beschaeftigung["art"])] ?? {}), ...rest,
 }), heute);
 const minijob = (monatslohn: string, wochenstunden: string, rest: Felder = {}, oben: Felder = {}): Lohnvorbereitung =>
   bereite({ art: "minijob", monatslohn, wochenstunden, gesetzlichKrankenversichert: true, ...rest }, oben);
@@ -64,7 +66,9 @@ test("Erste Anstellung: Liste mit Tagen", () => {
   // vier Wochen und sechs Wochen nach dem 31.01.
   assert.equal(bis(v, /^Berufsgenossenschaft/), "2027-02-28");
   assert.equal(bis(v, /^Anmeldung an die Krankenkasse/), "2027-03-14");
-  assert.equal(bis(v, /Jahresmeldung/), "2028-02-16");
+  // § 10 DEÜV: 15. Februar, § 28a Abs. 2a SGB IV: 16. Februar
+  assert.equal(bis(v, /^Jahresmeldung zur Sozialversicherung an die Krankenkasse/), "2028-02-15");
+  assert.equal(bis(v, /Jahresmeldung zur Unfallversicherung/), "2028-02-16");
   // 29.02.2028 ist ein Dienstag
   assert.equal(bis(v, /^Lohnsteuerbescheinigung/), "2028-02-29");
   assert.notEqual(bis(v, /^Betriebsnummer/), undefined);
@@ -73,19 +77,33 @@ test("Erste Anstellung: Liste mit Tagen", () => {
   for (const schritt of [/^Betriebsnummer/, /^Berufsgenossenschaft/, /^Sofortmeldung/]) assert.equal(bis(erfahren, schritt), undefined);
   const mini = minijob("540,00", "8,00");
   assert.notEqual(bis(mini, /^Anmeldung an die Minijob-Zentrale/), undefined);
+  assert.equal(bis(mini, /^Jahresmeldung zur Sozialversicherung an die Minijob-Zentrale/), "2028-02-15");
   assert.equal(bis(mini, /^Lohnsteuerbescheinigung/), undefined);
+  // Ohne Versicherungspflicht gibt es nichts zu melden
+  assert.equal(bis(gehalt(), /Jahresmeldung/), undefined);
 });
 
 test("Geschäftsführung: Faustregel zum Gewinn", () => {
   // 3.000 × 12 = 36.000 €. 80.000 − 36.000 = 44.000 €
   const v = gehalt();
-  assert.deepEqual(v.gehalt, { gehaelterJahrCent: 3600000, gewinnDanachCent: 4400000, faustregelErfuellt: true, beherrschend: "ja", sozialversicherung: "in-der-regel-nicht" });
+  assert.deepEqual(v.gehalt, { gehaelterJahrCent: 3600000, gewinnDanachCent: 4400000, faustregelErfuellt: true, sozialabgabenHoechstensCent: null, beherrschend: "ja", sozialversicherung: "in-der-regel-nicht" });
   assert.deepEqual(v.fehlt, []);
   // Genau gleich viel reicht: 72.000 − 36.000 = 36.000 €
   assert.equal(gehalt({ gewinnVorGehalt: "72000,00" }).gehalt?.faustregelErfuellt, true);
   const knapp = gehalt({ gewinnVorGehalt: "71999,99" });
   assert.equal(knapp.gehalt?.faustregelErfuellt, false);
   assert.match(knapp.ergebnis.join("\n"), /hilft dir dann nicht/);
+  // Mit Versicherungspflicht kommt der Anteil der Firma an den Sozialabgaben dazu. 72.000 − 36.000 − 36.000 = 0 €: Dafür bleibt nichts
+  const pflicht = gehalt({ anteil: "10", gewinnVorGehalt: "72000,00" });
+  assert.deepEqual([pflicht.gehalt?.faustregelErfuellt, pflicht.gehalt?.sozialabgabenHoechstensCent], [null, 0]);
+  assert.match(pflicht.ergebnis.join("\n"), /Nur wenn er höchstens 0,00 € im Jahr beträgt/);
+  // 80.000 − 36.000 − 36.000 = 8.000 €
+  assert.equal(gehalt({ anteil: "10" }).gehalt?.sozialabgabenHoechstensCent, 800000);
+  // Schon ohne diesen Anteil zu wenig: nicht erfüllt
+  assert.equal(gehalt({ anteil: "10", gewinnVorGehalt: "71999,99" }).gehalt?.faustregelErfuellt, false);
+  // Selbst frei, aber ein zweites Gehalt kann pflichtig sein: (3.000 + 100) × 12 = 37.200 €. 80.000 − 2 × 37.200 = 5.600 €
+  const zwei = gehalt({ weitereGehaelter: "100,00" });
+  assert.deepEqual([zwei.gehalt?.faustregelErfuellt, zwei.gehalt?.sozialabgabenHoechstensCent], [null, 560000]);
   // Zwei Gehälter: (3.000 + 1.000) × 12 = 48.000 €, es bleiben 32.000 €
   assert.equal(gehalt({ weitereGehaelter: "1000,00" }).gehalt?.faustregelErfuellt, false);
   assert.equal(gehalt({ gewinnVorGehalt: "-5000,00" }).gehalt?.gewinnDanachCent, -4100000);
@@ -126,6 +144,10 @@ test("Lohn: nicht unterstützte Fälle und Tippfehler brechen ab", () => {
   for (const k of Object.keys(LOHN_AUSSCHLUESSE)) bricht(() => minijob("540,00", "8,00", {}, { ausschluss: { ...nein(LOHN_AUSSCHLUESSE), [k]: true } }), new RegExp(`„${k}“.*nicht unterstützt`));
   for (const k of Object.keys(ALLE)) bricht(() => gehalt({}, { ausschluss: { ...nein(ALLE), [k]: true } }), new RegExp(`„${k}“.*nicht unterstützt`));
   for (const k of Object.keys(LOHN_AUSSCHLUESSE)) bricht(() => minijob("540,00", "8,00", {}, { ausschluss: { ...nein(LOHN_AUSSCHLUESSE), [k]: undefined } }), new RegExp(k));
+  // Studium und Rente gehen im Minijob, sonst nicht
+  bricht(() => minijob("540,00", "8,00", {}, { ausschluss: nein(ANGESTELLT) }), /studiumOderRente/);
+  bricht(() => angestellt("2600,00", "40,00", { ausschluss: { ...nein(ANGESTELLT), studiumOderRente: true } }), /„studiumOderRente“.*nicht unterstützt/);
+  bricht(() => angestellt("2600,00", "40,00", { ausschluss: nein(LOHN_AUSSCHLUESSE) }), /studiumOderRente/);
   bricht(() => minijob("540,00", "8,00", { monatslon: "1,00" }), /monatslon/);
   bricht(() => minijob("540,00", "8,00", {}, { beginn: "2026-12-01" }), /2026/);
   bricht(() => minijob("540,00", "8,00", {}, { beginn: "2028-01-01" }), /2028/);

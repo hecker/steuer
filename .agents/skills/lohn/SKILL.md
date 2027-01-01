@@ -61,7 +61,7 @@ pnpm steuern lohn ~/Steuern/2027/lohn.json
 
 Frag zuerst: **Sendet das Lohnprogramm oder Lohnbüro die Anmeldung schon?** Dann nur vergleichen, nicht doppelt anmelden.
 
-Lies `docs/lohnsteuerdatei.md`. Du brauchst die Summen des Zeitraums aus dem Lohnprogramm, meist „Lohnsteuer-Anmeldung“ oder „Zahlungen an das Finanzamt“, und die Lohnsteuer des Vorjahres. Geh die Punkte aus `ausschluss` durch, die Texte stehen in `packages/rechenkern/src/lohn/anmeldung-format.ts`.
+Lies `docs/lohnsteuerdatei.md`. Du brauchst die Summen des Zeitraums aus dem Lohnprogramm, meist „Lohnsteuer-Anmeldung“ oder „Zahlungen an das Finanzamt“, und die Lohnsteuer des Vorjahres. Frag, seit wann es den Betrieb gibt und seit wann Lohn: Das ist oft nicht derselbe Tag. Bricht das Programm deshalb ab, fragt der Mensch beim Finanzamt, wie oft er anmeldet. Geh die Punkte aus `ausschluss` durch, die Texte stehen in `packages/rechenkern/src/lohn/anmeldung-format.ts`.
 
 Die 2 % Pauschsteuer für Minijobs gehört nicht hinein. Frag nach, wenn du sie unter „pauschal“ siehst.
 
