@@ -98,14 +98,14 @@ function pruefeAnteil(a: Wegzuganteil, d: Wegzugdatei, w: Wissen): Anteilsergebn
   const leer = { gewinnCent: null, davonSteuerpflichtigCent: null, freibetragCent: null, zuVersteuernCent: null, ausschuettungsgrenzeCent: null };
   const genannt = a.vorbesitzer.length > 0 ? "du oder die Vorbesitzer" : "du";
   if (a.hoechsterAnteil < w.wert("beteiligungProzent") * EIN_PROZENT) {
-    return { ...basis, ...leer, betroffen: false, grund: `Dein Anteil lag in den letzten fünf Jahren immer unter ${w.wert("beteiligungProzent")} % (§ 17 Abs. 1 EStG).` };
+    return { ...basis, ...leer, betroffen: false, grund: `Dein Anteil lag in den letzten ${w.wert("beteiligungJahre")} Jahren immer unter ${w.wert("beteiligungProzent")} % (§ 17 Abs. 1 EStG).` };
   }
   if (dauer && !dauer.genug) {
     return { ...basis, ...leer, betroffen: false, grund: `In den zwölf Jahren vor dem Umzug (ab ${tagAlsText(dauer.ab)}) ${a.vorbesitzer.length > 0 ? "haben" : "hast"} ${genannt} ${dauerText(dauer)} in Deutschland gewohnt. Nötig sind ${w.wert("mindestJahre")} Jahre (§ 6 Abs. 2 AStG).` };
   }
   const grund = dauer
-    ? `Mindestens ${w.wert("beteiligungProzent")} % in den letzten fünf Jahren, und ${genannt} ${a.vorbesitzer.length > 0 ? "haben" : "hast"} ${dauerText(dauer)} der letzten zwölf Jahre in Deutschland gewohnt.`
-    : `Mindestens ${w.wert("beteiligungProzent")} % in den letzten fünf Jahren. Die Wohnzeit zählt nicht, weil die Wegzugsteuer schon einmal wegen einer Rückkehr weggefallen ist (§ 6 Abs. 2 Satz 4 AStG).`;
+    ? `Mindestens ${w.wert("beteiligungProzent")} % in den letzten ${w.wert("beteiligungJahre")} Jahren, und ${genannt} ${a.vorbesitzer.length > 0 ? "haben" : "hast"} ${dauerText(dauer)} der letzten zwölf Jahre in Deutschland gewohnt.`
+    : `Mindestens ${w.wert("beteiligungProzent")} % in den letzten ${w.wert("beteiligungJahre")} Jahren. Die Wohnzeit zählt nicht, weil die Wegzugsteuer schon einmal wegen einer Rückkehr weggefallen ist (§ 6 Abs. 2 Satz 4 AStG).`;
   if (a.wert === null) return { ...basis, ...leer, betroffen: true, grund };
   const gewinn = Math.max(0, a.wert - a.anschaffungskosten);
   const steuerpflichtig = anteil(gewinn, w.wert("steuerpflichtigerTeil"), 100);
@@ -158,11 +158,12 @@ function kurztext(ergebnis: Wegzugergebnis, zuVersteuern: Cent | null, steuer: W
   }
 }
 
-function eintragen(w: Wissen, rueckkehr: boolean): string[] {
+function eintragen(w: Wissen, rueckkehr: boolean, ausland: boolean): string[] {
   const z = w.datei.zeilen;
-  const [waEst, zurueck, von, bis] = [z["waEstBeteiligung"], z["waEstRueckkehr"], z["anlageGVon"], z["anlageGBis"]];
-  if (!waEst || !zurueck || !von || !bis) return [`Der Gewinn gehört in die Einkommensteuererklärung, 2025 in Anlage WA-ESt und Anlage G. Die Zeilen für ${w.datei.jahr} sind offen.`];
+  const [fremd, waEst, zurueck, von, bis] = [z["waEstAusland"], z["waEstBeteiligung"], z["waEstRueckkehr"], z["anlageGVon"], z["anlageGBis"]];
+  if (!fremd || !waEst || !zurueck || !von || !bis) return [`Der Gewinn gehört in die Einkommensteuererklärung, 2025 in Anlage WA-ESt und Anlage G. Die Zeilen für ${w.datei.jahr} sind offen.`];
   return [
+    ...(ausland ? [`${fremd.formular}, Zeile ${fremd.zeile}: Einkünfte nach dem Umzug, die Deutschland nicht besteuert`] : []),
     `${waEst.formular}, Zeile ${waEst.zeile}: „Ja“`,
     `${von.formular}, Zeilen ${von.zeile} bis ${bis.zeile}: Gewinn aus den Anteilen`,
     ...(rueckkehr ? [`${zurueck.formular}, Zeile ${zurueck.zeile}: geplante Rückkehr`] : []),
@@ -190,6 +191,8 @@ export function berechneWegzug(inhalt: string): Wegzug {
 
   const pflichten = faellt ? [
     `Raten beantragen: Auf Antrag zahlst du in ${w.wert("raten")} gleichen Jahresraten ohne Zinsen, meist nur mit einer Sicherheit, z. B. einer Bürgschaft (§ 6 Abs. 4 AStG). Ohne Antrag ist alles einen Monat nach dem Bescheid fällig.`,
+    `Zahl die erste Rate innerhalb von ${w.wert("ersteRateMonate")} Monat nach dem Bescheid, auch wenn über deinen Antrag noch nicht entschieden ist. Ist bis dahin nicht mindestens ein Siebtel der Steuer gezahlt, gibt es keine Raten und alles ist sofort fällig (BMF-Schreiben vom 15.12.2026, Tz. 6.4.1).`,
+    `Halte zur ersten Rate auch das Geld für den Rest aus dem Bescheid bereit${steuer && steuer.solidaritaetszuschlagCent > 0 ? `, z. B. den Soli auf die Anteile von ${alsText(steuer.solidaritaetszuschlagCent)}` : steuer ? "" : ", z. B. für den Soli"}. Er steckt nicht in den Raten.`,
     "Jedes Jahr bis 31. Juli dem Finanzamt deine Anschrift mitteilen und bestätigen, dass dir die Anteile noch gehören, zum ersten Mal im Jahr nach der Abgabe der Steuererklärung. Das gilt, solange du Raten zahlst oder die Steuer aufgeschoben ist.",
     `Innerhalb von ${w.wert("meldungMonate")} Monat melden: Verkauf, Schenkung oder Vererbung von Anteilen, Insolvenz, und wenn die Ausschüttungen seit dem Umzug zusammen über ${w.wert("ausschuettungProzent")} % des Werts liegen.`,
     "Zahlst du eine Rate zu spät oder meldest du etwas nicht, ist der ganze Rest innerhalb eines Monats fällig. Bei Verkauf, Schenkung und zu hohen Ausschüttungen ist es der Teil, der darauf entfällt.",
@@ -208,7 +211,7 @@ export function berechneWegzug(inhalt: string): Wegzug {
       "Was du nach dem Umzug verdienst und Deutschland nicht besteuert, erhöht im Umzugsjahr den Steuersatz (§ 32b Abs. 1 Satz 1 Nr. 2 EStG). Fehlt es bei „auslandNachUmzug“, ist die Steuer zu niedrig.",
     ] : []),
     ...(raten.length > 1 && raten.some((r) => r.keinWerktag && r.nummer > 1) ? ["Fällt der 31. Juli auf ein Wochenende, sorg dafür, dass das Geld am letzten Werktag davor da ist. Eine verspätete Rate macht den ganzen Rest fällig."] : []),
-    ...(rueckkehr && rueckkehr.urteil !== null && rueckkehr.urteil !== "zu-spaet" ? ["Willst du zurückkommen, kannst du beantragen, dass du bis dahin gar keine Raten zahlst. Kommst du dann doch nicht zurück, kommen Zinsen dazu (§ 6 Abs. 4 Satz 7 und 8 AStG)."] : []),
+    ...(rueckkehr && rueckkehr.urteil !== null && rueckkehr.urteil !== "zu-spaet" ? ["Willst du zurückkommen, kannst du beantragen, dass du bis dahin gar keine Raten zahlst. Stell den Antrag früh, am besten mit der Steuererklärung: Ist beim Termin der ersten Rate noch nicht entschieden, kannst du sonst den Aufschub verlieren. Kommst du dann doch nicht zurück, kommen Zinsen dazu (§ 6 Abs. 4 Satz 7 und 8 AStG)."] : []),
     ...(rueckkehr?.urteil === "nur-mit-verlaengerung" ? [`Deine Rückkehr am ${tagAlsText(d.rueckkehr ?? "")} liegt nach Ablauf der sieben Jahre. Die Steuer fällt nur weg, wenn das Finanzamt die Frist vorher auf Antrag verlängert.`] : []),
     ...(rueckkehr?.urteil === "zu-spaet" ? [`Deine Rückkehr am ${tagAlsText(d.rueckkehr ?? "")} liegt nach der längsten möglichen Frist. Die Steuer fällt dann nicht weg.`] : []),
     ...(ergebnis === "keine-wegzugsteuer" ? ["Das gilt nur, wenn alle Zeiten und Anteile stimmen. Hast du Anteile geschenkt bekommen oder geerbt, zählt auch die Zeit der Vorbesitzer in Deutschland."] : []),
@@ -232,7 +235,7 @@ export function berechneWegzug(inhalt: string): Wegzug {
       "Lies dort drei Stellen: wo du als ansässig giltst (meist Artikel 4), wer den Verkauf von Anteilen besteuert (meist Artikel 13) und wo eine Firma ansässig ist, die in einem Staat sitzt und im anderen geleitet wird (meist Artikel 4 Absatz 3).",
       "Einige Abkommen verhindern, dass derselbe Wertzuwachs später noch einmal besteuert wird. Das BMF nennt als Beispiele Italien, Kanada, Neuseeland, die Schweiz und die USA, dazu Dänemark und Schweden (Schreiben vom 15.12.2026, Tz. 6.1.7).",
     ],
-    eintragen: faellt || ergebnis === "kein-gewinn" ? eintragen(w, d.rueckkehr !== null) : [],
+    eintragen: faellt || ergebnis === "kein-gewinn" ? eintragen(w, d.rueckkehr !== null, d.einkommen === null || d.einkommen.auslandNachUmzug > 0) : [],
     hinweise,
     offeneRechtsfragen: [
       ...(raten.length > 0 ? ["Wie ein Betrag auf die Raten verteilt wird, der sich nicht durch sieben teilen lässt, ist nicht geregelt. Die erste Rate trägt hier die übrigen Cent.", "Ob auch der Soli in Raten gezahlt werden kann, steht nicht ausdrücklich im Gesetz. In den Raten steckt nur die Einkommensteuer.", "Ob sich der feste Termin 31. Juli am Wochenende auf den nächsten Werktag verschiebt, sagt das BMF-Schreiben nicht. Rechne nicht damit."] : []),

@@ -40,7 +40,7 @@ export function wegzugText(w: Wegzug): string {
     "", `Einkommensteuererklärung ${w.jahr} abgeben bis ${tagAlsText(w.steuererklaerungBis)} (ohne Steuerberatung)`,
     ...liste("Wo es in der Erklärung steht:", w.eintragen),
     ...(w.raten.length > 0 ? ["", ...tabelle(["Rate", "Fällig", "Einkommensteuer", ""], w.raten.map((x) => [String(x.nummer), tagAlsText(x.faellig), betrag(x.betragCent), bemerkung(x)]), [0, 2])] : []),
-    ...(r ? ["", `Rückkehr: Ziehst du bis ${tagAlsText(r.bis)} wieder nach Deutschland, kann die Steuer wegfallen. Auf Antrag verlängert das Finanzamt die Frist höchstens bis ${tagAlsText(r.hoechstensBis)}. Bis dahin darfst du die Anteile nicht verkaufen, verschenken oder in einen Betrieb einlegen.`] : []),
+    ...(r ? ["", `Rückkehr: Ziehst du bis ${tagAlsText(r.bis)} wieder nach Deutschland, kann die Steuer wegfallen. Auf Antrag kann das Finanzamt die Frist verlängern, höchstens bis ${tagAlsText(r.hoechstensBis)}. Darüber entscheidet es meist erst im letzten Jahr der Frist. Bis zur Rückkehr darfst du die Anteile nicht verkaufen, verschenken oder in einen Betrieb einlegen, und die Ausschüttungen dürfen zusammen nicht über ${r.ausschuettungProzent} % des Werts liegen. Sonst bleibt die Steuer ganz oder zum Teil bestehen.`] : []),
     ...liste("Was du tun musst:", w.pflichten),
     ...w.leitung.flatMap((l) => ["", `Geschäftsleitung ${l.gesellschaft}: ${l.urteil === "vorher-klaeren" ? "vorher klären" : "bleibt voraussichtlich"}`, l.text, ...l.folgen.map((f) => `- ${f}`)]),
     ...liste("Abkommen mit dem neuen Land, nur zum Nachschlagen:", w.abkommen),

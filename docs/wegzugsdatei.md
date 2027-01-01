@@ -66,8 +66,8 @@ Für das Jahr des Umzugs. Bei Zusammenveranlagung für beide zusammen.
 2. **Gewinn je Firma:** Wert minus Anschaffungskosten. Ein Verlust zählt nicht.
 3. **60 %** davon sind steuerpflichtig, minus Freibetrag von höchstens 9.060 € für 100 % der Firma. Über 36.100 € sinkt er ([§ 17 Abs. 3 EStG](https://www.gesetze-im-internet.de/estg/__17.html), R 17 Abs. 9 EStR).
 4. **Steuer:** Einkommensteuer und Soli mit dem Gewinn minus dieselbe Steuer ohne ihn. Für 2027 fehlt noch der Steuertarif, dann zeigt das Programm nur den Gewinn.
-5. **Raten:** auf Antrag sieben gleiche, die erste einen Monat nach dem Bescheid, die anderen am 31. Juli der Folgejahre.
-6. **Rückkehr:** innerhalb von sieben Jahren kann die Steuer wegfallen, auf Antrag nach höchstens zwölf.
+5. **Raten:** auf Antrag sieben gleiche, die erste einen Monat nach dem Bescheid, die anderen am 31. Juli der Folgejahre. Die erste Rate muss pünktlich gezahlt sein, auch wenn über den Antrag noch nicht entschieden ist. Sonst gibt es keine Raten. Der Soli steckt nicht in den Raten.
+6. **Rückkehr:** innerhalb von sieben Jahren kann die Steuer wegfallen, auf Antrag nach höchstens zwölf. Das gilt nur, solange die Anteile bei dir bleiben und die Ausschüttungen zusammen höchstens 25 % des Werts betragen.
 
 Die Regeln für Beispiele und Fristen stehen im [BMF-Schreiben vom 15.12.2026](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Internationales_Steuerrecht/Allgemeine_Informationen/2026-12-15-grundsaetze-zur-anwendung-des-aussensteuergesetzes.pdf?__blob=publicationFile), Tz. 6.
 

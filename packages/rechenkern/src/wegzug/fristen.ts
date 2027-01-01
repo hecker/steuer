@@ -48,6 +48,8 @@ export interface Rueckkehrfrist {
   bis: Tag;
   hoechstensBis: Tag;
   geplant: Tag | null;
+  /** Liegen die Ausschüttungen seit dem Umzug zusammen über diesem Teil des Werts, bleibt die Steuer insoweit bestehen. */
+  ausschuettungProzent: number;
   /** null: keine Rückkehr geplant */
   urteil: "rechtzeitig" | "nur-mit-verlaengerung" | "zu-spaet" | null;
 }
@@ -56,7 +58,7 @@ export function rueckkehrfrist(letzterTag: Tag, geplant: Tag | null, wissen: Wis
   const jahre = wissen.wert("rueckkehrJahre");
   const bis = plusMonate(letzterTag, 12 * jahre);
   const hoechstensBis = plusMonate(letzterTag, 12 * (jahre + wissen.wert("verlaengerungJahre")));
-  return { bis, hoechstensBis, geplant, urteil: geplant === null ? null : geplant <= bis ? "rechtzeitig" : geplant <= hoechstensBis ? "nur-mit-verlaengerung" : "zu-spaet" };
+  return { bis, hoechstensBis, geplant, ausschuettungProzent: wissen.wert("ausschuettungProzent"), urteil: geplant === null ? null : geplant <= bis ? "rechtzeitig" : geplant <= hoechstensBis ? "nur-mit-verlaengerung" : "zu-spaet" };
 }
 
 export interface Rate {

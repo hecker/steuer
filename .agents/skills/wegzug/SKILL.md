@@ -51,7 +51,7 @@ pnpm steuern wegzug ~/Steuern/wegzug/wegzug.json
 ```
 
 1. **Fällt Steuer an, und wie viel?** Steht oben „ACHTUNG“, sag das zuerst. Sag dazu, dass alles am Wert hängt.
-2. **Raten, Rückkehr und Pflichten** mit den Tagen aus der Ausgabe. Eine verpasste Rate oder Meldung macht den ganzen Rest fällig.
+2. **Raten, Rückkehr und Pflichten** mit den Tagen aus der Ausgabe. Sag ausdrücklich: Die erste Rate muss einen Monat nach dem Bescheid gezahlt sein, auch wenn das Finanzamt über den Antrag noch nicht entschieden hat. Sonst gibt es keine Raten. Der Soli kommt dazu. Eine verpasste Rate oder Meldung macht den ganzen Rest fällig.
 3. **Geschäftsleitung:** Bei „vorher klären“ sammle nur Antworten: Wer entscheidet täglich was, und wo? Wer zeichnet Verträge und Zahlungen? Bleibt jemand mit Vollmacht in Deutschland? Das Urteil trifft eine Steuerberatung.
 4. **Abkommen:** Zeig die beiden Adressen und welche Artikel der Mensch lesen sollte.
 5. Alle Hinweise, offenen Rechtsfragen und zutreffenden Einträge aus „Nicht unterstützt“.

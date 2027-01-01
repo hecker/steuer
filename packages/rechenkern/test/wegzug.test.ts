@@ -128,6 +128,27 @@ test("Raten wie in den Beispielen des BMF-Schreibens, mit Wochenende und Feierta
   assert.ok(!rechne({ bescheid: "2027-11-30" }).offeneRechtsfragen.some((o) => o.includes("rutscht ins neue Jahr")));
 });
 
+test("Erste Rate auch ohne Antwort auf den Antrag, mit dem Rest aus dem Bescheid", () => {
+  // BMF-Schreiben vom 15.12.2026, Tz. 6.4.1: ohne ein Siebtel binnen eines Monats keine Stundung. Im Beispiel dort kommt zur ersten Rate der übrige Betrag aus dem Bescheid.
+  const text = (w: Wegzug) => w.pflichten.join("\n");
+  for (const w of [rechne(), rechne({ bescheid: "2027-11-30" }), rechne({ einkommen: null }), rechne({ anteile: [anteil({ wert: null, wertGrundlage: null })] })]) {
+    assert.match(text(w), /erste Rate innerhalb von 1 Monat nach dem Bescheid, auch wenn über deinen Antrag noch nicht entschieden ist.*ein Siebtel.*keine Raten/);
+  }
+  assert.match(text(rechne()), /Soli auf die Anteile von 7\.839,09 €/);
+  assert.match(text(rechne({ einkommen: null })), /für den Soli\. Er steckt nicht/);
+  // 10.000 Einkommen und 30.000 zu versteuern: Die Steuer liegt unter der Freigrenze von 20.350, also kein Soli.
+  const ohneSoli = rechne({ einkommen: { ...EINKOMMEN, zuVersteuern: "10000.00" }, anteile: [anteil({ anteil: "1", hoechsterAnteil: "1", anschaffungskosten: "0.00", wert: "50000.00" })] });
+  assert.equal(ohneSoli.steuer?.solidaritaetszuschlagCent, 0);
+  assert.match(text(ohneSoli), /Rest aus dem Bescheid bereit\. Er/);
+  assert.ok(!text(rechne({ wohnzeiten: [{ von: "2025-01-01", bis: "2026-06-30" }] })).includes("Rate"));
+  assert.ok(rechne({ rueckkehr: "2030-01-01" }).hinweise.some((h) => h.includes("Stell den Antrag früh")));
+});
+
+test("Zahlen in den Fragen stimmen mit dem Wissen überein", () => {
+  const euro = (ladeWissen("wegzug", 2026).wert("fondsKosten") / EURO).toLocaleString("de-DE");
+  assert.ok(WEGZUG_AUSSCHLUESSE.fonds.includes(`mindestens ${euro} €`));
+});
+
 test("Die Raten ergeben zusammen genau die Steuer", () => {
   const raten = ratenplan("2027-03-01", 100_000 * EURO, ladeWissen("wegzug", 2026)).map((r) => r.betragCent ?? 0);
   assert.deepEqual(raten, [1_428_574, 1_428_571, 1_428_571, 1_428_571, 1_428_571, 1_428_571, 1_428_571]);
@@ -137,7 +158,7 @@ test("Die Raten ergeben zusammen genau die Steuer", () => {
 test("Frist für die Rückkehr", () => {
   const w = ladeWissen("wegzug", 2026);
   const frist = (geplant: string) => rueckkehrfrist("2026-04-30", geplant, w);
-  assert.deepEqual(frist("2033-04-30"), { bis: "2033-04-30", hoechstensBis: "2038-04-30", geplant: "2033-04-30", urteil: "rechtzeitig" });
+  assert.deepEqual(frist("2033-04-30"), { bis: "2033-04-30", hoechstensBis: "2038-04-30", geplant: "2033-04-30", ausschuettungProzent: 25, urteil: "rechtzeitig" });
   assert.equal(frist("2033-05-01").urteil, "nur-mit-verlaengerung");
   assert.equal(frist("2038-04-30").urteil, "nur-mit-verlaengerung");
   assert.equal(frist("2038-05-01").urteil, "zu-spaet");
@@ -166,6 +187,10 @@ test("Steuererklärung und Formularzeilen", () => {
   assert.equal(w.steuererklaerungBis, "2026-07-31");
   assert.ok(w.hinweise.some((h) => h.includes("Jahreswechsel")));
   assert.match(w.eintragen.join(), /Anlage WA-ESt, Zeile 8.*Anlage G, Zeilen 82 bis 95/);
+  assert.ok(!w.eintragen.join().includes("Zeile 6"));
+  const ausland = (einkommen: Felder | null) => rechne({ umzug: { letzterTag: "2025-06-30", land: "X" }, wohnzeiten: [{ von: "1990-01-01", bis: "2025-06-30" }], einkommen }).eintragen[0] ?? "";
+  assert.match(ausland({ ...EINKOMMEN, auslandNachUmzug: "20000.00" }), /^Anlage WA-ESt, Zeile 6: /);
+  assert.match(ausland(null), /Zeile 6: /);
   assert.match(rechne().eintragen.join(), /2026 sind offen/);
 });
 

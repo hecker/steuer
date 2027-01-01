@@ -45,6 +45,7 @@
     "fondsKosten": {"wert": 50000000, "einheit": "Cent", "text": "Auch Fondsanteile mit Anschaffungskosten ab diesem Betrag lösen beim Umzug Steuer aus", "quelle": "invstg19", "stelle": "Abs. 3", "geprueft": "2027-01-01", "status": "belegt"}
   },
   "zeilen": {
+    "waEstAusland": {"zeile": 6, "kennzahl": "", "text": "Einkünfte nach dem Umzug, die Deutschland nicht besteuert. Sie zählen nur für den Steuersatz", "formular": "Anlage WA-ESt", "quelle": "elster2025", "geprueft": "2027-01-01", "status": "belegt"},
     "waEstBeteiligung": {"zeile": 8, "kennzahl": "", "text": "Umzug ins Ausland mit einer Beteiligung nach § 17 EStG: „Ja“", "formular": "Anlage WA-ESt", "quelle": "elster2025", "geprueft": "2027-01-01", "status": "belegt"},
     "waEstRueckkehr": {"zeile": 10, "kennzahl": "", "text": "Angaben zu einer geplanten Rückkehr", "formular": "Anlage WA-ESt", "quelle": "elster2025", "geprueft": "2027-01-01", "status": "belegt"},
     "anlageGVon": {"zeile": 82, "kennzahl": "", "text": "Gewinn aus den Anteilen, erste Zeile", "formular": "Anlage G", "quelle": "elster2025", "geprueft": "2027-01-01", "status": "belegt"},
