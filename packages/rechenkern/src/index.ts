@@ -74,3 +74,5 @@ export { leseAnlageKap } from "./anlage-kap/lesen.ts";
 export { type AnlageKap, type AnlageKapEintrag, type Aktienverkauf, type Kapitalrechnung, berechneAnlageKap, herkunftText } from "./anlage-kap/anlage-kap.ts";
 export { type Anlagenspiegel } from "./gmbh/anlagen.ts";
 export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz } from "./gmbh/ebilanz.ts";
+export * from "./schenkung/format.ts";
+export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";

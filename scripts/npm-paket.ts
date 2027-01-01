@@ -25,7 +25,7 @@ const INHALT = [
 
 const LIESMICH = `# steuern
 
-Deutsche Steuermeldungen selbst vorbereiten: Umsatzsteuer, EÜR, Einkommensteuer mit Lohn, Vermietung und Kapitalerträgen, Jahresabschluss kleiner GmbHs und UGs, Steuerbescheid und E-Rechnungen prüfen. Läuft nur auf deinem Rechner und sendet nichts. Keine Steuerberatung.
+Deutsche Steuermeldungen selbst vorbereiten: Umsatzsteuer, EÜR, Einkommensteuer mit Lohn, Vermietung und Kapitalerträgen, Jahresabschluss kleiner GmbHs und UGs, Schenkung- und Erbschaftsteuer, Steuerbescheid und E-Rechnungen prüfen. Läuft nur auf deinem Rechner und sendet nichts. Keine Steuerberatung.
 
 \`\`\`sh
 steuern --hilfe             # alle Befehle
