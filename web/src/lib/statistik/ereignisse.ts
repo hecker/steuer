@@ -27,9 +27,6 @@ export function beobachten(melden: Melden) {
     { capture: true },
   )
 
-  // „toggle“ steigt nicht auf, deshalb direkt am Element
-  document.querySelector<HTMLDetailsElement>('.auftrag details')?.addEventListener('toggle', (e) => (e.target as HTMLDetailsElement).open && melden('prompt_angesehen'))
-
   const merz = document.querySelector('[aria-controls$="-karikatur"]')
   if (merz)
     new MutationObserver(() => merz.getAttribute('aria-expanded') === 'true' && melden('merz_kopf_angesehen')).observe(merz, { attributeFilter: ['aria-expanded'] })

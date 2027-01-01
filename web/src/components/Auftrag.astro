@@ -8,7 +8,13 @@ const auftrag = datei.replaceAll('\r\n', '\n').trim()
 ---
 
 <div class="auftrag" role="group" aria-label="KI-Agenten öffnen">
-  <p class="rechner">Klick auf deinen KI-Agenten. Er öffnet sich mit dem fertigen Prompt.</p>
+  <p class="rechner">
+    Klick auf deinen KI-Agenten. Er öffnet sich mit dem fertigen <span class="wort"
+      ><button type="button" class="kopieren" aria-label="Prompt kopieren">Prompt</button><span class="blase"
+        ><span role="status"></span><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4.5 10.5l4 4 7.5-8.5" /></svg></span
+      ></span
+    >.
+  </p>
   <ul class="agenten rechner">
     {
       agenten.map((a) => (
@@ -35,21 +41,16 @@ const auftrag = datei.replaceAll('\r\n', '\n').trim()
         ))
     }
   </ul>
-  <div class="knoepfe">
-    <button type="button" class="senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
-    <button type="button" class="kopieren">Prompt kopieren</button>
-    <p class="meldung" role="status"><span class="rechner">Für jeden anderen Agenten, der auf deinem Rechner Befehle ausführen darf</span></p>
-  </div>
-  <details>
-    <summary>Prompt ansehen</summary>
-    <div data-auftrag>{auftrag.split('\n').map((z) => <p>{z}</p>)}</div>
-  </details>
+  <button type="button" class="senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
+  <div class="rechner" data-auftrag hidden>{auftrag.split('\n').map((z) => <p>{z}</p>)}</div>
+  <p class="meldung" role="status"></p>
 </div>
 
 <script>
   const kasten = document.querySelector<HTMLElement>('.auftrag')!
   const finde = <E extends HTMLElement>(wahl: string) => kasten.querySelector<E>(wahl)!
   const text = finde('[data-auftrag]'), kopieren = finde('.kopieren'), senden = finde('.senden'), meldung = finde('.meldung')
+  const wort = finde('.wort'), blase = finde('.blase [role=status]')
   let zurueck = 0
 
   const kopiere = async () => {
@@ -60,24 +61,24 @@ const auftrag = datei.replaceAll('\r\n', '\n').trim()
       return false
     }
   }
-  const markiere = () => {
-    // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
-    finde<HTMLDetailsElement>('details').open = true
-    getSelection()!.selectAllChildren(text)
-    meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
-  }
-  const zeige = (knopf: HTMLElement) => {
+  const zeige = (knopf: HTMLElement, dauer = 6000) => {
     clearTimeout(zurueck)
     kasten.querySelector('[data-fertig]')?.removeAttribute('data-fertig')
+    blase.textContent = knopf === wort ? 'kopiert' : ''
     knopf.dataset.fertig = ''
-    kopieren.textContent = knopf === kopieren ? 'Kopiert' : 'Prompt kopieren'
-    zurueck = window.setTimeout(() => (knopf.removeAttribute('data-fertig'), (kopieren.textContent = 'Prompt kopieren')), 6000)
+    zurueck = window.setTimeout(() => (knopf.removeAttribute('data-fertig'), (blase.textContent = '')), dauer)
   }
 
+  // Das Wort im Satz kopiert den Prompt. Zu sehen ist er nur, wenn das nicht geht.
   kopieren.addEventListener('click', async () => {
-    if (!(await kopiere())) return markiere()
-    zeige(kopieren)
-    meldung.textContent = 'Starte deinen Agenten auf dem Rechner, füg den Prompt ein und schick ihn ab.'
+    if (await kopiere()) {
+      meldung.textContent = ''
+      return zeige(wort, 2000)
+    }
+    // Ohne Zugriff auf die Zwischenablage reicht dann Strg+C
+    text.hidden = false
+    getSelection()!.selectAllChildren(text)
+    meldung.textContent = 'Der Text ist markiert. Kopier ihn mit Strg+C oder ⌘C.'
   })
 
   // Der Link öffnet den Agenten selbst. Ob das klappt, erfährt die Seite nicht, deshalb liegt der Prompt auch in der Zwischenablage.
@@ -85,8 +86,9 @@ const auftrag = datei.replaceAll('\r\n', '\n').trim()
     link.addEventListener('click', async () => {
       const name = link.dataset.agent, kopiert = await kopiere()
       if (kopiert) zeige(link)
+      else text.hidden = false
       meldung.textContent = `Öffnet sich ${name}? Dann lies den Prompt und schick ihn ab. ${
-        kopiert ? 'Sonst füg ihn selbst ein, er ist schon kopiert.' : 'Sonst nimm „Prompt kopieren“.'
+        kopiert ? 'Sonst füg ihn selbst ein, er ist schon kopiert.' : 'Sonst kopier ihn von hier.'
       }`
     })
 
