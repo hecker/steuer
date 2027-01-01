@@ -149,13 +149,20 @@ function brief(d: Schenkungsdatei, immobilien: readonly Immobilienergebnis[], fi
   ].join("\n");
 }
 
+/** Wege, die das Recht offen lässt. `hoch` ergibt die höhere Steuer und steht im Ergebnis, `niedrig` nur als Hinweis. */
+type Auslegung = "hoch" | "niedrig";
+
 /** Entlastungsbetrag. Gerundet wie in H E 19a.2 und 19a.3: Anteil und eigene Steuer nach oben, Steuer nach Klasse I nach unten. */
 function entlastung(rest: Cent, anfall: Cent, eigeneSteuer: Cent, steuerKlasse1: Cent) {
-  const hundertstel = (BigInt(rest) * 10_000n + BigInt(anfall) - 1n) / BigInt(anfall);
+  const nenner = BigInt(Math.max(rest, anfall));
+  const hundertstel = (BigInt(rest) * 10_000n + nenner - 1n) / nenner;
   const eigenCent = Number((BigInt(eigeneSteuer) * hundertstel + 999_999n) / 1_000_000n) * 100;
   const klasse1Cent = Number((BigInt(steuerKlasse1) * hundertstel) / 1_000_000n) * 100;
   return { anteilProzent: Number(hundertstel) / 100, eigenCent, klasse1Cent, entlastungCent: Math.min(eigeneSteuer, Math.max(0, eigenCent - klasse1Cent)) };
 }
+
+/** Für Nebenrechnungen zur ersten Steuer */
+const ohneVerstoss = (f: Schenkungsdatei["firmenanteil"]): Schenkungsdatei["firmenanteil"] => f && { ...f, stand: null, verstoss: null };
 
 function zugewinnhinweise(d: Schenkungsdatei, nichtAbgezogen: Cent, freiCent: Cent, ohneGegenstaendeCent: Cent, steuerCent: Cent): string[] {
   return [
@@ -192,7 +199,7 @@ function rechneNachsteuer(d: Schenkungsdatei, heute: Tag, folge: Verstossfolge, 
   };
 }
 
-function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlastungCent: Cent }) | null = null): Schenkungsergebnis {
+function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlastungCent: Cent }) | null = null, auslegung: Auslegung = "hoch"): Schenkungsergebnis {
   const wissen = ladeWissen("schenkung", jahrVon(d.am));
   const { klasse, freibetragCent } = einordnung(d.verhaeltnis, d.art, wissen);
   const hinweise: string[] = [];
@@ -200,6 +207,8 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
   const vorVerstoss = d.firmenanteil ? berechneFirmenanteil(d.firmenanteil, d.am, heute, wissen) : null;
   const folge = d.firmenanteil && vorVerstoss && !korrektur ? verstossfolge(d.firmenanteil, vorVerstoss, heute, klasse, wissen) : null;
   const firma = vorVerstoss && korrektur ? { ...vorVerstoss, steuerfreiCent: korrektur.steuerfreiCent, restCent: korrektur.entlastetCent } : vorVerstoss;
+  if (folge && d.steuerUebernahme) throw new SteuernFehler("Nicht unterstützt: Nach dem Erwerb gab es einen Verstoß gegen die Regeln für Firmenvermögen, und die Steuer hat jemand anderes übernommen. Ob das auch für die Nachsteuer gilt, hängt von eurer Vereinbarung ab (R E 13a.1 Abs. 3 ErbStR). Bitte an eine Steuerberatung wenden. Für die Anzeige beim Finanzamt läuft meist nur ein Monat (§ 13a Abs. 7 ErbStG).");
+  if (folge && d.pflege && klasse !== 1 && ((firma?.restCent ?? 0) > 0 || folge.korrekturen.some((k) => k.entlastetCent > 0))) throw new SteuernFehler("Nicht unterstützt: Nach dem Erwerb gab es einen Verstoß gegen die Regeln für Firmenvermögen, und es gibt den Freibetrag für Pflege in Steuerklasse II oder III. Wie hoch die Entlastung nach § 19a ErbStG ist, ist dann offen, und damit auch die Nachsteuer. Bitte an eine Steuerberatung wenden. Für die Anzeige beim Finanzamt läuft meist nur ein Monat (§ 13a Abs. 7 ErbStG).");
   if (firma) hinweise.push(...firma.hinweise);
   const versorgungsrest = gekuerzterVersorgungsfreibetrag(d, wissen);
   hinweise.push(...versorgungsrest.hinweise);
@@ -219,9 +228,9 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
   ];
   const nichtAbgezogen = nichtAbziehbar({ positionen: [...d.positionen, ...(d.gegenstaende ? [{ was: "Gegenstände", betrag: d.gegenstaende.hausrat + d.gegenstaende.andere, steuerfrei: null, formular: null }] : [])], abzuege: d.abzuege }, einzelne, firma);
   if (nichtAbgezogen > 0) erwerb.push({ text: "Nicht abziehbar: Anteil der Schulden, der auf Steuerfreies entfällt", betragCent: nichtAbgezogen });
-  // Nur Schulden, die zu einem Gegenstand gehören, gehen ab. Freibeträge und alle anderen Schulden und Kosten nicht (R E 19a.2 Abs. 1 Satz 3 und 4)
-  const vermoegensanfall = (firma ? firma.wertCent - firma.steuerfreiCent : 0) + summe(immobilien.map((i) => i.restCent))
-    + summe(d.positionen.map((p) => p.betrag)) - summe(d.abzuege.filter((a) => a.art === "position").map((a) => a.betrag));
+  // Steuerfreies zählt nicht mit, und nur Schulden, die zu einem Gegenstand gehören, gehen ab. Freibeträge und alle anderen Schulden und Kosten nicht (R E 19a.2 Abs. 1 Satz 3 und 4)
+  let vermoegensanfall = (firma ? firma.wertCent - firma.steuerfreiCent : 0) + summe(immobilien.map((i) => i.restCent))
+    + summe(d.positionen.filter((p) => !p.steuerfrei).map((p) => p.betrag)) + (d.gegenstaende ? d.gegenstaende.hausrat + d.gegenstaende.andere : 0) - (gegenstaende?.befreitCent ?? 0) - summe(d.abzuege.filter((a) => a.art === "position").map((a) => a.betrag));
   if (d.erbfallkosten) {
     const { nachgewiesen, pauschale } = d.erbfallkosten;
     const abzug = Math.max(nachgewiesen, pauschale);
@@ -231,14 +240,17 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
   if (d.pflege) {
     const { freiCent, schritte } = rechnePflege(d.pflege, befreiung);
     rechnung.push({ titel: "Freibetrag für Pflege (§ 13 Abs. 1 Nr. 9 ErbStG)", schritte });
-    erwerb.push({ text: "Freibetrag für Pflege, höchstens der Erwerb", betragCent: -Math.min(freiCent, bisher()) });
+    const frei = Math.min(freiCent, bisher());
+    erwerb.push({ text: "Freibetrag für Pflege, höchstens der Erwerb", betragCent: -frei });
+    // R E 19a.2 Abs. 1 Satz 3 nennt alle Befreiungen nach § 13, R E 10.1 zieht diese erst nach dem Vermögensanfall ab
+    if (auslegung === "niedrig") vermoegensanfall -= frei;
   }
   // Ob etwas eine Obergrenze ist, zählt nur, wenn am Ende Steuer bleibt.
   let zugewinnCent = 0;
   let zumZugewinn = (_: Cent): string[] => [];
   if (d.zugewinn) {
-    const befreit = summe(einzelne.map((i) => i.befreitCent - (i.lastenCent - i.abziehbarCent))) + (gegenstaende?.befreitCent ?? 0);
-    const erworben = summe([...d.positionen.map((p) => p.betrag), d.gegenstaende?.hausrat ?? 0, d.gegenstaende?.andere ?? 0, ...einzelne.map((i) => i.wertCent - i.lastenCent), ...d.abzuege.map((a) => -a.betrag)]);
+    const befreit = summe(einzelne.map((i) => i.befreitCent - (i.lastenCent - i.abziehbarCent))) + (firma?.steuerfreiCent ?? 0) + (gegenstaende?.befreitCent ?? 0);
+    const erworben = summe([firma?.wertCent ?? 0, ...d.positionen.map((p) => p.betrag), d.gegenstaende?.hausrat ?? 0, d.gegenstaende?.andere ?? 0, ...einzelne.map((i) => i.wertCent - i.lastenCent), ...d.abzuege.map((a) => -a.betrag)]);
     const nachlass = d.zugewinn.steuerwert + d.zugewinn.vertraege;
     if (erworben > nachlass) throw new SteuernFehler(`Die Angaben passen nicht zusammen: Du bekommst nach Schulden ${alsText(erworben)}, aber „steuerwert“ und „vertraege“ unter „zugewinn“ sind zusammen nur ${alsText(nachlass)}. Bitte prüfen.`);
     const { freiCent, schritte } = rechneZugewinn(d.zugewinn, d.am, befreit);
@@ -252,12 +264,16 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
     const ohne = bisher();
     const netto = abgerundet(ohne - Math.min(versorgungsrest.freiCent, ohne) - freibetragCent);
     const darauf = steuer(netto, klasse, wissen);
+    const ohneEntlastung = darauf.steuerCent;
+    const mindert = auslegung === "niedrig" && firma && firma.restCent > 0 && klasse !== 1 ? entlastung(firma.restCent, vermoegensanfall, ohneEntlastung, steuer(netto, 1, wissen).steuerCent).entlastungCent : 0;
+    const uebernommen = ohneEntlastung - mindert;
     rechnung.push({ titel: "Übernommene Steuer (§ 10 Abs. 2 ErbStG)", schritte: [
       { text: "Erwerb ohne die Steuer", betragCent: ohne },
       { text: "Zu versteuern nach Freibeträgen, auf 100 € abgerundet", betragCent: netto },
-      { text: `Steuer darauf, ${darauf.satz} %${darauf.haerteausgleich ? " mit Härteausgleich" : ""}`, betragCent: darauf.steuerCent },
+      { text: `Steuer darauf, ${darauf.satz} %${darauf.haerteausgleich ? " mit Härteausgleich" : ""}`, betragCent: ohneEntlastung },
     ] });
-    erwerb.push({ text: "Übernommene Steuer, zählt als weiteres Geschenk", betragCent: darauf.steuerCent });
+    erwerb.push({ text: "Übernommene Steuer, zählt als weiteres Geschenk", betragCent: uebernommen });
+    if (auslegung === "hoch") vermoegensanfall += uebernommen;
     hinweise.push(`Die Steuer zahlt jemand anderes. Deshalb zählt sie selbst zum Erwerb, aber nur einmal. ${d.art === "schenkung" ? "Das gilt, wenn es zur Schenkung so vereinbart ist. " : ""}Zahlt diese Person nicht, kann sich das Finanzamt trotzdem an den Empfänger halten (§ 20 Abs. 1 ErbStG).`);
   }
   const wertCent = bisher();
@@ -348,15 +364,22 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
     hinweise.push(`Gerechnet sind ${alsText(steuerCent)}. Bis ${alsText(wissen.wert("kleinbetrag"))} setzt das Finanzamt keine Steuer fest (§ 22 ErbStG).`);
     steuerCent = 0;
   }
-  hinweise.push(...zumZugewinn(steuerCent), ...auslandshinweise(d, anrechnung, fruehere.length > 0, steuerCent));
+  hinweise.push(...auslandshinweise(d, anrechnung, fruehere.length > 0, steuerCent));
   if (steuerCent > 0 && versorgungsrest.schritte.length > 0 && d.versorgung && d.versorgung.renten.length > 0) hinweise.push("Beginnt eine Rente erst nach dem Sterbevierteljahr oder später, ist das nicht abgezinst. R E 17 ErbStR nennt dafür keinen Abzug. Die Steuer kann dadurch etwas zu hoch sein.");
 
+  const offeneEntlastung = firma !== null && firma.restCent > 0 && klasse !== 1 && !korrektur && auslegung === "hoch" && (d.pflege !== null || d.steuerUebernahme);
+  const niedrigerCent = offeneEntlastung ? rechne({ ...d, firmenanteil: ohneVerstoss(d.firmenanteil) }, heute, null, "niedrig").steuerCent : steuerCent;
+  if (niedrigerCent < steuerCent) {
+    hinweise.push(`Wie ${[d.pflege && "der Freibetrag für Pflege", d.steuerUebernahme && "die übernommene Steuer"].filter((x) => x).join(" und ")} bei der Entlastung für Firmenvermögen zählt, ist für uns nicht amtlich belegt (§ 19a Abs. 3 ErbStG). Die Steuer ist deshalb eine Obergrenze. Günstiger gerechnet wären es ${alsText(niedrigerCent)}.`);
+  }
   const nachsteuer = folge ? rechneNachsteuer(d, heute, folge, { steuerCent, entlastungCent }) : null;
 
+  if (nachsteuer && d.zugewinn && (nichtAbgezogen > 0 || (gegenstaende?.befreitCent ?? 0) > 0)) nachsteuer.hinweise.push("Auch der Zugewinnausgleich ist neu gerechnet. Die bisherige Steuer hier ist eine Obergrenze. Steht im Bescheid weniger, ist die Nachsteuer höher. Zieh dafür den Betrag aus dem Bescheid von der neuen Steuer ab.");
+  hinweise.push(...zumZugewinn(Math.max(steuerCent, nachsteuer?.neueSteuerCent ?? 0)));
   const mitNachsteuer = (nachsteuer?.nachsteuerCent ?? 0) > 0;
-  if (d.verhaeltnis === "ehepartner" && d.art === "erbfall" && (steuerCent > 0 || mitNachsteuer) && !d.zugewinn) hinweise.push(`Ohne Ehevertrag ist meist ein Teil als Zugewinnausgleich steuerfrei (§ 5 ErbStG). Der ist hier nicht abgezogen. Die Steuer ist dann eine Obergrenze.${mitNachsteuer ? " Das gilt auch für die neue Steuer nach dem Verstoß. Die Nachsteuer kann deshalb viel niedriger sein, auch null." : ""}${d.firmenanteil ? " Zusammen mit einem Firmenanteil rechnet das Programm ihn nicht." : ` Mit dem Abschnitt „zugewinn“ rechnet das Programm ihn${d.ausland?.steuern.length ? ", aber nicht zusammen mit Steuer aus dem Ausland" : ""}.`}`);
+  if (d.verhaeltnis === "ehepartner" && d.art === "erbfall" && (steuerCent > 0 || mitNachsteuer) && !d.zugewinn) hinweise.push(`Ohne Ehevertrag ist meist ein Teil als Zugewinnausgleich steuerfrei (§ 5 ErbStG). Der ist hier nicht abgezogen. Die Steuer ist dann eine Obergrenze.${mitNachsteuer ? " Das gilt auch für die neue Steuer nach dem Verstoß. Die Nachsteuer kann deshalb viel niedriger sein, auch null." : ""} Mit dem Abschnitt „zugewinn“ rechnet das Programm ihn${d.ausland?.steuern.length ? ", aber nicht zusammen mit Steuer aus dem Ausland" : ""}.`);
   if (d.pflege) hinweise.push("Den Freibetrag für Pflege gibt es nur, soweit das Geschenk oder Erbe ein angemessener Lohn dafür ist. Das entscheidet das Finanzamt. Sammle Nachweise: Pflegegrad oder Attest, Art und Dauer der Hilfe.");
-  const ohneGeschenkbefreiungCent = d.positionen.some((p) => p.steuerfrei) ? rechne({ ...d, positionen: d.positionen.map((p) => ({ ...p, steuerfrei: null })) }, heute).steuerCent : null;
+  const ohneGeschenkbefreiungCent = d.positionen.some((p) => p.steuerfrei) ? rechne({ ...d, firmenanteil: ohneVerstoss(d.firmenanteil), positionen: d.positionen.map((p) => ({ ...p, steuerfrei: null })) }, heute).steuerCent : null;
   if (ohneGeschenkbefreiungCent !== null) hinweise.push(`Für übliche Geschenke, Unterhalt und Ausbildung gibt es keinen festen Betrag. Es kommt auf Anlass und Vermögen an, und das Finanzamt entscheidet. Zu viel Unterhalt ist ganz steuerpflichtig, nicht nur der Teil darüber (§ 13 Abs. 2 ErbStG). Ohne diese Befreiung wäre die Steuer ${alsText(ohneGeschenkbefreiungCent)}.`);
   hinweise.push(...adoptionshinweise(d));
   if (klasse !== 1 && !d.adoption) hinweise.push("Gab es in der Familie eine Adoption? Dann kann eine günstigere Steuerklasse gelten (§ 15 Abs. 1a ErbStG). Mit dem Abschnitt „adoption“ prüft das Programm, welches Verhältnis gilt. Die Frist für die Anzeige läuft trotzdem weiter.");
@@ -369,7 +392,7 @@ function rechne(d: Schenkungsdatei, heute: Tag, korrektur: (Korrektur & { entlas
 
   if (d.art === "schenkung" && d.am > heute) hinweise.push(`Ist vor der Schenkung eine Rechtsfrage offen? ${AUSKUNFT_VORHER}`);
 
-  const ohneFamilienheimCent = d.art === "erbfall" && d.immobilien.some((i) => i.familienheim) ? rechne({ ...d, firmenanteil: d.firmenanteil && { ...d.firmenanteil, stand: null, verstoss: null }, immobilien: d.immobilien.map((i) => ({ ...i, familienheim: null })) }, heute).steuerCent : null;
+  const ohneFamilienheimCent = d.art === "erbfall" && d.immobilien.some((i) => i.familienheim) ? rechne({ ...d, firmenanteil: ohneVerstoss(d.firmenanteil), immobilien: d.immobilien.map((i) => ({ ...i, familienheim: null })) }, heute).steuerCent : null;
   const zuImmobilien = d.immobilien.length > 0 ? immobilienhinweise(d, heute, steuerCent, ohneFamilienheimCent) : { hinweise: [], termine: [] };
   hinweise.push(...zuImmobilien.hinweise);
 
