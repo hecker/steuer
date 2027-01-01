@@ -62,7 +62,7 @@ pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json      # auch --json
 pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1   # Zusammenfassende Meldung, auch --json
 pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
-pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste
+pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml                # auch PDF mit Rechnungsdaten, --json
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml  # auch --json, --angaben
 pnpm steuern anteilstausch beispiel/anteilstausch-2026.json       # auch --json, --schreiben

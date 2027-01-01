@@ -109,6 +109,7 @@
 - Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
 - Zuschreibungen, Sachanlagen, Bestände in Fremdwährung
 - Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
+- E-Bilanz-Datei: Überleitung bei abweichender Steuerbilanz, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf nach früherer Abschreibung
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
@@ -184,4 +185,4 @@
 - Einkommensteuererklärung, Lohnsteuer
 - Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind
 - Personengesellschaften, z. B. GbR
-- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung, E-Bilanz-Datei
+- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf

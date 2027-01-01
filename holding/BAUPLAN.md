@@ -45,7 +45,7 @@ Körperschaftsteuer, Gewerbesteuer und Kapitalertragsteuer tippt man in „Mein 
 
 ## 4. Reihenfolge
 
-Punkte 1 bis 6 sind umgesetzt, mit diesen Lücken: Ausfüllhilfe meist ohne Zeilen, kein Entwurf für Anhang und Beschluss, kein Import von Kontoauszügen, Saldenliste noch nicht mit myebilanz ausprobiert.
+Punkte 1 bis 6 sind umgesetzt, mit diesen Lücken: Ausfüllhilfe meist ohne Zeilen, kein Entwurf für Anhang und Beschluss, kein Import von Kontoauszügen, Saldenliste noch nicht mit myebilanz ausprobiert, E-Bilanz-Datei (`--ebilanz`) noch nicht mit ERiC geprüft.
 
 1. **Doppelte Buchführung:** Konten, Buchungen, Anfangssalden, Saldenliste. Test: `buchungen.csv` ergibt die Bilanz aus `loesung.json`.
 2. **Steuern:** § 8b, Körperschaftsteuer, Soli, Gewerbesteuer, Verluste, Steuerrückstellung. Test: `loesung.json` und `pruefaelle.json`.

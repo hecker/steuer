@@ -156,6 +156,7 @@ export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
   "Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag",
   "Zuschreibungen, Sachanlagen, Bestände in Fremdwährung",
   "Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten",
+  "E-Bilanz-Datei: Überleitung bei abweichender Steuerbilanz, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf nach früherer Abschreibung",
 ];
 
 function berechneKst(h: Holding, j: Journal, merk: Merkposten, ergebnisVorSteuern: Cent, dividenden: readonly Dividendensteuer[]): Koerperschaftsteuer {

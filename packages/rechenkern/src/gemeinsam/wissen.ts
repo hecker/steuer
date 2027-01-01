@@ -8,6 +8,7 @@ import rechnung2025 from "../../wissen/2025/rechnung.json" with { type: "json" }
 import umsatzsteuer2025 from "../../wissen/2025/umsatzsteuer.json" with { type: "json" };
 import anteilstausch2026 from "../../wissen/2026/anteilstausch.json" with { type: "json" };
 import ausschuettung2026 from "../../wissen/2026/ausschuettung.json" with { type: "json" };
+import ebilanz2026 from "../../wissen/2026/ebilanz.json" with { type: "json" };
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
 import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
@@ -55,6 +56,21 @@ export interface Formularzeile {
   status: string;
 }
 
+/** Position der Taxonomie und die Seite, auf der ihr Wert positiv ist: "soll" oder "haben" */
+export type Taxonomieposition = readonly string[];
+
+/** Auszug aus der amtlichen HGB-Taxonomie für die E-Bilanz einer kleinen Holding */
+export interface EBilanzwissen {
+  /** Datum der Taxonomie, Teil der Namensräume */
+  stand: string;
+  konten: Record<string, Taxonomieposition>;
+  ergebnisverwendung: Record<string, Taxonomieposition>;
+  /** Position zu Oberposition und Vorzeichen in der Summe */
+  summen: Record<string, readonly (string | number)[]>;
+  /** Mussfelder für Körperschaften mit Gesamtkostenverfahren. Ohne Wert werden sie leer übermittelt. */
+  pflicht: Record<"bilanz" | "guv" | "betriebsvermoegen" | "ergebnisverwendung" | "anlagen", readonly string[]>;
+}
+
 /** Eine Wissensdatei: ein Thema in einem Steuerjahr. Neue Themen sind neue Dateien. */
 export interface Wissensdatei {
   jahr: number;
@@ -64,6 +80,7 @@ export interface Wissensdatei {
   zeilen: Record<string, Formularzeile>;
   /** Aufbau der USt-IdNr. nach dem Länderkürzel, als regulärer Ausdruck */
   ustIdNr?: Record<string, string>;
+  ebilanz?: EBilanzwissen;
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
@@ -73,6 +90,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   koerperschaftsteuer2025, koerperschaftsteuer2026,
   gewerbesteuer2025, gewerbesteuer2026,
   ausschuettung2025, ausschuettung2026,
+  // Die Taxonomie 6.9 gilt auch für 2025 (BMF-Schreiben vom 10.06.2025).
+  { ...ebilanz2026, jahr: 2025 }, ebilanz2026,
   fristen2025, fristen2026,
   zusammenfassend2025, zusammenfassend2026, zusammenfassend2027,
   rechnung2025, rechnung2026, rechnung2027,
@@ -112,7 +131,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung",
-  koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding",
+  koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding", ebilanz: "E-Bilanz",
 };
 
 export function ladeWissen(thema: string, jahr: number): Wissen {

@@ -4,6 +4,10 @@ Was sich an Ergebnissen ändert und welche Fehler im Programm waren. Freigegeben
 
 Eine fehlerhafte Version trägt hier eine Warnung direkt unter ihrer Nummer.
 
+## Noch nicht freigegeben
+
+- **E-Bilanz-Datei für die kleine Holding** (2025 und 2026): `holding <datei> --ebilanz` schreibt Bilanz, Gewinn- und Verlustrechnung, alle Konten, Anlagenspiegel und Betriebsvermögensvergleich als XBRL-Datei. Sie ist ein Entwurf: ERiC, das Prüfprogramm der Finanzverwaltung, hat sie noch nicht geprüft. Dafür gibt es in der Holdingdatei den neuen Abschnitt `ebilanz`, er ist freiwillig. Bisherige Ergebnisse ändern sich nicht.
+
 ## 0.1.0 (01.01.2027)
 
 Die erste Freigabe. Hast du das Programm schon vorher benutzt, lies zuerst „Falsche Ergebnisse vor dieser Freigabe“.

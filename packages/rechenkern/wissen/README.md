@@ -42,6 +42,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding: Ob die 800 € beim Wahlrecht zur Abgrenzung mit oder ohne nicht abziehbare Umsatzsteuer zählen. Im Zweifel verteilt das Programm die Kosten.
 - Holding: Wie ein SAFE beim Investor und die Wandlung eines Wandeldarlehens steuerlich behandelt werden. Das Programm rechnet nur mit einer bewusst gewählten Annahme.
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.
+- E-Bilanz: Ob ERiC, das Prüfprogramm der Finanzverwaltung, die Datei annimmt. Geprüft ist sie gegen Schema und Rechenregeln der amtlichen Taxonomie 6.9. Die Liste der Mussfelder ist aus den Angaben der Taxonomie abgeleitet und mit einer amtlichen Beispieldatei verglichen.
+- E-Bilanz: Ob für Jahresüberschuss und Bilanzgewinn in der Bilanz ein Kontennachweis nötig ist. Sie haben kein eigenes Konto, das Programm übermittelt deshalb keinen.
+- E-Bilanz: Zu welcher Position einzelne Konten gehören, ist nicht für jedes Konto amtlich geregelt, z. B. Soli bei Forderungen und Rückstellungen. Die Zuordnung steht in `2026/ebilanz.json`.
 - Anteilstausch: Ob der letzte Nachweis noch verlangt wird, wenn er erst im achten Kalenderjahr fällig wäre. Das Programm rät dazu, ihn abzugeben.
 - Anteilstausch: Ob sich das Ende der Sperrfrist auf den nächsten Werktag verschiebt (§ 108 Abs. 3 AO). Für die Tage dazwischen steht „vorher klären“.
 - Anteilstausch: Ob es bei einem verpassten Nachweis Wiedereinsetzung gibt (§ 110 AO), und ob für den Einbringungsgewinn II der Freibetrag nach § 17 Abs. 3 EStG gilt. Das Programm zieht keinen ab.

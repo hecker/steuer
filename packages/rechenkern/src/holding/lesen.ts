@@ -1,11 +1,11 @@
 import { leseJson } from "../buchungen/json.ts";
 import { Leser, istObjekt } from "../buchungen/lesen.ts";
-import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
-  ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, EIN_PROZENT, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
+  ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, type EBilanzangaben, EIN_PROZENT, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
   HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Vorjahr,
   WANDLUNG_ANNAHMEN, type Wahlrechte, type Wertminderung, type Zahlung, ZINSMETHODEN, ZWECKE,
 } from "./format.ts";
@@ -330,6 +330,23 @@ function doppelte(werte: readonly string[]): string[] {
   return [...new Set(werte.filter((w, i) => werte.indexOf(w) !== i))];
 }
 
+function leseEBilanz(l: HoldingLeser, jahr: number): EBilanzangaben {
+  const steuernummer = l.text("steuernummer");
+  // Die fünfte Stelle ist im bundeseinheitlichen Format immer 0.
+  if (!/^\d{4}0\d{8}$/.test(steuernummer)) l.melde("„steuernummer“ muss die 13-stellige Nummer aus „Mein ELSTER“ sein, nur Ziffern, die fünfte ist 0.");
+  const plz = l.text("plz");
+  if (!/^\d{5}$/.test(plz)) l.melde("„plz“ muss fünf Ziffern haben.");
+  const vorjahrBeginn = l.tag("vorjahrBeginn");
+  if (jahrVon(vorjahrBeginn) !== jahr - 1) l.melde(`„vorjahrBeginn“ muss im Jahr ${jahr - 1} liegen. Meist ist es "${tag(jahr - 1, 1, 1)}".`);
+  const angaben = {
+    steuernummer, plz, vorjahrBeginn,
+    strasse: l.text("strasse"), hausnummer: l.text("hausnummer"), ort: l.text("ort"), geschaeftstaetigkeit: l.text("geschaeftstaetigkeit"),
+    fruehereAbschreibungen: l.liste("fruehereAbschreibungen", (a) => ({ beteiligung: a.text("beteiligung"), betrag: a.groesserNull("betrag") })),
+  };
+  l.unbekannteFelder();
+  return angaben;
+}
+
 /** Regeln, die mehrere Angaben zugleich betreffen */
 function pruefe(h: Holding, fehler: string[]): void {
   for (const n of doppelte([...h.beteiligungen, ...h.darlehen].map((x) => x.konto))) fehler.push(`Das Konto ${n} ist mehrfach vergeben.`);
@@ -340,6 +357,11 @@ function pruefe(h: Holding, fehler: string[]): void {
   for (const v of [...h.vorgaenge, ...h.jahresende.wertminderungen]) {
     if ("beteiligung" in v && !beteiligungen.has(v.beteiligung)) fehler.push(`Die Beteiligung „${v.beteiligung}“ fehlt in der Liste „beteiligungen“.`);
     if ("darlehen" in v && !darlehen.has(v.darlehen)) fehler.push(`Das Darlehen „${v.darlehen}“ fehlt in der Liste „darlehen“.`);
+  }
+  const frueher = h.ebilanz?.fruehereAbschreibungen ?? [];
+  for (const n of doppelte(frueher.map((x) => x.beteiligung))) fehler.push(`ebilanz: Für „${n}“ gibt es mehrere frühere Abschreibungen. Bitte zusammenzählen.`);
+  for (const { beteiligung: name } of frueher) {
+    if (!h.beteiligungen.some((b) => b.name === name && b.anteilJahresbeginn > 0)) fehler.push(`ebilanz: „${name}“ hat eine frühere Abschreibung, steht aber am Jahresanfang nicht in der Liste „beteiligungen“.`);
   }
   for (const n of doppelte(h.jahresende.wertminderungen.map((x) => x.beteiligung))) fehler.push(`Für „${n}“ gibt es mehrere Wertminderungen.`);
 
@@ -443,8 +465,9 @@ export function leseHolding(json: string): Holding {
     wertminderungen: e.liste("wertminderungen", leseWertminderung),
   };
   e.unbekannteFelder();
+  const ebilanz = kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr) : null;
   kopf.unbekannteFelder();
-  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende };
+  const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, vorjahr, beteiligungen, darlehen, vorgaenge, jahresende, ebilanz };
   if (fehler.length === 0) pruefe(holding, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return holding;

@@ -8,6 +8,7 @@ Du beschreibst, **was passiert ist**. Die doppelte Buchführung macht das Progra
 pnpm steuern holding <datei>                 # zum Lesen
 pnpm steuern holding <datei> --json          # zur Weiterverarbeitung
 pnpm steuern holding <datei> --saldenliste   # Konten für ein E-Bilanz-Programm
+pnpm steuern holding <datei> --ebilanz       # E-Bilanz als XBRL-Datei (Entwurf)
 ```
 
 ## Grundregeln
@@ -193,6 +194,35 @@ Das Programm bucht die geschuldete Steuer, zeigt jede Rechnung mit Begründung u
 - `wertminderungen`: `beteiligung`, `wert` (neuer Wert), `dauerhaft` (muss `true` sein), `nachweis`
 
 Zinsen, Abgrenzungen, Steuern und die Rücklage der UG bucht das Programm selbst.
+
+## `ebilanz`
+
+Nur für `--ebilanz` nötig.
+
+```json
+"ebilanz": {
+  "steuernummer": "9999012345678",
+  "strasse": "Beispielweg",
+  "hausnummer": "1",
+  "plz": "12345",
+  "ort": "Musterstadt",
+  "geschaeftstaetigkeit": "Halten von Beteiligungen",
+  "vorjahrBeginn": "2025-01-01",
+  "fruehereAbschreibungen": []
+}
+```
+
+- `steuernummer`: 13 Ziffern, so wie „Mein ELSTER“ sie zeigt. Die fünfte ist immer 0.
+- `vorjahrBeginn`: meist der 1. Januar. Begann die Gesellschaft erst im Vorjahr, der Tag des Beginns.
+- `fruehereAbschreibungen`: Abschreibungen aus Vorjahren auf Beteiligungen, die am 1. Januar noch da waren, je Beteiligung eine Summe: `{"beteiligung": "…", "betrag": "3000,00"}`. Gab es keine, `[]` schreiben.
+
+```sh
+pnpm -s steuern holding <datei> --ebilanz > ebilanz.xml
+```
+
+Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie 6.9, für 2025 und 2026.
+
+**Sie ist ein Entwurf.** Schema und Rechenregeln der Taxonomie sind geprüft, das Prüfprogramm ERiC der Finanzverwaltung noch nicht. Das Programm versendet nichts. Weicht die Steuer bei der Abgrenzung von der Handelsbilanz ab, bricht `--ebilanz` ab: Dafür fehlt die Überleitungsrechnung.
 
 ## Saldenliste für die E-Bilanz
 

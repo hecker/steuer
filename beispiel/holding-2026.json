@@ -79,5 +79,15 @@
     "bank": "94579,50",
     "rueckstellungAbschluss": "500,00",
     "wertminderungen": [{"beteiligung": "Dünenfunk GmbH", "wert": "5000,00", "dauerhaft": true, "nachweis": "Insolvenzantrag im November 2026"}]
+  },
+  "ebilanz": {
+    "steuernummer": "9999012345678",
+    "strasse": "Beispielweg",
+    "hausnummer": "1",
+    "plz": "12345",
+    "ort": "Musterstadt",
+    "geschaeftstaetigkeit": "Halten von Beteiligungen",
+    "vorjahrBeginn": "2025-01-01",
+    "fruehereAbschreibungen": []
   }
 }

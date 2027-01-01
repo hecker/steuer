@@ -196,6 +196,22 @@ export interface Wertminderung {
   nachweis: string;
 }
 
+/** Angaben, die nur die E-Bilanz braucht */
+export interface EBilanzangaben {
+  /** 13 Stellen, wie im ELSTER-Format */
+  steuernummer: string;
+  strasse: string;
+  hausnummer: string;
+  plz: string;
+  ort: string;
+  /** Womit sich die Gesellschaft beschäftigt, in Worten */
+  geschaeftstaetigkeit: string;
+  /** Meist der 1. Januar, nach einer Gründung im Vorjahr später */
+  vorjahrBeginn: Tag;
+  /** Abschreibungen aus Vorjahren auf Beteiligungen, die am Jahresanfang noch da waren */
+  fruehereAbschreibungen: { beteiligung: string; betrag: Cent }[];
+}
+
 export interface Holding {
   jahr: number;
   gesellschaft: Gesellschaft;
@@ -208,4 +224,5 @@ export interface Holding {
   darlehen: Darlehen[];
   vorgaenge: HoldingVorgang[];
   jahresende: { bank: Cent; rueckstellungAbschluss: Cent; wertminderungen: Wertminderung[] };
+  ebilanz: EBilanzangaben | null;
 }
