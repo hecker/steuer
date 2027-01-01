@@ -69,6 +69,9 @@ function pruefeTage(l: HoldingLeser, d: Offenlegungsdatei, heute: Tag): void {
   } else if (d.uebermitteltAm !== null && d.festgestelltAm !== null && d.uebermitteltAm < d.festgestelltAm) {
     l.melde("„uebermitteltAm“ liegt vor „festgestelltAm“. Ein Abschluss, der vor der Feststellung eingereicht wurde, hält die Frist nicht ein. Das wird nicht unterstützt.");
   }
+  if (d.uebermitteltAm !== null && d.unterzeichnetAm !== null && d.uebermitteltAm < d.unterzeichnetAm) {
+    l.melde("„uebermitteltAm“ liegt vor „unterzeichnetAm“. Übermittelt wird erst der unterschriebene Abschluss (§ 245 HGB). Das wird nicht unterstützt.");
+  }
   const auszahlung = d.beschluss?.auszahlungAm;
   if (auszahlung && d.festgestelltAm && auszahlung < d.festgestelltAm) l.melde("„auszahlungAm“ liegt vor dem Beschluss. Vorabausschüttungen werden nicht unterstützt.");
 }

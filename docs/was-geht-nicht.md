@@ -240,6 +240,7 @@
 - XML- und XBRL-Dateien ohne Umwandlungskosten: Die amtliche Beschreibung gibt es nur nach persönlicher Freischaltung
 - Der vollständige Jahresabschluss mit Gewinn- und Verlustrechnung zum Unterschreiben. Die Datei enthält nur, was an das Unternehmensregister geht
 - Abschlüsse, die „holding“ oder „gmbh“ nicht rechnen, auch mittelgroße und große Gesellschaften
+- Kleine UG oder frühere UG, die Bilanz und Anhang einreicht, mit Gewinn und gesetzlicher Rücklage im Vorjahr, aber ohne neue Einstellung in diesem Jahr, z. B. eine UG-Holding mit Verlust nach einem Gewinnjahr
 - Gewinnrücklagen nach Wahl der Gesellschafter, Vorabausschüttungen und Ausschüttungen, die nicht nach Anteilen verteilt werden
 - Beschlüsse ohne Versammlung, mit fehlenden Gesellschaftern oder mit besonderen Regeln im Gesellschaftsvertrag
 - Einspruch gegen ein Ordnungsgeld und Wiedereinsetzung

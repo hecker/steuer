@@ -23,7 +23,9 @@ Das Programm lädt nichts hoch. `--rtf` gibt es erst, wenn der Abschluss festges
 | kleine Gesellschaft, auch jede reine Holding | Bilanz mit Buchstaben und römischen Zahlen, Anhang | nur `veroeffentlichen` |
 | nicht eindeutig | wie bei einer kleinen Gesellschaft | nur `veroeffentlichen` |
 
-Die Gewinn- und Verlustrechnung bleibt in allen Fällen privat.
+Die Gewinn- und Verlustrechnung bleibt in allen Fällen privat. Hat eine Kleinstgesellschaft einmal veröffentlicht, kann sie für dieses Jahr nicht mehr zum Hinterlegen wechseln.
+
+**Bricht ab:** Bilanz und Anhang einer UG oder früheren UG, die im Vorjahr Gewinn und eine gesetzliche Rücklage hatte und in diesem Jahr nichts einstellt, z. B. wegen eines Verlusts. Dann zeigen die beiden Bilanzen Gewinn und Vortrag verschieden.
 
 ## Grundregeln
 
@@ -38,12 +40,12 @@ Die Gewinn- und Verlustrechnung bleibt in allen Fällen privat.
 | `format` | `"steuern-offenlegung/1"` |
 | `jahr` | Geschäftsjahr, 2025 bis 2027. Es muss vorbei sein |
 | `weg` | `"hinterlegen"` oder `"veroeffentlichen"` |
-| `firma`, `sitz`, `registergericht`, `registernummer` | genau wie im Handelsregister, z. B. `"HRB 12345"` |
+| `firma`, `sitz`, `registergericht`, `registernummer` | genau wie im Handelsregister, z. B. `"HRB 12345"`. Wer als UG begonnen hat und heute mindestens 25.000 € Stammkapital hat, darf den Namen mit „UG (haftungsbeschränkt)“ behalten |
 | `geschaeftsfuehrung` | Namen aller Geschäftsführer, sie unterschreiben alle |
 | `festgestelltAm` | Tag des Beschlusses, vorher `null` |
 | `unterzeichnetAm` | Datum bei den Unterschriften unter dem Abschluss, vorher `null` |
 | `uebermitteltAm` | Tag des Hochladens, vorher `null` |
-| `forderungenUeberEinJahr` | Teil der Forderungen, der erst nach mehr als einem Jahr fällig ist, auch Kautionen und Darlehen an Gesellschafter. Ausleihungen im Anlagevermögen zählen nicht |
+| `forderungenUeberEinJahr` | Teil der Forderungen, der erst nach mehr als einem Jahr fällig ist, auch Kautionen und Darlehen an Gesellschafter. Ausleihungen im Anlagevermögen zählen nicht. Höchstens so viel wie „Forderungen und sonstige Vermögensgegenstände“ im Abschluss |
 | `schuldenUeberEinJahr` | Teil der Schulden, der erst nach mehr als einem Jahr fällig ist. Bei Raten nur der Teil, der danach gezahlt wird. Rückstellungen zählen nicht |
 | `forderungenGegenGesellschafter` | alles, was Gesellschafter der Gesellschaft schulden |
 | `schuldenGegenueberGesellschaftern` | alles, was die Gesellschaft Gesellschaftern schuldet: Darlehen, offene Gehälter, offene Rechnungen |
@@ -63,7 +65,7 @@ Die Gewinn- und Verlustrechnung bleibt in allen Fällen privat.
 | --- | --- |
 | `schuldenUeberFuenfJahre` | Teil der Schulden, der erst nach mehr als fünf Jahren fällig ist |
 | `gesicherteSchulden` | Liste mit `betrag` und `sicherheit`, z. B. Grundschuld oder verpfändetes Guthaben, sonst `[]` |
-| `verpflichtungen` | Pflichten, die nicht in der Bilanz stehen und für die Finanzlage wichtig sind, z. B. lange Mietverträge. Je Eintrag `was`, `betrag`, `gegenueberVerbundenen`, `altersversorgung` |
+| `verpflichtungen` | Pflichten, die nicht in der Bilanz stehen und für die Finanzlage wichtig sind, z. B. lange Mietverträge. Je Eintrag `was`, `betrag`, `gegenueberVerbundenen`, `altersversorgung`. Den Gesamtbetrag rechnet das Programm |
 | `weitere` | weitere Sätze für den Anhang, sonst `[]`. Sie werden veröffentlicht |
 
 Bewertung und Zahl der Arbeitnehmer schreibt das Programm selbst. Lies jeden Satz: Stimmt einer nicht, nutz die Datei nicht.
@@ -95,5 +97,5 @@ Das Unternehmensregister nimmt ohne Zusatzprogramm RTF-, Word-, Excel- und PDF-D
 
 - Größe, Bilanz und Anhang: §§ [264](https://www.gesetze-im-internet.de/hgb/__264.html), [265](https://www.gesetze-im-internet.de/hgb/__265.html), [266](https://www.gesetze-im-internet.de/hgb/__266.html), [268](https://www.gesetze-im-internet.de/hgb/__268.html), [284](https://www.gesetze-im-internet.de/hgb/__284.html), [285](https://www.gesetze-im-internet.de/hgb/__285.html), [288](https://www.gesetze-im-internet.de/hgb/__288.html) HGB
 - Offenlegung: §§ [325](https://www.gesetze-im-internet.de/hgb/__325.html), [326](https://www.gesetze-im-internet.de/hgb/__326.html), [328](https://www.gesetze-im-internet.de/hgb/__328.html), [335](https://www.gesetze-im-internet.de/hgb/__335.html) HGB
-- Gesellschafter: §§ [29](https://www.gesetze-im-internet.de/gmbhg/__29.html), [42](https://www.gesetze-im-internet.de/gmbhg/__42.html), [42a](https://www.gesetze-im-internet.de/gmbhg/__42a.html), [46](https://www.gesetze-im-internet.de/gmbhg/__46.html) bis [48](https://www.gesetze-im-internet.de/gmbhg/__48.html), [51](https://www.gesetze-im-internet.de/gmbhg/__51.html) GmbHG
+- Gesellschafter: §§ [4](https://www.gesetze-im-internet.de/gmbhg/__4.html), [5a](https://www.gesetze-im-internet.de/gmbhg/__5a.html), [29](https://www.gesetze-im-internet.de/gmbhg/__29.html), [42](https://www.gesetze-im-internet.de/gmbhg/__42.html), [42a](https://www.gesetze-im-internet.de/gmbhg/__42a.html), [46](https://www.gesetze-im-internet.de/gmbhg/__46.html) bis [48](https://www.gesetze-im-internet.de/gmbhg/__48.html), [51](https://www.gesetze-im-internet.de/gmbhg/__51.html) GmbHG
 - Dateien und Kosten: [Nutzungsbedingungen](https://www.publikations-plattform.de/order/D088.pdf), [Preisliste](https://www.publikations-plattform.de/order/D051Preisliste.pdf), [Kostenverzeichnis zum JVKostG](https://www.gesetze-im-internet.de/jvkostg/anlage.html)

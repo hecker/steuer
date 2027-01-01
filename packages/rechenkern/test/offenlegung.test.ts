@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { type Dokumentblock, type Einreichung, OFFENLEGUNG_AUSSCHLUESSE, SteuernFehler, alsRtf, bereiteOffenlegungVor } from "../src/index.ts";
+import { type Dokumentblock, type Einreichung, OFFENLEGUNG_AUSSCHLUESSE, OFFENLEGUNG_NICHT_UNTERSTUETZT, SteuernFehler, alsRtf, bereiteOffenlegungVor } from "../src/index.ts";
 import { sichtbareZeichen } from "../src/offenlegung/dokument.ts";
 
 // Testdaten werden frei verändert, auch zu ungültigen Dateien.
@@ -22,6 +22,20 @@ const holding = (aendern: (d: Datei) => void = () => {}, abschluss: (h: Datei) =
   const [d, h] = [json("offenlegung-holding-2026.json"), json("holding-2026.json")];
   aendern(d);
   abschluss(h);
+  return bereiteOffenlegungVor(JSON.stringify(d), [JSON.stringify(h)], heute);
+};
+/** Holding nur mit Bankguthaben, ohne Vorgänge */
+const leereHolding = (jahr: number, aendern: (h: Datei, d: Datei) => void, heute: string): Einreichung => {
+  const [d, h] = [json("offenlegung-holding-2026.json"), json("holding-2026.json")];
+  for (const teil of [d, h]) teil.jahr = jahr;
+  const null2 = { jahr: "0,00", vorjahr: "0,00" };
+  Object.assign(d, { forderungenUeberEinJahr: null2, schuldenUeberEinJahr: null2, forderungenGegenGesellschafter: null2, schuldenGegenueberGesellschaftern: null2, kredite: [] });
+  delete d.beschluss;
+  delete h.annahmen;
+  delete h.ebilanz;
+  h.vorjahr = { ...h.vorjahr, salden: { "1500": "100000,00", "2000": "25000,00", "2010": "75000,00" }, verlustvortragKoerperschaftsteuer: "0,00", verlustvortragGewerbesteuer: "0,00", einlagekonto: "75000,00", feststellung: `${jahr}-06-15` };
+  Object.assign(h, { beteiligungen: [], darlehen: [], vorgaenge: [], jahresende: { bank: "100000,00", rueckstellungAbschluss: "0,00", wertminderungen: [] } });
+  aendern(h, d);
   return bereiteOffenlegungVor(JSON.stringify(d), [JSON.stringify(h)], heute);
 };
 const bricht = (f: () => unknown, meldung: RegExp): void => { assert.throws(f, (e) => e instanceof SteuernFehler && meldung.test(e.meldungen.join("\n"))); };
@@ -92,7 +106,6 @@ test("UG mit gesetzlicher Rücklage: Bilanzgewinn in beiden Jahren, mit Vortrag 
   assert.equal(e.ergebnisverwendung?.neuerVortragCent, 2_952_127);
   assert.match(e.protokoll ?? "", /Gesetzliche Rücklage nach § 5a Abs\. 3 GmbHG: -16\.507,10 €/);
   bricht(() => holding((d) => { mitFirma(d); d.firma = "Muster Kranichsee GmbH"; }, ug), /UG \(haftungsbeschränkt\)/);
-  bricht(() => holding((d) => { d.firma = "Muster Kranichsee UG (haftungsbeschränkt)"; }), /mit „GmbH“/);
 });
 
 test("Frist: ein Jahr nach dem Stichtag, es zählt der Tag der Übermittlung (§ 325 Abs. 1a und 4 HGB)", () => {
@@ -107,18 +120,7 @@ test("Frist: ein Jahr nach dem Stichtag, es zählt der Tag der Übermittlung (§
 });
 
 test("Frist am Wochenende: nicht verschoben, mit Warnung", () => {
-  const e = (() => {
-    const [d, h] = [json("offenlegung-holding-2026.json"), json("holding-2026.json")];
-    for (const teil of [d, h]) teil.jahr = 2027;
-    const null2 = { jahr: "0,00", vorjahr: "0,00" };
-    Object.assign(d, { forderungenUeberEinJahr: null2, schuldenUeberEinJahr: null2, forderungenGegenGesellschafter: null2, schuldenGegenueberGesellschaftern: null2, kredite: [] });
-    delete d.beschluss;
-    delete h.annahmen;
-    delete h.ebilanz;
-    h.vorjahr = { ...h.vorjahr, salden: { "1500": "100000,00", "2000": "25000,00", "2010": "75000,00" }, verlustvortragKoerperschaftsteuer: "0,00", verlustvortragGewerbesteuer: "0,00", einlagekonto: "75000,00", feststellung: "2027-06-15" };
-    Object.assign(h, { beteiligungen: [], darlehen: [], vorgaenge: [], jahresende: { bank: "100000,00", rueckstellungAbschluss: "0,00", wertminderungen: [] } });
-    return bereiteOffenlegungVor(JSON.stringify(d), [JSON.stringify(h)], "2028-12-20");
-  })();
+  const e = leereHolding(2027, () => {}, "2028-12-20");
   // Der 31.12.2028 ist ein Sonntag.
   assert.equal(e.frist.tag, "2028-12-31");
   assert.match(e.frist.text, /ein Sonntag\. Dass sich die Frist dann verschiebt, ist nicht belegt/);
@@ -144,6 +146,7 @@ test("Tage müssen zusammenpassen", () => {
   bricht(() => laden((d) => { d.unterzeichnetAm = "2026-12-31"; }), /nicht nach dem 31\.12\.2026/);
   bricht(() => laden((d) => { d.uebermitteltAm = "2027-06-01"; }), /erst der festgestellte und unterschriebene/);
   bricht(() => laden((d) => { fertig(d); d.uebermitteltAm = "2027-05-13"; }), /liegt vor „festgestelltAm“/);
+  bricht(() => laden((d) => { fertig(d); Object.assign(d, { uebermitteltAm: "2027-05-15", unterzeichnetAm: "2027-05-16" }); }), /liegt vor „unterzeichnetAm“/);
   bricht(() => laden((d) => { delete d.festgestelltAm; }), /„festgestelltAm“ fehlt/);
   bricht(() => laden(undefined, undefined, "2026-12-31"), /noch nicht vorbei/);
 });
@@ -219,4 +222,74 @@ test("RTF: echte Tabellen, Umlaute und Sonderzeichen sicher, nichts Verbotenes",
   // Jede Klammer geht wieder zu.
   const klammern = rtf.replace(/\\[\\{}]/g, "");
   assert.equal(klammern.match(/\{/g)?.length, klammern.match(/\}/g)?.length);
+});
+
+test("Firma: jede übliche Abkürzung gilt, auch der alte Name einer UG (§ 4, § 5a Abs. 5 GmbHG)", () => {
+  const mit = (firma: string) => () => laden((d) => { d.firma = firma; });
+  for (const firma of ["Glimmer Verwaltungsgesellschaft mbH", "Glimmer Gesellschaft mbH", "Glimmer G.m.b.H.", "Glimmer G. m. b. H.", "GLIMMER GMBH", "Glimmer Ges.m.b.H.", "Glimmer-GmbH", "Glimmer Beteiligungsgesellschaft mit beschränkter Haftung", "Glimmer UG (haftungsbeschränkt)", "Glimmer UG (haftungsbeschra\u0308nkt)"]) {
+    assert.ok(saetze(laden((d) => { d.firma = firma; })) !== "", firma);
+  }
+  for (const firma of ["Glimmer", "Glimmer AG", "Glimmer UG", "Glimmer Lambhaus"]) bricht(mit(firma), /genau so lauten wie im Handelsregister/);
+  // Unter 25.000 € bleibt der Zusatz der UG Pflicht, ab 25.000 € nicht.
+  const ug = (stamm: string, ruecklage: string, firma: string) => leereHolding(2026, (h, d) => {
+    h.gesellschaft.rechtsform = "ug";
+    Object.assign(h.vorjahr.salden, { "2000": stamm, "2010": ruecklage });
+    d.firma = firma;
+  }, HEUTE);
+  bricht(() => ug("24999,00", "75001,00", "Kranichsee GmbH"), /§ 5a Abs\. 1/);
+  assert.doesNotThrow(() => ug("24999,00", "75001,00", "Kranichsee UG (haftungsbeschränkt)"));
+  assert.doesNotThrow(() => ug("25000,00", "75000,00", "Kranichsee GmbH"));
+  assert.doesNotThrow(() => ug("25000,00", "75000,00", "Kranichsee UG (haftungsbeschränkt)"));
+});
+
+test("Kleinstgesellschaft: Forderungen zählen gegen B.II, nicht gegen das ganze Umlaufvermögen", () => {
+  // B.II: 5.950,00, Vorjahr 2.380,00. Umlaufvermögen: 55.415,00 und 40.380,00
+  for (const feld of ["forderungenGegenGesellschafter", "forderungenUeberEinJahr"]) {
+    assert.ok(bilanz(laden((d) => { d[feld] = { jahr: "5950,00", vorjahr: "2380,00" }; })).some((z) => /^davon Forderungen .*\|5\.950,00\|2\.380,00$/.test(z)));
+    bricht(() => laden((d) => { d[feld] = { jahr: "5950,01", vorjahr: "0,00" }; }), /höher als der Posten „Forderungen und sonstige Vermögensgegenstände“/);
+    bricht(() => laden((d) => { d[feld] = { jahr: "0,00", vorjahr: "2380,01" }; }), /höher als der Posten „Forderungen und sonstige Vermögensgegenstände“/);
+  }
+});
+
+test("Anhang: Gesamtbetrag der sonstigen Verpflichtungen, zwei Teile gesondert (§ 285 Nr. 3a HGB)", () => {
+  const mit = (...v: [string, string, boolean, boolean][]) => saetze(holding((d) => { d.anhang.verpflichtungen = v.map(([was, betrag, gegenueberVerbundenen, altersversorgung]) => ({ was, betrag, gegenueberVerbundenen, altersversorgung })); }));
+  const einfach = mit(["Miete", "10000,00", false, false], ["Leasing", "5000,00", false, false]);
+  assert.match(einfach, /Gesamtbetrag der sonstigen finanziellen Verpflichtungen, die nicht in der Bilanz stehen: 15\.000,00 €\.\nIm Einzelnen: Miete, 10\.000,00 €; Leasing, 5\.000,00 €\./);
+  // Zusammen 18.000, Altersversorgung 1.000 + 2.000, verbundene Unternehmen 5.000 + 2.000
+  const alles = mit(["Miete", "10000,00", false, false], ["Einlage", "5000,00", true, false], ["Zusage", "1000,00", false, true], ["Zusage im Verbund", "2000,00", true, true]);
+  assert.match(alles, /stehen: 18\.000,00 €\.\nDavon für die Altersversorgung: 3\.000,00 €\.\nDavon gegenüber verbundenen oder assoziierten Unternehmen: 7\.000,00 €\./);
+  assert.doesNotMatch(mit(), /Gesamtbetrag/);
+});
+
+test("UG-Holding mit Verlust nach einem Gewinnjahr bricht ab, und der Umfang nennt es", () => {
+  const ug = (salden: Datei) => leereHolding(2026, (h, d) => {
+    h.gesellschaft.rechtsform = "ug";
+    h.vorjahr.salden = { "1500": "100000,00", "2000": "5000,00", ...salden };
+    h.jahresende.rueckstellungAbschluss = "500,00";
+    d.firma = "Kranichsee UG (haftungsbeschränkt)";
+  }, HEUTE);
+  bricht(() => ug({ "2010": "91000,00", "2015": "1000,00", "2030": "3000,00" }), /gesetzliche Rücklage gegangen.*nicht unterstützt/);
+  assert.ok(bilanz(ug({ "2010": "95000,00" })).some((z) => z.startsWith("V. Jahresfehlbetrag|-500,00")));
+  assert.ok(OFFENLEGUNG_NICHT_UNTERSTUETZT.some((t) => /UG-Holding mit Verlust nach einem Gewinnjahr/.test(t)));
+});
+
+test("Zu spät: herabgesetztes Ordnungsgeld und Vorbehalt am Wochenende (§ 335 Abs. 4 Satz 2 HGB)", () => {
+  assert.match(laden(undefined, undefined, "2028-01-03").frist.text, /sinkt das Ordnungsgeld auf 500,00 €/);
+  assert.match(laden((d) => { d.weg = "veroeffentlichen"; }, undefined, "2028-01-03").frist.text, /auf 1\.000,00 €/);
+  assert.match(holding(undefined, undefined, "2028-01-03").frist.text, /auf 1\.000,00 €/);
+  // 31.12.2028 Sonntag, 01.01.2029 Neujahr, erster Werktag also Dienstag, der 02.01.2029
+  const am = (tag: string) => leereHolding(2027, (_h, d) => { Object.assign(d, { festgestelltAm: "2028-05-14", unterzeichnetAm: "2028-05-10", uebermitteltAm: tag }); }, "2029-02-01").frist;
+  assert.match(am("2029-01-02").text, /war ein Sonntag\. Ob sich die Frist dann auf den 02\.01\.2029 verschiebt, ist nicht belegt/);
+  assert.equal(am("2029-01-02").stand, "zu-spaet");
+  assert.doesNotMatch(am("2029-01-03").text, /nicht belegt/);
+  assert.match(leereHolding(2027, () => {}, "2029-01-02").frist.text, /war ein Sonntag/);
+  // Der 31.12.2027 ist ein Freitag.
+  assert.doesNotMatch(laden(undefined, undefined, "2028-01-03").frist.text, /nicht belegt/);
+});
+
+test("Veröffentlichen ist endgültig, Vollmachten nur bei Vertretung", () => {
+  assert.match(laden((d) => { d.weg = "veroeffentlichen"; }).hinweise.join("\n"), /nicht mehr in eine Hinterlegung ändern/);
+  assert.doesNotMatch(laden().hinweise.join("\n") + holding().hinweise.join("\n"), /in eine Hinterlegung ändern/);
+  assert.doesNotMatch(laden().protokoll ?? "", /Vollmacht/);
+  assert.match(laden((d) => { d.beschluss.gesellschafter[1].vertretenDurch = "Lou Beispiel"; }).protokoll ?? "", /Vollmachten liegen in Textform vor/);
 });

@@ -62,7 +62,7 @@ export function protokollText(d: Offenlegungsdatei, z: Abschlusszahlen, v: Ergeb
       : [
         "Leitung der Versammlung: [Name]", "", "Anwesend oder vertreten:",
         ...b.gesellschafter.map((g) => `- ${person(g)}: Anteil ${alsText(g.anteil)}, ${String(g.anteil / 100).replace(/\B(?=(\d{3})+$)/g, ".")} Stimmen`),
-        "", "Alle Gesellschafter sind anwesend oder vertreten und verzichten auf Form und Frist der Einberufung. Vollmachten liegen in Textform vor.",
+        "", `Alle Gesellschafter sind anwesend oder vertreten und verzichten auf Form und Frist der Einberufung.${b.gesellschafter.some((g) => g.vertretenDurch !== null) ? " Nötige Vollmachten liegen in Textform vor." : ""}`,
       ]),
     "", "1. Jahresabschluss",
     `Der Jahresabschluss zum 31.12.${d.jahr} mit einer Bilanzsumme von ${alsText(z.bilanzsummeCent)} und einem ${ergebnisname(z.jahresergebnisCent)} von ${alsText(Math.abs(z.jahresergebnisCent))} wird festgestellt.`,

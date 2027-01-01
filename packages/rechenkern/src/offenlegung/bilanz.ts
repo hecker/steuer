@@ -7,7 +7,7 @@ import type { Zweijahresbetrag } from "./format.ts";
 
 export type Gliederungstiefe = "buchstaben" | "roemisch";
 export interface Bilanzzeile extends Zweijahresbetrag { posten: string; text: string; ebene: 1 | 2 | "davon" }
-export interface Registerbilanz { aktiva: Bilanzzeile[]; passiva: Bilanzzeile[]; summe: Zweijahresbetrag }
+export interface Registerbilanz { aktiva: Bilanzzeile[]; passiva: Bilanzzeile[]; summe: Zweijahresbetrag; forderungen: Zweijahresbetrag }
 
 const AKTIVA: Readonly<Record<string, string>> = {
   A: "Anlagevermögen", "A.I": "Immaterielle Vermögensgegenstände", "A.II": "Sachanlagen", "A.III": "Finanzanlagen",
@@ -67,18 +67,21 @@ export function registerbilanz(e: {
   const [aktivVor, passivVor] = [vorjahresposten(e.konten, e.vorjahr, "aktiv", false), vorjahresposten(e.konten, e.vorjahr, "passiv", e.mitRuecklage)];
   const gesamt = { jahr: e.summeCent, vorjahr: summe(aktivVor.map((p) => p.betragCent)) };
   if (gesamt.vorjahr !== summe(passivVor.map((p) => p.betragCent))) throw new SteuernFehler("Die Bilanz des Vorjahres geht nicht auf. Bitte „vorjahr“ in der Datei zum Abschluss prüfen.");
+  const forderungen = (liste: readonly Posten[]): Cent => summe(liste.filter((p) => roemisch(p.posten) === "B.II").map((p) => p.betragCent));
   return {
+    forderungen: { jahr: forderungen(e.aktiva), vorjahr: forderungen(aktivVor) },
     aktiva: zeilen(AKTIVA, e.aktiva, aktivVor, e.tiefe, e.mitRuecklage),
     passiva: zeilen(PASSIVA, e.passiva, passivVor, e.tiefe, e.mitRuecklage),
     summe: gesamt,
   };
 }
 
-/** Setzt „davon“-Zeilen direkt unter einen Posten. Ein Teil darf nie größer sein als das Ganze. */
-export function mitDavon(liste: Bilanzzeile[], posten: string, davon: readonly (Zweijahresbetrag & { text: string })[]): Bilanzzeile[] {
+/** Setzt „davon“-Zeilen direkt unter einen Posten. Ein Teil darf nie größer sein als das Ganze. `hoechstens` ist das Ganze, wenn die verkürzte Bilanz es nicht einzeln zeigt. */
+export function mitDavon(liste: Bilanzzeile[], posten: string, davon: readonly (Zweijahresbetrag & { text: string })[], hoechstens?: Zweijahresbetrag & { text: string }): Bilanzzeile[] {
   const da = davon.filter((d) => d.jahr !== 0 || d.vorjahr !== 0);
   const ganz = liste.find((z) => z.posten === posten && z.ebene !== "davon");
-  const zuGross = da.find((d) => d.jahr > (ganz?.jahr ?? 0) || d.vorjahr > (ganz?.vorjahr ?? 0));
-  if (zuGross) throw new SteuernFehler(`„${zuGross.text}“ ist höher als der Posten „${ganz?.text ?? posten}“ in der Bilanz. Bitte prüfen.`);
+  const grenze = hoechstens ?? ganz;
+  const zuGross = da.find((d) => d.jahr > (grenze?.jahr ?? 0) || d.vorjahr > (grenze?.vorjahr ?? 0));
+  if (zuGross) throw new SteuernFehler(`„${zuGross.text}“ ist höher als der Posten „${grenze?.text ?? posten}“ in der Bilanz. Bitte prüfen.`);
   return liste.flatMap((z) => (z === ganz ? [z, ...da.map((d): Bilanzzeile => ({ posten: "", ebene: "davon", ...d }))] : [z]));
 }

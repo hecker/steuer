@@ -1,7 +1,7 @@
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { FORMAT } from "../buchungen/format.ts";
 import { leseJson } from "../buchungen/json.ts";
-import { type Tag, keinWerktag, monatsende, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, keinWerktag, monatsende, naechsterWerktag, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -16,7 +16,7 @@ import { leseHolding } from "../holding/lesen.ts";
 import type { Groessenklasse, Offenlegung } from "../holding/offenlegung.ts";
 import { type Bilanzzeile, type Registerbilanz, mitDavon, registerbilanz } from "./bilanz.ts";
 import { type Dokumentblock, sichtbareZeichen } from "./dokument.ts";
-import { type Einreichungsweg, HAFTUNGSARTEN, OFFENLEGUNG_NICHT_UNTERSTUETZT, type Offenlegungsdatei, PERSONENGRUPPEN, type Zweijahresbetrag } from "./format.ts";
+import { type Anhangsangaben, type Einreichungsweg, HAFTUNGSARTEN, OFFENLEGUNG_NICHT_UNTERSTUETZT, type Offenlegungsdatei, PERSONENGRUPPEN, type Zweijahresbetrag } from "./format.ts";
 import { leseOffenlegung } from "./lesen.ts";
 import { type Abschlusszahlen, type Ergebnisverwendung, ergebnisverwendung, protokollText } from "./protokoll.ts";
 
@@ -36,6 +36,7 @@ interface Quellabschluss {
   vorjahr: ReadonlyMap<string, Cent>;
   offenlegung: Offenlegung;
   arbeitnehmer: number;
+  stammkapitalCent: Cent;
   /** Nur die Beträge, die das Programm kennt. Darunter dürfen die Angaben nicht liegen. */
   forderungenGesellschafter: Zweijahresbetrag;
   schuldenGesellschafter: Zweijahresbetrag;
@@ -77,6 +78,8 @@ function formatVon(inhalt: string): string {
   return istObjekt(daten) ? String(daten["format"]) : "";
 }
 
+const stammkapital = (salden: readonly Saldo[]): Cent => -(salden.find((s) => s.konto === "2000")?.saldoCent ?? 0);
+
 function ausHolding(inhalt: string): Quellabschluss {
   const h = leseHolding(inhalt);
   const a = berechneHolding(h);
@@ -85,7 +88,7 @@ function ausHolding(inhalt: string): Quellabschluss {
   return {
     art: "holding", jahr: h.jahr, sitz: h.gesellschaft.sitz, rechtsform: h.gesellschaft.rechtsform,
     aktiva: a.bilanz.aktiva, passiva: a.bilanz.passiva, summeCent: a.bilanz.summeCent, jahresergebnisCent: a.jahresergebnisCent, einstellungRuecklageCent: a.einstellungRuecklageCent,
-    saldenliste: a.saldenliste, konten: [...kontenplan(h).values()], vorjahr: h.vorjahr.salden, offenlegung: a.offenlegung, arbeitnehmer: 0,
+    saldenliste: a.saldenliste, konten: [...kontenplan(h).values()], vorjahr: h.vorjahr.salden, offenlegung: a.offenlegung, arbeitnehmer: 0, stammkapitalCent: stammkapital(a.saldenliste),
     forderungenGesellschafter: { jahr: a.bilanz.davonForderungenGegenGesellschafterCent, vorjahr: vorher([...darlehen("an-gesellschafter"), "1310"]) },
     schuldenGesellschafter: { jahr: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: vorher([...darlehen("vom-gesellschafter"), "2310"]) },
     gesellschafter: h.gesellschaft.gesellschafter, offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)),
@@ -100,7 +103,7 @@ function ausGmbh(buchungen: string, angaben: string): Quellabschluss {
   return {
     art: "gmbh", jahr: g.jahr, sitz: a.sitz, rechtsform: buchhaltung.firma.rechtsform === "ug" ? "ug" : "gmbh",
     aktiva: g.bilanz.aktiva, passiva: g.bilanz.passiva, summeCent: g.bilanz.summeCent, jahresergebnisCent: g.jahresergebnisCent, einstellungRuecklageCent: g.einstellungRuecklageCent,
-    saldenliste: g.saldenliste, konten: [...GMBH_KONTEN.values()], vorjahr: a.vorjahr.salden, offenlegung: g.offenlegung, arbeitnehmer: a.arbeitnehmer,
+    saldenliste: g.saldenliste, konten: [...GMBH_KONTEN.values()], vorjahr: a.vorjahr.salden, offenlegung: g.offenlegung, arbeitnehmer: a.arbeitnehmer, stammkapitalCent: stammkapital(g.saldenliste),
     forderungenGesellschafter: { jahr: 0, vorjahr: 0 },
     schuldenGesellschafter: { jahr: g.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: a.vorjahr.salden.get("2300") ?? 0 },
     gesellschafter: null, offeneEinlagenCent: 0, darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0),
@@ -116,6 +119,10 @@ function liesAbschluss(anlagen: readonly string[]): Quellabschluss {
   throw new SteuernFehler(ANLAGEN);
 }
 
+/** Alle üblichen Abkürzungen von „Gesellschaft mit beschränkter Haftung“, z. B. „mbH“, „G.m.b.H.“, „Ges.m.b.H.“ (§ 4 GmbHG) */
+const GMBH_ZUSATZ = /(?<!\p{L})(?:gg|g|ges)?\.?\s*m\.?\s*b\.?\s*h(?!\p{L})|gesellschaft\s+mit\s+beschränkter\s+haftung/iu;
+const UG_ZUSATZ = /haftungsbeschränkt/i;
+
 const gleich = (a: string, b: string): boolean => a.trim().toLocaleLowerCase("de") === b.trim().toLocaleLowerCase("de");
 
 /** Widersprüche zwischen Offenlegungsdatei und Abschluss. Alle auf einmal, damit der Mensch nicht mehrmals suchen muss. */
@@ -123,16 +130,22 @@ function pruefeZusammenhang(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: 
   const fehler: string[] = [];
   if (d.jahr !== q.jahr) throw new SteuernFehler(`Die Offenlegungsdatei ist für ${d.jahr}, der Abschluss für ${q.jahr}.`);
   if (!gleich(d.sitz, q.sitz)) fehler.push(`Der Sitz ist „${d.sitz}“, im Abschluss steht „${q.sitz}“.`);
-  const firma = /haftungsbeschränkt/i.test(d.firma) ? "ug" : /\bg?GmbH\b|Gesellschaft mit beschränkter Haftung/.test(d.firma) ? "gmbh" : null;
-  if (firma !== q.rechtsform) {
-    fehler.push(q.rechtsform === "ug"
+  const name = d.firma.normalize("NFC");
+  // Ab dem Mindeststammkapital ist sie eine GmbH, darf ihren Namen als UG aber behalten (§ 5a Abs. 5 GmbHG).
+  const nurUg = q.stammkapitalCent < ladeWissen("jahresabschluss", d.jahr).wert("mindeststammkapital");
+  if (!UG_ZUSATZ.test(name) && (nurUg || !GMBH_ZUSATZ.test(name))) {
+    fehler.push(nurUg
       ? "„firma“ braucht den Zusatz „UG (haftungsbeschränkt)“ oder „Unternehmergesellschaft (haftungsbeschränkt)“ (§ 5a Abs. 1 GmbHG)."
-      : "„firma“ muss genau so lauten wie im Handelsregister, mit „GmbH“ oder „Gesellschaft mit beschränkter Haftung“.");
+      : "„firma“ muss genau so lauten wie im Handelsregister, mit „GmbH“, „mbH“ oder „Gesellschaft mit beschränkter Haftung“ (§ 4 GmbHG). Wer als UG begonnen hat, darf „UG (haftungsbeschränkt)“ behalten.");
   }
   const { ergebnis } = q.offenlegung;
   if (d.weg === "hinterlegen" && ergebnis === "offenlegen") fehler.push(`Hinterlegen ist nicht erlaubt: ${q.offenlegung.gruende.join(" ")} Möglich ist „veroeffentlichen“.`);
   if (d.weg === "hinterlegen" && ergebnis === "nicht-eindeutig") fehler.push(`Ob Hinterlegen erlaubt ist, steht nicht fest: ${q.offenlegung.gruende.join(" ")} Das Programm bereitet dann nur „veroeffentlichen“ vor. Bitte fachlich klären lassen.`);
-  if (mitAnhang && d.anhang === null) fehler.push("„anhang“ fehlt. Diese Gesellschaft braucht einen Anhang (§ 264 Abs. 1, § 326 Abs. 1 HGB).");
+  if (mitAnhang && d.anhang === null) {
+    fehler.push(ergebnis === "nicht-eindeutig"
+      ? `„anhang“ fehlt. Er ist nötig, weil nicht feststeht, ob die Gesellschaft eine Kleinstgesellschaft ist: ${q.offenlegung.gruende.join(" ")}`
+      : "„anhang“ fehlt. Diese Gesellschaft braucht einen Anhang (§ 264 Abs. 1, § 326 Abs. 1 HGB).");
+  }
   if (!mitAnhang && d.anhang !== null) fehler.push("„anhang“ ist hier nicht nötig: Bei einer Kleinstgesellschaft reichen die Angaben unter der Bilanz. Bitte weglassen, damit nicht mehr öffentlich wird als nötig.");
   const mindestens = (feld: string, angegeben: Zweijahresbetrag, bekannt: Zweijahresbetrag): void => {
     if (angegeben.jahr < bekannt.jahr || angegeben.vorjahr < bekannt.vorjahr) fehler.push(`„${feld}“ ist zu niedrig. Im Abschluss stehen schon ${alsText(bekannt.jahr)} und im Vorjahr ${alsText(bekannt.vorjahr)}.`);
@@ -176,6 +189,19 @@ function kredittexte(d: Offenlegungsdatei): string[] {
   return d.kredite.map((k) => `Vorschüsse und Kredite an ${PERSONENGRUPPEN[k.an]}: ${alsText(k.betrag)}. Zinssatz: ${k.zinssatz}. Bedingungen: ${k.bedingungen}. Im Geschäftsjahr zurückgezahlt: ${alsText(k.zurueckgezahlt)}, erlassen: ${alsText(k.erlassen)}.`);
 }
 
+/** § 285 Nr. 3a HGB: Gesamtbetrag, davon Altersversorgung und verbundene Unternehmen jeweils gesondert */
+function verpflichtungstexte(v: Anhangsangaben["verpflichtungen"]): string[] {
+  if (v.length === 0) return [];
+  const gesamt = (liste: Anhangsangaben["verpflichtungen"]): Cent => summe(liste.map((x) => x.betrag));
+  const davon = (text: string, cent: Cent): string[] => (cent === 0 ? [] : [`Davon ${text}: ${alsText(cent)}.`]);
+  return [
+    `Gesamtbetrag der sonstigen finanziellen Verpflichtungen, die nicht in der Bilanz stehen: ${alsText(gesamt(v))}.`,
+    ...davon("für die Altersversorgung", gesamt(v.filter((x) => x.altersversorgung))),
+    ...davon("gegenüber verbundenen oder assoziierten Unternehmen", gesamt(v.filter((x) => x.gegenueberVerbundenen))),
+    `Im Einzelnen: ${v.map((x) => `${x.was}, ${alsText(x.betrag)}`).join("; ")}.`,
+  ];
+}
+
 /** Bewertung so, wie „gmbh“ und „holding“ rechnen. Weicht etwas ab, bricht die Frage „andereMethoden“ ab. */
 function bewertungstexte(q: Quellabschluss, b: Registerbilanz): string[] {
   const aktiv = (...posten: string[]): boolean => b.aktiva.some((z) => posten.includes(z.posten));
@@ -207,7 +233,7 @@ function anhangbloecke(d: Offenlegungsdatei, q: Quellabschluss, b: Registerbilan
       : [absatz(`Durch Pfandrechte oder ähnliche Rechte gesicherte Verbindlichkeiten: ${alsText(summe(a.gesicherteSchulden.map((s) => s.betrag)))}.`), ...a.gesicherteSchulden.map((s) => absatz(`Davon ${alsText(s.betrag)}, Sicherheit: ${s.sicherheit}.`))]),
     { art: "abschnitt", text: "Haftung und sonstige finanzielle Verpflichtungen" },
     ...haftungstexte(d).map(absatz),
-    ...a.verpflichtungen.map((v) => absatz(`Sonstige finanzielle Verpflichtung, nicht in der Bilanz: ${v.was}, ${alsText(v.betrag)}.${v.gegenueberVerbundenen ? " Sie besteht gegenüber verbundenen oder assoziierten Unternehmen." : ""}${v.altersversorgung ? " Sie betrifft die Altersversorgung." : ""}`)),
+    ...verpflichtungstexte(a.verpflichtungen).map(absatz),
     { art: "abschnitt", text: "Weitere Angaben" },
     absatz(`Durchschnittliche Zahl der Arbeitnehmer im Geschäftsjahr: ${q.arbeitnehmer}.`),
     ...kredittexte(d).map(absatz),
@@ -240,15 +266,16 @@ function baueDokument(d: Offenlegungsdatei, q: Quellabschluss, b: Registerbilanz
 function berechneFrist(d: Offenlegungsdatei, q: Quellabschluss, heute: Tag): Einreichung["frist"] {
   const bis = q.offenlegung.frist;
   const w = ladeWissen("jahresabschluss", d.jahr);
-  const spaet = `Das Bundesamt für Justiz kann ein Ordnungsgeld von ${alsText(w.wert("ordnungsgeldMindest"))} bis ${alsText(w.wert("ordnungsgeldHoechst"))} androhen. Nach der Androhung bleiben ${w.wert("ordnungsgeldNachfrist")} Wochen zum Nachholen (§ 335 HGB).`;
+  const spaet = `Das Bundesamt für Justiz kann ein Ordnungsgeld von ${alsText(w.wert("ordnungsgeldMindest"))} bis ${alsText(w.wert("ordnungsgeldHoechst"))} androhen. Nach der Androhung bleiben ${w.wert("ordnungsgeldNachfrist")} Wochen zum Nachholen. Kommt der Abschluss erst danach, aber noch vor der Entscheidung, sinkt das Ordnungsgeld auf ${alsText(ladeWissen("offenlegung", d.jahr).wert(d.weg === "hinterlegen" ? "ordnungsgeldKleinstHerabgesetzt" : "ordnungsgeldKleinHerabgesetzt"))} (§ 335 Abs. 1 und 4 HGB).`;
+  const kein = keinWerktag(bis);
+  const vielleicht = (am: Tag): string => (kein && am <= naechsterWerktag(bis) ? ` Dieser Tag war ein ${kein}. Ob sich die Frist dann auf den ${tagAlsText(naechsterWerktag(bis))} verschiebt, ist nicht belegt.` : "");
   if (d.uebermitteltAm !== null) {
     return d.uebermitteltAm <= bis
       ? { tag: bis, stand: "eingehalten", text: `Übermittelt am ${tagAlsText(d.uebermitteltAm)}, die Frist endete am ${tagAlsText(bis)}. Es zählt der Tag der Übermittlung (§ 325 Abs. 4 HGB).` }
-      : { tag: bis, stand: "zu-spaet", text: `Übermittelt am ${tagAlsText(d.uebermitteltAm)}, die Frist endete schon am ${tagAlsText(bis)}. ${spaet}` };
+      : { tag: bis, stand: "zu-spaet", text: `Übermittelt am ${tagAlsText(d.uebermitteltAm)}, die Frist endete schon am ${tagAlsText(bis)}.${vielleicht(d.uebermitteltAm)} ${spaet}` };
   }
   const tage = tageZwischen(heute, bis);
-  if (tage < 0) return { tag: bis, stand: "abgelaufen", text: `Die Frist ist am ${tagAlsText(bis)} abgelaufen. Reich den Abschluss so bald wie möglich ein. ${spaet}` };
-  const kein = keinWerktag(bis);
+  if (tage < 0) return { tag: bis, stand: "abgelaufen", text: `Die Frist ist am ${tagAlsText(bis)} abgelaufen.${vielleicht(heute)} Reich den Abschluss so bald wie möglich ein. ${spaet}` };
   return {
     tag: bis, stand: "offen",
     text: `Spätestens am ${tagAlsText(bis)}, ${tage === 0 ? "also heute" : tage === 1 ? "noch ein Tag" : `noch ${tage} Tage`}.${kein ? ` Der Tag ist ein ${kein}. Dass sich die Frist dann verschiebt, ist nicht belegt. Reich vorher ein.` : ""} Eine Fristverlängerung gibt es nicht.`,
@@ -281,6 +308,7 @@ function sammleHinweise(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: bool
     ...(mitAnhang && q.offeneEinlagenCent > 0 && d.anhang?.verpflichtungen.length === 0 ? [`Bei Beteiligungen sind ${alsText(q.offeneEinlagenCent)} Einlage noch nicht eingefordert und stehen nicht in der Bilanz. Ist das für die Finanzlage wichtig, gehört es in „verpflichtungen“ (§ 285 Nr. 3a HGB).`] : []),
     ...(mitAnhang ? ["Angaben zur Gewinn- und Verlustrechnung fehlen hier, das ist erlaubt (§ 326 Abs. 1 Satz 2 HGB). In den Anhang des vollständigen Abschlusses gehören auch ungewöhnlich hohe oder seltene Erträge und Aufwendungen (§ 285 Nr. 31 HGB)."] : []),
     ...(d.weg === "veroeffentlichen" ? ["Nach dem Veröffentlichen kann jeder die Unterlagen lesen, auch die Namen darin."] : []),
+    ...(d.weg === "veroeffentlichen" && !mitAnhang ? ["Hinterlegen würde hier reichen. Ist erst veröffentlicht, lässt sich das nicht mehr in eine Hinterlegung ändern (§ 2 der Nutzungsbedingungen)."] : []),
     ...(d.beschluss ? ["Die Vorlage für den Beschluss enthält keine Entlastung: Über die eigene Entlastung darf niemand abstimmen (§ 47 Abs. 4 GmbHG). Lies vorher den Gesellschaftsvertrag."] : []),
     ...(ausschuettung > 0 ? [
       "Bei einer Ausschüttung behält die Gesellschaft in der Regel Kapitalertragsteuer ein und meldet und zahlt sie am Tag der Auszahlung (§ 44 Abs. 1 EStG). Das rechnet dieser Befehl nicht.",
@@ -309,7 +337,7 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
   b.aktiva = mitDavon(b.aktiva, kleinst ? "B" : "B.II", [
     { text: "Forderungen mit einer Restlaufzeit von mehr als einem Jahr", ...d.forderungenUeberEinJahr },
     { text: "Forderungen gegen Gesellschafter", ...d.forderungenGegenGesellschafter },
-  ]);
+  ], { text: "Forderungen und sonstige Vermögensgegenstände", ...b.forderungen });
   b.passiva = mitDavon(b.passiva, "C", [
     { text: "mit einer Restlaufzeit bis zu einem Jahr", jahr: Math.max(schulden.jahr - d.schuldenUeberEinJahr.jahr, 0), vorjahr: Math.max(schulden.vorjahr - d.schuldenUeberEinJahr.vorjahr, 0) },
     { text: "mit einer Restlaufzeit von mehr als einem Jahr", ...d.schuldenUeberEinJahr },
@@ -324,7 +352,7 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
   }
 
   const zahlen: Abschlusszahlen = {
-    bilanzsummeCent: q.summeCent, jahresergebnisCent: q.jahresergebnisCent, vortragCent: saldo("2020"), gesetzlicheRuecklageCent: q.einstellungRuecklageCent, stammkapitalCent: saldo("2000"),
+    bilanzsummeCent: q.summeCent, jahresergebnisCent: q.jahresergebnisCent, vortragCent: saldo("2020"), gesetzlicheRuecklageCent: q.einstellungRuecklageCent, stammkapitalCent: q.stammkapitalCent,
   };
   const verwendung = ergebnisverwendung(d, zahlen);
   const dokument = baueDokument(d, q, b, mitAnhang);

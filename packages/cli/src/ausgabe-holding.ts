@@ -20,7 +20,7 @@ const ERGEBNIS: Record<Offenlegung["ergebnis"], string> = {
 export const ANHANG: Record<Offenlegung["anhang"], string> = {
   noetig: "In den Anhang gehören mindestens:",
   "entbehrlich-mit-angaben-unter-der-bilanz": "Ein Anhang kann entfallen, wenn Haftungen und Kredite an die Geschäftsführung unter der Bilanz stehen. Sonst gehören hinein:",
-  "nicht-eindeutig": "Ob ein Anhang nötig ist, hängt am Weg oben. Wird er erstellt, gehören mindestens hinein:",
+  "nicht-eindeutig": "Ob ein Anhang nötig ist, hängt an der Größe. Wird er erstellt, gehören mindestens hinein:",
 };
 
 function erstattung(cent: number): Zeile {
