@@ -38,6 +38,8 @@
 | **Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung** | Erwachsene, die nach deutschem Recht erben oder erben könnten | 2025, 2026, 2027 |
 | **Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte** | Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen | 2027 |
 | **Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist** | Arbeitgeber mit einem Lohnprogramm oder Lohnbüro | 2026, 2027 |
+| **Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert** | GmbH und UG, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr | 2025, 2026, 2027 |
+| **Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen** | Selbständige, Angestellte, Vermieter und Anleger mit Anlage EÜR, V, N oder KAP. Genannt ist das neue Jahr | 2026 |
 
 ## Was geht nicht?
 
@@ -946,6 +948,45 @@
 - Du betreibst Handelsschiffe und behältst Lohnsteuer der Besatzung ein (§ 41a Abs. 4 EStG).
 - Du gibst eine Haftungserklärung für Anteile ab, die Beschäftigte vergünstigt bekommen haben (§ 19a Abs. 4a EStG).
 - Die Löhne werden an mehreren Orten abgerechnet. Für jede Betriebsstätte ist eine eigene Anmeldung nötig (§ 41a Abs. 1 EStG).
+
+</details>
+
+**Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert**
+
+- PDF selbst lesen: Die Zahlen überträgt dein KI-Agent oder du. Das Programm prüft Summen und Zusammenhang, nicht das PDF
+- Ein Konto, das im richtigen Posten steht, aber falsch zugeordnet ist. Geh die Zuordnung selbst durch
+- Abschluss ohne Kontenliste oder ohne Gewinn- und Verlustrechnung
+- Posten ohne Konto in diesem Programm, z. B. Grundstücke, latente Steuern, Sonderposten, Pensionen. Solche Fälle brechen ab
+- Listen, die nicht in der Bilanz stehen: Anlagegüter, Darlehen, Rückstellungen und Beteiligungen einzeln. Das Programm nennt, was du noch brauchst
+- Abschlüsse von Einzelunternehmen, Personengesellschaften, Vereinen und Gesellschaften, die weder zu „gmbh“ noch zu „holding“ passen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Abschluss des Vorjahres ist nur ein Entwurf oder wird noch geändert.
+- Das Finanzamt hat für das Vorjahr andere Werte in der Bilanz angesetzt, oder sie wurden nach einer Prüfung geändert.
+- Für das Vorjahr gibt es eine eigene Steuerbilanz oder Überleitung mit anderen Werten. Bei einer Holding nicht gemeint: kleine Beträge auf Konto 1600, die nur steuerlich schon abgezogen sind.
+- Das Geschäftsjahr endete nicht am 31.12.
+- Die Beträge in Bilanz oder Kontenliste sind auf volle Euro gerundet.
+- In der Bilanz steht ein „nicht durch Eigenkapital gedeckter Fehlbetrag“.
+- Das Stammkapital war nicht voll eingezahlt (ausstehende Einlagen).
+- Es gibt Gewinnrücklagen, die keine gesetzliche Rücklage einer UG sind.
+- Ein Bankkonto war am 31.12. im Minus.
+
+</details>
+
+**Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen**
+
+- Andere Formulare als die Anlagen EÜR mit AVEÜR, V, N und KAP, z. B. Hauptvordruck, Vorsorgeaufwand, Kinder, Umsatzsteuer, Gewerbesteuer und Körperschaftsteuer
+- Formulare aus Jahren, deren Zeilen dieses Programm nicht am Vordruck geprüft hat. Sie brechen ab
+- Zeilen, die das Programm nicht kennt, z. B. Fahrzeuge oder Investitionsabzugsbetrag. Auch sie brechen ab
+- Anlage V mit Kürzung wegen verbilligter Vermietung
+- Summenprüfung bei den Anlagen N und KAP: Diese Vordrucke haben keine Summe über alle Zeilen. Übertragungsfehler fallen dort nicht auf
+- Vorhersage, ob das Finanzamt nachfragt. Ab wann es das tut, ist nicht veröffentlicht
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Werte stammen aus einem Entwurf und nicht aus der Erklärung, die beim Finanzamt liegt.
+- In den Zeilen stecken mehrere Betriebe, Personen oder Objekte zusammen.
 
 </details>
 

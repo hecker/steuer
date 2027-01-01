@@ -134,6 +134,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Liquidation: In welche Zeilen der Erklärungen die Werte gehören. Die Vordrucke für den Abwicklungszeitraum sind nicht geprüft.
 - Liquidation: Ob der sinkende Körperschaftsteuersatz ab 2028 für den ganzen Gewinn gilt, wenn die Liquidation erst dann endet. Das Programm nimmt das nach BFH I R 35/12, Rn. 14 an und weist darauf hin.
 - Liquidation: Das BMF-Schreiben vom 26.08.2003 und das Urteil I R 35/12 haben wir nur in Nachdrucken gelesen.
+- Vorjahr vergleichen: Ab welcher Abweichung das Finanzamt nachfragt. § 88 Abs. 5 Satz 4 AO verbietet weitgehend, das zu veröffentlichen. Das Programm nennt Zeilen ab 500 € und mehr als 25 % Abweichung und sagt, dass diese Grenze selbst gewählt ist.
+- Vorjahr vergleichen: Die Zeilen der Anlagen V, N und KAP für 2026. Ohne sie lässt sich 2026 nicht mit 2027 vergleichen, das Programm bricht ab.
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.

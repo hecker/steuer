@@ -36,6 +36,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `lohn-minijob-2027.json` | Fahrradwerkstatt stellt zum ersten Mal jemanden an, Minijob mit 8 Stunden in der Woche |
 | `lohn-geschaeftsfuehrung-2027.json` | Lampenladen plant ein Gehalt für die Geschäftsführung mit 60 % der Anteile, der Vertrag fehlt noch |
 | `lohnsteuer-2027.json` | Lohnsteuer-Anmeldung der Fahrradwerkstatt, 1. Quartal 2027 |
+| `vorjahr-gmbh-2025.json` | Abschluss 2025 des Lampenladens, Werte mit Datei und Seite. Ergibt den Abschnitt `vorjahr` in `gmbh-abschluss-2026.json` |
+| `vorjahr-euer-2025.json` | EÜR 2025 der Filmwerkstatt, zum Vergleich mit `abgang-2026.json` |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
@@ -284,6 +286,18 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Am Jahresende offen: 24.000 − 3 × 2.000 = **18.000 €**
 - Zinsen über die ganze Laufzeit: 25 € × (12 + 11 + … + 1) = 25 × 78 = 1.950 €
 - Steuer: Die Gesellschafterin hält mindestens 10 %, also gilt ihr persönlicher Steuersatz ohne Sparer-Pauschbetrag
+
+**Abschluss 2025 übernehmen:** Bilanz mit 43.080 € auf beiden Seiten.
+
+- Aktiva: 2.400 + 8.000 + 2.380 + 30.000 + 300 = 43.080 €. Auf 1500 stehen Kasse und Bank zusammen: 412,50 + 29.587,50 = **30.000 €**
+- Passiva: 25.000 + 3.000 + 5.070 + 2.630 + 7.380 = 43.080 €
+- Jahresergebnis: 58.000 − 31.000 − 9.600 − 2.000 − 800 − 8.220 − 180 − 1.130 = **5.070 €**
+
+**EÜR 2025 und 2026 vergleichen:** Einnahmen 9.000 + 1.710 = 10.710 €, Ausgaben 2.940 + 600 + 1.311 + 399 = 5.250 €, Gewinn **5.460 €**.
+
+- Restwerte Ende 2025: Kamera 3.600 − 1.200 und Kamerakran 1.200 − 240, zusammen **3.360 €**. Damit beginnt auch 2026
+- Gewinn 2026: 1.940 €, also 3.520 € oder 64 % weniger. Das fällt auf
+- Ausgaben 2026: 4.367 €, also 883 € oder 17 % weniger. Das fällt nicht auf
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 

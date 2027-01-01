@@ -127,3 +127,7 @@ export {
 } from "./beteiligungswechsel/beteiligungswechsel.ts";
 export * from "./erbfall/format.ts";
 export { type Aufgabe, type Dringlichkeit, type Erbfallergebnis, type Nacherklaerungsjahr, berechneErbfall } from "./erbfall/erbfall.ts";
+export * from "./vorjahr/format.ts";
+export { leseVorjahr } from "./vorjahr/lesen.ts";
+export { type Pruefung, type UebernommenerWert, type UebernommenesKonto, type Vorjahresuebernahme, uebernehmeAbschluss } from "./vorjahr/abschluss.ts";
+export { type Vergleichszeile, type Vorjahresvergleich, vergleicheVorjahr } from "./vorjahr/erklaerung.ts";

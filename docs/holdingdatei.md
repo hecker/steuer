@@ -114,7 +114,7 @@ Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `ko
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
 | `abgrenzungNurHandelsbilanz` | Pflicht, wenn Konto 1600 einen Saldo hat: der Teil davon, der steuerlich schon früher abgezogen wurde. Sonst `"0,00"`. |
 
-Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt fertig in der JSON-Ausgabe unter `folgejahr`.
+Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt fertig in der JSON-Ausgabe unter `folgejahr`. Kommt er aus anderer Software oder einer Kanzlei, hilft die [Vorjahrdatei](vorjahrdatei.md).
 
 ### Konten für `salden`
 

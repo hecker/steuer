@@ -13,6 +13,7 @@ import {
   berechneVorauszahlungen, berechneLohnsteuer,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
   berechneBeteiligungswechsel, berechneFirmenverkauf,
+  leseVorjahr, uebernehmeAbschluss, vergleicheVorjahr,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
@@ -41,6 +42,7 @@ import { verspaetungText, vorlageText } from "./ausgabe-verspaetung.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
 import { anlageVText, anlagenVText } from "./ausgabe-vermietung.ts";
 import { briefeText, vorauszahlungenText } from "./ausgabe-vorauszahlungen.ts";
+import { uebernahmeText, vergleichText } from "./ausgabe-vorjahr.ts";
 import { PDF_GRENZEN, istPdf, rechnungsdatenAusPdf } from "./pdf.ts";
 import { xmlAlsText } from "./xmltext.ts";
 import { kontoText } from "./konto/ausgabe.ts";
@@ -81,6 +83,7 @@ const HILFE = `Aufruf:
   pnpm steuern erbfall <datei> [--json]
   pnpm steuern lohn    <datei> [--json]
   pnpm steuern lohnsteuer <datei> --zeitraum 2027-Q1 [--json]
+  pnpm steuern vorjahr <datei> [--anlage <datei des neuen Jahres>] [--json]
   pnpm steuern umfang                      was unterstützt ist und was nicht
   pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
   pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
@@ -128,6 +131,8 @@ liquidation: GmbH oder UG auflösen, mit Terminen, Sperrjahr, Bilanzen, Steuern 
 erbfall: nach einem Todesfall, was wann zu tun ist, von der Ausschlagung bis zur letzten Steuererklärung.
 lohn: Geschäftsführergehalt, Minijob oder erste Anstellung vorbereiten, mit allen Schritten und Fristen.
 lohnsteuer: Lohnsteuer-Anmeldung aus den Summen deines Lohnprogramms, mit Zeitraum und Frist.
+vorjahr: Werte aus dem Abschluss des Vorjahres prüfen und übernehmen, oder die Steuererklärung des Vorjahres mit dem neuen Jahr vergleichen.
+  --anlage: nur beim Vergleich, die Datei des neuen Jahres, z. B. die Buchungsdatei.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
@@ -145,7 +150,8 @@ das der Datei für verpasste Fristen in docs/verspaetungsdatei.md,
 das der Ausschüttungsdatei in docs/ausschuettungsdatei.md, das der Verkaufsdatei in docs/verkaufsdatei.md, das der Beteiligungsdatei in docs/beteiligungsdatei.md,
 das der Erbfalldatei in docs/erbfalldatei.md,
 das der Darlehensdatei in docs/darlehensdatei.md,
-das der Lohndatei in docs/lohndatei.md, das der Lohnsteuerdatei in docs/lohnsteuerdatei.md.
+das der Lohndatei in docs/lohndatei.md, das der Lohnsteuerdatei in docs/lohnsteuerdatei.md,
+das der Vorjahrdatei in docs/vorjahrdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -270,8 +276,8 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "liquidation", "lohn", "lohnsteuer", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "liquidation", "lohn", "lohnsteuer", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "liquidation", "lohn", "lohnsteuer", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -297,9 +303,10 @@ function starte(args: string[]): string {
   if (befehl === "gmbh" && values.angaben === undefined) throw new Aufruffehler("Bitte die Abschlussdatei angeben, z. B. --angaben abschluss-2026.json. Das Format steht in docs/abschlussdatei.md.");
   if (befehl === "gewerbesteuer" && values.angaben === undefined) throw new Aufruffehler("Bitte die Gewerbesteuerdatei angeben, z. B. --angaben gewerbesteuer-2026.json. Das Format steht in docs/gewerbesteuerdatei.md.");
   if (befehl !== "konto" && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“.");
-  if (!["est", "offenlegung", "vorauszahlungen", "firmenverkauf"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „offenlegung“, „vorauszahlungen“ und „firmenverkauf“.");
+  if (!["est", "offenlegung", "vorauszahlungen", "firmenverkauf", "vorjahr"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“ und „vorjahr“.");
   if (befehl === "vorauszahlungen" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „vorauszahlungen“ bitte nur eine Buchungsdatei mit --anlage angeben.");
   if (befehl === "firmenverkauf" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „firmenverkauf“ geht nur eine Anlage: die Anteilstauschdatei.");
+  if (befehl === "vorjahr" && (values.anlage ?? []).length > 1) throw new Aufruffehler("Bei „vorjahr“ bitte nur eine Datei mit --anlage angeben.");
   if (befehl === "offenlegung" && !values.anlage) throw new Aufruffehler("Bitte die Dateien des Abschlusses angeben, z. B. --anlage holding-2026.json. Das Format steht in docs/offenlegungsdatei.md.");
   if (befehl !== "offenlegung" && values.rtf) throw new Aufruffehler("--rtf gibt es nur bei „offenlegung“.");
   if (befehl !== "offenlegung" && befehl !== "ausschuettung" && values.protokoll) throw new Aufruffehler("--protokoll gibt es nur bei „offenlegung“ und „ausschuettung“.");
@@ -374,6 +381,19 @@ function starte(args: string[]): string {
   if (befehl === "lohnsteuer") {
     const ergebnis = berechneLohnsteuer(lies(datei), values.zeitraum ?? "", heute());
     return values.json ? alsJson(ergebnis) : lohnsteuerText(ergebnis) + FUSS;
+  }
+  if (befehl === "vorjahr") {
+    const alt = leseVorjahr(lies(datei));
+    const [neu] = values.anlage ?? [];
+    if (alt.art === "abschluss") {
+      if (neu !== undefined) throw new Aufruffehler("--anlage gibt es nur beim Vergleich einer Steuererklärung. Diese Vorjahrdatei enthält einen Abschluss.");
+      const ergebnis = uebernehmeAbschluss(alt);
+      return values.json ? alsJson(ergebnis) : uebernahmeText(ergebnis) + FUSS;
+    }
+    if (neu === undefined) throw new Aufruffehler(`Bitte die Datei für ${alt.jahr + 1} angeben, z. B. --anlage buchungen-${alt.jahr + 1}.json.`);
+    const ergebnis = vergleicheVorjahr(alt, lies(neu));
+    if (heute() <= `${ergebnis.nachJahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG_JAHR);
+    return values.json ? alsJson(ergebnis) : vergleichText(ergebnis) + FUSS;
   }
   if (befehl === "offenlegung") {
     const ergebnis = bereiteOffenlegungVor(lies(datei), (values.anlage ?? []).map(lies), heute());

@@ -59,6 +59,7 @@ import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json"
 import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: "json" };
 import vorauszahlungen2026 from "../../wissen/2026/vorauszahlungen.json" with { type: "json" };
 import vorauszahlungen2027 from "../../wissen/2027/vorauszahlungen.json" with { type: "json" };
+import vorjahr2027 from "../../wissen/2027/vorjahr.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2027 from "../../wissen/2027/zusammenfassende-meldung.json" with { type: "json" };
@@ -174,6 +175,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...beteiligungswechsel2027, jahr: 2025 }, { ...beteiligungswechsel2027, jahr: 2026 }, beteiligungswechsel2027,
   // Fristen und Grenzen gelten für 2025 bis 2027 gleich.
   { ...erbfall2027, jahr: 2025 }, { ...erbfall2027, jahr: 2026 }, erbfall2027,
+  // Genannt ist das neue Jahr. Die Regeln zum Anschluss an das Vorjahr gelten für alle drei.
+  { ...vorjahr2027, jahr: 2025 }, { ...vorjahr2027, jahr: 2026 }, vorjahr2027,
 ];
 
 export class Wissen {
@@ -217,6 +220,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   vorauszahlungen: "Vorauszahlungen",
   firmenverkauf: "Firmenverkauf", beteiligungswechsel: "Beteiligungswechsel",
   lohn: "Lohn vorbereiten", lohnsteuer: "Lohnsteuer-Anmeldung",
+  vorjahr: "Vorjahr übernehmen",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
