@@ -1,6 +1,6 @@
 # Vom Rechenkern zum lokalen Steuerprogramm
 
-Konzept, Stand 01.01.2027. Gebaut sind eine erste Fassung von Schritt 1 (`pnpm app` zeigt den Steuerordner im Browser) und Schritt 3 für 2025 und 2026 (`ustva … --xml`). Alles andere ist geplant.
+Konzept, Stand 01.01.2027. Gebaut sind eine erste Fassung von Schritt 1 (`pnpm app` zeigt den Steuerordner im Browser) und Schritt 3: die Voranmeldung für 2025 und 2026 (`ustva … --xml`) und die Zusammenfassende Meldung (`zm … --csv`). Alles andere ist geplant.
 
 ## Empfehlung
 
@@ -19,12 +19,14 @@ ERiC („ELSTER Rich Client“) ist die C-Bibliothek der Steuerverwaltung. Sie p
 | Registrierung | Antrag im Entwicklerbereich, Prüfung durch das Bayerische Landesamt für Steuern, dann Zugang und Download | [1] |
 | Hersteller-ID | wird im Entwicklerbereich beantragt. Ob sie schon für die lokale Prüfung nötig ist, bei der Registrierung klären. | [1] |
 | Kosten | keine | [1] |
-| Weitergabe | nur zusammen mit der eigenen Software als ein Produkt. Nicht einzeln, keine Unterlizenz. | [2], § 4 |
-| Pflichten | Datenschutzhinweise vor der Nutzung zeigen, vorgeschriebene Mindestversion nutzen, eigener Support | [2], §§ 5 und 7 |
+| Weitergabe | nur zusammen mit der eigenen Software als ein Produkt. Nicht einzeln, das Recht ist nicht übertragbar, keine weitere Unterlizenz. | [2], § 4 Abs. 1 und 3 |
+| Pflichten | Datenschutzhinweise vor der Nutzung zeigen, vorgeschriebene Mindestversion nutzen, eigener Support, Hinweise zu Protokolldateien | [2], §§ 5, 7 und 15 |
 | Name | „ELSTER“ darf nicht im Produktnamen stehen | [2], § 12 |
 | Verstoß | Hersteller-ID kann gesperrt werden | [2], § 9 |
 
-**Unsicher:** Der aktuelle Lizenzvertrag liegt im geschützten Bereich. Gelesen wurden nur Fassungen, die andere Hersteller veröffentlicht haben (Release 41 und Stand 2018). Vor dem Bau die aktuelle Fassung lesen und diese Punkte schriftlich klären:
+**So lesen wir den Vertrag, bestätigt ist es nicht:** Andere dürfen das fertige, von uns gebaute Programm mit unserer Hersteller-ID nutzen. Zum Senden braucht jeder das eigene Zertifikat. Wer selbst baut, kann unser Recht an ERiC nicht mitnehmen und beantragt eigenen Zugang.
+
+**Unsicher:** Die gelesene Fassung des Lizenzvertrags trägt kein Datum. Der DigitalService des Bundes hat sie veröffentlicht, sie ist neuer als die Fassungen anderer Hersteller (Release 41 und Stand 2018). Ob sie heute gilt, zeigt erst der Entwicklerbereich. Vor dem Bau dort nachsehen und diese Punkte schriftlich klären:
 
 - Darf ERiC mit einem Programm verteilt werden, dessen Quellcode einsehbar ist und das andere selbst bauen und ändern?
 - Wessen Hersteller-ID gilt für selbst gebaute Versionen?
@@ -33,7 +35,9 @@ ERiC („ELSTER Rich Client“) ist die C-Bibliothek der Steuerverwaltung. Sie p
 
 ## Zwischenschritt: Datei hochladen
 
-„Mein ELSTER“ kann eine XML-Datei für die Umsatzsteuer-Voranmeldung einlesen [3]. Der Mensch prüft sie dort und sendet selbst. Das spart Tippfehler und braucht kein Zertifikat in unserer App. Die genaue Beschreibung der Datei liegt im ERiC-Paket. Für 2025 und 2026 hat sie der DigitalService des Bundes veröffentlicht [5], für 2027 fehlt sie noch. Für die EÜR ist kein solcher Weg bekannt.
+„Mein ELSTER“ kann eine XML-Datei für die Umsatzsteuer-Voranmeldung einlesen [3]. Der Mensch prüft sie dort und sendet selbst. Das spart Tippfehler und braucht kein Zertifikat in unserer App. Die genaue Beschreibung der Datei liegt im ERiC-Paket. Für 2025 und 2026 hat sie der DigitalService des Bundes veröffentlicht [5], für 2027 fehlt sie noch.
+
+Für die Zeilen der Zusammenfassenden Meldung nimmt „Mein ELSTER“ eine CSV-Datei an, den Aufbau beschreibt die Hilfe [6]. Für die EÜR ist kein solcher Weg bekannt.
 
 ## App-Technik
 
@@ -95,7 +99,8 @@ Die App bleibt ohne Konto und ohne Server. Das Zertifikat bleibt auf dem Rechner
 ## Quellen
 
 1. ELSTER, Informationen für Entwickler: <https://www.elster.de/eportal/infoseite/entwickler>
-2. ERiC-Lizenzvertrag, veröffentlicht von Dritten: [Release 41, englisch](https://help.scopevisio.com/en/articles/467538-licence-agreement-eric-release-41), [Stand 19.04.2018](https://rechtlogisch.de/wp-content/uploads/2018/04/Lizenzvertrag-Stand-20180419.pdf)
+2. ERiC-Lizenzvertrag: [Fassung beim DigitalService des Bundes](https://github.com/digitalservicebund/d-box-morphological-box-public/blob/main/sources/ELSTER/Dev%20Dokumentation/lizenz.pdf), danach sind die Paragrafen genannt. Ältere Fassungen anderer Hersteller: [Release 41, englisch](https://help.scopevisio.com/en/articles/467538-licence-agreement-eric-release-41), [Stand 19.04.2018](https://rechtlogisch.de/wp-content/uploads/2018/04/Lizenzvertrag-Stand-20180419.pdf)
 3. ELSTER-Hilfe zum Hochladen der Voranmeldung: <https://www.elster.de/elsterweb/helpGlobal?themaGlobal=ustva_upload>
 4. Tauri, Programme und Dateien mitliefern: <https://v2.tauri.app/develop/sidecar/>
 5. ERiC-Dokumentation zur Voranmeldung, veröffentlicht vom DigitalService des Bundes: <https://github.com/digitalservicebund/d-box-morphological-box-public/tree/main/sources/ELSTER/Dev%20Dokumentation/Datenarten/ElsterAnmeldung/UStVA>
+6. ELSTER-Hilfe zum Import der Zusammenfassenden Meldung: <https://www.elster.de/eportal/helpGlobal?themaGlobal=zmdo_import_eop>

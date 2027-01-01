@@ -93,6 +93,17 @@ test("Beispiel mit EU-Kunden: Zusammenfassende Meldung", () => {
   assert.match(cli("ustva", datei, "--zeitraum", "2026-Q1").stdout, /11\.05\.2026[\s\S]*„pnpm steuern zm“/);
 });
 
+test("Zusammenfassende Meldung als CSV: Datei auf stdout, Hinweise auf stderr", () => {
+  const datei = beispiel("eu-kunden-2026.json");
+  const ok = cli("zm", datei, "--zeitraum", "2026-Q1", "--csv");
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /^#v3\.0\n[^]*\nATU12345678,2000,S\nFR12345678901,650,S$/);
+  assert.match(ok.stderr, /^Meldung für 1\. Quartal 2026\.\n[^]*nicht versendet/);
+  assert.equal(cli("zm", datei, "--zeitraum", "2026-Q2", "--csv").status, 1);
+  assert.equal(cli("ustva", datei, "--zeitraum", "2026-Q1", "--csv").status, 2);
+  assert.equal(cli("zm", datei, "--zeitraum", "2026-Q1", "--csv", "--json").status, 2);
+});
+
 test("Fehler in der Datei: Abbruch mit Code 1 und ohne Ergebnis", () => {
   const datei = join(mkdtempSync(join(tmpdir(), "steuern-")), "kaputt.json");
   writeFileSync(datei, '{"format":"steuern-buchungen/1","jahr":2026,"firma":{},"buchungen":[]}');
