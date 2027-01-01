@@ -1,11 +1,11 @@
-import { type Abschlusszeile, type Buecher, type Cent, type Herkunft, type Kontoblatt, type Buchpruefstand, SteuernFehler, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Abschlusszeile, type Buecher, type Cent, type Herkunft, type Kontoblatt, type Buchpruefstand, SteuernFehler, type Umsatzsteuerposten, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, kurz, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
-export const ANSICHTEN = ["uebersicht", "saldenliste", "journal", "belege", "pruefung"] as const;
+export const ANSICHTEN = ["uebersicht", "saldenliste", "journal", "belege", "umsatzsteuer", "pruefung"] as const;
 export type Ansicht = (typeof ANSICHTEN)[number];
 interface Auswahl { zeige?: Ansicht | undefined; konto?: string }
 
-const STAND: Readonly<Record<Buchpruefstand, string>> = { passt: "passt", "passt-nicht": "PASST NICHT", offen: "offen", "ohne-konto": "ohne Konto" };
+const STAND: Readonly<Record<Buchpruefstand, string>> = { passt: "passt", "nur-summe": "Summe stimmt", "passt-nicht": "PASST NICHT", offen: "offen", "ohne-konto": "ohne Konto" };
 /** Soll ohne Zeichen, Haben mit Minus: So lässt sich jede Spalte nachrechnen. */
 const betrag = (cent: Cent): string => (cent === 0 ? "" : alsText(cent));
 
@@ -26,11 +26,12 @@ function blatt(b: Buecher, konto: string): Kontoblatt {
 /** Nur der gewünschte Teil, damit die Ausgabe klein bleibt. Ohne Auswahl alles. */
 export function ausschnitt(b: Buecher, { zeige, konto }: Auswahl): object {
   if (konto !== undefined) {
-    const { journal: _j, belege: _b, aktiva: _a, passiva: _p, guv: _g, konten: _k, ...kopf } = b;
+    const { journal: _j, belege: _b, aktiva: _a, passiva: _p, guv: _g, konten: _k, umsatzsteuer: _u, ...kopf } = b;
     return { ...kopf, konto: blatt(b, konto) };
   }
   if (zeige === undefined) return b;
-  const { journal, belege, konten, aktiva, passiva, guv, ...kopf } = b;
+  const { journal, belege, konten, aktiva, passiva, guv, umsatzsteuer, ...kopf } = b;
+  if (zeige === "umsatzsteuer") return { ...kopf, umsatzsteuer };
   if (zeige === "journal") return { ...kopf, journal };
   if (zeige === "belege") return { ...kopf, belege };
   if (zeige === "saldenliste") return { ...kopf, saldenliste: konten.map(({ zeilen: _, ...k }) => k) };
@@ -49,7 +50,7 @@ function vergleich(titel: string, kopf: readonly [string, string], zeilen: reado
 
 function pruefungen(b: Buecher, alle: boolean): string[] {
   const zeilen = b.pruefungen.filter((p) => alle || p.stand !== "ohne-konto");
-  return ["", "Prüfungen:", ...zeilen.map((p) => `- ${STAND[p.stand]}: ${p.was}. ${p.text}${p.unterschiedCent === null ? "" : ` Unterschied ${alsText(p.unterschiedCent)}.`}${p.stand === "passt-nicht" && p.konten.length > 0 ? ` Konten: ${p.konten.join(", ")}.` : ""}${p.belege?.length ? ` Beleg: ${p.belege.join(", ")}.` : ""}`)];
+  return ["", "Prüfungen:", ...(b.umsatzsteuerHinweis === null ? [] : [b.umsatzsteuerHinweis]), ...zeilen.map((p) => `- ${STAND[p.stand]}: ${p.was}. ${p.text}${p.unterschiedCent === null ? "" : ` Unterschied ${alsText(p.unterschiedCent)}.`}${p.stand === "passt-nicht" && p.konten.length > 0 ? ` Konten: ${p.konten.join(", ")}.` : ""}${p.belege?.length ? ` Beleg: ${p.belege.join(", ")}.` : ""}`)];
 }
 
 function uebersicht(b: Buecher): string[] {
@@ -60,7 +61,7 @@ function uebersicht(b: Buecher): string[] {
     ...vergleich("Kapital und Schulden", bilanz, b.passiva, [["Summe", b.summeCent, b.summeVorjahrCent]]),
     ...vergleich(`Gewinn und Verlust ab 01.01.${b.jahr}`, b.zwischenstand ? [`bis ${tagAlsText(b.stand)}`, `ganzes Jahr ${b.jahr - 1}`] : [String(b.jahr), String(b.jahr - 1)], b.guv, [[ergebnis, b.ergebnisCent, b.ergebnisVorjahrCent]]),
     ...pruefungen(b, false),
-    "", "Weiter bis zum Beleg: --konto 1500 für ein Konto, --zeige journal, saldenliste, belege oder pruefung.",
+    "", "Weiter bis zum Beleg: --konto 1500 für ein Konto, --zeige journal, saldenliste, belege, umsatzsteuer oder pruefung.",
   ];
 }
 
@@ -85,6 +86,35 @@ const kontoblatt = (b: Buecher, k: Kontoblatt): string[] => ["", `Konto ${k.kont
   ], [0, 3, 4, 5],
 )];
 
+/** Je Zeitraum der Weg vom Konto zur Meldung, vollständig und mit Belegen */
+function umsatzsteuer(b: Buecher): string[] {
+  const posten = (p: Umsatzsteuerposten): string => `  - ${alsText(p.betragCent)}: ${p.herkunft ? `${quelle(p.herkunft)} (${kurz(p.herkunft.text)}), Beleg ${beleg(p.herkunft)}. ` : ""}${p.text}`;
+  const zeilen = new Set(b.umsatzsteuer.map((z) => z.bezeichnung));
+  const rest = b.pruefungen.filter((p) => p.thema === "umsatzsteuer" && !zeilen.has(p.was));
+  return [
+    "", "Plus heißt: an das Finanzamt zu zahlen. Die Konten sind 1430 und 2410, ohne Zahlungen und Umbuchungen.",
+    ...(b.umsatzsteuerHinweis === null ? [] : [b.umsatzsteuerHinweis]),
+    ...(b.umsatzsteuer.length === 0 ? ["", "Kein Zeitraum zu vergleichen."] : []),
+    ...b.umsatzsteuer.flatMap((z) => {
+      const jahr = z.zeitraum.endsWith("-jahr");
+      const davon = (was: "berechnetCent" | "gemeldetCent"): string => {
+        const [s, v] = [z.getrennt?.steuer[was] ?? null, z.getrennt?.vorsteuer[was] ?? null];
+        return s === null || v === null ? "" : ` (Steuer ${alsText(s)}, Vorsteuer ${alsText(v)})`;
+      };
+      return [
+        "", `${z.bezeichnung}: ${STAND[z.stand]}`, `- Laut Konten: ${alsText(z.kontoCent)}`,
+        ...(z.erklaert.length === 0 ? [] : ["- Dazu kommt, mit Grund:", ...z.erklaert.map(posten)]),
+        `- Nach den Buchungen zu melden: ${z.berechnetCent === null ? z.text : alsText(z.berechnetCent)}${davon("berechnetCent")}`,
+        `- ${jahr ? "Festgesetzt" : "Gemeldet"}: ${z.gemeldetCent === null ? "steht nicht in der Datei" : alsText(z.gemeldetCent)}${davon("gemeldetCent")}`,
+        ...(z.stand === "passt-nicht" ? [`- Ungeklärt: ${alsText(z.ungeklaertCent)}. ${z.text}`] : []),
+        ...(z.stand === "nur-summe" || (jahr && z.stand === "offen" && z.berechnetCent !== null) ? [`- ${z.text}`] : []),
+        ...(z.moeglich.length === 0 ? [] : ["- Mögliche Ursachen, mit ihrer Wirkung auf die Meldung:", ...z.moeglich.map(posten)]),
+      ];
+    }),
+    ...pruefungen({ ...b, pruefungen: rest, umsatzsteuerHinweis: null }, true),
+  ];
+}
+
 const belege = (b: Buecher): string[] => ["", ...tabelle(["Quelle", "Datum", "Text", "Beleg", "Nr im Journal"],
   b.belege.filter((z) => z.stand !== "berechnet").map((z) => [quelle(z.herkunft), tagAlsText(z.datum), kurz(z.herkunft.text), beleg(z.herkunft), z.nummern.join(", ")]), []),
   "", `Dazu ${b.belege.filter((z) => z.stand === "berechnet").length} berechnete Buchungen. Ihr Nachweis ist die Rechnung des Programms. Heb diese Ausgabe mit den Büchern auf.`];
@@ -93,7 +123,7 @@ export function buecherText(b: Buecher, { zeige = "uebersicht", konto }: Auswahl
   const falsch = b.pruefungen.filter((p) => p.stand === "passt-nicht");
   // Die Hinweise gelten für die Bücher im Ganzen. Unter jedem Konto wären sie im Weg, ganz fehlen dürfen sie nicht.
   const ganz = zeige === "uebersicht" && konto === undefined;
-  const teil = konto !== undefined ? kontoblatt(b, blatt(b, konto)) : { uebersicht, saldenliste, journal, belege, pruefung: (x: Buecher) => pruefungen(x, true) }[zeige](b);
+  const teil = konto !== undefined ? kontoblatt(b, blatt(b, konto)) : { uebersicht, saldenliste, journal, belege, umsatzsteuer, pruefung: (x: Buecher) => pruefungen(x, true) }[zeige](b);
   return [
     `${b.zwischenstand ? `Zwischenstand am ${tagAlsText(b.stand)}` : `Bücher ${b.jahr}`}: ${b.firma}`,
     ...(falsch.length === 0 ? [] : ["", `ACHTUNG: ${falsch.length === 1 ? "Eine Prüfung passt" : `${falsch.length} Prüfungen passen`} nicht. Mehr mit --zeige pruefung.`]),

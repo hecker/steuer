@@ -107,7 +107,7 @@ Im Jahr der Gründung gibt es kein Vorjahr. Dann steht dieser Abschnitt an seine
 "gruendung": {
   "vertrag": "2026-04-10", "eintragung": "2026-05-18", "geschaeftsbeginn": "2026-06-01",
   "stammkapital": "25000,00", "aufgeld": "0,00", "sofortFaellig": "12500,00", "nurGeld": true,
-  "einzahlungen": [{ "datum": "2026-04-20", "betrag": "12500,00" }, { "datum": "2026-09-01", "betrag": "12500,00" }],
+  "einzahlungen": [{ "datum": "2026-04-20", "betrag": "12500,00", "beleg": "belege/auszug-04.pdf" }, { "datum": "2026-09-01", "betrag": "12500,00" }],
   "kostenLautVertrag": "2500,00",
   "kosten": ["a01", "a02"]
 }
@@ -122,7 +122,7 @@ Im Jahr der Gründung gibt es kein Vorjahr. Dann steht dieser Abschnitt an seine
 | `sofortFaellig` | Teil davon, der laut Vertrag sofort zu zahlen ist. Nur er steht als Anspruch in der Eröffnungsbilanz. Mit Aufgeld geht nur der ganze Betrag |
 | `eingefordert` | nur nötig, wenn am 31.12. noch Stammkapital fehlt: So viel war bis dahin zu zahlen, laut Vertrag oder nach einem Beschluss der Gesellschafter (§ 46 Nr. 2 GmbHG). `sofortFaellig` zählt mit |
 | `nurGeld` | `true`, wenn alle Einlagen Geld sind |
-| `einzahlungen` | `datum` und `betrag` jeder Einzahlung der Gründer. Nur Zahlungen aus diesem Jahr. Vor der Eintragung braucht eine GmbH mindestens 12.500 € und ein Viertel auf jeden Geschäftsanteil (§ 7 Abs. 2 GmbHG), eine UG unter 25.000 € alles. Das Programm prüft nur die Summe, nicht jeden Anteil |
+| `einzahlungen` | `datum` und `betrag` jeder Einzahlung der Gründer, dazu freiwillig `beleg`, z. B. der Kontoauszug. Nur Zahlungen aus diesem Jahr. Vor der Eintragung braucht eine GmbH mindestens 12.500 € und ein Viertel auf jeden Geschäftsanteil (§ 7 Abs. 2 GmbHG), eine UG unter 25.000 € alles. Das Programm prüft nur die Summe, nicht jeden Anteil |
 | `kostenLautVertrag` | so viel Gründungskosten trägt die Gesellschaft laut Gesellschaftsvertrag höchstens, `"0,00"`, wenn dort nichts steht |
 | `kosten` | die `id` jeder Ausgabe für die Gründung, z. B. Notar und Handelsregister. Haben die Gründer alles selbst bezahlt, `[]` |
 

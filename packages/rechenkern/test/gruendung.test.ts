@@ -54,6 +54,27 @@ test("GmbH im Gründungsjahr: Beispiel von Hand gerechnet", () => {
   assert.equal(a.saldenliste.find((s) => s.konto === "1350"), undefined);
 });
 
+test("Gründung: Jeder Satz nennt seine Angabe, Einzahlungen auch den Beleg", () => {
+  type Abschluss = Gmbhabschluss | Holdingabschluss;
+  const einzahlungen = (a: Abschluss) => a.buchungen.filter((s) => s.herkunft.id.startsWith("gruendung.")).map((s) => [s.datum, s.soll, s.haben, s.betragCent, s.herkunft]);
+  const angabe = (nr: number, beleg: string | null) => ({ art: "angabe", id: `gruendung.einzahlungen Nr. ${nr}`, text: "Einzahlung der Einlage", beleg });
+  const [g, h] = [gmbh(), holding()];
+  assert.deepEqual(einzahlungen(g), [["2026-04-20", "1500", "1350", 12_500_00, angabe(1, "belege/auszug-04.pdf")], ["2026-09-01", "1500", "1350", 12_500_00, angabe(2, "belege/auszug-09.pdf")]]);
+  assert.deepEqual(einzahlungen(h), [["2026-08-10", "1500", "1350", 50_000_00, angabe(1, "auszug-08.pdf")]]);
+  // Notar und Handelsregister führen zur Buchung, bei der Holding zum Vorgang.
+  assert.deepEqual(["a01", "a02"].map((id) => g.buchungen.find((s) => s.herkunft.id === id)?.herkunft.art), ["buchung", "buchung"]);
+  assert.ok(json("holding-gruendung-2026.json").vorgaenge.every((v: Datei, i: number) => h.buchungen.some((s) => s.herkunft.art === "vorgang" && s.herkunft.id === String(i + 1) && s.herkunft.text === v.text)));
+  // Alles andere bildet das Programm oder es steht in der Datei. Kein Satz ist ohne Kennung.
+  for (const a of [g, h]) assert.ok(a.buchungen.every((s) => s.herkunft.art === "programm" || s.herkunft.id !== ""));
+  // Ohne „beleg“ rechnet das Programm gleich und nennt keinen.
+  for (const beleg of [undefined, null]) {
+    const ohne = gmbh((d) => { for (const z of d.a.gruendung.einzahlungen) z.beleg = beleg; });
+    assert.deepEqual(einzahlungen(ohne).map((z) => z[4]), [angabe(1, null), angabe(2, null)]);
+    assert.deepEqual([ohne.ergebnisVorSteuernCent, ohne.saldenliste], [g.ergebnisVorSteuernCent, g.saldenliste]);
+  }
+  assert.throws(() => gmbh((d) => { d.a.gruendung.einzahlungen[0].beleg = ""; }), /„beleg“ fehlt oder ist leer/);
+});
+
 test("UG-Holding im Gründungsjahr: Beispiel von Hand gerechnet", () => {
   const a = holding();
   // Notar 357 + Konto 20 + Register 150 + Konto 40 + Abschluss 400 = 967 Verlust

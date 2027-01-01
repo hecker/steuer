@@ -77,6 +77,8 @@ Widersprechen sich die Angaben, meldet das Programm „nicht eindeutig“ und ze
 | `ustIdNr` | `true`, wenn die Holding eine Umsatzsteuer-Identifikationsnummer hat |
 | `voranmeldung` | `quartal` ist der Normalfall. `monat` bei mehr als 9.000 € Umsatzsteuer im Vorjahr. |
 | `auslandsrechnungen` | `true`, wenn ein Anbieter aus dem Ausland abrechnet, z. B. Bank oder Software. Dann braucht jeder Vorgang `kosten` das Feld `anbieter`. |
+| `voranmeldungen` | freiwillig, nur für [`buecher`](buecher.md): je Zeitraum die gemeldete Kennzahl 83, z. B. `{"2026-Q1": "-19,00", "2026-Q2": "0,00"}`. Weder gemeldet noch festgesetzt: `null`. Genauer mit `kennzahlen`: `{"2026-Q1": {"betrag": "-19,00", "kennzahlen": {"66": "19,00"}}}`. |
+| `festgesetzt` | freiwillig, nur für [`buecher`](buecher.md): Umsatzsteuer für das ganze Jahr laut Bescheid. Ohne Bescheid zählt der Betrag aus der abgegebenen Erklärung, denn sie gilt selbst als Festsetzung unter Vorbehalt der Nachprüfung, bei einer Erstattung erst nach Zustimmung des Finanzamts (§ 168 AO). |
 
 Warum das zählt, steht im [Holding-Wissen, Abschnitt 7](../holding/wissen/README.md#7-umsatzsteuer).
 
@@ -110,7 +112,7 @@ Nur im Jahr der Gründung, **statt** `vorjahr`. Das Programm macht daraus die Er
 "gruendung": {
   "vertrag": "2026-08-03", "eintragung": "2026-09-07", "geschaeftsbeginn": "2026-10-01",
   "stammkapital": "1000,00", "aufgeld": "49000,00", "sofortFaellig": "50000,00", "nurGeld": true,
-  "einzahlungen": [{"datum": "2026-08-10", "betrag": "50000,00"}],
+  "einzahlungen": [{"datum": "2026-08-10", "betrag": "50000,00", "beleg": "auszug-08.pdf"}],
   "kostenLautVertrag": "600,00"
 }
 ```

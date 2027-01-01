@@ -915,3 +915,9 @@ test("Wahlrecht für kleine Abgrenzung: Umkehr im nächsten Jahr und Ausschüttu
   assert.equal(mit("240,00", [aus], "99760,00").steuerlichesEinlagekontoCent, 7476000);
   assert.equal(mit("0,00", [aus], "99823,30").steuerlichesEinlagekontoCent, 7500000); // 25 % und 5,5 % darauf einbehalten: 63,30
 });
+
+test("notiz ist freiwillig: null heißt dasselbe wie weglassen", () => {
+  const mit = (notiz: unknown): Datei => { const d = beispiel(); d.vorgaenge[0].notiz = notiz; return d; };
+  assert.deepEqual(rechne(mit(null)), rechne(mit(undefined)));
+  bricht(() => rechne(mit("")), /„notiz“ fehlt oder ist leer/);
+});

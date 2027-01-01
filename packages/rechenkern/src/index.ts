@@ -181,5 +181,5 @@ export { type Export, EXPORTTEILE, type Exportteil, exportiere } from "./steuero
 export { type Ablagebeleg, type Ablageplan, BELEGLISTE_DATEI, BELEGLISTE_FORMAT, type Belegliste, belegkennung, leseBelegliste, planeAblage } from "./belege/ablage.ts";
 export { BELEGE_NICHT_UNTERSTUETZT, type Belegdatei, type Umsatzstand, type Verknuepfung, verknuepfe } from "./belege/verknuepfung.ts";
 export * from "./buecher/format.ts";
-export { berechneBuecher } from "./buecher/buecher.ts";
+export { berechneBuecher, istGruendungsjahr } from "./buecher/buecher.ts";
 export { leseJahresdateien, monatsstand } from "./buecher/lesen.ts";

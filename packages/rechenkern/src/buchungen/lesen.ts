@@ -60,8 +60,9 @@ export class Leser {
     return "";
   }
 
+  /** Freiwilliges Feld. null heißt dasselbe wie weglassen. */
   textOderNull(feld: string): string | null {
-    return this.hat(feld) ? this.text(feld) : null;
+    return this.hat(feld) && this.roh(feld) !== null ? this.text(feld) : null;
   }
 
   auswahl<T extends string>(feld: string, erlaubt: readonly T[]): T {
@@ -270,7 +271,8 @@ function leseKennzahlen(l: Leser): Record<string, Cent> | null {
   }));
 }
 
-function leseUmsatzsteuerjahr(l: Leser, jahr: number): Umsatzsteuerjahrangaben {
+/** Was je Zeitraum gemeldet ist. null: nicht angegeben */
+export function leseVoranmeldungen(l: Leser, jahr: number): GemeldeteVoranmeldung[] | null {
   let voranmeldungen: GemeldeteVoranmeldung[] | null = null;
   if (l.hat("voranmeldungen")) {
     const roh = l.roh("voranmeldungen");
@@ -292,6 +294,11 @@ function leseUmsatzsteuerjahr(l: Leser, jahr: number): Umsatzsteuerjahrangaben {
       if (new Set(monate).size < monate.length) v.melde("Monate und Quartale überschneiden sich.");
     }
   }
+  return voranmeldungen;
+}
+
+function leseUmsatzsteuerjahr(l: Leser, jahr: number): Umsatzsteuerjahrangaben {
+  const voranmeldungen = leseVoranmeldungen(l, jahr);
   const trifftZu: Partial<Record<Jahresausschluss, boolean>> = {};
   if (l.hat("trifftZu")) {
     const roh = l.roh("trifftZu");

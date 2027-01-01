@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { stimmeSteuernAb } from "../src/buecher/abstimmung.ts";
-import { type Buecher, type Jahresdateien, type Kontoblatt, berechneBuecher, berechneGmbh, leseJahresdateien, monatsstand, tagAlsText } from "../src/index.ts";
+import { type Buecher, type Jahresdateien, type Kontoblatt, berechneBuecher, berechneGmbh, berechneHolding, leseHolding, leseJahresdateien, monatsstand, tagAlsText } from "../src/index.ts";
 import { FIRMA, angaben } from "./gmbh-hilfe.ts";
 import { ausgabe, bricht, datei, einnahme } from "./hilfe.ts";
 
@@ -310,6 +310,19 @@ test("Jahr der Gründung bricht ab, auch als Vorjahr", () => {
   bricht(() => berechneBuecher(leseJahresdateien(gmbh)), /2026 ist das Jahr der Gründung.*steuern gmbh/);
   bricht(() => berechneBuecher(leseJahresdateien(gmbh), { stand: monatsstand("2026-09") }), /Jahr der Gründung/);
   bricht(() => berechneBuecher(leseJahresdateien([beispiel("holding-gruendung-2026")])), /2026 ist das Jahr der Gründung.*steuern holding/);
+  // Das Jahr danach rechnet ohne „--vorjahr“, und die Meldung sagt es.
+  const erstes = leseJahresdateien([beispiel("holding-gruendung-2026")]);
+  const text = JSON.parse(beispiel("holding-gruendung-2026"));
+  const { folgejahr } = berechneHolding(leseHolding(JSON.stringify(text)));
+  Object.assign(text, { jahr: 2027, gruendung: undefined, vorjahr: { ...folgejahr.vorjahr, feststellung: "2027-05-03" }, vorgaenge: [] });
+  text.beteiligungen[0].anteilJahresbeginn = "5";
+  text.jahresende.rueckstellungAbschluss = "0,00";
+  const zweites = leseJahresdateien([JSON.stringify(text)]);
+  bricht(() => berechneBuecher(zweites, { vorjahr: erstes }), /2026 ist das Jahr der Gründung\..*Lass „--vorjahr“ weg: Dann rechnet „buecher“ 2027 mit den Anfangswerten aus „vorjahr“\. Ob sie .* passen, prüft das Programm dann nicht/);
+  const vorjahr = (nachGruendung: boolean) => berechneBuecher(zweites, { nachGruendung }).pruefungen.find((p) => p.thema === "vorjahr");
+  assert.deepEqual([vorjahr(true)?.stand, vorjahr(false)?.stand], ["offen", "offen"]);
+  assert.match(vorjahr(true)?.text ?? "", /2026 ist das Jahr der Gründung\. Bücher gibt es dafür noch nicht/);
+  assert.match(vorjahr(false)?.text ?? "", /Die Dateien für 2026 sind nicht dabei\. War 2026 das Jahr der Gründung, ist das richtig so/);
 });
 
 test("Ausschüttung: jeder Satz führt zur Angabe und zum Beschluss, im Zwischenstand davor fehlt sie", () => {
