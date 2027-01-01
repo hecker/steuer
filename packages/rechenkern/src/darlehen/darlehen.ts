@@ -12,6 +12,8 @@ import { leseDarlehensdatei } from "./lesen.ts";
 import { type Planzeile, type Tilgungsplan, Zinslauf, erstellePlan, letzterZinstag } from "./plan.ts";
 import { type Zinsvorteil, berechneZinsvorteil } from "./zinsvorteil.ts";
 
+export const SELBSTVERTRAG = "Unterschreibt dieselbe Person für sich und für die Gesellschaft, muss die Satzung sie davon befreit haben, und das muss im Handelsregister stehen (§ 181 BGB, H 8.5 III KStH).";
+
 export type Pruefstand = "liegt-vor" | "fehlt" | "klaeren" | "entfaellt";
 export interface Pruefpunkt { punkt: string; stand: Pruefstand; text: string }
 
@@ -397,7 +399,7 @@ export function berechneDarlehen(inhalt: string, jahr: number, heute: Tag): Darl
   if (d.beherrschung === "unklar") hinweise.push("Beherrschen heißt: Einer hat im Wesentlichen keine eigene Entscheidung mehr, wirtschaftlich oder persönlich. Beispiel des Bundesfinanzministeriums: Der Ehepartner ohne eigenes Geld bekommt den ganzen Kaufpreis einer Wohnung geliehen (BMF-Schreiben vom 14.05.2025, Rz. 136).");
   if (d.fall === "an-gesellschaft" && d.zinssatz === 0) hinweise.push("Ein zinsloses Darlehen an die eigene Gesellschaft ist keine Einlage und keine verdeckte Gewinnausschüttung (H 8.9 KStH). Die Gesellschaft muss es in der Steuerbilanz nicht abzinsen (§ 6 Abs. 1 Nr. 3 EStG).");
   if (d.fall === "an-gesellschaft" && g && (g.anteil < 100 * EIN_PROZENT || g.person === "nahestehende-person") && (d.zinssatz === 0 || (d.vergleichszins && d.vergleichszins.satz > d.zinssatz))) hinweise.push("Offen: Von fehlenden oder niedrigen Zinsen profitieren auch andere Gesellschafter. Ob das eine Schenkung an sie ist (§ 7 Abs. 8 ErbStG), bitte klären.");
-  if (g?.person === "gesellschafter" && g.geschaeftsfuehrer) hinweise.push("Unterschreibt dieselbe Person für sich und für die Gesellschaft, muss die Satzung sie davon befreit haben, und das muss im Handelsregister stehen (§ 181 BGB, H 8.5 III KStH).");
+  if (g?.person === "gesellschafter" && g.geschaeftsfuehrer) hinweise.push(SELBSTVERTRAG);
   for (const z of plan.zeilen.filter((x) => x.landesfeiertag && jahrVon(x.zahlbarBis) === jahr)) hinweise.push(`Der ${tagAlsText(z.zahlbarBis)} ist in manchen Bundesländern ein Feiertag (${z.landesfeiertag}). Zahl trotzdem bis zu diesem Tag.`);
 
   // So viel weniger Zinsen wären es, wenn sie nur bis zur Zahlung liefen.

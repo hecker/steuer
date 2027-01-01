@@ -24,6 +24,7 @@ Will jemand nur ausprobieren, nimm `beispiel/ausschuettung-2026.json` und geh zu
 
 ## 1. Geht es überhaupt?
 
+- **Steht noch nicht fest, ob es eine Ausschüttung wird?** Gehalt, Ausschüttung, Rückzahlung und Darlehen nebeneinander zeigt `.agents/skills/auszahlungsvergleich/SKILL.md`.
 - **Ist der Abschluss festgestellt?** Sonst zuerst `.agents/skills/jahresabschluss-gmbh/SKILL.md` oder `.agents/skills/jahresabschluss-holding/SKILL.md`, dann `.agents/skills/offenlegung/SKILL.md` für die Feststellung.
 - **Ist schon Geld geflossen?** Frag sofort nach dem Tag. Die Steuer ist am Tag der Auszahlung fällig. Ist er vorbei und nichts gemeldet, sag das zuerst: so bald wie möglich nachholen.
 - **Kann die Gesellschaft danach alles bezahlen?** Das prüft die Geschäftsführung, nicht du.

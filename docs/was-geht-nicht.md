@@ -30,6 +30,7 @@
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
+| **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen** | Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen | 2027 |
 | **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
@@ -681,6 +682,40 @@
 - Airdrop, für den du nichts getan hast
 - Verkäufe, die du einzeln bestimmten Käufen zuordnen willst
 - Wohnsitz in den Jahren der Datei ganz oder zeitweise im Ausland
+
+</details>
+
+**Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen**
+
+- Geld, das schon versteuert in der Firma oder in der Holding liegt, also Gewinn aus früheren Jahren
+- Welcher Weg der richtige ist. Das Programm zeigt Zahlen, Bedingungen und Risiken und empfiehlt nichts
+- Ob ein Gehalt oder ein Zins angemessen ist. Das entscheidet das Finanzamt im Einzelfall
+- Gehalt mit Sozialversicherung bis 2.000,00 € im Monat, also Minijob und Übergangsbereich
+- Gehalt mit Sozialversicherung bei privater Krankenversicherung oder einer zweiten Anstellung
+- Umlagen für Krankheit, Mutterschaft und Insolvenzgeld und der Beitrag zur Berufsgenossenschaft. Sie kommen beim Gehalt dazu
+- Eigene Kosten für Kranken-, Pflege- und Altersvorsorge, wenn keine Versicherungspflicht besteht, und der Wert von Rente und Versicherungsschutz aus den Beiträgen
+- Tantieme, Firmenwagen, Betriebsrente und andere Leistungen neben dem festen Gehalt
+- Miete oder Lizenzen, die die Firma dir zahlt, und Stammkapital, das herabgesetzt wird
+- Der Verkauf von Anteilen oder das Ende der Firma
+- Zahlungen in anderen Jahren als 2027. Spätere Ausschüttungen sind mit dem Recht von 2027 gerechnet
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du oder dein Ehepartner zahlen Kirchensteuer.
+- Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.
+- Es gibt noch andere Zinsen, Dividenden oder Gewinne aus Geldanlagen, die über dem Sparer-Pauschbetrag liegen. Ein Antrag auf den persönlichen Steuersatz gilt für alle zusammen.
+- Es gibt Elterngeld, Arbeitslosengeld, Krankengeld oder ähnliches, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.
+- Du, die Firma oder die Holding haben Verluste aus früheren Jahren.
+- Du, die Firma oder die Holding wohnen oder sitzen nicht in Deutschland, oder ein Umzug ist geplant.
+- Nach der Auszahlung kann die Gesellschaft in den nächsten 24 Monaten vielleicht nicht alles bezahlen, oder sie ist vielleicht überschuldet. Dann darf sie nicht einfach ausschütten, und die Geschäftsführung haftet.
+- Das Vermögen der Firma deckt nach Abzug der Schulden das Stammkapital nicht, oder es ist nicht voll eingezahlt. Dann ist fast jede Zahlung an Gesellschafter verboten (§ 30 Abs. 1 GmbHG).
+- Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile.
+- Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags.
+- Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.
+- Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge.
+- Die Anteile gehören zu einem eigenen Betrieb, oder die Firma nutzt etwas Wichtiges, das dir gehört, z. B. Räume (Betriebsaufspaltung).
+- Das Geschäftsjahr ist nicht das Kalenderjahr, es gibt einen Gewinnabführungsvertrag, oder Körperschaftsteuer und Gewerbesteuer gehen von verschiedenen Gewinnen aus, z. B. wegen hoher Zinsen, Mieten oder eigener Beteiligungen der Firma.
+- Die Holding hat andere Einnahmen, gehört nicht allein dir, oder ist eine Bank oder ein Finanzdienstleister.
 
 </details>
 

@@ -5,6 +5,7 @@
  */
 import { AKTE_FORMAT } from "../akte/format.ts";
 import { FINANZIERUNG_FORMAT } from "../finanzierungsvergleich/format.ts";
+import { AUSZAHLUNGSVERGLEICH_FORMAT } from "../auszahlungsvergleich/format.ts";
 import { AKTIENVERGLEICH_FORMAT } from "../aktienvergleich/format.ts";
 import { ALTERSVORSORGE_FORMAT } from "../altersvorsorgedepot/format.ts";
 import { berechneAnlageKap } from "../anlage-kap/anlage-kap.ts";
@@ -91,6 +92,7 @@ interface Vorhaben {
 }
 
 const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
+  [AUSZAHLUNGSVERGLEICH_FORMAT]: "Der Auszahlungsvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [FINANZIERUNG_FORMAT]: "Der Vergleich für Geld von den Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [ALTERSVORSORGE_FORMAT]: "Der Vergleich zum Altersvorsorgedepot ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",

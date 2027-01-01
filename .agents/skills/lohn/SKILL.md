@@ -29,6 +29,7 @@ Will jemand nur ausprobieren, nimm `beispiel/lohn-minijob-2027.json`, `beispiel/
 - **Jemanden anstellen oder sich selbst Gehalt zahlen:** weiter mit Schritt 2.
 - **Lohnsteuer anmelden:** weiter mit Schritt 4.
 - **Einzelunternehmen oder freier Beruf und Lohn für sich selbst:** Das gibt es nicht. Geld für sich ist eine Privatentnahme.
+- **Gehalt oder lieber ein anderer Weg aus der eigenen GmbH oder UG?** Den Vergleich zeigt `.agents/skills/auszahlungsvergleich/SKILL.md`.
 - **Löhne buchen:** `docs/buchungsdatei.md`, Abschnitt „Löhne buchen“.
 
 Sag gleich: Den Lohn abrechnen und an die Sozialversicherung melden kann dieses Programm nicht. Dafür braucht es ein zugelassenes Lohnprogramm oder Lohnbüro.
