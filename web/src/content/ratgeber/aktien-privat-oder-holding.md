@@ -80,7 +80,7 @@ Dividenden werden in der Holding erst ab 10&nbsp;% Anteil bei der Körperschafts
 ## Häufige Fehler
 
 - **Nur auf die 95&nbsp;% schauen.** Sie gelten für den Gewinn in der Holding. Der Weg zu dir kostet noch einmal Steuer.
-- **Fonds und ETFs genauso behandeln.** Für sie gelten eigene Regeln. Diese Rechnung passt nur für einzelne Aktien.
+- **Fonds und ETFs genauso behandeln.** Für sie gelten [eigene Regeln](/ratgeber/aktien-etf-bitcoin-in-gmbh). Diese Rechnung passt nur für einzelne Aktien.
 - **Mit Verlusten planen.** Verkauft die Holding Aktien mit Verlust, senkt das ihre Steuer nicht.
 
 ## Wann du Hilfe holen solltest

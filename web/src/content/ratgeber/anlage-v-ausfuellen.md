@@ -70,7 +70,7 @@ Die Zeilen gelten für 2025. Für 2026 haben wir den Vordruck noch nicht geprüf
 
 Für neue Wohnungen gibt es wahlweise 5 % vom jeweiligen Restwert. Dafür muss der Bau nach dem 30. September 2023 und vor dem 1. Oktober 2029 begonnen haben, oder der Kaufvertrag stammt aus dieser Zeit und du kaufst bis zum Ende des Baujahres.
 
-Grundlage ist der Kaufpreis mit Notar, Grundbuch, Makler und Grunderwerbsteuer, aber ohne den Boden. Im Jahr des Kaufs zählen nur die Monate ab dem Übergang. Hast du [geerbt](/ratgeber/elternhaus-erben-steuerfrei) oder [geschenkt bekommen](/ratgeber/haus-ueberschreiben-niessbrauch), führst du die Abschreibung des Vorgängers fort.
+Grundlage ist der Kaufpreis mit [Notar, Grundbuch, Makler und Grunderwerbsteuer](/ratgeber/kaufnebenkosten-grunderwerbsteuer-bundesland), aber ohne den Boden. Im Jahr des Kaufs zählen nur die Monate ab dem Übergang. Hast du [geerbt](/ratgeber/elternhaus-erben-steuerfrei) oder [geschenkt bekommen](/ratgeber/haus-ueberschreiben-niessbrauch), führst du die Abschreibung des Vorgängers fort.
 
 ## Reparaturen: sofort, verteilt oder gar nicht?
 

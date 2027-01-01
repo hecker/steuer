@@ -73,3 +73,52 @@ test('Geschäftsführergehalt: Bei einer bestehenden GmbH ist offen, wie oft sie
   assert.equal(zeilen.length, 4)
   for (const [, zeile, kennzahl, wert] of zeilen) assert.match(klar.text, new RegExp(`^${zeile} +${kennzahl} .* ${wert}$`, 'm'))
 })
+
+/** Alle Beträge mit Cent aus den Tabellen eines Artikels, ohne Vorzeichen */
+const tabellenwerte = (text: string) => text.split('\n').filter((z) => z.startsWith('|')).flatMap((z) => z.match(/\d[\d.]*,\d\d(?!\d)/g) ?? [])
+
+for (const [name, befehl, weitere] of [
+  ['haus-verkaufen-steuer-zehn-jahre', 'immobilienverkauf beispiel/immobilienverkauf-2025.json', ['17.06.2028']],
+  ['kaufnebenkosten-grunderwerbsteuer-bundesland', 'immobilienkauf beispiel/immobilienkauf-2027.json', ['220.254,89', 'zahlen bis: 01.04.2027']],
+  ['immobilie-privat-oder-gmbh', 'immobilienvergleich beispiel/immobilienvergleich-2027.json', ['380.472,54', '57.573,30', '56.697,52', '191.502,13', '121.000,00']],
+  ['geld-aus-gmbh-entnehmen', 'auszahlungsvergleich beispiel/auszahlungsvergleich-2027.json', ['60.000,00', '140.000,00', '10.000,00']],
+  ['geld-von-eltern-fuer-holding', 'finanzierungsvergleich beispiel/finanzierungsvergleich-2027.json', ['18.000,00', '01.07.2027']],
+  ['aktien-etf-bitcoin-in-gmbh', 'holding beispiel/holding-depot-2026.json', ['4.753,03', '1.990,00', '99,50', '44,99']],
+] as const)
+  test(`${name}: Die Zahlen der Tabellen stehen so in der Ausgabe`, () => {
+    const text = artikel(name)
+    assert.ok(text.includes(`\`pnpm steuern ${befehl}\``))
+    const { text: ausgabe } = steuern(...befehl.split(' '))
+    const werte = tabellenwerte(text).filter((w) => w !== '0,00')
+    assert.ok(werte.length >= 5)
+    for (const wert of [...werte, ...weitere]) assert.match(ausgabe, new RegExp(`(?<![\\d.])${wert.replaceAll('.', '\\.')}`), wert)
+  })
+
+test('Kaufnebenkosten: Satz und Steuer je Bundesland wie im Programm, mit der Quelle aus dem Wissen', () => {
+  const { quellen, werte } = JSON.parse(readFileSync(join(HAUPTORDNER, 'packages/rechenkern/wissen/2027/immobilienkauf.json'), 'utf8'))
+  const zeilen = new Map([...artikel('kaufnebenkosten-grunderwerbsteuer-bundesland').matchAll(/^\| ([^|]+) \| \[([\d,]+) %\]\((\S+)\) \| ([\d.]+) \|$/gm)].map(([, land, ...rest]) => [land, rest]))
+  const laender = Object.keys(werte).filter((w) => /^grunderwerbsteuer[A-Z]{2}$/.test(w))
+  assert.equal(laender.length, 16)
+  assert.equal(zeilen.size, 16)
+  for (const schluessel of laender) {
+    const { wert, text, quelle } = werte[schluessel]
+    const land = text.match(/^Grunderwerbsteuer (.+), gilt/)[1]
+    assert.deepEqual(zeilen.get(land), [String(wert).replace('.', ','), quellen[quelle].url, (wert * 2000).toLocaleString('de-DE')], land)
+  }
+  const bayern = steuern('immobilienkauf', geaendert('immobilienkauf-2027.json', (d) => (d.bundesland = 'BY')))
+  assert.match(bayern.text, /Grunderwerbsteuer Bayern, 3,5 % +7\.000,00 €/)
+})
+
+test('Umsatzsteuerverprobung: Mit der vergessenen Rechnung nennt das Programm genau diese Buchung', () => {
+  const datei = geaendert('gmbh-2026.json', (d) => {
+    const quartal = d.umsatzsteuerjahr.voranmeldungen['2026-Q2']
+    quartal.betrag = '6498,00'
+    quartal.kennzahlen['66'] = '4902,00'
+  })
+  const { text: ausgabe } = steuern('buecher', datei, '--angaben', 'beispiel/gmbh-abschluss-2026.json', '--zeige', 'umsatzsteuer')
+  for (const wert of tabellenwerte(artikel('umsatzsteuerverprobung'))) assert.ok(ausgabe.includes(`${wert} €`), wert)
+  assert.match(ausgabe, /Voranmeldung 2\. Quartal 2026: PASST NICHT/)
+  assert.match(ausgabe, /a09 \(Jahresabschluss 2025\)/)
+  const passt = steuern('buecher', 'beispiel/gmbh-2026.json', '--angaben', 'beispiel/gmbh-abschluss-2026.json', '--zeige', 'umsatzsteuer')
+  assert.equal(passt.text.match(/^Voranmeldung \d\. Quartal 2026: passt$/gm)?.length, 4)
+})

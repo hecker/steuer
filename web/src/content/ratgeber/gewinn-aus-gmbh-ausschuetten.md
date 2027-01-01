@@ -86,7 +86,7 @@ Ben hat im Beispiel 30.000 Euro anderes Einkommen nach allen Abzügen, 500 Euro 
 - **Bis zum 10. des nächsten Monats warten.** Diese Frist kennst du von der Umsatzsteuer. Hier zählt der Tag der Auszahlung.
 - **Keinen Tag im Beschluss nennen.** Dann gilt der Tag nach dem Beschluss.
 - **Den vollen Betrag überweisen.** Behält die GmbH zu wenig ein, haftet sie für die Steuer.
-- **Geld einfach entnehmen.** Ohne Beschluss fehlt die Grundlage. Das Finanzamt kann darin eine verdeckte Ausschüttung sehen. Auch ein [Gehalt](/ratgeber/geschaeftsfuehrergehalt-eigene-gmbh) musst du vorher vereinbaren.
+- **Geld einfach entnehmen.** Ohne Beschluss fehlt die Grundlage. Das Finanzamt kann darin eine verdeckte Ausschüttung sehen. Auch ein [Gehalt](/ratgeber/geschaeftsfuehrergehalt-eigene-gmbh) musst du vorher vereinbaren. Alle Wege stehen im [Vergleich](/ratgeber/geld-aus-gmbh-entnehmen).
 - **Den Jahreswechsel übersehen.** Bei Gesellschaftern, die die GmbH beherrschen, gilt das Geld in der Regel schon am Tag des Beschlusses als zugeflossen, auch bei späterer Auszahlung.
 
 ## Wann du Hilfe holen solltest
