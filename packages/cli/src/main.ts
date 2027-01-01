@@ -7,6 +7,7 @@ import {
   berechneAktienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, berechneFeststellung, leseFeststellung, leseGrundlage, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
+  berechneAufgabe, leseAufgabe,
   berechneDarlehen,
   berechneErbfall,
   berechneAnmeldung, berechneAuskunft, berechneWegzug, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
@@ -40,6 +41,7 @@ import { gewerbesteuerText } from "./ausgabe-gewerbesteuer.ts";
 import { gmbhText } from "./ausgabe-gmbh.ts";
 import { holdingText } from "./ausgabe-holding.ts";
 import { kryptoText } from "./ausgabe-krypto.ts";
+import { aufgabeText, mitteilungText } from "./ausgabe-aufgabe.ts";
 import { antragText, auskunftText } from "./ausgabe-auskunft.ts";
 import { liquidationText } from "./ausgabe-liquidation.ts";
 import { erbfallText } from "./ausgabe-erbfall.ts";
@@ -95,6 +97,7 @@ const HILFE = `Aufruf:
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
   pnpm steuern anmeldung <datei> [--json | --schreiben]
+  pnpm steuern aufgabe <datei> --angaben <aufgabedatei> [--json | --schreiben]
   pnpm steuern liquidation <datei> [--json]
   pnpm steuern erbfall <datei> [--json]
   pnpm steuern lohn    <datei> [--json]
@@ -144,7 +147,7 @@ firmenverkauf: Was nach Steuern bleibt, wenn eine Person oder ihre Holding GmbH-
 beteiligungswechsel: Anteile nach Verkauf oder Kapitalerhöhung und was aus alten Verlusten der GmbH wird.
 anlage-n: Lohn und Werbungskosten von Angestellten, verglichen mit dem Pauschbetrag.
 anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, mit Abgeltungsteuer.
---schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis, Anzeige der Schenkung oder Erbschaft, Antrag auf verbindliche Auskunft, Nachfrage zu Steuernummer und USt-IdNr.
+--schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis, Anzeige der Schenkung oder Erbschaft, Antrag auf verbindliche Auskunft, Nachfrage zu Steuernummer und USt-IdNr., Ende der Tätigkeit.
 anlage-v: Überschuss aus der Vermietung von Wohnungen und Häusern, aus einer Vermietungsdatei. Mehrere Objekte gehen zusammen.
 krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen für ein Jahr.
 aktienvergleich: Aktien privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.
@@ -155,6 +158,7 @@ verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei 
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
 auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
 anmeldung: Fragebogen zur steuerlichen Erfassung Feld für Feld, mit Frist und USt-IdNr., für Einzelunternehmen, freie Berufe, GmbH und UG.
+aufgabe: Selbständigkeit beenden, mit letztem Gewinn, Gewinn aus der Aufgabe, Abmeldungen und Fristen, aus Buchungsdatei und Aufgabedatei.
 liquidation: GmbH oder UG auflösen, mit Terminen, Sperrjahr, Bilanzen, Steuern und Verteilung an die Gesellschafter.
 erbfall: nach einem Todesfall, was wann zu tun ist, von der Ausschlagung bis zur letzten Steuererklärung.
 lohn: Geschäftsführergehalt, Minijob oder erste Anstellung vorbereiten, mit allen Schritten und Fristen.
@@ -200,7 +204,8 @@ das der Aktendatei für die Übersicht in docs/aktendatei.md,
 das der Prüfungsdatei in docs/pruefungsdatei.md. Ordner, Stände und Export beschreibt docs/steuerordner.md. Die Belegablage beschreibt docs/belegablage.md,
 das der Wegzugsdatei in docs/wegzugsdatei.md,
 das der Feststellungsdatei in docs/feststellungsdatei.md,
-das der Anmeldungsdatei in docs/anmeldungsdatei.md.
+das der Anmeldungsdatei in docs/anmeldungsdatei.md,
+das der Aufgabedatei in docs/aufgabedatei.md.
 `;
 
 const stand = ermittleStand();
@@ -402,7 +407,7 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "lohnsteuer", "wegzug", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "lohnsteuer", "wegzug", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (!datei) throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "lohnsteuer", "wegzug", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
@@ -421,7 +426,7 @@ function starte(args: string[]): string {
   if (befehl !== "zm" && values.csv) throw new Aufruffehler("--csv gibt es nur bei „zm“.");
   if (values.json && values.csv) throw new Aufruffehler("Bitte nur --json oder nur --csv angeben.");
   if (values.json && values.xml) throw new Aufruffehler("Bitte nur --json oder nur --xml angeben.");
-  if (!["anteilstausch", "schenkung", "auskunft", "vorauszahlungen", "anmeldung"].includes(befehl ?? "") && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“, „schenkung“, „auskunft“, „vorauszahlungen“ und „anmeldung“.");
+  if (!["anteilstausch", "schenkung", "auskunft", "vorauszahlungen", "anmeldung", "aufgabe"].includes(befehl ?? "") && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“, „schenkung“, „auskunft“, „vorauszahlungen“, „anmeldung“ und „aufgabe“.");
   if (values.json && values.schreiben) throw new Aufruffehler("Bitte nur --json oder nur --schreiben angeben. Bei --json steht die Vorlage schon in der Ausgabe.");
   const vorlagen: Readonly<Record<string, string>> | null = befehl === "verspaetet" ? VORLAGEN : befehl === "pruefung" ? PRUEFUNG_VORLAGEN : null;
   if (values.vorlage !== undefined && vorlagen === null) throw new Aufruffehler("--vorlage gibt es nur bei „verspaetet“ und „pruefung“.");
@@ -432,6 +437,7 @@ function starte(args: string[]): string {
   if (befehl === "konto" && !values.auszug) throw new Aufruffehler("Bitte den Kontoauszug angeben, z. B. --auszug auszug.xml.");
   if (befehl === "gmbh" && values.angaben === undefined) throw new Aufruffehler("Bitte die Abschlussdatei angeben, z. B. --angaben abschluss-2026.json. Das Format steht in docs/abschlussdatei.md.");
   if (befehl === "gewerbesteuer" && values.angaben === undefined) throw new Aufruffehler("Bitte die Gewerbesteuerdatei angeben, z. B. --angaben gewerbesteuer-2026.json. Das Format steht in docs/gewerbesteuerdatei.md.");
+  if (befehl === "aufgabe" && values.angaben === undefined) throw new Aufruffehler("Bitte die Aufgabedatei angeben, z. B. --angaben aufgabe-2026.json. Das Format steht in docs/aufgabedatei.md.");
   const zumAbgeben = values.xml || values.csv || values.ebilanz || values.saldenliste || values.rtf;
   if (!["konto", "belege", "abgabe"].includes(befehl ?? "") && !zumAbgeben && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“, „belege“ und „abgabe“ und wenn eine Datei zum Abgeben entsteht.");
   if (befehl === "belege" && values.angaben !== undefined && !values.auszug) throw new Aufruffehler("--angaben gehört zu einem Kontoauszug. Bitte auch --auszug angeben.");
@@ -457,7 +463,7 @@ function starte(args: string[]): string {
   if (befehl !== "export" && values.teil !== undefined) throw new Aufruffehler("--teil gibt es nur bei „export“.");
   if (values.teil !== undefined && !(EXPORTTEILE as readonly string[]).includes(values.teil)) throw new Aufruffehler(`--teil kennt: ${EXPORTTEILE.join(", ")}.`);
   if ((befehl === "festhalten" || befehl === "export") && values.json) throw new Aufruffehler(`--json gibt es nicht bei „${befehl}“.`);
-  if (befehl !== "konto" && befehl !== "belege" && befehl !== "gmbh" && befehl !== "gewerbesteuer" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „belege“, „gmbh“ und „gewerbesteuer“.");
+  if (befehl !== "konto" && befehl !== "belege" && befehl !== "gmbh" && befehl !== "gewerbesteuer" && befehl !== "aufgabe" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „belege“, „gmbh“, „gewerbesteuer“ und „aufgabe“.");
   if (befehl === "uebersicht") return uebersicht(datei, values);
   if (befehl === "abgabe") {
     const pruefung = vorAbgabe([datei, ...(values.anlage ?? [])], values);
@@ -645,6 +651,12 @@ function starte(args: string[]): string {
     const ergebnis = berechneGewerbesteuererklaerung(buchhaltung, leseGewerbesteuerangaben(lies(values.angaben ?? "")));
     ergebnis.hinweise.unshift(...(heute() <= `${ergebnis.jahr}-12-31` ? [VORLAEUFIG_JAHR] : []), ...hinweise);
     return values.json ? alsJson(ergebnis) : gewerbesteuerText(ergebnis) + FUSS;
+  }
+
+  if (befehl === "aufgabe") {
+    const ergebnis = berechneAufgabe(leseAufgabe(lies(values.angaben ?? "")), buchhaltung);
+    ergebnis.hinweise.push(...hinweise.filter((h) => !ergebnis.hinweise.includes(h)));
+    return values.json ? alsJson(ergebnis) : (values.schreiben ? mitteilungText(ergebnis) : aufgabeText(ergebnis)) + FUSS;
   }
 
   if (befehl === "fristen" || befehl === "sondervorauszahlung") {

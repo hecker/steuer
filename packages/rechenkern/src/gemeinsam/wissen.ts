@@ -24,6 +24,7 @@ import einkommensteuer2026 from "../../wissen/2026/einkommensteuer.json" with { 
 import euer2026 from "../../wissen/2026/euer.json" with { type: "json" };
 import feststellung2026 from "../../wissen/2026/feststellung.json" with { type: "json" };
 import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
+import aufgabe2026 from "../../wissen/2026/aufgabe.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
 import gewerbesteuererklaerung2026 from "../../wissen/2026/gewerbesteuererklaerung.json" with { type: "json" };
 import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
@@ -174,6 +175,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   // Seit dem 29.12.2020 unverändert (§ 5 Abs. 1 Satz 6 ErbStG). Die Tabelle der Verbraucherpreise wächst jedes Jahr.
   { ...schenkungBefreiung2027, jahr: 2025 }, { ...schenkungBefreiung2027, jahr: 2026 }, schenkungBefreiung2027,
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
+  aufgabe2026,
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   lohn2027, lohnsteuer2026, lohnsteuer2027,
   pruefung2027,
@@ -237,6 +239,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
   darlehen: "Darlehen",
   "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
+  aufgabe: "Betrieb aufgeben",
   auskunft: "Verbindliche Auskunft",
   erbfall: "Erbfall",
   pruefung: "Nachfragen und Prüfungen",

@@ -37,6 +37,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
 | Selbständig machen, Fragebogen zur steuerlichen Erfassung, USt-IdNr. beantragen | `.agents/skills/anmeldung/SKILL.md` |
+| Selbständigkeit beenden: letzter Gewinn, behaltene Geräte, Abmeldungen, oder Wechsel in eine GmbH | `.agents/skills/aufgabe/SKILL.md` |
 | GmbH oder UG auflösen: Sperrjahr, Bilanzen, Steuern der Liquidation, Verteilung | `.agents/skills/liquidation/SKILL.md` |
 | Umstieg: Abschluss des Vorjahres übernehmen, Steuererklärung mit dem Vorjahr vergleichen | `.agents/skills/vorjahr/SKILL.md` |
 | Brief, Nachfrage oder Außenprüfung vom Finanzamt, Fehler in alten Erklärungen, Steuerordner prüfen, Aufbewahrung | `.agents/skills/nachfragen-finanzamt/SKILL.md` |
@@ -125,6 +126,7 @@ pnpm steuern schenkung beispiel/erbfall-ehepartner-2025.json      # Ehepartner e
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern anmeldung beispiel/anmeldung-2027.json               # auch --json, --schreiben
+pnpm steuern aufgabe beispiel/fotostudio-2026.json --angaben beispiel/aufgabe-2026.json  # auch --json, --schreiben
 pnpm steuern liquidation beispiel/liquidation-2027.json           # auch --json
 pnpm steuern erbfall beispiel/erbfall-2026.json                   # auch --json
 pnpm steuern lohn beispiel/lohn-minijob-2027.json                 # auch --json

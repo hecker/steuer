@@ -16,6 +16,7 @@ import { berechneAnteilstausch } from "../anteilstausch/anteilstausch.ts";
 import { ANTEILSTAUSCH_FORMAT } from "../anteilstausch/format.ts";
 import { berechneAuskunft } from "../auskunft/auskunft.ts";
 import { ANMELDUNG_FORMAT } from "../anmeldung/format.ts";
+import { AUFGABE_FORMAT } from "../aufgabe/format.ts";
 import { AUSKUNFT_FORMAT } from "../auskunft/format.ts";
 import { AUSSCHUETTUNG_FORMAT } from "../ausschuettung/format.ts";
 import { BELEGLISTE_FORMAT } from "../belege/ablage.ts";
@@ -106,6 +107,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [WECHSEL_FORMAT]: "Zum Beteiligungswechsel rechnet das Programm nur Folgen für Anteile und Verluste. Dafür gibt es nichts abzugeben.",
   [LOHNSTEUER_FORMAT]: "Eine Lohnsteuer-Anmeldung kann das Programm noch nicht vor der Abgabe prüfen. Die Werte zeigt „pnpm steuern lohnsteuer“.",
   [ANMELDUNG_FORMAT]: "Den Fragebogen zur steuerlichen Erfassung kann das Programm noch nicht vor der Abgabe prüfen. Die Felder zeigt „pnpm steuern anmeldung“.",
+  [AUFGABE_FORMAT]: "Das Ende eines Betriebs kann das Programm noch nicht vor der Abgabe prüfen. Gewinn, Fristen und die Mitteilung an das Finanzamt zeigt „pnpm steuern aufgabe“.",
   [AUSSCHUETTUNG_FORMAT]: "Eine Gewinnausschüttung kann das Programm noch nicht vor der Abgabe prüfen. Die Werte für die Anmeldung zeigt „pnpm steuern ausschuettung“.",
   [VORAUS_FORMAT]: "Einen Antrag auf andere Vorauszahlungen kann das Programm noch nicht vor der Abgabe prüfen. Die Werte zeigt „pnpm steuern vorauszahlungen“.",
 };

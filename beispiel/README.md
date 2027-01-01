@@ -36,6 +36,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `anmeldung-2027.json` | Keramikladen meldet sich beim Finanzamt an und braucht eine USt-IdNr. |
 | `anmeldung-ug-2026.json` | App-UG mit Gehalt für die Geschäftsführung, Fragebogen abgeschickt, Steuernummer fehlt noch |
+| `fotostudio-2026.json`, `aufgabe-2026.json` | Fotostudio hört Ende Oktober auf: Kamera verkauft, Laptop behalten, eine Rechnung noch offen |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
 | `erbfall-2026.json` | Zwei Geschwister erben eine vermietete Wohnung, ein Depot und einen Blumenladen, und ein Konto fehlte in der Steuer |
 | `lohn-minijob-2027.json` | Fahrradwerkstatt stellt zum ersten Mal jemanden an, Minijob mit 8 Stunden in der Woche |
@@ -342,6 +343,16 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Frist: 25.12. und 26.12. sind Feiertage, der 27.12. ist ein Sonntag, also **28.12.2026**
 - Voranmeldung: 2026 je Quartal, weil −120 € nicht über 9.000 € liegt. Der 10.01.2027 ist ein Sonntag, also **11.01.2027**
 - Lohnsteuer: 400 × 12 = 4.800 €, über 1.080 und nicht über 5.000 €, also je Quartal
+
+**Betrieb aufgeben 2026:** Fotostudio, Ende am 31.10.2026.
+
+- EÜR: 25.107 € Einnahmen − 12.127 € Ausgaben = 12.980 €. Davon gehören 900 € und 300 € Kosten zur Aufgabe. Es bleiben 12.380 €
+- Offene Umsatzsteuer: 3.420 − 950 + 361 + 76 + 760 − 57 − 95 = 3.515 €, gezahlt 3.420 − 950 = 2.470 €, offen 1.045 €
+- Übergang: 4.760 € vom Kunden − 595 € an das Labor − 1.045 € = 3.120 €. Laufender Gewinn **15.500 €**
+- Probe ohne Umsatzsteuer: 18.000 + 4.000 − 5.000 − 500 − 1.000 € Abschreibung = 15.500 €
+- Kamera: 3.600 € über 36 Monate, 22 davon bis Oktober, Restbuchwert 1.400 €. Verkauft für 1.900 €, Gewinn 500 €
+- Aufgabegewinn: 500 € + 450 € für den Laptop − 300 € Räumung = **650 €**. Freibetrag ebenso hoch
+- Umsatzsteuer auf den behaltenen Laptop: 400 × 19 % = 76 €
 
 **Liquidation 2027:** Eine Gesellschafterin mit 25.000 € Stammkapital. Hebesatz 410 %, Ende am 28.04.2028.
 

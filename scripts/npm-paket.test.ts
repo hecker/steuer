@@ -64,6 +64,7 @@ const AUFRUFE: readonly string[][] = [
   ["auskunft", "beispiel/auskunft-2027.json", "--json"],
   ["anmeldung", "beispiel/anmeldung-2027.json", "--json"],
   ["anmeldung", "beispiel/anmeldung-ug-2026.json", "--schreiben"],
+  ["aufgabe", "beispiel/fotostudio-2026.json", "--angaben", "beispiel/aufgabe-2026.json", "--json"],
   ["liquidation", "beispiel/liquidation-2027.json", "--json"],
   ["ausschuettung", "beispiel/ausschuettung-2026.json", "--bescheinigung"],
   ["lohn", "beispiel/lohn-minijob-2027.json", "--json"],
