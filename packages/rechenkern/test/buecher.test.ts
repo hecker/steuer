@@ -129,6 +129,52 @@ test("Geld: Stand laut Auszug gegen Konto 1500, Unterschied in Cent", () => {
   bricht(() => klein(konten({ datum: "2025-12-31", betrag: "1,00" })), /liegt nicht in 2026/);
 });
 
+test("Überzogenes Konto im Zwischenstand: nur ein Hinweis, der Kontostand entscheidet", () => {
+  // 30.000 - 30.500 am 03.03. + 1.000 am 30.06. = -500, dann 500
+  const d = (betrag: string): Jahresdateien => leseJahresdateien([
+    datei(2026, FIRMA, [ausgabe("ohne-umsatzsteuer", "2026-03-03", { netto: "30500,00", steuer: "0,00" }), einnahme("steuerfrei-ohne-vorsteuer", "2026-06-30", { netto: "1000,00", steuer: "0,00" })]),
+    angaben("500,00", { geldkonten: [{ name: "Bank", jahresende: "500,00", staende: [{ datum: "2026-03-31", betrag, beleg: "auszug-03.pdf" }] }] }),
+  ]);
+  const maerz = berechneBuecher(d("-500,00"), { stand: "2026-03-31" });
+  assert.equal(konto(maerz, "1500").endeCent, -500_00);
+  assert.deepEqual(falsche(maerz), []);
+  assert.deepEqual([stand(maerz, "Geld am 31.03.2026"), maerz.pruefungen.find((p) => p.thema === "geld")?.belege], ["passt", ["auszug-03.pdf"]]);
+  assert.match(maerz.hinweise.join(), /am 31\.03\.2026 im Minus: -500,00 €/);
+  assert.doesNotMatch(berechneBuecher(d("-500,00"), { stand: "2026-06-30" }).hinweise.join(), /im Minus/);
+  // Ein falscher Kontostand fällt weiter auf.
+  assert.deepEqual(falsche(berechneBuecher(d("500,00"), { stand: "2026-03-31" })), ["Geld am 31.03.2026"]);
+  // Das mitgelieferte Beispiel ist im Mai und Juni überzogen.
+  for (const monat of ["2026-05", "2026-06"]) {
+    const b = berechneBuecher(leseJahresdateien(glimmer()), { stand: monatsstand(monat) });
+    assert.ok(konto(b, "1500").endeCent < 0);
+    assert.deepEqual(falsche(b), []);
+  }
+});
+
+test("Überzogenes Konto der Holding: auch nur ein Hinweis", () => {
+  const roh = JSON.parse(beispiel("holding-2026")) as { vorjahr: Felder; vorgaenge: Felder[] };
+  const grosse = { ...roh, vorgaenge: [...roh.vorgaenge, { art: "kosten", datum: "2026-06-30", text: "Erfundene Beratung", kategorie: "rechtsberatung", betrag: "163319,51", zahlungsdatum: "2026-06-30" }] };
+  const b = berechneBuecher(leseJahresdateien([JSON.stringify(grosse)], { laufend: true }), { stand: "2026-06-30" });
+  // 163.319,50 Bestand, siehe unten
+  assert.equal(konto(b, "1500").endeCent, -1);
+  assert.deepEqual(falsche(b), []);
+  assert.match(b.hinweise.join(), /im Minus: -0,01 €/);
+});
+
+test("Steuerbescheid über der Rückstellung: offen mit Erklärung, mit „steuernErledigt“ im Ergebnis", () => {
+  // Rückstellung 1.000, gezahlt 1.200
+  const d = (erledigt: boolean): Jahresdateien => klein(
+    { steuern: [{ steuer: "gewerbesteuer", fuerJahr: 2025, datum: "2026-05-05", betrag: "1200,00" }] },
+    { bank: "29400,00", vorjahr: { salden: { "1500": "30000,00", "2000": "25000,00", "2020": "4000,00", "2100": "1000,00" }, steuernErledigt: erledigt } },
+  );
+  const offen = berechneBuecher(d(false), { stand: "2026-06-30" });
+  const probe = offen.pruefungen.find((p) => p.konten.includes("2100"));
+  assert.deepEqual([probe?.stand, falsche(offen), offen.ergebnisCent], ["offen", [], 1_000_00]);
+  assert.match(probe?.text ?? "", /steuernErledigt/);
+  const fertig = berechneBuecher(d(true), { stand: "2026-06-30" });
+  assert.deepEqual([fertig.pruefungen.some((p) => p.konten.includes("2100")), fertig.ergebnisCent], [false, 800_00]);
+});
+
 test("Bank passt am Jahresende nicht: Der Abschluss bricht ab, der Stand für Dezember zeigt den Unterschied", () => {
   const d = klein({}, { bank: "30500,00" });
   bricht(() => berechneBuecher(d), /Das Geld am 31\.12\.2026 passt nicht/);
@@ -179,6 +225,12 @@ test("UG mit Rücklage: Der Bilanzgewinn führt zu Vortrag, Ergebnis und Einstel
   assert.deepEqual([gewinn?.betragCent, gewinn?.vorjahrCent, gewinn?.ausGuvCent], [375_00 + 421_05 - 105_27, 375_00, 421_05]);
   assert.deepEqual(gewinn?.konten.map((k) => [k.konto, k.betragCent]), [["2020", 375_00], ["2040", -105_27]]);
   assert.equal(konto(b, "2015").endeCent, -(125_00 + 105_27));
+  // Im Zwischenstand gibt es noch keinen Bilanzgewinn. Dort steht der Betrag des Vorjahres in der anderen Zeile, nicht 0.
+  const juni = berechneBuecher(d, { stand: "2026-06-30" });
+  const vorjahr = Object.fromEntries(juni.passiva.map((z) => [z.posten + z.text, [z.vorjahrCent, z.vorjahrText]]));
+  assert.deepEqual(vorjahr["A.IVGewinnvortrag"], [null, "im Bilanzgewinn enthalten"]);
+  assert.deepEqual(vorjahr["A.VVorläufiges Ergebnis"], [null, "im Bilanzgewinn enthalten"]);
+  assert.deepEqual([vorjahr["A.IVBilanzgewinn"], juni.summeVorjahrCent], [[375_00, null], 1_000_00]);
   assert.ok(!b.passiva.some((z) => z.text.startsWith("Jahres") || z.text.startsWith("Gewinnvortrag")));
 });
 

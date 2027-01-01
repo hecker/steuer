@@ -3,7 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Gmbhabschluss, berechneGmbh, pruefeFirma } from "../gmbh/abschluss.ts";
-import { GmbhBuchhalter } from "../gmbh/buchen.ts";
+import { GmbhBuchhalter, STEUERKONTEN } from "../gmbh/buchen.ts";
 import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA } from "../gmbh/konten.ts";
 import { type Holdingabschluss, berechneHolding, pruefeKapital } from "../holding/abschluss.ts";
 import { Buchhalter } from "../holding/buchen.ts";
@@ -121,6 +121,13 @@ function erstelleZeilen(d: Jahresdateien, blaetter: Kontoblatt[], abschluss: Lau
     .flatMap(([teil, liste]) => Object.entries(liste).map(([posten, text]) => [`${teil}:${posten}`, text])));
   const ergebnisCent = 0 - summe(blaetter.filter((b) => b.art === "ertrag" || b.art === "aufwand").map((b) => b.endeCent));
   const mitBilanzgewinn = (abschluss?.einstellungRuecklageCent ?? 0) > 0;
+  // Eine UG mit Rücklage weist Vortrag und Ergebnis zusammen aus. Wechselt das zum Vorjahr, wäre 0,00 dort falsch.
+  const vorjahrMitBilanzgewinn = vorjahr.zeilen.has(BILANZGEWINN);
+  const andereZeile = (schluessel: string): string | null => {
+    if (vorjahr.zeilen.has(schluessel)) return null;
+    if (vorjahrMitBilanzgewinn && (schluessel === "passiva:A.IV" || schluessel === "passiva:A.V")) return "im Bilanzgewinn enthalten";
+    return schluessel === BILANZGEWINN && (vorjahr.zeilen.has("passiva:A.IV") || vorjahr.zeilen.has("passiva:A.V")) ? "im Vortrag und im Ergebnis enthalten" : null;
+  };
   for (const b of blaetter) {
     if (["2020", "2040"].includes(b.konto) && mitBilanzgewinn) b.zeile = BILANZGEWINN;
     // Solange das Ergebnis des Vorjahres nicht vorgetragen ist, gehört es zum Vortrag, nicht zum Ergebnis dieses Jahres.
@@ -129,10 +136,11 @@ function erstelleZeilen(d: Jahresdateien, blaetter: Kontoblatt[], abschluss: Lau
   const zeile = (schluessel: string): Abschlusszeile => {
     const konten = blaetter.filter((b) => b.zeile === schluessel && b.endeCent !== 0).map((b) => ({ konto: b.konto, name: b.name, betragCent: sichtbar(plan.get(b.konto) as Konto, b.endeCent) }));
     const ausGuvCent = schluessel === BILANZGEWINN ? (mitBilanzgewinn ? ergebnisCent : 0) : schluessel === "passiva:A.V" && !mitBilanzgewinn ? ergebnisCent : 0;
-    const bekannt = vorjahr.guvBekannt || !schluessel.startsWith("guv:");
+    const vorjahrText = andereZeile(schluessel);
+    const bekannt = vorjahrText === null && (vorjahr.guvBekannt || !schluessel.startsWith("guv:"));
     return {
       schluessel, posten: schluessel === BILANZGEWINN ? "A.IV" : schluessel.slice(schluessel.indexOf(":") + 1), text: texte[schluessel] ?? "Bilanzgewinn",
-      betragCent: summe([...konten.map((k) => k.betragCent), ausGuvCent]), vorjahrCent: bekannt ? vorjahr.zeilen.get(schluessel)?.betragCent ?? 0 : null, konten, ausGuvCent,
+      betragCent: summe([...konten.map((k) => k.betragCent), ausGuvCent]), vorjahrCent: bekannt ? vorjahr.zeilen.get(schluessel)?.betragCent ?? 0 : null, vorjahrText, konten, ausGuvCent,
     };
   };
   const teil = (name: string): Abschlusszeile[] => {
@@ -181,10 +189,11 @@ function pruefeGeld(d: Jahresdateien, bank: Kontoblatt | undefined, stand: Tag):
     if (fehlt.length > 0) return offen(was, `Nicht geprüft: Für ${fehlt.join(", ")} fehlt der Stand an diesem Tag.`);
     if (ohneTag.length > 0 && t < tag(jahrDer(d), 12, 31)) return offen(was, `Nicht geprüft: Bei „${ohneTag.join("“, „")}“ fehlen die Tage der Zahlungen („bewegungen“).`);
     const laut = summe(quellen.flatMap((k) => k.staende.filter((s) => s.datum === t).map((s) => s.betrag)));
+    const belege = quellen.flatMap((k) => k.staende.filter((s) => s.datum === t).flatMap((s) => s.beleg ?? []));
     const gebucht = bank?.zeilen.filter((z) => z.datum <= t).at(-1)?.saldoCent ?? bank?.anfangCent ?? 0;
     return laut === gebucht
-      ? { thema: "geld", was, stand: "passt", text: `${alsText(laut)}, laut Datei und laut Konto 1500.`, unterschiedCent: null, konten: ["1500"] }
-      : { thema: "geld", was, stand: "passt-nicht", text: `Laut Datei ${alsText(laut)}, laut Konto 1500 ${alsText(gebucht)}. Es fehlt eine Zahlung, eine ist doppelt oder ein Datum ist falsch.`, unterschiedCent: laut - gebucht, konten: ["1500"] };
+      ? { thema: "geld", was, stand: "passt", text: `${alsText(laut)}, laut Datei und laut Konto 1500.`, unterschiedCent: null, konten: ["1500"], belege }
+      : { thema: "geld", was, stand: "passt-nicht", text: `Laut Datei ${alsText(laut)}, laut Konto 1500 ${alsText(gebucht)}. Es fehlt eine Zahlung, eine ist doppelt oder ein Datum ist falsch.`, unterschiedCent: laut - gebucht, konten: ["1500"], belege };
   });
   if (!tage.includes(stand)) ergebnis.push(offen(`Geld am ${tagAlsText(stand)}`, `Nicht geprüft: Die Datei nennt keinen Stand für diesen Tag (${d.art === "gmbh" ? "„staende“ unter „geldkonten“" : "„kontostaende“"}).`));
   return ergebnis;
@@ -200,8 +209,28 @@ const FEHLT_GMBH = [
 const FEHLT_HOLDING = [
   "Abschreibungen auf Beteiligungen und neu eingeforderte Einlagen",
   "Abgrenzungen und die Rückstellung für den Jahresabschluss",
+  "Rechnungen, die vor dem Rechnungstag bezahlt sind: Sie zählen schon am Tag der Zahlung als Kosten",
   "Steuern des Jahres: Einbehaltene Steuer und Vorauszahlungen stehen als Forderung, nicht im Ergebnis",
 ];
+
+/** Ein überzogenes Konto ist im Jahr normal. Ob der Betrag stimmt, zeigt der Kontostand, nicht das Vorzeichen. */
+const ueberzogen = (bank: Kontoblatt | undefined, stand: Tag): string[] => (bank && bank.endeCent < 0
+  ? [`Das Geld auf Konto 1500 ist am ${tagAlsText(stand)} im Minus: ${alsText(bank.endeCent)}. Es steht hier mit Minus beim Vermögen. Ist das Konto laut Auszug nicht überzogen, fehlt eine Buchung oder ein Datum ist falsch.`]
+  : []);
+
+const STEUERN_VORJAHRE = new Set(Object.values(STEUERKONTEN).flatMap((k) => [k.forderung, k.rueckstellung]));
+
+/** Konten, deren Saldo auf der falschen Seite steht */
+function falscheKonten(d: Jahresdateien, falsch: readonly string[]): Pruefung[] {
+  return falsch.map((k): Pruefung => {
+    const kopf = { thema: "buchfuehrung", was: `Konto ${k} (${planDer(d).get(k)?.name})`, unterschiedCent: null, konten: [k] } as const;
+    // Ein Bescheid über der Rückstellung ist richtig gebucht. Der Unterschied wird erst mit „steuernErledigt“ zu Aufwand oder Ertrag.
+    if (d.art === "gmbh" && STEUERN_VORJAHRE.has(k)) {
+      return { ...kopf, konten: [k], stand: "offen", text: "Für frühere Jahre ist mehr geflossen, als am Jahresanfang in der Bilanz stand. Sind alle Bescheide für frühere Jahre da und bezahlt oder erstattet, trag „steuernErledigt“: true ein. Dann steht der Unterschied im Ergebnis. Kommt noch ein Bescheid, vergleiche die Zahlungen mit denen, die du schon hast." };
+    }
+    return { ...kopf, konten: [k], stand: "passt-nicht", text: "Der Saldo steht auf der falschen Seite. Bitte die Buchungen auf dem Kontoblatt prüfen." };
+  });
+}
 
 /** Journal, Kontoblätter, Bilanz und GuV mit Vorjahr und Prüfungen. Mit `stand` ohne Abschlussbuchungen, sonst das ganze Jahr. */
 export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vorjahr = null }: { stand?: Tag | null; vorjahr?: Jahresdateien | null } = {}): Buecher {
@@ -225,15 +254,15 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
   const mitBeleg = belege.filter((b) => b.stand === "genannt").length;
   const umsatz = [summe(journal.map((z) => z.betragCent)), summe(konten.map((k) => k.sollCent)), summe(konten.map((k) => k.habenCent))];
   if (umsatz[0] !== umsatz[1] || umsatz[0] !== umsatz[2]) throw new SteuernFehler("Interner Fehler: Journal und Kontoblätter sind nicht gleich.");
-  const namen = planDer(d);
+  const bank = konten.find((k) => k.konto === "1500");
   const pruefungen: Pruefung[] = [
     { thema: "buchfuehrung", was: "Soll gleich Haben", stand: "passt", text: `Im Journal und auf den Konten je ${alsText(umsatz[0] ?? 0)}.`, unterschiedCent: null, konten: [] },
     { thema: "buchfuehrung", was: "Vermögen gleich Kapital und Schulden", stand: "passt", text: `Je ${alsText(summeCent)}.`, unterschiedCent: null, konten: [] },
-    ...falsch.map((k): Pruefung => ({ thema: "buchfuehrung", was: `Konto ${k} (${namen.get(k)?.name})`, stand: "passt-nicht", text: "Der Saldo steht auf der falschen Seite. Bitte die Buchungen auf dem Kontoblatt prüfen.", unterschiedCent: null, konten: [k] })),
+    ...falscheKonten(d, falsch.filter((k) => k !== "1500")),
     vorjahr
       ? { thema: "vorjahr", was: `Anfang ${jahr} gleich Schluss ${jahr - 1}`, stand: "passt", text: `Alle Konten, gerechnet aus den Dateien für ${jahr - 1}.`, unterschiedCent: null, konten: [] }
       : { thema: "vorjahr", was: `Anfang ${jahr} gleich Schluss ${jahr - 1}`, stand: "offen", text: `Nicht geprüft: Die Dateien für ${jahr - 1} fehlen. Die Bilanz zeigt die Werte aus „vorjahr“, die Gewinn- und Verlustrechnung des Vorjahres ist nicht bekannt.`, unterschiedCent: null, konten: [] },
-    ...pruefeGeld(d, konten.find((k) => k.konto === "1500"), stand),
+    ...pruefeGeld(d, bank, stand),
     ...(abschluss ? stimmeSteuernAb(abschluss, konten, journal) : [{ thema: "steuer", was: "Steuererklärung", stand: "offen", text: "Nicht geprüft: Steuern rechnet erst der Abschluss für das ganze Jahr.", unterschiedCent: null, konten: [] } satisfies Pruefung]),
     { thema: "steuer", was: "Umsatzsteuer", stand: "offen", text: "Nicht geprüft: Vergleiche die Konten 1430 und 2410 selbst mit den Voranmeldungen und der Jahreserklärung.", unterschiedCent: null, konten: ["1430", "2410"] },
     ohneBeleg === 0
@@ -248,7 +277,7 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
     vorjahr: vorjahr ? "dateien" : "salden",
     konten, journal, belege, pruefungen,
     fehltNoch: gewuenscht === null ? [] : d.art === "gmbh" ? FEHLT_GMBH : FEHLT_HOLDING,
-    hinweise: [...d.hinweise, ...(gewuenscht === null ? [] : kapitalhinweise(d, teile)), ...hinweise],
+    hinweise: [...d.hinweise, ...(gewuenscht === null ? [] : [...ueberzogen(bank, stand), ...kapitalhinweise(d, teile)]), ...hinweise],
     nichtUnterstuetzt: BUECHER_NICHT_UNTERSTUETZT,
   };
 }

@@ -52,6 +52,13 @@ test("Zwischenstand: heißt nicht Bilanz und nennt, was fehlt", async (t) => {
   await zeigt(app, "/buecher?datei=buchungen-2026.json&stand=2026", /Vorläufig, das Jahr läuft noch/);
 });
 
+test("Überzogenes Konto: Hinweis statt Warnung, und der Auszug steht bei der Prüfung", async (t) => {
+  const app = await starte(t, ordnerMit(GMBH), "2026-10-05");
+  const mai = await zeigt(app, "/buecher?datei=buchungen-2026.json&stand=2026-05", /Hinweise .*?Das Geld auf Konto 1500 ist am 31\.05\.2026 im Minus: -/);
+  assert.doesNotMatch(glatt(mai), /Passt nicht|verlass dich nicht/);
+  await zeigt(app, "/buecher?datei=buchungen-2026.json", /Passt: Geld am 30\.09\.2026 .*? Beleg belege\/auszug-09\.pdf/);
+});
+
 test("Fehlt ein Wert zum 31.12., bleibt der Zwischenstand sichtbar", async (t) => {
   const angaben = lies("gmbh-abschluss-2026.json");
   for (const k of angaben.geldkonten) delete k.jahresende;

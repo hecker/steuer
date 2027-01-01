@@ -58,6 +58,8 @@ export interface Abschlusszeile {
   betragCent: Cent;
   /** null: steht in keiner Datei, also nicht bekannt */
   vorjahrCent: Cent | null;
+  /** Steht der Betrag des Vorjahres in einer anderen Zeile, ist hier gesagt, in welcher. Dann ist `vorjahrCent` null. */
+  vorjahrText: string | null;
   /** Konten dieser Zeile, auf der üblichen Seite positiv */
   konten: { konto: string; name: string; betragCent: Cent }[];
   /** Teil, der aus der Gewinn- und Verlustrechnung kommt, sonst 0 */
@@ -75,6 +77,8 @@ export interface Pruefung {
   /** Laut Datei oder Steuererklärung minus laut Konten, nur bei „passt-nicht“ */
   unterschiedCent: Cent | null;
   konten: string[];
+  /** Nachweise laut Datei, z. B. der Kontoauszug */
+  belege?: string[];
 }
 
 export interface Belegzeile {

@@ -27,6 +27,9 @@ test("Bücher: Kontoblatt mit laufendem Saldo, Journal, Saldenliste und Belege",
   assert.match(konto, /01\.01\.2026 +30\.000,00 € +Anfang/);
   assert.match(konto, /10\.01\.2026 +2200 +1\.190,00 € +28\.810,00 € .* a01 +belege\/a01\.pdf/);
   assert.match(konto, /30\.09\.2026 +73\.799,00 € +55\.529,00 € +48\.270,00 € +Ende/);
+  // Die Hinweise stehen nur in der Übersicht, die anderen Ansichten verweisen darauf.
+  assert.match(konto, /Hinweise dazu stehen in der Übersicht/);
+  assert.doesNotMatch(konto, /Noch nicht enthalten:|^Hinweise:/m);
   assert.match(gmbh("--zeige", "journal").stdout, /A +31\.12\.2026/);
   assert.match(gmbh("--zeige", "saldenliste").stdout, /Summe +0,00 € +([\d.,]+ €) +\1 +0,00 €/);
   assert.match(gmbh("--zeige", "belege").stdout, /a08 .* fehlt/);
@@ -37,6 +40,10 @@ test("Bücher: Zwischenstand nennt sich nicht Bilanz, auch für die Holding", ()
   assert.match(stdout, /^Zwischenstand am 30\.09\.2026/);
   assert.match(stdout, /keine Bilanz im Sinne des Gesetzes/);
   assert.match(stdout, /Vorläufiges Ergebnis +21\.257,00 €/);
+  assert.match(stdout, /passt: Geld am 30\.09\.2026\. .* Beleg: belege\/auszug-09\.pdf, belege\/kassenbuch\.pdf\./);
+  const mai = gmbh("--stand", "2026-05").stdout;
+  assert.doesNotMatch(mai, /ACHTUNG|PASST NICHT/);
+  assert.match(mai, /im Minus: -/);
   assert.match(cli(beispiel("holding-2026.json"), "--stand", "2026-06").stdout, /Vorläufiges Ergebnis +118\.972,00 €/);
 });
 
@@ -50,7 +57,7 @@ test("Bücher: JSON nur mit dem gewünschten Teil", () => {
 });
 
 test("Bücher: falsche Aufrufe und Abbrüche", () => {
-  assert.match(cli(beispiel("gmbh-2026.json")).stderr, /Die Dateien passen nicht zusammen/);
+  assert.match(cli(beispiel("gmbh-2026.json")).stderr, /Die Dateien passen nicht zusammen.*--angaben/);
   assert.match(cli(beispiel("atelier-2025.json"), "--angaben", beispiel("gmbh-abschluss-2025.json")).stderr, /^Abgebrochen/);
   assert.equal(gmbh("--zeige", "alles").status, 2);
   assert.equal(gmbh("--zeige", "journal", "--konto", "1500").status, 2);

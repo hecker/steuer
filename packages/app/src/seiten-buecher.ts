@@ -38,11 +38,14 @@ function unterzeile({ r, stand }: Ort, b: Buecher): Html {
 /** Woher eine Zeile kommt: die Buchung, die Angabe in der Datei oder die Rechnung des Programms, und der Beleg dazu */
 function quelle({ r, d }: Ort, h: Herkunft): Html {
   if (h.art === "programm") return html`Vom Programm berechnet`;
-  const fund = r.bestand.sucheBeleg(h.beleg, ordnerVon(d.pfad));
-  const beleg = h.beleg === null ? html`<span class="warnung">Kein Beleg</span>`
-    : fund.pfade.length > 0 ? html`Beleg ${fund.pfade.slice(0, 5).map((p, i) => html`${i > 0 && ", "}<a href="${belegadresse(p, d)}" data-fremd>${p.slice(p.lastIndexOf("/") + 1)}</a>`)}`
-      : html`Beleg <span data-fremd>${h.beleg}</span>${fund.stand === "nicht-gefunden" && html`, <span class="warnung">nicht im Ordner</span>`}`;
-  return html`${h.art === "buchung" ? "" : html`Angabe <span data-fremd>${h.id}</span>. `}${beleg}`;
+  return html`${h.art === "buchung" ? "" : html`Angabe <span data-fremd>${h.id}</span>. `}${h.beleg === null ? html`<span class="warnung">Kein Beleg</span>` : belegverweis({ r, d }, h.beleg)}`;
+}
+
+/** Der Beleg als Verweis, wenn er im Ordner liegt, sonst sein Name */
+function belegverweis({ r, d }: Pick<Ort, "r" | "d">, name: string): Html {
+  const fund = r.bestand.sucheBeleg(name, ordnerVon(d.pfad));
+  return fund.pfade.length > 0 ? html`Beleg ${fund.pfade.slice(0, 5).map((p, i) => html`${i > 0 && ", "}<a href="${belegadresse(p, d)}" data-fremd>${p.slice(p.lastIndexOf("/") + 1)}</a>`)}`
+    : html`Beleg <span data-fremd>${name}</span>${fund.stand === "nicht-gefunden" && html`, <span class="warnung">nicht im Ordner</span>`}`;
 }
 
 /** Der Text führt zur Buchung. Angaben aus der Abschlussdatei oder der Holdingdatei haben keine eigene Seite. */
@@ -53,10 +56,10 @@ function buchungstext({ d }: Ort, h: Herkunft, text: string): Html {
 // ---------- Übersicht ----------
 
 function postenliste(o: Ort, zeilen: readonly Abschlusszeile[], davor: number, summe: readonly [string, Cent, Cent | null, string]): Html {
-  const vorjahr = (cent: Cent | null, name: string): Html => html`<span class="klein">${davor}: ${cent === null ? "nicht bekannt" : geld(cent, feld(o, `${name}.vorjahrCent`))}</span>`;
+  const vorjahr = (cent: Cent | null, name: string, text: string | null = null): Html => html`<span class="klein">${davor}: ${cent === null ? text ?? "nicht bekannt" : geld(cent, feld(o, `${name}.vorjahrCent`))}</span>`;
   return html`<ul class="postenliste">${zeilen.map((z) => {
     const name = `zeile.${z.schluessel}`;
-    const kopf = html`<span class="kz">${z.posten}</span><span>${z.text}${vorjahr(z.vorjahrCent, name)}</span><span class="zahl">${geld(z.betragCent, feld(o, `${name}.betragCent`))}</span>`;
+    const kopf = html`<span class="kz">${z.posten}</span><span>${z.text}${vorjahr(z.vorjahrCent, name, z.vorjahrText)}</span><span class="zahl">${geld(z.betragCent, feld(o, `${name}.betragCent`))}</span>`;
     if (z.konten.length === 0 && z.ausGuvCent === 0) return html`<li><div class="posten">${kopf}</div></li>`;
     return html`<li><details><summary class="posten">${kopf}</summary><table><thead class="nur-vorlesen"><tr><th scope="col">Konto</th><th scope="col">Betrag</th></tr></thead><tbody>${z.konten.map((k) =>
       html`<tr><th scope="row"><a href="${kontoziel(o, k.konto)}">${k.konto} <span data-fremd>${k.name}</span></a></th><td class="zahl">${geld(k.betragCent, feld(o, `${name}.konto.${k.konto}`))}</td></tr>`)}
@@ -71,7 +74,7 @@ function pruefungen(o: Ort, b: Buecher): Html {
   const zeige = (teil: typeof liste): Html => html`<ul class="zeilen">${teil.map((p) => {
     const konten = p.konten.filter((k) => bekannt.has(k));
     return html`<li><h3><span class="${p.stand === "passt-nicht" && "warnung"}">${PRUEFSTAND[p.stand]}:</span> <span data-fremd>${p.was}</span></h3>
-<p class="leise" data-fremd>${p.text}${p.unterschiedCent !== null && ` Unterschied ${alsText(p.unterschiedCent)}.`}</p>${konten.length > 0 && html`<p class="leise">${konten.length === 1 ? "Konto" : "Konten"} ${konten.map((k, i) => html`${i > 0 && ", "}<a href="${kontoziel(o, k)}">${k}</a>`)}</p>`}</li>`;
+<p class="leise" data-fremd>${p.text}${p.unterschiedCent !== null && ` Unterschied ${alsText(p.unterschiedCent)}.`}</p>${konten.length > 0 && html`<p class="leise">${konten.length === 1 ? "Konto" : "Konten"} ${konten.map((k, i) => html`${i > 0 && ", "}<a href="${kontoziel(o, k)}">${k}</a>`)}</p>`}${(p.belege ?? []).map((name) => html`<p class="leise">${belegverweis(o, name)}</p>`)}</li>`;
   })}</ul>`;
   const wichtig = liste.filter((p) => rang[p.stand] < 2);
   const gut = liste.filter((p) => rang[p.stand] >= 2);
@@ -95,7 +98,7 @@ ${nichtEnthalten(b.nichtUnterstuetzt)}`;
 
 function saldenliste(o: Ort, b: Buecher): Html {
   const summe = (f: (k: Kontoblatt) => Cent): Cent => b.konten.reduce((s, k) => s + f(k), 0);
-  const weg = (name: string, anfang: Cent, soll: Cent, haben: Cent): Html => html`<span class="klein">Anfang ${geld(anfang, feld(o, `${name}.anfangCent`))}, Soll ${geld(soll, feld(o, `${name}.sollCent`))}, Haben ${geld(haben, feld(o, `${name}.habenCent`))}</span>`;
+  const weg = (name: string, anfang: Cent, soll: Cent, haben: Cent): Html => html`<span class="klein"><span class="zusammen">Anfang ${geld(anfang, feld(o, `${name}.anfangCent`))},</span> <span class="zusammen">Soll ${geld(soll, feld(o, `${name}.sollCent`))},</span> <span class="zusammen">Haben ${geld(haben, feld(o, `${name}.habenCent`))}</span></span>`;
   return html`<section class="breit"><h2>Saldenliste</h2><p class="leise">Anfang und Ende: ${SEITEN}</p><table><thead><tr><th scope="col">Konto</th><th scope="col" class="zahl">Ende</th></tr></thead>
 <tbody>${b.konten.map((k) => html`<tr><th scope="row"><a href="${kontoziel(o, k.konto)}">${k.konto} <span data-fremd>${k.name}</span></a>${weg(`konto.${k.konto}`, k.anfangCent, k.sollCent, k.habenCent)}</th><td class="zahl">${geld(k.endeCent, feld(o, `konto.${k.konto}.endeCent`))}</td></tr>`)}</tbody>
 <tfoot><tr><th scope="row">Summe${weg("summe", summe((k) => k.anfangCent), summe((k) => k.sollCent), summe((k) => k.habenCent))}</th><td class="zahl">${geld(summe((k) => k.endeCent), feld(o, "summe.endeCent"))}</td></tr></tfoot></table></section>`;
@@ -118,8 +121,8 @@ function belege(o: Ort, b: Buecher, wunschblatt: string | null): Html {
   const blatt = blaettere(liste, wunschblatt);
   const berechnet = b.belege.length - liste.length;
   return html`<section class="breit"><h2>Belege</h2><p class="leise">Die App prüft nicht, ob ein Beleg zur Buchung passt.${berechnet > 0 && ` Dazu kommen ${berechnet} Buchungssätze, die das Programm berechnet hat. Ihr Nachweis ist diese Rechnung.`}</p>
-<table><thead><tr><th scope="col">Eintrag und Beleg</th><th scope="col" class="zahl">Nr. im Journal</th></tr></thead><tbody>${blatt.teil.map((z) =>
-    html`<tr><th scope="row">${buchungstext(o, z.herkunft, z.herkunft.text)}<span class="klein">${datum(z.datum)}. ${quelle(o, z.herkunft)}</span></th><td class="zahl">${z.nummern.join(", ")}</td></tr>`)}</tbody></table>
+<table><thead><tr><th scope="col">Eintrag und Beleg</th></tr></thead><tbody>${blatt.teil.map((z) =>
+    html`<tr><th scope="row">${buchungstext(o, z.herkunft, z.herkunft.text)}<span class="klein">${datum(z.datum)}, Nr. ${z.nummern.join(", ")} im Journal</span><span class="klein">${quelle(o, z.herkunft)}</span></th></tr>`)}</tbody></table>
 ${blaetterleiste(blatt, (n) => ziel(o, { zeige: "belege", blatt: n }))}</section>`;
 }
 
@@ -164,7 +167,7 @@ export function kontoseite(r: Rahmen, d: Buchfuehrend, stand: string, konto: str
     const f = (rest: string): string => feld(o, `konto.${konto}.${rest}`);
     const blatt = blaettere(k.zeilen, wunschblatt);
     return html`<section class="breit"><h2><span data-fremd>${k.name}</span></h2><p class="leise">${SEITEN} Der Saldo zählt von oben nach unten mit.</p>
-<table><thead><tr><th scope="col">Buchung</th><th scope="col" class="zahl">Betrag</th><th scope="col" class="zahl">Saldo</th></tr></thead><tbody>
+<table class="kontoblatt"><thead><tr><th scope="col">Buchung</th><th scope="col" class="zahl">Betrag</th><th scope="col" class="zahl">Saldo</th></tr></thead><tbody>
 ${blatt.nummer === 1 && html`<tr><th scope="row">Anfang<span class="klein">${datum(`${b.jahr}-01-01`)}</span></th><td class="zahl"></td><td class="zahl">${geld(k.anfangCent, f("anfangCent"))}</td></tr>`}
 ${blatt.teil.map((z) => html`<tr><th scope="row">${buchungstext(o, z.herkunft, z.text)}<span class="klein">${datum(z.datum)}, Nr. ${z.nr}, Gegenkonto ${kontolink(o, z.gegenkonto)}</span><span class="klein">${quelle(o, z.herkunft)}</span></th>
 <td class="zahl">${geld(z.sollCent - z.habenCent, f(`${z.nr}.betragCent`))}</td><td class="zahl">${geld(z.saldoCent, f(`${z.nr}.saldoCent`))}</td></tr>`)}</tbody>

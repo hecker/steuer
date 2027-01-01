@@ -11,7 +11,7 @@ import { Journal, PROGRAMM, falscheSeite } from "../holding/konten.ts";
 import type { AbgrenzungVorjahr, Abschlussangaben, GmbhSteuer } from "./format.ts";
 import { AUFWANDSKONTO, GMBH_KONTEN, GMBH_NEBENLEISTUNGEN, erloeskonto } from "./konten.ts";
 
-const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forderung: string; rueckstellung: string; name: string }>> = {
+export const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forderung: string; rueckstellung: string; name: string }>> = {
   koerperschaftsteuer: { aufwand: "7600", forderung: "1400", rueckstellung: "2120", name: "Körperschaftsteuer" },
   solidaritaetszuschlag: { aufwand: "7610", forderung: "1410", rueckstellung: "2130", name: "Solidaritätszuschlag" },
   gewerbesteuer: { aufwand: "7620", forderung: "1420", rueckstellung: "2100", name: "Gewerbesteuer" },

@@ -34,7 +34,9 @@ Mit `--stand` dürfen Werte zum 31.12. in der Datei noch fehlen. Der Zwischensta
 Damit er stimmt, braucht die Datei Tage statt nur Jahreswerte:
 
 - **Darlehen und Kautionen** einer GmbH: jede Auszahlung und Tilgung unter `bewegungen`. Fehlen sie und hat sich der Stand geändert, bricht der Zwischenstand ab.
-- **Kontostände:** je Geldkonto unter `staende`, bei der Holding unter `kontostaende`. Dann vergleicht das Programm sie mit den Buchungen.
+- **Kontostände:** je Geldkonto unter `staende`, bei der Holding unter `kontostaende`. Dann vergleicht das Programm sie mit den Buchungen und nennt den Auszug aus `beleg`.
+
+Ein überzogenes Konto ist im Zwischenstand kein Fehler. Es steht mit Minus beim Vermögen, dazu kommt ein Hinweis.
 
 ## Prüfungen
 

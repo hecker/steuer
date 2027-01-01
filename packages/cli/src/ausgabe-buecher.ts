@@ -38,18 +38,18 @@ export function ausschnitt(b: Buecher, { zeige, konto }: Auswahl): object {
 }
 
 function vergleich(titel: string, kopf: readonly [string, string], zeilen: readonly Abschlusszeile[], summen: readonly (readonly [string, Cent, Cent | null])[]): string[] {
-  const vorjahr = (cent: Cent | null): string => (cent === null ? "nicht bekannt" : alsText(cent));
+  const vorjahr = (cent: Cent | null, text: string | null = null): string => (cent === null ? text ?? "nicht bekannt" : alsText(cent));
   const konten = (z: Abschlusszeile): string => [...z.konten.map((k) => k.konto), ...(z.ausGuvCent === 0 ? [] : ["Ergebnis"])].join(", ");
   return ["", titel, ...tabelle(
     ["Posten", "", ...kopf, "Konten"],
-    [...zeilen.map((z) => [z.posten, z.text, alsText(z.betragCent), vorjahr(z.vorjahrCent), konten(z)]), ...summen.map(([text, cent, davor]) => ["", text, alsText(cent), vorjahr(davor), ""])],
+    [...zeilen.map((z) => [z.posten, z.text, alsText(z.betragCent), vorjahr(z.vorjahrCent, z.vorjahrText), konten(z)]), ...summen.map(([text, cent, davor]) => ["", text, alsText(cent), vorjahr(davor), ""])],
     [2, 3],
   )];
 }
 
 function pruefungen(b: Buecher, alle: boolean): string[] {
   const zeilen = b.pruefungen.filter((p) => alle || p.stand !== "ohne-konto");
-  return ["", "Prüfungen:", ...zeilen.map((p) => `- ${STAND[p.stand]}: ${p.was}. ${p.text}${p.unterschiedCent === null ? "" : ` Unterschied ${alsText(p.unterschiedCent)}.`}${p.stand === "passt-nicht" && p.konten.length > 0 ? ` Konten: ${p.konten.join(", ")}.` : ""}`)];
+  return ["", "Prüfungen:", ...zeilen.map((p) => `- ${STAND[p.stand]}: ${p.was}. ${p.text}${p.unterschiedCent === null ? "" : ` Unterschied ${alsText(p.unterschiedCent)}.`}${p.stand === "passt-nicht" && p.konten.length > 0 ? ` Konten: ${p.konten.join(", ")}.` : ""}${p.belege?.length ? ` Beleg: ${p.belege.join(", ")}.` : ""}`)];
 }
 
 function uebersicht(b: Buecher): string[] {
@@ -91,14 +91,16 @@ const belege = (b: Buecher): string[] => ["", ...tabelle(["Quelle", "Datum", "Te
 
 export function buecherText(b: Buecher, { zeige = "uebersicht", konto }: Auswahl): string {
   const falsch = b.pruefungen.filter((p) => p.stand === "passt-nicht");
+  // Die Hinweise gelten für die Bücher im Ganzen. Unter jedem Konto wären sie im Weg, ganz fehlen dürfen sie nicht.
+  const ganz = zeige === "uebersicht" && konto === undefined;
   const teil = konto !== undefined ? kontoblatt(b, blatt(b, konto)) : { uebersicht, saldenliste, journal, belege, pruefung: (x: Buecher) => pruefungen(x, true) }[zeige](b);
   return [
     `${b.zwischenstand ? `Zwischenstand am ${tagAlsText(b.stand)}` : `Bücher ${b.jahr}`}: ${b.firma}`,
     ...(falsch.length === 0 ? [] : ["", `ACHTUNG: ${falsch.length === 1 ? "Eine Prüfung passt" : `${falsch.length} Prüfungen passen`} nicht. Mehr mit --zeige pruefung.`]),
-    ...(b.zwischenstand ? ["", "Das ist keine Bilanz im Sinne des Gesetzes, denn die Abschlussbuchungen fehlen.", ...liste("Noch nicht enthalten:", b.fehltNoch)] : []),
+    ...(b.zwischenstand ? ["", "Das ist keine Bilanz im Sinne des Gesetzes, denn die Abschlussbuchungen fehlen.", ...(ganz ? liste("Noch nicht enthalten:", b.fehltNoch) : [])] : []),
     ...teil,
-    ...liste("Hinweise:", b.hinweise),
-    ...(zeige === "uebersicht" && konto === undefined ? nichtUnterstuetzt(b.nichtUnterstuetzt) : []),
+    ...(ganz ? [...liste("Hinweise:", b.hinweise), ...nichtUnterstuetzt(b.nichtUnterstuetzt)]
+      : b.hinweise.length + b.fehltNoch.length > 0 ? ["", "Hinweise dazu stehen in der Übersicht: derselbe Befehl ohne --zeige und --konto."] : []),
     ...SCHLUSS,
     "",
   ].join("\n");

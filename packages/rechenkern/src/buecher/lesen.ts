@@ -9,7 +9,7 @@ import { HOLDING_FORMAT } from "../holding/format.ts";
 import { leseHolding } from "../holding/lesen.ts";
 import type { Jahresdateien } from "./format.ts";
 
-const BRAUCHT = "Nötig ist eine Holdingdatei allein oder eine Buchungsdatei zusammen mit der Abschlussdatei.";
+const BRAUCHT = "Nötig ist eine Holdingdatei allein oder eine Buchungsdatei zusammen mit der Abschlussdatei. Im Terminal steht die Abschlussdatei hinter --angaben, beim Vorjahr hinter einem zweiten --vorjahr.";
 
 /** Die Dateien eines Jahres, in beliebiger Reihenfolge. `laufend`: Werte zum 31.12. dürfen fehlen. */
 export function leseJahresdateien(inhalte: readonly string[], { laufend = false }: { laufend?: boolean } = {}): Jahresdateien {
