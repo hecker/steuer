@@ -1,6 +1,6 @@
 # Die Schenkungsdatei
 
-Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json) und [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json).
+Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json) und [Erbe mit Witwenrente und Ferienhaus in Spanien](../beispiel/erbfall-ausland-2026.json).
 
 ```sh
 pnpm steuern schenkung <datei>               # Steuer, Freibetrag, Frist für die Anzeige
@@ -33,7 +33,8 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `pflege` | Freibetrag für geleistete Pflege, siehe unten. Sonst weglassen |
 | `steuerUebernahme` | `true`, wenn der Schenker die ganze Steuer zahlt oder er oder der Verstorbene das einem anderen auferlegt hat. Die Steuer zählt dann selbst zum Erwerb (§ 10 Abs. 2 ErbStG). `steuerUebernommen` unter `ausschluss` bleibt `false`. Mit früheren Schenkungen aus zehn Jahren bricht das ab. Sonst weglassen |
 | `immobilien` | Liste der Immobilien in Deutschland, siehe unten. Ohne Immobilie weglassen |
-| `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `immobilien` braucht jeder Eintrag auch `art`, siehe unten |
+| `ausland` | Immobilien im Ausland und die Steuer dort, siehe unten. Sonst weglassen |
+| `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `immobilien` oder `ausland` braucht jeder Eintrag auch `art`, siehe unten |
 | `fruehere` | frühere Schenkungen derselben Person, sonst `[]` |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
@@ -197,6 +198,49 @@ Ist eine Immobilie ganz oder teilweise steuerfrei, zählen Schulden nur gekürzt
 
 Schulden der Immobilie stehen nur bei der Immobilie, nicht noch einmal hier.
 
+## `ausland`
+
+Für Immobilien in einem anderen Staat. Verlangt er selbst Erbschaft- oder Schenkungsteuer, rechnet Deutschland sie an (§ 21 ErbStG): je Staat höchstens den Teil der deutschen Steuer, der auf das Vermögen dort entfällt.
+
+Wohnte der Schenker oder Verstorbene nicht in Deutschland, kommt hierher auch Geld und anderes aus dem Staat, der es besteuert. Alles andere im Ausland steht wie gewohnt unter `positionen`.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `geberWohnte` | `"deutschland"` oder `"ausland"`: wo der Schenker oder Verstorbene wohnte |
+| `empfaengerInDeutschland` | `false` bricht ab |
+| `weitererWohnsitz` | `true`, wenn einer von beiden in den letzten zehn Jahren auch in einem anderen Staat eine Wohnung zum Leben hatte oder umgezogen ist. Das bricht ab. Ein Ferienhaus zählt nicht |
+| `vermoegen` | Liste, siehe unten |
+| `steuern` | Liste, siehe unten. Ohne Steuer dort `[]` |
+| `schweizerBuerger` | nur im Erbfall mit Vermögen in der Schweiz: `true`, wenn der Verstorbene Schweizer war. Das bricht ab |
+| `usBuerger` | nur mit Steuer aus den USA: `true`, wenn der Verstorbene Bürger der USA war. Das bricht ab |
+
+Jeder Eintrag unter `vermoegen`:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `was`, `staat` | Name und Länderkürzel mit zwei Buchstaben, z. B. `"ES"` für Spanien |
+| `art` | `"immobilie"` oder `"anderes"`. `anderes` geht nur mit `geberWohnte` `"ausland"` |
+| `wert` | was `an` davon bekommt, zum Marktpreis in Euro, bei einem halben Haus also die Hälfte |
+| `schulden` | Liste mit `was` und `betrag`, sonst `[]`: nur was direkt dazu gehört, z. B. der Kredit für den Kauf |
+| `vermietet` | nur bei `immobilie`: `"ganz"`, wenn alles als Wohnung vermietet ist, sonst `"nein"`. `"teilweise"` bricht ab. 10 % Abschlag rechnet das Programm nur in EU und EWR |
+| `familienheim` | nur bei `immobilie`: `true`, wenn die Befreiung als Familienheim infrage kommt. Das bricht ab |
+
+Jeder Eintrag unter `steuern`, einer je Staat:
+
+| Feld | Bedeutung |
+| --- | --- |
+| `staat`, `betrag` | Länderkürzel und gezahlte Steuer in Euro |
+| `entstandenAm` | Tag, an dem die Steuer dort entstanden ist, meist der Todestag oder Tag der Schenkung. Mehr als fünf Jahre Abstand zu `am`: keine Anrechnung |
+| `erbschaftsteuer` | `false` bei anderen Abgaben, z. B. Steuer auf Wertzuwachs, Kataster- oder Stempelsteuer. Das bricht ab |
+| `endgueltig` | `false`, solange sie nicht festgesetzt und bezahlt ist oder noch sinken kann. Das bricht ab |
+| `nurDafuer` | `false`, wenn der Betrag auch andere Personen oder Sachen betrifft, die nicht unter `vermoegen` stehen. Das bricht ab |
+
+Fremde Währung rechnest du zum amtlichen Briefkurs vom Tag `am` um (R E 21 Abs. 3 ErbStR), auch bei der Steuer.
+
+**Abkommen** zur Erbschaftsteuer gibt es mit Dänemark, Frankreich, Griechenland, der Schweiz und den USA (Stand 01.01.2026). Bei Immobilien führen sie hier zum selben Ergebnis, mit Ausnahmen, die abbrechen: Schweizer Staatsbürger, Bürger der USA, Schenkungsteuer der USA. Das Abkommen mit der Schweiz gilt nur im Erbfall, das mit Griechenland nur für bewegliches Vermögen.
+
+Mit `zugewinn`, `pflege` oder `steuerUebernahme` bricht `steuern` ab. Lass `steuern` dann leer: Das Programm rechnet eine Obergrenze.
+
 ## `fruehere`
 
 Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt hat. Nicht dazu gehören steuerfreie Zuwendungen: übliche Gelegenheitsgeschenke, z. B. zum Geburtstag, und Geld für angemessenen Unterhalt oder Ausbildung (§ 13 Abs. 1 Nr. 12 und 14 ErbStG). Ist unklar, ob ein Geschenk noch üblich war, kläre das vorher.
@@ -205,7 +249,7 @@ Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt
 | --- | --- |
 | `am` | Tag der früheren Schenkung |
 | `wert` | Wert damals, vor dem persönlichen Freibetrag. Hat der Schenker damals die Steuer übernommen: mit dieser Steuer. Bei einer Immobilie nach Abschlag, Befreiung und Schulden, laut Bescheid |
-| `steuer` | Steuer, die dafür zu zahlen war, sonst `"0,00"` |
+| `steuer` | deutsche Steuer, die dafür zu zahlen war, sonst `"0,00"`. Wurde damals ausländische Steuer angerechnet: der Betrag davor |
 | `gleichesVerhaeltnis` | `false`, wenn das Verhältnis damals ein anderes war, z. B. noch nicht verheiratet |
 | `davorNochMehr` | `true`, wenn es in den zehn Jahren vor dieser Schenkung weitere gab, die hier nicht stehen |
 | `freibetragVerbraucht` | Freibetrag, der für diese Schenkung noch übrig war und verbraucht wurde, laut damaligem Bescheid oder Steuerberatung. War nichts mehr übrig: `"0,00"`. Pflicht bei `gleichesVerhaeltnis: false` oder `davorNochMehr: true`, und auch, wenn eine Schenkung in der Liste steht, die heute nicht mehr mitzählt, aber in den zehn Jahren vor dieser lag |

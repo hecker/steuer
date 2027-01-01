@@ -1,6 +1,6 @@
 ---
 name: schenkung-erbschaft
-description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände und Immobilien ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Hausrat, Pflegefreibetrag, Zugewinnausgleich und vom Schenker übernommene Steuer berücksichtigen. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“, „Hausrat“, „Pflegefreibetrag“, „Zugewinnausgleich“, „Schenkungsteuer übernehmen“.
+description: Schenkung- und Erbschaftsteuer für Geld, Wertpapiere, Gegenstände und Immobilien ausrechnen, auch mit Familienheim, Vermietung, Kredit, Nießbrauch oder Wohnrecht. Hausrat, Pflegefreibetrag, Zugewinnausgleich, Witwen- und Waisenrente, ausländische Steuer und vom Schenker übernommene Steuer berücksichtigen. Freibetrag und Steuerklasse klären, frühere Schenkungen aus zehn Jahren mitzählen, Frist für die Anzeige nennen, Brief an das Finanzamt vorbereiten. Verwenden bei „Schenkung“, „Schenkungsteuer“, „Erbe“, „Erbschaft“, „Erbschaftsteuer“, „Freibetrag Eltern“, „Geld geschenkt bekommen“, „Haus überschreiben“, „Haus geerbt“, „Nießbrauch“, „Wohnrecht“, „Familienheim“, „Hausrat“, „Pflegefreibetrag“, „Zugewinnausgleich“, „Schenkungsteuer übernehmen“, „Haus im Ausland geerbt“, „ausländische Erbschaftsteuer“.
 ---
 
 # Schenkung oder Erbschaft
@@ -20,7 +20,7 @@ Du hilfst als KI-Agent jemandem ohne Steuerwissen, vielleicht kurz nach einem To
 
 Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm install`. Fehlt `pnpm` selbst, frag, ob du es mit `npx get-pnpm` einrichten darfst.
 
-Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `beispiel/schenkung-immobilie-2027.json` oder für den Tod des Ehepartners `beispiel/erbfall-ehepartner-2025.json` und geh gleich zu Schritt 3.
+Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `beispiel/schenkung-immobilie-2027.json` für den Tod des Ehepartners `beispiel/erbfall-ehepartner-2025.json` oder mit Witwenrente und Ferienhaus in Spanien `beispiel/erbfall-ausland-2026.json` und geh gleich zu Schritt 3.
 
 ## 1. Fragen
 
@@ -41,7 +41,7 @@ Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `bei
 
 **Nur mit einer Immobilie**, je Immobilie:
 
-- Liegt sie in Deutschland? Welcher Anteil daran wird übertragen?
+- Liegt sie in Deutschland? Sonst gehört sie unter `ausland`, siehe unten. Welcher Anteil daran wird übertragen?
 - Gibt es einen Bescheid über den Wert, ein Gutachten oder einen Kaufpreis aus dem letzten Jahr? Sonst nur ein Betrag, den der Mensch selbst nennt (`erwartet`). Schlag nie einen vor. Wie das Finanzamt bewertet, steht in `docs/schenkungsdatei.md`.
 - Wie groß ist die ganze Fläche, und was davon ist als Wohnung vermietet? Zahlt dort wirklich jemand Miete?
 - Wohnte der Verstorbene bis zuletzt dort? Zieht der Erbe selbst ein, und wann? Lebt er dort hauptsächlich, oder ist es nur eine Zweit-, Ferien- oder Wochenendwohnung? Die ist nicht steuerfrei. Bei Eheleuten: Lebt ihr dort zusammen?
@@ -49,6 +49,13 @@ Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json`, mit Haus `bei
 - Behält jemand Nießbrauch oder Wohnrecht? Auf Lebenszeit, für das ganze Haus, für wen, was ist es im Jahr wert? Hat das Gutachten das Recht schon abgezogen?
 - Geht die Immobilie wegen Testament, Vertrag oder Teilung des Erbes an jemand anderen?
 - Wann hat der Schenker oder Verstorbene sie gekauft?
+
+**Nur mit Ausland**, also Immobilie im Ausland oder Schenker oder Verstorbener von dort:
+
+- Wo wohnten beide, auch in den letzten zehn Jahren? Welche Staatsangehörigkeit hatte der Verstorbene? Nach ihr fragst du nur bei Schweiz und USA.
+- Verlangt der andere Staat Steuer? Ob dort eine anfällt, sagst du nie selbst. Rate zu einer Beratung in diesem Staat.
+- Welche Steuer genau, für wen und wofür? Gibt es Bescheid und Zahlungsbeleg? Betrifft sie auch andere Sachen oder Personen, teil sie nicht selbst auf, sondern schreib einen offenen Punkt.
+- Fremde Währung: Lass dir den amtlichen Briefkurs vom Todestag oder Tag der Schenkung nennen und die Umrechnung bestätigen.
 
 Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/schenkung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
 

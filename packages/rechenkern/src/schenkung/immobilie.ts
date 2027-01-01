@@ -74,7 +74,7 @@ function kapitalwert(n: Nutzungsrecht, i: Immobilie, am: Tag, wissen: Wissen, sc
 }
 
 /** Soweit die Immobilie steuerfrei ist, mindern Schulden die Steuer nicht (§ 10 Abs. 6a Satz 1 ErbStG). */
-const gekuerzt = (last: Cent, e: Pick<Immobilienergebnis, "wertCent" | "befreitCent">): Cent => anteil(last, e.wertCent - e.befreitCent, e.wertCent);
+export const gekuerzt = (last: Cent, e: Pick<Immobilienergebnis, "wertCent" | "befreitCent">): Cent => anteil(last, e.wertCent - e.befreitCent, e.wertCent);
 
 export function rechneImmobilie(i: Immobilie, d: Pick<Schenkungsdatei, "am" | "verhaeltnis">, wissen: Wissen): Immobilienergebnis {
   const wertCent = anteil(i.wert, i.anteil.zaehler, i.anteil.nenner);
