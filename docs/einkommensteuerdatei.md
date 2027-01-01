@@ -17,7 +17,9 @@ pnpm steuern est <einkommensteuerdatei> --anlage <datei> --anlage <datei>   # --
 pnpm steuern est <einkommensteuerdatei> --anlage <datei> --json             # zur Weiterverarbeitung
 ```
 
-Jede Datei muss zu einer Person gehören und jede angekündigte Datei muss dabei sein. Sonst bricht das Programm ab. Kein Betrag wird doppelt eingetippt.
+Jede Datei muss zu einer Person gehören und jede angekündigte Datei muss dabei sein. Sonst bricht das Programm ab. Kein Betrag wird doppelt eingetippt. Auch Widersprüche zwischen den Dateien brechen ab: Homeoffice in Lohn und Betrieb derselben Person, oder eine Behinderung, die beim Arbeitsweg andere Regeln hat.
+
+Für 2027 bricht das Programm ab. Eine Reform der Einkommensteuer für 2027 ist geplant, am 01.01.2027 war sie nicht verkündet.
 
 Fertige Beispiele, der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md):
 
@@ -39,7 +41,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die, die eine Bank auf Zinsen einbehält |
 | `belastungen` | je `art` ein Eintrag mit `aufwendungen` und `erstattet`: `krankheit`, `pflege`, `behinderung`, `sonstige` |
 | `pflege` | wen du zu Hause unbezahlt pflegst: `pflegegrad` (2 bis 5), `hilflos` (Merkzeichen H), `pflegende` (wie viele pflegen, mit dir) |
-| `haushalt` | `minijob`, `dienste` (z. B. Putzhilfe, Garten), `handwerker`. Nur Arbeitskosten, mit Rechnung und überwiesen. Auch aus der Nebenkostenabrechnung |
+| `haushalt` | `minijob`, `dienste` (z. B. Putzhilfe, Garten), `handwerker`. Nur Arbeitskosten, mit Rechnung und überwiesen. Auch aus der Nebenkostenabrechnung. Wohnen zwei Alleinstehende zusammen, gelten die Höchstbeträge für beide zusammen nur einmal |
 | `vorauszahlungen` | `einkommensteuer` und `solidaritaetszuschlag` für dieses Jahr, laut Bescheid und bezahlt |
 
 Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch einmal hierher.
@@ -49,7 +51,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | Feld | Bedeutung |
 | --- | --- |
 | `name` | genau wie in den Dateien zu Lohn, Kapital und Krypto |
-| `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Die Kirchensteuer selbst rechnet das Programm nicht |
+| `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Die Kirchensteuer selbst rechnet das Programm nicht. Hat die Person Kapitalerträge, bricht es ab |
 | `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn`, `kapital`, `krypto` (`true` oder `false`), `vermietung` (Liste der `objekt`-Namen) |
 | `lohnersatz` | Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, laut Bescheinigung. Was auf der Lohnsteuerbescheinigung steht, gehört nur in die Datei für die Anlage N |
 | `altersvorsorge` | `arbeitnehmeranteil` (Nr. 23 der Lohnsteuerbescheinigung), `arbeitgeberanteil` (Nr. 22). Selbst gezahlt: `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup) |
@@ -69,7 +71,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | `beitraege` | Angestellte: Nr. 25 der Lohnsteuerbescheinigung. Sonst laut Bescheinigung der Kasse. Privat: **nur der Basisschutz** |
 | `erstattet` | zurückgezahlte Beiträge, bei gesetzlich auch Prämien der Kasse laut Bescheinigung |
 | `zuschuss` | steuerfreier Zuschuss des Arbeitgebers, Nr. 24 a oder b. Freiwillig gesetzlich versicherte Angestellte tragen den vollen Beitrag und hier den Zuschuss ein |
-| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. Dann zählen 4 % nicht zum Basisschutz |
+| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. Dann zählen 4 % nicht zum Basisschutz, sondern zu den weiteren Versicherungen |
 | `wahlleistungen` | alles darüber hinaus: Chefarzt, Zahnzusatz, Krankentagegeld, abzüglich Erstattungen |
 
 ### `kinder`

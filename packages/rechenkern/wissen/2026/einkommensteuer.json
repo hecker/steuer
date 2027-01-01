@@ -103,6 +103,7 @@
     "handwerkerHoechstens": {"wert": 120000, "einheit": "Cent", "text": "Handwerker: höchstens von der Steuer", "quelle": "estg35a", "stelle": "Abs. 3 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
     "nebeneinkuenfteFrei": {"wert": 41000, "einheit": "Cent", "text": "Nebeneinkünfte neben Lohn: Bis zu diesem Betrag bleiben sie steuerfrei", "quelle": "estg46", "stelle": "Abs. 3 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
     "nebeneinkuenfteBis": {"wert": 82000, "einheit": "Cent", "text": "Nebeneinkünfte neben Lohn: Darunter wird der Unterschied zu diesem Betrag abgezogen", "quelle": "estdv70", "stelle": "Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "pflichtGrenze": {"wert": 41000, "einheit": "Cent", "text": "Über diesem Betrag machen Lohnersatz oder erstattete Beiträge zur Kranken- und Pflegeversicherung die Erklärung trotz Lohnsteuer zur Pflicht", "quelle": "estg46", "stelle": "Abs. 2 Nr. 1 und 3", "geprueft": "2027-01-01", "status": "belegt"},
     "antragsfrist": {"wert": 4, "einheit": "Jahre", "text": "Freiwillige Steuererklärung nur mit Lohn: so lange nach dem Ende des Jahres möglich", "quelle": "abgabenordnung169", "stelle": "Abs. 2 Satz 1 Nr. 2", "geprueft": "2027-01-01", "status": "belegt"}
   },
   "zeilen": {}

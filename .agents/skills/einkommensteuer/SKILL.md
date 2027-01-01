@@ -72,6 +72,7 @@ Frag nach:
 - **Getrennte Eltern:** Wer bekommt das Kindergeld, wo wohnt das Kind, lebt noch ein Erwachsener im Haushalt? `freibetraege` ist dann `halb`.
 - **Monate:** Kindergeld, Alleinerziehen und auswärts Wohnen zählen je Monat. Frag nach Beginn und Ende.
 - **Doppelt?** Steht eine Versicherung, Spende oder Handwerkerrechnung schon in der Buchungs- oder Vermietungsdatei? Dann gehört sie nicht noch einmal hierher.
+- **Haushalt:** Wohnt jemand ohne gemeinsame Erklärung mit einer anderen alleinstehenden Person zusammen? Dann gelten die Höchstbeträge nach § 35a für beide zusammen nur einmal. Frag, was die andere Person absetzt. Zusammen über dem Höchstbetrag ist ein offener Punkt.
 - **Vorauszahlungen:** Nur Zahlungen für dieses Jahr. Eine Nachzahlung für ein früheres Jahr zählt nicht.
 
 Fehlt ein Nachweis, ist das ein offener Punkt, keine 0.
@@ -96,7 +97,7 @@ pnpm steuern est ~/Steuern/2025/einkommensteuer-2025.json --anlage ~/Steuern/202
 - **Elterngeld und Arbeitslosengeld** sind steuerfrei, erhöhen aber den Steuersatz. Deshalb kann eine Nachzahlung entstehen.
 - **Gewerbe:** Ein großer Teil der Gewerbesteuer wird angerechnet. Ist sie geschätzt, ist auch das Ergebnis geschätzt.
 - **Kirche:** Die Kirchensteuer kommt dazu, das Programm nennt ihren Betrag nicht.
-- **Frist:** Nennt die Ausgabe eine freiwillige Abgabe, klärt zuerst, ob eine Pflicht besteht. Der Hinweis nennt häufige Fälle, nicht alle.
+- **Frist:** Nennt ein Hinweis eine Pflicht, gilt nur die frühere Frist. Nennt die Ausgabe eine freiwillige Abgabe, klärt zuerst, ob eine Pflicht besteht. Der Hinweis nennt häufige Fälle, nicht alle.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
 - Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
