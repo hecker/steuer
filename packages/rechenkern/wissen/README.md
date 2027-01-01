@@ -99,6 +99,12 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
+- Verspätung: Ob das Finanzamt beim Verspätungszuschlag den Soli mitzählt (§ 152 Abs. 5 AO). Gerechnet ist ohne Soli, mit Hinweis.
+- Verspätung: Ob sich das Ende der 14 Monate, ab dem der Zuschlag Pflicht ist, am Wochenende auf den nächsten Werktag verschiebt (§ 152 Abs. 2 Nr. 1, § 108 Abs. 3 AO). Betrifft 2025: Sonntag, 28.02.2027. Viel spricht für Montag, 01.03.2027: „binnen 14 Monaten“ ist ein abgegrenzter Zeitraum und damit eine Frist (Anwendungserlass zu § 108 AO, Nr. 1), und mit Steuerberatung endet die Abgabefrist selbst erst dann. Den § 152 AO nennt der Erlass dort aber nicht. Das Programm zeigt für den Montag „offen“ und sagt, was dafür spricht.
+- Verspätung: Ob sich auch das Ende eines angefangenen Monats am Wochenende verschiebt, bei Verspätungs- und Säumniszuschlag. Das Programm zählt den Monat und weist darauf hin.
+- Verspätung: Für verspätete Voranmeldungen und Lohnsteueranmeldungen nennt § 152 Abs. 8 AO keinen Satz. Der Betrag bleibt offen.
+- Verspätung: Das AO-Handbuch 2026 kennt den Zinssatz von 0,3 % ab 2027 noch nicht. Belegt ist er durch das Bundesgesetzblatt: Art. 20 Nr. 17 des Jahressteuergesetzes 2026 (BGBl. 2026 I Nr. 408) fasst § 238 Abs. 1a AO neu, Art. 22 regelt die Anwendung auf Zinsen ab 01.01.2027.
+- Verspätung: Seit welchem Jahr Kleinunternehmer keine Umsatzsteuer-Jahreserklärung mehr abgeben müssen. Geprüft ist nur das heutige Recht (§ 19 Abs. 1 Satz 2 UStG). Das Programm fragt nach der Pflicht und entscheidet sie nicht.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
