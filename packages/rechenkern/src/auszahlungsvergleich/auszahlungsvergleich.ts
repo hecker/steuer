@@ -363,6 +363,7 @@ export function berechneAuszahlungsvergleich(inhalt: string): Auszahlungsverglei
       "Die Zahlen allein sagen nicht, was passt. Wege unterscheiden sich auch darin, wann das Geld kommt, ob es dir gehört und wie du versichert bist.",
       d.gehalt.versicherung ? "Aus den Sozialabgaben entstehen Ansprüche, z. B. auf Rente, Krankengeld und Arbeitslosengeld. Ausschüttungen und Darlehen geben keine." : "Ohne Versicherungspflicht zahlst du Kranken-, Pflege- und Altersvorsorge selbst. Diese Kosten fehlen in allen Wegen. Bist du freiwillig gesetzlich versichert, können Gehalt und Ausschüttung deinen Beitrag erhöhen. Frag deine Krankenkasse.",
       ...(d.gehalt.versicherung && gehaltJahr > w.wert("versicherungspflichtgrenze") ? [`Ein Jahresgehalt über ${alsText(w.wert("versicherungspflichtgrenze"))} kann die Pflicht zur gesetzlichen Krankenversicherung beenden (§ 6 Abs. 1, 4 und 6 SGB V). Gerechnet ist, dass du dort bleibst und die Firma den halben Beitrag zahlt.`] : []),
+      ...(f.anteil === GANZ ? [] : ["Ein Gehalt zahlt die ganze Firma. Es senkt auch den Gewinn der anderen Gesellschafter. Bei einer Ausschüttung bekommt jeder seinen Teil."]),
       "Nimm die Datei mehrmals mit anderen Annahmen, z. B. mit weniger Gewinn. Vor einer Entscheidung lass Vertrag und Beschluss prüfen.",
     ],
     quellen: Object.values(w.datei.quellen), nichtUnterstuetzt: AUSZAHLUNG_NICHT_UNTERSTUETZT,
