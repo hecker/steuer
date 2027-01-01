@@ -3,6 +3,7 @@
   "thema": "schenkung",
   "quellen": {
     "erbstg10": {"titel": "§ 10 ErbStG", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__10.html", "geprueft": "2027-01-01", "hinweis": "Der Pauschbetrag von 15.000 € gilt für Erwerbe ab 2025 (§ 37 Abs. 21 ErbStG)."},
+    "handbuch10": {"titel": "Erbschaftsteuer-Handbuch 2020, H E 10.1 (Rundung)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/II-Wertermittlung/Paragraf-10/inhalt.html", "geprueft": "2027-01-01"},
     "erbstg14": {"titel": "§ 14 ErbStG", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__14.html", "geprueft": "2027-01-01"},
     "erbstg15": {"titel": "§ 15 ErbStG", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__15.html", "geprueft": "2027-01-01"},
     "erbstg16": {"titel": "§ 16 ErbStG", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__16.html", "geprueft": "2027-01-01"},
@@ -12,6 +13,8 @@
     "erbstg30": {"titel": "§ 30 ErbStG", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__30.html", "geprueft": "2027-01-01"},
     "erbstg31": {"titel": "§ 31 ErbStG", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__31.html", "geprueft": "2027-01-01"},
     "handbuch14": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 14.1 und H E 14.1, 14.3", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/III-Berechnung-der-Steuer/Paragraf-14/inhalt.html", "geprueft": "2027-01-01"},
+    "handbuch15": {"titel": "Erbschaftsteuer-Handbuch 2020, H E 15.1 (Stief- und Adoptivkinder)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/III-Berechnung-der-Steuer/Paragraf-15/inhalt.html", "geprueft": "2027-01-01"},
+    "handbuch17": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 17 (Versorgungsbezüge)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/III-Berechnung-der-Steuer/Paragraf-17/inhalt.html", "geprueft": "2027-01-01"},
     "handbuch19": {"titel": "Erbschaftsteuer-Handbuch 2020, H E 19 (Härteausgleich)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/III-Berechnung-der-Steuer/Paragraf-19/inhalt.html", "geprueft": "2027-01-01"}
   },
   "werte": {

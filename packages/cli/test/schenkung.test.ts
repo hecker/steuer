@@ -14,6 +14,7 @@ test("Schenkung: Text, JSON und Brief", () => {
   assert.match(stdout, /bis 22\.02\.2027/);
   assert.match(stdout, /sendet nichts/);
   assert.equal(JSON.parse(cli("schenkung", beispiel, "--json").stdout).steuerCent, 555000);
+  assert.doesNotMatch(stdout, /durch den Schenker/);
   assert.match(cli("schenkung", beispiel, "--schreiben").stdout, /Anzeige einer Schenkung nach § 30 ErbStG[\s\S]*03\.05\.2021/);
 });
 

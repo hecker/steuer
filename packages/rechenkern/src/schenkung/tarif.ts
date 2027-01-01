@@ -1,3 +1,4 @@
+import { type Tag, jahrVon, monatVon, plusTage, tag } from "../gemeinsam/datum.ts";
 import { type Cent, prozent } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 import type { Schenkungsdatei, Steuerklasse, Verhaeltnis } from "./format.ts";
@@ -7,6 +8,21 @@ const HUNDERT_EURO = 10_000;
 
 /** Auf volle 100 Euro nach unten (§ 10 Abs. 1 Satz 6 ErbStG), nie unter null. */
 export const abgerundet = (cent: Cent): Cent => Math.floor(Math.max(0, cent) / HUNDERT_EURO) * HUNDERT_EURO;
+
+export const nachJahren = (t: Tag, jahre: number): Tag => tag(jahrVon(t) + jahre, monatVon(t), Number(t.slice(8)));
+
+/** Erster Tag des Zehnjahreszeitraums. Er wird zurückgerechnet, der Tag des letzten Erwerbs zählt mit (R E 14.1 Abs. 1). */
+export const zeitraumBeginn = (am: Tag, wissen: Wissen): Tag => plusTage(nachJahren(am, -wissen.wert("zusammenrechnungJahre")), 1);
+
+/** Besonderer Versorgungsfreibetrag im Erbfall, vor einer Kürzung (§ 17 ErbStG). */
+export function versorgungsfreibetrag(d: Pick<Schenkungsdatei, "art" | "verhaeltnis" | "am" | "geburtstag">, wissen: Wissen): Cent {
+  if (d.art !== "erbfall") return 0;
+  if (d.verhaeltnis === "ehepartner") return wissen.wert("versorgungEhepartner");
+  const { geburtstag } = d;
+  if (d.verhaeltnis !== "kind" || geburtstag === null) return 0;
+  for (const i of [1, 2, 3, 4]) if (d.am <= nachJahren(geburtstag, wissen.wert(`versorgungKindAlter${i}`))) return wissen.wert(`versorgungKind${i}`);
+  return d.am < nachJahren(geburtstag, wissen.wert("versorgungKindAlter5")) ? wissen.wert("versorgungKind5") : 0;
+}
 
 /** Steuer auf den abgerundeten steuerpflichtigen Erwerb, mit Härteausgleich (§ 19 Abs. 1 und 3 ErbStG). */
 export function steuer(erwerb: Cent, klasse: Steuerklasse, wissen: Wissen): { satz: number; steuerCent: Cent; haerteausgleich: boolean } {

@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SCHENKUNG_AUSSCHLUESSE, SteuernFehler, berechneSchenkung } from "../src/index.ts";
 import { ladeWissen } from "../src/gemeinsam/wissen.ts";
-import { steuer } from "../src/schenkung/tarif.ts";
-import { zeitraumBeginn } from "../src/schenkung/schenkung.ts";
+import { steuer, zeitraumBeginn } from "../src/schenkung/tarif.ts";
 
 const HEUTE = "2027-06-30";
 const ohne = Object.fromEntries(Object.keys(SCHENKUNG_AUSSCHLUESSE).map((k) => [k, false]));
@@ -121,10 +120,68 @@ test("Anzeige: drei Monate, Monatsende, Wochenende und Ausnahmen (§ 30 ErbStG)"
   const notar = rechne(datei("kind", 1000, { urkunde: "deutscher-notar" }));
   assert.deepEqual([notar.anzeige.noetig, notar.brief], [false, null]);
   assert.equal(rechne(datei("kind", 1000, { urkunde: "ausland" })).anzeige.noetig, true);
-  const testament = { urkunde: "deutsches-nachlassgericht" };
+  const testament = { urkunde: "testament-eroeffnet" };
   assert.equal(rechne(erbfall("sonstige", 1000, testament)).anzeige.noetig, false);
   assert.equal(rechne(erbfall("sonstige", 1000, { ...testament, auslandsvermoegen: true })).anzeige.noetig, true);
   assert.match(rechne(datei("kind", 1000)).hinweise[0] ?? "", /Frist für die Anzeige ist am 05\.04\.2027 abgelaufen/);
+});
+
+test("Anzeige: Der Schenker hat seine eigene Frist, wenn der Beschenkte erst später davon erfährt", () => {
+  // Schenker: 10.10.2026 + 3 Monate = 10.01.2027, ein Sonntag, also 11.01. Beschenkter: 20.12.2026 + 3 Monate = 20.03.2027, ein Samstag, also 22.03.
+  const d = datei("enkel", 1000, { am: "2026-10-10", bekanntSeit: "2026-12-20" });
+  const e = rechne(d, "2027-01-01");
+  assert.deepEqual([e.anzeige.frist, e.anzeige.beschenkter?.frist], ["2027-01-11", "2027-03-22"]);
+  assert.doesNotMatch(e.hinweise.join(), /abgelaufen/);
+  assert.match(e.brief ?? "", /Der beschenkten Person bekannt seit: 20\.12\.2026/);
+  assert.match(rechne(d, "2027-01-12").hinweise[0] ?? "", /für den Schenker am 11\.01\.2027 abgelaufen\./);
+  assert.match(rechne(d, "2027-03-23").hinweise[0] ?? "", /abgelaufen, für den Beschenkten am 22\.03\.2027\./);
+  assert.equal(rechne(datei("enkel", 1000)).anzeige.beschenkter, null);
+  assert.equal(rechne(erbfall("enkel", 1000)).anzeige.beschenkter, null);
+});
+
+test("Anzeige im Erbfall: Ein Notar ohne eröffnetes Testament ersetzt sie nicht (§ 30 Abs. 3 Satz 1 ErbStG)", () => {
+  bricht(erbfall("geschwister", 50_000, { urkunde: "deutscher-notar" }), /nur bei einer Schenkung.*Erbschein/);
+  bricht(datei("geschwister", 50_000, { urkunde: "testament-eroeffnet" }), /nur im Erbfall/);
+  // Gesetzliche Erbfolge, bekannt seit 10.01.2027: drei Monate enden am 10.04.2027, einem Samstag, also 12.04.
+  const e = rechne(erbfall("geschwister", 50_000));
+  assert.deepEqual([e.anzeige.noetig, e.anzeige.frist], [true, "2027-04-12"]);
+  assert.match(e.brief ?? "", /Verhältnis des Erwerbers: \[genau eintragen, zur Auswahl: Bruder oder Schwester\]/);
+});
+
+test("Alte Schenkung in der Liste: Der damals verbrauchte Freibetrag wird nicht doppelt vergeben (R E 14.1 Abs. 3 Satz 5)", () => {
+  const jetzt = (fruehere: object[]) => datei("kind", 400_000, { am: "2026-10-10", fruehere });
+  const alt = frueher("2015-01-01", 400_000, 0);
+  bricht(jetzt([alt, frueher("2018-01-01", 300_000, 0)]), /01\.01\.2018 fehlt „freibetragVerbraucht“.*01\.01\.2015/);
+  // 2015 hat 400.000 € verbraucht, 2018 blieb nichts. Alles: 700.000 − 400.000 = 300.000, 11 % = 33.000.
+  // Abzug für 2018: 300.000 − 0, 11 % = 33.000. Rest 0. Allein: 400.000 − 400.000 = 0.
+  assert.equal(rechne(jetzt([alt, frueher("2018-01-01", 300_000, 0, 0)])).steuerCent, 0);
+  // Zwischen 01.01.2008 und 02.01.2018 liegen mehr als zehn Jahre: 2018 hatte den vollen Freibetrag. Alles 33.000, Abzug 0, Steuer 33.000.
+  assert.equal(rechne(jetzt([frueher("2008-01-01", 400_000, 0), frueher("2018-01-02", 300_000, 0)])).steuerCent, 3_300_000);
+});
+
+test("Obergrenze auf volle Euro, zugunsten des Steuerpflichtigen (H E 10.1)", () => {
+  // Wie oben, aber 100.001,01 €: Rest 75.000, die Hälfte ist 50.000,505, abgerundet 50.000.
+  const d = datei("sonstige", 1, { positionen: [{ was: "Geld", betrag: "100001,01" }], fruehere: [frueher("2026-01-04", 6_020_000, 1_800_000)] });
+  assert.equal(rechne(d).steuerCent, 5_000_000);
+});
+
+test("Stiefkinder von Kindern und Geschwistern (H E 15.1)", () => {
+  // Stiefkind des Bruders: 120.000 − 20.000 = 100.000, 20 % = 20.000. Stiefkind der Tochter: 200.000 − 200.000 = 0.
+  const nichte = rechne(datei("nichte-neffe", 120_000));
+  const enkel = rechne(datei("enkel", 200_000));
+  assert.deepEqual([nichte.steuerCent, enkel.steuerCent], [2_000_000, 0]);
+  for (const e of [nichte, enkel]) assert.match(e.verhaeltnis, /Stief- oder Adoptivkind/);
+});
+
+test("Versorgungsbezüge und Geburtstag im Erbfall", () => {
+  const kind = (geburtstag: string, versorgungsbezuege: boolean) => erbfall("kind", 500_000, { geburtstag, versorgungsbezuege });
+  bricht(kind("2000-01-05", true), /Sterbegeld/);
+  // Ab 27 gibt es keinen Versorgungsfreibetrag zu kürzen: 500.000 − 15.000 − 400.000 = 85.000, 11 % = 9.350
+  assert.equal(rechne(kind("2000-01-04", true)).steuerCent, 935_000);
+  // Tod am 04.01.2027, 300 Tage später ist der 31.10.2027. Nach der Geburt: 33.000, 7 % = 2.310
+  assert.equal(rechne(kind("2027-10-31", false), "2027-12-31").steuerCent, 231_000);
+  bricht(kind("2027-11-01", false), /mehr als 300 Tage/, "2027-12-31");
+  bricht(kind("2027-07-01", false), /in der Zukunft/);
 });
 
 test("Abbrüche", () => {
@@ -137,7 +194,7 @@ test("Abbrüche", () => {
   bricht(datei("kind", 1000, { fruehere: [{ ...frueher("2020-01-01", 1000, 0), gleichesVerhaeltnis: false }] }), /„freibetragVerbraucht“ fehlt/);
   bricht(datei("kind", 1000, { fruehere: [frueher("2027-01-04", 1000, 0)] }), /am selben Tag/);
   bricht(datei("kind", 1000, { fruehere: [frueher("2027-01-05", 1000, 0)] }), /nicht früher/);
-  bricht(erbfall("ehepartner", 1000, { versorgungsbezuege: true }), /Witwen-/);
+  bricht(erbfall("ehepartner", 1000, { versorgungsbezuege: true }), /Beamtenversorgung.*Betriebsrente.*Sterbegeld/);
   bricht(erbfall("sonstige", 1000, { erbfallkosten: { nachgewiesen: "0,00", pauschale: "15000,01" } }), /nur einmal je Erbfall/);
   bricht(erbfall("sonstige", 1000), /in der Zukunft/, "2027-01-03");
 });

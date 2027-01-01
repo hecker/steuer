@@ -24,16 +24,18 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `art` | `"schenkung"` oder `"erbfall"` |
 | `von`, `an` | Schenker oder verstorbene Person, und wer etwas bekommt |
 | `am` | Tag, an dem die Schenkung ausgeführt war, bei Geld meist der Eingang auf dem Konto. Im Erbfall der Todestag |
-| `bekanntSeit` | Tag, an dem du davon erfahren hast. Im Erbfall Pflicht, bei einer Schenkung sonst derselbe Tag wie `am` |
+| `bekanntSeit` | Tag, an dem `an` davon erfahren hat. Im Erbfall Pflicht. Bei einer Schenkung nur nötig, wenn das später war als `am`. Dann haben Schenker und Beschenkter verschiedene Fristen für die Anzeige |
 | `verhaeltnis` | Was `an` für `von` ist, siehe unten |
-| `urkunde` | `"keine"`, `"deutscher-notar"`, `"deutsches-nachlassgericht"` (Testament dort eröffnet) oder `"ausland"` (Notar oder Gericht im Ausland) |
+| `urkunde` | Bei einer Schenkung `"deutscher-notar"`, wenn ein deutscher Notar sie beurkundet hat. Im Erbfall `"testament-eroeffnet"`, wenn ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul ein Testament oder einen Erbvertrag eröffnet hat und `an` daraus erbt. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht. `"ausland"` bei Notar oder Gericht im Ausland, sonst `"keine"` |
 | `auslandsvermoegen` | `true`, wenn etwas davon im Ausland liegt, z. B. ein Konto |
 | `positionen` | Liste mit `was` und `betrag`: der Wert am Tag `am` |
 | `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile |
 | `fruehere` | frühere Schenkungen derselben Person, sonst `[]` |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
-Mögliche Werte für `verhaeltnis`: `ehepartner`, `kind` (auch Stief- und Adoptivkind), `enkel`, `enkel-elternteil-verstorben`, `urenkel`, `eltern-grosseltern`, `geschwister`, `nichte-neffe`, `stiefelternteil`, `schwiegerkind`, `schwiegereltern`, `frueherer-ehepartner`, `sonstige`. Großnichte, Großneffe, Cousin und Partner ohne Trauschein sind `sonstige`.
+Mögliche Werte für `verhaeltnis`: `ehepartner`, `kind` (auch Stief- und Adoptivkind), `enkel` (auch Stief- und Adoptivkind eines Kindes oder Stiefkindes), `enkel-elternteil-verstorben`, `urenkel`, `eltern-grosseltern`, `geschwister`, `nichte-neffe` (Kind, Stief- oder Adoptivkind von Bruder oder Schwester), `stiefelternteil`, `schwiegerkind` (auch Ehepartner eines Stiefkindes), `schwiegereltern`, `frueherer-ehepartner`, `sonstige`. Großnichte, Großneffe, Cousin und Partner ohne Trauschein sind `sonstige`.
+
+Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amtliche Aussage bekannt, ob der Freibetrag 200.000 € oder 400.000 € beträgt. Kläre das mit einer Steuerberatung.
 
 ## Nur im Erbfall
 
@@ -41,11 +43,11 @@ Mögliche Werte für `verhaeltnis`: `ehepartner`, `kind` (auch Stief- und Adopti
 | --- | --- |
 | `erbfallkosten` | `nachgewiesen`: Beerdigung, Grab und Abwicklung laut Belegen. `pauschale`: dein Anteil an den 15.000 €, die es ohne Belege einmal je Erbfall gibt. Das Programm nimmt den höheren Betrag |
 | `geburtstag` | nur bei `kind`: Geburtstag des Kindes, für den Freibetrag bis 27 Jahre |
-| `versorgungsbezuege` | bei `kind` und `ehepartner`: `true` bei Witwen-, Witwer- oder Waisenrente. Das bricht ab, weil der Wert der Rente einen Freibetrag kürzt |
+| `versorgungsbezuege` | bei `kind` und `ehepartner`: `true`, wenn es wegen des Todes irgendeine Versorgung gibt: Witwen-, Witwer- oder Waisenrente, auch für das Sterbevierteljahr, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene oder eine einmalige Zahlung wie Sterbegeld. Das bricht ab, weil ihr Wert einen Freibetrag kürzt. Nur bei einem Kind ab 27 rechnet das Programm weiter, denn dort gibt es diesen Freibetrag nicht |
 
 ## `fruehere`
 
-Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt hat.
+Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt hat. Nicht dazu gehören steuerfreie Zuwendungen: übliche Gelegenheitsgeschenke, z. B. zum Geburtstag, und Geld für angemessenen Unterhalt oder Ausbildung (§ 13 Abs. 1 Nr. 12 und 14 ErbStG). Ist unklar, ob ein Geschenk noch üblich war, kläre das vorher.
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -54,4 +56,4 @@ Alles, was dieselbe Person derselben Person in den letzten zehn Jahren geschenkt
 | `steuer` | Steuer, die dafür zu zahlen war, sonst `"0,00"` |
 | `gleichesVerhaeltnis` | `false`, wenn das Verhältnis damals ein anderes war, z. B. noch nicht verheiratet |
 | `davorNochMehr` | `true`, wenn es in den zehn Jahren vor dieser Schenkung weitere gab, die hier nicht stehen |
-| `freibetragVerbraucht` | Freibetrag aus dem damaligen Bescheid. Pflicht bei `gleichesVerhaeltnis: false` oder `davorNochMehr: true` |
+| `freibetragVerbraucht` | Freibetrag, der für diese Schenkung noch übrig war und verbraucht wurde, laut damaligem Bescheid oder Steuerberatung. War nichts mehr übrig: `"0,00"`. Pflicht bei `gleichesVerhaeltnis: false` oder `davorNochMehr: true`, und auch, wenn eine Schenkung in der Liste steht, die heute nicht mehr mitzählt, aber in den zehn Jahren vor dieser lag |

@@ -25,6 +25,7 @@ const VORWORT = `Du arbeitest über den MCP-Server „steuern“ und hast vielle
 - „docs/….md“ und andere Skills liest du mit „anleitung“. Installieren musst du nichts.
 - Der Server liest nur. Kannst du selbst keine Dateien schreiben, zeig dem Menschen den vollständigen Inhalt der Buchungsdatei und bitte ihn, sie im freigegebenen Ordner zu speichern.
 - Dateien für „Mein ELSTER“ und E-Bilanz (--xml, --csv, --ebilanz, --saldenliste) gibt es hier nicht. Die erzeugt der Mensch mit dem Programm im Terminal.
+- Den Brief von „schenkung … --schreiben“ findest du im Feld „brief“ desselben Ergebnisses. Sag dazu: nur verwenden, wenn jeder Satz stimmt, und die eckigen Klammern füllt der Mensch aus.
 - Der Server öffnet keine Belege als Bild oder PDF-Text. Was du nicht sehen kannst, erfragst du. Nie raten.
 
 ---

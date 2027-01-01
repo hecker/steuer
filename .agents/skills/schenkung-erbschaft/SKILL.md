@@ -25,12 +25,14 @@ Will jemand nur ausprobieren, nimm `beispiel/schenkung-2026.json` und geh gleich
 ## 1. Fragen
 
 - Schenkung oder Erbfall? Schon passiert oder geplant?
-- Wann genau? Bei Geld zählt meist der Eingang auf dem Konto. Im Erbfall auch: Seit wann weißt du davon?
-- **Wie genau seid ihr verwandt?** Lass es dir beschreiben, statt ein Wort zu übernehmen. Nichte und Neffe sind nur Kinder von Bruder oder Schwester. Großnichte und Großneffe sind `sonstige`.
+- Wann genau? Bei Geld zählt meist der Eingang auf dem Konto. Im Erbfall auch: Seit wann weißt du davon? Bei einer Schenkung: Hat der Beschenkte erst später davon erfahren?
+- **Wie genau seid ihr verwandt?** Lass es dir beschreiben, statt ein Wort zu übernehmen. Nichte und Neffe sind Kinder von Bruder oder Schwester, Großnichte und Großneffe sind `sonstige`. Frag nach Stiefkindern: Stief- und Adoptivkinder zählen wie leibliche, auch die von Kindern (`enkel`) und von Geschwistern (`nichte-neffe`). Der Ehepartner eines Stiefkindes ist `schwiegerkind`.
 - **Gab es in der Familie eine Adoption**, auch bei den Eltern oder Großeltern? Dann kann das Verhältnis günstiger sein als gedacht. Entscheide das nie selbst. Schreib es als offenen Punkt auf und rate zur Klärung mit einer Steuerberatung. Du kannst beide Möglichkeiten rechnen und nebeneinander zeigen, als „wenn … gilt“.
-- Hat dieselbe Person in den letzten zehn Jahren schon etwas geschenkt, auch kleinere Beträge? Gibt es dazu Bescheide?
+- Hat dieselbe Person in den letzten zehn Jahren schon etwas geschenkt, auch kleinere Beträge? Übliche Geschenke, z. B. zum Geburtstag, und Geld für Unterhalt oder Ausbildung zählen nicht. Gibt es dazu Bescheide?
 - Ist die Schenkung schon angezeigt? Wann, wie, und gibt es einen Beleg?
-- War ein Notar oder ein Gericht beteiligt?
+- Bei einer Schenkung: Hat ein Notar sie beurkundet?
+- Im Erbfall: Hat ein deutsches Gericht, ein deutscher Notar oder ein deutscher Konsul ein Testament oder einen Erbvertrag **eröffnet**, und erbst du daraus? Ein Notar, der nur beim Erbschein geholfen hat, zählt nicht.
+- Erbt der Ehepartner oder ein Kind: Gibt es wegen des Todes **irgendeine Versorgung**? Frag einzeln nach Witwen-, Witwer- oder Waisenrente, Beamtenversorgung, Versorgungswerk, Betriebsrente und einmaligen Zahlungen wie Sterbegeld.
 
 Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/schenkung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
 
@@ -46,7 +48,7 @@ Lies `docs/schenkungsdatei.md`. Zeig die Angaben als kurze Tabelle und lass sie 
 pnpm steuern schenkung ~/Steuern/schenkung/schenkung.json
 ```
 
-1. **Frist für die Anzeige.** Ist sie vorbei, zuerst das: heute noch nachholen. War die Anzeige lange verschwiegen, vorher zu einer Steuerberatung oder Anwältin.
+1. **Frist für die Anzeige.** Nennt das Programm zwei, sag beide und für wen sie gelten. Ist sie vorbei, zuerst das: heute noch nachholen. War die Anzeige lange verschwiegen, vorher zu einer Steuerberatung oder Anwältin.
 2. **Steuer**, mit Steuerklasse und Freibetrag in einem Satz.
 3. **Frühere Schenkungen:** was mitzählt und ab wann nicht mehr.
 4. Alle Hinweise und zutreffenden Einträge aus „Nicht unterstützt“.

@@ -1,6 +1,6 @@
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
-import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, plusTage, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
@@ -8,6 +8,10 @@ import { HoldingLeser } from "../holding/lesen.ts";
 import {
   type Erwerbsposten, type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
 } from "./format.ts";
+import { versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
+
+/** So lange nach dem Tod des Vaters gilt ein Kind noch als seines (§ 1593 BGB). Wer bis dahin geboren wird, kann erben (§ 1923 Abs. 2 BGB). */
+const TAGE_BIS_GEBURT = 300;
 
 const posten = (l: HoldingLeser): Erwerbsposten => ({ was: l.text("was"), betrag: l.groesserNull("betrag") });
 
@@ -60,17 +64,34 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
     geburtstag: null,
     fruehere: l.liste("fruehere", leseFrueheren).sort((a, b) => (a.am < b.am ? -1 : 1)),
   };
-  if (erbfall && datei.verhaeltnis === "kind") datei.geburtstag = l.tag("geburtstag");
-  if (erbfall && (datei.verhaeltnis === "kind" || datei.verhaeltnis === "ehepartner")) {
-    l.nur("versorgungsbezuege", false, "Mit Witwen-, Witwer- oder Waisenrente wird ein Freibetrag gekürzt. Den Wert der Rente rechnet das Programm nicht (§ 17 ErbStG). Das wird nicht unterstützt.");
+  if (erbfall && datei.verhaeltnis === "kind") {
+    datei.geburtstag = l.tag("geburtstag");
+    if (datei.geburtstag > heute) l.melde(`Der Geburtstag ${tagAlsText(datei.geburtstag)} liegt in der Zukunft.`);
+    else if (datei.geburtstag > plusTage(am, TAGE_BIS_GEBURT)) l.melde(`Der Geburtstag ${tagAlsText(datei.geburtstag)} liegt mehr als ${TAGE_BIS_GEBURT} Tage nach dem Todestag. Bitte prüfen. Stimmt er, wird der Fall nicht unterstützt.`);
   }
-  if (datei.urkunde === "deutsches-nachlassgericht" && !erbfall) l.melde("„deutsches-nachlassgericht“ gibt es nur im Erbfall.");
+  if (erbfall && (datei.verhaeltnis === "kind" || datei.verhaeltnis === "ehepartner")) {
+    const bezuege = l.antwort("versorgungsbezuege");
+    // Ohne diesen Freibetrag, z. B. bei einem Kind ab 27, gibt es nichts zu kürzen.
+    if (bezuege && versorgungsfreibetrag(datei, wissen) > 0) {
+      l.melde("Versorgung wegen des Todes kürzt einen Freibetrag: Witwen-, Witwer- oder Waisenrente, Beamtenversorgung, Rente aus einem Versorgungswerk, Betriebsrente für Hinterbliebene und einmalige Zahlungen wie Sterbegeld. Den Wert rechnet das Programm nicht (§ 17 ErbStG). Das wird nicht unterstützt.");
+    }
+  }
+  if (datei.urkunde === "testament-eroeffnet" && !erbfall) l.melde("„testament-eroeffnet“ gibt es nur im Erbfall.");
+  if (datei.urkunde === "deutscher-notar" && erbfall) l.melde("„deutscher-notar“ gibt es nur bei einer Schenkung. Im Erbfall zählt nur, ob ein Testament oder Erbvertrag in Deutschland eröffnet wurde: dann „testament-eroeffnet“, sonst „keine“. Ein Notar, der nur den Erbschein beantragt hat, zählt nicht.");
   if (datei.positionen.length === 0) l.melde("„positionen“ ist leer. Was wurde geschenkt oder geerbt?");
   if (am > heute && erbfall) l.melde(`Der Todestag ${tagAlsText(am)} liegt in der Zukunft.`);
   if (datei.bekanntSeit < am) l.melde("„bekanntSeit“ liegt vor „am“.");
   for (const f of datei.fruehere) {
     if (f.am > am) l.melde(`Der Erwerb vom ${tagAlsText(f.am)} ist nicht früher als der vom ${tagAlsText(am)}.`);
     if (f.am === am) l.melde("Was am selben Tag kam, gehört zusammen unter „positionen“.");
+  }
+
+  if (fehler.length === 0) {
+    const beginn = zeitraumBeginn(am, wissen);
+    for (const f of datei.fruehere.filter((x) => x.am >= beginn && x.freibetragVerbraucht === null)) {
+      const davor = datei.fruehere.find((x) => x.am < beginn && x.am >= zeitraumBeginn(f.am, wissen));
+      if (davor) l.melde(`Beim Erwerb vom ${tagAlsText(f.am)} fehlt „freibetragVerbraucht“. Der Erwerb vom ${tagAlsText(davor.am)} zählt heute nicht mehr mit, hat damals aber schon Freibetrag verbraucht. Trag ein, wie viel Freibetrag für den Erwerb vom ${tagAlsText(f.am)} noch übrig war, laut Bescheid oder Steuerberatung. War nichts mehr übrig: "0,00".`);
+    }
   }
 
   const a = l.abschnitt("ausschluss");

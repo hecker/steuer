@@ -8,7 +8,8 @@ export function schenkungText(s: Schenkungsergebnis): string {
     "",
     `Voraussichtliche Steuer: ${alsText(s.steuerCent)}`,
     `Steuerklasse ${"I".repeat(s.steuerklasse)}, persönlicher Freibetrag ${alsText(s.freibetragCent)} (${s.verhaeltnis})`,
-    "", s.anzeige.noetig && s.anzeige.frist ? `Anzeige beim Finanzamt: bis ${tagAlsText(s.anzeige.frist)} (${s.anzeige.fristText})` : "Anzeige beim Finanzamt: nach deinen Angaben nicht nötig",
+    "", s.anzeige.noetig && s.anzeige.frist ? `Anzeige beim Finanzamt${s.anzeige.beschenkter ? " durch den Schenker" : ""}: bis ${tagAlsText(s.anzeige.frist)} (${s.anzeige.fristText})` : "Anzeige beim Finanzamt: nach deinen Angaben nicht nötig",
+    ...(s.anzeige.beschenkter ? [`Anzeige durch den Beschenkten: bis ${tagAlsText(s.anzeige.beschenkter.frist)} (${s.anzeige.beschenkter.fristText})`] : []),
     s.anzeige.grund,
     ...(s.brief ? ["Vorlage für den Brief: derselbe Befehl mit --schreiben"] : []),
     ...s.rechnung.flatMap((r) => ["", ...tabelle([r.titel, ""], r.schritte.map((z) => [z.text, alsText(z.betragCent)]), [1])]),
@@ -28,7 +29,7 @@ export function anzeigeText(s: Schenkungsergebnis): string {
   const strich = "-".repeat(60);
   return [
     "Vorlage, nur verwenden, wenn jeder Satz stimmt. Die eckigen Klammern füllst du selbst aus.",
-    `Ankommen muss der Brief spätestens am ${tagAlsText(s.anzeige.frist)}.`,
+    `Ankommen muss der Brief spätestens am ${tagAlsText(s.anzeige.frist)}.${s.anzeige.beschenkter ? " Das ist die Frist des Schenkers. Der Beschenkte hätte allein länger Zeit." : ""}`,
     "Zuständig ist ein Finanzamt für Erbschaft- und Schenkungsteuer, oft nicht dein eigenes. Frag dort nach oder such es auf der Seite deiner Landesfinanzverwaltung.",
     "", strich, s.brief, strich, ...SCHLUSS, "",
   ].join("\n");

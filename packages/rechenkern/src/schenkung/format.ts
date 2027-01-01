@@ -8,14 +8,14 @@ export const SCHENKUNG_FORMAT = "steuern-schenkung/1";
 export const VERHAELTNISSE = {
   ehepartner: "Ehe- oder Lebenspartner",
   kind: "Kind, Stief- oder Adoptivkind",
-  enkel: "Enkel",
-  "enkel-elternteil-verstorben": "Enkel, dessen Elternteil (das Kind des Schenkers oder Verstorbenen) nicht mehr lebt",
-  urenkel: "Urenkel oder weiterer Nachkomme",
+  enkel: "Enkel, auch Stief- oder Adoptivkind eines Kindes oder Stiefkindes",
+  "enkel-elternteil-verstorben": "Enkel, dessen Elternteil (das Kind oder Stiefkind des Schenkers oder Verstorbenen) nicht mehr lebt",
+  urenkel: "Urenkel oder weiterer Nachkomme, auch als Stief- oder Adoptivkind",
   "eltern-grosseltern": "Elternteil oder Großelternteil",
   geschwister: "Bruder oder Schwester",
-  "nichte-neffe": "Nichte oder Neffe, also Kind von Bruder oder Schwester",
+  "nichte-neffe": "Nichte oder Neffe, also Kind, Stief- oder Adoptivkind von Bruder oder Schwester",
   stiefelternteil: "Stiefelternteil",
-  schwiegerkind: "Schwiegerkind",
+  schwiegerkind: "Schwiegerkind, auch Ehepartner eines Stiefkindes",
   schwiegereltern: "Schwiegervater oder Schwiegermutter",
   "frueherer-ehepartner": "geschiedener Ehepartner",
   sonstige: "alle anderen, z. B. Großnichte, Großneffe, Cousin, Partner ohne Trauschein, Freunde",
@@ -23,7 +23,8 @@ export const VERHAELTNISSE = {
 export type Verhaeltnis = keyof typeof VERHAELTNISSE;
 export type Steuerklasse = 1 | 2 | 3;
 
-export const URKUNDEN = ["keine", "deutscher-notar", "deutsches-nachlassgericht", "ausland"] as const;
+/** `deutscher-notar` gilt nur bei Schenkungen, `testament-eroeffnet` nur im Erbfall: § 30 Abs. 3 ErbStG verlangt dort eine eröffnete Verfügung von Todes wegen. */
+export const URKUNDEN = ["keine", "deutscher-notar", "testament-eroeffnet", "ausland"] as const;
 export type Urkunde = (typeof URKUNDEN)[number];
 
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
@@ -57,7 +58,7 @@ export interface Schenkungsdatei {
   an: string;
   /** Tag, an dem die Schenkung ausgeführt war, oder Todestag */
   am: Tag;
-  /** Tag, an dem der Empfänger davon erfahren hat */
+  /** Tag, an dem der Empfänger davon erfahren hat. Ein Schenker weiß es immer seit `am` */
   bekanntSeit: Tag;
   verhaeltnis: Verhaeltnis;
   urkunde: Urkunde;
