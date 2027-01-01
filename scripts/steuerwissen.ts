@@ -235,6 +235,7 @@ ${auftrag(wurzel)}
 - [Auskunftsdatei](${REPO}/docs/auskunftsdatei.md): Format der Eingabedatei für einen Antrag auf verbindliche Auskunft
 - [Wegzugsdatei](${REPO}/docs/wegzugsdatei.md): Format der Eingabedatei für einen Umzug ins Ausland mit GmbH-Anteilen
 - [Offenlegungsdatei](${REPO}/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
+- [Verspätungsdatei](${REPO}/docs/verspaetungsdatei.md): Format der Eingabedatei für verpasste Fristen, Schätzung und Ordnungsgeld
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;

@@ -26,6 +26,7 @@
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen** | Alle, die eine Frist beim Finanzamt verpasst haben, und GmbH oder UG mit verspäteter Offenlegung. Die Jahre meinen das Steuerjahr | 2020, 2021, 2022, 2023, 2024, 2025, 2026 |
 | **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 | **Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung** | Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding | 2025, 2026, 2027 |
 
@@ -534,6 +535,38 @@
 - Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
 - Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
 - Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.
+
+</details>
+
+**Zu spät dran: Verspätungszuschlag, Säumniszuschlag, Zinsen, Schätzung und Ordnungsgeld, mit Fristen und Vorlagen**
+
+- Ob das Finanzamt einen Verspätungszuschlag festsetzt, wenn es ihn nicht festsetzen muss. Gezeigt wird beides: 0 € und der Betrag nach dem Gesetz
+- Verspätungszuschlag bei Voranmeldung und Lohnsteueranmeldung. Das Gesetz nennt keinen Satz, der Betrag bleibt offen
+- Ob ein Einspruch, eine Aussetzung, eine Stundung, ein Erlass oder eine längere Frist Erfolg hat
+- Zinsen zu deinen Gunsten bei einer Erstattung
+- Zinsen zur Gewerbesteuer. Die rechnet die Gemeinde
+- Zinsen für Stundung, Aussetzung und hinterzogene Steuern
+- Erlass von Zinsen nach freiwilliger Zahlung vor dem Bescheid. Das Programm nennt dann nur den Höchstbetrag
+- Kirchensteuer, dafür gelten Regeln der Länder
+- Zahlung bar oder mit Scheck. Dann gibt es keine Schonfrist
+- Feststellungserklärungen, z. B. für eine GbR, und Erklärungen zur Erbschaft-, Schenkung- und Grundsteuer
+- Zwangsgeld, Mahnung und Vollstreckung
+- Bescheide an mehrere Personen, förmliche Zustellung und Versand an eine Steuerberatung
+- Offenlegung von Geschäftsjahren mit Stichtag vor dem 31.12.2022, von Zweigniederlassungen und ein zweites oder weiteres Ordnungsgeld
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du hast Einkünfte aus Land- und Forstwirtschaft. Dafür gelten andere Fristen.
+- Der Bescheid ändert einen früheren Bescheid für dasselbe Jahr. Zinsen und Zuschläge werden dann anders gerechnet.
+- Ein Verlust aus einem späteren Jahr oder ein rückwirkendes Ereignis hat die Steuer geändert, z. B. eine nachträgliche Änderung des Kaufpreises.
+- Das Finanzamt hat Vorauszahlungen erst nach dem Beginn der Zinsen festgesetzt oder geändert.
+- Die selbstständige Tätigkeit endete im Laufe des Jahres, und es geht um die Umsatzsteuer dieses Jahres. Dann war die Erklärung schon nach einem Monat fällig.
+- Eine Steuer wurde in mehreren Teilen gezahlt oder verrechnet.
+- Das Finanzamt hat schon eine Stundung, Aussetzung der Vollziehung oder Ratenzahlung bewilligt.
+- Es läuft ein Strafverfahren oder eine Steuerfahndung, oder Einnahmen wurden bewusst verschwiegen.
+- Es läuft ein Insolvenzverfahren, oder es ist beantragt.
+- Die Gesellschaft ist am Kapitalmarkt notiert, oder es geht um einen Konzernabschluss.
 
 </details>
 

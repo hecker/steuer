@@ -53,6 +53,7 @@ import wegzug2025 from "../../wissen/2025/wegzug.json" with { type: "json" };
 import wegzug2027 from "../../wissen/2027/wegzug.json" with { type: "json" };
 import vermietung2025 from "../../wissen/2025/vermietung.json" with { type: "json" };
 import vermietung2026 from "../../wissen/2026/vermietung.json" with { type: "json" };
+import verspaetung2026 from "../../wissen/2026/verspaetung.json" with { type: "json" };
 import { SteuernFehler } from "./fehler.ts";
 
 export interface Quelle {
@@ -142,6 +143,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   wegzug2025, { ...wegzug2027, jahr: 2026 }, wegzug2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
+  // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
+  ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
 ];
 
 export class Wissen {
@@ -181,6 +184,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   wegzug: "Umzug ins Ausland",
   offenlegung: "Offenlegung",
   vermietung: "Anlage V",
+  verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung",
