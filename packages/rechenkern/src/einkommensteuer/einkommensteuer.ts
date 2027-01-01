@@ -17,8 +17,8 @@ import { EST_NICHT_UNTERSTUETZT } from "./umfang.ts";
 
 export interface EstGewerbesteuer {
   name: string;
-  /** Name der GbR, aus der die Werte kommen. null: eigener Betrieb */
-  beteiligung: string | null;
+  /** Nur bei einem Anteil: Name der GbR */
+  beteiligung?: string;
   messbetragCent: Cent;
   zuZahlenCent: Cent;
   /** true: aus Gewinn und Hebesatz geschätzt, nicht aus den Bescheiden */
@@ -149,14 +149,14 @@ function personenwerte(p: Personenanlagen, jahr: number): EstPersonenwerte {
 function gewerbesteuer({ person, gewerbesteuer: erklaerung }: Personenanlagen, gewinn: Cent, jahr: number, w: Wissen): EstGewerbesteuer | null {
   const g = person.gewerbesteuer;
   if (g === null) return null;
-  if (g.art === "bescheid") return { name: person.name, beteiligung: null, messbetragCent: g.messbetrag, zuZahlenCent: g.zuZahlen, geschaetzt: false };
+  if (g.art === "bescheid") return { name: person.name, messbetragCent: g.messbetrag, zuZahlenCent: g.zuZahlen, geschaetzt: false };
   if (g.art === "datei") {
     if (erklaerung === null) throw new SteuernFehler("Interner Fehler: Die Gewerbesteuerdatei wurde nicht gerechnet.");
-    return { name: person.name, beteiligung: null, messbetragCent: erklaerung.messbetragCent, zuZahlenCent: erklaerung.gewerbesteuerCent, geschaetzt: true };
+    return { name: person.name, messbetragCent: erklaerung.messbetragCent, zuZahlenCent: erklaerung.gewerbesteuerCent, geschaetzt: true };
   }
   const ertrag = abgerundet(Math.max(gewinn, 0), 100, ladeWissen("gewerbesteuer", jahr).wert("ertragAbrundung"));
   const s = gewerbesteuerVon(ertrag - w.wert("gewerbesteuerFreibetrag"), g.hebesatz, jahr);
-  return { name: person.name, beteiligung: null, messbetragCent: s.messbetrag, zuZahlenCent: s.gewerbesteuer, geschaetzt: true };
+  return { name: person.name, messbetragCent: s.messbetrag, zuZahlenCent: s.gewerbesteuer, geschaetzt: true };
 }
 
 /** Anteile der Person an der Gewerbesteuer ihrer Gesellschaften (§ 35 Abs. 2 EStG) */
@@ -339,7 +339,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
     ? `Zu versteuern: ${alsText(e.zuVersteuernCent)}. Lohnersatz ${alsText(e.progression.lohnersatzCent)} ist steuerfrei, erhöht aber den Steuersatz auf ${e.progression.satz} %. Steuer: ${alsText(e.tariflicheSteuerCent)} (§§ 32a und 32b EStG).`
     : `Zu versteuern, auf volle Euro abgerundet: ${alsText(e.zuVersteuernCent)}. Steuer nach dem ${zusammen ? "Splittingtarif" : "Grundtarif"} (§ 32a EStG): ${alsText(e.tariflicheSteuerCent)}.`);
   for (const g of e.gewerbesteuer) {
-    if (g.beteiligung !== null) {
+    if (g.beteiligung !== undefined) {
       if (g.messbetragCent > 0) weg.push(`${wer(g.name)}Gewerbesteuer von „${g.beteiligung}“, Anteil${g.geschaetzt ? ", geschätzt" : ""}: Messbetrag ${alsText(g.messbetragCent)}, Gewerbesteuer ${alsText(g.zuZahlenCent)}.`);
       continue;
     }

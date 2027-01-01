@@ -1,0 +1,26 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2025,
+  "firma": {
+    "name": "Webwerk Beispiel GbR (erfunden)",
+    "rechtsform": "gbr",
+    "umsatzsteuer": "ist",
+    "voranmeldung": "quartal"
+  },
+  "buchungen": [
+    {"id": "e01", "art": "einnahme", "text": "Websites für Kunden, 1. Quartal", "steuerfall": "regel-19", "netto": "20000,00", "steuer": "3800,00", "rechnungsdatum": "2025-03-14", "leistungsdatum": "2025-03-14", "zahlungsdatum": "2025-03-14"},
+    {"id": "e02", "art": "einnahme", "text": "Websites für Kunden, 2. Quartal", "steuerfall": "regel-19", "netto": "20000,00", "steuer": "3800,00", "rechnungsdatum": "2025-06-13", "leistungsdatum": "2025-06-13", "zahlungsdatum": "2025-06-13"},
+    {"id": "e03", "art": "einnahme", "text": "Websites für Kunden, 3. Quartal", "steuerfall": "regel-19", "netto": "20000,00", "steuer": "3800,00", "rechnungsdatum": "2025-09-12", "leistungsdatum": "2025-09-12", "zahlungsdatum": "2025-09-12"},
+    {"id": "e04", "art": "einnahme", "text": "Websites für Kunden, 4. Quartal", "steuerfall": "regel-19", "netto": "20000,00", "steuer": "3800,00", "rechnungsdatum": "2025-12-12", "leistungsdatum": "2025-12-12", "zahlungsdatum": "2025-12-12"},
+    {"id": "a01", "art": "ausgabe", "text": "Software und Server", "kategorie": "edv", "steuerfall": "inland-19", "netto": "6000,00", "steuer": "1140,00", "rechnungsdatum": "2025-02-03", "leistungsdatum": "2025-02-03", "zahlungsdatum": "2025-02-03"},
+    {"id": "a02", "art": "ausgabe", "text": "Miete Büro, ohne Umsatzsteuer", "kategorie": "miete", "steuerfall": "ohne-umsatzsteuer", "netto": "4799,00", "rechnungsdatum": "2025-05-12", "leistungsdatum": "2025-05-12", "zahlungsdatum": "2025-05-12"},
+    {"id": "v01", "art": "ausgabe", "text": "Mia Muster: Büroarbeit laut Vertrag, 1. Quartal", "kategorie": "uebrige", "steuerfall": "ohne-umsatzsteuer", "netto": "3000,00", "rechnungsdatum": "2025-03-28", "leistungsdatum": "2025-03-28", "zahlungsdatum": "2025-03-28"},
+    {"id": "v02", "art": "ausgabe", "text": "Mia Muster: Büroarbeit laut Vertrag, 2. Quartal", "kategorie": "uebrige", "steuerfall": "ohne-umsatzsteuer", "netto": "3000,00", "rechnungsdatum": "2025-06-27", "leistungsdatum": "2025-06-27", "zahlungsdatum": "2025-06-27"},
+    {"id": "v03", "art": "ausgabe", "text": "Mia Muster: Büroarbeit laut Vertrag, 3. Quartal", "kategorie": "uebrige", "steuerfall": "ohne-umsatzsteuer", "netto": "3000,00", "rechnungsdatum": "2025-09-26", "leistungsdatum": "2025-09-26", "zahlungsdatum": "2025-09-26"},
+    {"id": "v04", "art": "ausgabe", "text": "Mia Muster: Büroarbeit laut Vertrag, 4. Quartal", "kategorie": "uebrige", "steuerfall": "ohne-umsatzsteuer", "netto": "3000,00", "rechnungsdatum": "2025-12-19", "leistungsdatum": "2025-12-19", "zahlungsdatum": "2025-12-19"},
+    {"id": "u01", "art": "umsatzsteuer", "text": "Umsatzsteuer 1. Quartal", "richtung": "gezahlt", "betrag": "2660,00", "zahlungsdatum": "2025-04-10", "fuer": "2025-Q1"},
+    {"id": "u02", "art": "umsatzsteuer", "text": "Umsatzsteuer 2. Quartal", "richtung": "gezahlt", "betrag": "3800,00", "zahlungsdatum": "2025-07-10", "fuer": "2025-Q2"},
+    {"id": "u03", "art": "umsatzsteuer", "text": "Umsatzsteuer 3. Quartal", "richtung": "gezahlt", "betrag": "3800,00", "zahlungsdatum": "2025-10-10", "fuer": "2025-Q3"},
+    {"id": "p01", "art": "privatentnahme", "text": "Auszahlungen an die Gesellschafter auf ihren Gewinn", "betrag": "36000,00", "zahlungsdatum": "2025-12-30"}
+  ]
+}
