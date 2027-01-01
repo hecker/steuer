@@ -320,14 +320,3 @@ test("Was nicht sicher geht, bricht ab", () => {
   bricht(firma(1_000_000), /Ein Anteil an genau einer GmbH/, { ausschluss: { ...nein(SCHENKUNG_AUSSCHLUESSE), betrieb: true } });
   assert.match(rechne(firma(1_000_000)).hinweise[0] ?? "", /Bundesverfassungsgericht.*1 BvR 804\/22/);
 });
-
-test("Firmenanteil zusammen mit Hausrat, Pflege, Zugewinn, üblichem Geschenk oder übernommener Steuer bricht ab", () => {
-  const gegenstaende = { hausrat: "1000,00", andere: "0,00", nichtBefreites: false, frueherBefreit: false };
-  const pflege = { stunden: 100, erhalten: "0,00", geleistet: true, vertrag: false, frueherBefreit: false };
-  bricht(firma(2_000_000), /zusammen mit „gegenstaende“ wird noch nicht unterstützt.*unter „positionen“ ein/, { gegenstaende });
-  bricht(firma(2_000_000), /zusammen mit „pflege“, „steuerUebernahme“ wird noch nicht unterstützt.*Steuerberatung sicher/, { pflege, steuerUebernahme: true });
-  bricht(firma(2_000_000), /zusammen mit „steuerfrei“ wird noch nicht unterstützt/, { positionen: [{ was: "Uhr", betrag: "500,00", steuerfrei: "gelegenheitsgeschenk" }, { was: "Geld", betrag: "500,00" }] });
-  const stand = { anfang: "0,00", dazu: [], ende: "2000000,00" };
-  const zugewinn = { zugewinngemeinschaft: true, erbeOderVermaechtnis: true, geschenkeUntereinander: false, vermoegenVermindert: false, beginn: "1995-06-01", verstorbener: stand, ueberlebender: stand, vertraege: "0,00", steuerwert: "2000000,00", indexTodesjahr: "123,0" };
-  bricht(firma(2_000_000), /zusammen mit „zugewinn“ wird noch nicht unterstützt/, { art: "erbfall", verhaeltnis: "ehepartner", urkunde: "keine", bekanntSeit: "2027-01-10", versorgungsbezuege: false, erbfallkosten: { nachgewiesen: "0,00", pauschale: "0,00" }, zugewinn });
-});

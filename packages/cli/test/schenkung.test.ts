@@ -50,6 +50,13 @@ test("Erbe nach einer Adoption: Zeilen der Steuererklärung", () => {
   assert.match(stdout, /Erbschaftsteuererklärung\s+92\s+Steuerschulden des Verstorbenen\s+2\.001,00 €/);
 });
 
+test("Ehepartner erbt GmbH-Anteil, Hausrat und Geld, mit Zugewinn", () => {
+  const { status, stdout, stderr } = cli("schenkung", join(wurzel, "beispiel/erbfall-firmenanteil-2025.json"));
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Voraussichtliche Steuer: 25\.333,00 €/);
+  assert.match(stdout, /Zugewinnausgleich, höchstens der Erwerb\s+-732\.677,00 €/);
+});
+
 test("Schenkung: falsche Aufrufe", () => {
   assert.equal(cli("schenkung", beispiel, "--xml").status, 2);
   assert.equal(cli("schenkung", beispiel, "--json", "--schreiben").status, 2);

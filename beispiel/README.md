@@ -36,6 +36,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `schenkung-zinsvorteil-2027.json` | der Zinsvorteil aus `darlehen-zinslos-2027.json` als Schenkung |
 | `erbfall-ehepartner-2025.json` | Ehefrau erbt von ihrem Mann Geld und Hausrat, mit Zugewinnausgleich |
 | `erbfall-ausland-2026.json` | Ehefrau erbt Geld und ein Ferienhaus in Spanien, mit Witwenrente und Steuer in Spanien |
+| `erbfall-firmenanteil-2025.json` | Ehefrau erbt von ihrem Mann eine GmbH, Geld und Hausrat, mit Zugewinnausgleich |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `anmeldung-2027.json` | Keramikladen meldet sich beim Finanzamt an und braucht eine USt-IdNr. |
@@ -361,6 +362,12 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Witwenrente: 12 × 850 = 10.200 € × 11,725 = 119.595 €, dazu 4.600 € Sterbevierteljahr. Vom Versorgungsfreibetrag bleiben 256.000 − 124.195 = 131.805 €
 - 885.000 − 131.805 − 500.000 = 253.100 € (abgerundet), davon 11 % = 27.841 €
 - Spanien verlangt 9.000 €. Anrechenbar höchstens 27.841 × 200.000 / 900.000 = 6.186,89 €, aufgerundet 6.187 €. Es bleiben **21.654 €**
+
+**Erbfall unter Eheleuten mit GmbH 2025:** Anteil 2.000.000 €, Geld 1.500.000 €, Hausrat 50.000 €, zusammen 3.550.000 €.
+
+- Anteil: 85 % und 75.000 € Abzugsbetrag frei, zusammen 1.775.000 €. Es bleiben 225.000 €. Hausrat: 41.000 € frei, es bleiben 9.000 €
+- Ausgleich: die Hälfte von 3.550.000 − 550.000 = 1.500.000 €. Wegen des Steuerfreien mal 1.734.000 / 3.550.000 = 732.676,06 €, aufgerundet 732.677 €
+- 225.000 + 1.500.000 + 9.000 − 15.000 − 732.677 = 986.323 €. Nach 256.000 und 500.000 € Freibetrag bleiben 230.300 €, davon 11 % = **25.333 €**
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 
