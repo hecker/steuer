@@ -7,7 +7,8 @@ reihe: 2
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [umsatzsteuer-voranmeldung-selber-machen, euer-selber-machen]
+lage: [selbststaendig, gmbh-holding]
+stichworte: [umsatzsteuer, voranmeldung, ausland]
 quellen:
   - text: "§ 13b UStG: Der Empfänger schuldet die Steuer"
     url: https://www.gesetze-im-internet.de/ustg_1980/__13b.html

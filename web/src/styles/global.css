@@ -528,9 +528,19 @@ section {
   top: 0.5rem;
 }
 
+.titel .brotkrumen,
+.brotkrumen ol {
+  max-width: 100%;
+}
+
 .brotkrumen ol {
   display: flex;
-  flex-wrap: wrap;
+  white-space: nowrap;
+}
+
+.brotkrumen li:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brotkrumen li + li::before {

@@ -143,7 +143,7 @@ function monateSpaeter(t: Tag, monate: number): Tag {
 }
 
 /** Abgabefrist ohne Steuerberatung. Nur ein Ende vor Dezember verkürzt sie, ein Beginn im Jahr nicht (UStAE Abschnitt 18.1 Abs. 4). */
-function erklaerungsfrist(jahr: number, ende: Tag, wissen: Wissen): Jahresfrist {
+export function erklaerungsfrist(jahr: number, ende: Tag, wissen: Wissen): Jahresfrist {
   const silvester = tag(jahr, 12, 31);
   if (ende >= silvester) return verschoben(monatsende(silvester, wissen.wert("abgabeMonate")));
   // Die Frist beginnt mit dem Tag nach dem Ende und zählt ihn mit. Sie endet am Tag davor im nächsten Monat, fehlt er dort, am Monatsletzten.

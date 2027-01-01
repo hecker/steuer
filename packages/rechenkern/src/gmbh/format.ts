@@ -43,6 +43,7 @@ export interface AbgrenzungVorjahr {
   /** Teil ab dem 1. Januar dieses Jahres */
   betrag: Cent;
   bis: Tag;
+  beleg: string | null;
 }
 
 export interface Rueckstellung {
@@ -54,6 +55,7 @@ export interface Rueckstellung {
   /** Teil, dessen Grund entfallen ist */
   aufgeloest: Cent;
   jahresende: Cent;
+  beleg: string | null;
 }
 
 export const GMBH_DARLEHEN = ["bank", "gesellschafter", "kaution"] as const;
@@ -63,6 +65,9 @@ export interface GmbhDarlehen {
   art: (typeof GMBH_DARLEHEN)[number];
   vorjahr: Cent;
   jahresende: Cent;
+  /** Jede Auszahlung (positiv) und Tilgung (negativ) mit Tag. null: nicht angegeben, dann steht die Änderung am 31.12. */
+  bewegungen: readonly { datum: Tag; betrag: Cent; beleg: string | null }[] | null;
+  beleg: string | null;
   /** Nur bei „gesellschafter“: Zinsen dieses Jahres, schon in den Buchungen enthalten. null: nicht angegeben */
   zinsen: Cent | null;
   /** Hält dieser Gesellschafter mehr als 25 %, allein oder als nahestehende Person? Die E-Bilanz trennt danach. */
@@ -77,6 +82,14 @@ export interface GmbhSteuerzahlung {
   /** negativ: Erstattung */
   betrag: Cent;
   datum: Tag;
+  beleg: string | null;
+}
+
+/** Stand eines Kontos am Ende eines Tages, laut Auszug oder gezählter Kasse */
+export interface Geldstand {
+  datum: Tag;
+  betrag: Cent;
+  beleg: string | null;
 }
 
 /** Ausschüttung eines festgestellten Gewinns früherer Jahre, in diesem Jahr beschlossen und ausgezahlt. Die Werte rechnet der Befehl „ausschuettung“. */
@@ -91,6 +104,7 @@ export interface GmbhAusschuettung {
   /** tatsächlich an das Finanzamt gezahlt, Kapitalertragsteuer auf volle Euro abgerundet */
   steuerGezahlt: Cent;
   steuerGezahltAm: Tag;
+  beleg: string | null;
 }
 
 /** andere: z. B. ein Guthaben bei einem Zahlungsdienst, der keine Bank ist */
@@ -122,11 +136,15 @@ export interface Abschlussangaben {
     jahresende: Cent;
     /** Nur für die E-Bilanz nötig. null: nicht angegeben */
     art: (typeof GELDKONTO_ARTEN)[number] | null;
+    /** Stände im Jahr, dazu der Stand am 31.12., wenn er angegeben ist */
+    staende: readonly Geldstand[];
   }[];
   /** Waren und Material am 31.12. laut Inventur, zu Einkaufspreisen */
   vorraete: Cent;
+  vorraeteBeleg: string | null;
   /** Teil der Kategorie „personal“, der auf Sozialabgaben des Arbeitgebers entfällt */
   sozialabgaben: Cent;
+  sozialabgabenBeleg: string | null;
   abgrenzungen: readonly { buchung: string; von: Tag; bis: Tag }[];
   rueckstellungen: readonly Rueckstellung[];
   darlehen: readonly GmbhDarlehen[];

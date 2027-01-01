@@ -20,7 +20,7 @@ export { type Umfang, NIE_ENTHALTEN, umfang } from "./umfang.ts";
 export * from "./holding/format.ts";
 export { leseHolding } from "./holding/lesen.ts";
 export * from "./holding/steuern.ts";
-export { type Buchungssatz } from "./holding/konten.ts";
+export { type Buchungssatz, type Herkunft } from "./holding/konten.ts";
 export { type Groesse, type Offenlegung, type Weg, pruefeOffenlegung } from "./holding/offenlegung.ts";
 export { type Eroeffnungsbilanz, type Gruendung, type Gruendungsergebnis } from "./holding/gruendung.ts";
 export { type Eintragung } from "./holding/ausfuellhilfe.ts";
@@ -85,6 +85,9 @@ export {
   type Erklaerungsfolge, type Ordnungsgeldstand, type Saeumnis, type Verspaetung, type Verspaetungszuschlag, type Zinsen, berechneVerspaetung,
 } from "./verspaetung/verspaetung.ts";
 export { VORLAGEN, type Vorlage, type Vorlagenart } from "./verspaetung/vorlagen.ts";
+export * from "./aufgabe/format.ts";
+export { type Aufgabeergebnis, type Aufgabeposten, type Aufgabeschritt, type Freibetrag, berechneAufgabe } from "./aufgabe/aufgabe.ts";
+export { leseAufgabe } from "./aufgabe/lesen.ts";
 export * from "./auskunft/format.ts";
 export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, berechneAuskunft } from "./auskunft/auskunft.ts";
 export * from "./wegzug/format.ts";
@@ -106,6 +109,10 @@ export * from "./schenkung/format.ts";
 export * from "./schenkung/firmenanteil-format.ts";
 export type { Firmenanteilergebnis, Ueberwachung } from "./schenkung/firmenanteil.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
+export * from "./anmeldung/format.ts";
+export { type Anmeldungsergebnis, berechneAnmeldung } from "./anmeldung/anmeldung.ts";
+export { type Anmeldungsfeld } from "./anmeldung/felder.ts";
+
 export * from "./liquidation/format.ts";
 export { type Liquidationsbilanz, type Liquidationsergebnis, berechneLiquidation } from "./liquidation/liquidation.ts";
 export { type Steuerfolge } from "./liquidation/gesellschafter.ts";
@@ -155,3 +162,6 @@ export { type Aenderung, vergleicheStaende } from "./steuerordner/vergleich.ts";
 export { type Export, EXPORTTEILE, type Exportteil, exportiere } from "./steuerordner/export.ts";
 export { type Ablagebeleg, type Ablageplan, BELEGLISTE_DATEI, BELEGLISTE_FORMAT, type Belegliste, belegkennung, leseBelegliste, planeAblage } from "./belege/ablage.ts";
 export { BELEGE_NICHT_UNTERSTUETZT, type Belegdatei, type Umsatzstand, type Verknuepfung, verknuepfe } from "./belege/verknuepfung.ts";
+export * from "./buecher/format.ts";
+export { berechneBuecher } from "./buecher/buecher.ts";
+export { leseJahresdateien, monatsstand } from "./buecher/lesen.ts";

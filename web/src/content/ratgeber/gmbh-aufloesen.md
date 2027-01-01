@@ -7,7 +7,8 @@ reihe: 19
 veroeffentlicht: "2026-12-31"
 geaendert: "2027-01-01"
 geprueft: "2026-12-31"
-weiter: [gmbh-anteile-in-holding-einbringen, darlehen-an-eigene-gmbh, jahresabschluss-offenlegen-oder-hinterlegen]
+lage: [gmbh-holding]
+stichworte: [gesellschafter, jahresabschluss, krise]
 quellen:
   - text: "§ 60 GmbHG: Auflösung durch Beschluss"
     url: https://www.gesetze-im-internet.de/gmbhg/__60.html

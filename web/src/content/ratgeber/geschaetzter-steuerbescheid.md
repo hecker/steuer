@@ -7,7 +7,8 @@ reihe: 18
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [holding-jahresabschluss-selber-machen, jahresabschluss-offenlegen-oder-hinterlegen, gmbh-aufloesen]
+lage: [finanzamt, selbststaendig, gmbh-holding]
+stichworte: [einspruch, fristen, jahresabschluss]
 quellen:
   - text: "§ 162 AO: Schätzung"
     url: https://www.gesetze-im-internet.de/ao_1977/__162.html
