@@ -36,7 +36,7 @@ Auch ein geplantes Darlehen lässt sich so durchrechnen: `zahlungen` ist dann `n
 | `vergleichszins` | `satz`, `quelle` und `vom`: was ein Fremder verlangt hätte, mit Beleg. Sonst `null` |
 | `nehmerZiehtZinsenAb` | `true`, wenn der Geldnehmer die Zinsen als Ausgabe abzieht, z. B. bei einer vermieteten Wohnung |
 | `beherrschung` | `"ja"`, `"nein"` oder `"unklar"`. Nötig, wenn in der Familie die Zinsen abgezogen werden oder eine nahestehende Person der Gesellschaft Geld leiht. Siehe unten |
-| `familie` | nur bei `familie`: `unabhaengig` (`true`, wenn beide volljährig und wirtschaftlich unabhängig sind) und `fuerAnschaffung` (`true`, wenn das Geld eine Anschaffung oder Herstellung bezahlt, z. B. eine Wohnung) |
+| `familie` | nur bei `familie`: `unabhaengig` (`true`, wenn beide volljährig und wirtschaftlich unabhängig sind) und `fuerAnschaffung` (`true`, wenn das Geld eine Anschaffung oder Herstellung bezahlt, z. B. eine Wohnung, und dafür sonst ein Kredit bei Fremden nötig gewesen wäre) |
 | `gesellschaft` | nur mit Gesellschaft, siehe unten |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
