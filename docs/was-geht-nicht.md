@@ -24,6 +24,7 @@
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
+| **Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag** | Privatpersonen, Selbständige, GmbH und UG, für die in Deutschland ein Finanzamt zuständig ist | 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -470,6 +471,34 @@
 - Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
 - Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
 - Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.
+
+</details>
+
+**Verbindliche Auskunft vor einem großen Schritt: Voraussetzungen, Gebühr und Vorlage für den Antrag**
+
+- Ob das Finanzamt eine Auskunft gibt und wie sie ausfällt. Einen Anspruch auf eine bestimmte Antwort gibt es nicht
+- Ob deine Rechtsansicht stimmt, ob Sachverhalt und Fragen genau genug sind und ob sich der Antrag lohnt
+- Die Steuerbeträge für den Gegenstandswert. Du rechnest sie vorher aus oder lässt sie rechnen
+- Welches Finanzamt zuständig ist. Eine Auskunft vom falschen Amt bindet nicht
+- Anträge, die vor 2026 eingegangen sind
+- Zusage nach einer Betriebsprüfung (§ 204 AO), Auskünfte des Zolls und der Gemeinde
+- Einspruch gegen die Auskunft, die Ablehnung oder die Gebühr
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der Schritt ist im Wesentlichen schon passiert oder lässt sich nicht mehr anders machen.
+- Der Schritt muss passieren, bevor das Finanzamt entschieden hat.
+- Es ist noch nicht ernsthaft geplant, oder das Finanzamt soll mehrere Varianten vergleichen.
+- Es geht vor allem darum, einen Steuervorteil zu erzielen, z. B. mit einem Steuersparmodell.
+- Es geht um die Steuer einer anderen Person oder Firma, die es schon gibt.
+- Für denselben Fall ist schon bei einem anderen Finanzamt oder beim Bundeszentralamt für Steuern eine Auskunft beantragt.
+- Der Schritt soll durch eine Firma passieren, die es noch nicht gibt.
+- Der Fall betrifft mehrere Personen gemeinsam, z. B. eine GbR, eine andere Personengesellschaft oder eine Erbengemeinschaft.
+- Es geht um eine Organschaft, also Firmen, die für die Steuer zusammengefasst werden.
+- Es geht um eine Verschmelzung, Spaltung, einen Formwechsel oder eine Einbringung in eine Personengesellschaft.
+- Für den Antragsteller ist bei einer der Steuern noch kein deutsches Finanzamt zuständig, z. B. weil er im Ausland lebt.
+- Es geht um Preise zwischen verbundenen Firmen in verschiedenen Ländern oder um den Gewinn einer Betriebsstätte im Ausland.
+- Es geht um die Lohnsteuer, auch als Arbeitgeber.
 
 </details>
 

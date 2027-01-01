@@ -84,6 +84,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["aktienvergleich", { datei: "aktienvergleich-2027.json" }],
     ["krypto", { datei: "krypto-2026.json", jahr: "2026" }],
     ["schenkung", { datei: "schenkung-2026.json" }],
+    ["auskunft", { datei: "auskunft-2027.json" }],
     ["anlage-v", { datei: "vermietung-2025.json" }],
     ["rechnung", { datei: "e-rechnung-2026.xml", "bild-brutto": "385,56" }],
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.xml"] }],

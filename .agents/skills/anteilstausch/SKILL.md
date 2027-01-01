@@ -80,7 +80,7 @@ Reihenfolge beim Erklären:
 
 Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
-**Eine verbindliche Auskunft** des Finanzamts gibt es nur vor dem Schritt. Rate bei „vorher klären“ und hohen Beträgen dazu, sie mit einer Steuerberatung zu beantragen.
+**Eine verbindliche Auskunft** des Finanzamts gibt es nur vor dem Schritt. Rate bei „vorher klären“ und hohen Beträgen dazu, sie mit einer Steuerberatung zu beantragen. Voraussetzungen, Gebühr und Vorlage: `.agents/skills/verbindliche-auskunft/SKILL.md`.
 
 ## 5. Der jährliche Nachweis
 

@@ -1,4 +1,5 @@
 /** Anteilstausch nach § 21 UmwStG: Buchwert, Sperrfrist, Nachweise, geplante Schritte und das jährliche Schreiben */
+import { AUSKUNFT_VORHER } from "../auskunft/format.ts";
 import { type Tag, jahrVon, plusTage, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
@@ -181,6 +182,7 @@ export function berechneAnteilstausch(inhalt: string, heute: Tag): Tauschergebni
   const e = t.einbringung;
   const buchwert = pruefeBuchwert(e, heute, wissen);
   const hinweise: string[] = [];
+  if (e.uebergang > heute && buchwert.ergebnis === "offen") hinweise.push(`Die Einbringung ist noch geplant. ${AUSKUNFT_VORHER} Gründer und Holding stellen den Antrag gemeinsam (§ 1 Abs. 2 Nr. 5 StAuskV).`);
   if (jahrVon(heute) !== rechtsstand) hinweise.push(`Gerechnet mit dem Recht von ${rechtsstand}. Für ${jahrVon(heute)} sind die Regeln hier noch nicht geprüft.`);
 
   const basis = {
@@ -223,6 +225,7 @@ export function berechneAnteilstausch(inhalt: string, heute: Tag): Tauschergebni
   }
   if (passiert.some((s) => s.aendertZuordnung || s.urteil !== "unschaedlich")) hinweise.push("Ein eingetragener Schritt ist schon passiert. Klär, was jetzt nachzuweisen ist. Sind Anteile weg, will das Finanzamt wissen, an wen und wie sie übertragen wurden (Umwandlungssteuererlass Rn. 22.30).");
   if (schritte.length > 1) hinweise.push("Die Schritte sind nach Datum geprüft, als kämen alle so. Hängen mehrere zusammen, z. B. zuerst einbringen und dann verkaufen, vorher klären.");
+  if (schritte.some((s) => s.geplant && s.urteil === "vorher-klaeren")) hinweise.push(`Bei „vorher klären“: ${AUSKUNFT_VORHER} Frag dabei auch, ob Gründer und Holding den Antrag gemeinsam stellen müssen.`);
   if (versaeumnis || schritte.some((s) => s.urteil === "schaedlich" && s.gewinn)) hinweise.push("Ein Einbringungsgewinn II erhöht nachträglich die Anschaffungskosten des Gründers für seine Holding-Anteile (§ 22 Abs. 2 Satz 4 UmwStG). Ist die Steuer bezahlt und vom Finanzamt bescheinigt, kann auf Antrag auch die Holding ihre GmbH-Anteile höher ansetzen (§ 22 Abs. 5 und § 23 Abs. 2 Satz 3 UmwStG). Das mindert spätere Gewinne. Das Programm rechnet es nicht.");
   const mehrere = schritte.filter((s) => s.gewinn || s.hoechstens).length + (versaeumnis?.faelle.length ?? 0) > 1;
   if (mehrere && g.reserven !== null) hinweise.push(`Zähl die Beträge der Schritte und Nachweise nicht einfach zusammen. Alle Einbringungsgewinne II ergeben zusammen höchstens den ganzen Wertzuwachs bis zur Einbringung, hier ${alsText(g.reserven)}. So legen wir § 22 Abs. 2 Satz 1 und 3 UmwStG aus.`);

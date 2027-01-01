@@ -1,0 +1,43 @@
+{
+  "format": "steuern-auskunft/1",
+  "vorhaben": "Musikunterricht an Schulen ab 2028",
+  "eingang": "2027-02-01",
+  "umsetzungAb": "2028-01-03",
+  "einbringung": false,
+  "antragsteller": [{ "name": "Mila Sonnentau (erfunden)", "art": "person" }],
+  "steuerarten": ["umsatzsteuer"],
+  "gewerbesteuer": "nicht-betroffen",
+  "zeitraum": { "von": 2028, "bis": 2030 },
+  "sachverhalt": [
+    "Ich bin selbständige Musiklehrerin. Ab 2028 will ich an zwei öffentlichen Schulen Geigenunterricht geben. Er soll Kinder auf die Aufnahmeprüfung einer Musikhochschule vorbereiten.",
+    "Die Schulen schließen dafür Verträge mit mir ab und bezahlen mich. Die Entwürfe der Verträge liegen bei. Unterschrieben ist noch nichts."
+  ],
+  "interesse": ["Ich muss die Preise für drei Jahre festlegen. Ist der Unterricht steuerpflichtig, muss ich Umsatzsteuer aufschlagen oder selbst tragen."],
+  "rechtsproblem": ["Unklar ist, ob dieser Unterricht nach § 4 Nr. 21 UStG steuerfrei ist oder ob er als Freizeitangebot gilt."],
+  "rechtsstandpunkt": ["Ich halte den Unterricht für steuerfrei. Er folgt einem festen Lehrplan, endet mit einer Prüfung und bereitet auf ein Studium vor. Er ist deshalb kein Freizeitangebot."],
+  "rechtsfragen": ["Ist der in Nummer 1 beschriebene Geigenunterricht an den beiden Schulen nach § 4 Nr. 21 UStG von der Umsatzsteuer befreit?"],
+  "gegenstandswert": {
+    "art": "steuerunterschied",
+    "auswirkungen": [
+      { "steuer": "umsatzsteuer", "jahr": 2028, "eigeneAnsicht": "0,00", "gegenansicht": "11400,00" },
+      { "steuer": "umsatzsteuer", "jahr": 2029, "eigeneAnsicht": "0,00", "gegenansicht": "13300,00" },
+      { "steuer": "umsatzsteuer", "jahr": 2030, "eigeneAnsicht": "0,00", "gegenansicht": "15200,00" }
+    ],
+    "erlaeuterung": ["Geplant sind Einnahmen von 60.000 €, 70.000 € und 80.000 € netto. Bei Steuerpflicht sind das je 19 %. Ausgaben mit Vorsteuer fallen nicht an, weil ich in Räumen und mit Instrumenten der Schulen unterrichte."]
+  },
+  "ausschluss": {
+    "verwirklicht": false,
+    "vorEntscheidung": false,
+    "varianten": false,
+    "steuervorteil": false,
+    "fremdeSteuer": false,
+    "bereitsBeantragt": false,
+    "nochNichtGegruendet": false,
+    "gemeinsameEinkuenfte": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "ausland": false,
+    "verrechnungspreise": false,
+    "lohnsteuer": false
+  }
+}
