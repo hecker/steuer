@@ -1,12 +1,13 @@
 import { type Tag, jahrVon, keinWerktag, landesfeiertage, monatsende, naechsterWerktag, plusMonate, plusTage, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { alsText } from "../gemeinsam/geld.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
 import { ERBFALL_NICHT_UNTERSTUETZT, type Erbfalldatei } from "./format.ts";
 import { leseErbfall } from "./lesen.ts";
 
-/** `sofort`: kein fester Tag, aber ohne Zögern. `klaeren`: Der Tag oder die Pflicht steht nicht fest. */
-export type Dringlichkeit = "sofort" | "termin" | "vorbei" | "klaeren";
+/** `sofort`: kein fester Tag, aber ohne Zögern. `ohne-termin`: eilt nicht. `klaeren`: Ob etwas zu tun ist, steht nicht fest, mit Tag für den Zweifelsfall. */
+export type Dringlichkeit = "sofort" | "termin" | "vorbei" | "ohne-termin" | "klaeren";
 
 export interface Aufgabe {
   id: string;
@@ -36,6 +37,8 @@ export interface Erbfallergebnis {
   todestag: Tag;
   heute: Tag;
   aufgaben: Aufgabe[];
+  /** Was laut Datei schon erledigt ist */
+  erledigt: string[];
   nacherklaerung: Nacherklaerungsjahr[];
   hinweise: string[];
   quellen: Quelle[];
@@ -43,12 +46,12 @@ export interface Erbfallergebnis {
 }
 
 interface Lage { d: Erbfalldatei; w: Wissen; heute: Tag; hinweise: string[] }
-type Entwurf = Omit<Aufgabe, "dringlichkeit" | "frist" | "rechenweg"> & { ohneTag?: "sofort" | "klaeren"; frist?: Tag; rechenweg?: string };
+type Entwurf = Omit<Aufgabe, "dringlichkeit" | "frist" | "rechenweg"> & { ohneTag?: "sofort" | "ohne-termin" | "klaeren"; frist?: Tag; rechenweg?: string };
 
 function aufgabe({ heute, hinweise }: Lage, { ohneTag, frist, rechenweg, ...rest }: Entwurf): Aufgabe {
   const feiertag = frist ? landesfeiertage(jahrVon(frist)).get(frist) : undefined;
   if (frist && feiertag) hinweise.push(`Der ${tagAlsText(frist)} ist in manchen Bundesländern ein Feiertag (${feiertag}). Richte dich trotzdem nach diesem Tag.`);
-  return { ...rest, frist: frist ?? null, rechenweg: rechenweg ?? null, dringlichkeit: frist ? (frist < heute ? "vorbei" : "termin") : (ohneTag ?? "sofort") };
+  return { ...rest, frist: frist ?? null, rechenweg: rechenweg ?? null, dringlichkeit: frist && ohneTag !== "klaeren" ? (frist < heute ? "vorbei" : "termin") : (ohneTag ?? "sofort") };
 }
 
 /** Am Wochenende oder Feiertag endet die Frist am nächsten Werktag (§ 193 BGB, § 108 Abs. 3 AO). */
@@ -69,6 +72,13 @@ function ausschlagungsfrist({ d, w }: Lage): { ab: Tag; frist: Tag; rechenweg: s
   return { ab, ...amWerktag(ende, `${dauer} ${lang ? "Monate" : "Wochen"} ab ${tagAlsText(ab)}`, "§ 193 BGB"), ohneVerschiebung: ende };
 }
 
+/** Hat rechtzeitig ausgeschlagen, wer das angibt? Vor der Bekanntgabe eines Testaments läuft die Frist noch nicht. */
+function zuSpaetAusgeschlagen(lage: Lage): boolean {
+  const { d } = lage;
+  if (d.ausschlagungEingang === null) return false;
+  return d.testament?.bekanntgabe !== null && d.ausschlagungEingang > ausschlagungsfrist(lage).frist;
+}
+
 function erbeEntscheiden(lage: Lage): Aufgabe[] {
   const { d, hinweise, heute } = lage;
   const liste: Aufgabe[] = [];
@@ -79,7 +89,28 @@ function erbeEntscheiden(lage: Lage): Aufgabe[] {
       grundlage: "§ 2259 Abs. 1 BGB",
     }));
   }
+  if (d.ueberschuldet !== "nein") {
+    const sicher = d.ueberschuldet === "ja";
+    liste.push(aufgabe(lage, {
+      id: "schulden", was: sicher ? "Mehr Schulden als Vermögen: sofort rechtlichen Rat holen" : "Herausfinden, ob es mehr Schulden als Vermögen gibt",
+      tun: [
+        ...(sicher ? ["Ruf heute noch eine Anwaltskanzlei an. Bezahl bis dahin keine Rechnungen aus dem Nachlass."] : ["Sieh Kontoauszüge, Kredite, Mahnungen und Steuerbescheide durch. Frag bei Banken nach."]),
+        "Wer erbt und weiß, dass das Geld nicht reicht, muss sofort beim Gericht eine Nachlassinsolvenz beantragen. Wer das versäumt, haftet für den Schaden.",
+        ...(d.annahme === "offen" ? ["Noch kannst du das Erbe ausschlagen. Besprich beides in demselben Termin."] : []),
+      ],
+      grundlage: "§ 1980 BGB",
+    }));
+  }
   if (d.annahme === "angenommen") return liste;
+  if (d.ausschlagungEingang) {
+    const { frist, rechenweg } = ausschlagungsfrist(lage);
+    liste.push(aufgabe(lage, {
+      id: "ausschlagung", was: "Deine Ausschlagung kam wahrscheinlich zu spät", frist, rechenweg,
+      tun: [`Sie kam am ${tagAlsText(d.ausschlagungEingang)} beim Gericht an. Nach Ablauf der Frist gilt das Erbe als angenommen, auch mit allen Schulden.`, "Geh sofort zu einer Anwaltskanzlei. Vielleicht lief die Frist anders, oder du kannst die Annahme anfechten. Auch dafür gilt eine kurze Frist.", "Bis das geklärt ist, gelten die übrigen Aufgaben auch für dich."],
+      grundlage: "§§ 1943, 1944 und 1954 BGB",
+    }));
+    return liste;
+  }
   const { ab, frist, rechenweg } = ausschlagungsfrist(lage);
   const nochNicht = d.testament !== null && d.testament.bekanntgabe === null;
   liste.push(aufgabe(lage, {
@@ -92,7 +123,7 @@ function erbeEntscheiden(lage: Lage): Aufgabe[] {
       "Wer erben will, muss hier nichts tun. Nach der Frist gilt das Erbe als angenommen, auch mit allen Schulden.",
       "Wer nicht erben will, erklärt das persönlich beim Nachlassgericht oder lässt die Unterschrift beglaubigen, z. B. im Notariat. Ein einfacher Brief oder eine E-Mail reicht nicht.",
       "Die Erklärung muss bis zu diesem Tag beim Gericht ankommen. Mach früh einen Termin. Auch das Nachlassgericht an deinem Wohnort nimmt sie an.",
-      "Verkauf oder verteil bis dahin nichts aus dem Nachlass. Das kann als Annahme gelten.",
+      "Verkauf, verteil und schreib bis dahin nichts um, und beantrage keinen Erbschein. Das kann als Annahme gelten.",
     ],
     grundlage: "§§ 1943 bis 1945 BGB, § 344 Abs. 7 FamFG",
   }));
@@ -107,16 +138,17 @@ function anzeigeErbschaft(lage: Lage): Aufgabe {
   const { d } = lage;
   const n = d.nachlass;
   const besonders = [...(n.immobilie ? ["eine Immobilie"] : []), ...(n.betrieb ? ["ein Betrieb"] : []), ...(n.firmenanteile ? ["Firmenanteile"] : []), ...(n.ausland ? ["Vermögen im Ausland"] : [])];
+  const tag3 = nachMonaten(d.bekanntSeit, ladeWissen("schenkung", jahrVon(d.todestag)).wert("anzeigeMonate"));
   const schreiben = d.testament?.eroeffnetUndVerhaeltnisKlar !== true || besonders.length > 0;
   if (!schreiben) {
     return aufgabe(lage, {
-      id: "anzeige-erbschaft", was: "Erbe beim Finanzamt anzeigen: nach deinen Angaben nicht nötig", ohneTag: "klaeren",
-      tun: ["Das Testament ist in Deutschland eröffnet und nennt euer Verhältnis klar. Dann erfährt das Finanzamt davon.", "Bist du nicht sicher, zeig das Erbe trotzdem an. Dafür hast du drei Monate."],
+      id: "anzeige-erbschaft", was: "Erbe beim Finanzamt anzeigen: nach deinen Angaben nicht nötig", ohneTag: "klaeren", ...tag3,
+      tun: ["Das Testament ist in Deutschland eröffnet und nennt euer Verhältnis klar. Dann erfährt das Finanzamt davon.", "Bist du nicht sicher, zeig das Erbe bis zu diesem Tag trotzdem an."],
       grundlage: "§ 30 Abs. 3 Satz 1 ErbStG",
     });
   }
   return aufgabe(lage, {
-    id: "anzeige-erbschaft", was: "Erbe beim Finanzamt anzeigen", ...nachMonaten(d.bekanntSeit, ladeWissen("schenkung", jahrVon(d.todestag)).wert("anzeigeMonate")),
+    id: "anzeige-erbschaft", was: "Erbe beim Finanzamt anzeigen", ...tag3,
     tun: [
       "Ein Brief an das Finanzamt für Erbschaftsteuer reicht, auch wenn am Ende keine Steuer anfällt. Jeder Erbe zeigt sein Erbe an.",
       ...(d.testament?.eroeffnetUndVerhaeltnisKlar ? [`Ein eröffnetes Testament reicht hier nicht, weil ${besonders.join(" und ")} dazugehört.`] : []),
@@ -152,7 +184,9 @@ function einkommensteuer(lage: Lage): Aufgabe[] {
       ...allgemein, ...erklaerungsfrist(lage, jahr),
       tun: [
         ...(letzte ? [`Sie reicht vom 1. Januar bis zum Todestag, mit Lohn, Rente, Miete und allem anderen bis dahin. Was danach kommt, gehört in die Erklärung der Erben.`] : []),
+        ...(!letzte && jahr === todesjahr - 1 && d.vorjahr === "unklar" ? ["Sieh nach, ob es dafür schon einen Bescheid gibt, oder frag beim Finanzamt. Ist sie abgegeben, ist hier nichts zu tun."] : []),
         "Die Erben geben sie ab, wenn sie Pflicht ist. Bist du unsicher, frag beim Finanzamt.", freiwillig,
+        ...(!letzte && d.umsatzsteuer !== "nein" ? ["Prüf auch, ob für dieses Jahr die Umsatzsteuererklärung fehlt. Dafür gilt derselbe Tag."] : []),
       ],
     });
   };
@@ -164,7 +198,7 @@ function einkommensteuer(lage: Lage): Aufgabe[] {
   hinweise.push("Verluste, die die verstorbene Person nicht verrechnet hat, gehen nicht auf die Erben über. In einer gemeinsamen Erklärung mit dem Ehepartner für das Todesjahr zählen sie noch (R 10d Abs. 9 EStR).");
   hinweise.push("Wird eine Frist für eine Steuererklärung knapp, bitte das Finanzamt vorher schriftlich um mehr Zeit (§ 109 AO). Ein Todesfall ist ein guter Grund, ein Anspruch besteht nicht.");
   if (d.steuerberatung) hinweise.push("Das Finanzamt kann die Erklärung auch früher verlangen. Dann gilt sein Schreiben (§ 149 Abs. 4 AO).");
-  return [...d.offeneJahre, todesjahr].map(erklaerung);
+  return [...d.offeneJahre, ...(d.vorjahr === "erledigt" ? [] : [todesjahr - 1]), todesjahr].map(erklaerung);
 }
 
 function gemeinschaft(lage: Lage): Aufgabe[] {
@@ -222,9 +256,22 @@ function gemeinschaft(lage: Lage): Aufgabe[] {
   return liste;
 }
 
+/**
+ * Ein Monat nach dem Zeitraum, der mit dem Todestag endet (§ 18 Abs. 3 Satz 2 UStG). Er beginnt am Tag danach, deshalb
+ * endet er nach einem Monatsletzten wieder am Monatsletzten (§ 187 Abs. 2, § 188 Abs. 2 BGB). Am 31.12. ist das Jahr voll,
+ * dann gilt die übliche Frist, auch mit Steuerberatung (§ 149 Abs. 5 AO).
+ */
+function umsatzsteuerfrist({ d, w }: Lage): { frist: Tag; rechenweg: string } {
+  const jahr = jahrVon(d.todestag);
+  if (d.todestag === tag(jahr, 12, 31)) return { frist: fristSteuererklaerungen(jahr), rechenweg: `7 Monate nach Ende ${jahr}${zusatz(monatsende(d.todestag, 7))}` };
+  const monate = w.wert("umsatzsteuerMonate");
+  const ende = d.todestag === monatsende(d.todestag, 0) ? monatsende(d.todestag, monate) : plusMonate(d.todestag, monate);
+  return amWerktag(ende, `${monate} Monat nach dem Todestag`, "§ 108 Abs. 3 AO");
+}
+
 /** Hängt nicht am Betrieb: Auch wer vermietet oder Strom verkauft, ist Unternehmer (§ 2 Abs. 1 UStG). */
 function umsatzsteuer(lage: Lage): Aufgabe[] {
-  const { d, w, hinweise } = lage;
+  const { d, hinweise } = lage;
   const n = d.nachlass;
   if (d.umsatzsteuer === "nein") {
     if (n.betrieb) hinweise.push("Du hast angegeben, dass keine Umsatzsteuererklärung nötig war, z. B. wegen der Kleinunternehmerregelung. Verlangt das Finanzamt trotzdem eine, gilt dessen Frist (§ 18 Abs. 3, § 19 Abs. 1 UStG).");
@@ -232,16 +279,19 @@ function umsatzsteuer(lage: Lage): Aufgabe[] {
     return [];
   }
   const unklar = d.umsatzsteuer === "unklar";
+  const vollesJahr = d.todestag.endsWith("-12-31");
   return [aufgabe(lage, {
-    id: "umsatzsteuer", was: unklar ? `Klären, ob für ${d.verstorben} eine Umsatzsteuererklärung nötig ist` : `Letzte Umsatzsteuererklärung für ${d.verstorben}`, ...nachMonaten(d.todestag, w.wert("umsatzsteuerMonate")),
+    id: "umsatzsteuer", was: unklar ? `Klären, ob für ${d.verstorben} eine Umsatzsteuererklärung nötig ist` : `Letzte Umsatzsteuererklärung für ${d.verstorben}`, ...umsatzsteuerfrist(lage),
     tun: [
       ...(unklar ? ["Sieh nach alten Umsatzsteuerbescheiden oder Voranmeldungen, oder frag beim Finanzamt. War keine Erklärung nötig, ist hier nichts zu tun."] : []),
-      "Mit dem Tod endet das Umsatzsteuerjahr. Deshalb gilt hier nur ein Monat statt der üblichen Frist, auch mit Steuerberatung.",
-      "Das ergibt sich aus dem Gesetz. Eine amtliche Stelle, die den Todesfall ausdrücklich nennt, kennen wir nicht. Halte dich an den früheren Tag oder frag das Finanzamt.",
+      ...(vollesJahr ? ["Am 31. Dezember ist das Jahr voll. Deshalb gilt die übliche Frist, aber ohne mehr Zeit für die Steuerberatung. Begann die Tätigkeit erst in diesem Jahr, gilt nur ein Monat. Frag dann gleich beim Finanzamt."] : [
+        "Mit dem Tod endet das Umsatzsteuerjahr. Deshalb rechnet das Programm vorsichtig mit einem Monat statt der üblichen Frist, auch mit Steuerberatung.",
+        "Das ist aus dem Gesetz hergeleitet. Eine amtliche Stelle, die den Todesfall ausdrücklich nennt, kennen wir nicht. Halte dich an diesen Tag oder frag das Finanzamt.",
+      ]),
       "Ist das nicht zu schaffen, bitte das Finanzamt gleich schriftlich um mehr Zeit.",
       "Offene Voranmeldungen bis zum Todestag gehören auch dazu. Sie sind in der Regel am 10. Tag nach ihrem Zeitraum fällig.",
     ],
-    grundlage: "§ 2 Abs. 1, § 16 Abs. 3, § 18 Abs. 1 und 3 UStG, Abschnitt 2.6 Abs. 5 UStAE",
+    grundlage: "§ 2 Abs. 1, § 16 Abs. 3, § 18 Abs. 1 und 3 UStG, § 149 AO, Abschnitt 2.6 Abs. 5 UStAE",
   })];
 }
 
@@ -264,7 +314,7 @@ function betrieb(lage: Lage): Aufgabe[] {
   if (b.geschlossenAm) liste.push(meldung("betrieb-zu", "Melden, dass der Betrieb geschlossen ist", b.geschlossenAm, false));
   if (!b.fortgefuehrtSeit && !b.geschlossenAm) {
     liste.push(aufgabe(lage, {
-      id: "betrieb-entscheiden", was: "Entscheiden, wie es mit dem Betrieb weitergeht",
+      id: "betrieb-entscheiden", was: "Entscheiden, wie es mit dem Betrieb weitergeht", ohneTag: "ohne-termin",
       tun: ["Ob ihr ihn weiterführt oder schließt: Beides müsst ihr innerhalb eines Monats melden.", "Sprich vorher mit einer Steuerberatung. Schließen oder verkaufen kann Steuer auslösen, weiterführen zu den bisherigen Werten in der Regel nicht."],
       grundlage: "§ 138 Abs. 1 und 4 AO",
     }));
@@ -294,12 +344,30 @@ function betrieb(lage: Lage): Aufgabe[] {
   return liste;
 }
 
+/** Das Grundbuch darf man auch später ändern lassen, dann kostet es aber. Der Tag wird nicht verschoben. */
+function immobilie(lage: Lage): Aufgabe[] {
+  const { d, w, heute, hinweise } = lage;
+  if (!d.nachlass.immobilie) return [];
+  if (d.nachlass.vermietung) hinweise.push("Miete, die bis zum Todestag einging, gehört in der Regel in die letzte Erklärung der verstorbenen Person, spätere zu den Erben. Die Abschreibung führen die Erben mit denselben Werten weiter, der Kaufpreis beginnt nicht neu (§ 11d Abs. 1 EStDV).");
+  const ende = plusMonate(d.todestag, w.wert("grundbuchJahre") * 12);
+  const vorbei = ende < heute;
+  return [aufgabe(lage, {
+    id: "grundbuch", was: "Die Erben ins Grundbuch eintragen lassen",
+    ...(vorbei ? { ohneTag: "ohne-termin" as const } : { frist: ende, rechenweg: `${w.wert("grundbuchJahre")} Jahre ab Todestag` }),
+    tun: [
+      vorbei ? "Die zwei Jahre ohne Gebühr sind vorbei. Die Eintragung kostet jetzt etwas, nötig ist sie trotzdem." : "Kommt der Antrag bis zu diesem Tag beim Grundbuchamt an, kostet die Eintragung keine Gebühr. Das gilt auch, wenn ihr den Nachlass vorher aufteilt.",
+      "Das Amt braucht einen Nachweis, dass ihr erbt: einen Erbschein oder ein Testament vom Notar mit dem Protokoll der Eröffnung.",
+    ],
+    grundlage: "Nr. 14110 Anmerkung Abs. 1 der Anlage 1 zum GNotKG, §§ 35 und 82 GBO",
+  })];
+}
+
 function depotUndAnteile(lage: Lage): Aufgabe[] {
   const { d, hinweise } = lage;
   const liste: Aufgabe[] = [];
   if (d.nachlass.depot) {
     liste.push(aufgabe(lage, {
-      id: "depot", was: "Bank über den Tod informieren",
+      id: "depot", was: "Bank über den Tod informieren", ohneTag: "ohne-termin",
       tun: [
         "Der Freistellungsauftrag endet mit dem Tod. Die Erben stellen eigene.",
         "Bitte die Bank um die Steuerbescheinigung und um die Verlustbescheinigung. Beides brauchst du für die letzte Einkommensteuererklärung.",
@@ -365,20 +433,25 @@ function rang(a: Aufgabe, heute: Tag): number {
   const spaeter = a.dringlichkeit === "termin" && a.frist !== null && a.frist > plusTage(heute, BALD_TAGE);
   if (spaeter) return 5;
   if (a.id === "ausschlagung") return 0;
-  if (a.id === "nacherklaerung") return 1;
-  return { termin: 2, vorbei: 3, sofort: 4, klaeren: 6 }[a.dringlichkeit];
+  if (a.id === "nacherklaerung" || a.id === "schulden") return 1;
+  return { termin: 2, vorbei: 3, sofort: 4, "ohne-termin": 4.5, klaeren: 6 }[a.dringlichkeit];
 }
 
 /** Was nach einem Todesfall steuerlich zu tun ist, mit Fristen. Beträge rechnet diese Funktion nicht. */
 export function berechneErbfall(inhalt: string, heute: Tag): Erbfallergebnis {
   const d = leseErbfall(inhalt, heute);
   const lage: Lage = { d, w: ladeWissen("erbfall", jahrVon(d.todestag)), heute, hinweise: [] };
+  if (d.annahme === "ausgeschlagen" && !zuSpaetAusgeschlagen(lage)) {
+    throw new SteuernFehler("Nach deinen Angaben kam die Ausschlagung rechtzeitig an. Dann giltst du nicht als Erbe (§ 1953 Abs. 1 BGB), und die Liste gilt nicht für dich. Hast du für die Ausschlagung etwas bekommen oder bekommst du einen Pflichtteil oder ein Vermächtnis, frag eine Steuerberatung. Das Erbe geht an andere, oft an deine Kinder. Für sie läuft jetzt eine eigene Frist.");
+  }
   const nach = nacherklaerung(lage);
-  const aufgaben = [...erbeEntscheiden(lage), ...nach.aufgaben, anzeigeErbschaft(lage), ...umsatzsteuer(lage), ...betrieb(lage), ...depotUndAnteile(lage), ...einkommensteuer(lage), ...gemeinschaft(lage)];
+  const alle = [...erbeEntscheiden(lage), ...nach.aufgaben, anzeigeErbschaft(lage), ...umsatzsteuer(lage), ...betrieb(lage), ...depotUndAnteile(lage), ...immobilie(lage), ...einkommensteuer(lage), ...gemeinschaft(lage)];
+  const aufgaben = alle.filter((a) => !d.erledigt.includes(a.id));
   if (aufgaben.some((a) => a.dringlichkeit === "vorbei")) lage.hinweise.unshift("Mindestens ein Tag ist schon vorbei. Ist das erledigt, ist alles gut. Sonst hol es bald nach oder ruf beim Finanzamt an. Bei der Ausschlagung hilft nur eine Anwaltskanzlei.");
   return {
     verstorben: d.verstorben, erbe: d.erbe, todestag: d.todestag, heute,
     aufgaben: aufgaben.sort((a, b) => rang(a, heute) - rang(b, heute) || (a.frist ?? "").localeCompare(b.frist ?? "")),
+    erledigt: alle.filter((a) => d.erledigt.includes(a.id)).map((a) => a.was),
     nacherklaerung: nach.jahre,
     hinweise: [...new Set(lage.hinweise)],
     quellen: Object.values(lage.w.datei.quellen), nichtUnterstuetzt: ERBFALL_NICHT_UNTERSTUETZT,

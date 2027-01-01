@@ -241,6 +241,7 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Umsatzsteuer des Blumenladens: ein Monat ab Todestag = Dienstag, **12.01.2027**
 - Anzeige des Erbes: drei Monate ab 14.12.2026 ist Sonntag, 14.03.2027, also Montag, **15.03.2027**
 - Alte Schulden des Ladens: ebenfalls drei Monate, aber nicht verschoben, **14.03.2027**
+- Grundbuch ohne Gebühr: zwei Jahre ab Todestag = **12.12.2028**
 - Aufteilung rückwirkend: sechs Monate ab Todestag = **12.06.2027**
 - Einkommensteuer 2025: Freitag, **31.07.2026**, also schon vor dem Todestag
 - Einkommensteuer 2026, Gewinn des Ladens und gemeinsame Erklärung der Erben: 31.07.2027 ist ein Samstag, also Montag, **02.08.2027**

@@ -5,6 +5,8 @@
   "todestag": "2026-12-12",
   "bekanntSeit": "2026-12-14",
   "annahme": "offen",
+  "ausschlagungEingang": null,
+  "ueberschuldet": "nein",
   "letzterWohnsitzNurAusland": false,
   "aufenthaltBeiFristbeginn": "deutschland",
   "testament": null,
@@ -13,7 +15,8 @@
   "verheiratet": false,
   "steuerberatung": false,
   "umsatzsteuer": "ja",
-  "offeneJahre": [{ "jahr": 2025 }],
+  "vorjahr": "offen",
+  "offeneJahre": [],
   "nachlass": {
     "immobilie": true,
     "vermietung": true,
@@ -35,10 +38,13 @@
       { "jahr": 2024, "abgegebenIn": null }
     ]
   },
+  "erledigt": [],
   "ausschluss": {
     "todestagUnklar": false,
     "auslaendischesRecht": false,
     "nichtSelbst": false,
+    "erbeVerstorben": false,
+    "erbfolgeUnklar": false,
     "keinErbe": false,
     "andereVerwalten": false,
     "besondererBetrieb": false

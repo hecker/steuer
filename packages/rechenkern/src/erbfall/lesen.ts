@@ -5,10 +5,11 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  ANNAHMEN, AUFENTHALTE, BETRIEBSARTEN, UMSATZSTEUER, type Betriebsangaben, ERBFALL_AUSSCHLUESSE, ERBFALL_FORMAT, type ErbfallAusschluss, type Erbfalldatei, type Nacherklaerungsangaben, type Testamentangaben,
+  ABHAKBAR, ANNAHMEN, AUFENTHALTE, BETRIEBSARTEN, SCHULDEN, UMSATZSTEUER, VORJAHR, type Betriebsangaben, ERBFALL_AUSSCHLUESSE, ERBFALL_FORMAT, type ErbfallAusschluss, type Erbfalldatei, type Nacherklaerungsangaben, type Testamentangaben,
 } from "./format.ts";
 
 const FRUEHESTES_JAHR = 1990;
+const FRISTEN_LAUFEN = "Die Fristen laufen trotzdem weiter. Für die Ausschlagung sind es oft nur sechs Wochen. Hol dir deshalb bald Hilfe.";
 
 /** Wert oder ausdrücklich null. Fehlt das Feld, ist die Frage nicht beantwortet. */
 function oderNull<T>(l: HoldingLeser, feld: string, lies: () => T): T | null {
@@ -41,10 +42,10 @@ const leseBetrieb = (l: HoldingLeser): Betriebsangaben => ({
 
 function leseNacherklaerung(l: HoldingLeser, todesjahr: number): Nacherklaerungsangaben {
   if (l.antwort("selbstBeteiligt")) {
-    l.melde("Du wusstest schon früher davon, hast mitgemacht oder es betrifft auch deine eigene Steuererklärung. Dann kann es um eine Straftat gehen, und jedes Schreiben an das Finanzamt zählt. Schreib noch nichts und sprich sofort mit einer Steuerberatung oder Anwaltskanzlei, die sich mit Steuerstrafrecht auskennt.");
+    l.melde("Nicht unterstützt: Du wusstest schon früher davon, hast mitgemacht oder es betrifft auch deine eigene Steuererklärung. Dann kann es um eine Straftat gehen, und jedes Schreiben an das Finanzamt zählt. Schreib noch nichts und sprich sofort mit einer Steuerberatung oder Anwaltskanzlei, die sich mit Steuerstrafrecht auskennt.");
   }
   if (l.antwort("verfahrenOderPruefung")) {
-    l.melde("Das Finanzamt prüft oder ermittelt schon. Sprich vor jeder Antwort mit einer Steuerberatung oder Anwaltskanzlei.");
+    l.melde("Nicht unterstützt: Das Finanzamt prüft oder ermittelt schon. Sprich vor jeder Antwort mit einer Steuerberatung oder Anwaltskanzlei.");
   }
   const jahre = l.liste("jahre", (j) => {
     const jahr = j.ganzeZahl("jahr", FRUEHESTES_JAHR, todesjahr - 1);
@@ -77,6 +78,8 @@ export function leseErbfall(inhalt: string, heute: Tag): Erbfalldatei {
     erbe: l.text("erbe"),
     bekanntSeit: l.tag("bekanntSeit"),
     annahme: l.auswahl("annahme", ANNAHMEN),
+    ausschlagungEingang: oderNull(l, "ausschlagungEingang", () => l.tag("ausschlagungEingang")),
+    ueberschuldet: l.auswahl("ueberschuldet", SCHULDEN),
     letzterWohnsitzNurAusland: l.antwort("letzterWohnsitzNurAusland"),
     aufenthaltBeiFristbeginn: oderNull(l, "aufenthaltBeiFristbeginn", () => l.auswahl("aufenthaltBeiFristbeginn", AUFENTHALTE)),
     testament: unterabschnitt(l, "testament", leseTestament),
@@ -85,6 +88,7 @@ export function leseErbfall(inhalt: string, heute: Tag): Erbfalldatei {
     verheiratet: l.antwort("verheiratet"),
     steuerberatung: l.antwort("steuerberatung"),
     umsatzsteuer: l.auswahl("umsatzsteuer", UMSATZSTEUER),
+    vorjahr: l.auswahl("vorjahr", VORJAHR),
     offeneJahre: l.liste("offeneJahre", (j) => j.ganzeZahl("jahr", FRUEHESTES_JAHR, todesjahr - 1)).sort((a, b) => a - b),
     nachlass: {
       immobilie: n.antwort("immobilie"),
@@ -95,6 +99,7 @@ export function leseErbfall(inhalt: string, heute: Tag): Erbfalldatei {
       betrieb: unterabschnitt(n, "betrieb", leseBetrieb),
     },
     unversteuert: unterabschnitt(l, "unversteuert", (u) => leseNacherklaerung(u, todesjahr)),
+    erledigt: l.liste("erledigt", (e) => e.text("id")),
   };
   n.unbekannteFelder();
 
@@ -107,6 +112,7 @@ export function leseErbfall(inhalt: string, heute: Tag): Erbfalldatei {
   const betrieb = datei.nachlass.betrieb;
   if (fehler.length === 0) {
     pruefeTag("bekanntSeit", datei.bekanntSeit);
+    pruefeTag("ausschlagungEingang", datei.ausschlagungEingang);
     pruefeTag("bekanntgabe", datei.testament?.bekanntgabe);
     pruefeTag("aufteilung.am", datei.aufteilung?.am);
     pruefeTag("fortgefuehrtSeit", betrieb?.fortgefuehrtSeit);
@@ -117,14 +123,19 @@ export function leseErbfall(inhalt: string, heute: Tag): Erbfalldatei {
     if (!begonnen && datei.aufenthaltBeiFristbeginn !== null) l.melde("Das Gericht hat das Testament noch nicht bekannt gegeben, also hat die Frist noch nicht begonnen. Schreib bei „aufenthaltBeiFristbeginn“ null. Trag später ein, wo du am Tag der Bekanntgabe warst.");
     if (datei.aufteilung && datei.erben === 1) l.melde("Bei nur einem Erben gibt es keine Aufteilung. Schreib bei „aufteilung“ null.");
     if (datei.nachlass.vermietung && !datei.nachlass.immobilie) l.melde("„vermietung“ ist true, „immobilie“ aber false. Gehört die vermietete Immobilie zum Nachlass, setz beides auf true. Untervermietung wird nicht unterstützt.");
+    if (datei.offeneJahre.includes(todesjahr - 1)) l.melde(`Das Jahr ${todesjahr - 1} gehört nicht in „offeneJahre“, sondern in „vorjahr“.`);
+    if ((datei.annahme === "ausgeschlagen") !== (datei.ausschlagungEingang !== null)) l.melde("„ausschlagungEingang“ gehört genau dann in die Datei, wenn „annahme“ \"ausgeschlagen\" ist. Wann kam die Erklärung beim Nachlassgericht an? Sonst null.");
+    for (const id of datei.erledigt) {
+      if (!ABHAKBAR.some((a) => (a.endsWith("-") ? id.startsWith(a) && /^\d{4}$/.test(id.slice(a.length)) : id === a))) l.melde(`„${id}“ in „erledigt“ ist keine Aufgabe, die du abhaken kannst. Die Kennungen zeigt --json unter „id“.${id === "ausschlagung" ? " Ob du dich entschieden hast, steht in „annahme“." : ""}`);
+    }
     if (new Set(datei.offeneJahre).size < datei.offeneJahre.length) l.melde("In „offeneJahre“ steht ein Jahr doppelt.");
-    if (datei.annahme === "ausgeschlagen") l.melde("Wer wirksam ausgeschlagen hat, gilt nicht als Erbe (§ 1953 Abs. 1 BGB). Die Liste gilt dann nicht. Hast du für die Ausschlagung etwas bekommen oder bekommst du einen Pflichtteil oder ein Vermächtnis, frag eine Steuerberatung. Das Erbe geht an andere, oft an deine Kinder. Für sie läuft eine eigene Frist.");
   }
 
   const a = l.abschnitt("ausschluss");
   for (const [frage, text] of Object.entries(ERBFALL_AUSSCHLUESSE) as [ErbfallAusschluss, string][]) if (a.antwort(frage)) fehler.push(`Nicht unterstützt: ${text}`);
   a.unbekannteFelder();
   l.unbekannteFelder();
+  if (fehler.some((f) => f.startsWith("Nicht unterstützt"))) fehler.push(FRISTEN_LAUFEN);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return datei;
 }

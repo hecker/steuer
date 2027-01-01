@@ -23,7 +23,9 @@ Die Liste hängt vom heutigen Tag ab. Ändert sich etwas, z. B. weil ein Testame
 | `verstorben`, `erbe` | Name der verstorbenen Person, und wer diese Liste braucht |
 | `todestag` | laut Sterbeurkunde |
 | `bekanntSeit` | Tag, an dem `erbe` vom Tod wusste und davon, dass und warum er oder sie erbt |
-| `annahme` | `"offen"`: noch nicht entschieden. `"angenommen"`: Erbe ausdrücklich angenommen oder Erbschein beantragt. `"ausgeschlagen"` bricht ab, weil die Liste dann nicht gilt |
+| `annahme` | `"offen"`: noch nicht entschieden. `"angenommen"`: Erbe ausdrücklich angenommen oder Erbschein beantragt. `"ausgeschlagen"`: schon beim Gericht ausgeschlagen. Kam das rechtzeitig an, bricht das Programm ab, weil die Liste dann nicht gilt. Kam es zu spät, warnt es |
+| `ausschlagungEingang` | nur bei `"ausgeschlagen"`: Tag, an dem die Erklärung beim Gericht **ankam**. Sonst `null` |
+| `ueberschuldet` | `"ja"`, wenn es mehr Schulden als Vermögen gibt, `"nein"` oder `"unklar"` |
 | `letzterWohnsitzNurAusland` | `true`, wenn die verstorbene Person zuletzt nur im Ausland gewohnt hat. Gilt dann ausländisches Erbrecht oder ist das unklar, setz auch `auslaendischesRecht` auf `true` |
 | `aufenthaltBeiFristbeginn` | Wo `erbe` an dem Tag **war**, an dem die Frist zur Ausschlagung begann. Ohne Testament ist das `bekanntSeit`. Mit Testament ist es der Tag der Bekanntgabe durch das Gericht, oder `bekanntSeit`, wenn das später war. `"deutschland"`, auch wenn `erbe` im Ausland lebt und nur zu Besuch hier war. `"ausland-wohnsitz"`: war an diesem Tag im Ausland und lebt dort. `"ausland-reise"`: war nur zu Besuch oder im Urlaub dort. `null`, wenn das Gericht das Testament noch nicht bekannt gegeben hat. Trag es danach gleich nach |
 | `testament` | `null` ohne Testament. Sonst siehe unten, auch bei einem Erbvertrag ohne Gegenleistung |
@@ -32,7 +34,9 @@ Die Liste hängt vom heutigen Tag ab. Ändert sich etwas, z. B. weil ein Testame
 | `verheiratet` | `true`, wenn die verstorbene Person verheiratet war oder in eingetragener Lebenspartnerschaft lebte |
 | `steuerberatung` | `true`, wenn eine Steuerberatung oder ein Lohnsteuerhilfeverein die Erklärungen macht |
 | `umsatzsteuer` | `"ja"`, wenn die verstorbene Person Umsatzsteuer erklären musste. Das geht auch ohne Betrieb, z. B. bei einem vermieteten Laden, einer Ferienwohnung oder einer Solaranlage. `"nein"`, wenn sicher nicht, z. B. als Kleinunternehmer. Sonst `"unklar"` |
-| `offeneJahre` | Jahre vor dem Todesjahr, für die noch eine Einkommensteuererklärung fehlt: `[{ "jahr": 2025 }]`, sonst `[]` |
+| `vorjahr` | Einkommensteuererklärung für das Jahr vor dem Tod: `"erledigt"` (abgegeben oder sicher nicht nötig), `"offen"` oder `"unklar"`. Bei einem Tod am Jahresanfang fehlt sie fast immer |
+| `offeneJahre` | noch frühere Jahre, für die eine fehlt: `[{ "jahr": 2023 }]`, sonst `[]` |
+| `erledigt` | Aufgaben, die du schon geschafft hast: `[{ "id": "depot" }]`, sonst `[]`. Die Kennung jeder Aufgabe zeigt `--json` unter `id`. Die Ausschlagung hakst du nicht ab, dafür gibt es `annahme` |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
 ## `testament`
@@ -66,13 +70,14 @@ Die Liste hängt vom heutigen Tag ab. Ändert sich etwas, z. B. weil ein Testame
 
 ## Was die Liste bedeutet
 
-Oben steht die Ausschlagung, dann fehlende Einnahmen, dann die Termine der nächsten sechs Wochen. Danach kommt, was vorbei ist, was keinen festen Tag hat, und alles Spätere. Endet die Ausschlagung erst in mehr als sechs Wochen, steht sie bei den späteren Terminen.
+Oben steht die Ausschlagung, dann Schulden und fehlende Einnahmen, dann die Termine der nächsten sechs Wochen. Danach kommt, was vorbei ist, was keinen festen Tag hat, und alles Spätere. Endet die Ausschlagung erst in mehr als sechs Wochen, steht sie bei den späteren Terminen.
 
 | Anzeige | `dringlichkeit` | Bedeutung |
 | --- | --- | --- |
 | War bis … | `vorbei` | Der Tag ist vorbei. Ob es erledigt ist, weiß das Programm nicht |
 | Möglichst bald | `sofort` | kein fester Tag, aber nicht liegen lassen |
+| Ohne festen Termin | `ohne-termin` | eilt nicht, gehört aber dazu |
 | Bis … | `termin` | letzter Tag |
-| Zu klären | `klaeren` | Ob etwas zu tun ist, steht nicht fest |
+| Zu klären | `klaeren` | Ob etwas zu tun ist, steht nicht fest. Ein Tag dahinter gilt für den Zweifelsfall |
 
-Endet eine Frist am Wochenende oder an einem bundesweiten Feiertag, nennt die Liste den nächsten Werktag. Feiertage einzelner Länder verschieben den Tag nicht, darauf weist das Programm hin. Zwei Tage verschiebt es nie: sechs Monate für die Aufteilung und drei Monate nach § 27 HGB. So nennt es den sicheren Tag.
+Endet eine Frist am Wochenende oder an einem bundesweiten Feiertag, nennt die Liste den nächsten Werktag. Feiertage einzelner Länder verschieben den Tag nicht, darauf weist das Programm hin. Drei Tage verschiebt es nie: sechs Monate für die Aufteilung, drei Monate nach § 27 HGB und zwei Jahre für das Grundbuch. So nennt es den sicheren Tag.

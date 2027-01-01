@@ -33,6 +33,16 @@
       "url": "https://www.gesetze-im-internet.de/bgb/__1953.html",
       "geprueft": "2027-01-01"
     },
+    "bgb1952": {
+      "titel": "§ 1952 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1952.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb1980": {
+      "titel": "§ 1980 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1980.html",
+      "geprueft": "2027-01-01"
+    },
     "bgb2259": {
       "titel": "§ 2259 BGB",
       "url": "https://www.gesetze-im-internet.de/bgb/__2259.html",
@@ -191,6 +201,11 @@
       "url": "https://www.gesetze-im-internet.de/estg/__43.html",
       "geprueft": "2027-01-01"
     },
+    "estdv11d": {
+      "titel": "§ 11d EStDV",
+      "url": "https://www.gesetze-im-internet.de/estdv_1955/__11d.html",
+      "geprueft": "2027-01-01"
+    },
     "abgeltung": {
       "titel": "BMF-Schreiben vom 14.05.2025, Einzelfragen zur Abgeltungsteuer, Rn. 223, 260, 278 und 279",
       "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-19/II/inhalt.html",
@@ -240,6 +255,26 @@
     "gmbhg40": {
       "titel": "§§ 16, 40 GmbHG (Gesellschafterliste)",
       "url": "https://www.gesetze-im-internet.de/gmbhg/__40.html",
+      "geprueft": "2027-01-01"
+    },
+    "gnotkg": {
+      "titel": "GNotKG, Anlage 1, Nr. 14110 (Eintragung im Grundbuch)",
+      "url": "https://www.gesetze-im-internet.de/gnotkg/anlage_1.html",
+      "geprueft": "2027-01-01"
+    },
+    "gbo82": {
+      "titel": "§ 82 GBO",
+      "url": "https://www.gesetze-im-internet.de/gbo/__82.html",
+      "geprueft": "2027-01-01"
+    },
+    "gbo35": {
+      "titel": "§ 35 GBO",
+      "url": "https://www.gesetze-im-internet.de/gbo/__35.html",
+      "geprueft": "2027-01-01"
+    },
+    "bgb1954": {
+      "titel": "§ 1954 BGB",
+      "url": "https://www.gesetze-im-internet.de/bgb/__1954.html",
       "geprueft": "2027-01-01"
     }
   },
@@ -358,6 +393,15 @@
       "text": "Dasselbe für Kapitalerträge aus Staaten außerhalb von EU und EFTA, die nicht automatisch gemeldet werden",
       "quelle": "ao170",
       "stelle": "Abs. 6",
+      "geprueft": "2027-01-01",
+      "status": "belegt"
+    },
+    "grundbuchJahre": {
+      "wert": 2,
+      "einheit": "Jahre",
+      "text": "So lange nach dem Erbfall kostet die Eintragung der Erben im Grundbuch keine Gebühr",
+      "quelle": "gnotkg",
+      "stelle": "Nr. 14110 Anmerkung Abs. 1",
       "geprueft": "2027-01-01",
       "status": "belegt"
     }
