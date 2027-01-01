@@ -247,7 +247,7 @@ section {
   border-radius: 0.75rem;
 }
 
-/* Die Agenten liegen da wie Deckel: feine Linie, runde Ecken. Unter der Maus bekommen sie die kräftige Kontur. */
+/* Die Agenten stehen als flache Zeilen da: feine Linie, Logo links. Unter der Maus bekommen sie die kräftige Kontur. */
 .auftrag {
   display: grid;
   gap: 1rem;
@@ -256,22 +256,21 @@ section {
 .agenten {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .agenten a {
   position: relative;
-  display: grid;
-  gap: 0.6rem;
-  align-content: start;
-  justify-items: center;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
   height: 100%;
-  padding: 1.35rem 0.25rem 1.1rem;
-  border: 1.5px solid var(--linie);
-  border-radius: 1.25rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--linie);
+  border-radius: 0.75rem;
   font-weight: 500;
   line-height: 1.3;
-  text-align: center;
   text-decoration: none;
 }
 
@@ -298,6 +297,8 @@ section {
 }
 
 .agenten .logo {
+  flex: none;
+  width: 1.5rem;
   transition: transform 0.2s ease-out;
 }
 
@@ -311,9 +312,10 @@ section {
 
 .agenten .haken {
   position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  width: 1.25rem;
+  top: 50%;
+  right: 0.8rem;
+  width: 1.125rem;
+  margin-top: -0.5625rem;
   fill: none;
   stroke: var(--akzent);
   stroke-width: 2;
@@ -341,21 +343,21 @@ section {
   flex: 1 1 14rem;
 }
 
+/* Am Rechner sind die Agenten der Hauptweg, der Knopf ist der leise Ausweg. Am Handy ist er gefüllt. */
 .auftrag button {
   min-width: 11rem;
   padding: 0.65rem 1.25rem;
-  border: 1.5px solid var(--text);
+  border: 1px solid var(--linie);
   border-radius: 0.75rem;
-  background: var(--text);
-  color: var(--grund);
+  background: var(--grund);
+  color: var(--text);
   font: 500 1rem/1.5 Geist, system-ui, sans-serif;
   cursor: pointer;
   transition: transform 0.15s;
 }
 
 .auftrag button:hover {
-  border-color: var(--akzent);
-  background: var(--akzent);
+  border-color: var(--kontur);
 }
 
 .auftrag button:active {
@@ -453,9 +455,19 @@ section {
 
   .auftrag button {
     flex: 1 1 14rem;
+    border: 1.5px solid var(--text);
+    background: var(--text);
+    color: var(--grund);
   }
 
-  .senden:not([hidden]) + .kopieren {
+  .auftrag button:hover {
+    border-color: var(--akzent);
+    background: var(--akzent);
+  }
+
+  .senden:not([hidden]) + .kopieren,
+  .senden:not([hidden]) + .kopieren:hover {
+    border-color: var(--text);
     background: var(--grund);
     color: var(--text);
   }
@@ -649,17 +661,19 @@ address {
   }
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 40rem) {
   .agenten {
-    gap: 0.5rem;
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .agenten a {
-    font-size: 0.8125rem;
+    gap: 0.55rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
   }
 
   .agenten .logo {
-    width: 2.5rem;
+    width: 1.25rem;
   }
 }
 
