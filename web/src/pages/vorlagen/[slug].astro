@@ -3,7 +3,8 @@ import type { GetStaticPaths } from 'astro'
 import { getEntries } from 'astro:content'
 import Abschnitt from '../../components/Abschnitt.astro'
 import Daten from '../../components/Daten.astro'
-import Rueckweg from '../../components/Rueckweg.astro'
+import Links from '../../components/Links.astro'
+import Seitenkopf from '../../components/Seitenkopf.astro'
 import Angaben from '../../components/vorlagen/Angaben.astro'
 import Dokument from '../../components/vorlagen/Dokument.astro'
 import { config } from '../../config'
@@ -43,9 +44,7 @@ const beispiel = downloads.find((d) => d.format === 'pdf')!
     ]}
   />
 
-  <div class="titel">
-    <Rueckweg {...feste.vorlagen} />
-    <h1>{v.name}</h1>
+  <Seitenkopf titel={v.name} rueckweg={feste.vorlagen}>
     <p>{v.kurz}</p>
     <ul class="downloads" aria-label="Herunterladen">
       {
@@ -62,7 +61,7 @@ const beispiel = downloads.find((d) => d.format === 'pdf')!
       Rechtsstand <time datetime={STAND}>{datum(STAND, true)}</time>. Von <a href="/warum#autor">{config.kontakt.name}</a>, kein
       Steuerberater.
     </p>
-  </div>
+  </Seitenkopf>
 
   <Abschnitt titel="Passt sie?">
     <p>{v.nichtFuer}</p>
@@ -90,15 +89,7 @@ const beispiel = downloads.find((d) => d.format === 'pdf')!
   <Abschnitt titel="Häufige Fehler"><Angaben angaben={v.fehler} /></Abschnitt>
 
   <Abschnitt titel="Quellen">
-    <ul class="punkte">
-      {
-        quellen.map(({ text, url }) => (
-          <li>
-            <a href={url}>{text}</a>
-          </li>
-        ))
-      }
-    </ul>
+    <Links links={quellen} />
     <p class="leise">
       {hinweis} <a href="/vorlagen#nutzung">Was du mit der Vorlage darfst</a>
     </p>
@@ -107,13 +98,7 @@ const beispiel = downloads.find((d) => d.format === 'pdf')!
   {
     weiter.length > 0 && (
       <Abschnitt titel="Weiterlesen">
-        <ul class="punkte">
-          {weiter.map(({ id, data }) => (
-            <li>
-              <a href={`/ratgeber/${id}`}>{data.titel}</a>
-            </li>
-          ))}
-        </ul>
+        <Links links={[...weiter.map(({ id, data }) => ({ text: data.titel, url: `/ratgeber/${id}` })), { text: 'Alle Ratgeber', url: '/ratgeber' }]} />
       </Abschnitt>
     )
   }
@@ -121,19 +106,8 @@ const beispiel = downloads.find((d) => d.format === 'pdf')!
 
 <style>
   /* „Gesellschafterbeschluss“ ist breiter als ein schmales Handy. */
-  h1 {
+  :global(.titel h1) {
     hyphens: auto;
     overflow-wrap: anywhere;
-  }
-
-  .downloads {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-  }
-
-  .downloads a {
-    display: inline-block;
-    padding-block: 0.4rem;
   }
 </style>

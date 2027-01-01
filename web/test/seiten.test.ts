@@ -20,11 +20,16 @@ const messen = () => {
   const h1 = document.querySelector('main:not(:has(.auftakt)) h1')
   return {
     ueberlauf: document.documentElement.scrollWidth - innerWidth,
-    tabelleImRand: [...document.querySelectorAll('table')].some((t) => kasten(t).right > kasten(t.parentElement!).right + 1),
+    tabelleImRand: [...document.querySelectorAll('table:not(.rollen > *), .rollen')].some((t) => kasten(t).right > kasten(t.parentElement!).right + 1),
     befehlImRand: [...document.querySelectorAll('.text code')].some((c) => kasten(c).right > kasten(c.closest('.text > *')!).right + 1),
     rueckwegImTitel: h1 ? [...document.querySelectorAll('.rueckweg')].some((e) => kasten(e).bottom > kasten(h1).top + 4) : false,
     linkeKante: [...new Set([...links('.kopf > a, main section, main section h2, .text > h2, .liste h2, .fuss, .fuss p'), ...(h1 ? [eins(kasten(h1).left)] : [])])],
     zweiteSpalte: links('main section > .inhalt, .text > p, .liste p'),
+    kleinsteSchrift: Math.min(
+      ...[...document.querySelectorAll('body *')]
+        .filter((e) => e.getClientRects().length && !['SCRIPT', 'STYLE'].includes(e.tagName) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()))
+        .map((e) => parseFloat(getComputedStyle(e).fontSize)),
+    ),
     ueberschriftOben: h1 ? eins(kasten(h1).top) : null,
     h1: h1 ? getComputedStyle(h1).fontSize : null,
     h2: stil('main h2', 'font-size'),
@@ -45,6 +50,7 @@ for (const width of BREITEN)
     if (process.env.ZEIGEN) console.log(width, JSON.stringify(Object.fromEntries(Object.keys(werte['/']!).map((n) => [n, verschieden(n as any)]))))
     expect(verschieden('ueberlauf')).toEqual([0])
     expect(Object.keys(werte).filter((p) => werte[p]!.tabelleImRand)).toEqual([])
+    expect(Object.keys(werte).filter((p) => werte[p]!.kleinsteSchrift < 13), 'Schrift unter 13 px').toEqual([])
     expect(Object.keys(werte).filter((p) => werte[p]!.befehlImRand)).toEqual([])
     expect(Object.keys(werte).filter((p) => werte[p]!.rueckwegImTitel)).toEqual([])
     for (const name of ['linkeKante', 'zweiteSpalte', 'ueberschriftOben', 'h1', 'h2', 'oben', 'unten'] as const)
@@ -60,6 +66,16 @@ test('Ratgeber: Zahl und %, € oder Euro bleiben in einer Zeile', async ({ page
     })
     expect(text, pfad).not.toMatch(/\d[ \n]+(%|€|Euro\b)/)
   }
+})
+
+test('Handy: was allein steht, ist groß genug zum Tippen', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+  for (const pfad of ['/ratgeber/gmbh-aufloesen', '/vorlagen/rechnung-mit-umsatzsteuer', '/design']) {
+    await page.goto(pfad)
+    const hoehen = await page.locator('.kopf a:visible, .rueckweg a, .uebersicht summary, .downloads a, .verweis, a[href="/design.md"], .fuss > a').evaluateAll((e) => e.map((x) => [x.textContent!.trim(), x.getBoundingClientRect().height] as const))
+    expect(hoehen.filter(([, h]) => h < 44), pfad).toEqual([])
+  }
+  await page.close()
 })
 
 test('Fuß: alle Links und „Statistik“ einer Zeile auf einer Höhe', async ({ browser, baseURL }) => {
@@ -78,6 +94,8 @@ test('Fuß: alle Links und „Statistik“ einer Zeile auf einer Höhe', async (
 /** Jede Seite lädt das kleine Skript der Frage zur Statistik. PostHog selbst darf hier nie auftauchen. */
 /** Grenzen in Kilobyte, unkomprimiert. Der Server liefert Text komprimiert, die Zahl hängt so nicht vom Server ab. */
 const GRENZEN = { html: 43, skripte: 4, bilder: 0, schrift: 35, anfragen: 4 }
+/** Zeichen und Schriftzug für beide Modi, dazu der Bierdeckel */
+const DESIGN = { ...GRENZEN, bilder: 40, anfragen: 9 }
 /** Nur hier kommt das Skript der Karikatur dazu. */
 const WARUM = { ...GRENZEN, skripte: 6, anfragen: 5 }
 /** Die Links zu den Agenten tragen je den ganzen Prompt und stehen im Kopf und im Abschnitt, damit sie auch ohne JavaScript gehen. */
@@ -114,7 +132,7 @@ test('Größe, eigene Dateien und ruhiges Laden', async ({ page: erste, browser,
     if (process.env.ZEIGEN) console.log(pfad, JSON.stringify(Object.fromEntries(Object.entries(kb).map(([k, v]) => [k, +v.toFixed(1)]))), 'CLS', verschoben.toFixed(3))
     expect(fremd, `${pfad}: fremde Adressen`).toEqual([])
     expect(verschoben, `${pfad}: Verschiebung beim Laden`).toBeLessThan(0.02)
-    const grenzen = pfad === '/' ? STARTSEITE : pfad === '/warum' ? WARUM : GRENZEN
+    const grenzen = pfad === '/' ? STARTSEITE : pfad === '/warum' ? WARUM : pfad === '/design' ? DESIGN : GRENZEN
     for (const [name, grenze] of Object.entries(grenzen)) expect(kb[name as keyof typeof kb], `${pfad}: ${name}`).toBeLessThanOrEqual(grenze)
     await page.close()
   }

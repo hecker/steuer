@@ -8,8 +8,8 @@
     Widerruf ganz unten. <a href="/datenschutz#statistik">Datenschutz</a>
   </p>
   <div>
-    <button type="button" value="ja" aria-describedby="statistik-frage">Ja</button>
-    <button type="button" value="nein" aria-describedby="statistik-frage">Nein</button>
+    <button type="button" class="knopf" value="ja" aria-describedby="statistik-frage">Ja</button>
+    <button type="button" class="knopf" value="nein" aria-describedby="statistik-frage">Nein</button>
   </div>
 </div>
 
@@ -82,13 +82,13 @@
     bottom: 0;
     left: 0;
     display: flex;
-    gap: 0.75rem;
+    gap: var(--a2);
     align-items: center;
-    padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-    border-top: 1px solid var(--linie);
+    padding: var(--a2) max(1rem, env(safe-area-inset-right)) calc(var(--a2) + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    border-top: var(--haarlinie);
     background: var(--grund);
-    font-size: 0.75rem;
-    line-height: 1.35;
+    font-size: var(--schrift-klein);
+    line-height: var(--knapp);
   }
 
   .statistik[hidden] {
@@ -103,23 +103,12 @@
 
   .statistik div {
     display: flex;
-    gap: 0.4rem;
+    gap: var(--a2);
   }
 
   .statistik button {
-    width: 2.9rem;
-    height: 2.75rem;
+    width: 2.75rem;
     padding: 0;
-    border: 1px solid var(--strich);
-    border-radius: 0.6rem;
-    background: var(--grund);
-    color: var(--text);
-    font: 500 0.875rem/1 Geist, system-ui, sans-serif;
-    cursor: pointer;
-  }
-
-  .statistik button:hover {
-    border-color: var(--kontur);
   }
 
   /* Am Computer ein Kärtchen in der Ecke, auf breiten Schirmen neben dem Text. */
@@ -129,11 +118,11 @@
       bottom: 0.75rem;
       left: auto;
       display: grid;
-      gap: 0.6rem;
+      gap: var(--a2);
       width: 12.5rem;
       padding: 0.75rem;
-      border: 1px solid var(--linie);
-      border-radius: 0.75rem;
+      border: var(--haarlinie);
+      border-radius: var(--radius);
     }
 
     .statistik div {
@@ -143,7 +132,7 @@
 
     .statistik button {
       width: auto;
-      height: 2rem;
+      min-height: 2rem;
     }
   }
 
@@ -163,6 +152,16 @@
 
     :global(html:has(.statistik:not([hidden])) .fuss) {
       padding-bottom: 12.5rem;
+    }
+  }
+
+  @media print {
+    .statistik {
+      display: none;
+    }
+
+    :global(html:has(.statistik:not([hidden])) .fuss) {
+      padding-bottom: 0;
     }
   }
 </style>

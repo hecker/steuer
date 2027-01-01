@@ -39,7 +39,7 @@ export async function GET() {
     '',
     '## Weitere Seiten',
     '',
-    ...[feste.fristen, feste.warum].map((s) => `- [${s.name}](${adresse(`${s.pfad}.md`)}): ${s.beschreibung}`),
+    ...[feste.fristen, feste.warum, feste.design].map((s) => `- [${s.name}](${adresse(`${s.pfad}.md`)}): ${s.beschreibung}`),
     '',
   ]
   return new Response(zeilen.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })

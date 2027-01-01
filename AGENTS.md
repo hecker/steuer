@@ -198,6 +198,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 - Verbindungen ins Netz gibt es nur in `packages/abruf`. Nur der Einstieg `abruf` lädt dieses Paket.
 - Beträge sind ganze Cent. Der Rechenkern bleibt frei von Netz, Dateisystem und KI.
 - Zahlen und Formularzeilen gehören in das Wissen, nicht in den Code.
+- Website: Vor Änderungen an Aussehen oder Texten `DESIGN.md` lesen.
 - Nicht unterstützte Fälle brechen mit einer klaren Meldung ab.
 - Jede Regel braucht einen Test mit von Hand gerechnetem Ergebnis und erfundenen Zahlen.
 - Ändert sich ein Ergebnis oder wird ein Fehler behoben, gehört das in `CHANGELOG.md`.

@@ -1,5 +1,6 @@
 ---
 import Abschnitt from '../components/Abschnitt.astro'
+import Seitenkopf from '../components/Seitenkopf.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
 
@@ -11,10 +12,9 @@ const { vollerName, strasse, ort, email } = config.kontakt
   titel={`Datenschutz | ${config.name}`}
   beschreibung={`Welche Daten beim Besuch von ${config.name} anfallen: Hosting bei Cloudflare, Statistik mit PostHog nur mit deinem Ja, keine Werbung, keine Formulare.`}
 >
-  <div class="titel">
-    <h1>Datenschutz</h1>
+  <Seitenkopf titel="Datenschutz">
     <p>Statistik nur mit deinem Ja. Keine Werbung, keine Formulare.</p>
-  </div>
+  </Seitenkopf>
 
   <Abschnitt titel="Verantwortlich">
     <p>{vollerName}, {strasse}, {ort}, <a href={`mailto:${email}`}>{email}</a></p>

@@ -50,7 +50,7 @@ import { auftrag, auftragHandy } from '../lib/auftrag'
     }
   </ul>
   <p class="handy">Mit echten Belegen und den anderen Agenten geht es am Rechner. Schick dir die Seite und öffne sie dort.</p>
-  <button type="button" class="senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
+  <button type="button" class="knopf voll senden" data-adresse={`${adresse('/')}#ausprobieren`}>An deinen Rechner schicken</button>
   <div class="rechner" data-auftrag hidden>{auftrag.split('\n').map((z) => <p>{z}</p>)}</div>
   <p class="meldung" role="status"></p>
 </div>

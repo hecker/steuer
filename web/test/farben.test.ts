@@ -2,12 +2,12 @@ import { expect, test, type Page } from '@playwright/test'
 import { logos } from '../src/lib/logos'
 
 /** Heller und dunkler Modus: genug Kontrast, dieselben Rollen, sofortiges Umschalten. */
-const SEITEN = ['/', '/ratgeber', '/ratgeber/euer-selber-machen', '/fristen', '/vorlagen', '/vorlagen/rechnung-mit-umsatzsteuer', '/warum', '/impressum', '/datenschutz', '/gibt-es-nicht']
+const SEITEN = ['/', '/ratgeber', '/ratgeber/euer-selber-machen', '/fristen', '/vorlagen', '/vorlagen/rechnung-mit-umsatzsteuer', '/warum', '/design', '/impressum', '/datenschutz', '/gibt-es-nicht']
 /** Logos anderer Anbieter behalten deren Schwarz und Weiß. */
 const LOGOS = Object.values(logos).flatMap((l) => l.farben).filter((f) => f.startsWith('#'))
 const ROLLEN = ['grund', 'text', 'leise', 'linie', 'akzent', 'strich', 'strich-leise', 'kontur']
 
-/** Kleinster Kontrast von sichtbarem Text zum Hintergrund und alle benutzten Farben, die keiner Rolle gehören. */
+/** Kleinster Kontrast von sichtbarem Text zum Hintergrund und alle benutzten Farben, die keiner Rolle gehören. Die Farbfelder auf /design (`.feld`) zeigen beide Modi und zählen nicht. */
 const messen = ([rollen, logos]: [string[], string[]]) => {
   const zahlen = (f: string) => (f.match(/[\d.]+/g) ?? []).map(Number)
   const hell = (f: string) => {
@@ -29,7 +29,7 @@ const messen = ([rollen, logos]: [string[], string[]]) => {
     const s = getComputedStyle(e)
     const svg = e instanceof SVGElement
     for (const f of svg ? [s.stroke, s.fill] : [s.color, s.backgroundColor])
-      if (f.startsWith('rgb') && !/, 0\)$/.test(f) && !erlaubt.has(f) && !(logofarben.has(f) && e.closest('.logo')) && e.tagName !== 'svg' && e.tagName !== 'g') fremd.add(`${e.tagName}.${e.getAttribute('class')} ${f}`)
+      if (f.startsWith('rgb') && !/, 0\)$/.test(f) && !erlaubt.has(f) && !(logofarben.has(f) && e.closest('.logo')) && !e.matches('.feld') && e.tagName !== 'svg' && e.tagName !== 'g') fremd.add(`${e.tagName}.${e.getAttribute('class')} ${f}`)
     if (svg || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) || ['SCRIPT', 'STYLE'].includes(e.tagName)) continue
     let dahinter: Element | null = e
     while (dahinter && /, 0\)$/.test(getComputedStyle(dahinter).backgroundColor)) dahinter = dahinter.parentElement
@@ -87,6 +87,16 @@ test('Umschalten bei offener Seite', async ({ page }) => {
   await knopf.click()
   await page.waitForTimeout(1_500)
   expect(await alleFarben(page), 'umgeschaltet sieht aus wie frisch geladen').toEqual(dunkel)
+})
+
+test('Gedruckt wird hell und ohne die Frage zur Statistik', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/fristen')
+  await expect(page.locator('.statistik')).toBeVisible()
+  await page.emulateMedia({ colorScheme: 'dark', media: 'print' })
+  await expect(page.locator('.statistik')).toBeHidden()
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(27, 27, 31)')
 })
 
 test('Bild der App passt zum Modus, geladen wird nur eins', async ({ page }) => {

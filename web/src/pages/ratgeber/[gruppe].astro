@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro'
 import Daten from '../../components/Daten.astro'
-import Rueckweg from '../../components/Rueckweg.astro'
+import Seitenkopf from '../../components/Seitenkopf.astro'
 import { config } from '../../config'
 import Seite from '../../layouts/Seite.astro'
 import { adresse, brotkrumen, feste, gruppen, website } from '../../lib/seiten'
@@ -23,11 +23,9 @@ const pfad = `/ratgeber/${lage}`
     ]}
   />
 
-  <div class="titel">
-    <Rueckweg {...feste.ratgeber} />
-    <h1>{titel}</h1>
+  <Seitenkopf titel={titel} rueckweg={feste.ratgeber}>
     <p>{text}</p>
-  </div>
+  </Seitenkopf>
 
   <ul class="liste">
     {

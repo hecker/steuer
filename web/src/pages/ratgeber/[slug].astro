@@ -4,11 +4,12 @@ import { render } from 'astro:content'
 import Abschnitt from '../../components/Abschnitt.astro'
 import Inhalt from '../../components/Inhalt.astro'
 import Daten from '../../components/Daten.astro'
-import Rueckweg from '../../components/Rueckweg.astro'
+import Links from '../../components/Links.astro'
+import Seitenkopf from '../../components/Seitenkopf.astro'
 import { config } from '../../config'
 import Seite from '../../layouts/Seite.astro'
 import { datum } from '../../lib/fristen'
-import { adresse, autor, brotkrumen, feste, ratgeber, website } from '../../lib/seiten'
+import { adresse, autor, brotkrumen, feste, gruppen, ratgeber, website } from '../../lib/seiten'
 import { verwandte } from '../../lib/verwandt'
 
 export const getStaticPaths = (async () =>
@@ -21,6 +22,8 @@ const alle = await ratgeber()
 const weiter = verwandte(eintrag.id, alle.map(({ id, data, body = '' }) => ({ id, ...data, quellen: data.quellen.map(({ url }) => url), text: body }))).map(
   (id) => alle.find((a) => a.id === id)!,
 )
+/** Die erste Lage des Artikels. Ohne eigene Seite dafür geht es zur ganzen Übersicht. */
+const gruppe = (await gruppen()).find(({ lage }) => lage === eintrag.data.lage[0])!
 
 const pfad = `/ratgeber/${eintrag.id}`
 ---
@@ -49,44 +52,28 @@ const pfad = `/ratgeber/${eintrag.id}`
   />
 
   <article>
-    <div class="titel">
-      <Rueckweg {...feste.ratgeber} />
-      <h1>{titel}</h1>
+    <Seitenkopf titel={titel} rueckweg={feste.ratgeber}>
       <p>{kurz}</p>
       <p class="leise">
         Von <a href="/warum#autor">{config.kontakt.name}</a>, kein Steuerberater. Veröffentlicht am
         <time datetime={veroeffentlicht}>{datum(veroeffentlicht, true)}</time>{geaendert !== veroeffentlicht && <Fragment>, geändert am <time datetime={geaendert}>{datum(geaendert, true)}</time></Fragment>}, Quellen geprüft am <time datetime={geprueft}>{datum(geprueft, true)}</time>.
       </p>
       <Inhalt punkte={[...headings.filter(({ depth }) => depth === 2).map(({ text, slug }) => ({ titel: text, id: slug })), { titel: 'Quellen', id: 'quellen' }]} />
-    </div>
+    </Seitenkopf>
 
     <div class="text"><Content /></div>
 
     <Abschnitt titel="Quellen" id="quellen">
-      <ul class="punkte">
-        {
-          quellen.map(({ text, url }) => (
-            <li>
-              <a href={url}>{text}</a>
-            </li>
-          ))
-        }
-      </ul>
+      <Links links={quellen} />
     </Abschnitt>
   </article>
 
   <Abschnitt titel="Weiterlesen">
-    <ul class="punkte">
-      {
-        weiter.map(({ id, data }) => (
-          <li>
-            <a href={`/ratgeber/${id}`}>{data.titel}</a>
-          </li>
-        ))
-      }
-      <li>
-        <a href="/ratgeber">Alle Ratgeber</a>
-      </li>
-    </ul>
+    <Links
+      links={[
+        ...weiter.map(({ id, data }) => ({ text: data.titel, url: `/ratgeber/${id}` })),
+        gruppe.pfad ? { text: `Alle Ratgeber: ${gruppe.name}`, url: gruppe.pfad } : { text: 'Alle Ratgeber', url: '/ratgeber' },
+      ]}
+    />
   </Abschnitt>
 </Seite>

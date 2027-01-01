@@ -7,7 +7,7 @@ interface Props {
 }
 ---
 
-<dl class="angaben">
+<dl class="paare">
   {
     Astro.props.angaben.map(({ name, text, stellen }) => (
       <div>
@@ -26,26 +26,3 @@ interface Props {
     ))
   }
 </dl>
-
-<style>
-  .angaben {
-    display: grid;
-    gap: 1.25rem;
-  }
-
-  dd {
-    color: var(--leise);
-  }
-
-  .stellen {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1rem;
-    font-size: 0.9375rem;
-  }
-
-  .stellen a {
-    display: inline-block;
-    padding-block: 0.15rem;
-  }
-</style>
