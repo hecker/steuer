@@ -33,6 +33,7 @@ export { type Rechnungsangaben, pruefeRechnung, pruefeRechnungsformat } from "./
 export { XML_GRENZEN } from "./rechnung/xml.ts";
 export * from "./konto/format.ts";
 export { leseKontoangaben } from "./konto/angaben.ts";
+export { AUSZUG_FORMAT, leseAuszugsdatei } from "./konto/auszugsdatei.ts";
 export { type Kontostand } from "./konto/auszuege.ts";
 export { type Zahlung } from "./konto/zahlungen.ts";
 export { type Datumsabweichung, type Einzelpunkt, type Gruppe, type Kontoabgleich, type OhneBuchung, type OhneKonto, type Zuordnung, gleicheKontoAb } from "./konto/abgleich.ts";

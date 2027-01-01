@@ -198,6 +198,15 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  packages/abruf:
+    dependencies:
+      '@steuern/rechenkern':
+        specifier: workspace:*
+        version: link:../rechenkern
+      '@steuern/umgebung':
+        specifier: workspace:*
+        version: link:../umgebung
+
   packages/app:
     dependencies:
       '@steuern/rechenkern':

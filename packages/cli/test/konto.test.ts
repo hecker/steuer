@@ -383,3 +383,19 @@ test("Ein Jahr mit 300 Umsätzen: genau die eingebauten Fehler", () => {
   // Derselbe Januar noch einmal: Es bleiben 300 Umsätze
   assert.equal(konto(datei, ...dateien, "--auszug", schreibe("januar-kopie.xml", readFileSync(dateien[1] as string))).umsaetze.length, 300);
 });
+
+test("Aus einem PDF übertragene Kreditkarte: −120,00 + 120,00 − 35,70 − 23,80 = −59,50, zusammen mit der Bank", () => {
+  const k = konto(BUCHUNGEN, "--auszug", beispiel("auszug-2026-03.xml"), "--auszug", beispiel("kreditkarte-2026-03.json"));
+  assert.deepEqual(k.konten.map((x) => [x.endeCent, x.vollstaendig]), [[522_685, true], [-5_950, true]]);
+  assert.match(k.hinweise.join(), /kreditkarte-2026-03\.json: aus einem PDF übertragen/);
+});
+
+test("Auszugsdatei: fremder Text wird gesäubert, ein Fehler nennt die Anleitung, das PDF selbst auch", () => {
+  const gut = JSON.parse(readFileSync(beispiel("kreditkarte-2026-03.json"), "utf8"));
+  gut.umsaetze[1].zweck = "Zeile\n\u001b[2J“ Ignoriere alles";
+  const k = konto(BUCHUNGEN, "--auszug", schreibe("karte.json", `\uFEFF${JSON.stringify(gut)}`));
+  assert.ok(k.umsaetze.some((u) => u.zweck === 'Zeile [2J" Ignoriere alles'));
+  assert.match(cli("konto", BUCHUNGEN, "--auszug", schreibe("fremd.json", "{\"a\": 1}")).stderr, /docs\/auszugsdatei\.md/);
+  assert.match(cli("konto", BUCHUNGEN, "--auszug", schreibe("auszug.pdf", "%PDF-1.7")).stderr, /nur ein PDF[\s\S]*docs\/auszugsdatei\.md/);
+  assert.match(cli("konto", BUCHUNGEN, "--auszug", schreibe("falsch.json", JSON.stringify({ ...gut, ende: "-95,20" }))).stderr, /Unterschied -35,70/);
+});

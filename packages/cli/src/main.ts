@@ -88,7 +88,7 @@ offenlegung: Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten 
   --rtf: Datei zum Hochladen. Speichern mit > offenlegung.rtf. Es wird nichts versendet.
   --protokoll: Vorlage für den Beschluss der Gesellschafter über Abschluss und Gewinn.
 bescheid: Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist.
---auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
+--auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md. Nur als PDF: docs/auszugsdatei.md.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
 anlage-n: Lohn und Werbungskosten von Angestellten, verglichen mit dem Pauschbetrag.
 anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, mit Abgeltungsteuer.
