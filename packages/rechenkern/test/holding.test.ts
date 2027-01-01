@@ -400,7 +400,7 @@ test("Krise: Überschuldung und halber Verlust des Stammkapitals brechen ab", ()
 test("UG: halber Verlust des Stammkapitals bricht erst ab 25.000 € ab, Stammkapital passt zur Rechtsform", () => {
   const mit = (rechtsform: string, kapital: string, betrag: string, bank: string, rest: Datei = {}) => () => rechne(leer((d) => {
     d.gesellschaft.rechtsform = rechtsform;
-    d.vorjahr.salden = { "1500": kapital, "2000": kapital, ...rest };
+    Object.assign(d.vorjahr, { salden: { "1500": kapital, "2000": kapital, ...rest }, stammkapitalLautVertrag: kapital });
     d.vorjahr.einlagekonto = "0,00";
     d.vorgaenge = [{ art: "kosten", datum: "2026-05-01", text: "Kosten", kategorie: "sonstige", betrag, zahlungsdatum: "2026-05-01" }];
     d.jahresende.bank = bank;
@@ -450,7 +450,7 @@ test("UG: gesetzliche Rücklage und Bilanzgewinn", () => {
   const gross = rechne(d);
   assert.equal(gross.einstellungRuecklageCent, 0);
   assert.ok(gross.hinweise.some((h) => h.includes("§ 5a Abs. 5 GmbHG")));
-  d.vorjahr.salden["2000"] = "24999,00";
+  d.vorjahr.salden["2000"] = d.vorjahr.stammkapitalLautVertrag = "24999,00";
   d.vorjahr.salden["2010"] = `${Number.parseInt(d.vorjahr.salden["2010"] ?? "0", 10) + 1},00`;
   const a = rechne(d);
   assert.equal(a.einstellungRuecklageCent, 1_650_710);

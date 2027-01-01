@@ -46,7 +46,7 @@ test("Ausschüttung: Die Steuer kommt unverändert aus dem Befehl „ausschuettu
   Object.assign(x, {
     firma: "Muster Fjordblick Beteiligungen GmbH", sitz: "Musterstadt",
     abschluss: { ...x.abschluss, festgestelltAm: "2026-05-04", jahresergebnis: "35000,00", vortrag: "0,00" },
-    vorjahresende: { eigenkapital: "90000,00", einlagekonto: "30000,00" },
+    vorjahresende: { eigenkapital: "90000,00", nichtEingefordert: "0,00", einlagekonto: "30000,00" },
     gesellschafter: [person("Ada Beispiel", "15000,00", "9"), person("Ben Muster", "5000,00", "keine"), person("Cleo Probe", "5000,00", "keine")],
   });
   Object.assign(x.beschluss, { betrag: "12500,00", ort: "Musterstadt" });
@@ -176,15 +176,15 @@ test("E-Bilanz: Zinsen an Gesellschafter mit höchstens 25 % stehen im eigenen F
 });
 
 test("Gründung zu zweit: Jeder zahlt seinen Teil, vor der Anmeldung mindestens ein Viertel (§ 7 Abs. 2 GmbHG)", () => {
-  const gruende = (einzahlungen: [string, string, string][], rechtsform = "gmbh", stammkapital = "25000,00") => () => {
+  const gruende = (einzahlungen: [string, string, string][], rechtsform = "gmbh", stammkapital = "25000,00", anders: Datei = {}, bank = stammkapital) => () => {
     const d = json("holding-gruendung-2026.json");
     const hundertstel = Number.parseInt(stammkapital, 10) / 100;
     Object.assign(d.gesellschaft, { rechtsform, gesellschafter: [{ name: "Ada Beispiel", anteil: `${hundertstel * 60},00`, art: "privat" }, { name: "Ben Muster", anteil: `${hundertstel * 40},00`, art: "privat" }] });
     d.ausschluss.mehrereGesellschafter = true;
-    Object.assign(d.gruendung, { stammkapital, aufgeld: "0,00", sofortFaellig: stammkapital, einzahlungen: einzahlungen.map(([datum, betrag, gesellschafter]) => ({ datum, betrag, gesellschafter })) });
+    Object.assign(d.gruendung, { stammkapital, aufgeld: "0,00", sofortFaellig: stammkapital, einzahlungen: einzahlungen.map(([datum, betrag, gesellschafter]) => ({ datum, betrag, gesellschafter })), ...anders });
     d.beteiligungen = [];
     d.vorgaenge = [];
-    d.jahresende = { bank: stammkapital, rueckstellungAbschluss: "0,00", wertminderungen: [] };
+    d.jahresende = { bank, rueckstellungAbschluss: "0,00", wertminderungen: [] };
     return berechneHolding(leseHolding(JSON.stringify(d)));
   };
   // Eintragung am 07.09.2026. Ben schuldet 10.000, ein Viertel sind 2.500. Zusammen sind es 12.500, die Hälfte des Mindestkapitals.
@@ -195,6 +195,14 @@ test("Gründung zu zweit: Jeder zahlt seinen Teil, vor der Anmeldung mindestens 
   // UG: das ganze Stammkapital vor der Anmeldung
   assert.equal(gruende([["2026-09-07", "600,00", "Ada Beispiel"], ["2026-09-07", "400,00", "Ben Muster"]], "ug", "1000,00")().bilanz.summeCent, 1_000_00);
   bricht(gruende([["2026-09-07", "600,00", "Ada Beispiel"], ["2026-09-08", "400,00", "Ben Muster"]], "ug", "1000,00"), /muss Ben Muster mindestens 400,00 € eingezahlt haben \(§ 5a Abs\. 2 GmbHG\)/);
+  // Halb eingezahlt: Von 12.500 kommen 60 % = 7.500 von Ada und 40 % = 5.000 von Ben. Der Rest ist nicht eingefordert.
+  const halb = { sofortFaellig: "12500,00", eingefordert: "12500,00" };
+  const a = gruende([["2026-08-10", "7500,00", "Ada Beispiel"], ["2026-08-10", "5000,00", "Ben Muster"]], "gmbh", "25000,00", halb, "12500,00")();
+  assert.deepEqual([a.bilanz.summeCent, a.bilanz.gezeichnetesKapitalCent, a.bilanz.nichtEingefordertCent], [12_500_00, 25_000_00, 12_500_00]);
+  assert.ok(!a.hinweise.some((h) => h.includes("prüft nur die Summe der Einzahlungen")), "Hier ist jeder Anteil einzeln geprüft");
+  bricht(gruende([["2026-08-10", "10000,00", "Ada Beispiel"], ["2026-08-10", "2500,00", "Ben Muster"]], "gmbh", "25000,00", halb, "12500,00"), /Ada Beispiel hat 10\.000,00 € eingezahlt.*wären es 7\.500,00 €/);
+  // Eintragung erst 2027: Was danach gezahlt wird, steht noch nicht in der Datei. Alles eingeforderte Geld ist eine Forderung.
+  assert.equal(gruende([], "gmbh", "25000,00", { ...halb, eintragung: "2027-01-11", geschaeftsbeginn: null }, "0,00")().bilanz.summeCent, 12_500_00);
 });
 
 test("Offenlegung: Beschluss und Kredite passen zu allen Gesellschaftern", () => {

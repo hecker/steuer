@@ -47,7 +47,7 @@ Die Gewinn- und Verlustrechnung bleibt in allen Fällen privat. Hat eine Kleinst
 | `uebermitteltAm` | Tag des Hochladens, vorher `null` |
 | `forderungenUeberEinJahr` | Teil der Forderungen, der erst nach mehr als einem Jahr fällig ist, auch Kautionen und Darlehen an Gesellschafter. Ausleihungen im Anlagevermögen zählen nicht. Höchstens so viel wie „Forderungen und sonstige Vermögensgegenstände“ im Abschluss |
 | `schuldenUeberEinJahr` | Teil der Schulden, der erst nach mehr als einem Jahr fällig ist. Bei Raten nur der Teil, der danach gezahlt wird. Rückstellungen zählen nicht |
-| `forderungenGegenGesellschafter` | alles, was Gesellschafter der Gesellschaft schulden |
+| `forderungenGegenGesellschafter` | alles, was Gesellschafter der Gesellschaft schulden. Eingefordertes und noch nicht gezahltes Stammkapital zählt hier nicht, es bekommt eine eigene Zeile |
 | `schuldenGegenueberGesellschaftern` | alles, was die Gesellschaft Gesellschaftern schuldet: Darlehen, offene Gehälter, offene Rechnungen |
 | `haftungen` | Bürgschaften und andere Haftungen für fremde Schulden, sonst `[]` |
 | `kredite` | Vorschüsse und Kredite an Geschäftsführung, Aufsichtsrat oder Beirat, sonst `[]` |

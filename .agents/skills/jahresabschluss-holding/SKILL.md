@@ -31,7 +31,7 @@ Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen
 **Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug. Dann:
 
 - Wann war der Notartermin, wann die Eintragung, wann die erste Tätigkeit nach außen? Erkläre, was nach außen heißt: z. B. Kauf einer Beteiligung oder ein verliehenes Darlehen. Ein Konto eröffnen und Geld einzahlen zählt nicht.
-- Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und ist bis zum 31.12. alles eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil als Stammkapital eintragen.
+- Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und wie viel ist bis zum 31.12. eingezahlt? Fehlt etwas: Wie viel davon haben die Gesellschafter schon eingefordert, durch Vertrag oder Beschluss? Das kommt in `eingefordert`. Nie den eingezahlten Teil als Stammkapital eintragen.
 - Bis zu welchem Betrag trägt die Gesellschaft laut Vertrag die Gründungskosten? Lass dir den Satz geben. Welche Rechnungen gehören dazu?
 - Gilt eine Rechnung für Monate vor und nach dem Beginn der Gewerbesteuer, z. B. Miete oder Versicherung im Voraus? Dann gehört der Zeitraum beim Vorgang als `zeitraum` in die Datei, sonst stimmt die Gewerbesteuer nicht.
 - Endet das Geschäftsjahr laut Vertrag am 31.12.? Bei Nein hier aufhören.
@@ -63,7 +63,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen. Ausnahme: Der M
 - **Verkauf:** Wie viele Anteile von wie vielen? Preis ganz bezahlt? Kosten? Wurden die Anteile vom Gesellschafter in die Holding eingebracht? Bei Ja frag nach Sperrfrist und jährlichem Nachweis, dafür gibt es `.agents/skills/anteilstausch/SKILL.md`.
 - **Wert:** Geht es einer Beteiligung dauerhaft schlecht? Womit lässt sich das belegen? Sind Darlehen gefährdet?
 - **Anzeichen für weniger Wert:** Frag bei jeder Beteiligung danach, z. B. hohe Verluste, Geldnot, eine Finanzierungsrunde zu niedrigerem Preis.
-- **Eigenes Stammkapital:** Wie hoch ist es laut Gesellschaftsvertrag, und ist es voll eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
+- **Eigenes Stammkapital:** Wie hoch ist es laut Gesellschaftsvertrag, und ist es voll eingezahlt? Lass nachsehen und trag die Zahl in `stammkapitalLautVertrag` ein, nicht den Wert aus der alten Bilanz. Fehlt noch etwas aus der Gründung, lies `einlagen` in `docs/abschlussdatei.md` und frag, was in diesem Jahr eingefordert und gezahlt wurde. Fehlt etwas aus einer Erhöhung, hier aufhören. Nie den eingezahlten Teil eintragen und nie deshalb die Rechtsform ändern.
 - **Offene Einlage:** Ist die Stammeinlage jeder Beteiligung voll eingezahlt? Wenn nein: Wie viel fehlt, und wie viel davon hat die Gesellschaft schon angefordert?
 - **Darlehen mit dem Gesellschafter:** Vorher schriftlich vereinbart? Woran lässt sich sehen, dass der Zins marktüblich ist?
 - **Zinsen, Zuschläge und Bußgelder:** Hat das Finanzamt etwas davon verlangt? Zu welcher Steuer gehört es laut Bescheid? Das entscheidet, ob es die Steuer mindert (`nebenleistung`, siehe `docs/holdingdatei.md`). Geh dafür alle Zahlungen an Finanzamt, Gemeinde und Behörden im Kontoauszug durch: Das Programm erkennt sie nur am Text und nicht immer.

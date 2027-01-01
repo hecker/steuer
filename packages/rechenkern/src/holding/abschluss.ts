@@ -6,6 +6,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Eintragung, ausfuellhilfe } from "./ausfuellhilfe.ts";
 import { type Abgrenzung, Buchhalter, type Merkposten } from "./buchen.ts";
 import { EIN_PROZENT, type Holding } from "./format.ts";
+import { NICHT_EINGEFORDERT, einlagenhinweise, einlagenstand, pruefeDeckung, pruefeStand } from "./einlagen.ts";
 import { type Gruendungsergebnis, eroeffnungsbilanz, gewerbesteuerBeginn, gruendungshinweise, pruefeFreibetrag, pruefeGruendungskosten } from "./gruendung.ts";
 import { AKTIVA, type Buchungssatz, GESELLSCHAFTERZINSEN, GUV, type Journal, PASSIVA } from "./konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "./offenlegung.ts";
@@ -23,6 +24,9 @@ export interface Bilanz {
   aktiva: Posten[];
   passiva: Posten[];
   summeCent: Cent;
+  /** Beides steht offen neben dem Posten „Eingefordertes Kapital“, wenn etwas nicht eingefordert ist (§ 272 Abs. 1 HGB). */
+  gezeichnetesKapitalCent: Cent;
+  nichtEingefordertCent: Cent;
   davonForderungenGegenGesellschafterCent: Cent;
   davonVerbindlichkeitenGegenueberGesellschafterCent: Cent;
   /** Nur wenn die Bilanz einen Bilanzgewinn zeigt (UG mit Rücklage) */
@@ -157,10 +161,10 @@ export interface Holdingabschluss {
 export const VERLUST_GRUENDUNG = "Der Verlust wird in die nächsten Jahre vorgetragen. Gib dafür auch ohne Gewinn eine Steuererklärung ab, damit das Finanzamt ihn feststellt.";
 
 export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Gründungsjahr mit Sacheinlage, mit Kapital, das am 31.12. nicht voll eingezahlt ist, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
+  "Gründungsjahr mit Sacheinlage, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
   "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
   "Dividenden aus einer Beteiligung ab 10 % im Gründungsjahr",
-  "Eigenes Stammkapital, das noch nicht voll eingezahlt ist, auch nach einer Erhöhung. Einen zu kleinen Betrag auf Konto 2000 erkennt das Programm bei einer UG nicht",
+  "Erhöhung des eigenen Stammkapitals. Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt",
   "Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen",
   "Vorabausschüttungen und Ausschüttungen aus Rücklagen",
@@ -258,9 +262,10 @@ interface Gliederung {
 }
 
 /** Posten ohne Nullen. Bricht ab, wenn Vermögen und Kapital nicht gleich sind. */
-export function bilanzposten(j: Journal, gliederung: Gliederung, ergebnis: Cent, ruecklage: Cent): Pick<Bilanz, "aktiva" | "passiva" | "summeCent" | "davonVortragCent"> {
+export function bilanzposten(j: Journal, gliederung: Gliederung, ergebnis: Cent, ruecklage: Cent): Pick<Bilanz, "aktiva" | "passiva" | "summeCent" | "gezeichnetesKapitalCent" | "nichtEingefordertCent" | "davonVortragCent"> {
   const aktiva = Object.entries(gliederung.aktiva).map(([posten, text]) => ({ posten, text, betragCent: j.posten(["aktiv"], posten) }));
   const vortrag = j.saldo("2020");
+  const nichtEingefordert = 0 - j.saldo(NICHT_EINGEFORDERT);
   const passiva = Object.entries(gliederung.passiva).flatMap(([posten, text]): Posten[] => {
     // Mit Rücklage zeigt die Bilanz statt Vortrag und Jahresergebnis den Bilanzgewinn (§ 268 Abs. 1 HGB).
     if (posten === "A.IV") {
@@ -269,7 +274,7 @@ export function bilanzposten(j: Journal, gliederung: Gliederung, ergebnis: Cent,
         : [{ posten, text: vortrag < 0 ? "Verlustvortrag" : text, betragCent: vortrag }];
     }
     if (posten === "A.V") return ruecklage > 0 ? [] : [{ posten, text: ergebnis < 0 ? "Jahresfehlbetrag" : text, betragCent: ergebnis }];
-    return [{ posten, text, betragCent: j.posten(["passiv"], posten) }];
+    return [{ posten, text: posten === "A.I" && nichtEingefordert !== 0 ? "Eingefordertes Kapital" : text, betragCent: j.posten(["passiv"], posten) }];
   });
   const summeAktiva = summe(aktiva.map((p) => p.betragCent));
   if (summeAktiva !== summe(passiva.map((p) => p.betragCent))) throw new SteuernFehler("Interner Fehler: Die Bilanz geht nicht auf.");
@@ -277,6 +282,8 @@ export function bilanzposten(j: Journal, gliederung: Gliederung, ergebnis: Cent,
     aktiva: aktiva.filter((p) => p.betragCent !== 0),
     passiva: passiva.filter((p) => p.betragCent !== 0),
     summeCent: summeAktiva,
+    gezeichnetesKapitalCent: j.saldo("2000"),
+    nichtEingefordertCent: nichtEingefordert,
     davonVortragCent: ruecklage > 0 ? vortrag : null,
   };
 }
@@ -291,19 +298,29 @@ function erstelleBilanz(h: Holding, j: Journal, ergebnis: Cent, ruecklage: Cent)
 }
 
 /** Prüft Stammkapital und Eigenkapital. Bei Überschuldung gibt es kein Ergebnis, ebenso bei halbem Verlust des Stammkapitals, wenn § 49 Abs. 3 GmbHG gilt. */
-export function pruefeKapital({ jahr, rechtsform, eigenkapital, stammkapital, ruecklage }: { jahr: number; rechtsform: string; eigenkapital: Cent; stammkapital: Cent; ruecklage: Cent }): string[] {
+export function pruefeKapital({ jahr, rechtsform, eigenkapital, stammkapital, nichtEingefordert, ruecklage }: { jahr: number; rechtsform: string; eigenkapital: Cent; stammkapital: Cent; nichtEingefordert: Cent; ruecklage: Cent }): string[] {
   const mindestens = ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");
   if (rechtsform === "gmbh" && stammkapital < mindestens) {
-    throw new SteuernFehler(`Das Stammkapital beträgt ${alsText(stammkapital)}, bei einer GmbH sind es mindestens ${alsText(mindestens)} (§ 5 Abs. 1 GmbHG). Auf Konto 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht der eingezahlte Teil (§ 272 Abs. 1 HGB). Ist es noch nicht voll eingezahlt, wird das nicht unterstützt. Ändere dann nicht die Rechtsform, sonst entsteht eine falsche Rücklage. Nur wenn im Vertrag weniger als ${alsText(mindestens)} stehen, ist es eine UG: "rechtsform": "ug".`);
+    throw new SteuernFehler(`Das Stammkapital beträgt ${alsText(stammkapital)}, bei einer GmbH sind es mindestens ${alsText(mindestens)} (§ 5 Abs. 1 GmbHG). Auf Konto 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht der eingezahlte Teil (§ 272 Abs. 1 HGB). Ist ein Teil noch offen, steht er auf Konto 1350 oder 2005. Ändere dann nicht die Rechtsform, sonst entsteht eine falsche Rücklage. Nur wenn im Vertrag weniger als ${alsText(mindestens)} stehen, ist es eine UG: "rechtsform": "ug".`);
   }
   if (eigenkapital < 0) {
-    throw new SteuernFehler("Die Schulden sind höher als das Vermögen (bilanzielle Überschuldung). Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen (§ 15a InsO).");
+    throw new SteuernFehler(`Die Schulden sind höher als das Vermögen (bilanzielle Überschuldung). ${nichtEingefordert > 0 ? `${alsText(nichtEingefordert)} nicht eingefordertes Stammkapital sind dabei nicht mitgezählt. ` : ""}Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen (§ 15a InsO).`);
   }
   const ug = ugRegelnGelten(rechtsform, stammkapital, jahr);
   const grenze = ladeWissen("jahresabschluss", jahr).wert("kapitalverlustVersammlung");
-  if (eigenkapital * 100 <= stammkapital * (100 - grenze)) {
+  // Was nicht eingefordert ist, schulden die Gesellschafter noch. Es ist nicht verloren.
+  if ((eigenkapital + nichtEingefordert) * 100 <= stammkapital * (100 - grenze)) {
     if (ug) return ["Mindestens die Hälfte des Stammkapitals ist verloren. Bei einer UG muss die Geschäftsführung die Gesellschafter deshalb noch nicht einberufen, wohl aber unverzüglich, sobald Zahlungsunfähigkeit droht (§ 5a Abs. 4 GmbHG). Behaltet das Geld im Blick und holt bei Zweifeln sofort Rechtsberatung."];
     throw new SteuernFehler("Mindestens die Hälfte des Stammkapitals ist verloren. Die Geschäftsführung muss unverzüglich eine Gesellschafterversammlung einberufen (§ 49 Abs. 3 GmbHG). Bitte an eine Steuerberatung wenden.");
+  }
+  if (!ug && eigenkapital + nichtEingefordert < stammkapital && eigenkapital * 100 <= stammkapital * (100 - grenze)) {
+    const verlust = stammkapital - nichtEingefordert - eigenkapital;
+    const lage = `Vom Stammkapital sind ${alsText(nichtEingefordert)} nicht eingefordert und ${alsText(verlust)} durch Verluste verloren. In der Bilanz bleiben ${alsText(eigenkapital)}, höchstens die Hälfte.`;
+    // Ab welchem Verlust die Warnung dringend klingt, haben wir gewählt: ein Viertel, die halbe Strecke bis zur Pflicht nach § 49 Abs. 3 GmbHG.
+    if (verlust * 4 < stammkapital) {
+      return [`${lage} Ist die Hälfte des Stammkapitals verloren, muss die Geschäftsführung unverzüglich die Gesellschafter einberufen (§ 49 Abs. 3 GmbHG). Ob der nicht eingeforderte Teil dabei mitzählt, haben wir nicht amtlich belegt. Sagt den Gesellschaftern von dem Verlust und lasst die Frage im Zweifel klären.`];
+    }
+    return [`${lage} Zählt man den nicht eingeforderten Teil mit, ist weniger als die Hälfte verloren. Ob man das darf, haben wir nicht amtlich belegt. Ruft zur Sicherheit sofort die Gesellschafter zusammen und zeigt ihnen den Verlust an (§ 49 Abs. 3 GmbHG). Wer das als Geschäftsführung versäumt, kann sich strafbar machen (§ 84 GmbHG).`];
   }
   if (rechtsform === "ug" && !ug) {
     return [`Ab ${alsText(mindestens)} Stammkapital muss eine UG nichts mehr in die gesetzliche Rücklage einstellen (§ 5a Abs. 5 GmbHG).${ruecklage > 0 ? " Die bisherige Rücklage bleibt unverändert stehen." : ""}`];
@@ -448,9 +465,16 @@ export function berechneHolding(h: Holding): Holdingabschluss {
   const umsatzsteuer = umsatzsteuerJahr(h, merk.umsatzsteuer);
   const vortrag = j.saldo("2020");
   const stammkapital = j.saldo("2000");
-  const eigenkapital = summe([stammkapital, j.saldo("2010"), j.saldo("2015"), vortrag, ergebnis]);
+  const stand = einlagenstand((k) => j.saldo(k));
+  const eigenkapital = summe([stammkapital, 0 - stand.nichtEingefordert, j.saldo("2010"), j.saldo("2015"), vortrag, ergebnis]);
   const { rechtsform } = h.gesellschaft;
-  const kapitalhinweise = pruefeKapital({ jahr: h.jahr, rechtsform, eigenkapital, stammkapital, ruecklage: j.saldo("2015") });
+  if (h.einlagen) {
+    const fehler = pruefeStand(stand, rechtsform, h.jahr, true);
+    if (fehler.length > 0) throw new SteuernFehler(fehler);
+  }
+  const ungedeckt = h.vorgaenge.some((v) => v.art === "ausschuettung") ? pruefeDeckung(eigenkapital - stammkapital + stand.nichtEingefordert, 0 - (h.vorjahr.salden.get(NICHT_EINGEFORDERT) ?? 0), true) : null;
+  if (ungedeckt) throw new SteuernFehler(`Ausschüttung: ${ungedeckt}`);
+  const kapitalhinweise = pruefeKapital({ jahr: h.jahr, rechtsform, eigenkapital, stammkapital, nichtEingefordert: stand.nichtEingefordert, ruecklage: j.saldo("2015") });
   const ruecklage = ugRegelnGelten(rechtsform, stammkapital, h.jahr) ? ugRuecklage(ergebnis, Math.max(-vortrag, 0), h.jahr) : 0;
   j.schliesse(tag(h.jahr, 12, 31), "2040", "2015", ruecklage, "Einstellung in die gesetzliche Rücklage der UG");
   const bilanz = erstelleBilanz(h, j, ergebnis, ruecklage);
@@ -502,6 +526,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     folgejahr: {
       vorjahr: {
         salden: Object.fromEntries(schlusssalden.filter(([, cent]) => cent !== 0).map(([konto, cent]) => [konto, alsEingabe(cent)])),
+        stammkapitalLautVertrag: alsEingabe(stammkapital),
         verlustvortragKoerperschaftsteuer: alsEingabe(kst.verlustvortragJahresende),
         verlustvortragGewerbesteuer: alsEingabe(gewst.verlustvortragJahresende),
         einlagekonto: alsEingabe(merk.einlagekonto),
@@ -513,8 +538,9 @@ export function berechneHolding(h: Holding): Holdingabschluss {
       zinsenJahresbeginn: Object.fromEntries([...buchhalter.offeneZinsen()].map(([name, cent]) => [name, alsEingabe(cent)])),
     },
     hinweise: [
-      ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, merk.ganzVorGewerbesteuer, "beim Vorgang als „zeitraum“") : []),
+      ...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, merk.ganzVorGewerbesteuer, merk.kostenAbGewerbesteuer, rechtsform, "beim Vorgang als „zeitraum“") : []),
       ...(gruendungskosten?.hinweise ?? []),
+      ...einlagenhinweise(stand, g ?? h.einlagen, true),
       ...kapitalhinweise,
       ...(h.vorgaenge.some((v) => v.art === "kosten") ? [textpruefungHinweis("als „nebenleistung“ an den Vorgang", "zu „steuerzahlung“", "nicht-abziehbar")] : []),
       ...umsatzsteuerHinweise(h, umsatzsteuer, merk.umsatzsteuer),

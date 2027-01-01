@@ -6,6 +6,7 @@ import { type Gmbhabschluss, berechneGmbh, pruefeFirma } from "../gmbh/abschluss
 import { GmbhBuchhalter, STEUERKONTEN } from "../gmbh/buchen.ts";
 import { GMBH_AKTIVA, GMBH_GUV, GMBH_KONTEN, GMBH_PASSIVA } from "../gmbh/konten.ts";
 import { type Holdingabschluss, berechneHolding, pruefeKapital } from "../holding/abschluss.ts";
+import { NICHT_EINGEFORDERT, einlagenstand } from "../holding/einlagen.ts";
 import { Buchhalter } from "../holding/buchen.ts";
 import { AKTIVA, type Buchungssatz, GUV, type Konto, PASSIVA, kontenplan } from "../holding/konten.ts";
 import { stimmeSteuernAb } from "./abstimmung.ts";
@@ -117,6 +118,9 @@ function ausDateien(d: Jahresdateien, vorjahr: Jahresdateien): Vorjahreswerte {
 function erstelleZeilen(d: Jahresdateien, blaetter: Kontoblatt[], abschluss: Lauf["abschluss"], vorjahr: Vorjahreswerte): Pick<Buecher, "aktiva" | "passiva" | "guv" | "ergebnisCent"> {
   const plan = planDer(d);
   const gliederung: Readonly<Record<string, Readonly<Record<string, string>>>> = d.art === "gmbh" ? { aktiva: GMBH_AKTIVA, passiva: GMBH_PASSIVA, guv: GMBH_GUV } : { aktiva: AKTIVA, passiva: PASSIVA, guv: GUV };
+  // Was nicht eingefordert ist, ist im Posten A.I abgezogen. Er heißt dann anders (§ 272 Abs. 1 HGB).
+  const offen = [blaetter.find((b) => b.konto === NICHT_EINGEFORDERT)?.endeCent ?? 0, saldenDer(d).get(NICHT_EINGEFORDERT) ?? 0].map((x) => x !== 0);
+  const kapital = offen[0] && offen[1] ? "Eingefordertes Kapital" : offen[0] || offen[1] ? "Gezeichnetes oder eingefordertes Kapital" : null;
   const texte: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(gliederung)
     .flatMap(([teil, liste]) => Object.entries(liste).map(([posten, text]) => [`${teil}:${posten}`, text])));
   const ergebnisCent = 0 - summe(blaetter.filter((b) => b.art === "ertrag" || b.art === "aufwand").map((b) => b.endeCent));
@@ -139,7 +143,7 @@ function erstelleZeilen(d: Jahresdateien, blaetter: Kontoblatt[], abschluss: Lau
     const vorjahrText = andereZeile(schluessel);
     const bekannt = vorjahrText === null && (vorjahr.guvBekannt || !schluessel.startsWith("guv:"));
     return {
-      schluessel, posten: schluessel === BILANZGEWINN ? "A.IV" : schluessel.slice(schluessel.indexOf(":") + 1), text: texte[schluessel] ?? "Bilanzgewinn",
+      schluessel, posten: schluessel === BILANZGEWINN ? "A.IV" : schluessel.slice(schluessel.indexOf(":") + 1), text: (schluessel === "passiva:A.I" ? kapital : null) ?? texte[schluessel] ?? "Bilanzgewinn",
       betragCent: summe([...konten.map((k) => k.betragCent), ausGuvCent]), vorjahrCent: bekannt ? vorjahr.zeilen.get(schluessel)?.betragCent ?? 0 : null, vorjahrText, konten, ausGuvCent,
     };
   };
@@ -198,6 +202,9 @@ function pruefeGeld(d: Jahresdateien, bank: Kontoblatt | undefined, stand: Tag):
   if (!tage.includes(stand)) ergebnis.push(offen(`Geld am ${tagAlsText(stand)}`, `Nicht geprüft: Die Datei nennt keinen Stand für diesen Tag (${d.art === "gmbh" ? "„staende“ unter „geldkonten“" : "„kontostaende“"}).`));
   return ergebnis;
 }
+
+/** Steht nur am Jahresende fest, solange nichts darauf gezahlt ist. */
+const fehltEinlage = (d: Jahresdateien): string[] => ((d.art === "gmbh" ? d.angaben : d.holding).einlagen?.eingefordert ? ["Neu eingefordertes Stammkapital: Es zählt hier erst ab der ersten Zahlung, ohne Zahlung erst am 31.12."] : []);
 
 const FEHLT_GMBH = [
   "Abschreibungen, außer bei Anlagen, die schon weg sind",
@@ -278,8 +285,8 @@ export function berechneBuecher(d: Jahresdateien, { stand: gewuenscht = null, vo
     ergebnisVorjahrCent: vergleich.guvBekannt ? summe(teile.guv.map((z) => z.vorjahrCent ?? 0)) : null,
     vorjahr: vorjahr ? "dateien" : "salden",
     konten, journal, belege, pruefungen,
-    fehltNoch: gewuenscht === null ? [] : d.art === "gmbh" ? FEHLT_GMBH : FEHLT_HOLDING,
-    hinweise: [...d.hinweise, ...(gewuenscht === null ? [] : [...ueberzogen(bank, stand), ...kapitalhinweise(d, teile)]), ...hinweise],
+    fehltNoch: gewuenscht === null ? [] : [...(d.art === "gmbh" ? FEHLT_GMBH : FEHLT_HOLDING), ...fehltEinlage(d)],
+    hinweise: [...d.hinweise, ...(gewuenscht === null ? [] : [...ueberzogen(bank, stand), ...kapitalhinweise(d, teile, konten)]), ...hinweise],
     nichtUnterstuetzt: BUECHER_NICHT_UNTERSTUETZT,
   };
 }
@@ -295,12 +302,13 @@ function gleicheAb(abschluss: Gmbhabschluss | Holdingabschluss, konten: readonly
 }
 
 /** Dieselben Warnungen wie im Abschluss. Vorläufige Zahlen brechen aber nicht ab, sonst ließe sich die Ursache nicht suchen. */
-function kapitalhinweise(d: Jahresdateien, { passiva }: Pick<Buecher, "passiva">): string[] {
+function kapitalhinweise(d: Jahresdateien, { passiva }: Pick<Buecher, "passiva">, konten: readonly Kontoblatt[]): string[] {
   const posten = (...namen: string[]): Cent => summe(passiva.filter((z) => namen.includes(z.posten)).map((z) => z.betragCent));
-  const stammkapital = posten("A.I");
-  const angaben = { jahr: jahrDer(d), rechtsform: firmaDer(d).rechtsform, stammkapital, ruecklage: posten("A.III") };
+  // Im Posten A.I ist abgezogen, was nicht eingefordert ist.
+  const { stammkapital, nichtEingefordert } = einlagenstand((k) => 0 - (konten.find((x) => x.konto === k)?.endeCent ?? 0));
+  const angaben = { jahr: jahrDer(d), rechtsform: firmaDer(d).rechtsform, stammkapital, nichtEingefordert, ruecklage: posten("A.III") };
   // Ein zu kleines Stammkapital ist ein Fehler in der Datei und bricht ab.
-  pruefeKapital({ ...angaben, eigenkapital: stammkapital });
+  pruefeKapital({ ...angaben, eigenkapital: stammkapital - nichtEingefordert });
   try {
     return pruefeKapital({ ...angaben, eigenkapital: posten("A.I", "A.II", "A.III", "A.IV", "A.V") });
   } catch (fehler) {

@@ -44,13 +44,14 @@ Lies `docs/vorjahrdatei.md` und die Kontenliste in `docs/abschlussdatei.md` oder
 1. Übertrag Bilanz und Gewinn- und Verlustrechnung, wie sie gedruckt sind, mit den gedruckten Summen.
 2. Ordne jedes alte Konto einem Konto dieses Programms zu. Das Programm merkt nicht, wenn ein Konto im richtigen Posten falsch zugeordnet ist. Zeig die Zuordnung deshalb als Tabelle und lass sie bestätigen.
 3. Verlustvorträge und Einlagekonto kommen aus den Bescheiden, nicht aus der Bilanz.
+4. Steht in der Bilanz „Eingefordertes Kapital“ oder „ausstehende Einlagen“, ist Stammkapital offen. Wie es auf 2000, 2005 und 1350 kommt, steht in `docs/vorjahrdatei.md`.
 
 ```sh
 pnpm steuern vorjahr ~/Steuern/2026/vorjahr-abschluss-2025.json
 ```
 
-4. Nimm den Abschnitt `vorjahr` aus der Ausgabe unverändert in die Abschlussdatei oder Holdingdatei des neuen Jahres.
-5. Geh „Noch offen“ Punkt für Punkt durch.
+5. Nimm den Abschnitt `vorjahr` aus der Ausgabe unverändert in die Abschlussdatei oder Holdingdatei des neuen Jahres.
+6. Geh „Noch offen“ Punkt für Punkt durch.
 
 Weiter mit `.agents/skills/jahresabschluss-gmbh/SKILL.md` oder `.agents/skills/jahresabschluss-holding/SKILL.md`.
 

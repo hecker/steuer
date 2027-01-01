@@ -323,3 +323,24 @@ test("Ausschüttung: jeder Satz führt zur Angabe und zum Beschluss, im Zwischen
   const april = berechneBuecher(d("26600,00"), { stand: monatsstand("2026-04") });
   assert.equal(april.journal.some((z) => z.herkunft.id.startsWith("ausschuettungen")), false);
 });
+
+test("Halb eingezahltes Stammkapital: eigener Name, Herkunft mit Beleg, Zwischenstand vor und nach der Zahlung", () => {
+  const vorjahr = { salden: { "1500": "17500,00", "2000": "25000,00", "2005": "-12500,00", "2020": "5000,00" } };
+  const d = (einzahlungen: Felder[], bank: string, eingefordert = "12500,00"): Jahresdateien => klein({ einlagen: { eingefordert, beleg: "beschluss.pdf", einzahlungen } }, { bank, vorjahr });
+  const teil = d([{ datum: "2026-08-03", betrag: "5000,00", beleg: "auszug.pdf" }], "23100,00");
+  const a1 = (b: Buecher) => b.passiva.find((z) => z.posten === "A.I");
+  // Bank 17.500 + 600 + 5.000 = 23.100, offen 7.500: 30.600 = 25.000 + 5.000 + 600
+  const jahr = berechneBuecher(teil);
+  assert.deepEqual([jahr.summeCent, jahr.summeVorjahrCent, a1(jahr)?.text, a1(jahr)?.betragCent, a1(jahr)?.vorjahrCent], [30_600_00, 17_500_00, "Gezeichnetes oder eingefordertes Kapital", 25_000_00, 12_500_00]);
+  assert.deepEqual(falsche(jahr), []);
+  assert.deepEqual(jahr.belege.filter((z) => z.herkunft.id.startsWith("einlagen")).map((z) => [z.herkunft.id, z.herkunft.beleg]), [["einlagen.eingefordert", "beschluss.pdf"], ["einlagen.einzahlungen Nr. 1", "auszug.pdf"]]);
+  // Ende Juni: 17.500 + 1.000 = 18.500 = 12.500 + 5.000 + 1.000
+  const juni = berechneBuecher(teil, { stand: monatsstand("2026-06") });
+  assert.deepEqual([juni.summeCent, a1(juni)?.text, a1(juni)?.betragCent], [18_500_00, "Eingefordertes Kapital", 12_500_00]);
+  assert.ok(juni.fehltNoch.some((t) => t.startsWith("Neu eingefordertes Stammkapital")));
+  assert.deepEqual([falsche(juni), juni.hinweise.filter((h) => h.includes("Stammkapital"))], [[], []]);
+  // Ende August: 17.500 + 600 + 5.000 + 7.500
+  assert.equal(berechneBuecher(teil, { stand: monatsstand("2026-08") }).summeCent, 30_600_00);
+  const nichts = berechneBuecher(d([], "18100,00", "0,00"));
+  assert.deepEqual([a1(nichts)?.text, nichts.summeCent, falsche(nichts)], ["Eingefordertes Kapital", 18_100_00, []]);
+});

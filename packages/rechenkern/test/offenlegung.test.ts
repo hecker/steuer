@@ -94,6 +94,7 @@ test("UG mit gesetzlicher Rücklage: Bilanzgewinn in beiden Jahren, mit Vortrag 
   const ug = (h: Datei): void => {
     h.gesellschaft.rechtsform = "ug";
     Object.assign(h.vorjahr.salden, { "2000": "5000,00", "2010": "220000,00" });
+    h.vorjahr.stammkapitalLautVertrag = "5000,00";
   };
   const mitFirma = (d: Datei): void => { d.firma = "Muster Kranichsee UG (haftungsbeschränkt)"; d.beschluss.gesellschafter[0].anteil = "5000,00"; };
   const e = holding(mitFirma, ug);
@@ -242,6 +243,7 @@ test("Firma: jede übliche Abkürzung gilt, auch der alte Name einer UG (§ 4, �
   const ug = (stamm: string, ruecklage: string, firma: string) => leereHolding(2026, (h, d) => {
     h.gesellschaft.rechtsform = "ug";
     Object.assign(h.vorjahr.salden, { "2000": stamm, "2010": ruecklage });
+    h.vorjahr.stammkapitalLautVertrag = stamm;
     d.firma = firma;
   }, HEUTE);
   bricht(() => ug("24999,00", "75001,00", "Kranichsee GmbH"), /§ 5a Abs\. 1/);
@@ -273,6 +275,7 @@ test("UG-Holding mit Verlust nach einem Gewinnjahr bricht ab, und der Umfang nen
   const ug = (salden: Datei) => leereHolding(2026, (h, d) => {
     h.gesellschaft.rechtsform = "ug";
     h.vorjahr.salden = { "1500": "100000,00", "2000": "5000,00", ...salden };
+    h.vorjahr.stammkapitalLautVertrag = "5000,00";
     h.jahresende.rueckstellungAbschluss = "500,00";
     d.firma = "Kranichsee UG (haftungsbeschränkt)";
   }, HEUTE);

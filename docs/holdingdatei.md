@@ -45,7 +45,7 @@ pnpm steuern holding <datei> --ebilanz --ohne-auszug "<Grund>"       # E-Bilanz 
 | Eintrag | Zusätzlich |
 | --- | --- |
 | Darlehen an oder vom Gesellschafter | `gesellschafter`: der Name. Bei Zinsen an Gesellschafter auch `ueber25Prozent`: `true`, wenn die Person mehr als 25 % hält oder einer solchen Person nahesteht. Das braucht nur die E-Bilanz |
-| `einlage`, `einzahlungen` bei der Gründung | `gesellschafter`: der Name. Jeder zahlt im Jahr genau nach seinem Anteil |
+| `einlage`, `einzahlungen` bei der Gründung | `gesellschafter`: der Name. Jeder zahlt im Jahr genau nach seinem Anteil. Ist das Stammkapital erst zum Teil eingezahlt, gilt das für den gezahlten Teil |
 | `ausschuettung` | `nachAnteilen`, `kapitalertragsteuer`, `solidaritaetszuschlag`, `kirchensteuer` |
 
 Die Steuer auf die Ausschüttung rechnet [`ausschuettung`](ausschuettungsdatei.md). Übernimm die Beträge aus `fuerAbschluss`. Das gilt auch für einen einzigen Gesellschafter mit Kirchensteuer. `steuerGezahlt` daraus wird ein eigener Vorgang `steuerzahlung`.
@@ -121,7 +121,8 @@ Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `ko
 
 - **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
 - **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, gib `zeitraum` an, auch wenn er vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
-- **Abbruch:** Sacheinlage, nicht voll eingezahltes Kapital, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
+- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das mit `eingefordert`, siehe [Abschlussdatei](abschlussdatei.md#gruendung). In den Jahren danach gehört der Abschnitt [`einlagen`](abschlussdatei.md#einlagen) dazu. War am 1. Januar ein Teil nicht eingefordert, geht eine Ausschüttung nur, wenn Rücklagen und Gewinnvortrag danach noch mindestens so hoch sind.
+- **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
 - **Auch das bricht ab:** Dividenden aus einer Beteiligung ab 10 %, und Kauf, Verkauf oder verliehenes Geld vor dem Beginn der Gewerbesteuer.
 - **Umsatzsteuer:** Wer 2027 als Unternehmer anfängt, meldet jeden Monat (§ 18 Abs. 2 Satz 4 UStG).
 
@@ -129,7 +130,8 @@ Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `ko
 
 | Feld | Bedeutung |
 | --- | --- |
-| `salden` | Schlusssaldo je Konto, positiv auf der üblichen Seite. Verluste auf 2020 und 2030 sind negativ. |
+| `salden` | Schlusssaldo je Konto, positiv auf der üblichen Seite. Verluste auf 2020 und 2030 sind negativ, auch nicht eingefordertes Stammkapital auf 2005. |
+| `stammkapitalLautVertrag` | das ganze Stammkapital am 1. Januar, abgelesen aus Gesellschaftsvertrag oder Handelsregister. Weicht Konto 2000 ab, bricht das Programm ab |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | aus den **Bescheiden**, nicht aus der Bilanz |
 | `feststellung` | Tag des Beschlusses über den Vorjahresabschluss, oder `null` |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
@@ -147,7 +149,8 @@ Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt 
 | 1300 bis 1309, 1310 | Darlehen an den Gesellschafter, offene Zinsen daraus |
 | 1400, 1410, 1420 | Forderungen: Körperschaftsteuer, Soli, Gewerbesteuer |
 | 1500, 1600 | Bank, im Voraus bezahlte Kosten |
-| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG, auch wenn aus ihr inzwischen eine GmbH wurde. Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil. Ist es nicht voll eingezahlt, wird das nicht unterstützt |
+| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG, auch wenn aus ihr inzwischen eine GmbH wurde. Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil |
+| 1350, 2005 | Stammkapital, das noch fehlt: eingefordert auf 1350, nicht eingefordert mit Minus auf 2005, z. B. `"-12500,00"`. Dann ist auch [`einlagen`](abschlussdatei.md#einlagen) nötig |
 | 2020, 2030 | Vortrag, Ergebnis des Vorjahres |
 | 1430, 2410 | Umsatzsteuer: Forderung, Schuld |
 | 2100, 2120, 2130 | Rückstellungen: Gewerbesteuer, Körperschaftsteuer, Soli |

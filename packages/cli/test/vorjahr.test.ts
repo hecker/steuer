@@ -15,7 +15,7 @@ test("Vorjahr: Abschluss als Text und JSON", () => {
   const { status, stdout, stderr } = cli("vorjahr", abschluss);
   assert.equal(status, 0, stderr);
   assert.match(stdout, /1500 .*30\.000,00 €.*1600 Kasse.*412,50 €.*abschluss-2025\.pdf, Seite 6/);
-  assert.match(stdout, /Noch offen:\n- „abgegrenzt“/);
+  assert.match(stdout, /Noch offen:\n- „stammkapitalLautVertrag“[^\n]*\n- „abgegrenzt“/);
   // Was fehlt, steht vor den Tabellen. Prüfungen und Links stehen nur in der JSON-Ausgabe.
   assert.ok(stdout.indexOf("Noch offen:") < stdout.indexOf("Altes Konto"));
   assert.match(stdout, /15 Prüfungen, alle ohne Unterschied/);

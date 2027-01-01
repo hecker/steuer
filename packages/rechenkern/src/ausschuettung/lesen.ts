@@ -6,6 +6,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { alsText, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
+import { pruefeStand } from "../holding/einlagen.ts";
 import { ugRegelnGelten, ugRuecklage } from "../holding/steuern.ts";
 import {
   AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_FORMAT, type AusschuettungAusschluss, type Ausschuettungsdatei, type Empfaenger, KIRCHENABFRAGEN, KIRCHENSTEUERSAETZE, type Privatangaben,
@@ -87,10 +88,13 @@ function pruefeBetraege(l: HoldingLeser, d: Ausschuettungsdatei): void {
   const nachVerlust = Math.max(verteilbar(stand) - a.spaetererVerlust, 0);
   if (a.spaetererVerlust > 0 && d.betrag > nachVerlust) l.melde(`Nach dem späteren Verlust von ${alsText(a.spaetererVerlust)} sind nur noch ${alsText(nachVerlust)} frei. Den Verlust muss zuerst der Gewinnvortrag decken, nicht die gesetzliche Rücklage der UG (§ 5a Abs. 3 GmbHG).`);
 
-  if (a.jahr === jahr - 1 && v.eigenkapital < d.stammkapital + a.jahresergebnis + a.vortrag) {
-    l.melde(`„eigenkapital“ passt nicht zum Abschluss: Stammkapital, Vortrag und Jahresergebnis sind zusammen schon ${alsText(d.stammkapital + a.jahresergebnis + a.vortrag)}.`);
+  for (const fehler of pruefeStand({ stammkapital: d.stammkapital, forderung: 0, nichtEingefordert: v.nichtEingefordert }, d.rechtsform, jahr, false)) l.melde(fehler);
+  // In der Bilanz fehlt, was nicht eingefordert ist. Die Grenze unten zieht trotzdem das ganze Stammkapital ab, das ist die sichere Seite (§ 30 Abs. 1 GmbHG).
+  const kapital = d.stammkapital - v.nichtEingefordert;
+  if (a.jahr === jahr - 1 && v.eigenkapital < kapital + a.jahresergebnis + a.vortrag) {
+    l.melde(`„eigenkapital“ passt nicht zum Abschluss: Stammkapital${v.nichtEingefordert > 0 ? " ohne den nicht eingeforderten Teil" : ""}, Vortrag und Jahresergebnis sind zusammen schon ${alsText(kapital + a.jahresergebnis + a.vortrag)}.`);
   }
-  const mindestverlust = d.stammkapital + a.jahresergebnis + a.vortrag - a.spaeterAusgeschuettet - v.eigenkapital;
+  const mindestverlust = kapital + a.jahresergebnis + a.vortrag - a.spaeterAusgeschuettet - v.eigenkapital;
   if (a.jahr < jahr - 1 && ugRegelnGelten(d.rechtsform, d.stammkapital, jahr) && a.spaetererVerlust < mindestverlust) {
     l.melde(`„spaetererVerlust“ passt nicht zu „eigenkapital“: Seit dem Abschluss ${a.jahr} fehlen mindestens ${alsText(mindestverlust)}.`);
   }
@@ -130,11 +134,12 @@ export function leseAusschuettung(inhalt: string, heute: Tag): Ausschuettungsdat
   const mitVerlustfrage = aelter && ugRegelnGelten(rechtsform, stammkapital, jahr);
   if (mitVerlustfrage && !a.hat("spaetererVerlust")) a.melde(`„spaetererVerlust“ fehlt: Wie viel Verlust hat die UG vom 01.01.${abschlussjahr + 1} bis zum 31.12.${jahr - 1} gemacht? Bei mehreren Jahren alle Verlustjahre zusammen, ohne Minus. War es keiner, "0,00" eintragen.`);
   if (!mitVerlustfrage && a.hat("spaetererVerlust")) a.melde(`„spaetererVerlust“ gibt es nur bei einer UG mit weniger als 25.000 € Stammkapital, wenn der Abschluss älter ist als ${jahr - 1}.`);
+  if (!v.hat("nichtEingefordert")) v.melde(`„nichtEingefordert“ fehlt: Welchen Teil des Stammkapitals hatten die Gesellschafter am 31.12.${jahr - 1} noch nicht eingefordert? War es keiner, "0,00" eintragen.`);
   const d: Ausschuettungsdatei = {
     firma: l.text("firma"), anschrift: l.text("anschrift"), sitz: l.text("sitz"), registergericht: l.text("registergericht"), registernummer: l.text("registernummer"),
     rechtsform, stammkapital,
     abschluss: { jahr: abschlussjahr, festgestelltAm: a.tag("festgestelltAm"), jahresergebnis: a.betrag("jahresergebnis"), vortrag: a.betrag("vortrag"), gesetzlicheRuecklage: a.positiv("gesetzlicheRuecklage"), spaeterAusgeschuettet: a.hat("spaeterAusgeschuettet") ? a.positiv("spaeterAusgeschuettet") : 0, spaetererVerlust: a.hat("spaetererVerlust") ? a.positiv("spaetererVerlust") : 0 },
-    vorjahresende: { eigenkapital: v.positiv("eigenkapital"), einlagekonto: v.positiv("einlagekonto") },
+    vorjahresende: { eigenkapital: v.positiv("eigenkapital"), nichtEingefordert: v.positiv("nichtEingefordert"), einlagekonto: v.positiv("einlagekonto") },
     fruehereAusschuettungen: l.positiv("fruehereAusschuettungen"),
     ort: b.text("ort"), beschlossenAm: b.tag("beschlossenAm"), auszahlungAm, betrag: b.groesserNull("betrag"),
     ausgezahltAm: l.roh("ausgezahltAm") === null || !l.hat("ausgezahltAm") ? null : l.tag("ausgezahltAm"),

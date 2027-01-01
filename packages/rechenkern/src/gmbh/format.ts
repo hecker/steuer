@@ -3,6 +3,7 @@ import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Nebenleistung } from "../gemeinsam/nebenleistungen.ts";
 import type { Gesellschaftsangaben } from "../holding/format.ts";
+import type { Einlagen } from "../holding/einlagen.ts";
 import type { Gruendung } from "../holding/gruendung.ts";
 
 export const GMBH_FORMAT = "steuern-abschluss/1";
@@ -16,7 +17,7 @@ export const GMBH_AUSSCHLUESSE = {
   abweichendesWirtschaftsjahr: "Das Geschäftsjahr endet nicht am 31.12., oder es ist aus einem anderen Grund als der Gründung kürzer als ein Jahr.",
   gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
   ausschuettung: "In diesem Jahr gab es eine Ausschüttung, die nicht in „ausschuettungen“ passt: am 31.12. beschlossen, aber noch nicht ausgezahlt, in einem früheren Jahr beschlossen, Gewinn des laufenden Jahres (Vorabausschüttung), Geld aus Rücklagen, Sachwerte oder nicht nach Anteilen verteilt.",
-  kapital: "Das Stammkapital ist nicht voll eingezahlt, oder in diesem Jahr kam eine Einlage oder Kapitalerhöhung dazu. Die Einlagen bei der Gründung zählen nicht, sie stehen unter „gruendung“.",
+  kapital: "In diesem Jahr kam eine Kapitalerhöhung oder freiwillige Einlage dazu, oder Stammkapital aus einer Erhöhung ist noch offen. Nicht gemeint ist das Stammkapital aus der Gründung: Was davon gezahlt wurde oder offen ist, steht unter „gruendung“ oder „einlagen“.",
   beteiligungen: "Die Gesellschaft hält Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen.",
   immobilien: "Die Gesellschaft besitzt ein Grundstück oder Gebäude.",
   fahrzeuge: "Die Gesellschaft hat Fahrzeuge gekauft oder geleast, auch Fahrräder.",
@@ -130,6 +131,8 @@ export interface Abschlussangaben {
     /** true: alle Bescheide für frühere Jahre sind da und bezahlt. null: nicht angegeben */
     steuernErledigt: boolean | null;
   };
+  /** Nur wenn am 1. Januar Stammkapital offen war */
+  einlagen: Einlagen | null;
   /** Stand am 31.12. laut Auszug, auch Kasse und Zahlungsdienste */
   geldkonten: readonly {
     name: string;
