@@ -1,6 +1,6 @@
 # steuern: Umsatzsteuer-Voranmeldung und EÜR mit KI-Agent selber machen
 
-**steuern** ist ein Werkzeug für Selbstständige und kleine Firmen in Deutschland. Dein KI-Agent liest deine Belege, fragt nach und führt dich durch „Mein ELSTER“, gerechnet wird in festem, getestetem Code. Heute geht das für die Umsatzsteuer-Voranmeldung, die Einnahmenüberschussrechnung (EÜR) und den Jahresabschluss einer kleinen Holding, jeweils für 2025 und 2026, die Voranmeldung auch für 2027. Andere Bilanzen und die Einkommensteuer gehen noch nicht, und abgeben musst du immer selbst.
+**steuern** ist ein Werkzeug für Selbstständige und kleine Firmen in Deutschland. Dein KI-Agent liest deine Belege, fragt nach und führt dich durch „Mein ELSTER“, gerechnet wird in festem, getestetem Code. Heute geht das für die Umsatzsteuer-Voranmeldung, die Umsatzsteuer-Jahreserklärung, die Einnahmenüberschussrechnung (EÜR) und den Jahresabschluss einer kleinen Holding. Welche Jahre gehen und was noch dazugehört, steht in der [Tabelle](#was-geht-heute). Andere Bilanzen und die Einkommensteuer gehen nicht, und abgeben musst du immer selbst.
 
 Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.dev>
 
@@ -8,7 +8,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 
 ![Übersicht der App mit einem erfundenen Fotostudio: Die Umsatzsteuer für das 3. Quartal 2026 ist bis 12.10.2026 fällig, 476,92 € sind zu zahlen.](docs/bilder/app-beispiel.png)
 
-**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own German tax filings: the advance VAT return (Umsatzsteuer-Voranmeldung), the cash-based profit statement (EÜR) and the annual accounts of a small holding company (GmbH or UG) for 2025 and 2026, and the VAT return for 2027 as well. It combines agent skills in the open [Agent Skills](https://agentskills.io) format with a tested TypeScript calculation engine, so the AI agent never does the maths. It does not submit anything to the tax office. Everything is in German because this is about German tax law: the statutes, the forms and ELSTER are in German, and a translation would add inaccuracy. Issues in English are welcome too.
+**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own German tax filings: the advance VAT return (Umsatzsteuer-Voranmeldung) for 2025 to 2027, the annual VAT return for 2026 and 2027, and the cash-based profit statement (EÜR) and the annual accounts of a small holding company (GmbH or UG) for 2025 and 2026. It combines agent skills in the open [Agent Skills](https://agentskills.io) format with a tested TypeScript calculation engine, so the AI agent never does the maths. It does not submit anything to the tax office. Everything is in German because this is about German tax law: the statutes, the forms and ELSTER are in German, and a translation would add inaccuracy. Issues in English are welcome too.
 
 ## Was geht heute?
 
@@ -120,7 +120,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 - Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
 - Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
 - Zuschreibungen, Sachanlagen, Bestände in Fremdwährung
-- Umsatzsteuer: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
+- Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
@@ -200,7 +200,7 @@ Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.d
 
 <!-- umfang:ende -->
 
-Bei Voranmeldung und EÜR bekommst du jede Zahl mit Zeile und Kennzahl des amtlichen Formulars. Bei der Holding sind die meisten Zeilen noch nicht geprüft und stehen als „offen“ da. Fälle, die das Programm nicht kennt, brechen mit einer Meldung ab.
+Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl mit Zeile und Kennzahl des amtlichen Formulars. Bei der Holding sind die meisten Zeilen noch nicht geprüft und stehen als „offen“ da. Erkennt das Programm einen Fall, den es nicht rechnen kann, bricht es mit einer Meldung ab.
 
 ## Welche Version habe ich?
 
@@ -402,7 +402,7 @@ Kurze Antworten mit amtlicher Quelle und Prüfdatum: [alle Themen](docs/steuerwi
 
 Fehler melden, eine veraltete Regel nennen, Text oder Code verbessern: So geht es in [CONTRIBUTING.md](CONTRIBUTING.md). Bitte nie echte Belege, Steuernummern oder Firmenzahlen posten.
 
-Was geplant ist, steht in den [Issues](https://github.com/hecker/steuern/issues).
+Bekannte Fehler und Ideen stehen in den [Issues](https://github.com/hecker/steuern/issues).
 
 ## Lizenz
 

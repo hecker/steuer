@@ -6,7 +6,8 @@ import { type Stand, ermittleStand, standText } from "@steuern/umgebung";
 export interface Testfall {
   datei: string;
   name: string;
-  ergebnis: "bestanden" | "fehlgeschlagen" | "übersprungen";
+  /** Gruppe: bestandenes „describe“. Es steht als Überschrift da und zählt nicht als Testfall. */
+  ergebnis: "bestanden" | "fehlgeschlagen" | "übersprungen" | "Gruppe";
   dauerMs: number;
 }
 
@@ -19,7 +20,7 @@ export interface Umgebung {
 
 interface Ereignis {
   type: string;
-  data: { name?: string; file?: string; nesting?: number; skip?: string | boolean; todo?: string | boolean; details?: { duration_ms?: number } };
+  data: { name?: string; file?: string; nesting?: number; skip?: string | boolean; todo?: string | boolean; details?: { duration_ms?: number; type?: string } };
 }
 
 /** Daran erkennt scripts/freigabe.ts ein Protokoll ohne Fehler. */
@@ -54,7 +55,7 @@ export default async function* reporter(quelle: AsyncIterable<Ereignis>): AsyncG
       datei: data.file ? relative(process.cwd(), data.file).replaceAll("\\", "/") : "ohne Datei",
       name: `${"– ".repeat(data.nesting ?? 0)}${data.name ?? ""}`,
       // Auch ein Test, der als „todo“ markiert ist, hat nichts bewiesen.
-      ergebnis: data.skip !== undefined || data.todo !== undefined ? "übersprungen" : art === "test:pass" ? "bestanden" : "fehlgeschlagen",
+      ergebnis: data.skip !== undefined || data.todo !== undefined ? "übersprungen" : art === "test:fail" ? "fehlgeschlagen" : data.details?.type === "suite" ? "Gruppe" : "bestanden",
       dauerMs: data.details?.duration_ms ?? 0,
     });
   }

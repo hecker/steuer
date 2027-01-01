@@ -155,7 +155,7 @@ export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [
   "Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer",
   "Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag",
   "Zuschreibungen, Sachanlagen, Bestände in Fremdwährung",
-  "Umsatzsteuer: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten",
+  "Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten",
 ];
 
 function berechneKst(h: Holding, j: Journal, merk: Merkposten, ergebnisVorSteuern: Cent, dividenden: readonly Dividendensteuer[]): Koerperschaftsteuer {
