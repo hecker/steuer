@@ -25,6 +25,14 @@ function oderNull<T>(kopf: HoldingLeser, feld: string, lies: (l: HoldingLeser) =
   return kopf.roh(feld) === null ? null : abschnitt(kopf, feld, lies);
 }
 
+/** Eine Liste aus Namen */
+function namen(l: HoldingLeser, feld: string, sonst: string): string[] {
+  const liste = l.roh(feld);
+  if (Array.isArray(liste) && liste.every((x): x is string => typeof x === "string" && x.trim() !== "")) return liste.map((x) => x.trim());
+  l.melde(sonst);
+  return [];
+}
+
 const UEBERHANG = "Es wurde mehr erstattet oder bezuschusst als gezahlt. Dieser Überhang hat eigene Regeln (§ 10 Abs. 4b EStG) und wird nicht unterstützt. Bitte an eine Steuerberatung wenden.";
 
 function leseKrankenversicherung(l: HoldingLeser): Krankenversicherung {
@@ -63,10 +71,10 @@ function lesePerson(l: HoldingLeser, mindesthebesatz: number): EstPerson {
     kirchensteuerpflichtig: l.antwort("kirchensteuerpflichtig"),
     anlagen: abschnitt(l, "anlagen", (a) => {
       if (!a.hat("betrieb")) a.melde("„betrieb“ fehlt: der Name der Firma aus der Buchungsdatei, oder null.");
-      const objekte = a.roh("vermietung");
-      const gut = Array.isArray(objekte) && objekte.every((x): x is string => typeof x === "string" && x.trim() !== "");
-      if (!gut) a.melde("„vermietung“ muss eine Liste mit „objekt“ aus jeder Vermietungsdatei sein. Ohne Vermietung [] schreiben.");
-      return { betrieb: a.roh("betrieb") === null ? null : a.text("betrieb"), lohn: a.antwort("lohn"), kapital: a.antwort("kapital"), krypto: a.antwort("krypto"), vermietung: gut ? objekte.map((x) => x.trim()) : [] };
+      const vermietung = namen(a, "vermietung", "„vermietung“ muss eine Liste mit „objekt“ aus jeder Vermietungsdatei sein. Ohne Vermietung [] schreiben.");
+      const beteiligungen = a.hat("beteiligungen") ? namen(a, "beteiligungen", "„beteiligungen“ muss eine Liste mit „name“ aus jeder Feststellungsdatei sein. Ohne Beteiligung [] schreiben.") : [];
+      if (new Set(beteiligungen).size !== beteiligungen.length) a.melde("„beteiligungen“: Ein Name steht mehrfach da.");
+      return { betrieb: a.roh("betrieb") === null ? null : a.text("betrieb"), lohn: a.antwort("lohn"), kapital: a.antwort("kapital"), krypto: a.antwort("krypto"), vermietung, beteiligungen };
     }),
     lohnersatz: l.positiv("lohnersatz"),
     altersvorsorge: abschnitt(l, "altersvorsorge", (a) => ({
@@ -149,6 +157,7 @@ export function leseEinkommensteuer(json: string): Einkommensteuerangaben {
   const angaben: Einkommensteuerangaben = {
     jahr, veranlagung,
     personen: kopf.liste("personen", (l) => lesePerson(l, mindesthebesatz)),
+    verschiedeneWohnungen: kopf.hat("verschiedeneWohnungen") ? namen(kopf, "verschiedeneWohnungen", "„verschiedeneWohnungen“ muss eine Liste mit Namen aus Vermietungs- und Feststellungsdatei sein.") : [],
     kinder: kopf.liste("kinder", (l) => leseKind(l, jahr, veranlagung === "zusammen")),
     spenden: kopf.positiv("spenden"),
     kirchensteuer: abschnitt(kopf, "kirchensteuer", (l) => {

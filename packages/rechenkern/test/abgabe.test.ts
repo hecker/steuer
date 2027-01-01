@@ -299,6 +299,17 @@ test("Was nicht geht, bricht ab", () => {
   bricht(() => pruefeAbgabe({ ...holding(), dateien: [] }), /keine Datei angegeben/);
 });
 
+test("Feststellungserklärung: genau eine Datei dazu und die Frist", () => {
+  const f = { name: "gbr-feststellung-2025.json", text: lies("gbr-feststellung-2025.json") };
+  const g = { name: "gbr-2025.json", text: lies("gbr-2025.json") };
+  const pruefung = (dateien: { name: string; text: string }[]) => pruefeAbgabe({ dateien, fragen: [], zeitraum: null, jahr: null, konto: VON_HAND, heute: "2026-04-02" });
+  const a = pruefung([f, g]);
+  assert.match(a.was, /^Feststellungserklärung 2025/);
+  assert.equal(a.frist?.bis, "2026-07-31");
+  bricht(() => pruefung([f]), /genau eine Datei hinter --anlage/);
+  bricht(() => pruefung([f, { name: "atelier-2025.json", text: lies("atelier-2025.json") }]), /genau eine Datei hinter --anlage/);
+});
+
 test("Abgabe kennt jedes Format, zu dem es ein Beispiel gibt", () => {
   for (const name of readdirSync(beispiele).filter((n) => n.endsWith(".json"))) {
     try {

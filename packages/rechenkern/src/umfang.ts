@@ -19,6 +19,7 @@ import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
+import { FESTSTELLUNG_AUSSCHLUESSE, FESTSTELLUNG_NICHT_UNTERSTUETZT } from "./feststellung/format.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { GEWST_AUSSCHLUESSE, GEWST_NICHT_UNTERSTUETZT } from "./gewerbesteuer/format.ts";
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
@@ -64,14 +65,14 @@ export interface Umfang {
 export const umfang = (): readonly Umfang[] => [
   {
     titel: "Umsatzsteuer-Voranmeldung",
-    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer",
+    fuerWen: "Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: USTVA_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
   {
     titel: "Abgabefristen der Voranmeldung, je Monat oder je Quartal",
-    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer",
+    fuerWen: "Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer",
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: FRISTEN_NICHT_UNTERSTUETZT,
     ausschluesse: [],
@@ -85,21 +86,21 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Zusammenfassende Meldung für Umsätze in andere EU-Länder",
-    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH",
+    fuerWen: "Einzelunternehmen, Freiberufler, GbR, UG, GmbH",
     jahre: unterstuetzteJahre("zusammenfassende-meldung"),
     nichtUnterstuetzt: ZM_NICHT_UNTERSTUETZT,
     ausschluesse: [],
   },
   {
     titel: "Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen",
-    fuerWen: "Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer",
+    fuerWen: "Einzelunternehmen, Freiberufler, GbR, UG, GmbH, Kleinunternehmer",
     jahre: unterstuetzteJahre("umsatzsteuerjahr"),
     nichtUnterstuetzt: JAHR_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(JAHR_AUSSCHLUESSE),
   },
   {
     titel: "EÜR (Gewinn für das Finanzamt)",
-    fuerWen: "Einzelunternehmen und Freiberufler",
+    fuerWen: "Einzelunternehmen, Freiberufler und GbR",
     jahre: unterstuetzteJahre("euer"),
     nichtUnterstuetzt: NICHT_UNTERSTUETZT,
     ausschluesse: [],
@@ -124,6 +125,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("vorauszahlungen"),
     nichtUnterstuetzt: VORAUS_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(VORAUS_AUSSCHLUESSE),
+  },
+  {
+    titel: "GbR und gemeinsame Vermietung: Gewinn aufteilen und Feststellungserklärung vorbereiten",
+    fuerWen: "GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland",
+    jahre: unterstuetzteJahre("feststellung"),
+    nichtUnterstuetzt: FESTSTELLUNG_NICHT_UNTERSTUETZT,
+    ausschluesse: FESTSTELLUNG_AUSSCHLUESSE,
   },
   {
     titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",
@@ -358,6 +366,6 @@ export const umfang = (): readonly Umfang[] => [
 export const NIE_ENTHALTEN: readonly string[] = [
   "Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnabrechnung für Beschäftigte",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
-  "Personengesellschaften, z. B. GbR",
+  "KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf",
 ];

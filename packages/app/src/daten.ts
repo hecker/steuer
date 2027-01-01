@@ -131,14 +131,12 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | "akte" | null
     if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
     if (format?.startsWith("steuern-akte/")) return "akte";
     // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
-    if (format !== null && /^steuern-(abschluss|vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege)\//.test(format)) return null;
+    if (format !== null && /^steuern-(abschluss|vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege|wegzug|feststellung)\//.test(format)) return null;
     const { text: inhalt, schaetzungen } = trenneSchaetzungen(gelesen.text);
     if (format?.startsWith("steuern-anteilstausch/")) {
       const ergebnis = berechneAnteilstausch(inhalt, heute);
       return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis, schaetzungen } };
     }
-    // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
-    if (format !== null && /^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|gewerbesteuer|auskunft|wegzug|offenlegung|verspaetet)\//.test(format)) return null;
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);

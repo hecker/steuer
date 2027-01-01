@@ -37,6 +37,10 @@ const BEFEHLE: readonly Werkzeug[] = [
     name: "vorauszahlungen", titel: "Vorauszahlungen und Rücklage", beschreibung: "Schätzt die Steuern des Jahres mit Annahmen des Menschen, vergleicht sie mit den festgesetzten Vorauszahlungen, nennt den Betrag zum Zurücklegen je Monat und gibt Vorlagen für den Antrag auf niedrigere Vorauszahlungen.",
     felder: { datei: datei("Vorauszahlungsdatei (JSON)"), anlage: { type: "array", description: "Höchstens eine Buchungsdatei (JSON) für den bisherigen Gewinn und die Umsatzsteuer, Pfad ab dem freigegebenen Ordner" } },
   },
+  {
+    name: "feststellung", titel: "GbR und gemeinsame Vermietung", beschreibung: "Teilt den Gewinn einer GbR oder den Überschuss einer gemeinsamen Vermietung auf die Beteiligten auf, mit Frist und Zeilen der Feststellungserklärung.",
+    felder: { datei: datei("Feststellungsdatei (JSON)"), anlage: { type: "array", pflicht: true, description: "Genau eine Datei (JSON): die Buchungsdatei der GbR oder die Vermietungsdatei, Pfad ab dem freigegebenen Ordner" } },
+  },
   { name: "gmbh", titel: "Jahresabschluss GmbH oder UG", beschreibung: "Bilanz, Gewinn und Verlust und Steuern einer GmbH oder UG mit laufendem Geschäft.", felder: { datei: buchungsdatei, angaben: datei("Abschlussdatei (JSON)") } },
   {
     name: "offenlegung", titel: "Offenlegung beim Unternehmensregister", beschreibung: "Bilanz und Anhang für das Unternehmensregister, mit Frist, Kosten, Schritten und Vorlage für den Beschluss der Gesellschafter. Reicht nichts ein.",
@@ -59,7 +63,7 @@ const BEFEHLE: readonly Werkzeug[] = [
   { name: "bescheid", titel: "Steuerbescheid vergleichen", beschreibung: "Stellt erklärte und festgesetzte Werte gegenüber und rechnet das Ende der Einspruchsfrist. Für Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer und Gewerbesteuer-Messbetrag.", felder: { datei: datei("Bescheiddatei (JSON)") } },
   {
     name: "est", titel: "Einkommensteuer", beschreibung: "Einkommensteuer für Alleinstehende, Paare und Familien, mit Betrieb, Lohn, Vermietung, Kapitalerträgen und Krypto aus eigenen Dateien.",
-    felder: { datei: datei("Einkommensteuerdatei (JSON)"), anlage: { type: "array", description: "Dateien mit den Einkünften (JSON): Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP, Pfade ab dem freigegebenen Ordner" } },
+    felder: { datei: datei("Einkommensteuerdatei (JSON)"), anlage: { type: "array", description: "Dateien mit den Einkünften (JSON): Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Feststellungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP, Pfade ab dem freigegebenen Ordner" } },
   },
   { name: "anlage-n", titel: "Anlage N", beschreibung: "Lohn und Werbungskosten von Angestellten, mit Vergleich zum Pauschbetrag.", felder: { datei: datei("Datei für die Anlage N (JSON)") } },
   { name: "anlage-kap", titel: "Anlage KAP", beschreibung: "Zinsen, Dividenden und Aktien mit Verlusten, ausländischer Steuer und 25 % Steuer.", felder: { datei: datei("Datei für die Anlage KAP (JSON)") } },

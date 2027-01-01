@@ -10,6 +10,7 @@ import { OFFENLEGUNG_FORMAT } from "../offenlegung/format.ts";
 import { SCHENKUNG_FORMAT } from "../schenkung/format.ts";
 import { leseZeitraum } from "../umsatzsteuer/zeitraum.ts";
 import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
+import { FESTSTELLUNG_FORMAT } from "../feststellung/format.ts";
 import { VERMIETUNGEN_FORMAT } from "../vermietung/objekte-format.ts";
 
 /** Jede Datei, die so beginnt, zählt. Ein unbekannter Zusatz im Namen darf keine Frage verstecken. */
@@ -44,7 +45,7 @@ export function frageAb(frage: string): Tag | null {
 /** Listen mit diesem Zusatz im Namen betreffen nur diese Dateien. Ein anderer Zusatz zählt immer. */
 const THEMEN: Readonly<Record<string, readonly string[]>> = {
   schenkung: [SCHENKUNG_FORMAT], offenlegung: [OFFENLEGUNG_FORMAT], gewerbesteuer: [GEWST_FORMAT], auskunft: [AUSKUNFT_FORMAT],
-  geldanlage: [KRYPTO_FORMAT, ANLAGE_KAP_FORMAT], vermietung: [VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT], anteilstausch: [ANTEILSTAUSCH_FORMAT], liquidation: [LIQUIDATION_FORMAT],
+  geldanlage: [KRYPTO_FORMAT, ANLAGE_KAP_FORMAT], vermietung: [VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT], anteilstausch: [ANTEILSTAUSCH_FORMAT], liquidation: [LIQUIDATION_FORMAT], feststellung: [FESTSTELLUNG_FORMAT],
 };
 
 /** Gehört die Liste zu dem, was abgegeben wird? Nur ein anderes Jahr oder ein bekanntes anderes Thema schließt sie aus. */

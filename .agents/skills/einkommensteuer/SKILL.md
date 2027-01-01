@@ -43,6 +43,7 @@ Jede Art hat ihre eigene Datei und Anleitung. Mach sie zuerst fertig, jede mit i
 | Betrieb | `.agents/skills/euer/SKILL.md` |
 | Lohn, je Person eine Datei | `.agents/skills/anlage-n/SKILL.md` |
 | Vermietung, je Wohnung eine Datei oder eine für alle. Gehört etwas beiden, eine für alle | `.agents/skills/anlage-v/SKILL.md` |
+| Anteil an einer GbR oder gemeinsamen Vermietung | `.agents/skills/feststellung/SKILL.md` |
 | Kapitalerträge | `.agents/skills/anlage-kap/SKILL.md` |
 | Krypto | `.agents/skills/geldanlage/SKILL.md` |
 

@@ -25,7 +25,7 @@ export type GewstAusschluss = keyof typeof GEWST_AUSSCHLUESSE;
 export const GEWST_NICHT_UNTERSTUETZT: readonly string[] = [
   "Entscheiden, ob du Freiberufler bist oder ein Gewerbe hast. Das entscheidet das Finanzamt",
   "Betriebe mit Bilanz. Der Gewinn kommt immer aus der EÜR",
-  "Personengesellschaften, z. B. GbR und KG",
+  "Personengesellschaften, z. B. GbR und KG. Für eine GbR schätzt der Befehl „feststellung“ die Steuer",
   "Mitgliedsbeiträge als Kürzung und Spenden über 20 % des Gewinns",
   "Kurz gemietete Fahrzeuge, wenn Zinsen, Mieten und Lizenzen damit über den Freibetrag kommen können",
   "Hebesatz nachsehen. Ihn nennt die Gemeinde",

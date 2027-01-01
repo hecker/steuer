@@ -88,6 +88,7 @@
     "korrigierterGewinn": {"zeile": 93, "kennzahl": "290", "text": "Korrigierter Gewinn/Verlust", "formular": "Anlage EÜR", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
     "gewinnVorZinsen": {"zeile": 96, "kennzahl": "293", "text": "Steuerpflichtiger Gewinn/Verlust vor Anwendung des § 4 Abs. 4a EStG", "formular": "Anlage EÜR", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
     "gewinn": {"zeile": 98, "kennzahl": "219", "text": "Steuerpflichtiger Gewinn/Verlust", "formular": "Anlage EÜR", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
+    "gewinnGesellschaft": {"zeile": 99, "kennzahl": "", "text": "Anzusetzender Gewinn/Verlust der Gesellschaft, der in die Feststellungserklärung gehört", "formular": "Anlage EÜR", "quelle": "vordruck", "geprueft": "2027-01-01", "status": "belegt"},
     "entnahmen": {"zeile": 107, "kennzahl": "122", "text": "Entnahmen", "formular": "Anlage EÜR", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
     "einlagen": {"zeile": 108, "kennzahl": "123", "text": "Einlagen (einschließlich Nutzungseinlagen)", "formular": "Anlage EÜR", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},
     "immateriellAnschaffungskosten": {"zeile": 34, "kennzahl": "320", "text": "Immaterielle Wirtschaftsgüter: Anschaffungskosten (Bestand am Jahresanfang)", "formular": "Anlage AVEÜR", "quelle": "vordruck", "geprueft": "2026-12-31", "status": "belegt"},

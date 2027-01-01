@@ -44,6 +44,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `wegzug-2026.json` | Gründerin zieht mit ihrer Holding und 5 % an einer zweiten GmbH ins Ausland |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
+| `gbr-2025.json`, `gbr-feststellung-2025.json`, `gbr-einkommensteuer-2025.json` | GbR mit drei Beteiligten: EÜR, Aufteilung für die Feststellungserklärung, Einkommensteuer einer Beteiligten |
 | `gewerbesteuer-2025.json` | Gewerbesteuererklärung der Maklerin, zusammen mit `maklerin-2025.json` |
 | `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
@@ -51,6 +52,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 | `gmbh-gruendung-2026.json`, `gmbh-gruendung-abschluss-2026.json` | Teeschule als GmbH im Jahr der Gründung, mit Eröffnungsbilanz |
 | `holding-gruendung-2026.json` | Beteiligungs-UG im Jahr der Gründung, kauft ihre erste Beteiligung |
+| `vermietung-gemeinsam-2025.json`, `vermietung-feststellung-2025.json` | dieselbe Art Wohnung, gehört zwei Menschen zu 3/4 und 1/4 |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
@@ -421,3 +423,22 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 
 - Zu spät abgegeben: Umsatzsteuererklärung 2025 der Beratung am 12.08.2026, Frist war Freitag, 31.07.2026
 - Zahlungen: Ausschüttung, Darlehen und Entnahme stehen auf beiden Seiten. Beim Gehalt vom 31.08.2026 fehlt Miras Seite. 5.000 € vom 01.09.2026 nennt Wolkenwerk Rückzahlung, die Holding Zinsen
+
+**GbR 2025:** drei Beteiligte zu je einem Drittel.
+
+- Gewinn: 80.000 + 15.200 − 6.000 − 1.140 − 10.260 − 12.000 − 4.799 = **61.001 €**. Die 12.000 € bekommt Mia für ihre Büroarbeit
+- Vorab für Ben 6.000 €, bleiben 55.001 €. Je ein Drittel: 18.333,67 €, 18.333,67 € und 18.333,66 €
+- Ada: 18.333,67 − 250 (Kurs) − 150 (500 km × 0,30 €) − 600 (100 Tage × 6 €) = **17.333,67 €**
+- Ben: 18.333,67 + 6.000 = **24.333,67 €**
+- Mia: 18.333,66 + 12.000 = **30.333,66 €**
+- Gewerbesteuer: 72.001 €, abgerundet 72.000 − 24.500 = 47.500 €, davon 3,5 % = 1.662,50 €, abgerundet 1.662 €, × 410 % = **6.814,20 €**. Auf jeden entfallen 33,33 %: Messbetrag 553,94 €, Gewerbesteuer 2.271,17 €
+
+**Gemeinsame Wohnung 2025:** Überschuss 609,10 €, gerechnet wie bei `vermietung-2025.json`.
+
+- Mia: 3/4 = 456,83 € − 600 € Zinsen für ihr eigenes Darlehen = **−143,17 €**
+- Tom: 1/4 = 152,27 € − 36 € (120 km × 0,30 €) = **116,27 €**. Beide Anteile enden auf einen halben Cent, der Cent geht an die erste Person
+
+**Einkommensteuer von Mia 2025:** 30.333 − 144 − 4.800 (Basisrente) − 5.800 (Kranken- und Pflegeversicherung) − 36 = 19.553 €.
+
+- Steuer: z = (19.553 − 17.443) : 10.000 = 0,211. (176,64 × 0,211 + 2.397) × 0,211 + 1.015,13 = 1.528,76, abgerundet **1.528 €**
+- Angerechnete Gewerbesteuer: 4 × 553,94 = 2.215,76 €, höchstens die Steuer selbst, also 1.528 €. Die Vorauszahlung von **1.000 €** kommt zurück

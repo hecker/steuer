@@ -3,7 +3,7 @@ import type { Cent } from "../gemeinsam/geld.ts";
 
 export const FORMAT = "steuern-buchungen/1";
 
-export const RECHTSFORMEN = ["einzelunternehmen", "freiberufler", "ug", "gmbh"] as const;
+export const RECHTSFORMEN = ["einzelunternehmen", "freiberufler", "gbr", "ug", "gmbh"] as const;
 export type Rechtsform = (typeof RECHTSFORMEN)[number];
 
 export const UMSATZSTEUER_ARTEN = ["ist", "soll", "kleinunternehmer"] as const;

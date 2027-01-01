@@ -104,8 +104,21 @@ export const NICHT_UNTERSTUETZT: readonly string[] = [
   "Betriebsausgabenpauschalen, steuerfreie Nebentätigkeiten (Übungsleiter, Ehrenamt)",
   "Übrige Schuldzinsen über 2.050 € (Anlage SZ)",
   "Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden",
-  "Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe",
+  "Kosten und Geräte, die nur einzelnen Beteiligten einer GbR gehören. Eigene Kosten rechnet der Befehl „feststellung“",
+  "KG, OHG und andere Personengesellschaften außer der GbR, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe",
 ];
+
+/** Was in einer GbR nur einzelne betrifft, darf den gemeinsamen Gewinn nicht ändern. */
+function pruefeGbr(buchungen: Buchhaltung["buchungen"]): void {
+  const dort = "Das betrifft nur eine Person und gehört nicht in die Buchungsdatei der GbR.";
+  const fehler = buchungen.flatMap((b) => {
+    if (b.art === "homeoffice" || b.art === "kilometer") return [`Buchung „${b.id}“: ${dort} Trag es in der Feststellungsdatei bei der Person ein, unter „${b.art === "homeoffice" ? "homeofficeTage" : "kilometer"}“.`];
+    if ((b.art === "ausgabe" || b.art === "anlage") && b.gemischteNutzung) return [`Buchung „${b.id}“: ${dort} Private Nutzung durch Beteiligte einer GbR wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`];
+    if (b.art === "anlage" && (b.abgang?.art === "entnahme" || (b.abgang?.art === "verlust" && b.abgang.beiPrivaterNutzung))) return [`Buchung „${b.id}“: Dass Beteiligte ein Gerät der GbR privat übernehmen oder nutzen, wird nicht unterstützt. Der Gewinn daraus kann einer Person allein gehören. Bitte an eine Steuerberatung wenden.`];
+    return [];
+  });
+  if (fehler.length > 0) throw new SteuernFehler(fehler);
+}
 
 /** Kategorien, bei denen Zahlungen um den Jahreswechsel oft unter die 10-Tage-Regel fallen. */
 const OFT_WIEDERKEHREND = new Set(["miete", "telekommunikation", "beitraege", "mieteBeweglich", "schuldzinsenAnlage", "schuldzinsenUebrige", "personal"]);
@@ -119,6 +132,8 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   if (firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
     throw new SteuernFehler("UG und GmbH müssen Bücher führen und eine Bilanz aufstellen. Eine EÜR ist für sie nicht möglich. Dafür gibt es den Befehl „gmbh“, für kleine Holdings den Befehl „holding“.");
   }
+  const gbr = firma.rechtsform === "gbr";
+  if (gbr) pruefeGbr(buchungen);
   const wissen = ladeWissen("euer", jahr);
   const fehlt = fehlenderKaufstatus({ jahr, firma, buchungen });
   if (fehlt.length > 0) throw new SteuernFehler(fehlt);
@@ -371,7 +386,8 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   if (stand("nichtAbziehbar") !== 0) hinweise.push("Die Zeile für nicht abziehbare Ausgaben (z. B. Gewerbesteuer) wird ausgefüllt, mindert den Gewinn aber nicht.");
   if (privateKosten !== 0) hinweise.push(`Der private Teil der gemischten laufenden Kosten beträgt ${alsText(privateKosten)} und ist nicht abgezogen. Was davon vom Geschäftskonto bezahlt wurde, gehört als „privatentnahme“ in die Datei, falls es dort noch fehlt.`);
   if (gemischteGeraete.length > 0) hinweise.push("Begründe den betrieblichen Anteil gemischt genutzter Geräte und hebe das auf, z. B. eine Aufzeichnung über typische Wochen.");
-  if (stand("entnahmen") === 0 && stand("einlagen") === 0) hinweise.push("Es sind keine Entnahmen und Einlagen gebucht. Einzelunternehmen müssen sie in der Anlage EÜR angeben.");
+  if (stand("entnahmen") === 0 && stand("einlagen") === 0) hinweise.push(`Es sind keine Entnahmen und Einlagen gebucht. ${gbr ? "Auch eine GbR muss" : "Einzelunternehmen müssen"} sie in der Anlage EÜR angeben.`);
+  if (gbr) hinweise.push("Der Gewinn gehört den Beteiligten. Wie viel jedem zusteht und was in die Feststellungserklärung kommt, rechnet der Befehl „feststellung“.");
 
   return {
     art: "euer",
@@ -383,7 +399,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
     summeEinnahmen: position("summeEinnahmen", summeE, new Map()),
     summeAusgaben: position("summeAusgaben", summeA, new Map()),
     gewinnCent,
-    ergebnis: ["korrigierterGewinn", "gewinnVorZinsen", "gewinn"].map((s) => position(s, gewinnCent, new Map())),
+    ergebnis: ["korrigierterGewinn", "gewinnVorZinsen", "gewinn", ...(gbr ? ["gewinnGesellschaft"] : [])].map((s) => position(s, gewinnCent, new Map())),
     anlageverzeichnis,
     abgaenge,
     aveuer,

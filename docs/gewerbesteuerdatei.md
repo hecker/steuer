@@ -7,7 +7,7 @@ pnpm steuern gewerbesteuer <buchungsdatei> --angaben <gewerbesteuerdatei>       
 pnpm steuern gewerbesteuer <buchungsdatei> --angaben <gewerbesteuerdatei> --json   # zur Weiterverarbeitung
 ```
 
-In der Buchungsdatei muss `rechtsform` `"einzelunternehmen"` sein. Freie Berufe zahlen keine Gewerbesteuer, UG und GmbH rechnen die Befehle `gmbh` und `holding`.
+In der Buchungsdatei muss `rechtsform` `"einzelunternehmen"` sein. Freie Berufe zahlen keine Gewerbesteuer, UG und GmbH rechnen die Befehle `gmbh` und `holding`. Für eine GbR geht diese Erklärung noch nicht, ihre Steuer schätzt der Befehl `feststellung` ([Feststellungsdatei](feststellungsdatei.md)).
 
 ## Grundregeln
 
