@@ -36,6 +36,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Datei für den Aktienvergleich](https://github.com/hecker/steuern/blob/main/docs/aktienvergleichsdatei.md): Format der Annahmen für Aktien privat oder in der Holding
 - [Datei für Geld von den Eltern](https://github.com/hecker/steuern/blob/main/docs/finanzierungsvergleichsdatei.md): Format der Annahmen für Darlehen oder Schenkung an das Kind oder seine Holding
 - [Datei für den Auszahlungsvergleich](https://github.com/hecker/steuern/blob/main/docs/auszahlungsvergleichsdatei.md): Format der Annahmen für Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich
+- [Datei für den Immobilienvergleich](https://github.com/hecker/steuern/blob/main/docs/immobilienvergleichsdatei.md): Format der Annahmen für eine vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH
 - [Datei für das Altersvorsorgedepot](https://github.com/hecker/steuern/blob/main/docs/altersvorsorgedatei.md): Format der Annahmen für Zulagen, Steuervorteil und Vergleich mit einem normalen Depot
 - [Bescheiddatei](https://github.com/hecker/steuern/blob/main/docs/bescheiddatei.md): Format der Eingabedatei für den Vergleich eines Steuerbescheids mit der Erklärung und das Ende der Einspruchsfrist
 - [Feststellungsdatei](https://github.com/hecker/steuern/blob/main/docs/feststellungsdatei.md): Format der Eingabedatei für GbR und gemeinsame Vermietung
@@ -82,6 +83,10 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 ## Aktien privat oder in der Holding 2027
 
 - [Aktien privat oder in der Holding: Welche Steuern fallen 2027 an?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/aktien-privat-oder-holding-2027.md): Dividenden und Verkaufsgewinne aus kleinen Aktienpaketen, privat und in einer Holding-GmbH, mit den Steuersätzen 2027.
+
+## Vermietete Immobilie privat oder in der GmbH 2027
+
+- [Vermietete Immobilie privat oder in der GmbH: Welche Steuern fallen 2027 an?](https://github.com/hecker/steuern/blob/main/docs/steuerwissen/immobilie-privat-oder-gmbh-2027.md): Miete, Verkauf, Gewerbesteuer und Grunderwerbsteuer einer vermieteten Wohnung, privat und in einer GmbH oder Holding, Stand 2027.
 
 ## Altersvorsorgedepot 2027
 

@@ -23,6 +23,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `auszahlungsvergleich-2027.json` | Alleingesellschafter vergleicht, wie 60.000 € Gewinn der GmbH privat ankommen: Gehalt, Ausschüttung, Rückzahlung, Darlehen, Holding und Mischung |
+| `immobilienvergleich-2027.json` | Privatperson vergleicht eine vermietete Wohnung für 300.000 €, privat, in der Holding und in einer eigenen GmbH, 2027 bis 2038 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
@@ -221,6 +222,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Ausschüttung mit 25 %: (42.105 − 1.000) × 25 % = 10.276,25 €, Soli 565,19 €. Privat 31.263,56 €.
 - Teileinkünfteverfahren: 60 % sind 25.263 €, Steuer auf 35.263 € = 5.748 €. Privat 36.357 €.
 - Holding: 5 % von 42.105 € minus 2.000 € Kosten = 105,25 €, darauf 27,82 € Steuern. In der Holding bleiben 40.077,18 €.
+
+**Immobilienvergleich 2027:** Miete, Zins und Wertentwicklung sind erfundene Annahmen. Die Holding arbeitet auch für Tochterfirmen und verliert deshalb die erweiterte Kürzung, die eigene GmbH nicht. Privat liegt der Verkauf nach Ablauf der zehn Jahre.
 
 **Altersvorsorgedepot 2027:** Rendite, Kosten und Steuersätze sind erfundene Annahmen. In den Jahren mit Kinderzulage gibt es keine zusätzliche Steuererstattung, weil die Zulage dann günstiger ist.
 

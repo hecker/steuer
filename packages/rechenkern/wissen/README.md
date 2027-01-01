@@ -226,6 +226,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Alle Fristen: Ob sich die Tage für Aufstellen und Feststellen des Abschlusses an einem Wochenende verschieben (§ 264 Abs. 1 HGB, § 42a Abs. 2 GmbHG). Das Programm verschiebt nicht und weist darauf hin.
 - Alle Fristen: Ein eigener Tag für EÜR und E-Bilanz. § 60 EStDV und § 5b EStG nennen keinen. Das Programm nimmt die Frist der Steuererklärung.
 - Alle Fristen: Ob eine vom Finanzamt verlängerte Frist auf den nächsten Werktag rückt. Das hängt vom Schreiben ab (§ 108 Abs. 3 und 5 AO). Das Programm verschiebt nicht und weist darauf hin.
+- Immobilienvergleich: Der Satz der Grunderwerbsteuer kommt aus der Datei. Die Sätze der Länder kennt der Immobilienkauf.
+- Immobilienvergleich: Ob sich das Ende der zehn Jahre beim privaten Verkauf verschiebt, wenn es auf ein Wochenende oder einen Feiertag fällt. Kommt es darauf an, bricht das Programm ab.
+- Immobilienvergleich: Ob eine verdeckte Gewinnausschüttung aus zu niedriger Miete unter die erweiterte Kürzung fällt, und wie hoch die angemessene Miete genau ist.
+- Immobilienvergleich: Ob die Firma in einem Verlustjahr auf die erweiterte Kürzung verzichten und den Verlust für die Gewerbesteuer behalten kann. Das Programm nimmt das an.
+- Immobilienvergleich: Wie weit Schenkungen frei von Grunderwerbsteuer sind, wenn mindestens 90 % der Anteile einer Firma mit Immobilie verschenkt werden.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
