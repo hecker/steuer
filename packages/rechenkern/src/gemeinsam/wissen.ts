@@ -60,6 +60,7 @@ import umsatzsteuer2027 from "../../wissen/2027/umsatzsteuer.json" with { type: 
 import vorauszahlungen2026 from "../../wissen/2026/vorauszahlungen.json" with { type: "json" };
 import vorauszahlungen2027 from "../../wissen/2027/vorauszahlungen.json" with { type: "json" };
 import vorjahr2027 from "../../wissen/2027/vorjahr.json" with { type: "json" };
+import uebersicht2027 from "../../wissen/2027/uebersicht.json" with { type: "json" };
 import zusammenfassend2025 from "../../wissen/2025/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2026 from "../../wissen/2026/zusammenfassende-meldung.json" with { type: "json" };
 import zusammenfassend2027 from "../../wissen/2027/zusammenfassende-meldung.json" with { type: "json" };
@@ -177,6 +178,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...erbfall2027, jahr: 2025 }, { ...erbfall2027, jahr: 2026 }, erbfall2027,
   // Genannt ist das neue Jahr. Die Regeln zum Anschluss an das Vorjahr gelten für alle drei.
   { ...vorjahr2027, jahr: 2025 }, { ...vorjahr2027, jahr: 2026 }, vorjahr2027,
+  // Die Fristen sind für alle drei Jahre gleich, die längeren Übergangsfristen für Erklärungen endeten mit 2024 (Art. 97 § 36 EGAO).
+  { ...uebersicht2027, jahr: 2025 }, { ...uebersicht2027, jahr: 2026 }, uebersicht2027,
 ];
 
 export class Wissen {
@@ -221,6 +224,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   firmenverkauf: "Firmenverkauf", beteiligungswechsel: "Beteiligungswechsel",
   lohn: "Lohn vorbereiten", lohnsteuer: "Lohnsteuer-Anmeldung",
   vorjahr: "Vorjahr übernehmen",
+  uebersicht: "Übersicht aller Fristen",
   vermietung: "Anlage V",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",

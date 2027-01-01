@@ -52,6 +52,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist** | Arbeitgeber mit einem Lohnprogramm oder Lohnbüro | 2026, 2027 |
 | **Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert** | GmbH und UG, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr | 2025, 2026, 2027 |
 | **Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen** | Selbständige, Angestellte, Vermieter und Anleger mit Anlage EÜR, V, N oder KAP. Genannt ist das neue Jahr | 2026 |
+| **Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei** | Alle, die für sich, ein Einzelunternehmen und kleine GmbHs oder UGs mehrere Fristen im Blick behalten wollen | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -60,7 +61,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 - Personengesellschaften, z. B. GbR
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 702 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 720 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -120,6 +121,7 @@ pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026
 pnpm steuern anlage-v beispiel/vermietung-2025.json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json
 pnpm steuern bescheid beispiel/bescheid-2025.json
+pnpm steuern uebersicht beispiel/fristen  # alle Fristen für eine Person, ihren Betrieb und zwei GmbHs
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 

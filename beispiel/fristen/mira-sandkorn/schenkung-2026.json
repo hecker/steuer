@@ -1,0 +1,23 @@
+{
+  "format": "steuern-schenkung/1",
+  "art": "schenkung",
+  "von": "Tante Ottilie Birnbaum (erfunden)",
+  "an": "Mira Sandkorn (erfunden)",
+  "am": "2026-09-04",
+  "verhaeltnis": "nichte-neffe",
+  "urkunde": "keine",
+  "auslandsvermoegen": false,
+  "positionen": [{ "was": "Überweisung", "betrag": "25000,00" }],
+  "abzuege": [],
+  "fruehere": [],
+  "ausschluss": {
+    "immobilie": false,
+    "betrieb": false,
+    "nutzungsrecht": false,
+    "steuerUebernommen": false,
+    "auslandOhneInland": false,
+    "auslandssteuer": false,
+    "nacherbe": false,
+    "schenkerUnklar": false
+  }
+}

@@ -11,6 +11,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `kleinunternehmer-2026.json` | Yogalehrerin als Kleinunternehmerin mit einem Software-Abo aus Irland |
 | `eu-kunden-2026.json` | Keramikwerkstatt mit Firmenkunden in Wien und Lyon, Zusammenfassende Meldung |
 | `steuerordner/` | Fotostudio, Januar bis September 2026, mit Belegen und offenen Punkten. Zum Ansehen: `pnpm app --beispiel` |
+| `fristen/` | Gründerin mit Beratung, GmbH und Holding: vier Akten, eine Übersicht aller Fristen. `pnpm steuern uebersicht beispiel/fristen` |
 | `monatlich-2027.json` | Tonstudio, Meldung je Monat mit Dauerfristverlängerung und Sondervorauszahlung |
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern, dazu eine Kreditkarte, aus einem PDF übertragen |
@@ -377,3 +378,23 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Einkommensteuer 2026, Gewinn des Ladens und gemeinsame Erklärung der Erben: 31.07.2027 ist ein Samstag, also Montag, **02.08.2027**
 - Fehlende Zinsen 2023, Erklärung 2024 abgegeben: Beginn Ende 2024, bei einem Versehen also bis Ende 2028, leichtfertig 2029, hinterzogen 2034
 - Fehlende Zinsen 2024, nie erklärt: Beginn spätestens Ende 2027, also 2031, 2032 und 2037
+
+**Alle Fristen, Stand 05.10.2026:** Die Liste hängt vom Tag ab, an dem du rechnest. Die Tage selbst bleiben gleich.
+
+| Wer | Was | Gesetzlicher Tag | Letzter Tag |
+| --- | --- | --- | --- |
+| Wolkenwerk | Lohnsteuer August | 10.09.2026 | Donnerstag, **überfällig** seit 25 Tagen: am 09.09.2026 abgegeben, 1.240,00 € nicht bezahlt |
+| Beratung | Voranmeldung 3. Quartal | 10.10.2026, Samstag | 12.10.2026 |
+| Wolkenwerk | Voranmeldung August, ein Monat mehr durch Dauerfristverlängerung. Die Abgabe vom 02.10.2026 wurde abgelehnt | 10.10.2026, Samstag | 12.10.2026 |
+| Mira | Einspruch gegen den Bescheid vom 14.09.2026: gilt ab 18.09. als angekommen, dazu ein Monat | 18.10.2026, Sonntag | 19.10.2026 |
+| Wolkenwerk | Zusammenfassende Meldung 3. Quartal | 25.10.2026, Sonntag | 26.10.2026 |
+| Wolkenwerk | Gewerbesteuer 4. Quartal | 15.11.2026, Sonntag | 16.11.2026 |
+| Mira | Schenkung vom 04.09.2026 anzeigen, drei Monate | 04.12.2026 | Freitag |
+| Mira, Wolkenwerk | Einkommensteuer und Körperschaftsteuer 4. Quartal | 10.12.2026 | Donnerstag |
+| Wolkenwerk | Abschluss 2025 offenlegen, ein Jahr | 31.12.2026 | Donnerstag |
+| Wolkenwerk | Steuererklärungen 2025 mit Steuerberatung, 14 Monate | 28.02.2027, Sonntag | 01.03.2027 |
+| Mira | Nachweis zur Sperrfrist | 31.05.2027 | Montag |
+| Mira, Beratung, Holding | Steuererklärungen 2026 ohne Steuerberatung, 7 Monate | 31.07.2027, Samstag | 02.08.2027 |
+
+- Zu spät abgegeben: Umsatzsteuererklärung 2025 der Beratung am 12.08.2026, Frist war Freitag, 31.07.2026
+- Zahlungen: Ausschüttung, Darlehen und Entnahme stehen auf beiden Seiten. Beim Gehalt vom 31.08.2026 fehlt Miras Seite. 5.000 € vom 01.09.2026 nennt Wolkenwerk Rückzahlung, die Holding Zinsen

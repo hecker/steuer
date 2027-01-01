@@ -47,7 +47,7 @@ Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schr
 | --- | --- |
 | `dateien` | Namen der Dateien im Ordner, ohne Inhalt |
 | `anleitung` | Skills und Dateiformate lesen |
-| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `gewerbesteuer`, `vorauszahlungen`, `lohn`, `lohnsteuer`, `holding`, `gmbh`, `anteilstausch`, `firmenverkauf`, `beteiligungswechsel`, `anlage-v`, `krypto`, `aktienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-kap`, `schenkung`, `erbfall`, `auskunft`, `vorjahr`, `liquidation`, `offenlegung`, `ausschuettung`, `darlehen`, `verspaetet`, `rechnung`, `konto`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen |
+| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `gewerbesteuer`, `vorauszahlungen`, `lohn`, `lohnsteuer`, `holding`, `gmbh`, `anteilstausch`, `firmenverkauf`, `beteiligungswechsel`, `anlage-v`, `krypto`, `aktienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-kap`, `schenkung`, `erbfall`, `auskunft`, `vorjahr`, `liquidation`, `offenlegung`, `ausschuettung`, `darlehen`, `verspaetet`, `uebersicht`, `rechnung`, `konto`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen |
 
 Jeder Skill aus `.agents/skills` ist auch ein Prompt. In manchen Programmen wählst du ihn aus einer Liste.
 
@@ -58,6 +58,7 @@ Bricht das Programm ab, meldet das Werkzeug einen Fehler mit Grund. Das ist ein 
 - **Buchungsdatei schreiben.** Das KI-Programm zeigt dir den Inhalt, und du speicherst ihn im Ordner. Kann es selbst Dateien schreiben, geht es auch damit.
 - **Belege lesen.** Der Server gibt keine Bilder und keinen PDF-Text weiter. Gib Belege dem KI-Programm direkt.
 - **Dateien für „Mein ELSTER“ und E-Bilanz.** Die schreibt nur der Befehl im Terminal, z. B. `pnpm steuern ustva … --xml`.
+- **Kalenderdatei mit allen Fristen.** Auch die schreibt nur das Terminal, mit `pnpm steuern uebersicht … --ics`, oder die App.
 
 ## Technik
 

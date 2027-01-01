@@ -102,6 +102,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["offenlegung", { datei: "offenlegung-gmbh-2026.json", anlage: ["gmbh-2026.json", "gmbh-abschluss-2026.json"] }],
     ["verspaetet", { datei: "verspaetet-2024.json" }],
     ["erbfall", { datei: "erbfall-2026.json" }],
+    ["uebersicht", { ordner: "fristen" }],
     ["anlage-v", { datei: "vermietung-2025.json" }],
     ["anlage-v", { datei: "vermietungen-2025.json" }],
     ["rechnung", { datei: "e-rechnung-2026.xml", "bild-brutto": "385,56" }],
@@ -113,7 +114,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
   const genannt = new Set(faelle.map(([name]) => name));
   assert.deepEqual(result.tools.map((t: { name: string }) => t.name).filter((n: string) => !genannt.has(n)), ["dateien", "anleitung"]);
   for (const [name, werte] of faelle) {
-    const args = Object.entries(werte).flatMap(([n, w]) => (n === "datei" ? [String(w)] : [w].flat().flatMap((x) => [`--${n}`, x])));
+    const args = Object.entries(werte).flatMap(([n, w]) => (n === "datei" || n === "ordner" ? [String(w)] : [w].flat().flatMap((x) => [`--${n}`, x])));
     const terminal = cli(name, ...args, ...(name === "pruefen" || name === "umfang" ? [] : ["--json"]));
     assert.equal(terminal.status, 0, terminal.stderr);
     assert.deepEqual(await v.rufe(name, werte), { text: terminal.stdout, isError: false }, name);
