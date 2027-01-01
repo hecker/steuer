@@ -1,0 +1,64 @@
+# KI-Programm ohne Terminal verbinden (MCP)
+
+Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite nicht. Andere KI-Programme haben kein Terminal, können aber Werkzeuge über das [Model Context Protocol](https://modelcontextprotocol.io) (MCP) nutzen. Dafür gibt es hier einen kleinen Server. Er läuft auf deinem Rechner und wird vom KI-Programm gestartet.
+
+**Stand:** Protokoll und Zahlen prüfen automatische Tests. Mit einem KI-Programm ohne Terminal durchgespielt ist es noch nicht.
+
+## Was der Server darf
+
+- **Lesen, sonst nichts.** Er ändert keine Datei und sendet nichts an das Finanzamt.
+- **Nur in einem Ordner,** den du beim Einrichten nennst. Alles außerhalb, versteckte Dateien und symbolische Links lehnt er ab. Deinen ganzen Benutzerordner nimmt er nicht.
+- **Kein Netz.** Er öffnet keine Verbindung und keinen Port.
+- **Kein Passwort, kein Zertifikat.** Er fragt nie danach.
+
+**Datenschutz:** Das Rechnen geschieht nur auf deinem Rechner. Die Ergebnisse, die Dateinamen und alles andere, was das KI-Programm über den Server liest, gehen an dessen Anbieter. Lies vorher, was er damit macht. Die Grenze gilt für diesen Server: Hat das KI-Programm noch andere Zugänge zu deinen Dateien, ändert er daran nichts.
+
+## Einrichten
+
+1. Richte das Programm ein, wie es im [README](../README.md#von-hand-einrichten) steht.
+2. Lege einen Ordner für deine Unterlagen an, z. B. `~/Steuern`. Zum Ausprobieren nimm `beispiel/steuerordner`.
+3. Gib im Ordner `steuern` ein:
+
+   ```sh
+   pnpm mcp ~/Steuern
+   ```
+
+   Du bekommst einen fertigen Eintrag in dieser Form, mit den Pfaden deines Rechners:
+
+   ```json
+   {
+     "mcpServers": {
+       "steuern": {
+         "command": "/pfad/zu/node",
+         "args": ["/pfad/zu/steuern/packages/mcp/src/main.ts", "/pfad/zu/Steuern"]
+       }
+     }
+   }
+   ```
+
+4. Trag ihn in die Einstellungen deines KI-Programms ein und starte es neu. Wo das geht, steht bei seinem Anbieter unter „MCP“. Manche Programme verlangen eine andere Form: Wichtig sind `command` und `args`.
+5. Schreib: „Zeig mir mit steuern, welche Dateien es gibt, und was das Programm kann.“
+
+Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schritt 3 und 4.
+
+## Werkzeuge
+
+| Werkzeug | Wofür |
+| --- | --- |
+| `dateien` | Namen der Dateien im Ordner, ohne Inhalt |
+| `anleitung` | Skills und Dateiformate lesen |
+| `pruefen`, `ustva`, `fristen`, `sondervorauszahlung`, `zm`, `ust-jahr`, `euer`, `holding`, `gmbh`, `anteilstausch`, `anlage-v`, `krypto`, `aktienvergleich`, `altersvorsorgedepot`, `bescheid`, `est`, `anlage-n`, `anlage-kap`, `schenkung`, `rechnung`, `konto`, `umfang` | dasselbe wie `pnpm steuern` mit diesem Namen, mit denselben Zahlen |
+
+Jeder Skill aus `.agents/skills` ist auch ein Prompt. In manchen Programmen wählst du ihn aus einer Liste.
+
+Bricht das Programm ab, meldet das Werkzeug einen Fehler mit Grund. Das ist ein Ergebnis: Der Fall geht nicht, oder es fehlt etwas.
+
+## Was nicht geht
+
+- **Buchungsdatei schreiben.** Das KI-Programm zeigt dir den Inhalt, und du speicherst ihn im Ordner. Kann es selbst Dateien schreiben, geht es auch damit.
+- **Belege lesen.** Der Server gibt keine Bilder und keinen PDF-Text weiter. Gib Belege dem KI-Programm direkt.
+- **Dateien für „Mein ELSTER“ und E-Bilanz.** Die schreibt nur der Befehl im Terminal, z. B. `pnpm steuern ustva … --xml`.
+
+## Technik
+
+Standardein- und -ausgabe, eine JSON-Nachricht je Zeile. Unterstützt sind die Fassung [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) und die älteren 2025-11-25, 2025-06-18 und 2024-11-05. Jede Rechnung läuft als eigener Prozess, immer nur eine gleichzeitig und höchstens 60 Sekunden. Dateien dürfen bis 20 MB groß sein.

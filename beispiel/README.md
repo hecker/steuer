@@ -15,10 +15,19 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern |
 | `anteilstausch-2026.json` | Gründerin bringt 70 % ihrer GmbH zum Buchwert in ihre Holding ein, dazu drei geplante Schritte |
+| `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
+| `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
+| `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
+| `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
+| `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
+| `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
+| `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
+| `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
+| `anlage-n-2026.json` | Angestellte mit Arbeitsweg, Homeoffice, Arbeitsmitteln und einer Dienstreise |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
 
@@ -78,6 +87,29 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Rest:** 1.387,38 − 1.425,00 = **−37,62 €** Erstattung. Davon −38,00 € durch die Rechnung und 0,38 € durch das Runden.
 - **Frist:** 31.07.2027 ist ein Samstag, also Montag, 02.08.2027.
 
+**Versicherungsmaklerin, Einkommensteuer 2025:**
+
+- **Gewinn:** Provisionen 88.200,60 €. Kosten 1.480 + 4 × 1.800 + 2.380 + 1.428 = 12.488 €, mit Umsatzsteuer, weil ihre Umsätze steuerfrei sind. Gewinn 75.712,60 €, in der Steuererklärung 75.712 €.
+- **Abzüge:** Basisrente 4.800 €. Krankenversicherung 8.400 € − 4 % für das Krankengeld = 8.064 €, dazu Pflege 1.680 €, zusammen 9.744 €. Das ist mehr als 2.800 €, Berufsunfähigkeit und Haftpflicht bringen deshalb nichts mehr. Spenden 300 €.
+- **Zu versteuern:** 75.712 − 4.800 − 9.744 − 300 = 60.868 €. Steuer: z = (60.868 − 17.443) / 10.000 = 4,3425, (176,64 × z + 2.397) × z + 1.015,13 = 14.755 €.
+- **Gewerbesteuer:** 75.700 − 24.500 = 51.200 € × 3,5 % = 1.792 €, × 410 % = 7.347,20 €. Angerechnet: 4 × 1.792 = 7.168 €.
+- **Rest:** 14.755 − 7.168 = 7.587 €, unter der Freigrenze für den Soli. Minus 6.000 € Vorauszahlungen: **1.587 €** Nachzahlung.
+
+**Familie, Einkommensteuer 2025:** Mara ist angestellt, Jonas gehören Atelier und Wohnung aus den Beispielen oben.
+
+- **Einkünfte:** Lohn 58.000 − 1.230 Pauschbetrag = 56.770 € (110 × 9 km × 0,30 € + 90 × 6 € = 837 € sind weniger). Atelier 14.979 €, Vermietung 609 €. Zusammen 72.358 €.
+- **Altersvorsorge:** 5.394 € eigener und 5.394 € Anteil des Arbeitgebers, weit unter dem Höchstbetrag. Abziehbar ist nur der eigene: 5.394 €.
+- **Kranken und Pflege:** 4.959 − 4 % (198,36) + 986 + 4.200 + 600 = 10.546,64 €. Das ist mehr als 1.900 + 2.800 €, die Arbeitslosenversicherung bringt deshalb nichts mehr.
+- **Spenden und Kita:** 200 + 80 % von 4.000 = 3.400 €.
+- **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
+- **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
+- **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
+
+**Bescheid an die Maklerin:** Ohne 300 € Spenden gilt der Pauschbetrag von 36 €.
+
+- **Steuer:** 75.712 − 4.800 − 9.744 − 36 = 61.132 €, nach Tarif 14.858 €, minus 7.168 € = 7.690 €, also 103 € mehr. Minus 6.000 € = **1.690 €** zu zahlen.
+- **Frist:** Brief vom Montag, 14.09.2026, plus 4 Tage = Freitag, 18.09. Ein Monat später ist Sonntag, der 18.10. Einspruch und Zahlung bis Montag, **19.10.2026**.
+
 **Tonstudio 2027:** Umsatzsteuer 2026 14.300 €, das ist mehr als 9.000 €: Meldung je Monat.
 
 - **Sondervorauszahlung:** 11 × 1.200 € + 100 € = 13.300 €, dazu die Sondervorauszahlung 2026 von 1.000 € = 14.300 €. Davon ein Elftel: **1.300 €**, fällig am 10.02.2027.
@@ -94,6 +126,17 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Vor dem Abbau:** 720.000 € Wert − 2.500 € Kosten − 17.500 € Anschaffungskosten = 700.000 €. Je volles Jahr fällt ein Siebtel weg, das sind 100.000 €.
 - **Teilverkauf am 15.06.2029:** 3.500 von 17.500 € Nennbetrag sind ein Fünftel, also 140.000 €. Drei Jahre sind vorbei, es bleiben 4/7 = **80.000 €**. Davon 60 % steuerpflichtig: **48.000 €**.
 - **Nachweise:** jedes Jahr bis 31. Mai, von 2027 bis 2033. Der 31.05.2031 ist ein Samstag, der 02.06.2031 Pfingstmontag. Die Frist endet deshalb am **03.06.2031**.
+
+**Krypto 2026:** Alle Bitcoin sind im Januar in die Hardware-Wallet umgebucht. Kaufdatum und Kosten gehen mit.
+
+**Aktienvergleich 2027:** Kurs und Dividende sind erfundene Annahmen, keine Vorhersage. Die Holding zahlt weniger Steuern, hat aber Kosten, und die Ausschüttung am Ende kostet noch einmal Steuer.
+
+**Altersvorsorgedepot 2027:** Rendite, Kosten und Steuersätze sind erfundene Annahmen. In den Jahren mit Kinderzulage gibt es keine zusätzliche Steuererstattung, weil die Zulage dann günstiger ist.
+
+- **Verkauf von 0,06 BTC für 6.600 €, Gebühr 12 €:** zuerst 0,05 BTC aus dem Februar 2025. Die Haltefrist ist vorbei, der Gewinn von 5.500 − 10 − 4.010 = 1.480 € zählt nicht. Dann 0,01 BTC aus dem September 2025: 1.100 − 2 − 2.706 / 3 = **196 €**.
+- **Tausch von 0,01 BTC in Ether:** 1.895 − 3 − 902 = **990 €**.
+- **Zusammen** mit 120 € aus anderen privaten Verkäufen: 1.306 €. Das ist nicht weniger als 1.000 €, also alles zu versteuern.
+- **Staking:** 270 €, nicht weniger als 256 €, also alles zu versteuern. 2025 waren es 180 €, steuerfrei.
 
 **Lampenladen, Jahresabschluss 2026:**
 
@@ -117,6 +160,52 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Vermögen:** Anlagen 3.150 (Werkbank 1.800, Laptop 1.350) + Waren 9.000 + offene Rechnung 5.950 + Geld 40.465 + Versicherung 300 = **58.865,00 €**.
 - **Kapital und Schulden:** 25.000 + 8.070 + 10.919,15 + Steuern 4.317,85 (1.950 + 129,25 + 2.238,60) + Abschlusskosten 1.600 + Darlehen 4.000 + Anzahlung 2.000 + Umsatzsteuer 1.558 + Löhne 500 + Wartung 900 = **58.865,00 €**.
 - **Umsatzsteuer am 31.12.:** 950 + 380 + 228 = 1.558 €, genau die Voranmeldung für das 4. Quartal.
+- **Anlagenspiegel:** Kaufpreise 3.600 (Werkbank) + Zugang 2.100 (Laptop 1.800, Bohrmaschine 300) − Abgang 300 = 5.400 €. Abschreibungen 1.200 + 1.350 − 300 = 2.250 €. Bleiben **3.150,00 €**. Die Bohrmaschine ist ein geringwertiges Wirtschaftsgut: Sie kommt dazu und geht im selben Jahr wieder ab.
+
+**Vermietete Wohnung, Anlage V 2025:** gekauft zum 01.07.2024, Baujahr 1995.
+
+- **Einnahmen:** 12 × 800 Miete + 12 × 150 Nebenkosten − 60 Erstattung = 11.340,00 €. Die Januarmiete vom 30.12.2025 zählt nach der 10-Tage-Regel zu 2026.
+- **Abschreibung:** 2 % von 160.000 € = 3.200,00 €. Der Boden (40.000 €) zählt nicht.
+- **Zinsen:** 12 × 250 = 3.000,00 €.
+- **Reparaturen:** Armatur 178,50 €, Gastherme 5.950 / 5 = 1.190,00 €, Maler aus 2024 2.856 / 3 = 952,00 €.
+- **Übrige Kosten:** umgelegt 12 × 145 + 120 = 1.860,00 €, Verwaltung 12 × 25 = 300,00 €, Fahrten 168 km × 0,30 € = 50,40 €.
+- **Überschuss:** 11.340,00 − 10.730,90 = **609,10 €**. In ganzen Euro, zu deinen Gunsten gerundet: 11.340 − 10.732 = 608 €.
+- **15-%-Grenze:** Arbeiten seit dem Kauf netto 2.400 + 5.000 + 150 = 7.550 € von 24.000 €.
+
+**Angestellte, Anlage N 2026:**
+
+| Werbungskosten | € | Rechenweg |
+| --- | ---: | --- |
+| Arbeitsweg | 945,60 | 130 Tage × 24 km × 0,38 € = 1.185,60, minus 240 Zuschuss |
+| Homeoffice | 510,00 | 85 Tage × 6 € |
+| Arbeitsmittel | 425,65 | Schreibtisch 1.190 / 156 Monate × 9 = 68,65, Monitor 297,50 × 80 % = 238, Tasche 119 |
+| Telefon | 108,00 | 45 € × 20 % = 9 €, 12 Monate |
+| Fortbildung, Bewerbung | 404,50 | 380 + 24,50 |
+| Dienstreise | 219,40 | 320 km × 0,30 = 96, Hotel 89, Parken 12, Verpflegung 14 + (14 − 5,60 für das Frühstück) |
+| Gewerkschaft | 312,00 | |
+| **Summe** | **2.925,15** | mehr als 1.230 + 312 |
+
+**Einkünfte:** 48.000 − 2.925,15 = **45.074,85 €**.
+
+**Kapitalerträge, Anlage KAP 2026:**
+
+| Schritt | € | Rechenweg |
+| --- | ---: | --- |
+| Verkauf von 15 Aktien | 2.994,00 | 3.300 $ / 1,10 = 3.000, minus Gebühr 6,60 $ / 1,10 = 6 |
+| Die 10 ältesten Stück | −804,00 | (1.000 + 5) $ / 1,25 |
+| 5 der nächsten 10 Stück | −627,09 | 1.500 $ / 1,20 = 1.250, Gebühr 4,17, davon die Hälfte |
+| Gewinn | 1.562,91 | |
+| Aktienverlust der deutschen Bank | −300,00 | |
+| Aktienverlust aus Vorjahren | −500,00 | |
+| Erträge der deutschen Bank | 1.400,00 | |
+| Ausländische Erträge | 350,00 | 110 $ / 1,10 = 100, 190 CHF / 0,95 = 200, Zinsen 50 |
+| Sparer-Pauschbetrag | −900,00 | 1.000 − 100, die an anderer Stelle verbraucht sind |
+| **Zu versteuern** | **1.612,91** | |
+| 25 % | 403,23 | |
+| Ausländische Steuer | −45,00 | 16,50 $ / 1,10 = 15, (66,50 − 38) CHF / 0,95 = 30 |
+| Solidaritätszuschlag | 19,70 | 5,5 % von 358,23, Bruchteile fallen weg |
+| Schon einbehalten | −211,00 | 200 + 11 |
+| **Nachzahlung** | **166,93** | |
 
 **Schenkung 2026:** Steuerklasse II, Freibetrag 20.000 €. Erste Schenkung 12.000 €, jetzt 45.000 €, beide in zehn Jahren.
 

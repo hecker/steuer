@@ -1,0 +1,28 @@
+{
+  "format": "steuern-aktienvergleich/1",
+  "name": "Mara Beispiel (erfunden)",
+  "startjahr": 2027,
+  "jahre": 10,
+  "anlagebetrag": "200000,00",
+  "hoechsteBeteiligung": "0,01",
+  "dividende": "2",
+  "kursentwicklung": "5",
+  "holding": {
+    "hebesatz": 410,
+    "laufendeKosten": "2000,00",
+    "gruendungskosten": "1500,00"
+  },
+  "freierPauschbetrag": "1000,00",
+  "ausschluss": {
+    "fonds": false,
+    "auslaendischeAktien": false,
+    "keineAktien": false,
+    "finanzunternehmen": false,
+    "andereEinkuenfteHolding": false,
+    "geldAusEigenerGmbh": false,
+    "kredit": false,
+    "kirchensteuer": false,
+    "andereVerluste": false,
+    "wegzug": false
+  }
+}

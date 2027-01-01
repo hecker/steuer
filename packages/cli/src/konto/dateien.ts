@@ -2,7 +2,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { basename } from "node:path";
 import { KEINE_ANGABEN, type Kontoabgleich, type Kontoangaben, type Kontoauszug, SteuernFehler, gleicheKontoAb, leseBuchhaltung, leseKontoangaben } from "@steuern/rechenkern";
-import { eingabepfad } from "@steuern/umgebung";
+import { Lesefehler, ausFreigabe, eingabepfad } from "@steuern/umgebung";
 import { leseCamt } from "./camt.ts";
 import { leseCsv } from "./csv.ts";
 import { saeubere } from "./text.ts";
@@ -11,6 +11,13 @@ import { saeubere } from "./text.ts";
 export const HOECHSTENS_BYTES = 20 * 1024 * 1024;
 
 function bytes(datei: string): Uint8Array {
+  try {
+    const frei = ausFreigabe(datei, HOECHSTENS_BYTES);
+    if (frei) return frei;
+  } catch (fehler) {
+    if (fehler instanceof Lesefehler) throw new SteuernFehler(`„${saeubere(datei, 80)}“: ${fehler.message}`);
+    throw fehler;
+  }
   const pfad = eingabepfad(datei);
   let groesse: number;
   try {

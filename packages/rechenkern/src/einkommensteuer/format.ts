@@ -1,0 +1,130 @@
+import type { Tag } from "../gemeinsam/datum.ts";
+import type { Cent } from "../gemeinsam/geld.ts";
+
+export const EST_FORMAT = "steuern-einkommensteuer/1";
+
+/** Fälle mit eigenen Regeln. Jede Frage braucht ein Ja oder Nein, „ja“ bricht ab. Bei einer gemeinsamen Erklärung gelten sie für beide. */
+export const EST_AUSSCHLUESSE = {
+  partnerGestorben: "Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.",
+  ehepaarGetrenntVeranlagt: "Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.",
+  ausland: "Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.",
+  rente: "Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.",
+  kapitalOhneDatei: "Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.",
+  weitereEinkuenfte: "Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.",
+  weitererBetrieb: "Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibt Land- und Forstwirtschaft.",
+  betriebsende: "Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.",
+  verluste: "Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.",
+  alter: "Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).",
+  ohneRentenversicherung: "Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht.",
+  parteispenden: "Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.",
+  riester: "Du zahlst in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und willst das absetzen.",
+  kuenstlersozialkasse: "Du bist über die Künstlersozialkasse versichert.",
+  vorausgezahlt: "Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.",
+  weitereSonderausgaben: "Du willst Kosten für eine eigene erste Ausbildung, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.",
+  unterhalt: "Du willst Unterhalt an Angehörige absetzen, z. B. an Eltern oder an ein Kind, für das es kein Kindergeld mehr gibt.",
+  besondereKinder: "Es geht um Enkel, oder ein Freibetrag für ein Kind wurde zwischen Eltern, Stief- oder Großeltern übertragen oder anders als je zur Hälfte aufgeteilt.",
+  energetisch: "Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).",
+  steuerabzug: "Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.",
+  sonderregeln: "Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).",
+} as const;
+export type EstAusschluss = keyof typeof EST_AUSSCHLUESSE;
+
+export type Gewerbesteuerangabe =
+  /** Werte aus den Bescheiden */
+  | { art: "bescheid"; messbetrag: Cent; zuZahlen: Cent }
+  /** Bescheide fehlen noch, aus Gewinn und Hebesatz geschätzt */
+  | { art: "hebesatz"; hebesatz: number };
+
+export const KRANKENVERSICHERUNGEN = ["arbeitnehmer", "gesetzlich", "privat"] as const;
+export interface Krankenversicherung {
+  /** arbeitnehmer: gesetzlich, der Arbeitgeber führt den Beitrag ab. gesetzlich: selbst gezahlt. */
+  art: (typeof KRANKENVERSICHERUNGEN)[number];
+  /** privat: nur der Teil für den Basisschutz */
+  beitraege: Cent;
+  erstattet: Cent;
+  /** Steuerfreier Zuschuss des Arbeitgebers, mindert den Basisschutz */
+  zuschuss: Cent;
+  /** Nur gesetzlich: Der Beitrag schließt einen Anspruch auf Krankengeld ein. */
+  krankengeld: boolean;
+  wahlleistungen: Cent;
+}
+
+export const GEHBEHINDERUNGEN = ["nein", "G", "aG"] as const;
+export interface Behinderung {
+  /** 0, wenn nur „hilflosOderBlind“ festgestellt ist */
+  grad: number;
+  merkzeichen: (typeof GEHBEHINDERUNGEN)[number];
+  hilflosOderBlind: boolean;
+}
+
+export interface EstPerson {
+  name: string;
+  kirchensteuerpflichtig: boolean;
+  /** Welche Dateien mit --anlage dazugehören */
+  anlagen: {
+    /** Name der Firma in der Buchungsdatei */
+    betrieb: string | null;
+    lohn: boolean;
+    kapital: boolean;
+    krypto: boolean;
+    /** „objekt“ aus jeder Vermietungsdatei */
+    vermietung: string[];
+  };
+  /** Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, soweit es nicht auf der Lohnsteuerbescheinigung steht */
+  lohnersatz: Cent;
+  altersvorsorge: { arbeitnehmeranteil: Cent; arbeitgeberanteil: Cent; gesetzlicheRente: Cent; versorgungswerk: Cent; basisrente: Cent };
+  krankenversicherung: Krankenversicherung;
+  pflegeversicherung: { beitraege: Cent; erstattet: Cent; zuschuss: Cent };
+  /** Andere übernehmen Krankheitskosten oder zahlen steuerfrei mit (§ 10 Abs. 4 Satz 2 EStG) */
+  krankheitskostenAnspruch: boolean;
+  weitereVorsorge: { arbeitslosigkeit: Cent; erwerbsunfaehigkeit: Cent; unfallHaftpflichtRisikoleben: Cent };
+  behinderung: Behinderung | null;
+  hinterbliebenenPauschbetrag: boolean;
+  /** null bei Freiberuflern und ohne Betrieb */
+  gewerbesteuer: Gewerbesteuerangabe | null;
+}
+
+export const GRUENDE_AB_18 = ["ausbildung", "arbeitslos", "behinderung"] as const;
+export interface EstKind {
+  name: string;
+  geboren: Tag;
+  /** Monate mit Anspruch auf Kindergeld */
+  monate: number;
+  grundAb18: (typeof GRUENDE_AB_18)[number] | null;
+  /** voll: gemeinsames Kind bei gemeinsamer Erklärung, oder der andere Elternteil ist tot oder lebt im Ausland. Sonst halb. */
+  freibetraege: "voll" | "halb";
+  /** Monate, in denen das Kind bei dir wohnte und sonst kein Erwachsener */
+  monateAlleinerziehend: number;
+  betreuungskosten: Cent;
+  schulgeld: Cent;
+  /** Monate, in denen das volljährige Kind in Ausbildung war und auswärts wohnte */
+  monateAuswaerts: number;
+  krankenversicherung: { kranken: Cent; pflege: Cent };
+  behinderung: Behinderung | null;
+}
+
+export const BELASTUNGEN = ["krankheit", "pflege", "behinderung", "sonstige"] as const;
+export interface Belastung { art: (typeof BELASTUNGEN)[number]; aufwendungen: Cent; erstattet: Cent }
+
+export interface Pflege {
+  /** 5 zählt wie 4 */
+  pflegegrad: number;
+  /** Merkzeichen H */
+  hilflos: boolean;
+  /** Alle, die unbezahlt pflegen, mit dir */
+  pflegende: number;
+}
+
+export interface Einkommensteuerangaben {
+  jahr: number;
+  veranlagung: "einzeln" | "zusammen";
+  personen: EstPerson[];
+  kinder: EstKind[];
+  spenden: Cent;
+  kirchensteuer: { gezahlt: Cent; erstattet: Cent };
+  belastungen: Belastung[];
+  pflege: Pflege[];
+  /** Nur Arbeitskosten, mit Rechnung und überwiesen */
+  haushalt: { minijob: Cent; dienste: Cent; handwerker: Cent };
+  vorauszahlungen: { einkommensteuer: Cent; solidaritaetszuschlag: Cent };
+}

@@ -227,13 +227,12 @@ ${aufgabenbetrag(a)}</div>
 }
 
 const FEHLENDE_FRISTEN = [
-  "Steuererklärungen für 2027, denn EÜR und Jahresabschluss gehen für dieses Jahr noch nicht",
   "Vorauszahlungen für Einkommensteuer, Körperschaftsteuer und Gewerbesteuer",
   "Sondervorauszahlung bei Dauerfristverlängerung, einmal im Jahr",
   "Zusammenfassende Meldung",
   "Lohnsteuer",
   "Jahresabschluss bei UG und GmbH ohne Holdingdatei, den rechnet „pnpm steuern gmbh“",
-  "Fristen aus Bescheiden",
+  "Fristen aus Bescheiden, die rechnet „pnpm steuern bescheid“",
   "Fristverlängerungen vom Finanzamt",
 ];
 

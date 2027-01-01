@@ -1,16 +1,28 @@
 import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
-  E_BILANZ_HINWEIS, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSchenkung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
-  bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
+  E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleGmbhEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, leseVermietung, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
+  berechneAktienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
+  berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
+  berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
+  berechneSchenkung,
 } from "@steuern/rechenkern";
-import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
+import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
+import { aktienvergleichText } from "./ausgabe-aktienvergleich.ts";
+import { altersvorsorgedepotText } from "./ausgabe-altersvorsorgedepot.ts";
+import { anlageKapText } from "./ausgabe-anlage-kap.ts";
+import { anlageNText } from "./ausgabe-anlage-n.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
+import { bescheidText } from "./ausgabe-bescheid.ts";
+import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
 import { gmbhText } from "./ausgabe-gmbh.ts";
 import { holdingText } from "./ausgabe-holding.ts";
+import { kryptoText } from "./ausgabe-krypto.ts";
 import { anzeigeText, schenkungText } from "./ausgabe-schenkung.ts";
 import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
+import { anlageVText } from "./ausgabe-vermietung.ts";
 import { PDF_GRENZEN, istPdf, rechnungsdatenAusPdf } from "./pdf.ts";
 import { xmlAlsText } from "./xmltext.ts";
 import { kontoText } from "./konto/ausgabe.ts";
@@ -24,13 +36,23 @@ const HILFE = `Aufruf:
   pnpm steuern zm      <datei> --zeitraum 2026-Q1 [--json | --csv]
   pnpm steuern ust-jahr <datei> [--json]
   pnpm steuern euer    <datei> [--json]
+  pnpm steuern est     <datei> [--anlage <datei> ...] [--json]
   pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
-  pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste]
+  pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste | --ebilanz]
+  pnpm steuern bescheid <datei> [--json]
   pnpm steuern rechnung <datei> [--bild-brutto 385,56] [--json]
   pnpm steuern konto   <datei> --auszug <auszug> [--auszug <auszug> ...] [--angaben <kontoangaben>] [--json]
   pnpm steuern anteilstausch <datei> [--json | --schreiben]
+  pnpm steuern anlage-v <datei> [--json]
+  pnpm steuern krypto  <datei> --jahr 2026 [--json]
+  pnpm steuern aktienvergleich <datei> [--json]
+  pnpm steuern altersvorsorgedepot <datei> [--json]
+  pnpm steuern anlage-n <datei> [--json]
+  pnpm steuern anlage-kap <datei> [--json]
   pnpm steuern schenkung <datei> [--json | --schreiben]
   pnpm steuern umfang                      was unterstützt ist und was nicht
+  pnpm app     <ordner>                    zeigt deinen Steuerordner im Browser
+  pnpm mcp     <ordner>                    verbindet ein KI-Programm, siehe docs/mcp.md
 
 Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
 --xml: Voranmeldung als Datei zum Hochladen in „Mein ELSTER“. Speichern mit > ustva.xml. Es wird nichts versendet.
@@ -39,18 +61,32 @@ sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
 zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Frist.
 --csv: die Zeilen dieser Meldung für die Importfunktion in „Mein ELSTER“. Speichern mit > zm.csv. Es wird nichts versendet.
 ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
+est: Einkommensteuer und Soli für Alleinstehende, Paare und Familien, aus der Einkommensteuerdatei.
+--anlage: Datei mit Einkünften dazu: Buchungsdatei, Lohn, Vermietung, Kapitalerträge oder Krypto. Mehrmals möglich.
 gmbh: Jahresabschluss und Steuern einer GmbH oder UG mit laufendem Geschäft, aus Buchungsdatei und Abschlussdatei.
+bescheid: Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist.
 --auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
-schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel und Frist für die Anzeige.
+anlage-n: Lohn und Werbungskosten von Angestellten, verglichen mit dem Pauschbetrag.
+anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, mit Abgeltungsteuer.
 --schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis oder Anzeige der Schenkung oder Erbschaft.
+anlage-v: Überschuss aus der Vermietung einer Wohnung oder eines Hauses, aus einer Vermietungsdatei.
+krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen für ein Jahr.
+aktienvergleich: Aktien privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.
+altersvorsorgedepot: Zulagen und Steuervorteil ab 2027, im Vergleich mit einem normalen Depot.
+schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel und Frist für die Anzeige.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
   --bild-brutto: Brutto, das du im Bild der Rechnung siehst. Wird mit den Daten verglichen.
   --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
 Das Format der Buchungsdatei steht in docs/buchungsdatei.md, das der Holdingdatei in docs/holdingdatei.md,
-das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md, das der Schenkungsdatei in docs/schenkungsdatei.md.
+das der Abschlussdatei in docs/abschlussdatei.md, das der Anteilstauschdatei in docs/anteilstauschdatei.md,
+das der Vermietungsdatei in docs/vermietungsdatei.md,
+das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
+das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
+das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
+das der Schenkungsdatei in docs/schenkungsdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -68,8 +104,9 @@ function heute(): string {
 function lies(datei: string): string {
   const pfad = eingabepfad(datei);
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(pfad));
+    return new TextDecoder("utf-8", { fatal: true }).decode(ausFreigabe(datei, MAX_BYTES) ?? readFileSync(pfad));
   } catch (fehler) {
+    if (fehler instanceof Lesefehler) throw new SteuernFehler(`„${datei}“: ${fehler.message}`);
     const grund = fehler instanceof TypeError ? "Sie ist nicht als UTF-8 gespeichert." : "Gibt es sie?";
     throw new SteuernFehler(`Die Datei „${pfad}“ lässt sich nicht lesen. ${grund}`);
   }
@@ -80,13 +117,14 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
+      options: { zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
   }
 }
 
+const VORLAEUFIG_JAHR = "Das Jahr ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
 const VORLAEUFIG = "Der Zeitraum ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
 
 function holding(inhalt: string, { json, saldenliste, ebilanz }: { json: boolean; saldenliste: boolean; ebilanz: boolean }): string {
@@ -94,7 +132,7 @@ function holding(inhalt: string, { json, saldenliste, ebilanz }: { json: boolean
   const abschluss = berechneHolding(daten);
   if (ebilanz) {
     const datei = erstelleEBilanz(daten, abschluss, heute());
-    process.stderr.write(`${E_BILANZ_HINWEIS}\n${FUSS}`);
+    process.stderr.write(`${E_BILANZ_HINWEIS}\n${E_BILANZ_HINWEIS_HOLDING}\n${FUSS}`);
     return datei;
   }
   if (saldenliste) {
@@ -117,9 +155,11 @@ function rechnung(datei: string, werte: Rechnungswerte): string {
   const pfad = eingabepfad(datei);
   let bytes: Buffer;
   try {
-    if (statSync(pfad).size > PDF_GRENZEN.bytes) throw new SteuernFehler("Datei nicht lesbar: Sie ist zu groß.");
-    bytes = readFileSync(pfad);
+    const frei = ausFreigabe(datei, PDF_GRENZEN.bytes);
+    if (!frei && statSync(pfad).size > PDF_GRENZEN.bytes) throw new SteuernFehler("Datei nicht lesbar: Sie ist zu groß.");
+    bytes = frei ?? readFileSync(pfad);
   } catch (fehler) {
+    if (fehler instanceof Lesefehler) throw new SteuernFehler(`„${datei}“: ${fehler.message}`);
     if (fehler instanceof SteuernFehler) throw fehler;
     throw new SteuernFehler(`Die Datei „${pfad}“ lässt sich nicht lesen. Gibt es sie?`);
   }
@@ -142,20 +182,40 @@ function anteilstausch(inhalt: string, { json, schreiben }: { json: boolean; sch
   return (schreiben ? schreibenText(ergebnis) : anteilstauschText(ergebnis)) + FUSS;
 }
 
+function anlageV(inhalt: string, { json }: { json: boolean }): string {
+  const ergebnis = berechneAnlageV(leseVermietung(inhalt));
+  if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG);
+  return json ? alsJson(ergebnis) : anlageVText(ergebnis) + FUSS;
+}
+
+function anlageN(inhalt: string, json: boolean): string {
+  const ergebnis = berechneAnlageN(leseAnlageN(inhalt));
+  if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG);
+  return json ? alsJson(ergebnis) : anlageNText(ergebnis) + FUSS;
+}
+
+function anlageKap(inhalt: string, json: boolean): string {
+  const ergebnis = berechneAnlageKap(leseAnlageKap(inhalt));
+  if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG);
+  return json ? alsJson(ergebnis) : anlageKapText(ergebnis) + FUSS;
+}
+
 function starte(args: string[]): string {
   const { values, positionals } = argumente(args);
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "schenkung", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "holding", "gmbh", "anteilstausch", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
   if (!mitZeitraum && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“ und „zm“.");
+  if (befehl === "krypto" && !/^20\d{2}$/.test(values.jahr ?? "")) throw new Aufruffehler("Bitte das Steuerjahr angeben, z. B. --jahr 2026.");
+  if (befehl !== "krypto" && values.jahr !== undefined) throw new Aufruffehler("--jahr gibt es nur bei „krypto“.");
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && befehl !== "gmbh" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“ und „gmbh“.");
-  if (befehl !== "holding" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“.");
+  if (befehl !== "holding" && befehl !== "gmbh" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“ und „gmbh“.");
   if (befehl !== "ustva" && values.xml) throw new Aufruffehler("--xml gibt es nur bei „ustva“.");
   if (befehl !== "zm" && values.csv) throw new Aufruffehler("--csv gibt es nur bei „zm“.");
   if (values.json && values.csv) throw new Aufruffehler("Bitte nur --json oder nur --csv angeben.");
@@ -167,8 +227,34 @@ function starte(args: string[]): string {
   if (befehl === "konto" && !values.auszug) throw new Aufruffehler("Bitte den Kontoauszug angeben, z. B. --auszug auszug.xml.");
   if (befehl === "gmbh" && values.angaben === undefined) throw new Aufruffehler("Bitte die Abschlussdatei angeben, z. B. --angaben abschluss-2026.json. Das Format steht in docs/abschlussdatei.md.");
   if (befehl !== "konto" && values.auszug) throw new Aufruffehler("--auszug gibt es nur bei „konto“.");
+  if (befehl !== "est" && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“.");
   if (befehl !== "konto" && befehl !== "gmbh" && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“ und „gmbh“.");
   if (befehl === "anteilstausch") return anteilstausch(lies(datei), values);
+  if (befehl === "anlage-v") return anlageV(lies(datei), values);
+  if (befehl === "krypto") {
+    const ergebnis = berechneKrypto(lies(datei), Number(values.jahr), heute());
+    if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG_JAHR);
+    return values.json ? alsJson(ergebnis) : kryptoText(ergebnis) + FUSS;
+  }
+  if (befehl === "aktienvergleich") {
+    const ergebnis = berechneAktienvergleich(lies(datei));
+    return values.json ? alsJson(ergebnis) : aktienvergleichText(ergebnis) + FUSS;
+  }
+  if (befehl === "altersvorsorgedepot") {
+    const ergebnis = berechneAltersvorsorgedepot(lies(datei));
+    return values.json ? alsJson(ergebnis) : altersvorsorgedepotText(ergebnis) + FUSS;
+  }
+  if (befehl === "bescheid") {
+    const vergleich = vergleicheBescheid(leseBescheid(lies(datei)), heute());
+    return values.json ? alsJson(vergleich) : bescheidText(vergleich) + FUSS;
+  }
+  if (befehl === "est") {
+    const ergebnis = berechneEinkommensteuer(leseEinkommensteuer(lies(datei)), (values.anlage ?? []).map(lies), heute());
+    if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG_JAHR);
+    return values.json ? alsJson(ergebnis) : einkommensteuerText(ergebnis) + FUSS;
+  }
+  if (befehl === "anlage-n") return anlageN(lies(datei), values.json);
+  if (befehl === "anlage-kap") return anlageKap(lies(datei), values.json);
   if (befehl === "schenkung") {
     const ergebnis = berechneSchenkung(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : (values.schreiben ? anzeigeText(ergebnis) : schenkungText(ergebnis)) + FUSS;
@@ -187,7 +273,13 @@ function starte(args: string[]): string {
   }
 
   if (befehl === "gmbh") {
-    const abschluss = berechneGmbh(buchhaltung, leseAbschlussangaben(lies(values.angaben ?? "")));
+    const angaben = leseAbschlussangaben(lies(values.angaben ?? ""));
+    const abschluss = berechneGmbh(buchhaltung, angaben);
+    if (values.ebilanz) {
+      const datei = erstelleGmbhEBilanz(buchhaltung, angaben, abschluss, heute());
+      process.stderr.write(`${[E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, ...hinweise.map((h) => `Hinweis: ${h}`), ...abschluss.hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
+      return datei;
+    }
     if (values.saldenliste) {
       process.stderr.write(FUSS);
       return saldenlisteCsv(abschluss.saldenliste);

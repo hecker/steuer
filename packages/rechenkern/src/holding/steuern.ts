@@ -4,7 +4,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT, type Prozent } from "./format.ts";
 
 /** Sätze wie 5,5 % als ganze Hundertstel, damit nie mit Kommazahlen gerechnet wird. */
-function hundertstel(satz: number): number {
+export function hundertstel(satz: number): number {
   const ganz = Math.round(satz * 100);
   if (Math.abs(ganz - satz * 100) > 1e-6) throw new SteuernFehler(`Interner Fehler: Satz ${satz} ist zu genau.`);
   return ganz;

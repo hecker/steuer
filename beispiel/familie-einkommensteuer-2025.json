@@ -1,0 +1,164 @@
+{
+  "format": "steuern-einkommensteuer/1",
+  "jahr": 2025,
+  "ausschluss": {
+    "partnerGestorben": false,
+    "ehepaarGetrenntVeranlagt": false,
+    "ausland": false,
+    "rente": false,
+    "kapitalOhneDatei": false,
+    "weitereEinkuenfte": false,
+    "weitererBetrieb": false,
+    "betriebsende": false,
+    "verluste": false,
+    "alter": false,
+    "ohneRentenversicherung": false,
+    "parteispenden": false,
+    "riester": false,
+    "kuenstlersozialkasse": false,
+    "vorausgezahlt": false,
+    "weitereSonderausgaben": false,
+    "unterhalt": false,
+    "besondereKinder": false,
+    "energetisch": false,
+    "steuerabzug": false,
+    "sonderregeln": false
+  },
+  "veranlagung": "zusammen",
+  "personen": [
+    {
+      "name": "Mara Beispiel (erfunden)",
+      "kirchensteuerpflichtig": false,
+      "anlagen": {
+        "betrieb": null,
+        "lohn": true,
+        "kapital": false,
+        "krypto": false,
+        "vermietung": []
+      },
+      "lohnersatz": "0,00",
+      "altersvorsorge": {
+        "arbeitnehmeranteil": "5394,00",
+        "arbeitgeberanteil": "5394,00",
+        "gesetzlicheRente": "0,00",
+        "versorgungswerk": "0,00",
+        "basisrente": "0,00"
+      },
+      "krankenversicherung": {
+        "art": "arbeitnehmer",
+        "beitraege": "4959,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00",
+        "krankengeld": true,
+        "wahlleistungen": "0,00"
+      },
+      "pflegeversicherung": {
+        "beitraege": "986,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00"
+      },
+      "krankheitskostenAnspruch": true,
+      "weitereVorsorge": {
+        "arbeitslosigkeit": "754,00",
+        "erwerbsunfaehigkeit": "0,00",
+        "unfallHaftpflichtRisikoleben": "0,00"
+      },
+      "behinderung": null,
+      "hinterbliebenenPauschbetrag": false,
+      "gewerbesteuer": null
+    },
+    {
+      "name": "Jonas Beispiel (erfunden)",
+      "kirchensteuerpflichtig": false,
+      "anlagen": {
+        "betrieb": "Atelier Beispiel (erfunden)",
+        "lohn": false,
+        "kapital": false,
+        "krypto": false,
+        "vermietung": [
+          "Musterweg 4, Wohnung 3, Beispielstadt"
+        ]
+      },
+      "lohnersatz": "0,00",
+      "altersvorsorge": {
+        "arbeitnehmeranteil": "0,00",
+        "arbeitgeberanteil": "0,00",
+        "gesetzlicheRente": "0,00",
+        "versorgungswerk": "0,00",
+        "basisrente": "0,00"
+      },
+      "krankenversicherung": {
+        "art": "gesetzlich",
+        "beitraege": "4200,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00",
+        "krankengeld": false,
+        "wahlleistungen": "0,00"
+      },
+      "pflegeversicherung": {
+        "beitraege": "600,00",
+        "erstattet": "0,00",
+        "zuschuss": "0,00"
+      },
+      "krankheitskostenAnspruch": false,
+      "weitereVorsorge": {
+        "arbeitslosigkeit": "0,00",
+        "erwerbsunfaehigkeit": "0,00",
+        "unfallHaftpflichtRisikoleben": "0,00"
+      },
+      "behinderung": null,
+      "hinterbliebenenPauschbetrag": false,
+      "gewerbesteuer": null
+    }
+  ],
+  "kinder": [
+    {
+      "name": "Lea",
+      "geboren": "2016-05-20",
+      "monate": 12,
+      "grundAb18": null,
+      "freibetraege": "voll",
+      "monateAlleinerziehend": 0,
+      "betreuungskosten": "0,00",
+      "schulgeld": "0,00",
+      "monateAuswaerts": 0,
+      "krankenversicherung": {
+        "kranken": "0,00",
+        "pflege": "0,00"
+      },
+      "behinderung": null
+    },
+    {
+      "name": "Tim",
+      "geboren": "2021-09-03",
+      "monate": 12,
+      "grundAb18": null,
+      "freibetraege": "voll",
+      "monateAlleinerziehend": 0,
+      "betreuungskosten": "4000,00",
+      "schulgeld": "0,00",
+      "monateAuswaerts": 0,
+      "krankenversicherung": {
+        "kranken": "0,00",
+        "pflege": "0,00"
+      },
+      "behinderung": null
+    }
+  ],
+  "spenden": "200,00",
+  "kirchensteuer": {
+    "gezahlt": "0,00",
+    "erstattet": "0,00"
+  },
+  "belastungen": [],
+  "pflege": [],
+  "haushalt": {
+    "minijob": "0,00",
+    "dienste": "0,00",
+    "handwerker": "1000,00"
+  },
+  "vorauszahlungen": {
+    "einkommensteuer": "0,00",
+    "solidaritaetszuschlag": "0,00"
+  }
+}

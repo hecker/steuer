@@ -1,0 +1,17 @@
+export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)",
+  "Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)",
+  "Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs",
+  "Einkünfte aus dem Ausland, außer Kapitalerträgen aus der Datei zur Anlage KAP",
+  "Private Verkäufe außer Krypto, Anteile an Personengesellschaften, Land- und Forstwirtschaft",
+  "Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester",
+  "Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)",
+  "Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln",
+  "Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)",
+  "Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest",
+  "Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005",
+  "Günstigerprüfung nach altem Recht für Vorsorgebeiträge, Beiträge an Versicherer im Ausland",
+  "Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden",
+  "Zinsen, Verspätungszuschlag und Säumniszuschlag",
+  "Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid",
+];

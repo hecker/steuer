@@ -1,0 +1,32 @@
+{
+  "jahr": 2026,
+  "thema": "anlage-n",
+  "quellen": {
+    "estg9": {"titel": "§ 9 EStG in der Fassung für 2026 (Amtliches Lohnsteuer-Handbuch)", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-9/inhalt.html", "geprueft": "2027-01-01"},
+    "estg9a": {"titel": "§ 9a EStG in der Fassung für 2026 (Amtliches Lohnsteuer-Handbuch)", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-9a/inhalt.html", "geprueft": "2027-01-01"},
+    "lstr91": {"titel": "R 9.1 LStR (Amtliches Lohnsteuer-Handbuch 2026)", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-9/r-9-1.html", "geprueft": "2027-01-01"},
+    "lstr912": {"titel": "R 9.12 LStR (Amtliches Lohnsteuer-Handbuch 2026)", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-9/r-9-12.html", "geprueft": "2027-01-01"},
+    "tabelle": {"titel": "Tabellarische Übersicht der Beträge (Amtliches Lohnsteuer-Handbuch 2026)", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/tabellarische-Uebersicht/inhalt.html", "geprueft": "2027-01-01"},
+    "pendeln": {"titel": "BMF-Schreiben zu den Entfernungspauschalen vom 18.11.2021 (Amtliches Lohnsteuer-Handbuch 2026, Anhang 14)", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/B-Anhaenge/Anhang-14/anhang-14.html", "geprueft": "2027-01-01", "hinweis": "Die Beispiele rechnen noch mit den alten Sätzen. Der Satz für 2026 steht in § 9 EStG."}
+  },
+  "werte": {
+    "entfernungErste": {"wert": 38, "einheit": "Cent je Kilometer", "text": "Entfernungspauschale für die ersten 20 Kilometer einfache Entfernung, je Arbeitstag", "quelle": "estg9", "stelle": "Abs. 1 Satz 3 Nr. 4 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "entfernungWeitere": {"wert": 38, "einheit": "Cent je Kilometer", "text": "Entfernungspauschale ab dem 21. Kilometer, je Arbeitstag. Ab 2026 gleich hoch wie für die ersten 20 Kilometer", "quelle": "estg9", "stelle": "Abs. 1 Satz 3 Nr. 4 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "entfernungErsteKilometer": {"wert": 20, "einheit": "Kilometer", "text": "So viele Kilometer zählen als erste Kilometer. Seit 2026 ohne Wirkung, weil der Satz ab dem ersten Kilometer gleich ist", "quelle": "pendeln", "stelle": "Rz. 22", "geprueft": "2027-01-01", "status": "belegt"},
+    "entfernungHoechstbetrag": {"wert": 450000, "einheit": "Cent", "text": "Höchstbetrag im Jahr für Wege ohne eigenes oder überlassenes Auto", "quelle": "estg9", "stelle": "Abs. 1 Satz 3 Nr. 4 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "homeofficeProTag": {"wert": 600, "einheit": "Cent", "text": "Tagespauschale je Tag Homeoffice", "quelle": "tabelle", "stelle": "§ 4 Abs. 5 Satz 1 Nr. 6c EStG, über § 9 Abs. 5 EStG auch für Arbeitnehmer", "geprueft": "2027-01-01", "status": "belegt"},
+    "homeofficeMax": {"wert": 126000, "einheit": "Cent", "text": "Tagespauschale, höchstens im Jahr", "quelle": "tabelle", "stelle": "§ 4 Abs. 5 Satz 1 Nr. 6c EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "gwgGrenzeNetto": {"wert": 80000, "einheit": "Cent", "text": "Arbeitsmittel bis zu diesem Preis ohne Umsatzsteuer: voller Abzug im Jahr des Kaufs", "quelle": "lstr912", "stelle": "Satz 1, § 9 Abs. 1 Satz 3 Nr. 7 Satz 2 und § 6 Abs. 2 EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "telefonAnteil": {"wert": 20, "einheit": "Prozent", "text": "Telefon und Internet ohne Einzelnachweis, Anteil an der Rechnung", "quelle": "lstr91", "stelle": "Abs. 5 Satz 4", "geprueft": "2027-01-01", "status": "belegt"},
+    "telefonMaxMonat": {"wert": 2000, "einheit": "Cent", "text": "Telefon und Internet ohne Einzelnachweis, höchstens je Monat", "quelle": "lstr91", "stelle": "Abs. 5 Satz 4", "geprueft": "2027-01-01", "status": "belegt"},
+    "reiseKilometerAuto": {"wert": 30, "einheit": "Cent je Kilometer", "text": "Dienstreise mit dem eigenen Auto, je gefahrenem Kilometer", "quelle": "tabelle", "stelle": "§ 9 Abs. 1 Satz 3 Nr. 4a EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "reiseKilometerAndere": {"wert": 20, "einheit": "Cent je Kilometer", "text": "Dienstreise mit einem anderen eigenen Motorfahrzeug, je gefahrenem Kilometer", "quelle": "tabelle", "stelle": "§ 9 Abs. 1 Satz 3 Nr. 4a EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "verpflegungVoll": {"wert": 2800, "einheit": "Cent", "text": "Verpflegungspauschale im Inland bei 24 Stunden Abwesenheit", "quelle": "estg9", "stelle": "Abs. 4a Satz 3 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "verpflegungTeil": {"wert": 1400, "einheit": "Cent", "text": "Verpflegungspauschale im Inland am An- und Abreisetag und bei mehr als 8 Stunden ohne Übernachtung", "quelle": "estg9", "stelle": "Abs. 4a Satz 3 Nr. 2 und 3", "geprueft": "2027-01-01", "status": "belegt"},
+    "kuerzungFruehstueck": {"wert": 20, "einheit": "Prozent der vollen Pauschale", "text": "Kürzung für ein gestelltes Frühstück", "quelle": "estg9", "stelle": "Abs. 4a Satz 8", "geprueft": "2027-01-01", "status": "belegt"},
+    "kuerzungHauptmahlzeit": {"wert": 40, "einheit": "Prozent der vollen Pauschale", "text": "Kürzung für ein gestelltes Mittag- oder Abendessen", "quelle": "estg9", "stelle": "Abs. 4a Satz 8", "geprueft": "2027-01-01", "status": "belegt"},
+    "pauschbetrag": {"wert": 123000, "einheit": "Cent", "text": "Arbeitnehmer-Pauschbetrag, höchstens bis zur Höhe der Einnahmen", "quelle": "estg9a", "stelle": "Satz 1 Nr. 1 Buchst. a und Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "gewerkschaftZusaetzlich": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Beiträge an Gewerkschaften zählen zusätzlich zum Pauschbetrag", "quelle": "estg9a", "stelle": "Satz 3", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}

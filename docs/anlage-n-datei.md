@@ -1,0 +1,94 @@
+# Die Datei für die Anlage N
+
+Für Angestellte, 2025 und 2026: Lohn laut Lohnsteuerbescheinigung, Werbungskosten und der Vergleich mit dem Arbeitnehmer-Pauschbetrag. Je Person eine Datei. Die Einkommensteuer selbst rechnet `est`, mit dieser Datei als `--anlage`, siehe [Einkommensteuerdatei](einkommensteuerdatei.md).
+
+Fertiges Beispiel: [`anlage-n-2026.json`](../beispiel/anlage-n-2026.json). Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
+
+```sh
+pnpm steuern anlage-n <datei>          # zum Lesen
+pnpm steuern anlage-n <datei> --json   # zur Weiterverarbeitung
+```
+
+Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`. Jedes Feld ist Pflicht, wenn nicht anders gesagt. Alles Unbekannte bricht ab. Gibt es in einer Liste nichts, schreib `[]`, bei Beträgen `"0,00"`.
+
+## Kopf
+
+| Feld | Bedeutung |
+| --- | --- |
+| `format`, `jahr` | `"steuern-anlage-n/1"`, 2025 oder 2026 |
+| `name` | Name für die Überschrift |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Namen stehen im Beispiel, die Bedeutung in [`format.ts`](../packages/rechenkern/src/anlage-n/format.ts) |
+
+## `lohnsteuerbescheinigungen`
+
+Je Bescheinigung ein Eintrag. Die Nummern stehen auf der Bescheinigung.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `arbeitgeber`, `steuerklasse` | Name und 1 bis 6 |
+| `bruttoarbeitslohn` | Nr. 3 |
+| `lohnsteuer`, `solidaritaetszuschlag`, `kirchensteuer` | Nr. 4, 5 und 6 |
+| `lohnersatz` | Nr. 15: Kurzarbeitergeld, Zuschuss zum Mutterschaftsgeld und Ähnliches |
+| `fahrtkostenSteuerfrei`, `fahrtkostenPauschal` | Nr. 17 und 18: Zuschüsse zum Arbeitsweg. Sie mindern die Entfernungspauschale |
+
+## `arbeitswege`
+
+Je Arbeitsstätte ein Eintrag. Fährst du einen Teil des Jahres anders, z. B. erst Auto, dann Bahn, mach zwei Einträge mit demselben Namen.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `name`, `tage` | Arbeitsstätte und Tage, an denen du wirklich dort warst. Urlaub, Krankheit und Homeoffice zählen nicht |
+| `kilometer` | **einfache** Entfernung, kürzeste Straßenverbindung, abgerundet auf volle Kilometer |
+| `davonAuto` | Teil davon mit eigenem Auto oder Firmenwagen. Als Mitfahrer `0` |
+| `kostenOeffentliche` | was Bus und Bahn im ganzen Jahr gekostet haben. Zählt nur, wenn es mehr ist als die Pauschale |
+
+2025 gibt es 0,30 € für die ersten 20 Kilometer und 0,38 € ab dem 21., 2026 0,38 € ab dem ersten. Ohne Auto zählen höchstens 4.500 € im Jahr.
+
+## `homeoffice`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `tageOhneBetrieb` | Tage, an denen du überwiegend zu Hause gearbeitet hast und **nicht** im Betrieb warst |
+| `tageOhneAnderenArbeitsplatz` | nur, wenn dir für diese Arbeit **dauerhaft** kein anderer Platz zur Verfügung steht, z. B. Lehrkräfte. Dann zählen auch Tage, an denen du im Betrieb warst. Ein geteilter Schreibtisch reicht nicht |
+
+Jeder Tag steht nur in einem der beiden Felder. 6 € je Tag, höchstens 1.260 € im Jahr.
+
+## `arbeitsmittel`
+
+| Feld | Bedeutung |
+| --- | --- |
+| `name`, `datum` | was und Tag des Kaufs |
+| `preis` | mit Umsatzsteuer |
+| `preisNetto` | ohne Umsatzsteuer, Pflicht bei `sofort` |
+| `beruflich` | beruflicher Anteil in Prozent, ohne Anführungszeichen |
+| `abzug` | `sofort`: bis 800 € ohne Umsatzsteuer, ganz im Jahr des Kaufs. `digital`: Computer, Zubehör und Software, ganz im Jahr des Kaufs. `verteilen`: auf die Nutzungsdauer |
+| `nutzungsdauer` | nur bei `verteilen`: Jahre laut amtlicher AfA-Tabelle. Im ersten Jahr zählt ab dem Monat des Kaufs. Auch in den Folgejahren eintragen |
+
+## `telefon`
+
+Nur mit Rechnung und nur, wenn du beruflich telefonierst oder das Internet nutzt. Je Monat ein Eintrag mit `monat` (1 bis 12), `betrag` (alle Rechnungen des Monats) und `ersetzt` (vom Arbeitgeber steuerfrei). Es zählen 20 %, höchstens 20 € je Monat.
+
+## `reisen`
+
+Dienstreisen im Inland, je Reise ein Eintrag.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `name` | Anlass und Ort |
+| `fahrzeug`, `kilometer` | `auto`, `anderes-motorfahrzeug` (z. B. Motorrad) oder `keines`, dazu die **gefahrenen** Kilometer hin und zurück. Mit Firmenwagen `keines` und `0` |
+| `fahrkarten`, `uebernachtung`, `nebenkosten` | tatsächliche Kosten. Das Frühstück gehört nicht in `uebernachtung` |
+| `tage` | je Kalendertag `art` (`ueber-8-stunden`, `an-oder-abreise`, `24-stunden`) und `mahlzeiten`, die der Arbeitgeber gestellt hat (`fruehstueck`, `mittagessen`, `abendessen`) |
+| `ersetztReisekosten`, `ersetztVerpflegung` | vom Arbeitgeber steuerfrei ersetzt |
+
+## Der Rest
+
+| Feld | Bedeutung |
+| --- | --- |
+| `fortbildungen`, `berufsverbaende`, `weitere` | je Eintrag `name` und `betrag`. Nur tatsächliche, selbst bezahlte Kosten |
+| `gewerkschaft` | Beitrag im Jahr. Ab 2026 zählt er zusätzlich zum Pauschbetrag, 2025 nicht |
+
+Für `weitere` gibt es keine Pauschalen: Manche Programme setzen z. B. 16 € für das Konto an. Dafür haben wir keine amtliche Quelle gefunden.
+
+## Ergebnis
+
+`abzug` sagt, ob Werbungskosten oder Pauschbetrag zählen, `einkuenfteCent` sind die Einkünfte aus nichtselbständiger Arbeit. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“.

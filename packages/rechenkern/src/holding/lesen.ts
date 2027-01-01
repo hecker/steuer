@@ -5,7 +5,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
-  ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, type EBilanzangaben, EIN_PROZENT, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
+  ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, type EBilanzangaben, EIN_PROZENT, type Gesellschaftsangaben, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
   HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Vorjahr,
   WANDLUNG_ANNAHMEN, type Wahlrechte, type Wertminderung, type Zahlung, ZINSMETHODEN, ZWECKE,
 } from "./format.ts";
@@ -330,16 +330,22 @@ function doppelte(werte: readonly string[]): string[] {
   return [...new Set(werte.filter((w, i) => werte.indexOf(w) !== i))];
 }
 
-function leseEBilanz(l: HoldingLeser, jahr: number): EBilanzangaben {
+export function leseGesellschaftsangaben(l: HoldingLeser, jahr: number): Gesellschaftsangaben {
   const steuernummer = l.text("steuernummer");
   if (!STEUERNUMMER.test(steuernummer)) l.melde(STEUERNUMMER_FALSCH);
   const plz = l.text("plz");
   if (!/^\d{5}$/.test(plz)) l.melde("„plz“ muss fünf Ziffern haben.");
   const vorjahrBeginn = l.tag("vorjahrBeginn");
   if (jahrVon(vorjahrBeginn) !== jahr - 1) l.melde(`„vorjahrBeginn“ muss im Jahr ${jahr - 1} liegen. Meist ist es "${tag(jahr - 1, 1, 1)}".`);
-  const angaben = {
+  return {
     steuernummer, plz, vorjahrBeginn,
     strasse: l.text("strasse"), hausnummer: l.text("hausnummer"), ort: l.text("ort"), geschaeftstaetigkeit: l.text("geschaeftstaetigkeit"),
+  };
+}
+
+function leseEBilanz(l: HoldingLeser, jahr: number): EBilanzangaben {
+  const angaben = {
+    ...leseGesellschaftsangaben(l, jahr),
     fruehereAbschreibungen: l.liste("fruehereAbschreibungen", (a) => ({ beteiligung: a.text("beteiligung"), betrag: a.groesserNull("betrag") })),
   };
   l.unbekannteFelder();

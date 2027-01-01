@@ -4,7 +4,7 @@ import {
   berechneAnteilstausch, berechneEuer, berechneHolding, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
 } from "@steuern/rechenkern";
 import { endungVon } from "./beleg.ts";
-import { type Inhalt, Lesefehler, dateistand, durchsuche, liesText } from "./ordner.ts";
+import { type Inhalt, Lesefehler, dateistand, durchsuche, liesText } from "@steuern/umgebung";
 
 export interface Frage {
   text: string;
@@ -159,10 +159,8 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
       const ergebnis = berechneAnteilstausch(gelesen.text, heute);
       return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis } };
     }
-    // Ergänzt nur die Buchungsdatei, allein gibt es nichts zu zeigen.
-    if (format?.startsWith("steuern-abschluss/")) return null;
-    // Dafür hat die App noch keine Seite, den Befehl „schenkung“ gibt es im Terminal.
-    if (format?.startsWith("steuern-schenkung/")) return null;
+    // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
+    if (format !== null && /^steuern-(abschluss|vermietung|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung)\//.test(format)) return null;
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);

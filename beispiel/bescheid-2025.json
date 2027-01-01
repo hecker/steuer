@@ -1,0 +1,45 @@
+{
+  "format": "steuern-bescheid/1",
+  "name": "Versicherungsmaklerei Beispiel (erfunden)",
+  "jahr": 2025,
+  "bescheiddatum": "2026-09-14",
+  "bekanntgabe": {
+    "weg": "post-inland",
+    "aufgabeZurPost": "2026-09-14",
+    "angekommen": "2026-09-16"
+  },
+  "rechtsbehelfsbelehrung": true,
+  "steuern": [
+    {
+      "steuer": "einkommensteuer",
+      "erklaert": "7587,00",
+      "festgesetzt": "7690,00",
+      "bezahlt": "6000,00",
+      "restLautBescheid": "1690,00"
+    },
+    {
+      "steuer": "solidaritaetszuschlag",
+      "erklaert": "0,00",
+      "festgesetzt": "0,00",
+      "bezahlt": "0,00",
+      "restLautBescheid": "0,00"
+    }
+  ],
+  "positionen": [
+    {
+      "text": "Einkünfte aus Gewerbebetrieb",
+      "erklaert": "75712,00",
+      "festgesetzt": "75712,00"
+    },
+    {
+      "text": "Spenden",
+      "erklaert": "300,00",
+      "festgesetzt": "0,00"
+    },
+    {
+      "text": "Zu versteuerndes Einkommen",
+      "erklaert": "60868,00",
+      "festgesetzt": "61132,00"
+    }
+  ]
+}

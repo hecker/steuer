@@ -1,0 +1,38 @@
+/** Skills und Dateiformate, gelesen aus denselben Dateien wie im Repo. */
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+
+const WURZEL = resolve(import.meta.dirname, "../../..");
+const FORMATE = ["buchungsdatei", "holdingdatei", "abschlussdatei", "anteilstauschdatei", "vermietungsdatei", "kryptodatei", "aktienvergleichsdatei", "altersvorsorgedatei", "bescheiddatei", "einkommensteuerdatei", "anlage-n-datei", "anlage-kap-datei", "schenkungsdatei", "kontoabgleich", "e-rechnung"];
+
+export interface Skill { name: string; titel: string; beschreibung: string }
+
+const lies = (datei: string): string => readFileSync(resolve(WURZEL, datei), "utf8").replaceAll("\r\n", "\n");
+const skilldatei = (name: string): string => `.agents/skills/${name}/SKILL.md`;
+
+export const SKILLS: readonly Skill[] = readdirSync(resolve(WURZEL, ".agents/skills")).sort().map((name) => {
+  const text = lies(skilldatei(name));
+  return { name, titel: /^# (.+)$/m.exec(text)?.[1] ?? name, beschreibung: /^description: (.+)$/m.exec(text)?.[1] ?? name };
+});
+
+/** Ein Skill „e-rechnung“ und eine Seite „docs/e-rechnung.md“ tragen denselben Namen. Deshalb heißen die Seiten wie ihre Datei. */
+export const ANLEITUNGEN: readonly string[] = [...SKILLS.map((s) => s.name), ...FORMATE.map((name) => `docs/${name}.md`)];
+
+const VORWORT = `Du arbeitest über den MCP-Server „steuern“ und hast vielleicht kein Terminal. Dann gilt für die Anleitung unten:
+
+- Statt „pnpm steuern <befehl> <datei>“ im Terminal rufst du das Werkzeug mit dem Namen des Befehls auf. Es gibt die Zahlen als JSON zurück, ohne „--json“.
+- Pfade gelten ab dem freigegebenen Ordner. Welche Dateien es gibt, zeigt „dateien“.
+- „docs/….md“ und andere Skills liest du mit „anleitung“. Installieren musst du nichts.
+- Der Server liest nur. Kannst du selbst keine Dateien schreiben, zeig dem Menschen den vollständigen Inhalt der Buchungsdatei und bitte ihn, sie im freigegebenen Ordner zu speichern.
+- Dateien für „Mein ELSTER“ und E-Bilanz (--xml, --csv, --ebilanz, --saldenliste) gibt es hier nicht. Die erzeugt der Mensch mit dem Programm im Terminal.
+- Der Server öffnet keine Belege als Bild oder PDF-Text. Was du nicht sehen kannst, erfragst du. Nie raten.
+
+---
+
+`;
+
+/** null, wenn es die Anleitung nicht gibt */
+export function anleitung(name: string): string | null {
+  if (!ANLEITUNGEN.includes(name)) return null;
+  return name.startsWith("docs/") ? lies(name) : VORWORT + lies(skilldatei(name)).replace(/^---\n[^]*?\n---\n+/, "");
+}

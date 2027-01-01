@@ -29,6 +29,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Umsatzsteuer: Über welchen Zeitraum die private Nutzung eines Computers versteuert wird, wenn er in der Einkommensteuer nur ein Jahr Nutzungsdauer hat. Der Zeitraum ist deshalb anzugeben. Bei Geräten unter 500 € netto nimmt das Programm den Kaufmonat.
 - EÜR: In welche Zeile die anteilige Abschreibung eines privaten Geräts gehört. Das Programm nimmt die übrigen Betriebsausgaben.
 - EÜR: Ob bei einem privaten Gerät mit weniger als 10 % betrieblicher Nutzung doch etwas abziehbar ist. R 4.7 EStR nennt keine Grenze, das BMF-Schreiben zu gemischten Kosten schon. Das Programm zieht nichts ab.
+- Einkommensteuer: Die Zeilen in Anlage S und Anlage G. Beide gibt es nur elektronisch, geprüft haben wir nur einen Nachbau. Für 2026 sind alle Zeilen offen, weil sie sich verschoben haben.
+- Einkommensteuer: Wie das Finanzamt jeden Abzug auf volle Euro rundet. Das Programm rundet jeden Betrag zu Gunsten des Menschen, wie es die Anleitung zum Vordruck erlaubt, und weist auf Abweichungen hin.
+- Einkommensteuer: Kirchensteuer wird nicht festgesetzt. Satz, Kappung und Sonderfälle stehen in Gesetzen der Länder und Beschlüssen der Kirchen.
+- Bescheid: Welche Regel gilt, wenn ein elektronischer Bescheid Ende 2025 datiert und Anfang 2026 bereitgestellt ist. Das Programm bricht ab.
+- Bescheid: Ob ein Feiertag, der nur in einzelnen Ländern gilt, am Ort des Finanzamts oder des Empfängers zählt. Das Programm verschiebt nichts und nennt den früheren, sicheren Tag.
 - E-Rechnung: Mit welchem Schlüssel eine berichtigte Rechnung zu kennzeichnen ist, ist technisch nicht abschließend festgelegt (BMF-Schreiben vom 15.10.2026, Rn. 20 und 21). Das Programm fragt nach und schlägt keine Buchung vor.
 - E-Rechnung: Ob ein Liefertag je Position in einem Erweiterungsfeld (BT-X-85) als Zeitpunkt der Leistung reicht, ist nicht geregelt (UStAE 14.5 Abs. 1 Satz 6 sagt nur, dass die Pflichtangaben im Kern stehen). Das Programm fragt nach und schlägt keine Vorsteuer vor.
 - E-Rechnung: Einfache PDF für Leistungen bis Ende 2026 erlaubt das Gesetz bis 31.12.2026 (§ 27 Abs. 38 Nr. 1 UStG), das Bundesfinanzministerium bis 30.06.2027 (Fragen und Antworten, Frage 11, ohne Bindungswirkung). Das Programm nennt beides.
@@ -44,9 +49,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.
 - GmbH und UG: Ob die Nutzungsdauer von einem Jahr für Computer und Software (BMF-Schreiben vom 22.02.2022) auch in der Handelsbilanz gilt. Das Schreiben regelt nur die Steuer. Das Programm nimmt sie für neue Geräte nicht an und verlangt die tatsächliche Nutzungsdauer.
 - GmbH und UG: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, wie bei der Holding.
-- E-Bilanz: Ob ERiC, das Prüfprogramm der Finanzverwaltung, die Datei annimmt. Geprüft ist sie gegen Schema und Rechenregeln der amtlichen Taxonomie 6.9. Die Liste der Mussfelder ist aus den Angaben der Taxonomie abgeleitet und mit einer amtlichen Beispieldatei verglichen.
+- E-Bilanz: Ob ERiC, das Prüfprogramm der Finanzverwaltung, die Datei annimmt. Geprüft ist sie gegen Schema und Rechenregeln der amtlichen Taxonomie, 6.9 für 2025 und 2026, 6.10 für 2027. Die Liste der Mussfelder ist aus den Angaben der Taxonomie abgeleitet und mit einer amtlichen Beispieldatei verglichen.
 - E-Bilanz: Ob für Jahresüberschuss und Bilanzgewinn in der Bilanz ein Kontennachweis nötig ist. Sie haben kein eigenes Konto, das Programm übermittelt deshalb keinen.
-- E-Bilanz: Zu welcher Position einzelne Konten gehören, ist nicht für jedes Konto amtlich geregelt, z. B. Soli bei Forderungen und Rückstellungen. Die Zuordnung steht in `2026/ebilanz.json`.
+- E-Bilanz: Zu welcher Position einzelne Konten gehören, ist nicht für jedes Konto amtlich geregelt, z. B. Soli bei Forderungen und Rückstellungen. Die Zuordnung steht in `2026/ebilanz.json` und `2027/ebilanz.json`.
+- E-Bilanz: Ob das Gehalt eines Gesellschafters in der Geschäftsführung getrennt zu übermitteln ist, wenn die Buchungsdatei es nicht trennt. Das Programm nennt es bei den übrigen Löhnen.
+- Jahresabschluss 2027: Die Werte sind der Stand vom 01.01.2027. Gesetze können sich noch rückwirkend ändern. Im Januar 2028 erneut prüfen.
 - Anteilstausch: Ob der letzte Nachweis noch verlangt wird, wenn er erst im achten Kalenderjahr fällig wäre. Das Programm rät dazu, ihn abzugeben.
 - Anteilstausch: Ob sich das Ende der Sperrfrist auf den nächsten Werktag verschiebt (§ 108 Abs. 3 AO). Für die Tage dazwischen steht „vorher klären“.
 - Anteilstausch: Ob es bei einem verpassten Nachweis Wiedereinsetzung gibt (§ 110 AO), und ob für den Einbringungsgewinn II der Freibetrag nach § 17 Abs. 3 EStG gilt. Das Programm zieht keinen ab.
@@ -57,6 +64,19 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anteilstausch: Lösen mehrere Ereignisse die Steuer aus, z. B. Rückzahlungen von Einlagen und ein Verkauf, ergeben alle Einbringungsgewinne II zusammen höchstens den ganzen Wertzuwachs bis zur Einbringung. Das folgt aus § 22 Abs. 2 Satz 1 und 3 UmwStG, ausdrücklich steht es dort nicht.
 - Anteilstausch: Löschung wegen Vermögenslosigkeit, Ablehnung der Insolvenz mangels Masse, Verzicht auf Darlehen und Verpfändung. Das Programm sagt „vorher klären“.
 - Anteilstausch: Folgen bei Auflösung der Holding, Verschmelzungen mit Antrag auf Billigkeit und Wechsel in eine andere Kapitalgesellschaft. Das Programm sagt „vorher klären“.
+- Anlage V: Alle Zeilen und das Runden für 2026. Vordruck und Anleitung haben wir nicht gefunden. Das Programm zeigt die Zeilen als offen und die Beträge mit Cent.
+- Anlage V 2025: Vordruck und Anleitung zum Hauptvordruck sind in Kopien eines Verlags und einer Bausparkasse gelesen, nicht auf einer Seite der Finanzverwaltung. Die Anleitung zur Anlage V selbst ist nicht gelesen.
+- Anlage V: Ob das Feld für die Kürzung bei verbilligter Vermietung Nachkommastellen nimmt. Das Programm nennt den Prozentsatz mit zwei Stellen und weist darauf hin.
+- Anlage V: Wie nach späteren Baukosten bei degressiver Abschreibung (§ 7 Abs. 5a EStG) weiter abzuschreiben ist. H 7.4 EStH nennt den Fall nicht. Das Programm bricht ab.
+- Anlage V: Ob die drei Jahre nach dem Kauf am gleichen Kalendertag oder am Tag davor enden. Das BMF-Schreiben vom 26.01.2026 (Rn. 62) sagt nur „taggenau“. Das Programm zählt den gleichen Kalendertag noch mit.
+- Anlage N: Alle Zeilen für 2026, den Vordruck haben wir am 01.01.2027 nicht gefunden. Die Zeilen für 2025 stammen aus einem Nachdruck auf der Seite eines Softwareanbieters.
+- Anlage N: Wie Beträge mit Cent in Felder für ganze Euro kommen. Das Programm zeigt Cent.
+- Anlage N: Ob bei weniger als 10 % beruflicher Nutzung eines Arbeitsmittels etwas abziehbar ist. Das Programm bricht ab.
+- Anlage N: Eine amtliche Quelle für die Pauschale von 16 € für Kontoführung. Das Programm kennt keine.
+- Anlage KAP: Alle Zeilen für 2026, und die Zeilen für 2025 nur aus einem Nachdruck. Auch hier ist offen, wie auf ganze Euro zu runden ist.
+- Anlage KAP: Ob Gewinne mit Aktien deutscher Firmen im ausländischen Depot in Zeile 18 oder 19 gehören.
+- Anlage KAP: Wie das Finanzamt die Steuer von 25 % auf Cent oder Euro rundet. Das Programm rundet kaufmännisch auf Cent.
+- Anlage KAP: Vorabpauschale und Teilfreistellung für Fonds in ausländischen Depots sind nicht recherchiert, das Programm bricht ab. Kirchensteuer auf Kapitalerträge ebenso.
 - Schenkung und Erbschaft: Ob eine Obergrenze nach § 14 Abs. 3 ErbStG mit Cent auf volle Euro gerundet wird. Das Programm schneidet nur Bruchteile von Cent ab.
 - Schenkung und Erbschaft: Ob ein Ereignis am Geburtstag noch zur jüngeren Altersstufe zählt (§ 17 Abs. 2 ErbStG: „mehr als 5 bis zu 10 Jahren“). Das Programm nimmt am Geburtstag noch die jüngere Stufe, ab dem 27. Geburtstag gibt es nichts mehr.
 

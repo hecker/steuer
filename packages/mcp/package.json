@@ -1,0 +1,7 @@
+{
+  "name": "@steuern/mcp",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "dependencies": { "@steuern/umgebung": "workspace:*" }
+}

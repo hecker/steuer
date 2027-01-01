@@ -187,9 +187,9 @@ test("Voranmeldung 2027 je Quartal warnt Gründer, 2026 nicht", () => {
   assert.doesNotMatch(hinweise(2026, { ...IST, gruendung: "2026-01-15" }), /jeden Monat/);
 });
 
-test("2027 ohne EÜR und Holding: klare Meldung, die Vorsteuer stimmt trotzdem", () => {
+test("2027 ohne EÜR, 2028 ohne Jahresabschluss: klare Meldung, die Vorsteuer stimmt trotzdem", () => {
   bricht(() => berechneEuer(lies(IST, null)), /EÜR: Das Steuerjahr 2027 wird nicht unterstützt/);
-  bricht(() => leseHolding(JSON.stringify({ format: "steuern-holding/1", jahr: 2027 })), /Holding: Das Steuerjahr 2027 wird nicht unterstützt/);
+  bricht(() => leseHolding(JSON.stringify({ format: "steuern-holding/1", jahr: 2028 })), /Jahresabschluss: Das Steuerjahr 2028 wird nicht unterstützt/);
   // Laptop 1.000 netto, 60 % betrieblich, anteilig: 60 % von 190,00 = 114,00. Vertrag 50 % von 19,00 = 9,50. Zusammen 123,50
   const nutzung = { gegenstand: "geraet", betrieblichProzent: 60, umsatzsteuer: "anteilig", einkommensteuer: "betrieb" };
   const buchungen = [

@@ -10,11 +10,19 @@
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
-| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
-| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026 |
+| **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
+| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
+| **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
+| **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
+| **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
+| **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
+| **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
+| **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 
 ## Was geht nicht?
@@ -101,6 +109,50 @@
 - Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden
 - Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe
 
+**Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien**
+
+- Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)
+- Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)
+- Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs
+- Einkünfte aus dem Ausland, außer Kapitalerträgen aus der Datei zur Anlage KAP
+- Private Verkäufe außer Krypto, Anteile an Personengesellschaften, Land- und Forstwirtschaft
+- Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
+- Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
+- Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
+- Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
+- Höhe der Kirchensteuer. Gezahlte Kirchensteuer wird abgezogen, die neue setzt das Finanzamt nach Landesrecht fest
+- Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
+- Günstigerprüfung nach altem Recht für Vorsorgebeiträge, Beiträge an Versicherer im Ausland
+- Gewerbesteuer mit Hinzurechnungen, Kürzungen, Verlusten oder mehreren Gemeinden, außer mit Werten aus den Bescheiden
+- Zinsen, Verspätungszuschlag und Säumniszuschlag
+- Neue Vorauszahlungen für das laufende Jahr. Sie stehen im Bescheid
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.
+- Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.
+- Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, außer Kapitalerträgen in der Datei zur Anlage KAP.
+- Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
+- Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.
+- Du hast privat ein Grundstück, GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte stehen in ihrer eigenen Datei.
+- Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer Personengesellschaft beteiligt, z. B. GbR, oder betreibt Land- und Forstwirtschaft.
+- Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.
+- Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.
+- Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).
+- Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht.
+- Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.
+- Du zahlst in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und willst das absetzen.
+- Du bist über die Künstlersozialkasse versichert.
+- Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.
+- Du willst Kosten für eine eigene erste Ausbildung, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.
+- Du willst Unterhalt an Angehörige absetzen, z. B. an Eltern oder an ein Kind, für das es kein Kindergeld mehr gibt.
+- Es geht um Enkel, oder ein Freibetrag für ein Kind wurde zwischen Eltern, Stief- oder Großeltern übertragen oder anders als je zur Hälfte aufgeteilt.
+- Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG).
+- Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer.
+- Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG).
+
+</details>
+
 **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer**
 
 - Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
@@ -145,7 +197,7 @@
 - Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht
 - Verlustrücktrag, Zinsschranke, Forschungszulage
 - Mittelgroße und große Gesellschaften
-- E-Bilanz-Datei, die gibt es nur für die kleine Holding
+- Handelsbilanz und Steuerbilanz mit verschiedenen Werten, auch in der E-Bilanz
 - Lohnabrechnung. Löhne und Sozialabgaben kommen fertig aus dem Lohnprogramm
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
@@ -176,6 +228,17 @@
 - Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).
 
 </details>
+
+**Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist**
+
+- Ob ein Einspruch sinnvoll ist oder Erfolg hat
+- Förmliche Zustellung, öffentliche Bekanntgabe, Übergabe im Finanzamt, Versand per Fax, E-Mail oder an eine Steuerberatung
+- Bescheide, die an mehrere Personen gehen, z. B. bei Zusammenveranlagung
+- Gewerbesteuerbescheid der Gemeinde und Kirchensteuer, dort gelten teils Regeln der Länder
+- Selbst berechnete Steuer, die das Finanzamt ohne Bescheid annimmt, z. B. Voranmeldung und Umsatzsteuer-Jahreserklärung. Die Frist läuft dann ab dem Eingang
+- Änderungen nach Ablauf der Frist, z. B. bei „Vorbehalt der Nachprüfung“, und Wiedereinsetzung bei verpasster Frist
+- Zinsen, Verspätungszuschlag, Säumniszuschlag, Kirchensteuer und neue Vorauszahlungen im selben Bescheid
+- Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
 
 **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)**
 
@@ -222,6 +285,169 @@
 
 </details>
 
+**Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses**
+
+- Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst
+- Mehrere Objekte in einer Datei. Jedes Haus und jede Eigentumswohnung braucht eine eigene Anlage V
+- Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht
+- Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden
+- Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre
+- Grundstück ohne Gebäude, Werbeflächen und Solaranlagen
+- Büro, Arbeitszimmer und Reisen mit Übernachtung für die Verwaltung. Ist die Wohnung deine erste Tätigkeitsstätte, weil du fast täglich dort bist, gelten auch für Fahrten andere Regeln
+- Gewinn aus dem Verkauf der Wohnung innerhalb von zehn Jahren
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise.
+- Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll.
+- Die Wohnung stand leer, und es wurde nicht ernsthaft ein Mieter gesucht.
+- Die Vermietung ist umsatzsteuerpflichtig.
+- Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.
+- Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).
+- Die Wohnung liegt im Ausland, oder du wohnst im Ausland.
+- Die Wohnung gehört mehreren Personen oder einer Gesellschaft, auch Ehepaaren gemeinsam.
+- Die Wohnung gehört zu einem Betrieb.
+- Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.
+- Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.
+- Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen.
+- Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert.
+- Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet.
+- Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.
+- Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.
+- Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück.
+- Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.
+
+</details>
+
+**Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen**
+
+- Verkäufe ab 2027, solange die geplante Änderung des Gesetzes nicht entschieden ist
+- Verrechnung mit Verlusten aus anderen Jahren
+- Die Einkommensteuer selbst. Dieser Befehl nennt nur, welcher Betrag zu versteuern ist, die Steuer rechnet „est“ mit dieser Datei
+- Gemeinsame Wallets mehrerer Personen. Jede Person braucht eine eigene Datei
+- Zeilen der Anlage SO
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Handel, der gewerblich sein kann, z. B. sehr häufig, mit Kredit oder für andere
+- Kryptowerte, die zu einer Firma gehören
+- Mining, Forging, eigener Validator oder Masternode
+- Futures, Optionen, Hebel- oder Margin-Handel, Leerverkäufe
+- Liquiditätspools, verpackte Kryptowerte (Wrapping), geliehene Kryptowerte
+- NFT, Utility-Token, Wertpapier-Token oder Kryptowerte aus einem ICO
+- Kryptowerte aus einem Hard Fork, oder ein Hard Fork bei deinem Bestand
+- Geschenkte, verschenkte, geerbte, gestohlene oder verlorene Kryptowerte
+- Airdrop, für den du nichts getan hast
+- Verkäufe, die du einzeln bestimmten Käufen zuordnen willst
+- Wohnsitz in den Jahren der Datei ganz oder zeitweise im Ausland
+
+</details>
+
+**Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen**
+
+- Beteiligungen ab 1 % an einer Firma, auch nur für kurze Zeit. Privat gilt dann § 17 EStG
+- Teileinkünfteverfahren und Günstigerprüfung mit dem persönlichen Steuersatz. Beides kann weniger Steuer bedeuten
+- Verkäufe vor dem letzten Jahr, Umschichtungen und Teilverkäufe
+- Gebühren für Kauf, Verkauf und Depot
+- Besonderheiten der UG, z. B. ihre Pflicht zur Rücklage
+- Andere Gründe für oder gegen eine Holding, z. B. Haftung, Erbschaft, Aufwand und Kosten der Auflösung
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Fonds und ETF. Für sie gilt das Investmentsteuergesetz mit eigenen Sätzen
+- Aktien ausländischer Firmen, bei denen ein anderer Staat Steuern auf die Dividende einbehält
+- Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien
+- Eine Holding, die Banken oder Finanzdienstleistern gehört oder selbst eine Bank oder ein Finanzdienstleister ist (§ 8b Abs. 7 KStG)
+- Andere Einnahmen, Verluste oder Kosten der Holding als in dieser Datei
+- Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste
+- Aktienkauf auf Kredit
+- Kirchensteuer
+- Verluste aus früheren Jahren oder aus anderen Geldanlagen
+- Wohnsitz oder Holding außerhalb Deutschlands, oder ein geplanter Wegzug
+
+</details>
+
+**Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen**
+
+- Beiträge über 1.800 € im Jahr. Sie sind erlaubt, aber nicht gefördert und werden anders besteuert
+- Lebenslange Rente, Garantieprodukte und eine Einmalzahlung zu Beginn (bis zu 30 % sind erlaubt)
+- Wechselnde Beiträge, Beitragspausen und Jahre ohne Anspruch auf Förderung
+- Vorabpauschale im normalen Depot. Ohne sie sieht das normale Depot etwas besser aus, als es ist
+- Abschlusskosten und Kosten je Beitrag oder Order
+- Kranken- und Pflegeversicherung auf die Auszahlung und die Werbungskostenpauschale von 102 €
+- Günstigerprüfung für Kapitalerträge und der genaue Steuertarif. Es zählt der eingegebene Steuersatz
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Ein Riester-Vertrag oder anderer geförderter Vertrag aus der Zeit vor 2027. Für ihn gilt altes Recht, und ein neuer Vertrag stellt ihn auf neues Recht um (§ 52 Abs. 50a EStG)
+- Beiträge zu einem weiteren geförderten Vertrag, auch über den Betrieb
+- Ehe- oder Lebenspartner mit eigenem geförderten Vertrag, oder Förderung nur über den Partner
+- Geld aus dem Vertrag für ein Haus oder eine Wohnung
+- Kündigung, Auszahlung vor der Rente oder ein Todesfall. Dann sind Zulagen und Steuervorteile meist zurückzuzahlen (§ 93 EStG)
+- Wohnsitz oder Steuerpflicht außerhalb Deutschlands, jetzt oder später
+- Übertragung aus einer Frühstartrente
+- Kirchensteuer
+
+</details>
+
+**Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag**
+
+- Wie viel Einkommensteuer am Ende zu zahlen ist oder zurückkommt. Das rechnet der Befehl „est“ mit dieser Datei
+- Steuerfreie Aufwandsentschädigungen, z. B. Übungsleiter oder Ehrenamt
+- Korrektur der Firmenwagenbesteuerung, z. B. mit Fahrtenbuch
+- Umzug aus beruflichen Gründen, Unfall auf dem Arbeitsweg, Berufskraftfahrer mit Übernachtung im Fahrzeug
+- Wege zu einem Sammelpunkt oder weiträumigen Tätigkeitsgebiet
+- Übernachtungen ab dem 49. Monat am selben Einsatzort, selbst bezahlte Anteile an gestellten Mahlzeiten
+- Arbeitsmittel, die vorher privat genutzt oder geschenkt wurden
+- Telefon und Internet mit nachgewiesenem höherem beruflichem Anteil
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Betriebsrente, Pension oder andere Versorgungsbezüge (Nr. 8, 9 oder 29 bis 32 der Lohnsteuerbescheinigung).
+- Abfindung, Entschädigung oder Lohn für mehrere Jahre (Nr. 10 der Lohnsteuerbescheinigung).
+- Lohn, von dem keine Lohnsteuer einbehalten wurde und der in keiner Lohnsteuerbescheinigung steht, z. B. von Arbeitgebern im Ausland. Ein pauschal versteuerter Minijob zählt nicht dazu.
+- Arbeit im Ausland mit steuerfreiem Lohn, Grenzgänger oder Wohnsitz im Ausland.
+- Grad der Behinderung von mindestens 70, oder mindestens 50 mit Merkzeichen „G“. Statt der Entfernungspauschale sind dann die tatsächlichen Kosten möglich.
+- Zweite Wohnung am Arbeitsort (doppelte Haushaltsführung).
+- Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale.
+- Die Homeoffice-Tagespauschale wird auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Der Höchstbetrag gilt für alles zusammen.
+- An manchen Tagen wurde nur der Hinweg oder nur der Rückweg gefahren. Dann zählt nur die halbe Pauschale.
+- An einem Tag mehrere erste Tätigkeitsstätten, ohne dazwischen nach Hause zu fahren.
+- Arbeitsweg mit Fähre oder Flugzeug oder kostenlos mit dem Sammeltransport des Arbeitgebers.
+- Kosten für die erste Ausbildung oder das erste Studium ohne Arbeitsvertrag. Das sind keine Werbungskosten.
+- Dienstreisen ins Ausland. Dort gelten andere Verpflegungspauschalen.
+- Länger als drei Monate an demselben auswärtigen Einsatzort. Die Verpflegungspauschale endet dann.
+
+</details>
+
+**Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer**
+
+- Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %. Das prüft der Befehl „est“ mit dieser Datei
+- Anlage KAP-INV für Fonds und ETFs in ausländischen Depots, Anlage KAP-BET
+- Ob die ausländische Steuer nach dem Abkommen wirklich in dieser Höhe anrechenbar ist
+- Kryptowährungen, sie gehören nicht in die Anlage KAP
+- Zinsen vom Finanzamt auf Steuererstattungen, Erträge aus Lebensversicherungen
+- Wertlos gewordene oder ausgebuchte Aktien im ausländischen Depot
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du bist Mitglied einer Kirche, die Kirchensteuer erhebt, oder deine Bank hat Kirchensteuer einbehalten. Dann gilt ein anderer Steuersatz.
+- Fonds oder ETFs in einem ausländischen Depot. Sie gehören in die Anlage KAP-INV, mit Vorabpauschale und Teilfreistellung. In einem deutschen Depot rechnet die Bank das schon ab.
+- Anleihen, Zertifikate, Optionen, CFDs, Futures oder anderes außer Aktien in einem ausländischen Depot, auch Hinterlegungsscheine wie ADRs.
+- Geld auf einem verzinsten Fremdwährungskonto, das du umgetauscht oder ausgegeben hast. Der Kursgewinn kann steuerpflichtig sein.
+- Bei Aktien im ausländischen Depot gab es Aktiensplit, Abspaltung, Fusion, Umtausch, Bezugsrechte oder Dividende in Aktien.
+- Aktien im ausländischen Depot sind geerbt, geschenkt, vom Arbeitgeber oder aus einem anderen Depot übertragen.
+- Du hattest in den letzten fünf Jahren mindestens 1 % an einer der Gesellschaften.
+- Zinsen oder Gewinnanteile von Angehörigen, von der eigenen GmbH oder von jemandem, mit dem ihr verflochten seid, auch Darlehen an andere Privatpersonen.
+- Konten oder Depots gehören zu einem Betrieb oder zu einer Vermietung.
+- Du hattest im Jahr deinen Wohnsitz nicht durchgehend in Deutschland oder auch einen in einem anderen Land.
+- Ihr gebt eine gemeinsame Steuererklärung ab, und beide haben Kapitalerträge oder ein gemeinsames Konto oder Depot.
+- Dividende einer deutschen Firma im ausländischen Depot. Für die deutsche Steuer darauf gibt es eigene Nachweise.
+- Auf einer Steuerbescheinigung steht ein Betrag zu Zeile 10, 11, 14 oder 15 der Anlage KAP oder ein Hinweis auf § 36a EStG oder auf Erträge, die der tariflichen Steuer unterliegen.
+- Ausländische Steuer aus einem Land ohne Doppelbesteuerungsabkommen mit Deutschland oder fiktive Quellensteuer.
+
+</details>
+
 **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt**
 
 - Steuerbefreiungen nach § 13 ErbStG, z. B. für Hausrat, übliche Gelegenheitsgeschenke, Pflege oder das Familienheim. Die Steuer ist dann zu hoch gerechnet
@@ -248,7 +474,7 @@
 
 **Gar nicht enthalten**
 
-- Einkommensteuererklärung, Lohnsteuer
+- Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
-- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf
+- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf

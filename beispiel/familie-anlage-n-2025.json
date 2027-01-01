@@ -1,0 +1,54 @@
+{
+  "format": "steuern-anlage-n/1",
+  "jahr": 2025,
+  "name": "Mara Beispiel (erfunden)",
+  "ausschluss": {
+    "versorgungsbezuege": false,
+    "abfindung": false,
+    "lohnOhneSteuerabzug": false,
+    "ausland": false,
+    "behinderung": false,
+    "doppelteHaushaltsfuehrung": false,
+    "arbeitszimmer": false,
+    "homeofficeAndereTaetigkeit": false,
+    "einzelneWege": false,
+    "mehrereStaettenOhneRueckkehr": false,
+    "faehreFlugSammelbefoerderung": false,
+    "ersteAusbildung": false,
+    "auslandsreisen": false,
+    "langeAuswaertstaetigkeit": false
+  },
+  "lohnsteuerbescheinigungen": [
+    {
+      "arbeitgeber": "Erfundene Messgeräte GmbH",
+      "steuerklasse": 4,
+      "bruttoarbeitslohn": "58000,00",
+      "lohnsteuer": "8000,00",
+      "solidaritaetszuschlag": "0,00",
+      "kirchensteuer": "0,00",
+      "lohnersatz": "0,00",
+      "fahrtkostenSteuerfrei": "0,00",
+      "fahrtkostenPauschal": "0,00"
+    }
+  ],
+  "arbeitswege": [
+    {
+      "name": "Büro",
+      "tage": 110,
+      "kilometer": 9,
+      "davonAuto": 0,
+      "kostenOeffentliche": "0,00"
+    }
+  ],
+  "homeoffice": {
+    "tageOhneBetrieb": 90,
+    "tageOhneAnderenArbeitsplatz": 0
+  },
+  "arbeitsmittel": [],
+  "telefon": [],
+  "fortbildungen": [],
+  "gewerkschaft": "0,00",
+  "berufsverbaende": [],
+  "reisen": [],
+  "weitere": []
+}

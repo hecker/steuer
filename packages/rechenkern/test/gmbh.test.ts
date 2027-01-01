@@ -3,28 +3,14 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { GMBH_AUSSCHLUESSE, type Gmbhabschluss, SteuernFehler, berechneGmbh, berechneVoranmeldung, leseAbschlussangaben, leseBuchhaltung } from "../src/index.ts";
-import { anlage, ausgabe, datei, einnahme } from "./hilfe.ts";
+import { SALDEN, angaben, rechne } from "./gmbh-hilfe.ts";
+import { anlage, ausgabe, einnahme } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const lies = (name: string): string => readFileSync(join(wurzel, "beispiel", name), "utf8");
 
-const FIRMA: Felder = { name: "Test GmbH (erfunden)", rechtsform: "gmbh", umsatzsteuer: "soll", voranmeldung: "quartal", gruendung: "2020-01-01", umsatzsteuerSeit: "immer" };
-const SALDEN: Felder = { "1500": "30000,00", "2000": "25000,00", "2020": "5000,00" };
-const VORJAHR: Felder = { salden: SALDEN, verlustvortragKoerperschaftsteuer: "0,00", verlustvortragGewerbesteuer: "0,00", einlagekonto: "0,00", umsatz: "0,00", arbeitnehmer: 0, abgegrenzt: [] };
-
-/** `bank`: Stand am 31.12., muss zu den Buchungen passen */
-function angaben(bank: string, rest: Felder = {}, vorjahr: Felder = {}): string {
-  return JSON.stringify({
-    format: "steuern-abschluss/1", jahr: 2026, sitz: "Berlin", hebesatz: 400, arbeitnehmer: 0,
-    ausschluss: Object.fromEntries(Object.keys(GMBH_AUSSCHLUESSE).map((k) => [k, false])),
-    vorjahr: { ...VORJAHR, ...vorjahr }, geldkonten: [{ name: "Bank", jahresende: bank }],
-    vorraete: "0,00", sozialabgaben: "0,00", abgrenzungen: [], rueckstellungen: [], darlehen: [], steuern: [], ...rest,
-  });
-}
-const rechne = (buchungen: Felder[], a: string, firma: Felder = {}, jahr = 2026): Gmbhabschluss =>
-  berechneGmbh(leseBuchhaltung(datei(jahr, { ...FIRMA, ...firma }, buchungen)).buchhaltung, leseAbschlussangaben(a));
 const salden = (a: Gmbhabschluss): Record<string, number> => Object.fromEntries(a.saldenliste.map((s) => [s.konto, s.saldoCent]));
 function bricht(muster: RegExp, ...args: Parameters<typeof rechne>): void {
   assert.throws(() => rechne(...args), (f) => f instanceof SteuernFehler && muster.test(f.meldungen.join("\n")), String(muster));

@@ -11,10 +11,16 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Umsatzsteuer-Voranmeldung, Zusammenfassende Meldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
 | Einnahmenüberschussrechnung (EÜR) | `.agents/skills/euer/SKILL.md` |
+| Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital | `.agents/skills/einkommensteuer/SKILL.md` |
 | Jahresabschluss einer kleinen Holding (GmbH, UG) | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
+| Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
+| Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
+| Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
+| Private Geldanlage: Krypto, Aktien privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
+| Anlage V für eine vermietete Wohnung oder ein Haus | `.agents/skills/anlage-v/SKILL.md` |
 | Schenkung oder Erbschaft: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 
 **Am Code arbeiten:** Lies `CONTRIBUTING.md` und den Abschnitt „Am Code arbeiten“ unten.
@@ -28,7 +34,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 3. **Pakete laden:** `cd steuern && pnpm install`. Wechsle immer im selben Befehl in den Ordner des Repos, sonst legt pnpm Dateien im falschen Ordner an. Das lädt nur die Pakete des Projekts und braucht keine Rückfrage.
 4. **Beispiel rechnen**, auch im Ordner des Repos: `pnpm steuern ustva beispiel/steuerordner/2026/buchungen-2026.json --zeitraum 2026-Q3`
 5. **Ergebnis zeigen**, kurz und in Alltagssprache: dass die Firma erfunden ist, was zu zahlen ist, bis wann, und die Kennzahlen mit ihren Werten aus der Ausgabe. Nenn auch `pnpm app --beispiel`: Damit kann der Mensch dasselbe Beispiel im Browser ansehen.
-6. **Fragen, was gebraucht wird:** Voranmeldung, EÜR oder Jahresabschluss einer GmbH oder UG, und für welchen Zeitraum. Sag vorher einmal: Es ist keine Steuerberatung, und was du liest, geht an deinen Anbieter. Lies keine echten Unterlagen, bevor der Mensch dir den Ordner nennt.
+6. **Fragen, was gebraucht wird:** Voranmeldung, EÜR, Einkommensteuer oder Jahresabschluss einer GmbH oder UG, und für welchen Zeitraum. Sag vorher einmal: Es ist keine Steuerberatung, und was du liest, geht an deinen Anbieter. Lies keine echten Unterlagen, bevor der Mensch dir den Ordner nennt.
 
 Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
 
@@ -66,14 +72,23 @@ pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1   # Zusammenfass
 pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1 --csv  # für die Importfunktion in „Mein ELSTER“
 pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
+pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # --anlage mehrmals möglich, auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
-pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste
+pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste, --ebilanz
+pnpm steuern bescheid beispiel/bescheid-2025.json                 # auch --json
 pnpm steuern rechnung beispiel/e-rechnung-2026.xml                # auch PDF mit Rechnungsdaten, --json
 pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml  # auch --json, --angaben
 pnpm steuern anteilstausch beispiel/anteilstausch-2026.json       # auch --json, --schreiben
+pnpm steuern anlage-v beispiel/vermietung-2025.json               # auch --json
+pnpm steuern krypto beispiel/krypto-2026.json --jahr 2026         # auch --json
+pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json
+pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
+pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
+pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
+pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md
 pnpm check                                                        # alle Prüfungen
 ```
 
@@ -86,13 +101,14 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `packages/rechenkern` | Rechenregeln, ohne Netz, Dateizugriff und KI |
 | `packages/rechenkern/wissen` | Steuersätze, Grenzen und Formularzeilen je Jahr, mit Quelle |
 | `packages/cli` | die Befehle oben |
-| `packages/umgebung` | Version und Commit des Programms, Pfade aus der Befehlszeile |
+| `packages/umgebung` | Version und Commit des Programms, Pfade aus der Befehlszeile, Lesen nur im gewählten Ordner |
 | `packages/app` | lokale App zum Ansehen, rechnet nicht selbst und ändert keine Datei |
+| `packages/mcp` | MCP-Server, liest nur und rechnet nur über `packages/cli` |
 | `.agents/skills` | Anleitungen für Agenten, hier werden sie gepflegt |
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
-| `docs` | Format der Buchungsdatei, der Holdingdatei, der Abschlussdatei, der Anteilstauschdatei und der Schenkungsdatei, Kontoabgleich, Konzepte |
+| `docs` | Formate der Eingabedateien, Kontoabgleich, MCP-Server, Konzepte |
 | `docs/steuerwissen`, `docs/was-geht-nicht.md`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
 
 ## Am Code arbeiten
@@ -106,6 +122,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 - Versionen, Freigabe und fehlerhafte Versionen: `docs/freigabe.md`. Eine Freigabe startet nur der Eigentümer.
 - Neues Steuerjahr: `docs/neues-steuerjahr.md`. Widersprechen sich amtliche Quellen, gilt die Rangfolge in `CONTRIBUTING.md`.
 - Nach Änderungen am Wissen, an `packages/rechenkern/wissen/seiten` oder am Umfang: `pnpm wissen`.
+- Ein npm-Paket zum Ausprobieren baut `pnpm npm-paket <ordner>`. Veröffentlichen darf nur der Eigentümer.
 - Nach Änderungen an Skills: `pnpm skills`. Skills nennen keine Werkzeuge eines einzelnen Agenten.
 - Pull Request: Trag unter „Wer hat was geprüft?“ nur ein, was du wirklich geprüft hast. Trag nie etwas für einen Menschen ein und stimm nie für ihn der CLA zu.
 - Vor dem Commit: `pnpm check`. Gemergt wird nur von `@hecker`.

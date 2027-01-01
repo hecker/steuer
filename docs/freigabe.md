@@ -15,9 +15,37 @@ Für den Projektinhaber. Hintergrund ist [§ 87c AO](https://www.gesetze-im-inte
 3. Dasselbe mit **Freigabe**. Schlägt ein Test fehl oder fehlt etwas aus Schritt 1, entsteht keine Freigabe.
 4. Alle Dateien der Freigabe herunterladen und auch außerhalb von GitHub aufheben.
 
+5. Auf npm veröffentlichen, sobald der Name feststeht, siehe unten.
+
 Die Frist von fünf Jahren beginnt mit dem Ende des Jahres, in dem die Version freigegeben wurde. Freigaben und ihre Dateien bis dahin nicht löschen, auch fehlerhafte nicht.
 
 Was fehlt, zeigt vorab `node scripts/freigabe.ts pruefen`.
+
+## Auf npm veröffentlichen
+
+Noch nicht geschehen. Erst danach dürfen README und Website den kurzen Weg über npm nennen. Nur der Eigentümer veröffentlicht, von Hand und nach der Freigabe auf GitHub. Version 0.1.0 kennt das Skript noch nicht, es geht erst ab der nächsten.
+
+**Einmal vorher klären:**
+
+- Name: Im Skript steht `steuern`. Unter diesem Namen gab es 2023 ein fremdes Paket, das gelöscht wurde. Ob npm ihn freigibt, zeigt erst der Versuch. Sonst einen Namen wie `@<konto>/steuern` in `scripts/npm-paket.ts` eintragen.
+- npm-Konto mit Zwei-Faktor-Anmeldung.
+
+**Je Version:**
+
+1. Genau den freigegebenen Stand holen und das Paket bauen:
+
+   ```sh
+   git fetch --tags && git switch --detach v0.2.0
+   pnpm install --frozen-lockfile
+   pnpm npm-paket freigabe/npm
+   ```
+
+   Am Ende muss „freigegeben“ stehen. Für jeden anderen Stand setzt das Skript `private`, und npm lehnt ihn ab.
+2. In einem leeren Ordner ausprobieren: `npm install <Pfad zur .tgz>`, dann `npx steuern umfang`. Version und Commit müssen zur Freigabe passen.
+3. `npm publish freigabe/npm/steuern-0.2.0.tgz`, bei einem Namen mit `@` zusätzlich `--access public`. Das lässt sich nicht zurücknehmen: Eine Versionsnummer ist für immer vergeben.
+4. Die Datei `.tgz` zu den aufgehobenen Dateien der Freigabe legen.
+
+Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im Repo, prüft `scripts/npm-paket.test.ts` bei jedem Testlauf.
 
 ## Fehler nach einer Freigabe
 
@@ -37,6 +65,7 @@ Was fehlt, zeigt vorab `node scripts/freigabe.ts pruefen`.
    ```
 
 3. **Website neu veröffentlichen,** siehe [web/README.md](../web/README.md). Die Startseite zeigt die Warnung aus derselben Datei.
-4. **Korrigieren:** Fehler mit einem Test beheben, der ihn vorher gezeigt hätte, und eine neue Version freigeben. Danach die Warnung um die neue Version ergänzen und Schritt 2 und 3 wiederholen.
+4. **Auf npm warnen,** falls die Version dort liegt: `npm deprecate steuern@0.2.0 "Fehlerhaft: … Bitte 0.2.1 installieren."` npm zeigt den Text bei jeder Installation. Die Version nicht löschen.
+5. **Korrigieren:** Fehler mit einem Test beheben, der ihn vorher gezeigt hätte, und eine neue Version freigeben. Danach die Warnung um die neue Version ergänzen und Schritt 2 bis 4 wiederholen.
 
-Das Programm ruft nichts aus dem Netz ab. Wer die fehlerhafte Version schon hat, sieht die Warnung deshalb erst auf GitHub, auf der Website oder nach einem `git pull`.
+Das Programm ruft nichts aus dem Netz ab. Wer die fehlerhafte Version schon hat, sieht die Warnung deshalb erst auf GitHub, auf der Website oder nach einem `git pull`. Mit npm sieht man sie beim Installieren, danach nicht mehr von selbst. `npx steuern` nimmt außerdem eine schon geladene Version, `npx steuern@latest` immer die neueste.

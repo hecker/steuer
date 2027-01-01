@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { after, before, test } from "node:test";
+import { type Stand, ermittleStand } from "@steuern/umgebung";
+import { alsJavaScript, bauePaket, npm, ohnePnpm, packe } from "./npm-paket.ts";
+
+const wurzel = resolve(import.meta.dirname, "..");
+const ziel = mkdtempSync(join(tmpdir(), "steuern-paket-"));
+const installiert = join(ziel, "leer/node_modules/steuern");
+
+before(() => {
+  bauePaket(wurzel, join(ziel, "paket"));
+  const datei = packe(ziel);
+  mkdirSync(join(ziel, "leer"));
+  npm(join(ziel, "leer"), "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error", `../${datei}`);
+});
+after(() => rmSync(ziel, { recursive: true, force: true }));
+
+const KONTO = "packages/cli/beispiel/konto";
+const AUFRUFE: readonly string[][] = [
+  ...["abgang-2026", "atelier-2025", "atelier-2026", "eu-kunden-2026", "gemischt-2026", "kleinunternehmer-2026", "jahreserklaerung-2026", "monatlich-2027", "steuerordner/2026/buchungen-2026"].flatMap((name) => {
+    const datei = `beispiel/${name}.json`;
+    const jahr = /(\d{4})$/.exec(name)![1];
+    return [["pruefen", datei], ["fristen", datei, "--json"], ["ustva", datei, "--zeitraum", jahr === "2027" ? "2027-01" : `${jahr}-Q1`, "--json"], ["euer", datei, "--json"], ["ust-jahr", datei, "--json"]];
+  }),
+  ["ustva", "beispiel/atelier-2026.json", "--zeitraum", "2026-Q1"],
+  ["ustva", "beispiel/atelier-2026.json", "--zeitraum", "2026-Q1", "--xml"],
+  ["zm", "beispiel/eu-kunden-2026.json", "--zeitraum", "2026-Q1", "--json"],
+  ["sondervorauszahlung", "beispiel/monatlich-2027.json", "--json"],
+  ["holding", "beispiel/holding-2026.json", "--json"],
+  ["holding", "beispiel/holding-2026.json", "--saldenliste"],
+  ["gmbh", "beispiel/gmbh-2026.json", "--angaben", "beispiel/gmbh-abschluss-2026.json", "--json"],
+  ["anteilstausch", "beispiel/anteilstausch-2026.json", "--json"],
+  ["anlage-v", "beispiel/vermietung-2025.json", "--json"],
+  ["krypto", "beispiel/krypto-2026.json", "--jahr", "2026", "--json"],
+  ["aktienvergleich", "beispiel/aktienvergleich-2027.json", "--json"],
+  ["altersvorsorgedepot", "beispiel/altersvorsorgedepot-2027.json", "--json"],
+  ["bescheid", "beispiel/bescheid-2025.json", "--json"],
+  ["est", "beispiel/maklerin-einkommensteuer-2025.json", "--anlage", "beispiel/maklerin-2025.json", "--json"],
+  ["est", "beispiel/familie-einkommensteuer-2025.json", "--anlage", "beispiel/familie-anlage-n-2025.json", "--anlage", "beispiel/atelier-2025.json", "--anlage", "beispiel/vermietung-2025.json", "--json"],
+  ["anlage-n", "beispiel/anlage-n-2026.json", "--json"],
+  ["anlage-kap", "beispiel/anlage-kap-2026.json", "--json"],
+  ["schenkung", "beispiel/schenkung-2026.json", "--json"],
+  ["rechnung", "beispiel/e-rechnung-2026.xml", "--json"],
+  ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],
+  ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.csv`, "--angaben", `${KONTO}/konto-csv-2026.json`, "--json"],
+  ["umfang"],
+  ["--hilfe"],
+];
+
+interface Ausgabe { code: number; stdout: string; stderr: string }
+
+const starte = (ordner: string, skript: string, args: string[]): Promise<Ausgabe> => new Promise((fertig) => {
+  const env = { ...process.env };
+  delete env["INIT_CWD"]; // Setzt pnpm. Hier zählt der Ordner, in dem der Befehl läuft.
+  execFile(process.execPath, [join(ordner, skript), ...args], { cwd: ordner, env, maxBuffer: 50_000_000 }, (fehler, stdout, stderr) => fertig({ code: typeof fehler?.code === "number" ? fehler.code : fehler ? -1 : 0, stdout, stderr }));
+});
+
+/** Der Stand darf abweichen, sonst nichts. */
+const ohneStand = (text: string): string => ohnePnpm(text).replace(/^Version .*$/gm, "").replace(/"programm": \{[^}]*\}/, "");
+
+test("Paket in leerem Ordner: alle Beispiele ergeben dasselbe wie im Repo", async () => {
+  const genannt = new Set(AUFRUFE.flat());
+  const beispiele = readdirSync(join(wurzel, "beispiel")).filter((d) => /\.(json|xml)$/.test(d)).map((d) => `beispiel/${d}`);
+  assert.deepEqual(beispiele.filter((d) => !genannt.has(d)), [], "Neues Beispiel bitte in AUFRUFE aufnehmen");
+  const offen = [...AUFRUFE];
+  let gerechnet = 0;
+  await Promise.all([1, 2].map(async () => {
+    for (let args = offen.shift(); args; args = offen.shift()) {
+      const [repo, paket] = await Promise.all([starte(wurzel, "packages/cli/src/main.ts", args), starte(installiert, "packages/cli/src/paket.js", args)]);
+      // Den Pfad zum Ordner nennt das Programm nur, wenn eine Datei fehlt.
+      assert.deepEqual({ ...paket, stdout: ohneStand(paket.stdout), stderr: ohneStand(paket.stderr) }, { ...repo, stdout: ohneStand(repo.stdout), stderr: ohneStand(repo.stderr) }, args.join(" "));
+      if (repo.code === 0) gerechnet++;
+      else assert.equal(repo.code, 1, args.join(" ")); // z. B. Jahreserklärung für ein Jahr, das nicht unterstützt ist
+    }
+  }));
+  assert.ok(gerechnet > AUFRUFE.length / 2);
+});
+
+test("Paket: Version und Commit stimmen auch ohne .git", () => {
+  const repo = ermittleStand(wurzel);
+  const paket: Stand = ermittleStand(installiert);
+  assert.deepEqual(paket, { ...repo, commit: repo.geaendert ? null : repo.commit, freigegeben: repo.freigegeben, geaendert: null });
+  const manifest = JSON.parse(readFileSync(join(installiert, "package.json"), "utf8"));
+  assert.equal(manifest.private, repo.freigegeben ? undefined : true);
+  assert.equal(manifest.dependencies, undefined);
+});
+
+test("Paket: Befehl, App, MCP-Server, Skills und Lizenz sind dabei, Tests und TypeScript nicht", () => {
+  const hilfe = execFileSync("npx", ["--no-install", "steuern", "app", "--hilfe"], { cwd: join(ziel, "leer"), encoding: "utf8", shell: process.platform === "win32" });
+  assert.match(hilfe, /steuern app --beispiel/);
+  const frage = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } });
+  const mcp = spawnSync(process.execPath, [join(installiert, "packages/cli/src/paket.js"), "mcp", join(installiert, "beispiel")], { input: `${frage}\n`, encoding: "utf8" });
+  assert.equal(JSON.parse(mcp.stdout).result.serverInfo.version, ermittleStand(wurzel).version, mcp.stderr);
+  const dateien = readdirSync(installiert, { recursive: true, encoding: "utf8" }).map((d) => d.replaceAll("\\", "/"));
+  assert.deepEqual(dateien.filter((d) => /\.ts$|(^|\/)test(\/|$)|^(web|scripts|node_modules)(\/|$)/.test(d)), []);
+  for (const datei of ["LICENSE.md", "LICENSE-VORLAGEN.md", "fehlerhafte-versionen.json", "packages/app/src/stil.css", "docs/buchungsdatei.md"]) assert.ok(existsSync(join(installiert, datei)), datei);
+  const skills = readdirSync(join(wurzel, ".agents/skills"));
+  assert.ok(skills.length > 0);
+  for (const name of skills) assert.doesNotMatch(readFileSync(join(installiert, ".agents/skills", name, "SKILL.md"), "utf8"), /pnpm|im Ordner dieses Repos/, name);
+});
+
+test("JavaScript: Typen weg, Verweise angepasst", () => {
+  const js = alsJavaScript('import { type A, b } from "@steuern/rechenkern";\nimport c from "./c.ts";\nimport w from "./w.json" with { type: "json" };\nconst x: number = await import("../d.ts");', "packages/cli/src/konto/x.ts");
+  assert.match(js, /from "\.\.\/\.\.\/\.\.\/rechenkern\/src\/index\.js"/);
+  assert.match(js, /from "\.\/c\.js"/);
+  assert.match(js, /from "\.\/w\.json"/);
+  assert.match(js, /import\("\.\.\/d\.js"\)/);
+  assert.doesNotMatch(js, /number|type A/);
+});

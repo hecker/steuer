@@ -118,4 +118,4 @@ Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 
 Sieht die Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.
 
-Der Gewinn gehört außerdem in die Einkommensteuererklärung (Anlage S oder Anlage G). Sie erstellt dieses Werkzeug nicht. Für die Umsatzsteuer-Jahreserklärung ab 2026 gibt es `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`. Das GWG-Verzeichnis und das Anlageverzeichnis aufheben, das nächste Jahr braucht sie.
+Der Gewinn gehört außerdem in die Einkommensteuererklärung (Anlage S oder Anlage G). Dafür gibt es `.agents/skills/einkommensteuer/SKILL.md`. Für die Umsatzsteuer-Jahreserklärung ab 2026 gibt es `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md`. Das GWG-Verzeichnis und das Anlageverzeichnis aufheben, das nächste Jahr braucht sie.
