@@ -1,8 +1,8 @@
 import { type Anmeldungsergebnis, SteuernFehler, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt } from "./ausgabe.ts";
 
-const RHYTHMUS = { monat: "jeden Monat", quartal: "je Quartal", keine: "keine laufenden Voranmeldungen" } as const;
-const LOHN = { Monat: "jeden Monat", Quartal: "je Quartal", Jahr: "einmal im Jahr" } as const;
+const RHYTHMUS = { monat: "jeden Monat", quartal: "je Quartal", keine: "keine, solange du Kleinunternehmer bist und keine Steuer für Einkäufe im Ausland schuldest" } as const;
+const LOHN = { Monat: "jeden Monat", Quartal: "je Quartal", Jahr: "einmal im Jahr", keine: "" } as const;
 
 function felder(a: Anmeldungsergebnis): string[] {
   let abschnitt = "";
@@ -21,7 +21,8 @@ export function anmeldungText(a: Anmeldungsergebnis): string {
     `Fragebogen abschicken bis ${tagAlsText(a.frist.bis)}. ${a.frist.grund}`,
     `Umsatzsteuer-Voranmeldung: ${RHYTHMUS[v.rhythmus]}${v.ersteFrist ? `, zuerst für ${v.ersteFrist.zeitraum} bis ${tagAlsText(v.ersteFrist.bis)}` : ""}`,
     `  ${v.grund}`,
-    ...(a.lohnsteuer ? [`Lohnsteuer-Anmeldung: ${LOHN[a.lohnsteuer.rhythmus]}, bei ${alsText(a.lohnsteuer.jahresbetragCent)} Lohnsteuer im Jahr`] : []),
+    ...(a.lohnsteuer?.rhythmus === "keine" ? ["Lohnsteuer-Anmeldung: keine, solange du nur Minijobs mit 2 % Pauschsteuer hast. Sag das dem Finanzamt."]
+      : a.lohnsteuer ? [`Lohnsteuer-Anmeldung: ${LOHN[a.lohnsteuer.rhythmus]}, bei ${alsText(a.lohnsteuer.jahresbetragCent)} Lohnsteuer im Jahr`] : []),
     ...(a.ustId.length > 0 ? liste("Umsatzsteuer-Identifikationsnummer:", a.ustId) : []),
     ...(a.brief ? ["", "Vorlage für das Schreiben: derselbe Befehl mit --schreiben"] : []),
     "", "Der Fragebogen Feld für Feld. Prüf jeden Eintrag, bevor du ihn übernimmst.",

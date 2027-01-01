@@ -233,7 +233,7 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 **Anmeldung 2027, Keramikladen:** Beginn am 01.02.2027.
 
 - Frist: ein Monat, also **01.03.2027**, ein Montag
-- Umsatz im Jahr: 33.000 ÷ 11 × 12 = 36.000 €. Nach Tagen wären es 33.000 × 365 ÷ 334 = 36.062,87 €, der kleinere Betrag zählt. Unter 800.000 € ist die Ist-Versteuerung möglich
+- Ist-Versteuerung: Im ersten Jahr zählt der geschätzte Umsatz bis 31.12., also 33.000 €. Das liegt unter 800.000 €, der Antrag ist möglich
 - Voranmeldung: 2027 jeden Monat, zuerst Februar bis **10.03.2027**
 
 **Anmeldung 2026, UG:** Notartermin am 25.11.2026, Beginn am 01.12.2026.

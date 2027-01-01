@@ -46,7 +46,7 @@ Du überträgst die Felder selbst in „Mein ELSTER“. Das Programm sendet nich
 | `erwarteteSteuer` | Umsatzsteuer minus Vorsteuer vom Beginn bis 31.12., bei einem Überschuss mit Minus |
 | `versteuerung` | nur bei `"normal"`: `"ist"` (Steuer, wenn der Kunde zahlt, nur auf Antrag) oder `"soll"` (Steuer mit der Leistung) |
 
-Für die Ist-Versteuerung rechnet das Programm den Umsatz auf ein ganzes Jahr um. Über 800.000 € bricht es ab, außer bei freien Berufen mit EÜR.
+Für die Ist-Versteuerung zählt im ersten Jahr `umsatz.jahr`, ohne Umrechnung auf zwölf Monate. Über 800.000 € bricht das Programm ab, außer bei freien Berufen mit EÜR.
 
 ## `ustId`
 

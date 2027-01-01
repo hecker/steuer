@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { jahresumsatz } from "../src/anmeldung/anmeldung.ts";
 import { ANMELDUNG_AUSSCHLUESSE, SteuernFehler, berechneAnmeldung } from "../src/index.ts";
 
 const ordner = join(import.meta.dirname, "../../../beispiel");
@@ -33,8 +32,8 @@ test("Keramikladen: Frist, Felder, Voranmeldung, USt-IdNr.", () => {
   assert.equal(e.warnung, null);
   // 2027 meldet jeder Gründer monatlich: Februar bis 10.03.2027, ein Mittwoch
   assert.deepEqual([e.voranmeldung.rhythmus, e.voranmeldung.ersteFrist?.bis], ["monat", "2027-03-10"]);
-  // 33.000 € in 11 Monaten: 3.000 × 12 = 36.000 €. Nach Tagen 33.000 × 365 ÷ 334 = 36.062,87 €, das ist mehr und zählt nicht.
-  assert.equal(e.jahresumsatzCent, 3_600_000);
+  assert.equal(eintrag(e, "Voranmeldungszeitraum"), "Monat");
+  assert.ok(!e.hinweise.some((h) => /Bitte klären/.test(h)));
   assert.equal(eintrag(e, "Gründungsdatum"), "01.02.2027");
   assert.equal(eintrag(e, "Art der Gewinnermittlung"), "Einnahmenüberschussrechnung");
   assert.equal(eintrag(e, "Kleinunternehmer-Regelung"), "auf die Anwendung wird verzichtet");
@@ -73,38 +72,71 @@ test("Frist: verpasst, am letzten Tag und Monatsende", () => {
   assert.equal(laden((d) => { d.beginn = "2027-02-26"; }).frist.bis, "2027-03-30");
 });
 
-test("Umrechnung auf ein Jahr: der niedrigere Weg zählt", () => {
-  // Ab 15.07.: 6 Monate, × 2. Nach Tagen 365 ÷ 170, das ist mehr.
-  assert.equal(jahresumsatz(40_000_000, "2026-07-15"), 80_000_000);
-  // Ab 01.07.: nach Monaten 802.000 €. Nach Tagen 401.000 × 365 ÷ 184 = 795.461,96 €, das ist weniger.
-  assert.equal(jahresumsatz(40_100_000, "2026-07-01"), 79_546_196);
-  assert.equal(jahresumsatz(12_345, "2027-01-01"), 12_345);
+test("Landesfeiertag an der Frist für den Fragebogen", () => {
+  // 06.12.2026 + 1 Monat = 06.01.2027, ein Mittwoch: Heilige Drei Könige, nur in einigen Ländern
+  const e = laden((d) => { d.beginn = "2026-12-06"; });
+  assert.equal(e.frist.bis, "2027-01-06");
+  assert.equal(e.hinweise.filter((h) => /In einigen Bundesländern[\s\S]*06\.01\.2027/.test(h)).length, 1);
+  assert.ok(!laden().hinweise.some((h) => /In einigen Bundesländern|Wochenenden und bundesweite/.test(h)));
 });
 
-test("Ist-Versteuerung: Grenze von 800.000 €", () => {
+test("Ist-Versteuerung: Grenze von 800.000 € ohne Umrechnung auf ein ganzes Jahr", () => {
   const mit = (jahr: string, mehr: (d: Daten) => void = () => {}) => laden((d) => { d.beginn = "2027-07-15"; d.umsatz.jahr = jahr; mehr(d); });
-  assert.equal(mit("400000,00").jahresumsatzCent, 80_000_000);
-  bricht(() => mit("400000,01"), /gibt es keine Ist-Versteuerung/);
-  assert.equal(eintrag(mit("400000,01", (d) => { d.umsatzsteuer.versteuerung = "soll"; }), "Versteuerung"), "nach vereinbarten Entgelten (Soll)");
+  // Auf zwölf Monate wären es 800.000,02 €. Seit 2025 zählt nur der geschätzte Umsatz bis 31.12.
+  assert.equal(eintrag(mit("400000,01"), "Versteuerung"), "nach vereinnahmten Entgelten (Ist)");
+  assert.ok(ug((d) => { d.umsatz.jahr = "400000,01"; d.umsatzsteuer.versteuerung = "ist"; }));
+  assert.ok(mit("800000,00").hinweise.some((h) => /zählt dein geschätzter Umsatz bis 31\.12\./.test(h)));
+  bricht(() => mit("800000,01"), /gibt es keine Ist-Versteuerung/);
+  assert.equal(eintrag(mit("800000,01", (d) => { d.umsatzsteuer.versteuerung = "soll"; }), "Versteuerung"), "nach vereinbarten Entgelten (Soll)");
   // Freie Berufe mit EÜR: keine Grenze (§ 20 Satz 1 Nr. 3 UStG), mit Bilanz schon
-  assert.ok(mit("400000,01", (d) => { d.art = "freiberufler"; }));
-  bricht(() => mit("400000,01", (d) => { d.art = "freiberufler"; d.gewinnermittlung = "bilanz"; }), /keine Ist-Versteuerung/);
+  const frei = mit("800000,01", (d) => { d.art = "freiberufler"; });
+  assert.ok(!frei.hinweise.some((h) => /geschätzter Umsatz bis 31/.test(h)));
+  bricht(() => mit("800000,01", (d) => { d.art = "freiberufler"; d.gewinnermittlung = "bilanz"; }), /keine Ist-Versteuerung/);
 });
 
-test("Kleinunternehmer: keine Umrechnung, Hinweis über 25.000 €, keine Voranmeldung", () => {
-  const klein = (jahr: string, folgejahr = "24000,00") => laden((d) => {
-    d.umsatz = { jahr, folgejahr };
-    d.umsatzsteuer = { art: "kleinunternehmer", nurSteuerfreieUmsaetze: false, erwarteteSteuer: "0,00" };
-  });
+const klein = (jahr: string, folgejahr = "24000,00", erwarteteSteuer = "0,00") => laden((d) => {
+  d.umsatz = { jahr, folgejahr };
+  d.umsatzsteuer = { art: "kleinunternehmer", nurSteuerfreieUmsaetze: false, erwarteteSteuer };
+});
+
+test("Kleinunternehmer: keine Umrechnung, keine Voranmeldung bis 25.000 €", () => {
   const e = klein("25000,00");
-  assert.equal(e.voranmeldung.rhythmus, "keine");
-  assert.equal(e.voranmeldung.ersteFrist, null);
+  assert.deepEqual([e.voranmeldung.rhythmus, e.voranmeldung.ersteFrist], ["keine", null]);
+  assert.doesNotMatch(e.voranmeldung.grund, /Nach deiner Schätzung|Du erwartest/);
   assert.equal(eintrag(e, "Kleinunternehmer-Regelung"), "wird in Anspruch genommen");
+  assert.equal(eintrag(e, "Voranmeldungszeitraum"), "leer lassen");
   assert.ok(e.felder.every((f) => f.feld !== "Versteuerung"));
-  assert.ok(e.hinweise.some((h) => /ohne Umrechnung/.test(h)));
-  assert.ok(klein("25000,01").hinweise.some((h) => /endet dann noch 2027/.test(h)));
-  assert.ok(klein("20000,00", "100000,01").hinweise.some((h) => /Für 2028 schätzt du mehr als/.test(h)));
+  assert.ok(e.hinweise.some((h) => /ohne Umrechnung[\s\S]*du gibst Voranmeldungen ab/.test(h)));
+});
+
+test("Kleinunternehmer über der Grenze: ab dann Voranmeldungen, im nächsten Jahr gar nicht mehr", () => {
+  for (const jahr of ["25000,01", "60000,00"]) {
+    const e = klein(jahr);
+    assert.match(e.voranmeldung.grund, /bis du 2027 über 25\.000,00\s€ kommst\. Ab dann gibst du Voranmeldungen ab/);
+    assert.ok(e.hinweise.some((h) => /endet dann noch 2027[\s\S]*du gibst Voranmeldungen ab[\s\S]*2028 bist du dann das ganze Jahr kein Kleinunternehmer/.test(h)));
+  }
+  // Zweites Jahr: Grenze 100.000 €
+  assert.ok(klein("20000,00", "100000,01").hinweise.some((h) => /Für 2028 schätzt du mehr als[\s\S]*du gibst Voranmeldungen ab[\s\S]*2029/.test(h)));
   assert.ok(!klein("20000,00", "100000,00").hinweise.some((h) => /Für 2028 schätzt/.test(h)));
+});
+
+test("Kleinunternehmer mit Einkauf im Ausland: meldet diese Zeiträume doch", () => {
+  const e = klein("20000,00", "24000,00", "500,00");
+  assert.match(e.voranmeldung.grund, /500,00\s€ Umsatzsteuer[\s\S]*trotzdem Voranmeldungen ab \(§ 18 Abs\. 4a UStG\)/);
+  assert.ok(e.hinweise.some((h) => /^Ausnahme: [\s\S]*§ 13b UStG/.test(h)));
+});
+
+test("Hoher Überschuss 2026: Der Monat darf gewählt werden, 2027 ist er Pflicht", () => {
+  const mit = (steuer: string, beginn = "2026-10-01") => laden((d) => { d.beginn = beginn; d.umsatzsteuer.erwarteteSteuer = steuer; });
+  const wahl = (e: ReturnType<typeof laden>) => e.hinweise.some((h) => /Du darfst deshalb auch jeden Monat melden/.test(h));
+  const hoch = mit("-20000,00");
+  assert.deepEqual([hoch.voranmeldung.rhythmus, eintrag(hoch, "Voranmeldungszeitraum"), wahl(hoch)], ["quartal", null, true]);
+  // Genau 9.000 € Überschuss sind nicht mehr als 9.000 €
+  const genau = mit("-9000,00");
+  assert.deepEqual([eintrag(genau, "Voranmeldungszeitraum"), wahl(genau)], ["Quartal", false]);
+  assert.deepEqual([eintrag(mit("-9000,01"), "Voranmeldungszeitraum"), wahl(mit("-9000,01"))], [null, true]);
+  const spaeter = mit("-20000,00", "2027-02-01");
+  assert.deepEqual([eintrag(spaeter, "Voranmeldungszeitraum"), wahl(spaeter)], ["Monat", false]);
 });
 
 test("Nur steuerfreie Umsätze: kein Kreuz vorgeben, je Quartal", () => {
@@ -119,10 +151,25 @@ test("Lohnsteuer: Stufen", () => {
   // 90 × 12 = 1.080 €, 90,01 × 12 = 1.080,12 €, 416,66 × 12 = 4.999,92 €, 416,67 × 12 = 5.000,04 €
   assert.deepEqual(["90,00", "90,01", "416,66", "416,67"].map(rhythmus), ["Jahr", "Quartal", "Quartal", "Monat"]);
   assert.equal(eintrag(laden(), "Zahl der Arbeitnehmer"), "0");
+  // Nur Minijobs mit 2 %: nichts an das Finanzamt. Minijobs mit Lohnsteuer oder daneben anderes Personal: schon.
+  const minijobs = (davonMinijobs: number, monat: string) => ug((d) => { Object.assign(d.beschaeftigte, { anzahl: 2, davonMinijobs, lohnsteuerErsterMonat: monat }); });
+  assert.equal(minijobs(2, "0,00").lohnsteuer?.rhythmus, "keine");
+  assert.doesNotMatch(eintrag(minijobs(2, "0,00"), "Voraussichtliche Lohnsteuer") ?? "", /Jahr|keine/);
+  assert.equal(minijobs(2, "10,00").lohnsteuer?.rhythmus, "Jahr");
+  assert.equal(minijobs(1, "0,00").lohnsteuer?.rhythmus, "Jahr");
+});
+
+test("Personal genau ein Jahr später: der maßgebende Monat bleibt offen", () => {
+  const offen = (beginn: string) => ug((d) => { d.beschaeftigte.beginn = beginn; }).offeneRechtsfragen.some((h) => /ersten vollen Monat nach der Eröffnung/.test(h));
+  assert.equal(offen("2026-12-15"), false);
+  assert.equal(offen("2027-12-01"), true);
 });
 
 test("USt-IdNr. kommt nicht: das richtige Schreiben je Stand", () => {
   const stand = (s: object) => laden((d) => { d.beginn = "2026-10-01"; Object.assign(d.ustId, { fragebogenAbgeschickt: "2026-10-05", ...s }); });
+  // Im Schreiben steht der Mensch, nicht nur der Name des Betriebs. Bei Gesellschaften reicht die Firma.
+  assert.match(stand({}).brief ?? "", /\nName: \[Vor- und Nachname eintragen\]\nBetrieb: /);
+  assert.match(ug().brief ?? "", /\nFirma: (?![\s\S]*Betrieb: )/);
   assert.match(stand({}).brief ?? "", /^An das Finanzamt[\s\S]*Steuernummer liegt mir noch nicht vor/);
   assert.match(stand({ steuernummerErhalten: true }).brief ?? "", /^An das\nBundeszentralamt für Steuern[\s\S]*ich beantrage eine Umsatzsteuer-Identifikationsnummer/);
   const nachfrage = stand({ steuernummerErhalten: true, antragBzst: "2026-11-02" });

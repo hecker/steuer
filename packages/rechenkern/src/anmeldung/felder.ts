@@ -23,6 +23,7 @@ function person(d: Anmeldungsdatei): Anmeldungsfeld[] {
     ...abschnitt("Angaben zur Person", [
       ["Name, Geburtsdatum, Anschrift", null, "Bei mehreren Wohnungen die Hauptwohnung."],
       ["Identifikationsnummer", null, "Die elfstellige Nummer, z. B. aus dem letzten Steuerbescheid."],
+      ["Wirtschafts-Identifikationsnummer", null, "Freiwillig, und nur, wenn du schon eine hast."],
       ["Religion", null, "Gehörst du einer Kirche an, die Kirchensteuer erhebt, wähl sie aus. Sonst „nicht kirchensteuerpflichtig“."],
       ["Familienstand, Ehe- oder Lebenspartner", null, "Bei Verheirateten auch die Angaben zum Partner. Lebenspartner nur mit eingetragener Partnerschaft."],
     ]),
@@ -98,12 +99,18 @@ function lohn(d: Anmeldungsdatei, jahresbetrag: number, rhythmus: string): Anmel
   return abschnitt("Lohnsteuer", [
     ["Zahl der Arbeitnehmer", `${b.anzahl}, davon Familie ${b.davonFamilie}, davon Minijobs ${b.davonMinijobs}`, art],
     ["Beginn der Lohnzahlungen", tagAlsText(b.beginn), ""],
-    ["Voraussichtliche Lohnsteuer im Kalenderjahr, Anmeldungszeitraum", `${alsText(jahresbetrag)}, ${rhythmus}`, `${alsText(b.lohnsteuerErsterMonat)} im ersten vollen Monat × 12 (§ 41a Abs. 2 Satz 4 EStG).`],
+    ["Voraussichtliche Lohnsteuer im Kalenderjahr, Anmeldungszeitraum", rhythmus === "keine" ? alsText(jahresbetrag) : `${alsText(jahresbetrag)}, ${rhythmus}`, rhythmus === "keine" ? "Nur Minijobs ohne Lohnsteuer an das Finanzamt." : `${alsText(b.lohnsteuerErsterMonat)} im ersten vollen Monat × 12 (§ 41a Abs. 2 Satz 4 EStG).`],
     ["Lohnsteuerliche Betriebsstätte", null, "Der Ort im Betrieb, an dem du den Lohn zusammenstellst. Nie das Büro der Steuerberatung."],
   ]);
 }
 
-function umsatzsteuer(d: Anmeldungsdatei): Anmeldungsfeld[] {
+interface Meldezeitraum {
+  rhythmus: "monat" | "quartal" | "keine";
+  /** Bei hohem Überschuss darf der Mensch selbst den Monat wählen (§ 18 Abs. 2a UStG) */
+  monatWaehlbar: boolean;
+}
+
+function umsatzsteuer(d: Anmeldungsdatei, { rhythmus, monatWaehlbar }: Meldezeitraum, grenze: number): Anmeldungsfeld[] {
   const u = d.umsatzsteuer;
   const jahr = jahrVon(d.beginn);
   const klein = u.art === "kleinunternehmer";
@@ -111,7 +118,7 @@ function umsatzsteuer(d: Anmeldungsdatei): Anmeldungsfeld[] {
     ? ["Kleinunternehmer-Regelung", null, "Deine Umsätze sind schon aus einem anderen Grund steuerfrei. Ob du hier etwas ankreuzen sollst, ist nicht amtlich geklärt. Frag das Finanzamt."]
     : klein
       ? ["Kleinunternehmer-Regelung", "wird in Anspruch genommen", "Keine Umsatzsteuer auf deinen Rechnungen, keine Vorsteuer zurück."]
-      : ["Kleinunternehmer-Regelung", "auf die Anwendung wird verzichtet", "Ohne Verzicht wären deine ersten Umsätze steuerfrei, und du bekämst dafür keine Vorsteuer zurück. Der Verzicht bindet fünf Kalenderjahre (§ 19 Abs. 3 UStG)."];
+      : ["Kleinunternehmer-Regelung", "auf die Anwendung wird verzichtet", "Ohne Verzicht wären deine ersten Umsätze steuerfrei, und du bekämst dafür keine Vorsteuer zurück (§ 19 Abs. 3 UStG)."];
   return abschnitt("Umsatzsteuer", [
     ["Summe der Umsätze (geschätzt)", `${alsText(d.umsatz.jahr)} für ${jahr}, ${alsText(d.umsatz.folgejahr)} für ${jahr + 1}`, `Alle Umsätze ohne Umsatzsteuer, auch steuerfreie und solche im Ausland. ${jahr} nur vom Beginn bis 31.12.`],
     ["Geschäftsveräußerung im Ganzen", "nein", "Du hast keinen Betrieb übernommen."],
@@ -119,6 +126,9 @@ function umsatzsteuer(d: Anmeldungsdatei): Anmeldungsfeld[] {
     ["Steuerfreie Umsätze", u.nurSteuerfreieUmsaetze ? "ja, nach § 4 Nr. [selbst eintragen]" : null, u.nurSteuerfreieUmsaetze ? "Z. B. Nr. 14 für Heilbehandlungen oder Nr. 21 für Unterricht. Prüf die Voraussetzungen im Gesetz." : "Gemeint sind Befreiungen nach § 4 UStG, nicht die für Kleinunternehmer. Hast du keine, nein."],
     ["Ermäßigter Steuersatz 7 %", null, "Ja, wenn ein Teil deiner Umsätze darunter fällt, z. B. Bücher oder Lebensmittel (§ 12 Abs. 2 UStG)."],
     ["Voraussichtliche Zahllast oder Überschuss", alsText(u.erwarteteSteuer), klein ? "Bei Kleinunternehmern meist 0. Nur Steuer für Rechnungen und Waren aus dem Ausland zählt." : "Umsatzsteuer auf deine Rechnungen minus Vorsteuer, vom Beginn bis 31.12. Ein Überschuss steht mit Minus."],
+    monatWaehlbar
+      ? ["Voranmeldungszeitraum", null, `Dein geschätzter Überschuss liegt über ${alsText(grenze)}. Du darfst statt des Quartals den Monat wählen. Dann meldest du öfter und bekommst den Überschuss früher.`]
+      : ["Voranmeldungszeitraum", rhythmus === "keine" ? "leer lassen" : rhythmus === "monat" ? "Monat" : "Quartal", `Eine Wahl hast du nur bei einem Überschuss über ${alsText(grenze)}. Fragt das Formular nicht danach, trägst du nichts ein.`],
     ...(klein ? [] : [["Versteuerung", u.versteuerung === "ist" ? "nach vereinnahmten Entgelten (Ist)" : "nach vereinbarten Entgelten (Soll)", u.versteuerung === "ist" ? "Du zahlst die Steuer erst, wenn der Kunde gezahlt hat. Das ist ein Antrag: Er gilt erst, wenn das Finanzamt ihn genehmigt (§ 20 UStG)." : "Du zahlst die Steuer schon mit der Leistung, auch wenn der Kunde noch nicht gezahlt hat."] satisfies Zeile]),
     ["Umsatzsteuer-Identifikationsnummer", d.ustId.brauche ? "wird benötigt" : "nein", d.ustId.brauche ? "Dieses Kreuz ist schon der Antrag. Das Finanzamt leitet ihn weiter." : "Du brauchst sie, sobald du mit Firmen in anderen EU-Ländern Waren oder Leistungen kaufst oder verkaufst. Sie lässt sich später beantragen."],
     ["Bescheinigung für Bauleistungen oder Gebäudereinigung", null, "Nur für Bau und Gebäudereinigung (§ 13b Abs. 5 UStG). Sonst nein."],
@@ -126,8 +136,8 @@ function umsatzsteuer(d: Anmeldungsdatei): Anmeldungsfeld[] {
   ]);
 }
 
-export const fragebogen = (d: Anmeldungsdatei, lohnsteuer: { jahresbetragCent: number; rhythmus: string } | null): Anmeldungsfeld[] => [
+export const fragebogen = (d: Anmeldungsdatei, lohnsteuer: { jahresbetragCent: number; rhythmus: string } | null, meldung: Meldezeitraum, grenze: number): Anmeldungsfeld[] => [
   ...(d.gesellschaft ? gesellschaft(d, d.gesellschaft) : person(d)),
   ...lohn(d, lohnsteuer?.jahresbetragCent ?? 0, lohnsteuer?.rhythmus ?? ""),
-  ...umsatzsteuer(d),
+  ...umsatzsteuer(d, meldung, grenze),
 ];

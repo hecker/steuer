@@ -7,7 +7,7 @@ const gesellschaft = (d: Anmeldungsdatei): boolean => d.gesellschaft !== null;
 function rahmen(d: Anmeldungsdatei, an: string, betreff: string, steuernummer: boolean, absaetze: readonly string[]): string {
   return [
     an, "", "[Ort, Datum]", "", betreff, "",
-    `${gesellschaft(d) ? "Firma" : "Name"}: ${d.name}`, "Anschrift: [eintragen]",
+    ...(gesellschaft(d) ? [`Firma: ${d.name}`] : ["Name: [Vor- und Nachname eintragen]", `Betrieb: ${d.name}`]), "Anschrift: [eintragen]",
     ...(steuernummer ? ["Finanzamt: [eintragen]", "Steuernummer: [eintragen]"] : gesellschaft(d) ? [] : ["Identifikationsnummer: [eintragen]"]), "",
     "Sehr geehrte Damen und Herren,", "", ...absaetze.flatMap((a) => [a, ""]),
     "Mit freundlichen Grüßen", "", "", `[Unterschrift${gesellschaft(d) ? " der Geschäftsführung" : ""}]`,
