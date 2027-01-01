@@ -1,14 +1,14 @@
 # steuern: Umsatzsteuer-Voranmeldung und EÜR mit KI-Agent selber machen
 
-**steuern** ist ein Werkzeug für Selbstständige und kleine Firmen in Deutschland. Dein KI-Agent liest deine Belege, fragt nach und führt dich durch „Mein ELSTER“, gerechnet wird in festem, getestetem Code. Was heute geht und für welche Jahre, steht in der [Tabelle](#was-geht-heute). Andere Bilanzen und die Einkommensteuer gehen nicht, und abgeben musst du immer selbst.
+**steuern** ist ein Werkzeug für Selbstständige und kleine Firmen in Deutschland. Dein KI-Agent liest deine Belege, fragt nach und führt dich durch „Mein ELSTER“. Gerechnet wird in festem, getestetem Code. Was heute geht, steht in der [Tabelle](#was-geht-heute). Abgeben musst du immer selbst.
 
-Ein Werkzeug zum Selbermachen, keine Steuerberatung. Website: <https://steuern.dev>
+Keine Steuerberatung. Website: <https://steuern.dev>
 
 [Installation](#installation) · [Beispiel](#schnellstart-mit-der-beispielfirma) · [Was geht nicht?](#was-geht-nicht) · [Fehler melden](https://github.com/hecker/steuern/issues/new/choose)
 
 ![Übersicht der App mit einem erfundenen Fotostudio: Die Umsatzsteuer für das 3. Quartal 2026 ist bis 12.10.2026 fällig, 476,92 € sind zu zahlen.](docs/bilder/app-beispiel.png)
 
-**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own German tax filings: the advance VAT return (Umsatzsteuer-Voranmeldung) for 2025 to 2027, the annual VAT return for 2026 and 2027, and the cash-based profit statement (EÜR) and the annual accounts of a small holding company (GmbH or UG) for 2025 and 2026. It combines agent skills in the open [Agent Skills](https://agentskills.io) format with a tested TypeScript calculation engine, so the AI agent never does the maths. It does not submit anything to the tax office. Everything is in German because this is about German tax law: the statutes, the forms and ELSTER are in German, and a translation would add inaccuracy. Issues in English are welcome too.
+**In English:** *steuern* helps freelancers and small businesses in Germany prepare their own tax filings: the advance and the annual VAT return, the cash-based profit statement (EÜR) and the annual accounts of a small holding company. Agent skills in the open [Agent Skills](https://agentskills.io) format read the receipts. A tested TypeScript engine does the maths, the AI agent never does. Nothing is submitted to the tax office. The project is in German because the law, the forms and ELSTER are. Issues in English are welcome.
 
 ## Was geht heute?
 
@@ -44,7 +44,7 @@ Bei Voranmeldung, Umsatzsteuer-Jahreserklärung und EÜR bekommst du jede Zahl m
 
 Unter jeder Ausgabe stehen Version und Commit, auch in der App. „Freigegeben“ heißt: genau der Stand einer [Freigabe](https://github.com/hecker/steuern/releases), für den alle Tests bestanden sind. Das Testprotokoll liegt dort dabei. „Nicht freigegeben“ ist ein Stand dazwischen, „Dateien geändert“ heißt, dass etwas am Programm verändert wurde.
 
-Was sich an Ergebnissen geändert hat und welche Versionen fehlerhaft sind, steht im [Änderungsprotokoll](CHANGELOG.md). Das Programm ruft nichts aus dem Netz ab und kann dich deshalb nicht selbst warnen: Schau vor jeder Abgabe dort nach.
+Schau vor jeder Abgabe ins [Änderungsprotokoll](CHANGELOG.md). Dort stehen geänderte Ergebnisse und fehlerhafte Versionen. Das Programm ruft nichts aus dem Netz ab und kann dich nicht selbst warnen.
 
 ## Installation
 
@@ -68,7 +68,7 @@ Er legt einen Ordner `steuern` an. Was der Agent liest, geht an seinen Anbieter,
 
 ### Von Hand einrichten
 
-Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-scm.com) und [pnpm](https://pnpm.io/installation). pnpm richtet das Programm ein: Fehlt es, gib einmal `npx get-pnpm` im Terminal ein und öffne danach ein neues Fenster.
+Du brauchst [Node.js](https://nodejs.org) ab Version 22.18, [Git](https://git-scm.com) und [pnpm](https://pnpm.io/installation). Fehlt pnpm, gib einmal `npx get-pnpm` im Terminal ein und öffne danach ein neues Fenster.
 
 ```sh
 git clone https://github.com/hecker/steuern.git
@@ -85,21 +85,13 @@ Die Voranmeldung des erfundenen Fotostudios ergibt 476,92 €.
 Alle Zahlen darin sind erfunden.
 
 ```sh
-pnpm steuern pruefen beispiel/atelier-2025.json
 pnpm steuern ustva beispiel/atelier-2025.json --zeitraum 2025-Q1
-pnpm steuern fristen beispiel/monatlich-2027.json
-pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json
-pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1
-pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json
 pnpm steuern euer beispiel/atelier-2025.json
 pnpm steuern holding beispiel/holding-2026.json
-pnpm steuern rechnung beispiel/e-rechnung-2026.xml   # E-Rechnung prüfen
-pnpm steuern konto packages/cli/beispiel/konto/buchungen-2026.json --auszug packages/cli/beispiel/konto/auszug-2026-03.xml
-pnpm steuern anteilstausch beispiel/anteilstausch-2026.json
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 
-Die Voranmeldung ergibt 114,50 €, die EÜR einen Gewinn von 14.979,34 €, die Holding einen Jahresüberschuss von 80.528,37 €. Der Rechenweg steht in [`beispiel/`](beispiel/README.md).
+Die Voranmeldung ergibt 114,50 €, die EÜR einen Gewinn von 14.979,34 €, die Holding einen Jahresüberschuss von 80.528,37 €. Der Rechenweg steht in [`beispiel/`](beispiel/README.md), alle Befehle stehen in [AGENTS.md](AGENTS.md#befehle).
 
 ### Mit deinem KI-Agenten
 
@@ -119,15 +111,7 @@ Zeig mir mit der Beispielholding den Jahresabschluss 2026.
 | [Grok Build](https://docs.grok.com/build/features/skills-plugins-marketplaces) (Terminal) 1.0 | `grok`, dann dem Ordner vertrauen | `/umsatzsteuer-voranmeldung` oder `/euer` |
 | [Antigravity CLI](https://antigravity.google/docs/skills/) 1.6 | `agy` | `/umsatzsteuer-voranmeldung` oder `/euer` |
 
-**Sollte gehen**, laut Dokumentation der Anbieter, von uns nicht getestet:
-
-| Agent | Skill direkt aufrufen |
-| --- | --- |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `$umsatzsteuer-voranmeldung` oder `$euer` |
-| [Cursor](https://cursor.com/docs/context/skills) (Agents Window) | `/` und dann den Namen suchen |
-| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `/umsatzsteuer-voranmeldung` oder `/euer` |
-| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | Wunsch beschreiben, der Agent wählt selbst |
-| [OpenCode](https://opencode.ai/docs/skills/) | `@umsatzsteuer-voranmeldung` oder `@euer` |
+**Nicht getestet**, sollte laut Anbieter gehen: [Codex](https://learn.chatgpt.com/docs/build-skills), [Cursor](https://cursor.com/docs/context/skills), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/) und [OpenCode](https://opencode.ai/docs/skills/). Wie du dort einen Skill aufrufst, steht beim Anbieter.
 
 Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bisher nur mit Claude Code, an einer erfundenen Holding mit Dividende und Rechnungen aus dem Ausland.
 
@@ -141,9 +125,7 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 4. Lade deinen Kontoauszug als CAMT.053 oder CSV herunter und lass ihn [mit den Buchungen abgleichen](docs/kontoabgleich.md). So siehst du, was fehlt oder doppelt ist.
 5. Prüfe das Ergebnis und trag es mit seiner Hilfe in „Mein ELSTER“ ein. Den Knopf zum Versenden drückst du.
 
-Für den Jahresabschluss einer Holding geht es genauso. Das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md).
-
-Hast du GmbH-Anteile in deine Holding eingebracht oder planst es, hilft der Skill `anteilstausch`: Sperrfrist, jährlicher Nachweis bis 31. Mai, Prüfung geplanter Schritte. Das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Mit einem Agenten durchgespielt ist er noch nicht.
+Für den Jahresabschluss einer Holding geht es genauso, das Format steht in [`docs/holdingdatei.md`](docs/holdingdatei.md). Für eingebrachte GmbH-Anteile gibt es den Skill `anteilstausch`, das Format steht in [`docs/anteilstauschdatei.md`](docs/anteilstauschdatei.md). Mit einem Agenten durchgespielt ist er noch nicht.
 
 **Datenschutz:** Das Rechenprogramm läuft nur auf deinem Rechner. Was der Agent liest, also auch deine Belege, geht an den Anbieter des Agenten. Lies vorher, was er damit macht. Willst du das nicht, schreib die Buchungsdatei von Hand und nutze nur die Befehle oben.
 
@@ -154,11 +136,11 @@ pnpm app --beispiel      # erfundenes Fotostudio
 pnpm app ~/Steuern       # dein Ordner
 ```
 
-Die App zeigt den nächsten Schritt mit Frist und Betrag, die Umsatzsteuer je Zeitraum, Einnahmen, Ausgaben und Gewinn, auch je Monat und im Vergleich zum Vorjahr. Jede Zahl führt bis zu den einzelnen Buchungen und ihren Belegen. Buchungen kannst du durchsuchen und filtern.
+Die App zeigt den nächsten Schritt mit Frist und Betrag, die Umsatzsteuer je Zeitraum, Einnahmen, Ausgaben und Gewinn. Jede Zahl führt bis zu den Buchungen und ihren Belegen.
 
-Für „Mein ELSTER“ gibt es eine Seite zum Danebenlegen oder Drucken: ein Klick markiert den Wert zum Kopieren. Unter „Offen“ steht, was fehlt, wo es fehlt und wie du es löst.
+Für „Mein ELSTER“ gibt es eine Seite zum Danebenlegen oder Drucken. Unter „Offen“ steht, was fehlt und wie du es löst.
 
-Sie läuft nur auf deinem Rechner, holt nichts aus dem Internet, ändert keine Datei und sendet nichts. Sie liest dieselben Dateien wie dein Agent, der auch ohne die App arbeitet. Belege zeigt sie als Text, Bild oder PDF. PDFs mit Skripten, SVG- und HTML-Dateien zeigt sie aus Sicherheit nicht. Buchungen erfassen kann sie noch nicht. Für Holdings zeigt sie Fristen, Steuern, Bilanz und Gewinn und Verlust, beim Anteilstausch Sperrfrist, Nachweise und geplante Schritte.
+Die App läuft nur auf deinem Rechner, ändert keine Datei und sendet nichts. Buchungen erfassen kann sie noch nicht. PDFs mit Skripten, SVG- und HTML-Dateien zeigt sie aus Sicherheit nicht.
 
 ## Häufige Fragen
 
@@ -180,15 +162,9 @@ Nein. Der Agent ordnet Belege zu und erklärt. Jede Zahl im Ergebnis kommt aus C
 
 ### Geht das auch für eine GmbH, UG oder Holding-GmbH?
 
-Die Umsatzsteuer-Voranmeldung geht für jede GmbH und UG. Den Jahresabschluss mit Bilanz, Körperschaft- und Gewerbesteuer gibt es nur für kleine Holdings:
+Die Umsatzsteuer-Voranmeldung geht für jede GmbH und UG. Den Jahresabschluss mit Bilanz, Körperschaft- und Gewerbesteuer gibt es nur für kleine Holdings: ein Gesellschafter, keine Angestellten, keine eigenen Umsätze, Beteiligungen nur an Kapitalgesellschaften in Deutschland. Alle Bedingungen stehen in der [Liste](docs/was-geht-nicht.md).
 
-- ein Gesellschafter, keine Angestellten, keine eigenen Umsätze, volles Kalenderjahr
-- Beteiligungen nur an Kapitalgesellschaften in Deutschland, dazu Darlehen, Wandeldarlehen und SAFEs
-- Rechnungen aus dem Ausland, z. B. von Bank oder Software, mit der Umsatzsteuer nach § 13b UStG
-- kleine Rechnungen über den Jahreswechsel, steuerlich verteilt oder sofort abgezogen
-- keine Zahlungsprobleme, keine Umwandlung, keine Organschaft
-
-SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm rechnet dort nur mit einer Annahme, die du selbst wählst. Die E-Bilanz nimmt „Mein ELSTER“ nicht an, dafür brauchst du ein eigenes Programm. Unsere Saldenliste dafür ist noch nicht mit einem solchen Programm ausprobiert.
+SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm rechnet dort nur mit einer Annahme, die du selbst wählst. „Mein ELSTER“ nimmt keine E-Bilanz an, dafür brauchst du ein eigenes Programm. Unsere Saldenliste ist mit einem solchen Programm noch nicht ausprobiert.
 
 Noch hat keine Steuerberatung das Holding-Modul gegengelesen. Lass deinen ersten echten Abschluss prüfen.
 
@@ -211,8 +187,6 @@ Kurze Antworten mit amtlicher Quelle und Prüfdatum: [alle Themen](docs/steuerwi
 - [Wie hoch ist die Kleinunternehmer-Grenze 2026?](docs/steuerwissen/kleinunternehmer-grenze-2026.md)
 - [Ausländische Rechnung ohne Umsatzsteuer: Was muss ich melden?](docs/steuerwissen/umsatzsteuer-auslaendische-rechnungen-13b-2026.md)
 - [Anlage EÜR 2026: Welche Ausgabe gehört in welche Zeile?](docs/steuerwissen/anlage-euer-zeilen-kennzahlen-2026.md)
-- [Laptop oder Handy auch privat genutzt: Was kann ich 2026 absetzen?](docs/steuerwissen/laptop-handy-privat-und-geschaeftlich-2026.md)
-- [Wie hoch ist die GWG-Grenze 2026?](docs/steuerwissen/gwg-grenze-geringwertige-wirtschaftsgueter-2026.md)
 
 ## Mitmachen
 
