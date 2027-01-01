@@ -124,6 +124,6 @@ Das Programm entscheidet nicht, ob du trotzdem abgeben darfst. Was belegt ist:
 - Trägst du Zahlen von Hand in „Mein ELSTER“ ein, hält dich niemand auf. Gesperrt sind nur die Dateien dieses Programms.
 - Bei einer Liquidation rechnet das Programm nur Zahlen. Eine Prüfung vor der Abgabe gibt es dafür nicht.
 - Lohnsteuer-Anmeldung, Gewinnausschüttung und Antrag auf andere Vorauszahlungen prüft der Befehl noch nicht. Die Werte zeigen `lohnsteuer`, `ausschuettung` und `vorauszahlungen`.
-- Nicht geprüft werden Steuerbescheid, Aktienvergleich, Altersvorsorgedepot, die Datei für verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht, z. B. Akte, Vorjahr, Erbfall, Lohn, Darlehen, Firmenverkauf und Beteiligungswechsel. Dort gibt es nichts abzugeben.
+- Nicht geprüft werden Steuerbescheid, Aktienvergleich, Altersvorsorgedepot, der Vergleich für Geld von den Eltern, die Datei für verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht, z. B. Akte, Vorjahr, Erbfall, Lohn, Darlehen, Firmenverkauf und Beteiligungswechsel. Dort gibt es nichts abzugeben.
 
 Quellen geprüft am 01.01.2027.

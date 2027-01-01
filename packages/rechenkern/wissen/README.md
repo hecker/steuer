@@ -107,6 +107,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Darlehen: Ob bei mehreren Auszahlungen jede eine eigene Schenkung ist. Das Programm nennt dann keinen Wert.
 - Darlehen: Zu welchem Jahr regelmäßige Zinsen gehören, deren Zeitraum über den Jahreswechsel reicht. Das Programm nimmt das Jahr der Zahlung und weist darauf hin.
 - Darlehen: Ob ein zinsloses oder niedrig verzinstes Darlehen an eine GmbH mit mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
+- Geld von den Eltern: Um wie viel Anteile durch ein zinsloses oder niedrig verzinstes Darlehen an die Gesellschaft mehr wert werden (§ 7 Abs. 8 ErbStG, R E 7.5 Abs. 11 und 12 ErbStR). Das Programm nimmt als Obergrenze den ganzen Zinsvorteil.
+- Geld von den Eltern: Das BGH-Urteil IX ZR 131/10 haben wir nur im Abdruck einer Datenbank gelesen. Es steht nur in einem Hinweis, nicht in einer Rechnung.
 - Darlehen: In welche Zeile der Anlage KAP die Zinsen gehören. Das Programm nennt keine.
 - Lohnsteuer-Anmeldung: Ob die Lohnsteuer eines Teiljahres für die Grenzen von 1.080 € und 5.000 € nach Monaten oder Tagen auf ein Jahr umgerechnet wird (§ 41a Abs. 2 Satz 3 EStG). Kommt es darauf an, bricht das Programm ab.
 - Lohnsteuer-Anmeldung: Ob bei einer ersten Anstellung in einem älteren Betrieb der Tag der Eröffnung oder der erste Lohn zählt. § 41a Abs. 2 EStG stellt auf die Betriebsstätte ab, in der Lohn ermittelt wird (§ 41 Abs. 2 EStG), die Anleitung zum Formular (Nr. 6) auf den Betrieb. Kommt es darauf an, bricht das Programm ab.
@@ -182,6 +184,7 @@ Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../ho
 **Widersprechen sich amtliche Quellen,** gilt die [Rangfolge in CONTRIBUTING.md](../../../CONTRIBUTING.md#wenn-amtliche-quellen-sich-widersprechen). Halte den Widerspruch hier fest: worum es geht, beide Quellen, was das Programm tut. Ist er nicht zu klären, gehört er in die Liste oben.
 
 - Sondervorauszahlung 2027: Die ELSTER-Hilfe zur Dauerfristverlängerung nennt noch Zeilen und Beispieljahre aus älteren Vordrucken, der Vordruck USt 1 H 2027 (BMF-Schreiben vom 18.12.2026) andere. Das Programm nimmt die Zeilen des Vordrucks.
+- Geld von den Eltern: Leiht das Kind Geld der Eltern an die eigene Holding weiter, zieht es die Zinsen ab. Nach § 32d Abs. 2 Nr. 1 Buchst. a EStG kann für nahestehende Eltern dann der persönliche Satz gelten. Das BMF-Schreiben vom 14.05.2025, Rz. 134, zählt die Einkünfte des Schuldners auf und nennt Kapitalerträge nicht. Das Programm zeigt beide Steuern, nimmt in der Übersicht die höhere und nennt die Frage offen.
 - Verbindliche Auskunft: Die StAuskV erlaubt den Antrag „schriftlich oder elektronisch“ (§ 1 Abs. 1), der Anwendungserlass verlangt ihn „schriftlich“ (zu § 89 AO, Nr. 3.4.1). Das Programm nennt beides und rät, den elektronischen Weg vorher zu erfragen.
 - Firmenverkauf: Die Zeilen in Anlage G und in den Erklärungen zur Körperschaft- und Gewerbesteuer sind nicht geprüft. Das Programm nennt keine Zeile.
 - Firmenverkauf: Wie das Finanzamt den Freibetrag nach § 17 Abs. 3 EStG rundet, wenn nur ein Teil der GmbH verkauft wird. Das Programm rundet kaufmännisch auf Cent.

@@ -1,0 +1,56 @@
+{
+  "format": "steuern-finanzierungsvergleich/1",
+  "name": "Startgeld für die Kranich Holding (erfunden)",
+  "auszahlung": "2027-04-01",
+  "eltern": [
+    {
+      "name": "Mutter Hedwig Kranich (erfunden)",
+      "betrag": "60000,00",
+      "steuersatz": "35",
+      "freierPauschbetrag": "0,00",
+      "nahestehend": "nein",
+      "fruehere": []
+    },
+    {
+      "name": "Vater Ansgar Kranich (erfunden)",
+      "betrag": "40000,00",
+      "steuersatz": "30",
+      "freierPauschbetrag": "500,00",
+      "nahestehend": "unklar",
+      "fruehere": [
+        { "am": "2021-06-01", "wert": "390000,00", "steuer": "0,00", "gleichesVerhaeltnis": true, "davorNochMehr": false }
+      ]
+    }
+  ],
+  "kind": { "name": "Mika Kranich (erfunden)", "steuersatz": "40" },
+  "holding": {
+    "name": "Kranich Holding GmbH (erfunden)",
+    "hebesatz": 410,
+    "gewinn": "12000,00",
+    "gewerbeertrag": "12000,00",
+    "andereFinanzierungskosten": "0,00"
+  },
+  "darlehen": {
+    "laufzeit": 5,
+    "zinssatz": "4",
+    "tilgung": "endfaellig",
+    "vergleichszins": { "satz": "5", "quelle": "Angebot einer Bank (erfunden)", "vom": "2026-12-10" }
+  },
+  "weitergabe": { "art": "darlehen", "zinssatz": "4,5" },
+  "ausschluss": {
+    "andereGesellschafter": false,
+    "minderjaehrig": false,
+    "geldUnklar": false,
+    "bank": false,
+    "besondererVertrag": false,
+    "ausfall": false,
+    "betriebsvermoegen": false,
+    "steuerUebernommen": false,
+    "gegenleistung": false,
+    "immobilie": false,
+    "kirchensteuer": false,
+    "ausland": false,
+    "alteVerluste": false,
+    "wirtschaftsjahr": false
+  }
+}

@@ -1,0 +1,77 @@
+# Die Datei für Geld von den Eltern
+
+Eltern wollen Geld in die Holding ihres Kindes geben. Das Programm rechnet vier Wege mit deinen Annahmen nebeneinander:
+
+1. Darlehen an die Holding
+2. Darlehen an das Kind, das es an die Holding weitergibt
+3. Schenkung an das Kind, das es in die Holding einlegt
+4. Geld direkt an die Holding, ohne Rückzahlung
+
+Fertiges Beispiel: [`beispiel/finanzierungsvergleich-2027.json`](../beispiel/finanzierungsvergleich-2027.json).
+
+```sh
+pnpm steuern finanzierungsvergleich <datei>
+pnpm steuern finanzierungsvergleich <datei> --json   # mit jedem Rechenschritt
+```
+
+**Es ist eine Rechnung mit Annahmen, keine Empfehlung.** Ist das Geld schon geflossen, nimm [`darlehen`](darlehensdatei.md) oder [`schenkung`](schenkungsdatei.md).
+
+## Felder
+
+Beträge und Prozentsätze stehen in Anführungszeichen: `"60000,00"`, `"4,5"`. Alles Unbekannte bricht ab.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `format` | `"steuern-finanzierungsvergleich/1"` |
+| `name` | Name für den Vergleich |
+| `auszahlung` | Tag, an dem das Geld fließt, zurzeit nur im Jahr 2027 |
+| `eltern` | ein oder zwei Einträge, je Elternteil das eigene Geld |
+| `eltern[].betrag` | höchstens 10 Millionen € |
+| `eltern[].steuersatz` | Annahme: Steuer auf den letzten verdienten Euro, mit Soli, in Prozent |
+| `eltern[].freierPauschbetrag` | Teil des Sparer-Pauschbetrags, den andere Geldanlagen nicht brauchen, höchstens `"1000,00"` |
+| `eltern[].nahestehend` | `ja`, `nein` oder `unklar`, siehe unten |
+| `eltern[].fruehere` | frühere Schenkungen dieses Elternteils an das Kind, wie in der [Schenkungsdatei](schenkungsdatei.md). Ohne: `[]` |
+| `kind.steuersatz` | Annahme wie bei den Eltern. Zählt nur, wenn das Kind der Holding Geld leiht. |
+| `holding.hebesatz` | Hebesatz der Gewerbesteuer am Sitz, mindestens 280 |
+| `holding.gewinn` | Annahme: zu versteuernder Gewinn je Jahr, **ohne die neuen Zinsen**, höchstens 1 Million €. Steuerfreie Teile von Dividenden und Verkäufen gehören nicht hinein. |
+| `holding.gewerbeertrag` | dasselbe für die Gewerbesteuer |
+| `holding.andereFinanzierungskosten` | Zinsen und ähnliche Kosten je Jahr, die es schon gibt, vor dem Freibetrag nach [§ 8 Nr. 1 GewStG](https://www.gesetze-im-internet.de/gewstg/__8.html) |
+| `darlehen.laufzeit` | 1 bis 30 Jahre |
+| `darlehen.zinssatz` | Zins an die Eltern. Zinslos: `"0"` |
+| `darlehen.tilgung` | `endfaellig`, `gleiche-tilgung` oder `gleiche-rate` |
+| `darlehen.vergleichszins` | Zins, den ein Fremder verlangt hätte, mit `satz`, `quelle` und `vom`. Ohne Beleg `null` |
+| `weitergabe.art` | Was das Kind mit dem geliehenen Geld macht: `einlage` oder `darlehen` |
+| `weitergabe.zinssatz` | nur bei `darlehen`: Zins, den die Holding dem Kind zahlt, mindestens so hoch wie der Zins an die Eltern |
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
+
+Die Fragen unter `ausschluss`: `andereGesellschafter`, `minderjaehrig`, `geldUnklar`, `bank`, `besondererVertrag`, `ausfall`, `betriebsvermoegen`, `steuerUebernommen`, `gegenleistung`, `immobilie`, `kirchensteuer`, `ausland`, `alteVerluste`, `wirtschaftsjahr`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
+
+**`nahestehend`:** Gemeint ist, ob einer den anderen beherrscht, z. B. weil das Kind ganz vom Geld der Eltern lebt. Verwandtschaft allein reicht nicht ([BMF-Schreiben vom 14.05.2025](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Abgeltungsteuer/2025-05-14-einzelfragen-zur-abgeltungsteuer.pdf?__blob=publicationFile&v=2), Rz. 136). Bei `unklar` zeigt das Programm beide Steuern und nimmt in der Übersicht die höhere.
+
+## So rechnet das Programm
+
+**Zinsen** nach der Methode 30/360. Zahltage sind jeder 31.12. und der letzte Tag der Laufzeit. Mit Tilgung gibt es deshalb meist eine Zahlung mehr, als die Laufzeit Jahre hat.
+
+| | Steuer der Eltern auf die Zinsen | Steuer der Holding |
+| --- | --- | --- |
+| Darlehen an die Holding | 25 % und Soli, bei `ja` der persönliche Satz ohne Pauschbetrag ([§ 32d Abs. 2 Nr. 1 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)) | Zinsen mindern den Gewinn. Gewerbesteuer: über 200.000 € Finanzierungskosten wird ein Viertel wieder dazugerechnet |
+| Darlehen an das Kind, dann Einlage | 25 % und Soli, denn das Kind zieht die Zinsen nicht ab ([§ 20 Abs. 9 EStG](https://www.gesetze-im-internet.de/estg/__20.html)) | keine Änderung |
+| Darlehen an das Kind, dann Darlehen | bei `nein` 25 % und Soli, sonst die höhere von beiden Steuern. Die Rechtslage ist offen | wie beim Darlehen an die Holding. Das Kind versteuert seinen Überschuss mit dem persönlichen Satz |
+
+Sind die Zinsen höher als der Gewinn, geht der Verlust ins nächste Jahr. Was am Ende übrig bleibt, steht in den Hinweisen.
+
+**Wenig oder keine Zinsen:** Der Vorteil kann eine Schenkung sein. Das Programm vergleicht mit 5,5 % ([§ 15 BewG](https://www.gesetze-im-internet.de/bewg/__15.html)) und mit deinem Vergleichszins und nimmt den höheren Wert. Beim Darlehen an die Holding ist das Kind beschenkt, soweit seine Anteile mehr wert werden ([§ 7 Abs. 8 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__7.html)).
+
+**Schenkungsteuer** rechnet das Programm wie der Befehl `schenkung`, je Elternteil mit eigenem Freibetrag. Beim Geld direkt an die Holding nimmt es an, dass die Anteile um den ganzen Betrag mehr wert werden. Mehr kann es nicht sein. Daneben steht die Steuer für den Fall, dass die Holding selbst als beschenkt gilt: Steuerklasse III mit 20.000 € Freibetrag.
+
+**„Mehr oder weniger als vorher“** vergleicht das Ende der Laufzeit mit dem Tag vor der Auszahlung, getrennt für Eltern, Kind und Holding. Was die Holding mit dem Geld verdient, ist auf allen Wegen gleich und fehlt deshalb.
+
+## Nicht gerechnet
+
+- Holt das Kind Geld aus der Holding, z. B. um die Eltern zu bezahlen, kann Steuer anfallen. Sie fehlt hier.
+- Erbschaftsteuer im Todesfall. Das Programm nennt nur, wie viel vom Darlehen noch offen wäre und was dann gilt.
+- Ist ein Zins höher als dein Vergleichszins, bricht das Programm ab.
+
+Alle Fälle zeigt `pnpm steuern umfang`.
+
+Quellen geprüft am 01.01.2027. Alle Fundstellen stehen in [`wissen/2027/finanzierungsvergleich.json`](../packages/rechenkern/wissen/2027/finanzierungsvergleich.json).

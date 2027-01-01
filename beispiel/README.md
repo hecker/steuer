@@ -31,6 +31,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorauszahlungen-atelier-2026.json` | Atelier, Schätzung mit Gewinn und Umsatzsteuer aus `atelier-2026.json` |
 | `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
 | `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
+| `finanzierungsvergleich-2027.json` | Eltern geben 100.000 € für die Holding ihres Kindes: vier Wege, einer der Freibeträge ist fast verbraucht |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
@@ -185,6 +186,8 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 **Krypto 2026:** Alle Bitcoin sind im Januar in die Hardware-Wallet umgebucht. Kaufdatum und Kosten gehen mit.
 
 **Aktienvergleich 2027:** Kurs und Dividende sind erfundene Annahmen, keine Vorhersage. Die Holding zahlt weniger Steuern, hat aber Kosten, und die Ausschüttung am Ende kostet noch einmal Steuer.
+
+**Geld von den Eltern 2027:** Zins, Gewinn und Steuersätze sind erfundene Annahmen. Der Vater hat 2021 schon 390.000 € verschenkt. Mit 40.000 € dazu sind es 30.000 € über dem Freibetrag, 7 % davon sind **2.100 €**. Ob er dem Kind nahesteht, ist unklar. Deshalb zählt bei ihm die höhere Steuer auf die Zinsen: 8.000 × 30 % = **2.400 €**.
 
 **Altersvorsorgedepot 2027:** Rendite, Kosten und Steuersätze sind erfundene Annahmen. In den Jahren mit Kinderzulage gibt es keine zusätzliche Steuererstattung, weil die Zulage dann günstiger ist.
 

@@ -34,6 +34,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Todesfall: Was ist wann zu tun, Fristen, Nachlass | `.agents/skills/erbfall/SKILL.md` |
 | Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil: Steuer, Freibetrag, Anzeige | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Darlehen in der Familie oder zwischen GmbH oder UG und Gesellschafter | `.agents/skills/darlehen/SKILL.md` |
+| Geld der Eltern für die eigene Holding: Darlehen oder Schenkung im Vergleich | `.agents/skills/geld-von-eltern/SKILL.md` |
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
 | GmbH oder UG auflösen: Sperrjahr, Bilanzen, Steuern der Liquidation, Verteilung | `.agents/skills/liquidation/SKILL.md` |
@@ -120,6 +121,7 @@ pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json,
 pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json  # Anteil an einer GmbH oder UG
 pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json     # Immobilie mit Nießbrauch und Kredit
 pnpm steuern darlehen beispiel/darlehen-2026.json --jahr 2026     # auch --json
+pnpm steuern finanzierungsvergleich beispiel/finanzierungsvergleich-2027.json  # Geld der Eltern für die Holding, auch --json
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern liquidation beispiel/liquidation-2027.json           # auch --json

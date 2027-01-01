@@ -17,7 +17,7 @@ const TAGE_BIS_GEBURT = 300;
 
 const posten = (l: HoldingLeser): Erwerbsposten => ({ was: l.text("was"), betrag: l.groesserNull("betrag") });
 
-function leseFrueheren(l: HoldingLeser): FruehererErwerb {
+export function leseFrueheren(l: HoldingLeser): FruehererErwerb {
   const am = l.tag("am");
   const wert = l.groesserNull("wert");
   const steuer = l.positiv("steuer");
