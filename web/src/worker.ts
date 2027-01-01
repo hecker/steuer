@@ -2,7 +2,7 @@
  * Reicht Messdaten an PostHog in Frankfurt weiter. Alles andere liefert Cloudflare ohne diesen Worker aus (wrangler.jsonc):
  * So bleiben die Seiten kostenlos und auch dann erreichbar, wenn das Tageskontingent des Workers verbraucht ist.
  */
-import { PFAD, SCHLUESSEL, wahlAus } from './lib/statistik/wahl.ts'
+import { PFAD, SCHLUESSEL, WEGE, wahlAus } from './lib/statistik/wahl.ts'
 
 interface Umgebung {
   ASSETS: { fetch(anfrage: Request): Promise<Response> }
@@ -12,20 +12,18 @@ const EMPFANG = 'https://eu.i.posthog.com'
 const EINSTELLUNGEN = 'https://eu-assets.i.posthog.com'
 
 /** Nur was die Website braucht: Ereignisse, Aufzeichnungen und die Einstellungen des eigenen Projekts. */
-const WEGE: Record<string, string> = {
-  'POST /e/': EMPFANG,
-  'POST /i/v0/e/': EMPFANG,
-  'POST /s/': EMPFANG,
-  [`GET /array/${SCHLUESSEL}/config`]: EINSTELLUNGEN,
-}
+const ZIELE = Object.fromEntries(
+  Object.entries(WEGE).map(([weg, name]) =>
+    weg === `/array/${SCHLUESSEL}/config` ? [`GET ${name}`, EINSTELLUNGEN + weg] : [`POST ${name}`, EMPFANG + weg],
+  ),
+)
 
 const kopfzeilen = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 
 export async function weiterleiten(anfrage: Request, holen: typeof fetch = fetch): Promise<Response> {
   const { pathname, search, hostname } = new URL(anfrage.url)
   const kopf = anfrage.headers
-  const pfad = pathname.slice(PFAD.length)
-  const ziel = WEGE[`${anfrage.method} ${pfad}`]
+  const ziel = ZIELE[`${anfrage.method} ${pathname.slice(PFAD.length)}`]
   if (!ziel) return new Response(null, { status: 404, headers: kopfzeilen })
   // Zweite Sicherung neben dem Skript: ohne Ja, mit Signal gegen Tracking, von fremden Seiten oder vom eigenen Rechner geht nichts raus.
   const darf =
@@ -38,7 +36,7 @@ export async function weiterleiten(anfrage: Request, holen: typeof fetch = fetch
 
   // Neue Kopfzeilen statt der alten: So gehen weder Cookies noch IP-Adresse, Browserkennung oder Herkunft mit.
   const art = kopf.get('Content-Type')
-  const antwort = await holen(ziel + pfad + search, {
+  const antwort = await holen(ziel + search, {
     method: anfrage.method,
     headers: art ? { 'Content-Type': art } : {},
     body: anfrage.method === 'POST' ? await anfrage.arrayBuffer() : undefined,

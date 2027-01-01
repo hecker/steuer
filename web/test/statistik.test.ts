@@ -89,8 +89,8 @@ test('Nach Ja: Seitenaufruf, eigene Ereignisse und Aufzeichnung, nach dem Widerr
   const aufruf = m.ereignisse.find((e) => e.event === '$pageview')!.properties
   expect(aufruf).toMatchObject({ $process_person_profile: false, $geoip_disable: true, test: true })
   expect(m.ereignisse.filter((e) => /identify|\$set/.test(e.event))).toEqual([])
-  // Andere Wege lässt der Worker nicht durch.
-  expect(m.anfragen.filter((a) => a.startsWith('/m/') && !/^\/m\/(e\/|i\/v0\/e\/|s\/|array\/\w+\/config)$/.test(a))).toEqual([])
+  // Andere Wege lässt der Worker nicht durch, und die üblichen von PostHog sperren Werbeblocker.
+  expect([...new Set(m.anfragen.filter((a) => a.startsWith('/m/')))].sort()).toEqual(['/m/aufzeichnung', '/m/einstellungen', '/m/erste', '/m/weitere'])
   // Die Kennung bleibt im Browser und reist nie als Cookie mit.
   expect((await gespeichert(page)).cookies).toEqual(['statistik'])
 

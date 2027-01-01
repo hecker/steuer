@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { SCHLUESSEL } from '../src/lib/statistik/wahl.ts'
+import { SCHLUESSEL, WEGE } from '../src/lib/statistik/wahl.ts'
 import worker, { weiterleiten } from '../src/worker.ts'
 
 /** Merkt sich, was an PostHog ginge. Ins Netz geht hier nichts. */
@@ -15,7 +15,7 @@ function empfang() {
 
 const heute = Math.floor(Date.now() / 864e5)
 const JA = `statistik=ja.1.${heute}`
-const senden = (kopf: Record<string, string>, pfad = '/m/i/v0/e/?compression=gzip-js', host = 'steuern.dev') =>
+const senden = (kopf: Record<string, string>, pfad = '/m/weitere?compression=gzip-js', host = 'steuern.dev') =>
   new Request(`https://${host}${pfad}`, { method: 'POST', body: 'x', headers: kopf })
 
 test('Mit Ja geht nur der Inhalt weiter, ohne Cookies, IP-Adresse, Browserkennung und Herkunft', async () => {
@@ -42,18 +42,30 @@ test('Ohne gültiges Ja, mit Signal gegen Tracking oder von fremden Seiten geht 
     { Cookie: `statistik=ja.1.${heute + 9}` }, { Cookie: `xstatistik=ja.1.${heute}` }, { Cookie: JA, DNT: '1' }, { Cookie: JA, 'Sec-GPC': '1' }, { Cookie: JA, 'Sec-Fetch-Site': 'cross-site' },
   ]
   for (const kopf of faelle) assert.equal((await weiterleiten(senden(kopf), holen)).status, 403, JSON.stringify(kopf))
-  assert.equal((await weiterleiten(senden({ Cookie: JA }, '/m/e/', 'localhost'), holen)).status, 403)
+  assert.equal((await weiterleiten(senden({ Cookie: JA }, '/m/erste', 'localhost'), holen)).status, 403)
   assert.deepEqual(raus, [])
 })
 
 test('Nur die nötigen Wege, nur das eigene Projekt', async () => {
   const { raus, holen } = empfang()
-  for (const pfad of ['/m/', '/m/flags/', '/m/static/array.js', '/m/api/projects', '/m/e/../api'])
+  for (const pfad of ['/m/', '/m/flags/', '/m/static/array.js', '/m/api/projects', '/m/erste/../api', '/m/e/', '/m/i/v0/e/', '/m/einstellungen'])
     assert.equal((await weiterleiten(senden({ Cookie: JA }, pfad), holen)).status, 404, pfad)
-  const lesen = (schluessel: string) => weiterleiten(new Request(`https://steuern.dev/m/array/${schluessel}/config`, { headers: { Cookie: JA } }), holen)
-  assert.equal((await lesen('phc_fremd')).status, 404)
-  assert.equal((await lesen(SCHLUESSEL)).status, 200)
-  assert.deepEqual(raus.map((r) => new URL(r.url).host), ['eu-assets.i.posthog.com'])
+  const lesen = (pfad: string) => weiterleiten(new Request(`https://steuern.dev${pfad}`, { headers: { Cookie: JA } }), holen)
+  assert.equal((await lesen('/m/array/phc_fremd/config')).status, 404)
+  assert.equal((await lesen('/m/erste')).status, 404)
+  assert.deepEqual(raus, [])
+  assert.equal((await lesen('/m/einstellungen')).status, 200)
+  for (const pfad of ['/m/erste', '/m/weitere', '/m/aufzeichnung']) assert.equal((await weiterleiten(senden({ Cookie: JA }, pfad), holen)).status, 200, pfad)
+  assert.deepEqual(raus.map((r) => r.url), [
+    `https://eu-assets.i.posthog.com/array/${SCHLUESSEL}/config`,
+    'https://eu.i.posthog.com/e/',
+    'https://eu.i.posthog.com/i/v0/e/',
+    'https://eu.i.posthog.com/s/',
+  ])
+})
+
+test('Kein Weg sieht aus wie einer von PostHog, sonst sperren ihn Werbeblocker', () => {
+  for (const name of Object.values(WEGE)) assert.match(name, /^\/[a-z]{5,}$/)
 })
 
 test('Alles andere liefern die statischen Dateien', async () => {
