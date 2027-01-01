@@ -15,6 +15,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern |
 | `anteilstausch-2026.json` | Gründerin bringt 70 % ihrer GmbH zum Buchwert in ihre Holding ein, dazu drei geplante Schritte |
+| `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
+| `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
+| `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
@@ -94,6 +97,17 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Vor dem Abbau:** 720.000 € Wert − 2.500 € Kosten − 17.500 € Anschaffungskosten = 700.000 €. Je volles Jahr fällt ein Siebtel weg, das sind 100.000 €.
 - **Teilverkauf am 15.06.2029:** 3.500 von 17.500 € Nennbetrag sind ein Fünftel, also 140.000 €. Drei Jahre sind vorbei, es bleiben 4/7 = **80.000 €**. Davon 60 % steuerpflichtig: **48.000 €**.
 - **Nachweise:** jedes Jahr bis 31. Mai, von 2027 bis 2033. Der 31.05.2031 ist ein Samstag, der 02.06.2031 Pfingstmontag. Die Frist endet deshalb am **03.06.2031**.
+
+**Krypto 2026:** Alle Bitcoin sind im Januar in die Hardware-Wallet umgebucht. Kaufdatum und Kosten gehen mit.
+
+**Aktienvergleich 2027:** Kurs und Dividende sind erfundene Annahmen, keine Vorhersage. Die Holding zahlt weniger Steuern, hat aber Kosten, und die Ausschüttung am Ende kostet noch einmal Steuer.
+
+**Altersvorsorgedepot 2027:** Rendite, Kosten und Steuersätze sind erfundene Annahmen. In den Jahren mit Kinderzulage gibt es keine zusätzliche Steuererstattung, weil die Zulage dann günstiger ist.
+
+- **Verkauf von 0,06 BTC für 6.600 €, Gebühr 12 €:** zuerst 0,05 BTC aus dem Februar 2025. Die Haltefrist ist vorbei, der Gewinn von 5.500 − 10 − 4.010 = 1.480 € zählt nicht. Dann 0,01 BTC aus dem September 2025: 1.100 − 2 − 2.706 / 3 = **196 €**.
+- **Tausch von 0,01 BTC in Ether:** 1.895 − 3 − 902 = **990 €**.
+- **Zusammen** mit 120 € aus anderen privaten Verkäufen: 1.306 €. Das ist nicht weniger als 1.000 €, also alles zu versteuern.
+- **Staking:** 270 €, nicht weniger als 256 €, also alles zu versteuern. 2025 waren es 180 €, steuerfrei.
 
 **Lampenladen, Jahresabschluss 2026:**
 

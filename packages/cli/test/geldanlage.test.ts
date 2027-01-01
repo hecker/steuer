@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+const wurzel = resolve(import.meta.dirname, "../../..");
+const beispiel = (name: string): string => join(wurzel, "beispiel", name);
+
+function cli(...args: string[]) {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { encoding: "utf8", cwd: wurzel });
+  return { status, stdout, stderr };
+}
+
+test("Krypto: Text, JSON und Aufruffehler", () => {
+  const { status, stdout } = cli("krypto", beispiel("krypto-2026.json"), "--jahr", "2026");
+  assert.equal(status, 0);
+  assert.match(stdout, /0,01 BTC +01\.09\.2025 +02\.09\.2026 +1\.100,00 € +902,00 € +2,00 € +196,00 € +zählt/);
+  assert.match(stdout, /Zu versteuern: 1\.306,00 €/);
+  assert.match(stdout, /Zu versteuern: 270,00 €/);
+  assert.match(stdout, /Anlage SO 2026: Die Zeilen sind nicht am amtlichen Vordruck geprüft/);
+  const k = JSON.parse(cli("krypto", beispiel("krypto-2026.json"), "--jahr", "2026", "--json").stdout);
+  assert.equal(k.veraeusserungen.zuVersteuernCent, 130_600);
+  assert.ok(k.programm.version);
+  assert.equal(cli("krypto", beispiel("krypto-2026.json")).status, 2);
+  assert.equal(cli("euer", beispiel("atelier-2025.json"), "--jahr", "2025").status, 2);
+  const spaeter = cli("krypto", beispiel("krypto-2026.json"), "--jahr", "2027");
+  assert.equal(spaeter.status, 1);
+  assert.match(spaeter.stderr, /nicht beschlossen/);
+});
+
+test("Aktienvergleich: Text und JSON nennen dieselben Werte und keine Empfehlung", () => {
+  const { status, stdout } = cli("aktienvergleich", beispiel("aktienvergleich-2027.json"));
+  assert.equal(status, 0);
+  const a = JSON.parse(cli("aktienvergleich", beispiel("aktienvergleich-2027.json"), "--json").stdout);
+  assert.equal(a.verlauf.length, 10);
+  assert.match(stdout, /keine Empfehlung/);
+  assert.match(stdout, /Stand 01\.01\.2027/);
+  assert.match(stdout, /Am Ende privat auf dem Konto +342\.281,48 € +310\.964,32 €/);
+  assert.deepEqual([a.privat.nachVerkaufCent, a.holding.privatAusgeschuettetCent], [34_228_148, 31_096_432]);
+});
+
+test("Altersvorsorgedepot: Text und JSON nennen dieselben Werte und kein Versprechen", () => {
+  const { status, stdout } = cli("altersvorsorgedepot", beispiel("altersvorsorgedepot-2027.json"));
+  assert.equal(status, 0);
+  const a = JSON.parse(cli("altersvorsorgedepot", beispiel("altersvorsorgedepot-2027.json"), "--json").stdout);
+  assert.match(stdout, /kein Versprechen/);
+  assert.match(stdout, /keine Garantie/);
+  // 1.200 €: 180 + 840 × 25 % = 390. Steuer: 1.590 × 35 % = 556,50 − 390 = 166,50
+  assert.match(stdout, /2027 +1\.200,00 € +390,00 € +200,00 € +0,00 € +166,50 €/);
+  // 42 × 390 + 200 + 19 × 300 = 22.280
+  assert.equal(a.zulagenCent, 2_228_000);
+  assert.equal(a.ansparen.length, 42);
+});

@@ -161,6 +161,8 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
     }
     // Die Abschlussdatei ergänzt nur die Buchungsdatei, die Vermietungsdatei hat noch keine Seite.
     if (format?.startsWith("steuern-abschluss/") || format?.startsWith("steuern-vermietung/")) return null;
+    // Private Geldanlage gibt es nur als Befehl.
+    if (/^steuern-(krypto|aktienvergleich|altersvorsorgedepot)\//.test(format ?? "")) return null;
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);

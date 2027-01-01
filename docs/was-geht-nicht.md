@@ -16,6 +16,9 @@
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
+| **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
+| **Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 
 ## Was geht nicht?
 
@@ -253,6 +256,77 @@
 - Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.
 - Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück.
 - Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft.
+
+</details>
+
+**Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen**
+
+- Verkäufe ab 2027, solange die geplante Änderung des Gesetzes nicht entschieden ist
+- Verrechnung mit Verlusten aus anderen Jahren
+- Die Einkommensteuer selbst. Das Programm nennt nur, welcher Betrag zu versteuern ist
+- Gemeinsame Wallets mehrerer Personen. Jede Person braucht eine eigene Datei
+- Zeilen der Anlage SO
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Handel, der gewerblich sein kann, z. B. sehr häufig, mit Kredit oder für andere
+- Kryptowerte, die zu einer Firma gehören
+- Mining, Forging, eigener Validator oder Masternode
+- Futures, Optionen, Hebel- oder Margin-Handel, Leerverkäufe
+- Liquiditätspools, verpackte Kryptowerte (Wrapping), geliehene Kryptowerte
+- NFT, Utility-Token, Wertpapier-Token oder Kryptowerte aus einem ICO
+- Kryptowerte aus einem Hard Fork, oder ein Hard Fork bei deinem Bestand
+- Geschenkte, verschenkte, geerbte, gestohlene oder verlorene Kryptowerte
+- Airdrop, für den du nichts getan hast
+- Verkäufe, die du einzeln bestimmten Käufen zuordnen willst
+- Wohnsitz in den Jahren der Datei ganz oder zeitweise im Ausland
+
+</details>
+
+**Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen**
+
+- Beteiligungen ab 1 % an einer Firma, auch nur für kurze Zeit. Privat gilt dann § 17 EStG
+- Teileinkünfteverfahren und Günstigerprüfung mit dem persönlichen Steuersatz. Beides kann weniger Steuer bedeuten
+- Verkäufe vor dem letzten Jahr, Umschichtungen und Teilverkäufe
+- Gebühren für Kauf, Verkauf und Depot
+- Besonderheiten der UG, z. B. ihre Pflicht zur Rücklage
+- Andere Gründe für oder gegen eine Holding, z. B. Haftung, Erbschaft, Aufwand und Kosten der Auflösung
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Fonds und ETF. Für sie gilt das Investmentsteuergesetz mit eigenen Sätzen
+- Aktien ausländischer Firmen, bei denen ein anderer Staat Steuern auf die Dividende einbehält
+- Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien
+- Eine Holding, die Banken oder Finanzdienstleistern gehört oder selbst eine Bank oder ein Finanzdienstleister ist (§ 8b Abs. 7 KStG)
+- Andere Einnahmen, Verluste oder Kosten der Holding als in dieser Datei
+- Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste
+- Aktienkauf auf Kredit
+- Kirchensteuer
+- Verluste aus früheren Jahren oder aus anderen Geldanlagen
+- Wohnsitz oder Holding außerhalb Deutschlands, oder ein geplanter Wegzug
+
+</details>
+
+**Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen**
+
+- Beiträge über 1.800 € im Jahr. Sie sind erlaubt, aber nicht gefördert und werden anders besteuert
+- Lebenslange Rente, Garantieprodukte und eine Einmalzahlung zu Beginn (bis zu 30 % sind erlaubt)
+- Wechselnde Beiträge, Beitragspausen und Jahre ohne Anspruch auf Förderung
+- Vorabpauschale im normalen Depot. Ohne sie sieht das normale Depot etwas besser aus, als es ist
+- Abschlusskosten und Kosten je Beitrag oder Order
+- Kranken- und Pflegeversicherung auf die Auszahlung und die Werbungskostenpauschale von 102 €
+- Günstigerprüfung für Kapitalerträge und der genaue Steuertarif. Es zählt der eingegebene Steuersatz
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Ein Riester-Vertrag oder anderer geförderter Vertrag aus der Zeit vor 2027. Für ihn gilt altes Recht, und ein neuer Vertrag stellt ihn auf neues Recht um (§ 52 Abs. 50a EStG)
+- Beiträge zu einem weiteren geförderten Vertrag, auch über den Betrieb
+- Ehe- oder Lebenspartner mit eigenem geförderten Vertrag, oder Förderung nur über den Partner
+- Geld aus dem Vertrag für ein Haus oder eine Wohnung
+- Kündigung, Auszahlung vor der Rente oder ein Todesfall. Dann sind Zulagen und Steuervorteile meist zurückzuzahlen (§ 93 EStG)
+- Wohnsitz oder Steuerpflicht außerhalb Deutschlands, jetzt oder später
+- Übertragung aus einer Frühstartrente
+- Kirchensteuer
 
 </details>
 

@@ -28,6 +28,8 @@ function vergleiche(): Vergleich[] {
     // Ergänzt nur die Buchungsdatei und hat in der App keine Seite.
     if (JSON.parse(inhalt).format.startsWith("steuern-abschluss")) return [];
     if (JSON.parse(inhalt).format.startsWith("steuern-vermietung")) return []; // noch ohne Seite in der App
+    // Private Geldanlage gibt es nur als Befehl.
+    if (/^steuern-(krypto|aktienvergleich|altersvorsorgedepot)\//.test(JSON.parse(inhalt).format)) return [];
     if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);

@@ -48,3 +48,12 @@ export { type Gmbhabschluss, berechneGmbh } from "./gmbh/abschluss.ts";
 export { VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Vermietung } from "./vermietung/format.ts";
 export { leseVermietung } from "./vermietung/lesen.ts";
 export { type AnlageV, VERMIETUNG_NICHT_UNTERSTUETZT, type VermietungPosition, berechneAnlageV } from "./vermietung/anlagev.ts";
+export * from "./krypto/format.ts";
+export { leseMenge, mengeAlsText } from "./krypto/menge.ts";
+export { type Kryptoabgang, type Kryptobestand, type Kryptoergebnis, type Kryptotopf, type Kryptozufluss, berechneKrypto } from "./krypto/krypto.ts";
+export * from "./aktienvergleich/format.ts";
+export { type Aktienvergleich, type Holdingjahr, type Privatjahr, type Vergleichsjahr, berechneAktienvergleich } from "./aktienvergleich/aktienvergleich.ts";
+export * from "./altersvorsorgedepot/format.ts";
+export {
+  type Altersvorsorgevergleich, type Ansparjahr, type Auszahlungsjahr, type Zulage, berechneAltersvorsorgedepot, berechneZulage, zusaetzlicherSteuervorteil,
+} from "./altersvorsorgedepot/altersvorsorgedepot.ts";

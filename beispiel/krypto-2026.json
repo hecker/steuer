@@ -1,0 +1,31 @@
+{
+  "format": "steuern-krypto/1",
+  "name": "Mara Beispiel (erfunden)",
+  "methode": "fifo",
+  "jahre": [
+    {"jahr": 2025, "andereVeraeusserungen": "0,00", "andereLeistungen": "0,00", "werbungskostenZufluesse": "0,00"},
+    {"jahr": 2026, "andereVeraeusserungen": "120,00", "andereLeistungen": "0,00", "werbungskostenZufluesse": "0,00"}
+  ],
+  "bewegungen": [
+    {"art": "kauf", "am": "2025-02-10", "wallet": "Börse A", "wert": "BTC", "menge": "0,05", "kaufpreis": "4000,00", "gebuehr": "10,00"},
+    {"art": "kauf", "am": "2025-09-01", "wallet": "Börse A", "wert": "BTC", "menge": "0,03", "kaufpreis": "2700,00", "gebuehr": "6,00"},
+    {"art": "zufluss", "am": "2025-12-31", "wallet": "Börse A", "wert": "SOL", "menge": "1,5", "quelle": "staking", "marktwert": "180,00"},
+    {"art": "umbuchung", "am": "2026-01-15", "wallet": "Börse A", "wert": "BTC", "menge": "0,08", "nach": "Hardware-Wallet"},
+    {"art": "verkauf", "am": "2026-03-02", "wallet": "Hardware-Wallet", "wert": "BTC", "menge": "0,06", "erloes": "6600,00", "gebuehr": "12,00"},
+    {"art": "tausch", "am": "2026-06-10", "wallet": "Hardware-Wallet", "wert": "BTC", "menge": "0,01", "bekommenWert": "ETH", "bekommenMenge": "0,4", "marktwertGegeben": "1900,00", "marktwertBekommen": "1895,00", "gebuehrVerkauf": "3,00", "gebuehrKauf": "0,00"},
+    {"art": "zufluss", "am": "2026-08-01", "wallet": "Börse A", "wert": "SOL", "menge": "2,25", "quelle": "staking", "marktwert": "270,00"}
+  ],
+  "ausschluss": {
+    "gewerblich": false,
+    "betriebsvermoegen": false,
+    "blockerstellung": false,
+    "termingeschaefte": false,
+    "defi": false,
+    "andereToken": false,
+    "hardFork": false,
+    "geschenktOderGeerbt": false,
+    "airdropOhneLeistung": false,
+    "einzelzuordnung": false,
+    "wohnsitzAusland": false
+  }
+}

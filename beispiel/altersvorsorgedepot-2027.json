@@ -1,0 +1,32 @@
+{
+  "format": "steuern-altersvorsorgedepot/1",
+  "name": "Jona Beispiel (erfunden)",
+  "geburtstag": "2003-05-14",
+  "foerdergruppe": "selbststaendig",
+  "startjahr": 2027,
+  "auszahlungVon": 2069,
+  "auszahlungBis": 2088,
+  "beitrag": "1200,00",
+  "bonusSchonErhalten": false,
+  "kinder": [
+    {"kindergeldVon": 2033, "kindergeldBis": 2051}
+  ],
+  "steuersatzHeute": "35",
+  "steuersatzAuszahlung": "20",
+  "renditeAnsparen": "5",
+  "renditeAuszahlung": "2",
+  "kostenVorsorgedepot": "0,8",
+  "kostenNormalesDepot": "0,2",
+  "aktienfonds": true,
+  "freierPauschbetrag": "1000,00",
+  "ausschluss": {
+    "alterVertrag": false,
+    "weitererVertrag": false,
+    "ehepartnerMitVertrag": false,
+    "eigenheim": false,
+    "fruehereAuszahlung": false,
+    "ausland": false,
+    "fruehstartrente": false,
+    "kirchensteuer": false
+  }
+}

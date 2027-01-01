@@ -1,4 +1,6 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
+import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
+import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
@@ -7,6 +9,7 @@ import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { KONTO_NICHT_UNTERSTUETZT } from "./konto/abgleich.ts";
+import { KRYPTO_AUSSCHLUESSE, KRYPTO_NICHT_UNTERSTUETZT } from "./krypto/format.ts";
 import { RECHNUNG_NICHT_UNTERSTUETZT } from "./rechnung/pruefen.ts";
 import { FRISTEN_NICHT_UNTERSTUETZT } from "./umsatzsteuer/pflicht.ts";
 import { SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT } from "./umsatzsteuer/sondervorauszahlung.ts";
@@ -111,6 +114,27 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("vermietung"),
     nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(VERMIETUNG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen",
+    fuerWen: "Privatpersonen mit Wohnsitz in Deutschland",
+    jahre: unterstuetzteJahre("krypto"),
+    nichtUnterstuetzt: KRYPTO_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(KRYPTO_AUSSCHLUESSE),
+  },
+  {
+    titel: "Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",
+    fuerWen: "Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu",
+    jahre: unterstuetzteJahre("aktienvergleich"),
+    nichtUnterstuetzt: AKTIEN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AKTIEN_AUSSCHLUESSE),
+  },
+  {
+    titel: "Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen",
+    fuerWen: "Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027",
+    jahre: unterstuetzteJahre("altersvorsorgedepot"),
+    nichtUnterstuetzt: ALTERSVORSORGE_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ALTERSVORSORGE_AUSSCHLUESSE),
   },
 ];
 

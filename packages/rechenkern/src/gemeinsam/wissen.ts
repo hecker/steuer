@@ -4,6 +4,7 @@ import fristen2025 from "../../wissen/2025/fristen.json" with { type: "json" };
 import gewerbesteuer2025 from "../../wissen/2025/gewerbesteuer.json" with { type: "json" };
 import jahresabschluss2025 from "../../wissen/2025/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2025 from "../../wissen/2025/koerperschaftsteuer.json" with { type: "json" };
+import krypto2025 from "../../wissen/2025/krypto.json" with { type: "json" };
 import rechnung2025 from "../../wissen/2025/rechnung.json" with { type: "json" };
 import umsatzsteuer2025 from "../../wissen/2025/umsatzsteuer.json" with { type: "json" };
 import anteilstausch2026 from "../../wissen/2026/anteilstausch.json" with { type: "json" };
@@ -14,8 +15,11 @@ import fristen2026 from "../../wissen/2026/fristen.json" with { type: "json" };
 import gewerbesteuer2026 from "../../wissen/2026/gewerbesteuer.json" with { type: "json" };
 import jahresabschluss2026 from "../../wissen/2026/jahresabschluss.json" with { type: "json" };
 import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json" with { type: "json" };
+import krypto2026 from "../../wissen/2026/krypto.json" with { type: "json" };
 import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" };
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
+import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
+import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import rechnung2027 from "../../wissen/2027/rechnung.json" with { type: "json" };
 import anteilstausch2027 from "../../wissen/2027/anteilstausch.json" with { type: "json" };
 import sondervorauszahlung2027 from "../../wissen/2027/sondervorauszahlung.json" with { type: "json" };
@@ -99,6 +103,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   rechnung2025, rechnung2026, rechnung2027,
   anteilstausch2026, anteilstausch2027,
   vermietung2025, vermietung2026,
+  krypto2025, krypto2026,
+  aktienvergleich2027, altersvorsorgedepot2027,
 ];
 
 export class Wissen {
@@ -134,6 +140,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   umsatzsteuer: "Umsatzsteuer-Voranmeldung", euer: "EÜR", sondervorauszahlung: "Sondervorauszahlung",
   anteilstausch: "Anteilstausch",
   vermietung: "Anlage V",
+  krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung",
   koerperschaftsteuer: "Holding", gewerbesteuer: "Holding", jahresabschluss: "Holding", ausschuettung: "Holding", ebilanz: "E-Bilanz",
 };
