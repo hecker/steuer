@@ -105,7 +105,7 @@ So ist es beim Lampenladen. Nehmen wir an, das Lohnprogramm nennt für April 480
 
 Eine Dauerfristverlängerung gibt es hier nicht. Nach dem Jahr folgt die Lohnsteuerbescheinigung, für 2027 bis zum 29. Februar 2028.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern lohn beispiel/lohn-geschaeftsfuehrung-2027.json` prüft Gehalt, Vertrag und Termine, `pnpm steuern lohnsteuer` ordnet die Werte den Zeilen zu. Ist offen, wie oft du anmeldest, bricht es ab, bis du die Antwort des Finanzamts einträgst. So sind die Dateien für [Gehalt](https://github.com/hecker/steuern/blob/main/docs/lohndatei.md) und [Anmeldung](https://github.com/hecker/steuern/blob/main/docs/lohnsteuerdatei.md) aufgebaut. Die Lohnabrechnung selbst macht das Programm nicht.
+**Mit deinen Zahlen rechnen:** `pnpm steuern lohn beispiel/lohn-geschaeftsfuehrung-2027.json` prüft Gehalt, Vertrag und Termine, `pnpm steuern lohnsteuer` ordnet die Werte den Zeilen zu. Ist offen, wie oft du anmeldest, bricht es ab, bis du die Antwort des Finanzamts einträgst. So sind die Dateien für [Gehalt](https://github.com/hecker/steuer/blob/main/docs/lohndatei.md) und [Anmeldung](https://github.com/hecker/steuer/blob/main/docs/lohnsteuerdatei.md) aufgebaut. Die Lohnabrechnung selbst macht das Programm nicht.
 
 ## Häufige Fehler
 

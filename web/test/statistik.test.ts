@@ -156,8 +156,8 @@ test('Eigene Ereignisse mit sprechenden Namen', async ({ page, baseURL }) => {
     await page.locator('.start [data-senden]').first().click()
     await kommt('an_rechner_geschickt', { stelle: 'oben', agent: 'Codex' })
   }
-  await page.locator('main a[href^="https://github.com/hecker/steuern"]').first().click()
-  await kommt('github_angeklickt', { ziel: expect.stringContaining('github.com/hecker/steuern') })
+  await page.locator('main a[href^="https://github.com/hecker/steuer"]').first().click()
+  await kommt('github_angeklickt', { ziel: expect.stringContaining('github.com/hecker/steuer') })
   // Klicks melden nie den Text des Prompts, auch nicht verschlüsselt aus den Links.
   const klicks = m.ereignisse.filter((e) => e.event !== '$snapshot').map((e) => decodeURIComponent(JSON.stringify(e).replaceAll('%"', '')))
   expect(klicks.filter((e) => e.includes('Sende nichts ab') || e.includes('AGENTS.md'))).toEqual([])

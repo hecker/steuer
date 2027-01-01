@@ -76,7 +76,7 @@ Der Antrag gehört in die Körperschaftsteuererklärung für das Jahr des Wechse
 
 **Der Haken:** Die Bedingungen gelten auch danach weiter. Endet oder pausiert der Betrieb, kommt ein zweiter dazu oder ist eine andere Bedingung verletzt, fallen die Verluste doch noch weg, soweit keine stillen Reserven da sind. Ein Startup, das sein Geschäftsmodell ändert, kann das auslösen. Beide Wege zusammen gehen nicht.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern beteiligungswechsel` zeigt Anteile, Verluste und Bedingungen für jeden Schritt. Das Beispiel liegt im Ordner `beispiel` als `beteiligungswechsel-2027.json`. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/beteiligungsdatei.md). Ob Investoren zusammengehören und was die GmbH wert ist, gibst du an. Das prüft das Programm nicht.
+**Mit deinen Zahlen rechnen:** `pnpm steuern beteiligungswechsel` zeigt Anteile, Verluste und Bedingungen für jeden Schritt. Das Beispiel liegt im Ordner `beispiel` als `beteiligungswechsel-2027.json`. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/beteiligungsdatei.md). Ob Investoren zusammengehören und was die GmbH wert ist, gibst du an. Das prüft das Programm nicht.
 
 ## Die Regel liegt beim Verfassungsgericht
 

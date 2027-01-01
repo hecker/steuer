@@ -54,7 +54,7 @@ Jule leiht ihrem Bruder Tim am 1. Februar 2027 60.000 Euro. Er zahlt alles am 31
 
 Das Gesetz rechnet den Vorteil aus zehn Jahren auf einen Wert von heute um. Deshalb sind es weniger als zehnmal 3.300 Euro. Gerechnet ist ohne frühere Geschenke. Anzeigen müssen Jule und Tim in beiden Fällen, hier bis zum 3. Mai 2027.
 
-**Mit deinen Zahlen rechnen:** Den Vorteil und den Zahlungsplan zeigt `pnpm steuern darlehen beispiel/darlehen-zinslos-2027.json --jahr 2027`, mit 3&nbsp;% die Datei `darlehen-familie-2027.json`. Die Steuer rechnet danach `pnpm steuern schenkung beispiel/schenkung-zinsvorteil-2027.json`, mit `--schreiben` kommt ein Entwurf für die Anzeige dazu. So sind die Dateien für [Darlehen](https://github.com/hecker/steuern/blob/main/docs/darlehensdatei.md) und [Schenkung](https://github.com/hecker/steuern/blob/main/docs/schenkungsdatei.md) aufgebaut. Mit einer KI im Terminal hilft die [Anleitung zum Darlehen](https://github.com/hecker/steuern/blob/main/.agents/skills/darlehen/SKILL.md).
+**Mit deinen Zahlen rechnen:** Den Vorteil und den Zahlungsplan zeigt `pnpm steuern darlehen beispiel/darlehen-zinslos-2027.json --jahr 2027`, mit 3&nbsp;% die Datei `darlehen-familie-2027.json`. Die Steuer rechnet danach `pnpm steuern schenkung beispiel/schenkung-zinsvorteil-2027.json`, mit `--schreiben` kommt ein Entwurf für die Anzeige dazu. So sind die Dateien für [Darlehen](https://github.com/hecker/steuer/blob/main/docs/darlehensdatei.md) und [Schenkung](https://github.com/hecker/steuer/blob/main/docs/schenkungsdatei.md) aufgebaut. Mit einer KI im Terminal hilft die [Anleitung zum Darlehen](https://github.com/hecker/steuer/blob/main/.agents/skills/darlehen/SKILL.md).
 
 ## Welcher Zins ist üblich?
 

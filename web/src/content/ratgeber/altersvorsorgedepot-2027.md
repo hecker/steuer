@@ -75,7 +75,7 @@ Das hängt an Annahmen, die niemand kennt: Rendite, Kosten und dein Steuersatz i
 
 Angenommen sind 5 % Rendite beim Sparen und 2 % in der Auszahlung, 0,8 % Kosten im Altersvorsorgedepot und 0,2 % im normalen Depot, 20 % Steuer im Alter und 1.000 Euro freier Sparerpauschbetrag. Die Auszahlung beginnt in dem Jahr, in dem du 67 wirst, und läuft 20 Jahre. Mit einem Jahr mehr werden aus 14.301 Euro 13.905 Euro. Andere Annahmen können das Ergebnis drehen.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json` rechnet Zulagen und Erstattung Jahr für Jahr und stellt ein normales Depot daneben. Kopier die Datei und setz deine Annahmen ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/altersvorsorgedatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuern/blob/main/docs/was-geht-nicht.md).
+**Mit deinen Zahlen rechnen:** `pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json` rechnet Zulagen und Erstattung Jahr für Jahr und stellt ein normales Depot daneben. Kopier die Datei und setz deine Annahmen ein. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/altersvorsorgedatei.md). Was das Programm nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 ## Häufige Fehler
 

@@ -64,7 +64,7 @@ Damit das Geld an jedem Zahlungstag reicht, muss sie **2.078 Euro im Monat** zur
 
 Im ersten Jahr der Selbständigkeit gibt es oft noch keine Raten. Dann kommt die Steuer für das ganze Jahr auf einmal, und kurz darauf folgen die ersten Vorauszahlungen.
 
-**Mit deinen Zahlen rechnen:** `pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json` zeigt dieses Beispiel mit allen Terminen. So ist die [Datei aufgebaut](https://github.com/hecker/steuern/blob/main/docs/vorauszahlungsdatei.md). Mit `--schreiben` kommen die Entwürfe für beide Briefe heraus.
+**Mit deinen Zahlen rechnen:** `pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json` zeigt dieses Beispiel mit allen Terminen. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/vorauszahlungsdatei.md). Mit `--schreiben` kommen die Entwürfe für beide Briefe heraus.
 
 ## So stellst du den Antrag
 
