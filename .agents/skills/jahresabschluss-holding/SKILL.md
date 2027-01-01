@@ -1,6 +1,6 @@
 ---
 name: jahresabschluss-holding
-description: Jahresabschluss kleine Holding für 2025 oder 2026 vorbereiten, für GmbH oder UG mit einem Gesellschafter, die Beteiligungen hält. Unterlagen abfragen, mit dem Rechenkern Bilanz, GuV, Körperschaftsteuer und Gewerbesteuer rechnen, Ergebnis erklären, nächste Schritte nennen. Verwenden bei „Holding“, „Jahresabschluss GmbH“, „Bilanz“, „Körperschaftsteuer“, „§ 8b“, „Offenlegung“, „E-Bilanz“.
+description: Jahresabschluss kleine Holding für 2025 oder 2026 vorbereiten, für GmbH oder UG mit einem Gesellschafter, die Beteiligungen hält. Unterlagen abfragen, mit dem Rechenkern Bilanz, GuV, Körperschaftsteuer und Gewerbesteuer rechnen, Ergebnis erklären, nächste Schritte nennen. Verwenden bei „Holding“, „Beteiligungen“, „Dividende“, „§ 8b“, „Offenlegung“, „E-Bilanz“.
 ---
 
 # Jahresabschluss kleine Holding
@@ -22,7 +22,7 @@ Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich z
 
 ## 1. Passt das Werkzeug?
 
-Es passt für GmbH oder UG im Inland, ein Gesellschafter, volles Kalenderjahr, keine Angestellten, keine eigenen Umsätze.
+Es passt für GmbH oder UG im Inland, ein Gesellschafter, volles Kalenderjahr, keine Angestellten, keine eigenen Umsätze. Hat die Gesellschaft ein laufendes Geschäft, nimm `.agents/skills/jahresabschluss-gmbh/SKILL.md`.
 
 Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/holding/format.ts` unter `AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Holding unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 

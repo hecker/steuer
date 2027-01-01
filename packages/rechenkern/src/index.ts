@@ -42,3 +42,6 @@ export { type Schreiben } from "./anteilstausch/schreiben.ts";
 export { type Schrittpruefung, type Urteil } from "./anteilstausch/schritte.ts";
 export { type Nachweisfrist, type Nachweisstand, type Sperrfrist } from "./anteilstausch/sperrfrist.ts";
 export { type Nachweisfall, type Spanne, type Sperrjahr, type Tauschergebnis, type Versaeumnis, berechneAnteilstausch } from "./anteilstausch/anteilstausch.ts";
+export * from "./gmbh/format.ts";
+export { leseAbschlussangaben } from "./gmbh/lesen.ts";
+export { type Gmbhabschluss, berechneGmbh } from "./gmbh/abschluss.ts";

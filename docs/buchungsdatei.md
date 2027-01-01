@@ -376,4 +376,4 @@ Einkommensteuer, Krankenkasse und andere private Zahlungen vom Geschäftskonto s
 
 ## Später
 
-Das Format ist für die einfache Buchführung gedacht. Für kleine Holdings mit doppelter Buchführung und Bilanz gibt es ein eigenes: [`holdingdatei.md`](holdingdatei.md). Die Umsatzsteuer-Voranmeldung nimmt schon heute Vorgänge aus jeder Quelle an (`ausVorgaengen` im Rechenkern).
+Das Format ist für die einfache Buchführung gedacht. Für den Jahresabschluss einer GmbH oder UG kommt die [Abschlussdatei](abschlussdatei.md) dazu. Für kleine Holdings mit doppelter Buchführung und Bilanz gibt es ein eigenes: [`holdingdatei.md`](holdingdatei.md). Die Umsatzsteuer-Voranmeldung nimmt schon heute Vorgänge aus jeder Quelle an (`ausVorgaengen` im Rechenkern).

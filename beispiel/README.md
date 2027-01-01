@@ -17,6 +17,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `anteilstausch-2026.json` | Gründerin bringt 70 % ihrer GmbH zum Buchwert in ihre Holding ein, dazu drei geplante Schritte |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
+| `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
 
 ## Erwartete Ergebnisse, von Hand nachgerechnet
 
@@ -92,3 +93,26 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Vor dem Abbau:** 720.000 € Wert − 2.500 € Kosten − 17.500 € Anschaffungskosten = 700.000 €. Je volles Jahr fällt ein Siebtel weg, das sind 100.000 €.
 - **Teilverkauf am 15.06.2029:** 3.500 von 17.500 € Nennbetrag sind ein Fünftel, also 140.000 €. Drei Jahre sind vorbei, es bleiben 4/7 = **80.000 €**. Davon 60 % steuerpflichtig: **48.000 €**.
 - **Nachweise:** jedes Jahr bis 31. Mai, von 2027 bis 2033. Der 31.05.2031 ist ein Samstag, der 02.06.2031 Pfingstmontag. Die Frist endet deshalb am **03.06.2031**.
+
+**Lampenladen, Jahresabschluss 2026:**
+
+| Gewinn und Verlust | € | Rechenweg |
+| --- | ---: | --- |
+| Umsatz | 65.300,00 | 60.000 + 5.000 offen + 300 vom Wartungsvertrag (1.200 × 3/12). Die Anzahlung für 2027 zählt noch nicht |
+| Waren | −23.000,00 | Einkauf 24.000, Bestand von 8.000 auf 9.000 gestiegen |
+| Personal | −10.500,00 | 10.000 bezahlt + 500 offen, davon Sozialabgaben 1.750 |
+| Abschreibung | −1.350,00 | Werkbank 3.600 / 6 = 600, Laptop 1.800 / 3 × 9/12 = 450, Bohrmaschine 300 |
+| Miete | −12.000,00 | |
+| Versicherung | −600,00 | 300 aus dem Vorjahr + 600 × 6/12 |
+| Bewirtung, Software | −340,00 | 100 + 240 |
+| Jahresabschluss | −1.600,00 | Rechnung 1.500 aus der Rückstellung, neue Rückstellung 1.600 |
+| Zinsen | −270,00 | |
+| **Vor Steuern** | **15.640,00** | |
+
+- **Körperschaftsteuer:** 15.640 + 30 (30 % der Bewirtung) = 15.670 €. Davon 15 % = 2.350,50, abgerundet 2.350 €. Soli 5,5 % = 129,25 €.
+- **Gewerbesteuer:** 15.600 × 3,5 % = 546 €, × 410 % = 2.238,60 €. Für 2025 kamen 3 € mehr als zurückgestellt.
+- **Jahresüberschuss:** 15.640 − 2.350 − 129,25 − 2.238,60 − 3 = **10.919,15 €**.
+- **Bank und Kasse:** 30.000 + 77.588 von Kunden − 57.263 Ausgaben − 6.327 Umsatzsteuer − 1.533 andere Steuern − 2.000 Tilgung = 40.465 €.
+- **Vermögen:** Anlagen 3.150 (Werkbank 1.800, Laptop 1.350) + Waren 9.000 + offene Rechnung 5.950 + Geld 40.465 + Versicherung 300 = **58.865,00 €**.
+- **Kapital und Schulden:** 25.000 + 8.070 + 10.919,15 + Steuern 4.317,85 (1.950 + 129,25 + 2.238,60) + Abschlusskosten 1.600 + Darlehen 4.000 + Anzahlung 2.000 + Umsatzsteuer 1.558 + Löhne 500 + Wartung 900 = **58.865,00 €**.
+- **Umsatzsteuer am 31.12.:** 950 + 380 + 228 = 1.558 €, genau die Voranmeldung für das 4. Quartal.

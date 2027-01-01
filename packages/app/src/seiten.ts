@@ -232,7 +232,7 @@ const FEHLENDE_FRISTEN = [
   "Sondervorauszahlung bei Dauerfristverlängerung, einmal im Jahr",
   "Zusammenfassende Meldung",
   "Lohnsteuer",
-  "Jahresabschluss bei UG und GmbH ohne Holdingdatei",
+  "Jahresabschluss bei UG und GmbH ohne Holdingdatei, den rechnet „pnpm steuern gmbh“",
   "Fristen aus Bescheiden",
   "Fristverlängerungen vom Finanzamt",
 ];

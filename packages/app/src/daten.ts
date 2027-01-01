@@ -159,6 +159,8 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | null {
       const ergebnis = berechneAnteilstausch(gelesen.text, heute);
       return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis } };
     }
+    // Ergänzt nur die Buchungsdatei, allein gibt es nichts zu zeigen.
+    if (format?.startsWith("steuern-abschluss/")) return null;
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
     if (jahr !== null && !jahre.includes(jahr)) {
       return kaputt([`Für ${jahr} gibt es hier noch keine Steuerregeln. Vorhanden: ${jahre.join(", ")}.`], jahr);
