@@ -1,0 +1,60 @@
+{
+  "format": "steuern-offenlegung/1",
+  "jahr": 2026,
+  "weg": "hinterlegen",
+  "firma": "Lampenladen Glimmer GmbH",
+  "sitz": "Berlin",
+  "registergericht": "Amtsgericht Musterstadt",
+  "registernummer": "HRB 000000",
+  "geschaeftsfuehrung": [
+    "Runa Glimmer"
+  ],
+  "unterzeichnetAm": null,
+  "festgestelltAm": null,
+  "uebermitteltAm": null,
+  "forderungenUeberEinJahr": {
+    "jahr": "0,00",
+    "vorjahr": "0,00"
+  },
+  "schuldenUeberEinJahr": {
+    "jahr": "2000,00",
+    "vorjahr": "4000,00"
+  },
+  "forderungenGegenGesellschafter": {
+    "jahr": "0,00",
+    "vorjahr": "0,00"
+  },
+  "schuldenGegenueberGesellschaftern": {
+    "jahr": "0,00",
+    "vorjahr": "0,00"
+  },
+  "haftungen": [],
+  "kredite": [],
+  "beschluss": {
+    "ort": "Berlin",
+    "alleAnwesend": true,
+    "besondereRegeln": false,
+    "gesellschafter": [
+      {
+        "name": "Runa Glimmer",
+        "anteil": "15000,00"
+      },
+      {
+        "name": "Tilo Docht",
+        "anteil": "10000,00"
+      }
+    ],
+    "ausschuettung": "0,00"
+  },
+  "ausschluss": {
+    "abschlussWeichtAb": false,
+    "vorjahrWeichtAb": false,
+    "schonEingereicht": false,
+    "pruefung": false,
+    "besondereGesellschaft": false,
+    "konzern": false,
+    "andereMethoden": false,
+    "sonderposten": false,
+    "besondereUmstaende": false
+  }
+}

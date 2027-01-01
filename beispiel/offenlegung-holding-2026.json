@@ -1,0 +1,72 @@
+{
+  "format": "steuern-offenlegung/1",
+  "jahr": 2026,
+  "weg": "veroeffentlichen",
+  "firma": "Muster Kranichsee Beteiligungen GmbH",
+  "sitz": "Musterstadt",
+  "registergericht": "Amtsgericht Musterstadt",
+  "registernummer": "HRB 000000",
+  "geschaeftsfuehrung": [
+    "Kim Muster"
+  ],
+  "unterzeichnetAm": null,
+  "festgestelltAm": null,
+  "uebermitteltAm": null,
+  "forderungenUeberEinJahr": {
+    "jahr": "12000,00",
+    "vorjahr": "0,00"
+  },
+  "schuldenUeberEinJahr": {
+    "jahr": "30000,00",
+    "vorjahr": "40000,00"
+  },
+  "forderungenGegenGesellschafter": {
+    "jahr": "12300,00",
+    "vorjahr": "0,00"
+  },
+  "schuldenGegenueberGesellschaftern": {
+    "jahr": "40000,00",
+    "vorjahr": "60000,00"
+  },
+  "haftungen": [],
+  "kredite": [
+    {
+      "an": "geschaeftsfuehrung",
+      "betrag": "12300,00",
+      "zinssatz": "5 % im Jahr",
+      "bedingungen": "Rückzahlung bis 30.06.2029, ohne Sicherheit, Zinsen am Jahresende",
+      "zurueckgezahlt": "0,00",
+      "erlassen": "0,00"
+    }
+  ],
+  "anhang": {
+    "schuldenUeberFuenfJahre": "0,00",
+    "gesicherteSchulden": [],
+    "verpflichtungen": [],
+    "weitere": []
+  },
+  "beschluss": {
+    "ort": "Musterstadt",
+    "alleAnwesend": true,
+    "besondereRegeln": false,
+    "gesellschafter": [
+      {
+        "name": "Kim Muster",
+        "anteil": "25000,00"
+      }
+    ],
+    "ausschuettung": "20000,00",
+    "auszahlungAm": "2027-06-01"
+  },
+  "ausschluss": {
+    "abschlussWeichtAb": false,
+    "vorjahrWeichtAb": false,
+    "schonEingereicht": false,
+    "pruefung": false,
+    "besondereGesellschaft": false,
+    "konzern": false,
+    "andereMethoden": false,
+    "sonderposten": false,
+    "besondereUmstaende": false
+  }
+}

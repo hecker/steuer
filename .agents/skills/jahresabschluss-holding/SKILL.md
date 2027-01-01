@@ -133,7 +133,7 @@ Nenne die Fristen aus der Ausgabe. Geh dann Schritt für Schritt vor, der Mensch
    Nimmt das Programm des Menschen fertige XBRL-Dateien, geht auch `--ebilanz > ~/Steuern/holding-2026/ebilanz.xml`. Dafür muss der Abschnitt `ebilanz` in der Holdingdatei stehen (`docs/holdingdatei.md`). Sag dazu, dass die Datei ein Entwurf ist: Das Prüfprogramm ERiC der Finanzverwaltung hat sie noch nicht geprüft.
 5. **Körperschaftsteuer- und Gewerbesteuererklärung** in „Mein ELSTER“. Die Ausfüllhilfe nennt Vordruck und Betrag. Steht bei der Zeile „offen“, ist sie nicht am amtlichen Vordruck geprüft: Sucht das Feld gemeinsam nach seiner Bezeichnung und nenne keine Zeilennummer. Weicht die Berechnung dort ab: nicht senden, den Unterschied suchen.
 6. **Umsatzsteuer:** Nennt die Ausgabe Voranmeldungen, trägt der Mensch die Kennzahlen in „Mein ELSTER“ ein. Die Umsatzsteuer-Jahreserklärung rechnet das Programm nicht aus der Holdingdatei.
-7. **Unternehmensregister:** offenlegen oder hinterlegen, je nach Ergebnis.
+7. **Unternehmensregister:** offenlegen oder hinterlegen, je nach Ergebnis. Die Unterlagen dafür und die Vorlage für den Beschluss aus Schritt 3: `.agents/skills/offenlegung/SKILL.md`.
 8. **Bescheide** später mit der Ausgabe vergleichen. Dateien und Belege für das nächste Jahr aufheben.
 
 Sieht eine Seite anders aus als hier, geh nach dem, was der Mensch sieht. Erfinde keine Knöpfe.
