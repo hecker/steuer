@@ -7,7 +7,8 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { frageNachNebenleistung, nebenleistungskonto, nurAbziehbareSteuer, steuerverdacht } from "../gemeinsam/nebenleistungen.ts";
 import { ladeAbzugsgrenzen } from "../gemeinsam/wissen.ts";
-import { EINLAGENFORDERUNG, gewerbesteuerBeginn, vorGewerbesteuer } from "../holding/gruendung.ts";
+import { AUSSCHUETTUNG_OFFEN, EINLAGENFORDERUNG, bucheEinlagen } from "../holding/einlagen.ts";
+import { gewerbesteuerBeginn, vorGewerbesteuer } from "../holding/gruendung.ts";
 import { kapitalertragsteuerPasst } from "../holding/steuern.ts";
 import { Journal, PROGRAMM, falscheSeite } from "../holding/konten.ts";
 import type { AbgrenzungVorjahr, Abschlussangaben, GmbhSteuer } from "./format.ts";
@@ -62,6 +63,8 @@ export class GmbhBuchhalter {
   readonly ganzVorGewerbesteuer: string[] = [];
   /** Teil der Ausschüttungen, der das steuerliche Einlagekonto mindert (§ 27 Abs. 1 Satz 3 KStG) */
   einlagenrueckgewaehr: Cent = 0;
+  /** Gibt es Buchungen ohne Zeitraum, die ganz ab dem Beginn zählen? */
+  kostenAbGewerbesteuer = false;
   private readonly b: Buchhaltung;
   private readonly a: Abschlussangaben;
   private readonly jahr: number;
@@ -89,6 +92,7 @@ export class GmbhBuchhalter {
     if (fehlt.length > 0) throw new SteuernFehler(fehlt);
 
     this.gruendung();
+    bucheEinlagen(this.journal, angaben.einlagen, this.jahr);
     for (const b of buchhaltung.buchungen) {
       this.journal.herkunft = { art: "buchung", id: b.id, text: b.text, beleg: b.beleg };
       if (b.art === "einnahme") this.einnahme(b);
@@ -288,7 +292,10 @@ export class GmbhBuchhalter {
       const vorher = vorGewerbesteuer(g, jahresteil, leistungstag, abgrenzung ?? null, g.kosten.includes(b.id));
       this.kostenVorGewerbesteuer += konto === "6390" ? prozent(vorher, ladeAbzugsgrenzen(this.jahr).wert("bewirtungAbziehbar")) : vorher;
       if (FINANZIERUNGSKONTEN.includes(konto)) this.finanzierungVorGewerbesteuer += vorher;
-      if (vorher !== 0 && !abgrenzung && !g.kosten.includes(b.id)) this.ganzVorGewerbesteuer.push(`„${b.id}“ (${alsText(vorher)})`);
+      if (!abgrenzung && !g.kosten.includes(b.id)) {
+        if (vorher !== 0) this.ganzVorGewerbesteuer.push(`„${b.id}“ (${alsText(vorher)})`);
+        else this.kostenAbGewerbesteuer = true;
+      }
     }
     if (this.journal.bis !== null) return;
     if (konto === "7000" && this.lage(leistungstag) !== "spaeter" && this.lage(b.zahlungsdatum) === "spaeter") {
@@ -332,10 +339,11 @@ export class GmbhBuchhalter {
       else j.schliesse(this.ende, aufwand, konto, afa.afaCent, `Abschreibung: ${b.text}`);
       rest = afa.abgangCent;
       if (g && gewerbesteuerBeginn(g) <= this.ende) {
-        // Abschreibung der ganzen Monate vor dem Monat, in dem die Gewerbesteuer beginnt. Nach einem Abgang gibt es keine mehr.
+        // Abschreibung der ganzen Monate vor dem Monat, in dem die Gewerbesteuer beginnt. War die Anlage da schon weg, ist es die ganze.
         const bisMonat = abgang === "jahr" && b.abgang ? monatVon(b.abgang.datum) : 12;
         const monate = bisMonat - monatVon(b.leistungsdatum) + 1;
-        const vorher = Math.min(monatVon(gewerbesteuerBeginn(g)) - monatVon(b.leistungsdatum), monate);
+        const vorherWeg = abgang === "jahr" && b.abgang !== null && b.abgang.datum < gewerbesteuerBeginn(g);
+        const vorher = vorherWeg ? monate : Math.min(monatVon(gewerbesteuerBeginn(g)) - monatVon(b.leistungsdatum), monate);
         if (vorher > 0) this.kostenVorGewerbesteuer += anteil(afa.afaCent, vorher, monate);
       }
     }

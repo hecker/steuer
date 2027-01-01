@@ -33,7 +33,7 @@ Geh dann alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gr
 **Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug. Dann:
 
 - Wann war der Notartermin, wann die Eintragung, wann die erste Tätigkeit nach außen? Erkläre, was nach außen heißt: Werbung, Eröffnung, Verträge mit Kunden. Ein Konto eröffnen und Geld einzahlen zählt nicht.
-- Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und ist bis zum 31.12. alles eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil als Stammkapital eintragen.
+- Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und wie viel ist bis zum 31.12. eingezahlt? Fehlt etwas: Wie viel davon haben die Gesellschafter schon eingefordert, durch Vertrag oder Beschluss? Das kommt in `eingefordert`. Nie den eingezahlten Teil als Stammkapital eintragen.
 - Bis zu welchem Betrag trägt die Gesellschaft laut Vertrag die Gründungskosten? Lass dir den Satz geben. Welche Rechnungen gehören dazu?
 - Gilt eine Rechnung für Monate vor und nach dem Beginn der Gewerbesteuer, z. B. Miete oder Versicherung im Voraus? Dann gehört der Zeitraum unter `abgrenzungen` in die Datei, sonst stimmt die Gewerbesteuer nicht.
 - Endet das Geschäftsjahr laut Vertrag am 31.12.? Bei Nein hier aufhören.

@@ -98,8 +98,8 @@ test("GmbH 2027: Mindesthebesatz 280, Grenzen für GWG und Bewirtung ohne EÜR-W
 test("GmbH-E-Bilanz: jedes Konto hat eine Position, jede Position eine Oberposition", () => {
   for (const jahr of [2025, 2026, 2027]) {
     const w = ladeWissen("ebilanz", jahr).datei.ebilanz ?? assert.fail();
-    // 1350 gibt es nur im Gründungsjahr, dafür gibt es keine Datei. 1500 wird nach Geldkonten geteilt, 2030 ist am Jahresende leer, 2040 gehört zur Ergebnisverwendung, 7630 hängt vom Vorzeichen ab.
-    assert.deepEqual([...GMBH_KONTEN.keys()].filter((k) => !w.kontenGmbh[k]), ["1350", "1500", "2030", "2040", "7630"]);
+    // 1500 wird nach Geldkonten geteilt, 2030 ist am Jahresende leer, 2040 gehört zur Ergebnisverwendung, 7630 hängt vom Vorzeichen ab.
+    assert.deepEqual([...GMBH_KONTEN.keys()].filter((k) => !w.kontenGmbh[k]), ["1500", "2030", "2040", "7630"]);
     for (const [position = ""] of Object.values(w.kontenGmbh)) {
       let oben = position;
       while (w.summen[oben]) oben = String(w.summen[oben]?.[0]);

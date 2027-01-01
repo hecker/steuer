@@ -13,9 +13,10 @@ import { leseAbschlussangaben } from "../gmbh/lesen.ts";
 import { type Posten, type Saldo, berechneHolding } from "../holding/abschluss.ts";
 import { HOLDING_FORMAT } from "../holding/format.ts";
 import { type Konto, kontenplan } from "../holding/konten.ts";
+import { AUSSCHUETTUNG_OFFEN, EINLAGENFORDERUNG, NICHT_EINGEFORDERT } from "../holding/einlagen.ts";
 import { leseHolding } from "../holding/lesen.ts";
 import type { Groessenklasse, Offenlegung } from "../holding/offenlegung.ts";
-import { type Bilanzzeile, type Registerbilanz, mitDavon, registerbilanz } from "./bilanz.ts";
+import { type Bilanzzeile, type Registerbilanz, mitDavon, mitNichtEingefordert, registerbilanz } from "./bilanz.ts";
 import { type Dokumentblock, sichtbareZeichen } from "./dokument.ts";
 import { type Anhangsangaben, type Einreichungsweg, HAFTUNGSARTEN, OFFENLEGUNG_NICHT_UNTERSTUETZT, type Offenlegungsdatei, PERSONENGRUPPEN, type Zweijahresbetrag } from "./format.ts";
 import { leseOffenlegung } from "./lesen.ts";
@@ -178,7 +179,7 @@ function bilanztabelle(titel: string, zeilen: readonly Bilanzzeile[], gesamt: Zw
     art: "tabelle", betraege: true,
     zeilen: [
       { zellen: [titel, `31.12.${jahr} EUR`, `31.12.${jahr - 1} EUR`], fett: true },
-      ...zeilen.map((z) => ({ zellen: [z.ebene === "davon" ? `davon ${z.text}` : `${z.posten.split(".").at(-1)}. ${z.text}`, betrag(z.jahr), betrag(z.vorjahr)], fett: z.ebene === 1 })),
+      ...zeilen.map((z) => ({ zellen: [z.ebene === "vorspalte" ? z.text : z.ebene === "davon" ? `davon ${z.text}` : `${z.posten.split(".").at(-1)}. ${z.text}`, betrag(z.jahr), betrag(z.vorjahr)], fett: z.ebene === 1 })),
       { zellen: ["Bilanzsumme", betrag(gesamt.jahr), betrag(gesamt.vorjahr)], fett: true },
     ],
   };
@@ -342,7 +343,11 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
   b.aktiva = mitDavon(b.aktiva, kleinst ? "B" : "B.II", [
     { text: "Forderungen mit einer Restlaufzeit von mehr als einem Jahr", ...d.forderungenUeberEinJahr },
     { text: "Forderungen gegen Gesellschafter", ...d.forderungenGegenGesellschafter },
+    { text: "eingeforderte, noch nicht eingezahlte Einlagen", jahr: 0 - saldo(EINLAGENFORDERUNG), vorjahr: q.vorjahr.get(EINLAGENFORDERUNG) ?? 0 },
   ], { text: "Forderungen und sonstige Vermögensgegenstände", ...b.forderungen });
+  const nichtEingefordert = { jahr: 0 - saldo(NICHT_EINGEFORDERT), vorjahr: 0 - (q.vorjahr.get(NICHT_EINGEFORDERT) ?? 0) };
+  if (nichtEingefordert.jahr > 0 && (d.beschluss?.ausschuettung ?? 0) > 0) throw new SteuernFehler(AUSSCHUETTUNG_OFFEN);
+  b.passiva = mitNichtEingefordert(b.passiva, { jahr: q.stammkapitalCent, vorjahr: q.vorjahr.get("2000") ?? 0 }, nichtEingefordert);
   b.passiva = mitDavon(b.passiva, "C", [
     { text: "mit einer Restlaufzeit bis zu einem Jahr", jahr: Math.max(schulden.jahr - d.schuldenUeberEinJahr.jahr, 0), vorjahr: Math.max(schulden.vorjahr - d.schuldenUeberEinJahr.vorjahr, 0) },
     { text: "mit einer Restlaufzeit von mehr als einem Jahr", ...d.schuldenUeberEinJahr },

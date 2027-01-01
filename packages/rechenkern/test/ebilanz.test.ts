@@ -88,8 +88,8 @@ test("E-Bilanz: alle Mussfelder dabei, jedes Konto mit Saldo nachgewiesen", () =
 
 test("E-Bilanz: jedes feste Konto hat eine Position, jede Position eine Oberposition", () => {
   const ohne = [...kontenplan({ beteiligungen: [], darlehen: [], vorgaenge: [] }).keys()].filter((k) => !wissen.konten[k]);
-  // 1350 gibt es nur im Gründungsjahr, dafür gibt es keine Datei. 2030 ist am Jahresende leer, 2040 gibt es nur mit Ergebnisverwendung, 4430 hängt vom Vorzeichen ab.
-  assert.deepEqual(ohne, ["1350", "2030", "2040", "4430"]);
+  // 2030 ist am Jahresende leer, 2040 gibt es nur mit Ergebnisverwendung, 4430 hängt vom Vorzeichen ab.
+  assert.deepEqual(ohne, ["2030", "2040", "4430"]);
   for (const [position = ""] of [...Object.values(wissen.konten), ...Object.values(wissen.ergebnisverwendung)]) {
     let oben = position;
     while (wissen.summen[oben]) oben = String(wissen.summen[oben]?.[0]);

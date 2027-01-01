@@ -120,14 +120,16 @@ Im Jahr der Gründung gibt es kein Vorjahr. Dann steht dieser Abschnitt an seine
 | `geschaeftsbeginn` | erster Tag mit Tätigkeit nach außen, z. B. Werbung, Eröffnung oder erster Auftrag. `null`, wenn es noch keine gab |
 | `stammkapital`, `aufgeld` | laut Gesellschaftsvertrag. Aufgeld ist, was die Gründer darüber hinaus in die Rücklage zahlen, sonst `"0,00"` |
 | `sofortFaellig` | Teil davon, der laut Vertrag sofort zu zahlen ist. Nur er steht als Anspruch in der Eröffnungsbilanz. Mit Aufgeld geht nur der ganze Betrag |
+| `eingefordert` | nur nötig, wenn am 31.12. noch Stammkapital fehlt: So viel war bis dahin zu zahlen, laut Vertrag oder nach einem Beschluss der Gesellschafter (§ 46 Nr. 2 GmbHG). `sofortFaellig` zählt mit |
 | `nurGeld` | `true`, wenn alle Einlagen Geld sind |
-| `einzahlungen` | `datum` und `betrag` jeder Einzahlung der Gründer. Am 31.12. muss alles da sein. Vor der Eintragung braucht eine GmbH mindestens 12.500 € und ein Viertel des Stammkapitals (§ 7 Abs. 2 GmbHG), eine UG alles |
+| `einzahlungen` | `datum` und `betrag` jeder Einzahlung der Gründer. Nur Zahlungen aus diesem Jahr. Vor der Eintragung braucht eine GmbH mindestens 12.500 € und ein Viertel des Stammkapitals (§ 7 Abs. 2 GmbHG), eine UG alles |
 | `kostenLautVertrag` | so viel Gründungskosten trägt die Gesellschaft laut Gesellschaftsvertrag höchstens, `"0,00"`, wenn dort nichts steht |
 | `kosten` | die `id` jeder Ausgabe für die Gründung, z. B. Notar und Handelsregister. Haben die Gründer alles selbst bezahlt, `[]` |
 
 - **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
 - **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, trag sie unter `abgrenzungen` ein, im Jahr der Gründung auch dann, wenn der Zeitraum vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
-- **Abbruch:** Sacheinlage, nicht voll eingezahltes Kapital, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
+- **Erst ein Teil eingezahlt?** Bei einer GmbH geht das, z. B. 12.500 von 25.000 €. Gewinn und Steuern ändern sich dadurch nicht, nur die Bilanz: Was nicht eingefordert ist, wird vom gezeichneten Kapital abgezogen. Was eingefordert und nicht gezahlt ist, steht als Forderung da (§ 272 Abs. 1 HGB). Nennt schon der Vertrag feste Tage für spätere Zahlungen, zählt ein Teil ab seinem Tag als eingefordert. Das ist unsere Lesart, amtlich geklärt ist es nicht.
+- **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
 - **Buchungsdatei:** `firma.gruendung` ist der Tag, an dem die Gesellschaft mit ihrer Tätigkeit anfing, Vorbereitungen zählen mit. Er liegt nie vor dem Notartermin. Die Einzahlungen der Gründer gehören nicht in die Buchungsdatei.
 - **Nächstes Jahr:** `folgejahr` aus `--json` gibt das `vorjahr` für die nächste Datei aus.
 
@@ -156,15 +158,28 @@ Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--js
 
 | Feld | Bedeutung |
 | --- | --- |
-| `salden` | Schlusssalden je Konto, siehe unten. Nur Verluste auf 2020 und 2030 sind negativ |
+| `salden` | Schlusssalden je Konto, siehe unten. Negativ sind nur Verluste auf 2020 und 2030 und nicht eingefordertes Stammkapital auf 2005 |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | laut Bescheid |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
 | `abgegrenzt` | was schon bezahlt war und in dieses Jahr gehört: `text`, `art` (`umsatz` oder eine Kategorie), `betrag`, `bis` |
 | `steuernErledigt` | `true`, wenn alle Bescheide für frühere Jahre da und bezahlt sind. Der Unterschied zur Rückstellung ist dann Aufwand oder Ertrag dieses Jahres |
 
+### `einlagen`
+
+Nur nötig, wenn im `vorjahr` Konto 1350 oder 2005 steht, am 1. Januar also noch Stammkapital offen war. Der Abschnitt steht neben `vorjahr`, auch in der Holdingdatei.
+
+```json
+"einlagen": { "eingefordert": "12500,00", "einzahlungen": [{ "datum": "2027-03-15", "betrag": "12500,00" }] }
+```
+
+- `eingefordert`: So viel haben die Gesellschafter in diesem Jahr neu eingefordert.
+- `einzahlungen`: jede Zahlung aus diesem Jahr. Sie gehören nicht in die Buchungsdatei.
+- War nichts, trag `"0,00"` und `[]` ein. Der offene Teil bleibt dann stehen.
+- Eine UG unter 25.000 € und eine GmbH mit weniger als 12.500 € oder einem Viertel eingezahlt brechen ab (§ 5a Abs. 2, § 7 Abs. 2 GmbHG).
+
 ### Konten für `salden`
 
-Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil. Ist es nicht voll eingezahlt, wird der Abschluss nicht unterstützt.
+Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der eingezahlte Teil. Was die Gesellschafter noch nicht einfordern, steht mit Minus auf 2005, z. B. `"-12500,00"`. Was eingefordert und noch nicht gezahlt ist, steht auf 1350.
 
 | Vermögen | | Kapital und Schulden | |
 | --- | --- | --- | --- |
@@ -179,6 +194,7 @@ Auf 2000 gehört das ganze Stammkapital laut Gesellschaftsvertrag, nicht nur der
 | 1310 | Andere geleistete Anzahlungen | 2130 | Rückstellung Soli |
 | 1320 | Guthaben bei Lieferanten | 2200 | Offene Rechnungen von Lieferanten |
 | 1330 | Forderungen aus dem Verkauf von Anlagen | 2210 | Anzahlungen von Kunden, netto |
+| 1350 | Eingeforderte, noch nicht eingezahlte Einlagen | 2005 | Nicht eingefordertes Stammkapital, negativ |
 | 1400 | Forderung Körperschaftsteuer | 2300 | Darlehen von Gesellschaftern |
 | 1410 | Forderung Soli | 2350 | Bankdarlehen |
 | 1420 | Forderung Gewerbesteuer | 2410 | Geschuldete Umsatzsteuer |

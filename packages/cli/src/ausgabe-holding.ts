@@ -81,13 +81,17 @@ function steuerbilanzText(s: Steuerbilanz): string[] {
 /** „2026“, im Gründungsjahr „10.04.2026 bis 31.12.2026“ */
 export const zeitraum = (a: Pick<Holdingabschluss, "jahr" | "gruendung">): string => (a.gruendung ? `${tagAlsText(a.gruendung.beginn)} bis 31.12.${a.jahr}` : String(a.jahr));
 
+/** Gezeichnetes Kapital und nicht eingeforderter Teil stehen offen neben dem Posten (§ 272 Abs. 1 HGB). */
+export const kapitalText = (k: { gezeichnetesKapitalCent: number; nichtEingefordertCent: number }): string[] =>
+  (k.nichtEingefordertCent === 0 ? [] : [`Gezeichnetes Kapital ${alsText(k.gezeichnetesKapitalCent)}, davon noch nicht eingefordert ${alsText(k.nichtEingefordertCent)}. Beides steht in der Bilanz neben dem eingeforderten Kapital (§ 272 Abs. 1 HGB)`]);
+
 export function eroeffnungText({ gruendung: g }: Pick<Holdingabschluss, "gruendung">): string[] {
   if (!g) return [];
   const { eroeffnungsbilanz: e } = g;
   return [
     ...rechnung(`Eröffnungsbilanz am ${tagAlsText(g.beginn)}: Vermögen`, posten(e.aktiva), [["Summe", e.summeCent]]),
     ...rechnung("Kapital", posten(e.passiva), [["Summe", e.summeCent]]),
-    ...(e.nichtEingefordertCent === 0 ? [] : liste("Davon:", [`Gezeichnetes Kapital ${alsText(e.gezeichnetesKapitalCent)}, davon noch nicht eingefordert ${alsText(e.nichtEingefordertCent)}. Beides steht in der Bilanz neben dem eingeforderten Kapital (§ 272 Abs. 1 HGB)`])),
+    ...liste("Davon:", kapitalText(e)),
   ];
 }
 
@@ -159,6 +163,7 @@ export function holdingText(a: Holdingabschluss): string {
     ...rechnung(`Bilanz am 31.12.${a.jahr}: Vermögen`, posten(b.aktiva), [["Summe", b.summeCent]]),
     ...rechnung("Kapital und Schulden", posten(b.passiva), [["Summe", b.summeCent]]),
     ...liste("Davon:", [
+      ...kapitalText(b),
       ...(b.davonVortragCent === null ? [] : [`Im Bilanzgewinn enthaltener Vortrag: ${alsText(b.davonVortragCent)}`]),
       ...(b.davonForderungenGegenGesellschafterCent === 0 ? [] : [`Forderungen gegen den Gesellschafter: ${alsText(b.davonForderungenGegenGesellschafterCent)}`]),
       ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent === 0 ? [] : [`Verbindlichkeiten gegenüber dem Gesellschafter: ${alsText(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}`]),

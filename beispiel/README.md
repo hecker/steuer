@@ -385,6 +385,7 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Körperschaftsteuer** 15 % = 2.655,00 €, **Soli** 5,5 % = 146,02 €.
 - **Gewerbesteuer ab dem 18.05.:** Davor liegen 1.200 + 150 Gründungskosten, 500 Miete und ein Monat Laptop mit 50 €, zusammen 1.900 €. 19.600 × 3,5 % = 686 €, × 410 % = 2.812,60 €.
 - **Jahresüberschuss:** 17.700 − 2.655 − 146,02 − 2.812,60 = **12.086,38 €**. Bilanzsumme: Laptop 1.350 + Forderung 5.950 + Bank 41.650 = **48.950 €**.
+- **Wären am 31.12. nur 12.500 € gezahlt** und der Rest nicht eingefordert: Gewinn und Steuern bleiben gleich. Bank 29.150 €, eingefordertes Kapital 12.500 €, Bilanzsumme **36.450 €**.
 
 **Holding im Gründungsjahr 2026:** Kosten 357 + 20 + 150 + 40 und 400 für den Abschluss = **967 € Verlust**. Vor der Eintragung am 07.09. liegen 357 + 20 + 150 = 527 €, der Verlustvortrag für die Gewerbesteuer ist 440 €. Bilanzsumme: Beteiligung 30.000 + Bank 19.433 = **49.433 €**. Steuerliches Einlagekonto: 49.000 € Aufgeld.
 

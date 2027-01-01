@@ -1,5 +1,5 @@
 import { type Gmbhabschluss, alsText, tagAlsText } from "@steuern/rechenkern";
-import { ANHANG, eroeffnungText, offenlegungText, posten, rechnung, steueraufwandText, steuernText, zeitraum } from "./ausgabe-holding.ts";
+import { ANHANG, eroeffnungText, kapitalText, offenlegungText, posten, rechnung, steueraufwandText, steuernText, zeitraum } from "./ausgabe-holding.ts";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 export function gmbhText(a: Gmbhabschluss): string {
@@ -13,6 +13,7 @@ export function gmbhText(a: Gmbhabschluss): string {
     ...rechnung(`Bilanz am 31.12.${a.jahr}: Vermögen`, posten(b.aktiva), [["Summe", b.summeCent]]),
     ...rechnung("Kapital und Schulden", posten(b.passiva), [["Summe", b.summeCent]]),
     ...liste("Davon:", [
+      ...kapitalText(b),
       ...(b.davonVortragCent === null ? [] : [`Im Bilanzgewinn enthaltener Vortrag: ${alsText(b.davonVortragCent)}`]),
       ...(b.davonVerbindlichkeitenGegenueberGesellschafterCent === 0 ? [] : [`Verbindlichkeiten gegenüber Gesellschaftern: ${alsText(b.davonVerbindlichkeitenGegenueberGesellschafterCent)}`]),
     ]),

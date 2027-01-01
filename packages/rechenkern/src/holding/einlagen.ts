@@ -1,0 +1,99 @@
+import { type Tag, jahrVon, tag } from "../gemeinsam/datum.ts";
+import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
+import { ladeWissen } from "../gemeinsam/wissen.ts";
+import type { Journal } from "./konten.ts";
+import type { HoldingLeser } from "./lesen.ts";
+
+/** Eingefordert, aber noch nicht gezahlt: Forderung gegen die Gesellschafter (§ 272 Abs. 1 Satz 3 HGB) */
+export const EINLAGENFORDERUNG = "1350";
+/** Noch nicht eingefordert: offen vom gezeichneten Kapital abgesetzt, deshalb mit negativem Saldo (§ 272 Abs. 1 Satz 2 HGB) */
+export const NICHT_EINGEFORDERT = "2005";
+
+export const NUR_NEGATIV = "Konto 2005 (nicht eingeforderte Einlagen) steht mit Minus, z. B. \"-12500,00\". Es wird vom Stammkapital auf 2000 abgezogen.";
+
+/** Was in einem Jahr nach der Gründung mit offenen Einlagen geschah */
+export interface Einlagen {
+  /** In diesem Jahr neu eingefordert */
+  eingefordert: Cent;
+  einzahlungen: readonly { datum: Tag; betrag: Cent }[];
+}
+
+export interface Einlagenstand { stammkapital: Cent; forderung: Cent; nichtEingefordert: Cent }
+
+export const einlagenstand = (saldo: (konto: string) => Cent): Einlagenstand =>
+  ({ stammkapital: saldo("2000"), forderung: saldo(EINLAGENFORDERUNG), nichtEingefordert: 0 - saldo(NICHT_EINGEFORDERT) });
+
+/** So viel muss vor der Anmeldung beim Handelsregister eingezahlt sein (§ 5a Abs. 2, § 7 Abs. 2 GmbHG). */
+export function mindesteinzahlung(rechtsform: string, stammkapital: Cent, jahr: number): { ug: boolean; betrag: Cent } {
+  const w = ladeWissen("gruendung", jahr);
+  const ug = rechtsform === "ug" && stammkapital < ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");
+  return { ug, betrag: ug ? stammkapital : Math.max(w.wert("gmbhMindesteinzahlung"), prozent(stammkapital, w.wert("gmbhMindesteinzahlungAnteil"))) };
+}
+
+/** Passt der offene Teil zu dem, was vor der Eintragung fällig war? `eingetragen`: Dann muss das Geld auch da sein. */
+export function pruefeStand(s: Einlagenstand, rechtsform: string, jahr: number, eingetragen: boolean): string[] {
+  if (s.nichtEingefordert === 0 && s.forderung === 0) return [];
+  const { ug, betrag } = mindesteinzahlung(rechtsform, s.stammkapital, jahr);
+  if (ug && (s.nichtEingefordert !== 0 || eingetragen)) {
+    return ["Bei einer UG muss das ganze Stammkapital vor der Anmeldung beim Handelsregister eingezahlt sein (§ 5a Abs. 2 GmbHG). Laut Datei ist ein Teil offen. Bitte prüfen."];
+  }
+  const da = s.stammkapital - s.nichtEingefordert - (eingetragen ? s.forderung : 0);
+  return da >= betrag ? [] : [`Eine GmbH braucht vor der Anmeldung beim Handelsregister mindestens ${alsText(betrag)} (§ 7 Abs. 2 GmbHG). Laut Datei sind nur ${alsText(da)} ${eingetragen ? "eingezahlt" : "eingefordert"}. Bitte prüfen.`];
+}
+
+/** Liest „einlagen“ in einem Jahr nach der Gründung. Nötig, solange am 1. Januar etwas offen war. */
+export function leseEinlagen(kopf: HoldingLeser, jahr: number, salden: ReadonlyMap<string, Cent>): Einlagen | null {
+  const { forderung, nichtEingefordert } = einlagenstand((k) => salden.get(k) ?? 0);
+  if (forderung === 0 && nichtEingefordert === 0) {
+    if (kopf.hat("einlagen")) {
+      kopf.roh("einlagen");
+      kopf.melde("„einlagen“ gibt es nur, wenn im Vorjahr Stammkapital offen war (Konto 1350 oder 2005). Andere Zahlungen der Gesellschafter gehören nicht hierher.");
+    }
+    return null;
+  }
+  if (!kopf.hat("einlagen")) {
+    kopf.melde("„einlagen“ fehlt: Am 1. Januar war Stammkapital offen. Trag ein, was davon in diesem Jahr eingefordert und was gezahlt wurde. War es nichts: {\"eingefordert\": \"0,00\", \"einzahlungen\": []}.");
+    return null;
+  }
+  const l = kopf.abschnitt("einlagen");
+  const e: Einlagen = {
+    eingefordert: l.positiv("eingefordert"),
+    einzahlungen: l.liste("einzahlungen", (z) => ({ datum: z.tag("datum"), betrag: z.groesserNull("betrag") })),
+  };
+  l.unbekannteFelder();
+  if (e.einzahlungen.some((z) => jahrVon(z.datum) !== jahr)) l.melde(`Hier stehen nur Einzahlungen aus ${jahr}.`);
+  if (e.eingefordert > nichtEingefordert) l.melde(`„eingefordert“ ist höher als der Teil, der am 1. Januar noch nicht eingefordert war (${alsText(nichtEingefordert)}).`);
+  const gezahlt = summe(e.einzahlungen.map((z) => z.betrag));
+  if (gezahlt > forderung + e.eingefordert) l.melde(mehrGezahlt(gezahlt, forderung + e.eingefordert));
+  return e;
+}
+
+export const mehrGezahlt = (gezahlt: Cent, eingefordert: Cent): string =>
+  `Gezahlt sind ${alsText(gezahlt)}, eingefordert nur ${alsText(eingefordert)}. Haben die Gesellschafter beschlossen, dass auch der Rest zu zahlen ist, zählt er zu „eingefordert“ (§ 46 Nr. 2 GmbHG). Wie eine Zahlung ohne Einforderung in der Bilanz steht, ist nicht geklärt. Das wird nicht unterstützt.`;
+
+/** Bucht Einforderung und Einzahlungen. Der Tag der Einforderung ist für die Bilanz ohne Bedeutung, er steht deshalb nicht in der Datei. */
+export function bucheEinlagen(j: Journal, e: Einlagen | null, jahr: number): void {
+  if (!e) return;
+  const erste = e.einzahlungen.map((z) => z.datum).sort()[0] ?? tag(jahr, 12, 31);
+  j.buche(erste, EINLAGENFORDERUNG, NICHT_EINGEFORDERT, e.eingefordert, "Stammkapital eingefordert");
+  for (const z of e.einzahlungen) j.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung auf das Stammkapital");
+}
+
+/** Was der Mensch zu offenem Stammkapital wissen muss */
+export function einlagenhinweise(s: Einlagenstand, mitAusschuettung: boolean): string[] {
+  const offen = s.forderung + s.nichtEingefordert;
+  if (offen === 0) return [];
+  return [
+    [
+      `Vom Stammkapital sind am 31.12. ${alsText(offen)} offen.`,
+      ...(s.nichtEingefordert > 0 ? [`${alsText(s.nichtEingefordert)} sind nicht eingefordert und in der Bilanz vom gezeichneten Kapital abgezogen.`] : []),
+      ...(s.forderung > 0 ? [`${alsText(s.forderung)} sind eingefordert und stehen als Forderung in der Bilanz. Ist unsicher, ob sie gezahlt werden, stimmt dieser Wert nicht.`] : []),
+      "Die Gesellschafter schulden das Geld weiter. Gewinn und Steuern ändern sich dadurch nicht. In der Datei für das nächste Jahr gehört dazu der Abschnitt „einlagen“.",
+    ].join(" "),
+    ...(mitAusschuettung && s.nichtEingefordert > 0 ? ["Solange Stammkapital nicht eingefordert ist, rechnet dieses Programm keine Ausschüttung. Der verfügbare Gewinn im Ergebnis ist deshalb nur der Gewinn laut Bilanz."] : []),
+  ];
+}
+
+/** Ausschüttung mit nicht eingefordertem Stammkapital: Die Steuerformel ist klar (BMF vom 04.06.2003, Rn. 20), die Grenze nach § 30 GmbHG nicht. */
+export const AUSSCHUETTUNG_OFFEN = "Ein Teil des Stammkapitals war zu Beginn des Jahres oder ist noch nicht eingefordert. Wie viel dann ausgeschüttet werden darf, ohne das Stammkapital anzugreifen (§ 30 Abs. 1 GmbHG), haben wir nicht amtlich belegt. Das wird nicht unterstützt.";
+
