@@ -8,6 +8,9 @@ import { type Buchhaltung, FORMAT } from "../buchungen/format.ts";
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { type Euer, berechneEuer } from "../euer/euer.ts";
+import { type Anteilswerte, type Feststellung, type Grundlage, berechneFeststellung, grundlagenname, leseGrundlage } from "../feststellung/feststellung.ts";
+import { FESTSTELLUNG_FORMAT, type Feststellungsangaben } from "../feststellung/format.ts";
+import { leseFeststellung } from "../feststellung/lesen.ts";
 import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { GEWST_FORMAT, type Gewerbesteuerangaben } from "../gewerbesteuer/format.ts";
@@ -23,6 +26,9 @@ import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
 /** Mit Angaben, die das Ergebnis der Anlage N nicht nennt */
 export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: number };
 
+/** Anteil einer Person an einer GbR oder gemeinsamen Vermietung */
+export interface Beteiligung { feststellung: Feststellung; anteil: Anteilswerte }
+
 /** Alles, was zu einer Person gehört, schon gerechnet */
 export interface Personenanlagen {
   person: EstPerson;
@@ -33,6 +39,7 @@ export interface Personenanlagen {
   kapital: AnlageKap | null;
   krypto: Kryptoergebnis | null;
   vermietung: AnlageV[];
+  beteiligungen: Beteiligung[];
 }
 
 interface Gelesen {
@@ -42,14 +49,20 @@ interface Gelesen {
   kapital: { ergebnis: AnlageKap; veranlagung: string }[];
   krypto: Kryptoergebnis[];
   vermietung: AnlageV[];
+  feststellung: Feststellungsangaben[];
+  /** Dateien, die zu einer Feststellungsdatei gehören */
+  grundlage: Grundlage[];
 }
 
 function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
-  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], vermietung: [] };
+  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], vermietung: [], feststellung: [], grundlage: [] };
   for (const text of texte) {
     const daten = leseJson(text);
     const format = istObjekt(daten) ? daten["format"] : undefined;
-    if (format === FORMAT) {
+    const grundlage = leseGrundlage(text);
+    if (grundlage) g.grundlage.push(grundlage);
+    else if (format === FESTSTELLUNG_FORMAT) g.feststellung.push(leseFeststellung(text));
+    else if (format === FORMAT) {
       const { buchhaltung, hinweise } = leseBuchhaltung(text);
       g.betrieb.push({ buchhaltung, euer: berechneEuer(buchhaltung), hinweise });
     } else if (format === GEWST_FORMAT) g.gewerbesteuer.push(leseGewerbesteuerangaben(text));
@@ -61,9 +74,38 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
       g.kapital.push({ ergebnis: berechneAnlageKap(angaben), veranlagung: angaben.veranlagung });
     } else if (format === KRYPTO_FORMAT) g.krypto.push(berechneKrypto(text, jahr, heute));
     else if (format === VERMIETUNG_FORMAT) g.vermietung.push(berechneAnlageV(leseVermietung(text)));
-    else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP.`);
+    else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Feststellungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP.`);
   }
   return g;
+}
+
+/** Rechnet jede Feststellungsdatei mit der Datei, zu der sie gehört. */
+function rechneFeststellungen(g: Gelesen, jahr: number, fehler: string[]): Feststellung[] {
+  const ergebnis = g.feststellung.flatMap((f) => {
+    const stelle = g.grundlage.findIndex((x) => grundlagenname(x) === f.name);
+    const grundlage = stelle < 0 ? undefined : g.grundlage.splice(stelle, 1)[0];
+    if (f.jahr !== jahr) fehler.push(`Die Einkommensteuerdatei ist für ${jahr}, die Feststellungsdatei für „${f.name}“ für ${f.jahr}.`);
+    if (grundlage) return [berechneFeststellung(f, grundlage)];
+    fehler.push(`Zur Feststellungsdatei „${f.name}“ fehlt die ${f.art === "vermietung" ? "Vermietungsdatei mit „miteigentum“: true" : "Buchungsdatei mit „rechtsform“: \"gbr\""}. Häng sie mit --anlage an, der Name muss genau gleich sein.`);
+    return [];
+  });
+  for (const x of g.grundlage) fehler.push(`„${grundlagenname(x)}“ gehört mehreren Personen. Dazu fehlt die Feststellungsdatei mit den Anteilen. Häng sie mit --anlage an und trag den Namen unter „beteiligungen“ ein.`);
+  const namen = g.feststellung.map((f) => f.name);
+  if (new Set(namen).size !== namen.length) fehler.push("Eine Feststellungsdatei ist mehrfach angehängt.");
+  return ergebnis;
+}
+
+/** Passen die Beteiligten zu den Personen der Erklärung? */
+function pruefeBeteiligungen(a: Einkommensteuerangaben, feststellungen: readonly Feststellung[], fehler: string[]): void {
+  for (const f of feststellungen) {
+    const dabei = a.personen.filter((p) => f.beteiligte.some((b) => b.name === p.name));
+    const genannt = a.personen.filter((p) => p.anlagen.beteiligungen.includes(f.name));
+    if (genannt.length === 0) fehler.push(`Die Feststellungsdatei „${f.name}“ gehört zu keiner Person in der Einkommensteuerdatei. Trag den Namen unter „beteiligungen“ ein.`);
+    for (const p of dabei) if (genannt.length > 0 && !genannt.includes(p)) fehler.push(`${p.name} ist an „${f.name}“ beteiligt, der Name fehlt dort aber unter „beteiligungen“.`);
+    for (const p of genannt) if (!dabei.includes(p)) fehler.push(`${p.name} steht nicht unter „beteiligte“ in der Feststellungsdatei „${f.name}“. Der Name muss genau gleich sein.`);
+    const paar = a.veranlagung === "zusammen" && dabei.length === 2 && f.beteiligte.length === 2;
+    if (f.einkunftsart === "vermietung" && f.paarZusammen !== paar) fehler.push(f.paarZusammen ? `In der Feststellungsdatei „${f.name}“ steht, dass beide Beteiligten zusammen ihre Steuererklärung abgeben. Das passt nicht zur Einkommensteuerdatei.` : `In der Feststellungsdatei „${f.name}“ ist „paarZusammen“ false. Nach der Einkommensteuerdatei gebt ihr beide zusammen eure Steuererklärung ab, dann gehört true hinein.`);
+  }
 }
 
 function pruefeBetrieb({ person: p, betrieb }: Personenanlagen, jahr: number, fehler: string[]): void {
@@ -78,9 +120,11 @@ function pruefeBetrieb({ person: p, betrieb }: Personenanlagen, jahr: number, fe
 }
 
 /** Antworten, die sich zwischen den Dateien einer Person widersprechen */
-function pruefeZusammen({ person: p, betrieb, lohn, kapital }: Personenanlagen, fehler: string[]): void {
+function pruefeZusammen({ person: p, betrieb, lohn, kapital, beteiligungen }: Personenanlagen, fehler: string[]): void {
   if (kapital && (p.kirchensteuerpflichtig || (lohn?.kirchensteuerCent ?? 0) > 0)) fehler.push(`${p.name}: ${p.kirchensteuerpflichtig ? "„kirchensteuerpflichtig“ ist true" : "Vom Lohn wurde Kirchensteuer einbehalten"}, und es gibt Kapitalerträge. Mit Kirchensteuer gilt für sie ein anderer Steuersatz (§ 32d Abs. 1 Satz 3 bis 5 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
   if (lohn && lohn.homeofficeTage > 0 && betrieb?.buchhaltung.buchungen.some((b) => b.art === "homeoffice")) fehler.push(`${p.name}: Tage im Homeoffice stehen in der Datei zur Anlage N und in der Buchungsdatei. Die Tagespauschale und ihr Höchstbetrag gelten für alle Tätigkeiten zusammen (§ 4 Abs. 5 Satz 1 Nr. 6c, § 9 Abs. 5 EStG). Die Aufteilung wird nicht unterstützt. Welche Tage gehören wohin? Bitte mit einer Steuerberatung klären.`);
+  const homeoffice = [...(lohn && lohn.homeofficeTage > 0 ? ["Datei zur Anlage N"] : []), ...(betrieb?.buchhaltung.buchungen.some((b) => b.art === "homeoffice") ? ["Buchungsdatei"] : []), ...beteiligungen.filter((b) => b.anteil.homeofficeTage > 0).map((b) => `Feststellungsdatei „${b.feststellung.name}“`)];
+  if (beteiligungen.length > 0 && homeoffice.length > 1) fehler.push(`${p.name}: Tage im Homeoffice stehen in mehreren Dateien (${homeoffice.join(", ")}). Die Tagespauschale und ihr Höchstbetrag gelten für alle Tätigkeiten zusammen (§ 4 Abs. 5 Satz 1 Nr. 6c EStG). Die Aufteilung wird nicht unterstützt. Welche Tage gehören wohin? Bitte mit einer Steuerberatung klären.`);
   const b = p.behinderung;
   if (lohn && b && (b.grad >= 70 || (b.grad >= 50 && b.merkzeichen !== "nein"))) fehler.push(`${p.name}: In der Einkommensteuerdatei steht ein Grad der Behinderung von ${b.grad}, in der Datei zur Anlage N ist „behinderung“ false. Für den Arbeitsweg sind dann die tatsächlichen Kosten möglich (§ 9 Abs. 2 Satz 3 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
 }
@@ -89,6 +133,8 @@ function pruefeZusammen({ person: p, betrieb, lohn, kapital }: Personenanlagen, 
 export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string[], heute: Tag): Personenanlagen[] {
   const g = lies(texte, a.jahr, heute);
   const fehler: string[] = [];
+  const feststellungen = rechneFeststellungen(g, a.jahr, fehler);
+  pruefeBeteiligungen(a, feststellungen, fehler);
   const nimm = <T>(liste: T[], name: string, von: (x: T) => string, jahrDer: (x: T) => number, was: string): T | null => {
     const stelle = liste.findIndex((x) => von(x) === name);
     const treffer = stelle < 0 ? undefined : liste.splice(stelle, 1)[0];
@@ -109,6 +155,12 @@ export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string
       kapital: kapital?.ergebnis ?? null,
       krypto: n.krypto ? nimm(g.krypto, name, (x) => x.name, (x) => x.jahr, "die Kryptodatei") : null,
       vermietung: n.vermietung.flatMap((o) => nimm(g.vermietung, o, (x) => x.objekt, (x) => x.jahr, "die Vermietungsdatei") ?? []),
+      beteiligungen: n.beteiligungen.flatMap((b) => {
+        const feststellung = feststellungen.find((f) => f.name === b);
+        const anteil = feststellung?.beteiligte.find((x) => x.name === name);
+        if (!g.feststellung.some((f) => f.name === b)) fehler.push(`Es fehlt die Feststellungsdatei für „${b}“. Häng sie mit --anlage an, der Name muss genau gleich sein.`);
+        return feststellung && anteil ? [{ feststellung, anteil }] : [];
+      }),
     };
     if (n.betrieb === null || p.betrieb !== null) pruefeBetrieb(p, a.jahr, fehler);
     pruefeZusammen(p, fehler);

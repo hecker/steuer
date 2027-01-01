@@ -72,8 +72,8 @@ function leseGebaeude(l: HoldingLeser, jahr: number, wissen: Wissen, ganz: boole
   return { erwerb, fertigstellungsjahr, uebergang, gebaeudekosten, bodenkosten, abschreibung, bisherAbgeschrieben, nachtraeglich };
 }
 
-/** Liest und prüft die Vermietungsdatei. Bei jedem Fehler wird abgebrochen. */
-export function leseVermietung(json: string): Vermietung {
+/** Liest und prüft die Vermietungsdatei. Bei jedem Fehler wird abgebrochen. `gemeinsam`: Sie gehört zu einer Feststellungsdatei, „miteigentum“ ist dann erlaubt. */
+export function leseVermietung(json: string, { gemeinsam = false } = {}): Vermietung {
   const daten = leseJson(json);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Vermietungsdatei muss ein JSON-Objekt enthalten.");
   if (daten["format"] !== VERMIETUNG_FORMAT) throw new SteuernFehler(`Vermietungsdatei: Unbekanntes Format „${String(daten["format"])}“. Erwartet wird "format": "${VERMIETUNG_FORMAT}".`);
@@ -87,7 +87,8 @@ export function leseVermietung(json: string): Vermietung {
 
   const ausschluss = kopf.abschnitt("ausschluss");
   for (const [feld, text] of Object.entries(VERMIETUNG_AUSSCHLUESSE)) {
-    if (ausschluss.antwort(feld)) ausschluss.melde(`„${feld}“: ${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
+    if (!ausschluss.antwort(feld) || (gemeinsam && feld === "miteigentum")) continue;
+    ausschluss.melde(`„${feld}“: ${text} ${feld === "miteigentum" ? "Überschuss und Anteile rechnet der Befehl „feststellung“, diese Datei hängst du dort mit --anlage an." : "Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden."}`);
   }
   ausschluss.unbekannteFelder();
 

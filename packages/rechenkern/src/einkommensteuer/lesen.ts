@@ -63,10 +63,16 @@ function lesePerson(l: HoldingLeser, mindesthebesatz: number): EstPerson {
     kirchensteuerpflichtig: l.antwort("kirchensteuerpflichtig"),
     anlagen: abschnitt(l, "anlagen", (a) => {
       if (!a.hat("betrieb")) a.melde("„betrieb“ fehlt: der Name der Firma aus der Buchungsdatei, oder null.");
-      const objekte = a.roh("vermietung");
-      const gut = Array.isArray(objekte) && objekte.every((x): x is string => typeof x === "string" && x.trim() !== "");
-      if (!gut) a.melde("„vermietung“ muss eine Liste mit „objekt“ aus jeder Vermietungsdatei sein. Ohne Vermietung [] schreiben.");
-      return { betrieb: a.roh("betrieb") === null ? null : a.text("betrieb"), lohn: a.antwort("lohn"), kapital: a.antwort("kapital"), krypto: a.antwort("krypto"), vermietung: gut ? objekte.map((x) => x.trim()) : [] };
+      const namen = (feld: string, sonst: string): string[] => {
+        const liste = a.roh(feld);
+        if (Array.isArray(liste) && liste.every((x): x is string => typeof x === "string" && x.trim() !== "")) return liste.map((x) => x.trim());
+        a.melde(sonst);
+        return [];
+      };
+      const vermietung = namen("vermietung", "„vermietung“ muss eine Liste mit „objekt“ aus jeder Vermietungsdatei sein. Ohne Vermietung [] schreiben.");
+      const beteiligungen = a.hat("beteiligungen") ? namen("beteiligungen", "„beteiligungen“ muss eine Liste mit „name“ aus jeder Feststellungsdatei sein. Ohne Beteiligung [] schreiben.") : [];
+      if (new Set(beteiligungen).size !== beteiligungen.length) a.melde("„beteiligungen“: Ein Name steht mehrfach da.");
+      return { betrieb: a.roh("betrieb") === null ? null : a.text("betrieb"), lohn: a.antwort("lohn"), kapital: a.antwort("kapital"), krypto: a.antwort("krypto"), vermietung, beteiligungen };
     }),
     lohnersatz: l.positiv("lohnersatz"),
     altersvorsorge: abschnitt(l, "altersvorsorge", (a) => ({

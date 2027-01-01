@@ -1,3 +1,4 @@
+import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 import { fahrtkosten, kindergeld } from "./abzuege.ts";
@@ -20,6 +21,14 @@ export interface Betriebswerte {
   steuer: { messbetragCent: Cent; zuZahlenCent: Cent; geschaetzt: boolean } | null;
 }
 
+/** Anteil an einer GbR oder gemeinsamen Vermietung */
+export interface Anteilseintrag extends Pick<Betriebswerte, "steuer"> {
+  name: string;
+  einkunftsart: FeststellungArt;
+  paarZusammen: boolean;
+  einkuenfteCent: Cent;
+}
+
 const MANTEL = "Hauptvordruck ESt 1 A";
 const VORSORGE = "Anlage Vorsorgeaufwand";
 const SONDER = "Anlage Sonderausgaben";
@@ -32,6 +41,13 @@ const FELDER = {
   gewerbe: ["Anlage G", "Gewinn als Einzelunternehmer"],
   messbetrag: ["Anlage G", "Gewerbesteuer-Messbetrag"],
   gewerbesteuer: ["Anlage G", "Tatsächlich zu zahlende Gewerbesteuer"],
+  messbetrag2: ["Anlage G", "Gewerbesteuer-Messbetrag, 2. Betrieb oder Beteiligung"],
+  gewerbesteuer2: ["Anlage G", "Tatsächlich zu zahlende Gewerbesteuer, 2. Betrieb oder Beteiligung"],
+  anteilGewerbe: ["Anlage G", "Gewinn als Mitunternehmer, 1. Beteiligung"],
+  anteilGewerbe2: ["Anlage G", "Gewinn als Mitunternehmer, 2. Beteiligung"],
+  anteilFreiberuf: ["Anlage S", "Gewinn aus einer Gesellschaft laut Feststellung"],
+  anteilVermietung: ["Anlage V-Sonstige", "Anteil an der 1. Grundstücksgemeinschaft"],
+  anteilVermietung2: ["Anlage V-Sonstige", "Anteil an der 2. Grundstücksgemeinschaft"],
   guenstigerpruefung: ["Anlage KAP", "Antrag auf Günstigerprüfung: 1 = Ja"],
   rvArbeitnehmer: [VORSORGE, "Rentenversicherung, Anteil des Arbeitnehmers (Nr. 23)"],
   versorgungswerk: [VORSORGE, "Beiträge zum berufsständischen Versorgungswerk"],
@@ -93,9 +109,11 @@ const FELDER = {
   betreuung: ["Anlage Kind", "Kosten der Kinderbetreuung"],
 } as const;
 type Feld = keyof typeof FELDER;
+/** Zeilen für die erste und zweite Beteiligung. Weitere stehen als offen da. */
+const ANTEILE = { gewerblich: ["anteilGewerbe", "anteilGewerbe2"], freiberuflich: ["anteilFreiberuf"], vermietung: ["anteilVermietung", "anteilVermietung2"] } as const satisfies Record<FeststellungArt, readonly Feld[]>;
 
 /** Alle Felder in der Reihenfolge der Personen. Die zweite Person hat im Wissen eigene Schlüssel mit „B“. */
-export function eintragungen(a: Einkommensteuerangaben, betriebe: readonly (Betriebswerte | null)[], guenstigerFuer: EstPerson | null, w: Wissen): EstEintragung[] {
+export function eintragungen(a: Einkommensteuerangaben, betriebe: readonly (Betriebswerte | null)[], anteile: readonly (readonly Anteilseintrag[])[], guenstigerFuer: EstPerson | null, w: Wissen): EstEintragung[] {
   const ergebnis: EstEintragung[] = [];
   const zusammen = a.personen.length > 1;
   const zeile = (feld: Feld, eingabe: string, person: number | null = null, zusatz = "", kind = ""): void => {
@@ -117,13 +135,34 @@ export function eintragungen(a: Einkommensteuerangaben, betriebe: readonly (Betr
   };
 
   a.personen.forEach((p, i) => betrag("lohnersatz", auf(p.lohnersatz), i));
-  betriebe.forEach((b, i) => {
-    if (b === null) return;
-    zeile(b.freiberuf ? "freiberuf" : "gewerbe", String(b.gewinnCent / 100), i);
-    if (b.steuer === null || b.steuer.messbetragCent === 0) return;
-    const woher = b.steuer.geschaetzt ? ", geschätzt: Wert aus dem Bescheid nehmen" : "";
-    betrag("messbetrag", ab(b.steuer.messbetragCent), i, woher);
-    betrag("gewerbesteuer", auf(b.steuer.zuZahlenCent), i, woher);
+  a.personen.forEach((p, i) => {
+    const wer = zusammen ? `${p.name}: ` : "";
+    const b = betriebe[i] ?? null;
+    if (b) zeile(b.freiberuf ? "freiberuf" : "gewerbe", String(b.gewinnCent / 100), i);
+    const nummer = { gewerblich: 0, freiberuflich: 0, vermietung: 0 };
+    for (const x of anteile[i] ?? []) {
+      const wert = String(x.einkuenfteCent / 100);
+      if (x.paarZusammen) {
+        offen("Anlage V", `${wer}Anteil am Überschuss von „${x.name}“, wenn das Finanzamt keine Feststellung verlangt`, wert);
+        continue;
+      }
+      const feld = (ANTEILE[x.einkunftsart] as readonly Feld[])[nummer[x.einkunftsart]++];
+      if (feld) zeile(feld, wert, i, `: ${x.name}`);
+      else offen(FELDER[ANTEILE[x.einkunftsart][0]][0], `${wer}Weitere Beteiligung: ${x.name}`, wert);
+    }
+    const mitSteuer = [...(b ? [{ steuer: b.steuer, zusatz: "" }] : []), ...(anteile[i] ?? []).map((x) => ({ steuer: x.steuer, zusatz: `: ${x.name}` }))].filter((x) => x.steuer !== null && x.steuer.messbetragCent !== 0);
+    mitSteuer.forEach(({ steuer, zusatz }, n) => {
+      if (steuer === null) return;
+      const woher = zusatz + (steuer.geschaetzt ? ", geschätzt: Wert aus dem Bescheid nehmen" : "");
+      const [messbetragCent, zuZahlenCent] = [ab(steuer.messbetragCent), auf(steuer.zuZahlenCent)];
+      if (n > 1) {
+        offen("Anlage G", `${wer}Weiterer Gewerbesteuer-Messbetrag${woher}`, String(messbetragCent / 100));
+        offen("Anlage G", `${wer}Weitere tatsächlich zu zahlende Gewerbesteuer${woher}`, String(zuZahlenCent / 100));
+        return;
+      }
+      betrag(n === 0 ? "messbetrag" : "messbetrag2", messbetragCent, i, woher);
+      betrag(n === 0 ? "gewerbesteuer" : "gewerbesteuer2", zuZahlenCent, i, woher);
+    });
   });
   if (guenstigerFuer) zeile("guenstigerpruefung", "1", a.personen.indexOf(guenstigerFuer));
 
