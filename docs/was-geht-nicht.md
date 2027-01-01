@@ -18,6 +18,7 @@
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
+| **Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden** | alle mit einer Buchungsdatei und Belegen als Dateien | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung einer Wohnung oder eines Hauses** | Menschen, denen eine vermietete Wohnung oder ein Haus in Deutschland privat und allein gehört | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
@@ -327,6 +328,16 @@
 - Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
 - Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
 
+**Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden**
+
+- Ob ein Beleg inhaltlich zur Buchung passt. Verbunden wird, was im Feld „beleg“ steht
+- Belege lesen, z. B. Betrag und Tag aus PDF oder Foto, und Buchungen daraus vorschlagen
+- Derselbe Beleg als zwei verschiedene Dateien, z. B. Foto und PDF. Gleich ist nur, was Byte für Byte gleich ist
+- Tabellen, Kontoauszüge und gepackte Dateien (ZIP) in der Belegablage. Sie werden übergangen und genannt
+- Ob bei einem verkauften Anlagegut auch der Beleg für den Verkauf da ist. Ein eigenes Feld gibt es dafür nicht. Beide Belege passen mit Komma in das Feld „beleg“
+- Einen Beleg aus der Ablage entfernen oder ersetzen
+- Schutz vor Änderungen: Die Prüfsumme zeigt eine Änderung, verhindert sie aber nicht. Eine Sicherung ersetzt sie auch nicht
+
 **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis**
 
 - Einbringung eines Betriebs, einer Einzelfirma oder aus einem Betriebsvermögen
@@ -608,11 +619,12 @@
 - Berichtigung einer Voranmeldung oder Zusammenfassenden Meldung. Dafür gibst du eine berichtigte Meldung ab
 - Erbschaft-, Schenkung-, Grund- und Lohnsteuer, Feststellungserklärungen und Gesellschaften mit mehreren Inhabern wie GbR
 - Ob ein alter Bescheid nach dem Hinweis auf einen Fehler zu deinen Gunsten geändert wird
+- Was nach einer Außenprüfung in anderen Erklärungen zu berichtigen ist (§ 153 Abs. 4 AO). Das Programm weist auf die Pflicht hin, prüft sie aber nicht
+- Ende der Mitwirkungsverzögerung durch die Schlussbesprechung (§ 200a Abs. 2 Satz 5 AO). War sie vorher, ist das Verzögerungsgeld niedriger als berechnet
 - Zuschlag zum Mitwirkungsverzögerungsgeld, Verzögerungsgeld nach § 146 Abs. 2c AO und Zwangsgeld
 - Andere Gründe, aus denen die Frist des Finanzamts später endet, z. B. nachträglich gemeldete Daten oder ein Grundlagenbescheid (§ 171 AO)
 - Förmliche Zustellung und Briefe an eine Steuerberatung
 - Feiertage, die nur in einzelnen Ländern oder Orten gelten. Das Programm weist auf sie hin
-- Prüfung des Steuerordners: Ob ein Beleg inhaltlich zur Buchung passt. Verglichen werden nur Dateinamen und Prüfsummen
 - Prüfung des Steuerordners: Lücken in Rechnungsnummern und doppelte Nummern in verschiedenen Jahren
 - Festgehaltene Stände: Wer Datei und Prüfsumme hat, kann beides neu erzeugen. Der Schutz entsteht erst, wenn die Prüfsumme auch woanders liegt
 - Export: nur Buchungsdateien, keine index.xml nach dem Beschreibungsstandard der Prüfsoftware und kein Versand

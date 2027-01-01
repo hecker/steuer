@@ -2,24 +2,23 @@
 
 Drei Befehle, damit du später zeigen kannst, was du abgegeben hast und womit du es belegst. Keiner davon ändert eine deiner Dateien oder sendet etwas.
 
-## `ordner`: Fehlt etwas?
+## `ordner`: Ist etwas doppelt oder geändert?
 
 ```sh
 pnpm steuern ordner ~/Steuern/2026/buchungen-2026.json
 ```
 
-Geprüft wird der Ordner, in dem die Datei liegt, mit allen Unterordnern:
+Der Befehl nennt:
 
-- Buchungen ohne `beleg`, und Belege, die genannt sind, aber nicht im Ordner liegen
-- Belege im Ordner, die in keiner Buchung stehen
-- ein Beleg in mehreren Buchungen, und gleicher Inhalt unter verschiedenen Namen
 - gleiche Art, gleicher Betrag und gleicher Tag in mehreren Buchungen
 - doppelte Nummern deiner eigenen Rechnungen. Dafür trägst du bei `einnahme` die [`rechnungsnummer`](buchungsdatei.md) ein
 - mit `--stand`: was sich seit der Abgabe geändert hat
 
-Das Programm vergleicht Dateinamen, Beträge, Tage und Prüfsummen. Ob ein Beleg zur Buchung passt, sieht es nicht. Nicht alles, was es nennt, ist ein Fehler: Ein Beleg mit zwei Steuersätzen braucht zwei Buchungen.
+Nicht alles, was er nennt, ist ein Fehler: Zwei gleiche Einkäufe am selben Tag gibt es wirklich.
 
-Bei anderen Dateien dieses Programms, z. B. einer Holdingdatei, prüft es nur die Belege und die festgehaltenen Stände.
+**Ob Belege fehlen oder übrig sind, prüft nur [`belege`](belegablage.md).**
+
+Bei anderen Dateien dieses Programms, z. B. einer Holdingdatei, prüft `ordner` nur die festgehaltenen Stände.
 
 ## `festhalten`: den abgegebenen Stand sichern
 

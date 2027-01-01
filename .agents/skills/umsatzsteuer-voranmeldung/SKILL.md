@@ -45,7 +45,7 @@ Will jemand nur ausprobieren, nimm `beispiel/atelier-2026.json` und geh gleich z
 
 Bitte um: Ausgangsrechnungen, Eingangsrechnungen und den Kontoauszug des Zeitraums. Bei Soll zählen auch Rechnungen, die noch nicht bezahlt sind. Nimm Belege kurz vor und nach dem Zeitraum dazu, wenn Leistung, Rechnung und Zahlung auseinanderliegen.
 
-Gleiche ab: Jede Zahlung braucht einen Beleg, jeder Beleg eine Zahlung oder den Vermerk „offen“. Nenne, was fehlt. Liegt der Auszug als CAMT.053 oder CSV vor, übernimmt das `pnpm steuern konto`, sobald die Buchungen stehen. Lies dafür `docs/kontoabgleich.md`. Seine Zuordnungen sind Vorschläge, die der Mensch bestätigt.
+Gleiche ab: Jede Zahlung braucht einen Beleg, jeder Beleg eine Zahlung oder den Vermerk „offen“. Nenne, was fehlt. Liegt der Auszug als CAMT.053 oder CSV vor, übernimmt das `pnpm steuern konto`, sobald die Buchungen stehen. Lies dafür `docs/kontoabgleich.md`. Seine Zuordnungen sind Vorschläge, die der Mensch bestätigt. Welcher Beleg fehlt, zeigt `pnpm steuern belege`, siehe `.agents/skills/belegablage/SKILL.md`.
 
 ## 3. Buchungen schreiben
 

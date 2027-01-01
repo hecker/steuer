@@ -8,7 +8,7 @@ pnpm steuern pruefung <datei> --json             # zur Weiterverarbeitung, mit a
 pnpm steuern pruefung <datei> --vorlage antwort  # eine Vorlage
 ```
 
-Das Programm sagt nicht, was du antworten sollst, und erfindet keinen Text. Es sendet nichts. Den Steuerordner selbst prüfst du mit [`ordner`](steuerordner.md).
+Das Programm sagt nicht, was du antworten sollst, und erfindet keinen Text. Es sendet nichts. Den Steuerordner selbst prüfst du mit [`ordner`](steuerordner.md) und [`belege`](belegablage.md).
 
 ## Grundregeln
 
@@ -76,6 +76,10 @@ Nennt der Brief einen festen Tag, nimmt das Programm genau diesen, auch an einem
 | `grossbetrieb` | `true`, wenn das Finanzamt dich als Großbetrieb führt. Dann sind vier statt zwei Wochen Vorlauf üblich |
 | `verschiebung` | `null`, oder `{"bis": "…", "grund": "…"}`, wenn du einen späteren Beginn beantragen willst |
 | `mitwirkungsverlangen` | `null`, oder `vom`, `zugang` und `erfuelltAm` (Tag oder `null`). Nur für ein „qualifiziertes Mitwirkungsverlangen“ nach [§ 200a AO](https://www.gesetze-im-internet.de/ao_1977/__200a.html). So muss es im Schreiben stehen. Eine normale Bitte um Unterlagen gehört nicht hierher |
+
+Verlangt schon die Prüfungsanordnung Unterlagen vor dem Beginn ([§ 197 Abs. 3 AO](https://www.gesetze-im-internet.de/ao_1977/__197.html)), gilt dafür der Tag aus dem Brief. Das Programm rechnet ihn nicht.
+
+Nach der Prüfung kann eine weitere Pflicht kommen: Steckt derselbe Sachverhalt auch in einer Erklärung, die nicht geprüft wurde, musst du sie unter Umständen berichtigen ([§ 153 Abs. 4 AO](https://www.gesetze-im-internet.de/ao_1977/__153.html)). Das Programm erinnert daran, prüft es aber nicht.
 
 ## `berichtigung`
 

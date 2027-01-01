@@ -1,8 +1,8 @@
-/** Prüft den Ordner rund um eine Datei und hält abgegebene Stände fest. Liest nur, schreibt und ändert nichts. */
+/** Prüft Buchungen und festgehaltene Stände und hält neue fest. Belege prüft nur `belege.ts`. Liest nur, schreibt und ändert nichts. */
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
 import { type Aenderung, type Buchungspruefung, FORMAT, PRUEFUNG_NICHT_UNTERSTUETZT, SteuernFehler, type Tag, istTag, leseBuchhaltung, pruefeBuchungen, tagAlsText, tageZwischen, vergleicheStaende } from "@steuern/rechenkern";
-import { Lesefehler, MAX_BYTES, NUR_ORDNER, belegsuche, durchsuche, eingabepfad, genannteBelege, istBelegdatei, liesBytes, liesText, oeffneOrdner } from "@steuern/umgebung";
+import { Lesefehler, MAX_BYTES, NUR_ORDNER, belegsuche, durchsuche, eingabepfad, genannteBelege, liesBytes, oeffneOrdner } from "@steuern/umgebung";
 
 const STAND_FORMAT = "steuern-stand/1";
 
@@ -24,8 +24,6 @@ export interface Stand {
   pruefsumme: string;
 }
 
-interface Genannt { buchung: string | null; beleg: string }
-
 export interface Standvergleich {
   datei: string;
   fuer: string;
@@ -41,15 +39,8 @@ export interface Standvergleich {
 export interface Ordnerpruefung {
   art: "ordner";
   datei: string;
-  /** null, wenn es keine Buchungsdatei ist. Dann werden nur Belege und Stände geprüft. */
+  /** null, wenn es keine Buchungsdatei ist. Dann werden nur die Stände geprüft. */
   anzahlBuchungen: number | null;
-  ohneBeleg: string[];
-  nichtGefunden: Genannt[];
-  /** Die Angabe ist kein Dateiname, z. B. „Kassenbon“ */
-  nurText: Genannt[];
-  mehrfachGenutzt: { beleg: string; buchungen: string[] }[];
-  gleicherInhalt: string[][];
-  nichtZugeordnet: string[];
   buchungen: Buchungspruefung | null;
   staende: Standvergleich[];
   hinweise: string[];
@@ -97,13 +88,21 @@ function pruefeFormat(daten: Record<string, unknown>, name: string): string {
 export function halteFest(datei: string, inhalt: string, angaben: { fuer: string; am: Tag; heute: Tag; programm: string }): { stand: Stand; hinweise: string[] } {
   const { fuer, am, heute, programm } = angaben;
   const name = basename(datei);
-  pruefeFormat(alsObjekt(inhalt, name), name);
+  const format = pruefeFormat(alsObjekt(inhalt, name), name);
   if (!istTag(am)) throw new SteuernFehler("--am muss ein gültiges Datum der Form JJJJ-MM-TT sein.");
   if (am > heute) throw new SteuernFehler(`Der ${tagAlsText(am)} liegt in der Zukunft. Halte den Stand erst fest, wenn du wirklich abgegeben hast.`);
   const ordner = ordnerZu(datei);
   const suche = belegsuche(ordner, durchsuche(ordner));
   const genannt = [...new Set(genannteBelege(inhalt))].map((b) => suche(b, ""));
   const hinweise: string[] = [];
+  if (format === FORMAT) {
+    try {
+      leseBuchhaltung(inhalt);
+    } catch (fehler) {
+      if (!(fehler instanceof SteuernFehler)) throw fehler;
+      hinweise.push("Die Buchungsdatei hat Fehler und lässt sich so nicht rechnen. „pruefen“ nennt sie. Ist das wirklich die Datei, aus der du abgegeben hast?");
+    }
+  }
   const belege: Fingerabdruck[] = [];
   for (const pfad of [...new Set(genannt.flatMap((f) => f.pfade))].sort()) {
     const s = abdruck(ordner, pfad);
@@ -111,7 +110,7 @@ export function halteFest(datei: string, inhalt: string, angaben: { fuer: string
     else belege.push({ pfad, sha256: s });
   }
   const fehlend = genannt.filter((f) => f.stand !== "gefunden").length;
-  if (fehlend > 0) hinweise.push(`Ohne Prüfsumme, weil nicht als Datei in diesem Ordner gefunden: ${fehlend} der genannten Belege. Welche, zeigt „ordner“.`);
+  if (fehlend > 0) hinweise.push(`Ohne Prüfsumme, weil nicht als Datei in diesem Ordner gefunden: ${fehlend} der genannten Belege. Welche, zeigt „belege“.`);
   if (am < heute) hinweise.push(`Festgehalten ${tageZwischen(am, heute)} Tage nach der Abgabe. Der Stand zeigt die Datei von heute. Nur wenn du sie seitdem nicht geändert hast, ist es der abgegebene Stand.`);
   const ohne = { format: STAND_FORMAT, fuer, abgegebenAm: am, festgehaltenAm: heute, datei: name, programm, inhalt, sha256: sha256(inhalt), belege } as const;
   return { stand: { ...ohne, pruefsumme: summe(ohne) }, hinweise };
@@ -141,66 +140,19 @@ function vergleiche(name: string, stand: Stand, jetzt: { inhalt: string; daten: 
   };
 }
 
-const mehrere = <T>(karte: Map<string, T[]>): [string, T[]][] => [...karte].filter(([, liste]) => liste.length > 1);
-function sammle<T>(karte: Map<string, T[]>, schluessel: string, wert: T): void {
-  karte.set(schluessel, [...(karte.get(schluessel) ?? []), wert]);
-}
-
 export function pruefeOrdner(datei: string, inhalt: string, staende: readonly { name: string; text: string }[]): Ordnerpruefung {
   const name = basename(datei);
   const daten = alsObjekt(inhalt, name);
   const buchhaltung = pruefeFormat(daten, name) === FORMAT ? leseBuchhaltung(inhalt).buchhaltung : null;
   const ordner = ordnerZu(datei);
-  const fund = durchsuche(ordner);
-  const suche = belegsuche(ordner, fund);
-  const hinweise: string[] = [];
-
-  const ohneBeleg = (buchhaltung?.buchungen ?? []).filter((b) => b.beleg === null && (b.art === "einnahme" || b.art === "ausgabe" || b.art === "anlage")).map((b) => b.id);
-  const genannt: Genannt[] = buchhaltung ? buchhaltung.buchungen.flatMap((b) => (b.beleg === null ? [] : [{ buchung: b.id, beleg: b.beleg }])) : [...new Set(genannteBelege(inhalt))].map((beleg) => ({ buchung: null, beleg }));
-  const nichtGefunden: Genannt[] = [];
-  const nurText: Genannt[] = [];
-  const genutzt = new Map<string, string[]>();
-  for (const g of genannt) {
-    const { stand, pfade } = suche(g.beleg, "");
-    if (stand === "nicht-gefunden" || stand === "unbekannt") nichtGefunden.push(g);
-    if (stand === "nur-text") nurText.push(g);
-    for (const p of pfade) sammle(genutzt, p, g.buchung ?? g.beleg);
-  }
-
-  // Auch andere Dateien im Ordner nennen Belege, z. B. für die Anlage N. Ihre Belege sind nicht übrig.
-  const anderswo = new Set<string>();
-  for (const pfad of fund.dateien.filter((p) => p.toLowerCase().endsWith(".json") && p !== name)) {
-    try {
-      const nahe = pfad.slice(0, pfad.lastIndexOf("/") + 1);
-      for (const b of genannteBelege(liesText(ordner, pfad).text)) for (const p of suche(b, nahe).pfade) anderswo.add(p);
-    } catch (fehler) {
-      if (!(fehler instanceof Lesefehler)) throw fehler;
-    }
-  }
-
-  const belegdateien = fund.dateien.filter((p) => istBelegdatei(basename(p)));
-  const nachInhalt = new Map<string, string[]>();
-  for (const pfad of belegdateien) {
-    const s = abdruck(ordner, pfad);
-    if (s === null) hinweise.push(`„${pfad}“ lässt sich nicht lesen oder ist zu groß und wurde nicht verglichen.`);
-    else sammle(nachInhalt, s, pfad);
-  }
-
-  if (!fund.vollstaendig) hinweise.push("Der Ordner ist zu groß oder zu tief. Ein Teil der Dateien wurde nicht angesehen, „nicht gefunden“ kann also falsch sein.");
-  if (fund.gesperrt.length > 0) hinweise.push(`Diese Unterordner lassen sich nicht öffnen: ${fund.gesperrt.join(", ")}.`);
-  if (fund.links > 0) hinweise.push(`${fund.links} symbolische Links wurden übergangen.`);
-  if (!buchhaltung) hinweise.push("Das ist keine Buchungsdatei. Geprüft sind nur Belege und festgehaltene Stände, nicht der Inhalt.");
+  const hinweise = ["Ob Belege fehlen, doppelt sind oder zu keiner Buchung gehören, prüft „belege“."];
+  if (!buchhaltung) hinweise.push("Das ist keine Buchungsdatei. Geprüft sind nur festgehaltene Stände, nicht der Inhalt.");
   if (staende.length === 0) hinweise.push("Ohne --stand sieht das Programm nicht, ob sich nach der Abgabe etwas geändert hat. Einen Stand schreibt der Befehl „festhalten“.");
 
   const verglichen = staende.map((s) => vergleiche(s.name, leseStand(s.name, s.text), { inhalt, daten, ordner }));
   if (verglichen.some((v) => v.aenderungen.length + v.belegeGeaendert.length > 0)) hinweise.push("Nach der Abgabe hat sich etwas geändert. Rechne die Meldung neu und vergleiche sie mit der abgegebenen. War sie falsch, muss sie berichtigt werden.");
-
   return {
     art: "ordner", datei: name, anzahlBuchungen: buchhaltung?.buchungen.length ?? null,
-    ohneBeleg, nichtGefunden, nurText,
-    mehrfachGenutzt: mehrere(genutzt).map(([beleg, buchungen]) => ({ beleg, buchungen })),
-    gleicherInhalt: mehrere(nachInhalt).map(([, pfade]) => pfade),
-    nichtZugeordnet: belegdateien.filter((p) => !genutzt.has(p) && !anderswo.has(p)),
     buchungen: buchhaltung && pruefeBuchungen(buchhaltung.buchungen),
     staende: verglichen, hinweise,
     nichtUnterstuetzt: PRUEFUNG_NICHT_UNTERSTUETZT,

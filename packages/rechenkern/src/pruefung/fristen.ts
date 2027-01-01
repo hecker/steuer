@@ -153,7 +153,9 @@ export function pruefeAussenpruefung(a: Aussenpruefung, heute: Tag, w: Wissen): 
     if (verlangt.tag <= sechsMonate) hinweise.push("Das Mitwirkungsverlangen kam früher als sechs Monate nach der Prüfungsanordnung. Lass das prüfen, bevor die Einspruchsfrist von einem Monat vorbei ist.");
     hinweise.push("Ist etwas davon unmöglich, sag das dem Finanzamt sofort schriftlich. In begründeten Einzelfällen kann es die Frist verlängern.");
   }
+  if (mitwirkung !== null && mitwirkung.erfuelltAm === null) hinweise.push("Die Verzögerung endet spätestens mit dem Tag der Schlussbesprechung (§ 200a Abs. 2 Satz 5 AO). War sie schon, zählen weniger Tage als hier gerechnet.");
   hinweise.push("Findest du vor der Prüfung einen eigenen Fehler, hol dir fachliche Hilfe, bevor du ihn meldest. Nach der Prüfungsanordnung ist eine Selbstanzeige für die geprüften Steuern und Jahre meist gesperrt (§ 371 Abs. 2 AO).");
+  hinweise.push("Nach der Prüfung: Sind die Feststellungen in einem Bescheid umgesetzt, der nicht mehr anfechtbar ist, prüf deine anderen Erklärungen. Führt derselbe Sachverhalt auch in einer Erklärung zu einer Änderung, die nicht geprüft wurde, musst du das unverzüglich anzeigen und berichtigen (§ 153 Abs. 4 AO).");
   return { bekanntgabe: bekannt.tag, einspruch: fristende(einspruch.ende, heute), beginn: a.beginn, vorlaufTage, ueblicheTage, verlangenAb, mitwirkung, rechenweg, hinweise };
 }
 

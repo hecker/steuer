@@ -98,3 +98,5 @@ export { type Pruefungsergebnis, bereitePruefungVor } from "./pruefung/pruefung.
 export { type Buchungspruefung, pruefeBuchungen } from "./steuerordner/buchungen.ts";
 export { type Aenderung, vergleicheStaende } from "./steuerordner/vergleich.ts";
 export { type Export, EXPORTTEILE, type Exportteil, exportiere } from "./steuerordner/export.ts";
+export { type Ablagebeleg, type Ablageplan, BELEGLISTE_DATEI, BELEGLISTE_FORMAT, type Belegliste, belegkennung, leseBelegliste, planeAblage } from "./belege/ablage.ts";
+export { BELEGE_NICHT_UNTERSTUETZT, type Belegdatei, type Umsatzstand, type Verknuepfung, verknuepfe } from "./belege/verknuepfung.ts";

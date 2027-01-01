@@ -20,6 +20,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
+| Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
 | Private Geldanlage: Krypto, Aktien privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
 | GmbH-Anteile in die eigene Holding einbringen, Sperrfrist, jährlicher Nachweis | `.agents/skills/anteilstausch/SKILL.md` |
 | Anlage V für eine vermietete Wohnung oder ein Haus | `.agents/skills/anlage-v/SKILL.md` |
@@ -96,9 +97,11 @@ pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json,
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern pruefung beispiel/pruefung-2026.json                 # auch --json, --vorlage antwort
-pnpm steuern ordner beispiel/steuerordner/2026/buchungen-2026.json  # Belege und doppelte Nummern, auch --json, --stand
+pnpm steuern ordner beispiel/steuerordner/2026/buchungen-2026.json  # doppelte Buchungen und Nummern, auch --json, --stand
 pnpm -s steuern festhalten beispiel/steuerordner/2026/buchungen-2026.json --fuer "Umsatzsteuer 2026-Q3" --am 2026-10-08  # abgegebener Stand mit Prüfsummen
 pnpm -s steuern export beispiel/steuerordner/2026/buchungen-2026.json  # CSV für eine Außenprüfung, auch --teil stammdaten, --teil felder
+pnpm steuern ablage beispiel/steuerordner/2026/belege --nach ~/Steuern/2026/belege  # zeigt nur, was passieren würde, mit --aufnehmen kopiert es nummeriert
+pnpm steuern belege beispiel/steuerordner/2026/buchungen-2026.json  # was fehlt, auch --json, --auszug
 pnpm steuern umfang                                               # was unterstützt ist und was nicht
 pnpm app --beispiel                                               # App im Browser, eigener Ordner: pnpm app <ordner>
 pnpm mcp <ordner>                                                 # für KI-Programme ohne Terminal, siehe docs/mcp.md
@@ -121,7 +124,7 @@ Fehlt `pnpm`, richtet `npx get-pnpm` es ein. Frag vorher, danach ein neues Termi
 | `.claude/skills` | erzeugte Verweise für Claude Code, nicht von Hand ändern |
 | `beispiel` | erfundene Firmen |
 | `holding` | Regeln für Holdings mit Quellen, Musterlösung, Bauplan |
-| `docs` | Formate der Eingabedateien, Kontoabgleich, Steuerordner, MCP-Server, Konzepte |
+| `docs` | Formate der Eingabedateien, Kontoabgleich, Belegablage, Steuerordner, MCP-Server, Konzepte |
 | `docs/steuerwissen`, `docs/was-geht-nicht.md`, `llms.txt` | erzeugte Seiten zum Nachlesen, nicht von Hand ändern |
 
 ## Am Code arbeiten

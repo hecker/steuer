@@ -79,6 +79,7 @@ test("Außenprüfung: Einspruch, Vorlauf und frühestes Mitwirkungsverlangen", (
   // 26.01.2026 + 4 = Freitag, 30.01. Ein Monat: Den 30.02. gibt es nicht, also 28.02., ein Samstag: Montag, 02.03.2026.
   const u = rechne({ aussenpruefung: aussen() }).aussenpruefung;
   assert.deepEqual([u?.bekanntgabe, u?.einspruch.ende], ["2026-01-30", "2026-03-02"]);
+  assert.match(u?.hinweise.join(" ") ?? "", /nicht geprüft wurde.*§ 153 Abs\. 4 AO/);
   // Sechs Monate bis 30.07.2026, danach ab dem 31.07.
   assert.equal(u?.verlangenAb, "2026-07-31");
   // 30.01. bis 13.02. sind 14 Tage
@@ -96,6 +97,8 @@ test("Mitwirkungsverzögerungsgeld: 75 € je vollem Tag, höchstens 150 Tage (�
     assert.equal(m?.ende, "2026-10-19");
     return m?.verzoegerungsgeldCent;
   };
+  const schluss = (erfuelltAm: string | null) => /Schlussbesprechung/.test(rechne({ aussenpruefung: aussen({ mitwirkungsverlangen: { vom: "2026-09-14", zugang: post, erfuelltAm } }) }).aussenpruefung?.hinweise.join(" ") ?? "");
+  assert.deepEqual([schluss(null), schluss("2026-10-20")], [true, false]);
   assert.equal(geld("2026-10-19", HEUTE), 0);
   assert.equal(geld("2026-10-20", HEUTE), 7_500); // Der Tag der Erfüllung zählt mit.
   assert.equal(geld("2026-11-03", HEUTE), 112_500); // 12 Tage im Oktober und 3 im November: 15 × 75 €

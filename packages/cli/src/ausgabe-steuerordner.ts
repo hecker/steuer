@@ -17,26 +17,23 @@ function standText(s: Standvergleich): string[] {
 }
 
 export function ordnerText(o: Ordnerpruefung): string {
-  const genannt = (g: { buchung: string | null; beleg: string }): string => (g.buchung === null ? g.beleg : `${g.buchung}: ${g.beleg}`);
   const b = o.buchungen;
   const teile = [
-    liste("Buchungen ohne Beleg:", gekuerzt(o.ohneBeleg)),
-    liste("Beleg genannt, aber nicht im Ordner gefunden:", gekuerzt(o.nichtGefunden.map(genannt))),
-    liste("Beleg ist nur ein Text, keine Datei:", gekuerzt(o.nurText.map(genannt))),
-    liste("Ein Beleg steht in mehreren Buchungen. Stimmt das, z. B. bei zwei Steuersätzen?", gekuerzt(o.mehrfachGenutzt.map((m) => `${m.beleg}: ${m.buchungen.join(", ")}`))),
-    liste("Gleicher Inhalt unter verschiedenen Namen. Wurde etwas doppelt gebucht?", gekuerzt(o.gleicherInhalt.map((p) => p.join(" = ")))),
-    liste("Belege im Ordner, die in keiner Buchung stehen:", gekuerzt(o.nichtZugeordnet)),
     liste("Gleicher Betrag am selben Tag. Ist das wirklich zweimal passiert?", gekuerzt((b?.vielleichtDoppelt ?? []).map((ids) => ids.join(", ")))),
     liste("Rechnungsnummer mehrfach vergeben:", gekuerzt((b?.nummernDoppelt ?? []).map((n) => `${n.nummer}: ${n.ids.join(", ")} (${n.tage.map(tagAlsText).join(", ")})`))),
   ];
-  const offen = teile.some((t) => t.length > 0);
+  const inBuchungen = teile.some((t) => t.length > 0);
+  const inStaenden = o.staende.some((s) => !s.unversehrt || s.aenderungen.length + s.belegeGeaendert.length + s.belegeFehlen.length > 0);
+  // Entwarnung nur für das, was wirklich geprüft ist, und nur, wenn beides sauber ist.
+  const geprueft = [...(b ? ["Buchungen"] : []), ...(o.staende.length > 0 ? ["Ständen"] : [])].join(" und ");
   return [
-    `Steuerordner rund um ${o.datei}${o.anzahlBuchungen === null ? "" : `, ${o.anzahlBuchungen} Buchungen`}`,
-    ...(offen ? teile.flat() : ["", "Nichts aufgefallen."]),
-    ...(b && b.ohneNummer.length > 0 ? ["", `Ohne „rechnungsnummer“ und deshalb nicht auf doppelte Nummern geprüft: ${b.ohneNummer.length} Einnahmen.`] : []),
+    `Steuerordner rund um ${o.datei}${o.anzahlBuchungen === null ? "" : `, ${o.anzahlBuchungen} ${o.anzahlBuchungen === 1 ? "Buchung" : "Buchungen"}`}`,
+    ...teile.flat(),
+    ...(inBuchungen || inStaenden || geprueft === "" ? [] : ["", `Bei ${geprueft} nichts aufgefallen.`]),
+    ...(b && b.ohneNummer.length > 0 ? ["", `Ohne „rechnungsnummer“ und deshalb nicht auf doppelte Nummern geprüft: ${b.ohneNummer.length} ${b.ohneNummer.length === 1 ? "Einnahme" : "Einnahmen"}.`] : []),
     ...o.staende.flatMap(standText),
     ...liste("Hinweise:", o.hinweise),
-    "", "Geprüft sind Namen, Beträge, Tage und Prüfsummen, nicht der Inhalt der Belege. Dieses Programm ändert nichts und sendet nichts.", "",
+    "", "Geprüft sind Beträge, Tage, Rechnungsnummern und Prüfsummen, nicht die Belege. Dieses Programm ändert nichts und sendet nichts.", "",
   ].join("\n");
 }
 

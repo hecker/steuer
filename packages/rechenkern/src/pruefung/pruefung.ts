@@ -28,7 +28,7 @@ export interface Pruefungsergebnis {
 const QUELLEN = {
   aufbewahrung: ["ao147", "egao19a", "ustg14b", "estg41", "ao169", "ao170", "ao171", "ao108", "aeao108"],
   anfrage: ["ao93", "ao109", "ao108"],
-  aussenpruefung: ["ao196", "ao197", "bpo", "ao200", "ao200a", "egao37", "rechte", "ao355", "ao108"],
+  aussenpruefung: ["ao196", "ao197", "bpo", "ao200", "ao200a", "egao37", "ao153", "rechte", "ao355", "ao108"],
   berichtigung: ["ao153", "aeao153", "ao371", "ao169", "ao170", "aeao170", "ao171", "ao108", "aeao108"],
   verfahren: ["gobd"],
 } as const;

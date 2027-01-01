@@ -70,7 +70,7 @@ export function anzeige(name: string, b: Berichtigung | null, e: Berichtigungser
     `Richtig ist: ${b.richtig}`,
     `Erkannt habe ich den Fehler am ${tagAlsText(b.erkanntAm)}. So ist er entstanden: [kurz und wahr beschreiben]`,
     "Die berichtigte Erklärung: [liegt bei / folgt bis zum …, weil …]",
-    "Bitte ändern Sie den Bescheid entsprechend.",
+    "Bitte ändern Sie die Steuerfestsetzung entsprechend.",
   ]);
 }
 

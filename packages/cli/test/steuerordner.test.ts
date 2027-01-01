@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { after, test } from "node:test";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
@@ -33,25 +33,63 @@ const halteFest = (datei: string, ziel: string, am = "2026-10-08") => {
   writeFileSync(ziel, stdout);
   return stderr;
 };
-const ersterBeleg = (ordner: string): string => readdirSync(ordner, { recursive: true, encoding: "utf8" }).filter((p) => /\.(txt|pdf)$/.test(p)).sort()[0] ?? "";
+const text = (...args: string[]) => {
+  const { stdout, stderr, status } = cli("ordner", ...args);
+  assert.equal(status, 0, stderr);
+  return stdout;
+};
 
-test("Ordner: fehlende, doppelte und übrige Belege", () => {
+test("Ordner: prüft Buchungen und Nummern, Belege nur „belege“", () => {
   const { ordner, datei, aendere } = kopie();
-  const vorher = pruefe(datei);
-  assert.deepEqual([vorher.ohneBeleg, vorher.nichtGefunden], [["a08"], [{ buchung: "a07", beleg: "speicherkarten.pdf" }]]);
-  const text = cli("ordner", datei).stdout;
-  assert.match(text, /Buchungen ohne Beleg:\n- a08/);
-  assert.match(text, /a07: speicherkarten\.pdf/);
+  assert.match(text(datei), /Bei Buchungen nichts aufgefallen\./);
+  assert.match(text(datei), /Ob Belege fehlen.*prüft „belege“/);
 
-  // Derselbe Beleg unter anderem Namen, und ein Beleg, den niemand nennt
-  const beleg = ersterBeleg(ordner);
-  cpSync(join(ordner, beleg), join(ordner, "kopie.pdf"));
-  writeFileSync(join(ordner, "fremd.pdf"), "nur hier");
-  aendere((d) => { d.buchungen[1].beleg = d.buchungen[0].beleg; });
-  const danach = pruefe(datei);
-  assert.deepEqual(danach.gleicherInhalt.map((p: string[]) => [...p].sort()), [[beleg.replaceAll("\\", "/"), "kopie.pdf"].sort()]);
-  assert.ok(danach.nichtZugeordnet.includes("fremd.pdf") && danach.nichtZugeordnet.includes("kopie.pdf"));
-  assert.equal(danach.mehrfachGenutzt.length, 1);
+  // Eingang und Ablage im selben Ordner: keine doppelten oder ungebuchten Belege in „ordner“, alle verbunden in „belege“
+  const vorher = JSON.parse(cli("belege", datei, "--json").stdout);
+  assert.equal(cli("ablage", join(ordner, "belege"), "--nach", join(ordner, "ablage"), "--aufnehmen").status, 0);
+  assert.doesNotMatch(text(datei), /Beleg0|\.pdf|\.txt/);
+  const nachher = JSON.parse(cli("belege", datei, "--json").stdout);
+  assert.deepEqual([nachher.buchungenOhneBeleg, nachher.nichtGefunden, nachher.belegeOhneBuchung, nachher.mehrfach], [vorher.buchungenOhneBeleg, vorher.nichtGefunden, [], vorher.mehrfach]);
+
+  aendere((d) => { d.buchungen.push({ ...d.buchungen[0], id: "doppelt" }); });
+  assert.match(text(datei), /Gleicher Betrag am selben Tag/);
+  assert.doesNotMatch(text(datei), /nichts aufgefallen/);
+});
+
+test("Ordner: keine Entwarnung, wenn ein Stand oder Beleg verändert ist", () => {
+  const { ordner, datei } = kopie();
+  const stand = join(ordner, "stand.json");
+  halteFest(datei, stand);
+  assert.match(text(datei, "--stand", stand), /Bei Buchungen und Ständen nichts aufgefallen\./);
+  const original = readFileSync(stand, "utf8");
+  const [erster] = JSON.parse(original).belege;
+  const beleg = join(ordner, erster.pfad);
+  const inhalt = readFileSync(beleg);
+  writeFileSync(beleg, "anderer Inhalt");
+  assert.match(text(datei, "--stand", stand), /hat einen anderen Inhalt/);
+  assert.doesNotMatch(text(datei, "--stand", stand), /nichts aufgefallen/i);
+  rmSync(beleg);
+  assert.match(text(datei, "--stand", stand), /fehlt oder lässt sich nicht lesen/);
+  assert.doesNotMatch(text(datei, "--stand", stand), /nichts aufgefallen/i);
+  writeFileSync(beleg, inhalt);
+  writeFileSync(stand, JSON.stringify({ ...JSON.parse(original), fuer: "anders" }));
+  assert.match(text(datei, "--stand", stand), /ACHTUNG/);
+  assert.doesNotMatch(text(datei, "--stand", stand), /nichts aufgefallen/i);
+});
+
+test("Ordner: gesperrter Ordner mit Belegen eines Stands", { skip: process.platform === "win32" || process.getuid?.() === 0 }, () => {
+  const { ordner, datei } = kopie();
+  const stand = join(ordner, "stand.json");
+  halteFest(datei, stand);
+  const zu = join(ordner, dirname(JSON.parse(readFileSync(stand, "utf8")).belege[0].pfad));
+  assert.notEqual(zu, ordner);
+  chmodSync(zu, 0);
+  try {
+    assert.match(text(datei, "--stand", stand), /fehlt oder lässt sich nicht lesen/);
+    assert.doesNotMatch(text(datei, "--stand", stand), /nichts aufgefallen/i);
+  } finally {
+    chmodSync(zu, 0o755);
+  }
 });
 
 test("Festhalten: unverändert, geändert, Beleg vertauscht, Stand gefälscht", () => {
@@ -99,15 +137,23 @@ test("Festhalten: schreibt selbst keine Datei und bricht bei falschen Angaben ab
   assert.match(cli("ordner", datei, "--stand", datei).stderr, /kein festgehaltener Stand/);
 });
 
-test("Ordner: andere Dateien als Buchungen prüfen nur Belege und Stände", () => {
+test("Ordner: andere Dateien als Buchungen prüfen nur Stände", () => {
   const ordner = join(basis, "andere");
   mkdirSync(ordner);
   cpSync(join(wurzel, "beispiel/holding-2026.json"), join(ordner, "holding-2026.json"));
   const e = pruefe(join(ordner, "holding-2026.json"));
   assert.deepEqual([e.anzahlBuchungen, e.buchungen], [null, null]);
   assert.match(e.hinweise.join(" "), /keine Buchungsdatei/);
+  assert.doesNotMatch(text(join(ordner, "holding-2026.json")), /nichts aufgefallen/i);
   writeFileSync(join(ordner, "x.json"), "{}");
   assert.match(cli("ordner", join(ordner, "x.json")).stderr, /keine Datei dieses Programms/);
+});
+
+test("Festhalten: Hinweis, wenn sich die Datei nicht rechnen lässt", () => {
+  const { ordner, datei, aendere } = kopie();
+  assert.doesNotMatch(halteFest(datei, join(ordner, "a.json")), /hat Fehler/);
+  aendere((d) => { d.buchungen[0].datum = "2026-02-30"; });
+  assert.match(halteFest(datei, join(ordner, "b.json")), /Die Buchungsdatei hat Fehler/);
 });
 
 test("Export: CSV in der Ausgabe, Hinweise daneben", () => {

@@ -58,13 +58,14 @@ Versteht ihr eine Frage nicht, ruft der Mensch beim Finanzamt an.
 
 ## 3. Außenprüfung
 
-1. Trag die Prüfungsanordnung ein. Nenn den Beginn, das Ende der Einspruchsfrist und alle Hinweise. Ob sich ein Einspruch lohnt, sagst du nicht.
+1. Trag die Prüfungsanordnung ein. Verlangt sie schon vor dem Beginn Unterlagen, nenn zuerst den Tag aus dem Brief. Nenn den Beginn, das Ende der Einspruchsfrist und alle Hinweise. Ob sich ein Einspruch lohnt, sagst du nicht.
 2. Rate früh zu einer Steuerberatung, vor allem bei hohen Beträgen oder wenn etwas unklar ist.
 3. Passt der Beginn aus wichtigem Grund nicht, z. B. Krankheit: `verschiebung`, dann `--vorlage verschiebung`.
 4. Prüf jedes Jahr aus der Anordnung mit Schritt 5. Was fehlt, kommt auf die offenen Punkte. Nichts nachträglich ändern.
 5. Findet ihr einen eigenen Fehler: nichts selbst melden, zuerst fachliche Hilfe.
 6. Will die prüfende Person Daten, lies in `docs/steuerordner.md` den Teil `export`. Nur die Jahre aus der Anordnung.
 7. Kommt ein „qualifiziertes Mitwirkungsverlangen“, trag es gleich ein. Die Frist ist ein Monat, danach kostet jeder Tag Geld.
+8. Ist die Prüfung vorbei und wurde etwas geändert, frag, ob derselbe Sachverhalt auch in anderen Jahren oder Steuern steckt, die nicht geprüft wurden. Dann kann eine Pflicht zur Berichtigung bestehen (§ 153 Abs. 4 AO). Ob sie greift, klärt der Mensch mit fachlicher Hilfe.
 
 ## 4. Fehler in einer alten Erklärung
 
@@ -76,9 +77,10 @@ Eine falsche Voranmeldung oder Zusammenfassende Meldung berichtigt man mit einer
 
 ## 5. Ordnung im Steuerordner
 
-Lies `docs/steuerordner.md`.
+Lies `docs/steuerordner.md` und `docs/belegablage.md`.
 
 ```sh
+pnpm steuern belege ~/Steuern/2026/buchungen-2026.json
 pnpm steuern ordner ~/Steuern/2026/buchungen-2026.json
 ```
 
