@@ -227,7 +227,6 @@ ${aufgabenbetrag(a)}</div>
 }
 
 const FEHLENDE_FRISTEN = [
-  "Steuererklärungen für 2027, denn EÜR und Jahresabschluss gehen für dieses Jahr noch nicht",
   "Vorauszahlungen für Einkommensteuer, Körperschaftsteuer und Gewerbesteuer",
   "Sondervorauszahlung bei Dauerfristverlängerung, einmal im Jahr",
   "Zusammenfassende Meldung",

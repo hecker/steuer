@@ -22,8 +22,8 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 | **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
 | **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
 | **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
-| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
-| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
+| **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
@@ -33,7 +33,7 @@ Keine Steuerberatung. Website: <https://steuern.dev>
 - Einkommensteuererklärung, Lohnsteuer
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - Personengesellschaften, z. B. GbR
-- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei gibt es nur für die kleine Holding, als Entwurf
+- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
 Dazu kommen 148 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
@@ -171,7 +171,7 @@ Die Umsatzsteuer-Voranmeldung geht für jede GmbH und UG. Den Jahresabschluss mi
 
 Alle Bedingungen stehen in der [Liste](docs/was-geht-nicht.md).
 
-SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm rechnet dort nur mit einer Annahme, die du selbst wählst. „Mein ELSTER“ nimmt keine E-Bilanz an, dafür brauchst du ein eigenes Programm. `--saldenliste` gibt die Konten dafür aus, `--ebilanz` bei der Holding eine fertige XBRL-Datei als Entwurf. Beides ist mit einem solchen Programm noch nicht ausprobiert.
+SAFEs und Wandlungen sind steuerlich nicht abschließend geklärt. Das Programm rechnet dort nur mit einer Annahme, die du selbst wählst. „Mein ELSTER“ nimmt keine E-Bilanz an, dafür brauchst du ein eigenes Programm. `--saldenliste` gibt die Konten dafür aus, `--ebilanz` eine fertige XBRL-Datei als Entwurf. Beides ist mit einem solchen Programm noch nicht ausprobiert.
 
 Noch hat keine Steuerberatung die Teile für Holding und GmbH gegengelesen. Lass deinen ersten echten Abschluss prüfen.
 

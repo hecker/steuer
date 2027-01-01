@@ -5,8 +5,8 @@ import { jahrVon, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import { HoldingLeser } from "../holding/lesen.ts";
-import { type Abschlussangaben, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN } from "./format.ts";
+import { HoldingLeser, leseGesellschaftsangaben } from "../holding/lesen.ts";
+import { type Abschlussangaben, GELDKONTO_ARTEN, GMBH_AUSSCHLUESSE, GMBH_DARLEHEN, GMBH_FORMAT, GMBH_STEUERN } from "./format.ts";
 import { GMBH_KONTEN, SALDENKONTEN } from "./konten.ts";
 
 function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"] {
@@ -43,6 +43,12 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"]
   return vorjahr;
 }
 
+function leseEBilanz(l: HoldingLeser, jahr: number): Abschlussangaben["ebilanz"] {
+  const angaben = leseGesellschaftsangaben(l, jahr);
+  l.unbekannteFelder();
+  return angaben;
+}
+
 /** Liest und prüft die Abschlussdatei. Bei jedem Fehler wird abgebrochen. */
 export function leseAbschlussangaben(json: string): Abschlussangaben {
   const daten = leseJson(json);
@@ -67,7 +73,7 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
     hebesatz: kopf.ganzeZahl("hebesatz", mindestens, 2000),
     arbeitnehmer: kopf.ganzeZahl("arbeitnehmer", 0, 100_000),
     vorjahr: leseVorjahr(kopf.abschnitt("vorjahr"), jahr),
-    geldkonten: kopf.liste("geldkonten", (l) => ({ name: l.text("name"), jahresende: l.betrag("jahresende") })),
+    geldkonten: kopf.liste("geldkonten", (l) => ({ name: l.text("name"), jahresende: l.betrag("jahresende"), art: l.hat("art") ? l.auswahl("art", GELDKONTO_ARTEN) : null })),
     vorraete: kopf.positiv("vorraete"),
     sozialabgaben: kopf.positiv("sozialabgaben"),
     abgrenzungen: kopf.liste("abgrenzungen", (l) => {
@@ -90,6 +96,7 @@ export function leseAbschlussangaben(json: string): Abschlussangaben {
       if (jahrVon(s.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}. Hier stehen nur Zahlungen aus ${jahr}.`);
       return s;
     }),
+    ebilanz: kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr) : null,
   };
   kopf.unbekannteFelder();
 

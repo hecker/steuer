@@ -29,3 +29,21 @@ export const kzEuer = (e: Euer): Record<string, string> =>
 export function bricht(fn: () => unknown, muster: RegExp): void {
   assert.throws(fn, (f) => f instanceof SteuernFehler && muster.test(f.message) || assert.fail(`Andere Meldung: ${String(f)}`));
 }
+
+/** E-Bilanz: Werte je Position. null: ohne Wert übermittelt, undefined: nicht in der Datei */
+export function werte(datei: string): (position: string) => string | null | undefined {
+  const gefunden = new Map<string, string | null>();
+  for (const [, name = "", nil, wert = ""] of datei.matchAll(/^ {2}<de-gaap-ci:(\S+) contextRef="[^"]+" unitRef="EUR" (?:(xsi:nil)="true"\/>|decimals="2">([^<]*)<.*)$/gm)) {
+    assert.ok(!gefunden.has(name), `${name} steht doppelt in der Datei`);
+    gefunden.set(name, nil ? null : wert);
+  }
+  return (position) => gefunden.get(position);
+}
+
+/** Kontennachweise als "Konto Position Betrag" */
+export const nachweise = (datei: string): string[] =>
+  [...datei.matchAll(/positionName contextRef="D-AKTJAHR">de-gaap-ci:([^<]+)<[\s\S]*?accountNumber contextRef="D-AKTJAHR">(\d+)<[\s\S]*?amount [^>]*>([^<]+)</g)].map(([, p, k, b]) => `${k} ${p} ${b}`);
+
+/** Dieselbe Datei um Jahre verschoben: Datumsangaben und Jahreszahlen, nicht Beträge und Kontonummern */
+export const verschoben = <T>(d: T, jahre: number): T =>
+  JSON.parse(JSON.stringify(d).replace(/(?<=")20\d\d(?=-)|(?<=:)20\d\d(?=[,}])/g, (jahr) => String(Number(jahr) + jahre))) as T;

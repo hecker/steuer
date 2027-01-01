@@ -26,7 +26,8 @@ export { type Eintragung } from "./holding/ausfuellhilfe.ts";
 export { type Auslandsrechnung, type Holdingumsatzsteuer, type Umsatzsteuermeldung } from "./holding/umsatzsteuer.ts";
 export { type AusstehendeEinlage, type Bilanz, type Holdingabschluss, type Posten, type Saldo, type Steueraufwand, type Steuerbilanz, berechneHolding, saldenlisteCsv } from "./holding/abschluss.ts";
 export { type Abgrenzung } from "./holding/buchen.ts";
-export { E_BILANZ_HINWEIS, erstelleEBilanz } from "./holding/ebilanz.ts";
+export { E_BILANZ_HINWEIS } from "./ebilanz/datei.ts";
+export { E_BILANZ_HINWEIS_HOLDING, erstelleEBilanz } from "./holding/ebilanz.ts";
 export * from "./rechnung/format.ts";
 export { type Rechnungsangaben, pruefeRechnung, pruefeRechnungsformat } from "./rechnung/pruefen.ts";
 export { XML_GRENZEN } from "./rechnung/xml.ts";
@@ -45,3 +46,5 @@ export { type Nachweisfall, type Spanne, type Sperrjahr, type Tauschergebnis, ty
 export * from "./gmbh/format.ts";
 export { leseAbschlussangaben } from "./gmbh/lesen.ts";
 export { type Gmbhabschluss, berechneGmbh } from "./gmbh/abschluss.ts";
+export { type Anlagenspiegel } from "./gmbh/anlagen.ts";
+export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz } from "./gmbh/ebilanz.ts";

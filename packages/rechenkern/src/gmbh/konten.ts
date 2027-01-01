@@ -1,4 +1,4 @@
-import type { Kategorie } from "../buchungen/format.ts";
+import type { Einnahme, Kategorie } from "../buchungen/format.ts";
 import type { Konto, Kontoart } from "../holding/konten.ts";
 
 /** Nummern nach § 266 Abs. 2 HGB */
@@ -46,7 +46,7 @@ export const GMBH_GUV = {
 
 /** Aufwandskonto je Kategorie der Buchungsdatei */
 export const AUFWANDSKONTO: Readonly<Record<Kategorie, string>> = {
-  waren: "5000", fremdleistungen: "5010", personal: "6000", miete: "6310", grundstueck: "6315", telekommunikation: "6320", reise: "6330", fortbildung: "6335",
+  waren: "5000", fremdleistungen: "5090", personal: "6000", miete: "6310", grundstueck: "6315", telekommunikation: "6320", reise: "6330", fortbildung: "6335",
   beratung: "6340", mieteBeweglich: "6345", reparatur: "6350", beitraege: "6355", edv: "6360", arbeitsmittel: "6365", entsorgung: "6370",
   verpackungTransport: "6375", werbung: "6380", schuldzinsenAnlage: "7000", schuldzinsenUebrige: "7000", geschenke: "6385", bewirtung: "6390",
   fahrtkosten: "6395", nichtAbziehbar: "6490", uebrige: "6400",
@@ -87,15 +87,30 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["2420", "Guthaben von Kunden", "passiv", "C.8"],
   ["2430", "Offene Löhne, Lohnsteuer und Sozialabgaben", "passiv", "C.8"],
   ["2600", "Im Voraus erhaltene Erlöse", "passiv", "D"],
-  ["4000", "Umsatzerlöse", "ertrag", "1"],
+  ["4000", "Umsatzerlöse mit 19 % Umsatzsteuer", "ertrag", "1"],
+  ["4010", "Umsatzerlöse mit 7 % Umsatzsteuer", "ertrag", "1"],
+  ["4020", "Umsatzerlöse, Lieferungen in die EU", "ertrag", "1"],
+  ["4030", "Umsatzerlöse, in Deutschland nicht steuerbar", "ertrag", "1"],
+  ["4040", "Umsatzerlöse, der Kunde schuldet die Umsatzsteuer", "ertrag", "1"],
+  ["4050", "Umsatzerlöse als Kleinunternehmer", "ertrag", "1"],
+  ["4060", "Umsatzerlöse, steuerfrei nach § 4 Nr. 8 bis 29 UStG", "ertrag", "1"],
+  ["4065", "Umsatzerlöse aus Vermietung, steuerfrei", "ertrag", "1"],
+  ["4070", "Umsatzerlöse, Ausfuhr in Länder außerhalb der EU", "ertrag", "1"],
+  ["4080", "Umsatzerlöse, steuerfrei nach § 4 Nr. 2 bis 7 UStG", "ertrag", "1"],
+  ["4090", "Umsatzerlöse ohne Angabe zur Umsatzsteuer", "ertrag", "1"],
   ["4100", "Andere Erträge", "ertrag", "4"],
   ["4110", "Gewinn aus dem Verkauf von Anlagen", "ertrag", "4"],
   ["4120", "Auflösung von Rückstellungen", "ertrag", "4"],
   ["5000", "Waren und Material", "aufwand", "5a"],
-  ["5010", "Fremdleistungen", "aufwand", "5b"],
+  ["5010", "Fremdleistungen mit Vorsteuer", "aufwand", "5b"],
+  ["5020", "Fremdleistungen ohne Vorsteuer", "aufwand", "5b"],
+  ["5030", "Fremdleistungen nach § 13b UStG mit Vorsteuer", "aufwand", "5b"],
+  ["5040", "Fremdleistungen nach § 13b UStG ohne Vorsteuer", "aufwand", "5b"],
+  ["5090", "Fremdleistungen ohne Angabe zur Umsatzsteuer", "aufwand", "5b"],
   ["6000", "Löhne und Gehälter", "aufwand", "6a"],
   ["6010", "Sozialabgaben des Arbeitgebers", "aufwand", "6b"],
-  ["6100", "Abschreibungen", "aufwand", "7a"],
+  ["6100", "Abschreibungen auf Geräte, Möbel und andere Anlagen", "aufwand", "7a"],
+  ["6105", "Abschreibungen auf Software und andere immaterielle Anlagen", "aufwand", "7a"],
   ["6110", "Geringwertige Wirtschaftsgüter", "aufwand", "7a"],
   ["6310", "Miete", "aufwand", "8"],
   ["6315", "Grundstückskosten", "aufwand", "8"],
@@ -112,7 +127,8 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["6375", "Verpackung und Transport", "aufwand", "8"],
   ["6380", "Werbung", "aufwand", "8"],
   ["6385", "Geschenke", "aufwand", "8"],
-  ["6390", "Bewirtung", "aufwand", "8"],
+  ["6390", "Bewirtung, abziehbar", "aufwand", "8"],
+  ["6391", "Bewirtung, nicht abziehbar", "aufwand", "8"],
   ["6395", "Fahrtkosten", "aufwand", "8"],
   ["6400", "Übrige Kosten", "aufwand", "8"],
   ["6410", "Kosten aus Rückstellungen", "aufwand", "8"],
@@ -124,6 +140,26 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["7620", "Gewerbesteuer", "aufwand", "14"],
   ["7630", "Steuern für Vorjahre", "aufwand", "14"],
 ];
+
+/** Der Umsatz ist für die E-Bilanz nach seiner Umsatzsteuer getrennt. */
+export function erloeskonto(b: Einnahme): string {
+  switch (b.steuerfall) {
+    case "regel-19": return "4000";
+    case "regel-7": return "4010";
+    case "eu-lieferung": return "4020";
+    case "eu-leistung":
+    case "ausland": return "4030";
+    case "13b-kunde-schuldet": return "4040";
+    case "kleinunternehmer": return "4050";
+    case "steuerfrei-ohne-vorsteuer": return b.vorschrift === "§ 4 Nr. 12" ? "4065" : "4060";
+    case "steuerfrei-mit-vorsteuer":
+      // Die Lohnveredelung für die Ausfuhr steht auch in § 4 Nr. 1 Buchst. a UStG.
+      if (b.vorschrift === "ausfuhr" || b.vorschrift === "lohnveredelung") return "4070";
+      if (/^§ 4 Nr\. [2-7]/.test(b.vorschrift ?? "")) return "4080";
+      return b.vorschrift?.startsWith("§ 4 Nr.") ? "4060" : "4090";
+    case "kein-umsatz": return "4100";
+  }
+}
 
 export const GMBH_KONTEN: ReadonlyMap<string, Konto> = new Map(FEST.map(([nummer, name, art, posten]) => [nummer, { nummer, name, art, posten }]));
 /** Konten, für die es einen Schlusssaldo des Vorjahres geben kann. 2040 wird am Jahresende in 2015 und 2030 verrechnet. */
