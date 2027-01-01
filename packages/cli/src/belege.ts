@@ -1,6 +1,6 @@
 /** Nimmt Belege in eine nummerierte Ablage auf und verbindet sie mit Buchungen und Kontoumsätzen. Nur `nimmAuf` schreibt, und nur in die Ablage. */
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, futimesSync, lstatSync, mkdirSync, openSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import {
   type Ablagebeleg, type Ablageplan, BELEGE_NICHT_UNTERSTUETZT, BELEGLISTE_DATEI, BELEGLISTE_FORMAT, type Belegdatei, type Belegliste, SteuernFehler, type Tag, type Verknuepfung,
@@ -19,20 +19,24 @@ const istCode = (fehler: unknown, code: string): boolean => fehler instanceof Er
 const istKontoauszug = (bytes: Buffer): boolean => /camt\.05[234]\./.test(bytes.subarray(0, 2000).toString("latin1"));
 
 /** null, wenn sich die Datei nicht lesen lässt */
-function lies(ordner: string, pfad: string): Buffer | null {
+function liesMitDatum(ordner: string, pfad: string): { bytes: Buffer; geaendert: Date } | null {
   try {
-    return liesBytes(ordner, pfad, MAX_BYTES).bytes;
+    return liesBytes(ordner, pfad, MAX_BYTES);
   } catch (fehler) {
     if (fehler instanceof Lesefehler) return null;
     throw fehler;
   }
 }
 
-function ordnerhinweise({ vollstaendig, gesperrt, links }: Inhalt): string[] {
+const lies = (ordner: string, pfad: string): Buffer | null => liesMitDatum(ordner, pfad)?.bytes ?? null;
+
+const ganzGelesen = ({ vollstaendig, gesperrt, links }: Inhalt): boolean => vollstaendig && gesperrt.length + links === 0;
+function ordnerhinweise({ vollstaendig, gesperrt, links, versteckt }: Inhalt): string[] {
   return [
     ...(vollstaendig ? [] : ["Der Ordner ist zu groß oder zu tief. Ein Teil der Dateien wurde nicht angesehen."]),
     ...(gesperrt.length > 0 ? [`Diese Unterordner lassen sich nicht öffnen: ${gesperrt.map((p) => saeubere(p, 300)).join(", ")}.`] : []),
-    ...(links > 0 ? [`${links} symbolische Links wurden übergangen.`] : []),
+    ...(links > 0 ? [links === 1 ? "1 symbolischer Link wurde übergangen." : `${links} symbolische Links wurden übergangen.`] : []),
+    ...(versteckt.length > 0 ? [`Versteckt und deshalb übergangen: ${versteckt.map((p) => saeubere(p, 300)).join(", ")}.`] : []),
   ];
 }
 
@@ -82,7 +86,7 @@ function liesListe(ablage: string): string | null {
 }
 
 /** Schreibt eine neue Datei, überschreibt nie. Liegt dort schon derselbe Inhalt, ist ein früherer Lauf abgebrochen. */
-function kopiere(ablage: string, { datei, sha256: soll }: Ablagebeleg, bytes: Buffer): void {
+function kopiere(ablage: string, { datei, sha256: soll }: Ablagebeleg, { bytes, geaendert }: { bytes: Buffer; geaendert: Date }): void {
   const ziel = join(ablage, datei);
   const gescheitert = (): SteuernFehler => new SteuernFehler(`„${datei}“ lässt sich nicht in die Ablage schreiben. Ist der Speicher voll oder der Ordner gesperrt?`);
   let griff: number | null = null;
@@ -95,6 +99,7 @@ function kopiere(ablage: string, { datei, sha256: soll }: Ablagebeleg, bytes: Bu
     let fertig = false;
     try {
       writeFileSync(griff, bytes);
+      futimesSync(griff, geaendert, geaendert); // Das Dateidatum des Originals bleibt
       fsyncSync(griff);
       fertig = true;
     } catch {
@@ -121,9 +126,9 @@ function schreibe(quelle: string, ablage: string, vorher: string | null, liste: 
   try {
     if (liesListe(ablage) !== vorher) throw new SteuernFehler("Die Belegliste hat sich gerade geändert. Bitte noch einmal starten.");
     for (const { quelle: pfad, ...beleg } of plan.neu) {
-      const bytes = lies(quelle, pfad);
-      if (bytes === null || sha256(bytes) !== beleg.sha256) throw new SteuernFehler(`„${pfad}“ hat sich während des Aufnehmens geändert. Bitte noch einmal starten.`);
-      kopiere(ablage, beleg, bytes);
+      const original = liesMitDatum(quelle, pfad);
+      if (original === null || sha256(original.bytes) !== beleg.sha256) throw new SteuernFehler(`„${pfad}“ hat sich während des Aufnehmens geändert. Bitte noch einmal starten.`);
+      kopiere(ablage, beleg, original);
     }
     const belege = [...liste.belege, ...plan.neu.map(({ nummer, datei, original, sha256, aufgenommenAm }) => ({ nummer, datei, original, sha256, aufgenommenAm }))];
     writeFileSync(griff, `${JSON.stringify({ format: BELEGLISTE_FORMAT, belege }, null, 2)}\n`);
@@ -185,7 +190,12 @@ export function nimmAuf(eingang: string, nach: string, { aufnehmen, heute }: { a
   if (fremd.length > 0) hinweise.push(`${fremd.length === 1 ? "Eine Datei lag" : `${fremd.length} Dateien lagen`} schon mit der richtigen Nummer in der Ablage, standen aber nicht in der Belegliste, z. B. nach einem abgebrochenen Lauf. Als Tag der Aufnahme gilt heute. Hast du eine ältere Belegliste, hol lieber sie zurück.`);
 
   if (aufnehmen && plan.neu.length > 0) {
-    if (neu) mkdirSync(ablage);
+    try {
+      if (neu) mkdirSync(ablage);
+    } catch (fehler) {
+      // Ein zweiter Lauf war schneller. Ob er noch schreibt oder fertig ist, sieht „schreibe“ an Sperre und Liste.
+      if (!istCode(fehler, "EEXIST")) throw new SteuernFehler(`Der Ordner „${ablage}“ lässt sich nicht anlegen.`);
+    }
     schreibe(quelle, ablage, vorher, liste, plan);
   }
   return {
@@ -205,11 +215,25 @@ export interface Belegverbindung extends Verknuepfung {
   mehrdeutig: { buchung: string; beleg: string; pfade: string[] }[];
   ablageVeraendert: string[];
   ablageFehlt: string[];
+  /** false: Ein Teil des Ordners wurde nicht gelesen, siehe Hinweise. Dann kann mehr fehlen, als hier steht. */
+  allesGelesen: boolean;
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
 
+/** null: kein lesbares JSON oder ohne Format. Dann steht höchstens ein Beleg zu viel in der Liste, nie einer zu wenig. */
+function formatVon(text: string): string | null {
+  try {
+    const daten: unknown = JSON.parse(text);
+    const format = typeof daten === "object" && daten !== null ? (daten as Record<string, unknown>)["format"] : null;
+    return typeof format === "string" ? format : null;
+  } catch {
+    return null;
+  }
+}
 const einheitlich = (name: string): string => name.trim().normalize("NFC").replaceAll("\\", "/").toLowerCase();
+/** Nur diese Dateien haben ein Feld „beleg“, das einen Beleg wirklich zuordnet. Eine Liste aus einem Abruf nennt Belege auch, gebucht sind sie damit nicht. */
+const NENNT_BELEGE = /^steuern-(buchungen|holding|anteilstausch)\//;
 const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
 
 export function verbinde(datei: string, inhalt: string, auszuege: readonly string[], angaben: string | undefined): Belegverbindung {
@@ -221,6 +245,7 @@ export function verbinde(datei: string, inhalt: string, auszuege: readonly strin
   const fund = durchsuche(ordner);
   const suche = belegsuche(ordner, fund);
   const hinweise = ordnerhinweise(fund);
+  let allesGelesen = ganzGelesen(fund);
 
   const inhalte = new Map<string, string | null>();
   const abdruck = (pfad: string): string | null => {
@@ -266,7 +291,10 @@ export function verbinde(datei: string, inhalt: string, auszuege: readonly strin
   for (const pfad of fund.dateien.filter((p) => istBelegdatei(basename(p)) && !istAuszug.has(join(ordner, p)))) {
     const bytes = /\.xml$/i.test(pfad) ? lies(ordner, pfad) : null;
     if (bytes && istKontoauszug(bytes)) continue;
-    if (abdruck(pfad) === null) hinweise.push(`„${saeubere(pfad, 300)}“ lässt sich nicht lesen oder ist zu groß. Ob es den Beleg doppelt gibt, ist nicht geprüft.`);
+    if (abdruck(pfad) === null) {
+      hinweise.push(`„${saeubere(pfad, 300)}“ lässt sich nicht lesen oder ist zu groß. Ob es den Beleg doppelt gibt, ist nicht geprüft.`);
+      allesGelesen = false;
+    }
     nimm(pfad);
   }
 
@@ -292,16 +320,22 @@ export function verbinde(datei: string, inhalt: string, auszuege: readonly strin
     }
   }
 
-  // 4. Belege, die andere Dateien nennen, z. B. die für die Anlage N
+  // 4. Belege, die andere Dateien nennen, z. B. die Buchungen des Vorjahres oder der Holding
   const anderswo = new Set<string>();
   for (const pfad of fund.dateien.filter((p) => p.toLowerCase().endsWith(".json") && p !== basename(datei))) {
     try {
-      for (const b of genannteBelege(liesText(ordner, pfad).text)) for (const p of suche(b, ordnerVon(pfad)).pfade) anderswo.add(kennung(p));
+      const { text } = liesText(ordner, pfad);
+      if (!NENNT_BELEGE.test(formatVon(text) ?? "")) continue;
+      for (const b of genannteBelege(text)) for (const p of suche(b, ordnerVon(pfad)).pfade) anderswo.add(kennung(p));
     } catch (fehler) {
       if (!(fehler instanceof Lesefehler)) throw fehler;
+      hinweise.push(`„${saeubere(pfad, 300)}“ lässt sich nicht lesen. Ob die Datei Belege nennt, ist nicht geprüft.`);
+      allesGelesen = false;
     }
   }
 
+  const verkauft = buchhaltung.buchungen.filter((b) => b.art === "anlage" && b.abgang?.art === "verkauf").map((b) => b.id);
+  if (verkauft.length > 0) hinweise.push(`Verkaufte Anlagegüter brauchen zwei Belege, für Kauf und Verkauf. Ob beide da sind, prüft das Programm nicht: ${verkauft.join(", ")}.`);
   const belege = [...gruppen].map(([k, pfade]): Belegdatei => ({ kennung: k, pfade, andereDatei: anderswo.has(k) }));
   if (konto === null) hinweise.push("Ohne Kontoauszug sind nur Buchungen und Belege verbunden. Mit --auszug kommen die Umsätze auf dem Konto dazu.");
   else {
@@ -311,6 +345,6 @@ export function verbinde(datei: string, inhalt: string, auszuege: readonly strin
   return {
     art: "belege", datei: basename(datei), anzahlAuszuege: auszuege.length,
     ...verknuepfe(buchhaltung.buchungen, belege, jeBuchung, konto),
-    nichtGefunden, mehrdeutig, ablageVeraendert, ablageFehlt, hinweise, nichtUnterstuetzt: BELEGE_NICHT_UNTERSTUETZT,
+    nichtGefunden, mehrdeutig, ablageVeraendert, ablageFehlt, allesGelesen, hinweise, nichtUnterstuetzt: BELEGE_NICHT_UNTERSTUETZT,
   };
 }

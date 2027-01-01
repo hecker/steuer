@@ -20,7 +20,9 @@ export const genannteBelege = (text: string): string[] => [...text.matchAll(/"be
 
 /** Belege haben Namen wie diese. Kontoauszüge und Tabellen gehören nicht zu einer einzelnen Buchung. */
 const BELEGARTIG = new Set(["pdf", "png", "jpg", "jpeg", "gif", "webp", "heic", "heif", "tif", "tiff", "txt", "xml", "html", "htm", "eml", "msg", "doc", "docx"]);
-const KEIN_BELEG = /konto-?ausz|kontoumsa|umsätze|elster|(ü|ue)bertragungsprotokoll/i;
+const KEIN_BELEG = /konto-?ausz|kontoumsa|umsätze|(ü|ue)bertragungsprotokoll/i;
+/** Auch Firmen heißen Elster. Eine Rechnung von ihnen ist ein Beleg. */
+const VON_ELSTER = /^(?!.*(rechnung|quittung)).*elster/i;
 
 /** macOS speichert Umlaute anders als andere Systeme, und oft zählt Groß und Klein nicht. Deshalb eine gemeinsame Schreibweise. */
 const einheitlich = (name: string): string => name.normalize("NFC").replaceAll("\\", "/").toLowerCase();
@@ -59,4 +61,4 @@ export function belegsuche(wurzel: string, inhalt: Inhalt): (beleg: string | nul
 }
 
 /** Sieht der Name nach einem einzelnen Beleg aus? */
-export const istBelegdatei = (name: string): boolean => BELEGARTIG.has(/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? "") && !KEIN_BELEG.test(name.normalize("NFC"));
+export const istBelegdatei = (name: string): boolean => BELEGARTIG.has(/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? "") && ![KEIN_BELEG, VON_ELSTER].some((muster) => muster.test(name.normalize("NFC")));

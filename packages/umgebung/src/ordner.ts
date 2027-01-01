@@ -15,6 +15,8 @@ export interface Inhalt {
   dateien: string[];
   /** Übergangene symbolische Links */
   links: number;
+  /** Übergangene Dateien und Ordner mit Punkt am Anfang, ohne die, die macOS selbst anlegt */
+  versteckt: string[];
   /** false: Der Ordner ist zu groß oder zu tief, es fehlt etwas */
   vollstaendig: boolean;
   /** Unterordner, die sich nicht öffnen lassen */
@@ -51,7 +53,7 @@ export function enthaelt(aussen: string, innen: string): boolean {
 }
 
 export function durchsuche(wurzel: string): Inhalt {
-  const inhalt: Inhalt = { dateien: [], links: 0, vollstaendig: true, gesperrt: [] };
+  const inhalt: Inhalt = { dateien: [], links: 0, versteckt: [], vollstaendig: true, gesperrt: [] };
   let gesehen = 0;
   const offen: { pfad: string; tiefe: number }[] = [{ pfad: "", tiefe: 0 }];
   for (let ordner = offen.shift(); ordner; ordner = offen.shift()) {
@@ -63,9 +65,10 @@ export function durchsuche(wurzel: string): Inhalt {
       continue;
     }
     for (const e of eintraege.sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      const pfad = ordner.pfad ? `${ordner.pfad}/${e.name}` : e.name;
+      if (e.name.startsWith(".") && !/^\.(_|DS_Store$|localized$)/.test(e.name)) inhalt.versteckt.push(pfad);
       if (e.name.startsWith(".") || e.name === "node_modules") continue;
       if (++gesehen > MAX_EINTRAEGE) return { ...inhalt, vollstaendig: false };
-      const pfad = ordner.pfad ? `${ordner.pfad}/${e.name}` : e.name;
       if (e.isSymbolicLink()) inhalt.links++;
       else if (e.isFile()) inhalt.dateien.push(pfad);
       else if (e.isDirectory()) {

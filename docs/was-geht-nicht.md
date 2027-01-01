@@ -333,6 +333,7 @@
 - Belege lesen, z. B. Betrag und Tag aus PDF oder Foto, und Buchungen daraus vorschlagen
 - Derselbe Beleg als zwei verschiedene Dateien, z. B. Foto und PDF. Gleich ist nur, was Byte für Byte gleich ist
 - Tabellen, Kontoauszüge und gepackte Dateien (ZIP) in der Belegablage. Sie werden übergangen und genannt
+- Ob bei einem verkauften Anlagegut auch der Beleg für den Verkauf da ist. Ein eigenes Feld gibt es dafür nicht. Beide Belege passen mit Komma in das Feld „beleg“
 - Einen Beleg aus der Ablage entfernen oder ersetzen
 - Schutz vor Änderungen: Die Prüfsumme zeigt eine Änderung, verhindert sie aber nicht. Eine Sicherung ersetzt sie auch nicht
 

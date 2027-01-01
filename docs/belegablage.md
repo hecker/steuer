@@ -23,7 +23,7 @@ pnpm steuern ablage ~/Steuern/eingang --nach ~/Steuern/2026/belege --aufnehmen
 - Jeder neue Beleg wird in die Ablage kopiert und heißt dort z. B. `Beleg0007_miete-maerz.pdf`. Die Nummern laufen weiter und werden nie neu vergeben.
 - Dieselbe Datei kommt nur einmal hinein, auch wenn sie anders heißt. Verglichen wird der Inhalt über eine Prüfsumme (SHA-256). Ein Foto und ein PDF desselben Belegs sind zwei verschiedene Dateien.
 - Die Originale bleiben unverändert im Eingang. Das Programm löscht und überschreibt nichts.
-- Tabellen, Kontoauszüge, leere Dateien und Dateien über 20 MB werden übergangen und genannt.
+- Tabellen, Kontoauszüge, leere und versteckte Dateien und Dateien über 20 MB werden übergangen und genannt.
 
 Trag danach bei jeder Buchung den neuen Namen unter [`beleg`](buchungsdatei.md) ein, z. B. `"beleg": "Beleg0007_miete-maerz.pdf"`. Nur dort steht, welcher Beleg zu welcher Buchung gehört.
 
@@ -53,11 +53,13 @@ pnpm steuern belege ~/Steuern/2026/buchungen-2026.json --auszug ~/Steuern/2026/a
 Zuerst stehen die Lücken:
 
 - **Buchungen ohne Beleg:** Unter `beleg` steht nichts, oder es gibt keine solche Datei. Umsatzsteuer, Entnahmen, Einlagen, Homeoffice und Fahrten stehen hier nur, wenn sie einen Beleg nennen, der fehlt
-- **Belege ohne Buchung:** liegen im Ordner, aber keine Buchung nennt sie
+- **Belege ohne Buchung:** liegen im Ordner, aber keine Buchung nennt sie. Auch die Buchungen anderer Jahre, eine Holdingdatei und eine Anteilstauschdatei im selben Ordner zählen. Andere Listen zählen nicht, auch wenn sie den Beleg nennen
 - **Umsätze ohne Buchung und ohne Beleg:** stehen auf dem Konto, sind aber weder gebucht noch als privat oder Umbuchung bestätigt. Auch ein Umsatz, zu dem mehrere Buchungen passen, steht hier
 
 Danach kommen die Verbindungen in beide Richtungen. `(Vorschlag)` heißt: Betrag und Tag oder Nummer passen, aber du hast es noch nicht bestätigt. Bestätigt wird in den Kontoangaben, wie beim Kontoabgleich.
 
 Gesucht wird im Ordner der Buchungsdatei mit allen Unterordnern. Nennt eine Buchung noch den alten Namen und liegt die Datei mit demselben Inhalt auch in der Ablage, zählt beides als ein Beleg. Ist nur noch die Kopie da, nennt das Programm den neuen Namen. Passt ein Name auf mehrere Dateien mit verschiedenem Inhalt, verbindet es nichts. Dann gehört der Ordner dazu, z. B. `"beleg": "maerz/rechnung.pdf"`.
+
+Lässt sich ein Teil des Ordners nicht lesen, steht eine Warnung dabei. Dann kann mehr fehlen.
 
 Der Befehl speichert nichts. Ob ein Beleg inhaltlich zur Buchung passt, sieht er nicht.

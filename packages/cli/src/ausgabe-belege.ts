@@ -55,11 +55,15 @@ export function belegeText(v: Belegverbindung): string {
     liste("In der Buchung genannt, aber nicht gefunden:", gekuerzt(v.nichtGefunden.map((n) => `${n.buchung}: ${name(n.beleg)}${n.vielleicht.length > 0 ? `. In der Ablage heißt er vielleicht ${n.vielleicht.map(name).join(" oder ")}` : ""}`))),
     liste("Der Name passt auf mehrere verschiedene Dateien. Nicht verbunden, bitte mit Ordner angeben:", gekuerzt(v.mehrdeutig.map((m) => `${m.buchung}: ${name(m.beleg)} = ${m.pfade.map(name).join(" oder ")}`))),
   ];
+  const luecke = teile.some((t) => t.length > 0) || v.ablageVeraendert.length + v.ablageFehlt.length > 0;
+  const nichtsFehlt = mitKonto ? "Nichts fehlt." : "Zwischen Buchungen und Belegen fehlt nichts.";
   return [
     `Belege zu ${name(v.datei)}: ${anzahl(v.buchungen.length, "Buchung", "Buchungen")}, ${anzahl(v.belege.length, "Beleg", "Belege")}${mitKonto ? `, ${anzahl(v.umsaetze?.length ?? 0, "Umsatz", "Umsätze")} auf dem Konto` : ""}`,
     ...liste("ACHTUNG, nach dem Aufnehmen verändert. Hol diese Dateien aus einer Sicherung zurück:", v.ablageVeraendert.map(name)),
     ...liste("ACHTUNG, steht in der Belegliste, fehlt aber in der Ablage:", v.ablageFehlt.map(name)),
-    ...(teile.some((t) => t.length > 0) ? teile.flat() : ["", "Nichts fehlt."]),
+    ...teile.flat(),
+    ...(v.allesGelesen ? [] : ["", "ACHTUNG: Ein Teil des Ordners wurde nicht gelesen, siehe Hinweise unten. Es kann mehr fehlen, als hier steht."]),
+    ...(luecke || !v.allesGelesen ? [] : ["", nichtsFehlt]),
     "", "Von der Buchung zum Beleg:",
     ...gekuerzt(tabelle(["Buchung", ...(mitKonto ? ["Konto"] : []), "Beleg"], v.buchungen.filter((b) => b.belege.length + b.umsaetze.length > 0).map((b) => [b.id, ...(mitKonto ? [b.umsaetze.map(umsatz).join("; ") || "–"] : []), b.belege.map(name).join("; ") || "–"]), [])),
     ...(v.belege.some((b) => b.buchungen.length > 0) ? ["", "Vom Beleg zur Buchung:"] : []),

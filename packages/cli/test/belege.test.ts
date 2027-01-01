@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, test } from "node:test";
@@ -115,7 +115,7 @@ test("Ablage: folgt keinen symbolischen Links", { skip: process.platform === "wi
   symlinkSync(join(o, "fremd.pdf"), join(o, "eingang/link.pdf"));
   const e = nimmAuf(o);
   assert.deepEqual(e.neu.map((b: any) => b.original), ["miete.pdf"]);
-  assert.match(e.hinweise.join(), /1 symbolische Links/);
+  assert.match(e.hinweise.join(), /1 symbolischer Link wurde/);
 });
 
 test("Aufruf: Angaben gehören zum richtigen Befehl", () => {
@@ -140,7 +140,7 @@ function kontoordner(belege: Record<string, string>, dateien: Record<string, str
 }
 
 test("Belege: Buchung, Umsatz und Beleg, auch über die Kopie in der Ablage", () => {
-  const o = kontoordner({ e01: "Beleg0001_baeckerei.pdf", e02: "eingang/logo.pdf", a01: "hosting.pdf, fehlt.pdf", a02: "Kassenbon" }, { "eingang/baeckerei.pdf": "B", "eingang/logo.pdf": "L", "hosting.pdf": "H", "uebrig.pdf": "U", "anlage-n.json": '{"format": "steuern-anlage-n/1", "x": {"beleg": "lohn.pdf"}}', "lohn.pdf": "S" });
+  const o = kontoordner({ e01: "Beleg0001_baeckerei.pdf", e02: "eingang/logo.pdf", a01: "hosting.pdf, fehlt.pdf", a02: "Kassenbon" }, { "eingang/baeckerei.pdf": "B", "eingang/logo.pdf": "L", "hosting.pdf": "H", "uebrig.pdf": "U", "anteile.json": '{"format": "steuern-anteilstausch/1", "x": {"beleg": "nachweis.pdf"}}', "nachweis.pdf": "S" });
   nimmAuf(o);
   const v = json("belege", join(o, "buchungen-2026.json"), "--auszug", join(o, "auszug-2026-03.xml"));
   const b = Object.fromEntries(v.buchungen.map((x: any) => [x.id, x]));
@@ -152,7 +152,7 @@ test("Belege: Buchung, Umsatz und Beleg, auch über die Kopie in der Ablage", ()
   const u = v.umsaetze.find((x: any) => x.id === beleg.umsaetze[0]);
   assert.deepEqual([u.betragCent, u.buchungen, u.belege, u.stand], [119_000, ["e01"], ["Beleg0001"], "vorschlag"]);
   assert.deepEqual(v.buchungenOhneBeleg, ["e03", "e04", "a02"]);
-  assert.deepEqual(v.belegeOhneBuchung, ["uebrig.pdf"]); // kein Auszug, kein Beleg der Anlage N
+  assert.deepEqual(v.belegeOhneBuchung, ["uebrig.pdf"]); // kein Auszug, kein Nachweis aus der Anteilstauschdatei
   assert.deepEqual(v.umsaetzeOhneBeides.length, 2);
   assert.deepEqual(v.nichtGefunden, [{ buchung: "a01", beleg: "fehlt.pdf", vielleicht: [] }]);
 
@@ -176,4 +176,94 @@ test("Belege: alter Name, mehrere Dateien mit dem Namen, veränderte und fehlend
   v = json("belege", join(o, "buchungen-2026.json"));
   assert.deepEqual([v.ablageVeraendert, v.ablageFehlt], [["belege/Beleg0001_baeckerei.pdf"], ["belege/Beleg0002_c.pdf"]]);
   assert.match(cli("belege", join(o, "buchungen-2026.json")).stdout, /ACHTUNG, nach dem Aufnehmen verändert/);
+});
+
+/** Nur die erste Buchung aus dem Beispiel, mit Beleg: So gibt es keine Lücke. */
+function ohneLuecke(dateien: Record<string, string>): { o: string; text: () => string } {
+  const o = kontoordner({ e01: "miete.pdf" }, dateien);
+  const datei = join(o, "buchungen-2026.json");
+  const d = JSON.parse(readFileSync(datei, "utf8"));
+  writeFileSync(datei, JSON.stringify({ ...d, buchungen: d.buchungen.filter((b: any) => b.id === "e01") }));
+  return { o, text: () => cli("belege", datei).stdout };
+}
+
+test("„fehlt nichts“ steht nur da, wenn nichts fehlt und alles gelesen ist", () => {
+  const { o, text } = ohneLuecke({ "miete.pdf": "M", "eingang/miete.pdf": "M" });
+  assert.match(text(), /fehlt nichts\./);
+  nimmAuf(o);
+  assert.match(text(), /fehlt nichts\./);
+
+  const kopie = join(o, "belege/Beleg0001_miete.pdf");
+  rmSync(kopie);
+  assert.match(text(), /fehlt aber in der Ablage/);
+  assert.doesNotMatch(text(), /fehlt nichts\.|Nichts fehlt/);
+  writeFileSync(kopie, "anders");
+  assert.match(text(), /nach dem Aufnehmen verändert/);
+  assert.doesNotMatch(text(), /fehlt nichts\.|Nichts fehlt/);
+  writeFileSync(kopie, "M");
+  assert.match(text(), /fehlt nichts\./);
+
+  mkdirSync(join(o, ".versteckt"));
+  assert.match(text(), /fehlt nichts\.[^]*Versteckt und deshalb übergangen: \.versteckt/);
+});
+
+test("Gesperrter Unterordner: Warnung statt „fehlt nichts“", { skip: process.platform === "win32" || process.getuid?.() === 0 }, () => {
+  const { o, text } = ohneLuecke({ "miete.pdf": "M", "zu/beleg.pdf": "Z" });
+  chmodSync(join(o, "zu"), 0);
+  try {
+    assert.match(text(), /ACHTUNG: Ein Teil des Ordners wurde nicht gelesen[^]*lassen sich nicht öffnen: zu/);
+    assert.doesNotMatch(text(), /fehlt nichts\.|Nichts fehlt/);
+  } finally {
+    chmodSync(join(o, "zu"), 0o700);
+  }
+});
+
+test("Nur Buchungen, Holding und Anteilstausch ordnen einen Beleg zu, andere Listen nicht", () => {
+  const { o } = ohneLuecke({ "miete.pdf": "M", "stripe/rechnung-7.pdf": "S", "alt.pdf": "A" });
+  const offen = () => json("belege", join(o, "buchungen-2026.json")).belegeOhneBuchung;
+  assert.deepEqual(offen(), ["alt.pdf", "stripe/rechnung-7.pdf"]);
+  const nennt = (format: string | null) => JSON.stringify({ ...(format === null ? {} : { format }), rechnungen: [{ beleg: "rechnung-7.pdf" }] });
+  for (const format of ["stripe-rechnungen/1", "steuern-stripe/1", "steuern-buchungen-entwurf/1", null]) {
+    writeFileSync(join(o, "stripe/stripe-rechnungen-2026-03.json"), nennt(format));
+    assert.deepEqual(offen(), ["alt.pdf", "stripe/rechnung-7.pdf"], String(format));
+  }
+  for (const format of ["steuern-buchungen/1", "steuern-holding/1", "steuern-anteilstausch/1"]) {
+    writeFileSync(join(o, "stripe/stripe-rechnungen-2026-03.json"), nennt(format));
+    assert.deepEqual(offen(), ["alt.pdf"], format);
+  }
+});
+
+test("Ablage: Dateidatum bleibt, Versteckte werden genannt, Rechnung der Firma Elster zählt", () => {
+  const o = ordner({ "eingang/Rechnung_Elster_GmbH.pdf": "E", "eingang/elster-protokoll.pdf": "P", "eingang/.geheim.pdf": "G", "eingang/.DS_Store": "x" });
+  const tag = new Date("2026-02-03T10:00:00Z");
+  utimesSync(join(o, "eingang/Rechnung_Elster_GmbH.pdf"), tag, tag);
+  const e = nimmAuf(o);
+  assert.deepEqual(e.neu.map((b: any) => b.original), ["Rechnung_Elster_GmbH.pdf"]);
+  assert.deepEqual(e.uebergangen.map((u: any) => u.pfad), ["elster-protokoll.pdf"]);
+  assert.deepEqual(e.hinweise, ["Versteckt und deshalb übergangen: .geheim.pdf."]);
+  assert.equal(statSync(join(o, "belege/Beleg0001_Rechnung_Elster_GmbH.pdf")).mtime.getTime(), tag.getTime());
+});
+
+test("Ablage: Läufe gleichzeitig in eine neue Ablage enden sauber", async () => {
+  const o = ordner(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`eingang/b${i}.pdf`, `Inhalt ${i}`])));
+  const laeufe = await Promise.all([1, 2, 3].map(() => new Promise<{ code: number | null; stderr: string }>((fertig) => {
+    const p = spawn(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), "ablage", join(o, "eingang"), "--nach", join(o, "belege"), "--aufnehmen"]);
+    let stderr = "";
+    p.stderr.on("data", (d) => { stderr += d; });
+    p.on("close", (code) => fertig({ code, stderr }));
+  })));
+  for (const { code, stderr } of laeufe) if (code !== 0) assert.match(stderr, /^Abgebrochen, kein Ergebnis/);
+  assert.ok(laeufe.some((l) => l.code === 0));
+  const { belege } = JSON.parse(readFileSync(join(o, "belege/belegliste.json"), "utf8"));
+  assert.deepEqual(belege.map((b: any) => b.nummer), Array.from({ length: 30 }, (_, i) => i + 1));
+  assert.equal(readdirSync(join(o, "belege")).length, 31);
+});
+
+test("Verkauftes Anlagegut: Hinweis auf den zweiten Beleg", () => {
+  const o = ordner({ "kamera.pdf": "K", "b.json": JSON.stringify({
+    format: "steuern-buchungen/1", jahr: 2026, firma: { name: "Erfunden", rechtsform: "freiberufler", umsatzsteuer: "ist", voranmeldung: "quartal" },
+    buchungen: [{ id: "g1", art: "anlage", text: "Kamera", gruppe: "andere", abschreibung: "linear", steuerfall: "inland-19", netto: "2100,00", steuer: "399,00", rechnungsdatum: "2026-03-10", leistungsdatum: "2026-03-10", zahlungsdatum: "2026-03-10", nutzungsdauerJahre: 7, beleg: "kamera.pdf",
+      abgang: { art: "verkauf", datum: "2026-09-10", steuerfall: "regel-19", netto: "1500,00", steuer: "285,00", rechnungsdatum: "2026-09-10", zahlungsdatum: "2026-09-10" } }],
+  }) });
+  assert.match(json("belege", join(o, "b.json")).hinweise.join(), /für Kauf und Verkauf.*: g1/);
 });
