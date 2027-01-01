@@ -1,6 +1,6 @@
 # Die Datei für die Anlage N
 
-Für Angestellte, 2025 und 2026: Lohn laut Lohnsteuerbescheinigung, Werbungskosten und der Vergleich mit dem Arbeitnehmer-Pauschbetrag. Je Person eine Datei. Die Einkommensteuer selbst rechnet dieser Befehl nicht.
+Für Angestellte, 2025 und 2026: Lohn laut Lohnsteuerbescheinigung, Werbungskosten und der Vergleich mit dem Arbeitnehmer-Pauschbetrag. Je Person eine Datei. Die Einkommensteuer selbst rechnet `est`, mit dieser Datei als `--anlage`, siehe [Einkommensteuerdatei](einkommensteuerdatei.md).
 
 Fertiges Beispiel: [`anlage-n-2026.json`](../beispiel/anlage-n-2026.json). Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
 

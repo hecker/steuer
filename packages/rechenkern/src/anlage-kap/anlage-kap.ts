@@ -68,7 +68,7 @@ export interface AnlageKap {
 
 /** Erkennt das Programm nicht selbst. */
 export const ANLAGE_KAP_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %",
+  "Günstigerprüfung: ob die Steuer mit deinem persönlichen Steuersatz niedriger wäre als 25 %. Das prüft der Befehl „est“ mit dieser Datei",
   "Anlage KAP-INV für Fonds und ETFs in ausländischen Depots, Anlage KAP-BET",
   "Ob die ausländische Steuer nach dem Abkommen wirklich in dieser Höhe anrechenbar ist",
   "Kryptowährungen, sie gehören nicht in die Anlage KAP",
@@ -189,7 +189,7 @@ export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
   }
   if (mitBank) hinweise.push("Verluste bei einer deutschen Bank zählen hier nur, wenn sie auf der Bescheinigung stehen. Dafür musst du sie bis zum 15. Dezember des Jahres beantragen, sonst verrechnet die Bank sie im nächsten Jahr selbst.");
   if (mitBank && a.auslandsdepots.length === 0) hinweise.push("Ohne ausländische Erträge ist die Anlage KAP meist freiwillig. Sie lohnt sich, wenn hier eine Erstattung steht.");
-  if (rechnung.einkuenfteCent > 0) hinweise.push(`Liegt dein persönlicher Steuersatz unter ${satz} %, kann ein Antrag auf Günstigerprüfung Geld sparen. Das rechnet dieser Befehl nicht.`);
+  if (rechnung.einkuenfteCent > 0) hinweise.push(`Liegt dein persönlicher Steuersatz unter ${satz} %, kann ein Antrag auf Günstigerprüfung Geld sparen. Das prüft der Befehl „est“ mit dieser Datei.`);
   if (rechnung.verlustAktienCent > 0) hinweise.push("Verluste aus Aktien zählen nur gegen Gewinne aus Aktien. Das Bundesverfassungsgericht hat diese Grenze am 17.11.2026 für verfassungswidrig erklärt (2 BvL 3/21). Bis zu einem neuen Gesetz, längstens bis zum 31.12.2027, gilt sie weiter.");
   if (ausfuellhilfe.some((e) => e.wertCent % 100 !== 0)) hinweise.push("Manche Felder nehmen nur ganze Euro. Wie zu runden ist, haben wir amtlich nicht belegt. Das Programm zeigt deshalb Cent.");
 

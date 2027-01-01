@@ -19,7 +19,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
-| `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Buchungsdatei und Einkommensteuerdatei |
+| `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
+| `familie-einkommensteuer-2025.json`, `familie-anlage-n-2025.json` | Paar mit zwei Kindern, gemeinsame Einkommensteuer aus Lohn, dem Atelier und der vermieteten Wohnung |
 | `bescheid-2025.json` | Bescheid an die Maklerin: Das Finanzamt erkennt die Spenden nicht an |
 | `holding-2026.json` | Beteiligungs-GmbH, Jahresabschluss. Rechenweg: [`holding/beispiel`](../holding/beispiel/README.md) |
 | `gmbh-2026.json`, `gmbh-abschluss-2026.json` | Lampenladen als GmbH, Jahresabschluss aus Buchungsdatei und Abschlussdatei |
@@ -92,6 +93,16 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Zu versteuern:** 75.712 − 4.800 − 9.744 − 300 = 60.868 €. Steuer: z = (60.868 − 17.443) / 10.000 = 4,3425, (176,64 × z + 2.397) × z + 1.015,13 = 14.755 €.
 - **Gewerbesteuer:** 75.700 − 24.500 = 51.200 € × 3,5 % = 1.792 €, × 410 % = 7.347,20 €. Angerechnet: 4 × 1.792 = 7.168 €.
 - **Rest:** 14.755 − 7.168 = 7.587 €, unter der Freigrenze für den Soli. Minus 6.000 € Vorauszahlungen: **1.587 €** Nachzahlung.
+
+**Familie, Einkommensteuer 2025:** Mara ist angestellt, Jonas gehören Atelier und Wohnung aus den Beispielen oben.
+
+- **Einkünfte:** Lohn 58.000 − 1.230 Pauschbetrag = 56.770 € (110 × 9 km × 0,30 € + 90 × 6 € = 837 € sind weniger). Atelier 14.979 €, Vermietung 609 €. Zusammen 72.358 €.
+- **Altersvorsorge:** 5.394 € eigener und 5.394 € Anteil des Arbeitgebers, weit unter dem Höchstbetrag. Abziehbar ist nur der eigene: 5.394 €.
+- **Kranken und Pflege:** 4.959 − 4 % (198,36) + 986 + 4.200 + 600 = 10.546,64 €. Das ist mehr als 1.900 + 2.800 €, die Arbeitslosenversicherung bringt deshalb nichts mehr.
+- **Spenden und Kita:** 200 + 80 % von 4.000 = 3.400 €.
+- **Zu versteuern:** 72.358 − 5.394 − 10.546,64 − 3.400 = 53.017 €. Splitting: Steuer auf die Hälfte 26.508 € ist 3.333 €, mal zwei 6.666 €.
+- **Kinder:** Der Freibetrag von 9.600 € spart 2 × (3.333 − 2.069) = 2.528 €, das Kindergeld beträgt 12 × 255 = 3.060 €. Das Kindergeld ist besser, bei beiden.
+- **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
 
 **Bescheid an die Maklerin:** Ohne 300 € Spenden gilt der Pauschbetrag von 36 €.
 

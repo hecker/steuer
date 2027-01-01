@@ -60,8 +60,9 @@ export {
 } from "./altersvorsorgedepot/altersvorsorgedepot.ts";
 export * from "./einkommensteuer/format.ts";
 export { leseEinkommensteuer } from "./einkommensteuer/lesen.ts";
-export { solidaritaetszuschlag, tariflicheEinkommensteuer } from "./einkommensteuer/tarif.ts";
-export { type Einkommensteuer, type EstEintragung, type EstGewerbesteuer, berechneEinkommensteuer } from "./einkommensteuer/einkommensteuer.ts";
+export { solidaritaetszuschlag, steuerMitProgression, tariflicheEinkommensteuer } from "./einkommensteuer/tarif.ts";
+export { type Einkommensteuer, type EstGewerbesteuer, type EstKindwerte, type EstPersonenwerte, berechneEinkommensteuer } from "./einkommensteuer/einkommensteuer.ts";
+export type { EstEintragung } from "./einkommensteuer/eintragungen.ts";
 export * from "./bescheid/format.ts";
 export { leseBescheid } from "./bescheid/lesen.ts";
 export { type Bescheidvergleich, type Bescheidfrist, type Positionsvergleich, type Steuervergleich, vergleicheBescheid } from "./bescheid/bescheid.ts";

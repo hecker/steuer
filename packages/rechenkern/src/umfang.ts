@@ -7,7 +7,7 @@ import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
-import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/einkommensteuer.ts";
+import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
@@ -81,8 +81,8 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
   {
-    titel: "Einkommensteuer mit Soli und Abgleich der Vorauszahlungen",
-    fuerWen: "Alleinstehende Einzelunternehmer und Freiberufler, die nur von ihrem einen Betrieb leben",
+    titel: "Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien",
+    fuerWen: "Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto",
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(EST_AUSSCHLUESSE),
@@ -174,7 +174,7 @@ export const umfang = (): readonly Umfang[] => [
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [
-  "Einkommensteuer als Ganzes mit Lohn, Familie, Vermietung oder Kapitalerträgen. Die Anlagen N, V und KAP gibt es nur einzeln. Auch nicht die Lohnsteuer für Arbeitgeber",
+  "Einkommensteuer mit Rente oder Einkünften aus dem Ausland, und die Lohnsteuer für Arbeitgeber",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "Personengesellschaften, z. B. GbR",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf",

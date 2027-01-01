@@ -1,6 +1,6 @@
 ---
 name: einkommensteuer
-description: Einkommensteuer 2025 oder 2026 für Alleinstehende mit einem eigenen Betrieb vorbereiten, als Freiberufler oder mit Gewerbe. Prüfen, ob der Fall passt, Vorsorge, Spenden und Vorauszahlungen abfragen, mit dem Rechenkern Einkommensteuer und Soli rechnen, Ergebnis erklären, durch „Mein ELSTER“ führen. Verwenden bei „Einkommensteuer“, „Steuererklärung“, „Anlage S“, „Anlage G“, „Anlage Vorsorgeaufwand“, „Was muss ich nachzahlen“.
+description: Einkommensteuer 2025 oder 2026 vorbereiten, allein oder als Paar mit gemeinsamer Erklärung, mit Kindern, Lohn, eigenem Betrieb, Vermietung, Kapitalerträgen und Krypto. Prüfen, ob der Fall passt, Unterlagen abfragen, die Einkünfte aus ihren eigenen Dateien zusammenführen, mit dem Rechenkern Einkommensteuer und Soli rechnen, Ergebnis erklären, durch „Mein ELSTER“ führen. Verwenden bei „Einkommensteuer“, „Steuererklärung“, „Splitting“, „Kinderfreibetrag“, „Elterngeld“, „Anlage Kind“, „Anlage S“, „Anlage G“, „Anlage Vorsorgeaufwand“, „Was bekomme ich zurück“, „Was muss ich nachzahlen“.
 ---
 
 Lies jetzt `.agents/skills/einkommensteuer/SKILL.md` im Wurzelordner dieses Repos vollständig und folge der Anleitung dort.

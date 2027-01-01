@@ -61,7 +61,7 @@ Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 pnpm steuern anlage-v ~/Steuern/2025/vermietung-2025.json
 ```
 
-1. **Ergebnis:** Überschuss oder Verlust. Sag dazu: Das ist nicht die Steuer, sondern der Betrag, der in die Einkommensteuer eingeht.
+1. **Ergebnis:** Überschuss oder Verlust. Sag dazu: Das ist nicht die Steuer, sondern der Betrag, der in die Einkommensteuer eingeht. Die rechnet `.agents/skills/einkommensteuer/SKILL.md`.
 2. **Zeilen:** Nenn Zeile, Kennzahl und „Eintragen“. Steht dort „offen“, erfinde keine Zeile.
 3. **Abschreibung** und verteilte Reparaturen kurz erklären. Was im nächsten Jahr gebraucht wird, steht im Rechenweg.
 4. **15-%-Grenze:** Ist sie noch offen, sag, bis wann und wie viel schon verbraucht ist.
