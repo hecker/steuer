@@ -27,7 +27,7 @@ const wandler: Turndown = new Turndown({ headingStyle: 'atx', bulletListMarker: 
   .addRule('auftrag', {
     filter: (e) => e.classList.contains('auftrag'),
     replacement: (_, e) =>
-      `\n\nGib diesen Prompt einem KI-Agenten, der Dateien lesen und Befehle ausführen darf:\n\n\`\`\`text\n${Array.from((e as HTMLElement).querySelectorAll('[data-auftrag] p')).map((z) => z.textContent).join('\n')}\n\`\`\`\n\n`,
+      `\n\nGib diesen Prompt einem KI-Agenten, der Dateien lesen und Befehle ausführen darf:\n\n\`\`\`text\n${Array.from((e as HTMLElement).querySelectorAll('[data-auftrag] p')).map((z) => z.textContent).join('\n')}\n\`\`\`\n\n${(e as HTMLElement).querySelector('p.handy')!.textContent!.trim().replace(/\s+/g, ' ')}\n\n`,
   })
   .addRule('begriff', { filter: 'dt', replacement: (text) => `\n\n**${text.trim()}**\n\n` })
 

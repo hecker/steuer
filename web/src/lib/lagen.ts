@@ -28,7 +28,7 @@ export const lagen: Record<Lage, { name: string; titel: string; suchtitel: strin
     suchtitel: 'Steuern bei Familie, Schenkung und Erbe',
     beschreibung:
       'Schenken, erben und Geld in der Familie: Anleitungen zu Freibeträgen, Anzeigen beim Finanzamt und Fristen, mit Beispielen und amtlichen Quellen.',
-    text: 'Ob Steuer anfällt, hängt davon ab, wie ihr verwandt seid und was in den Jahren davor schon verschenkt wurde. Eine Anzeige beim Finanzamt kann auch nötig sein, wenn nichts zu zahlen ist.',
+    text: 'Ob Steuer anfällt, hängt davon ab, wie viel das Geschenk oder Erbe wert ist, wie ihr verwandt seid und was in den zehn Jahren davor schon verschenkt wurde. Eine Anzeige beim Finanzamt kann auch nötig sein, wenn nichts zu zahlen ist.',
   },
   immobilien: {
     name: 'Immobilien',
@@ -44,7 +44,7 @@ export const lagen: Record<Lage, { name: string; titel: string; suchtitel: strin
     suchtitel: 'Steuern bei Geldanlage, Aktien und Beteiligungen',
     beschreibung:
       'Aktien, Krypto, Beteiligungen und Altersvorsorge: Anleitungen, was du versteuerst und was die Bank nicht übernimmt, mit amtlichen Quellen.',
-    text: 'Bei einem Depot in Deutschland behält meist die Bank die Steuer ein. Bei Krypto, einem Depot im Ausland oder einer Beteiligung musst du dich selbst darum kümmern.',
+    text: 'Bei einem Depot in Deutschland behält meist die Bank die Steuer ein. Bei Krypto, einem Depot im Ausland oder dem Verkauf einer Beteiligung musst du dich selbst darum kümmern. Schüttet eine GmbH Gewinn an dich aus, behält sie die Steuer ein.',
   },
   finanzamt: {
     name: 'Ärger mit dem Finanzamt',
