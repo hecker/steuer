@@ -289,6 +289,29 @@ test("Geerbter GmbH-Anteil: Anzeige auch nach eröffnetem Testament (§ 30 Abs. 
   assert.match(e.brief ?? "", /Geschäftsanteil an Erfunden GmbH, Nennbetrag 25\.000,00 €: 900\.000,00 €/);
 });
 
+test("Firmenanteil und Witwenrente: Die Rente kürzt nur den Versorgungsfreibetrag (§ 17 ErbStG)", () => {
+  const witwe = {
+    art: "erbfall", verhaeltnis: "ehepartner", urkunde: "keine", bekanntSeit: "2027-01-10", erbfallkosten: { nachgewiesen: "0,00", pauschale: "0,00" }, positionen: [{ was: "Konto", betrag: "300000,00" }], versorgungsbezuege: true,
+    versorgung: { geburtstag: "1960-03-01", geschlecht: "frau", renten: [{ was: "Rente", monatlich: "1000,00", zusatzImJahr: "0,00", dauer: "befristet", von: "2027-02-01", bis: "2037-01-31" }], einmalig: [], steuerpflichtig: false, aenderungSicher: false },
+  };
+  // Zehn Jahre: 12.000 × 7,745 = 92.940. Frei bleiben 256.000 − 92.940 = 163.060
+  // Firma 600.000 + Konto 300.000 − 163.060 − 500.000 = 236.940, abgerundet 236.900, 11 %
+  const e = rechne(firma(4_000_000), witwe);
+  assert.deepEqual([e.firma.restCent, schritt(e, /^Bleibt vom Versorgungsfreibetrag/), e.steuerCent], [60_000_000, 16_306_000, 2_605_900]);
+});
+
+test("Firmenanteil zusammen mit Immobilien oder Steuer im Ausland bricht ab", () => {
+  const haus = { was: "Ferienhaus", staat: "ES", art: "immobilie", wert: "200000,00", befreiung: null, schulden: [] };
+  bricht(firma(2_000_000), /zusammen mit „ausland“ wird nicht unterstützt.*Weglassen darfst du/, { auslandsvermoegen: true, ausland: { vermoegen: [haus], steuern: [] } });
+});
+
+test("Firmenanteil: Die Zeilen der Steuererklärung brechen ab, eine Adoption ändert nur das Verhältnis", () => {
+  bricht(firma(2_000_000), /„erklaerung“ zusammen mit „firmenanteil“ wird nicht unterstützt/, { erklaerung: { erwerbAls: "schenkung" } });
+  const adoption = { wer: "empfaenger", wirkung: "kind", familie: "neue", am: "2010-05-03", deutschesGericht: true, aufgehoben: false, weitereAdoption: false };
+  // Wie jedes Kind: 600.000 − 400.000 = 200.000 €, 11 %
+  assert.equal(rechne(firma(4_000_000), { adoption }).steuerCent, 2_200_000);
+});
+
 test("Was nicht sicher geht, bricht ab", () => {
   for (const [frage, text] of Object.entries(FIRMENANTEIL_AUSSCHLUESSE)) assert.throws(() => rechne(firma(1_000_000, { ausschluss: { ...nein(FIRMENANTEIL_AUSSCHLUESSE), [frage]: true } })), (x) => x instanceof SteuernFehler && x.message.includes(text), frage);
   bricht(firma(1_000_000), /nur mit Notar/, { urkunde: "keine" });

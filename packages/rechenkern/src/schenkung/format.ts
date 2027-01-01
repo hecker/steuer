@@ -1,7 +1,11 @@
 /** Die Schenkungsdatei: eine Schenkung oder ein Erbfall, aus Sicht einer Person, die etwas bekommt. */
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Adoption } from "./adoption.ts";
+import type { Ausland } from "./ausland.ts";
+import type { Abzugszeile, ErwerbAls, Vermoegenszeile } from "./erklaerung.ts";
 import { FIRMENANTEIL_NICHT_UNTERSTUETZT, type Firmenanteil } from "./firmenanteil-format.ts";
+import type { Versorgung } from "./versorgung.ts";
 import type { Gegenstaende, GeschenkBefreiung, Pflege, Zugewinn } from "./befreiung-format.ts";
 
 export const SCHENKUNG_FORMAT = "steuern-schenkung/1";
@@ -31,12 +35,12 @@ export type Urkunde = (typeof URKUNDEN)[number];
 
 /** Jede Frage muss mit true oder false beantwortet sein. Ein true bricht ab. */
 export const SCHENKUNG_AUSSCHLUESSE = {
-  immobilie: "Zum Erwerb gehört eine Immobilie, die nicht unter „immobilien“ steht, z. B. im Ausland oder mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt.",
+  immobilie: "Zum Erwerb gehört eine Immobilie, die weder unter „immobilien“ noch unter „ausland“ steht, z. B. mit Erbbaurecht, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie oder für deren Kredit bestimmt.",
   betrieb: "Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Aktien einer nicht börsennotierten AG, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH, oder zu einem früheren Erwerb gehörte Firmenvermögen. Ein Anteil an genau einer GmbH oder UG geht über den Abschnitt „firmenanteil“.",
-  nutzungsrecht: "Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die nicht bei einer Immobilie unter „nutzungsrecht“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.",
+  nutzungsrecht: "Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, die weder bei einer Immobilie unter „nutzungsrecht“ noch unter „versorgung“ steht, z. B. Nießbrauch an Aktien, ein befristetes Recht oder eines, das nach dem Tod auf jemand anderen übergeht. Oder der Erwerb besteht aus einem solchen Recht oder dem Verzicht darauf.",
   steuerUebernommen: "Der Schenker oder jemand anderes übernimmt die Steuer, und „steuerUebernahme“ steht nicht auf true, oder er übernimmt nur einen Teil.",
   auslandOhneInland: "Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.",
-  auslandssteuer: "Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.",
+  auslandssteuer: "Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, und sie steht nicht unter „ausland“. Oder der Schenker oder Verstorbene wohnte in Dänemark, Frankreich, Griechenland, der Schweiz oder den USA oder war dort Staatsbürger, und der Abschnitt „ausland“ fehlt.",
   nacherbe: "Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.",
   schenkerUnklar: "Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.",
 } as const;
@@ -51,7 +55,11 @@ export const ABZUG_ARTEN = {
   position: "gehört zu etwas unter „positionen“, z. B. der Kredit für ein Auto",
 } as const;
 export type AbzugArt = keyof typeof ABZUG_ARTEN;
-export interface Abzug extends Erwerbsposten { art: AbzugArt }
+export interface Abzug extends Erwerbsposten {
+  art: AbzugArt;
+  /** Nur mit `erklaerung` */
+  formular: Abzugszeile | null;
+}
 
 export const WERT_LAUT = { bescheid: "Bescheid", gutachten: "Gutachten", kaufpreis: "Kaufpreis", erwartet: "eigener Erwartung" } as const;
 export type WertLaut = keyof typeof WERT_LAUT;
@@ -121,7 +129,11 @@ export interface Schenkungsdatei {
   verhaeltnis: Verhaeltnis;
   urkunde: Urkunde;
   auslandsvermoegen: boolean;
-  positionen: (Erwerbsposten & { steuerfrei: GeschenkBefreiung | null })[];
+  /** `formular` nur mit `erklaerung` */
+  positionen: (Erwerbsposten & { steuerfrei: GeschenkBefreiung | null; formular: Vermoegenszeile | null })[];
+  /** Mit diesem Abschnitt nennt das Ergebnis die Zeilen der amtlichen Erklärung */
+  erklaerung: ErwerbAls | null;
+  adoption: Adoption | null;
   gegenstaende: Gegenstaende | null;
   pflege: Pflege | null;
   /** Nur im Erbfall für den Ehepartner */
@@ -131,11 +143,15 @@ export interface Schenkungsdatei {
   /** Anteil an einer GmbH oder UG, sonst null */
   firmenanteil: Firmenanteil | null;
   immobilien: Immobilie[];
+  /** Immobilien und anderes im Ausland, mit der Steuer dort */
+  ausland: Ausland | null;
   abzuege: Abzug[];
   /** nur im Erbfall */
   erbfallkosten: { nachgewiesen: Cent; pauschale: Cent } | null;
   /** Kind unter 27 im Erbfall */
   geburtstag: Tag | null;
+  /** Ehepartner oder Kind im Erbfall, null ohne Versorgung */
+  versorgung: Versorgung | null;
   fruehere: FruehererErwerb[];
 }
 
@@ -145,10 +161,13 @@ export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Hausrat, andere Gegenstände oder Pflege, wenn dafür schon einmal etwas von derselben Person steuerfrei war",
   "Zugewinnausgleich, wenn die Ehe anders endet als durch Tod, der Überlebende nichts erbt oder ausschlägt, sich das Paar größere Geschenke gemacht hat oder einer Vermögen verschenkt oder verschwendet hat",
   "Zugewinnausgleich zusammen mit dem Freibetrag für Pflege",
-  "Firmenanteil zusammen mit Hausrat, anderen Gegenständen, Pflege, üblichen Geschenken, Zugewinnausgleich oder übernommener Steuer",
+  "Firmenanteil zusammen mit Hausrat, anderen Gegenständen, Pflege, üblichen Geschenken, Zugewinnausgleich, übernommener Steuer oder Immobilien und Steuer im Ausland",
   "Übernommene Steuer, wenn es in den zehn Jahren davor weitere Geschenke gab oder nur ein Teil übernommen wird",
+  "Renten für Hinterbliebene, die selbst steuerpflichtig sind, mehr als vier Monate nach dem Todesmonat beginnen oder deren Höhe sich sicher ändert, und Waisenrente auf Lebenszeit",
+  "Ausländische Steuer zusammen mit Zugewinnausgleich, Pflegefreibetrag oder übernommener Steuer, und ausländische Steuer auf Konten, Wertpapiere, Gegenstände und Anteile an Gesellschaften, wenn der Schenker oder Verstorbene in Deutschland wohnte. Steuer aus Frankreich auf Gegenstände und auf Gesellschaften mit Immobilien dort kann anrechenbar sein",
+  "Immobilien im Ausland als Familienheim, mit Nießbrauch oder nur zum Teil vermietet, und Fälle mit Wohnsitz in mehreren Staaten",
   "Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)",
-  "Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht",
+  "Adoption vor 1977, durch ein Gericht im Ausland oder in der DDR, mehrere oder aufgehobene Adoptionen und der Ehepartner von jemandem, der einen Erwachsenen adoptiert hat",
   "Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen und Immobilien trägst du selbst ein",
   "Familienheim, wenn es mehr als eines ist, der Einzug länger als sechs Monate dauert, auch aus zwingenden Gründen, der Verstorbene ohne zwingenden Grund ausgezogen war oder jemand ein Nutzungsrecht daran hat",
   "Immobilien, die beim Teilen des Erbes oder wegen Testament oder Vertrag an jemand anderen gehen",
@@ -160,5 +179,5 @@ export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Wer was erbt, Testament, Pflichtteil und Erbvertrag",
   "Schenkungen, die zurückgefordert oder zurückgegeben wurden",
   ...FIRMENANTEIL_NICHT_UNTERSTUETZT,
-  "Die amtliche Steuererklärung. Das Finanzamt fordert sie an, wenn es sie braucht",
+  "Eine fertige Steuererklärung. Mit dem Abschnitt „erklaerung“ nennt das Programm die Zeilen und Beträge, ausfüllen und abgeben musst du selbst. Nicht dabei sind die Zeilen der Anlagen zu Familienheim, vermieteten Wohnungen und Bedarfswerten. Mit einem Firmenanteil bricht der Abschnitt ab",
 ];

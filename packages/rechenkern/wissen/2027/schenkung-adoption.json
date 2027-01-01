@@ -1,0 +1,20 @@
+{
+  "jahr": 2027,
+  "thema": "schenkung-adoption",
+  "quellen": {
+    "erbstg15a": {"titel": "§ 15 Abs. 1a ErbStG (Steuerklassen I und II Nr. 1 bis 3 trotz erloschener Verwandtschaft)", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__15.html", "geprueft": "2027-01-01"},
+    "bgb1754": {"titel": "§ 1754 BGB (Adoption eines Kindes: Stellung in der neuen Familie)", "url": "https://www.gesetze-im-internet.de/bgb/__1754.html", "geprueft": "2027-01-01"},
+    "bgb1755": {"titel": "§ 1755 BGB (Erlöschen der bisherigen Verwandtschaft)", "url": "https://www.gesetze-im-internet.de/bgb/__1755.html", "geprueft": "2027-01-01"},
+    "bgb1756": {"titel": "§ 1756 BGB (Ausnahmen bei Verwandten und Stiefeltern)", "url": "https://www.gesetze-im-internet.de/bgb/__1756.html", "geprueft": "2027-01-01"},
+    "bgb1770": {"titel": "§ 1770 BGB (Adoption Erwachsener: Wirkung)", "url": "https://www.gesetze-im-internet.de/bgb/__1770.html", "geprueft": "2027-01-01"},
+    "bgb1772": {"titel": "§ 1772 BGB (Adoption Erwachsener mit den Wirkungen wie bei einem Kind)", "url": "https://www.gesetze-im-internet.de/bgb/__1772.html", "geprueft": "2027-01-01"},
+    "begruendung": {"titel": "BT-Drs. 7/3061, S. 54 (Kinder eines adoptierten Erwachsenen werden Enkel des Annehmenden)", "url": "https://dserver.bundestag.de/btd/07/030/0703061.pdf", "geprueft": "2027-01-01"},
+    "famfg197": {"titel": "§ 197 FamFG (Beschluss wirkt ab Zustellung)", "url": "https://www.gesetze-im-internet.de/famfg/__197.html", "geprueft": "2027-01-01"},
+    "adoptionsgesetz": {"titel": "Art. 12 §§ 1 bis 3 Adoptionsgesetz (Übergang für Adoptionen vor 1977)", "url": "https://www.gesetze-im-internet.de/adg/art_12__1.html", "geprueft": "2027-01-01"},
+    "bfh46": {"titel": "BFH, Urteil vom 17.03.2010, II R 46/08, BStBl II S. 554 (aufgehobene Adoption)", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201010123/", "geprueft": "2027-01-01"}
+  },
+  "werte": {
+    "erstesJahr": {"wert": 1977, "einheit": "Jahr", "text": "Ab diesem Jahr gilt das heutige Adoptionsrecht ohne Übergangsregeln", "quelle": "adoptionsgesetz", "stelle": "Art. 12 §§ 1 bis 3", "geprueft": "2027-01-01", "status": "belegt"}
+  },
+  "zeilen": {}
+}

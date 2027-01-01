@@ -88,7 +88,7 @@ test("Strenge Kopfzeilen, kein Skript, nichts Fremdes auf allen Seiten", async (
     assert.doesNotMatch(text, /<script|<iframe|<img|<object|<style| style=| on[a-z]+=/i, pfad);
     for (const [, ziel = ""] of text.matchAll(/(?:href|src)="([^"]*)"/g)) assert.match(ziel, /^(#|\.\/)/, pfad);
     for (const [form] of text.matchAll(/<form[^>]*>/g)) assert.equal(form, '<form class="filter" action="./buchungen" method="get" role="search">', pfad);
-    assert.doesNotMatch(text, /undefined|NaN|\[object|\bnull\b/, pfad);
+    assert.doesNotMatch(text.replace(/(nie unter|höchstens bis) null/g, ""), /undefined|NaN|\[object|\bnull\b/, pfad);
   }
   assert.doesNotMatch(readFileSync(join(wurzel, "packages/app/src/stil.css"), "utf8"), /url\(|@import/);
 });
