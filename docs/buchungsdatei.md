@@ -35,6 +35,7 @@ Eine JSON-Datei je Firma und Kalenderjahr. Du kannst sie von Hand schreiben oder
 | Feld | Bedeutung |
 | --- | --- |
 | `name` | frei |
+| `steuernummer` | nur für die XML-Datei der Voranmeldung (`ustva … --xml`): die 13-stellige Nummer aus „Mein ELSTER“, nur Ziffern, die fünfte ist 0. Sonst weglassen. |
 | `rechtsform` | `einzelunternehmen`, `freiberufler`, `ug`, `gmbh`. Für UG und GmbH geht nur die Umsatzsteuer. |
 | `umsatzsteuer` | `ist`: Steuer zählt, wenn der Kunde zahlt. `soll`: Steuer zählt, wenn du geleistet hast. `kleinunternehmer`: keine Umsatzsteuer auf deinen Rechnungen. `soll` ist der Normalfall. `ist` muss das Finanzamt genehmigt haben. |
 | `voranmeldung` | `monat`, `quartal` oder `befreit`. Kleinunternehmer tragen `quartal` ein. Weißt du es nicht, trag vorläufig `quartal` ein und ruf `pnpm steuern fristen` auf. |

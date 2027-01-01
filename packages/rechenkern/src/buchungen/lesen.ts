@@ -22,6 +22,10 @@ const UST_ID = { "eu-leistung": new RegExp(`^(${EU_LAENDER})[A-Z0-9+*]{2,12}$`),
 
 const ARTEN = ["einnahme", "ausgabe", "anlage", "umsatzsteuer", "privatentnahme", "privateinlage", "homeoffice", "kilometer"] as const;
 
+/** Bundeseinheitliches Format aus „Mein ELSTER“. Die fünfte Stelle ist immer 0. */
+export const STEUERNUMMER = /^\d{4}0\d{8}$/;
+export const STEUERNUMMER_FALSCH = "„steuernummer“ muss die 13-stellige Nummer aus „Mein ELSTER“ sein, nur Ziffern, die fünfte ist 0.";
+
 /** Liest einzelne Felder und sammelt Fehler, damit alle auf einmal gemeldet werden. */
 export class Leser {
   readonly fehler: string[];
@@ -150,6 +154,7 @@ function leseFirma(l: Leser, jahr: number): Firma {
   const gruendung = l.hat("gruendung") ? l.tag("gruendung") : null;
   const firma: Firma = {
     name: l.text("name"),
+    steuernummer: l.hat("steuernummer") ? l.text("steuernummer") : null,
     rechtsform: l.auswahl("rechtsform", RECHTSFORMEN),
     umsatzsteuer: l.auswahl("umsatzsteuer", UMSATZSTEUER_ARTEN),
     voranmeldung: ohneRhythmus ? "quartal" : l.auswahl("voranmeldung", RHYTHMEN),
@@ -161,6 +166,7 @@ function leseFirma(l: Leser, jahr: number): Firma {
     umsatzsteuerSeit: leseUmsatzsteuerSeit(l, jahr, gruendung),
     ende: l.hat("ende") ? l.tag("ende") : null,
   };
+  if (firma.steuernummer && !STEUERNUMMER.test(firma.steuernummer)) l.melde(STEUERNUMMER_FALSCH);
   if (firma.ende && firma.gruendung && firma.ende < firma.gruendung) l.melde("„ende“ liegt vor „gruendung“.");
   else if (firma.ende && jahrVon(firma.ende) < jahr) l.melde(`„ende“ liegt vor ${jahr}. Kommen noch Zahlungen oder Verkäufe, ist die Tätigkeit noch nicht zu Ende. Sonst gibt es für ${jahr} nichts zu melden.`);
   if (firma.sondervorauszahlung !== null && !(firma.dauerfristverlaengerung && firma.voranmeldung === "monat")) {

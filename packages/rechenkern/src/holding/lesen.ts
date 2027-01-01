@@ -1,5 +1,5 @@
 import { leseJson } from "../buchungen/json.ts";
-import { Leser, istObjekt } from "../buchungen/lesen.ts";
+import { Leser, STEUERNUMMER, STEUERNUMMER_FALSCH, istObjekt } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
@@ -332,8 +332,7 @@ function doppelte(werte: readonly string[]): string[] {
 
 function leseEBilanz(l: HoldingLeser, jahr: number): EBilanzangaben {
   const steuernummer = l.text("steuernummer");
-  // Die fünfte Stelle ist im bundeseinheitlichen Format immer 0.
-  if (!/^\d{4}0\d{8}$/.test(steuernummer)) l.melde("„steuernummer“ muss die 13-stellige Nummer aus „Mein ELSTER“ sein, nur Ziffern, die fünfte ist 0.");
+  if (!STEUERNUMMER.test(steuernummer)) l.melde(STEUERNUMMER_FALSCH);
   const plz = l.text("plz");
   if (!/^\d{5}$/.test(plz)) l.melde("„plz“ muss fünf Ziffern haben.");
   const vorjahrBeginn = l.tag("vorjahrBeginn");
