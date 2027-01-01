@@ -8,7 +8,7 @@ import 'posthog-js/dist/exception-autocapture'
 import { AnalyticsExtensions, ErrorTrackingExtensions, SessionReplayExtensions } from 'posthog-js/dist/extension-bundles'
 import posthog from 'posthog-js/dist/module.slim.no-external'
 import { beobachten } from './ereignisse'
-import { aufraeumen, erlaubt, PFAD, SCHLUESSEL } from './wahl'
+import { aufraeumen, erlaubt, PFAD, SCHLUESSEL, WEGE } from './wahl'
 
 let laeuft = false
 
@@ -18,6 +18,11 @@ export function starten() {
   posthog.init(SCHLUESSEL, {
     api_host: location.origin + PFAD,
     ui_host: 'https://eu.posthog.com',
+    rewriteRequestPath: (url) => {
+      const weg = WEGE[url.pathname.slice(PFAD.length)]
+      if (weg) url.pathname = PFAD + weg
+      return url
+    },
     extensionClasses: { ...AnalyticsExtensions, ...SessionReplayExtensions, ...ErrorTrackingExtensions },
     disable_external_dependency_loading: true,
     advanced_disable_feature_flags: true,

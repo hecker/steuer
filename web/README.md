@@ -26,6 +26,7 @@ pnpm test     # Kopfbereich in Chromium, WebKit und Firefox, dazu Raster und Gr�
   - `src/lib/statistik/wahl.ts` kennt die Entscheidung. Ohne Ja lädt kein Skript, und der Worker (`src/worker.ts`) leitet nichts weiter. Ändern sich Zweck, Anbieter oder Umfang, dort `FASSUNG` erhöhen, dann wird neu gefragt.
   - PostHog kommt in fester Version aus dem Paket und wird mitgebaut. Nachgeladen wird kein Skript, deshalb reicht `'self'` in der `Content-Security-Policy`.
   - Der Worker beantwortet nur `/m/*`. Die Seiten laufen absichtlich nicht durch ihn: Im kostenlosen Tarif kämen sie nach 100.000 Aufrufen am Tag als Fehler 429. Besuche ohne Ja zählt deshalb niemand, die groben Zahlen stehen im Cloudflare-Dashboard.
+  - Die Wege unter `/m` heißen absichtlich anders als bei PostHog (`WEGE` in `wahl.ts`), weil Werbeblocker die üblichen Pfade auch auf der eigenen Domain sperren. Nimm dort keine Namen aus der Anleitung von PostHog.
   - Eigene Ereignisse stehen in `ereignisse.ts`. Ändert sich eine Stelle auf der Seite, dort die Erkennung anpassen.
   - Außerhalb von steuern.dev tragen alle Ereignisse `test: true`, von `localhost` geht nichts raus. `test/statistik.test.ts` und `pruefung/worker.test.ts` senden nie an das echte Projekt.
   - Vor einer neuen Version von `posthog-js` den Test laufen lassen: Der Stopp beim Widerruf überschreibt zwei interne Funktionen.

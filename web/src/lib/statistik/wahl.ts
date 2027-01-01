@@ -5,6 +5,17 @@ export const PFAD = '/m'
 /** Öffentlicher Schlüssel des Projekts, damit lässt sich nur senden, nicht lesen */
 export const SCHLUESSEL = 'phc_BGMK24YwByoZQnoiaXquW8KV2f5AcFvNhbJYESWuDD6D'
 
+/**
+ * Eigene Namen für die Wege zu PostHog. Werbeblocker sperren dessen übliche Pfade wie `/i/v0/e/` auch auf der eigenen Domain,
+ * dann fehlen trotz Ja fast alle Ereignisse. Der Browser benennt um, der Worker übersetzt zurück.
+ */
+export const WEGE: Record<string, string> = {
+  '/e/': '/erste',
+  '/i/v0/e/': '/weitere',
+  '/s/': '/aufzeichnung',
+  [`/array/${SCHLUESSEL}/config`]: '/einstellungen',
+}
+
 const COOKIE = 'statistik'
 /** So lange gilt die Entscheidung, danach fragt die Seite neu. */
 const TAGE = 180
