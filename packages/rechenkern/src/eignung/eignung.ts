@@ -2,9 +2,10 @@
 import { type Tag, keinWerktag, monatsende, naechsterWerktag, tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Quelle, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
-import { OHNE_BEFEHL, type Umfang } from "../umfang.ts";
+import type { Umfang } from "../umfang.ts";
 import { type Beleg, EIGNUNG_NICHT_UNTERSTUETZT, type Eignungsdatei, type Eignungsthema, type Rechenauftrag } from "./format.ts";
 import { fragenZu, themen } from "./fragebogen.ts";
+import { BAUT_AUF, type Fristpunkt, JAHRESFRIST, vorsichtBei } from "./fragen.ts";
 
 export const STUFEN = { geht: "Geht hier", vorsicht: "Geht mit Vorsicht", pruefen: "Lass es prüfen" } as const;
 export type Stufe = keyof typeof STUFEN;
@@ -37,6 +38,8 @@ export interface Themenergebnis {
   auchKlaeren: string[];
   frist: Erklaerungsfrist | null;
   ohneFristWeil: string | null;
+  /** Dateien, mit denen gerechnet wurde, wie in der Eignungsdatei angegeben */
+  dateien: string[];
   /** Ausgabe des Befehls. null, wenn nichts zu rechnen war oder das Ergebnis nicht stimmen würde */
   rechenweg: string | null;
   fragen: string[];
@@ -66,25 +69,17 @@ export function erklaerungsfrist(jahr: number, heute: Tag): Erklaerungsfrist {
   return { ohneBeratung: abgabetag(jahr, w.wert("steuererklaerung"), heute), mitBeratung: abgabetag(jahr, w.wert("steuererklaerungMitBeratung"), heute) };
 }
 
-function ohneFrist(u: Umfang, jahr: number, { frist }: Eignungsdatei): string | null {
-  if (!u.jahresfrist) return "Die längere Frist mit Steuerberatung gilt hier nicht.";
+function ohneFrist(thema: string, jahr: number, punkte: ReadonlySet<Fristpunkt>): string | null {
+  if (!JAHRESFRIST.includes(thema)) return "Die längere Frist mit Steuerberatung gilt hier nicht.";
   if (!unterstuetzteJahre("fristen").includes(jahr)) return `Für ${jahr} kennt das Programm keine Fristen.`;
-  if (frist.finanzamtNenntTag) return "Es gilt der Tag aus dem Schreiben des Finanzamts.";
-  if (frist.landUndForst) return "Bei Land- und Forstwirtschaft können andere Tage gelten. Frag das Finanzamt.";
-  if (frist.taetigkeitBeendet && u.id === "ust-jahr") return "Endete die Tätigkeit im Jahr, ist die Umsatzsteuererklärung früher fällig, und eine längere Frist mit Steuerberatung gibt es nicht (§ 18 Abs. 3 UStG, § 149 Abs. 5 AO).";
+  if (punkte.has("finanzamtNenntTag")) return "Es gilt der Tag aus dem Schreiben des Finanzamts.";
+  if (punkte.has("landUndForst")) return "Bei Land- und Forstwirtschaft können andere Tage gelten. Frag das Finanzamt.";
+  if (punkte.has("taetigkeitBeendet") && thema === "ust-jahr") return "Der Betrieb endete in diesem Jahr. Eine längere Frist mit Steuerberatung gibt es dann nicht (§ 149 Abs. 5 AO). Endete er vor dem 31. Dezember, ist die Erklärung schon einen Monat nach dem Ende fällig (§ 18 Abs. 3 Satz 2 UStG).";
   return null;
 }
 
 interface Stand { eingabe: Eignungsthema; umfang: Umfang; gruende: string[]; unklar: string[] }
 const titelVon = (s: Stand): string => `${s.umfang.titel}${s.eingabe.name === null ? "" : ` (${s.eingabe.name})`}`;
-
-function pruefeThema(eingabe: Eignungsthema, umfang: Umfang): Stand {
-  const fragen = fragenZu(umfang);
-  const text = (nr: number): string => fragen[nr - 1]?.text ?? "";
-  const gruende = umfang.jahre.includes(eingabe.jahr) ? [] : [`Das Jahr ${eingabe.jahr} rechnet das Programm hier nicht, nur ${umfang.jahre.join(", ")}.`];
-  for (const nr of eingabe.antworten.trifftZu) gruende.push(`${fragen[nr - 1]?.folge === "abbruch" ? "Das Programm bricht hier ab" : "Das Ergebnis würde nicht stimmen"}: ${text(nr)}`);
-  return { eingabe, umfang, gruende, unklar: eingabe.antworten.unsicher.map(text) };
-}
 
 /**
  * `rechne` startet den Befehl zu einem Thema. Der Rechenkern liest selbst keine Dateien.
@@ -92,13 +87,26 @@ function pruefeThema(eingabe: Eignungsthema, umfang: Umfang): Stand {
  */
 export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: string, jahr: number, auftrag: Rechenauftrag) => Rechenergebnis): Eignung {
   const alle = themen();
-  const staende = datei.themen.map((t) => pruefeThema(t, alle.find((u) => u.id === t.thema) as Umfang));
-  const grundlagen = (s: Stand): Stand[] => staende.filter((x) => s.umfang.bautAuf.includes(x.umfang.id) && x.eingabe.jahr === s.eingabe.jahr);
+  const { jahr } = datei;
+  const punkte = fragenZu(datei.themen.map((t) => t.thema)).flatMap((f) => f.punkte.map((p) => ({ ...p, zu: datei.antworten.get(f.id)?.trifftZu.includes(p.buchstabe), unsicher: datei.antworten.get(f.id)?.unsicher.includes(p.buchstabe) })));
+  // Auch bei Unsicherheit nennt das Programm keinen Tag, der zu spät sein könnte.
+  const fristpunkte = new Set(punkte.flatMap((p) => (p.frist && (p.zu || p.unsicher) ? [p.frist] : [])));
+  const staende = datei.themen.map((eingabe): Stand => {
+    const u = alle.find((x) => x.id === eingabe.thema) as Umfang;
+    const meine = punkte.filter((p) => p.themen.includes(u.id));
+    return {
+      eingabe, umfang: u,
+      gruende: [...(u.jahre.includes(jahr) ? [] : [`Das Jahr ${jahr} rechnet das Programm hier nicht, nur ${u.jahre.join(", ")}.`]), ...meine.filter((p) => p.zu).map((p) => `Das kann das Programm nicht: ${p.text}`)],
+      unklar: meine.filter((p) => p.unsicher).map((p) => p.text),
+    };
+  });
+  const bautAuf = (s: Stand): readonly string[] => BAUT_AUF[s.umfang.id] ?? [];
+  const grundlagen = (s: Stand): Stand[] => staende.filter((x) => bautAuf(s).includes(x.umfang.id));
   const gesperrt = (s: Stand): boolean => s.gruende.length + s.unklar.length > 0 || grundlagen(s).some(gesperrt);
 
   const rechenwege = new Map<Stand, string>();
   for (const s of staende) {
-    const { thema, jahr, rechnung } = s.eingabe;
+    const { thema, rechnung } = s.eingabe;
     if (rechnung === null || gesperrt(s)) continue;
     const ergebnis = rechne(thema, jahr, rechnung);
     if ("abbruch" in ergebnis) s.gruende.push(...ergebnis.abbruch.map((m) => `Das Programm hat beim Rechnen abgebrochen: ${m} Ist nur etwas falsch eingetragen, berichtige es und starte neu.`));
@@ -110,25 +118,26 @@ export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: 
   }
 
   const ergebnisse = staende.map((s): Themenergebnis => {
-    const { id, bautAuf, vorsicht } = s.umfang;
-    const { jahr, fragen, belege } = s.eingabe;
+    const { id } = s.umfang;
+    const { fragen, belege, rechnung: r } = s.eingabe;
+    const vorsicht = vorsichtBei(id);
     const schlecht = grundlagen(s).filter(gesperrt);
     const stufe: Stufe = gesperrt(s) ? "pruefen" : vorsicht.length > 0 ? "vorsicht" : "geht";
-    const weil = ohneFrist(s.umfang, jahr, datei);
+    const weil = ohneFrist(id, jahr, fristpunkte);
     return {
       thema: id, titel: titelVon(s), jahr, stufe,
       gruende: [...s.gruende, ...schlecht.map((x) => `Es braucht Zahlen aus „${titelVon(x)}“. Dort gilt: ${STUFEN.pruefen}.`), ...(stufe === "vorsicht" ? vorsicht : [])],
       unklar: s.unklar,
-      auchKlaeren: bautAuf.filter((b) => !grundlagen(s).some((x) => x.umfang.id === b)).map((b) => alle.find((u) => u.id === b)?.titel ?? b),
+      auchKlaeren: bautAuf(s).filter((b) => !grundlagen(s).some((x) => x.umfang.id === b)).map((b) => alle.find((u) => u.id === b)?.titel ?? b),
       frist: weil === null ? erklaerungsfrist(jahr, heute) : null,
       ohneFristWeil: weil,
+      dateien: r ? [r.datei, ...(r.angaben === null ? [] : [r.angaben]), ...r.anlagen, ...r.auszuege] : [],
       rechenweg: stufe === "pruefen" ? null : rechenwege.get(s) ?? null,
       fragen, belege,
     };
   });
 
-  const ohne = datei.ohneBefehl;
-  const nichtHier = [...ohne.trifftZu.map((n) => OHNE_BEFEHL[n - 1] ?? ""), ...ohne.unsicher.map((n) => `Unsicher, ob das zutrifft: ${OHNE_BEFEHL[n - 1] ?? ""}`), ...datei.anderes];
+  const nichtHier = datei.anderes;
   const fristen = ergebnisse.flatMap((e) => e.frist ?? []);
   const hinweise: string[] = [];
   if (fristen.length > 0) {

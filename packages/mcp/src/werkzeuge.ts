@@ -69,7 +69,7 @@ const BEFEHLE: readonly Werkzeug[] = [
     },
   },
   {
-    name: "eignung", titel: "Kann ich das selbst machen?", beschreibung: "Fragebogen zu allen Themen. Ohne Angaben: die Themen. Mit „thema“: die Fragen dazu. Mit „datei“: je Thema „geht hier“, „geht mit Vorsicht“ oder „lass es prüfen“, Fristen und Unterlagen für eine einmalige Prüfung. Am Anfang aufrufen.",
+    name: "eignung", titel: "Kann ich das selbst machen?", beschreibung: "Ohne Angaben: wenige Fragen, welche Themen gebraucht werden. Mit „thema“: kurze Listen mit Sonderfällen dazu, alle Themen in einem Aufruf. Mit „datei“: je Thema „geht hier“, „geht mit Vorsicht“ oder „lass es prüfen“, Fristen und Unterlagen für eine einmalige Prüfung. Am Anfang aufrufen.",
     felder: {
       datei: { type: "string", description: "Eignungsdatei (JSON) mit den Antworten, Pfad ab dem freigegebenen Ordner. Nicht zusammen mit „thema“" },
       thema: { type: "array", description: "Themen, deren Fragen du brauchst, z. B. ustva, euer, est" },

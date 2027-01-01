@@ -6,27 +6,21 @@ const tag = (a: Abgabetag): string => `${tagAlsText(a.bis)}${a.vorbei ? " (schon
 const fristText = (t: Themenergebnis): string => (t.frist ? `Abgabe ohne Steuerberatung bis ${tag(t.frist.ohneBeratung)}, mit Auftrag zur Erstellung bis ${tag(t.frist.mitBeratung)}` : t.ohneFristWeil ?? "");
 
 export function fragebogenText(f: Fragebogen): string {
-  const gruppe = (titel: string, fragen: readonly { nr: number; text: string }[]): string[] => (fragen.length > 0 ? ["", titel, ...fragen.map((x) => `${String(x.nr).padStart(3)}. ${x.text}`)] : []);
-  const ohne = gruppe(`Brauchst du etwas davon? Dafür gibt es hier keinen Befehl (Stand ${f.ohneBefehl.stand}):`, f.ohneBefehl.fragen);
-  if (f.auswahl) {
+  if (f.vorlage === null) {
+    const wahl = (themen: readonly string[]): string => themen.map((t) => `--thema ${t}`).join(" ");
     return [
       "Kann ich das selbst machen? Schritt 1: Was brauchst du?",
-      ...f.themen.flatMap((t) => ["", `${t.thema}: ${t.titel}, ${t.jahre.join(", ")}`, `  Für: ${t.fuerWen}`]),
-      ...ohne,
-      "", "Schritt 2: Die Fragen zu deinen Themen zeigt z. B. „pnpm steuern eignung --thema ustva --thema euer“.", "",
+      ...f.einstieg.flatMap((e, i) => ["", `${i + 1}. ${e.frage}`, ...e.auswahl.map((a) => (e.auswahl.length === 1 ? `   ${a.text}: ${wahl(a.themen)}` : `   - ${a.text}: ${wahl(a.themen)}`))]),
+      "", `${f.einstieg.length + 1}. Brauchst du etwas davon? Dafür gibt es hier keinen Befehl. Es gehört später unter „anderes“:`, ...f.ohneBefehl.map((x) => `   - ${x}`),
+      "", "Schritt 2: Häng die passenden Themen an, jedes einmal, z. B. „pnpm steuern eignung --thema anlage-n --thema est“.", "",
     ].join("\n");
   }
+  const fehlt = f.themen.filter((t) => t.brauchtAuch.length > 0).map((t) => `${t.thema} nutzt auch Zahlen aus: ${t.brauchtAuch.join(", ")}. Brauchst du davon etwas, nimm es dazu.`);
   return [
-    "Kann ich das selbst machen? Schritt 2: Trifft etwas davon auf dich zu?",
-    "", "Nenn die Nummern, die zutreffen oder die du brauchst, und die, bei denen du unsicher bist. Sätze, die nur sagen, was du selbst nachsiehst oder was ein anderer Befehl rechnet, zählen nicht.",
-    ...f.themen.flatMap((t) => [
-      "", `== ${t.thema}: ${t.titel} (Stand ${t.stand})`,
-      ...gruppe("Dann bricht das Programm ab:", t.fragen.filter((x) => x.folge === "abbruch")),
-      ...gruppe("Dann stimmt das Ergebnis nicht, und das Programm merkt es nicht immer:", t.fragen.filter((x) => x.folge === "falsch")),
-    ]),
-    ...ohne,
-    "", "Zu den Fristen: Hat das Finanzamt dir einen eigenen Tag genannt? Hast du Land- und Forstwirtschaft? Hast du deine selbständige Tätigkeit in dem Jahr beendet?",
-    "", "Datei zum Ausfüllen. Jedes null muss beantwortet sein. Passt nichts, schreib [] oder false:", "", JSON.stringify(f.vorlage, null, 2), "",
+    "Kann ich das selbst machen? Schritt 2: Trifft davon etwas zu?",
+    "", ...f.themen.map((t) => `${t.thema}: ${t.titel}, ${t.jahre.join(", ")}`), ...(fehlt.length > 0 ? ["", ...fehlt] : []),
+    ...f.fragen.flatMap((q, i) => ["", `${i + 1}. ${q.titel} [${q.id}]`, ...q.punkte.map((p) => `   ${p.buchstabe}. ${p.text}`)]),
+    "", "Datei zum Ausfüllen. Nenn je Frage die Buchstaben, die zutreffen, z. B. [\"a\"], bei Unsicherheit mit Fragezeichen, z. B. [\"a?\"]. Passt nichts, schreib []:", "", JSON.stringify(f.vorlage, null, 2), "",
   ].join("\n");
 }
 
@@ -88,7 +82,7 @@ export function paketText(e: Eignung): string {
     ...(offen.length > 0 ? offen : ["Keine eingetragen."]),
     "", "## 3. Rechenweg",
     ...e.themen.flatMap((t) => ["", `### ${name(t)}`, "",
-      ...(t.rechenweg !== null ? block(t.rechenweg) : [t.stufe === "pruefen" ? "Kein Ergebnis. Das Programm kann diesen Fall nicht richtig rechnen oder etwas ist noch unklar, siehe „Offene Fragen“." : "Noch nicht gerechnet."])]),
+      ...(t.rechenweg !== null ? [`Gerechnet mit: ${t.dateien.map((d) => d.split(/[\\/]/).at(-1)).join(", ")}. Bitte mitgeben, sonst lassen sich die einzelnen Angaben nicht nachprüfen.`, "", ...block(t.rechenweg)] : [t.stufe === "pruefen" ? "Kein Ergebnis. Das Programm kann diesen Fall nicht richtig rechnen oder etwas ist noch unklar, siehe „Offene Fragen“." : "Noch nicht gerechnet."])]),
     "", "## 4. Belege",
     ...e.themen.flatMap((t) => ["", `### ${name(t)}`, "", ...(t.belege.length > 0 ? t.belege.map((b) => `- [${b.vorhanden ? "x" : " "}] ${b.was}`) : ["Keine eingetragen."])]),
     "", "## 5. Grenzen", "",

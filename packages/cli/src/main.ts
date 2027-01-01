@@ -10,7 +10,7 @@ import {
   berechneAuskunft, berechneGewerbesteuererklaerung, berechneSchenkung, leseGewerbesteuerangaben,
   alsRtf, bereiteOffenlegungVor,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
-  type Rechenauftrag, type Rechenergebnis, erstelleFragebogen, leseEignung, pruefeEignung,
+  type Kontoabgleich, type Rechenauftrag, type Rechenergebnis, erstelleFragebogen, leseEignung, pruefeEignung,
 } from "@steuern/rechenkern";
 import { Lesefehler, MAX_BYTES, ausFreigabe, eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
@@ -34,7 +34,7 @@ import { rechnungText, rechnungsformatText } from "./ausgabe-rechnung.ts";
 import { anlageVText } from "./ausgabe-vermietung.ts";
 import { PDF_GRENZEN, istPdf, rechnungsdatenAusPdf } from "./pdf.ts";
 import { xmlAlsText } from "./xmltext.ts";
-import { kontoText } from "./konto/ausgabe.ts";
+import { kontoKurz, kontoText } from "./konto/ausgabe.ts";
 import { gleicheDateienAb } from "./konto/dateien.ts";
 
 const HILFE = `Aufruf:
@@ -245,9 +245,11 @@ function rechneThema(ordner: string, thema: string, jahr: number, a: Rechenauftr
     ...a.anlagen.map((p) => `--anlage=${ab(p)}`), ...a.auszuege.map((p) => `--auszug=${ab(p)}`),
   ];
   try {
-    const { jahr: gerechnet, am, eingang, warnung } = JSON.parse(starte([...aufruf, "--json", "--", ab(a.datei)])) as { jahr?: number; am?: string; eingang?: string; warnung?: string | null };
-    const stichtag = am ?? eingang;
-    return { text: starte([...aufruf, "--", ab(a.datei)]).replace(FUSS, "").trimEnd(), jahr: gerechnet ?? (stichtag ? Number(stichtag.slice(0, 4)) : null), warnung: warnung ?? null };
+    const daten = JSON.parse(starte([...aufruf, "--json", "--", ab(a.datei)])) as { jahr?: number; am?: string; eingang?: string; bescheiddatum?: string; warnung?: string | null };
+    // Beim Bescheid zählt für die Regeln sein Datum, nicht das Steuerjahr.
+    const stichtag = daten.bescheiddatum ?? daten.am ?? daten.eingang;
+    const text = thema === "konto" ? kontoKurz(daten as unknown as Kontoabgleich) : starte([...aufruf, "--", ab(a.datei)]).replace(FUSS, "").trimEnd();
+    return { text, jahr: stichtag ? Number(stichtag.slice(0, 4)) : daten.jahr ?? null, warnung: daten.warnung ?? null };
   } catch (fehler) {
     if (fehler instanceof Aufruffehler) throw new SteuernFehler(`„rechnung“ bei „${thema} ${jahr}“: ${fehler.message}`);
     if (fehler instanceof SteuernFehler) return { abbruch: fehler.meldungen };

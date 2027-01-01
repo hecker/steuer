@@ -1,12 +1,9 @@
-/** Die Eignungsdatei: Antworten auf den Fragebogen „Kann ich das selbst machen?“. Die Fragen selbst stehen nur in `umfang.ts`. */
+/** Die Eignungsdatei: Antworten auf den Fragebogen „Kann ich das selbst machen?“. Die Fälle dazu stehen nur in `umfang.ts`, die Fragen in `fragen.ts`. */
 
 export const EIGNUNG_FORMAT = "steuern-eignung/1";
 
-/** Nummern aus dem Fragebogen. `stand` gehört zu genau der Liste, die der Mensch gesehen hat. */
-export interface Antworten {
-  trifftZu: number[];
-  unsicher: number[];
-}
+/** Buchstaben aus dem Fragebogen, je Frage */
+export type Antworten = ReadonlyMap<string, { trifftZu: string[]; unsicher: string[] }>;
 
 export interface Beleg {
   was: string;
@@ -24,28 +21,20 @@ export interface Rechenauftrag {
 
 export interface Eignungsthema {
   thema: string;
-  jahr: number;
   /** Unterscheidet zwei Einträge zum selben Thema, z. B. zwei Wohnungen */
   name: string | null;
-  antworten: Antworten;
   rechnung: Rechenauftrag | null;
   fragen: string[];
   belege: Beleg[];
 }
 
 export interface Eignungsdatei {
-  ohneBefehl: Antworten;
+  /** Steuerjahr. Bei „bescheid“ das Jahr, von dem der Bescheid ist, bei „auskunft“ das Jahr des Antrags. */
+  jahr: number;
+  themen: Eignungsthema[];
+  antworten: Antworten;
   /** Was der Mensch sonst noch braucht und in keiner Liste findet */
   anderes: string[];
-  frist: {
-    /** Das Finanzamt hat einen eigenen Tag genannt (§ 149 Abs. 4, § 109 AO) */
-    finanzamtNenntTag: boolean;
-    /** Land- und Forstwirtschaft (§ 149 Abs. 2 Satz 2 AO) */
-    landUndForst: boolean;
-    /** Selbständige Tätigkeit im Jahr beendet (§ 149 Abs. 5 AO, § 18 Abs. 3 UStG) */
-    taetigkeitBeendet: boolean;
-  };
-  themen: Eignungsthema[];
 }
 
 export const EIGNUNG_NICHT_UNTERSTUETZT: readonly string[] = [

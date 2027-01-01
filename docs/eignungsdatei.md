@@ -8,49 +8,34 @@ Die Antworten auf die Frage „Kann ich das selbst machen?“. `pnpm steuern eig
 | **Geht mit Vorsicht** | Kein Sonderfall trifft zu, aber noch keine Steuerberatung hat die Rechnung gegengelesen, oder das Ergebnis hängt an Annahmen |
 | **Lass es prüfen** | Ein Sonderfall trifft zu, du bist bei einem unsicher, das Jahr fehlt, der Befehl bricht ab oder warnt, oder ein Thema, das Zahlen dafür liefert, geht nicht |
 
-Die Fragen sind genau die Fälle aus [Was geht nicht](was-geht-nicht.md). Eine zweite Liste gibt es nicht.
+Die Fälle stehen in [Was geht nicht](was-geht-nicht.md). Verwandte Fälle sind zu kurzen Listen zusammengefasst. Für Fälle ohne kurze Frage zeigt das Programm den Satz von dort. Nach bloßen Hinweisen, bei denen das Ergebnis trotzdem stimmt, fragt es nicht, z. B. nach der Kirchensteuer bei der Einkommensteuer.
 
 ## Vorlage holen
 
 ```sh
-pnpm steuern eignung                              # alle Themen
-pnpm steuern eignung --thema euer --thema est     # Fragen dazu und Datei zum Ausfüllen
+pnpm steuern eignung                              # Schritt 1: wenige Fragen, welche Themen du brauchst
+pnpm steuern eignung --thema euer --thema est     # Schritt 2: Trifft davon etwas zu? Mit Datei zum Ausfüllen
 ```
 
-Ein vollständiges Beispiel mit erfundenen Angaben: [`beispiel/eignung-2025.json`](../beispiel/eignung-2025.json).
-
-```json
-{
-  "format": "steuern-eignung/1",
-  "ohneBefehl": {"stand": "8ff86eee", "trifftZu": [], "unsicher": []},
-  "anderes": [],
-  "frist": {"finanzamtNenntTag": false, "landUndForst": false, "taetigkeitBeendet": false},
-  "themen": [
-    {"thema": "euer", "jahr": 2025, "stand": "86a3dc61", "trifftZu": [], "unsicher": [4]}
-  ]
-}
-```
+Ein vollständiges Beispiel mit erfundenen Angaben: [`beispiel/eignung-2025.json`](../beispiel/eignung-2025.json). Die Kennungen der Fragen hängen von den gewählten Themen ab. Nimm deshalb immer die Vorlage aus der Ausgabe.
 
 ## Felder
 
 | Feld | Bedeutung |
 | --- | --- |
-| `ohneBefehl` | Antworten zur Liste der Fälle, für die es gar keinen Befehl gibt |
+| `jahr` | Steuerjahr für alle Themen in der Datei. Bei `bescheid` das Jahr, in dem der Bescheid erstellt wurde, bei `auskunft` das Jahr, in dem der Antrag ankommt. Für ein anderes Jahr nimm eine eigene Datei |
+| `themen` | je Thema ein Eintrag |
+| `antworten` | je Frage eine Liste der Buchstaben, die zutreffen: `["a"]`, unsicher `["a?"]`, nichts davon `[]`. `null` heißt: noch nicht gefragt. Dann bricht das Programm ab |
 | `anderes` | was du sonst brauchst und in keiner Liste findest, als kurze Texte. Es gilt immer: Lass es prüfen |
-| `frist.finanzamtNenntTag` | das Finanzamt hat dir einen eigenen Tag für die Abgabe genannt |
-| `frist.landUndForst` | du hast Einkünfte aus Land- und Forstwirtschaft |
-| `frist.taetigkeitBeendet` | du hast deine selbständige Tätigkeit in dem Jahr beendet |
-| `themen` | je Thema und Jahr ein Eintrag |
+
+Ändert sich mit einer neuen Version eine Liste, ändert sich ihre Kennung. Nur diese Frage ist dann neu zu beantworten.
 
 Je Thema:
 
 | Feld | Bedeutung |
 | --- | --- |
-| `thema`, `jahr` | Name des Befehls und Steuerjahr, bei `auskunft` das Jahr, in dem der Antrag ankommt |
-| `name` | freiwillig, um zwei Einträge zum selben Thema zu unterscheiden, z. B. zwei Wohnungen |
-| `stand` | Kennung der Liste aus dem Fragebogen. Ändert sich die Liste mit einer neuen Version, bricht das Programm ab, und die Fragen sind neu zu beantworten |
-| `trifftZu` | Nummern der Fälle, die zutreffen, oder `[]` |
-| `unsicher` | Nummern, bei denen du unsicher bist, oder `[]` |
+| `thema` | Name des Befehls |
+| `name` | freiwillig, um zwei Einträge zum selben Thema zu unterscheiden, z. B. zwei Wohnungen. Die Antworten gelten für beide. Trifft ein Punkt nur auf eine Wohnung zu, nimm für sie eine eigene Datei |
 | `rechnung` | freiwillig: womit der Befehl rechnen soll, siehe unten |
 | `fragen` | freiwillig: Fragen an die Steuerberatung, als Texte |
 | `belege` | freiwillig: Liste mit `was` und `vorhanden` (`true` oder `false`) |
@@ -67,7 +52,7 @@ Je Thema:
 pnpm steuern eignung ~/Steuern/2026/eignung-2026.json --paket > ~/Steuern/2026/pruefung-2026.md
 ```
 
-Das Dokument enthält Zusammenfassung, offene Fragen, Rechenweg, Belege und Grenzen. Der Rechenweg ist die Ausgabe des jeweiligen Befehls. Bei „Lass es prüfen“ steht dort kein Ergebnis, denn es wäre falsch. Das Dokument enthält deine Daten: Lies es, fülle die eckigen Klammern aus und gib es selbst weiter.
+Das Dokument enthält Zusammenfassung, offene Fragen, Rechenweg, Belege und Grenzen. Der Rechenweg ist die Ausgabe des jeweiligen Befehls. Beim Kontoabgleich stehen dort nur Ergebnis und Anzahl, keine einzelnen Umsätze, weil auch private dabei sein können. Gib die genannten Dateien mit, z. B. die Buchungsdatei, sonst kann niemand die einzelnen Angaben nachprüfen. Bei „Lass es prüfen“ steht dort kein Ergebnis, denn es wäre falsch. Das Dokument enthält deine Daten: Lies es, fülle die eckigen Klammern aus und gib es selbst weiter.
 
 ## Längere Frist mit Steuerberatung
 

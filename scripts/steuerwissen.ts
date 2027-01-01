@@ -171,12 +171,11 @@ function readme(wurzel: string): string {
   }, text);
 }
 
-/** Ändert sich eine Liste in `umfang`, passt der Stand im Beispiel nicht mehr. Die Antworten darin bleiben, wie sie sind. */
+/** Ändern sich Fragen, passen die Kennungen im Beispiel nicht mehr. Dort trifft nur zu, dass die Wohnung geerbt ist. */
 function eignungsbeispiel(wurzel: string): string {
-  const fragen = erstelleFragebogen([]);
-  const daten = JSON.parse(readFileSync(join(wurzel, EIGNUNG_BEISPIEL), "utf8")) as { ohneBefehl: { stand: string }; themen: { thema: string; stand: string }[] };
-  daten.ohneBefehl.stand = fragen.ohneBefehl.stand;
-  for (const t of daten.themen) t.stand = fragen.themen.find((f) => f.thema === t.thema)?.stand ?? "";
+  const daten = JSON.parse(readFileSync(join(wurzel, EIGNUNG_BEISPIEL), "utf8")) as { themen: { thema: string }[]; antworten: Record<string, string[]> };
+  const { fragen } = erstelleFragebogen(daten.themen.map((t) => t.thema));
+  daten.antworten = Object.fromEntries(fragen.map((f) => [f.id, f.punkte.filter((p) => p.text.startsWith("Geerbt")).map((p) => p.buchstabe)]));
   return `${JSON.stringify(daten, null, 2)}\n`;
 }
 

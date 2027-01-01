@@ -33,10 +33,6 @@ import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
 import { VERSPAETUNG_AUSSCHLUESSE, VERSPAETUNG_NICHT_UNTERSTUETZT } from "./verspaetung/format.ts";
 import { ZM_NICHT_UNTERSTUETZT } from "./umsatzsteuer/zusammenfassend.ts";
 
-/** Gilt für jede Rechnung, die noch keine Steuerberatung gegengelesen hat. Ist das geschehen, entfällt der Satz bei diesem Thema. */
-const UNGEPRUEFT = "Noch keine Steuerberatung hat diese Rechnung und ihre Beispiele gegengelesen.";
-const ANNAHMEN = "Das Ergebnis hängt an deinen Annahmen. Es ist keine Empfehlung.";
-
 export interface Umfang {
   /** Name des Befehls */
   id: string;
@@ -47,12 +43,6 @@ export interface Umfang {
   nichtUnterstuetzt: readonly string[];
   /** Danach fragt das Programm und bricht ab */
   ausschluesse: readonly string[];
-  /** Warum auch ohne Sonderfall Vorsicht nötig ist. Leer nur, wenn weder ein Steuerbetrag noch eine Erklärung herauskommt oder der Teil gegengelesen ist. */
-  vorsicht: readonly string[];
-  /** Jahreserklärung oder Teil davon: Dafür gibt es mit Steuerberatung eine längere Frist (§ 149 Abs. 3 AO) */
-  jahresfrist: boolean;
-  /** Diese Befehle liefern Zahlen dafür. Geht dort etwas nicht, stimmt auch dieses Ergebnis nicht. */
-  bautAuf: readonly string[];
 }
 
 export const umfang = (): readonly Umfang[] => [
@@ -63,9 +53,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: USTVA_NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "fristen",
@@ -74,9 +61,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: FRISTEN_NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "sondervorauszahlung",
@@ -85,9 +69,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("sondervorauszahlung"),
     nichtUnterstuetzt: SONDERVORAUSZAHLUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "zm",
@@ -96,9 +77,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("zusammenfassende-meldung"),
     nichtUnterstuetzt: ZM_NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "ust-jahr",
@@ -107,9 +85,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("umsatzsteuerjahr"),
     nichtUnterstuetzt: JAHR_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(JAHR_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: ["ustva"],
   },
   {
     id: "euer",
@@ -118,9 +93,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("euer"),
     nichtUnterstuetzt: NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: [],
   },
   {
     id: "est",
@@ -129,9 +101,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(EST_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: ["euer", "gewerbesteuer", "anlage-n", "anlage-v", "anlage-kap", "krypto"],
   },
   {
     id: "gewerbesteuer",
@@ -140,9 +109,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("gewerbesteuererklaerung"),
     nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GEWST_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: ["euer"],
   },
   {
     id: "holding",
@@ -151,9 +117,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: HOLDING_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: [],
   },
   {
     id: "gmbh",
@@ -162,9 +125,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("jahresabschluss"),
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(GMBH_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: [],
   },
   {
     id: "offenlegung",
@@ -173,9 +133,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("offenlegung"),
     nichtUnterstuetzt: OFFENLEGUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(OFFENLEGUNG_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: false,
-    bautAuf: ["holding", "gmbh"],
   },
   {
     id: "bescheid",
@@ -184,9 +141,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("bescheid"),
     nichtUnterstuetzt: BESCHEID_NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [UNGEPRUEFT, "Vergleich den letzten Tag für den Einspruch mit dem Text im Bescheid."],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "rechnung",
@@ -195,9 +149,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("rechnung"),
     nichtUnterstuetzt: RECHNUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "konto",
@@ -206,9 +157,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("umsatzsteuer"),
     nichtUnterstuetzt: KONTO_NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "anteilstausch",
@@ -217,9 +165,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("anteilstausch"),
     nichtUnterstuetzt: TAUSCH_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(TAUSCH_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "anlage-v",
@@ -228,9 +173,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("vermietung"),
     nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(VERMIETUNG_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: [],
   },
   {
     id: "krypto",
@@ -239,9 +181,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("krypto"),
     nichtUnterstuetzt: KRYPTO_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(KRYPTO_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: [],
   },
   {
     id: "aktienvergleich",
@@ -250,9 +189,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("aktienvergleich"),
     nichtUnterstuetzt: AKTIEN_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AKTIEN_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT, ANNAHMEN],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "altersvorsorgedepot",
@@ -261,9 +197,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("altersvorsorgedepot"),
     nichtUnterstuetzt: ALTERSVORSORGE_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ALTERSVORSORGE_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT, ANNAHMEN],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "anlage-n",
@@ -272,9 +205,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("anlage-n"),
     nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ANLAGE_N_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: [],
   },
   {
     id: "anlage-kap",
@@ -283,9 +213,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("anlage-kap"),
     nichtUnterstuetzt: ANLAGE_KAP_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ANLAGE_KAP_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: true,
-    bautAuf: [],
   },
   {
     id: "schenkung",
@@ -294,9 +221,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("schenkung"),
     nichtUnterstuetzt: SCHENKUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(SCHENKUNG_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "verspaetet",
@@ -305,9 +229,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("verspaetung"),
     nichtUnterstuetzt: VERSPAETUNG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(VERSPAETUNG_AUSSCHLUESSE),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "auskunft",
@@ -316,9 +237,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("auskunft"),
     nichtUnterstuetzt: [...AUSKUNFT_PRUEFT_NICHT, ...AUSKUNFT_NICHT_UNTERSTUETZT],
     ausschluesse: Object.values(AUSKUNFT_AUSSCHLUESSE).map(([frage]) => frage),
-    vorsicht: [UNGEPRUEFT],
-    jahresfrist: false,
-    bautAuf: [],
   },
   {
     id: "eignung",
@@ -327,9 +245,6 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("fristen"),
     nichtUnterstuetzt: EIGNUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [],
-    vorsicht: [],
-    jahresfrist: false,
-    bautAuf: [],
   },
 ];
 

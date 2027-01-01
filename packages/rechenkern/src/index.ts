@@ -92,6 +92,6 @@ export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
 export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
 export * from "./eignung/format.ts";
-export { type Eignungsfrage, type Fragebogen, type Themenfragen, erstelleFragebogen } from "./eignung/fragebogen.ts";
+export { type Eignungsfrage, type Fragebogen, erstelleFragebogen } from "./eignung/fragebogen.ts";
 export { leseEignung } from "./eignung/lesen.ts";
 export { type Abgabetag, type Eignung, type Erklaerungsfrist, type Rechenergebnis, STUFEN, type Stufe, type Themenergebnis, pruefeEignung } from "./eignung/eignung.ts";

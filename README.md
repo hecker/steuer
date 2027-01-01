@@ -108,7 +108,7 @@ pnpm steuern holding beispiel/holding-2026.json
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json
 pnpm steuern anlage-v beispiel/vermietung-2025.json
 pnpm steuern bescheid beispiel/bescheid-2025.json
-pnpm steuern eignung                      # Kann ich das selbst machen? Fragebogen zu allen Themen
+pnpm steuern eignung                      # Kann ich das selbst machen? Wenige kurze Fragen
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 

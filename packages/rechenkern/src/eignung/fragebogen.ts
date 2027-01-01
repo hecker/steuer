@@ -1,36 +1,40 @@
-/** Macht aus `umfang` einen Fragebogen. Es gibt keine zweite Liste. */
+/** Stellt zu den gewählten Themen die Fragen zusammen: jede nur einmal, und nur nach echten Ausschlüssen. */
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { OHNE_BEFEHL, type Umfang, umfang } from "../umfang.ts";
 import { EIGNUNG_FORMAT } from "./format.ts";
+import { BAUT_AUF, BLOECKE, type Deckt, EINSTIEG, type Fristpunkt, JAHRESFRIST, NUR_HINWEIS } from "./fragen.ts";
+
+export interface Antwortpunkt {
+  /** a, b, c … */
+  buchstabe: string;
+  text: string;
+  /** Trifft er zu, geht es bei diesen Themen nicht. */
+  themen: string[];
+  frist: Fristpunkt | null;
+}
 
 export interface Eignungsfrage {
-  nr: number;
-  text: string;
-  /** "abbruch": Das Programm bricht ab. "falsch": Es erkennt den Fall nicht immer, das Ergebnis stimmt dann nicht. */
-  folge: "abbruch" | "falsch";
+  /** Name und Prüfzeichen der Liste. Ändert sich die Liste, passt die alte Antwort nicht mehr. */
+  id: string;
+  titel: string;
+  punkte: Antwortpunkt[];
 }
 
-export interface Themenfragen {
-  thema: string;
-  titel: string;
-  fuerWen: string;
-  jahre: readonly number[];
-  stand: string;
-  fragen: Eignungsfrage[];
-}
+export interface Einstiegsfrage { frage: string; auswahl: { text: string; themen: string[] }[] }
 
 export interface Fragebogen {
   art: "eignungsfragen";
-  /** Alle Themen zur Auswahl, oder die gewählten mit ihren Fragen */
-  auswahl: boolean;
-  themen: Themenfragen[];
-  ohneBefehl: { stand: string; fragen: Eignungsfrage[] };
+  /** Schritt 1, leer wenn Themen gewählt sind */
+  einstieg: Einstiegsfrage[];
+  ohneBefehl: readonly string[];
+  themen: { thema: string; titel: string; fuerWen: string; jahre: readonly number[]; brauchtAuch: string[] }[];
+  fragen: Eignungsfrage[];
   /** Zum Ausfüllen. null heißt: noch nicht gefragt. So lässt sich die Datei nicht auswerten. */
   vorlage: object | null;
 }
 
-/** Kennung einer Liste (FNV-1a). Ändert sich ein Fall oder kommt einer dazu, passen alte Antworten nicht mehr. */
-export function standVon(texte: readonly string[]): string {
+/** FNV-1a mit 32 Bit */
+export function pruefzeichen(texte: readonly string[]): string {
   let h = 0x811c9dc5;
   for (const zeichen of texte.join("\n")) h = Math.imul(h ^ (zeichen.codePointAt(0) ?? 0), 0x01000193) >>> 0;
   return h.toString(16).padStart(8, "0");
@@ -39,32 +43,57 @@ export function standVon(texte: readonly string[]): string {
 /** Dieser Befehl selbst ist kein Thema. */
 export const themen = (): readonly Umfang[] => umfang().filter((u) => u.id !== "eignung");
 
-export function fragenZu(u: Umfang): Eignungsfrage[] {
-  const texte = [...u.ausschluesse.map((text) => ({ text, folge: "abbruch" as const })), ...u.nichtUnterstuetzt.map((text) => ({ text, folge: "falsch" as const }))];
-  return texte.map((t, i) => ({ nr: i + 1, ...t }));
-}
+const passt = (deckt: Deckt, thema: string, fall: string): boolean => (deckt[thema] ?? []).some((anfang) => fall.startsWith(anfang));
+/** Alles, wonach gefragt werden muss. Was nicht als Hinweis bekannt ist, zählt als Ausschluss. */
+export const faelle = (u: Umfang): string[] => [...u.ausschluesse, ...u.nichtUnterstuetzt.filter((t) => !passt(NUR_HINWEIS, u.id, t))];
 
-export const standZu = (u: Umfang): string => standVon(fragenZu(u).map((f) => f.text));
-export const OHNE_BEFEHL_STAND = standVon(OHNE_BEFEHL);
+export function fragenZu(gewaehlt: readonly string[]): Eignungsfrage[] {
+  const teil = themen().filter((u) => gewaehlt.includes(u.id));
+  const mitFrist = teil.some((u) => JAHRESFRIST.includes(u.id));
+  const listen = BLOECKE.map((b) => ({
+    id: b.id, titel: b.titel,
+    punkte: b.punkte.map((p) => ({ text: p.text, themen: teil.filter((u) => faelle(u).some((f) => passt(p.deckt, u.id, f))).map((u) => u.id), frist: (mitFrist && p.frist) || null })),
+  }));
+  // Fälle ohne eigene Frage: mit dem Satz aus `umfang`, gleiche Sätze nur einmal
+  const gefragt = new Map<string, { text: string; themen: string[]; frist: null }>();
+  for (const u of teil) {
+    const punkte = faelle(u).filter((f) => !BLOECKE.some((b) => b.punkte.some((p) => passt(p.deckt, u.id, f)))).flatMap((text) => {
+      const schon = gefragt.get(text);
+      if (schon) { schon.themen.push(u.id); return []; }
+      const neu = { text, themen: [u.id], frist: null };
+      gefragt.set(text, neu);
+      return [neu];
+    });
+    listen.push({ id: u.id, titel: u.titel, punkte });
+  }
+  return listen.flatMap((l) => {
+    const punkte = l.punkte.filter((p) => p.themen.length > 0 || p.frist).map((p, i) => ({ buchstabe: String.fromCharCode(97 + i), ...p }));
+    return punkte.length === 0 ? [] : [{ id: `${l.id}-${pruefzeichen(punkte.map((p) => p.text)).slice(0, 4)}`, titel: l.titel, punkte }];
+  });
+}
 
 export function erstelleFragebogen(gewaehlt: readonly string[]): Fragebogen {
   const alle = themen();
   const unbekannt = gewaehlt.filter((id) => !alle.some((u) => u.id === id));
   if (unbekannt.length > 0) throw new SteuernFehler(`Das Thema „${unbekannt.join("“, „")}“ gibt es nicht. Möglich: ${alle.map((u) => u.id).join(", ")}.`);
-  const auswahl = gewaehlt.length === 0;
-  const teil = auswahl ? alle : alle.filter((u) => gewaehlt.includes(u.id));
-  const offen = { trifftZu: null, unsicher: null };
+  const ohneWahl = gewaehlt.length === 0;
+  const teil = ohneWahl ? alle : alle.filter((u) => gewaehlt.includes(u.id));
+  const fragen = fragenZu(gewaehlt);
   return {
     art: "eignungsfragen",
-    auswahl,
-    themen: teil.map((u) => ({ thema: u.id, titel: u.titel, fuerWen: u.fuerWen, jahre: u.jahre, stand: standZu(u), fragen: auswahl ? [] : fragenZu(u) })),
-    ohneBefehl: { stand: OHNE_BEFEHL_STAND, fragen: OHNE_BEFEHL.map((text, i) => ({ nr: i + 1, text, folge: "abbruch" })) },
-    vorlage: auswahl ? null : {
+    einstieg: !ohneWahl ? [] : [
+      ...EINSTIEG.map((e) => ({ frage: e.frage, auswahl: [{ text: "Ja", themen: [...e.themen] }] })),
+      { frage: "Willst du etwas davon erledigen?", auswahl: alle.filter((u) => !EINSTIEG.some((e) => e.themen.includes(u.id))).map((u) => ({ text: u.titel, themen: [u.id] })) },
+    ],
+    ohneBefehl: ohneWahl ? OHNE_BEFEHL : [],
+    themen: teil.map((u) => ({ thema: u.id, titel: u.titel, fuerWen: u.fuerWen, jahre: u.jahre, brauchtAuch: (BAUT_AUF[u.id] ?? []).filter((b) => !gewaehlt.includes(b)) })),
+    fragen,
+    vorlage: ohneWahl ? null : {
       format: EIGNUNG_FORMAT,
-      ohneBefehl: { stand: OHNE_BEFEHL_STAND, ...offen },
-      anderes: null,
-      frist: { finanzamtNenntTag: null, landUndForst: null, taetigkeitBeendet: null },
-      themen: teil.map((u) => ({ thema: u.id, jahr: null, stand: standZu(u), ...offen, fragen: [], belege: [] })),
+      jahr: null,
+      themen: teil.map((u) => ({ thema: u.id, fragen: [], belege: [] })),
+      antworten: Object.fromEntries(fragen.map((f) => [f.id, null])),
+      anderes: [],
     },
   };
 }
