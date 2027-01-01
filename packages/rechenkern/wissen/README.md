@@ -53,6 +53,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding mit Depot: Ob börsengehandelte Fonds im Umlaufvermögen steuerlich abgeschrieben werden dürfen. Das Programm tut es nicht.
 - Holding mit Depot: Ob in der Handelsbilanz zum Kurs am 31.12. die Kaufgebühren gehören, und in welche Posten Kryptowerte gehören. Auf die Steuer wirkt beides nicht.
 - Holding mit Depot: Zeilen für Fonds und ausländische Steuern in der Körperschaftsteuererklärung. Das BMF-Schreiben zum Investmentsteuergesetz und die zum Basiszins 2025 und 2026 wurden als Kopie bei Verbänden gelesen.
+- Aktienvergleich: Welche laufenden Kosten einer Holding, die nur Fonds hält, am Fonds hängen und deshalb nur zum Teil abziehbar sind (§ 21 InvStG). Den Teil nennt der Mensch.
+- Aktienvergleich: Ob private Gewinne mit Bitcoin aus Käufen ab 2027 steuerfrei bleiben. Das BMF plant eine Änderung (Entwurf vom 30.09.2026). Das Programm rechnet nach geltendem Recht und zeigt den Entwurf getrennt.
 - Holding: fast alle Zeilen in den Vordrucken zu Körperschaft- und Gewerbesteuer, für 2026 alle. Die Hilfe von „Mein ELSTER“ für 2026 gab es am 31.12.2026 noch nicht.
 - GmbH und UG: Ob ein Erinnerungswert von 1 € in der Handelsbilanz stehen bleiben darf. Das HGB nennt ihn nicht, belegt ist er für die Steuer (BFH VIII R 64/06). Das Programm übernimmt ihn, weil die Eröffnungsbilanz der Schlussbilanz des Vorjahres entsprechen muss (§ 252 Abs. 1 Nr. 1 HGB).
 - GmbH und UG: Ob die Nutzungsdauer von einem Jahr für Computer und Software (BMF-Schreiben vom 22.02.2022) auch in der Handelsbilanz gilt. Das Schreiben regelt nur die Steuer. Das Programm nimmt sie für neue Geräte nicht an und verlangt die tatsächliche Nutzungsdauer.

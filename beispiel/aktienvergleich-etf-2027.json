@@ -1,0 +1,30 @@
+{
+  "format": "steuern-aktienvergleich/1",
+  "name": "Timo Muster (erfunden)",
+  "startjahr": 2027,
+  "jahre": 10,
+  "anlage": {
+    "art": "aktienfonds",
+    "basiszins": "3"
+  },
+  "anlagebetrag": "150000,00",
+  "dividende": "1,5",
+  "kursentwicklung": "5",
+  "holding": {
+    "hebesatz": 410,
+    "laufendeKosten": "2000,00",
+    "davonFuerFonds": "100,00",
+    "gruendungskosten": "1500,00"
+  },
+  "freierPauschbetrag": "1000,00",
+  "ausschluss": {
+    "besondererFonds": false,
+    "finanzunternehmen": false,
+    "andereEinkuenfteHolding": false,
+    "geldAusEigenerGmbh": false,
+    "kredit": false,
+    "kirchensteuer": false,
+    "andereVerluste": false,
+    "wegzug": false
+  }
+}

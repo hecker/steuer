@@ -58,6 +58,26 @@ test("Immobilienvergleich: Text und JSON nennen dieselben Werte, alle Wege neben
   assert.match(stdout, /Geplante Gesetze:/);
 });
 
+test("Vergleich mit ETF, ausländischen Aktien und Bitcoin: Entwurf und dritter Weg stehen getrennt", () => {
+  const text = (name: string): string => {
+    const { status, stdout } = cli("aktienvergleich", beispiel(`aktienvergleich-${name}-2027.json`));
+    assert.equal(status, 0);
+    assert.match(stdout, /keine Empfehlung/);
+    return stdout;
+  };
+  const etf = text("etf");
+  assert.match(etf, /^Aktienfonds privat oder in der Holding/m);
+  assert.match(etf, /Vorabpauschale, versteuert im genannten Jahr/);
+  assert.doesNotMatch(etf, /Entwurf|Quellensteuer, einbehalten/);
+  const bitcoin = text("bitcoin");
+  assert.match(bitcoin, /Am Ende privat auf dem Konto +70\.015,00 €/);
+  assert.match(bitcoin, /Nur falls der Entwurf zu Kryptowerten Gesetz wird: .*Das ist geplant und gilt noch nicht/);
+  const ausland = text("ausland");
+  assert.match(ausland, /Steuer auf die Ausschüttung am Anfang +26\.111,25 € +26\.111,25 €/);
+  assert.match(ausland, /Bleibt das Geld in der Holding, liegen dort am Ende 174\.958,05 €\. Zuerst ausgeschüttet und wieder eingelegt wären es 127\.817,72 €/);
+  assert.match(ausland, /Ausländische Quellensteuer, einbehalten und davon angerechnet/);
+});
+
 test("Altersvorsorgedepot: Text und JSON nennen dieselben Werte und kein Versprechen", () => {
   const { status, stdout } = cli("altersvorsorgedepot", beispiel("altersvorsorgedepot-2027.json"));
   assert.equal(status, 0);

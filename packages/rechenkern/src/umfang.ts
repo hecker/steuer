@@ -3,8 +3,8 @@ import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
 import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
-import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
+import { AKTIEN_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
 import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "./altersvorsorgedepot/format.ts";
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
@@ -274,11 +274,17 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: Object.values(IMMOBILIENVERKAUF_AUSSCHLUESSE),
   },
   {
-    titel: "Aktien privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",
+    titel: "Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen",
     fuerWen: "Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu",
     jahre: unterstuetzteJahre("aktienvergleich"),
-    nichtUnterstuetzt: AKTIEN_NICHT_UNTERSTUETZT,
-    ausschluesse: Object.values(AKTIEN_AUSSCHLUESSE),
+    nichtUnterstuetzt: [...AKTIEN_NICHT_UNTERSTUETZT, ...ANLAGE_NICHT_UNTERSTUETZT],
+    ausschluesse: [
+      ...[AKTIEN_AUSSCHLUESSE.fonds, AKTIEN_AUSSCHLUESSE.auslaendischeAktien, AKTIEN_AUSSCHLUESSE.keineAktien].map((x) => `Nur bei deutschen Aktien: ${x}`),
+      ...Object.entries(AKTIEN_AUSSCHLUESSE).filter(([k]) => !["fonds", "auslaendischeAktien", "keineAktien"].includes(k)).map(([, x]) => x),
+      `Nur bei ausländischen Aktien: ${ANLAGE_AUSSCHLUESSE["auslaendische-aktien"].besondereGesellschaft}`,
+      `Nur bei Fonds: ${ANLAGE_AUSSCHLUESSE.aktienfonds.besondererFonds}`,
+      `Nur bei Bitcoin: ${ANLAGE_AUSSCHLUESSE.bitcoin.andereKryptovorgaenge}`,
+    ],
   },
   {
     titel: "Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen",

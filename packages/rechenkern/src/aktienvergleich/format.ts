@@ -10,13 +10,32 @@ export const AKTIEN_AUSSCHLUESSE = {
   keineAktien: "Anleihen, Zertifikate, Optionen, Edelmetalle oder Krypto statt Aktien",
   finanzunternehmen: "Eine Holding, die Banken oder Finanzdienstleistern gehört oder selbst eine Bank oder ein Finanzdienstleister ist (§ 8b Abs. 7 KStG)",
   andereEinkuenfteHolding: "Andere Einnahmen, Verluste oder Kosten der Holding als in dieser Datei",
-  geldAusEigenerGmbh: "Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste",
+  geldAusEigenerGmbh: "Geld, das noch in einer eigenen GmbH liegt und erst ausgeschüttet werden müsste. Geld, das schon in der Holding liegt, geht mit \"herkunft\": \"holding\"",
   kredit: "Aktienkauf auf Kredit",
   kirchensteuer: "Kirchensteuer",
   andereVerluste: "Verluste aus früheren Jahren oder aus anderen Geldanlagen",
   wegzug: "Wohnsitz oder Holding außerhalb Deutschlands, oder ein geplanter Wegzug",
 } as const;
 export type Aktienausschluss = keyof typeof AKTIEN_AUSSCHLUESSE;
+
+export const ANLAGEARTEN = ["aktien", "auslaendische-aktien", "aktienfonds", "mischfonds", "bitcoin"] as const;
+export type Anlageart = (typeof ANLAGEARTEN)[number];
+
+/** Diese Fragen gibt es nur bei der genannten Anlage. Sie ersetzen dort „fonds“, „auslaendischeAktien“ und „keineAktien“. */
+const FONDSFRAGEN = {
+  besondererFonds: "Immobilienfonds, andere Fonds ohne feste Aktienquote, Spezialfonds, geschlossene Fonds oder ein Fonds, dessen Art nicht belegt ist",
+} as const;
+export const ANLAGE_AUSSCHLUESSE = {
+  aktien: {},
+  "auslaendische-aktien": {
+    besondereGesellschaft: "REITs, Fonds, Aktien aus mehreren Ländern mit verschiedenen Sätzen oder eine niedrig besteuerte Gesellschaft, für die das Außensteuergesetz gilt",
+  },
+  aktienfonds: FONDSFRAGEN,
+  mischfonds: FONDSFRAGEN,
+  bitcoin: {
+    andereKryptovorgaenge: "Staking, Lending, Mining, Tausch in andere Kryptowerte, Bitcoin-Zertifikate oder andere private Verkäufe im selben Jahr (§ 23 EStG)",
+  },
+} as const satisfies Record<Anlageart, Record<string, string>>;
 
 export const AKTIEN_NICHT_UNTERSTUETZT: readonly string[] = [
   "Beteiligungen ab 1 % an einer Firma, auch nur für kurze Zeit. Privat gilt dann § 17 EStG",
@@ -27,17 +46,38 @@ export const AKTIEN_NICHT_UNTERSTUETZT: readonly string[] = [
   "Andere Gründe für oder gegen eine Holding, z. B. Haftung, Erbschaft, Aufwand und Kosten der Auflösung",
 ];
 
+/** Kommt nur bei Fonds, ausländischen Aktien, Bitcoin und Geld aus der Holding dazu. */
+export const ANLAGE_NICHT_UNTERSTUETZT: readonly string[] = [
+  "Abzug statt Anrechnung ausländischer Steuer und ihre Erstattung durch das andere Land",
+  "Wechselkurse, Kosten in Kryptowerten, Kauf und Verkauf von Fonds oder Bitcoin während der Laufzeit",
+  "Steuerliche Abschreibungen der Holding auf gefallene Kurse vor dem Verkauf",
+];
+
+export type Vergleichsanlage =
+  | { art: "aktien" }
+  | { art: "auslaendische-aktien"; quellensteuer: Prozent; anrechenbar: Prozent }
+  | { art: "aktienfonds" | "mischfonds"; basiszins: number }
+  | { art: "bitcoin"; steuersatz: Prozent };
+
+/** Wo das Geld zu Beginn liegt. „holding“: als Gewinn in der Holding, privat kommt es erst nach einer Ausschüttung an. */
+export const GELDHERKUNFT = ["privat", "holding"] as const;
+export type Geldherkunft = (typeof GELDHERKUNFT)[number];
+
 export interface Aktienvergleichsdatei {
   name: string;
   startjahr: number;
   jahre: number;
-  /** Eigenes, schon versteuertes Geld. Privat angelegt oder als Einlage in die Holding */
+  anlage: Vergleichsanlage;
+  herkunft: Geldherkunft;
+  /** Bei Herkunft „privat“ eigenes, schon versteuertes Geld: privat angelegt oder als Einlage in die Holding */
   anlagebetrag: Cent;
   /** Annahmen je Jahr, als Anteil am Wert zu Jahresbeginn */
   dividende: Prozent;
   kursentwicklung: number;
   hebesatz: number;
   laufendeKosten: Cent;
+  /** Teil der laufenden Kosten, der direkt am Fonds hängt (§ 21 InvStG) */
+  davonFuerFonds: Cent;
   gruendungskosten: Cent;
   freierPauschbetrag: Cent;
 }
