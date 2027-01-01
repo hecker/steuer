@@ -51,6 +51,7 @@
 | **Übersicht aller Fristen für Person, Betrieb und Gesellschaften, mit Stand je Jahr und Kalenderdatei** | Alle, die für sich, ein Einzelunternehmen und kleine GmbHs oder UGs mehrere Fristen im Blick behalten wollen | 2025, 2026, 2027 |
 | **Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen** | Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr | 2027 |
 | **Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung** | Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding | 2025, 2026, 2027 |
+| **Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr** | Privatpersonen, die ein fertiges Haus oder eine Wohnung in Deutschland kaufen, zum Selbstbewohnen, Vermieten oder beides. Das Jahr meint den Kaufvertrag | 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -1306,6 +1307,46 @@
 - Anteile an derselben Firma kamen zu verschiedenen Preisen zu dir, und ein Teil davon ist heute weniger wert als bezahlt. Gewinn und Verlust werden dann nicht verrechnet (BMF-Schreiben vom 15.12.2026, Tz. 6.1.4).
 - Du hast in den letzten sieben Jahren einen Betrieb, einen Teil davon oder einen Anteil an einer GbR oder KG ohne Steuer in eine GmbH eingebracht. Der Umzug kann dann weitere Steuer auslösen (§ 22 Abs. 1 UmwStG).
 - Auch die Firma verlegt ihren Sitz laut Gesellschaftsvertrag ins Ausland, oder sie wird rund um den Umzug aufgelöst oder umgewandelt (§ 17 Abs. 4 und 5 EStG).
+
+</details>
+
+**Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr**
+
+- Kaufverträge vor 2026. Der Steuersatz richtet sich nach dem Tag des Vertrags und kann sich in den Ländern noch ändern
+- Kaufpreis oder Kredit über 5.000.000 €
+- Anlagen für einen Betrieb auf dem Grundstück und Solaranlagen
+- Möbel, Küche und anderes Inventar in einer vermieteten Wohnung. Sie brauchen eine eigene Abschreibung
+- Reparaturen an der vermieteten Wohnung in den ersten drei Jahren, die zusammen über 15 % der Kosten des Gebäudes liegen, und größere Umbauten
+- Kredite, die bei Vermietung auch Umzug, Möbel, Auto oder anderes Privates bezahlen
+- Kredite ohne laufende Tilgung und Raten am 2. bis 10., am 29. oder am 30. des Monats, wenn das nicht der letzte Tag ist
+- Höherer Wert für Notar und Grundbuch, wenn der Kaufpreis unter dem Verkehrswert liegt (§ 47 Satz 3 GNotKG)
+- Weitere Kosten beim Notar, z. B. Treuhandauftrag der alten Bank, Vollmachten, Genehmigungen, Kopien, Fahrten und Arbeit außerhalb der Geschäftszeit
+- Zinsen vor der ersten vollen Auszahlung, Bereitstellungszinsen, Vorfälligkeitsentschädigung, Umschuldung und Zinsen nach der Zinsbindung
+- Energetische Sanierung, die vor 2027 fertig wurde oder deren Maßnahmen in verschiedenen Jahren enden, und die 50 % für die Energieberatung
+- Kirchensteuer, andere Steuerermäßigungen und künftige Änderungen von Tarif und Gesetz. Gerechnet wird mit dem Tarif 2026
+- Steuer je Person, wenn mehrere Käufer keine gemeinsame Erklärung abgeben. Den Überschuss teilt der Befehl „feststellung“ auf
+- Wertsteigerung, Verkauf, Vergleich mit Mieten und die Frage, ob sich der Kauf lohnt
+- Förderkredite und Zuschüsse, auch der Zuschuss in Thüringen zur Grunderwerbsteuer beim ersten Eigenheim
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Das Gebäude ist noch nicht fertig, oder du kaufst ein Grundstück und lässt darauf bauen. Dann kann auch der Bauvertrag Grunderwerbsteuer auslösen
+- Kauf in der Zwangsversteigerung oder Tausch
+- Erbbaurecht, oder zum Kauf gehören nur Anteile an einer Gesellschaft
+- Kauf unter Wert, z. B. von den Eltern. Der geschenkte Teil gehört in den Befehl „schenkung“, die Abschreibung folgt dann anderen Regeln
+- Der Verkäufer behält ein Wohnrecht oder Nießbrauch, oder ein Teil des Preises ist eine Rente oder Rate
+- Eine GmbH, GbR oder andere Gesellschaft kauft oder verkauft, oder der Kauf gehört zu einem Betrieb
+- Mehrere Verkäufer, zu denen ein Käufer unterschiedlich verwandt ist
+- Das Haus liegt im Ausland oder in mehreren Bundesländern, oder ein Käufer wohnt im Ausland
+- Auf den Kaufpreis kommt Umsatzsteuer
+- Im Gebäude sind Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis, oder ein Arbeitszimmer, das abgesetzt werden soll
+- Erhöhte Abschreibung als Denkmal oder im Sanierungsgebiet, oder Sonderabschreibung für neue Mietwohnungen (§ 7b EStG)
+- Kredit in fremder Währung, mit veränderlichem Zins, mit Auszahlung in Teilen oder mit Bausparvertrag oder Versicherung zur Tilgung
+- Vermietung als Ferienwohnung, auf kurze Zeit oder nicht auf Dauer
+- Miete unter 66 % der ortsüblichen Miete
+- Die vermieteten Räume sollen vorher oder zwischendurch selbst genutzt oder kostenlos überlassen werden
+- Abschreibung nach einem Gutachten über eine kürzere Nutzungsdauer
+- Haus mit eigener und vermieteter Wohnung, bei dem der Kaufpreis anders als nach der Wohnfläche verteilt werden soll
 
 </details>
 
