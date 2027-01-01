@@ -15,6 +15,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `e-rechnung-2026.xml` | erhaltene XRechnung mit Rabatt: `pnpm steuern rechnung beispiel/e-rechnung-2026.xml` |
 | [`konto/`](../packages/cli/beispiel/konto) | Webstudio, März 2026: Buchungen und derselbe Kontoauszug als CAMT.053 und CSV, mit eingebauten Fehlern, dazu eine Kreditkarte, aus einem PDF übertragen |
 | `anteilstausch-2026.json` | Gründerin bringt 70 % ihrer GmbH zum Buchwert in ihre Holding ein, dazu drei geplante Schritte |
+| `firmenverkauf-2026.json` | Gründerin verkauft ihre ganze GmbH aus dem Privatvermögen |
+| `firmenverkauf-holding-2027.json` | Holding verkauft eingebrachte Anteile in der Sperrfrist, zusammen mit `anteilstausch-2026.json` |
+| `beteiligungswechsel-2027.json` | Investor steigt in drei Schritten auf 60 %, die GmbH hat alte Verluste |
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
@@ -294,3 +297,20 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Finanzamt: 4.933 (abgerundet) + 271,36 + 264,06 = **5.468,42 €**, am Tag der Auszahlung, Montag, 15.06.2026
 - Ben privat, fester Satz: (8.000 − 1.000) × 25 % = 1.750 € und 96,25 € Soli = **1.846,25 €**
 - Ben privat, Teileinkünfte: 60 % von 8.000 minus 60 % von 500 = 4.500 €. Tarif 2026 auf 34.500 € minus Tarif auf 30.000 €: 5.520 − 4.217 = **1.303 €**
+
+**Firmenverkauf privat 2026:** 500.000 − 10.000 − 25.000 = 465.000 € Gewinn. Davon 60 % = 279.000 €. Der Freibetrag von 9.060 € ist weg, weil mehr als 45.160 € zu versteuern sind.
+
+- **Einkommensteuer:** ohne Verkauf 42 % × 80.000 − 11.135,63 = 22.464 €, mit Verkauf 45 % × 359.000 − 19.470,38 = 142.079 €. Mehr: 119.615 €
+- **Soli:** ohne Verkauf 11,9 % × (22.464 − 20.350) = 251,56 €, mit Verkauf 5,5 % × 142.079 = 7.814,34 €. Mehr: 7.562,78 €
+- **Bleibt:** 490.000 − 127.177,78 = **362.822,22 €**
+
+**Firmenverkauf der Holding 2027:** 1.050.000 − 20.000 − 17.500 = 1.012.500 € Gewinn. Davon 5 % = 50.625 €, minus 6.000 € laufender Verlust = 44.625 €.
+
+- **Steuer der Holding:** 15 % = 6.693 €, Soli 368,11 €, Gewerbesteuer 44.600 × 3,5 % = 1.561 €, mal 410 % = 6.400,10 €. Zusammen 13.461,21 €, es bleiben **1.016.538,79 €**
+- **Sperrfrist:** Am 15.02.2027 ist noch kein volles Jahr seit dem 02.03.2026 vorbei. Der Gründer versteuert rückwirkend 720.000 − 2.500 − 17.500 = 700.000 €, davon 60 % = 420.000 €
+
+**Beteiligungswechsel 2027:** Der Investor hat erst 6.250 von 31.250 € = 20 %, dann 11.250 € = 36 %, dann 30.000 von 50.000 € = 60 %. Erst der dritte Schritt geht über 50 %.
+
+- **Stille Reserven:** 750.000 − 50.000 = 700.000 €
+- **Körperschaftsteuer:** 200.000 € laufender und 900.000 € alter Verlust, minus 700.000 € = **400.000 €** fallen weg
+- **Gewerbesteuer:** 195.000 + 870.000 − 700.000 = **365.000 €** fallen weg

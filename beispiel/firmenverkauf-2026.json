@@ -1,0 +1,31 @@
+{
+  "format": "steuern-firmenverkauf/1",
+  "gesellschaft": "Birkenblatt Software GmbH (erfunden)",
+  "verkaeufer": "privat",
+  "stammkapital": "25000,00",
+  "nennbetrag": "25000,00",
+  "uebergang": "2026-09-30",
+  "kaufpreis": "500000,00",
+  "verkaufskosten": "10000,00",
+  "anschaffungskosten": "25000,00",
+  "privat": { "hoechsterAnteil": "100", "zusammen": false, "zuVersteuern": "80000,00" },
+  "ausschluss": {
+    "raten": false,
+    "preisOffen": false,
+    "rueckbeteiligung": false,
+    "andereZahlungen": false,
+    "nichtMarktpreis": false,
+    "ausland": false,
+    "eigeneAnteile": false,
+    "einlageOffen": false,
+    "geldAusEinlagen": false,
+    "darlehenOderBuergschaft": false,
+    "treuhand": false,
+    "weitereVerkaeufe": false,
+    "betriebsvermoegen": false,
+    "geschenktOderGeerbt": false,
+    "ausEinbringung": false,
+    "mitarbeiteranteile": false,
+    "besondereSteuer": false
+  }
+}
