@@ -1,0 +1,28 @@
+{
+  "jahr": 2027,
+  "thema": "abgabe",
+  "quellen": {
+    "ao90": {"titel": "§ 90 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__90.html", "geprueft": "2027-01-01"},
+    "ao109": {"titel": "§ 109 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__109.html", "geprueft": "2027-01-01"},
+    "ao150": {"titel": "§ 150 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__150.html", "geprueft": "2027-01-01"},
+    "ao153": {"titel": "§ 153 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__153.html", "geprueft": "2027-01-01"},
+    "ao162": {"titel": "§ 162 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__162.html", "geprueft": "2027-01-01"},
+    "aeao150": {"titel": "Anwendungserlass zur Abgabenordnung (AEAO) 2026, zu § 150", "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-150/inhalt.html", "geprueft": "2027-01-01"},
+    "aeao153": {"titel": "Anwendungserlass zur Abgabenordnung (AEAO) 2026, zu § 153", "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Zweiter-Abschnitt/Zweiter-Unterabschnitt/Paragraf-153/inhalt.html", "geprueft": "2027-01-01"},
+    "ustg15": {"titel": "§ 15 UStG", "url": "https://www.gesetze-im-internet.de/ustg_1980/__15.html", "geprueft": "2027-01-01"},
+    "vordruck2026": {"titel": "BMF-Schreiben vom 29.12.2025, Vordruckmuster USt 1 A und Anleitung USt 1 E für 2026 (III C 3 - S 7344/00039/007/036)", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf?__blob=publicationFile&v=7", "geprueft": "2027-01-01"}
+  },
+  "werte": {
+    "wahrheitsgemaess": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Angaben in einer Steuererklärung müssen wahr sein, nach bestem Wissen und Gewissen", "quelle": "ao150", "stelle": "Abs. 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "vollstaendig": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Alles, was für die Steuer wichtig ist, muss vollständig und wahrheitsgemäß offengelegt werden", "quelle": "ao90", "stelle": "Abs. 1 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "anmeldungIstErklaerung": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Auch die Umsatzsteuer-Voranmeldung ist eine Steuererklärung. Die Steuer darin rechnest du selbst aus", "quelle": "aeao150", "stelle": "Erläuterung zur Umsatzsteuer-Jahreserklärung und Voranmeldung", "geprueft": "2027-01-01", "status": "belegt"},
+    "berichtigen": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Merkst du später, dass etwas falsch war oder fehlte und dadurch zu wenig Steuer herauskommen kann, musst du das unverzüglich anzeigen und richtigstellen", "quelle": "ao153", "stelle": "Abs. 1 Satz 1 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "vorlaeufigeAngaben": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Der Erlass kennt vorläufige Angaben, wenn der Sachverhalt noch nicht abschließend bekannt ist und du keine Frist versäumen willst. Die Berichtigung kann dann später nachfolgen", "quelle": "aeao153", "stelle": "Abschnitt „Zeitpunkt der Anzeige und Berichtigung“", "geprueft": "2027-01-01", "status": "belegt"},
+    "fristVerlaengerbar": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Das Finanzamt kann Fristen für Steuererklärungen verlängern", "quelle": "ao109", "stelle": "Abs. 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "finanzamtSchaetzt": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Kann das Finanzamt die Grundlagen der Steuer nicht ermitteln, schätzt es selbst", "quelle": "ao162", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "vorsteuerMitRechnung": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Vorsteuer aus einer Rechnung gibt es erst, wenn du die Rechnung hast", "quelle": "ustg15", "stelle": "Abs. 1 Satz 1 Nr. 1 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
+    "schaetzungImFormular": {"wert": null, "einheit": "", "text": "Ob und wo du eine eigene Schätzung in der Voranmeldung angeben musst. Im Vordruck für 2026 gibt es Zeile 55, Kennzahl 500, für ergänzende Angaben. Dass sie für eigene Schätzungen gedacht ist, steht dort nicht", "quelle": "vordruck2026", "stelle": "Zeile 55", "geprueft": "2027-01-01", "status": "offen"},
+    "schaetzungErlaubt": {"wert": null, "einheit": "", "text": "Wann du selbst schätzen darfst und wie genau die Schätzung sein muss. Eine allgemeine amtliche Regel dafür haben wir nicht gefunden", "quelle": "ao150", "stelle": "Abs. 2", "geprueft": "2027-01-01", "status": "offen"}
+  },
+  "zeilen": {}
+}

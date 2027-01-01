@@ -3,7 +3,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, renameSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { leseFragen, ladeBestand } from "../src/daten.ts";
+import { leseFragen } from "@steuern/rechenkern";
+import { ladeBestand } from "../src/daten.ts";
 import { Lesefehler, MAX_BYTES, durchsuche, liesText, oeffneOrdner } from "@steuern/umgebung";
 import { neuerOrdner } from "./hilfe.ts";
 

@@ -32,7 +32,7 @@ test("Offenlegung: RTF erst nach Feststellung und Unterschrift, Hinweise getrenn
   // Der erste Tag nach dem Stichtag liegt für jeden Testlauf in der Vergangenheit oder ist heute.
   const fertig = join(ordner, "fertig.json");
   writeFileSync(fertig, JSON.stringify({ ...JSON.parse(readFileSync(datei, "utf8")), festgestelltAm: "2027-01-01", unterzeichnetAm: "2027-01-01" }));
-  const { status, stdout, stderr } = cli("offenlegung", fertig, ...anlage, "--rtf");
+  const { status, stdout, stderr } = cli("offenlegung", fertig, ...anlage, "--rtf", "--ohne-auszug", "Konto von Hand verglichen");
   assert.equal(status, 0, stderr);
   assert.match(stdout, /^\{\\rtf1[^]*\}\n$/);
   assert.match(stderr, /lädt nichts hoch/);

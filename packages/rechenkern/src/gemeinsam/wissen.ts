@@ -29,6 +29,7 @@ import koerperschaftsteuer2026 from "../../wissen/2026/koerperschaftsteuer.json"
 import krypto2026 from "../../wissen/2026/krypto.json" with { type: "json" };
 import rechnung2026 from "../../wissen/2026/rechnung.json" with { type: "json" };
 import umsatzsteuer2026 from "../../wissen/2026/umsatzsteuer.json" with { type: "json" };
+import abgabe2027 from "../../wissen/2027/abgabe.json" with { type: "json" };
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
@@ -138,6 +139,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
+  // Die Regeln zur Abgabe gelten für heute, nicht für ein Steuerjahr. Der Erlass ist in der Fassung 2026 gelesen.
+  { ...abgabe2027, jahr: 2025 }, { ...abgabe2027, jahr: 2026 }, abgabe2027,
 ];
 
 export class Wissen {
@@ -175,6 +178,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   schenkung: "Schenkung- und Erbschaftsteuer",
   auskunft: "Verbindliche Auskunft",
   offenlegung: "Offenlegung",
+  abgabe: "Prüfung vor der Abgabe",
   vermietung: "Anlage V",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",

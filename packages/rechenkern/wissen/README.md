@@ -92,6 +92,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
+- Abgabe: Ob und wo eine eigene Schätzung in der Voranmeldung anzugeben ist. Zeile 55 (Kennzahl 500) im Vordruck für 2026 ist für ergänzende Angaben, nennt eigene Schätzungen aber nicht. Die Vordrucke für 2025 und 2027 sind dazu nicht geprüft.
+- Abgabe: Wann ein Steuerpflichtiger selbst schätzen darf und wie genau. Der Anwendungserlass (zu § 153 AO) kennt vorläufige Angaben, um keine Frist zu versäumen, nennt aber keine Voraussetzungen. Das Programm erstellt mit Schätzungen keine Datei zum Abgeben.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 

@@ -85,3 +85,7 @@ export * from "./offenlegung/format.ts";
 export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
 export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
 export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
+export * from "./abgabe/format.ts";
+export { FRAGENDATEI, frageAb, fragenBetreffen, leseFragen } from "./abgabe/fragen.ts";
+export { type Getrennt, type Schaetzung, schaetzungText, trenneSchaetzungen } from "./abgabe/schaetzung.ts";
+export { pruefeAbgabe } from "./abgabe/abgabe.ts";

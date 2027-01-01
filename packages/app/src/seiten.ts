@@ -1,6 +1,6 @@
 import {
-  type Anteil, type Buchung, type Cent, type EinnahmenAusgaben, type EuerPosition, NIE_ENTHALTEN, type Nachweisstand, type Position, type Posten, type Tag, type Urteil, type Verlauf, type Zeitraumstand,
-  alsText, bisMonat, tagAlsText, tageZwischen, umfang,
+  type Anteil, type Buchung, type Cent, type EinnahmenAusgaben, type EuerPosition, NIE_ENTHALTEN, type Nachweisstand, type Position, type Posten, type Schaetzung, type Tag, type Urteil, type Verlauf, type Zeitraumstand,
+  alsText, bisMonat, frageAb, schaetzungText, tagAlsText, tageZwischen, umfang,
 } from "@steuern/rechenkern";
 import { type Stand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { type Aufgabe, aufgaben } from "./aufgaben.ts";
@@ -121,6 +121,7 @@ ${datei?.art === "betrieb" && html`<nav aria-label="Bereiche">${wege.map(([weg, 
 </header>
 ${r.stand?.fehlerhaft && html`<p class="band warnung" data-fremd><strong>Achtung:</strong> ${fehlerhaftText(r.stand.fehlerhaft)}</p>`}
 ${r.beispiel && html`<p class="band">Beispiel mit erfundenen Zahlen, gerechnet für den ${datum(r.bestand.heute)}.</p>`}
+${datei && datei.art !== "kaputt" && datei.schaetzungen.length > 0 && html`<p class="band warnung"><strong>Vorläufig:</strong> In dieser Datei ${datei.schaetzungen.length === 1 ? "ist 1 Angabe" : `sind ${datei.schaetzungen.length} Angaben`} geschätzt. Zahlen daraus noch nicht abgeben. <a href="${datei.art === "betrieb" ? adresse("/offen", { datei: datei.pfad }) : ""}#schaetzungen">Was geschätzt ist</a></p>`}
 <main id="inhalt" tabindex="-1">
 ${datei && html`<p class="ort">${r.bestand.dateien.length > 1 && html`<a href="./">Alle Dateien</a><span aria-hidden="true"> / </span>`}<span data-fremd>${dateiname(r.bestand.dateien, datei)}</span></p>`}
 ${inhalt}
@@ -313,6 +314,13 @@ const belegWeg = (d: Betrieb): Buchung[] => d.buchhaltung.buchungen.filter((b) =
 const programmhinweise = (d: Betrieb): string[] => [...new Set([...d.hinweise, ...(d.euer?.hinweise ?? [])])].filter((t) => !d.klaeren.includes(t));
 
 /** Alles Offene mit dem Weg zur Stelle, an der es steht */
+function schaetzungsblock(schaetzungen: readonly Schaetzung[]): Html | false {
+  return schaetzungen.length > 0 && abschnitt("Geschätzte Angaben", html`<p>Kommt der Beleg, ersetzt er die Schätzung. Dann fällt der Eintrag hier weg.</p><div data-fremd>${punkte(schaetzungen.map((s) => schaetzungText(s)))}</div>`, "schaetzungen");
+}
+
+/** Was sicher erst nach dem Zeitraum wichtig wird, hält ihn nicht auf. */
+const bisEnde = <T>(liste: readonly T[], ab: (x: T) => Tag | null, bis: Tag): T[] => liste.filter((x) => (ab(x) ?? bis) <= bis);
+
 function offeneListe(d: Betrieb): Html[] {
   const unbezahlt = new Set(d.offeneZahlungen.map((o) => o.id));
   // Was schon als Rechnung ohne Zahlung zählt, nicht noch einmal als Hinweis zählen
@@ -321,6 +329,7 @@ function offeneListe(d: Betrieb): Html[] {
     liste.length === 0 ? [] : [html`<a href="${adresse("/offen", { datei: d.pfad })}#${anker}">${liste.length === 1 ? `1 ${eins}` : `${liste.length} ${viele}`}</a>`];
   return [
     ...zahl(d.klaeren, "angaben", "Angabe zur Umsatzsteuer klären", "Angaben zur Umsatzsteuer klären"),
+    ...zahl(d.schaetzungen, "schaetzungen", "geschätzte Angabe", "geschätzte Angaben"),
     ...zahl(d.fragen, "fragen", "offene Frage", "offene Fragen"),
     ...zahl(d.offeneZahlungen, "zahlungen", "Rechnung ohne Zahlung", "Rechnungen ohne Zahlung"),
     ...zahl(ohneBeleg(d), "ohne-beleg", "Buchung ohne Beleg", "Buchungen ohne Beleg"),
@@ -331,28 +340,32 @@ function offeneListe(d: Betrieb): Html[] {
 }
 
 /** Was in den Buchungen dieses Zeitraums noch fehlt. Offene Fragen und unklare Angaben gelten für die ganze Datei. */
-function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: Buchung[]; weg: Buchung[]; unbezahlt: Buchung[] } {
+export function vorDemAbsenden(d: Betrieb, z: Zeitraumstand): { anzahl: number; ohne: Buchung[]; weg: Buchung[]; unbezahlt: Buchung[]; fragen: Frage[]; geschaetzt: Schaetzung[] } {
   const ids = new Set(z.voranmeldung?.positionen.flatMap((p) => p.buchungen));
   const ohne = ohneBeleg(d).filter((b) => ids.has(b.id));
   const weg = belegWeg(d).filter((b) => ids.has(b.id));
   // Das Programm nennt, was ohne Zahlungstag fehlt. Hier zählt nur, was bis zum Ende des Zeitraums berechnet wurde.
   const fehlt = new Set(z.voranmeldung?.hinweise.flatMap((t) => NICHT_ENTHALTEN.exec(t)?.[2]?.split(", ") ?? []));
   const unbezahlt = d.offeneZahlungen.filter((o) => fehlt.has(o.id) && o.rechnungsdatum <= z.zeitraum.bis).flatMap((o) => d.nachId.get(o.id) ?? []);
-  return { anzahl: ohne.length + weg.length + unbezahlt.length + d.fragen.length + d.klaeren.length, ohne, weg, unbezahlt };
+  const fragen = bisEnde(d.fragen, (f) => frageAb(f.text), z.zeitraum.bis);
+  const geschaetzt = bisEnde(d.schaetzungen, (s) => s.ab, z.zeitraum.bis);
+  return { anzahl: ohne.length + weg.length + unbezahlt.length + fragen.length + geschaetzt.length + d.klaeren.length, ohne, weg, unbezahlt, fragen, geschaetzt };
 }
 
 function klaerliste(d: Betrieb, z: Zeitraumstand): Html {
-  const { anzahl, ohne, weg, unbezahlt } = vorDemAbsenden(d, z);
-  if (anzahl === 0) return html`<p>Zu diesem Zeitraum ist in den Dateien nichts als offen erkennbar.</p>`;
+  const { anzahl, ohne, weg, unbezahlt, fragen, geschaetzt } = vorDemAbsenden(d, z);
+  const konto = html`<p>Den Kontoauszug sieht die App nicht. Ob alles erklärt ist, prüft dein Agent mit <code>pnpm steuern abgabe</code>.</p>`;
+  if (anzahl === 0) return html`<p>Zu diesem Zeitraum ist in den Dateien nichts als offen erkennbar.</p>${konto}`;
   const offen = adresse("/offen", { datei: d.pfad });
   const namen = (liste: readonly Buchung[], anker: string): Html => html`${liste.slice(0, 5).map((b, i) => html`${i > 0 && ", "}<a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a>`)}${liste.length > 5 && html` und <a href="${offen}#${anker}">${liste.length - 5} weitere</a>`}`;
-  return punkte([
+  return html`${punkte([
+    ...(geschaetzt.length === 0 ? [] : [html`<a href="${offen}#schaetzungen">${geschaetzt.length === 1 ? "1 geschätzte Angabe" : `${geschaetzt.length} geschätzte Angaben`}</a>, der Beleg fehlt noch`]),
     ...(d.klaeren.length === 0 ? [] : [html`<a href="#angaben">${d.klaeren.length === 1 ? "1 Angabe" : `${d.klaeren.length} Angaben`}</a> zu Zeitraum und Frist, siehe oben`]),
     ...(unbezahlt.length === 0 ? [] : [html`Ohne Zahlungstag und deshalb nicht enthalten: ${namen(unbezahlt, "zahlungen")}. Schon bezahlt? Dann ändert sich das Ergebnis.`]),
     ...(ohne.length === 0 ? [] : [html`Kein Beleg genannt: ${namen(ohne, "ohne-beleg")}`]),
     ...(weg.length === 0 ? [] : [html`Beleg nicht im Ordner: ${namen(weg, "beleg-weg")}`]),
-    ...(d.fragen.length === 0 ? [] : [html`<a href="${offen}#fragen">${d.fragen.length === 1 ? "1 offene Frage" : `${d.fragen.length} offene Fragen`}</a> zum ganzen Jahr`]),
-  ]);
+    ...(fragen.length === 0 ? [] : [html`<a href="${offen}#fragen">${fragen.length === 1 ? "1 offene Frage" : `${fragen.length} offene Fragen`}</a> zum ganzen Jahr`]),
+  ])}${konto}`;
 }
 
 export function uebersicht(r: Rahmen, d: Betrieb): Html {
@@ -588,10 +601,11 @@ export function offenes(r: Rahmen, d: Betrieb): Html {
   const programm = programmhinweise(d);
   const datei = `${r.bestand.wurzel}/${d.pfad}`;
   const filter = (nur: string): string => adresse("/buchungen", { datei: d.pfad, nur });
-  const leer = d.fragen.length + zahlungen.length + kein.length + weg.length + d.ungebucht.length + programm.length + d.klaeren.length === 0;
+  const leer = d.fragen.length + d.schaetzungen.length + zahlungen.length + kein.length + weg.length + d.ungebucht.length + programm.length + d.klaeren.length === 0;
   return geruest(r, "Offen", d, "/offen", html`${titelblock("Offen", "Offene Fragen und fehlende Belege können die Zahlen noch ändern.")}
 ${klaerung(d, auftrag(`Klär mit mir die Angaben zur Umsatzsteuer in „${datei}“. Rate nicht, frag mich. Das Programm meldet: ${d.klaeren.map(ohneVorsatz).join(" ")}`))}
 ${leer && abschnitt("Alles da", html`<p>In den Dateien ist nichts als offen erkennbar.</p>`)}
+${schaetzungsblock(d.schaetzungen)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", html`<ul class="zeilen">${d.fragen.map((f) => { const dazu = passendZurFrage(d, f.text); return html`<li><p data-fremd>${f.text}</p>${dazu.length > 0 && html`<p class="leise">Vielleicht gemeint: ${dazu.map((b, i) => html`${i > 0 && ", "}<a href="${buchungsadresse(d, b.id)}" data-fremd>${b.text}</a>`)}</p>`}</li>`; })}</ul>
 <p class="leise">Aus <span data-fremd>${[...new Set(d.fragen.map((f) => f.quelle))].join(", ")}</span></p>${auftrag(`Geh mit mir die offenen Punkte in „${d.fragen[0]?.quelle ?? ""}“ einzeln durch und trag meine Antworten in „${datei}“ ein.`)}`, "fragen")}
 ${zahlungen.length > 0 && abschnitt("Rechnungen ohne Zahlung", html`<p>Schon bezahlt? Dann fehlt nur der Tag vom Kontoauszug in der Buchung.</p>
@@ -624,6 +638,7 @@ export function holding(r: Rahmen, d: Holding): Html {
   const wort = a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag";
   return geruest(r, "Holding", d, null, html`${titelblock(`Jahresabschluss ${d.jahr}`, heute <= `${d.jahr}-12-31` ? "Vorläufig, das Jahr läuft noch." : null)}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], heute, null))}
+${schaetzungsblock(d.schaetzungen)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
 ${abschnitt(wort, html`<p class="gross">${geld(a.jahresergebnisCent, "holding.jahresergebnisCent", alsText(Math.abs(a.jahresergebnisCent)))}</p>
 ${a.annahmen.length > 0 && html`<p>Gerechnet mit diesen Annahmen:</p><div data-fremd>${punkte(a.annahmen.map((x) => `${x.thema}: ${x.text}`))}</div>`}`)}
@@ -659,6 +674,7 @@ export function anteilstausch(r: Rahmen, d: Tausch): Html {
   const bis = t.sperrfrist && `Sperrfrist bis ${tagAlsText(t.sperrfrist.ende)}${t.sperrfrist.stand === "vorbei" ? ", vorbei" : ""}`;
   return geruest(r, "Anteilstausch", d, null, html`${titelblock("Anteile in der Holding", [SPERRE[t.buchwert.ergebnis], bis].filter(Boolean).join(". "))}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], r.bestand.heute, null))}
+${schaetzungsblock(d.schaetzungen)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}
 ${v && abschnitt(v.sicher ? v.weitere.length > 0 ? "Wenn die Nachweise wirklich fehlen" : "Wenn der Nachweis wirklich fehlt" : "Wenn der späte Nachweis nicht zählt", html`<div data-fremd>${punkte(v.folgen)}</div>${v.gewinn && v.steuerpflichtig && html`<p>Einbringungsgewinn II: ${vonBis(v.gewinn.von, v.gewinn.bis, "tausch.versaeumnis.gewinn.von", "tausch.versaeumnis.gewinn.bis")}, davon steuerpflichtig ${vonBis(v.steuerpflichtig.von, v.steuerpflichtig.bis, "tausch.versaeumnis.steuerpflichtig.von", "tausch.versaeumnis.steuerpflichtig.bis")}.</p>`}<h3>Das ist noch möglich</h3><div data-fremd>${punkte(v.nochMoeglich)}</div>`)}
 ${z && abschnitt("Sofort zu versteuern", html`<p>Die Gegenleistung ist um ${geld(z.uebersteigendCent, "tausch.zwischenwert.uebersteigendCent")} zu hoch. Die Holding setzt die Anteile deshalb mit ${geld(z.ansatzCent, "tausch.zwischenwert.ansatzCent")} an.</p>

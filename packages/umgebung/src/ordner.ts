@@ -128,3 +128,14 @@ export function liesText(wurzel: string, relativ: string): Gelesen {
     throw new Lesefehler("Die Datei ist nicht als UTF-8 gespeichert.");
   }
 }
+
+/** Namen der Dateien neben dieser Datei, die zum Muster passen. Auch Links: Sie still zu übergehen, würde etwas verstecken. */
+export function nachbarnamen(wurzel: string, relativ: string, muster: RegExp): string[] {
+  try {
+    const teile = relativ.split("/").slice(0, -1);
+    return readdirSync(echterPfad(wurzel, teile.join("/")), { withFileTypes: true }).filter((e) => !e.isDirectory() && muster.test(e.name)).map((e) => [...teile, e.name].join("/")).sort();
+  } catch (fehler) {
+    if (fehler instanceof Lesefehler) throw fehler;
+    throw new Lesefehler("Der Ordner lässt sich nicht lesen.");
+  }
+}
