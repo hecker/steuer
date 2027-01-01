@@ -92,13 +92,13 @@ Mira muss ihn zum ersten Mal bis 31. Mai 2027 abgeben, zuletzt bis 31. Mai 2033.
 | GmbH wird auf die Holding verschmolzen | schädlich |
 | GmbH schüttet Gewinn aus, nichts aus dem Einlage&shy;konto | unschädlich |
 | Investoren zahlen für neue Anteile den vollen Wert, die Holding verkauft nichts | unschädlich |
-| Du verschenkst Holding-Anteile an einen Menschen in Deutschland | unschädlich, der Nachweis geht auf ihn über, die Steuer aber nicht |
+| Du [verschenkst Holding-Anteile](/ratgeber/gmbh-anteile-verschenken-vererben) an einen Menschen in Deutschland | unschädlich, der Nachweis geht auf ihn über, die Steuer aber nicht |
 | Holding bringt die Anteile in eine weitere GmbH ein | nur unter Bedingungen unschädlich |
 | GmbH zahlt Einlagen zurück | vorher klären |
 | GmbH oder Holding wird gespalten | vorher klären |
 | GmbH wird wegen Vermögenslosigkeit gelöscht | vorher klären |
 | Jemand verzichtet auf ein Darlehen | vorher klären |
-| Du ziehst ins Ausland | vorher klären |
+| Du ziehst [ins Ausland](/ratgeber/wegzugsteuer-gmbh-anteile) | vorher klären |
 
 „Unschädlich“ heißt nur: Die Sperrfrist wird nicht verletzt. Andere Steuern können trotzdem anfallen.
 
