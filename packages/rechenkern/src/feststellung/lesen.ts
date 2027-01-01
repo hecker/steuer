@@ -53,8 +53,11 @@ function leseBeteiligten(l: HoldingLeser, jahr: number, art: FeststellungArt): B
 
 function leseGewerbesteuer(l: HoldingLeser, jahr: number): Feststellungsgewerbesteuer {
   let g: Feststellungsgewerbesteuer;
-  if (l.hat("hebesatz")) {
-    l.nur("hinzurechnungenOderKuerzungen", false, "Bei der Gewerbesteuer kommt etwas hinzu oder geht etwas ab, z. B. bei hohen Zinsen und Mieten, eigenen Grundstücken, Spenden oder alten Verlusten. Dann lässt sie sich nicht schätzen. Trag „messbetrag“ und „zuZahlen“ aus den Bescheiden der GbR ein.");
+  if (l.hat("offen")) {
+    l.nur("offen", true, "„offen“ geht nur mit true. Sonst weglassen und die Werte oder den Hebesatz eintragen.");
+    g = { art: "offen" };
+  } else if (l.hat("hebesatz")) {
+    l.nur("hinzurechnungenOderKuerzungen", false, "Bei der Gewerbesteuer kommt etwas hinzu oder geht etwas ab, z. B. bei hohen Zinsen und Mieten, eigenen Grundstücken, Spenden oder alten Verlusten. Dann lässt sie sich hier nicht schätzen. Trag „messbetrag“ und „zuZahlen“ aus den Bescheiden der GbR ein. Gibt es noch keine, trag {\"offen\": true} ein und rechne mit dem Befehl „gewerbesteuer“.");
     g = { art: "hebesatz", hebesatz: l.ganzeZahl("hebesatz", ladeWissen("gewerbesteuer", jahr).wert("mindesthebesatz"), HOECHSTER_HEBESATZ) };
   } else {
     g = { art: "bescheid", messbetrag: l.positiv("messbetrag"), zuZahlen: l.positiv("zuZahlen") };
@@ -82,10 +85,13 @@ export function leseFeststellung(inhalt: string): Feststellungsangaben {
   if (art !== "vermietung" && gemeinschaft !== "gbr") l.melde("Ein gemeinsamer Betrieb ist „gbr“. „miteigentum“ gibt es nur bei „vermietung“.");
   const beteiligte = l.liste("beteiligte", (b) => leseBeteiligten(b, jahr, art));
 
+  if (art === "vermietung" && l.hat("keineVerguetung")) l.melde("„keineVerguetung“ gibt es nur mit einem Betrieb, nicht bei „vermietung“. Lass das Feld weg.");
+  const keineVerguetung = l.hat("keineVerguetung") ? leseIds(l, "keineVerguetung") : [];
+
   let gewerbesteuer: Feststellungsgewerbesteuer | null = null;
   if (!l.hat("gewerbesteuer")) l.melde("„gewerbesteuer“ fehlt. Ohne Gewerbe null eintragen.");
   else if (l.roh("gewerbesteuer") === null) {
-    if (art === "gewerblich") l.melde("Für ein Gewerbe fehlt „gewerbesteuer“: „messbetrag“ und „zuZahlen“ aus den Bescheiden der GbR oder der „hebesatz“ der Gemeinde.");
+    if (art === "gewerblich") l.melde("Für ein Gewerbe fehlt „gewerbesteuer“: „messbetrag“ und „zuZahlen“ aus den Bescheiden der GbR, der „hebesatz“ der Gemeinde oder {\"offen\": true}.");
   } else if (art === "gewerblich") gewerbesteuer = leseGewerbesteuer(l.abschnitt("gewerbesteuer"), jahr);
   else l.melde("„gewerbesteuer“ gibt es nur bei „gewerblich“. Sonst null eintragen. Gibt es einen Gewerbesteuerbescheid, stimmt „art“ nicht.");
 
@@ -101,6 +107,7 @@ export function leseFeststellung(inhalt: string): Feststellungsangaben {
   if (paarZusammen && beteiligte.length !== 2) fehler.push("„paarZusammen“ geht nur mit genau zwei Beteiligten.");
   const ids = beteiligte.flatMap((b) => b.verguetungen);
   for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) fehler.push(`„verguetungen“: Die Buchung „${id}“ steht mehrfach da. Sie gehört zu genau einer Person.`);
+  for (const id of new Set(keineVerguetung)) if (ids.includes(id)) fehler.push(`Die Buchung „${id}“ steht unter „verguetungen“ und unter „keineVerguetung“. Nur eines kann stimmen.`);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  return { jahr, name, art, gemeinschaft, beteiligte, gewerbesteuer, paarZusammen };
+  return { jahr, name, art, gemeinschaft, beteiligte, keineVerguetung, gewerbesteuer, paarZusammen };
 }

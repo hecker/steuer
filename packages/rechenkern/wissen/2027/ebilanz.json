@@ -65,6 +65,7 @@
       "4190": ["is.netIncome.regular.operatingTC.otherCost.limitedDeductible.other", "soll"],
       "4200": ["is.netIncome.regular.fin.netParticipation.amortFinanc.financialsExcept.participCorp", "soll"],
       "4300": ["is.netIncome.regular.fin.netInterest.expenses.regularInterest.PartnersLoans.participationOver25pt", "soll"],
+      "4305": ["is.netIncome.regular.fin.netInterest.expenses.regularInterest.PartnersLoans.other", "soll"],
       "4310": ["is.netIncome.regular.fin.netInterest.expenses.regularInterest.AO233a.deductible", "soll"],
       "4315": ["is.netIncome.regular.fin.netInterest.expenses.regularInterest.AO233a.nondeductible", "soll"],
       "4320": ["is.netIncome.regular.fin.netInterest.expenses.regularInterest.AO234to237.deductible", "soll"],

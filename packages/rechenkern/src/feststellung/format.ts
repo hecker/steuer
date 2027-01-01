@@ -54,7 +54,6 @@ export const FESTSTELLUNG_AUSSCHLUESSE: readonly string[] = [
 export const FESTSTELLUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft, stille Gesellschaft und Erbengemeinschaft",
   "Gesellschaften mit Bilanz. Der Gewinn kommt immer aus der EÜR",
-  "Gewerbesteuererklärung der GbR. Den Messbetrag kannst du aus dem Bescheid eintragen oder schätzen lassen",
   "Entscheiden, ob die GbR ein Gewerbe hat oder einen freien Beruf ausübt. Das entscheidet das Finanzamt",
   "Auto, Räume, Geräte und Darlehen der Beteiligten (Sonderbetriebsvermögen), Ergänzungsrechnungen nach dem Kauf eines Anteils",
   "Wechsel der Beteiligten oder der Anteile im Jahr, Auflösung und Verkauf",
@@ -93,7 +92,8 @@ export interface Beteiligter {
 
 export type Feststellungsgewerbesteuer =
   | { art: "bescheid"; messbetrag: Cent; zuZahlen: Cent }
-  | { art: "hebesatz"; hebesatz: number };
+  | { art: "hebesatz"; hebesatz: number }
+  | { art: "offen" };
 
 export interface Feststellungsangaben {
   jahr: number;
@@ -102,6 +102,8 @@ export interface Feststellungsangaben {
   art: FeststellungArt;
   gemeinschaft: Gemeinschaft;
   beteiligte: Beteiligter[];
+  /** Ids von Ausgaben, die eine beteiligte Person nennen, aber nicht ihre Arbeit bezahlen */
+  keineVerguetung: string[];
   /** nur gewerblich */
   gewerbesteuer: Feststellungsgewerbesteuer | null;
   /** Nur Vermietung: Die zwei Beteiligten sind ein Paar mit gemeinsamer Steuererklärung. */

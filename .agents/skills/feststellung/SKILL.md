@@ -48,10 +48,11 @@ Lies `docs/feststellungsdatei.md`. Bitte um den Gesellschaftsvertrag oder den Gr
 - **Bekommt jemand vorab Geld für seine Arbeit?** Frag genau: Bekommt die Person es auch, wenn kein Gewinn da ist?
   - Nur aus dem Gewinn: `vorabgewinn`, keine Ausgabe in der Buchungsdatei
   - In jedem Fall, laut Vertrag als Kosten der GbR: Ausgabe in der Buchungsdatei, ihre `id` unter `verguetungen`
+  - Warnt das Programm bei einer Ausgabe mit dem Namen einer Person, frag, wofür sie war. Keine Arbeit, z. B. erstattete Auslagen: `id` unter `keineVerguetung`. Das entscheidet der Mensch, nicht du
   - Unklar: offener Punkt. Beides ändert die Verteilung
 - **Eigene Kosten,** die jemand selbst bezahlt und nicht erstattet bekommen hat, mit Beleg
 - **Homeoffice und Kilometer** je Person. Zieht jemand die Tagespauschale schon an anderer Stelle ab, ist das ein offener Punkt
-- **Gewerbesteuer:** Werte aus beiden Bescheiden der GbR. Fehlen sie, der Hebesatz der Gemeinde
+- **Gewerbesteuer:** Werte aus beiden Bescheiden der GbR. Fehlen sie, der Hebesatz der Gemeinde. Gibt es alte Verluste, hohe Mieten oder Zinsen, `{"offen": true}`
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen, am besten von allen Beteiligten.
 
@@ -70,6 +71,14 @@ Sind Punkte offen, ist das Ergebnis vorläufig. Steht in der letzten Zeile „ni
 
 ## 5. Durch „Mein ELSTER“ führen
 
+**Zuerst prüfen**, ob noch etwas offen ist:
+
+```sh
+pnpm steuern abgabe ~/Steuern/2026/feststellung-2026.json --anlage ~/Steuern/2026/gbr-2026.json
+```
+
+Mit Betrieb gehört der Kontoauszug dazu. Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
+
 Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 
 1. Der Mensch meldet sich selbst auf www.elster.de an und öffnet die Erklärung zur gesonderten und einheitlichen Feststellung für das Jahr. Fehlt das Jahr in der Auswahl, ist das Formular noch nicht freigeschaltet.
@@ -80,7 +89,7 @@ Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 6. Im Bereich **Prüfen** Fehler beheben. Fragt das Formular etwas, das hier nicht vorkommt: nicht raten, klären.
 7. Die Beteiligten prüfen alles. Über das **Versenden** entscheidet, wer die GbR vertritt oder die Erklärung abgibt.
 
-Liegt der Gewerbeertrag über dem Freibetrag, braucht die GbR auch eine Gewerbesteuererklärung. Die rechnet dieses Programm noch nicht. Sag das deutlich.
+Liegt der Gewerbeertrag über dem Freibetrag, braucht die GbR auch eine Gewerbesteuererklärung: `.agents/skills/gewerbesteuer/SKILL.md`.
 
 ## 6. Danach
 

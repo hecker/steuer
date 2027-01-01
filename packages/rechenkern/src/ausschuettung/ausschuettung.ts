@@ -137,7 +137,7 @@ function schritte(d: Ausschuettungsdatei, a: KapitalertragsteuerAnmeldung, abfra
     ...(a.zuZahlenCent > 0 ? [`${alsText(a.zuZahlenCent)} an dieses Finanzamt zahlen, auch bis ${tagText}. Plane die Laufzeit der Überweisung ein.`] : ["Steuer ist keine zu zahlen. Die Anmeldung ist trotzdem Pflicht, mit dem Grund: Leistung aus dem steuerlichen Einlagekonto (§ 45a Abs. 1 Satz 2 und 3 EStG)."]),
     `Am ${tagAlsText(d.auszahlungAm)} den Gesellschaftern die Auszahlung überweisen, nicht den Betrag vor Steuern.`,
     "Danach „ausgezahltAm“ eintragen und mit „--bescheinigung“ die Steuerbescheinigungen erzeugen. Unterschreiben und den Gesellschaftern geben.",
-    "Den Eintrag „fuerAbschluss“ aus „--json“ für den nächsten Jahresabschluss aufheben. „gmbh“ braucht ihn.",
+    "Den Eintrag „fuerAbschluss“ aus „--json“ für den nächsten Jahresabschluss aufheben. Die Befehle „gmbh“ und „holding“ brauchen ihn.",
   ];
 }
 

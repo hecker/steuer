@@ -15,7 +15,12 @@ export function gewerbesteuerText(g: Gewerbesteuererklaerung): string {
     ...(f.posten.length > 0 ? ["", ...tabelle(["Zinsen, Mieten, Lizenzen", "Betrag", "Anteil", "Zählt"], f.posten.map((p) => [p.text, alsText(p.betragCent), `${p.anteilProzent} %`, alsText(p.zaehltCent)]), [1, 2, 3]),
       `Zusammen ${alsText(f.summeCent)}, frei sind ${alsText(f.freibetragCent)}. ${g.hinzurechnungCent > 0 ? "Vom Rest zählt ein Viertel." : "Es kommt nichts hinzu."}`] : []),
     ...rechnung("So wird gerechnet", [
-      ["Gewinn laut EÜR, in vollen Euro", g.gewinnCent],
+      ...(g.gbr ? [
+        ["Gewinn laut EÜR", g.gewinnEuerCent],
+        ["Vergütungen an Beteiligte", g.gbr.verguetungenCent],
+        ["Eigene Kosten der Beteiligten", -g.gbr.eigeneKostenCent],
+        ["Abrunden auf volle Euro", g.gewinnCent - (g.gewinnEuerCent + g.gbr.verguetungenCent - g.gbr.eigeneKostenCent)],
+      ] as [string, number][] : [["Gewinn laut EÜR, in vollen Euro", g.gewinnCent] as [string, number]]),
       ["Hinzurechnung für Zinsen, Mieten, Lizenzen", g.hinzurechnungCent],
       ["Kürzung für Spenden", -g.spendenCent],
       ["Verlust aus Vorjahren", -g.verlustabzugCent],

@@ -12,6 +12,7 @@ import type { Auslandsposten } from "../ausland/anrechnung.ts";
 import { regelFuer } from "../ausland/staaten.ts";
 import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
 import { type EstEintragung, eintragungen } from "./eintragungen.ts";
+import type { Feststellung } from "../feststellung/feststellung.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Einkommensteuerangaben } from "./format.ts";
 import { ab, auf, einkunft } from "./runden.ts";
@@ -92,6 +93,8 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" 
   veranlagung: "einzeln" | "zusammen";
   /** Vor dem Ergebnis zu lesen: Trifft eine Warnung zu, ist das Ergebnis falsch. */
   warnungen: string[];
+  /** Teil der Warnungen: muss vor der Abgabe geklärt sein */
+  offen: string[];
   personen: EstPersonenwerte[];
   gewerbesteuer: EstGewerbesteuer[];
   /** tarif: Die Erträge stehen in „summeEinkuenfteCent“ und „tariflicheSteuerCent“. abgeltung: „steuerCent“ ist in „einkommensteuerCent“ enthalten. */
@@ -115,6 +118,10 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" 
   hinweise: string[];
   nichtUnterstuetzt: readonly string[];
 }
+
+/** Hinweise aus den Feststellungsdateien, jeder einmal und mit dem Namen der Gemeinschaft davor */
+const ausFeststellung = (anlagen: readonly Personenanlagen[], was: (f: Feststellung) => readonly string[]): string[] =>
+  [...new Set(anlagen.flatMap((p) => p.beteiligungen.flatMap(({ feststellung: f }) => was(f).map((h) => `„${f.name}“: ${h}`))))];
 
 /** Dieselbe Wohnung unter zwei Namen erkennt das Programm nicht. Darum fragt es, bis „verschiedeneWohnungen“ jedes Paar bestätigt. */
 function doppelteWohnung(anlagen: readonly Personenanlagen[], bestaetigt: readonly string[]): string[] {
@@ -326,10 +333,11 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
     name: f.name, einkunftsart: f.einkunftsart, paarZusammen: f.paarZusammen, einkuenfteCent: personen[i]?.beteiligungen[n]?.einkuenfteCent ?? 0,
     steuer: anteilJe[i]?.find((s) => s.beteiligung === f.name) ?? null,
   })));
+  const offen = ausFeststellung(anlagen, (f) => f.nichtZugeordnet);
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0) };
   const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
-    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: doppelteWohnung(anlagen, a.verschiedeneWohnungen), personen,
+    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...offen], offen, personen,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
     gewerbesteuer: steuern, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest },
@@ -421,6 +429,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
   return [
     ...(e.pflichtgruende.length > 0 ? [`${nurKlasse6 ? "Sehr wahrscheinlich musst du eine Erklärung abgeben" : "Die Erklärung ist Pflicht"}: ${e.pflichtgruende.join(", ")}. Sie ist ${nurKlasse6 ? "dann " : ""}schon am ${tagAlsText(e.abgabefrist)} fällig, nicht erst nach vier Jahren wie eine freiwillige. Auch nach diesem Tag musst du sie noch abgeben.`] : []),
     ...anlagen.flatMap((p) => [...(p.betrieb?.hinweise ?? []), ...(p.betrieb?.euer.hinweise ?? [])]),
+    ...ausFeststellung(anlagen, (f) => f.gewinnhinweise.filter((h) => !f.nichtZugeordnet.includes(h))),
     ...offen,
     ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“ und „krypto“."] : []),
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),

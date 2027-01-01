@@ -22,7 +22,6 @@ export const AUSSCHLUESSE = {
   umwandlung: "Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.",
   liquidation: "Die Gesellschaft ist aufgelöst oder wird abgewickelt.",
   gesellschafterwechsel: "In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Die Ausgabe bei der Gründung zählt nicht mit. Verlustvorträge können dann verloren sein.",
-  mehrereGesellschafter: "Die Holding hat mehr als einen Gesellschafter.",
   ausland: "Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.",
   auslandSonstiges: "Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.",
   personengesellschaft: "Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.",
@@ -54,13 +53,20 @@ export interface Wahlrechte {
   kleineAbgrenzung: (typeof KLEINE_ABGRENZUNG)[number] | null;
 }
 
+export interface Holdinggesellschafter {
+  name: string;
+  /** Teil des Stammkapitals, null beim einzigen Gesellschafter: Ihm gehört alles */
+  anteil: Cent | null;
+}
+
 export interface Gesellschaft {
   name: string;
   rechtsform: (typeof HOLDING_RECHTSFORMEN)[number];
   sitz: string;
   /** In Prozent, von der Gemeinde */
   hebesatz: number;
-  gesellschafter: string;
+  /** Nur Privatpersonen */
+  gesellschafter: readonly Holdinggesellschafter[];
   kirchensteuer: boolean;
 }
 
@@ -135,6 +141,10 @@ export interface Darlehen {
   letzterTagZaehlt: boolean;
   /** Offene Zinsen aus Vorjahren */
   zinsenJahresbeginn: Cent;
+  /** Mit wem, nur bei Darlehen mit Gesellschaftern */
+  gesellschafter: string | null;
+  /** Grenze der E-Bilanz-Taxonomie. Zählt nur für Zinsen an Gesellschafter. */
+  ueber25Prozent: boolean;
 }
 
 export const KOSTENARTEN = {
@@ -159,6 +169,13 @@ export type Steuerart = (typeof STEUERARTEN)[number];
 export interface Zahlung {
   datum: Tag | null;
   betrag: Cent;
+}
+
+/** Einbehaltene Steuer aller Gesellschafter zusammen */
+export interface Steuerabzug {
+  kapitalertragsteuer: Cent;
+  solidaritaetszuschlag: Cent;
+  kirchensteuer: Cent;
 }
 
 interface Basis {
@@ -194,8 +211,10 @@ export type HoldingVorgang = Basis & (
   | { art: "darlehen-auszahlung" | "darlehen-rueckzahlung" | "zinszahlung"; darlehen: string; betrag: Cent }
   | { art: "wandlung"; darlehen: string; beteiligung: string; anteil: Prozent; zinsen: "gewandelt" | "bar"; mitAbschlag: boolean }
   | { art: "bankzinsen"; betrag: Cent; kapitalertragsteuer: Cent; solidaritaetszuschlag: Cent }
-  | { art: "einlage"; betrag: Cent }
-  | { art: "ausschuettung"; betrag: Cent }
+  /** `gesellschafter`: null, wenn es nur einen gibt */
+  | { art: "einlage"; betrag: Cent; gesellschafter: string | null }
+  /** `steuer`: aus dem Befehl „ausschuettung“. null: Das Programm rechnet sie selbst, für einen Gesellschafter ohne Kirchensteuer. */
+  | { art: "ausschuettung"; betrag: Cent; steuer: Steuerabzug | null }
   /** Positiv: gezahlt. Negativ: erstattet. */
   | { art: "steuerzahlung"; steuer: Steuerart; fuerJahr: number; betrag: Cent; erledigt: boolean }
 );

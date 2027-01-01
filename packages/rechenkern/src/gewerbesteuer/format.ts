@@ -25,7 +25,9 @@ export type GewstAusschluss = keyof typeof GEWST_AUSSCHLUESSE;
 export const GEWST_NICHT_UNTERSTUETZT: readonly string[] = [
   "Entscheiden, ob du Freiberufler bist oder ein Gewerbe hast. Das entscheidet das Finanzamt",
   "Betriebe mit Bilanz. Der Gewinn kommt immer aus der EÜR",
-  "Personengesellschaften, z. B. GbR und KG. Für eine GbR schätzt der Befehl „feststellung“ die Steuer",
+  "KG, OHG, GmbH & Co. KG und andere Personengesellschaften außer der GbR",
+  "Spenden einer GbR",
+  "Alte Verluste einer GbR, wenn seit dem Verlust jemand kam, ging oder die Anteile sich geändert haben (§ 10a Satz 4 und 5 GewStG)",
   "Mitgliedsbeiträge als Kürzung und Spenden über 20 % des Gewinns",
   "Kurz gemietete Fahrzeuge, wenn Zinsen, Mieten und Lizenzen damit über den Freibetrag kommen können",
   "Hebesatz nachsehen. Ihn nennt die Gemeinde",
@@ -60,6 +62,8 @@ export interface Gewerbesteuerangaben {
   spenden: Spende[];
   /** Gesondert festgestellt zum Ende des Vorjahres */
   verlustvortrag: Cent;
+  /** Nur GbR mit Verlustvortrag: seit dem Verlust dieselben Beteiligten mit denselben Anteilen. null: nicht angegeben */
+  gleicheBeteiligteSeitVerlust: boolean | null;
   vomFinanzamtVerlangt: boolean;
   vorauszahlungen: Cent;
 }

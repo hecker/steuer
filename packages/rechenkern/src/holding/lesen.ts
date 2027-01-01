@@ -2,15 +2,15 @@ import { leseJson } from "../buchungen/json.ts";
 import { Leser, STEUERNUMMER, STEUERNUMMER_FALSCH, istObjekt } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
-import { type Cent, alsText, leseBetrag, summe } from "../gemeinsam/geld.ts";
+import { type Cent, alsText, anteil, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { NEBENLEISTUNG_ARTEN, NEBENLEISTUNG_STEUERN, type Nebenleistung } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import {
-  ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, type EBilanzangaben, EIN_PROZENT, type Gesellschaftsangaben, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
-  HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Vorjahr,
+  ANBIETER, AUSLANDSLEISTUNGEN, AUSSCHLUESSE, type Annahmen, type Auslandsleistung, type Ausschluss, type Beteiligung, DARLEHEN_ARTEN, type Darlehen, type EBilanzangaben, EIN_PROZENT, type Gesellschaft, type Holdinggesellschafter, type Gesellschaftsangaben, HOLDING_FORMAT, HOLDING_RECHTSFORMEN,
+  HOLDING_UMSATZSTEUER, type Holding, type HoldingArt, type HoldingUmsatzsteuer, type HoldingVorgang, KLEINE_ABGRENZUNG, KOSTENARTEN, type Kostenart, type Prozent, RECHNUNGSSTEUERN, SAFE_ANNAHMEN, STEUERARTEN, type Steuerabzug, type Vorjahr,
   WANDLUNG_ANNAHMEN, type Wahlrechte, type Wertminderung, type Zahlung, ZINSMETHODEN, ZWECKE,
 } from "./format.ts";
-import { EINLAGENFORDERUNG, anfangswerte, leseGruendung, pruefeEinzahlung } from "./gruendung.ts";
+import { EINLAGENFORDERUNG, anfangswerte, leseGruendung, pruefeEinzahlung, pruefeEinzahlungJePerson } from "./gruendung.ts";
 import { einlagenkonto, kontenplan } from "./konten.ts";
 import { abgerundet, vomHundert } from "./steuern.ts";
 
@@ -18,6 +18,9 @@ const ARTEN: readonly HoldingArt[] = [
   "dividende", "anteilskauf", "anteilsverkauf", "verkaufskosten", "kosten", "kostenerstattung", "abgrenzung-aufloesung", "abschlusskosten-vorjahr", "offene-rechnung-bezahlt",
   "darlehen-auszahlung", "darlehen-rueckzahlung", "zinszahlung", "wandlung", "bankzinsen", "einlage", "ausschuettung", "steuerzahlung",
 ];
+
+/** Andere als Privatpersonen brechen ab: Mit einer GmbH als Gesellschafter ändern sich Bilanz und Steuerabzug. */
+const GESELLSCHAFTER_ARTEN = ["privat", "gesellschaft"] as const;
 
 /** So viel darf die Steuer auf einer Bescheinigung von der Nachrechnung abweichen. */
 const RUNDUNG_CENT = 1;
@@ -80,7 +83,24 @@ export class HoldingLeser extends Leser {
   }
 }
 
-function leseAusschluesse(l: HoldingLeser): void {
+/** Ein Name oder eine Liste mit mindestens zwei Personen */
+function leseGesellschafter(l: HoldingLeser): Holdinggesellschafter[] {
+  if (!Array.isArray(l.roh("gesellschafter"))) return [{ name: l.text("gesellschafter"), anteil: null }];
+  const liste = l.liste("gesellschafter", (g) => {
+    const person = { name: g.text("name"), anteil: g.groesserNull("anteil") };
+    if (person.anteil % 100 !== 0) g.melde("„anteil“ muss auf volle Euro lauten (§ 5 Abs. 2 GmbHG). Der Anteil steht in der Gesellschafterliste.");
+    if (g.auswahl("art", GESELLSCHAFTER_ARTEN) !== "privat") g.melde("Nur Privatpersonen als Gesellschafter werden unterstützt. Bitte an eine Steuerberatung wenden.");
+    return person;
+  });
+  if (liste.length < 2) l.melde("Die Liste „gesellschafter“ braucht mindestens zwei Personen. Gibt es nur eine, reicht ihr Name.");
+  for (const n of doppelte(liste.map((g) => g.name))) l.melde(`„${n}“ steht mehrfach bei den Gesellschaftern. Mehrere Anteile einer Person bitte zusammenzählen.`);
+  return liste;
+}
+
+function leseAusschluesse(l: HoldingLeser, mehrere: boolean): void {
+  l.nur("mehrereGesellschafter", mehrere, mehrere
+    ? "„mehrereGesellschafter“ ist false, unter „gesellschafter“ stehen aber mehrere."
+    : "„mehrereGesellschafter“ ist true. Dann braucht „gesellschafter“ eine Liste mit „name“, „anteil“ und „art“, siehe docs/holdingdatei.md.");
   for (const [feld, text] of Object.entries(AUSSCHLUESSE) as [Ausschluss, string][]) {
     if (l.antwort(feld)) l.melde(`${text} Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
   }
@@ -130,6 +150,28 @@ function leseBeteiligung(l: HoldingLeser): Beteiligung {
   return { konto, name, anteilJahresbeginn, ausstehendeEinlage, eingefordert, anzeichenWertminderung: l.antwort("anzeichenWertminderung") };
 }
 
+/** Gibt es mehrere Gesellschafter, nennt „gesellschafter“, um wen es geht. */
+function lesePerson(l: HoldingLeser, gesellschafter: readonly Holdinggesellschafter[]): Holdinggesellschafter | null {
+  if (gesellschafter.length < 2) return gesellschafter[0] ?? null;
+  const name = l.text("gesellschafter");
+  const person = gesellschafter.find((g) => g.name === name);
+  if (!person && name !== "") l.melde(`„${name}“ steht nicht bei den Gesellschaftern.`);
+  return person ?? null;
+}
+
+/** Einbehaltene Steuer einer Ausschüttung. Mit Kirchensteuer oder mehreren Gesellschaftern rechnet sie der Befehl „ausschuettung“, denn gerundet wird je Person. */
+function leseAusschuettungssteuer(l: HoldingLeser, g: Gesellschaft): Steuerabzug | null {
+  const mehrere = g.gesellschafter.length > 1;
+  if (mehrere) l.nur("nachAnteilen", true, "Der Gewinn wurde nicht nach den Anteilen am Stammkapital verteilt (§ 29 Abs. 3 GmbHG). Das wird nicht unterstützt.");
+  if (!mehrere && !g.kirchensteuer && !l.hat("kapitalertragsteuer")) return null;
+  if (["kapitalertragsteuer", "solidaritaetszuschlag", "kirchensteuer"].some((feld) => !l.hat(feld))) {
+    l.melde("Mit mehreren Gesellschaftern oder Kirchensteuer fehlen „kapitalertragsteuer“, „solidaritaetszuschlag“ und „kirchensteuer“. Rechne die Ausschüttung mit „pnpm steuern ausschuettung“ und übernimm die Beträge aus „fuerAbschluss“.");
+  }
+  const steuer = { kapitalertragsteuer: l.positiv("kapitalertragsteuer"), solidaritaetszuschlag: l.positiv("solidaritaetszuschlag"), kirchensteuer: l.positiv("kirchensteuer") };
+  if (steuer.kirchensteuer > 0 && !g.kirchensteuer) l.melde("Es wurde Kirchensteuer einbehalten, aber gesellschaft.kirchensteuer ist false.");
+  return steuer;
+}
+
 const DARLEHEN_KONTEN: Record<Darlehen["art"], readonly [RegExp, string]> = {
   wandeldarlehen: [/^11[1-9]\d$/, "1110 und 1199"],
   safe: [/^11[1-9]\d$/, "1110 und 1199"],
@@ -138,8 +180,9 @@ const DARLEHEN_KONTEN: Record<Darlehen["art"], readonly [RegExp, string]> = {
   "vom-gesellschafter": [/^230\d$/, "2300 und 2309"],
 };
 
-function leseDarlehen(l: HoldingLeser): Darlehen {
+function leseDarlehen(l: HoldingLeser, gesellschafter: readonly Holdinggesellschafter[]): Darlehen {
   const art = l.auswahl("art", DARLEHEN_ARTEN);
+  const mit = art === "an-gesellschafter" || art === "vom-gesellschafter" ? lesePerson(l, gesellschafter) : null;
   const d: Darlehen = {
     art,
     konto: l.text("konto"),
@@ -148,7 +191,13 @@ function leseDarlehen(l: HoldingLeser): Darlehen {
     zinsmethode: l.hat("zinsmethode") || art !== "safe" ? l.auswahl("zinsmethode", ZINSMETHODEN) : "30/360",
     letzterTagZaehlt: l.jaNein("letzterTagZaehlt", true),
     zinsenJahresbeginn: l.positiv("zinsenJahresbeginn"),
+    gesellschafter: mit?.name ?? null,
+    ueber25Prozent: true,
   };
+  if (art === "vom-gesellschafter" && mit?.anteil && d.zinssatz > 0) {
+    d.ueber25Prozent = l.antwort("ueber25Prozent");
+    if (!d.ueber25Prozent && mit.anteil * 4 > summe(gesellschafter.map((g) => g.anteil ?? 0))) l.melde(`${mit.name} hält mehr als 25 %. „ueber25Prozent“ muss true sein.`);
+  }
   const [muster, bereich] = DARLEHEN_KONTEN[art];
   if (!muster.test(d.konto)) l.melde(`„konto“ muss für „${art}“ zwischen ${bereich} liegen.`);
   if (art === "safe" && (d.zinssatz !== 0 || d.zinsenJahresbeginn !== 0)) l.melde("Ein SAFE mit Zinsen wird nicht unterstützt.");
@@ -236,7 +285,7 @@ export function leseNebenleistung(l: HoldingLeser): Nebenleistung {
   return { steuer, art: null };
 }
 
-function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): HoldingVorgang {
+function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer, gesellschaft: Gesellschaft): HoldingVorgang {
   const art = l.auswahl("art", ARTEN);
   const datum = l.tag("datum");
   if (jahrVon(datum) !== jahr) l.melde(`Das Datum liegt nicht in ${jahr}.`);
@@ -311,9 +360,11 @@ function leseVorgang(l: HoldingLeser, jahr: number, ust: HoldingUmsatzsteuer): H
     case "abschlusskosten-vorjahr":
       return { ...basis, art, betrag: l.positiv("betrag"), erledigt: l.antwort("erledigt") };
     case "offene-rechnung-bezahlt":
-    case "einlage":
-    case "ausschuettung":
       return { ...basis, art, betrag: l.groesserNull("betrag") };
+    case "einlage":
+      return { ...basis, art, betrag: l.groesserNull("betrag"), gesellschafter: gesellschaft.gesellschafter.length > 1 ? (lesePerson(l, gesellschaft.gesellschafter)?.name ?? null) : null };
+    case "ausschuettung":
+      return { ...basis, art, betrag: l.groesserNull("betrag"), steuer: leseAusschuettungssteuer(l, gesellschaft) };
     case "darlehen-auszahlung":
     case "darlehen-rueckzahlung":
     case "zinszahlung":
@@ -387,9 +438,26 @@ function leseEBilanz(l: HoldingLeser, jahr: number): EBilanzangaben {
   return angaben;
 }
 
+/** Mehrere Gesellschafter: Die Anteile ergeben das Stammkapital, und Zuzahlungen folgen ihnen. */
+function pruefeGesellschafter({ gesellschaft: { gesellschafter }, vorgaenge }: Holding, stammkapital: Cent, fehler: string[]): void {
+  if (gesellschafter.length < 2) return;
+  const zusammen = summe(gesellschafter.map((g) => g.anteil ?? 0));
+  if (zusammen !== stammkapital) {
+    fehler.push(`gesellschaft: Die Anteile ergeben zusammen ${alsText(zusammen)}, das Stammkapital beträgt ${alsText(stammkapital)}. Eigene Anteile der Gesellschaft werden nicht unterstützt.`);
+    return;
+  }
+  const einlagen = vorgaenge.filter((v) => v.art === "einlage");
+  const gesamt = summe(einlagen.map((v) => v.betrag));
+  for (const g of gesellschafter) {
+    const gezahlt = summe(einlagen.filter((v) => v.gesellschafter === g.name).map((v) => v.betrag));
+    const soll = anteil(gesamt, g.anteil ?? 0, stammkapital);
+    if (Math.abs(gezahlt - soll) > RUNDUNG_CENT) fehler.push(`${g.name} hat in diesem Jahr ${alsText(gezahlt)} in die Kapitalrücklage gezahlt, nach dem Anteil am Stammkapital wären es ${alsText(soll)}. Zahlt jemand mehr als seinen Teil, kann das eine Schenkung an die anderen sein (§ 7 Abs. 8 ErbStG). Das wird nicht unterstützt.`);
+  }
+}
+
 /** Im Gründungsjahr gibt es nichts aus früheren Jahren und nichts vor dem Notartermin. */
 function pruefeGruendungsjahr(h: Holding, g: NonNullable<Holding["gruendung"]>, fehler: string[]): void {
-  fehler.push(...pruefeEinzahlung(g, h.gesellschaft.rechtsform));
+  fehler.push(...pruefeEinzahlung(g, h.gesellschaft.rechtsform), ...pruefeEinzahlungJePerson(g, h.gesellschaft.rechtsform, h.gesellschaft.gesellschafter));
   const { status, voranmeldung } = h.umsatzsteuer;
   if (status !== "nicht-unternehmer" && voranmeldung === "quartal" && ladeWissen("umsatzsteuer", h.jahr).wert("gruenderMonatlich") === 1) {
     fehler.push(`umsatzsteuer: Wer ${h.jahr} als Unternehmer anfängt, meldet die Umsatzsteuer jeden Monat (§ 18 Abs. 2 Satz 4 UStG). Bitte „voranmeldung“ auf "monat" setzen.`);
@@ -437,6 +505,7 @@ function pruefe(h: Holding, fehler: string[]): void {
   }
   if (aktiva !== passiva) fehler.push(`vorjahr: Die Salden gehen nicht auf. Vermögen ${alsText(aktiva)}, Kapital und Schulden ${alsText(passiva)}.`);
   if (saldo("2000") <= 0) fehler.push("vorjahr: Das Stammkapital (Konto 2000) fehlt.");
+  else pruefeGesellschafter(h, saldo("2000"), fehler);
   for (const [konto, art] of [["1200", "Ausleihungen"], ["1310", "an-gesellschafter"], ["2310", "vom-gesellschafter"]] as const) {
     const liste = h.darlehen.filter((d) => (art === "Ausleihungen" ? !d.art.includes("gesellschafter") : d.art === art));
     const zinsen = summe(liste.map((d) => d.zinsenJahresbeginn));
@@ -461,9 +530,6 @@ function pruefe(h: Holding, fehler: string[]): void {
   if (h.annahmen.safe === null && h.darlehen.some((d) => d.art === "safe")) {
     fehler.push("annahmen: Wie ein SAFE beim Investor behandelt wird, ist nicht geklärt. Bitte bewusst wählen: \"safe\": \"wie-forderung\" oder \"wie-anteil\".");
   }
-  if (h.gesellschaft.kirchensteuer && h.vorgaenge.some((v) => v.art === "ausschuettung")) {
-    fehler.push("Ausschüttungen mit Kirchensteuer werden nicht unterstützt.");
-  }
 }
 
 /** Liest und prüft den Inhalt einer Holdingdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. */
@@ -481,12 +547,12 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
   ladeWissen("koerperschaftsteuer", jahr);
 
   const g = kopf.abschnitt("gesellschaft");
-  const gesellschaft = {
+  const gesellschaft: Gesellschaft = {
     name: g.text("name"),
     rechtsform: g.auswahl("rechtsform", HOLDING_RECHTSFORMEN),
     sitz: g.text("sitz"),
     hebesatz: g.ganzeZahl("hebesatz", ladeWissen("gewerbesteuer", jahr).wert("mindesthebesatz"), 2000),
-    gesellschafter: g.text("gesellschafter"),
+    gesellschafter: leseGesellschafter(g),
     kirchensteuer: g.antwort("kirchensteuer"),
   };
   g.unbekannteFelder();
@@ -494,7 +560,8 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
   const zweck = { lautVertrag: z.auswahl("lautVertrag", ZWECKE), tatsaechlich: z.auswahl("tatsaechlich", ZWECKE), imJahrGeaendert: z.antwort("imJahrGeaendert") };
   z.unbekannteFelder();
   const umsatzsteuer = leseUmsatzsteuer(kopf.abschnitt("umsatzsteuer"));
-  leseAusschluesse(kopf.abschnitt("ausschluss"));
+  const mehrere = gesellschaft.gesellschafter.length > 1;
+  leseAusschluesse(kopf.abschnitt("ausschluss"), mehrere);
   let annahmen: Annahmen = { wandlung: null, safe: null };
   if (kopf.hat("annahmen")) {
     const a = kopf.abschnitt("annahmen");
@@ -510,12 +577,12 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
     if (w.hat("kleineAbgrenzung")) wahlrechte.kleineAbgrenzung = w.auswahl("kleineAbgrenzung", KLEINE_ABGRENZUNG);
     w.unbekannteFelder();
   }
-  const gruendung = kopf.hat("gruendung") ? leseGruendung(kopf.abschnitt("gruendung"), jahr) : null;
+  const gruendung = kopf.hat("gruendung") ? leseGruendung(kopf.abschnitt("gruendung"), jahr, mehrere) : null;
   if (gruendung && kopf.hat("vorjahr")) kopf.melde("Bitte nur „gruendung“ oder nur „vorjahr“ angeben. Im Jahr der Gründung gibt es kein Vorjahr.");
   const vorjahr = gruendung ? anfangswerte(gruendung) : leseVorjahr(kopf.abschnitt("vorjahr"), jahr);
   const beteiligungen = kopf.liste("beteiligungen", leseBeteiligung);
-  const darlehen = kopf.liste("darlehen", leseDarlehen);
-  const vorgaenge = kopf.liste("vorgaenge", (l) => leseVorgang(l, jahr, umsatzsteuer));
+  const darlehen = kopf.liste("darlehen", (l) => leseDarlehen(l, gesellschaft.gesellschafter));
+  const vorgaenge = kopf.liste("vorgaenge", (l) => leseVorgang(l, jahr, umsatzsteuer, gesellschaft));
   const e = laufend && !kopf.hat("jahresende") ? new HoldingLeser({}, "jahresende", fehler) : kopf.abschnitt("jahresende");
   const bankFehlt = laufend && !e.hat("bank");
   const jahresende = {

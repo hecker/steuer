@@ -249,6 +249,17 @@ test("Holding: alle Zeilen der Steuererklärung passen zu den Konten, Zwischenst
   assert.deepEqual(mai.passiva.find((z) => z.posten === "A.IV")?.konten.map((k) => [k.konto, k.betragCent]), [["2020", -6_000_00], ["2030", -8_500_00]]);
 });
 
+test("Holding mit mehreren Gesellschaftern: Zinsen auf eigenem Konto, alle Prüfungen passen", () => {
+  const d = () => leseJahresdateien([beispiel("holding-gesellschafter-2026")]);
+  const b = berechneBuecher(d());
+  assert.deepEqual(falsche(b), []);
+  // Dividende 20.000 - Kosten 2.120 - Zinsen 1.000 + Abrundung der Steuer 0,74
+  assert.equal(b.ergebnisCent, 16_880_74);
+  assert.equal(konto(b, "4305").endeCent, 1_000_00);
+  const juni = berechneBuecher(d(), { stand: "2026-06-30" });
+  assert.deepEqual([falsche(juni), konto(juni, "4305").endeCent], [[], 500_00]);
+});
+
 test("Holding: Kontostände im Jahr und fehlendes Jahresende", () => {
   const roh = JSON.parse(beispiel("holding-2026")) as Felder;
   const { jahresende: _, ...ohne } = roh;
