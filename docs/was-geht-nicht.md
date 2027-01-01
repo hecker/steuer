@@ -13,6 +13,7 @@
 | **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien** | Angestellte, Selbstständige und Vermieter, einzeln oder als Paar mit gemeinsamer Erklärung, mit Kindern, auch mit Kapitalerträgen und Krypto | 2025, 2026 |
 | **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026, 2027 |
 | **Jahresabschluss GmbH und UG mit laufendem Geschäft, mit Körperschaft- und Gewerbesteuer** | Kleine GmbH und UG, auch mit Angestellten, ab dem zweiten Geschäftsjahr | 2025, 2026, 2027 |
+| **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten** | Kleine GmbH und UG, deren Abschluss das Programm gerechnet hat, auch Holdings | 2025, 2026, 2027 |
 | **Steuerbescheid mit der Erklärung vergleichen, mit Ende der Einspruchsfrist** | Alle mit einem Bescheid vom Finanzamt über Einkommensteuer, Körperschaftsteuer, Soli, Umsatzsteuer oder Gewerbesteuer-Messbetrag. Die Jahre meinen das Datum des Bescheids | 2025, 2026, 2027 |
 | **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
 | **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
@@ -231,6 +232,32 @@
 - Eine Rechnung oder Zahlung betrifft einen Zeitraum über den 31.12. hinaus und steht nicht in „abgrenzungen“.
 - Die Steuerbilanz weicht aus einem anderen Grund von der Handelsbilanz ab.
 - Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. Gehalt ohne Vertrag im Voraus, zu hohes Gehalt, private Nutzung von Firmeneigentum (verdeckte Gewinnausschüttung).
+
+</details>
+
+**Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten**
+
+- Hochladen, Registrieren und Identifizieren beim Unternehmensregister. Das macht immer der Mensch
+- XML- und XBRL-Dateien ohne Umwandlungskosten: Die amtliche Beschreibung gibt es nur nach persönlicher Freischaltung
+- Der vollständige Jahresabschluss mit Gewinn- und Verlustrechnung zum Unterschreiben. Die Datei enthält nur, was an das Unternehmensregister geht
+- Abschlüsse, die „holding“ oder „gmbh“ nicht rechnen, auch mittelgroße und große Gesellschaften
+- Kleine UG oder frühere UG, die Bilanz und Anhang einreicht, mit Gewinn und gesetzlicher Rücklage im Vorjahr, aber ohne neue Einstellung in diesem Jahr, z. B. eine UG-Holding mit Verlust nach einem Gewinnjahr
+- Gewinnrücklagen nach Wahl der Gesellschafter, Vorabausschüttungen und Ausschüttungen, die nicht nach Anteilen verteilt werden
+- Beschlüsse ohne Versammlung, mit fehlenden Gesellschaftern oder mit besonderen Regeln im Gesellschaftsvertrag
+- Einspruch gegen ein Ordnungsgeld und Wiedereinsetzung
+- Korrektur eines schon eingereichten Abschlusses
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Der aufgestellte Abschluss hat andere Zahlen als die Ausgabe von „holding“ oder „gmbh“.
+- Die Bilanz des Vorjahres wurde mit anderen Zahlen oder anders gegliedert festgestellt, als es in „vorjahr“ steht, oder sie lässt sich aus einem anderen Grund nicht vergleichen.
+- Für dieses Jahr wurde schon ein Abschluss eingereicht, der jetzt geändert oder ersetzt werden soll.
+- Der Abschluss muss von einer Wirtschaftsprüfung geprüft werden oder wurde freiwillig geprüft.
+- Die Gesellschaft ist eine Bank, Versicherung, Investment- oder Unternehmensbeteiligungsgesellschaft oder ihre Anleihen werden an der Börse gehandelt.
+- Die Gesellschaft wird in einen Konzernabschluss einbezogen oder nutzt deshalb Befreiungen bei der Offenlegung.
+- Bewertung oder Bilanzierung sind anders als im Vorjahr oder anders, als es das Programm rechnet, z. B. nicht lineare Abschreibung.
+- Es gibt Derivate, Sicherungsgeschäfte, miteinander verrechnete Posten, latente Steuern oder einen gekauften Firmenwert.
+- Besondere Umstände führen dazu, dass der Abschluss kein zutreffendes Bild der Lage zeigt (§ 264 Abs. 2 HGB).
 
 </details>
 

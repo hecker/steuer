@@ -469,6 +469,9 @@ test("Offenlegen oder hinterlegen: Zweck laut Vertrag und Tätigkeit getrennt", 
 
   const anderes = OFFEN("auch-anderes", "auch-anderes");
   assert.deepEqual([anderes.ergebnis, anderes.groessenklasse], ["hinterlegen-moeglich", "kleinst"]);
+  // 18,50 € auf beiden Wegen: Nr. 1420 KV JVKostG fragt nur nach der Größe.
+  assert.deepEqual(anderes.wege.map((w) => [w.weg, w.gebuehrCent]), [["hinterlegen", 1_850], ["offenlegen", 1_850]]);
+  assert.doesNotMatch(anderes.wege.flatMap((w) => w.folgen).join(), /Bilanz und Anhang|Anhang ist nötig/);
 
   const unklar: [string, string, boolean, RegExp][] = [
     ["auch-anderes", "nur-beteiligungen", false, /Widerspruch/],
@@ -485,7 +488,7 @@ test("Offenlegen oder hinterlegen: Zweck laut Vertrag und Tätigkeit getrennt", 
     assert.match(o.gruende.join(), grund);
     // Beide Wege mit ihren Folgen
     assert.deepEqual(o.wege.map((w) => [w.weg, w.gebuehrCent]), [["offenlegen", 2_500], ["hinterlegen", 1_850]]);
-    assert.match(o.wege.flatMap((w) => w.folgen).join(), /öffentlich[\s\S]*2\.500,00 € bis 25\.000,00 €/);
+    assert.match(o.wege.flatMap((w) => w.folgen).join(), /öffentlich[\s\S]*auch dieser Weg nur 18,50 €[\s\S]*2\.500,00 € bis 25\.000,00 €/);
   }
 });
 

@@ -80,3 +80,7 @@ export { DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHEN_AUSSCHLUESSE, DARLEHEN_NICHT
 export { type Darlehensergebnis, type Darlehensjahr, type Darlehenssteuer, type Pruefpunkt, type Pruefstand, type Rueckstand, berechneDarlehen } from "./darlehen/darlehen.ts";
 export type { Planzeile, Tilgungsplan } from "./darlehen/plan.ts";
 export type { Zinsvorteil, Zinsvorteilsvariante } from "./darlehen/zinsvorteil.ts";
+export * from "./offenlegung/format.ts";
+export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
+export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
+export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";
