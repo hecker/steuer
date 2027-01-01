@@ -65,7 +65,7 @@ Verkauft die Holding alle Anteile, versteuert Mira rückwirkend für 2026:
 | bis 2. März 2033 | 1/7 | 100.000&nbsp;€ | 60.000&nbsp;€ |
 | danach | nichts | 0&nbsp;€ | 0&nbsp;€ |
 
-Auf den steuerpflichtigen Teil zahlt Mira ihren persönlichen Steuersatz. Die Holding versteuert ihren eigenen Verkaufsgewinn zusätzlich.
+Auf den steuerpflichtigen Teil zahlt Mira ihren persönlichen Steuersatz. Die Holding versteuert ihren eigenen [Verkaufsgewinn](/ratgeber/gmbh-anteile-verkaufen-steuern) zusätzlich.
 
 ## Der Nachweis bis 31. Mai
 
