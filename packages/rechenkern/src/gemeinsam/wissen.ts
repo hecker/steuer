@@ -76,6 +76,7 @@ import umsatzsteuerjahr2026 from "../../wissen/2026/umsatzsteuerjahr.json" with 
 import umsatzsteuerjahr2027 from "../../wissen/2027/umsatzsteuerjahr.json" with { type: "json" };
 import wegzug2025 from "../../wissen/2025/wegzug.json" with { type: "json" };
 import wegzug2027 from "../../wissen/2027/wegzug.json" with { type: "json" };
+import immobilienkauf2027 from "../../wissen/2027/immobilienkauf.json" with { type: "json" };
 import vermietung2025 from "../../wissen/2025/vermietung.json" with { type: "json" };
 import vermietung2026 from "../../wissen/2026/vermietung.json" with { type: "json" };
 import verspaetung2026 from "../../wissen/2026/verspaetung.json" with { type: "json" };
@@ -162,6 +163,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   rechnung2025, rechnung2026, rechnung2027,
   anteilstausch2026, anteilstausch2027,
   vermietung2025, vermietung2026,
+  // Das Jahr des Kaufvertrags. Alle Steuersätze der Länder gelten seit spätestens 01.07.2025, die Gebühren seit 01.06.2025.
+  { ...immobilienkauf2027, jahr: 2026 }, immobilienkauf2027,
   vorauszahlungen2026, vorauszahlungen2027,
   krypto2025, krypto2026,
   aktienvergleich2027, altersvorsorgedepot2027,
@@ -257,7 +260,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   uebersicht: "Übersicht aller Fristen",
   anmeldung: "Anmeldung beim Finanzamt",
   buecher: "Journal und Konten",
-  vermietung: "Anlage V",
+  vermietung: "Anlage V", immobilienkauf: "Immobilienkauf",
   verspaetung: "Verspätete Steuererklärung",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",

@@ -14,6 +14,7 @@ import { AUSKUNFT_AUSSCHLUESSE, AUSKUNFT_NICHT_UNTERSTUETZT, AUSKUNFT_PRUEFT_NIC
 import { AUSSCHUETTUNG_AUSSCHLUESSE, AUSSCHUETTUNG_NICHT_UNTERSTUETZT } from "./ausschuettung/format.ts";
 import { WECHSEL_AUSSCHLUESSE, WECHSEL_NICHT_UNTERSTUETZT } from "./beteiligungswechsel/format.ts";
 import { BELEGE_NICHT_UNTERSTUETZT } from "./belege/verknuepfung.ts";
+import { IMMOBILIENKAUF_AUSSCHLUESSE, IMMOBILIENKAUF_NICHT_UNTERSTUETZT, VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE } from "./immobilienkauf/format.ts";
 import { WEGZUG_AUSSCHLUESSE, WEGZUG_NICHT_UNTERSTUETZT } from "./wegzug/format.ts";
 import { BESCHEID_NICHT_UNTERSTUETZT } from "./bescheid/bescheid.ts";
 import { BUECHER_NICHT_UNTERSTUETZT } from "./buecher/format.ts";
@@ -384,6 +385,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("wegzug"),
     nichtUnterstuetzt: WEGZUG_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(WEGZUG_AUSSCHLUESSE),
+  },
+  {
+    titel: "Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr",
+    fuerWen: "Privatpersonen, die ein fertiges Haus oder eine Wohnung in Deutschland kaufen, zum Selbstbewohnen, Vermieten oder beides. Das Jahr meint den Kaufvertrag",
+    jahre: unterstuetzteJahre("immobilienkauf"),
+    nichtUnterstuetzt: IMMOBILIENKAUF_NICHT_UNTERSTUETZT,
+    ausschluesse: [...Object.values(IMMOBILIENKAUF_AUSSCHLUESSE), ...Object.values(VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE)],
   },
 ];
 

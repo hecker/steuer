@@ -90,6 +90,11 @@ export { type Aufgabeergebnis, type Aufgabeposten, type Aufgabeschritt, type Fre
 export { leseAufgabe } from "./aufgabe/lesen.ts";
 export * from "./auskunft/format.ts";
 export { type Auskunftsergebnis, type Auskunftsgebuehr, type Gegenstandswert, berechneAuskunft } from "./auskunft/auskunft.ts";
+export * from "./immobilienkauf/format.ts";
+export { type Immobilienkaufergebnis, type SteuerJeKaeufer, berechneImmobilienkauf } from "./immobilienkauf/immobilienkauf.ts";
+export { type Gebuehren, type Gebuehrenzeile } from "./immobilienkauf/gebuehren.ts";
+export { type Kreditjahr, type Kreditplan } from "./immobilienkauf/kredit.ts";
+export { type Mietjahr, type Vermietungsergebnis, type Zinszuordnung } from "./immobilienkauf/vermietung.ts";
 export * from "./wegzug/format.ts";
 export { type Anteilsergebnis, type Leitungspruefung, type Wegzug, type Wegzugergebnis, type Wegzugsteuer, berechneWegzug } from "./wegzug/wegzug.ts";
 export { type Rate, type Rueckkehrfrist, type Wohndauer } from "./wegzug/fristen.ts";

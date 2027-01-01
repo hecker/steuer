@@ -60,9 +60,12 @@ const alsProzent = (zaehler: number, nenner: number): string => {
   return `${Math.trunc(hundertstel / 100)},${String(hundertstel % 100).padStart(2, "0")}`;
 };
 
-function linearerSatz(wissen: Wissen, fertig: number): number {
+export function linearerSatz(wissen: Wissen, fertig: number): number {
   return wissen.wert(fertig >= 2023 ? "afaAb2023" : fertig >= 1925 ? "afa1925Bis2022" : "afaVor1925");
 }
+
+/** Abschreibung für `monate` Monate eines Jahres, nie mehr als der Restwert. Degressiv ist `bemessung` der Restwert. */
+export const jahresabschreibung = (bemessung: Cent, rest: Cent, satz: number, monate: number): Cent => Math.min(anteil(bemessung, zehntel(satz) * monate, TEILER * 12), rest);
 
 function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, rechenweg: string[], hinweise: string[]): AnlageV["abschreibung"] {
   const g = v.gebaeude;
@@ -74,7 +77,7 @@ function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z:
   const degressiv = g.abschreibung === "degressiv";
   const satz = degressiv ? wissen.wert("afaDegressiv") : linearerSatz(wissen, g.fertigstellungsjahr);
   const bemessung = degressiv ? rest : kosten;
-  const gebaeude = Math.min(anteil(bemessung, zehntel(satz) * monate, TEILER * 12), rest);
+  const gebaeude = jahresabschreibung(bemessung, rest, satz, monate);
   const abziehbar = aufVermietet(gebaeude, "gemeinsam");
   const teil = monate < 12 ? `, ${monate} von 12 Monaten` : "";
   rechenweg.push(`Abschreibung: ${alsSatz(satz)} % von ${alsText(bemessung)}${degressiv ? " Restwert" : ""}${teil} = ${alsText(gebaeude)}${gebaeude === rest ? ", mehr ist nicht übrig" : ""}${abziehbar === gebaeude ? "" : `, davon für den vermieteten Teil ${alsText(abziehbar)}`}. Der Boden zählt nicht.`);
@@ -85,7 +88,7 @@ function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z:
     for (let jahr = kaufjahr; jahr < v.jahr; jahr++) {
       const m = jahr === kaufjahr ? 13 - monatVon(g.uebergang) : 12;
       const offen = g.gebaeudekosten - erwartet;
-      erwartet += Math.min(anteil(degressiv ? offen : g.gebaeudekosten, zehntel(satz) * m, TEILER * 12), offen);
+      erwartet += jahresabschreibung(degressiv ? offen : g.gebaeudekosten, offen, satz, m);
     }
     if (Math.abs(erwartet - g.bisherAbgeschrieben) > 100 * (v.jahr - kaufjahr)) hinweise.push(`„bisherAbgeschrieben“ ist ${alsText(g.bisherAbgeschrieben)}. Nach den Angaben zum Gebäude wären es ${alsText(erwartet)}. Bitte mit den letzten Steuerbescheiden vergleichen.`);
   }

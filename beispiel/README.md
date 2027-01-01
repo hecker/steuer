@@ -57,6 +57,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `gmbh-gruendung-2026.json`, `gmbh-gruendung-abschluss-2026.json` | Teeschule als GmbH im Jahr der Gründung, mit Eröffnungsbilanz |
 | `holding-gruendung-2026.json` | Beteiligungs-UG im Jahr der Gründung, kauft ihre erste Beteiligung |
 | `vermietung-gemeinsam-2025.json`, `vermietung-feststellung-2025.json` | dieselbe Art Wohnung, gehört zwei Menschen zu 3/4 und 1/4 |
+| `immobilienkauf-2027.json` | Kauf einer vermieteten Wohnung in Sachsen mit Makler, Kredit und Sondertilgung |
+| `immobilienkauf-gemischt-2027.json` | Paar kauft ein Zweifamilienhaus in Hessen, eine Wohnung bewohnt es selbst, eine ist vermietet |
 | `gmbh-2025.json`, `gmbh-abschluss-2025.json` | Lampenladen ein Jahr früher, für den Vergleich mit dem Vorjahr |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
@@ -489,3 +491,21 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 
 - Steuer: z = (19.553 − 17.443) : 10.000 = 0,211. (176,64 × 0,211 + 2.397) × 0,211 + 1.015,13 = 1.528,76, abgerundet **1.528 €**
 - Angerechnete Gewerbesteuer: 4 × 553,94 = 2.215,76 €, höchstens die Steuer selbst, also 1.528 €. Die Vorauszahlung von **1.000 €** kommt zurück
+
+**Kauf einer vermieteten Wohnung 2027:** 200.000 € in Sachsen.
+
+- Grunderwerbsteuer: 5,5 % = **11.000,00 €**. Bescheid vom 24.02.2027 plus vier Tage ist Sonntag, der 28.02., also Montag, der 01.03. Zu zahlen bis **01.04.2027**
+- Volle Gebühr bei 200.000 €: 435 €. Notar: 870 + 217,50 + 217,50 + 43,50 + 20 = 1.368,50 €, mit 19 % **1.628,52 €**. Grundbuch: 435 + 217,50 + 25 = **677,50 €**
+- Grundschuld 170.000 €, volle Gebühr 381 €. Notar: 381 + 76,20 + 20 = 477,20 €, mit 19 % 567,87 €. Dazu Grundbuch 381 €, zusammen **948,87 €**
+- Geldbedarf: 200.000 + 11.000 + 1.628,52 + 677,50 + 6.000 + 948,87 = **220.254,89 €**
+- Rate: 170.000 × 5,6 % : 12 = **793,33 €**. Zinsen der ersten Rate: 170.000 × 3,6 % : 12 = 510,00 €
+- Anschaffungskosten: 200.000 + 19.306,02 = 219.306,02 €, davon drei Viertel Gebäude = **164.479,52 €**
+- 2027: Miete 8 × 750 = 6.000 € − Zinsen 4.559,19 € − Abschreibung 164.479,52 × 2 % × 9/12 = 2.467,19 € − andere Kosten 1.080 × 9/12 + 948,87 = 1.758,87 € = **−2.785,25 €**
+
+**Haus halb selbst bewohnt, halb vermietet 2027:** 500.000 € in Hessen, vermietet sind 80 von 200 m² = 40 %.
+
+- Grunderwerbsteuer: je Person 6 % von 250.000 € = 15.000 €, zusammen **30.000 €**
+- Volle Gebühr bei 500.000 €: 935 €. Notar: 1.870 + 50 + 467,50 + 93,50 + 20 = 2.501 €, mit 19 % **2.976,19 €**. Grundbuch: 935 + 467,50 + 25 = **1.427,50 €**
+- Anschaffungskosten 534.403,69 €, davon 40 % = **213.761,48 €**. Mehr Kredit darf der vermieteten Wohnung nicht zugeordnet sein, hier sind es 200.000 €
+- Zinsen bis zum Ende der Zinsbindung: 67.968,98 € und 59.907,16 €. Getrennt bezahlt zählt der erste Kredit ganz, **67.968,98 €**. Nach Fläche zählen 40 % von beiden, 27.187,59 + 23.962,86 = **51.150,45 €**
+- Handwerker: 20 % von 4.500 € = **900 €**. Sanierung: 5 % von 18.000 € = 900 € in drei Jahren, zusammen **2.700 €**

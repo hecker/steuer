@@ -161,6 +161,11 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Umzug ins Ausland: Wie ein Betrag auf sieben Raten verteilt wird, der sich nicht glatt teilen lässt, und ob auch der Soli in Raten geht (§ 6 Abs. 4 AStG). Die erste Rate trägt die übrigen Cent, in den Raten steckt nur die Einkommensteuer.
 - Umzug ins Ausland: Ob sich der 31. Juli und das Ende der Rückkehrfrist am Wochenende verschieben, und ob die weiteren Raten später beginnen, wenn die erste ins neue Jahr rutscht. Das Programm nennt den früheren Tag.
 - Umzug ins Ausland: Die Zeilen in Anlage WA-ESt und Anlage G für 2026 und 2027. Die Zeilen für 2025 stammen aus der Hilfe von „Mein ELSTER“.
+- Immobilienkauf: Wie sich die 50 % für die Energieberatung nach § 35c Abs. 1 Satz 4 EStG auf die Jahre verteilen und ob die Grenze je Jahr für sie gilt. Das Programm rechnet sie nicht.
+- Immobilienkauf: Ob Handwerker in einer gekauften Wohnung schon vor dem Einzug nach § 35a EStG zählen. Das Programm weist darauf hin.
+- Immobilienkauf: Ob das Finanzamt eine Aufteilung auf Boden und Gebäude in Kaufverträgen bis zum 22.12.2026 annimmt (§ 6f EStG gilt erst danach). Das Programm weist darauf hin.
+- Immobilienkauf: Ob Thüringen seinen Zuschuss zur Grunderwerbsteuer beim ersten Eigenheim gerade zahlt. Das Programm rechnet ihn nicht und weist darauf hin.
+- Immobilienkauf: Die Steuersätze von Baden-Württemberg und Sachsen-Anhalt und der Beginn des Satzes in Hamburg sind nur im Auszug der Suche zur amtlichen Seite gelesen, weil sich die Seiten nicht abrufen ließen. Bitte an der Quelle nachprüfen.
 - Offenlegung: Ob sich die Frist von einem Jahr verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. § 193 BGB nennt Willenserklärungen und Leistungen. Das Programm verschiebt nicht und weist darauf hin.
 - Offenlegung: Aufbau der XML- und XBRL-Datei. Die Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt RTF, das Unternehmensregister berechnet dafür eine Umwandlung.
 - Offenlegung: Ob es das Formular im Browser auch beim Hinterlegen gibt, und ob eine Kleinstgesellschaft lange laufende Forderungen vermerken muss (§ 268 Abs. 4 HGB). Das Programm vermerkt sie.
