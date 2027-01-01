@@ -9,7 +9,7 @@ pnpm steuern krypto <datei> --jahr 2026 --json   # zur Weiterverarbeitung
 
 Grundlage sind [§ 22 Nr. 3](https://www.gesetze-im-internet.de/estg/__22.html) und [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html) und das [BMF-Schreiben vom 06.03.2025](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.html).
 
-**Ab 2027 bricht das Programm ab.** Das Bundesfinanzministerium will die Haltefrist für neu gekaufte Kryptowerte abschaffen. Nach Stand 01.01.2027 ist das ein [Entwurf](https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-09-30-Reform-Besteuerung-Kryptowerte-PV/0-Gesetz.html), kein Gesetz.
+**Ab 2027 bricht `krypto` ab.** Das Bundesfinanzministerium will die Haltefrist für neu gekaufte Kryptowerte abschaffen. Nach Stand 01.01.2027 ist das ein [Entwurf](https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-09-30-Reform-Besteuerung-Kryptowerte-PV/0-Gesetz.html), kein Gesetz. Einen Vergleich mit Annahmen, privat oder in der Holding, rechnet [`aktienvergleich`](aktienvergleichsdatei.md) nach geltendem Recht.
 
 ## Grundregeln
 
