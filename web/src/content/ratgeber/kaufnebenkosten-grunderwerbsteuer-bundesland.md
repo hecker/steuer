@@ -1,5 +1,5 @@
 ---
-titel: "Kaufnebenkosten: Grunderwerbsteuer je Bundesland, Notar, Makler"
+titel: "Kaufnebenkosten je Bundesland: Steuer, Notar, Grundbuch, Makler"
 suchtitel: "Kaufnebenkosten 2027: Grunderwerbsteuer je Land"
 beschreibung: "Was beim Kauf von Haus oder Wohnung zum Preis dazukommt: Grunderwerbsteuer aller 16 Länder, Notar, Grundbuch und Makler, mit Beispiel."
 kurz: "Zum Kaufpreis kommen Grunderwerbsteuer, Notar, Grundbuch und oft ein Makler. Die Grunderwerbsteuer liegt je nach Bundesland zwischen 3,5 % und 6,5 %. In unserem Beispiel in Sachsen kostet eine Wohnung für 200.000 Euro mit allem 220.254,89 Euro."
