@@ -1,0 +1,187 @@
+<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/src/umfang.ts. Nicht von Hand ändern. -->
+
+# steuern: Was geht und was nicht
+
+|  | Für wen | Jahre |
+| --- | --- | --- |
+| **Umsatzsteuer-Voranmeldung** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
+| **Abgabefristen der Voranmeldung, je Monat oder je Quartal** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2025, 2026, 2027 |
+| **Sondervorauszahlung für die Dauerfristverlängerung** | Firmen, die je Monat melden | 2027 |
+| **Zusammenfassende Meldung für Umsätze in andere EU-Länder** | Einzelunternehmen, Freiberufler, UG, GmbH | 2025, 2026, 2027 |
+| **Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen** | Einzelunternehmen, Freiberufler, UG, GmbH, Kleinunternehmer | 2026, 2027 |
+| **EÜR (Gewinn für das Finanzamt)** | Einzelunternehmen und Freiberufler | 2025, 2026 |
+| **Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer** | GmbH und UG mit Beteiligungen, einem Gesellschafter, ohne Angestellte und Umsätze | 2025, 2026 |
+| **E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)** | Alle, die Rechnungen von anderen Firmen bekommen | 2025, 2026, 2027 |
+| **Kontoauszug mit den Buchungen abgleichen** | alle mit einer Buchungsdatei und Auszügen als CAMT.053 oder CSV | 2025, 2026, 2027 |
+| **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
+
+## Was geht nicht?
+
+**Trifft einer dieser Fälle auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst.
+
+**Umsatzsteuer-Voranmeldung**
+
+- Einfuhrumsatzsteuer für Waren von außerhalb der EU
+- Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland
+- Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte
+- Private Nutzung betrieblicher Fahrzeuge (1-%-Regelung, Fahrtenbuch)
+- Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
+- Verkauf unter Wert an Angehörige oder Gesellschafter (Mindestbemessungsgrundlage, § 10 Abs. 5 UStG)
+- Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
+- Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
+- Berichtigung der Vorsteuer in späteren Jahren, nach einem Wechsel der Besteuerung oder beim Verkauf (§ 15a UStG), selbst zu Unrecht ausgewiesene Steuer (§ 14c UStG)
+- Wechsel der Besteuerung während des Jahres (Ist, Soll, Kleinunternehmer), Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung, Organschaft
+- Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
+
+**Abgabefristen der Voranmeldung, je Monat oder je Quartal**
+
+- Vorratsgesellschaft, gekaufter Firmenmantel, Umwandlung, Organschaft (steht es unter „sonderfall“, bricht das Programm ab)
+- Land- und Forstwirte mit Durchschnittssätzen (§ 24 UStG)
+- Wechsel vom Kleinunternehmer oder von § 24 UStG zur normalen Besteuerung
+- Meldungen, die das Finanzamt abweichend verlangt oder erlässt
+- Feiertage, die nur in einzelnen Bundesländern gelten (sie stehen in den Hinweisen)
+
+**Sondervorauszahlung für die Dauerfristverlängerung**
+
+- Vorratsgesellschaft, gekaufter Firmenmantel, Umwandlung, Organschaft (steht es unter „sonderfall“, bricht das Programm ab)
+- Kleinunternehmer, die wegen § 13b UStG jeden Monat melden (das Programm bricht ab)
+- Niedrigere Festsetzung auf Antrag, z. B. wegen außergewöhnlicher Umsätze im Vorjahr
+- Ende der Tätigkeit während des Jahres
+
+**Zusammenfassende Meldung für Umsätze in andere EU-Länder**
+
+- Dreiecksgeschäfte mit Waren zwischen drei EU-Ländern. Sie zählen auch für die Grenze zur monatlichen Meldung mit.
+- Eigene Waren in ein anderes EU-Land bringen, z. B. in ein Lager dort, auch Konsignationslager
+- Verkauf neuer Fahrzeuge in andere EU-Länder
+- Dienstleistungen, die im Land des Kunden steuerfrei sind. Sie gehören nicht in die Meldung.
+- Dauerleistungen über mehr als ein Jahr ohne Teilabrechnung: Sie zählen spätestens am Jahresende
+- Meldung einmal im Jahr für Firmen, die von Voranmeldungen befreit sind (§ 18a Abs. 9 UStG)
+- Berichtigung einer schon abgegebenen Meldung, eigene Meldung einer Organgesellschaft
+
+**Umsatzsteuer-Jahreserklärung mit Abgleich der Voranmeldungen**
+
+- Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung
+- Berichtigung der Vorsteuer (§ 15a UStG) für Ware, Material oder Leistungen, die vor einem solchen Wechsel gekauft oder angezahlt und erst danach geliefert, verkauft oder verbraucht wurden
+- Organschaft, Anlage UN für Unternehmen mit Sitz im Ausland
+- Ist-Versteuerung nur für einen Teil des Unternehmens
+- Kleinunternehmer mit Waren aus dem EU-Ausland oder mit Anlagegütern, für die § 13b-Steuer anfällt
+- Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
+- Gebäude, für die Vorsteuer abgezogen wurde und die in diesem Jahr erstmals genutzt werden (Zeile 95, Kennzahl 370)
+- Verlängerte Abgabefrist mit Steuerberatung und Fristverlängerungen auf Antrag
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Hast du beim Zoll Umsatzsteuer für Waren aus Ländern außerhalb der EU bezahlt (Einfuhrumsatzsteuer) und willst du sie als Vorsteuer zurückholen?
+- Trifft einer von zwei Fällen zu? Erstens: Nutzt du etwas, das du in den letzten fünf Jahren gekauft hast (Gebäude: zehn Jahre), jetzt für andere Umsätze als damals? Beispiel: Mit der Kamera hast du erst Fotos mit Umsatzsteuer verkauft, jetzt gibst du damit steuerfreien Unterricht (§ 15a UStG). Verkäufe und Entnahmen mit „abgang“ zählen hier nicht, die prüft das Programm selbst. Zweitens: Hast du in diesem Jahr Ware, Material oder Leistungen bekommen, verkauft oder verbraucht, die du gekauft oder angezahlt hast, als du anders besteuert wurdest als jetzt, also als Kleinunternehmer statt normal oder umgekehrt? Dann kann Vorsteuer zurückzuzahlen oder nachträglich abziehbar sein (§ 15a UStG). An-, Teil- und Restzahlungen für dieselbe Lieferung zählen zusammen. Geräte und andere Anlagegüter mit „art“: „anlage“ zählen hier nicht, die prüft das Programm selbst
+- Hast du Waren oder Leistungen deiner Firma privat verbraucht, verschenkt oder beim Aufhören behalten, oder ein Firmenfahrzeug privat gefahren? Antworte mit Nein, wenn es nur um diese Fälle geht: Geräte und Verträge, bei denen „gemischteNutzung“ eingetragen ist. Geräte und andere Anlagegüter, bei denen „abgang“ eingetragen ist. Kleine Geschenke für Kunden, Warenmuster und alles, wofür du beim Kauf keine Vorsteuer abziehen durftest
+- Hat sich in diesem Jahr geändert, wie du Umsatzsteuer zahlst? Das sind zwei Fälle: Du bist Kleinunternehmer geworden oder bist es nicht mehr. Oder du zahlst die Steuer jetzt erst, wenn der Kunde bezahlt hat (Ist), und vorher schon mit der Leistung (Soll), oder umgekehrt. War der Wechsel genau am 1. Januar, antworte nur mit Ja, wenn du freiwillig kein Kleinunternehmer mehr bist oder am 1. Januar noch Rechnungen oder Anzahlungen von vorher offen waren
+- Hast du einen ganzen Betrieb oder einen selbständigen Teil davon gekauft, verkauft, geschenkt bekommen oder abgegeben?
+- Stand auf einer deiner eigenen Rechnungen zu viel Umsatzsteuer, oder Umsatzsteuer, obwohl keine hingehört (§ 14c UStG)?
+- Trifft mindestens eins davon zu? Du hast an Privatleute in anderen EU-Ländern verkauft und die Umsatzsteuer dort bezahlt, z. B. über das OSS-Verfahren. Du hast Solaranlagen mit 0 % Umsatzsteuer verkauft. Du handelst mit Gebrauchtem und versteuerst nur den Gewinn (Differenzbesteuerung). Du verkaufst eigene Reisen. Du hast einen Hof mit Pauschalsteuer (§ 24 UStG). Du hast ein neues Fahrzeug aus einem anderen EU-Land gekauft oder dorthin verkauft. Ware ging über drei Firmen in drei EU-Ländern direkt an die letzte (Dreiecksgeschäft). Du hast Waren in einem Umsatzsteuerlager. Du berechnest freiwillig Umsatzsteuer auf etwas, das sonst steuerfrei ist, z. B. Vermietung (§ 9 UStG). Deine Firma sitzt im Ausland. Du hast ein Grundstück gekauft und musst die Umsatzsteuer dafür selbst an das Finanzamt zahlen
+
+</details>
+
+**EÜR (Gewinn für das Finanzamt)**
+
+- Betriebliche Fahrzeuge, auch Fahrräder: Kauf, Leasing, laufende Kosten, private Nutzung (1-%-Regelung, Fahrtenbuch)
+- Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)
+- Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird
+- Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)
+- Verpflegungspauschalen, doppelte Haushaltsführung, Wege zur ersten Betriebsstätte
+- Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige
+- Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war
+- Berichtigung der Vorsteuer beim Verkauf oder nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung (§ 15a UStG)
+- Privates Gut in den Betrieb einlegen, Nutzungsdauer nachträglich ändern, außergewöhnliche Abnutzung
+- Sammelposten, degressive AfA, Sonderabschreibung und Investitionsabzugsbetrag (§ 7g EStG)
+- Gebäude, Grundstücke und andere nicht abnutzbare Güter
+- Betriebsausgabenpauschalen, steuerfreie Nebentätigkeiten (Übungsleiter, Ehrenamt)
+- Übrige Schuldzinsen über 2.050 € (Anlage SZ)
+- Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden
+- Personengesellschaften, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe
+
+**Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer**
+
+- Beschlossene, aber noch nicht ausgezahlte Dividenden und Ausschüttungen
+- Dividenden an mehrere Gesellschafter, Kirchensteuer, Vorabausschüttungen
+- Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen
+- Anteilskäufe mit später fälligem Kaufpreis
+- Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
+- Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
+- Zuschreibungen, Sachanlagen, Bestände in Fremdwährung
+- Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Gesellschaft kann Rechnungen nicht bezahlen, ist vielleicht überschuldet oder das ist in den nächsten 24 Monaten absehbar. Bitte sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen.
+- Organschaft oder Gewinnabführungsvertrag.
+- Umwandlung, Verschmelzung, Spaltung oder Anteilstausch.
+- Die Gesellschaft ist aufgelöst oder wird abgewickelt.
+- In den letzten fünf Jahren sind mehr als 50 % der Anteile an der Holding übergegangen oder neu ausgegeben worden. Verlustvorträge können dann verloren sein.
+- Die Holding hat mehr als einen Gesellschafter.
+- Ausländische Beteiligung, ausländischer Gesellschafter oder Geschäftsleitung im Ausland.
+- Waren aus dem Ausland, oder eine ausländische Rechnung für den Kauf oder Verkauf einer Beteiligung oder für den Jahresabschluss. Dafür kann Umsatzsteuer anfallen.
+- Beteiligung an einer Personengesellschaft, z. B. GmbH & Co. KG oder GbR.
+- Die Holding muss einen Konzernabschluss aufstellen.
+- Die Holding hat Arbeitnehmer oder zahlt ein Geschäftsführergehalt.
+- Die Holding verkauft Leistungen oder vermietet etwas.
+- Betriebsstätten in mehreren Gemeinden. Die Gewerbesteuer wird dann aufgeteilt.
+- Das Geschäftsjahr ist nicht das volle Kalenderjahr, z. B. im Jahr der Gründung.
+- Immobilien, Kryptowerte, Fonds, Aktien an der Börse oder andere Anlagen neben Beteiligungen und Darlehen.
+- Eine früher abgeschriebene Beteiligung ist wieder mehr wert.
+- Ein Darlehen, Wandeldarlehen oder SAFE ist ausgefallen oder gefährdet. Ob der Verlust steuerlich zählt, muss im Einzelfall geklärt werden.
+- Die Steuerbilanz weicht von der Handelsbilanz ab, z. B. bei Beteiligungen mit anderem steuerlichen Wert. Nicht gemeint ist die Abgrenzung kleiner Beträge, dafür gibt es „wahlrechte“.
+- Geschäfte mit dem Gesellschafter, die ein Fremder so nicht gemacht hätte (verdeckte Gewinnausschüttung).
+
+</details>
+
+**E-Rechnungen lesen und prüfen (XRechnung, ZUGFeRD)**
+
+- Rechnungen, die du selbst schreibst, auch Gutschriften, mit denen du als Kunde abrechnest
+- Text und Bild einer PDF: Gelesen werden nur die eingebetteten Rechnungsdaten
+- ZUGFeRD 1 und die Profile MINIMUM und BASIC WL
+- Pflichtangaben für besondere Fälle: Dreiecksgeschäft (§ 14a Abs. 7 UStG), Hinweis auf die Aufbewahrung bei Arbeiten am Grundstück und vereinbarte Nachlässe (§ 14 Abs. 4 Satz 1 Nr. 9 und 7 UStG), Fahrausweise (§ 34 UStDV)
+- Rechnungen in Fremdwährung, Anzahlungen mit Schlussrechnung, berichtigte Rechnungen: Das Programm liest sie, schlägt aber keine Buchung vor
+- § 13b bei Rechnungen aus dem Inland, z. B. Bauleistungen an Bauunternehmer
+- Einfuhrumsatzsteuer und Durchschnittssätze der Landwirtschaft
+- Vollständige technische Prüfung nach XRechnung und ZUGFeRD, Echtheit und Unterschrift
+
+**Kontoauszug mit den Buchungen abgleichen**
+
+- Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei
+- Andere Formate als CAMT.053 (Version 02 und 08) und CSV, z. B. MT940, PDF, Excel und ZIP. ZIP vorher entpacken
+- Konten und Umsätze in anderer Währung als Euro
+- Vorgemerkte Umsätze, sie zählen nicht
+- Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz
+- Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
+- Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
+
+**Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis**
+
+- Einbringung eines Betriebs, einer Einzelfirma oder aus einem Betriebsvermögen
+- Gründer, Holding oder GmbH im Ausland
+- Ansatz über dem Buchwert, den die Holding freiwillig gewählt hat
+- Weiterrechnen, nachdem Anteile verschenkt, vererbt oder weiter eingebracht wurden
+- Anteile mit Treuhand, Option oder Rückkaufrecht, bei denen unklar ist, wem sie wirtschaftlich gehören
+- Verkaufte Bezugsrechte und Wert, der auf Anteile anderer übergegangen ist
+- Bewertung der GmbH: Den Wert schätzt das Programm nie
+- Deine persönliche Steuer, Zinsen, Kirchensteuer und die Steuer der Holding
+- Verträge, Beschlüsse und die Arbeit von Notariat und Handelsregister
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Anteile lagen vor der Einbringung in einem Betriebsvermögen, nicht im Privatvermögen.
+- Eingebracht hat kein Mensch, sondern eine Gesellschaft, z. B. eine GbR oder eine andere GmbH.
+- Gründer, Holding oder GmbH saß bei der Einbringung im Ausland, oder ein anderer Staat durfte den Gewinn aus den Anteilen besteuern.
+- Die Holding hat die Anteile in ihrer Steuerbilanz freiwillig mit mehr als dem Buchwert angesetzt, nicht nur wegen einer zu hohen Gegenleistung.
+- Für die Anteile lief schon vorher eine Sperrfrist, z. B. aus einer früheren Einbringung oder Umwandlung.
+- Zusammen mit den Anteilen wurde ein Betrieb oder ein Teil davon eingebracht.
+- Die Anteile sind an verschiedenen Tagen auf die Holding übergegangen. Dann braucht jeder Tag eine eigene Datei.
+
+</details>
+
+**Gar nicht enthalten**
+
+- Einkommensteuererklärung, Lohnsteuer
+- Bilanz, Körperschaft- und Gewerbesteuer für Firmen, die keine kleine Holding sind
+- Personengesellschaften, z. B. GbR
+- Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung, E-Bilanz-Datei

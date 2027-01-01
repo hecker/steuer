@@ -1,6 +1,6 @@
 /**
  * Erzeugt aus den Vorlagen in packages/rechenkern/wissen/seiten je Steuerjahr eine lesbare Seite in docs/steuerwissen,
- * dazu die Übersicht, llms.txt und in der README den Auftrag für KI-Agenten und was unterstützt ist und was nicht. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
+ * dazu die Übersicht, llms.txt, docs/was-geht-nicht.md und in der README den Auftrag für KI-Agenten und die Kurzfassung dessen, was unterstützt ist und was nicht. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
  *
  * node scripts/steuerwissen.ts            schreiben
  * node scripts/steuerwissen.ts --pruefen  nur vergleichen
@@ -15,6 +15,7 @@ import { abgabefrist, leseZeitraum } from "../packages/rechenkern/src/umsatzsteu
 
 const VORLAGEN = "packages/rechenkern/wissen/seiten";
 const ZIEL = "docs/steuerwissen";
+const UMFANG_DATEI = "docs/was-geht-nicht.md";
 const REPO = "https://github.com/hecker/steuern/blob/main";
 const THEMEN: Readonly<Record<string, string>> = { umsatzsteuer: "Umsatzsteuer", euer: "Einnahmenüberschussrechnung (EÜR)" };
 const KURZ = "Werkzeug, mit dem Selbstständige und kleine Firmen in Deutschland ihre Umsatzsteuer-Voranmeldung, EÜR und den Jahresabschluss einer kleinen Holding mit einem KI-Agenten selbst vorbereiten. Gerechnet wird in getestetem Code, abgegeben wird vom Menschen in „Mein ELSTER“.";
@@ -122,20 +123,34 @@ Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen]
   return { datei: `${name}-${jahr}.md`, thema, jahr, titel, beschreibung, inhalt };
 }
 
-/** Was unterstützt ist und was nicht, für README und Freigaben */
+const punkte = (p: readonly string[]): string => p.map((x) => `- ${x}`).join("\n");
+const umfangTabelle = (): string => tabelle(["", "Für wen", "Jahre"], umfang().map((u) => [`**${u.titel}**`, u.fuerWen, u.jahre.join(", ")]));
+
+/** Was unterstützt ist und was nicht, ganze Liste für docs/was-geht-nicht.md und Freigaben */
 export function umfangMarkdown(tiefe: string): string {
-  const liste = (punkte: readonly string[]): string => punkte.map((p) => `- ${p}`).join("\n");
-  return `${tabelle(["", "Für wen", "Jahre"], umfang().map((u) => [`**${u.titel}**`, u.fuerWen, u.jahre.join(", ")]))}
+  return `${umfangTabelle()}
 
 ${tiefe} Was geht nicht?
 
 **Trifft einer dieser Fälle auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst.
 
-${umfang().map((u) => `**${u.titel}**\n\n${liste(u.nichtUnterstuetzt)}${u.ausschluesse.length === 0 ? "" : `\n\n<details><summary>Danach fragt das Programm und bricht dann ab</summary>\n\n${liste(u.ausschluesse)}\n\n</details>`}`).join("\n\n")}
+${umfang().map((u) => `**${u.titel}**\n\n${punkte(u.nichtUnterstuetzt)}${u.ausschluesse.length === 0 ? "" : `\n\n<details><summary>Danach fragt das Programm und bricht dann ab</summary>\n\n${punkte(u.ausschluesse)}\n\n</details>`}`).join("\n\n")}
 
 **Gar nicht enthalten**
 
-${liste(NIE_ENTHALTEN)}`;
+${punkte(NIE_ENTHALTEN)}`;
+}
+
+/** Kurzfassung für die README. Die ganze Liste ist zu lang für die Startseite des Repos. */
+function umfangKurz(): string {
+  const faelle = umfang().reduce((n, u) => n + u.nichtUnterstuetzt.length + u.ausschluesse.length, 0);
+  return `${umfangTabelle()}
+
+## Was geht nicht?
+
+${punkte(NIE_ENTHALTEN)}
+
+Dazu kommen ${faelle} Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](${UMFANG_DATEI}), bevor du echte Zahlen einträgst. Im Terminal zeigt sie \`pnpm steuern umfang\`.`;
 }
 
 /** Der Auftrag zum Kopieren für KI-Agenten. Er steht nur in dieser Datei, auch für die Startseite. */
@@ -148,7 +163,7 @@ function auftrag(wurzel: string): string {
 
 function readme(wurzel: string): string {
   const text = readFileSync(join(wurzel, "README.md"), "utf8").replaceAll("\r\n", "\n");
-  return Object.entries({ umfang: umfangMarkdown("##"), auftrag: auftrag(wurzel) }).reduce((bisher, [marke, inhalt]) => {
+  return Object.entries({ umfang: umfangKurz(), auftrag: auftrag(wurzel) }).reduce((bisher, [marke, inhalt]) => {
     const m = new RegExp(`^([\\s\\S]*<!-- ${marke}:anfang[^\\n]*-->\\n)[\\s\\S]*(<!-- ${marke}:ende -->[\\s\\S]*)$`).exec(bisher);
     if (!m) throw new Error(`README.md: Die Marken „${marke}:anfang“ und „${marke}:ende“ fehlen.`);
     return `${m[1]}\n${inhalt}\n\n${m[2]}`;
@@ -200,7 +215,8 @@ ${auftrag(wurzel)}
 
 ## Anleitungen
 
-- [README](${REPO}/README.md): Was geht, Installation, Schnellstart, Grenzen, häufige Fragen
+- [README](${REPO}/README.md): Was geht, Installation, Schnellstart, häufige Fragen
+- [Was geht nicht](${REPO}/${UMFANG_DATEI}): alle Fälle, die das Programm nicht rechnet
 - [AGENTS.md](${REPO}/AGENTS.md): Regeln und Befehle für KI-Agenten
 - [Buchungsdatei](${REPO}/docs/buchungsdatei.md): Format der Eingabedatei für Voranmeldung und EÜR
 - [Holdingdatei](${REPO}/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
@@ -208,7 +224,8 @@ ${auftrag(wurzel)}
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;
-  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", readme(wurzel)]]);
+  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", readme(wurzel)],
+    [UMFANG_DATEI, `<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/src/umfang.ts. Nicht von Hand ändern. -->\n\n# steuern: Was geht und was nicht\n\n${umfangMarkdown("##")}\n`]]);
 }
 
 /** Dateien, die fehlen, veraltet sind oder keine Vorlage mehr haben. */
