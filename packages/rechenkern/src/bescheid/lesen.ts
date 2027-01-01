@@ -13,7 +13,7 @@ const TAGE_ABSTAND = 31;
 const UNKLAR = "Ohne den Weg gibt es keinen sicheren Tag. Kam der Bescheid mit der Post oder liegt er im Postfach von „Mein ELSTER“? Bei der Post zählt der Tag, an dem das Finanzamt den Brief aufgegeben hat, im Postfach der Tag der Bereitstellung. Im Zweifel beim Finanzamt nachfragen.";
 const ZUSTELLUNG = "Bei einer förmlichen Zustellung, z. B. im gelben Umschlag, zählt der Tag der Zustellung nach eigenen Regeln (§ 122 Abs. 5 AO). Das wird nicht unterstützt. Der Tag steht auf dem Umschlag, die Frist in der Rechtsbehelfsbelehrung. Im Zweifel sofort beim Finanzamt nachfragen.";
 
-function leseZugangsweg(l: HoldingLeser, bescheiddatum: Tag): Zugangsweg | null {
+export function leseZugangsweg(l: HoldingLeser, bescheiddatum: Tag): Zugangsweg | null {
   const weg = l.auswahl("weg", WEGE);
   if (weg === "unklar" || weg === "zustellung") {
     l.melde(weg === "unklar" ? UNKLAR : ZUSTELLUNG);
