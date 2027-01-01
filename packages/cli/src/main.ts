@@ -6,6 +6,7 @@ import {
   berechneAktienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
+  berechneDarlehen,
   berechneErbfall,
   berechneAuskunft, berechneGewerbesteuererklaerung, berechneLiquidation, berechneSchenkung, leseGewerbesteuerangaben,
   alsRtf, bereiteOffenlegungVor, berechneAusschuettung,
@@ -23,6 +24,7 @@ import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { ausschuettungText, beschlussAusgabe, bescheinigungAusgabe } from "./ausgabe-ausschuettung.ts";
 import { beteiligungswechselText } from "./ausgabe-beteiligungswechsel.ts";
 import { bescheidText } from "./ausgabe-bescheid.ts";
+import { darlehenText } from "./ausgabe-darlehen.ts";
 import { einkommensteuerText } from "./ausgabe-einkommensteuer.ts";
 import { firmenverkaufText } from "./ausgabe-firmenverkauf.ts";
 import { gewerbesteuerText } from "./ausgabe-gewerbesteuer.ts";
@@ -71,6 +73,7 @@ const HILFE = `Aufruf:
   pnpm steuern anlage-n <datei> [--json]
   pnpm steuern anlage-kap <datei> [--json]
   pnpm steuern schenkung <datei> [--json | --schreiben]
+  pnpm steuern darlehen <datei> --jahr 2026 [--json]
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
   pnpm steuern liquidation <datei> [--json]
@@ -114,6 +117,7 @@ krypto: private Gewinne mit Kryptowerten, Haltefrist, Staking und Freigrenzen f�
 aktienvergleich: Aktien privat oder in der Holding, über mehrere Jahre und mit deinen Annahmen.
 altersvorsorgedepot: Zulagen und Steuervorteil ab 2027, im Vergleich mit einem normalen Depot.
 schenkung: Schenkung- und Erbschaftsteuer, mit Freibetrag, Zehnjahresregel, GmbH-Anteil und Frist für die Anzeige.
+darlehen: Darlehen in der Familie oder mit der eigenen GmbH, mit Tilgungsplan, Steuer auf die Zinsen und Fremdvergleich.
 verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei Schätzung und Ordnungsgeld.
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
 auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
@@ -134,7 +138,8 @@ das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei i
 das der Vorauszahlungsdatei in docs/vorauszahlungsdatei.md,
 das der Datei für verpasste Fristen in docs/verspaetungsdatei.md,
 das der Ausschüttungsdatei in docs/ausschuettungsdatei.md, das der Verkaufsdatei in docs/verkaufsdatei.md, das der Beteiligungsdatei in docs/beteiligungsdatei.md,
-das der Erbfalldatei in docs/erbfalldatei.md.
+das der Erbfalldatei in docs/erbfalldatei.md,
+das der Darlehensdatei in docs/darlehensdatei.md.
 `;
 
 const stand = ermittleStand();
@@ -259,14 +264,15 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "liquidation", "offenlegung", "ausschuettung", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "liquidation", "offenlegung", "ausschuettung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!["pruefen", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "holding", "gmbh", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "liquidation", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "rechnung", "konto"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!datei) throw new Aufruffehler(befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "liquidation", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
   if (!mitZeitraum && values.zeitraum) throw new Aufruffehler("--zeitraum gibt es nur bei „ustva“ und „zm“.");
-  if (befehl === "krypto" && !/^20\d{2}$/.test(values.jahr ?? "")) throw new Aufruffehler("Bitte das Steuerjahr angeben, z. B. --jahr 2026.");
-  if (befehl !== "krypto" && values.jahr !== undefined) throw new Aufruffehler("--jahr gibt es nur bei „krypto“.");
+  const mitJahr = befehl === "krypto" || befehl === "darlehen";
+  if (mitJahr && !/^20\d{2}$/.test(values.jahr ?? "")) throw new Aufruffehler("Bitte das Steuerjahr angeben, z. B. --jahr 2026.");
+  if (!mitJahr && values.jahr !== undefined) throw new Aufruffehler("--jahr gibt es nur bei „krypto“ und „darlehen“.");
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && befehl !== "gmbh" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“ und „gmbh“.");
   if (befehl !== "holding" && befehl !== "gmbh" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“ und „gmbh“.");
@@ -332,6 +338,11 @@ function starte(args: string[]): string {
   if (befehl === "schenkung") {
     const ergebnis = berechneSchenkung(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : (values.schreiben ? anzeigeText(ergebnis) : schenkungText(ergebnis)) + FUSS;
+  }
+  if (befehl === "darlehen") {
+    const ergebnis = berechneDarlehen(lies(datei), Number(values.jahr), heute());
+    if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG_JAHR);
+    return values.json ? alsJson(ergebnis) : darlehenText(ergebnis) + FUSS;
   }
   if (befehl === "verspaetet") {
     const ergebnis = berechneVerspaetung(lies(datei), heute());

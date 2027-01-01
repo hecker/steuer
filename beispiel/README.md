@@ -28,6 +28,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorauszahlungen-2027.json` | Fahrradwerkstatt verliert einen großen Kunden: Steuern geschätzt, Vorauszahlungen zu hoch, Betrag zum Zurücklegen |
 | `vorauszahlungen-atelier-2026.json` | Atelier, Schätzung mit Gewinn und Umsatzsteuer aus `atelier-2026.json` |
 | `schenkung-immobilie-2027.json` | Mutter schenkt ihrem Sohn ein Mietshaus mit Kredit und behält den Nießbrauch |
+| `darlehen-2026.json` | Gesellschafterin leiht ihrer GmbH Geld und bekommt es in zwölf Quartalen zurück |
 | `verspaetet-2024.json` | Illustratorin ohne Steuererklärung 2024, vom Finanzamt geschätzt, dazu eine zu spät gezahlte Umsatzsteuer |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `liquidation-2027.json` | Software-GmbH mit einer Gesellschafterin wird zum Jahreswechsel aufgelöst und 2028 verteilt |
@@ -266,6 +267,14 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Nießbrauch: 42.000 − 12.000 = 30.000 € im Jahr. Höchstens 930.000 / 18,6 = 50.000 €, also keine Kürzung. Mutter, 70 Jahre: 30.000 × 11,179 = 335.370 €
 - Kredit und Nießbrauch: 435.370 €, davon zählen 90 % = 391.833 €
 - 837.000 − 391.833 − 5.167 Notar = 440.000 €, nach dem Freibetrag 40.000 €, davon 7 % = **2.800 €**
+
+**Darlehen 2026:** 24.000 € ab 01.04.2026 zu 5 %, jeder Monat zählt 30 Tage. Zwölf Quartale bis 31.03.2029.
+
+- Tilgung: 24.000 / 12 = 2.000 € je Quartal
+- Zinsen je Quartal: 24.000 × 5 % / 4 = 300 €, danach 22.000 × 5 % / 4 = 275 € und 20.000 × 5 % / 4 = 250 €. Zusammen **825 €** für 2026
+- Am Jahresende offen: 24.000 − 3 × 2.000 = **18.000 €**
+- Zinsen über die ganze Laufzeit: 25 € × (12 + 11 + … + 1) = 25 × 78 = 1.950 €
+- Steuer: Die Gesellschafterin hält mindestens 10 %, also gilt ihr persönlicher Steuersatz ohne Sparer-Pauschbetrag
 
 **Verbindliche Auskunft 2027:** Umsatzsteuer für drei Jahre, 0 € nach eigener Ansicht, 11.400 €, 13.300 € und 15.200 € nach der gegenteiligen.
 
