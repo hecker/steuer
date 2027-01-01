@@ -23,8 +23,8 @@ const wofuer: Record<string, string> = {
 const schriften = [
   ['h1', 'Überschrift'],
   ['h2', 'Abschnitt'],
-  ['text', 'Text und Tabellen'],
-  ['neben', 'Knöpfe und Hinweise'],
+  ['text', 'Text, Tabellen am Computer'],
+  ['neben', 'Knöpfe, Hinweise, Tabellen am Handy'],
   ['klein', 'Kleinste Schrift'],
 ]
 ---
@@ -68,7 +68,7 @@ const schriften = [
                 {modi.map(([modus, grund]) => (
                   <td>
                     {['svg', 'png'].map((format) => (
-                      <a class="verweis" href={`/marke/${motiv}-${modus}.${format}`} download={`${config.name}-${motiv}-${modus}.${format}`} aria-label={`${text} als ${format.toUpperCase()}, ${grund.toLowerCase()}`}>
+                      <a class="verweis" href={`/marke/${motiv}-${modus}.${format}`} download={`${config.name}-${motiv}-${modus}.${format}`} aria-label={`${text} als ${format.toUpperCase()}, ${grund.replace('Für', 'für')}`}>
                         {format.toUpperCase()}
                       </a>
                     ))}
@@ -89,7 +89,7 @@ const schriften = [
 
   <Abschnitt titel="Bierdeckel" id="bierdeckel">
     <picture>
-      <source srcset="/marke/bierdeckel-dunkel.svg" media="(prefers-color-scheme: dark)" />
+      <source srcset="/marke/bierdeckel-dunkel.svg" media="screen and (prefers-color-scheme: dark)" />
       <img class="deckel" src="/marke/bierdeckel-hell.svg" alt="Ein Bierdeckel mit einer kurzen Rechnung lehnt an einem Bierglas, in dünnen Linien gezeichnet." width="520" height="590" />
     </picture>
     <p>Das Bild der Marke. Dünne Linien, eine kurze Rechnung, nur die Tinte ist blau.</p>
@@ -226,6 +226,17 @@ const schriften = [
     margin-block: calc(-1 * var(--a2));
     padding-block: var(--a2);
     margin-right: var(--a3);
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    td .verweis {
+      margin-block: -0.7rem;
+      padding-block: 0.8rem;
+    }
+
+    a[href='/design.md'] {
+      padding-block: 0.75rem;
+    }
   }
 
   .deckel {

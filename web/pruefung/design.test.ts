@@ -103,3 +103,10 @@ test('Die Regel zu Name und Zeichen steht auf /design wie in DESIGN.md', () => {
   const regel = /Wer über steuer\.so schreibt, .*?\./.exec(lies('../DESIGN.md'))![0]
   assert.ok(lies('src/pages/design.astro').replace(/\s+/g, ' ').replaceAll('{config.name}', 'steuer.so').includes(regel), regel)
 })
+
+test('Die Farben auf Papier sind in DESIGN.md, CSS und Vorlagen gleich', () => {
+  const papier = /@media print \{\s*:root \{([^}]*)\}/.exec(lies(GLOBAL))![1]!.match(/#[\da-f]{6}/g)!
+  assert.equal(papier.length, 2)
+  for (const datei of ['../DESIGN.md', ...['pdf', 'word', 'excel'].map((d) => `src/lib/vorlagen/${d}.ts`)])
+    for (const farbe of papier) assert.ok(lies(datei).toLowerCase().includes(farbe.slice(1)), `${datei}: ${farbe}`)
+})

@@ -7,8 +7,7 @@ const SEITEN = ['/', '/ratgeber', '/ratgeber/euer-selber-machen', '/fristen', '/
 const LOGOS = Object.values(logos).flatMap((l) => l.farben).filter((f) => f.startsWith('#'))
 const ROLLEN = ['grund', 'text', 'leise', 'linie', 'akzent', 'strich', 'strich-leise', 'kontur']
 
-/** `.feld` auf /design zeigt absichtlich beide Modi. */
-/** Kleinster Kontrast von sichtbarem Text zum Hintergrund und alle benutzten Farben, die keiner Rolle gehören. */
+/** Kleinster Kontrast von sichtbarem Text zum Hintergrund und alle benutzten Farben, die keiner Rolle gehören. Die Farbfelder auf /design (`.feld`) zeigen beide Modi und zählen nicht. */
 const messen = ([rollen, logos]: [string[], string[]]) => {
   const zahlen = (f: string) => (f.match(/[\d.]+/g) ?? []).map(Number)
   const hell = (f: string) => {
@@ -88,6 +87,16 @@ test('Umschalten bei offener Seite', async ({ page }) => {
   await knopf.click()
   await page.waitForTimeout(1_500)
   expect(await alleFarben(page), 'umgeschaltet sieht aus wie frisch geladen').toEqual(dunkel)
+})
+
+test('Gedruckt wird hell und ohne die Frage zur Statistik', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/fristen')
+  await expect(page.locator('.statistik')).toBeVisible()
+  await page.emulateMedia({ colorScheme: 'dark', media: 'print' })
+  await expect(page.locator('.statistik')).toBeHidden()
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(27, 27, 31)')
 })
 
 test('Bild der App passt zum Modus, geladen wird nur eins', async ({ page }) => {

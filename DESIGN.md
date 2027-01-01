@@ -174,7 +174,7 @@ Nur [Geist](https://fonts.google.com/specimen/Geist), frei unter der SIL Open Fo
 
 **Bild** (1200 × 630): weißer Grund, links 80 px Rand, oben und unten 64. Links oben der Schriftzug in 32 px, darunter ein kurzer Satz in 54 bis 66 px, rechts der Bierdeckel. Sonst nichts.
 
-**PDF:** A4, weiß, Rand links 25 mm, rechts und oben 20, unten 22. Helle Farben, Text in 10 pt, nichts unter 8 pt. Getrennt wird mit Linien.
+**PDF:** A4, weiß, Rand links 25 mm, rechts und oben 20, unten 22. Helle Farben, nur Nebentext (`#55555e`) und Linien (`#c8c8ce`) sind auf Papier dunkler, damit sie im Druck zu sehen sind. Das gilt auch für Word, Excel und gedruckte Seiten. Text in 10 pt, nichts unter 8 pt. Getrennt wird mit Linien.
 
 ## Elevation & Depth
 
@@ -217,7 +217,7 @@ Alle Werte stehen als CSS-Variablen gleichen Namens in `web/src/styles/global.cs
 - Erst einen vorhandenen Baustein nehmen. Ein neuer lohnt sich ab der zweiten Stelle.
 - Text mit mindestens 4,5:1 Kontrast, hell und dunkel.
 - Ein gefüllter Knopf höchstens einmal je Seite.
-- Passt eine Tabelle nicht, rollt sie zur Seite. Sie wird nicht kleiner.
+- Tabellen haben bis 512 px Breite die Schrift `neben`, darüber `text`. Passt eine nicht, rollt sie zur Seite, kleiner wird sie nicht.
 - Was man am Handy antippt, ist allein stehend mindestens 44 px hoch. In Listen vergrößert ein Innenabstand die Fläche.
-- Links sind unterstrichen, außer in Kopf und Fuß.
+- Links sind unterstrichen, außer in Kopf und Fuß. Im Kopf ist nur der aktive Menüpunkt unterstrichen.
 - Keine Fotos, Symbole oder Verläufe zur Zierde. Die Karikatur gehört nur auf `/warum`.

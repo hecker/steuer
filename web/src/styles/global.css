@@ -41,7 +41,7 @@
   --ruhig: 0.3s ease-out;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --grund: #0b0c0e;
     --text: #e6e7eb;
@@ -477,7 +477,7 @@ thead th {
   fill: var(--logo);
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .logo {
     --logo: var(--dunkel);
   }
@@ -676,6 +676,11 @@ thead th {
     column-gap: 0.7rem;
     font-size: var(--schrift-neben);
   }
+
+  th,
+  td {
+    padding-right: var(--a1);
+  }
 }
 
 @media (min-width: 40rem) {
@@ -708,5 +713,31 @@ thead th {
 
   .text > h2 + * {
     margin-top: var(--luft);
+  }
+}
+
+/* Auf Papier immer hell. Nebentext und Linien sind dunkler, wie in den Dateien der Vorlagen. */
+@media print {
+  :root {
+    color-scheme: light;
+    --leise: #55555e;
+    --linie: #c8c8ce;
+  }
+
+  /* Chromium schiebt über einen Seitenwechsel im Raster sonst Text über die Tabelle. */
+  .inhalt {
+    display: block;
+  }
+
+  .inhalt > * + * {
+    margin-top: var(--a3);
+  }
+
+  .rollen {
+    overflow: visible;
+  }
+
+  thead {
+    display: table-row-group;
   }
 }

@@ -70,9 +70,9 @@ test('Ratgeber: Zahl und %, € oder Euro bleiben in einer Zeile', async ({ page
 
 test('Handy: was allein steht, ist groß genug zum Tippen', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
-  for (const pfad of ['/ratgeber/gmbh-aufloesen', '/vorlagen/rechnung-mit-umsatzsteuer']) {
+  for (const pfad of ['/ratgeber/gmbh-aufloesen', '/vorlagen/rechnung-mit-umsatzsteuer', '/design']) {
     await page.goto(pfad)
-    const hoehen = await page.locator('.kopf a:visible, .rueckweg a, .uebersicht summary, .downloads a, .fuss > a').evaluateAll((e) => e.map((x) => [x.textContent!.trim(), x.getBoundingClientRect().height] as const))
+    const hoehen = await page.locator('.kopf a:visible, .rueckweg a, .uebersicht summary, .downloads a, .verweis, a[href="/design.md"], .fuss > a').evaluateAll((e) => e.map((x) => [x.textContent!.trim(), x.getBoundingClientRect().height] as const))
     expect(hoehen.filter(([, h]) => h < 44), pfad).toEqual([])
   }
   await page.close()

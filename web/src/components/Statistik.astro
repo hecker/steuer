@@ -154,4 +154,14 @@
       padding-bottom: 12.5rem;
     }
   }
+
+  @media print {
+    .statistik {
+      display: none;
+    }
+
+    :global(html:has(.statistik:not([hidden])) .fuss) {
+      padding-bottom: 0;
+    }
+  }
 </style>
