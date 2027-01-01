@@ -846,6 +846,8 @@
 - Um wie viel die Anteile durch Geld oder ein zinsloses Darlehen wirklich mehr wert werden. Gerechnet ist die Obergrenze
 - Steuer, wenn das Kind später Geld aus der Holding holt, auch um Zinsen oder Raten an die Eltern zu zahlen
 - Erbschaftsteuer im Todesfall. Das Programm nennt nur, welche Forderung dann offen wäre
+- Kirchensteuer auf Zinsen. Zahlt jemand Kirchensteuer, fehlen die Darlehen, bei denen Zinsen zu versteuern sind. Die anderen Wege rechnet das Programm
+- Verlustrücktrag der Holding in Jahre vor der Auszahlung und der Verzicht auf den Rücktrag (§ 10d Abs. 1 EStG). Innerhalb der Laufzeit ist der Rücktrag gerechnet
 - Günstigerprüfung und Teileinkünfteverfahren auf Antrag. Beides kann weniger Steuer bedeuten
 - Persönlicher Steuersatz, der sich durch die Zinsen oder über die Jahre ändert
 - Änderungen während der Laufzeit, z. B. andere Zinsen, Stundung, vorzeitige Rückzahlung oder Ausfall
@@ -866,7 +868,6 @@
 - Die Eltern zahlen die Schenkungsteuer
 - Zur Schenkung gehören eine Gegenleistung, eine Auflage, ein Nießbrauch oder ein Recht auf Rückgabe
 - Das Geld ist für eine bestimmte Immobilie oder deren Kredit bestimmt
-- Jemand zahlt Kirchensteuer
 - Jemand wohnt im Ausland, oder die Holding hat dort Sitz oder Leitung
 - Die Holding hat Verluste aus früheren Jahren, macht ohne diese Zinsen Verlust oder gehört zu einer Organschaft
 - Das Geschäftsjahr der Holding ist nicht das Kalenderjahr

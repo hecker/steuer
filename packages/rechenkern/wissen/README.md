@@ -108,7 +108,6 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Darlehen: Zu welchem Jahr regelmäßige Zinsen gehören, deren Zeitraum über den Jahreswechsel reicht. Das Programm nimmt das Jahr der Zahlung und weist darauf hin.
 - Darlehen: Ob ein zinsloses oder niedrig verzinstes Darlehen an eine GmbH mit mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
 - Geld von den Eltern: Um wie viel Anteile durch ein zinsloses oder niedrig verzinstes Darlehen an die Gesellschaft mehr wert werden (§ 7 Abs. 8 ErbStG, R E 7.5 Abs. 11 und 12 ErbStR). Das Programm nimmt als Obergrenze den ganzen Zinsvorteil.
-- Geld von den Eltern: Das BGH-Urteil IX ZR 131/10 haben wir nur im Abdruck einer Datenbank gelesen. Es steht nur in einem Hinweis, nicht in einer Rechnung.
 - Darlehen: In welche Zeile der Anlage KAP die Zinsen gehören. Das Programm nennt keine.
 - Lohnsteuer-Anmeldung: Ob die Lohnsteuer eines Teiljahres für die Grenzen von 1.080 € und 5.000 € nach Monaten oder Tagen auf ein Jahr umgerechnet wird (§ 41a Abs. 2 Satz 3 EStG). Kommt es darauf an, bricht das Programm ab.
 - Lohnsteuer-Anmeldung: Ob bei einer ersten Anstellung in einem älteren Betrieb der Tag der Eröffnung oder der erste Lohn zählt. § 41a Abs. 2 EStG stellt auf die Betriebsstätte ab, in der Lohn ermittelt wird (§ 41 Abs. 2 EStG), die Anleitung zum Formular (Nr. 6) auf den Betrieb. Kommt es darauf an, bricht das Programm ab.

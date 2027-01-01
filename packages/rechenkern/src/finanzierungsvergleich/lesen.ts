@@ -73,6 +73,7 @@ export function leseFinanzierung(inhalt: string): Finanzierungsdatei {
   const weitergabe: Finanzierungsdatei["weitergabe"] = w.auswahl("art", WEITERGABE) === "darlehen" ? { art: "darlehen", zinssatz: w.prozent("zinssatz", 20) } : { art: "einlage" };
   w.unbekannteFelder();
 
+  const kirchensteuer = l.antwort("kirchensteuer");
   const a = l.abschnitt("ausschluss");
   const gruende = (Object.keys(FINANZIERUNG_AUSSCHLUESSE) as Finanzierungsausschluss[]).filter((frage) => a.antwort(frage)).map((frage) => `Nicht unterstützt: ${FINANZIERUNG_AUSSCHLUESSE[frage]}`);
   a.unbekannteFelder();
@@ -88,5 +89,5 @@ export function leseFinanzierung(inhalt: string): Finanzierungsdatei {
     if (weitergabe.zinssatz < zinssatz) fehler.push("Nicht unterstützt: Das Kind bekommt von der Holding weniger Zinsen, als es den Eltern zahlt. Ob es den Verlust abziehen darf, ist nicht sicher.");
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  return { name, auszahlung, eltern, kind, holding, darlehen: { laufzeit, zinssatz, tilgung, vergleichszins }, weitergabe };
+  return { name, auszahlung, kirchensteuer, eltern, kind, holding, darlehen: { laufzeit, zinssatz, tilgung, vergleichszins }, weitergabe };
 }

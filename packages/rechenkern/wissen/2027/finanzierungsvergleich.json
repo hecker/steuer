@@ -13,6 +13,8 @@
     "bfhZinsvorteil": {"titel": "BFH, Urteil vom 31.07.2024, II R 20/22 (zu niedrig verzinstes Darlehen als Schenkung)", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202410203/", "geprueft": "2027-01-01"},
     "estg6": {"titel": "§ 6 EStG", "url": "https://www.gesetze-im-internet.de/estg/__6.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1 Nr. 3: Zinslose Schulden werden in der Steuerbilanz nicht mehr abgezinst. Die Holding hat deshalb keinen Gewinn aus einem zinslosen Darlehen."},
     "ksth8": {"titel": "Körperschaftsteuer-Handbuch 2026, H 8.5, R 8.9 und H 8.9", "url": "https://ksth.bundesfinanzministerium.de/ksth/2026/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-8/inhalt.html", "geprueft": "2027-01-01", "hinweis": "Wer dem Gesellschafter nahesteht, kann eine verdeckte Einlage leisten und eine verdeckte Gewinnausschüttung bekommen."},
+    "estg10d": {"titel": "§ 10d EStG", "url": "https://www.gesetze-im-internet.de/estg/__10d.html", "geprueft": "2027-01-01", "hinweis": "Abs. 1: Verluste gehen zuerst ins Vorjahr, dann ins Jahr davor, außer auf Antrag. Gilt über § 8 Abs. 1 KStG auch für die Holding. Höchstbetrag und Jahre stehen in koerperschaftsteuer.json."},
+    "gewstg10a": {"titel": "§ 10a GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__10a.html", "geprueft": "2027-01-01", "hinweis": "Verluste gehen nur nach vorn."},
     "kstg8b": {"titel": "§ 8b KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__8b.html", "geprueft": "2027-01-01", "hinweis": "Abs. 3 Satz 2 und Abs. 5 Satz 2: § 3c Abs. 1 EStG gilt nicht. Zinsen für den Kauf von Anteilen bleiben abziehbar."},
     "kstg27": {"titel": "§ 27 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__27.html", "geprueft": "2027-01-01"},
     "estg4h": {"titel": "§ 4h EStG", "url": "https://www.gesetze-im-internet.de/estg/__4h.html", "geprueft": "2027-01-01"},
@@ -34,7 +36,7 @@
     "inso39": {"titel": "§ 39 InsO", "url": "https://www.gesetze-im-internet.de/inso/__39.html", "geprueft": "2027-01-01"},
     "inso134": {"titel": "§ 134 InsO", "url": "https://www.gesetze-im-internet.de/inso/__134.html", "geprueft": "2027-01-01"},
     "inso135": {"titel": "§ 135 InsO", "url": "https://www.gesetze-im-internet.de/inso/__135.html", "geprueft": "2027-01-01"},
-    "bghNahestehend": {"titel": "BGH, Urteil vom 17.02.2011, IX ZR 131/10", "url": "https://gesetze.co/urteile/IX_ZR_131-10", "geprueft": "2027-01-01", "hinweis": "Gelesen im Abdruck einer Datenbank. Eine amtliche Seite mit dem Text haben wir nicht gefunden."}
+    "bghNahestehend": {"titel": "BGH, Urteil vom 17.02.2011, IX ZR 131/10", "url": "https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE315562011&psml=bsjrsprod.psml&max=true", "geprueft": "2027-01-01", "hinweis": "Leitsätze 1 und 2: Ein Darlehen ist nicht schon deshalb wie ein Gesellschafterdarlehen zu behandeln, weil es von einer nahestehenden Person kommt."}
   },
   "werte": {
     "beteiligungsgrenze": {"wert": 10, "einheit": "Prozent", "text": "Ab diesem Anteil gilt für Zinsen von der eigenen Gesellschaft der persönliche Steuersatz", "quelle": "estg32d", "stelle": "Abs. 2 Nr. 1 Buchst. b", "geprueft": "2027-01-01", "status": "belegt"},

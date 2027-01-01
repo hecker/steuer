@@ -33,9 +33,10 @@ Will jemand nur ausprobieren, nimm `beispiel/finanzierungsvergleich-2027.json` u
 - Welcher Zins, welche Laufzeit, welche Rückzahlung? Gibt es einen Beleg, was ein Fremder verlangt hätte?
 - Persönlicher Steuersatz auf den letzten verdienten Euro, mit Soli, je Elternteil und für das Kind. Kennt ihn jemand nicht, lass im Steuerbescheid oder bei einer Steuerberatung nachsehen.
 - Nahestehend: Beherrscht einer den anderen, wirtschaftlich oder persönlich? Lebt z. B. das Kind vom Geld der Eltern? Verwandtschaft allein reicht nicht. Im Zweifel `unklar`.
+- Zahlt ein Elternteil oder das Kind Kirchensteuer? Dann fehlen die Wege, bei denen jemand Zinsen versteuert. Sag das dazu.
 - Leiht sich das Kind das Geld: Legt es das Geld ein, oder leiht es der Holding weiter?
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/finanzierungsvergleich/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
+Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte zeigt `pnpm steuern umfang` beim Vergleich unter „Danach fragt das Programm“. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die der Befehl dort unter „Nicht unterstützt“ nennt.
 
 ## 2. Datei schreiben
 

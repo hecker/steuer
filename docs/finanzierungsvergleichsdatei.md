@@ -11,7 +11,7 @@ Fertiges Beispiel: [`beispiel/finanzierungsvergleich-2027.json`](../beispiel/fin
 
 ```sh
 pnpm steuern finanzierungsvergleich <datei>
-pnpm steuern finanzierungsvergleich <datei> --json   # mit jedem Rechenschritt
+pnpm steuern finanzierungsvergleich <datei> --json   # mit jedem Rechenschritt und allen Quellen
 ```
 
 **Es ist eine Rechnung mit Annahmen, keine Empfehlung.** Ist das Geld schon geflossen, nimm [`darlehen`](darlehensdatei.md) oder [`schenkung`](schenkungsdatei.md).
@@ -42,9 +42,10 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"60000,00"`, `"4,5"`. 
 | `darlehen.vergleichszins` | Zins, den ein Fremder verlangt hätte, mit `satz`, `quelle` und `vom`. Ohne Beleg `null` |
 | `weitergabe.art` | Was das Kind mit dem geliehenen Geld macht: `einlage` oder `darlehen` |
 | `weitergabe.zinssatz` | nur bei `darlehen`: Zins, den die Holding dem Kind zahlt, mindestens so hoch wie der Zins an die Eltern |
+| `kirchensteuer` | Zahlt ein Elternteil oder das Kind Kirchensteuer? Bei `true` fehlen die Darlehen, bei denen jemand Zinsen versteuert. Zinslose Darlehen und Schenkungen rechnet das Programm weiter. |
 | `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
 
-Die Fragen unter `ausschluss`: `andereGesellschafter`, `minderjaehrig`, `geldUnklar`, `bank`, `besondererVertrag`, `ausfall`, `betriebsvermoegen`, `steuerUebernommen`, `gegenleistung`, `immobilie`, `kirchensteuer`, `ausland`, `alteVerluste`, `wirtschaftsjahr`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
+Die Fragen unter `ausschluss`: `andereGesellschafter`, `minderjaehrig`, `geldUnklar`, `bank`, `besondererVertrag`, `ausfall`, `betriebsvermoegen`, `steuerUebernommen`, `gegenleistung`, `immobilie`, `ausland`, `alteVerluste`, `wirtschaftsjahr`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
 
 **`nahestehend`:** Gemeint ist, ob einer den anderen beherrscht, z. B. weil das Kind ganz vom Geld der Eltern lebt. Verwandtschaft allein reicht nicht ([BMF-Schreiben vom 14.05.2025](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Abgeltungsteuer/2025-05-14-einzelfragen-zur-abgeltungsteuer.pdf?__blob=publicationFile&v=2), Rz. 136). Bei `unklar` zeigt das Programm beide Steuern und nimmt in der Übersicht die höhere.
 
@@ -58,9 +59,14 @@ Die Fragen unter `ausschluss`: `andereGesellschafter`, `minderjaehrig`, `geldUnk
 | Darlehen an das Kind, dann Einlage | 25 % und Soli, denn das Kind zieht die Zinsen nicht ab ([§ 20 Abs. 9 EStG](https://www.gesetze-im-internet.de/estg/__20.html)) | keine Änderung |
 | Darlehen an das Kind, dann Darlehen | bei `nein` 25 % und Soli, sonst die höhere von beiden Steuern. Die Rechtslage ist offen | wie beim Darlehen an die Holding. Das Kind versteuert seinen Überschuss mit dem persönlichen Satz |
 
-Sind die Zinsen höher als der Gewinn, geht der Verlust ins nächste Jahr. Was am Ende übrig bleibt, steht in den Hinweisen.
+Sind die Zinsen höher als der Gewinn, macht die Holding Verlust:
 
-**Wenig oder keine Zinsen:** Der Vorteil kann eine Schenkung sein. Das Programm vergleicht mit 5,5 % ([§ 15 BewG](https://www.gesetze-im-internet.de/bewg/__15.html)) und mit deinem Vergleichszins und nimmt den höheren Wert. Beim Darlehen an die Holding ist das Kind beschenkt, soweit seine Anteile mehr wert werden ([§ 7 Abs. 8 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__7.html)).
+- **Körperschaftsteuer:** Der Verlust mindert zuerst den Gewinn des Vorjahres, dann den des Jahres davor ([§ 10d Abs. 1 EStG](https://www.gesetze-im-internet.de/estg/__10d.html)). Der Rest geht ins nächste Jahr. Die Ersparnis steht in dem Jahr, dessen Gewinn sinkt.
+- **Gewerbesteuer:** Der Verlust geht nur ins nächste Jahr ([§ 10a GewStG](https://www.gesetze-im-internet.de/gewstg/__10a.html)).
+
+Gewinne vor dem Jahr der Auszahlung kennt das Programm nicht. Könnte ein Verlust dorthin zurückgehen, steht das in den Hinweisen. Dort steht auch, was am Ende übrig bleibt.
+
+**Wenig oder keine Zinsen:** Der Vorteil kann eine Schenkung sein. Das Programm vergleicht mit 5,5 % ([§ 15 BewG](https://www.gesetze-im-internet.de/bewg/__15.html)) und mit deinem Vergleichszins. Beide Steuern stehen nebeneinander, auch wenn dein Vergleichszins keinen Vorteil ergibt. In „Mehr oder weniger als vorher“ zählt die höhere. Beim Darlehen an die Holding ist das Kind beschenkt, soweit seine Anteile mehr wert werden ([§ 7 Abs. 8 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__7.html)).
 
 **Schenkungsteuer** rechnet das Programm wie der Befehl `schenkung`, je Elternteil mit eigenem Freibetrag. Beim Geld direkt an die Holding nimmt es an, dass die Anteile um den ganzen Betrag mehr wert werden. Mehr kann es nicht sein. Daneben steht die Steuer für den Fall, dass die Holding selbst als beschenkt gilt: Steuerklasse III mit 20.000 € Freibetrag.
 
@@ -70,6 +76,8 @@ Sind die Zinsen höher als der Gewinn, geht der Verlust ins nächste Jahr. Was a
 
 - Holt das Kind Geld aus der Holding, z. B. um die Eltern zu bezahlen, kann Steuer anfallen. Sie fehlt hier.
 - Erbschaftsteuer im Todesfall. Das Programm nennt nur, wie viel vom Darlehen noch offen wäre und was dann gilt.
+- Verlustrücktrag in Jahre vor der Auszahlung, und der Verzicht auf den Rücktrag.
+- Kirchensteuer auf Zinsen.
 - Ist ein Zins höher als dein Vergleichszins, bricht das Programm ab.
 
 Alle Fälle zeigt `pnpm steuern umfang`.

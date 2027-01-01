@@ -37,6 +37,7 @@
     "vergleichszins": { "satz": "5", "quelle": "Angebot einer Bank (erfunden)", "vom": "2026-12-10" }
   },
   "weitergabe": { "art": "darlehen", "zinssatz": "4,5" },
+  "kirchensteuer": false,
   "ausschluss": {
     "andereGesellschafter": false,
     "minderjaehrig": false,
@@ -48,7 +49,6 @@
     "steuerUebernommen": false,
     "gegenleistung": false,
     "immobilie": false,
-    "kirchensteuer": false,
     "ausland": false,
     "alteVerluste": false,
     "wirtschaftsjahr": false

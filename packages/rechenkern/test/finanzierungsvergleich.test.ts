@@ -10,7 +10,7 @@ interface Teile { datei?: Felder; holding?: Felder; darlehen?: Felder }
 const datei = ({ datei: d, holding, darlehen }: Teile = {}): string => JSON.stringify({
   format: "steuern-finanzierungsvergleich/1", name: "V (erfunden)", auszahlung: "2027-07-01", eltern: [mutter()], kind: { name: "K (erfunden)", steuersatz: "30" },
   holding: { name: "H (erfunden)", hebesatz: 400, gewinn: "10000,00", gewerbeertrag: "10000,00", andereFinanzierungskosten: "0,00", ...holding },
-  darlehen: { laufzeit: 2, zinssatz: "4", tilgung: "endfaellig", vergleichszins: null, ...darlehen }, weitergabe: { art: "einlage" }, ausschluss, ...d,
+  darlehen: { laufzeit: 2, zinssatz: "4", tilgung: "endfaellig", vergleichszins: null, ...darlehen }, weitergabe: { art: "einlage" }, kirchensteuer: false, ausschluss, ...d,
 });
 const rechne = (t: Teile = {}): Finanzierungsvergleich => berechneFinanzierungsvergleich(datei(t), "2027-01-01");
 const weg = (f: Finanzierungsvergleich, art: Finanzierungsweg["art"]): Finanzierungsweg => f.wege.find((w) => w.art === art)!;
@@ -104,8 +104,10 @@ test("Geld von den Eltern: zinsloses Darlehen", () => {
     assert.deepEqual(w.geschenke.map((g) => [g.wertCent, g.steuerCent]), [[21_298_750, 2_341_900]]);
     assert.deepEqual([w.eltern[0]!.steuerCent, w.veraenderung.elternCent, w.veraenderung.zusammenCent], [0, 0, -2_341_900]);
     assert.match(w.todesfall[0]!, /abgezinst/);
+    assert.doesNotMatch(w.todesfall.join(" "), /für die Zinsen/);
   }
   assert.equal(weg(f, "darlehen-holding").holding!.ersparnisCent, 0);
+  assert.match(weg(rechne(), "darlehen-holding").todesfall.join(" "), /für die Zinsen sein persönlicher Satz/);
 });
 
 test("Geld von den Eltern: kein Zinsvorteil ab 5,5 %, bei höherem Vergleichszins der höhere Wert", () => {
@@ -143,7 +145,80 @@ test("Geld von den Eltern: Zinsen höher als der Gewinn", () => {
   const rest = rechne({ holding: { gewinn: "0,00", gewerbeertrag: "0,00" } });
   const ohneGewinn = weg(rest, "darlehen-holding").holding!;
   assert.deepEqual([ohneGewinn.ersparnisCent, ohneGewinn.verlustKoerperschaftsteuerCent, ohneGewinn.verlustGewerbesteuerCent], [0, 800_000, 800_000]);
-  assert.ok(rest.hinweise.some((t) => /bleiben Verluste übrig, 8\.000,00 €/.test(t)));
+  // 2027: 2.000 und 2028: 4.000 Verlust könnten nach 2025 und 2026 zurück. 2029 reicht nur bis 2027
+  assert.equal(ohneGewinn.ruecktragDavorCent, 600_000);
+  const hinweis = rest.hinweise.find((t) => /bleiben Verluste übrig, 8\.000,00 €/.test(t))!;
+  assert.match(hinweis, /Bis zu 6\.000,00 € Verlust könnten auch in Jahre vor 2027 zurückgehen/);
+  assert.doesNotMatch(hinweis, /nur Steuer, wenn/);
+  assert.ok(!rechne().hinweise.some((t) => /Verlust/.test(t)));
+});
+
+test("Geld von den Eltern: Verlustrücktrag bei der Körperschaftsteuer, nicht bei der Gewerbesteuer", () => {
+  const holding = (zinssatz: string) => {
+    const f = rechne({ datei: { auszahlung: "2027-10-01", eltern: [mutter({ betrag: "300000,00" })] }, darlehen: { zinssatz, laufzeit: 5 } });
+    return { f, h: weg(f, "darlehen-holding").holding! };
+  };
+  const { f, h } = holding("5");
+  // 2027: 3.750 € Zinsen, 6.250 € Gewinn. 2028 bis 2031 je 5.000 € Verlust, 2032 bei 11.250 € Zinsen 1.250 €
+  // 2028 gehen 5.000 € nach 2027 zurück, 2029 noch 1.250 €. Rest: 21.250 − 6.250 = 15.000
+  assert.deepEqual(h.jahre.map((j) => j.ruecktragCent), [0, 500_000, 125_000, 0, 0, 0]);
+  // 2027 bleibt nur Gewerbesteuer: 6.200 × 3,5 % = 217 × 4 = 868. Ohne Rücktrag wären es 988,53 € mehr
+  assert.deepEqual(h.jahre.map((j) => j.steuerMitCent), [86_800, 0, 0, 0, 0, 0]);
+  assert.deepEqual([h.ersparnisCent, h.verlustKoerperschaftsteuerCent, h.verlustGewerbesteuerCent, h.ruecktragDavorCent], [1_544_450, 1_500_000, 2_125_000, 0]);
+  assert.ok(f.hinweise.some((t) => /mindern 6\.250,00 € dieser Verluste/.test(t) && !/Jahre vor 2027/.test(t)));
+
+  // 4 %: 2027 7.000 € Gewinn, 2028 bis 2031 je 2.000 € Verlust. Der Verlust aus 2030 kommt nicht mehr bis 2027.
+  const weniger = holding("4").h;
+  assert.deepEqual(weniger.jahre.map((j) => j.ruecktragCent), [0, 200_000, 200_000, 0, 0, 0]);
+  // 2027: 3.000 € → 450 + 24,75. Gewerbesteuer 7.000 × 3,5 % = 245 × 4 = 980. 2032: 1.000 € Gewinn, mit dem Vortrag verrechnet
+  assert.equal(weniger.jahre[0]!.steuerMitCent, 145_475);
+  assert.deepEqual([weniger.verlustKoerperschaftsteuerCent, weniger.verlustGewerbesteuerCent], [300_000, 700_000]);
+});
+
+test("Geld von den Eltern: Schenkungsteuer mit 5,5 % und mit dem eigenen Vergleichszins", () => {
+  const fruehere = [{ am: "2024-03-01", wert: "400000,00", steuer: "0,00", gleichesVerhaeltnis: true, davorNochMehr: false }];
+  const faelle = (zinssatz: string, satz: string | null) => {
+    const f = rechne({ datei: { eltern: [mutter({ fruehere })] }, darlehen: { zinssatz, vergleichszins: satz === null ? null : zins(satz) } });
+    return { f, faelle: f.zinsvorteil.flatMap((z) => z.faelle.map((x) => [x.vergleich, x.wertCent, x.steuerCent])) };
+  };
+  // 2,5 % von 100.000 = 2.500 × 1,897 = 4.742,50 → 4.700 × 7 % = 329. Vergleichszins wie vereinbart: kein Vorteil
+  const gleich = faelle("3", "3");
+  assert.deepEqual(gleich.faelle, [["5,5 %", 474_250, 32_900], ["3 %", 0, 0]]);
+  assert.equal(weg(gleich.f, "darlehen-holding").veraenderung.kindCent, -32_900);
+  // 1 % = 1.000 × 1,897 = 1.897 → 1.800 × 7 % = 126
+  assert.deepEqual(faelle("3", "4").faelle, [["5,5 %", 474_250, 32_900], ["4 %", 189_700, 12_600]]);
+  assert.deepEqual(faelle("3", null).faelle, [["5,5 %", 474_250, 32_900]]);
+  assert.deepEqual(faelle("3", "5,5").faelle, [["5,5 %", 474_250, 32_900]]);
+  // Über 5,5 %: 2 % = 2.000 × 1,897 = 3.794 → 3.700 × 7 % = 259
+  assert.deepEqual(faelle("6", "8").faelle, [["5,5 %", 0, 0], ["8 %", 379_400, 25_900]]);
+});
+
+test("Geld von den Eltern: Mit Kirchensteuer fehlen nur die Wege mit Steuer auf Zinsen", () => {
+  const arten = (zinssatz: string, weitergabe: Felder, nahestehend = "nein") => {
+    const f = rechne({ datei: { kirchensteuer: true, weitergabe, eltern: [mutter({ nahestehend })] }, darlehen: { zinssatz } });
+    return { f, da: f.wege.map((w) => w.art), fehlt: f.nichtGerechnet.map((n) => n.art) };
+  };
+  const einlage = { art: "einlage" };
+  const mit = arten("4", einlage);
+  assert.deepEqual([mit.da, mit.fehlt], [["schenkung-kind", "zuwendung-holding"], ["darlehen-holding", "darlehen-kind"]]);
+  assert.deepEqual([mit.f.plan, mit.f.zinsvorteil], [[], []]);
+  assert.match(mit.f.nichtGerechnet[0]!.grund, /Kirchensteuer/);
+  assert.doesNotMatch(JSON.stringify([mit.f.hinweise, mit.f.annahmen]), /von den Zinsen|30\/360/);
+  assert.deepEqual(arten("0", einlage).fehlt, []);
+  // Die Eltern bekommen keine Zinsen, aber das Kind von der Holding
+  assert.deepEqual(arten("0", { art: "darlehen", zinssatz: "2" }).fehlt, ["darlehen-kind"]);
+  assert.deepEqual(arten("0", { art: "darlehen", zinssatz: "0" }).fehlt, []);
+  const ohne = rechne();
+  assert.deepEqual(mit.f.wege, ohne.wege.slice(2));
+  assert.deepEqual(ohne.nichtGerechnet, []);
+  bricht({ datei: { kirchensteuer: undefined } }, /„kirchensteuer“ fehlt/);
+});
+
+test("Geld von den Eltern: Hinweise zur Schenkung nicht je Elternteil doppelt", () => {
+  const f = rechne({ datei: { eltern: [mutter(), mutter({ name: "P (erfunden)" })] } });
+  const ohneNamen = f.hinweise.map((h) => h.replace(/^Schenkung(en| von [^:]+): /, ""));
+  assert.equal(new Set(ohneNamen).size, ohneNamen.length);
+  assert.ok(f.hinweise.some((h) => h.startsWith("Schenkungen: ")));
 });
 
 test("Geld von den Eltern: Auszahlung an Silvester", () => {

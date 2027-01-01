@@ -1,6 +1,6 @@
 import { abgeltungsteuer, koerperschaftsteuersatz } from "../aktienvergleich/aktienvergleich.ts";
 import { type Auszahlungsplan, type Tilgungsplan, erstellePlan } from "../darlehen/plan.ts";
-import { type Zinsvorteil, berechneZinsvorteil } from "../darlehen/zinsvorteil.ts";
+import { type Zinsvorteil, type Zinsvorteilsvariante, berechneZinsvorteil } from "../darlehen/zinsvorteil.ts";
 import { type Tag, jahrVon, plusMonate, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsEingabe, alsText, anteil, summe } from "../gemeinsam/geld.ts";
@@ -30,6 +30,8 @@ export interface Holdingjahreswirkung {
   zinsenCent: Cent;
   /** Mehr Hinzurechnung bei der Gewerbesteuer durch diese Zinsen */
   hinzurechnungCent: Cent;
+  /** Verlust dieses Jahres, der bei der Körperschaftsteuer den Gewinn der beiden Jahre davor mindert */
+  ruecktragCent: Cent;
   steuerOhneCent: Cent;
   steuerMitCent: Cent;
 }
@@ -38,7 +40,9 @@ export interface Holdingwirkung {
   zinsenCent: Cent;
   ersparnisCent: Cent;
   jahre: Holdingjahreswirkung[];
-  /** Verluste, die nach dem letzten Jahr noch übrig sind. Sie sparen erst Steuer, wenn es später Gewinn gibt */
+  /** Verlust, der auch in Jahre vor der Auszahlung zurückgehen könnte. Deren Gewinn kennt das Programm nicht */
+  ruecktragDavorCent: Cent;
+  /** Verluste, die nach dem letzten Jahr noch übrig sind */
   verlustKoerperschaftsteuerCent: Cent;
   verlustGewerbesteuerCent: Cent;
 }
@@ -80,6 +84,9 @@ export interface Finanzierungsweg {
   todesfall: string[];
 }
 
+/** Zinsvorteil und Schenkungsteuer darauf, je Vergleichszins. Gilt für beide Darlehen gleich. */
+export interface Zinsvorteilsfall extends Zinsvorteilsvariante { steuerCent: Cent }
+
 export interface Finanzierungsvergleich {
   art: "finanzierungsvergleich";
   name: string;
@@ -92,8 +99,10 @@ export interface Finanzierungsvergleich {
   zinssatz: string;
   /** Darlehen aller Eltern zusammen */
   plan: Finanzierungsjahr[];
-  zinsvorteil: { name: string; vorteil: Zinsvorteil }[];
+  /** Zuerst der gesetzliche Zins, dann der eigene Vergleichszins, wenn es einen anderen gibt */
+  zinsvorteil: { name: string; vorteil: Zinsvorteil; faelle: Zinsvorteilsfall[] }[];
   wege: Finanzierungsweg[];
+  nichtGerechnet: { art: Finanzierungsweg["art"]; titel: string; grund: string }[];
   ausserhalbSteuer: string[];
   annahmen: string[];
   hinweise: string[];
@@ -128,33 +137,52 @@ function jeJahr(plaene: readonly Tilgungsplan[], von: number, bis: number): Fina
   });
 }
 
-interface Vortrag { kst: Cent; gewst: Cent }
+const koerperschaftsteuerMitSoli = (einkommen: Cent, jahr: number, w: Wissen): Cent => {
+  const kst = abgerundet(einkommen, koerperschaftsteuersatz(jahr, w), w.wert("rundungKoerperschaftsteuer"));
+  return kst + abgerundet(kst, w.wert("soli"), 1);
+};
 
-/** Steuern der Holding in einem Jahr. Verluste aus diesen Zinsen gehen ins nächste Jahr. */
-function holdingsteuer(gewinn: Cent, gewerbeertrag: Cent, vortrag: Vortrag, hebesatz: number, jahr: number, regeljahr: number, w: Wissen): { steuer: Cent; vortrag: Vortrag } {
-  const k = verlustabzug("koerperschaftsteuer", gewinn, vortrag.kst, regeljahr);
-  const g = verlustabzug("gewerbesteuer", gewerbeertrag, vortrag.gewst, regeljahr);
-  const kst = abgerundet(Math.max(gewinn - k.abzug, 0), koerperschaftsteuersatz(jahr, w), w.wert("rundungKoerperschaftsteuer"));
-  return {
-    steuer: kst + abgerundet(kst, w.wert("soli"), 1) + gewerbesteuer(Math.max(gewerbeertrag - g.abzug, 0), hebesatz, regeljahr).gewerbesteuer,
-    vortrag: { kst: k.rest, gewst: g.rest },
-  };
-}
-
+/**
+ * Verluste gehen bei der Körperschaftsteuer zuerst ins Vorjahr, dann ins Jahr davor, der Rest nach vorn (§ 10d EStG, § 8 Abs. 1 KStG).
+ * Bei der Gewerbesteuer gehen sie nur nach vorn (§ 10a GewStG).
+ */
 function holdingwirkung(h: Finanzierungsdatei["holding"], plan: readonly Finanzierungsjahr[], regeljahr: number, aktien: Wissen, zinsschranke: Cent): Holdingwirkung {
-  let vortrag: Vortrag = { kst: 0, gewst: 0 };
+  const kst = ladeWissen("koerperschaftsteuer", regeljahr);
+  const zurueck = kst.wert("verlustruecktragJahre");
   const vorher = hinzurechnungFinanzierung(h.andereFinanzierungskosten, regeljahr);
-  const jahre = plan.map(({ jahr, zinsenCent }) => {
+  const einkommen: Cent[] = [];
+  let vortragKst = 0;
+  let vortragGewst = 0;
+  let ruecktragDavorCent = 0;
+  const zeilen = plan.map(({ jahr, zinsenCent }, i) => {
     if (zinsenCent + h.andereFinanzierungskosten >= zinsschranke) throw new SteuernFehler(`Nicht unterstützt: Die Holding hätte ${jahr} Finanzierungskosten von ${alsText(zinsschranke)} oder mehr. Dann kann der Abzug der Zinsen begrenzt sein (Zinsschranke, § 4h EStG).`);
+    const gewinn = h.gewinn - zinsenCent;
+    let frei = Math.min(Math.max(-gewinn, 0), kst.wert("verlustruecktragHoechst"));
+    let ruecktragCent = 0;
+    for (let ziel = i - 1; ziel >= Math.max(i - zurueck, 0); ziel--) {
+      const abzug = Math.min(frei, einkommen[ziel]!);
+      einkommen[ziel]! -= abzug;
+      frei -= abzug;
+      ruecktragCent += abzug;
+    }
+    if (i < zurueck) ruecktragDavorCent += frei;
+    const k = verlustabzug("koerperschaftsteuer", gewinn + ruecktragCent, vortragKst, regeljahr);
+    einkommen.push(Math.max(gewinn - k.abzug, 0));
+    vortragKst = k.rest;
+
     const hinzurechnungCent = hinzurechnungFinanzierung(h.andereFinanzierungskosten + zinsenCent, regeljahr) - vorher;
-    const ohne = holdingsteuer(h.gewinn, h.gewerbeertrag, { kst: 0, gewst: 0 }, h.hebesatz, jahr, regeljahr, aktien);
-    const mit = holdingsteuer(h.gewinn - zinsenCent, h.gewerbeertrag - zinsenCent + hinzurechnungCent, vortrag, h.hebesatz, jahr, regeljahr, aktien);
-    vortrag = mit.vortrag;
-    return { jahr, zinsenCent, hinzurechnungCent, steuerOhneCent: ohne.steuer, steuerMitCent: mit.steuer };
+    const ertrag = h.gewerbeertrag - zinsenCent + hinzurechnungCent;
+    const g = verlustabzug("gewerbesteuer", ertrag, vortragGewst, regeljahr);
+    vortragGewst = g.rest;
+    return { jahr, zinsenCent, hinzurechnungCent, ruecktragCent, gewst: gewerbesteuer(Math.max(ertrag - g.abzug, 0), h.hebesatz, regeljahr).gewerbesteuer };
   });
+  const gewstOhne = gewerbesteuer(h.gewerbeertrag, h.hebesatz, regeljahr).gewerbesteuer;
+  const jahre = zeilen.map(({ gewst, ...z }, i) => ({
+    ...z, steuerOhneCent: koerperschaftsteuerMitSoli(h.gewinn, z.jahr, aktien) + gewstOhne, steuerMitCent: koerperschaftsteuerMitSoli(einkommen[i]!, z.jahr, aktien) + gewst,
+  }));
   return {
     zinsenCent: summe(jahre.map((j) => j.zinsenCent)), ersparnisCent: summe(jahre.map((j) => j.steuerOhneCent - j.steuerMitCent)), jahre,
-    verlustKoerperschaftsteuerCent: vortrag.kst, verlustGewerbesteuerCent: vortrag.gewst,
+    ruecktragDavorCent, verlustKoerperschaftsteuerCent: vortragKst, verlustGewerbesteuerCent: vortragGewst,
   };
 }
 
@@ -208,17 +236,26 @@ export function berechneFinanzierungsvergleich(inhalt: string, heute: Tag): Fina
   const zinsschranke = w.wert("zinsschranke");
 
   const vorteile = teile.flatMap(({ e, vorteil }) => {
-    if (!vorteil) return [];
-    const hoechster = Math.max(...vorteil.varianten.map((v) => v.wertCent));
+    const hoechster = Math.max(0, ...(vorteil?.varianten ?? []).map((v) => v.wertCent));
     return hoechster > 0 ? [{ e, wertCent: hoechster }] : [];
   });
+  const gesetzlich = darlehen.wert("zinsGeldsumme") * EIN_PROZENT;
+  const eigener = d.darlehen.vergleichszins?.satz ?? gesetzlich;
+  /** Beide Vergleiche, auch wenn einer keinen Vorteil ergibt */
+  const faelle = (e: Elternteil, vorteil: Zinsvorteil): Zinsvorteilsfall[] => (eigener === gesetzlich ? [gesetzlich] : [gesetzlich, eigener]).map((satz) => {
+    const v = vorteil.varianten.find((x) => x.vergleich === prozentText(satz))
+      ?? { vergleich: prozentText(satz), grund: `${satz === gesetzlich ? "gesetzlicher Wert (§ 15 Abs. 1 BewG)" : "dein Vergleichszins, wenn das Finanzamt ihn anerkennt"}. Der vereinbarte Zins ist nicht niedriger`, jahresvorteilCent: 0, wertCent: 0 };
+    return { ...v, steuerCent: v.wertCent > 0 ? schenke(e, kind, "Zinsvorteil", v.wertCent, "kind", d.auszahlung, heute).steuerCent : 0 };
+  });
+  const zinsenDerEltern = d.kirchensteuer && mitZins;
+  const zinsenDesKindes = d.kirchensteuer && d.weitergabe.art === "darlehen" && d.weitergabe.zinssatz > 0;
   const zinsgeschenke = (was: string): Geschenk[] => vorteile.map(({ e, wertCent }) => schenke(e, kind, was, wertCent, "kind", d.auszahlung, heute));
   const unklar = d.eltern.filter((e) => e.nahestehend === "unklar").map((e) => e.name);
   const nahe = d.eltern.filter((e) => e.nahestehend !== "nein").map((e) => e.name);
 
   const offenZins = [
     ...(d.darlehen.vergleichszins === null && mitZins ? ["Ob der Zins üblich ist. Ohne Vergleichszins prüft das Programm nicht, ob er zu hoch ist. Was zu viel ist, darf die Holding nicht abziehen (verdeckte Gewinnausschüttung)."] : []),
-    ...(vorteile.length > 0 ? ["Ob und in welcher Höhe der Zinsvorteil eine Schenkung ist. Gerechnet ist der höchste Wert aus der Tabelle zum Zinsvorteil."] : []),
+    ...(vorteile.length > 0 ? [`Ob und in welcher Höhe der Zinsvorteil eine Schenkung ist.${eigener === gesetzlich ? "" : ` Die Steuer steht für ${prozentText(gesetzlich)} und für deinen Vergleichszins da, in „Mehr oder weniger als vorher“ zählt die höhere.`}`] : []),
   ];
   const offenNahe = unklar.length > 0 && mitZins ? [`Ob ${unklar.join(" und ")} dem Kind oder der Holding nahesteht. Gezeigt sind beide Steuern, in der Übersicht steht die höhere.`] : [];
   const tod = plan.slice(0, -1).filter((j) => j.offenCent > 0);
@@ -227,7 +264,7 @@ export function berechneFinanzierungsvergleich(inhalt: string, heute: Tag): Fina
   const fremd = "Der Vertrag ist vorher schriftlich geschlossen, mit Zins, Laufzeit, Rückzahlung und Sicherheit wie unter Fremden, und alle halten sich daran. Details prüft der Befehl „darlehen“.";
 
   // 1. Darlehen an die Holding
-  const a1 = (() => {
+  const a1 = zinsenDerEltern ? null : (() => {
     const eltern = teile.map(({ e, jahre }) => elternzinsen(e, jahre, ({ ja: "persoenlich", nein: "abgeltung", unklar: "hoeherer" } as const)[e.nahestehend], aktien));
     const holding = holdingwirkung(d.holding, plan, regeljahr, aktien, zinsschranke);
     const geschenke = zinsgeschenke("Vorteil aus niedrigen Zinsen, höchstens um so viel sind die Anteile mehr wert");
@@ -253,14 +290,14 @@ export function berechneFinanzierungsvergleich(inhalt: string, heute: Tag): Fina
       offen: [...offenNahe, ...offenZins],
       todesfall: [
         offeneForderung,
-        `Erbt ${kind} die Forderung, ist das Kind Gesellschafter und Geldgeber zugleich. Ab dann gilt für die Zinsen sein persönlicher Satz, weil ihm mindestens ${w.wert("beteiligungsgrenze")} % gehören (§ 32d Abs. 2 Nr. 1 Buchst. b EStG). In einer Insolvenz der Holding steht das Darlehen dann hinten (§ 39 Abs. 1 Nr. 5 InsO).`,
+        `Erbt ${kind} die Forderung, ist das Kind Gesellschafter und Geldgeber zugleich.${mitZins ? ` Ab dann gilt für die Zinsen sein persönlicher Satz, weil ihm mindestens ${w.wert("beteiligungsgrenze")} % gehören (§ 32d Abs. 2 Nr. 1 Buchst. b EStG).` : ""} In einer Insolvenz der Holding steht das Darlehen dann hinten (§ 39 Abs. 1 Nr. 5 InsO).`,
         "Erben auch andere, schuldet die Holding ihnen das Geld. Der Vertrag läuft weiter wie vereinbart.",
       ],
     } satisfies Finanzierungsweg;
   })();
 
   // 2. Darlehen an das Kind
-  const a2 = (() => {
+  const a2 = zinsenDerEltern || zinsenDesKindes ? null : (() => {
     const g = d.weitergabe;
     const alsDarlehen = g.art === "darlehen";
     // Bei einer Einlage zieht das Kind die Zinsen nicht ab (§ 20 Abs. 9 Satz 1 EStG). Dann fehlt die Bedingung für den persönlichen Satz der Eltern.
@@ -357,13 +394,33 @@ export function berechneFinanzierungsvergleich(inhalt: string, heute: Tag): Fina
     } satisfies Finanzierungsweg;
   })();
 
-  const verlust = [a1, a2].filter((x) => (x.holding?.verlustKoerperschaftsteuerCent ?? 0) + (x.holding?.verlustGewerbesteuerCent ?? 0) > 0);
+  const wege = [a1, a2, a3, a4].filter((x) => x !== null);
+  const mitDarlehen = a1 !== null || a2 !== null;
+  const grund = "Jemand zahlt Kirchensteuer, und hier sind Zinsen zu versteuern. Kirchensteuer auf Zinsen rechnet das Programm nicht.";
+  const verlusthinweise = [a1, a2].flatMap((x) => {
+    const h = x?.holding;
+    if (!h || h.jahre.every((j) => j.zinsenCent <= d.holding.gewinn && j.zinsenCent - j.hinzurechnungCent <= d.holding.gewerbeertrag)) return [];
+    const zurueck = summe(h.jahre.map((j) => j.ruecktragCent));
+    const uebrig = h.verlustKoerperschaftsteuerCent + h.verlustGewerbesteuerCent > 0;
+    return [[
+      `${x.titel}: In manchen Jahren sind die Zinsen höher als der Gewinn.`,
+      ...(zurueck > 0 ? [`Bei der Körperschaftsteuer mindern ${alsText(zurueck)} dieser Verluste den Gewinn der beiden Jahre davor (Verlustrücktrag, § 10d Abs. 1 EStG). Die Ersparnis steht in den Jahren davor, das Geld kommt erst später. Auf den Rücktrag kann die Holding verzichten, das ist nicht gerechnet.`] : []),
+      ...(h.ruecktragDavorCent > 0 ? [`Bis zu ${alsText(h.ruecktragDavorCent)} Verlust könnten auch in Jahre vor ${regeljahr} zurückgehen, wenn die Holding dort Gewinn versteuert hat. Diese Gewinne kennt das Programm nicht. Gerechnet ist ohne diesen Rücktrag, das Ergebnis kann also anders ausfallen.`] : []),
+      ...(uebrig ? [`Nach ${jahrVon(ende)} bleiben Verluste übrig, ${alsText(h.verlustKoerperschaftsteuerCent)} bei der Körperschaftsteuer und ${alsText(h.verlustGewerbesteuerCent)} bei der Gewerbesteuer. Sie mindern spätere Gewinne.`] : []),
+    ].join(" ")];
+  });
+  const schenkungshinweise = new Map<string, Set<string>>();
+  for (const g of [...a3.geschenke, ...(a1 ?? a2)?.geschenke ?? []]) for (const h of g.hinweise) schenkungshinweise.set(h, (schenkungshinweise.get(h) ?? new Set()).add(g.von));
   const jahre = (name: string): string => tagAlsText(plusMonate(d.auszahlung, 12 * w.wert(name)));
   return {
     art: "finanzierungsvergleich", name: d.name, eltern: d.eltern.map((e) => ({ name: e.name, betragCent: e.betrag })), kind, holding: d.holding.name, betragCent,
-    auszahlung: d.auszahlung, ende, zinssatz: prozentText(d.darlehen.zinssatz), plan,
-    zinsvorteil: teile.flatMap(({ e, vorteil }) => (vorteil ? [{ name: e.name, vorteil }] : [])),
-    wege: [a1, a2, a3, a4],
+    auszahlung: d.auszahlung, ende, zinssatz: prozentText(d.darlehen.zinssatz), plan: mitDarlehen ? plan : [],
+    zinsvorteil: mitDarlehen ? teile.flatMap(({ e, vorteil }) => (vorteil ? [{ name: e.name, vorteil, faelle: faelle(e, vorteil) }] : [])) : [],
+    wege,
+    nichtGerechnet: [
+      ...(a1 ? [] : [{ art: "darlehen-holding" as const, titel: "Darlehen an die Holding", grund }]),
+      ...(a2 ? [] : [{ art: "darlehen-kind" as const, titel: "Darlehen an das Kind", grund }]),
+    ],
     ausserhalbSteuer: [
       `Verarmen die Eltern, können sie Geschenktes zurückverlangen, auch über das Sozialamt. Das geht bis zehn Jahre nach der Schenkung, hier bis ${jahre("rueckforderungJahre")} (§§ 528, 529 BGB).`,
       `Pflichtteil: Wer enterbt ist oder zu wenig bekommt, kann wegen einer Schenkung Geld verlangen. Der Anspruch sinkt jedes volle Jahr um ein Zehntel und endet nach zehn Jahren, hier am ${jahre("pflichtteilJahre")} (§ 2325 Abs. 3 BGB).`,
@@ -373,9 +430,11 @@ export function berechneFinanzierungsvergleich(inhalt: string, heute: Tag): Fina
       "Zu allen Punkten gibt es Ausnahmen. Dafür sind Anwältinnen, Anwälte und Notariate da.",
     ],
     annahmen: [
-      `Zinsen nach der Methode 30/360, gezahlt an jedem 31.12. und am ${tagAlsText(ende)}. Sie zählen in dem Jahr, für das sie gezahlt werden.`,
-      "Gewinn und Gewerbeertrag der Holding sind jedes Jahr gleich hoch, wie in der Datei. Die Zinsen sind darin noch nicht abgezogen.",
-      "Die persönlichen Steuersätze bleiben gleich. Der Soli steckt schon darin.",
+      ...(mitDarlehen ? [
+        `Zinsen nach der Methode 30/360, gezahlt an jedem 31.12. und am ${tagAlsText(ende)}. Sie zählen in dem Jahr, für das sie gezahlt werden.`,
+        "Gewinn und Gewerbeertrag der Holding sind jedes Jahr gleich hoch, wie in der Datei. Die Zinsen sind darin noch nicht abgezogen.",
+        "Die persönlichen Steuersätze bleiben gleich. Der Soli steckt schon darin.",
+      ] : []),
       "Was die Holding mit dem Geld verdient, ist auf allen Wegen gleich und steht nicht in der Rechnung. Beträge aus späteren Jahren sind nicht abgezinst.",
       "Schenkungsteuer zahlt das Kind aus anderem Geld.",
     ],
@@ -383,9 +442,9 @@ export function berechneFinanzierungsvergleich(inhalt: string, heute: Tag): Fina
       "Das ist eine Rechnung mit deinen Annahmen, keine Empfehlung. Andere Annahmen können das Ergebnis umdrehen.",
       "Geld in der Holding gehört der Holding, nicht direkt dem Kind. Holt das Kind es heraus, kann Steuer anfallen.",
       `Alle Sätze sind geltendes Recht mit Stand 01.01.2027, auch für spätere Jahre. Die Körperschaftsteuer sinkt nach diesem Recht von ${aktien.wert("koerperschaftsteuer2027")} % (2027) in Schritten auf ${aktien.wert("koerperschaftsteuer2032")} % (ab 2032). Ein Gesetz kann das ändern. Geplante Gesetze sind nicht eingerechnet.`,
-      ...(mitZins ? ["Die Holding behält von den Zinsen keine Steuer ein. Die Eltern tragen sie selbst in die Steuererklärung ein (§ 32d Abs. 3 EStG)."] : []),
-      ...verlust.map((x) => `${x.titel}: Die Zinsen sind höher als der Gewinn. Nach ${jahrVon(ende)} bleiben Verluste übrig, ${alsText(x.holding!.verlustKoerperschaftsteuerCent)} bei der Körperschaftsteuer und ${alsText(x.holding!.verlustGewerbesteuerCent)} bei der Gewerbesteuer. Sie sparen nur Steuer, wenn es später Gewinn gibt.`),
-      ...new Set([...a3.geschenke, ...a1.geschenke].flatMap((g) => g.hinweise.map((h) => `Schenkung von ${g.von}: ${h}`))),
+      ...(mitZins && mitDarlehen ? ["Die Holding behält von den Zinsen keine Steuer ein. Die Eltern tragen sie selbst in die Steuererklärung ein (§ 32d Abs. 3 EStG)."] : []),
+      ...verlusthinweise,
+      ...[...schenkungshinweise].map(([h, von]) => `${von.size === d.eltern.length ? "Schenkungen" : `Schenkung von ${[...von].join(" und ")}`}: ${h}`),
     ],
     nichtUnterstuetzt: FINANZIERUNG_NICHT_UNTERSTUETZT, quellen: Object.values(w.datei.quellen),
   };
