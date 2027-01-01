@@ -55,7 +55,7 @@ const stufen = [feste.start, feste.ratgeber, ...(gruppe.pfad ? [{ name: gruppe.n
       {/* Höchstens zwei, mehr passen auf ein Handy nicht in eine Zeile. Zur Startseite führt der Name oben. */}
       <Brotkrumen stufen={stufen.slice(-2)} />
       <h1>{titel}</h1>
-      <p>{kurz}</p>
+      <p>{kurz.replace(/(\d) %/g, '$1\u00a0%')}</p>
       <p class="leise">
         Von <a href="/warum#autor">{config.kontakt.name}</a>, kein Steuerberater. Veröffentlicht am
         <time datetime={veroeffentlicht}>{datum(veroeffentlicht, true)}</time>{geaendert !== veroeffentlicht && <Fragment>, geändert am <time datetime={geaendert}>{datum(geaendert, true)}</time></Fragment>}, Quellen geprüft am <time datetime={geprueft}>{datum(geprueft, true)}</time>.
