@@ -1,8 +1,8 @@
 import { readFileSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
-  E_BILANZ_HINWEIS, SteuernFehler, USTVA_XML_HINWEIS, berechneAnteilstausch, berechneEuer, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
-  bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleVoranmeldungXml, leseBetrag, leseBuchhaltung, leseHolding, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
+  E_BILANZ_HINWEIS, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnteilstausch, berechneEuer, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
+  bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseBetrag, leseBuchhaltung, leseHolding, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
 } from "@steuern/rechenkern";
 import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "@steuern/umgebung";
 import { euerText, fristenText, jahreserklaerungText, sondervorauszahlungText, umfangText, voranmeldungText, zmText } from "./ausgabe.ts";
@@ -19,7 +19,7 @@ const HILFE = `Aufruf:
   pnpm steuern ustva   <datei> --zeitraum 2026-Q1 [--json | --xml]
   pnpm steuern fristen <datei> [--json]
   pnpm steuern sondervorauszahlung <datei> [--json]
-  pnpm steuern zm      <datei> --zeitraum 2026-Q1 [--json]
+  pnpm steuern zm      <datei> --zeitraum 2026-Q1 [--json | --csv]
   pnpm steuern ust-jahr <datei> [--json]
   pnpm steuern euer    <datei> [--json]
   pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
@@ -33,6 +33,7 @@ Zeitraum: 2026-03 für einen Monat, 2026-Q1 für ein Quartal.
 fristen: Meldung je Monat oder Quartal, mit allen Abgabetagen des Jahres.
 sondervorauszahlung: Betrag für die Dauerfristverlängerung ab 2027.
 zm: Zusammenfassende Meldung für Umsätze in andere EU-Länder, mit eigener Frist.
+--csv: die Zeilen dieser Meldung für die Importfunktion in „Mein ELSTER“. Speichern mit > zm.csv. Es wird nichts versendet.
 ust-jahr: Umsatzsteuer-Jahreserklärung, verglichen mit den Voranmeldungen.
 --auszug: Kontoauszug deiner Bank als CAMT.053 oder CSV, siehe docs/kontoabgleich.md.
 anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweisen und Prüfung geplanter Schritte.
@@ -73,7 +74,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
+      options: { zeitraum: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, angaben: { type: "string" }, schreiben: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -150,6 +151,8 @@ function starte(args: string[]): string {
   if (befehl !== "holding" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“.");
   if (befehl !== "holding" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“.");
   if (befehl !== "ustva" && values.xml) throw new Aufruffehler("--xml gibt es nur bei „ustva“.");
+  if (befehl !== "zm" && values.csv) throw new Aufruffehler("--csv gibt es nur bei „zm“.");
+  if (values.json && values.csv) throw new Aufruffehler("Bitte nur --json oder nur --csv angeben.");
   if (values.json && values.xml) throw new Aufruffehler("Bitte nur --json oder nur --xml angeben.");
   if (befehl !== "anteilstausch" && values.schreiben) throw new Aufruffehler("--schreiben gibt es nur bei „anteilstausch“.");
   if (values.json && values.schreiben) throw new Aufruffehler("Bitte nur --json oder nur --schreiben angeben. Bei --json steht die Vorlage unter „schreiben“.");
@@ -181,6 +184,13 @@ function starte(args: string[]): string {
     const zm = berechneZusammenfassendeMeldung(buchhaltung, values.zeitraum ?? "");
     if (heute() <= (zm.meldungen.at(-1)?.bis ?? zm.zeitraum.bis)) hinweise.unshift(VORLAEUFIG);
     zm.hinweise.unshift(...hinweise);
+    if (values.csv) {
+      const { bezeichnung, bis } = meldungFuerCsv(zm);
+      if (heute() <= bis) throw new SteuernFehler(`${VORLAEUFIG} Die CSV-Datei gibt es erst danach.`);
+      const csv = erstelleZmCsv(zm);
+      process.stderr.write(`${[`Meldung für ${bezeichnung}.`, ZM_CSV_HINWEIS, ...zm.hinweise.map((h) => `Hinweis: ${h}`)].join("\n")}\n${FUSS}`);
+      return csv;
+    }
     return values.json ? alsJson(zm) : zmText(zm) + FUSS;
   }
 

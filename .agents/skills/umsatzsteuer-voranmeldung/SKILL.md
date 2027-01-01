@@ -141,6 +141,14 @@ pnpm steuern zm ~/Steuern/2026/buchungen-2026.json --zeitraum 2026-Q1
 - Ob die USt-IdNrn. gültig sind, prüft der Mensch beim [Bundeszentralamt](https://www.bzst.de/DE/Unternehmen/Umsatzsteuer/ZusammenfassendeMeldung/zusammenfassendemeldung_node.html).
 - Das Formular „Zusammenfassende Meldung“ gibt es in „Mein ELSTER“. Je Zeile USt-IdNr., Betrag und Art übernehmen. Absenden tut der Mensch.
 
+Bei vielen Zeilen gibt es nach Ende des Zeitraums eine Datei für die Importfunktion im Formular:
+
+```sh
+pnpm -s steuern zm ~/Steuern/2026/buchungen-2026.json --zeitraum 2026-Q1 --csv > ~/Steuern/2026/zm-2026-Q1.csv
+```
+
+Der Import ist noch nicht ausprobiert. Der Mensch vergleicht danach jede Zeile. Bricht `--csv` wegen Cent ab, runde nicht selbst: Zeilen von Hand eintragen, Rundung beim Bundeszentralamt erfragen.
+
 ## 8. Dauerfristverlängerung und Sondervorauszahlung
 
 Nur wenn jemand einen Monat mehr Zeit will oder schon hat. Bei Meldung je Quartal genügt der Antrag, er gilt weiter. Bei Meldung je Monat ist jedes Jahr eine Sondervorauszahlung nötig, meist bis zum 10. Februar. Das Programm rechnet sie für 2027.
