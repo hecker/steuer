@@ -376,7 +376,10 @@ test("Zeigen die Eingaben eine Pflicht, gilt nur die frühere Frist", () => {
   pflicht(angestellt(2025, "40000,00", { lohnersatz: "410,01" }), /Pflicht.*Lohnersatz über 410,00 €/);
   const einer = (p: Felder, rest: Felder, brutto = "40000,00") => rechne(2025, { personen: [person({ anlagen: MIT_LOHN, ...p })] }, lohn(2025, brutto, rest));
   pflicht(einer({ lohnersatz: "300,00" }, { lohnersatz: "200,00" }), /Lohnersatz/);
-  pflicht(einer({}, { steuerklasse: 6 }), /Steuerklasse 6/);
+  const klasse6 = einer({}, { steuerklasse: 6 });
+  pflicht(klasse6, /^Sehr wahrscheinlich musst du.*Steuerklasse 6.*am 31\.07\.2026 fällig.*Auch nach diesem Tag musst du sie noch abgeben/);
+  assert.doesNotMatch(klasse6.hinweise[0] ?? "", /ist Pflicht/);
+  pflicht(einer({ lohnersatz: "500,00" }, { steuerklasse: 6 }), /^Die Erklärung ist Pflicht: Lohnersatz.*Steuerklasse 6.*noch abgeben/);
   // Erstattung über 410 € nur bei Lohn über 12.096 + 1.230 + 36 = 13.362 €
   const erstattet = { krankenversicherung: { ...KRANKEN, beitraege: "2000,00", erstattet: "410,01" } };
   pflicht(einer(erstattet, {}, "13362,01"), /erstattete Beiträge/);

@@ -23,6 +23,7 @@
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
+| **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere oder Gegenstände geschenkt bekommen oder erben | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -445,6 +446,30 @@
 - Dividende einer deutschen Firma im ausländischen Depot. Für die deutsche Steuer darauf gibt es eigene Nachweise.
 - Auf einer Steuerbescheinigung steht ein Betrag zu Zeile 10, 11, 14 oder 15 der Anlage KAP oder ein Hinweis auf § 36a EStG oder auf Erträge, die der tariflichen Steuer unterliegen.
 - Ausländische Steuer aus einem Land ohne Doppelbesteuerungsabkommen mit Deutschland oder fiktive Quellensteuer.
+
+</details>
+
+**Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel und Anzeige an das Finanzamt**
+
+- Steuerbefreiungen nach § 13 ErbStG, z. B. für Hausrat, übliche Gelegenheitsgeschenke, Pflege oder das Familienheim. Die Steuer ist dann zu hoch gerechnet
+- Steuerfreier Zugewinnausgleich beim Tod des Ehepartners (§ 5 ErbStG). Die Steuer ist dann zu hoch gerechnet
+- Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)
+- Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht
+- Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen trägst du selbst ein
+- Wer was erbt, Testament, Pflichtteil und Erbvertrag
+- Schenkungen, die zurückgefordert oder zurückgegeben wurden
+- Die amtliche Steuererklärung. Das Finanzamt fordert sie an, wenn es sie braucht
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Zum Erwerb gehört ein Haus, eine Wohnung oder ein Grundstück, oder das Geld ist für den Kauf oder Bau einer bestimmten Immobilie bestimmt.
+- Zum Erwerb gehören ein Betrieb, ein Anteil an einer Personengesellschaft, Anteile an einer nicht börsennotierten GmbH oder AG oder Land- und Forstwirtschaft, oder das war bei einem früheren Erwerb so.
+- Jemand behält oder bekommt ein Nutzungsrecht oder eine Rente, z. B. Nießbrauch oder Wohnrecht, oder der Erwerb besteht aus einem solchen Recht.
+- Der Schenker oder jemand anderes übernimmt die Steuer.
+- Weder der Schenker oder Verstorbene noch der Empfänger wohnt in Deutschland.
+- Ein anderer Staat verlangt für denselben Erwerb ebenfalls Steuer, oder es gilt ein Abkommen zur Erbschaftsteuer, z. B. mit der Schweiz oder den USA.
+- Es geht um eine Vor- oder Nacherbschaft oder um eine Familienstiftung.
+- Es ist unklar, wer der Schenker ist, z. B. weil Geld auf Wunsch von jemandem weitergegeben wurde oder von einer Firma kommt.
 
 </details>
 

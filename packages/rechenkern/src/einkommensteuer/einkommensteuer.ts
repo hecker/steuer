@@ -1,4 +1,4 @@
-import type { Tag } from "../gemeinsam/datum.ts";
+import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -89,7 +89,7 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent">
   abschluss: { einkommensteuerCent: Cent; solidaritaetszuschlagCent: Cent; summeCent: Cent };
   /** Ohne Steuerberatung, wenn eine Erklärung Pflicht ist */
   abgabefrist: Tag;
-  /** Warum nach den Eingaben eine Erklärung Pflicht ist, obwohl es nur Lohn gibt. Nicht alle Gründe sind erkennbar. */
+  /** Warum nach den Eingaben eine Erklärung Pflicht oder sehr wahrscheinlich Pflicht ist, obwohl es nur Lohn gibt. Nicht alle Gründe sind erkennbar. */
   pflichtgruende: string[];
   /** Nur Lohn und kein Grund für eine Pflicht erkennbar: Dann kann bis zu diesem Tag Zeit sein (§ 169 AO). */
   freiwilligBis: Tag | null;
@@ -328,8 +328,10 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
   const offen = anlagen.flatMap((p) => p.krypto?.offen.map((o) => `Krypto, offen: ${o}`) ?? []);
   const lohnkirche = summe(anlagen.map((p) => p.lohn?.kirchensteuerCent ?? 0));
   const halb = a.kinder.some((k) => k.freibetraege === "halb");
+  // Steuerklasse 6 allein beweist nicht, dass es mehrere Arbeitgeber gleichzeitig gab.
+  const nurKlasse6 = e.pflichtgruende.length === 1 && anlagen.some((p) => p.lohn?.steuerklassen.includes(6));
   return [
-    ...(e.pflichtgruende.length > 0 ? [`Die Erklärung ist Pflicht, die Frist gilt: ${e.pflichtgruende.join(", ")}. Die vier Jahre für eine freiwillige Erklärung gelten nicht.`] : []),
+    ...(e.pflichtgruende.length > 0 ? [`${nurKlasse6 ? "Sehr wahrscheinlich musst du eine Erklärung abgeben" : "Die Erklärung ist Pflicht"}: ${e.pflichtgruende.join(", ")}. Sie ist ${nurKlasse6 ? "dann " : ""}schon am ${tagAlsText(e.abgabefrist)} fällig, nicht erst nach vier Jahren wie eine freiwillige. Auch nach diesem Tag musst du sie noch abgeben.`] : []),
     ...anlagen.flatMap((p) => [...(p.betrieb?.hinweise ?? []), ...(p.betrieb?.euer.hinweise ?? [])]),
     ...offen,
     ...(anlagen.some((p) => p.lohn || p.kapital || p.krypto || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, KAP, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-kap“, „anlage-v“ und „krypto“."] : []),
