@@ -1,8 +1,9 @@
 import { type Tag, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
-import { type Darlehen, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
+import { type Darlehen, HOLDING_NEBENLEISTUNGEN, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
 import { Journal, einlagenkonto, kontenplan } from "./konten.ts";
+import { frageNachNebenleistung, nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Zugang, ausschuettung, dividendeSteuerfrei } from "./steuern.ts";
 import { type Umsatzsteuerfall, umsatzsteuerfall } from "./umsatzsteuer.ts";
@@ -273,7 +274,16 @@ export class Buchhalter {
   }
 
   private kosten(v: Vorgang<"kosten">): void {
-    const konto = KOSTENARTEN[v.kategorie];
+    const neben = v.nebenleistung && nebenleistungskonto(v.nebenleistung);
+    const konto = neben ? HOLDING_NEBENLEISTUNGEN[neben] : KOSTENARTEN[v.kategorie];
+    if (!v.nebenleistung) {
+      const frage = frageNachNebenleistung(
+        { name: `Vorgang vom ${v.datum}`, text: v.text, nichtAbziehbar: v.kategorie === "nicht-abziehbar", beratung: v.kategorie === "rechtsberatung" || v.kategorie === "jahresabschluss" },
+        { angabe: "bei diesem Vorgang „nebenleistung“", nichtAbziehbar: "nicht-abziehbar", steuern: "zu „steuerzahlung“" },
+      );
+      if (frage.abbruch) throw new SteuernFehler(frage.abbruch);
+      if (frage.hinweis) this.merk.hinweise.push(frage.hinweis);
+    }
     const u = umsatzsteuerfall(this.h, v);
     this.merk.umsatzsteuer.push(u);
     const ausRechnung = u.ausland ? 0 : u.vorsteuer;

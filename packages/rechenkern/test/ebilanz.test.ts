@@ -101,7 +101,7 @@ test("E-Bilanz: UG zeigt Bilanzgewinn und Ergebnisverwendung", () => {
   // Erstattung 4.000 für Vorjahre, kein anderes Ergebnis. Rücklage: 25 % von 4.000 − 1.000 Verlustvortrag = 750
   const d = leer((x) => {
     x.gesellschaft.rechtsform = "ug";
-    x.vorjahr.salden = { "1500": "100000,00", "2000": "25000,00", "2010": "76000,00", "2030": "-1000,00" };
+    x.vorjahr.salden = { "1500": "100000,00", "2000": "1000,00", "2010": "100000,00", "2030": "-1000,00" };
     x.vorjahr.einlagekonto = "76000,00";
     x.vorgaenge = [{ art: "steuerzahlung", datum: "2026-04-01", text: "Erstattung", steuer: "koerperschaftsteuer", fuerJahr: 2024, betrag: "-4000,00", erledigt: true }];
     x.jahresende.bank = "104000,00";
@@ -119,6 +119,16 @@ test("E-Bilanz: UG zeigt Bilanzgewinn und Ergebnisverwendung", () => {
   assert.match(datei, /incomeStatementendswithBalProfit contextRef="D-AKTJAHR">true</);
   assert.match(datei, /legalStatus\.UG /);
   assert.match(datei, /reportElements\.EV contextRef="D-AKTJAHR">Ergebnisverwendung</);
+});
+
+test("E-Bilanz der Holding: Zinsen und Zuschläge des Finanzamts in eigenen Feldern", () => {
+  const INT = "is.netIncome.regular.fin.netInterest.expenses.regularInterest";
+  const kosten = (betrag: string, steuer: string, art: string) => ({ art: "kosten", datum: "2026-05-01", text: "Finanzamt", kategorie: "sonstige", betrag, zahlungsdatum: "2026-05-01", nebenleistung: { steuer, art } });
+  const w = werte(erstelle(leer((x) => {
+    x.vorgaenge = [kosten("100,00", "koerperschaftsteuer", "nachzahlungszinsen"), kosten("25,00", "umsatzsteuer", "zuschlag")];
+    x.jahresende.bank = "99875,00";
+  })));
+  for (const [feld, betrag] of Object.entries({ "AO233a.nondeductible": "100.00", AO233a: "100.00", "relatedPayments.deduct": "25.00" })) assert.equal(w(`${INT}.${feld}`), betrag, feld);
 });
 
 test("E-Bilanz: frühere Abschreibung geht mit dem Verkauf ab", () => {

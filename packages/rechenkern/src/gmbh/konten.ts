@@ -1,4 +1,5 @@
 import type { Einnahme, Kategorie } from "../buchungen/format.ts";
+import type { Nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";
 import type { Konto, Kontoart } from "../holding/konten.ts";
 
 /** Nummern nach § 266 Abs. 2 HGB */
@@ -52,10 +53,16 @@ export const AUFWANDSKONTO: Readonly<Record<Kategorie, string>> = {
   fahrtkosten: "6395", nichtAbziehbar: "6490", uebrige: "6400",
 };
 
+export const GMBH_NEBENLEISTUNGEN: Readonly<Record<Nebenleistungskonto, string>> = {
+  "233a abziehbar": "7110", "233a nicht abziehbar": "7115", "234bis237 abziehbar": "7120", "234bis237 nicht abziehbar": "7125", "andere abziehbar": "7130", "andere nicht abziehbar": "7135",
+};
+export const ZINSEN_FUER_DARLEHEN = ["7000", "7010", "7020"] as const;
+
 const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["1010", "Software und andere immaterielle Anlagen", "aktiv", "A.I"],
+  ["1015", "Anzahlungen auf Software und andere immaterielle Anlagen", "aktiv", "A.I"],
   ["1020", "Geräte, Möbel und andere Anlagen", "aktiv", "A.II.3"],
-  ["1030", "Anzahlungen auf Anlagen", "aktiv", "A.II.4"],
+  ["1030", "Anzahlungen auf Geräte, Möbel und andere Anlagen", "aktiv", "A.II.4"],
   ["1100", "Waren und Material", "aktiv", "B.I.3"],
   ["1110", "Anzahlungen auf Waren", "aktiv", "B.I.4"],
   ["1200", "Offene Rechnungen an Kunden", "aktiv", "B.II.1"],
@@ -135,6 +142,14 @@ const FEST: readonly (readonly [string, string, Kontoart, string])[] = [
   ["6420", "Verlust aus dem Abgang von Anlagen", "aufwand", "8"],
   ["6490", "Steuerlich nicht abziehbare Kosten", "aufwand", "8"],
   ["7000", "Zinsen für Darlehen", "aufwand", "13"],
+  ["7010", "Zinsen an Gesellschafter mit mehr als 25 % Beteiligung", "aufwand", "13"],
+  ["7020", "Zinsen an andere Gesellschafter", "aufwand", "13"],
+  ["7110", "Zinsen nach § 233a AO, abziehbar", "aufwand", "13"],
+  ["7115", "Zinsen nach § 233a AO, nicht abziehbar", "aufwand", "13"],
+  ["7120", "Zinsen nach §§ 234 bis 237 AO, abziehbar", "aufwand", "13"],
+  ["7125", "Zinsen nach §§ 234 bis 237 AO, nicht abziehbar", "aufwand", "13"],
+  ["7130", "Andere Nebenleistungen zu Steuern, abziehbar", "aufwand", "13"],
+  ["7135", "Andere Nebenleistungen zu Steuern, nicht abziehbar", "aufwand", "13"],
   ["7600", "Körperschaftsteuer", "aufwand", "14"],
   ["7610", "Solidaritätszuschlag", "aufwand", "14"],
   ["7620", "Gewerbesteuer", "aufwand", "14"],
