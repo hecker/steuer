@@ -124,6 +124,8 @@ export { type Steuerfolge } from "./liquidation/gesellschafter.ts";
 export * from "./ausschuettung/format.ts";
 export { type Privatweg } from "./ausschuettung/privat.ts";
 export { type Ausschuettungsergebnis, type Gesellschaftersteuer, type KapitalertragsteuerAnmeldung, berechneAusschuettung, kapitalertragsteuern } from "./ausschuettung/ausschuettung.ts";
+export { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_FORMAT, FINANZIERUNG_NICHT_UNTERSTUETZT, type Finanzierungsausschluss } from "./finanzierungsvergleich/format.ts";
+export { type Elternzinsen, type Finanzierungsvergleich, type Finanzierungsweg, type Geschenk, type Holdingwirkung, berechneFinanzierungsvergleich } from "./finanzierungsvergleich/finanzierungsvergleich.ts";
 export { DARLEHENSFAELLE, DARLEHENSFORMAT, DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT, type DarlehenAusschluss, type Darlehensdatei, type Darlehensfall } from "./darlehen/format.ts";
 export { type Darlehensergebnis, type Darlehensjahr, type Darlehenssteuer, type Pruefpunkt, type Pruefstand, type Rueckstand, berechneDarlehen } from "./darlehen/darlehen.ts";
 export type { Planzeile, Tilgungsplan } from "./darlehen/plan.ts";

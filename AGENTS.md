@@ -35,6 +35,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Todesfall: Was ist wann zu tun, Fristen, Nachlass | `.agents/skills/erbfall/SKILL.md` |
 | Schenkung oder Erbschaft, auch mit Immobilie oder GmbH-Anteil, Hausrat, Pflege, Zugewinn, Witwenrente, Adoption oder Steuer im Ausland: Steuer, Freibetrag, Anzeige, Steuererklärung | `.agents/skills/schenkung-erbschaft/SKILL.md` |
 | Darlehen in der Familie oder zwischen GmbH oder UG und Gesellschafter | `.agents/skills/darlehen/SKILL.md` |
+| Geld der Eltern für die eigene Holding: Darlehen oder Schenkung im Vergleich | `.agents/skills/geld-von-eltern/SKILL.md` |
 | Frist verpasst, Schätzung, Verspätungszuschlag, Säumniszuschlag, Zinsen, Ordnungsgeld | `.agents/skills/zu-spaet/SKILL.md` |
 | Verbindliche Auskunft des Finanzamts vor einem großen Schritt: Voraussetzungen, Gebühr, Antrag | `.agents/skills/verbindliche-auskunft/SKILL.md` |
 | Selbständig machen, Fragebogen zur steuerlichen Erfassung, USt-IdNr. beantragen | `.agents/skills/anmeldung/SKILL.md` |
@@ -132,6 +133,7 @@ pnpm steuern schenkung beispiel/erbfall-ehepartner-2025.json      # Ehepartner e
 pnpm steuern schenkung beispiel/erbfall-ausland-2026.json         # Ehepartner erbt, mit Witwenrente und Ferienhaus in Spanien
 pnpm steuern schenkung beispiel/erbfall-erklaerung-2026.json      # Erbe nach Adoption, mit den Zeilen der Steuererklärung
 pnpm steuern schenkung beispiel/erbfall-firmenanteil-2025.json    # Ehepartner erbt GmbH-Anteil, Hausrat und Geld, mit Zugewinn
+pnpm steuern finanzierungsvergleich beispiel/finanzierungsvergleich-2027.json  # Geld der Eltern für die Holding, auch --json
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern anmeldung beispiel/anmeldung-2027.json               # auch --json, --schreiben
