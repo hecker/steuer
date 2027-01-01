@@ -105,7 +105,7 @@ export const NICHT_UNTERSTUETZT: readonly string[] = [
   "Übrige Schuldzinsen über 2.050 € (Anlage SZ)",
   "Mieten und Lizenzen, die für mehr als fünf Jahre im Voraus gezahlt werden",
   "Kosten und Geräte, die nur einzelnen Beteiligten einer GbR gehören. Eigene Kosten rechnet der Befehl „feststellung“",
-  "KG, OHG und andere Personengesellschaften außer der GbR, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Betriebsaufgabe",
+  "KG, OHG und andere Personengesellschaften außer der GbR, abweichendes Wirtschaftsjahr, Wechsel der Gewinnermittlung, Verkauf des ganzen Betriebs. Für das Aufgeben gibt es den Befehl „aufgabe“, aber nicht für eine GbR",
 ];
 
 /** Was in einer GbR nur einzelne betrifft, darf den gemeinsamen Gewinn nicht ändern. */
@@ -385,7 +385,7 @@ export function berechneEuer({ jahr, firma, buchungen }: Buchhaltung): Euer {
   const summeA = summe(ausgaben.map((p) => p.betragCent));
   const gewinnCent = summeE - summeA;
 
-  if (firma.ende && jahrVon(firma.ende) === jahr) hinweise.push(`Die Tätigkeit endet am ${tagAlsText(firma.ende)}. Gewinn oder Verlust aus der Aufgabe oder dem Verkauf des Betriebs rechnet das Programm nicht, auch nicht für Geräte, die du behältst.`);
+  if (firma.ende && jahrVon(firma.ende) === jahr) hinweise.push(`Die Tätigkeit endet am ${tagAlsText(firma.ende)}. Gewinn oder Verlust aus der Aufgabe oder dem Verkauf des Betriebs steht hier nicht, auch nicht für Geräte, die du behältst.${gbr ? " Bei einer GbR rechnet das Programm ihn nicht." : " Für das Einstellen gibt es den Befehl „aufgabe“."}`);
   if (offen.length > 0) hinweise.push(`Noch nicht bezahlt und deshalb nicht enthalten: ${[...new Set(offen)].join(", ")}.`);
   if (gwgVerzeichnis.length > 0) hinweise.push(`GWG über ${alsText(wissen.wert("gwgVerzeichnisAb"))} netto gehören in ein Verzeichnis. Die Liste steht im Ergebnis, bitte aufbewahren.`);
   if (stand("nichtAbziehbar") !== 0) hinweise.push("Die Zeile für nicht abziehbare Ausgaben (z. B. Gewerbesteuer) wird ausgefüllt, mindert den Gewinn aber nicht.");

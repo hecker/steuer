@@ -136,6 +136,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anmeldung: Ob jemand mit nur steuerfreien Umsätzen bei der Kleinunternehmer-Regelung etwas ankreuzen soll. Das Programm lässt das Feld offen.
 - Anmeldung: Wie lange die Umsatzsteuer-Identifikationsnummer dauert und wie Rechnungen in andere EU-Länder vorher aussehen müssen. Das Bundeszentralamt für Steuern schreibt nur, die Weitergabe der Daten könne einige Wochen dauern.
 - Anmeldung: Welcher Monat für die Lohnsteuer zählt, wenn Personal erst nach der Eröffnung anfängt (§ 41a Abs. 2 Satz 4 EStG). Das Programm nimmt den ersten vollen Monat mit Lohn und weist darauf hin.
+- Aufgabe: In welche Zeilen der Anlagen EÜR, G und S Übergang und Aufgabegewinn gehören. Das Programm nennt keine.
+- Aufgabe: Ob der gemeine Wert behaltener Dinge die Umsatzsteuer enthält (§ 9 Abs. 2 BewG, § 16 Abs. 3 Satz 8 EStG). Das Programm rechnet ohne und nennt den möglichen Unterschied.
+- Aufgabe: Ob der Freibetrag gilt, wenn der 55. Geburtstag zwischen dem ersten Abgang und dem Ende der Aufgabe liegt (§ 16 Abs. 4 EStG). Das Programm lässt ihn offen.
 - Liquidation: Ob der Abschluss „für den Schluss eines jeden Jahres“ das Kalenderjahr oder zwölf Monate ab der Auflösung meint (§ 71 Abs. 1 GmbHG). Der Mensch wählt es.
 - Liquidation: Ob sich das Ende des Sperrjahres verschiebt, wenn es auf ein Wochenende oder einen Feiertag fällt. Das Programm verschiebt es nicht und nennt auch den sicheren Tag.
 - Liquidation: Bis wann die Steuererklärungen für den Abwicklungszeitraum abzugeben sind. § 149 Abs. 2 AO regelt nur Kalenderjahre und abweichende Wirtschaftsjahre. Das Programm rät, das Finanzamt zu fragen.
