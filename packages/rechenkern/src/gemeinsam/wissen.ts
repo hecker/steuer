@@ -55,6 +55,7 @@ import pruefung2027 from "../../wissen/2027/pruefung.json" with { type: "json" }
 import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "json" };
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" with { type: "json" };
+import schenkungBefreiung2027 from "../../wissen/2027/schenkung-befreiung.json" with { type: "json" };
 import vervielfaeltiger2025 from "../../wissen/2025/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2026 from "../../wissen/2026/vervielfaeltiger.json" with { type: "json" };
 import vervielfaeltiger2027 from "../../wissen/2027/vervielfaeltiger.json" with { type: "json" };
@@ -136,6 +137,8 @@ export interface Wissensdatei {
   ebilanz?: EBilanzwissen;
   /** Vervielfältiger für lebenslange Nutzungen in Tausendsteln, je vollendetem Alter von 0 bis 100 (§ 14 Abs. 1 BewG) */
   vervielfaeltiger?: Record<"mann" | "frau", readonly number[]>;
+  /** Jahresdurchschnitt der Verbraucherpreise in Zehnteln, 2020 = 1000, für den Zugewinn (H E 5.1 Abs. 2) */
+  verbraucherpreisindex?: Readonly<Record<string, number>>;
 }
 
 export const wissensdateien: readonly Wissensdatei[] = [
@@ -167,6 +170,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   vervielfaeltiger2025, vervielfaeltiger2026, vervielfaeltiger2027,
   // Die Vorschriften gelten 2025 bis 2027 gleich. Die Übergangsregel für Darlehen vor 2021 ist Ende 2023 ausgelaufen (§ 52 Abs. 33b EStG).
   { ...darlehen2027, jahr: 2025 }, { ...darlehen2027, jahr: 2026 }, darlehen2027,
+  // Seit dem 29.12.2020 unverändert (§ 5 Abs. 1 Satz 6 ErbStG). Die Tabelle der Verbraucherpreise wächst jedes Jahr.
+  { ...schenkungBefreiung2027, jahr: 2025 }, { ...schenkungBefreiung2027, jahr: 2026 }, schenkungBefreiung2027,
   // Die Gebührentabelle gilt für Anträge, die ab dem 01.06.2025 eingehen (AEAO zu § 89 AO, Nr. 4.2.4).
   { ...auskunft2027, jahr: 2026 }, auskunft2027,
   lohn2027, lohnsteuer2026, lohnsteuer2027,
@@ -228,6 +233,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   anteilstausch: "Anteilstausch",
   schenkung: "Schenkung- und Erbschaftsteuer", "schenkung-immobilie": "Immobilie in der Schenkung- und Erbschaftsteuer", vervielfaeltiger: "Nießbrauch und Wohnrecht",
   darlehen: "Darlehen",
+  "schenkung-befreiung": "Befreiungen in der Schenkung- und Erbschaftsteuer",
   auskunft: "Verbindliche Auskunft",
   erbfall: "Erbfall",
   pruefung: "Nachfragen und Prüfungen",
