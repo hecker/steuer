@@ -7,7 +7,8 @@ reihe: 1
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [reverse-charge-software-ausland, euer-selber-machen]
+lage: [selbststaendig, gmbh-holding]
+stichworte: [umsatzsteuer, voranmeldung, elster]
 quellen:
   - text: "Bundesfinanzministerium: Vordruck und Anleitung zur Voranmeldung 2026"
     url: https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/2025-12-29-vordruckmuster-USt-voranmeldung-2026.pdf?__blob=publicationFile&v=7

@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content'
 import { config } from '../config'
+import { lagen, LAGEN, MINDESTENS } from './lagen'
 
 /** Feste Seiten mit dem Tag der letzten inhaltlichen Änderung. Daraus entstehen Sitemap und llms.txt. */
 export const feste = {
@@ -9,7 +10,7 @@ export const feste = {
     titel: 'Steuern selbst machen, als Selbstständiger oder kleine Firma | steuern.dev',
     beschreibung:
       'Ein Werkzeug für Selbstständige, UG und GmbH: Eine KI liest deine Belege, feste Regeln rechnen, du gibst in ELSTER ab. Für Voranmeldung, EÜR und kleine Holding.',
-    geaendert: '2026-12-31',
+    geaendert: '2027-01-01',
   },
   ratgeber: {
     pfad: '/ratgeber',
@@ -17,7 +18,7 @@ export const feste = {
     titel: 'Ratgeber: Steuern selbst machen, Schritt für Schritt | steuern.dev',
     beschreibung:
       'Anleitungen für Selbstständige, UG und GmbH: Voranmeldung, § 13b, EÜR, Holding, Offenlegung. Mit Beispielrechnung, häufigen Fehlern und amtlichen Quellen.',
-    geaendert: '2026-12-31',
+    geaendert: '2027-01-01',
   },
   vorlagen: {
     pfad: '/vorlagen',
@@ -46,6 +47,25 @@ export const feste = {
 } as const
 
 export const ratgeber = async () => (await getCollection('ratgeber')).sort((a, b) => a.data.reihe - b.data.reihe)
+
+/** Die Ratgeber je Lebenslage. `zuerst` sind die, deren erste Lage es ist, auf der eigenen Seite folgen die übrigen. `pfad` fehlt, solange es für eine eigene Seite zu wenige sind. */
+export async function gruppen() {
+  const artikel = await ratgeber()
+  return LAGEN.map((lage) => {
+    const zuerst = artikel.filter(({ data }) => data.lage[0] === lage)
+    const alle = [...zuerst, ...artikel.filter(({ data }) => data.lage.slice(1).includes(lage))]
+    return {
+      lage,
+      ...lagen[lage],
+      alle,
+      zuerst,
+      pfad: alle.length >= MINDESTENS ? `/ratgeber/${lage}` : undefined,
+    }
+  }).filter(({ alle }) => alle.length > 0)
+}
+
+/** Übersichten ändern sich mit ihren Artikeln. */
+export const zuletzt = (...tage: string[]) => tage.sort().at(-1)!
 
 export const adresse = (pfad: string) => new URL(pfad, import.meta.env.SITE).href
 

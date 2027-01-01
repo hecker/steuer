@@ -7,7 +7,8 @@ reihe: 7
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [dauerfristverlaengerung-sondervorauszahlung, umsatzsteuer-voranmeldung-selber-machen]
+lage: [selbststaendig, gmbh-holding]
+stichworte: [umsatzsteuer, voranmeldung, gruendung]
 quellen:
   - text: "§ 18 UStG: Voranmeldung, Abs. 2 Satz 4 und 6 zu Gründern"
     url: https://www.gesetze-im-internet.de/ustg_1980/__18.html

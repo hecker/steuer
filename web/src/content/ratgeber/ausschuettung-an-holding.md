@@ -7,7 +7,8 @@ reihe: 6
 veroeffentlicht: "2026-12-31"
 geaendert: "2026-12-31"
 geprueft: "2026-12-31"
-weiter: [holding-jahresabschluss-selber-machen, jahresabschluss-offenlegen-oder-hinterlegen, invest-zuschuss-wagniskapital]
+lage: [gmbh-holding]
+stichworte: [holding, ausschuettung, beteiligung]
 quellen:
   - text: "§ 8b KStG: Steuerfreie Dividenden"
     url: https://www.gesetze-im-internet.de/kstg_1977/__8b.html
