@@ -16,7 +16,7 @@ const versionen: Fehlerhaft[] = liste
 
 {
   versionen.length > 0 && (
-    <Abschnitt titel="Achtung: fehlerhafte Version" id="fehlerhafte-versionen">
+    <Abschnitt titel={`Achtung: Fehler in Version ${versionen.map((v) => v.version).join(', ')}`} id="fehlerhafte-versionen">
       {versionen.map((v) => (
         <p>
           <strong>Version {v.version} bitte nicht verwenden.</strong> {v.fehler} {v.wasTun}

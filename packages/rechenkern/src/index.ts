@@ -79,3 +79,7 @@ export { leseGewerbesteuerangaben } from "./gewerbesteuer/lesen.ts";
 export { type Gewerbesteuererklaerung, berechneGewerbesteuererklaerung } from "./gewerbesteuer/gewerbesteuer.ts";
 export * from "./schenkung/format.ts";
 export { type Schenkungsergebnis, type Rechenschritt, berechneSchenkung } from "./schenkung/schenkung.ts";
+export * from "./offenlegung/format.ts";
+export { type Dokumentblock, alsRtf } from "./offenlegung/dokument.ts";
+export { type Ergebnisverwendung } from "./offenlegung/protokoll.ts";
+export { type Einreichung, bereiteOffenlegungVor } from "./offenlegung/offenlegung.ts";

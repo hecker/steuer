@@ -18,6 +18,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
+| `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
+| `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
@@ -216,3 +218,11 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - Für die erste Schenkung war nichts zu zahlen: 12.000 € lagen unter dem Freibetrag. Abzug 0 €
 - Mindeststeuer: 45.000 − 20.000 = 25.000 €, davon 15 % = 3.750 €. Es bleibt beim höheren Betrag
 - Anzeige: drei Monate ab 20.11.2026 ist der 20.02.2027, ein Samstag, also bis Montag, 22.02.2027
+
+**Offenlegung GmbH 2026:** Der Abschluss kommt aus `gmbh-2026.json` und `gmbh-abschluss-2026.json`. Kleinstgesellschaft, also nur Buchstaben.
+
+- Eigenkapital: 25.000 + 8.070 + 10.919,15 = **43.989,15 €**, im Vorjahr 25.000 + 3.000 + 5.070 = 33.070 €
+- Verbindlichkeiten: 4.000 + 2.000 + 2.058 = **8.058 €**, davon 2.000 € länger als ein Jahr, also 6.058 € bis zu einem Jahr
+- Frist: ein Jahr nach dem 31.12.2026, also 31.12.2027
+
+**Offenlegung Holding 2026:** Reine Holding, also Anhang und Veröffentlichen. Vortrag nach dem Beschluss: 80.528,37 − 14.500 − 20.000 = **46.028,37 €**

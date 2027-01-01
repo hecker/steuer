@@ -70,9 +70,10 @@ export function pruefeOffenlegung(h: Pick<Holding, "jahr" | "zweck">, jahr: Groe
   const fristMonate = w.wert("offenlegung");
   const frist = monatsende(tag(h.jahr, 12, 31), fristMonate);
 
+  const [gebuehrKlein, gebuehrKleinst] = [w.wert("gebuehrOffenlegungKlein"), w.wert("gebuehrOffenlegungKleinst")];
   const offenlegen: Weg = {
     weg: "offenlegen",
-    gebuehrCent: w.wert("gebuehrOffenlegungKlein"),
+    gebuehrCent: gebuehrKlein,
     folgen: [
       "Bilanz und Anhang gehen an das Unternehmensregister und sind für alle öffentlich. Die GuV bleibt privat.",
       "Ein Anhang ist nötig.",
@@ -81,7 +82,7 @@ export function pruefeOffenlegung(h: Pick<Holding, "jahr" | "zweck">, jahr: Groe
   };
   const hinterlegen: Weg = {
     weg: "hinterlegen",
-    gebuehrCent: w.wert("gebuehrOffenlegungKleinst"),
+    gebuehrCent: gebuehrKleinst,
     folgen: [
       "Nur die Bilanz geht an das Unternehmensregister. Andere bekommen eine Kopie nur auf Antrag.",
       "Der Anhang kann entfallen, wenn Haftungsverhältnisse und Kredite an die Geschäftsführung unter der Bilanz stehen.",
@@ -102,8 +103,19 @@ export function pruefeOffenlegung(h: Pick<Holding, "jahr" | "zweck">, jahr: Groe
   }
   if (kleinstJetzt !== kleinstVorher) gruende.push("Die Grenzen für Kleinstgesellschaften sind nur an einem der beiden Stichtage eingehalten. Dann zählt die Einordnung davor (§ 267 Abs. 4 HGB).");
   if (rein === null || kleinstJetzt !== kleinstVorher) {
+    offenlegen.folgen.push(`Ist die Gesellschaft doch eine Kleinstgesellschaft, kostet auch dieser Weg nur ${alsText(gebuehrKleinst)}, und der Anhang kann entfallen.`);
     return { ergebnis: "nicht-eindeutig", groessenklasse: "nicht-eindeutig", gruende, frist, anhang: "nicht-eindeutig", wege: [offenlegen, hinterlegen] };
   }
+  // Gebühr und Anhang hängen an der Größe, nicht am Weg (Nr. 1420 KV JVKostG, § 264 Abs. 1 Satz 5, § 326 Abs. 2 HGB).
+  const freiwillig: Weg = {
+    weg: "offenlegen",
+    gebuehrCent: gebuehrKleinst,
+    folgen: [
+      "Nur die Bilanz geht an das Unternehmensregister und ist für alle öffentlich. Die GuV bleibt privat.",
+      "Der Anhang kann auch hier entfallen, wenn Haftungsverhältnisse und Kredite an die Geschäftsführung unter der Bilanz stehen.",
+      "Dieser Weg ist freiwillig. Dann ist mehr öffentlich als nötig.",
+    ],
+  };
   gruende.push("Zweck und Tätigkeit gehen über Beteiligungen hinaus, und die Grenzen für Kleinstgesellschaften sind eingehalten.");
-  return { ergebnis: "hinterlegen-moeglich", groessenklasse: "kleinst", gruende, frist, anhang: "entbehrlich-mit-angaben-unter-der-bilanz", wege: [hinterlegen, offenlegen] };
+  return { ergebnis: "hinterlegen-moeglich", groessenklasse: "kleinst", gruende, frist, anhang: "entbehrlich-mit-angaben-unter-der-bilanz", wege: [hinterlegen, freiwillig] };
 }

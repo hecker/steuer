@@ -44,7 +44,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Letzte Zeile der Ausgabe, z. B. „Version 0.1.0, Commit …“
+      description: Letzte Zeile der Ausgabe, z. B. „Version 0.2.0, Commit …“
     validations:
       required: true
   - type: textarea
