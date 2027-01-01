@@ -5,10 +5,11 @@ import { lineareAfa } from "../euer/afa.ts";
 import { type Tag, jahrVon, monatVon, monatsende, tag, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
+import { frageNachNebenleistung, nebenleistungskonto, nurAbziehbareSteuer, steuerverdacht } from "../gemeinsam/nebenleistungen.ts";
 import { ladeAbzugsgrenzen } from "../gemeinsam/wissen.ts";
 import { Journal } from "../holding/konten.ts";
 import type { AbgrenzungVorjahr, Abschlussangaben, GmbhSteuer } from "./format.ts";
-import { AUFWANDSKONTO, GMBH_KONTEN, erloeskonto } from "./konten.ts";
+import { AUFWANDSKONTO, GMBH_KONTEN, GMBH_NEBENLEISTUNGEN, erloeskonto } from "./konten.ts";
 
 const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forderung: string; rueckstellung: string; name: string }>> = {
   koerperschaftsteuer: { aufwand: "7600", forderung: "1400", rueckstellung: "2120", name: "Körperschaftsteuer" },
@@ -17,7 +18,7 @@ const STEUERKONTEN: Readonly<Record<GmbhSteuer, { aufwand: string; forderung: st
 };
 
 /** Konten, deren Anfangssaldo sich aus den einzelnen Einträgen ergeben muss. So fällt ein vergessener Eintrag auf. */
-const NACHGERECHNET = ["1010", "1020", "1030", "1110", "1200", "1300", "1310", "1320", "1330", "1600", "2110", "2200", "2210", "2300", "2350", "2420", "2430", "2600"] as const;
+const NACHGERECHNET = ["1010", "1015", "1020", "1030", "1110", "1200", "1300", "1310", "1320", "1330", "1600", "2110", "2200", "2210", "2300", "2350", "2420", "2430", "2600"] as const;
 
 /** Ganze Monate, wenn der Zeitraum aus ganzen Monaten besteht, sonst Tage. */
 function spanne(von: Tag, bis: Tag): number {
@@ -62,6 +63,8 @@ export class GmbhBuchhalter {
 
     const teilbar = new Set(buchhaltung.buchungen.filter((b) => b.art === "einnahme" || b.art === "ausgabe").map((b) => b.id));
     const fehlt = angaben.abgrenzungen.filter((x) => !teilbar.has(x.buchung)).map((x) => `abgrenzungen: „${x.buchung}“ ist keine Einnahme oder Ausgabe in der Buchungsdatei.`);
+    const ausgaben = new Set(buchhaltung.buchungen.filter((b) => b.art === "ausgabe").map((b) => b.id));
+    fehlt.push(...angaben.nebenleistungen.filter((x) => !ausgaben.has(x.buchung)).map((x) => `nebenleistungen: „${x.buchung}“ ist keine Ausgabe in der Buchungsdatei.`));
     if (fehlt.length > 0) throw new SteuernFehler(fehlt);
 
     for (const b of buchhaltung.buchungen) {
@@ -81,6 +84,7 @@ export class GmbhBuchhalter {
     // Erst nach der Prüfung, damit eine Abweichung nicht im Warenverbrauch verschwindet.
     this.journal.buche(this.ende, "5000", "1100", this.journal.saldo("1100") - angaben.vorraete, "Bestand laut Inventur");
     this.sozialabgaben();
+    this.gesellschafterzinsen();
     const bewirtung = this.journal.saldo("6390");
     this.journal.buche(this.ende, "6391", "6390", bewirtung - prozent(bewirtung, ladeAbzugsgrenzen(this.jahr).wert("bewirtungAbziehbar")), "Nicht abziehbarer Teil der Bewirtung");
   }
@@ -181,8 +185,26 @@ export class GmbhBuchhalter {
     return abziehbareVorsteuer(this.b.firma, b) === 0 ? "5020" : "5010";
   }
 
+  /** Konto für Zinsen und Zuschläge zu einer Steuer. Ohne Angabe wird nachgefragt, wenn der Text danach klingt. */
+  private nebenleistung(b: Ausgabe): string | null {
+    const angabe = this.a.nebenleistungen.find((x) => x.buchung === b.id);
+    if (angabe) {
+      const konto = nebenleistungskonto(angabe);
+      return konto && GMBH_NEBENLEISTUNGEN[konto];
+    }
+    // Was schon im Vorjahr Kosten war, ändert das Ergebnis nicht mehr.
+    if (this.lage(b.leistungsdatum) === "vorher") return null;
+    const frage = frageNachNebenleistung(
+      { name: `Buchung „${b.id}“`, text: b.text, nichtAbziehbar: b.kategorie === "nichtAbziehbar", beratung: b.kategorie === "beratung" || b.kategorie === "fortbildung" },
+      { angabe: "die Buchung in der Abschlussdatei unter „nebenleistungen“", nichtAbziehbar: "nichtAbziehbar", steuern: "in die Abschlussdatei unter „steuern“" },
+    );
+    if (frage.abbruch) throw new SteuernFehler(frage.abbruch);
+    if (frage.hinweis) this.hinweise.push(frage.hinweis);
+    return null;
+  }
+
   private ausgabe(b: Ausgabe): void {
-    const konto = b.kategorie === "fremdleistungen" ? this.leistungskonto(b) : AUFWANDSKONTO[b.kategorie];
+    const konto = this.nebenleistung(b) ?? (b.kategorie === "fremdleistungen" ? this.leistungskonto(b) : AUFWANDSKONTO[b.kategorie]);
     const abgrenzung = this.abgrenzung(b);
     const leistungstag = abgrenzung?.leistung ?? b.leistungsdatum;
     this.eingang(b, konto, b.kategorie === "waren" ? "1110" : "1310", leistungstag);
@@ -192,6 +214,9 @@ export class GmbhBuchhalter {
       const rest = spaeter(betrag, abgrenzung.von, abgrenzung.bis, this.jahr);
       this.journal.buche(this.ende, "1600", konto, rest, `Kosten für die Zeit ab 01.01.${this.jahr + 1}: ${b.text}`);
       this.abgegrenzt.push({ text: b.text, art: b.kategorie, betrag: rest, bis: abgrenzung.bis });
+    }
+    if (konto === "7000" && this.lage(leistungstag) !== "spaeter" && this.lage(b.zahlungsdatum) === "spaeter") {
+      this.hinweise.push(`„${b.id}“: Diese Zinsen sind am 31.12. offen und stehen bei den Rechnungen von Lieferanten. In Bilanz und E-Bilanz gehören sie zu den Schulden bei der Bank oder beim Gesellschafter. Das trennt das Programm nicht.`);
     }
     if (!abgrenzung && this.lage(leistungstag) === "spaeter" && this.lage(b.zahlungsdatum) === "jahr" && b.kategorie !== "waren") {
       this.hinweise.push(`„${b.id}“ ist ${this.jahr} bezahlt, die Leistung kommt erst danach. Der Betrag steht als Anzahlung in der Bilanz. Gilt er für einen Zeitraum, z. B. Miete oder Versicherung, trag ihn unter „abgrenzungen“ ein.`);
@@ -206,7 +231,7 @@ export class GmbhBuchhalter {
     const j = this.journal;
     const konto = b.gruppe === "immateriell" ? "1010" : "1020";
     const kauf = this.lage(b.leistungsdatum);
-    this.eingang(b, b.abschreibung === "gwg" ? "6110" : konto, "1030", b.leistungsdatum);
+    this.eingang(b, b.abschreibung === "gwg" ? "6110" : konto, b.gruppe === "immateriell" ? "1015" : "1030", b.leistungsdatum);
     const grenze = ladeAbzugsgrenzen(this.jahr).wert("gwgGrenzeNetto");
     if (b.abschreibung === "gwg" && kauf === "jahr" && b.netto > grenze) throw new SteuernFehler(`Buchung „${b.id}“: ${alsText(b.netto)} netto liegt über der GWG-Grenze von ${alsText(grenze)}. Bitte über die Nutzungsdauer abschreiben.`);
 
@@ -264,6 +289,10 @@ export class GmbhBuchhalter {
 
   private rueckstellungen(): void {
     for (const r of this.a.rueckstellungen) {
+      const verdacht = steuerverdacht(r.name);
+      if (verdacht !== null && !(verdacht === "nebenleistung" && nurAbziehbareSteuer(r.name))) {
+        throw new SteuernFehler(`rueckstellungen: „${r.name}“ klingt nach Steuern, Zinsen oder Zuschlägen dazu oder einem Bußgeld. Körperschaftsteuer, Soli und Gewerbesteuer dieses Jahres rechnet das Programm selbst. Eine andere Rückstellung dafür würde die Steuer zu Unrecht mindern (§ 10 KStG, § 4 Abs. 5 und 5b EStG) und wird nicht unterstützt. Ist etwas anderes gemeint, nenn es genauer.`);
+      }
       const kostenkonto = r.art === "personal" ? "6000" : "6410";
       this.merkeAnfang("2110", r.vorjahr);
       this.journal.buche(this.ende, "2110", kostenkonto, r.verbraucht, `Verbraucht: ${r.name}`);
@@ -316,6 +345,18 @@ export class GmbhBuchhalter {
     if (this.a.sozialabgaben > Math.max(personal, 0)) throw new SteuernFehler(`„sozialabgaben“ ist höher als alle Personalkosten (${alsText(personal)}).`);
     if (personal !== 0 && this.a.sozialabgaben === 0) this.hinweise.push("Es gibt Personalkosten, aber „sozialabgaben“ ist 0,00. Das stimmt nur, wenn die Firma keine Sozialabgaben trägt, z. B. bei einer Geschäftsführung ohne Sozialversicherungspflicht.");
     this.journal.buche(this.ende, "6010", "6000", this.a.sozialabgaben, "Anteil der Sozialabgaben");
+  }
+
+  /** Die E-Bilanz trennt Zinsen an Gesellschafter von den übrigen. */
+  private gesellschafterzinsen(): void {
+    const darlehen = this.a.darlehen.filter((d) => d.art === "gesellschafter");
+    const alle = this.journal.saldo("7000");
+    const davon = summe(darlehen.map((d) => d.zinsen ?? 0));
+    if (davon > Math.max(alle, 0)) throw new SteuernFehler(`darlehen: „zinsen“ an Gesellschafter sind zusammen ${alsText(davon)}, in den Buchungen stehen aber nur ${alsText(alle)} Zinsen.`);
+    for (const d of darlehen) this.journal.buche(this.ende, d.ueber25Prozent ? "7010" : "7020", "7000", d.zinsen ?? 0, `Zinsen an Gesellschafter: ${d.name}`);
+    if (alle !== 0 && darlehen.some((d) => d.zinsen === null)) {
+      this.hinweise.push("Es gibt Darlehen von Gesellschaftern und Zinsen. In der E-Bilanz stehen Zinsen an Gesellschafter in eigenen Feldern. Trag dafür bei jedem dieser Darlehen „zinsen“ und „ueber25Prozent“ ein.");
+    }
   }
 
   /** Bucht die Steuer des Jahres. Die Vorauszahlungen stehen schon im Aufwand. */

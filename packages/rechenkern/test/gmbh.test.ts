@@ -45,6 +45,82 @@ test("UG: ein Viertel des Gewinns nach Verlustvortrag in die Rücklage", () => {
   assert.deepEqual(a.folgejahr.vorjahr["salden"], { "1500": "15900,00", "2000": "5000,00", "2015": "1504,38", "2020": "-1000,00", "2030": "5513,12", "2100": "1400,00", "2120": "1500,00", "2130": "82,50", "2410": "1900,00" });
 });
 
+test("UG ab 25.000 € Stammkapital: keine Pflicht zur Rücklage (§ 5a Abs. 5 GmbHG)", () => {
+  const ug = (stammkapital: string, vortrag: string, rest: Felder = {}) => rechne([einnahme("steuerfrei-ohne-vorsteuer", "2026-05-05", { netto: "1000,00", steuer: "0,00" })],
+    angaben("31000,00", {}, { salden: { "1500": "30000,00", "2000": stammkapital, "2020": vortrag, ...rest } }), { rechtsform: "ug" });
+  // 1.000 − 150 KSt − 8,25 Soli − 140 GewSt = 701,75, ein Viertel 175,4375, aufgerundet
+  const klein = ug("24999,00", "5001,00");
+  assert.equal(klein.jahresergebnisCent, 70175);
+  assert.equal(klein.einstellungRuecklageCent, 17544);
+  const gross = ug("25000,00", "4500,00", { "2015": "500,00" });
+  assert.equal(gross.jahresergebnisCent, 70175);
+  assert.equal(gross.einstellungRuecklageCent, 0);
+  assert.equal(salden(gross)["2015"], -50000);
+  assert.ok(gross.hinweise.some((h) => /§ 5a Abs\. 5 GmbHG.*bleibt unverändert/.test(h)));
+});
+
+test("Verlust des halben Stammkapitals: UG unter 25.000 € bekommt den Abschluss mit Hinweis", () => {
+  const verlust = (rechtsform: string, kapital: string, netto: string, bank: string): Parameters<typeof rechne> => [
+    [ausgabe("ohne-umsatzsteuer", "2026-03-03", { netto, steuer: "0,00" })], angaben(bank, {}, { salden: { "1500": kapital, "2000": kapital } }), { rechtsform }];
+  const a = rechne(...verlust("ug", "1000,00", "600,00", "400,00"));
+  assert.equal(a.jahresergebnisCent, -60000);
+  assert.ok(a.hinweise.some((h) => h.includes("§ 5a Abs. 4 GmbHG")));
+  assert.ok(!rechne(...verlust("ug", "1000,00", "499,99", "500,01")).hinweise.some((h) => h.includes("§ 5a")));
+  bricht(/§ 49 Abs\. 3 GmbHG/, ...verlust("ug", "25000,00", "12500,00", "12500,00"));
+  bricht(/Überschuldung/, ...verlust("ug", "1000,00", "1000,01", "-0,01").map((x, i) => (i === 1 ? angaben("1000,00", {}, { salden: { "1500": "1000,00", "2000": "1000,00" } }) : i === 0 ? [ausgabe("ohne-umsatzsteuer", "2026-03-03", { netto: "1000,01", steuer: "0,00", zahlungsdatum: null })] : x)) as Parameters<typeof rechne>);
+  bricht(/mindestens 25\.000,00 €.*"rechtsform": "ug"/, ...verlust("gmbh", "1000,00", "1,00", "999,00"));
+});
+
+test("Zinsen und Zuschläge des Finanzamts: abziehbar je nach Steuer (§ 10 Nr. 2 KStG, § 4 Abs. 5b EStG)", () => {
+  const mit = (text: string, nebenleistung: Felder | null, kategorie = "schuldzinsenUebrige") => rechne([
+    einnahme("steuerfrei-ohne-vorsteuer", "2026-03-03", { id: "e1", netto: "100000,00", steuer: "0,00" }),
+    ausgabe("ohne-umsatzsteuer", "2026-04-04", { id: "z1", text, kategorie, netto: "1000,00", steuer: "0,00" }),
+  ], angaben("129000,00", nebenleistung ? { nebenleistungen: [{ buchung: "z1", ...nebenleistung }] } : {}));
+  const steuern = (a: Gmbhabschluss) => [a.koerperschaftsteuer.koerperschaftsteuer, a.koerperschaftsteuer.solidaritaetszuschlag, a.gewerbesteuer.gewerbesteuer];
+  // 100.000: 15 % = 15.000, davon 5,5 % = 825, 3.500 × 4 = 14.000. Mit 1.000 Abzug: 14.850, 816,75, 3.465 × 4 = 13.860
+  const [ohne, mitAbzug] = [[1500000, 82500, 1400000], [1485000, 81675, 1386000]];
+  const fall = (steuer: string, art: string) => steuern(mit("Finanzamt", { steuer, art }));
+  for (const steuer of ["koerperschaftsteuer", "solidaritaetszuschlag", "gewerbesteuer"]) for (const art of ["nachzahlungszinsen", "andere-zinsen", "zuschlag"]) assert.deepEqual(fall(steuer, art), ohne, `${steuer} ${art}`);
+  for (const steuer of ["umsatzsteuer", "lohnsteuer"]) {
+    for (const art of ["nachzahlungszinsen", "andere-zinsen", "zuschlag"]) assert.deepEqual(fall(steuer, art), mitAbzug, `${steuer} ${art}`);
+    // Nie abziehbar: § 4 Abs. 5 Satz 1 Nr. 8a und 12 EStG
+    for (const art of ["hinterziehungszinsen", "schaetzungszuschlag"]) assert.deepEqual(fall(steuer, art), ohne, `${steuer} ${art}`);
+  }
+  // Im Ergebnis vor Steuern stehen die 1.000 immer.
+  assert.equal(mit("Finanzamt", { steuer: "gewerbesteuer", art: "zuschlag" }).ergebnisVorSteuernCent, 9900000);
+
+  const offen = (text: string, kategorie?: string): void => assert.throws(() => mit(text, null, kategorie), (f) => f instanceof SteuernFehler && f.meldungen.join().includes(`Zu welcher Steuer gehört „${text}“`), text);
+  for (const text of ["Zinsen Finanzamt auf Körperschaftsteuer", "Verspätungszuschlag", "Säumniszuschläge 2025", "Nachzahlungszinsen", "Mahngebühr Finanzkasse", "Zinsen KSt 2024", "Zinsen zum Solidaritätszuschlag", "Hinterziehungszinsen Umsatzsteuer"]) offen(text, "uebrige");
+  // Klar abziehbar, nicht abziehbar gebucht oder keine Steuer: gerechnet wird nach der Kategorie.
+  assert.deepEqual(steuern(mit("Säumniszuschlag Umsatzsteuer", null)), mitAbzug);
+  assert.deepEqual(steuern(mit("Zinsen auf Körperschaftsteuer", null, "nichtAbziehbar")), ohne);
+  for (const text of ["Säumniszuschlag Krankenkasse", "Darlehenszinsen Bank", "Zinsen, umsatzsteuerfrei"]) assert.ok(!mit(text, null).hinweise.some((h) => h.includes("nebenleistungen")), text);
+  assert.deepEqual(steuern(mit("Verspätungszuschlag Spedition", { steuer: "keine" })), mitAbzug);
+
+  const wirft = (muster: RegExp, ...args: Parameters<typeof mit>): void => assert.throws(() => mit(...args), (f) => f instanceof SteuernFehler && muster.test(f.meldungen.join("\n")), String(muster));
+  wirft(/Bußgeld.*„nichtAbziehbar“/, "Bußgeld Falschparken", null, "uebrige");
+  assert.deepEqual(steuern(mit("Bußgeld Falschparken", null, "nichtAbziehbar")), ohne);
+  wirft(/sonst zählt sie doppelt/, "Gewerbesteuer 2026", null, "nichtAbziehbar");
+  assert.deepEqual(steuern(mit("Gewerbesteuererklärung 2025", null, "uebrige")), mitAbzug);
+  wirft(/„z1“ ist keine Ausgabe|„x“ ist keine Ausgabe/, "Miete", { buchung: "x", steuer: "keine" });
+  wirft(/gibt es keine „art“/, "Miete", { steuer: "keine", art: "zuschlag" });
+});
+
+test("Rückstellung für Steuern oder Zinsen dazu bricht ab, für die Steuererklärung nicht", () => {
+  const mit = (name: string): Parameters<typeof rechne> => [[], angaben("30000,00", { rueckstellungen: [{ name, art: "uebrige", vorjahr: "0,00", verbraucht: "0,00", aufgeloest: "0,00", jahresende: "500,00" }] })];
+  bricht(/mindern/, ...mit("Zinsen Finanzamt Körperschaftsteuer"));
+  bricht(/mindern/, ...mit("Gewerbesteuer 2026"));
+  for (const name of ["Jahresabschluss und Steuererklärungen", "Nachzahlungszinsen Umsatzsteuer"]) assert.equal(rechne(...mit(name)).jahresergebnisCent, -50000);
+});
+
+test("Viele Fremdleistungen: Nachfrage nach Lizenzen ab der Grenze (§ 8 Nr. 1 Buchst. f GewStG)", () => {
+  // Ein Viertel von 800.000 ist genau der Freibetrag von 200.000.
+  const mit = (netto: string, bank: string) => rechne([einnahme("steuerfrei-ohne-vorsteuer", "2026-03-03", { netto: "900000,00", steuer: "0,00" }), ausgabe("ohne-umsatzsteuer", "2026-03-03", { kategorie: "fremdleistungen", netto, steuer: "0,00" })], angaben(bank));
+  const fragt = (a: Gmbhabschluss) => a.hinweise.some((h) => h.includes("Lizenzen oder andere Rechte auf Zeit"));
+  assert.equal(fragt(mit("800000,00", "130000,00")), false);
+  assert.equal(fragt(mit("800001,00", "129999,00")), true);
+});
+
 test("Verlust wird vorgetragen, ein Vortrag mindert den Gewinn", () => {
   const vv = { verlustvortragKoerperschaftsteuer: "2000,00", verlustvortragGewerbesteuer: "500,00" };
   const verlust = rechne([ausgabe("ohne-umsatzsteuer", "2026-03-03", { netto: "1000,00", steuer: "0,00" })], angaben("29000,00", {}, vv));

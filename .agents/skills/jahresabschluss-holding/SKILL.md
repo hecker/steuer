@@ -53,6 +53,7 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen. Ausnahme: Der M
 - **Anzeichen für weniger Wert:** Frag bei jeder Beteiligung danach, z. B. hohe Verluste, Geldnot, eine Finanzierungsrunde zu niedrigerem Preis.
 - **Offene Einlage:** Ist die Stammeinlage jeder Beteiligung voll eingezahlt? Wenn nein: Wie viel fehlt, und wie viel davon hat die Gesellschaft schon angefordert?
 - **Darlehen mit dem Gesellschafter:** Vorher schriftlich vereinbart? Woran lässt sich sehen, dass der Zins marktüblich ist?
+- **Zinsen, Zuschläge und Bußgelder:** Hat das Finanzamt etwas davon verlangt? Zu welcher Steuer gehört es laut Bescheid? Das entscheidet, ob es die Steuer mindert (`nebenleistung`, siehe `docs/holdingdatei.md`).
 - **Zinsen:** Welche Zählweise steht im Vertrag (`30/360`, `act/365`, `act/360`)?
 
 **Zweck, zwei getrennte Fragen:**

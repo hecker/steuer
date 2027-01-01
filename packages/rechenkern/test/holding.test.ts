@@ -392,9 +392,56 @@ test("Krise: Überschuldung und halber Verlust des Stammkapitals brechen ab", ()
   assert.equal(verlust("12499,99", "12500,01")().jahresergebnisCent, -1_249_999);
 });
 
+test("UG: halber Verlust des Stammkapitals bricht erst ab 25.000 € ab, Stammkapital passt zur Rechtsform", () => {
+  const mit = (rechtsform: string, kapital: string, betrag: string, bank: string, rest: Datei = {}) => () => rechne(leer((d) => {
+    d.gesellschaft.rechtsform = rechtsform;
+    d.vorjahr.salden = { "1500": kapital, "2000": kapital, ...rest };
+    d.vorjahr.einlagekonto = "0,00";
+    d.vorgaenge = [{ art: "kosten", datum: "2026-05-01", text: "Kosten", kategorie: "sonstige", betrag, zahlungsdatum: "2026-05-01" }];
+    d.jahresende.bank = bank;
+  }));
+  const klein = mit("ug", "1000,00", "600,00", "400,00")();
+  assert.equal(klein.jahresergebnisCent, -60_000);
+  assert.ok(klein.hinweise.some((h) => h.includes("§ 5a Abs. 4 GmbHG")));
+  bricht(mit("ug", "25000,00", "12500,00", "12500,00"), /§ 49 Abs\. 3 GmbHG/);
+  bricht(mit("gmbh", "24999,99", "1,00", "24998,99"), /mindestens 25\.000,00 €.*§ 5 Abs\. 1 GmbHG/);
+  // Eine frühere UG behält ihre alte Rücklage auch als GmbH.
+  const frueher = mit("gmbh", "25000,00", "100,00", "25400,00", { "1500": "25500,00", "2015": "500,00" })();
+  assert.equal(posten(frueher.bilanz.passiva)["A.III Gesetzliche Rücklage"], 50_000);
+});
+
+test("Zinsen und Zuschläge des Finanzamts: abziehbar je nach Steuer, sonst Nachfrage", () => {
+  const mit = (rest: Datei) => rechne(leer((d) => {
+    d.vorgaenge = [
+      { art: "bankzinsen", datum: "2026-06-01", text: "Zinsen", betrag: "100000,00", kapitalertragsteuer: "0,00", solidaritaetszuschlag: "0,00" },
+      { art: "kosten", datum: "2026-05-01", text: "Verspätungszuschlag", kategorie: "sonstige", betrag: "1000,00", zahlungsdatum: "2026-05-01", ...rest },
+    ];
+    d.jahresende.bank = "199000,00";
+  }));
+  const kst = (rest: Datei) => mit(rest).koerperschaftsteuer;
+  // 15 % von 100.000 und von 99.000
+  assert.equal(kst({ nebenleistung: { steuer: "koerperschaftsteuer", art: "zuschlag" } }).koerperschaftsteuer, 1_500_000);
+  assert.equal(kst({ nebenleistung: { steuer: "umsatzsteuer", art: "zuschlag" } }).koerperschaftsteuer, 1_485_000);
+  assert.equal(kst({ nebenleistung: { steuer: "keine" } }).koerperschaftsteuer, 1_485_000);
+  bricht(() => mit({}), /Zu welcher Steuer gehört „Verspätungszuschlag“/);
+  bricht(() => mit({ text: "Ordnungsgeld" }), /„nicht-abziehbar“/);
+  bricht(() => mit({ text: "Gewerbesteuer 2025", kategorie: "nicht-abziehbar" }), /gehört sie zu „steuerzahlung“/);
+  const schon = mit({ kategorie: "nicht-abziehbar" });
+  assert.equal(schon.koerperschaftsteuer.koerperschaftsteuer, 1_500_000);
+  assert.ok(schon.hinweise.some((h) => h.includes("nebenleistung")));
+  bricht(() => mit({ nebenleistung: { steuer: "umsatzsteuer", art: "zuschlag" }, zeitraum: { von: "2026-05-01", bis: "2026-06-30" } }), /zusammen werden nicht unterstützt/);
+});
+
 test("UG: gesetzliche Rücklage und Bilanzgewinn", () => {
   const d = beispiel();
   d.gesellschaft.rechtsform = "ug";
+  // Ab 25.000 € Stammkapital gibt es keine Pflicht mehr (§ 5a Abs. 5 GmbHG).
+  assert.equal(d.vorjahr.salden["2000"], "25000,00");
+  const gross = rechne(d);
+  assert.equal(gross.einstellungRuecklageCent, 0);
+  assert.ok(gross.hinweise.some((h) => h.includes("§ 5a Abs. 5 GmbHG")));
+  d.vorjahr.salden["2000"] = "24999,00";
+  d.vorjahr.salden["2010"] = `${Number.parseInt(d.vorjahr.salden["2010"] ?? "0", 10) + 1},00`;
   const a = rechne(d);
   assert.equal(a.einstellungRuecklageCent, 1_650_710);
   const passiva = posten(a.bilanz.passiva);

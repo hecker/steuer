@@ -51,6 +51,9 @@ Fehlen Vorjahreswerte, nicht mit 0 weitermachen, sondern fragen.
 - **Alte Rückstellungen:** Kam die Rechnung, und wie hoch war sie?
 - **Gesellschafter:** Gehalt, Miete und Darlehen vorher schriftlich vereinbart und so, wie es auch ein Fremder machen würde? Bei Nein hier aufhören.
 - **Waren:** Ist etwas unverkäuflich oder weniger wert als im Einkauf?
+- **Zinsen an Gesellschafter:** Nur für die E-Bilanz: Wie viel Zinsen bekam wer für dieses Jahr, und hält die Person mehr als 25 %?
+- **Zinsen, Zuschläge und Bußgelder:** Hat das Finanzamt etwas davon verlangt? Zu welcher Steuer gehört es laut Bescheid? Das entscheidet, ob es die Steuer mindert (`nebenleistungen`). Gab es Bußgelder?
+- **Lizenzen:** Stecken in den Fremdleistungen Lizenzen oder andere Rechte auf Zeit?
 - **Steuerzahlungen:** Für welches Jahr war jede Zahlung? Sind alle Bescheide für frühere Jahre da und bezahlt?
 
 ## 4. Dateien schreiben

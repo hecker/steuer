@@ -103,7 +103,7 @@ Hat dieses Programm den Vorjahresabschluss gerechnet, steht der ganze Abschnitt 
 | 1300 bis 1309, 1310 | Darlehen an den Gesellschafter, offene Zinsen daraus |
 | 1400, 1410, 1420 | Forderungen: Körperschaftsteuer, Soli, Gewerbesteuer |
 | 1500, 1600 | Bank, im Voraus bezahlte Kosten |
-| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG |
+| 2000, 2010, 2015 | Stammkapital, Kapitalrücklage, gesetzliche Rücklage der UG, auch wenn aus ihr inzwischen eine GmbH wurde |
 | 2020, 2030 | Vortrag, Ergebnis des Vorjahres |
 | 1430, 2410 | Umsatzsteuer: Forderung, Schuld |
 | 2100, 2120, 2130 | Rückstellungen: Gewerbesteuer, Körperschaftsteuer, Soli |
@@ -140,7 +140,7 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 | `anteilskauf` | `beteiligung`, `anteil` (dazugekaufte Prozent), `betrag` mit Nebenkosten. `anteil` `"0"` für eine Zuzahlung ohne neue Anteile. |
 | `anteilsverkauf` | `beteiligung`, `verkaufteAnteile` und `anteileVorher` (Stückzahlen), `preis`, `vollstaendigBezahlt`, `eingebracht` (vom Gesellschafter in den letzten sieben Jahren unter Wert eingebracht), `frueherSteuerwirksamAbgeschrieben` |
 | `verkaufskosten` | `beteiligung`, `betrag` |
-| `kosten` | `kategorie`, `betrag`, `zahlungsdatum` (`null`, wenn offen) oder `zahlungen`, siehe unten, bei Bedarf `zeitraum` mit `von` und `bis`. `datum` ist der Rechnungstag. Bei Anbietern im Ausland siehe unten. Mit Vorsteuerabzug bei deutschen Rechnungen: `vorsteuer` (abziehbarer Betrag) und `leistungsdatum`. |
+| `kosten` | `kategorie`, `betrag`, `zahlungsdatum` (`null`, wenn offen) oder `zahlungen`, siehe unten, bei Bedarf `zeitraum` mit `von` und `bis`. `datum` ist der Rechnungstag. Bei Anbietern im Ausland siehe unten. Mit Vorsteuerabzug bei deutschen Rechnungen: `vorsteuer` (abziehbarer Betrag) und `leistungsdatum`. Zinsen und Zuschläge des Finanzamts brauchen `nebenleistung`, siehe unten. |
 | `kostenerstattung` | `kategorie`, `betrag`: Geld, das ein Anbieter zurückzahlt |
 | `abgrenzung-aufloesung` | `kategorie`, `betrag`: im Vorjahr bezahlte Kosten, die in dieses Jahr gehören. `steuerlichSchonAbgezogen`: `true`, wenn sie steuerlich schon im Vorjahr abgezogen wurden. |
 | `abschlusskosten-vorjahr` | `betrag`, `erledigt` (`true`: alles bezahlt, der Rest der Rückstellung wird aufgelöst) |
@@ -153,6 +153,15 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 | `steuerzahlung` | `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`, `kapitalertragsteuer`, `umsatzsteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `erledigt` (`true`, wenn der Bescheid für das Vorjahr abgeschlossen ist) |
 
 `kategorie`: `rechtsberatung`, `software`, `kontofuehrung`, `beitraege`, `jahresabschluss`, `sonstige`, `nicht-abziehbar`.
+
+**Zinsen und Zuschläge des Finanzamts** mindern die Steuer nicht, wenn sie zu Körperschaftsteuer, Soli oder Gewerbesteuer gehören (§ 10 Nr. 2 KStG). Trag deshalb die Steuer ein. `steuer` und `art` haben dieselben Werte wie in der [Abschlussdatei](abschlussdatei.md#nebenleistungen), zusammen mit `zeitraum` geht es nicht:
+
+```json
+{"art": "kosten", "datum": "2026-05-04", "text": "Verspätungszuschlag", "kategorie": "sonstige", "betrag": "25,00",
+ "zahlungsdatum": "2026-05-20", "nebenleistung": {"steuer": "koerperschaftsteuer", "art": "zuschlag"}}
+```
+
+Die Steuer selbst gehört zu `steuerzahlung`. Bußgelder bekommen die Kategorie `nicht-abziehbar`.
 
 Körperschaftsteuer, Soli und Gewerbesteuer für Vorjahre mindern den Gewinn, aber nicht das Einkommen. Das Programm rechnet sie selbst wieder hinzu und zeigt sie eigens.
 

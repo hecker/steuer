@@ -39,3 +39,13 @@ test("GmbH: falsche Aufrufe", () => {
   assert.equal(vertauscht.status, 1);
   assert.match(vertauscht.stderr, /Unbekanntes Format/);
 });
+
+test("GmbH und Holding: Hinweise zum Abschluss auch neben der Saldenliste, nie darin", () => {
+  for (const args of [["gmbh", buchungen, ...angaben], ["holding", join(wurzel, "beispiel/holding-2026.json")]]) {
+    const { hinweise } = JSON.parse(cli(...args, "--json").stdout);
+    const { stdout, stderr } = cli(...args, "--saldenliste");
+    assert.ok(hinweise.length > 0);
+    for (const hinweis of hinweise) assert.ok(stderr.includes(`Hinweis: ${hinweis}`), hinweis);
+    assert.doesNotMatch(stdout, /Hinweis/);
+  }
+});

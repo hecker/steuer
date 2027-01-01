@@ -24,7 +24,8 @@ In der Bilanz zählt, wann geleistet wurde, nicht wann gezahlt wurde (§ 252 Abs
 - **Offene Rechnungen vom 1. Januar** auch, mit Leistung im Vorjahr und dem Tag der Zahlung.
 - **Alle Anlagen** mit Restwert, auch aus früheren Jahren. Für die E-Bilanz auch voll abgeschriebene, die noch da sind: Sonst fehlen sie im Anlagenspiegel.
 - **Löhne** als Kategorie `personal`. Was am 31.12. offen ist, z. B. die Lohnsteuer für Dezember, als eigene Buchung ohne Zahlungsdatum.
-- **Nicht hinein** gehören Körperschaftsteuer, Soli, Gewerbesteuer, Auszahlung und Tilgung von Darlehen und Kautionen. Sie stehen in der Abschlussdatei. Zinsen sind normale Ausgaben.
+- **Nicht hinein** gehören Körperschaftsteuer, Soli, Gewerbesteuer, Auszahlung und Tilgung von Darlehen und Kautionen. Sie stehen in der Abschlussdatei. Zinsen für Darlehen sind normale Ausgaben.
+- **Zinsen und Zuschläge des Finanzamts** sind Ausgaben, brauchen aber einen Eintrag unter [`nebenleistungen`](#nebenleistungen). Bußgelder, Ordnungsgelder und Geldstrafen bekommen die Kategorie `nichtAbziehbar`.
 - `privatentnahme`, `privateinlage`, `homeoffice` und `kilometer` gibt es bei einer Gesellschaft nicht.
 - `digital-1-jahr` geht für neue Geräte nicht. Nimm `linear` mit der tatsächlichen Nutzungsdauer oder bei kleinen Beträgen `gwg`.
 
@@ -44,13 +45,43 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | `sozialabgaben` | Anteil des Arbeitgebers, schon in den Buchungen `personal` enthalten |
 | `abgrenzungen` | Rechnungen für einen Zeitraum über den 31.12. hinaus: `buchung` (die `id`), `von`, `bis`. Sie müssen im Jahr bezahlt sein (§ 250 HGB) |
 | `rueckstellungen` | `name`, `art` (`personal`, `uebrige`), `vorjahr`, `verbraucht`, `aufgeloest`, `jahresende` |
-| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende` |
+| `darlehen` | `name`, `art` (`bank`, `gesellschafter`, `kaution`), `vorjahr`, `jahresende`. Bei `gesellschafter` für die E-Bilanz auch `zinsen`: Zinsen dieses Jahres, schon in den Buchungen enthalten, `"0,00"` bei keinen. Dazu `ueber25Prozent`: `true`, wenn die Person mehr als 25 % der Anteile hält oder einer solchen Person nahesteht |
+| `nebenleistungen` | freiwillig, Zinsen und Zuschläge zu Steuern, siehe [unten](#nebenleistungen) |
 | `steuern` | Zahlungen dieses Jahres: `steuer` (`koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer`), `fuerJahr`, `betrag` (Erstattung negativ), `datum` |
 | `ebilanz` | freiwillig, siehe [unten](#ebilanz) |
 
 **Verteilt wird** nach Monaten, wenn der Zeitraum aus ganzen Monaten besteht, sonst nach Tagen.
 
 **Rückstellungen:** `verbraucht` ist der Teil, für den die Rechnung jetzt da ist. `aufgeloest` ist der Teil, der nicht gebraucht wurde. Beispiel: 1.500 € für den Abschluss zurückgestellt, die Rechnung lautet auf 1.400 €. Dann sind 1.400 € verbraucht und 100 € aufgelöst.
+
+### `nebenleistungen`
+
+Ob Zinsen und Zuschläge des Finanzamts die Steuer mindern, hängt von der Steuer ab, zu der sie gehören.
+
+```json
+"nebenleistungen": [
+  { "buchung": "a17", "steuer": "koerperschaftsteuer", "art": "nachzahlungszinsen" },
+  { "buchung": "a18", "steuer": "umsatzsteuer", "art": "zuschlag" }
+]
+```
+
+| `steuer` | Mindert den Gewinn für die Steuer? |
+| --- | --- |
+| `koerperschaftsteuer`, `solidaritaetszuschlag`, `gewerbesteuer` | nein (§ 10 Nr. 2 KStG, § 4 Abs. 5b EStG) |
+| `umsatzsteuer`, `lohnsteuer` | ja, außer `hinterziehungszinsen` und `schaetzungszuschlag` (§ 4 Abs. 5 Satz 1 Nr. 8a und 12 EStG) |
+| `keine` | Die Ausgabe hat nichts mit dem Finanzamt zu tun. Dann ohne `art`, es zählt die Kategorie |
+
+| `art` | Inhalt |
+| --- | --- |
+| `nachzahlungszinsen` | Zinsen auf eine Steuernachzahlung (§ 233a AO) |
+| `andere-zinsen` | Zinsen bei Stundung oder Aussetzung (§§ 234, 237 AO) |
+| `hinterziehungszinsen` | § 235 AO |
+| `schaetzungszuschlag` | Zuschlag bei fehlenden Aufzeichnungen zu Verrechnungspreisen (§ 162 Abs. 4 AO) |
+| `zuschlag` | Verspätungszuschlag, Säumniszuschlag, Zwangsgeld, Verzögerungsgeld und Kosten |
+
+- Betrifft ein Bescheid mehrere Steuern, mach je Steuer eine Buchung.
+- Klingt der Text einer Ausgabe nach Finanzamt und ist die Steuer unklar, bricht das Programm ab und fragt. Es erkennt nur den Text: Schreib ihn so, wie er im Bescheid steht.
+- Zahlt das Finanzamt solche Zinsen zurück, buch eine negative Ausgabe mit demselben Eintrag. Zinsen auf eine Erstattung sind dagegen eine steuerpflichtige Einnahme, auch bei Körperschaft- und Gewerbesteuer.
 
 ### `vorjahr`
 
@@ -69,22 +100,22 @@ Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--js
 | Vermögen | | Kapital und Schulden | |
 | --- | --- | --- | --- |
 | 1010 | Software und andere immaterielle Anlagen | 2000 | Stammkapital |
-| 1020 | Geräte, Möbel, andere Anlagen | 2010 | Kapitalrücklage |
-| 1030 | Anzahlungen auf Anlagen | 2015 | Gesetzliche Rücklage der UG |
-| 1100 | Waren und Material | 2020 | Gewinnvortrag, Verlust negativ |
-| 1110 | Anzahlungen auf Waren | 2030 | Jahresergebnis, Verlust negativ |
-| 1200 | Offene Rechnungen an Kunden | 2100 | Rückstellung Gewerbesteuer |
-| 1300 | Hinterlegte Kautionen | 2110 | Sonstige Rückstellungen |
-| 1310 | Andere geleistete Anzahlungen | 2120 | Rückstellung Körperschaftsteuer |
-| 1320 | Guthaben bei Lieferanten | 2130 | Rückstellung Soli |
-| 1330 | Forderungen aus dem Verkauf von Anlagen | 2200 | Offene Rechnungen von Lieferanten |
-| 1400 | Forderung Körperschaftsteuer | 2210 | Anzahlungen von Kunden, netto |
-| 1410 | Forderung Soli | 2300 | Darlehen von Gesellschaftern |
-| 1420 | Forderung Gewerbesteuer | 2350 | Bankdarlehen |
-| 1430 | Forderung Umsatzsteuer | 2410 | Geschuldete Umsatzsteuer |
-| 1500 | Kasse und Bank | 2420 | Guthaben von Kunden |
-| 1600 | Im Voraus bezahlte Kosten | 2430 | Offene Löhne, Lohnsteuer, Sozialabgaben |
-| | | 2600 | Im Voraus erhaltene Erlöse |
+| 1015 | Anzahlungen auf Software | 2010 | Kapitalrücklage |
+| 1020 | Geräte, Möbel, andere Anlagen | 2015 | Gesetzliche Rücklage der UG |
+| 1030 | Anzahlungen auf Geräte, Möbel, andere Anlagen | 2020 | Gewinnvortrag, Verlust negativ |
+| 1100 | Waren und Material | 2030 | Jahresergebnis, Verlust negativ |
+| 1110 | Anzahlungen auf Waren | 2100 | Rückstellung Gewerbesteuer |
+| 1200 | Offene Rechnungen an Kunden | 2110 | Sonstige Rückstellungen |
+| 1300 | Hinterlegte Kautionen | 2120 | Rückstellung Körperschaftsteuer |
+| 1310 | Andere geleistete Anzahlungen | 2130 | Rückstellung Soli |
+| 1320 | Guthaben bei Lieferanten | 2200 | Offene Rechnungen von Lieferanten |
+| 1330 | Forderungen aus dem Verkauf von Anlagen | 2210 | Anzahlungen von Kunden, netto |
+| 1400 | Forderung Körperschaftsteuer | 2300 | Darlehen von Gesellschaftern |
+| 1410 | Forderung Soli | 2350 | Bankdarlehen |
+| 1420 | Forderung Gewerbesteuer | 2410 | Geschuldete Umsatzsteuer |
+| 1430 | Forderung Umsatzsteuer | 2420 | Guthaben von Kunden |
+| 1500 | Kasse und Bank | 2430 | Offene Löhne, Lohnsteuer, Sozialabgaben |
+| 1600 | Im Voraus bezahlte Kosten | 2600 | Im Voraus erhaltene Erlöse |
 
 ## `ebilanz`
 
@@ -110,13 +141,15 @@ Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto 
 **Sie ist ein Entwurf.** Schema und Rechenregeln der Taxonomie sind geprüft, das Prüfprogramm ERiC der Finanzverwaltung noch nicht. Das Programm versendet nichts.
 
 - Erlöse und Fremdleistungen sind nach Umsatzsteuerfall getrennt. Der Einkauf von Waren steht unter „nicht zuordenbar“.
-- Das Gehalt eines Gesellschafters in der Geschäftsführung steht bei den übrigen Löhnen. Die Buchungsdatei trennt es nicht.
+- Diese Felder füllt das Programm nicht, weil die Buchungsdatei sie nicht trennt: Gehalt an Gesellschafter in der Geschäftsführung, Miete an Gesellschafter, offene Rechnungen mit Gesellschaftern, Zinsen auf Steuererstattungen. Offene Löhne, Lohnsteuer und Sozialabgaben stehen zusammen bei den übrigen Schulden. Prüf sie selbst.
 
 ## Was das Programm prüft
 
 - **Geld:** Anfangsbestand und alle Zahlungen müssen genau die Kontostände am 31.12. ergeben. Sonst bricht es ab und nennt den Unterschied.
 - **Vorjahr:** Offene Rechnungen, Anlagen, Darlehen, Rückstellungen und Abgrenzungen müssen einzeln die Salden des Vorjahres ergeben.
-- **Kapital:** Bei Überschuldung oder wenn das halbe Stammkapital verloren ist, gibt es kein Ergebnis.
+- **Kapital:** Bei Überschuldung gibt es kein Ergebnis. Dasselbe gilt ab 25.000 € Stammkapital, wenn die Hälfte davon verloren ist (§ 49 Abs. 3 GmbHG). Eine UG mit weniger Stammkapital bekommt dann den Abschluss mit einem Hinweis: Für sie zählt die drohende Zahlungsunfähigkeit (§ 5a Abs. 4 GmbHG).
+- **Rücklage der UG:** Ein Viertel des Gewinns, nur solange das Stammkapital unter 25.000 € liegt (§ 5a Abs. 3 und 5 GmbHG).
+- **Lizenzen** stehen in der Buchungsdatei bei den Fremdleistungen. Könnten sie die Gewerbesteuer erhöhen, steht das in den Hinweisen.
 - **Gewerbesteuer:** Liegen Zinsen und alle Kosten, in denen Mieten, Leasing oder Lizenzen stecken können, zusammen über 200.000 €, bricht es ab.
 
 Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die Ausgabe nennt den Betrag zum Vergleichen.
@@ -125,6 +158,7 @@ Nicht geprüft wird, ob die offene Umsatzsteuer zu den Voranmeldungen passt. Die
 
 - Ansatz und Bewertung: §§ [246](https://www.gesetze-im-internet.de/hgb/__246.html), [249](https://www.gesetze-im-internet.de/hgb/__249.html), [250](https://www.gesetze-im-internet.de/hgb/__250.html), [252](https://www.gesetze-im-internet.de/hgb/__252.html), [253](https://www.gesetze-im-internet.de/hgb/__253.html), [255](https://www.gesetze-im-internet.de/hgb/__255.html) HGB
 - Gliederung: §§ [266](https://www.gesetze-im-internet.de/hgb/__266.html), [268](https://www.gesetze-im-internet.de/hgb/__268.html), [275](https://www.gesetze-im-internet.de/hgb/__275.html) HGB
-- Nicht abziehbar: [§ 4 Abs. 5 und 5b EStG](https://www.gesetze-im-internet.de/estg/__4.html), [§ 10 KStG](https://www.gesetze-im-internet.de/kstg_1977/__10.html)
+- Nicht abziehbar: [§ 4 Abs. 5 und 5b EStG](https://www.gesetze-im-internet.de/estg/__4.html), [§ 10 KStG](https://www.gesetze-im-internet.de/kstg_1977/__10.html), Nebenleistungen in [§ 3 Abs. 4 AO](https://www.gesetze-im-internet.de/ao_1977/__3.html)
+- UG und Stammkapital: §§ [5](https://www.gesetze-im-internet.de/gmbhg/__5.html), [5a](https://www.gesetze-im-internet.de/gmbhg/__5a.html), [49](https://www.gesetze-im-internet.de/gmbhg/__49.html) GmbHG
 - Hinzurechnung: [§ 8 Nr. 1 GewStG](https://www.gesetze-im-internet.de/gewstg/__8.html)
 - Sätze und Grenzen: [`packages/rechenkern/wissen`](../packages/rechenkern/wissen/README.md)

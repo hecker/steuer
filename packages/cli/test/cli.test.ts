@@ -158,7 +158,8 @@ test("Jede Ausgabe nennt Version und Commit", () => {
   for (const args of [["pruefen", beispiel("atelier-2025.json")], quartal, zm, euer, holding, fristen, voraus, jahr, tausch, ["umfang"], ["--hilfe"]]) assert.ok(cli(...args).stdout.endsWith(fuss), args.join(" "));
   for (const args of [quartal, zm, euer, holding, fristen, voraus, jahr, tausch, ["euer", "gibt-es-nicht.json"]]) assert.deepEqual(JSON.parse(cli(...args, "--json").stdout).programm, stand, args.join(" "));
   const liste = cli(...holding, "--saldenliste");
-  assert.equal(liste.stderr, fuss);
+  // Davor stehen die Hinweise zum Abschluss.
+  assert.ok(liste.stderr.endsWith(fuss));
   assert.doesNotMatch(liste.stdout, /Version|Commit/);
   for (const args of [["euer", "gibt-es-nicht.json"], ["quatsch"]]) assert.ok(cli(...args).stderr.endsWith(fuss), args.join(" "));
 });
