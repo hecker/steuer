@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { berechneGmbh, berechneHolding, leseAbschlussangaben, leseBuchhaltung, leseHolding } from "@steuern/rechenkern";
 import { type App, alleSeiten, neuerOrdner, starte, wurzel } from "./hilfe.ts";
 
 const BEISPIELE = join(wurzel, "beispiel");
@@ -91,6 +92,29 @@ test("Jahr der Gründung: keine Bücher, die Abschlussdatei geht an keine andere
     assert.doesNotMatch((await app.seite(`/datei?datei=${datei}`)).text, /buecher\?/, datei);
   }
   await zeigt(app, "/buecher?datei=zwei%2Fgmbh.json", /könnte zu mehreren Buchungsdateien gehören/);
+});
+
+test("Jahr nach der Gründung: Die App sagt nicht, dass Dateien fehlen", async (t) => {
+  const holding = lies("holding-gruendung-2026.json");
+  const erstes = berechneHolding(leseHolding(JSON.stringify(holding)));
+  Object.assign(holding, { jahr: 2027, gruendung: undefined, vorjahr: { ...erstes.folgejahr.vorjahr, feststellung: "2027-05-03" }, vorgaenge: [] });
+  holding.beteiligungen[0].anteilJahresbeginn = "5";
+  holding.jahresende.rueckstellungAbschluss = "0,00";
+  const [buchungen, angaben] = [lies("gmbh-gruendung-2026.json"), lies("gmbh-gruendung-abschluss-2026.json")];
+  const gmbh = berechneGmbh(leseBuchhaltung(JSON.stringify(buchungen)).buchhaltung, leseAbschlussangaben(JSON.stringify(angaben)));
+  const neu = { ...buchungen, jahr: 2027, firma: { ...buchungen.firma, voranmeldung: "monat" }, buchungen: [buchungen.buchungen.find((b: { id: string }) => b.id === "g01"), { ...buchungen.buchungen.find((b: { id: string }) => b.id === "e02"), zahlungsdatum: "2027-01-10" }] };
+  const abschluss = {
+    ...angaben, jahr: 2027, gruendung: undefined, vorjahr: { ...gmbh.folgejahr.vorjahr, steuernErledigt: false }, geldkonten: [{ name: "Geschäftskonto", jahresende: "47600,00" }], // 41.650 + 5.950
+    rueckstellungen: [{ name: "Jahresabschluss", art: "uebrige", vorjahr: "1500,00", verbraucht: "0,00", aufgeloest: "0,00", jahresende: "1500,00" }],
+  };
+  // Eine Schätzung aus dem Jahr der Gründung geht hier nicht ein.
+  const geschaetzt = { ...angaben, schaetzungen: [{ felder: ["vorraete"], grund: "Inventur fehlt noch", grundlage: "Zählung im Regal", ersetztDurch: "Inventurliste" }] };
+  const app = await starte(t, ordnerMit({ "h/holding-2026.json": "holding-gruendung-2026.json", "h/holding-2027.json": holding, "g/b-2026.json": buchungen, "g/a-2026.json": geschaetzt, "g/b-2027.json": neu, "g/a-2027.json": abschluss }), "2028-01-10");
+  for (const datei of ["h%2Fholding-2027.json", "g%2Fb-2027.json"]) {
+    const text = await zeigt(app, `/buecher?datei=${datei}`, /Offen: Anfang 2027 gleich Schluss 2026 Nicht geprüft: 2026 ist das Jahr der Gründung\. Bücher gibt es dafür noch nicht/);
+    assert.doesNotMatch(text, /Die Dateien für 2026 fehlen|Vorjahr passt nicht|Geschätzte Angaben/, datei);
+  }
+  await zeigt(await starte(t, ordnerMit({ "holding-2027.json": holding }), "2028-01-10"), "/buecher?datei=holding-2027.json", /Die Dateien für 2026 fehlen/);
 });
 
 test("Geschätzte Angaben der Abschlussdatei stehen auf jeder Seite der Bücher", async (t) => {

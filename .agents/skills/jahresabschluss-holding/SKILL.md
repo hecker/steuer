@@ -28,7 +28,7 @@ Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen
 
 **Zuerst fragen: Kann die Gesellschaft alle Rechnungen bezahlen, auch in den nächsten 24 Monaten?** Bei Nein oder Zweifel hier aufhören und zu sofortiger Rechtsberatung raten.
 
-**Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug. Dann:
+**Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug, der Auszug ist ihr `beleg`. Dann:
 
 - Wann war der Notartermin, wann die Eintragung, wann die erste Tätigkeit nach außen? Erkläre, was nach außen heißt: z. B. Kauf einer Beteiligung oder ein verliehenes Darlehen. Ein Konto eröffnen und Geld einzahlen zählt nicht.
 - Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und ist bis zum 31.12. alles eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil als Stammkapital eintragen.

@@ -19,7 +19,7 @@ export interface Gruendung {
   aufgeld: Cent;
   /** Teil von Stammkapital und Aufgeld, der laut Vertrag sofort zu zahlen ist */
   sofortFaellig: Cent;
-  einzahlungen: readonly { datum: Tag; betrag: Cent }[];
+  einzahlungen: readonly { datum: Tag; betrag: Cent; beleg: string | null }[];
   /** Höchstbetrag laut Gesellschaftsvertrag, den die Gesellschaft an Gründungskosten trägt */
   kostenLautVertrag: Cent;
 }
@@ -55,7 +55,7 @@ export function leseGruendung(l: HoldingLeser, jahr: number): Gruendung {
     stammkapital: l.groesserNull("stammkapital"),
     aufgeld: l.positiv("aufgeld"),
     sofortFaellig: l.groesserNull("sofortFaellig"),
-    einzahlungen: l.liste("einzahlungen", (z) => ({ datum: z.tag("datum"), betrag: z.groesserNull("betrag") })),
+    einzahlungen: l.liste("einzahlungen", (z) => ({ datum: z.tag("datum"), betrag: z.groesserNull("betrag"), beleg: z.textOderNull("beleg") })),
     kostenLautVertrag: l.positiv("kostenLautVertrag"),
   };
   if (!l.hat("geschaeftsbeginn")) l.melde("„geschaeftsbeginn“ fehlt: Tag der ersten Tätigkeit nach außen, z. B. erster Auftrag, Werbung, Eröffnung oder Kauf einer Beteiligung. null, wenn es noch keine gab.");

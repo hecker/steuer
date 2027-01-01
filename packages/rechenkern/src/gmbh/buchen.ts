@@ -142,7 +142,7 @@ export class GmbhBuchhalter {
     }
     if (fehler.length > 0) throw new SteuernFehler(fehler);
     for (const [i, z] of g.einzahlungen.entries()) {
-      this.angabe(`gruendung.einzahlungen Nr. ${i + 1}`, "Einzahlung der Einlage", null);
+      this.angabe(`gruendung.einzahlungen Nr. ${i + 1}`, "Einzahlung der Einlage", z.beleg);
       this.journal.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung der Einlage bei der Gründung");
     }
   }

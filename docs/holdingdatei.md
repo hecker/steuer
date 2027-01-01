@@ -91,7 +91,7 @@ Nur im Jahr der Gründung, **statt** `vorjahr`. Das Programm macht daraus die Er
 "gruendung": {
   "vertrag": "2026-08-03", "eintragung": "2026-09-07", "geschaeftsbeginn": "2026-10-01",
   "stammkapital": "1000,00", "aufgeld": "49000,00", "sofortFaellig": "50000,00", "nurGeld": true,
-  "einzahlungen": [{"datum": "2026-08-10", "betrag": "50000,00"}],
+  "einzahlungen": [{"datum": "2026-08-10", "betrag": "50000,00", "beleg": "auszug-08.pdf"}],
   "kostenLautVertrag": "600,00"
 }
 ```

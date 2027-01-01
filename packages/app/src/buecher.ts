@@ -1,5 +1,5 @@
 /** Bücher einer GmbH, UG oder Holding: sucht die passenden Dateien im Ordner und merkt sich, was der Rechenkern daraus macht. */
-import { type Buecher, type Schaetzung, SteuernFehler, type Tag, berechneBuecher, leseJahresdateien, monatsstand, trenneSchaetzungen } from "@steuern/rechenkern";
+import { type Buecher, type Schaetzung, SteuernFehler, type Tag, berechneBuecher, istGruendungsjahr, leseJahresdateien, monatsstand, trenneSchaetzungen } from "@steuern/rechenkern";
 import { Lesefehler, dateistand, liesText } from "@steuern/umgebung";
 import { type Bestand, type Betrieb, type Datei, type Holding, type Kaputt, ordnerVon } from "./daten.ts";
 
@@ -46,10 +46,10 @@ export function quelleVon({ dateien, abschlussdateien, unlesbar, ohneFormat }: B
   return { pfade: [d.pfad, eine], fehlt: null };
 }
 
-/** Dieselbe Firma ein Jahr früher. null: gibt es nicht oder nicht eindeutig */
+/** Dieselbe Firma ein Jahr früher, auch das Jahr der Gründung. null: gibt es nicht oder nicht eindeutig */
 function vorjahrVon(bestand: Bestand, d: Buchfuehrend): string[] | null {
   const { jahr, firma } = kopf(d);
-  const frueher = bestand.dateien.filter((x): x is Betrieb | Holding => fuehrtBuecher(x) && x.art !== "kaputt" && x.jahr === jahr - 1 && x.firma === firma && (x.art === "holding") === (d.art !== "betrieb"));
+  const frueher = bestand.dateien.filter((x): x is Betrieb | Holding => (x.art === "holding" || istGesellschaft(x)) && x.jahr === jahr - 1 && x.firma === firma && (x.art === "holding") === (d.art !== "betrieb"));
   return frueher.length === 1 && frueher[0] ? quelleVon(bestand, frueher[0]).pfade : null;
 }
 
@@ -96,8 +96,12 @@ function rechne(wurzel: string, pfade: readonly string[], davor: readonly string
     const jahr = leseJahresdateien(lies(pfade), { laufend: stand !== null });
     let vorjahrFalsch: readonly string[] = [];
     if (davor) {
+      const eigene = [...schaetzungen];
       try {
-        return { buecher: berechneBuecher(jahr, { stand, vorjahr: leseJahresdateien(lies(davor)) }), fehler: [], vorjahrFalsch, schaetzungen };
+        const vorjahr = leseJahresdateien(lies(davor));
+        // Aus dem Jahr der Gründung geht nichts in diese Zahlen ein, auch keine Schätzung.
+        if (istGruendungsjahr(vorjahr)) return { buecher: berechneBuecher(jahr, { stand, nachGruendung: true }), fehler: [], vorjahrFalsch, schaetzungen: eigene };
+        return { buecher: berechneBuecher(jahr, { stand, vorjahr }), fehler: [], vorjahrFalsch, schaetzungen };
       } catch (fehler) {
         // Liegt es an diesem Jahr, bricht auch die Rechnung ohne Vorjahr ab und nennt den Grund.
         vorjahrFalsch = fehlertext(fehler);

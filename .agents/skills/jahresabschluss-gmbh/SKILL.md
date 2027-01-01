@@ -30,7 +30,7 @@ Wurde in diesem Jahr Gewinn ausgeschüttet? Dann gehört das unter `ausschuettun
 
 Geh dann alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/gmbh/format.ts` unter `GMBH_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` unter „Nicht unterstützt“ nennt.
 
-**Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug. Dann:
+**Gründung prüfen:** Ist die Gesellschaft in diesem Jahr entstanden, braucht die Datei `gruendung` statt `vorjahr`. Frag nach Notarvertrag, Registerauszug und den Einzahlungen der Gründer im Kontoauszug, der Auszug ist ihr `beleg`. Dann:
 
 - Wann war der Notartermin, wann die Eintragung, wann die erste Tätigkeit nach außen? Erkläre, was nach außen heißt: Werbung, Eröffnung, Verträge mit Kunden. Ein Konto eröffnen und Geld einzahlen zählt nicht.
 - Wie viel Stammkapital steht im Vertrag, was war sofort zu zahlen, und ist bis zum 31.12. alles eingezahlt? Bei Nein hier aufhören. Nie den eingezahlten Teil als Stammkapital eintragen.

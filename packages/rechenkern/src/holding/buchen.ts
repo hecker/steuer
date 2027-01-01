@@ -159,7 +159,7 @@ export class Buchhalter {
     const { feststellung } = this.h.vorjahr;
     const { gruendung } = this.h;
     for (const [i, z] of (gruendung?.einzahlungen ?? []).entries()) {
-      this.journal.herkunft = { art: "angabe", id: `gruendung.einzahlungen Nr. ${i + 1}`, text: "Einzahlung der Einlage", beleg: null };
+      this.journal.herkunft = { art: "angabe", id: `gruendung.einzahlungen Nr. ${i + 1}`, text: "Einzahlung der Einlage", beleg: z.beleg };
       this.journal.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung der Einlage bei der Gründung");
     }
     // Gleiche Tage bleiben in der Reihenfolge der Datei.

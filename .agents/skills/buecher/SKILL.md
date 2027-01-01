@@ -35,7 +35,7 @@ Lies `docs/buecher.md`. Frag für einen Zwischenstand nach:
 pnpm steuern buecher ~/Steuern/gmbh-2026/buchungen-2026.json --angaben ~/Steuern/gmbh-2026/abschluss-2026.json --stand 2026-09
 ```
 
-Ohne `--stand` gilt das ganze Jahr mit allen Abschlussbuchungen. Liegen die Dateien des Vorjahres da, gib jede mit `--vorjahr` dazu.
+Ohne `--stand` gilt das ganze Jahr mit allen Abschlussbuchungen. Liegen die Dateien des Vorjahres da, gib jede mit `--vorjahr` dazu. War das Vorjahr das Jahr der Gründung, lass `--vorjahr` weg: Dafür gibt es noch keine Bücher, die Anfangswerte kommen dann aus `vorjahr`.
 
 ## 3. Eine Zahl erklären
 

@@ -91,7 +91,7 @@ War eine Meldung falsch und die Steuer zu niedrig, musst du das unverzüglich an
 - Zahlungen einer Holding je Zeitraum zuordnen. Ihre Datei nennt nur das Jahr.
 - Die Dateien lassen sich jederzeit ändern. Das Gesetz verlangt, dass Änderungen an Büchern erkennbar bleiben (§ 239 Abs. 3 HGB, § 146 Abs. 4 AO). **Dieses Programm leistet das nicht**, und es schreibt keine Verfahrensdokumentation. Dafür brauchst du etwas anderes.
 - Offene Rechnungen und Geld stehen je auf einem Konto, nicht getrennt nach Kunde oder Bank.
-- Das Jahr der Gründung geht noch nicht, auch nicht mit `--vorjahr`. Den Abschluss dafür rechnen `gmbh` und `holding`.
+- Das Jahr der Gründung geht noch nicht, auch nicht mit `--vorjahr`. Im Jahr danach lass `--vorjahr` weg, dann gelten die Anfangswerte aus `vorjahr`. Den Abschluss dafür rechnen `gmbh` und `holding`.
 - Ein Export von Journal und Konten für die Betriebsprüfung fehlt. Die Buchungsdatei gibt `export` als CSV aus, siehe [Steuerordner](steuerordner.md).
 
 Die ganze Liste zeigt `pnpm steuern umfang`.
