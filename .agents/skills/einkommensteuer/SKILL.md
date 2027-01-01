@@ -47,6 +47,7 @@ Jede Art hat ihre eigene Datei und Anleitung. Mach sie zuerst fertig, jede mit i
 | Miete oder freiberufliche Arbeit im Ausland | unten, „Ausland“ |
 | Kapitalerträge | `.agents/skills/anlage-kap/SKILL.md` |
 | Krypto | `.agents/skills/geldanlage/SKILL.md` |
+| Haus, Wohnung oder Grundstück privat verkauft | `.agents/skills/immobilienverkauf/SKILL.md` |
 
 Tippe nie ein Ergebnis von Hand ab. Die Namen der Personen müssen in allen Dateien genau gleich sein.
 

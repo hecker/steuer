@@ -74,7 +74,7 @@ function lesePerson(l: HoldingLeser, mindesthebesatz: number): EstPerson {
       const vermietung = namen(a, "vermietung", "„vermietung“ muss eine Liste mit „objekt“ aus jeder Vermietungsdatei sein. Ohne Vermietung [] schreiben.");
       const beteiligungen = a.hat("beteiligungen") ? namen(a, "beteiligungen", "„beteiligungen“ muss eine Liste mit „name“ aus jeder Feststellungsdatei sein. Ohne Beteiligung [] schreiben.") : [];
       if (new Set(beteiligungen).size !== beteiligungen.length) a.melde("„beteiligungen“: Ein Name steht mehrfach da.");
-      return { betrieb: a.roh("betrieb") === null ? null : a.text("betrieb"), lohn: a.antwort("lohn"), kapital: a.antwort("kapital"), krypto: a.antwort("krypto"), vermietung, beteiligungen };
+      return { betrieb: a.roh("betrieb") === null ? null : a.text("betrieb"), lohn: a.antwort("lohn"), kapital: a.antwort("kapital"), krypto: a.antwort("krypto"), immobilienverkauf: a.jaNein("immobilienverkauf", false), vermietung, beteiligungen };
     }),
     lohnersatz: l.positiv("lohnersatz"),
     altersvorsorge: abschnitt(l, "altersvorsorge", (a) => ({
