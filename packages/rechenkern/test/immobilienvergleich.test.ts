@@ -13,7 +13,7 @@ const grund = {
   miete: { imErstenJahr: "12000,00", entwicklung: "0" },
   kosten: { imErstenJahr: "2000,00", davonGrundsteuer: "300,00", entwicklung: "0" },
   verkauf: { vertrag: "2027-12-01", wertentwicklung: "20", kosten: "5", uebergangZumJahresende: true },
-  privat: { steuersatz: "40", steuersatzVerkauf: "45", solidaritaetszuschlag: false, verlusteVerrechenbar: true, freierPauschbetrag: "0,00" },
+  privat: { steuersatz: "40", steuersatzVerkauf: "45", steuersatzAusschuettung: "40", solidaritaetszuschlag: false, verlusteVerrechenbar: true, freierPauschbetrag: "0,00" },
   holding: { hebesatz: 400, kuerzung: { ...kuerzung, andereTaetigkeit: true }, laufendeKosten: "1000,00", gruendungskosten: "0,00" },
   eigeneGmbh: { hebesatz: 400, kuerzung, laufendeKosten: "1000,00", gruendungskosten: "2000,00", holding: { laufendeKosten: "500,00", gruendungskosten: "0,00" } },
   grundbesitzwert: null, eigennutzung: null, ausschluss,
@@ -60,7 +60,8 @@ test("Immobilienvergleich: eigene GmbH mit erweiterter Kürzung, Ausschüttung �
   // 7.601 × 25 % = 1.900,25, Soli 104,51. 130.101 − 2.004,76 = 128.096,24
   assert.deepEqual([g.steuerAusschuettungCent, g.amEndePrivatCent, g.plusCent], [200_476, 12_809_624, 559_624]);
   // Ohne Kürzung im Verkaufsjahr 1.636 weniger: 128.465. 5.965 × 25 % = 1.491,25, Soli 82,01. → 126.891,74
-  for (const fall of ["ohne-verkaufsjahr", "keine"] as const) assert.deepEqual(g.jeKuerzung[fall], { gewerbesteuerCent: 163_600, bleibtInFirmaCent: 12_846_500, amEndePrivatCent: 12_689_174 });
+  // Auf Antrag: 5.965 × 60 % = 3.579 × 40 % = 1.431,60 → 127.033,40
+  for (const fall of ["ohne-verkaufsjahr", "keine"] as const) assert.deepEqual(g.jeKuerzung[fall], { gewerbesteuerCent: 163_600, bleibtInFirmaCent: 12_846_500, amEndePrivatCent: 12_689_174, amEndePrivatTeileinkuenfteCent: 12_703_340 });
 });
 
 test("Immobilienvergleich: 5 % der Ausschüttung sind in der Holding steuerpflichtig, mit dem Satz des nächsten Jahres", () => {
@@ -154,12 +155,42 @@ test("Immobilienvergleich: Körperschaftsteuer sinkt ab 2028 und bleibt ab 2032 
   assert.deepEqual(rechne({ jahre: 7, verkauf: { vertrag: "2033-12-01" } }).verlauf.map((j) => j.koerperschaftsteuersatz), [15, 14, 13, 12, 11, 10, 10]);
 });
 
+test("Immobilienvergleich: Ausschüttung auf Antrag mit 60 % und eigenem Steuersatz", () => {
+  // Holding: 8.465 × 60 % = 5.079 × 40 % = 2.031,60. 128.465 − 2.031,60 = 126.433,40, minus 120.000
+  assert.deepEqual(rechne().holding.teileinkuenfte, { steuerCent: 203_160, amEndePrivatCent: 12_643_340, plusCent: 643_340 });
+  // GmbH: 7.601 × 60 % = 4.560,60 × 40 % = 1.824,24. 130.101 − 1.824,24 = 128.276,76, minus 122.500
+  assert.deepEqual(rechne().eigeneGmbh.teileinkuenfte, { steuerCent: 182_424, amEndePrivatCent: 12_827_676, plusCent: 577_676 });
+  // Mit Solidaritätszuschlag: 2.031,60 × 5,5 % = 111,738 → 111,73
+  assert.equal(rechne({ privat: { solidaritaetszuschlag: true } }).holding.teileinkuenfte.steuerCent, 214_333);
+  // Der Pauschbetrag hilft nur ohne Antrag: 7.465 × 25 % = 1.866,25, Soli 102,64
+  const frei = rechne({ privat: { freierPauschbetrag: "1000,00" } }).holding;
+  assert.deepEqual([frei.steuerAusschuettungCent, frei.teileinkuenfte.steuerCent], [196_889, 203_160]);
+});
+
+test("Immobilienvergleich: der Hinweis sagt, ob der Antrag mit dem eigenen Satz hilft", () => {
+  const hinweis = (steuersatzAusschuettung: string, mehr: Felder = {}) => rechne({ privat: { steuersatzAusschuettung, ...mehr } }).hinweise.find((h) => /Teileinkünfteverfahren/.test(h))!;
+  // Ohne Antrag 26,375 %. Auf Antrag ohne Soli 60 % von 43,95 % = 26,37 % und von 43,96 % = 26,376 %
+  assert.match(hinweis("43,95"), /43,95 % ist die Steuer mit Antrag niedriger.*Reihenfolge/);
+  assert.match(hinweis("43,96"), /43,96 % ist die Steuer mit Antrag höher/);
+  // Mit Soli auf beiden Seiten liegt die Grenze bei 25 % ÷ 60 % = 41,67 %
+  assert.match(hinweis("41,66", { solidaritaetszuschlag: true }), /niedriger/);
+  assert.match(hinweis("41,67", { solidaritaetszuschlag: true }), /höher/);
+});
+
+test("Immobilienvergleich: Anteile, zehn Jahre und die Vereinigung in einer Hand ohne Frist", () => {
+  const faelle = rechne({ grundbesitzwert: "280000,00" }).uebertragungen;
+  // 280.000 × 5 % = 14.000, in beiden Fällen
+  const neue = faelle.find((u) => /innerhalb von 10 Jahren auf neue Gesellschafter/.test(u.fall))!;
+  const hand = faelle.find((u) => /kommt auf mindestens 90 %.*egal über wie viele Jahre/.test(u.fall))!;
+  assert.deepEqual([neue.grunderwerbsteuerCent, hand.grunderwerbsteuerCent], [1_400_000, 1_400_000]);
+});
+
 test("Immobilienvergleich: spätere Übertragungen und Grunderwerbsteuer", () => {
   const steuer = (v: Immobilienvergleich) => v.uebertragungen.map((u) => u.grunderwerbsteuerCent);
   // Verkauf zum angenommenen Wert von 240.000 × 5 % = 12.000. Ohne amtlichen Wert bleibt der Rest offen
-  assert.deepEqual(steuer(rechne()), [1_200_000, null, null, 0]);
+  assert.deepEqual(steuer(rechne()), [1_200_000, null, null, null, 0]);
   // 190.010 × 5 % = 9.500,50, abgerundet auf volle Euro
-  assert.deepEqual(steuer(rechne({ grundbesitzwert: "190010,00" })), [1_200_000, 950_000, 950_000, 0]);
+  assert.deepEqual(steuer(rechne({ grundbesitzwert: "190010,00" })), [1_200_000, 950_000, 950_000, 950_000, 0]);
 });
 
 test("Immobilienvergleich: Wohnung der Firma selbst nutzen", () => {
@@ -167,6 +198,8 @@ test("Immobilienvergleich: Wohnung der Firma selbst nutzen", () => {
   // 6.000: KSt 900, Soli 49,50, Gewerbesteuer 210 × 400 % = 840. Privat 1.500 + 82,50
   const e = rechne({ eigennutzung }).eigennutzung!;
   assert.deepEqual([e.verdeckteAusschuettungCent, e.koerperschaftsteuerCent, e.solidaritaetszuschlagCent, e.gewerbesteuerCent, e.steuerPrivatCent], [600_000, 90_000, 4_950, 84_000, 158_250]);
+  // Auf Antrag: 6.000 × 60 % = 3.600 × 40 % = 1.440
+  assert.equal(e.steuerPrivatTeileinkuenfteCent, 144_000);
   // Mit erweiterter Kürzung ist die Gewerbesteuer offen, nicht null Euro
   assert.equal(rechne({ eigennutzung, holding: { kuerzung } }).eigennutzung!.gewerbesteuerCent, null);
   assert.equal(rechne({ eigennutzung: { angemesseneMiete: "12000,00", gezahlteMiete: "13000,00" } }).eigennutzung!.verdeckteAusschuettungCent, 0);
@@ -176,7 +209,9 @@ test("Immobilienvergleich: neutral, mit Geplantem und Offenem getrennt", () => {
   const v = rechne();
   assert.match(v.hinweise[0]!, /keine Empfehlung und keine Prognose/);
   assert.ok(v.geplant.every((g) => /icht eingerechnet/.test(g)));
-  assert.ok(v.offen.length >= 5);
+  // Fragen zum Selbstbewohnen stehen nur da, wenn es darum geht
+  assert.ok(!v.offen.some((o) => /^Eigennutzung/.test(o)));
+  assert.ok(rechne({ eigennutzung: { angemesseneMiete: "1,00", gezahlteMiete: "0,00" } }).offen.some((o) => /^Eigennutzung/.test(o)));
 });
 
 test("Immobilienvergleich: jede Frage zur Kürzung zählt", () => {
@@ -190,6 +225,7 @@ test("Immobilienvergleich: Abbrüche", () => {
   assert.equal(rechne({ kredit: { betrag: "220000,00" } }).kauf.eigenesGeldCent, 0);
   bricht({ miete: { imErstenJahr: "6000,00" }, privat: { verlusteVerrechenbar: false } }, /Verlust aus der Vermietung von 3\.300,00 €/);
   bricht({ privat: { steuersatz: "47" } }, /über 45 %/);
+  bricht({ privat: { steuersatzAusschuettung: "47" } }, /steuersatzAusschuettung.*über 45 %/);
   bricht({ privat: { freierPauschbetrag: "1000,01" } }, /höchstens 1\.000,00 €/);
   bricht({ kauf: { grunderwerbsteuersatz: "0" } }, /Bundesland/);
   bricht({ kauf: { gebaeudeanteil: "100" } }, /Boden/);

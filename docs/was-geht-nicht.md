@@ -679,7 +679,7 @@
 - Kauf im Lauf des Jahres. Das Programm rechnet nur mit ganzen Jahren ab dem 1. Januar
 - Verkauf der GmbH-Anteile statt der Immobilie. Gerechnet wird dafür nur die Grunderwerbsteuer
 - Ausschüttungen, Gehalt oder Darlehen der Firma an dich in den Jahren vor dem Verkauf
-- Ausschüttung mit dem persönlichen Steuersatz statt mit 25 % (Teileinkünfteverfahren, Günstigerprüfung). Das kann weniger Steuer bedeuten
+- Ausschüttung voll mit dem persönlichen Steuersatz (Günstigerprüfung, § 32d Abs. 6 EStG). Bei einem niedrigen Satz kann das weniger Steuer bedeuten
 - Gewinn aus dem Verkauf in eine neue Immobilie übertragen (§ 6b EStG)
 - Zinsen auf angespartes Geld, Vorfälligkeitsentschädigung, neue Zinsen nach Ende der Zinsbindung und Leerstand
 - Arbeiten an der Wohnung, die über die Abschreibung laufen, und Einrichtung, die mitgekauft wird

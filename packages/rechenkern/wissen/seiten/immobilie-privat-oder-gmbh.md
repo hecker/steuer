@@ -2,7 +2,7 @@
 titel: Vermietete Immobilie privat oder in der GmbH: Welche Steuern fallen {{jahr}} an?
 beschreibung: Miete, Verkauf, Gewerbesteuer und Grunderwerbsteuer einer vermieteten Wohnung, privat und in einer GmbH oder Holding, Stand {{jahr}}.
 thema: immobilienvergleich
-quellen: estg23 (Abs. 1 Satz 1 Nr. 1, Abs. 3), gewstg9 (Nr. 1), gewsth9 (Abs. 1 und 2), grestg1 (Abs. 2b bis 3a), grestg3 (Nr. 2, 4 und 6), grestg11 (Abs. 1), gg105 (Abs. 2a), kstg8 (Abs. 3), ksth8 (H 8.5)
+quellen: estg23 (Abs. 1 Satz 1 Nr. 1, Abs. 3), gewstg9 (Nr. 1), gewsth9 (Abs. 1 und 2), grestg1 (Abs. 2b, 3 und 3a), grestg3 (Nr. 2, 4 und 6), grestg11 (Abs. 1), gg105 (Abs. 2a), kstg8 (Abs. 3), ksth8 (H 8.5)
 ---
 Eine GmbH kann auf die Miete weniger Steuern zahlen als eine Person mit hohem Einkommen. Dafür ist der Gewinn aus dem Verkauf in der GmbH immer zu versteuern, und das Geld kommt erst nach einer weiteren Steuer bei dir an. Was mehr bringt, hängt von Dauer, Kosten und deinem Steuersatz ab.
 
@@ -22,7 +22,12 @@ Privat fällt auf die Vermietung keine Gewerbesteuer an. Eine GmbH kann sie verm
 
 ## Grunderwerbsteuer
 
-Beim Kauf ist sie gleich hoch, ob du oder deine Firma kauft. Den Satz bestimmt das Bundesland. Wechselt die Immobilie später zwischen dir und deiner Firma, fällt sie meist noch einmal an. Gehen innerhalb von {{anteilsjahre}} Jahren mindestens {{anteilsgrenze}} der GmbH-Anteile auf andere über, ebenso.
+Beim Kauf ist sie gleich hoch, ob du oder deine Firma kauft. Den Satz bestimmt das Bundesland, ohne eigenen Satz gelten {{grunderwerbsteuerBund}}. Wechselt die Immobilie später zwischen dir und deiner Firma, fällt sie meist noch einmal an.
+
+Auch bei GmbH-Anteilen kann sie anfallen:
+
+- Innerhalb von {{anteilsjahre}} Jahren gehen mindestens {{anteilsgrenze}} der Anteile auf neue Gesellschafter über.
+- Jemand kommt auf mindestens {{anteilsvereinigung}} der Anteile, auch in Schritten. Dafür gibt es keine Frist.
 
 ## Selbst in der Wohnung wohnen
 

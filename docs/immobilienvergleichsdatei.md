@@ -38,6 +38,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 | `verkauf.uebergangZumJahresende` | `true`, wenn die Immobilie erst mit dem Ende des 31. Dezember übergeht. Wichtig für die Gewerbesteuer. |
 | `privat.steuersatz` | dein Steuersatz auf zusätzliches Einkommen (Grenzsteuersatz), ohne Solidaritätszuschlag, höchstens 45 |
 | `privat.steuersatzVerkauf` | dein Satz im Jahr des Verkaufs. Ein hoher Gewinn kann ihn erhöhen. |
+| `privat.steuersatzAusschuettung` | dein Satz im Jahr nach dem Verkauf, wenn die Firma alles auszahlt. Nur für die Rechnung mit Antrag, siehe unten. Eine große Ausschüttung kann ihn erhöhen. |
 | `privat.solidaritaetszuschlag` | `true`, wenn du auf die Einkommensteuer Solidaritätszuschlag zahlst |
 | `privat.verlusteVerrechenbar` | `true`, wenn du genug andere Einkünfte hast, um Verluste aus der Vermietung im selben Jahr abzuziehen |
 | `privat.freierPauschbetrag` | freier Teil des Sparer-Pauschbetrags im Jahr der Ausschüttung, höchstens `"1000,00"` |
@@ -68,7 +69,7 @@ Die Fragen unter `kuerzung`. Ein `true` heißt: keine erweiterte Kürzung.
 | Miete minus Kosten, Zinsen und Abschreibung | dein Steuersatz. Ein Verlust spart sofort Steuern. | Körperschaftsteuer und Solidaritätszuschlag. Ein Verlust geht ins nächste Jahr. |
 | Gewerbesteuer | keine | keine mit erweiterter Kürzung, sonst voll ([§ 9 Nr. 1 GewStG](https://www.gesetze-im-internet.de/gewstg/__9.html)) |
 | Gewinn aus dem Verkauf | steuerpflichtig, wenn zwischen den Verträgen nicht mehr als zehn Jahre liegen ([§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html)) | immer steuerpflichtig |
-| Geld auf deinem Konto | sofort | erst nach einer Ausschüttung, mit 25 % und Solidaritätszuschlag |
+| Geld auf deinem Konto | sofort | erst nach einer Ausschüttung und noch einer Steuer, auf zwei Arten gerechnet |
 
 **Abschreibung und Verkauf.** Was du abgeschrieben hast, erhöht später den Gewinn aus dem Verkauf, auch privat innerhalb der zehn Jahre. Unter 1.000 € Gewinn im Jahr bleibt privat alles frei.
 
@@ -78,9 +79,14 @@ Die Fragen unter `kuerzung`. Ein `true` heißt: keine erweiterte Kürzung.
 
 **Eigene GmbH unter der Holding.** Nach dem Verkauf schüttet die GmbH ihren Gewinn an die Holding aus. Dort sind 5 % davon steuerpflichtig. Danach zahlt die Holding an dich aus.
 
+**Steuer auf die Ausschüttung an dich.** Das Programm zeigt beide Arten, weil sich dadurch die Reihenfolge der Wege ändern kann:
+
+- **Ohne Antrag:** 25 % und Solidaritätszuschlag, nach dem freien Pauschbetrag.
+- **Auf Antrag (Teileinkünfteverfahren):** 40 % bleiben frei, 60 % zählen mit deinem Steuersatz ([§ 3 Nr. 40 EStG](https://www.gesetze-im-internet.de/estg/__3.html)). Der Pauschbetrag gilt dann nicht. Du brauchst mindestens 25 % Anteil, direkt oder über eine Holding. Den Antrag stellst du spätestens mit der Steuererklärung für dieses Jahr. Er gilt auch für die vier Jahre danach, wenn du ihn nicht widerrufst ([§ 32d Abs. 2 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)).
+
 **Eingezahltes Geld.** Reicht die Miete nicht, legst du Geld nach. Was übrig bleibt, liegt ohne Zinsen auf dem Konto. Deshalb ist auf jedem Weg verschieden viel eigenes Geld gebunden. „Plus“ ist das Geld am Ende minus alles, was du eingezahlt hast. Wann du es eingezahlt hast, bewertet das Programm nicht.
 
-**Grunderwerbsteuer.** Beim Kauf ist sie überall gleich. Wechselt die Immobilie später zwischen dir und deiner Firma, fällt sie meist noch einmal an. Auch wer 90 % der Anteile einer GmbH mit Immobilie überträgt, löst sie aus ([§ 1 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__1.html)). Gerechnet wird dann auf den amtlichen Wert.
+**Grunderwerbsteuer.** Beim Kauf ist sie überall gleich. Wechselt die Immobilie später zwischen dir und deiner Firma, fällt sie meist noch einmal an. Bei Anteilen an einer GmbH mit Immobilie fällt sie in zwei Fällen an ([§ 1 Abs. 2b, 3 und 3a GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__1.html)): Mindestens 90 % gehen innerhalb von zehn Jahren auf neue Gesellschafter über. Oder jemand kommt auf mindestens 90 %, auch in Schritten und egal über wie viele Jahre. Beispiel: Wer 50 % kauft und zwölf Jahre später weitere 40 %, löst sie mit dem zweiten Kauf aus. Gerechnet wird dann auf den amtlichen Wert.
 
 **Selbst wohnen.** Vermietet dir die Firma die Wohnung zu billig, gilt der Unterschied als verdeckte Gewinnausschüttung. Der Maßstab ist nicht nur die ortsübliche Miete: Sie muss die Kosten decken und einen Gewinn bringen ([H 8.5 KStH](https://ksth.bundesfinanzministerium.de/ksth/2026/A-Koerperschaftsteuergesetz/II-Einkommen/1-Allgemeine-Vorschriften/Paragraf-8/inhalt.html)). Die angemessene Miete gibst du an.
 

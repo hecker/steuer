@@ -78,10 +78,10 @@ export function leseImmobilienvergleich(inhalt: string): Immobilienvergleichsdat
 
   const p = l.abschnitt("privat");
   const privat = {
-    steuersatz: steuersatz(p, "steuersatz", 100), steuersatzVerkauf: steuersatz(p, "steuersatzVerkauf", 100), solidaritaetszuschlag: p.antwort("solidaritaetszuschlag"),
+    steuersatz: steuersatz(p, "steuersatz", 100), steuersatzVerkauf: steuersatz(p, "steuersatzVerkauf", 100), steuersatzAusschuettung: steuersatz(p, "steuersatzAusschuettung", 100), solidaritaetszuschlag: p.antwort("solidaritaetszuschlag"),
     verlusteVerrechenbar: p.antwort("verlusteVerrechenbar"), freierPauschbetrag: p.positiv("freierPauschbetrag"),
   };
-  for (const feld of ["steuersatz", "steuersatzVerkauf"] as const) {
+  for (const feld of ["steuersatz", "steuersatzVerkauf", "steuersatzAusschuettung"] as const) {
     if (privat[feld] > hoechststeuersatz * EIN_PROZENT) p.melde(`„${feld}“ liegt über ${hoechststeuersatz} %, dem höchsten Satz der Einkommensteuer nach geltendem Recht. Den Solidaritätszuschlag nicht einrechnen. Geplante Gesetze rechnet das Programm nicht.`);
   }
   if (privat.freierPauschbetrag > saetze.wert("sparerPauschbetrag")) p.melde(`„freierPauschbetrag“ darf höchstens ${alsText(saetze.wert("sparerPauschbetrag"))} sein.`);

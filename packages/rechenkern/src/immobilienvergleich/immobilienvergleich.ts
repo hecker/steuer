@@ -13,6 +13,9 @@ import { leseImmobilienvergleich } from "./lesen.ts";
 /** Das neueste Jahr im Wissen zur Anlage V. Die Sätze in § 7 Abs. 4 EStG hängen am Jahr der Fertigstellung, nicht am Steuerjahr. */
 const AFA_STAND = 2026;
 
+/** Offene Punkte, die nur zählen, wenn jemand in der Wohnung der Firma wohnt. „fristWochenende“ steht nie da, weil das Programm dann abbricht. */
+const NUR_EIGENNUTZUNG: readonly string[] = ["verdeckteAusschuettungKuerzung", "angemesseneMiete"];
+
 /** Ob Mieten und Verkauf frei von Gewerbesteuer bleiben: immer, nur vor dem Jahr des Verkaufs, oder nie */
 export type Kuerzung = "immer" | "ohne-verkaufsjahr" | "keine";
 export const KUERZUNGEN: readonly Kuerzung[] = ["immer", "ohne-verkaufsjahr", "keine"];
@@ -36,6 +39,7 @@ export interface Immobilienprivatweg {
   steuerfreiAb: Tag;
   steuerVerkaufCent: Cent; amEndePrivatCent: Cent; plusCent: Cent;
 }
+export interface Teileinkuenfte { steuerCent: Cent; amEndePrivatCent: Cent; plusCent: Cent }
 export interface Immobilienfirmenweg {
   eingezahltCent: Cent; kuerzung: Kuerzung; kuerzungGruende: string[];
   /** Kosten aller Firmen auf diesem Weg */
@@ -45,15 +49,17 @@ export interface Immobilienfirmenweg {
   /** Nur bei der eigenen GmbH: Steuer der Holding auf die Ausschüttung der GmbH */
   steuerHoldingCent: Cent;
   bleibtInFirmaCent: Cent; ausschuettungCent: Cent; steuerAusschuettungCent: Cent; amEndePrivatCent: Cent; plusCent: Cent;
+  /** Dieselbe Ausschüttung auf Antrag nach § 32d Abs. 2 Nr. 3 EStG: nur ein Teil zählt, aber mit dem eigenen Steuersatz */
+  teileinkuenfte: Teileinkuenfte;
   /** Dasselbe Ergebnis je Fall bei der Gewerbesteuer */
-  jeKuerzung: Record<Kuerzung, { gewerbesteuerCent: Cent; bleibtInFirmaCent: Cent; amEndePrivatCent: Cent }>;
+  jeKuerzung: Record<Kuerzung, { gewerbesteuerCent: Cent; bleibtInFirmaCent: Cent; amEndePrivatCent: Cent; amEndePrivatTeileinkuenfteCent: Cent }>;
 }
 export interface Uebertragung { fall: string; grunderwerbsteuerCent: Cent | null; grundlage: string }
 export interface Eigennutzung {
   angemesseneMieteCent: Cent; gezahlteMieteCent: Cent; verdeckteAusschuettungCent: Cent; koerperschaftsteuerCent: Cent; solidaritaetszuschlagCent: Cent;
   /** null: offen, weil die erweiterte Kürzung im Spiel ist */
   gewerbesteuerCent: Cent | null;
-  steuerPrivatCent: Cent;
+  steuerPrivatCent: Cent; steuerPrivatTeileinkuenfteCent: Cent;
 }
 export interface Immobilienvergleich {
   art: "immobilienvergleich"; name: string; von: number; bis: number;
@@ -93,7 +99,7 @@ class Konto {
   }
 }
 
-interface Grundlage { d: Immobilienvergleichsdatei; w: Wissen; saetze: Wissen; objekt: Objektjahr[]; eigenesGeld: Cent; buchwert: Cent; preis: Cent; verkaufskosten: Cent; firmenkosten: (ersteJahreskosten: Cent) => Cent[] }
+interface Grundlage { d: Immobilienvergleichsdatei; w: Wissen; saetze: Wissen; ausschuettung: Wissen; objekt: Objektjahr[]; eigenesGeld: Cent; buchwert: Cent; preis: Cent; verkaufskosten: Cent; firmenkosten: (ersteJahreskosten: Cent) => Cent[] }
 
 /** Einkommensteuer mit dem eigenen Satz und Solidaritätszuschlag. Ein Minus ist eine Ersparnis bei anderen Einkünften. */
 function persoenlicheSteuer(betrag: Cent, satz: Prozent, g: Grundlage): Cent {
@@ -101,6 +107,10 @@ function persoenlicheSteuer(betrag: Cent, satz: Prozent, g: Grundlage): Cent {
   const gesamt = steuer + (g.d.privat.solidaritaetszuschlag ? abgerundet(steuer, g.saetze.wert("soli"), 1) : 0);
   return betrag < 0 && gesamt > 0 ? -gesamt : gesamt;
 }
+
+/** Auf Antrag statt 25 %: Ein Teil der Ausschüttung bleibt frei, der Rest zählt mit dem eigenen Satz. Der Sparer-Pauschbetrag gilt dann nicht (§ 32d Abs. 2 Nr. 3 Satz 2 EStG). */
+const teileinkuenftesteuer = (ausschuettung: Cent, satz: Prozent, g: Grundlage): Cent =>
+  persoenlicheSteuer(ausschuettung - anteil(ausschuettung, g.ausschuettung.wert("teileinkuenfteSteuerfrei"), 100), satz, g);
 
 function rechnePrivat(g: Grundlage): { weg: Immobilienprivatweg; jahre: Privatjahr[] } {
   const { d, w, objekt } = g;
@@ -213,6 +223,7 @@ function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, da
   // Erst der Gewinn, dann die Einlagen (§ 27 Abs. 1 Satz 3 KStG).
   const ausschuettung = Math.max(bleibt - eingezahlt, 0);
   const steuerAusschuettung = abgeltungsteuer(ausschuettung, d.privat.freierPauschbetrag, saetze);
+  const steuerTeileinkuenfte = teileinkuenftesteuer(ausschuettung, d.privat.steuersatzAusschuettung, g);
   const steuern = jahre.map((j) => j.koerperschaftsteuerCent + j.solidaritaetszuschlagCent + j.gewerbesteuerCent);
   return {
     jahre,
@@ -220,6 +231,7 @@ function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, da
       eingezahltCent: eingezahlt, firmenkostenCent: firmenkosten, verkaufsgewinnCent: summe([g.preis, -g.verkaufskosten, -g.buchwert]),
       steuernLaufendCent: summe(steuern.slice(0, -1)), steuernVerkaufsjahrCent: steuern.at(-1)!, steuerHoldingCent: steuerHolding, bleibtInFirmaCent: bleibt,
       ausschuettungCent: ausschuettung, steuerAusschuettungCent: steuerAusschuettung, amEndePrivatCent: bleibt - steuerAusschuettung, plusCent: bleibt - steuerAusschuettung - eingezahlt,
+      teileinkuenfte: { steuerCent: steuerTeileinkuenfte, amEndePrivatCent: bleibt - steuerTeileinkuenfte, plusCent: bleibt - steuerTeileinkuenfte - eingezahlt },
     },
   };
 }
@@ -230,7 +242,7 @@ function firmenweg(g: Grundlage, firma: Vermieterfirma, darueber: Immobilienverg
   const laeufe = Object.fromEntries(KUERZUNGEN.map((k) => [k, rechneFirma(g, firma, k, darueber)])) as Record<Kuerzung, Lauf>;
   const jeKuerzung = Object.fromEntries(KUERZUNGEN.map((k) => {
     const { jahre, weg } = laeufe[k];
-    return [k, { gewerbesteuerCent: summe(jahre.map((j) => j.gewerbesteuerCent)), bleibtInFirmaCent: weg.bleibtInFirmaCent, amEndePrivatCent: weg.amEndePrivatCent }];
+    return [k, { gewerbesteuerCent: summe(jahre.map((j) => j.gewerbesteuerCent)), bleibtInFirmaCent: weg.bleibtInFirmaCent, amEndePrivatCent: weg.amEndePrivatCent, amEndePrivatTeileinkuenfteCent: weg.teileinkuenfte.amEndePrivatCent }];
   })) as Immobilienfirmenweg["jeKuerzung"];
   return { jahre: laeufe[kuerzung].jahre, weg: { ...laeufe[kuerzung].weg, kuerzung, kuerzungGruende: gruende, jeKuerzung } };
 }
@@ -241,7 +253,7 @@ function rechneEigennutzung(e: NonNullable<Immobilienvergleichsdatei["eigennutzu
   return {
     angemesseneMieteCent: e.angemesseneMiete, gezahlteMieteCent: e.gezahlteMiete, verdeckteAusschuettungCent: verdeckt, koerperschaftsteuerCent: kst, solidaritaetszuschlagCent: soli,
     gewerbesteuerCent: weg.kuerzung === "keine" ? gewerbesteuer(verdeckt, g.d.holding.hebesatz, g.d.startjahr).gewerbesteuer : null,
-    steuerPrivatCent: abgeltungsteuer(verdeckt, 0, g.saetze),
+    steuerPrivatCent: abgeltungsteuer(verdeckt, 0, g.saetze), steuerPrivatTeileinkuenfteCent: teileinkuenftesteuer(verdeckt, g.d.privat.steuersatz, g),
   };
 }
 
@@ -249,6 +261,7 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
   const d = leseImmobilienvergleich(inhalt);
   const w = ladeWissen("immobilienvergleich", d.startjahr);
   const saetze = ladeWissen("aktienvergleich", d.startjahr);
+  const ausschuettung = ladeWissen("ausschuettung", d.startjahr);
   const { kauf } = d;
   const bis = d.startjahr + d.jahre - 1;
   const grunderwerbsteuer = (betrag: Cent): Cent => abgerundet(betrag, kauf.grunderwerbsteuersatz / EIN_PROZENT, w.wert("rundungGrunderwerbsteuer"));
@@ -271,7 +284,7 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
     objekt.push({ jahr: d.startjahr + i, mieteCent: miete, kostenCent: kosten, grundsteuerCent: grundsteuer, abschreibungCent: afa, wertEndeCent: wert });
   }
   const g: Grundlage = {
-    d, w, saetze, objekt, eigenesGeld, buchwert: anschaffungskosten - gebaeude + rest, preis: wert, verkaufskosten: vomSatz(wert, d.verkauf.kosten),
+    d, w, saetze, ausschuettung, objekt, eigenesGeld, buchwert: anschaffungskosten - gebaeude + rest, preis: wert, verkaufskosten: vomSatz(wert, d.verkauf.kosten),
     firmenkosten: (erste) => {
       let k = erste;
       return objekt.map((_, i) => (i === 0 ? k : (k = wachse(k, d.kosten.entwicklung))));
@@ -281,10 +294,10 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
   const privat = rechnePrivat(g);
   const holding = firmenweg(g, d.holding, null);
   const gmbh = firmenweg(g, d.eigeneGmbh, d.eigeneGmbh.holding);
-  const grenze = w.wert("anteilsgrenze");
-  const wertText = d.grundbesitzwert === null ? "amtlicher Wert der Immobilie (Grundbesitzwert), nicht angegeben" : `amtlicher Wert der Immobilie von ${alsText(d.grundbesitzwert)}`;
+  const wertText = d.grundbesitzwert === null ? "amtlicher Wert, nicht angegeben" : `amtlicher Wert von ${alsText(d.grundbesitzwert)}`;
   const aufWert = d.grundbesitzwert === null ? null : grunderwerbsteuer(d.grundbesitzwert);
-  const auszuschuetten = [["Holding", holding.weg], ["eigene GmbH", gmbh.weg]] as const;
+  const abstaende = [holding.weg, gmbh.weg].map((x) => x.teileinkuenfte.steuerCent - x.steuerAusschuettungCent);
+  const mitAntrag = abstaende.every((a) => a < 0) ? "niedriger" : abstaende.every((a) => a > 0) ? "höher" : null;
 
   return {
     art: "immobilienvergleich", name: d.name, von: d.startjahr, bis,
@@ -294,54 +307,55 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
     verlauf: objekt.map((o, i) => ({ ...o, koerperschaftsteuersatz: koerperschaftsteuersatz(o.jahr, saetze), privat: privat.jahre[i]!, holding: holding.jahre[i]!, eigeneGmbh: gmbh.jahre[i]! })),
     uebertragungen: [
       { fall: `Verkauf zwischen dir und deiner Firma, in beide Richtungen, Ende ${bis}`, grunderwerbsteuerCent: grunderwerbsteuer(wert), grundlage: `Kaufpreis wie der angenommene Wert von ${alsText(wert)}` },
-      { fall: "Einbringung in die Firma gegen Anteile", grunderwerbsteuerCent: aufWert, grundlage: wertText },
-      { fall: `Mindestens ${grenze} % der GmbH-Anteile gehen auf andere über, auf einmal an einen oder zusammen innerhalb von ${w.wert("anteilsjahre")} Jahren`, grunderwerbsteuerCent: aufWert, grundlage: wertText },
-      { fall: "Immobilie privat verschenken oder vererben, ohne Gegenleistung, oder an Ehepartner, Kinder, Enkel oder Eltern verkaufen", grunderwerbsteuerCent: 0, grundlage: "frei nach § 3 Nr. 2, 4 und 6 GrEStG" },
+      { fall: "Du bringst die Immobilie gegen Anteile in die Firma ein", grunderwerbsteuerCent: aufWert, grundlage: wertText },
+      { fall: `Mindestens ${w.wert("anteilsgrenze")} % der GmbH-Anteile gehen innerhalb von ${w.wert("anteilsjahre")} Jahren auf neue Gesellschafter über`, grunderwerbsteuerCent: aufWert, grundlage: wertText },
+      { fall: `Jemand kommt auf mindestens ${w.wert("anteilsvereinigung")} % der GmbH-Anteile, auch in Schritten und egal über wie viele Jahre`, grunderwerbsteuerCent: aufWert, grundlage: wertText },
+      { fall: "Immobilie privat verschenken oder vererben, oder an Ehepartner, Kinder, Enkel oder Eltern verkaufen", grunderwerbsteuerCent: 0, grundlage: "frei, eine Schenkung nur ohne Gegenleistung" },
     ],
     eigennutzung: d.eigennutzung ? rechneEigennutzung(d.eigennutzung, holding.weg, g) : null,
     kuerzungBedingungen: [
-      "Die Firma verwaltet das ganze Jahr nur eigene Immobilien und eigenes Kapital. Schon wenig andere Arbeit schadet für das ganze Jahr, z. B. bezahlte Leistungen für Tochterfirmen.",
+      "Die Firma verwaltet das ganze Jahr nur eigene Immobilien und eigenes Kapital. Schon wenig andere Arbeit schadet, z. B. bezahlte Leistungen für Tochterfirmen. Kauft eine bestehende Firma ihre erste Immobilie mitten im Jahr, kann die Kürzung im ersten Jahr fehlen.",
       "Kein Teil der Immobilie dient dem Betrieb eines Gesellschafters.",
-      `Einnahmen von Mietern für andere Leistungen liegen höchstens bei ${w.wert("kuerzungMieterleistungen")} % der Miete, Einnahmen aus Solarstrom und Ladestationen höchstens bei ${w.wert("kuerzungStrom")} %.`,
-      "Die Firma kauft und verkauft nicht so viele Immobilien, dass es ein gewerblicher Handel wird.",
-      "Die letzte Immobilie bleibt das ganze Jahr in der Firma. Geht sie vor dem Ende des 31. Dezember über, ist die Kürzung für das Verkaufsjahr weg, auch für den Verkaufsgewinn.",
+      `Andere Leistungen an Mieter bringen höchstens ${w.wert("kuerzungMieterleistungen")} % der Miete ein, Solarstrom und Ladestationen höchstens ${w.wert("kuerzungStrom")} %.`,
+      "Die Firma handelt nicht gewerblich mit Immobilien.",
+      "Die letzte Immobilie geht erst mit dem Ende des 31. Dezember über. Sonst ist die Kürzung für das Verkaufsjahr weg, auch für den Verkaufsgewinn.",
       "Die Firma stellt jedes Jahr den Antrag in der Gewerbesteuererklärung.",
     ],
     annahmen: [
-      `Die Immobilie geht am 01.01.${d.startjahr} über und wird Ende ${bis} verkauft und bezahlt. Sie ist die ganze Zeit vermietet und die einzige Immobilie der Firma.`,
-      "Miete, Kosten und Wert ändern sich jedes Jahr gleich, wie in der Datei angegeben. Auch die Kosten der Firmen steigen so wie die Kosten der Immobilie.",
-      "Die Rate des Kredits bleibt gleich, Zinsen und Tilgung zählen einmal am Jahresende. Nach dem Verkauf wird der Rest zurückgezahlt.",
-      "Reicht das Geld nicht, legst du es nach. Was übrig bleibt, liegt ohne Zinsen auf dem Konto. Eingezahltes Geld ist deshalb auf den Wegen verschieden hoch, „Plus“ zieht es ab.",
-      "Privat wirkt jeder Euro mit deinem angegebenen Steuersatz. Ein Verlust aus der Vermietung spart sofort Steuern auf andere Einkünfte.",
-      "Jede Firma ist für sich gerechnet. Andere Gewinne oder Verluste der Holding fehlen.",
-      "Gründungskosten mindern das Geld, aber keine Steuer. Laufende Kosten der Firmen sind voll abziehbar.",
-      `„Am Ende privat“ heißt: Im Jahr nach dem Verkauf wird alles ausgezahlt, zuerst der Gewinn, dann die Einlagen. Einlagen sind nur steuerfrei, wenn das Finanzamt sie im Einlagekonto festgestellt hat. Für Stammkapital ist eine Herabsetzung oder Auflösung nötig, ihre Kosten fehlen hier.`,
+      `Die Immobilie geht am 01.01.${d.startjahr} über und wird Ende ${bis} verkauft und bezahlt. Sie ist immer vermietet und die einzige Immobilie der Firma.`,
+      "Miete, Kosten und Wert ändern sich jedes Jahr gleich. Die Kosten der Firmen steigen wie die Kosten der Immobilie.",
+      "Die Rate des Kredits bleibt gleich. Der Rest wird nach dem Verkauf zurückgezahlt.",
+      "Reicht das Geld nicht, legst du es nach. Was übrig bleibt, liegt ohne Zinsen auf dem Konto. Deshalb ist je Weg verschieden viel eingezahlt, „Plus“ zieht es ab.",
+      "Privat wirkt jeder Euro mit deinem angegebenen Steuersatz, ein Verlust aus der Vermietung spart sofort Steuern.",
+      "Andere Gewinne oder Verluste der Holding fehlen. Gründungskosten mindern keine Steuer.",
+      "„Am Ende privat“: Im Jahr nach dem Verkauf wird alles ausgezahlt, erst der Gewinn, dann die Einlagen. Einlagen sind nur steuerfrei, wenn das Finanzamt sie im Einlagekonto festgestellt hat. Für Stammkapital braucht es eine Herabsetzung oder Auflösung, ihre Kosten fehlen hier.",
       ...(privat.weg.verkaufSteuerpflichtig ? ["Im Jahr des privaten Verkaufs gibt es keine anderen privaten Verkäufe mit Gewinn oder Verlust."] : []),
     ],
     hinweise: [
-      "Das ist eine Rechnung mit deinen Annahmen, keine Empfehlung und keine Prognose. Andere Annahmen können die Reihenfolge umdrehen.",
-      `Alle Sätze sind geltendes Recht mit Stand 01.01.2027, auch für spätere Jahre. Die Körperschaftsteuer sinkt danach von 15 % (2027) in Schritten auf 10 % (ab 2032).`,
+      "Das ist eine Rechnung mit deinen Annahmen, keine Empfehlung und keine Prognose. Gerechnet ist mit dem Recht vom 01.01.2027, auch für spätere Jahre. Andere Annahmen können die Reihenfolge umdrehen.",
+      `Steuer auf die Ausschüttung: Ohne Antrag sind es 25 %. Auf Antrag zählen nur ${100 - ausschuettung.wert("teileinkuenfteSteuerfrei")} %, aber mit deinem Steuersatz (Teileinkünfteverfahren). ${mitAntrag === null ? "" : `Mit deinen ${satzText(d.privat.steuersatzAusschuettung)} ist die Steuer mit Antrag ${mitAntrag}. `}Das kann die Reihenfolge der Wege ändern. Eine große Ausschüttung kann deinen Steuersatz erhöhen.`,
+      `Der Antrag geht ab ${ausschuettung.wert("teileinkuenfteBeteiligung")} % Anteil, direkt oder über eine Holding. Er muss spätestens mit der Steuererklärung für das Jahr der Ausschüttung gestellt sein und gilt auch für die ${ausschuettung.wert("teileinkuenfteFolgejahre")} Jahre danach, wenn du ihn nicht widerrufst. Nach einem Widerruf geht er für diese Firma nicht noch einmal. Der Sparer-Pauschbetrag gilt dafür nicht.`,
       privat.weg.verkaufSteuerpflichtig
-        ? `Privat ist der Verkauf steuerpflichtig, weil zwischen Kaufvertrag und Verkaufsvertrag nicht mehr als zehn Jahre liegen. Sicher frei ist ein Verkaufsvertrag ab dem ${tagAlsText(privat.weg.steuerfreiAb)}. Zum Gewinn zählt auch die Abschreibung, die du vorher abgezogen hast.`
-        : "Privat ist der Verkauf nach geltendem Recht steuerfrei, weil zwischen Kaufvertrag und Verkaufsvertrag mehr als zehn Jahre liegen. Ein Vertrag mit Bedingung oder fehlender Genehmigung zählt meist trotzdem ab der Unterschrift beim Notar.",
-      "In der Firma gibt es keine zehn Jahre. Der Gewinn aus dem Verkauf ist immer zu versteuern.",
+        ? "Zum privaten Verkaufsgewinn zählt auch die Abschreibung, die du vorher abgezogen hast."
+        : "Für die zehn Jahre zählen die Verträge. Ein Vertrag mit Bedingung oder fehlender Genehmigung zählt meist trotzdem ab der Unterschrift beim Notar.",
       ...(privat.weg.verkaufSteuerpflichtig && privat.weg.verkaufsgewinnCent < 0 ? ["Privat bleibt ein Verlust aus dem Verkauf. Er mindert nur Gewinne aus anderen privaten Verkäufen und ist hier nicht bewertet."] : []),
-      ...auszuschuetten.flatMap(([name, weg]) => [
-        ...(weg.kuerzungGruende.length > 0 ? [`${name}: Keine erweiterte Kürzung, die Firma zahlt auf Miete und Verkauf Gewerbesteuer. Grund: ${weg.kuerzungGruende.join("; ")}.`] : []),
-        ...(weg.kuerzung === "ohne-verkaufsjahr" ? [`${name}: Im Jahr des Verkaufs fällt Gewerbesteuer an, weil die letzte Immobilie nicht erst mit dem Ende des 31. Dezember übergeht.`] : []),
-      ]),
-      "Kauft eine Firma, die es schon gibt, ihre erste Immobilie mitten im Jahr, kann die erweiterte Kürzung im ersten Jahr fehlen. Die Bedingungen müssen das ganze Jahr erfüllt sein.",
-      ...(d.privat.solidaritaetszuschlag ? ["Den Solidaritätszuschlag rechnet das Programm privat mit vollen 5,5 %. Knapp über der Freigrenze kann jeder weitere Euro stärker belastet sein."] : ["Privat ist kein Solidaritätszuschlag auf Miete und Verkauf gerechnet, wie angegeben. Ein hoher Gewinn aus einem Verkauf innerhalb von zehn Jahren kann ihn auslösen."]),
-      `Die Grunderwerbsteuer beim Kauf ist auf allen Wegen gleich: ${satzText(kauf.grunderwerbsteuersatz)}. Den Satz bestimmt das Bundesland. Im Bundesgesetz stehen ${String(w.wert("grunderwerbsteuerBund")).replace(".", ",")} %, sie gelten nur ohne eigenen Satz des Landes.`,
-      "Wechselt die Immobilie später zwischen dir und deiner Firma, fällt meist noch einmal Grunderwerbsteuer an. Von privat in die Firma kann innerhalb von zehn Jahren auch der Wertzuwachs steuerpflichtig werden.",
-      "Nutzt du eine Wohnung deiner Firma selbst, muss die Miete ihre Kosten, eine Verzinsung und einen Gewinn decken, auch wenn das mehr ist als die ortsübliche Miete. Was fehlt, gilt als verdeckte Gewinnausschüttung. Privat gekauft und selbst bewohnt gibt es keine Mieteinnahmen und keinen Abzug der Kosten, und ein Verkauf ist oft schon vor zehn Jahren frei.",
+      ...([["Holding", holding.weg], ["Eigene GmbH", gmbh.weg]] as const).flatMap(([name, weg]) => (weg.kuerzungGruende.length > 0 ? [`${name} ohne erweiterte Kürzung, Grund: ${weg.kuerzungGruende.join("; ")}.`] : [])),
+      d.privat.solidaritaetszuschlag
+        ? "Solidaritätszuschlag ist privat mit vollen 5,5 % gerechnet. Knapp über der Freigrenze kann jeder weitere Euro stärker belastet sein."
+        : "Auf deinen Steuersatz ist kein Solidaritätszuschlag gerechnet, wie angegeben. Ein hoher Verkaufsgewinn oder eine große Ausschüttung kann ihn auslösen.",
+      "Kommt eine privat gekaufte Immobilie innerhalb von zehn Jahren in deine Firma, kann auch der Wertzuwachs steuerpflichtig werden.",
+      "Wohnst du selbst in der Wohnung der Firma, muss deine Miete Kosten, Verzinsung und Gewinn decken, auch wenn das mehr ist als ortsüblich. Was fehlt, gilt als verdeckte Gewinnausschüttung. In der eigenen Wohnung zahlst du keine Miete, ziehst aber auch keine Kosten ab, und ein Verkauf ist oft schon vor zehn Jahren frei.",
     ],
     geplant: [
-      "Einkommensteuerreformgesetz 2027: Der Entwurf der Bundesregierung sieht 45 % ab 250.000 € und 47 % ab 280.000 € Einkommen vor, schon ab 2027. Am 01.01.2027 war er nicht beschlossen. Nicht eingerechnet.",
+      "Einkommensteuerreformgesetz 2027: Der Entwurf der Bundesregierung sieht 45 % ab 250.000 € und 47 % ab 280.000 € Einkommen vor, schon ab 2027. Am 01.01.2027 nicht beschlossen, nicht eingerechnet.",
       "Gesetz zur Weiterentwicklung der Grunderwerbsteuer: Ein Entwurf des Bundesfinanzministeriums vom 23.11.2026 will ab 01.07.2027 mehr Fälle mit Anteilen besteuern und Umbauten in Konzernen breiter befreien. Nicht beschlossen, nicht eingerechnet.",
     ],
-    offen: Object.values(w.datei.werte).filter((x) => x.status === "offen").map((x) => x.text),
+    offen: Object.entries(w.datei.werte).filter(([name, x]) => x.status === "offen" && name !== "fristWochenende" && (d.eigennutzung !== null || !NUR_EIGENNUTZUNG.includes(name))).map(([, x]) => x.text),
     nichtUnterstuetzt: IMMOBILIEN_NICHT_UNTERSTUETZT,
-    quellen: [...new Map([w, saetze].flatMap((x) => Object.values(x.datei.quellen)).map((q) => [q.url, q])).values()],
+    quellen: [
+      ...Object.values(w.datei.quellen),
+      ...["kstg23", "kstg8b", "kstg27", "estg32d"].map((name) => saetze.datei.quellen[name]!),
+      ausschuettung.datei.quellen["estg3"]!,
+    ],
   };
 }
