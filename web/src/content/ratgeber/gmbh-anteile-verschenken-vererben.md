@@ -83,7 +83,7 @@ Zuerst zählt ein Verkauf unter Fremden aus dem letzten Jahr. Gibt es keinen, ni
 
 ## Häufige Fehler in den Jahren danach
 
-- **Zu viel ausschütten.** Mehr als 150.000 Euro über den Gewinnen und Einlagen dieser Jahre kostet einen Teil der Befreiung.
+- **Zu viel [ausschütten](/ratgeber/gewinn-aus-gmbh-ausschuetten).** Mehr als 150.000 Euro über den Gewinnen und Einlagen dieser Jahre kostet einen Teil der Befreiung.
 - **Den Verkauf nicht melden.** Dafür ist ein Monat Zeit, auch wenn keine Steuer entsteht. Zu niedrige Löhne meldest du spätestens sechs Monate nach Ende der Lohnfrist.
 - **Auflösen oder Kapital zurückzahlen.** Beides wirkt wie ein Verkauf.
 - **An jemanden im Ausland verschenken.** Das kann zusätzlich [Wegzugsteuer](/ratgeber/wegzugsteuer-gmbh-anteile) auslösen, und zwar beim Schenker.
@@ -91,7 +91,7 @@ Zuerst zählt ein Verkauf unter Fremden aus dem letzten Jahr. Gibt es keinen, ni
 
 ## Vererben statt verschenken
 
-Die Befreiung ist dieselbe. Wer erbt, muss den Anteil selbst in drei Monaten beim Finanzamt anzeigen. Für die Steuer auf den begünstigten Teil ist auf Antrag eine Stundung bis zu sieben Jahre möglich, das erste Jahr ohne Zinsen.
+Die Befreiung ist dieselbe. Wer erbt, muss den Anteil selbst in [drei Monaten](/ratgeber/erbfall-finanzamt-fristen) beim Finanzamt anzeigen. Für die Steuer auf den begünstigten Teil ist auf Antrag eine Stundung bis zu sieben Jahre möglich, das erste Jahr ohne Zinsen.
 
 ## Wann du Hilfe holen solltest
 

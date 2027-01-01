@@ -8,7 +8,7 @@ veroeffentlicht: "2027-01-01"
 geaendert: "2027-01-01"
 geprueft: "2027-01-01"
 lage: [familie-erbe]
-stichworte: [erbe, schenkung]
+stichworte: [erbschaft, schenkung]
 quellen:
   - text: "§ 1924 BGB: Wann Enkel ohne Testament erben"
     url: https://www.gesetze-im-internet.de/bgb/__1924.html
@@ -94,9 +94,9 @@ Ein Brief an das Finanzamt, das für die Erbschaftsteuer zuständig ist, reicht.
 - warum du erbst und wie ihr verwandt wart
 - frühere Geschenke der verstorbenen Person an dich
 
-Die Anzeige entfällt, wenn ein deutsches Gericht oder Notariat ein Testament eröffnet hat und daraus klar hervorgeht, wie ihr zueinander standet. Sie bleibt Pflicht, wenn eine Immobilie, ein Betrieb, GmbH-Anteile oder Vermögen im Ausland dabei sind.
+Die Anzeige entfällt, wenn ein deutsches Gericht oder Notariat ein Testament eröffnet hat und daraus klar hervorgeht, wie ihr zueinander standet. Sie bleibt Pflicht, wenn eine [Immobilie](/ratgeber/elternhaus-erben-steuerfrei), ein Betrieb, [GmbH-Anteile](/ratgeber/gmbh-anteile-verschenken-vererben) oder Vermögen im Ausland dabei sind.
 
-Eine Steuererklärung für die Erbschaft brauchst du nur, wenn das Finanzamt sie verlangt. Dann hast du mindestens einen Monat Zeit. So viel bleibt steuerfrei, Geschenke aus den letzten zehn Jahren zählen mit:
+Eine Steuererklärung für die Erbschaft brauchst du nur, wenn das Finanzamt sie verlangt. Dann hast du mindestens einen Monat Zeit. So viel bleibt [steuerfrei](/ratgeber/freibetrag-schenkung-erbschaft), Geschenke aus den letzten zehn Jahren zählen mit:
 
 | Wer erbt | Freibetrag |
 | --- | --- |

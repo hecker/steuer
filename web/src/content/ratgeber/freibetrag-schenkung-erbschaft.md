@@ -47,7 +47,7 @@ quellen:
 
 Ein Kind kann also von Mutter und Vater je 400.000 Euro bekommen. Bekommt es Geld von den Großeltern, gilt dafür ein eigener Freibetrag.
 
-**Im Erbfall** kommt für Ehepartner bis zu 256.000 Euro dazu, für Kinder bis 27 je nach Alter 10.300 bis 52.000 Euro. Renten für Hinterbliebene kürzen diesen Betrag.
+**Im [Erbfall](/ratgeber/erbfall-finanzamt-fristen)** kommt für Ehepartner bis zu 256.000 Euro dazu, für Kinder bis 27 je nach Alter 10.300 bis 52.000 Euro. Renten für Hinterbliebene kürzen diesen Betrag.
 
 ## Die Steuersätze
 

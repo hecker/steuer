@@ -34,7 +34,7 @@ Ja, wenn alle drei Punkte stimmen:
 2. Du warst in den letzten zwölf Jahren zusammen mindestens **sieben Jahre** in Deutschland voll steuerpflichtig.
 3. Du gibst Wohnung und gewöhnlichen Aufenthalt hier auf. Entscheidend ist, ob du noch eine Wohnung nutzen kannst. Die Abmeldung allein reicht nicht.
 
-Dasselbe gilt, wenn du Anteile an jemanden verschenkst, der nicht in Deutschland wohnt. Auch ein Umzug in ein EU-Land ist nicht ausgenommen.
+Dasselbe gilt, wenn du Anteile an jemanden [verschenkst](/ratgeber/gmbh-anteile-verschenken-vererben), der nicht in Deutschland wohnt. Auch ein Umzug in ein EU-Land ist nicht ausgenommen.
 
 ## Beispiel mit erfundenen Zahlen
 

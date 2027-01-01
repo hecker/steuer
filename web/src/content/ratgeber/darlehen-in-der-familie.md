@@ -71,7 +71,7 @@ Hol am Tag des Vertrags Angebote von Banken ein, mit gleichem Betrag, gleicher L
 | Enkel | 200.000&nbsp;€ |
 | Eltern, Geschwister, Partner ohne Trauschein | 20.000&nbsp;€ |
 
-Alle Geschenke derselben Person aus zehn Jahren zählen zusammen, auch das geschenkte Auto von vor acht Jahren. Ist dein Kind gestorben, gelten für dessen Kinder 400.000 Euro.
+Alle Geschenke derselben Person aus zehn Jahren [zählen zusammen](/ratgeber/freibetrag-schenkung-erbschaft), auch das geschenkte Auto von vor acht Jahren. Ist dein Kind gestorben, gelten für dessen Kinder 400.000 Euro.
 
 ## Was in den Vertrag gehört
 
