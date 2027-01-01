@@ -248,7 +248,7 @@ function alleHinweise({ a, steuern, zahlungen, gewinn, heute, anpassungBis }: La
     ] : []),
     ...(zuNiedrig.length > 0 ? [`Die Vorauszahlungen reichen voraussichtlich nicht: ${zuNiedrig.map((s) => `${s.name} ${alsText(s.restCent)}`).join(", ")}. Der Rest ist im Monatsbetrag enthalten. Das Finanzamt kann die Vorauszahlungen auch selbst erhöhen, dann wird ein Teil früher fällig.`] : []),
     ...(erstattung.length > 0 ? [`Voraussichtlich zu viel gezahlt wird bei: ${erstattung.map((s) => `${s.name} ${alsText(-s.restCent)}`).join(", ")}. Dieses Geld ist im Monatsbetrag nicht abgezogen, denn es kommt erst nach einem neuen Bescheid zurück.`] : []),
-    ...(gewinn < 0 ? ["Du erwartest einen Verlust. Was er in anderen Jahren bringt, rechnet das Programm hier nicht."] : []),
+    ...(gewinn < 0 ? ["Du erwartest einen Verlust. Er kann auch die Steuer anderer Jahre senken (§ 10d EStG, § 10a GewStG). Das rechnet das Programm hier nicht."] : []),
     ...(a.stand > `${a.jahr}-12-31` ? [`Das Jahr ${a.jahr} ist vorbei. Statt des Antrags kannst du auch gleich die Steuererklärung abgeben.`] : []),
     ...feiertagshinweise(zahlungen.flatMap((z) => (z.faellig === null || a.weitereZahlungen.some((x) => x.was === z.was) ? [] : [{ faellig: z.faellig }]))),
   ];

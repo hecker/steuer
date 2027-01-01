@@ -1,4 +1,3 @@
-import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { ab, auf, einkunft } from "../einkommensteuer/runden.ts";
@@ -38,7 +37,6 @@ export function schaetzeEinkommensteuer(gewinn: Cent, e: EstAnnahmen, gewst: Gew
   const betrieb = einkunft(gewinn);
   const weitere = e.weitereEinkuenfte.map((x) => einkunft(x.betrag));
   const einkuenfte = betrieb + summe(weitere);
-  if (einkuenfte < 0) throw new SteuernFehler("Nach deinen Angaben endet das Jahr zusammen mit einem Verlust. Er kann in andere Jahre übertragen werden (§ 10d EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
   const positive = summe([betrieb, ...weitere].filter((x) => x > 0));
 
   const rechne = (abzuege: Cent): { zuVersteuern: Cent; tarif: Cent; ermaessigung: Cent; steuer: Cent } => {

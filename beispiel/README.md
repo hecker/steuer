@@ -21,6 +21,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |
+| `vorauszahlungen-2027.json` | Fahrradwerkstatt verliert einen großen Kunden: Steuern geschätzt, Vorauszahlungen zu hoch, Betrag zum Zurücklegen |
+| `vorauszahlungen-atelier-2026.json` | Atelier, Schätzung mit Gewinn und Umsatzsteuer aus `atelier-2026.json` |
 | `auskunft-2027.json` | Musiklehrerin fragt das Finanzamt vorher, ob ihr Unterricht an Schulen steuerfrei ist. Ihre Ansicht ist erfunden und kein Rat |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
@@ -110,6 +112,15 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Rest:** 6.666 − 200 (20 % von 1.000 € Handwerkerlohn) = 6.466 €. Minus 8.000 € Lohnsteuer: **1.534 €** Erstattung.
 
 **Gewerbesteuer der Maklerin 2025:** Gewinn 75.712,60 €, auf volle 100 € abgerundet 75.700 €. Minus 24.500 € Freibetrag = 51.200 €, davon 3,5 % = 1.792 € Messbetrag. Mal 410 % = **7.347,20 €**, abzüglich 6.000 € Vorauszahlungen bleiben 1.347,20 €. Die Hälfte der Miete, 3.600 €, liegt weit unter 200.000 €, es kommt nichts hinzu.
+
+**Vorauszahlungen der Werkstatt 2027:** 12.000 € Gewinn in drei Monaten, hochgerechnet 48.000 €.
+
+- **Gewerbesteuer:** 48.000 − 24.500 = 23.500 €, davon 3,5 % = 822,50 €, abgerundet 822 € Messbetrag. Mal 400 % = **3.288 €**, je Termin 822 € statt 1.900 €.
+- **Einkommensteuer:** 48.000 − 9.000 = 39.000 € zu versteuern, nach Tarif 6.894 €. Minus 3.288 € Anrechnung = **3.606 €**, je Termin 901 € statt 3.000 €.
+- **Zurücklegen:** Offen sind 3 × 3.000 + 3 × 1.900 + 4 × 1.500 = 20.700 €. Minus 2.000 € auf der Seite, geteilt durch 9 Monate = 2.077,78 €, aufgerundet **2.078 €** im Monat.
+- **Zahlungstag:** Der 15.05.2027 ist ein Samstag, der 17.05. Pfingstmontag. Die Gewerbesteuer ist am **18.05.2027** fällig.
+
+**Vorauszahlungen des Ateliers 2026:** 2.920 € laufender Gewinn bis März, minus 100 € für das ganze Jahr, plus 30.000 € Annahme = 32.820 €. Minus 7.000 € Abzüge = 25.820 €, Steuer **3.068 €**, je Termin 767 € statt 1.500 €. Zurücklegen: 672,60 + 3 × 1.500 + 3 × 1.200 = 8.772,60 €, geteilt durch 9 = 974,73 €, aufgerundet **975 €**.
 
 **Bescheid an die Maklerin:** Ohne 300 € Spenden gilt der Pauschbetrag von 36 €.
 
