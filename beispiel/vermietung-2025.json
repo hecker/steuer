@@ -57,10 +57,8 @@
     {"text": "Neue Gastherme", "art": "instandsetzung", "bezahlt": "2025-10-10", "leistung": "2025-10-08", "betrag": "5950,00", "netto": "5000,00", "verteilenAufJahre": 5},
     {"text": "Armatur im Bad", "art": "instandsetzung", "bezahlt": "2025-03-20", "leistung": "2025-03-12", "betrag": "178,50", "netto": "150,00", "verteilenAufJahre": 1}
   ],
-  "weitereArbeiten": [
-    {"text": "Maler 2024", "leistung": "2024-08-20", "netto": "2400,00"}
-  ],
+  "weitereArbeiten": [],
   "erhaltungFrueher": [
-    {"jahr": 2024, "betrag": "2856,00", "jahre": 3}
+    {"jahr": 2024, "betrag": "2856,00", "jahre": 3, "netto": "2400,00"}
   ]
 }

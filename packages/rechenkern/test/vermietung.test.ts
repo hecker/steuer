@@ -76,7 +76,7 @@ test("Degressive Abschreibung: 5 % vom Restwert, nur mit den Stichtagen", () => 
 });
 
 test("Nachträgliche Kosten erhöhen die Abschreibung, als wären sie am Jahresanfang bezahlt", () => {
-  // 2 % × (100.000 + 12.000) = 2.240
+  // 2 % × (100.000 + 12.000) = 2.240. Zehn Jahre nach dem Kauf fragt das Programm nicht nach einer Erweiterung.
   const a = mit((d) => { d.gebaeude.nachtraeglicheKosten = [{ text: "Anbau", jahr: 2025, betrag: "12000,00", kaufnah: false }]; });
   assert.equal(a.abschreibung.gebaeudeCent, 224000);
 });
@@ -107,6 +107,74 @@ test("Arbeiten über der 15-%-Grenze laufen über die Abschreibung", () => {
   assert.equal(mit(gekauft).abschreibung.gebaeudeCent, 247600); // 2 % × 123.800
   fehler((d) => { gekauft(d); d.erhaltung = [reparatur()]; }, /Betroffen: „Dach“/); // Dann gehört auch die kleine Reparatur dazu.
   fehler((d) => { gekauft(d); Object.assign(umbau, { netto: "15000,00" }); }, /„kaufnah“ falsch/);
+});
+
+/** Kauf 01.07.2024 für 160.000 €, Grenze 24.000 €, Miete 12 × 800 = 9.600 €. Erfunden. */
+const neuGekauft = (d: Roh): void => {
+  Object.assign(d.gebaeude, { fertigstellungsjahr: 1995, uebergang: "2024-07-01", gebaeudekosten: "160000,00", bisherAbgeschrieben: "1600,00" });
+  d.einnahmen[0].betrag = "800,00";
+};
+const besser = (mehr: Roh = {}): Roh => ({ text: "Bad, Heizung, Fenster", jahr: 2025, betrag: "23800,00", kaufnah: false, erweiterung: false, leistung: "2025-03-01", netto: "20000,00", ...mehr });
+
+test("15-%-Grenze: wesentliche Verbesserungen zählen mit, Erweiterungen nicht", () => {
+  const maler = reparatur({ text: "Maler", betrag: "11900,00", netto: "10000,00" });
+  // 20.000 + 10.000 = 30.000 > 24.000. Früher kam hier still ein Verlust von 9.600 − 3.676 − 11.900 = −5.976 € heraus.
+  fehler((d) => { neuGekauft(d); d.gebaeude.nachtraeglicheKosten = [besser()]; d.erhaltung = [maler]; }, /netto 30\.000,00 €.*\n?.*Betroffen: „Maler“/s);
+  // Wie gemeldet eingetragen: 2 % × (160.000 + 23.800 + 11.900) = 3.914. 9.600 − 3.914 = 5.686
+  const richtig = mit((d) => { neuGekauft(d); d.gebaeude.nachtraeglicheKosten = [besser(), besser({ text: "Maler", betrag: "11900,00", netto: "10000,00", kaufnah: true, erweiterung: undefined })]; });
+  assert.equal(richtig.ueberschussCent, 568600);
+  assert.equal(richtig.kaufnah?.bisherCent, 3000000);
+  // Ein Anbau zählt nicht: 9.600 − 3.676 − 11.900 = −5.976
+  const anbau = mit((d) => { neuGekauft(d); d.gebaeude.nachtraeglicheKosten = [{ text: "Anbau", jahr: 2025, betrag: "23800,00", kaufnah: false, erweiterung: true }]; d.erhaltung = [maler]; });
+  assert.deepEqual([anbau.ueberschussCent, anbau.kaufnah?.bisherCent], [-597600, 1000000]);
+  // Genau 24.000 € geht, ein Cent mehr nicht.
+  const genau = mit((d) => { neuGekauft(d); d.gebaeude.nachtraeglicheKosten = [besser({ netto: "14000,00" })]; d.erhaltung = [maler]; });
+  assert.equal(genau.kaufnah?.bisherCent, 2400000);
+  assert.ok(genau.hinweise.some((h) => h.includes("„Bad, Heizung, Fenster“") && h.includes("Rn. 77")));
+  fehler((d) => { neuGekauft(d); d.gebaeude.nachtraeglicheKosten = [besser({ netto: "14000,01" })]; d.erhaltung = [maler]; }, /mehr als 15 %/);
+  // Nach dem letzten Tag der drei Jahre zählt die Verbesserung nicht mehr.
+  const spaet = (leistung: string) => (d: Roh): void => { neuGekauft(d); Object.assign(d.gebaeude, { uebergang: "2022-07-01", bisherAbgeschrieben: "8000,00", nachtraeglicheKosten: [besser({ leistung })] }); d.erhaltung = [maler]; };
+  fehler(spaet("2025-07-01"), /mehr als 15 %/);
+  assert.equal(mit(spaet("2025-07-02")).kaufnah?.bisherCent, 1000000);
+});
+
+test("15-%-Grenze: fehlende Angaben zu späteren Kosten fragt das Programm nach", () => {
+  const ohne = (feld: string) => (d: Roh): void => { neuGekauft(d); const b = besser(); delete b[feld]; d.gebaeude.nachtraeglicheKosten = [b]; };
+  fehler(ohne("erweiterung"), /„erweiterung“ fehlt/);
+  fehler(ohne("leistung"), /„leistung“/);
+  fehler(ohne("netto"), /„netto“/);
+  fehler((d) => { neuGekauft(d); d.gebaeude.nachtraeglicheKosten = [besser({ netto: "23800,01" })]; }, /höher als „betrag“/);
+  // Gefragt wird bis ein Jahr nach dem Ende am 01.07.2024, danach nicht mehr.
+  const gekauft = (uebergang: string, bisher: string) => (d: Roh): void => { neuGekauft(d); Object.assign(d.gebaeude, { uebergang, bisherAbgeschrieben: bisher, nachtraeglicheKosten: [{ text: "Bad", jahr: 2025, betrag: "1000,00", kaufnah: false }] }); };
+  fehler(gekauft("2021-07-01", "11200,00"), /„erweiterung“ fehlt/);
+  assert.equal(mit(gekauft("2020-07-01", "14400,00")).abschreibung.gebaeudeCent, 322000); // 2 % × 161.000
+});
+
+test("15-%-Grenze: früher verteilte Reparaturen zählen mit", () => {
+  const frueher = (mehr: Roh) => (d: Roh): void => { neuGekauft(d); d.erhaltungFrueher = [{ jahr: 2024, betrag: "35700,00", jahre: 3, ...mehr }]; };
+  fehler(frueher({}), /„netto“ fehlt: .*bis zum 01\.07\.2027/);
+  fehler(frueher({ netto: "30000,00" }), /netto 30\.000,00 €.*Betroffen: verteilte Reparaturen aus 2024/s);
+  fehler(frueher({ netto: "35700,01" }), /höher als „betrag“/);
+  // Nur Ausnahmen, z. B. ein später entstandener Schaden: 35.700 / 3 = 11.900
+  const schaden = mit(frueher({ netto: "0,00" }));
+  assert.deepEqual([cent(schaden, "erhaltungVor1"), schaden.kaufnah?.bisherCent], [1190000, 0]);
+  // 20.000 früher und 4.000 jetzt sind genau 24.000. Ein Cent mehr bricht ab.
+  const dazu = (netto: string) => (d: Roh): void => { frueher({ netto: "20000,00" })(d); d.erhaltung = [reparatur({ betrag: "4760,01", netto })]; };
+  assert.equal(mit(dazu("4000,00")).kaufnah?.bisherCent, 2400000);
+  fehler(dazu("4000,01"), /„Dach“, verteilte Reparaturen aus 2024/);
+  // Auch wenn die drei Jahre 2024 endeten: Der Abzug 2025 wäre trotzdem falsch.
+  fehler((d) => { frueher({ netto: "30000,00" })(d); Object.assign(d.gebaeude, { uebergang: "2021-07-01", bisherAbgeschrieben: "11200,00" }); }, /mehr als 15 %/);
+  // „netto“ gilt schon nur für den vermieteten Teil, die Grenze ebenso: 15 % × 160.000 × 50 % = 12.000
+  const halb = (netto: string) => (d: Roh): void => { frueher({ netto })(d); d.wohnflaeche.vermietet = "50,00"; };
+  assert.equal(mit(halb("12000,00")).kaufnah?.bisherCent, 1200000);
+  fehler(halb("12000,01"), /mehr als 15 %/);
+});
+
+test("15-%-Grenze: Übergang am 29. Februar endet am 28. Februar (§ 188 Abs. 2 und 3 BGB)", () => {
+  const schalt = (leistung: string) => (d: Roh): void => { Object.assign(d.gebaeude, { uebergang: "2024-02-29", bisherAbgeschrieben: "1833,33" }); d.weitereArbeiten = [{ text: "Fenster", leistung, netto: "1000,00" }]; };
+  const a = mit(schalt("2027-02-28"));
+  assert.deepEqual([a.kaufnah?.bis, a.kaufnah?.bisherCent], ["2027-02-28", 100000]);
+  assert.equal(mit(schalt("2027-03-01")).kaufnah?.bisherCent, 0);
 });
 
 test("Verteilte Reparaturen: gleiche Raten, das letzte Jahr nimmt den Rest", () => {

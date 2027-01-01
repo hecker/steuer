@@ -83,7 +83,15 @@ export interface Vermietung {
     abschreibung: "linear" | "degressiv";
     /** Abschreibung aller Vorjahre für das ganze Gebäude */
     bisherAbgeschrieben: Cent;
-    nachtraeglich: { text: string; jahr: number; betrag: Cent; kaufnah: Kaufnah | null }[];
+    nachtraeglich: {
+      text: string;
+      jahr: number;
+      betrag: Cent;
+      /** true: wegen der 15-%-Grenze nicht sofort abziehbar */
+      kaufnah: boolean;
+      /** Zählt für die 15-%-Grenze, auch eine wesentliche Verbesserung. null bei Erweiterungen und lange nach dem Kauf */
+      arbeiten: Kaufnah | null;
+    }[];
   };
   wohnungen: { name: string; vereinbart: Cent; ortsueblich: Cent; angehoerige: boolean }[];
   einnahmen: Geldbewegung<MietEinnahmeArt>[];
@@ -91,6 +99,7 @@ export interface Vermietung {
   fahrten: { text: string; datum: Tag; kilometer: number; zuordnung: Zuordnung }[];
   erhaltung: Erhaltung[];
   weitereArbeiten: Kaufnah[];
-  erhaltungFrueher: { jahr: number; betrag: Cent; jahre: number }[];
+  /** `netto`: nur vermieteter Teil und nur, was für die 15-%-Grenze zählt */
+  erhaltungFrueher: { jahr: number; betrag: Cent; jahre: number; netto: Cent }[];
   hinweise: string[];
 }

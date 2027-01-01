@@ -167,7 +167,7 @@ export function berechneAltersvorsorgedepot(inhalt: string): Altersvorsorgevergl
       "Der Antrag auf die Zulage muss spätestens bis Ende des zweiten Jahres nach dem Beitragsjahr beim Anbieter sein.",
       ...(ohneZulage ? ["Unter 120 € Beitrag im Jahr gibt es keine Zulage."] : []),
       ...(d.kinder.length > 0 ? ["Die Kinderzulage bekommt nur eine Person. Bei verheirateten Eltern verschiedenen Geschlechts ist das die Mutter, wenn beide nichts anderes beantragen."] : []),
-      ...(d.foerdergruppe === "selbststaendig" ? ["Selbständige bekommen die Förderung nur für Jahre mit Gewinneinkünften und abgegebener Steuererklärung."] : []),
+      ...(d.foerdergruppe === "selbststaendig" ? ["Selbständige bekommen die Förderung nur für Jahre mit Einkünften aus Gewerbe oder selbständiger Arbeit und mit abgegebener Steuererklärung. Land- und Forstwirtschaft zählt dafür nicht (§ 10a Abs. 1 Satz 5 Nr. 1 EStG)."] : []),
       ...(d.foerdergruppe === "besoldung" || d.foerdergruppe === "versorgungswerk" ? ["Du musst bis Ende des Beitragsjahres bei der zuständigen Stelle in die Datenübermittlung einwilligen, sonst gibt es keine Förderung."] : []),
     ],
     nichtUnterstuetzt: ALTERSVORSORGE_NICHT_UNTERSTUETZT, quellen: Object.values(w.datei.quellen),

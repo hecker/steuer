@@ -169,7 +169,7 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 - **Reparaturen:** Armatur 178,50 €, Gastherme 5.950 / 5 = 1.190,00 €, Maler aus 2024 2.856 / 3 = 952,00 €.
 - **Übrige Kosten:** umgelegt 12 × 145 + 120 = 1.860,00 €, Verwaltung 12 × 25 = 300,00 €, Fahrten 168 km × 0,30 € = 50,40 €.
 - **Überschuss:** 11.340,00 − 10.730,90 = **609,10 €**. In ganzen Euro, zu deinen Gunsten gerundet: 11.340 − 10.732 = 608 €.
-- **15-%-Grenze:** Arbeiten seit dem Kauf netto 2.400 + 5.000 + 150 = 7.550 € von 24.000 €.
+- **15-%-Grenze:** Arbeiten seit dem Kauf netto 2.400 (Maler 2024, unter `erhaltungFrueher`) + 5.000 + 150 = 7.550 € von 24.000 €.
 
 **Angestellte, Anlage N 2026:**
 

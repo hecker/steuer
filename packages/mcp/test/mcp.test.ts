@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -114,8 +114,8 @@ test("Außerhalb des Ordners ist nichts lesbar, auch nicht über Links", async (
   }
   for (const datei of pfade) {
     // Alle Wege, auf denen ein Befehl Dateien liest. Jeder Pfad einmal, die wichtigsten auf jedem Weg.
-    const wege = [["pruefen", { datei }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }]] as const;
-    for (const [name, werte] of /^\.\.\/|^link/.test(datei) ? wege : wege.slice(0, 1)) {
+    const wege = [["pruefen", { datei }], ["rechnung", { datei }], ["konto", { datei: "konto/buchungen-2026.json", auszug: [datei] }], ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: datei }], ["gmbh", { datei: "gmbh-2026.json", angaben: datei }], ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", datei] }]] as const;
+    for (const [name, werte] of /^\.\.\/|^link|^\.versteckt/.test(datei) || datei === join(basis, "privat.json") ? wege : wege.slice(0, 1)) {
       const { text, isError } = await v.rufe(name, werte);
       assert.ok(isError, `${name} ${datei}`);
       assert.match(text, /nur im freigegebenen Ordner|Versteckte Dateien|nicht erlaubt|Symbolische Links|lässt sich nicht lesen/, `${name} ${datei}`);
@@ -249,9 +249,12 @@ test("Ohne Eingabe endet der Server, falsche Ordner lehnt er ab", async () => {
   assert.equal(start().status, 2);
   assert.equal(start(join(basis, "fehlt")).status, 1);
   assert.equal(start(join(basis, "privat.json")).status, 1);
-  for (const zuGross of [homedir(), resolve(homedir(), "..")]) {
-    const { status, stderr } = start(zuGross);
-    assert.equal(status, 1);
-    assert.match(stderr, /ganzer Benutzerordner/);
+  // Dieselben Ordner in anderer Schreibweise. Wo das Dateisystem sie unterscheidet, gibt es sie nicht.
+  const zuGross = [homedir(), resolve(homedir(), "..")].flatMap((p) => [p, p.toLowerCase(), p.toUpperCase()]);
+  if (process.platform === "darwin") zuGross.push("/System", "/System/Volumes/Data", `/System/Volumes/Data${homedir()}`);
+  for (const pfad of zuGross.filter((p) => existsSync(p))) {
+    const { status, stderr } = start(pfad);
+    assert.equal(status, 1, pfad);
+    assert.match(stderr, /ganzer Benutzerordner/, pfad);
   }
 });

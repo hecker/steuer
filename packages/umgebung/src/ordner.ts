@@ -2,8 +2,8 @@
  * Zugriff von App und MCP-Server auf Dateien des Nutzers. Nur lesen, nur im gewählten Ordner, nie über symbolische Links.
  * In der App nennt der Browser nie einen Pfad, der geöffnet wird: Er wählt nur aus dem, was `durchsuche` gefunden hat.
  */
-import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readdirSync, realpathSync } from "node:fs";
-import { join, sep } from "node:path";
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { join, parse, relative, sep } from "node:path";
 
 const MAX_TIEFE = 6;
 const MAX_EINTRAEGE = 50_000;
@@ -27,6 +27,27 @@ export function oeffneOrdner(pfad: string): string {
   const wurzel = realpathSync(pfad);
   if (!lstatSync(wurzel).isDirectory()) throw new Lesefehler("Das ist kein Ordner.");
   return wurzel;
+}
+
+/**
+ * Ist `innen` derselbe Ordner wie `aussen` oder liegt er darin? Verglichen wird der Ordner auf der Platte, nicht sein Name:
+ * Mac und Windows öffnen „/users/ich“ und „/Users/ich“ gleich, und manche Ordner sind auch auf einem zweiten Weg erreichbar.
+ */
+export function enthaelt(aussen: string, innen: string): boolean {
+  const kennung = (pfad: string): string | null => {
+    try {
+      const s = statSync(pfad, { bigint: true });
+      return `${s.dev}-${s.ino}`;
+    } catch {
+      return null;
+    }
+  };
+  const voll = realpathSync.native(innen);
+  const gesucht = kennung(voll);
+  const teile = relative(parse(voll).root, voll).split(sep).filter((t) => t !== "");
+  // Auf dem Mac liegen die Ordner der Nutzer zusätzlich unter „/System/Volumes/Data“.
+  const wege = process.platform === "darwin" ? [teile, ["System", "Volumes", "Data", ...teile]] : [teile];
+  return gesucht !== null && wege.some((weg) => Array.from({ length: weg.length + 1 }, (_, ab) => join(aussen, ...weg.slice(ab))).some((pfad) => kennung(pfad) === gesucht));
 }
 
 export function durchsuche(wurzel: string): Inhalt {

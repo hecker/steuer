@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { eingabepfad, ermittleStand, fehlerhaftText, standText } from "../src/index.ts";
+import { eingabepfad, enthaelt, ermittleStand, fehlerhaftText, standText } from "../src/index.ts";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const git = (ordner: string, ...args: string[]): string =>
@@ -79,4 +79,22 @@ test("Pfade: „~“ steht für den eigenen Ordner, auch mit Rückstrich", () =>
   assert.equal(eingabepfad("~/Steuern"), join(homedir(), "Steuern"));
   if (process.platform === "win32") assert.equal(eingabepfad("~\\Steuern"), join(homedir(), "Steuern"));
   assert.equal(eingabepfad("~x"), resolve(process.env["INIT_CWD"] ?? process.cwd(), "~x"));
+});
+
+test("Ordner enthält einen anderen, unabhängig von Schreibweise und Umweg", () => {
+  const basis = mkdtempSync(join(tmpdir(), "steuern-enthaelt-"));
+  try {
+    const [nutzer, ich, steuern] = [join(basis, "Nutzer"), join(basis, "Nutzer/Ich"), join(basis, "Nutzer/Ich/Steuern")];
+    mkdirSync(steuern, { recursive: true });
+    mkdirSync(join(basis, "Nutzer/Ichbin"));
+    for (const aussen of [resolve(basis, "/"), basis, nutzer, ich]) assert.equal(enthaelt(aussen, ich), true, aussen);
+    for (const aussen of [steuern, join(basis, "Nutzer/Ichbin")]) assert.equal(enthaelt(aussen, ich), false, aussen);
+    // Mac und Windows: dieselben Ordner, anders geschrieben
+    for (const anders of [join(basis, "nutzer"), join(basis, "NUTZER/iCH")]) if (existsSync(anders)) assert.equal(enthaelt(anders, ich), true, anders);
+    symlinkSync(nutzer, join(basis, "umweg"), process.platform === "win32" ? "junction" : "dir");
+    assert.equal(enthaelt(join(basis, "umweg"), ich), true);
+    assert.equal(enthaelt(ich, join(basis, "umweg/Ich")), true);
+  } finally {
+    rmSync(basis, { recursive: true, force: true });
+  }
 });

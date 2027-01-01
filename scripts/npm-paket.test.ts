@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { type Stand, ermittleStand } from "@steuern/umgebung";
 import { alsJavaScript, bauePaket, npm, ohnePnpm, packe } from "./npm-paket.ts";
@@ -100,6 +100,17 @@ test("Paket: Befehl, App, MCP-Server, Skills und Lizenz sind dabei, Tests und Ty
   const skills = readdirSync(join(wurzel, ".agents/skills"));
   assert.ok(skills.length > 0);
   for (const name of skills) assert.doesNotMatch(readFileSync(join(installiert, ".agents/skills", name, "SKILL.md"), "utf8"), /pnpm|im Ordner dieses Repos/, name);
+});
+
+test("Paket: Verweise führen zu einer Datei im Paket oder zu GitHub", () => {
+  const seiten = readdirSync(installiert, { recursive: true, encoding: "utf8" }).filter((d) => d.endsWith(".md"));
+  assert.ok(seiten.length > 20);
+  const tot = seiten.flatMap((seite) => [...readFileSync(join(installiert, seite), "utf8").matchAll(/\]\((?![a-z]+:|#)([^)\s#]+)/g)]
+    .filter(([, verweis]) => !existsSync(resolve(installiert, dirname(seite), verweis!))).map(([, verweis]) => `${seite}: ${verweis}`));
+  assert.deepEqual(tot, []);
+  assert.match(readFileSync(join(installiert, "docs/mcp.md"), "utf8"), /\]\(https:\/\/github\.com\/hecker\/steuern\/blob\/main\/README\.md#von-hand-einrichten\)/);
+  assert.match(readFileSync(join(installiert, "docs/vermietungsdatei.md"), "utf8"), /\]\(\.\.\/packages\/rechenkern\/src\/vermietung\/format\.js\)/);
+  assert.match(readFileSync(join(installiert, "README.md"), "utf8"), /Nicht jeder Fall geht/);
 });
 
 test("JavaScript: Typen weg, Verweise angepasst", () => {
