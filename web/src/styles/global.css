@@ -247,7 +247,7 @@ section {
   border-radius: 0.75rem;
 }
 
-/* Die Agenten stehen als flache Zeilen da: feine Linie, Logo links. Unter der Maus bekommen sie die kräftige Kontur. */
+/* Die Agenten sind Links wie alle anderen auf der Seite, nur mit Logo davor. */
 .auftrag {
   display: grid;
   gap: 1rem;
@@ -255,30 +255,18 @@ section {
 
 .agenten {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0 1.5rem;
 }
 
 .agenten a {
   position: relative;
   display: flex;
-  gap: 0.7rem;
+  gap: 0.6rem;
   align-items: center;
-  height: 100%;
-  min-height: 3.25rem;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--linie);
-  border-radius: 0.75rem;
+  width: fit-content;
+  min-height: 2.75rem;
   font-weight: 500;
-  line-height: 1.3;
-  text-decoration: none;
-}
-
-.agenten a:hover,
-.agenten a:focus-visible,
-.agenten [data-fertig] {
-  border-color: var(--kontur);
-  color: inherit;
 }
 
 .logo {
@@ -298,24 +286,27 @@ section {
 
 .agenten .logo {
   flex: none;
-  width: 1.5rem;
-  transition: transform 0.2s ease-out;
+  width: 1.25rem;
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.15s;
+}
+
+/* Nach dem Klick steht kurz der Haken an der Stelle des Logos. */
+.agenten [data-fertig] .logo {
+  opacity: 0;
 }
 
 .agenten a:hover .logo {
-  transform: translateY(-2px);
-}
-
-.agenten a:active .logo {
-  transform: scale(0.94);
+  transform: translateY(-1px);
 }
 
 .agenten .haken {
   position: absolute;
   top: 50%;
-  right: 0.8rem;
-  width: 1.125rem;
-  margin-top: -0.5625rem;
+  left: 0;
+  width: 1.25rem;
+  margin-top: -0.625rem;
   fill: none;
   stroke: var(--akzent);
   stroke-width: 2;
@@ -349,7 +340,7 @@ section {
   background: var(--akzent);
 }
 
-/* Das Wort „Prompt“ im Satz kopiert den Text. Darüber steht bei Maus und Fokus „kopieren“, danach kurz „kopiert“ mit Haken. */
+/* Das Wort „Prompt“ im Satz kopiert den Text. Danach steht kurz „kopiert“ darüber. */
 .wort {
   position: relative;
   white-space: nowrap;
@@ -364,60 +355,48 @@ section {
   color: inherit;
   font: inherit;
   text-decoration: underline dotted var(--strich);
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
   transform: none;
 }
 
-.auftrag .kopieren:hover,
-.wort[data-fertig] .kopieren {
+.auftrag .kopieren:hover {
   color: var(--akzent);
   text-decoration-color: currentColor;
 }
 
-.wort[data-fertig] .kopieren {
-  text-decoration-style: solid;
-}
-
 .blase {
   position: absolute;
-  bottom: calc(100% + 0.3rem);
-  left: 50%;
+  right: 0;
+  bottom: calc(100% + 0.15rem);
   display: flex;
   gap: 0.25rem;
   align-items: center;
-  padding: 0.15rem 0.55rem;
-  border-radius: 0.5rem;
-  background: var(--text);
-  color: var(--grund);
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--linie);
+  border-radius: 0.4rem;
+  background: var(--grund);
+  color: var(--leise);
   font-size: 0.8125rem;
-  font-weight: 500;
   line-height: 1.5;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 0.25rem);
+  transform: translateY(0.2rem);
   transition:
     opacity 0.15s,
     transform 0.15s ease-out;
 }
 
-.blase [role='status']:empty::before {
-  content: 'kopieren';
-}
-
-.wort:hover .blase,
-.kopieren:focus-visible + .blase,
 .wort[data-fertig] .blase {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: none;
 }
 
 .blase .haken {
-  display: none;
-  width: 0.9rem;
+  width: 0.8rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.5;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -425,7 +404,6 @@ section {
 }
 
 .wort[data-fertig] .haken {
-  display: block;
   animation: haken 0.3s 0.1s ease-out forwards;
 }
 
@@ -708,21 +686,6 @@ address {
   }
 }
 
-@media (max-width: 40rem) {
-  .agenten {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .agenten a {
-    gap: 0.55rem;
-    padding-inline: 0.75rem;
-    font-size: 0.9375rem;
-  }
-
-  .agenten .logo {
-    width: 1.25rem;
-  }
-}
 
 @media (max-width: 24rem) {
   table,
