@@ -278,6 +278,13 @@ test("Firmenanteil zusammen mit Immobilien oder Steuer im Ausland bricht ab", ()
   bricht(firma(2_000_000), /zusammen mit „ausland“ wird nicht unterstützt.*Weglassen darfst du/, { auslandsvermoegen: true, ausland: { vermoegen: [haus], steuern: [] } });
 });
 
+test("Firmenanteil: Die Zeilen der Steuererklärung brechen ab, eine Adoption ändert nur das Verhältnis", () => {
+  bricht(firma(2_000_000), /„erklaerung“ zusammen mit „firmenanteil“ wird nicht unterstützt/, { erklaerung: { erwerbAls: "schenkung" } });
+  const adoption = { wer: "empfaenger", wirkung: "kind", familie: "neue", am: "2010-05-03", deutschesGericht: true, aufgehoben: false, weitereAdoption: false };
+  // Wie jedes Kind: 600.000 − 400.000 = 200.000 €, 11 %
+  assert.equal(rechne(firma(4_000_000), { adoption }).steuerCent, 2_200_000);
+});
+
 test("Was nicht sicher geht, bricht ab", () => {
   for (const [frage, text] of Object.entries(FIRMENANTEIL_AUSSCHLUESSE)) assert.throws(() => rechne(firma(1_000_000, { ausschluss: { ...nein(FIRMENANTEIL_AUSSCHLUESSE), [frage]: true } })), (x) => x instanceof SteuernFehler && x.message.includes(text), frage);
   bricht(firma(1_000_000), /nur mit Notar/, { urkunde: "keine" });

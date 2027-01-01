@@ -1,6 +1,6 @@
 # Die Schenkungsdatei
 
-Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json), [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json) und [Erbe mit Witwenrente und Ferienhaus in Spanien](../beispiel/erbfall-ausland-2026.json).
+Eine JSON-Datei je Schenkung oder Erbfall und je Person, die etwas bekommt. Fertige Beispiele: [Geld](../beispiel/schenkung-2026.json), [Mietshaus mit Nießbrauch](../beispiel/schenkung-immobilie-2027.json), [GmbH-Anteil](../beispiel/schenkung-firmenanteil-2026.json), [Erbe des Ehepartners mit Hausrat und Zugewinn](../beispiel/erbfall-ehepartner-2025.json), [Erbe mit Witwenrente und Ferienhaus in Spanien](../beispiel/erbfall-ausland-2026.json) und [Erbe nach einer Adoption, mit den Zeilen der Steuererklärung](../beispiel/erbfall-erklaerung-2026.json).
 
 ```sh
 pnpm steuern schenkung <datei>               # Steuer, Freibetrag, Frist für die Anzeige
@@ -37,11 +37,51 @@ Auch eine geplante Schenkung lässt sich so durchrechnen: `am` darf dann in der 
 | `ausland` | Immobilien im Ausland und die Steuer dort, siehe unten. Geht nicht zusammen mit `firmenanteil`. Sonst weglassen |
 | `abzuege` | Liste mit `was` und `betrag`, sonst `[]`. Bei einer Schenkung Gegenleistungen und Kosten für Notar oder Register, die du trägst. Im Erbfall Schulden, Vermächtnisse und geltend gemachte Pflichtteile. Mit `immobilien`, `firmenanteil` oder `ausland` braucht jeder Eintrag auch `art`, siehe [unten](#art-bei-abzuege) |
 | `fruehere` | frühere Schenkungen derselben Person, sonst `[]` |
+| `adoption` | Gab es zwischen beiden eine Adoption: geführte Fragen zum Verhältnis, siehe unten. Sonst weglassen |
+| `erklaerung` | Zeigt die Zeilen der amtlichen Steuererklärung, siehe unten. Nur nötig, wenn das Finanzamt sie verlangt |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
 
 Mögliche Werte für `verhaeltnis`: `ehepartner`, `kind` (auch Stief- und Adoptivkind), `enkel` (auch Stief- und Adoptivkind eines Kindes oder Stiefkindes), `enkel-elternteil-verstorben`, `urenkel`, `eltern-grosseltern`, `geschwister`, `nichte-neffe` (Kind, Stief- oder Adoptivkind von Bruder oder Schwester), `stiefelternteil`, `schwiegerkind` (auch Ehepartner eines Stiefkindes), `schwiegereltern`, `frueherer-ehepartner`, `sonstige`. Großnichte, Großneffe, Cousin und Partner ohne Trauschein sind `sonstige`.
 
 Offen: Lebt das Kind nicht mehr und geht es um sein Stiefkind, ist uns keine amtliche Aussage bekannt, ob der Freibetrag 200.000 € oder 400.000 € beträgt. Kläre das mit einer Steuerberatung.
+
+## `adoption`
+
+Das Programm prüft, ob `verhaeltnis` trotz oder wegen einer Adoption gilt. Passt es nicht, bricht es ab und nennt das richtige oder den Grund.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `wer` | wer adoptiert wurde: `"empfaenger"`, `"geber"` (Schenker oder Verstorbener) oder `"dazwischen"`: jemand, über den beide verwandt sind, z. B. die Mutter bei Oma und Enkel |
+| `wirkung` | `"kind"` bei der Adoption eines Minderjährigen, `"erwachsen"` bei einem Erwachsenen, `"erwachsen-stark"`, wenn im Beschluss § 1772 BGB steht |
+| `familie` | über welche Familie beide verwandt sind: `"neue"`, in die adoptiert wurde, oder `"bisherige"` |
+| `am` | Tag, an dem der Beschluss dem Adoptierenden zugestellt wurde. Ab 1977 |
+| `deutschesGericht` | `false` bei einem Gericht oder einer Behörde im Ausland oder in der DDR. Das bricht ab |
+| `aufgehoben`, `weitereAdoption` | `true` bricht ab |
+| `nurStiefkind` | `true`, wenn das Verhältnis nur über ein Stiefkind besteht. Das bricht ab, wo die Adoption eine solche Verbindung löst oder nicht herstellt. Weiter gerechnet wird bei der Adoption eines Kindes über die neue Familie, bei der eines Erwachsenen über die bisherige und bei `sonstige`. Nötig ist das Feld bei `kind`, `enkel`, `enkel-elternteil-verstorben`, `urenkel` und `nichte-neffe` über die bisherige Familie, außer bei `"erwachsen"`, und bei `"erwachsen"` mit `"neue"` und `"dazwischen"` |
+| `mitAdoptierendem` | nur bei `"erwachsen"` und `"neue"`: `true`, wenn `von` oder `an` selbst adoptiert hat |
+
+| Fall | Was gilt |
+| --- | --- |
+| Kind adoptiert, neue Familie | wie ein leibliches Kind, mit allen Verwandten (§ 1754 BGB) |
+| Kind adoptiert, bisherige Familie | Steuerklasse und Freibetrag bleiben für Kinder, Enkel, Eltern, Großeltern, Geschwister, Nichten und Neffen (§ 15 Abs. 1a ErbStG). Bei Stief- und Schwiegerverwandten, auch Stiefkindern, bricht das Programm ab |
+| Erwachsener adoptiert, neue Familie | verwandt nur mit dem Adoptierenden, auch die Kinder und Enkel des Adoptierten. Sonst `sonstige` (§ 1770 Abs. 1 BGB) |
+| Erwachsener adoptiert, bisherige Familie | bleibt, wie es war (§ 1770 Abs. 2 BGB) |
+
+## `erklaerung`
+
+Geht nicht zusammen mit `firmenanteil`.
+
+`{ "erwerbAls": "…" }` mit `"schenkung"`, im Erbfall mit `"alleinerbe"`, `"miterbe"`, `"vermaechtnis"`, `"vertrag"` (z. B. Lebensversicherung), `"pflichtteil"` oder `"sonstiges"`. Dann nennt das Ergebnis Vordruck, Zeile und Betrag in vollen Euro. Die Zeilen sind an den Vordrucken aus Bayern und Niedersachsen geprüft. Ausfüllen und abgeben musst du selbst.
+
+Damit braucht jeder Eintrag ein Feld `formular`, das sagt, wohin er gehört:
+
+| Wer | `positionen` | `abzuege` |
+| --- | --- | --- |
+| Schenkung | `wertpapiere`, `bankguthaben`, `bausparen`, `kapitalforderung` (z. B. Darlehen), `zinsen`, `forderung`, `versicherung`, `bargeld`, `edelmetalle`, `rechte`, `anderes` | `nebenkosten`, `steuerberatung`, `schuld`, `gegenleistung` |
+| Erbe | dieselben, dazu `steuererstattung`, `vertrag` (Versicherung direkt an dich), bei `miterbe` auch `vermaechtnis` | `darlehen`, `steuerschuld`, `sonstige`, `vermaechtnis`, `pflichtteil` |
+| alle anderen | kein Feld, alles steht in einer Zeile | `schuld`, `vermaechtnis` |
+
+Ein Miterbe bekommt für den Nachlass nur die Zeilen ohne Betrag: Dort gehört der Wert des ganzen Nachlasses hin, den die Datei nicht kennt. „offen“ heißt: Die Zeile musst du selbst suchen. Die Anlagen zu Familienheim, vermieteten Wohnungen und Bedarfswerten nennt das Programm nur mit Namen.
 
 ## Nur im Erbfall
 

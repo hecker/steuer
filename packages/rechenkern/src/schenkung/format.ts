@@ -1,7 +1,9 @@
 /** Die Schenkungsdatei: eine Schenkung oder ein Erbfall, aus Sicht einer Person, die etwas bekommt. */
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Adoption } from "./adoption.ts";
 import type { Ausland } from "./ausland.ts";
+import type { Abzugszeile, ErwerbAls, Vermoegenszeile } from "./erklaerung.ts";
 import { FIRMENANTEIL_NICHT_UNTERSTUETZT, type Firmenanteil } from "./firmenanteil-format.ts";
 import type { Versorgung } from "./versorgung.ts";
 import type { Gegenstaende, GeschenkBefreiung, Pflege, Zugewinn } from "./befreiung-format.ts";
@@ -53,7 +55,11 @@ export const ABZUG_ARTEN = {
   position: "gehört zu etwas unter „positionen“, z. B. der Kredit für ein Auto",
 } as const;
 export type AbzugArt = keyof typeof ABZUG_ARTEN;
-export interface Abzug extends Erwerbsposten { art: AbzugArt }
+export interface Abzug extends Erwerbsposten {
+  art: AbzugArt;
+  /** Nur mit `erklaerung` */
+  formular: Abzugszeile | null;
+}
 
 export const WERT_LAUT = { bescheid: "Bescheid", gutachten: "Gutachten", kaufpreis: "Kaufpreis", erwartet: "eigener Erwartung" } as const;
 export type WertLaut = keyof typeof WERT_LAUT;
@@ -123,7 +129,11 @@ export interface Schenkungsdatei {
   verhaeltnis: Verhaeltnis;
   urkunde: Urkunde;
   auslandsvermoegen: boolean;
-  positionen: (Erwerbsposten & { steuerfrei: GeschenkBefreiung | null })[];
+  /** `formular` nur mit `erklaerung` */
+  positionen: (Erwerbsposten & { steuerfrei: GeschenkBefreiung | null; formular: Vermoegenszeile | null })[];
+  /** Mit diesem Abschnitt nennt das Ergebnis die Zeilen der amtlichen Erklärung */
+  erklaerung: ErwerbAls | null;
+  adoption: Adoption | null;
   gegenstaende: Gegenstaende | null;
   pflege: Pflege | null;
   /** Nur im Erbfall für den Ehepartner */
@@ -157,7 +167,7 @@ export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Ausländische Steuer zusammen mit Zugewinnausgleich, Pflegefreibetrag oder übernommener Steuer, und ausländische Steuer auf Konten, Wertpapiere, Gegenstände und Anteile an Gesellschaften, wenn der Schenker oder Verstorbene in Deutschland wohnte. Steuer aus Frankreich auf Gegenstände und auf Gesellschaften mit Immobilien dort kann anrechenbar sein",
   "Immobilien im Ausland als Familienheim, mit Nießbrauch oder nur zum Teil vermietet, und Fälle mit Wohnsitz in mehreren Staaten",
   "Ermäßigung, wenn dasselbe Vermögen in der Familie in zehn Jahren zweimal vererbt wird (§ 27 ErbStG)",
-  "Adoption, die den Grad der Verwandtschaft ändert: Welches Verhältnis gilt, entscheidet das Programm nicht",
+  "Adoption vor 1977, durch ein Gericht im Ausland oder in der DDR, mehrere oder aufgehobene Adoptionen und der Ehepartner von jemandem, der einen Erwachsenen adoptiert hat",
   "Ermittlung von Werten: Kurse, Gutachten und Werte von Gegenständen und Immobilien trägst du selbst ein",
   "Familienheim, wenn es mehr als eines ist, der Einzug länger als sechs Monate dauert, auch aus zwingenden Gründen, der Verstorbene ohne zwingenden Grund ausgezogen war oder jemand ein Nutzungsrecht daran hat",
   "Immobilien, die beim Teilen des Erbes oder wegen Testament oder Vertrag an jemand anderen gehen",
@@ -169,5 +179,5 @@ export const SCHENKUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Wer was erbt, Testament, Pflichtteil und Erbvertrag",
   "Schenkungen, die zurückgefordert oder zurückgegeben wurden",
   ...FIRMENANTEIL_NICHT_UNTERSTUETZT,
-  "Die amtliche Steuererklärung. Das Finanzamt fordert sie an, wenn es sie braucht",
+  "Eine fertige Steuererklärung. Mit dem Abschnitt „erklaerung“ nennt das Programm die Zeilen und Beträge, ausfüllen und abgeben musst du selbst. Nicht dabei sind die Zeilen der Anlagen zu Familienheim, vermieteten Wohnungen und Bedarfswerten. Mit einem Firmenanteil bricht der Abschnitt ab",
 ];

@@ -1,8 +1,8 @@
 /** Macht aus den Dateien im Ordner das, was die Seiten zeigen. Alle Zahlen kommen aus dem Rechenkern. */
 import {
-  type Buchhaltung, type Buchung, type Euer, type Holdingabschluss, type Schaetzung, type Tauschergebnis, type OffeneZahlung, SteuernFehler, type Tag, type Verlauf, type Zeitraumstand,
-  ANTEILSTAUSCH_FORMAT, FORMAT as BUCHUNGEN, FRAGENDATEI, HOLDING_FORMAT, fragenBetreffen, leseFragen, trenneSchaetzungen,
-  berechneAnteilstausch, berechneEuer, berechneHolding, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
+  type Buchhaltung, type Buchung, type Euer, type Holdingabschluss, type Schaetzung, type Schenkungsergebnis, type Tauschergebnis, type OffeneZahlung, SteuernFehler, type Tag, type Verlauf, type Zeitraumstand,
+  ANTEILSTAUSCH_FORMAT, FORMAT as BUCHUNGEN, FRAGENDATEI, HOLDING_FORMAT, SCHENKUNG_FORMAT, fragenBetreffen, leseFragen, trenneSchaetzungen,
+  berechneAnteilstausch, berechneEuer, berechneHolding, berechneSchenkung, fristSteuererklaerungen, leseBuchhaltung, leseHolding, monatsverlauf, offeneZahlungen, unterstuetzteJahre, voranmeldungsstaende,
 } from "@steuern/rechenkern";
 import { type Belegfund, type Inhalt, Lesefehler, belegsuche, dateistand, durchsuche, genannteBelege, istBelegdatei, liesText } from "@steuern/umgebung";
 
@@ -66,6 +66,17 @@ export interface Tausch extends Basis {
   schaetzungen: readonly Schaetzung[];
 }
 
+/** Eine Schenkung oder ein Erbfall. `firma` nennt, wer von wem bekommt. */
+export interface Schenkung extends Basis {
+  art: "schenkung";
+  jahr: number;
+  firma: string;
+  ergebnis: Schenkungsergebnis;
+  fragen: Frage[];
+  /** Geschätzte Zahlen in der Datei. Alles, was aus ihr gerechnet ist, ist damit vorläufig */
+  schaetzungen: readonly Schaetzung[];
+}
+
 export interface Kaputt extends Basis {
   art: "kaputt";
   /** Die Datei ist vielleicht in Ordnung, aber für dieses Jahr gibt es noch keine Regeln */
@@ -86,7 +97,7 @@ export interface Abschlussdatei {
   jahr: number | null;
 }
 
-export type Datei = Betrieb | Holding | Tausch | Kaputt;
+export type Datei = Betrieb | Holding | Tausch | Schenkung | Kaputt;
 
 export interface Bestand {
   heute: Tag;
@@ -109,12 +120,12 @@ export interface Bestand {
   sucheBeleg: (beleg: string | null, nahe: string) => Belegfund;
 }
 
-const FORMATE = { betrieb: BUCHUNGEN, holding: HOLDING_FORMAT, anteilstausch: ANTEILSTAUSCH_FORMAT } as const;
+const FORMATE = { betrieb: BUCHUNGEN, holding: HOLDING_FORMAT, anteilstausch: ANTEILSTAUSCH_FORMAT, schenkung: SCHENKUNG_FORMAT } as const;
 const UNSER_NAME = /^(buchungen|holding|anteilstausch)/i;
 export const ordnerVon = (pfad: string): string => pfad.slice(0, pfad.lastIndexOf("/") + 1);
 const nameVon = (pfad: string): string => pfad.slice(pfad.lastIndexOf("/") + 1);
 
-type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht"> | (Abschlussdatei & { art: "abschlussdatei" }) | { art: "unlesbar" };
+type Gerechnet = Omit<Betrieb, "belege" | "zahlungAnderswo" | "fragen" | "ungebucht"> | Omit<Holding, "fragen" | "ungebucht"> | Omit<Tausch, "fragen" | "ungebucht"> | Omit<Schenkung, "fragen" | "ungebucht"> | Omit<Kaputt, "ungebucht"> | (Abschlussdatei & { art: "abschlussdatei" }) | { art: "unlesbar" };
 
 interface Geladen {
   datei: Gerechnet;
@@ -147,11 +158,15 @@ function lade(wurzel: string, pfad: string, heute: Tag): Geladen | "akte" | null
     if (format === null && !UNSER_NAME.test(nameVon(pfad))) return null;
     if (format?.startsWith("steuern-akte/")) return "akte";
     // Ergänzen nur die Buchungsdatei oder gehören zu einem Befehl, der in der App keine Seite hat.
-    if (format !== null && /^steuern-(vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege|wegzug|feststellung)\//.test(format)) return null;
+    if (format !== null && /^steuern-(vermietung|vermietungen|krypto|aktienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-kap|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|offenlegung|ausschuettung|darlehen|verspaetet|vorjahr|pruefung|stand|belege|wegzug|feststellung)\//.test(format)) return null;
     const { text: inhalt, schaetzungen } = trenneSchaetzungen(gelesen.text);
     if (format?.startsWith("steuern-anteilstausch/")) {
       const ergebnis = berechneAnteilstausch(inhalt, heute);
       return { genannt: genannteBelege(text), datei: { art: "anteilstausch", pfad, geaendert, jahr: Number(ergebnis.uebergang.slice(0, 4)), firma: ergebnis.gesellschaft, ergebnis, schaetzungen } };
+    }
+    if (format?.startsWith("steuern-schenkung/")) {
+      const ergebnis = berechneSchenkung(inhalt, heute);
+      return { genannt: genannteBelege(text), datei: { art: "schenkung", pfad, geaendert, jahr: Number(ergebnis.am.slice(0, 4)), firma: `${ergebnis.art === "schenkung" ? "Schenkung" : "Erbschaft"} von ${ergebnis.von} an ${ergebnis.an}`, ergebnis, schaetzungen } };
     }
     if (format?.startsWith("steuern-abschluss/")) return { genannt: genannteBelege(text), datei: { art: "abschlussdatei", pfad, jahr } };
     const jahre = unterstuetzteJahre(format?.startsWith("steuern-holding/") ? "jahresabschluss" : "umsatzsteuer");
@@ -218,13 +233,13 @@ function kopfVon(text: string): { format: string | null; jahr: number | null } {
   } catch {
     if (text.includes('"steuern-akte/')) return { format: "steuern-akte/", jahr: null };
     if (/"steuern-abschluss\//.test(text)) return { format: "steuern-abschluss/?", jahr: null };
-    return { format: /"steuern-(buchungen|holding|anteilstausch)\//.test(text) ? "steuern-?" : null, jahr: null };
+    return { format: /"steuern-(buchungen|holding|anteilstausch|schenkung)\//.test(text) ? "steuern-?" : null, jahr: null };
   }
 }
 
 /** Im Zweifel ja: Nur wenn die Datei klar etwas anderes ist, zählt sie nicht. */
 function vielleichtBuchungen(text: string): Kaputt["vielleichtBuchungen"] {
-  if (/"steuern-(holding|anteilstausch)\//.test(text)) return null;
+  if (/"steuern-(holding|anteilstausch|schenkung)\//.test(text)) return null;
   try {
     const { jahr, firma } = (JSON.parse(text) ?? {}) as { jahr?: unknown; firma?: { rechtsform?: unknown } | null };
     const rechtsform = firma?.rechtsform;
@@ -268,7 +283,7 @@ export function ladeBestand(wurzel: string, heute: Tag): Bestand {
     for (const name of genannt) for (const p of suche(name, nahe).pfade) benutzt.add(p);
     if (datei.art === "abschlussdatei") abschlussdateien.push({ pfad, jahr: datei.jahr });
     else if (datei.art === "kaputt") dateien.push({ ...datei, ungebucht: [] });
-    else if (datei.art === "holding" || datei.art === "anteilstausch") dateien.push({ ...datei, ungebucht: [], fragen: [] });
+    else if (datei.art === "holding" || datei.art === "anteilstausch" || datei.art === "schenkung") dateien.push({ ...datei, ungebucht: [], fragen: [] });
     else {
       const belege = new Map(datei.buchhaltung.buchungen.flatMap((b) => (b.beleg !== null || b.art === "einnahme" || b.art === "ausgabe" || b.art === "anlage" ? [[b.id, suche(b.beleg, nahe)]] : [])));
       dateien.push({ ...datei, ungebucht: [], belege, zahlungAnderswo: new Map(), fragen: [] });

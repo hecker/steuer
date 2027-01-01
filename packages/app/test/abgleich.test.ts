@@ -52,6 +52,18 @@ function erwartet(pfad: string): Felder {
     });
     return felder;
   }
+  if (roh.format.startsWith("steuern-schenkung")) {
+    const s = cli("schenkung", voll);
+    for (const f of ["steuerCent", "freibetragCent", "freibetragRestCent"]) felder.set(`schenkung.${f}`, s[f]);
+    s.rechnung.forEach((r: { schritte: { betragCent: number }[] }, i: number) => r.schritte.forEach((z, j) => felder.set(`schenkung.rechnung.${i}.${j}`, z.betragCent)));
+    if (s.firmenanteil) {
+      const { ueberwachung: u } = s.firmenanteil;
+      for (const teil of [s.firmenanteil, u?.ausschuettung, u?.lohnsumme]) for (const [f, wert] of Object.entries(teil ?? {})) if (f.endsWith("Cent") && typeof wert === "number") felder.set(`schenkung.firma.${f}`, wert);
+    }
+    s.zaehltNichtMehr.forEach((z: { wertCent: number }, i: number) => felder.set(`schenkung.zaehlt.${i}`, z.wertCent));
+    s.ausfuellhilfe?.eintraege.forEach((e: { wertCent: number | null }, i: number) => { if (e.wertCent !== null) felder.set(`schenkung.zeile.${i}`, e.wertCent); });
+    return felder;
+  }
   if (roh.format.startsWith("steuern-holding")) {
     const h = cli("holding", voll);
     felder.set("holding.jahresergebnisCent", h.jahresergebnisCent).set("holding.bilanz.summeCent", h.bilanz.summeCent);
@@ -163,7 +175,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 19);
+  assert.equal(soll.size, 26);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });

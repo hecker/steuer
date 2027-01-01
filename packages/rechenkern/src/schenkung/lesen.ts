@@ -8,9 +8,11 @@ import { HoldingLeser } from "../holding/lesen.ts";
 import {
   type FruehererErwerb, SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type SchenkungAusschluss, type Schenkungsdatei, URKUNDEN, VERHAELTNISSE, type Verhaeltnis,
 } from "./format.ts";
+import { leseAdoption } from "./adoption.ts";
 import { leseFirmenanteil } from "./firmenanteil-lesen.ts";
 import { leseAusland } from "./ausland.ts";
 import { leseGegenstaende, lesePflege, lesePosition, leseZugewinn } from "./befreiung-lesen.ts";
+import { leseAbzugszeile, leseErklaerung, lesePositionszeile } from "./erklaerung.ts";
 import { leseAbzug, leseImmobilie } from "./immobilie-lesen.ts";
 import { versorgungsfreibetrag, zeitraumBeginn } from "./tarif.ts";
 import { leseVersorgung } from "./versorgung.ts";
@@ -57,20 +59,26 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
 
   const ausland = l.hat("ausland") ? leseAusland(l.abschnitt("ausland"), { art, am }, heute) : null;
 
+  const erklaerung = l.hat("erklaerung") ? leseErklaerung(l.abschnitt("erklaerung"), art) : null;
+
   const datei: Schenkungsdatei = {
-    art, am, verhaeltnis, immobilien, ausland,
+    art, am, verhaeltnis, immobilien, ausland, erklaerung,
+    adoption: l.hat("adoption") ? leseAdoption(l.abschnitt("adoption"), { am, verhaeltnis }) : null,
     von: l.text("von"),
     an: l.text("an"),
     bekanntSeit: erbfall || l.hat("bekanntSeit") ? l.tag("bekanntSeit") : am,
     urkunde: l.auswahl("urkunde", URKUNDEN),
     auslandsvermoegen: l.antwort("auslandsvermoegen"),
-    positionen: l.liste("positionen", (p) => lesePosition(p, art)),
+    positionen: l.liste("positionen", (p) => ({ ...lesePosition(p, art), formular: lesePositionszeile(p, erklaerung) })),
     gegenstaende: l.hat("gegenstaende") ? leseGegenstaende(l.abschnitt("gegenstaende")) : null,
     pflege: l.hat("pflege") ? lesePflege(l.abschnitt("pflege")) : null,
     zugewinn: l.hat("zugewinn") ? leseZugewinn(l.abschnitt("zugewinn"), { art, am, verhaeltnis }) : null,
     steuerUebernahme: l.jaNein("steuerUebernahme", false),
     firmenanteil: l.hat("firmenanteil") ? leseFirmenanteil(l.abschnitt("firmenanteil"), am, heute, wissen.wert("lohnsummeAbMehrAls1")) : null,
-    abzuege: l.liste("abzuege", (p) => leseAbzug(p, immobilien.length > 0 || ausland !== null || l.hat("firmenanteil"))),
+    abzuege: l.liste("abzuege", (p) => {
+      const abzug = leseAbzug(p, immobilien.length > 0 || ausland !== null || l.hat("firmenanteil"));
+      return { ...abzug, formular: leseAbzugszeile(p, erklaerung, abzug.art) };
+    }),
     erbfallkosten: erbfall ? leseErbfallkosten(l.abschnitt("erbfallkosten"), wissen.wert("erbfallkostenPauschale")) : null,
     geburtstag: null,
     versorgung: null,
@@ -94,6 +102,7 @@ export function leseSchenkung(inhalt: string, heute: Tag): Schenkungsdatei {
   if (datei.firmenanteil) {
     const dazu = [datei.gegenstaende && "gegenstaende", datei.pflege && "pflege", datei.zugewinn && "zugewinn", datei.steuerUebernahme && "steuerUebernahme", datei.positionen.some((p) => p.steuerfrei) && "steuerfrei"].filter((x) => x);
     if (dazu.length > 0) l.melde(`Ein Firmenanteil zusammen mit ${dazu.map((x) => `„${x}“`).join(", ")} wird noch nicht unterstützt: Wie sich das und die Befreiung für Firmenvermögen gegenseitig beeinflussen, rechnet das Programm nicht. ${datei.steuerUebernahme ? "Mit übernommener Steuer ist die Rechnung nur mit einer Steuerberatung sicher. Ohne diese Angabe wäre die Steuer zu niedrig gerechnet." : "Für eine erste Schätzung lass diese Angaben weg und trag Hausrat und andere Gegenstände mit vollem Wert unter „positionen“ ein. Die Steuer ist dann eher zu hoch gerechnet. Genau rechnet es das Finanzamt oder eine Steuerberatung."}`);
+    if (erklaerung) l.melde("„erklaerung“ zusammen mit „firmenanteil“ wird nicht unterstützt: Die Zeilen und die Anlage für Firmenvermögen fehlen. Lass „erklaerung“ und „formular“ weg, dann rechnet das Programm die Steuer.");
     if (ausland) l.melde("Ein Firmenanteil zusammen mit „ausland“ wird nicht unterstützt: Wie die Befreiung für Firmenvermögen auf den Höchstbetrag der Anrechnung wirkt, ist für uns nicht amtlich belegt. Weglassen darfst du die Immobilie oder Steuer im Ausland nicht. Die Rechnung ist nur mit einer Steuerberatung sicher.");
     if (!erbfall && datei.urkunde === "keine") l.melde("Ein Anteil an einer GmbH geht nur mit Notar über (§ 15 Abs. 3 GmbHG). „urkunde“ muss \"deutscher-notar\" oder \"ausland\" sein.");
     if (!erbfall && datei.abzuege.some((a) => a.art === "allgemein")) l.melde("Bei einer Schenkung mit Firmenanteil gehen unter „abzuege“ nur „kosten“ und „position“. Zahlt der Empfänger etwas dafür oder übernimmt er Schulden, wird das nicht unterstützt.");
