@@ -1,8 +1,8 @@
-import { type Tag, jahrVon, tag } from "../gemeinsam/datum.ts";
+import { type Tag, frueherer, jahrVon, plusMonate, tag } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Gruendung } from "./gruendung.ts";
-import type { Journal } from "./konten.ts";
+import { type Journal, PROGRAMM } from "./konten.ts";
 import type { HoldingLeser } from "./lesen.ts";
 
 /** Eingefordert, aber noch nicht gezahlt: Forderung gegen die Gesellschafter (§ 272 Abs. 1 Satz 3 HGB) */
@@ -16,7 +16,9 @@ export const NUR_NEGATIV = "Konto 2005 (nicht eingeforderte Einlagen) steht mit 
 export interface Einlagen {
   /** In diesem Jahr neu eingefordert */
   eingefordert: Cent;
-  einzahlungen: readonly { datum: Tag; betrag: Cent }[];
+  /** Beschluss der Gesellschafter oder Vertrag, der das Geld fällig macht */
+  beleg: string | null;
+  einzahlungen: readonly { datum: Tag; betrag: Cent; beleg: string | null }[];
 }
 
 export interface Einlagenstand { stammkapital: Cent; forderung: Cent; nichtEingefordert: Cent }
@@ -58,8 +60,8 @@ export function leseEinlagen(kopf: HoldingLeser, jahr: number, salden: ReadonlyM
   }
   const l = kopf.abschnitt("einlagen");
   const e: Einlagen = {
-    eingefordert: l.positiv("eingefordert"),
-    einzahlungen: l.liste("einzahlungen", (z) => ({ datum: z.tag("datum"), betrag: z.groesserNull("betrag") })),
+    eingefordert: l.positiv("eingefordert"), beleg: l.textOderNull("beleg"),
+    einzahlungen: l.liste("einzahlungen", (z) => ({ datum: z.tag("datum"), betrag: z.groesserNull("betrag"), beleg: z.textOderNull("beleg") })),
   };
   l.unbekannteFelder();
   if (e.einzahlungen.some((z) => jahrVon(z.datum) !== jahr)) l.melde(`Hier stehen nur Einzahlungen aus ${jahr}.`);
@@ -76,18 +78,23 @@ export const mehrGezahlt = (gezahlt: Cent, eingefordert: Cent): string =>
 export function bucheEinlagen(j: Journal, e: Einlagen | null, jahr: number): void {
   if (!e) return;
   const erste = e.einzahlungen.map((z) => z.datum).sort()[0] ?? tag(jahr, 12, 31);
+  j.herkunft = { art: "angabe", id: "einlagen.eingefordert", text: "Stammkapital eingefordert", beleg: e.beleg };
   j.buche(erste, EINLAGENFORDERUNG, NICHT_EINGEFORDERT, e.eingefordert, "Stammkapital eingefordert");
-  for (const z of e.einzahlungen) j.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung auf das Stammkapital");
+  for (const [i, z] of e.einzahlungen.entries()) {
+    j.herkunft = { art: "angabe", id: `einlagen.einzahlungen Nr. ${i + 1}`, text: "Einzahlung auf das Stammkapital", beleg: z.beleg };
+    j.buche(z.datum, "1500", EINLAGENFORDERUNG, z.betrag, "Einzahlung auf das Stammkapital");
+  }
+  j.herkunft = PROGRAMM;
 }
 
 /** Der Mindestbetrag je Anteil lässt sich aus der Summe nicht ablesen. */
 export const NUR_SUMME = "Das Programm prüft nur die Summe der Einzahlungen. Bei einer GmbH muss vor der Anmeldung beim Handelsregister aber auf jeden einzelnen Geschäftsanteil ein Viertel gezahlt sein (§ 7 Abs. 2 GmbHG). Seht nach, ob das bei allen Gesellschaftern stimmt.";
 
 /** Was der Mensch zu offenem oder spät gezahltem Stammkapital wissen muss. `quelle`: woher die Einzahlungen dieses Jahres kommen. */
-export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen | null, mitAusschuettung: boolean): string[] {
+export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen | null, holding: boolean): string[] {
   const offen = s.forderung + s.nichtEingefordert;
-  // Im Gründungsjahr ist eine Zahlung bis zur Eintragung der normale Ablauf.
-  const ab = quelle && "eintragung" in quelle ? quelle.eintragung : "";
+  // Im Gründungsjahr ist eine Zahlung bis zur Eintragung der normale Ablauf, nach mehr als einem Monat aber nicht mehr sicher pünktlich. Den Monat haben wir gewählt.
+  const ab = quelle && "eintragung" in quelle ? frueherer(quelle.eintragung, plusMonate(quelle.vertrag, 1)) : "";
   const zinsen = s.forderung > 0 || (quelle?.einzahlungen.some((z) => z.datum > ab) ?? false)
     ? ["Kam oder kommt eingefordertes Stammkapital zu spät, schulden die Gesellschafter dafür Zinsen (§ 20 GmbHG). Sie erhöhen Gewinn und Steuern. Das Programm rechnet sie nicht."] : [];
   if (offen === 0) return zinsen;
@@ -100,7 +107,7 @@ export function einlagenhinweise(s: Einlagenstand, quelle: Gruendung | Einlagen 
     ].join(" "),
     ...zinsen,
     ...(quelle && "eintragung" in quelle ? [] : [NUR_SUMME]),
-    ...(mitAusschuettung && s.nichtEingefordert > 0 ? ["Solange Stammkapital nicht eingefordert ist, rechnet dieses Programm keine Ausschüttung. Der verfügbare Gewinn im Ergebnis ist deshalb nur der Gewinn laut Bilanz."] : []),
+    ...(s.nichtEingefordert > 0 ? [`Solange Stammkapital nicht eingefordert ist, rechnet dieses Programm keine Ausschüttung.${holding ? " Der verfügbare Gewinn im Ergebnis ist deshalb nur der Gewinn laut Bilanz." : ""}`] : []),
   ];
 }
 

@@ -61,6 +61,7 @@
     "vorab": false,
     "schonVerwendet": false,
     "ruecklagen": false,
+    "nichtEingefordert": false,
     "nichtNachAnteilen": false,
     "keinGeld": false,
     "steuerUebernommen": false,

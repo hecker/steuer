@@ -257,7 +257,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),
     },
-    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, true), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
+    hinweise: [...(g ? gruendungshinweise(g, gewst.kostenVorBeginn, buchhalter.ganzVorGewerbesteuer, buchhalter.kostenAbGewerbesteuer, firma.rechtsform, "unter „abgrenzungen“") : []), ...(gruendungskosten?.hinweise ?? []), ...einlagenhinweise(stand, g ?? a.einlagen, false), ...kapitalhinweise, ...(buchhaltung.buchungen.some((x) => x.art === "ausgabe") ? [textpruefungHinweis("in die Abschlussdatei unter „nebenleistungen“", "in die Abschlussdatei unter „steuern“", "nichtAbziehbar")] : []), ...buchhalter.hinweise, ...sammleHinweise(a, j, { kst, gewst, ug, ergebnis, ruecklage, einlagen: buchhalter.einlagenrueckgewaehr })],
     nichtUnterstuetzt: GMBH_NICHT_UNTERSTUETZT,
   };
 }

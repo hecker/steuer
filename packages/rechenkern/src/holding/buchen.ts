@@ -2,7 +2,7 @@ import { type Tag, spaeterer, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Darlehen, HOLDING_NEBENLEISTUNGEN, type Holding, type HoldingVorgang, KOSTENARTEN } from "./format.ts";
-import { EINLAGENFORDERUNG, AUSSCHUETTUNG_OFFEN, bucheEinlagen } from "./einlagen.ts";
+import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, AUSSCHUETTUNG_OFFEN, bucheEinlagen } from "./einlagen.ts";
 import { gewerbesteuerBeginn, vorGewerbesteuer } from "./gruendung.ts";
 import { Journal, PROGRAMM, einlagenkonto, falscheSeite, kontenplan } from "./konten.ts";
 import { frageNachNebenleistung, nebenleistungskonto } from "../gemeinsam/nebenleistungen.ts";

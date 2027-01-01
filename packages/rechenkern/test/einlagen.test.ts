@@ -125,9 +125,14 @@ test("Hinweise: Zinsen bei später Zahlung (§ 20 GmbHG) und Viertel je Anteil (
   // Eintragung am 18.05.2026. Nichts eingefordert und offen: keine Zinsen
   assert.deepEqual(zahl(erstes()), [0, 1]);
   assert.deepEqual(zahl(erstes({ eingefordert: "25000,00" })), [1, 1]);
-  // Alles gezahlt: am Tag der Eintragung, dann einen Tag später
-  assert.deepEqual(zahl(erstes(am("2026-04-20", "2026-05-18"), "41650,00")), [0, 0]);
+  // Alles gezahlt, Vertrag am 10.04.: genau einen Monat danach, dann einen Tag später, noch vor der Eintragung
+  assert.deepEqual(zahl(erstes(am("2026-04-20", "2026-05-10"), "41650,00")), [0, 0]);
+  assert.deepEqual(zahl(erstes(am("2026-04-20", "2026-05-11"), "41650,00")), [1, 0]);
   assert.deepEqual(zahl(erstes(am("2026-04-20", "2026-05-19"), "41650,00")), [1, 1]);
+  // Eintragung schon am 24.04.: am selben Tag gezahlt, dann einen Tag später
+  const frueh = { eintragung: "2026-04-24", geschaeftsbeginn: "2026-04-24" };
+  assert.deepEqual(zahl(erstes({ ...am("2026-04-20", "2026-04-24"), ...frueh }, "41650,00")), [0, 0]);
+  assert.deepEqual(zahl(erstes({ ...am("2026-04-20", "2026-04-25"), ...frueh }, "41650,00")), [1, 1]);
   assert.deepEqual(zahl(rechne(zweites(NICHTS))), [0, 1]);
   assert.deepEqual(zahl(rechne(zweites(TEIL, "35350,00"))), [1, 1]);
   // Am Jahresende ist nichts mehr offen, gezahlt wurde aber

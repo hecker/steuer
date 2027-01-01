@@ -58,7 +58,7 @@ Diese Felder sind freiwillig. Sie machen die [Bücher](buecher.md) vollständig 
 
 | Feld | Bedeutung |
 | --- | --- |
-| `beleg` | Dateiname bei `rueckstellungen`, `darlehen`, `bewegungen`, `steuern`, `ausschuettungen`, `staende` und `vorjahr.abgegrenzt` |
+| `beleg` | Dateiname bei `rueckstellungen`, `darlehen`, `bewegungen`, `steuern`, `ausschuettungen`, `staende`, `einlagen` und `vorjahr.abgegrenzt` |
 | `vorraeteBeleg`, `sozialabgabenBeleg` | Dateiname der Inventur und des Lohnjournals |
 | `darlehen[].bewegungen` | jede Auszahlung und Tilgung mit `datum` und `betrag`, Tilgung negativ. Zusammen mit `vorjahr` muss `jahresende` herauskommen |
 | `geldkonten[].staende` | Kontostand an einem Tag laut Auszug: `datum`, `betrag` |
@@ -150,6 +150,7 @@ Gewinn aus früheren Jahren, der in diesem Jahr beschlossen und ausgezahlt wurde
 - `betrag` ist die ganze Ausschüttung vor Steuern. Sie darf nicht höher sein als der Gewinnvortrag samt Ergebnis des Vorjahres.
 - `steuerGezahlt` darf um höchstens 20 Cent vom gerechneten Betrag abweichen, denn das Formular kann anders runden. Der Unterschied ist Ertrag oder Aufwand.
 - Alle drei Tage müssen im Jahr des Abschlusses liegen.
+- Ist ein Teil des Stammkapitals nicht eingefordert oder war er es am 1. Januar, bricht das Programm ab.
 - `ausschluss.ausschuettung` bleibt `false`. `true` heißt: Es gab eine Ausschüttung, die hier nicht passt.
 
 ### `vorjahr`
@@ -174,6 +175,7 @@ Nur nötig, wenn im `vorjahr` Konto 1350 oder 2005 steht, am 1. Januar also noch
 
 - `eingefordert`: So viel haben die Gesellschafter in diesem Jahr neu eingefordert.
 - `einzahlungen`: jede Zahlung aus diesem Jahr. Sie gehören nicht in die Buchungsdatei.
+- `beleg`: freiwillig, der Beschluss der Gesellschafter. Bei jeder Einzahlung geht auch ein eigener `beleg`.
 - War nichts, trag `"0,00"` und `[]` ein. Der offene Teil bleibt dann stehen.
 - Eine UG unter 25.000 € und eine GmbH mit weniger als 12.500 € oder einem Viertel des Stammkapitals eingezahlt brechen ab (§ 5a Abs. 2, § 7 Abs. 2 GmbHG). Ob auf jeden Geschäftsanteil ein Viertel gezahlt ist, prüft das Programm nicht.
 - Zinsen für zu späte Zahlung (§ 20 GmbHG) rechnet das Programm nicht. Sie erhöhen Gewinn und Steuern.

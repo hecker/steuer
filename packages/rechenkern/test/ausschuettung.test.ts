@@ -391,3 +391,14 @@ test("gmbh: „fuerAbschluss“ passt ohne Änderung, und die E-Bilanz geht auf"
   const wert = werte(erstelleGmbhEBilanz(buchhaltung, ang, berechneGmbh(buchhaltung, ang), HEUTE));
   assert.equal(wert("BVV.profitLoss.withdrawalDistrib"), "6000.00");
 });
+
+test("gmbh: nicht eingefordertes Stammkapital sperrt die Ausschüttung, auch wenn es im Jahr eingefordert und gezahlt wird", () => {
+  const offen = (anfang: string): Datei => ({ salden: { "1500": anfang, "2000": "25000,00", "2005": "-12500,00", "2020": "5000,00" } });
+  bricht(() => gmbh("13500,00", { }, offen("17500,00")), /„einlagen“ fehlt/);
+  const mit = (bank: string, einlagen: Datei) => rechneGmbh([], angaben(bank, { ausschuettungen: [AUSSCHUETTUNG], einlagen }, offen("17500,00")));
+  bricht(() => mit("13500,00", { eingefordert: "0,00", einzahlungen: [] }), /ausschuettungen:.*§ 30 Abs\. 1 GmbHG/);
+  bricht(() => mit("26000,00", { eingefordert: "12500,00", einzahlungen: [{ datum: "2026-01-02", betrag: "12500,00" }] }), /ausschuettungen:.*§ 30 Abs\. 1 GmbHG/);
+  // Schon am 1. Januar eingefordert: Die Forderung zählt zum Vermögen. Bank 17.500 + 12.500 − 4.000
+  const a = rechneGmbh([], angaben("26000,00", { ausschuettungen: [AUSSCHUETTUNG], einlagen: { eingefordert: "0,00", einzahlungen: [{ datum: "2026-01-02", betrag: "12500,00" }] } }, { salden: { "1350": "12500,00", "1500": "17500,00", "2000": "25000,00", "2020": "5000,00" } }));
+  assert.deepEqual([saldo(a, "2020"), saldo(a, "1350"), a.bilanz.summeCent], [-1_000_00, 0, 26_000_00]);
+});

@@ -10,6 +10,7 @@ export const AUSSCHUETTUNG_AUSSCHLUESSE = {
   vorab: "Ausgeschüttet wird Gewinn eines Jahres, dessen Abschluss noch nicht festgestellt ist (Vorabausschüttung).",
   schonVerwendet: "Über den Gewinn aus diesem Abschluss gibt es schon einen anderen Beschluss.",
   ruecklagen: "Ausgeschüttet wird auch Geld aus der Kapitalrücklage, aus anderen Rücklagen oder aus einer Herabsetzung des Stammkapitals.",
+  nichtEingefordert: "Ein Teil des Stammkapitals ist noch nicht eingefordert, oder er war es am 1. Januar des Jahres der Auszahlung noch nicht. Wie viel dann ausgeschüttet werden darf, haben wir nicht amtlich belegt (§ 30 Abs. 1 GmbHG).",
   nichtNachAnteilen: "Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile.",
   keinGeld: "Statt Geld gibt es Sachwerte, oder die Ausschüttung wird gestundet, verrechnet oder in Raten gezahlt.",
   steuerUebernommen: "Die Gesellschaft zahlt den vollen Betrag aus und trägt die Steuer der Gesellschafter selbst.",
