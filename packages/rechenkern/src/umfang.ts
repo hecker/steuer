@@ -12,6 +12,7 @@ import { EST_NICHT_UNTERSTUETZT } from "./einkommensteuer/umfang.ts";
 import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
+import { GEWST_AUSSCHLUESSE, GEWST_NICHT_UNTERSTUETZT } from "./gewerbesteuer/format.ts";
 import { GMBH_NICHT_UNTERSTUETZT } from "./gmbh/abschluss.ts";
 import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { HOLDING_NICHT_UNTERSTUETZT } from "./holding/abschluss.ts";
@@ -89,6 +90,13 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("einkommensteuer"),
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(EST_AUSSCHLUESSE),
+  },
+  {
+    titel: "Gewerbesteuererklärung für Einzelunternehmen, mit Freibetrag, Messbetrag und Gewerbesteuer",
+    fuerWen: "Einzelunternehmen mit Gewerbe und EÜR, mit Räumen in nur einer Gemeinde",
+    jahre: unterstuetzteJahre("gewerbesteuererklaerung"),
+    nichtUnterstuetzt: GEWST_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(GEWST_AUSSCHLUESSE),
   },
   {
     titel: "Jahresabschluss kleine Holding mit Körperschaft- und Gewerbesteuer",

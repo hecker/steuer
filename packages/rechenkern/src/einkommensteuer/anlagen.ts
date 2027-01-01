@@ -10,6 +10,9 @@ import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { type Euer, berechneEuer } from "../euer/euer.ts";
 import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
+import { GEWST_FORMAT, type Gewerbesteuerangaben } from "../gewerbesteuer/format.ts";
+import { type Gewerbesteuererklaerung, berechneGewerbesteuererklaerung } from "../gewerbesteuer/gewerbesteuer.ts";
+import { leseGewerbesteuerangaben } from "../gewerbesteuer/lesen.ts";
 import { KRYPTO_FORMAT } from "../krypto/format.ts";
 import { type Kryptoergebnis, berechneKrypto } from "../krypto/krypto.ts";
 import { type AnlageV, berechneAnlageV } from "../vermietung/anlagev.ts";
@@ -24,6 +27,8 @@ export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: nu
 export interface Personenanlagen {
   person: EstPerson;
   betrieb: { buchhaltung: Buchhaltung; euer: Euer; hinweise: string[] } | null;
+  /** nur mit „ausDatei“ */
+  gewerbesteuer: Gewerbesteuererklaerung | null;
   lohn: Lohnanlage | null;
   kapital: AnlageKap | null;
   krypto: Kryptoergebnis | null;
@@ -32,6 +37,7 @@ export interface Personenanlagen {
 
 interface Gelesen {
   betrieb: NonNullable<Personenanlagen["betrieb"]>[];
+  gewerbesteuer: Gewerbesteuerangaben[];
   lohn: Lohnanlage[];
   kapital: { ergebnis: AnlageKap; veranlagung: string }[];
   krypto: Kryptoergebnis[];
@@ -39,14 +45,15 @@ interface Gelesen {
 }
 
 function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
-  const g: Gelesen = { betrieb: [], lohn: [], kapital: [], krypto: [], vermietung: [] };
+  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], vermietung: [] };
   for (const text of texte) {
     const daten = leseJson(text);
     const format = istObjekt(daten) ? daten["format"] : undefined;
     if (format === FORMAT) {
       const { buchhaltung, hinweise } = leseBuchhaltung(text);
       g.betrieb.push({ buchhaltung, euer: berechneEuer(buchhaltung), hinweise });
-    } else if (format === ANLAGE_N_FORMAT) {
+    } else if (format === GEWST_FORMAT) g.gewerbesteuer.push(leseGewerbesteuerangaben(text));
+    else if (format === ANLAGE_N_FORMAT) {
       const n = leseAnlageN(text);
       g.lohn.push({ ...berechneAnlageN(n), steuerklassen: n.lohnsteuerbescheinigungen.map((b) => b.steuerklasse), homeofficeTage: n.homeoffice.tageOhneBetrieb + n.homeoffice.tageOhneAnderenArbeitsplatz });
     } else if (format === ANLAGE_KAP_FORMAT) {
@@ -54,7 +61,7 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
       g.kapital.push({ ergebnis: berechneAnlageKap(angaben), veranlagung: angaben.veranlagung });
     } else if (format === KRYPTO_FORMAT) g.krypto.push(berechneKrypto(text, jahr, heute));
     else if (format === VERMIETUNG_FORMAT) g.vermietung.push(berechneAnlageV(leseVermietung(text)));
-    else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP.`);
+    else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Kryptodatei und die Dateien für die Anlagen N und KAP.`);
   }
   return g;
 }
@@ -67,7 +74,7 @@ function pruefeBetrieb({ person: p, betrieb }: Personenanlagen, jahr: number, fe
   const { firma } = betrieb.buchhaltung;
   if (firma.ende && jahrVon(firma.ende) <= jahr) fehler.push("Der Betrieb endete in diesem Jahr. Die Aufgabe eines Betriebs hat eigene Regeln (§ 16 EStG) und wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
   if (firma.rechtsform === "freiberufler" && p.gewerbesteuer !== null) fehler.push("Freiberufler zahlen keine Gewerbesteuer. Bei „gewerbesteuer“ gehört null hinein. Gibt es einen Gewerbesteuerbescheid, stimmt „rechtsform“ in der Buchungsdatei nicht.");
-  if (firma.rechtsform === "einzelunternehmen" && p.gewerbesteuer === null) fehler.push("Für ein Gewerbe fehlt „gewerbesteuer“: entweder „messbetrag“ und „zuZahlen“ aus den Bescheiden oder „hebesatz“ der Gemeinde. Bei Freiberuflern gehört „freiberufler“ als „rechtsform“ in die Buchungsdatei.");
+  if (firma.rechtsform === "einzelunternehmen" && p.gewerbesteuer === null) fehler.push("Für ein Gewerbe fehlt „gewerbesteuer“: „messbetrag“ und „zuZahlen“ aus den Bescheiden, „hebesatz“ der Gemeinde oder „ausDatei“ mit einer Gewerbesteuerdatei. Bei Freiberuflern gehört „freiberufler“ als „rechtsform“ in die Buchungsdatei.");
 }
 
 /** Antworten, die sich zwischen den Dateien einer Person widersprechen */
@@ -93,8 +100,10 @@ export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string
     const { anlagen: n, name } = person;
     const kapital = n.kapital ? nimm(g.kapital, name, (k) => k.ergebnis.name, (k) => k.ergebnis.jahr, "die Datei zur Anlage KAP") : null;
     if (kapital && kapital.veranlagung !== a.veranlagung) fehler.push(`In der Datei zur Anlage KAP steht als „veranlagung“ „${kapital.veranlagung}“, in der Einkommensteuerdatei „${a.veranlagung}“.`);
+    const gewst = person.gewerbesteuer?.art === "datei" && n.betrieb !== null ? nimm(g.gewerbesteuer, n.betrieb, (x) => x.betrieb, (x) => x.jahr, "die Gewerbesteuerdatei") : null;
     const p: Personenanlagen = {
       person,
+      gewerbesteuer: null,
       betrieb: n.betrieb === null ? null : nimm(g.betrieb, n.betrieb, (b) => b.buchhaltung.firma.name, (b) => b.buchhaltung.jahr, "die Buchungsdatei"),
       lohn: n.lohn ? nimm(g.lohn, name, (x) => x.name, (x) => x.jahr, "die Datei zur Anlage N") : null,
       kapital: kapital?.ergebnis ?? null,
@@ -103,9 +112,10 @@ export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string
     };
     if (n.betrieb === null || p.betrieb !== null) pruefeBetrieb(p, a.jahr, fehler);
     pruefeZusammen(p, fehler);
+    if (gewst && p.betrieb && fehler.length === 0) p.gewerbesteuer = berechneGewerbesteuererklaerung(p.betrieb.buchhaltung, gewst);
     return p;
   });
-  const uebrig = [...g.betrieb.map((b) => b.buchhaltung.firma.name), ...g.lohn.map((x) => x.name), ...g.kapital.map((x) => x.ergebnis.name), ...g.krypto.map((x) => x.name), ...g.vermietung.map((x) => x.objekt)];
+  const uebrig = [...g.betrieb.map((b) => b.buchhaltung.firma.name), ...g.gewerbesteuer.map((x) => `Gewerbesteuerdatei ${x.betrieb}`), ...g.lohn.map((x) => x.name), ...g.kapital.map((x) => x.ergebnis.name), ...g.krypto.map((x) => x.name), ...g.vermietung.map((x) => x.objekt)];
   if (uebrig.length > 0) fehler.push(`Diese Anlagen gehören zu keiner Person in der Einkommensteuerdatei: ${uebrig.map((u) => `„${u}“`).join(", ")}. Prüf die Namen und den Abschnitt „anlagen“.`);
   if (ergebnis.filter((p) => p.kapital !== null).length > 1) fehler.push("Bei einer gemeinsamen Erklärung ist nur eine Datei zur Anlage KAP möglich. Haben beide Kapitalerträge, wird das nicht unterstützt.");
   if (fehler.length > 0) throw new SteuernFehler([...new Set(fehler)]);
