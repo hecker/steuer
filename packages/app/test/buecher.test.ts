@@ -30,7 +30,7 @@ test("GmbH: Bilanz mit Vorjahr, von der Zahl zu Konto, Buchung und Beleg", async
   const beleg = lies("gmbh-2026.json").buchungen.find((b: { beleg?: string }) => b.beleg).beleg as string;
   const name = beleg.slice(beleg.lastIndexOf("/") + 1);
   const app = await starte(t, ordnerMit({ ...GMBH, "buchungen-2025.json": "gmbh-2025.json", "abschluss-2025.json": "gmbh-abschluss-2025.json", [beleg]: "Erfundener Beleg" }), "2027-01-10");
-  const uebersicht = await zeigt(app, "/buecher?datei=buchungen-2026.json", /Bücher 2026 Mit allen Abschlussbuchungen/, /Summe 2025: 43\.080,00 € 58\.865,00 €/, /Jahresüberschuss 2025: 5\.070,00 € 10\.919,15 €/, /Gerechnet aus buchungen-2026\.json und abschluss-2026\.json/);
+  const uebersicht = await zeigt(app, "/buecher?datei=buchungen-2026.json", /Bücher 2026 Mit allen Abschlussbuchungen/, /Summe 2025: 43\.080,00 € 58\.865,00 €/, /Jahresüberschuss 2025: 5\.070,00 € 10\.919,15 €/, /Anfangsbestand und Abschluss stammen aus abschluss-2026\.json im Ordner \S+ \. Die Datei nennt keine Firma\. Prüf, ob sie zu Lampenladen Glimmer GmbH/);
   assert.doesNotMatch(uebersicht, /Passt nicht|nicht bekannt/);
   const konto = /href="\.(\/konto\?[^"]*konto=1500)"/.exec(uebersicht)?.[1]?.replaceAll("&amp;", "&");
   assert.ok(konto);
@@ -82,7 +82,34 @@ test("Die App rät nicht, welche Abschlussdatei gilt", async (t) => {
   const firmen = await starte(t, ordnerMit({ "b1.json": "gmbh-2026.json", "b2.json": andere, "a.json": "gmbh-abschluss-2026.json" }), "2027-01-10");
   for (const b of ["b1.json", "b2.json"]) await zeigt(firmen, `/buecher?datei=${b}`, kein, /könnte zu mehreren Buchungsdateien gehören/);
   const getrennt = await starte(t, ordnerMit({ "x/b.json": "gmbh-2026.json", "x/a.json": "gmbh-abschluss-2026.json", "y/b.json": andere, "y/a.json": "gmbh-abschluss-2026.json" }), "2027-01-10");
-  await zeigt(getrennt, "/buecher?datei=x%2Fb.json", /58\.865,00 €/, /x\/b\.json und x\/a\.json/);
+  await zeigt(getrennt, "/buecher?datei=x%2Fb.json", /58\.865,00 €/, /stammen aus a\.json im Ordner [^ ]+\/x \./);
+});
+
+test("Die Abschlussdatei einer anderen Firma wird nie still genommen", async (t) => {
+  const kein = /Dafür gibt es kein Ergebnis/;
+  const b = lies("gmbh-2026.json");
+  b.firma.name = "Andere GmbH (erfunden)";
+  const mit = (aendere: (d: ReturnType<typeof lies>) => void): object => { const d = lies("gmbh-2026.json"); aendere(d); return d; };
+  const steuerFalsch = mit((d) => { d.buchungen[0].steuer = "381,00"; });
+  const fall = async (dateien: Record<string, string | object>, ...muster: RegExp[]): Promise<void> => { await zeigt(await starte(t, ordnerMit(dateien), "2027-01-10"), `/buecher?datei=${encodeURIComponent(Object.keys(dateien).find((n) => n.endsWith("b.json")) ?? "")}`, ...muster); };
+  // Firma A ist fehlerhaft, Firma B hat noch keine Abschlussdatei: im selben Ordner und in eigenen Ordnern
+  const mehrere = /könnte zu mehreren Buchungsdateien gehören: .*Nicht auswerten lässt sich: a\.json\./;
+  await fall({ "b.json": b, "a.json": steuerFalsch, "abschluss.json": "gmbh-abschluss-2026.json" }, kein, mehrere);
+  await fall({ "b.json": b, "a.json": mit((d) => { delete d.jahr; }), "abschluss.json": "gmbh-abschluss-2026.json" }, kein, mehrere);
+  await fall({ "b.json": b, "a.json": '{ "format": "steuern-buchungen/1", "jahr": 2026,', "abschluss.json": "gmbh-abschluss-2026.json" }, kein, mehrere);
+  const anderswo = /In einem anderen Ordner liegt: A\/abschluss\.json\. Die App nimmt sie nicht/;
+  await fall({ "B/b.json": b, "A/a.json": steuerFalsch, "A/abschluss.json": "gmbh-abschluss-2026.json" }, kein, anderswo);
+  await fall({ "b.json": b, "A/a.json": steuerFalsch, "A/abschluss.json": "gmbh-abschluss-2026.json" }, kein, anderswo);
+  // Firma A hat nur die Abschlussdatei
+  await fall({ "B/b.json": b, "A/abschluss.json": "gmbh-abschluss-2026.json" }, kein, anderswo);
+  // Die eigene Abschlussdatei ist fehlerhaft, daneben liegt eine fremde
+  await fall({ "b.json": b, "x.json": '{ "format": "steuern-abschluss/1", "jahr": 2026,', "y.json": "gmbh-abschluss-2026.json" }, kein, /mehrere Abschlussdateien: x\.json, y\.json/);
+  const unlesbar = ordnerMit({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json" });
+  writeFileSync(join(unlesbar, "a.json"), Buffer.from('{"firma": "M\xfcller"}', "latin1"));
+  await zeigt(await starte(t, unlesbar, "2027-01-10"), "/buecher?datei=b.json", kein, /nicht lesen lassen: a\.json/);
+  // Was klar etwas anderes ist, stört nicht: andere Jahre, andere Rechtsform, eigene Ordner
+  const ok = [/58\.865,00 €/, /stammen aus abschluss\.json/];
+  await fall({ "b.json": b, "abschluss.json": "gmbh-abschluss-2026.json", "a.json": mit((d) => { d.jahr = 2025; }), "c.json": mit((d) => { d.firma.rechtsform = "freiberufler"; d.buchungen[0].steuer = "381,00"; }), "A/a.json": steuerFalsch, "A/abschluss.json": "gmbh-abschluss-2026.json" }, ...ok);
 });
 
 test("Passt das Vorjahr nicht, steht das oben, und der Vergleich nutzt die Anfangswerte", async (t) => {

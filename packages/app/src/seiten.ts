@@ -704,6 +704,6 @@ ${abschnitt("Deine Daten", html`<p>Die App läuft nur auf diesem Rechner und ruf
 }
 
 export function meldung(r: Rahmen | null, titel: string, text: string): Html {
-  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], abschlussdateien: [], sucheBeleg: () => ({ stand: "fehlt", pfade: [] }), wurzel: "", andere: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
+  const leer: Rahmen = { beispiel: false, stand: null, bestand: { heute: "", dateien: [], abschlussdateien: [], sucheBeleg: () => ({ stand: "fehlt", pfade: [] }), wurzel: "", andere: [], unlesbar: [], fragenOhneDatei: [], ungebucht: [], inhalt: { dateien: [], links: 0, vollstaendig: true, gesperrt: [] } } };
   return geruest(r ?? leer, titel, null, null, titelblock(titel, text));
 }

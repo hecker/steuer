@@ -1,4 +1,5 @@
 /** Bücher einer GmbH, UG oder Holding: von jeder Zahl im Abschluss zu Konto, Buchung und Beleg */
+import { basename } from "node:path";
 import { type Abschlusszeile, type Buchung, type Buecher, type Cent, type Herkunft, type Journalzeile, type Kontoblatt, type Pruefstand, alsText } from "@steuern/rechenkern";
 import { blaettere, blaetterleiste } from "./blaettern.ts";
 import { type Buchfuehrend, jahrVonDatei, ladeBuecher, monateBis, quelleVon, tagVon } from "./buecher.ts";
@@ -128,25 +129,32 @@ ${blaetterleiste(blatt, (n) => ziel(o, { zeige: "belege", blatt: n }))}</section
 
 // ---------- Seiten ----------
 
+/** Aus welcher Abschlussdatei Anfangsbestand und Abschluss stammen. Nur ein Mensch kann sehen, ob sie zur Firma gehört. */
+function herkunft({ r, d }: Ort): Html | null {
+  const abschluss = quelleVon(r.bestand, d).pfade?.[1];
+  if (abschluss === undefined || d.art !== "betrieb") return null;
+  const ordner = `${basename(r.bestand.wurzel)}/${ordnerVon(abschluss)}`.slice(0, -1);
+  return html`<p class="leise">Anfangsbestand und Abschluss stammen aus <strong data-fremd>${abschluss.slice(abschluss.lastIndexOf("/") + 1)}</strong> im Ordner <strong data-fremd>${ordner}</strong>. Die Datei nennt keine Firma. Prüf, ob sie zu <span data-fremd>${d.firma}</span> gehört.</p>`;
+}
+
 /** Alles, was über jeder Seite der Bücher steht. Ohne Ergebnis steht dort, warum. */
 function rahmen(o: Ort, ansicht: Ansicht | null, titel: string, inhalt: (b: Buecher) => Html | null): Html | null {
   const { r, d, stand } = o;
   const { buecher: b, fehler, vorjahrFalsch } = ladeBuecher(r.bestand, d, tagVon(stand));
   if (!b) {
     const fehlt = quelleVon(r.bestand, d).pfade === null;
-    return geruest(r, "Bücher", d, "/buecher", html`${titelblock(`Bücher ${jahrVonDatei(d)}`, "Dafür gibt es kein Ergebnis.")}${!fehlt && standwahl(o)}
+    return geruest(r, "Bücher", d, "/buecher", html`${titelblock(`Bücher ${jahrVonDatei(d)}`, "Dafür gibt es kein Ergebnis.")}${!fehlt && standwahl(o)}${herkunft(o)}
 ${abschnitt("Warum", html`<div data-fremd>${punkte(fehler)}</div>${!fehlt && stand.length === 4 && html`<p>Ein Zwischenstand geht vielleicht trotzdem. Wähle dafür oben einen Monat.</p>`}`)}`);
   }
   const teil = inhalt(b);
   if (!teil) return null;
   const falsch = b.pruefungen.filter((p) => p.stand === "passt-nicht").length;
-  const dateien = quelleVon(r.bestand, d).pfade ?? [];
   return geruest(r, titel, d, "/buecher", html`${titelblock(titel, unterzeile(o, b))}
 ${standwahl(o)}${ansichtwahl(o, ansicht)}
+${herkunft(o)}
 ${falsch > 0 && html`<p class="warnung"><a href="${ziel(o)}#pruefungen">${falsch === 1 ? "Eine Prüfung passt" : `${falsch} Prüfungen passen`} nicht.</a> Bis das geklärt ist, verlass dich nicht auf diese Zahlen.</p>`}
 ${vorjahrFalsch.length > 0 && abschnitt("Vorjahr passt nicht", html`<p class="warnung">Der Vergleich zeigt deshalb nur die Anfangswerte aus der Datei für ${b.jahr}.</p><div data-fremd>${punkte(vorjahrFalsch)}</div>`)}
-${teil}
-${dateien.length > 1 && html`<p class="leise">Gerechnet aus <span data-fremd>${dateien.join(" und ")}</span>.</p>`}`);
+${teil}`);
 }
 
 /** null: diese Ansicht gibt es nicht */

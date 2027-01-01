@@ -1,7 +1,7 @@
 /** Bücher einer GmbH, UG oder Holding: sucht die passenden Dateien im Ordner und merkt sich, was der Rechenkern daraus macht. */
 import { type Buecher, SteuernFehler, type Tag, berechneBuecher, leseJahresdateien, monatsstand } from "@steuern/rechenkern";
 import { Lesefehler, dateistand, liesText } from "@steuern/umgebung";
-import { type Abschlussdatei, type Bestand, type Betrieb, type Datei, type Holding, type Kaputt, ordnerVon } from "./daten.ts";
+import { type Bestand, type Betrieb, type Datei, type Holding, type Kaputt, ordnerVon } from "./daten.ts";
 
 /** Dateien mit Büchern. Eine Holdingdatei zählt auch, wenn nur die Werte zum 31.12. noch fehlen. */
 export type Buchfuehrend = Betrieb | Holding | (Kaputt & { laufend: NonNullable<Kaputt["laufend"]> });
@@ -10,25 +10,35 @@ export const fuehrtBuecher = (d: Datei): d is Buchfuehrend =>
   d.art === "holding" || (d.art === "betrieb" && ["gmbh", "ug"].includes(d.buchhaltung.firma.rechtsform)) || (d.art === "kaputt" && d.laufend !== null);
 const kopf = (d: Buchfuehrend): { jahr: number; firma: string } => (d.art === "kaputt" ? d.laufend : d);
 
-/** Die Dateien eines Jahres oder der Grund, warum es sie nicht gibt */
+/** Die Dateien eines Jahres oder der Grund, warum es sie nicht gibt. Die Abschlussdatei steht an zweiter Stelle. */
 export type Quelle = { pfade: string[]; fehlt: null } | { pfade: null; fehlt: string };
 
 /**
- * Die Abschlussdatei nennt keine Firma. Sie gehört nur dann sicher zu einer Buchungsdatei, wenn es für das Jahr
- * von beiden genau eine gibt: im selben Ordner oder, wenn dort keine liegt, im ganzen Ordner.
+ * Die Abschlussdatei nennt keine Firma. Deshalb nimmt die App sie nur, wenn im Ordner der Buchungsdatei für das Jahr
+ * von beiden genau eine liegt. Auch fehlerhafte und unlesbare Dateien zählen: Sie können zu einer zweiten Firma gehören.
  */
-export function quelleVon({ dateien, abschlussdateien }: Bestand, d: Buchfuehrend): Quelle {
+export function quelleVon({ dateien, abschlussdateien, unlesbar }: Bestand, d: Buchfuehrend): Quelle {
   if (d.art !== "betrieb") return { pfade: [d.pfad], fehlt: null };
-  const hier = (x: Datei | Abschlussdatei): boolean => ordnerVon(x.pfad) === ordnerVon(d.pfad);
-  const desJahres = abschlussdateien.filter((a) => a.jahr === d.jahr);
-  const bereich = desJahres.some(hier) ? hier : () => true;
-  const passend = desJahres.filter(bereich);
-  const firmen = dateien.filter((x) => x.art === "betrieb" && fuehrtBuecher(x) && x.jahr === d.jahr && bereich(x));
+  const hier = (pfad: string): boolean => ordnerVon(pfad) === ordnerVon(d.pfad);
+  const vielleicht = (jahr: number | null): boolean => jahr === null || jahr === d.jahr;
+  const alle = abschlussdateien.filter((a) => vielleicht(a.jahr)).map((a) => a.pfad);
+  const passend = alle.filter(hier);
   const [eine] = passend;
-  if (!eine) return { pfade: null, fehlt: `Es fehlt die Abschlussdatei für ${d.jahr}. Sie nennt unter anderem die Anfangswerte der Konten. Das Format steht in docs/abschlussdatei.md.` };
-  if (passend.length > 1) return { pfade: null, fehlt: `Für ${d.jahr} gibt es mehrere Abschlussdateien: ${passend.map((a) => a.pfad).join(", ")}. Die App rät nicht, welche gilt. Leg jede Firma in einen eigenen Ordner.` };
-  if (firmen.length > 1) return { pfade: null, fehlt: `Die Abschlussdatei ${eine.pfad} könnte zu mehreren Buchungsdateien gehören: ${firmen.map((x) => x.pfad).join(", ")}. Leg jede Firma in einen eigenen Ordner.` };
-  return { pfade: [d.pfad, eine.pfad], fehlt: null };
+  const rat = "Leg jede Firma in einen eigenen Ordner.";
+  if (!eine) {
+    return { pfade: null, fehlt: alle.length === 0
+      ? `Es fehlt die Abschlussdatei für ${d.jahr}. Sie nennt unter anderem die Anfangswerte der Konten. Das Format steht in docs/abschlussdatei.md.`
+      : `Im Ordner der Buchungsdatei fehlt die Abschlussdatei für ${d.jahr}. In einem anderen Ordner liegt: ${alle.join(", ")}. Die App nimmt sie nicht, denn sie kann zu einer anderen Firma gehören. Gehört sie zu dieser, leg sie neben ${d.pfad}.` };
+  }
+  if (passend.length > 1) return { pfade: null, fehlt: `Für ${d.jahr} gibt es mehrere Abschlussdateien: ${passend.join(", ")}. Die App rät nicht, welche gilt. ${rat}` };
+  const firmen = dateien.filter((x) => hier(x.pfad) && (x.art === "kaputt" ? x.vielleichtBuchungen !== null && vielleicht(x.vielleichtBuchungen.jahr) : x.art === "betrieb" && fuehrtBuecher(x) && x.jahr === d.jahr));
+  if (firmen.length > 1) {
+    const kaputt = firmen.filter((x) => x.art === "kaputt").map((x) => x.pfad);
+    return { pfade: null, fehlt: `Die Abschlussdatei ${eine} könnte zu mehreren Buchungsdateien gehören: ${firmen.map((x) => x.pfad).join(", ")}.${kaputt.length > 0 ? ` Nicht auswerten lässt sich: ${kaputt.join(", ")}.` : ""} ${rat}` };
+  }
+  const fraglich = unlesbar.filter(hier);
+  if (fraglich.length > 0) return { pfade: null, fehlt: `Neben der Abschlussdatei ${eine} liegen Dateien, die sich nicht lesen lassen: ${fraglich.join(", ")}. Gehören sie zu einer zweiten Firma, wäre die Zuordnung falsch. ${rat}` };
+  return { pfade: [d.pfad, eine], fehlt: null };
 }
 
 /** Dieselbe Firma ein Jahr früher. null: gibt es nicht oder nicht eindeutig */
