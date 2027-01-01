@@ -51,10 +51,27 @@ for (const width of BREITEN)
       expect(verschieden(name), `${name}: ${JSON.stringify(Object.entries(werte).map(([p, w]) => [p, w[name]]))}`).toHaveLength(1)
   })
 
-test('Kurze Antwort: Zahl und Prozentzeichen bleiben in einer Zeile', async ({ page }) => {
-  for (const pfad of (await alleSeiten(page)).filter((p) => p.startsWith('/ratgeber/'))) {
+test('Ratgeber: Zahl und %, € oder Euro bleiben in einer Zeile', async ({ page }) => {
+  for (const pfad of (await alleSeiten(page)).filter((p) => p.startsWith('/ratgeber'))) {
     await page.goto(pfad)
-    expect(await page.locator('main h1 + p').textContent(), pfad).not.toMatch(/\d %/)
+    const text = await page.locator('main').evaluate((m) => {
+      m.querySelectorAll('code').forEach((c) => c.remove())
+      return m.textContent
+    })
+    expect(text, pfad).not.toMatch(/\d[ \n]+(%|€|Euro\b)/)
+  }
+})
+
+test('Fuß: alle Links und „Statistik“ einer Zeile auf einer Höhe', async ({ browser, baseURL }) => {
+  for (const hasTouch of [true, false]) {
+    const page = await browser.newPage({ baseURL, hasTouch, isMobile: hasTouch, viewport: { width: 390, height: 844 } })
+    await page.goto('/warum')
+    await page.locator('.statistik button[value=nein]').click()
+    await expect(page.locator('.statistik-schalter')).toBeVisible()
+    const mitten = await page.locator('.fuss > a, .fuss button').evaluateAll((e) => e.map((x) => { const k = x.getBoundingClientRect(); return k.top + k.height / 2 }))
+    const zeilen = mitten.filter((m, i) => !mitten.slice(0, i).some((n) => Math.abs(n - m) < 12))
+    for (const m of mitten) expect(zeilen.some((z) => Math.abs(z - m) < 0.6), `Touch ${hasTouch}: ${mitten}`).toBe(true)
+    await page.close()
   }
 })
 
