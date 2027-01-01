@@ -61,6 +61,7 @@ pnpm steuern ustva beispiel/atelier-2026.json --zeitraum 2026-Q1 --xml  # zum Ho
 pnpm steuern fristen beispiel/monatlich-2027.json                  # auch --json
 pnpm steuern sondervorauszahlung beispiel/monatlich-2027.json      # auch --json
 pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1   # Zusammenfassende Meldung, auch --json
+pnpm steuern zm beispiel/eu-kunden-2026.json --zeitraum 2026-Q1 --csv  # für die Importfunktion in „Mein ELSTER“
 pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern holding beispiel/holding-2026.json                   # auch --json, --saldenliste, --ebilanz
