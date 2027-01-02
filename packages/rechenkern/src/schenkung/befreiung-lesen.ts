@@ -7,7 +7,7 @@ import type { Erwerbsposten, Schenkungsdatei } from "./format.ts";
 type Kopf = Pick<Schenkungsdatei, "art" | "am" | "verhaeltnis">;
 
 /** Für ältere Ehen beginnt der Güterstand an diesem Tag (R E 5.1 Abs. 3 ErbStR). */
-const ERSTER_BEGINN: Tag = "1958-07-01";
+export const ERSTER_BEGINN: Tag = "1958-07-01";
 const HOECHSTENS_STUNDEN = 200_000;
 const MEHRFACH = "Ob es den Betrag dann noch einmal gibt, ist für uns nicht amtlich belegt. Das wird nicht unterstützt.";
 
@@ -38,7 +38,7 @@ export function lesePflege(l: HoldingLeser): Pflege {
   return { leistung, erhalten };
 }
 
-function leseStand(l: HoldingLeser, beginn: Tag, am: Tag): Vermoegensstand {
+export function leseStand(l: HoldingLeser, beginn: Tag, am: Tag): Vermoegensstand {
   const stand = {
     anfang: l.betrag("anfang"),
     dazu: l.liste("dazu", (d) => {
@@ -50,6 +50,19 @@ function leseStand(l: HoldingLeser, beginn: Tag, am: Tag): Vermoegensstand {
   };
   l.unbekannteFelder();
   return stand;
+}
+
+/** Preisindex in Zehnteln, den das Wissen für `jahr` noch nicht hat. null nach einer Meldung. */
+export function leseIndex(l: HoldingLeser, feld: string, jahr: number, was: string, wissensjahr = jahr): number | null {
+  const roh = l.roh(feld);
+  const m = typeof roh === "string" ? /^(\d{3}),(\d)$/.exec(roh) : null;
+  const index = m ? Number(m[1]) * 10 + Number(m[2]) : null;
+  const vorher = verbraucherpreisindex(jahr - 1, wissensjahr) ?? verbraucherpreisindex(jahr - 2, wissensjahr);
+  if (index === null) l.melde(`„${feld}“ muss ${was} mit einer Nachkommastelle in Anführungszeichen sein, z. B. "123,4".`);
+  if (verbraucherpreisindex(jahr, wissensjahr) !== null) l.melde(`„${feld}“ weglassen: Den Wert für ${jahr} kennt das Programm.`);
+  // Ein anderes Basisjahr würde still falsch rechnen. Mehr als 15 % in höchstens zwei Jahren gab es nie.
+  else if (index !== null && vorher !== null && Math.abs(index - vorher) * 100 > vorher * 15) l.melde(`„${feld}“ passt nicht zu den Jahren davor. Gebraucht wird der Verbraucherpreisindex mit 2020 = 100, nicht die Inflationsrate und kein anderes Basisjahr.`);
+  return index;
 }
 
 export function leseZugewinn(l: HoldingLeser, kopf: Kopf): Zugewinn {
@@ -70,17 +83,7 @@ export function leseZugewinn(l: HoldingLeser, kopf: Kopf): Zugewinn {
     indexTodesjahr: null,
   };
   const jahr = jahrVon(kopf.am);
-  if (l.hat("indexTodesjahr")) {
-    const roh = l.roh("indexTodesjahr");
-    const m = typeof roh === "string" ? /^(\d{3}),(\d)$/.exec(roh) : null;
-    if (!m) l.melde("„indexTodesjahr“ muss der Jahresdurchschnitt mit einer Nachkommastelle in Anführungszeichen sein, z. B. \"123,4\".");
-    else z.indexTodesjahr = Number(m[1]) * 10 + Number(m[2]);
-    const bekannt = verbraucherpreisindex(jahr, jahr);
-    const vorher = verbraucherpreisindex(jahr - 1, jahr) ?? verbraucherpreisindex(jahr - 2, jahr);
-    if (bekannt !== null) l.melde(`„indexTodesjahr“ weglassen: Den Wert für ${jahr} kennt das Programm.`);
-    // Ein anderes Basisjahr würde still falsch rechnen. Mehr als 15 % in höchstens zwei Jahren gab es nie.
-    else if (m && vorher !== null && Math.abs((z.indexTodesjahr ?? 0) - vorher) * 100 > vorher * 15) l.melde("„indexTodesjahr“ passt nicht zu den Jahren davor. Gebraucht wird der Verbraucherpreisindex mit 2020 = 100, nicht die Inflationsrate und kein anderes Basisjahr.");
-  }
+  if (l.hat("indexTodesjahr")) z.indexTodesjahr = leseIndex(l, "indexTodesjahr", jahr, "der Jahresdurchschnitt");
   l.unbekannteFelder();
   return z;
 }

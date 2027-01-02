@@ -163,6 +163,8 @@ Das Programm zinst nicht dafür ab, dass eine Rente erst nach dem Sterbeviertelj
 
 Ehepaare ohne Ehevertrag leben in Zugewinngemeinschaft. Stirbt einer, bleibt beim anderen so viel steuerfrei, wie er bei einer Scheidung als Ausgleich bekäme (§ 5 Abs. 1 ErbStG). Dafür braucht das Programm das Vermögen von beiden am Anfang und am Ende, jeweils nach Abzug der Schulden. Unter null mit Minus: `"-5000,00"`.
 
+Das gilt nur im Todesfall. Für Ehevertrag und Scheidung gibt es den Befehl `zugewinn`, siehe [Zugewinndatei](zugewinndatei.md).
+
 | Feld | Bedeutung |
 | --- | --- |
 | `zugewinngemeinschaft` | `false` bei Gütertrennung, Gütergemeinschaft oder ausländischem Güterstand. Das bricht ab |

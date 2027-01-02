@@ -46,26 +46,28 @@ export function rechnePflege(p: Pflege, wissen: Wissen): { freiCent: Cent; schri
   };
 }
 
-const indexText = (i: number): string => `${Math.floor(i / 10)},${i % 10}`;
+export const indexText = (i: number): string => `${Math.floor(i / 10)},${i % 10}`;
+
+/** Tag, auf den gerechnet wird, und sein Preisindex. `fehlt` ist die Meldung, wenn es den Index noch nicht gibt. */
+export interface Preisstand { am: Tag; index: number | null; fehlt: string; /** Jahr, dessen Wissen die Preise liefert */ wissensjahr: number }
 
 /** Zugewinn einer Person: Endvermögen minus Anfangsvermögen in heutigen Preisen, nie unter null (§§ 1373 bis 1375 BGB, R E 5.1 Abs. 2). */
-function zugewinn(wer: string, v: Vermoegensstand, z: Zugewinn, am: Tag, dazuEnde: Cent, schritte: Rechenschritt[]): Cent {
-  const todesjahr = jahrVon(am);
+export function zugewinnEinerPerson(wer: string, v: Vermoegensstand, beginn: Tag, preise: Preisstand, dazuEnde: Cent, schritte: Rechenschritt[]): Cent {
+  const endjahr = jahrVon(preise.am);
   const inPreisenVonHeute = (betrag: Cent, tag: Tag, was: string): Cent => {
     const jahr = jahrVon(tag);
-    if (betrag === 0 || jahr === todesjahr) {
+    if (betrag === 0 || jahr === endjahr) {
       schritte.push({ text: was, betragCent: betrag });
       return betrag;
     }
-    const damals = verbraucherpreisindex(jahr, todesjahr);
-    const heute = verbraucherpreisindex(todesjahr, todesjahr) ?? z.indexTodesjahr;
+    const damals = verbraucherpreisindex(jahr, preise.wissensjahr);
     if (damals === null) throw new SteuernFehler(`Nicht unterstützt: Den amtlichen Jahreswert der Verbraucherpreise für ${jahr} kennt das Programm noch nicht. Ohne ihn lässt sich der Zugewinn nicht rechnen.`);
-    if (heute === null) throw new SteuernFehler(`„indexTodesjahr“ fehlt: Den Jahresdurchschnitt der Verbraucherpreise für ${todesjahr} (2020 = 100) kennt das Programm noch nicht. Das Statistische Bundesamt veröffentlicht ihn Anfang ${todesjahr + 1}. Vorher lässt sich der Zugewinn nicht rechnen.`);
-    const wert = anteil(betrag, heute, damals);
-    schritte.push({ text: `${was}: ${alsText(betrag)} mal ${indexText(heute)} geteilt durch ${indexText(damals)}`, betragCent: wert });
+    if (preise.index === null) throw new SteuernFehler(preise.fehlt);
+    const wert = anteil(betrag, preise.index, damals);
+    schritte.push({ text: `${was}: ${alsText(betrag)} mal ${indexText(preise.index)} geteilt durch ${indexText(damals)}`, betragCent: wert });
     return wert;
   };
-  const anfang = inPreisenVonHeute(v.anfang, z.beginn, `${wer}: Vermögen am Anfang`) + summe(v.dazu.map((d) => inPreisenVonHeute(d.betrag, d.am, `${wer}: geerbt oder geschenkt am ${tagAlsText(d.am)}`)));
+  const anfang = inPreisenVonHeute(v.anfang, beginn, `${wer}: Vermögen am Anfang`) + summe(v.dazu.map((d) => inPreisenVonHeute(d.betrag, d.am, `${wer}: geerbt oder geschenkt am ${tagAlsText(d.am)}`)));
   const ende = v.ende + dazuEnde;
   schritte.push({ text: `${wer}: Vermögen am Ende${dazuEnde > 0 ? ", mit Versicherungen und Verträgen" : ""}`, betragCent: ende });
   const gewinn = Math.max(0, ende - anfang);
@@ -79,8 +81,13 @@ function zugewinn(wer: string, v: Vermoegensstand, z: Zugewinn, am: Tag, dazuEnd
  */
 export function rechneZugewinn(z: Zugewinn, am: Tag, befreit: Cent): { freiCent: Cent; schritte: Rechenschritt[] } {
   const schritte: Rechenschritt[] = [];
-  const verstorbener = zugewinn("Verstorbener", z.verstorbener, z, am, z.vertraege, schritte);
-  const ueberlebender = zugewinn("Überlebender", z.ueberlebender, z, am, 0, schritte);
+  const jahr = jahrVon(am);
+  const preise: Preisstand = {
+    am, index: verbraucherpreisindex(jahr, jahr) ?? z.indexTodesjahr, wissensjahr: jahr,
+    fehlt: `„indexTodesjahr“ fehlt: Den Jahresdurchschnitt der Verbraucherpreise für ${jahr} (2020 = 100) kennt das Programm noch nicht. Das Statistische Bundesamt veröffentlicht ihn Anfang ${jahr + 1}. Vorher lässt sich der Zugewinn nicht rechnen.`,
+  };
+  const verstorbener = zugewinnEinerPerson("Verstorbener", z.verstorbener, z.beginn, preise, z.vertraege, schritte);
+  const ueberlebender = zugewinnEinerPerson("Überlebender", z.ueberlebender, z.beginn, preise, 0, schritte);
   const ende = z.verstorbener.ende + z.vertraege;
   const steuerwert = z.steuerwert + z.vertraege;
   const unterschied = Math.max(0, verstorbener - ueberlebender);

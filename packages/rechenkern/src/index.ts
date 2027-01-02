@@ -113,6 +113,8 @@ export { type Immobilienkaufergebnis, type SteuerJeKaeufer, berechneImmobilienka
 export { type Gebuehren, type Gebuehrenzeile } from "./immobilienkauf/gebuehren.ts";
 export { type Kreditjahr, type Kreditplan } from "./immobilienkauf/kredit.ts";
 export { type Mietjahr, type Vermietungsergebnis, type Zinszuordnung } from "./immobilienkauf/vermietung.ts";
+export * from "./zugewinn/format.ts";
+export { type Anteilszahlungsergebnis, type Ausgleichsergebnis, type Geschenkanrechnung, berechneZugewinnausgleich } from "./zugewinn/zugewinn.ts";
 export * from "./immobilienverkauf/format.ts";
 export { type Formularwert, type Immobilienverkaufsergebnis, type Objektergebnis, type Teilergebnis, type Verkaufsrechnung, berechneImmobilienverkauf } from "./immobilienverkauf/immobilienverkauf.ts";
 export { type Ausnahme, type Bedingung, type Frist as Verkaufsfrist } from "./immobilienverkauf/nutzung.ts";

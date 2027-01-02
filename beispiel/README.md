@@ -58,6 +58,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `vorjahr-euer-2025.json` | EÜR 2025 der Filmwerkstatt, zum Vergleich mit `abgang-2026.json` |
 | `pruefung-2026.json` | Fotostudio mit Nachfrage, Außenprüfung, einer vergessenen Einnahme, alten Unterlagen und Verfahrensdokumentation. Mehrere Fälle in einer Datei, damit jeder Teil zu sehen ist |
 | `immobilienverkauf-2025.json` | Zweifamilienhaus, unten selbst bewohnt und oben vermietet, nach sieben Jahren verkauft, dazu eine geerbte Wohnung ohne Verkauf |
+| `zugewinn-2027.json` | Ehepaar wechselt per Ehevertrag in die Gütertrennung, mit angerechnetem Geschenk und Zahlung in Geld, Wohnung und GmbH-Anteilen |
 | `wegzug-2026.json` | Gründerin zieht mit ihrer Holding und 5 % an einer zweiten GmbH ins Ausland |
 | `jahreserklaerung-2026.json` | Tonstudio, Soll-Versteuerung, Jahreserklärung mit einer vergessenen Rechnung |
 | `maklerin-2025.json`, `maklerin-einkommensteuer-2025.json` | Versicherungsmaklerin, Einzelunternehmen mit steuerfreien Umsätzen, Einkommensteuer aus Einkommensteuerdatei und Buchungsdatei |
@@ -361,6 +362,19 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 | Kirchensteuer | 90,00 | 9 % |
 | Schon einbehalten | −788,24 | Steuer 500 + 204,50, Soli 27,50 + 11,24, Kirchensteuer 45 |
 | **Nachzahlung** | **356,76** | |
+
+**Zugewinnausgleich 2027:** Ehe seit 05.06.2020, Ehevertrag am 15.03.2027. Der Preisindex steigt von 100,0 auf 124,5. Der Wert am Ende ist erfunden.
+
+| | Lena | Jonas |
+| --- | --- | --- |
+| Vermögen am Ende | 849.800 € | 154.900 € |
+| vom Geschenk noch da | | −30.000 € |
+| Anfang 40.000 € und geerbt 20.000 €, je × 1,245 | −49.800 € | −24.900 € |
+| Zugewinn | 800.000 € | 100.000 € |
+| Geschenk an Jonas | +60.000 € | |
+| zusammen | 860.000 € | 100.000 € |
+
+Die Hälfte von 760.000 € sind 380.000 €, minus Geschenk bleiben **320.000 €**. Wohnung: 150.000 − 110.000 + 14.000 − 1.000 = 53.000 € Gewinn. GmbH-Anteile: 50.000 − 2.500 − 500 = 47.000 € Gewinn, davon 60 % = 28.200 € steuerpflichtig, vor dem Freibetrag. Offen bleiben 320.000 − 300.000 = 20.000 €.
 
 **Immobilienverkauf 2025:** Gekauft am 15.06.2018, verkauft am 20.05.2025, also in den zehn Jahren. Das Erdgeschoss (100 m²) war immer selbst bewohnt und ist frei. Steuerpflichtig ist das Obergeschoss: 60 von 160 m², also 3/8.
 
