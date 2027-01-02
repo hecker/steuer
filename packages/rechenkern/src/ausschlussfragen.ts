@@ -37,6 +37,7 @@ import { AUSSCHLUESSE } from "./holding/format.ts";
 import { IMMOBILIENKAUF_AUSSCHLUESSE, VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE } from "./immobilienkauf/format.ts";
 import { FEWO_VERGLEICH_AUSSCHLUESSE } from "./ferienwohnungsvergleich/format.ts";
 import { HAUS_AUSSCHLUESSE } from "./hausuebertragung/format.ts";
+import { BETRIEB_AUSSCHLUESSE } from "./betriebsvergleich/format.ts";
 import { PROJEKT_AUSSCHLUESSE, VORHANDENE_AUSSCHLUESSE } from "./projektvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, KUERZUNG_FRAGEN } from "./immobilienvergleich/format.ts";
 import { IMMOBILIENVERKAUF_AUSSCHLUESSE } from "./immobilienverkauf/format.ts";
@@ -109,6 +110,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   gewerbesteuerdatei: [immer(GEWST_AUSSCHLUESSE)],
   holdingdatei: [immer(AUSSCHLUESSE), nur("Unter `angaben` im `depot`", DEPOT_AUSSCHLUESSE)],
   immobilienkaufdatei: [immer(IMMOBILIENKAUF_AUSSCHLUESSE), nur("Bei der Vermietung", VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE)],
+  betriebsvergleichsdatei: [immer(BETRIEB_AUSSCHLUESSE)],
   projektvergleichsdatei: [immer(PROJEKT_AUSSCHLUESSE), nur("Dazu unter `vorhandeneGmbh`", VORHANDENE_AUSSCHLUESSE)],
   immobilienvergleichsdatei: [immer(IMMOBILIEN_AUSSCHLUESSE), nur("Unter `kuerzung` in `holding` und `eigeneGmbh`. Ein `true` bricht hier nicht ab, es heißt: keine erweiterte Kürzung", KUERZUNG_FRAGEN)],
   immobilienverkaufsdatei: [immer(IMMOBILIENVERKAUF_AUSSCHLUESSE)],

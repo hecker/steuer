@@ -6,6 +6,7 @@ import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./fi
 import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
 import { FEWO_VERGLEICH_AUSSCHLUESSE, FEWO_VERGLEICH_NICHT_UNTERSTUETZT } from "./ferienwohnungsvergleich/format.ts";
 import { HAUS_AUSSCHLUESSE, HAUS_NICHT_UNTERSTUETZT } from "./hausuebertragung/format.ts";
+import { BETRIEBSVERGLEICH_NICHT_UNTERSTUETZT, BETRIEB_AUSSCHLUESSE } from "./betriebsvergleich/format.ts";
 import { PROJEKT_AUSSCHLUESSE, PROJEKT_NICHT_UNTERSTUETZT, VORHANDENE_AUSSCHLUESSE } from "./projektvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, IMMOBILIEN_NICHT_UNTERSTUETZT } from "./immobilienvergleich/format.ts";
 import { AKTIEN_DEUTSCH_AUSSCHLUESSE, AKTIEN_IMMER_AUSSCHLUESSE, AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_AUSSCHLUESSE, ANLAGE_NICHT_UNTERSTUETZT } from "./aktienvergleich/format.ts";
@@ -392,6 +393,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("projektvergleich"),
     nichtUnterstuetzt: PROJEKT_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(PROJEKT_AUSSCHLUESSE), ...Object.values(VORHANDENE_AUSSCHLUESSE).map((x) => `Nur bei einer vorhandenen GmbH oder UG: ${x}`)],
+  },
+  {
+    id: "betriebsvergleich",
+    titel: "Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr, bei der GmbH mit den Kosten des Wechsels",
+    fuerWen: "Einzelne Selbstständige mit Gewinn, auch mit Job und gemeinsamer Steuererklärung, die ihren ganzen Betrieb in eine eigene GmbH oder UG geben könnten. Bei einer UG fehlen Kosten und Steuer des Wechsels",
+    jahre: unterstuetzteJahre("betriebsvergleich"),
+    nichtUnterstuetzt: BETRIEBSVERGLEICH_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(BETRIEB_AUSSCHLUESSE),
   },
   {
     id: "immobilienvergleich",

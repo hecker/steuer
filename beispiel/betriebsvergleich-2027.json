@@ -1,0 +1,66 @@
+{
+  "format": "steuern-betriebsvergleich/1",
+  "name": "Kursbau Mara Linden",
+  "startjahr": 2027,
+  "betrieb": {
+    "art": "gewerbe",
+    "hebesatz": 410,
+    "gewinne": ["120000,00", "120000,00", "120000,00", "120000,00", "120000,00"],
+    "gewinnDavor": "110000,00"
+  },
+  "person": {
+    "zusammenveranlagung": false,
+    "andereEinkuenfte": "0,00",
+    "abzuege": "3000,00",
+    "eigenerLohn": false,
+    "kinder": [],
+    "freierPauschbetrag": "1000,00",
+    "teileinkuenfte": false,
+    "krankenversicherung": "freiwillig"
+  },
+  "krankenkasse": {
+    "beitragssatzKranken": "16,90",
+    "mitKrankengeld": false,
+    "beitragssatzPflege": "4,20",
+    "grenzeImJahr": "76500,00",
+    "ausschuettungenZaehlen": true,
+    "andereEinnahmen": "0,00"
+  },
+  "bleibtInFirma": "60",
+  "gehalt": {
+    "imJahr": "48000,00",
+    "ohneSozialversicherung": true
+  },
+  "firma": {
+    "rechtsform": "gmbh",
+    "stammkapital": "25000,00",
+    "hebesatz": 410,
+    "gruendungskosten": "0,00",
+    "laufendeKosten": "4000,00"
+  },
+  "holding": {
+    "rechtsform": "ug",
+    "stammkapital": "1000,00",
+    "hebesatz": 410,
+    "gibtEsSchon": false,
+    "gruendungskosten": "800,00",
+    "mehrkosten": "1800,00"
+  },
+  "ausschluss": {
+    "kirchensteuer": false,
+    "kindSonderfall": false,
+    "andereKapitalertraege": false,
+    "lohnersatz": false,
+    "weitererBetrieb": false,
+    "verluste": false,
+    "bleibtZurueck": false,
+    "grundstueck": false,
+    "besonderesImBetrieb": false,
+    "landOderKammer": false,
+    "firmaGibtEsSchon": false,
+    "mitgesellschafter": false,
+    "ausland": false,
+    "grosseFinanzierung": false,
+    "andererGewinn": false
+  }
+}

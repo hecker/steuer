@@ -43,7 +43,7 @@ Gib alles an, auch was nichts gekostet hat oder längst abgeschrieben ist.
 | --- | --- |
 | `name` | eindeutiger Name |
 | `art` | siehe nächste Tabelle |
-| `buchwert` | Wert in den Büchern am `stichtag`. Abgeschrieben: `"0,00"`. Offene Rechnungen mit Umsatzsteuer |
+| `buchwert` | Wert in den Büchern am `stichtag`. Abgeschrieben: `"0,00"`. Offene Rechnungen mit Umsatzsteuer. Die Umsatzsteuer darin, die du noch nicht bezahlt hast, kommt zusätzlich unter `schulden` |
 | `wert` | echter Wert am `stichtag`, ohne Umsatzsteuer. Nicht bekannt: `null`. **Das Programm schätzt ihn nie** |
 | `wesentlich` | `"ja"`, `"nein"` oder `"unklar"`: Braucht der Betrieb das, um so weiterzulaufen wie bisher? Auch etwas mit viel stillen Reserven kann wesentlich sein |
 

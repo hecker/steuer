@@ -9,6 +9,7 @@ import { AUSZAHLUNGSVERGLEICH_FORMAT } from "../auszahlungsvergleich/format.ts";
 import { AKTIENVERGLEICH_FORMAT } from "../aktienvergleich/format.ts";
 import { FERIENWOHNUNGSVERGLEICH_FORMAT } from "../ferienwohnungsvergleich/format.ts";
 import { HAUSUEBERTRAGUNG_FORMAT } from "../hausuebertragung/format.ts";
+import { BETRIEBSVERGLEICH_FORMAT } from "../betriebsvergleich/format.ts";
 import { PROJEKTVERGLEICH_FORMAT } from "../projektvergleich/format.ts";
 import { IMMOBILIENVERGLEICH_FORMAT } from "../immobilienvergleich/format.ts";
 import { ALTERSVORSORGE_FORMAT } from "../altersvorsorgedepot/format.ts";
@@ -125,6 +126,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [HAUSUEBERTRAGUNG_FORMAT]: "Der Vergleich für das Haus der Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [FINANZIERUNG_FORMAT]: "Der Vergleich für Geld von den Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [BETRIEBSVERGLEICH_FORMAT]: "Der Vergleich für den laufenden Betrieb ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [PROJEKTVERGLEICH_FORMAT]: "Der Projektvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [IMMOBILIENVERGLEICH_FORMAT]: "Der Immobilienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [FERIENWOHNUNGSVERGLEICH_FORMAT]: "Der Vergleich für die Ferienwohnung ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",

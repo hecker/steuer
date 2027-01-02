@@ -26,7 +26,7 @@ Will jemand nur ausprobieren, nimm `beispiel/projektvergleich-2027.json` und geh
 
 ## 1. Passt der Vergleich?
 
-- **Läuft das Projekt schon** und soll jetzt in eine GmbH? Das ist ein anderer Fall, siehe `.agents/skills/einbringung/SKILL.md`.
+- **Läuft das Projekt schon?** Ob selbstständig oder als GmbH jedes Jahr mehr übrig bleibt, rechnet `.agents/skills/betriebsvergleich/SKILL.md`. Den Wechsel selbst zeigt `.agents/skills/einbringung/SKILL.md`.
 - **Liegt der Gewinn schon in einer Firma?** Dann hilft `.agents/skills/auszahlungsvergleich/SKILL.md`.
 - **Machen andere mit**, als GbR oder in der neuen Firma? Das rechnet der Vergleich nicht. Mitgesellschafter einer GmbH, die es schon gibt, gehen.
 - Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/projektvergleichsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
