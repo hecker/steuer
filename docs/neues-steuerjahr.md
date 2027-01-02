@@ -28,7 +28,7 @@ Die Zeitpunkte zeigen, wann die Unterlagen bisher da waren. Sie können sich än
 - [ ] Alle offenen Werte erneut prüfen: Liste in der Übersicht zum Steuerwissen, dazu alles mit `"status": "offen"`.
 - [ ] Beispielfirma für das neue Jahr anlegen, Ergebnis von Hand rechnen, Rechenweg in [`beispiel/README.md`](../beispiel/README.md) und Test dazu.
 - [ ] Alte Jahre bleiben gleich: `pnpm steuern … --json` für die Beispiele vorher und nachher vergleichen. Nur Version und Commit dürfen sich unterscheiden.
-- [ ] Jahreszahlen in README, Skills und `AGENTS.md` anpassen, Eintrag in `CHANGELOG.md`.
+- [ ] Jahreszahlen in README, Skills, `AGENTS.md` und auf der englischen Seite (`web/src/pages/en.astro`) anpassen, Eintrag in `CHANGELOG.md`.
 - [ ] `pnpm wissen`, `pnpm skills` und `pnpm check` ausführen.
 
 Widersprechen sich zwei amtliche Quellen, gilt die [Rangfolge in CONTRIBUTING.md](../CONTRIBUTING.md#wenn-amtliche-quellen-sich-widersprechen).

@@ -79,6 +79,8 @@ Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
 
 Schreib mit Nutzern einfach, kurz und auf Deutsch. Es ist ein Werkzeug zum Selbermachen, keine Steuerberatung.
 
+**Andere Sprache:** Schreibt der Mensch nicht auf Deutsch, antworte in seiner Sprache und erklär die deutschen Fachwörter darin. Das geht vor „auf Deutsch“ hier und in jedem Skill. Formulare und Felder behalten ihre deutschen Namen, und alles, was an Ämter, Gerichte und Register geht, bleibt deutsch.
+
 ## Fehler melden
 
 Vermutet der Mensch einen Fehler im Programm, hilf ihm beim Melden:

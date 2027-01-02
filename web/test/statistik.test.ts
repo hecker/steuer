@@ -72,6 +72,27 @@ test('Ohne Antwort: keine Anfrage, nichts gespeichert', async ({ page }) => {
   expect(await gespeichert(page)).toEqual({ cookies: [], ablage: [] })
 })
 
+test('Englische Seite: keine Frage und keine Messung, auch nicht nach einem Ja auf einer deutschen Seite', async ({ page }) => {
+  const m = await mitschreiben(page)
+  const still = async () => {
+    await page.goto('/en')
+    await expect(page.locator('.statistik, .statistik-schalter')).toHaveCount(0)
+    await benutzen(page)
+    expect(m.anfragen).toEqual([])
+  }
+  await still()
+  expect(await gespeichert(page)).toEqual({ cookies: [], ablage: [] })
+  await page.goto('/')
+  await antworten(page, 'Ja')
+  await expect.poll(() => m.namen()).toContain('$pageview')
+  // Was die deutsche Seite beim Verlassen noch sendet, zählt hier nicht
+  await page.goto('/favicon.svg')
+  await page.waitForTimeout(1_000)
+  m.anfragen.length = 0
+  await still()
+  expect((await gespeichert(page)).cookies).toContain('statistik')
+})
+
 test('Nach Nein: nur die Entscheidung gespeichert, keine Anfrage, keine neue Frage', async ({ page }) => {
   const m = await mitschreiben(page)
   await page.goto('/')

@@ -3,7 +3,10 @@
 import protokoll from '../../../CHANGELOG.md?raw'
 import liste from '../../../fehlerhafte-versionen.json'
 import { config } from '../config'
+import type { Sprache } from '../lib/texte'
 import Abschnitt from './Abschnitt.astro'
+
+const { sprache = 'de' } = Astro.props as { sprache?: Sprache }
 
 const versionen = (liste as { version: string; kurz: string; website?: boolean }[]).filter((v) => v.website)
 
@@ -17,13 +20,22 @@ function stelle(version: string) {
 
 {
   versionen.length > 0 && (
-    <Abschnitt titel={`Achtung: Fehler in Version ${versionen.map((v) => v.version).join(', ')}`} id="fehlerhafte-versionen">
-      {versionen.map((v) => (
-        <p>
-          <strong>Version {v.version} bitte nicht verwenden.</strong> {v.kurz}{' '}
-          {config.githubSichtbar && <a href={`${config.githubUrl}/blob/main/CHANGELOG.md#${stelle(v.version)}`}>Was genau falsch war</a>}
-        </p>
-      ))}
+    <Abschnitt titel={`${sprache === 'de' ? 'Achtung: Fehler in Version' : 'Warning: errors in version'} ${versionen.map((v) => v.version).join(', ')}`} id="fehlerhafte-versionen">
+      {versionen.map((v) => {
+        const protokollstelle = `${config.githubUrl}/blob/main/CHANGELOG.md#${stelle(v.version)}`
+        // `kurz` gibt es nur auf Deutsch
+        return sprache === 'de' ? (
+          <p>
+            <strong>Version {v.version} bitte nicht verwenden.</strong> {v.kurz}{' '}
+            {config.githubSichtbar && <a href={protokollstelle}>Was genau falsch war</a>}
+          </p>
+        ) : (
+          <p>
+            <strong>Please do not use version {v.version}.</strong> It can give wrong results. If you have already filed with it, check your
+            numbers again. {config.githubSichtbar && <a href={protokollstelle} hreflang="de">What was wrong (German)</a>}
+          </p>
+        )
+      })}
     </Abschnitt>
   )
 }

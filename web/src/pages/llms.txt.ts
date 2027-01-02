@@ -1,5 +1,5 @@
 import { config } from '../config'
-import auftrag from '../lib/auftrag.txt?raw'
+import { auftraege } from '../lib/auftrag'
 import { adresse, feste, gruppen } from '../lib/seiten'
 import { vorlagen } from '../lib/vorlagen'
 import { STAND } from '../lib/vorlagen/modell'
@@ -18,7 +18,7 @@ export async function GET() {
     'Der Agent muss Dateien lesen und Befehle ausführen dürfen. Diesen Prompt gibt ihm der Nutzer:',
     '',
     '```text',
-    auftrag.trim(),
+    auftraege.de.rechner,
     '```',
     '',
     'Jede Seite gibt es auch als reinen Markdown-Text: an die Adresse „.md“ anhängen, bei der Startseite `/index.md`. Die Links unten führen dorthin.',
@@ -39,7 +39,7 @@ export async function GET() {
     '',
     '## Weitere Seiten',
     '',
-    ...[feste.fristen, feste.warum, feste.design].map((s) => `- [${s.name}](${adresse(`${s.pfad}.md`)}): ${s.beschreibung}`),
+    ...[feste.fristen, feste.warum, feste.design, feste.en].map((s) => `- [${s.name}](${adresse(`${s.pfad}.md`)}): ${s.beschreibung}`),
     '',
   ]
   return new Response(zeilen.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
