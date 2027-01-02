@@ -1,4 +1,4 @@
-import { type Abweichung, type Positionen, schreibeEBilanz } from "../ebilanz/datei.ts";
+import { type Abweichung, type Positionen, schreibeEBilanz, schreibeEroeffnungsbilanz } from "../ebilanz/datei.ts";
 import type { Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
@@ -6,6 +6,7 @@ import { type EBilanzwissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Holdingabschluss } from "./abschluss.ts";
 import { NICHT_EINGEFORDERT } from "./einlagen.ts";
 import type { EBilanzangaben, Holding } from "./format.ts";
+import { OHNE_GRUENDUNG, eroeffnungsbilanz, eroeffnungssalden } from "./gruendung.ts";
 import { type Konto, kontenplan } from "./konten.ts";
 
 export const E_BILANZ_HINWEIS_HOLDING = "Bei mehreren Bankkonten verlangt das Finanzamt jedes einzeln, das Programm kennt bei der Holding nur eines.";
@@ -76,11 +77,24 @@ function depotabweichungen({ depot }: Holdingabschluss, w: EBilanzwissen): Abwei
   ];
 }
 
+const OHNE_ANGABEN = "Für die E-Bilanz fehlt der Abschnitt „ebilanz“ in der Holdingdatei: Steuernummer, Adresse, Geschäftstätigkeit, Beginn des Vorjahres (nicht im Gründungsjahr) und frühere Abschreibungen. Ein Beispiel steht in docs/holdingdatei.md.";
+
+/** Eröffnungsbilanz der Holding. Sie braucht nur die Angaben zur Gründung, nicht den Abschluss. */
+export function erstelleEroeffnungsbilanz(h: Holding, erstellt: Tag): string {
+  const { gruendung: g, ebilanz: angaben } = h;
+  if (!g) throw new SteuernFehler(OHNE_GRUENDUNG);
+  if (!angaben) throw new SteuernFehler(OHNE_ANGABEN);
+  const plan = kontenplan(h);
+  return schreibeEroeffnungsbilanz({
+    jahr: h.jahr, am: g.vertrag, name: h.gesellschaft.name, rechtsform: h.gesellschaft.rechtsform, angaben,
+    salden: eroeffnungssalden(g, (konto) => plan.get(konto)?.name ?? konto), position: ({ konto }, w) => w.konten[konto], bilanzsummeCent: eroeffnungsbilanz(g).summeCent,
+  }, erstellt);
+}
+
 /** E-Bilanz der kleinen Holding */
 export function erstelleEBilanz(h: Holding, a: Holdingabschluss, erstellt: Tag): string {
-  if (h.gruendung) throw new SteuernFehler("Die E-Bilanz-Datei für das Gründungsjahr wird nicht unterstützt: Zeitraum, fehlendes Vorjahr und Eröffnungsbilanz brauchen eigene Felder. Die Konten gibt --saldenliste aus.");
   const angaben = h.ebilanz;
-  if (!angaben) throw new SteuernFehler("Für die E-Bilanz fehlt der Abschnitt „ebilanz“ in der Holdingdatei: Steuernummer, Adresse, Geschäftstätigkeit, Beginn des Vorjahres und frühere Abschreibungen. Ein Beispiel steht in docs/holdingdatei.md.");
+  if (!angaben) throw new SteuernFehler(OHNE_ANGABEN);
   if (a.steuerbilanz.abgrenzungHandelsbilanzCent !== a.steuerbilanz.abgrenzungSteuerbilanzCent || h.vorjahr.abgrenzungNurHandelsbilanz !== 0) {
     throw new SteuernFehler("E-Bilanz: Handelsbilanz und Steuer weichen bei der Abgrenzung voneinander ab. Dafür braucht die E-Bilanz eine Überleitungsrechnung (§ 60 Abs. 2 EStDV). Das wird nicht unterstützt.");
   }
@@ -102,7 +116,9 @@ export function erstelleEBilanz(h: Holding, a: Holdingabschluss, erstellt: Tag):
     },
     anlagen: (p) => bucheAnlagen(p, h, a, angaben),
     jahresergebnisCent: a.jahresergebnisCent, einstellungRuecklageCent: a.einstellungRuecklageCent, bilanzsummeCent: a.bilanz.summeCent,
-    vorjahr: h.vorjahr.salden, einlagenCent: vonArt("einlage") + (h.einlagen?.eingefordert ?? 0), ausschuettungenCent: vonArt("ausschuettung"),
+    vorjahr: h.vorjahr.salden, eroeffnung: h.gruendung && { am: h.gruendung.vertrag, eigenkapitalCent: eroeffnungsbilanz(h.gruendung).summeCent },
+    // Im Gründungsjahr zählt, was nach der Eröffnungsbilanz eingefordert wurde.
+    einlagenCent: vonArt("einlage") + (h.gruendung ? h.gruendung.eingefordert - h.gruendung.sofortFaellig : h.einlagen?.eingefordert ?? 0), ausschuettungenCent: vonArt("ausschuettung"),
     abweichungen: depotabweichungen(a, wissen),
   }, erstellt);
 }

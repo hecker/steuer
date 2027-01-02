@@ -422,22 +422,24 @@ export function leseGeldstaende(l: HoldingLeser, feld: string, jahr: number, jah
   return amEnde ? staende : [...staende, { datum: ende, betrag: jahresende, beleg: null }];
 }
 
-export function leseGesellschaftsangaben(l: HoldingLeser, jahr: number): Gesellschaftsangaben {
+/** `gruendung`: Im Gründungsjahr gibt es kein Vorjahr. */
+export function leseGesellschaftsangaben(l: HoldingLeser, jahr: number, gruendung: boolean): Gesellschaftsangaben {
   const steuernummer = l.text("steuernummer");
   if (!STEUERNUMMER.test(steuernummer)) l.melde(STEUERNUMMER_FALSCH);
   const plz = l.text("plz");
   if (!/^\d{5}$/.test(plz)) l.melde("„plz“ muss fünf Ziffern haben.");
-  const vorjahrBeginn = l.tag("vorjahrBeginn");
-  if (jahrVon(vorjahrBeginn) !== jahr - 1) l.melde(`„vorjahrBeginn“ muss im Jahr ${jahr - 1} liegen. Meist ist es "${tag(jahr - 1, 1, 1)}".`);
+  if (gruendung && l.hat("vorjahrBeginn")) l.melde("„vorjahrBeginn“ gibt es im Gründungsjahr nicht. Bitte das Feld weglassen.");
+  const vorjahrBeginn = gruendung ? null : l.tag("vorjahrBeginn");
+  if (vorjahrBeginn !== null && jahrVon(vorjahrBeginn) !== jahr - 1) l.melde(`„vorjahrBeginn“ muss im Jahr ${jahr - 1} liegen. Meist ist es "${tag(jahr - 1, 1, 1)}", nach einer Gründung in ${jahr - 1} der Tag beim Notar.`);
   return {
     steuernummer, plz, vorjahrBeginn,
     strasse: l.text("strasse"), hausnummer: l.text("hausnummer"), ort: l.text("ort"), geschaeftstaetigkeit: l.text("geschaeftstaetigkeit"),
   };
 }
 
-function leseEBilanz(l: HoldingLeser, jahr: number): EBilanzangaben {
+function leseEBilanz(l: HoldingLeser, jahr: number, gruendung: boolean): EBilanzangaben {
   const angaben = {
-    ...leseGesellschaftsangaben(l, jahr),
+    ...leseGesellschaftsangaben(l, jahr, gruendung),
     fruehereAbschreibungen: l.liste("fruehereAbschreibungen", (a) => ({ beteiligung: a.text("beteiligung"), betrag: a.groesserNull("betrag") })),
   };
   l.unbekannteFelder();
@@ -602,7 +604,7 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
   };
   const kontostaende = leseGeldstaende(kopf, "kontostaende", jahr, bankFehlt ? null : jahresende.bank);
   e.unbekannteFelder();
-  const ebilanz = kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr) : null;
+  const ebilanz = kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr, gruendung !== null) : null;
   const depot = kopf.hat("depot") ? leseDepot(kopf.abschnitt("depot"), jahr, laufend) : null;
   kopf.unbekannteFelder();
   const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, gruendung, vorjahr, einlagen, beteiligungen, darlehen, vorgaenge, jahresende, kontostaende, ebilanz, depot };

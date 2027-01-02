@@ -15,6 +15,8 @@
   },
   "werte": {
     "taxonomie": {"wert": 6.1, "einheit": "Version", "text": "Datenformat der E-Bilanz, geschrieben 6.10. Vorgeschrieben für Wirtschaftsjahre, die nach dem 31.12.2026 beginnen. Echte Daten nimmt die Verwaltung voraussichtlich ab Mai 2027 an", "quelle": "bmf2026", "stelle": "Seite 1", "geprueft": "2027-01-01", "status": "belegt"},
+    "taxonomieEroeffnungsbilanz": {"wert": 6.1, "einheit": "Version", "text": "Datenformat der Eröffnungsbilanz, wenn sie nach dem 31.12.2026 aufzustellen ist, geschrieben 6.10", "quelle": "bmf2026", "stelle": "Seite 1", "geprueft": "2027-01-02", "status": "belegt"},
+    "eroeffnungsbilanzOhneGuv": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Die Eröffnungsbilanz ist ein eigener Bericht. Stichtag ist der Beginn des Wirtschaftsjahres, Gewinn- und Verlustrechnung und Betriebsvermögensvergleich stehen nicht darin", "quelle": "leitfaden", "stelle": "B.14.3.1.6 und B.14.3.1.10", "geprueft": "2027-01-02", "status": "belegt"},
     "kontennachweisAb": {"wert": 2025, "einheit": "Jahr", "text": "Ab diesem Wirtschaftsjahr gehört jedes Konto mit Saldo in die E-Bilanz", "quelle": "bmf2025", "stelle": "Seite 2, § 5b Abs. 1 EStG", "geprueft": "2027-01-01", "status": "belegt"}
   },
   "zeilen": {},

@@ -10,7 +10,7 @@ export const RTF_HINWEIS: readonly string[] = [
 const blockText = (b: Dokumentblock): string[] => {
   if (b.art !== "tabelle") return b.art === "absatz" ? [b.text] : ["", b.text];
   const [kopf = { zellen: [] }, ...rest] = b.zeilen;
-  return ["", ...tabelle(kopf.zellen, rest.map((z) => z.zellen), b.betraege ? [1, 2] : [])];
+  return ["", ...tabelle(kopf.zellen, rest.map((z) => z.zellen), b.betraege ? kopf.zellen.slice(1).map((_, i) => i + 1) : [])];
 };
 
 export function offenlegungsmappeText(e: Einreichung): string {

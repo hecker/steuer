@@ -99,12 +99,13 @@ test("Jahr nach der Gründung: Die App sagt nicht, dass Dateien fehlen", async (
   const erstes = berechneHolding(leseHolding(JSON.stringify(holding)));
   Object.assign(holding, { jahr: 2027, gruendung: undefined, vorjahr: { ...erstes.folgejahr.vorjahr, feststellung: "2027-05-03" }, vorgaenge: [] });
   holding.beteiligungen[0].anteilJahresbeginn = "5";
+  holding.ebilanz.vorjahrBeginn = "2026-08-03";
   holding.jahresende.rueckstellungAbschluss = "0,00";
   const [buchungen, angaben] = [lies("gmbh-gruendung-2026.json"), lies("gmbh-gruendung-abschluss-2026.json")];
   const gmbh = berechneGmbh(leseBuchhaltung(JSON.stringify(buchungen)).buchhaltung, leseAbschlussangaben(JSON.stringify(angaben)));
   const neu = { ...buchungen, jahr: 2027, firma: { ...buchungen.firma, voranmeldung: "monat" }, buchungen: [buchungen.buchungen.find((b: { id: string }) => b.id === "g01"), { ...buchungen.buchungen.find((b: { id: string }) => b.id === "e02"), zahlungsdatum: "2027-01-10" }] };
   const abschluss = {
-    ...angaben, jahr: 2027, gruendung: undefined, vorjahr: { ...gmbh.folgejahr.vorjahr, steuernErledigt: false }, geldkonten: [{ name: "Geschäftskonto", jahresende: "47600,00" }], // 41.650 + 5.950
+    ...angaben, jahr: 2027, gruendung: undefined, ebilanz: { ...angaben.ebilanz, vorjahrBeginn: "2026-04-10" }, vorjahr: { ...gmbh.folgejahr.vorjahr, steuernErledigt: false }, geldkonten: [{ name: "Geschäftskonto", jahresende: "47600,00" }], // 41.650 + 5.950
     rueckstellungen: [{ name: "Jahresabschluss", art: "uebrige", vorjahr: "1500,00", verbraucht: "0,00", aufgeloest: "0,00", jahresende: "1500,00" }],
   };
   // Eine Schätzung aus dem Jahr der Gründung geht hier nicht ein.

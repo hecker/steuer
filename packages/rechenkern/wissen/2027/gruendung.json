@@ -22,11 +22,13 @@
     "bfh8115": {"titel": "BFH, Urteil vom 24.01.2017, I R 81/15 (BStBl II 2017 S. 1071)", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201710163/", "geprueft": "2027-01-01"},
     "gewstg8": {"titel": "§ 8 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__8.html", "geprueft": "2027-01-01"},
     "gewstg9": {"titel": "§ 9 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__9.html", "geprueft": "2027-01-01"},
-    "estg5b": {"titel": "§ 5b EStG", "url": "https://www.gesetze-im-internet.de/estg/__5b.html", "geprueft": "2027-01-01"}
+    "estg5b": {"titel": "§ 5b EStG", "url": "https://www.gesetze-im-internet.de/estg/__5b.html", "geprueft": "2027-01-02"},
+    "estdv6": {"titel": "§ 6 EStDV", "url": "https://www.gesetze-im-internet.de/estdv_1955/__6.html", "geprueft": "2027-01-02"}
   },
   "werte": {
     "eroeffnungsbilanz": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Am Anfang steht eine eigene Bilanz, die Eröffnungsbilanz", "quelle": "hgb242", "stelle": "Abs. 1", "geprueft": "2027-01-01", "status": "belegt"},
-    "eroeffnungsbilanzElektronisch": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Die Eröffnungsbilanz geht elektronisch an das Finanzamt", "quelle": "estg5b", "stelle": "Abs. 1 Satz 4", "geprueft": "2027-01-01", "status": "belegt"},
+    "eroeffnungsbilanzElektronisch": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Die Eröffnungsbilanz geht elektronisch an das Finanzamt, mit jedem Konto wie der Jahresabschluss", "quelle": "estg5b", "stelle": "Abs. 1 Satz 1 und 4", "geprueft": "2027-01-02", "status": "belegt"},
+    "anfangsvermoegenGruendung": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Im ersten Jahr steht beim Vergleich des Betriebsvermögens das Vermögen bei der Eröffnung an der Stelle des Vorjahres. Was erst danach eingefordert wird, ist eine Einlage", "quelle": "estdv6", "stelle": "Abs. 1", "geprueft": "2027-01-02", "status": "belegt"},
     "geschaeftsjahrMonate": {"wert": 12, "einheit": "Monate", "text": "So lang darf ein Geschäftsjahr höchstens sein. Kürzer ist erlaubt (Rumpfgeschäftsjahr)", "quelle": "hgb240", "stelle": "Abs. 2 Satz 2", "geprueft": "2027-01-01", "status": "belegt"},
     "gruendungskostenAktivierbar": {"wert": 0, "einheit": "1 = ja, 0 = nein", "text": "Kosten der Gründung und der Beschaffung des Eigenkapitals stehen als Vermögen in der Bilanz. Sie sind sofort Aufwand", "quelle": "hgb248", "stelle": "Abs. 1 Nr. 1 und 2", "geprueft": "2027-01-01", "status": "belegt"},
     "nichtEingeforderteEinlagenAbsetzen": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Nicht eingeforderte Einlagen werden offen vom gezeichneten Kapital abgesetzt, eingeforderte stehen als Forderung auf der Aktivseite", "quelle": "hgb272", "stelle": "Abs. 1", "geprueft": "2027-01-01", "status": "belegt"},

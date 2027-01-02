@@ -52,7 +52,6 @@ export interface Gmbhabschluss {
 
 export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gründungsjahr mit Sacheinlage, mit einem Firmenwagen vor dem Beginn der Gewerbesteuer, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
-  "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
   "Auflösung, Erhöhung des Stammkapitals, freiwillige Einlagen, Beteiligungen und Immobilien",
   "Fahrzeuge, außer Autos, die eine angestellte Person laut Vertrag privat fahren darf (Firmenwagen)",
   "Mietkauf von Autos, Leasing mit fest vereinbartem Kauf oder Verlängerung und eine Sonderzahlung beim Leasing, die erst in einem späteren Jahr als dem Beginn bezahlt ist",

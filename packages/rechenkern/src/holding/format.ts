@@ -243,8 +243,8 @@ export interface Gesellschaftsangaben {
   ort: string;
   /** Womit sich die Gesellschaft beschäftigt, in Worten */
   geschaeftstaetigkeit: string;
-  /** Meist der 1. Januar, nach einer Gründung im Vorjahr später */
-  vorjahrBeginn: Tag;
+  /** Meist der 1. Januar, nach einer Gründung im Vorjahr später. null: im Gründungsjahr, da gibt es keines */
+  vorjahrBeginn: Tag | null;
 }
 
 export interface EBilanzangaben extends Gesellschaftsangaben {

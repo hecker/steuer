@@ -416,7 +416,7 @@ Für ein Auto, das du beruflich und privat fährst. Der Abschnitt steht neben `f
 | `privatnutzung` | `pauschal`: 1 % vom Listenpreis je Monat. `fahrtenbuch`: nach den Kilometern aus einem Fahrtenbuch. `anteil`: nach geschätzten Kilometern, nur bis 50 % betrieblich |
 | `kilometer` | dieses Jahr: `gesamt` und `privat`. Bei `fahrtenbuch` und `anteil` auch `wege`: Kilometer zwischen Wohnung und Betrieb. Sie zählen nicht zu `privat` |
 | `wege` | Wege zwischen Wohnung und Betrieb: `entfernung` (volle Kilometer, einfache Strecke), `tage`, freiwillig `monate`. Ohne `monate` zählen alle, in denen es das Auto gab. Gibt es keine Wege: `null` |
-| `leasing` | nur bei Leasing: `{"beginn": "2026-01-01", "ende": "2028-12-31", "sonderzahlung": null}`. Mit Sonderzahlung: `{"kosten": "5000,00", "bezahltAm": "2026-01-01"}`, ohne abziehbare Vorsteuer |
+| `leasing` | nur bei Leasing: `{"beginn": "2026-01-01", "ende": "2028-12-31", "sonderzahlung": null}`. Mit Sonderzahlung: `{"kosten": "5000,00", "bezahltAm": "2026-01-01"}`, ohne abziehbare Vorsteuer. Steht ein Rest davon im Abschluss einer GmbH unter `abgegrenzt`, braucht jedes Auto einen eigenen Eintrag |
 | `umsatzsteuer` | `ganz`: Vorsteuer wird abgezogen, private Fahrten werden versteuert. `keine`: nie Vorsteuer, auch nicht beim Tanken. Pflicht bei Kleinunternehmern |
 | `umsatzsteuerWert` | nur bei `ganz`. `pauschal`: 80 % vom Wert der 1-%-Regel. `kilometer`: privater Anteil an den Kosten mit Vorsteuer, vor Jahresende nach geschätzten Kilometern, ohne `schaetzungen`. Pflicht bei `fahrtenbuch` und `anteil` und wenn es beim Kauf keine Vorsteuer gab |
 

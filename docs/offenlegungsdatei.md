@@ -30,7 +30,7 @@ Die Gewinn- und Verlustrechnung bleibt in allen Fällen privat. Hat eine Kleinst
 ## Grundregeln
 
 - **Beträge** stehen in Anführungszeichen, mit zwei Nachkommastellen und ohne Tausenderpunkt: `"1234,56"`.
-- **Zwei Jahre:** Felder mit `jahr` und `vorjahr` meinen den 31.12. dieses Jahres und den davor.
+- **Zwei Jahre:** Felder mit `jahr` und `vorjahr` meinen den 31.12. dieses Jahres und den davor. Im Jahr der Gründung ist `vorjahr` überall `"0,00"`.
 - **Alles Unbekannte bricht ab**, auch ein Tippfehler im Feldnamen.
 
 ## Felder

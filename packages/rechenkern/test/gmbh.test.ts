@@ -183,6 +183,13 @@ test("Abgrenzung: nach Tagen, wenn der Zeitraum nicht aus ganzen Monaten besteht
   assert.deepEqual(a.folgejahr.vorjahr["abgegrenzt"], [{ text: "Test", art: "uebrige", betrag: "350,00", von: "2026-12-17", bis: "2027-12-16" }]);
 });
 
+test("Im Voraus erhalten, Rest auf 0,00 € gerundet: kein Eintrag für das nächste Jahr", () => {
+  // 1 von 365 Tagen liegt in 2026: 1,24 / 365 ergibt 0,00
+  const a = rechne([einnahme("regel-19", "2025-01-02", { netto: "1,24", steuer: "0,24" })], angaben("30001,48", { jahr: 2025, abgrenzungen: [{ buchung: "b1", von: "2025-01-02", bis: "2026-01-01" }] }), {}, 2025);
+  assert.deepEqual([salden(a)["4000"], a.folgejahr.vorjahr["abgegrenzt"]], [-124, []]);
+  rechne([], angaben("30001,48", { jahr: 2026, vorjahr: { ...a.folgejahr.vorjahr, steuernErledigt: false } }), {}, 2026);
+});
+
 test("Im Voraus bezahlt, Beginn erst im nächsten Jahr: verteilt ab dem Beginn, über zwei Jahreswechsel", () => {
   // 24 Monate ab 01.03.2026, im Dezember 2025 bezahlt: 0, dann 10, 12 und 2 Monate. Kosten 100 € und Erlös 300 € im Monat
   const zeitraum = { von: "2026-03-01", bis: "2028-02-29" };

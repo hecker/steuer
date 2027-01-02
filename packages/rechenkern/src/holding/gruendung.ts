@@ -2,7 +2,7 @@ import { type Tag, frueherer, jahrVon, tag, tagAlsText, tageZwischen } from "../
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
-import type { Posten } from "./abschluss.ts";
+import type { Posten, Saldo } from "./abschluss.ts";
 import { EINLAGENFORDERUNG, NICHT_EINGEFORDERT, NUR_SUMME, mehrGezahlt, mindesteinzahlung, pruefeStand } from "./einlagen.ts";
 import type { Holdinggesellschafter, Vorjahr } from "./format.ts";
 import type { HoldingLeser } from "./lesen.ts";
@@ -27,6 +27,8 @@ export interface Gruendung {
   /** Höchstbetrag laut Gesellschaftsvertrag, den die Gesellschaft an Gründungskosten trägt */
   kostenLautVertrag: Cent;
 }
+
+export const OHNE_GRUENDUNG = "--eroeffnung gibt es nur im Gründungsjahr, mit dem Abschnitt „gruendung“ in der Datei.";
 
 export interface Eroeffnungsbilanz {
   aktiva: Posten[];
@@ -141,6 +143,13 @@ export function anfangswerte(g: Gruendung): Vorjahr {
   return { salden, verlustvortragKoerperschaftsteuer: 0, verlustvortragGewerbesteuer: 0, einlagekonto: g.aufgeld, feststellung: null, umsatz: 0, arbeitnehmer: 0, abgrenzungNurHandelsbilanz: 0 };
 }
 
+/** Konten der Eröffnungsbilanz, Soll positiv. Sofort fällig ist nur, was der Vertrag sagt, nicht was bis zum 31.12. eingefordert wurde. */
+export function eroeffnungssalden(g: Gruendung, name: (konto: string) => string): Saldo[] {
+  const offen = g.stammkapital + g.aufgeld - g.sofortFaellig;
+  return ([[EINLAGENFORDERUNG, g.sofortFaellig], ["2000", 0 - g.stammkapital], [NICHT_EINGEFORDERT, offen], ["2010", 0 - g.aufgeld]] as const)
+    .filter(([, saldoCent]) => saldoCent !== 0).map(([konto, saldoCent]) => ({ konto, name: name(konto), saldoCent }));
+}
+
 /** Bilanz am Tag des Vertrags: Vermögen ist nur der Anspruch auf die eingeforderten Einlagen (§ 272 Abs. 1 HGB). */
 export function eroeffnungsbilanz(g: Gruendung): Eroeffnungsbilanz {
   const nichtEingefordert = g.stammkapital + g.aufgeld - g.sofortFaellig;
@@ -223,7 +232,7 @@ export function gruendungshinweise(g: Gruendung, kostenVorBeginn: Cent, ganzDavo
   const beginn = gewerbesteuerBeginn(g);
   return [
     `Das erste Geschäftsjahr geht vom ${tagAlsText(g.vertrag)} bis 31.12.${jahr} (Rumpfgeschäftsjahr). Steht im Gesellschaftsvertrag ein anderes Ende als der 31.12., gilt dieser Abschluss nicht.`,
-    "Die Eröffnungsbilanz ist eine eigene Bilanz (§ 242 Abs. 1 HGB). Auch sie geht elektronisch an das Finanzamt (§ 5b Abs. 1 Satz 4 EStG). Dieses Programm schreibt dafür keine Datei, auch nicht für die E-Bilanz des Gründungsjahres.",
+    "Die Eröffnungsbilanz ist eine eigene Bilanz (§ 242 Abs. 1 HGB). Auch sie geht elektronisch an das Finanzamt (§ 5b Abs. 1 Satz 4 EStG). Diese Datei schreibt --ebilanz zusammen mit --eroeffnung, die für den Jahresabschluss --ebilanz allein. Zum Unternehmensregister gehört die Eröffnungsbilanz nicht.",
     ...(beginn > tag(jahr, 12, 31)
       ? [`Die Gewerbesteuer beginnt erst am ${tagAlsText(beginn)}. Für ${jahr} gibt es keine Gewerbesteuer und keinen Verlustvortrag dafür.`]
       : [`Die Gewerbesteuer beginnt am ${tagAlsText(beginn)}: mit der Eintragung in das Handelsregister oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR).`]),

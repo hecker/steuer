@@ -34,7 +34,7 @@ Den vollständigen Abschluss mit Gewinn- und Verlustrechnung braucht die Gesells
 Lies `docs/offenlegungsdatei.md`. Frag in Alltagssprache:
 
 - Wie heißt die Firma genau im Handelsregister? Gericht und Nummer? Wer führt die Geschäfte?
-- Wann werden offene Beträge und Darlehen fällig, in diesem Jahr und im Vorjahr? Lass dir den Tilgungsplan zeigen.
+- Wann werden offene Beträge und Darlehen fällig, in diesem Jahr und im Vorjahr? Im Jahr der Gründung steht bei `vorjahr` überall "0,00". Lass dir den Tilgungsplan zeigen.
 - Schuldet die Gesellschaft Gesellschaftern noch etwas, auch Gehalt oder Rechnungen? Oder umgekehrt?
 - Bürgt die Gesellschaft für andere? Hat jemand aus Geschäftsführung, Aufsichtsrat oder Beirat Geld von ihr geliehen?
 - Ist ein Anhang nötig, dazu: gesicherte Schulden, sehr lange Schulden, große Verpflichtungen wie lange Mietverträge.

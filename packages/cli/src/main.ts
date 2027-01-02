@@ -3,7 +3,7 @@ import { basename, dirname, isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
 import {
   E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
-  berechneFirmenwagen, bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleGmbhEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, istVermietungen, leseVermietung, leseVermietungen, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
+  berechneFirmenwagen, bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleEroeffnungsbilanz, erstelleGmbhEBilanz, erstelleGmbhEroeffnungsbilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, istVermietungen, leseVermietung, leseVermietungen, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
   berechneAktienvergleich, berechneFinanzierungsvergleich, berechneAuszahlungsvergleich, berechneImmobilienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, berechneFeststellung, leseFeststellung, leseGrundlage, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageAv, berechneAnlageKap, berechneAnlageN, berechneAnlageR, leseAnlageAv, leseAnlageKap, leseAnlageN, leseAnlageR,
@@ -14,7 +14,7 @@ import {
   ICS_HINWEIS, berechneUebersicht, kalenderdatei,
   alsRtf, bereiteLohnVor, bereiteOffenlegungVor, berechneAusschuettung,
   berechneVorauszahlungen, berechneLohnsteuer,
-  type Abgabepruefung, FRAGENDATEI, type Schaetzung, leseZeitraum, pruefeAbgabe, trenneSchaetzungen,
+  type Abgabepruefung, FRAGENDATEI, type Schaetzung, leseZeitraum, offenVorEroeffnungsbilanz, pruefeAbgabe, trenneSchaetzungen,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
   type Kontoabgleich, type Rechenauftrag, type Rechenergebnis, erstelleFragebogen, leseEignung, pruefeEignung,
   berechneBeteiligungswechsel, berechneFirmenverkauf,
@@ -90,8 +90,8 @@ const HILFE = `Aufruf:
   pnpm steuern gewerbesteuer <datei> --angaben <gewerbesteuerdatei> [--anlage <feststellungsdatei>] [--json]
   pnpm steuern vorauszahlungen <datei> [--anlage <buchungsdatei>] [--json | --schreiben]
   pnpm steuern feststellung <datei> --anlage <buchungsdatei oder vermietungsdatei> [--json]
-  pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz]
-  pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste | --ebilanz]
+  pnpm steuern holding <datei> [--json | --saldenliste | --ebilanz [--eroeffnung]]
+  pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste | --ebilanz [--eroeffnung]]
   pnpm steuern buecher <datei> [--angaben <abschlussdatei>] [--vorjahr <datei> ...] [--stand 2026-06] [--zeige journal] [--konto 1500] [--json]
   pnpm steuern offenlegung <datei> --anlage <abschluss> [--anlage <datei>] [--json | --rtf | --protokoll]
   pnpm steuern ausschuettung <datei> [--json | --protokoll | --bescheinigung]
@@ -229,6 +229,7 @@ immobilienverkauf: Haus, Wohnung oder Grundstück privat verkaufen: erster steue
 zugewinn: Zugewinnausgleich unter Eheleuten zu Lebzeiten: Anspruch, Schenkungsteuer, frühere Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen.
 --saldenliste: Konten mit Salden als CSV für ein E-Bilanz-Programm.
 --ebilanz: E-Bilanz als XBRL-Datei (Entwurf). Speichern mit > ebilanz.xml. Es wird nichts versendet.
+  --eroeffnung: nur im Jahr der Gründung, schreibt statt des Jahresabschlusses die Eröffnungsbilanz. Geht schon während des Jahres.
 rechnung: prüft eine erhaltene E-Rechnung (XML oder PDF mit Rechnungsdaten) und schlägt Buchungen vor.
   --bild-brutto: Brutto, das du im Bild der Rechnung siehst. Wird mit den Daten verglichen.
   --rechnungsdatum und --leistungsdatum, z. B. 2027-01-15: nur für PDF ohne Rechnungsdaten.
@@ -315,9 +316,8 @@ function liesGanz(datei: string): string {
 
 interface Kontowahl { auszug?: string[] | undefined; kontoangaben?: string | undefined; "ohne-auszug"?: string | undefined }
 
-function vorAbgabe(dateien: readonly string[], werte: Kontowahl & { zeitraum?: string | undefined; jahr?: string | undefined }): Abgabepruefung {
-  const { auszug, kontoangaben } = werte;
-  const grund = werte["ohne-auszug"];
+/** Listen offener Punkte, die neben den Dateien liegen */
+function offeneFragen(dateien: readonly string[]): { name: string; text: string }[] {
   const fragen = new Map<string, { name: string; text: string }>();
   for (const datei of dateien) {
     try {
@@ -326,13 +326,26 @@ function vorAbgabe(dateien: readonly string[], werte: Kontowahl & { zeitraum?: s
       throw fehler instanceof Lesefehler ? new SteuernFehler(`Offene Punkte neben „${datei}“: ${fehler.message}`) : fehler;
     }
   }
+  return [...fragen.values()];
+}
+
+function vorAbgabe(dateien: readonly string[], werte: Kontowahl & { zeitraum?: string | undefined; jahr?: string | undefined }): Abgabepruefung {
+  const { auszug, kontoangaben } = werte;
+  const grund = werte["ohne-auszug"];
   return pruefeAbgabe({
     dateien: dateien.map((d) => ({ name: basename(d), text: liesRoh(d) })),
-    fragen: [...fragen.values()],
+    fragen: offeneFragen(dateien),
     zeitraum: werte.zeitraum ?? null, jahr: werte.jahr === undefined ? null : Number(werte.jahr),
     konto: auszug ? { art: "auszug", gleicheAb: (buchungen) => gleicheDateienAb(buchungen, auszug, kontoangaben) } : grund === undefined ? null : { art: "ohne", grund: grund.trim() },
     heute: heute(),
   });
+}
+
+/** Für die Eröffnungsbilanz zählen nur Angaben zur Gründung, das Jahr darf noch laufen. */
+function sperreEroeffnung(dateien: readonly string[], angaben: string, jahr: number): void {
+  const offen = offenVorEroeffnungsbilanz({ name: basename(angaben), text: liesRoh(angaben) }, offeneFragen(dateien), jahr);
+  if (offen.length > 0) throw new SteuernFehler(["Die Datei der Eröffnungsbilanz gibt es erst, wenn nichts mehr offen ist.", ...offen]);
+  process.stderr.write(`Prüfung vor der Abgabe: nichts offen. ${E_BILANZ_HINWEIS}\n${FUSS}`);
 }
 
 /** Eine Datei zum Abgeben gibt es erst, wenn nichts mehr offen ist. */
@@ -347,7 +360,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { thema: { type: "string", multiple: true }, themen: { type: "boolean", default: false }, ja: { type: "string", multiple: true }, paket: { type: "boolean", default: false }, zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, vorjahr: { type: "string", multiple: true }, zeige: { type: "string" }, konto: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, nach: { type: "string" }, aufnehmen: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
+      options: { thema: { type: "string", multiple: true }, themen: { type: "boolean", default: false }, ja: { type: "string", multiple: true }, paket: { type: "boolean", default: false }, zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, eroeffnung: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, vorjahr: { type: "string", multiple: true }, zeige: { type: "string" }, konto: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, nach: { type: "string" }, aufnehmen: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -357,9 +370,15 @@ function argumente(args: string[]) {
 const VORLAEUFIG_JAHR = "Das Jahr ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
 const VORLAEUFIG = "Der Zeitraum ist noch nicht vorbei. Das Ergebnis ist vorläufig.";
 
-function holding(pfad: string, werte: Kontowahl & { json: boolean; saldenliste: boolean; ebilanz: boolean }): string {
+function holding(pfad: string, werte: Kontowahl & { json: boolean; saldenliste: boolean; ebilanz: boolean; eroeffnung: boolean }): string {
   const { json, saldenliste, ebilanz } = werte;
   const inhalt = lies(pfad);
+  if (werte.eroeffnung) {
+    const daten = leseHolding(inhalt, { laufend: true });
+    const datei = erstelleEroeffnungsbilanz(daten, heute());
+    sperreEroeffnung([pfad], pfad, daten.jahr);
+    return datei;
+  }
   const daten = leseHolding(inhalt);
   const abschluss = berechneHolding(daten);
   if (heute() <= `${abschluss.jahr}-12-31`) abschluss.hinweise.unshift(VORLAEUFIG);
@@ -551,6 +570,8 @@ function starte(args: string[]): string {
   if (befehl === "pruefen" && values.json) throw new Aufruffehler("--json gibt es nicht bei „pruefen“.");
   if (befehl !== "holding" && befehl !== "gmbh" && values.saldenliste) throw new Aufruffehler("--saldenliste gibt es nur bei „holding“ und „gmbh“.");
   if (befehl !== "holding" && befehl !== "gmbh" && values.ebilanz) throw new Aufruffehler("--ebilanz gibt es nur bei „holding“ und „gmbh“.");
+  if (values.eroeffnung && !values.ebilanz) throw new Aufruffehler("--eroeffnung gibt es nur zusammen mit --ebilanz.");
+  if (values.eroeffnung && (values.auszug || values.kontoangaben !== undefined || values["ohne-auszug"] !== undefined)) throw new Aufruffehler("Für die Eröffnungsbilanz gibt es keinen Kontoabgleich. Lass --auszug, --kontoangaben und --ohne-auszug weg.");
   if (befehl !== "ustva" && values.xml) throw new Aufruffehler("--xml gibt es nur bei „ustva“.");
   if (befehl !== "uebersicht" && values.ics) throw new Aufruffehler("--ics gibt es nur bei „uebersicht“.");
   if (values.json && values.ics) throw new Aufruffehler("Bitte nur --json oder nur --ics angeben.");
@@ -812,6 +833,14 @@ function starte(args: string[]): string {
     const ergebnis = berechneFirmenwagen(buchhaltung);
     ergebnis.hinweise.push(...hinweise);
     return values.json ? alsJson(ergebnis) : firmenwagenText(ergebnis) + FUSS;
+  }
+
+  if (befehl === "gmbh" && values.eroeffnung) {
+    const pfad = values.angaben ?? "";
+    const angaben = leseAbschlussangaben(lies(pfad), { laufend: true });
+    const eroeffnung = erstelleGmbhEroeffnungsbilanz(buchhaltung, angaben, heute());
+    sperreEroeffnung([datei, pfad], pfad, angaben.jahr);
+    return eroeffnung;
   }
 
   if (befehl === "gmbh") {

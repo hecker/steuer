@@ -124,7 +124,9 @@ Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `ko
 - **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
 - **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, gib `zeitraum` an, auch wenn er vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
 - **Erst ein Teil eingezahlt?** Bei einer GmbH geht das mit `eingefordert`, siehe [Abschlussdatei](abschlussdatei.md#gruendung). In den Jahren danach gehört der Abschnitt [`einlagen`](abschlussdatei.md#einlagen) dazu. War am 1. Januar ein Teil nicht eingefordert, geht eine Ausschüttung nur, wenn Rücklagen und Gewinnvortrag danach noch mindestens so hoch sind.
-- **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
+- **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag.
+- **E-Bilanz:** Es gibt zwei Dateien, [die Eröffnungsbilanz und den Jahresabschluss](#ebilanz).
+- **Unternehmensregister:** `offenlegung` zeigt für das erste Jahr nur eine Spalte, ohne Vorjahr. Die Eröffnungsbilanz gehört nicht dazu.
 - **Auch das bricht ab:** Dividenden aus einer Beteiligung ab 10 %, und Kauf, Verkauf oder verliehenes Geld vor dem Beginn der Gewerbesteuer.
 - **Umsatzsteuer:** Wer 2027 als Unternehmer anfängt, meldet jeden Monat (§ 18 Abs. 2 Satz 4 UStG).
 
@@ -369,6 +371,18 @@ Nur für `--ebilanz` nötig.
 ```sh
 pnpm -s steuern holding <datei> --ebilanz --ohne-auszug "Konto von Hand verglichen" > ebilanz.xml
 ```
+
+**Im Jahr der Gründung** gehen zwei Dateien an das Finanzamt (§ 5b Abs. 1 Satz 4 EStG), jede einzeln:
+
+```sh
+pnpm -s steuern holding <datei> --ebilanz --eroeffnung > eroeffnungsbilanz.xml
+pnpm -s steuern holding <datei> --ebilanz --ohne-auszug "Konto von Hand verglichen" > ebilanz.xml
+```
+
+- Lass `vorjahrBeginn` weg, es gibt kein Vorjahr. Im Jahr danach ist es der Tag beim Notar.
+- **Eröffnungsbilanz:** Stichtag ist der Tag beim Notar. Sie zeigt nur den Anspruch auf die sofort fälligen Einlagen und das Kapital. Die Datei geht schon während des Jahres, auch ohne die Werte zum 31.12. und ohne Kontoauszug. Eine Schätzung in `gruendung` oder eine offene Frage hält sie auf.
+- **Jahresabschluss:** Er beginnt mit dem Tag beim Notar. Was erst nach der Eröffnungsbilanz eingefordert wurde, steht im Betriebsvermögensvergleich als Einlage (§ 6 Abs. 1 EStDV).
+- Beide brauchen die Steuernummer der Gesellschaft mit 13 Stellen.
 
 Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, mit Depot auch die Überleitung zur Steuerbilanz, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
 
