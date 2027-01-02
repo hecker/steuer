@@ -5,14 +5,14 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { NUR_ORDNER, durchsuche, enthaelt } from "@steuern/umgebung";
+import { KEIN_EIGENER_BETRAG, NUR_ORDNER, durchsuche, enthaelt } from "@steuern/umgebung";
 import { ANLEITUNGEN, anleitung } from "./anleitungen.ts";
 
 interface Feld { type: "string" | "array"; description: string; pflicht?: true | undefined; muster?: string; werte?: readonly string[] }
 interface Werkzeug { name: string; titel: string; beschreibung: string; felder: Record<string, Feld>; json?: false; /** Für das Programm, wenn der Aufruf nichts auswählt */ ohneWahl?: string }
 export interface Ergebnis { text: string; fehler: boolean }
 /** Was das KI-Programm bekommt. Der Hinweis steht vor dem Text und sagt, dass noch etwas fehlt. */
-export interface Antwort extends Ergebnis { hinweis: string | null }
+export interface Antwort extends Ergebnis { hinweis: string | null; regel: string | null }
 
 /**
  * So lang darf eine Antwort höchstens sein. Claude Code legt Längeres in eine Datei, die ein KI-Programm ohne Terminal nicht öffnen kann:
@@ -275,15 +275,15 @@ function zerlege(text: string, grenze: number): string[] {
 }
 
 /** Jede Antwort bleibt unter der Grenze. Was nicht hineinpasst, kommt in Teilen, und der Hinweis sagt es. */
-export function begrenze({ text, fehler }: Ergebnis, nummer: number | null): Antwort {
-  const grenze = fehler ? MAX_FEHLER : MAX_ANTWORT;
+export function begrenze({ text, fehler }: Ergebnis, nummer: number | null, regel: string | null = null): Antwort {
+  const grenze = (fehler ? MAX_FEHLER : MAX_ANTWORT) - (regel?.length ?? 0);
   const teile = text.length <= grenze ? [text] : zerlege(text, grenze - HINWEIS);
   const n = nummer ?? 1;
   const stueck = teile[n - 1];
-  if (stueck === undefined) return { text: `„teil“ passt nicht: Die Antwort hat ${teile.length === 1 ? "nur einen Teil" : `${teile.length} Teile`}.`, fehler: true, hinweis: null };
-  if (teile.length === 1) return { text, fehler, hinweis: null };
+  if (stueck === undefined) return { text: `„teil“ passt nicht: Die Antwort hat ${teile.length === 1 ? "nur einen Teil" : `${teile.length} Teile`}.`, fehler: true, hinweis: null, regel: null };
+  if (teile.length === 1) return { text, fehler, hinweis: null, regel };
   const weiter = n < teile.length ? ` Ruf dasselbe Werkzeug mit denselben Angaben und „teil“: "${n + 1}" auf, bevor du etwas daraus sagst.` : " Das ist der letzte.";
-  return { text: stueck, fehler, hinweis: `Teil ${n} von ${teile.length}. Erst alle Teile zusammen sind die ganze Antwort.${weiter}` };
+  return { text: stueck, fehler, hinweis: `Teil ${n} von ${teile.length}. Erst alle Teile zusammen sind die ganze Antwort.${weiter}`, regel };
 }
 
 async function antworte(wurzel: string, werkzeug: Werkzeug, werte: Record<string, unknown>, abbruch: AbortSignal): Promise<Ergebnis> {
@@ -298,5 +298,8 @@ export async function rufeAuf(wurzel: string, name: string, angaben: Record<stri
   const fehler = pruefe(werkzeug.felder, angaben);
   if (fehler.length > 0) return begrenze({ text: fehler.join("\n"), fehler: true }, null);
   const { teil: nummer, ...werte } = angaben;
-  return begrenze(await antworte(wurzel, werkzeug, werte, abbruch), nummer === undefined ? null : Number(nummer));
+  const ergebnis = await antworte(wurzel, werkzeug, werte, abbruch);
+  // Hinter jedem Abbruch und jeder Anleitung, also als Letztes vor der Antwort der KI. In „umfang“ steht sie schon am Ende.
+  const mitRegel = ergebnis.fehler || (name === "anleitung" && !/beispiel\//.test(String(werte["name"])));
+  return begrenze(ergebnis, nummer === undefined ? null : Number(nummer), mitRegel ? KEIN_EIGENER_BETRAG : null);
 }

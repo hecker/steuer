@@ -2,7 +2,9 @@
 
 Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite nicht. Für Claude gibt es ein [Plugin](plugin.md), das den Server mitbringt. Andere KI-Programme haben kein Terminal, können aber Werkzeuge über das [Model Context Protocol](https://modelcontextprotocol.io) (MCP) nutzen. Dafür gibt es hier einen kleinen Server. Er läuft auf deinem Rechner und wird vom KI-Programm gestartet.
 
-**Stand:** Protokoll und Zahlen prüfen automatische Tests. Mit einem KI-Programm ohne Terminal durchgespielt ist es noch nicht.
+**Stand:** Protokoll und Zahlen prüfen automatische Tests. Mit der Claude-App auf dem Mac ist es kurz ausprobiert (Version 20.12914.0, 02.01.2027): Eine Voranmeldung und eine Einkommensteuer mit erfundenen Angaben stimmten. Andere KI-Programme sind nicht ausprobiert.
+
+**Verwende keine Zahl, die das KI-Programm selbst gerechnet hat,** auch wenn es das dazusagt. Kann das Programm einen Fall nicht, bekommt die KI die Regel, keinen eigenen Betrag zu nennen. Im Versuch hielt sie sich nicht immer daran. Die Regel ist seitdem geändert, die neue Fassung ist noch nicht ausprobiert.
 
 ## Was der Server darf
 
@@ -36,10 +38,15 @@ Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite n
    }
    ```
 
-4. Trag ihn in die Einstellungen deines KI-Programms ein und starte es neu. Wo das geht, steht bei seinem Anbieter unter „MCP“. Manche Programme verlangen eine andere Form: Wichtig sind `command` und `args`.
-5. Schreib: „Zeig mir mit steuern, welche Dateien es gibt, und was das Programm kann.“
+4. Trag ihn in die Einstellungen deines KI-Programms ein. In der Claude-App auf dem Mac ist das die Datei `~/Library/Application Support/Claude/claude_desktop_config.json`. Bei anderen steht der Ort beim Anbieter unter „MCP“. Manche verlangen eine andere Form: Wichtig sind `command` und `args`.
 
-Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schritt 3 und 4.
+   **Steht in der Datei schon etwas,** ersetze es nicht. Setz `"mcpServers": { … }` neben die anderen Einträge, mit einem Komma dazwischen. Gibt es `mcpServers` schon, kommt nur `"steuern": { … }` dort hinein. Mach vorher eine Kopie.
+5. Beende das KI-Programm ganz und öffne es neu. Das Fenster zu schließen reicht nicht, auf dem Mac nimm Cmd+Q.
+6. Schreib: „Zeig mir mit steuern, welche Dateien es gibt, und was das Programm kann.“
+
+Die Claude-App fragt vor jedem Aufruf eines Werkzeugs, ob sie darf. Für eine Voranmeldung waren das 6 Fragen, für eine Einkommensteuer 13.
+
+Verschiebst du einen der Ordner oder wechselst die Node-Version, wiederhole Schritt 3 bis 5. Mit Homebrew geht es ohne Wiederholung: Im Eintrag steht dann ein Pfad mit der Version, z. B. `/opt/homebrew/Cellar/node/…/bin/node`. Nimm stattdessen `/opt/homebrew/bin/node`, auf einem Mac mit Intel-Chip `/usr/local/bin/node`, dieser Pfad bleibt nach einem Update gleich.
 
 ## Werkzeuge
 

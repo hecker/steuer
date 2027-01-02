@@ -8,6 +8,7 @@ import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { umfang } from "@steuern/rechenkern";
+import { KEIN_EIGENER_BETRAG } from "@steuern/umgebung";
 import { umfangText } from "../../cli/src/ausgabe.ts";
 import { MAX_ANTWORT, MAX_FEHLER, begrenze } from "../src/werkzeuge.ts";
 
@@ -68,6 +69,8 @@ class Verbindung {
       assert.equal(error, undefined);
       const texte = result.content.map((c: { text: string }) => c.text) as string[];
       assert.ok(texte.join("").length <= (result.isError ? 10_000 : 50_000), `${name} ${JSON.stringify(werte)}, Teil ${teil}: ${texte.join("").length} Zeichen`);
+      // Die Regel steht als eigener Text dahinter, nie in einem Ergebnis.
+      if (texte.at(-1) === KEIN_EIGENER_BETRAG) texte.pop();
       text += texte.at(-1);
       if (texte.length === 1 || / Das ist der letzte\.$/.test(texte[0] ?? "")) return { text, isError: result.isError };
       assert.match(texte[0] ?? "", new RegExp(`^Teil ${teil} von \\d+\\..*„teil“: "${teil + 1}"`));
@@ -246,6 +249,23 @@ test("Abbruch des Rechenkerns ist ein Werkzeugfehler mit Grund", async () => {
   assert.match(pruefen.text, /^Abgebrochen, kein Ergebnis:/);
 });
 
+test("Kein eigener Betrag: Die Regel steht überall, wo es um nicht unterstützte Fälle geht", async () => {
+  const neu = new Verbindung();
+  assert.ok((await neu.anmelden()).instructions.includes(KEIN_EIGENER_BETRAG));
+  neu.ende();
+  const texte = async (name: string, werte: object): Promise<string[]> => (await v.frage("tools/call", { name, arguments: werte })).result.content.map((c: { text: string }) => c.text);
+  writeFileSync(join(ordner, "regel.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(ordner, "atelier-2025.json"), "utf8")), jahr: 1999 }));
+  for (const [name, werte] of [["euer", { datei: "regel.json" }], ["pruefen", { datei: "regel.json" }], ["anleitung", { name: "docs/buchungsdatei.md" }], ["anleitung", { name: "docs/buchungsdatei.md", teil: "2" }], ["anleitung", { name: "umsatzsteuer-voranmeldung" }]] as const) {
+    assert.equal((await texte(name, werte)).at(-1), KEIN_EIGENER_BETRAG, name);
+  }
+  // Hier gehört sie schon zum Text und steht nur einmal da.
+  for (const [name, werte] of [["umfang", {}], ["umfang", { thema: ["ustva"] }]] as const) {
+    assert.equal((await texte(name, werte)).join("\n").split(`Für KI-Programme: ${KEIN_EIGENER_BETRAG.replaceAll("**", "")}`).length, 2, name);
+  }
+  // Ein Ergebnis bleibt reines JSON.
+  assert.equal((await texte("euer", { datei: "atelier-2025.json" })).length, 1);
+});
+
 test("Kaputte Dateien und zu große Dateien", async () => {
   writeFileSync(join(ordner, "kaputt.json"), "{ nein");
   writeFileSync(join(ordner, "latin.json"), Buffer.from([0x7b, 0xe4, 0x7d]));
@@ -333,8 +353,12 @@ test("Lange Texte kommen vollständig in Teilen", () => {
     }
   }
   const genau = "a".repeat(MAX_ANTWORT);
-  assert.deepEqual(begrenze({ text: genau, fehler: false }, null), { text: genau, fehler: false, hinweis: null });
+  assert.deepEqual(begrenze({ text: genau, fehler: false }, null), { text: genau, fehler: false, hinweis: null, regel: null });
   assert.equal(begrenze({ text: "kurz", fehler: false }, 2).fehler, true);
+  // Die Regel zählt zur Grenze.
+  const mit = begrenze({ text: genau, fehler: false }, 1, KEIN_EIGENER_BETRAG);
+  assert.ok(mit.text.length + (mit.hinweis ?? "").length + KEIN_EIGENER_BETRAG.length <= MAX_ANTWORT);
+  assert.match(mit.hinweis ?? "", /^Teil 1 von 2\./);
 });
 
 test("Neue Fassung des Protokolls: ohne Anmeldung, Version in jeder Anfrage", async () => {

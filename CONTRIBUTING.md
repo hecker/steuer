@@ -71,7 +71,7 @@ Fehlen diese Angaben, können wir einen Pull Request ohne lange Begründung schl
 
 ## Skills
 
-Skills werden nur in `.agents/skills` geändert. Danach `pnpm skills` ausführen, das erneuert die Verweise in `.claude/skills`. Ein neuer Skill kommt zusätzlich in die Tabelle in `AGENTS.md`.
+Skills werden nur in `.agents/skills` geändert. Danach `pnpm skills` ausführen, das erneuert die Verweise in `.claude/skills` und die gemeinsame Regel „Kein eigener Betrag“, die in jedem Skill steht. Ein neuer Skill kommt zusätzlich in die Tabelle in `AGENTS.md`.
 
 Ein Skill nennt keine Werkzeuge eines einzelnen KI-Anbieters. Alles läuft über die Befehle dieses Projekts und normale Dateien.
 
