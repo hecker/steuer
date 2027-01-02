@@ -79,7 +79,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 1162 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1164 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -149,7 +149,7 @@ pnpm steuern anlage-v beispiel/vermietung-2025.json
 pnpm steuern anlage-v beispiel/vermietungen-2025.json
 pnpm steuern bescheid beispiel/bescheid-2025.json
 pnpm steuern uebersicht beispiel/fristen  # alle Fristen für eine Person, ihren Betrieb und zwei GmbHs
-pnpm steuern eignung                      # Kann ich das selbst machen? Wenige kurze Fragen
+pnpm steuern eignung                      # Kann ich das selbst machen? Wenige einfache Fragen
 pnpm steuern umfang                       # was unterstützt ist und was nicht
 ```
 

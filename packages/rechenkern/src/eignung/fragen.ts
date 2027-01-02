@@ -18,26 +18,26 @@ const p = (text: string, deckt: Deckt, frist?: Fristpunkt): Punkt => ({ text, de
 const nur = (thema: string, titel: string, punkte: readonly (readonly [string, ...string[]])[], id = thema): Block =>
   ({ id, titel, punkte: punkte.map(([text, ...anfaenge]) => p(text, { [thema]: anfaenge })) });
 
-/** Schritt 1: Was brauchst du? Themen, die hier fehlen, hängt das Programm mit ihrem Titel an die letzte Frage. */
-export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: string; themen: readonly string[] }[] }[] = [
-  { frage: "Bist du angestellt, oder bekommst du Rente oder Pension?", auswahl: [
+/** Schritt 1: Erst nur die Bereiche, dann die Auswahl zu denen, die passen. Themen, die hier fehlen, hängt das Programm mit ihrem Titel an die letzte Frage. */
+export const EINSTIEG: readonly { bereich: string; frage: string; auswahl: readonly { text: string; themen: readonly string[] }[] }[] = [
+  { bereich: "Lohn, Rente oder Pension", frage: "Bist du angestellt, oder bekommst du Rente oder Pension?", auswahl: [
     { text: "Ich bin angestellt", themen: ["anlage-n", "est"] },
     { text: "Ich bekomme gesetzliche Rente, Rente aus einem Versorgungswerk oder Basisrente (Rürup)", themen: ["anlage-r", "est"] },
     { text: "Ich bekomme eine Pension oder Betriebsrente mit Lohnsteuerbescheinigung", themen: ["anlage-n", "est"] },
   ] },
-  { frage: "Bist du selbstständig, ohne GmbH oder UG?", auswahl: [
+  { bereich: "Selbstständig, ohne GmbH oder UG", frage: "Bist du selbstständig, ohne GmbH oder UG?", auswahl: [
     { text: "Ja, allein", themen: ["euer", "ustva", "ust-jahr", "est"] },
     { text: "Ja, und ich habe ein Gewerbe angemeldet", themen: ["gewerbesteuer"] },
     { text: "Ja, zu mehreren als GbR", themen: ["feststellung", "euer", "ustva", "ust-jahr", "est"] },
     { text: "Ich fange gerade an", themen: ["anmeldung"] },
     { text: "Ich höre auf", themen: ["euer", "aufgabe"] },
   ] },
-  { frage: "Hast du eine GmbH oder UG?", auswahl: [
+  { bereich: "Eigene GmbH oder UG", frage: "Hast du eine GmbH oder UG?", auswahl: [
     { text: "Ja, sie verkauft etwas oder beschäftigt Leute", themen: ["gmbh", "offenlegung", "ustva", "ust-jahr"] },
     { text: "Ja, sie hält nur Anteile an anderen Firmen oder ein Depot", themen: ["holding", "offenlegung"] },
     { text: "Sie ist neu und noch nicht beim Finanzamt angemeldet", themen: ["anmeldung"] },
   ] },
-  { frage: "Geht es um ein Haus oder eine Wohnung?", auswahl: [
+  { bereich: "Haus oder Wohnung: vermieten, kaufen, verkaufen oder ein Denkmal", frage: "Geht es um ein Haus oder eine Wohnung?", auswahl: [
     { text: "Ich vermiete, allein oder mit meinem Ehepartner", themen: ["anlage-v", "est"] },
     { text: "Ich vermiete zusammen mit anderen", themen: ["feststellung", "anlage-v", "est"] },
     { text: "Ich will kaufen", themen: ["immobilienkauf"] },
@@ -45,7 +45,7 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
     { text: "Ich habe privat verkauft oder will es", themen: ["immobilienverkauf", "est"] },
     { text: "Ich wohne selbst in einem Denkmal oder Haus im Sanierungsgebiet und will die Arbeiten daran absetzen", themen: ["est"] },
   ] },
-  { frage: "Geht es um Geldanlage?", auswahl: [
+  { bereich: "Geldanlage, Krypto oder Altersvorsorge", frage: "Geht es um Geldanlage?", auswahl: [
     // § 43 Abs. 5, § 32d Abs. 3 und 4, § 51a Abs. 2d, 2e und 3 EStG
     { text: "Ich muss oder will Zinsen, Dividenden oder Gewinne mit Aktien selbst angeben, auch mit Fonds oder ETFs: Depot im Ausland, keine Steuer abgezogen, zu viel abgezogen, oder in der Kirche und keine Kirchensteuer abgezogen. Hat die Bank alles richtig abgezogen, zählt das nicht", themen: ["anlage-kap", "est"] },
     { text: "Ich will Käufe, Verkäufe und Erträge aus der CSV von Depot, Broker oder Börse übernehmen", themen: ["depotimport"] },
@@ -54,14 +54,14 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
     { text: "Ich zahle in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und will das absetzen", themen: ["anlage-av", "est"] },
     { text: "Ich überlege, ob sich ein Altersvorsorgedepot lohnt", themen: ["altersvorsorgedepot"] },
   ] },
-  { frage: "Geht es um Geld in der Familie?", auswahl: [
+  { bereich: "Geld in der Familie: Geschenk, Erbe, Darlehen oder Ausgleich in der Ehe", frage: "Geht es um Geld in der Familie?", auswahl: [
     { text: "Etwas wurde verschenkt oder vererbt", themen: ["schenkung"] },
     { text: "Jemand ist gestorben, und ich will wissen, was zu tun ist", themen: ["erbfall"] },
     { text: "Wir sind verheiratet und wollen den Zugewinn ausgleichen, mit Gütertrennung oder bei einer Scheidung", themen: ["zugewinn"] },
     { text: "Ein Darlehen in der Familie oder mit der eigenen GmbH", themen: ["darlehen"] },
     { text: "Meine Eltern geben Geld für meine Holding", themen: ["finanzierungsvergleich"] },
   ] },
-  { frage: "Steht bei deiner GmbH oder UG ein größerer Schritt an?", auswahl: [
+  { bereich: "Ein größerer Schritt mit der GmbH oder UG, z. B. Gewinn ausschütten oder Anteile verkaufen", frage: "Steht bei deiner GmbH oder UG ein größerer Schritt an?", auswahl: [
     { text: "Gewinn ausschütten", themen: ["ausschuettung"] },
     { text: "Geld aus der Firma privat nutzen", themen: ["auszahlungsvergleich"] },
     { text: "Anteile verkaufen", themen: ["firmenverkauf"] },
@@ -71,7 +71,7 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
     { text: "Ins Ausland ziehen", themen: ["wegzug"] },
     { text: "Vorher das Finanzamt verbindlich fragen", themen: ["auskunft"] },
   ] },
-  { frage: "Brauchst du etwas für laufende Meldungen oder die Buchhaltung?", auswahl: [
+  { bereich: "Laufende Meldungen, Belege und Buchhaltung, oder jemanden anstellen", frage: "Brauchst du etwas für laufende Meldungen oder die Buchhaltung?", auswahl: [
     { text: "Jemanden anstellen oder Lohnsteuer anmelden", themen: ["lohn", "lohnsteuer"] },
     { text: "Umsätze an Firmen in anderen EU-Ländern melden", themen: ["zm"] },
     { text: "Alle Fristen sehen", themen: ["fristen", "uebersicht"] },
@@ -81,7 +81,7 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
     { text: "Journal und Konten der GmbH oder UG ansehen", themen: ["buecher"] },
     { text: "Zahlen vom Vorjahr übernehmen oder vergleichen", themen: ["vorjahr", "vorjahr-vergleich"] },
   ] },
-  { frage: "Geht es um das Finanzamt?", auswahl: [
+  { bereich: "Post vom Finanzamt, eine Frist oder die Abgabe", frage: "Geht es um das Finanzamt?", auswahl: [
     { text: "Ich habe einen Steuerbescheid bekommen", themen: ["bescheid"] },
     { text: "Ich bin zu spät dran", themen: ["verspaetet"] },
     { text: "Es fragt nach oder will prüfen", themen: ["pruefung"] },
@@ -198,7 +198,7 @@ export const NUR_HINWEIS: Deckt = {
 export const BLOECKE: readonly Block[] = [
   { id: "ausland", titel: "Ausland", punkte: [
     p("Jemand von euch wohnte nicht das ganze Jahr oder nicht nur in Deutschland", { est: ["Jemand von euch oder", "Jemand von euch ist", "Ein Jahr, in dem"], "anlage-kap": ["Du hattest im Jahr deinen Wohnsitz"], krypto: ["Wohnsitz in den Jahren"], "anlage-n": ["Arbeit im Ausland"], "anlage-r": ["Rente aus dem Ausland"], "anlage-v": ["Du wohnst im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"], vorauszahlungen: ["Es gibt Einkünfte aus dem Ausland"] }),
-    p("Arbeit, Lohn oder Rente aus dem Ausland, oder Kunden in einem Land mit Steuerabkommen haben dir Steuer abgezogen", { est: ["Jemand von euch oder", "Jemand hat im Ausland als", "Jemand bekommt eine Rente", "Kunden oder Plattformen", "Lohn für Arbeit", "Honorare und Lizenzen"], "anlage-n": ["Arbeit im Ausland"], "anlage-r": ["Rente aus dem Ausland"] }),
+    p("Arbeit, Lohn oder Rente aus dem Ausland, auch Arbeit dort für einen deutschen Arbeitgeber, oder Kunden in einem Land mit Steuerabkommen haben dir Steuer abgezogen", { est: ["Jemand von euch oder", "Jemand hat im Ausland als", "Jemand bekommt eine Rente", "Kunden oder Plattformen", "Lohn für Arbeit", "Honorare und Lizenzen"], "anlage-n": ["Arbeit im Ausland"], "anlage-r": ["Rente aus dem Ausland"] }),
     p("Dein Betrieb hat seinen Sitz, ein Büro oder einen anderen festen Ort im Ausland", { est: ["Jemand hat im Ausland ein Gewerbe", "Lohn für Arbeit"], "ust-jahr": ["Organschaft, Anlage UN", "Trifft mindestens eins"], gewerbesteuer: ["Der Betrieb hat einen festen Ort im Ausland"] }),
     p("An einer Firma im Ausland beteiligt (Aktien unter 1 % zählen nicht), oder Stifter oder Begünstigter einer Stiftung oder eines Trusts dort", { est: ["Jemand hat im Ausland ein Gewerbe", "Jemand ist Stifter", "Lohn für Arbeit"] }),
     p("Immobilie im Ausland verkauft, mit anderen zusammen vermietet oder nicht das ganze Jahr nur zum Wohnen vermietet", { est: ["Jemand hat eine Immobilie", "Gemeinsame Vermietung im Ausland"] }),
@@ -212,7 +212,7 @@ export const BLOECKE: readonly Block[] = [
     p("Das Haus oder die Wohnung liegt im Ausland", { immobilienvergleich: ["Immobilie, Wohnsitz"], immobilienkauf: ["Das Haus liegt im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"] }),
   ] },
   { id: "einkuenfte", titel: "Weitere Einkünfte", punkte: [
-    p("Abfindung, Entschädigung oder Lohn für mehrere Jahre", { est: ["Abfindungen", "Du willst eine Sonderregel"], "anlage-n": ["Abfindung"] }),
+    p("Abfindung, Entschädigung oder Geld für mehrere Jahre auf einmal, auch mit der Sonderregel für außerordentliche Einkünfte (§ 34 EStG)", { est: ["Abfindungen", "Du willst eine Sonderregel"], "anlage-n": ["Abfindung"] }),
     p("Lohn, der in keiner Lohnsteuerbescheinigung steht und von dem keine Lohnsteuer abgezogen wurde, z. B. aus dem Ausland. Ein pauschal versteuerter Minijob zählt nicht", { "anlage-n": ["Lohn, von dem keine"] }),
     p("GmbH-Anteile oder anderes privat mit Gewinn oder Verlust verkauft. Krypto und Immobilien zählen nicht", { est: ["Private Verkäufe", "Du hast privat"] }),
     p("Unterhalt bekommen oder andere Einkünfte, die in keine der Dateien gehören", { est: ["Du hast privat"] }),
@@ -234,7 +234,7 @@ export const BLOECKE: readonly Block[] = [
     p("Ihr seid beide in einer Kirche, aber mit verschiedenen Kirchensteuersätzen oder einer von euch nicht das ganze Jahr, und du machst eine Anlage KAP", { est: ["Günstigerprüfung bei Paaren"] }),
   ] },
   { id: "vorsorge", titel: "Beruf, Rente und Vorsorge", punkte: [
-    p("Im Dienst als Beamter, Richter oder Soldat, oder Vorstand einer AG, beherrschender Geschäftsführer einer GmbH oder aus anderem Grund frei von der Rentenversicherung. Ein Minijob und der Ruhestand zählen nicht", { est: ["Aktive Beamte", "Du bist Beamter"] }),
+    p("Im Dienst als Beamter, Richter oder Soldat, oder Vorstand einer AG, beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderem Grund frei von der Rentenversicherung. Ein Minijob und der Ruhestand zählen nicht", { est: ["Aktive Beamte", "Du bist Beamter"] }),
     p("Versichert über die Künstlersozialkasse", { est: ["Aktive Beamte", "Du bist über die Künstler"] }),
     p("Jemand von euch zahlt in Riester oder ein Altersvorsorgedepot ein, und du machst dafür keine Anlage AV", { est: ["Jemand von euch zahlt"] }),
     p("Beiträge zu einer Lebens- oder Rentenversicherung aus der Zeit vor 2005", { est: ["Beiträge zu Kapital"] }),
@@ -253,7 +253,9 @@ export const BLOECKE: readonly Block[] = [
     p("Energetische Sanierung des eigenen Hauses", { est: ["Unterhalt an Angehörige", "Du willst eine energetische"] }),
     p("Spenden an Parteien, Wählervereinigungen oder Empfänger im Ausland", { est: ["Du hast an eine Partei"] }),
     p("Spenden in das Vermögen einer Stiftung, oder ein Spendenrest aus einem früheren Jahr", { est: ["Du hast an eine Partei"], gewerbesteuer: ["Es gibt Spenden"] }),
-    p("Sonderregel für Gewinne, die im Betrieb bleiben (§ 34a EStG), oder für außerordentliche Einkünfte (§ 34 EStG)", { est: ["Abfindungen", "Du willst eine Sonderregel"] }),
+    p("Mehr als 20 % eurer Einkünfte gespendet", { est: ["Spenden über 20 %"] }),
+    p("Mehr Kirchensteuer, Kranken- oder Pflegeversicherung zurückbekommen als gezahlt, Zuschüsse mitgezählt", { est: ["Mehr Kirchensteuer, Beiträge"] }),
+    p("Gewinne, die im Betrieb bleiben, ermäßigt versteuern (§ 34a EStG)", { est: ["Abfindungen", "Du willst eine Sonderregel"] }),
     p("Eigenes Denkmal oder Haus im Sanierungsgebiet: Es gehört noch anderen, wurde ganz oder zum Teil geerbt oder geschenkt, oder ein Teil ist vermietet, leer, Arbeitszimmer oder Wohnung für andere. Dein Partner zählt bei einer gemeinsamen Erklärung nicht als anderer", { est: ["Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Das Haus", "Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Ein Teil", "Eigenes Denkmal"] }),
     p("Eigenes Denkmal oder Haus im Sanierungsgebiet: In diesem Jahr ausgezogen, verkauft, zeitweise nicht dort gewohnt oder erst nach dem Jahr der Fertigstellung eingezogen, oder es war früher vermietet", { est: ["Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Du bist", "Eigenes Denkmal"] }),
     p("Eigenes Denkmal oder Haus im Sanierungsgebiet: Die Bescheinigung der Behörde fehlt, die Arbeiten begannen vor dem Kaufvertrag oder am selben Tag, ein Zuschuss kam erst nach der Fertigstellung, oder der Bauantrag war vor 2004", { est: ["Eigenes Denkmal"] }),
@@ -394,7 +396,7 @@ export const BLOECKE: readonly Block[] = [
     p("Nur einzelne Zimmer deiner eigenen Wohnung, oder du bist selbst nur Mieter", { "anlage-v": ["Vermietet sind nur"] }),
     p("Grundstück ohne Gebäude, Werbefläche oder Solaranlage", { "anlage-v": ["Grundstück ohne"] }),
     p("An Angehörige, aber nicht wie an Fremde vereinbart und gelebt", { "anlage-v": ["Mietvertrag mit"] }),
-    p("Die Miete ist im Jahr unter oder über 50 % oder 66 % der üblichen Miete gerutscht", { "anlage-v": ["Miete, die im"] }),
+    p("Die Miete lag zwischen 50 und 66 % der üblichen Miete, rutschte im Jahr über eine dieser Grenzen, oder lag bei einer von mehreren Wohnungen unter 50 %", { "anlage-v": ["Miete von 50"] }),
     p("Zuschüsse, Geld von Versicherung, Verkäufer oder Handwerkern, Schadenersatz oder Miete für mehrere Jahre im Voraus", { "anlage-v": ["Es gab Zuschüsse", "Erstattete Kosten"] }),
     p("Büro, Arbeitszimmer oder Reisen mit Übernachtung für die Verwaltung, oder du bist fast täglich dort", { "anlage-v": ["Büro, Arbeitszimmer"] }),
   ] },

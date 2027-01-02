@@ -291,6 +291,8 @@ test("Steuerfreie Wohnung im Ausland: kein Ja zu einer Anlage V, die es nicht gi
     assert.match(keine(a.hinweise)[0] ?? "", wohin);
     assert.equal(a.frist === null, ohneFrist);
   }
+  // Wem der Kredit gehört, weiß die Datei für ein Objekt nicht. Das steht auch vor der Abgabe da.
+  assert.ok(einzeln().hinweise.some((h) => h.startsWith("Kredit: ")));
   const mehrere = pruefeMiete(lies("ausland-vermietungen-2025.json"));
   assert.equal(mehrere.was, "Anlagen V 2025: Wohnung Valencia (erfunden)");
   assert.match(keine(mehrere.hinweise).join("|"), /^Für „Wohnung Leeds \(erfunden\)“ in „Vereinigtes Königreich“ [^|]+nur in die Anlage AUS[^|]+$/);

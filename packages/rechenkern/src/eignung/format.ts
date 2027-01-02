@@ -1,9 +1,17 @@
 /** Die Eignungsdatei: Antworten auf den Fragebogen „Kann ich das selbst machen?“. Die Fälle dazu stehen nur in `umfang.ts`, die Fragen in `fragen.ts`. */
 
-export const EIGNUNG_FORMAT = "steuern-eignung/1";
+export const EIGNUNG_FORMAT = "steuern-eignung/2";
+/** Bis hierhin gab es nur die langen Listen, ohne einfache Fragen davor. Die Antworten passen nicht mehr. */
+export const EIGNUNG_FORMAT_ALT = "steuern-eignung/1";
 
-/** Buchstaben aus dem Fragebogen, je Frage */
-export type Antworten = ReadonlyMap<string, { trifftZu: string[]; unsicher: string[] }>;
+/** Antwort auf eine einfache Frage, wenn es keine Einzelheiten braucht */
+export const NEIN = "nein";
+export const WEISS_NICHT = "weiß nicht";
+/** Steht nur in einer halb ausgefüllten Datei: Die Einzelheiten fehlen noch. */
+export const JA = "ja";
+
+/** Buchstaben aus dem Fragebogen, je Frage. `offen`: Schon die einfache Frage konnte der Mensch nicht beantworten. */
+export type Antworten = ReadonlyMap<string, { trifftZu: string[]; unsicher: string[]; offen: boolean }>;
 
 export interface Beleg {
   was: string;

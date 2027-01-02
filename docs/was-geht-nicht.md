@@ -174,6 +174,8 @@
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
+- Spenden über 20 % der Einkünfte. Der Rest geht in spätere Jahre über (§ 10b Abs. 1 EStG)
+- Mehr Kirchensteuer, Beiträge zur Kranken- oder zur Pflegeversicherung erstattet oder bezuschusst als gezahlt (§ 10 Abs. 4b EStG)
 - Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, Kauf mit Arbeiten, die nicht erst nach dem Kaufvertrag begannen, das Jahr des Auszugs, Einzug in einem späteren Jahr als dem der Fertigstellung (nur für dieses Jahr), teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004
 - Höhe der Kirchensteuer auf dein übriges Einkommen, auch Kappung, Mindestbetrag und besonderes Kirchgeld. Gezahlte Kirchensteuer wird abgezogen, die neue wird nach Landesrecht festgesetzt. Gerechnet wird nur die Kirchensteuer auf Kapitalerträge
 - Günstigerprüfung bei Paaren mit nur einem Kirchenmitglied oder mit verschiedenen Kirchensteuersätzen, wenn das Ergebnis an einer Angabe oder Regel hängt, die nicht sicher ist: Ehe oder Kirche nicht das ganze Jahr, Beiträge an eine Religionsgemeinschaft ohne Kirchensteuer, Kirchgeld katholisch in Hessen, evangelisch in Sachsen-Anhalt und in anderen Kirchen, Kinderfreibeträge bei der Aufteilung, in Bremen und anderen Kirchen auch der Altersentlastungsbetrag dabei, in einigen Ländern auch die Anrechnung auf das Kirchgeld
@@ -676,9 +678,9 @@
 **Anlage V: Überschuss aus der Vermietung von Wohnungen und Häusern, mit Summe für mehrere Objekte**
 
 - Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen
-- Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte
+- Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte mit zwei Personen, sonst steht nur ein Hinweis im Ergebnis
 - Darlehen, von denen ein Teil gezielt für eines der bezahlten Objekte getilgt wurde, und Umschuldungen mit zusätzlichem Geld
-- Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht
+- Miete von 50 bis unter 66 % der ortsüblichen Miete, Miete, die im Lauf des Jahres über eine dieser Grenzen rutscht, und Miete unter 50 % bei einer von mehreren Wohnungen in einer Datei
 - Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden
 - Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre
 - Grundstück ohne Gebäude, Werbeflächen und Solaranlagen

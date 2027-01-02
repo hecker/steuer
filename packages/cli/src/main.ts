@@ -117,7 +117,7 @@ const HILFE = `Aufruf:
   pnpm steuern darlehen <datei> --jahr 2026 [--json]
   pnpm steuern verspaetet <datei> [--json | --vorlage einspruch]
   pnpm steuern auskunft <datei> [--json | --schreiben]
-  pnpm steuern eignung [--thema est ...] [--json]
+  pnpm steuern eignung [--thema est ...] [--ja <frage> ...] [--json]
   pnpm steuern eignung <datei> [--paket | --json]
   pnpm steuern anmeldung <datei> [--json | --schreiben]
   pnpm steuern aufgabe <datei> --angaben <aufgabedatei> [--json | --schreiben]
@@ -196,7 +196,7 @@ verspaetet: was eine verpasste Frist kostet und was zuerst zu tun ist, auch bei 
 --vorlage: Brief zum Ausfüllen: einspruch, aussetzung, stundung, erlass oder fristverlaengerung. Es wird nichts versendet.
 auskunft: verbindliche Auskunft des Finanzamts vor einem großen Schritt, mit Gebühr und Vorlage für den Antrag.
 eignung: Kann ich das selbst machen? Fragebogen zu allen Themen, mit einem Ergebnis je Thema.
-  ohne Datei: zeigt die Themen, mit --thema die Fragen dazu. Mehrmals möglich.
+  ohne Datei: zeigt die Themen, mit --thema die einfachen Fragen dazu, mit --ja dann die Einzelheiten zu jedem Ja. Beides mehrmals möglich.
   --paket: Unterlagen für eine einmalige Prüfung. Speichern mit > pruefung.md. Es wird nichts versendet.
 anmeldung: Fragebogen zur steuerlichen Erfassung Feld für Feld, mit Frist und USt-IdNr., für Einzelunternehmen, freie Berufe, GmbH und UG.
 aufgabe: Selbständigkeit beenden, mit letztem Gewinn, Gewinn aus der Aufgabe, Abmeldungen und Fristen, aus Buchungsdatei und Aufgabedatei.
@@ -345,7 +345,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { thema: { type: "string", multiple: true }, paket: { type: "boolean", default: false }, zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, vorjahr: { type: "string", multiple: true }, zeige: { type: "string" }, konto: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, nach: { type: "string" }, aufnehmen: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
+      options: { thema: { type: "string", multiple: true }, ja: { type: "string", multiple: true }, paket: { type: "boolean", default: false }, zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, vorjahr: { type: "string", multiple: true }, zeige: { type: "string" }, konto: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, nach: { type: "string" }, aufnehmen: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -491,13 +491,13 @@ function rechneThema(ordner: string, thema: string, jahr: number, a: Rechenauftr
   }
 }
 
-function eignung(datei: string | undefined, { json, paket, thema }: { json: boolean; paket: boolean; thema?: string[] | undefined }): string {
+function eignung(datei: string | undefined, { json, paket, thema, ja }: { json: boolean; paket: boolean; thema?: string[] | undefined; ja?: string[] | undefined }): string {
   if (datei === undefined) {
     if (paket) throw new Aufruffehler("--paket braucht die Eignungsdatei. Das Format steht in docs/eignungsdatei.md.");
-    const fragebogen = erstelleFragebogen(thema ?? []);
+    const fragebogen = erstelleFragebogen(thema ?? [], ja ?? []);
     return json ? alsJson(fragebogen) : fragebogenText(fragebogen) + FUSS;
   }
-  if (thema) throw new Aufruffehler("Bitte nur die Eignungsdatei oder nur --thema angeben.");
+  if (thema || ja) throw new Aufruffehler("Bitte nur die Eignungsdatei oder nur --thema und --ja angeben.");
   if (json && paket) throw new Aufruffehler("Bitte nur --json oder nur --paket angeben. Bei --json steht das Dokument unter „paket“.");
   const ordner = datei.includes("/") || datei.includes("\\") ? dirname(datei) : ".";
   const ergebnis = pruefeEignung(leseEignung(lies(datei)), heute(), (...a) => rechneThema(ordner, ...a));
@@ -530,7 +530,7 @@ function starte(args: string[]): string {
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
   if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
-  if (befehl !== "eignung" && (values.thema || values.paket)) throw new Aufruffehler("--thema und --paket gibt es nur bei „eignung“.");
+  if (befehl !== "eignung" && (values.thema || values.ja || values.paket)) throw new Aufruffehler("--thema, --ja und --paket gibt es nur bei „eignung“.");
   if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";

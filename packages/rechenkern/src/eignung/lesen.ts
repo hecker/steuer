@@ -2,8 +2,8 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
-import { type Antworten, type Beleg, EIGNUNG_FORMAT, type Eignungsdatei, type Eignungsthema, type Rechenauftrag } from "./format.ts";
-import { fragenZu, themen } from "./fragebogen.ts";
+import { type Antworten, type Beleg, EIGNUNG_FORMAT, EIGNUNG_FORMAT_ALT, type Eignungsdatei, type Eignungsthema, JA, NEIN, type Rechenauftrag, WEISS_NICHT } from "./format.ts";
+import { aufruf, fragenZu, themen } from "./fragebogen.ts";
 
 /** Eine Zeile Text, damit eine Eingabe im Dokument für die Prüfung keinen eigenen Abschnitt anfangen kann. */
 const einzeilig = (text: string): string => text.replace(/[\s\p{Cc}]+/gu, " ").trim();
@@ -16,26 +16,38 @@ function texte(l: HoldingLeser, feld: string, pflicht: boolean): string[] {
   return [];
 }
 
-/** Eine Antwort ist eine Liste wie ["a", "c?"]. Das Fragezeichen heißt: unsicher. */
+/** Eine Antwort ist „nein“, „weiß nicht“ oder eine Liste wie ["a", "c?"]. Das Fragezeichen heißt: unsicher. */
 function antworten(l: HoldingLeser, gewaehlt: readonly string[]): Antworten {
-  const neu = `Die Fragen zeigt: pnpm steuern eignung ${gewaehlt.map((t) => `--thema ${t}`).join(" ")}`;
-  const ergebnis = new Map<string, { trifftZu: string[]; unsicher: string[] }>();
-  for (const { id, titel, punkte } of fragenZu(gewaehlt)) {
+  const neu = `Die Fragen zeigt: ${aufruf(gewaehlt)}`;
+  const ergebnis = new Map<string, { trifftZu: string[]; unsicher: string[]; offen: boolean }>();
+  const ohneEinzelheiten: string[] = [];
+  for (const { id, titel, jaWenn, punkte } of fragenZu(gewaehlt)) {
     if (!l.hat(id)) {
       l.melde(`Die Frage „${titel}“ (${id}) ist neu, geändert oder fehlt. ${neu}.`);
       continue;
     }
     const wert = l.roh(id);
+    if (jaWenn !== null && (wert === NEIN || wert === WEISS_NICHT)) {
+      ergebnis.set(id, { trifftZu: [], unsicher: [], offen: wert === WEISS_NICHT });
+      continue;
+    }
+    if (jaWenn !== null && wert === JA) {
+      ohneEinzelheiten.push(id);
+      continue;
+    }
     const erlaubt = punkte.map((p) => p.buchstabe);
-    if (!Array.isArray(wert)) l.melde(`„${id}“ ist nicht beantwortet. Nenn die Buchstaben, die zutreffen, oder [] wenn nichts davon passt.`);
+    if (!Array.isArray(wert)) l.melde(jaWenn === null
+      ? `„${id}“ ist nicht beantwortet. Nenn die Buchstaben, die zutreffen, oder [] wenn nichts davon passt.`
+      : `„${id}“ ist nicht beantwortet. Möglich sind "${NEIN}", "${WEISS_NICHT}" und "${JA}", nach einem Ja dann die Buchstaben aus den Einzelheiten.`);
     else if (!wert.every((w) => typeof w === "string" && erlaubt.includes(w.replace(/\?$/, "")))) l.melde(`„${id}“ darf nur Buchstaben von a bis ${erlaubt.at(-1)} enthalten, bei Unsicherheit mit Fragezeichen, z. B. "a?".`);
     else {
-      const a = { trifftZu: erlaubt.filter((b) => wert.includes(b)), unsicher: erlaubt.filter((b) => wert.includes(`${b}?`)) };
+      const a = { trifftZu: erlaubt.filter((b) => wert.includes(b)), unsicher: erlaubt.filter((b) => wert.includes(`${b}?`)), offen: false };
       const beides = a.trifftZu.filter((b) => a.unsicher.includes(b));
       if (beides.length > 0) l.melde(`„${id}“ nennt ${beides.join(", ")} mit und ohne Fragezeichen. Nur eines davon kann stimmen.`);
       ergebnis.set(id, a);
     }
   }
+  if (ohneEinzelheiten.length > 0) l.melde(`Nach einem Ja fehlen noch die Einzelheiten. Die Fragen zeigt: ${aufruf(gewaehlt, ohneEinzelheiten)}. Ersetz "${JA}" dann durch die Buchstaben, die zutreffen, oder durch [].`);
   l.unbekannteFelder();
   return ergebnis;
 }
@@ -60,9 +72,17 @@ function leseThema(l: HoldingLeser): Eignungsthema {
   };
 }
 
+/** Alte Antworten lassen sich nicht umrechnen: Damals standen andere Fragen da. */
+function ausAlterVersion(daten: Record<string, unknown>): string {
+  const liste = Array.isArray(daten["themen"]) ? daten["themen"] as unknown[] : [];
+  const bekannt = liste.flatMap((t) => (istObjekt(t) ? themen().filter((u) => u.id === t["thema"]).map((u) => u.id) : []));
+  return `Die Datei stammt aus einer älteren Version mit anderen Fragen. Ihre Antworten zählen nicht mehr. Die neuen, kürzeren Fragen zeigt: ${aufruf(bekannt)}. Setz „format“ auf "${EIGNUNG_FORMAT}" und ersetz alles unter „antworten“. Der Rest kann bleiben.`;
+}
+
 export function leseEignung(inhalt: string): Eignungsdatei {
   const daten = leseJson(inhalt);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Datei muss ein JSON-Objekt sein.");
+  if (daten["format"] === EIGNUNG_FORMAT_ALT) throw new SteuernFehler(ausAlterVersion(daten));
   if (daten["format"] !== EIGNUNG_FORMAT) throw new SteuernFehler(`„format“ muss "${EIGNUNG_FORMAT}" sein.`);
   const fehler: string[] = [];
   const l = new HoldingLeser(daten, "Datei", fehler);

@@ -9,9 +9,9 @@ import { endeKaufnah } from "./lesen.ts";
 
 export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen",
-  "Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte",
+  "Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte mit zwei Personen, sonst steht nur ein Hinweis im Ergebnis",
   "Darlehen, von denen ein Teil gezielt für eines der bezahlten Objekte getilgt wurde, und Umschuldungen mit zusätzlichem Geld",
-  "Miete, die im Lauf des Jahres unter oder über 50 % oder 66 % der ortsüblichen Miete rutscht",
+  "Miete von 50 bis unter 66 % der ortsüblichen Miete, Miete, die im Lauf des Jahres über eine dieser Grenzen rutscht, und Miete unter 50 % bei einer von mehreren Wohnungen in einer Datei",
   "Mietvertrag mit Angehörigen, der nicht so vereinbart und gelebt wird wie unter Fremden",
   "Erstattete Kosten, Schadenersatz und Mietvorauszahlungen für mehrere Jahre",
   "Grundstück ohne Gebäude, Werbeflächen und Solaranlagen",
@@ -171,8 +171,8 @@ function auslandHinweise({ staat, folge }: NonNullable<AnlageV["ausland"]>, verl
   ];
 }
 
-/** Überschuss aus der Vermietung einer Wohnung oder eines Hauses, Zeile für Zeile wie in der Anlage V */
-export function berechneAnlageV(v: Vermietung): AnlageV {
+/** Überschuss aus der Vermietung einer Wohnung oder eines Hauses, Zeile für Zeile wie in der Anlage V. `kreditnehmerGefragt`: Die Datei hat schon ausgeschlossen, dass ein Kredit auf jemand anderen läuft. */
+export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): AnlageV {
   const wissen = ladeWissen("vermietung", v.jahr);
   const { gesamt, vermietet } = v.flaeche;
   const aufVermietet = (cent: Cent, z: Zuordnung): Cent => (z === "gemeinsam" ? anteil(cent, vermietet, gesamt) : cent);
@@ -277,6 +277,7 @@ export function berechneAnlageV(v: Vermietung): AnlageV {
     hinweise.push(`Die Kosten trägst du in der Anlage V ungekürzt ein. ${z ? `In Zeile ${z.zeile} gehört der Prozentsatz der Kürzung, nicht der Betrag: ${prozent} %. Ob das Feld Nachkommastellen nimmt, ist nicht geprüft.` : "Die Kürzung ist gesondert anzugeben."}`);
   }
 
+  if (!kreditnehmerGefragt && kosten("schuldzinsen") + kosten("finanzierung") > 0) hinweise.push("Kredit: Das Programm zieht die Zinsen ab, ohne zu wissen, wer den Kredit aufgenommen hat. Läuft er nur auf jemand anderen als den Eigentümer, z. B. auf den Ehepartner, sind die Zinsen oft nicht abziehbar (H 21.2 EStH). Frag dann vor der Abgabe eine Steuerberatung.");
   if (v.eigentumswohnung) hinweise.push("Eigentumswohnung: Was vom Hausgeld in die Erhaltungsrücklage geht, ist noch nicht abziehbar. Es zählt erst, wenn die Verwaltung das Geld für Reparaturen ausgibt (BFH vom 14.01.2025, IX R 19/24). Dein Anteil steht in der Jahresabrechnung und gehört unter „erhaltung“.");
   if (ein("miete") === 0) hinweise.push("Es gibt keine Miete. Kosten sind bei Leerstand nur abziehbar, wenn du ernsthaft vermieten willst. Heb Anzeigen und Nachrichten an Bewerber auf.");
   else if (ein("nebenkosten") === 0) hinweise.push("Es gibt keine Nebenkosten vom Mieter. Sind sie im Mietvertrag nicht getrennt vereinbart, gibt es dafür in der Anlage V ein eigenes Feld.");

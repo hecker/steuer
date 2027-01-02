@@ -85,6 +85,8 @@ const IM_ORDNER = { cwd: ordner, encoding: "utf8", env: { ...FESTER_TAG, INIT_CW
 const cli = (...args: string[]) => spawnSync(process.execPath, [CLI, ...args], IM_ORDNER);
 
 test("Gleiche Zahlen wie im Terminal", async () => {
+  const fragen = JSON.parse(spawnSync(process.execPath, [CLI, "eignung", "--thema", "ustva", "--thema", "euer", "--json"], { ...IM_ORDNER, encoding: "utf8" }).stdout) as { fragen: { id: string }[] };
+  const FAHRZEUG = fragen.fragen.find((f) => f.id.startsWith("fahrzeug-"))!.id;
   const faelle: [string, Record<string, string | string[]>][] = [
     ["pruefen", { datei: "atelier-2025.json" }],
     ["ustva", { datei: "atelier-2025.json", zeitraum: "2025-Q1" }],
@@ -159,6 +161,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["konto", { datei: "konto/buchungen-2026.json", auszug: ["konto/auszug-2026-03.csv"], angaben: "konto/konto-csv-2026.json" }],
     ["eignung", {}],
     ["eignung", { thema: ["ustva", "euer"] }],
+    ["eignung", { thema: ["ustva", "euer"], ja: [FAHRZEUG] }],
     ["eignung", { datei: "eignung-2025.json" }],
     ["abgabe", { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q1", auszug: ["abgabe/auszug-2026-q1.xml"], kontoangaben: "abgabe/konto-2026.json" }],
     ["umfang", {}],

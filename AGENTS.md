@@ -165,6 +165,7 @@ pnpm steuern finanzierungsvergleich beispiel/finanzierungsvergleich-2027.json  #
 pnpm steuern verspaetet beispiel/verspaetet-2024.json             # auch --json, --vorlage einspruch
 pnpm steuern auskunft beispiel/auskunft-2027.json                 # auch --json, --schreiben
 pnpm steuern eignung --thema euer --thema est                     # Kann ich das selbst machen? Fragen dazu, auch --json
+pnpm steuern eignung --thema euer --thema est --ja <Kennung>      # nur nach einem Ja: die Einzelheiten zu dieser Frage
 pnpm steuern eignung beispiel/eignung-2025.json                   # Ergebnis je Thema, auch --json, --paket
 pnpm steuern anmeldung beispiel/anmeldung-2027.json               # auch --json, --schreiben
 pnpm steuern aufgabe beispiel/fotostudio-2026.json --angaben beispiel/aufgabe-2026.json  # auch --json, --schreiben

@@ -13,6 +13,8 @@ export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
   "Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)",
   "Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln",
   "Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)",
+  "Spenden über 20 % der Einkünfte. Der Rest geht in spätere Jahre über (§ 10b Abs. 1 EStG)",
+  "Mehr Kirchensteuer, Beiträge zur Kranken- oder zur Pflegeversicherung erstattet oder bezuschusst als gezahlt (§ 10 Abs. 4b EStG)",
   DENKMAL_NICHT_UNTERSTUETZT.eigenheim,
   "Höhe der Kirchensteuer auf dein übriges Einkommen, auch Kappung, Mindestbetrag und besonderes Kirchgeld. Gezahlte Kirchensteuer wird abgezogen, die neue wird nach Landesrecht festgesetzt. Gerechnet wird nur die Kirchensteuer auf Kapitalerträge",
   "Günstigerprüfung bei Paaren mit nur einem Kirchenmitglied oder mit verschiedenen Kirchensteuersätzen, wenn das Ergebnis an einer Angabe oder Regel hängt, die nicht sicher ist: Ehe oder Kirche nicht das ganze Jahr, Beiträge an eine Religionsgemeinschaft ohne Kirchensteuer, Kirchgeld katholisch in Hessen, evangelisch in Sachsen-Anhalt und in anderen Kirchen, Kinderfreibeträge bei der Aufteilung, in Bremen und anderen Kirchen auch der Altersentlastungsbetrag dabei, in einigen Ländern auch die Anrechnung auf das Kirchgeld",
