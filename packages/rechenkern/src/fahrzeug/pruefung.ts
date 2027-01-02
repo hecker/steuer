@@ -3,6 +3,7 @@ import { abziehbareVorsteuer } from "../buchungen/gemischt.ts";
 import { jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Betriebsfahrzeug, Fahrzeug } from "./format.ts";
+import { betrieblich, hinweisTanken, pruefePrivatkosten } from "./privatauto.ts";
 import { betriebsfahrzeuge, einsatz, einsatzIm, teiler, zaehleMonate } from "./monate.ts";
 
 /** Nur für Autos. Diese Kosten brauchen immer ein Fahrzeug. */
@@ -10,13 +11,11 @@ const NUR_KFZ: ReadonlySet<string> = new Set(["kfzLeasing", "kfzSteuernVersicher
 /** Kosten eines Autos, die sich einem Fahrzeug zuordnen lassen */
 const KFZ_KOSTEN: ReadonlySet<string> = new Set([...NUR_KFZ, "fahrtkosten", "schuldzinsenAnlage"]);
 
-/** Fahrten für den Betrieb im Sinn der Regeln: alles außer rein privat. Wege zum Betrieb zählen mit (BMF-Schreiben vom 18.11.2009, Rn. 1). */
-const betrieblich = (k: { gesamt: number; privat: number }): number => k.gesamt - k.privat;
-
 export function pruefeFahrzeuge(b: Buchhaltung, fehler: string[], hinweise: string[]): void {
   const fahrzeuge = b.fahrzeuge ?? [];
   const { firma, buchungen, jahr } = b;
-  const kosten = buchungen.filter((x): x is Ausgabe | Anlage => (x.art === "ausgabe" && (NUR_KFZ.has(x.kategorie) || !!x.fahrzeug)) || (x.art === "anlage" && (x.gruppe === "kfz" || !!x.fahrzeug)));
+  const kosten = buchungen.filter((x): x is Ausgabe | Anlage => (x.art === "ausgabe" && (NUR_KFZ.has(x.kategorie) || !!x.fahrzeug || !!x.privatauto)) || (x.art === "anlage" && (x.gruppe === "kfz" || !!x.fahrzeug)));
+  hinweise.push(...hinweisTanken(b));
   if (fahrzeuge.length === 0 && kosten.length === 0) return;
 
   if (firma.rechtsform === "gbr" || firma.rechtsform === "ug" || firma.rechtsform === "gmbh") {
@@ -33,7 +32,7 @@ export function pruefeFahrzeuge(b: Buchhaltung, fehler: string[], hinweise: stri
     else {
       const p = w.wert("pflichtAnteil");
       if (betrieblich(f.kilometer) * 100 > p * f.kilometer.gesamt) melde(`Es wird zu mehr als ${p} % für den Betrieb gefahren. Dann gehört es zum Betrieb („zuordnung“: „betrieb“) und darf nicht privat bleiben. War es bisher privat, ist das eine Einlage. Sie wird nicht unterstützt.`);
-      if (eigene.length > 0) melde(`Zu einem privaten Auto passen keine Kosten: ${eigene.map((x) => `„${x.id}“`).join(", ")}. Mit den Kilometersätzen ist alles abgegolten.`);
+      pruefePrivatkosten(b, f, eigene, fehler, hinweise);
       hinweise.push(`„${f.id}“ bleibt privat. Betriebliche Fahrten gehören als Buchung „kilometer“ in die Datei, ohne die Wege zwischen Wohnung und Betrieb. Die rechnet das Programm aus „wege“.`);
     }
   }
@@ -89,6 +88,8 @@ export function zuVieleKilometer(b: Buchhaltung): string | null {
 function pruefeBetriebsfahrzeug(b: Buchhaltung, f: Betriebsfahrzeug, eigene: readonly (Ausgabe | Anlage)[], melde: (text: string) => void, hinweise: string[]): void {
   const { jahr, firma } = b;
   const w = ladeWissen("fahrzeug", jahr);
+  const falsch = eigene.filter((x) => x.art === "ausgabe" && x.privatauto);
+  if (falsch.length > 0) melde(`„privatauto“ gibt es nur bei einem privaten Auto, dieses gehört zum Betrieb: ${falsch.map((x) => `„${x.id}“`).join(", ")}.`);
   const hinweis = (text: string): void => void hinweise.push(`„${f.id}“: ${text}`);
   const anlagen = eigene.filter((x): x is Anlage => x.art === "anlage");
   const leasingraten = eigene.filter((x) => x.art === "ausgabe" && x.kategorie === "kfzLeasing");

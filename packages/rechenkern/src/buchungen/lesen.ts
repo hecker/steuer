@@ -9,8 +9,9 @@ import {
 import { TEILBARE_KATEGORIEN } from "./gemischt.ts";
 import { ergaenzeStand } from "./kaufstatus.ts";
 import { leseJson } from "./json.ts";
-import type { Fahrzeug } from "../fahrzeug/format.ts";
+import { type Fahrzeug, PRIVATKOSTEN } from "../fahrzeug/format.ts";
 import { leseFahrzeug } from "../fahrzeug/lesen.ts";
+import { ergaenzeVorsteuerAnteil } from "../fahrzeug/privatauto.ts";
 import { leseZeitraum, monateIm } from "../umsatzsteuer/zeitraum.ts";
 import { pruefeZusammenhang } from "./zusammenhang.ts";
 
@@ -547,7 +548,7 @@ function leseBuchung(l: Leser, id: string, jahr: number): Buchung {
       const empfaenger = l.textOderNull("empfaenger");
       if (kategorie === "geschenke" && !empfaenger) l.melde("Bei Geschenken muss „empfaenger“ angegeben sein.");
       const negativerTeil = l.jaNein("negativerTeil", false);
-      return { ...basis, art, kategorie, empfaenger, negativerTeil, gemischteNutzung: leseGemischteKosten(l, kategorie), fahrzeug: l.textOderNull("fahrzeug"), ...leseEingang(l, negativerTeil) };
+      return { ...basis, art, kategorie, empfaenger, negativerTeil, gemischteNutzung: leseGemischteKosten(l, kategorie), fahrzeug: l.textOderNull("fahrzeug"), privatauto: l.hat("privatauto") ? l.auswahl("privatauto", PRIVATKOSTEN) : null, ...leseEingang(l, negativerTeil) };
     }
     case "anlage": {
       const gruppe = l.auswahl("gruppe", ANLAGE_GRUPPEN);
@@ -661,6 +662,6 @@ export function leseBuchhaltung(json: string): Gelesen {
   const mitStand = ergaenzeStand(firma, buchungen, jahr, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
 
-  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: mitStand, umsatzsteuerangaben, zusammenfassendeMeldung, umsatzsteuerjahr, fahrzeuge };
+  const buchhaltung: Buchhaltung = { jahr, firma, buchungen: ergaenzeVorsteuerAnteil(mitStand, fahrzeuge, jahr), umsatzsteuerangaben, zusammenfassendeMeldung, umsatzsteuerjahr, fahrzeuge };
   return { buchhaltung, ...pruefeZusammenhang(buchhaltung) };
 }

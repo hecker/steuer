@@ -8,6 +8,7 @@ import { type Cent, alsEingabe, alsText, prozent, summe, volleEuro } from "../ge
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { berechneFahrzeuge, deckelungGegenUmsatzsteuer } from "../fahrzeug/fahrzeug.ts";
 import { FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
+import { fahrzeugwertabgaben } from "../fahrzeug/umsatzsteuer.ts";
 import { pruefeMeldeangaben } from "./meldeangaben.ts";
 import { feiertagshinweise } from "./pflicht.ts";
 import { type Anteil, BERECHNETE_KENNZAHLEN, NACH_ENDE, type Voranmeldung, ausVorgaengen, pruefeAlteVorgaenge } from "./voranmeldung.ts";
@@ -462,6 +463,11 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
   fehlt.push(...nurJahr.fehlt, ...zuordnung.fehlt);
   if (unterstuetzteJahre("euer").includes(jahr)) fehlt.push(...deckelungGegenUmsatzsteuer(buchhaltung, berechneFahrzeuge(buchhaltung)));
   else if (buchhaltung.fahrzeuge?.some((f) => f.zuordnung === "betrieb" && f.umsatzsteuerWert === "pauschal")) hinweise.push(`Private Fahrten mit dem Auto sind mit der 1-%-Regel versteuert. Sind die echten Kosten ${jahr} kleiner als die 1-%-Werte, gilt das nicht. Prüfen kann das Programm es erst mit der EÜR, die es für ${jahr} noch nicht gibt.`);
+  const versteuert = new Set(fahrzeugwertabgaben(buchhaltung).filter((w) => w.betrag !== 0).map((w) => w.id));
+  for (const f of buchhaltung.fahrzeuge ?? []) {
+    if (f.zuordnung !== "betrieb" || f.umsatzsteuerWert !== "kilometer" || !versteuert.has(f.id)) continue;
+    hinweise.push(`Die privaten Fahrten mit „${f.text}“ (${f.id}) sind nach Kilometern versteuert: ${f.kilometer?.privat ?? 0} von ${f.kilometer?.gesamt ?? 0} km privat. Sind das noch angenommene Kilometer, trag vor der Abgabe die echten für ${jahr} ein.`);
+  }
   if (mitSondervorauszahlung && firma.sondervorauszahlung === null) fehlt.push("firma: „sondervorauszahlung“ fehlt. Das ist der Betrag, den du für die Dauerfristverlängerung im Voraus angemeldet hast oder den das Finanzamt festgesetzt hat. Er gehört zum Vorauszahlungssoll. Gab es keinen, trag \"0,00\" ein.");
   if (festgesetzt === null) fehlt.push(...fehlendeVoranmeldungen());
   // Alles auf einmal fragen, nicht eins nach dem anderen.

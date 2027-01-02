@@ -169,7 +169,8 @@ test("Privates Auto: nur die Entfernungspauschale, höchstens 50 % betrieblich",
   // 100 × 12 × 0,38 = 456 €, 1.000 km × 0,30 = 300 €, beides auch Einlage
   assert.deepEqual(kzEuer(e), { "147": "300,00", "176": "456,00", "123": "756,00" });
   bricht(() => rechne([{ ...auto, kilometer: { gesamt: 10000, privat: 4999 } }], []), /gehört es zum Betrieb/);
-  bricht(() => rechne([auto], LAUFEND), /Zu einem privaten Auto passen keine Kosten/);
+  bricht(() => rechne([auto], LAUFEND), /„tanken“: Das Auto ist privat. Für die Vorsteuer fehlt „privatauto“/);
+  bricht(() => rechne([auto], LAUFEND), /„kfzSteuernVersicherung“ passt nicht zu einem privaten Auto/);
 });
 
 test("Privates Auto: nicht mehr Kilometer gebucht als für den Betrieb gefahren", () => {
@@ -300,4 +301,11 @@ test("Jahreserklärung: private Fahrten stehen bei den Wertabgaben zu 19 %", () 
   const p = j.positionen.find((x) => x.anteile.some((a) => a.id === "auto"));
   // 338,40 € × 12 = 4.060,80 €, volle Euro 4.060 €, davon 19 % = 771,40 €
   assert.deepEqual([p?.kennzahl, p?.betragCent, p?.steuerCent], ["179", 406000, 77140]);
+});
+
+test("Jahreserklärung: erinnert beim Auto des Betriebs an die echten Kilometer", () => {
+  const hinweise = (auto: Felder): string => berechneJahreserklaerung(lies([auto], [KAUF, ...LAUFEND], IMMER, 2026, { umsatzsteuerjahr: JAHR }).buchhaltung).hinweise.join("\n");
+  assert.match(hinweise({ ...AUTO, umsatzsteuerWert: "kilometer" }), /5000 von 20000 km privat\. Sind das noch angenommene Kilometer, trag vor der Abgabe die echten für 2026 ein/);
+  assert.doesNotMatch(hinweise(AUTO), /angenommene Kilometer/);
+  assert.doesNotMatch(hinweise({ ...AUTO, umsatzsteuerWert: "kilometer", kilometer: { gesamt: 20000, privat: 0 } }), /angenommene Kilometer/);
 });

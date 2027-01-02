@@ -116,7 +116,7 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
     if (f.zuordnung !== "betrieb" || privat === 0) continue;
     ergebnis.hinweise.push(`Kennzahl 81 enthält ${alsText(privat)} für private Fahrten mit „${f.text}“ (${f.id}). ${f.umsatzsteuerWert === "pauschal"
       ? "Gerechnet ist mit der 1-%-Regel, ohne Kürzung für Elektroautos. Sind die echten Kosten des Jahres am Ende kleiner als die 1-%-Werte, gilt das nicht mehr. Das prüft die EÜR."
-      : "Gerechnet ist mit den Kilometern in der Datei. Sie gelten für das ganze Jahr. Bis dahin sind sie vorläufig, die Jahreserklärung gleicht das aus."}`);
+      : `Gerechnet ist mit ${f.kilometer?.privat ?? 0} von ${f.kilometer?.gesamt ?? 0} km privat. Die Kilometer gelten für das ganze Jahr. Vor Jahresende sind sie eine Annahme, z. B. nach dem Vorjahr. Trag vor der Jahreserklärung die echten ein, sie gleicht den Unterschied aus.`}`);
   }
   if (buchhaltung.buchungen.some((b) => b.art === "einnahme" && b.steuerfall === "steuerfrei-ohne-vorsteuer")) {
     ergebnis.hinweise.push("Es gibt steuerfreie Umsätze ohne Vorsteuerabzug. Für Ausgaben, die dazu gehören, ist die Vorsteuer nicht abziehbar („vorsteuerabzug“: false). Bei gemischt genutzten Ausgaben nur den abziehbaren Teil getrennt buchen.");

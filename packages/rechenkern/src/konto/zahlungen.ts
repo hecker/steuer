@@ -1,5 +1,7 @@
 /** Was laut Buchungen auf dem Konto stehen müsste, und welche Rechnungsnummern dazu gehören. */
-import type { Buchhaltung, Buchung } from "../buchungen/format.ts";
+import type { Buchhaltung, Buchung, Firma } from "../buchungen/format.ts";
+import { abziehbareVorsteuer, abzugProzent } from "../buchungen/gemischt.ts";
+import { kosten } from "../buchungen/zusammenhang.ts";
 import { type Tag, istTag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
 
@@ -20,6 +22,9 @@ function betrag(b: Buchung): Cent | null {
   switch (b.art) {
     case "einnahme": return b.netto + b.steuer;
     case "ausgabe":
+      // Kosten eines privaten Autos sind keine Ausgabe des Betriebs. Vom Geschäftskonto bezahlt, stehen sie als „privatentnahme“ in der Datei.
+      if (b.privatauto) return null;
+      return 0 - (b.zahlbetrag ?? b.netto + b.steuer);
     case "anlage": return 0 - (b.zahlbetrag ?? b.netto + b.steuer);
     case "umsatzsteuer": return b.richtung === "gezahlt" ? 0 - b.betrag : b.betrag;
     case "privatentnahme": return 0 - b.betrag;
@@ -88,6 +93,27 @@ export function zahlungen(b: Buchhaltung): Zahlung[] {
     if (betragCent === null || betragCent === 0 || !("zahlungsdatum" in buchung)) return [];
     const { id, art, text, beleg, zahlungsdatum } = buchung;
     return [{ id, art, text, beleg, betragCent, zahlungsdatum, rechnungsnummern: rechnungsnummern([text, beleg?.replace(/\.[a-z0-9]{2,5}$/i, "") ?? null, buchung.notiz]) }];
+  });
+}
+
+/** Privater Teil einer gemischten Zahlung: genau der Betrag, den die EÜR als „privatentnahme“ nennt */
+function privaterTeil(firma: Firma, b: Buchung, jahr: number): Cent {
+  if ((b.art !== "ausgabe" && b.art !== "anlage") || !b.gemischteNutzung || b.zahlbetrag !== null) return 0;
+  if (b.art === "anlage") return b.gemischteNutzung.einkommensteuer === "privat" ? kosten(firma, b, jahr) : 0;
+  return abzugProzent(b, jahr) < 100 ? b.netto + b.steuer - kosten(firma, b, jahr) - abziehbareVorsteuer(firma, b) : 0;
+}
+
+/**
+ * Entnahmen, die nur den privaten Teil eines Kaufs zeigen. Auf dem Konto steht dafür kein eigener Umsatz.
+ * Tag und Betrag müssen genau passen. Gab es doch eine eigene Zahlung, bleibt ihr Umsatz offen und fällt auf.
+ */
+export function enthalteneEntnahmen({ firma, jahr, buchungen }: Buchhaltung): { entnahme: string; kauf: string }[] {
+  const frei = buchungen.flatMap((b) => (b.art === "privatentnahme" ? [b] : []));
+  return buchungen.flatMap((b) => {
+    const teil = privaterTeil(firma, b, jahr);
+    if (teil <= 0 || !("zahlungsdatum" in b) || b.zahlungsdatum === null) return [];
+    const i = frei.findIndex((e) => e.betrag === teil && e.zahlungsdatum === b.zahlungsdatum);
+    return i < 0 ? [] : frei.splice(i, 1).map((e) => ({ entnahme: e.id, kauf: b.id }));
   });
 }
 

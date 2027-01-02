@@ -41,7 +41,7 @@ Fehlt ein Beleg noch, trag die geschätzte Zahl an ihrer normalen Stelle ein und
 - Das geht in jeder Datei mit deinen Angaben, auch bei Holding, Vermietung oder Einkommensteuer. In Kontoangaben geht es nicht.
 - Nur Zahlen lassen sich schätzen. Ein unklarer Tag, ein Text oder ein Ja oder Nein gehört als Frage in die Liste offener Punkte.
 - **Der Beleg ist da:** Trag die richtigen Zahlen ein und lösch `schaetzungen`.
-- Verlangt ein Feld selbst eine Vorhersage, z. B. die erwartete Steuer in der [Auskunftsdatei](auskunftsdatei.md), ist das keine Schätzung in diesem Sinn.
+- Verlangt ein Feld selbst eine Vorhersage, z. B. die erwartete Steuer in der [Auskunftsdatei](auskunftsdatei.md), ist das keine Schätzung in diesem Sinn. Das gilt auch für die Kilometer eines Autos vor Jahresende: Für die Voranmeldung reicht eine begründete Annahme, z. B. nach dem Vorjahr. `ustva` zeigt sie bei den Hinweisen. Vor der Jahreserklärung trägst du die echten ein.
 
 Jeder Befehl rechnet mit der Schätzung weiter und schreibt darüber „VORLÄUFIG, NICHT ABGEBEN“. Bei `--json` stehen dafür `vorlaeufig` und `schaetzungen` im Ergebnis.
 

@@ -1,6 +1,6 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
-import type { Fahrzeug } from "../fahrzeug/format.ts";
+import type { Fahrzeug, Privatkosten } from "../fahrzeug/format.ts";
 
 export const FORMAT = "steuern-buchungen/1";
 
@@ -165,8 +165,12 @@ export interface Ausgabe extends Eingang {
   /** Pfand oder Rabatt mit eigenem Steuersatz in einer normalen Rechnung. Der Betrag ist negativ, es gelten dieselben Tage und Regeln wie für den Rest der Rechnung. */
   negativerTeil: boolean;
   gemischteNutzung: GemischteKosten | null;
-  /** id aus „fahrzeuge“, wenn es Kosten für ein Auto des Betriebs sind */
+  /** id aus „fahrzeuge“, wenn es Kosten für ein Auto sind */
   fahrzeug?: string | null;
+  /** Nur bei einem privaten Auto: Daran hängt, wie viel Vorsteuer abziehbar ist. In der EÜR zählen diese Kosten nicht. */
+  privatauto?: Privatkosten | null;
+  /** Beim Lesen aus „privatauto“ und den Kilometern bestimmt: abziehbarer Teil der Vorsteuer */
+  vorsteuerAnteil?: { zaehler: number; nenner: number } | null;
 }
 
 export const ABGANG_ARTEN = ["verkauf", "entnahme", "verschrottung", "verlust"] as const;

@@ -299,7 +299,7 @@ test("Skills: als Prompt und als Anleitung, aus derselben Datei", async () => {
 test("Jede Antwort bleibt unter der Grenze", async () => {
   const werkzeuge = (await v.frage("tools/list")).result.tools as { name: string; inputSchema: { properties: Record<string, { enum?: string[] }> } }[];
   assert.ok(werkzeuge.every((t) => t.inputSchema.properties["teil"]));
-  // Alles, was sich mit „anleitung“ lesen lässt. Nur der Überblick der Steuerregeln und der Rechenweg aller Beispiele kommen in Teilen.
+  // Alles, was sich mit „anleitung“ lesen lässt. Nur die Buchungsdatei, der Überblick der Steuerregeln und der Rechenweg aller Beispiele kommen in Teilen.
   const inTeilen: string[] = [];
   const namen = werkzeuge.find((t) => t.name === "anleitung")?.inputSchema.properties["name"]?.enum ?? [];
   await nebeneinander(namen, server, async (name, s) => {
@@ -308,7 +308,7 @@ test("Jede Antwort bleibt unter der Grenze", async () => {
     if (name.includes("/")) assert.equal(text, readFileSync(join(wurzel, name), "utf8").replaceAll("\r\n", "\n"), name);
     if (text.length > MAX_ANTWORT) inTeilen.push(name);
   });
-  assert.deepEqual(inTeilen.sort(), ["beispiel/README.md", "docs/steuerwissen/steuern-senken-regeln-grenzen-2027.md"]);
+  assert.deepEqual(inTeilen.sort(), ["beispiel/README.md", "docs/buchungsdatei.md", "docs/steuerwissen/steuern-senken-regeln-grenzen-2027.md"]);
   assert.ok(namen.includes("beispiel/anlage-n-2026.json") && namen.includes("beispiel/depotimport/kraken.json"));
   // Ein Thema passt immer in eine Antwort, und die Liste der Themen bleibt kurz.
   for (const u of umfang()) assert.ok(umfangText([u.id]).length < 30_000, u.id);
