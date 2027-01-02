@@ -122,13 +122,14 @@ const ANNAHMEN = "Das Ergebnis hängt an deinen Annahmen. Es ist keine Empfehlun
 /** Warum auch ohne Sonderfall Vorsicht nötig ist. Leer nur, wenn weder ein Steuerbetrag noch eine Erklärung herauskommt. Ohne Eintrag gilt: nicht gegengelesen. */
 const VORSICHT: Readonly<Record<string, readonly string[]>> = {
   fristen: [], rechnung: [], konto: [], abruf: [], belege: [],
+  "anlage-av": [UNGEPRUEFT, "Mit Kindern oder Kapitalerträgen bricht die Einkommensteuer in seltenen Fällen ab. Das merkt erst die Rechnung."],
   bescheid: [UNGEPRUEFT, "Vergleich den letzten Tag für den Einspruch mit dem Text im Bescheid."],
   aktienvergleich: [UNGEPRUEFT, ANNAHMEN], altersvorsorgedepot: [UNGEPRUEFT, ANNAHMEN], auszahlungsvergleich: [UNGEPRUEFT, ANNAHMEN],
   immobilienvergleich: [UNGEPRUEFT, ANNAHMEN], finanzierungsvergleich: [UNGEPRUEFT, ANNAHMEN], vorauszahlungen: [UNGEPRUEFT, ANNAHMEN], immobilienkauf: [UNGEPRUEFT, ANNAHMEN],
 };
 export const vorsichtBei = (thema: string): readonly string[] => VORSICHT[thema] ?? [UNGEPRUEFT];
 
-/** Sätze, die nur sagen, was das Programm nicht ausrechnet oder worauf man achten muss. Das Ergebnis stimmt trotzdem. Danach wird nicht gefragt. Bricht der Befehl ab oder liefert er nichts Brauchbares, gehört der Satz nicht hierher. */
+/** Sätze, die nur sagen, was das Programm nicht ausrechnet oder worauf man achten muss. Das Ergebnis stimmt trotzdem. Danach wird nicht gefragt. Bricht der Befehl ab oder liefert er nichts Brauchbares, gehört der Satz nicht hierher, außer niemand kann den Fall vorher erkennen. */
 export const NUR_HINWEIS: Deckt = {
   abruf: ["Der laufende Monat", "Notizen aus", "Die Rechnungen, die Stripe", "Welche Stripe", "An welchem Tag", "Buchungen anlegen"],
   abgabe: ["Belege, Einnahmen", "Eine Schätzung, die", "Ob eine Schätzung", "Geschätzte Tage", "Schätzungen in", "Kontoauszug zu", "Zahlen, die du", "Aktienvergleich,"],
@@ -138,7 +139,7 @@ export const NUR_HINWEIS: Deckt = {
   zm: ["Dienstleistungen, die im Land", "Dauerleistungen", "Meldung einmal im Jahr"],
   "ust-jahr": ["Verlängerte Abgabefrist"],
   euer: ["Kosten und Geräte, die nur"],
-  est: ["Ob sich für Paare", "Höhe der Kirchensteuer", "Gewerbesteuer bei mehreren Gemeinden", "Mobilitätsprämie", "Zinsen, Verspätungszuschlag", "Neue Vorauszahlungen", "Ob Anrechnung"],
+  est: ["Ob sich für Paare", "Höhe der Kirchensteuer", "Gewerbesteuer bei mehreren Gemeinden", "Mobilitätsprämie", "Zinsen, Verspätungszuschlag", "Neue Vorauszahlungen", "Ob Anrechnung", "Seltene Fälle mit Anlage AV"],
   gewerbesteuer: ["Entscheiden, ob", "Hebesatz nachsehen", "Vorauszahlungen für das nächste Jahr", "Lizenzen, die in der Buchungsdatei"],
   vorauszahlungen: ["Gewinn aus den Buchungen", "Kirchensteuer", "Kinderfreibeträge", "Kapitalerträge mit", "Einspruch, Stundung", "Ob und wann", "Sondervorauszahlung"],
   feststellung: ["Entscheiden, ob", "Prüfen, ob"],
@@ -234,7 +235,7 @@ export const BLOECKE: readonly Block[] = [
     p("Sonderregel für Gewinne, die im Betrieb bleiben (§ 34a EStG), oder für außerordentliche Einkünfte (§ 34 EStG)", { est: ["Abfindungen", "Du willst eine Sonderregel"] }),
     p("Eigenes Denkmal oder Haus im Sanierungsgebiet: Es gehört noch anderen, wurde ganz oder zum Teil geerbt oder geschenkt, oder ein Teil ist vermietet, leer, Arbeitszimmer oder Wohnung für andere. Dein Partner zählt bei einer gemeinsamen Erklärung nicht als anderer", { est: ["Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Das Haus", "Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Ein Teil", "Eigenes Denkmal"] }),
     p("Eigenes Denkmal oder Haus im Sanierungsgebiet: In diesem Jahr ausgezogen, verkauft, zeitweise nicht dort gewohnt oder erst nach dem Jahr der Fertigstellung eingezogen, oder es war früher vermietet", { est: ["Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Du bist", "Eigenes Denkmal"] }),
-    p("Eigenes Denkmal oder Haus im Sanierungsgebiet: Die Bescheinigung der Behörde fehlt, ein Zuschuss kam erst nach der Fertigstellung, oder der Bauantrag war vor 2004", { est: ["Eigenes Denkmal"] }),
+    p("Eigenes Denkmal oder Haus im Sanierungsgebiet: Die Bescheinigung der Behörde fehlt, die Arbeiten begannen vor dem Kaufvertrag oder am selben Tag, ein Zuschuss kam erst nach der Fertigstellung, oder der Bauantrag war vor 2004", { est: ["Eigenes Denkmal"] }),
     p("Eigenes Denkmal oder Haus im Sanierungsgebiet: Dieselben Kosten zählen schon woanders, z. B. als Handwerker, energetische Sanierung, Eigenheimzulage oder früher bei einer Vermietung", { est: ["Nur bei einem eigenen Denkmal oder Haus im Sanierungsgebiet: Dieselben"] }),
   ] },
   { id: "betrieb", titel: "Dein Betrieb", punkte: [
@@ -318,7 +319,7 @@ export const BLOECKE: readonly Block[] = [
     p("Telefon und Internet mit höherem beruflichem Anteil als pauschal", { "anlage-n": ["Telefon und"] }),
   ] },
   { id: "kapital", titel: "Geld und Kapital", punkte: [
-    p("Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und ihr habt zusammen mindestens 50.000 € Einkommen oder wohnt nicht in Bayern, Hessen, Nordrhein-Westfalen oder Sachsen", { est: ["Günstigerprüfung bei Paaren"] }),
+    p("Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und eines davon stimmt: Ihr habt zusammen mindestens 50.000 € Einkommen, ihr wohnt nicht in Bayern, Hessen, Nordrhein-Westfalen oder Sachsen, oder die Kapitalerträge gehören der Person ohne Kirche", { est: ["Günstigerprüfung bei Paaren"] }),
     p("Im Jahr in eine Kirche ein- oder ausgetreten oder in ein Bundesland mit anderem Kirchensteuersatz gezogen", { "anlage-kap": ["Kirchensteuer, wenn"] }),
     p("Die Bank hat Kirchensteuer abgezogen, obwohl du in keiner Kirche bist", { "anlage-kap": ["Kirchensteuer, die"] }),
     p("Jemand von euch zahlt Kirchensteuer", { aktienvergleich: ["Kirchensteuer"], immobilienvergleich: ["Kirchensteuer"], altersvorsorgedepot: ["Kirchensteuer"], auszahlungsvergleich: ["Du oder dein Ehepartner zahlen"] }),
@@ -741,6 +742,7 @@ export const BLOECKE: readonly Block[] = [
     ["Besoldung oder Versorgungswerk, und bis zum Jahresende nicht eingewilligt, dass Daten an die Zulagenstelle gehen", "Jemand mit"],
     ["Kindergeld für das ganze Jahr zurückgefordert, oder im Lauf des Jahres bekam es erst die eine und dann eine andere Person", "Das Kindergeld"],
     ["Mehr als zwei Verträge mit Beiträgen nach neuem Recht, das ab 2027 gilt", "Mehr als zwei"],
+    ["Jemand ist nur über den Partner gefördert und hat mehr als einen Vertrag", "Nur über den Partner"],
   ]),
   nur("zugewinn", "Euer Zugewinn", [
     ["Ihr wollt ausgleichen, ohne die Zugewinngemeinschaft zu beenden", "Ihr wollt"],

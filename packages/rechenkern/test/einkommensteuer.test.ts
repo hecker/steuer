@@ -690,6 +690,15 @@ test("Kirche und Riester: Ein Weg, dessen Kirchensteuer offen ist, hält nur auf
   assert.deepEqual([zulage.anlageAv?.guenstiger, zulage.anlageAv?.ersparnisCent, zulage.kapital?.besteuerung], ["zulage", 57400, "abgeltung"]);
 });
 
+test("Kirche, Kinder und Riester: Liegt es an der offenen Kirchensteuer, nennt der Abbruch sie und nicht die Kinderfreibeträge", () => {
+  // Nur Bo ist in der Kirche, das Land ist unbekannt. Mit festem Satz liegt das Einkommen bei 19.000 €, im Tarif bei 114.000 €. Dort wechseln Kinder zwischen Kindergeld und Freibetrag, aber nur auf einem Weg, der vielleicht nicht eintritt.
+  const kinder = ["Lea", "Tim", "Mia"].map((name) => kind({ name }));
+  const paar = (): Einkommensteuer => rechne(2026, {
+    veranlagung: "zusammen", kinder, personen: [person({ anlagen: MIT_KAPITAL }), person({ name: "Bo", kirchensteuerpflichtig: true, anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })],
+  }, betrieb(2026, "8000,00"), betrieb(2026, "11000,00", FREI, "Bo (erfunden)"), kapital("Ada", { veranlagung: "zusammen" }, "97000,00"), riester(2026, "1925,00", "Bo", "53000,00", kinder));
+  bricht(paar, /^Günstigerprüfung: Nur eine Person ist in der Kirche/);
+});
+
 test("Riester: Der Abzug entfällt auch wegen der Gewerbesteuer allein (§ 35 EStG)", () => {
   // Paar 2025: 26.186 - 72 = 26.114, Steuer 286. Mit 1.561 + 175 = 1.736 weniger: 24.378, Steuer 26. Nach Tarif 260 gespart, mehr als 175.
   // Gewerbesteuer 112 € wird angerechnet: 286 - 112 = 174. Mit Abzug 0 + 175 = 175. Der Abzug entfällt wegen 1 €.

@@ -360,9 +360,18 @@ function vergleicheAltersvorsorge(av: AnlageAv, ohne: Kapitalweg, mit: Kapitalwe
   if (!offen) return { entscheidung: pruefe(ohne.imTarif, mit.imTarif), ungefaehr: false };
   if (ohne.unklar && mit.unklar) throw kirchensteuerUnklar();
   const klar = ohne.unklar ? mit.imTarif : ohne.imTarif;
-  const entscheidung = pruefe(klar, klar);
-  const andere = [pruefe(!klar, !klar), ohne.unklar ? pruefe(!klar, klar) : pruefe(klar, !klar)];
-  if (andere.some((x) => x.guenstiger !== entscheidung.guenstiger)) throw kirchensteuerUnklar();
+  // Ein Weg, der abbricht, tritt vielleicht gar nicht ein. Seine Meldung gilt nur, wenn alle abbrechen, sonst liegt es an der offenen Kirchensteuer.
+  const wege = ([[klar, klar], [!klar, !klar], ohne.unklar ? [!klar, klar] : [klar, !klar]] as const).map(([o, m]) => {
+    try {
+      return pruefe(o, m);
+    } catch (fehler) {
+      if (fehler instanceof SteuernFehler) return fehler;
+      throw fehler;
+    }
+  });
+  const [entscheidung] = wege;
+  if (entscheidung instanceof SteuernFehler && wege.every((x) => x instanceof SteuernFehler)) throw entscheidung;
+  if (!entscheidung || entscheidung instanceof SteuernFehler || wege.some((x) => x instanceof SteuernFehler || x.guenstiger !== entscheidung.guenstiger)) throw kirchensteuerUnklar();
   return { entscheidung, ungefaehr: true };
 }
 

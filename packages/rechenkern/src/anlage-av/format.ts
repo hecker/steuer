@@ -27,11 +27,12 @@ export const ANLAGE_AV_NICHT_ERKANNT: readonly string[] = [
   "Basisrente (Rürup) und betriebliche Altersversorgung ohne Riester-Förderung",
 ];
 
-/** Die ganze Liste für den Umfang. Die beiden letzten Punkte ändern kein Ergebnis: Das eine rechnet das Programm nicht, beim anderen bricht es ab. */
+/** Die ganze Liste für den Umfang. Die drei letzten Punkte ändern kein Ergebnis: Das erste rechnet das Programm nicht, bei den anderen bricht es ab. */
 export const ANLAGE_AV_NICHT_UNTERSTUETZT: readonly string[] = [
   ...ANLAGE_AV_NICHT_ERKANNT,
   "Ob sich ein Vertrag oder ein Wechsel zum neuen Recht lohnt",
   "Mehr als zwei Verträge mit Beiträgen nach neuem Recht",
+  "Nur über den Partner gefördert (mittelbar) und mehr als ein Vertrag",
 ];
 
 /**

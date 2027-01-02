@@ -96,7 +96,7 @@ test("Wer in der Kirche ist, kann die Einkommensteuer selbst machen", () => {
   // Nur bei Paaren mit einem Kirchenmitglied und Anlage KAP kann die Günstigerprüfung offen bleiben.
   const kirche = fragenZu(["est"]).flatMap((f) => f.punkte).filter((p) => /Kirche/.test(p.text)).map((p) => p.text);
   assert.equal(kirche.length, 1);
-  assert.match(kirche[0]!, /^Nur einer von euch ist in einer Kirche, [^]*Anlage KAP, [^]*50\.000 €/);
+  assert.match(kirche[0]!, /^Nur einer von euch ist in einer Kirche, [^]*Anlage KAP, [^]*50\.000 €[^]*, oder die Kapitalerträge gehören der Person ohne Kirche$/);
   assert.deepEqual(stufen(2025, ["est", "anlage-n"]), ["vorsicht", "vorsicht"]);
   for (const [id, hinweise] of Object.entries(NUR_HINWEIS)) for (const h of hinweise) assert.ok(!fragenZu([id]).some((f) => f.punkte.some((p) => p.text.startsWith(h))), `${id}: ${h}`);
 });
@@ -214,7 +214,9 @@ test("Kleine Listen kommen zusammen, ohne einen Punkt zu verlieren", () => {
 
 test("Bricht ein Befehl ab, ist das nie nur ein Hinweis", () => {
   // Diese drei Sätze nennen den Abbruch eines anderen Befehls oder eines freiwilligen Abschnitts.
-  const erlaubt = ["Gewerbesteuer bei mehreren Gemeinden", "Einkommensteuer und Gewerbesteuer selbst", "Eine fertige Steuererklärung"];
+  // Den Fall mit der Anlage AV kann niemand vorher erkennen. Dafür steht er bei der Vorsicht.
+  const erlaubt = ["Gewerbesteuer bei mehreren Gemeinden", "Einkommensteuer und Gewerbesteuer selbst", "Eine fertige Steuererklärung", "Seltene Fälle mit Anlage AV"];
+  assert.match(pruefe(2025, ["anlage-av"]).themen[0]!.gruende.join("\n"), /in seltenen Fällen ab/);
   const hinweise = themen().flatMap((u) => u.nichtUnterstuetzt.filter((t) => !faelle(u).includes(t)).map((t) => [u.id, t] as const));
   assert.deepEqual(hinweise.filter(([, t]) => /\b(bricht|brechen|abbricht)\b/.test(t) && !erlaubt.some((e) => t.startsWith(e))), []);
   // Ein leerer Anfang würde jeden Satz zum Hinweis machen, auch künftige.
@@ -322,7 +324,8 @@ test("Fonds im Ausland, Riester, Denkmal und Zugewinn gehen, nur ihre Sonderfäl
   assert.deepEqual(texte("est", "anlage-v").filter((t) => /Denkmal/.test(t) && !/^(Eigenes )?Denkmal oder Haus im Sanierungsgebiet: /.test(t)), []);
   for (const [jahr, ids, ja] of [
     [2025, ["anlage-av", "est"], /^Jemand von euch zahlt in Riester .*keine Anlage AV/],
-    [2025, ["est"], /^Eigenes Denkmal .*Die Bescheinigung der Behörde fehlt/],
+    [2025, ["est"], /^Eigenes Denkmal .*Die Bescheinigung der Behörde fehlt, die Arbeiten begannen vor dem Kaufvertrag/],
+    [2025, ["anlage-av"], /^Jemand ist nur über den Partner gefördert und hat mehr als einen Vertrag/],
     [2025, ["anlage-v"], /^Denkmal .*ohne Bescheinigung der Behörde/],
     [2027, ["zugewinn"], /^Zahlung mit einer Immobilie: Sie liegt im Ausland/],
   ] as const) {
