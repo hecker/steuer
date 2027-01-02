@@ -137,6 +137,7 @@ export const STICHWORTE: Readonly<Record<string, Readonly<Record<string, readonl
     "Telefon und Internet": ["Telefon", "Internet", "Pauschale"],
   },
   "fahrzeug": {
+    "Auto der UG oder GmbH, mit": ["Auto", "Firmenwagen", "geleast"],
     "Auto in einer GbR": ["Auto"],
     "Lastwagen, Werkstattwagen": ["Lastwagen", "Motorrad", "Fahrrad", "Anhänger", "geleast"],
     "Elektroauto oder Hybrid": ["Auto"],
@@ -147,6 +148,15 @@ export const STICHWORTE: Readonly<Record<string, Readonly<Record<string, readonl
     "Auto degressiv": ["Auto"],
     "Auto mit Sonderzahlung": ["Auto", "geleast"],
     "1-%-Regel beim Auto": ["Auto"],
+  },
+  "firmenwagen": {
+    "Auto der UG oder GmbH ohne": ["keine Vereinbarung"],
+    "Ein Firmenwagen für Angehörige": ["Angehörige", "Minijob", "Ausland"],
+    "Mehrere Personen fahren den Firmenwagen": ["mehrere Personen"],
+    "Die Person zahlt etwas": ["Zuzahlung"],
+    "Firmenwagen mit Fahrtenbuch": ["Fahrtenbuch", "Fahrer", "zweite Wohnung"],
+    "Firmenwagen nur an": ["einzelne Tage"],
+    "Elektro oder Hybrid als": ["Elektroauto"],
   },
   "wege": {
     "Fahrten zu mehreren": ["Gab es", "Wege zum Betrieb", "mehreren Betrieben", "andere Einkünfte"],

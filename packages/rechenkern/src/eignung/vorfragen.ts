@@ -119,7 +119,10 @@ export const VORFRAGEN: readonly Vorfrage[] = [
     ["mehr für Telefon und Internet als die Pauschale", "Telefon und Internet"],
   ] },
   { id: "fahrzeug", frage: "Hat oder nutzt dein Betrieb ein Fahrzeug, oder fährst du dafür mit deinem eigenen?", teile: [
-    ["Auto, Lastwagen, Motorrad, Fahrrad oder Anhänger, auch privat, geleast oder gemietet", "Auto in einer GbR", "Lastwagen, Werkstattwagen", "Elektroauto oder Hybrid", "Privates Auto in den Betrieb", "Privates Auto: Du", "Privates Auto mit Vorsteuer", "Auto kurz gemietet", "Auto degressiv", "Auto mit Sonderzahlung", "1-%-Regel beim Auto"],
+    ["Auto, Lastwagen, Motorrad, Fahrrad oder Anhänger, auch privat, geleast oder gemietet, auch als Firmenwagen", "Auto in einer GbR", "Auto der UG oder GmbH, mit", "Lastwagen, Werkstattwagen", "Elektroauto oder Hybrid", "Privates Auto in den Betrieb", "Privates Auto: Du", "Privates Auto mit Vorsteuer", "Auto kurz gemietet", "Auto degressiv", "Auto mit Sonderzahlung", "1-%-Regel beim Auto"],
+  ] },
+  { id: "firmenwagen", frage: "Trifft auf einen Firmenwagen der UG oder GmbH etwas davon zu?", mit: ["firmenwagen"], teile: [
+    ["keine Vereinbarung, mehrere Personen, Angehörige, Minijob, Ausland, Zuzahlung, Fahrtenbuch, Fahrer, zweite Wohnung, nur einzelne Tage oder Elektroauto", "Auto der UG oder GmbH ohne", "Ein Firmenwagen für Angehörige", "Mehrere Personen fahren den Firmenwagen", "Die Person zahlt etwas", "Firmenwagen mit Fahrtenbuch", "Firmenwagen nur an", "Elektro oder Hybrid als"],
   ] },
   { id: "wege", frage: "Gab es im Betrieb etwas davon, oder willst du es absetzen?", teile: [
     ["Wege zum Betrieb, zwischen mehreren Betrieben oder für andere Einkünfte", "Fahrten zu mehreren"],

@@ -156,6 +156,7 @@ test("Eignung: Jede Beispieldatei läuft über „rechnung“", () => {
     ["liquidation", 2027, { datei: b("liquidation-2027.json") }],
     ["erbfall", 2026, { datei: b("erbfall-2026.json") }],
     ["lohn", 2027, { datei: b("lohn-minijob-2027.json") }],
+    ["firmenwagen", 2026, { datei: b("firmenwagen-2026.json") }],
     ["lohnsteuer", 2027, { datei: b("lohnsteuer-2027.json"), zeitraum: "2027-Q1" }],
     ["vorjahr", 2026, { datei: b("vorjahr-gmbh-2025.json") }],
     ["vorjahr-vergleich", 2026, { datei: b("vorjahr-euer-2025.json"), anlagen: [b("abgang-2026.json")] }],

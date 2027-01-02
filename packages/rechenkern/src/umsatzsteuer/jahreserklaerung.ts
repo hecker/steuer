@@ -9,6 +9,7 @@ import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen
 import { berechneFahrzeuge, deckelungGegenUmsatzsteuer } from "../fahrzeug/fahrzeug.ts";
 import { FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts";
 import { fahrzeugwertabgaben } from "../fahrzeug/umsatzsteuer.ts";
+import { firmenwagen } from "../fahrzeug/ueberlassung.ts";
 import { pruefeMeldeangaben } from "./meldeangaben.ts";
 import { feiertagshinweise } from "./pflicht.ts";
 import { type Anteil, BERECHNETE_KENNZAHLEN, NACH_ENDE, type Voranmeldung, ausVorgaengen, pruefeAlteVorgaenge } from "./voranmeldung.ts";
@@ -463,6 +464,7 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
   fehlt.push(...nurJahr.fehlt, ...zuordnung.fehlt);
   if (unterstuetzteJahre("euer").includes(jahr)) fehlt.push(...deckelungGegenUmsatzsteuer(buchhaltung, berechneFahrzeuge(buchhaltung)));
   else if (buchhaltung.fahrzeuge?.some((f) => f.zuordnung === "betrieb" && f.umsatzsteuerWert === "pauschal")) hinweise.push(`Private Fahrten mit dem Auto sind mit der 1-%-Regel versteuert. Sind die echten Kosten ${jahr} kleiner als die 1-%-Werte, gilt das nicht. Prüfen kann das Programm es erst mit der EÜR, die es für ${jahr} noch nicht gibt.`);
+  for (const f of firmenwagen(buchhaltung)) hinweise.push(`Der Firmenwagen „${f.text}“ (${f.id}) ist als Umsatz zu 19 % enthalten, gerechnet mit 1 % und 0,03 % vom vollen Listenpreis, ohne Kürzung für Elektroautos.`);
   const versteuert = new Set(fahrzeugwertabgaben(buchhaltung).filter((w) => w.betrag !== 0).map((w) => w.id));
   for (const f of buchhaltung.fahrzeuge ?? []) {
     if (f.zuordnung !== "betrieb" || f.umsatzsteuerWert !== "kilometer" || !versteuert.has(f.id)) continue;

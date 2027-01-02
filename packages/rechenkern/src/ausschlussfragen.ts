@@ -23,6 +23,7 @@ import { DARLEHENSVERTRAG_AUSSCHLUESSE } from "./darlehen/format.ts";
 import { EIGENHEIM_AUSSCHLUESSE } from "./denkmal/format.ts";
 import { EST_AUSSCHLUESSE, PARTEISPENDEN_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { ERBFALL_AUSSCHLUESSE } from "./erbfall/format.ts";
+import { UEBERLASSUNG_AUSSCHLUESSE } from "./fahrzeug/format.ts";
 import { FESTSTELLUNG_AUSSCHLUESSE } from "./feststellung/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE } from "./finanzierungsvergleich/format.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT } from "./firmenverkauf/format.ts";
@@ -81,7 +82,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   ausschuettungsdatei: [immer(AUSSCHUETTUNG_AUSSCHLUESSE)],
   auszahlungsvergleichsdatei: [immer(AUSZAHLUNG_AUSSCHLUESSE)],
   beteiligungsdatei: [immer(WECHSEL_AUSSCHLUESSE)],
-  buchungsdatei: [nur("Unter `trifftZu`, für die Umsatzsteuer-Jahreserklärung", JAHR_AUSSCHLUESSE)],
+  buchungsdatei: [nur("Unter `trifftZu`, für die Umsatzsteuer-Jahreserklärung", JAHR_AUSSCHLUESSE), nur("Je Firmenwagen unter `ueberlassung`, im Abschnitt `ausschluss`", UEBERLASSUNG_AUSSCHLUESSE)],
   darlehensdatei: [immer(DARLEHENSVERTRAG_AUSSCHLUESSE)],
   einkommensteuerdatei: [immer(EST_AUSSCHLUESSE), nur("Im Abschnitt `parteispenden`, nur bei Zahlungen an Parteien oder Wählervereinigungen", PARTEISPENDEN_AUSSCHLUESSE), nur("Je Haus unter `denkmal`", EIGENHEIM_AUSSCHLUESSE)],
   erbfalldatei: [immer(ERBFALL_AUSSCHLUESSE)],

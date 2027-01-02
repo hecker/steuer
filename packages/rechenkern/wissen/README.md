@@ -30,6 +30,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Umsatzsteuer: Über welchen Zeitraum die private Nutzung eines Computers versteuert wird, wenn er in der Einkommensteuer nur ein Jahr Nutzungsdauer hat. Der Zeitraum ist deshalb anzugeben. Bei Geräten unter 500 € netto nimmt das Programm den Kaufmonat.
 - Auto im Betrieb: Ob bei einem geleasten Elektroauto für die Deckelung die ganzen Raten zählen oder nur der gekürzte Teil. Das BMF-Schreiben vom 05.11.2021 nennt in Rn. 13 nur die Abschreibung. Das Programm nimmt die ganzen Raten, das ist der höhere Gewinn, und weist darauf hin, wenn es darauf ankommt.
 - Auto im Betrieb: Welches Auto bei einem Wechsel im Monat zählt, wenn beide gleich viele Tage da waren. Das Programm nimmt den höheren Wert und weist darauf hin.
+- Firmenwagen: Ob für die Kürzung bei Elektroautos der Tag des Kaufs oder der ersten Überlassung zählt. Das BMF-Schreiben vom 05.11.2021 nennt in Rn. 22 die Überlassung, § 52 Abs. 12 EStG bei den Preisgrenzen den Kauf. Ergeben beide Tage etwas anderes, bricht das Programm ab.
+- Firmenwagen: Welches Auto bei einem Wechsel im Monat zählt, wenn die Person beide gleich viele Tage hatte. Das Programm bricht ab.
 - Auto im Betrieb: Ob eine Sonderzahlung beim Leasing für die Deckelung nach Monaten oder Tagen verteilt wird. Das Programm verteilt nach Monaten und weist darauf hin.
 - EÜR: In welche Zeile die anteilige Abschreibung eines privaten Geräts gehört. Das Programm nimmt die übrigen Betriebsausgaben.
 - EÜR: Ob bei einem privaten Gerät mit weniger als 10 % betrieblicher Nutzung doch etwas abziehbar ist. R 4.7 EStR nennt keine Grenze, das BMF-Schreiben zu gemischten Kosten schon. Das Programm zieht nichts ab.

@@ -1,0 +1,36 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {
+    "name": "Drachenwerkstatt Aufwind GmbH (erfunden)",
+    "rechtsform": "gmbh",
+    "umsatzsteuer": "soll",
+    "voranmeldung": "quartal",
+    "gruendung": "2023-05-02",
+    "umsatzsteuerSeit": "immer"
+  },
+  "umsatzsteuerangaben": { "sonderfall": "keiner" },
+  "umsatzsteuerjahr": {
+    "voranmeldungen": {
+      "2026-Q1": { "betrag": "-4650,44" },
+      "2026-Q2": { "betrag": "279,87" },
+      "2026-Q3": { "betrag": "298,87" },
+      "2026-Q4": { "betrag": "298,87" }
+    },
+    "trifftZu": { "einfuhr": false, "vorsteuerberichtigung": false, "entnahmen": false, "wechsel": false, "geschaeftsveraeusserung": false, "steuerausweis": false, "sonderregelungen": false }
+  },
+  "fahrzeuge": [
+    { "id": "wagen", "text": "Elektro-Kombi", "zuordnung": "ueberlassen", "antrieb": "elektro", "listenpreis": "45990,00",
+      "ueberlassung": {
+        "person": "R. Milan", "gesellschafter": true, "vereinbartAm": "2026-02-20", "von": "2026-03-16", "bis": null, "imLohn": true,
+        "wege": { "entfernung": 12 },
+        "ausschluss": {"ohneBeschluss": false, "nahestehend": false, "fahrtenbuch": false, "zuzahlung": false, "festerWert": false, "mehrerePersonen": false, "weitererFirmenwagen": false, "nurGelegentlich": false, "monateOhneAuto": false, "einzelneFahrten": false, "doppelterHaushalt": false, "fahrer": false, "ausland": false, "minijob": false}
+      } }
+  ],
+  "buchungen": [
+    { "id": "e01", "art": "einnahme", "text": "Lenkdrachen für einen Verein", "steuerfall": "regel-19", "netto": "10000,00", "steuer": "1900,00", "rechnungsdatum": "2026-02-10", "leistungsdatum": "2026-02-10", "zahlungsdatum": "2026-02-24" },
+    { "id": "kauf", "art": "anlage", "text": "Elektro-Kombi, neu", "gruppe": "kfz", "fahrzeug": "wagen", "steuerfall": "inland-19", "netto": "35000,00", "steuer": "6650,00", "rechnungsdatum": "2026-03-10", "leistungsdatum": "2026-03-10", "zahlungsdatum": "2026-03-10", "abschreibung": "linear", "nutzungsdauerJahre": 6 },
+    { "id": "strom", "art": "ausgabe", "text": "Laden unterwegs, April bis Juni", "kategorie": "fahrtkosten", "fahrzeug": "wagen", "steuerfall": "inland-19", "netto": "100,00", "steuer": "19,00", "rechnungsdatum": "2026-06-30", "leistungsdatum": "2026-06-30", "zahlungsdatum": "2026-07-03" },
+    { "id": "versicherung", "art": "ausgabe", "text": "Kfz-Versicherung", "kategorie": "kfzSteuernVersicherung", "fahrzeug": "wagen", "steuerfall": "ohne-umsatzsteuer", "netto": "720,00", "steuer": "0,00", "rechnungsdatum": "2026-03-10", "leistungsdatum": "2026-03-10", "zahlungsdatum": "2026-03-12" }
+  ]
+}

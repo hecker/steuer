@@ -34,6 +34,7 @@ import { EST_AUSSCHLUESSE } from "./einkommensteuer/format.ts";
 import { DARLEHENSVERTRAG_AUSSCHLUESSE, DARLEHEN_NICHT_UNTERSTUETZT } from "./darlehen/format.ts";
 import { NICHT_UNTERSTUETZT } from "./euer/euer.ts";
 import { VERKAUF_AUSSCHLUESSE, VERKAUF_AUSSCHLUESSE_HOLDING, VERKAUF_AUSSCHLUESSE_PRIVAT, VERKAUF_NICHT_UNTERSTUETZT } from "./firmenverkauf/format.ts";
+import { FIRMENWAGEN_LOHN_NICHT_UNTERSTUETZT, UEBERLASSUNG_AUSSCHLUESSE } from "./fahrzeug/format.ts";
 import { FESTSTELLUNG_AUSSCHLUESSE, FESTSTELLUNG_NICHT_UNTERSTUETZT } from "./feststellung/format.ts";
 import { unterstuetzteJahre } from "./gemeinsam/wissen.ts";
 import { GEWST_AUSSCHLUESSE, GEWST_NICHT_UNTERSTUETZT } from "./gewerbesteuer/format.ts";
@@ -474,6 +475,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("lohn"),
     nichtUnterstuetzt: LOHN_NICHT_UNTERSTUETZT,
     ausschluesse: [...Object.values(LOHN_AUSSCHLUESSE), ...Object.values(KEIN_MINIJOB_AUSSCHLUESSE).map((t) => `Nur bei Anstellung und Geschäftsführung: ${t}`), ...Object.values(GEHALT_AUSSCHLUESSE)],
+  },
+  {
+    id: "firmenwagen",
+    titel: "Firmenwagen der UG oder GmbH: private Nutzung für Lohn und Umsatzsteuer, je Monat nach der 1-%-Regel",
+    fuerWen: "GmbH und UG, die einer angestellten Person ein Auto auch privat überlassen, auch in der Geschäftsführung",
+    jahre: unterstuetzteJahre("fahrzeug"),
+    nichtUnterstuetzt: FIRMENWAGEN_LOHN_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(UEBERLASSUNG_AUSSCHLUESSE),
   },
   {
     id: "lohnsteuer",

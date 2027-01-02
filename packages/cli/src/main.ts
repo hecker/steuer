@@ -3,7 +3,7 @@ import { basename, dirname, isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
 import {
   E_BILANZ_HINWEIS, E_BILANZ_HINWEIS_GMBH, E_BILANZ_HINWEIS_HOLDING, SteuernFehler, USTVA_XML_HINWEIS, ZM_CSV_HINWEIS, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneEuer, berechneGmbh, berechneHolding, berechneJahreserklaerung, berechneSondervorauszahlung, berechneVoranmeldung, berechneZusammenfassendeMeldung,
-  bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleGmbhEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, istVermietungen, leseVermietung, leseVermietungen, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
+  berechneFirmenwagen, bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleGmbhEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, istVermietungen, leseVermietung, leseVermietungen, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
   berechneAktienvergleich, berechneFinanzierungsvergleich, berechneAuszahlungsvergleich, berechneImmobilienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, berechneFeststellung, leseFeststellung, leseGrundlage, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
   berechneAnlageAv, berechneAnlageKap, berechneAnlageN, berechneAnlageR, leseAnlageAv, leseAnlageKap, leseAnlageN, leseAnlageR,
@@ -56,7 +56,7 @@ import { aufgabeText, mitteilungText } from "./ausgabe-aufgabe.ts";
 import { antragText, auskunftText } from "./ausgabe-auskunft.ts";
 import { liquidationText } from "./ausgabe-liquidation.ts";
 import { erbfallText } from "./ausgabe-erbfall.ts";
-import { lohnText, lohnsteuerText } from "./ausgabe-lohn.ts";
+import { firmenwagenText, lohnText, lohnsteuerText } from "./ausgabe-lohn.ts";
 import { anzeigeText, schenkungText } from "./ausgabe-schenkung.ts";
 import { RTF_HINWEIS, offenlegungsmappeText, protokollAusgabe } from "./ausgabe-offenlegung.ts";
 import { verspaetungText, vorlageText } from "./ausgabe-verspaetung.ts";
@@ -124,6 +124,7 @@ const HILFE = `Aufruf:
   pnpm steuern liquidation <datei> [--json]
   pnpm steuern erbfall <datei> [--json]
   pnpm steuern lohn    <datei> [--json]
+  pnpm steuern firmenwagen <datei> [--json]
   pnpm steuern lohnsteuer <datei> --zeitraum 2027-Q1 [--json]
   pnpm steuern vorjahr <datei> [--anlage <datei des neuen Jahres>] [--json]
   pnpm steuern uebersicht <ordner> [--json | --ics]
@@ -203,6 +204,7 @@ aufgabe: Selbständigkeit beenden, mit letztem Gewinn, Gewinn aus der Aufgabe, A
 liquidation: GmbH oder UG auflösen, mit Terminen, Sperrjahr, Bilanzen, Steuern und Verteilung an die Gesellschafter.
 erbfall: nach einem Todesfall, was wann zu tun ist, von der Ausschlagung bis zur letzten Steuererklärung.
 lohn: Geschäftsführergehalt, Minijob oder erste Anstellung vorbereiten, mit allen Schritten und Fristen.
+firmenwagen: Firmenwagen einer UG oder GmbH, privat genutzt: Werte für Lohnprogramm und Umsatzsteuer je Monat.
 lohnsteuer: Lohnsteuer-Anmeldung aus den Summen deines Lohnprogramms, mit Zeitraum und Frist.
 vorjahr: Werte aus dem Abschluss des Vorjahres prüfen und übernehmen, oder die Steuererklärung des Vorjahres mit dem neuen Jahr vergleichen.
   --anlage: nur beim Vergleich, die Datei des neuen Jahres, z. B. die Buchungsdatei.
@@ -535,9 +537,9 @@ function starte(args: string[]): string {
     return `${themen ? themenText() : umfangText(thema)}\n${FUSS}`;
   }
   if (values.themen) throw new Aufruffehler("--themen gibt es nur bei „umfang“.");
-  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (befehl !== "eignung" && (values.thema || values.ja || values.paket)) throw new Aufruffehler("--ja und --paket gibt es nur bei „eignung“, --thema auch bei „umfang“.");
-  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -804,6 +806,12 @@ function starte(args: string[]): string {
   if (befehl === "pruefen") {
     const zeilen = [`${klaeren.length > 0 ? "Gelesen, aber noch etwas zu klären" : "In Ordnung"}: ${buchhaltung.buchungen.length} Buchungen für ${buchhaltung.jahr}, ${buchhaltung.firma.name}.`];
     return `${[...zeilen, ...hinweise.map((h) => `Hinweis: ${h}`), "", "Was nicht unterstützt ist, zeigt „pnpm steuern umfang“."].join("\n")}\n${FUSS}`;
+  }
+
+  if (befehl === "firmenwagen") {
+    const ergebnis = berechneFirmenwagen(buchhaltung);
+    ergebnis.hinweise.push(...hinweise);
+    return values.json ? alsJson(ergebnis) : firmenwagenText(ergebnis) + FUSS;
   }
 
   if (befehl === "gmbh") {

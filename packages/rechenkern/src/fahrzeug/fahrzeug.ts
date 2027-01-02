@@ -149,7 +149,8 @@ export function berechneFahrzeuge(b: Buchhaltung): FahrzeugEintrag[] {
   const monate = zaehleMonate(b).monate;
   const steuer = fahrzeugwertabgaben(b);
   const satz = ladeWissen("umsatzsteuer", b.jahr).wert("steuersatzRegel");
-  return alle.map((f) => {
+  // Ein Firmenwagen gehört nicht in die EÜR, er kommt nur bei UG und GmbH vor.
+  return alle.filter((f) => f.zuordnung !== "ueberlassen").map((f) => {
     if (f.zuordnung === "privat") {
       const rechenweg: string[] = [];
       return { id: f.id, text: f.text, zuordnung: f.zuordnung, privatnutzung: null, teiler: 1, monate: 0, kostenCent: 0, privatCent: 0, wegeCent: 0, pauschaleCent: entfernungspauschale(f.wege, b.jahr, rechenweg), gedeckelt: false, umsatzsteuerCent: 0, rechenweg, hinweise: [] };

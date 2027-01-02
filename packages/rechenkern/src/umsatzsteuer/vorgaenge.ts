@@ -1,6 +1,7 @@
 import { alsEinnahme, entnahmesteuer } from "../buchungen/abgang.ts";
 import { abziehbareVorsteuer, wertabgaben } from "../buchungen/gemischt.ts";
 import { fahrzeugwertabgaben } from "../fahrzeug/umsatzsteuer.ts";
+import { ueberlassungsumsaetze } from "../fahrzeug/ueberlassung.ts";
 import { AUSGABE_FAELLE, type Anlage, type Ausgabe, type Buchhaltung, type Einnahme, type Firma, VORSCHRIFTEN } from "../buchungen/format.ts";
 import { type Tag, frueherer, monatsende, spaeterer } from "../gemeinsam/datum.ts";
 import { type Cent, prozent } from "../gemeinsam/geld.ts";
@@ -144,11 +145,13 @@ function ausAbgang(firma: Firma, b: Anlage): Vorgang[] {
 export function vorgaengeAusBuchungen(buchhaltung: Buchhaltung): Vorgang[] {
   const { jahr, firma, buchungen } = buchhaltung;
   const autos = fahrzeugwertabgaben(buchhaltung).map((w) => ({ kennzahl: "81", jahreszeile: "wertabgabe19", ...w }));
+  // Gegen Arbeitsleistung, also entgeltlich: eine andere Zeile der Jahreserklärung als die private Nutzung.
+  const firmenwagen = ueberlassungsumsaetze(buchhaltung).map((w) => ({ kennzahl: "81", jahreszeile: "umsatz19", ...w }));
   return [...buchungen.flatMap((b): Vorgang[] => {
     if (b.art === "einnahme") return ausEinnahme(firma, b);
     if (b.art === "ausgabe") return ausEingang(firma, b);
     // Private Nutzung eines ganz zugeordneten Geräts: steuerbar wie ein Umsatz zu 19 %.
     if (b.art === "anlage") return [...ausEingang(firma, b), ...wertabgaben(firma, b, jahr).map((w) => ({ id: b.id, kennzahl: "81", jahreszeile: "wertabgabe19", ...w })), ...ausAbgang(firma, b)];
     return [];
-  }), ...autos];
+  }), ...autos, ...firmenwagen];
 }

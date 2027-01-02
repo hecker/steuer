@@ -17,6 +17,7 @@ export * from "./umsatzsteuer/jahreserklaerung.ts";
 export { type Sondervorauszahlung, type SondervorauszahlungPosition, berechneSondervorauszahlung } from "./umsatzsteuer/sondervorauszahlung.ts";
 export { type AbgangEintrag, type Anlagegut, type Euer, type EuerPosition, type GemischtEintrag, type GwgEintrag, berechneEuer } from "./euer/euer.ts";
 export { type FahrzeugEintrag } from "./fahrzeug/fahrzeug.ts";
+export { type FirmenwagenEintrag, type FirmenwagenMonat, type Firmenwagenrechnung, berechneFirmenwagen } from "./fahrzeug/firmenwagen.ts";
 export { type Fahrzeug } from "./fahrzeug/format.ts";
 export { AUSSCHLUSSFRAGEN, type Fragen, type Fragentabelle } from "./ausschlussfragen.ts";
 export { type Umfang, NIE_ENTHALTEN, umfang, waehleThemen } from "./umfang.ts";

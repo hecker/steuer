@@ -51,6 +51,7 @@
 | **Auflösung einer GmbH oder UG: Liquidation mit Terminen, Bilanzen, Steuern und Verteilung** | Kleine GmbHs und UGs, die ihre Schulden voll bezahlen können und nach höchstens drei Jahren alles in Geld verteilen | 2026, 2027 |
 | **Erbfall: Was ist wann zu tun? Liste mit Fristen, von der Ausschlagung bis zur letzten Steuererklärung** | Erwachsene, die nach deutschem Recht erben oder erben könnten | 2025, 2026, 2027 |
 | **Lohn vorbereiten: Geschäftsführergehalt, Minijob und erste Anstellung, mit Liste aller Schritte** | Einzelunternehmen, Freiberufler, GmbH und UG, die das erste Mal Lohn zahlen | 2027 |
+| **Firmenwagen der UG oder GmbH: private Nutzung für Lohn und Umsatzsteuer, je Monat nach der 1-%-Regel** | GmbH und UG, die einer angestellten Person ein Auto auch privat überlassen, auch in der Geschäftsführung | 2025, 2026, 2027 |
 | **Lohnsteuer-Anmeldung aus den Summen eines Lohnprogramms, mit Zeitraum und Frist** | Arbeitgeber mit einem Lohnprogramm oder Lohnbüro | 2026, 2027 |
 | **Abschluss des Vorjahres übernehmen, mit Fundstelle je Wert** | GmbH, UG und Holding, die vorher mit einer anderen Software oder Kanzlei gearbeitet haben. Genannt ist das neue Jahr | 2025, 2026, 2027 |
 | **Steuererklärung des Vorjahres Zeile für Zeile mit dem neuen Jahr vergleichen** | Selbständige, Angestellte, Vermieter und Anleger mit Anlage EÜR, V, N oder KAP. Genannt ist das neue Jahr | 2026 |
@@ -69,7 +70,11 @@
 - Einfuhrumsatzsteuer für Waren von außerhalb der EU
 - Verkauf an Privatkunden im EU-Ausland (OSS), Dreiecksgeschäfte, neue Fahrzeuge aus dem EU-Ausland
 - Umsätze zu 0 % (z. B. Photovoltaik), Differenzbesteuerung, Reiseleistungen, Durchschnittssätze für Landwirte
-- Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder
+- Autos in einer GbR, Lastwagen, Motorräder und Fahrräder
+- Firmenwagen mit Fahrtenbuch, Zuzahlungen, Gehaltsverzicht, doppelter Haushaltsführung, Fahrer oder einzeln gerechneten Fahrten zur Arbeit
+- Firmenwagen ohne vereinbarte private Nutzung, für mehrere Personen, für Angehörige von Gesellschaftern, im Minijob oder im Ausland
+- Firmenwagen bei Einzelunternehmen, GbR und Kleinunternehmern, Autos der UG oder GmbH ohne private Nutzung
+- Elektroautos und Hybride als Firmenwagen, wenn für den Tag des Kaufs und den Tag der ersten Überlassung verschiedene Kürzungen gelten
 - Bei Autos: Einlage, auch weil ein privates Auto mehr als zur Hälfte für den Betrieb fährt, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
 - Vorsteuer aus Kosten des privaten Autos bei einer Sonderzahlung für das Leasing, bei Gutschriften und wenn Leistung oder Lieferung in einem anderen Jahr liegen
 - Kurz gemietetes Auto, das du auch privat fährst
@@ -110,7 +115,11 @@
 
 - Umsätze vor dem Wechsel zum Kleinunternehmer mit Zahlung danach, Käufe vor diesem Wechsel mit Rechnung oder Gutschrift danach, Zahlung vor und Leistung nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung
 - Berichtigung der Vorsteuer (§ 15a UStG) für Ware, Material oder Leistungen, die vor einem solchen Wechsel gekauft oder angezahlt und erst danach geliefert, verkauft oder verbraucht wurden
-- Autos in einer GbR, UG oder GmbH, Autos für Angestellte, Lastwagen, Motorräder und Fahrräder
+- Autos in einer GbR, Lastwagen, Motorräder und Fahrräder
+- Firmenwagen mit Fahrtenbuch, Zuzahlungen, Gehaltsverzicht, doppelter Haushaltsführung, Fahrer oder einzeln gerechneten Fahrten zur Arbeit
+- Firmenwagen ohne vereinbarte private Nutzung, für mehrere Personen, für Angehörige von Gesellschaftern, im Minijob oder im Ausland
+- Firmenwagen bei Einzelunternehmen, GbR und Kleinunternehmern, Autos der UG oder GmbH ohne private Nutzung
+- Elektroautos und Hybride als Firmenwagen, wenn für den Tag des Kaufs und den Tag der ersten Überlassung verschiedene Kürzungen gelten
 - Bei Autos: Einlage, auch weil ein privates Auto mehr als zur Hälfte für den Betrieb fährt, Kauf im Ausland, nur teilweise Zuordnung zum Unternehmen, Sonderzahlung beim Leasing zusammen mit „umsatzsteuerWert“: „kilometer“, volle Monate ohne private Fahrten bei der 1-%-Regel
 - Vorsteuer aus Kosten des privaten Autos bei einer Sonderzahlung für das Leasing, bei Gutschriften und wenn Leistung oder Lieferung in einem anderen Jahr liegen
 - Kurz gemietetes Auto, das du auch privat fährst
@@ -135,7 +144,7 @@
 
 **EÜR (Gewinn für das Finanzamt)**
 
-- Autos in einer GbR, UG oder GmbH und Autos, die Angestellte nutzen
+- Autos in einer GbR und Autos, die Angestellte privat fahren. Für UG und GmbH gibt es den Firmenwagen in der Umsatzsteuer, aber nicht im Abschluss
 - Lastwagen, Werkstattwagen und andere Fahrzeuge, die nach ihrer Bauart nicht für private Fahrten taugen, Motorräder, Fahrräder, E-Bikes und Anhänger
 - Elektroautos und Hybride, für die noch der Batterieabzug gilt: Kauf vor 2019, Hybride ohne genug Reichweite auch bis Ende 2022
 - Ein privates Auto in den Betrieb einlegen, auch weil du damit mehr als die Hälfte für den Betrieb fährst, Kauf im Ausland, nur teilweise Zuordnung in der Umsatzsteuer
@@ -780,7 +789,7 @@
 - Das Vermögen der Firma deckt nach Abzug der Schulden das Stammkapital nicht, oder es ist nicht voll eingezahlt. Dann ist fast jede Zahlung an Gesellschafter verboten (§ 30 Abs. 1 GmbHG).
 - Die Gesellschafter bekommen nicht genau so viel, wie ihrem Anteil am Stammkapital entspricht, oder die Gesellschaft hält eigene Anteile.
 - Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags.
-- Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.
+- Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden. Nur den Wert eines Firmenwagens rechnet der Befehl „firmenwagen“.
 - Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge.
 - Die Anteile gehören zu einem eigenen Betrieb, oder die Firma nutzt etwas Wichtiges, das dir gehört, z. B. Räume (Betriebsaufspaltung).
 - Das Geschäftsjahr ist nicht das Kalenderjahr, es gibt einen Gewinnabführungsvertrag, oder Körperschaftsteuer und Gewerbesteuer gehen von verschiedenen Gewinnen aus, z. B. wegen hoher Zinsen, Mieten oder eigener Beteiligungen der Firma.
@@ -1397,11 +1406,41 @@
 - Die Person arbeitet in deinem Privathaushalt, nicht im Betrieb.
 - Du verleihst die Person an andere Firmen, oder sie kommt von einer Zeitarbeitsfirma.
 - Die Person hat noch einen anderen Minijob oder mehrere Arbeitsverhältnisse bei dir. Minijobs werden zusammengezählt (§ 8 Abs. 2 SGB IV). Ein normaler Hauptjob woanders ist nicht gemeint.
-- Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden.
+- Es gibt mehr als einen festen, jeden Monat gleichen Betrag: z. B. Weihnachtsgeld, Provision, Tantieme, Pension, Firmenwagen, Zuschläge oder bezahlte Überstunden. Nur den Wert eines Firmenwagens rechnet der Befehl „firmenwagen“.
 - Nur bei Anstellung und Geschäftsführung: Die Person studiert oder bekommt eine Rente oder Pension. Dann gelten über der Minijob-Grenze andere Beiträge.
 - Die Person hält ihre Anteile nicht selbst, sondern z. B. über eine Holding, oder sie ist gar nicht beteiligt.
 - Die Stimmen richten sich nicht nach den Anteilen, oder es gibt Treuhand, Vollmachten, Absprachen über Stimmen oder ein Vetorecht außerhalb des Gesellschaftsvertrags.
 - Das Gehalt soll auch für Arbeit gelten, die vor dem Vertrag lag.
+
+</details>
+
+**Firmenwagen der UG oder GmbH: private Nutzung für Lohn und Umsatzsteuer, je Monat nach der 1-%-Regel**
+
+- Firmenwagen mit Fahrtenbuch, Zuzahlungen, Gehaltsverzicht, doppelter Haushaltsführung, Fahrer oder einzeln gerechneten Fahrten zur Arbeit
+- Firmenwagen ohne vereinbarte private Nutzung, für mehrere Personen, für Angehörige von Gesellschaftern, im Minijob oder im Ausland
+- Firmenwagen bei Einzelunternehmen, GbR und Kleinunternehmern, Autos der UG oder GmbH ohne private Nutzung
+- Elektroautos und Hybride als Firmenwagen, wenn für den Tag des Kaufs und den Tag der ersten Überlassung verschiedene Kürzungen gelten
+- Jahresabschluss, Zwischenstand und Offenlegung einer UG oder GmbH mit Auto
+- Der geringere Wert, wenn die echten Kosten des Autos im Jahr kleiner sind als die Werte nach der 1-%-Regel (Kostendeckelung)
+- Lohnabrechnung, Lohnsteuer, Pauschalsteuer von 15 % für Wege zur Arbeit und Beiträge zur Sozialversicherung. Das macht dein Lohnprogramm
+- Ob Gehalt und Auto zusammen angemessen sind. Das entscheidet das Finanzamt im Einzelfall
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Die Person ist in der Geschäftsführung, und die Gesellschafter haben der privaten Nutzung nicht zugestimmt, oder erst nachdem sie begonnen hat.
+- Die Person ist selbst nicht beteiligt, aber mit einem Gesellschafter verheiratet, verwandt, verschwägert oder steht ihm sonst nahe, oder sie lebt mit ihm zusammen.
+- Die private Nutzung soll mit einem Fahrtenbuch und den echten Kosten gerechnet werden.
+- Die Person zahlt etwas für das Auto: ein Entgelt an die Firma, einen Teil des Kaufpreises oder der Raten, oder Tanken, Strom und andere Kosten ohne Erstattung.
+- Im Vertrag steht ein fester Geldwert für die private Nutzung, oder die Person verzichtet dafür auf einen Teil ihres Gehalts.
+- Auch eine andere Person nutzt das Auto privat oder hat es früher als Firmenwagen genutzt, oder es gehört zu einem Pool.
+- Die Person darf zur selben Zeit noch ein anderes Auto der Firma privat fahren.
+- Das Auto wird nur für einzelne Anlässe überlassen, an höchstens fünf Tagen im Monat.
+- Zwischen Beginn und Ende der Überlassung gibt es einen vollen Kalendermonat, in dem die Person das Auto nicht privat fahren durfte.
+- Die Wege zur Arbeit sollen nach einzelnen Tagen gerechnet werden (0,002 % je Fahrt) statt mit 0,03 % je Monat, oder die Entfernung hat sich in diesem Jahr geändert.
+- Die Person hat wegen der Arbeit eine zweite Wohnung und fährt mit dem Auto nach Hause (doppelte Haushaltsführung).
+- Die Firma stellt auch einen Fahrer.
+- Die Person wohnt oder arbeitet im Ausland.
+- Die Person ist in einem Minijob angestellt.
 
 </details>
 

@@ -2,9 +2,12 @@ import type { Anlage, Buchhaltung } from "../buchungen/format.ts";
 import { type Tag, frueherer, monatVon, monatsende, spaeterer, tag, tageZwischen } from "../gemeinsam/datum.ts";
 import { type Cent, alsText } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
-import type { Betriebsfahrzeug } from "./format.ts";
+import type { Betriebsfahrzeug, Firmenwagen } from "./format.ts";
 
-export const anlageVon = (b: Pick<Buchhaltung, "buchungen">, f: Betriebsfahrzeug): Anlage | null =>
+/** Alles, was sich gekauft oder geleast im Betrieb befindet */
+type Auto = Betriebsfahrzeug | Firmenwagen;
+
+export const anlageVon = (b: Pick<Buchhaltung, "buchungen">, f: Pick<Auto, "id">): Anlage | null =>
   b.buchungen.find((x): x is Anlage => x.art === "anlage" && x.fahrzeug === f.id) ?? null;
 
 export const betriebsfahrzeuge = (b: Pick<Buchhaltung, "fahrzeuge">): Betriebsfahrzeug[] =>
@@ -17,7 +20,7 @@ export interface Einsatz {
 }
 
 /** Zeit, in der das Auto zum Betrieb gehört */
-export function einsatz(b: Pick<Buchhaltung, "buchungen">, f: Betriebsfahrzeug): Einsatz | null {
+export function einsatz(b: Pick<Buchhaltung, "buchungen">, f: Pick<Auto, "id" | "leasing">): Einsatz | null {
   if (f.leasing) return { von: f.leasing.beginn, bis: f.leasing.ende };
   const a = anlageVon(b, f);
   return a && { von: a.leistungsdatum, bis: a.abgang?.datum ?? null };
@@ -32,7 +35,7 @@ export function einsatzIm(e: Einsatz | null, jahr: number): { von: Tag; bis: Tag
 }
 
 /** Auf wie viel des Listenpreises wird gerechnet? 1: ganz, 2: Hälfte, 4: Viertel. Ein Text ist der Grund für einen Abbruch. */
-export function teiler(f: Betriebsfahrzeug, kauf: Tag, w: Wissen): number | string {
+export function teiler(f: Pick<Auto, "antrieb" | "hybrid" | "listenpreis">, kauf: Tag, w: Wissen): number | string {
   if (f.antrieb === "verbrenner") return 1;
   const tagWert = (name: string): Tag => String(w.wert(name)).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
   const batterie = "Dafür gilt ein Abzug für die Batterie vom Listenpreis (§ 6 Abs. 1 Nr. 4 Satz 2 EStG). Er wird nicht unterstützt.";
@@ -55,6 +58,32 @@ export function grundwert(listenpreis: Cent, nenner: number, w: Wissen): Cent {
 
 const schluessel = (t: Tag): string => t.slice(0, 7);
 
+/** Ein Auto, das nacheinander mit anderen zählt, mit den Tagen in diesem Jahr */
+export interface Wagenzeit { id: string; von: Tag; bis: Tag }
+export interface Autowechsel { monat: number; alt: Wagenzeit; neu: Wagenzeit; tageAlt: number; tageNeu: number }
+
+/** Monate, in denen ein Auto das andere ablöst. Ein Text ist der Grund für einen Abbruch. */
+export function autowechsel(wagen: readonly Wagenzeit[]): (Autowechsel | string)[] {
+  return wagen.flatMap((alt): (Autowechsel | string)[] => {
+    const neue = wagen.filter((n) => n !== alt && n.von >= alt.bis && schluessel(n.von) === schluessel(alt.bis));
+    const [neu] = neue;
+    if (!neu) return [];
+    const monat = monatVon(alt.bis);
+    if (neue.length > 1 || schluessel(neu.bis) === schluessel(neu.von) || wagen.some((x) => x !== alt && x !== neu && x.bis <= neu.von && schluessel(x.bis) === schluessel(neu.von))) {
+      return [`fahrzeuge: Im Monat ${monat} wechseln mehr als zwei Autos. Das wird nicht unterstützt.`];
+    }
+    return [{
+      monat, alt, neu,
+      tageAlt: tageZwischen(spaeterer(alt.von, `${schluessel(alt.bis)}-01`), alt.bis) + 1,
+      tageNeu: tageZwischen(neu.von, frueherer(neu.bis, monatsende(neu.von))) + 1,
+    }];
+  });
+}
+
+/** Alle angefangenen Monate (1 bis 12) */
+export const angefangeneMonate = (e: { von: Tag; bis: Tag } | null): number[] =>
+  e ? Array.from({ length: monatVon(e.bis) - monatVon(e.von) + 1 }, (_, i) => monatVon(e.von) + i) : [];
+
 export interface Monatswahl {
   /** Monate (1 bis 12), die für das Auto zählen */
   monate: ReadonlyMap<string, number[]>;
@@ -74,27 +103,24 @@ export function zaehleMonate(b: Pick<Buchhaltung, "buchungen" | "fahrzeuge" | "j
   };
   const [fehler, hinweise]: [string[], string[]] = [[], []];
   const monate = new Map<string, number[]>();
-  const pauschal: { f: Betriebsfahrzeug; von: Tag; bis: Tag }[] = [];
+  const pauschal: (Wagenzeit & { f: Betriebsfahrzeug })[] = [];
   for (const f of betriebsfahrzeuge(b)) {
     const e = einsatzIm(einsatz(b, f), b.jahr);
-    monate.set(f.id, e ? Array.from({ length: monatVon(e.bis) - monatVon(e.von) + 1 }, (_, i) => monatVon(e.von) + i) : []);
-    if (e && f.privatnutzung === "pauschal") pauschal.push({ f, ...e });
+    monate.set(f.id, angefangeneMonate(e));
+    if (e && f.privatnutzung === "pauschal") pauschal.push({ id: f.id, f, ...e });
   }
-  const streiche = (f: Betriebsfahrzeug, monat: number): void => void monate.set(f.id, (monate.get(f.id) ?? []).filter((m) => m !== monat));
-  for (const alt of pauschal) {
-    const neue = pauschal.filter((n) => n !== alt && n.von >= alt.bis && schluessel(n.von) === schluessel(alt.bis));
-    const [neu] = neue;
-    if (!neu) continue;
-    const monat = monatVon(alt.bis);
-    if (neue.length > 1 || schluessel(neu.bis) === schluessel(neu.von) || pauschal.some((x) => x !== alt && x !== neu && x.bis <= neu.von && schluessel(x.bis) === schluessel(neu.von))) {
-      fehler.push(`fahrzeuge: Im Monat ${monat} wechseln mehr als zwei Autos. Das wird nicht unterstützt.`);
+  const auto = (id: string): Betriebsfahrzeug => pauschal.find((p) => p.id === id)?.f as Betriebsfahrzeug;
+  for (const x of autowechsel(pauschal)) {
+    if (typeof x === "string") {
+      fehler.push(x);
       continue;
     }
-    const tageAlt = tageZwischen(spaeterer(alt.von, `${schluessel(alt.bis)}-01`), alt.bis) + 1;
-    const tageNeu = tageZwischen(neu.von, frueherer(neu.bis, monatsende(neu.von))) + 1;
-    const gleich = tageAlt === tageNeu;
-    const altZaehlt = gleich ? grund(alt.f) >= grund(neu.f) : tageAlt > tageNeu;
-    streiche(altZaehlt ? neu.f : alt.f, monat);
+    const { monat, tageAlt } = x;
+    const [alt, neu] = [{ f: auto(x.alt.id) }, { f: auto(x.neu.id) }];
+    const gleich = tageAlt === x.tageNeu;
+    const altZaehlt = gleich ? grund(alt.f) >= grund(neu.f) : tageAlt > x.tageNeu;
+    const ohne = altZaehlt ? neu.f.id : alt.f.id;
+    monate.set(ohne, (monate.get(ohne) ?? []).filter((m) => m !== monat));
     hinweise.push(`Autowechsel im Monat ${monat}: Der Monat zählt nur für „${(altZaehlt ? alt : neu).f.id}“. ${gleich ? `Beide Autos waren ${tageAlt} Tage da. Welches dann zählt, ist amtlich nicht geregelt. Gerechnet ist mit dem höheren Listenpreis, nach einer Kürzung ${alsText(Math.max(grund(alt.f), grund(neu.f)))}.` : "Es war an mehr Tagen da."}`);
   }
   return { monate, fehler, hinweise };

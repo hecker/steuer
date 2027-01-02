@@ -152,6 +152,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["liquidation", { datei: "liquidation-2027.json" }],
     ["ausschuettung", { datei: "ausschuettung-2026.json" }],
     ["lohn", { datei: "lohn-minijob-2027.json" }],
+    ["firmenwagen", { datei: "firmenwagen-2026.json" }],
     ["lohnsteuer", { datei: "lohnsteuer-2027.json", zeitraum: "2027-Q1" }],
     ["vorjahr", { datei: "vorjahr-gmbh-2025.json" }],
     ["vorjahr", { datei: "vorjahr-euer-2025.json", anlage: "abgang-2026.json" }],

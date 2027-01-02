@@ -54,6 +54,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `erbfall-einfach-2026.json` | Zwei Geschwister erben Konto und Depot, ohne Testament, Immobilie und Betrieb |
 | `lohn-minijob-2027.json` | Fahrradwerkstatt stellt zum ersten Mal jemanden an, Minijob mit 8 Stunden in der Woche |
 | `lohn-geschaeftsfuehrung-2027.json` | Lampenladen plant ein Gehalt für die Geschäftsführung mit 60 % der Anteile, der Vertrag fehlt noch |
+| `firmenwagen-2026.json` | Drachenwerkstatt als GmbH überlässt ihrer Geschäftsführung ab dem 16. März ein Elektroauto, auch privat |
 | `lohnsteuer-2027.json` | Lohnsteuer-Anmeldung der Fahrradwerkstatt, 1. Quartal 2027 |
 | `vorjahr-gmbh-2025.json` | Abschluss 2025 des Lampenladens, Werte mit Datei und Seite. Ergibt den Abschnitt `vorjahr` in `gmbh-abschluss-2026.json` |
 | `vorjahr-euer-2025.json` | EÜR 2025 der Filmwerkstatt, zum Vergleich mit `abgang-2026.json` |
@@ -207,6 +208,14 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 **Minijob 2027:** Grenze 14,60 € × 130 ÷ 3 = 632,67 €, aufgerundet 633 €. Für 8 Stunden mindestens 14,60 × 8 × 13 ÷ 3 = 506,14 €. Kosten: 540,00 € Lohn + 17,5 % Krankenversicherung 94,50 € + 15 % Rentenversicherung 81,00 € + 2 % Pauschsteuer 10,80 € = **726,30 €** ohne Umlagen.
 
 **Geschäftsführergehalt 2027:** 3.000 € × 12 = 36.000 €. Von 80.000 € Gewinn bleiben **44.000 €**, mehr als die Gehälter.
+
+**Firmenwagen 2026:** Elektroauto, Listenpreis 45.990 €, 12 km zur Arbeit, überlassen ab 16.03., also zehn volle Monate.
+
+- **Lohn:** ein Viertel sind 11.497,50 €, abgerundet 11.400 €. 114,00 + 11.400 × 0,03 % × 12 = 41,04, zusammen **155,04 €** im Monat, 1.550,40 € im Jahr.
+- **Umsatzsteuer:** voller Listenpreis, abgerundet 45.900 €. 459,00 + 165,24 = 624,24 € brutto, geteilt durch 1,19 sind **524,57 €** netto im Monat.
+- **1. Quartal:** 10.000 + 524,57 = 10.524 €, davon 19 % = 1.999,56 €. Minus 6.650 € Vorsteuer aus dem Kauf: **−4.650,44 €**.
+- **2. Quartal:** 3 × 524,57 = 1.573 €, davon 19 % = 298,87 €, minus 19 € Vorsteuer: **279,87 €**. 3. und 4. Quartal je 298,87 €.
+- **Jahr:** 10.000 + 10 × 524,57 = 15.245 €, davon 19 % = 2.896,55 €. Minus 6.669 €: −3.772,45 €. Angemeldet sind −3.772,83 €, es bleiben **0,38 €** aus dem Runden.
 
 **Lohnsteuer, 1. Quartal 2027:** 2026 waren es 2.140 €, also jedes Quartal. 612,48 € Lohnsteuer + 75,00 € pauschal = 687,48 €. Dazu Soli 4,12 €, Kirchensteuer 5,25 € + 18,36 € + 22,05 €. Zu zahlen: **737,26 €** bis 12.04.2027, weil der 10. ein Samstag ist.
 

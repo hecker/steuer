@@ -67,7 +67,8 @@ export const GMBH_NICHT_UNTERSTUETZT: readonly string[] = [
 const FREMDLEISTUNGEN = ["5010", "5020", "5030", "5040", "5090"] as const;
 const finanzierungHoechstens = (j: Journal): Cent => summe(FINANZIERUNGSKONTEN.map((konto) => Math.max(j.saldo(konto), 0)));
 
-export function pruefeFirma({ firma, jahr }: Buchhaltung, a: Abschlussangaben): void {
+export function pruefeFirma(buchhaltung: Buchhaltung, a: Abschlussangaben): void {
+  const { firma, jahr } = buchhaltung;
   if (firma.rechtsform !== "ug" && firma.rechtsform !== "gmbh") throw new SteuernFehler("Den Jahresabschluss mit Bilanz gibt es nur für UG und GmbH. Für Einzelunternehmen, Freiberufler und GbR ist der Befehl „euer“ da.");
   if (jahr !== a.jahr) throw new SteuernFehler(`Die Buchungsdatei ist für ${jahr}, die Abschlussdatei für ${a.jahr}. Beide müssen dasselbe Jahr haben.`);
   const { gruendung: g } = a;
@@ -79,6 +80,7 @@ export function pruefeFirma({ firma, jahr }: Buchhaltung, a: Abschlussangaben): 
   } else if (firma.gruendung && jahrVon(firma.gruendung) >= jahr) {
     throw new SteuernFehler(`Laut Buchungsdatei begann die Gesellschaft am ${tagAlsText(firma.gruendung)}. Im Jahr der Gründung braucht die Abschlussdatei den Abschnitt „gruendung“ statt „vorjahr“. Ein Beispiel steht in docs/abschlussdatei.md.`);
   }
+  if (buchhaltung.fahrzeuge?.length) throw new SteuernFehler("In der Buchungsdatei steht ein Auto unter „fahrzeuge“. Umsatzsteuer und Werte für den Lohn rechnet das Programm, den Jahresabschluss mit Auto noch nicht: Abschreibung, Kosten und private Nutzung als Lohn fehlen dort. Bitte an eine Steuerberatung wenden.");
   if (firma.ende) throw new SteuernFehler("Der Abschluss einer beendeten Gesellschaft wird nicht unterstützt.");
 }
 

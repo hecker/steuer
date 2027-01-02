@@ -1,4 +1,4 @@
-import { LOHN_PHASEN, type Lohnsteueranmeldung, type Lohnvorbereitung, alsText, tagAlsText } from "@steuern/rechenkern";
+import { type Firmenwagenrechnung, LOHN_PHASEN, type Lohnsteueranmeldung, type Lohnvorbereitung, alsText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const ARTEN = { minijob: "Minijob", angestellt: "Anstellung", geschaeftsfuehrung: "Geschäftsführergehalt" } as const;
@@ -20,6 +20,22 @@ export function lohnText(l: Lohnvorbereitung): string {
     ...(l.offeneRechtsfragen.length > 0 ? liste("Offene Rechtsfragen:", l.offeneRechtsfragen) : []),
     ...liste("Quellen:", l.quellen.map((q) => `${q.titel}: ${q.url}`)),
     ...nichtUnterstuetzt(l.nichtUnterstuetzt),
+    ...SCHLUSS, "",
+  ].join("\n");
+}
+
+export function firmenwagenText(r: Firmenwagenrechnung): string {
+  return [
+    `Firmenwagen ${r.jahr}: ${r.firma}`,
+    ...r.fahrzeuge.flatMap((f) => ["", `${f.text} (${f.id}), privat genutzt von ${f.person}`,
+      ...(f.monate.length === 0 ? [`${r.jahr} in keinem Monat überlassen.`] : ["", ...tabelle(["Monat", "Privat 1 %", "Wege 0,03 %", "Lohn", "Umsatz netto", "Umsatzsteuer"], [
+        ...f.monate.map((m) => [`${m.monat.slice(5)}/${r.jahr}`, alsText(m.privatCent), alsText(m.wegeCent), alsText(m.lohnCent), alsText(m.umsatzNettoCent), alsText(m.umsatzsteuerCent)]),
+        ["Zusammen", "", "", alsText(f.lohnCent), alsText(f.umsatzNettoCent), alsText(f.umsatzsteuerCent)],
+      ], [1, 2, 3, 4, 5]), ...liste("Rechenweg:", f.rechenweg)]),
+    ]),
+    ...liste("Hinweise:", r.hinweise),
+    ...liste("Quellen:", r.quellen.map((q) => `${q.titel}: ${q.url}`)),
+    ...nichtUnterstuetzt(r.nichtUnterstuetzt),
     ...SCHLUSS, "",
   ].join("\n");
 }
