@@ -9,7 +9,10 @@
     "ao240": {"titel": "§ 240 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__240.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "ao109": {"titel": "§ 109 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__109.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "stberg3": {"titel": "§ 3 StBerG", "url": "https://www.gesetze-im-internet.de/stberg/__3.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
-    "stberg4": {"titel": "§ 4 StBerG", "url": "https://www.gesetze-im-internet.de/stberg/__4.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."}
+    "stberg4": {"titel": "§ 4 StBerG", "url": "https://www.gesetze-im-internet.de/stberg/__4.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg32d": {"titel": "§ 32d EStG", "url": "https://www.gesetze-im-internet.de/estg/__32d.html", "geprueft": "2027-01-02", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg43": {"titel": "§ 43 EStG", "url": "https://www.gesetze-im-internet.de/estg/__43.html", "geprueft": "2027-01-02", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg51a": {"titel": "§ 51a EStG", "url": "https://www.gesetze-im-internet.de/estg/__51a.html", "geprueft": "2027-01-02", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."}
   },
   "werte": {
     "steuererklaerung": {"wert": 7, "einheit": "Monate", "text": "Abgabe der Steuererklärungen ohne Steuerberatung, gerechnet ab Jahresende", "quelle": "ao149", "stelle": "Abs. 2 Satz 1", "geprueft": "2027-01-01", "status": "belegt"},

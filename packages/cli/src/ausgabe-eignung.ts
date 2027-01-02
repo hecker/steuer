@@ -18,7 +18,7 @@ export function fragebogenText(f: Fragebogen): string {
   const fehlt = f.themen.filter((t) => t.brauchtAuch.length > 0).map((t) => `${t.thema} nutzt auch Zahlen aus: ${t.brauchtAuch.join(", ")}. Brauchst du davon etwas, nimm es dazu.`);
   return [
     "Kann ich das selbst machen? Schritt 2: Trifft davon etwas zu?",
-    "", ...f.themen.map((t) => `${t.thema}: ${t.titel}, ${t.jahre.join(", ")}`), ...(fehlt.length > 0 ? ["", ...fehlt] : []),
+    "", ...f.themen.map((t) => `${t.thema}: ${t.titel}, ${t.jahre.join(", ")}${t.jahrGemeint === null ? "" : `. ${t.jahrGemeint}`}`), ...(fehlt.length > 0 ? ["", ...fehlt] : []),
     ...f.fragen.flatMap((q, i) => ["", `${i + 1}. ${q.titel} [${q.id}]`, ...q.punkte.map((p) => `   ${p.buchstabe}. ${p.text}`)]),
     "", "Datei zum Ausfüllen. Nenn je Frage die Buchstaben, die zutreffen, z. B. [\"a\"], bei Unsicherheit mit Fragezeichen, z. B. [\"a?\"]. Passt nichts, schreib []:", "", JSON.stringify(f.vorlage, null, 2), "",
   ].join("\n");
@@ -88,6 +88,7 @@ export function paketText(e: Eignung): string {
     "", "## 5. Grenzen", "",
     "- Gerechnet hat das Programm unten in genau dieser Version. Gelesen hat es nur die Dateien mit meinen Angaben, nicht die Belege selbst.",
     ...[...new Set(e.themen.flatMap((t) => (t.stufe === "vorsicht" ? t.gruende : [])))].map((g) => `- ${g}`),
+    "- Was das Programm sonst nicht ausrechnet oder liefert, zeigt „pnpm steuern umfang“.",
     "", "---", "",
   ].join("\n");
 }

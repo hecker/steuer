@@ -37,6 +37,8 @@ test("Eignung: Themen, Fragen und Ergebnis des Beispiels", () => {
   for (const u of umfang()) assert.equal(new RegExp(`--thema ${u.id}(\\s|$)`, "m").test(auswahl), u.id !== "eignung", u.id);
   assert.match(cli("eignung", "--thema", "euer", "--thema", "ustva").stdout, /ustva: Umsatz[\s\S]*euer: EÜR[\s\S]*1\. [\s\S]*a\. [\s\S]*"antworten": \{\n\s+"[a-z]+-[0-9a-f]{4}": null/);
 
+  assert.match(cli("eignung", "--thema", "bescheid", "--thema", "pruefung").stdout, /bescheid: [^\n]*nicht das Steuerjahr\.\n[^]*pruefung: [^\n]*Das Jahr ist hier egal/);
+
   const { status, stdout, stderr } = cli("eignung", BEISPIEL);
   assert.equal(status, 0, stderr);
   assert.match(stdout, /Geht mit Vorsicht: EÜR/);
@@ -54,6 +56,7 @@ test("Eignung: Der Rechenweg im Paket ist genau die Ausgabe des Befehls", () => 
   }
   // Von Hand gerechnet, siehe beispiel/README.md
   assert.match(stdout, /114,50 €/);
+  assert.match(stdout, /sonst nicht ausrechnet oder liefert, zeigt „pnpm steuern umfang“/);
   assert.match(stdout, /Gerechnet mit: atelier-2025\.json\. Bitte mitgeben/);
   assert.match(stdout, /- \[ \] EÜR[^\n]*Beleg fehlt: Mietvertrag für den Büroplatz/);
   assert.match(stdout, /### Anlage V[^\n]*\n\nKein Ergebnis/);
@@ -80,6 +83,15 @@ test("Eignung: Eine Auskunft, für die es zu spät ist, geht nicht mit Vorsicht 
   assert.equal(stufe, "pruefen");
   assert.match(gruende[0]!, /^Das Programm warnt: ACHTUNG/);
   assert.match(mitJahr(2026, "2028-01-03").stderr, /gehört zu 2027, unter „jahr“ steht 2026/);
+});
+
+test("Eignung: Das Arbeitszimmer in der EÜR sperrt auch den letzten Gewinn in „aufgabe“", () => {
+  const b = (datei: string) => join(wurzel, "beispiel", datei);
+  const themen = [{ thema: "euer", rechnung: { datei: b("fotostudio-2026.json") } }, { thema: "aufgabe", rechnung: { datei: b("fotostudio-2026.json"), angaben: b("aufgabe-2026.json") } }];
+  const antworten = Object.fromEntries(erstelleFragebogen(["euer", "aufgabe"]).fragen.map((f) => [f.id, f.punkte.filter((p) => p.text.startsWith("Arbeitszimmer mit echten Kosten")).map((p) => p.buchstabe)]));
+  writeFileSync(join(ordner, "aufgabe.json"), JSON.stringify({ format: "steuern-eignung/1", jahr: 2026, themen, antworten, anderes: [] }));
+  const ergebnis = JSON.parse(cli("eignung", join(ordner, "aufgabe.json"), "--json").stdout) as { themen: { stufe: string; rechenweg: string | null }[] };
+  assert.deepEqual(ergebnis.themen.map((t) => [t.stufe, t.rechenweg]), [["pruefen", null], ["pruefen", null]]);
 });
 
 test("Eignung: Beim Bescheid zählt sein Datum, nicht das Steuerjahr", () => {

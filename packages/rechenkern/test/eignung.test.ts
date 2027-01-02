@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { type Rechenergebnis, erstelleFragebogen, leseEignung, pruefeEignung, umfang } from "@steuern/rechenkern";
 import { keinWerktag } from "../src/gemeinsam/datum.ts";
 import { ladeWissen } from "../src/gemeinsam/wissen.ts";
 import { erklaerungsfrist } from "../src/eignung/eignung.ts";
 import { faelle, fragenZu, pruefzeichen, themen } from "../src/eignung/fragebogen.ts";
-import { BAUT_AUF, BLOECKE, EINSTIEG, JAHRESFRIST, NUR_HINWEIS } from "../src/eignung/fragen.ts";
+import { BAUT_AUF, BLOECKE, EINSTIEG, JAHRESFRIST, JAHR_EGAL, JAHR_GEMEINT, NUR_HINWEIS, STOERT_NICHT } from "../src/eignung/fragen.ts";
 import { bricht } from "./hilfe.ts";
 
 const HEUTE = "2027-01-04";
@@ -58,7 +60,7 @@ test("Kurze Fragen und Hinweise passen zu den Sätzen in „umfang“", () => {
       for (const a of anfaenge) assert.ok([...u.ausschluesse, ...u.nichtUnterstuetzt].some((f) => f.startsWith(a)), `${wo}, ${id}: ${a}`);
     }
   }
-  for (const id of [...JAHRESFRIST, ...Object.keys(BAUT_AUF), ...Object.values(BAUT_AUF).flat()]) assert.ok(IDS.includes(id), id);
+  for (const id of [...JAHRESFRIST, ...JAHR_EGAL, ...Object.keys(JAHR_GEMEINT), ...Object.keys(STOERT_NICHT), ...Object.keys(BAUT_AUF), ...Object.values(BAUT_AUF).flat()]) assert.ok(IDS.includes(id), id);
 });
 
 test("Zuerst höchstens zehn Fragen, und jedes Thema ist darüber erreichbar", () => {
@@ -93,7 +95,7 @@ test("Wer in der Kirche ist, kann die Einkommensteuer selbst machen", () => {
   assert.ok(est.nichtUnterstuetzt.some((t) => t.startsWith("Höhe der Kirchensteuer")));
   assert.ok(!fragenZu(["est"]).some((f) => f.punkte.some((p) => /Kirche/.test(p.text))));
   assert.deepEqual(stufen(2025, ["est", "anlage-n"]), ["vorsicht", "vorsicht"]);
-  for (const [id, hinweise] of Object.entries(NUR_HINWEIS)) for (const h of hinweise.filter((x) => x !== "")) assert.ok(!fragenZu([id]).some((f) => f.punkte.some((p) => p.text.startsWith(h))), `${id}: ${h}`);
+  for (const [id, hinweise] of Object.entries(NUR_HINWEIS)) for (const h of hinweise) assert.ok(!fragenZu([id]).some((f) => f.punkte.some((p) => p.text.startsWith(h))), `${id}: ${h}`);
 });
 
 test("Ohne Sonderfall: „geht hier“ nur, wo weder Steuerbetrag noch Erklärung herauskommt", () => {
@@ -207,8 +209,115 @@ test("Kleine Listen kommen zusammen, ohne einen Punkt zu verlieren", () => {
   assert.ok(fragenZu(["gmbh", "ust-jahr"]).some((f) => f.titel === "Außerdem"));
 });
 
-test("Ganz ohne Nachfrage sind nur die drei Themen, die keine Steuer rechnen", () => {
-  assert.deepEqual(Object.entries(NUR_HINWEIS).filter(([, h]) => h.includes("")).map(([id]) => id), ["abruf", "abgabe", "belege"]);
+test("Bricht ein Befehl ab, ist das nie nur ein Hinweis", () => {
+  // Diese drei Sätze nennen den Abbruch eines anderen Befehls oder eines freiwilligen Abschnitts.
+  const erlaubt = ["Gewerbesteuer bei mehreren Gemeinden", "Einkommensteuer und Gewerbesteuer selbst", "Eine fertige Steuererklärung"];
+  const hinweise = themen().flatMap((u) => u.nichtUnterstuetzt.filter((t) => !faelle(u).includes(t)).map((t) => [u.id, t] as const));
+  assert.deepEqual(hinweise.filter(([, t]) => /\b(bricht|brechen|abbricht)\b/.test(t) && !erlaubt.some((e) => t.startsWith(e))), []);
+  // Ein leerer Anfang würde jeden Satz zum Hinweis machen, auch künftige.
+  assert.ok(Object.values(NUR_HINWEIS).flat().every((h) => h.length > 2));
+});
+
+test("Harte Grenzen führen zu „lass es prüfen“", () => {
+  const faelleJe: [string, RegExp][] = [
+    ["abruf", /anderen Bank als Qonto/], ["abruf", /nicht in Euro/], ["konto", /nicht in Euro/], ["konto", /MT940/], ["konto", /Datei einer Holding/],
+    ["rechnung", /die du selbst schreibst/], ["rechnung", /ZUGFeRD 1/], ["sondervorauszahlung", /^Kleinunternehmer, und du meldest/],
+    ["vorjahr-vergleich", /^Du willst andere Formulare/], ["vorjahr-vergleich", /Investitionsabzugsbetrag/], ["immobilienverkauf", /^Vier oder mehr Objekte/],
+    ["abgabe", /^Berichtigung/], ["ausschuettung", /schon gemeldete Ausschüttung/], ["liquidation", /ohne Liquidation gelöscht/], ["lohn", /weniger als den Mindestlohn/], ["zm", /Meldung berichtigen/],
+  ];
+  for (const [id, punkt] of faelleJe) assert.deepEqual(stufen(themen().find((u) => u.id === id)!.jahre[0]!, [id], { ja: [punkt] }), ["pruefen"], `${id}: ${punkt}`);
+  // Wer nur abgleichen will, bekommt keine Aussage zu Qonto und Stripe.
+  assert.ok(EINSTIEG.flatMap((e) => e.auswahl).filter((a) => a.themen.includes("abruf")).every((a) => a.themen.length === 1));
+});
+
+test("Kurze Fragen behalten die Bedingung des vollen Satzes", () => {
+  const punkte = (id: string, anfang: string) => BLOECKE.flatMap((b) => b.punkte.filter((p) => p.deckt[id]?.some((a) => anfang.startsWith(a))).map((p) => p.text)).join("\n");
+  for (const [id, fall, muster] of [
+    ["anlage-n", "Lohn, von dem keine", /in keiner Lohnsteuerbescheinigung/],
+    ["ausschuettung", "Nach der Auszahlung", /^Nach der Auszahlung .*24 Monaten/], ["auszahlungsvergleich", "Nach der Auszahlung", /^Nach der Auszahlung .*24 Monaten/],
+    ["schenkung", "Zum Erwerb gehören ein Betrieb", /früheren Geschenk oder Erbe .*ein einziger GmbH-Anteil/],
+    ["liquidation", "Zinsen, Mieten", /erst über 200\.000 €/], ["liquidation", "In den letzten fünf", /und es gibt alte Verluste/],
+    ["verspaetet", "Die selbstständige", /Umsatzsteuer eines Jahres/], ["firmenverkauf", "Die Holding ist", /zum schnellen Verkauf/],
+    ["darlehen", "Begrenzter Zinsabzug", /^Zinsschranke/], ["gmbh", "Ausschüttungen mit nicht", /kleiner als dieser Teil/],
+  ] as const) assert.match(punkte(id, fall), muster, `${id}: ${fall}`);
+});
+
+test("Wer Zahlen aus einem anderen Thema rechnet, steht in BAUT_AUF", () => {
+  const src = join(import.meta.dirname, "../src");
+  // Datei oder Ordner im Code → Thema. Wo nichts steht, heißt das Thema wie der Ordner.
+  const NAME: Record<string, string> = {
+    einkommensteuer: "est", verspaetung: "verspaetet", "vermietung/anlagev.ts": "anlage-v", "vermietung/objekte.ts": "anlage-v", "vorjahr/erklaerung.ts": "vorjahr-vergleich",
+    "umsatzsteuer/voranmeldung.ts": "ustva", "umsatzsteuer/jahreserklaerung.ts": "ust-jahr", "umsatzsteuer/zusammenfassend.ts": "zm",
+  };
+  // Gehören zu keinem Thema oder brauchen keine fremden Antworten
+  const OHNE: Record<string, string> = {
+    abgabe: "prüft nur fertige Dateien, und jeder Befehl bricht dort selbst ab", akte: "liest Fristen aus fertigen Dateien für die Übersicht", ueberblick: "kein Thema, zeigt nur Buchungen",
+    finanzierungsvergleich: "rechnet mit eigenen Angaben, und fragt nach Darlehen und Schenkung selbst", "buecher/umsatzsteuer.ts": "stellt die Umsatzsteuer nur neben das Konto",
+    "gmbh → holding": "nutzt nur dieselben Formeln für Steuern und Rücklage, nie eine Holdingdatei",
+    "auszahlungsvergleich → ausschuettung": "nutzt nur den Vergleich der privaten Steuersätze",
+  };
+  const thema = (pfad: string) => NAME[pfad] ?? NAME[pfad.split("/")[0]!] ?? pfad.split("/")[0]!;
+  const fehlt: string[] = [];
+  const gefunden = new Set<string>();
+  for (const datei of readdirSync(src, { recursive: true, encoding: "utf8" }).map((d) => d.replaceAll("\\", "/")).filter((d) => d.endsWith(".ts") && d.includes("/"))) {
+    for (const [, namen, quelle] of readFileSync(join(src, datei), "utf8").matchAll(/import \{([^}]*)\} from "\.\.\/([^"]+)"/g)) {
+      if (!/\b(berechne|vergleiche)[A-Z]/.test(namen!)) continue;
+      const von = thema(datei), aus = thema(quelle!);
+      if (!IDS.includes(aus) || von === aus || OHNE[datei] || OHNE[datei.split("/")[0]!] || OHNE[`${von} → ${aus}`]) continue;
+      gefunden.add(`${von} → ${aus}`);
+      if (!BAUT_AUF[von]?.includes(aus)) fehlt.push(`${datei}: ${von} → ${aus}`);
+    }
+  }
+  assert.deepEqual(fehlt, []);
+  for (const paar of ["aufgabe → euer", "vorauszahlungen → euer", "vorjahr-vergleich → anlage-kap", "est → anlage-v"]) assert.ok(gefunden.has(paar), paar);
+});
+
+test("Aufgabe, Vorauszahlungen und Vergleich mit dem Vorjahr hängen an ihren Grundlagen", () => {
+  const ZIMMER = /^Arbeitszimmer mit echten Kosten/, ENDE = /^Betrieb im Lauf des Jahres beendet/;
+  for (const id of ["aufgabe", "vorauszahlungen", "vorjahr-vergleich"]) {
+    assert.deepEqual(stufen(2026, ["euer", id], { ja: [ZIMMER] }), ["pruefen", "pruefen"], id);
+    assert.ok(pruefe(2026, [id]).themen[0]!.auchKlaeren.some((t) => t.startsWith("EÜR")), id);
+  }
+  assert.ok(EINSTIEG.flatMap((e) => e.auswahl).some((a) => a.themen.includes("aufgabe") && a.themen.includes("euer")));
+  // Das Ende selbst rechnet „aufgabe“. Kommt etwas dazu, geht es auch dort nicht.
+  for (const art of ["ja", "unsicher"] as const) assert.deepEqual(stufen(2026, ["euer", "aufgabe"], { [art]: [ENDE] }), ["pruefen", "vorsicht"]);
+  assert.deepEqual(stufen(2026, ["euer", "aufgabe"], { ja: [ENDE, ZIMMER] }), ["pruefen", "pruefen"]);
+  // 2027 gibt es noch keine EÜR. Den Gewinn trägt man bei den Vorauszahlungen selbst ein.
+  assert.deepEqual(stufen(2027, ["euer", "vorauszahlungen"]), ["pruefen", "vorsicht"]);
+});
+
+test("Welches Jahr zählt, steht bei der Frage und in der Meldung", () => {
+  const [bescheid] = pruefe(2024, ["bescheid"]).themen;
+  assert.equal(bescheid!.stufe, "pruefen");
+  assert.match(bescheid!.gruende[0]!, /Jahr 2024 [^]*in dem der Bescheid kam \(sein Datum\), nicht das Steuerjahr/);
+  // Brief vom Dezember 2026: Der Befehl rechnet ab heute, das Jahr verhindert nichts.
+  for (const jahr of [2024, 2026, 2027]) assert.deepEqual(stufen(jahr, ["pruefung"]), ["vorsicht"]);
+  const jahre = Object.fromEntries(erstelleFragebogen(["bescheid", "pruefung", "euer"]).themen.map((t) => [t.thema, t.jahrGemeint]));
+  assert.match(jahre["bescheid"]!, /nicht das Steuerjahr/);
+  assert.match(jahre["pruefung"]!, /egal/);
+  assert.equal(jahre["euer"], null);
+});
+
+test("Kirche und Zinsen: Nur wer sie erklären muss oder will, trifft den Ausschluss", () => {
+  // Die Bank hat Steuer und Kirchensteuer abgezogen: abgegolten nach § 43 Abs. 5 und § 51a Abs. 3 EStG, keine Anlage KAP.
+  const wahl = EINSTIEG.flatMap((e) => e.auswahl).find((a) => a.themen.includes("anlage-kap"))!;
+  assert.match(wahl.text, /muss oder will[^]*Hat die Bank alles richtig abgezogen, zählt das nicht/);
+  assert.ok(!fragenZu(["anlage-n", "est"]).some((f) => f.punkte.some((p) => /Kirche/.test(p.text))));
+  assert.deepEqual(stufen(2025, ["anlage-n", "est"]), ["vorsicht", "vorsicht"]);
+  // Depot im Ausland oder Sperrvermerk: Erklärung nötig, den anderen Steuersatz rechnet „anlage-kap“ nicht.
+  const KIRCHE = /^Deine Kapitalerträge müssen oder sollen in die Erklärung/;
+  const e = pruefe(2025, ["anlage-kap", "est"], { ja: [KIRCHE] });
+  assert.deepEqual(e.themen.map((t) => t.stufe), ["pruefen", "pruefen"]);
+  assert.match(e.hinweise.join("\n"), /§ 43 Abs\. 5, § 51a Abs\. 3 EStG/);
+  assert.deepEqual(e.quellen.map((q) => q.titel).filter((t) => t.endsWith("EStG")), ["§ 32d EStG", "§ 43 EStG", "§ 51a EStG"]);
+  assert.ok(pruefe(2025, ["est"]).quellen.every((q) => !q.titel.endsWith("EStG")));
+});
+
+test("Ohne Jahr im Ergebnis steht das als Hinweis da", () => {
+  const mit = (id: string, jahr: number | null) => pruefe(2027, [{ thema: id, rechnung: { datei: "x.json" } }], { rechne: () => ({ text: "ok", jahr }) }).hinweise.join("\n");
+  assert.match(mit("liquidation", null), /nicht verglichen: [^\n]*\. Sieh selbst nach/);
+  assert.doesNotMatch(mit("liquidation", 2027), /nicht verglichen/);
+  assert.doesNotMatch(mit("pruefung", null), /nicht verglichen/);
 });
 
 test("Nur eine geänderte Liste braucht eine neue Antwort", () => {

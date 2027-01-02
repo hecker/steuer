@@ -25,7 +25,7 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
     { text: "Ja, und ich habe ein Gewerbe angemeldet", themen: ["gewerbesteuer"] },
     { text: "Ja, zu mehreren als GbR", themen: ["feststellung", "euer", "ustva", "ust-jahr", "est"] },
     { text: "Ich fange gerade an", themen: ["anmeldung"] },
-    { text: "Ich höre auf", themen: ["aufgabe"] },
+    { text: "Ich höre auf", themen: ["euer", "aufgabe"] },
   ] },
   { frage: "Hast du eine GmbH oder UG?", auswahl: [
     { text: "Ja, sie verkauft etwas oder beschäftigt Leute", themen: ["gmbh", "offenlegung", "ustva", "ust-jahr"] },
@@ -40,7 +40,8 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
     { text: "Ich habe privat verkauft oder will es", themen: ["immobilienverkauf", "est"] },
   ] },
   { frage: "Geht es um Geldanlage?", auswahl: [
-    { text: "Ich hatte Zinsen, Dividenden oder Gewinne mit Aktien", themen: ["anlage-kap", "est"] },
+    // § 43 Abs. 5, § 32d Abs. 3 und 4, § 51a Abs. 2d, 2e und 3 EStG
+    { text: "Ich muss oder will Zinsen, Dividenden oder Gewinne mit Aktien selbst angeben: Depot im Ausland, keine Steuer abgezogen, zu viel abgezogen, oder in der Kirche und keine Kirchensteuer abgezogen. Hat die Bank alles richtig abgezogen, zählt das nicht", themen: ["anlage-kap", "est"] },
     { text: "Ich habe Kryptowerte verkauft oder damit Geld verdient", themen: ["krypto", "est"] },
     { text: "Ich überlege, ob privat oder in der Holding", themen: ["aktienvergleich"] },
     { text: "Ich überlege, ob sich ein Altersvorsorgedepot lohnt", themen: ["altersvorsorgedepot"] },
@@ -66,7 +67,8 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
     { text: "Umsätze an Firmen in anderen EU-Ländern melden", themen: ["zm"] },
     { text: "Alle Fristen sehen", themen: ["fristen", "uebersicht"] },
     { text: "Einen Monat mehr Zeit für Voranmeldungen", themen: ["sondervorauszahlung"] },
-    { text: "Belege, E-Rechnungen und Kontoauszüge abgleichen", themen: ["belege", "rechnung", "konto", "abruf"] },
+    { text: "Belege, E-Rechnungen und Kontoauszüge abgleichen", themen: ["belege", "rechnung", "konto"] },
+    { text: "Umsätze und Belege aus Qonto oder Stripe holen", themen: ["abruf"] },
     { text: "Journal und Konten der GmbH oder UG ansehen", themen: ["buecher"] },
     { text: "Zahlen vom Vorjahr übernehmen oder vergleichen", themen: ["vorjahr", "vorjahr-vergleich"] },
   ] },
@@ -82,7 +84,7 @@ export const EINSTIEG: readonly { frage: string; auswahl: readonly { text: strin
 /** Jahreserklärungen: Mit Steuerberatung gibt es eine längere Frist (§ 149 Abs. 3 AO). */
 export const JAHRESFRIST: readonly string[] = ["ust-jahr", "euer", "est", "gewerbesteuer", "feststellung", "holding", "gmbh", "anlage-v", "immobilienverkauf", "krypto", "anlage-n", "anlage-kap"];
 
-/** Diese Themen liefern Zahlen. Geht dort etwas nicht, stimmt auch das Ergebnis hier nicht. */
+/** Diese Themen liefern Zahlen. Geht dort etwas nicht, stimmt auch das Ergebnis hier nicht. Ein Test vergleicht die Liste mit dem Code. */
 export const BAUT_AUF: Readonly<Record<string, readonly string[]>> = {
   est: ["euer", "gewerbesteuer", "feststellung", "anlage-v", "immobilienverkauf", "krypto", "anlage-n", "anlage-kap"],
   gewerbesteuer: ["euer", "feststellung"],
@@ -92,7 +94,25 @@ export const BAUT_AUF: Readonly<Record<string, readonly string[]>> = {
   buecher: ["holding", "gmbh"],
   ausschuettung: ["holding", "gmbh"],
   firmenverkauf: ["anteilstausch"],
+  aufgabe: ["euer", "ustva"],
+  vorauszahlungen: ["euer"],
+  "vorjahr-vergleich": ["euer", "anlage-v", "anlage-n", "anlage-kap"],
 };
+/** Dieses Hindernis bei einer Grundlage zählt hier nicht. Die Aufgabe rechnet das Ende des Betriebs selbst. Für ein Jahr ohne EÜR trägt man bei den Vorauszahlungen den Gewinn selbst ein. */
+export const STOERT_NICHT: Readonly<Record<string, "ende" | "jahr">> = { aufgabe: "ende", vorauszahlungen: "jahr" };
+
+/** Welches Jahr gemeint ist, wenn es nicht das Steuerjahr ist */
+export const JAHR_GEMEINT: Readonly<Record<string, string>> = {
+  bescheid: "Es zählt das Jahr, in dem der Bescheid kam (sein Datum), nicht das Steuerjahr.",
+  pruefung: "Das Jahr ist hier egal. Gerechnet wird ab heute.",
+  auskunft: "Es zählt das Jahr, in dem der Antrag beim Finanzamt ankommt.",
+  erbfall: "Es zählt das Todesjahr.",
+  immobilienkauf: "Es zählt das Jahr des Kaufvertrags.",
+  vorjahr: "Es zählt das neue Jahr, nicht das Vorjahr.",
+  "vorjahr-vergleich": "Es zählt das neue Jahr, nicht das Vorjahr.",
+};
+/** Hier führt das Jahr nie zu „lass es prüfen“. */
+export const JAHR_EGAL: readonly string[] = ["pruefung"];
 
 const UNGEPRUEFT = "Noch keine Steuerberatung hat diese Rechnung und ihre Beispiele gegengelesen.";
 const ANNAHMEN = "Das Ergebnis hängt an deinen Annahmen. Es ist keine Empfehlung.";
@@ -105,12 +125,13 @@ const VORSICHT: Readonly<Record<string, readonly string[]>> = {
 };
 export const vorsichtBei = (thema: string): readonly string[] => VORSICHT[thema] ?? [UNGEPRUEFT];
 
-/** Sätze, die nur sagen, was das Programm nicht ausrechnet oder worauf man achten muss. Das Ergebnis stimmt trotzdem. Danach wird nicht gefragt. */
+/** Sätze, die nur sagen, was das Programm nicht ausrechnet oder worauf man achten muss. Das Ergebnis stimmt trotzdem. Danach wird nicht gefragt. Bricht der Befehl ab oder liefert er nichts Brauchbares, gehört der Satz nicht hierher. */
 export const NUR_HINWEIS: Deckt = {
-  // Diese drei legen nur Dateien ab oder prüfen sie. Sie rechnen keine Steuer, deshalb passt hier jeder Satz.
-  abruf: [""], abgabe: [""], belege: [""],
+  abruf: ["Der laufende Monat", "Notizen aus", "Die Rechnungen, die Stripe", "Welche Stripe", "An welchem Tag", "Buchungen anlegen"],
+  abgabe: ["Belege, Einnahmen", "Eine Schätzung, die", "Ob eine Schätzung", "Geschätzte Tage", "Schätzungen in", "Kontoauszug zu", "Zahlen, die du", "Aktienvergleich,"],
+  belege: ["Ob ein Beleg", "Belege lesen", "Derselbe Beleg", "Tabellen, Kontoauszüge", "Ob bei einem", "Einen Beleg", "Schutz vor"],
   fristen: ["Feiertage"],
-  sondervorauszahlung: ["Kleinunternehmer, die", "Niedrigere Festsetzung"],
+  sondervorauszahlung: ["Niedrigere Festsetzung"],
   zm: ["Dienstleistungen, die im Land", "Dauerleistungen", "Meldung einmal im Jahr"],
   "ust-jahr": ["Verlängerte Abgabefrist"],
   euer: ["Kosten und Geräte, die nur"],
@@ -122,17 +143,17 @@ export const NUR_HINWEIS: Deckt = {
   gmbh: ["Steuern, Zinsen und Zuschläge", "Lohnabrechnung", "E-Bilanz-Datei"],
   buecher: ["Zwischenstand", "Eigene Blätter", "Umsatzsteuer ohne", "Festschreiben", "Export von"],
   offenlegung: ["Hochladen", "XML- und XBRL", "Der vollständige Jahresabschluss", "Einspruch gegen ein Ordnungsgeld"],
-  ausschuettung: ["Anmeldung absenden", "Steuerbescheinigung für", "Gesellschafter mit Sperrvermerk", "Steuer des Gesellschafters", "Privater Vergleich", "Steuer der Holding", "Korrektur einer"],
+  ausschuettung: ["Anmeldung absenden", "Steuerbescheinigung für", "Gesellschafter mit Sperrvermerk", "Steuer des Gesellschafters", "Privater Vergleich", "Steuer der Holding"],
   bescheid: ["Ob ein Einspruch", "Zinsen, Verspätungszuschlag", "Feiertage", "Änderungen nach"],
-  rechnung: ["Text und Bild", "Rechnungen in Fremdwährung", "Vollständige technische Prüfung", "Rechnungen, die du selbst", "ZUGFeRD 1"],
-  konto: ["Vorgemerkte", "Einzelbeträge", "Mehrere CSV", "Ob eine Buchung", "Holdingdatei", "Andere Formate", "PDF direkt", "Konten und Umsätze in"],
+  rechnung: ["Text und Bild", "Rechnungen in Fremdwährung", "Vollständige technische Prüfung"],
+  konto: ["Vorgemerkte", "Einzelbeträge", "Mehrere CSV", "Ob eine Buchung", "PDF direkt"],
   anteilstausch: ["Bewertung der GmbH", "Deine persönliche Steuer", "Verträge, Beschlüsse"],
   firmenverkauf: ["Steuerermäßigungen", "Steuer des Gründers", "Kirchensteuer, Zinsen", "Grunderwerbsteuer", "Prüfen, ob"],
   beteiligungswechsel: ["Entscheiden, ob", "Wert der GmbH", "Wandeldarlehen und", "Nutzen alter", "Beschlüsse, Verträge"],
   "anlage-v": ["Umbauten"],
   krypto: ["Verkäufe ab 2027", "Die Einkommensteuer selbst", "Zeilen der Anlage SO", "Verrechnung mit Verlusten"],
   auszahlungsvergleich: ["Welcher Weg", "Ob ein Gehalt", "Umlagen für", "Eigene Kosten", "Miete oder Lizenzen", "Der Verkauf von", "Zahlungen in anderen"],
-  immobilienverkauf: ["Die Einkommensteuer selbst", "Ob deine Verkäufe", "Möbel, Einbauküche", "Grunderwerbsteuer,"],
+  immobilienverkauf: ["Die Einkommensteuer selbst", "Möbel, Einbauküche", "Grunderwerbsteuer,"],
   aktienvergleich: ["Teileinkünfteverfahren", "Verkäufe vor dem letzten Jahr", "Gebühren", "Besonderheiten der UG", "Andere Gründe", "Abzug statt", "Wechselkurse", "Steuerliche Abschreibungen"],
   immobilienvergleich: ["Kauf im Lauf", "Verkauf der GmbH", "Ausschüttungen, Gehalt", "Ausschüttung voll", "Gewinn aus dem Verkauf", "Zinsen auf", "Arbeiten an der", "Kosten für das", "Erbschaft- und"],
   altersvorsorgedepot: ["Vorabpauschale", "Abschlusskosten", "Kranken- und Pflegeversicherung", "Günstigerprüfung", "Beiträge über", "Lebenslange Rente", "Wechselnde Beiträge"],
@@ -145,12 +166,12 @@ export const NUR_HINWEIS: Deckt = {
   auskunft: ["Ob das Finanzamt", "Ob deine Rechtsansicht", "Die Steuerbeträge", "Welches Finanzamt", "Anträge, die vor", "Einspruch gegen"],
   anmeldung: ["Ob deine", "Welches Finanzamt", "Zeilennummern", "Gewerbeanmeldung", "Betriebsnummer"],
   aufgabe: ["Zeilen in Anlage", "Einkommensteuer und Gewerbesteuer selbst", "Zahlungen, die später", "Einnahmen und Ausgaben nach", "Ob es wirklich", "Krankenkasse"],
-  liquidation: ["Löschung ohne", "Verschmelzung und Verkauf", "Steuer bei laufender", "Kirchensteuer,", "Steuererklärungen, E-Bilanz", "Umsatzsteuer:", "Arbeitsrecht"],
+  liquidation: ["Verschmelzung und Verkauf", "Steuer bei laufender", "Kirchensteuer,", "Steuererklärungen, E-Bilanz", "Umsatzsteuer:", "Arbeitsrecht"],
   erbfall: ["Wer erbt und", "Ablauf einer", "Höhe der Steuern", "Die letzte Einkommen", "Steuervorteile beim", "Nachlass in mehreren", "Ob eine Steuer", "Selbstanzeige", "Steuern und Fristen im Ausland", "Feiertage", "Alles außer"],
-  lohn: ["Lohnabrechnung", "Meldungen an", "Ob ", "Umlagen für", "Mindestlöhne", "Ein Lohn unter", "Arbeitsverträge"],
+  lohn: ["Lohnabrechnung", "Meldungen an", "Ob ", "Umlagen für", "Mindestlöhne", "Arbeitsverträge"],
   lohnsteuer: ["Lohnabrechnung", "Beiträge und Meldungen", "Die Pauschsteuer", "Verrechnung mit", "Säumniszuschlag", "Versand an"],
   vorjahr: ["PDF selbst", "Ein Konto, das", "Listen, die"],
-  "vorjahr-vergleich": ["Andere Formulare", "Formulare aus Jahren", "Zeilen, die", "Summenprüfung", "Vorhersage"],
+  "vorjahr-vergleich": ["Summenprüfung", "Vorhersage"],
   uebersicht: ["Jahre vor", "Was in keiner", "Sozialversicherung", "Kapitalertragsteuer bei", "Grundsteuer", "Gesonderte Feststellungen", "Meldungen von Kleinunternehmern", "Einspruch gegen", "Fristen, die nur", "Ob eine Abgabe", "Zahlungen zwischen", "Feiertage"],
   pruefung: ["Ob ", "Selbstanzeige", "Aufbewahrung von", "Berichtigung einer", "Was nach einer", "Ende der Mitwirkung", "Zuschlag zum", "Andere Gründe", "Feiertage", "Prüfung des Steuerordners", "Festgehaltene Stände", "Export:"],
   wegzug: ["Den Wert deiner", "Entscheiden,", "Steuern im neuen", "Kirchensteuer,", "Verkauf, Schenkung", "Zinsen, wenn", "Steuer auf deutsche", "Umzüge vor"],
@@ -164,19 +185,20 @@ export const BLOECKE: readonly Block[] = [
     p("Dein Betrieb hat seinen Sitz, ein Büro oder einen anderen festen Ort im Ausland", { est: ["Jemand hat im Ausland ein Gewerbe", "Lohn für Arbeit"], "ust-jahr": ["Organschaft, Anlage UN", "Trifft mindestens eins"], gewerbesteuer: ["Der Betrieb hat einen festen Ort im Ausland"] }),
     p("An einer Firma im Ausland beteiligt (Aktien unter 1 % zählen nicht), oder Stifter oder Begünstigter einer Stiftung oder eines Trusts dort", { est: ["Jemand hat im Ausland ein Gewerbe", "Jemand ist Stifter", "Lohn für Arbeit"] }),
     p("Immobilie im Ausland verkauft, mit anderen zusammen vermietet oder nicht das ganze Jahr nur zum Wohnen vermietet", { est: ["Jemand hat eine Immobilie", "Gemeinsame Vermietung im Ausland"] }),
-    p("Die vermietete Wohnung liegt im Ausland, und der Staat ist in der Datei nicht genannt", { "anlage-v": ["Du wohnst im Ausland"] }),
     p("Einkünfte aus Frankreich, den Niederlanden, Griechenland, Kroatien oder einem anderen Staat, dessen Abkommen hier nicht geprüft ist, oder der Staat besteuert sie wegen des Abkommens gar nicht, weniger oder anders", { est: ["Der andere Staat", "Staaten, deren"] }),
     p("Verlust von außerhalb der EU, oder ausländische Steuer, die zu einem anderen Jahr gehört, pauschal berechnet oder fiktiv angerechnet werden soll", { est: ["Aus früheren Jahren", "Verluste aus Vermietung", "Die ausländische Steuer gehört", "Du willst die ausländischen"] }),
     p("Jemand ist Staatsbürger der USA oder hat eine Green Card", { est: ["Jemand ist Staatsbürger"] }),
     p("Beiträge an eine Versicherung im Ausland", { est: ["Beiträge an Versicherer"] }),
     p("Einkünfte aus dem Ausland", { vorauszahlungen: ["Es gibt Einkünfte aus dem Ausland"] }),
-    p("Wohnsitz, Firma oder Immobilie im Ausland, oder ein Umzug dorthin ist geplant", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"], finanzierungsvergleich: ["Jemand wohnt im Ausland"], darlehen: ["Jemand der Beteiligten wohnt"], immobilienkauf: ["Das Haus liegt im Ausland"] }),
+    p("Jemand von den Beteiligten wohnt im Ausland, oder eine beteiligte Firma hat dort Sitz oder Leitung", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"], finanzierungsvergleich: ["Jemand wohnt im Ausland"], darlehen: ["Jemand der Beteiligten wohnt"], immobilienkauf: ["Das Haus liegt im Ausland"] }),
+    p("Ein Umzug ins Ausland ist geplant", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"] }),
+    p("Das Haus oder die Wohnung liegt im Ausland", { immobilienvergleich: ["Immobilie, Wohnsitz"], immobilienkauf: ["Das Haus liegt im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"] }),
   ] },
   { id: "einkuenfte", titel: "Weitere Einkünfte", punkte: [
-    p("Rente, Pension, Betriebsrente oder Geld aus Riester oder Basisrente", { est: ["Renten, Pensionen", "Du hast eine Rente"], "anlage-n": ["Betriebsrente"] }),
+    p("Du bekommst Rente, Pension, Betriebsrente oder Geld aus Riester oder Basisrente", { est: ["Renten, Pensionen", "Du hast eine Rente"], "anlage-n": ["Betriebsrente"] }),
     p("Jemand von euch war schon vor dem 1. Januar des Jahres 64", { est: ["Renten, Pensionen", "Eine Person ist vor"] }),
     p("Abfindung, Entschädigung oder Lohn für mehrere Jahre", { est: ["Abfindungen", "Du willst eine Sonderregel"], "anlage-n": ["Abfindung"] }),
-    p("Lohn ohne Abzug von Lohnsteuer. Ein Minijob zählt nicht", { "anlage-n": ["Lohn, von dem keine"] }),
+    p("Lohn, der in keiner Lohnsteuerbescheinigung steht und von dem keine Lohnsteuer abgezogen wurde, z. B. aus dem Ausland. Ein pauschal versteuerter Minijob zählt nicht", { "anlage-n": ["Lohn, von dem keine"] }),
     p("GmbH-Anteile oder anderes privat mit Gewinn oder Verlust verkauft. Krypto und Immobilien zählen nicht", { est: ["Private Verkäufe", "Du hast privat"] }),
     p("Unterhalt bekommen oder andere Einkünfte, die in keine der Dateien gehören", { est: ["Du hast privat"] }),
     p("KG, OHG, Partnerschaft, Erbengemeinschaft, geschlossener Fonds oder andere Gemeinschaft. Eine GbR zählt nur, wenn du für sie hier keine Feststellungserklärung rechnest", { est: ["Private Verkäufe", "Eine Person hat zwei"], euer: ["KG, OHG"], gewerbesteuer: ["KG, OHG"] }),
@@ -187,7 +209,7 @@ export const BLOECKE: readonly Block[] = [
   ] },
   { id: "familie", titel: "Familie", punkte: [
     p("Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben", { est: ["Dein Ehe-"] }),
-    p("Ihr lebt als Paar zusammen und wollt trotzdem zwei einzelne Erklärungen abgeben", { est: ["Ihr seid verheiratet"] }),
+    p("Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben", { est: ["Ihr seid verheiratet"] }),
     p("Enkel, Pflegekinder oder Kinder, die nicht das ganze Jahr in Deutschland lebten", { est: ["Kinder:", "Es geht um Enkel", "Jemand von euch oder"] }),
     p("Ein Freibetrag für ein Kind wurde übertragen oder anders als je zur Hälfte geteilt", { est: ["Kinder:", "Es geht um Enkel"] }),
   ] },
@@ -199,7 +221,7 @@ export const BLOECKE: readonly Block[] = [
     p("Kranken- oder Pflegeversicherung für spätere Jahre vorausgezahlt", { est: ["Du hast Beiträge zur Kranken"] }),
   ] },
   { id: "absetzen", titel: "Willst du das absetzen?", punkte: [
-    p("Kosten der eigenen ersten Ausbildung oder des ersten Studiums", { est: ["Unterhalt an Angehörige", "Du willst Kosten"], "anlage-n": ["Kosten für die erste"] }),
+    p("Kosten der eigenen ersten Ausbildung oder des ersten Studiums, ohne Arbeitsvertrag dafür", { est: ["Unterhalt an Angehörige", "Du willst Kosten"], "anlage-n": ["Kosten für die erste"] }),
     p("Unterhalt an Angehörige oder geschiedene Partner, oder Versorgungsleistungen", { est: ["Unterhalt an Angehörige", "Du willst Unterhalt", "Du willst Kosten"] }),
     p("Energetische Sanierung des eigenen Hauses", { est: ["Unterhalt an Angehörige", "Du willst eine energetische"] }),
     p("Spenden an Parteien, Wählervereinigungen oder Empfänger im Ausland", { est: ["Du hast an eine Partei"] }),
@@ -209,7 +231,7 @@ export const BLOECKE: readonly Block[] = [
   { id: "betrieb", titel: "Dein Betrieb", punkte: [
     p("Zwei Betriebe oder zwei selbständige Tätigkeiten, auch freiberuflich und Gewerbe gemischt", { est: ["Eine Person hat zwei"], gewerbesteuer: ["Du hast mehrere Betriebe"] }),
     p("Betrieb oder Teil davon gekauft, verkauft, geerbt, geschenkt bekommen, abgegeben oder verpachtet", { est: ["Abfindungen", "Du hast den Betrieb"], euer: ["KG, OHG"], "ust-jahr": ["Hast du einen ganzen"], gewerbesteuer: ["Der Betrieb oder ein Teil davon wurde", "Du hast den Betrieb"] }),
-    p("Betrieb im Lauf des Jahres beendet. Dafür gibt es ein eigenes Thema, aber nicht für eine GbR", { est: ["Abfindungen", "Du hast den Betrieb"], euer: ["KG, OHG"], gewerbesteuer: ["Der Betrieb oder ein Teil davon wurde"], sondervorauszahlung: ["Ende der Tätigkeit"], verspaetet: ["Die selbstständige"] }, "taetigkeitBeendet"),
+    p("Betrieb im Lauf des Jahres beendet. Dafür gibt es ein eigenes Thema, aber nicht für eine GbR", { est: ["Abfindungen", "Du hast den Betrieb"], euer: ["KG, OHG"], gewerbesteuer: ["Der Betrieb oder ein Teil davon wurde"], sondervorauszahlung: ["Ende der Tätigkeit"] }, "taetigkeitBeendet"),
     p("Betrieb für längere Zeit eingestellt, oder die Rechtsform hat gewechselt", { gewerbesteuer: ["Der Betrieb oder ein Teil davon wurde", "Du hast den Betrieb"] }),
     p("Bilanz statt EÜR, ein Wechsel dazwischen oder ein Wirtschaftsjahr, das nicht das Kalenderjahr ist", { euer: ["KG, OHG"], gewerbesteuer: ["Betriebe mit Bilanz"], feststellung: ["Gesellschaften mit Bilanz"] }),
     p("Betriebsausgabenpauschale, oder steuerfreies Geld als Übungsleiter oder im Ehrenamt", { euer: ["Betriebsausgabenpauschalen"], "anlage-n": ["Steuerfreie Aufwands"] }),
@@ -251,6 +273,8 @@ export const BLOECKE: readonly Block[] = [
     p("Deine Firma bildet mit anderen Firmen eine Organschaft", { ustva: ["Wechsel der Besteuerung"], "ust-jahr": ["Organschaft, Anlage UN"], zm: ["Berichtigung einer"], fristen: ["Vorratsgesellschaft"], sondervorauszahlung: ["Vorratsgesellschaft"] }),
     p("Vorratsgesellschaft, gekaufter Firmenmantel oder umgewandelte Firma", { fristen: ["Vorratsgesellschaft"], sondervorauszahlung: ["Vorratsgesellschaft"] }),
     p("Das Finanzamt verlangt andere Zeiträume als üblich oder hat dir Meldungen erlassen", { fristen: ["Meldungen, die das"] }),
+    p("Du willst eine schon abgegebene Zusammenfassende Meldung berichtigen", { zm: ["Berichtigung einer"] }),
+    p("Kleinunternehmer, und du meldest jeden Monat, weil du die Umsatzsteuer anderer schuldest (§ 13b UStG)", { sondervorauszahlung: ["Kleinunternehmer, die"] }),
     p("Eigene Waren in ein anderes EU-Land gebracht, z. B. in ein Lager dort", { zm: ["Eigene Waren"] }),
     p("Rechnung über Bauleistungen, Arbeiten am Grundstück, Fahrkarten, Zoll, Landwirtschaft oder ein Dreiecksgeschäft, oder mit vereinbartem Nachlass", { rechnung: ["Pflichtangaben", "§ 13b bei", "Einfuhrumsatzsteuer und"] }),
   ] },
@@ -285,7 +309,8 @@ export const BLOECKE: readonly Block[] = [
     p("Telefon und Internet mit höherem beruflichem Anteil als pauschal", { "anlage-n": ["Telefon und"] }),
   ] },
   { id: "kapital", titel: "Geld und Kapital", punkte: [
-    p("Jemand von euch ist in einer Kirche, die Kirchensteuer erhebt, oder die Bank hat welche einbehalten", { "anlage-kap": ["Du bist Mitglied einer Kirche"], aktienvergleich: ["Kirchensteuer"], immobilienvergleich: ["Kirchensteuer"], altersvorsorgedepot: ["Kirchensteuer"], auszahlungsvergleich: ["Du oder dein Ehepartner zahlen"] }),
+    p("Deine Kapitalerträge müssen oder sollen in die Erklärung, und du bist in einer Kirche, die Kirchensteuer erhebt, oder die Bank hat welche abgezogen. Hat die Bank Steuer und Kirchensteuer schon richtig abgezogen, brauchst du die Anlage KAP meist nicht. Dann nimm das Thema heraus", { "anlage-kap": ["Du bist Mitglied einer Kirche"] }),
+    p("Jemand von euch zahlt Kirchensteuer", { aktienvergleich: ["Kirchensteuer"], immobilienvergleich: ["Kirchensteuer"], altersvorsorgedepot: ["Kirchensteuer"], auszahlungsvergleich: ["Du oder dein Ehepartner zahlen"] }),
     p("Das Geld liegt noch in einer eigenen GmbH und müsste erst ausgeschüttet werden", { aktienvergleich: ["Geld, das noch"], immobilienvergleich: ["Das eigene Geld"] }),
     p("Du, die Firma oder die Holding haben Verluste aus früheren Jahren oder aus anderen Anlagen", { aktienvergleich: ["Verluste aus früheren", "Andere Einnahmen"], auszahlungsvergleich: ["Du, die Firma oder die Holding haben"], immobilienvergleich: ["Alte Verluste"], finanzierungsvergleich: ["Die Holding hat Verluste"] }),
     p("Die Holding hat noch andere Einnahmen oder Kosten, ist ein Finanzinstitut oder gehört einem", { aktienvergleich: ["Eine Holding, die", "Andere Einnahmen"], auszahlungsvergleich: ["Die Holding hat andere"] }),
@@ -341,22 +366,30 @@ export const BLOECKE: readonly Block[] = [
     ["Ein Kredit für mehreres wurde gezielt für einen Zweck getilgt, aufgestockt oder umgeschuldet, lautet auf fremde Währung, oder etwas davon ist verkauft, verschenkt oder anders genutzt", "Nur bei einem Darlehen für mehrere Zwecke: Ein Teil", "Nur bei einem Darlehen für mehrere Zwecke: Etwas", "Nur bei einem Darlehen für mehrere Zwecke: Das Darlehen lautet", "Darlehen, von denen"],
   ], "paar-und-kredit"),
   { id: "firma", titel: "Die Firma", punkte: [
-    p("Die GmbH oder UG kann Rechnungen nicht bezahlen, ist vielleicht überschuldet, oder das droht in den nächsten 24 Monaten. Dann sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen", { gmbh: ["Die Gesellschaft kann"], holding: ["Die Gesellschaft kann"], ausschuettung: ["Nach der Auszahlung"], auszahlungsvergleich: ["Nach der Auszahlung"], liquidation: ["Die GmbH kann fällige"] }),
+    p("Die GmbH oder UG kann Rechnungen nicht bezahlen, ist vielleicht überschuldet, oder das droht in den nächsten 24 Monaten. Dann sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen", { gmbh: ["Die Gesellschaft kann"], holding: ["Die Gesellschaft kann"], liquidation: ["Die GmbH kann fällige"] }),
+    p("Nach der Auszahlung kann die Firma in den nächsten 24 Monaten vielleicht nicht alles bezahlen, oder sie ist vielleicht überschuldet. Dann darf sie nicht einfach auszahlen, und die Geschäftsführung haftet", { ausschuettung: ["Nach der Auszahlung"], auszahlungsvergleich: ["Nach der Auszahlung"] }),
     p("Das Geschäftsjahr ist nicht das Kalenderjahr. Ein kurzes Jahr durch Gründung oder Auflösung zählt hier nicht", { gmbh: ["Das Geschäftsjahr"], holding: ["Das Geschäftsjahr"], ausschuettung: ["Die Steuerbilanz weicht"], firmenverkauf: ["Das Geschäftsjahr"], beteiligungswechsel: ["Das Geschäftsjahr"], vorauszahlungen: ["Das Geschäftsjahr"], auszahlungsvergleich: ["Das Geschäftsjahr"], finanzierungsvergleich: ["Das Geschäftsjahr"], liquidation: ["Das Geschäftsjahr war"], anmeldung: ["Das Geschäftsjahr"], vorjahr: ["Das Geschäftsjahr"], uebersicht: ["Das Wirtschaftsjahr"] }),
-    p("Die Firma ist aufgelöst oder wird abgewickelt", { gmbh: ["Die Gesellschaft ist auf", "Auflösung, Erhöhung"], holding: ["Die Gesellschaft ist auf"], ausschuettung: ["Die Gesellschaft ist durch"] }),
+    p("Die Firma ist aufgelöst oder wird abgewickelt", { gmbh: ["Die Gesellschaft ist auf", "Auflösung, Erhöhung"], holding: ["Die Gesellschaft ist auf"], ausschuettung: ["Die Gesellschaft ist durch"], abgabe: ["Erklärungen und Abschlüsse"] }),
     p("Organschaft, Gewinnabführungsvertrag, Umwandlung, Verschmelzung, Spaltung, Einbringung oder Anteilstausch", { gmbh: ["Organschaft", "Umwandlung"], holding: ["Organschaft", "Umwandlung"], ausschuettung: ["Die Gesellschaft ist durch"], beteiligungswechsel: ["Es gab eine Verschmelzung", "Es gibt einen Gewinnabführung"], auszahlungsvergleich: ["Das Geschäftsjahr"], immobilienvergleich: ["Alte Verluste"], finanzierungsvergleich: ["Die Holding hat Verluste"] }),
-    p("In fünf Jahren haben mehr als 50 % der Anteile gewechselt oder sind nach der Gründung neu dazugekommen", { gmbh: ["In den letzten fünf"], holding: ["In den letzten fünf"], liquidation: ["In den letzten fünf"] }),
+    p("In fünf Jahren haben mehr als 50 % der Anteile gewechselt oder sind nach der Gründung neu dazugekommen", { gmbh: ["In den letzten fünf"], holding: ["In den letzten fünf"] }),
+    p("In fünf Jahren haben mehr als 50 % der Anteile gewechselt, und es gibt alte Verluste", { liquidation: ["In den letzten fünf"] }),
     p("Firma, Gesellschafter, Geschäftsleitung, Beteiligung oder gezahlte Steuer im Ausland. Ein Depot der Holding zählt nicht", { gmbh: ["Geschäftsleitung oder"], holding: ["Ausländische Beteiligung"], liquidation: ["Ein Gesellschafter wohnt", "Es gab oder gibt"], ausschuettung: ["Ein Gesellschafter wohnt"] }),
     p("Betriebsstätten in mehreren Gemeinden, auch durch Umzug", { gmbh: ["Betriebsstätten"], holding: ["Betriebsstätten"], liquidation: ["Es gab oder gibt"], firmenverkauf: ["Die Holding hat Betriebs"], vorauszahlungen: ["Bei Gewerbesteuer: Der Betrieb hat"] }),
-    p("Mittelgroß oder groß, Teil eines Konzernabschlusses, an der Börse, Bank oder Versicherung", { gmbh: ["Mittelgroße", "Die Gesellschaft gehört zu"], holding: ["Die Holding muss einen"], offenlegung: ["Abschlüsse, die", "Die Gesellschaft wird in", "Die Gesellschaft ist eine Bank"], liquidation: ["Die GmbH ist mittelgroß"], uebersicht: ["Die Gesellschaft ist mittel"] }),
+    p("Mittelgroß oder groß, prüfungspflichtig, Teil eines Konzernabschlusses, an der Börse, Bank oder Versicherung", { gmbh: ["Mittelgroße", "Die Gesellschaft gehört zu"], holding: ["Die Holding muss einen"], offenlegung: ["Abschlüsse, die", "Die Gesellschaft wird in", "Die Gesellschaft ist eine Bank"], liquidation: ["Die GmbH ist mittelgroß"], uebersicht: ["Die Gesellschaft ist mittel"] }),
     p("Geschäfte mit Gesellschaftern, die ein Fremder so nicht gemacht hätte, z. B. zu hohes Gehalt", { gmbh: ["Geschäfte mit"], holding: ["Geschäfte mit"], ausschuettung: ["Verdeckte Gewinn"], liquidation: ["Gesellschafter oder ihnen"] }),
-    p("Handelsbilanz und Steuerbilanz haben verschiedene Werte", { gmbh: ["Handelsbilanz und", "Die Steuerbilanz"], holding: ["Die Steuerbilanz"], ausschuettung: ["Die Steuerbilanz weicht"], liquidation: ["Ein Posten hat"], vorjahr: ["Für das Vorjahr gibt", "Das Finanzamt hat"] }),
-    p("Verlust soll in ein früheres Jahr zurück, oder die Zinsen sind so hoch, dass die Zinsschranke greift", { gmbh: ["Verlustrücktrag"], holding: ["Zinsschranke"], darlehen: ["Begrenzter Zinsabzug"] }),
+    p("Handelsbilanz und Steuerbilanz haben verschiedene Werte", { gmbh: ["Handelsbilanz und", "Die Steuerbilanz"], holding: ["Die Steuerbilanz"], ausschuettung: ["Die Steuerbilanz weicht"], liquidation: ["Ein Posten hat"], vorjahr: ["Für das Vorjahr gibt"] }),
+    p("Das Finanzamt hat für das Vorjahr andere Werte angesetzt, oder sie wurden nach einer Prüfung geändert", { vorjahr: ["Das Finanzamt hat"] }),
+    p("Ein Verlust soll in ein früheres Jahr zurück", { gmbh: ["Verlustrücktrag"], holding: ["Zinsschranke"] }),
+    p("Zinsschranke: Die Firma zahlt im Jahr mindestens 3 Mio. € mehr Zinsen, als sie bekommt", { gmbh: ["Verlustrücktrag"], holding: ["Zinsschranke"], darlehen: ["Begrenzter Zinsabzug"] }),
   ] },
   { id: "firmengeld", titel: "Vermögen und Geld der Firma", punkte: [
     p("Gründung in diesem Jahr mit Sacheinlage, mit Aufgeld bei noch offenem Stammkapital, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Vertrag", { gmbh: ["Gründungsjahr"], holding: ["Gründungsjahr"] }),
-    p("Stammkapital erhöht, freiwillige Einlage, oder ausgeschüttet, obwohl Stammkapital noch offen ist", { gmbh: ["In diesem Jahr kam", "Auflösung, Erhöhung", "Ausschüttungen mit nicht"], holding: ["Erhöhung des eigenen"] }),
-    p("Gewinn vorab, aus Rücklagen, in Sachwerten oder nicht nach Anteilen ausgeschüttet, oder Beschluss und Auszahlung liegen in verschiedenen Jahren", { gmbh: ["In diesem Jahr gab es eine", "Ausschüttungen, die nicht"], holding: ["Beschlossene", "Vorabausschüttungen", "Mehrere Gesellschafter"], offenlegung: ["Gewinnrücklagen nach"], ausschuettung: ["Ausgeschüttet wird", "Die Gesellschafter bekommen", "Statt Geld", "Auszahlung erst"], auszahlungsvergleich: ["Die Gesellschafter bekommen"] }),
+    p("Stammkapital erhöht, Stammkapital aus einer Erhöhung noch offen, oder freiwillige Einlage", { gmbh: ["In diesem Jahr kam", "Auflösung, Erhöhung"], holding: ["Erhöhung des eigenen"] }),
+    p("Gewinn ausgeschüttet, obwohl ein Teil des Stammkapitals am 1. Januar nicht eingefordert war, und danach sind Rücklagen und Gewinnvortrag kleiner als dieser Teil", { gmbh: ["Ausschüttungen mit nicht"], holding: ["Erhöhung des eigenen"] }),
+    p("Gewinn vorab, aus Rücklagen oder in Sachwerten ausgeschüttet, oder Beschluss und Auszahlung liegen in verschiedenen Jahren", { gmbh: ["In diesem Jahr gab es eine", "Ausschüttungen, die nicht"], holding: ["Beschlossene", "Vorabausschüttungen"], offenlegung: ["Gewinnrücklagen nach"], ausschuettung: ["Ausgeschüttet wird", "Statt Geld", "Auszahlung erst"] }),
+    p("Die Ausschüttung wird gestundet, verrechnet oder in Raten gezahlt, oder sie kommt aus einer Herabsetzung des Stammkapitals", { ausschuettung: ["Statt Geld", "Ausgeschüttet wird auch"] }),
+    p("Gesellschafter bekommen oder zahlen mehr oder weniger, als ihrem Anteil entspricht", { gmbh: ["In diesem Jahr gab es eine"], holding: ["Mehrere Gesellschafter"], offenlegung: ["Gewinnrücklagen nach"], ausschuettung: ["Die Gesellschafter bekommen"], auszahlungsvergleich: ["Die Gesellschafter bekommen"] }),
+    p("Die Gesellschafter legen freiwillig Gewinn in Rücklagen", { offenlegung: ["Gewinnrücklagen nach"] }),
     p("Die Firma hält eigene Anteile", { holding: ["Mehrere Gesellschafter"], ausschuettung: ["Die Gesellschafter bekommen"], auszahlungsvergleich: ["Die Gesellschafter bekommen"] }),
     p("Ein Gesellschafter ist selbst eine Firma", { holding: ["Mehrere Gesellschafter"] }),
     p("Anteile an anderen Firmen, Wertpapiere, Kryptowerte oder vergebene Darlehen", { gmbh: ["Die Gesellschaft hält", "Auflösung, Erhöhung"] }),
@@ -423,6 +456,7 @@ export const BLOECKE: readonly Block[] = [
     ["Es geht um das Gründungsjahr, oder es ist das Vorjahr", "Das Jahr der"],
   ]),
   nur("ausschuettung", "Die Ausschüttung", [
+    ["Du willst eine schon gemeldete Ausschüttung korrigieren, oder Geld geht an die Gesellschaft zurück", "Korrektur einer"],
     ["Über diesen Gewinn gibt es schon einen anderen Beschluss", "Über den Gewinn"],
     ["Die Gesellschaft trägt die Steuer der Gesellschafter selbst, oder jemand hat eine Bescheinigung für weniger Abzug", "Die Gesellschaft zahlt", "Ein Gesellschafter hat eine"],
     ["Ein Gesellschafter ist Personengesellschaft, Verein oder Stiftung, hält den Anteil in einem Betrieb, gemeinsam oder für andere, oder jemand hat ein Recht am Gewinn", "Ein Gesellschafter wohnt", "Gemeinsam gehaltene"],
@@ -467,7 +501,8 @@ export const BLOECKE: readonly Block[] = [
     ["Verkauft wird mit Verlust, die ganze Firma statt der Anteile, eine AG, Genossenschaft oder Personengesellschaft", "Verkauf mit Verlust", "Verkauf des Betriebs", "AG, börsen"],
     ["Im selben Jahr gibt es noch einen Verkauf von Firmenanteilen, auch durch den Ehepartner", "In demselben"],
     ["Im selben Jahr gibt es Lohnersatz, Auslandseinkünfte, eine Abfindung oder einen Verlust aus einem anderen Jahr", "Für das Jahr"],
-    ["Die Holding verkauft und ist ein Finanzinstitut, gehört einem, hat die Anteile früher abgeschrieben, oder es gibt einen Gewinnabführungsvertrag", "Die Holding ist", "Die Holding hat die", "Zwischen Holding"],
+    ["Die Holding verkauft und ist ein Finanzinstitut, oder sie gehört mehrheitlich einer Bank und die Anteile waren von Anfang an zum schnellen Verkauf gedacht", "Die Holding ist"],
+    ["Die Holding hat die Anteile früher mit Wirkung für die Steuer abgeschrieben, oder es gibt einen Gewinnabführungsvertrag", "Die Holding hat die", "Zwischen Holding"],
   ]),
   nur("firmenverkauf", "Die verkauften Anteile", [
     ["Du hattest privat in den letzten fünf Jahren immer unter 1 %", "Privater Verkauf"],
@@ -479,7 +514,7 @@ export const BLOECKE: readonly Block[] = [
     ["Sie stammen aus einer Einbringung, Abspaltung oder Umwandlung. Verkauft deine Holding Anteile aus einem Anteilstausch, zählt das nicht", "Die Anteile kamen aus", "Die Holding hat Anteile"],
   ], "verkaufte-anteile"),
   nur("beteiligungswechsel", "Alte und neue Gesellschafter", [
-    ["Ein Gesellschafter ist selbst eine Firma, und dort wechselt der Besitzer, oder Anteile gehen innerhalb einer Firmengruppe über", "Bei einem Gesellschafter", "Anteile gehen"],
+    ["Ein Gesellschafter ist selbst eine Firma, und dort wechselt der Besitzer oder hat in den letzten fünf Jahren gewechselt, oder Anteile gehen innerhalb einer Firmengruppe über", "Bei einem Gesellschafter", "Anteile gehen"],
     ["Der Einstieg soll die GmbH vor der Pleite retten", "Der Einstieg"],
     ["Anteile wurden verschenkt oder vererbt", "Anteile wurden"],
     ["Stimmen oder Gewinn sind anders verteilt als die Anteile, oder es gibt stille Beteiligungen, Optionen, feste Vorkaufspreise oder Treuhand", "Stimmrechte", "Jemand hat eine Option"],
@@ -497,12 +532,13 @@ export const BLOECKE: readonly Block[] = [
   nur("lohn", "Die Person, die du anstellst", [
     ["Wohnt oder arbeitet im Ausland", "Die Person wohnt"],
     ["Ist unter 18, in Ausbildung oder im Praktikum", "Ausbildung oder"],
-    ["Ist mit dir oder einem Gesellschafter verwandt, verheiratet oder lebt mit ihm zusammen. Dein eigenes Gehalt zählt nicht", "Die Person ist mit"],
+    ["Ist mit dir oder einem Gesellschafter verwandt, verschwägert, verheiratet oder lebt mit ihm zusammen. Dein eigenes Gehalt zählt nicht", "Die Person ist mit"],
     ["Arbeitet von vornherein höchstens drei Monate oder 70 Tage im Jahr und soll deshalb beitragsfrei sein", "Die Arbeit ist"],
     ["Arbeitet in deinem Privathaushalt, oder es geht um Zeitarbeit oder Verleih", "Die Person arbeitet", "Du verleihst"],
     ["Hat noch einen Minijob oder mehrere Jobs bei dir", "Die Person hat noch"],
     ["Ist Geschäftsführer ohne Anteile oder mit Anteilen über eine andere Firma", "Die Person hält"],
     ["Soll Gehalt für Arbeit aus der Zeit vor dem Vertrag bekommen", "Das Gehalt soll"],
+    ["War vorher langzeitarbeitslos und soll deshalb weniger als den Mindestlohn bekommen", "Ein Lohn unter"],
     ["Fängt vor 2027 an", "Beschäftigungen"],
     ["Ist Gesellschafter einer GbR oder du selbst als Einzelunternehmer", "Gehalt für"],
   ]),
@@ -531,8 +567,9 @@ export const BLOECKE: readonly Block[] = [
     ["Ein Gläubiger verzichtet, oder ein Darlehen vom Gesellschafter wird nicht ganz zurückgezahlt", "Ein Gläubiger", "Gesellschafterdarlehen"],
     ["Grundstück oder Gebäude", "Der GmbH gehört"],
     ["Anteile an Firmen, Fonds, Wertpapiere, Krypto, ein Organkreis oder Erträge mit abgezogener Kapitalertragsteuer", "Die GmbH hält", "Die GmbH bekommt"],
-    ["Spenden oder andere Beträge, die bei der Gewerbesteuer extra zählen", "Zinsen, Mieten"],
+    ["Spenden oder andere Beträge, die bei der Gewerbesteuer abgezogen oder dazugerechnet werden. Zinsen, Mieten, Leasing und Lizenzen zählen erst über 200.000 € zusammen", "Zinsen, Mieten"],
     ["Ein Mensch hält weniger als 1 %, eine Firma weniger als 15 %, oder jemand hält Anteile in einem Betrieb, über eine Personengesellschaft oder Treuhand", "Ein Mensch", "Menschen mit"],
+    ["Die GmbH soll ohne Liquidation gelöscht werden, war schon gelöscht oder soll weitermachen", "Löschung ohne"],
     ["Sie dauert länger als drei Jahre, oder beginnt mitten im Jahr ohne kurzes Geschäftsjahr davor", "Liquidationen", "Auflösung im"],
   ]),
   nur("wegzug", "Dein Umzug", [
@@ -542,7 +579,7 @@ export const BLOECKE: readonly Block[] = [
     ["Anteile gehen als Geschenk oder Erbe an jemanden im Ausland", "Du verschenkst"],
     ["Anteile gehören zu einem Betrieb, auch im Ausland, oder kommen rund um den Umzug in einen", "Anteile gehören"],
     ["Optionen, Genussrechte, Wandeldarlehen, Genossenschaft, oder Anteile über Treuhand, GbR, KG oder Stiftung. Deine Holding-GmbH zählt nicht", "Du hast Optionen", "Du hältst"],
-    ["Privat Fonds oder ETFs: einer hat mindestens 500.000 € gekostet, dir gehört mindestens 1 % davon, oder es ist ein Spezialfonds", "Du hast Fonds"],
+    ["Privat Fonds oder ETFs: einer hat mindestens 500.000 € gekostet, dir gehörte in den letzten fünf Jahren mindestens 1 % davon, oder es ist ein Spezialfonds", "Du hast Fonds"],
     ["Beim Zuzug nach Deutschland hat der andere Staat die Anteile besteuert", "Als du nach"],
     ["Anteile an derselben Firma zu verschiedenen Preisen, und ein Teil ist heute weniger wert", "Anteile an derselben"],
     ["In den letzten sieben Jahren Betrieb oder GbR- oder KG-Anteil steuerfrei in eine GmbH eingebracht", "Du hast in den"],
@@ -574,7 +611,8 @@ export const BLOECKE: readonly Block[] = [
     ["Das Geschenk hat eine Gegenleistung, Auflage oder ein Recht auf Rückgabe, oder ist für eine bestimmte Immobilie", "Zur Schenkung", "Das Geld ist"],
   ]),
   nur("schenkung", "Geschenk oder Erbe", [
-    ["Betrieb, Praxis, Anteil an einer Personengesellschaft, nicht börsennotierte Aktien, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH, auch in einem früheren Erwerb", "Zum Erwerb gehören ein", "Firmenanteil: Einzel"],
+    ["Betrieb, Praxis, Anteil an einer Personengesellschaft, nicht börsennotierte Aktien, Land- und Forstwirtschaft oder Anteile an mehr als einer GmbH", "Zum Erwerb gehören ein", "Firmenanteil: Einzel"],
+    ["Schon bei einem früheren Geschenk oder Erbe war Firmenvermögen dabei, auch nur ein einziger GmbH-Anteil", "Zum Erwerb gehören ein"],
     ["Ein besonderes Nutzungsrecht oder eine besondere Rente, z. B. Nießbrauch an Aktien, befristet, für jemand anderen danach oder nur an einem Teil des Hauses", "Jemand behält", "Nießbrauch oder"],
     ["Jemand übernimmt die Steuer nur zum Teil, oder es gab in den zehn Jahren davor weitere Geschenke und jemand übernimmt die Steuer", "Der Schenker oder jemand", "Übernommene Steuer"],
     ["Weder Schenker oder Verstorbener noch Empfänger wohnt in Deutschland, oder jemand wohnt in mehreren Staaten", "Weder der", "Immobilien im Ausland"],
@@ -588,7 +626,7 @@ export const BLOECKE: readonly Block[] = [
     ["Immobilie mit Erbbaurecht, oder Geld für eine bestimmte Immobilie oder ihren Kredit", "Zum Erwerb gehört eine", "Familienheim unter"],
     ["Familienheim: mehr als eines, Einzug nach mehr als sechs Monaten, ohne zwingenden Grund ausgezogen, oder jemand hat ein Nutzungsrecht", "Familienheim, wenn"],
     ["Die Immobilie geht beim Teilen des Erbes oder durch Testament an jemand anderen, oder ihre Schulden und Rechte sind so hoch wie ihr Wert", "Immobilien, die", "Immobilien mit"],
-    ["Zugewinnausgleich, und die Ehe endet nicht durch Tod, der Überlebende erbt nicht, es gab größere Geschenke, oder es geht auch um Pflege", "Zugewinnausgleich"],
+    ["Zugewinnausgleich, und die Ehe endet nicht durch Tod, der Überlebende erbt nicht, es gab größere Geschenke, einer hat Vermögen verschwendet, oder es geht auch um Pflege", "Zugewinnausgleich"],
     ["Hausrat oder Pflege, und dafür war von derselben Person schon etwas steuerfrei", "Hausrat,"],
     ["Hinterbliebenenrente, die steuerpflichtig ist, erst nach mehr als vier Monaten beginnt, sich sicher ändert oder als Waisenrente lebenslang läuft", "Renten für"],
     ["Adoption vor 1977, im Ausland oder in der DDR, mehrfach oder aufgehoben, oder Ehepartner von jemandem, der einen Erwachsenen adoptiert hat", "Adoption"],
@@ -620,7 +658,7 @@ export const BLOECKE: readonly Block[] = [
     p("Ferienwohnung, tageweise, mit Leistungen wie im Hotel oder nicht auf Dauer vermietet", { immobilienkauf: ["Vermietung als"], immobilienvergleich: ["Ferienwohnung"] }),
     p("Miete unter 66 % der ortsüblichen Miete", { immobilienkauf: ["Miete unter"], immobilienvergleich: ["Miete unter"] }),
     p("Denkmal, Sanierungsgebiet, Sonderabschreibung oder Gutachten über eine kürzere Nutzungsdauer", { immobilienkauf: ["Erhöhte Abschreibung", "Abschreibung nach"], immobilienvergleich: ["Degressive"] }),
-    p("Größere Umbauten, oder in den ersten drei Jahren Arbeiten für mehr als 15 % der Gebäudekosten", { immobilienkauf: ["Reparaturen an"], immobilienvergleich: ["Umbauten"] }),
+    p("An der vermieteten Wohnung: größere Umbauten, oder in den ersten drei Jahren Arbeiten für mehr als 15 % der Gebäudekosten", { immobilienkauf: ["Reparaturen an"], immobilienvergleich: ["Umbauten"] }),
   ] },
   nur("immobilienkauf", "Kauf und Kredit", [
     ["Zwangsversteigerung oder Tausch", "Kauf in der"],
@@ -632,8 +670,8 @@ export const BLOECKE: readonly Block[] = [
     ["Solaranlage, Anlagen für einen Betrieb oder mitgekaufte Möbel in der vermieteten Wohnung", "Anlagen für", "Möbel, Küche"],
     ["Vermietete Räume, die vorher oder zwischendurch selbst genutzt oder kostenlos überlassen werden", "Die vermieteten"],
     ["Der Kaufpreis soll anders als nach Wohnfläche auf eigene und vermietete Wohnung verteilt werden", "Haus mit eigener"],
-    ["Kredit in fremder Währung, mit veränderlichem Zins, in Teilen ausgezahlt, ohne laufende Tilgung, mit Bausparvertrag oder Versicherung", "Kredit in fremder", "Kredite ohne"],
-    ["Der Kredit bezahlt auch Umzug, Möbel, Auto oder anderes Privates", "Kredite, die"],
+    ["Kredit in fremder Währung, mit veränderlichem Zins, in Teilen ausgezahlt, ohne laufende Tilgung, mit Bausparvertrag oder Versicherung, oder mit Raten am 2. bis 10., 29. oder 30. statt am Monatsende", "Kredit in fremder", "Kredite ohne"],
+    ["Bei Vermietung: Der Kredit bezahlt auch Umzug, Möbel, Auto oder anderes Privates", "Kredite, die"],
   ]),
   nur("immobilienvergleich", "Kauf und Eigentümer", [
     ["Vermietung an dich selbst oder Angehörige", "Miete unter"],
@@ -643,7 +681,7 @@ export const BLOECKE: readonly Block[] = [
     ["Mehrere Eigentümer oder Gesellschafter, auch Ehepaare", "Mehrere Eigentümer"],
   ]),
   nur("immobilienverkauf", "Der private Verkauf", [
-    ["Gekauft, gebaut, geteilt, saniert oder erschlossen, um zu verkaufen, oder du arbeitest beruflich mit Immobilien oder auf dem Bau", "Du hast", "Du handelst"],
+    ["Gekauft, gebaut, geteilt, saniert oder erschlossen, um zu verkaufen, oder du arbeitest beruflich mit Immobilien, auf dem Bau, als Makler oder in der Architektur", "Du hast", "Du handelst"],
     ["Gehört oder gehörte einmal zu einem Betrieb", "Das Objekt oder"],
     ["Gehört einer Gesellschaft, Erbengemeinschaft oder mehreren ohne gemeinsame Steuererklärung", "Das Objekt gehört"],
     ["Bei Schenkung, Erbe oder Trennung etwas bezahlt, Schulden übernommen oder jemanden ausgezahlt, oder dein Anteil kam in mehreren Schritten zusammen", "Bei einer", "Dein Anteil"],
@@ -653,7 +691,7 @@ export const BLOECKE: readonly Block[] = [
     ["Enteignung, Zwangsversteigerung, Umlegung, Rückgabe, Erbbaurecht oder Haus auf fremdem Grund", "Es gab", "Es geht um ein"],
     ["Noch nicht fertig gebaut, oder zum selbst bewohnten Haus gehört mehr Land als üblich", "Das Haus, ein", "Zu einem"],
     ["Andere haben Kosten übernommen oder bezuschusst. Eigenheimzulage und Investitionszulage zählen nicht", "Andere haben"],
-    ["Das Objekt liegt im Ausland", "Das Objekt liegt"],
+    ["Vier oder mehr Objekte in fünf Jahren verkauft", "Ob deine Verkäufe"],
     ["Verlust aus privaten Verkäufen eines anderen Jahres, Arbeitszimmer als Selbständiger, oder Aufteilung anders als nach Fläche", "Ein Verlust", "Häusliches", "Aufteilung"],
   ]),
   nur("krypto", "Deine Kryptowerte", [
@@ -709,6 +747,8 @@ export const BLOECKE: readonly Block[] = [
   { id: "vorjahr", titel: "Das Vorjahr", punkte: [
     p("Abschluss oder Erklärung des Vorjahres ist nur ein Entwurf oder wird noch geändert", { vorjahr: ["Der Abschluss des"], "vorjahr-vergleich": ["Die Werte stammen"] }),
     p("Mehrere Betriebe, Personen oder Objekte stecken zusammen in den Zeilen, oder eine Wohnung ist verbilligt vermietet", { "vorjahr-vergleich": ["In den Zeilen", "Anlage V mit"] }),
+    p("Du willst andere Formulare vergleichen als die Anlagen EÜR, V, N und KAP, oder ein Formular, das nicht vom Jahr direkt davor ist", { "vorjahr-vergleich": ["Andere Formulare", "Formulare aus Jahren"] }),
+    p("Im alten Formular stehen Fahrzeuge, ein Investitionsabzugsbetrag oder andere Zeilen, die das Programm nicht kennt", { "vorjahr-vergleich": ["Zeilen, die"] }),
     p("Beträge sind auf volle Euro gerundet, oder Kontenliste oder Gewinn- und Verlustrechnung fehlt", { vorjahr: ["Die Beträge in", "Abschluss ohne"] }),
     p("Das Eigenkapital ist aufgebraucht, oder ein Bankkonto war am 31.12. im Minus", { vorjahr: ["In der Bilanz", "Ein Bankkonto"] }),
     p("Kapitalerhöhung noch nicht voll eingezahlt, oder Gewinnrücklagen außer der gesetzlichen einer UG", { vorjahr: ["Stammkapital aus", "Es gibt Gewinnrücklagen"] }),
@@ -726,6 +766,7 @@ export const BLOECKE: readonly Block[] = [
     p("Der Bescheid kommt von der Gemeinde, betrifft die Kirchensteuer, oder es gibt keinen, z. B. nach einer Voranmeldung", { bescheid: ["Gewerbesteuerbescheid", "Selbst berechnete"] }),
   ] },
   nur("verspaetet", "Zu spät", [
+    ["Es geht um die Umsatzsteuer eines Jahres, in dem die selbstständige Tätigkeit endete", "Die selbstständige"],
     ["Der Bescheid ändert einen früheren, oder ein späteres Ereignis oder ein Verlust hat die Steuer geändert", "Der Bescheid ändert", "Ein Verlust aus"],
     ["Vorauszahlungen wurden erst nach Beginn der Zinsen festgesetzt oder geändert", "Das Finanzamt hat Voraus"],
     ["In mehreren Teilen gezahlt oder verrechnet, oder bar oder mit Scheck", "Eine Steuer", "Zahlung bar"],
@@ -755,6 +796,23 @@ export const BLOECKE: readonly Block[] = [
     ["Kein deutsches Finanzamt ist zuständig, oder es geht um Preise zwischen Firmen oder Gewinne in verschiedenen Ländern", "Für den Antragsteller", "Es geht um Preise"],
     ["Eine Steuer steigt und eine andere sinkt, oder der Schritt wirkt nicht in jedem Jahr gleich", "Eine Steuer steigt", "Einmalige und"],
     ["Lohnsteuer, Zoll, Gemeinde oder Zusage nach einer Betriebsprüfung", "Lohnsteuer, auch", "Zusage nach"],
+  ]),
+  { id: "konten", titel: "Konten und Rechnungen", punkte: [
+    p("Ein Konto, Guthaben oder Umsatz darauf ist nicht in Euro", { konto: ["Konten und Umsätze in"], abruf: ["Konten und Guthaben in"] }),
+    p("Deine Umsätze liegen bei einer anderen Bank als Qonto oder einem anderen Dienst als Stripe", { abruf: ["Andere Banken"] }),
+    p("Mehr als 10.000 Umsätze je Konto und Monat bei Qonto, oder mehr als 20.000 Zeilen im Monat bei Stripe", { abruf: ["Qonto: mehr", "Stripe: Monate"] }),
+    p("Stripe mit Plattform (Connect), Karten (Issuing), Krediten, Rücklagen oder einbehaltener Steuer", { abruf: ["Stripe: Plattformen"] }),
+    p("Stripe mit aufgeladenem Guthaben, Mindestguthaben, Stripe Climate oder Sofortauszahlungen, die Stripe vorstreckt", { abruf: ["Stripe: Aufladung"] }),
+    p("Den Kontoauszug gibt es nur in einem anderen Format als CAMT.053, CSV oder PDF, z. B. MT940 oder Excel", { konto: ["Andere Formate"] }),
+    p("Der Kontoauszug soll mit der Datei einer Holding verglichen werden", { konto: ["Holdingdatei"] }),
+    p("Du willst Rechnungen prüfen, die du selbst schreibst, auch Gutschriften als Kunde", { rechnung: ["Rechnungen, die du selbst"] }),
+    p("Rechnung im alten Format ZUGFeRD 1 oder mit Profil MINIMUM oder BASIC WL", { rechnung: ["ZUGFeRD 1"] }),
+  ] },
+  nur("abgabe", "Was du abgeben willst", [
+    ["Berichtigung einer schon abgegebenen Erklärung, oder Antrag auf mehr Zeit", "Berichtigung einer"],
+    ["Lohnsteuer-Anmeldung, Gewinnausschüttung oder Antrag auf andere Vorauszahlungen", "Lohnsteuer-Anmeldung"],
+    ["Fragebogen zum Start oder Mitteilung zum Ende eines Betriebs", "Fragebogen zur"],
+    ["Steuererklärung nach einem Umzug ins Ausland, oder Antworten in einer Außenprüfung", "Steuererklärung nach"],
   ]),
   { id: "frist", titel: "Abgabe", punkte: [
     p("Das Finanzamt hat dir für eine Erklärung einen eigenen Tag genannt", {}, "finanzamtNenntTag"),

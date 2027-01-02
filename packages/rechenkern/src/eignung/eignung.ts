@@ -6,7 +6,7 @@ import { type Quelle, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen
 import type { Umfang } from "../umfang.ts";
 import { type Beleg, EIGNUNG_NICHT_UNTERSTUETZT, type Eignungsdatei, type Eignungsthema, type Rechenauftrag } from "./format.ts";
 import { fragenZu, themen } from "./fragebogen.ts";
-import { BAUT_AUF, type Fristpunkt, JAHRESFRIST, vorsichtBei } from "./fragen.ts";
+import { BAUT_AUF, type Fristpunkt, JAHRESFRIST, JAHR_EGAL, JAHR_GEMEINT, STOERT_NICHT, vorsichtBei } from "./fragen.ts";
 
 export const STUFEN = { geht: "Geht hier", vorsicht: "Geht mit Vorsicht", pruefen: "Lass es prüfen" } as const;
 export type Stufe = keyof typeof STUFEN;
@@ -77,7 +77,8 @@ function ohneFrist(thema: string, jahr: number, punkte: ReadonlySet<Fristpunkt>)
   return null;
 }
 
-interface Stand { eingabe: Eignungsthema; umfang: Umfang; gruende: string[]; unklar: string[] }
+/** `davon`: Wie viele Gründe nur am Jahr oder am Ende des Betriebs liegen */
+interface Stand { eingabe: Eignungsthema; umfang: Umfang; gruende: string[]; unklar: string[]; davon: { jahr: number; ende: number } }
 const titelVon = (s: Stand): string => `${s.umfang.titel}${s.eingabe.name === null ? "" : ` (${s.eingabe.name})`}`;
 
 /**
@@ -93,17 +94,23 @@ export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: 
   const staende = datei.themen.map((eingabe): Stand => {
     const u = alle.find((x) => x.id === eingabe.thema) as Umfang;
     const meine = punkte.filter((p) => p.themen.includes(u.id));
+    const falschesJahr = u.jahre.includes(jahr) || JAHR_EGAL.includes(u.id) ? [] : [`Das Jahr ${jahr} rechnet das Programm hier nicht, nur ${u.jahre.join(", ")}.${JAHR_GEMEINT[u.id] === undefined ? "" : ` ${JAHR_GEMEINT[u.id]}`}`];
     return {
-      eingabe, umfang: u,
-      gruende: [...(u.jahre.includes(jahr) ? [] : [`Das Jahr ${jahr} rechnet das Programm hier nicht, nur ${u.jahre.join(", ")}.`]), ...meine.filter((p) => p.zu).map((p) => `Das kann das Programm nicht: ${p.text}`)],
+      eingabe, umfang: u, davon: { jahr: falschesJahr.length, ende: meine.filter((p) => p.frist === "taetigkeitBeendet" && (p.zu || p.unsicher)).length },
+      gruende: [...falschesJahr, ...meine.filter((p) => p.zu).map((p) => `Das kann das Programm nicht: ${p.text}`)],
       unklar: meine.filter((p) => p.unsicher).map((p) => p.text),
     };
   });
   const bautAuf = (s: Stand): readonly string[] => BAUT_AUF[s.umfang.id] ?? [];
   const grundlagen = (s: Stand): Stand[] => staende.filter((x) => bautAuf(s).includes(x.umfang.id));
-  const gesperrt = (s: Stand): boolean => s.gruende.length + s.unklar.length > 0 || grundlagen(s).some(gesperrt);
+  const gesperrt = (s: Stand): boolean => s.gruende.length + s.unklar.length > 0 || schlechte(s).length > 0;
+  const schlechte = (s: Stand): Stand[] => grundlagen(s).filter((x) => {
+    const egal = STOERT_NICHT[s.umfang.id];
+    return egal !== undefined && x.davon[egal] > 0 && x.gruende.length + x.unklar.length === x.davon[egal] ? schlechte(x).length > 0 : gesperrt(x);
+  });
 
   const rechenwege = new Map<Stand, string>();
+  const ohneJahr: string[] = [];
   for (const s of staende) {
     const { thema, rechnung } = s.eingabe;
     if (rechnung === null || gesperrt(s)) continue;
@@ -112,6 +119,7 @@ export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: 
     else if (ergebnis.jahr !== null && ergebnis.jahr !== jahr) throw new SteuernFehler(`„${titelVon(s)}“: Die Datei „${rechnung.datei}“ gehört zu ${ergebnis.jahr}, unter „jahr“ steht ${jahr}.`);
     else {
       rechenwege.set(s, ergebnis.text);
+      if (ergebnis.jahr === null && !JAHR_EGAL.includes(thema)) ohneJahr.push(titelVon(s));
       if (ergebnis.warnung) s.gruende.push(`Das Programm warnt: ${ergebnis.warnung}`);
     }
   }
@@ -120,7 +128,7 @@ export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: 
     const { id } = s.umfang;
     const { fragen, belege, rechnung: r } = s.eingabe;
     const vorsicht = vorsichtBei(id);
-    const schlecht = grundlagen(s).filter(gesperrt);
+    const schlecht = schlechte(s);
     const stufe: Stufe = gesperrt(s) ? "pruefen" : vorsicht.length > 0 ? "vorsicht" : "geht";
     const weil = ohneFrist(id, jahr, fristpunkte);
     return {
@@ -138,7 +146,10 @@ export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: 
 
   const nichtHier = datei.anderes;
   const fristen = ergebnisse.flatMap((e) => e.frist ?? []);
-  const hinweise: string[] = [];
+  const hinweise: string[] = ["Was das Programm zu einem Thema sonst nicht ausrechnet oder liefert, zeigt „pnpm steuern umfang“. Lies es, bevor du etwas abgibst."];
+  if (ohneJahr.length > 0) hinweise.push(`Ob die Datei zu ${jahr} gehört, hat das Programm hier nicht verglichen: ${ohneJahr.join("; ")}. Sieh selbst nach.`);
+  const mitKapital = ergebnisse.some((e) => e.thema === "anlage-kap");
+  if (mitKapital) hinweise.push("Hat die Bank von Zinsen, Dividenden oder Kursgewinnen Steuer abgezogen, bei Mitgliedern einer Kirche auch Kirchensteuer, ist damit in der Regel alles bezahlt. Du musst sie dann nicht angeben (§ 43 Abs. 5, § 51a Abs. 3 EStG). Angeben musst du, wovon keine Steuer abgezogen wurde (§ 32d Abs. 3 EStG) oder trotz Kirchensteuerpflicht keine Kirchensteuer, z. B. bei einem Sperrvermerk (§ 51a Abs. 2d und 2e EStG). Für Erträge von Angehörigen oder der eigenen GmbH gelten andere Regeln (§ 32d Abs. 2 EStG).");
   if (fristen.length > 0) {
     hinweise.push(
       "Die Tage gelten, wenn du eine Erklärung abgeben musst. Für freiwillige Erklärungen von Angestellten gelten sie nicht (§ 149 Abs. 3 Nr. 1 AO, § 46 Abs. 2 Nr. 8 EStG).",
@@ -155,7 +166,7 @@ export function pruefeEignung(datei: Eignungsdatei, heute: Tag, rechne: (thema: 
   const { quellen } = ladeWissen("fristen", Math.max(...unterstuetzteJahre("fristen"))).datei;
   return {
     art: "eignung", heute, themen: ergebnisse, nichtHier, hinweise,
-    quellen: ["ao149", "ao109", "stberg3", "stberg4"].flatMap((id) => quellen[id] ?? []),
+    quellen: ["ao149", "ao109", "stberg3", "stberg4", ...(mitKapital ? ["estg32d", "estg43", "estg51a"] : [])].flatMap((id) => quellen[id] ?? []),
     nichtUnterstuetzt: EIGNUNG_NICHT_UNTERSTUETZT,
   };
 }

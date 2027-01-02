@@ -8,7 +8,9 @@ Die Antworten auf die Frage „Kann ich das selbst machen?“. `pnpm steuern eig
 | **Geht mit Vorsicht** | Kein Sonderfall trifft zu, aber noch keine Steuerberatung hat die Rechnung gegengelesen, oder das Ergebnis hängt an Annahmen |
 | **Lass es prüfen** | Ein Sonderfall trifft zu, du bist bei einem unsicher, das Jahr fehlt, der Befehl bricht ab oder warnt, oder ein Thema, das Zahlen dafür liefert, geht nicht |
 
-Die Fälle stehen in [Was geht nicht](was-geht-nicht.md). Verwandte Fälle sind zu kurzen Listen zusammengefasst. Für Fälle ohne kurze Frage zeigt das Programm den Satz von dort. Nach bloßen Hinweisen, bei denen das Ergebnis trotzdem stimmt, fragt es nicht, z. B. nach der Kirchensteuer bei der Einkommensteuer.
+Die Fälle stehen in [Was geht nicht](was-geht-nicht.md). Verwandte Fälle sind zu kurzen Listen zusammengefasst. Für Fälle ohne kurze Frage zeigt das Programm den Satz von dort. Nach bloßen Hinweisen, bei denen das Ergebnis trotzdem stimmt, fragt es nicht, z. B. nach der Kirchensteuer bei der Einkommensteuer. Sie stehen in der Ausgabe von `pnpm steuern umfang`.
+
+Zinsen, Dividenden und Kursgewinne, von denen die Bank Steuer und bei Mitgliedern einer Kirche auch Kirchensteuer abgezogen hat, gehören in der Regel nicht in die Erklärung (§ 43 Abs. 5, § 51a Abs. 3 EStG). Dafür brauchst du `anlage-kap` nicht. Anders ist es ohne Abzug (§ 32d Abs. 3, § 51a Abs. 2d und 2e EStG) oder wenn du zu viel abgezogene Steuer zurückwillst (§ 32d Abs. 4 EStG).
 
 ## Vorlage holen
 
@@ -23,7 +25,7 @@ Ein vollständiges Beispiel mit erfundenen Angaben: [`beispiel/eignung-2025.json
 
 | Feld | Bedeutung |
 | --- | --- |
-| `jahr` | Steuerjahr für alle Themen in der Datei. Bei `bescheid` das Jahr, in dem der Bescheid erstellt wurde, bei `auskunft` das Jahr, in dem der Antrag ankommt, beim Erbfall das Todesjahr, beim Hauskauf das Jahr des Kaufvertrags, bei `vorjahr` das neue Jahr. Für ein anderes Jahr nimm eine eigene Datei |
+| `jahr` | Steuerjahr für alle Themen in der Datei. Bei `bescheid` das Jahr aus dem Datum des Bescheids, nicht das Steuerjahr. Bei `pruefung` ist es egal, gerechnet wird ab heute. Bei `auskunft` das Jahr, in dem der Antrag ankommt, beim Erbfall das Todesjahr, beim Hauskauf das Jahr des Kaufvertrags, bei `vorjahr` und `vorjahr-vergleich` das neue Jahr. Schritt 2 zeigt es je Thema. Für ein anderes Jahr nimm eine eigene Datei |
 | `themen` | je Thema ein Eintrag |
 | `antworten` | je Frage eine Liste der Buchstaben, die zutreffen: `["a"]`, unsicher `["a?"]`, nichts davon `[]`. `null` heißt: noch nicht gefragt. Dann bricht das Programm ab |
 | `anderes` | was du sonst brauchst und in keiner Liste findest, als kurze Texte. Es gilt immer: Lass es prüfen |

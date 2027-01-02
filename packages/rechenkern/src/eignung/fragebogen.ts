@@ -2,7 +2,7 @@
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { OHNE_BEFEHL, type Umfang, umfang } from "../umfang.ts";
 import { EIGNUNG_FORMAT } from "./format.ts";
-import { BAUT_AUF, BLOECKE, type Deckt, EINSTIEG, type Fristpunkt, JAHRESFRIST, NUR_HINWEIS } from "./fragen.ts";
+import { BAUT_AUF, BLOECKE, type Deckt, EINSTIEG, type Fristpunkt, JAHRESFRIST, JAHR_GEMEINT, NUR_HINWEIS } from "./fragen.ts";
 
 export interface Antwortpunkt {
   /** a, b, c … */
@@ -27,7 +27,7 @@ export interface Fragebogen {
   /** Schritt 1, leer wenn Themen gewählt sind */
   einstieg: Einstiegsfrage[];
   ohneBefehl: readonly string[];
-  themen: { thema: string; titel: string; fuerWen: string; jahre: readonly number[]; brauchtAuch: string[] }[];
+  themen: { thema: string; titel: string; fuerWen: string; jahre: readonly number[]; /** nur wenn nicht das Steuerjahr gemeint ist */ jahrGemeint: string | null; brauchtAuch: string[] }[];
   fragen: Eignungsfrage[];
   /** Zum Ausfüllen. null heißt: noch nicht gefragt. So lässt sich die Datei nicht auswerten. */
   vorlage: object | null;
@@ -94,7 +94,7 @@ export function erstelleFragebogen(gewaehlt: readonly string[]): Fragebogen {
     art: "eignungsfragen",
     einstieg: ohneWahl ? einstieg(alle) : [],
     ohneBefehl: ohneWahl ? OHNE_BEFEHL : [],
-    themen: teil.map((u) => ({ thema: u.id, titel: u.titel, fuerWen: u.fuerWen, jahre: u.jahre, brauchtAuch: (BAUT_AUF[u.id] ?? []).filter((b) => !gewaehlt.includes(b)) })),
+    themen: teil.map((u) => ({ thema: u.id, titel: u.titel, fuerWen: u.fuerWen, jahre: u.jahre, jahrGemeint: JAHR_GEMEINT[u.id] ?? null, brauchtAuch: (BAUT_AUF[u.id] ?? []).filter((b) => !gewaehlt.includes(b)) })),
     fragen,
     vorlage: ohneWahl ? null : {
       format: EIGNUNG_FORMAT,
