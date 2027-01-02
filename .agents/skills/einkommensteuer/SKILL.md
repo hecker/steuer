@@ -100,6 +100,8 @@ Frag nach:
 - **Geburtstag:** Wurde eine Person vor diesem Jahr 64? Dann gehört `geboren` hinein, auch ohne Rente. Sonst fehlt der Altersentlastungsbetrag.
 - **Lohn nach der Regelaltersgrenze**, ab 2026: War ein Teil davon steuerfrei? Dann passt das Werkzeug nicht.
 - **Kranken- und Pflegeversicherung mit Rente:** Was die Rentenversicherung einbehält oder dazuzahlt, steht nur in der Datei zur Anlage R. Was gehört dann noch hierher? Die Fälle stehen in `docs/einkommensteuerdatei.md`.
+- **Nur eine Person in der Kirche und Kapitalerträge?** Frag nur dann: In welchem Bundesland wohnt sie, und ist sie evangelisch, römisch-katholisch oder in einer anderen Gemeinschaft? Wart ihr das ganze Jahr verheiratet und zusammen, und war sie das ganze Jahr in der Kirche? Zahlt jemand von euch Beiträge an eine Religionsgemeinschaft ohne Kirchensteuer, z. B. eine Freikirche? Was der Mensch nicht weiß, lass weg und rate nicht. Bricht das Programm ab, nennt es die fehlende Angabe. Sag dazu, dass es nur für den Vergleich der Steuer auf die Kapitalerträge gebraucht wird. Das Feld heißt `kirche`.
+- **Beide in der Kirche und Kapitalerträge?** Frag: Wart ihr beide das ganze Jahr in der Kirche? Wenn nicht, trag bei dieser Person `kirche` mit `"ganzesJahr": false` ein. Ohne Angabe rechnet das Programm mit dem ganzen Jahr und nennt das als Annahme. Lies sie dem Menschen vor.
 - **Familienversichert?** Dann gibt es keine eigenen Beiträge. Ist der Partner angestellt, ist `krankheitskostenAnspruch` trotzdem `true`.
 - **Getrennte Eltern:** Wer bekommt das Kindergeld, wo wohnt das Kind, lebt noch ein Erwachsener im Haushalt? `freibetraege` ist dann `halb`.
 - **Monate:** Kindergeld, Alleinerziehen und auswärts Wohnen zählen je Monat. Frag nach Beginn und Ende.
@@ -130,7 +132,7 @@ pnpm steuern est ~/Steuerunterlagen/2025/einkommensteuer-2025.json --anlage ~/St
 - **Rente:** Steuerpflichtig ist nur ein Teil. Erhöhungen zählen voll, deshalb kann mit jeder Rentenerhöhung Steuer entstehen. Ob die Erklärung Pflicht ist, steht in den Hinweisen.
 - **Ausland:** Was angerechnet wurde, was verfällt und warum. Steuerfreie Miete kann trotzdem den Steuersatz erhöhen.
 - **Gewerbe:** Ein großer Teil der Gewerbesteuer wird angerechnet. Ist sie geschätzt, ist auch das Ergebnis geschätzt.
-- **Kirche:** Das Programm nennt nur die Kirchensteuer auf Kapitalerträge. Die übrige kommt dazu, ihr Betrag fehlt.
+- **Kirche:** Das Programm nennt nur die Kirchensteuer auf Kapitalerträge. Die übrige kommt dazu, ihr Betrag fehlt, auch ein Kirchgeld.
 - **Frist:** Ist sie vorbei, sag das zuerst und mach nach dem Erklären mit `.agents/skills/zu-spaet/SKILL.md` weiter. Nennt ein Hinweis eine Pflicht, gilt nur die frühere Frist. Nennt die Ausgabe eine freiwillige Abgabe, klärt zuerst, ob eine Pflicht besteht. Der Hinweis nennt häufige Fälle, nicht alle.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
 - Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).

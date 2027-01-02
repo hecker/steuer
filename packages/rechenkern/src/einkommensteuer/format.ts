@@ -1,8 +1,13 @@
 import type { Tag } from "../gemeinsam/datum.ts";
 import type { Eigenheim } from "../denkmal/format.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import type { Bundesland } from "../immobilienkauf/format.ts";
 
 export const EST_FORMAT = "steuern-einkommensteuer/1";
+
+/** „katholisch“: römisch-katholisch. „andere“: z. B. altkatholisch oder jüdisch */
+export const RELIGIONSGEMEINSCHAFTEN = ["evangelisch", "katholisch", "andere"] as const;
+export type Religionsgemeinschaft = (typeof RELIGIONSGEMEINSCHAFTEN)[number];
 
 /** Fälle mit eigenen Regeln. Jede Frage braucht ein Ja oder Nein, „ja“ bricht ab. Bei einer gemeinsamen Erklärung gelten sie für beide. */
 export const EST_AUSSCHLUESSE = {
@@ -67,6 +72,16 @@ export interface EstPerson {
   kirchensteuerpflichtig: boolean;
   /** Alter und Jahr passen zur Aktivrente, die Antwort fehlt aber. Nur bei Lohn aus einem Job ist sie nötig. */
   aktivrenteUnbeantwortet: boolean;
+  /** Freiwillig. Nur bei Paaren mit einem Kirchenmitglied und Kapitalerträgen entscheidet es mit, was günstiger ist. */
+  kirche: {
+    land: Bundesland;
+    gemeinschaft: Religionsgemeinschaft;
+    badWimpfen: boolean;
+    /** Ehe und Kirche galten das ganze Jahr. null: nicht beantwortet */
+    ganzesJahr: boolean | null;
+    /** Jemand von beiden zahlt Beiträge an eine Religionsgemeinschaft ohne Kirchensteuer. null: nicht beantwortet */
+    beitraege: boolean | null;
+  } | null;
   /** Welche Dateien mit --anlage dazugehören */
   anlagen: {
     /** Name der Firma in der Buchungsdatei */

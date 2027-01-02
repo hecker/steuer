@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   ANLAGE_AV_AUSSCHLUESSE, ANLAGE_KAP_INV_AUSSCHLUESSE, EST_AUSSCHLUESSE, type Einkommensteuer, berechneEinkommensteuer, leseEinkommensteuer, solidaritaetszuschlag, steuerMitProgression, tariflicheEinkommensteuer,
 } from "../src/index.ts";
+import { besonderesKirchgeld, kirchensteuerAnstieg } from "../src/einkommensteuer/kirchensteuer.ts";
 import { KLEIN, ausgabe, bricht, datei, einnahme } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
@@ -488,9 +489,16 @@ const BANK = (kest: string, soli: string, kirchensteuer: string): Felder => ({ s
 const MIT_KAPITAL = { ...mitBetrieb, kapital: true };
 const kirchlich = (gewinn: string, kap: string, p: Felder = {}, rest: Felder = {}, firma = FREI, ...weitere: string[]): Einkommensteuer =>
   rechne(2026, { personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: true, ...p })], ...rest }, betrieb(2026, gewinn, firma), kap, ...weitere);
-/** Ada hat die Kapitalerträge (6.090 − 2.000 = 4.090), Bo nicht. */
-const ehepaar = (ada: string, bo: string, adaKirche: boolean, boKirche: boolean, kirchensteuer: Felder | null = adaKirche ? KIRCHE.kirchensteuer : null, betrag = "6090,00"): Einkommensteuer => rechne(2026, {
-  veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: adaKirche }), person({ name: "Bo", kirchensteuerpflichtig: boKirche, anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })],
+/** Ehe und Kirche das ganze Jahr, keine Beiträge an andere Gemeinschaften */
+const VOLL = { ganzesJahr: true, beitraegeAndereGemeinschaft: false };
+/** Noch kein Altersentlastungsbetrag */
+const JUNG = { entlastungOhneCent: 0, entlastungMitCent: 0 };
+/** Ada hat die Kapitalerträge (6.090 − 2.000 = 4.090), Bo nicht. `gemeinschaft` gilt für das Kirchenmitglied, null lässt die Angabe weg. */
+const ehepaar = (ada: string, bo: string, adaKirche: boolean, boKirche: boolean, kirchensteuer: Felder | null = adaKirche ? KIRCHE.kirchensteuer : null, betrag = "6090,00", gemeinschaft: string | null = "evangelisch", landBo: string | null = null, kinder: Felder[] = [], angaben: Felder = {}): Einkommensteuer => rechne(2026, {
+  veranlagung: "zusammen", kinder, personen: [
+    person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: adaKirche, ...(adaKirche && gemeinschaft ? { kirche: { land: kirchensteuer?.["land"], gemeinschaft, ...VOLL, ...(kirchensteuer?.["badWimpfenKatholisch"] ? { badWimpfenKatholisch: true } : {}), ...angaben } } : {}) }),
+    person({ name: "Bo", kirchensteuerpflichtig: boKirche, anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" }, ...(boKirche && landBo ? { kirche: { land: landBo, gemeinschaft, ...VOLL, ...angaben } } : {}) }),
+  ],
 }, betrieb(2026, ada), betrieb(2026, bo, FREI, "Bo (erfunden)"), kapital("Ada", { veranlagung: "zusammen", kirchensteuer }, betrag));
 
 test("Kirchensteuer auf Kapitalerträge mit festem Satz", () => {
@@ -547,21 +555,24 @@ test("Kirchensteuer rechnet immer mit Kinderfreibetrag (§ 51a Abs. 2 EStG)", ()
   assert.deepEqual([ausland.kapital?.besteuerung, ausland.auslaendischeSteuerCent, ausland.kirchensteuerKapital?.betragCent], ["tarif", 10000, 1926]);
 });
 
-const ohneRegel = { land: "RP", ganzesJahr: true };
+const inLand = (land: string): Felder => ({ land, ganzesJahr: true });
 test("Paare: beide in der Kirche, eine Person oder keine", () => {
   // 18.000 + 18.000 - 72 = 35.928: 2.148. Mit 4.090: 3.146. 2.148 + 1.000 + 55 + 90 - 3.146 = 147. 147 - 9 % × 998 = 57,18
   const beide = ehepaar("18000,00", "18000,00", true, true);
   assert.deepEqual([beide.kapital?.ersparnisCent, beide.kapital?.ersparnisMindestens, beide.kirchensteuerKapital?.betragCent], [5718, undefined, 8982]);
   // Nur Ada: 10.000 und 20.000. 856 + 1.145 - 1.702 = 299. Nach Einkünften: 1.702 × 14.090 / 34.090 - 856 / 3 = 418,13. 9 % = 37,63
-  // Nach dem Grundtarif: 1.702 × 271 / (271 + 1.570) - 0 = 250,54. 9 % = 22,55. Der höhere Abzug zählt: 261,37
-  // Das Gesetz von Rheinland-Pfalz ist nicht gelesen: Der Betrag bleibt offen.
-  const ada = ehepaar("10000,00", "20000,00", true, false, ohneRegel);
+  // Nach dem Grundtarif: 1.702 × 271 / (271 + 1.570) - 0 = 250,54. 9 % = 22,55. Ohne Kirchgeld blieben 261,37.
+  // Für andere Gemeinschaften in Hamburg sind Aufteilung und Kirchgeld nicht belegt, die älteste Tabelle begann bei 30.000 €: Von 29.928 auf 34.018 kommen höchstens 96 dazu, 299 - 96 = 203.
+  const ada = ehepaar("10000,00", "20000,00", true, false, inLand("HH"), "6090,00", "andere");
   assert.deepEqual([ada.kapital?.besteuerung, ada.kapital?.ersparnisMindestens, ada.kirchensteuerKapital], ["tarif", true, { satz: 9, betragCent: null, einbehaltenCent: 0, restCent: null }]);
-  assert.ok(Math.abs((ada.kapital?.ersparnisCent ?? 0) - 26137) <= 1);
+  assert.equal(ada.kapital?.ersparnisCent, 20300);
   assert.ok(ada.hinweise.some((h) => h.includes("regelt euer Land")));
   // Nordrhein-Westfalen teilt nach dem Grundtarif: 22,55. 299 - 22,55 = 276,45
   const nw = ehepaar("10000,00", "20000,00", true, false);
   assert.deepEqual([nw.kapital?.ersparnisCent, nw.kapital?.ersparnisMindestens, nw.kirchensteuerKapital?.betragCent], [27645, undefined, 2255]);
+  // Ebenso in den anderen Ländern außer Bayern. Baden-Württemberg: 856 + 1.002 + 55,11 + 80,16 - 1.702 - 8 % × 250,54 = 271,23
+  for (const land of ["BE", "BB", "HB", "HE", "HH", "MV", "NI", "RP", "SH", "SL", "SN", "ST", "TH"]) assert.deepEqual([ehepaar("10000,00", "20000,00", true, false, inLand(land)).kapital?.ersparnisCent, ehepaar("10000,00", "20000,00", true, false, inLand(land)).kirchensteuerKapital?.betragCent], [27645, 2255], land);
+  assert.deepEqual([ehepaar("10000,00", "20000,00", true, false, inLand("BW")).kapital?.ersparnisCent, ehepaar("10000,00", "20000,00", true, false, inLand("BW")).kirchensteuerKapital?.betragCent], [27123, 2004]);
   // Bayern teilt nach Einkünften, 8 % × 418,13 = 33,45. 856 + 1.002 + 55,11 + 80,16 - 1.702 - 33,45 = 257,82
   const by = ehepaar("10000,00", "20000,00", true, false, { land: "BY", ganzesJahr: true });
   assert.deepEqual([by.kapital?.ersparnisCent, by.kirchensteuerKapital?.betragCent], [25782, 3345]);
@@ -572,16 +583,147 @@ test("Paare: beide in der Kirche, eine Person oder keine", () => {
   const bo = ehepaar("60000,00", "60000,00", false, true);
   assert.deepEqual([bo.kapital?.steuerCent, bo.kirchensteuerKapital], [102200, null]);
   // Römisch-katholisch in Bad Wimpfen: Bo kann dort evangelisch sein und 8 % zahlen
-  assert.equal(ehepaar("18000,00", "18000,00", true, true, { land: "BW", ganzesJahr: true, badWimpfenKatholisch: true }).kirchensteuerKapital?.betragCent, null);
+  assert.equal(ehepaar("18000,00", "18000,00", true, true, { land: "BW", ganzesJahr: true, badWimpfenKatholisch: true }, "6090,00", "katholisch").kirchensteuerKapital?.betragCent, null);
 });
 
 test("Hängt die Günstigerprüfung vom Kirchensteuerrecht des Landes ab, bricht sie ab", () => {
   // 28.000 und 16.000: nach Einkünften 16,22 günstiger, nach dem Grundtarif 4,43 teurer
-  bricht(() => ehepaar("28000,00", "16000,00", true, false, ohneRegel), /Günstigerprüfung.*euer Land/);
+  bricht(() => ehepaar("28000,00", "16000,00", true, false, inLand("HH"), "6090,00", "andere"), /Günstigerprüfung.*eurer Kirchensteuer/);
   // Hessen teilt nach dem Grundtarif: Der feste Satz gilt
   assert.equal(ehepaar("28000,00", "16000,00", true, false, { land: "HE", ganzesJahr: true }).kapital?.besteuerung, "abgeltung");
   // Bo in der Kirche mit 30.000, Ada mit 8.000 und 4.000 Kapitalerträgen
-  bricht(() => ehepaar("8000,00", "30000,00", false, true, null, "6000,00"), /Günstigerprüfung.*euer Land/);
+  bricht(() => ehepaar("8000,00", "30000,00", false, true, null, "6000,00"), /Günstigerprüfung.*eurer Kirchensteuer[^]*bei Bo unter „kirche“: „land“/);
+  // Mit Land und Kirche ist es klar: 2.632 + 1.000 + 55 - 3.620 = 67. Kirche von 236,88 auf 325,80, also 88,92 mehr. Der feste Satz gilt.
+  const bo = ehepaar("8000,00", "30000,00", false, true, null, "6000,00", "evangelisch", "NW");
+  assert.deepEqual([bo.kapital?.besteuerung, bo.kapital?.steuerCent, bo.kirchensteuerKapital], ["abgeltung", 100000, null]);
+});
+
+test("Besonderes Kirchgeld: Tabelle und amtliche Beispiele", () => {
+  // Evangelische Kirche im Rheinland, Beispiele für 2025: 57.000 - 19.200 für zwei Kinder = 37.800, 78.000, 136.000
+  // Evangelische Kirche von Kurhessen-Waldeck, Beispiele für 2025: 65.750, 65.750 - 19.200 = 46.550, 180.000
+  const beispiele: [number, number][] = [[37800, 0], [78000, 276], [136000, 840], [65750, 156], [46550, 0], [180000, 1560], [49999, 0], [50000, 96], [57499, 96], [57500, 156], [319999, 2940], [320000, 3600], [900000, 3600]];
+  for (const jahr of [2025, 2026]) for (const [einkommen, betrag] of beispiele) assert.equal(besonderesKirchgeld(einkommen * 100, jahr), betrag * 100, `${jahr}: ${einkommen}`);
+  // Vergleich aus denselben Beispielen: 9 % von 9.000 = 810, Kirchgeld 840. 9 % von 13.444 = 1.209,96, Kirchgeld 1.560. Der höhere Betrag zählt.
+  const vergleich = (steuer: number, einkommen: number, land: "SN" | "NW", gemeinschaft: "evangelisch" | "katholisch") => kirchensteuerAnstieg({
+    jahr: 2025, personen: [{ mitglied: true, ohneCent: 0, mitCent: 5000000, ...JUNG }, { mitglied: false, ohneCent: 0, mitCent: 0, ...JUNG }], basisOhneCent: 0, basisMitCent: steuer * 100, einkommenOhneCent: 0, einkommenMitCent: einkommen * 100,
+    kapitalCent: 5000000, festeKirchensteuerCent: 0, kinderfreibetraege: { cent: 0, einseitig: false }, satz: 9, land, gemeinschaft, badWimpfen: false, ganzesJahrInDerKirche: true, vollesKirchgeld: true,
+  }).dazu;
+  assert.deepEqual(vergleich(9000, 136000, "SN", "evangelisch"), { vonCent: 84000, bisCent: 84000 });
+  assert.deepEqual(vergleich(13444, 180000, "NW", "evangelisch"), { vonCent: 156000, bisCent: 156000 });
+  // Die katholischen Bistümer in Nordrhein-Westfalen erheben kein Kirchgeld.
+  assert.deepEqual(vergleich(13444, 180000, "NW", "katholisch"), { vonCent: 120996, bisCent: 120996 });
+});
+
+test("Besonderes Kirchgeld entscheidet bei der Günstigerprüfung mit", () => {
+  // 10.000 + 40.000 - 72 = 49.928, mit Kapital 54.018: Steuer 5.682 und 6.778. 5.682 + 1.145 - 6.778 = 49
+  // Kirchensteuer 9 % × 6.778 × 271 / (271 + 7.209) = 22,10. Kirchgeld erst 0, dann 96: 49 - 96 ist negativ, der feste Satz gilt.
+  for (const land of ["SN", "NW", "NI", "BE", "TH", "HH"]) assert.equal(ehepaar("10000,00", "40000,00", true, false, inLand(land)).kapital?.besteuerung, "abgeltung", land);
+  for (const land of ["ST", "HH", "MV", "SH"]) assert.equal(ehepaar("10000,00", "40000,00", true, false, inLand(land), "6090,00", "katholisch").kapital?.besteuerung, "abgeltung", land);
+  // Ohne Kirchgeld 49 - 22,10 = 26,90 günstiger
+  const katholisch = ehepaar("10000,00", "40000,00", true, false, inLand("NW"), "6090,00", "katholisch");
+  assert.deepEqual([katholisch.kapital?.besteuerung, katholisch.kapital?.ersparnisCent, katholisch.kirchensteuerKapital?.betragCent], ["tarif", 2690, 2210]);
+  // In Rheinland-Pfalz, im Saarland, in Niedersachsen und Hessen hängt es vom Bistum ab, bei anderen von der Gemeinschaft. In Anhalt ist nur die ältere Tabelle belegt: 156 und 156, also nichts mehr.
+  for (const [land, kirche] of [["RP", "katholisch"], ["SL", "katholisch"], ["NI", "katholisch"], ["HE", "katholisch"], ["ST", "evangelisch"], ["NW", "andere"], ["NW", null]] as const) {
+    bricht(() => ehepaar("10000,00", "40000,00", true, false, inLand(land), "6090,00", kirche), /Günstigerprüfung.*eurer Kirchensteuer/);
+  }
+  // Ein Kind: 49.000 + 10.000 - 72 = 58.928, mit Kapital 63.018. Das Kirchgeld zählt nach dem Freibetrag von 9.756: 49.172 und 53.262, also 0 und 96
+  const kindPaar = ehepaar("10000,00", "49000,00", true, false, inLand("NW"), "6090,00", "evangelisch", null, [kind()]);
+  assert.equal(kindPaar.kapital?.besteuerung, "abgeltung");
+});
+
+test("Besonderes Kirchgeld: Kirchensteuer auf die feste Steuer daneben oder angerechnet", () => {
+  // Ohne Kapital 9 % Steuer 0 und Kirchgeld 96, mit Kapital Kirchgeld 156. Kirchensteuer auf die feste Steuer: 90
+  const anstieg = (land: "SN" | "SL" | "RP") => kirchensteuerAnstieg({
+    jahr: 2026, personen: [{ mitglied: true, ohneCent: 0, mitCent: 409000, ...JUNG }, { mitglied: false, ohneCent: 5400000, mitCent: 5400000, ...JUNG }], basisOhneCent: 675400, basisMitCent: 787800, einkommenOhneCent: 5392800, einkommenMitCent: 5801800,
+    kapitalCent: 409000, festeKirchensteuerCent: 9000, kinderfreibetraege: { cent: 0, einseitig: false }, satz: 9, land, gemeinschaft: "evangelisch", badWimpfen: false, ganzesJahrInDerKirche: true, vollesKirchgeld: true,
+  });
+  // Sachsen: 96 + 90 bleiben beim festen Satz, im Tarif 156: 60 mehr
+  assert.deepEqual(anstieg("SN").imVergleich, { vonCent: 6000, bisCent: 6000 });
+  // Saarland: angerechnet bleiben beim festen Satz nur 96, im Tarif 156: 60 + 90 = 150 mehr. Beides ist möglich.
+  assert.deepEqual(anstieg("SL"), { dazu: { vonCent: 6000, bisCent: 6000 }, imVergleich: { vonCent: 6000, bisCent: 15000 } });
+  // Rheinland-Pfalz auf Antrag: Kirchgeld auch beim festen Satz aus 58.018, also 156 mit 90 angerechnet: 90 mehr. Liegt dazwischen.
+  assert.deepEqual(anstieg("RP").imVergleich, { vonCent: 6000, bisCent: 15000 });
+});
+
+test("Kirchgeld nur für einen Teil des Jahres oder mit Beiträgen: Es kann jeder Betrag bis zur Tabelle sein", () => {
+  // Wie oben: 49 - 96 mit vollem Kirchgeld, 49 - 22,10 = 26,90 ohne. Dazwischen ist beides möglich.
+  const sachsen = (angaben: Felder) => ehepaar("10000,00", "40000,00", true, false, inLand("SN"), "6090,00", "evangelisch", null, [], angaben);
+  assert.equal(sachsen({}).kapital?.besteuerung, "abgeltung");
+  for (const angaben of [{ ganzesJahr: false }, { beitraegeAndereGemeinschaft: true }]) bricht(() => sachsen(angaben), /Günstigerprüfung.*Mit euren Angaben ist das nicht sicher/);
+  // Fehlt etwas, nennt die Meldung genau das.
+  bricht(() => sachsen({ ganzesJahr: undefined }), /bei Ada unter „kirche“: „ganzesJahr“ [^„]*\. Trag/);
+  bricht(() => sachsen({ beitraegeAndereGemeinschaft: undefined }), /bei Ada unter „kirche“: „beitraegeAndereGemeinschaft“ [^„]*\. Trag/);
+  bricht(() => ehepaar("10000,00", "40000,00", true, false, inLand("SN"), "6090,00", null), /„land“.*„gemeinschaft“.*„ganzesJahr“.*„beitraegeAndereGemeinschaft“/);
+  bricht(() => sachsen({ ganzesJahr: "ja" }), /ganzesJahr/);
+  // Unter 50.000 € gibt es kein Kirchgeld, dann ändern die Antworten nichts.
+  for (const ganzesJahr of [false, undefined]) assert.deepEqual(ehepaar("10000,00", "20000,00", true, false, inLand("SN"), "6090,00", "evangelisch", null, [], { ganzesJahr, beitraegeAndereGemeinschaft: undefined }).kirchensteuerKapital?.betragCent, 2255);
+  // Bo gehört in die Kirche, aber nicht die Kapitalerträge: War es nicht das ganze Jahr, kommen statt 88,92 vielleicht 0 dazu, und 67 wären gespart.
+  bricht(() => ehepaar("8000,00", "30000,00", false, true, null, "6000,00", "evangelisch", "NW", [], { ganzesJahr: false }), /nicht sicher/);
+  // Beide in der Kirche, Bo nur einen Teil des Jahres: Der Tarif bleibt günstiger, der Betrag steht nicht fest.
+  const beide = (ganzesJahr: boolean) => ehepaar("18000,00", "18000,00", true, true, undefined, "6090,00", "evangelisch", "NW", [], { ganzesJahr }).kirchensteuerKapital?.betragCent;
+  assert.deepEqual([beide(true), beide(false)], [8982, null]);
+  // Ohne Angabe gilt das ganze Jahr, und das Ergebnis sagt es. Ada hat es in der Datei zur Anlage KAP beantwortet.
+  const annahme = (ganzesJahr: boolean | undefined, landBo: string | null) => ehepaar("18000,00", "18000,00", true, true, undefined, "6090,00", "evangelisch", landBo, [], { ganzesJahr }).hinweise.filter((h) => h.startsWith("Annahme:"));
+  assert.match(annahme(undefined, null).join(), /^Annahme: Bo war das ganze Jahr in der Kirche\..*bei Bo unter „kirche“ „ganzesJahr“ mit false/);
+  assert.equal(annahme(undefined, "NW").length, 1);
+  assert.deepEqual([...annahme(true, "NW"), ...annahme(false, "NW")], []);
+  assert.deepEqual(ehepaar("10000,00", "20000,00", true, false).hinweise.filter((h) => h.startsWith("Annahme:")), []);
+  // Mecklenburg-Vorpommern regelt die Aufteilung für alle Kirchen: 22,55 wie oben. In Hamburg ist sie für andere Gemeinschaften offen.
+  const andere = (land: string) => ehepaar("10000,00", "20000,00", true, false, inLand(land), "6090,00", "andere").kirchensteuerKapital?.betragCent;
+  assert.deepEqual([andere("MV"), andere("HH")], [2255, null]);
+});
+
+test("Gekürztes Kirchgeld: Die Enden liegen auch zwischen 0 und der Tabelle", () => {
+  // Kirchensteuer 9 % von 500 = 45 und von 1.300 = 117, Kirchgeld 96 und 156
+  const anstieg = (vollesKirchgeld: boolean, land: "SN" | "BY" | "HE" = "SN", gemeinschaft: "evangelisch" | "katholisch" | "andere" = "evangelisch", minus = 0) => kirchensteuerAnstieg({
+    jahr: 2026, personen: [{ mitglied: true, ohneCent: 5400000, mitCent: 5809000, ...JUNG }, { mitglied: false, ohneCent: 0, mitCent: 0, ...JUNG }], basisOhneCent: 50000, basisMitCent: 130000, einkommenOhneCent: 5392800 - minus, einkommenMitCent: 5801800 - minus,
+    kapitalCent: 0, festeKirchensteuerCent: 0, kinderfreibetraege: { cent: 0, einseitig: false }, satz: 9, land, gemeinschaft, badWimpfen: false, ganzesJahrInDerKirche: true, vollesKirchgeld,
+  }).dazu;
+  assert.deepEqual(anstieg(true), { vonCent: 6000, bisCent: 6000 });
+  // Ohne Kirchgeld 117 - 45 = 72. Bei 3/4 des Jahres bleiben 72 und 117, dann kommen nur 117 - 72 = 45 dazu.
+  assert.deepEqual(anstieg(false), { vonCent: 4500, bisCent: 7200 });
+  // Unbekannte Tabelle in Bayern, höchstens die alte Tabelle mit 73.928 und 78.018, beide 276: von 0 (beide gleich hoch) bis 276 - 45
+  assert.deepEqual(anstieg(true, "BY", "andere"), { vonCent: 0, bisCent: 23100 });
+  // 10.000 € weniger, römisch-katholisch in Hessen: keins 72, Mainz bei 43.928 und 48.018 auch 72, Limburg mit der älteren Tabelle 156 - 96 = 60
+  assert.deepEqual(anstieg(true, "HE", "katholisch", 1000000), { vonCent: 6000, bisCent: 7200 });
+});
+
+test("Kinderfreibeträge bei der Aufteilung: Wo das Gesetz offen ist, gelten beide Lesarten", () => {
+  const anstieg = (land: "NW" | "NI") => kirchensteuerAnstieg({
+    jahr: 2026, personen: [{ mitglied: true, ohneCent: 2000000, mitCent: 2409000, ...JUNG }, { mitglied: false, ohneCent: 2000000, mitCent: 2000000, ...JUNG }], basisOhneCent: 88400, basisMitCent: 173600, einkommenOhneCent: 3017200, einkommenMitCent: 3426200,
+    kapitalCent: 409000, festeKirchensteuerCent: 9000, kinderfreibetraege: { cent: 975600, einseitig: false }, satz: 9, land, gemeinschaft: "evangelisch", badWimpfen: false, ganzesJahrInDerKirche: true, vollesKirchgeld: true,
+  }).dazu;
+  // Grundtarif auf 20.000 = 1.570, auf 24.090 = 2.611. 1.736 × 2.611 / 4.181 = 1.084,12, minus 884 / 2 = 442: 642,12, 9 % = 57,79
+  assert.ok(Math.abs(anstieg("NW").vonCent - 5779) <= 1);
+  assert.equal(anstieg("NW").vonCent, anstieg("NW").bisCent);
+  // Mit halbem Freibetrag von 4.878: 15.122 = 458 und 19.212 = 1.377. 1.736 × 1.377 / 1.835 - 442 = 860,71, 9 % = 77,46
+  assert.ok(Math.abs(anstieg("NI").bisCent - 7746) <= 1);
+  assert.equal(anstieg("NI").vonCent, anstieg("NW").vonCent);
+});
+
+test("Land und Kirche müssen zu den anderen Angaben passen", () => {
+  const mit = (p: Felder, kirchensteuer: Felder | null) => () => rechne(2026, { personen: [person({ anlagen: MIT_KAPITAL, ...p })] }, betrieb(2026, "20000,00"), kapital("Ada", { kirchensteuer }));
+  bricht(mit({ kirche: { land: "NW", gemeinschaft: "evangelisch" } }, null), /„kirche“ ist ausgefüllt/);
+  bricht(mit({ kirchensteuerpflichtig: true, kirche: { land: "HE", gemeinschaft: "evangelisch" } }, KIRCHE.kirchensteuer), /steht als Bundesland NW/);
+  bricht(mit({ kirchensteuerpflichtig: true, kirche: { land: "BW", gemeinschaft: "evangelisch" } }, { ...inLand("BW"), badWimpfenKatholisch: true }), /„badWimpfenKatholisch“ ist in der Datei zur Anlage KAP true/);
+  bricht(mit({ kirchensteuerpflichtig: true, kirche: { land: "BW", gemeinschaft: "evangelisch", badWimpfenKatholisch: true } }, inLand("BW")), /gilt nur für das Land BW/);
+  bricht(mit({ kirchensteuerpflichtig: true, kirche: { land: "NW", gemeinschaft: "irgendwas" } }, KIRCHE.kirchensteuer), /gemeinschaft/);
+});
+
+test("Beide in der Kirche, aber verschiedene Länder: Der Satz bleibt offen", () => {
+  // Ohne Angabe für Bo gilt der Satz von Ada, mit Bayern (8 %) statt 9 % steht kein Betrag da.
+  const paar = (landBo: string | null) => ehepaar("18000,00", "18000,00", true, true, { land: "NW", ganzesJahr: true }, "6090,00", "evangelisch", landBo).kirchensteuerKapital?.betragCent;
+  assert.equal(paar("NW"), paar(null));
+  assert.notEqual(paar("NW"), null);
+  assert.equal(paar("BY"), null);
+});
+
+test("Der Hinweis auf das Kirchgeld steht nur bei einem Kirchenmitglied ab 50.000 €", () => {
+  const hinweis = (bo: string, boKirche: boolean) => ehepaar("10000,00", bo, true, boKirche, inLand("SN")).hinweise.some((h) => h.includes("besondere Kirchgeld"));
+  assert.deepEqual([hinweis("60000,00", false), hinweis("20000,00", false), hinweis("60000,00", true)], [true, false, false]);
+  // Römisch-katholisch in Nordrhein-Westfalen gibt es keins, in Hamburg ist es für andere Gemeinschaften ab 30.000 € nicht ausgeschlossen.
+  const je = (land: string, kirche: string, bo: string) => ehepaar("10000,00", bo, true, false, inLand(land), "6090,00", kirche).hinweise.some((h) => h.includes("besondere Kirchgeld"));
+  assert.deepEqual([je("NW", "katholisch", "60000,00"), je("HH", "andere", "20000,00"), je("HH", "evangelisch", "20000,00")], [false, true, false]);
 });
 
 const EUR = { waehrung: "EUR" };
@@ -596,8 +738,9 @@ const fondskapital = (rest: Felder): string => kapital("Ada", {
   ausschluss: { ...JSON.parse(lies("anlage-kap-2026.json")).ausschluss, fondsImAuslandsdepot: true }, fondsAusschluss: Object.fromEntries(Object.keys(ANLAGE_KAP_INV_AUSSCHLUESSE).map((k) => [k, false])),
 });
 const OHNE: Felder = {};
-const fondspaar = (ada: string, bo: string, rest: Felder = KIRCHE, mehr: Felder = {}, ...weitere: string[]): Einkommensteuer => rechne(2026, {
-  veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: rest !== OHNE }), person({ name: "Bo", anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })], ...mehr,
+/** `gemeinschaft` in `rest` gilt für Ada, null lässt die Angabe weg. */
+const fondspaar = (ada: string, bo: string, { gemeinschaft = "evangelisch", ...rest }: Felder = KIRCHE, mehr: Felder = {}, ...weitere: string[]): Einkommensteuer => rechne(2026, {
+  veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: "kirchensteuer" in rest, kirche: "kirchensteuer" in rest && gemeinschaft ? { land: (rest["kirchensteuer"] as Felder)["land"], gemeinschaft, ...VOLL } : null }), person({ name: "Bo", anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })], ...mehr,
 }, betrieb(2026, ada), betrieb(2026, bo, FREI, "Bo (erfunden)"), fondskapital(rest), ...weitere);
 test("Fonds im ausländischen Depot und Kirchensteuer, Paar mit einem Kirchenmitglied", () => {
   // Fester Satz: (4.090 - 400) / 4,09 = 902,20, in vollen Euro 902. 9 % = 81,18, Soli 49,61
@@ -638,9 +781,11 @@ test("Eigenes Denkmal, Kirche und Fonds im ausländischen Depot, Paar mit einem 
   assert.deepEqual([tarif.zuVersteuernCent, tarif.kapital?.besteuerung, tarif.auslaendischeSteuerCent, tarif.kirchensteuerKapital?.betragCent], [3401800, "tarif", 10000, 1088]);
   // 856 + 902 + 49,61 + 81,18 - 1.602 - 10,88 = 275,91
   assert.equal(tarif.kapital?.ersparnisCent, 27591);
-  // Kirchgeld ab 50.000 €: 50.000 - 72 + 4.090 = 54.018 liegt darüber, mit dem Haus sind es 47.268. Nur dann ist klar, was günstiger ist.
+  // Kirchgeld ab 50.000 €: 50.000 - 72 + 4.090 = 54.018 liegt darüber, mit dem Haus sind es 47.268.
+  // Ohne Haus: 5.682 + 902 + 49,61 + 81,18 - 6.678 = 36,79, minus 96 Kirchgeld: Der feste Satz gilt. Ist die Kirche nicht bekannt, bleibt es offen.
   // Mit Haus: Steuer auf 43.178 = 3.936 und auf 47.268 = 4.984, minus 100. Kirche 9 % × 4.884 × 271 / (271 + 7.209) = 15,93. 3.936 + 902 + 49,61 + 81,18 - 4.884 - 15,93 = 68,86
-  bricht(() => fondspaar("10000,00", "40000,00"), /Günstigerprüfung.*euer Land/);
+  assert.equal(fondspaar("10000,00", "40000,00").kapital?.besteuerung, "abgeltung");
+  bricht(() => fondspaar("10000,00", "40000,00", { ...KIRCHE, gemeinschaft: null }), /Günstigerprüfung.*eurer Kirchensteuer/);
   assert.deepEqual([fondspaar("10000,00", "40000,00", KIRCHE, HAUS).zuVersteuernCent, fondspaar("10000,00", "40000,00", KIRCHE, HAUS).kapital?.ersparnisCent], [4726800, 6886]);
   // Fester Satz: Steuer, Soli und Kirchensteuer der Fonds bleiben gleich.
   const [mit, ohne] = [fondspaar("60000,00", "60000,00", KIRCHE, HAUS), fondspaar("60000,00", "60000,00")];
@@ -675,12 +820,12 @@ test("Kirche, Kapital im Tarif und Abzug für Riester zusammen: Die Zulage gehö
 });
 
 /** Bo, geboren 1950, hat Rente, Pension, eine kleine Praxis und die Kapitalerträge (6.090 − 2.000 = 4.090). Ada arbeitet und zahlt in Riester ein. */
-const ruhestand = (ada: string, mehr: Felder, adaKirche: boolean, ...weitere: string[]): Einkommensteuer => {
+const ruhestand = (ada: string, { kirche = { land: "NW", gemeinschaft: "evangelisch", ...VOLL }, ...mehr }: Felder, adaKirche: boolean, ...weitere: string[]): Einkommensteuer => {
   const rente = { ...JSON.parse(lies("anlage-r-2025.json")), jahr: 2026, name: "Bo", renten: [{ name: "Altersrente", art: "gesetzlich", beginn: "2015-07-01", rentenbetrag: "12000,00", anpassungsbetrag: "3000,00", vorhergehende: null }], vorsorge: { kranken: "900,00", pflege: "300,00", erstattet: "0,00", zuschuss: "0,00" } };
   const pension = lohn(2026, "4800,00", { versorgung: { betrag: "4800,00", bemessungsgrundlage: "4800,00", jahr: 2015 } }, "Bo");
   return rechne(2026, {
     veranlagung: "zusammen", personen: [person({ anlagen: mitBetrieb, kirchensteuerpflichtig: adaKirche }), person({
-      name: "Bo", geboren: "1950-03-10", kirchensteuerpflichtig: true, krankheitskostenAnspruch: true, krankenversicherung: { ...KRANKEN, art: "gesetzlich", krankengeld: false },
+      name: "Bo", geboren: "1950-03-10", kirchensteuerpflichtig: true, kirche: adaKirche ? null : kirche, krankheitskostenAnspruch: true, krankenversicherung: { ...KRANKEN, art: "gesetzlich", krankengeld: false },
       anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)", lohn: true, rente: true, kapital: true },
     })], ...mehr,
   }, betrieb(2026, ada), betrieb(2026, "1000,00", FREI, "Bo (erfunden)"), JSON.stringify(rente), pension, kapital("Bo", { ...KIRCHE, veranlagung: "zusammen" }, "6090,00"), ...weitere);
@@ -696,9 +841,9 @@ test("Rente, Pension, Altersentlastung, Riester, Kapital, Kirche und Denkmal zus
   // Riester: 1.292 - 876 = 416 gespart, 175 Zulage
   assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.anlageAv?.zusaetzlichCent], ["abzug", 41600, 24100]);
   // Kirche in Nordrhein-Westfalen nach der Summe der Einkünfte, ohne Altersentlastung: Ada 24.000, Bo 13.204 und 17.294
-  // 1.051 × 916 / (916 + 2.587) - 495 × 126 / (126 + 2.587) = 274,83 - 22,99. 9 % = 22,67
-  // Fest kostet das Kapital 1.000 + 55 + 90. 495 + 1.145 - 1.051 - 22,67 = 566,33
-  assert.deepEqual([e.kapital?.besteuerung, e.kapital?.ersparnisCent, e.kirchensteuerKapital?.betragCent], ["tarif", 56633, 2267]);
+  // 1.051 × 916 / (916 + 2.587) = 274,83 und 495 × 126 / (126 + 2.587) = 22,99. Davon 9 %: 24,73 - 2,07 = 22,66
+  // Fest kostet das Kapital 1.000 + 55 + 90. 495 + 1.145 - 1.051 - 22,66 = 566,34
+  assert.deepEqual([e.kapital?.besteuerung, e.kapital?.ersparnisCent, e.kirchensteuerKapital?.betragCent], ["tarif", 56634, 2266]);
   // Ohne Riester: 676 + 1.145 - 1.292 - 9 % × (1.292 × 916 / 3.503 - 676 × 126 / 2.713) = 501,42
   const ohne = ruhestand("24000,00", HAUS, false);
   assert.deepEqual([ohne.zuVersteuernCent, ohne.einkommensteuerCent, ohne.kapital?.ersparnisCent, ohne.kirchensteuerKapital?.betragCent], [3213200, 129200, 50142, 2758]);
@@ -746,33 +891,81 @@ test("Rente ohne Lohn: Kapitalerträge im Tarif machen keine Pflicht zur Erklär
 });
 
 test("Altersentlastung, Kirchgeld und Aufteilung der Kirchensteuer", () => {
-  // Kirchgeld ab 50.000 € zu versteuern: 59.094 - 1.140 - 1.200 - 72 - 6.750 = 49.932. Mit 100 € mehr sind es 50.032, dann ist offen, was günstiger ist.
+  // Kirchgeld ab 50.000 € zu versteuern: 59.094 - 1.140 - 1.200 - 72 - 6.750 = 49.932. Mit 100 € mehr sind es 50.032.
   const unter = ruhestand("41800,00", HAUS, false);
   assert.deepEqual([unter.zuVersteuernCent, unter.kapital?.besteuerung, unter.kapital?.ersparnisCent], [4993200, "tarif", 26411]);
-  bricht(() => ruhestand("41900,00", HAUS, false), /Günstigerprüfung.*euer Land/);
+  // 96 Kirchgeld statt 4.874 × 126 / (126 + 7.817) = 77,32, davon 9 % = 6,96: 89,04 mehr. 4.874 + 1.145 - 5.708 - 89,04 = 221,96. Ohne „kirche“ ist es mindestens so viel.
+  const ueber = [ruhestand("41900,00", HAUS, false), ruhestand("41900,00", { ...HAUS, kirche: null }, false)];
+  assert.deepEqual(ueber.map((e) => [e.zuVersteuernCent, e.kapital?.ersparnisCent, e.kapital?.ersparnisMindestens, e.kirchensteuerKapital?.betragCent]), [[5003200, 22196, undefined, 8904], [5003200, 22196, true, null]]);
+  // 70.000: 81.692 und 84.882, dazwischen steigt das Kirchgeld um 120. 14.956 + 1.145 - 15.984 = 117 ist weniger, der feste Satz gilt. Ohne „kirche“ ist es offen.
+  assert.equal(ruhestand("70000,00", {}, false).kapital?.besteuerung, "abgeltung");
+  bricht(() => ruhestand("70000,00", { kirche: null }, false), /Günstigerprüfung.*eurer Kirchensteuer/);
   // Ada ist in der Kirche und hat das Kapital, Bo ist 76. Einkünfte 20.000 und 16.090, Bo 24 %, höchstens 1.140. Steuer 1.878 und 2.864
   const paar = (land: string): Einkommensteuer => rechne(2026, {
     veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: true }), person({ name: "Bo", geboren: "1950-03-10", anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })],
   }, betrieb(2026, "20000,00"), betrieb(2026, "16000,00", FREI, "Bo (erfunden)"), kapital("Ada", { veranlagung: "zusammen", kirchensteuer: { land, ganzesJahr: true } }, "6090,00"));
   // Nach der Summe der Einkünfte (Nordrhein-Westfalen, Sachsen): 87,01. 1.878 + 1.145 - 2.864 - 87,01 = 71,99
-  for (const land of ["NW", "SN"]) assert.deepEqual([paar(land).kapital?.ersparnisCent, paar(land).kirchensteuerKapital?.betragCent], [7199, 8701]);
-  // Anderswo kann der Gesamtbetrag der Einkünfte zählen, also nach der Altersentlastung: 88,76. Dann spart es mindestens 70,24.
-  assert.deepEqual([paar("RP").kapital?.ersparnisCent, paar("RP").kapital?.ersparnisMindestens, paar("RP").kirchensteuerKapital?.betragCent], [7024, true, null]);
+  for (const land of ["NW", "SN", "HE", "RP"]) assert.deepEqual([paar(land).kapital?.ersparnisCent, paar(land).kirchensteuerKapital?.betragCent], [7199, 8701], land);
+  // Im Saarland zählt der Gesamtbetrag der Einkünfte, also nach der Altersentlastung: 88,76. 1.878 + 1.145 - 2.864 - 88,76 = 70,24
+  assert.deepEqual([paar("SL").kapital?.ersparnisCent, paar("SL").kirchensteuerKapital?.betragCent], [7024, 8876]);
+  // In Bremen ist offen, was zählt. Dann spart es mindestens 70,24.
+  assert.deepEqual([paar("HB").kapital?.ersparnisCent, paar("HB").kapital?.ersparnisMindestens, paar("HB").kirchensteuerKapital?.betragCent], [7024, true, null]);
+});
+
+test("Zwei in Rente, eine Person in der Kirche, Kapitalerträge: Altersentlastung, Aufteilung und Kirchgeld passen zusammen", () => {
+  const rente = (name: string, rentenbetrag: string): string => JSON.stringify({
+    ...JSON.parse(lies("anlage-r-2025.json")), jahr: 2026, name, renten: [{ name: "Altersrente", art: "gesetzlich", beginn: "2015-07-01", rentenbetrag, anpassungsbetrag: "3000,00", vorhergehende: null }],
+    vorsorge: { kranken: "0,00", pflege: "0,00", erstattet: "0,00", zuschuss: "0,00" },
+  });
+  // Beide 1950 geboren. Ada ist in der Kirche und hat die Kapitalerträge (4.090), Bo hat noch eine kleine Praxis.
+  const paar = (adaRente: string, boRente: string, praxis: string, land: string): Einkommensteuer => rechne(2026, { veranlagung: "zusammen", personen: [
+    person({ geboren: "1950-06-15", kirchensteuerpflichtig: true, kirche: { land, gemeinschaft: "evangelisch", ...VOLL }, anlagen: { ...ANLAGEN, rente: true, kapital: true } }),
+    person({ name: "Bo", geboren: "1950-03-10", anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)", rente: true } }),
+  ] }, rente("Ada", adaRente), rente("Bo", boRente), betrieb(2026, praxis, FREI, "Bo (erfunden)"), kapital("Ada", { veranlagung: "zusammen", kirchensteuer: { land, ganzesJahr: true } }, "6090,00"));
+  const werte = (e: Einkommensteuer) => [e.zuVersteuernCent, e.altersentlastungCent, e.kapital?.besteuerung, e.kapital?.ersparnisCent, e.kirchensteuerKapital?.betragCent];
+
+  // Ada: 20.000 × 70 % + 3.000 - 102 = 16.898, mit Kapital 20.988. Bo: 9.000 × 70 % + 3.000 - 102 = 9.198, mit Praxis 17.198
+  // Altersentlastung: Bo 24 % von 8.000, höchstens 1.140. Ada 0 mit festem Satz, im Tarif 24 % von 4.090 = 982
+  // Zu versteuern 34.096 - 1.140 - 72 = 32.884 und + 4.090 - 982 = 35.992. Steuer 1.452 und 2.164
+  // Nach der Summe der Einkünfte: 2.164 × 1.816 / (1.816 + 894) = 1.450,11 und 1.452 × 826 / (826 + 894) = 697,30. 9 %: 130,51 - 62,76 = 67,75
+  // 1.452 + 1.145 - 2.164 - 67,75 = 365,25
+  const wenig = (land: string): Einkommensteuer => paar("23000,00", "12000,00", "8000,00", land);
+  assert.deepEqual(werte(wenig("NW")), [3599200, 212200, "tarif", 36525, 6775]);
+  // Saarland nach dem Gesamtbetrag: Ada 16.898 und 20.006, Bo 16.058. 2.164 × 1.572 / (1.572 + 645) = 1.534,42 und 1.452 × 826 / (826 + 645) = 815,32. 9 %: 138,10 - 73,38 = 64,72
+  assert.deepEqual(werte(wenig("SL")), [3599200, 212200, "tarif", 36828, 6472]);
+  // Bremen: eines von beiden
+  assert.deepEqual([...werte(wenig("HB")), wenig("HB").kapital?.ersparnisMindestens], [3599200, 212200, "tarif", 36525, null, true]);
+
+  // Kirchgeld ab 50.000 €, jeder Weg mit seiner eigenen Altersentlastung. Renten getauscht: Ada 9.198, Bo 16.898 und die Praxis
+  const viel = (praxis: string): Einkommensteuer => paar("12000,00", "23000,00", praxis, "NW");
+  // 22.000: fest 46.884, im Tarif 49.992, mit der kleinen Altersentlastung wären es 50.974. Kein Kirchgeld. 4.884 + 1.145 - 5.698 - 10,18 = 320,82
+  assert.deepEqual(werte(viel("22000,00")), [4999200, 212200, "tarif", 32082, 1018]);
+  // 22.100: fest 46.984, im Tarif 50.092, also 96 Kirchgeld. Ada hat ohne Kapital keine Steuer. 4.910 + 1.145 - 5.724 - 96 = 235
+  assert.deepEqual(werte(viel("22100,00")), [5009200, 212200, "tarif", 23500, 9600]);
+  // 25.200: fest 50.084, mit der großen Altersentlastung wären es 49.102. Im Tarif 53.192. Kirchgeld auf beiden Wegen: 5.722 + 1.145 - 6.554 = 313
+  assert.deepEqual(werte(viel("25200,00")), [5319200, 212200, "tarif", 31300, 0]);
 });
 
 test("Kirche und Riester: Ein Weg, dessen Kirchensteuer offen ist, hält nur auf, wenn er zählt", () => {
-  const unklar = /Günstigerprüfung.*euer Land/;
-  // Ohne Abzug 50.018 €, also Kirchgeld möglich. Mit Abzug 47.918: 5.177 + 49,61 + 81,18 fest, im Tarif 5.229 + 85,64. Der feste Satz ist besser.
-  bricht(() => fondspaar("20000,00", "26000,00"), unklar);
-  const e = fondspaar("20000,00", "26000,00", KIRCHE, {}, riester(2026));
-  assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.kapital?.besteuerung, e.einkommensteuerCent], ["abzug", 53800, "abgeltung", 517700]);
+  const unklar = /Günstigerprüfung.*eurer Kirchensteuer/;
+  // Katholisch in Rheinland-Pfalz: Kirchgeld je nach Bistum
+  const RP = { kirchensteuer: { land: "RP", ganzesJahr: true }, gemeinschaft: "katholisch" };
+  // Ohne Abzug im Tarif 51.018 €, also Kirchgeld möglich: 4.896 + 902 + 49,61 + 81,18 - 5.870 = 58,79, minus 21,87 oder minus 96.
+  bricht(() => fondspaar("10000,00", "37000,00", RP), unklar);
+  // Mit Abzug 48.918, kein Kirchgeld: 4.354 + 902 + 49,61 + 81,18 - 5.316 = 70,79, minus 9 % × (5.316 + 175) × 271 / 6.547 = 20,46. Der Tarif gilt: 5.316 + 175 = 5.491. Erspart 5.870 - 5.316 = 554
+  const e = fondspaar("10000,00", "37000,00", RP, {}, riester(2026));
+  assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.kapital?.besteuerung, e.einkommensteuerCent, e.kirchensteuerKapital?.betragCent], ["abzug", 55400, "tarif", 549100, 2046]);
   assert.match(e.hinweise.join(), /steht fest\. Wie viel der Abzug genau spart/);
-  // Umgekehrt: Der Weg mit Abzug ist offen. Zählt er, bricht es ab.
-  assert.equal(fondspaar("8000,00", "48000,00").kapital?.besteuerung, "abgeltung");
-  bricht(() => fondspaar("8000,00", "48000,00", KIRCHE, {}, riester(2026)), unklar);
-  // Mit drei Kindern ist die Zulage von 1.075 € besser als 574 € Ersparnis (8.398 - 7.824), dann zählt er nicht.
-  const kinder = ["Lea", "Tim", "Mia"].map((name) => kind({ name }));
-  const zulage = fondspaar("8000,00", "48000,00", { kirchensteuer: { land: "RP", ganzesJahr: true } }, { kinder }, riester(2026, "1025,00", "Bo", "53000,00", kinder));
+  // Mit bekannter Kirche: 20.000 und 26.000, ohne Abzug 50.018: 4.638 + 902 + 49,61 + 81,18 - 5.606 - 90,16 ist negativ. Mit Abzug 47.918 auch. Erspart 4.638 - 4.100 = 538
+  assert.equal(fondspaar("20000,00", "26000,00").kapital?.besteuerung, "abgeltung");
+  const klar = fondspaar("20000,00", "26000,00", KIRCHE, {}, riester(2026));
+  assert.deepEqual([klar.anlageAv?.guenstiger, klar.anlageAv?.ersparnisCent, klar.kapital?.besteuerung, klar.einkommensteuerCent], ["abzug", 53800, "abgeltung", 517700]);
+  // Umgekehrt: Der Weg mit Abzug ist offen, 6.726 + 1.032,79 - 7.750 = 8,79, minus 0 oder minus 60 Kirchgeld. Zählt er, bricht es ab.
+  assert.equal(fondspaar("8000,00", "48000,00", RP).kapital?.besteuerung, "abgeltung");
+  bricht(() => fondspaar("8000,00", "48000,00", RP, {}, riester(2026)), unklar);
+  // Mit zwei Kindern ist die Zulage von 775 € besser als 574 € Ersparnis (7.300 - 6.726), dann zählt er nicht.
+  const kinder = ["Lea", "Tim"].map((name) => kind({ name }));
+  const zulage = fondspaar("8000,00", "48000,00", { kirchensteuer: inLand("SL"), gemeinschaft: "andere" }, { kinder }, riester(2026, "1345,00", "Bo", "53000,00", kinder));
   assert.deepEqual([zulage.anlageAv?.guenstiger, zulage.anlageAv?.ersparnisCent, zulage.kapital?.besteuerung], ["zulage", 57400, "abgeltung"]);
 });
 

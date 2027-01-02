@@ -5,8 +5,9 @@ import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
+import { BUNDESLAENDER, type Bundesland } from "../immobilienkauf/format.ts";
 import {
-  BELASTUNGEN, type Behinderung, EST_AUSSCHLUESSE, EST_FORMAT, type Einkommensteuerangaben, type EstKind, type EstPerson, GEHBEHINDERUNGEN, GRUENDE_AB_18, type Gewerbesteuerangabe, KRANKENVERSICHERUNGEN, type Krankenversicherung,
+  BELASTUNGEN, type Behinderung, EST_AUSSCHLUESSE, EST_FORMAT, type Einkommensteuerangaben, type EstKind, type EstPerson, GEHBEHINDERUNGEN, GRUENDE_AB_18, type Gewerbesteuerangabe, KRANKENVERSICHERUNGEN, type Krankenversicherung, RELIGIONSGEMEINSCHAFTEN,
 } from "./format.ts";
 
 /** Ein Abschnitt, in dem alle Felder gelesen sein müssen */
@@ -71,6 +72,9 @@ function lesePerson(l: HoldingLeser, jahr: number, mindesthebesatz: number): Est
     name: l.text("name"),
     geboren: l.hat("geboren") ? l.tag("geboren") : null,
     kirchensteuerpflichtig: l.antwort("kirchensteuerpflichtig"), aktivrenteUnbeantwortet: false,
+    kirche: l.hat("kirche") && l.roh("kirche") !== null
+      ? abschnitt(l, "kirche", (k) => ({ land: k.auswahl("land", Object.keys(BUNDESLAENDER) as Bundesland[]), gemeinschaft: k.auswahl("gemeinschaft", RELIGIONSGEMEINSCHAFTEN), badWimpfen: k.hat("badWimpfenKatholisch") && k.antwort("badWimpfenKatholisch"), ganzesJahr: k.hat("ganzesJahr") ? k.antwort("ganzesJahr") : null, beitraege: k.hat("beitraegeAndereGemeinschaft") ? k.antwort("beitraegeAndereGemeinschaft") : null }))
+      : null,
     anlagen: abschnitt(l, "anlagen", (a) => {
       if (!a.hat("betrieb")) a.melde("„betrieb“ fehlt: der Name der Firma aus der Buchungsdatei, oder null.");
       const vermietung = namen(a, "vermietung", "„vermietung“ muss eine Liste mit „objekt“ aus jeder Vermietungsdatei sein. Ohne Vermietung [] schreiben.");
@@ -94,6 +98,8 @@ function lesePerson(l: HoldingLeser, jahr: number, mindesthebesatz: number): Est
     hinterbliebenenPauschbetrag: l.antwort("hinterbliebenenPauschbetrag"),
     gewerbesteuer: oderNull(l, "gewerbesteuer", (g) => leseGewerbesteuer(g, mindesthebesatz)),
   };
+  if (p.kirche && !p.kirchensteuerpflichtig) l.melde("„kirche“ ist ausgefüllt, „kirchensteuerpflichtig“ ist aber false. Was stimmt?");
+  if (p.kirche?.badWimpfen && (p.kirche.land !== "BW" || p.kirche.gemeinschaft !== "katholisch")) l.melde("„badWimpfenKatholisch“ gilt nur für das Land BW und die Gemeinschaft „katholisch“.");
   if (p.geboren !== null && jahrVon(p.geboren) > jahr) l.melde(`„geboren“ liegt nach ${jahr}.`);
   if (p.anlagen.rente && p.geboren === null) l.melde("Mit einer Rente fehlt „geboren“, der Geburtstag. Davon hängt der Altersentlastungsbetrag ab (§ 24a EStG).");
   leseAktivrente(l, p, jahr);

@@ -95,8 +95,9 @@ test("Wer in der Kirche ist, kann die Einkommensteuer selbst machen", () => {
   assert.ok(est.nichtUnterstuetzt.some((t) => t.startsWith("Höhe der Kirchensteuer")));
   // Nur bei Paaren mit einem Kirchenmitglied und Anlage KAP kann die Günstigerprüfung offen bleiben.
   const kirche = fragenZu(["est"]).flatMap((f) => f.punkte).filter((p) => /Kirche/.test(p.text)).map((p) => p.text);
-  assert.equal(kirche.length, 1);
-  assert.match(kirche[0]!, /^Nur einer von euch ist in einer Kirche, [^]*Anlage KAP, [^]*50\.000 €[^]*, oder die Kapitalerträge gehören der Person ohne Kirche$/);
+  assert.equal(kirche.length, 5);
+  for (const text of kirche.slice(0, 4)) assert.match(text, /^Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und /);
+  assert.match(kirche[4]!, /^Ihr seid beide in einer Kirche, aber mit verschiedenen Kirchensteuersätzen/);
   assert.deepEqual(stufen(2025, ["est", "anlage-n"]), ["vorsicht", "vorsicht"]);
   for (const [id, hinweise] of Object.entries(NUR_HINWEIS)) for (const h of hinweise) assert.ok(!fragenZu([id]).some((f) => f.punkte.some((p) => p.text.startsWith(h))), `${id}: ${h}`);
 });

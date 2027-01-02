@@ -20,8 +20,8 @@ import { type EstEintragung, eintragungen } from "./eintragungen.ts";
 import { krankengeldHinweise, pflichtMitRente, rentenvorsorge } from "./ruhestand.ts";
 import type { Feststellung } from "../feststellung/feststellung.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
-import type { Einkommensteuerangaben } from "./format.ts";
-import { kirchensteuerAnstieg } from "./kirchensteuer.ts";
+import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
+import { type Bereich, kirchensteuerAnstieg, kirchgeldMoeglichAb } from "./kirchensteuer.ts";
 import { ab, auf, einkunft } from "./runden.ts";
 import { solidaritaetszuschlag, steuerMitProgression } from "./tarif.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./umfang.ts";
@@ -104,6 +104,8 @@ interface Lauf {
   anrechnungenSoli: Anrechnung[];
   /** § 51a Abs. 2 EStG: mit allen Kinderfreibeträgen, ohne § 35 EStG */
   kirchensteuerBasisCent: Cent;
+  /** Zu versteuern, wenn alle Kinderfreibeträge zählen (§ 51a Abs. 2 EStG) */
+  kirchgeldEinkommenCent: Cent;
   /** Tarifliche Steuer, wenn alle Kinderfreibeträge zählen, für Soli und Kirchensteuer */
   tariflichMitFreibetraegenCent: Cent;
 }
@@ -117,7 +119,7 @@ export interface EstKapitalkirchensteuer {
   restCent: Cent | null;
 }
 
-export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" | "anrechnungenSoli" | "kirchensteuerBasisCent" | "tariflichMitFreibetraegenCent" | "nebeneinkuenfteCent">, Omit<EstVorsorge, "gekuerztCent"> {
+export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" | "anrechnungenSoli" | "kirchensteuerBasisCent" | "kirchgeldEinkommenCent" | "tariflichMitFreibetraegenCent" | "nebeneinkuenfteCent">, Omit<EstVorsorge, "gekuerztCent"> {
   art: "einkommensteuer";
   jahr: number;
   /** Alle Personen, mit „und“ verbunden */
@@ -339,9 +341,10 @@ function rechne({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang, k
   const e = ermaessigt(rest, kapital?.ohne.anrechnungen, kapital?.ohne.tariflicheSteuerCent ?? 0);
   const kindergeldCent = summe(kinder.map((k) => (k.freibetragBesser ? k.kindergeldCent : 0)));
   // Für den Soli zählen die Freibeträge immer, auch wenn das Kindergeld besser war (§ 3 Abs. 2 SolzG).
-  const soli = ermaessigt(vorKindern - summe(kinder.map((k) => k.freibetragCent)), kapital?.ohne.anrechnungenSoli, kapital?.ohne.tariflichMitFreibetraegenCent ?? 0);
+  const mitAllenFreibetraegen = vorKindern - summe(kinder.map((k) => k.freibetragCent));
+  const soli = ermaessigt(mitAllenFreibetraegen, kapital?.ohne.anrechnungenSoli, kapital?.ohne.tariflichMitFreibetraegenCent ?? 0);
   return {
-    summeEinkuenfteCent, altersentlastung: entlastung, altersentlastungCent, nebeneinkuenfteCent: Math.max(0, neben - nebenEntlastung), alleinerziehendCent, gesamtbetragCent, kirchensteuerBasisCent: soli.fuerKirche + (av?.zulageCent ?? 0), tariflichMitFreibetraegenCent: soli.tariflich,
+    summeEinkuenfteCent, altersentlastung: entlastung, altersentlastungCent, nebeneinkuenfteCent: Math.max(0, neben - nebenEntlastung), alleinerziehendCent, gesamtbetragCent, kirchensteuerBasisCent: soli.fuerKirche + (av?.zulageCent ?? 0), kirchgeldEinkommenCent: ab(Math.max(mitAllenFreibetraegen, 0)), tariflichMitFreibetraegenCent: soli.tariflich,
     uebrigeSonderausgaben: { spendenCent, kirchensteuerCent, betreuungCent, schulgeldCent, pauschbetrag: gezahlt <= pausch, abziehbarCent: uebrige },
     belastungen: b, einkommenCent, haerteausgleichCent, kinder, zuVersteuernCent,
     progression: e.satz === null ? null : { lohnersatzCent: ersatz, auslandCent: frei, satz: e.satz },
@@ -360,19 +363,33 @@ interface Kapitalweg {
   imTarif: boolean;
   /** Welcher der beiden Wege günstiger ist, hängt vom Kirchensteuerrecht des Landes ab. Das hält nur auf, wenn dieser Weg am Ende zählt. */
   unklar: boolean;
+  /** Mindestens so viel spart der normale Tarif, genau so viel bei `ersparnisGenau`. */
   ersparnis: Cent;
+  ersparnisGenau: boolean;
   /** Um so viel steigt die Kirchensteuer im normalen Tarif */
-  anstieg: { vonCent: Cent; bisCent: Cent };
+  anstieg: Bereich;
 }
 
 const laufVon = (x: Kapitalweg, imTarif: boolean): Lauf => (imTarif && x.tarif ? x.tarif : x.fest);
-const kirchensteuerUnklar = (): SteuernFehler => new SteuernFehler("Günstigerprüfung: Nur eine Person ist in der Kirche, oder ihr habt verschiedene Kirchensteuersätze. Ob der normale Tarif für die Kapitalerträge günstiger ist, hängt hier davon ab, wie euer Land die Kirchensteuer aufteilt und ob es Kirchgeld erhebt. Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden. Das Ergebnis mit festem Satz zeigt der Befehl „anlage-kap“.");
+/** Sagt, welche Angabe fehlt. Fehlt keine, geht der Fall nicht. */
+function kirchensteuerUnklar(personen: readonly EstPerson[]): SteuernFehler {
+  const [mitglied, zweites] = personen.filter((p) => p.kirchensteuerpflichtig);
+  const k = mitglied?.kirche ?? null;
+  const fehlt = zweites ? [] : [
+    ...(k ? [] : ["„land“ (Bundesland)", "„gemeinschaft“ (welche Kirche)"]),
+    ...((k?.ganzesJahr ?? null) === null ? ["„ganzesJahr“ (ob Ehe und Kirche das ganze Jahr galten)"] : []),
+    ...((k?.beitraege ?? null) === null ? ["„beitraegeAndereGemeinschaft“ (ob jemand von euch Beiträge an eine Religionsgemeinschaft ohne Kirchensteuer zahlt)"] : []),
+  ];
+  return new SteuernFehler(`Günstigerprüfung: ${zweites ? "Ihr seid beide in der Kirche, aber euer Kirchensteuersatz oder die Zeit in der Kirche ist verschieden" : "Nur eine Person ist in der Kirche"}. Ob der normale Tarif für die Kapitalerträge günstiger ist, hängt hier von eurer Kirchensteuer ab${zweites ? "" : " und davon, ob ihr Kirchgeld zahlt und wie viel"}. ${fehlt.length > 0
+    ? `Es fehlt in der Einkommensteuerdatei bei ${mitglied?.name ?? "der Person in der Kirche"} unter „kirche“: ${fehlt.join(", ")}. Trag das ein und rechne noch einmal. Bleibt es danach offen, wird der Fall nicht unterstützt.`
+    : "Mit euren Angaben ist das nicht sicher zu entscheiden, der Fall wird nicht unterstützt."} Dann bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden. Das Ergebnis mit festem Satz zeigt der Befehl „anlage-kap“.`);
+}
 
 /**
  * Abzug oder Zulage, wenn es auch Kapitalerträge gibt. Ist bei einem der beiden Wege offen, wie die Kapitalerträge besteuert werden, muss jede Möglichkeit zum selben Ergebnis führen.
  * „ungefaehr“: Die Entscheidung steht fest, die Höhe der Ersparnis hängt aber vom offenen Weg ab.
  */
-function vergleicheAltersvorsorge(av: AnlageAv, ohne: Kapitalweg, mit: Kapitalweg, festSteuer: Cent): { entscheidung: AvEntscheidung; ungefaehr: boolean } {
+function vergleicheAltersvorsorge(av: AnlageAv, ohne: Kapitalweg, mit: Kapitalweg, festSteuer: Cent, a: Einkommensteuerangaben): { entscheidung: AvEntscheidung; ungefaehr: boolean } {
   const offen = ohne.unklar || mit.unklar;
   const stand = (x: Kapitalweg, imTarif: boolean, zulage: Cent): Steuerstand => {
     const lauf = laufVon(x, imTarif);
@@ -382,7 +399,7 @@ function vergleicheAltersvorsorge(av: AnlageAv, ohne: Kapitalweg, mit: Kapitalwe
   };
   const pruefe = (o: boolean, m: boolean): AvEntscheidung => pruefeGuenstiger(av, stand(ohne, o, 0), stand(mit, m, avWerte(av).zulageCent));
   if (!offen) return { entscheidung: pruefe(ohne.imTarif, mit.imTarif), ungefaehr: false };
-  if (ohne.unklar && mit.unklar) throw kirchensteuerUnklar();
+  if (ohne.unklar && mit.unklar) throw kirchensteuerUnklar(a.personen);
   const klar = ohne.unklar ? mit.imTarif : ohne.imTarif;
   // Ein Weg, der abbricht, tritt vielleicht gar nicht ein. Seine Meldung gilt nur, wenn alle abbrechen, sonst liegt es an der offenen Kirchensteuer.
   const wege = ([[klar, klar], [!klar, !klar], ohne.unklar ? [!klar, klar] : [klar, !klar]] as const).map(([o, m]) => {
@@ -395,7 +412,7 @@ function vergleicheAltersvorsorge(av: AnlageAv, ohne: Kapitalweg, mit: Kapitalwe
   });
   const [entscheidung] = wege;
   if (entscheidung instanceof SteuernFehler && wege.every((x) => x instanceof SteuernFehler)) throw entscheidung;
-  if (!entscheidung || entscheidung instanceof SteuernFehler || wege.some((x) => x instanceof SteuernFehler || x.guenstiger !== entscheidung.guenstiger)) throw kirchensteuerUnklar();
+  if (!entscheidung || entscheidung instanceof SteuernFehler || wege.some((x) => x instanceof SteuernFehler || x.guenstiger !== entscheidung.guenstiger)) throw kirchensteuerUnklar(a.personen);
   return { entscheidung, ungefaehr: true };
 }
 
@@ -419,15 +436,24 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   const festSoli = k ? abgerundet(festSteuer, w.wert("soliSatz"), 1) : 0;
   const kirche = k?.kirchensteuer ?? null;
   const festKirche = kirche ? prozent(festSteuer, kirche.satz) : 0;
+  const mitglieder = a.personen.filter((p) => p.kirchensteuerpflichtig);
+  const mitglied = mitglieder.length === 1 ? mitglieder[0] : undefined;
+  // Zwei Mitglieder mit verschiedenen Ländern können verschiedene Sätze haben.
+  const verschiedeneLaender = new Set([...(kirche ? [kirche.land] : []), ...mitglieder.flatMap((p) => p.kirche?.land ?? [])]).size > 1;
   const mitKapital = (x: Eingang): Kapitalweg => {
     const ohne = rechne(x, null);
     const mit = k && k.rechnung.einkuenfteCent > 0
       ? rechne(x, { einkuenfteCent: ab(k.rechnung.einkuenfteCent), auslandCent: k.auslaendischeSteuerCent, kirchensteuerCent: kirche?.einbehaltenCent ?? 0, ohne })
       : null;
-    if (!mit) return { fest: ohne, tarif: null, imTarif: false, unklar: false, ersparnis: 0, anstieg: { vonCent: 0, bisCent: 0 } };
-    const anstieg = kirchensteuerAnstieg({
-      jahr, basisOhneCent: ohne.kirchensteuerBasisCent, basisMitCent: mit.kirchensteuerBasisCent, einkommenCent: mit.einkommenCent, satz: kirche?.satz ?? null, land: kirche?.land ?? null,
-      satzKannAbweichen: kirche !== null && a.personen.length > 1 && kirche.badWimpfen,
+    if (!mit) return { fest: ohne, tarif: null, imTarif: false, unklar: false, ersparnis: 0, ersparnisGenau: true, anstieg: { vonCent: 0, bisCent: 0 } };
+    const { dazu: anstieg, imVergleich } = kirchensteuerAnstieg({
+      jahr, basisOhneCent: ohne.kirchensteuerBasisCent, basisMitCent: mit.kirchensteuerBasisCent, einkommenOhneCent: ohne.kirchgeldEinkommenCent, einkommenMitCent: mit.kirchgeldEinkommenCent,
+      kapitalCent: kirche ? mit.summeEinkuenfteCent - ohne.summeEinkuenfteCent : 0, festeKirchensteuerCent: festKirche,
+      kinderfreibetraege: { cent: summe(ohne.kinder.map((x) => x.freibetragCent)), einseitig: a.kinder.some((x) => x.freibetraege === "halb") },
+      satz: verschiedeneLaender ? null : kirche?.satz ?? null, land: kirche?.land ?? mitglied?.kirche?.land ?? null, gemeinschaft: kirche?.badWimpfen ? "katholisch" : mitglied?.kirche?.gemeinschaft ?? null, badWimpfen: kirche?.badWimpfen || mitglieder.some((p) => p.kirche?.badWimpfen) || (kirche || mitglied?.kirche ? false : null),
+      // Für die Person mit den Kapitalerträgen steht es schon in der Datei zur Anlage KAP. Sind beide in der Kirche, zählt nur ein ausdrückliches Nein.
+      ganzesJahrInDerKirche: mitglieder.every((p) => (kirche && p === kap?.person) || (mitglied ? p.kirche?.ganzesJahr === true : p.kirche?.ganzesJahr !== false)),
+      vollesKirchgeld: mitglied?.kirche?.ganzesJahr === true && mitglied.kirche.beitraege === false,
       personen: a.personen.map((p, i) => {
         const ohneCent = summe(personen[i] ? einzelne(personen[i]) : []);
         const entlastung = (lauf: Lauf): Cent => summe(lauf.altersentlastung.filter((x) => x.name === p.name).map((x) => x.betragCent));
@@ -435,19 +461,19 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
       }),
     });
     const vorKirche = ohne.einkommensteuerCent + ohne.solidaritaetszuschlagCent + festSteuer + festSoli + festKirche - mit.einkommensteuerCent - mit.solidaritaetszuschlagCent;
-    const ersparnis = vorKirche - anstieg.bisCent;
-    return { fest: ohne, tarif: mit, imTarif: ersparnis > 0, unklar: ersparnis > 0 !== vorKirche - anstieg.vonCent > 0, ersparnis, anstieg };
+    const ersparnis = vorKirche - imVergleich.bisCent;
+    return { fest: ohne, tarif: mit, imTarif: ersparnis > 0, unklar: ersparnis > 0 !== vorKirche - imVergleich.vonCent > 0, ersparnis, ersparnisGenau: imVergleich.vonCent === imVergleich.bisCent, anstieg };
   };
   const ohneAbzug = mitKapital(eingang);
 
   // Altersvorsorge: Zulage oder Abzug, der bessere Weg zählt (§ 10a Abs. 2 EStG). Verglichen wird nur die Einkommensteuer, ohne Soli und Kirchensteuer.
   const av = altersvorsorge && berechneAnlageAv({ ...altersvorsorge, zuVersteuerndesEinkommen: null });
   const mitAbzug = av && mitKapital({ ...eingang, av: avWerte(av) });
-  const vergleich = av && mitAbzug && vergleicheAltersvorsorge(av, ohneAbzug, mitAbzug, festSteuer);
+  const vergleich = av && mitAbzug && vergleicheAltersvorsorge(av, ohneAbzug, mitAbzug, festSteuer, a);
   const entscheidung = vergleich && vergleich.entscheidung;
   const weg = mitAbzug && entscheidung?.guenstiger === "abzug" ? mitAbzug : ohneAbzug;
-  if (weg.unklar) throw kirchensteuerUnklar();
-  const { imTarif, ersparnis, anstieg } = weg;
+  if (weg.unklar) throw kirchensteuerUnklar(a.personen);
+  const { imTarif, ersparnis, ersparnisGenau, anstieg } = weg;
   const lauf = laufVon(weg, imTarif);
   const einkommensteuerCent = lauf.einkommensteuerCent + (imTarif ? 0 : festSteuer);
   const soli = lauf.solidaritaetszuschlagCent + (imTarif ? 0 : festSoli);
@@ -476,8 +502,8 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
     steuer: anteilJe[i]?.find((s) => s.beteiligung === f.name) ?? null,
   })));
   const nichtZugeordnet = ausFeststellung(anlagen, (f) => f.nichtZugeordnet);
-  const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0), ...(imTarif && !genau ? { ersparnisMindestens: true as const } : {}) };
-  const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, kirchensteuerBasisCent: _basis, tariflichMitFreibetraegenCent: _tariflich, nebeneinkuenfteCent: _neben, ...werte } = lauf;
+  const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0), ...(imTarif && !ersparnisGenau ? { ersparnisMindestens: true as const } : {}) };
+  const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, kirchensteuerBasisCent: _basis, kirchgeldEinkommenCent: _kirchgeld, tariflichMitFreibetraegenCent: _tariflich, nebeneinkuenfteCent: _neben, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
     art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...nichtZugeordnet], offen: [...nichtZugeordnet, ...offenePunkte(anlagen, steuern), ...(av?.offen ?? [])], personen, denkmal,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
@@ -625,6 +651,15 @@ function kirchenhinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, anl
 }
 
 function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkommensteuerangaben, anlagen: readonly Personenanlagen[]): string[] {
+  const [mitglied, zweites] = a.personen.filter((p) => p.kirchensteuerpflichtig);
+  const kirche = mitglied?.kirche ?? null;
+  const kapKirche = anlagen.find((p) => p.person === mitglied)?.kapital?.kirchensteuer ?? null;
+  const kirchgeldAb = mitglied && !zweites && a.personen.length > 1
+    ? kirchgeldMoeglichAb({ jahr: e.jahr, land: kirche?.land ?? kapKirche?.land ?? null, gemeinschaft: kirche?.gemeinschaft ?? (kapKirche?.badWimpfen ? "katholisch" : null), badWimpfen: kirche?.badWimpfen ?? kapKirche?.badWimpfen ?? null })
+    : null;
+  // Die Person mit den Kapitalerträgen hat es schon in der Datei zur Anlage KAP beantwortet.
+  const ganzesJahrAngenommen = zweites && (e.kapital?.einkuenfteCent ?? 0) > 0
+    ? anlagen.filter((p) => !p.kapital && (p.person.kirche?.ganzesJahr ?? null) === null).map((p) => p.person.name) : [];
   const lohnkirche = summe(anlagen.map((p) => p.lohn?.kirchensteuerCent ?? 0));
   const halb = a.kinder.some((k) => k.freibetraege === "halb");
   // Steuerklasse 6 allein beweist nicht, dass es mehrere Arbeitgeber gleichzeitig gab.
@@ -645,7 +680,9 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...(a.personen.some((p) => p.kirchensteuerpflichtig) ? [e.kirchensteuerKapital && e.kirchensteuerKapital.betragCent !== null
       ? "Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer auf das übrige Einkommen. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis. Enthalten ist nur die Kirchensteuer auf die Kapitalerträge."
       : "Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis."] : []),
+    ...(kirchgeldAb !== null && e.zuVersteuernCent >= kirchgeldAb ? ["Nur einer von euch ist in der Kirche. Je nach Land und Kirche kann statt der Kirchensteuer das besondere Kirchgeld gelten, wenn es höher ist. Ob Kirchensteuer auf Kapitalerträge dann dazukommt oder angerechnet wird, steht im Kirchensteuergesetz des Landes. Das Kirchgeld fehlt im Ergebnis."] : []),
     ...kirchenhinweise(e, anlagen),
+    ...ganzesJahrAngenommen.map((name) => `Annahme: ${name} war das ganze Jahr in der Kirche. Stimmt das nicht, kann für die Kapitalerträge eine andere Besteuerung günstiger sein. Trag dann bei ${name} unter „kirche“ „ganzesJahr“ mit false ein, mit „land“ und „gemeinschaft“, und rechne noch einmal.`),
     ...(lohnkirche > auf(a.kirchensteuer.gezahlt) ? [`Vom Lohn wurden ${alsText(lohnkirche)} Kirchensteuer einbehalten. Unter „kirchensteuer“ steht weniger. Einbehaltene Kirchensteuer gehört dort dazu.`] : []),
     ...(e.freiwilligBis ? ["Nur mit Lohn ist die Erklärung oft freiwillig. In deinen Angaben zeigt nichts eine Pflicht, aber nicht alle Gründe stehen dort. Pflicht ist sie z. B. auch bei Steuerklasse IV mit Faktor, einem Freibetrag für den Lohnsteuerabzug oder Kapitalerträgen ohne deutschen Steuerabzug, die hier fehlen (§ 46 Abs. 2, § 32d Abs. 3 EStG). Dann gilt die frühere Frist."] : []),
     ...(e.kapital?.besteuerung === "tarif" ? ["Der normale Tarif für Kapitalerträge gilt nur auf Antrag. Setz dafür die Auswahl in der Anlage KAP und gib dort alle Kapitalerträge an, auch die mit Steuerabzug."] : []),
