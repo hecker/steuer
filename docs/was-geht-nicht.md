@@ -160,9 +160,10 @@
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
-- Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, das Jahr des Auszugs, Einzug in einem späteren Jahr als dem der Fertigstellung (nur für dieses Jahr), teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004
+- Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, Kauf mit Arbeiten, die nicht erst nach dem Kaufvertrag begannen, das Jahr des Auszugs, Einzug in einem späteren Jahr als dem der Fertigstellung (nur für dieses Jahr), teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004
 - Höhe der Kirchensteuer auf dein übriges Einkommen, auch Kappung, Mindestbetrag und besonderes Kirchgeld. Gezahlte Kirchensteuer wird abgezogen, die neue wird nach Landesrecht festgesetzt. Gerechnet wird nur die Kirchensteuer auf Kapitalerträge
-- Günstigerprüfung bei Paaren mit nur einem Kirchenmitglied, wenn das Ergebnis vom Kirchgeld abhängt (ab 50.000 € gemeinsamem Einkommen) oder davon, wie das Land die Kirchensteuer aufteilt. Die Aufteilung ist für Bayern, Hessen, Nordrhein-Westfalen und Sachsen bekannt
+- Günstigerprüfung bei Paaren mit nur einem Kirchenmitglied, wenn das Ergebnis vom Kirchgeld abhängt (ab 50.000 € gemeinsamem Einkommen) oder davon, wie das Land die Kirchensteuer aufteilt. Die Aufteilung ist für Bayern, Hessen, Nordrhein-Westfalen und Sachsen bekannt, und nur wenn die Kapitalerträge der Person in der Kirche gehören
+- Seltene Fälle mit Anlage AV: Durch den Abzug wechseln die Kapitalerträge zwischen festem Satz und normalem Tarif oder ein Kind zwischen Freibetrag und Kindergeld, und davon hängt ab, ob Zulage oder Abzug besser ist. Das merkt erst die Rechnung, dann bricht sie ab
 - Beiträge zu Kapitallebens- und Rentenversicherungen aus der Zeit vor 2005
 - Beiträge an Versicherer im Ausland
 - Gewerbesteuer bei mehreren Gemeinden und in den anderen Fällen, in denen der Befehl „gewerbesteuer“ abbricht, außer mit Werten aus den Bescheiden
@@ -964,6 +965,7 @@
 - Basisrente (Rürup) und betriebliche Altersversorgung ohne Riester-Förderung
 - Ob sich ein Vertrag oder ein Wechsel zum neuen Recht lohnt
 - Mehr als zwei Verträge mit Beiträgen nach neuem Recht
+- Nur über den Partner gefördert (mittelbar) und mehr als ein Vertrag
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
