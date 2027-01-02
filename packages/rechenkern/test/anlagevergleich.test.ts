@@ -143,7 +143,7 @@ test("Geld schon in der Holding: drei Wege aus demselben Betrag", () => {
   // Fällt der Kurs, ist die Einlage zum Teil weg. Die Holding besteht aber weiter, deshalb zählt der Verlust noch nicht
   const verlust = rechne("aktien", { herkunft: "holding", kursentwicklung: "-10" });
   // 73.888,75 × 90 % = 66.499,88. Einkommen 2.216,66 − 1.000 = 1.216,66: KSt 182, Soli 10,01, Gewerbesteuer 42 × 4 = 168 → 67.356,53
-  assert.deepEqual([verlust.holding.anteilsverlust, verlust.einlage?.privatAusgeschuettetCent, verlust.einlage?.anteilsverlust], [null, 6_735_653, { verlustCent: 653_222, gespartCent: 0, nichtGerechnetCent: 653_222 }]);
+  assert.deepEqual([verlust.holding.anteilsverlust, verlust.einlage?.privatAusgeschuettetCent, verlust.einlage?.anteilsverlust], [null, 6_735_653, { verlustCent: 653_222, gespartCent: 0 }]);
   assert.ok(verlust.hinweise.some((h) => /besteht sie weiter/.test(h)));
   bricht(() => rechne("aktien", { herkunft: "holding" }, { gruendungskosten: "1,00" }), /gibt es sie schon/);
 });

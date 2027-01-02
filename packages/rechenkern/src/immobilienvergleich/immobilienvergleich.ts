@@ -4,7 +4,7 @@ import { type Tag, plusMonate, plusTage, tagAlsText } from "../gemeinsam/datum.t
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
-import { ANTEILSVERLUST_QUELLEN, type Anteilsverlust, anteilsverlust } from "../holding/anteilsverlust.ts";
+import { ANTEILSVERLUST_QUELLEN, type Anteilsverlust, SATZ_BEI_VERLUST, anteilsverlust } from "../holding/anteilsverlust.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
 import { abgerundet, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, verlustabzug } from "../holding/steuern.ts";
 import { linearerSatz } from "../vermietung/anlagev.ts";
@@ -228,8 +228,11 @@ function rechneFirma(g: Grundlage, firma: Vermieterfirma, kuerzung: Kuerzung, da
   const steuerAusschuettung = abgeltungsteuer(ausschuettung, d.privat.freierPauschbetrag, saetze);
   const steuerTeileinkuenfte = teileinkuenftesteuer(ausschuettung, d.privat.steuersatzAusschuettung, g);
   // Den Verlust hat die Person mit der Firma, in die sie eingezahlt hat. Verliert nur die GmbH unter der Holding, mindert das deren Steuer nicht (§ 8b Abs. 3 Satz 3 KStG).
-  const { steuersatzAusschuettung: steuersatz, solidaritaetszuschlag, verlusteVerrechenbar: verrechenbar } = d.privat;
-  const verlust = anteilsverlust(eingezahlt - bleibt, { beteiligung: 100 * EIN_PROZENT, steuersatz, solidaritaetszuschlag, verrechenbar }, saetze);
+  const { steuersatzAusschuettung: steuersatz, solidaritaetszuschlag, verlusteVerrechenbar } = d.privat;
+  if (bleibt < eingezahlt && d.holdingAmEnde === null) {
+    throw new SteuernFehler(`Aus der ${darueber ? "GmbH und ihrer Holding" : "Holding"} kommt am Ende weniger zurück, als du eingezahlt hast: ${alsText(eingezahlt - bleibt)} Verlust${kuerzung === "keine" ? " ohne erweiterte Kürzung" : ""}. Ob er deine Steuer senkt, hängt davon ab, was aus der Holding wird (§ 17 Abs. 4 EStG). Trag „holdingAmEnde“ ein: "aufgeloest", wenn du sie neu für diese Immobilie gründest und nach dem Verkauf auflöst, oder "bleibt", wenn sie bestehen bleibt.`);
+  }
+  const verlust = anteilsverlust(eingezahlt - bleibt, d.holdingAmEnde === "aufgeloest" && verlusteVerrechenbar ? { steuersatz, solidaritaetszuschlag } : null, saetze);
   const vorSteuer = bleibt + (verlust?.gespartCent ?? 0);
   const steuern = jahre.map((j) => j.koerperschaftsteuerCent + j.solidaritaetszuschlagCent + j.gewerbesteuerCent);
   return {
@@ -263,6 +266,14 @@ function rechneEigennutzung(e: NonNullable<Immobilienvergleichsdatei["eigennutzu
     gewerbesteuerCent: weg.kuerzung === "keine" ? gewerbesteuer(verdeckt, g.d.holding.hebesatz, g.d.startjahr).gewerbesteuer : null,
     steuerPrivatCent: abgeltungsteuer(verdeckt, 0, g.saetze), steuerPrivatTeileinkuenfteCent: teileinkuenftesteuer(verdeckt, g.d.privat.steuersatz, g),
   };
+}
+
+/** Ob und wie der Verlust mit der Holding in „Am Ende privat“ steckt */
+function verlusttext(d: Immobilienvergleichsdatei, saetze: Wissen, verluste: readonly { name: string; gespartCent: Cent }[]): string {
+  if (d.holdingAmEnde === "bleibt") return "Dieser Verlust zählt für deine Steuer erst, wenn du die ganze Holding auflöst oder verkaufst (§ 17 EStG). Sie bleibt bestehen, wie angegeben, deshalb ist dafür keine Ersparnis gerechnet. Löst du nur eine GmbH unter ihr auf, mindert das auch die Steuer der Holding nicht (§ 8b Abs. 3 Satz 3 KStG).";
+  if (!d.privat.verlusteVerrechenbar) return "Was das an Steuern spart, ist nicht eingerechnet, weil „verlusteVerrechenbar“ false ist. Dann fehlen dir andere Einkünfte, von denen er abgeht.";
+  const betraege = verluste.length > 0 ? `: ${verluste.map((x) => `${x.name} ${alsText(x.gespartCent)}`).join(", ")}` : "";
+  return `Davon zählen ${saetze.wert("anteilsverlustTeil")} % mit deinem Satz im Jahr der Auszahlung (§ 17 Abs. 4 und § 3c Abs. 2 EStG). Die Ersparnis ist eingerechnet${betraege}. Das gilt, wenn du die Holding selbst gegründet hast, sie nach dem Verkauf auflöst, wie angegeben, und genug andere Einkünfte hast. Der Verlust zählt in der Regel erst am Ende der Auflösung. ${SATZ_BEI_VERLUST}`;
 }
 
 export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich {
@@ -351,12 +362,8 @@ export function berechneImmobilienvergleich(inhalt: string): Immobilienvergleich
         : "Für die zehn Jahre zählen die Verträge. Ein Vertrag mit Bedingung oder fehlender Genehmigung zählt meist trotzdem ab der Unterschrift beim Notar.",
       ...(privat.weg.verkaufSteuerpflichtig && privat.weg.verkaufsgewinnCent < 0 ? ["Privat bleibt ein Verlust aus dem Verkauf. Er mindert nur Gewinne aus anderen privaten Verkäufen und ist hier nicht bewertet."] : []),
       ...([["Holding", holding.weg], ["Eigene GmbH", gmbh.weg]] as const).flatMap(([name, weg]) => (weg.kuerzungGruende.length > 0 ? [`${name} ohne erweiterte Kürzung, Grund: ${weg.kuerzungGruende.join("; ")}.`] : [])),
-      ...(verluste.length === 0 ? [] : [
-        `Verlust mit der Firma: Am Ende kommt weniger zurück, als du eingezahlt hast: ${verluste.map((x) => `${x.name} ${alsText(x.verlustCent)}`).join(", ")}. ${d.privat.verlusteVerrechenbar
-          ? `Davon zählen ${saetze.wert("anteilsverlustTeil")} % mit deinem Satz im Jahr der Auszahlung (§ 17 Abs. 4 und § 3c Abs. 2 EStG). Die Ersparnis ist eingerechnet: ${verluste.map((x) => `${x.name} ${alsText(x.gespartCent)}`).join(", ")}. Das gilt, wenn du die Firma gegründet hast und sie danach auflöst, in der Regel erst am Ende der Auflösung. Bleibt sie bestehen, fehlt die Ersparnis erst einmal.`
-          : "Was das an Steuern spart, ist nicht eingerechnet, weil „verlusteVerrechenbar“ false ist."}`,
-      ]),
-      ...(nurInTabelle ? [`In der Tabelle zur Gewerbesteuer kommt in manchen Fällen weniger zurück, als du eingezahlt hast. ${d.privat.verlusteVerrechenbar ? `Die Ersparnis durch diesen Verlust ist dort eingerechnet, mit ${saetze.wert("anteilsverlustTeil")} % und deinem Steuersatz (§ 17 Abs. 4 und § 3c Abs. 2 EStG), wenn du die Firma danach auflöst.` : "Was das an Steuern spart, ist dort nicht eingerechnet, weil „verlusteVerrechenbar“ false ist."}`] : []),
+      ...(verluste.length > 0 ? [`Verlust mit der Firma: Am Ende kommt weniger zurück, als du eingezahlt hast: ${verluste.map((x) => `${x.name} ${alsText(x.verlustCent)}`).join(", ")}. ${verlusttext(d, saetze, verluste)}`] : []),
+      ...(nurInTabelle ? [`In der Tabelle zur Gewerbesteuer kommt in manchen Fällen weniger zurück, als du eingezahlt hast. ${verlusttext(d, saetze, [])}`] : []),
       d.privat.solidaritaetszuschlag
         ? "Solidaritätszuschlag ist privat mit vollen 5,5 % gerechnet. Knapp über der Freigrenze kann jeder weitere Euro stärker belastet sein."
         : "Auf deinen Steuersatz ist kein Solidaritätszuschlag gerechnet, wie angegeben. Ein hoher Verkaufsgewinn oder eine große Ausschüttung kann ihn auslösen.",

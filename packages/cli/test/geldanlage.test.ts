@@ -103,8 +103,12 @@ test("Vergleiche mit fallenden Kursen und Preisen zeigen die Ersparnis durch den
     return cli(befehl, join(ordner, name));
   };
   // 65.702,68 × 60 % × 42 % = 16.557,08 und 81.114,91 × 60 % × 42 % = 20.440,96
-  const i = mit("immobilienvergleich", "immobilienvergleich-2027.json", (d) => { d["verkauf"].wertentwicklung = "-3"; });
+  const i = mit("immobilienvergleich", "immobilienvergleich-2027.json", (d) => { d["verkauf"].wertentwicklung = "-3"; d["holdingAmEnde"] = "aufgeloest"; });
   assert.match(i.stdout, /Verlust mit der Firma sparst, in beiden Fällen +16\.557,08 € +20\.440,96 €/);
+  // Das Beispiel hat eine Holding, die bestehen bleibt: keine Ersparnis
+  const bleibt = mit("immobilienvergleich", "immobilienvergleich-2027.json", (d) => { d["verkauf"].wertentwicklung = "-3"; });
+  assert.match(bleibt.stdout, /Am Ende privat auf dem Konto +72\.481,61 € +64\.996,37 € +63\.197,97 €/);
+  assert.doesNotMatch(bleibt.stdout, /Firma sparst/);
   // 43.536,13 × 60 % × 44,31 % = 11.574,52
   const a = mit("aktienvergleich", "aktienvergleich-2027.json", (d) => { d["kursentwicklung"] = "-3"; d["steuersatzVerlust"] = "44,31"; });
   assert.match(a.stdout, /Verlust mit der Holding sparst +11\.574,52 €/);

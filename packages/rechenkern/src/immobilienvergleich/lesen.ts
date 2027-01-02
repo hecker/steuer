@@ -8,7 +8,7 @@ import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  IMMOBILIENVERGLEICH_FORMAT, IMMOBILIEN_AUSSCHLUESSE, type Immobilienausschluss, type Immobilienvergleichsdatei, KUERZUNG_FRAGEN, type Kuerzungsfrage, type Firmenkosten, type Vermieterfirma,
+  IMMOBILIENVERGLEICH_FORMAT, HOLDING_AM_ENDE, IMMOBILIEN_AUSSCHLUESSE, type Immobilienausschluss, type Immobilienvergleichsdatei, KUERZUNG_FRAGEN, type Kuerzungsfrage, type Firmenkosten, type Vermieterfirma,
 } from "./format.ts";
 
 /** Höchstens zwei Nachkommastellen, wie bei allen Steuersätzen im Gesetz */
@@ -87,6 +87,7 @@ export function leseImmobilienvergleich(inhalt: string): Immobilienvergleichsdat
   if (privat.freierPauschbetrag > saetze.wert("sparerPauschbetrag")) p.melde(`„freierPauschbetrag“ darf höchstens ${alsText(saetze.wert("sparerPauschbetrag"))} sein.`);
   p.unbekannteFelder();
 
+  const holdingAmEnde = l.hat("holdingAmEnde") ? l.auswahl("holdingAmEnde", HOLDING_AM_ENDE) : null;
   const h = l.abschnitt("holding");
   const holding = vermieterfirma(h, saetze.wert("mindesthebesatz"));
   h.unbekannteFelder();
@@ -112,5 +113,5 @@ export function leseImmobilienvergleich(inhalt: string): Immobilienvergleichsdat
   a.unbekannteFelder();
   l.unbekannteFelder();
   if (fehler.length + gruende.length > 0) throw new SteuernFehler([...fehler, ...gruende]);
-  return { name, startjahr, jahre, kauf, kredit, miete, kosten, verkauf, privat, holding, eigeneGmbh, grundbesitzwert, eigennutzung };
+  return { name, startjahr, jahre, kauf, kredit, miete, kosten, verkauf, privat, holdingAmEnde, holding, eigeneGmbh, grundbesitzwert, eigennutzung };
 }

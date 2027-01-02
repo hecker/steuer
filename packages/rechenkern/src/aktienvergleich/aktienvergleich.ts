@@ -1,7 +1,7 @@
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
-import { ANTEILSVERLUST_QUELLEN, type Anteilsverlust, anteilsverlust } from "../holding/anteilsverlust.ts";
+import { ANTEILSVERLUST_QUELLEN, type Anteilsverlust, SATZ_BEI_VERLUST, anteilsverlust } from "../holding/anteilsverlust.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_NICHT_UNTERSTUETZT, type Aktienvergleichsdatei, type Anlageart, type Geldherkunft } from "./format.ts";
 import { leseAktienvergleich } from "./lesen.ts";
@@ -91,9 +91,9 @@ export function berechneAktienvergleich(inhalt: string): Aktienvergleich {
     const steuerAusschuettung = abgeltungsteuer(ausschuettung, d.freierPauschbetrag, w);
     // Gibt es die Holding weiter, steht der Verlust noch nicht fest (§ 17 Abs. 4 EStG). Dann fehlt der Steuersatz nicht.
     if (weg.wert < weg.einlagen && !ausHolding && d.steuersatzVerlust === null) {
-      throw new SteuernFehler(`Aus der Holding kommt am Ende weniger zurück, als eingezahlt ist: ${alsText(weg.einlagen - weg.wert)} Verlust. Er kann deine Steuer auf andere Einkünfte senken (§ 17 Abs. 4 EStG). Trag dafür „steuersatzVerlust“ ein: deinen persönlichen Steuersatz im Jahr nach dem Verkauf, oder "0", wenn du dann keine anderen Einkünfte hast.`);
+      throw new SteuernFehler(`Aus der Holding kommt am Ende weniger zurück, als eingezahlt ist: ${alsText(weg.einlagen - weg.wert)} Verlust. Er kann deine Steuer auf andere Einkünfte senken (§ 17 Abs. 4 EStG). Trag dafür „steuersatzVerlust“ ein: deinen persönlichen Steuersatz im Jahr nach dem Verkauf, oder "0", wenn die Holding danach bestehen bleibt oder du dann keine anderen Einkünfte hast.`);
     }
-    const verlust = anteilsverlust(weg.einlagen - weg.wert, { beteiligung: 100 * EIN_PROZENT, steuersatz: d.steuersatzVerlust ?? 0, solidaritaetszuschlag: false, verrechenbar: !ausHolding }, w);
+    const verlust = anteilsverlust(weg.einlagen - weg.wert, ausHolding || !d.steuersatzVerlust ? null : { steuersatz: d.steuersatzVerlust, solidaritaetszuschlag: false }, w);
     return {
       steuernCent: summe(jahre.flatMap((v) => [v.koerperschaftsteuerCent, v.solidaritaetszuschlagCent, v.gewerbesteuerCent])),
       kostenCent: d.laufendeKosten * d.jahre + d.gruendungskosten, bleibtInHoldingCent: weg.wert,
@@ -132,7 +132,8 @@ function verlusthinweis(holding: Holdingergebnis, zurueck: Holdingergebnis | nul
   // Die Holding gibt es auf jedem Weg weiter, wenn das Geld schon in ihr lag.
   if (zurueck) return ["Aus der Holding kommt weniger zurück, als du hier eingelegt hast. Dieser Verlust zählt für deine Steuer erst, wenn du die ganze Holding auflöst oder verkaufst (§ 17 EStG). Hier besteht sie weiter, deshalb ist dafür keine Ersparnis gerechnet."];
   const { verlustCent, gespartCent } = verluste[0]!;
-  return [`Verlust mit der Holding: Es kommen ${alsText(verlustCent)} weniger zurück, als du eingezahlt hast. Davon zählen ${w.wert("anteilsverlustTeil")} % mit deinem persönlichen Steuersatz (§ 17 Abs. 4 und § 3c Abs. 2 EStG). Die Ersparnis von ${alsText(gespartCent)} ist eingerechnet. Das gilt, wenn du die Holding gegründet hast, genug andere Einkünfte hast und sie danach auflöst, in der Regel erst am Ende der Auflösung. Bleibt sie bestehen, fehlt die Ersparnis erst einmal.`];
+  if (gespartCent === 0) return [`Verlust mit der Holding: Es kommen ${alsText(verlustCent)} weniger zurück, als du eingezahlt hast. Dafür ist keine Ersparnis gerechnet, weil „steuersatzVerlust“ 0 ist. Das passt, wenn die Holding danach bestehen bleibt oder du keine anderen Einkünfte hast.`];
+  return [`Verlust mit der Holding: Es kommen ${alsText(verlustCent)} weniger zurück, als du eingezahlt hast. Davon zählen ${w.wert("anteilsverlustTeil")} % mit deinem persönlichen Steuersatz (§ 17 Abs. 4 und § 3c Abs. 2 EStG). Die Ersparnis von ${alsText(gespartCent)} ist eingerechnet. Das gilt, wenn du die Holding gegründet hast, genug andere Einkünfte hast und sie danach auflöst, in der Regel erst am Ende der Auflösung. Bleibt sie bestehen, trag bei „steuersatzVerlust“ "0" ein. ${SATZ_BEI_VERLUST}`];
 }
 
 /** Nur Quellen, die für diese Anlage gelten */

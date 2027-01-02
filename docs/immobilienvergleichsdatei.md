@@ -42,6 +42,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 | `privat.solidaritaetszuschlag` | `true`, wenn du auf die Einkommensteuer Solidaritätszuschlag zahlst |
 | `privat.verlusteVerrechenbar` | `true`, wenn du genug andere Einkünfte hast, um Verluste im selben Jahr abzuziehen: aus der Vermietung und am Ende mit der Firma |
 | `privat.freierPauschbetrag` | freier Teil des Sparer-Pauschbetrags im Jahr der Ausschüttung, höchstens `"1000,00"` |
+| `holdingAmEnde` | `"aufgeloest"`: Du gründest die Holding neu für diese Immobilie und löst sie nach dem Verkauf auf. `"bleibt"`: Sie bleibt danach bestehen, z. B. weil es sie schon gibt. Gilt für beide Wege mit Firma und zählt nur, wenn am Ende weniger zurückkommt als eingezahlt. Fehlt es dann, bricht das Programm ab und fragt danach. |
 | `holding.hebesatz`, `eigeneGmbh.hebesatz` | Hebesatz der Gewerbesteuer am Sitz der Firma, mindestens 280 |
 | `holding.laufendeKosten`, `holding.gruendungskosten` | zusätzliche Kosten je Jahr und einmalig. Gibt es die Holding schon, trag nur ein, was wegen der Immobilie dazukommt. |
 | `eigeneGmbh.laufendeKosten`, `eigeneGmbh.gruendungskosten` | dasselbe für die GmbH |
@@ -68,7 +69,10 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 
 **Eigene GmbH unter der Holding.** Nach dem Verkauf schüttet die GmbH ihren Gewinn an die Holding aus. Dort sind 5 % davon steuerpflichtig. Danach zahlt die Holding an dich aus.
 
-**Verlust mit der Firma.** Bekommst du am Ende weniger zurück, als du eingezahlt hast, zählen 60 % davon mit `steuersatzAusschuettung` ([§ 17 Abs. 4](https://www.gesetze-im-internet.de/estg/__17.html) und [§ 3c Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__3c.html)). Das Programm rechnet diese Ersparnis ein, wenn `verlusteVerrechenbar` `true` ist. Sonst sagt es, dass sie fehlt. Es gilt, wenn du die Firma gegründet hast und danach auflöst. Verliert die GmbH unter der Holding, mindert das die Steuer der Holding nicht ([§ 8b Abs. 3 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html)). Es zählt dann nur dein Verlust mit der Holding.
+**Verlust mit der Firma.** Bekommst du am Ende weniger zurück, als du eingezahlt hast, kommt es auf `holdingAmEnde` an:
+
+- **`"aufgeloest"`:** 60 % des Verlusts zählen mit `steuersatzAusschuettung` ([§ 17 Abs. 4](https://www.gesetze-im-internet.de/estg/__17.html) und [§ 3c Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__3c.html)). Die Ersparnis steckt in „Am Ende privat“, wenn du genug andere Einkünfte hast (`verlusteVerrechenbar`). Ein großer Verlust kann deinen Steuersatz senken. Nimm dann den Durchschnitt über den Teil deines Einkommens, den der Verlust wegnimmt.
+- **`"bleibt"`:** Der Verlust zählt noch nicht, es gibt keine Ersparnis. Das gilt auch, wenn du nur die GmbH unter der Holding auflöst. Deren Verlust mindert die Steuer der Holding nicht ([§ 8b Abs. 3 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html)).
 
 **Steuer auf die Ausschüttung an dich.** Das Programm zeigt beide Arten, weil sich dadurch die Reihenfolge der Wege ändern kann:
 

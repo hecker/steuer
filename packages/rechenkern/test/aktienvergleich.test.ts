@@ -50,12 +50,15 @@ test("Aktienvergleich: fallende Kurse mindern die Steuer der Holding nicht, der 
   // Holding: 3.000 − 1.000 = 2.000. KSt 300, Soli 16,50, Gewerbesteuer 70 × 4 = 280. 92.000 − 596,50 = 91.403,50
   assert.deepEqual([a.holding.bleibtInHoldingCent, a.holding.steuerAusschuettungCent], [9_140_350, 0]);
   // 100.000 − 91.403,50 = 8.596,50 × 60 % = 5.157,90 × 42 % = 2.166,318. 91.403,50 + 2.166,32
-  assert.deepEqual([a.holding.anteilsverlust, a.holding.privatAusgeschuettetCent], [{ verlustCent: 859_650, gespartCent: 216_632, nichtGerechnetCent: 0 }, 9_356_982]);
+  assert.deepEqual([a.holding.anteilsverlust, a.holding.privatAusgeschuettetCent], [{ verlustCent: 859_650, gespartCent: 216_632 }, 9_356_982]);
   assert.ok(a.hinweise.some((h) => /8\.596,50 €.*60 %.*2\.166,32 €.*auflöst/.test(h)));
   assert.ok(a.quellen.some((q) => q.url.endsWith("/estg/__3c.html")));
   // Ohne Satz wird gefragt, statt still 0 € zu rechnen. Mit "0" gibt es keine Ersparnis
-  bricht(datei(felder), /8\.596,50 € Verlust.*steuersatzVerlust/);
-  assert.equal(berechneAktienvergleich(datei({ ...felder, steuersatzVerlust: "0" })).holding.privatAusgeschuettetCent, 9_140_350);
+  bricht(datei(felder), /8\.596,50 € Verlust.*steuersatzVerlust.*bestehen bleibt/);
+  const ohneSatz = berechneAktienvergleich(datei({ ...felder, steuersatzVerlust: "0" }));
+  assert.equal(ohneSatz.holding.privatAusgeschuettetCent, 9_140_350);
+  assert.ok(ohneSatz.hinweise.some((h) => /keine Ersparnis gerechnet, weil „steuersatzVerlust“ 0 ist/.test(h)));
+  assert.ok(a.hinweise.some((h) => /kann deinen Steuersatz senken/.test(h)));
   bricht(datei({ steuersatzVerlust: "50,01" }), /steuersatzVerlust/);
   // Mit Gewinn ändert der Satz nichts
   const ohne = berechneAktienvergleich(datei());

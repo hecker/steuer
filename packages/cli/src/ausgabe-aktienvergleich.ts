@@ -30,7 +30,7 @@ export function aktienvergleichText(a: Aktienvergleich): string {
       ["Steuern bis zum Verkauf", alsText(p.steuernCent), alsText(h.steuernCent), ...spalte(alsText(e?.steuernCent ?? 0))],
       ["Nach dem Verkauf, bleibt in der Holding", "", alsText(h.bleibtInHoldingCent), ...spalte(alsText(e?.bleibtInHoldingCent ?? 0))],
       ["Steuer auf die Ausschüttung", "", alsText(h.steuerAusschuettungCent), ...spalte(alsText(e?.steuerAusschuettungCent ?? 0))],
-      ...(h.anteilsverlust || e?.anteilsverlust ? [["Steuer, die du durch den Verlust mit der Holding sparst", "", alsText(h.anteilsverlust?.gespartCent ?? 0), ...spalte(alsText(e?.anteilsverlust?.gespartCent ?? 0))]] : []),
+      ...(h.anteilsverlust?.gespartCent ? [["Steuer, die du durch den Verlust mit der Holding sparst", "", alsText(h.anteilsverlust.gespartCent), ...spalte("")]] : []),
       ["Am Ende privat auf dem Konto", alsText(p.nachVerkaufCent), alsText(h.privatAusgeschuettetCent), ...spalte(alsText(e?.privatAusgeschuettetCent ?? 0))],
     ], e ? [1, 2, 3] : [1, 2]),
     "",
