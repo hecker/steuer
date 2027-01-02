@@ -237,3 +237,8 @@ export * from "./datev/format.ts";
 export { datevVorlage, leseDatevangaben } from "./datev/lesen.ts";
 export { ausBuechern, ausEuer } from "./datev/quelle.ts";
 export { type Stapelrahmen, erstelleDatevstapel } from "./datev/stapel.ts";
+export { type DatevDatei, type Kanzleidateien, type Kanzleistapel, leseKanzleidateien } from "./datev/einlesen.ts";
+export { DATEV_ZUORDNUNG_FORMAT, type Datevzuordnung, datevzuordnungVorlage, leseDatevzuordnung } from "./datev/zuordnung.ts";
+export type { Anfangswert, Kontosumme, Saldenabweichung, UnklareBuchung } from "./datev/auswertung.ts";
+export type { Buchungspaar, Kontogruppe, Stapelvergleich, Vergleichsbuchung } from "./datev/abgleich.ts";
+export { type Datevlesung, leseKanzleibuchungen } from "./datev/lesung.ts";

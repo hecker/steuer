@@ -43,6 +43,7 @@ import { auszahlungsvergleichText } from "./ausgabe-auszahlungsvergleich.ts";
 import { ausschuettungText, beschlussAusgabe, bescheinigungAusgabe } from "./ausgabe-ausschuettung.ts";
 import { beteiligungswechselText } from "./ausgabe-beteiligungswechsel.ts";
 import { ablageText, belegeText } from "./ausgabe-belege.ts";
+import { DATEV_ZUORDNUNG_HINWEIS, datevLesenText, liesDatev } from "./datev-lesen.ts";
 import { DATEV_VORLAGE_HINWEIS, datevQuelle, datevText, datevWahl, schreibeNeu, zeitstempel } from "./datev.ts";
 import { ANSICHTEN, type Ansicht, ausschnitt, buecherText } from "./ausgabe-buecher.ts";
 import { bescheidText } from "./ausgabe-bescheid.ts";
@@ -100,6 +101,7 @@ const HILFE = `Aufruf:
   pnpm steuern gmbh    <datei> --angaben <abschlussdatei> [--json | --saldenliste | --ebilanz [--eroeffnung] | --tabelle <datei.xlsx>]
   pnpm steuern buecher <datei> [--angaben <abschlussdatei>] [--vorjahr <datei> ...] [--stand 2026-06] [--zeige journal] [--konto 1500] [--json | --tabelle <datei.xlsx>]
   pnpm steuern datev   <datei> [--angaben <abschlussdatei>] [--kanzlei <datevangaben>] [--stand 2026-09] [--zeitraum 2026-03 | --abschluss] [--nach <ordner>] [--json]
+  pnpm steuern datev-lesen <stapel.csv> [--anlage <weiterer stapel>] [--kanzlei <zuordnung>] [--eigene <datei> [--angaben <abschlussdatei>]] [--json]
   pnpm steuern offenlegung <datei> --anlage <abschluss> [--anlage <datei>] [--json | --rtf | --protokoll]
   pnpm steuern ausschuettung <datei> [--json | --protokoll | --bescheinigung]
   pnpm steuern bescheid <datei> [--json]
@@ -173,6 +175,7 @@ feststellung: Gewinn einer GbR oder gemeinsamen Vermietung auf die Beteiligten a
 gmbh: Jahresabschluss und Steuern einer GmbH oder UG mit laufendem Geschäft, aus Buchungsdatei und Abschlussdatei.
 buecher: Jede Zahl im Abschluss bis zu Konto, Buchung und Beleg, mit Vorjahr und Prüfungen. Für eine Holdingdatei ohne --angaben.
 datev: Buchungen als Buchungsstapel im DATEV-Format für die Steuerkanzlei, aus der EÜR, von GmbH, UG oder Holding. Ohne --kanzlei kommt eine Vorlage für die Kontonummern, siehe docs/datev.md.
+datev-lesen: Buchungsstapel der Steuerkanzlei lesen: Summen je Konto, Vergleich mit ihrer Saldenliste und deinen Büchern, Anfangswerte. Ohne --kanzlei kommt eine Vorlage für die Zuordnung der Konten, siehe docs/datev-lesen.md.
   --vorjahr: Dateien des Vorjahres. Dann steht auch dessen Gewinn- und Verlustrechnung da, und die Anfangswerte werden geprüft.
   --stand: Zwischenstand am Ende dieses Monats, ohne Abschlussbuchungen.
   --zeige: uebersicht, saldenliste, journal, belege, umsatzsteuer oder pruefung. --konto: Kontoblatt mit laufendem Saldo.
@@ -399,7 +402,7 @@ function argumente(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { kanzlei: { type: "string" }, abschluss: { type: "boolean", default: false }, thema: { type: "string", multiple: true }, themen: { type: "boolean", default: false }, ja: { type: "string", multiple: true }, paket: { type: "boolean", default: false }, zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, eroeffnung: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, tabelle: { type: "string" }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, vorjahr: { type: "string", multiple: true }, zeige: { type: "string" }, konto: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, nach: { type: "string" }, aufnehmen: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
+      options: { kanzlei: { type: "string" }, eigene: { type: "string" }, abschluss: { type: "boolean", default: false }, thema: { type: "string", multiple: true }, themen: { type: "boolean", default: false }, ja: { type: "string", multiple: true }, paket: { type: "boolean", default: false }, zeitraum: { type: "string" }, jahr: { type: "string" }, json: { type: "boolean", default: false }, saldenliste: { type: "boolean", default: false }, ebilanz: { type: "boolean", default: false }, eroeffnung: { type: "boolean", default: false }, xml: { type: "boolean", default: false }, tabelle: { type: "string" }, csv: { type: "boolean", default: false }, ics: { type: "boolean", default: false }, auszug: { type: "string", multiple: true }, anlage: { type: "string", multiple: true }, angaben: { type: "string" }, vorjahr: { type: "string", multiple: true }, zeige: { type: "string" }, konto: { type: "string" }, schreiben: { type: "boolean", default: false }, rtf: { type: "boolean", default: false }, protokoll: { type: "boolean", default: false }, bescheinigung: { type: "boolean", default: false }, vorlage: { type: "string" }, stand: { type: "string", multiple: true }, fuer: { type: "string" }, am: { type: "string" }, teil: { type: "string" }, nach: { type: "string" }, aufnehmen: { type: "boolean", default: false }, hilfe: { type: "boolean", short: "h", default: false }, "bild-brutto": { type: "string" }, rechnungsdatum: { type: "string" }, leistungsdatum: { type: "string" }, kontoangaben: { type: "string" }, "ohne-auszug": { type: "string" } },
     });
   } catch (fehler) {
     throw new Aufruffehler(fehler instanceof Error ? fehler.message : String(fehler));
@@ -522,7 +525,7 @@ function starteFuerSich(args: string[]): string {
 /** Startet den Befehl zu einem Thema der Eignungsdatei. So kommt jede Zahl aus derselben Rechnung wie im Terminal. */
 function rechneThema(ordner: string, thema: string, jahr: number, a: Rechenauftrag): Rechenergebnis {
   // Ihre Ausgabe nennt einzelne Umsätze und fremde Akten oder legt Dateien ab. Das gehört nicht in die Unterlagen.
-  if (["abruf", "abgabe", "belege", "datev", "uebersicht", "gesamtbild"].includes(thema)) throw new SteuernFehler(`„rechnung“ gibt es bei „${thema}“ nicht. Starte den Befehl selbst.`);
+  if (["abruf", "abgabe", "belege", "datev", "datev-lesen", "uebersicht", "gesamtbild"].includes(thema)) throw new SteuernFehler(`„rechnung“ gibt es bei „${thema}“ nicht. Starte den Befehl selbst.`);
   const ab = (pfad: string): string => (ordner === "." || isAbsolute(pfad) || pfad.startsWith("~") ? pfad : `${ordner}/${pfad}`);
   for (const pfad of [a.datei, ...(a.angaben === null ? [] : [a.angaben]), ...a.anlagen, ...a.auszuege].map(ab)) {
     try {
@@ -610,6 +613,16 @@ function datev(datei: string, w: { angaben?: string | undefined; kanzlei?: strin
   return w.json ? alsJson({ ...stapel, geschrieben: pfad }) : datevText(stapel, pfad) + FUSS;
 }
 
+/** Ohne --kanzlei die Vorlage für die Zuordnung der Konten. */
+function datevLesen(datei: string, w: { anlage?: string[] | undefined; kanzlei?: string | undefined; eigene?: string | undefined; angaben?: string | undefined; json: boolean }): string {
+  const eigene = w.eigene === undefined ? null : datevQuelle([w.eigene, ...(w.angaben === undefined ? [] : [w.angaben])].map(lies), null);
+  const ergebnis = liesDatev([datei, ...(w.anlage ?? [])], w.kanzlei === undefined ? null : lies(w.kanzlei), eigene);
+  if ("lesung" in ergebnis) return w.json ? alsJson(ergebnis.lesung) : datevLesenText(ergebnis.lesung) + FUSS;
+  alsDatei = true;
+  process.stderr.write(`${DATEV_ZUORDNUNG_HINWEIS.join("\n")}\n${FUSS}`);
+  return ergebnis.vorlage;
+}
+
 function starte(args: string[]): string {
   const { values, positionals } = argumente(args);
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
@@ -621,9 +634,9 @@ function starte(args: string[]): string {
     return `${themen ? themenText() : umfangText(thema)}\n${FUSS}`;
   }
   if (values.themen) throw new Aufruffehler("--themen gibt es nur bei „umfang“.");
-  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "ferienwohnungsvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "gesamtbild", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "datev-lesen", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "ferienwohnungsvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "gesamtbild", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (befehl !== "eignung" && (values.thema || values.ja || values.paket)) throw new Aufruffehler("--ja und --paket gibt es nur bei „eignung“, --thema auch bei „umfang“.");
-  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" || befehl === "gesamtbild" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "ferienwohnungsvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" || befehl === "gesamtbild" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "datev-lesen" ? "Der Buchungsstapel der Kanzlei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "ferienwohnungsvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -668,14 +681,18 @@ function starte(args: string[]): string {
   if (befehl === "belege" && values.angaben !== undefined && !values.auszug) throw new Aufruffehler("--angaben gehört zu einem Kontoauszug. Bitte auch --auszug angeben.");
   if (befehl === "ablage" && !values.nach) throw new Aufruffehler("Bitte den Ordner der Ablage angeben, z. B. --nach ~/Steuerunterlagen/2026/belege.");
   if (befehl !== "ablage" && ((values.nach !== undefined && befehl !== "datev") || values.aufnehmen)) throw new Aufruffehler("--nach gibt es nur bei „ablage“ und „datev“, --aufnehmen nur bei „ablage“.");
-  if (befehl !== "datev" && (values.kanzlei !== undefined || values.abschluss)) throw new Aufruffehler("--kanzlei und --abschluss gibt es nur bei „datev“.");
+  if (befehl !== "datev" && values.abschluss) throw new Aufruffehler("--abschluss gibt es nur bei „datev“.");
+  if (befehl !== "datev" && befehl !== "datev-lesen" && values.kanzlei !== undefined) throw new Aufruffehler("--kanzlei gibt es nur bei „datev“ und „datev-lesen“.");
+  if (befehl !== "datev-lesen" && values.eigene !== undefined) throw new Aufruffehler("--eigene gibt es nur bei „datev-lesen“.");
+  if (befehl === "datev-lesen" && values.angaben !== undefined && values.eigene === undefined) throw new Aufruffehler("--angaben ist deine Abschlussdatei und gehört hier zu --eigene.");
+  if (befehl === "datev-lesen" && values.kanzlei === undefined && values.json) throw new Aufruffehler("Ohne --kanzlei entsteht nur die Vorlage für die Zuordnung. --json braucht --kanzlei.");
   if (befehl === "datev" && values.kanzlei === undefined && (values.nach !== undefined || values.abschluss || values.zeitraum || values.json)) throw new Aufruffehler("Ohne --kanzlei entsteht nur die Vorlage für die Kontonummern. Alle anderen Angaben brauchen --kanzlei.");
   if (befehl === "datev" && values.abschluss && (values.zeitraum || values.stand)) throw new Aufruffehler("--abschluss gilt für das ganze Jahr. Bitte --zeitraum und --stand weglassen.");
   if (befehl !== "abgabe" && !zumAbgeben && (values.kontoangaben !== undefined || values["ohne-auszug"] !== undefined)) throw new Aufruffehler("--kontoangaben und --ohne-auszug gibt es nur bei „abgabe“ und wenn eine Datei zum Abgeben entsteht.");
   if (values.auszug && values["ohne-auszug"] !== undefined) throw new Aufruffehler("Bitte nur --auszug oder nur --ohne-auszug angeben.");
   if (values.kontoangaben !== undefined && !values.auszug) throw new Aufruffehler("--kontoangaben gibt es nur zusammen mit --auszug.");
   if (values["ohne-auszug"]?.trim() === "") throw new Aufruffehler("--ohne-auszug braucht einen Grund, z. B. --ohne-auszug \"Konto von Hand verglichen\".");
-  if (!["est", "gewerbesteuer", "feststellung", "offenlegung", "vorauszahlungen", "firmenverkauf", "vorjahr", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „gewerbesteuer“, „feststellung“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „vorjahr“ und „abgabe“.");
+  if (!["est", "gewerbesteuer", "feststellung", "offenlegung", "vorauszahlungen", "firmenverkauf", "vorjahr", "datev-lesen", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „gewerbesteuer“, „feststellung“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „vorjahr“, „datev-lesen“ und „abgabe“.");
   if (befehl === "gewerbesteuer" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „gewerbesteuer“ geht nur eine Anlage: die Feststellungsdatei der GbR.");
   if (befehl === "vorauszahlungen" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „vorauszahlungen“ bitte nur eine Buchungsdatei mit --anlage angeben.");
   if (befehl === "firmenverkauf" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „firmenverkauf“ geht nur eine Anlage: die Anteilstauschdatei.");
@@ -693,7 +710,7 @@ function starte(args: string[]): string {
   if (befehl !== "export" && values.teil !== undefined) throw new Aufruffehler("--teil gibt es nur bei „export“.");
   if (values.teil !== undefined && !(EXPORTTEILE as readonly string[]).includes(values.teil)) throw new Aufruffehler(`--teil kennt: ${EXPORTTEILE.join(", ")}.`);
   if ((befehl === "festhalten" || befehl === "export") && values.json) throw new Aufruffehler(`--json gibt es nicht bei „${befehl}“.`);
-  if (!["konto", "belege", "gmbh", "gewerbesteuer", "aufgabe", "buecher", "datev"].includes(befehl ?? "") && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „belege“, „gmbh“, „buecher“, „datev“, „gewerbesteuer“ und „aufgabe“.");
+  if (!["konto", "belege", "gmbh", "gewerbesteuer", "aufgabe", "buecher", "datev", "datev-lesen"].includes(befehl ?? "") && values.angaben !== undefined) throw new Aufruffehler("--angaben gibt es nur bei „konto“, „belege“, „gmbh“, „buecher“, „datev“, „datev-lesen“, „gewerbesteuer“ und „aufgabe“.");
   if (befehl !== "buecher" && [values.vorjahr, values.zeige, values.konto].some((w) => w !== undefined)) throw new Aufruffehler("--vorjahr, --zeige und --konto gibt es nur bei „buecher“.");
   if (values.zeige !== undefined && !(ANSICHTEN as readonly string[]).includes(values.zeige)) throw new Aufruffehler(`--zeige kennt nur: ${ANSICHTEN.join(", ")}.`);
   if (values.zeige !== undefined && values.konto !== undefined) throw new Aufruffehler("Bitte nur --zeige oder nur --konto angeben.");
@@ -860,6 +877,7 @@ function starte(args: string[]): string {
     return values.json ? alsJson(ausschnitt(buecher, ansicht)) : buecherText(buecher, ansicht) + FUSS;
   }
   if (befehl === "datev") return datev(datei, values);
+  if (befehl === "datev-lesen") return datevLesen(datei, values);
   if (befehl === "pruefung") {
     const ergebnis = bereitePruefungVor(lies(datei), heute());
     if (values.json) return alsJson(ergebnis);

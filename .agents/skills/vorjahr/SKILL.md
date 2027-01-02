@@ -47,6 +47,7 @@ Lies `docs/vorjahrdatei.md` und die Kontenliste in `docs/abschlussdatei.md` oder
 2. Ordne jedes alte Konto einem Konto dieses Programms zu. Das Programm merkt nicht, wenn ein Konto im richtigen Posten falsch zugeordnet ist. Zeig die Zuordnung deshalb als Tabelle und lass sie bestätigen.
 3. Verlustvorträge und Einlagekonto kommen aus den Bescheiden, nicht aus der Bilanz.
 4. Steht in der Bilanz „Eingefordertes Kapital“ oder „ausstehende Einlagen“, ist Stammkapital offen. Wie es auf 2000, 2005 und 1350 kommt, steht in `docs/vorjahrdatei.md`.
+5. Gibt es einen Buchungsstapel der Kanzlei im DATEV-Format, liefert `datev-lesen` die Endbestände zum Gegenprüfen, siehe `docs/datev-lesen.md`. Der gedruckte Abschluss geht vor.
 
 ```sh
 pnpm steuern vorjahr ~/Steuerunterlagen/2026/vorjahr-abschluss-2025.json
