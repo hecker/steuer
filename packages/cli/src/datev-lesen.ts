@@ -46,7 +46,8 @@ export function liesDatev(pfade: readonly string[], zuordnung: string | null, ei
   });
   const gelesen = leseKanzleidateien(dateien);
   if (zuordnung === null) return { vorlage: datevzuordnungVorlage(gelesen.stapel, gelesen.namen, eigene) };
-  return { lesung: leseKanzleibuchungen({ ...gelesen, hinweise: [...hinweise, ...gelesen.hinweise] }, leseDatevzuordnung(zuordnung), eigene) };
+  const lesung = leseKanzleibuchungen(gelesen, leseDatevzuordnung(zuordnung), eigene);
+  return { lesung: { ...lesung, hinweise: [...hinweise, ...lesung.hinweise] } };
 }
 
 const HOECHSTENS = 100;
@@ -63,7 +64,9 @@ export function datevLesenText(l: Datevlesung): string {
   return [
     `Buchungen der Kanzlei im DATEV-Format, ${l.jahr}`,
     ...l.stapel.map((s) => `- ${s.datei}: ${s.bezeichnung ? `${zitat(s.bezeichnung)}, ` : ""}${tagAlsText(s.von)} bis ${tagAlsText(s.bis)}${s.abschluss ? ", Abschluss" : ""}, ${s.buchungen} ${s.buchungen === 1 ? "Buchung" : "Buchungen"}`),
-    ...(l.unklar.length > 0 ? liste(`UNVOLLSTÄNDIG: ${l.unklar.length} von ${l.gebucht + l.unklar.length} Buchungen sind unklar und fehlen in allen Summen. Frag die Kanzlei danach:`, begrenzt(l.unklar.map((u) => `${u.datei}, Zeile ${u.zeile}, Datum ${u.datum}, ${u.betrag}, Konto ${u.konto} an ${u.gegenkonto}${u.schluessel ? `, Schlüssel ${u.schluessel}` : ""}${u.beleg ? `, Beleg ${kurz(u.beleg)}` : ""}${u.text ? `, ${zitat(u.text)}` : ""}: ${u.gruende.join("; ")}`))) : []),
+    ...(l.unklar.length > 0 ? liste(`UNVOLLSTÄNDIG: ${l.unklar.length} von ${l.gebucht + l.unklar.length} Buchungen ${l.unklar.length === 1 ? "ist unklar und fehlt" : "sind unklar und fehlen"} in allen Summen. Frag die Kanzlei danach:`, begrenzt(l.unklar.map((u) => `${u.datei}, Zeile ${u.zeile}, Datum ${u.datum}, ${u.betrag}, Konto ${u.konto} an ${u.gegenkonto}${u.schluessel ? `, Schlüssel ${u.schluessel}` : ""}${u.beleg ? `, Beleg ${kurz(u.beleg)}` : ""}${u.text ? `, ${zitat(u.text)}` : ""}: ${u.gruende.join("; ")}`))) : []),
+    ...(l.doppelt.length > 0 ? liste(`VIELLEICHT DOPPELT: ${l.doppelt.length} ${l.doppelt.length === 1 ? "Buchung steht" : "Buchungen stehen"} genauso in zwei Dateien. In den Summen ${l.doppelt.length === 1 ? "zählt sie" : "zählen sie"} mehrfach. Frag die Kanzlei, ob es verschiedene echte Buchungen sind, und lass sonst eine Datei weg:`, begrenzt(l.doppelt.map((d) => `${d.datei}, Zeile ${d.zeile}, wie ${d.wieDatei}, Zeile ${d.wieZeile}: Datum ${d.datum}, ${d.betrag}, Konto ${d.konto} an ${d.gegenkonto}${d.beleg ? `, Beleg ${kurz(d.beleg)}` : ""}${d.text ? `, ${zitat(d.text)}` : ""}`))) : []),
+    ...(l.ueberschneidungen.length > 0 ? ["", ...l.ueberschneidungen] : []),
     "", "Summen je Konto der Kanzlei. Im Saldo ist Soll Plus und Haben Minus:",
     ...tabelle(["Konto", "Anfangswert", "Soll", "Haben", "Saldo", "Name"], l.konten.map((k) => [k.konto, alsText(k.anfangCent), alsText(k.sollCent), alsText(k.habenCent), alsText(k.saldoCent), kurz(k.name)]), [1, 2, 3, 4]),
     "", ...(l.abweichungen === null ? ["Saldenliste der Kanzlei: nicht angegeben. Ohne sie ist nicht sicher, dass der Stapel vollständig ist."]
@@ -73,7 +76,8 @@ export function datevLesenText(l: Datevlesung): string {
       "", `Vergleich mit deinen Buchungen: ${v.gleich} ${v.gleich === 1 ? "Buchung" : "Buchungen"} der Kanzlei ${v.gleich === 1 ? "stimmt" : "stimmen"} überein.`,
       ...(ungleich.length === 0 ? ["Alle Summen je Konto sind gleich."] : liste("Diese Summen sind verschieden (Konto der Kanzlei / dein Konto):", begrenzt(ungleich.map(gruppe)))),
       ...liste("Fehlt bei dir:", begrenzt(v.fehltEigene.map(buchung))), ...liste("Fehlt bei der Kanzlei:", begrenzt(v.fehltKanzlei.map(buchung))),
-      ...liste("Gleicher Beleg, aber andere Beträge oder Konten:", begrenzt(v.anders.map(paar))), ...liste("Gleiche Beträge, aber an einem anderen Tag:", begrenzt(v.andererTag.map(paar))),
+      ...liste("Gleicher Beleg, aber andere Beträge oder Konten:", begrenzt(v.anders.map(paar))), ...liste("Gleicher Tag, aber andere Beträge oder Konten. Das kann dieselbe Buchung sein, vergleich die Belege:", begrenzt(v.vielleicht.map(paar))),
+      ...liste("Gleiche Beträge, aber an einem anderen Tag:", begrenzt(v.andererTag.map(paar))),
       ...liste("Hinweise zum Vergleich:", [...(l.unklar.length > 0 ? ["Unklare Buchungen der Kanzlei sind nicht verglichen. Sie können unter „Fehlt bei der Kanzlei“ auftauchen."] : []), ...v.hinweise]),
     ]),
     ...(l.anfangswerte === null ? liste(`Anfangswerte für ${l.jahr + 1}: keine.`, begrenzt(l.anfangswerteFehlen)) : [

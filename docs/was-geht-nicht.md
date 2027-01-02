@@ -482,7 +482,7 @@
 - Aus dem Stapel deine Buchungsdatei, Abschlussdatei oder Steuererklärung machen. Er sagt nicht, welcher Steuerfall es war, und enthält keine Belege
 - Was Konten und Steuerschlüssel der Kanzlei bedeuten. Das sagt die Kanzlei, das Programm prüft es nicht
 - Buchungen mit Skonto in derselben Zeile, Anzahlungen mit eigener Steuerfunktion, § 13b UStG und EU-Käufe über Schlüssel, Steuersätze anderer Länder, Schlüssel 49 und Beträge in fremder Währung ohne Eurobetrag. Sie werden einzeln genannt und zählen nicht mit
-- Wirtschaftsjahre, die nicht am 1. Januar beginnen, und Stapel nur für Steuerbilanz oder Handelsbilanz
+- Wirtschaftsjahre, die nicht am 31. Dezember enden, und Stapel nur für Steuerbilanz oder Handelsbilanz
 - Andere Arten des DATEV-Formats, z. B. Stammdaten von Kunden, wiederkehrende Buchungen und Zahlungsbedingungen
 - Offene Posten, Kostenstellen und Bilder der Belege
 - Anfangswerte für die EÜR. Anfangswerte für GmbH, UG und Holding kommen nur, wenn das ganze Jahr da ist und die Saldenliste der Kanzlei genau passt

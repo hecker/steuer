@@ -28,11 +28,17 @@ test("Ohne --kanzlei kommt die Vorlage mit allen Konten und ohne Antworten", () 
 test("Ergebnis: Unklares zuerst, dann Summen, Saldenliste und Vergleich", () => {
   const { status, stdout, stderr } = cli("datev-lesen", [STAPEL, ...ZUORDNUNG, ...EIGENE]);
   assert.equal(status, 0, stderr);
-  assert.match(stdout, /UNVOLLSTÄNDIG: 1 von 6[\s\S]*Zeile 5[^\n]*Skonto[\s\S]*1200 {8}0,00 € {2}5\.771,00 € {2}1\.663,40 € {3}4\.107,60 € {2}Bank/);
+  assert.match(stdout, /UNVOLLSTÄNDIG: 1 von 6 Buchungen ist unklar und fehlt[\s\S]*Zeile 5[^\n]*Skonto[\s\S]*1200 {8}0,00 € {2}5\.771,00 € {2}1\.663,40 € {3}4\.107,60 € {2}Bank/);
   assert.match(stdout, /passen nicht:\n- 1200 Bank, Saldo: im Stapel 4\.107,60 €, in der Liste 4\.224,22 €, Unterschied -116,62 €/);
   assert.match(stdout, /Fehlt bei dir:\n- 20\.03\.2026 „Porto“/);
   assert.match(stdout, /Fehlt bei der Kanzlei:\n- 15\.01\.2026 „Design-Software/);
   assert.match(stdout, /haben wir es nicht ausprobiert/);
+  // Derselbe Export mit anderem Zeitstempel: Die doppelten Buchungen stehen vor den Summen.
+  const zweite = join(neu(), "zweite.csv");
+  writeFileSync(zweite, readFileSync(STAPEL, "utf8").replace(/;20\d{15};/, ";20260411090000000;"));
+  const doppelt = cli("datev-lesen", [STAPEL, "--anlage", zweite, ...ZUORDNUNG]);
+  assert.equal(doppelt.status, 0, doppelt.stderr);
+  assert.match(doppelt.stdout, /VIELLEICHT DOPPELT: 6 Buchungen stehen[\s\S]*- zweite\.csv, Zeile 3, wie kanzlei-2026-q1\.csv, Zeile 3:[\s\S]*überschneiden sich[\s\S]*Summen je Konto/);
   const ohne = cli("datev-lesen", [STAPEL, ...ZUORDNUNG, "--json"]);
   assert.equal(ohne.status, 0, ohne.stderr);
   assert.equal(JSON.parse(ohne.stdout).vergleich, null);

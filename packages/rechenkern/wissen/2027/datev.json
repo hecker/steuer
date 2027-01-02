@@ -11,7 +11,8 @@
     "datevPruefprogramm": {"titel": "Prüfprogramm DATEV-Format, Version 2.2.3.0, Formatbeschreibungen im Ordner „Formate“ (DATEV eG)", "url": "https://developer.datev.de/assets/Datev_Format_Pruefprogramm_2_2_3_0_76439824cb.zip", "geprueft": "2027-01-02"},
     "datevZeichensatz": {"titel": "DATEV-Format, Zeichensatz (DATEV eG)", "url": "https://developer.datev.de/de/file-formats/details/datev-format/character-set", "geprueft": "2027-01-02"},
     "datevAenderungen": {"titel": "DATEV-Format, Änderungen der Formatversionen (DATEV eG)", "url": "https://developer.datev.de/de/file-formats/details/datev-format/changelog", "geprueft": "2027-01-02"},
-    "ustg28": {"titel": "§ 28 UStG, zeitlich begrenzte Fassungen", "url": "https://www.gesetze-im-internet.de/ustg_1980/__28.html", "geprueft": "2027-01-02"}
+    "ustg28": {"titel": "§ 28 UStG, zeitlich begrenzte Fassungen", "url": "https://www.gesetze-im-internet.de/ustg_1980/__28.html", "geprueft": "2027-01-02"},
+    "estdv8b": {"titel": "§ 8b EStDV, Wirtschaftsjahr", "url": "https://www.gesetze-im-internet.de/estdv_1955/__8b.html", "geprueft": "2027-01-02"}
   },
   "werte": {
     "kopfVersion": {"wert": 700, "einheit": "Nummer", "text": "Version der Kopfzeile", "quelle": "datevKopf", "stelle": "Feld 2", "geprueft": "2027-01-02", "status": "belegt"},
@@ -46,7 +47,8 @@
     "regelZeichensatz": {"wert": 1, "einheit": "Regel", "text": "ISO-8859-1 oder Codepage 1252, Unicode nur mit Kennung am Anfang der Datei. Die Musterdaten sind UTF-8 ohne Kennung, deshalb geht das beim Lesen auch", "quelle": "datevZeichensatz", "stelle": "ganze Seite", "geprueft": "2027-01-02", "status": "belegt"},
     "regelBeschriftung": {"wert": 1, "einheit": "Regel", "text": "Kontenbeschriftungen nennen Konto, Beschriftung und Sprache", "quelle": "datevBeschreibung", "stelle": "Sachkontenbeschriftung, Felder 1 bis 3", "geprueft": "2027-01-02", "status": "belegt"},
     "regelSteuerRundung": {"wert": null, "einheit": "", "text": "Steuer aus dem Bruttobetrag, je Buchung kaufmännisch auf den Cent. Wie DATEV rundet, ist öffentlich nicht beschrieben", "quelle": "datevStapel", "stelle": "keine Angabe zur Rundung", "geprueft": "2027-01-02", "status": "offen"},
-    "regelJahr2020": {"wert": 2020, "einheit": "Jahr", "text": "Stapel aus diesem Jahr gehen nicht: Vom 1. Juli bis 31. Dezember galten 16 % und 5 %, davor 19 % und 7 %. Ein Automatikkonto rechnet dann mit zwei Sätzen", "quelle": "ustg28", "stelle": "Abs. 1 und 2", "geprueft": "2027-01-02", "status": "belegt"}
+    "regelJahr2020": {"wert": 2020, "einheit": "Jahr", "text": "Stapel aus diesem Jahr gehen nicht: Vom 1. Juli bis 31. Dezember galten 16 % und 5 %, davor 19 % und 7 %. Ein Automatikkonto rechnet dann mit zwei Sätzen", "quelle": "ustg28", "stelle": "Abs. 1 und 2", "geprueft": "2027-01-02", "status": "belegt"},
+    "regelGruendungsjahr": {"wert": 1, "einheit": "Regel", "text": "Im Jahr der Gründung darf das Wirtschaftsjahr kürzer als zwölf Monate sein. Der Stapel nennt nur den Beginn, das Ende am 31. Dezember bestätigt der Mensch", "quelle": "estdv8b", "stelle": "Satz 2 Nr. 1", "geprueft": "2027-01-02", "status": "belegt"}
   },
   "zeilen": {}
 }

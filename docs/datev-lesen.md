@@ -72,8 +72,9 @@ Die Nummern hier sind nur ein Beispiel. Nimm nie Nummern von hier, sondern die d
 | Feld | Bedeutung |
 | --- | --- |
 | `jahr`, `sachkontenlaenge` | stehen schon in der Vorlage. Für das nächste Jahr kopierst du die Datei und änderst `jahr` |
+| `wirtschaftsjahrAb` | nur im Jahr der Gründung: der erste Tag, z. B. `"2026-04-15"`. Du bestätigst damit, dass das Wirtschaftsjahr am 31. Dezember endet. Die Vorlage fragt danach, wenn der Stapel nicht am 1. Januar beginnt |
 | `fuer` | `euer`, `gmbh` (auch UG) oder `holding`. Nur für Anfangswerte nötig, mit `--eigene` schon ausgefüllt |
-| `vortragskonten` | Konten, gegen die die Kanzlei die Anfangswerte zum 1. Januar bucht. Gibt es keine, `[]` |
+| `vortragskonten` | Konten, gegen die die Kanzlei die Anfangswerte bucht. Gibt es keine, `[]` |
 | `sammelkonten` | Konto für alle Kunden (`debitoren`) und alle Lieferanten (`kreditoren`). Ihre einzelnen Konten haben eine Ziffer mehr |
 | `steuer` | `automatik`: Das Konto rechnet die Umsatzsteuer selbst aus dem Betrag heraus. `schluessel`: nur, wenn bei der Buchung ein Steuerschlüssel steht. `nie`: z. B. Bank, Steuerkonten, Kapital. `andere`: Steuerfunktion, die hier nicht geht |
 | `satz`, `steuerkonto` | Steuersatz in Prozent und das Konto, auf das DATEV die Steuer bucht. Nur bei `automatik` und bei Schlüsseln mit `steuer` |
@@ -85,20 +86,25 @@ Die Nummern hier sind nur ein Beispiel. Nimm nie Nummern von hier, sondern die d
 
 - **Zuerst** Buchungen mit gleichem Tag, gleichen Konten und Beträgen. Was du netto und mit Steuer getrennt hast, zählt zusammen wie eine Buchung der Kanzlei.
 - **Dann** gleiche Beträge an einem anderen Tag, höchstens 31 Tage entfernt, und gleiche Belege mit anderen Beträgen oder Konten. „Beleg“ ist bei der Kanzlei das Belegfeld 1, bei dir die Kennung der Buchung.
+- **Danach** derselbe Tag mit einem gleichen Betrag oder gleichen Konten, aber nur, wenn es an dem Tag genau ein Paar gibt. Das kann dieselbe Buchung sein, vergleich die Belege.
 - **Der Rest** fehlt auf einer Seite.
+
+Kommt derselbe Betrag regelmäßig vor, z. B. die Miete, verbindet das Programm die nächstliegenden Tage. Liegen sie weiter auseinander als der halbe übliche Abstand, bei wöchentlichen Zahlungen also mehr als 3 Tage, stehen beide einzeln da. Bei dichten Folgen kann auch eine Buchung daneben fehlen. Vergleich dort alle Tage, bevor du etwas nachträgst.
+
+Steht dieselbe Zeile in zwei Dateien, nennt die Ausgabe sie mit Datei und Zeile vor den Summen. Sie zählt trotzdem mehrfach, denn es können zwei echte Buchungen sein.
 
 Bucht die Kanzlei Rechnung und Zahlung getrennt und du nur die Zahlung, wie in der EÜR, passen die einzelnen Buchungen nicht zusammen. Dann helfen nur die Summen je Konto.
 
 ## Anfangswerte für das neue Jahr
 
-Sie kommen nur, wenn die Stapel das ganze Jahr abdecken, keine Buchung unklar ist, die Saldenliste auf den Cent passt und jedes Konto der Bilanz genau ein eigenes Konto hat. Sonst sagt die Ausgabe, was fehlt. Die Werte trägst du in die [Vorjahrdatei](vorjahrdatei.md) ein und vergleichst sie dort mit dem fertigen Abschluss. Für die EÜR gibt es keine Anfangswerte.
+Sie kommen nur, wenn die Stapel das ganze Wirtschaftsjahr abdecken, keine Buchung unklar ist, die Saldenliste auf den Cent passt und jedes Konto der Bilanz genau ein eigenes Konto hat. Sonst sagt die Ausgabe, was fehlt. Die Werte trägst du in die [Vorjahrdatei](vorjahrdatei.md) ein und vergleichst sie dort mit dem fertigen Abschluss. Für die EÜR gibt es keine Anfangswerte.
 
 ## Grenzen
 
 - Aus dem Stapel wird keine Buchungsdatei und keine Steuererklärung. Dafür fehlen ihm die Belege und der Steuerfall.
 - Unklar und deshalb einzeln genannt: Skonto in derselben Zeile, Anzahlungen mit eigener Steuerfunktion, § 13b UStG und EU-Käufe über Schlüssel, Steuersätze anderer Länder, Schlüssel 49, fremde Währung ohne Eurobetrag, Beträge ohne Nachkommastellen, Tage außerhalb des Stapels.
 - Steuer, die das Programm herausrechnet, rundet es je Buchung auf den Cent. Wie DATEV rundet, ist nicht öffentlich beschrieben. Einzelne Cent Unterschied zur Saldenliste können daher kommen.
-- Buchungsstapel in den Formatversionen 7 bis 13 mit Kopfzeile 700, nur Wirtschaftsjahre ab 1. Januar, nur Euro als Währung der Buchführung. Den Vergleich mit deinen Büchern gibt es für 2025 bis 2027, Summen auch für andere Jahre. Nur 2020 geht nicht: Von Juli bis Dezember galten andere Steuersätze ([§ 28 UStG](https://www.gesetze-im-internet.de/ustg_1980/__28.html)).
+- Buchungsstapel in den Formatversionen 7 bis 13 mit Kopfzeile 700, nur Wirtschaftsjahre bis 31. Dezember, nur Euro als Währung der Buchführung. Den Vergleich mit deinen Büchern gibt es für 2025 bis 2027, Summen auch für andere Jahre. Nur 2020 geht nicht: Von Juli bis Dezember galten andere Steuersätze ([§ 28 UStG](https://www.gesetze-im-internet.de/ustg_1980/__28.html)).
 - Andere Arten des Formats erkennt das Programm und bricht ab: Kunden und Lieferanten, Zahlungsbedingungen, Adressen, wiederkehrende Buchungen, Textschlüssel, Natural-Stapel.
 - Stapel nur für Steuerbilanz oder nur für Handelsbilanz gehen nicht.
 

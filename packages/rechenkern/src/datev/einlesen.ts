@@ -24,6 +24,8 @@ export interface Kanzleistapel {
   beraternummer: number;
   mandantennummer: number;
   jahr: number;
+  /** Beginn des Wirtschaftsjahres. Im Jahr der Gründung nicht der 1. Januar */
+  beginn: Tag;
   sachkontenlaenge: number;
   von: Tag;
   bis: Tag;
@@ -34,11 +36,16 @@ export interface Kanzleistapel {
   zeilen: Stapelzeile[];
 }
 
+/** Eine Buchung, die genauso schon in einer anderen Datei steht */
+export interface DoppelteZeile { datei: string; zeile: number; wieDatei: string; wieZeile: number; datum: string; betrag: string; konto: string; gegenkonto: string; beleg: string; text: string }
+
 export interface Kanzleidateien {
   stapel: Kanzleistapel[];
   /** Kontonummer ohne Nullen am Anfang zu Name, aus Dateien mit Kontenbeschriftungen */
   namen: ReadonlyMap<string, string>;
-  hinweise: string[];
+  /** Paare von Stapeln mit gemeinsamen Tagen */
+  ueberschneidungen: string[];
+  doppelt: DoppelteZeile[];
 }
 
 /** Für das Lesen zählt die neueste Beschreibung, nicht das Jahr der Buchungen. */
@@ -125,17 +132,16 @@ function leseStapel(datei: string, zeilen: Rohzeile[], kopf: ReturnType<typeof l
     return t;
   };
   const beginn = tag(13, "Beginn des Wirtschaftsjahres");
-  if (!beginn.endsWith("-01-01")) throw fehler("Das Wirtschaftsjahr beginnt nicht am 1. Januar. Das wird nicht unterstützt.");
   const jahr = Number(beginn.slice(0, 4));
   // § 28 Abs. 1 und 2 UStG. Dasselbe Konto rechnet in diesem Jahr mit zwei Sätzen, die Zuordnung kennt nur einen.
   if (jahr === wissen.wert("regelJahr2020")) throw fehler("Das Jahr 2020 geht nicht. Von Juli bis Dezember galten andere Umsatzsteuersätze, und Automatikkonten haben im selben Jahr mit beiden gerechnet.");
   const [von, bis] = [tag(15, "Beginn des Stapels"), tag(16, "Ende des Stapels")];
-  if (von > bis || von < beginn || bis > `${jahr}-12-31`) throw fehler(`Der Zeitraum des Stapels passt nicht zum Wirtschaftsjahr ${jahr}. Buchungen haben dort nur Tag und Monat, das Jahr wäre geraten.`);
+  if (von > bis || von < beginn || bis > `${jahr}-12-31`) throw fehler(`Der Zeitraum des Stapels passt nicht zum Wirtschaftsjahr ${jahr}. Es muss am 31. Dezember enden. Buchungen haben dort nur Tag und Monat, das Jahr wäre geraten.`);
   if (!["", "1", "2"].includes(kopf.feld(19))) throw fehler(`Kopfzeile, Feld 19: Den Buchungstyp „${sauber(kopf.feld(19))}“ gibt es nicht.`);
   if (!["", "0"].includes(kopf.feld(20))) throw fehler("Der Stapel gilt nur für einen Zweck, z. B. nur für die Steuerbilanz oder nur für die Handelsbilanz (Kopfzeile, Feld 20). Zusammen mit anderen Stapeln ergäbe das falsche Summen. Das wird nicht unterstützt.");
   if (!["", "EUR"].includes(kopf.feld(22))) throw fehler(`Der Stapel ist in ${sauber(kopf.feld(22))} geführt. Unterstützt wird nur Euro.`);
   return {
-    datei, jahr, von, bis, beraternummer: zahl(11, "Beraternummer", "beraterMin", "beraterMax"), mandantennummer: zahl(12, "Mandantennummer", "mandantMin", "mandantMax"), sachkontenlaenge: zahl(14, "Länge der Sachkonten", "laengeMin", "laengeMax"),
+    datei, jahr, beginn, von, bis, beraternummer: zahl(11, "Beraternummer", "beraterMin", "beraterMax"), mandantennummer: zahl(12, "Mandantennummer", "mandantMin", "mandantMax"), sachkontenlaenge: zahl(14, "Länge der Sachkonten", "laengeMin", "laengeMax"),
     bezeichnung: sauber(kopf.feld(17)), abschluss: kopf.feld(19) === "2", formatversion: kopf.version,
     zeilen: rest.map(({ zeile, felder }) => ({ zeile, feld: (nr) => sauber(felder[nr - 1]?.text ?? "") })),
   };
@@ -151,11 +157,30 @@ function leseNamen(datei: string, zeilen: Rohzeile[], namen: Map<string, string>
   }
 }
 
+/** Umsatz, S oder H, Währung, Konten, Schlüssel, Tag, Beleg, Text und Umkehr. Merkmale wie die Festschreibung ändern sich von Export zu Export. */
+const gleicheZeile = (z: Stapelzeile): string => JSON.stringify([1, 2, 3, 7, 8, 9, 10, 11, 14, 118].map((nr) => ([7, 8, 10].includes(nr) ? z.feld(nr).replace(/^0+/, "") : z.feld(nr))));
+
+/** Zählt je Datei: Zwei gleiche Zeilen in derselben Datei sind zwei Buchungen, erst die in einer anderen Datei ist verdächtig. */
+function findeDoppelte(stapel: readonly Kanzleistapel[]): DoppelteZeile[] {
+  const bisher = new Map<string, { datei: string; zeile: number }[]>();
+  return stapel.flatMap((s) => {
+    const hier = new Map<string, { datei: string; zeile: number }[]>();
+    const doppelt = s.zeilen.flatMap((z): DoppelteZeile[] => {
+      const k = gleicheZeile(z);
+      const liste = hier.get(k) ?? [];
+      hier.set(k, [...liste, { datei: s.datei, zeile: z.zeile }]);
+      const wie = bisher.get(k)?.[liste.length];
+      return wie ? [{ datei: s.datei, zeile: z.zeile, wieDatei: wie.datei, wieZeile: wie.zeile, datum: z.feld(10), betrag: `${z.feld(1)} ${z.feld(2)}`, konto: z.feld(7), gegenkonto: z.feld(8), beleg: z.feld(11), text: z.feld(14) }] : [];
+    });
+    for (const [k, liste] of hier) if (liste.length > (bisher.get(k)?.length ?? 0)) bisher.set(k, liste);
+    return doppelt;
+  });
+}
+
 /** Alle Dateien zusammen. Sie müssen zu demselben Mandanten und demselben Jahr gehören. */
 export function leseKanzleidateien(dateien: readonly DatevDatei[]): Kanzleidateien {
   const stapel: Kanzleistapel[] = [];
   const namen = new Map<string, string>();
-  const hinweise: string[] = [];
   dateien.forEach((d, i) => {
     const gleich = dateien.slice(0, i).find((x) => x.text === d.text);
     if (gleich) throw new SteuernFehler(`„${d.name}“ und „${gleich.name}“ haben denselben Inhalt. Jede Buchung würde doppelt zählen.`);
@@ -169,12 +194,13 @@ export function leseKanzleidateien(dateien: readonly DatevDatei[]): Kanzleidatei
   if (!erster) throw new SteuernFehler("Es ist kein Buchungsstapel dabei. Kontenbeschriftungen allein enthalten keine Buchungen.");
   for (const s of stapel) {
     if (s.jahr !== erster.jahr) throw new SteuernFehler(`„${s.datei}“ gehört zu ${s.jahr}, „${erster.datei}“ zu ${erster.jahr}. Bitte jedes Jahr einzeln.`);
+    if (s.beginn !== erster.beginn) throw new SteuernFehler(`In „${s.datei}“ und „${erster.datei}“ beginnt das Wirtschaftsjahr an verschiedenen Tagen.`);
     if (s.beraternummer !== erster.beraternummer || s.mandantennummer !== erster.mandantennummer) throw new SteuernFehler(`„${s.datei}“ und „${erster.datei}“ gehören zu verschiedenen Mandanten (${s.beraternummer}/${s.mandantennummer} und ${erster.beraternummer}/${erster.mandantennummer}).`);
     if (s.sachkontenlaenge !== erster.sachkontenlaenge) throw new SteuernFehler(`„${s.datei}“ und „${erster.datei}“ haben verschieden lange Kontonummern.`);
   }
-  stapel.forEach((s, i) => {
+  const ueberschneidungen = stapel.flatMap((s, i) => {
     const vorher = stapel.slice(0, i).find((x) => x.abschluss === s.abschluss && x.von <= s.bis && s.von <= x.bis);
-    if (vorher) hinweise.push(`„${s.datei}“ und „${vorher.datei}“ überschneiden sich im Zeitraum. Frag die Kanzlei, ob Buchungen in beiden stehen. Sie zählen hier dann doppelt.`);
+    return vorher ? [`„${s.datei}“ und „${vorher.datei}“ überschneiden sich im Zeitraum. Frag die Kanzlei, ob Buchungen in beiden stehen. Sie zählen hier dann doppelt.`] : [];
   });
-  return { stapel, namen, hinweise };
+  return { stapel, namen, ueberschneidungen, doppelt: findeDoppelte(stapel) };
 }

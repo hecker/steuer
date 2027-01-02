@@ -1,5 +1,5 @@
 /** Vergleicht die Buchungen der Kanzlei mit den eigenen: Summen je Konto und jede Buchung, die fehlt oder abweicht. */
-import { type Tag, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, plusTage, tageZwischen } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
@@ -31,6 +31,8 @@ export interface Stapelvergleich {
   andererTag: Buchungspaar[];
   /** Gleicher Beleg, aber andere Konten oder Beträge */
   anders: Buchungspaar[];
+  /** Gleicher Tag und ein gleicher Betrag oder gleiche Konten, ohne gleichen Beleg. Vielleicht dieselbe Buchung */
+  vielleicht: Buchungspaar[];
   fehltEigene: Vergleichsbuchung[];
   fehltKanzlei: Vergleichsbuchung[];
   hinweise: string[];
@@ -38,6 +40,8 @@ export interface Stapelvergleich {
 
 /** So weit dürfen die Tage auseinanderliegen. Sonst passte eine fehlende Miete zur Miete eines anderen Monats. */
 const TAGE = 31;
+/** Kommt derselbe Betrag nach höchstens so vielen Tagen wieder, ist nicht sicher, welcher davon fehlt. */
+const DICHT = 10;
 
 interface Zeile { datum: Tag; beleg: string; text: string; stelle: string; teile: ReadonlyMap<string, Cent> }
 type Bund = Zeile[];
@@ -63,27 +67,86 @@ function buendle(zeilen: Iterable<Zeile>, schluessel: (z: Zeile, i: number) => s
 const einzeln = (_: Zeile, i: number): string => String(i);
 const jeBeleg = (z: Zeile, i: number): string => (z.beleg === "" ? `#${i}` : `${z.datum} ${z.beleg}`);
 
-/** Findet zu jedem Bund der Kanzlei einen eigenen mit demselben Schlüssel und nimmt beide aus den offenen Zeilen. */
-function paare(kanzlei: Set<Zeile>, eigene: Set<Zeile>, art: readonly [typeof einzeln, typeof einzeln], schluessel: (b: Bund) => string, nah: boolean): [Bund, Bund][] {
-  const offen = new Map<string, Bund[]>();
-  for (const b of buendle(eigene, art[1])) {
+type Buendelung = typeof einzeln;
+const tagVon = (b: Bund): Tag => b[0]?.datum ?? "";
+
+function jeSchluessel(buende: readonly Bund[], schluessel: (b: Bund) => string): Map<string, Bund[]> {
+  const m = new Map<string, Bund[]>();
+  for (const b of buende) {
     const k = schluessel(b);
     if (k === "") continue;
-    const liste = offen.get(k);
+    const liste = m.get(k);
     if (liste) liste.push(b);
-    else offen.set(k, [b]);
+    else m.set(k, [b]);
   }
-  return buendle(kanzlei, art[0]).flatMap((b): [Bund, Bund][] => {
-    const k = schluessel(b);
-    const wahl = k === "" ? [] : offen.get(k) ?? [];
-    const abstand = (x: Bund): number => Math.abs(tageZwischen(x[0]?.datum ?? "", b[0]?.datum ?? ""));
-    const [beste] = nah ? wahl.filter((x) => abstand(x) <= TAGE).sort((x, y) => abstand(x) - abstand(y)) : wahl;
-    if (!beste) return [];
-    wahl.splice(wahl.indexOf(beste), 1);
-    for (const z of b) kanzlei.delete(z);
-    for (const z of beste) eigene.delete(z);
-    return [[b, beste]];
+  return m;
+}
+
+/** Nimmt ein Paar aus den offenen Zeilen. */
+function nimm(kanzlei: Set<Zeile>, eigene: Set<Zeile>, [a, b]: readonly [Bund, Bund]): void {
+  for (const z of a) kanzlei.delete(z);
+  for (const z of b) eigene.delete(z);
+}
+
+/** Gleiche Beträge, der kleinste Abstand der Tage zuerst. Der Reihe nach nähme die erste Miete der zweiten den Partner weg. */
+function paareNachTag(kanzlei: Set<Zeile>, eigene: Set<Zeile>, art: readonly [Buendelung, Buendelung], hoechstens: (muster: string) => number): [Bund, Bund][] {
+  const offen = jeSchluessel(buendle(eigene, art[1]), (b) => (muster(b) === "" ? "" : `${tagVon(b)} ${muster(b)}`));
+  const vorhanden = new Set([...offen.keys()].map((k) => k.slice(k.indexOf(" ") + 1)));
+  let suche = buendle(kanzlei, art[0]).map((b) => ({ b, m: muster(b) })).filter(({ m }) => vorhanden.has(m)).map((x) => ({ ...x, grenze: hoechstens(x.m) }));
+  const gefunden: [Bund, Bund][] = [];
+  for (let abstand = 0; suche.length > 0; abstand++) {
+    suche = suche.filter(({ b, m, grenze }) => {
+      if (abstand > grenze) return false;
+      const partner = offen.get(`${plusTage(tagVon(b), -abstand)} ${m}`)?.shift() ?? offen.get(`${plusTage(tagVon(b), abstand)} ${m}`)?.shift();
+      if (partner) gefunden.push([b, partner]);
+      return !partner;
+    });
+  }
+  for (const p of gefunden) nimm(kanzlei, eigene, p);
+  return gefunden;
+}
+
+function paareNachBeleg(kanzlei: Set<Zeile>, eigene: Set<Zeile>): [Bund, Bund][] {
+  const beleg = (b: Bund): string => b[0]?.beleg ?? "";
+  const nurBeleg = (z: Zeile, i: number): string => z.beleg || `#${i}`;
+  const offen = jeSchluessel(buendle(eigene, nurBeleg), beleg);
+  const gefunden = buendle(kanzlei, nurBeleg).flatMap((b): [Bund, Bund][] => {
+    const partner = offen.get(beleg(b))?.shift();
+    return partner ? [[b, partner]] : [];
   });
+  for (const p of gefunden) nimm(kanzlei, eigene, p);
+  return gefunden;
+}
+
+/** Gleicher Tag, und auf beiden Seiten passt genau eine Buchung zur anderen. Gibt es mehrere, bleiben alle einzeln stehen. */
+function paareEindeutig(kanzlei: Set<Zeile>, eigene: Set<Zeile>, passt: (a: ReadonlyMap<string, Cent>, b: ReadonlyMap<string, Cent>) => boolean): [Bund, Bund][] {
+  const offen = (zeilen: Set<Zeile>) => buendle(zeilen, jeBeleg).map((b) => ({ b, teile: zusammen(b) })).filter((x) => x.teile.size > 0);
+  const jeTag = new Map<Tag, ReturnType<typeof offen>>();
+  for (const x of offen(eigene)) jeTag.set(tagVon(x.b), [...(jeTag.get(tagVon(x.b)) ?? []), x]);
+  const partner = new Map<Bund, Bund[]>();
+  const wahl = offen(kanzlei).map(({ b, teile }) => ({ b, passende: (jeTag.get(tagVon(b)) ?? []).filter((x) => passt(teile, x.teile)).map((x) => x.b) }));
+  for (const { b, passende } of wahl) for (const x of passende) partner.set(x, [...(partner.get(x) ?? []), b]);
+  const gefunden = wahl.flatMap(({ b, passende: [x, ...mehr] }): [Bund, Bund][] => (x && mehr.length === 0 && partner.get(x)?.length === 1 ? [[b, x]] : []));
+  for (const p of gefunden) nimm(kanzlei, eigene, p);
+  return gefunden;
+}
+const gleicherBetrag = (a: ReadonlyMap<string, Cent>, b: ReadonlyMap<string, Cent>): boolean => [...a].some(([g, cent]) => b.get(g) === cent);
+const gleicheKonten = (a: ReadonlyMap<string, Cent>, b: ReadonlyMap<string, Cent>): boolean => a.size === b.size && [...a].every(([g, cent]) => Math.sign(b.get(g) ?? 0) === Math.sign(cent));
+
+/** Üblicher Abstand in Tagen, in dem gleiche Beträge wiederkommen: die Mitte aller Abstände, auf der Seite mit dem kürzeren. */
+function rhythmus(...seiten: (readonly Zeile[])[]): Map<string, number> {
+  const ergebnis = new Map<string, number>();
+  for (const zeilen of seiten) {
+    const tage = new Map<string, Set<Tag>>();
+    for (const b of [...buendle(zeilen, einzeln), ...buendle(zeilen, jeBeleg)]) tage.set(muster(b), (tage.get(muster(b)) ?? new Set()).add(tagVon(b)));
+    for (const [m, menge] of tage) {
+      const sortiert = [...menge].sort();
+      const abstaende = sortiert.slice(1).map((t, i) => tageZwischen(sortiert[i] ?? t, t)).sort((a, b) => a - b);
+      const mitte = abstaende[Math.floor((abstaende.length - 1) / 2)];
+      if (mitte !== undefined) ergebnis.set(m, Math.min(mitte, ergebnis.get(m) ?? mitte));
+    }
+  }
+  return ergebnis;
 }
 
 export function vergleicheStapel(bewegungen: readonly Bewegung[], stapel: readonly Kanzleistapel[], z: Datevzuordnung, q: Stapelquelle): Stapelvergleich {
@@ -154,10 +217,13 @@ export function vergleicheStapel(bewegungen: readonly Bewegung[], stapel: readon
   const intern = kZeilen.length - k.size;
   const arten = [[jeBeleg, jeBeleg], [einzeln, jeBeleg], [jeBeleg, einzeln], [einzeln, einzeln]] as const;
   let gleich = 0;
-  for (const art of arten) for (const [b] of paare(k, e, art, (x) => (muster(x) === "" ? "" : `${x[0]?.datum} ${muster(x)}`), false)) gleich += b.length;
-  const tag = arten.flatMap((art) => paare(k, e, art, muster, true));
-  const nurBeleg = (x: Zeile, i: number): string => x.beleg || `#${i}`;
-  const anders = paare(k, e, [nurBeleg, nurBeleg], (x) => x[0]?.beleg ?? "", false);
+  for (const art of arten) for (const [b] of paareNachTag(k, e, art, () => 0)) gleich += b.length;
+  // Weniger als der halbe Rhythmus: Sonst gilt bei wöchentlichen Zahlungen die fehlende der einen Seite als verschobene der anderen.
+  const abstand = rhythmus(kZeilen, eZeilen);
+  const tag = arten.flatMap((art) => paareNachTag(k, e, art, (m) => Math.min(TAGE, Math.ceil((abstand.get(m) ?? Infinity) / 2) - 1)));
+  const anders = paareNachBeleg(k, e);
+  const vielleicht = [gleicherBetrag, gleicheKonten].flatMap((passt) => paareEindeutig(k, e, passt));
+  const dicht = [k, e].some((x) => buendle(x, jeBeleg).some((b) => (abstand.get(muster(b)) ?? Infinity) <= DICHT));
 
   const nenne = (g: string): string => {
     const m = gruppe(g);
@@ -171,10 +237,11 @@ export function vergleicheStapel(bewegungen: readonly Bewegung[], stapel: readon
   const [aufgehoben, aufgehobenEigene] = [k, e].map((x) => buendle(x, jeBeleg).filter((b) => muster(b) === "").length) as [number, number];
   const rest = (zeilen: Set<Zeile>): Vergleichsbuchung[] => buendle(zeilen, jeBeleg).map(zeige).filter((b) => b.betraege.length > 0).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
   return {
-    gruppen: gruppen.sort((a, b) => (a.kanzlei[0] ?? "~").localeCompare(b.kanzlei[0] ?? "~")), gleich, andererTag: tag.map(paar), anders: anders.map(paar), fehltEigene: rest(k), fehltKanzlei: rest(e),
+    gruppen: gruppen.sort((a, b) => (a.kanzlei[0] ?? "~").localeCompare(b.kanzlei[0] ?? "~")), gleich, andererTag: tag.map(paar), anders: anders.map(paar), vielleicht: vielleicht.map(paar), fehltEigene: rest(k), fehltKanzlei: rest(e),
     hinweise: [
       ...(unbekannt.size > 0 ? [`Diese Konten unter „eigenes“ kommen in deiner Datei nicht vor: ${[...unbekannt].sort().join(", ")}. Entweder ist dort nichts gebucht, oder der Name ist falsch geschrieben.`] : []),
-      ...(ohneAbschluss > 0 ? [`${ohneAbschluss} deiner Abschlussbuchungen sind nicht verglichen, weil kein Stapel der Kanzlei als Abschluss gekennzeichnet ist.`] : []),
+      ...(ohneAbschluss > 0 ? [`${ohneAbschluss === 1 ? "Eine deiner Abschlussbuchungen ist" : `${ohneAbschluss} deiner Abschlussbuchungen sind`} nicht verglichen, weil kein Stapel der Kanzlei als Abschluss gekennzeichnet ist. Hat die Kanzlei sie in einem normalen Stapel gebucht, z. B. Abschreibungen, stehen sie unter „Fehlt bei dir“, obwohl du sie hast.`] : []),
+      ...(dicht ? ["Bei einer fehlenden Buchung kommt derselbe Betrag oft vor. Es kann auch eine an einem Tag davor oder danach fehlen. Vergleich dort alle Tage, bevor du etwas nachträgst."] : []),
       ...(intern > 0 ? [`${intern} ${intern === 1 ? "Buchung" : "Buchungen"} der Kanzlei zwischen Konten, die bei dir ein einziges sind, z. B. Bank und Kasse, sind nicht verglichen.`] : []),
       ...(aufgehoben + aufgehobenEigene > 0 ? [`${aufgehoben + aufgehobenEigene} ${aufgehoben + aufgehobenEigene === 1 ? "Beleg ist" : "Belege sind"} am selben Tag gebucht und wieder aufgehoben, bei der Kanzlei ${aufgehoben}, bei dir ${aufgehobenEigene}. Sie ändern keine Summe und sind nicht einzeln genannt.`] : []),
       ...(q.art === "euer" && q.fehlt.length > 0 ? [`In deinen Buchungen fehlt, was keine Zahlung ist: ${q.fehlt.map((f) => f.name).filter((n, i, alle) => alle.indexOf(n) === i).join(", ")}. Bucht die Kanzlei das, steht es unter „fehlt bei dir“.`] : []),

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import {
   type Datevlesung, type Stapelquelle, SteuernFehler, alsEingabe, ausBuechern, ausEuer, berechneBuecher, datevzuordnungVorlage, erstelleDatevstapel, leseBuchhaltung, leseDatevangaben, leseDatevzuordnung, leseJahresdateien, leseKanzleibuchungen, leseKanzleidateien,
 } from "../src/index.ts";
+import { plusTage } from "../src/gemeinsam/datum.ts";
 import { SPALTEN } from "../src/datev/stapel.ts";
 
 const lies = (name: string): string => readFileSync(resolve(import.meta.dirname, "../../../beispiel", name), "utf8");
@@ -151,7 +152,7 @@ test("Die Datei muss so aufgebaut sein wie beschrieben", () => {
   bricht(mit({ 3: "16" }), /Debitoren und Kreditoren/);
   bricht(mit({ 3: "65" }), /Wiederkehrende Buchungen/);
   bricht(mit({ 3: "99" }), /Kategorie 99/);
-  bricht(mit({ 13: "20260701", 15: "20260701" }), /beginnt nicht am 1\. Januar/);
+  bricht(mit({ 13: "20260701", 15: "20260701", 16: "20270630" }), /Es muss am 31\. Dezember enden/);
   bricht(mit({ 13: "20200101", 15: "20200101", 16: "20201231" }), /2020 geht nicht/);
   bricht(mit({ 16: "20270131" }), /passt nicht zum Wirtschaftsjahr/);
   bricht(mit({ 20: "50" }), /nur für einen Zweck/);
@@ -166,8 +167,9 @@ test("Die Datei muss so aufgebaut sein wie beschrieben", () => {
   bricht(() => leseKanzleidateien([datei(ok), datei(ok)]), /denselben Inhalt/);
   bricht(() => leseKanzleidateien([datei(ok), datei(ok, { 12: "2" })]), /verschiedenen Mandanten/);
   bricht(() => leseKanzleidateien([datei(ok), datei(ok, { 13: "20250101", 15: "20250101", 16: "20251231" })]), /Bitte jedes Jahr einzeln/);
-  assert.match(leseKanzleidateien([datei(ok), datei(ok, { 15: "20260601" })]).hinweise.join(), /überschneiden sich/);
-  assert.deepEqual(leseKanzleidateien([datei(ok, { 16: "20260531" }), datei(ok, { 15: "20260601" })]).hinweise, []);
+  assert.match(leseKanzleidateien([datei(ok), datei(ok, { 15: "20260601" })]).ueberschneidungen.join(), /überschneiden sich/);
+  assert.deepEqual(leseKanzleidateien([datei(ok, { 16: "20260531" }), datei(ok, { 15: "20260601" })]).ueberschneidungen, []);
+  bricht(() => leseKanzleidateien([datei(ok), datei(ok, { 13: "20260415", 15: "20260415" })]), /an verschiedenen Tagen/);
 });
 
 test("Formatversionen 7 bis 13 ergeben dieselben Summen", () => {
@@ -288,11 +290,102 @@ test("Beispiel: fehlende, andere und verschobene Buchungen, von Hand nachgerechn
   bricht(() => leseKanzleibuchungen(leseKanzleidateien([d]), leseDatevzuordnung(lies("datev/zuordnung-2026.json").replace('"fuer": "euer"', '"fuer": "gmbh"')), q), /deine Datei ist „euer“/);
 });
 
+/** Miete vom Bankkonto: eigene Bücher nur mit diesen Tagen, Betrag in Cent */
+const mieten = (tage: readonly string[], betragCent = 50000): Stapelquelle => ({
+  art: "gmbh", jahr: 2026, firma: "Test GmbH", stand: "2026-12-31", zwischenstand: false, fehlt: [], selbstGeschuldet: [], hinweise: [], offen: [],
+  konten: [{ konto: "bank", name: "Bank", sollCent: 0, habenCent: betragCent * tage.length }, { konto: "miete", name: "Miete", sollCent: betragCent * tage.length, habenCent: 0 }],
+  saetze: tage.map((datum, i) => ({ datum, soll: "miete", haben: "bank", betragCent, text: "Miete", id: `m${i}`, beleg: null, abschluss: false })),
+});
+const MIETKONTEN = { konten: { "1200": nie(["bank"]), "4900": nie(["miete"]) }, schluessel: {} };
+const kurzTag = (t: string): string => `${t.slice(8)}${t.slice(5, 7)}`;
+const vergleicheMieten = (kanzlei: readonly string[], eigene: readonly string[]) => {
+  const v = werte(kanzlei.map((t) => s("500,00", "S", "4900", "1200", { 10: kurzTag(t) })), MIETKONTEN, mieten(eigene)).vergleich;
+  assert.ok(v);
+  return { v, fehltEigene: v.fehltEigene.map((b) => b.datum), fehltKanzlei: v.fehltKanzlei.map((b) => b.datum), paare: v.andererTag.map((p) => [p.kanzlei.datum, p.eigene.datum]) };
+};
+
 test("Dieselbe Miete in einem anderen Monat gilt nicht als verschoben", () => {
-  const konten = [{ konto: "bank", name: "Bank", sollCent: 0, habenCent: 100000 }, { konto: "miete", name: "Miete", sollCent: 100000, habenCent: 0 }];
-  const satz = (monat: string) => ({ datum: `2026-${monat}-01`, soll: "miete", haben: "bank", betragCent: 50000, text: "Miete", id: `m${monat}`, beleg: null, abschluss: false });
-  const q: Stapelquelle = { art: "gmbh", jahr: 2026, firma: "Test GmbH", stand: "2026-12-31", zwischenstand: false, konten, saetze: [satz("01"), satz("05")], fehlt: [], selbstGeschuldet: [], hinweise: [], offen: [] };
-  const z = { konten: { "1200": nie(["bank"]), "4900": nie(["miete"]) }, schluessel: {} };
-  const v = werte([s("500,00", "S", "4900", "1200", { 10: "0101" }), s("500,00", "S", "4900", "1200", { 10: "0103" })], z, q).vergleich;
-  assert.deepEqual([v?.gleich, v?.andererTag.length, v?.fehltEigene.map((b) => b.datum), v?.fehltKanzlei.map((b) => b.datum)], [1, 0, ["2026-03-01"], ["2026-05-01"]]);
+  const { v, fehltEigene, fehltKanzlei } = vergleicheMieten(["2026-01-01", "2026-03-01"], ["2026-01-01", "2026-05-01"]);
+  assert.deepEqual([v.gleich, v.andererTag.length, fehltEigene, fehltKanzlei], [1, 0, ["2026-03-01"], ["2026-05-01"]]);
+});
+
+test("Miete am 3. und am 1.: Genannt wird der Monat, der fehlt", () => {
+  const monate = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`);
+  for (const fehlt of ["2026-01", "2026-06", "2026-12"]) {
+    const rest = monate.filter((m) => m !== fehlt);
+    const paare = rest.map((m) => [`${m}-03`, `${m}-01`]);
+    const beiDir = vergleicheMieten(monate.map((m) => `${m}-03`), rest.map((m) => `${m}-01`));
+    assert.deepEqual([beiDir.fehltEigene, beiDir.fehltKanzlei, beiDir.paare], [[`${fehlt}-03`], [], paare]);
+    const beiKanzlei = vergleicheMieten(rest.map((m) => `${m}-03`), monate.map((m) => `${m}-01`));
+    assert.deepEqual([beiKanzlei.fehltEigene, beiKanzlei.fehltKanzlei, beiKanzlei.paare], [[], [`${fehlt}-01`], paare]);
+  }
+  // Juni fehlt bei dir, Juli bei der Kanzlei: 28 Tage auseinander, aber nicht dieselbe Miete
+  const beide = vergleicheMieten(monate.filter((m) => m !== "2026-07").map((m) => `${m}-03`), monate.filter((m) => m !== "2026-06").map((m) => `${m}-01`));
+  assert.deepEqual([beide.fehltEigene, beide.fehltKanzlei, beide.paare.length], [["2026-06-03"], ["2026-07-01"], 10]);
+});
+
+test("Dichte Folgen mit Zufallsdaten: Was fehlt, steht immer da", () => {
+  let x = 248;
+  const zufall = (n: number): number => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return Math.floor((x / 2 ** 32) * n); };
+  // Versatz höchstens so groß, dass er unter dem halben Abstand bleibt. Darüber ist es aus den Daten nicht entscheidbar.
+  for (const [abstand, versatz] of [[5, 2], [7, 3], [14, 6], [30, 6]] as const) for (let lauf = 0; lauf < 40; lauf++) {
+    const fest = 1 + zufall(versatz);
+    const tage = Array.from({ length: 11 }, (_, i) => [plusTage("2026-01-02", i * abstand + fest), plusTage("2026-01-02", i * abstand)] as const);
+    const a = zufall(11);
+    const b = (a + zufall(11)) % 11;
+    const { fehltEigene, fehltKanzlei } = vergleicheMieten(tage.filter((_, i) => i !== b || a === b).map(([k]) => k), tage.filter((_, i) => i !== a).map(([, e]) => e));
+    assert.deepEqual([fehltEigene, fehltKanzlei], [[tage[a]?.[0]], a === b ? [] : [tage[b]?.[1]]], `alle ${abstand} Tage, ${fest} versetzt, Lauf ${lauf}`);
+  }
+  const woche = vergleicheMieten(["2026-01-05", "2026-01-12", "2026-01-19"], ["2026-01-05", "2026-01-19"]);
+  assert.match(woche.v.hinweise.join(), /Vergleich dort alle Tage/);
+  assert.doesNotMatch(vergleicheMieten(["2026-01-05", "2026-02-05"], ["2026-01-05"]).v.hinweise.join(), /alle Tage/);
+});
+
+test("Geänderte Buchung ohne gleichen Beleg: nur, wenn sie am Tag eindeutig ist", () => {
+  const z = { ...ZUORDNUNG, konten: { ...ZUORDNUNG.konten, "1200": nie(["bank"]), "1576": nie(["vorsteuer"]), "4900": { steuer: "schluessel", eigenes: ["miete"] }, "4650": { steuer: "schluessel", eigenes: [] } } };
+  const q = (saetze: [string, string, number, string][]): Stapelquelle => ({ ...mieten([]), konten: [...mieten([]).konten, { konto: "vorsteuer", name: "Vorsteuer", sollCent: 0, habenCent: 0 }], saetze: saetze.map(([datum, soll, betragCent, id]) => ({ datum, soll, haben: "bank", betragCent, text: "", id, beleg: null, abschluss: false })) });
+  const vergleiche = (kanzlei: Felder[], eigene: [string, string, number, string][]) => {
+    const v = werte(kanzlei, z, q(eigene)).vergleich;
+    return [v?.vielleicht.map((p) => [p.kanzlei.beleg, p.eigene.beleg]), v?.fehltEigene.map((b) => b.beleg), v?.fehltKanzlei.map((b) => b.beleg)];
+  };
+  const kauf = (betrag: string, beleg: string, mehr: Felder = {}) => s(betrag, "S", "4900", "1200", { 11: `"${beleg}"`, ...mehr });
+  // 119,00 €: 19,00 € Steuer bei der Kanzlei, 19,01 € bei dir
+  assert.deepEqual(vergleiche([kauf("119,00", "R1", { 9: '"9"' })], [["2026-03-15", "miete", 9999, "e1"], ["2026-03-15", "vorsteuer", 1901, "e1"]]), [[["R1", "e1"]], [], []]);
+  // Zahlendreher, und anderes Konto mit demselben Betrag auf der Bank
+  assert.deepEqual(vergleiche([kauf("54,00", "R1")], [["2026-03-15", "miete", 4500, "e1"]]), [[["R1", "e1"]], [], []]);
+  assert.deepEqual(vergleiche([s("54,00", "S", "4650", "1200", { 11: '"R1"' })], [["2026-03-15", "miete", 5400, "e1"]]), [[["R1", "e1"]], [], []]);
+  // Zwei mögliche Partner, anderer Tag, andere Seite: alles bleibt einzeln stehen
+  assert.deepEqual(vergleiche([kauf("54,00", "R1")], [["2026-03-15", "miete", 4500, "e1"], ["2026-03-15", "miete", 7000, "e2"]]), [[], ["R1"], ["e1", "e2"]]);
+  assert.deepEqual(vergleiche([kauf("54,00", "R1")], [["2026-03-16", "miete", 4500, "e1"]]), [[], ["R1"], ["e1"]]);
+  assert.deepEqual(vergleiche([s("54,00", "H", "4900", "1200", { 11: '"R1"' })], [["2026-03-15", "miete", 5400, "e1"]]), [[], ["R1"], ["e1"]]);
+});
+
+test("Gleiche Zeilen in zwei Dateien stehen mit Datei und Zeile da, in einer Datei nicht", () => {
+  const a = s("5,00", "S", "4900", "1200", { 11: '"P1"' });
+  const b = s("7,00", "S", "4900", "1200");
+  const lese = (...d: { name: string; text: string }[]) => leseKanzleidateien(d).doppelt.map((x) => [x.datei, x.zeile, x.wieDatei, x.wieZeile]);
+  const als = (name: string, saetze: Felder[], k: Felder = {}) => ({ ...datei(saetze, k), name });
+  assert.deepEqual(lese(als("eins", [a, a, b])), []);
+  // Zweiter Export, als Abschluss gekennzeichnet, mit Festschreibung und einer Null mehr am Konto: dieselben Buchungen
+  assert.deepEqual(lese(als("eins", [a, a, b]), als("zwei", [{ ...a, 114: "1" }, { ...b, 7: "04900" }, a, a], { 19: "2" })), [["zwei", 3, "eins", 3], ["zwei", 4, "eins", 5], ["zwei", 5, "eins", 4]]);
+  assert.deepEqual(lese(als("eins", [a]), als("zwei", [a, a]), als("drei", [a, a], { 6: "20260411090000000" })), [["zwei", 3, "eins", 3], ["drei", 3, "zwei", 3], ["drei", 4, "zwei", 4]]);
+  // Sie zählen trotzdem mit: Ob es zwei echte Buchungen sind, weiß nur die Kanzlei.
+  const l = leseKanzleibuchungen(leseKanzleidateien([als("eins", [a]), als("zwei", [a, b])]), leseDatevzuordnung(JSON.stringify(ZUORDNUNG)), null);
+  assert.deepEqual([l.doppelt.length, summen(l)], [1, { "1200": [0, 0, 1700, -1700], "4900": [0, 1700, 0, 1700] }]);
+});
+
+test("Jahr der Gründung: geht nur, wenn die Zuordnung den ersten Tag bestätigt", () => {
+  const d = leseKanzleidateien([datei([s("5,00", "S", "4900", "1200")], { 13: "20260310", 15: "20260310" })]);
+  const lese = (z: object) => leseKanzleibuchungen(d, leseDatevzuordnung(JSON.stringify({ ...ZUORDNUNG, ...z })), null);
+  assert.equal(JSON.parse(datevzuordnungVorlage(d.stapel, d.namen, null)).wirtschaftsjahrAb, null);
+  bricht(() => lese({}), /beginnt im Stapel am 10\.03\.2026[\s\S]*"wirtschaftsjahrAb": "2026-03-10"/);
+  bricht(() => lese({ wirtschaftsjahrAb: "2026-04-15" }), /Frag die Kanzlei, was stimmt/);
+  bricht(() => lese({ wirtschaftsjahrAb: "2025-03-10" }), /muss in 2026 liegen/);
+  bricht(() => werte([s("5,00", "S", "4900", "1200")], { wirtschaftsjahrAb: "2026-03-10" }), /im Stapel am 01\.01\.2026/);
+  const l = lese({ wirtschaftsjahrAb: "2026-03-10" });
+  assert.deepEqual(summen(l), { "1200": [0, 0, 500, -500], "4900": [0, 500, 0, 500] });
+  assert.doesNotMatch(l.anfangswerteFehlen.join(), /nicht ganz ab/);
+  assert.deepEqual(l.hinweise, []);
+  const spaeter = leseKanzleidateien([datei([s("5,00", "S", "4900", "1200")], { 13: "20260310", 15: "20260311" })]);
+  assert.match(leseKanzleibuchungen(spaeter, leseDatevzuordnung(JSON.stringify({ ...ZUORDNUNG, wirtschaftsjahrAb: "2026-03-10" })), null).anfangswerteFehlen.join(), /nicht ganz ab/);
 });

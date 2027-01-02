@@ -48,6 +48,8 @@ export interface Saldenzeile {
 export interface Datevzuordnung {
   fuer: Stapelquelle["art"] | null;
   jahr: number;
+  /** Nur im Jahr der Gründung: erster Tag. Der Mensch bestätigt damit, dass das Wirtschaftsjahr trotzdem am 31. Dezember endet */
+  wirtschaftsjahrAb: Tag | null;
   sachkontenlaenge: number;
   vortragskonten: string[] | null;
   sammelkonten: { debitoren: string | null; kreditoren: string | null };
@@ -71,6 +73,8 @@ export function leseDatevzuordnung(json: string): Datevzuordnung {
   const da = (x: Leser, feld: string): boolean => x.hat(feld) && x.roh(feld) !== null;
   for (const feld of ["format", "beraternummer", "mandantennummer", "eigeneKonten"]) l.roh(feld);
   const jahr = l.ganzeZahl("jahr", 2000, 2099);
+  const wirtschaftsjahrAb = da(l, "wirtschaftsjahrAb") ? l.tag("wirtschaftsjahrAb") : null;
+  if (wirtschaftsjahrAb && !wirtschaftsjahrAb.startsWith(`${jahr}-`)) l.melde(`„wirtschaftsjahrAb“ muss in ${jahr} liegen.`);
   const sachkontenlaenge = l.ganzeZahl("sachkontenlaenge", 4, 8);
   const nummer = (x: Leser, feld: string, wert: unknown): string => {
     if (typeof wert === "string" && /^\d+$/.test(wert) && wert.length === sachkontenlaenge && Number(wert) > 0) return wert;
@@ -156,7 +160,7 @@ export function leseDatevzuordnung(json: string): Datevzuordnung {
   }
   for (const k of vortragskonten ?? []) if (["automatik", "schluessel"].includes(konten.get(k)?.steuer ?? "")) l.melde(`Das Vortragskonto ${k} kann keine Steuer enthalten.`);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  return { fuer, jahr, sachkontenlaenge, vortragskonten, sammelkonten, konten, schluessel, saldenliste };
+  return { fuer, jahr, wirtschaftsjahrAb, sachkontenlaenge, vortragskonten, sammelkonten, konten, schluessel, saldenliste };
 }
 
 /** Vorlage mit allen Sachkonten und Schlüsseln aus den Stapeln. Nichts davon ist beantwortet, nur die Aufhebung der Automatik steht im Wissen. */
@@ -178,7 +182,7 @@ export function datevzuordnungVorlage(stapel: readonly Kanzleistapel[], namen: R
   }
   const leer = { satz: null, steuerkonto: null };
   return `${JSON.stringify({
-    format: DATEV_ZUORDNUNG_FORMAT, jahr: erster.jahr, beraternummer: erster.beraternummer, mandantennummer: erster.mandantennummer, sachkontenlaenge: laenge, fuer: eigene?.art ?? null, vortragskonten: null,
+    format: DATEV_ZUORDNUNG_FORMAT, jahr: erster.jahr, ...(erster.beginn.endsWith("-01-01") ? {} : { wirtschaftsjahrAb: null }), beraternummer: erster.beraternummer, mandantennummer: erster.mandantennummer, sachkontenlaenge: laenge, fuer: eigene?.art ?? null, vortragskonten: null,
     ...(personen ? { sammelkonten: { debitoren: null, kreditoren: null } } : {}),
     konten: Object.fromEntries([...nummern].sort().map((k) => [k, { name: namen.get(String(Number(k))) ?? null, steuer: null, ...leer, eigenes: null }])),
     schluessel: Object.fromEntries([...bu].sort().map((k) => [k, k === AUFHEBUNG() ? { art: "aufhebung", generalumkehr: false } : { art: null, ...leer, generalumkehr: null }])),

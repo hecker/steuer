@@ -209,9 +209,9 @@ function vergleicheSalden(konten: readonly Kontosumme[], z: Datevzuordnung, list
   });
 }
 
-/** Decken die Stapel das ganze Jahr ohne Lücke ab? */
+/** Decken die Stapel das ganze Wirtschaftsjahr ohne Lücke ab? */
 function ganzesJahr(stapel: readonly Kanzleistapel[], jahr: number): boolean {
-  let bis = `${jahr - 1}-12-31`;
+  let bis = plusTage(stapel[0]?.beginn ?? `${jahr}-01-01`, -1);
   for (const s of [...stapel].sort((a, b) => (a.von < b.von ? -1 : a.von > b.von ? 1 : 0))) if (s.von <= plusTage(bis, 1) && s.bis > bis) bis = s.bis;
   return bis === `${jahr}-12-31`;
 }
@@ -264,13 +264,18 @@ function anfangswerte(a: Omit<Auswertung, "anfangswerte" | "anfangswerteFehlen">
   return anfangswerteFehlen.length > 0 ? { anfangswerte: null, anfangswerteFehlen } : { anfangswerte: { konten: liste, ergebnisCent: summe(liste.map((k) => (k.seite === "aktiva" ? k.betragCent : -k.betragCent))) }, anfangswerteFehlen: [] };
 }
 
-export function werteStapelAus({ stapel, namen, hinweise }: Kanzleidateien, z: Datevzuordnung): Auswertung {
+export function werteStapelAus({ stapel, namen }: Kanzleidateien, z: Datevzuordnung): Auswertung {
   const [erster] = stapel;
   if (erster && (erster.jahr !== z.jahr || erster.sachkontenlaenge !== z.sachkontenlaenge)) throw new SteuernFehler(`Die Zuordnung gilt für ${z.jahr} mit ${z.sachkontenlaenge} Ziffern je Konto, der Stapel für ${erster.jahr} mit ${erster.sachkontenlaenge}. Für ein neues Jahr kopierst du die Datei und änderst „jahr“.`);
+  const beginn = erster?.beginn ?? "";
+  if (beginn !== (z.wirtschaftsjahrAb ?? `${z.jahr}-01-01`)) {
+    throw new SteuernFehler(z.wirtschaftsjahrAb !== null ? `In der Zuordnung beginnt das Wirtschaftsjahr am ${tagAlsText(z.wirtschaftsjahrAb)}, im Stapel am ${tagAlsText(beginn)}. Frag die Kanzlei, was stimmt.`
+      : `Das Wirtschaftsjahr beginnt im Stapel am ${tagAlsText(beginn)}. Ist das das Jahr der Gründung, und endet es am 31.12.${z.jahr}? Dann trag in die Zuordnung "wirtschaftsjahrAb": "${beginn}" ein. Ein Wirtschaftsjahr, das nicht am 31. Dezember endet, geht hier nicht.`);
+  }
   const a = new Auswerter(z);
   const alle = stapel.flatMap((s) => s.zeilen.map((zeile) => a.werte(s, zeile)));
   const offen = [
-    ...(z.vortragskonten === null ? ["„vortragskonten“: Auf welche Konten bucht die Kanzlei Anfangswerte zum 1. Januar? Kommen im Stapel keine vor, trag [] ein."] : []),
+    ...(z.vortragskonten === null ? ["„vortragskonten“: Auf welche Konten bucht die Kanzlei Anfangswerte? Kommen im Stapel keine vor, trag [] ein."] : []),
     ...(a.offeneKonten.size > 0 ? [`„steuer“ bei ${[...a.offeneKonten].sort().join(", ")}: Rechnet das Konto die Umsatzsteuer selbst aus dem Betrag heraus („automatik“), nur mit Steuerschlüssel („schluessel“) oder nie („nie“)?`] : []),
     ...(a.offeneSchluessel.size > 0 ? [`„schluessel“ ${[...a.offeneSchluessel].sort().join(", ")}: Was macht der Schlüssel, mit welchem Satz, auf welches Steuerkonto, und ist er eine Generalumkehr?`] : []),
   ];
@@ -284,11 +289,10 @@ export function werteStapelAus({ stapel, namen, hinweise }: Kanzleidateien, z: D
   if (z.saldenliste && z.saldenliste.bis !== ende) throw new SteuernFehler(`Die Saldenliste gilt bis ${tagAlsText(z.saldenliste.bis)}, die Stapel bis ${tagAlsText(ende)}. Vergleichen geht nur mit demselben Ende.`);
   const abweichungen = z.saldenliste ? vergleicheSalden(konten, z, z.saldenliste, name) : null;
   const mitSteuer = bewegungen.some((b) => b.teile.length > 2);
-  const ohneAnfang = !bewegungen.some((b) => b.vortrag);
+  const ohneAnfang = z.wirtschaftsjahrAb === null && !bewegungen.some((b) => b.vortrag);
   const ergebnis = {
     bewegungen, unklar, konten, abweichungen,
     hinweise: [
-      ...hinweise,
       ...(mitSteuer ? ["Steuer aus Automatikkonten und Schlüsseln ist je Buchung auf den Cent gerundet. Wie DATEV rundet, steht nicht in der öffentlichen Beschreibung. Einzelne Cent Unterschied zur Saldenliste können daher kommen."] : []),
       ...(ohneAnfang ? ["Im Stapel stehen keine Anfangswerte vom 1. Januar. Die Salden zeigen dann nur, was im Zeitraum dazukam."] : []),
     ],
