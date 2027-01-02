@@ -73,7 +73,7 @@ Was erlaubt ist, was du melden musst, wann eine Anfrage beim Finanzamt hilft und
 - **Kosten und Fallen:** Stirbst du früh, wird der Wert neu gerechnet, und Steuer kommt nach. Das Haus gehört dir dann nicht mehr. Mit Kredit kann ein Teil als Verkauf gelten.
 - **Rechtslage:** Steht im Gesetz und im Handbuch der Finanzverwaltung.
 - **Rechnen:** `pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json`, mehr [im Ratgeber](/ratgeber/haus-ueberschreiben-niessbrauch).
-- **Quelle:** [§ 14 BewG (lebenslange Nutzungen)](https://www.gesetze-im-internet.de/bewg/__14.html), Abs. 1 und 2; [Erbschaftsteuer-Handbuch 2020, R E 7.4 und H E 7.4 (Schulden, Nutzungsrechte und Kosten bei Schenkungen)](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html), R E 7.4; [BFH, Urteil vom 11.03.2025, IX R 17/24 (Übernahme von Schulden als Verkauf)](https://www.iww.de/quellenmaterial/id/248391); [§ 3 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__3.html), Nr. 6. Geprüft am 01.01.2027.
+- **Quelle:** [§ 14 BewG (lebenslange Nutzungen)](https://www.gesetze-im-internet.de/bewg/__14.html), Abs. 1 und 2; [Erbschaftsteuer-Handbuch 2020, R E 7.4 und H E 7.4 (Schulden, Nutzungsrechte und Kosten bei Schenkungen)](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html), R E 7.4; [BFH, Urteil vom 11.03.2025, IX R 17/24 (Übernahme von Schulden als Verkauf)](https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202510112/); [§ 3 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__3.html), Nr. 6. Geprüft am 01.01.2027.
 
 ### Familienheim
 

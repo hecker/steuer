@@ -37,7 +37,7 @@ const wandler: Turndown = new Turndown({ headingStyle: 'atx', bulletListMarker: 
 export function markdown(html: string): string {
   const adresse = /<link rel="canonical" href="([^"]+)"/.exec(html)![1]!
   const lang = /<html lang="(\w+)"/.exec(html)![1] as Sprache
-  const inhalt = /<main[^>]*>([\s\S]*)<\/main>/.exec(html)![1]!.replace(/&shy;|\u00ad/g, '').replace(/\s*<br[^>]*>\s*/g, ' ').replace(/href="(?=[/#])/g, (_, stelle, ganz) => (ganz[stelle + 6] === '#' ? `href="${adresse}` : `href="${new URL(adresse).origin}`))
+  const inhalt = /<main[^>]*>([\s\S]*)<\/main>/.exec(html)![1]!.replace(/&shy;|\u00ad/g, '').replace(/<span class="ganz">([^<]*)<\/span>/g, '$1').replace(/\s*<br[^>]*>\s*/g, ' ').replace(/href="(?=[/#])/g, (_, stelle, ganz) => (ganz[stelle + 6] === '#' ? `href="${adresse}` : `href="${new URL(adresse).origin}`))
   const text = wandler.turndown(`<div data-sprache="${lang}">${inhalt}</div>`).replace(/^(-|\d+\.) {2,}/gm, '$1 ').replace(/^[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim()
   return `${text.replace(/^# .*$/m, (titel: string) => `${titel}\n\n${texte[lang].markdown.seite}: ${adresse}`)}\n`
 }

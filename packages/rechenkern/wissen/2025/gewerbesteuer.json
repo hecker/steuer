@@ -10,7 +10,7 @@
     "gewstg16": {"titel": "§ 16 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__16.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "gewstg19": {"titel": "§ 19 GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__19.html", "geprueft": "2026-12-31", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "buzer16": {"titel": "§ 16 GewStG mit früheren Fassungen, buzer.de", "url": "https://www.buzer.de/16_GewStG.htm", "geprueft": "2026-12-31", "hinweis": "Der heutige Gesetzestext nennt schon 280 Prozent. § 36 Abs. 5b GewStG: gilt erst ab dem Erhebungszeitraum 2027."},
-    "gewstr14": {"titel": "GewStR 2009, R 14.1, Abdruck bei Haufe", "url": "https://www.haufe.de/id/norm/gewstr-2009-zu-14-gewstg-HI2341680.html", "geprueft": "2026-12-31", "hinweis": "Amtliche Richtlinie, gelesen im Abdruck eines Verlags."}
+    "gewstr14": {"titel": "Gewerbesteuer-Handbuch 2024, R 14.1 GewStR", "url": "https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/IV-Steuermessbetrag/Paragraf-14/inhalt.html", "geprueft": "2027-01-02"}
   },
   "werte": {
     "messzahl": {"wert": 3.5, "einheit": "Prozent", "text": "Steuermesszahl", "quelle": "gewstg11", "stelle": "Abs. 2", "geprueft": "2026-12-31", "status": "belegt"},

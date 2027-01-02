@@ -361,6 +361,11 @@ section {
   padding-block: var(--a1);
 }
 
+/* Ein Wort mit Bindestrich, das nicht umbrechen soll */
+.ganz {
+  white-space: nowrap;
+}
+
 /* Tabelle. Passt sie nicht, rollt sie im Rahmen .rollen zur Seite. */
 .rollen {
   overflow-x: auto;

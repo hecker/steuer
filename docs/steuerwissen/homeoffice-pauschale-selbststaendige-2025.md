@@ -29,7 +29,7 @@ Dafür gelten eigene, strengere Regeln. Der Rechenkern dieses Projekts unterstü
 
 Steuerjahr 2025, geprüft am 31.12.2026.
 
-- [§ 4 EStG](https://www.gesetze-im-internet.de/estg/__4.html): Abs. 5 Satz 1 Nr. 6c; Anleitung zu Zeile 66; Abs. 5 Satz 1 Nr. 6c. Geprüft am 31.12.2026. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
+- [§ 4 EStG](https://www.gesetze-im-internet.de/estg/__4.html): Abs. 5 Satz 1 Nr. 6c; Anleitung zu Zeile 66. Geprüft am 31.12.2026. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
 - [BMF-Schreiben vom 29.08.2025, Anlage EÜR 2025 mit Anlage AVEÜR und Anleitung (IV C 6 - S 2142/00023/010/001)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-08-29-anlage-EUER-2025.pdf?__blob=publicationFile). Geprüft am 31.12.2026.
 
 Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen](README.md) · [Mit KI-Agent selbst vorbereiten](../../README.md)
