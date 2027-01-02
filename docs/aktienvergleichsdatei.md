@@ -35,6 +35,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"200000,00"`, `"4,5"`.
 | `holding.davonFuerFonds` | nur bei Fonds: Teil der laufenden Kosten, der am Fonds hängt, z. B. das Depot. Er ist nur zum Teil abziehbar ([§ 21 InvStG](https://www.gesetze-im-internet.de/invstg_2018/__21.html)). |
 | `holding.gruendungskosten` | einmalige Kosten. Gibt es die Holding schon, `"0,00"`. |
 | `freierPauschbetrag` | Teil des Sparer-Pauschbetrags einer Person, den andere Geldanlagen nicht brauchen, höchstens `"1000,00"` |
+| `steuersatzVerlust` | nur nötig, wenn aus der Holding weniger zurückkommt als eingezahlt, sonst weglassen: dein persönlicher Steuersatz in Prozent im Jahr nach dem Verkauf, höchstens `"50"`. Zahlst du Solidaritätszuschlag, trag den Satz mit Zuschlag ein, z. B. `"44,31"` statt `"42"`. Ohne andere Einkünfte `"0"`. Fehlt er bei einem Verlust, bricht das Programm ab und fragt danach. |
 | `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 Bei anderen Anlagen fallen `fonds`, `auslaendischeAktien` und `keineAktien` weg. Dafür kommt eine Frage dazu: `besondereGesellschaft` bei ausländischen Aktien, `besondererFonds` bei Fonds, `andereKryptovorgaenge` bei Bitcoin.
@@ -69,7 +70,7 @@ Mit `"holding"` liegt das Geld als Gewinn in der Holding und darf ausgeschüttet
 | --- | --- | --- |
 | Dividende | 25 % und Solidaritätszuschlag nach dem Pauschbetrag | voll steuerpflichtig für Körperschaftsteuer und Gewerbesteuer, weil die Beteiligung unter 10 % liegt ([§ 8b Abs. 4 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html)) |
 | Gewinn aus dem Verkauf | 25 % und Solidaritätszuschlag nach dem Pauschbetrag | nur 5 % sind steuerpflichtig (§ 8b Abs. 2 und 3 KStG) |
-| Verlust aus dem Verkauf | mindert nur Gewinne aus Aktien | mindert keine Steuer |
+| Verlust aus dem Verkauf | mindert nur Gewinne aus Aktien | mindert die Steuer der Holding nicht |
 | Laufende Kosten | keine | abziehbar. Ein Verlust geht ins nächste Jahr. |
 
 Die Körperschaftsteuer sinkt nach geltendem Recht von 15 % (2027) auf 14, 13, 12, 11 und ab 2032 auf 10 % ([§ 23 KStG](https://www.gesetze-im-internet.de/kstg_1977/__23.html)). Stand ist der 01.01.2027.
@@ -91,6 +92,8 @@ Die Körperschaftsteuer sinkt nach geltendem Recht von 15 % (2027) auf 14, 13, 1
 
 - **Bleibt in der Holding:** Das Geld liegt nach dem Verkauf in der Firma und kann dort neu angelegt werden.
 - **Am Ende privat:** Die Holding zahlt alles aus. Der Gewinn wird mit 25 % und Solidaritätszuschlag versteuert. Die Einlagen kommen steuerfrei zurück, wenn sie im Einlagekonto festgestellt sind ([§ 27 KStG](https://www.gesetze-im-internet.de/kstg_1977/__27.html)).
+
+**Verlust mit der Holding:** Bekommst du weniger zurück, als du eingezahlt hast, zählen 60 % davon mit `steuersatzVerlust` ([§ 17 Abs. 4](https://www.gesetze-im-internet.de/estg/__17.html) und [§ 3c Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__3c.html)). Die Ersparnis steckt in „Am Ende privat“. Das gilt, wenn du die Holding gegründet hast und danach auflöst. Bei `"herkunft": "holding"` besteht sie weiter, dann ist keine Ersparnis gerechnet.
 
 Vergleich privat immer mit „Am Ende privat“. „Bleibt in der Holding“ ist noch nicht dein eigenes Geld.
 

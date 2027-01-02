@@ -29,6 +29,7 @@ export { type Auslandseinkuenfte, type Depotkorrekturen, type Depotposition } fr
 export { type Depotabschluss } from "./holding/abschluss.ts";
 export { leseHolding } from "./holding/lesen.ts";
 export * from "./holding/steuern.ts";
+export type { Anteilsverlust } from "./holding/anteilsverlust.ts";
 export { type Buchungssatz, type Herkunft } from "./holding/konten.ts";
 export { type Groesse, type Offenlegung, type Weg, pruefeOffenlegung } from "./holding/offenlegung.ts";
 export { EROEFFNUNGSTAG, type Eroeffnungsbilanz, type Gruendung, type Gruendungsergebnis } from "./holding/gruendung.ts";

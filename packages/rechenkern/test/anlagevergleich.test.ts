@@ -53,7 +53,7 @@ test("Mischfonds: halbe Teilfreistellung, Kosten am Fonds zählen nur zum Teil",
 });
 
 test("Vorabpauschale: begrenzt auf den Zuwachs, Ausschüttung geht ab, nie unter null", () => {
-  const vorab = (kursentwicklung: string, dividende: string, basiszins = "3") => rechne("aktienfonds", { jahre: 2, kursentwicklung, dividende }, {}, { basiszins }).verlauf[1]!.privat.vorabpauschaleCent;
+  const vorab = (kursentwicklung: string, dividende: string, basiszins = "3") => rechne("aktienfonds", { jahre: 2, kursentwicklung, dividende, steuersatzVerlust: "42" }, {}, { basiszins }).verlauf[1]!.privat.vorabpauschaleCent;
   assert.equal(vorab("1", "1"), 100_000); // höchstens 1.000 + 1.000, davon 1.000 ausgeschüttet
   assert.equal(vorab("10", "1"), 110_000); // 2.100 − 1.000
   assert.deepEqual([vorab("10", "2,1"), vorab("10", "2,09"), vorab("0", "0"), vorab("-5", "1"), vorab("10", "0", "0"), vorab("10", "0", "-0,5")], [0, 1_000, 0, 0, 0, 0]);
@@ -69,11 +69,11 @@ test("Fehlt Geld für Steuern, kommt auf beiden Wegen gleich viel dazu", () => {
 });
 
 test("Fonds mit Verlust: mindert die Ausschüttung, privat zu 70 %", () => {
-  const a = rechne("aktienfonds", { kursentwicklung: "-2", freierPauschbetrag: "0,00" });
+  const a = rechne("aktienfonds", { kursentwicklung: "-2", freierPauschbetrag: "0,00", steuersatzVerlust: "42" });
   // 3.000 − 2.000 = 1.000 × 70 % = 700 × 25 % = 175, Soli 9,62
   assert.deepEqual([a.privat.steuernCent, a.privat.verlustCent], [18_462, 0]);
   // 3.000 − 10.000 = −7.000 × 70 %
-  assert.equal(rechne("aktienfonds", { kursentwicklung: "-10" }).privat.verlustCent, 490_000);
+  assert.equal(rechne("aktienfonds", { kursentwicklung: "-10", steuersatzVerlust: "42" }).privat.verlustCent, 490_000);
 });
 
 test("Ausländische Aktien: Anrechnung privat auf 25 %, in der Holding nur auf die Körperschaftsteuer", () => {
@@ -85,7 +85,7 @@ test("Ausländische Aktien: Anrechnung privat auf 25 %, in der Holding nur auf d
   // Gewerbesteuer 87 × 4 = 348. 113.000 − 900 − 1.000 − 75 − 4,12 − 348
   assert.deepEqual([h.angerechnetCent, h.koerperschaftsteuerCent, h.solidaritaetszuschlagCent, h.gewerbesteuerCent, h.wertEndeCent], [30_000, 7_500, 412, 34_800, 11_067_288]);
   // Unter dem Pauschbetrag gibt es keine deutsche Steuer und damit keine Anrechnung.
-  assert.equal(rechne("auslaendische-aktien", { dividende: "1", kursentwicklung: "0" }).verlauf[0]!.privat.angerechnetCent, 0);
+  assert.equal(rechne("auslaendische-aktien", { dividende: "1", kursentwicklung: "0", steuersatzVerlust: "42" }).verlauf[0]!.privat.angerechnetCent, 0);
   // Ohne Quellensteuer wie deutsche Aktien
   assert.deepEqual(rechne("auslaendische-aktien", { jahre: 5 }, {}, { quellensteuer: "0", anrechenbar: "0" }).holding, rechne("aktien", { jahre: 5 }).holding);
 });
@@ -122,7 +122,7 @@ test("Bitcoin: nach einem Jahr Laufzeit zu versteuern, danach frei, in der Holdi
 });
 
 test("Bitcoin: Freigrenze und Haltefrist auf den Cent und auf den Tag", () => {
-  const steuer = (kursentwicklung: string) => rechne("bitcoin", { anlagebetrag: "10000,00", kursentwicklung }, { laufendeKosten: "0,00" }).privat.steuernCent;
+  const steuer = (kursentwicklung: string) => rechne("bitcoin", { anlagebetrag: "10000,00", kursentwicklung, steuersatzVerlust: "42" }, { laufendeKosten: "0,00" }).privat.steuernCent;
   assert.deepEqual([steuer("9,99"), steuer("10"), steuer("-10")], [0, 42_000, 0]);
   // Nachgelegt am 31.12.2027, verkauft am 31.12.2028: genau ein Jahr, also noch nicht frei. 5.000 × 20 % = 1.000 × 42 %
   const nachgelegt = (laufendeKosten: string) => rechne("bitcoin", { jahre: 2, kursentwicklung: "20" }, { laufendeKosten }).privat.steuernCent;
@@ -140,6 +140,11 @@ test("Geld schon in der Holding: drei Wege aus demselben Betrag", () => {
   // Zurück eingelegt: 2.216,66 + 369,44 − 1.000 = 1.586,10. KSt 237, Soli 13,03, Gewerbesteuer 52 × 4 = 208. 82.036,26, davon 73.888,75 Einlage
   assert.deepEqual([a.einlage?.bleibtInHoldingCent, a.einlage?.einlagenrueckzahlungCent, a.einlage?.privatAusgeschuettetCent], [8_203_626, 7_388_875, 8_015_111]);
   assert.equal(a.eingezahltCent, 0);
+  // Fällt der Kurs, ist die Einlage zum Teil weg. Die Holding besteht aber weiter, deshalb zählt der Verlust noch nicht
+  const verlust = rechne("aktien", { herkunft: "holding", kursentwicklung: "-10" });
+  // 73.888,75 × 90 % = 66.499,88. Einkommen 2.216,66 − 1.000 = 1.216,66: KSt 182, Soli 10,01, Gewerbesteuer 42 × 4 = 168 → 67.356,53
+  assert.deepEqual([verlust.holding.anteilsverlust, verlust.einlage?.privatAusgeschuettetCent, verlust.einlage?.anteilsverlust], [null, 6_735_653, { verlustCent: 653_222, gespartCent: 0, nichtGerechnetCent: 653_222 }]);
+  assert.ok(verlust.hinweise.some((h) => /besteht sie weiter/.test(h)));
   bricht(() => rechne("aktien", { herkunft: "holding" }, { gruendungskosten: "1,00" }), /gibt es sie schon/);
 });
 
@@ -155,7 +160,7 @@ test("Gewürfelt: kein Absturz, auf allen Wegen gleich viel eigenes Geld, Anrech
     const ausHolding = w(2) === 0;
     const betrag = 5_000_000 + w(20_000_000);
     const eingaben: Parameters<typeof datei> = [art, {
-      jahre: 1 + w(40), anlagebetrag: komma(betrag), kursentwicklung: (w(4) ? "" : "-") + komma(1 + w(900)), freierPauschbetrag: komma(w(100_001)), herkunft: ausHolding ? "holding" : "privat",
+      jahre: 1 + w(40), anlagebetrag: komma(betrag), kursentwicklung: (w(4) ? "" : "-") + komma(1 + w(900)), freierPauschbetrag: komma(w(100_001)), steuersatzVerlust: "42", herkunft: ausHolding ? "holding" : "privat",
       ...(art === "bitcoin" ? {} : { dividende: komma(w(700)) }),
     }, { laufendeKosten: komma(20_000 + w(200_000)), ...(fonds ? { davonFuerFonds: komma(w(20_000)) } : {}) },
     art === "auslaendische-aktien" ? { quellensteuer: komma(anrechenbar + w(1_500)), anrechenbar: komma(anrechenbar) } : fonds ? { basiszins: komma(w(600)) } : {}];

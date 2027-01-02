@@ -38,9 +38,9 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 | `verkauf.uebergangZumJahresende` | `true`, wenn die Immobilie erst mit dem Ende des 31. Dezember übergeht. Wichtig für die Gewerbesteuer. |
 | `privat.steuersatz` | dein Steuersatz auf zusätzliches Einkommen (Grenzsteuersatz), ohne Solidaritätszuschlag, höchstens 45 |
 | `privat.steuersatzVerkauf` | dein Satz im Jahr des Verkaufs. Ein hoher Gewinn kann ihn erhöhen. |
-| `privat.steuersatzAusschuettung` | dein Satz im Jahr nach dem Verkauf, wenn die Firma alles auszahlt. Nur für die Rechnung mit Antrag, siehe unten. Eine große Ausschüttung kann ihn erhöhen. |
+| `privat.steuersatzAusschuettung` | dein Satz im Jahr nach dem Verkauf, wenn die Firma alles auszahlt. Für die Rechnung mit Antrag und für einen Verlust mit der Firma, siehe unten. Eine große Ausschüttung kann ihn erhöhen. |
 | `privat.solidaritaetszuschlag` | `true`, wenn du auf die Einkommensteuer Solidaritätszuschlag zahlst |
-| `privat.verlusteVerrechenbar` | `true`, wenn du genug andere Einkünfte hast, um Verluste aus der Vermietung im selben Jahr abzuziehen |
+| `privat.verlusteVerrechenbar` | `true`, wenn du genug andere Einkünfte hast, um Verluste im selben Jahr abzuziehen: aus der Vermietung und am Ende mit der Firma |
 | `privat.freierPauschbetrag` | freier Teil des Sparer-Pauschbetrags im Jahr der Ausschüttung, höchstens `"1000,00"` |
 | `holding.hebesatz`, `eigeneGmbh.hebesatz` | Hebesatz der Gewerbesteuer am Sitz der Firma, mindestens 280 |
 | `holding.laufendeKosten`, `holding.gruendungskosten` | zusätzliche Kosten je Jahr und einmalig. Gibt es die Holding schon, trag nur ein, was wegen der Immobilie dazukommt. |
@@ -67,6 +67,8 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 **Erweiterte Kürzung.** Das Programm rechnet immer alle drei Fälle: jedes Jahr, nicht im Verkaufsjahr, nie. Verkauft die Firma ihre letzte Immobilie mitten im Jahr, ist die Kürzung für das ganze Jahr weg. Dann fällt auch auf den Verkaufsgewinn Gewerbesteuer an ([H 9.2 GewStH](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/II-Bemessung-der-Gewerbesteuer/Paragraf-9/inhalt.html)). Ohne Kürzung zählt ein Viertel der Zinsen über 200.000 € im Jahr mit.
 
 **Eigene GmbH unter der Holding.** Nach dem Verkauf schüttet die GmbH ihren Gewinn an die Holding aus. Dort sind 5 % davon steuerpflichtig. Danach zahlt die Holding an dich aus.
+
+**Verlust mit der Firma.** Bekommst du am Ende weniger zurück, als du eingezahlt hast, zählen 60 % davon mit `steuersatzAusschuettung` ([§ 17 Abs. 4](https://www.gesetze-im-internet.de/estg/__17.html) und [§ 3c Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__3c.html)). Das Programm rechnet diese Ersparnis ein, wenn `verlusteVerrechenbar` `true` ist. Sonst sagt es, dass sie fehlt. Es gilt, wenn du die Firma gegründet hast und danach auflöst. Verliert die GmbH unter der Holding, mindert das die Steuer der Holding nicht ([§ 8b Abs. 3 KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html)). Es zählt dann nur dein Verlust mit der Holding.
 
 **Steuer auf die Ausschüttung an dich.** Das Programm zeigt beide Arten, weil sich dadurch die Reihenfolge der Wege ändern kann:
 

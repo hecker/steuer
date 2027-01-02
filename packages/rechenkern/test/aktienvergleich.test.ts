@@ -26,7 +26,7 @@ test("Aktienvergleich: ein Jahr mit Dividende und Gewinn", () => {
 });
 
 test("Aktienvergleich: Kosten über der Dividende werden nachgelegt, privat ebenso angelegt", () => {
-  const a = berechneAktienvergleich(datei({ jahre: 2, anlagebetrag: "10000,00", dividende: "1", kursentwicklung: "0" }, { laufendeKosten: "500,00" }));
+  const a = berechneAktienvergleich(datei({ jahre: 2, anlagebetrag: "10000,00", dividende: "1", kursentwicklung: "0", steuersatzVerlust: "0" }, { laufendeKosten: "500,00" }));
   // Jahr 1: 100 − 500 = −400, Einlage 400, Wert bleibt 10.000. Privat: 10.000 + 100 + 400 = 10.500
   assert.deepEqual([a.verlauf[0]!.holding.nachgelegtCent, a.verlauf[0]!.holding.wertEndeCent, a.verlauf[0]!.privat.wertEndeCent], [40_000, 1_000_000, 1_050_000]);
   // Jahr 2 mit Verkauf: Holding 10.000 − 400 = 9.600. Privat 10.500 + 105 = 10.605, unter dem Pauschbetrag
@@ -42,12 +42,32 @@ test("Aktienvergleich: Verlustvortrag der Holding mindert den Gewinn im Jahr des
   assert.deepEqual([zweites!.koerperschaftsteuerCent, zweites!.solidaritaetszuschlagCent, zweites!.gewerbesteuerCent], [2_800, 154, 2_800]);
 });
 
-test("Aktienvergleich: fallende Kurse bringen auf keinem Weg eine Steuerersparnis", () => {
-  const a = berechneAktienvergleich(datei({ kursentwicklung: "-10", freierPauschbetrag: "0,00" }));
+test("Aktienvergleich: fallende Kurse mindern die Steuer der Holding nicht, der Verlust mit der Holding aber die eigene", () => {
+  const felder = { kursentwicklung: "-10", freierPauschbetrag: "0,00" };
+  const a = berechneAktienvergleich(datei({ ...felder, steuersatzVerlust: "42" }));
   // Privat: nur die Dividende, 3.000 × 25 % = 750, Soli 41,25. 90.000 + 3.000 − 791,25 = 92.208,75
   assert.deepEqual([a.privat.nachVerkaufCent, a.privat.verlustCent], [9_220_875, 1_000_000]);
   // Holding: 3.000 − 1.000 = 2.000. KSt 300, Soli 16,50, Gewerbesteuer 70 × 4 = 280. 92.000 − 596,50 = 91.403,50
   assert.deepEqual([a.holding.bleibtInHoldingCent, a.holding.steuerAusschuettungCent], [9_140_350, 0]);
+  // 100.000 − 91.403,50 = 8.596,50 × 60 % = 5.157,90 × 42 % = 2.166,318. 91.403,50 + 2.166,32
+  assert.deepEqual([a.holding.anteilsverlust, a.holding.privatAusgeschuettetCent], [{ verlustCent: 859_650, gespartCent: 216_632, nichtGerechnetCent: 0 }, 9_356_982]);
+  assert.ok(a.hinweise.some((h) => /8\.596,50 €.*60 %.*2\.166,32 €.*auflöst/.test(h)));
+  assert.ok(a.quellen.some((q) => q.url.endsWith("/estg/__3c.html")));
+  // Ohne Satz wird gefragt, statt still 0 € zu rechnen. Mit "0" gibt es keine Ersparnis
+  bricht(datei(felder), /8\.596,50 € Verlust.*steuersatzVerlust/);
+  assert.equal(berechneAktienvergleich(datei({ ...felder, steuersatzVerlust: "0" })).holding.privatAusgeschuettetCent, 9_140_350);
+  bricht(datei({ steuersatzVerlust: "50,01" }), /steuersatzVerlust/);
+  // Mit Gewinn ändert der Satz nichts
+  const ohne = berechneAktienvergleich(datei());
+  assert.equal(ohne.holding.anteilsverlust, null);
+  assert.deepEqual(berechneAktienvergleich(datei({ steuersatzVerlust: "42" })), ohne);
+});
+
+test("Aktienvergleich: Die Grenze zwischen Gewinn und Verlust liegt genau bei den Einlagen", () => {
+  // Ohne Dividende und Gewinn: 100.000 − Gründung 1.500, keine laufenden Kosten: 1.500 × 60 % × 42 % = 378
+  const mit = (gruendungskosten: string, steuersatzVerlust?: string) => berechneAktienvergleich(datei({ dividende: "0", kursentwicklung: "0", ...(steuersatzVerlust ? { steuersatzVerlust } : {}) }, { laufendeKosten: "0,00", gruendungskosten })).holding;
+  assert.deepEqual([mit("1500,00", "42").anteilsverlust?.gespartCent, mit("1500,00", "42").privatAusgeschuettetCent], [37_800, 9_887_800]);
+  assert.deepEqual([mit("0,00").anteilsverlust, mit("0,00").privatAusgeschuettetCent], [null, 10_000_000]);
 });
 
 test("Aktienvergleich: Körperschaftsteuer sinkt ab 2028 und bleibt ab 2032 bei 10 %", () => {

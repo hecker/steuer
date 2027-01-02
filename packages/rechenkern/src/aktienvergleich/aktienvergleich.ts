@@ -1,6 +1,7 @@
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
-import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
+import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { ANTEILSVERLUST_QUELLEN, type Anteilsverlust, anteilsverlust } from "../holding/anteilsverlust.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { AKTIEN_NICHT_UNTERSTUETZT, ANLAGE_NICHT_UNTERSTUETZT, type Aktienvergleichsdatei, type Anlageart, type Geldherkunft } from "./format.ts";
 import { leseAktienvergleich } from "./lesen.ts";
@@ -24,6 +25,8 @@ export interface Holdingergebnis {
   einlagenrueckzahlungCent: Cent;
   ausschuettungCent: Cent;
   steuerAusschuettungCent: Cent;
+  /** Kommt weniger zurück als eingezahlt. Die Ersparnis steckt in „privatAusgeschuettetCent“ */
+  anteilsverlust: Anteilsverlust | null;
   privatAusgeschuettetCent: Cent;
 }
 
@@ -86,23 +89,30 @@ export function berechneAktienvergleich(inhalt: string): Aktienvergleich {
     // Erst der Gewinn, dann die Einlagen (§ 27 Abs. 1 Satz 3 KStG). Die Rückzahlung der Einlagen ist steuerfrei.
     const ausschuettung = Math.max(weg.wert - weg.einlagen, 0);
     const steuerAusschuettung = abgeltungsteuer(ausschuettung, d.freierPauschbetrag, w);
+    // Gibt es die Holding weiter, steht der Verlust noch nicht fest (§ 17 Abs. 4 EStG). Dann fehlt der Steuersatz nicht.
+    if (weg.wert < weg.einlagen && !ausHolding && d.steuersatzVerlust === null) {
+      throw new SteuernFehler(`Aus der Holding kommt am Ende weniger zurück, als eingezahlt ist: ${alsText(weg.einlagen - weg.wert)} Verlust. Er kann deine Steuer auf andere Einkünfte senken (§ 17 Abs. 4 EStG). Trag dafür „steuersatzVerlust“ ein: deinen persönlichen Steuersatz im Jahr nach dem Verkauf, oder "0", wenn du dann keine anderen Einkünfte hast.`);
+    }
+    const verlust = anteilsverlust(weg.einlagen - weg.wert, { beteiligung: 100 * EIN_PROZENT, steuersatz: d.steuersatzVerlust ?? 0, solidaritaetszuschlag: false, verrechenbar: !ausHolding }, w);
     return {
       steuernCent: summe(jahre.flatMap((v) => [v.koerperschaftsteuerCent, v.solidaritaetszuschlagCent, v.gewerbesteuerCent])),
       kostenCent: d.laufendeKosten * d.jahre + d.gruendungskosten, bleibtInHoldingCent: weg.wert,
       einlagenrueckzahlungCent: weg.wert - ausschuettung, ausschuettungCent: ausschuettung, steuerAusschuettungCent: steuerAusschuettung,
-      privatAusgeschuettetCent: weg.wert - steuerAusschuettung,
+      anteilsverlust: verlust, privatAusgeschuettetCent: weg.wert - steuerAusschuettung + (verlust?.gespartCent ?? 0),
     };
   };
   const bis = d.startjahr + d.jahre - 1;
+  const inHolding = ergebnis(holding, verlauf.map((v) => v.holding));
+  const zurueck = einlage ? ergebnis(einlage, verlauf.flatMap((v) => v.einlage ?? [])) : null;
   const steuernPrivat = summe(verlauf.map((v) => v.privat.steuerCent));
   const bitcoinsteuer = verlauf.at(-1)?.privat.steuerCent ?? 0;
   return {
     art: "aktienvergleich", name: d.name, anlage: d.anlage.art, herkunft: d.herkunft, von: d.startjahr, bis, verlauf, eingezahltCent: eingezahlt,
     privat: { steuernCent: steuernPrivat, nachVerkaufCent: privat.wert, verlustCent: privat.verlust },
-    holding: ergebnis(holding, verlauf.map((v) => v.holding)),
-    ...(einlage ? {
+    holding: inHolding,
+    ...(zurueck ? {
       ausschuettungAmAnfang: { betragCent: d.anlagebetrag, steuerCent: steuerAmAnfang, bleibtCent: privatesGeld },
-      einlage: ergebnis(einlage, verlauf.flatMap((v) => v.einlage ?? [])),
+      einlage: zurueck,
     } : {}),
     ...(d.anlage.art === "bitcoin" ? { geplant: { steuernCent: privat.steuerNachEntwurf, nachVerkaufCent: privat.wert + bitcoinsteuer - privat.steuerNachEntwurf } } : {}),
     annahmen: annahmen(d, bis),
@@ -110,17 +120,27 @@ export function berechneAktienvergleich(inhalt: string): Aktienvergleich {
       "Das ist eine Rechnung mit deinen Annahmen, keine Empfehlung. Andere Annahmen können das Ergebnis umdrehen.",
       `Alle Sätze sind geltendes Recht mit Stand 01.01.2027, auch für spätere Jahre${bis >= 2028 ? ". Die Körperschaftsteuer sinkt danach von 15 % auf 14 % (2028), 13 % (2029), 12 % (2030), 11 % (2031) und 10 % (ab 2032)" : ""}. Ein Gesetz kann das ändern.`,
       ...anlagehinweise(d, w, privat.verlust),
+      ...verlusthinweis(inHolding, zurueck, w),
     ],
-    nichtUnterstuetzt: d.anlage.art === "aktien" && !ausHolding ? AKTIEN_NICHT_UNTERSTUETZT : [...AKTIEN_NICHT_UNTERSTUETZT, ...ANLAGE_NICHT_UNTERSTUETZT], quellen: quellenFuer(d),
+    nichtUnterstuetzt: d.anlage.art === "aktien" && !ausHolding ? AKTIEN_NICHT_UNTERSTUETZT : [...AKTIEN_NICHT_UNTERSTUETZT, ...ANLAGE_NICHT_UNTERSTUETZT], quellen: quellenFuer(d, inHolding.anteilsverlust !== null || zurueck?.anteilsverlust != null),
   };
 }
 
+function verlusthinweis(holding: Holdingergebnis, zurueck: Holdingergebnis | null, w: Wissen): string[] {
+  const verluste = [holding, zurueck].flatMap((x) => x?.anteilsverlust ?? []);
+  if (verluste.length === 0) return [];
+  // Die Holding gibt es auf jedem Weg weiter, wenn das Geld schon in ihr lag.
+  if (zurueck) return ["Aus der Holding kommt weniger zurück, als du hier eingelegt hast. Dieser Verlust zählt für deine Steuer erst, wenn du die ganze Holding auflöst oder verkaufst (§ 17 EStG). Hier besteht sie weiter, deshalb ist dafür keine Ersparnis gerechnet."];
+  const { verlustCent, gespartCent } = verluste[0]!;
+  return [`Verlust mit der Holding: Es kommen ${alsText(verlustCent)} weniger zurück, als du eingezahlt hast. Davon zählen ${w.wert("anteilsverlustTeil")} % mit deinem persönlichen Steuersatz (§ 17 Abs. 4 und § 3c Abs. 2 EStG). Die Ersparnis von ${alsText(gespartCent)} ist eingerechnet. Das gilt, wenn du die Holding gegründet hast, genug andere Einkünfte hast und sie danach auflöst, in der Regel erst am Ende der Auflösung. Bleibt sie bestehen, fehlt die Ersparnis erst einmal.`];
+}
+
 /** Nur Quellen, die für diese Anlage gelten */
-function quellenFuer({ anlage, startjahr }: Aktienvergleichsdatei): Quelle[] {
+function quellenFuer({ anlage, startjahr }: Aktienvergleichsdatei, mitVerlust: boolean): Quelle[] {
   const fonds = ["invstg18", "invstg19", "invstg20", "invstg21"];
   const bitcoin = ["estg23", "kryptoBmf", "kryptoEntwurf"];
   const dazu: readonly string[] = { aktien: [], "auslaendische-aktien": ["kstg26"], aktienfonds: fonds, mischfonds: fonds, bitcoin }[anlage.art];
-  const eigene = Object.entries(ladeWissen("aktienvergleich", startjahr).datei.quellen).filter(([name]) => ![...fonds, ...bitcoin, "kstg26"].includes(name) || dazu.includes(name));
+  const eigene = Object.entries(ladeWissen("aktienvergleich", startjahr).datei.quellen).filter(([name]) => ![...fonds, ...bitcoin, "kstg26", ...ANTEILSVERLUST_QUELLEN].includes(name) || dazu.includes(name) || (mitVerlust && ANTEILSVERLUST_QUELLEN.includes(name)));
   const { bzst, estg34c } = ladeWissen("wertpapiere", startjahr).datei.quellen;
   return [...eigene.map(([, q]) => q), ...(anlage.art === "auslaendische-aktien" ? [estg34c, bzst].filter((q) => q !== undefined) : [])];
 }
@@ -156,7 +176,7 @@ function anlagehinweise(d: Aktienvergleichsdatei, w: ReturnType<typeof ladeWisse
       return [
         `Dividenden sind in der Holding voll zu versteuern, weil sie weniger als ${w.wert("streubesitzGrenze")} % der Firma hält. Nur Gewinne aus dem Verkauf sind zu 95 % frei. Ab ${w.wert("streubesitzGrenze")} % und ab ${w.wert("schachtelGrenze")} % gelten für Dividenden andere Regeln.`,
         ...(anlage.art === "auslaendische-aktien" ? ["Ausländische Steuer mindert privat die Abgeltungsteuer und in der Holding nur die Körperschaftsteuer, nicht die Gewerbesteuer. Was über die deutsche Steuer hinausgeht, verfällt (§ 32d Abs. 5 EStG, § 26 KStG)."] : []),
-        ...(verlust > 0 ? ["Privat bleibt ein Verlust aus Aktien. Er mindert nur spätere Gewinne aus Aktien und ist hier nicht bewertet. In der Holding mindert der Verlust keine Steuer."] : []),
+        ...(verlust > 0 ? ["Privat bleibt ein Verlust aus Aktien. Er mindert nur spätere Gewinne aus Aktien und ist hier nicht bewertet. In der Holding mindert der Verlust aus den Aktien ihre Steuer nicht."] : []),
       ];
     case "aktienfonds":
     case "mischfonds": {
