@@ -1,8 +1,8 @@
 ---
 titel: "Ferienwohnung: privat oder über eine Firma?"
 suchtitel: "Ferienwohnung privat oder GmbH? Mit Beispielrechnung"
-beschreibung: "Ferienwohnung privat, in einer GbR, UG oder GmbH vermieten: was nach zwölf Jahren und dem Verkauf übrig bleibt und ab welchen Einnahmen es kippt."
-kurz: "Es hängt vor allem am Verkauf und an der Gewerbesteuer. Privat ist der Verkauf nach mehr als zehn Jahren steuerfrei, in einer UG oder GmbH nie. In unserem erfundenen Beispiel mit 40.000 Euro Einnahmen im Jahr bleiben privat rund 65.000 Euro mehr übrig als über eine UG. Das kippt erst ab rund 74.900 Euro Einnahmen, und auch das nur, wenn die UG für die Vermietung keine Gewerbesteuer zahlen muss."
+beschreibung: "Ferienwohnung privat, in einer GbR, UG oder GmbH vermieten: was nach zwölf Jahren und dem Verkauf übrig bleibt und wann eine Firma vorn liegt."
+kurz: "In unserem erfundenen Beispiel bleibt in der GbR zu zweit am meisten übrig, etwas mehr als beim privaten Kauf durch eine Person und viel mehr als mit UG oder GmbH. Bis 160.000 Euro Einnahmen im Jahr überholt keine Firma die GbR. Den privaten Kauf überholt die UG ab rund 74.900 Euro, aber nur ohne Gewerbesteuer."
 reihe: 47
 veroeffentlicht: "2027-01-02"
 geaendert: "2027-01-02"
@@ -26,6 +26,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/grestg_1983/__1.html
   - text: "§ 5 GrEStG: Übergang auf die eigene GbR"
     url: https://www.gesetze-im-internet.de/grestg_1983/__5.html
+  - text: "§ 24 GrEStG: § 5 gilt auch für die GbR"
+    url: https://www.gesetze-im-internet.de/grestg_1983/__24.html
   - text: "§ 4 UStG, Nr. 12: kurze Vermietung ist nicht befreit"
     url: https://www.gesetze-im-internet.de/ustg_1980/__4.html
   - text: "§ 19 UStG: Kleinunternehmer"
@@ -46,37 +48,37 @@ Mia und Ben kaufen eine Ferienwohnung für 300.000 Euro, 200.000 Euro davon leih
 | Steuer auf die Auszahlung | 0,00 | 0,00 | 36.552,45 | 35.367,75 |
 | **Plus am Ende** | **201.161,42** | **212.159,35** | **136.154,82** | **132.648,28** |
 
-Solange vermietet wird, zahlt die UG viel weniger Steuern. Beim Verkauf und bei der Auszahlung an Mia und Ben holt das Finanzamt mehr nach, als sie vorher gespart haben. Dazu kosten Buchhaltung und Abschluss jedes Jahr Geld, und der Kredit der Firma ist hier einen halben Prozentpunkt teurer.
+Solange vermietet wird, zahlt die UG viel weniger Steuern. Beim Verkauf und bei der Auszahlung an Mia und Ben holt das Finanzamt mehr nach, als sie vorher gespart haben. Privat und in der GbR ist der Verkauf nach mehr als zehn Jahren steuerfrei. Dazu kosten Buchhaltung und Abschluss jedes Jahr Geld, und der Kredit der Firma ist hier einen halben Prozentpunkt teurer.
 
-Die GbR liegt vorn, weil Ben die Hälfte des Überschusses mit seinem niedrigeren Satz versteuert. Gehört die Wohnung schon beiden je zur Hälfte, fällt dieser Vorteil weg. Zahlt Mia Bens Anteil mit, kann das eine [Schenkung](/ratgeber/freibetrag-schenkung-erbschaft) sein.
+Die GbR liegt vorn, weil Ben die Hälfte des Überschusses mit seinem niedrigeren Satz versteuert. Kaufen beide auch privat je zur Hälfte, fällt dieser Vorteil weg. Dann bleiben privat 215.355,16 Euro, mehr als auf jedem anderen Weg. Zahlt Mia Bens Anteil mit, kann das eine [Schenkung](/ratgeber/freibetrag-schenkung-erbschaft) sein.
 
-Gerechnet ist mit dem Recht vom 2. Januar 2027, auch für spätere Jahre. Einnahmen, Kosten und Wert steigen jedes Jahr um 2&nbsp;%. Das ist eine Annahme und keine Vorhersage.
+Gerechnet ist mit dem Recht vom 2. Januar 2027, auch für spätere Jahre. Einnahmen, Kosten und Wert steigen jedes Jahr um 2&nbsp;%.
 
 ## Ab wann es kippt
 
-Das Programm verändert eine Angabe und lässt alle anderen stehen.
+Geändert ist immer nur eine Angabe. „Privat“ heißt hier: Mia kauft allein.
 
-- **Einnahmen:** Zahlt die Firma Gewerbesteuer, bleibt privat bis 160.000 Euro im ersten Jahr mehr übrig. Weiter wurde nicht gesucht. Ohne Gewerbesteuer liegt die UG ab rund 74.900 Euro vorn und die GmbH ab rund 77.100 Euro.
-- **Jahre bis zum Verkauf:** Bei einem Verkauf nach einem Jahr lässt die Firma mehr übrig, danach privat. Ohne Gewerbesteuer liegt die UG auch bei neun und zehn Jahren vorn. So lange ist der private Verkauf noch steuerpflichtig.
+- **Einnahmen:** Vor der GbR liegt bis 160.000 Euro im ersten Jahr keine Firma, auch nicht ohne Gewerbesteuer. Weiter wurde nicht gesucht. Vor privat liegt die UG ab rund 74.900 Euro und die GmbH ab rund 77.100 Euro, beide nur ohne Gewerbesteuer.
+- **Jahre bis zum Verkauf:** Vor der GbR liegt eine Firma nur beim Verkauf nach einem Jahr. Ohne Gewerbesteuer überholt die UG den privaten Kauf noch einmal beim Verkauf nach neun oder zehn Jahren, weil er dann noch steuerpflichtig ist.
 
-Die [Gewerbesteuer](/ratgeber/gewerbesteuer-berechnen) entscheidet also mit. Firmen, die nur eigene Immobilien verwalten, können sich die Miete auf Antrag herausrechnen lassen. Das heißt erweiterte Kürzung. Ob das mit Ferienwohnungen klappt, ist offen: Bettwäsche und Endreinigung können schon zu viel sein. Eine amtliche Aussage dazu haben wir nicht gefunden. Wer darauf baut, kann vorher eine [verbindliche Auskunft](/ratgeber/verbindliche-auskunft-kosten) beantragen.
+Firmen, die nur eigene Immobilien verwalten, können die Miete auf Antrag aus der [Gewerbesteuer](/ratgeber/gewerbesteuer-berechnen) herausnehmen (erweiterte Kürzung). Ob das mit Ferienwohnungen klappt, ist offen: Bettwäsche und Endreinigung können schon zu viel sein. Eine amtliche Aussage dazu haben wir nicht gefunden. Wer darauf baut, kann vorher eine [verbindliche Auskunft](/ratgeber/verbindliche-auskunft-kosten) beantragen.
 
 ## Wenn dir die Wohnung schon gehört
 
-Dann verkaufst du sie an deine eigene Firma, und das kostet sofort. In einem zweiten Beispiel gehört Mia und Ben seit 2019 ein Ferienhaus, das heute 320.000 Euro wert ist. Der Wechsel kostet 45.000,00 Euro Einkommensteuer und 27.800,00 Euro für Grunderwerbsteuer, Notar und den alten Kredit. Nach zehn Jahren haben sie privat ein Plus von 122.888,17 Euro, mit der UG ein Minus von 3.370,12 Euro. Bei keiner geprüften Dauer und keinen geprüften Einnahmen lag die Firma vorn.
+Dann verkaufst du sie an deine eigene Firma, und das kostet sofort. In einem zweiten Beispiel gehört Mia und Ben seit 2019 ein Ferienhaus, das heute 320.000 Euro wert ist. Der Wechsel kostet 45.000,00 Euro Einkommensteuer und 27.800,00 Euro für Grunderwerbsteuer, Notar und den alten Kredit. Nach zehn Jahren haben sie privat ein Plus von 122.888,17 Euro, mit der UG ein Minus von 3.370,12 Euro. Auch mit anderen Einnahmen bis 20.500 Euro oder einer Dauer bis zwölf Jahre liegt dort keine Firma vorn.
 
 Gehört dir die Wohnung schon länger als zehn Jahre, fällt die Einkommensteuer auf den Wechsel in der Regel weg. Die Grunderwerbsteuer bleibt. Beim Wechsel in eine GbR wird sie nicht erhoben, wenn jeder dort denselben Anteil hat wie vorher an der Wohnung. Sinkt ein Anteil in den zehn Jahren danach, kann sie nachkommen.
 
 ## Was das Ergebnis umwirft
 
-- **Gewerbe:** Gibt es eine Rezeption oder Service wie im Hotel, kann das Finanzamt ein Gewerbe sehen. Dann ist auch der private Verkauf nach zehn Jahren [nicht mehr steuerfrei](/ratgeber/haus-verkaufen-steuer-zehn-jahre).
-- **Eigener Urlaub:** Gehört die Wohnung der Firma, zahlst du ihr Miete, auch für das Wochenende mit Freunden. Die Miete muss die Kosten decken. Was fehlt, versteuern die Firma und du.
+- **Gewerbe:** Bei Service wie im Hotel kann das Finanzamt ein Gewerbe sehen. Auch häufige Gästewechsel können dazu führen, wenn du dafür eine Organisation wie in einer Pension brauchst. Dann ist auch der private Verkauf nach zehn Jahren [nicht mehr steuerfrei](/ratgeber/haus-verkaufen-steuer-zehn-jahre).
+- **Eigener Urlaub:** Gehört die Wohnung der Firma, zahlst du ihr Miete. Die Miete muss die Kosten decken. Was fehlt, versteuern die Firma und du.
 
 Die Umsatzsteuer trifft alle Wege, denn kurze Vermietung ist nicht befreit. Kleinunternehmer bist du, wenn deine Umsätze im Vorjahr höchstens 25.000 Euro waren und im laufenden Jahr nicht über 100.000 Euro steigen. Eine GbR oder Firma zählt dabei für sich.
 
 ## Mit deinen Zahlen rechnen
 
-Das erste Beispiel kommt aus `pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-2027.json`, das zweite aus `pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-bestand-2027.json`. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/ferienwohnungsvergleichsdatei.md), und das [geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
+Das erste Beispiel kommt aus `pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-2027.json`, das zweite aus `pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-bestand-2027.json`. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/ferienwohnungsvergleichsdatei.md). Was der Vergleich nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 Einfacher ist es mit einem KI-Agenten auf deinem Rechner. Kopier ihm diesen Text:
 

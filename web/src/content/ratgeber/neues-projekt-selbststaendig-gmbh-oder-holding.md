@@ -2,7 +2,7 @@
 titel: "Neues Projekt: selbstständig, GmbH oder Holding?"
 suchtitel: "Selbstständig, GmbH oder Holding gründen? Mit Rechnung"
 beschreibung: "Neues Projekt neben dem Job: Was bleibt als Selbstständiger, mit eigener UG und mit einer GmbH unter der Holding übrig, und ab welchem Gewinn kippt es?"
-kurz: "Es hängt davon ab, wie viel Gewinn du machst und ob du das Geld privat brauchst. Brauchst du alles selbst, bleibt in unserem erfundenen Beispiel bei jedem geprüften Gewinn bis 500.000 Euro im Jahr als Selbstständige am meisten übrig. Bleiben dagegen 70 % des Gewinns in der Firma, liegt ab rund 27.000 Euro Gewinn im Jahr die eigene UG vorn und ab rund 155.100 Euro die GmbH unter einer Holding."
+kurz: "Brauchst du den ganzen Gewinn privat, bleibt in unserem erfundenen Beispiel als Selbstständige am meisten übrig, geprüft bis 500.000 Euro im Jahr. Bleiben dagegen 70 % des Gewinns in der Firma, liegt ab rund 27.000 Euro Gewinn im Jahr die eigene UG vorn und ab rund 155.100 Euro die GmbH unter einer Holding."
 reihe: 48
 veroeffentlicht: "2027-01-02"
 geaendert: "2027-01-02"
@@ -32,6 +32,8 @@ quellen:
     url: https://www.gesetze-im-internet.de/umwstg_2006/__22.html
   - text: "§ 5 SGB V: Krankenkasse, wenn die Selbstständigkeit zur Hauptsache wird"
     url: https://www.gesetze-im-internet.de/sgb_5/__5.html
+  - text: "§ 226 SGB V: worauf Pflichtversicherte Beiträge zahlen"
+    url: https://www.gesetze-im-internet.de/sgb_5/__226.html
   - text: "§ 60 HGB: Einwilligung des Arbeitgebers"
     url: https://www.gesetze-im-internet.de/hgb/__60.html
 ---
@@ -73,22 +75,22 @@ Mit anderem Gehalt oder in einer anderen Gemeinde liegen die Grenzen woanders.
 
 Im Beispiel kostet sie zuerst Geld: 10.500 Euro mehr als die UG allein, weil es zwei Firmen mit eigenem Abschluss gibt. Dafür kommt der Gewinn der GmbH fast ohne Steuer bei der Holding an, dort zählen [nur 5&nbsp;% davon](/ratgeber/ausschuettung-an-holding). Das hilft, wenn du mit dem Geld etwas Neues anfangen willst.
 
-Groß wird der Unterschied oft erst, wenn jemand die GmbH kauft. Ein Verkauf ist oben nicht eingerechnet, das Programm kann ihn aber mitrechnen. Was dabei gilt, steht unter [GmbH-Anteile verkaufen](/ratgeber/gmbh-anteile-verkaufen-steuern). Eine Holding lässt sich auch später noch [darübersetzen](/ratgeber/gmbh-anteile-in-holding-einbringen), dann mit sieben Jahren Sperrfrist.
+Ein Verkauf der GmbH ist oben nicht eingerechnet, das Programm kann ihn aber mitrechnen. Was dabei gilt, steht unter [GmbH-Anteile verkaufen](/ratgeber/gmbh-anteile-verkaufen-steuern). Eine Holding lässt sich auch später noch [darübersetzen](/ratgeber/gmbh-anteile-in-holding-einbringen), dann mit sieben Jahren Sperrfrist.
 
 ## Erst selbstständig, später GmbH
 
-Der Wechsel geht, und auf Antrag meist ohne große Steuer, wenn der ganze Betrieb gegen neue Anteile in die GmbH übergeht. Auch hier folgen sieben Jahre Sperrfrist. Mehr dazu steht unter [vom Einzelunternehmen in die GmbH](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
+Der Wechsel geht. Kommt der ganze Betrieb gegen neue Anteile in die GmbH, zahlst du auf Antrag meist noch keine Steuer auf die stillen Reserven, also auf den Wert, der nicht in deinen Büchern steht. Auch hier folgen sieben Jahre Sperrfrist. Mehr dazu steht unter [vom Einzelunternehmen in die GmbH](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
 
 ## Was nicht in der Tabelle steht
 
 - **Haftung:** Als Selbstständiger haftest du mit allem, was du hast. Bei UG und GmbH haftet grundsätzlich nur die Firma. Für eine Bürgschaft oder Fehler in der Geschäftsführung kannst du trotzdem selbst zahlen müssen.
-- **Krankenkasse:** Neben einem Job ändert sich meist nichts. Wird das Projekt zur Hauptsache, hängt der Beitrag auch am Gewinn. Das entscheidet die Kasse.
+- **Krankenkasse:** Bist du über deinen Job gesetzlich pflichtversichert, kostet der Gewinn nebenher in der Regel [keinen Beitrag](https://www.gesetze-im-internet.de/sgb_5/__226.html). Wird das Projekt zur Hauptsache, hängt der Beitrag auch am Gewinn. Das entscheidet die Kasse.
 - **Arbeitgeber:** Im selben Geschäftszweig brauchst du seine Einwilligung. Schau vor dem Start in deinen Vertrag.
 - **Kosten vor dem Start:** Was du vor dem Notartermin kaufst, gehört [zuerst dir](/ratgeber/gruendungskosten-vor-dem-start) und nicht der Firma.
 
 ## Mit deinen Zahlen rechnen
 
-Das Beispiel kommt aus `pnpm steuern projektvergleich beispiel/projektvergleich-2027.json`. Hast du schon eine GmbH mit altem Verlust, passt `beispiel/projektvergleich-verlust-2027.json` als Muster. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/projektvergleichsdatei.md), und das [geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
+Das Beispiel kommt aus `pnpm steuern projektvergleich beispiel/projektvergleich-2027.json`. Hast du schon eine GmbH mit altem Verlust, passt `beispiel/projektvergleich-verlust-2027.json` als Muster. So ist die [Datei aufgebaut](https://github.com/hecker/steuer/blob/main/docs/projektvergleichsdatei.md). Was der Vergleich nicht kann, steht in [Was geht nicht](https://github.com/hecker/steuer/blob/main/docs/was-geht-nicht.md).
 
 Einfacher ist es mit einem KI-Agenten auf deinem Rechner. Kopier ihm diesen Text:
 

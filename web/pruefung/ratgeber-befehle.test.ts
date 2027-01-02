@@ -102,6 +102,32 @@ test('Ferienwohnung und neues Projekt: Die Zahlen im Text stehen so in der Ausga
     assert.ok(artikel('ferienwohnung-privat-oder-gmbh').includes(`${wert} Euro`), wert)
     assert.ok(bestand.includes(`${wert} €`), wert)
   }
+  for (const text of ['zwischen 0 € und 20.500 €', 'bei 1 bis 12 Jahren']) assert.ok(bestand.includes(text), text)
+
+  // Die Grenzen im Programm gelten gegen privat. Dass keine Firma vor der GbR liegt, rechnet dieser Test nach.
+  type Weg = { zahlen: { plusCent: number }; mitKuerzung: { plusCent: number } | null }
+  const plus = (aendere: (d: any) => void) => {
+    const { wege } = JSON.parse(steuern('ferienwohnungsvergleich', geaendert('ferienwohnungsvergleich-2027.json', aendere), '--json').text)
+    const [privat, gbr, ...firmen] = wege.map((w: Weg) => Math.max(w.zahlen.plusCent, w.mitKuerzung?.plusCent ?? -Infinity))
+    return { privat, gbr, firma: Math.max(...firmen) }
+  }
+  const gaeste = (faktor: number) => (d: any) => {
+    d.einnahmen.gaeste = (40000 * faktor).toFixed(2)
+    d.einnahmen.davon19 = (3000 * faktor).toFixed(2)
+    d.kosten.gaeste = { netto: (8000 * faktor).toFixed(2), umsatzsteuer: (1520 * faktor).toFixed(2) }
+  }
+  for (const faktor of [0.5, 1, 2, 3, 4]) {
+    const { gbr, firma } = plus(gaeste(faktor))
+    assert.ok(gbr > firma, `${faktor}: GbR ${gbr}, Firma ${firma}`)
+  }
+  for (const jahre of [1, 2, 9, 10, 11]) {
+    const { gbr, firma } = plus((d) => Object.assign(d, { jahre, verkauf: { ...d.verkauf, vertrag: `${2026 + jahre}-11-15` } }))
+    assert.equal(firma > gbr, jahre === 1, `${jahre} Jahre`)
+  }
+  const beide = plus((d) => d.personen.forEach((p: any) => (p.anteile.privat = '50')))
+  assert.equal(beide.privat, 21535516)
+  assert.ok(beide.privat > beide.gbr && beide.privat > beide.firma)
+
   assert.ok(artikel('neues-projekt-selbststaendig-gmbh-oder-holding').includes('6.329,00 Euro'))
   const { wege } = JSON.parse(steuern('projektvergleich', 'beispiel/projektvergleich-2027.json', '--json').text)
   assert.equal(wege[0].jahre[0].privateSteuerCent, -632900)
