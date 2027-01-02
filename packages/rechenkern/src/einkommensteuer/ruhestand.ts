@@ -12,14 +12,19 @@ export const rentenvorsorge = (r: AnlageR | null): Cent => (r === null ? 0 : auf
 export function pruefeRuhestand({ person: p, rente, lohn }: Pick<Personenanlagen, "person" | "rente" | "lohn">, fehler: string[]): void {
   if (lohn?.versorgung) {
     if (p.geboren === null) fehler.push(`${p.name}: Mit Pension oder Betriebsrente fehlt „geboren“, der Geburtstag. Davon hängt der Altersentlastungsbetrag ab (§ 24a EStG).`);
-    // Der Höchstbetrag kann dann gekürzt sein (§ 10 Abs. 3 Satz 3 EStG). Für Menschen im Ruhestand ist das nicht amtlich erklärt.
-    if (Object.values(p.altersvorsorge).some((x) => x > 0)) fehler.push(`${p.name}: Pension oder Betriebsrente und eigene Beiträge zur Altersvorsorge im selben Jahr. Ob der Höchstbetrag dafür gekürzt wird, hängt vom Einzelfall ab (§ 10 Abs. 3 Satz 3 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
+    // Gekürzt wird nur wegen eines Jobs in diesem Jahr ohne Rentenversicherungspflicht (§ 10 Abs. 3 Satz 3 EStG, BMF zu Vorsorgeaufwendungen, Rz. 62 und 65 bis 68).
+    // Pension und Betriebsrente selbst zählen nicht. Ein Arbeitnehmeranteil zeigt, dass der Job versichert war.
+    const { arbeitnehmeranteil, gesetzlicheRente, versorgungswerk, basisrente } = p.altersvorsorge;
+    if (!lohn.nurVersorgung && arbeitnehmeranteil === 0 && gesetzlicheRente + versorgungswerk + basisrente > 0) fehler.push(`${p.name}: Neben Pension oder Betriebsrente gibt es Lohn aus einem Job ohne eigenen Anteil zur Rentenversicherung und dazu selbst gezahlte Beiträge zur Altersvorsorge. Der Höchstbetrag dafür kann dann niedriger sein (§ 10 Abs. 3 Satz 3 EStG). Das wird nicht unterstützt. Steht bei Nr. 23 der Lohnsteuerbescheinigung ein Betrag, trag ihn als „arbeitnehmeranteil“ ein. Sonst bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
   }
+  // Beiträge zur Rentenversicherung sprechen für einen Job, auch wenn der Lohn ganz steuerfrei war und auf keiner Bescheinigung als Brutto steht.
+  const job = lohn !== null && (!lohn.nurVersorgung || p.altersvorsorge.arbeitnehmeranteil + p.altersvorsorge.arbeitgeberanteil > 0);
+  if (p.aktivrenteUnbeantwortet && job) fehler.push(`${p.name}: „aktivrente“ fehlt. Ab 2026 kann ein Teil des Lohns steuerfrei sein, wenn du nach der Regelaltersgrenze weiterarbeitest (§ 3 Nr. 21 EStG). War das so, trag true ein, sonst false. Die Lohnabrechnung zeigt es.`);
   if (rente === null) return;
   const { krankenCent: kranken, pflegeCent: pflege, erstattetCent: erstattet, zuschussCent: zuschuss } = rente.vorsorge;
   const k = p.krankenversicherung;
   if (k.art === "privat" && kranken + pflege + erstattet > 0) fehler.push(`${p.name}: Von der Rente gehen Beiträge zur gesetzlichen Kranken- oder Pflegeversicherung ab, „krankenversicherung“ steht aber auf „privat“. Ein Wechsel im Jahr wird nicht unterstützt. Bei einer gesetzlichen Versicherung gehört „gesetzlich“ hinein.`);
-  if (k.art === "arbeitnehmer" && zuschuss > 0) fehler.push(`${p.name}: Die Rentenversicherung zahlt einen Zuschuss zur Krankenversicherung, obwohl der Arbeitgeber die Beiträge abführt. Diese Mischung wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
+  if (k.art === "arbeitnehmer" && zuschuss > 0) fehler.push(`${p.name}: Die Rentenversicherung zahlt einen Zuschuss zur Krankenversicherung, obwohl der Arbeitgeber die Beiträge abführt. Zahlst du sie in Wirklichkeit selbst an die Kasse, trag „gesetzlich“ ein. Die Mischung wird nicht unterstützt. Dann bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
   if (k.krankengeld && zuschuss > 0) fehler.push(`${p.name}: Krankengeld und ein Zuschuss der Rentenversicherung zusammen werden nicht unterstützt. Mit einer vollen Rente gibt es keinen Anspruch auf Krankengeld, dann ist „krankengeld“ false.`);
   const eigene = auf(k.beitraege) - ab(k.erstattet) - ab(k.zuschuss);
   const eigenePflege = auf(p.pflegeversicherung.beitraege) - ab(p.pflegeversicherung.erstattet) - ab(p.pflegeversicherung.zuschuss);
@@ -27,6 +32,11 @@ export function pruefeRuhestand({ person: p, rente, lohn }: Pick<Personenanlagen
   const vomTraeger = rente.renten.some((r) => r.art === "gesetzlich") && kranken + zuschuss > 0;
   if (vomTraeger && !p.krankheitskostenAnspruch) fehler.push(`${p.name}: Die Rentenversicherung zahlt zur Krankenversicherung steuerfrei dazu. Dann ist „krankheitskostenAnspruch“ true (§ 10 Abs. 4 Satz 2 und § 3 Nr. 14 EStG).`);
 }
+
+/** Mit voller Rente oder Pension gibt es kein Krankengeld, auch nicht aus einem Job daneben (BMF zu Vorsorgeaufwendungen, Rz. 106 und 108). Ob es eine volle ist, steht in keiner Datei. */
+export const krankengeldHinweise = (anlagen: readonly Personenanlagen[]): string[] => anlagen
+  .filter(({ person: p, rente, lohn }) => p.krankenversicherung.krankengeld && p.krankenversicherung.beitraege > 0 && (lohn?.versorgung || rente?.renten.some((r) => r.art !== "basisrente")))
+  .map(({ person: p }) => `${p.name}: Prüf „krankengeld“, dort steht true. Mit einer vollen Alters- oder Erwerbsminderungsrente oder einer Pension gehört immer false hinein, auch mit einem Job daneben. Sonst kann die Steuer zu hoch sein. true passt z. B. zu einer Teilrente mit Job oder zu einem Job neben einer Witwenrente.`);
 
 /**
  * Wer nur wegen der Einkünfte eine Erklärung abgeben muss. Ohne Lohn zählt der Gesamtbetrag der Einkünfte (§ 56 EStDV), mit Lohn zählen

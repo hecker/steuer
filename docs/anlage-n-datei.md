@@ -49,7 +49,9 @@ Für Pension, Betriebsrente und andere Versorgungsbezüge vom früheren Arbeitge
 
 Davon gehen der Versorgungsfreibetrag, ein Zuschlag und 102 € Pauschbetrag ab ([§ 19 Abs. 2](https://www.gesetze-im-internet.de/estg/__19.html) und [§ 9a EStG](https://www.gesetze-im-internet.de/estg/__9a.html)). Wie viel, hängt vom Jahr des Beginns ab und bleibt für immer gleich. Bei mehreren Pensionen gilt zusammen höchstens der Betrag für die älteste. Die 1.230 € für Angestellte gelten nur für Lohn aus einem Job.
 
-Steht etwas bei Nr. 9 oder 32, oder sind es mehrere Pensionen und eine nicht für das ganze Jahr, bricht das Programm ab.
+Wurde nur in einem Teil des Jahres gezahlt, sinken Freibetrag und Zuschlag um ein Zwölftel für jeden Monat, in dem es gar keine Pension gab ([BMF-Schreiben](https://lsth.bundesfinanzministerium.de/lsth/2025/B-Anhaenge/Anhang-03/II/inhalt.html), Rz. 176).
+
+Steht etwas bei Nr. 9 oder 32, oder endete eine Pension, bevor die andere begann, bricht das Programm ab.
 
 ## `arbeitswege`
 

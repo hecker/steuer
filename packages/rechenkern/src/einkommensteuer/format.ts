@@ -64,6 +64,8 @@ export interface EstPerson {
   /** Für den Altersentlastungsbetrag. Pflicht mit Rente oder Pension und für alle, die vor dem Steuerjahr 64 wurden */
   geboren: Tag | null;
   kirchensteuerpflichtig: boolean;
+  /** Alter und Jahr passen zur Aktivrente, die Antwort fehlt aber. Nur bei Lohn aus einem Job ist sie nötig. */
+  aktivrenteUnbeantwortet: boolean;
   /** Welche Dateien mit --anlage dazugehören */
   anlagen: {
     /** Name der Firma in der Buchungsdatei */

@@ -82,7 +82,7 @@ Bitte nur um das, was zum Fall passt:
 
 Frag nach:
 
-- **Krankengeld:** Schließt der gesetzliche Beitrag einen Anspruch ein? Bei Angestellten fast immer.
+- **Krankengeld:** Schließt der gesetzliche Beitrag einen Anspruch ein? Bei Angestellten fast immer. Mit voller Alters- oder Erwerbsminderungsrente oder Pension immer `false`, auch mit Job. Frag deshalb bei Rente und Job: Ist es eine volle Rente oder eine Teilrente?
 - **Geburtstag:** Wurde eine Person vor diesem Jahr 64? Dann gehört `geboren` hinein, auch ohne Rente. Sonst fehlt der Altersentlastungsbetrag.
 - **Lohn nach der Regelaltersgrenze**, ab 2026: War ein Teil davon steuerfrei? Dann passt das Werkzeug nicht.
 - **Kranken- und Pflegeversicherung mit Rente:** Was die Rentenversicherung einbehält oder dazuzahlt, steht nur in der Datei zur Anlage R. Was gehört dann noch hierher? Die Fälle stehen in `docs/einkommensteuerdatei.md`.

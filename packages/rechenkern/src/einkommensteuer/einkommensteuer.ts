@@ -14,7 +14,7 @@ import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
 import { anlageSoHinweis } from "../krypto/krypto.ts";
 import { type Altersentlastung, altersentlastung } from "./altersentlastung.ts";
 import { type EstEintragung, eintragungen } from "./eintragungen.ts";
-import { pflichtMitRente, rentenvorsorge } from "./ruhestand.ts";
+import { krankengeldHinweise, pflichtMitRente, rentenvorsorge } from "./ruhestand.ts";
 import type { Feststellung } from "../feststellung/feststellung.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Einkommensteuerangaben } from "./format.ts";
@@ -380,7 +380,7 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
     eintragungen: [...eintragungen(a, betriebe, anteile, imTarif && kap ? kap.person : null, w, anlagen.map((p) => p.rente?.vorsorge ?? null)), ...auslandEintragungen(personen, jahr)],
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
   };
-  return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, w), hinweise: [...pflichtMitRente(anlagen, lauf.gesamtbetragCent, nebeneinkuenfteCent, w), ...hinweise(ergebnis, a, anlagen)] };
+  return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, w), hinweise: [...pflichtMitRente(anlagen, lauf.gesamtbetragCent, nebeneinkuenfteCent, w), ...krankengeldHinweise(anlagen), ...hinweise(ergebnis, a, anlagen)] };
 }
 
 function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVorsorge, anlagen: readonly Personenanlagen[], w: Wissen): string[] {

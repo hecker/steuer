@@ -64,12 +64,12 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | `geboren` | Geburtstag. Pflicht mit Rente oder Pension und für alle, die vor diesem Jahr 64 wurden. Davon hängt der Altersentlastungsbetrag ab. Sonst darf das Feld fehlen |
 | `kirchensteuerpflichtig` | `true`, wenn die Person in der Kirche ist. Die Kirchensteuer selbst rechnet das Programm nicht. Hat die Person Kapitalerträge, bricht es ab |
 | `anlagen` | `betrieb` (Name der Firma oder `null`), `lohn` (auch Pension und Betriebsrente), `kapital`, `krypto` (`true` oder `false`), `rente` (Anlage R) und `immobilienverkauf` (`true` oder `false`, dürfen fehlen), `vermietung` (Liste der `objekt`-Namen), `beteiligungen` (Liste der `name` aus den Feststellungsdateien, darf fehlen). Gehört ein Objekt beiden, steht es bei beiden, jeder versteuert seinen Anteil |
-| `aktivrente` | nur, wenn das Programm danach fragt: ab 2026 bei Lohn nach der Regelaltersgrenze. `true`, wenn ein Teil des Lohns deshalb steuerfrei ist ([§ 3 Nr. 21 EStG](https://www.gesetze-im-internet.de/estg/__3.html)). Das bricht ab |
+| `aktivrente` | nur, wenn das Programm danach fragt: ab 2026 bei Lohn aus einem Job im Jahr des 66. Geburtstags oder später. Nur mit Pension oder Betriebsrente fragt es nicht. `true`, wenn ein Teil des Lohns deshalb steuerfrei ist ([§ 3 Nr. 21 EStG](https://www.gesetze-im-internet.de/estg/__3.html)). Das bricht ab |
 | `lohnersatz` | Elterngeld, Arbeitslosengeld, Krankengeld und Ähnliches, laut Bescheinigung. Was auf der Lohnsteuerbescheinigung steht, gehört nur in die Datei für die Anlage N |
 | `altersvorsorge` | `arbeitnehmeranteil` (Nr. 23 der Lohnsteuerbescheinigung), `arbeitgeberanteil` (Nr. 22). Selbst gezahlt: `gesetzlicheRente`, `versorgungswerk`, `basisrente` (Rürup) |
 | `krankenversicherung` | siehe unten |
 | `pflegeversicherung` | `beitraege` (Nr. 26), `erstattet`, `zuschuss` des Arbeitgebers (Nr. 24 c) |
-| `krankheitskostenAnspruch` | `true`, wenn andere Krankheitskosten oder Beiträge steuerfrei mittragen: bei Angestellten, mit gesetzlicher Rente, wenn die Rentenversicherung zur Krankenversicherung dazuzahlt, mit Beihilfe, oder wenn du über den angestellten Partner familienversichert bist. Dann ist der Höchstbetrag niedriger |
+| `krankheitskostenAnspruch` | `true`, wenn andere Krankheitskosten oder Beiträge steuerfrei mittragen: bei Angestellten, mit gesetzlicher Rente, wenn die Rentenversicherung zur Krankenversicherung dazuzahlt (nur Rente von der Alterskasse oder einem Versorgungswerk, ohne Zuschuss und Beihilfe: `false`), mit Beihilfe, oder wenn du über den angestellten Partner familienversichert bist. Dann ist der Höchstbetrag niedriger |
 | `weitereVorsorge` | `arbeitslosigkeit` (Nr. 27), `erwerbsunfaehigkeit` (nur eigenständige Verträge), `unfallHaftpflichtRisikoleben`. Keine Sachversicherungen wie Hausrat |
 | `behinderung` | `null` oder `grad`, `merkzeichen` (`nein`, `G`, `aG`) und `hilflosOderBlind` (Merkzeichen H, Bl, TBl oder Pflegegrad 4 oder 5) |
 | `hinterbliebenenPauschbetrag` | `true`, wenn Hinterbliebenenbezüge bewilligt sind, z. B. aus der Unfallversicherung |
@@ -83,7 +83,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | `beitraege` | Angestellte: Nr. 25 der Lohnsteuerbescheinigung. Sonst laut Bescheinigung der Kasse. Privat: **nur der Basisschutz** |
 | `erstattet` | zurückgezahlte Beiträge, bei gesetzlich auch Prämien der Kasse laut Bescheinigung |
 | `zuschuss` | steuerfreier Zuschuss des Arbeitgebers, Nr. 24 a oder b. Freiwillig gesetzlich versicherte Angestellte tragen den vollen Beitrag und hier den Zuschuss ein |
-| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. Dann zählen 4 % nicht zum Basisschutz, sondern zu den weiteren Versicherungen |
+| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. **Mit voller Alters- oder Erwerbsminderungsrente oder Pension immer `false`, auch mit Job** ([BMF-Schreiben](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-01a/II/inhalt.html), Rz. 108). Bei `true` zählen 4 % nicht zum Basisschutz, sondern zu den weiteren Versicherungen |
 | `wahlleistungen` | alles darüber hinaus: Chefarzt, Zahnzusatz, Krankentagegeld, abzüglich Erstattungen |
 
 **Mit Rente:** Was die Rentenversicherung einbehält oder dazuzahlt, steht nur in der Datei für die Anlage R unter `vorsorge`. Hierher kommt der Rest:
@@ -91,7 +91,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | Fall | `art` und `beitraege` |
 | --- | --- |
 | Alle Beiträge gehen von der gesetzlichen Rente ab | `gesetzlich`, `"0,00"`, `krankengeld` ist `false` |
-| Auch von Betriebsrente oder Lohn gehen Beiträge ab, Nr. 25 und 26 der Lohnsteuerbescheinigung | `arbeitnehmer`, diese Beträge. Im Ruhestand ohne Job ist `krankengeld` `false` |
+| Auch von Betriebsrente oder Lohn gehen Beiträge ab, Nr. 25 und 26 der Lohnsteuerbescheinigung | `arbeitnehmer`, diese Beträge. `krankengeld` ist bei voller Rente oder Pension `false`, auch mit Job. Nur bei einer Teilrente mit Job ist es meist `true` |
 | Du zahlst selbst an die Kasse oder private Versicherung und bekommst einen Zuschuss zur Rente | `gesetzlich` oder `privat`, der volle eigene Beitrag. Der Zuschuss steht in der Datei für die Anlage R |
 
 ### `kinder`

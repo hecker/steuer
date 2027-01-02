@@ -37,7 +37,7 @@ import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
 import { pruefeRuhestand } from "./ruhestand.ts";
 
 /** Mit Angaben, die das Ergebnis der Anlage N nicht nennt */
-export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: number };
+export type Lohnanlage = AnlageN & { steuerklassen: number[]; homeofficeTage: number; /** Jede Bescheinigung enthält nur Pension oder Betriebsrente */ nurVersorgung: boolean };
 
 /** Ein Objekt oder der Anteil einer Person daran */
 export interface Mietobjekt {
@@ -105,7 +105,7 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
     } else if (format === GEWST_FORMAT) g.gewerbesteuer.push(leseGewerbesteuerangaben(text));
     else if (format === ANLAGE_N_FORMAT) {
       const n = leseAnlageN(text);
-      g.lohn.push({ ...berechneAnlageN(n), steuerklassen: n.lohnsteuerbescheinigungen.map((b) => b.steuerklasse), homeofficeTage: n.homeoffice.tageOhneBetrieb + n.homeoffice.tageOhneAnderenArbeitsplatz });
+      g.lohn.push({ ...berechneAnlageN(n), steuerklassen: n.lohnsteuerbescheinigungen.map((b) => b.steuerklasse), homeofficeTage: n.homeoffice.tageOhneBetrieb + n.homeoffice.tageOhneAnderenArbeitsplatz, nurVersorgung: n.lohnsteuerbescheinigungen.length > 0 && n.lohnsteuerbescheinigungen.every((b) => b.versorgung?.betrag === b.bruttoarbeitslohn) });
     } else if (format === ANLAGE_R_FORMAT) g.rente.push(berechneAnlageR(leseAnlageR(text)));
     else if (format === ANLAGE_KAP_FORMAT) {
       const angaben = leseAnlageKap(text);

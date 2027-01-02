@@ -180,7 +180,18 @@ test("Mehrere Pensionen: höchstens der Betrag für den ersten Beginn (BMF, Rz. 
   assert.deepEqual([v.versorgung?.freibetragCent, v.versorgung?.zuschlagCent, v.einkuenfteCent], [264000, 79200, 426600]); // 7.800 - 2.640 - 792 - 102
   const felder = v.ausfuellhilfe.filter((e) => e.schluessel.startsWith("versorgung")).map((e) => `${e.zeile}/${e.kennzahl}`);
   assert.deepEqual(felder, ["11/200", "12/201", "13/206", "11/210", "12/211", "13/216"]);
-  bricht(() => anlageN(2025, [pension("4800,00", "4800,00", 2009), pension("3000,00", "3000,00", 2008, { ersterMonat: 1, letzterMonat: 6 })]), /nicht das ganze Jahr/);
+});
+
+test("Mehrere Pensionen, nicht alle das ganze Jahr: gekürzt wird nur um Monate ganz ohne Zahlung (BMF, Rz. 176)", () => {
+  const zwei = (a: Felder, b: Felder) => anlageN(2025, [pension("4000,00", "4800,00", 2009, a), pension("1500,00", "3000,00", 2008, b)]);
+  const werte = (n: AnlageN) => [n.versorgung?.freibetragCent, n.versorgung?.zuschlagCent, n.einkuenfteCent];
+  // Eine das ganze Jahr: keine Kürzung. 5.500 - 2.640 - 792 - 102
+  assert.deepEqual(werte(zwei({}, { ersterMonat: 7, letzterMonat: 12 })), [264000, 79200, 196600]);
+  // März bis August und August bis Dezember: 10 Monate. 2.640 × 10/12 = 2.200, 792 × 10/12 = 660. 5.500 - 2.200 - 660 - 102
+  assert.deepEqual(werte(zwei({ ersterMonat: 3, letzterMonat: 8 }, { ersterMonat: 8, letzterMonat: 12 })), [220000, 66000, 253800]);
+  // Ohne gemeinsamen Monat kann es dieselbe Pension von einer neuen Zahlstelle sein
+  bricht(() => zwei({ ersterMonat: 1, letzterMonat: 7 }, { ersterMonat: 8, letzterMonat: 12 }), /endete, bevor die andere begann/);
+  bricht(() => zwei({ ersterMonat: 8, letzterMonat: 12 }, { ersterMonat: 1, letzterMonat: 7 }), /endete, bevor die andere begann/);
 });
 
 test("Pension: unpassende Angaben brechen ab", () => {
@@ -313,15 +324,46 @@ test("Einkommensteuer: Hinweis zur Pflicht, fehlende Angaben und Aktivrente", ()
   bricht(() => est(2025, ada("1950-03-10", { rente: true }), []), /Es fehlt die Datei zur Anlage R/);
   bricht(() => est(2025, ada("1950-03-10", {}), [rDatei(2025, [rente()])]), /gehören zu keiner Person/);
   bricht(() => est(2026, ada("1950-03-10", { rente: true }), [rDatei(2025, [rente()])]), /für 2025/);
-  bricht(() => est(2025, ada("1950-03-10", { lohn: true }, { altersvorsorge: { ...ALTER, basisrente: "100,00" } }), [lohn(2025, [pension("5000,00", "5000,00", 2010)])]), /eigene Beiträge zur Altersvorsorge/);
   // Aktivrente: ab 2026 für alle, die in dem Jahr mindestens 66 werden und Lohn haben
   const arbeitet = (jahr: number, geboren: string, rest: Felder = {}) => est(jahr, ada(geboren, { lohn: true }, rest), [lohn(jahr, [{ bruttoarbeitslohn: "20000,00" }])]);
   bricht(() => arbeitet(2026, "1960-12-31"), /„aktivrente“/);
   bricht(() => arbeitet(2026, "1960-12-31", { aktivrente: true }), /§ 3 Nr\. 21 EStG/);
   assert.equal(arbeitet(2026, "1960-12-31", { aktivrente: false }).personen[0]?.lohnCent, 1877000);
+  // Nur Pension: keine Frage. Mit Job daneben oder Beiträgen zur Rentenversicherung schon
+  const pensioniert = (rest: Felder, mehr: Felder[] = []) => est(2026, ada("1950-03-10", { lohn: true }, rest), [lohn(2026, [pension("20000,00", "20000,00", 2015), ...mehr])]);
+  assert.equal(pensioniert({}).personen[0]?.lohnCent, pensioniert({ aktivrente: false }).personen[0]?.lohnCent);
+  bricht(() => pensioniert({}, [{ bruttoarbeitslohn: "5000,00" }]), /„aktivrente“ fehlt/);
+  bricht(() => pensioniert({}, [{ bruttoarbeitslohn: "0,00" }]), /„aktivrente“ fehlt/);
+  bricht(() => pensioniert({ altersvorsorge: { ...ALTER, arbeitgeberanteil: "465,00" } }), /„aktivrente“ fehlt/);
   // Am 01.01.1961 Geborene werden erst 2027 66. 64 wurden sie am 31.12.2024, also Stufe 2025: höchstens 627
   assert.equal(arbeitet(2026, "1961-01-01").altersentlastungCent, 62700);
   assert.equal(arbeitet(2025, "1950-01-01").personen[0]?.lohnCent, 1877000);
+});
+
+test("Pension und eigene Altersvorsorge: Abbruch nur mit einem Job ohne Rentenversicherung (§ 10 Abs. 3 Satz 3 EStG)", () => {
+  const mit = (altersvorsorge: Felder, job: boolean) => est(2025, [person("Ada", "1963-03-10", { lohn: true }, { altersvorsorge: { ...ALTER, ...altersvorsorge } })], [lohn(2025, [pension("20000,00", "20000,00", 2020), ...(job ? [{ bruttoarbeitslohn: "30000,00" }] : [])])]).altersvorsorge.abziehbarCent;
+  assert.equal(mit({ basisrente: "1000,00" }, false), 100000);
+  // Versicherter Job: 2.790 + 2.790 + 1.000 - 2.790 vom Arbeitgeber
+  assert.equal(mit({ arbeitnehmeranteil: "2790,00", arbeitgeberanteil: "2790,00", basisrente: "1000,00" }, true), 379000);
+  // Nur der Anteil des Arbeitgebers, z. B. bei voller Altersrente: nichts abziehbar
+  assert.equal(mit({ arbeitgeberanteil: "2790,00" }, true), 0);
+  bricht(() => mit({ basisrente: "1000,00" }, true), /ohne eigenen Anteil zur Rentenversicherung/);
+});
+
+test("Krankengeld neben Rente oder Pension: Hinweis bei true (BMF zu Vorsorgeaufwendungen, Rz. 108)", () => {
+  const rechne = (krankengeld: boolean, anlagen: Felder, dateien: string[], beitraege = "3000,00") =>
+    est(2025, [person("Ada", "1957-03-10", { lohn: true, ...anlagen }, { krankenversicherung: { ...GESETZLICH, art: "arbeitnehmer", beitraege, krankengeld } })], dateien);
+  const hinweis = (e: Einkommensteuer): boolean => e.hinweise.some((h) => /^Ada: Prüf „krankengeld“/.test(h));
+  const job = lohn(2025, [{ bruttoarbeitslohn: "40000,00" }]);
+  const [falsch, richtig] = [true, false].map((k) => rechne(k, { rente: true }, [job, rDatei(2025, [rente()])])) as [Einkommensteuer, Einkommensteuer];
+  // 4 % von 3.000 = 120 zählen sonst nicht zum Basisschutz
+  assert.equal(richtig.sonstigeVorsorge.abziehbarCent - falsch.sonstigeVorsorge.abziehbarCent, 12000);
+  assert.deepEqual([hinweis(falsch), hinweis(richtig)], [true, false]);
+  assert.ok(hinweis(rechne(true, {}, [lohn(2025, [{ bruttoarbeitslohn: "40000,00" }, pension("9000,00", "9000,00", 2020)])])));
+  // Ohne Rente, nur mit Basisrente oder ohne Beitrag gibt es nichts zu prüfen
+  assert.ok(!hinweis(rechne(true, {}, [job])));
+  assert.ok(!hinweis(rechne(true, { rente: true }, [job, rDatei(2025, [rente({ art: "basisrente" })])])));
+  assert.ok(!hinweis(rechne(true, { rente: true }, [job, rDatei(2025, [rente()])], "0,00")));
 });
 
 test("Lohnersatz neben einer Pension: Der Arbeitnehmer-Pauschbetrag ist noch frei (§ 32b Abs. 2 Nr. 1 EStG)", () => {

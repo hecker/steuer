@@ -21,7 +21,7 @@ export function anlageNText(a: AnlageN): string {
       ...(v ? [
         ["Versorgungsfreibetrag", alsText(-v.freibetragCent)],
         ["Zuschlag zum Versorgungsfreibetrag", alsText(-v.zuschlagCent)],
-        [v.abzug === "werbungskosten" ? "Werbungskosten zur Pension" : "Pauschbetrag zur Pension, ab 2026 mit Gewerkschaft", alsText(-v.abzugCent)],
+        [v.abzug === "werbungskosten" ? "Werbungskosten zur Pension" : v.abzugCent > v.pauschbetragCent ? "Pauschbetrag zur Pension, dazu Gewerkschaft" : "Pauschbetrag zur Pension", alsText(-v.abzugCent)],
       ] : []),
       ["Einkünfte", alsText(a.einkuenfteCent)],
     ], [1]),

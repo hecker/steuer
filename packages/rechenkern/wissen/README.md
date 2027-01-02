@@ -105,8 +105,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anlage R: Folgt eine Rente auf eine frühere mit angefangenen Monaten, sagt das BMF-Schreiben vom 19.08.2013 nicht, wie diese zählen. Hängt der Prozentsatz davon ab, bricht das Programm ab.
 - Anlage R 2026: In welches Feld der Beitrag zur Gewerkschaft gehört, der nach § 9a Satz 3 EStG zusätzlich zum Pauschbetrag zählt. Das gilt auch für Pensionen in der Anlage N.
 - Pension und Betriebsrente: Ob Freibetrag und Zuschlag auf volle Euro zu runden sind, wenn nur für einen Teil des Jahres gezahlt wurde. Das BMF-Schreiben vom 19.08.2013 (Rz. 176) nennt nur das Zwölftel. Das Programm rechnet mit Cent. Der Rechner des Bayerischen Landesamts für Steuern rundete in einem Test ab, der Unterschied lag unter 1 €.
-- Pension und Betriebsrente: Wie der Freibetrag bei mehreren Zahlungen zu kürzen ist, wenn eine davon nicht das ganze Jahr lief. Das Programm bricht ab.
-- Rente und Vorsorge: Ob der Höchstbetrag für Altersvorsorge zu kürzen ist, wenn jemand Pension oder Betriebsrente bekommt und selbst noch einzahlt (§ 10 Abs. 3 Satz 3 EStG). Das Programm bricht ab.
+- Rente und Vorsorge: Ob der Höchstbetrag für Altersvorsorge zu kürzen ist, wenn jemand neben Pension oder Betriebsrente in einem Job ohne Rentenversicherungspflicht arbeitet und selbst einzahlt (§ 10 Abs. 3 Satz 3 EStG). Das Programm bricht ab.
+- Teilrente und Job mit Anspruch auf Krankengeld: Ob auch der Beitrag aus der Rente um 4 % zu kürzen ist. Das BMF-Schreiben zu Vorsorgeaufwendungen (Rz. 106 und 107) sagt es nicht eindeutig. Das Programm kürzt nur den übrigen Beitrag.
 - Rente und Vorsorge: Ob der Höchstbetrag von 1.900 € auch gilt, wenn nur die landwirtschaftliche Alterskasse oder ein Versorgungswerk Rente zahlt und einen Zuschuss gibt. Der Mensch antwortet bei `krankheitskostenAnspruch` selbst.
 - Anlage KAP: Alle Zeilen für 2026, und die Zeilen für 2025 nur aus einem Nachdruck. Auch hier ist offen, wie auf ganze Euro zu runden ist.
 - Anlage KAP: Ob Gewinne mit Aktien deutscher Firmen im ausländischen Depot in Zeile 18 oder 19 gehören.
