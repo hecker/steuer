@@ -455,7 +455,7 @@
 - Eigene Blätter je Kunde, Lieferant oder Bankkonto. Offene Rechnungen und Geld stehen je auf einem Konto
 - Umsatzsteuer ohne „kennzahlen“ der Voranmeldung und beim festgesetzten Betrag für das Jahr: Steuer und Vorsteuer einzeln. Verglichen ist dann nur die Summe, und zwei Fehler können sich aufheben. Mit „kennzahlen“ bleiben nur Fehler verborgen, die sich in derselben Kennzahl aufheben. Zahlungen einer Holding je Zeitraum, denn ihre Datei nennt nur das Jahr. Ob eine Meldung beim Finanzamt ankam, sieht das Programm nicht
 - Festschreiben, Protokoll der Änderungen und Verfahrensdokumentation. Die Dateien lassen sich jederzeit ändern
-- Export von Journal und Konten für die Betriebsprüfung oder für ein Buchhaltungsprogramm. Nur die Buchungsdatei gibt „export“ als CSV aus
+- Export für ein Buchhaltungsprogramm oder die Prüfsoftware des Finanzamts. Journal und Konten gibt es mit „--tabelle“ als Excel-Datei oder CSV
 
 **Offenlegung: Bilanz, Anhang und Beschluss für das Unternehmensregister vorbereiten**
 
@@ -540,12 +540,12 @@
 **Kontoauszug mit den Buchungen abgleichen**
 
 - Holdingdatei: Der Abgleich geht nur mit der Buchungsdatei
-- Andere Formate als CAMT.053 (Version 02 und 08), CSV und die Auszugsdatei, z. B. MT940 und Excel. ZIP vorher entpacken
+- Andere Formate als CAMT.053 (Version 02 und 08), CSV, Excel (XLSX) und die Auszugsdatei, z. B. MT940. ZIP vorher entpacken
 - PDF direkt einlesen. Der Auszug muss vorher in eine Auszugsdatei übertragen werden, und das PDF muss Anfangs- und Endstand nennen. Falsche Tage und Namen und zwei Fehler, die sich aufheben, erkennt die Prüfung nicht
 - Konten und Umsätze in anderer Währung als Euro
 - Vorgemerkte Umsätze, sie zählen nicht
 - Einzelbeträge in Sammelumsätzen und Entgelte, die CAMT.053 extra nennt. Verglichen wird der ganze Umsatz
-- Mehrere CSV-Dateien mit verschiedenem Aufbau in einem Lauf
+- Mehrere CSV- oder mehrere Excel-Dateien mit verschiedenem Aufbau in einem Lauf
 - Ob eine Buchung steuerlich richtig ist. Verglichen werden nur Betrag, Tag und Nummern im Text
 
 **CSV von Depot, Broker oder Börse einlesen**

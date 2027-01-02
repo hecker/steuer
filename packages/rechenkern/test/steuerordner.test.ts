@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { SteuernFehler, exportiere, leseBuchhaltung, pruefeBuchungen, vergleicheStaende } from "../src/index.ts";
+import { SteuernFehler, exportiere, exportinhalt, leseBuchhaltung, pruefeBuchungen, vergleicheStaende } from "../src/index.ts";
 import { FELDTEXTE } from "../src/steuerordner/export.ts";
 
 const beispiel = resolve(import.meta.dirname, "../../../beispiel");
@@ -65,6 +65,19 @@ test("Export: jede Angabe, Komma, CRLF und sichere Anführungszeichen", () => {
   assert.match(exportiere(json, "felder").csv, /"buchungen";"5";"netto";"Betrag mit Dezimalkomma";/);
   assert.match(exportiere(json, "stammdaten").csv, /"firma\.name";"Erfunden"/);
   assert.throws(() => exportiere(datei({ id: "x" }), "buchungen"), SteuernFehler);
+});
+
+test("Export: Text wie eine Formel bekommt ein Apostroph, ein Betrag mit Minus nicht", () => {
+  const json = datei(einnahme("a", { text: "=1+1", notiz: "-5,00", beleg: "\u200b@x", netto: "-100,00", steuer: "-19,00", korrektur: true, rechnungBezahlt: true }));
+  const { csv, hinweise } = exportiere(json, "buchungen");
+  assert.match(csv, /"'=1\+1"/);
+  assert.match(csv, /"'\u200b@x"/);
+  assert.match(csv, /"-100,00";"-19,00"/);
+  assert.match(csv, /"-5,00"/);
+  assert.match(hinweise.join(" "), /Formel/);
+  const e = exportinhalt(json);
+  const wert = (spalte: string) => e.zeilen[0]?.[e.spalten.indexOf(spalte)];
+  assert.deepEqual([wert("netto"), wert("rechnungsdatum"), wert("text"), wert("korrektur")], [{ cent: -10_000 }, { tag: "2026-03-02" }, "=1+1", "ja"]);
 });
 
 test("Export: In allen Beispielen ist jedes Feld der Buchungen erklärt", () => {

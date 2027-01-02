@@ -10,7 +10,15 @@ import { HOECHSTENS_ZWECK, saeubere, zuLang } from "./text.ts";
 export interface Zeile {
   nummer: number;
   felder: string[];
+  /** Nur bei Excel: Diese Zeile ist nicht sicher zu lesen. Das zählt erst, wenn sie ein gebuchter Umsatz ist. */
+  fehler?: string | undefined;
 }
+
+/** Steht vor einem Tag, der in Excel ein echtes Datum ist. Dann gilt kein Format. In einem Text kommt das Zeichen nie vor. */
+export const ECHTER_TAG = "\u0000";
+/** Steht am Ende etwas, das kein Umsatz ist, fehlt meist nur diese Angabe. */
+export const SCHLUSSZEILE = "Ist das kein Umsatz, sondern z. B. eine Summe oder der Kontostand? Dann trag unter „schlusszeilen“ ein, wie viele solche Zeilen am Ende stehen.";
+export type Spaltenangaben = Omit<CsvAngaben, "zeichensatz" | "trennzeichen">;
 
 /** Zerlegt CSV mit Anführungszeichen. `ab` ist die Nummer der ersten Zeile von `text`. */
 export function zerlege(text: string, trenner: string, ab: number, fehler: (zeile: number, text: string) => SteuernFehler): Zeile[] {
@@ -70,6 +78,7 @@ export function dekodiere(bytes: Uint8Array, zeichensatz: CsvAngaben["zeichensat
 }
 
 function leseTag(text: string, format: CsvAngaben["datum"]): string | null {
+  if (text.startsWith(ECHTER_TAG)) return istKalendertag(text.slice(1)) ? text.slice(1) : null;
   const trenner = format.includes(".") ? "." : format.includes("/") ? "/" : "-";
   const muster = format.split(trenner);
   const teile = text.split(trenner);
@@ -127,7 +136,13 @@ export function leseCsv(bytes: Uint8Array, a: CsvAngaben, quelle: string): Konto
   const inZeile = (zeile: number, text: string): SteuernFehler => melde(`Zeile ${zeile}: ${text}`);
   const zeilenweise = dekodiere(bytes, a.zeichensatz, quelle).replace(/\r\n?/g, "\n").split("\n");
   if (zeilenweise.length < a.kopfzeile) throw melde(`Die Datei hat keine Zeile ${a.kopfzeile} mit Spaltennamen.`);
-  const [kopf, ...rest] = zerlege(zeilenweise.slice(a.kopfzeile - 1).join("\n"), a.trennzeichen, a.kopfzeile, inZeile);
+  return ausZeilen(zerlege(zeilenweise.slice(a.kopfzeile - 1).join("\n"), a.trennzeichen, a.kopfzeile, inZeile), a, quelle);
+}
+
+/** Macht aus Zeilen einen Auszug. Die erste enthält die Namen der Spalten. Gilt gleich für CSV und Excel. */
+export function ausZeilen([kopf, ...rest]: readonly Zeile[], a: Spaltenangaben, quelle: string): Kontoauszug {
+  const melde = (text: string): SteuernFehler => new SteuernFehler(`${quelle}: ${text}`);
+  const inZeile = (zeile: number, text: string): SteuernFehler => melde(`Zeile ${zeile}: ${text}`);
   const namen = kopf?.felder ?? [];
   const gefuellt = rest.filter((z) => z.felder.some((f) => f !== ""));
   const daten = gefuellt.slice(0, Math.max(0, gefuellt.length - a.schlusszeilen));
@@ -160,7 +175,8 @@ export function leseCsv(bytes: Uint8Array, a: CsvAngaben, quelle: string): Konto
   let vorgemerkt = 0;
   let gekuerzt = 0;
   const sollVorzeichen = new Set<boolean>();
-  const umsaetze: MitSaldo[] = daten.flatMap(({ nummer, felder }): MitSaldo[] => {
+  const letzterTag = daten.findLast((z) => leseTag(z.felder[tagspalte] ?? "", a.datum) !== null)?.nummer;
+  const umsaetze: MitSaldo[] = daten.flatMap(({ nummer, felder, fehler: unsicher }): MitSaldo[] => {
     if (felder.length !== namen.length) throw inZeile(nummer, `${felder.length} statt ${namen.length} Spalten.`);
     const feld = (i: number): string => felder[i] ?? "";
     if (s.status !== null) {
@@ -170,9 +186,12 @@ export function leseCsv(bytes: Uint8Array, a: CsvAngaben, quelle: string): Konto
       }
       if (!a.werte.gebucht.includes(feld(nr.status))) throw inZeile(nummer, `Der Status ${zeige(feld(nr.status))} ist weder unter „gebucht“ noch unter „vorgemerkt“ angegeben.`);
     }
+    // Nach dem letzten Umsatz und ohne Ziffer am Anfang, denn ein falsch geschriebener Tag ist keine Summe.
+    const schluss = letzterTag !== undefined && nummer > letzterTag && !/^\d/.test(feld(nr.tag)) ? ` ${SCHLUSSZEILE}` : "";
+    if (unsicher !== undefined) throw inZeile(nummer, unsicher + schluss);
     const tag = (i: number, name: string): string => {
       const t = leseTag(feld(i), a.datum);
-      if (t === null) throw inZeile(nummer, `${name} ${zeige(feld(i))} passt nicht zum Format ${a.datum}.`);
+      if (t === null) throw inZeile(nummer, `${name} ${zeige(feld(i))} passt nicht zum Format ${a.datum}.${schluss}`);
       return t;
     };
     const cent = (i: number, name: string): number => {

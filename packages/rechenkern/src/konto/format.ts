@@ -84,6 +84,14 @@ export interface CsvAngaben {
   auszuege: readonly { datei: string; von: Tag; bis: Tag; anfang: Cent | null; ende: Cent | null }[];
 }
 
+/** Beschreibt die Excel-Datei einer Bank. Echte Tage und Zahlen brauchen kein Format, nur Zellen mit Text. */
+export interface ExcelAngaben extends Omit<CsvAngaben, "zeichensatz" | "trennzeichen" | "datum" | "dezimalzeichen"> {
+  /** Name des Blatts. null: Die Datei hat nur eines */
+  blatt: string | null;
+  datum: CsvAngaben["datum"] | null;
+  dezimalzeichen: CsvAngaben["dezimalzeichen"] | null;
+}
+
 export const ERKLAERUNGEN_UMSATZ = ["privat", "umbuchung", "hebt-sich-auf"] as const;
 export const ERKLAERUNGEN_BUCHUNG = ["bar", "anderes-konto"] as const;
 
@@ -95,9 +103,10 @@ export type Bestaetigung =
 
 export interface Kontoangaben {
   csv: CsvAngaben | null;
+  excel: ExcelAngaben | null;
   /** Weitere Konten des Betriebs. Überweisungen dorthin sind Umbuchungen. */
   geschaeftskonten: readonly string[];
   bestaetigt: readonly Bestaetigung[];
 }
 
-export const KEINE_ANGABEN: Kontoangaben = { csv: null, geschaeftskonten: [], bestaetigt: [] };
+export const KEINE_ANGABEN: Kontoangaben = { csv: null, excel: null, geschaeftskonten: [], bestaetigt: [] };

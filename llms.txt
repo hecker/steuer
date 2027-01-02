@@ -56,6 +56,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Beteiligungsdatei](https://github.com/hecker/steuer/blob/main/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG
 - [Vorjahrdatei](https://github.com/hecker/steuer/blob/main/docs/vorjahrdatei.md): Format der Eingabedatei für die Übernahme des Abschlusses und den Vergleich der Steuererklärung des Vorjahres
 - [Prüfungsdatei](https://github.com/hecker/steuer/blob/main/docs/pruefungsdatei.md): Format der Eingabedatei für Nachfragen des Finanzamts, Außenprüfung, Berichtigung, Aufbewahrung und Verfahrensdokumentation
+- [Tabellen](https://github.com/hecker/steuer/blob/main/docs/tabellen.md): Ergebnisse als Excel-Datei, CSV oder PDF ausgeben
 - [Steuerordner](https://github.com/hecker/steuer/blob/main/docs/steuerordner.md): Belege prüfen, abgegebene Stände festhalten, Buchungen für eine Außenprüfung exportieren
 - [Immobilienkaufdatei](https://github.com/hecker/steuer/blob/main/docs/immobilienkaufdatei.md): Format der Eingabedatei für den Kauf eines Hauses oder einer Wohnung
 - [Immobilienverkaufsdatei](https://github.com/hecker/steuer/blob/main/docs/immobilienverkaufsdatei.md): Format der Eingabedatei für den privaten Verkauf von Haus, Wohnung oder Grundstück

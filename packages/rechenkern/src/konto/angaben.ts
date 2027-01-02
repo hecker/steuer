@@ -3,7 +3,7 @@ import { Leser, istObjekt } from "../buchungen/lesen.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { leseBetrag } from "../gemeinsam/geld.ts";
 import {
-  type Bestaetigung, type CsvAngaben, DATUMSFORMATE, ERKLAERUNGEN_BUCHUNG, ERKLAERUNGEN_UMSATZ, KONTO_FORMAT, type Kontoangaben, VORZEICHEN, ZEICHENSAETZE,
+  type Bestaetigung, type CsvAngaben, DATUMSFORMATE, ERKLAERUNGEN_BUCHUNG, ERKLAERUNGEN_UMSATZ, type ExcelAngaben, KONTO_FORMAT, type Kontoangaben, VORZEICHEN, ZEICHENSAETZE,
 } from "./format.ts";
 
 const TRENNZEICHEN = { ";": ";", ",": ",", tab: "\t" } as const;
@@ -39,7 +39,8 @@ function stand(l: Leser, feld: string): number | null {
   return cent;
 }
 
-function leseCsvAngaben(l: Leser): CsvAngaben {
+/** Was CSV und Excel gemeinsam haben */
+function leseSpalten(l: Leser): Omit<CsvAngaben, "zeichensatz" | "trennzeichen" | "datum" | "dezimalzeichen"> {
   const vorzeichen = l.auswahl("vorzeichen", VORZEICHEN);
   const s = abschnitt(l, "spalten");
   const noetig = (feld: string, ja: boolean): string | null => {
@@ -79,13 +80,9 @@ function leseCsvAngaben(l: Leser): CsvAngaben {
   if (spalten.waehrung === null) l.auswahl("waehrung", ["EUR"]);
   else if (l.hat("waehrung")) l.melde("„waehrung“ nur angeben, wenn die Datei keine Spalte dafür hat.");
 
-  const ergebnis: CsvAngaben = {
+  return {
     konto: l.text("konto"),
-    zeichensatz: l.auswahl("zeichensatz", ZEICHENSAETZE),
-    trennzeichen: TRENNZEICHEN[l.auswahl("trennzeichen", Object.keys(TRENNZEICHEN) as (keyof typeof TRENNZEICHEN)[])],
     kopfzeile: l.ganzeZahl("kopfzeile", 1, 100),
-    datum: l.auswahl("datum", DATUMSFORMATE),
-    dezimalzeichen: l.auswahl("dezimalzeichen", [",", "."]),
     vorzeichen, spalten, werte,
     ignorieren: texte(l, "ignorieren"),
     schlusszeilen: l.hat("schlusszeilen") ? l.ganzeZahl("schlusszeilen", 0, 20) : 0,
@@ -96,6 +93,27 @@ function leseCsvAngaben(l: Leser): CsvAngaben {
       a.unbekannteFelder();
       return e;
     }),
+  };
+}
+
+function leseCsvAngaben(l: Leser): CsvAngaben {
+  const ergebnis: CsvAngaben = {
+    ...leseSpalten(l),
+    zeichensatz: l.auswahl("zeichensatz", ZEICHENSAETZE),
+    trennzeichen: TRENNZEICHEN[l.auswahl("trennzeichen", Object.keys(TRENNZEICHEN) as (keyof typeof TRENNZEICHEN)[])],
+    datum: l.auswahl("datum", DATUMSFORMATE),
+    dezimalzeichen: l.auswahl("dezimalzeichen", [",", "."]),
+  };
+  l.unbekannteFelder();
+  return ergebnis;
+}
+
+function leseExcelAngaben(l: Leser): ExcelAngaben {
+  const ergebnis: ExcelAngaben = {
+    ...leseSpalten(l),
+    blatt: l.textOderNull("blatt"),
+    datum: l.hat("datum") ? l.auswahl("datum", DATUMSFORMATE) : null,
+    dezimalzeichen: l.hat("dezimalzeichen") ? l.auswahl<CsvAngaben["dezimalzeichen"]>("dezimalzeichen", [",", "."]) : null,
   };
   l.unbekannteFelder();
   return ergebnis;
@@ -126,6 +144,7 @@ export function leseKontoangaben(json: string): Kontoangaben {
   const l = new Leser(daten, "Kontoangaben", fehler);
   l.roh("format");
   const csv = l.hat("csv") ? leseCsvAngaben(abschnitt(l, "csv")) : null;
+  const excel = l.hat("excel") ? leseExcelAngaben(abschnitt(l, "excel")) : null;
   const geschaeftskonten = texte(l, "geschaeftskonten");
   const bestaetigt = objekte(l, "bestaetigt").map(leseBestaetigung).filter((b) => b !== null);
   l.unbekannteFelder();
@@ -134,5 +153,5 @@ export function leseKontoangaben(json: string): Kontoangaben {
     for (const id of new Set(alle.filter((x, i) => alle.indexOf(x) !== i))) fehler.push(`Kontoangaben: „${id}“ steht in „bestaetigt“ mehrfach.`);
   }
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  return { csv, geschaeftskonten, bestaetigt };
+  return { csv, excel, geschaeftskonten, bestaetigt };
 }
