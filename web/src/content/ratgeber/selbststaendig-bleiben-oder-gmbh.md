@@ -2,7 +2,7 @@
 titel: "Selbstständig bleiben oder GmbH gründen: Ab wann lohnt es sich?"
 suchtitel: "Selbstständig oder GmbH: Ab wann lohnt sich der Wechsel?"
 beschreibung: "Du bist selbstständig und denkst über eine GmbH nach: was nach fünf Jahren übrig bleibt, was der Wechsel sofort kostet und ab welchem Gewinn es kippt."
-kurz: "Das hängt vor allem davon ab, ob Geld in der Firma bleiben kann. Brauchst du alles privat, bleibt in unserem erfundenen Beispiel als Selbstständige am meisten übrig, geprüft bis 500.000 Euro Gewinn im Jahr. Bleiben nach 48.000 Euro Gehalt 60 % des Gewinns in der Firma, lässt die GmbH ab rund 89.100 Euro mehr übrig als selbstständig zu bleiben. Ab rund 97.400 Euro liegt eine GmbH unter einer Holding noch vor der GmbH allein."
+kurz: "Brauchst du alles privat, bleibt in unserem erfundenen Beispiel als Selbstständige am meisten übrig, geprüft bis 500.000 Euro Gewinn im Jahr. Bleiben nach 48.000 Euro Gehalt 60 % des Gewinns in der Firma, lässt die GmbH ab rund 89.100 Euro mehr übrig als selbstständig zu bleiben. Ab rund 97.400 Euro liegt eine GmbH unter einer Holding noch vor der GmbH allein."
 reihe: 49
 veroeffentlicht: "2027-01-02"
 geaendert: "2027-01-02"
@@ -18,7 +18,7 @@ quellen:
     url: https://www.gesetze-im-internet.de/estg/__35.html
   - text: "§ 32d EStG: Steuer auf die Ausschüttung"
     url: https://www.gesetze-im-internet.de/estg/__32d.html
-  - text: "§ 34a EStG: niedrigerer Satz für Gewinn, der im Betrieb bleibt"
+  - text: "§ 34a EStG: niedrigerer Satz für Gewinn, der im Betrieb bleibt, nur mit Bilanz"
     url: https://www.gesetze-im-internet.de/estg/__34a.html
   - text: "§ 8b KStG: Ausschüttung an die Holding"
     url: https://www.gesetze-im-internet.de/kstg_1977/__8b.html
@@ -36,8 +36,12 @@ quellen:
     url: https://www.gesetze-im-internet.de/gmbhg/__5a.html
   - text: "§ 13 GmbHG: Haftung der GmbH"
     url: https://www.gesetze-im-internet.de/gmbhg/__13.html
+  - text: "§ 415 BGB: alte Schulden nur mit Zustimmung der Gläubiger übertragen"
+    url: https://www.gesetze-im-internet.de/bgb/__415.html
   - text: "§ 240 SGB V: Beiträge freiwillig Versicherter"
     url: https://www.gesetze-im-internet.de/sgb_5/__240.html
+  - text: "§ 1 KSVG: Künstlersozialkasse nur für Selbstständige"
+    url: https://www.gesetze-im-internet.de/ksvg/__1.html
   - text: "§ 16 KSVG: halber Beitrag über die Künstlersozialkasse"
     url: https://www.gesetze-im-internet.de/ksvg/__16.html
 ---
@@ -60,11 +64,11 @@ Mara verkauft Onlinekurse und macht 120.000 Euro Gewinn im Jahr. Eine GmbH würd
 | Kranken&shy;kasse darauf | 0 | 1.775 | 3.122 |
 | **Alles privat ausgezahlt** | **378.930** | **342.571** | **338.743** |
 
-Als Selbstständige versteuert Mara jedes Jahr den ganzen Gewinn, auch wenn sie ihn nicht braucht. In der GmbH fällt auf den Teil, der dort bleibt, zuerst weniger Steuer an. Holt sie ihn heraus, kommt die Steuer auf die Ausschüttung dazu. Der Vorteil ist dann weg.
+Als Selbstständige versteuert Mara jedes Jahr den ganzen Gewinn, auch wenn sie ihn nicht braucht. In der GmbH fällt auf den Teil, der dort bleibt, zuerst weniger Steuer an. Holt sie ihn heraus, kommt die Steuer auf die Ausschüttung dazu.
 
-Bei der Krankenkasse steht nur, was durch Betrieb oder Firma dazukommt. Den Mindestbeitrag zahlt Mara auf jedem Weg extra.
+In der Zeile Krankenkasse steht nur, was durch Betrieb oder Firma dazukommt. Den Mindestbeitrag zahlt Mara auf jedem Weg extra.
 
-Gerechnet ist mit dem Recht vom 2. Januar 2027. Für alle Jahre gilt der Einkommensteuertarif von 2026, die beschlossenen Senkungen der Körperschaftsteuer ab 2028 sind dabei. Für Gewinn, der im Betrieb bleibt, können auch Selbstständige einen [niedrigeren Steuersatz](https://www.gesetze-im-internet.de/estg/__34a.html) beantragen. Den rechnet das Programm nicht.
+Gerechnet ist mit dem Recht vom 2. Januar 2027. Für alle Jahre gilt der Einkommensteuertarif von 2026, die beschlossenen Senkungen der Körperschaftsteuer ab 2028 sind dabei. Wer eine Bilanz statt einer EÜR macht, kann auch als Selbstständiger für Gewinn, der im Betrieb bleibt, einen [niedrigeren Steuersatz](https://www.gesetze-im-internet.de/estg/__34a.html) beantragen. Den rechnet das Programm nicht.
 
 ## Ab wann es kippt
 
@@ -76,35 +80,41 @@ Gemeint ist der Gewinn im Jahr vor Gehalt, Kosten der Firma und Steuern.
 | 89.100 bis unter 97.400 Euro | GmbH |
 | ab 97.400 Euro | GmbH unter der Holding |
 
-Die erste Grenze gilt gegen das Selbstständigbleiben, die zweite gegen die GmbH allein. Unter 54.800 Euro rechnet das Programm nicht, weil die Firmen dann Gehalt und Kosten nicht tragen. Braucht Mara alles privat, kippt es bis 500.000 Euro nicht.
+Die erste Grenze gilt gegen das Selbstständigbleiben, die zweite gegen die GmbH allein. Unter 54.800 Euro tragen die Firmen Gehalt und Kosten nicht. Braucht Mara alles privat, kippt es bis 500.000 Euro nicht.
 
-Auch der Anteil zählt: Bei 120.000 Euro Gewinn liegt selbstständig vorn, solange weniger als 51&nbsp;% in der Firma bleiben. Darüber führt die GmbH mit Holding, ab 74&nbsp;% die GmbH allein.
+Bei 120.000 Euro Gewinn liegt selbstständig vorn, solange weniger als 51&nbsp;% in der Firma bleiben. Darüber führt die GmbH mit Holding, ab 74&nbsp;% die GmbH allein. Ohne Holding liegt die GmbH ab 57&nbsp;% vor dem Selbstständigbleiben.
 
-Nah an der Grenze wird das Gehalt zum Problem. Im Regelfall gilt es als angemessen, wenn der Firma danach mindestens genauso viel Gewinn vor Steuern bleibt. Bei 48.000 Euro Gehalt klappt das hier erst ab 100.000 Euro Gewinn. Mehr dazu steht unter [Gehalt als Geschäftsführer](/ratgeber/geschaeftsfuehrergehalt-eigene-gmbh).
+Nah an der Grenze kann das Gehalt zu hoch sein. Im Regelfall gilt es als angemessen, wenn der Firma danach mindestens genauso viel Gewinn vor Steuern bleibt. Bei 48.000 Euro Gehalt klappt das hier erst ab 100.000 Euro Gewinn. Nach Größe und Branche kann es trotzdem zu hoch sein. Mehr dazu steht unter [Gehalt als Geschäftsführer](/ratgeber/geschaeftsfuehrergehalt-eigene-gmbh).
 
 ## Was der Wechsel sofort kostet
 
-Geht der ganze Betrieb mit allem Wichtigen gegen neue Anteile in die GmbH, kann sie auf Antrag die alten Buchwerte weiterführen. Dann zahlst du auf Kunden, Namen und Software, die mehr wert sind als in den Büchern, erst einmal keine Steuer.
+Geht der ganze Betrieb mit allem Wichtigen gegen neue Anteile in die GmbH, kann sie auf Antrag die alten Buchwerte weiterführen. Was Kunden, Name und Software mehr wert sind als in den Büchern, kostet dann erst einmal keine Steuer.
 
-Mara braucht trotzdem sofort 6.962,10 Euro:
+Mara braucht trotzdem sofort Geld:
 
-- **5.000,00 Euro** für Notar und Beratung.
-- **1.234,10 Euro Gewerbesteuer und 728,00 Euro Einkommensteuer.** Bei der EÜR zählt eine Rechnung erst, wenn sie bezahlt ist. Beim Wechsel zählen offene Rechnungen sofort.
+| Beim Wechsel | Euro |
+| --- | --- |
+| Notar und Beratung | 5.000,00 |
+| Steuer auf offene Rechnungen | 3.642,10 |
+| Steuer, die Notar und Beratung sparen | −&nbsp;1.680,00 |
+| **Sofort nötig** | **6.962,10** |
 
-Von den 6.962,10 Euro wären 3.642,10 Euro Steuer auch ohne GmbH gekommen, nur später. Im Vergleich zählen deshalb nur 3.320,00 Euro. Bleiben 60&nbsp;% in der GmbH, hat Mara sie Ende 2030 wieder drin. Zahlt sie sich alles aus, in den fünf Jahren nicht.
+In der EÜR zählt eine Rechnung erst, wenn sie bezahlt ist. Beim Wechsel zählt sie sofort, offene Schulden gehen ab. Die Ersparnis ist etwas kleiner, weil Mara ein altes Lastenrad behält und versteuert.
+
+Die 3.642,10 Euro kämen ohne GmbH auch, nur später. Im Vergleich zählt deshalb nur der Rest, 3.320,00 Euro. Bleiben 60&nbsp;% in der GmbH, hat Mara ihn ohne Holding Ende 2030 wieder drin. Zahlt sie sich alles aus, in den fünf Jahren nicht.
 
 Steuerlich kann der Betrieb bis zu acht Monate rückwirkend übergehen, das Gehalt aber nicht. Das Beispiel rechnet es vereinfacht für das ganze Jahr 2027.
 
 ## Sieben Jahre Sperrfrist
 
-Verkauft Mara ihre Anteile in den ersten sieben Jahren, versteuert sie nachträglich, was der Betrieb beim Wechsel mehr wert war als in den Büchern. Mit jedem vollen Jahr zählt ein Siebtel weniger. Im Beispiel kostet das bei einem Verkauf 2027 noch 68.182,98 Euro Steuern, 2033 noch 11.653,35 Euro. Gerechnet ist das mit 60.000 Euro Einkommen im Jahr des Wechsels. Dafür zählt beim Verkauf der Anteile selbst weniger Gewinn.
+Verkauft Mara ihre Anteile in den ersten sieben Jahren, versteuert sie nachträglich, was der Betrieb beim Wechsel mehr wert war als in den Büchern. Mit jedem vollen Jahr zählt ein Siebtel weniger. Im Beispiel kostet das bei einem Verkauf 2027 noch 68.182,98 Euro Steuern, 2033 noch 11.653,35 Euro. Die Beispieldatei nimmt dafür 60.000 Euro Einkommen an, mit 100.000 Euro wären es 2027 noch 67.673,91 Euro. Dafür ist der Gewinn aus dem Verkauf der Anteile um den nachversteuerten Betrag niedriger.
 
-Bis zum 31. Mai muss sie jedes Jahr nachweisen, wem die Anteile gehören. Fehlt der Nachweis, gelten sie als verkauft. Kommt später eine [Holding darüber](/ratgeber/gmbh-anteile-in-holding-einbringen), läuft eine zweite Sperrfrist dazu. Alle Bedingungen stehen unter [vom Einzelunternehmen in die GmbH](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
+Sieben Jahre lang muss sie jeweils bis zum 31. Mai nachweisen, wem die Anteile gehören. Sonst gelten sie als verkauft. Kommt später eine [Holding darüber](/ratgeber/gmbh-anteile-in-holding-einbringen), läuft eine zweite Sperrfrist dazu. Alle Bedingungen stehen unter [vom Einzelunternehmen in die GmbH](https://github.com/hecker/steuer/blob/main/docs/steuerwissen/einzelunternehmen-in-gmbh-umwandeln-2026.md).
 
 ## Was nicht in der Tabelle steht
 
-- **Haftung:** Für neue Schulden haftet grundsätzlich nur die GmbH. Für alte Schulden und Bürgschaften haftest du weiter.
-- **Künstlersozialkasse:** Sie halbiert deinen Beitrag zur Krankenkasse. Mit eigener Firma kann das wegfallen. Frag dort vorher nach.
+- **Haftung:** Für neue Schulden haftet grundsätzlich nur die GmbH. Für Bürgschaften haftest du weiter, für alte Schulden auch, solange die Gläubiger dem Wechsel nicht zustimmen.
+- **Künstlersozialkasse:** Sie halbiert deinen Beitrag zur Krankenkasse. Mit eigener Firma kann das wegfallen.
 - **UG:** Bei ihrer Gründung zählt nur Geld als Einlage, nicht der Betrieb. Den Wechsel rechnet das Programm deshalb nur für die GmbH.
 
 ## Mit deinen Zahlen rechnen
@@ -117,4 +127,4 @@ Einfacher ist es mit einem KI-Agenten auf deinem Rechner. Kopier ihm diesen Text
 
 ## Wann du Hilfe holen solltest
 
-Vor dem Notartermin. Danach lässt sich am Wechsel kaum noch etwas ändern. Sollen Räume, Maschinen oder Software bei dir bleiben, kann der Antrag auf Buchwerte ganz ausfallen.
+Vor dem Notartermin. Danach lässt sich am Wechsel kaum noch etwas ändern. Bleiben wichtige Räume, Maschinen oder Software bei dir, geht der Antrag auf Buchwerte nicht.

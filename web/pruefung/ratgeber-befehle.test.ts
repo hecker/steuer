@@ -83,7 +83,10 @@ const ganzeEuro = (text: string) => text.split('\n').filter((z) => z.startsWith(
 const gerundet = (ausgabe: string) =>
   new Set((ausgabe.match(/\d[\d.]*,\d\d(?!\d)/g) ?? []).map((b) => Math.round(Number(b.replaceAll('.', '').replace(',', '.'))).toLocaleString('de-DE')))
 /** Artikel mit Tabellen in ganzen Euro, damit sie am Handy ohne Schieben passen */
-const IN_GANZEN_EURO = ['ferienwohnung-privat-oder-gmbh', 'selbststaendig-bleiben-oder-gmbh']
+const IN_GANZEN_EURO = ['ferienwohnung-privat-oder-gmbh', 'selbststaendig-bleiben-oder-gmbh', 'neues-projekt-selbststaendig-gmbh-oder-holding']
+
+/** Unterschied zweier Beträge der Ausgabe, geprüft in „Die Posten des Wechsels gehen auf“ */
+const NUR_GERECHNET = ['1.680,00']
 
 for (const [name, befehl, weitere] of [
   ['haus-verkaufen-steuer-zehn-jahre', 'immobilienverkauf beispiel/immobilienverkauf-2025.json', ['17.06.2028']],
@@ -93,16 +96,15 @@ for (const [name, befehl, weitere] of [
   ['geld-von-eltern-fuer-holding', 'finanzierungsvergleich beispiel/finanzierungsvergleich-2027.json', ['18.000,00', '01.07.2027']],
   ['ferienwohnung-privat-oder-gmbh', 'ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-2027.json', ['380.472,54', '65.006,60', '74.900', '77.100', '160.000', 'bei 9 bis 10 Jahren']],
   ['neues-projekt-selbststaendig-gmbh-oder-holding', 'projektvergleich beispiel/projektvergleich-2027.json', ['89.640,47', '55.000,00', '27.000,00', '155.100,00', '500.000,00', '10.500,00', '71 %']],
-  ['selbststaendig-bleiben-oder-gmbh', 'betriebsvergleich beispiel/betriebsvergleich-2027.json --anlage beispiel/einbringung-2027.json', ['120.000,00', '48.000,00', '6.962,10', '5.000,00', '1.234,10', '728,00', '3.642,10', '3.320,00', '68.182,98', '11.653,35', 'unter 51 %', 'ab 74 %', 'in A ab Ende 2030 wieder drin, in B in den gerechneten Jahren nicht', 'Von 54.800,00 € bis 500.000,00 €']],
+  ['selbststaendig-bleiben-oder-gmbh', 'betriebsvergleich beispiel/betriebsvergleich-2027.json --anlage beispiel/einbringung-2027.json', ['120.000,00', '48.000,00', '6.962,10', '5.000,00', '3.642,10', '3.320,00', '68.182,98', '11.653,35', 'unter 51 %', 'ab 74 %', 'in A ab Ende 2030 wieder drin, in B in den gerechneten Jahren nicht', 'Von 54.800,00 € bis 500.000,00 €']],
   ['aktien-etf-bitcoin-in-gmbh', 'holding beispiel/holding-depot-2026.json', ['4.753,03', '1.990,00', '99,50', '44,99']],
 ] as const)
   test(`${name}: Die Zahlen der Tabellen stehen so in der Ausgabe`, () => {
     const text = artikel(name)
     assert.ok(text.includes(`\`pnpm steuern ${befehl}\``))
     const { text: ausgabe } = steuern(...befehl.split(' '))
-    const werte = tabellenwerte(text).filter((w) => w !== '0,00')
+    const werte = tabellenwerte(text).filter((w) => w !== '0,00' && !NUR_GERECHNET.includes(w))
     if (IN_GANZEN_EURO.includes(name)) {
-      assert.deepEqual(werte, [])
       const [euro, bekannt] = [ganzeEuro(text), gerundet(ausgabe)]
       assert.ok(euro.length >= 5)
       assert.deepEqual(euro.filter((e) => !bekannt.has(e)), [])
@@ -161,6 +163,23 @@ test('Selbstständig oder GmbH: Die Grenzen gelten gegen den genannten Weg, und 
   assert.ok(holdingAb > gmbhDanach)
   assert.ok(rechne(99900).gehaltUeberHaelfte.length > 0)
   assert.equal(rechne(100000).gehaltUeberHaelfte.length, 0)
+})
+
+test('Selbstständig oder GmbH: Die Posten des Wechsels gehen auf, dazu die Zahlen aus geänderten Läufen', () => {
+  const text = artikel('selbststaendig-bleiben-oder-gmbh')
+  const rechne = (pfad: string, anlage: string) => JSON.parse(steuern('betriebsvergleich', pfad, '--anlage', anlage, '--json').text)
+  const [betrieb, anlage] = ['beispiel/betriebsvergleich-2027.json', 'beispiel/einbringung-2027.json']
+  const { wechsel: w } = rechne(betrieb, anlage)
+  const euro = (cent: number) => (cent / 100).toLocaleString('de-DE', { minimumFractionDigits: 2 })
+  const ersparnis = w.kostenCent - w.zaehltCent
+  assert.equal(w.kostenCent + w.nurFrueherCent - ersparnis, w.gesamtCent)
+  for (const zeile of [`Notar und Beratung | ${euro(w.kostenCent)} |`, `offene Rechnungen | ${euro(w.nurFrueherCent)} |`, `sparen | − ${euro(ersparnis)} |`, `**${euro(w.gesamtCent)}** |`]) assert.ok(text.includes(zeile), zeile)
+
+  const ohneHolding = rechne(geaendert('betriebsvergleich-2027.json', (d) => (d.holding = null)), anlage)
+  assert.equal(ohneHolding.kippgrenzen.find((k: any) => k.was === 'bleibt-in-firma').abschnitte[1].ab, 57)
+  assert.match(text, /Ohne Holding liegt die GmbH ab 57 %/)
+  const mehrEinkommen = rechne(betrieb, geaendert('einbringung-2027.json', (d) => (d.steuer.einkommen = '100000,00')))
+  assert.ok(text.includes(`${euro(mehrEinkommen.wechsel.sperrfrist.jahre[0].steuer.gesamtCent)} Euro`))
 })
 
 test('Kaufnebenkosten: Satz und Steuer je Bundesland wie im Programm, mit der Quelle aus dem Wissen', () => {
