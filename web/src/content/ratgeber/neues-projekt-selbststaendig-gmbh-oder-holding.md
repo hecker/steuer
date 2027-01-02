@@ -44,16 +44,18 @@ Hier geht es um ein Projekt, das erst anfängt. Läuft dein Betrieb schon, passt
 
 Lena ist angestellt und baut nebenbei eine Lern-App. 2027 macht sie damit 20.000 Euro Verlust. Danach rechnet sie mit 10.000, 40.000, 70.000 und 100.000 Euro Gewinn. Eine Firma würde jedes Jahr 30&nbsp;% ihres Gewinns an sie ausschütten, der Rest bliebe dort. Ein Gehalt nimmt Lena nicht.
 
-| Summe 2027 bis 2031 in Euro | Selbst&shy;ständig | Eigene UG | GmbH unter der Holding |
+| 2027 bis 2031, auf Euro gerundet | Selbst&shy;ständig | Eigene UG | GmbH unter der Holding |
 | --- | --- | --- | --- |
-| Kosten für Gründung und Verwaltung | 2.500,00 | 15.800,00 | 26.300,00 |
-| Steuern von Betrieb und Firmen | 17.794,00 | 48.942,18 | 48.743,67 |
-| Lenas eigene Steuer | 68.977,15 | 11.240,33 | 6.305,64 |
-| **Privat und in den Firmen zusammen** | **110.728,85** | **124.017,49** | **118.650,69** |
-| Steuer, wenn am Ende alles zu Lena kommt | 0,00 | 23.642,66 | 25.860,34 |
-| **Alles privat ausgezahlt** | **110.728,85** | **100.374,83** | **92.790,35** |
+| Kosten für Gründung und Verwaltung | 2.500 | 15.800 | 26.300 |
+| Steuern von Betrieb und Firmen | 17.794 | 48.942 | 48.744 |
+| Lenas eigene Steuer | 68.977 | 11.240 | 6.306 |
+| **Privat und in den Firmen zusammen** | **110.729** | **124.017** | **118.651** |
+| Steuer, wenn am Ende alles zu Lena kommt | 0 | 23.643 | 25.860 |
+| **Alles privat ausgezahlt** | **110.729** | **100.375** | **92.790** |
 
-Mit der UG sieht es zuerst besser aus. Von den 124.017,49 Euro liegen aber 89.640,47 Euro noch in der Firma. Holt Lena sie heraus, zahlt sie darauf noch einmal Steuern und steht am Ende schlechter da als ohne Firma.
+Durch das Runden kann beim Nachrechnen ein Euro fehlen.
+
+Mit der UG sieht es zuerst besser aus. Von den 124.017 Euro liegen aber 89.640 Euro noch in der Firma. Holt Lena sie heraus, zahlt sie darauf noch einmal Steuern und steht am Ende schlechter da als ohne Firma.
 
 Auch der Verlust am Anfang wirkt verschieden. Als Selbstständige zieht Lena ihn von ihrem Gehalt ab und spart 2027 schon 6.329,00 Euro Steuern. In der UG senkt er erst die Steuer auf spätere Gewinne. Das Finanzamt erkennt Anfangsverluste nur an, wenn das Projekt auf Dauer Gewinn bringen kann.
 
