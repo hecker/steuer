@@ -154,6 +154,7 @@ Kommen Job, Betrieb, Holding oder Firmen zusammen, trag in der Akte der Person e
 | `firmen` | jede GmbH oder UG. `art`: `holding`, wenn sie nur Anteile oder Geldanlagen hält, sonst `laufend` |
 | `beteiligungen` | Wer hält wie viel Prozent an wem? Andere Gesellschafter brauchen keinen Eintrag |
 | `darlehen` | Darlehen zwischen der Person oder ihrem Betrieb und den Firmen, auch zwischen zwei Firmen. `zinsen`: Sind welche vereinbart? |
+| `erklaerungen` | freiwillig: [richtige Unterschiede](#unterschiede-erklären) zwischen zwei Seiten, mit Betrag und Grund |
 
 - Alle Namen sind die aus den Akten. Fehlt eine Akte oder passt etwas nicht zusammen, bricht das Programm ab.
 - **Kleine Beteiligung**, z. B. 5 % an einem Startup, und du machst die Steuern dieser Firma nicht: Lass sie weg. Gehört sie dir selbst, kommen Dividenden daraus unter `einkuenfte` als `kapital`.
@@ -183,9 +184,41 @@ Liegen die Dateien der einzelnen Befehle im Ordner der jeweiligen Akte, zählt d
 - **Person und Firmen** stehen getrennt. Die Steuer einer Firma steht ganz da, auch wenn dir nur ein Teil gehört.
 - **Nichts doppelt:** Lohnsteuer und Vorauszahlungen sind nur schon gezahlt und stehen nicht extra ([§ 36 Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__36.html)). Ebenso die Kapitalertragsteuer, die eine Firma für deine Holding einbehält ([§ 31 KStG](https://www.gesetze-im-internet.de/kstg_1977/__31.html)). Die Einkommensteuer ist schon um die Anrechnung der Gewerbesteuer kleiner ([§ 35 EStG](https://www.gesetze-im-internet.de/estg/__35.html)), deshalb zählt die Gewerbesteuer voll.
 - **Ausschüttung an dich:** Die Steuer darauf schuldest du, auch wenn die Firma sie überweist ([§ 44 Abs. 1 EStG](https://www.gesetze-im-internet.de/estg/__44.html)). Der Name in der Ausschüttungsdatei muss zu deiner Akte passen, und der Betrag nach Steuern zu den `zahlungen`. Ausschüttungen an die Holding vergleicht das Programm mit der Holdingdatei und den Büchern der Firma, die zahlt.
-- **Beide Seiten:** Was zwischen dir, deinen Betrieben und Firmen fließt, muss auf beiden Seiten stehen: in den Akten, in den Büchern des Zahlers und beim Empfänger, z. B. Gehalt in der Anlage N und als Personalkosten der GmbH. Widerspricht sich etwas, ist es offen. Kann ein Unterschied stimmen, z. B. weil Gehalt erst im Folgejahr floss, steht unter „Vorläufig“ eine Frage. Rechnungen, Mieten und Zinsen sucht das Programm nach Betrag und Tag, höchstens sieben Tage auseinander. Passt das nicht, weil du mehrere auf einmal bezahlt hast, nenn die andere Seite im Text der Buchungen.
+- **Beide Seiten:** Was zwischen dir, deinen Betrieben und Firmen fließt, muss überall gleich stehen: in den Akten, in den Büchern des Zahlers und beim Empfänger. Das Programm vergleicht je Paar und Art die Summen des Jahres, auf den Cent. Gehen sie nicht auf, ist es offen, mit allen Beträgen. Dann trag nach, was fehlt, oder [erklär den Unterschied](#unterschiede-erklären).
+- **Namen in den Büchern:** Bei Rechnungen, Mieten und Zinsen zählt nur, was die andere Seite im Text nennt, z. B. „Miete an Kim Muster“. Die drei vergleicht das Programm zusammen, denn in den Büchern ist die Art nicht sicher zu erkennen. Im Betrieb zählt, was im Jahr bezahlt wurde, in der GmbH oder UG jede Rechnung in ihrer Buchungsdatei.
+- **Gehalt:** Die Löhne der Firma für das Jahr ohne Sozialabgaben müssen so hoch sein wie dein Brutto von ihr in der Anlage N. Das Netto in den Akten darf nicht höher sein.
 - **Nicht dabei:** Umsatzsteuer, denn du gibst sie nur weiter, Lohnsteuer für Angestellte, Grunderwerbsteuer, Erbschaft- und Schenkungsteuer.
-- **Immer offen:** Kirchensteuer und Zinsen, die dir deine eigene Firma zahlt. Die rechnet kein Befehl. Ebenso Gehalt der eigenen GmbH ohne Rentenversicherung, denn dann bricht `est` ab, und ein pauschal versteuerter Minijob bei ihr, denn er steht in keiner Lohnsteuerbescheinigung.
+- **Immer offen:** Kirchensteuer und Zinsen, die dir deine eigene Firma zahlt. Die rechnet kein Befehl. Ebenso Gehalt der eigenen GmbH ohne Rentenversicherung, denn dann bricht `est` ab.
+
+#### Unterschiede erklären
+
+Manche Unterschiede sind richtig. Dann trag in `gesamtbild` den Betrag und den Grund ein. Die Summe gibt es nur, wenn danach alles auf den Cent passt. Die Erklärung steht in der Ausgabe. Ob der Grund stimmt, prüft das Programm nicht.
+
+```json
+"erklaerungen": [
+  { "jahr": 2026, "von": "Muster GmbH", "an": "Kim Muster", "art": "miete", "wo": "empfaenger", "betrag": "-500,00", "grund": "Miete für Januar 2027, am 30. Dezember bezahlt" }
+]
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `jahr` | das Jahr, in dem der Unterschied steht |
+| `von`, `an` | wer zahlt und wer bekommt, mit den Namen der Akten |
+| `art` | `rechnung`, `miete`, `zinsen`, `gehalt`, `darlehen` oder `sonstiges` |
+| `wo` | die Stelle, an der der Betrag abweicht: `akten`, `zahler` (Bücher des Zahlers) oder `empfaenger` (Bücher des Empfängers, bei dir Anlage N oder Vermietungsdatei) |
+| `betrag` | was dort zu viel steht. Fehlt es dort, mit Minus |
+| `grund` | warum das richtig ist, in eigenen Worten |
+
+| Fall | `art` | `wo` | `betrag` |
+| --- | --- | --- | --- |
+| Miete für Januar, Ende Dezember bezahlt | `miete` | `empfaenger` | `-500,00` |
+| Letztes Gehalt für das Vorjahr, im Januar bekommen | `gehalt` | `akten` | das Netto |
+| Löhne für andere Angestellte | `gehalt` | `zahler` | ihr Brutto |
+| Pauschal versteuerter Minijob bei der eigenen GmbH | `gehalt` | `empfaenger` | der Lohn, mit Minus |
+| Rechnung in der GmbH gebucht, im Betrieb erst im nächsten Jahr bezahlt | `rechnung` | `zahler` | der Rechnungsbetrag |
+| Darlehen eines anderen Gesellschafters | `darlehen` | `empfaenger` | der höchste Betrag in der Abschlussdatei: Vorjahr, Jahresende oder Summe der Auszahlungen |
+
+Bei `darlehen` steht unter `von` der Name des anderen Gesellschafters. Er hat keine Akte. Ein Darlehen von dir oder deiner Holding gehört unter `darlehen`.
 
 ## Wie die Tage entstehen
 

@@ -70,6 +70,8 @@ pnpm steuern gesamtbild ~/Steuerunterlagen --jahr 2026
 4. **Was das Programm nicht kann** und was unter „Hier nicht geprüft“ steht, sagst du genauso deutlich. Nenn dazu, wer helfen kann: Finanzamt oder Steuerberatung.
 5. Die Hinweise, wo sich zwei Dinge berühren, einzeln und in einfachen Worten.
 6. **Steuern des Jahres:** Nenn zuerst, was offen ist. Solange dort etwas steht, gibt es keine Summe, nur einen Zwischenstand. Sag das so und ergänze nichts. Steht alles da, nenn Person und Firmen getrennt, dann beides zusammen, und was vorläufig ist. Umsatzsteuer ist nicht dabei.
+   - **Etwas passt nicht zusammen:** Zeig die Beträge und frag, was fehlt. Meist fehlt eine Zahlung in der Akte oder der Name der anderen Seite im Text der Buchung.
+   - **Der Unterschied ist richtig**, z. B. Miete für Januar Ende Dezember: Betrag und Grund nennt der Mensch. Trag beides unter `erklaerungen` ein, siehe `docs/aktendatei.md`, „Unterschiede erklären“. Erfinde nie einen Grund, damit die Summe kommt. Nenn die Erklärungen zusammen mit der Summe.
 7. Zutreffende Einträge aus „Nicht unterstützt“ weitergeben.
 
 ## 6. Weitermachen

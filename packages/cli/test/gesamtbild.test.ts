@@ -1,6 +1,8 @@
 /** Der Befehl rechnet mit dem heutigen Tag. Geprüft wird deshalb nur, was nicht von ihm abhängt. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
@@ -26,6 +28,29 @@ test("Gesamtbild mit allen Dateien: Geldflüsse und Summe der Steuern", () => {
   const ohne = cli("gesamtbild", ordner, "--jahr", "2025").stdout;
   assert.match(ohne, /Noch offen, deshalb gibt es keine Summe/);
   assert.doesNotMatch(ohne, / 0,00 €/);
+});
+
+test("Ein Unterschied steht einmal da, und die Erklärung des Menschen steht in der Ausgabe", () => {
+  const ordner = mkdtempSync(join(tmpdir(), "gesamtbild-"));
+  try {
+    cpSync(join(wurzel, "beispiel/gesamtbild-steuern"), ordner, { recursive: true });
+    const aendere = (pfad: string, wie: (d: any) => void): void => {
+      const d = JSON.parse(readFileSync(join(ordner, pfad), "utf8"));
+      wie(d);
+      writeFileSync(join(ordner, pfad), JSON.stringify(d));
+    };
+    for (const pfad of ["moebelbau/akte.json", "moorlicht/akte.json"]) aendere(pfad, (d) => { d.zahlungen = d.zahlungen.filter((z: { art: string }) => z.art !== "rechnung"); });
+    const ohne = cli("gesamtbild", ordner, "--jahr", "2026").stdout;
+    assert.equal(ohne.match(/0,00 € laut Akten/g)?.length, 1);
+    assert.match(ohne, /unter „erklaerungen“/);
+    assert.doesNotMatch(ohne, /Alles zusammen +Summe/);
+    aendere("tilda/akte.json", (d) => { d.gesamtbild.erklaerungen = [{ jahr: 2026, von: "Moorlicht Werkstatt GmbH (erfunden)", an: "Kranichfeld Möbelbau (erfunden)", art: "rechnung", wo: "akten", betrag: "-2380,00", grund: "Bar bezahlt" }]; });
+    const mit = cli("gesamtbild", ordner, "--jahr", "2026").stdout;
+    assert.match(mit, /Alles zusammen +Summe +28\.719,30 €/);
+    assert.match(mit.replace(/\s+/g, " "), /Von dir erklärt\. Den Grund prüft das Programm nicht: .*-2\.380,00 € laut .*Grund: Bar bezahlt/);
+  } finally {
+    rmSync(ordner, { recursive: true, force: true });
+  }
 });
 
 test("Gesamtbild: falsche Aufrufe und Abbruch", () => {

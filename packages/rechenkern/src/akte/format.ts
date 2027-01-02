@@ -174,6 +174,24 @@ export const TAETIGKEITEN = ["freier-beruf", "gewerbe"] as const;
 export const FIRMENARTEN = ["holding", "laufend"] as const;
 export type Firmenart = (typeof FIRMENARTEN)[number];
 
+export const ERKLAERUNGSARTEN = ["rechnung", "miete", "zinsen", "gehalt", "darlehen", "sonstiges"] as const;
+export type Erklaerungsart = (typeof ERKLAERUNGSARTEN)[number];
+export const ERKLAERUNGSORTE = ["akten", "zahler", "empfaenger"] as const;
+export type Erklaerungsort = (typeof ERKLAERUNGSORTE)[number];
+
+/** Ein richtiger Unterschied zwischen zwei Seiten, vom Menschen erklärt */
+export interface Erklaerung {
+  jahr: number;
+  /** Bei „darlehen“ der Name des anderen Gesellschafters, er hat keine Akte */
+  von: string;
+  an: string;
+  art: Erklaerungsart;
+  /** Wo der Betrag zu viel steht, mit Minus: wo er fehlt */
+  wo: Erklaerungsort;
+  betragCent: Cent;
+  grund: string;
+}
+
 /** Steht nur in der Akte der Person: Was gehört ihr, und wie hängt es zusammen? Alle Namen sind die der anderen Akten. */
 export interface Gesamtbildangaben {
   einkuenfte: Einkunftsart[];
@@ -184,6 +202,7 @@ export interface Gesamtbildangaben {
   firmen: { akte: string; art: Firmenart }[];
   beteiligungen: { von: string; an: string; anteil: Prozent }[];
   darlehen: { von: string; an: string; zinsen: boolean }[];
+  erklaerungen: Erklaerung[];
 }
 
 export const GESAMTBILD_NICHT_UNTERSTUETZT: readonly string[] = [
@@ -199,6 +218,7 @@ export const GESAMTBILD_NICHT_UNTERSTUETZT: readonly string[] = [
   "Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“",
   "Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen",
   "Zahlungen zwischen dir und deinen Firmen, die weder in den Akten stehen noch in den Büchern mit Namen genannt sind",
+  "Prüfen, ob deine Gründe unter „erklaerungen“ stimmen. Das Programm prüft nur, ob die Beträge aufgehen",
   // Kapitalertragsteuer, gesonderte Feststellungen und den Vergleich mit den Büchern kennt das Gesamtbild, anders als die Übersicht.
   ...AKTE_NICHT_UNTERSTUETZT.filter((t) => !/^(Kapitalertragsteuer|Gesonderte Feststellungen|Zahlungen zwischen den eigenen Firmen)/.test(t)),
 ];

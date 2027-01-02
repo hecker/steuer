@@ -1,31 +1,32 @@
 /**
  * Ein Geldfluss zwischen dir und deinen Firmen steht an mehreren Stellen: in den Akten, in den Büchern des Zahlers und des Empfängers.
- * Fehlt er auf einer Seite, fehlt dort oft auch die Steuer. Hier wird jede Art Geldfluss in beide Richtungen verglichen.
- * Ein Widerspruch bleibt offen. Was erlaubt sein kann, z. B. Zahlung erst im Folgejahr, wird eine Frage.
+ * Fehlt er auf einer Seite, fehlt dort oft auch die Steuer. Deshalb stehen hier je Paar und Art die Jahressummen nebeneinander.
+ * Einzelne Zahlungen ordnet das Programm nicht zu. Was nicht aufgeht, ist offen, bis der Mensch den Unterschied auf den Cent erklärt.
  */
 import { ANLAGE_N_FORMAT } from "../anlage-n/format.ts";
 import { leseAnlageN } from "../anlage-n/lesen.ts";
 import { FORMAT as BUCHUNGEN_FORMAT } from "../buchungen/format.ts";
 import { leseBuchhaltung } from "../buchungen/lesen.ts";
-import { type Tag, jahrVon, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Abschlussangaben, GMBH_FORMAT } from "../gmbh/format.ts";
 import { leseAbschlussangaben } from "../gmbh/lesen.ts";
+import { berechneHolding } from "../holding/abschluss.ts";
 import { HOLDING_FORMAT, type Holding } from "../holding/format.ts";
 import { leseHolding } from "../holding/lesen.ts";
-import { VERMIETUNG_FORMAT, type Vermietung } from "../vermietung/format.ts";
+import { VERMIETUNG_FORMAT } from "../vermietung/format.ts";
 import { leseVermietung } from "../vermietung/lesen.ts";
 import { VERMIETUNGEN_FORMAT } from "../vermietung/objekte-format.ts";
 import { leseVermietungen } from "../vermietung/objekte-lesen.ts";
-import { type Akte, ZAHLUNGSARTEN, type Zahlungsart } from "./format.ts";
+import type { Akte, Erklaerungsart, Erklaerungsort } from "./format.ts";
 import { type Zahlung, gleich, kern } from "./geldfluss.ts";
 import type { Sammler } from "./steuersumme.ts";
-import { ZAHLUNG_TAGE, abweichungText, jahreswechselText } from "./zahlungen.ts";
+import { abweichungText, jahreswechselText } from "./zahlungen.ts";
 
 type Seite = "einnahme" | "ausgabe";
-/** Ein Betrag aus den Büchern, wie er auf dem Kontoauszug steht */
-interface Posten { cent: Cent; am: Tag | null; text: string; kategorie: string; seite: Seite }
+/** Ein Betrag aus den Büchern, wie er auf dem Kontoauszug steht, mit dem Text, in dem die andere Seite stehen kann */
+interface Posten { cent: Cent; text: string; seite: Seite }
 
 /** Alle Dateien dieser Art. null: Eine davon bricht ab, das steht schon bei der Steuer selbst als offen da. */
 function liesAlle<T>(s: Sammler, akte: Akte, format: string, lese: (text: string) => T): T[] | null {
@@ -44,34 +45,55 @@ function lies<T>(s: Sammler, akte: Akte, format: string, lese: (text: string) =>
 export const holdingVon = (s: Sammler, akte: Akte): Holding | null => lies(s, akte, HOLDING_FORMAT, leseHolding);
 export const abschlussVon = (s: Sammler, akte: Akte): Abschlussangaben | null => lies(s, akte, GMBH_FORMAT, leseAbschlussangaben);
 
+/** Was in den Büchern einer Akte mit Geld zu tun hat, ohne Löhne. null: keine lesbaren Bücher */
 function posten(s: Sammler, akte: Akte): Posten[] | null {
+  if (akte.art === "person") {
+    const vermietungen = [liesAlle(s, akte, VERMIETUNG_FORMAT, (text) => [leseVermietung(text)]), liesAlle(s, akte, VERMIETUNGEN_FORMAT, (text) => leseVermietungen(text).objekte.map((o) => o.angaben))];
+    const objekte = vermietungen.flatMap((v) => v ?? []).flat();
+    return objekte.length === 0 || vermietungen.includes(null) ? null : objekte.flatMap((o) => o.einnahmen.map((e) => ({ cent: e.betrag, text: e.text, seite: "einnahme" })));
+  }
   const holding = holdingVon(s, akte);
   if (holding) {
     return holding.vorgaenge.flatMap((v): Posten[] => {
-      if (v.art === "kosten") return v.zahlungen.map((z) => ({ cent: z.betrag, am: z.datum, text: v.text, kategorie: v.kategorie, seite: "ausgabe" }));
-      if (v.art === "offene-rechnung-bezahlt") return [{ cent: v.betrag, am: v.datum, text: v.text, kategorie: "", seite: "ausgabe" }];
+      if (v.art === "kosten" || v.art === "offene-rechnung-bezahlt") return [{ cent: v.betrag, text: v.text, seite: "ausgabe" }];
       if (v.art !== "zinszahlung") return [];
       const d = holding.darlehen.find((x) => x.konto === v.darlehen || x.name === v.darlehen);
-      return [{ cent: v.betrag, am: v.datum, text: `${v.text} ${d?.name ?? ""}`, kategorie: "zinsen", seite: d?.art === "vom-gesellschafter" ? "ausgabe" : "einnahme" }];
+      return [{ cent: v.betrag, text: `${v.text} ${d?.name ?? ""}`, seite: d?.art === "vom-gesellschafter" ? "ausgabe" : "einnahme" }];
     });
   }
   const buch = lies(s, akte, BUCHUNGEN_FORMAT, (text) => leseBuchhaltung(text).buchhaltung);
+  // In der EÜR zählt nur, was im Jahr floss. In der Bilanz zählt auch, was noch offen ist.
+  const zaehlt = (am: Tag | null): boolean => akte.art === "gesellschaft" || (am !== null && jahrVon(am) === s.plan.jahr);
   return buch === null ? null : buch.buchungen.flatMap((b): Posten[] => {
-    if (b.art === "einnahme") return [{ cent: b.netto + b.steuer, am: b.zahlungsdatum, text: b.text, kategorie: "", seite: "einnahme" }];
-    if (b.art !== "ausgabe" && b.art !== "anlage") return [];
+    // Die Vermietung gehört zur Person, nicht zum Betrieb.
+    if (b.bereich === "vermietung") return [];
+    if (b.art === "einnahme") return zaehlt(b.zahlungsdatum) ? [{ cent: b.netto + b.steuer, text: b.text, seite: "einnahme" }] : [];
+    if ((b.art !== "ausgabe" && b.art !== "anlage") || (b.art === "ausgabe" && b.kategorie === "personal")) return [];
     const verkauf = b.art === "anlage" && b.abgang?.art === "verkauf" ? b.abgang : null;
     return [
-      { cent: b.zahlbetrag ?? b.netto + b.steuer, am: b.zahlungsdatum, text: b.art === "ausgabe" ? `${b.text} ${b.empfaenger ?? ""}` : b.text, kategorie: b.art === "ausgabe" ? b.kategorie : "anlage", seite: "ausgabe" },
-      ...(verkauf ? [{ cent: verkauf.netto + verkauf.steuer + verkauf.nichtSteuerbar, am: verkauf.zahlungsdatum, text: b.text, kategorie: "", seite: "einnahme" as const }] : []),
+      // Eine Anlage aus einem früheren Jahr steht jedes Jahr wieder in der Datei.
+      ...(zaehlt(b.zahlungsdatum) && (b.art === "ausgabe" || jahrVon(b.zahlungsdatum ?? b.rechnungsdatum) >= s.plan.jahr) ? [{ cent: b.zahlbetrag ?? b.netto + b.steuer, text: b.art === "ausgabe" ? `${b.text} ${b.empfaenger ?? ""}` : b.text, seite: "ausgabe" as const }] : []),
+      ...(verkauf && zaehlt(verkauf.zahlungsdatum) ? [{ cent: verkauf.netto + verkauf.steuer + verkauf.nichtSteuerbar, text: b.text, seite: "einnahme" as const }] : []),
     ];
   });
 }
 
+/** Löhne des Jahres ohne Sozialabgaben, egal wann bezahlt. null: keine lesbaren Bücher */
+function loehne(s: Sammler, akte: Akte): Cent | null {
+  const [buch, abschluss] = [lies(s, akte, BUCHUNGEN_FORMAT, (text) => leseBuchhaltung(text).buchhaltung), abschlussVon(s, akte)];
+  if (!buch || !abschluss) return null;
+  return summe(buch.buchungen.flatMap((b) => (b.art === "ausgabe" && b.kategorie === "personal" && jahrVon(b.leistungsdatum) === s.plan.jahr ? [b.netto] : []))) - abschluss.sozialabgaben;
+}
+
 const worte = (text: string): string => ` ${kern(text).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
-const nennt = (p: Posten, name: string): boolean => worte(p.text).includes(worte(name));
-const IN_BUECHERN: readonly Zahlungsart[] = ["rechnung", "miete", "zinsen"];
-/** Nur darin steckt Geld, das die Person versteuern müsste. Erstattete Auslagen z. B. nicht. */
-const AN_PERSON = /^(miete|mieteBeweglich|grundstueck|schuldzinsen.*|zinsen)$/;
+/** Welche Akten nennt der Text? „Nord Holding GmbH“ nennt nicht auch „Nord“. */
+function genannt(text: string, namen: readonly string[]): string[] {
+  const alle = namen.filter((n) => worte(text).includes(worte(n)));
+  return alle.filter((n) => !alle.some((m) => m !== n && worte(m).length > worte(n).length && worte(m).includes(worte(n))));
+}
+
+const WAS: Readonly<Record<Exclude<Erklaerungsart, "miete">, string>> = { rechnung: "Rechnungen, Mieten und gezahlte Zinsen", gehalt: "Gehalt", zinsen: "Zinsen für das Jahr", darlehen: "Darlehen", sonstiges: "Sonstiges" };
+type Werte = Readonly<Partial<Record<Erklaerungsort, { cent: Cent | null; name: string }>>>;
 const FIRMENSTEUERN = "Körperschaftsteuer, Soli und Gewerbesteuer";
 
 export function pruefeGegenseiten(s: Sammler): void {
@@ -104,11 +126,31 @@ export function pruefeGegenseiten(s: Sammler): void {
   };
   const alle = akten.flatMap((a) => fluesse(a.name, "ausgabe"));
 
+  const erklaerungen = bild.erklaerungen.filter((e) => e.jahr === jahr);
+  const benutzt = new Set<(typeof erklaerungen)[number]>();
+  /** Stellt die Jahressummen nebeneinander. Was der Mensch an einer Stelle erklärt, wird dort abgezogen. Danach muss es auf den Cent passen. */
+  function vergleiche(von: string, an: string, art: keyof typeof WAS, werte: Werte, passt: (rest: (wo: Erklaerungsort) => Cent | null) => boolean, zusatz = ""): void {
+    const dazu = erklaerungen.filter((e) => e.von === von && e.an === an && (e.art === "miete" ? "rechnung" : e.art) === art && (werte[e.wo]?.cent ?? null) !== null);
+    const stellen = Object.values(werte).filter((w) => w.cent !== null);
+    if (dazu.length === 0 && stellen.every((w) => w.cent === 0)) return;
+    for (const e of dazu) {
+      benutzt.add(e);
+      s.erklaert.push(`${von} an ${an}, ${WAS[art]}: ${alsText(e.betragCent)} ${werte[e.wo]!.name}. Grund: ${e.grund}`);
+    }
+    const rest = (wo: Erklaerungsort): Cent | null => {
+      const cent = werte[wo]?.cent ?? null;
+      return cent === null ? null : cent - summe(dazu.filter((e) => e.wo === wo).map((e) => e.betragCent));
+    };
+    if (passt(rest)) return;
+    const text = `${WAS[art]} ${jahr} von ${von} an ${an}: ${stellen.map((w) => `${alsText(w.cent!)} ${w.name}`).join(", ")}. ${dazu.length > 0 ? "Auch mit deiner Erklärung geht das nicht auf." : "Das passt nicht zusammen."}${zusatz}`;
+    // Welche Seite falsch ist, weiß das Programm nicht.
+    for (const akte of [von, an]) offen(akte, text);
+  }
+
   // 1. Was es so nicht gibt oder was niemand einordnen kann
   for (const { von, an, art, betragCent } of alle) {
     const was = `Von ${von} an ${an} flossen ${alsText(betragCent)}, eingetragen als „${art}“.`;
-    if (art === "sonstiges") frage(`${was} Wofür war das? War es Gehalt, Gewinn, Miete oder Zinsen, fehlt Steuer.`);
-    else if (art === "entnahme" || (art === "einlage" && !firma(an))) offen(an, `${was} Aus einer GmbH oder UG gibt es keine Entnahme. War es Gehalt, Ausschüttung oder Darlehen?`);
+    if (art === "entnahme" || (art === "einlage" && !firma(an))) offen(an, `${was} Aus einer GmbH oder UG gibt es keine Entnahme. War es Gehalt, Ausschüttung oder Darlehen?`);
     else if (art === "gehalt" && firma(an)) offen(an, `${was} Eine Firma bekommt kein Gehalt. War es eine Rechnung?`);
     else if ((art === "gehalt" || art === "ausschuettung") && akteVon(an)?.art === "betrieb") offen(an, `${was} Das bekommst du selbst, nicht dein Betrieb. Trag es in deiner eigenen Akte ein.`);
     else if (art === "ausschuettung" && !firma(von)) offen(an, `${was} Ausschütten kann nur eine GmbH oder UG.`);
@@ -120,54 +162,36 @@ export function pruefeGegenseiten(s: Sammler): void {
     }
   }
 
-  rechnungen();
+  leistungen();
   darlehen();
   gehalt();
-  miete();
+  for (const e of erklaerungen) if (!benutzt.has(e)) offen(akteVon(e.an) ? e.an : person.name, `Die Erklärung über ${alsText(e.betragCent)} („${e.grund}“) passt zu keinem Unterschied. Prüf „von“, „an“, „art“ und „wo“.`);
 
-  /** 2. Rechnungen, Mieten und Zinsen: Jede Zahlung muss bei beiden in den Büchern stehen, und was in den Büchern die andere Seite nennt, auch dort. */
-  function rechnungen(): void {
-    const rest = new Map<string, Posten[]>();
-    const geklaert = new Set<string>();
-    for (const akte of akten.filter((a) => a !== person)) {
-      const buch = posten(s, akte);
-      if (buch === null) continue;
-      rest.set(akte.name, buch);
-      const nimm = (p: Posten): void => { buch.splice(buch.indexOf(p), 1); };
-      for (const seite of ["einnahme", "ausgabe"] as const) {
-        const partner = (z: Zahlung): string => (seite === "einnahme" ? z.von : z.an);
-        const ohne = fluesse(akte.name, seite).filter((z) => IN_BUECHERN.includes(z.art)).filter((z) => {
-          const passend = buch.filter((p) => p.seite === seite && p.cent === z.betragCent && p.am !== null && Math.abs(tageZwischen(p.am, z.am)) <= ZAHLUNG_TAGE);
-          const p = passend.find((x) => nennt(x, partner(z))) ?? passend[0];
-          if (p) nimm(p);
-          return p === undefined;
-        });
-        for (const name of new Set(ohne.map(partner))) {
-          const offene = ohne.filter((z) => partner(z) === name);
-          const betrag = summe(offene.map((z) => z.betragCent));
-          const genannt = buch.filter((p) => p.seite === seite && p.am !== null && jahrVon(p.am) === jahr && nennt(p, name));
-          geklaert.add(`${akte.name} ${name}`).add(`${name} ${akte.name}`);
-          // Mehrere Rechnungen auf einmal bezahlt, oder eine in Raten
-          if (summe(genannt.map((p) => p.cent)) === betrag) { genannt.forEach(nimm); continue; }
-          const arten = [...new Set(offene.map((z) => ZAHLUNGSARTEN[z.art]))].join(", ");
-          const text = `${seite === "einnahme" ? `Von ${name} kamen` : `An ${name} gingen`} ${jahr} ${alsText(betrag)} (${arten}).`;
-          const vorjahr = firma(akte.name) ? abschlussVon(s, akte)?.vorjahr.salden.get(seite === "einnahme" ? "1200" : "2200") ?? 0 : 0;
-          if (vorjahr >= betrag) frage(`${akte.name}: ${text} In den Buchungen ${jahr} steht das nicht. Gehört es zu einer offenen Rechnung aus dem Vorjahr?`);
-          else offen(akte.name, `${text} In den Büchern steht keine passende ${seite === "einnahme" ? "Einnahme" : "Ausgabe"}. Fehlt sie? Steht sie dort mit anderen Beträgen oder Tagen, nenn „${kernname(name)}“ im Text der Buchungen.`);
-        }
-      }
+  /** 2. Rechnungen, Mieten und gezahlte Zinsen zusammen, denn in den Büchern ist die Art nicht sicher zu erkennen. Dazu alles, was niemand eingeordnet hat. */
+  function leistungen(): void {
+    const buecher = new Map(akten.map((a) => [a.name, a === person && !bild.einkuenfte.includes("vermietung") ? null : posten(s, a)]));
+    const namen = akten.map((a) => a.name);
+    const gebucht = (akte: string, seite: Seite, anderer: string): Cent | null => {
+      const buch = buecher.get(akte) ?? null;
+      // Was die Person privat bezahlt, steht in keiner Datei.
+      if (buch === null || (akte === person.name && seite === "ausgabe")) return null;
+      return summe(buch.filter((p) => p.seite === seite && genannt(p.text, namen.filter((n) => n !== akte)).includes(anderer)).map((p) => p.cent));
+    };
+    for (const von of namen) for (const an of namen) {
+      if (von === an || selbst({ von, an })) continue;
+      const geflossen = (akte: string, seite: Seite, ...arten: string[]): Cent => summe(fluesse(akte, seite).filter((z) => z.von === von && z.an === an && arten.includes(z.art)).map((z) => z.betragCent));
+      const [ab, ein] = [geflossen(von, "ausgabe", "rechnung", "miete", "zinsen"), geflossen(an, "einnahme", "rechnung", "miete", "zinsen")];
+      vergleiche(von, an, "rechnung", {
+        akten: { cent: ab, name: ab === ein ? "laut Akten" : `laut Akte des Zahlers (beim Empfänger ${alsText(ein)})` }, zahler: { cent: gebucht(von, "ausgabe", an), name: `in den Büchern von ${von}` }, empfaenger: { cent: gebucht(an, "einnahme", von), name: an === person.name ? "in deiner Vermietungsdatei" : `in den Büchern von ${an}` },
+      }, (rest) => [[rest("zahler"), rest("akten")!], [rest("empfaenger"), rest("akten")! - ab + ein]].every(([buch, akte]) => buch === null || buch === akte), " In den Büchern zählt nur, was die andere Seite im Text nennt.");
+      vergleiche(von, an, "sonstiges", { akten: { cent: geflossen(von, "ausgabe", "sonstiges"), name: "laut Akten" } }, (rest) => rest("akten") === 0, " Wofür war das? War es Gehalt, Gewinn, Miete oder Zinsen, fehlt Steuer.");
     }
-    // Umgekehrt: Die Bücher nennen eine eigene Akte, in den Akten steht aber keine Zahlung.
-    for (const [name, buch] of rest) for (const p of buch) {
-      const anderer = akten.find((a) => a.name !== name && !(ich.has(name) && ich.has(a.name)) && nennt(p, a.name))?.name;
-      if (anderer === undefined || geklaert.has(`${name} ${anderer}`) || p.kategorie === "personal" || (anderer === person.name && !AN_PERSON.test(p.kategorie))) continue;
-      const dort = rest.get(anderer);
-      const gegen = dort?.find((x) => x.seite !== p.seite && x.cent === p.cent);
-      if (gegen) { dort!.splice(dort!.indexOf(gegen), 1, { ...gegen, text: "" }); continue; }
-      const text = `${name} bucht „${p.text.trim()}“, ${alsText(p.cent)}.`;
-      if (p.am === null || jahrVon(p.am) !== jahr) frage(`${text} ${p.am === null ? "Bezahlt ist das noch nicht" : `Bezahlt wurde am ${tagAlsText(p.am)}`}. Bei ${anderer} steht es nicht. Zählt es dort erst in einem anderen Jahr?`);
-      else offen(anderer, `${text} In den Akten steht dazu keine Zahlung, und bei ${anderer} nichts in gleicher Höhe. Fehlt sie dort?`);
-    }
+  }
+
+  /** Zinsen aus Darlehen, die eine Holding gegeben hat, für das ganze Jahr */
+  function zinsertrag(akte: Akte): Cent | null {
+    const ergebnis = lies(s, akte, HOLDING_FORMAT, (text) => berechneHolding(leseHolding(text)));
+    return ergebnis === null ? null : 0 - (ergebnis.saldenliste.find((k) => k.konto === "3200")?.saldoCent ?? 0);
   }
 
   /** 3. Darlehen: Gibt es eines, gehört es ins Gesamtbild. Daran hängt, ob nach Zinsen gefragt wird und ob „gmbh“ abbricht. */
@@ -176,7 +200,7 @@ export function pruefeGegenseiten(s: Sammler): void {
     const melde = (von: string, an: string, woher: string): void => offen(von, `${woher}, im Gesamtbild fehlt unter „darlehen“ der Eintrag von ${von} an ${an}. Gibt es dafür Zinsen?`, "Steuer auf Zinsen aus dem Darlehen");
     for (const z of alle) {
       const [von, an] = z.art === "darlehen" ? [z.von, z.an] : [z.an, z.von];
-      if ((z.art === "darlehen" || z.art === "darlehen-rueckzahlung" || z.art === "zinsen") && !steht(von, an)) melde(von, an, `In den Akten steht „${z.art}“`);
+      if ((z.art === "darlehen" || z.art === "darlehen-rueckzahlung" || (z.art === "zinsen" && laufend(von))) && !steht(von, an)) melde(von, an, `In den Akten steht „${z.art}“`);
       if (z.art === "zinsen" && firma(von) && bild.darlehen.some((d) => d.von === von && d.an === an && !d.zinsen)) offen(von, `Von ${an} kamen Zinsen, im Gesamtbild steht das Darlehen ohne Zinsen. Was stimmt?`);
     }
     for (const { akte: name } of bild.firmen) {
@@ -190,7 +214,7 @@ export function pruefeGegenseiten(s: Sammler): void {
         const fremd = (d: { gesellschafter: string | null }): boolean => d.gesellschafter !== null && !gleich(d.gesellschafter, person.name);
         if (vom.some((d) => !fremd(d)) && !steht(person.name, name)) melde(person.name, name, "In der Holdingdatei steht ein Darlehen von dir");
         if (an.some((d) => !fremd(d)) && !steht(name, person.name)) melde(name, person.name, "In der Holdingdatei steht ein Darlehen an dich");
-        for (const f of bild.firmen) if (f.akte !== name && !steht(name, f.akte) && andere.some((d) => worte(d.name).includes(worte(f.akte)))) melde(name, f.akte, "In der Holdingdatei steht ein Darlehen");
+        for (const f of bild.firmen) if (f.akte !== name && !steht(name, f.akte) && andere.some((d) => genannt(d.name, bild.firmen.map((x) => x.akte)).includes(f.akte))) melde(name, f.akte, "In der Holdingdatei steht ein Darlehen");
         for (const d of [...geliehen, ...verliehen]) {
           const dort = d.an === name ? vom : d.an === person.name ? an : andere;
           if (dort.length === 0) offen(name, `Im Gesamtbild steht ein Darlehen von ${d.von} an ${d.an}, in der Holdingdatei nicht. Was stimmt?`);
@@ -198,66 +222,50 @@ export function pruefeGegenseiten(s: Sammler): void {
         }
       }
       if (a) {
-        const vom = a.darlehen.filter((d) => d.art === "gesellschafter" && (d.vorjahr !== 0 || d.jahresende !== 0 || (d.bewegungen ?? []).length > 0 || (d.zinsen ?? 0) > 0));
+        const stand = (d: (typeof a.darlehen)[number]): Cent => Math.max(d.vorjahr, d.jahresende, summe((d.bewegungen ?? []).map((b) => Math.max(b.betrag, 0))));
+        const vom = a.darlehen.filter((d) => {
+          if (d.art !== "gesellschafter" || (stand(d) === 0 && (d.zinsen ?? 0) === 0)) return false;
+          // Ein Darlehen von jemandem ohne eigene Akte ändert nichts an deiner Steuer.
+          const e = erklaerungen.find((x) => x.art === "darlehen" && x.an === name && x.betragCent === stand(d) && !benutzt.has(x));
+          if (!e) return true;
+          benutzt.add(e);
+          s.erklaert.push(`${e.von} an ${name}, Darlehen „${d.name}“: ${alsText(e.betragCent)}. Grund: ${e.grund}`);
+          return false;
+        });
         const zinsen = summe(vom.map((d) => d.zinsen ?? 0));
         const mitZinsen = geliehen.filter((d) => d.zinsen);
-        if (vom.length > 0 && geliehen.length === 0) offen(name, "In der Abschlussdatei steht ein Darlehen von Gesellschaftern, im Gesamtbild fehlt es unter „darlehen“. Wer hat es gegeben, und gibt es Zinsen?");
+        if (vom.length > 0 && geliehen.length === 0) offen(name, `In der Abschlussdatei ${vom.length === 1 ? "steht ein Darlehen" : "stehen Darlehen"} von Gesellschaftern: ${vom.map((d) => `„${d.name}“, ${alsText(stand(d))}`).join("; ")}. Im Gesamtbild fehlt das unter „darlehen“. Wer hat es gegeben, und gibt es Zinsen?`);
         else if (geliehen.length > 0 && vom.length === 0) offen(name, `Im Gesamtbild steht ein Darlehen von ${geliehen.map((d) => d.von).join(" und ")}, in der Abschlussdatei keines von Gesellschaftern. Was stimmt?`);
         else if (zinsen > 0 && mitZinsen.length === 0) offen(name, `Die Abschlussdatei nennt ${alsText(zinsen)} Zinsen an Gesellschafter, im Gesamtbild steht das Darlehen ohne Zinsen. Was stimmt?`);
         else if (mitZinsen.length > 0 && zinsen === 0) offen(name, "Im Gesamtbild steht ein Darlehen mit Zinsen, in der Abschlussdatei fehlen die Zinsen an Gesellschafter. Was stimmt?");
-        else for (const d of mitZinsen) if (firma(d.von)) frage(`${name} zieht ${alsText(zinsen)} Zinsen an Gesellschafter ab. Rechnet ${d.von} für ${jahr} mit denselben Zinsen?`);
+        const geber = mitZinsen.length === 1 ? akteVon(mitZinsen[0]!.von) : undefined;
+        if (geber && firma(geber.name)) vergleiche(name, geber.name, "zinsen", { zahler: { cent: zinsen, name: `in der Abschlussdatei von ${name}` }, empfaenger: { cent: zinsertrag(geber), name: `in der Holdingdatei von ${geber.name}` } }, (rest) => rest("empfaenger") === null || rest("zahler") === rest("empfaenger"));
       }
     }
   }
 
-  /** 4. Gehalt: Akten, Anlage N und Personalkosten der Firma */
+  /** 4. Gehalt: Löhne der Firma und brutto in der Anlage N müssen gleich sein. Netto laut Akten kann nur kleiner sein als brutto. */
   function gehalt(): void {
-    // Bei einem Paar liegen hier zwei.
-    const n = liesAlle(s, person, ANLAGE_N_FORMAT, leseAnlageN) ?? [];
-    const bescheinigt = (name: string): Cent => summe(n.filter((x) => gleich(x.name, person.name)).flatMap((x) => x.lohnsteuerbescheinigungen).filter((b) => gleich(b.arbeitgeber, name)).map((b) => b.bruttoarbeitslohn));
+    const dateien = liesAlle(s, person, ANLAGE_N_FORMAT, leseAnlageN);
+    const bescheinigt = (name: string): Cent => summe((dateien ?? []).filter((x) => gleich(x.name, person.name)).flatMap((x) => x.lohnsteuerbescheinigungen).filter((b) => gleich(b.arbeitgeber, name)).map((b) => b.bruttoarbeitslohn));
+    // Fehlt die Datei trotz „lohn“, steht das schon bei der Einkommensteuer als offen da.
+    const bekannt = dateien !== null && (dateien.length > 0 || !bild.einkuenfte.includes("lohn"));
     for (const b of bild.betriebe) if (bescheinigt(b.akte) > 0) offen(person.name, `In der Anlage N steht dein eigener Betrieb ${b.akte} als Arbeitgeber. Dir selbst kannst du kein Gehalt zahlen.`);
     for (const { akte: name, art } of bild.firmen) {
-      const netto = summe(alle.filter((z) => z.art === "gehalt" && z.von === name && z.an === person.name).map((z) => z.betragCent));
-      const brutto = bescheinigt(name);
-      // Ohne „lohn“ unter „einkuenfte“ und ohne Datei steht es schon bei der Einkommensteuer als offen da.
-      if (n.length > 0 && bild.einkuenfte.includes("lohn") && netto > 0) {
-        if (brutto === 0) offen(person.name, `${name} hat dir ${jahr} ${alsText(netto)} Gehalt gezahlt, in der Anlage N steht sie nicht als Arbeitgeber. Fehlt die Lohnsteuerbescheinigung, oder heißt die Firma dort anders?`);
-        else if (netto > brutto) offen(person.name, `${name} hat dir ${jahr} ${alsText(netto)} Gehalt gezahlt, in der Anlage N stehen nur ${alsText(brutto)} brutto. Fehlt ein Teil, oder gehört er ins Vorjahr?`);
-      }
-      if (netto === 0 && brutto > 0) frage(`In der Anlage N stehen ${alsText(brutto)} Lohn von ${name}, in den Akten fehlt dein Gehalt. Floss es erst im Folgejahr?`);
       const akte = akteVon(name);
       if (!akte) continue;
       if (art === "holding") {
-        if (brutto > 0) offen(name, `In der Anlage N steht ${name} als Arbeitgeber. Mit Gehalt rechnet „holding“ nicht.`);
+        if (bescheinigt(name) > 0) offen(name, `In der Anlage N steht ${name} als Arbeitgeber. Mit Gehalt rechnet „holding“ nicht.`);
         continue;
       }
-      const [buch, abschluss] = [posten(s, akte), abschlussVon(s, akte)];
-      if (!buch || !abschluss) continue;
-      const personal = buch.filter((p) => p.kategorie === "personal");
-      const kosten = summe(personal.map((p) => p.cent)) - abschluss.sozialabgaben;
-      if (Math.max(netto, brutto) > 0 && kosten < Math.max(netto, 1)) offen(name, `Du bekommst Gehalt von ${name}: ${netto > 0 ? `${alsText(netto)} laut Akten` : `${alsText(brutto)} laut Anlage N`}. In den Buchungen ${kosten <= 0 ? "stehen keine Löhne" : `stehen nur ${alsText(kosten)} Löhne`}. Fehlen sie, oder gehört das Gehalt ins Vorjahr?`);
-      else if (Math.max(netto, brutto) === 0 && kosten > 0) {
-        if (personal.some((p) => nennt(p, person.name))) offen(person.name, `${name} bucht Gehalt für dich. In den Akten und in der Anlage N steht es nicht. Fehlt es dort?`);
-        else frage(`${name} bucht ${alsText(kosten)} Löhne ohne Sozialabgaben. Ist darin Gehalt für dich? Dann fehlt es in den Akten und in der Anlage N, oder es floss erst im Folgejahr.`);
-      } else if (brutto > 0 && kosten !== brutto) frage(`${name} bucht ${alsText(kosten)} Löhne ohne Sozialabgaben, in deiner Anlage N stehen ${alsText(brutto)} von ihr. Liegt das an anderen Angestellten, einem Firmenwagen oder Gehalt, das in einem anderen Jahr floss?`);
+      const netto = summe(fluesse(person.name, "einnahme").filter((z) => z.art === "gehalt" && z.von === name).map((z) => z.betragCent));
+      vergleiche(name, person.name, "gehalt", {
+        akten: { cent: netto, name: "netto laut Akten" }, zahler: { cent: loehne(s, akte), name: `Löhne ohne Sozialabgaben in den Büchern von ${name}` }, empfaenger: { cent: bekannt ? bescheinigt(name) : null, name: "brutto in deiner Anlage N" },
+      }, (rest) => {
+        const [n, kosten, brutto] = [rest("akten")!, rest("zahler"), rest("empfaenger")];
+        if (brutto === null) return true;
+        return (kosten === null || kosten === brutto) && (brutto === 0 ? n === 0 : n > 0 && n <= brutto);
+      }, " Zu erklären sind z. B. Löhne anderer Angestellter, ein pauschal versteuerter Minijob oder Gehalt für ein anderes Jahr.");
     }
   }
-
-  /** 5. Miete, die deine Firma dir zahlt. Die Vermietungsdatei nennt keinen Mieter, deshalb zählt nur die Summe. */
-  function miete(): void {
-    const gezahlt = alle.filter((z) => z.art === "miete" && z.an === person.name);
-    if (gezahlt.length === 0 || !bild.einkuenfte.includes("vermietung")) return;
-    const objekte: Vermietung[] = [
-      ...(liesAlle(s, person, VERMIETUNG_FORMAT, (text) => leseVermietung(text)) ?? []),
-      ...(liesAlle(s, person, VERMIETUNGEN_FORMAT, leseVermietungen) ?? []).flatMap((v) => v.objekte.map((o) => o.angaben)),
-    ];
-    if (objekte.length === 0) return;
-    const betrag = summe(gezahlt.map((z) => z.betragCent));
-    const dort = summe(objekte.flatMap((o) => o.einnahmen.map((e) => e.betrag)));
-    const text = `${[...new Set(gezahlt.map((z) => z.von))].join(" und ")} zahlte dir ${jahr} ${alsText(betrag)} Miete, in der Vermietungsdatei stehen`;
-    if (dort < betrag) offen(person.name, `${text} nur ${alsText(dort)} Einnahmen. Fehlt etwas?`);
-    else if (dort > betrag) frage(`${text} ${alsText(dort)} Einnahmen. Ist die Miete deiner Firma darin?`);
-  }
 }
-
-const kernname = (name: string): string => name.replace(/\s*\([^)]*\)/g, "").trim();

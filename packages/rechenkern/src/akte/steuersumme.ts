@@ -74,6 +74,8 @@ export interface Steuersumme {
   /** Die Beträge können sich noch ändern, weil etwas geschätzt, geplant oder ungeklärt ist. */
   vorlaeufig: string[];
   hinweise: string[];
+  /** Unterschiede, die der Mensch im Gesamtbild erklärt hat. Das Programm prüft den Grund nicht. */
+  erklaert: string[];
   nichtEnthalten: readonly string[];
 }
 
@@ -107,6 +109,7 @@ export class Sammler {
   readonly offen: OffeneSteuer[] = [];
   readonly vorlaeufig = new Set<string>();
   readonly hinweise = new Set<string>();
+  readonly erklaert: string[] = [];
   readonly plan: Lageplan;
 
   constructor(plan: Lageplan) { this.plan = plan; }
@@ -236,7 +239,9 @@ function ohneRechnung(s: Sammler): void {
   const firma = (name: string): boolean => sammlung.akten.some((a) => a.name === name && a.art === "gesellschaft");
   const anPerson = (art: string): string[] => [...new Set(einmalig(s.plan).filter((z) => z.art === art && z.an === person.name && firma(z.von)).map((z) => z.von))];
   for (const [art, einkunft] of [["gehalt", "lohn"], ["miete", "vermietung"]] as const) {
-    if (!bild.einkuenfte.includes(einkunft)) for (const von of anPerson(art)) offen(`Einkommensteuer auf ${art === "gehalt" ? "das Gehalt" : "die Miete"} von ${von}`, `Unter „einkuenfte“ fehlt „${einkunft}“.`);
+    // Ist das Gehalt erklärt, z. B. als Lohn des Vorjahres, prüft „pruefeGegenseiten“ es auf den Cent.
+    const erklaert = (von: string): boolean => art === "gehalt" && bild.erklaerungen.some((e) => e.jahr === jahr && e.art === art && e.von === von && e.an === person.name);
+    if (!bild.einkuenfte.includes(einkunft)) for (const von of anPerson(art)) if (!erklaert(von)) offen(`Einkommensteuer auf ${art === "gehalt" ? "das Gehalt" : "die Miete"} von ${von}`, `Unter „einkuenfte“ fehlt „${einkunft}“.`);
   }
   const zinsen = new Set([...anPerson("zinsen"), ...bild.darlehen.filter((d) => d.von === person.name && d.zinsen && firma(d.an)).map((d) => d.an)]);
   for (const von of zinsen) offen(`Einkommensteuer auf die Zinsen von ${von}`, "Zinsen von der eigenen Firma rechnet das Programm nicht (§ 32d Abs. 2 Nr. 1 EStG).");
@@ -379,7 +384,7 @@ export function berechneSteuersumme(plan: Lageplan): Steuersumme {
     const bisherCent = summe(s.zeilen.filter((z) => gruppe === undefined || z.gruppe === gruppe).map((z) => z.betragCent));
     return { bisherCent, summeCent: s.offen.some((o) => gruppe === undefined || o.gruppe === gruppe) ? null : bisherCent };
   };
-  return { zeilen: s.zeilen, offen: s.offen, person: teil("person"), firmen: teil("firmen"), gesamt: teil(), vorlaeufig: [...s.vorlaeufig], hinweise: [...s.hinweise], nichtEnthalten: NICHT_IN_DER_SUMME };
+  return { zeilen: s.zeilen, offen: s.offen, person: teil("person"), firmen: teil("firmen"), gesamt: teil(), vorlaeufig: [...s.vorlaeufig], hinweise: [...s.hinweise], erklaert: s.erklaert, nichtEnthalten: NICHT_IN_DER_SUMME };
 }
 
 /** Gehört die Firma der Person ganz, direkt oder über andere Firmen, die ihr ganz gehören? */

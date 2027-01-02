@@ -93,6 +93,11 @@ function pruefe(person: Akte, bild: Gesamtbildangaben, akten: readonly Akte[], j
     if (ich.includes(von) && ich.includes(an)) melde(`Darlehen von „${von}“ an „${an}“: Du und deine Betriebe seid dieselbe Person. Geld dazwischen ist eine Einlage oder Entnahme, kein Darlehen.`);
     else if (von === an) melde(`Ein Darlehen von „${von}“ an sich selbst gibt es nicht.`);
   }
+  for (const e of bild.erklaerungen) {
+    fehlt(e.an, "erklaerungen");
+    if (e.art !== "darlehen") fehlt(e.von, "erklaerungen");
+    else if (artVon(e.von) !== null) melde(`„${e.von}“ hat eine Akte. Ein Darlehen von dort gehört unter „darlehen“, nicht unter „erklaerungen“.`);
+  }
   const imJahr = (name: string) => akten.find((a) => a.name === name)?.jahre.find((j) => j.jahr === jahr);
   const betriebe = bildImJahr(bild, akten, jahr).betriebe.map((b) => b.akte);
   const mitUmsatzsteuer = betriebe.filter((name) => {

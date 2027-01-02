@@ -1621,6 +1621,7 @@
 - Einen neuen Betrieb oder eine neue Firma beim Finanzamt anmelden. Das macht der Skill „anmeldung“
 - Anlagen für das Ausland, Meldungen für andere Länder (OSS) und für Bauleistungen
 - Zahlungen zwischen dir und deinen Firmen, die weder in den Akten stehen noch in den Büchern mit Namen genannt sind
+- Prüfen, ob deine Gründe unter „erklaerungen“ stimmen. Das Programm prüft nur, ob die Beträge aufgehen
 - Jahre vor 2025 und nach 2027. Alte Fristen lassen sich unter „weitere“ selbst eintragen
 - Was in keiner Akte steht. Ob sie vollständig ist, kann das Programm nicht wissen
 - Sozialversicherung, Minijob-Zentrale, Berufsgenossenschaft, Lohnsteuerbescheinigungen, Lohnsteuer-Jahresausgleich

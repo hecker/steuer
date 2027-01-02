@@ -34,6 +34,13 @@ function steuerpflichtiger(s: Steuerpflichtiger): string[] {
   ];
 }
 
+/** Ein Widerspruch betrifft beide Seiten. Er steht einmal mit beiden Namen da. */
+function offenePunkte(offen: Steuersumme["offen"]): string[] {
+  const nach = new Map<string, string[]>();
+  for (const o of offen) nach.set(o.grund, [...(nach.get(o.grund) ?? []), `${o.akte}, ${o.steuer}`]);
+  return [...nach].map(([grund, wer]) => `${wer.join("; ")}: ${grund}`);
+}
+
 /** Jeder Betrag kommt aus seinem eigenen Befehl. Solange etwas offen ist, heißt nichts „Summe“. */
 function steuern(s: Steuersumme, jahr: number, person: string): string[] {
   const summe = (name: string, t: Teilsumme): string[] => [name, t.summeCent === null ? "bisher" : "Summe", alsText(t.bisherCent)];
@@ -42,7 +49,9 @@ function steuern(s: Steuersumme, jahr: number, person: string): string[] {
     ...(s.zeilen.length === 0 ? ["Noch keine gerechnet."] : tabelle(["Wer", "Steuer", "Betrag"], [
       ...s.zeilen.map((z) => [z.akte, z.steuer, alsText(z.betragCent)]), summe(`${person} zusammen`, s.person), ...(s.zeilen.some((z) => z.gruppe === "firmen") || s.offen.some((o) => o.gruppe === "firmen") ? [summe("Firmen zusammen", s.firmen), summe("Alles zusammen", s.gesamt)] : []),
     ], [2])),
-    ...liste("Noch offen, deshalb gibt es keine Summe:", s.offen.map((o) => `${o.akte}, ${o.steuer}: ${o.grund}`)),
+    ...liste("Noch offen, deshalb gibt es keine Summe:", offenePunkte(s.offen)),
+    ...(s.offen.some((o) => /passt nicht zusammen|geht das nicht auf/.test(o.grund)) ? ["", "Passt etwas nicht zusammen: Trag nach, was fehlt, oder nenn die andere Seite im Text der Buchungen. Ist der Unterschied richtig, erklär ihn mit Betrag und Grund unter „erklaerungen“, siehe docs/aktendatei.md."] : []),
+    ...liste("Von dir erklärt. Den Grund prüft das Programm nicht:", s.erklaert),
     ...(s.zeilen.length === 0 ? [] : [
       ...liste("Vorläufig:", s.vorlaeufig),
       ...liste("Gut zu wissen:", [...s.hinweise, "Das ist die Steuer des ganzen Jahres, nicht was du noch zahlen musst. Lohnsteuer, Vorauszahlungen und einbehaltene Steuer sind darauf schon gezahlt.", "Umsatzsteuer, Lohnsteuer für Angestellte und Steuern wie die Grunderwerbsteuer stehen nicht darin."]),
