@@ -16,6 +16,7 @@ import { NICHT_EINGEFORDERT, NUR_NEGATIV, einlagenstand, leseEinlagen, pruefeSta
 import { anfangswerte, leseGruendung, pruefeEinzahlung, pruefeEinzahlungJePerson } from "./gruendung.ts";
 import { einlagenkonto, kontenplan } from "./konten.ts";
 import { abgerundet, vomHundert } from "./steuern.ts";
+import { leseVerlustbescheid } from "../verluste/bescheid.ts";
 
 const ARTEN: readonly HoldingArt[] = [
   "dividende", "anteilskauf", "anteilsverkauf", "verkaufskosten", "kosten", "kostenerstattung", "abgrenzung-aufloesung", "abschlusskosten-vorjahr", "offene-rechnung-bezahlt",
@@ -125,10 +126,11 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Vorjahr {
   if (!l.hat("feststellung")) l.melde("„feststellung“ fehlt: Tag des Beschlusses über den Vorjahresabschluss, oder null.");
   const feststellung = l.roh("feststellung") === null ? null : l.tag("feststellung");
   if (feststellung !== null && jahrVon(feststellung) < jahr) l.melde(`Der Vorjahresabschluss kann nicht vor dem 01.01.${jahr} festgestellt sein.`);
+  const vortrag = { verlustvortragKoerperschaftsteuer: l.positiv("verlustvortragKoerperschaftsteuer"), verlustvortragGewerbesteuer: l.positiv("verlustvortragGewerbesteuer") };
   const vorjahr = {
     salden, feststellung,
-    verlustvortragKoerperschaftsteuer: l.positiv("verlustvortragKoerperschaftsteuer"),
-    verlustvortragGewerbesteuer: l.positiv("verlustvortragGewerbesteuer"),
+    ...vortrag,
+    verlustbescheid: leseVerlustbescheid(l, jahr, vortrag),
     einlagekonto: l.positiv("einlagekonto"),
     umsatz: l.positiv("umsatz"),
     arbeitnehmer: l.ganzeZahl("arbeitnehmer", 0, 100_000),

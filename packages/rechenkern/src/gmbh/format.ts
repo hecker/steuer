@@ -5,6 +5,7 @@ import type { Nebenleistung } from "../gemeinsam/nebenleistungen.ts";
 import type { Gesellschaftsangaben } from "../holding/format.ts";
 import type { Einlagen } from "../holding/einlagen.ts";
 import type { Gruendung } from "../holding/gruendung.ts";
+import type { Verlustbescheid } from "../verluste/bescheid.ts";
 
 export const GMBH_FORMAT = "steuern-abschluss/1";
 
@@ -126,6 +127,7 @@ export interface Abschlussangaben {
     salden: ReadonlyMap<string, Cent>;
     verlustvortragKoerperschaftsteuer: Cent;
     verlustvortragGewerbesteuer: Cent;
+    verlustbescheid: Verlustbescheid | null;
     einlagekonto: Cent;
     umsatz: Cent;
     arbeitnehmer: number;

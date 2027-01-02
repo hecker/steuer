@@ -14,7 +14,9 @@ import { NICHT_EINGEFORDERT, einlagenhinweise, einlagenstand, pruefeDeckung, pru
 import { type Gruendungsergebnis, eroeffnungsbilanz, gewerbesteuerBeginn, gruendungshinweise, pruefeFreibetrag, pruefeGruendungskosten } from "./gruendung.ts";
 import { AKTIVA, type Buchungssatz, GESELLSCHAFTERZINSEN, GUV, type Journal, PASSIVA } from "./konten.ts";
 import { type Offenlegung, pruefeOffenlegung } from "./offenlegung.ts";
-import { type Dividendensteuer, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, verlustabzug, vomHundert } from "./steuern.ts";
+import { type Dividendensteuer, dividendensteuer, gewerbesteuer, hinzurechnungFinanzierung, koerperschaftsteuer, ugRegelnGelten, ugRuecklage, vomHundert } from "./steuern.ts";
+import { VERLUSTJAHR, verlustbescheidHinweise } from "../verluste/bescheid.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 import { type Holdingumsatzsteuer, offeneAuslandsrechnungen, umsatzsteuerHinweise, umsatzsteuerJahr } from "./umsatzsteuer.ts";
 
 export interface Posten {
@@ -197,7 +199,7 @@ const OHNE_DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
   "Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen",
   "Anteilskäufe mit später fälligem Kaufpreis",
   "Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer",
-  "Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag",
+  "Zinsschranke bei sehr hohen Zinsen, Erstattung aus einem Verlustrücktrag in der Bilanz. Den Rücktrag rechnet der Befehl „verluste“",
   "Zuschreibungen auf Beteiligungen, Sachanlagen, Bestände in Fremdwährung",
   "Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten",
   "E-Bilanz-Datei: Überleitung, wenn Handelsbilanz und Steuer bei der Abgrenzung abweichen, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf einer Beteiligung nach früherer Abschreibung",
@@ -449,7 +451,8 @@ function sammleHinweise(h: Holding, a: { kst: Koerperschaftsteuer; gewst: Gewerb
   const aufrundung = ladeWissen("koerperschaftsteuer", h.jahr).wert("anrechnungAufrundung");
   const cent = a.kst.anrechenbareKapitalertragsteuer % aufrundung;
   if (cent !== 0) hinweise.push(`Das Finanzamt rundet die anzurechnende Kapitalertragsteuer auf volle Euro auf (§ 36 Abs. 3 EStG). Der Bescheid kann deshalb um ${alsText(aufrundung - cent)} günstiger sein.`);
-  if (a.kst.einkommenVorVerlustabzug < 0) hinweise.push(h.gruendung ? VERLUST_GRUENDUNG : "Der Verlust wird vorgetragen. Ohne Verzicht prüft das Finanzamt zuerst einen Verlustrücktrag in die beiden Vorjahre (§ 10d EStG). Das rechnet dieses Programm nicht.");
+  hinweise.push(...verlustbescheidHinweise(h.vorjahr, h.jahr));
+  if (a.kst.einkommenVorVerlustabzug < 0) hinweise.push(h.gruendung ? VERLUST_GRUENDUNG : VERLUSTJAHR);
   if (a.kst.koerperschaftsteuer > 0 || a.gewst.gewerbesteuer > 0) hinweise.push("Das Finanzamt und die Gemeinde können Vorauszahlungen für die Folgejahre festsetzen.");
   if (a.bilanz.davonForderungenGegenGesellschafterCent > Math.max(a.freiesKapital, 0)) {
     hinweise.push("Forderungen gegen Gesellschafter sind höher als das Eigenkapital über dem Stammkapital. Führt die Person mit dem Darlehen die Geschäfte, kann es sofort zurückzuzahlen sein (§ 43a GmbHG). Bitte beraten lassen.");

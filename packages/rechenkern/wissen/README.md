@@ -295,6 +295,9 @@ Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../ho
 - Firmenverkauf, Liquidation und Umzug ins Ausland: Wie das Finanzamt den Freibetrag nach § 17 Abs. 3 EStG rundet, wenn es nur um einen Teil der GmbH geht. Das Programm rundet kaufmännisch auf Cent.
 - Steuertarif 2027 (Firmenverkauf, Umzug ins Ausland, privater Vergleich bei der Ausschüttung, Vorauszahlungen von Personen): Gerechnet wird mit § 32a EStG in der Fassung vom 01.01.2027. Ob der Entwurf auf Bundestagsdrucksache 21/8235 mit einem neuen Tarif ab 2027 Gesetz wird, ist offen. Text und Stand des Hinweises stehen nur in `2027/steuertarif.json`.
 - Firmenverkauf: Ob der Gründer bei verletzter Sperrfrist den Freibetrag nach § 17 Abs. 3 EStG bekommt und wie hoch seine Steuer wirklich ist, rechnet das Programm nicht. Es zeigt ein Beispiel mit dem höchsten Steuersatz.
+- Verluste: Ob der Höchstbetrag für den Rücktrag einmal für beide Vorjahre oder je Jahr gilt (§ 10d Abs. 1 EStG). Das Programm nimmt ihn einmal für beide.
+- Verluste: Welcher Verlust zuerst zählt, wenn in einem Jahr Rücktrag und Vortrag oder zwei Rückträge nicht zusammen Platz haben. Das Programm bricht ab.
+- Verluste: Die Zeilen für Vortrag und Verzicht in der Anlage Sonstiges 2026 und in der Körperschaftsteuererklärung sind nicht geprüft.
 - Beteiligungswechsel: Ob der Zeitraum von fünf Jahren mit jedem Erwerb neu zurückzählt. Das BMF-Schreiben vom 28.11.2017, Rn. 17, lässt ihn mit dem ersten Erwerb beginnen. Das Programm zählt bei jedem Schritt fünf Jahre zurück.
 - Beteiligungswechsel: Ob sich das Ende der fünf Jahre an einem Samstag, Sonntag oder Feiertag verschiebt (§ 108 Abs. 3 AO). Kommt es darauf an, bricht das Programm ab.
 - Beteiligungswechsel: Ob dieselben Anteile zweimal zählen, wenn sie hin und her oder innerhalb eines Kreises wechseln (BMF-Schreiben, Rn. 22 und 23). Kommt es darauf an, bricht das Programm ab.

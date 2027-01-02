@@ -22,6 +22,9 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `firmenverkauf-2026.json` | Gründerin verkauft ihre ganze GmbH aus dem Privatvermögen |
 | `firmenverkauf-holding-2027.json` | Holding verkauft eingebrachte Anteile in der Sperrfrist, zusammen mit `anteilstausch-2026.json` |
 | `beteiligungswechsel-2027.json` | Investor steigt in drei Schritten auf 60 %, die GmbH hat alte Verluste |
+| `verluste-2026.json` | Selbstständige Person mit 30.000 € Verlust: Rücktrag nach 2025 oder Verzicht |
+| `verluste-gmbh-2026.json` | GmbH mit 80.000 € Verlust, Rücktrag in zwei Jahre |
+| `verluste-bescheid-2025.json` | Bescheide über die Verluste der Holding, zum Vergleich mit `holding-2026.json` |
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `auszahlungsvergleich-2027.json` | Alleingesellschafter vergleicht, wie 60.000 € Gewinn der GmbH privat ankommen: Gehalt, Ausschüttung, Rückzahlung, Darlehen, Holding und Mischung |
@@ -646,6 +649,16 @@ Die geerbte Wohnung kaufte die Großmutter am 02.10.2017. Die zehn Jahre enden a
 
 - **Steuer der Holding:** 15 % = 6.693 €, Soli 368,11 €, Gewerbesteuer 44.600 × 3,5 % = 1.561 €, mal 410 % = 6.400,10 €. Zusammen 13.461,21 €, es bleiben **1.016.538,79 €**
 - **Sperrfrist:** Am 15.02.2027 ist noch kein volles Jahr seit dem 02.03.2026 vorbei. Der Gründer versteuert rückwirkend 720.000 − 2.500 − 17.500 = 700.000 €, davon 60 % = 420.000 €
+
+**Verlust einer Person 2026:** Der ganze Verlust von 30.000 € geht nach 2025.
+
+- **Rücktrag:** Zu versteuern sind 36.000 − 30.000 = 6.000 €, unter dem Grundfreibetrag. Die ganze Steuer von 2025 kommt zurück: **6.071 €**
+- **Verzicht:** 2027 sinkt das Einkommen von 52.000 auf 22.000 €, die Steuer von 11.344 auf 2.159 €. Das spart **9.185 €**
+
+**Verlust einer GmbH 2026:** 80.000 € Verlust, davon 50.000 € nach 2025 und 20.000 € nach 2024.
+
+- **Rücktrag:** 70.000 € × 15 % = 10.500 €, dazu 5,5 % Soli = 577,50 €. Zurück kommen **11.077,50 €**, 10.000 € bleiben und sparen 2027 noch 1.582,50 €
+- **Verzicht:** 2027 sind 40.000 € Gewinn frei, das spart 6.330 €. 40.000 € bleiben für später
 
 **Beteiligungswechsel 2027:** Der Investor hat erst 6.250 von 31.250 € = 20 %, dann 11.250 € = 36 %, dann 30.000 von 50.000 € = 60 %. Erst der dritte Schritt geht über 50 %.
 

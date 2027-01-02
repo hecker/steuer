@@ -31,6 +31,7 @@ import { AUSSCHUETTUNG_FORMAT } from "../ausschuettung/format.ts";
 import { BELEGLISTE_FORMAT } from "../belege/ablage.ts";
 import { BESCHEID_FORMAT } from "../bescheid/format.ts";
 import { WECHSEL_FORMAT } from "../beteiligungswechsel/format.ts";
+import { VERLUSTE_FORMAT } from "../verluste/format.ts";
 import { type Firma, FORMAT } from "../buchungen/format.ts";
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
@@ -134,6 +135,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [IMMOBILIENKAUF_FORMAT]: "Zum Immobilienkauf rechnet das Programm nur mit Annahmen. Dafür gibt es nichts abzugeben.",
   [WEGZUG_FORMAT]: "Zum Umzug ins Ausland rechnet das Programm nur Zahlen und Fristen. Die Steuererklärung dafür kann es nicht vor der Abgabe prüfen.",
   [VERKAUF_FORMAT]: "Zum Firmenverkauf rechnet das Programm nur Zahlen. Dafür gibt es nichts abzugeben.",
+  [VERLUSTE_FORMAT]: "Zu Verlusten vergleicht das Programm nur die Wege und den Bescheid. Dafür gibt es nichts abzugeben.",
   [WECHSEL_FORMAT]: "Zum Beteiligungswechsel rechnet das Programm nur Folgen für Anteile und Verluste. Dafür gibt es nichts abzugeben.",
   [LOHNSTEUER_FORMAT]: "Eine Lohnsteuer-Anmeldung kann das Programm noch nicht vor der Abgabe prüfen. Die Werte zeigt „pnpm steuern lohnsteuer“.",
   [ANMELDUNG_FORMAT]: "Den Fragebogen zur steuerlichen Erfassung kann das Programm noch nicht vor der Abgabe prüfen. Die Felder zeigt „pnpm steuern anmeldung“.",

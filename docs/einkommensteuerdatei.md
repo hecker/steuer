@@ -56,6 +56,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `haushalt` | `minijob`, `dienste` (z. B. Putzhilfe, Garten), `handwerker`. Nur Arbeitskosten, mit Rechnung und überwiesen. Auch aus der Nebenkostenabrechnung. Wohnen zwei Alleinstehende zusammen, gelten die Höchstbeträge für beide zusammen nur einmal |
 | `denkmal` | nur für ein eigenes, selbst bewohntes Denkmal oder Haus im Sanierungsgebiet, siehe unten. Sonst weglassen |
 | `vorauszahlungen` | `einkommensteuer` und `solidaritaetszuschlag` für dieses Jahr, laut Bescheid und bezahlt |
+| `verlustabzug` | nur bei Verlusten aus anderen Jahren, siehe unten. Sonst weglassen |
 
 Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch einmal hierher.
 
@@ -192,6 +193,17 @@ Anders als bei Vermietung gilt:
 
 Die Zeilen stehen in der Anlage FW, je Haus eine. Beispiel: [`denkmal-einkommensteuer-2025.json`](../beispiel/denkmal-einkommensteuer-2025.json), zusammen mit `maklerin-2025.json`.
 
+### `verlustabzug`
+
+Für Verluste aus anderen Jahren ([§ 10d EStG](https://www.gesetze-im-internet.de/estg/__10d.html)). Verluste aus Kapital oder Krypto stehen in deren Dateien.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `vortrag` | je Person `name`, `festgestellt` (verbleibender Verlustvortrag zum 31.12. des Vorjahres, laut Bescheid) und `bescheidVom`. Fehlt der Bescheid noch, `null`: Dann bleibt der Punkt offen, und `abgabe` sagt Nein. Ohne Vortrag `[]` |
+| `ruecktrag` | `betrag` und `ausJahr`, wenn ein Verlust aus einem der beiden nächsten Jahre hierher zurückgeht. Der Betrag ist nur der Teil für dieses Jahr, der Befehl [`verluste`](verlustedatei.md) teilt ihn auf. Sonst `null` |
+
+Endet das Jahr selbst mit Verlust, braucht es diesen Abschnitt nicht. Dann ist die Steuer 0 €, und die Ausgabe nennt den neuen Verlust. Zusammen mit Kapitalerträgen bricht das Programm ab.
+
 ## Was das Programm selbst entscheidet
 
 - **Kindergeld oder Freibetrag**, für jedes Kind einzeln, das älteste zuerst ([§ 31 EStG](https://www.gesetze-im-internet.de/estg/__31.html)).
@@ -228,7 +240,7 @@ Jeder Betrag wird zu deinen Gunsten auf volle Euro gerundet, so wie es die amtli
 | `weitereEinkuenfte` | Du hast privat GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte und Immobilien stehen in ihren eigenen Dateien. |
 | `weitererBetrieb` | Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft. |
 | `betriebsende` | Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben. |
-| `verluste` | Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto. |
+| `verluste` | Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll und nicht unter „verlustabzug“ steht. Ein Verlustvortrag in den Dateien zu Kapital oder Krypto zählt nicht. |
 | `alter` | Eine Person hatte spätestens am 1. Januar dieses Jahres ihren 64. Geburtstag, und bei ihr fehlt „geboren“ (Altersentlastungsbetrag). Steht „geboren“ dort, ist die Antwort false. |
 | `ohneRentenversicherung` | Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht, und auch nicht, wer das ganze Jahr im Ruhestand war oder nur wegen einer vollen Altersrente keine Beiträge mehr zahlt. |
 | `parteispenden` | Du hast in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, aus einem früheren Jahr ist noch ein Spendenbetrag übrig, oder du hast an eine Partei oder Wählervereinigung gezahlt, und es steht nicht in dieser Datei im Abschnitt „parteispenden“. |

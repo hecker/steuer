@@ -187,7 +187,6 @@ test("Jede Ausschlussfrage bricht bei ja ab und darf nicht fehlen", () => {
 });
 
 test("Was nicht passt, bricht ab", () => {
-  bricht(() => est(2025, "-100,00"), /Verlust/);
   bricht(() => est(2025, "10000,00", {}, { spenden: "2000,01" }), /über 20 %/);
   assert.equal(est(2025, "10000,00", {}, { spenden: "2000,00" }).uebrigeSonderausgaben.abziehbarCent, 200000);
   bricht(() => est(2025, "10000,00", {}, { kirchensteuer: { gezahlt: "10,00", erstattet: "20,00" } }), /mehr erstattet/);
@@ -409,7 +408,9 @@ test("Verlust aus Vermietung mindert den Lohn, Krypto zählt nach den Freigrenze
   // 609,10 - 10.000 = -9.390,90, aufgerundet
   const e = rechne(2025, { personen: [person({ anlagen: { ...MIT_LOHN, vermietung: [wohnung.objekt] } })] }, lohn(2025, "40000,00"), JSON.stringify(wohnung));
   assert.deepEqual([e.personen[0]?.vermietungCent, e.summeEinkuenfteCent], [-939100, 3877000 - 939100]);
-  bricht(() => rechne(2025, { personen: [person({ anlagen: { ...ANLAGEN, vermietung: [wohnung.objekt] } })] }, JSON.stringify(wohnung)), /zusammen einen Verlust/);
+  // Ohne Lohn bleibt der ganze Verlust übrig
+  const verlust = rechne(2025, { personen: [person({ anlagen: { ...ANLAGEN, vermietung: [wohnung.objekt] } })] }, JSON.stringify(wohnung));
+  assert.deepEqual([verlust.verluste?.neuerVerlustCent, verlust.zuVersteuernCent, verlust.einkommensteuerCent], [939100, 0, 0]);
   // 1.306 + 270, beides über den Freigrenzen
   const k = rechne(2026, { personen: [person({ name: "Mara Beispiel (erfunden)", anlagen: { ...ANLAGEN, krypto: true } })] }, lies("krypto-2026.json"));
   assert.equal(k.summeEinkuenfteCent, 157600);
@@ -1238,4 +1239,58 @@ test("Parteispenden: Nachweis, ausgeschlossene Partei, unbekannte Felder, Zeilen
   // Immer der volle Betrag
   assert.deepEqual(zeilen(2025), [[7, "127", "9000"], [8, "129", "20"]]);
   assert.deepEqual(zeilen(2026), [[null, null, "9000"], [null, null, "20"]]);
+});
+
+const vortrag = (name: string, festgestellt: string, bescheidVom: string | null = "2025-06-02"): Felder => ({ name, festgestellt, bescheidVom });
+const verlustabzug = (vortraege: Felder[], ruecktrag: Felder | null = null): Felder => ({ verlustabzug: { vortrag: vortraege, ruecktrag } });
+
+test("Verlustvortrag: voll bis 1 Mio. €, darüber 70 %, vor den Sonderausgaben", () => {
+  // 50.000 - 20.000 - 36 Pauschbetrag = 29.964. z = 1,2521: (176,64 z + 2.397) z + 1.015,13 = 4.293,34
+  const e = est(2025, "50000,00", {}, verlustabzug([vortrag("Ada", "20000,00")]));
+  assert.deepEqual([e.verluste?.vortragAbzugCent, e.zuVersteuernCent, e.tariflicheSteuerCent], [2000000, 2996400, 429300]);
+  assert.equal(e.verluste?.personen[0]?.vortragJahresendeCent, 0);
+  assert.ok(e.hinweise.some((h) => h.includes("§ 56 Satz 2 EStDV")));
+  assert.ok(e.eintragungen.some((x) => x.formular === "Anlage Sonstiges" && x.zeile === 17));
+  const mit = (gewinn: string) => est(2025, gewinn, {}, verlustabzug([vortrag("Ada", "2000000,00")])).verluste;
+  assert.equal(mit("1000000,00")?.vortragAbzugCent, 100000000);
+  // 1.000.000 + 70 % von 500.000, übrig 650.000
+  assert.deepEqual([mit("1500000,00")?.vortragAbzugCent, mit("1500000,00")?.personen[0]?.vortragJahresendeCent], [135000000, 65000000]);
+});
+
+test("Paar: amtliches Beispiel in H 10d EStH", () => {
+  const e = rechne(2025, {
+    veranlagung: "zusammen", personen: [person({ anlagen: { ...ANLAGEN, betrieb: "A" } }), person({ name: "Ben", anlagen: { ...ANLAGEN, betrieb: "B" } })],
+    ...verlustabzug([vortrag("Ada", "6000000,00"), vortrag("Ben", "2000000,00")]),
+  }, betrieb(2025, "2400000,00", FREI, "A"), betrieb(2025, "900000,00", FREI, "B"));
+  // 2.000.000 + 70 % von 1.300.000 = 2.910.000, geteilt 6 zu 2
+  assert.equal(e.verluste?.vortragAbzugCent, 291000000);
+  assert.deepEqual(e.verluste?.personen.map((p) => [p.abgezogenCent, p.vortragJahresendeCent]), [[218250000, 381750000], [72750000, 127250000]]);
+});
+
+test("Verlustjahr: Steuer 0, der Verlust geht ohne Abzug von Sonderausgaben weiter", () => {
+  const e = est(2025, "-8000,00", {}, { spenden: "0,00", ...verlustabzug([vortrag("Ada", "500,00")]) });
+  assert.deepEqual([e.verluste?.neuerVerlustCent, e.zuVersteuernCent, e.einkommensteuerCent, e.verluste?.personen[0]?.vortragJahresendeCent], [800000, 0, 0, 850000]);
+  assert.ok(e.hinweise.some((h) => h.includes("„verluste“")));
+});
+
+test("Verlustrücktrag aus einem späteren Jahr", () => {
+  // 50.000 - 20.000 wie beim Vortrag
+  const e = est(2025, "50000,00", {}, verlustabzug([], { betrag: "20000,00", ausJahr: 2027 }));
+  assert.deepEqual([e.verluste?.ruecktragAbzugCent, e.tariflicheSteuerCent], [2000000, 429300]);
+  const ab = (gewinn: string, betrag: string, v: Felder[] = [], ausJahr = 2026) => () => est(2025, gewinn, {}, verlustabzug(v, { betrag, ausJahr }));
+  bricht(ab("50000,00", "50000,01"), /mehr, als 2025 abgezogen werden kann/);
+  bricht(ab("2000000,00", "1000000,01"), /Höchstens 1\.000\.000,00/);
+  bricht(ab("50000,00", "20000,00", [], 2028), /ausJahr/);
+  // Beide passen genau, ein Cent mehr nicht
+  assert.equal(ab("50000,00", "20000,00", [vortrag("Ada", "30000,00")])().zuVersteuernCent, 0);
+  bricht(ab("50000,00", "20000,00", [vortrag("Ada", "30000,01")]), /zusammen nicht Platz/);
+});
+
+test("Verlust ohne Bescheid bleibt offen, mit Kapitalerträgen bricht er ab", () => {
+  const offen = (vom: string | null) => est(2025, "50000,00", {}, verlustabzug([vortrag("Ada", "100,00", vom)])).offen.filter((o) => o.includes("Verlustvortrag"));
+  assert.equal(offen(null).length, 1);
+  assert.equal(offen("2025-01-01").length, 0);
+  bricht(() => offen("2024-12-31"), /kann nicht den Verlust zum 31\.12\.2024 feststellen/);
+  bricht(() => rechne(2026, { personen: [person({ name: "Kim Beispiel (erfunden)", anlagen: { ...mitBetrieb, kapital: true } })], ...verlustabzug([vortrag("Kim Beispiel (erfunden)", "100,00", "2026-05-05")]) }, betrieb(2026, "60000,00"), lies("anlage-kap-2026.json")), /Verlust/);
+  bricht(() => est(2025, "50000,00", {}, verlustabzug([vortrag("Adda", "100,00")])), /Adda/);
 });

@@ -21,6 +21,7 @@ import { krankengeldHinweise, pflichtMitRente, rentenvorsorge } from "./ruhestan
 import type { Feststellung } from "../feststellung/feststellung.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
+import { type EstVerluste, rechneVerluste, verlustEintragungen, verlustHinweise, verlustOffen, verlustRechenweg } from "./verluste.ts";
 import { type Bereich, kirchensteuerAnstieg, kirchgeldMoeglichAb } from "./kirchensteuer.ts";
 import { type EstParteispenden, ermaessigungParteispenden, parteispenden, parteispendenHinweise, parteispendenRechenweg } from "./parteispenden.ts";
 import { ab, auf, einkunft } from "./runden.ts";
@@ -77,7 +78,10 @@ interface Lauf {
   altersentlastung: Altersentlastung[];
   altersentlastungCent: Cent;
   alleinerziehendCent: Cent;
+  /** Negativ in einem Jahr mit Verlust */
   gesamtbetragCent: Cent;
+  /** Verluste aus anderen Jahren und neuer Verlust (§ 10d EStG). null: weder noch */
+  verluste: EstVerluste | null;
   /** Mindestens der Pauschbetrag */
   uebrigeSonderausgaben: { spendenCent: Cent; /** § 10b Abs. 2 EStG */ parteispendenCent: Cent; kirchensteuerCent: Cent; betreuungCent: Cent; schulgeldCent: Cent; pauschbetrag: boolean; abziehbarCent: Cent };
   belastungen: EstBelastungen;
@@ -298,18 +302,21 @@ function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang
   const splitting = a.veranlagung === "zusammen";
   const ohneKapital = summe(personen.flatMap(einzelne));
   const summeEinkuenfteCent = ohneKapital + (kapital?.einkuenfteCent ?? 0);
-  if (ohneKapital < 0) throw new SteuernFehler("Die Einkünfte ergeben zusammen einen Verlust. Er kann in andere Jahre übertragen werden (§ 10d EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
+  // Ein Verlust wird nicht um Entlastungsbeträge erhöht (R 10d Abs. 1 EStR).
+  const verlustjahr = ohneKapital < 0;
   // Kapitalerträge zählen nur im normalen Tarif mit (R 24a Abs. 1 Satz 2 EStR).
-  const entlastung = anlagen.flatMap((p, i) => {
+  const entlastung = verlustjahr ? [] : anlagen.flatMap((p, i) => {
     const werte = personen[i];
     return werte ? altersentlastung(werte.name, p.person.geboren, jahr, p.lohn?.aktivlohnCent ?? 0, ohneLohnUndRente(werte) + (p.kapital ? kapital?.einkuenfteCent ?? 0 : 0)) ?? [] : [];
   });
-  const altersentlastungCent = Math.min(summe(entlastung.map((x) => x.betragCent)), summeEinkuenfteCent);
-  const alleinerziehendCent = Math.min(entlastungsbetrag(a.kinder, w), summeEinkuenfteCent - altersentlastungCent);
+  const altersentlastungCent = verlustjahr ? 0 : Math.min(summe(entlastung.map((x) => x.betragCent)), summeEinkuenfteCent);
+  const alleinerziehendCent = verlustjahr ? 0 : Math.min(entlastungsbetrag(a.kinder, w), summeEinkuenfteCent - altersentlastungCent);
   const gesamtbetragCent = summeEinkuenfteCent - altersentlastungCent - alleinerziehendCent;
+  // Der Abzug mindert nicht den Gesamtbetrag der Einkünfte: Grenzen für Spenden und Belastungen bleiben gleich (§ 2 Abs. 3 und 4 EStG).
+  const verluste = rechneVerluste(a, gesamtbetragCent, personen.map((p) => summe(einzelne(p))));
 
   const spendenCent = auf(a.spenden);
-  const spendenHoechstens = abgerundet(gesamtbetragCent, w.wert("spendenGrenze"), 1);
+  const spendenHoechstens = abgerundet(Math.max(gesamtbetragCent, 0), w.wert("spendenGrenze"), 1);
   if (spendenCent > spendenHoechstens) throw new SteuernFehler(`Die Spenden liegen über ${w.wert("spendenGrenze")} % der Einkünfte (${alsText(spendenHoechstens)}). Der Rest geht in spätere Jahre über (§ 10b Abs. 1 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.`);
   // Im normalen Tarif ist auch die Kirchensteuer auf Kapitalerträge abziehbar (§ 10 Abs. 1 Nr. 4 EStG, BMF zur Abgeltungsteuer, Rn. 150).
   const kirchensteuerCent = auf(a.kirchensteuer.gezahlt + (kapital?.kirchensteuerCent ?? 0)) - ab(a.kirchensteuer.erstattet);
@@ -322,7 +329,7 @@ function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang
   const uebrige = Math.max(gezahlt, pausch);
 
   const b = belastungen(a, gesamtbetragCent, w);
-  const einkommenCent = gesamtbetragCent - v.altersvorsorge.abziehbarCent - v.sonstigeVorsorge.abziehbarCent - (av?.abzugCent ?? 0) - uebrige - b.abziehbarCent - b.pauschbetraegeCent - summe(denkmal.map((d) => d.abzugCent));
+  const einkommenCent = gesamtbetragCent - (verluste?.vortragAbzugCent ?? 0) - (verluste?.ruecktragAbzugCent ?? 0) - v.altersvorsorge.abziehbarCent - v.sonstigeVorsorge.abziehbarCent - (av?.abzugCent ?? 0) - uebrige - b.abziehbarCent - b.pauschbetraegeCent - summe(denkmal.map((d) => d.abzugCent));
   const neben = personen.some((p) => p.lohnCent !== null) ? summe(personen.map((p) => ohneLohnUndRente(p) + (p.renteCent ?? 0))) : 0;
   // Kapitalerträge im Tarif sind hier keine Nebeneinkünfte. Was wegen ihnen an Altersentlastung dazukommt, entfällt nicht auf die Nebeneinkünfte.
   const ueberLohn = (je: readonly Altersentlastung[]): Cent => summe(je.map((x) => Math.max(0, x.betragCent - x.lohnanteilCent)));
@@ -366,7 +373,7 @@ function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang
   const mitAllenFreibetraegen = vorKindern - summe(kinder.map((k) => k.freibetragCent));
   const soli = ermaessigt(mitAllenFreibetraegen, kapital?.ohne.anrechnungenSoli, kapital?.ohne.tariflichMitFreibetraegenCent ?? 0);
   return {
-    summeEinkuenfteCent, altersentlastung: entlastung, altersentlastungCent, nebeneinkuenfteCent: Math.max(0, neben - nebenEntlastung), alleinerziehendCent, gesamtbetragCent, kirchensteuerBasisCent: soli.fuerKirche + (av?.zulageCent ?? 0), kirchgeldEinkommenCent: ab(Math.max(mitAllenFreibetraegen, 0)), tariflichMitFreibetraegenCent: soli.tariflich,
+    summeEinkuenfteCent, altersentlastung: entlastung, altersentlastungCent, nebeneinkuenfteCent: Math.max(0, neben - nebenEntlastung), alleinerziehendCent, gesamtbetragCent, verluste, kirchensteuerBasisCent: soli.fuerKirche + (av?.zulageCent ?? 0), kirchgeldEinkommenCent: ab(Math.max(mitAllenFreibetraegen, 0)), tariflichMitFreibetraegenCent: soli.tariflich,
     uebrigeSonderausgaben: { spendenCent, parteispendenCent, kirchensteuerCent, betreuungCent, schulgeldCent, pauschbetrag: gezahlt <= pausch, abziehbarCent: uebrige },
     belastungen: b, einkommenCent, haerteausgleichCent, kinder, zuVersteuernCent,
     progression: e.satz === null ? null : { lohnersatzCent: ersatz, auslandCent: frei, satz: e.satz },
@@ -477,6 +484,9 @@ function berechne(a: Einkommensteuerangaben, anlagenTexte: readonly string[], he
   const festSoli = k ? abgerundet(festSteuer, w.wert("soliSatz"), 1) : 0;
   const kirche = k?.kirchensteuer ?? null;
   const festKirche = kirche ? prozent(festSteuer, kirche.satz) : 0;
+  const verlustjahr = summe(personen.flatMap(einzelne)) < 0;
+  if (k && (verlustjahr || a.verlustabzug)) throw new SteuernFehler(`${verlustjahr ? "Die Einkünfte ergeben zusammen einen Verlust" : "Es gibt einen Verlust aus einem anderen Jahr"}, und es gibt Kapitalerträge. Ob der normale Tarif dann günstiger ist, hängt davon ab, wie viel Verlust er verbraucht (§ 32d Abs. 6, § 10d EStG). Das wird nicht unterstützt. Hat die Bank von allen Erträgen Steuer einbehalten und willst du daran nichts ändern, lass die Datei zur Anlage KAP weg und setz „kapital“ auf false. Sonst bitte an eine Steuerberatung wenden.`);
+  if (verlustjahr && personen.some((p) => p.ausland.length > 0)) throw new SteuernFehler("Die Einkünfte ergeben zusammen einen Verlust, und es gibt Einkünfte aus dem Ausland. Wie sie zusammen zählen, wird nicht unterstützt (§ 2a, § 10d EStG). Bitte an eine Steuerberatung wenden.");
   const mitglieder = a.personen.filter((p) => p.kirchensteuerpflichtig);
   const mitglied = mitglieder.length === 1 ? mitglieder[0] : undefined;
   // Zwei Mitglieder mit verschiedenen Ländern können verschiedene Sätze haben.
@@ -546,14 +556,14 @@ function berechne(a: Einkommensteuerangaben, anlagenTexte: readonly string[], he
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0), ...(imTarif && !ersparnisGenau ? { ersparnisMindestens: true as const } : {}) };
   const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, kirchensteuerBasisCent: _basis, kirchgeldEinkommenCent: _kirchgeld, tariflichMitFreibetraegenCent: _tariflich, nebeneinkuenfteCent: _neben, parteispendenGekappt: _gekappt, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
-    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...nichtZugeordnet], offen: [...nichtZugeordnet, ...offenePunkte(anlagen, steuern), ...(av?.offen ?? [])], personen, denkmal,
+    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...nichtZugeordnet], offen: [...nichtZugeordnet, ...offenePunkte(anlagen, steuern), ...verlustOffen(lauf.verluste, jahr), ...(av?.offen ?? [])], personen, denkmal,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
     gewerbesteuer: steuern, parteispenden: partei, anlageAv: entscheidung, kapital, kirchensteuerKapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest + kirchenrest },
     abgabefrist: fristSteuererklaerungen(jahr),
     pflichtgruende: pflicht,
     freiwilligBis: nurLohn && pflicht.length === 0 ? `${jahr + w.wert("antragsfrist")}-12-31` as Tag : null,
-    eintragungen: [...eintragungen(a, betriebe, anteile, imTarif && kap ? kap.person : null, w, anlagen.map((p) => p.rente?.vorsorge ?? null)), ...auslandEintragungen(personen, jahr), ...eigenheimEintragungen(denkmal, jahr), ...(av?.ausfuellhilfe ?? [])],
+    eintragungen: [...eintragungen(a, betriebe, anteile, imTarif && kap ? kap.person : null, w, anlagen.map((p) => p.rente?.vorsorge ?? null)), ...auslandEintragungen(personen, jahr), ...eigenheimEintragungen(denkmal, jahr), ...verlustEintragungen(lauf.verluste, jahr), ...(av?.ausfuellhilfe ?? [])],
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
   };
   // Auch die Wege, die am Ende nicht zählen: Sie entscheiden mit, was günstiger ist.
@@ -581,6 +591,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
   });
   for (const x of e.altersentlastung) weg.push(`${wer(x.name)}Altersentlastungsbetrag: ${String(x.satz).replace(".", ",")} % von ${alsText(x.grundlageCent)}, höchstens ${alsText(x.hoechstensCent)}, ergibt ${alsText(x.betragCent)}. Maßgebend ist das Jahr ${x.jahr}, Renten und Pensionen zählen nicht mit (§ 24a EStG).`);
   if (e.alleinerziehendCent > 0) weg.push(`Entlastungsbetrag für Alleinerziehende: ${alsText(e.alleinerziehendCent)} (§ 24b EStG).`);
+  weg.push(...verlustRechenweg(e.verluste, e.jahr, zusammen));
   if (alter.beitraegeCent > 0) weg.push(`Altersvorsorge: gezahlt ${alsText(alter.beitraegeCent)}, Höchstbetrag ${alsText(alter.hoechstensCent)}${alter.arbeitgeberCent > 0 ? `, abzüglich des steuerfreien Anteils der Arbeitgeber ${alsText(alter.arbeitgeberCent)}` : ""}: abziehbar ${alsText(alter.abziehbarCent)} (§ 10 Abs. 3 EStG).`);
   if (v.gekuerztCent > 0) weg.push(`Krankenversicherung mit Krankengeld: ${w.wert("krankengeldKuerzung")} % sind kein Basisschutz, das sind ${alsText(v.gekuerztCent)}. Sie zählen zu den weiteren Versicherungen (§ 10 Abs. 1 Nr. 3 und 3a EStG).`);
   weg.push(s.basisCent >= s.hoechstensCent
@@ -718,6 +729,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...(anlagen.some((p) => p.krypto) ? [anlageSoHinweis(e.jahr)] : []),
     ...(anlagen.some((p) => p.lohn || p.rente || p.kapital || p.krypto || p.immobilienverkauf || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, R, KAP, KAP-INV, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-r“, „anlage-kap“, „anlage-v“, „krypto“ und „immobilienverkauf“."] : []),
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
+    ...verlustHinweise(e.verluste, e.jahr),
     ...auslandHinweise(e, ausland),
     ...eigenheimHinweise(e.denkmal, e.jahr, e.einkommenCent),
     ...parteispendenHinweise(e.parteispenden, e.ermaessigungParteispendenCent, anlagen.some((p) => p.betrieb || p.beteiligungen.length > 0)),

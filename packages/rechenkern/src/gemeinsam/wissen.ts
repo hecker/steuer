@@ -104,6 +104,10 @@ import wegzug2027 from "../../wissen/2027/wegzug.json" with { type: "json" };
 import immobilienkauf2027 from "../../wissen/2027/immobilienkauf.json" with { type: "json" };
 import vermietung2025 from "../../wissen/2025/vermietung.json" with { type: "json" };
 import vermietung2026 from "../../wissen/2026/vermietung.json" with { type: "json" };
+import verluste2025 from "../../wissen/2025/verluste.json" with { type: "json" };
+import verluste2027 from "../../wissen/2027/verluste.json" with { type: "json" };
+import vorjahressteuer2023 from "../../wissen/2023/vorjahressteuer.json" with { type: "json" };
+import vorjahressteuer2024 from "../../wissen/2024/vorjahressteuer.json" with { type: "json" };
 import verspaetung2026 from "../../wissen/2026/verspaetung.json" with { type: "json" };
 import immobilienverkauf2025 from "../../wissen/2025/immobilienverkauf.json" with { type: "json" };
 import immobilienverkauf2027 from "../../wissen/2027/immobilienverkauf.json" with { type: "json" };
@@ -289,6 +293,10 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...freibetragAnteile2027, jahr: 2025 }, { ...freibetragAnteile2027, jahr: 2026 }, freibetragAnteile2027,
   // Nur für Jahre ohne eigenes Wissen zur Einkommensteuer.
   steuertarif2027,
+  // Das Recht ist für alle drei Verlustjahre gleich. 2025 steht allein, weil nur dafür die Formularzeilen belegt sind.
+  verluste2025, { ...verluste2027, jahr: 2026 }, verluste2027,
+  // Nur Tarif und Steuersatz für den Verlustrücktrag. Erklärungen für diese Jahre rechnet das Programm nicht.
+  vorjahressteuer2023, vorjahressteuer2024,
   { ...beteiligungswechsel2027, jahr: 2025 }, { ...beteiligungswechsel2027, jahr: 2026 }, beteiligungswechsel2027,
   // Fristen und Grenzen gelten für 2025 bis 2027 gleich.
   { ...erbfall2027, jahr: 2025 }, { ...erbfall2027, jahr: 2026 }, erbfall2027,
@@ -366,7 +374,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   buecher: "Journal und Konten", datev: "Buchungsstapel im DATEV-Format",
   vermietung: "Anlage V", immobilienkauf: "Immobilienkauf",
   ausland: "Einkünfte aus dem Ausland",
-  verspaetung: "Verspätete Steuererklärung",
+  verspaetung: "Verspätete Steuererklärung", verluste: "Verluste", vorjahressteuer: "Steuersätze für den Verlustrücktrag",
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",

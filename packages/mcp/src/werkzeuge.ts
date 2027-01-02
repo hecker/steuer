@@ -90,6 +90,10 @@ const BEFEHLE: readonly Werkzeug[] = [
     felder: { datei: datei("Verkaufsdatei (JSON)"), anlage: { type: "array", description: "Nur wenn die Holding die Anteile aus einer Einbringung hat: die Anteilstauschdatei (JSON), genau eine, Pfad ab dem freigegebenen Ordner" } },
   },
   { name: "beteiligungswechsel", titel: "Investoren und alte Verluste", beschreibung: "Anteile nach Verkauf oder Kapitalerhöhung einer GmbH oder UG und was aus ihren alten Verlusten wird (§§ 8c, 8d KStG).", felder: { datei: datei("Beteiligungsdatei (JSON)") } },
+  {
+    name: "verluste", titel: "Verluste nutzen", beschreibung: "Was ein Verlust einer Person oder GmbH aus den beiden Vorjahren zurückbringt, was für später bleibt, der Vergleich mit dem Verzicht auf den Rücktrag, und ob ein Verlust aus dem Bescheid in der Erklärung fehlt. Keine Empfehlung.",
+    felder: { datei: datei("Verlustdatei (JSON)"), anlage: { type: "array", description: "Zum Vergleich mit dem Bescheid: Einkommensteuer-, Gewerbesteuer-, Abschluss- oder Holdingdatei (JSON), Pfade ab dem freigegebenen Ordner" } },
+  },
   { name: "anlage-v", titel: "Anlage V", beschreibung: "Überschuss aus der Vermietung von Wohnungen, Häusern und Ferienwohnungen (Airbnb) in Deutschland und, außer Ferienwohnungen, in einigen anderen Staaten: ein Objekt oder mehrere mit Summe, aufgeteilten Darlehen, gemeinsamem Eigentum von Ehepaaren und Vergleich mit dem Vorjahr.", felder: { datei: datei("Vermietungsdatei (JSON)") } },
   { name: "krypto", titel: "Krypto im Privatvermögen", beschreibung: "Gewinne aus Verkauf, Tausch und Bezahlen mit Kryptowerten, Staking, Haltefrist und Freigrenzen für ein Jahr.", felder: { datei: datei("Kryptodatei (JSON)"), jahr: { type: "string", pflicht: true, description: "Steuerjahr, z. B. 2026", muster: "^\\d{4}$" } } },
   { name: "finanzierungsvergleich", titel: "Geld von den Eltern für die Holding", beschreibung: "Vergleicht Darlehen und Schenkung, an das Kind oder direkt an seine Holding, mit Zinsen, Steuern, Fristen und Risiken und mit Annahmen des Menschen. Keine Empfehlung.", felder: { datei: datei("Datei für Geld von den Eltern (JSON)") } },

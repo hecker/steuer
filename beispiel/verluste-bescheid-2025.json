@@ -1,0 +1,20 @@
+{
+  "format": "steuern-verluste/1",
+  "name": "Muster Kranichsee Beteiligungen GmbH",
+  "art": "gesellschaft",
+  "festgestellt": [
+    {
+      "steuer": "koerperschaftsteuer",
+      "zumEnde": 2025,
+      "betrag": "14200,00",
+      "bescheidVom": "2026-09-14"
+    },
+    {
+      "steuer": "gewerbesteuer",
+      "zumEnde": 2025,
+      "betrag": "14200,00",
+      "bescheidVom": "2026-09-14"
+    }
+  ],
+  "ruecktrag": null
+}

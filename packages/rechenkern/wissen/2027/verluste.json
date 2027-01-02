@@ -1,0 +1,28 @@
+{
+  "jahr": 2027,
+  "thema": "verluste",
+  "quellen": {
+    "estg10d": {"titel": "§ 10d EStG", "url": "https://www.gesetze-im-internet.de/estg/__10d.html", "geprueft": "2027-01-02"},
+    "estg52": {"titel": "§ 52 EStG", "url": "https://www.gesetze-im-internet.de/estg/__52.html", "geprueft": "2027-01-02", "hinweis": "Abs. 18c: Zwei Jahre Rücktrag gelten seit 2022, die 70 % beim Vortrag erstmals 2024."},
+    "r10d": {"titel": "R 10d EStR und H 10d, Amtliches Einkommensteuer-Handbuch 2025", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/5-Sonderausgaben-10-10g/Paragraf-10d/inhalt.html", "geprueft": "2027-01-02"},
+    "estdv56": {"titel": "§ 56 EStDV", "url": "https://www.gesetze-im-internet.de/estdv_1955/__56.html", "geprueft": "2027-01-02"},
+    "estdv62d": {"titel": "§ 62d EStDV", "url": "https://www.gesetze-im-internet.de/estdv_1955/__62d.html", "geprueft": "2027-01-02"},
+    "gewstg10a": {"titel": "§ 10a GewStG", "url": "https://www.gesetze-im-internet.de/gewstg/__10a.html", "geprueft": "2027-01-02"},
+    "kstg8": {"titel": "§ 8 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__8.html", "geprueft": "2027-01-02"},
+    "kstg10": {"titel": "§ 10 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__10.html", "geprueft": "2027-01-02"},
+    "ao169": {"titel": "§ 169 AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__169.html", "geprueft": "2027-01-02"},
+    "ao108": {"titel": "§ 108 AO und Anwendungserlass", "url": "https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Dritter-Teil/Erster-Abschnitt/Vierter-Unterabschnitt/Paragraf-108/inhalt.html", "geprueft": "2027-01-02", "hinweis": "Abs. 3 gilt auch für das Ende der Festsetzungsfrist."},
+    "ao233a": {"titel": "§ 233a AO", "url": "https://www.gesetze-im-internet.de/ao_1977/__233a.html", "geprueft": "2027-01-02"}
+  },
+  "werte": {
+    "vortragSockel": {"wert": 100000000, "einheit": "Cent", "text": "Verlustvortrag bei der Einkommensteuer: bis zu diesem Gesamtbetrag der Einkünfte voll abziehbar, bei Zusammenveranlagung das Doppelte", "quelle": "estg10d", "stelle": "Abs. 2 Satz 1 und 2", "geprueft": "2027-01-02", "status": "belegt"},
+    "vortragDarueber": {"wert": 70, "einheit": "Prozent", "text": "Verlustvortrag: abziehbarer Teil über dem Sockel", "quelle": "estg10d", "stelle": "Abs. 2 Satz 1; § 52 Abs. 18c EStG", "geprueft": "2027-01-02", "status": "belegt"},
+    "ruecktragHoechst": {"wert": 100000000, "einheit": "Cent", "text": "Verlustrücktrag: Höchstbetrag, bei Zusammenveranlagung das Doppelte", "quelle": "estg10d", "stelle": "Abs. 1 Satz 1; R 10d Abs. 2 EStR", "geprueft": "2027-01-02", "status": "belegt"},
+    "ruecktragJahre": {"wert": 2, "einheit": "Jahre", "text": "Verlustrücktrag: so viele Jahre zurück, zuerst das Vorjahr", "quelle": "estg10d", "stelle": "Abs. 1 Satz 1 und 2", "geprueft": "2027-01-02", "status": "belegt"},
+    "festsetzungsfrist": {"wert": 4, "einheit": "Jahre", "text": "Solange kann das Finanzamt die Steuer des Verlustjahres festsetzen. Vorher endet auch die Frist für die Vorjahre nicht", "quelle": "ao169", "stelle": "Abs. 2 Satz 1 Nr. 2; § 10d Abs. 1 Satz 5 EStG", "geprueft": "2027-01-02", "status": "belegt"},
+    "zinslauf": {"wert": 15, "einheit": "Monate", "text": "Zinsen auf die Erstattung aus dem Rücktrag laufen erst so lange nach Ende des Verlustjahres", "quelle": "ao233a", "stelle": "Abs. 2 und 2a", "geprueft": "2027-01-02", "status": "belegt"},
+    "hoechstbetragJeJahr": {"wert": null, "einheit": "", "text": "Ob der Höchstbetrag für beide Vorjahre zusammen gilt oder für jedes einzeln, steht nicht ausdrücklich im Gesetz. Das Programm nimmt ihn einmal für beide zusammen.", "quelle": "estg10d", "stelle": "Abs. 1 Satz 1 und 2", "geprueft": "2027-01-02", "status": "offen"},
+    "reihenfolge": {"wert": null, "einheit": "", "text": "In welcher Reihenfolge Rücktrag und Vortrag abgezogen werden, wenn beide im selben Jahr nicht ganz Platz haben, ist amtlich nicht belegt. Dann bricht das Programm ab.", "quelle": "estg10d", "stelle": "Abs. 1 und 2", "geprueft": "2027-01-02", "status": "offen"}
+  },
+  "zeilen": {}
+}

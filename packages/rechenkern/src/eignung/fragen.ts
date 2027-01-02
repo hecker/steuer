@@ -87,6 +87,7 @@ export const EINSTIEG: readonly { bereich: string; frage: string; auswahl: reado
     { text: "Ich bin zu spät dran", themen: ["verspaetet"] },
     { text: "Es fragt nach oder will prüfen", themen: ["pruefung"] },
     { text: "Meine Vorauszahlungen sind zu hoch", themen: ["vorauszahlungen"] },
+    { text: "Ich oder meine GmbH hatte einen Verlust, der in einem anderen Jahr Steuern senken soll", themen: ["verluste"] },
     { text: "Ich will vor der Abgabe prüfen, ob etwas fehlt", themen: ["abgabe"] },
   ] },
 ];
@@ -165,6 +166,7 @@ export const NUR_HINWEIS: Deckt = {
   konto: ["Vorgemerkte", "Einzelbeträge", "Mehrere CSV", "Ob eine Buchung", "PDF direkt"],
   anteilstausch: ["Bewertung der GmbH", "Deine persönliche Steuer", "Verträge, Beschlüsse"],
   firmenverkauf: ["Steuerermäßigungen", "Steuer des Gründers", "Kirchensteuer, Zinsen", "Grunderwerbsteuer", "Prüfen, ob"],
+  verluste: ["Ob du", "Kirchensteuer:", "Die Erstattung aus", "Was aus Verlusten", "Zinsen auf"],
   beteiligungswechsel: ["Entscheiden, ob", "Wert der GmbH", "Wandeldarlehen und", "Nutzen alter", "Beschlüsse, Verträge"],
   "anlage-v": ["Umbauten"],
   krypto: ["Verkäufe ab 2027", "Die Einkommensteuer selbst", "Zeilen der Anlage SO", "Verrechnung mit Verlusten"],
@@ -222,7 +224,7 @@ export const BLOECKE: readonly Block[] = [
     p("KG, OHG, Partnerschaft, Erbengemeinschaft, geschlossener Fonds oder andere Gemeinschaft. Eine GbR zählt nur, wenn du für sie hier keine Feststellungserklärung rechnest", { est: ["Private Verkäufe", "Eine Person hat zwei"], euer: ["KG, OHG"], gewerbesteuer: ["KG, OHG"] }),
     p("Land- und Forstwirtschaft", { est: ["Private Verkäufe", "Eine Person hat zwei"], ustva: ["Umsätze zu 0 %"], "ust-jahr": ["Trifft mindestens eins"], fristen: ["Land- und Forstwirte"], verspaetet: ["Du hast Einkünfte aus Land"], uebersicht: ["Einkünfte aus Land"], feststellung: ["Gemeinsame Einkünfte"] }, "landUndForst"),
     p("Zinsen, Dividenden oder Kursgewinne ohne Abzug deutscher Steuer, und du machst dafür keine Anlage KAP", { est: ["Du hattest Zinsen", "Es gibt Zinsen, Dividenden"] }),
-    p("Das Jahr endet insgesamt mit Verlust, oder ein Verlust aus einem anderen Jahr soll zählen. Ein Verlustvortrag aus Kapital oder Krypto in der Datei zählt nicht", { est: ["Verluste aus anderen", "Es gibt einen Verlust"] }),
+    p("Das Jahr endet insgesamt mit Verlust, oder ein Verlust aus einem anderen Jahr soll zählen, und dazu kommt eins davon: eine Anlage KAP, Einkünfte aus dem Ausland, oder Verluste aus früheren und aus späteren Jahren zugleich. Ein Verlustvortrag aus Kapital oder Krypto in der Datei zählt nicht", { est: ["Verluste aus anderen", "Verlustvortrag und Verlustrücktrag", "Es gibt einen Verlust"] }),
     p("Jemand hat dir Steuer abgezogen, die in keiner Datei steht, z. B. Bauabzugsteuer", { est: ["Von deinen Einnahmen"] }),
   ] },
   { id: "familie", titel: "Familie", punkte: [
@@ -574,6 +576,15 @@ export const BLOECKE: readonly Block[] = [
     ["Sie gehören zu einem Betrieb, sind geschenkt oder geerbt, oder kamen verbilligt vom Arbeitgeber", "Die Anteile gehören", "Die Anteile sind", "Die Anteile kamen verbilligt"],
     ["Sie stammen aus einer Einbringung, Abspaltung oder Umwandlung. Verkauft deine Holding Anteile aus einem Anteilstausch, zählt das nicht", "Die Anteile kamen aus", "Die Holding hat Anteile"],
   ], "verkaufte-anteile"),
+  nur("verluste", "Der Verlust", [
+    ["Im Verlust steckt einer aus Kapital, privaten Verkäufen wie Krypto oder Immobilien, sonstigen Leistungen, Termingeschäften, einem Steuersparmodell oder dem Ausland", "Im Verlust steckt", "Verluste, die nur"],
+    ["In einem der beiden Jahre davor wurde schon ein Verlust abgezogen, oder ein weiterer soll dorthin", "In einem der Vorjahre soll", "Vorjahre mit schon"],
+    ["Person: Seit dem vorletzten Jahr geheiratet, getrennt, verwitwet oder anders veranlagt", "Ihr habt in den Jahren"],
+    ["Person: In einem der Steuerbescheide stehen Kapitalerträge, ausländische Steuer, angerechnete Gewerbesteuer, Elterngeld oder eine Abfindung", "In einem der Jahre stehen", "Vorjahre, deren Steuer"],
+    ["Person: Das Finanzamt hat in einem der Vorjahre Kinderfreibeträge oder Riester-Beiträge abgezogen", "In einem der Vorjahre hat"],
+    ["GmbH oder UG: In den letzten Jahren haben zusammen mehr als 50 % der Anteile den Besitzer gewechselt oder kamen neu dazu", "Seit Beginn des ersten"],
+    ["GmbH oder UG: aufgelöst, mit Gewinnabführungsvertrag, Umwandlung, anderem Geschäftsjahr oder Verlust nach § 8d KStG", "Die Gesellschaft ist aufgelöst", "Es gibt einen Gewinnabführung"],
+  ]),
   nur("beteiligungswechsel", "Alte und neue Gesellschafter", [
     ["Ein Gesellschafter ist selbst eine Firma, und dort wechselt der Besitzer oder hat in den letzten fünf Jahren gewechselt, oder Anteile gehen innerhalb einer Firmengruppe über", "Bei einem Gesellschafter", "Anteile gehen"],
     ["Der Einstieg soll die GmbH vor der Pleite retten", "Der Einstieg"],

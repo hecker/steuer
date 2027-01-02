@@ -30,6 +30,7 @@
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
+| **Verluste: Rücktrag in die beiden Vorjahre, Vortrag in spätere Jahre, Vergleich mit dem Verzicht und mit dem Bescheid** | Personen und Paare mit einem Verlust bei der Einkommensteuer, GmbH und UG, dazu der Gewerbeverlust | 2025, 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung von Wohnungen, Häusern und Ferienwohnungen, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen** | Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen | 2027 |
@@ -181,7 +182,8 @@
 - Renten aus privaten Versicherungen, Riester, Pensionskasse, Pensionsfonds und Direktversicherung (Anlage R-AV/bAV), Renten aus dem Ausland und Nachzahlungen für mehrere Jahre
 - Beiträge zur gesetzlichen Krankenversicherung aus einem Job vor der vollen Rente oder Pension und aus einem Job daneben im selben Jahr: Nur die aus der Zeit davor werden um 4 % für das Krankengeld gekürzt, die Datei kann sie nicht trennen
 - Steuerfreier Lohn nach der Regelaltersgrenze ab 2026 (§ 3 Nr. 21 EStG)
-- Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)
+- Verluste aus anderen Jahren oder ein Jahr, das insgesamt mit Verlust endet, zusammen mit Kapitalerträgen in der Datei, und ein solches Verlustjahr mit Einkünften aus dem Ausland (§ 10d EStG)
+- Verlustvortrag und Verlustrücktrag im selben Jahr, wenn sie nicht beide ganz abgezogen werden können (§ 10d EStG)
 - Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs
 - Staaten, deren Abkommen hier nicht geprüft ist, z. B. Frankreich, Niederlande, Griechenland und Kroatien
 - Lohn für Arbeit im Ausland (Anlage N-AUS), Renten, Betriebsstätten und Beteiligungen im Ausland
@@ -219,7 +221,7 @@
 - Du hast privat GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte und Immobilien stehen in ihren eigenen Dateien.
 - Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft.
 - Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.
-- Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.
+- Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll und nicht unter „verlustabzug“ steht. Ein Verlustvortrag in den Dateien zu Kapital oder Krypto zählt nicht.
 - Eine Person hatte spätestens am 1. Januar dieses Jahres ihren 64. Geburtstag, und bei ihr fehlt „geboren“ (Altersentlastungsbetrag). Steht „geboren“ dort, ist die Antwort false.
 - Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht, und auch nicht, wer das ganze Jahr im Ruhestand war oder nur wegen einer vollen Altersrente keine Beiträge mehr zahlt.
 - Du hast in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, aus einem früheren Jahr ist noch ein Spendenbetrag übrig, oder du hast an eine Partei oder Wählervereinigung gezahlt, und es steht nicht in dieser Datei im Abschnitt „parteispenden“.
@@ -360,7 +362,7 @@
 - Zinseszins, Rangrücktritt, Verzicht auf Darlehen oder Zinsen
 - Anteilskäufe mit später fälligem Kaufpreis
 - Hinzurechnung von Mieten, Leasing und Lizenzen bei der Gewerbesteuer
-- Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
+- Zinsschranke bei sehr hohen Zinsen, Erstattung aus einem Verlustrücktrag in der Bilanz. Den Rücktrag rechnet der Befehl „verluste“
 - Zuschreibungen auf Beteiligungen, Sachanlagen, Bestände in Fremdwährung
 - Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
 - E-Bilanz-Datei: Überleitung, wenn Handelsbilanz und Steuer bei der Abgrenzung abweichen, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf einer Beteiligung nach früherer Abschreibung
@@ -418,7 +420,7 @@
 - Angefangene Aufträge, unsichere Forderungen, Fremdwährung, Betriebsrenten, Zuschüsse
 - Außerplanmäßige Abschreibungen, Sammelposten, degressive Abschreibung, 75 % im ersten Jahr für Elektroautos, Computer und Software mit einem Jahr Nutzungsdauer
 - Gewerbesteuer, wenn Zinsen, Mieten, Leasing und Lizenzen zusammen über 200.000 € liegen können. Lizenzen, die als Fremdleistung gebucht sind, erkennt das Programm nicht
-- Verlustrücktrag, Zinsschranke, Forschungszulage
+- Verlustrücktrag in der Bilanz (die Erstattung rechnet der Befehl „verluste“), Zinsschranke, Forschungszulage
 - Mittelgroße und große Gesellschaften
 - Handelsbilanz und Steuerbilanz mit verschiedenen Werten, auch in der E-Bilanz
 - Lohnabrechnung. Löhne und Sozialabgaben kommen fertig aus dem Lohnprogramm
@@ -706,6 +708,30 @@
 - Die GmbH ist an einer GbR, KG oder OHG beteiligt, oder eine solche Gesellschaft hält Anteile an der GmbH.
 - Das Geschäftsjahr ist nicht das Kalenderjahr.
 - Es gibt Verluste mit eigenen Regeln: einen Zinsvortrag, Verluste aus dem Ausland oder einen Verlustvortrag, der schon nach § 8d KStG festgestellt ist.
+
+</details>
+
+**Verluste: Rücktrag in die beiden Vorjahre, Vortrag in spätere Jahre, Vergleich mit dem Verzicht und mit dem Bescheid**
+
+- Ob du auf den Rücktrag verzichten sollst. Das Programm stellt beide Wege mit deinen Angaben nebeneinander
+- Vorjahre, deren Steuer sich nicht aus dem Tarif nachrechnen lässt, z. B. mit Elterngeld, Abfindung, ausländischer Steuer oder angerechneter Gewerbesteuer. Das merkt die Rechnung und bricht ab
+- Kirchensteuer: Auch sie sinkt durch den Rücktrag, der Betrag fehlt
+- Verluste, die nur mit Gewinnen derselben Art verrechnet werden, z. B. aus Aktien oder Krypto
+- Vorjahre mit schon abgezogenem Verlust, wenn der neue Verlust dort nicht ganz Platz hat
+- Die Erstattung aus dem Rücktrag in der Bilanz der Gesellschaft
+- Was aus Verlusten bei neuen Gesellschaftern, beim Verkauf der Anteile oder bei der Auflösung wird. Dafür gibt es eigene Befehle
+- Zinsen auf die Erstattung und neue Vorauszahlungen
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Im Verlust steckt einer mit eigenen Regeln: aus Kapitalerträgen, privaten Verkäufen wie Krypto oder Immobilien, sonstigen Leistungen, Termingeschäften, Steuerstundungsmodellen oder dem Ausland. Er darf nur mit Gewinnen derselben Art verrechnet werden und gehört nicht hierher.
+- In einem der Vorjahre soll noch ein anderer Verlust abgezogen werden, der nicht im Bescheid steht.
+- Ihr habt in den Jahren der Datei geheiratet oder euch getrennt, ein Partner ist gestorben, oder ihr wart nicht in jedem Jahr gleich veranlagt (§ 62d EStDV).
+- In einem der Jahre stehen Kapitalerträge im Steuerbescheid. Hat die Bank die Steuer einbehalten und stehen sie nicht im Bescheid, ist die Antwort false.
+- In einem der Vorjahre hat das Finanzamt Kinderfreibeträge oder Riester-Beiträge vom Einkommen abgezogen.
+- Seit Beginn des ersten Jahres in der Datei oder in den fünf Jahren davor sind zusammen mehr als 50 % der Anteile übergegangen oder neu ausgegeben worden. Was dann wegfällt, rechnet der Befehl „beteiligungswechsel“ (§ 8c KStG).
+- Die Gesellschaft ist aufgelöst. Dafür gibt es den Befehl „liquidation“.
+- Es gibt einen Gewinnabführungsvertrag, eine Umwandlung, ein Geschäftsjahr, das nicht das Kalenderjahr ist, oder einen Verlustvortrag nach § 8d KStG.
 
 </details>
 

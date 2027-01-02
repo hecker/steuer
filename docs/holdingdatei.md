@@ -137,6 +137,7 @@ Kosten der Gründung, z. B. Notar und Handelsregister, bekommen beim Vorgang `ko
 | `salden` | Schlusssaldo je Konto, positiv auf der üblichen Seite. Verluste auf 2020 und 2030 sind negativ, auch nicht eingefordertes Stammkapital auf 2005. |
 | `stammkapitalLautVertrag` | das ganze Stammkapital am 1. Januar, abgelesen aus Gesellschaftsvertrag oder Handelsregister. Weicht Konto 2000 ab, bricht das Programm ab |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | aus den **Bescheiden**, nicht aus der Bilanz |
+| `verlustbescheid` | freiwillig, aber empfohlen: `koerperschaftsteuer` und `gewerbesteuer`, je `betrag` und `vom` (Datum) des Bescheids über den Verlust zum 31.12. des Vorjahres, oder `null`. Weicht der Verlustvortrag oben davon ab oder fehlt er, bricht das Programm ab |
 | `feststellung` | Tag des Beschlusses über den Vorjahresabschluss, oder `null` |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
 | `abgrenzungNurHandelsbilanz` | Pflicht, wenn Konto 1600 einen Saldo hat: der Teil davon, der steuerlich schon früher abgezogen wurde. Sonst `"0,00"`. |

@@ -39,10 +39,9 @@ export function mitTarifquellen<Q extends Pick<Quelle, "titel" | "url">>(quellen
 }
 
 /** Grundtarif nach § 32a Abs. 1 EStG, bei Zusammenveranlagung das Splitting nach Abs. 5. Ergebnis in Cent */
-export function tariflicheEinkommensteuer(zuVersteuern: Cent, jahr: number, splitting = false): Cent {
+export function tariflicheEinkommensteuer(zuVersteuern: Cent, jahr: number, splitting = false, w = ladeWissen("einkommensteuer", jahr)): Cent {
   if (!Number.isSafeInteger(zuVersteuern) || zuVersteuern < 0) throw new SteuernFehler("Interner Fehler: Der Tarif gilt nur für ganze Beträge ab 0.");
-  if (splitting) return 2 * tariflicheEinkommensteuer(Math.trunc(volleEuro(zuVersteuern) / 2), jahr);
-  const w = ladeWissen("einkommensteuer", jahr);
+  if (splitting) return 2 * tariflicheEinkommensteuer(Math.trunc(volleEuro(zuVersteuern) / 2), jahr, false, w);
   const x = volleEuro(zuVersteuern) / 100;
   const [grund, zone2, zone3, zone4] = ["grundfreibetrag", "zone2Bis", "zone3Bis", "zone4Bis"].map((n) => euroWert(w, n)) as [number, number, number, number];
   const euro = x <= grund ? 0
@@ -66,8 +65,7 @@ export function steuerMitProgression(zuVersteuern: Cent, lohnersatz: Cent, jahr:
 }
 
 /** Soli auf die festgesetzte Einkommensteuer (§§ 3 und 4 SolzG 1995). Bruchteile eines Cents fallen weg. */
-export function solidaritaetszuschlag(einkommensteuer: Cent, jahr: number, splitting = false): Cent {
-  const w = ladeWissen("einkommensteuer", jahr);
+export function solidaritaetszuschlag(einkommensteuer: Cent, jahr: number, splitting = false, w = ladeWissen("einkommensteuer", jahr)): Cent {
   const darueber = einkommensteuer - w.wert(splitting ? "soliFreigrenzeSplitting" : "soliFreigrenze");
   return darueber <= 0 ? 0 : Math.min(abgerundet(einkommensteuer, w.wert("soliSatz"), 1), abgerundet(darueber, w.wert("soliMilderung"), 1));
 }

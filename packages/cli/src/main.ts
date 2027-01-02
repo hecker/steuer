@@ -17,7 +17,7 @@ import {
   type Abgabepruefung, FRAGENDATEI, frageAb, fragenBetreffen, leseFragen, type Schaetzung, leseZeitraum, offenVorEroeffnungsbilanz, pruefeAbgabe, trenneSchaetzungen,
   VORLAGEN, type Vorlagenart, berechneVerspaetung,
   type Kontoabgleich, type Rechenauftrag, type Rechenergebnis, erstelleFragebogen, leseEignung, pruefeEignung,
-  berechneBeteiligungswechsel, berechneFirmenverkauf,
+  berechneBeteiligungswechsel, berechneFirmenverkauf, berechneVerluste,
   leseVorjahr, uebernehmeAbschluss, vergleicheVorjahr,
   EXPORTTEILE, type Exportteil, PRUEFUNG_VORLAGEN, type Pruefungsvorlage, bereitePruefungVor, exportiere,
   berechneBuecher, datevVorlage, erstelleDatevstapel, leseDatevangaben, leseJahresdateien, monatsstand,
@@ -41,6 +41,7 @@ import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
 import { auszahlungsvergleichText } from "./ausgabe-auszahlungsvergleich.ts";
 import { ausschuettungText, beschlussAusgabe, bescheinigungAusgabe } from "./ausgabe-ausschuettung.ts";
 import { beteiligungswechselText } from "./ausgabe-beteiligungswechsel.ts";
+import { verlusteText } from "./ausgabe-verluste.ts";
 import { ablageText, belegeText } from "./ausgabe-belege.ts";
 import { DATEV_VORLAGE_HINWEIS, datevQuelle, datevText, datevWahl, schreibeNeu, zeitstempel } from "./datev.ts";
 import { ANSICHTEN, type Ansicht, ausschnitt, buecherText } from "./ausgabe-buecher.ts";
@@ -106,6 +107,7 @@ const HILFE = `Aufruf:
   pnpm steuern anteilstausch <datei> [--json | --schreiben]
   pnpm steuern firmenverkauf <datei> [--anlage <anteilstauschdatei>] [--json]
   pnpm steuern beteiligungswechsel <datei> [--json]
+  pnpm steuern verluste <datei> [--anlage <erklärung> …] [--json]
   pnpm steuern anlage-v <datei> [--json]
   pnpm steuern krypto  <datei> --jahr 2026 [--json]
   pnpm steuern aktienvergleich <datei> [--json]
@@ -185,6 +187,7 @@ anteilstausch: GmbH-Anteile in die Holding eingebracht, mit Sperrfrist, Nachweis
 firmenverkauf: Was nach Steuern bleibt, wenn eine Person oder ihre Holding GmbH-Anteile verkauft.
   --anlage: die Anteilstauschdatei, wenn die Holding die Anteile aus einer Einbringung hat. Dann wird die Sperrfrist geprüft.
 beteiligungswechsel: Anteile nach Verkauf oder Kapitalerhöhung und was aus alten Verlusten der GmbH wird.
+verluste:       Was ein Verlust aus den Vorjahren zurückbringt, der Vergleich mit dem Verzicht, und ob ein Verlust aus dem Bescheid in der Erklärung fehlt.
 anlage-n: Lohn und Werbungskosten von Angestellten, verglichen mit dem Pauschbetrag. Auch Pensionen und Betriebsrenten vom früheren Arbeitgeber.
 anlage-r: gesetzliche Rente, Versorgungswerk und Basisrente: welcher Teil steuerpflichtig ist.
 anlage-av: Riester und Altersvorsorgedepot, mit Zulagen, nötigem Beitrag und Abzug bei der Steuer, auch für Paare und mit Kindern.
@@ -252,6 +255,7 @@ das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei i
 das der Vorauszahlungsdatei in docs/vorauszahlungsdatei.md,
 das der Datei für verpasste Fristen in docs/verspaetungsdatei.md,
 das der Ausschüttungsdatei in docs/ausschuettungsdatei.md, das der Verkaufsdatei in docs/verkaufsdatei.md, das der Beteiligungsdatei in docs/beteiligungsdatei.md,
+das der Verlustdatei in docs/verlustedatei.md,
 das der Erbfalldatei in docs/erbfalldatei.md,
 das der Darlehensdatei in docs/darlehensdatei.md, das für den Vergleich bei Geld von den Eltern in docs/finanzierungsvergleichsdatei.md,
 das der Lohndatei in docs/lohndatei.md, das der Lohnsteuerdatei in docs/lohnsteuerdatei.md,
@@ -607,9 +611,9 @@ function starte(args: string[]): string {
     return `${themen ? themenText() : umfangText(thema)}\n${FUSS}`;
   }
   if (values.themen) throw new Aufruffehler("--themen gibt es nur bei „umfang“.");
-  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "datev", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "verluste", "anlage-v", "anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (befehl !== "eignung" && (values.thema || values.ja || values.paket)) throw new Aufruffehler("--ja und --paket gibt es nur bei „eignung“, --thema auch bei „umfang“.");
-  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-r", "anlage-av", "anlage-kap", "depotimport", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "firmenwagen", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "verluste", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -661,7 +665,7 @@ function starte(args: string[]): string {
   if (values.auszug && values["ohne-auszug"] !== undefined) throw new Aufruffehler("Bitte nur --auszug oder nur --ohne-auszug angeben.");
   if (values.kontoangaben !== undefined && !values.auszug) throw new Aufruffehler("--kontoangaben gibt es nur zusammen mit --auszug.");
   if (values["ohne-auszug"]?.trim() === "") throw new Aufruffehler("--ohne-auszug braucht einen Grund, z. B. --ohne-auszug \"Konto von Hand verglichen\".");
-  if (!["est", "gewerbesteuer", "feststellung", "offenlegung", "vorauszahlungen", "firmenverkauf", "vorjahr", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „gewerbesteuer“, „feststellung“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „vorjahr“ und „abgabe“.");
+  if (!["est", "gewerbesteuer", "feststellung", "offenlegung", "vorauszahlungen", "firmenverkauf", "verluste", "vorjahr", "abgabe"].includes(befehl ?? "") && values.anlage) throw new Aufruffehler("--anlage gibt es nur bei „est“, „gewerbesteuer“, „feststellung“, „offenlegung“, „vorauszahlungen“, „firmenverkauf“, „verluste“, „vorjahr“ und „abgabe“.");
   if (befehl === "gewerbesteuer" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „gewerbesteuer“ geht nur eine Anlage: die Feststellungsdatei der GbR.");
   if (befehl === "vorauszahlungen" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „vorauszahlungen“ bitte nur eine Buchungsdatei mit --anlage angeben.");
   if (befehl === "firmenverkauf" && (values.anlage?.length ?? 0) > 1) throw new Aufruffehler("Bei „firmenverkauf“ geht nur eine Anlage: die Anteilstauschdatei.");
@@ -701,6 +705,10 @@ function starte(args: string[]): string {
   if (befehl === "beteiligungswechsel") {
     const ergebnis = berechneBeteiligungswechsel(lies(datei), heute());
     return values.json ? alsJson(ergebnis) : beteiligungswechselText(ergebnis) + FUSS;
+  }
+  if (befehl === "verluste") {
+    const ergebnis = berechneVerluste(lies(datei), (values.anlage ?? []).map((a) => lies(a)));
+    return values.json ? alsJson(ergebnis) : verlusteText(ergebnis) + FUSS;
   }
   if (befehl === "anlage-v") return anlageV(lies(datei), values);
   if (befehl === "krypto") {

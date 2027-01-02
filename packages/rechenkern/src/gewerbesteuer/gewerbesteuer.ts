@@ -8,7 +8,8 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Eintragung } from "../holding/ausfuellhilfe.ts";
-import { abgerundet, gewerbesteuer, hinzurechnungFinanzierung, verlustabzug, vomHundert } from "../holding/steuern.ts";
+import { abgerundet, gewerbesteuer, hinzurechnungFinanzierung, vomHundert } from "../holding/steuern.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 import { fristSteuererklaerungen } from "../ueberblick/ueberblick.ts";
 import { type Finanzierungskosten, GEWST_NICHT_UNTERSTUETZT, type Gewerbesteuerangaben } from "./format.ts";
 

@@ -32,6 +32,8 @@ export function einkommensteuerText(e: Einkommensteuer): string {
       ["Kapitalerträge im normalen Tarif", kapitalCent],
       ["Altersentlastungsbetrag", -e.altersentlastungCent],
       ["Entlastungsbetrag für Alleinerziehende", -e.alleinerziehendCent],
+      [`Verlust aus ${e.verluste?.ruecktragAusJahr ?? ""}, zurückgetragen`, -(e.verluste?.ruecktragAbzugCent ?? 0)],
+      ["Verlust aus früheren Jahren", -(e.verluste?.vortragAbzugCent ?? 0)],
       ["Altersvorsorge", -e.altersvorsorge.abziehbarCent],
       ["Kranken- und Pflegeversicherung und andere Versicherungen", -e.sonstigeVorsorge.abziehbarCent],
       ["Riester und Altersvorsorgedepot", -(e.anlageAv?.abzugCent ?? 0)],

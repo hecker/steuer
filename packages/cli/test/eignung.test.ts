@@ -145,6 +145,7 @@ test("Eignung: Jede Beispieldatei läuft über „rechnung“", () => {
     ["ausschuettung", 2026, { datei: b("ausschuettung-2026.json") }],
     ["firmenverkauf", 2026, { datei: b("firmenverkauf-2026.json") }],
     ["beteiligungswechsel", 2027, { datei: b("beteiligungswechsel-2027.json") }],
+    ["verluste", 2026, { datei: b("verluste-2026.json") }],
     ["auszahlungsvergleich", 2027, { datei: b("auszahlungsvergleich-2027.json") }],
     ["immobilienverkauf", 2025, { datei: b("immobilienverkauf-2025.json") }],
     ["immobilienvergleich", 2027, { datei: b("immobilienvergleich-2027.json") }],
