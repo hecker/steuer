@@ -258,11 +258,10 @@ body {
     height: 100%;
   }
 
-  /* Die Kante ist der Umriss des Deckels ohne seine Füllung. */
+  /* Die Kante ist der Umriss des Deckels ohne seine Füllung. Safari erbt von <use> nur Variablen, weil das Stylesheet dort auch in der Kopie gilt. */
   .tresen .kante {
     --flaeche: none;
-
-    stroke: var(--leise);
+    --kante: var(--leise);
   }
 
   /* genau über dem Deckel am Glas */

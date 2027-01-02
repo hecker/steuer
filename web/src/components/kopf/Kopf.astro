@@ -55,7 +55,7 @@ const { kopf: t, auftrag: unten } = texte[sprache]
         {
           FORMEN.map((f, n) => (
             <g id={`deckel${n}`}>
-              <path id={`umriss${n}`} style="fill:var(--flaeche,var(--grund))" d={knapp(f.sil)} />
+              <path id={`umriss${n}`} style="fill:var(--flaeche,var(--grund));stroke:var(--kante,var(--strich))" d={knapp(f.sil)} />
               <path style="stroke:var(--strich-leise)" d={knapp(f.rand)} />
             </g>
           ))
@@ -63,7 +63,7 @@ const { kopf: t, auftrag: unten } = texte[sprache]
       </defs>
       {
         STAPEL.map((s) => (
-          <g data-t="turm" data-fest={s.fest} data-ort={`${s.i} ${s.j} ${s.formen.length} ${s.formen.at(-1)}`} transform={`translate(${s.x} ${s.y})`}>
+          <g data-t="turm" data-fest={s.fest || undefined} data-ort={`${s.i} ${s.j} ${s.formen.length} ${s.formen.at(-1)}`} transform={`translate(${s.x} ${s.y})`}>
             {s.formen.map((f, k) => (
               <use data-d href={`#deckel${f}`} transform={k ? `translate(0 ${hoehe(k * ENGE)})` : undefined} />
             ))}

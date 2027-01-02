@@ -35,7 +35,7 @@ export function beleben(buehne: HTMLElement) {
       // worauf das Glas steht, das bleibt liegen
       if (t.s.fest) return
       const d = ort ? Math.hypot(ort[0] - t.s.i * RASTER, ort[1] - t.s.j * RASTER) / RASTER : 99
-      t.sp.t = d > 3 || reducedMotion() ? 0 : Math.exp(-(d * d) / 1.5)
+      t.sp.t = d > 3 ? 0 : Math.exp(-(d * d) / 1.5)
       if (d < best) {
         best = d
         nah = n
@@ -70,6 +70,8 @@ export function beleben(buehne: HTMLElement) {
   })
 
   const zeige = (x: number, y: number) => {
+    // bei weniger Bewegung wandert auch die Kante nicht mit
+    if (reducedMotion()) return
     const m = svg.getScreenCTM()
     if (!m) return
     ort = unproj(C, (x - m.e) / m.a, (y - m.f) / m.d + 10, 0)
