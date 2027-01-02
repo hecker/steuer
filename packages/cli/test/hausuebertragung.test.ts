@@ -15,8 +15,11 @@ test("Haus der Eltern: Die Antwort steht zuerst, dann was es an anderer Stelle k
   const zeilen = stdout.split("\n");
   assert.equal(zeilen[0], "Senkt der Weg über die Firma die Schenkungsteuer?");
   assert.match(zeilen[1]!, /^Ohne Kaufpreis: Nein, .* 2\.898,00 € bis 22\.000,00 € über die Firma, 700,00 € direkt an das Kind\.$/);
-  assert.match(zeilen[2]!, /^An anderer Stelle: Grunderwerbsteuer 58\.500,00 € statt 0,00 €, Einkommensteuer der Eltern 192\.192,00 € statt 0,00 €, später 110\.544,64 €/);
+  assert.match(zeilen[2]!, /^An anderer Stelle: Grunderwerbsteuer 58\.500,00 € statt 0,00 €, Einkommensteuer 160\.160,00 € bis 192\.192,00 € statt 0,00 € \(offen, ob Eltern oder Kind sie zahlen\), später 110\.544,64 €/);
   assert.match(stdout, /Schenkungsteuer, höchstens +700,00 € +0,00 € +0,00 € +22\.000,00 € +0,00 €/);
+  assert.match(stdout, /Einkommensteuer, mindestens +0,00 € +0,00 € +96\.096,00 € +160\.160,00 € +176\.176,00 €/);
+  assert.match(stdout, /Ist es die Firma selbst, ist das nicht enthalten und kann mehr sein, siehe „Offen“/);
+  assert.match(stdout, /kommen 158\.250,00 € Körperschaftsteuer mit Soli und bis zu 157\.500,00 € Gewerbesteuer der Firma dazu/);
   assert.match(stdout, /Offen:\n- Weg 4/);
   assert.match(stdout, /- 16\.08\.2027: Weg in die Firma/);
   const punkte = zeilen.filter((z) => z.startsWith("- "));

@@ -1408,6 +1408,7 @@
 - Enkel, Geschwister oder Freunde als Empfänger
 - Erbschaftsteuer, wenn die Eltern das Haus behalten und vererben
 - Verkauf der GmbH-Anteile statt des Hauses
+- Die Eltern wohnen nach der Übertragung weiter dort. Dann passt die Tabelle zur Miete nicht, die Steuern durch die Übertragung schon
 - Änderungen über die Jahre, z. B. bei Miete, Kosten, Steuersatz oder Leerstand
 - Gekauft oder fertig gebaut vor weniger als drei Jahren. Dann gelten beim Weg in die Firma andere Werte für die Abschreibung, das Programm bricht ab
 - Kirchensteuer

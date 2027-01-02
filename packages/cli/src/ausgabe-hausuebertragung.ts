@@ -12,30 +12,33 @@ export function hausuebertragungText(h: Hausuebertragungsvergleich): string {
   const spalte = (wert: (w: Hausweg) => string): string[] => h.wege.map(wert);
   const betraege = (wert: (w: Hausweg) => number): string[] => spalte((w) => alsText(wert(w)));
   const rechts = h.wege.map((_, i) => i + 1);
-  const kopf = spalte((w) => w.titel);
-  const spanne = h.wege.some((w) => w.schenkungsteuer.vonCent !== w.schenkungsteuer.bisCent);
+  const nummer = (w: Hausweg): string => `${h.wege.indexOf(w) + 1} ${w.titel}`;
+  const kopf = spalte(nummer);
+  const zeilen = (was: string, feld: "schenkungsteuer" | "einkommensteuerSpanne"): string[][] => (h.wege.some((w) => w[feld].vonCent !== w[feld].bisCent)
+    ? [[`${was}, mindestens`, ...betraege((w) => w[feld].vonCent)], [`${was}, höchstens`, ...betraege((w) => w[feld].bisCent)]] : [[was, ...betraege((w) => w[feld].bisCent)]]);
   const jahr = h.wege[0]!.jahr.jahr;
   const firmenwege = h.wege.filter((w) => w.rueckkauf !== null);
   return [
     "Senkt der Weg über die Firma die Schenkungsteuer?",
-    ...h.antworten.flatMap((a) => [a.text, a.anDererStelle]),
+    ...h.antworten.flatMap((a) => [a.text, a.anDererStelle]), h.antwortGilt,
     "", `${h.haus}, ${h.bundesland}: Marktwert ${alsText(h.marktwertCent)}, Wert für das Finanzamt ${alsText(h.grundbesitzwertCent)}. Von ${h.eltern.join(" und ")} an ${h.kind} oder ${h.firma} am ${tagAlsText(h.uebertragungAm)}. Kaufpreis beim Verkauf: ${alsText(h.kaufpreisCent)}.`,
     "", ...tabelle(["Steuern durch die Übertragung", ...kopf], [
-      ...(spanne ? [["Schenkungsteuer, mindestens", ...betraege((w) => w.schenkungsteuer.vonCent)], ["Schenkungsteuer, höchstens", ...betraege((w) => w.schenkungsteuer.bisCent)]] : [["Schenkungsteuer", ...betraege((w) => w.schenkungsteuer.bisCent)]]),
+      ...zeilen("Schenkungsteuer", "schenkungsteuer"),
       ["Grunderwerbsteuer", ...betraege((w) => w.grunderwerbsteuerCent)],
-      ["Einkommensteuer der Eltern", ...betraege((w) => w.einkommensteuerCent)],
-      [spanne ? "Zusammen, höchstens" : "Zusammen", ...betraege((w) => w.sofortCent)],
+      ...zeilen("Einkommensteuer", "einkommensteuerSpanne"),
+      ["Zusammen, höchstens", ...betraege((w) => w.sofortCent)],
     ], rechts),
-    `Einkommensteuer der Eltern: ${h.verkaufsfrist.grund}`,
+    "„Höchstens“ nimmt die höheren Beträge, wenn das Kind beschenkt ist. Ist es die Firma selbst, ist das nicht enthalten und kann mehr sein, siehe „Offen“.",
+    `Einkommensteuer: ${h.verkaufsfrist.grund}${h.verkaufsfrist.steuerpflichtig ? " Ein so großer Gewinn kann den Steuersatz erhöhen, dann wird es mehr." : ""}`,
     "", ...tabelle([`Steuer auf die Miete im Jahr ${jahr}`, ...kopf], [
       ["Gewinn nach Abschreibung", ...betraege((w) => w.jahr.gewinnCent)],
       ["Steuer bei Kind oder Eltern", ...betraege((w) => w.jahr.einkommensteuerCent)],
       ["Steuer der Firma", ...betraege((w) => w.jahr.koerperschaftsteuerCent + w.jahr.solidaritaetszuschlagCent + w.jahr.gewerbesteuerCent)],
       ["Dazu, wenn die Firma alles ausschüttet", ...betraege((w) => w.jahr.ausschuettungsteuerCent)],
     ], rechts),
-    "Ein Minus heißt: Der Verlust senkt die Steuer auf andere Einkünfte.",
+    ...(h.wege.some((w) => w.jahr.steuerCent < 0) ? ["Ein Minus heißt: Der Verlust senkt die Steuer auf andere Einkünfte."] : []),
     ...(firmenwege.length > 0 ? [
-      "", ...tabelle([`Haus am ${tagAlsText(firmenwege[0]!.rueckkauf!.am)} aus der Firma zurückkaufen`, ...firmenwege.map((w) => w.titel)], [
+      "", ...tabelle([`Haus am ${tagAlsText(firmenwege[0]!.rueckkauf!.am)} aus der Firma zurückkaufen`, ...firmenwege.map(nummer)], [
         ["Preis an die Firma", ...firmenwege.map((w) => alsText(w.rueckkauf!.preisCent))],
         ["Gewinn der Firma", ...firmenwege.map((w) => alsText(w.rueckkauf!.gewinnCent))],
         ["Steuer der Firma", ...firmenwege.map((w) => alsText(w.rueckkauf!.steuerCent - w.rueckkauf!.grunderwerbsteuerCent))],

@@ -73,14 +73,20 @@ export interface Hausweg {
   schenkungsteuer: { vonCent: Cent; bisCent: Cent };
   geschenke: Hausgeschenk[];
   grunderwerbsteuerCent: Cent;
+  /** Wenn die Eltern den ganzen Gewinn versteuern */
   einkommensteuer: { name: string; gewinnCent: Cent; steuerCent: Cent }[];
-  einkommensteuerCent: Cent;
-  /** Steuern durch die Übertragung selbst, mit `schenkungsteuer.bisCent` */
+  /** `elternCent`: Die Eltern zahlen alles. `kindCent`: Das Kind zahlt den geschenkten Teil, null ohne geschenkten Teil in der Firma. Wer zahlt, ist offen */
+  einkommensteuerSpanne: { vonCent: Cent; bisCent: Cent; elternCent: Cent; kindCent: Cent | null };
+  /** Steuern durch die Übertragung selbst, jeweils mit dem höheren Betrag, wenn das Kind als beschenkt gilt */
   sofortCent: Cent;
   jahr: Hausjahr;
   rueckkauf: Rueckkauf | null;
   /** Andere Einordnung: Die Firma selbst gilt als beschenkt (R E 7.5 Abs. 10 Satz 5). null beim Weg an das Kind */
-  firmaBeschenkt: { schenkungsteuerCent: Cent; grunderwerbsteuerCent: Cent } | null;
+  firmaBeschenkt: {
+    schenkungsteuerCent: Cent; grunderwerbsteuerCent: Cent;
+    /** Körperschaftsteuer mit Soli und Gewerbesteuer auf das Geschenk, wenn es auch keine Einlage ist (BFH, I R 50/16) */
+    koerperschaftsteuerMitSoliCent: Cent; gewerbesteuerCent: Cent;
+  } | null;
   rechenweg: string[];
   gehtVerloren: string[];
   risiken: string[];
@@ -102,6 +108,8 @@ export interface Hausuebertragungsvergleich {
   eltern: string[];
   kind: string;
   firma: string;
+  /** Wann die Antworten gelten */
+  antwortGilt: string;
   /** Zuerst ohne, dann mit Kaufpreis */
   antworten: Hausantwort[];
   /** Warum auf den Verkauf durch die Eltern Einkommensteuer fällt oder nicht */
@@ -210,6 +218,15 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
     return { zeilen, text: verkaufsfrist.steuerpflichtig ? `${gewinn}. ${d.eltern.map((e, i) => `${e.name}: ${euro(gewinne[i]!)}, Steuer bei ${prozentText(e.steuersatz)}: ${euro(zeilen[i]!.steuerCent)}`).join("; ")}` : `${gewinn}, steuerfrei. ${verkaufsfrist.grund}` };
   };
 
+  /** Beim geschenkten Teil legt vielleicht das Kind ein, das ihn in derselben Sekunde von den Eltern bekommt (BFH, VIII R 62/93, Rn. 19 und 20). Kauf und eigene Nutzung der Eltern zählen dann mit. */
+  const kindersteuer = (preis: Cent): Cent | null => {
+    if (preis === markt) return null;
+    const verkauft = preis > 0 ? elternsteuer(preis).zeilen : [];
+    const gewinn = markt - buchwertEltern - summe(verkauft.map((z) => z.gewinnCent));
+    const frei = !verkaufsfrist.steuerpflichtig || gewinn < verkaufswissen.wert("freigrenze");
+    return steuern(verkauft) + (frei ? 0 : persoenlicheSteuer(gewinn, d.kind.steuersatz, false, saetze));
+  };
+
   const grest = (bemessung: Cent): Cent => (bemessung <= grestGrenze ? 0 : abgerundet(bemessung, grestSatz, 100));
   const grestText = (bemessung: Cent, was: string): string => `Grunderwerbsteuer: ${mitKomma(grestSatz)} % von ${euro(bemessung)} (${was}) = ${euro(grest(bemessung))}`;
 
@@ -248,6 +265,11 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
       ausschuettungsteuerCent: abgeltungsteuer(Math.max(gewinn - kst - soli - gewst, 0), 0, saetze),
     };
   };
+  /** Ob die erweiterte Kürzung auch für ein Geschenk gilt, ist nicht geklärt. Deshalb steht die Gewerbesteuer immer da. */
+  const geschenksteuer = (geschenk: Cent) => {
+    const { kst, soli } = firmensteuer(geschenk, regeljahr, saetze);
+    return { koerperschaftsteuerMitSoliCent: kst + soli, gewerbesteuerCent: gewerbesteuer(geschenk, firma.hebesatz, regeljahr).gewerbesteuer };
+  };
   const inFirma = (preis: Cent): Hausjahr => {
     const basis = afaBasisFirma(preis);
     const afa = jahresabschreibung(basis, basis, afaSatz, 12);
@@ -270,19 +292,21 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
     ? [`Erbt das Kind später das Haus, in dem die Eltern bis zuletzt gewohnt haben, und wohnt selbst zehn Jahre dort, kann es bis ${w.wert("familienheimFlaeche")} m² steuerfrei sein (§ 13 Abs. 1 Nr. 4c ErbStG). Bei einer Übertragung zu Lebzeiten gibt es das für Kinder nicht.`] : [];
   const freiAbGeschenk = zehnjahresfrist(kauf.vertragAm, fristJahre).sicherAb;
   const freiAbKauf = zehnjahresfrist(d.uebertragungAm, fristJahre).sicherAb;
-  const spaeterFrei = freiAbGeschenk <= d.uebertragungAm ? "sofort" : `ab dem ${tagAlsText(freiAbGeschenk)}`;
+  const spaeterFrei = freiAbGeschenk <= d.uebertragungAm ? "schon jetzt" : `ab dem ${tagAlsText(freiAbGeschenk)}`;
   const preisHinweis = kaufpreis < markt
     ? `Der Preis liegt ${euro(markt - kaufpreis)} unter dem Marktwert. Dieser Teil ist geschenkt.`
     : "Der Preis ist der Marktwert. Geschenkt ist nichts, solange er auch wirklich gezahlt wird.";
 
-  interface Grundlage { art: Hauswegart; preis: Cent; geschenke: Hausgeschenk[]; vonCent?: Cent; grest: Cent; esteuer: ReturnType<typeof elternsteuer> | null; jahr: Hausjahr; rueckkauf: Rueckkauf | null; firmaBeschenkt: Hausweg["firmaBeschenkt"] }
+  interface Grundlage { art: Hauswegart; preis: Cent; geschenke: Hausgeschenk[]; vonCent?: Cent; grest: Cent; esteuer: ReturnType<typeof elternsteuer> | null; kindersteuer?: Cent | null; jahr: Hausjahr; rueckkauf: Rueckkauf | null; firmaBeschenkt: Hausweg["firmaBeschenkt"] }
   const weg = (g: Grundlage, texte: Pick<Hausweg, "rechenweg" | "gehtVerloren" | "risiken" | "offen">): Hausweg => {
     const bisCent = steuern(g.geschenke);
     const einkommensteuer = g.esteuer?.zeilen ?? [];
-    const einkommensteuerCent = steuern(einkommensteuer);
+    const elternCent = steuern(einkommensteuer);
+    const kindCent = g.kindersteuer ?? null;
+    const einkommensteuerSpanne = { vonCent: Math.min(elternCent, kindCent ?? elternCent), bisCent: Math.max(elternCent, kindCent ?? elternCent), elternCent, kindCent };
     return {
-      art: g.art, titel: HAUSWEGE[g.art], kaufpreisCent: g.preis, schenkungsteuer: { vonCent: g.vonCent ?? bisCent, bisCent }, geschenke: g.geschenke, grunderwerbsteuerCent: g.grest, einkommensteuer, einkommensteuerCent,
-      sofortCent: bisCent + g.grest + einkommensteuerCent, jahr: g.jahr, rueckkauf: g.rueckkauf, firmaBeschenkt: g.firmaBeschenkt, ...texte,
+      art: g.art, titel: HAUSWEGE[g.art], kaufpreisCent: g.preis, schenkungsteuer: { vonCent: g.vonCent ?? bisCent, bisCent }, geschenke: g.geschenke, grunderwerbsteuerCent: g.grest, einkommensteuer, einkommensteuerSpanne,
+      sofortCent: bisCent + g.grest + einkommensteuerSpanne.bisCent, jahr: g.jahr, rueckkauf: g.rueckkauf, firmaBeschenkt: g.firmaBeschenkt, ...texte,
     };
   };
   const kindGrest = "Grunderwerbsteuer: keine. Übertragungen zwischen Eltern und Kind sind befreit, auch ein Verkauf (§ 3 Nr. 6 GrEStG)";
@@ -299,11 +323,19 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
         ...(art === "verkauf" ? [`Für den gekauften Teil beginnen die zehn Jahre neu. Vermietet das Kind das Haus, ist ein Verkauf für diesen Teil erst ab dem ${tagAlsText(freiAbKauf)} sicher steuerfrei${kaufpreis < markt ? `, für den geschenkten Teil ${spaeterFrei}` : ""}.`] : []),
       ],
       risiken: [
-        ...(art === "verkauf" ? [preisHinweis, ...(kaufpreis < markt && kaufpreis >= haus.grundbesitzwert ? ["Der Preis ist mindestens so hoch wie der Wert für das Finanzamt. Deshalb fällt keine Schenkungsteuer an, auch wenn der Marktwert höher ist (R E 7.4 Abs. 1 ErbStR)."] : [])] : [`Verkauft das Kind das Haus später, zählt der Kauf der Eltern weiter: steuerfrei ${spaeterFrei}, sonst nur nach eigener Nutzung (§ 23 Abs. 1 Satz 3 EStG).`]),
-        ...(art === "niessbrauch" ? ["Die Eltern behalten die Miete oder wohnen weiter dort. Das Kind ist Eigentümer, kann aber erst nach ihrem Tod frei über das Haus bestimmen.", "Stirbt ein Elternteil früh, steigt die Schenkungsteuer nachträglich (§ 14 Abs. 2 BewG). Die Tage stehen unter „Termine“.", ...(danach.nutzung === "kind-wohnt" ? ["Das Kind darf dann nur im Haus wohnen, wenn die Eltern es erlauben. Hier ist gerechnet, dass es ihnen nichts zahlt."] : [])] : []),
+        ...(art === "verkauf" ? [preisHinweis, ...(kaufpreis < markt && kaufpreis >= haus.grundbesitzwert ? ["Der Preis ist mindestens so hoch wie der Wert für das Finanzamt. Deshalb fällt keine Schenkungsteuer an, auch wenn der Marktwert höher ist (R E 7.4 Abs. 1 ErbStR)."] : [])] : [`Verkauft das Kind das Haus später, zählt der Kauf der Eltern weiter: steuerfrei ${spaeterFrei}${freiAbGeschenk > d.uebertragungAm ? ", vorher nur nach eigener Nutzung" : ""} (§ 23 Abs. 1 Satz 3 EStG).`]),
+        ...(art === "niessbrauch" ? ["Die Eltern behalten die Miete oder wohnen weiter dort. Das Kind ist Eigentümer, kann aber erst nach ihrem Tod frei über das Haus bestimmen.", ...(danach.nutzung === "kind-wohnt" ? ["Das Kind darf dann nur im Haus wohnen, wenn die Eltern es erlauben. Hier ist gerechnet, dass es ihnen nichts zahlt."] : [])] : []),
       ],
       offen: [],
     });
+  };
+
+  const gewerbesteuerHinweis = (jahr: Hausjahr, zurueck: Rueckkauf | null): string[] => {
+    const teile = firma.erweiterteKuerzung ? [
+      ...(jahr.gewerbesteuerOhneKuerzungCent > 0 ? [`${euro(jahr.gewerbesteuerOhneKuerzungCent)} im Jahr`] : []),
+      ...(zurueck && zurueck.gewerbesteuerOhneKuerzungCent > 0 ? [`${euro(zurueck.gewerbesteuerOhneKuerzungCent)} beim Rückkauf. Das droht, wenn sie ihr einziges Haus vor dem letzten Tag des Jahres verkauft`] : []),
+    ] : [];
+    return teile.length > 0 ? [`Bekommt die Firma die erweiterte Kürzung nicht, kommt Gewerbesteuer dazu: ${teile.join(" und ")}.`] : [];
   };
 
   const anFirma = (art: "firma" | "firma-preis"): Hausweg => {
@@ -317,11 +349,14 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
     const esteuer = elternsteuer(markt);
     const jahr = inFirma(preis);
     const zurueck = rueckkauf(preis);
-    const beschenkt = { schenkungsteuerCent: steuern(hausGeschenke(d, heute, firma.name, "sonstige", preis, false)), grunderwerbsteuerCent: preis > 0 ? grest(preis) : 0 };
-    return weg({ art, preis, geschenke, vonCent, grest: grest(bemessung), esteuer, jahr, rueckkauf: zurueck, firmaBeschenkt: beschenkt }, {
+    const beschenkt = { schenkungsteuerCent: steuern(hausGeschenke(d, heute, firma.name, "sonstige", preis, false)), grunderwerbsteuerCent: preis > 0 ? grest(preis) : 0, ...geschenksteuer(oben) };
+    const kindCent = kindersteuer(preis);
+    const elternCent = steuern(esteuer.zeilen);
+    return weg({ art, preis, geschenke, vonCent, grest: grest(bemessung), esteuer, kindersteuer: kindCent, jahr, rueckkauf: zurueck, firmaBeschenkt: beschenkt }, {
       rechenweg: [
-        `Die Anteile des Kindes werden mehr wert: mindestens ${euro(unten)} (Wert für das Finanzamt minus ${preis > 0 ? "Preis und " : ""}Grunderwerbsteuer), höchstens ${euro(oben)} (Marktwert${preis > 0 ? " minus Preis" : ""})`,
-        esteuer.text, grestText(bemessung, preis > 0 ? "Kaufpreis" : "Wert für das Finanzamt, weil es keinen Preis gibt"), ...afaText(jahr),
+        `Die Anteile des Kindes werden mehr wert: nach dem Vermögen der Firma mindestens ${euro(unten)} (Wert für das Finanzamt minus ${preis > 0 ? "Preis und " : ""}Grunderwerbsteuer), höchstens ${euro(oben)} (Marktwert${preis > 0 ? " minus Preis" : ""})`,
+        esteuer.text, ...(kindCent !== null && verkaufsfrist.steuerpflichtig ? [`Zahlt das Kind den geschenkten Teil mit ${prozentText(d.kind.steuersatz)}${preis > 0 ? ", die Eltern den verkauften" : ""}: zusammen ${euro(kindCent)}`] : []),
+        grestText(bemessung, preis > 0 ? "Kaufpreis" : "Wert für das Finanzamt, weil es keinen Preis gibt"), ...afaText(jahr),
         ...(zurueck ? [`Rückkauf: Preis ${euro(zurueck.preisCent)} − Buchwert ${euro(zurueck.buchwertCent)} = Gewinn der Firma ${euro(zurueck.gewinnCent)}`, grestText(zurueck.preisCent, "Preis beim Rückkauf")] : []),
       ],
       gehtVerloren: [
@@ -336,15 +371,14 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
           `Wohnt das Kind im Haus der Firma, muss es ihr Miete zahlen, hier ${euro(danach.miete)} im Jahr. Die Miete muss üblich sein und die Kosten der Firma decken. Sonst gilt der fehlende Teil als verdeckte Gewinnausschüttung: Firma und Kind zahlen Steuern auf Geld, das nie geflossen ist.`,
           ...(jahr.gewinnCent < 0 ? [`Mit deinen Angaben deckt die Miete die Kosten der Firma nicht, es fehlen ${euro(-jahr.gewinnCent)} im Jahr. Dann ist eine verdeckte Gewinnausschüttung wahrscheinlich. Sie ist hier nicht gerechnet.`] : []),
         ] : jahr.gewinnCent < 0 ? ["Die Firma macht im Jahr Verlust. Er bleibt in der Firma und mindert die Steuer des Kindes nicht."] : []),
-        ...(firma.erweiterteKuerzung && jahr.gewerbesteuerOhneKuerzungCent > 0 ? [`Bekommt die Firma die erweiterte Kürzung nicht, kommen ${euro(jahr.gewerbesteuerOhneKuerzungCent)} Gewerbesteuer im Jahr dazu.`] : []),
-        ...(firma.erweiterteKuerzung && zurueck && zurueck.gewerbesteuerOhneKuerzungCent > 0 ? [`Verkauft die Firma ihr einziges Haus vor dem letzten Tag des Jahres, kann die Kürzung für dieses Jahr fehlen. Dann kommen beim Rückkauf ${euro(zurueck.gewerbesteuerOhneKuerzungCent)} Gewerbesteuer dazu.`] : []),
+        ...gewerbesteuerHinweis(jahr, zurueck),
         "Das Haus haftet in der Firma für deren Schulden.",
       ],
       offen: [
-        `Sieht das Finanzamt die Firma selbst als beschenkt an, gilt Steuerklasse III: ${euro(beschenkt.schenkungsteuerCent)} Schenkungsteuer${preis > 0 ? "" : " und dafür keine Grunderwerbsteuer"}. Das gilt, wenn die Übertragung auf eine Bereicherung der Firma selbst zielt (R E 7.5 Abs. 10 Satz 5).`,
-        ...(preis > 0 ? ["Ein sehr niedriger Preis zählt für die Grunderwerbsteuer vielleicht nicht. Dann kommt es auf den Wert für das Finanzamt an. Das prüft das Programm nicht."]
-          : ["Ob die Grunderwerbsteuer ohne Kaufpreis entfällt, weil das Haus geschenkt ist (§ 3 Nr. 2 GrEStG). Für Gesellschafter hat der Bundesfinanzhof das abgelehnt (II R 63/05). Für Eltern, die nicht beteiligt sind, haben wir keine amtliche Aussage gefunden. Gerechnet ist mit Grunderwerbsteuer."]),
-        ...(verkaufsfrist.steuerpflichtig && preis < markt ? ["Wer die Einkommensteuer auf den geschenkten Teil zahlt: die Eltern oder das Kind. Gerechnet sind die Eltern mit ihrem Steuersatz. Steuerfrei ist er in keinem Fall (§ 23 Abs. 1 Satz 5 Nr. 2 EStG)."] : []),
+        ...(oben > 0 ? [`Soll das Haus die Firma selbst reicher machen, ist sie beschenkt (R E 7.5 Abs. 10 Satz 5): ${euro(beschenkt.schenkungsteuerCent)} Schenkungsteuer in Steuerklasse III${preis > 0 ? "" : ", keine Grunderwerbsteuer"}. Ist das Geschenk auch keine Einlage, kommen ${euro(beschenkt.koerperschaftsteuerMitSoliCent)} Körperschaftsteuer mit Soli und bis zu ${euro(beschenkt.gewerbesteuerCent)} Gewerbesteuer der Firma dazu, statt der Einkommensteuer auf den geschenkten Teil (BFH, I R 50/16, zu einer Erbschaft, für die Familie offen).`] : []),
+        ...(preis > 0 ? ["Ein sehr niedriger Preis zählt für die Grunderwerbsteuer vielleicht nicht. Dann gilt der Wert für das Finanzamt. Das prüft das Programm nicht."]
+          : ["Ob die Grunderwerbsteuer ohne Kaufpreis entfällt, weil das Haus geschenkt ist (§ 3 Nr. 2 GrEStG). Der BFH hat das nur für Gesellschafter abgelehnt (II R 63/05). Gerechnet ist mit Grunderwerbsteuer."]),
+        ...(verkaufsfrist.steuerpflichtig && preis < markt ? [`Wer die Einkommensteuer auf den geschenkten Teil zahlt (§ 23 Abs. 1 Satz 5 Nr. 2 EStG): ${kindCent === elternCent ? "Der Betrag ist hier gleich" : `Der ${(kindCent ?? elternCent) > elternCent ? "höhere" : "niedrigere"} Betrag gilt, wenn es das Kind ist, der andere bei den Eltern`}. Für das Kind spricht BFH, VIII R 62/93, zu einem Darlehen.`] : []),
         ...(kauf.abgeschrieben > 0 && preis < markt ? ["Aus welchem Wert die Firma den geschenkten Teil abschreibt. Gerechnet ist vorsichtig: Die Abschreibung der Eltern geht vom heutigen Wert ab (§ 7 Abs. 1 Satz 5 EStG)."] : []),
       ],
     });
@@ -357,16 +391,17 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
     const direkt = kindweg.schenkungsteuer.bisCent;
     const { vonCent, bisCent } = firmenweg.schenkungsteuer;
     const fall = firmenweg.kaufpreisCent > 0 ? `Mit einem Kaufpreis von ${euro(kaufpreis)}` : "Ohne Kaufpreis";
+    const [weniger, teurer] = [direkt - vonCent, bisCent - direkt];
     const zahlen = `${spanne(firmenweg.schenkungsteuer)} über die Firma, ${euro(direkt)} direkt an das Kind`;
     const [senkt, text] = ((): [Hausantwort["senkt"], string] => {
       if (direkt === 0 && bisCent === 0) return ["nein", `${fall}: Nein. Auf beiden Wegen fällt keine Schenkungsteuer an.`];
       if (vonCent >= direkt) return ["nein", `${fall}: Nein, der Weg über die Firma senkt die Schenkungsteuer hier nicht. ${zahlen}.`];
       if (bisCent < direkt) return ["ja", `${fall}: Ja, der Weg über die Firma senkt die Schenkungsteuer hier. ${zahlen}.`];
-      return ["unklar", `${fall}: Nicht sicher, höchstens um ${euro(direkt - vonCent)}. ${zahlen}. Der niedrigere Betrag gilt nur, wenn das Finanzamt in der Firma den niedrigsten Wert ansetzt: den Wert für die Steuer minus die Grunderwerbsteuer, die die Firma zahlt.`];
+      return ["unklar", `${fall}: Nicht sicher. Es können bis zu ${euro(weniger)} weniger${teurer > 0 ? ` oder bis zu ${euro(teurer)} mehr` : ""} sein, je nach Wert, den das Finanzamt für die Firma ansetzt. ${zahlen}.`];
     })();
     const mehr = [
       `Grunderwerbsteuer ${euro(firmenweg.grunderwerbsteuerCent)} statt ${euro(kindweg.grunderwerbsteuerCent)}`,
-      `Einkommensteuer der Eltern ${euro(firmenweg.einkommensteuerCent)} statt ${euro(kindweg.einkommensteuerCent)}`,
+      ...(firmenweg.einkommensteuerSpanne.bisCent + kindweg.einkommensteuerSpanne.bisCent > 0 ? [`Einkommensteuer ${spanne(firmenweg.einkommensteuerSpanne)} statt ${euro(kindweg.einkommensteuerSpanne.bisCent)}${firmenweg.einkommensteuerSpanne.kindCent === null ? "" : " (offen, ob Eltern oder Kind sie zahlen)"}`] : []),
       ...(firmenweg.rueckkauf ? [`später ${euro(firmenweg.rueckkauf.steuerCent)}, wenn das Kind das Haus nach ${d.rueckkauf!.nachJahren} ${d.rueckkauf!.nachJahren === 1 ? "Jahr" : "Jahren"} privat zurückkauft`] : []),
     ];
     return { senkt, text, anDererStelle: `An anderer Stelle: ${mehr.join(", ")}.` };
@@ -375,8 +410,10 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
 
   const termine = new Map<string, Tag>();
   const firmaGeschenk = finde("firma").geschenke[0];
-  if (firmaGeschenk?.anzeigeBis) termine.set("Weg in die Firma: Kind und Eltern zeigen die Schenkung beim Finanzamt für Schenkungsteuer an (§ 30 Abs. 1 und 2 ErbStG). Der Notar beurkundet hier nur die Übertragung an die Firma. Ob er damit auch die Schenkung an das Kind meldet, ist nicht geklärt", firmaGeschenk.anzeigeBis);
-  for (const e of d.eltern) {
+  if (firmaGeschenk?.anzeigeBis) termine.set("Weg in die Firma: Kind und Eltern zeigen die Schenkung beim Finanzamt für Schenkungsteuer an (§ 30 Abs. 1 und 2 ErbStG). Ob die Meldung des Notars dafür reicht, ist nicht geklärt", firmaGeschenk.anzeigeBis);
+  for (const [i, e] of d.eltern.entries()) {
+    // Ohne Nießbrauch ist die Steuer am höchsten. Fällt schon dann nicht mehr an, kann auch nichts nachkommen.
+    if ((finde("schenkung").geschenke[i]?.steuerCent ?? 0) <= (finde("niessbrauch").geschenke[i]?.steuerCent ?? 0)) continue;
     termine.set(`Nießbrauch: Stirbt ${e.name} bis dahin, wird die Schenkungsteuer neu und höher gerechnet (§ 14 Abs. 2 BewG)`, fruehesEnde(e, d.uebertragungAm, ladeWissen("schenkung-immobilie", regeljahr)));
   }
   const naechste = finde("schenkung").geschenke[0]?.zaehltNichtMehrAb;
@@ -386,18 +423,18 @@ export function berechneHausuebertragung(inhalt: string, heute: Tag): Hausuebert
   const feiertage = wege.flatMap((x) => x.geschenke.flatMap((g) => g.hinweise)).filter((h) => h.includes("ein Feiertag"));
   return {
     art: "hausuebertragung", name: d.name, haus: haus.was, uebertragungAm: d.uebertragungAm, bundesland: BUNDESLAENDER[d.bundesland], marktwertCent: markt, grundbesitzwertCent: haus.grundbesitzwert, kaufpreisCent: kaufpreis,
-    eltern: d.eltern.map((e) => e.name), kind: d.kind.name, firma: firma.name, antworten, verkaufsfrist, wege,
+    eltern: d.eltern.map((e) => e.name), kind: d.kind.name, firma: firma.name, antwortGilt: "Das gilt, wenn das Kind beschenkt ist, nicht die Firma selbst (siehe „Offen“), und das Finanzamt die Firma nach ihrem Vermögen bewertet.", antworten, verkaufsfrist, wege,
     termine: [...termine].map(([was, am]) => ({ am, was })).sort((a, b) => (a.am < b.am ? -1 : a.am > b.am ? 1 : 0)),
     annahmen: [
       "Vertrag, Übergang und Zahlung sind am selben Tag. Der Kaufpreis wird ganz gezahlt. Zinsen und entgangene Erträge fehlen.",
       `Das Jahr ${folgejahr} ist ein volles Jahr mit deiner Miete und deinen Kosten. Abgeschrieben wird gleichbleibend mit ${mitKomma(afaSatz)} % und ${prozentText(haus.gebaeudeanteil)} Gebäudeanteil.`,
-      "Steuersätze sind deine Annahmen, mit Soli und ohne Kirchensteuer. Ein großer Gewinn in einem Jahr kann den Satz erhöhen.",
+      "Steuersätze sind deine Annahmen, mit Soli und ohne Kirchensteuer.",
       firma.erweiterteKuerzung ? "Die Firma bekommt die erweiterte Kürzung und zahlt keine Gewerbesteuer auf das Haus (§ 9 Nr. 1 Satz 2 GewStG). Das hast du so angegeben." : "Die Firma bekommt die erweiterte Kürzung nicht. Die kleine Kürzung für die Grundsteuer ist nicht gerechnet.",
       "Der Gewinn aus dem Haus ist der einzige der Firma. Die Grunderwerbsteuer mindert den Gewinn hier nicht, auch nicht später beim Verkauf.",
       ...(d.rueckkauf ? ["Beim Rückkauf zählen volle Jahre Abschreibung. Die Sätze der Körperschaftsteuer sinken nach geltendem Gesetz bis 2032."] : []),
     ],
     hinweise: [
-      "Schenken beide Eltern, zählt jeder Teil als eigene Schenkung mit eigenem Freibetrag.",
+      ...(d.eltern.length > 1 ? ["Schenken beide Eltern, zählt jeder Teil als eigene Schenkung mit eigenem Freibetrag."] : []),
       ...(haus.grundbesitzwert > markt ? ["Der Wert für das Finanzamt ist höher als der Marktwert. Mit einem Gutachten oder einem Kaufpreis aus dem Jahr davor oder danach zählt der niedrigere (§ 198 BewG). Das kann das Ergebnis ändern."] : []),
       ...(haus.grundbesitzwertLaut === "bescheid" ? [] : ["Den Wert für die Steuer legt das Finanzamt erst nach der Übertragung in einem eigenen Bescheid fest."]),
       "Der Weg, der heute am wenigsten Steuer kostet, ist nicht immer der passende: Wer das Haus hat, darf darüber bestimmen. Verarmt ein Schenker innerhalb von zehn Jahren, kann er es zurückfordern (§§ 528, 529 BGB).",

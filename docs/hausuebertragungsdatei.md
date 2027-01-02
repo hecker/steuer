@@ -40,14 +40,14 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"900000,00"`, `"42"`. 
 | `eltern` | ein oder zwei Einträge: wer im Grundbuch steht |
 | `eltern[].geburtstag`, `geschlecht` | `mann` oder `frau`. Davon hängt der Wert des Nießbrauchs ab. |
 | `eltern[].anteil` | Teil des Hauses, z. B. `"1/2"`, allein `"1/1"` |
-| `eltern[].steuersatz` | Annahme: Steuer auf den letzten verdienten Euro, mit Soli, in Prozent |
+| `eltern[].steuersatz` | Annahme: Steuersatz in Prozent, mit Soli, in einem Jahr, in dem der Gewinn aus dem Haus dazukommt. Er ist meist höher als sonst, gerade bei Rentnern |
 | `eltern[].fruehere` | frühere Schenkungen dieses Elternteils an das Kind, wie in der [Schenkungsdatei](schenkungsdatei.md). Ohne: `[]` |
-| `kind` | `name` und `steuersatz` |
+| `kind` | `name` und `steuersatz`, wie bei den Eltern |
 | `firma.name`, `firma.hebesatz` | die GmbH oder UG, die dem Kind allein gehört, und der Hebesatz am Sitz |
 | `firma.erweiterteKuerzung` | `true`, wenn die Firma nur eigenes Vermögen verwaltet und die Miete deshalb ohne Gewerbesteuer bleibt ([§ 9 Nr. 1 Satz 2 GewStG](https://www.gesetze-im-internet.de/gewstg/__9.html)) |
 | `firma.laufendeKosten` | Annahme: was die Firma im Jahr zusätzlich kostet, z. B. Jahresabschluss |
 | `kaufpreis` | Preis für die Wege 3 und 5, höchstens der Marktwert |
-| `danach.nutzung` | `vermietet` oder `kind-wohnt` |
+| `danach.nutzung` | `vermietet` oder `kind-wohnt`. Dass die Eltern weiter dort wohnen, kennt das Programm nicht: Die Steuern durch die Übertragung stimmen dann, die Tabelle zur Miete nicht |
 | `danach.miete` | Miete im Jahr. Wohnt das Kind dort: was eine fremde Person zahlen würde |
 | `danach.kosten` | Kosten im Jahr, ohne Abschreibung |
 | `rueckkauf` | `nachJahren` (1 bis 30) und `marktwert`: Wann und zu welchem Wert das Kind das Haus aus der Firma zurückkauft. Ohne: `null` |
@@ -61,10 +61,10 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"900000,00"`, `"42"`. 
 | --- | --- | --- |
 | Schenkungsteuer | Wert für das Finanzamt minus Preis und Nießbrauch, vermietet mit 10 % Abschlag ([§ 13d ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__13d.html)) | Das Kind ist beschenkt, soweit seine Anteile mehr wert werden ([§ 7 Abs. 8 Satz 1 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__7.html)). Der Freibetrag des Kindes gilt, der Abschlag nicht. |
 | Grunderwerbsteuer | keine ([§ 3 Nr. 6 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__3.html)) | vom Preis, ohne Preis vom Wert für das Finanzamt ([§ 8 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__8.html)) |
-| Einkommensteuer der Eltern | nur auf den verkauften Teil, in der Zehnjahresfrist und ohne eigene Nutzung ([§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html)) | in derselben Frist auf den ganzen Marktwert, auch ohne Preis ([§ 23 Abs. 1 Satz 5 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html)) |
+| Einkommensteuer | Eltern: nur auf den verkauften Teil, in der Zehnjahresfrist und ohne eigene Nutzung ([§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html)) | in derselben Frist auf den ganzen Marktwert, auch ohne Preis. Offen ist, ob Eltern oder Kind den geschenkten Teil versteuern ([§ 23 Abs. 1 Satz 5 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html)) |
 | Miete | Steuersatz des Kindes, beim Nießbrauch der Eltern | Körperschaftsteuer, Soli und vielleicht Gewerbesteuer. Schüttet die Firma aus, kommt die Steuer des Kindes dazu. |
 
-**Warum eine Spanne?** Wie viel mehr die Anteile wert werden, steht erst fest, wenn das Finanzamt die Firma bewertet. Mindestens zählt der Wert des Hauses für das Finanzamt minus Preis und Grunderwerbsteuer, höchstens der Marktwert minus Preis ([R E 7.5 Abs. 12 ErbStR](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html)). Das Programm zeigt beide Steuern. In „Zusammen, höchstens“ steckt die höhere.
+**Warum eine Spanne?** Wie viel mehr die Anteile wert werden, steht erst fest, wenn das Finanzamt die Firma bewertet. Bewertet es sie nach ihrem Vermögen, zählt mindestens der Wert des Hauses für das Finanzamt minus Preis und Grunderwerbsteuer, höchstens der Marktwert minus Preis ([R E 7.5 Abs. 12 ErbStR](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html)). Das Programm zeigt beide Steuern. „Zusammen, höchstens“ nimmt bei Schenkungsteuer und Einkommensteuer den höheren Betrag. Der Fall, dass die Firma selbst beschenkt ist, steckt nicht darin.
 
 **Schenkungsteuer, Nießbrauch, Zehnjahresfrist und die Steuern der Firma** rechnet es wie die Befehle `schenkung`, `immobilienverkauf` und `immobilienvergleich`. Endet die Zehnjahresfrist am Wochenende oder Feiertag und kommt es darauf an, bricht es ab.
 
@@ -74,15 +74,16 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"900000,00"`, `"42"`. 
 
 Dazu haben wir keine klare amtliche Aussage gefunden. Das Programm nennt diese Punkte bei jedem Weg, den sie betreffen:
 
-- Ist statt des Kindes die Firma selbst beschenkt? Dann gilt Steuerklasse III mit 20.000 € Freibetrag. Die Steuer steht als eigene Zahl dabei, entschieden wird das im Einzelfall (R E 7.5 Abs. 10 Satz 5 ErbStR).
+- Ist statt des Kindes die Firma selbst beschenkt? Dann gilt Steuerklasse III mit 20.000 € Freibetrag. Zählt das Geschenk auch nicht als Einlage, zahlt die Firma zusätzlich Körperschaftsteuer und vielleicht Gewerbesteuer ([BFH, I R 50/16](https://openjur.de/u/2298760.html)). Diese Steuern stehen unter „Offen“, entschieden wird das im Einzelfall (R E 7.5 Abs. 10 Satz 5 ErbStR).
 - Entfällt die Grunderwerbsteuer ohne Preis, weil das Haus geschenkt ist, wenn die Eltern keine Anteile haben? Gerechnet ist mit Steuer.
-- Wer zahlt die Einkommensteuer auf den geschenkten Teil, Eltern oder Kind? Gerechnet sind die Eltern.
+- Wer zahlt die Einkommensteuer auf den geschenkten Teil, Eltern oder Kind? Das Programm zeigt beide Beträge.
 - Von welchem Wert schreibt die Firma den geschenkten Teil ab? Gerechnet ist der niedrigere.
 
 Mehr Sicherheit vor dem Vertrag gibt eine [verbindliche Auskunft](auskunftsdatei.md) des Finanzamts.
 
 ## Nicht gerechnet
 
+- Wohnrecht der Eltern. Für eine Schenkung an das Kind kann es der Befehl [`schenkung`](schenkungsdatei.md) rechnen.
 - Notar, Grundbuch, Gutachten, Beratung und die Gründung der Firma
 - Kredit für den Kaufpreis und Zinsen
 - Erbschaftsteuer, wenn die Eltern das Haus behalten. Dass ein Kind das Haus der Eltern unter Bedingungen steuerfrei erbt, steht als Text dabei.

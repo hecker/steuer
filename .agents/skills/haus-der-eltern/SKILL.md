@@ -43,9 +43,11 @@ Dann:
 - Marktwert und Wert für das Finanzamt (der Grundbesitzwert, mit dem Schenkung- und Grunderwerbsteuer rechnen). Gibt es einen Bescheid oder ein Gutachten? Der Wert für die Grundsteuer ist ein anderer und passt nicht.
 - Geburtstage der Eltern, für den Wert des Nießbrauchs (das Recht, weiter dort zu wohnen oder die Miete zu behalten).
 - Schenkungen dieses Elternteils an das Kind in den letzten zehn Jahren: wann, welcher Wert, welche Steuer?
-- Persönlicher Steuersatz auf den letzten verdienten Euro, mit Soli, je Elternteil und für das Kind.
+- Persönlicher Steuersatz mit Soli, je Elternteil und für das Kind, in einem Jahr, in dem der ganze Gewinn aus dem Haus dazukommt. Er ist meist höher als sonst, gerade bei Rentnern. Im Zweifel bei einer Steuerberatung fragen.
 - Ein möglicher Kaufpreis für die Wege mit Verkauf.
 - Erweiterte Kürzung (die Firma zahlt auf die Miete keine Gewerbesteuer, wenn sie fast nur eigenes Vermögen verwaltet): Macht die Firma noch etwas anderes? Im Zweifel `false`.
+
+Wollen die Eltern ein Wohnrecht, bricht das Programm ab. Die Schenkung an das Kind mit Wohnrecht rechnet `.agents/skills/schenkung-erbschaft/SKILL.md`. Wohnen die Eltern ohne solches Recht weiter dort, passt die Tabelle zur Miete nicht, sag das dazu.
 
 Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/hausuebertragungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema hausuebertragung` unter „Nicht unterstützt“ nennt.
 
@@ -60,7 +62,7 @@ pnpm steuern hausuebertragung ~/Steuerunterlagen/haus-eltern/vergleich.json
 ```
 
 1. Die ersten Zeilen wörtlich: Senkt der Weg über die Firma die Schenkungsteuer hier, und was fällt an anderer Stelle an? Steht dort „Nicht sicher“, sag das auch so.
-2. Die Tabelle mit den Steuern durch die Übertragung. Erklär die Spanne bei der Schenkungsteuer: Wie viel die Firma mehr wert wird, legt das Finanzamt fest.
+2. Die Tabelle mit den Steuern durch die Übertragung. Erklär beide Spannen: Wie viel die Firma mehr wert wird, legt das Finanzamt fest, und offen ist, ob Eltern oder Kind die Einkommensteuer zahlen. Sag zu „höchstens“ immer dazu, dass der Fall „Firma selbst beschenkt“ nicht enthalten ist.
 3. Was verloren geht, z. B. der steuerfreie Verkauf nach zehn Jahren.
 4. Die Miete im ersten vollen Jahr und der spätere Rückkauf.
 5. Alles unter „Offen“, ohne etwas wegzulassen. Das sind Fragen, die das Finanzamt anders sehen kann.

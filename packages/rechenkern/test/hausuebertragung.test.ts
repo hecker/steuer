@@ -23,22 +23,44 @@ test("Beispiel: Steuern durch die Übertragung", () => {
   assert.equal(schenkung.sofortCent, 70000);
   assert.equal(niessbrauch.sofortCent, 0);
   // 500.000 − 542.400 / 2 = 228.800 × 42 %
-  assert.equal(verkauf.einkommensteuerCent, 9609600);
+  assert.equal(verkauf.einkommensteuerSpanne.bisCent, 9609600);
   assert.equal(verkauf.grunderwerbsteuerCent, 0);
   assert.equal(verkauf.schenkungsteuer.bisCent, 0);
   // höchstens 500.000 − 400.000 = 100.000 × 11 % = 11.000, mindestens (900.000 − 58.500) / 2 − 400.000 = 20.750, gerundet 20.700 × 7 % = 1.449
   assert.deepEqual(firma.schenkungsteuer, { vonCent: 289800, bisCent: 2200000 });
   assert.equal(firma.grunderwerbsteuerCent, 5850000);
   // 1.000.000 − 542.400 = 457.600 × 42 %
-  assert.equal(firma.einkommensteuerCent, 19219200);
+  assert.equal(firma.einkommensteuerSpanne.bisCent, 19219200);
   assert.equal(firma.sofortCent, 2200000 + 5850000 + 19219200);
   assert.equal(firmaPreis.grunderwerbsteuerCent, 3250000);
-  assert.equal(firmaPreis.einkommensteuerCent, 19219200);
+  assert.equal(firmaPreis.einkommensteuerSpanne.bisCent, 19219200);
   assert.equal(firmaPreis.schenkungsteuer.bisCent, 0);
   assert.deepEqual(e.antworten.map((a) => a.senkt), ["nein", "nein"]);
   // Firma beschenkt, Klasse III: je 405.000 − 20.000 = 385.000 × 30 % = 115.500; mit Preis je 180.000 − 20.000 = 160.000 × 30 % = 48.000
-  assert.deepEqual(firma.firmaBeschenkt, { schenkungsteuerCent: 23100000, grunderwerbsteuerCent: 0 });
-  assert.deepEqual(firmaPreis.firmaBeschenkt, { schenkungsteuerCent: 9600000, grunderwerbsteuerCent: 3250000 });
+  // Steuer der Firma auf 1.000.000: 15 % + 5,5 % davon = 158.250; 35.000 × 450 % = 157.500. Mit Preis auf 500.000 die Hälfte
+  assert.deepEqual(firma.firmaBeschenkt, { schenkungsteuerCent: 23100000, grunderwerbsteuerCent: 0, koerperschaftsteuerMitSoliCent: 15825000, gewerbesteuerCent: 15750000 });
+  assert.deepEqual(firmaPreis.firmaBeschenkt, { schenkungsteuerCent: 9600000, grunderwerbsteuerCent: 3250000, koerperschaftsteuerMitSoliCent: 7912500, gewerbesteuerCent: 7875000 });
+});
+
+test("Einkommensteuer in der Firma: Offen ist, ob Eltern oder Kind zahlen. „Höchstens“ nimmt den höheren Betrag", () => {
+  const b = rechne();
+  // Kind: 457.600 × 35 %. Mit Preis: verkaufte Hälfte 228.800 × 42 % bei den Eltern, geschenkte 228.800 × 35 % beim Kind
+  assert.deepEqual(b.firma.einkommensteuerSpanne, { vonCent: 16016000, bisCent: 19219200, elternCent: 19219200, kindCent: 16016000 });
+  assert.deepEqual(b.firmaPreis.einkommensteuerSpanne, { vonCent: 17617600, bisCent: 19219200, elternCent: 19219200, kindCent: 17617600 });
+  assert.equal(b.verkauf.einkommensteuerSpanne.kindCent, null);
+  // Eltern 25 %, Kind 44 %: 114.400 oder 201.344
+  const k = rechne((d) => { for (const e of d["eltern"]) e.steuersatz = "25"; d["kind"].steuersatz = "44"; });
+  assert.deepEqual(k.firma.einkommensteuerSpanne, { vonCent: 11440000, bisCent: 20134400, elternCent: 11440000, kindCent: 20134400 });
+  assert.equal(k.firma.sofortCent, 2200000 + 5850000 + 20134400);
+  // 57.200 + 228.800 × 44 % = 157.872
+  assert.equal(k.firmaPreis.sofortCent, 3250000 + 15787200);
+  assert.match(k.e.antworten[0]!.anDererStelle, /114\.400,00 € bis 201\.344,00 € statt 0,00 € \(offen, ob Eltern oder Kind sie zahlen\)/);
+});
+
+test("Nießbrauch: Warnung vor einem frühen Tod nur, wenn dadurch Schenkungsteuer nachkommen kann", () => {
+  const warnt = (e: ReturnType<typeof rechne>["e"]) => e.termine.filter((t) => t.was.startsWith("Nießbrauch: Stirbt")).length;
+  assert.equal(warnt(rechne().e), 2);
+  assert.equal(warnt(rechne((d) => { d["haus"].grundbesitzwert = "800000,00"; }).e), 0);
 });
 
 test("Beispiel: Miete im ersten vollen Jahr und Rückkauf", () => {
@@ -73,8 +95,8 @@ test("Selbst bewohnt: keine Einkommensteuer, und die Antwort heißt „Nicht sic
   assert.equal(schenkung.schenkungsteuer.bisCent, 700000);
   assert.deepEqual(firma.schenkungsteuer, { vonCent: 289800, bisCent: 2200000 });
   assert.equal(e.antworten[0]!.senkt, "unklar");
-  assert.match(e.antworten[0]!.text, /Nicht sicher, höchstens um 4\.102,00 €/);
-  assert.equal(verkauf.einkommensteuerCent + firma.einkommensteuerCent, 0);
+  assert.match(e.antworten[0]!.text, /Nicht sicher\. Es können bis zu 4\.102,00 € weniger oder bis zu 15\.000,00 € mehr sein/);
+  assert.equal(verkauf.einkommensteuerSpanne.bisCent + firma.einkommensteuerSpanne.bisCent, 0);
   assert.match(schenkung.gehtVerloren.join(), /§ 13 Abs\. 1 Nr\. 4c ErbStG/);
 });
 
@@ -112,7 +134,7 @@ test("Ein Elternteil allein mit früherer Schenkung", () => {
 
 test("Preis gleich Marktwert: nichts geschenkt, und Preis über dem Wert für das Finanzamt", () => {
   const voll = rechne((d) => { d["kaufpreis"] = "1000000,00"; });
-  assert.equal(voll.verkauf.einkommensteuerCent, 19219200);
+  assert.equal(voll.verkauf.einkommensteuerSpanne.bisCent, 19219200);
   assert.deepEqual(voll.firmaPreis.schenkungsteuer, { vonCent: 0, bisCent: 0 });
   assert.equal(voll.firmaPreis.geschenke.length, 0);
   assert.equal(voll.firmaPreis.firmaBeschenkt!.schenkungsteuerCent, 0);
@@ -123,7 +145,7 @@ test("Preis gleich Marktwert: nichts geschenkt, und Preis über dem Wert für da
 });
 
 test("Freigrenze von 1.000 € je Elternteil beim Verkauf", () => {
-  const steuer = (kosten: string) => rechne((d) => { d["kaufpreis"] = "1000000,00"; d["kauf"].kosten = kosten; d["kauf"].abgeschrieben = "0,00"; }).verkauf.einkommensteuerCent;
+  const steuer = (kosten: string) => rechne((d) => { d["kaufpreis"] = "1000000,00"; d["kauf"].kosten = kosten; d["kauf"].abgeschrieben = "0,00"; }).verkauf.einkommensteuerSpanne.bisCent;
   assert.equal(steuer("998000,02"), 0); // je 999,99
   assert.equal(steuer("998000,00"), 84000); // je 1.000 × 42 %
 });
@@ -132,12 +154,12 @@ test("Zehn Jahre: Ende am Werktag, am Wochenende vor Pfingsten und am Tag selbst
   const am = (kauf: string, tag: string) => (d: Daten) => { d["kauf"].vertragAm = kauf; d["nutzung"] = [{ ab: "2017-07-01", art: "vermietet" }]; d["uebertragungAm"] = tag; };
   // 14.05.2027 ist ein Freitag
   assert.equal(rechne(am("2017-05-14", "2027-05-14")).e.verkaufsfrist.steuerpflichtig, true);
-  assert.equal(rechne(am("2017-05-14", "2027-05-18")).firma.einkommensteuerCent, 0);
+  assert.equal(rechne(am("2017-05-14", "2027-05-18")).firma.einkommensteuerSpanne.bisCent, 0);
   // 15.05.2027 ist ein Samstag, 17.05. Pfingstmontag: Ob die Frist erst am 18.05. endet, ist offen
   bricht(am("2017-05-15", "2027-05-18"), /Wochenende|Feiertag|Samstag/);
-  assert.equal(rechne(am("2017-05-15", "2027-05-19")).firma.einkommensteuerCent, 0);
+  assert.equal(rechne(am("2017-05-15", "2027-05-19")).firma.einkommensteuerSpanne.bisCent, 0);
   // Immer selbst bewohnt: Auf die zehn Jahre kommt es nicht an
-  assert.equal(rechne((d) => { am("2017-05-15", "2027-05-18")(d); d["nutzung"][0].art = "eigen"; }).firma.einkommensteuerCent, 0);
+  assert.equal(rechne((d) => { am("2017-05-15", "2027-05-18")(d); d["nutzung"][0].art = "eigen"; }).firma.einkommensteuerSpanne.bisCent, 0);
 });
 
 test("Anzeige der Schenkung über die Firma: drei Monate, Wochenende und Feiertag zählen nicht als Ende", () => {

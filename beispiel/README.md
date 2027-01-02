@@ -300,7 +300,7 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 - An die Firma, ohne Preis, höchstens: je Elternteil 500.000 − 400.000 = 100.000 € × 11 % = 11.000 €. Zusammen **22.000 €**.
 - Mindestens: 900.000 − 58.500 Grunderwerbsteuer = 841.500 €, je Elternteil 420.750 €. Minus Freibetrag, abgerundet 20.700 € × 7 % = 1.449 €. Zusammen **2.898 €**. Auch das ist mehr als 700 €, der Weg über die Firma senkt die Schenkungsteuer hier also nicht.
 - Grunderwerbsteuer in Nordrhein-Westfalen: 900.000 × 6,5 % = **58.500 €**.
-- Einkommensteuer der Eltern: 1.000.000 − (600.000 − 57.600) = 457.600 € Gewinn. Mit 42 % sind das **192.192 €**, weil seit dem Kauf noch keine zehn Jahre um sind.
+- Einkommensteuer, weil seit dem Kauf noch keine zehn Jahre um sind: 1.000.000 − (600.000 − 57.600) = 457.600 € Gewinn. Zahlen die Eltern mit 42 %, sind das **192.192 €**, zahlt das Kind mit 35 %, **160.160 €**. Wer zahlt, ist offen.
 
 **Auszahlungsvergleich 2027:** Alle Angaben sind erfundene Annahmen. Die Steuern der Firma auf 60.000 €: Körperschaftsteuer 9.000 €, Soli 495 €, Gewerbesteuer 2.100 × 400 % = 8.400 €, zusammen 17.895 €. Es bleiben 42.105 €.
 
