@@ -49,9 +49,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 | `kuerzung` | in `holding` und `eigeneGmbh`: vier Fragen zur Gewerbesteuer, siehe unten |
 | `grundbesitzwert` | amtlicher Wert der Immobilie, oder `null`. Das Programm schätzt ihn nicht. |
 | `eigennutzung` | `null`, oder `angemesseneMiete` und `gezahlteMiete` im Jahr, wenn du in der Wohnung der Firma wohnst |
-| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. |
-
-Die Fragen unter `ausschluss`: `geldAusEigenerFirma`, `keineWohnung`, `gewerblicheVermietung`, `verbilligt`, `andereAbschreibung`, `grosseArbeiten`, `kaufVonNahestehenden`, `kreditVonNahestehenden`, `grundstueckshandel`, `mehrerePersonen`, `vorhandeneVerluste`, `kirchensteuer`, `ausland`. Die genaue Bedeutung zeigt `pnpm steuern umfang`.
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 Die Fragen unter `kuerzung`. Ein `true` heißt: keine erweiterte Kürzung.
 
@@ -97,3 +95,25 @@ Die Fragen unter `kuerzung`. Ein `true` heißt: keine erweiterte Kürzung.
 ## Nicht gerechnet
 
 Liegt dein Geld noch in einer eigenen Firma, müsstest du es für den privaten Kauf erst ausschütten. Das verschiebt das Ergebnis stark. Das Programm rechnet diesen Fall nicht und bricht ab. Ebenso fehlen Kirchensteuer, mehrere Eigentümer, der Verkauf der GmbH-Anteile statt der Immobilie und alles, was `pnpm steuern umfang` nennt.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `geldAusEigenerFirma` | Das eigene Geld liegt noch in einer Firma und müsste für den privaten Kauf erst ausgeschüttet werden |
+| `keineWohnung` | Büro, Laden, gemischt genutztes Haus, unbebautes Grundstück oder Erbbaurecht statt einer Wohnung oder eines Wohnhauses |
+| `gewerblicheVermietung` | Ferienwohnung, tageweise Vermietung oder Vermietung mit Zusatzleistungen wie in einem Hotel |
+| `verbilligt` | Miete unter 66 % der ortsüblichen Miete, oder Vermietung an dich selbst oder an Angehörige |
+| `andereAbschreibung` | Degressive Abschreibung, Sonderabschreibung (§ 7b EStG), Denkmal, Sanierungsgebiet oder kürzere Nutzungsdauer mit Gutachten |
+| `grosseArbeiten` | Umbauten, Ausbauten oder in den ersten drei Jahren Arbeiten, die netto mehr als 15 % des Gebäudes kosten |
+| `kaufVonNahestehenden` | Kauf von dir selbst, von deiner Firma oder von Angehörigen |
+| `kreditVonNahestehenden` | Kredit von dir, von Angehörigen oder von einer eigenen Firma statt von einer Bank |
+| `grundstueckshandel` | Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren. Das kann ein gewerblicher Grundstückshandel sein |
+| `mehrerePersonen` | Mehrere Eigentümer oder mehrere Gesellschafter, auch Ehepaare |
+| `vorhandeneVerluste` | Alte Verluste der Holding oder der GmbH, oder eine Organschaft |
+| `kirchensteuer` | Kirchensteuer |
+| `ausland` | Immobilie, Wohnsitz oder Firma außerhalb Deutschlands, oder ein geplanter Wegzug |
+
+<!-- fragen:ende -->

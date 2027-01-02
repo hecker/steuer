@@ -23,7 +23,7 @@ Grundlage sind [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html) u
 | `andereVeraeusserungen` | Gewinn oder Verlust aus allen anderen steuerbaren privaten Verkäufen des Jahres, z. B. Krypto oder Gold. Ein Verlust steht mit Minus da |
 | `objekteInFuenfJahren` | wie viele Objekte du in den letzten fünf Jahren verkauft hast, mit denen aus dieser Datei, siehe unten |
 | `objekte` | siehe unten |
-| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/immobilienverkauf/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 **`objekteInFuenfJahren`:** Jedes Haus, jede Eigentumswohnung und jedes Grundstück zählt einzeln, auch Geschenktes. Nicht mit zählen Geerbtes, was du selbst bewohnt hast, und Häuser und Wohnungen, die mindestens zehn Jahre vermietet waren. Unbebautes Land zähl im Zweifel mit, auch wenn du es lange hattest ([BMF-Schreiben vom 26.03.2004](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-17/inhalt.html), Tz. 2, 3, 9 und 10). Hast du weniger als fünf Jahre selbst dort gewohnt, zähl es im Zweifel mit. Ab vier Objekten bricht das Programm ab.
 
@@ -97,3 +97,30 @@ Vermietest du nur ein Zimmer, ist es ein eigener Teil mit eigener Fläche. Eine 
 ## Zusammen mit Krypto
 
 Die Freigrenze gilt für beides zusammen. Trag den Gewinn aus der Immobilie in der [Kryptodatei](kryptodatei.md) unter `andereVeraeusserungen` ein und den Gewinn aus Krypto hier. `est` prüft, ob beide Dateien auf dieselbe Summe kommen, und zählt sie nur einmal.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `zumVerkaufGebaut` | Du hast gebaut, geteilt oder gekauft, um gleich wieder zu verkaufen, z. B. mit Makler oder Vorvertrag schon während der Bauzeit. Das kann ein Gewerbe sein, auch bei einem einzigen Objekt. |
+| `modernisiertVorVerkauf` | Du hast vor dem Verkauf umfassend saniert, umgebaut oder erweitert, um besser zu verkaufen. Das kann ein Gewerbe sein. |
+| `baulandErschlossen` | Du hast Land in Bauplätze aufgeteilt und erschließen lassen oder einen Bebauungsplan betrieben. Das kann ein Gewerbe sein. |
+| `beruflich` | Du handelst beruflich mit Immobilien oder arbeitest hauptberuflich auf dem Bau, als Makler oder in der Architektur. |
+| `betriebsvermoegen` | Das Objekt oder ein Teil davon gehört beim Verkauf zu einem Betrieb oder wurde früher einmal aus dem Privatvermögen in einen Betrieb eingelegt. |
+| `gesellschaft` | Das Objekt gehört einer GbR oder anderen Gesellschaft, einer Erbengemeinschaft oder mehreren Personen, die keine gemeinsame Steuererklärung abgeben. |
+| `teilweiseBezahlt` | Bei einer Schenkung, Erbschaft oder Trennung hast du etwas bezahlt, Schulden übernommen oder Geschwister, Miterben oder den Partner ausgezahlt. |
+| `anteilSpaeter` | Dein Anteil kam in mehreren Schritten zusammen, z. B. erst eine Hälfte, später die zweite. |
+| `verbilligt` | Du verkaufst unter Wert an Angehörige, tauschst oder überträgst gegen Übernahme von Schulden, oder der Verkauf erfüllt einen Anspruch, z. B. auf Zugewinn. Für den Zugewinn gibt es den Befehl „zugewinn“. |
+| `raten` | Der Kaufpreis wird in verschiedenen Jahren gezahlt, als Rente, oder ein Teil hängt von einer Bedingung ab. |
+| `vorvertrag` | Vor dem Kaufvertrag gab es beim Kauf oder Verkauf einen bindenden Vorvertrag, ein bindendes Angebot oder ein Ankaufsrecht, oder der Vertrag war zuerst unwirksam. |
+| `staatlich` | Es gab eine Enteignung, eine Zwangsversteigerung deines Objekts, ein Umlegungsverfahren oder eine Rückgabe nach dem Vermögensgesetz. |
+| `erbbaurecht` | Es geht um ein Erbbaurecht oder ein Haus auf fremdem Grund. |
+| `nichtFertig` | Das Haus, ein Anbau oder ein Ausbau ist beim Verkauf noch nicht fertig. |
+| `grosseFlaeche` | Zu einem selbst bewohnten Haus gehört mehr Land als üblich, oder ein Teil davon ließe sich als eigener Bauplatz verkaufen. |
+| `zuschuesse` | Andere haben Kosten für Kauf oder Bau übernommen oder bezuschusst, außer Eigenheimzulage und Investitionszulage. |
+| `ausland` | Das Objekt liegt im Ausland, oder du wohnst beim Verkauf nicht in Deutschland. |
+| `verlusteAndererJahre` | Ein Verlust aus privaten Verkäufen eines anderen Jahres soll abgezogen werden. |
+
+<!-- fragen:ende -->

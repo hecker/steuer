@@ -43,7 +43,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | Feld | Bedeutung |
 | --- | --- |
 | `format`, `jahr` | `"steuern-einkommensteuer/1"`, dasselbe Jahr wie alle Anlagen |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/einkommensteuer/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 | `veranlagung` | `einzeln` oder `zusammen` (Ehe oder eingetragene Lebenspartnerschaft, gemeinsame Erklärung) |
 | `personen` | eine oder zwei, siehe unten. Die erste ist „Person A“ im Formular |
 | `verschiedeneWohnungen` | nur, wenn das Programm danach fragt: Namen aus Vermietungs- und Feststellungsdatei, z. B. `["Wohnung 1", "Wohnung 2"]`. Damit bestätigst du, dass es nicht dieselbe Wohnung ist. Ohne diese Bestätigung sagt `abgabe` Nein. Sonst weglassen |
@@ -152,7 +152,7 @@ Für ein Haus oder eine Wohnung, die dir gehört und in der du wohnst: Zehn Jahr
 | `gebaeude` | je Haus `objekt`, `uebergang`, `einzug`, `ausschluss` und `massnahmen` |
 | `uebergang` | Tag, ab dem das Haus dir gehörte, laut Kaufvertrag |
 | `einzug` | Tag, seit dem du dort wohnst, auch wenn er Jahre zurückliegt |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/denkmal/format.ts) unter `EIGENHEIM_AUSSCHLUESSE` |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 | `massnahmen` | dieselben Felder wie `denkmal` in der [Vermietungsdatei](vermietungsdatei.md#denkmal-und-sanierungsgebiet), ohne `bisherAbgezogen`, `erweiterung` und `netto` |
 
 Anders als bei Vermietung gilt:
@@ -187,3 +187,43 @@ Jeder Betrag wird zu deinen Gunsten auf volle Euro gerundet, so wie es die amtli
 - **Rente, Pension und Altersentlastungsbetrag:** sieben erfundene Fälle für 2025 und 2026 mit dem [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerberechnung/alterseinkuenfte-rechner) des Bayerischen Landesamts für Steuern verglichen, darunter drei Paare. Steuer und Einkommen sind in den sieben gleich. In einem achten, einer Pension nur für einen Teil des Jahres mit krummem Ergebnis, weicht der Freibetrag um weniger als 1 € ab, siehe [offene Punkte](../packages/rechenkern/wissen/README.md).
 - **Zeilen und Kennzahlen:** für 2025 an den amtlichen Vordrucken. Alle Zeilen für 2026 sind „offen“.
 - Noch keine Steuerberatung hat diesen Teil gegengelesen.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `partnerGestorben` | Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben. |
+| `ehepaarGetrenntVeranlagt` | Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben. |
+| `ausland` | Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, die weder in der Auslandsdatei noch in der Datei zur Anlage KAP stehen. |
+| `rente` | Du hast eine Rente, Pension oder Leistung aus Riester oder betrieblicher Altersversorgung bekommen, die weder in einer Datei zur Anlage R noch in einer Datei zur Anlage N steht. Steuerfreie Renten der gesetzlichen Unfallversicherung zählen nicht. |
+| `kapitalOhneDatei` | Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP. |
+| `weitereEinkuenfte` | Du hast privat GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte und Immobilien stehen in ihren eigenen Dateien. |
+| `weitererBetrieb` | Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft. |
+| `betriebsende` | Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben. |
+| `verluste` | Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto. |
+| `alter` | Eine Person hatte spätestens am 1. Januar dieses Jahres ihren 64. Geburtstag, und bei ihr fehlt „geboren“ (Altersentlastungsbetrag). Steht „geboren“ dort, ist die Antwort false. |
+| `ohneRentenversicherung` | Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht, und auch nicht, wer das ganze Jahr im Ruhestand war oder nur wegen einer vollen Altersrente keine Beiträge mehr zahlt. |
+| `parteispenden` | Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig. |
+| `riester` | Jemand von euch zahlt in einen Riester-Vertrag oder ein Altersvorsorgedepot ein, und es gibt dafür keine Datei zur Anlage AV. |
+| `kuenstlersozialkasse` | Du bist über die Künstlersozialkasse versichert. |
+| `vorausgezahlt` | Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt. |
+| `weitereSonderausgaben` | Du willst Kosten für eine eigene erste Ausbildung, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen. |
+| `unterhalt` | Du willst Unterhalt an Angehörige absetzen, z. B. an Eltern oder an ein Kind, für das es kein Kindergeld mehr gibt. |
+| `besondereKinder` | Es geht um Enkel, oder ein Freibetrag für ein Kind wurde zwischen Eltern, Stief- oder Großeltern übertragen oder anders als je zur Hälfte aufgeteilt. |
+| `energetisch` | Du willst eine energetische Sanierung deines eigenen Hauses absetzen (§ 35c EStG). |
+| `steuerabzug` | Von deinen Einnahmen hat jemand Steuer einbehalten, die in keiner der Dateien steht, z. B. Bauabzugsteuer. |
+| `sonderregeln` | Du willst eine Sonderregel nutzen, z. B. für nicht entnommene Gewinne (§ 34a EStG) oder außerordentliche Einkünfte (§ 34 EStG). |
+
+Je Haus unter `denkmal`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `weitereEigentuemer` | Das Haus oder die Wohnung gehört auch anderen Personen. Der Ehe- oder Lebenspartner zählt bei einer gemeinsamen Erklärung nicht als andere Person. |
+| `auszugImJahr` | Du bist in diesem Jahr ausgezogen, hast verkauft oder nach dem Einzug zeitweise nicht dort gewohnt. Ob dann der ganze Jahresbetrag zählt, ist amtlich offen: Das Finanzgericht Niedersachsen gab ihn nach einem Auszug ganz (06.05.2013, 9 K 279/12), die meisten Fachleute wollen nach Monaten kürzen. Lass das Jahr nicht einfach aus: Nachholen geht wohl nicht (R 10f und R 7h Abs. 3 EStR). |
+| `andersGenutzt` | Ein Teil ist vermietet, steht leer, wird als Arbeitszimmer oder im Betrieb genutzt oder ist eine eigene Wohnung für andere. |
+| `unentgeltlich` | Das Haus oder ein Anteil daran wurde geerbt oder geschenkt. Der Abzug geht meist nicht auf Erben über (BFH vom 25.03.2026, X R 23/24). |
+| `andereFoerderung` | Dieselben Kosten stehen auch an anderer Stelle: als Handwerker (§ 35a EStG), energetische Sanierung (§ 35c EStG), bei der Eigenheimzulage oder früher als Abschreibung bei einer Vermietung. |
+
+<!-- fragen:ende -->

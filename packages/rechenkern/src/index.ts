@@ -18,7 +18,8 @@ export { type Sondervorauszahlung, type SondervorauszahlungPosition, berechneSon
 export { type AbgangEintrag, type Anlagegut, type Euer, type EuerPosition, type GemischtEintrag, type GwgEintrag, berechneEuer } from "./euer/euer.ts";
 export { type FahrzeugEintrag } from "./fahrzeug/fahrzeug.ts";
 export { type Fahrzeug } from "./fahrzeug/format.ts";
-export { type Umfang, NIE_ENTHALTEN, umfang } from "./umfang.ts";
+export { AUSSCHLUSSFRAGEN, type Fragen, type Fragentabelle } from "./ausschlussfragen.ts";
+export { type Umfang, NIE_ENTHALTEN, umfang, waehleThemen } from "./umfang.ts";
 export * from "./holding/format.ts";
 export { DEPOT_AUSSCHLUESSE, type Depot, type Depotbewegung } from "./holding/depot/format.ts";
 export type { Depotrechnung, Depotschritt, Depotschrittart, Depotwirkung, Depotzeile } from "./holding/depot/schritte.ts";

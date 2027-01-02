@@ -1,4 +1,5 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
+import { SteuernFehler } from "./gemeinsam/fehler.ts";
 import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
@@ -161,7 +162,7 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "GbR mit EÜR, mit Gewerbe oder freiem Beruf, und Menschen, denen eine vermietete Wohnung gemeinsam gehört. Alle Beteiligten sind volljährige Privatpersonen in Deutschland",
     jahre: unterstuetzteJahre("feststellung"),
     nichtUnterstuetzt: FESTSTELLUNG_NICHT_UNTERSTUETZT,
-    ausschluesse: FESTSTELLUNG_AUSSCHLUESSE,
+    ausschluesse: ([["", "immer"], ["Mit Betrieb: ", "betrieb"], ["Freie Berufe: ", "freiberuflich"], ["Vermietung: ", "vermietung"]] as const).flatMap(([wann, art]) => Object.values(FESTSTELLUNG_AUSSCHLUESSE[art]).map((t) => `${wann}${t}`)),
   },
   {
     id: "holding",
@@ -539,6 +540,13 @@ export const umfang = (): readonly Umfang[] => [
     ausschluesse: [],
   },
 ];
+
+/** Die gewählten Themen in der Reihenfolge von `alle`. Ein unbekanntes bricht ab. */
+export function waehleThemen(alle: readonly Umfang[], gewaehlt: readonly string[]): readonly Umfang[] {
+  const unbekannt = gewaehlt.filter((id) => !alle.some((u) => u.id === id));
+  if (unbekannt.length > 0) throw new SteuernFehler(`Das Thema „${unbekannt.join("“, „")}“ gibt es nicht. Möglich: ${alle.map((u) => u.id).join(", ")}.`);
+  return alle.filter((u) => gewaehlt.includes(u.id));
+}
 
 /** Ganze Fälle, für die es keinen Befehl gibt */
 export const OHNE_BEFEHL: readonly string[] = [

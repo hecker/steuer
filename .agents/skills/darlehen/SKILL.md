@@ -35,7 +35,7 @@ Will jemand nur ausprobieren, nimm `beispiel/darlehen-2026.json` und geh gleich 
 - Hält der Gesellschafter mehr als 50 % und leiht der Gesellschaft Geld: Kamen alle Zinsen pünktlich? Wenn nicht: Konnte die Gesellschaft an diesen Tagen zahlen, und waren die Zinsen unstrittig? Im Zweifel `unklar`.
 - Nur wenn `docs/darlehensdatei.md` danach fragt: Beherrscht einer den anderen, wirtschaftlich oder persönlich? Verwandtschaft allein reicht nicht. Im Zweifel `unklar`.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/darlehen/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/darlehensdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema darlehen` unter „Nicht unterstützt“ nennt.
 
 ## 2. Datei schreiben
 
@@ -54,8 +54,6 @@ pnpm steuern darlehen ~/Steuerunterlagen/darlehen/darlehen.json --jahr 2026
 5. Der Tilgungsplan und alle Hinweise.
 
 Ob sich ein Darlehen lohnt, empfiehlst du nicht. Du kannst Varianten rechnen, die der Mensch nennt.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 4. Werte übernehmen
 

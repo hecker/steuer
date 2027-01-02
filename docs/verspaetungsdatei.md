@@ -26,7 +26,7 @@ Vorlagen: `einspruch`, `aussetzung`, `stundung`, `erlass` (nur für Säumniszusc
 | `erklaerungen` | je Steuer und Jahr ein Eintrag, sonst `[]` |
 | `zahlungen` | je verspäteter oder offener Zahlung ein Eintrag, sonst `[]` |
 | `offenlegung` | nur bei GmbH und UG, sonst `null` |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `erklaerungen`
 
@@ -107,3 +107,22 @@ Ohne Pflicht zur Abgabe gibt es keinen Verspätungszuschlag ([§ 152 Abs. 1 AO](
 - **Muss oder darf:** Bis zu einem festen Tag entscheidet das Finanzamt, ob es einen Verspätungszuschlag gibt. Dann zeigt das Programm 0 € und den Betrag nach dem Gesetz, keinen Wert dazwischen.
 - **Monatsende am Wochenende:** Ob ein angefangener Monat dann erst nach dem nächsten Werktag zählt, ist nicht belegt. Das Programm zählt den Monat und weist darauf hin.
 - **Voranmeldung zu spät:** Das Gesetz nennt keinen Satz. Der Betrag bleibt offen.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `landwirtschaft` | Du hast Einkünfte aus Land- und Forstwirtschaft. Dafür gelten andere Fristen. |
+| `geaenderterBescheid` | Der Bescheid ändert einen früheren Bescheid für dasselbe Jahr. Zinsen und Zuschläge werden dann anders gerechnet. |
+| `rueckwirkung` | Ein Verlust aus einem späteren Jahr oder ein rückwirkendes Ereignis hat die Steuer geändert, z. B. eine nachträgliche Änderung des Kaufpreises. |
+| `spaeteVorauszahlungen` | Das Finanzamt hat Vorauszahlungen erst nach dem Beginn der Zinsen festgesetzt oder geändert. |
+| `betriebBeendet` | Die selbstständige Tätigkeit endete im Laufe des Jahres, und es geht um die Umsatzsteuer dieses Jahres. Dann war die Erklärung schon nach einem Monat fällig. |
+| `teilzahlung` | Eine Steuer wurde in mehreren Teilen gezahlt oder verrechnet. |
+| `stundungGewaehrt` | Das Finanzamt hat schon eine Stundung, Aussetzung der Vollziehung oder Ratenzahlung bewilligt. |
+| `steuerstraftat` | Es läuft ein Strafverfahren oder eine Steuerfahndung, oder Einnahmen wurden bewusst verschwiegen. |
+| `insolvenz` | Es läuft ein Insolvenzverfahren, oder es ist beantragt. |
+| `kapitalmarkt` | Die Gesellschaft ist am Kapitalmarkt notiert, oder es geht um einen Konzernabschluss. |
+
+<!-- fragen:ende -->

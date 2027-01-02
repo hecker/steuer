@@ -28,7 +28,7 @@ pnpm steuern est beispiel/familie-einkommensteuer-2025.json --anlage beispiel/fa
 
 Frag zuerst: Welches Jahr? Allein oder verheiratet oder verpartnert? Kinder? Woher kam im Jahr Geld?
 
-Geh dann alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/einkommensteuer/format.ts` unter `EST_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Vergleich vor dem Schreiben jeden Punkt mit deinen Fragen, auch jeden Teil eines Punktes. Was du nicht gefragt hast, fragst du jetzt. Ein Ja heißt: hier aufhören, bevor der Mensch Unterlagen sucht. Frag auch nach den Fällen, die `pnpm steuern umfang` unter „Nicht unterstützt“ nennt.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/einkommensteuerdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Vergleich vor dem Schreiben jeden Punkt mit deinen Fragen, auch jeden Teil eines Punktes. Was du nicht gefragt hast, fragst du jetzt. Ein Ja heißt: hier aufhören, bevor der Mensch Unterlagen sucht. Frag auch nach den Fällen, die `pnpm steuern umfang --thema est` unter „Nicht unterstützt“ nennt.
 
 Bei Paaren rechnet das Programm nur die gemeinsame Erklärung. Ob zwei einzelne besser wären, sagt es nicht. Das kann sich z. B. bei Elterngeld oder Verlusten lohnen. Sag das.
 
@@ -59,7 +59,7 @@ Bei einem Betrieb: Stimmt `rechtsform`, `freiberufler` oder `einzelunternehmen` 
 
 Lies `docs/auslandsdatei.md`. Dort steht, welche Staaten gehen. Alle anderen brechen ab, dann hilft nur eine Steuerberatung.
 
-- Geh die Fragen aus `AUSLAND_AUSSCHLUESSE` in `packages/rechenkern/src/ausland/format.ts` einzeln durch. Umzug in diesem Jahr und Lohn aus dem Ausland kommen oft vor und brechen ab.
+- Geh die Fragen aus `ausschluss` in `docs/auslandsdatei.md` einzeln durch. Umzug in diesem Jahr und Lohn aus dem Ausland kommen oft vor und brechen ab.
 - Miete: Das Objekt gehört mit `staat` in die Vermietungsdatei. Gerechnet wird nach deutschem Recht, nicht nach der ausländischen Erklärung.
 - Steuer: Frag nach Bescheid und Zahlungsbeleg aus dem Ausland. Es zählt nur die Einkommensteuer, nicht die Grundsteuer. Kann ein Teil zurückgeholt werden, zählt dieser Teil nicht.
 - Anrechnung oder Abzug entscheidet der Mensch. Rechne auf Wunsch beides mit je einer Datei und zeig beide Ergebnisse.
@@ -70,7 +70,7 @@ Lies `docs/auslandsdatei.md`. Dort steht, welche Staaten gehen. Alle anderen bre
 Wohnt der Mensch selbst in einem Denkmal oder im Sanierungsgebiet und hat dort bauen lassen, lies `denkmal` in `docs/einkommensteuerdatei.md`.
 
 - **Bescheinigung zuerst.** Ohne sie rechnet das Programm nicht. Nenn, was fehlt und wer sie ausstellt: die Denkmalbehörde oder die Gemeinde.
-- Geh die Fragen aus `EIGENHEIM_AUSSCHLUESSE` in `packages/rechenkern/src/denkmal/format.ts` einzeln durch. Ein Auszug im selben Jahr und ein vermieteter Teil brechen ab.
+- Geh die Fragen zu `denkmal` in `docs/einkommensteuerdatei.md` einzeln durch. Ein Auszug im selben Jahr und ein vermieteter Teil brechen ab.
 - Frag nach dem Tag des Einzugs. Liegt er im Steuerjahr, zeigt die Ausgabe „Nicht amtlich geklärt“: Gib das weiter, das Finanzamt kann den Betrag kürzen.
 - Bricht das Programm wegen Einzug oder Auszug ab, rate nie dazu, das Jahr auszulassen. Es lässt sich wohl nicht nachholen.
 - Frag nach Zuschüssen, dem Jahr der Bewilligung und ob sie aus öffentlichen Mitteln kamen.
@@ -135,7 +135,6 @@ pnpm steuern est ~/Steuerunterlagen/2025/einkommensteuer-2025.json --anlage ~/St
 - **Kirche:** Das Programm nennt nur die Kirchensteuer auf Kapitalerträge. Die übrige kommt dazu, ihr Betrag fehlt, auch ein Kirchgeld.
 - **Frist:** Ist sie vorbei, sag das zuerst und mach nach dem Erklären mit `.agents/skills/zu-spaet/SKILL.md` weiter. Nennt ein Hinweis eine Pflicht, gilt nur die frühere Frist. Nennt die Ausgabe eine freiwillige Abgabe, klärt zuerst, ob eine Pflicht besteht. Der Hinweis nennt häufige Fälle, nicht alle.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
-- Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig. Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 

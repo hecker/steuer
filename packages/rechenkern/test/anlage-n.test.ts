@@ -95,7 +95,10 @@ test("Arbeitsmittel: sofort, digital, verteilt", () => {
   assert.equal(m({ abzug: "verteilen", nutzungsdauer: 5, datum: "2025-07-01" }), 24000);
   assert.equal(m({ abzug: "verteilen", nutzungsdauer: 5, datum: "2020-07-01" }), 0);
   bricht(() => m({ preis: "952,01", preisNetto: "800,01", abzug: "sofort" }), /über 800,00 €/);
-  bricht(() => m({ preis: "500,00", abzug: "sofort" }), /preisNetto/);
+  // Ohne „preisNetto“: Ist schon der Preis mit Umsatzsteuer höchstens 800 €, liegt der ohne nie darüber. Ab 800,01 € wird gefragt.
+  assert.equal(m({ preis: "240,00", abzug: "sofort" }), 24000);
+  assert.equal(m({ preis: "800,00", abzug: "sofort" }), 80000);
+  bricht(() => m({ preis: "800,01", abzug: "sofort" }), /preisNetto“ fehlt.*über 800,00 €/);
   bricht(() => m({ datum: "2025-12-31" }), /nur im Jahr des Kaufs/);
   bricht(() => m({ datum: "2027-01-01" }), /nach 2026/);
   bricht(() => m({ abzug: "verteilen" }), /nutzungsdauer/);

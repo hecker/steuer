@@ -23,7 +23,7 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`, Tage als `JJJJ-MM-TT`.
 | --- | --- |
 | `format`, `jahr` | `"steuern-anlage-r/1"`, 2025 oder 2026 |
 | `name` | Name der Person, genau wie in der Einkommensteuerdatei |
-| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/anlage-r/format.ts) |
+| `ausschluss` | Fragen mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 | `renten` | je Rente ein Eintrag, siehe unten |
 | `werbungskosten` | Kosten zur Rente, z. B. Rentenberatung, ohne Gewerkschaft. Ohne Kosten `"0,00"`, dann zählt der Pauschbetrag von 102 € |
 | `gewerkschaft` | darf fehlen: Beitrag zur Gewerkschaft im Ruhestand. Ab 2026 zählt er zusätzlich zum Pauschbetrag. Nur an einer Stelle eintragen, hier oder in der Datei für die Anlage N |
@@ -64,3 +64,21 @@ Steuerfreies gehört nicht hinein: Renten der gesetzlichen Unfallversicherung un
 `steuerpflichtigCent` ist der steuerpflichtige Teil, `einkuenfteCent` sind die Einkünfte nach dem Abzug. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“.
 
 Die Regeln sind mit den Beispielen im [BMF-Schreiben vom 19.08.2013](https://lsth.bundesfinanzministerium.de/lsth/2025/B-Anhaenge/Anhang-03/II/inhalt.html) geprüft, und mit erfundenen Zahlen mit dem [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerberechnung/alterseinkuenfte-rechner) des Bayerischen Landesamts für Steuern. Noch keine Steuerberatung hat diesen Teil gegengelesen.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `privateRente` | Rente aus einer privaten Rentenversicherung, private Berufsunfähigkeitsrente oder Rente einer Zusatzversorgung wie VBL oder ZVK. Dort zählt der Ertragsanteil oder eine andere Regel. |
+| `riesterOderBetrieblich` | Leistungen aus Riester, Pensionskasse, Pensionsfonds oder Direktversicherung (Leistungsmitteilung nach § 22 Nr. 5 EStG, Anlage R-AV/bAV). Eine Betriebsrente auf einer Lohnsteuerbescheinigung gehört in die Datei zur Anlage N und ist hier kein Ja. |
+| `ausland` | Rente aus dem Ausland oder ein Wohnsitz im Ausland. |
+| `nachzahlung` | Nachzahlung für mehrere frühere Jahre, Kapitalauszahlung, Abfindung oder Sterbegeld. |
+| `rueckzahlung` | Du musstest Rente aus einem früheren Jahr zurückzahlen. |
+| `oeffnungsklausel` | Dein Versorgungsträger hat einen Prozentsatz für die Öffnungsklausel bescheinigt. |
+| `wiederaufgelebt` | Witwen- oder Witwerrente, die nach dem Ende einer neuen Ehe wieder gezahlt wird. |
+| `mehrereVorherige` | Einer Rente gingen mehr als eine andere Rente aus derselben Versicherung voraus. |
+| `versorgungsausgleich` | Die Rente wurde nach dem Beginn wegen einer Scheidung geteilt. |
+
+<!-- fragen:ende -->

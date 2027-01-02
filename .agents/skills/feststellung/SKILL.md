@@ -29,7 +29,7 @@ pnpm steuern feststellung beispiel/vermietung-feststellung-2025.json --anlage be
 
 Frag zuerst: Welches Jahr? Wer ist beteiligt? Ein gemeinsamer Betrieb oder eine gemeinsame Wohnung?
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/feststellung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft trifft zu: Eine GmbH ist beteiligt, jemand kam nach der Gründung im Jahr dazu, Verwandte sind dabei.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/feststellungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Besonders oft trifft zu: Eine GmbH ist beteiligt, jemand kam nach der Gründung im Jahr dazu, Verwandte sind dabei.
 
 Frag bei eigenen Sachen genau: Nutzt jemand Laptop, Telefon oder Auto zu mehr als der Hälfte für die Arbeit, oder einen Raum nur dafür? Dann ist die Antwort auf `eigeneWirtschaftsgueter` ja, auch wenn es nichts kostet.
 
@@ -67,7 +67,7 @@ pnpm steuern feststellung ~/Steuerunterlagen/2026/feststellung-2026.json --anlag
 3. Der Weg je Person in einem Satz.
 4. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
-Sind Punkte offen, ist das Ergebnis vorläufig. Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Sind Punkte offen, ist das Ergebnis vorläufig. Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 5. Durch „Mein ELSTER“ führen
 

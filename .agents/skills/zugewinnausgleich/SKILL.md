@@ -31,7 +31,7 @@ Frag zuerst:
 - Gibt es schon einen Ehevertrag? Ohne Vertrag gilt in Deutschland meist die Zugewinngemeinschaft.
 - Ist jemand gestorben? Dann nimm `.agents/skills/schenkung-erbschaft/SKILL.md`.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/zugewinn/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/zugewinndatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
 
 ## 2. Unterlagen und Fragen
 
@@ -65,5 +65,3 @@ pnpm steuern zugewinn ~/Steuerunterlagen/2027/zugewinn-2027.json
 4. **Immobilie oder Anteile:** der Gewinn. Sag dazu: Das ist nicht die Steuer. Sie fällt an, obwohl kein Geld fließt.
 5. Alle Hinweise, was unter „Offen“ steht, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 6. Zum Schluss noch einmal: erst Notariat und Steuerberatung, dann unterschreiben.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).

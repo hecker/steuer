@@ -43,13 +43,7 @@ const VERMIETUNG = {
 export const ausschluesse = (art: FeststellungArt): Readonly<Record<string, string>> => ({
   ...IMMER, ...(art === "vermietung" ? VERMIETUNG : BETRIEB), ...(art === "freiberuflich" ? FREIBERUFLICH : {}),
 });
-/** Für die Übersicht: alle Fragen aller Arten */
-export const FESTSTELLUNG_AUSSCHLUESSE: readonly string[] = [
-  ...Object.values(IMMER),
-  ...Object.values(BETRIEB).map((t) => `Mit Betrieb: ${t}`),
-  ...Object.values(FREIBERUFLICH).map((t) => `Freie Berufe: ${t}`),
-  ...Object.values(VERMIETUNG).map((t) => `Vermietung: ${t}`),
-];
+export const FESTSTELLUNG_AUSSCHLUESSE = { immer: IMMER, betrieb: BETRIEB, freiberuflich: FREIBERUFLICH, vermietung: VERMIETUNG } as const;
 
 export const FESTSTELLUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft, stille Gesellschaft und Erbengemeinschaft",

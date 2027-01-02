@@ -37,7 +37,7 @@ Die Liste hängt vom heutigen Tag ab. Ändert sich etwas, z. B. weil ein Testame
 | `vorjahr` | Einkommensteuererklärung für das Jahr vor dem Tod: `"erledigt"` (abgegeben oder sicher nicht nötig), `"offen"` oder `"unklar"`. Bei einem Tod am Jahresanfang fehlt sie fast immer |
 | `offeneJahre` | noch frühere Jahre, für die eine fehlt: `[{ "jahr": 2023 }]`, sonst `[]` |
 | `erledigt` | Aufgaben, die du schon geschafft hast: `[{ "id": "depot" }]`, sonst `[]`. Die Kennung jeder Aufgabe zeigt `--json` unter `id`. Die Ausschlagung hakst du nicht ab, dafür gibt es `annahme` |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## `testament`
 
@@ -81,3 +81,20 @@ Oben steht die Ausschlagung, dann Schulden und fehlende Einnahmen, dann die Term
 | Zu klären | `klaeren` | Ob etwas zu tun ist, steht nicht fest. Ein Tag dahinter gilt für den Zweifelsfall |
 
 Endet eine Frist am Wochenende oder an einem bundesweiten Feiertag, nennt die Liste den nächsten Werktag. Feiertage einzelner Länder verschieben den Tag nicht, darauf weist das Programm hin. Drei Tage verschiebt es nie: sechs Monate für die Aufteilung, drei Monate nach § 27 HGB und zwei Jahre für das Grundbuch. So nennt es den sicheren Tag.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `todestagUnklar` | Der Todestag steht nicht genau fest. |
+| `auslaendischesRecht` | Für das Erbe gilt ausländisches Recht oder das ist unklar. So ist es oft, wenn die verstorbene Person im Ausland oder in mehreren Ländern gelebt hat, im Testament das Recht eines anderen Landes gewählt hat oder Staatsangehörige der Türkei, des Iran oder eines Nachfolgestaats der Sowjetunion war. Dann können ganz andere und auch kürzere Fristen gelten. Frag sofort ein Notariat oder eine Anwaltskanzlei. |
+| `nichtSelbst` | Die erbende Person ist minderjährig, wird rechtlich betreut oder kann gerade nicht selbst entscheiden. Dann braucht eine Ausschlagung oft eine Genehmigung vom Gericht, und die Frist läuft anders. Frag sofort beim Nachlassgericht. |
+| `erbeVerstorben` | Die erbende Person ist selbst gestorben, bevor sie sich entschieden hat. Ihr Recht auszuschlagen geht auf ihre eigenen Erben über, und die Frist endet anders (§ 1952 BGB). Frag sofort beim Nachlassgericht oder in einer Anwaltskanzlei. |
+| `erbfolgeUnklar` | Wer erbt, ist strittig oder unklar. Das klären Nachlassgericht, Notariat oder Anwaltskanzlei. |
+| `keinErbe` | Es geht nicht um ein normales Erbe, sondern um Pflichtteil, Vermächtnis, Erbvertrag mit Gegenleistung oder Vor- und Nacherbschaft. Dafür ist ein Notariat oder eine Anwaltskanzlei zuständig. |
+| `andereVerwalten` | Ein Testamentsvollstrecker, Nachlasspfleger, Nachlassverwalter oder Insolvenzverwalter kümmert sich um den Nachlass. Frag dort, wer welche Erklärung abgibt. |
+| `besondererBetrieb` | Zum Nachlass gehören Land- und Forstwirtschaft oder ein Anteil an einer Personengesellschaft, z. B. GbR, OHG oder KG. Dafür gelten teils andere Fristen und Regeln. |
+
+<!-- fragen:ende -->

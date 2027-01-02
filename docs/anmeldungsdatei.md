@@ -28,7 +28,7 @@ Du überträgst die Felder selbst in „Mein ELSTER“. Das Programm sendet nich
 | `beginn` | erster Tag der Tätigkeit, 2026 oder 2027. Vorbereitungen zählen mit, z. B. Räume mieten oder Ware kaufen |
 | `gesellschaft` | nur GmbH und UG: `notartermin` und `eintragung` (Handelsregister, `null`, solange sie fehlt) |
 | `gewinnermittlung` | nur Einzelunternehmen und freie Berufe: `"euer"` oder `"bilanz"` |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md) |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ## Schätzungen
 
@@ -75,3 +75,20 @@ Für die Ist-Versteuerung zählt im ersten Jahr `umsatz.jahr`, ohne Umrechnung a
 | `anzahl`, `davonMinijobs`, `davonFamilie` | Zahl der Menschen |
 | `beginn` | ab wann du Lohn zahlst |
 | `lohnsteuerErsterMonat` | Lohnsteuer im ersten vollen Monat, ohne die 2 % Pauschsteuer für Minijobs. Daraus folgt, wie oft du sie anmeldest |
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `ausland` | Du wohnst im Ausland, oder Sitz, Geschäftsleitung oder eine Betriebsstätte liegt dort. Dann gelten andere Fragebögen und oft ein anderes Finanzamt (Umsatzsteuerzuständigkeitsverordnung). |
+| `personengesellschaft` | Mehrere gründen zusammen ohne GmbH oder UG, z. B. als GbR, oder du beteiligst dich an einer Personengesellschaft. Dafür gibt es einen eigenen Fragebogen. |
+| `landwirtschaft` | Es geht um Land- und Forstwirtschaft. Dort gelten eigene Regeln für Gewinn und Umsatzsteuer (§ 13a EStG, § 24 UStG). |
+| `uebernahme` | Du übernimmst einen Betrieb oder wesentliche Teile davon, z. B. durch Kauf, Erbe, Schenkung, Pacht, Einbringung oder Umwandlung. Auch: Das Stammkapital ist nicht nur Geld. Dann braucht das Finanzamt Verträge und Angaben zum Vorgänger, und für die Umsatzsteuer gelten eigene Regeln (§ 1 Abs. 1a UStG, §§ 20 bis 22 UmwStG). Lass dich vor der Unterschrift beraten. |
+| `organschaft` | Die Gesellschaft gehört steuerlich zu einer anderen Firma (Organschaft), oder sie nutzt ein Grundstück oder andere wichtige Dinge ihrer Gesellschafter (Betriebsaufspaltung). Dafür fragt der Fragebogen viel mehr ab. |
+| `mantel` | Die Gesellschaft wurde auf Vorrat gegründet oder als leere Hülle gekauft. Dann gelten eigene Regeln, auch für die Voranmeldung (§ 18 Abs. 2 Satz 5 UStG). |
+| `wirtschaftsjahr` | Das Geschäftsjahr endet nicht am 31.12. Das wird nicht unterstützt. |
+| `weitererBetrieb` | Du bist schon selbständig oder vermietest etwas, oder du meldest eine Tätigkeit wieder an. Für die Umsatzsteuer zählen alle Tätigkeiten zusammen (§ 2 Abs. 1 UStG). Oft gibt es schon eine Steuernummer. Die neue Tätigkeit musst du dem Finanzamt trotzdem innerhalb eines Monats nach dem Beginn mitteilen (§ 138 Abs. 1, 1b und 4 AO). Frag dort, ob es dafür einen neuen Fragebogen braucht. |
+
+<!-- fragen:ende -->

@@ -26,7 +26,7 @@ Will jemand nur ausprobieren, nimm `beispiel/anmeldung-2027.json` oder `beispiel
 
 ## 1. Passt der Fall?
 
-Geh alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/anmeldung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/anmeldungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
 
 Besonders wichtig bei GmbH und UG: **Hat jemand vorher schon allein gearbeitet, und soll die Gesellschaft das übernehmen?** Dann bricht das Programm ab. Rate zu einer Steuerberatung, bevor Verträge unterschrieben werden.
 
@@ -59,8 +59,6 @@ pnpm steuern anmeldung ~/Steuerunterlagen/anmeldung/anmeldung.json
 4. Alle Hinweise, offenen Punkte und zutreffenden Einträge aus „Nicht unterstützt“.
 
 In „Mein ELSTER“ können Felder anders heißen oder an anderer Stelle stehen. Dort gilt, was auf dem Bildschirm steht.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 5. Wenn Steuernummer oder USt-IdNr. nicht kommen
 

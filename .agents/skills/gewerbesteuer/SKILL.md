@@ -52,7 +52,7 @@ Lies `docs/gewerbesteuerdatei.md`. Frag nach:
 - **Vorauszahlungen** an die Gemeinde für dieses Jahr
 - Hat das **Finanzamt** die Erklärung verlangt?
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/gewerbesteuer/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Vergleich vor dem Schreiben jeden Punkt mit deinen Fragen. Was du nicht gefragt hast, fragst du jetzt. Besonders oft übersehen: ein Lager oder Büro in einer anderen Gemeinde, ein Umzug im Jahr, Kosten vor der Eröffnung.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/gewerbesteuerdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Vergleich vor dem Schreiben jeden Punkt mit deinen Fragen. Was du nicht gefragt hast, fragst du jetzt. Besonders oft übersehen: ein Lager oder Büro in einer anderen Gemeinde, ein Umzug im Jahr, Kosten vor der Eröffnung.
 
 Zeig die Angaben als kurze Tabelle und lass sie bestätigen. Rechne erst danach. Bestätigte Buchungen reichen dafür nicht.
 
@@ -69,7 +69,7 @@ Bei einer GbR dahinter noch `--anlage ~/Steuerunterlagen/2026/feststellung-2026.
 3. Der Weg in wenigen Sätzen: Gewinn, Freibetrag, Messbetrag, Hebesatz.
 4. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 5. Durch „Mein ELSTER“ führen
 

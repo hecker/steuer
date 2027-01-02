@@ -27,7 +27,7 @@ Will jemand nur ausprobieren, nimm `beispiel/auszahlungsvergleich-2027.json` und
 - **Einzelunternehmen, freier Beruf oder GbR:** Dort gibt es diese Wege nicht. Geld für sich ist eine Privatentnahme.
 - **Liegt das Geld schon versteuert in der Firma oder in der Holding?** Das rechnet dieser Vergleich nicht, er beginnt mit Gewinn vor Steuern. Für eine Ausschüttung davon: `.agents/skills/gewinnausschuettung/SKILL.md`.
 - **Ist schon Geld ohne Vertrag oder Beschluss geflossen?** Dann vergleich nicht, sondern rate zu fachlicher Hilfe. Nachträglich lässt sich das nicht umbenennen.
-- Geh alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/auszahlungsvergleich/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben.
+- Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/auszahlungsvergleichsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
 
 ## 2. Fragen und Datei schreiben
 
@@ -68,4 +68,4 @@ Hat der Mensch entschieden, geht es hier weiter:
 - Darlehen in beide Richtungen: `.agents/skills/darlehen/SKILL.md`
 - Anteile in eine Holding einbringen: `.agents/skills/anteilstausch/SKILL.md`
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist noch von keiner Steuerberatung gegengelesen.

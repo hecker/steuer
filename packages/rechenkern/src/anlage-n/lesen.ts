@@ -25,8 +25,9 @@ function leseArbeitsmittel(l: HoldingLeser, jahr: number, gwgGrenze: Cent): Arbe
   if (a.abzug === "verteilen" && a.nutzungsdauer === null) l.melde("„nutzungsdauer“ fehlt: Jahre laut amtlicher AfA-Tabelle.");
   if (a.abzug !== "verteilen" && a.nutzungsdauer !== null) l.melde("„nutzungsdauer“ gibt es nur bei „verteilen“.");
   if (a.abzug === "sofort") {
-    if (a.preisNetto === null) l.melde("„preisNetto“ fehlt: der Preis ohne Umsatzsteuer. Daran hängt, ob der volle Abzug erlaubt ist.");
-    else if (a.preisNetto > gwgGrenze) l.melde(`Der Preis ohne Umsatzsteuer liegt über ${alsText(gwgGrenze)}. Dann „verteilen“ mit „nutzungsdauer“ nehmen, bei Computern und Software „digital“.`);
+    // Ohne Umsatzsteuer ist der Preis nie höher als mit (§ 6 Abs. 2 Satz 1 EStG). Bis zur Grenze reicht deshalb der volle Preis.
+    if (a.preisNetto === null && a.preis > gwgGrenze) l.melde(`„preisNetto“ fehlt: der Preis ohne Umsatzsteuer. Der Preis mit Umsatzsteuer liegt über ${alsText(gwgGrenze)}, deshalb hängt daran, ob der volle Abzug erlaubt ist.`);
+    else if (a.preisNetto !== null && a.preisNetto > gwgGrenze) l.melde(`Der Preis ohne Umsatzsteuer liegt über ${alsText(gwgGrenze)}. Dann „verteilen“ mit „nutzungsdauer“ nehmen, bei Computern und Software „digital“.`);
   }
   if (a.preisNetto !== null && a.preisNetto > a.preis) l.melde("„preisNetto“ ist höher als „preis“.");
   return a;

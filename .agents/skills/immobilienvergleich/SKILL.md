@@ -24,7 +24,7 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 Format: `docs/immobilienvergleichsdatei.md`. Zum Ausprobieren: `beispiel/immobilienvergleich-2027.json`.
 
 1. **Zuerst klären, woher das Geld kommt.** Eigenes, versteuertes Geld rechnet das Programm. Liegt es noch in einer eigenen Firma, bricht es ab.
-2. **Ausschlüsse:** Geh alle Fragen aus `ausschluss` in Alltagssprache durch. Setz nie selbst `false`, ohne gefragt zu haben.
+2. **Ausschlüsse:** Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/immobilienvergleichsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.
 3. **Kauf:** Kaufpreis, Tag des Notarvertrags, Nebenkosten, Anteil des Gebäudes, Baujahr. Den Satz der Grunderwerbsteuer sieht der Mensch bei seinem Bundesland nach, oder er kommt aus `pnpm steuern immobilienkauf`. Nenn ihn nicht aus dem Gedächtnis.
 4. **Kredit:** Betrag, Tilgung und je ein Zinssatz für privat und Firma, am besten aus zwei Angeboten der Bank.
 5. **Steuersatz:** Der Satz auf zusätzliches Einkommen, nicht der Durchschnitt, je einmal für die laufenden Jahre, das Jahr des Verkaufs und das Jahr der Ausschüttung danach. Hohe Beträge können ihn erhöhen. Kennt der Mensch ihn nicht, lass ihn im Steuerbescheid oder bei einer Steuerberatung nachsehen.

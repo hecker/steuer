@@ -7,6 +7,9 @@ import { createInterface } from "node:readline";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { umfang } from "@steuern/rechenkern";
+import { umfangText } from "../../cli/src/ausgabe.ts";
+import { MAX_ANTWORT, MAX_FEHLER, begrenze } from "../src/werkzeuge.ts";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const SERVER = join(wurzel, "packages/mcp/src/main.ts");
@@ -58,10 +61,17 @@ class Verbindung {
     this.roh(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }));
     return result;
   }
+  /** Hängt Teile wieder zusammen. Jede einzelne Antwort in diesen Tests muss unter der Grenze bleiben. */
   async rufe(name: string, werte: object = {}): Promise<{ text: string; isError: boolean }> {
-    const { result, error } = await this.frage("tools/call", { name, arguments: werte });
-    assert.equal(error, undefined);
-    return { text: result.content[0].text, isError: result.isError };
+    for (let text = "", teil = 1; ; teil++) {
+      const { result, error } = await this.frage("tools/call", { name, arguments: teil === 1 ? werte : { ...werte, teil: String(teil) } });
+      assert.equal(error, undefined);
+      const texte = result.content.map((c: { text: string }) => c.text) as string[];
+      assert.ok(texte.join("").length <= (result.isError ? 10_000 : 50_000), `${name} ${JSON.stringify(werte)}, Teil ${teil}: ${texte.join("").length} Zeichen`);
+      text += texte.at(-1);
+      if (texte.length === 1 || / Das ist der letzte\.$/.test(texte[0] ?? "")) return { text, isError: result.isError };
+      assert.match(texte[0] ?? "", new RegExp(`^Teil ${teil} von \\d+\\..*„teil“: "${teil + 1}"`));
+    }
   }
   ende(): void { this.kind.kill(); }
 }
@@ -165,6 +175,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["eignung", { datei: "eignung-2025.json" }],
     ["abgabe", { datei: "abgabe/buchungen-2026.json", zeitraum: "2026-Q1", auszug: ["abgabe/auszug-2026-q1.xml"], kontoangaben: "abgabe/konto-2026.json" }],
     ["umfang", {}],
+    ["umfang", { thema: ["ustva", "euer"] }],
   ];
   const { result } = await v.frage("tools/list");
   const genannt = new Set(faelle.map(([name]) => name));
@@ -174,7 +185,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
   await nebeneinander(faelle, server.slice(0, 2), async ([name, werte], s) => {
     const args = Object.entries(werte).flatMap(([n, w]) => (n === "datei" || n === "ordner" ? [String(w)] : [w].flat().flatMap((x) => [`--${n}`, x])));
     // Endet das Programm nicht mit 0, schlägt execFile fehl und nennt Befehl und Meldung.
-    const [terminal, antwort] = await Promise.all([promisify(execFile)(process.execPath, [CLI, name, ...args, ...(name === "pruefen" || name === "umfang" ? [] : ["--json"])], IM_ORDNER), s.rufe(name, werte)]);
+    const [terminal, antwort] = await Promise.all([promisify(execFile)(process.execPath, [CLI, name, ...args, ...(name === "pruefen" ? [] : name !== "umfang" ? ["--json"] : args.length === 0 ? ["--themen"] : [])], IM_ORDNER), s.rufe(name, werte)]);
     assert.deepEqual(antwort, { text: terminal.stdout, isError: false }, name);
     ergebnisse.set([name, ...args].join(" "), antwort.text);
   });
@@ -271,15 +282,59 @@ test("Skills: als Prompt und als Anleitung, aus derselben Datei", async () => {
   const namen = readdirSync(join(wurzel, ".agents/skills")).sort();
   const { result } = await v.frage("prompts/list");
   assert.deepEqual(result.prompts.map((p: { name: string }) => p.name), namen);
+  const werkzeuge = (await v.frage("tools/list")).result.tools as { name: string; inputSchema: { properties: { name: { enum: string[] } } } }[];
+  const lesbar = new Set(werkzeuge.find((t) => t.name === "anleitung")?.inputSchema.properties.name.enum);
   for (const name of namen) {
     const datei = readFileSync(join(wurzel, ".agents/skills", name, "SKILL.md"), "utf8").replaceAll("\r\n", "\n");
     const prompt = (await v.frage("prompts/get", { name })).result.messages[0].content.text as string;
     assert.ok(prompt.endsWith(datei.slice(datei.indexOf("\n# ") + 1)), name);
     assert.equal((await v.rufe("anleitung", { name })).text, prompt);
     // Was ein Skill zu lesen verlangt, muss auch ohne Terminal lesbar sein.
-    for (const [seite] of datei.matchAll(/docs\/[a-z-]+\.md/g)) assert.equal((await v.rufe("anleitung", { name: seite })).isError, false, `${name}: ${seite}`);
+    for (const [seite] of datei.matchAll(/(?:docs|(?:holding\/|packages\/cli\/)?beispiel)\/[\w/.-]+\.(?:md|json|csv|xml)/g)) assert.ok(lesbar.has(seite), `${name}: ${seite}`);
+    assert.doesNotMatch(datei, /packages\/[a-z]+\/src|format\.ts|_AUSSCHLUESSE/, `${name} verweist in den Code`);
   }
   assert.equal((await v.frage("prompts/get", { name: "gibt-es-nicht" })).error?.code, -32602);
+});
+
+test("Jede Antwort bleibt unter der Grenze", async () => {
+  const werkzeuge = (await v.frage("tools/list")).result.tools as { name: string; inputSchema: { properties: Record<string, { enum?: string[] }> } }[];
+  assert.ok(werkzeuge.every((t) => t.inputSchema.properties["teil"]));
+  // Alles, was sich mit „anleitung“ lesen lässt. Nur der Überblick der Steuerregeln und der Rechenweg aller Beispiele kommen in Teilen.
+  const inTeilen: string[] = [];
+  const namen = werkzeuge.find((t) => t.name === "anleitung")?.inputSchema.properties["name"]?.enum ?? [];
+  await nebeneinander(namen, server, async (name, s) => {
+    const { text, isError } = await s.rufe("anleitung", { name });
+    assert.equal(isError, false, name);
+    if (name.includes("/")) assert.equal(text, readFileSync(join(wurzel, name), "utf8").replaceAll("\r\n", "\n"), name);
+    if (text.length > MAX_ANTWORT) inTeilen.push(name);
+  });
+  assert.deepEqual(inTeilen.sort(), ["beispiel/README.md", "docs/steuerwissen/steuern-senken-regeln-grenzen-2027.md"]);
+  assert.ok(namen.includes("beispiel/anlage-n-2026.json") && namen.includes("beispiel/depotimport/kraken.json"));
+  // Ein Thema passt immer in eine Antwort, und die Liste der Themen bleibt kurz.
+  for (const u of umfang()) assert.ok(umfangText([u.id]).length < 30_000, u.id);
+  const liste = (await v.rufe("umfang")).text;
+  assert.ok(liste.length < 10_000, String(liste.length));
+  for (const u of umfang()) assert.ok(liste.includes(`\n${u.id}: ${u.titel}, `), u.id);
+  const falsch = await v.rufe("umfang", { thema: ["gibt-es-nicht"] });
+  assert.ok(falsch.isError);
+  assert.match(falsch.text, /„gibt-es-nicht“ gibt es nicht\. Möglich: ustva, /);
+});
+
+test("Lange Texte kommen vollständig in Teilen", () => {
+  // Zeilen, eine Zeile ohne Ende und der Rand
+  for (const text of ["ä".repeat(99) + "\n", "x", `{\n${"  \"a\": 1,\n".repeat(5)}`].map((t) => t.repeat(Math.ceil(120_000 / t.length))).concat("a".repeat(MAX_ANTWORT + 1))) {
+    for (const fehler of [false, true]) {
+      const teile = [];
+      for (let n = 1; teile.at(-1)?.hinweis?.endsWith("Das ist der letzte.") !== true; n++) teile.push(begrenze({ text, fehler }, n));
+      assert.equal(teile.map((t) => t.text).join(""), text);
+      assert.ok(teile.every((t) => t.fehler === fehler && t.text.length + (t.hinweis ?? "").length <= (fehler ? MAX_FEHLER : MAX_ANTWORT)));
+      assert.deepEqual(begrenze({ text, fehler }, null), teile[0]);
+      assert.match(begrenze({ text, fehler }, teile.length + 1).text, /„teil“ passt nicht/);
+    }
+  }
+  const genau = "a".repeat(MAX_ANTWORT);
+  assert.deepEqual(begrenze({ text: genau, fehler: false }, null), { text: genau, fehler: false, hinweis: null });
+  assert.equal(begrenze({ text: "kurz", fehler: false }, 2).fehler, true);
 });
 
 test("Neue Fassung des Protokolls: ohne Anmeldung, Version in jeder Anfrage", async () => {

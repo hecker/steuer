@@ -31,7 +31,7 @@ Frag zuerst, was der Mensch braucht:
 - **Passiert:** Die Sperrfrist läuft. Wichtig sind die Nachweise.
 - **Neuer Schritt:** Verkauf, Investoren, Umzug oder Ähnliches steht an. Frag sofort: Ist schon etwas unterschrieben? Wenn nein, rate, bis zur Klärung nichts zu unterschreiben.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/anteilstausch/format.ts` unter `TAUSCH_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` beim Anteilstausch unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/anteilstauschdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema anteilstausch` unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 
 ## 2. Unterlagen und Fragen
 
@@ -77,8 +77,6 @@ Reihenfolge beim Erklären:
 4. **Schritte:** „schädlich“, „unschädlich“ oder „vorher klären“, mit Grund und Quelle aus der Ausgabe. Bei Schenkung und Erbfall sag ausdrücklich, wen die Steuer später trifft.
 5. **Rechnung:** Was müsste der Gründer rückwirkend versteuern? Sag dazu, dass seine persönliche Steuer nicht gerechnet ist.
 6. Alle Hinweise, offenen Rechtsfragen und zutreffenden Einträge aus „Nicht unterstützt“, dazu deine offenen Punkte.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 **Eine verbindliche Auskunft** des Finanzamts gibt es nur vor dem Schritt. Rate bei „vorher klären“ und hohen Beträgen dazu, sie mit einer Steuerberatung zu beantragen. Voraussetzungen, Gebühr und Vorlage: `.agents/skills/verbindliche-auskunft/SKILL.md`.
 

@@ -1,6 +1,6 @@
 /**
  * Erzeugt aus den Vorlagen in packages/rechenkern/wissen/seiten je Steuerjahr eine lesbare Seite in docs/steuerwissen,
- * dazu die Übersicht, llms.txt, docs/was-geht-nicht.md, die Stände der Fragen im Beispiel zur Eignung und in der README den Auftrag für KI-Agenten und die Kurzfassung dessen, was unterstützt ist und was nicht, und auf der Website den Mittelteil der zwei Ratgeber zu den Regeln, die Steuern senken. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
+ * dazu die Übersicht, llms.txt, docs/was-geht-nicht.md, die Stände der Fragen im Beispiel zur Eignung, die Ausschlussfragen in den Seiten zu den Eingabedateien und in der README den Auftrag für KI-Agenten und die Kurzfassung dessen, was unterstützt ist und was nicht, und auf der Website den Mittelteil der zwei Ratgeber zu den Regeln, die Steuern senken. Zahlen, Zeilen, Quellen und Prüfdaten kommen aus dem Steuerwissen des Rechenkerns.
  *
  * node scripts/steuerwissen.ts            schreiben
  * node scripts/steuerwissen.ts --pruefen  nur vergleichen
@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NIE_ENTHALTEN, alsText, eignungsfragen, tagAlsText, umfang } from "@steuern/rechenkern";
+import { AUSSCHLUSSFRAGEN, NIE_ENTHALTEN, alsText, eignungsfragen, tagAlsText, umfang } from "@steuern/rechenkern";
 import { type Quelle, type Wissen, ladeWissen, unterstuetzteJahre } from "../packages/rechenkern/src/gemeinsam/wissen.ts";
 import { ADRESSE, NAME } from "../web/src/adresse.ts";
 import { agenten } from "../web/src/lib/agenten.ts";
@@ -200,6 +200,12 @@ function zwischenMarken(wurzel: string, pfad: string, inhalte: Readonly<Record<s
   }, text);
 }
 
+/** Feldname und Frage für jede Eingabedatei, damit niemand dafür in den Code sehen muss */
+function fragentabellen(seite: string): string {
+  return `## Ausschlussfragen\n\n${(AUSSCHLUSSFRAGEN[seite] ?? []).map(({ wo, fragen }) =>
+    `${wo === null ? "" : `${wo}:\n\n`}${tabelle(["Feld", "`true`, wenn das zutrifft"], Object.entries(fragen).map(([feld, text]) => [`\`${feld}\``, [text].flat().join(" ").replaceAll("|", "\\|")]))}`).join("\n\n")}`;
+}
+
 /** Ändern sich Fragen, passen die Kennungen im Beispiel nicht mehr. Dort trifft nur zu, dass die Wohnung geerbt ist. */
 function eignungsbeispiel(wurzel: string): string {
   const daten = JSON.parse(readFileSync(join(wurzel, EIGNUNG_BEISPIEL), "utf8")) as { themen: { thema: string }[]; antworten: Record<string, string | string[]> };
@@ -323,7 +329,7 @@ ${auftrag(wurzel)}
 
 ${abschnitte(`${REPO}/${ZIEL}/`, "##")}
 `;
-  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", zwischenMarken(wurzel, "README.md", { umfang: umfangKurz(), auftrag: auftrag(wurzel) })], ...ratgeber, [EIGNUNG_BEISPIEL, eignungsbeispiel(wurzel)],
+  return new Map([...seiten.map((s): [string, string] => [`${ZIEL}/${s.datei}`, s.inhalt]), [`${ZIEL}/README.md`, uebersicht], ["llms.txt", llms], ["README.md", zwischenMarken(wurzel, "README.md", { umfang: umfangKurz(), auftrag: auftrag(wurzel) })], ...ratgeber, ...Object.keys(AUSSCHLUSSFRAGEN).map((seite): [string, string] => [`docs/${seite}.md`, zwischenMarken(wurzel, `docs/${seite}.md`, { fragen: fragentabellen(seite) })]), [EIGNUNG_BEISPIEL, eignungsbeispiel(wurzel)],
     [UMFANG_DATEI, `<!-- Erzeugt mit "pnpm wissen" aus packages/rechenkern/src/umfang.ts. Nicht von Hand ändern. -->\n\n# steuern: Was geht und was nicht\n\n${umfangMarkdown("##")}\n`]]);
 }
 

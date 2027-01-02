@@ -15,7 +15,7 @@ Das Programm sagt nicht, was du antworten sollst, und erfindet keinen Text. Es s
 - **Tage** haben die Form `JJJJ-MM-TT`.
 - **Jeder Abschnitt ist freiwillig.** Mindestens einer muss da sein. Was du nicht brauchst, lässt du ganz weg.
 - **In einem Abschnitt ist jedes Feld Pflicht.** Gibt es etwas nicht oder noch nicht, schreib `null`.
-- **`ausschluss`**: jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund.
+- **`ausschluss`**: jede Frage mit `true` oder `false`. Ein `true` bricht ab und nennt den Grund. Die Fragen stehen [unten](#ausschlussfragen).
 - **Alles Unbekannte bricht ab**, auch ein Tippfehler im Feldnamen.
 
 ## Kopf
@@ -24,7 +24,7 @@ Das Programm sagt nicht, was du antworten sollst, und erfindet keinen Text. Es s
 | --- | --- |
 | `format` | `"steuern-pruefung/1"` |
 | `name` | dein Name oder der des Betriebs, steht in den Vorlagen |
-| `ausschluss` | `bank`: Bank, Versicherung oder Wertpapierinstitut. `strafverfahren`: Es läuft ein Straf- oder Bußgeldverfahren wegen Steuern. `drittstaat`: Kapitalerträge von außerhalb der EU und EFTA oder eine eigene Gesellschaft dort |
+| `ausschluss` | [Fragen](#ausschlussfragen) |
 
 ## `aufbewahrung`
 
@@ -68,7 +68,7 @@ Nennt der Brief einen festen Tag, nimmt das Programm genau diesen, auch an einem
 
 | Feld | Bedeutung |
 | --- | --- |
-| `ausschluss` | `verrechnungspreise`: Geschäfte mit eigenen oder nahestehenden Firmen im Ausland |
+| `ausschluss` | [Fragen](#ausschlussfragen) |
 | `anordnungVom`, `zugang` | Datum der Prüfungsanordnung, und wie sie kam. Nur ab 2025 |
 | `rechtsbehelfsbelehrung` | `true`, wenn in der Anordnung steht, wie du Einspruch einlegst |
 | `aktenzeichen`, `steuern`, `zeitraum` | wie in der Anordnung |
@@ -87,7 +87,7 @@ Du merkst nach der Abgabe, dass deine Erklärung falsch war.
 
 | Feld | Bedeutung |
 | --- | --- |
-| `ausschluss` | `absicht`: Die falsche Angabe könnte Absicht oder grob leichtsinnig gewesen sein. `pruefung`: Für dieses Jahr ist eine Außenprüfung angekündigt oder läuft. In beiden Fällen hilft kein Programm: **Sprich zuerst mit einer Steuerberatung oder einem Anwalt, bevor du etwas schickst** |
+| `ausschluss` | [Fragen](#ausschlussfragen). Bei einem Ja hilft kein Programm: **Sprich zuerst mit einer Steuerberatung oder einem Anwalt, bevor du etwas schickst** |
 | `steuer` | `einkommensteuer`, `koerperschaftsteuer`, `gewerbesteuer` oder `umsatzsteuer` (Jahreserklärung) |
 | `jahr`, `abgegebenAm` | Steuerjahr und Tag der Abgabe |
 | `abgabepflicht` | `false`, wenn du die Erklärung freiwillig abgegeben hast |
@@ -103,7 +103,7 @@ Beschreibt, wie du mit Belegen und Buchungen umgehst. Das Finanzamt kann danach 
 
 | Feld | Bedeutung |
 | --- | --- |
-| `ausschluss` | `kasse`: Registrierkasse, Kassenprogramm oder offene Ladenkasse |
+| `ausschluss` | [Fragen](#ausschlussfragen) |
 | `gueltigAb` | erster Tag, ab dem es so läuft |
 | `antworten` | deine Texte, siehe unten. `null` steht in der Vorlage als „offen“ |
 | `programme` | Liste mit `name`, `version` und `wofuer` |
@@ -138,3 +138,36 @@ Schreib auf, was wirklich passiert, nicht, was gut klingt. Ändert sich etwas, h
 Passt eine Vorlage nicht, bricht der Befehl ab und nennt den Grund. In eckigen Klammern steht, was du selbst ergänzt.
 
 Eine Bitte um mehr Zeit verlängert noch nichts. Erst wenn das Finanzamt zustimmt, gilt der neue Tag.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+Im Kopf:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `bank` | Der Betrieb ist eine Bank, eine Versicherung oder ein Wertpapierinstitut. Für Belege gelten dort andere Fristen (Art. 97 § 19a Abs. 3 EGAO). |
+| `strafverfahren` | Es läuft ein Straf- oder Bußgeldverfahren wegen Steuern, oder die Steuerfahndung hat sich gemeldet. |
+| `drittstaat` | Es geht um Kapitalerträge aus Ländern außerhalb von EU und EFTA oder um eine beherrschte Gesellschaft dort. Die Frist des Finanzamts beginnt dann oft später (§ 170 Abs. 6 und 7 AO). |
+
+Unter `aussenpruefung`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `verrechnungspreise` | Es gibt Geschäfte mit eigenen oder nahestehenden Firmen im Ausland. Für diese Unterlagen gilt eine eigene Frist von 30 Tagen (§ 90 Abs. 4 AO). |
+
+Unter `berichtigung`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `absicht` | Die falsche Angabe könnte Absicht oder grob leichtsinnig gewesen sein, oder es fehlten bewusst Einnahmen. Dann geht es um eine Selbstanzeige (§§ 371, 378 AO). |
+| `pruefung` | Für diese Steuer und dieses Jahr ist eine Außenprüfung angekündigt oder läuft schon. |
+
+Unter `verfahren`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `kasse` | Der Betrieb nutzt eine Registrierkasse, ein Kassenprogramm oder eine offene Ladenkasse. Dafür gelten eigene Regeln (§§ 146, 146a AO). |
+
+<!-- fragen:ende -->

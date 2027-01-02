@@ -28,7 +28,7 @@ Frag nach dem Jahr und nach allen vermieteten Objekten, und wem sie gehören. Da
 - **Ein Objekt, eine Person:** `steuern-vermietung/1`
 - **Mehrere Objekte, ein Objekt eines Ehepaars, ein Darlehen für mehrere Zwecke oder Vergleich mit dem Vorjahr:** `steuern-vermietungen/1`, alles in einer Datei. Jedes Haus und jede Eigentumswohnung ist ein eigener Eintrag.
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/vermietung/format.ts` unter `VERMIETUNG_AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Bei einem Paar kommen die Fragen aus `PAAR_AUSSCHLUESSE` dazu, bei geteilten Darlehen die aus `DARLEHEN_AUSSCHLUESSE`, beide in `objekte-format.ts` im selben Ordner. Liegt das Objekt im Ausland, lies zuerst `docs/auslandsdatei.md`: Nur geprüfte Staaten gehen, mit dem Feld `staat`. Besonders oft trifft zu: Die Wohnung war vorher selbst bewohnt, sie ist geerbt, oder sie gehört auch Geschwistern oder einer GbR. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Anlage V unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/vermietungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Bei einem Paar kommen die Fragen aus `paar` dazu, bei geteilten Darlehen die aus `darlehen`. Liegt das Objekt im Ausland, lies zuerst `docs/auslandsdatei.md`: Nur geprüfte Staaten gehen, mit dem Feld `staat`. Besonders oft trifft zu: Die Wohnung war vorher selbst bewohnt, sie ist geerbt, oder sie gehört auch Geschwistern oder einer GbR. Frag auch nach den Fällen, die `pnpm steuern umfang --thema anlage-v` unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 
 Gehört die Wohnung einem Ehepaar mit gemeinsamer Steuererklärung: Nimm die Datei für mehrere Objekte, auch bei nur einer Wohnung. Gehört sie anderen gemeinsam, oder verlangt das Finanzamt eine Feststellungserklärung: Setz `miteigentum` auf `true`, sammle die Zahlen für die ganze Wohnung wie hier beschrieben und rechne dann mit `.agents/skills/feststellung/SKILL.md` statt mit `anlage-v`. Nimm für eine Wohnung nie beide Wege, sonst zählt sie doppelt.
 
@@ -91,8 +91,6 @@ pnpm steuern anlage-v ~/Steuerunterlagen/2025/vermietung-2025.json
 4. **15-%-Grenze:** Ist sie noch offen, sag, bis wann und wie viel schon verbraucht ist.
 5. **Auffälliges zum Vorjahr:** Frag nach dem Grund. Oft fehlt ein Beleg, oder eine Zahl steht falsch. Gibt es keinen Grund, ist das ein offener Punkt. Ändere keine Zahl, nur damit sie passt.
 6. Alle Hinweise, zutreffende Einträge aus „Nicht unterstützt“ und deine offenen Punkte.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 **Zuerst prüfen**, ob noch etwas offen ist:
 

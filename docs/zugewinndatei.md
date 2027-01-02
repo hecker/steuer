@@ -34,7 +34,7 @@ Der Befehl rechnet, was nach dem Gesetz auszugleichen ist, und zeigt die Folgen 
 | `vereinbart` | Ausgleich laut Vertrag oder Entwurf. Noch keiner: `null`, dann gilt der gesetzliche Anspruch |
 | `zahlungen` | womit bezahlt wird, siehe unten. Noch offen: `[]` |
 | `stundung` | `"verzinst"` oder `"zinslos"`, wenn ein Teil später gezahlt wird. Sonst `null` |
-| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Bedeutung steht in [`format.ts`](../packages/rechenkern/src/zugewinn/format.ts) unter `ZUGEWINN_AUSSCHLUESSE` |
+| `ausschluss` | Fragen mit `true` oder `false`. Bei `true` bricht das Programm ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ### `ende`
 
@@ -84,7 +84,7 @@ Jede Zahlung hat `art` und `betrag`, den Betrag, der damit vom Anspruch erledigt
 | `kosten` | Kosten, die der bisherige Eigentümer trägt: `was`, `betrag`, `teil` wie in der [Immobilienverkaufsdatei](immobilienverkaufsdatei.md) |
 | `objekteInFuenfJahren` | wie dort, dieses Objekt zählt mit |
 | `objekt` | ein Eintrag wie unter `objekte` in der [Immobilienverkaufsdatei](immobilienverkaufsdatei.md), **ohne** `verkauf`. `anteil` ist der Anteil, der übergeht. Kaufpreis und Kosten gelten für das ganze Objekt, `betrag` nur für den Anteil |
-| `ausschluss` | Fragen aus `ZUGEWINN_SACHE_AUSSCHLUESSE` und `ZUGEWINN_IMMOBILIE_AUSSCHLUESSE` |
+| `ausschluss` | Fragen mit `true` oder `false`, [unten](#ausschlussfragen) |
 
 **`gmbh-anteil`:**
 
@@ -94,7 +94,7 @@ Jede Zahlung hat `art` und `betrag`, den Betrag, der damit vom Anspruch erledigt
 | `hoechsterAnteil` | höchster Anteil des bisherigen Eigentümers in den letzten fünf Jahren, in Prozent, z. B. `"10"`. Ab 1 % gilt § 17 EStG, darunter § 20 EStG. Anteile unter 1 % aus der Zeit vor 2009 brechen ab, für sie gilt altes Recht ([§ 52 Abs. 28 EStG](https://www.gesetze-im-internet.de/estg/__52.html)) |
 | `anschaffungskosten`, `kosten` | nur für die übertragenen Anteile |
 | `vertragAm`, `uebergangAm` | Tag beim Notar und Tag des Übergangs |
-| `ausschluss` | Fragen aus `ZUGEWINN_SACHE_AUSSCHLUESSE` und `ZUGEWINN_ANTEILE_AUSSCHLUESSE` |
+| `ausschluss` | Fragen mit `true` oder `false`, [unten](#ausschlussfragen) |
 
 Mit Aktien, Fonds, Krypto und anderen Sachen rechnet das Programm nicht.
 
@@ -109,3 +109,67 @@ Mit Aktien, Fonds, Krypto und anderen Sachen rechnet das Programm nicht.
 - **Anteile:** `betrag` minus Anschaffungskosten und Kosten. Nach § 17 EStG sind 60 % davon steuerpflichtig, vor dem Freibetrag.
 - **Sachen und abweichender Betrag:** Weicht `vereinbart` vom Anspruch ab und wird mit Sachen bezahlt, bricht das Programm ab. Der Preis ist dann unklar.
 - **Sachen vor dem Anspruch oder gegen Verzicht:** bricht ab. Die Finanzgerichte haben beides als Kauf oder Verkauf behandelt (FG Niedersachsen, 9 K 170/24, und [FG Münster, 8 K 901/23 E](https://nrwe.justiz.nrw.de/fgs/muenster/j2026/8_K_901_23_E_Urteil_20260618.html)). Der BFH prüft das noch (IX R 4/26 und IX R 10/26).
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `laeuftWeiter` | Ihr wollt ausgleichen, ohne die Zugewinngemeinschaft zu beenden. Dann entsteht nach dem Gesetz kein Anspruch, und die Zahlung ist eine Schenkung (§ 7 Abs. 1 Nr. 1 ErbStG, R E 5.2 Abs. 3 ErbStR). Dafür gibt es den Befehl „schenkung“. |
+| `rueckwirkend` | Die Zugewinngemeinschaft wurde rückwirkend vereinbart, oder ein Vertrag soll auf einen früheren Tag wirken. Das allein ist noch keine Schenkung, ein höherer Anspruch daraus kann aber eine sein (R E 5.2 Abs. 2 ErbStR). |
+| `abweichend` | Ein Ehevertrag ändert die Rechnung, z. B. mit einem anderen Anfangsvermögen, einer anderen Quote, einer Obergrenze oder Dingen, die nicht mitzählen. Das ist grundsätzlich keine Schenkung, ein höherer Anspruch daraus kann aber eine sein (R E 5.2 Abs. 2 ErbStR). Das Programm rechnet nur den gesetzlichen Anspruch. |
+| `andererGueterstand` | Ihr lebt nicht in der deutschen Zugewinngemeinschaft, sondern z. B. in Gütergemeinschaft, in der deutsch-französischen Wahl-Zugewinngemeinschaft oder nach ausländischem Recht. |
+| `vermoegenVermindert` | In den letzten zehn Jahren gab es große Geschenke an andere oder Verschwendung, ohne dass der andere einverstanden war, oder Schritte, um dem anderen zu schaden. Das kann zum Vermögen am Ende dazuzählen. Geschenke mit Einverständnis, z. B. gemeinsam an die Kinder, zählen nicht dazu (§ 1375 Abs. 2 und 3 BGB). |
+| `gericht` | Ein Gericht soll die Zugewinngemeinschaft vorzeitig aufheben, oder ihr streitet über Werte oder den Anspruch (§§ 1381, 1385 bis 1387 BGB). |
+| `landwirtschaft` | Zum Vermögen gehört ein Betrieb der Land- oder Forstwirtschaft. Für ihn gilt ein anderer Wert (§ 1376 Abs. 4 BGB). |
+| `ausland` | Einer von euch wohnt im Ausland, oder es gibt Vermögen im Ausland. |
+| `glaeubiger` | Einer von euch kann Schulden nicht bezahlen, oder Vermögen soll vor Gläubigern geschützt werden. Gläubiger können solche Verträge oft noch Jahre später anfechten. |
+| `aenderung` | Ein schon geschlossener Vertrag über den Ausgleich soll geändert oder rückgängig gemacht werden. Das wirkt für die Steuer nur in engen Ausnahmen zurück (BFH, IX R 4/23). |
+
+Bei Zahlung mit Immobilie oder Anteilen:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `andererWert` | Was übertragen wird, ist mehr oder weniger wert als der Betrag, der dafür angerechnet wird. Dann ist es zum Teil geschenkt. |
+| `schulden` | Mit der Immobilie oder den Anteilen gehen Schulden über, z. B. ein Kredit, oder es gibt dafür noch eine andere Gegenleistung. |
+| `vorbehalt` | Der bisherige Eigentümer behält einen Nießbrauch, ein Wohnrecht oder ein Recht auf Rückgabe. |
+| `ohneAnrechnung` | Im Vertrag steht kein Betrag, der angerechnet wird, sondern z. B. nur ein gegenseitiger Verzicht oder auch Unterhalt, oder ein Ehevertrag legt die Sache selbst als Ausgleich fest. Beim gegenseitigen Verzicht hat das FG Münster einen Verkauf angenommen (Urteil vom 18.06.2026, 8 K 901/23 E). Der BFH prüft das noch (Az. IX R 10/26). |
+
+Dazu bei `immobilie`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `zumVerkaufGebaut` | Du hast gebaut, geteilt oder gekauft, um gleich wieder zu verkaufen, z. B. mit Makler oder Vorvertrag schon während der Bauzeit. Das kann ein Gewerbe sein, auch bei einem einzigen Objekt. |
+| `modernisiertVorVerkauf` | Du hast vor dem Verkauf umfassend saniert, umgebaut oder erweitert, um besser zu verkaufen. Das kann ein Gewerbe sein. |
+| `baulandErschlossen` | Du hast Land in Bauplätze aufgeteilt und erschließen lassen oder einen Bebauungsplan betrieben. Das kann ein Gewerbe sein. |
+| `beruflich` | Du handelst beruflich mit Immobilien oder arbeitest hauptberuflich auf dem Bau, als Makler oder in der Architektur. |
+| `betriebsvermoegen` | Das Objekt oder ein Teil davon gehört beim Verkauf zu einem Betrieb oder wurde früher einmal aus dem Privatvermögen in einen Betrieb eingelegt. |
+| `gesellschaft` | Das Objekt gehört einer GbR oder anderen Gesellschaft, einer Erbengemeinschaft oder außer euch beiden noch jemandem. |
+| `teilweiseBezahlt` | Bei einer Schenkung, Erbschaft oder Trennung hast du etwas bezahlt, Schulden übernommen oder Geschwister, Miterben oder den Partner ausgezahlt. |
+| `anteilSpaeter` | Dein Anteil kam in mehreren Schritten zusammen, z. B. erst eine Hälfte, später die zweite. |
+| `vorvertrag` | Vor dem Kaufvertrag gab es beim Kauf oder Verkauf einen bindenden Vorvertrag, ein bindendes Angebot oder ein Ankaufsrecht, oder der Vertrag war zuerst unwirksam. |
+| `staatlich` | Es gab eine Enteignung, eine Zwangsversteigerung deines Objekts, ein Umlegungsverfahren oder eine Rückgabe nach dem Vermögensgesetz. |
+| `erbbaurecht` | Es geht um ein Erbbaurecht oder ein Haus auf fremdem Grund. |
+| `nichtFertig` | Das Haus, ein Anbau oder ein Ausbau ist beim Verkauf noch nicht fertig. |
+| `grosseFlaeche` | Zu einem selbst bewohnten Haus gehört mehr Land als üblich, oder ein Teil davon ließe sich als eigener Bauplatz verkaufen. |
+| `zuschuesse` | Andere haben Kosten für Kauf oder Bau übernommen oder bezuschusst, außer Eigenheimzulage und Investitionszulage. |
+| `ausland` | Das Objekt liegt im Ausland, oder du wohnst beim Verkauf nicht in Deutschland. |
+
+Dazu bei `gmbh-anteil`:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `betriebsvermoegen` | Die Anteile gehören zum Vermögen eines Einzelunternehmens oder einer Personengesellschaft, auch bei einer Betriebsaufspaltung (R 17 Abs. 1 EStR). |
+| `geschenktOderGeerbt` | Die Anteile sind ganz oder teilweise geschenkt oder geerbt (§ 17 Abs. 2 Satz 5 EStG). |
+| `ausEinbringung` | Die Anteile kamen aus einer Einbringung oder Umwandlung, z. B. Anteile an einer Holding, in die eine GmbH eingebracht wurde. Dafür gilt § 22 UmwStG, siehe den Befehl „anteilstausch“. |
+| `mitarbeiteranteile` | Die Anteile kamen verbilligt vom Arbeitgeber, oder der Gewinn kann Arbeitslohn sein. |
+| `vor2009` | Die übertragenen Anteile oder ein Teil davon wurden vor dem 01.01.2009 erworben, und der bisherige Eigentümer hatte in den letzten fünf Jahren immer weniger als 1 %. Ein Gewinn daraus zählt nicht zu den Kapitalerträgen nach § 20 EStG, für ihn gilt noch altes Recht (§ 52 Abs. 28 Satz 11 und Abs. 31 Satz 2 EStG). |
+| `eigeneAnteile` | Die GmbH hält eigene Anteile. |
+| `einlageOffen` | Auf die übertragenen Anteile ist das Stammkapital nicht ganz eingezahlt. |
+| `geldAusEinlagen` | Die GmbH hat Einlagen zurückgezahlt, das Kapital herabgesetzt oder wird aufgelöst (§ 17 Abs. 4 EStG). |
+| `darlehenOderBuergschaft` | Ein Darlehen an die GmbH oder eine Bürgschaft für sie ist ausgefallen und soll mitzählen (§ 17 Abs. 2a EStG). |
+| `treuhand` | Jemand hält die Anteile als Treuhänder, oder es gibt Optionen, Vorverträge oder virtuelle Anteile für Mitarbeiter, die beim Verkauf bezahlt werden. |
+| `auslandGmbh` | Die GmbH sitzt im Ausland, oder der bisherige Eigentümer ist von dort zugezogen. |
+
+<!-- fragen:ende -->

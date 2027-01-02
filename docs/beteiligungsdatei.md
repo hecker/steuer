@@ -29,7 +29,7 @@ Bekommt ein Erwerber in fünf Jahren **mehr als 50 %**, fallen alle alten Verlus
 | `kreise` | Gruppen von Erwerbern, die zusammengehören, z. B. `[["Anna", "Ben"]]`. Sonst `[]` |
 | `weitereAbsprachen` | `"nein"`: Sonst gehört niemand zusammen. `"unklar"`: Das Programm rechnet beides und sagt, ob es darauf ankommt |
 | `verluste` | siehe unten, oder `null` |
-| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen in [Was geht nicht](was-geht-nicht.md), die Feldnamen im Beispiel |
+| `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
 ### Ein Schritt
 
@@ -77,3 +77,24 @@ Die Fragen in `fortfuehrung` gelten für die Zeit vom Beginn des dritten Jahres 
 - **Ende der fünf Jahre am Wochenende oder Feiertag, auch wenn er nur in manchen Bundesländern gilt:** Ob sich die Frist verschiebt, ist nicht belegt. Kommt es darauf an, bricht das Programm ab.
 - **Dieselben Anteile gehen hin und her oder wechseln im selben Kreis:** Ob sie doppelt zählen, ist nicht eindeutig. Kommt es darauf an, bricht das Programm ab.
 - **Antrag nach § 8d KStG:** Das Programm prüft nur deine Antworten. Ob das Finanzamt zustimmt und ob sich der Antrag lohnt, sagt es nicht.
+
+<!-- fragen:anfang, erzeugt mit "pnpm wissen" aus packages/rechenkern/src/ausschlussfragen.ts -->
+
+## Ausschlussfragen
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `mittelbar` | Bei einem Gesellschafter, der selbst eine Firma ist, hat in den letzten fünf Jahren der Besitzer gewechselt oder wechselt jetzt. Das zählt mit (§ 8c Abs. 1 Satz 1 KStG). |
+| `konzern` | Anteile gehen innerhalb derselben Firmengruppe über, z. B. an die eigene Holding. Dafür gibt es eine Ausnahme (§ 8c Abs. 1 Satz 4 KStG). |
+| `sanierung` | Der Einstieg soll die GmbH vor der Pleite retten (§ 8c Abs. 1a KStG). |
+| `unentgeltlich` | Anteile wurden verschenkt oder vererbt (BMF-Schreiben vom 28.11.2017, Rn. 4). |
+| `andereRechte` | Stimmrechte oder Gewinnanteile weichen von den Nennbeträgen ab, z. B. durch Vorzugsanteile, Stimmbindung, Genussrechte oder stille Beteiligungen. |
+| `optionen` | Jemand hat eine Option, ein Vorkaufsrecht mit festem Preis oder hält Anteile als Treuhänder. |
+| `eigeneAnteile` | Die GmbH hält eigene Anteile, hat Anteile eingezogen oder ihr Kapital herabgesetzt. |
+| `umwandlung` | Es gab eine Verschmelzung, Spaltung oder einen Formwechsel der GmbH oder eines Gesellschafters. |
+| `organschaft` | Es gibt einen Gewinnabführungsvertrag. |
+| `personengesellschaft` | Die GmbH ist an einer GbR, KG oder OHG beteiligt, oder eine solche Gesellschaft hält Anteile an der GmbH. |
+| `abweichendesJahr` | Das Geschäftsjahr ist nicht das Kalenderjahr. |
+| `andereVerluste` | Es gibt Verluste mit eigenen Regeln: einen Zinsvortrag, Verluste aus dem Ausland oder einen Verlustvortrag, der schon nach § 8d KStG festgestellt ist. |
+
+<!-- fragen:ende -->

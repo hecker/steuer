@@ -36,7 +36,7 @@ Will jemand nur ausprobieren, nimm `beispiel/immobilienkauf-2027.json` (vermiete
 - Haus mit beidem: Wohnflächen, und wie der Kaufpreis bezahlt wird. **Frag das vor dem Notartermin.** Danach lässt es sich nicht mehr ändern.
 - Bei eigener Nutzung: Sind Handwerker oder eine energetische Sanierung geplant?
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte stehen in `packages/rechenkern/src/immobilienkauf/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` dort unter „Nicht unterstützt“ nennt.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/immobilienkaufdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema immobilienkauf` unter „Nicht unterstützt“ nennt.
 
 ## 2. Datei schreiben
 
@@ -54,8 +54,6 @@ pnpm steuern immobilienkauf ~/Steuerunterlagen/immobilienkauf/kauf.json
 4. **Halb und halb:** beide Zahlen zu den Zinsen und die Bedingung dafür.
 5. **Selbst bewohnt:** was nicht geht und was die Steuer senkt.
 6. Annahmen und alle Hinweise.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 4. Weiter
 

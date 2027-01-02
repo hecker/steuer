@@ -36,7 +36,7 @@ Will jemand nur ausprobieren, nimm `beispiel/finanzierungsvergleich-2027.json` u
 - Zahlt ein Elternteil oder das Kind Kirchensteuer? Dann fehlen die Wege, bei denen jemand Zinsen versteuert. Sag das dazu.
 - Leiht sich das Kind das Geld: Legt es das Geld ein, oder leiht es der Holding weiter?
 
-Geh dann alle Punkte aus `ausschluss` in Alltagssprache durch. Die Texte zeigt `pnpm steuern umfang` beim Vergleich unter „Danach fragt das Programm“. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die der Befehl dort unter „Nicht unterstützt“ nennt.
+Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/finanzierungsvergleichsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema finanzierungsvergleich` unter „Nicht unterstützt“ nennt.
 
 ## 2. Datei schreiben
 
@@ -55,8 +55,6 @@ pnpm steuern finanzierungsvergleich ~/Steuerunterlagen/eltern/vergleich.json
 5. Annahmen und Hinweise.
 
 Biete weitere Läufe an, z. B. mit anderem Zins, weniger Gewinn oder anderer Laufzeit. Leg je Lauf eine Datei an.
-
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 ## 4. Danach
 

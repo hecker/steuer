@@ -24,7 +24,7 @@ Will jemand nur ausprobieren, nimm `beispiel/holding-2026.json` und geh gleich z
 
 Es passt für GmbH oder UG im Inland, nur Privatpersonen als Gesellschafter, Geschäftsjahr bis zum 31.12., auch im Jahr der Gründung, keine Angestellten, keine eigenen Umsätze. Hat die Gesellschaft ein laufendes Geschäft, nimm `.agents/skills/jahresabschluss-gmbh/SKILL.md`.
 
-Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen. Die Texte stehen in `packages/rechenkern/src/holding/format.ts` unter `AUSSCHLUESSE`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang` bei der Holding unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
+Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/holdingdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Frag auch nach den Fällen, die `pnpm steuern umfang --thema holding` unter „Nicht unterstützt“ nennt: Sie führen nicht immer zum Abbruch.
 
 **Zuerst fragen: Kann die Gesellschaft alle Rechnungen bezahlen, auch in den nächsten 24 Monaten?** Bei Nein oder Zweifel hier aufhören und zu sofortiger Rechtsberatung raten.
 
@@ -97,7 +97,7 @@ Die Wahl gilt für alle solchen Rechnungen zusammen. Hatte schon das Vorjahr abg
 
 **Aktien, Fonds, Anleihen oder Bitcoin:** Dann braucht die Datei den Abschnitt `depot` (`docs/holdingdatei.md`).
 
-1. Geh zuerst die 14 Fragen aus `angaben` durch, in kleinen Gruppen und in Alltagssprache. Die Texte stehen in `packages/rechenkern/src/holding/depot/format.ts`. Bei `finanzunternehmen` frag, wem die Gesellschaft gehört und ob sie eine Erlaubnis der BaFin hat. Ist es unklar, hier aufhören.
+1. Geh zuerst die Fragen aus `angaben` in kleinen Gruppen durch, sie stehen in `docs/holdingdatei.md`. Bei `finanzunternehmen` frag, wem die Gesellschaft gehört und ob sie eine Erlaubnis der BaFin hat. Ist es unklar, hier aufhören.
 2. Frag je Wertpapier: Soll es dauerhaft bleiben oder nicht? Was wurde beim Kauf entschieden? Ordne nie selbst zu.
 3. Frag bei Fonds nach der Art und dem Nachweis. Der Name des Fonds reicht nicht.
 4. Frag bei ausländischen Aktien: Wie viel Steuer hat das Land einbehalten, wie viel davon ist nach der Übersicht des BZSt anrechenbar, was erstattet das Land?
@@ -139,7 +139,6 @@ pnpm steuern holding ~/Steuerunterlagen/holding-2026/holding-2026.json
 - **Offenlegen oder hinterlegen:** Bei „nicht eindeutig“ beide Wege mit ihren Folgen nennen. Gib keine Empfehlung und lass es klären.
 - **Woher eine Zahl kommt:** `.agents/skills/buecher/SKILL.md` führt von jeder Zahl zu Vorgang und Beleg. Passt der Kontostand nicht, hilft es beim Suchen.
 - Alle Hinweise und zutreffende Einträge aus „Nicht unterstützt“ weitergeben, dazu deine offenen Punkte.
-- Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“).
 
 Sind Punkte offen, sag klar: Das Ergebnis ist vorläufig. Das Werkzeug ist neu. Rate dazu, den ersten echten Abschluss von einer Steuerberatung gegenlesen zu lassen.
 

@@ -38,7 +38,7 @@ Lies `docs/offenlegungsdatei.md`. Frag in Alltagssprache:
 - Ist ein Anhang nötig, dazu: gesicherte Schulden, sehr lange Schulden, große Verpflichtungen wie lange Mietverträge.
 - Für den Beschluss: Wer hält welchen Anteil? Was steht im Gesellschaftsvertrag dazu? Bleibt der Gewinn in der Gesellschaft oder wird etwas ausgeschüttet? Wurde seit dem Ende des Geschäftsjahres schon etwas ausgeschüttet? Das entscheiden die Gesellschafter, du empfiehlst nichts.
 
-Geh alle Punkte aus `ausschluss` durch. Die Texte stehen in `packages/rechenkern/src/offenlegung/format.ts`. Setz nie selbst `false`, ohne gefragt zu haben. Ist Hinterlegen und Veröffentlichen möglich, erkläre den Unterschied und lass den Menschen wählen. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
+Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/offenlegungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben. Ist Hinterlegen und Veröffentlichen möglich, erkläre den Unterschied und lass den Menschen wählen. Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 
 ## 3. Rechnen und erklären
 
@@ -53,7 +53,7 @@ Bei einer Holding gibt es nur eine `--anlage`: die Holdingdatei. Nenn in dieser 
 3. **Kosten**, mit dem Hinweis, dass die Umwandlung geschätzt ist.
 4. Alle Hinweise, „Nicht amtlich belegt“ und zutreffende Einträge aus „Nicht unterstützt“.
 
-Steht in der letzten Zeile „nicht freigegeben“, „Dateien geändert“ oder „fehlerhaft“, sag es und was es bedeutet (README, „Welche Version habe ich?“). Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
+Dieser Teil ist neu und noch von keiner Steuerberatung gegengelesen.
 
 ## 4. Beschluss
 
