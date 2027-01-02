@@ -38,7 +38,7 @@ Geh alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/h
 - Gilt eine Rechnung für Monate vor und nach dem Beginn der Gewerbesteuer, z. B. Miete oder Versicherung im Voraus? Dann gehört der Zeitraum beim Vorgang als `zeitraum` in die Datei, sonst stimmt die Gewerbesteuer nicht.
 - Endet das Geschäftsjahr laut Vertrag am 31.12.? Bei Nein hier aufhören.
 
-Die Eröffnungsbilanz geht als eigene E-Bilanz an das Finanzamt. Die Datei schreibt `--ebilanz --eroeffnung`, die für den Jahresabschluss `--ebilanz`. Zum Unternehmensregister gehört sie nicht.
+Die Eröffnungsbilanz geht als eigene E-Bilanz an das Finanzamt. Die Datei schreibt `--ebilanz --eroeffnung`, die für den Jahresabschluss `--ebilanz`. Zum Unternehmensregister gehört sie nicht. Sag dazu: Ihr Stichtag ist der Tag beim Notar, das ist eine Annahme und amtlich nicht geklärt.
 
 **Mehrere Gesellschafter:** Lass dir die Gesellschafterliste der Holding geben und trag jeden mit seinem Anteil in Euro ein (`docs/holdingdatei.md`). Frag bei jeder Zuzahlung und jedem Darlehen, von wem oder an wen. Frag auch, ob der Gewinn nach Anteilen verteilt wurde. Die Steuer auf eine Ausschüttung kommt aus `pnpm steuern ausschuettung`, nie aus deiner Rechnung.
 

@@ -379,10 +379,7 @@ pnpm -s steuern holding <datei> --ebilanz --eroeffnung > eroeffnungsbilanz.xml
 pnpm -s steuern holding <datei> --ebilanz --ohne-auszug "Konto von Hand verglichen" > ebilanz.xml
 ```
 
-- Lass `vorjahrBeginn` weg, es gibt kein Vorjahr. Im Jahr danach ist es der Tag beim Notar.
-- **Eröffnungsbilanz:** Stichtag ist der Tag beim Notar. Sie zeigt nur den Anspruch auf die sofort fälligen Einlagen und das Kapital. Die Datei geht schon während des Jahres, auch ohne die Werte zum 31.12. und ohne Kontoauszug. Eine Schätzung in `gruendung` oder eine offene Frage hält sie auf.
-- **Jahresabschluss:** Er beginnt mit dem Tag beim Notar. Was erst nach der Eröffnungsbilanz eingefordert wurde, steht im Betriebsvermögensvergleich als Einlage (§ 6 Abs. 1 EStDV).
-- Beide brauchen die Steuernummer der Gesellschaft mit 13 Stellen.
+Als Stichtag der Eröffnungsbilanz nimmt das Programm den Tag beim Notar. Das ist eine Annahme. Mehr dazu, und was im Jahr der Gründung sonst anders ist, steht in der [Abschlussdatei](abschlussdatei.md#ebilanz).
 
 Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, mit Depot auch die Überleitung zur Steuerbilanz, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
 

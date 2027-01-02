@@ -66,6 +66,8 @@ test("GmbH und Holding im Gründungsjahr: Eröffnungsbilanz und kurzes Jahr im T
     assert.equal(eroeffnung.status, 0, eroeffnung.stderr);
     assert.match(eroeffnung.stdout, /^<\?xml[^]*statementType\.EB [^]*<\/xbrli:xbrl>\n$/);
     assert.match(eroeffnung.stderr, /nicht mit ERiC geprüft/);
+    assert.match(eroeffnung.stderr, /Tag beim Notar\. Das ist eine Annahme/);
+    assert.match(cli(...args).stdout, /Tag beim Notar\. Das ist eine Annahme/);
   }
   assert.equal(cli(...gmbh, "--eroeffnung").status, 2);
   assert.equal(cli(...gmbh, "--ebilanz", "--eroeffnung", ...OHNE_AUSZUG).status, 2);

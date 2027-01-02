@@ -389,7 +389,7 @@ function gmbhDatei([b, a]: Teile, erstellt: string): string {
   const angaben = leseAbschlussangaben(JSON.stringify(a));
   return erstelleGmbhEBilanz(buchhaltung, angaben, berechneGmbh(buchhaltung, angaben), erstellt);
 }
-const gmbhEroeffnung = ([b, a]: Teile, erstellt: string): string => erstelleGmbhEroeffnungsbilanz(leseBuchhaltung(JSON.stringify(b)).buchhaltung, leseAbschlussangaben(JSON.stringify(a), { laufend: true }), erstellt);
+const gmbhEroeffnung = ([b, a]: Teile, erstellt: string): string => erstelleGmbhEroeffnungsbilanz(leseBuchhaltung(JSON.stringify(b)).buchhaltung, leseAbschlussangaben(JSON.stringify(a), { eroeffnung: true }), erstellt);
 function gleich(text: string, erwartet: Record<string, string | null | undefined>): void {
   const w = werte(text);
   for (const [position, betrag] of Object.entries(erwartet)) assert.equal(w(position), betrag, position);
@@ -461,6 +461,8 @@ test("Eröffnungsbilanz als Datei: nur der Anspruch laut Vertrag, ohne GuV", () 
   assert.deepEqual(["B", "EB", "GuV", "BVV", "BAL", "KS"].map(teil), [null, "Eröffnungsbilanz ohne GuV", null, null, null, "Kontensalden zu einer oder mehreren Positionen"]);
   assert.match(text, /statementType\.EB contextRef="D-AKTJAHR">Eröffnungsbilanz</);
   assert.match(text, /<xbrli:instant>2026-04-10</);
+  // Kontensalden gelten für das Ende des Zeitraums (Leitfaden B.14.7), also muss er am Stichtag enden.
+  assert.deepEqual([...text.matchAll(/<xbrli:startDate>(.*?)<.*?<xbrli:endDate>(.*?)</g)].map((m) => m.slice(1)), [["2026-04-10", "2026-04-10"]]);
   // Jeder Kontext muss benutzt sein.
   for (const [, id = ""] of text.matchAll(/<xbrli:context id="([^"]+)"/g)) assert.ok(text.includes(`contextRef="${id}"`), id);
   bricht(() => gmbhEroeffnung(gmbhDateien(), "2026-04-10"), /erst nach dem 10\.04\.2026/);
@@ -485,6 +487,33 @@ test("Eröffnungsbilanz schon im laufenden Jahr, ohne Werte zum 31.12.", () => {
   bricht(() => gmbhEroeffnung(gmbhDateien((d) => { d.a.ebilanz.vorjahrBeginn = "2025-01-01"; }), "2026-06-30"), /„vorjahrBeginn“ gibt es im Gründungsjahr nicht/);
   bricht(() => gmbhEroeffnung(gmbhDateien((d) => { delete d.a.ebilanz; }), "2026-06-30"), /fehlt der Abschnitt „ebilanz“/);
   bricht(() => gmbhEroeffnung(gmbhDateien((d) => { d.a.gruendung.einzahlungen[0].datum = "2026-05-19"; }), "2026-06-30"), /mindestens 12\.500,00 € eingezahlt/);
+});
+
+test("Eröffnungsbilanz im laufenden Jahr: offene Einlagen zum 31.12. zählen nicht", () => {
+  const mit = (gruendung: Datei, ug = false): Teile => gmbhDateien((d) => {
+    Object.assign(d.a.gruendung, gruendung);
+    if (ug) Object.assign(d.b.firma, { name: "Teeschule Nebelhorn UG (haftungsbeschränkt) (erfunden)", rechtsform: "ug" });
+  });
+  const haelfte = [{ datum: "2026-04-20", betrag: "12500,00" }];
+  const erwartet = { "bs.ass": "12500.00", "bs.eqLiab.equity.subscribed.corp": "25000.00", "bs.eqLiab.equity.subscribed.unpaidCap": "12500.00" };
+  gleich(gmbhEroeffnung(mit({ einzahlungen: haelfte }), "2026-05-20"), erwartet);
+  // Für den Jahresabschluss und einen Zwischenstand fehlt die Angabe weiter.
+  const [, a] = mit({ einzahlungen: haelfte });
+  for (const laufend of [false, true]) bricht(() => leseAbschlussangaben(JSON.stringify(a), { laufend }), /fehlt aber „eingefordert“/);
+  // Noch nichts gezahlt, die Eintragung kommt erst im nächsten Jahr. Und: mehr gezahlt als bisher fällig.
+  gleich(gmbhEroeffnung(mit({ einzahlungen: [], eintragung: "2027-01-15" }), "2026-05-20"), erwartet);
+  gleich(gmbhEroeffnung(mit({ einzahlungen: [{ datum: "2026-04-20", betrag: "20000,00" }] }), "2026-05-20"), erwartet);
+  gleich(gmbhEroeffnung(mit({ aufgeld: "5000,00", sofortFaellig: "30000,00", einzahlungen: [{ datum: "2026-04-20", betrag: "25000,00" }] }), "2026-05-20"), { "bs.ass": "30000.00", "bs.eqLiab.equity.capRes": "5000.00" });
+  // Was schon bei der Gründung nicht geht, bricht weiter ab.
+  bricht(() => gmbhEroeffnung(mit({ sofortFaellig: "5000,00", einzahlungen: [{ datum: "2026-04-20", betrag: "5000,00" }] }), "2026-05-20"), /mindestens 12\.500,00 €/);
+  bricht(() => gmbhEroeffnung(mit({ stammkapital: "1000,00", sofortFaellig: "500,00", einzahlungen: [{ datum: "2026-04-20", betrag: "500,00" }] }, true), "2026-05-20"), /Bei einer UG muss das ganze Stammkapital/);
+});
+
+test("Eröffnungsbilanz der Holding im laufenden Jahr: Aufgeld noch nicht gezahlt", () => {
+  const d = json("holding-gruendung-2026.json");
+  d.gruendung.einzahlungen[0].betrag = "1000,00";
+  bricht(() => leseHolding(JSON.stringify(d)), /Offene Einlagen zusammen mit Aufgeld/);
+  gleich(erstelleEroeffnungsbilanz(leseHolding(JSON.stringify(d), { eroeffnung: true }), "2026-09-10"), { "bs.ass": "50000.00", "bs.eqLiab.equity.capRes": "49000.00" });
 });
 
 test("Holding im Gründungsjahr: beide Dateien mit Aufgeld", () => {

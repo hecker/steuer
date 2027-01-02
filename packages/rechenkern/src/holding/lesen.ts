@@ -464,8 +464,8 @@ function pruefeGesellschafter({ gesellschaft: { gesellschafter }, vorgaenge }: H
 }
 
 /** Im Gründungsjahr gibt es nichts aus früheren Jahren und nichts vor dem Notartermin. */
-function pruefeGruendungsjahr(h: Holding, g: NonNullable<Holding["gruendung"]>, fehler: string[]): void {
-  fehler.push(...pruefeEinzahlung(g, h.gesellschaft.rechtsform), ...pruefeEinzahlungJePerson(g, h.gesellschaft.rechtsform, h.gesellschaft.gesellschafter));
+function pruefeGruendungsjahr(h: Holding, g: NonNullable<Holding["gruendung"]>, eroeffnung: boolean, fehler: string[]): void {
+  fehler.push(...pruefeEinzahlung(g, h.gesellschaft.rechtsform), ...pruefeEinzahlungJePerson(g, h.gesellschaft.rechtsform, h.gesellschaft.gesellschafter, eroeffnung));
   const { status, voranmeldung } = h.umsatzsteuer;
   if (status !== "nicht-unternehmer" && voranmeldung === "quartal" && ladeWissen("umsatzsteuer", h.jahr).wert("gruenderMonatlich") === 1) {
     fehler.push(`umsatzsteuer: Wer ${h.jahr} als Unternehmer anfängt, meldet die Umsatzsteuer jeden Monat (§ 18 Abs. 2 Satz 4 UStG). Bitte „voranmeldung“ auf "monat" setzen.`);
@@ -479,7 +479,7 @@ function pruefeGruendungsjahr(h: Holding, g: NonNullable<Holding["gruendung"]>, 
 }
 
 /** Regeln, die mehrere Angaben zugleich betreffen */
-function pruefe(h: Holding, fehler: string[]): void {
+function pruefe(h: Holding, eroeffnung: boolean, fehler: string[]): void {
   for (const n of doppelte([...h.beteiligungen, ...h.darlehen].map((x) => x.konto))) fehler.push(`Das Konto ${n} ist mehrfach vergeben.`);
   for (const n of doppelte(h.beteiligungen.map((x) => x.name))) fehler.push(`Die Beteiligung „${n}“ gibt es mehrfach.`);
   for (const n of doppelte(h.darlehen.map((x) => x.name))) fehler.push(`Das Darlehen „${n}“ gibt es mehrfach.`);
@@ -522,7 +522,7 @@ function pruefe(h: Holding, fehler: string[]): void {
   }
   if (!h.gruendung) fehler.push(...pruefeStand(einlagenstand(saldo), h.gesellschaft.rechtsform, h.jahr, false).map((f) => `vorjahr: ${f}`));
   if (h.depot) fehler.push(...pruefeDepotanfang(h.depot, salden));
-  if (h.gruendung) pruefeGruendungsjahr(h, h.gruendung, fehler);
+  if (h.gruendung) pruefeGruendungsjahr(h, h.gruendung, eroeffnung, fehler);
   else if (h.vorgaenge.some((v) => v.art === "kosten" && v.gruendungskosten)) fehler.push("„gruendungskosten“ gibt es nur im Jahr der Gründung, zusammen mit dem Abschnitt „gruendung“.");
   for (const b of h.beteiligungen) {
     if (b.anteilJahresbeginn > 0 && !salden.has(b.konto)) fehler.push(`vorjahr: Für „${b.name}“ fehlt der Buchwert auf Konto ${b.konto}. Ist er wirklich 0, wird das nicht unterstützt.`);
@@ -543,8 +543,8 @@ function pruefe(h: Holding, fehler: string[]): void {
   }
 }
 
-/** Liest und prüft den Inhalt einer Holdingdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. */
-export function leseHolding(json: string, { laufend = false }: { laufend?: boolean } = {}): Holding {
+/** Liest und prüft den Inhalt einer Holdingdatei. Bei jedem Fehler wird abgebrochen. `laufend`: Die Werte zum 31.12. dürfen noch fehlen. `eroeffnung`: nur für die Eröffnungsbilanz, auch offene Einlagen zum 31.12. zählen nicht. */
+export function leseHolding(json: string, { eroeffnung = false, laufend = eroeffnung }: { eroeffnung?: boolean; laufend?: boolean } = {}): Holding {
   const daten = leseJson(json);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Datei muss ein JSON-Objekt enthalten.");
   if (daten["format"] !== HOLDING_FORMAT) {
@@ -588,7 +588,7 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
     if (w.hat("kleineAbgrenzung")) wahlrechte.kleineAbgrenzung = w.auswahl("kleineAbgrenzung", KLEINE_ABGRENZUNG);
     w.unbekannteFelder();
   }
-  const gruendung = kopf.hat("gruendung") ? leseGruendung(kopf.abschnitt("gruendung"), jahr, mehrere) : null;
+  const gruendung = kopf.hat("gruendung") ? leseGruendung(kopf.abschnitt("gruendung"), jahr, { jePerson: mehrere, eroeffnung }) : null;
   if (gruendung && kopf.hat("vorjahr")) kopf.melde("Bitte nur „gruendung“ oder nur „vorjahr“ angeben. Im Jahr der Gründung gibt es kein Vorjahr.");
   const vorjahr = gruendung ? anfangswerte(gruendung) : leseVorjahr(kopf.abschnitt("vorjahr"), jahr);
   const einlagen = leseEinlagen(kopf, jahr, gruendung ? new Map() : vorjahr.salden);
@@ -608,7 +608,7 @@ export function leseHolding(json: string, { laufend = false }: { laufend?: boole
   const depot = kopf.hat("depot") ? leseDepot(kopf.abschnitt("depot"), jahr, laufend) : null;
   kopf.unbekannteFelder();
   const holding: Holding = { jahr, gesellschaft, zweck, umsatzsteuer, annahmen, wahlrechte, gruendung, vorjahr, einlagen, beteiligungen, darlehen, vorgaenge, jahresende, kontostaende, ebilanz, depot };
-  if (fehler.length === 0) pruefe(holding, fehler);
+  if (fehler.length === 0) pruefe(holding, eroeffnung, fehler);
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return holding;
 }

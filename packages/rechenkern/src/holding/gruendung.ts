@@ -30,6 +30,9 @@ export interface Gruendung {
 
 export const OHNE_GRUENDUNG = "--eroeffnung gibt es nur im Gründungsjahr, mit dem Abschnitt „gruendung“ in der Datei.";
 
+/** Steht überall, wo der Mensch die Eröffnungsbilanz bekommt (Wissen: `tagDerEroeffnungsbilanz`). */
+export const EROEFFNUNGSTAG = "Als Stichtag der Eröffnungsbilanz nimmt das Programm den Tag beim Notar. Das ist eine Annahme: Das Gesetz sagt nur „zu Beginn seines Handelsgewerbes“ (§ 242 Abs. 1 HGB).";
+
 export interface Eroeffnungsbilanz {
   aktiva: Posten[];
   passiva: Posten[];
@@ -48,8 +51,8 @@ export interface Gruendungsergebnis {
   gruendungskostenCent: Cent;
 }
 
-/** `jePerson`: Jede Einzahlung nennt, wer sie geleistet hat. */
-export function leseGruendung(l: HoldingLeser, jahr: number, jePerson = false): Gruendung {
+/** `jePerson`: Jede Einzahlung nennt, wer sie geleistet hat. `eroeffnung`: nur für die Eröffnungsbilanz, der Stand zum 31.12. zählt nicht. */
+export function leseGruendung(l: HoldingLeser, jahr: number, { jePerson = false, eroeffnung = false }: { jePerson?: boolean; eroeffnung?: boolean } = {}): Gruendung {
   ladeWissen("gruendung", jahr);
   const vertrag = l.tag("vertrag");
   const eintragung = l.tag("eintragung");
@@ -79,13 +82,15 @@ export function leseGruendung(l: HoldingLeser, jahr: number, jePerson = false): 
   if (g.einzahlungen.some((z) => z.datum < vertrag)) l.melde("Eine Einzahlung liegt vor „vertrag“. Ob sie die Einlage erfüllt, ist nicht sicher. Das wird nicht unterstützt.");
   if (g.einzahlungen.some((z) => jahrVon(z.datum) > jahr)) l.melde(`Hier stehen nur Einzahlungen aus ${jahr}.`);
   const gezahlt = summe(g.einzahlungen.map((z) => z.betrag));
+  // Ohne Stand zum 31.12. ist eingefordert, was laut Vertrag sofort fällig oder schon gezahlt ist.
+  if (eroeffnung && !l.hat("eingefordert")) g.eingefordert = Math.max(g.sofortFaellig, Math.min(gezahlt, einlagen));
   if (g.eingefordert > einlagen) l.melde("„eingefordert“ ist höher als „stammkapital“ und „aufgeld“ zusammen.");
   if (g.eingefordert < g.sofortFaellig) l.melde("„eingefordert“ ist niedriger als „sofortFaellig“. Was laut Vertrag sofort zu zahlen ist, zählt mit.");
-  if (gezahlt < einlagen) {
+  if (!eroeffnung && gezahlt < einlagen) {
     if (g.aufgeld > 0) l.melde(`Am 31.12. fehlen ${alsText(einlagen - gezahlt)} von Stammkapital und Aufgeld. Offene Einlagen zusammen mit Aufgeld werden nicht unterstützt: Im steuerlichen Einlagekonto zählt Aufgeld erst, wenn es gezahlt ist.`);
     else if (!l.hat("eingefordert")) l.melde(`Eingezahlt sind ${alsText(gezahlt)}, vereinbart ${alsText(einlagen)}. Dass am 31.12. noch ${alsText(einlagen - gezahlt)} fehlen, ist bei einer GmbH erlaubt. Es fehlt aber „eingefordert“: So viel vom Stammkapital war bis zum 31.12. zu zahlen, nach dem Vertrag oder nach einem Beschluss der Gesellschafter.`);
   }
-  if (gezahlt > g.eingefordert && gezahlt <= einlagen) l.melde(mehrGezahlt(gezahlt, g.eingefordert));
+  if (!eroeffnung && gezahlt > g.eingefordert && gezahlt <= einlagen) l.melde(mehrGezahlt(gezahlt, g.eingefordert));
   if (gezahlt > einlagen) l.melde(`Eingezahlt sind ${alsText(gezahlt)}, vereinbart nur ${alsText(einlagen)}. Der Rest ist Aufgeld oder ein Darlehen. Bitte klären.`);
   return g;
 }
@@ -108,8 +113,8 @@ export function pruefeEinzahlung(g: Gruendung, rechtsform: string): string[] {
   return [`gruendung: ${regel}. Bis zur Eintragung am ${tagAlsText(g.eintragung)} sind es laut Datei nur ${alsText(vorher)}. Bitte die Tage prüfen.`];
 }
 
-/** Mehrere Gründer: Von dem, was bis zum 31.12. gezahlt ist, kommt von jedem genau sein Teil, vor der Anmeldung bei der UG alles und bei der GmbH ein Viertel (§ 5a Abs. 2, § 7 Abs. 2, § 19 Abs. 1 GmbHG). */
-export function pruefeEinzahlungJePerson(g: Gruendung, rechtsform: string, gesellschafter: readonly Holdinggesellschafter[]): string[] {
+/** Mehrere Gründer: Von dem, was bis zum 31.12. gezahlt ist, kommt von jedem genau sein Teil, vor der Anmeldung bei der UG alles und bei der GmbH ein Viertel (§ 5a Abs. 2, § 7 Abs. 2, § 19 Abs. 1 GmbHG). `eroeffnung`: Der Stand zum 31.12. zählt nicht. */
+export function pruefeEinzahlungJePerson(g: Gruendung, rechtsform: string, gesellschafter: readonly Holdinggesellschafter[], eroeffnung: boolean): string[] {
   if (gesellschafter.length < 2) return [];
   const jahr = jahrVon(g.vertrag);
   const ug = rechtsform === "ug" && g.stammkapital < ladeWissen("jahresabschluss", jahr).wert("mindeststammkapital");
@@ -123,7 +128,7 @@ export function pruefeEinzahlungJePerson(g: Gruendung, rechtsform: string, gesel
       const eigene = g.einzahlungen.filter((z) => z.gesellschafter === name);
       const gezahlt = summe(eigene.map((z) => z.betrag));
       const soll = anteil(gesamt, nennbetrag, g.stammkapital);
-      if (Math.abs(gezahlt - soll) > 1) {
+      if (!eroeffnung && Math.abs(gezahlt - soll) > 1) {
         return [`gruendung: ${name} hat ${alsText(gezahlt)} eingezahlt. Nach dem Anteil am Stammkapital wären es ${alsText(soll)}. Zahlt jemand mehr oder weniger als seinen Teil, kann das eine Schenkung an die anderen sein (§ 7 Abs. 8 ErbStG). Das wird nicht unterstützt.`];
       }
       // Wie in pruefeEinzahlung: Zahlungen aus dem nächsten Jahr stehen hier nicht.
@@ -233,6 +238,7 @@ export function gruendungshinweise(g: Gruendung, kostenVorBeginn: Cent, ganzDavo
   return [
     `Das erste Geschäftsjahr geht vom ${tagAlsText(g.vertrag)} bis 31.12.${jahr} (Rumpfgeschäftsjahr). Steht im Gesellschaftsvertrag ein anderes Ende als der 31.12., gilt dieser Abschluss nicht.`,
     "Die Eröffnungsbilanz ist eine eigene Bilanz (§ 242 Abs. 1 HGB). Auch sie geht elektronisch an das Finanzamt (§ 5b Abs. 1 Satz 4 EStG). Diese Datei schreibt --ebilanz zusammen mit --eroeffnung, die für den Jahresabschluss --ebilanz allein. Zum Unternehmensregister gehört die Eröffnungsbilanz nicht.",
+    `${EROEFFNUNGSTAG} Eine eigene Frist für die Datei nennt § 5b EStG nicht.`,
     ...(beginn > tag(jahr, 12, 31)
       ? [`Die Gewerbesteuer beginnt erst am ${tagAlsText(beginn)}. Für ${jahr} gibt es keine Gewerbesteuer und keinen Verlustvortrag dafür.`]
       : [`Die Gewerbesteuer beginnt am ${tagAlsText(beginn)}: mit der Eintragung in das Handelsregister oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR).`]),

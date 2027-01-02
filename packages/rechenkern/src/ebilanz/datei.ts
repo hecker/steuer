@@ -230,10 +230,11 @@ function schreibeStammdatum([name, wert]: Stammdatum, tiefe: number): string[] {
   return [`${rand}<${marke} contextRef="D-AKTJAHR">${xml(String(wert))}</${marke}>`];
 }
 
-function kopf({ art, beginn, ende, stichtag }: Bericht, steuernummer: string, stand: string): string[] {
+function kopf({ art, beginn, stichtag }: Bericht, steuernummer: string, stand: string): string[] {
   const basis = "http://www.xbrl.de/taxonomies";
   const einheit = `<xbrli:entity><xbrli:identifier scheme="http://www.rzf-nrw.de/Steuernummer">${steuernummer}</xbrli:identifier></xbrli:entity>`;
-  const zeitraum = `<xbrli:period><xbrli:startDate>${beginn}</xbrli:startDate><xbrli:endDate>${ende}</xbrli:endDate></xbrli:period>`;
+  // Kontensalden gelten für das Ende des Zeitraums (Technischer Leitfaden, B.14.7). Bei der Eröffnungsbilanz endet er deshalb am Stichtag, nicht mit dem Wirtschaftsjahr (B.8.1, B.8.4).
+  const zeitraum = `<xbrli:period><xbrli:startDate>${beginn}</xbrli:startDate><xbrli:endDate>${stichtag}</xbrli:endDate></xbrli:period>`;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:iso4217="http://www.xbrl.org/2003/iso4217" xmlns:de-gcd="${basis}/de-gcd-${stand}" xmlns:de-gaap-ci="${basis}/de-gaap-ci-${stand}">`,

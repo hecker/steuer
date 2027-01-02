@@ -45,6 +45,7 @@
     "umsatzImKurzenJahr": {"wert": null, "einheit": "", "text": "Ob der Umsatz für die Größenklasse in einem kurzen ersten Jahr hochzurechnen ist. Führt das zu einem anderen Ergebnis, steht es als nicht eindeutig da", "quelle": "hgb267", "stelle": "Abs. 1 Nr. 2, keine Aussage", "geprueft": "2027-01-01", "status": "offen"},
     "dividendeImGruendungsjahr": {"wert": null, "einheit": "", "text": "Welcher Tag im Gründungsjahr der Beginn des Erhebungszeitraums für die Kürzung von Dividenden ist. Das Programm bricht bei Dividenden aus einer Beteiligung ab 10 % ab", "quelle": "gewstg9", "stelle": "Nr. 2a", "geprueft": "2027-01-01", "status": "offen"},
     "tagDerEroeffnungsbilanz": {"wert": null, "einheit": "", "text": "Auf welchen Tag genau die Eröffnungsbilanz aufzustellen ist. Das Programm nimmt den Tag des Gesellschaftsvertrags", "quelle": "hgb242", "stelle": "Abs. 1, „zu Beginn seines Handelsgewerbes“", "geprueft": "2027-01-01", "status": "offen"},
+    "fristEroeffnungsbilanz": {"wert": null, "einheit": "", "text": "Bis wann die Eröffnungsbilanz beim Finanzamt sein muss. Eine eigene Frist steht dort nicht. Das Programm zeigt deshalb keine", "quelle": "estg5b", "stelle": "Abs. 1 Satz 4", "geprueft": "2027-01-02", "status": "offen"},
     "gruendungskostenUmsatzsteuer": {"wert": null, "einheit": "", "text": "Ob der Höchstbetrag für Gründungskosten im Gesellschaftsvertrag die Umsatzsteuer enthält. Das Programm zählt sie vorsichtig mit", "quelle": "kstg8", "stelle": "Abs. 3, keine Aussage", "geprueft": "2027-01-01", "status": "offen"}
   },
   "zeilen": {}
