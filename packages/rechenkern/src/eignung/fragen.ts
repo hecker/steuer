@@ -227,6 +227,11 @@ export const BLOECKE: readonly Block[] = [
     p("Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben", { est: ["Ihr seid verheiratet"] }),
     p("Enkel, Pflegekinder oder Kinder, die nicht das ganze Jahr in Deutschland lebten", { est: ["Kinder:", "Es geht um Enkel", "Jemand von euch oder"] }),
     p("Ein Freibetrag für ein Kind wurde übertragen oder anders als je zur Hälfte geteilt", { est: ["Kinder:", "Es geht um Enkel"] }),
+    p("Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und diese Person gehört zu einer anderen Kirche als der evangelischen oder römisch-katholischen, ist in Hessen römisch-katholisch oder in Sachsen-Anhalt evangelisch", { est: ["Günstigerprüfung bei Paaren"] }),
+    p("Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und ihr wart nicht das ganze Jahr verheiratet, diese Person war nicht das ganze Jahr in der Kirche, oder jemand von euch zahlt Beiträge an eine Religionsgemeinschaft ohne Kirchensteuer", { est: ["Günstigerprüfung bei Paaren"] }),
+    p("Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und ihr habt zusammen mindestens 50.000 € Einkommen, die Kapitalerträge mitgezählt. Kein Problem ist das in Bayern, Hamburg, Nordrhein-Westfalen, Sachsen, Schleswig-Holstein und Thüringen, evangelisch in Berlin, Brandenburg und Mecklenburg-Vorpommern, römisch-katholisch in Sachsen-Anhalt und in Baden-Württemberg außer Bad Wimpfen", { est: ["Günstigerprüfung bei Paaren"] }),
+    p("Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und ihr habt Kinder. Kein Problem ist das in Bayern, Berlin, Hessen, Nordrhein-Westfalen, Sachsen und im Saarland", { est: ["Günstigerprüfung bei Paaren"] }),
+    p("Ihr seid beide in einer Kirche, aber mit verschiedenen Kirchensteuersätzen oder einer von euch nicht das ganze Jahr, und du machst eine Anlage KAP", { est: ["Günstigerprüfung bei Paaren"] }),
   ] },
   { id: "vorsorge", titel: "Beruf, Rente und Vorsorge", punkte: [
     p("Im Dienst als Beamter, Richter oder Soldat, oder Vorstand einer AG, beherrschender Geschäftsführer einer GmbH oder aus anderem Grund frei von der Rentenversicherung. Ein Minijob und der Ruhestand zählen nicht", { est: ["Aktive Beamte", "Du bist Beamter"] }),
@@ -341,7 +346,6 @@ export const BLOECKE: readonly Block[] = [
     p("Telefon und Internet mit höherem beruflichem Anteil als pauschal", { "anlage-n": ["Telefon und"] }),
   ] },
   { id: "kapital", titel: "Geld und Kapital", punkte: [
-    p("Nur einer von euch ist in einer Kirche, die Kirchensteuer erhebt, du machst eine Anlage KAP, und eines davon stimmt: Ihr habt zusammen mindestens 50.000 € Einkommen, ihr wohnt nicht in Bayern, Hessen, Nordrhein-Westfalen oder Sachsen, oder die Kapitalerträge gehören der Person ohne Kirche", { est: ["Günstigerprüfung bei Paaren"] }),
     p("Im Jahr in eine Kirche ein- oder ausgetreten oder in ein Bundesland mit anderem Kirchensteuersatz gezogen", { "anlage-kap": ["Kirchensteuer, wenn"] }),
     p("Die Bank hat Kirchensteuer abgezogen, obwohl du in keiner Kirche bist", { "anlage-kap": ["Kirchensteuer, die"] }),
     p("Jemand von euch zahlt Kirchensteuer", { aktienvergleich: ["Kirchensteuer"], immobilienvergleich: ["Kirchensteuer"], altersvorsorgedepot: ["Kirchensteuer"], auszahlungsvergleich: ["Du oder dein Ehepartner zahlen"] }),

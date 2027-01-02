@@ -24,7 +24,7 @@ Frag zuerst nach den häufigsten Gründen, warum es nicht passt: Optionen oder C
 
 ## 2. Unterlagen und Fragen
 
-- **Kirche:** Ist die Person mit den Kapitalerträgen in einer Kirche, die Kirchensteuer erhebt? Wenn ja: In welchem Bundesland wohnt sie, und galt das das ganze Jahr? Mehr musst du über den Glauben nicht wissen. Nur in Bad Wimpfen zählt, ob jemand römisch-katholisch ist.
+- **Kirche:** Ist die Person mit den Kapitalerträgen in einer Kirche, die Kirchensteuer erhebt? Wenn ja: In welchem Bundesland wohnt sie, und galt das das ganze Jahr? Für diesen Befehl musst du mehr über den Glauben nicht wissen. Nur in Bad Wimpfen zählt, ob jemand römisch-katholisch ist. Ist bei einem Paar nur eine Person in der Kirche, fragt später die Einkommensteuer nach ihrer Kirche, nach Ehe und Mitgliedschaft im ganzen Jahr und nach Beiträgen an andere Gemeinschaften.
 - **Jahressteuerbescheinigung** jeder deutschen Bank, nicht die Erträgnisaufstellung. Übernimm die Beträge nach der Zeile, die daneben steht. Ob der Gewinn aus Aktien „vor Verrechnung“ nachrichtlich genannt ist, steht meist weiter unten.
 - Fehlt eine Bescheinigung: Wie viel Freistellung hat diese Bank verbraucht? Das gehört in `sparerPauschbetragAnderswo`.
 - **Bescheid über den Verlustvortrag** aus dem Vorjahr, falls es einen gibt.
