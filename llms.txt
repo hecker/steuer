@@ -28,6 +28,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Holdingdatei](https://github.com/hecker/steuer/blob/main/docs/holdingdatei.md): Format der Eingabedatei für den Jahresabschluss einer kleinen Holding
 - [Abschlussdatei](https://github.com/hecker/steuer/blob/main/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Bücher](https://github.com/hecker/steuer/blob/main/docs/buecher.md): Journal, Konten, Belege und Zwischenstand einer GmbH, UG oder Holding
+- [DATEV-Format](https://github.com/hecker/steuer/blob/main/docs/datev.md): Buchungen für die Steuerkanzlei als Buchungsstapel ausgeben
 - [Datei für die Anlage N](https://github.com/hecker/steuer/blob/main/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten, auch für Pensionen und Betriebsrenten
 - [Datei für die Anlage R](https://github.com/hecker/steuer/blob/main/docs/anlage-r-datei.md): Format der Eingabedatei für gesetzliche Rente, Versorgungswerk und Basisrente
 - [Datei für die Anlage AV](https://github.com/hecker/steuer/blob/main/docs/anlage-av-datei.md): Format der Eingabedatei für Riester und Altersvorsorgedepot, mit Zulagen und Abzug bei der Steuer

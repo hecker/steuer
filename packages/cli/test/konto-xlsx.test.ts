@@ -175,6 +175,18 @@ test("Vorgemerkte Umsätze ohne Tag stören nicht", () => {
   bricht(() => lies([[...KOPF, "Status"], [TAG, "x", 1, "gebucht"], ["offen", "y", 2, "gebucht"], [TAG, "z", 3, "gebucht"]], mitStatus), /gemischt, zuerst in Zeile 3/);
 });
 
+test("Vorgemerkte Umsätze mit Tag als Text verraten vertauschte Tage und Monate", () => {
+  const mitStatus = { spalten: { ...spalten, status: "Status" }, werte: { gebucht: ["gebucht"], vorgemerkt: ["vorgemerkt"] } };
+  const kopf = [...KOPF, "Status"];
+  // Aus 03.04. hat Excel einen echten Tag gemacht, 25.04. gibt es mit Monat 25 nicht und bleibt Text.
+  bricht(() => lies([kopf, ["25.04.2026", "y", 2, "vorgemerkt"], [TAG, "x", 1, "gebucht"]], mitStatus), /gemischt, zuerst in Zeile 2: „25\.04\.2026“.*Tag und Monat vertauscht/);
+  bricht(() => lies([kopf, [TAG, "x", 1, "gebucht"], ["25.04.2026", "y", 2, "vorgemerkt"]], mitStatus), /gemischt, zuerst in Zeile 3/);
+  // Umgekehrt: Nur der vorgemerkte Umsatz wurde umgewandelt.
+  bricht(() => lies([kopf, [TAG, "y", 2, "vorgemerkt"], ["25.04.2026", "x", 1, "gebucht"]], { ...mitStatus, datum: "TT.MM.JJJJ" }), /gemischt, zuerst in Zeile 3/);
+  // Ohne Tag bleibt die ganze Zeile außen vor, auch ihr Betrag.
+  for (const tag of ["offen", "vorgemerkt", null]) assert.deepEqual(lies([kopf, [tag, "y", "2,00", "vorgemerkt"], [TAG, "x", 1, "gebucht"]], mitStatus).umsaetze.map((u) => u.betragCent), [100]);
+});
+
 test("Betrag als Uhrzeit oder in Tausend: 0,5 heißt dort 12:00, 1234560 erscheint als 1.234,56", () => {
   for (const nummer of [18, 19, 20, 21, 45, 46, 47]) bricht(() => lies([KOPF, [TAG, "x", { v: 0.5, s: 2 }]], {}, { teile: { "xl/styles.xml": `<styleSheet ${N}><cellXfs><xf/><xf numFmtId="14"/><xf numFmtId="${nummer}"/></cellXfs></styleSheet>` } }), /als Uhrzeit/);
   bricht(() => lies([KOPF, [TAG, "x", { v: 1_234_560, s: 11 }]]), /gekürzt, z\. B\. in Tausend/);

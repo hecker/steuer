@@ -1,0 +1,32 @@
+{
+  "jahr": 2027,
+  "thema": "datev",
+  "quellen": {
+    "datevEinstieg": {"titel": "DATEV-Format, Einstieg und Aufbau der Datei (DATEV eG)", "url": "https://developer.datev.de/de/file-formats/details/datev-format/getting-started", "geprueft": "2027-01-02"},
+    "datevBeschreibung": {"titel": "DATEV-Format, Formatbeschreibung (DATEV eG)", "url": "https://developer.datev.de/de/file-formats/details/datev-format/format-description", "geprueft": "2027-01-02"},
+    "datevKopf": {"titel": "DATEV-Format, Kopfzeile (DATEV eG)", "url": "https://developer.datev.de/de/file-formats/details/datev-format/format-description/header", "geprueft": "2027-01-02"},
+    "datevStapel": {"titel": "DATEV-Format, Buchungsstapel, Formatversion 13 (DATEV eG)", "url": "https://developer.datev.de/de/file-formats/details/datev-format/format-description/booking-batch", "geprueft": "2027-01-02"},
+    "datevMuster": {"titel": "Musterdaten zum DATEV-Format (DATEV eG)", "url": "https://developer.datev.de/assets/Musterdaten_DATEV_Format_0_7f9322b9cc.zip", "geprueft": "2027-01-02"},
+    "skr03": {"titel": "DATEV-Kontenrahmen SKR 03, gültig für 2026", "url": "https://www.datev.de/content/dam/markenassets/themen-und-produktgruppen/zielgruppen/mandant/unternehmer/branche/bau/11174%20SKR03%20BilrUg.pdf", "geprueft": "2027-01-02"}
+  },
+  "werte": {
+    "kopfVersion": {"wert": 700, "einheit": "Nummer", "text": "Version der Kopfzeile", "quelle": "datevKopf", "stelle": "Feld 2", "geprueft": "2027-01-02", "status": "belegt"},
+    "formatversion": {"wert": 13, "einheit": "Nummer", "text": "Version des Formats Buchungsstapel", "quelle": "datevKopf", "stelle": "Feld 5", "geprueft": "2027-01-02", "status": "belegt"},
+    "beraterMin": {"wert": 1001, "einheit": "Nummer", "text": "Kleinste Beraternummer", "quelle": "datevKopf", "stelle": "Feld 11", "geprueft": "2027-01-02", "status": "belegt"},
+    "beraterMax": {"wert": 9999999, "einheit": "Nummer", "text": "Größte Beraternummer", "quelle": "datevKopf", "stelle": "Feld 11", "geprueft": "2027-01-02", "status": "belegt"},
+    "mandantMin": {"wert": 1, "einheit": "Nummer", "text": "Kleinste Mandantennummer", "quelle": "datevKopf", "stelle": "Feld 12", "geprueft": "2027-01-02", "status": "belegt"},
+    "mandantMax": {"wert": 99999, "einheit": "Nummer", "text": "Größte Mandantennummer", "quelle": "datevKopf", "stelle": "Feld 12", "geprueft": "2027-01-02", "status": "belegt"},
+    "laengeMin": {"wert": 4, "einheit": "Stellen", "text": "Kürzeste Länge der Sachkonten", "quelle": "datevKopf", "stelle": "Feld 14", "geprueft": "2027-01-02", "status": "belegt"},
+    "laengeMax": {"wert": 8, "einheit": "Stellen", "text": "Größte Länge der Sachkonten", "quelle": "datevKopf", "stelle": "Feld 14", "geprueft": "2027-01-02", "status": "belegt"},
+    "buchungenMax": {"wert": 99999, "einheit": "Buchungen", "text": "Höchstens so viele Buchungen in einer Datei", "quelle": "datevBeschreibung", "stelle": "Volumengrenze beim Import", "geprueft": "2027-01-02", "status": "belegt"},
+    "felder": {"wert": 125, "einheit": "Felder", "text": "Felder je Buchung", "quelle": "datevStapel", "stelle": "Feldliste", "geprueft": "2027-01-02", "status": "belegt"},
+    "buchungstextMax": {"wert": 60, "einheit": "Zeichen", "text": "Länge des Buchungstexts", "quelle": "datevStapel", "stelle": "Feld 14", "geprueft": "2027-01-02", "status": "belegt"},
+    "belegfeldMax": {"wert": 36, "einheit": "Zeichen", "text": "Länge von Belegfeld 1, nur Buchstaben, Ziffern und wenige Zeichen", "quelle": "datevStapel", "stelle": "Feld 11", "geprueft": "2027-01-02", "status": "belegt"},
+    "keineFestschreibung": {"wert": 0, "einheit": "Kennzeichen", "text": "0 heißt nicht festgeschrieben. Ist das Feld leer, schreibt DATEV beim Import automatisch fest", "quelle": "datevStapel", "stelle": "Feld 114, ebenso Kopfzeile Feld 21", "geprueft": "2027-01-02", "status": "belegt"},
+    "regelSollHaben": {"wert": 1, "einheit": "Regel", "text": "Das Kennzeichen S oder H gehört zum Konto in Feld 7, der Umsatz ist immer größer als 0", "quelle": "datevStapel", "stelle": "Felder 1, 2, 7 und 8", "geprueft": "2027-01-02", "status": "belegt"},
+    "regelDatum": {"wert": 1, "einheit": "Regel", "text": "Das Belegdatum hat nur Tag und Monat. Das Jahr kommt aus der Kopfzeile", "quelle": "datevStapel", "stelle": "Feld 10", "geprueft": "2027-01-02", "status": "belegt"},
+    "regelAutomatik": {"wert": 1, "einheit": "Regel", "text": "Konten mit AV oder AM rechnen Vorsteuer oder Umsatzsteuer selbst aus dem gebuchten Betrag heraus", "quelle": "skr03", "stelle": "Erläuterungen zu den Kontenfunktionen", "geprueft": "2027-01-02", "status": "belegt"},
+    "aufhebungAutomatik": {"wert": 40, "einheit": "BU-Schlüssel", "text": "Hebt die Automatik eines Kontos für diese Buchung auf. Der Kontenrahmen nennt den Berichtigungsschlüssel 4, die Musterdaten schreiben ihn als 40", "quelle": "datevMuster", "stelle": "EXTF_Buchungsstapel.csv, Buchungen AR2345, und Kontenrahmen, Hinweis zum Berichtigungsschlüssel 4", "geprueft": "2027-01-02", "status": "belegt"}
+  },
+  "zeilen": {}
+}

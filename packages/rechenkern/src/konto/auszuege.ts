@@ -93,6 +93,8 @@ function pruefeKonto(konto: string, auszuege: readonly Kontoauszug[], hinweise: 
     const a = kette[i - 1];
     if (!a) return;
     const mitStaenden = a.endeCent !== null && b.anfangCent !== null;
+    // Hebt sich der Inhalt eines fehlenden Auszugs auf, schließen die Stände trotzdem an.
+    if (a.auszugsnummer && b.auszugsnummer && b.auszugsnummer > a.auszugsnummer + 1) hinweise.push(`Auf Auszug ${a.auszugsnummer} (${a.quelle}) folgt Auszug ${b.auszugsnummer} (${b.quelle}). Prüf bei der Bank, ob dazwischen ein Auszug fehlt. An den Kontoständen sieht man das nicht immer.`);
     // Teile desselben Auszugs haben denselben Zeitraum. Dort zählt nur, ob die Stände anschließen.
     const ueberschneidung = b.von < a.bis ? !a.zwischenstand : b.von === a.bis && !mitStaenden;
     if (ueberschneidung) {

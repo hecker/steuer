@@ -98,7 +98,7 @@ pnpm steuern euer ~/Steuerunterlagen/2025/buchungen-2025.json
 
 Mit `--json` bekommst du dieselben Zahlen für die Weiterverarbeitung.
 
-**Kontoabgleich:** Liegt der Auszug als CAMT.053, CSV, Excel oder Auszugsdatei vor, lies `docs/kontoabgleich.md` und starte vor dem Erklären:
+**Kontoabgleich:** Liegt der Auszug als CAMT.053, MT940, CSV, Excel oder Auszugsdatei vor, lies `docs/kontoabgleich.md` und starte vor dem Erklären:
 
 ```sh
 pnpm steuern konto ~/Steuerunterlagen/2025/buchungen-2025.json --auszug ~/Steuerunterlagen/2025/auszug.xml --angaben ~/Steuerunterlagen/2025/konto-2025.json
@@ -109,6 +109,8 @@ pnpm steuern konto ~/Steuerunterlagen/2025/buchungen-2025.json --auszug ~/Steuer
 - Setz `datumGeprueft` nie selbst. Frag, wann wirklich gezahlt wurde, und berichtige sonst das Datum in der Buchung.
 - Geh die offenen Punkte einzeln durch. Ist etwas nicht eindeutig, frag. Lösch keine Buchung als doppelt ohne Zustimmung.
 - Bricht das Programm bei der CSV- oder Excel-Datei ab, frag nach der Bedeutung der Spalten. Rate Vorzeichen und Datumsformat nicht.
+
+Will eine Steuerkanzlei die Buchungen im DATEV-Format, folge `docs/datev.md`. Kontonummern und „automatik“ nennt nur die Kanzlei, schlag nichts vor. Gib die Liste der selbst geschuldeten Umsatzsteuer aus der Vorschau immer weiter.
 
 Will der Mensch das Ergebnis als Excel-Datei oder CSV, häng an den Befehl `--tabelle <neue Datei.xlsx>` an, siehe `docs/tabellen.md`. Will der Mensch die Zahlen selbst ansehen, geht das mit `pnpm app <Datenordner>` im Browser. Die App zeigt nur an, nötig ist sie für nichts.
 

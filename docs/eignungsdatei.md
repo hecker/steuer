@@ -65,7 +65,7 @@ Je Thema:
 "rechnung": {"datei": "buchungen-2026.json", "zeitraum": "2026-Q1"}
 ```
 
-Bei `abgabe`, `belege`, `abruf` und `uebersicht` gibt es `rechnung` nicht. Ihre Ausgabe nennt einzelne Umsätze oder fremde Akten. Starte sie selbst.
+Bei `abgabe`, `belege`, `datev`, `abruf` und `uebersicht` gibt es `rechnung` nicht. Ihre Ausgabe nennt einzelne Umsätze oder fremde Akten. Starte sie selbst.
 
 ## Unterlagen für eine einmalige Prüfung
 
