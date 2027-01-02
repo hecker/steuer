@@ -55,6 +55,19 @@ function zeilentabelle(wissen: Wissen): string {
   }).join("\n\n");
 }
 
+/** Jede Fundstelle nur einmal. „Abs. 1“ entfällt, wenn „Abs. 1 bis 3“ oder „Abs. 1 und 2“ dabei ist, genauere Stellen wie „Abs. 1 Satz 2“ bleiben. */
+export function fasseStellen(stellen: readonly string[]): string[] {
+  const einzeln = [...new Set(stellen.flatMap((s) => s.split("; ")))];
+  const umfasst = new Set<string>();
+  for (const s of einzeln) {
+    const m = /^(Abs\.|Satz|Rz\.|Rn\.|Tz\.) (\d+) (bis|und) (\d+)$/.exec(s);
+    if (!m) continue;
+    const [von, bis] = [Number(m[2]), Number(m[4])];
+    for (let n = von; n <= bis; n += m[3] === "und" ? Math.max(1, bis - von) : 1) umfasst.add(`${m[1]} ${n}`);
+  }
+  return einzeln.filter((s) => !umfasst.has(s));
+}
+
 function baueSeite(name: string, vorlage: string, jahr: number, thema: string, kopf: Record<string, string>): Seite {
   // {{ab:2027}}…{{/ab}} und {{bis:2026}}…{{/bis}}: Text nur für diese Jahre
   vorlage = vorlage.replace(/\{\{(ab|bis):(\d{4})\}\}\n?([\s\S]*?)\{\{\/\1\}\}\n?/g, (_, art: string, grenze: string, text: string) => ((art === "ab" ? jahr >= Number(grenze) : jahr <= Number(grenze)) ? text : ""));
@@ -111,7 +124,7 @@ function baueSeite(name: string, vorlage: string, jahr: number, thema: string, k
   for (const n of (kopf["werte"] ?? "").split(",").map((s) => s.trim()).filter(Boolean)) wert(n);
   for (const [id, stelle] of liste(kopf["quellen"] ?? "")) belege(id, stelle, "Kopf");
 
-  const eintraege = [...stellen.values()].map((e): [Quelle, string[]] => [e.quelle, [...e.stellen]]);
+  const eintraege = [...stellen.values()].map((e): [Quelle, string[]] => [e.quelle, fasseStellen([...e.stellen])]);
   const geprueft = [...daten, ...eintraege.map(([q]) => q.geprueft)].sort()[0] ?? "";
   const quellenliste = eintraege.map(([q, s]) => `- [${q.titel}](${q.url})${s.length > 0 ? `: ${s.join("; ")}` : ""}. Geprüft am ${tagAlsText(q.geprueft)}.${q.hinweis ? ` ${q.hinweis}` : ""}`);
   const inhalt = `---

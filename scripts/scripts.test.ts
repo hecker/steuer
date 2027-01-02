@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { type Anfrage, fassung, pruefeZustimmung } from "./cla.ts";
 import { istIban, istSteuerId, pruefeDateiname, pruefeInhalt } from "./daten.ts";
 import { skills } from "./skills.ts";
-import { abweichungen, erzeuge } from "./steuerwissen.ts";
+import { abweichungen, erzeuge, fasseStellen } from "./steuerwissen.ts";
 
 const wurzel = resolve(import.meta.dirname, "..");
 
@@ -204,4 +204,9 @@ test("Einrichten: Das Beispiel aus AGENTS.md und README zeigt dasselbe wie die S
   assert.match(ausgabe, new RegExp(`Vorauszahlung von ${betrag} `));
   assert.match(ausgabe, new RegExp(`Frist: ${frist} `));
   assert.ok(lies("README.md").includes(`ergibt ${betrag}`));
+});
+
+test("Quellenliste: jede Fundstelle nur einmal, genauere Stellen bleiben", () => {
+  assert.deepEqual(fasseStellen(["Abs. 1 Satz 1; BMF, Rn. 5", "Abs. 1 Satz 1", "Abs. 1", "Abs. 1 bis 3", "Abs. 2", "Abs. 4"]), ["Abs. 1 Satz 1", "BMF, Rn. 5", "Abs. 1 bis 3", "Abs. 4"]);
+  assert.deepEqual(fasseStellen(["Abs. 1", "Abs. 2", "Abs. 1 und 3"]), ["Abs. 2", "Abs. 1 und 3"]);
 });

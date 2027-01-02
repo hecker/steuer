@@ -235,7 +235,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 - **Kosten und Fallen:** Stirbst du früh, wird der Wert neu gerechnet, und Steuer kommt nach. Das Haus gehört dir dann nicht mehr. Mit Kredit kann ein Teil als Verkauf gelten.
 - **Rechtslage:** Steht im Gesetz und im Handbuch der Finanzverwaltung.
 - **Rechnen:** `pnpm steuern schenkung beispiel/schenkung-immobilie-2027.json`, mehr [im Ratgeber](https://steuer.so/ratgeber/haus-ueberschreiben-niessbrauch).
-- **Quelle:** [§ 14 BewG (lebenslange Nutzungen)](https://www.gesetze-im-internet.de/bewg/__14.html), Abs. 1 und 2; [Erbschaftsteuer-Handbuch 2020, R E 7.4 und H E 7.4 (Schulden, Nutzungsrechte und Kosten bei Schenkungen)](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html), R E 7.4; [BFH, Urteil vom 11.03.2025, IX R 17/24 (Übernahme von Schulden als Verkauf)](https://www.iww.de/quellenmaterial/id/248391); [§ 3 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__3.html), Nr. 6. Geprüft am 01.01.2027.
+- **Quelle:** [§ 14 BewG (lebenslange Nutzungen)](https://www.gesetze-im-internet.de/bewg/__14.html), Abs. 1 und 2; [Erbschaftsteuer-Handbuch 2020, R E 7.4 und H E 7.4 (Schulden, Nutzungsrechte und Kosten bei Schenkungen)](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html), R E 7.4; [BFH, Urteil vom 11.03.2025, IX R 17/24 (Übernahme von Schulden als Verkauf)](https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202510112/); [§ 3 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__3.html), Nr. 6. Geprüft am 01.01.2027.
 
 ### Familienheim
 
@@ -339,25 +339,25 @@ Die Liste ist nicht vollständig. Es fehlen z. B. der Zugewinnausgleich zu Lebze
 
 Steuerjahr 2027, geprüft am 31.12.2026.
 
-- [§ 370 AO](https://www.gesetze-im-internet.de/ao_1977/__370.html): Abs. 1; Abs. 3; Abs. 1 bis 3. Geprüft am 02.01.2027.
+- [§ 370 AO](https://www.gesetze-im-internet.de/ao_1977/__370.html): Abs. 1 bis 3. Geprüft am 02.01.2027.
 - [§ 378 AO](https://www.gesetze-im-internet.de/ao_1977/__378.html): Abs. 2. Geprüft am 02.01.2027.
 - [Anwendungserlass zur Abgabenordnung (AEAO) 2026, zu § 42](https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Zweiter-Teil/Zweiter-Abschnitt/Paragraf-42/inhalt.html). Geprüft am 02.01.2027.
 - [§ 42 AO](https://www.gesetze-im-internet.de/ao_1977/__42.html): Abs. 1 und 2. Geprüft am 02.01.2027.
 - [§ 41 AO](https://www.gesetze-im-internet.de/ao_1977/__41.html): Abs. 2. Geprüft am 02.01.2027.
 - [Einkommensteuer-Handbuch 2025, H 4.8](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/h-4-8.html): Fremdvergleich. Geprüft am 02.01.2027.
 - [§ 153 AO](https://www.gesetze-im-internet.de/ao_1977/__153.html): Abs. 1 und 2. Geprüft am 02.01.2027.
-- [§ 30 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__30.html): Abs. 1; Abs. 1 bis 3. Geprüft am 01.01.2027.
+- [§ 30 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__30.html): Abs. 1 bis 3. Geprüft am 01.01.2027.
 - [§ 138 AO](https://www.gesetze-im-internet.de/ao_1977/__138.html): Abs. 2 Satz 1 Nr. 3; Abs. 2. Geprüft am 02.01.2027.
 - [§ 138d AO](https://www.gesetze-im-internet.de/ao_1977/__138d.html). Geprüft am 02.01.2027.
 - [§ 89 AO](https://www.gesetze-im-internet.de/ao_1977/__89.html): Abs. 5 Satz 3; Abs. 2 Satz 4; Abs. 2 bis 7. Geprüft am 01.01.2027.
 - [§ 371 AO](https://www.gesetze-im-internet.de/ao_1977/__371.html): Abs. 1 und 2. Geprüft am 02.01.2027.
 - [Entwurf eines Einkommensteuerreformgesetzes 2027, Bundestags-Drucksache 21/8235](https://dserver.bundestag.de/btd/21/082/2108235.pdf): Art. 1 Nr. 4; Art. 1 Nr. 7; Art. 1 Nr. 5; Art. 1, 2 und 7. Geprüft am 02.01.2027. Ein Entwurf, kein geltendes Recht.
 - [§ 40a EStG](https://www.gesetze-im-internet.de/estg/__40a.html): Abs. 2. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
-- [§ 35a EStG](https://www.gesetze-im-internet.de/estg/__35a.html): Abs. 1 bis 3; Abs. 1; Abs. 2 Satz 1; Abs. 3 Satz 1; Abs. 1 bis 5. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
+- [§ 35a EStG](https://www.gesetze-im-internet.de/estg/__35a.html): Abs. 1 bis 3; Abs. 2 Satz 1; Abs. 3 Satz 1; Abs. 1 bis 5. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
 - [BMF, Referentenentwurf vom 30.09.2026 zur Besteuerung bestimmter Kryptowerte](https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-09-30-Reform-Besteuerung-Kryptowerte-PV/0-Gesetz.html). Geprüft am 02.01.2027. Ein Entwurf, kein geltendes Recht.
 - [BMF, Entwurf vom 23.11.2026 zur Weiterentwicklung der Grunderwerbsteuer](https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-11-23-G-Weiterentwicklung-GrESt/0-Gesetz.html). Geprüft am 02.01.2027. Ein Entwurf, kein geltendes Recht.
 - [Bundesverfassungsgericht, Pressemitteilung 49/2026 zu 1 BvR 804/22](https://www.bundesverfassungsgericht.de/SharedDocs/Pressemitteilungen/DE/2026/bvg26-049.html). Geprüft am 02.01.2027. Kündigt die Verhandlung für den 13.10.2026 an.
-- [§ 7g EStG](https://www.gesetze-im-internet.de/estg/__7g.html): Abs. 1 Satz 1; Abs. 3 Satz 1; Abs. 5; Abs. 1 Satz 2 Nr. 1, Abs. 6 Nr. 1; Abs. 1 Satz 4; Abs. 1 bis 6. Geprüft am 02.01.2027.
+- [§ 7g EStG](https://www.gesetze-im-internet.de/estg/__7g.html): Abs. 1 Satz 1; Abs. 3 Satz 1; Abs. 1 Satz 2 Nr. 1, Abs. 6 Nr. 1; Abs. 1 Satz 4; Abs. 1 bis 6. Geprüft am 02.01.2027.
 - [§ 6 EStG](https://www.gesetze-im-internet.de/estg/__6.html): Abs. 2 Satz 1; R 9b Abs. 2 EStR; Abs. 2. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
 - [§ 7 EStG](https://www.gesetze-im-internet.de/estg/__7.html): Abs. 2 Satz 2; Abs. 2a Satz 1; Abs. 2 und 2a; Abs. 4 Satz 1 Nr. 2 Buchst. a; Abs. 5a Satz 4; Abs. 4 und 5a. Geprüft am 02.01.2027.
 - [§ 4 FZulG](https://www.gesetze-im-internet.de/fzulg/__4.html): Abs. 1 Satz 1; Abs. 1 Satz 2; Abs. 1. Geprüft am 02.01.2027.
@@ -383,7 +383,7 @@ Steuerjahr 2027, geprüft am 31.12.2026.
 - [§ 17 EStG](https://www.gesetze-im-internet.de/estg/__17.html): Abs. 4. Geprüft am 02.01.2027.
 - [§ 20 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__20.html): Abs. 1 bis 3. Geprüft am 02.01.2027.
 - [Umwandlungssteuer-Erlass vom 02.01.2025 (EStH 2025, Anhang 28)](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-28/anhang-28.html): Rn. 20.06. Geprüft am 01.01.2027. Rn. 20.06: Alle wesentlichen Betriebsgrundlagen müssen übergehen. Überlassen zur Nutzung reicht nicht.
-- [§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html): Abs. 1 Satz 1; BMF-Schreiben vom 28.11.2017, Rn. 16 und 17; Abs. 1 Satz 1; Abs. 1. Geprüft am 01.01.2027. Die frühere Kürzung schon ab 25 % steht nicht mehr im Gesetz. Das BMF-Schreiben von 2017 beschreibt sie noch, es gilt das Gesetz.
+- [§ 8c KStG](https://www.gesetze-im-internet.de/kstg_1977/__8c.html): Abs. 1 Satz 1; BMF-Schreiben vom 28.11.2017, Rn. 16 und 17; Abs. 1. Geprüft am 01.01.2027. Die frühere Kürzung schon ab 25 % steht nicht mehr im Gesetz. Das BMF-Schreiben von 2017 beschreibt sie noch, es gilt das Gesetz.
 - [§ 8d KStG](https://www.gesetze-im-internet.de/kstg_1977/__8d.html): Abs. 1 und 2. Geprüft am 02.01.2027.
 - [Bundesverfassungsgericht, geplante Entscheidungen des Zweiten Senats, 2 BvL 19/17](https://www.bundesverfassungsgericht.de/DE/Aktuelles/GeplanteEntscheidungen/_documents/zweiter_senat.html). Geprüft am 02.01.2027. Vorgelegt ist § 8c KStG in der Fassung von 2008. Am 02.01.2027 noch ohne Entscheidung.
 - [§ 2 EStG](https://www.gesetze-im-internet.de/estg/__2.html): Abs. 8. Geprüft am 02.01.2027.
@@ -396,7 +396,7 @@ Steuerjahr 2027, geprüft am 31.12.2026.
 - [§ 14 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__14.html): Abs. 1 Satz 1; Abs. 1. Geprüft am 01.01.2027.
 - [§ 14 BewG (lebenslange Nutzungen)](https://www.gesetze-im-internet.de/bewg/__14.html): Abs. 1 und 2. Geprüft am 01.01.2027.
 - [Erbschaftsteuer-Handbuch 2020, R E 7.4 und H E 7.4 (Schulden, Nutzungsrechte und Kosten bei Schenkungen)](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html): R E 7.4. Geprüft am 01.01.2027.
-- [BFH, Urteil vom 11.03.2025, IX R 17/24 (Übernahme von Schulden als Verkauf)](https://www.iww.de/quellenmaterial/id/248391). Geprüft am 01.01.2027. Im Abdruck eines Verlags gelesen.
+- [BFH, Urteil vom 11.03.2025, IX R 17/24 (Übernahme von Schulden als Verkauf)](https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202510112/). Geprüft am 02.01.2027.
 - [§ 3 GrEStG](https://www.gesetze-im-internet.de/grestg_1983/__3.html): Nr. 6. Geprüft am 02.01.2027.
 - [§ 13 ErbStG (Familienheim)](https://www.gesetze-im-internet.de/erbstg_1974/__13.html): Abs. 1 Nr. 4b Satz 5 und Nr. 4c Satz 5; Abs. 1 Nr. 4a bis 4c. Geprüft am 01.01.2027.
 - [§ 13a ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__13a.html): Abs. 1 Satz 1; Abs. 10 Satz 1 Nr. 1; Abs. 3 Satz 1 und Abs. 6 Satz 1; Abs. 10 Satz 1 Nr. 2 und 6; Abs. 1, 3, 6 und 10. Geprüft am 01.01.2027.
@@ -404,7 +404,7 @@ Steuerjahr 2027, geprüft am 31.12.2026.
 - [BMF-Schreiben „Darlehensverträge zwischen Angehörigen“ vom 23.12.2010, geändert am 29.04.2014 (Amtliches Einkommensteuer-Handbuch 2025, Anhang 2 I)](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-02/I/inhalt.html). Geprüft am 01.01.2027.
 - [§ 7 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__7.html). Geprüft am 01.01.2027.
 - [§ 15 BewG](https://www.gesetze-im-internet.de/bewg/__15.html). Geprüft am 01.01.2027.
-- [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html): Abs. 1 Satz 1 Nr. 1; H 23 „Veräußerungsfrist“; Abs. 1 Satz 1 Nr. 1; Abs. 1 Satz 1 Nr. 2 Satz 1; BMF-Schreiben Rn. 53 und 63; Abs. 3 Satz 5; Abs. 1 Satz 1 Nr. 2, Abs. 3. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
+- [§ 23 EStG](https://www.gesetze-im-internet.de/estg/__23.html): Abs. 1 Satz 1 Nr. 1; H 23 „Veräußerungsfrist“; Abs. 1 Satz 1 Nr. 2 Satz 1; BMF-Schreiben Rn. 53 und 63; Abs. 3 Satz 5; Abs. 1 Satz 1 Nr. 2, Abs. 3. Geprüft am 01.01.2027. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
 - [§ 7b EStG](https://www.gesetze-im-internet.de/estg/__7b.html): Abs. 1 Satz 1; Abs. 2 Satz 2 Nr. 2; Abs. 3 Nr. 2; Abs. 4 Satz 1; Abs. 1 bis 4. Geprüft am 02.01.2027.
 - [§ 9a EStDV](https://www.gesetze-im-internet.de/estdv_1955/__9a.html). Geprüft am 02.01.2027. Beim Kauf zählt das Jahr der Lieferung, nicht das des Vertrags.
 - [§ 9 GewStG](https://www.gesetze-im-internet.de/gewstg/__9.html): Nr. 1 Satz 2 bis 5. Geprüft am 02.01.2027.

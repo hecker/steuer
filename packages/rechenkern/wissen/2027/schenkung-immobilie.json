@@ -6,7 +6,7 @@
     "drucksache": {"titel": "Bundestags-Drucksache 19/22850, S. 172 bis 174 (Verteilung der übrigen Schulden)", "url": "https://dserver.bundestag.de/btd/19/228/1922850.pdf", "geprueft": "2027-01-01"},
     "erbstg13": {"titel": "§ 13 ErbStG (Familienheim)", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__13.html", "geprueft": "2027-01-01"},
     "handbuch13": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 13.3, 13.4 und H E 13.4 (Familienheim)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/II-Wertermittlung/Paragraf-13/inhalt.html", "geprueft": "2027-01-01"},
-    "einzug": {"titel": "BFH, Urteil vom 28.05.2019, II R 37/16 (Einzug in sechs Monaten)", "url": "https://www.iww.de/ee/quellenmaterial/id/210073", "geprueft": "2027-01-01", "hinweis": "Im Abdruck eines Verlags gelesen."},
+    "einzug": {"titel": "BFH, Urteil vom 28.05.2019, II R 37/16 (Einzug in sechs Monaten)", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201910136/", "geprueft": "2027-01-02"},
     "erbstg13d": {"titel": "§ 13d ErbStG (vermietete Wohnungen)", "url": "https://www.gesetze-im-internet.de/erbstg_1974/__13d.html", "geprueft": "2027-01-01"},
     "handbuch13d": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 13d und H E 13d", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/II-Wertermittlung/Paragraf-13d/inhalt.html", "geprueft": "2027-01-01"},
     "handbuch7": {"titel": "Erbschaftsteuer-Handbuch 2020, R E 7.4 und H E 7.4 (Schulden, Nutzungsrechte und Kosten bei Schenkungen)", "url": "https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-7/inhalt.html", "geprueft": "2027-01-01"},
@@ -20,7 +20,7 @@
     "bgb311b": {"titel": "§ 311b BGB (Notar)", "url": "https://www.gesetze-im-internet.de/bgb/__311b.html", "geprueft": "2027-01-01"},
     "grestg3": {"titel": "§ 3 GrEStG (Ausnahmen von der Grunderwerbsteuer)", "url": "https://www.gesetze-im-internet.de/grestg_1983/__3.html", "geprueft": "2027-01-01"},
     "estg23": {"titel": "§ 23 EStG (Verkauf in zehn Jahren)", "url": "https://www.gesetze-im-internet.de/estg/__23.html", "geprueft": "2027-01-01"},
-    "teilentgelt": {"titel": "BFH, Urteil vom 11.03.2025, IX R 17/24 (Übernahme von Schulden als Verkauf)", "url": "https://www.iww.de/quellenmaterial/id/248391", "geprueft": "2027-01-01", "hinweis": "Im Abdruck eines Verlags gelesen."},
+    "teilentgelt": {"titel": "BFH, Urteil vom 11.03.2025, IX R 17/24 (Übernahme von Schulden als Verkauf)", "url": "https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE202510112/", "geprueft": "2027-01-02"},
     "estdv11d": {"titel": "§ 11d EStDV (Abschreibung des Vorgängers)", "url": "https://www.gesetze-im-internet.de/estdv_1955/__11d.html", "geprueft": "2027-01-01"},
     "niessbrauch": {"titel": "BMF-Schreiben vom 30.09.2013 zum Nießbrauch, im Einkommensteuer-Handbuch 2024, Anhang 30 VI", "url": "https://esth.bundesfinanzministerium.de/esth/2024/C-Anhaenge/Anhang-30/VI/Anhang-30-VI.html", "geprueft": "2027-01-01"}
   },

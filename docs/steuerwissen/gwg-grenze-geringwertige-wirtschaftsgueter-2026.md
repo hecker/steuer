@@ -29,7 +29,7 @@ Teurere Dinge werden über ihre Nutzungsdauer abgeschrieben. Für [Computer und 
 
 Steuerjahr 2026, geprüft am 31.12.2026.
 
-- [§ 6 EStG](https://www.gesetze-im-internet.de/estg/__6.html): Abs. 2 Satz 1; Anleitung zu Zeile 37; R 9b Abs. 2 EStR; Abs. 2 Satz 4; Anleitung zu Zeile 37; Abs. 2. Geprüft am 31.12.2026. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
+- [§ 6 EStG](https://www.gesetze-im-internet.de/estg/__6.html): Abs. 2 Satz 1; Anleitung zu Zeile 37; R 9b Abs. 2 EStR; Abs. 2 Satz 4; Abs. 2. Geprüft am 31.12.2026. Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes.
 - [BMF-Schreiben vom 01.09.2026, Anlage EÜR 2026 mit Anlage AVEÜR und Anleitung (IV C 6 - S 2142/00024/010/001)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile). Geprüft am 31.12.2026.
 
 Diese Seite ist eine allgemeine Information, keine Steuerberatung. [Alle Themen](README.md) · [Mit KI-Agent selbst vorbereiten](../../README.md)

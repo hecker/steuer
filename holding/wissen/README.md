@@ -52,7 +52,7 @@ Quellen: [§ 8b KStG](https://www.gesetze-im-internet.de/kstg_1977/__8b.html), [
 ## 4. Gewerbesteuer
 
 - Eine GmbH oder UG ist immer gewerbesteuerpflichtig ([§ 2 Abs. 2 GewStG](https://www.gesetze-im-internet.de/gewstg/__2.html)) und hat keinen Freibetrag. Die Erklärung ist auch bei Verlust nötig ([§ 25 GewStDV](https://www.gesetze-im-internet.de/gewstdv_1955/__25.html)).
-- Rechnung: Gewinn nach § 8b, plus Hinzurechnungen, minus Kürzungen, minus Verlustvortrag, abrunden auf 100 €, mal 3,5 %, abrunden auf volle Euro, mal Hebesatz ([§ 11 GewStG](https://www.gesetze-im-internet.de/gewstg/__11.html), [R 14.1 GewStR](https://www.haufe.de/id/norm/gewstr-2009-zu-14-gewstg-HI2341680.html)).
+- Rechnung: Gewinn nach § 8b, plus Hinzurechnungen, minus Kürzungen, minus Verlustvortrag, abrunden auf 100 €, mal 3,5 %, abrunden auf volle Euro, mal Hebesatz ([§ 11 GewStG](https://www.gesetze-im-internet.de/gewstg/__11.html), [R 14.1 GewStR](https://gewsth.bundesfinanzministerium.de/gewsth/2024/A-Gewerbesteuergesetz/IV-Steuermessbetrag/Paragraf-14/inhalt.html)).
 - Zinsen, die die Holding zahlt, werden erst über 200.000 € im Jahr zu einem Viertel hinzugerechnet ([§ 8 Nr. 1 GewStG](https://www.gesetze-im-internet.de/gewstg/__8.html)).
 - Der Hebesatz kommt von der Gemeinde. Mindestens 200 %, ab 2027 280 % ([§ 16](https://www.gesetze-im-internet.de/gewstg/__16.html), [§ 36 Abs. 5b GewStG](https://www.gesetze-im-internet.de/gewstg/__36.html)).
 
