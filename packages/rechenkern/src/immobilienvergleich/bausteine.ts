@@ -6,7 +6,8 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, anteil, summe } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
-import { abgerundet, gewerbesteuer, hinzurechnungFinanzierung, verlustabzug } from "../holding/steuern.ts";
+import { abgerundet, gewerbesteuer, hinzurechnungFinanzierung } from "../holding/steuern.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 
 /** Ob Mieten und Verkauf frei von Gewerbesteuer bleiben: immer, nur vor dem Jahr des Verkaufs, oder nie */
 export type Kuerzung = "immer" | "ohne-verkaufsjahr" | "keine";

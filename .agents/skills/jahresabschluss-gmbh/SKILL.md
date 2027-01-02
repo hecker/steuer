@@ -48,6 +48,7 @@ Bitte um:
 - Gesellschaftsvertrag, jedes Jahr für die Höhe des Stammkapitals
 - Liste der am 1. Januar offenen Rechnungen, an Kunden und von Lieferanten, und das Anlagenverzeichnis
 - Bescheide: Körperschaftsteuer, Gewerbesteuer, Verlustvorträge, Einlagekonto, Vorauszahlungen
+- Verluste aus Vorjahren: Betrag und Datum des Bescheids unter `verlustbescheid` eintragen, auch bei 0 €. Endet das Jahr mit Verlust, danach `.agents/skills/verluste/SKILL.md`
 - Kontoauszüge des ganzen Jahres, auch Kasse und Zahlungsdienste
 - alle Rechnungen des Jahres, auch die am 31.12. noch offenen
 - Lohnjournal mit dem Anteil des Arbeitgebers an den Sozialabgaben

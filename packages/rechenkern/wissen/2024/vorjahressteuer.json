@@ -1,0 +1,36 @@
+{
+  "jahr": 2024,
+  "thema": "vorjahressteuer",
+  "quellen": {
+    "estg35": {"titel": "§ 35 EStG für 2024, Amtliches Einkommensteuer-Handbuch 2024", "url": "https://esth.bundesfinanzministerium.de/esth/2024/A-Einkommensteuergesetz/V-Steuerermaessigungen-34c-35c/3-Steuererm.-bei-Eink-aus-Gewerbebetrieb_35/Paragraf-35/inhalt.html", "geprueft": "2027-01-02"},
+    "tarif": {"titel": "§ 32a EStG für 2024, Amtliches Einkommensteuer-Handbuch 2024", "url": "https://esth.bundesfinanzministerium.de/esth/2024/A-Einkommensteuergesetz/IV-Tarif-31-34b/Paragraf-32a/inhalt.html", "geprueft": "2027-01-02"},
+    "soliGrenze": {"titel": "Inflationsausgleichsgesetz, Beschlussempfehlung des Finanzausschusses (Bundestagsdrucksache 20/4378)", "url": "https://dserver.bundestag.de/btd/20/043/2004378.pdf", "geprueft": "2027-01-02", "hinweis": "Art. 5: Die Freigrenze in § 3 Abs. 3 SolzG 1995 steigt auf 36.260 € und 18.130 €. Gelesen ist die Fassung des Ausschusses, die Verkündung steht in BGBl. 2022 I S. 2230."},
+    "solzg6": {"titel": "§ 6 SolzG 1995", "url": "https://www.gesetze-im-internet.de/solzg_1995/__6.html", "geprueft": "2027-01-02", "hinweis": "Abs. 24: Die Freigrenze nach Art. 5 des Gesetzes vom 08.12.2022 gilt erstmals 2024."},
+    "solzg4": {"titel": "§ 4 SolzG 1995", "url": "https://www.gesetze-im-internet.de/solzg_1995/__4.html", "geprueft": "2027-01-02"},
+    "kstg23": {"titel": "§ 23 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__23.html", "geprueft": "2027-01-02"},
+    "kstg31": {"titel": "§ 31 KStG", "url": "https://www.gesetze-im-internet.de/kstg_1977/__31.html", "geprueft": "2027-01-02"}
+  },
+  "werte": {
+    "gewerbesteuerFaktor": {"wert": 4, "einheit": "Faktor", "text": "Anrechnung der Gewerbesteuer: Vielfaches des Messbetrags", "quelle": "estg35", "stelle": "Abs. 1 Satz 1 Nr. 1", "geprueft": "2027-01-02", "status": "belegt"},
+    "grundfreibetrag": {"wert": 1178400, "einheit": "Cent", "text": "Grundfreibetrag: Bis zu diesem Einkommen fällt keine Einkommensteuer an", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 1", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone2Bis": {"wert": 1700500, "einheit": "Cent", "text": "Ende der zweiten Tarifzone", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 2", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone3Bis": {"wert": 6676000, "einheit": "Cent", "text": "Ende der dritten Tarifzone", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 3", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone4Bis": {"wert": 27782500, "einheit": "Cent", "text": "Ende der vierten Tarifzone", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 4", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone2Quadrat": {"wert": 954.8, "einheit": "Faktor", "text": "Zweite Zone: Faktor vor y²", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 2", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone2Linear": {"wert": 1400, "einheit": "Faktor", "text": "Zweite Zone: Faktor vor y", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 2", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone3Quadrat": {"wert": 181.19, "einheit": "Faktor", "text": "Dritte Zone: Faktor vor z²", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 3", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone3Linear": {"wert": 2397, "einheit": "Faktor", "text": "Dritte Zone: Faktor vor z", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 3", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone3Sockel": {"wert": 991.21, "einheit": "Euro", "text": "Dritte Zone: fester Betrag", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 3", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone4Satz": {"wert": 42, "einheit": "Prozent", "text": "Vierte Zone: Steuersatz", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 4", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone4Abzug": {"wert": 10636.31, "einheit": "Euro", "text": "Vierte Zone: Abzug", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 4", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone5Satz": {"wert": 45, "einheit": "Prozent", "text": "Fünfte Zone: Steuersatz", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 5", "geprueft": "2027-01-02", "status": "belegt"},
+    "zone5Abzug": {"wert": 18971.06, "einheit": "Euro", "text": "Fünfte Zone: Abzug", "quelle": "tarif", "stelle": "Abs. 1 Satz 2 Nr. 5", "geprueft": "2027-01-02", "status": "belegt"},
+    "soliFreigrenze": {"wert": 1813000, "einheit": "Cent", "text": "Solidaritätszuschlag: Bis zu dieser Einkommensteuer fällt keiner an, bei Einzelveranlagung", "quelle": "soliGrenze", "stelle": "Art. 5 Nr. 1; § 6 Abs. 24 SolzG 1995", "geprueft": "2027-01-02", "status": "belegt"},
+    "soliFreigrenzeSplitting": {"wert": 3626000, "einheit": "Cent", "text": "Solidaritätszuschlag: Bis zu dieser Einkommensteuer fällt keiner an, bei Zusammenveranlagung", "quelle": "soliGrenze", "stelle": "Art. 5 Nr. 1; § 6 Abs. 24 SolzG 1995", "geprueft": "2027-01-02", "status": "belegt"},
+    "soliSatz": {"wert": 5.5, "einheit": "Prozent", "text": "Solidaritätszuschlag auf die Einkommensteuer und die Körperschaftsteuer", "quelle": "solzg4", "stelle": "Satz 1", "geprueft": "2027-01-02", "status": "belegt"},
+    "soliMilderung": {"wert": 11.9, "einheit": "Prozent", "text": "Solidaritätszuschlag höchstens: Teil der Einkommensteuer über der Freigrenze", "quelle": "solzg4", "stelle": "Satz 2", "geprueft": "2027-01-02", "status": "belegt"},
+    "satz": {"wert": 15, "einheit": "Prozent", "text": "Körperschaftsteuer auf das zu versteuernde Einkommen", "quelle": "kstg23", "stelle": "Abs. 1 Nr. 1", "geprueft": "2027-01-02", "status": "belegt"},
+    "rundung": {"wert": 100, "einheit": "Cent", "text": "Die Körperschaftsteuer wird auf volle Euro abgerundet", "quelle": "kstg31", "stelle": "Abs. 1 Satz 2", "geprueft": "2027-01-02", "status": "belegt"}
+  },
+  "zeilen": {}
+}

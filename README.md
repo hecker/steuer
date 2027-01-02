@@ -43,6 +43,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
+| **Verluste: Rücktrag in die beiden Vorjahre, Vortrag in spätere Jahre, Vergleich mit dem Verzicht und mit dem Bescheid** | Personen und Paare mit einem Verlust bei der Einkommensteuer, GmbH und UG, dazu der Gewerbeverlust | 2025, 2026, 2027 |
 | **Anlage V: Überschuss aus der Vermietung von Wohnungen, Häusern, Ferienwohnungen und einzelnen Zimmern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen** | Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen | 2027 |
@@ -85,7 +86,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 - Eintragen in „Mein ELSTER“. Nur bei der Umsatzsteuer-Voranmeldung kann ein KI-Programm mit Browser die Werte eintragen, mit dem echten Formular ist das nicht ausprobiert. Anmelden, prüfen und absenden tust du
 
-Dazu kommen 1297 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1313 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 
@@ -236,7 +237,7 @@ Nein. Der Agent ordnet Belege zu und erklärt. Jede Zahl im Ergebnis kommt aus C
 
 ### Kann ich damit meine Einkommensteuererklärung machen?
 
-Ja, in vielen Fällen: allein oder als Paar, mit Kindern, mit Lohn, gesetzlicher Rente, Pension oder Betriebsrente, eigenem Betrieb, vermieteter Wohnung, Kapitalerträgen, Krypto und dem privaten Verkauf einer Immobilie. `pnpm steuern est` rechnet alles zusammen, prüft, ob Kindergeld oder Freibetrag besser ist, und vergleicht mit Lohnsteuer und Vorauszahlungen. Miete aus dem Ausland geht für [einige Staaten](docs/auslandsdatei.md). Bei Rente aus privater Versicherung, Riester, Pensionskasse oder Direktversicherung, Lohn aus dem Ausland, Umzug über die Grenze, Abfindungen oder Verlusten aus anderen Jahren bricht es ab. Kirchensteuer rechnet es nur auf Kapitalerträge. Abgeben musst du selbst in „Mein ELSTER“.
+Ja, in vielen Fällen: allein oder als Paar, mit Kindern, mit Lohn, gesetzlicher Rente, Pension oder Betriebsrente, eigenem Betrieb, vermieteter Wohnung, Kapitalerträgen, Krypto und dem privaten Verkauf einer Immobilie. `pnpm steuern est` rechnet alles zusammen, prüft, ob Kindergeld oder Freibetrag besser ist, und vergleicht mit Lohnsteuer und Vorauszahlungen. Miete aus dem Ausland geht für [einige Staaten](docs/auslandsdatei.md). Bei Rente aus privater Versicherung, Riester, Pensionskasse oder Direktversicherung, Lohn aus dem Ausland, Umzug über die Grenze oder Abfindungen bricht es ab. Verluste aus anderen Jahren zieht es ab, außer zusammen mit Kapitalerträgen. Kirchensteuer rechnet es nur auf Kapitalerträge. Abgeben musst du selbst in „Mein ELSTER“.
 
 ### Bis wann kann ich gegen einen Steuerbescheid Einspruch einlegen?
 

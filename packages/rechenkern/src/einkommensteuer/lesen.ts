@@ -10,6 +10,7 @@ import { BUNDESLAENDER, type Bundesland } from "../immobilienkauf/format.ts";
 import {
   BELASTUNGEN, type Behinderung, EST_AUSSCHLUESSE, EST_FORMAT, type Einkommensteuerangaben, type EstKind, type EstPerson, GEHBEHINDERUNGEN, GRUENDE_AB_18, type Gewerbesteuerangabe, KRANKENVERSICHERUNGEN, type Krankenversicherung, PARTEISPENDEN_AUSSCHLUESSE, RELIGIONSGEMEINSCHAFTEN,
 } from "./format.ts";
+import { leseVerlustabzug } from "./verluste.ts";
 
 /** Ein Abschnitt, in dem alle Felder gelesen sein müssen */
 function abschnitt<T>(kopf: HoldingLeser, feld: string, lies: (l: HoldingLeser) => T): T {
@@ -204,6 +205,7 @@ export function leseEinkommensteuer(json: string): Einkommensteuerangaben {
     haushalt: abschnitt(kopf, "haushalt", (l) => ({ minijob: l.positiv("minijob"), dienste: l.positiv("dienste"), handwerker: l.positiv("handwerker") })),
     vorauszahlungen: abschnitt(kopf, "vorauszahlungen", (l) => ({ einkommensteuer: l.positiv("einkommensteuer"), solidaritaetszuschlag: l.positiv("solidaritaetszuschlag") })),
     denkmal: kopf.hat("denkmal") ? abschnitt(kopf, "denkmal", (l) => leseEigenheime(l, jahr, veranlagung === "zusammen")) : [],
+    verlustabzug: kopf.hat("verlustabzug") && kopf.roh("verlustabzug") !== null ? abschnitt(kopf, "verlustabzug", (l) => leseVerlustabzug(l, jahr)) : null,
   };
   kopf.unbekannteFelder();
   const erwartet = veranlagung === "zusammen" ? 2 : 1;
@@ -211,6 +213,9 @@ export function leseEinkommensteuer(json: string): Einkommensteuerangaben {
   for (const [was, namen] of [["Personen", angaben.personen.map((p) => p.name)], ["Kinder", angaben.kinder.map((k) => k.name)]] as const) {
     if (new Set(namen).size !== namen.length) kopf.melde(`Zwei ${was} haben denselben Namen. Die Namen müssen sich unterscheiden.`);
   }
+  const mitVortrag = angaben.verlustabzug?.vortrag.map((v) => v.name) ?? [];
+  for (const name of mitVortrag) if (!angaben.personen.some((p) => p.name === name)) kopf.melde(`verlustabzug: „${name}“ steht nicht unter „personen“.`);
+  if (new Set(mitVortrag).size !== mitVortrag.length) kopf.melde("verlustabzug: Ein Name steht mehrfach da. Je Person zählt nur der Betrag aus dem neuesten Bescheid.");
   if (new Set(angaben.belastungen.map((b) => b.art)).size !== angaben.belastungen.length) kopf.melde("Jede „art“ unter „belastungen“ darf nur einmal vorkommen. Bitte zusammenzählen.");
   if (fehler.length > 0) throw new SteuernFehler([...new Set(fehler)]);
   return angaben;

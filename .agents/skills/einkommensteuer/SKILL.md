@@ -34,6 +34,8 @@ Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `d
 
 Bei Paaren rechnet das Programm nur die gemeinsame Erklärung. Ob zwei einzelne besser wären, sagt es nicht. Das kann sich z. B. bei Elterngeld oder Verlusten lohnen. Sag das.
 
+**Verluste:** Frag immer, ob es einen Bescheid über einen verbleibenden Verlustvortrag gibt, und lass im letzten Steuerbescheid danach suchen. Er gehört unter `verlustabzug`. Endet das Jahr mit Verlust, geht es nach der Rechnung mit `.agents/skills/verluste/SKILL.md` weiter.
+
 Zinsen und Dividenden, von denen die Bank schon Steuer abgezogen hat, müssen nicht hinein. Mit Datei prüft das Programm, ob sich der normale Tarif lohnt. Dafür müssen alle Kapitalerträge beider Partner darin stehen.
 
 ## 2. Einkünfte

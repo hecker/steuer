@@ -124,6 +124,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["firmenverkauf", { datei: "firmenverkauf-2026.json" }],
     ["firmenverkauf", { datei: "firmenverkauf-holding-2027.json", anlage: ["anteilstausch-2026.json"] }],
     ["beteiligungswechsel", { datei: "beteiligungswechsel-2027.json" }],
+    ["verluste", { datei: "verluste-bescheid-2025.json", anlage: ["holding-2026.json"] }],
     ["anlage-kap", { datei: "anlage-kap-2026.json" }],
     ["anlage-n", { datei: "anlage-n-2026.json" }],
     ["anlage-r", { datei: "anlage-r-2025.json" }],

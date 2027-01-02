@@ -45,6 +45,7 @@ import { AUSSENPRUEFUNG_AUSSCHLUESSE, BERICHTIGUNG_AUSSCHLUESSE, PRUEFUNG_AUSSCH
 import { FIRMENANTEIL_AUSSCHLUESSE } from "./schenkung/firmenanteil-format.ts";
 import { SCHENKUNG_AUSSCHLUESSE } from "./schenkung/format.ts";
 import { FERIENWOHNUNG_AUSSCHLUESSE } from "./vermietung/ferienwohnung-format.ts";
+import { VERLUSTE_AUSSCHLUESSE, VERLUSTE_AUSSCHLUESSE_GESELLSCHAFT, VERLUSTE_AUSSCHLUESSE_PERSON } from "./verluste/format.ts";
 import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
 import { ZIMMER_AUSSCHLUESSE } from "./vermietung/zimmer-format.ts";
 import { DARLEHEN_AUSSCHLUESSE, PAAR_AUSSCHLUESSE } from "./vermietung/objekte-format.ts";
@@ -112,6 +113,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   ],
   schenkungsdatei: [immer(SCHENKUNG_AUSSCHLUESSE), nur("Unter `firmenanteil`", FIRMENANTEIL_AUSSCHLUESSE)],
   verkaufsdatei: [immer(VERKAUF_AUSSCHLUESSE), nur("Dazu bei `privat`", VERKAUF_AUSSCHLUESSE_PRIVAT), nur("Dazu bei `holding`", VERKAUF_AUSSCHLUESSE_HOLDING)],
+  verlustedatei: [immer(VERLUSTE_AUSSCHLUESSE), nur("Dazu bei `person`", VERLUSTE_AUSSCHLUESSE_PERSON), nur("Dazu bei `gesellschaft`", VERLUSTE_AUSSCHLUESSE_GESELLSCHAFT)],
   vermietungsdatei: [immer(VERMIETUNG_AUSSCHLUESSE), nur("Unter `ferienwohnung`, im Abschnitt `ausschluss`", FERIENWOHNUNG_AUSSCHLUESSE), nur("Unter `zimmer`, im Abschnitt `ausschluss`. Steht `ferienwohnung` in der Datei, entfallen die letzten drei", ZIMMER_AUSSCHLUESSE), nur("Unter `paar`, nur bei zwei Namen", PAAR_AUSSCHLUESSE), nur("Je Eintrag unter `darlehen`", DARLEHEN_AUSSCHLUESSE)],
   verspaetungsdatei: [immer(VERSPAETUNG_AUSSCHLUESSE)],
   vorauszahlungsdatei: [immer(VORAUS_AUSSCHLUESSE)],

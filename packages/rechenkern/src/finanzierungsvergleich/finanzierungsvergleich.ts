@@ -7,7 +7,8 @@ import { type Cent, alsEingabe, alsText, anteil, summe } from "../gemeinsam/geld
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { prozentText } from "../holding/abschluss.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
-import { abgerundet, gewerbesteuer, hinzurechnungFinanzierung, verlustabzug } from "../holding/steuern.ts";
+import { abgerundet, gewerbesteuer, hinzurechnungFinanzierung } from "../holding/steuern.ts";
+import { verlustabzug, verlustruecktrag } from "../verluste/verlustabzug.ts";
 import { SCHENKUNG_AUSSCHLUESSE, SCHENKUNG_FORMAT, type Verhaeltnis } from "../schenkung/format.ts";
 import { type Schenkungsergebnis, berechneSchenkung } from "../schenkung/schenkung.ts";
 import { type Elternteil, FINANZIERUNG_NICHT_UNTERSTUETZT, type Finanzierungsdatei } from "./format.ts";
@@ -157,15 +158,11 @@ function holdingwirkung(h: Finanzierungsdatei["holding"], plan: readonly Finanzi
   const zeilen = plan.map(({ jahr, zinsenCent }, i) => {
     if (zinsenCent + h.andereFinanzierungskosten >= zinsschranke) throw new SteuernFehler(`Nicht unterstützt: Die Holding hätte ${jahr} Finanzierungskosten von ${alsText(zinsschranke)} oder mehr. Dann kann der Abzug der Zinsen begrenzt sein (Zinsschranke, § 4h EStG).`);
     const gewinn = h.gewinn - zinsenCent;
-    let frei = Math.min(Math.max(-gewinn, 0), kst.wert("verlustruecktragHoechst"));
-    let ruecktragCent = 0;
-    for (let ziel = i - 1; ziel >= Math.max(i - zurueck, 0); ziel--) {
-      const abzug = Math.min(frei, einkommen[ziel]!);
-      einkommen[ziel]! -= abzug;
-      frei -= abzug;
-      ruecktragCent += abzug;
-    }
-    if (i < zurueck) ruecktragDavorCent += frei;
+    const verlust = Math.max(-gewinn, 0);
+    const { abzuege } = verlustruecktrag("koerperschaftsteuer", verlust, einkommen.slice(-zurueck).reverse(), regeljahr);
+    abzuege.forEach((abzug, n) => { einkommen[i - 1 - n]! -= abzug; });
+    const ruecktragCent = summe(abzuege);
+    if (i < zurueck) ruecktragDavorCent += Math.min(verlust, kst.wert("verlustruecktragHoechst")) - ruecktragCent;
     const k = verlustabzug("koerperschaftsteuer", gewinn + ruecktragCent, vortragKst, regeljahr);
     einkommen.push(Math.max(gewinn - k.abzug, 0));
     vortragKst = k.rest;

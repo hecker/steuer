@@ -3,7 +3,8 @@ import { type Tag, jahrVon, monatVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
-import { abgerundet, gewerbesteuer, verlustabzug } from "../holding/steuern.ts";
+import { abgerundet, gewerbesteuer } from "../holding/steuern.ts";
+import { verlustabzug } from "../verluste/verlustabzug.ts";
 import type { Liquidation } from "./format.ts";
 
 /** Für Jahre, deren Recht noch nicht im Wissen steht, gilt das jüngste bekannte. Die Ausgabe weist darauf hin. */

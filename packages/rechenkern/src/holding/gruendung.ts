@@ -145,7 +145,7 @@ export function pruefeEinzahlungJePerson(g: Gruendung, rechtsform: string, gesel
 export function anfangswerte(g: Gruendung): Vorjahr {
   const salden = new Map([[EINLAGENFORDERUNG, g.eingefordert], [NICHT_EINGEFORDERT, g.eingefordert - g.stammkapital - g.aufgeld], ["2000", g.stammkapital], ["2010", g.aufgeld]].filter((s): s is [string, Cent] => s[1] !== 0));
   // Aufgeld zählt zum steuerlichen Einlagekonto, Stammkapital nicht (§ 27 Abs. 1 Satz 1, Abs. 2 Satz 3 KStG).
-  return { salden, verlustvortragKoerperschaftsteuer: 0, verlustvortragGewerbesteuer: 0, einlagekonto: g.aufgeld, feststellung: null, umsatz: 0, arbeitnehmer: 0, abgrenzungNurHandelsbilanz: 0 };
+  return { salden, verlustvortragKoerperschaftsteuer: 0, verlustvortragGewerbesteuer: 0, verlustbescheid: null, einlagekonto: g.aufgeld, feststellung: null, umsatz: 0, arbeitnehmer: 0, abgrenzungNurHandelsbilanz: 0 };
 }
 
 /** Konten der Eröffnungsbilanz, Soll positiv. Sofort fällig ist nur, was der Vertrag sagt, nicht was bis zum 31.12. eingefordert wurde. */

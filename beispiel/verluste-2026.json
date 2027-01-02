@@ -1,0 +1,49 @@
+{
+  "format": "steuern-verluste/1",
+  "name": "Mila Sommer",
+  "art": "person",
+  "festgestellt": [],
+  "ruecktrag": {
+    "verlustjahr": 2026,
+    "veranlagung": "einzeln",
+    "verlust": "30000,00",
+    "vortragJahresbeginn": "0,00",
+    "gewerbe": null,
+    "vorjahre": [
+      {
+        "jahr": 2025,
+        "bescheidVom": "2026-09-14",
+        "gesamtbetrag": "42000,00",
+        "abgezogeneVerluste": "0,00",
+        "zuVersteuern": "36000,00",
+        "steuer": "6071,00",
+        "solidaritaetszuschlag": "0,00",
+        "ermaessigungHaushalt": "0,00"
+      },
+      {
+        "jahr": 2024,
+        "bescheidVom": "2025-08-11",
+        "gesamtbetrag": "38000,00",
+        "abgezogeneVerluste": "0,00",
+        "zuVersteuern": "32000,00",
+        "steuer": "4992,00",
+        "solidaritaetszuschlag": "0,00",
+        "ermaessigungHaushalt": "0,00"
+      }
+    ],
+    "erwartet": [
+      {
+        "jahr": 2027,
+        "gesamtbetrag": "60000,00",
+        "zuVersteuern": "52000,00"
+      }
+    ],
+    "ausschluss": {
+      "eigeneVerrechnung": false,
+      "weitererVerlust": false,
+      "veranlagungGewechselt": false,
+      "kapitalImBescheid": false,
+      "freibetragOderRiester": false
+    }
+  }
+}

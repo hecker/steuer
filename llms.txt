@@ -57,6 +57,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Liquidationsdatei](https://github.com/hecker/steuer/blob/main/docs/liquidationsdatei.md): Format der Eingabedatei für die Auflösung einer GmbH oder UG
 - [Verkaufsdatei](https://github.com/hecker/steuer/blob/main/docs/verkaufsdatei.md): Format der Eingabedatei für den Verkauf von GmbH-Anteilen, privat oder über die Holding
 - [Beteiligungsdatei](https://github.com/hecker/steuer/blob/main/docs/beteiligungsdatei.md): Format der Eingabedatei für Investoren, Kapitalerhöhung und alte Verluste einer GmbH oder UG
+- [Verlustdatei](https://github.com/hecker/steuer/blob/main/docs/verlustedatei.md): Format der Eingabedatei für Verlustrücktrag, Verlustvortrag und den Vergleich mit dem Bescheid
 - [Vorjahrdatei](https://github.com/hecker/steuer/blob/main/docs/vorjahrdatei.md): Format der Eingabedatei für die Übernahme des Abschlusses und den Vergleich der Steuererklärung des Vorjahres
 - [Prüfungsdatei](https://github.com/hecker/steuer/blob/main/docs/pruefungsdatei.md): Format der Eingabedatei für Nachfragen des Finanzamts, Außenprüfung, Berichtigung, Aufbewahrung und Verfahrensdokumentation
 - [Tabellen](https://github.com/hecker/steuer/blob/main/docs/tabellen.md): Ergebnisse als Excel-Datei, CSV oder PDF ausgeben
