@@ -2,7 +2,7 @@
 
 # Steuerwissen für Selbstständige und kleine Firmen
 
-Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanlage, je Steuerjahr, mit amtlicher Quelle und Prüfdatum. Dieselben Werte nutzt der Rechenkern dieses Projekts.
+Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR, zur privaten Geldanlage und ein Überblick der Regeln, die Steuern senken oder aufschieben, je Steuerjahr, mit amtlicher Quelle und Prüfdatum. Dieselben Werte nutzt der Rechenkern dieses Projekts.
 
 ## Umsatzsteuer 2027
 
@@ -24,6 +24,10 @@ Kurze Antworten zur Umsatzsteuer-Voranmeldung, zur EÜR und zur privaten Geldanl
 ## Altersvorsorgedepot 2027
 
 - [Altersvorsorgedepot 2027: Wie hoch sind Zulage und Steuervorteil?](altersvorsorgedepot-zulage-2027.md): Grundzulage, Kinderzulage, Bonus unter 25, Mindestbeitrag, Steuerabzug und Steuer bei der Auszahlung des Altersvorsorgedepots 2027.
+
+## Regeln, mit denen Steuern sinken oder später fällig werden 2027
+
+- [Weniger oder später Steuern zahlen: Regeln, Bedingungen und Grenzen 2027](steuern-senken-regeln-grenzen-2027.md): Welche Regeln Steuern senken oder aufschieben, für Selbstständige, Firmen, Familien, Immobilien und Geldanlage, mit Bedingungen, Fallen, Rechtslage und Quelle, Stand 2027.
 
 ## Umsatzsteuer 2026
 

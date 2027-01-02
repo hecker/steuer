@@ -8,6 +8,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 
 | Wunsch | Datei |
 | --- | --- |
+| Überblick: Regeln, die Steuern senken oder aufschieben, mit Bedingungen und Grenzen | `.agents/skills/steuern-senken/SKILL.md` |
 | Alle Fristen für Person, Betrieb und mehrere Firmen, Kalender | `.agents/skills/fristen-uebersicht/SKILL.md` |
 | Umsatzsteuer-Voranmeldung, Zusammenfassende Meldung | `.agents/skills/umsatzsteuer-voranmeldung/SKILL.md` |
 | Umsatzsteuer-Jahreserklärung | `.agents/skills/umsatzsteuer-jahreserklaerung/SKILL.md` |
