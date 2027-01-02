@@ -5,8 +5,8 @@ import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { Fondsart } from "../holding/depot/format.ts";
 import { abzugspflichtig } from "../holding/depot/lesen.ts";
-import { vorabpauschale } from "../holding/depot/vorabpauschale.ts";
-import { verteile } from "../krypto/menge.ts";
+import { vorabJeAnteil, vorabpauschale } from "../holding/depot/vorabpauschale.ts";
+import { gerundetAlsText, mengeAlsText, verteile } from "../krypto/menge.ts";
 import type { Fonds } from "./fonds-format.ts";
 import type { Auslandsdepot, Handel } from "./format.ts";
 
@@ -18,13 +18,31 @@ export interface Vorabteil {
   stueck: number;
   /** So viele Zwölftel zählen */
   zwoelftel: number;
+  /** Je Anteil in Euro, gerundet auf vier Nachkommastellen */
+  kuerzung: string;
+  ergebnis: string;
   betragCent: Cent;
+}
+
+/** Je Anteil in Euro, in jeder Spalte gleich. Preise und Ausschüttungen in Cent, Rechenschritte mit vier Nachkommastellen, kaufmännisch gerundet. */
+export interface Vorabschritte {
+  preisAnfang: string;
+  basisertrag: string;
+  preisEnde: string;
+  ausschuettungen: string;
+  mehrbetrag: string;
+  niedrigererWert: string;
+  zwischenergebnis: string;
 }
 
 export interface Fondsvorab {
   /** Jahr, für das sie berechnet ist */
   jahr: number;
   zufluss: Tag;
+  jeAnteil: Vorabschritte;
+  /** Basiszins × 70 %, z. B. „1,603“ */
+  rechnungszins: string;
+  /** Preise und Ausschüttungen wie in der Datei, bei fremder Währung mit Kurs */
   preisAnfang: string;
   preisEnde: string;
   ausschuettungen: string[];
@@ -53,6 +71,8 @@ export interface Fondsergebnis {
   vorabpauschale: Fondsvorab | null;
   verkaeufe: Fondsverkauf[];
   auslaendischeSteuerCent: Cent;
+  /** Jahre ohne Angabe zur Vorabpauschale, für Anteile, die noch da sind */
+  fehlendeVorabjahre: number[];
 }
 
 export const FONDSERTRAEGE = ["ausschuettung", "vorabpauschale", "verkauf"] as const;
@@ -89,7 +109,7 @@ const ART: Readonly<Record<Fondsart, { zeile: string; text: string }>> = {
   "sonstiger-fonds": { zeile: "SonstigerFonds", text: "sonstige Fonds" },
 };
 const ERTRAG = { ausschuettung: "Ausschüttungen", vorabpauschale: "Vorabpauschalen", verkauf: "Gewinne und Verluste aus Verkäufen" } as const;
-const NEBENRECHNUNG = ["vorabIsin", "vorabPreisAnfang", "vorabPreisEnde", "vorabAusschuettungen", "vorabAnteile", "vorabBetrag", "verkaufIsin", "verkaufAnteile", "verkaufErloes", "verkaufAnschaffung", "verkaufKosten", "verkaufVorabpauschalen", "verkaufGewinn"];
+const NEBENRECHNUNG = ["vorabIsin", "vorabPreisAnfang", "vorabBasisertrag", "vorabPreisEnde", "vorabAbzugPreisAnfang", "vorabAusschuettungen", "vorabMehrbetrag", "vorabNiedrigererWert", "vorabAbzugAusschuettungen", "vorabZwischenergebnis", "vorabKuerzung", "vorabErgebnis", "vorabAnteile", "vorabBetrag", "verkaufIsin", "verkaufAnteile", "verkaufErloes", "verkaufAnschaffung", "verkaufKosten", "verkaufVorabpauschalen", "verkaufGewinn"];
 
 interface Posten {
   datum: Tag;
@@ -100,6 +120,8 @@ interface Posten {
   /** Jahre, deren Vorabpauschale in der Datei fehlt */
   fehlt: number[];
 }
+
+const EINS = 10n ** 18n;
 
 /** Millionstel Anteile als Menge mit 18 Nachkommastellen */
 const alsMenge = (stueck: number): bigint => BigInt(stueck) * 10n ** 12n;
@@ -141,19 +163,31 @@ function rechneVorab(f: Fonds, bestand: readonly Posten[], jahr: number): Fondsv
   const v = f.vorjahr;
   if (v === null) throw new SteuernFehler(`${f.name}: Am 31.12.${jahr - 1} waren Anteile im Depot. Dann braucht „vorjahr“ die Preise vom Anfang und Ende des Jahres ${jahr - 1}.`);
   const zukaeufe = bestand.filter((p) => jahrVon(p.datum) === jahr - 1).map((p) => ({ monat: monatVon(p.datum), menge: alsMenge(p.stueck) }));
-  const betrag = vorabpauschale(bestand.reduce((s, p) => s + alsMenge(p.stueck), 0n), {
-    preisAnfang: v.anfang.euro, preisEnde: v.ende.euro, ausschuettung: v.ausschuettungen.reduce((s, a) => s + a.euro, 0n), zukaeufe,
-  }, jahr);
+  const preise = { preisAnfang: v.anfang.euro, preisEnde: v.ende.euro, ausschuettung: v.ausschuettungen.reduce((s, a) => s + a.euro, 0n) };
+  const betrag = vorabpauschale(bestand.reduce((s, p) => s + alsMenge(p.stueck), 0n), { ...preise, zukaeufe }, jahr);
+  const w = ladeWissen("wertpapiere", jahr);
+  const [faktor, basiszins] = [w.wert("basisertragFaktor"), w.wert(`basiszins${jahr - 1}`)];
+  const s = vorabJeAnteil(preise, faktor, basiszins);
+  const cent = (menge: bigint): string => gerundetAlsText(menge, EINS, 2);
+  const schritt = (wert: bigint, teiler = 1n): string => gerundetAlsText(wert, s.nenner * EINS * teiler, 4);
+  const positiv = s.ergebnis > 0n ? s.ergebnis : 0n;
   const jePosten = verteileVorab(betrag, bestand, jahr - 1);
   const teile = new Map<number | null, Vorabteil>();
   bestand.forEach((p, i) => {
     p.vorab += jePosten[i] ?? 0;
     const kaufmonat = jahrVon(p.datum) === jahr - 1 ? monatVon(p.datum) : null;
-    const t = teile.get(kaufmonat) ?? { kaufmonat, stueck: 0, zwoelftel: zwoelftelVon(p.datum, jahr - 1), betragCent: 0 };
+    const zwoelftel = zwoelftelVon(p.datum, jahr - 1);
+    const t = teile.get(kaufmonat) ?? { kaufmonat, stueck: 0, zwoelftel, kuerzung: schritt(positiv * BigInt(12 - zwoelftel), 12n), ergebnis: schritt(positiv * BigInt(zwoelftel), 12n), betragCent: 0 };
     teile.set(kaufmonat, { ...t, stueck: t.stueck + p.stueck, betragCent: t.betragCent + (jePosten[i] ?? 0) });
   });
   return {
-    jahr: jahr - 1, zufluss: naechsterWerktag(tag(jahr, 1, 1)), preisAnfang: v.anfang.anzeige, preisEnde: v.ende.anzeige, ausschuettungen: v.ausschuettungen.map((a) => `${tagAlsText(a.datum)}: ${a.anzeige}`),
+    jahr: jahr - 1, zufluss: naechsterWerktag(tag(jahr, 1, 1)),
+    jeAnteil: {
+      preisAnfang: cent(preise.preisAnfang), basisertrag: schritt(s.basisertrag), preisEnde: cent(preise.preisEnde), ausschuettungen: cent(preise.ausschuettung),
+      mehrbetrag: schritt(s.mehrbetrag), niedrigererWert: schritt(s.niedriger), zwischenergebnis: schritt(s.ergebnis),
+    },
+    rechnungszins: mengeAlsText(vorabJeAnteil({ preisAnfang: 100n * EINS, preisEnde: 0n, ausschuettung: 0n }, faktor, basiszins).basisertrag / s.nenner),
+    preisAnfang: v.anfang.anzeige, preisEnde: v.ende.anzeige, ausschuettungen: v.ausschuettungen.map((a) => `${tagAlsText(a.datum)}: ${a.anzeige}`),
     teile: [...teile.values()], betragCent: betrag,
   };
 }
@@ -200,6 +234,7 @@ function rechneFonds(depot: string, f: Fonds, jahr: number, w: Wissen, satz: num
     depot, name: f.name, isin: f.isin, fondsart: f.fondsart, ausschuettungenCent: summe(f.ausschuettungen.map((a) => a.betrag)), vorabpauschale: vorab, verkaeufe: imJahr.map((v) => v.verkauf),
     // Höchstens 25 % von dem, was nach der Teilfreistellung bleibt (BMF-Schreiben zur Abgeltungsteuer, Rn. 148)
     auslaendischeSteuerCent: summe(f.ausschuettungen.map((a) => Math.min(a.quellensteuer - a.erstattungsanspruch, prozent(abzugspflichtig(a.betrag, f.fondsart, jahr), satz)))),
+    fehlendeVorabjahre: [...new Set(posten.filter((p) => p.stueck > 0).flatMap((p) => p.fehlt))].sort(),
   };
 }
 
@@ -233,17 +268,18 @@ export function fondshinweise(depots: readonly Auslandsdepot[], r: Fondsrechnung
   const ausschuettungen = fonds.flatMap((f) => f.ausschuettungen.map((a) => ({ ...a, hoechstens: prozent(abzugspflichtig(a.betrag, f.fondsart, jahr), satz) })));
   const nichtErklaert = fonds.flatMap((f) => f.fruehereVorabpauschalen.filter((v) => v.versteuert === "nein" && v.betrag > 0).map((v) => `${f.name} ${v.jahr}`));
   const unter = fonds.some((f) => f.fruehereVorabpauschalen.some((v) => v.versteuert === "unter-pauschbetrag"));
-  const fremd = fonds.some((f) => f.vorjahr?.anfang.anzeige.includes(" / "));
+  const luecken = r.fonds.filter((f) => f.fehlendeVorabjahre.length > 0).map((f) => `${f.name} ${f.fehlendeVorabjahre.join(", ")}`);
+  const steuerBelegt = ladeWissen("anlage-kap-inv", jahr).datei.werte["steuerInAnlageKap"]?.status === "belegt";
   const zufluss = naechsterWerktag(tag(jahr + 1, 1, 1));
   return [
     "Fonds: In die Anlage KAP-INV gehören die Beträge vor der Teilfreistellung. Den freien Teil zieht das Finanzamt ab. In dieser Rechnung ist er schon abgezogen.",
     `Die Vorabpauschale für ${jahr} gilt erst am ${tagAlsText(zufluss)} als zugeflossen. Sie gehört in die Erklärung für ${jahr + 1}, wenn du die Fonds am 31.12.${jahr} noch hattest.`,
     ...(r.fonds.some((f) => f.vorabpauschale !== null) ? ["Heb die Rechnung zur Vorabpauschale und die Steuererklärung auf. Beim Verkauf zählt sie nur, wenn du zeigen kannst, dass sie erklärt war."] : []),
+    ...(luecken.length > 0 ? [`Für diese Jahre steht keine Vorabpauschale in der Datei: ${luecken.join("; ")}. Am Ergebnis für ${jahr} ändert das nichts. Prüf, ob sie in der Erklärung für das Jahr danach stand. Beim Verkauf brauchst du die Angabe unter „fruehereVorabpauschalen“.`] : []),
     ...(nichtErklaert.length > 0 ? [`ACHTUNG: Diese Vorabpauschalen waren laut Datei nicht versteuert und mindern den Gewinn aus dem Verkauf nicht: ${nichtErklaert.join("; ")}. Fehlten sie in einer alten Erklärung, kann eine Berichtigung nötig sein (§ 153 AO). Frag das Finanzamt oder eine Steuerberatung.`] : []),
     ...(unter ? ["Für eine frühere Vorabpauschale, die nicht erklärt war, musst du zeigen können, dass alle Kapitalerträge des Jahres unter dem Sparer-Pauschbetrag lagen."] : []),
     ...(ausschuettungen.some((a) => a.quellensteuer - a.erstattungsanspruch > a.hoechstens) ? [`Bei mindestens einer Ausschüttung war die ausländische Steuer höher als ${satz} % des steuerpflichtigen Teils. Mehr wird nicht angerechnet.`] : []),
-    ...(ausschuettungen.some((a) => a.quellensteuer > 0) ? ["Ausländische Steuer auf Fonds gehört in die Anlage KAP, nicht in die Anlage KAP-INV. Sie ist dort schon eingerechnet."] : []),
-    ...(fremd ? ["Fondspreise in fremder Währung rechnet das Finanzamt mit den Referenzkursen der Europäischen Zentralbank um. Prüf, ob die Kurse unter „vorjahr“ von dort stammen."] : []),
+    ...(ausschuettungen.some((a) => a.quellensteuer > 0) ? [`Ausländische Steuer auf Fonds gehört in die Anlage KAP, nicht in die Anlage KAP-INV. Sie ist dort schon eingerechnet.${steuerBelegt ? "" : ` Für ${jahr} haben wir das noch nicht am Vordruck geprüft.`}`] : []),
     "Die Fondsart bestimmt den freien Teil. Sie steht im Verkaufsprospekt oder Jahresbericht, nicht im Namen des Fonds. Heb den Nachweis auf.",
   ];
 }

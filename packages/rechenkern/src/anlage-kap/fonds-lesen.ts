@@ -79,6 +79,8 @@ export function leseFonds(l: HoldingLeser, jahr: number): Fonds {
   return f;
 }
 
+export const fondspreiseInFremderWaehrung = (f: Fonds): boolean => f.vorjahr !== null && [f.vorjahr.anfang, f.vorjahr.ende, ...f.vorjahr.ausschuettungen].some((p) => p.anzeige.includes(" / "));
+
 /** Steht irgendwo fremde Währung, braucht die Datei eine Quelle für die Kurse. */
 export const fondsMitFremderWaehrung = (f: Fonds): boolean =>
-  [...f.kaeufe, ...f.verkaeufe, ...f.ausschuettungen].some((x) => x.umrechnung !== null) || (f.vorjahr !== null && [f.vorjahr.anfang, f.vorjahr.ende, ...f.vorjahr.ausschuettungen].some((p) => p.anzeige.includes(" / ")));
+  [...f.kaeufe, ...f.verkaeufe, ...f.ausschuettungen].some((x) => x.umrechnung !== null) || fondspreiseInFremderWaehrung(f);

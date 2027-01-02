@@ -38,8 +38,13 @@ test("Beispiel: von Hand gerechnet (beispiel/README.md)", () => {
   // 2,29 % × 70 % = 1,603 %. ETF: 100 × 1,603 = 160,30; 60 × 1,603 × 6/12 = 48,09
   // Mischfonds: 110 / 1,10 = 100; 1,603 − 0,535 / 1,07 = 1,103; × 50 = 55,15
   const [etf, misch] = a.fonds!.fonds;
-  assert.deepEqual(etf!.vorabpauschale!.teile, [{ kaufmonat: null, stueck: 100_000_000, zwoelftel: 12, betragCent: 16030 }, { kaufmonat: 7, stueck: 60_000_000, zwoelftel: 6, betragCent: 4809 }]);
+  assert.deepEqual(etf!.vorabpauschale!.teile, [{ kaufmonat: null, stueck: 100_000_000, zwoelftel: 12, kuerzung: "0,0000", ergebnis: "1,6030", betragCent: 16030 }, { kaufmonat: 7, stueck: 60_000_000, zwoelftel: 6, kuerzung: "0,8015", ergebnis: "0,8015", betragCent: 4809 }]);
   assert.equal(misch!.vorabpauschale!.betragCent, 5515);
+  // Je Anteil in Euro: 112 / 1,04 = 107,6923; 0,535 / 1,07 = 0,50; 107,6923 − 100 + 0,50 = 8,1923; 1,603 − 0,50 = 1,103
+  assert.deepEqual(misch!.vorabpauschale!.jeAnteil, { preisAnfang: "100,00", basisertrag: "1,6030", preisEnde: "107,69", ausschuettungen: "0,50", mehrbetrag: "8,1923", niedrigererWert: "1,6030", zwischenergebnis: "1,1030" });
+  assert.deepEqual([misch!.vorabpauschale!.teile[0]!.ergebnis, misch!.vorabpauschale!.rechnungszins, misch!.fehlendeVorabjahre, etf!.fehlendeVorabjahre], ["1,1030", "1,603", [2023], []]);
+  assert.equal(a.hinweise.filter((h) => h.includes("Mischfonds Ausgewogen (erfunden) 2023")).length, 1);
+  assert.equal(a.hinweise.filter((h) => h.includes("Europäischen Zentralbank")).length, 1);
   // 13.000 − 8.010 − 10 − (151,70 + 160,30) = 4.668; 2.600 − 6.306 / 3 − 2 − 48,09 / 3 = 479,97
   assert.deepEqual(etf!.verkaeufe[0]!.teile.map((t) => [t.erloesCent, t.anschaffungCent, t.verkaufskostenCent, t.vorabpauschalenCent, t.gewinnCent]), [[1300000, 801000, 1000, 31200, 466800], [260000, 210200, 200, 1603, 47997]]);
   // 85 % von 200; 70 % von 208,39; 85 % von 55,15; 70 % von 5.147,97
@@ -69,6 +74,21 @@ test("Vorabpauschale: Grenzen", () => {
   // Gerundet wird erst nach der Anzahl: 0,5 × 1,603 = 0,8015 → 0,80; 3 × 33,33 × 1,603 % = 1,6028… → 1,60
   assert.equal(vorab({ vorjahr: gestiegen, kaeufe: [handel("2023-01-10", "0,5", "50,00")] }), 80);
   assert.equal(vorab({ vorjahr: preise("33,33", "50,00"), kaeufe: [handel("2023-01-10", "3", "99,00")] }), 160);
+});
+
+test("Nebenrechnung je Anteil: gefallener Preis, hohe Ausschüttung, Runden", () => {
+  const schritte = (vorjahr: Felder, tag = "2024-01-10") => {
+    const v = einer({ vorjahr, kaeufe: [handel(tag, "100", "10000,00")] }).vorabpauschale!;
+    return [v.jeAnteil.mehrbetrag, v.jeAnteil.niedrigererWert, v.jeAnteil.zwischenergebnis, v.teile[0]!.kuerzung, v.teile[0]!.ergebnis];
+  };
+  // 90 − 100 = −10: kein Ertrag, auch keine Kürzung
+  assert.deepEqual(schritte(preise("100,00", "90,00"), "2024-07-10"), ["-10,0000", "-10,0000", "-10,0000", "0,0000", "0,0000"]);
+  // 150 − 100 + 5 = 55; 1,603 − 5 = −3,397
+  assert.deepEqual(schritte(preise("100,00", "150,00", "5,00")), ["55,0000", "1,6030", "-3,3970", "0,0000", "0,0000"]);
+  // Kauf im Februar: 1,603 / 12 = 0,13358…, bleibt 1,46941…
+  assert.deepEqual(schritte(preise("100,00", "200,00"), "2024-02-10").slice(3), ["0,1336", "1,4694"]);
+  // 2025: 2,53 % × 70 % = 1,771 %
+  assert.equal(einer({ vorjahr: preise("100,00", "200,00") }, 2026).vorabpauschale!.rechnungszins, "1,771");
 });
 
 test("Zwölftel am Anfang und Ende der Monate", () => {
@@ -138,8 +158,9 @@ test("Fehlende frühere Vorabpauschalen brechen beim Verkauf ab, Jahre mit negat
   assert.equal(einer(alt("2021", { fruehereVorabpauschalen: [frueher(2021, "0,00"), frueher(2022, "0,00"), frueher(2023, "7,00")] })).verkaeufe[0]!.gewinnCent, 49300);
   scheitert(alt("2021", { fruehereVorabpauschalen: [frueher(2022, "1,00"), frueher(2023, "0,00")] }), /Für 2022 gab es keine Vorabpauschale/);
   scheitert(alt("2023", { fruehereVorabpauschalen: [frueher(2020, "0,00"), frueher(2023, "0,00")] }), /Am 31\.12\.2020 waren keine Anteile/);
-  // Ohne Verkauf fehlt nichts
-  assert.equal(einer({ kaeufe: [handel("2019-03-01", "10", "1000,00")] }).verkaeufe.length, 0);
+  // Ohne Verkauf nur ein Hinweis, ohne die Jahre mit negativem Basiszins
+  assert.deepEqual(einer({ kaeufe: [handel("2019-03-01", "10", "1000,00")] }).fehlendeVorabjahre, [2019, 2020, 2023]);
+  assert.deepEqual(einer({ kaeufe: [handel("2023-03-01", "10", "1000,00")], fruehereVorabpauschalen: [frueher(2023, "0,00")] }).fehlendeVorabjahre, []);
   // Der Verkauf trifft nur Anteile aus 2024: Lücken für 2019 stören nicht mehr, wenn die alten schon weg sind
   assert.equal(einer({ kaeufe: [handel("2019-03-01", "10", "1000,00"), handel("2024-02-01", "10", "1000,00")], verkaeufe: [handel("2024-05-02", "10", "1,00"), handel("2025-05-02", "10", "1100,00")] }).verkaeufe[0]!.gewinnCent, 10000);
 });
@@ -156,6 +177,7 @@ test("Teilfreistellung je Fondsart und alle Formularzeilen 2025", () => {
     ...frei.map(([a], i) => [4 + i, String(310 + i), 100000, a]), ...frei.map(([, v], i) => [9 + i, String(320 + i), 16030, v]), ...frei.map(([a], i) => [14 + 3 * i, String(330 + 10 * i), 100000, a]),
   ]);
   assert.deepEqual([r.nebenrechnung["vorabPreisAnfang"], r.nebenrechnung["vorabBetrag"], r.nebenrechnung["verkaufAnteile"], r.nebenrechnung["verkaufGewinn"]], [33, 45, 49, 54]);
+  assert.deepEqual(["vorabBasisertrag", "vorabPreisEnde", "vorabAbzugPreisAnfang", "vorabAusschuettungen", "vorabMehrbetrag", "vorabNiedrigererWert", "vorabAbzugAusschuettungen", "vorabZwischenergebnis", "vorabKuerzung", "vorabErgebnis", "vorabAnteile"].map((s) => r.nebenrechnung[s]), [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]);
   // 2026 ist kein Vordruck gelesen
   const neu = rechne([fonds({ vorjahr: preise("100,00", "200,00") })], {}, 2026).fonds!;
   assert.deepEqual([neu.ausfuellhilfe.map((z) => [z.zeile, z.kennzahl, z.wertCent]), Object.values(neu.nebenrechnung).every((z) => z === null)], [[[null, null, 17710]], true]);
@@ -195,6 +217,7 @@ test("Abbruch statt falscher Zahl", () => {
   scheitert({ kaeufe: [handel("2017-12-29", "1", "1,00")] }, /Gekauft vor 2018/);
   assert.equal(einer({ kaeufe: [handel("2018-01-02", "1", "1,00")] }).verkaeufe.length, 0);
   scheitert({ kaeufe: [] }, /„kaeufe“ ist leer/);
+  scheitert({ kaeufe: [handel("2023-01-02", "1,1234567", "1,00")] }, /mehr Stellen, runde auf sechs/);
   scheitert({ verkaeufe: [handel("2025-05-02", "101", "1,00")] }, /mehr Stück verkauft als gekauft/);
   scheitert({ vorjahr: null }, /braucht „vorjahr“ die Preise/);
   scheitert({ vorjahr: undefined }, /„vorjahr“ fehlt/);

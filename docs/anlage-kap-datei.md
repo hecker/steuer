@@ -59,7 +59,7 @@ Jeder Kauf und Verkauf:
 | Feld | Bedeutung |
 | --- | --- |
 | `datum` | Handelstag, nicht der Tag der Abrechnung |
-| `stueck` | Anzahl in Anführungszeichen, bis zu sechs Nachkommastellen, z. B. `"0,5"` |
+| `stueck` | Anzahl in Anführungszeichen, bis zu sechs Nachkommastellen, z. B. `"0,5"`. Nennt die Abrechnung mehr, runde auf sechs |
 | `betrag` | Kurswert ohne Gebühren |
 | `gebuehren` | Gebühren in derselben Währung |
 | `gebuehrenEuro` | nur wenn Gebühren in Euro dazukamen, sonst weglassen |
@@ -123,4 +123,4 @@ Fehlt beim Verkauf ein Jahr, in dem du die Anteile am 31.12. hattest, bricht das
 
 ## Ergebnis
 
-`nachzahlungCent` ist positiv bei einer Nachzahlung und negativ bei einer Erstattung. `rechnung` enthält jeden Zwischenschritt und die Verluste für kommende Jahre, `verkaeufe` jeden Aktienverkauf mit den zugehörigen Käufen. `fonds` ist `null` oder enthält die Ausfüllhilfe für die Anlage KAP-INV und je Fonds die Nebenrechnungen. In die Anlage KAP-INV gehören Beträge **vor** der Teilfreistellung. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“.
+`nachzahlungCent` ist positiv bei einer Nachzahlung und negativ bei einer Erstattung. `rechnung` enthält jeden Zwischenschritt und die Verluste für kommende Jahre, `verkaeufe` jeden Aktienverkauf mit den zugehörigen Käufen. `fonds` ist `null` oder enthält die Ausfüllhilfe für die Anlage KAP-INV und je Fonds die Nebenrechnungen. Unter `vorabpauschale.jeAnteil` und `teile` stehen die Beträge je Anteil in Euro, so wie sie in den Vordruck gehören. In die Anlage KAP-INV gehören Beträge **vor** der Teilfreistellung. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“.

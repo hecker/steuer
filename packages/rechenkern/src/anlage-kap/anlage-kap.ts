@@ -2,6 +2,7 @@ import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, anteil, prozent, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet } from "../holding/steuern.ts";
+import { fondspreiseInFremderWaehrung } from "./fonds-lesen.ts";
 import { type Fondsrechnung, fondshinweise, rechneFondsdepots } from "./fonds.ts";
 import type { AnlageKapAngaben, Wertpapier } from "./format.ts";
 import { stueckText } from "./handel.ts";
@@ -185,7 +186,7 @@ export function berechneAnlageKap(a: AnlageKapAngaben): AnlageKap {
   if (fonds) hinweise.push(...fondshinweise(a.auslandsdepots, fonds, a.jahr, satz));
   if (inland.length > 0) hinweise.push("Ob Gewinne mit Aktien deutscher Firmen im ausländischen Depot in die Zeile für inländische oder ausländische Erträge gehören, ist offen. Frag das Finanzamt.");
   if (ertraege.some((e) => e.quellensteuer > 0)) hinweise.push("Angerechnet wird nur die Steuer, die das Abkommen mit dem Land erlaubt, bei Dividenden oft 15 %. Die Sätze stehen in der Liste „Anrechenbare ausländische Quellensteuer“ des Bundeszentralamts für Steuern. Was darüber liegt, gehört in „erstattungsanspruch“.");
-  if (a.kursquelle !== null) hinweise.push(`Wechselkurse: ${a.kursquelle}. Für Zinsen, Dividenden und Ausschüttungen nennt das Finanzministerium den Devisenbriefkurs am Tag der Gutschrift, für Käufe und Verkäufe zählt der Handelstag, nicht der Tag der Abrechnung.`);
+  if (a.kursquelle !== null) hinweise.push(`Wechselkurse: ${a.kursquelle}. Für Zinsen, Dividenden und Ausschüttungen nennt das Finanzministerium den Devisenbriefkurs am Tag der Gutschrift, für Käufe und Verkäufe zählt der Handelstag, nicht der Tag der Abrechnung.${a.auslandsdepots.some((d) => d.fonds.some(fondspreiseInFremderWaehrung)) ? " Für die Fondspreise unter „vorjahr“ gelten die Referenzkurse der Europäischen Zentralbank." : ""}`);
   for (const b of a.steuerbescheinigungen) {
     if ((b.verlusteAktien > 0 && b.aktiengewinne > 0) || (b.verlusteOhneAktien > 0 && b.kapitalertraege > 0)) hinweise.push(`${b.bank}: Gewinne und nicht ausgeglichene Verluste derselben Art stehen zusammen auf der Bescheinigung. Das ist ungewöhnlich, prüf die Zeilen.`);
     const erwartet = Math.max(0, prozent(b.kapitalertraege - b.sparerPauschbetrag, satz) - b.auslaendischeSteuerAngerechnet);

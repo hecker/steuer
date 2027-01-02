@@ -9,7 +9,8 @@ function millionstel(l: HoldingLeser, feld: string, beispiel: string): number {
   const m = typeof wert === "string" ? /^(\d{1,9})(?:[.,](\d{1,6}))?$/.exec(wert) : null;
   const zahl = m ? Number(m[1]) * MILLIONSTEL + Number((m[2] ?? "").padEnd(6, "0")) : 0;
   if (zahl > 0) return zahl;
-  l.melde(`„${feld}“ muss eine Zahl größer als 0 in Anführungszeichen sein, höchstens sechs Nachkommastellen, ohne Tausenderpunkt, z. B. "${beispiel}".`);
+  const zuGenau = typeof wert === "string" && /^\d{1,9}[.,]\d{7,}$/.test(wert);
+  l.melde(`„${feld}“ muss eine Zahl größer als 0 in Anführungszeichen sein, höchstens sechs Nachkommastellen, ohne Tausenderpunkt, z. B. "${beispiel}".${zuGenau ? " Hat die Abrechnung mehr Stellen, runde auf sechs. Sind alle Stücke verkauft, müssen Käufe und Verkäufe zusammen genau aufgehen." : ""}`);
   return MILLIONSTEL;
 }
 

@@ -1,7 +1,37 @@
-import { type AnlageKap, type Fondsergebnis, type Fondsrechnung, alsText, herkunftText, stueckText, tagAlsText } from "@steuern/rechenkern";
+import { type AnlageKap, type Fondsergebnis, type Fondsrechnung, type Fondsvorab, alsText, herkunftText, stueckText, tagAlsText } from "@steuern/rechenkern";
 import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+/** Nebenrechnung wie im Vordruck: je Anteil in Euro, danach je Kaufmonat eine Spalte */
+function vorabText(v: Fondsvorab, zeilen: Fondsrechnung["nebenrechnung"]): string[] {
+  const nr = (schluessel: string): string => String(zeilen[schluessel] ?? "offen");
+  const j = v.jeAnteil;
+  const euro = (wert: string): string => `${wert} €`;
+  return [
+    "", "  Für einen Anteil, in jeder Spalte gleich:",
+    ...tabelle(["Zeile", "Was", "Eintragen", "Rechenweg"], [
+      [nr("vorabPreisAnfang"), "Preis am Jahresanfang", euro(j.preisAnfang), v.preisAnfang],
+      [nr("vorabBasisertrag"), "Basisertrag", euro(j.basisertrag), `Jahresanfang × ${v.rechnungszins} %`],
+      [nr("vorabPreisEnde"), "Preis am Jahresende", euro(j.preisEnde), v.preisEnde],
+      [nr("vorabAbzugPreisAnfang"), "minus Preis am Jahresanfang", euro(j.preisAnfang), ""],
+      [nr("vorabAusschuettungen"), "plus Ausschüttungen", euro(j.ausschuettungen), v.ausschuettungen.join("; ")],
+      [nr("vorabMehrbetrag"), "Mehrbetrag", euro(j.mehrbetrag), ""],
+      [nr("vorabNiedrigererWert"), "Niedrigerer Wert", euro(j.niedrigererWert), "Basisertrag oder Mehrbetrag"],
+      [nr("vorabAbzugAusschuettungen"), "minus Ausschüttungen", euro(j.ausschuettungen), ""],
+      [nr("vorabZwischenergebnis"), "Zwischenergebnis", euro(j.zwischenergebnis), j.zwischenergebnis.startsWith("-") ? "unter 0, also keine Vorabpauschale" : ""],
+    ], [0, 2]).map((z) => `  ${z}`),
+    ...v.teile.flatMap((t) => [
+      "", `  Spalte für Anteile, ${t.kaufmonat === null ? `schon vor ${v.jahr} gekauft` : `gekauft im ${MONATE[t.kaufmonat - 1]} ${v.jahr}`}:`,
+      ...tabelle(["Zeile", "Was", "Eintragen", "Rechenweg"], [
+        [nr("vorabKuerzung"), "Kürzung im Jahr des Kaufs", euro(t.kuerzung), t.zwoelftel === 12 ? "" : `${12 - t.zwoelftel}/12 vom Zwischenergebnis`],
+        [nr("vorabErgebnis"), "Vorabpauschale je Anteil", euro(t.ergebnis), ""],
+        [nr("vorabAnteile"), "Anteile", stueckText(t.stueck), ""],
+        [nr("vorabBetrag"), "Vorabpauschale", alsText(t.betragCent), ""],
+      ], [0, 2]).map((z) => `  ${z}`),
+    ]),
+  ];
+}
 
 function fondsText(f: Fondsergebnis, zeilen: Fondsrechnung["nebenrechnung"]): string[] {
   const mit = (schluessel: string, was: string): string => `${was} (${zeilen[schluessel] == null ? "Zeile offen" : `Zeile ${zeilen[schluessel]}`})`;
@@ -11,9 +41,7 @@ function fondsText(f: Fondsergebnis, zeilen: Fondsrechnung["nebenrechnung"]): st
     ...(f.ausschuettungenCent === 0 ? [] : [`- Ausschüttungen: ${alsText(f.ausschuettungenCent)}`]),
     ...(v === null ? [] : [
       `- Vorabpauschale für ${v.jahr}, zugeflossen am ${tagAlsText(v.zufluss)}: ${alsText(v.betragCent)}`,
-      `  ${mit("vorabPreisAnfang", `Preis am Jahresanfang: ${v.preisAnfang}`)}, ${mit("vorabPreisEnde", `am Jahresende: ${v.preisEnde}`)}`,
-      ...(v.ausschuettungen.length === 0 ? [] : [`  ${mit("vorabAusschuettungen", `Ausschüttungen je Anteil: ${v.ausschuettungen.join("; ")}`)}`]),
-      ...v.teile.map((t) => `  ${mit("vorabAnteile", `${stueckText(t.stueck)} Anteile`)}, ${t.kaufmonat === null ? `schon vor ${v.jahr} gekauft` : `gekauft im ${MONATE[t.kaufmonat - 1]} ${v.jahr}, ${t.zwoelftel}/12`}: ${mit("vorabBetrag", alsText(t.betragCent))}`),
+      ...vorabText(v, zeilen), ...(f.verkaeufe.length > 0 ? [""] : []),
     ]),
     ...f.verkaeufe.flatMap((k) => [
       `- Verkauf am ${tagAlsText(k.datum)}, ${stueckText(k.stueck)} Anteile: ${alsText(k.gewinnCent)}`,
@@ -26,6 +54,7 @@ const fondsteil = (f: Fondsrechnung): string[] => [
   "", "Ausfüllhilfe für die Anlage KAP-INV, Beträge vor der Teilfreistellung. „Steuerpflichtig“ rechnet das Finanzamt selbst aus.",
   ...tabelle(["Zeile", "Kz", "Was", "Eintragen", "Steuerpflichtig"], f.ausfuellhilfe.map((z) => [z.zeile === null ? "offen" : String(z.zeile), z.kennzahl ?? "", z.was, alsText(z.wertCent), alsText(z.steuerpflichtigCent)]), [0, 1, 3, 4]),
   "", "Nebenrechnungen für die Anlage KAP-INV, je Fonds:",
+  ...(f.fonds.some((x) => x.vorabpauschale !== null) ? ["Preise je Anteil stehen in Cent da, Rechenschritte mit vier Nachkommastellen. Gerechnet wird ohne Zwischenrunden. Wie viele Stellen der Vordruck will und wie die Kürzung zu runden ist, ist offen."] : []),
   ...f.fonds.flatMap((x) => fondsText(x, f.nebenrechnung)),
 ];
 

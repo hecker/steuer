@@ -18,6 +18,13 @@ export function mengeAlsText(menge: Menge): string {
   return `${menge / EINS}${rest ? `,${rest}` : ""}`;
 }
 
+/** zaehler / nenner kaufmännisch gerundet, mit fester Zahl an Nachkommastellen, auch unter 0: „107,69“ */
+export function gerundetAlsText(zaehler: bigint, nenner: bigint, stellen: number): string {
+  const eins = 10n ** BigInt(stellen);
+  const betrag = ((zaehler < 0n ? -zaehler : zaehler) * eins * 2n + nenner) / (nenner * 2n);
+  return `${zaehler < 0n && betrag > 0n ? "-" : ""}${betrag / eins},${(betrag % eins).toString().padStart(stellen, "0")}`;
+}
+
 /** cent × teil / ganz, kaufmännisch auf ganze Cent gerundet. Nur für Beträge ab 0. */
 export function centAnteil(cent: Cent, teil: Menge, ganz: Menge): Cent {
   return Number((BigInt(cent) * teil * 2n + ganz) / (ganz * 2n));

@@ -330,6 +330,7 @@ Das Beispiel zeigt auch die 10-Tage-Regel: Die Umsatzsteuer für das 4. Quartal 
 | ETF, Vorabpauschale 2024, alte Anteile | 160,30 | 100 Anteile × 100 € × 2,29 % × 70 % |
 | ETF, Vorabpauschale 2024, Kauf im Juli | 48,09 | 60 × 1,603 € × 6/12 |
 | Mischfonds, Vorabpauschale 2024 | 55,15 | 50 × (1,603 € − 0,535 $ / 1,07), Preis am Jahresanfang 110 $ / 1,10 = 100 € |
+| Mischfonds, Mehrbetrag je Anteil | 8,1923 | 112 $ / 1,04 = 107,6923 € − 100 € + 0,50 € |
 | Mischfonds, Ausschüttung | 200,00 | 220 $ / 1,10 |
 | ETF, Verkauf von 100 alten Anteilen | 4.668,00 | 13.000 − 8.010 − 10 − Vorabpauschalen 151,70 und 160,30 |
 | ETF, Verkauf von 20 neueren Anteilen | 479,97 | 2.600 − 6.306 / 3 − 2 − 48,09 / 3 |
