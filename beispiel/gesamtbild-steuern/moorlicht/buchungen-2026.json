@@ -1,0 +1,70 @@
+{
+  "format": "steuern-buchungen/1",
+  "jahr": 2026,
+  "firma": {
+    "name": "Moorlicht Werkstatt GmbH (erfunden)",
+    "rechtsform": "gmbh",
+    "umsatzsteuer": "soll",
+    "voranmeldung": "quartal",
+    "dauerfristverlaengerung": false
+  },
+  "umsatzsteuerangaben": { "sonderfall": "keiner" },
+  "buchungen": [
+    {
+      "id": "e01",
+      "art": "einnahme",
+      "text": "Umbau einer Gaststätte",
+      "steuerfall": "regel-19",
+      "netto": "60000,00",
+      "steuer": "11400,00",
+      "rechnungsdatum": "2026-05-12",
+      "leistungsdatum": "2026-05-12",
+      "zahlungsdatum": "2026-05-12"
+    },
+    {
+      "id": "a01",
+      "art": "ausgabe",
+      "text": "Material vom Großhandel",
+      "kategorie": "waren",
+      "steuerfall": "inland-19",
+      "netto": "12000,00",
+      "steuer": "2280,00",
+      "rechnungsdatum": "2026-04-15",
+      "leistungsdatum": "2026-04-15",
+      "zahlungsdatum": "2026-04-15"
+    },
+    {
+      "id": "a02",
+      "art": "ausgabe",
+      "text": "Regal von Kranichfeld Möbelbau",
+      "kategorie": "waren",
+      "steuerfall": "inland-19",
+      "netto": "2000,00",
+      "steuer": "380,00",
+      "rechnungsdatum": "2026-05-20",
+      "leistungsdatum": "2026-05-20",
+      "zahlungsdatum": "2026-05-20"
+    },
+    {
+      "id": "a03",
+      "art": "ausgabe",
+      "text": "Miete für die Halle",
+      "kategorie": "miete",
+      "steuerfall": "ohne-umsatzsteuer",
+      "netto": "6000,00",
+      "steuer": "0,00",
+      "rechnungsdatum": "2026-06-01",
+      "leistungsdatum": "2026-06-01",
+      "zahlungsdatum": "2026-06-01"
+    },
+    {
+      "id": "u01",
+      "art": "umsatzsteuer",
+      "text": "Umsatzsteuer 2. Quartal 2026",
+      "richtung": "gezahlt",
+      "betrag": "8740,00",
+      "zahlungsdatum": "2026-07-10",
+      "fuer": "2026-Q2"
+    }
+  ]
+}

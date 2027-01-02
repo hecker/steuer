@@ -302,8 +302,8 @@ test("Betrieb und Ferienwohnung oder Zimmer: eine Umsatzsteuer mit den Fristen d
   const g = mit();
   vollstaendig(g);
   const b = g.beruehrungen.find((x) => x.thema === "eine-umsatzsteuer") ?? assert.fail("Hinweis fehlt");
-  assert.deepEqual([b.betrifft, b.skill], [[BUERO], "ferienwohnung"]);
-  assert.match(b.text, /Zimmer.*„bereich“: "vermietung" in der Buchungsdatei von Büro/);
+  assert.deepEqual([b.betrifft, b.skill], [[BUERO], "umsatzsteuer-voranmeldung"]);
+  assert.match(b.text, /auch steuerfreie von festen Mietern.*„bereich“: "vermietung" in der Buchungsdatei von Büro.*Gewerberäumen.*verzichtet/);
   // Die Voranmeldung geht, und nur die Gemeinschaft hat noch eigene Fristen.
   assert.equal(eine(g, "Umsatzsteuer-Voranmeldungen").gehtNicht, null);
   assert.deepEqual(g.ungeprueft.map((u) => /zusammen mit anderen/.test(u.was)), [true]);

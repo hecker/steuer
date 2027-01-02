@@ -62,7 +62,7 @@ function formatVon(text: string): string | null {
     const format = typeof daten === "object" && daten !== null ? (daten as Record<string, unknown>)["format"] : undefined;
     return typeof format === "string" ? format : null;
   } catch {
-    return /"(steuern-(?:akte|anteilstausch|schenkung|bescheid|buchungen|verspaetet)\/\d+)"/.exec(text)?.[1] ?? null;
+    return /"(steuern-(?:akte|anteilstausch|schenkung|bescheid|buchungen|verspaetet|ausschuettung)\/\d+)"/.exec(text)?.[1] ?? null;
   }
 }
 

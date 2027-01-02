@@ -1,0 +1,29 @@
+{
+  "format": "steuern-gewerbesteuer/1",
+  "jahr": 2026,
+  "betrieb": "Kranichfeld Möbelbau (erfunden)",
+  "gemeinde": "Beispielstadt (erfunden)",
+  "hebesatz": 400,
+  "finanzierung": { "schuldzinsen": null, "mieteGeraete": null, "mieteRaeume": null, "lizenzen": "0,00", "mietfahrzeuge": "0,00" },
+  "spenden": [],
+  "verlustvortrag": "0,00",
+  "vomFinanzamtVerlangt": false,
+  "vorauszahlungen": "0,00",
+  "ausschluss": {
+    "mehrereGemeinden": false,
+    "ausland": false,
+    "mehrereBetriebe": false,
+    "beteiligungen": false,
+    "stilleBeteiligungOderRente": false,
+    "grundbesitz": false,
+    "fahrzeuge": false,
+    "hausgewerbe": false,
+    "reisegewerbe": false,
+    "befreiung": false,
+    "betriebsende": false,
+    "uebernommen": false,
+    "kostenVorEroeffnung": false,
+    "erstattungen": false,
+    "besondereSpenden": false
+  }
+}

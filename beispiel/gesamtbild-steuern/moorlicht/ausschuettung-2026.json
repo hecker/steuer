@@ -1,0 +1,52 @@
+{
+  "format": "steuern-ausschuettung/1",
+  "firma": "Moorlicht Werkstatt GmbH (erfunden)",
+  "anschrift": "Beispielweg 7, 20095 Hamburg",
+  "sitz": "Hamburg",
+  "registergericht": "Amtsgericht Hamburg",
+  "registernummer": "HRB 99999",
+  "rechtsform": "gmbh",
+  "stammkapital": "25000,00",
+  "abschluss": {
+    "jahr": 2025,
+    "festgestelltAm": "2026-05-11",
+    "jahresergebnis": "25000,00",
+    "vortrag": "10000,00",
+    "gesetzlicheRuecklage": "0,00"
+  },
+  "vorjahresende": { "eigenkapital": "60000,00", "nichtEingefordert": "0,00", "einlagekonto": "0,00" },
+  "fruehereAusschuettungen": "0,00",
+  "beschluss": {
+    "ort": "Hamburg",
+    "beschlossenAm": "2026-06-01",
+    "auszahlungAm": "2026-06-15",
+    "betrag": "20000,00",
+    "alleAnwesend": true,
+    "besondereRegeln": false
+  },
+  "ausgezahltAm": "2026-06-15",
+  "gesellschafter": [
+    {
+      "name": "Kranichfeld Holding GmbH (erfunden)",
+      "anschrift": "Beispielweg 7, 20095 Hamburg",
+      "anteil": "25000,00",
+      "art": "gmbh",
+      "vertretenDurch": "Tilda Kranichfeld (erfunden)"
+    }
+  ],
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "vorab": false,
+    "schonVerwendet": false,
+    "ruecklagen": false,
+    "nichtNachAnteilen": false,
+    "keinGeld": false,
+    "steuerUebernommen": false,
+    "andereEmpfaenger": false,
+    "befreiung": false,
+    "anteilswechsel": false,
+    "ausschuettungssperre": false,
+    "steuerbilanz": false,
+    "umwandlung": false
+  }
+}

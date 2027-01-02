@@ -132,6 +132,8 @@ function erwartet(pfad: string): Felder {
 
 function buecherBefehl(datei: string, stand: string): string[] {
   const jahr = Number(stand.slice(0, 4));
+  const moorlicht = "gesamtbild-steuern/moorlicht/";
+  if (datei.startsWith(moorlicht)) return ["buecher", join(BEISPIELE, datei), "--angaben", join(BEISPIELE, moorlicht, `abschluss-${jahr}.json`), ...(stand.length > 4 ? ["--stand", stand] : [])];
   const gmbh = datei.startsWith("gmbh");
   return ["buecher", join(BEISPIELE, datei), ...(gmbh ? ["--angaben", join(BEISPIELE, `gmbh-abschluss-${jahr}.json`)] : []),
     ...(gmbh && jahr === 2026 ? ["--vorjahr", join(BEISPIELE, "gmbh-2025.json"), "--vorjahr", join(BEISPIELE, "gmbh-abschluss-2025.json")] : []), ...(stand.length > 4 ? ["--stand", stand] : [])];
@@ -191,7 +193,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
   const soll = new Map<string, Felder>();
   const adressen = seiten.map(([p]) => new URL(p, "http://x").searchParams);
   const staende = [...new Set(adressen.filter((a) => a.has("stand")).map((a) => `${a.get("datei")} ${a.get("stand")}`))];
-  assert.equal(staende.length, 13 + 11 + 11 + 11 + 11); // GmbH 2025 alle Monate, GmbH und drei Holdings 2026 bis Oktober, dazu je das ganze Jahr
+  assert.equal(staende.length, 13 + 11 + 11 + 11 + 11 + 11 + 11); // GmbH 2025 alle Monate, GmbH und drei Holdings 2026 bis Oktober, GmbH und Holding aus „gesamtbild-steuern“ ebenso, dazu je das ganze Jahr
   const dateien = new Set(adressen.flatMap((s) => s.get("datei") ?? []));
   const paare = staende.map((s) => s.split(" ") as [string, string]);
   await starteBefehle([...paare.map((p) => buecherBefehl(...p)), ...[...dateien, "atelier-2025.json"].flatMap(befehleZu)]);
@@ -221,7 +223,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 37);
+  assert.equal(soll.size, 40);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });

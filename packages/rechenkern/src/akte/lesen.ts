@@ -5,7 +5,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  AKTE_ARTEN, AKTE_AUSSCHLUESSE, AKTE_FORMAT, EINKUNFTSARTEN, type Einkunftsart, FIRMENARTEN, type Gesamtbildangaben, TAETIGKEITEN, type Abgabe, type Akte, type Akteart, type AkteAusschluss, type Aktenjahr, type Aktenzahlung, type Jahrespunkt, type Meldungen, PUNKTE, VORAUSZAHLUNG_JE_ART, ZAHLUNGSARTEN, type Zahlungsart,
+  AKTE_ARTEN, AKTE_AUSSCHLUESSE, AKTE_FORMAT, EINKUNFTSARTEN, ERKLAERUNGSARTEN, ERKLAERUNGSORTE, type Einkunftsart, FIRMENARTEN, type Gesamtbildangaben, TAETIGKEITEN, type Abgabe, type Akte, type Akteart, type AkteAusschluss, type Aktenjahr, type Aktenzahlung, type Jahrespunkt, type Meldungen, PUNKTE, VORAUSZAHLUNG_JE_ART, ZAHLUNGSARTEN, type Zahlungsart,
 } from "./format.ts";
 
 /**
@@ -144,6 +144,12 @@ function leseGesamtbild(l: HoldingLeser): Gesamtbildangaben {
       return b;
     }),
     darlehen: l.liste("darlehen", (x) => ({ von: x.text("von"), an: x.text("an"), zinsen: x.antwort("zinsen") })),
+    erklaerungen: l.hat("erklaerungen") ? l.liste("erklaerungen", (x) => {
+      const e = { jahr: x.ganzeZahl("jahr", 2025, 2100), von: x.text("von"), an: x.text("an"), art: x.auswahl("art", ERKLAERUNGSARTEN), wo: x.auswahl("wo", ERKLAERUNGSORTE), betragCent: x.betrag("betrag"), grund: x.text("grund") };
+      if (e.betragCent === 0) x.melde("„betrag“ darf nicht 0 sein.");
+      if (e.art === "darlehen" && (e.wo !== "empfaenger" || e.betragCent < 0)) x.melde("Bei „darlehen“ gehört „wo“ auf \"empfaenger\", und der Betrag ist der aus der Abschlussdatei, ohne Minus.");
+      return e;
+    }) : [],
   };
   l.unbekannteFelder();
   return bild;

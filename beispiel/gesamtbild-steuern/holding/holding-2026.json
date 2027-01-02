@@ -1,0 +1,86 @@
+{
+  "format": "steuern-holding/1",
+  "jahr": 2026,
+  "gesellschaft": {
+    "name": "Kranichfeld Holding GmbH (erfunden)",
+    "rechtsform": "gmbh",
+    "sitz": "Hamburg",
+    "hebesatz": 400,
+    "gesellschafter": "Tilda Kranichfeld (erfunden)",
+    "kirchensteuer": false
+  },
+  "zweck": { "lautVertrag": "nur-beteiligungen", "tatsaechlich": "nur-beteiligungen", "imJahrGeaendert": false },
+  "umsatzsteuer": { "status": "nicht-unternehmer", "ustIdNr": false, "voranmeldung": "quartal", "auslandsrechnungen": false },
+  "ausschluss": {
+    "zahlungsprobleme": false,
+    "organschaft": false,
+    "umwandlung": false,
+    "liquidation": false,
+    "gesellschafterwechsel": false,
+    "mehrereGesellschafter": false,
+    "ausland": false,
+    "auslandSonstiges": false,
+    "personengesellschaft": false,
+    "konzernabschluss": false,
+    "arbeitnehmer": false,
+    "eigeneUmsaetze": false,
+    "mehrereBetriebsstaetten": false,
+    "abweichendesWirtschaftsjahr": false,
+    "anderesVermoegen": false,
+    "wertaufholung": false,
+    "ausleihungGefaehrdet": false,
+    "andereSteuerwerte": false,
+    "verdeckteAusschuettung": false
+  },
+  "vorjahr": {
+    "salden": { "1010": "25000,00", "1500": "10000,00", "2000": "25000,00", "2030": "10000,00" },
+    "stammkapitalLautVertrag": "25000,00",
+    "verlustvortragKoerperschaftsteuer": "0,00",
+    "verlustvortragGewerbesteuer": "0,00",
+    "einlagekonto": "0,00",
+    "feststellung": "2026-05-11",
+    "umsatz": "0,00",
+    "arbeitnehmer": 0
+  },
+  "beteiligungen": [
+    {
+      "konto": "1010",
+      "name": "Moorlicht Werkstatt GmbH (erfunden)",
+      "anteilJahresbeginn": "100",
+      "ausstehendeEinlage": "0,00",
+      "anzeichenWertminderung": false
+    }
+  ],
+  "darlehen": [],
+  "vorgaenge": [
+    {
+      "art": "dividende",
+      "datum": "2026-06-15",
+      "text": "Ausschüttung der Moorlicht Werkstatt GmbH",
+      "beteiligung": "Moorlicht Werkstatt GmbH (erfunden)",
+      "betrag": "20000,00",
+      "kapitalertragsteuer": "5000,00",
+      "solidaritaetszuschlag": "275,00",
+      "ausEinlagekonto": "0,00",
+      "steuerbescheinigung": true
+    },
+    { "art": "ausschuettung", "datum": "2026-07-01", "text": "Ausschüttung an Tilda Kranichfeld", "betrag": "8000,00" },
+    {
+      "art": "steuerzahlung",
+      "datum": "2026-07-01",
+      "text": "Kapitalertragsteuer auf die Ausschüttung",
+      "steuer": "kapitalertragsteuer",
+      "fuerJahr": 2026,
+      "betrag": "2110,00"
+    },
+    {
+      "art": "kosten",
+      "datum": "2026-11-02",
+      "text": "Beratung",
+      "kategorie": "rechtsberatung",
+      "betrag": "600,00",
+      "zahlungsdatum": "2026-11-02"
+    }
+  ],
+  "jahresende": { "bank": "16125,00", "rueckstellungAbschluss": "0,00", "wertminderungen": [] }
+}
