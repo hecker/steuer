@@ -74,7 +74,7 @@ Der Befehl rechnet zuerst wie sonst auch. Bricht die Rechnung ab, gibt es auch h
 | Jahresabschluss einer Holding | `pnpm steuern abgabe holding-2026.json` |
 | Hinterlegen oder Veröffentlichen | `pnpm steuern abgabe offenlegung-2026.json --anlage holding-2026.json` |
 | Einkommensteuer | `pnpm steuern abgabe einkommensteuer-2025.json --anlage buchungen-2025.json` |
-| Anlage N, KAP oder V, Immobilienverkauf, Schenkung, Anteilstausch, Auskunft | `pnpm steuern abgabe <datei>` |
+| Anlage N, AV, KAP oder V, Immobilienverkauf, Schenkung, Anteilstausch, Auskunft | `pnpm steuern abgabe <datei>` |
 | Krypto | `pnpm steuern abgabe krypto-2026.json --jahr 2026` |
 
 **Das Geschäftskonto gehört dazu.** Gib zu einer Buchungsdatei die Auszüge mit `--auszug` an und deine Entscheidungen mit `--kontoangaben`. Beides erklärt [Kontoauszug abgleichen](kontoabgleich.md). Der Auszug muss den ganzen Zeitraum abdecken, und du musst jede Zuordnung bestätigt haben.

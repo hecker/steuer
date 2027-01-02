@@ -13,6 +13,7 @@ Die Datei enthält alles Private: Personen, Kinder, Vorsorge, Spenden, Krankheit
 | Anteil an einer GbR oder gemeinsamen Vermietung | [Feststellungsdatei](feststellungsdatei.md) und dazu die Buchungs- oder Vermietungsdatei der Gemeinschaft | `name` der Gemeinschaft und `name` der Person |
 | Miete oder freiberufliche Arbeit im Ausland | [Auslandsdatei](auslandsdatei.md), eine für alle, dazu die Vermietungsdatei oder Buchungsdatei | `person`, `objekt` und `staat` |
 | Kapitalerträge | [Datei für die Anlage KAP](anlage-kap-datei.md) | `name` der Person |
+| Riester oder Altersvorsorgedepot, keine Einkünfte, aber ein möglicher Abzug | [Datei für die Anlage AV](anlage-av-datei.md), eine für alle | `name` der Personen und Kinder |
 | Krypto | [Kryptodatei](kryptodatei.md) | `name` der Person |
 | Privater Verkauf von Haus, Wohnung oder Grundstück | [Immobilienverkaufsdatei](immobilienverkaufsdatei.md), je Person eine | `name` der Person |
 

@@ -1,3 +1,5 @@
+import { type AnlageAv, berechneAnlageAv } from "../anlage-av/anlage-av.ts";
+import { type AvEntscheidung, type Steuerstand, avWerte, pruefeGuenstiger } from "../anlage-av/guenstiger.ts";
 import { type Anrechnung, type Auslandsstaat, auslandEintragungen, rechneAn } from "../ausland/anrechnung.ts";
 import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
@@ -101,6 +103,8 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" 
   offen: string[];
   personen: EstPersonenwerte[];
   gewerbesteuer: EstGewerbesteuer[];
+  /** Riester und Altersvorsorgedepot (§ 10a EStG). null ohne Datei zur Anlage AV. Beim Abzug ist „zulageCent“ in „einkommensteuerCent“ enthalten. */
+  anlageAv: AvEntscheidung | null;
   /** tarif: Die Erträge stehen in „summeEinkuenfteCent“ und „tariflicheSteuerCent“. abgeltung: „steuerCent“ ist in „einkommensteuerCent“ enthalten. */
   kapital: { besteuerung: "abgeltung" | "tarif"; einkuenfteCent: Cent; steuerCent: Cent; ersparnisCent: Cent } | null;
   solidaritaetszuschlagCent: Cent;
@@ -227,11 +231,13 @@ interface Eingang {
   personen: EstPersonenwerte[];
   steuern: EstGewerbesteuer[];
   v: EstVorsorge;
+  /** Nur beim Abzug nach § 10a EStG: was vom Einkommen abgeht und was zur Steuer kommt */
+  av: { abzugCent: Cent; zulageCent: Cent } | null;
   w: Wissen;
 }
 
 /** Vom Einkommen zur Steuer. `kapital` sind Kapitalerträge im normalen Tarif, mit der ausländischen Steuer darauf. */
-function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCent: Cent; auslandCent: Cent; ohne: Lauf } | null): Lauf {
+function rechne({ a, personen, steuern, v, av, w }: Eingang, kapital: { einkuenfteCent: Cent; auslandCent: Cent; ohne: Lauf } | null): Lauf {
   const { jahr } = a;
   const splitting = a.veranlagung === "zusammen";
   const ohneKapital = summe(personen.flatMap(einzelne));
@@ -251,7 +257,7 @@ function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCe
   const uebrige = Math.max(gezahlt, pausch);
 
   const b = belastungen(a, gesamtbetragCent, w);
-  const einkommenCent = gesamtbetragCent - v.altersvorsorge.abziehbarCent - v.sonstigeVorsorge.abziehbarCent - uebrige - b.abziehbarCent - b.pauschbetraegeCent;
+  const einkommenCent = gesamtbetragCent - v.altersvorsorge.abziehbarCent - v.sonstigeVorsorge.abziehbarCent - (av?.abzugCent ?? 0) - uebrige - b.abziehbarCent - b.pauschbetraegeCent;
   const neben = personen.some((p) => p.lohnCent !== null) ? summe(personen.flatMap((p) => [betrieblich(p, false), betrieblich(p, true), p.vermietungCent ?? 0, p.kryptoCent ?? 0, p.privateVerkaeufeCent ?? 0])) : 0;
   const haerteausgleichCent = haerteausgleich(neben, w);
   const vorKindern = einkommenCent - haerteausgleichCent;
@@ -293,8 +299,9 @@ function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCe
     belastungen: b, einkommenCent, haerteausgleichCent, kinder, zuVersteuernCent,
     progression: e.satz === null ? null : { lohnersatzCent: ersatz, auslandCent: frei, satz: e.satz },
     tariflicheSteuerCent: e.tariflich, auslaendischeSteuerCent: e.ausland, anrechnungen: e.je, anrechnungenSoli: soli.je, ermaessigungGewerbesteuerCent: e.gewerbe, ermaessigungHaushaltCent: e.haushalt,
-    kindergeldCent, einkommensteuerCent: e.rest + ab(kindergeldCent),
-    solidaritaetszuschlagCent: solidaritaetszuschlag(soli.rest, jahr, splitting),
+    // Die Zulage kommt nach allen Ermäßigungen dazu (§ 2 Abs. 6 Satz 2 EStG, R 2 Abs. 2 EStR). Beim Soli ist das nicht geklärt, hier zählt sie mit.
+    kindergeldCent, einkommensteuerCent: e.rest + ab(kindergeldCent) + (av?.zulageCent ?? 0),
+    solidaritaetszuschlagCent: solidaritaetszuschlag(soli.rest + (av?.zulageCent ?? 0), jahr, splitting),
   };
 }
 
@@ -302,27 +309,37 @@ function rechne({ a, personen, steuern, v, w }: Eingang, kapital: { einkuenfteCe
 export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte: readonly string[], heute: Tag): Einkommensteuer {
   const { jahr } = a;
   const w = ladeWissen("einkommensteuer", jahr);
-  const anlagen = ordneAnlagenZu(a, anlagenTexte, heute);
+  const { personen: anlagen, altersvorsorge } = ordneAnlagenZu(a, anlagenTexte, heute);
   const personen = anlagen.map((p, i) => personenwerte(p, jahr, verlustVomPartner(anlagen, i)));
   const steuerJe = anlagen.map((p, i) => gewerbesteuer(p, personen[i]?.betrieb?.einkuenfteCent ?? 0, jahr, w));
   const anteilJe = anlagen.map(ausBeteiligungen);
   const steuern = anlagen.flatMap((_, i) => [...(steuerJe[i] ? [steuerJe[i]] : []), ...(anteilJe[i] ?? [])]);
   const v = vorsorge(a, w);
-  const eingang: Eingang = { a, personen, steuern, v, w };
+  const eingang: Eingang = { a, personen, steuern, v, av: null, w };
 
   // Kapitalerträge: erst mit dem festen Satz, dann im normalen Tarif. Der kleinere Betrag zählt (§ 32d Abs. 6 EStG).
   const kap = anlagen.find((p) => p.kapital !== null);
   const k = kap?.kapital ?? null;
-  const ohne = rechne(eingang, null);
   const festSteuer = k ? ab(k.steuerCent) : 0;
   const festSoli = k ? abgerundet(festSteuer, w.wert("soliSatz"), 1) : 0;
-  const mit = k && k.rechnung.einkuenfteCent > 0
-    ? rechne(eingang, { einkuenfteCent: ab(k.rechnung.einkuenfteCent), auslandCent: k.auslaendischeSteuerCent, ohne })
-    : null;
-  const festGesamt = ohne.einkommensteuerCent + ohne.solidaritaetszuschlagCent + festSteuer + festSoli;
-  const ersparnis = mit ? festGesamt - mit.einkommensteuerCent - mit.solidaritaetszuschlagCent : 0;
-  const imTarif = mit !== null && ersparnis > 0;
-  const lauf = imTarif ? mit : ohne;
+  const mitKapital = (x: Eingang): { lauf: Lauf; imTarif: boolean; ersparnis: Cent } => {
+    const ohne = rechne(x, null);
+    const mit = k && k.rechnung.einkuenfteCent > 0
+      ? rechne(x, { einkuenfteCent: ab(k.rechnung.einkuenfteCent), auslandCent: k.auslaendischeSteuerCent, ohne })
+      : null;
+    const festGesamt = ohne.einkommensteuerCent + ohne.solidaritaetszuschlagCent + festSteuer + festSoli;
+    const ersparnis = mit ? festGesamt - mit.einkommensteuerCent - mit.solidaritaetszuschlagCent : 0;
+    const imTarif = mit !== null && ersparnis > 0;
+    return { lauf: imTarif ? mit : ohne, imTarif, ersparnis };
+  };
+  const ohneAbzug = mitKapital(eingang);
+
+  // Altersvorsorge: Zulage oder Abzug, der bessere Weg zählt (§ 10a Abs. 2 EStG).
+  const av = altersvorsorge && berechneAnlageAv({ ...altersvorsorge, zuVersteuerndesEinkommen: null });
+  const mitAbzug = av && mitKapital({ ...eingang, av: avWerte(av) });
+  const stand = (x: ReturnType<typeof mitKapital>, zulage: Cent): Steuerstand => ({ tariflicheSteuerCent: x.lauf.tariflicheSteuerCent, festzusetzenCent: x.lauf.einkommensteuerCent - zulage + (x.imTarif ? 0 : festSteuer), kinder: x.lauf.kinder, kapitalImTarif: x.imTarif });
+  const entscheidung = av && mitAbzug && pruefeGuenstiger(av, stand(ohneAbzug, 0), stand(mitAbzug, avWerte(av).zulageCent));
+  const { lauf, imTarif, ersparnis } = mitAbzug && entscheidung?.guenstiger === "abzug" ? mitAbzug : ohneAbzug;
   const einkommensteuerCent = lauf.einkommensteuerCent + (imTarif ? 0 : festSteuer);
   const soli = lauf.solidaritaetszuschlagCent + (imTarif ? 0 : festSoli);
 
@@ -348,20 +365,20 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0) };
   const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
-    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...nichtZugeordnet], offen: [...nichtZugeordnet, ...offenePunkte(anlagen, steuern)], personen,
+    art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...nichtZugeordnet], offen: [...nichtZugeordnet, ...offenePunkte(anlagen, steuern), ...(av?.offen ?? [])], personen,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
-    gewerbesteuer: steuern, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
+    gewerbesteuer: steuern, anlageAv: entscheidung, kapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest },
     abgabefrist: fristSteuererklaerungen(jahr),
     pflichtgruende: pflicht,
     freiwilligBis: nurLohn && pflicht.length === 0 ? `${jahr + w.wert("antragsfrist")}-12-31` as Tag : null,
-    eintragungen: [...eintragungen(a, betriebe, anteile, imTarif && kap ? kap.person : null, w), ...auslandEintragungen(personen, jahr)],
+    eintragungen: [...eintragungen(a, betriebe, anteile, imTarif && kap ? kap.person : null, w), ...auslandEintragungen(personen, jahr), ...(av?.ausfuellhilfe ?? [])],
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
   };
-  return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, w), hinweise: hinweise(ergebnis, a, anlagen) };
+  return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, av, w), hinweise: [...hinweise(ergebnis, a, anlagen), ...(av ? avHinweise(ergebnis, av) : [])] };
 }
 
-function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVorsorge, anlagen: readonly Personenanlagen[], w: Wissen): string[] {
+function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVorsorge, anlagen: readonly Personenanlagen[], av: AnlageAv | null, w: Wissen): string[] {
   const { sonstigeVorsorge: s, altersvorsorge: alter, uebrigeSonderausgaben: u, belastungen: b } = e;
   const zusammen = e.veranlagung === "zusammen";
   const wer = (name: string): string => (zusammen ? `${name}: ` : "");
@@ -384,6 +401,9 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
   weg.push(s.basisCent >= s.hoechstensCent
     ? `Kranken- und Pflegeversicherung: Der Basisschutz ${alsText(s.basisCent)} ist voll abziehbar. Er erreicht den Höchstbetrag ${alsText(s.hoechstensCent)}, weitere Versicherungen (${alsText(s.weitereCent)}) bringen nichts mehr (§ 10 Abs. 4 EStG).`
     : `Kranken- und Pflegeversicherung ${alsText(s.basisCent)} und weitere Versicherungen ${alsText(s.weitereCent)}, zusammen höchstens ${alsText(s.hoechstensCent)}: abziehbar ${alsText(s.abziehbarCent)} (§ 10 Abs. 4 EStG).`);
+  if (av && e.anlageAv) weg.push(...av.rechenweg, e.anlageAv.guenstiger === "abzug"
+    ? `Anlage AV: Der Abzug spart ${alsText(e.anlageAv.ersparnisCent)} Einkommensteuer, mehr als die Zulage von ${alsText(av.zulageCent)}. Abgezogen werden ${alsText(e.anlageAv.abzugCent)}, die Zulage ${alsText(e.anlageAv.zulageCent)} kommt zur Steuer dazu. Es bleiben ${alsText(e.anlageAv.zusaetzlichCent)} (§ 10a Abs. 2 EStG).`
+    : `Anlage AV: Der Abzug würde ${alsText(e.anlageAv.ersparnisCent)} Einkommensteuer sparen, nicht mehr als die Zulage von ${alsText(av.zulageCent)}. Es bleibt bei der Zulage im Vertrag, abgezogen wird nichts (§ 10a Abs. 2 EStG).`);
   const posten = ([["Spenden", u.spendenCent], ["Kirchensteuer", u.kirchensteuerCent], ["Kinderbetreuung", u.betreuungCent], ["Schulgeld", u.schulgeldCent]] as const).filter(([, c]) => c > 0);
   weg.push(u.pauschbetrag
     ? `Spenden, Kirchensteuer, Kinderbetreuung und Schulgeld liegen nicht über dem Pauschbetrag. Es zählen ${alsText(u.abziehbarCent)} (§ 10c EStG).`
@@ -416,6 +436,16 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
     : `Kapitalerträge ${alsText(e.kapital.einkuenfteCent)}: Der feste Satz ist mindestens so günstig wie der normale Tarif. Steuer ${alsText(e.kapital.steuerCent)} (§ 32d EStG).`);
   weg.push(`Soli: Freigrenze ${alsText(w.wert(zusammen ? "soliFreigrenzeSplitting" : "soliFreigrenze"))} für die Steuer nach dem Tarif${e.kapital?.besteuerung === "abgeltung" ? ", auf die feste Steuer für Kapitalerträge ohne Freigrenze" : ""}: ${alsText(e.solidaritaetszuschlagCent)} (§§ 3 und 4 SolzG).`);
   return weg;
+}
+
+function avHinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, av: AnlageAv): string[] {
+  const abzug = e.anlageAv?.guenstiger === "abzug";
+  return [
+    ...av.hinweise,
+    ...(abzug && e.anlageAv?.aufteilung && e.anlageAv.aufteilung.length > 1 ? [`Den Steuervorteil über die Zulage hinaus stellt das Finanzamt für jede Person fest: ${e.anlageAv.aufteilung.map((x) => `${x.name} ${alsText(x.betragCent)}`).join(", ")} (§ 10a Abs. 4 EStG). Auf die Steuer hat das keinen Einfluss.`] : []),
+    ...(abzug && av.zulageCent % 100 !== 0 ? ["Ob das Finanzamt die Zulage auf volle Euro abrundet, haben wir amtlich nicht belegt. Die Steuer kann um bis zu einen Euro abweichen."] : []),
+    ...(abzug && e.solidaritaetszuschlagCent > 0 && (e.anlageAv?.zulageCent ?? 0) > 0 ? ["Ob die Zulage auch beim Soli zur Steuer kommt, haben wir amtlich nicht belegt. Das Programm rechnet sie mit, der Soli kann etwas niedriger sein."] : []),
+  ];
 }
 
 function auslandHinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, ausland: readonly Auslandsposten[]): string[] {

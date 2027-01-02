@@ -31,6 +31,7 @@ export function einkommensteuerText(e: Einkommensteuer): string {
       ["Entlastungsbetrag für Alleinerziehende", -e.alleinerziehendCent],
       ["Altersvorsorge", -e.altersvorsorge.abziehbarCent],
       ["Kranken- und Pflegeversicherung und andere Versicherungen", -e.sonstigeVorsorge.abziehbarCent],
+      ["Riester und Altersvorsorgedepot", -(e.anlageAv?.abzugCent ?? 0)],
       [e.uebrigeSonderausgaben.pauschbetrag ? "Pauschbetrag für Sonderausgaben" : "Weitere Sonderausgaben", -e.uebrigeSonderausgaben.abziehbarCent],
       ["Außergewöhnliche Belastungen", -e.belastungen.abziehbarCent],
       ["Pauschbeträge für Behinderung, Pflege und Ausbildung", -e.belastungen.pauschbetraegeCent],
@@ -43,6 +44,7 @@ export function einkommensteuerText(e: Einkommensteuer): string {
       ["Angerechnete Gewerbesteuer (§ 35 EStG)", -e.ermaessigungGewerbesteuerCent],
       ["Hilfe im Haushalt und Handwerker (§ 35a EStG)", -e.ermaessigungHaushaltCent],
       ["Kindergeld, weil der Freibetrag zählt", e.kindergeldCent],
+      ["Zulage für die Altersvorsorge, weil der Abzug zählt", e.anlageAv?.zulageCent ?? 0],
       ["Kapitalerträge mit festem Satz", tarif ? 0 : e.kapital?.steuerCent ?? 0],
     ], [
       ["Festzusetzen", e.einkommensteuerCent],

@@ -46,6 +46,7 @@ Jede Art hat ihre eigene Datei und Anleitung. Mach sie zuerst fertig, jede mit i
 | Anteil an einer GbR oder gemeinsamen Vermietung | `.agents/skills/feststellung/SKILL.md` |
 | Miete oder freiberufliche Arbeit im Ausland | unten, „Ausland“ |
 | Kapitalerträge | `.agents/skills/anlage-kap/SKILL.md` |
+| Riester oder Altersvorsorgedepot: kein Einkommen, aber ein möglicher Abzug. Eine Datei für alle | `.agents/skills/anlage-av/SKILL.md` |
 | Krypto | `.agents/skills/geldanlage/SKILL.md` |
 | Haus, Wohnung oder Grundstück privat verkauft | `.agents/skills/immobilienverkauf/SKILL.md` |
 

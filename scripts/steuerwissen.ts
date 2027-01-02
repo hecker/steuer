@@ -249,6 +249,7 @@ ${auftrag(wurzel)}
 - [Abschlussdatei](${REPO}/docs/abschlussdatei.md): Format der zweiten Eingabedatei für den Jahresabschluss einer GmbH oder UG mit laufendem Geschäft
 - [Bücher](${REPO}/docs/buecher.md): Journal, Konten, Belege und Zwischenstand einer GmbH, UG oder Holding
 - [Datei für die Anlage N](${REPO}/docs/anlage-n-datei.md): Format der Eingabedatei für Lohn und Werbungskosten von Angestellten
+- [Datei für die Anlage AV](${REPO}/docs/anlage-av-datei.md): Format der Eingabedatei für Riester und Altersvorsorgedepot, mit Zulagen und Abzug bei der Steuer
 - [Datei für die Anlage KAP](${REPO}/docs/anlage-kap-datei.md): Format der Eingabedatei für Zinsen, Dividenden und Aktien
 - [Anteilstauschdatei](${REPO}/docs/anteilstauschdatei.md): Format der Eingabedatei für die Einbringung von GmbH-Anteilen in die eigene Holding
 - [Vermietungsdatei](${REPO}/docs/vermietungsdatei.md): Format der Eingabedatei für die Anlage V, für eine vermietete Wohnung oder mehrere Objekte

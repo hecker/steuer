@@ -1,3 +1,5 @@
+import { ANLAGE_AV_FORMAT, type AnlageAvAngaben } from "../anlage-av/format.ts";
+import { leseAnlageAv } from "../anlage-av/lesen.ts";
 import { type AnlageKap, berechneAnlageKap } from "../anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_FORMAT } from "../anlage-kap/format.ts";
 import { leseAnlageKap } from "../anlage-kap/lesen.ts";
@@ -76,6 +78,7 @@ interface Gelesen {
   immobilienverkauf: Immobilienverkaufsergebnis[];
   vermietung: Mietobjekt[];
   ausland: Auslandsangaben[];
+  altersvorsorge: AnlageAvAngaben[];
   /** „personen“ aus jeder Datei für mehrere Objekte */
   vermieter: string[][];
   /** Objekte aus diesen Dateien, die beiden gehören */
@@ -86,7 +89,7 @@ interface Gelesen {
 }
 
 function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
-  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], immobilienverkauf: [], vermietung: [], ausland: [], vermieter: [], gemeinsam: [], feststellung: [], grundlage: [] };
+  const g: Gelesen = { betrieb: [], gewerbesteuer: [], lohn: [], kapital: [], krypto: [], immobilienverkauf: [], vermietung: [], ausland: [], altersvorsorge: [], vermieter: [], gemeinsam: [], feststellung: [], grundlage: [] };
   for (const text of texte) {
     const daten = leseJson(text);
     const format = istObjekt(daten) ? daten["format"] : undefined;
@@ -116,7 +119,8 @@ function lies(texte: readonly string[], jahr: number, heute: Tag): Gelesen {
         for (const a of o.anteile) g.vermietung.push({ objekt: o.objekt, staat: o.ausland?.staat ?? null, jahr: v.jahr, ueberschussCent: a.ueberschussCent, person: a.name });
       }
     } else if (format === AUSLAND_FORMAT) g.ausland.push(leseAusland(text));
-    else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Feststellungsdatei, Auslandsdatei, Kryptodatei, Immobilienverkaufsdatei und die Dateien für die Anlagen N und KAP.`);
+    else if (format === ANLAGE_AV_FORMAT) g.altersvorsorge.push(leseAnlageAv(text));
+    else throw new SteuernFehler(`Eine Anlage hat das Format „${String(format)}“. Möglich sind Buchungsdatei, Gewerbesteuerdatei, Vermietungsdatei, Feststellungsdatei, Auslandsdatei, Kryptodatei, Immobilienverkaufsdatei und die Dateien für die Anlagen N, KAP und AV.`);
   }
   return g;
 }
@@ -231,8 +235,25 @@ function ordneAuslandZu(personen: Personenanlagen[], dateien: readonly Auslandsa
   }
 }
 
+/** Die Datei zur Anlage AV gilt für die ganze Erklärung. Personen und Kinder müssen dieselben sein, sonst stimmen Höchstbetrag und Zulagen nicht. */
+function pruefeAltersvorsorge(a: Einkommensteuerangaben, dateien: readonly AnlageAvAngaben[], fehler: string[]): AnlageAvAngaben | null {
+  if (dateien.length > 1) fehler.push("Es ist nur eine Datei zur Anlage AV möglich. Sie gilt für alle Personen der Erklärung.");
+  const [av] = dateien;
+  if (!av) return null;
+  if (av.jahr !== a.jahr) fehler.push(`Die Einkommensteuerdatei ist für ${a.jahr}, die Datei zur Anlage AV für ${av.jahr}.`);
+  if (av.veranlagung !== a.veranlagung) fehler.push(`In der Datei zur Anlage AV steht als „veranlagung“ „${av.veranlagung}“, in der Einkommensteuerdatei „${a.veranlagung}“.`);
+  if (av.personen.length !== a.personen.length || av.personen.some((p, i) => p.name !== a.personen[i]?.name)) fehler.push("In der Datei zur Anlage AV müssen dieselben Personen in derselben Reihenfolge stehen wie in der Einkommensteuerdatei, auch wenn nur eine einen Vertrag hat.");
+  for (const k of a.kinder) {
+    const kind = av.kinder.find((x) => x.name === k.name);
+    if (!kind) fehler.push(`In der Datei zur Anlage AV fehlt das Kind „${k.name}“. Gibt es keine Kinderzulage, trag dort bei „zulage“ „keine“ oder „andere“ ein.`);
+    else if (kind.geboren !== k.geboren) fehler.push(`„${k.name}“ hat in der Datei zur Anlage AV einen anderen Geburtstag als in der Einkommensteuerdatei.`);
+  }
+  for (const k of av.kinder) if (!a.kinder.some((x) => x.name === k.name)) fehler.push(`Das Kind „${k.name}“ aus der Datei zur Anlage AV fehlt in der Einkommensteuerdatei.`);
+  return av;
+}
+
 /** Liest und rechnet alle Anlagen und ordnet sie den Personen zu. Keine darf fehlen oder übrig bleiben. */
-export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string[], heute: Tag): Personenanlagen[] {
+export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string[], heute: Tag): { personen: Personenanlagen[]; altersvorsorge: AnlageAvAngaben | null } {
   const g = lies(texte, a.jahr, heute);
   const fehler: string[] = [];
   pruefeDoppelt(a, g, fehler);
@@ -285,9 +306,10 @@ export function ordneAnlagenZu(a: Einkommensteuerangaben, texte: readonly string
     return p;
   });
   ordneAuslandZu(ergebnis, g.ausland, a.jahr, fehler);
+  const altersvorsorge = pruefeAltersvorsorge(a, g.altersvorsorge, fehler);
   const uebrig = [...g.betrieb.map((b) => b.buchhaltung.firma.name), ...g.gewerbesteuer.map((x) => `Gewerbesteuerdatei ${x.betrieb}`), ...g.lohn.map((x) => x.name), ...g.kapital.map((x) => x.ergebnis.name), ...g.krypto.map((x) => x.name), ...g.immobilienverkauf.map((x) => x.name), ...g.vermietung.map((x) => (x.person === null ? x.objekt : `${x.objekt}, Anteil von ${x.person}`))];
   if (uebrig.length > 0) fehler.push(`Diese Anlagen gehören zu keiner Person in der Einkommensteuerdatei: ${uebrig.map((u) => `„${u}“`).join(", ")}. Prüf die Namen und den Abschnitt „anlagen“.`);
   if (ergebnis.filter((p) => p.kapital !== null).length > 1) fehler.push("Bei einer gemeinsamen Erklärung ist nur eine Datei zur Anlage KAP möglich. Haben beide Kapitalerträge, wird das nicht unterstützt.");
   if (fehler.length > 0) throw new SteuernFehler([...new Set(fehler)]);
-  return ergebnis;
+  return { personen: ergebnis, altersvorsorge };
 }

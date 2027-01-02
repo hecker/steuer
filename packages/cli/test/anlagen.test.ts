@@ -29,3 +29,22 @@ test("Anlage KAP: Text und JSON", () => {
   assert.deepEqual([a.art, a.nachzahlungCent, a.programm.version !== undefined], ["anlage-kap", 16693, true]);
   assert.match(cli("anlage-kap", join(wurzel, "beispiel/anlage-n-2026.json")).stderr, /Unbekanntes Format/);
 });
+
+test("Anlage AV: Text, JSON, Abgabe und Anschluss an die Einkommensteuer", () => {
+  const datei = join(wurzel, "beispiel/anlage-av-2025.json");
+  const { status, stdout, stderr } = cli("anlage-av", datei);
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Zulagen: 950,00 €\./);
+  assert.match(stdout, /Anlage AV +14 +306/);
+  assert.match(stdout, /bis 31\.12\.2027/);
+  assert.match(stdout, /sendet nichts/);
+  const a = JSON.parse(cli("anlage-av", datei, "--json").stdout);
+  assert.deepEqual([a.art, a.zulageCent, a.abzugCent, a.programm.version !== undefined], ["anlage-av", 95000, 216000, true]);
+  assert.match(cli("anlage-av").stderr, /Die Datei mit deinen Angaben fehlt/);
+  const neu = join(wurzel, "beispiel/anlage-av-2027.json");
+  assert.match(cli("anlage-av", neu).stdout, /Zusätzlich zur Zulage spart er 354,00 €/);
+  assert.equal(cli("abgabe", neu).status, 3); // Vordruck fehlt noch
+  const est = cli("est", ...["familie-einkommensteuer-2025.json", "familie-anlage-n-2025.json", "atelier-2025.json", "vermietung-2025.json", "anlage-av-2025.json"].flatMap((d, i) => [...(i > 0 ? ["--anlage"] : []), join(wurzel, "beispiel", d)]));
+  assert.match(est.stdout, /^Erstattung: 1\.534,00 €$/m);
+  assert.match(est.stdout, /Es bleibt bei der Zulage/);
+});

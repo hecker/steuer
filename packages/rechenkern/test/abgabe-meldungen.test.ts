@@ -5,9 +5,9 @@ import { test } from "node:test";
 import { GEPRUEFTE_FORMATE, NICHT_GEPRUEFTE_FORMATE } from "../src/abgabe/abgabe.ts";
 import { HINWEISFELDER, OFFENE_FELDER, sammleMeldungen } from "../src/abgabe/meldungen.ts";
 import {
-  type Abgabeeingabe, type Buchhaltung, SteuernFehler, bereiteOffenlegungVor, berechneAnlageKap, berechneAnlageN, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneAuskunft, berechneEinkommensteuer, berechneEuer,
+  type Abgabeeingabe, type Buchhaltung, SteuernFehler, bereiteOffenlegungVor, berechneAnlageAv, berechneAnlageKap, berechneAnlageN, berechneAnlageV, berechneAnlagenV, berechneAnteilstausch, berechneAuskunft, berechneEinkommensteuer, berechneEuer,
   berechneFeststellung, berechneGewerbesteuererklaerung, berechneGmbh, berechneHolding, berechneImmobilienverkauf, berechneJahreserklaerung, berechneKrypto, berechneSchenkung, berechneVoranmeldung, berechneZusammenfassendeMeldung, leseAbschlussangaben,
-  leseAnlageKap, leseAnlageN, leseBuchhaltung, leseEinkommensteuer, leseFeststellung, leseGewerbesteuerangaben, leseGrundlage, leseHolding, leseVermietung, leseVermietungen, pruefeAbgabe, umfang,
+  leseAnlageAv, leseAnlageKap, leseAnlageN, leseBuchhaltung, leseEinkommensteuer, leseFeststellung, leseGewerbesteuerangaben, leseGrundlage, leseHolding, leseVermietung, leseVermietungen, pruefeAbgabe, umfang,
 } from "../src/index.ts";
 
 const beispiele = resolve(import.meta.dirname, "../../../beispiel");
@@ -40,6 +40,7 @@ const FAELLE: Fall[] = [
   { dateien: ["vermietung-2025.json"], rechne: ([v]) => [berechneAnlageV(leseVermietung(v!))] },
   { dateien: ["vermietungen-2025.json"], rechne: ([v]) => [berechneAnlagenV(leseVermietungen(v!))] },
   { dateien: ["anlage-n-2026.json"], rechne: ([n]) => [berechneAnlageN(leseAnlageN(n!))] },
+  { dateien: ["anlage-av-2025.json"], rechne: ([a]) => [berechneAnlageAv(leseAnlageAv(a!))] },
   { dateien: ["anlage-kap-2026.json"], rechne: ([k]) => [berechneAnlageKap(leseAnlageKap(k!))] },
   { dateien: ["krypto-2026.json"], mehr: { jahr: 2026 }, rechne: ([k]) => [berechneKrypto(k!, 2026, HEUTE)] },
   { dateien: ["anteilstausch-2026.json"], rechne: ([t]) => [berechneAnteilstausch(t!, HEUTE)] },
@@ -53,7 +54,7 @@ const FAELLE: Fall[] = [
 /** Felder mit Texten, die keine Meldung sind: Nummern, Namen, Rechenwege und Anleitungen. Ein neues Feld gehört hierher oder nach src/abgabe/meldungen.ts. */
 const KEINE_MELDUNG = [
   "nichtUnterstuetzt", "nachrichtlich", "anlageverzeichnis", "aveuer", "gwgVerzeichnis", "rechenweg", "buchungen", "gruende", "anhang", "schritte", "vorschriften", "passend", "kennzahlen", "hebtSichAuf", "erklaerung", "abweichend", "anteile", "abgaenge", "gemischteGeraete", "beteiligungen",
-  "kinder", "pflichtgruende", "eintragungen", "zellen", "auslandsrechnungen", "voranmeldungen", "ausstehendeEinlagen", "verteilung", "typischeFehler", "stichtage", "weg", "antragsteller", "immobilien", "termine", "folgen",
+  "kinder", "kinderzulagen", "pflichtgruende", "eintragungen", "zellen", "auslandsrechnungen", "voranmeldungen", "ausstehendeEinlagen", "verteilung", "typischeFehler", "stichtage", "weg", "antragsteller", "immobilien", "termine", "folgen",
   "ausland", "anrechnungen", "anrechnung", "annahmen", "rechnungen", "zukaeufe", "bewegungen", "abgegrenzt", "darlehen", "quellen", "arten", "einzeln", "anlagen",
   // Teile davon stehen schon unter „offen“ und „hinweise“.
   "nichtZugeordnet", "gewinnhinweise",
