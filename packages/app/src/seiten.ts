@@ -8,6 +8,7 @@ import { fuehrtBuecher } from "./buecher.ts";
 import type { Bestand, Betrieb, Datei, Frage, Holding, Kaputt, Schenkung, Tausch } from "./daten.ts";
 import { tageVon } from "./filter.ts";
 import { type Html, html } from "./html.ts";
+import { weitergabe } from "./tabelle.ts";
 import { ABGANG, STAND } from "./worte.ts";
 
 export interface Rahmen {
@@ -502,6 +503,7 @@ ${abschnitt("Was nicht stimmt", html`<div data-fremd>${punkte(z.fehler)}</div>`)
   const ergebnis = v.vorauszahlungCent;
   const { heute } = r.bestand;
   return geruest(r, titel, d, "/umsatzsteuer", html`${titelblock(titel, html`${STAND[z.stand]}${z.stand === "laeuft" || z.stand === "kommt" ? ". Die Zahlen sind vorläufig." : null}`)}${wahl}
+${weitergabe(r, d, "voranmeldung", z.zeitraum.schluessel)}
 ${klaerung(d)}
 ${abschnitt(ergebnis > 0 ? "Zu zahlen" : ergebnis < 0 ? "Erstattung" : "Ergebnis", html`<p class="gross">${geld(ergebnis, `${feld}.vorauszahlungCent`, alsText(Math.abs(ergebnis)))}</p>
 ${v.frist
@@ -580,6 +582,7 @@ ${abschnitt("Warum", html`<div data-fremd>${punkte(d.euerFehler)}</div>`)}`);
   }
   const wort = e.gewinnCent >= 0 ? "Gewinn" : "Verlust";
   return geruest(r, wort, d, "/gewinn", html`${titelblock(`${wort} ${d.jahr}`, html`Einnahmenüberschussrechnung (EÜR)${vorlaeufig(d, r.bestand.heute) && ". Vorläufig, das Jahr läuft noch."}`)}
+${weitergabe(r, d, "euer")}
 ${abschnitt(wort, html`<p class="gross">${geld(e.gewinnCent, "euer.gewinnCent", alsText(Math.abs(e.gewinnCent)))}</p><p>Es zählt, was in diesem Jahr bezahlt wurde.${d.buchhaltung.firma.umsatzsteuer !== "kleinunternehmer" && " Die Umsatzsteuer ist dabei Einnahme und Ausgabe."}</p>`)}
 ${jahresvergleich(r, d)}
 ${d.verlauf && abschnitt("Monat für Monat", monatstabelle(d, d.verlauf), "monate")}
@@ -674,6 +677,7 @@ export function holding(r: Rahmen, d: Holding): Html {
   const { heute } = r.bestand;
   const wort = a.jahresergebnisCent >= 0 ? "Jahresüberschuss" : "Jahresfehlbetrag";
   return geruest(r, "Holding", d, "/datei", html`${titelblock(`Jahresabschluss ${d.jahr}`, heute <= `${d.jahr}-12-31` ? "Vorläufig, das Jahr läuft noch." : null)}
+${weitergabe(r, d, "abschluss")}
 ${abschnitt("Nächster Schritt", aufgabenblock([d], heute, null))}
 ${schaetzungsblock(d.schaetzungen)}
 ${d.fragen.length > 0 && abschnitt("Offene Fragen", fragenliste(d.fragen))}

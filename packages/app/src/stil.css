@@ -770,6 +770,15 @@ td.zahl {
   }
 }
 
+.nur-drucken {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 1.5cm;
+}
+
 @media print {
   .kopf nav,
   .wahl,
@@ -786,8 +795,29 @@ td.zahl {
     font-size: 10pt;
   }
 
+  .nur-drucken {
+    display: block;
+  }
+
+  .klein {
+    font-size: 8.5pt;
+  }
+
   section {
     padding-block: 0.6rem;
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+
+  /* Auf jeder Seite stehen die Namen der Spalten, die Summe nur am Ende. */
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-row-group;
   }
 
   tr,

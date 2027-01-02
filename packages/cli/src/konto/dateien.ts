@@ -5,6 +5,7 @@ import { KEINE_ANGABEN, type Kontoabgleich, type Kontoangaben, type Kontoauszug,
 import { Lesefehler, ausFreigabe, eingabepfad } from "@steuern/umgebung";
 import { leseCamt } from "./camt.ts";
 import { leseCsv } from "./csv.ts";
+import { istXlsx, leseXlsx } from "./xlsx.ts";
 import { HOECHSTENS_ZWECK, saeubere, zuLang } from "./text.ts";
 
 /** Die Deutsche Kreditwirtschaft empfiehlt höchstens 20 MB je CAMT-Datei (Anlage 3, Version 26.11, Kapitel 7). */
@@ -57,9 +58,15 @@ function auszuege(datei: string, angaben: Kontoangaben): Kontoauszug[] {
   const quelle = saeubere(basename(datei), 80);
   const inhalt = bytes(datei);
   const anfang = new TextDecoder("latin1").decode(inhalt.subarray(0, 200)).replace(/^ï»¿/, "").trimStart();
+  // So beginnen die alten Excel-Dateien (.xls) und solche mit Passwort.
+  if (anfang.startsWith("\u00d0\u00cf\u0011\u00e0")) throw new SteuernFehler(`${quelle}: Das ist eine alte Excel-Datei (.xls) oder eine mit Passwort. Bitte in Excel ohne Passwort als .xlsx speichern.`);
+  if (istXlsx(inhalt)) {
+    if (angaben.excel === null) throw new SteuernFehler(`${quelle}: Das ist eine Excel-Datei. Beschreibe ihre Spalten unter „excel“ und gib die Datei mit --angaben an. Das Programm rät sie nicht. Anleitung: docs/kontoabgleich.md`);
+    return [leseXlsx(inhalt, angaben.excel, quelle)];
+  }
   if (anfang.startsWith("PK\u0003\u0004")) throw new SteuernFehler(`${quelle}: Das ist eine ZIP-Datei. Bitte zuerst entpacken und die Dateien darin angeben.`);
-  if (anfang.startsWith("%PDF")) throw new SteuernFehler(`${quelle}: PDF wird nicht gelesen. Bitte bei der Bank als CAMT.053 oder CSV herunterladen. Gibt es nur ein PDF, lass es in eine Datei übertragen, die das Programm prüft. Anleitung: docs/auszugsdatei.md`);
-  if (/^(\{1:|:20:)/.test(anfang)) throw new SteuernFehler(`${quelle}: Das sieht nach MT940 aus und wird nicht unterstützt. Bitte bei der Bank als CAMT.053 oder CSV herunterladen.`);
+  if (anfang.startsWith("%PDF")) throw new SteuernFehler(`${quelle}: PDF wird nicht gelesen. Bitte bei der Bank als CAMT.053, CSV oder Excel herunterladen. Gibt es nur ein PDF, lass es in eine Datei übertragen, die das Programm prüft. Anleitung: docs/auszugsdatei.md`);
+  if (/^(\{1:|:20:)/.test(anfang)) throw new SteuernFehler(`${quelle}: Das sieht nach MT940 aus und wird nicht unterstützt. Bitte bei der Bank als CAMT.053, CSV oder Excel herunterladen.`);
   if (anfang.startsWith("<")) return leseCamt(utf8(inhalt, quelle), quelle);
   if (anfang.startsWith("{")) return [ausJson(utf8(inhalt, quelle), quelle)];
   if (angaben.csv === null) {
@@ -73,7 +80,7 @@ export function gleicheDateienAb(buchungen: string, dateien: readonly string[], 
   const angaben = angabendatei === undefined ? KEINE_ANGABEN : leseKontoangaben(utf8(bytes(angabendatei), saeubere(basename(angabendatei), 80)));
   const ergebnis = gleicheKontoAb(buchhaltung, dateien.flatMap((d) => auszuege(d, angaben)), angaben);
   const namen = new Set(dateien.map((d) => saeubere(basename(d), 80)));
-  for (const { datei } of angaben.csv?.auszuege ?? []) {
+  for (const { datei } of [...(angaben.csv?.auszuege ?? []), ...(angaben.excel?.auszuege ?? [])]) {
     if (!namen.has(saeubere(datei, 80))) ergebnis.hinweise.push(`Unter „auszuege“ steht „${saeubere(datei, 80)}“, diese Datei ist hier nicht dabei. Ihre Kontostände sind nicht geprüft. Ist der Name richtig geschrieben?`);
   }
   ergebnis.hinweise.push(...hinweise);

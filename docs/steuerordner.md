@@ -56,7 +56,9 @@ pnpm -s steuern export ~/Steuerunterlagen/2026/buchungen-2026.json --teil felder
 - **stammdaten**: die Angaben zu Betrieb und Jahr
 - **felder**: was jede Spalte bedeutet
 
-Die CSV-Dateien haben UTF-8, Semikolon, Dezimalkomma und Anführungszeichen um jede Angabe. Öffne sie nicht in einer Tabellenkalkulation, um sie danach wieder zu speichern: Dabei ändern sich oft Nummern und Tage.
+Die CSV-Dateien haben UTF-8, Semikolon, Dezimalkomma und Anführungszeichen um jede Angabe. Öffne sie nicht in einer Tabellenkalkulation, um sie danach wieder zu speichern: Dabei ändern sich oft Nummern und Tage. Beginnt ein Text mit `=`, `+`, `-` oder `@`, steht ein `'` davor, damit ihn kein Programm als Formel ausführt.
+
+Zum Ansehen in Excel gibt es dieselben Daten mit `--tabelle <datei.xlsx>`, siehe [Tabellen](tabellen.md).
 
 Frag die prüfende Person vorher, welches Format sie möchte. Eine `index.xml` für die Prüfsoftware der Finanzämter erzeugt das Programm nicht. In einer Außenprüfung ausprobiert ist der Export noch nicht. Übergeben musst du die Dateien selbst. Nimm nur die Jahre, die in der Prüfungsanordnung stehen.
 

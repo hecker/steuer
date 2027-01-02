@@ -6,3 +6,4 @@ export { pluginsOrdner } from "./plugin.ts";
 export { KEIN_EIGENER_BETRAG, REGELANFANG } from "./regel.ts";
 export { type Fehlerhaft, type Stand, ermittleStand, fehlerhaftText, standText } from "./stand.ts";
 export { type Sammlung, sammle, sammleAusEingabe } from "./sammlung.ts";
+export { type Zip, Zipfehler, leseZip, packeZip } from "./zip.ts";

@@ -54,11 +54,15 @@ export async function starte(t: TestContext, ordner: string, heute = "2026-10-05
 /** Besucht alle Seiten, die über Verweise erreichbar sind. */
 export async function alleSeiten(app: App): Promise<Map<string, string>> {
   const seiten = new Map<string, string>();
+  const besucht = new Set<string>();
   const offen = ["/"];
   for (let pfad = offen.pop(); pfad !== undefined; pfad = offen.pop()) {
-    if (seiten.has(pfad)) continue;
+    if (besucht.has(pfad)) continue;
+    besucht.add(pfad);
     const { status, text } = await app.seite(pfad);
     if (status !== 200) throw new Error(`${pfad}: ${status}`);
+    // Eine Excel-Datei ist keine Seite. Dass der Verweis geht, ist hier schon geprüft.
+    if (pfad.startsWith("/tabelle?")) continue;
     seiten.set(pfad, text);
     for (const [, ziel = ""] of text.matchAll(/<a [^>]*?href="([^"]+)"/g)) if (ziel.startsWith("./")) offen.push(ziel.slice(1).replaceAll("&amp;", "&"));
   }

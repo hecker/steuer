@@ -2,7 +2,7 @@
 
 Manche Auszüge gibt es nur als PDF, oft den der Kreditkarte. Das Programm liest kein PDF. Dein KI-Agent oder du selbst überträgst den Auszug in eine kleine Datei. Das Programm prüft dann, ob sie aufgeht, und [gleicht sie mit den Buchungen ab](kontoabgleich.md).
 
-Gibt es den Auszug auch als CAMT.053 oder CSV, nimm das: Dort kann sich niemand vertippen. Dasselbe Format entsteht, wenn du [Umsätze aus Qonto oder Stripe holst](abruf.md).
+Gibt es den Auszug auch als CAMT.053, CSV oder Excel-Datei, nimm das: Dort kann sich niemand vertippen. Dasselbe Format entsteht, wenn du [Umsätze aus Qonto oder Stripe holst](abruf.md).
 
 ```json
 {

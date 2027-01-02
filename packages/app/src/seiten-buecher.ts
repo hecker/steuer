@@ -6,6 +6,7 @@ import { type Buchfuehrend, jahrVonDatei, ladeBuecher, monateBis, quelleVon, tag
 import { type Betrieb, ordnerVon } from "./daten.ts";
 import { type Html, html } from "./html.ts";
 import { MONATE, type Rahmen, abschnitt, adresse, belegadresse, buchungsadresse, datum, geld, geruest, nichtEnthalten, punkte, titelblock } from "./seiten.ts";
+import { weitergabe } from "./tabelle.ts";
 
 const ANSICHTEN = { uebersicht: "Übersicht", saldenliste: "Saldenliste", journal: "Journal", belege: "Belege", umsatzsteuer: "Umsatzsteuer" } as const;
 type Ansicht = keyof typeof ANSICHTEN;
@@ -184,6 +185,7 @@ ${abschnitt("Warum", html`<div data-fremd>${punkte(fehler)}</div>${!fehlt && sta
   const falsch = b.pruefungen.filter((p) => p.stand === "passt-nicht").length;
   return geruest(r, titel, d, "/buecher", html`${titelblock(titel, unterzeile(o, b))}
 ${standwahl(o)}${ansichtwahl(o, ansicht)}
+${weitergabe(r, d, "buecher", stand)}
 ${herkunft(o)}
 ${falsch > 0 && html`<p class="warnung"><a href="${ziel(o)}#pruefungen">${falsch === 1 ? "Eine Prüfung passt" : `${falsch} Prüfungen passen`} nicht.</a> Bis das geklärt ist, verlass dich nicht auf diese Zahlen.</p>`}
 ${schaetzungen.length > 0 && abschnitt("Geschätzte Angaben", html`<p class="warnung">Vorläufig: Diese Zahlen beruhen auch auf Schätzungen.</p><div data-fremd>${punkte(schaetzungen.map((s) => `${s.pfad}: ${schaetzungText(s)}`))}</div>`, "schaetzungen")}

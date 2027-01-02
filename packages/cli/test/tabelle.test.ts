@@ -1,0 +1,143 @@
+/** `--tabelle`: In der Datei stehen dieselben Zahlen wie in der Ausgabe. */
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+import { NUR_ORDNER, leseZip } from "@steuern/umgebung";
+import { type Element, kinder, leseXml } from "../src/konto/xml.ts";
+
+const wurzel = resolve(import.meta.dirname, "../../..");
+const b = (name: string): string => join(wurzel, "beispiel", name);
+const neu = (): string => mkdtempSync(join(tmpdir(), "steuern-tabelle-"));
+const cli = (args: readonly string[], env: Record<string, string> = {}) => spawnSync(process.execPath, [join(wurzel, "packages/cli/src/main.ts"), ...args], { encoding: "utf8", cwd: wurzel, env: { ...process.env, ...env }, maxBuffer: 1e9 });
+const ok = (args: readonly string[]): string => {
+  const { status, stdout, stderr } = cli(args);
+  assert.equal(status, 0, stderr);
+  return stdout;
+};
+
+type Blatt = { name: string; zeilen: string[][] };
+function liesXlsx(pfad: string): Blatt[] {
+  const z = leseZip(readFileSync(pfad), 1e9);
+  const xml = (n: string): Element => leseXml(z.lies(n)?.toString() ?? "");
+  return kinder(kinder(xml("xl/workbook.xml"), "sheets")[0], "sheet").map((s, i) => ({
+    name: s.attribute["name"] ?? "",
+    zeilen: kinder(kinder(xml(`xl/worksheets/sheet${i + 1}.xml`), "sheetData")[0], "row").map((r) => kinder(r, "c").map((c) => c.kinder[0]?.name === "is" ? c.kinder[0].kinder[0]?.text ?? "" : c.kinder[0]?.text ?? "")),
+  }));
+}
+const cent = (t: string | undefined): number => Math.round(Number(t) * 100);
+const blatt = (m: readonly Blatt[], name: string): string[][] => m.find((x) => x.name === name)?.zeilen ?? assert.fail(`Blatt „${name}“ fehlt: ${m.map((x) => x.name).join(", ")}`);
+
+test("euer: jede Zeile aus dem Ergebnis, als Excel und als CSV", () => {
+  const o = neu();
+  const args = ["euer", b("atelier-2025.json")];
+  const e = JSON.parse(ok([...args, "--json"]));
+  ok([...args, "--tabelle", join(o, "euer.xlsx")]);
+  ok([...args, "--tabelle", join(o, "euer.csv")]);
+  const x = blatt(liesXlsx(join(o, "euer.xlsx")), "EÜR").slice(4);
+  const soll = [...e.einnahmen, e.summeEinnahmen, ...e.ausgaben, e.summeAusgaben, ...e.ergebnis, ...e.nachrichtlich, ...e.aveuer].map((p: any) => [String(p.zeile), p.kennzahl, p.betragCent]);
+  assert.deepEqual(x.map((z) => [z[1], z[2], cent(z[4])]), soll);
+  const csv = readFileSync(join(o, "euer-euer.csv"), "utf8").split("\r\n").slice(5, -1);
+  assert.deepEqual(csv.map((z) => Number(z.split(";").at(-1)?.replace(",", ""))), soll.map((z) => z[2]));
+});
+
+test("ustva: Kennzahlen gleich, laufender Zeitraum und Schätzung stehen als vorläufig in der Datei", () => {
+  const o = neu();
+  const args = ["ustva", b("atelier-2026.json"), "--zeitraum", "2026-Q1"];
+  const v = JSON.parse(ok([...args, "--json"]));
+  ok([...args, "--tabelle", join(o, "u.xlsx")]);
+  const x = blatt(liesXlsx(join(o, "u.xlsx")), "Voranmeldung");
+  assert.deepEqual(x.slice(4, 4 + v.positionen.length).map((z) => [z[0], cent(z[3])]), v.positionen.map((p: any) => [p.kennzahl, p.betragCent]));
+  const d = JSON.parse(readFileSync(b("atelier-2026.json"), "utf8"));
+  d.buchungen.find((y: any) => typeof y.netto === "string").schaetzungen = [{ felder: ["netto"], grund: "Beleg fehlt", grundlage: "Vorjahr", ersetztDurch: "Rechnung" }];
+  writeFileSync(join(o, "d.json"), JSON.stringify(d));
+  const text = ok(["euer", join(o, "d.json"), "--tabelle", join(o, "s.csv")]);
+  assert.match(text, /VORLÄUFIG, NICHT ABGEBEN/);
+  const dateien = readdirSync(o).filter((n) => n.startsWith("s-"));
+  assert.ok(dateien.length >= 2);
+  for (const n of dateien) assert.match(readFileSync(join(o, n), "utf8"), /^.*\r\n"VORLÄUFIG, NICHT ABGEBEN: [^"]*1 Angabe ist geschätzt/);
+});
+
+test("gmbh und holding: Bilanz geht auf beiden Seiten auf, mit den Summen aus dem Ergebnis", () => {
+  const o = neu();
+  for (const [name, args] of [["g", ["gmbh", b("gmbh-2026.json"), "--angaben", b("gmbh-abschluss-2026.json")]], ["h", ["holding", b("holding-2026.json")]]] as const) {
+    const a = JSON.parse(ok([...args, "--json"]));
+    ok([...args, "--tabelle", join(o, `${name}.xlsx`)]);
+    const m = liesXlsx(join(o, `${name}.xlsx`));
+    const bilanz = blatt(m, "Bilanz").slice(4);
+    assert.deepEqual(bilanz.filter((z) => z.includes("Summe")).map((z) => cent(z.at(-1))), [a.bilanz.summeCent, a.bilanz.summeCent]);
+    for (const seite of ["Vermögen", "Kapital und Schulden"]) assert.equal(bilanz.filter((z) => z[0] === seite && !z.includes("Summe")).reduce((s, z) => s + cent(z.at(-1)), 0), a.bilanz.summeCent);
+    assert.ok(blatt(m, "Gewinn und Verlust").some((z) => cent(z.at(-1)) === a.jahresergebnisCent));
+    assert.ok(blatt(m, "Journal").length > 5);
+  }
+});
+
+test("buecher: Saldenliste und Journal wie im Ergebnis", () => {
+  const o = neu();
+  const args = ["buecher", b("gmbh-2026.json"), "--angaben", b("gmbh-abschluss-2026.json")];
+  const a = JSON.parse(ok([...args, "--json"]));
+  ok([...args, "--tabelle", join(o, "b.xlsx")]);
+  const m = liesXlsx(join(o, "b.xlsx"));
+  assert.equal(blatt(m, "Journal").length - 4, a.journal.length);
+  const salden = blatt(m, "Saldenliste").slice(4, 4 + a.konten.length);
+  assert.deepEqual(salden.map((z) => [z[0], cent(z.at(-1))]), a.konten.map((k: any) => [k.konto, k.endeCent]));
+});
+
+test("belege und export", () => {
+  const o = neu();
+  const datei = b("steuerordner/2026/buchungen-2026.json");
+  ok(["belege", datei, "--tabelle", join(o, "b.xlsx")]);
+  ok(["export", datei, "--tabelle", join(o, "e.xlsx")]);
+  assert.equal(blatt(liesXlsx(join(o, "e.xlsx")), "Buchungen").length - 4, 21);
+  assert.ok(liesXlsx(join(o, "b.xlsx"))[0]?.zeilen.length);
+});
+
+test("Schreibt nie über etwas, nie in das Programm, nie im Lesebetrieb, und nie neben eine zweite Ausgabe", () => {
+  const o = neu();
+  const args = ["euer", b("atelier-2025.json"), "--tabelle"];
+  writeFileSync(join(o, "da.xlsx"), "meins");
+  writeFileSync(join(o, "c-hinweise.csv"), "meins");
+  for (const [ziel, muster, status] of [
+    [join(o, "da.xlsx"), /überschreibt nichts/, 1], [join(o, "c.csv"), /überschreibt nichts/, 1], [join(wurzel, "x.xlsx"), /gehört zum Programm/, 1],
+    [join(o, "fehlt/x.xlsx"), /gibt es nicht/, 1], [join(o, "x.pdf"), /\.xlsx oder \.csv/, 2],
+  ] as const) {
+    const r = cli([...args, ziel]);
+    assert.equal(r.status, status, ziel);
+    assert.match(r.stderr, muster);
+  }
+  assert.equal(readFileSync(join(o, "da.xlsx"), "utf8"), "meins");
+  // Kein halbes Ergebnis
+  assert.equal(existsSync(join(o, "c-euer.csv")), false);
+  assert.equal(cli([...args, join(o, "x.xlsx"), "--json"]).status, 2);
+  assert.equal(cli(["zm", b("eu-kunden-2026.json"), "--zeitraum", "2026-Q1", "--tabelle", join(o, "x.xlsx")]).status, 2);
+  assert.notEqual(cli([...args, join(o, "x.xlsx")], { [NUR_ORDNER]: wurzel }).status, 0);
+  assert.equal(existsSync(join(o, "x.xlsx")), false);
+});
+
+test("Offenes steht in jeder Tabelle: „Bitte klären“ und Fragen neben der Datei", () => {
+  const o = neu();
+  const vorspann = (args: readonly string[], n: string): string => { ok([...args, "--tabelle", join(o, n)]); return liesXlsx(join(o, n))[0]?.zeilen[1]?.[0] ?? ""; };
+  const d = JSON.parse(readFileSync(b("atelier-2025.json"), "utf8"));
+  writeFileSync(join(o, "d.json"), JSON.stringify(d));
+  const datei = join(o, "d.json");
+  const wege: [string, string[]][] = [["e", ["euer", datei]], ["u", ["ustva", datei, "--zeitraum", "2025-Q1"]], ["x", ["export", datei]], ["b", ["belege", datei]]];
+  for (const [n, args] of wege) assert.doesNotMatch(vorspann(args, `${n}0.xlsx`), /offene Punkte/, n);
+  // Die Frage zu einem späteren Zeitraum hält die Voranmeldung nicht auf, ein anderes Jahr gar nichts.
+  writeFileSync(join(o, "offene-punkte-2024.md"), "- [ ] Altes Jahr\n");
+  writeFileSync(join(o, "offene-punkte.md"), "- [x] erledigt\n- [ ] 2025-Q3: Wofür war die Fahrt?\n");
+  for (const [n, args] of wege) (n === "u" ? assert.doesNotMatch : assert.match)(vorspann(args, `${n}1.xlsx`), /VORLÄUFIG.*offene Punkte/, n);
+  const hinweise = blatt(liesXlsx(join(o, "e1.xlsx")), "Hinweise");
+  assert.deepEqual(hinweise.filter((z) => z[0] === "Offen"), [["Offen", "2025-Q3: Wofür war die Fahrt?"]]);
+  writeFileSync(join(o, "h.json"), readFileSync(b("holding-2026.json")));
+  for (const [n, args] of [["h", ["holding", join(o, "h.json")]], ["k", ["buecher", join(o, "h.json")]]] as const) assert.match(vorspann(args, `${n}.xlsx`), /offene Punkte/, n);
+});
+
+test("Kennzahl 81 steht wie im Formular in vollen Euro, und eine Datei braucht einen Namen", () => {
+  const o = neu();
+  ok(["ustva", b("atelier-2025.json"), "--zeitraum", "2025-Q1", "--tabelle", join(o, "u.csv")]);
+  const zeile = readFileSync(join(o, "u-voranmeldung.csv"), "utf8").split("\r\n").find((z) => z.startsWith("81;") || z.startsWith('"81"')) ?? assert.fail("Kennzahl 81 fehlt");
+  assert.match(zeile, /;\d+;[\d]+,\d{2}$/);
+  assert.match(cli(["euer", b("atelier-2025.json"), "--tabelle", join(o, ".xlsx")]).stderr, /fehlt ein Name/);
+});

@@ -4,6 +4,7 @@ import { type IncomingMessage, type Server, type ServerResponse, createServer } 
 import type { AddressInfo } from "node:net";
 import type { Tag } from "@steuern/rechenkern";
 import type { Stand } from "@steuern/umgebung";
+import { tabelle } from "./tabelle.ts";
 import { liesBeleg } from "./beleg.ts";
 import { fuehrtBuecher, standAus } from "./buecher.ts";
 import { ladeBestand } from "./daten.ts";
@@ -97,8 +98,13 @@ function seite(einstellungen: Einstellungen, weg: string, suche: URLSearchParams
   if (weg === "/" && !einzige) return gut(startseite(r, fristenblock(r.bestand)));
   // Der Name aus der Adresse wird nur verglichen, nie geöffnet.
   const d = weg === "/" ? einzige : r.bestand.dateien.find((x) => x.pfad === suche.get("datei"));
-  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung", "/elster", "/herkunft", "/buecher", "/konto", "/depot"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
+  if (!["/", "/datei", "/umsatzsteuer", "/gewinn", "/offen", "/buchungen", "/buchung", "/elster", "/herkunft", "/buecher", "/konto", "/depot", "/tabelle"].includes(weg)) return fehlt("Diese Seite gibt es nicht.");
   if (!d) return fehlt("Diese Datei liegt nicht mehr im Ordner.");
+  if (weg === "/tabelle") {
+    const t = tabelle(r, d, suche.get("art") ?? "", suche.get("teil") ?? "");
+    if (!t) return fehlt("Diese Tabelle gibt es in der Datei nicht.");
+    return { status: 200, inhalt: { typ: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes: t.bytes }, kopf: { "Content-Disposition": `attachment; filename="${t.name}"` } };
+  }
   if (weg === "/buecher" || weg === "/konto") {
     if (!fuehrtBuecher(d)) return fehlt("Bücher gibt es nur bei GmbH und UG, und erst nach dem Jahr der Gründung.");
     const stand = standAus(d, r.bestand.heute, suche.get("stand"));

@@ -49,7 +49,7 @@ In der Ablage liegt `belegliste.json`. Sie hält zu jedem Beleg Nummer, Namen, a
 pnpm steuern belege ~/Steuerunterlagen/2026/buchungen-2026.json --auszug ~/Steuerunterlagen/2026/auszug-2026-03.xml
 ```
 
-`--auszug` geht mehrmals, bei CSV kommt `--angaben` dazu, beides wie beim [Kontoabgleich](kontoabgleich.md). Ohne Auszug verbindet der Befehl nur Buchungen und Belege.
+`--auszug` geht mehrmals, bei CSV und Excel kommt `--angaben` dazu, beides wie beim [Kontoabgleich](kontoabgleich.md). Ohne Auszug verbindet der Befehl nur Buchungen und Belege.
 
 Zuerst stehen die Lücken:
 
