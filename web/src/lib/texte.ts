@@ -16,14 +16,6 @@ const de = {
   gestaltung: 'Gestaltung',
   impressum: 'Impressum',
   datenschutz: 'Datenschutz',
-  statistik: {
-    name: 'Statistik',
-    frage: 'Dürfen wir deinen Besuch mit PostHog messen und aufzeichnen, um die Seite zu verbessern? Zugriff aus den USA ist möglich, Widerruf ganz unten.',
-    ja: 'Ja',
-    nein: 'Nein',
-    ausschalten: 'Statistik ausschalten',
-    aus: 'Statistik ist aus',
-  },
   kopf: {
     starten: 'Mit deinem KI-Agenten starten',
     oeffnen: (name: string) => `In ${name} öffnen`,
@@ -70,14 +62,6 @@ const en: typeof de = {
   gestaltung: 'Design (German)',
   impressum: 'Legal notice (German)',
   datenschutz: 'Privacy (German)',
-  statistik: {
-    name: 'Statistics',
-    frage: 'May we use PostHog to measure and record your visit, so we can improve the site? It may be accessed from the US. You can withdraw at the bottom of the page.',
-    ja: 'Yes',
-    nein: 'No',
-    ausschalten: 'Turn statistics off',
-    aus: 'Statistics are off',
-  },
   kopf: {
     starten: 'Start with your AI agent',
     oeffnen: (name) => `Open in ${name}`,

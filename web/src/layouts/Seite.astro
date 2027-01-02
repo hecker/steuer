@@ -18,6 +18,8 @@ interface Props {
 
 const { titel, beschreibung, sprache = 'de', noindex = false, vorschau = 'start', artikel } = Astro.props
 const t = texte[sprache]
+/** Die Datenschutzseite gibt es nur auf Deutsch. Deshalb fragt und misst die englische Seite nicht, auch nicht nach einem früheren Ja. */
+const misst = sprache === 'de'
 const pfad = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1')
 const canonical = new URL(pfad, Astro.site).href
 const vorschaubild = new URL(`/vorschau/${vorschau}.png`, Astro.site).href
@@ -74,7 +76,7 @@ const fontFace = `@font-face{font-family:Geist;src:url(${schrift}) format("woff2
   </head>
   <body>
     <a class="sprung" href="#inhalt">{t.sprung}</a>
-    <Statistik sprache={sprache} />
+    {misst && <Statistik />}
     <header class="kopf">
       <a href={t.start}>{config.name}</a>
       <nav aria-label={t.menue}>
@@ -98,7 +100,7 @@ const fontFace = `@font-face{font-family:Geist;src:url(${schrift}) format("woff2
       <a href="/impressum" hreflang={hreflang}>{t.impressum}</a>
       <a href="/datenschutz" hreflang={hreflang}>{t.datenschutz}</a>
       {andere && <a href={andere.ziel} lang={andere.lang} hreflang={andere.lang}>{andere.name}</a>}
-      <span aria-live="polite"><button type="button" class="statistik-schalter" hidden></button></span>
+      {misst && <span aria-live="polite"><button type="button" class="statistik-schalter" hidden></button></span>}
     </footer>
   </body>
 </html>

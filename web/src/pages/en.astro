@@ -2,6 +2,7 @@
 import Abschnitt from '../components/Abschnitt.astro'
 import Auftrag from '../components/Auftrag.astro'
 import Daten from '../components/Daten.astro'
+import FehlerhafteVersionen from '../components/FehlerhafteVersionen.astro'
 import Kopf from '../components/kopf/Kopf.astro'
 import { config } from '../config'
 import Seite from '../layouts/Seite.astro'
@@ -39,6 +40,8 @@ const { auftrag, grenzen } = texte.en
     </p>
   </Kopf>
 
+  <FehlerhafteVersionen sprache="en" />
+
   <Abschnitt titel={auftrag.titel} id={auftrag.id}>
     <Auftrag sprache="en" />
   </Abschnitt>
@@ -52,8 +55,8 @@ const { auftrag, grenzen } = texte.en
       <div>
         <dt lang="de">EÜR</dt>
         <dd>
-          <span lang="de">Einnahmenüberschussrechnung</span>: what you earned minus what you spent. Freelancers and sole traders report
-          their profit this way.
+          <span lang="de">Einnahmenüberschussrechnung</span>: what you earned minus what you spent. Most freelancers and small sole traders
+          report their profit this way.
         </dd>
       </div>
       <div>
@@ -76,7 +79,7 @@ const { auftrag, grenzen } = texte.en
     {
       config.githubSichtbar && (
         <p>
-          Each part has its own limits. The <a href={`${config.githubUrl}/blob/main/docs/was-geht-nicht.md`} hreflang="de">full list</a> is
+          EÜR and income tax work for 2025 and 2026, the other parts also for 2027. Each part has its own limits. The <a href={`${config.githubUrl}/blob/main/docs/was-geht-nicht.md`} hreflang="de">full list</a> is
           on GitHub, in German.
         </p>
       )
@@ -95,7 +98,10 @@ const { auftrag, grenzen } = texte.en
       </div>
       <div>
         <dt>Check and file</dt>
-        <dd>The agent tells you which number goes into which field. You check it, type it into ELSTER and send it.</dd>
+        <dd>
+          For the <span lang="de">Voranmeldung</span> and the EÜR, the agent tells you the field for every number. For income tax 2026 and for a GmbH or
+          UG, you often have to find the field yourself. You check everything, type it into ELSTER and send it.
+        </dd>
       </div>
     </dl>
   </Abschnitt>
@@ -104,7 +110,7 @@ const { auftrag, grenzen } = texte.en
     <p>
       The tax laws, the forms and ELSTER are in German, and the <span lang="de">Finanzamt</span> (tax office) writes to you in German. The words
       you use there have to match exactly. That is why the program, its results and the other pages of this site are in German.
-      Your agent explains them in English and keeps the German name of every field, so you can find it in the form.
+      Your agent explains them in English and keeps the German names, so you can find them in the forms.
     </p>
   </Abschnitt>
 
@@ -124,7 +130,7 @@ const { auftrag, grenzen } = texte.en
       <div>
         <dt>Review</dt>
         <dd>
-          No tax adviser has reviewed the parts for income tax, GmbH and UG yet. Have your first return checked.
+          No tax adviser has reviewed this tool yet. Have your first return checked.
         </dd>
       </div>
       <div>

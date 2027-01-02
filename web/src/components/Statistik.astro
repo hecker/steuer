@@ -1,18 +1,15 @@
 ---
 /** Frage zur Statistik. Steht vorn im HTML, damit Tastatur und Vorlesegeräte sie zuerst finden, sperrt aber nichts. */
-import { texte, type Sprache } from '../lib/texte'
-
-const { sprache } = Astro.props as { sprache: Sprache }
-const { statistik: t, datenschutz } = texte[sprache]
 ---
 
-<div class="statistik" role="region" aria-label={t.name} data-ausschalten={t.ausschalten} data-aus={t.aus} hidden>
+<div class="statistik" role="region" aria-label="Statistik" hidden>
   <p id="statistik-frage">
-    {t.frage} <a href="/datenschutz#statistik" hreflang={sprache === 'de' ? undefined : 'de'}>{datenschutz}</a>
+    Dürfen wir deinen Besuch mit PostHog messen und aufzeichnen, um die Seite zu verbessern? Zugriff aus den USA ist möglich,
+    Widerruf ganz unten. <a href="/datenschutz#statistik">Datenschutz</a>
   </p>
   <div>
-    <button type="button" class="knopf" value="ja" aria-describedby="statistik-frage">{t.ja}</button>
-    <button type="button" class="knopf" value="nein" aria-describedby="statistik-frage">{t.nein}</button>
+    <button type="button" class="knopf" value="ja" aria-describedby="statistik-frage">Ja</button>
+    <button type="button" class="knopf" value="nein" aria-describedby="statistik-frage">Nein</button>
   </div>
 </div>
 
@@ -30,7 +27,7 @@ const { statistik: t, datenschutz } = texte[sprache]
     document.readyState === 'complete' ? spaeter() : addEventListener('load', spaeter, { once: true })
   }
 
-  const beschriften = () => (schalter.textContent = (erlaubt() ? frage.dataset.ausschalten! : frage.ariaLabel))
+  const beschriften = () => (schalter.textContent = erlaubt() ? 'Statistik ausschalten' : 'Statistik')
 
   const entscheiden = (art: Wahl) => {
     merken(art)
@@ -68,7 +65,7 @@ const { statistik: t, datenschutz } = texte[sprache]
     schalter.addEventListener('click', () => {
       if (erlaubt()) {
         entscheiden('nein')
-        schalter.textContent = frage.dataset.aus!
+        schalter.textContent = 'Statistik ist aus'
       } else {
         frage.hidden = false
         frage.querySelector('button')!.focus()

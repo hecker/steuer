@@ -209,9 +209,6 @@ test('Englische Seite: derselbe Baustein mit englischem Prompt und englischen Me
   await expect(deckel).toHaveAccessibleName(/^Sum on the beer coaster, in German: Umsatzsteuer 380/)
   await deckel.click()
   await expect(deckel).toHaveAccessibleName(/^Sum on the beer coaster, in German: Einnahmen 4200/)
-  await expect(page.getByRole('region', { name: 'Statistics' }).getByRole('button')).toHaveText(['Yes', 'No'])
-  await page.getByRole('button', { name: 'No', exact: true }).click()
-  await expect(page.locator('.statistik-schalter')).toHaveText('Statistics')
   await expect(page.locator('.fuss').getByRole('link', { name: 'Deutsch' })).toHaveAttribute('href', '/')
   if (await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches)) {
     await page.getByRole('button', { name: 'Send to your computer' }).click()
