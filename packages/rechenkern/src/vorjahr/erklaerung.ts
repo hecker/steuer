@@ -60,8 +60,8 @@ function rechneNeu(anlage: Vorjahresanlage, inhalt: string): Neu {
       const { buchhaltung, klaeren } = leseBuchhaltung(inhalt);
       const e = berechneEuer(buchhaltung);
       const alle = [...e.einnahmen, ...e.ausgaben, ...e.nachrichtlich, e.summeEinnahmen, e.summeAusgaben, ...e.ergebnis, ...e.aveuer];
-      return { name: e.firma, jahr: e.jahr, werte: // Die Wege zum Betrieb stehen im Formular ohne Minus, obwohl sie abgezogen werden.
-      karte(alle.map((p) => ({ ...p, wert: p.schluessel === "kfzWege" ? -p.betragCent : p.betragCent }))), hinweise: klaeren.length > 0 ? ["In der Buchungsdatei ist noch etwas zu klären, siehe „pruefen“. Der Vergleich ist vorläufig."] : [] };
+      // Die Wege zum Betrieb stehen im Formular ohne Minus, obwohl sie abgezogen werden.
+      return { name: e.firma, jahr: e.jahr, werte: karte(alle.map((p) => ({ ...p, wert: p.schluessel === "kfzWege" ? -p.betragCent : p.betragCent }))), hinweise: klaeren.length > 0 ? ["In der Buchungsdatei ist noch etwas zu klären, siehe „pruefen“. Der Vergleich ist vorläufig."] : [] };
     }
     case "anlage-v": {
       const v = berechneAnlageV(leseVermietung(inhalt));
