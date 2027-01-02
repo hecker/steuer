@@ -1,0 +1,46 @@
+{
+  "format": "steuern-akte/1",
+  "art": "person",
+  "name": "Jonna Felsenmeer (erfunden)",
+  "seit": null,
+  "jahre": [
+    {
+      "jahr": 2025,
+      "einkommensteuerPflicht": true,
+      "steuerberatung": false,
+      "stand": { "einkommensteuer": { "stand": "bescheid-da", "am": "2026-08-19", "geprueft": true } },
+      "vorauszahlungen": { "einkommensteuer": [] }
+    },
+    {
+      "jahr": 2026,
+      "einkommensteuerPflicht": true,
+      "steuerberatung": false,
+      "stand": { "einkommensteuer": { "stand": "fehlt" } },
+      "vorauszahlungen": { "einkommensteuer": [4] }
+    }
+  ],
+  "allesErledigtBis": "2026-12-31",
+  "abgaben": [],
+  "erledigt": [],
+  "weitere": [],
+  "zahlungen": [{ "am": "2026-05-04", "richtung": "an", "partner": "Felsenmeer Holding UG (erfunden)", "art": "darlehen", "betrag": "8000,00" }],
+  "gesamtbild": {
+    "einkuenfte": ["lohn"],
+    "anderes": [],
+    "betriebe": [{ "akte": "Felsenmeer Illustration (erfunden)", "taetigkeit": "freier-beruf", "gleichesFinanzamt": true }],
+    "firmen": [{ "akte": "Felsenmeer Holding UG (erfunden)", "art": "holding" }, { "akte": "Papierdrache GmbH (erfunden)", "art": "laufend" }],
+    "beteiligungen": [
+      { "von": "Jonna Felsenmeer (erfunden)", "an": "Felsenmeer Holding UG (erfunden)", "anteil": "100" },
+      { "von": "Felsenmeer Holding UG (erfunden)", "an": "Papierdrache GmbH (erfunden)", "anteil": "60" }
+    ],
+    "darlehen": [{ "von": "Jonna Felsenmeer (erfunden)", "an": "Felsenmeer Holding UG (erfunden)", "zinsen": false }]
+  },
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

@@ -127,6 +127,7 @@ const AUFRUFE: readonly string[][] = [
   ["erbfall", "beispiel/erbfall-einfach-2026.json", "--json"],
   ["uebersicht", "beispiel/fristen", "--json"],
   ["uebersicht", "beispiel/fristen", "--ics"],
+  ["gesamtbild", "beispiel/gesamtbild", "--jahr", "2026", "--json"],
   ["rechnung", "beispiel/e-rechnung-2026.xml", "--json"],
   ["konto", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],
   ["belege", `${KONTO}/buchungen-2026.json`, "--auszug", `${KONTO}/auszug-2026-03.xml`, "--json"],

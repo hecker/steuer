@@ -1,0 +1,44 @@
+{
+  "format": "steuern-akte/1",
+  "art": "gesellschaft",
+  "name": "Papierdrache GmbH (erfunden)",
+  "seit": "2026-04-20",
+  "jahre": [
+    {
+      "jahr": 2026,
+      "steuerberatung": false,
+      "stand": {
+        "abschluss": { "stand": "fehlt" },
+        "koerperschaftsteuer": { "stand": "fehlt" },
+        "gewerbesteuer": { "stand": "fehlt" },
+        "umsatzsteuer": { "stand": "fehlt" },
+        "ebilanz": { "stand": "fehlt" },
+        "feststellung": { "stand": "fehlt" },
+        "offenlegung": { "stand": "fehlt" }
+      },
+      "meldungen": { "voranmeldung": "quartal", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "koerperschaftsteuer": [], "gewerbesteuer": [] }
+    }
+  ],
+  "allesErledigtBis": "2026-12-31",
+  "abgaben": [],
+  "erledigt": [],
+  "weitere": [],
+  "zahlungen": [
+    {
+      "am": "2026-09-15",
+      "richtung": "an",
+      "partner": "Felsenmeer Illustration (erfunden)",
+      "art": "rechnung",
+      "betrag": "2380,00"
+    }
+  ],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

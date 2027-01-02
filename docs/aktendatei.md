@@ -6,6 +6,7 @@ Eine JSON-Datei je Person, Betrieb oder Gesellschaft, am besten mit dem Namen `a
 pnpm steuern uebersicht <ordner>                              # alle Fristen, Überfälliges oben
 pnpm steuern uebersicht <ordner> --ics > steuerfristen.ics    # Kalenderdatei
 pnpm steuern uebersicht <ordner> --json                       # zur Weiterverarbeitung
+pnpm steuern gesamtbild <ordner> --jahr 2026                  # ein Jahr für Person, Betriebe und Firmen zusammen
 pnpm app <ordner>                                             # im Browser unter „Alle Fristen“
 ```
 
@@ -51,9 +52,10 @@ Lässt sich eine davon nicht auswerten, steht das unter „Bitte klären“. Ist
 | `erledigt` | andere abgehakte Fristen, z. B. Vorauszahlungen: `{ "frist": "vorauszahlung-einkommensteuer-2026-Q4", "am": "2026-12-08" }`. Die Kennung steht in der Übersicht |
 | `weitere` | eigene Fristen: `{ "was": "…", "bis": "2026-11-30" }`, später mit `erledigtAm`. Ohne Beträge und lange Nummern, denn sie stehen im Kalender. Tage mit Punkt am Ende: `30.11.` |
 | `zahlungen` | Zahlungen an oder von einer anderen Akte, siehe unten |
+| `gesamtbild` | freiwillig und nur bei der Person: was ihr gehört und wie es zusammenhängt, siehe [unten](#gesamtbild) |
 | `ausschluss` | jede Frage mit `true` oder `false`. Ein `true` bricht ab. Die Fragen stehen [unten](#ausschlussfragen) |
 
-Alle Felder sind nötig, leere Listen als `[]`. Unbekannte Felder brechen ab, auch Tippfehler.
+Alle anderen Felder sind nötig, leere Listen als `[]`. Unbekannte Felder brechen ab, auch Tippfehler.
 
 ### Abgegeben und bezahlt
 
@@ -125,8 +127,42 @@ Wer 2026 oder 2027 begonnen hat, meldet 2027 die Umsatzsteuer jeden Monat ([§ 1
 - Jede Zahlung steht in **beiden** Akten: beim Zahler mit `an`, beim Empfänger mit `von`. `am` ist der Tag auf dem eigenen Kontoauszug, `betrag` das, was dort wirklich steht.
 - `partner` ist der `name` der anderen Akte.
 - `art`: `ausschuettung`, `darlehen`, `darlehen-rueckzahlung`, `zinsen`, `gehalt`, `miete`, `rechnung`, `einlage`, `entnahme` oder `sonstiges`.
+- Zwischen dir und deinem Einzelbetrieb oder zwei eigenen Betrieben gibt es kein Gehalt, keine Miete und kein Darlehen. Geld aus dem Betrieb ist `entnahme`, Geld hinein `einlage`.
 
 Gleich heißt: derselbe Betrag und dieselbe Art, höchstens sieben Tage auseinander. Diese sieben Tage sind eine Festlegung des Programms, keine Steuerregel. Alles andere zeigt es als Abweichung. Ob eine Zahlung zwischen den Firmen steuerlich in Ordnung ist, prüft es nicht.
+
+## Gesamtbild
+
+Kommen Job, Betrieb, Holding oder Firmen zusammen, trag in der Akte der Person ein, was es gibt. `pnpm steuern gesamtbild <ordner> --jahr 2026` zeigt dann für die Person und jede Gesellschaft: was abzugeben ist, bis wann, mit welchem Skill, welche Datei fehlt und was das Programm nicht kann. Dazu kommen Hinweise, wo sich zwei Dinge berühren. Beispiel: [`beispiel/gesamtbild/`](../beispiel/gesamtbild).
+
+```json
+"gesamtbild": {
+  "einkuenfte": ["lohn"],
+  "anderes": [],
+  "betriebe": [{ "akte": "Grafikbüro", "taetigkeit": "freier-beruf", "gleichesFinanzamt": true }],
+  "firmen": [{ "akte": "Muster Holding UG", "art": "holding" }, { "akte": "Muster GmbH", "art": "laufend" }],
+  "beteiligungen": [{ "von": "Kim Muster", "an": "Muster Holding UG", "anteil": "100" }, { "von": "Muster Holding UG", "an": "Muster GmbH", "anteil": "60" }],
+  "darlehen": [{ "von": "Kim Muster", "an": "Muster Holding UG", "zinsen": false }]
+}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `einkuenfte` | Was die Person im gefragten Jahr neben den Betrieben hatte: `lohn`, `rente`, `vermietung`, `kapital`, `krypto`, `gbr`. Gehalt von der eigenen GmbH ist auch `lohn` |
+| `anderes` | Was in keine Liste passt, in eigenen Worten und ohne Beträge. Das Programm zeigt es als ungeklärt |
+| `betriebe` | jeder Betrieb mit dem `name` seiner Akte. `taetigkeit`: `freier-beruf` oder `gewerbe`, so wie das Finanzamt es führt. `gleichesFinanzamt`: `false`, wenn für den Betrieb ein anderes Finanzamt zuständig ist als für deine Wohnung |
+| `firmen` | jede GmbH oder UG. `art`: `holding`, wenn sie nur Anteile oder Geldanlagen hält, sonst `laufend` |
+| `beteiligungen` | Wer hält wie viel Prozent an wem? Andere Gesellschafter brauchen keinen Eintrag |
+| `darlehen` | Darlehen zwischen der Person oder ihrem Betrieb und den Firmen, auch zwischen zwei Firmen. `zinsen`: Sind welche vereinbart? |
+
+- Alle Namen sind die aus den Akten. Fehlt eine Akte oder passt etwas nicht zusammen, bricht das Programm ab.
+- **Kleine Beteiligung**, z. B. 5 % an einem Startup, und du machst die Steuern dieser Firma nicht: Lass sie weg. Gehört sie dir selbst, kommen Dividenden daraus unter `einkuenfte` als `kapital`.
+- **Mehrere Betriebe, eine Umsatzsteuer:** Für die Umsatzsteuer sind alle Betriebe einer Person ein Unternehmen ([§ 2 Abs. 1 UStG](https://www.gesetze-im-internet.de/ustg_1980/__2.html)). Trag sie nur in der Akte des Betriebs ein, der zuerst begann. Sonst fehlen Voranmeldungen. In den anderen steht `umsatzsteuer` auf `nicht-noetig`, und `voranmeldung` und `zusammenfassendeMeldung` auf `keine`.
+- **Betrieb und Vermietung an Gäste:** Vermietest du allein eine Ferienwohnung oder ein Zimmer, gehört das in dieselbe Umsatzsteuer wie dein Betrieb. Trag `vermietung` unter `einkuenfte` ein. Die Fristen stehen beim Betrieb, die Buchungen mit `"bereich": "vermietung"` in seiner [Buchungsdatei](buchungsdatei.md#betrieb-und-ferienwohnung-bereich).
+- **Kleinunternehmer mit mehreren Betrieben:** Die Grenzen gelten für alle Umsätze zusammen ([§ 19 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html)). Dann steht `umsatzsteuer` in jeder Akte auf `nicht-noetig` mit dem Grund `"Kleinunternehmer"`.
+- **Abhaken:** Kapitalertragsteuer, gesonderte Feststellung und die Feststellung der GbR kennt nur das Gesamtbild. Es zeigt ihre Kennung, z. B. `kapitalertragsteuer-2026-11-12`. Trag sie wie jede andere unter `erledigt` ein, in der Akte, die dabei steht.
+- Das Gesamtbild gilt für eine Person. Die Angaben gelten für das gefragte Jahr. Hat sich seitdem etwas geändert, passt die Liste für das andere Jahr nicht.
+- Eine Steuernummer fragt das Programm nicht ab. Es sagt, wer eine eigene hat.
 
 ## Wie die Tage entstehen
 

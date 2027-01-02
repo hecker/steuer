@@ -5,7 +5,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
-  AKTE_ARTEN, AKTE_AUSSCHLUESSE, AKTE_FORMAT, type Abgabe, type Akte, type Akteart, type AkteAusschluss, type Aktenjahr, type Aktenzahlung, type Jahrespunkt, type Meldungen, PUNKTE, VORAUSZAHLUNG_JE_ART, ZAHLUNGSARTEN, type Zahlungsart,
+  AKTE_ARTEN, AKTE_AUSSCHLUESSE, AKTE_FORMAT, EINKUNFTSARTEN, type Einkunftsart, FIRMENARTEN, type Gesamtbildangaben, TAETIGKEITEN, type Abgabe, type Akte, type Akteart, type AkteAusschluss, type Aktenjahr, type Aktenzahlung, type Jahrespunkt, type Meldungen, PUNKTE, VORAUSZAHLUNG_JE_ART, ZAHLUNGSARTEN, type Zahlungsart,
 } from "./format.ts";
 
 /**
@@ -122,6 +122,33 @@ function leseZahlung(l: HoldingLeser, name: string, heute: Tag): Aktenzahlung {
   return z;
 }
 
+function leseGesamtbild(l: HoldingLeser): Gesamtbildangaben {
+  const texte = (feld: string): string[] => {
+    const wert = l.roh(feld);
+    if (Array.isArray(wert) && wert.every((x: unknown) => typeof x === "string" && x.trim() !== "")) return wert as string[];
+    l.melde(`„${feld}“ muss eine Liste mit Texten sein. Gibt es nichts, [] schreiben.`);
+    return [];
+  };
+  const arten = Object.keys(EINKUNFTSARTEN);
+  const einkuenfte = texte("einkuenfte").filter((e): e is Einkunftsart => {
+    if (!arten.includes(e)) l.melde(`„${e}“ unter „einkuenfte“ gibt es nicht. Möglich sind: ${arten.join(", ")}. Alles andere gehört in eigenen Worten unter „anderes“.`);
+    return arten.includes(e);
+  });
+  const bild: Gesamtbildangaben = {
+    einkuenfte: [...new Set(einkuenfte)], anderes: texte("anderes"),
+    betriebe: l.liste("betriebe", (x) => ({ akte: x.text("akte"), taetigkeit: x.auswahl("taetigkeit", TAETIGKEITEN), gleichesFinanzamt: x.antwort("gleichesFinanzamt") })),
+    firmen: l.liste("firmen", (x) => ({ akte: x.text("akte"), art: x.auswahl("art", FIRMENARTEN) })),
+    beteiligungen: l.liste("beteiligungen", (x) => {
+      const b = { von: x.text("von"), an: x.text("an"), anteil: x.prozent("anteil", 100) };
+      if (b.anteil === 0) x.melde("„anteil“ muss größer als 0 sein.");
+      return b;
+    }),
+    darlehen: l.liste("darlehen", (x) => ({ von: x.text("von"), an: x.text("an"), zinsen: x.antwort("zinsen") })),
+  };
+  l.unbekannteFelder();
+  return bild;
+}
+
 export function leseAkte(pfad: string, inhalt: string, heute: Tag): Akte {
   const daten = leseJson(inhalt);
   if (!istObjekt(daten)) throw new SteuernFehler("Die Datei muss ein JSON-Objekt sein.");
@@ -145,7 +172,9 @@ export function leseAkte(pfad: string, inhalt: string, heute: Tag): Akte {
     erledigt: l.liste("erledigt", (x) => ({ frist: x.text("frist"), am: geschehen(x, "am", heute) })),
     weitere: l.liste("weitere", (x) => ({ was: kalendertext(x, "was"), bis: x.tag("bis"), erledigtAm: x.hat("erledigtAm") && x.roh("erledigtAm") !== null ? geschehen(x, "erledigtAm", heute) : null })),
     zahlungen: l.liste("zahlungen", (x) => leseZahlung(x, name, heute)),
+    gesamtbild: l.hat("gesamtbild") ? leseGesamtbild(l.abschnitt("gesamtbild")) : null,
   };
+  if (akte.gesamtbild !== null && art !== "person") l.melde("„gesamtbild“ gehört nur in die Akte der Person.");
   if (akte.jahre.length === 0) l.melde("„jahre“ ist leer. Trag mindestens ein Jahr ein.");
   const doppelt = <T>(werte: readonly T[]): T[] => [...new Set(werte.filter((w, i) => werte.indexOf(w) !== i))];
   for (const j of doppelt(akte.jahre.map((x) => x.jahr))) l.melde(`Das Jahr ${j} steht doppelt unter „jahre“.`);

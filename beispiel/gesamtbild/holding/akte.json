@@ -1,0 +1,36 @@
+{
+  "format": "steuern-akte/1",
+  "art": "gesellschaft",
+  "name": "Felsenmeer Holding UG (erfunden)",
+  "seit": "2026-03-11",
+  "jahre": [
+    {
+      "jahr": 2026,
+      "steuerberatung": false,
+      "stand": {
+        "abschluss": { "stand": "fehlt" },
+        "koerperschaftsteuer": { "stand": "fehlt" },
+        "gewerbesteuer": { "stand": "fehlt" },
+        "umsatzsteuer": { "stand": "nicht-noetig", "grund": "Hält nur Anteile, keine eigenen Umsätze" },
+        "ebilanz": { "stand": "fehlt" },
+        "feststellung": { "stand": "fehlt" },
+        "offenlegung": { "stand": "fehlt" }
+      },
+      "meldungen": { "voranmeldung": "keine", "dauerfristverlaengerung": false, "zusammenfassendeMeldung": "keine", "lohnsteuer": "keine" },
+      "vorauszahlungen": { "koerperschaftsteuer": [], "gewerbesteuer": [] }
+    }
+  ],
+  "allesErledigtBis": null,
+  "abgaben": [],
+  "erledigt": [],
+  "weitere": [],
+  "zahlungen": [{ "am": "2026-05-04", "richtung": "von", "partner": "Jonna Felsenmeer (erfunden)", "art": "darlehen", "betrag": "8000,00" }],
+  "ausschluss": {
+    "anderesWirtschaftsjahr": false,
+    "beendet": false,
+    "landwirtschaft": false,
+    "personengesellschaft": false,
+    "nichtKlein": false,
+    "wechselImJahr": false
+  }
+}

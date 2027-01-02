@@ -1,6 +1,6 @@
 /** Einzige Stelle, aus der README, Befehle, App und Freigaben nehmen, was das Programm kann und was nicht. */
 import { SteuernFehler } from "./gemeinsam/fehler.ts";
-import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT } from "./akte/format.ts";
+import { AKTE_AUSSCHLUESSE, AKTE_NICHT_UNTERSTUETZT, GESAMTBILD_NICHT_UNTERSTUETZT } from "./akte/format.ts";
 import { ABGABE_NICHT_UNTERSTUETZT } from "./abgabe/format.ts";
 import { FINANZIERUNG_AUSSCHLUESSE, FINANZIERUNG_NICHT_UNTERSTUETZT } from "./finanzierungsvergleich/format.ts";
 import { AUSZAHLUNG_AUSSCHLUESSE, AUSZAHLUNG_NICHT_UNTERSTUETZT } from "./auszahlungsvergleich/format.ts";
@@ -536,6 +536,14 @@ export const umfang = (): readonly Umfang[] => [
     fuerWen: "Alle, die für sich, ein Einzelunternehmen und kleine GmbHs oder UGs mehrere Fristen im Blick behalten wollen",
     jahre: unterstuetzteJahre("uebersicht"),
     nichtUnterstuetzt: AKTE_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(AKTE_AUSSCHLUESSE),
+  },
+  {
+    id: "gesamtbild",
+    titel: "Gesamtbild eines Jahres: alle Pflichten von Person, Betrieben und Firmen mit Frist und Anleitung, und wo sich zwei Dinge berühren",
+    fuerWen: "Alle, bei denen mehreres zusammenkommt, z. B. Job, eigener Betrieb, Holding und weitere GmbHs oder UGs",
+    jahre: unterstuetzteJahre("gesamtbild"),
+    nichtUnterstuetzt: GESAMTBILD_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(AKTE_AUSSCHLUESSE),
   },
   {

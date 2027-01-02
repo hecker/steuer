@@ -168,6 +168,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["verspaetet", { datei: "verspaetet-2024.json" }],
     ["erbfall", { datei: "erbfall-2026.json" }],
     ["uebersicht", { ordner: "fristen" }],
+    ["gesamtbild", { ordner: "gesamtbild", jahr: "2026" }],
     ["anlage-v", { datei: "vermietung-2025.json" }],
     ["anlage-v", { datei: "vermietungen-2025.json" }],
     ["anlage-v", { datei: "ferienwohnung-2025.json" }],
