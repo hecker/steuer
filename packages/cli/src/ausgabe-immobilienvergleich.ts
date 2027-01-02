@@ -31,6 +31,7 @@ export function immobilienvergleichText(v: Immobilienvergleich): string {
     `Privat ist ein Verkauf sicher steuerfrei, wenn der Verkaufsvertrag ab dem ${tagAlsText(p.steuerfreiAb)} geschlossen wird.`,
     "", "Am Ende privat, je nach Steuer auf die Ausschüttung an dich:",
     ...tabelle(["", "Privat", "Holding", "Eigene GmbH unter der Holding"], [
+      ...(h.anteilsverlust?.gespartCent || g.anteilsverlust?.gespartCent ? [zeile("Steuer, die du durch den Verlust mit der Firma sparst, in beiden Fällen", "", (w) => alsText(w.anteilsverlust?.gespartCent ?? 0))] : []),
       zeile("Ohne Antrag, 25 %: Steuer", "", (w) => alsText(w.steuerAusschuettungCent)),
       zeile("  Am Ende privat auf dem Konto", alsText(p.amEndePrivatCent), (w) => alsText(w.amEndePrivatCent)),
       zeile("  Plus gegenüber dem eingezahlten Geld", alsText(p.plusCent), (w) => alsText(w.plusCent)),

@@ -34,6 +34,7 @@ export * from "./verluste/verlustabzug.ts";
 export * from "./verluste/format.ts";
 export { leseVerlustdatei } from "./verluste/lesen.ts";
 export { type Ruecktragsjahr, type Ruecktragsrechnung, type Verluste, type Verlustvergleich, type Verlustweg, berechneVerluste, fruehestesFristende } from "./verluste/verluste.ts";
+export type { Anteilsverlust } from "./holding/anteilsverlust.ts";
 export { type Buchungssatz, type Herkunft } from "./holding/konten.ts";
 export { type Groesse, type Offenlegung, type Weg, pruefeOffenlegung } from "./holding/offenlegung.ts";
 export { EROEFFNUNGSTAG, type Eroeffnungsbilanz, type Gruendung, type Gruendungsergebnis } from "./holding/gruendung.ts";

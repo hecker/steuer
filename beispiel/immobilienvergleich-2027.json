@@ -16,6 +16,7 @@
   "kosten": { "imErstenJahr": "3000.00", "davonGrundsteuer": "400.00", "entwicklung": "2" },
   "verkauf": { "vertrag": "2038-11-15", "wertentwicklung": "2", "kosten": "3", "uebergangZumJahresende": true },
   "privat": { "steuersatz": "42", "steuersatzVerkauf": "45", "steuersatzAusschuettung": "42", "solidaritaetszuschlag": false, "verlusteVerrechenbar": true, "freierPauschbetrag": "0.00" },
+  "holdingAmEnde": "bleibt",
   "holding": {
     "hebesatz": 410,
     "kuerzung": { "andereTaetigkeit": true, "gewerblicheBeteiligung": false, "fuerGesellschafterbetrieb": false, "andereEinnahmen": false },

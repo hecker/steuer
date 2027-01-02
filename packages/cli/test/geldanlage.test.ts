@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
@@ -89,4 +91,27 @@ test("Altersvorsorgedepot: Text und JSON nennen dieselben Werte und kein Verspre
   // 42 × 390 + 200 + 19 × 300 = 22.280
   assert.equal(a.zulagenCent, 2_228_000);
   assert.equal(a.ansparen.length, 42);
+});
+
+test("Vergleiche mit fallenden Kursen und Preisen zeigen die Ersparnis durch den Verlust mit der Firma", (t) => {
+  const ordner = mkdtempSync(join(tmpdir(), "steuern-verlust-"));
+  t.after(() => rmSync(ordner, { recursive: true }));
+  const mit = (befehl: string, name: string, aendere: (d: Record<string, any>) => void) => {
+    const d = JSON.parse(readFileSync(beispiel(name), "utf8"));
+    aendere(d);
+    writeFileSync(join(ordner, name), JSON.stringify(d));
+    return cli(befehl, join(ordner, name));
+  };
+  // 65.702,68 × 60 % × 42 % = 16.557,08 und 81.114,91 × 60 % × 42 % = 20.440,96
+  const i = mit("immobilienvergleich", "immobilienvergleich-2027.json", (d) => { d["verkauf"].wertentwicklung = "-3"; d["holdingAmEnde"] = "aufgeloest"; });
+  assert.match(i.stdout, /Verlust mit der Firma sparst, in beiden Fällen +16\.557,08 € +20\.440,96 €/);
+  // Das Beispiel hat eine Holding, die bestehen bleibt: keine Ersparnis
+  const bleibt = mit("immobilienvergleich", "immobilienvergleich-2027.json", (d) => { d["verkauf"].wertentwicklung = "-3"; });
+  assert.match(bleibt.stdout, /Am Ende privat auf dem Konto +72\.481,61 € +64\.996,37 € +63\.197,97 €/);
+  assert.doesNotMatch(bleibt.stdout, /Firma sparst/);
+  // 43.536,13 × 60 % × 44,31 % = 11.574,52
+  const a = mit("aktienvergleich", "aktienvergleich-2027.json", (d) => { d["kursentwicklung"] = "-3"; d["steuersatzVerlust"] = "44,31"; });
+  assert.match(a.stdout, /Verlust mit der Holding sparst +11\.574,52 €/);
+  const ohne = mit("aktienvergleich", "aktienvergleich-2027.json", (d) => { d["kursentwicklung"] = "-3"; });
+  assert.deepEqual([ohne.status, /steuersatzVerlust/.test(ohne.stderr)], [1, true]);
 });

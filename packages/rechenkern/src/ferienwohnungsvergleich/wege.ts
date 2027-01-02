@@ -4,6 +4,7 @@ import { type Tag } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
+import { anteilsverlust } from "../holding/anteilsverlust.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
 import { abgerundet, gewerbesteuer, hinzurechnungFinanzierung, ugRuecklage } from "../holding/steuern.ts";
 import { type Firmenjahr, type Kuerzung, Konto, kreditplan, mitVerlusten, persoenlicheSteuer, rechneVermieter, teileinkuenftesteuer, vomSatz, wachse, zehnjahresfrist } from "../immobilienvergleich/bausteine.ts";
@@ -248,14 +249,14 @@ function auszahlungssteuer(laufend: readonly Cent[], schluss: Cent, d: Datei, g:
  * Bekommt ihr am Ende weniger zurück als eingezahlt, zählt der Verlust zum Teil mit dem eigenen Satz (§ 17 Abs. 4 und § 3c Abs. 2 EStG).
  * Die Sperre nach § 17 Abs. 2 Satz 6 EStG trifft hier nicht: Alle sind seit der Gründung mit gleichem Anteil dabei.
  */
-function anteilsverlust(verlust: Cent, d: Datei, g: Grundlagen): Wegzahlen["anteilsverlust"] {
+function verlustDerAnteile(verlust: Cent, d: Datei, g: Grundlagen): Wegzahlen["anteilsverlust"] {
   if (verlust <= 0) return null;
   const teile = verteile(verlust, d.personen.map((p) => p.anteile.firma));
-  const zaehlt = d.personen.map((p) => d.verlusteVerrechenbar && p.anteile.firma >= g.w.wert("anteilsverlustBeteiligung") * EIN_PROZENT);
+  const saetze = d.personen.map((p) => (d.verlusteVerrechenbar && p.anteile.firma >= g.saetze.wert("privatHoechstens") * EIN_PROZENT ? { steuersatz: p.steuersatzAusschuettung, solidaritaetszuschlag: p.solidaritaetszuschlag } : null));
   return {
     verlustCent: verlust,
-    gespartCent: summe(d.personen.map((p, i) => (zaehlt[i] ? -persoenlicheSteuer(-anteil(teile[i]!, g.w.wert("anteilsverlustTeil"), 100), p.steuersatzAusschuettung, p.solidaritaetszuschlag, g.saetze) : 0))),
-    nichtGerechnetCent: summe(teile.filter((_, i) => !zaehlt[i])),
+    gespartCent: summe(teile.map((teil, i) => anteilsverlust(teil, saetze[i]!, g.saetze)?.gespartCent ?? 0)),
+    nichtGerechnetCent: summe(teile.filter((_, i) => saetze[i] === null)),
   };
 }
 
@@ -317,7 +318,7 @@ export function rechneFirma(d: Datei, weg: "ug" | "gmbh", kuerzung: Kuerzung, g:
   // Erst der Gewinn, dann die Einlagen (§ 27 Abs. 1 Satz 3 KStG).
   const schluss = Math.max(konto.stand - konto.eingezahlt, 0);
   const auszahlung = auszahlungssteuer(ausgezahlt.map((x, j) => x + verdeckt[j]!), schluss, d, g);
-  const verlust = anteilsverlust(konto.eingezahlt - konto.stand, d, g);
+  const verlust = verlustDerAnteile(konto.eingezahlt - konto.stand, d, g);
   const amEnde = summe([konto.stand, ...ausgezahlt, -auszahlung.steuerCent, verlust?.gespartCent ?? 0]);
   const privatGezahlt = summe([steuerWechsel, kreditkosten, ...gezahlt]);
   const steuern = verlauf.map((j: Firmenjahr) => j.koerperschaftsteuerCent + j.solidaritaetszuschlagCent + j.gewerbesteuerCent);

@@ -84,4 +84,6 @@ export interface Aktienvergleichsdatei {
   davonFuerFonds: Cent;
   gruendungskosten: Cent;
   freierPauschbetrag: Cent;
+  /** Persönlicher Satz mit Soli für einen Verlust mit der Holding. null: nicht angegeben */
+  steuersatzVerlust: Prozent | null;
 }

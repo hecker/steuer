@@ -14,6 +14,7 @@ const grund = {
   kosten: { imErstenJahr: "2000,00", davonGrundsteuer: "300,00", entwicklung: "0" },
   verkauf: { vertrag: "2027-12-01", wertentwicklung: "20", kosten: "5", uebergangZumJahresende: true },
   privat: { steuersatz: "40", steuersatzVerkauf: "45", steuersatzAusschuettung: "40", solidaritaetszuschlag: false, verlusteVerrechenbar: true, freierPauschbetrag: "0,00" },
+  holdingAmEnde: "aufgeloest",
   holding: { hebesatz: 400, kuerzung: { ...kuerzung, andereTaetigkeit: true }, laufendeKosten: "1000,00", gruendungskosten: "0,00" },
   eigeneGmbh: { hebesatz: 400, kuerzung, laufendeKosten: "1000,00", gruendungskosten: "2000,00", holding: { laufendeKosten: "500,00", gruendungskosten: "0,00" } },
   grundbesitzwert: null, eigennutzung: null, ausschluss,
@@ -61,7 +62,7 @@ test("Immobilienvergleich: eigene GmbH mit erweiterter Kürzung, Ausschüttung �
   assert.deepEqual([g.steuerAusschuettungCent, g.amEndePrivatCent, g.plusCent], [200_476, 12_809_624, 559_624]);
   // Ohne Kürzung im Verkaufsjahr 1.636 weniger: 128.465. 5.965 × 25 % = 1.491,25, Soli 82,01. → 126.891,74
   // Auf Antrag: 5.965 × 60 % = 3.579 × 40 % = 1.431,60 → 127.033,40
-  for (const fall of ["ohne-verkaufsjahr", "keine"] as const) assert.deepEqual(g.jeKuerzung[fall], { gewerbesteuerCent: 163_600, bleibtInFirmaCent: 12_846_500, amEndePrivatCent: 12_689_174, amEndePrivatTeileinkuenfteCent: 12_703_340 });
+  for (const fall of ["ohne-verkaufsjahr", "keine"] as const) assert.deepEqual(g.jeKuerzung[fall], { gewerbesteuerCent: 163_600, bleibtInFirmaCent: 12_846_500, amEndePrivatCent: 12_689_174, amEndePrivatTeileinkuenfteCent: 12_703_340, anteilsverlust: null });
 });
 
 test("Immobilienvergleich: 5 % der Ausschüttung sind in der Holding steuerpflichtig, mit dem Satz des nächsten Jahres", () => {
@@ -165,6 +166,56 @@ test("Immobilienvergleich: Ausschüttung auf Antrag mit 60 % und eigenem Steuers
   // Der Pauschbetrag hilft nur ohne Antrag: 7.465 × 25 % = 1.866,25, Soli 102,64
   const frei = rechne({ privat: { freierPauschbetrag: "1000,00" } }).holding;
   assert.deepEqual([frei.steuerAusschuettungCent, frei.teileinkuenfte.steuerCent], [196_889, 203_160]);
+});
+
+test("Immobilienvergleich: ein Verlust mit der Firma spart Steuern auf andere Einkünfte (§ 17 Abs. 4, § 3c Abs. 2 EStG)", () => {
+  const verkauf = { wertentwicklung: "0" };
+  const v = rechne({ verkauf });
+  // Holding: 12.000 − 2.000 − 1.000 − 5.000 − 2.000 Tilgung = 2.000. Verkauf 200.000 − 10.000 − 98.000 = 92.000. Eingezahlt 120.000, Verlust 26.000
+  // 26.000 × 60 % = 15.600 × 40 % = 6.240. 94.000 + 6.240 = 100.240, minus 120.000
+  assert.deepEqual([v.holding.bleibtInFirmaCent, v.holding.anteilsverlust], [9_400_000, { verlustCent: 2_600_000, gespartCent: 624_000 }]);
+  assert.deepEqual([v.holding.steuerAusschuettungCent, v.holding.amEndePrivatCent, v.holding.plusCent], [0, 10_024_000, -1_976_000]);
+  // Mit Antrag dasselbe, denn es gibt keine Ausschüttung
+  assert.deepEqual(v.holding.teileinkuenfte, { steuerCent: 0, amEndePrivatCent: 10_024_000, plusCent: -1_976_000 });
+  for (const fall of ["immer", "keine"] as const) assert.deepEqual([v.holding.jeKuerzung[fall].amEndePrivatCent, v.holding.jeKuerzung[fall].amEndePrivatTeileinkuenfteCent], [10_024_000, 10_024_000]);
+  // GmbH unter der Holding: Die Holding spart nichts (§ 8b Abs. 3 Satz 3 KStG). Die Person verliert 122.500 − 94.000 = 28.500 × 60 % × 40 % = 6.840
+  assert.deepEqual([v.eigeneGmbh.steuerHoldingCent, v.eigeneGmbh.anteilsverlust?.gespartCent, v.eigeneGmbh.amEndePrivatCent, v.eigeneGmbh.plusCent], [0, 684_000, 10_084_000, -2_166_000]);
+  assert.ok(v.hinweise.some((h) => /Holding 26\.000,00 €, Eigene GmbH unter der Holding 28\.500,00 €.*eingerechnet: Holding 6\.240,00 €/.test(h)));
+  assert.ok(v.quellen.some((q) => q.url.endsWith("/estg/__3c.html")));
+  // Mit Solidaritätszuschlag: 6.240 × 5,5 % = 343,20
+  assert.equal(rechne({ verkauf, privat: { solidaritaetszuschlag: true } }).holding.anteilsverlust?.gespartCent, 658_320);
+  // Ohne andere Einkünfte fehlt die Ersparnis, und das steht da
+  const ohne = rechne({ verkauf, privat: { verlusteVerrechenbar: false } });
+  assert.deepEqual([ohne.holding.anteilsverlust, ohne.holding.plusCent], [{ verlustCent: 2_600_000, gespartCent: 0 }, -2_600_000]);
+  assert.ok(ohne.hinweise.some((h) => /nicht eingerechnet, weil „verlusteVerrechenbar“ false ist/.test(h)));
+});
+
+test("Immobilienvergleich: Bleibt die Holding bestehen, spart ein Verlust mit ihr keine Steuern", () => {
+  const verkauf = { wertentwicklung: "0" };
+  const v = rechne({ verkauf, holdingAmEnde: "bleibt" });
+  // Wie oben, aber ohne 6.240 und 6.840: 94.000 − 120.000 und 94.000 − 122.500
+  assert.deepEqual([v.holding.anteilsverlust, v.holding.amEndePrivatCent, v.holding.plusCent], [{ verlustCent: 2_600_000, gespartCent: 0 }, 9_400_000, -2_600_000]);
+  assert.deepEqual([v.eigeneGmbh.anteilsverlust, v.eigeneGmbh.teileinkuenfte.amEndePrivatCent, v.eigeneGmbh.plusCent], [{ verlustCent: 2_850_000, gespartCent: 0 }, 9_400_000, -2_850_000]);
+  assert.ok(v.hinweise.some((h) => /bleibt bestehen, wie angegeben.*keine Ersparnis.*§ 8b/.test(h)));
+  // Der private Verlust aus der Vermietung hängt nicht daran: −3.300 × 40 % = 1.320 Ersparnis in beiden Fällen
+  for (const holdingAmEnde of ["bleibt", "aufgeloest"]) assert.equal(rechne({ verkauf, holdingAmEnde, miete: { imErstenJahr: "6000,00" } }).privat.steuernLaufendCent, -132_000);
+  // Ohne Angabe wird gefragt, aber nur bei einem Verlust
+  bricht({ verkauf, holdingAmEnde: undefined }, /26\.000,00 € Verlust.*holdingAmEnde.*aufgeloest.*bleibt/);
+  bricht({ holdingAmEnde: "vielleicht" }, /holdingAmEnde/);
+  assert.deepEqual(rechne({ holdingAmEnde: undefined }), rechne({ holdingAmEnde: "bleibt" }));
+});
+
+test("Immobilienvergleich: Die GmbH macht Gewinn, mit den Kosten der Holding bleibt trotzdem ein Verlust", () => {
+  const g = rechne({ eigeneGmbh: { holding: { laufendeKosten: "9000,00", gruendungskosten: "0,00" } } }).eigeneGmbh;
+  // GmbH 130.101, eingezahlt 122.000 + 9.000 = 131.000. 899 × 60 % = 539,40 × 40 % = 215,76
+  assert.deepEqual([g.bleibtInFirmaCent, g.ausschuettungCent, g.anteilsverlust?.gespartCent, g.amEndePrivatCent], [13_010_100, 0, 21_576, 13_031_676]);
+  // Nur ohne Kürzung ein Verlust: mit Kosten der Holding von 7.000 sind 130.101 mehr als 129.000, 128.465 aber 535 weniger. 535 × 60 % × 40 % = 128,40
+  const halb = rechne({ eigeneGmbh: { holding: { laufendeKosten: "7000,00", gruendungskosten: "0,00" } } });
+  assert.deepEqual([halb.eigeneGmbh.anteilsverlust, halb.eigeneGmbh.jeKuerzung.keine.amEndePrivatCent], [null, 12_859_340]);
+  assert.ok(halb.hinweise.some((h) => /In der Tabelle zur Gewerbesteuer.*eingerechnet/.test(h)));
+  // Ohne Verlust steht nichts davon da
+  const v = rechne();
+  assert.deepEqual([v.holding.anteilsverlust, v.eigeneGmbh.anteilsverlust, v.hinweise.some((h) => /Verlust mit der Firma/.test(h)), v.quellen.some((q) => /3c/.test(q.url))], [null, null, false, false]);
 });
 
 test("Immobilienvergleich: der Hinweis sagt, ob der Antrag mit dem eigenen Satz hilft", () => {
