@@ -37,6 +37,7 @@
 | **Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen** | Eheleute in der deutschen Zugewinngemeinschaft, bei Wechsel in die Gütertrennung oder Scheidung | 2025, 2026, 2027 |
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
+| **Ferienwohnung privat, in einer GbR, einer UG oder GmbH: Vergleich bis zum Verkauf mit Kippgrenze, mit Annahmen** | Privatpersonen mit einer ganzen Ferienwohnung in Deutschland, vor dem Kauf oder wenn sie ihnen schon gehört | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung, auch mit Pension oder Betriebsrente vom früheren Arbeitgeber | 2025, 2026 |
 | **Anlage R: steuerpflichtiger Teil der Rente, nach Jahr des Beginns und mit Rentenerhöhungen** | Menschen mit gesetzlicher Rente, Rente aus einem Versorgungswerk oder Basisrente (Rürup) in Deutschland | 2025, 2026 |
@@ -605,7 +606,7 @@
 - Lohnsteuer-Anmeldung, Gewinnausschüttung mit ihrer Anmeldung zur Kapitalertragsteuer und Antrag auf andere Vorauszahlungen. Die Werte zeigen die Befehle dafür, geprüft werden sie hier noch nicht
 - Fragebogen zur steuerlichen Erfassung und Mitteilungen zum Ende eines Betriebs. Die Werte zeigen „anmeldung“ und „aufgabe“, geprüft werden sie hier noch nicht
 - Steuererklärung nach einem Umzug ins Ausland und Antworten in einer Außenprüfung. Die Zahlen und Fristen zeigen „wegzug“ und „pruefung“
-- Aktienvergleich, Immobilienvergleich, Altersvorsorgedepot, Steuerbescheid, verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht. Dort gibt es nichts abzugeben
+- Aktienvergleich, Immobilienvergleich, Vergleich für die Ferienwohnung, Altersvorsorgedepot, Steuerbescheid, verpasste Fristen und andere Dateien, aus denen keine Meldung entsteht. Dort gibt es nichts abzugeben
 
 **Belegablage: Belege nummerieren und mit Buchungen und Kontoumsätzen verbinden**
 
@@ -966,6 +967,43 @@
 - Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren. Das kann ein gewerblicher Grundstückshandel sein
 - Mehrere Eigentümer oder mehrere Gesellschafter, auch Ehepaare
 - Alte Verluste der Holding oder der GmbH, oder eine Organschaft
+- Kirchensteuer
+- Immobilie, Wohnsitz oder Firma außerhalb Deutschlands, oder ein geplanter Wegzug
+
+</details>
+
+**Ferienwohnung privat, in einer GbR, einer UG oder GmbH: Vergleich bis zum Verkauf mit Kippgrenze, mit Annahmen**
+
+- Ob die Vermietung ein Gewerbe ist. Das kann nur das Finanzamt entscheiden. Das Programm rechnet den Fall, den du angibst
+- Ferienwohnung, die schon zu einem Gewerbe gehört und in eine GbR, UG oder GmbH wechseln soll
+- Wohnung ohne Gegenleistung in die UG oder GmbH einlegen (verdeckte Einlage), oder zu einem anderen Preis als dem Marktwert übertragen
+- Wohnung mit Kredit gegen neue Anteile in die GmbH einbringen. Mit Kredit geht nur der Verkauf an die Firma
+- Beim Wechsel in die UG oder GmbH neue Mitgesellschafter aufnehmen oder Anteile verschieben
+- Umsatzsteuer: Wechsel zwischen Kleinunternehmer und normaler Umsatzsteuer während der Rechnung, Wechsel in eine GbR oder Firma als Kleinunternehmer nach normaler Umsatzsteuer, und eigene Nutzung zusammen mit normaler Umsatzsteuer
+- Gehalt oder Darlehen der Firma an dich, und Zinsen für Geld, das du der Firma leihst
+- Verkauf der Anteile statt der Wohnung
+- Ausschüttung voll mit dem persönlichen Steuersatz (Günstigerprüfung, § 32d Abs. 6 EStG). Bei einem niedrigen Satz kann das weniger Steuer bedeuten
+- Gewerbe: Freibetrag und ermäßigter Steuersatz beim Aufhören (§§ 16 und 34 EStG) und Gewinn in eine neue Immobilie übertragen (§ 6b EStG)
+- Zinsen auf angespartes Geld, neue Zinsen nach Ende der Zinsbindung und Kauf oder Verkauf im Lauf des Jahres
+- Kosten für das Ende der Firma, Haftung, Bürgschaften und der eigene Zeitaufwand
+- Kurtaxe, Übernachtungssteuer, Zweitwohnungsteuer, Registrierung und Verbote der Gemeinde
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Einzelne Zimmer, Untervermietung, Hotel, Pension, unbebautes Grundstück oder Erbbaurecht statt einer ganzen Ferienwohnung oder eines Ferienhauses
+- Dieselbe Wohnung wird im selben Jahr auch auf Dauer an einen festen Mieter vermietet
+- Angehörige, Freunde oder andere Gäste zahlen weniger als Fremde. Kostenlose Aufenthalte sind nicht gemeint, sie zählen als eigene Nutzung
+- Aus Kauf, Bau oder Umbau des Hauses wurde Vorsteuer abgezogen, oder das ist geplant
+- Das eigene Geld liegt noch in einer Firma und müsste für den privaten Kauf erst ausgeschüttet werden
+- Die GmbH oder UG gibt es schon, oder sie tut noch etwas anderes, als diese eine Wohnung zu vermieten
+- Eine Firma oder Holding ist an der GbR, UG oder GmbH beteiligt
+- Degressive Abschreibung, Sonderabschreibung (§ 7b EStG), Denkmal, Sanierungsgebiet oder kürzere Nutzungsdauer mit Gutachten
+- Umbauten, Ausbauten oder in den ersten drei Jahren Arbeiten, die netto mehr als 15 % des Gebäudes kosten
+- Nur beim Kauf: Verkäufer bist du selbst, deine Firma oder Angehörige
+- Nur wenn die Wohnung schon dir gehört: Sie wurde ganz oder zum Teil geschenkt oder geerbt, oder aus einem Betrieb entnommen
+- Nur wenn die Wohnung schon dir gehört: Du hast selbst gebaut, ausgebaut oder nach dem Kauf erweitert
+- Kredit von dir, von Angehörigen oder von einer eigenen Firma statt von einer Bank
+- Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren. Das kann ein gewerblicher Grundstückshandel sein
 - Kirchensteuer
 - Immobilie, Wohnsitz oder Firma außerhalb Deutschlands, oder ein geplanter Wegzug
 

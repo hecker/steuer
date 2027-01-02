@@ -12,7 +12,7 @@ import {
 } from "./format.ts";
 
 /** Höchstens zwei Nachkommastellen, wie bei allen Steuersätzen im Gesetz */
-function steuersatz(l: HoldingLeser, feld: string, hoechstens: number): Prozent {
+export function steuersatz(l: HoldingLeser, feld: string, hoechstens: number): Prozent {
   const satz = l.prozent(feld, hoechstens);
   if (satz % (EIN_PROZENT / 100) !== 0) l.melde(`„${feld}“ darf höchstens zwei Nachkommastellen haben.`);
   return satz;

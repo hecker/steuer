@@ -42,6 +42,7 @@ export const EINSTIEG: readonly { bereich: string; frage: string; auswahl: reado
     { text: "Ich vermiete zusammen mit anderen", themen: ["feststellung", "anlage-v", "est"] },
     { text: "Ich will kaufen", themen: ["immobilienkauf"] },
     { text: "Ich überlege, ob privat oder über eine Firma", themen: ["immobilienvergleich"] },
+    { text: "Ich überlege, ob eine Ferienwohnung privat, in einer GbR oder über eine Firma laufen soll", themen: ["ferienwohnungsvergleich"] },
     { text: "Ich habe privat verkauft oder will es", themen: ["immobilienverkauf", "est"] },
     { text: "Ich wohne selbst in einem Denkmal oder Haus im Sanierungsgebiet und will die Arbeiten daran absetzen", themen: ["est"] },
   ] },
@@ -133,7 +134,7 @@ const VORSICHT: Readonly<Record<string, readonly string[]>> = {
   "anlage-av": [UNGEPRUEFT, "Mit Kindern oder Kapitalerträgen bricht die Einkommensteuer in seltenen Fällen ab. Das merkt erst die Rechnung."],
   bescheid: [UNGEPRUEFT, "Vergleich den letzten Tag für den Einspruch mit dem Text im Bescheid."],
   aktienvergleich: [UNGEPRUEFT, ANNAHMEN], altersvorsorgedepot: [UNGEPRUEFT, ANNAHMEN], auszahlungsvergleich: [UNGEPRUEFT, ANNAHMEN],
-  immobilienvergleich: [UNGEPRUEFT, ANNAHMEN], finanzierungsvergleich: [UNGEPRUEFT, ANNAHMEN], vorauszahlungen: [UNGEPRUEFT, ANNAHMEN], immobilienkauf: [UNGEPRUEFT, ANNAHMEN],
+  immobilienvergleich: [UNGEPRUEFT, ANNAHMEN], ferienwohnungsvergleich: [UNGEPRUEFT, ANNAHMEN, "Ob deine Vermietung ein Gewerbe ist und ob eine Firma die erweiterte Kürzung bekommt, kann das Programm nicht entscheiden."], finanzierungsvergleich: [UNGEPRUEFT, ANNAHMEN], vorauszahlungen: [UNGEPRUEFT, ANNAHMEN], immobilienkauf: [UNGEPRUEFT, ANNAHMEN],
 };
 /** Die CSV geht auch für Jahre, in denen das Programm die Anlage KAP noch nicht rechnet. Dann bricht der Import nur für sie ab. */
 const nurOhneAnlageKap = (thema: string, jahr: number): string[] =>
@@ -172,6 +173,7 @@ export const NUR_HINWEIS: Deckt = {
   immobilienverkauf: ["Die Einkommensteuer selbst", "Möbel, Einbauküche", "Grunderwerbsteuer,"],
   aktienvergleich: ["Teileinkünfteverfahren", "Verkäufe vor dem letzten Jahr", "Gebühren", "Besonderheiten der UG", "Andere Gründe", "Abzug statt", "Wechselkurse", "Steuerliche Abschreibungen"],
   immobilienvergleich: ["Kauf im Lauf", "Verkauf der GmbH", "Ausschüttungen, Gehalt", "Ausschüttung voll", "Gewinn aus dem Verkauf", "Zinsen auf", "Arbeiten an der", "Kosten für das", "Erbschaft- und"],
+  ferienwohnungsvergleich: ["Ob die Vermietung", "Gehalt oder", "Verkauf der Anteile", "Ausschüttung voll", "Gewerbe: Freibetrag", "Zinsen auf", "Kosten für das", "Kurtaxe"],
   altersvorsorgedepot: ["Vorabpauschale", "Abschlusskosten", "Kranken- und Pflegeversicherung", "Günstigerprüfung", "Beiträge über", "Lebenslange Rente", "Wechselnde Beiträge"],
   "anlage-n": ["Wie viel Einkommensteuer"],
   "anlage-r": ["Wie viel Einkommensteuer", "Ob "],
@@ -210,9 +212,9 @@ export const BLOECKE: readonly Block[] = [
     p("Jemand ist Staatsbürger der USA oder hat eine Green Card", { est: ["Jemand ist Staatsbürger"] }),
     p("Beiträge an eine Versicherung im Ausland", { est: ["Beiträge an Versicherer"] }),
     p("Einkünfte aus dem Ausland", { vorauszahlungen: ["Es gibt Einkünfte aus dem Ausland"] }),
-    p("Jemand von den Beteiligten wohnt im Ausland, oder eine beteiligte Firma hat dort Sitz oder Leitung", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"], finanzierungsvergleich: ["Jemand wohnt im Ausland"], darlehen: ["Jemand der Beteiligten wohnt"], immobilienkauf: ["Das Haus liegt im Ausland"] }),
-    p("Ein Umzug ins Ausland ist geplant", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"] }),
-    p("Das Haus oder die Wohnung liegt im Ausland", { immobilienvergleich: ["Immobilie, Wohnsitz"], immobilienkauf: ["Das Haus liegt im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"] }),
+    p("Jemand von den Beteiligten wohnt im Ausland, oder eine beteiligte Firma hat dort Sitz oder Leitung", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], ferienwohnungsvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"], finanzierungsvergleich: ["Jemand wohnt im Ausland"], darlehen: ["Jemand der Beteiligten wohnt"], immobilienkauf: ["Das Haus liegt im Ausland"] }),
+    p("Ein Umzug ins Ausland ist geplant", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], ferienwohnungsvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"] }),
+    p("Das Haus oder die Wohnung liegt im Ausland", { immobilienvergleich: ["Immobilie, Wohnsitz"], ferienwohnungsvergleich: ["Immobilie, Wohnsitz"], immobilienkauf: ["Das Haus liegt im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"] }),
   ] },
   { id: "einkuenfte", titel: "Weitere Einkünfte", punkte: [
     p("Abfindung, Entschädigung oder Geld für mehrere Jahre auf einmal, auch mit der Sonderregel für außerordentliche Einkünfte (§ 34 EStG)", { est: ["Abfindungen", "Du willst eine Sonderregel"], "anlage-n": ["Abfindung"] }),
@@ -367,8 +369,8 @@ export const BLOECKE: readonly Block[] = [
   { id: "kapital", titel: "Geld und Kapital", punkte: [
     p("Im Jahr in eine Kirche ein- oder ausgetreten oder in ein Bundesland mit anderem Kirchensteuersatz gezogen", { "anlage-kap": ["Kirchensteuer, wenn"] }),
     p("Die Bank hat Kirchensteuer abgezogen, obwohl du in keiner Kirche bist", { "anlage-kap": ["Kirchensteuer, die"] }),
-    p("Jemand von euch zahlt Kirchensteuer", { aktienvergleich: ["Kirchensteuer"], immobilienvergleich: ["Kirchensteuer"], altersvorsorgedepot: ["Kirchensteuer"], auszahlungsvergleich: ["Du oder dein Ehepartner zahlen"] }),
-    p("Das Geld liegt noch in einer eigenen GmbH und müsste erst ausgeschüttet werden", { aktienvergleich: ["Geld, das noch"], immobilienvergleich: ["Das eigene Geld"] }),
+    p("Jemand von euch zahlt Kirchensteuer", { aktienvergleich: ["Kirchensteuer"], immobilienvergleich: ["Kirchensteuer"], ferienwohnungsvergleich: ["Kirchensteuer"], altersvorsorgedepot: ["Kirchensteuer"], auszahlungsvergleich: ["Du oder dein Ehepartner zahlen"] }),
+    p("Das Geld liegt noch in einer eigenen GmbH und müsste erst ausgeschüttet werden", { aktienvergleich: ["Geld, das noch"], immobilienvergleich: ["Das eigene Geld"], ferienwohnungsvergleich: ["Das eigene Geld"] }),
     p("Du, die Firma oder die Holding haben Verluste aus früheren Jahren oder aus anderen Anlagen", { aktienvergleich: ["Verluste aus früheren", "Andere Einnahmen"], auszahlungsvergleich: ["Du, die Firma oder die Holding haben"], immobilienvergleich: ["Alte Verluste"], finanzierungsvergleich: ["Die Holding hat Verluste"] }),
     p("Die Holding hat noch andere Einnahmen oder Kosten, ist ein Finanzinstitut oder gehört einem", { aktienvergleich: ["Eine Holding, die", "Andere Einnahmen"], auszahlungsvergleich: ["Die Holding hat andere"] }),
     p("Die Holding gehört nicht allein dir", { auszahlungsvergleich: ["Die Holding hat andere"] }),
@@ -720,6 +722,8 @@ export const BLOECKE: readonly Block[] = [
     p("Miete unter 66 % der ortsüblichen Miete", { immobilienkauf: ["Miete unter"], immobilienvergleich: ["Miete unter"] }),
     p("Denkmal, Sanierungsgebiet, Sonderabschreibung oder Gutachten über eine kürzere Nutzungsdauer", { immobilienkauf: ["Erhöhte Abschreibung", "Abschreibung nach"], immobilienvergleich: ["Degressive"] }),
     p("An der vermieteten Wohnung: größere Umbauten, oder in den ersten drei Jahren Arbeiten für mehr als 15 % der Gebäudekosten", { immobilienkauf: ["Reparaturen an"], immobilienvergleich: ["Umbauten"] }),
+    p("Kauf oder Kredit von dir selbst, Angehörigen oder einer eigenen Firma", { immobilienvergleich: ["Kauf von", "Kredit von"], ferienwohnungsvergleich: ["Nur beim Kauf", "Kredit von"] }),
+    p("Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren", { immobilienvergleich: ["Mehrere Käufe"], ferienwohnungsvergleich: ["Mehrere Käufe"] }),
   ] },
   nur("immobilienkauf", "Kauf und Kredit", [
     ["Zwangsversteigerung oder Tausch", "Kauf in der"],
@@ -737,9 +741,17 @@ export const BLOECKE: readonly Block[] = [
   nur("immobilienvergleich", "Kauf und Eigentümer", [
     ["Vermietung an dich selbst oder Angehörige", "Miete unter"],
     ["Degressive Abschreibung", "Degressive"],
-    ["Kauf oder Kredit von dir selbst, Angehörigen oder einer eigenen Firma", "Kauf von", "Kredit von"],
-    ["Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren", "Mehrere Käufe"],
     ["Mehrere Eigentümer oder Gesellschafter, auch Ehepaare", "Mehrere Eigentümer"],
+  ]),
+  nur("ferienwohnungsvergleich", "Die Ferienwohnung", [
+    ["Nur einzelne Zimmer, Hotel, Pension, unbebautes Grundstück oder Erbbaurecht", "Einzelne Zimmer"],
+    ["Im selben Jahr wohnt auch ein fester Mieter darin, oder Freunde zahlen weniger als Fremde", "Dieselbe Wohnung", "Angehörige, Freunde"],
+    ["Vorsteuer aus Kauf oder Bau des Gebäudes", "Aus Kauf, Bau"],
+    ["Die GmbH oder UG gibt es schon, tut noch etwas anderes, oder eine andere Firma ist beteiligt", "Die GmbH oder UG gibt", "Eine Firma oder Holding"],
+    ["Denkmal, Sanierungsgebiet, Gutachten über eine kürzere Nutzungsdauer, Umbauten oder in den ersten drei Jahren Arbeiten für mehr als 15 % der Gebäudekosten", "Degressive", "Umbauten"],
+    ["Die Wohnung gehört schon dir, und sie wurde geschenkt, geerbt, selbst gebaut oder erweitert, oder gehört zu einem Gewerbe", "Nur wenn die Wohnung schon dir gehört: Sie", "Nur wenn die Wohnung schon dir gehört: Du", "Ferienwohnung, die schon"],
+    ["Beim Wechsel in die Firma soll kein Geld fließen, ein anderer Preis als der Marktwert gelten, die GmbH für neue Anteile einen Kredit übernehmen, oder es kommen neue Gesellschafter dazu", "Wohnung ohne", "Wohnung mit Kredit", "Beim Wechsel"],
+    ["Ihr nutzt die Wohnung selbst und rechnet mit normaler Umsatzsteuer, oder ihr wechselt zwischen Kleinunternehmer und normaler Umsatzsteuer", "Umsatzsteuer: Wechsel"],
   ]),
   nur("immobilienverkauf", "Der private Verkauf", [
     ["Gekauft, gebaut, geteilt, saniert oder erschlossen, um zu verkaufen, oder du arbeitest beruflich mit Immobilien, auf dem Bau, als Makler oder in der Architektur", "Du hast", "Du handelst"],

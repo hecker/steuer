@@ -278,6 +278,9 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Immobilienvergleich: Ob eine verdeckte Gewinnausschüttung aus zu niedriger Miete unter die erweiterte Kürzung fällt, und wie hoch die angemessene Miete genau ist.
 - Immobilienvergleich: Ob die Firma in einem Verlustjahr auf die erweiterte Kürzung verzichten und den Verlust für die Gewerbesteuer behalten kann. Das Programm nimmt das an.
 - Immobilienvergleich: Wie weit Schenkungen frei von Grunderwerbsteuer sind, wenn mindestens 90 % der Anteile einer Firma mit Immobilie verschenkt werden.
+- Ferienwohnungsvergleich: Ob eine Firma mit Ferienwohnung die erweiterte Kürzung bekommt. Gewerbesteuer-Handbuch und Ländererlass sagen nichts zu Ferienwohnungen. Das Programm rechnet ohne sie und zeigt sie daneben.
+- Ferienwohnungsvergleich: Wie hoch die angemessene Miete für eigene Aufenthalte genau ist, und ob die Firma in einem Verlustjahr auf die erweiterte Kürzung verzichten kann. Zum Ende der zehn Jahre am Wochenende gilt dasselbe wie beim Immobilienvergleich, nur entfällt hier allein der betroffene Weg.
+- Ferienwohnungsvergleich: Der Höchstbetrag nach § 35 Abs. 1 Satz 2 EStG hängt an allen Einkünften. Das Programm begrenzt die Anrechnung nur auf die Steuer auf diesen Gewinn.
 
 Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../holding/wissen/README.md).
 
@@ -300,3 +303,4 @@ Die Regeln für Holdings mit Erklärung stehen in [`holding/wissen`](../../../ho
 - Beteiligungswechsel: Ob dieselben Anteile zweimal zählen, wenn sie hin und her oder innerhalb eines Kreises wechseln (BMF-Schreiben, Rn. 22 und 23). Kommt es darauf an, bricht das Programm ab.
 - Beteiligungswechsel: Das BMF-Schreiben beschreibt noch die frühere Grenze von 25 %. Es gilt das Gesetz: mehr als 50 % (§ 8c Abs. 1 Satz 1 KStG).
 - Beteiligungswechsel: Die gleich lautenden Erlasse der Länder zur Gewerbesteuer vom 29.11.2017 und 19.03.2021 sind nicht gelesen. Grundlage ist § 10a Satz 10 bis 12 GewStG.
+- Grunderwerbsteuer für Gesellschaften ab 2027: Nach Art. 30 des Kreditzweitmarktförderungsgesetzes sollten §§ 5 und 24 GrEStG für die GbR nur bis 31.12.2026 gelten, und ältere Texte sagen das noch. Art. 10 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197) hat das gestrichen. Die Regeln gelten weiter.

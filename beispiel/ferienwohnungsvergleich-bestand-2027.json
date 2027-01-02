@@ -1,0 +1,158 @@
+{
+  "format": "steuern-ferienwohnungsvergleich/1",
+  "name": "Ferienhaus am Musterdeich (erfunden), gehört schon",
+  "startjahr": 2027,
+  "jahre": 10,
+  "ausgangslage": "bestand",
+  "bestand": {
+    "vertrag": "2019-05-14",
+    "anschaffungskosten": "220000.00",
+    "gebaeudekosten": "176000.00",
+    "bisherAbgeschrieben": "26693.33",
+    "davonAbgezogen": "25000.00",
+    "marktwert": "320000.00",
+    "gebaeudeanteil": "75",
+    "grundbesitzwert": "260000.00",
+    "uebertragung": {
+      "art": "verkauf",
+      "vertrag": "2026-12-10",
+      "grunderwerbsteuersatz": "6.5",
+      "nebenkosten": "4500.00",
+      "kreditkosten": "2500.00"
+    }
+  },
+  "gebaeude": {
+    "fertigstellungsjahr": 1998,
+    "bauantragNachMaerz1985": true
+  },
+  "moebel": {
+    "netto": "6000.00",
+    "umsatzsteuer": "0.00",
+    "jahre": 4
+  },
+  "kredit": {
+    "betrag": "90000.00",
+    "tilgung": "4",
+    "zinssatzPrivat": "4",
+    "zinssatzFirma": "4.5"
+  },
+  "einnahmen": {
+    "gaeste": "20000.00",
+    "davon19": "0.00",
+    "entwicklung": "1"
+  },
+  "kosten": {
+    "gaeste": {
+      "netto": "3500.00",
+      "umsatzsteuer": "665.00"
+    },
+    "wohnung": {
+      "netto": "3800.00",
+      "umsatzsteuer": "500.00"
+    },
+    "davonGrundsteuer": "400.00",
+    "entwicklung": "1"
+  },
+  "nutzung": {
+    "selbstnutzung": "jederzeit",
+    "vermietet": 150,
+    "selbst": 21,
+    "leer": 194
+  },
+  "gewinnabsicht": "positiv",
+  "eigeneMiete": {
+    "angemessen": "2600.00",
+    "gezahlt": "2600.00"
+  },
+  "einordnung": {
+    "art": "vermietung",
+    "merkmale": {
+      "verpflegung": "nein",
+      "service": "nein",
+      "rezeption": "nein",
+      "wohnanlage": "nein",
+      "betrieb": "nein"
+    }
+  },
+  "umsatzsteuer": {
+    "privat": "kleinunternehmer",
+    "gbr": "kleinunternehmer",
+    "firma": "kleinunternehmer",
+    "andererUmsatz": "0.00"
+  },
+  "verkauf": {
+    "vertrag": "2036-11-14",
+    "wertentwicklung": "2",
+    "kosten": "3",
+    "uebergangZumJahresende": true
+  },
+  "verlusteVerrechenbar": true,
+  "personen": [
+    {
+      "name": "Mia Muster",
+      "anteile": {
+        "privat": "50",
+        "gbr": "50",
+        "firma": "50"
+      },
+      "steuersatz": "42",
+      "steuersatzVerkauf": "42",
+      "steuersatzAusschuettung": "42",
+      "solidaritaetszuschlag": false,
+      "freierPauschbetrag": "0.00"
+    },
+    {
+      "name": "Ben Muster",
+      "anteile": {
+        "privat": "50",
+        "gbr": "50",
+        "firma": "50"
+      },
+      "steuersatz": "24",
+      "steuersatzVerkauf": "30",
+      "steuersatzAusschuettung": "30",
+      "solidaritaetszuschlag": false,
+      "freierPauschbetrag": "500.00"
+    }
+  ],
+  "gbr": {
+    "laufendeKosten": "300.00",
+    "gruendungskosten": "500.00",
+    "anteilGeschenkt": false
+  },
+  "ug": {
+    "hebesatz": 380,
+    "laufendeKosten": "2200.00",
+    "gruendungskosten": "800.00"
+  },
+  "gmbh": {
+    "hebesatz": 380,
+    "laufendeKosten": "2500.00",
+    "gruendungskosten": "2500.00"
+  },
+  "auszahlung": "jaehrlich",
+  "kuerzung": {
+    "andereTaetigkeit": false,
+    "gewerblicheBeteiligung": false,
+    "fuerGesellschafterbetrieb": false,
+    "andereEinnahmen": false
+  },
+  "ausschluss": {
+    "keineGanzeWohnung": false,
+    "auchLangfristig": false,
+    "verbilligt": false,
+    "vorsteuerGebaeude": false,
+    "geldAusEigenerFirma": false,
+    "bestehendeFirma": false,
+    "firmaAlsGesellschafter": false,
+    "andereAbschreibung": false,
+    "grosseArbeiten": false,
+    "kaufVonNahestehenden": false,
+    "geschenktOderGeerbt": false,
+    "selbstGebaut": false,
+    "kreditVonNahestehenden": false,
+    "grundstueckshandel": false,
+    "kirchensteuer": false,
+    "ausland": false
+  }
+}

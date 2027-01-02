@@ -77,6 +77,10 @@ export * from "./auszahlungsvergleich/format.ts";
 export { AUSZAHLUNGSGRUPPEN, type Auszahlungsgruppe, type Auszahlungsvergleich, type Auszahlungsweg, type Auszahlungszahlen, berechneAuszahlungsvergleich } from "./auszahlungsvergleich/auszahlungsvergleich.ts";
 export { type Monatsbeitraege, monatsbeitraege } from "./auszahlungsvergleich/sozialversicherung.ts";
 export * from "./aktienvergleich/format.ts";
+export * from "./ferienwohnungsvergleich/format.ts";
+export { type Fewovergleichsweg, type Ferienwohnungsvergleich, type Kippgrenze, berechneFerienwohnungsvergleich } from "./ferienwohnungsvergleich/ferienwohnungsvergleich.ts";
+export type { Abschnitt } from "./ferienwohnungsvergleich/kippgrenze.ts";
+export { ABZUEGE, type Abzug, type Wegzahlen } from "./ferienwohnungsvergleich/wege.ts";
 export * from "./immobilienvergleich/format.ts";
 export {
   type Eigennutzung, type Firmenjahr, type Immobilienfirmenweg, type Immobilienvergleich, KUERZUNGEN, type Kuerzung, type Immobilienprivatweg, type Teileinkuenfte, type Uebertragung, berechneImmobilienvergleich,

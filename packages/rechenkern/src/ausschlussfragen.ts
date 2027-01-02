@@ -33,6 +33,7 @@ import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { IMMOBILIENKAUF_AUSSCHLUESSE, VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE } from "./immobilienkauf/format.ts";
+import { FEWO_VERGLEICH_AUSSCHLUESSE } from "./ferienwohnungsvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, KUERZUNG_FRAGEN } from "./immobilienvergleich/format.ts";
 import { IMMOBILIENVERKAUF_AUSSCHLUESSE } from "./immobilienverkauf/format.ts";
 import { KRYPTO_AUSSCHLUESSE } from "./krypto/format.ts";
@@ -88,6 +89,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   darlehensdatei: [immer(DARLEHENSVERTRAG_AUSSCHLUESSE)],
   einkommensteuerdatei: [immer(EST_AUSSCHLUESSE), nur("Im Abschnitt `parteispenden`, nur bei Zahlungen an Parteien oder Wählervereinigungen", PARTEISPENDEN_AUSSCHLUESSE), nur("Je Haus unter `denkmal`", EIGENHEIM_AUSSCHLUESSE)],
   erbfalldatei: [immer(ERBFALL_AUSSCHLUESSE)],
+  ferienwohnungsvergleichsdatei: [immer(FEWO_VERGLEICH_AUSSCHLUESSE), nur("Unter `kuerzung`. Ein `true` bricht hier nicht ab, es heißt: keine erweiterte Kürzung", KUERZUNG_FRAGEN)],
   feststellungsdatei: [
     immer(FESTSTELLUNG_AUSSCHLUESSE.immer), nur("Dazu bei `freiberuflich` und `gewerblich`", FESTSTELLUNG_AUSSCHLUESSE.betrieb),
     nur("Dazu bei `freiberuflich`", FESTSTELLUNG_AUSSCHLUESSE.freiberuflich), nur("Dazu bei `vermietung`", FESTSTELLUNG_AUSSCHLUESSE.vermietung),

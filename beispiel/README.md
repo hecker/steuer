@@ -26,6 +26,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `auszahlungsvergleich-2027.json` | Alleingesellschafter vergleicht, wie 60.000 € Gewinn der GmbH privat ankommen: Gehalt, Ausschüttung, Rückzahlung, Darlehen, Holding und Mischung |
 | `immobilienvergleich-2027.json` | Privatperson vergleicht eine vermietete Wohnung für 300.000 €, privat, in der Holding und in einer eigenen GmbH, 2027 bis 2038 |
+| `ferienwohnungsvergleich-2027.json` | Paar vergleicht den Kauf einer Ferienwohnung für 300.000 €, privat, in einer GbR, einer UG und einer GmbH, 2027 bis 2038 |
+| `ferienwohnungsvergleich-bestand-2027.json` | Paar mit eigenem Ferienhaus seit 2019, nutzt es auch selbst: behalten, GbR oder Verkauf an die eigene Firma |
 | `aktienvergleich-etf-2027.json` | Privatperson vergleicht 150.000 € in einem Aktien-ETF über zehn Jahre, mit Vorabpauschale |
 | `aktienvergleich-ausland-2027.json` | 100.000 € liegen schon in der Holding: ausländische Aktien auf drei Wegen |
 | `aktienvergleich-bitcoin-2027.json` | Privatperson vergleicht 50.000 € in Bitcoin über drei Jahre, dazu der geplante Gesetzentwurf |
@@ -286,6 +288,8 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 - Holding: 5 % von 42.105 € minus 2.000 € Kosten = 105,25 €, darauf 27,82 € Steuern. In der Holding bleiben 40.077,18 €.
 
 **Immobilienvergleich 2027:** Miete, Zins und Wertentwicklung sind erfundene Annahmen. Die Holding arbeitet auch für Tochterfirmen und verliert deshalb die erweiterte Kürzung, die eigene GmbH nicht. Privat liegt der Verkauf nach Ablauf der zehn Jahre.
+
+**Vergleich der Ferienwohnung 2027:** Einnahmen, Zinsen, Wert und Steuersätze sind erfundene Annahmen. Beim Kauf gehört die Wohnung privat nur einer Person, in der GbR beiden je zur Hälfte. Im zweiten Beispiel fällt beim Wechsel in die Firma Steuer an: 320.000 − 220.000 + 25.000 = 125.000 €, je Person 62.500 €, mit 42 % und 30 % zusammen 45.000 €.
 
 **Bitcoin-Vergleich 2027:** Kurs, Kosten und Steuersatz sind erfunden.
 

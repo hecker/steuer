@@ -99,3 +99,5 @@ pnpm steuern abgabe ~/Steuerunterlagen/2025/ferienwohnung-2025.json
 Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Eintragen und absenden macht der Mensch selbst in „Mein ELSTER“.
+
+Fragt er, ob eine GbR oder Firma mehr übrig lässt, geht es mit `ferienwohnungsvergleich` weiter.
