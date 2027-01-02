@@ -74,7 +74,7 @@ test("Bescheinigung: Summe der Steuer verglichen, eine Abweichung bleibt offen",
 test("Jede Zeile der Beispiele steht genau einmal im Ergebnis", () => {
   for (const [a, c] of [["auslandsdepot-2026.json", "auslandsdepot-2026.csv"], ["kraken.json", "kraken-trades.csv"], ["depot-holding-2026.json", "depot-holding-2026.csv"], ["inlandsdepot-2026.json", "inlandsdepot-2026.csv"]] as const) {
     const d = importiere(a, c);
-    const kopf = a.startsWith("holding") ? 2 : 1;
+    const kopf = a.startsWith("depot-holding") ? 2 : 1;
     const daten = lies(`depotimport/${c}`).trimEnd().split("\n").length - kopf;
     assert.deepEqual(d.zeilen.map((z) => z.zeile), Array.from({ length: daten }, (_, i) => i + kopf + 1), c);
     assert.ok(d.zeilen.every((z) => z.stand === "uebernommen" || z.text.length > 10));
