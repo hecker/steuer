@@ -51,6 +51,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 | **Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen** | Eheleute in der deutschen Zugewinngemeinschaft, bei Wechsel in die Gütertrennung oder Scheidung | 2025, 2026, 2027 |
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen** | Einzelne Personen, auch mit Job und gemeinsamer Steuererklärung, die ein neues Projekt allein starten | 2027 |
+| **Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr mit den Kosten des Wechsels** | Einzelne Selbstständige mit Gewinn, auch mit Job und gemeinsamer Steuererklärung, die ihren ganzen Betrieb in eine eigene GmbH oder UG geben könnten | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Ferienwohnung privat, in einer GbR, einer UG oder GmbH: Vergleich bis zum Verkauf mit Kippgrenze, mit Annahmen** | Privatpersonen mit einer ganzen Ferienwohnung in Deutschland, vor dem Kauf oder wenn sie ihnen schon gehört | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
@@ -91,7 +92,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 - Eintragen in „Mein ELSTER“. Nur bei der Umsatzsteuer-Voranmeldung kann ein KI-Programm mit Browser die Werte eintragen, mit dem echten Formular ist das nicht ausprobiert. Anmelden, prüfen und absenden tust du
 
-Dazu kommen 1443 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1472 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 

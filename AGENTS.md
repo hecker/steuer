@@ -35,6 +35,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
 | Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH, auch neben dem Job | `.agents/skills/neues-projekt/SKILL.md` |
+| Schon selbstständig: so bleiben, GmbH oder UG, oder eine Firma unter der Holding, Jahr für Jahr mit den Kosten des Wechsels | `.agents/skills/betriebsvergleich/SKILL.md` |
 | Vermietete Immobilie vor dem Kauf: privat, in der Holding oder in einer eigenen GmbH | `.agents/skills/immobilienvergleich/SKILL.md` |
 | Ferienwohnung privat, in einer GbR, einer UG oder GmbH, vor dem Kauf oder wenn sie schon dir gehört: Vergleich bis zum Verkauf | `.agents/skills/ferienwohnungsvergleich/SKILL.md` |
 | Private Geldanlage: Krypto, Aktien, ETFs oder Bitcoin privat oder in der Holding, Altersvorsorgedepot | `.agents/skills/geldanlage/SKILL.md` |
@@ -170,6 +171,7 @@ pnpm steuern aktienvergleich beispiel/aktienvergleich-2027.json   # auch --json
 pnpm steuern auszahlungsvergleich beispiel/auszahlungsvergleich-2027.json  # auch --json
 pnpm steuern projektvergleich beispiel/projektvergleich-2027.json  # neues Projekt neben dem Job, auch --json
 pnpm steuern projektvergleich beispiel/projektvergleich-verlust-2027.json  # mit altem Verlust in einer vorhandenen GmbH
+pnpm steuern betriebsvergleich beispiel/betriebsvergleich-2027.json --anlage beispiel/einbringung-2027.json  # schon selbstständig: bleiben oder GmbH, auch --json
 pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json  # auch --json
 pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-2027.json  # Kauf einer Ferienwohnung, mit Kippgrenze, auch --json
 pnpm steuern ferienwohnungsvergleich beispiel/ferienwohnungsvergleich-bestand-2027.json  # die Wohnung gehört schon dir

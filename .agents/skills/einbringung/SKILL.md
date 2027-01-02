@@ -34,6 +34,8 @@ Frag zuerst:
 - GmbH oder UG? Gibt es sie schon, und wem gehört sie? Neu: Wann ist der Termin beim Notariat? Bestehend: Welchen Nennbetrag haben die Anteile bisher?
 - Soll sie später unter eine eigene Holding?
 
+Will der Mensch zuerst wissen, ob als GmbH jedes Jahr mehr übrig bleibt, nimm `.agents/skills/betriebsvergleich/SKILL.md`. Die Datei von hier rechnet dort die Kosten des Wechsels mit.
+
 Liegen die Anteile schon in der GmbH und geht es nur um die Holding, nimm `.agents/skills/anteilstausch/SKILL.md`. Hört der Betrieb ohne GmbH auf, nimm `.agents/skills/aufgabe/SKILL.md`.
 
 Geh dann alle Fragen aus `ausschluss` in kleinen Gruppen durch, sie stehen in `docs/einbringungsdatei.md`. Setz nie selbst `false`, ohne gefragt zu haben.

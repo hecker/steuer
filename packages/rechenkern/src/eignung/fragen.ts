@@ -31,6 +31,7 @@ export const EINSTIEG: readonly { bereich: string; frage: string; auswahl: reado
     { text: "Ja, zu mehreren als GbR", themen: ["feststellung", "euer", "ustva", "ust-jahr", "est"] },
     { text: "Ich fange gerade an", themen: ["anmeldung"] },
     { text: "Ich plane ein neues Projekt und überlege: selbstständig, eigene Firma, unter der Holding oder in meiner GmbH", themen: ["projektvergleich"] },
+    { text: "Ich bin schon selbstständig und überlege: so bleiben, GmbH oder UG, oder eine Firma unter der Holding", themen: ["betriebsvergleich"] },
     { text: "Ich höre auf", themen: ["euer", "aufgabe"] },
     { text: "Ich will daraus eine GmbH machen oder mit einer GmbH oder UG neu anfangen", themen: ["einbringung"] },
   ] },
@@ -104,6 +105,7 @@ export const JAHRESFRIST: readonly string[] = ["ust-jahr", "euer", "est", "gewer
 
 /** Diese Themen liefern Zahlen. Geht dort etwas nicht, stimmt auch das Ergebnis hier nicht. Ein Test vergleicht die Liste mit dem Code. */
 export const BAUT_AUF: Readonly<Record<string, readonly string[]>> = {
+  betriebsvergleich: ["einbringung"],
   est: ["euer", "gewerbesteuer", "feststellung", "anlage-v", "immobilienverkauf", "krypto", "anlage-n", "anlage-r", "anlage-av", "anlage-kap"],
   gewerbesteuer: ["euer", "feststellung"],
   feststellung: ["euer", "anlage-v"],
@@ -142,7 +144,7 @@ const VORSICHT: Readonly<Record<string, readonly string[]>> = {
   "anlage-av": [UNGEPRUEFT, "Mit Kindern oder Kapitalerträgen bricht die Einkommensteuer in seltenen Fällen ab. Das merkt erst die Rechnung."],
   bescheid: [UNGEPRUEFT, "Vergleich den letzten Tag für den Einspruch mit dem Text im Bescheid."],
   aktienvergleich: [UNGEPRUEFT, ANNAHMEN], altersvorsorgedepot: [UNGEPRUEFT, ANNAHMEN], auszahlungsvergleich: [UNGEPRUEFT, ANNAHMEN],
-  projektvergleich: [UNGEPRUEFT, ANNAHMEN], immobilienvergleich: [UNGEPRUEFT, ANNAHMEN], ferienwohnungsvergleich: [UNGEPRUEFT, ANNAHMEN, "Ob deine Vermietung ein Gewerbe ist und ob eine Firma die erweiterte Kürzung bekommt, kann das Programm nicht entscheiden."], finanzierungsvergleich: [UNGEPRUEFT, ANNAHMEN], hausuebertragung: [UNGEPRUEFT, ANNAHMEN, "Ob die Schenkung über die Firma beim Kind oder bei der Firma zählt und ob dafür Grunderwerbsteuer anfällt, ist nicht für jeden Fall amtlich geklärt."], vorauszahlungen: [UNGEPRUEFT, ANNAHMEN], immobilienkauf: [UNGEPRUEFT, ANNAHMEN],
+  projektvergleich: [UNGEPRUEFT, ANNAHMEN], betriebsvergleich: [UNGEPRUEFT, ANNAHMEN, "Ob ein Gehalt angemessen ist und ob alles Wichtige in die Firma übergeht, kann das Programm nicht entscheiden."], immobilienvergleich: [UNGEPRUEFT, ANNAHMEN], ferienwohnungsvergleich: [UNGEPRUEFT, ANNAHMEN, "Ob deine Vermietung ein Gewerbe ist und ob eine Firma die erweiterte Kürzung bekommt, kann das Programm nicht entscheiden."], finanzierungsvergleich: [UNGEPRUEFT, ANNAHMEN], hausuebertragung: [UNGEPRUEFT, ANNAHMEN, "Ob die Schenkung über die Firma beim Kind oder bei der Firma zählt und ob dafür Grunderwerbsteuer anfällt, ist nicht für jeden Fall amtlich geklärt."], vorauszahlungen: [UNGEPRUEFT, ANNAHMEN], immobilienkauf: [UNGEPRUEFT, ANNAHMEN],
 };
 /** Die CSV geht auch für Jahre, in denen das Programm die Anlage KAP noch nicht rechnet. Dann bricht der Import nur für sie ab. */
 const nurOhneAnlageKap = (thema: string, jahr: number): string[] =>
@@ -181,6 +183,7 @@ export const NUR_HINWEIS: Deckt = {
   auszahlungsvergleich: ["Welcher Weg", "Ob ein Gehalt", "Umlagen für", "Eigene Kosten", "Miete oder Lizenzen", "Der Verkauf von", "Zahlungen in anderen"],
   immobilienverkauf: ["Die Einkommensteuer selbst", "Möbel, Einbauküche", "Grunderwerbsteuer,"],
   aktienvergleich: ["Teileinkünfteverfahren", "Verkäufe vor dem letzten Jahr", "Gebühren", "Besonderheiten der UG", "Andere Gründe", "Abzug statt", "Wechselkurse", "Steuerliche Abschreibungen"],
+  betriebsvergleich: ["Welcher Weg", "Ob ein Gehalt", "Was es kostet", "Kranken- und Pflegeversicherung genau", "Was sich durch", "Verkauf des Betriebs", "Begünstigter Steuersatz", "Umsatzsteuer.", "Zinsen oder Gewinne", "Steuerermäßigungen,"],
   projektvergleich: ["Welcher Weg", "Kranken- und Pflegeversicherung genau", "Ob ein Gehalt", "Ob ein freier", "Verlustrücktrag in", "Altersentlastungsbetrag", "Umsatzsteuer.", "Zinsen oder Gewinne", "Steuerermäßigungen,", "Begünstigter Steuersatz", "Rentenversicherung auf", "Steuern, die ein", "Der spätere Wechsel"],
   immobilienvergleich: ["Kauf im Lauf", "Verkauf der GmbH", "Ausschüttungen, Gehalt", "Ausschüttung voll", "Gewinn aus dem Verkauf", "Zinsen auf", "Arbeiten an der", "Kosten für das", "Erbschaft- und"],
   ferienwohnungsvergleich: ["Ob die Vermietung", "Gehalt oder", "Verkauf der Anteile", "Ausschüttung voll", "Gewerbe: Freibetrag", "Zinsen auf", "Kosten für das", "Kurtaxe"],
@@ -227,8 +230,8 @@ export const BLOECKE: readonly Block[] = [
     p("Jemand ist Staatsbürger der USA oder hat eine Green Card", { est: ["Jemand ist Staatsbürger"] }),
     p("Beiträge an eine Versicherung im Ausland", { est: ["Beiträge an Versicherer"] }),
     p("Einkünfte aus dem Ausland", { vorauszahlungen: ["Es gibt Einkünfte aus dem Ausland"] }),
-    p("Jemand von den Beteiligten wohnt im Ausland, oder eine beteiligte Firma hat dort Sitz oder Leitung", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], ferienwohnungsvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"], finanzierungsvergleich: ["Jemand wohnt im Ausland"], hausuebertragung: ["Jemand von euch wohnt"], darlehen: ["Jemand der Beteiligten wohnt"], darlehenskrise: ["Jemand der Beteiligten wohnt"], wandeldarlehen: ["Firma oder Geldgeber sitzen"], immobilienkauf: ["Das Haus liegt im Ausland"], projektvergleich: ["Du, dein Ehepartner"] }),
-    p("Ein Umzug ins Ausland ist geplant", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], ferienwohnungsvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"], projektvergleich: ["Du, dein Ehepartner"] }),
+    p("Jemand von den Beteiligten wohnt im Ausland, oder eine beteiligte Firma hat dort Sitz oder Leitung", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], ferienwohnungsvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"], finanzierungsvergleich: ["Jemand wohnt im Ausland"], hausuebertragung: ["Jemand von euch wohnt"], darlehen: ["Jemand der Beteiligten wohnt"], darlehenskrise: ["Jemand der Beteiligten wohnt"], wandeldarlehen: ["Firma oder Geldgeber sitzen"], immobilienkauf: ["Das Haus liegt im Ausland"], projektvergleich: ["Du, dein Ehepartner"], betriebsvergleich: ["Du, dein Ehepartner"] }),
+    p("Ein Umzug ins Ausland ist geplant", { aktienvergleich: ["Wohnsitz oder Holding"], immobilienvergleich: ["Immobilie, Wohnsitz"], ferienwohnungsvergleich: ["Immobilie, Wohnsitz"], auszahlungsvergleich: ["Du, die Firma oder die Holding wohnen"], altersvorsorgedepot: ["Wohnsitz oder Steuerpflicht"], projektvergleich: ["Du, dein Ehepartner"], betriebsvergleich: ["Du, dein Ehepartner"] }),
     p("Das Haus oder die Wohnung liegt im Ausland", { immobilienvergleich: ["Immobilie, Wohnsitz"], ferienwohnungsvergleich: ["Immobilie, Wohnsitz"], immobilienkauf: ["Das Haus liegt im Ausland"], immobilienverkauf: ["Das Objekt liegt im Ausland"] }),
   ] },
   { id: "einkuenfte", titel: "Weitere Einkünfte", punkte: [
@@ -385,7 +388,7 @@ export const BLOECKE: readonly Block[] = [
   { id: "kapital", titel: "Geld und Kapital", punkte: [
     p("Im Jahr in eine Kirche ein- oder ausgetreten oder in ein Bundesland mit anderem Kirchensteuersatz gezogen", { "anlage-kap": ["Kirchensteuer, wenn"] }),
     p("Die Bank hat Kirchensteuer abgezogen, obwohl du in keiner Kirche bist", { "anlage-kap": ["Kirchensteuer, die"] }),
-    p("Jemand von euch zahlt Kirchensteuer", { aktienvergleich: ["Kirchensteuer"], immobilienvergleich: ["Kirchensteuer"], ferienwohnungsvergleich: ["Kirchensteuer"], altersvorsorgedepot: ["Kirchensteuer"], auszahlungsvergleich: ["Du oder dein Ehepartner zahlen"], projektvergleich: ["Du oder dein Ehepartner zahlen"] }),
+    p("Jemand von euch zahlt Kirchensteuer", { aktienvergleich: ["Kirchensteuer"], immobilienvergleich: ["Kirchensteuer"], ferienwohnungsvergleich: ["Kirchensteuer"], altersvorsorgedepot: ["Kirchensteuer"], auszahlungsvergleich: ["Du oder dein Ehepartner zahlen"], projektvergleich: ["Du oder dein Ehepartner zahlen"], betriebsvergleich: ["Du oder dein Ehepartner zahlen"] }),
     p("Das Geld liegt noch in einer eigenen GmbH und müsste erst ausgeschüttet werden", { aktienvergleich: ["Geld, das noch"], immobilienvergleich: ["Das eigene Geld"], ferienwohnungsvergleich: ["Das eigene Geld"] }),
     p("Du, die Firma oder die Holding haben Verluste aus früheren Jahren oder aus anderen Anlagen", { aktienvergleich: ["Verluste aus früheren", "Andere Einnahmen"], auszahlungsvergleich: ["Du, die Firma oder die Holding haben"], immobilienvergleich: ["Alte Verluste"], finanzierungsvergleich: ["Die Holding hat Verluste"] }),
     p("Die Holding hat noch andere Einnahmen oder Kosten, ist ein Finanzinstitut oder gehört einem", { aktienvergleich: ["Eine Holding, die", "Andere Einnahmen"], auszahlungsvergleich: ["Die Holding hat andere"] }),
@@ -447,7 +450,7 @@ export const BLOECKE: readonly Block[] = [
   { id: "firma", titel: "Die Firma", punkte: [
     p("Die GmbH oder UG kann Rechnungen nicht bezahlen, ist vielleicht überschuldet, oder das droht in den nächsten 24 Monaten. Dann sofort rechtlich beraten lassen: Für einen Insolvenzantrag laufen kurze Fristen", { gmbh: ["Die Gesellschaft kann"], holding: ["Die Gesellschaft kann"], liquidation: ["Die GmbH kann fällige"] }),
     p("Nach der Auszahlung kann die Firma in den nächsten 24 Monaten vielleicht nicht alles bezahlen, oder sie ist vielleicht überschuldet. Dann darf sie nicht einfach auszahlen, und die Geschäftsführung haftet", { ausschuettung: ["Nach der Auszahlung"], auszahlungsvergleich: ["Nach der Auszahlung"] }),
-    p("Das Geschäftsjahr ist nicht das Kalenderjahr. Ein kurzes Jahr durch Gründung oder Auflösung zählt hier nicht", { gmbh: ["Das Geschäftsjahr"], holding: ["Das Geschäftsjahr"], ausschuettung: ["Die Steuerbilanz weicht"], firmenverkauf: ["Das Geschäftsjahr"], beteiligungswechsel: ["Das Geschäftsjahr"], vorauszahlungen: ["Das Geschäftsjahr"], auszahlungsvergleich: ["Das Geschäftsjahr"], finanzierungsvergleich: ["Das Geschäftsjahr"], hausuebertragung: ["Die Firma hat Verluste"], liquidation: ["Das Geschäftsjahr war"], anmeldung: ["Das Geschäftsjahr"], vorjahr: ["Das Geschäftsjahr"], uebersicht: ["Das Wirtschaftsjahr"], projektvergleich: ["Ein Geschäftsjahr"] }),
+    p("Das Geschäftsjahr ist nicht das Kalenderjahr. Ein kurzes Jahr durch Gründung oder Auflösung zählt hier nicht", { gmbh: ["Das Geschäftsjahr"], holding: ["Das Geschäftsjahr"], ausschuettung: ["Die Steuerbilanz weicht"], firmenverkauf: ["Das Geschäftsjahr"], beteiligungswechsel: ["Das Geschäftsjahr"], vorauszahlungen: ["Das Geschäftsjahr"], auszahlungsvergleich: ["Das Geschäftsjahr"], finanzierungsvergleich: ["Das Geschäftsjahr"], hausuebertragung: ["Die Firma hat Verluste"], liquidation: ["Das Geschäftsjahr war"], anmeldung: ["Das Geschäftsjahr"], vorjahr: ["Das Geschäftsjahr"], uebersicht: ["Das Wirtschaftsjahr"], projektvergleich: ["Ein Geschäftsjahr"], betriebsvergleich: ["Ein Geschäftsjahr"] }),
     p("Die Firma ist aufgelöst oder wird abgewickelt", { gmbh: ["Die Gesellschaft ist auf", "Auflösung, Erhöhung"], holding: ["Die Gesellschaft ist auf"], ausschuettung: ["Die Gesellschaft ist durch"], abgabe: ["Erklärungen und Abschlüsse"] }),
     p("Organschaft, Gewinnabführungsvertrag, Umwandlung, Verschmelzung, Spaltung, Einbringung oder Anteilstausch", { gmbh: ["Organschaft", "Umwandlung"], holding: ["Organschaft", "Umwandlung"], ausschuettung: ["Die Gesellschaft ist durch"], beteiligungswechsel: ["Es gab eine Verschmelzung", "Es gibt einen Gewinnabführung"], auszahlungsvergleich: ["Das Geschäftsjahr"], immobilienvergleich: ["Alte Verluste"], finanzierungsvergleich: ["Die Holding hat Verluste"], projektvergleich: ["Ein Geschäftsjahr"] }),
     p("In fünf Jahren haben mehr als 50 % der Anteile gewechselt oder sind nach der Gründung neu dazugekommen", { gmbh: ["In den letzten fünf"], holding: ["In den letzten fünf"] }),
@@ -639,10 +642,10 @@ export const BLOECKE: readonly Block[] = [
     ["Löhne werden an mehreren Orten abgerechnet", "Die Löhne"],
   ]),
   { id: "person-und-firma", titel: "Du und dein Einkommen", punkte: [
-    p("Kind ohne Kindergeld für das ganze Jahr, im Ausland oder mit übertragenem Freibetrag", { auszahlungsvergleich: ["Für ein Kind"], projektvergleich: ["Für ein Kind"] }),
-    p("Andere Zinsen, Dividenden oder Gewinne über dem Sparer-Pauschbetrag", { auszahlungsvergleich: ["Es gibt noch"], projektvergleich: ["Es gibt andere"] }),
-    p("Elterngeld, Arbeitslosengeld, Krankengeld, Abfindung oder anderes mit besonderem Steuersatz", { auszahlungsvergleich: ["Es gibt Elterngeld"], projektvergleich: ["Es gibt Elterngeld"] }),
-    p("Dein Ehepartner hat einen Betrieb oder freien Beruf, du hast davon schon mehr als einen, oder jemand von euch hat einen Anteil an einer GbR oder KG", { projektvergleich: ["Dein Ehepartner hat", "GbR, KG"] }),
+    p("Kind ohne Kindergeld für das ganze Jahr, im Ausland oder mit übertragenem Freibetrag", { auszahlungsvergleich: ["Für ein Kind"], projektvergleich: ["Für ein Kind"], betriebsvergleich: ["Für ein Kind"] }),
+    p("Andere Zinsen, Dividenden oder Gewinne über dem Sparer-Pauschbetrag", { auszahlungsvergleich: ["Es gibt noch"], projektvergleich: ["Es gibt andere"], betriebsvergleich: ["Es gibt andere"] }),
+    p("Elterngeld, Arbeitslosengeld, Krankengeld, Abfindung oder anderes mit besonderem Steuersatz", { auszahlungsvergleich: ["Es gibt Elterngeld"], projektvergleich: ["Es gibt Elterngeld"], betriebsvergleich: ["Es gibt Elterngeld"] }),
+    p("Dein Ehepartner hat einen Betrieb oder freien Beruf, du hast davon schon mehr als einen, oder jemand von euch hat einen Anteil an einer GbR oder KG", { projektvergleich: ["Dein Ehepartner hat", "GbR, KG"], betriebsvergleich: ["Du hast mehr", "GbR, KG"] }),
     p("Ohne das Projekt gibt es schon einen Verlust, z. B. aus Vermietung oder früheren Jahren", { projektvergleich: ["Ohne das Projekt"] }),
   ] },
   nur("auszahlungsvergleich", "Geld aus der Firma", [
@@ -650,6 +653,19 @@ export const BLOECKE: readonly Block[] = [
     ["Das Vermögen der Firma deckt das Stammkapital nicht, oder es ist nicht voll eingezahlt", "Das Vermögen"],
     ["Deine Anteile gehören zu einem Betrieb, oder die Firma nutzt etwas Wichtiges von dir, z. B. Räume", "Die Anteile gehören"],
     ["Körperschaftsteuer und Gewerbesteuer gehen von verschiedenen Gewinnen aus, z. B. wegen hoher Zinsen, Mieten oder Beteiligungen", "Das Geschäftsjahr"],
+  ]),
+  nur("betriebsvergleich", "Dein Betrieb und die Firma", [
+    ["Der Betrieb hat Verluste aus früheren Jahren oder rechnet künftig mit Verlust, oder es gibt daneben eine andere Einkunftsart mit Verlust", "Der Betrieb hat Verluste", "Jahre mit Verlust"],
+    ["Etwas Wichtiges soll bei dir bleiben und die Firma soll es nutzen, z. B. Räume, Maschinen, Software oder Rechte", "Etwas Wichtiges"],
+    ["Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Arbeitszimmer im eigenen Haus. Kleine Räume, die nie im Betrieb waren, zählen nicht", "Zum Betrieb gehört"],
+    ["Investitionsabzugsbetrag, steuerfreie Rücklagen, Pensionen, Anteile an Firmen, Wertpapiere, Krypto oder ein Antrag nach § 34a EStG im Betrieb", "Im Betrieb gibt"],
+    ["Land- oder Forstwirtschaft, oder ein Beruf mit Kammer, z. B. Arztpraxis, Kanzlei oder Architekturbüro", "Es geht um Land"],
+    ["Die GmbH oder UG gibt es schon, mit eigenem Geschäft, Vermögen, Schulden oder Verlusten", "Die GmbH oder UG gibt"],
+    ["An der Firma oder der Holding ist oder wird noch jemand beteiligt", "An der Firma"],
+    ["Sehr hohe Zinsen, Mieten, Leasing oder Lizenzen", "Der Betrieb oder die Firma"],
+    ["Mitarbeiter oder Räume im Ausland, oder Räume in mehreren Gemeinden", "Du, dein Ehepartner", "Ein Geschäftsjahr"],
+    ["Gehalt aus der neuen Firma, auf das Sozialversicherung anfällt", "Ein Gehalt, auf"],
+    ["Wechsel mitten im Jahr, nur einzelne Dinge verkaufen oder mit der Firma neu anfangen", "Ein Wechsel mitten"],
   ]),
   nur("projektvergleich", "Das neue Projekt", [
     ["Das Projekt hat Leute oder Räume im Ausland", "Du, dein Ehepartner"],

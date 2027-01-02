@@ -152,6 +152,7 @@ test("Eignung: Jede Beispieldatei läuft über „rechnung“", () => {
     ["auszahlungsvergleich", 2027, { datei: b("auszahlungsvergleich-2027.json") }],
     ["immobilienverkauf", 2025, { datei: b("immobilienverkauf-2025.json") }],
     ["ferienwohnungsvergleich", 2027, { datei: b("ferienwohnungsvergleich-2027.json") }],
+    ["betriebsvergleich", 2027, { datei: b("betriebsvergleich-2027.json"), anlagen: [b("einbringung-2027.json")] }],
     ["projektvergleich", 2027, { datei: b("projektvergleich-2027.json") }],
     ["immobilienvergleich", 2027, { datei: b("immobilienvergleich-2027.json") }],
     ["immobilienkauf", 2027, { datei: b("immobilienkauf-2027.json") }],
@@ -219,6 +220,6 @@ test("Eignung: falsche Aufrufe", () => {
 test("„Lohnt sich das?“: Schritt 1 nennt Vergleiche mit Befehl und Fragen ohne Vergleich", () => {
   const { stdout } = cli("eignung");
   assert.match(stdout, /Ferienwohnung privat, in einer GbR, einer UG oder GmbH: pnpm steuern ferienwohnungsvergleich\n   Fragen wie: .*\n   Passt, wenn: .*\n   Das ändert das Ergebnis am ehesten:\n   - /);
-  assert.match(stdout, /Keinen Vergleich gibt es für:\n   - Laufender Betrieb: .* Stattdessen: .*--thema euer[^]*jede andere Frage dieser Art/);
+  assert.match(stdout, /Keinen Vergleich gibt es für:\n   - Vermietete Wohnung, die dir schon gehört.* Stattdessen: .*--thema anlage-v[^]*jede andere Frage dieser Art/);
   assert.doesNotMatch(cli("eignung", "--thema", "euer").stdout, /Keinen Vergleich/);
 });

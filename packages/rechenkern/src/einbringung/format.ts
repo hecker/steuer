@@ -135,7 +135,7 @@ export const EINBRINGUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Prüfen, ob etwas wesentlich ist und ob die GmbH wirklich den ganzen Betrieb bekommt",
   "Verträge, Gesellschaftsvertrag, Sachgründungsbericht, Übergangsbilanz und die Arbeit von Notariat und Handelsregister",
   "Gewerbesteuer, Kirchensteuer und Zinsen",
-  "Ob sich eine GmbH lohnt, und die laufenden Steuern danach",
+  "Ob sich eine GmbH lohnt, und die laufenden Steuern danach. Das rechnet „betriebsvergleich“",
   "Umsatzsteuer auf einzelne Dinge, die an die GmbH gehen",
   "Offene Rechnungen an Kunden, die bei dir bleiben, während der Betrieb übergeht",
   "Der Gewinn aus dem Verkauf der Anteile selbst und der Gewinn der Holding",

@@ -8,7 +8,7 @@ import { type Cent, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { abgerundet, gewerbesteuer, vomHundert } from "../holding/steuern.ts";
 import { verlustabzug } from "../verluste/verlustabzug.ts";
-import type { Projektvergleichsdatei } from "./format.ts";
+import type { Krankenkasse, Projektvergleichsdatei } from "./format.ts";
 
 export interface Privatjahr {
   /** Laufender Gewinn oder Verlust als Selbstständiger */
@@ -46,6 +46,19 @@ export function gewerbesteuerVorhanden(d: Projektvergleichsdatei): typeof KEINE 
   return b && b.hebesatz !== null ? gewerbesteuerPerson(b.gewinn, 0, b.hebesatz, d.startjahr) : KEINE;
 }
 
+interface Beitrag { kranken: Cent; pflege: Cent }
+/** Voller Beitrag im Jahr auf dieses Einkommen, zwischen Mindestbetrag und Grenze (§ 240 SGB V) */
+export function beitragAuf(k: Krankenkasse, einkommen: Cent, startjahr: number): Beitrag {
+  const zaehlt = Math.min(Math.max(einkommen, ladeWissen("projektvergleich", startjahr).wert("beitragMindestens")), k.grenze);
+  return { kranken: anteil(zaehlt, k.beitragssatzKranken, 100 * EIN_PROZENT), pflege: anteil(zaehlt, k.beitragssatzPflege, 100 * EIN_PROZENT) };
+}
+
+/** Mit Krankengeld zählt ein Teil nicht als Sonderausgabe, der Rest ganz (§ 10 Abs. 1 Nr. 3 und Abs. 4 Satz 4 EStG). */
+export function beitragssumme(k: Krankenkasse, { kranken, pflege }: Beitrag, startjahr: number): { dazuCent: Cent; abziehbarCent: Cent } {
+  const ohneKrankengeld = k.mitKrankengeld ? kranken - anteil(kranken, ladeWissen("auszahlungsvergleich", startjahr).wert("krankengeldKuerzung"), 100) : kranken;
+  return { dazuCent: kranken + pflege, abziehbarCent: ohneKrankengeld + pflege };
+}
+
 export class Person {
   private readonly d: Projektvergleichsdatei;
   private readonly tarifjahr: number;
@@ -77,12 +90,8 @@ export class Person {
     const vorher = this.d.vorhandenerBetrieb?.gewinn ?? 0;
     const selbststaendig = Math.max(vorher + x.betrieb + x.betriebsverkauf, 0) - vorher;
     const kapital = k.ausschuettungenZaehlen ? Math.max(x.ausschuettung - w.wert("beitragKapitalKosten"), 0) : 0;
-    const zaehlt = (cent: Cent): Cent => Math.min(Math.max(cent, w.wert("beitragMindestens")), k.grenze);
-    const [mit, ohne] = [zaehlt(k.einnahmenOhneProjekt + selbststaendig + x.gehalt + kapital + Math.max(x.anteilsverkauf, 0)), zaehlt(k.einnahmenOhneProjekt)];
-    const [kranken, pflege] = [k.beitragssatzKranken, k.beitragssatzPflege].map((satz) => anteil(mit, satz, 100 * EIN_PROZENT) - anteil(ohne, satz, 100 * EIN_PROZENT)) as [Cent, Cent];
-    // Mit Krankengeld zählt ein Teil nicht als Sonderausgabe, der Rest ganz (§ 10 Abs. 1 Nr. 3 und Abs. 4 Satz 4 EStG).
-    const ohneKrankengeld = k.mitKrankengeld ? kranken - anteil(kranken, ladeWissen("auszahlungsvergleich", startjahr).wert("krankengeldKuerzung"), 100) : kranken;
-    return { dazuCent: kranken + pflege, abziehbarCent: ohneKrankengeld + pflege };
+    const [mit, ohne] = [k.einnahmenOhneProjekt + selbststaendig + x.gehalt + kapital + Math.max(x.anteilsverkauf, 0), k.einnahmenOhneProjekt].map((e) => beitragAuf(k, e, startjahr)) as [Beitrag, Beitrag];
+    return beitragssumme(k, { kranken: mit.kranken - ohne.kranken, pflege: mit.pflege - ohne.pflege }, startjahr);
   }
 
   private rechne(x: Privatjahr, jahr: number): Privatsteuer {

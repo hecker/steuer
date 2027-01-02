@@ -39,6 +39,7 @@
 | **Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen** | Eheleute in der deutschen Zugewinngemeinschaft, bei Wechsel in die Gütertrennung oder Scheidung | 2025, 2026, 2027 |
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen** | Einzelne Personen, auch mit Job und gemeinsamer Steuererklärung, die ein neues Projekt allein starten | 2027 |
+| **Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr mit den Kosten des Wechsels** | Einzelne Selbstständige mit Gewinn, auch mit Job und gemeinsamer Steuererklärung, die ihren ganzen Betrieb in eine eigene GmbH oder UG geben könnten | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Ferienwohnung privat, in einer GbR, einer UG oder GmbH: Vergleich bis zum Verkauf mit Kippgrenze, mit Annahmen** | Privatpersonen mit einer ganzen Ferienwohnung in Deutschland, vor dem Kauf oder wenn sie ihnen schon gehört | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
@@ -1038,6 +1039,43 @@
 
 </details>
 
+**Laufender Betrieb: selbstständig bleiben, GmbH oder UG, oder dieselbe Firma unter einer Holding, Jahr für Jahr mit den Kosten des Wechsels**
+
+- Welcher Weg der richtige ist. Das Programm zeigt, was mit deinen Annahmen übrig bleibt, und empfiehlt nichts
+- Ob ein Gehalt angemessen ist. Das entscheidet das Finanzamt im Einzelfall. Die Ausgabe sagt nur, wenn eine Faustregel der Finanzverwaltung nicht eingehalten ist
+- Was es kostet, wenn das Finanzamt einen Teil des Gehalts nicht anerkennt
+- Ein Gehalt, auf das Sozialversicherung anfällt, und Rentenversicherung
+- Kranken- und Pflegeversicherung genau. Für freiwillig gesetzlich Versicherte schätzt das Programm sie mit deinen Angaben, sonst steht beim Ergebnis, was fehlt
+- Was sich durch die Firma am Gewinn selbst ändert, z. B. durch Auto, Arbeitszimmer, Versicherungen oder andere Preise. Gerechnet ist derselbe Gewinn
+- Verkauf des Betriebs oder der Firma im Vergleich selbst. Was ein Verkauf in der Sperrfrist nachträglich auslöst, steht mit der Einbringungsdatei daneben
+- Begünstigter Steuersatz für Gewinne, die im Einzelunternehmen bleiben (§ 34a EStG)
+- Umsatzsteuer. Alle Beträge sind ohne Umsatzsteuer
+- Zinsen oder Gewinne auf Geld, das in der Firma bleibt
+- Steuerermäßigungen, z. B. für Handwerker, Hilfe im Haushalt oder Parteispenden
+- Jahre mit Verlust und ein Gehalt, das der Gewinn nicht deckt
+- Ein Wechsel mitten im Jahr, der Verkauf einzelner Dinge an die Firma und ein Neuanfang ohne den alten Betrieb. Was das kostet, rechnet „einbringung“
+- GbR, KG und andere Personengesellschaften
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du oder dein Ehepartner zahlen Kirchensteuer.
+- Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.
+- Es gibt andere Zinsen, Dividenden oder Gewinne aus Geldanlagen über dem Sparer-Pauschbetrag, oder dafür gilt schon ein Antrag auf den persönlichen Steuersatz.
+- Es gibt Elterngeld, Arbeitslosengeld, Krankengeld, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.
+- Du hast mehr als einen Betrieb oder freien Beruf, dein Ehepartner hat einen, oder jemand von euch hat einen Anteil an einer GbR oder KG.
+- Der Betrieb hat Verluste aus früheren Jahren, auch bei der Gewerbesteuer, oder es gibt bei dir oder deinem Ehepartner eine andere Einkunftsart mit Verlust. Alte Verluste gehen nicht auf die Firma über (§ 23 Abs. 5 UmwStG).
+- Etwas Wichtiges für den Betrieb soll bei dir bleiben und die Firma soll es nutzen, z. B. Räume, ein Grundstück, Maschinen, Software oder Rechte. Dann gilt der Buchwert in der Regel nicht, und du kannst als Vermieter einen zweiten Betrieb haben (Betriebsaufspaltung).
+- Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Teil davon, auch ein Arbeitszimmer im eigenen Haus. Nicht gemeint ist ein Raum bis 30 m² oder bis 40.000 € Wert, den du nie in den Betrieb aufgenommen hast (§ 8 EStDV).
+- Im Betrieb gibt es einen Investitionsabzugsbetrag, steuerfreie Rücklagen, zugesagte Pensionen, Anteile an Firmen, Wertpapiere, Kryptowerte oder Gewinn, der nach § 34a EStG niedrig besteuert wurde.
+- Es geht um Land- oder Forstwirtschaft oder um einen Beruf mit Kammer, z. B. Arztpraxis, Kanzlei oder Architekturbüro.
+- Die GmbH oder UG gibt es schon, und sie hat ein eigenes Geschäft, Vermögen, Schulden oder Verluste.
+- An der Firma oder der Holding ist oder wird noch jemand anderes beteiligt.
+- Du, dein Ehepartner oder eine der Firmen wohnen oder sitzen nicht in Deutschland, ein Umzug ist geplant, oder der Betrieb hat Mitarbeiter oder Räume im Ausland.
+- Der Betrieb oder die Firma zahlt Zinsen, Mieten, Leasing und Lizenzen, die für die Gewerbesteuer zusammen über 200.000 € im Jahr zählen.
+- Ein Geschäftsjahr ist nicht das Kalenderjahr, der Betrieb hat Räume in mehreren Gemeinden, oder der Gewinn weicht für die Gewerbesteuer sonst vom Gewinn in der Steuererklärung ab.
+
+</details>
+
 **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen**
 
 - Kauf im Lauf des Jahres. Das Programm rechnet nur mit ganzen Jahren ab dem 1. Januar
@@ -1579,7 +1617,7 @@
 - Prüfen, ob etwas wesentlich ist und ob die GmbH wirklich den ganzen Betrieb bekommt
 - Verträge, Gesellschaftsvertrag, Sachgründungsbericht, Übergangsbilanz und die Arbeit von Notariat und Handelsregister
 - Gewerbesteuer, Kirchensteuer und Zinsen
-- Ob sich eine GmbH lohnt, und die laufenden Steuern danach
+- Ob sich eine GmbH lohnt, und die laufenden Steuern danach. Das rechnet „betriebsvergleich“
 - Umsatzsteuer auf einzelne Dinge, die an die GmbH gehen
 - Offene Rechnungen an Kunden, die bei dir bleiben, während der Betrieb übergeht
 - Der Gewinn aus dem Verkauf der Anteile selbst und der Gewinn der Holding
