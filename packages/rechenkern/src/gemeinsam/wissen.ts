@@ -66,6 +66,7 @@ import offenlegung2027 from "../../wissen/2027/offenlegung.json" with { type: "j
 import schenkung2027 from "../../wissen/2027/schenkung.json" with { type: "json" };
 import schenkungImmobilie2027 from "../../wissen/2027/schenkung-immobilie.json" with { type: "json" };
 import schenkungBefreiung2027 from "../../wissen/2027/schenkung-befreiung.json" with { type: "json" };
+import zugewinn2027 from "../../wissen/2027/zugewinn.json" with { type: "json" };
 import schenkungAusland2027 from "../../wissen/2027/schenkung-ausland.json" with { type: "json" };
 import schenkungErklaerung2027 from "../../wissen/2027/schenkung-erklaerung.json" with { type: "json" };
 import schenkungAdoption2027 from "../../wissen/2027/schenkung-adoption.json" with { type: "json" };
@@ -231,6 +232,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   wegzug2025, { ...wegzug2027, jahr: 2026 }, wegzug2027,
   // Das Recht ist für alle drei Jahre gleich, die Ausnahme bei Scheidung gilt in allen offenen Fällen (§ 52 Abs. 31 EStG). Die Zeilen sind nur für 2025 belegt.
   immobilienverkauf2025, { ...immobilienverkauf2027, jahr: 2026 }, immobilienverkauf2027,
+  // Das Recht zum Zugewinn und zu § 5 Abs. 2 ErbStG ist für alle drei Jahre gleich.
+  { ...zugewinn2027, jahr: 2025 }, { ...zugewinn2027, jahr: 2026 }, zugewinn2027,
   // Für alle drei Abschlussjahre gilt dasselbe Recht, und eingereicht wird zu den heutigen Gebühren.
   { ...offenlegung2027, jahr: 2025 }, { ...offenlegung2027, jahr: 2026 }, offenlegung2027,
   // Die Regeln zur Abgabe gelten für heute, nicht für ein Steuerjahr. Der Erlass ist in der Fassung 2026 gelesen.
@@ -303,7 +306,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   erbfall: "Erbfall",
   pruefung: "Nachfragen und Prüfungen",
   wegzug: "Umzug ins Ausland",
-  immobilienverkauf: "Immobilienverkauf",
+  immobilienverkauf: "Immobilienverkauf", zugewinn: "Zugewinnausgleich",
   offenlegung: "Offenlegung",
   abgabe: "Prüfung vor der Abgabe",
   liquidation: "Liquidation",

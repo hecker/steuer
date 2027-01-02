@@ -48,6 +48,7 @@ import { berechneHolding } from "../holding/abschluss.ts";
 import { HOLDING_FORMAT } from "../holding/format.ts";
 import { leseHolding } from "../holding/lesen.ts";
 import { AUSLAND_FORMAT } from "../ausland/format.ts";
+import { ZUGEWINN_FORMAT } from "../zugewinn/format.ts";
 import { IMMOBILIENVERKAUF_FORMAT } from "../immobilienverkauf/format.ts";
 import { berechneImmobilienverkauf } from "../immobilienverkauf/immobilienverkauf.ts";
 import { KRYPTO_FORMAT } from "../krypto/format.ts";
@@ -106,6 +107,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [FINANZIERUNG_FORMAT]: "Der Vergleich für Geld von den Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [IMMOBILIENVERGLEICH_FORMAT]: "Der Immobilienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [ZUGEWINN_FORMAT]: "Die Zugewinndatei rechnet nur den Ausgleich zwischen euch. Dafür gibt es nichts abzugeben.",
   [ALTERSVORSORGE_FORMAT]: "Der Vergleich zum Altersvorsorgedepot ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [BESCHEID_FORMAT]: "Der Steuerbescheid kommt vom Finanzamt. Dafür gibt es nichts abzugeben.",
   [VERSPAETUNG_FORMAT]: "Die Datei für verpasste Fristen rechnet nur aus, was die Verspätung kostet. Dafür gibt es nichts abzugeben.",

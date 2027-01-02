@@ -71,7 +71,7 @@ function leseVerkauf(l: HoldingLeser, jahr: number): Immobilienveraeusserung {
   return v;
 }
 
-function leseObjekt(l: HoldingLeser, jahr: number, heute: Tag): Verkaufsobjekt {
+export function leseObjekt(l: HoldingLeser, jahr: number, heute: Tag): Verkaufsobjekt {
   const objekt = l.text("objekt");
   const art = l.auswahl("art", OBJEKTARTEN);
   const a = l.abschnitt("anteil");

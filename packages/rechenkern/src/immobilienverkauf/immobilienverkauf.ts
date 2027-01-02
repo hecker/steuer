@@ -100,7 +100,7 @@ function rechneVerkauf(o: Verkaufsobjekt, frist: Frist, heute: Tag): Verkaufsrec
   };
 }
 
-function rechneObjekt(o: Verkaufsobjekt, jahre: number, heute: Tag): Objektergebnis {
+export function rechneObjekt(o: Verkaufsobjekt, jahre: number, heute: Tag): Objektergebnis {
   const frist = zehnjahresfrist(o.erwerb.vertragAm, jahre);
   return {
     objekt: o.objekt, anteil: o.anteil, fristbeginn: o.erwerb.vertragAm, frist,

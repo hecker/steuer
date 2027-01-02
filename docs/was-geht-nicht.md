@@ -32,6 +32,7 @@
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen** | Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen | 2027 |
 | **Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze** | Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb | 2025, 2026, 2027 |
+| **Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen** | Eheleute in der deutschen Zugewinngemeinschaft, bei Wechsel in die Gütertrennung oder Scheidung | 2025, 2026, 2027 |
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
@@ -762,7 +763,7 @@
 - Das Objekt gehört einer GbR oder anderen Gesellschaft, einer Erbengemeinschaft oder mehreren Personen, die keine gemeinsame Steuererklärung abgeben.
 - Bei einer Schenkung, Erbschaft oder Trennung hast du etwas bezahlt, Schulden übernommen oder Geschwister, Miterben oder den Partner ausgezahlt.
 - Dein Anteil kam in mehreren Schritten zusammen, z. B. erst eine Hälfte, später die zweite.
-- Du verkaufst unter Wert an Angehörige, tauschst oder überträgst gegen Übernahme von Schulden, oder der Verkauf erfüllt einen Anspruch, z. B. auf Zugewinn.
+- Du verkaufst unter Wert an Angehörige, tauschst oder überträgst gegen Übernahme von Schulden, oder der Verkauf erfüllt einen Anspruch, z. B. auf Zugewinn. Für den Zugewinn gibt es den Befehl „zugewinn“.
 - Der Kaufpreis wird in verschiedenen Jahren gezahlt, als Rente, oder ein Teil hängt von einer Bedingung ab.
 - Vor dem Kaufvertrag gab es beim Kauf oder Verkauf einen bindenden Vorvertrag, ein bindendes Angebot oder ein Ankaufsrecht, oder der Vertrag war zuerst unwirksam.
 - Es gab eine Enteignung, eine Zwangsversteigerung deines Objekts, ein Umlegungsverfahren oder eine Rückgabe nach dem Vermögensgesetz.
@@ -772,6 +773,61 @@
 - Andere haben Kosten für Kauf oder Bau übernommen oder bezuschusst, außer Eigenheimzulage und Investitionszulage.
 - Das Objekt liegt im Ausland, oder du wohnst beim Verkauf nicht in Deutschland.
 - Ein Verlust aus privaten Verkäufen eines anderen Jahres soll abgezogen werden.
+
+</details>
+
+**Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen**
+
+- Ob ein Wechsel des Güterstands für euch gut ist, was im Ehevertrag stehen soll, und was er für Unterhalt, Renten und Erbe heißt
+- Werte prüfen: Immobilien, Firmen und andere Dinge zählen mit dem Wert, den du einträgst
+- Zahlung mit Aktien, Fonds, Krypto, einem Betrieb, Anteilen an einer Personengesellschaft und anderen Sachen
+- Die Einkommensteuer selbst. Der Befehl nennt nur den Gewinn aus der Immobilie oder den Anteilen
+- Die Schenkungsteuer auf einen Betrag über dem gesetzlichen Anspruch und auf einen Verzicht. Der Befehl nennt nur den Betrag
+- Geschenke, die zusammen mehr wert sind als der Anspruch, und Geschenke in beide Richtungen
+- Versorgungsausgleich, Unterhalt und die Aufteilung von Hausrat
+- Kosten für Notar, Grundbuch und Gericht
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Ihr wollt ausgleichen, ohne die Zugewinngemeinschaft zu beenden. Dann entsteht nach dem Gesetz kein Anspruch, und die Zahlung ist eine Schenkung (§ 7 Abs. 1 Nr. 1 ErbStG, R E 5.2 Abs. 3 ErbStR). Dafür gibt es den Befehl „schenkung“.
+- Die Zugewinngemeinschaft wurde rückwirkend vereinbart, oder ein Vertrag soll auf einen früheren Tag wirken. Ein höherer Anspruch daraus kann eine Schenkung sein (R E 5.2 Abs. 2 ErbStR).
+- Ein Ehevertrag ändert die Rechnung, z. B. mit einem anderen Anfangsvermögen, einer anderen Quote, einer Obergrenze oder Dingen, die nicht mitzählen (R E 5.2 Abs. 2 ErbStR).
+- Ihr lebt nicht in der deutschen Zugewinngemeinschaft, sondern z. B. in Gütergemeinschaft, in der deutsch-französischen Wahl-Zugewinngemeinschaft oder nach ausländischem Recht.
+- In den letzten zehn Jahren gab es große Geschenke an andere, Verschwendung oder Schritte zum Nachteil des anderen. Sie können zum Vermögen am Ende dazuzählen (§ 1375 Abs. 2 BGB).
+- Ein Gericht soll die Zugewinngemeinschaft vorzeitig aufheben, oder ihr streitet über Werte oder den Anspruch (§§ 1381, 1385 bis 1387 BGB).
+- Zum Vermögen gehört ein Betrieb der Land- oder Forstwirtschaft. Für ihn gilt ein anderer Wert (§ 1376 Abs. 4 BGB).
+- Einer von euch wohnt im Ausland, oder es gibt Vermögen im Ausland.
+- Einer von euch kann Schulden nicht bezahlen, oder Vermögen soll vor Gläubigern geschützt werden. Gläubiger können solche Verträge oft noch Jahre später anfechten.
+- Ein schon geschlossener Vertrag über den Ausgleich soll geändert oder rückgängig gemacht werden. Das wirkt für die Steuer nur in engen Ausnahmen zurück (BFH, IX R 4/23).
+- Nur bei Zahlung mit Sachen: Was übertragen wird, ist mehr oder weniger wert als der Betrag, der dafür angerechnet wird. Dann ist es zum Teil geschenkt.
+- Nur bei Zahlung mit Sachen: Mit der Immobilie oder den Anteilen gehen Schulden über, z. B. ein Kredit, oder es gibt dafür noch eine andere Gegenleistung.
+- Nur bei Zahlung mit Sachen: Der bisherige Eigentümer behält einen Nießbrauch, ein Wohnrecht oder ein Recht auf Rückgabe.
+- Nur bei Zahlung mit Sachen: Im Vertrag steht kein Betrag, der angerechnet wird, sondern z. B. nur ein gegenseitiger Verzicht oder auch Unterhalt. Ob das ein Verkauf ist, prüft der BFH (Az. IX R 10/26).
+- Nur bei Zahlung mit Immobilien: Du hast gebaut, geteilt oder gekauft, um gleich wieder zu verkaufen, z. B. mit Makler oder Vorvertrag schon während der Bauzeit. Das kann ein Gewerbe sein, auch bei einem einzigen Objekt.
+- Nur bei Zahlung mit Immobilien: Du hast vor dem Verkauf umfassend saniert, umgebaut oder erweitert, um besser zu verkaufen. Das kann ein Gewerbe sein.
+- Nur bei Zahlung mit Immobilien: Du hast Land in Bauplätze aufgeteilt und erschließen lassen oder einen Bebauungsplan betrieben. Das kann ein Gewerbe sein.
+- Nur bei Zahlung mit Immobilien: Du handelst beruflich mit Immobilien oder arbeitest hauptberuflich auf dem Bau, als Makler oder in der Architektur.
+- Nur bei Zahlung mit Immobilien: Das Objekt oder ein Teil davon gehört beim Verkauf zu einem Betrieb oder wurde früher einmal aus dem Privatvermögen in einen Betrieb eingelegt.
+- Nur bei Zahlung mit Immobilien: Das Objekt gehört einer GbR oder anderen Gesellschaft, einer Erbengemeinschaft oder außer euch beiden noch jemandem.
+- Nur bei Zahlung mit Immobilien: Bei einer Schenkung, Erbschaft oder Trennung hast du etwas bezahlt, Schulden übernommen oder Geschwister, Miterben oder den Partner ausgezahlt.
+- Nur bei Zahlung mit Immobilien: Dein Anteil kam in mehreren Schritten zusammen, z. B. erst eine Hälfte, später die zweite.
+- Nur bei Zahlung mit Immobilien: Vor dem Kaufvertrag gab es beim Kauf oder Verkauf einen bindenden Vorvertrag, ein bindendes Angebot oder ein Ankaufsrecht, oder der Vertrag war zuerst unwirksam.
+- Nur bei Zahlung mit Immobilien: Es gab eine Enteignung, eine Zwangsversteigerung deines Objekts, ein Umlegungsverfahren oder eine Rückgabe nach dem Vermögensgesetz.
+- Nur bei Zahlung mit Immobilien: Es geht um ein Erbbaurecht oder ein Haus auf fremdem Grund.
+- Nur bei Zahlung mit Immobilien: Das Haus, ein Anbau oder ein Ausbau ist beim Verkauf noch nicht fertig.
+- Nur bei Zahlung mit Immobilien: Zu einem selbst bewohnten Haus gehört mehr Land als üblich, oder ein Teil davon ließe sich als eigener Bauplatz verkaufen.
+- Nur bei Zahlung mit Immobilien: Andere haben Kosten für Kauf oder Bau übernommen oder bezuschusst, außer Eigenheimzulage und Investitionszulage.
+- Nur bei Zahlung mit Immobilien: Das Objekt liegt im Ausland, oder du wohnst beim Verkauf nicht in Deutschland.
+- Nur bei Zahlung mit GmbH-Anteilen: Die Anteile gehören zum Vermögen eines Einzelunternehmens oder einer Personengesellschaft, auch bei einer Betriebsaufspaltung (R 17 Abs. 1 EStR).
+- Nur bei Zahlung mit GmbH-Anteilen: Die Anteile sind ganz oder teilweise geschenkt oder geerbt (§ 17 Abs. 2 Satz 5 EStG).
+- Nur bei Zahlung mit GmbH-Anteilen: Die Anteile kamen aus einer Einbringung oder Umwandlung, z. B. Anteile an einer Holding, in die eine GmbH eingebracht wurde. Dafür gilt § 22 UmwStG, siehe den Befehl „anteilstausch“.
+- Nur bei Zahlung mit GmbH-Anteilen: Die Anteile kamen verbilligt vom Arbeitgeber, oder der Gewinn kann Arbeitslohn sein.
+- Nur bei Zahlung mit GmbH-Anteilen: Die GmbH hält eigene Anteile.
+- Nur bei Zahlung mit GmbH-Anteilen: Auf die übertragenen Anteile ist das Stammkapital nicht ganz eingezahlt.
+- Nur bei Zahlung mit GmbH-Anteilen: Die GmbH hat Einlagen zurückgezahlt, das Kapital herabgesetzt oder wird aufgelöst (§ 17 Abs. 4 EStG).
+- Nur bei Zahlung mit GmbH-Anteilen: Ein Darlehen an die GmbH oder eine Bürgschaft für sie ist ausgefallen und soll mitzählen (§ 17 Abs. 2a EStG).
+- Nur bei Zahlung mit GmbH-Anteilen: Jemand hält die Anteile als Treuhänder, oder es gibt Optionen, Vorverträge oder virtuelle Anteile für Mitarbeiter, die beim Verkauf bezahlt werden.
+- Nur bei Zahlung mit GmbH-Anteilen: Die GmbH sitzt im Ausland, oder der bisherige Eigentümer ist von dort zugezogen.
 
 </details>
 

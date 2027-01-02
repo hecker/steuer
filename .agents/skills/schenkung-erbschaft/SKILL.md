@@ -41,6 +41,8 @@ Gab es gerade einen Todesfall, biete zuerst die Liste mit allen Fristen an: `.ag
 
 Das alles geht auch zusammen mit einem Firmenanteil, nur Immobilien und Steuer im Ausland nicht. Dann bricht das Programm ab. Nennt das Ergebnis die Steuer eine Obergrenze, sag das und warum, mit dem günstigeren Betrag, wenn einer dasteht.
 
+**Ausgleich unter lebenden Eheleuten** (Ehevertrag, Gütertrennung, Scheidung): Nimm `.agents/skills/zugewinnausgleich/SKILL.md`.
+
 **Nur beim Tod des Ehepartners:** Gab es einen Ehevertrag? Ohne ihn lohnt sich `zugewinn`, wenn sonst Steuer anfällt. Rechne deshalb zuerst ohne. Frag dann beide Vermögen ab, am Tag der Hochzeit und am Todestag, und was jeder in der Ehe geerbt oder von anderen geschenkt bekommen hat. Frag auch, ob ihr euch gegenseitig mehr als Übliches geschenkt habt, auch vor mehr als zehn Jahren. Das rechnet das Programm nicht. Wurde eine Lebenspartnerschaft in eine Ehe umgewandelt, zählt statt der Hochzeit ihr Beginn. Ist das Vermögen am Anfang unbekannt, trag nie null ein, sondern schreib einen offenen Punkt. Fehlt der Preisindex für das Todesjahr, such ihn beim Statistischen Bundesamt und lass ihn bestätigen.
 
 **Nur mit einer Immobilie**, je Immobilie:
