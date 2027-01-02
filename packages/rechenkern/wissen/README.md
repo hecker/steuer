@@ -10,6 +10,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 
 **Offen ist zurzeit:**
 
+- Übersicht der Regeln, die Steuern senken: Ob und wie die Entwürfe zu Einkommensteuer (Bundestags-Drucksache 21/8235), Krypto und Grunderwerbsteuer Gesetz werden, und wie das Bundesverfassungsgericht über Firmenvermögen entscheidet (1 BvR 804/22). Am 02.01.2027 haben wir keinen Beschluss gefunden. Die Seite nennt sie als geplant.
 - Umsatzsteuer: Was genau bei einer Nullmeldung in „Mein ELSTER“ einzutragen ist.
 - Umsatzsteuer: Wie die Sondervorauszahlung auf volle Euro gerundet wird. Das Programm zeigt den Betrag mit Cent und als offen.
 - Umsatzsteuer: Was im Antrag auf Dauerfristverlängerung in Zeile 8 steht, wenn die Tätigkeit im laufenden Jahr beginnt.
@@ -31,7 +32,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - EÜR: Ob bei einem privaten Gerät mit weniger als 10 % betrieblicher Nutzung doch etwas abziehbar ist. R 4.7 EStR nennt keine Grenze, das BMF-Schreiben zu gemischten Kosten schon. Das Programm zieht nichts ab.
 - Einkommensteuer: Die Zeilen in Anlage S und Anlage G. Beide gibt es nur elektronisch, geprüft haben wir nur einen Nachbau. Für 2026 sind alle Zeilen offen, weil sie sich verschoben haben.
 - Einkommensteuer: Wie das Finanzamt jeden Abzug auf volle Euro rundet. Das Programm rundet jeden Betrag zu Gunsten des Menschen, wie es die Anleitung zum Vordruck erlaubt, und weist auf Abweichungen hin.
-- Einkommensteuer: Kirchensteuer wird nicht festgesetzt. Satz, Kappung und Sonderfälle stehen in Gesetzen der Länder und Beschlüssen der Kirchen.
+- Einkommensteuer: Kirchensteuer wird nur auf Kapitalerträge gerechnet. Für das übrige Einkommen stehen Kappung und Sonderfälle in Gesetzen der Länder und Beschlüssen der Kirchen.
+- Kirchensteuer auf Kapitalerträge: Rundung der nachträglich festgesetzten Kirchensteuer. Aufteilung bei Paaren mit einem Kirchenmitglied außer in Nordrhein-Westfalen, Sachsen, Hessen und Bayern. Besonderes Kirchgeld in den Ländern, deren Tabelle nicht gelesen ist. Ob das Finanzamt die einbehaltene Kirchensteuer bei der Günstigerprüfung von selbst als Sonderausgabe abzieht.
 - Bescheid: Welche Regel gilt, wenn ein elektronischer Bescheid Ende 2025 datiert und Anfang 2026 bereitgestellt ist. Das Programm bricht ab.
 - Bescheid: Ob ein Feiertag, der nur in einzelnen Ländern gilt, am Ort des Finanzamts oder des Empfängers zählt. Das Programm verschiebt nichts und nennt den früheren, sicheren Tag.
 - E-Rechnung: Mit welchem Schlüssel eine berichtigte Rechnung zu kennzeichnen ist, ist technisch nicht abschließend festgelegt (BMF-Schreiben vom 15.10.2026, Rn. 20 und 21). Das Programm fragt nach und schlägt keine Buchung vor.
