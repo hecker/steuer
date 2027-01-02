@@ -115,3 +115,29 @@ test("Schreibt nie über etwas, nie in das Programm, nie im Lesebetrieb, und nie
   assert.notEqual(cli([...args, join(o, "x.xlsx")], { [NUR_ORDNER]: wurzel }).status, 0);
   assert.equal(existsSync(join(o, "x.xlsx")), false);
 });
+
+test("Offenes steht in jeder Tabelle: „Bitte klären“ und Fragen neben der Datei", () => {
+  const o = neu();
+  const vorspann = (args: readonly string[], n: string): string => { ok([...args, "--tabelle", join(o, n)]); return liesXlsx(join(o, n))[0]?.zeilen[1]?.[0] ?? ""; };
+  const d = JSON.parse(readFileSync(b("atelier-2025.json"), "utf8"));
+  writeFileSync(join(o, "d.json"), JSON.stringify(d));
+  const datei = join(o, "d.json");
+  const wege: [string, string[]][] = [["e", ["euer", datei]], ["u", ["ustva", datei, "--zeitraum", "2025-Q1"]], ["x", ["export", datei]], ["b", ["belege", datei]]];
+  for (const [n, args] of wege) assert.doesNotMatch(vorspann(args, `${n}0.xlsx`), /offene Punkte/, n);
+  // Die Frage zu einem späteren Zeitraum hält die Voranmeldung nicht auf, ein anderes Jahr gar nichts.
+  writeFileSync(join(o, "offene-punkte-2024.md"), "- [ ] Altes Jahr\n");
+  writeFileSync(join(o, "offene-punkte.md"), "- [x] erledigt\n- [ ] 2025-Q3: Wofür war die Fahrt?\n");
+  for (const [n, args] of wege) (n === "u" ? assert.doesNotMatch : assert.match)(vorspann(args, `${n}1.xlsx`), /VORLÄUFIG.*offene Punkte/, n);
+  const hinweise = blatt(liesXlsx(join(o, "e1.xlsx")), "Hinweise");
+  assert.deepEqual(hinweise.filter((z) => z[0] === "Offen"), [["Offen", "2025-Q3: Wofür war die Fahrt?"]]);
+  writeFileSync(join(o, "h.json"), readFileSync(b("holding-2026.json")));
+  for (const [n, args] of [["h", ["holding", join(o, "h.json")]], ["k", ["buecher", join(o, "h.json")]]] as const) assert.match(vorspann(args, `${n}.xlsx`), /offene Punkte/, n);
+});
+
+test("Kennzahl 81 steht wie im Formular in vollen Euro, und eine Datei braucht einen Namen", () => {
+  const o = neu();
+  ok(["ustva", b("atelier-2025.json"), "--zeitraum", "2025-Q1", "--tabelle", join(o, "u.csv")]);
+  const zeile = readFileSync(join(o, "u-voranmeldung.csv"), "utf8").split("\r\n").find((z) => z.startsWith("81;") || z.startsWith('"81"')) ?? assert.fail("Kennzahl 81 fehlt");
+  assert.match(zeile, /;\d+;[\d]+,\d{2}$/);
+  assert.match(cli(["euer", b("atelier-2025.json"), "--tabelle", join(o, ".xlsx")]).stderr, /fehlt ein Name/);
+});

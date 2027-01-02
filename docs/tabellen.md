@@ -23,11 +23,11 @@ Hinweise, Schätzungen und nicht unterstützte Fälle stehen auf einem eigenen B
 
 ## Gut zu wissen
 
-- **Vorläufig:** Ist der Zeitraum noch nicht vorbei, eine Angabe geschätzt oder etwas offen, steht „VORLÄUFIG, NICHT ABGEBEN“ mit dem Grund über jeder Tabelle. Steht es nicht da, heißt das nicht, dass alles stimmt. Vor der Abgabe prüft das [`abgabe`](abgabe.md).
+- **Vorläufig:** Ist der Zeitraum noch nicht vorbei, eine Angabe geschätzt oder etwas offen, auch eine Frage in einer „offene-punkte….md“ daneben, steht „VORLÄUFIG, NICHT ABGEBEN“ mit dem Grund über jeder Tabelle. Steht es nicht da, heißt das nicht, dass alles stimmt. Vor der Abgabe prüft das [`abgabe`](abgabe.md).
 - **Kopie:** Änderst du etwas in der Datei, ändert sich die Rechnung nicht. Das Programm liest sie nicht wieder ein.
 - **Nichts wird überschrieben.** Gibt es die Datei schon, bricht das Programm ab. In den Ordner des Programms schreibt es auch nicht.
 - **Formeln:** Texte aus Belegen und Kontoauszügen schreiben Fremde. In der Excel-Datei sind sie fest als Text gespeichert. In der CSV steht ein `'` davor, wenn ein Text mit `=`, `+`, `-` oder `@` beginnt. So führt ihn kein Programm als Formel aus. Die Dateien enthalten keine Formeln, keine Makros und keine Verweise ins Netz.
-- **Steuerdaten:** Die Datei enthält deine Zahlen. Weitergeben tust nur du, das Programm sendet nichts.
+- **Steuerdaten:** Die Datei enthält deine Zahlen. Ob du sie weitergibst, entscheidest du. Das Programm sendet nichts.
 - **Kein amtliches Format:** Zum Abgeben sind die Dateien nicht gedacht. Dafür gibt es `--xml`, `--csv` und `--ebilanz`, siehe [Abgabe](abgabe.md).
 
 ## Noch nicht geprüft

@@ -29,6 +29,7 @@ export function schreibeTabelle(eingabe: string, m: Mappe): string[] {
     throw new SteuernFehler(`Den Ordner „${dirname(ziel)}“ gibt es nicht.`);
   }
   if (enthaelt(PROGRAMM, ordner)) throw new SteuernFehler("Der Ordner gehört zum Programm. Deine Daten gehören nach außerhalb, z. B. nach ~/Steuerunterlagen/2026.");
+  if (/^\.(xlsx|csv)$/i.test(basename(ziel))) throw new SteuernFehler("Der Datei fehlt ein Name, z. B. euer.xlsx.");
   const liste = dateien(join(ordner, basename(ziel)), m);
   const da = liste.filter((d) => existsSync(d.pfad));
   if (da.length > 0) throw new SteuernFehler(da.map((d) => `„${d.pfad}“ gibt es schon. Nimm einen anderen Namen, das Programm überschreibt nichts.`));

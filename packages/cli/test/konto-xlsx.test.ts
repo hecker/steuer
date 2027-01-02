@@ -19,7 +19,7 @@ const N = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
 const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const P = "http://schemas.openxmlformats.org/package/2006";
 /** Nummern der Formate: 0 Standard, 1 Datum, 2 Betrag, dann die eigenen ab 3 */
-const FORMATE = ['"$"#,##0.00', "0.00%", '#,##0.00\\ "€";[Red]\\-#,##0.00\\ "€"', '#,##0.00\\ "S"', "yyyy\\-mm\\-dd", "[h]:mm", "#,##0.00\\ [$€-407]", "#,##0.00\\ [$USD]"];
+const FORMATE = ['"$"#,##0.00', "0.00%", '#,##0.00\\ "€";[Red]\\-#,##0.00\\ "€"', '#,##0.00\\ "S"', "yyyy\\-mm\\-dd", "[h]:mm", "#,##0.00\\ [$€-407]", "#,##0.00\\ [$USD]", "#,##0.00,"];
 
 type Zelle = string | number | { v: string | number; s?: number; t?: string } | { roh: string } | null;
 interface Mehr { blaetter?: string[]; workbookPr?: string; nach?: string; teile?: Record<string, string>; zeile?: Record<number, string>; typ?: string; ziel?: string }
@@ -139,6 +139,56 @@ test("Sicherheit: Makros, Ziele außerhalb der Datei, fremde Verweise und DOCTYP
   bricht(() => lies(z, {}, { teile: { "xl/worksheets/sheet1.xml": " ".repeat(61 * 1024 * 1024) } }), /zu groß/);
   assert.equal(istXlsx(packeZip([{ name: "a.xml", inhalt: "x" }])), false);
   assert.equal(lies([KOPF, [TAG, '=HYPERLINK("http://boese.example")_x0041_', 1]]).umsaetze[0]?.zweck, '=HYPERLINK("http://boese.example")A');
+});
+
+test("Ein Text, auf den viele Zellen verweisen, macht aus einer kleinen Datei keine riesige", () => {
+  const bisFehler = (bytes: Buffer, muster: RegExp): void => {
+    const start = performance.now();
+    bricht(() => leseXlsx(bytes, angaben(), "a.xlsx"), muster);
+    assert.ok(performance.now() - start < 5_000);
+  };
+  // Die Namen stehen direkt in der Zelle, denn es gibt nur den einen gemeinsamen Text.
+  const kopfFest = KOPF.map((k) => ({ roh: `<c r="ORT" t="inlineStr"><is><t>${k}</t></is></c>` }));
+  const mitKopf = (zeichen: number, anzahl: number): Buffer => xlsx([kopfFest, ...Array.from({ length: anzahl }, () => [TAG, { v: 0, t: "s" }, 1])], { teile: { "xl/sharedStrings.xml": `<sst ${N}><si><t>${"x".repeat(zeichen)}</t></si></sst>` } });
+  bisFehler(mitKopf(750_000, 20_000), /Zeile 2: In einer Zelle steht mehr Text, als Excel erlaubt/);
+  // 32.767 Zeichen sind erlaubt, 20.000 mal sind es aber 655 Millionen.
+  bisFehler(mitKopf(32_767, 20_000), /zu viel Text/);
+  assert.equal(leseXlsx(mitKopf(32_767, 2), angaben(), "a.xlsx").umsaetze.length, 2);
+});
+
+test("Summenzeile: Die Meldung nennt die Zeile und „schlusszeilen“, aber nie bei einem Umsatz", () => {
+  const z = [KOPF, [TAG, "x", 1], [TAG, "y", 2]];
+  const formel = { roh: '<c r="ORT"><f>SUM(C2:C3)</f><v>3</v></c>' };
+  for (const letzte of [["Summe", null, 3], ["Kontostand am 31.03.2026", null, 3], [null, "Summe", 3], [null, null, formel]]) {
+    bricht(() => lies([...z, letzte]), /Zeile 4(?!\d)[^]*„schlusszeilen“/);
+    assert.equal(lies([...z, letzte], { schlusszeilen: 1 }).umsaetze.length, 2);
+  }
+  bricht(() => lies([...z, ["Summe", null, 3]]), /zuerst in Zeile 4: „Summe“/);
+  // Das sind Umsätze. Als Schlusszeile gezählt, würden sie fehlen.
+  for (const letzte of [["25.04.2026", "z", 3], [TAG, "z", "3,00"]]) assert.throws(() => lies([...z, letzte], { datum: "TT.MM.JJJJ", dezimalzeichen: "," }), (f: Error) => /gemischt/.test(f.message) && !/schlusszeilen/.test(f.message));
+});
+
+test("Vorgemerkte Umsätze ohne Tag stören nicht", () => {
+  const mitStatus = { spalten: { ...spalten, status: "Status" }, werte: { gebucht: ["gebucht"], vorgemerkt: ["vorgemerkt"] } };
+  const a = lies([[...KOPF, "Status"], [TAG, "x", 1, "gebucht"], ["offen", "y", 2, "vorgemerkt"], [TAG, "z", 3, "gebucht"]], mitStatus);
+  assert.deepEqual(a.umsaetze.map((u) => u.betragCent), [100, 300]);
+  bricht(() => lies([[...KOPF, "Status"], [TAG, "x", 1, "gebucht"], ["offen", "y", 2, "gebucht"], [TAG, "z", 3, "gebucht"]], mitStatus), /gemischt, zuerst in Zeile 3/);
+});
+
+test("Betrag als Uhrzeit oder in Tausend: 0,5 heißt dort 12:00, 1234560 erscheint als 1.234,56", () => {
+  for (const nummer of [18, 19, 20, 21, 45, 46, 47]) bricht(() => lies([KOPF, [TAG, "x", { v: 0.5, s: 2 }]], {}, { teile: { "xl/styles.xml": `<styleSheet ${N}><cellXfs><xf/><xf numFmtId="14"/><xf numFmtId="${nummer}"/></cellXfs></styleSheet>` } }), /als Uhrzeit/);
+  bricht(() => lies([KOPF, [TAG, "x", { v: 1_234_560, s: 11 }]]), /gekürzt, z\. B\. in Tausend/);
+});
+
+test("Verbundene Zellen: auch viele, überlappende und ungeordnete Bereiche", () => {
+  const zeilen = [KOPF, ...Array.from({ length: 20_000 }, () => [TAG, "x", 1])];
+  const bereiche = (liste: readonly string[]): Mehr => ({ nach: `<mergeCells>${liste.map((r) => `<mergeCell ref="${r}"/>`).join("")}</mergeCells>` });
+  const start = performance.now();
+  assert.equal(lies(zeilen, {}, bereiche(Array.from({ length: 50_000 }, (_, i) => `A${30_000 + i}:B${30_000 + i}`))).umsaetze.length, 20_000);
+  assert.ok(performance.now() - start < 10_000);
+  const z = [KOPF, [TAG, "a", 1], [TAG, "b", 1], [TAG, "c", 1], [TAG, "d", 1]];
+  bricht(() => lies(z, {}, bereiche(["A5:B5", "A9:B9"])), /Zeile 5: Hier sind Zellen verbunden/);
+  bricht(() => lies(z, {}, bereiche(["A4:A4", "A3:B5"])), /Zeile 3: Hier sind Zellen verbunden/);
 });
 
 test("Dasselbe Ergebnis wie aus der CSV: 4.210,35 + 1.835,50 − 819,00 = 5.226,85", () => {

@@ -148,7 +148,7 @@ Das Programm bricht ab, statt zu raten, wenn in einer Spalte, die du nennst,
 
 - eine Formel oder ein Fehler wie `#WERT!` steht,
 - Tage oder Beträge teils echt und teils Text sind. So sieht eine falsch geöffnete CSV aus,
-- ein Betrag mehr als zwei Stellen nach dem Komma hat oder Excel ihn mit einem Zusatz zeigt, z. B. `$`, `%` oder `S`,
+- ein Betrag mehr als zwei Stellen nach dem Komma hat oder Excel ihn mit einem Zusatz, als Uhrzeit oder in Tausend zeigt, z. B. `$`, `%` oder `S`,
 - Zellen verbunden sind.
 
 Ausgeblendete Zeilen zählen mit, das Ergebnis nennt ihre Anzahl. Dateien mit Makros (`.xlsm`), alte Excel-Dateien (`.xls`), Dateien mit Passwort und Dateien aus Numbers oder LibreOffice (`.ods`) gehen nicht.

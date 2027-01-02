@@ -42,6 +42,8 @@ test("Gewinn und Umsatzsteuer: dieselbe Zahl wie auf der Seite, Vorläufiges ste
 test("Holding und Bücher", async (t) => {
   const app = await starte(t, ordnerMit({ "holding-2026.json": "holding-2026.json" }), "2027-02-01");
   assert.equal((await lade(app, "/datei?datei=holding-2026.json")).name, "abschluss-2026.xlsx");
-  assert.equal((await lade(app, "/buecher?datei=holding-2026.json&stand=2026-09")).name, "buecher-2026-09.xlsx");
+  const stand = await lade(app, "/buecher?datei=holding-2026.json&stand=2026-09");
+  assert.equal(stand.name, "buecher-2026-09.xlsx");
+  assert.match(stand.html, /<strong>Vorläufig\.<\/strong>[^<]*Zwischenstand/);
   for (const falsch of ["art=euer", "art=x", "art=buecher&teil=2025", "art=voranmeldung&teil=2026-Q1", ""]) assert.equal((await app.seite(`/tabelle?datei=holding-2026.json&${falsch}`)).status, 404, falsch);
 });

@@ -223,4 +223,4 @@ export { leseJahresdateien, monatsstand } from "./buecher/lesen.ts";
 export { type Mappe, type Tabelle as Ausgabetabelle, type Umstaende, type Zelle } from "./tabellen/format.ts";
 export { alsCsv } from "./tabellen/csv.ts";
 export { xlsxTeile } from "./tabellen/xlsx.ts";
-export { abschlussMappe, buchungenMappe, buecherMappe, euerMappe, voranmeldungMappe, vorlaeufigWeil } from "./tabellen/inhalt.ts";
+export { abschlussMappe, buchungenMappe, buecherMappe, buecherVorlaeufigWeil, euerMappe, voranmeldungMappe, vorlaeufigWeil } from "./tabellen/inhalt.ts";

@@ -16,6 +16,8 @@ export interface Zeile {
 
 /** Steht vor einem Tag, der in Excel ein echtes Datum ist. Dann gilt kein Format. In einem Text kommt das Zeichen nie vor. */
 export const ECHTER_TAG = "\u0000";
+/** Steht am Ende etwas, das kein Umsatz ist, fehlt meist nur diese Angabe. */
+export const SCHLUSSZEILE = "Ist das kein Umsatz, sondern z. B. eine Summe oder der Kontostand? Dann trag unter „schlusszeilen“ ein, wie viele solche Zeilen am Ende stehen.";
 export type Spaltenangaben = Omit<CsvAngaben, "zeichensatz" | "trennzeichen">;
 
 /** Zerlegt CSV mit Anführungszeichen. `ab` ist die Nummer der ersten Zeile von `text`. */
@@ -173,6 +175,7 @@ export function ausZeilen([kopf, ...rest]: readonly Zeile[], a: Spaltenangaben, 
   let vorgemerkt = 0;
   let gekuerzt = 0;
   const sollVorzeichen = new Set<boolean>();
+  const letzterTag = daten.findLast((z) => leseTag(z.felder[tagspalte] ?? "", a.datum) !== null)?.nummer;
   const umsaetze: MitSaldo[] = daten.flatMap(({ nummer, felder, fehler: unsicher }): MitSaldo[] => {
     if (felder.length !== namen.length) throw inZeile(nummer, `${felder.length} statt ${namen.length} Spalten.`);
     const feld = (i: number): string => felder[i] ?? "";
@@ -183,10 +186,12 @@ export function ausZeilen([kopf, ...rest]: readonly Zeile[], a: Spaltenangaben, 
       }
       if (!a.werte.gebucht.includes(feld(nr.status))) throw inZeile(nummer, `Der Status ${zeige(feld(nr.status))} ist weder unter „gebucht“ noch unter „vorgemerkt“ angegeben.`);
     }
-    if (unsicher !== undefined) throw inZeile(nummer, unsicher);
+    // Nach dem letzten Umsatz und ohne Ziffer am Anfang, denn ein falsch geschriebener Tag ist keine Summe.
+    const schluss = letzterTag !== undefined && nummer > letzterTag && !/^\d/.test(feld(nr.tag)) ? ` ${SCHLUSSZEILE}` : "";
+    if (unsicher !== undefined) throw inZeile(nummer, unsicher + schluss);
     const tag = (i: number, name: string): string => {
       const t = leseTag(feld(i), a.datum);
-      if (t === null) throw inZeile(nummer, `${name} ${zeige(feld(i))} passt nicht zum Format ${a.datum}.`);
+      if (t === null) throw inZeile(nummer, `${name} ${zeige(feld(i))} passt nicht zum Format ${a.datum}.${schluss}`);
       return t;
     };
     const cent = (i: number, name: string): number => {

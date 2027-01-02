@@ -20,6 +20,7 @@ export function belegeMappe(v: Belegverbindung, u: Umstaende): Mappe {
     titel, programm: u.programm,
     vorlaeufig: [
       ...(u.schaetzungen.length > 0 ? ["Angaben sind geschätzt."] : []),
+      ...(u.offen.length > 0 ? ["Es gibt offene Punkte."] : []),
       ...(v.allesGelesen ? [] : ["Ein Teil des Ordners wurde nicht gelesen. Es kann mehr fehlen, als hier steht."]),
     ],
     tabellen: [
@@ -36,7 +37,7 @@ export function belegeMappe(v: Belegverbindung, u: Umstaende): Mappe {
         zeilen: (v.umsaetze ?? []).map((x) => [x.id, { tag: x.tag }, { cent: x.betragCent }, x.name, x.zweck, STAND[x.stand], x.buchungen.join(", "), x.belege.join("; ")]),
       },
       { name: "Zu klären", titel: `${titel}: zu klären`, kopf: ["Was", "Buchung", "Beleg", "Mehr"], zeilen: probleme },
-      { name: "Hinweise", titel: `${titel}: Hinweise`, kopf: ["Art", "Text"], zeilen: [...u.schaetzungen.map((t) => ["Geschätzt", t]), ...v.hinweise.map((t) => ["Hinweis", t]), ...v.nichtUnterstuetzt.map((t) => ["Nicht unterstützt", t])] },
+      { name: "Hinweise", titel: `${titel}: Hinweise`, kopf: ["Art", "Text"], zeilen: [...u.schaetzungen.map((t) => ["Geschätzt", t]), ...u.offen.map((t) => ["Offen", t]), ...v.hinweise.map((t) => ["Hinweis", t]), ...v.nichtUnterstuetzt.map((t) => ["Nicht unterstützt", t])] },
     ].filter((t) => t.zeilen.length > 0),
   };
 }

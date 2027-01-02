@@ -32,6 +32,18 @@ export function vorlaeufigWeil(u: Umstaende, bis: Tag, mehr: readonly string[] =
   ];
 }
 
+/** Hinweise, die eine Antwort brauchen */
+const offeneHinweise = (hinweise: readonly string[]): string[] => hinweise.filter((h) => h.startsWith("Bitte klären"));
+
+/** Warum die Bücher noch nicht gelten */
+export function buecherVorlaeufigWeil(b: Buecher, umstaende: Umstaende): string[] {
+  const falsch = b.pruefungen.filter((p) => p.stand === "passt-nicht").length;
+  return vorlaeufigWeil({ ...umstaende, offen: [...umstaende.offen, ...offeneHinweise(b.hinweise)] }, b.stand, [
+    ...(b.zwischenstand ? ["Zwischenstand ohne Abschlussbuchungen, keine Bilanz im Sinne des Gesetzes."] : []),
+    ...(falsch === 0 ? [] : [falsch === 1 ? "Eine Prüfung passt nicht." : `${falsch} Prüfungen passen nicht.`]),
+  ]);
+}
+
 function hinweisblatt(titel: string, u: Umstaende, e: { hinweise: readonly string[]; nichtUnterstuetzt: readonly string[] }, mehr: readonly (readonly [string, string])[] = []): Tabelle {
   return {
     name: "Hinweise", titel: `${titel}: Hinweise`, kopf: ["Art", "Text"],
@@ -83,6 +95,9 @@ export function euerMappe(e: Euer, u: Umstaende): Mappe {
   };
 }
 
+/** Wie im Formular: volle Euro ohne Nachkommastellen */
+const eintragen = (p: Voranmeldung["positionen"][number]): Zelle => (p.eingabe.includes(",") ? euro(p.betragCent) : zahl(p.betragCent / 100));
+
 export function voranmeldungMappe(v: Voranmeldung, u: Umstaende): Mappe {
   const titel = `Umsatzsteuer-Voranmeldung ${v.zeitraum.bezeichnung}: ${v.firma}`;
   return {
@@ -91,7 +106,7 @@ export function voranmeldungMappe(v: Voranmeldung, u: Umstaende): Mappe {
       {
         name: "Voranmeldung", titel, kopf: ["Kennzahl", "Zeile", "Bezeichnung", "Eintragen", "Steuer daraus"],
         zeilen: [
-          ...v.positionen.map((p) => [p.kennzahl, zahl(p.zeile), p.text, euro(p.betragCent), p.steuerCent === null ? null : euro(p.steuerCent)]),
+          ...v.positionen.map((p) => [p.kennzahl, zahl(p.zeile), p.text, eintragen(p), p.steuerCent === null ? null : euro(p.steuerCent)]),
           [null, null, "Umsatzsteuer zusammen", null, euro(v.umsatzsteuerCent)], [null, null, "Vorsteuer zusammen", null, euro(v.vorsteuerCent)],
         ],
         summen: [v.positionen.length, v.positionen.length + 1],
@@ -108,9 +123,8 @@ export function voranmeldungMappe(v: Voranmeldung, u: Umstaende): Mappe {
 const PRUEFSTAND: Readonly<Record<Buchpruefstand, string>> = { passt: "passt", "nur-summe": "Summe stimmt", "passt-nicht": "PASST NICHT", offen: "offen", "ohne-konto": "ohne Konto" };
 
 export function buecherMappe(b: Buecher, umstaende: Umstaende): Mappe {
-  const u = { ...umstaende, offen: [...new Set([...umstaende.offen, ...b.hinweise.filter((h) => h.startsWith("Bitte klären"))])] };
+  const u = { ...umstaende, offen: [...new Set([...umstaende.offen, ...offeneHinweise(b.hinweise)])] };
   const titel = `${b.zwischenstand ? `Zwischenstand am ${tagAlsText(b.stand)}` : `Bücher ${b.jahr}`}: ${b.firma}`;
-  const falsch = b.pruefungen.filter((p) => p.stand === "passt-nicht").length;
   const davor = b.jahr - 1;
   const konten = (z: Buecher["guv"][number]): string => [...z.konten.map((k) => k.konto), ...(z.ausGuvCent === 0 ? [] : ["Ergebnis"])].join(", ");
   const posten = (seite: string, zeilen: Buecher["guv"]): Zelle[][] => zeilen.map((z) => [seite, z.posten, z.text, euro(z.betragCent), oder(z.vorjahrCent, z.vorjahrText), konten(z)]);
@@ -129,10 +143,7 @@ export function buecherMappe(b: Buecher, umstaende: Umstaende): Mappe {
   }
   return {
     titel, programm: u.programm,
-    vorlaeufig: vorlaeufigWeil(u, b.stand, [
-      ...(b.zwischenstand ? ["Zwischenstand ohne Abschlussbuchungen, keine Bilanz im Sinne des Gesetzes."] : []),
-      ...(falsch === 0 ? [] : [falsch === 1 ? "Eine Prüfung passt nicht." : `${falsch} Prüfungen passen nicht.`]),
-    ]),
+    vorlaeufig: buecherVorlaeufigWeil(b, umstaende),
     tabellen: [
       {
         name: b.zwischenstand ? "Stand" : "Bilanz", titel: `${titel}: ${b.zwischenstand ? "Vermögen, Kapital und Schulden" : "Bilanz"}`, kopf: ["Seite", "Posten", "Text", tagAlsText(b.stand), `31.12.${davor}`, "Konten"],

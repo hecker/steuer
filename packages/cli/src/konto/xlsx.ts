@@ -6,13 +6,17 @@
 import { posix } from "node:path";
 import { type ExcelAngaben, type Kontoauszug, SteuernFehler, tagAlsText } from "@steuern/rechenkern";
 import { type Zip, Zipfehler, leseZip } from "@steuern/umgebung";
-import { ECHTER_TAG, type Zeile, ausZeilen } from "./csv.ts";
+import { ECHTER_TAG, SCHLUSSZEILE, type Zeile, ausZeilen } from "./csv.ts";
 import { type Element, finde, kinder, leseXml } from "./xml.ts";
 import { saeubere } from "./text.ts";
 
 /** Entpackt, für alle Teile zusammen */
 const HOECHSTENS_ENTPACKT = 60 * 1024 * 1024;
 const HOECHSTENS_SPALTEN = 200;
+/** Mehr Zeichen passen in Excel in keine Zelle. */
+const HOECHSTENS_ZELLE = 32_767;
+/** Zeichen in allen Zellen zusammen. Excel speichert gleiche Texte nur einmal, eine winzige Datei kann so zu vielen GB Text werden. */
+const HOECHSTENS_TEXT = 20_000_000;
 
 export function istXlsx(bytes: Uint8Array): boolean {
   if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return false;
@@ -63,12 +67,15 @@ const textAus = (e: Element | undefined): string => entschluessle([...kinder(e, 
 
 type Format = { art: "tag" | "zahl" } | { art: "unklar"; grund: string };
 /** Eingebaute Formate (Kapitel 18.8.30) und ihre Fassungen für Ostasien */
+/** Uhrzeiten und Dauern, z. B. 20 für „h:mm“ */
+const UHRZEITEN = new Set([18, 19, 20, 21, 45, 46, 47]);
 const TAGE = new Set([14, 15, 16, 17, 22, ...Array.from({ length: 10 }, (_, i) => 27 + i), ...Array.from({ length: 9 }, (_, i) => 50 + i)]);
 
 /** Zeigt Excel neben der Zahl noch etwas an, das ihre Bedeutung ändert, z. B. „$“, „%“ oder „S“ für Soll, ist sie allein nicht sicher. */
 function deute(nummer: number, code: string | undefined): Format {
   if (TAGE.has(nummer)) return { art: "tag" };
   if (nummer === 9 || nummer === 10) return { art: "unklar", grund: "als Prozent" };
+  if (UHRZEITEN.has(nummer)) return { art: "unklar", grund: "als Uhrzeit" };
   if (code === undefined) return { art: "zahl" };
   const erster = code.split(/;(?=(?:[^"]*"[^"]*")*[^"]*$)/)[0] ?? "";
   const waehrung = [...erster.matchAll(/\[\$([^\]-]*)[^\]]*\]/g)].map((m) => m[1] ?? "");
@@ -77,6 +84,7 @@ function deute(nummer: number, code: string | undefined): Format {
   const rest = bloss.replace(/"[^"]*"|\\./g, "");
   if (/[yd]/i.test(rest)) return { art: "tag" };
   if (/[hs]/i.test(rest.replace(/general|standard/gi, ""))) return { art: "unklar", grund: "als Uhrzeit" };
+  if (/[0#?],+(?![#0?,])/.test(rest)) return { art: "unklar", grund: "gekürzt, z. B. in Tausend," };
   const zusatz = [...waehrung, ...woerter, ...(rest.match(/[^#0?.,\sEe+/@gGnralstd]/g) ?? [])].map((w) => w.trim()).filter((w) => !["", "€", "EUR", "+"].includes(w));
   if (/\[[<>=]/.test(erster)) zusatz.push("Bedingung");
   return zusatz.length > 0 ? { art: "unklar", grund: `mit dem Zusatz „${saeubere(zusatz.join(" "), 20)}“` } : { art: "zahl" };
@@ -107,13 +115,13 @@ type Zellwert = { art: "leer" } | { art: "text"; text: string } | { art: "tag"; 
 
 interface Gelesen { zellen: Map<number, Zellwert>; nummer: number; versteckt: boolean }
 
-function leseZelle(c: Element, texte: readonly Element[], format: (stil: string | undefined) => Format, ab1904: boolean): Zellwert {
+function leseZelle(c: Element, texte: (nummer: number) => string, format: (stil: string | undefined) => Format, ab1904: boolean): Zellwert {
   const typ = c.attribute["t"] ?? "n";
   const v = finde(c, "v")?.text;
   // Der gespeicherte Wert einer Formel kann veraltet sein, und nachrechnen lässt er sich hier nicht.
   if (finde(c, "f")) return { art: "fehler", text: "eine Formel" };
   if (typ === "inlineStr" || typ === "str" || typ === "s") {
-    const text = typ === "s" ? (v === undefined ? "" : textAus(texte[Number(v)])) : typ === "str" ? entschluessle(v ?? "").trim() : textAus(finde(c, "is"));
+    const text = typ === "s" ? (v === undefined ? "" : texte(Number(v))) : typ === "str" ? entschluessle(v ?? "").trim() : textAus(finde(c, "is"));
     return text === "" ? { art: "leer" } : { art: "text", text };
   }
   if (v === undefined || v.trim() === "") return { art: "leer" };
@@ -128,8 +136,15 @@ function leseZelle(c: Element, texte: readonly Element[], format: (stil: string 
   return tag === null ? { art: "fehler", text: "ein unlesbares Datum" } : { art: "tag", tag };
 }
 
-function leseBlatt(blatt: Element, ab: number, texte: readonly Element[], format: (stil: string | undefined) => Format, ab1904: boolean, melde: Melde): Gelesen[] {
+function leseBlatt(blatt: Element, ab: number, gemeinsam: readonly Element[], format: (stil: string | undefined) => Format, ab1904: boolean, melde: Melde): Gelesen[] {
   const zeilen: Gelesen[] = [];
+  const bekannt = new Map<number, string>();
+  const texte = (nummer: number): string => {
+    let text = bekannt.get(nummer);
+    if (text === undefined) bekannt.set(nummer, text = textAus(gemeinsam[nummer]));
+    return text;
+  };
+  let zeichen = 0;
   let letzte = 0;
   for (const r of kinder(finde(blatt, "sheetData"), "row")) {
     const nummer = r.attribute["r"] === undefined ? letzte + 1 : Number(r.attribute["r"]);
@@ -144,6 +159,11 @@ function leseBlatt(blatt: Element, ab: number, texte: readonly Element[], format
       naechste = wo.spalte + 1;
       const wert = leseZelle(c, texte, format, ab1904);
       if (wert.art === "leer") continue;
+      if (wert.art === "text") {
+        zeichen += wert.text.length;
+        if (wert.text.length > HOECHSTENS_ZELLE) throw melde(`Zeile ${nummer}: In einer Zelle steht mehr Text, als Excel erlaubt. Bitte die Datei der Bank unverändert nehmen.`);
+        if (zeichen > HOECHSTENS_TEXT) throw melde("In der Excel-Datei steht zu viel Text. Bitte für kürzere Zeiträume herunterladen.");
+      }
       if (wo.spalte >= HOECHSTENS_SPALTEN) throw melde(`Zeile ${nummer}: Es gibt mehr als ${HOECHSTENS_SPALTEN} Spalten.`);
       zellen.set(wo.spalte, wert);
     }
@@ -188,8 +208,15 @@ function kontoauszug(paket: Paket, a: ExcelAngaben, quelle: string, melde: Melde
   const verbunden = kinder(finde(blatt, "mergeCells"), "mergeCell").flatMap((m) => {
     const [von, bis] = (m.attribute["ref"] ?? "").split(":").map((t) => ort(t)?.zeile);
     return von === undefined || bis === undefined ? [] : [{ von, bis }];
-  });
-  const istVerbunden = (nummer: number): boolean => verbunden.some((m) => m.von <= nummer && nummer <= m.bis);
+  }).sort((x, y) => x.von - y.von);
+  const verbundeneZeilen = new Set<number>();
+  let bisher = 0;
+  let letzte = 0;
+  for (const { nummer } of gelesen) {
+    for (let m = verbunden[bisher]; m && m.von <= nummer; m = verbunden[++bisher]) letzte = Math.max(letzte, m.bis);
+    if (nummer <= letzte) verbundeneZeilen.add(nummer);
+  }
+  const istVerbunden = (nummer: number): boolean => verbundeneZeilen.has(nummer);
   if (istVerbunden(a.kopfzeile)) throw melde(`Zeile ${a.kopfzeile}: In der Zeile mit den Namen sind Zellen verbunden. Welcher Name zu welcher Spalte gehört, ist nicht eindeutig.`);
 
   const breite = gelesen.reduce((m, z) => Math.max(m, ...z.zellen.keys()), 0) + 1;
@@ -205,12 +232,23 @@ function kontoauszug(paket: Paket, a: ExcelAngaben, quelle: string, melde: Melde
   const gefuellt = daten.filter((z) => z.zellen.size > 0);
   const umsatzzeilen = gefuellt.slice(0, Math.max(0, gefuellt.length - a.schlusszeilen));
 
+  // Vorgemerkte zählen nicht, `ausZeilen` lässt sie weg. Dort steht oft Text statt eines Tages.
+  const status = s.status === null ? -1 : spalten.indexOf(s.status);
+  const gebucht = umsatzzeilen.filter((z) => {
+    const w = z.zellen.get(status);
+    return !(w?.art === "text" && a.werte.vorgemerkt.includes(w.text));
+  });
+
   // Öffnet jemand eine deutsche CSV in einem englischen Excel, wird aus 03.04. der 4. März, und 25.04. bleibt Text. Dann ist auch das Umgewandelte falsch.
   spalten.forEach((name, i) => {
     const echt = tage.has(name) ? "tag" : betraege.has(name) ? "zahl" : null;
     if (echt === null || name === "") return;
-    const arten = new Set(umsatzzeilen.map((z) => z.zellen.get(i)?.art));
-    if (arten.has(echt) && arten.has("text")) throw melde(`In der Spalte „${saeubere(name, 40)}“ stehen ${echt === "tag" ? "echte Tage" : "echte Zahlen"} und Texte gemischt. So sieht es aus, wenn Excel einen Teil falsch umgewandelt hat, z. B. Tag und Monat vertauscht. Bitte die Datei der Bank unverändert nehmen.`);
+    const text = gebucht.flatMap((z) => { const w = z.zellen.get(i); return w?.art === "text" ? [{ nummer: z.nummer, text: w.text }] : []; })[0];
+    const letzteEchte = gebucht.findLast((z) => z.zellen.get(i)?.art === echt)?.nummer;
+    if (text === undefined || letzteEchte === undefined) return;
+    // Ein Text wie „25.04.2026“ ist ein Umsatz. Ihn als Schlusszeile zu zählen, würde ihn weglassen.
+    const schluss = text.nummer > letzteEchte && /^\p{L}/u.test(text.text);
+    throw melde(`In der Spalte „${saeubere(name, 40)}“ stehen ${echt === "tag" ? "echte Tage" : "echte Zahlen"} und Texte gemischt, zuerst in Zeile ${text.nummer}: „${saeubere(text.text, 40)}“. ${schluss ? `${SCHLUSSZEILE} Sonst hat Excel vielleicht einen Teil falsch umgewandelt` : "So sieht es aus, wenn Excel einen Teil falsch umgewandelt hat"}, z. B. Tag und Monat vertauscht. ${schluss ? "Dann bitte" : "Bitte"} die Datei der Bank unverändert nehmen.`);
   });
 
   let gerundet = 0;
