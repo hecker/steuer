@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, test } from "node:test";
@@ -18,7 +18,10 @@ for (const d of dateien) {
   cpSync(join(wurzel, d), join(plugin, d));
 }
 const START = join(plugin, "plugin/start.mjs");
-const daten = join(basis, "Steuern");
+// Daran erkennt das Programm den Ordner von Claude Code.
+const plugins = join(basis, "plugins");
+writeFileSync(join(plugins, "known_marketplaces.json"), "{}\n");
+const daten = join(basis, "Steuerunterlagen");
 cpSync(join(wurzel, "beispiel/steuerordner"), daten, { recursive: true });
 
 const env = (mehr: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
@@ -69,24 +72,44 @@ test("MCP-Server des Plugins: ohne Ordner nur Beispiele mit Hinweis, sonst nur d
   assert.equal(fremd.isError, true);
 });
 
-test("Unterlagen im Ordner des Plugins: Abbruch, ein Update würde sie löschen", () => {
-  const innen = join(plugin, "meine");
-  cpSync(daten, innen, { recursive: true });
-  const datenordner = join(basis, "plugins/data/steuern-steuer-so");
-  cpSync(daten, join(datenordner, "Steuern"), { recursive: true });
-  const mitDaten = { env: { CLAUDE_PLUGIN_DATA: datenordner } };
-  for (const r of [
-    starte(["mcp", innen], { input: "" }),
-    starte(["ustva", join(innen, "2026/buchungen-2026.json"), "--zeitraum", "2026-Q3"]),
-    starte(["ablage", join(daten, "2026/belege"), "--nach", join(innen, "neu/belege")]),
-    starte(["ablage", join(daten, "2026/belege"), `--nach=${join(innen, "neu/belege")}`]),
-    starte(["mcp", join(datenordner, "Steuern")], { input: "", ...mitDaten }),
-  ]) {
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, /liegt im Ordner des Plugins/);
+test("Unterlagen, wo Claude Code Plugins ablegt: Abbruch, ein Update würde sie löschen", () => {
+  const belege = join(daten, "2026/belege");
+  const gesperrt = (args: string[], optionen: Parameters<typeof starte>[1] = {}): void => {
+    const r = starte(args, { input: "", ...optionen });
+    assert.equal(r.status, 1, args.join(" "));
+    assert.match(r.stderr, /den Claude Code für Plugins nutzt/);
     assert.equal(r.stdout, "");
+  };
+  for (const ordner of [join(plugin, "meine"), join(plugins, "marketplaces/steuer-so/meine"), join(plugins, "data/steuern-steuer-so/meine"), join(plugins, "meine")]) {
+    const ziel = join(ordner, "neu/belege");
+    gesperrt(["ablage", belege, "--nach", ziel, "--aufnehmen"]);
+    gesperrt(["ablage", belege, `--nach=${ziel}`, "--aufnehmen"]);
+    assert.ok(!existsSync(ordner));
+    cpSync(daten, ordner, { recursive: true });
+    gesperrt(["mcp", ordner]);
+    gesperrt(["ustva", join(ordner, "2026/buchungen-2026.json"), "--zeitraum", "2026-Q3"]);
   }
-  assert.equal(starte(["mcp", daten], { input: "", ...mitDaten }).status, 0);
+  // Das Ziel auch ohne Schrägstrich und in den Beispielen
+  gesperrt(["ablage", belege, "--nach", "belege", "--aufnehmen"], { cwd: join(plugins, "data") });
+  gesperrt(["ablage", belege, "--nach", join(plugin, "beispiel/neu"), "--aufnehmen"]);
+  const verlegt = join(basis, "verlegt");
+  mkdirSync(join(verlegt, "data/steuern-steuer-so"), { recursive: true });
+  gesperrt(["mcp", join(verlegt, "data")], { env: { CLAUDE_PLUGIN_DATA: join(verlegt, "data/steuern-steuer-so") } });
+  assert.equal(starte(["mcp", daten], { input: "" }).status, 0);
+  assert.equal(starte(["ablage", belege, "--nach", join(basis, "ablage")]).status, 0);
+});
+
+test("Freier Text mit Schrägstrich ist kein Pfad, auch im Ordner des Plugins", () => {
+  const datei = join(daten, "2026/buchungen-2026.json");
+  for (const grund of [["--ohne-auszug", "Konto/Karte von Hand"], ["--ohne-auszug=Konto/Karte von Hand"]]) {
+    const r = starte(["abgabe", datei, "--zeitraum", "2026-Q3", ...grund], { cwd: plugin });
+    assert.equal(r.stderr, "");
+    assert.match(r.stdout, /Konto\/Karte von Hand/);
+  }
+  const fest = starte(["festhalten", datei, "--fuer", "Umsatzsteuer 07/2026", "--am", "2026-10-08"], { cwd: plugin });
+  assert.equal(fest.status, 0, fest.stderr);
+  // Der Text schützt nicht die Pfade daneben.
+  assert.match(starte(["abgabe", "packages/neu.json", "--ohne-auszug", "a/b"], { cwd: plugin }).stderr, /den Claude Code für Plugins nutzt/);
 });
 
 test("Kein Abruf im Plugin, und mit zu altem Node eine klare Meldung", () => {
@@ -115,11 +138,10 @@ test("Manifest: Dateien sind da, keine Version, keine Hosts", () => {
   for (const abschnitt of ["Regeln, die immer gelten", "Einrichten und Beispiel zeigen"]) assert.match(lies("AGENTS.md"), new RegExp(`^## ${abschnitt}$`, "m"));
 });
 
-/** https://claude.com/docs/plugins/pre-submission-checklist, gelesen am 02.01.2027. Nur was die Prüfung dort stoppt und was sich hier prüfen lässt. */
+/** https://claude.com/docs/plugins/pre-submission-checklist, gelesen am 02.01.2027. Nur was sich hier prüfen lässt. export-subst fehlt bewusst, siehe docs/freigabe.md. */
 test("Regeln des Verzeichnisses: Dateien im Repo", () => {
   const alle = execFileSync("git", ["ls-files", "-z"], { cwd: wurzel, encoding: "utf8" }).split("\0").filter(Boolean);
   assert.ok(alle.length < 10_000);
-  for (const d of alle.filter((n) => /(^|\/)\.gitattributes$/.test(n))) assert.doesNotMatch(lies(d).replace(/^#.*$/gm, ""), /export-ignore|export-subst|filter|ident|working-tree-encoding/, d);
   assert.deepEqual(alle.filter((d) => /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|__MACOSX)(\/|$)|[:]|[. ](\/|$)|(^|\/)(con|prn|aux|nul|com\d|lpt\d)(\.|\/|$)/i.test(d)), []);
   assert.equal(new Set(alle.map((d) => d.toLowerCase())).size, alle.length);
   assert.doesNotMatch(execFileSync("git", ["ls-files", "-s"], { cwd: wurzel, encoding: "utf8" }), /^1[26]0000/m);

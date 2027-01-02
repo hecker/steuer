@@ -3,24 +3,31 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { eingabepfad, ermittleStand, fehlerhaftText, oeffneOrdner, standText } from "@steuern/umgebung";
+import { eingabepfad, enthaelt, ermittleStand, fehlerhaftText, oeffneOrdner, standText } from "@steuern/umgebung";
 import { starteServer } from "./server.ts";
 
 const HILFE = `Aufruf:
-  pnpm app                    zeigt den Ordner ~/Steuern
+  pnpm app                    zeigt den Ordner ~/Steuerunterlagen
   pnpm app <ordner>           zeigt einen anderen Ordner
   pnpm app --beispiel         zeigt eine erfundene Firma
 
   --ohne-browser              öffnet den Browser nicht von selbst
   --port <nummer>             sonst wird ein freier Port genommen
 
-Noch kein Ordner da? Leg einen für deine Belege an, z. B. Steuern in deinem Benutzerordner. Die App erklärt dann den Rest.
+Noch kein Ordner da? Leg einen für deine Belege an, z. B. Steuerunterlagen in deinem Benutzerordner. Die App erklärt dann den Rest.
 Die App läuft nur auf diesem Rechner, liest nur und sendet nichts. Beenden mit Strg+C.
 `;
 
-const BEISPIEL = resolve(import.meta.dirname, "../../../beispiel/steuerordner");
+const PROGRAMM = resolve(import.meta.dirname, "../../..");
+const BEISPIEL = join(PROGRAMM, "beispiel/steuerordner");
 /** Fester Tag, damit das Beispiel immer dasselbe zeigt */
 const BEISPIELTAG = "2026-10-05";
+
+/** Früher hieß der Ordner „Steuern“. Auf Mac und Windows kann das auch der Ordner des Programms sein, dann zählt er nicht. */
+function standardordner(): string {
+  const [neu, frueher] = [join(homedir(), "Steuerunterlagen"), join(homedir(), "Steuern")];
+  return !existsSync(neu) && existsSync(frueher) && !enthaelt(PROGRAMM, frueher) ? frueher : neu;
+}
 
 function heute(): string {
   const d = new Date();
@@ -62,7 +69,7 @@ if (args.hilfe) {
   process.stdout.write(`${HILFE}\n${standText(stand)}\n`);
   process.exit(0);
 }
-const pfad = args.beispiel ? BEISPIEL : args.ordner !== undefined ? eingabepfad(args.ordner) : join(homedir(), "Steuern");
+const pfad = args.beispiel ? BEISPIEL : args.ordner !== undefined ? eingabepfad(args.ordner) : standardordner();
 if (!existsSync(pfad)) beende(`Den Ordner „${pfad}“ gibt es nicht.\n\n${HILFE}`, 1);
 
 let wurzel: string;

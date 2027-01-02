@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARCHIVDATEI, type Fehlerhaft, archivtext, ermittleStand } from "@steuern/umgebung";
+import { type Fehlerhaft, ermittleStand } from "@steuern/umgebung";
 import { umfangMarkdown } from "./steuerwissen.ts";
 import { BESTANDEN } from "./testprotokoll.ts";
 
@@ -84,8 +84,7 @@ function lage(wurzel: string): Lage {
 const lies = (wurzel: string, datei: string): string => readFileSync(join(wurzel, datei), "utf8");
 
 export function baue(wurzel: string, protokolle: string, ziel: string): void {
-  const stand = ermittleStand(wurzel);
-  const { version, commit, fehlerhaft } = stand;
+  const { version, commit, fehlerhaft } = ermittleStand(wurzel);
   if (commit === null) throw new Error("Ohne Git lässt sich keine Freigabe bauen.");
   const dateien = join(ziel, "dateien");
   if (existsSync(ziel)) throw new Error(`${ziel} gibt es schon.`);
@@ -101,9 +100,7 @@ export function baue(wurzel: string, protokolle: string, ziel: string): void {
     writeFileSync(join(dateien, `${name}.md`), text);
   }
   const name = `steuern-${version}`;
-  // Ohne Git kennt das Programm seinen Stand nur aus archiv.txt. Im Archiv steht deshalb der Commit von HEAD.
-  const herkunft = `${name}/${ARCHIVDATEI}:${archivtext({ ...stand, geaendert: false })}`;
-  for (const endung of ["zip", "tar.gz"]) execFileSync("git", ["archive", `--add-virtual-file=${herkunft}`, `--prefix=${name}/`, "-o", resolve(dateien, `${name}.${endung}`), "HEAD", "--", ".", `:(exclude)${ARCHIVDATEI}`], { cwd: wurzel });
+  for (const endung of ["zip", "tar.gz"]) execFileSync("git", ["archive", `--prefix=${name}/`, "-o", resolve(dateien, `${name}.${endung}`), "HEAD"], { cwd: wurzel });
   writeFileSync(join(dateien, "umfang.md"), `# steuern ${version}: Was geht und was nicht\n\n${umfangMarkdown("##")}\n`);
   const summen = readdirSync(dateien).sort().map((d) => `${createHash("sha256").update(readFileSync(join(dateien, d))).digest("hex")}  ${d}\n`);
   writeFileSync(join(dateien, "SHA256SUMS"), summen.join(""));

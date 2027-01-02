@@ -29,7 +29,7 @@ try {
   beende(`„${eingabepfad(args[0])}“ ist kein Ordner oder lässt sich nicht öffnen.`, 1);
 }
 if (enthaelt(wurzel, homedir())) {
-  beende("Das ist dein ganzer Benutzerordner oder mehr. Bitte nur den Ordner mit deinen Steuerunterlagen freigeben, z. B. ~/Steuern.", 1);
+  beende("Das ist dein ganzer Benutzerordner oder mehr. Bitte nur den Ordner mit deinen Steuerunterlagen freigeben, z. B. ~/Steuerunterlagen.", 1);
 }
 
 if (process.stdin.isTTY) {

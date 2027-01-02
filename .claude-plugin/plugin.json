@@ -16,7 +16,7 @@
     "ordner": {
       "type": "directory",
       "title": "Ordner mit deinen Steuerunterlagen",
-      "description": "Nur in diesem Ordner liest der MCP-Server, z. B. ~/Steuern. Leer lassen: Er kennt dann nur die erfundenen Beispiele.",
+      "description": "Nur in diesem Ordner liest der MCP-Server, z. B. ~/Steuerunterlagen. Leer lassen: Er kennt dann nur die erfundenen Beispiele.",
       "required": false,
       "default": ""
     }

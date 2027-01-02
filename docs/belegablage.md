@@ -8,16 +8,16 @@ Belege müssen geordnet aufbewahrt werden, und von jeder Buchung muss der Weg zu
 
 ## `ablage`: Belege aufnehmen
 
-Sammle neue Belege in einem Ordner, z. B. `~/Steuern/eingang`. Sieh dir zuerst an, was passieren würde:
+Sammle neue Belege in einem Ordner, z. B. `~/Steuerunterlagen/eingang`. Sieh dir zuerst an, was passieren würde:
 
 ```sh
-pnpm steuern ablage ~/Steuern/eingang --nach ~/Steuern/2026/belege
+pnpm steuern ablage ~/Steuerunterlagen/eingang --nach ~/Steuerunterlagen/2026/belege
 ```
 
 Stimmt es, dann aufnehmen:
 
 ```sh
-pnpm steuern ablage ~/Steuern/eingang --nach ~/Steuern/2026/belege --aufnehmen
+pnpm steuern ablage ~/Steuerunterlagen/eingang --nach ~/Steuerunterlagen/2026/belege --aufnehmen
 ```
 
 - Jeder neue Beleg wird in die Ablage kopiert und heißt dort z. B. `Beleg0007_miete-maerz.pdf`. Die Nummern laufen weiter und werden nie neu vergeben.
@@ -36,6 +36,7 @@ In der Ablage liegt `belegliste.json`. Sie hält zu jedem Beleg Nummer, Namen, a
 - ein Beleg in der Ablage fehlt oder seit der Aufnahme verändert wurde
 - Dateien mit Belegnummer dort liegen, die nicht in der Liste stehen
 - die Liste beschädigt ist
+- die Ablage im Ordner des Programms läge, auch über einen Link oder anders geschrieben. Liegen dort schon Belege: [so holst du sie heraus](steuerordner.md#belege-liegen-im-ordner-des-programms)
 - gerade ein anderer Lauf in dieselbe Ablage schreibt
 
 **Was die Prüfsumme kann und was nicht:** Sie zeigt, dass eine Datei verändert wurde. Verhindern kann sie es nicht, und wer den Ordner hat, kann auch die Liste ändern. Eine Datei in einem normalen Ordner gilt allein nicht als unveränderbar (GoBD Rz. 110). Leg die Ablage zusätzlich auf einen Speicher, der alte Fassungen behält.
@@ -45,7 +46,7 @@ In der Ablage liegt `belegliste.json`. Sie hält zu jedem Beleg Nummer, Namen, a
 ## `belege`: Was gehört zusammen, was fehlt?
 
 ```sh
-pnpm steuern belege ~/Steuern/2026/buchungen-2026.json --auszug ~/Steuern/2026/auszug-2026-03.xml
+pnpm steuern belege ~/Steuerunterlagen/2026/buchungen-2026.json --auszug ~/Steuerunterlagen/2026/auszug-2026-03.xml
 ```
 
 `--auszug` geht mehrmals, bei CSV kommt `--angaben` dazu, beides wie beim [Kontoabgleich](kontoabgleich.md). Ohne Auszug verbindet der Befehl nur Buchungen und Belege.

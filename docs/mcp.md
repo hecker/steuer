@@ -16,11 +16,11 @@ Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite n
 ## Einrichten
 
 1. Richte das Programm ein, wie es im [README](../README.md#von-hand-einrichten) steht.
-2. Lege einen Ordner für deine Unterlagen an, z. B. `~/Steuern`. Zum Ausprobieren nimm `beispiel/steuerordner`.
+2. Lege einen Ordner für deine Unterlagen an, z. B. `~/Steuerunterlagen`. Zum Ausprobieren nimm `beispiel/steuerordner`.
 3. Gib im Ordner `steuern` ein:
 
    ```sh
-   pnpm mcp ~/Steuern
+   pnpm mcp ~/Steuerunterlagen
    ```
 
    Du bekommst einen fertigen Eintrag in dieser Form, mit den Pfaden deines Rechners:
@@ -30,7 +30,7 @@ Programme wie Claude Code führen Befehle selbst aus, sie brauchen diese Seite n
      "mcpServers": {
        "steuern": {
          "command": "/pfad/zu/node",
-         "args": ["/pfad/zu/steuern/packages/mcp/src/main.ts", "/pfad/zu/Steuern"]
+         "args": ["/pfad/zu/steuern/packages/mcp/src/main.ts", "/pfad/zu/Steuerunterlagen"]
        }
      }
    }

@@ -1,2 +1,2 @@
-commit unbekannt
-namen 
+commit $Format:%H$
+namen $Format:%D$

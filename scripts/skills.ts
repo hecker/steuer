@@ -21,7 +21,7 @@ const IM_PLUGIN = `Lies vorher in \`${ORDNER}/AGENTS.md\` den Abschnitt „Regel
 
 - **Befehle:** Statt \`pnpm steuern …\` schreibst du \`node "${ORDNER}/plugin/start.mjs" …\`, statt \`pnpm app …\` \`node "${ORDNER}/plugin/start.mjs" app …\`. Sie laufen in jedem Ordner. \`pnpm install\` ist nicht nötig. \`pnpm abruf\` gibt es im Plugin nicht.
 - **Pfade:** \`docs/…\`, \`beispiel/…\`, \`packages/…\`, \`holding/…\` und \`.agents/…\` liegen in \`${ORDNER}\`.
-- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. \`~/Steuern\`. Speichere nie etwas in \`${ORDNER}\`, ein Update löscht diesen Ordner.
+- **Unterlagen:** Lies nur in dem Ordner, den der Mensch nennt, z. B. \`~/Steuerunterlagen\`. Speichere nie etwas in \`${ORDNER}\`, auch nicht in einem anderen Ordner unter \`plugins\` von Claude Code. Ein Update kann ihn löschen.
 - **Ohne Terminal:** Nimm die Werkzeuge des MCP-Servers „steuern“, zuerst \`anleitung\`. Er liest nur in dem Ordner, der beim Plugin eingestellt ist. Steht bei \`dateien\` ein \`hinweis\`, sind es nur erfundene Beispiele.`;
 
 const START = `---

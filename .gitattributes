@@ -1,3 +1,5 @@
 # Überall gleiche Zeilenenden, auch unter Windows. Sonst weichen erzeugte Dateien ab.
 * text=auto eol=lf
-# Kein export-subst und kein export-ignore: Das Verzeichnis für Plugins von Claude lehnt ein Repo damit ab, siehe docs/plugin.md.
+# Nur das Plugin-Verzeichnis von Claude lehnt export-subst ab. Dort ist nichts eingereicht, siehe docs/freigabe.md.
+# Git trägt hier beim Packen eines Archivs den Commit ein. So kennt auch ein Download ohne Git seinen Stand.
+packages/umgebung/archiv.txt export-subst

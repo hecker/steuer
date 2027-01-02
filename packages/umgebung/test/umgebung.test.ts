@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, posix, resolve, win32 } from "node:path";
 import { test } from "node:test";
-import { ARCHIVDATEI, Lesefehler, NUR_ORDNER, archivtext, eingabepfad, enthaelt, ermittleStand, fehlerhaftText, liesNachbarn, standText } from "../src/index.ts";
+import { Lesefehler, NUR_ORDNER, eingabepfad, enthaelt, ermittleStand, fehlerhaftText, liesNachbarn, pluginsOrdner, standText } from "../src/index.ts";
 
 const wurzel = resolve(import.meta.dirname, "../../..");
 const git = (ordner: string, ...args: string[]): string =>
@@ -14,7 +14,8 @@ const git = (ordner: string, ...args: string[]): string =>
 function repo(): string {
   const ordner = mkdtempSync(join(tmpdir(), "steuern-stand-"));
   mkdirSync(join(ordner, "packages/umgebung"), { recursive: true });
-  cpSync(join(wurzel, ARCHIVDATEI), join(ordner, ARCHIVDATEI));
+  cpSync(join(wurzel, ".gitattributes"), join(ordner, ".gitattributes"));
+  writeFileSync(join(ordner, "packages/umgebung/archiv.txt"), "commit $Format:%H$\nnamen $Format:%D$\n");
   writeFileSync(join(ordner, "package.json"), '{"version":"1.2.3"}\n');
   writeFileSync(join(ordner, "fehlerhafte-versionen.json"), "[]\n");
   git(ordner, "init", "-q");
@@ -43,11 +44,10 @@ test("Stand mit Git: nicht freigegeben, freigegeben, geändert, danach weiterent
 test("Stand ohne Git: Archiv kennt seinen Commit, auch als Kopie in einem fremden Repo", () => {
   const ordner = repo();
   const commit = git(ordner, "rev-parse", "HEAD");
-  /** Kopie ohne Git in einem fremden Repo, mit archiv.txt wie aus einer Freigabe */
   const packe = (): string => {
     const ziel = join(repo(), "kopie");
-    cpSync(ordner, ziel, { recursive: true, filter: (pfad) => !pfad.endsWith(".git") });
-    writeFileSync(join(ziel, ARCHIVDATEI), archivtext(ermittleStand(ordner)));
+    git(ordner, "archive", "--prefix=kopie/", "-o", join(ziel, "../a.tar"), "HEAD");
+    execFileSync("tar", ["-xf", "a.tar"], { cwd: resolve(ziel, "..") });
     return ziel;
   };
   assert.deepEqual(ermittleStand(packe()), { version: "1.2.3", commit, freigegeben: false, geaendert: null, fehlerhaft: null });
@@ -75,6 +75,22 @@ test("Stand im Plugin: Claude nennt den Ordner nach dem Commit", () => {
   assert.deepEqual([s.commit, s.freigegeben], ["0123456789ab", false]);
   assert.match(standText(s), /Commit 0123456789ab, nicht freigegeben/);
   for (const fremd of [["0123456789ab"], ["plugins", "cache", "steuer-so", "steuern", "0.2.0"]]) assert.equal(ermittleStand(lege(...fremd)).commit, null);
+});
+
+test("Ordner der Plugins von Claude Code: aus dem Ort des Programms, auch unter Windows und verlegt", () => {
+  const liste = (...da: string[]) => (pfad: string): boolean => da.includes(pfad);
+  const mac = "/Users/erfunden/.claude/plugins";
+  for (const unten of ["cache/steuer-so/steuern/0123456789ab", "marketplaces/steuer-so"]) {
+    assert.equal(pluginsOrdner(`${mac}/${unten}`, liste(), posix), mac);
+    assert.equal(pluginsOrdner(`/daten/claude/${unten}`, liste("/daten/claude/known_marketplaces.json"), posix), "/daten/claude");
+    const windows = unten.replaceAll("/", "\\");
+    assert.equal(pluginsOrdner(`C:\\Users\\Erfunden\\.claude\\plugins\\${windows}`, liste(), win32), "C:\\Users\\Erfunden\\.claude\\plugins");
+    assert.equal(pluginsOrdner(`D:\\Claude\\${windows}`, liste("D:\\Claude\\known_marketplaces.json"), win32), "D:\\Claude");
+  }
+  // Ein normaler Klon, der zufällig in einem Ordner mit diesem Namen liegt
+  for (const klon of ["/Users/erfunden/plugins/steuern", "/Users/erfunden/plugins/marketplaces/steuern"]) assert.equal(pluginsOrdner(klon, liste(), posix), null);
+  assert.equal(pluginsOrdner("C:\\Users\\Erfunden\\plugins\\steuern", liste(), win32), null);
+  assert.equal(pluginsOrdner("\\\\server\\plugins\\steuern", liste(), win32), null);
 });
 
 test("Als fehlerhaft gekennzeichnete Version", () => {

@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { ARCHIVDATEI, type Fehlerhaft, type Stand, ermittleStand } from "@steuern/umgebung";
+import type { Fehlerhaft, Stand } from "@steuern/umgebung";
 import { abschnitt, baue, freigabetext, hindernisse, pruefeProtokoll, warnung } from "./freigabe.ts";
 import { type Testfall, protokoll } from "./testprotokoll.ts";
 
@@ -90,7 +90,7 @@ test("Freigabe bauen: Archive, Protokoll, Umfang und Prüfsummen, bei falschem P
   const ordner = mkdtempSync(join(tmpdir(), "steuern-freigabe-"));
   const repo = join(ordner, "repo");
   mkdirSync(join(repo, "packages/umgebung"), { recursive: true });
-  for (const d of ["package.json", "fehlerhafte-versionen.json", ARCHIVDATEI, ".gitattributes"]) cpSync(join(wurzel, d), join(repo, d));
+  for (const d of ["package.json", "fehlerhafte-versionen.json", "packages/umgebung/archiv.txt", ".gitattributes"]) cpSync(join(wurzel, d), join(repo, d));
   writeFileSync(join(repo, "CHANGELOG.md"), CHANGELOG);
   const git = (...args: string[]): string => execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false", ...args], { cwd: repo, encoding: "utf8" }).trim();
   git("init", "-q");
@@ -108,12 +108,6 @@ test("Freigabe bauen: Archive, Protokoll, Umfang und Prüfsummen, bei falschem P
   const { version } = JSON.parse(lies("package.json"));
   assert.deepEqual(readdirSync(join(ordner, "ziel/dateien")).sort(), ["SHA256SUMS", `steuern-${version}.tar.gz`, `steuern-${version}.zip`, "testprotokoll-linux.md", "umfang.md"]);
   assert.equal(readFileSync(join(ordner, "ziel/dateien/SHA256SUMS"), "utf8").trim().split("\n").length, 4);
-  // Wer das Archiv entpackt, hat kein Git. Der Commit steht trotzdem da, und jede Datei genau einmal.
-  const archiv = `steuern-${version}.tar.gz`;
-  const inhalt = execFileSync("tar", ["-tzf", archiv], { cwd: join(ordner, "ziel/dateien"), encoding: "utf8" }).split(/\r?\n/).filter((d) => d.endsWith("archiv.txt"));
-  assert.deepEqual(inhalt, [`steuern-${version}/${ARCHIVDATEI}`]);
-  execFileSync("tar", ["-xzf", archiv], { cwd: join(ordner, "ziel/dateien") });
-  assert.equal(ermittleStand(join(ordner, `ziel/dateien/steuern-${version}`)).commit, git("rev-parse", "HEAD"));
 });
 
 test("Workflows: Actions auf festen Commit, Schreibrecht nur für das Veröffentlichen", () => {

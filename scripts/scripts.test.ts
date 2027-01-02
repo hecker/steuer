@@ -27,6 +27,34 @@ test("Wissensseiten und llms.txt sind aktuell", () => {
   for (const [pfad, inhalt] of erzeuge(wurzel)) assert.doesNotMatch(inhalt, /\{\{|undefined|NaN/, pfad);
 });
 
+test("Übersicht der Regeln: jeder Weg gleich aufgebaut, mit amtlicher Quelle und Prüfdatum, ohne Versprechen", () => {
+  const lies = (pfad: string): string => readFileSync(join(wurzel, pfad), "utf8").replaceAll("\r\n", "\n");
+  const seite = lies("docs/steuerwissen/steuern-senken-regeln-grenzen-2027.md");
+  const text = seite.slice(seite.indexOf("\n# "), seite.indexOf("\n## Quellen\n"));
+  const wege = text.slice(text.indexOf("\n## Selbstständige"), text.indexOf("\n## Was hier fehlt")).split("\n### ").slice(1).map((w) => w.split("\n## ")[0] ?? "");
+  assert.equal(wege.length, 30);
+  const amtlich = /^https:\/\/(www\.gesetze-im-internet\.de|www\.bundesfinanzministerium\.de|(ao|esth|ksth|gewsth|erbsth)\.bundesfinanzministerium\.de|dserver\.bundestag\.de|www\.bundesverfassungsgericht\.de)\//;
+  for (const weg of wege) {
+    const titel = weg.split("\n")[0] ?? "";
+    const punkte = [...weg.matchAll(/^- \*\*([^*]+):\*\* (.+)$/gm)];
+    assert.deepEqual(punkte.map((m) => m[1]), ["Regel", "Für wen", "Kosten und Fallen", "Rechtslage", "Rechnen", "Quelle"], titel);
+    const quelle = punkte[5]?.[2] ?? "";
+    assert.match(quelle, /Geprüft am \d{2}\.\d{2}\.2027\.$/, titel);
+    assert.ok([...quelle.matchAll(/\]\((https:[^)]+)\)/g)].some((m) => amtlich.test(m[1] ?? "")), `${titel}: keine amtliche Quelle`);
+    assert.match(punkte[4]?.[2] ?? "", /`pnpm steuern |Nicht im Programm/, titel);
+    // Werte aus Entwürfen stehen nur neben dem Wort „geplant“.
+    if (quelle.includes("2108235") || quelle.includes("Kryptowerte-PV") || quelle.includes("GrESt/")) assert.match(punkte[3]?.[2] ?? "", /Geplant, nicht beschlossen/, titel);
+  }
+  // Die Grenze steht vor allen Wegen.
+  const abschnitte = [...text.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(abschnitte.slice(0, 3), ["Zuerst die Grenze", "Was gerade geändert werden soll", "Selbstständige und kleine Betriebe"]);
+  const verboten = /\bTricks?\b|Steuertrick|garantier|lohnt sich|du solltest|am besten|wir empfehlen|sparst du/i;
+  const artikel = ["regeln-grenzen", "familie-immobilien-geldanlage"].map((n) => lies(`web/src/content/ratgeber/steuern-senken-${n}.md`));
+  for (const inhalt of [text, ...artikel]) assert.doesNotMatch(inhalt, verboten);
+  // Zusammen zeigen die zwei Artikel auf der Website jeden Weg genau einmal.
+  for (const weg of wege) assert.equal(artikel.filter((a) => a.includes(`### ${weg.split("\n")[0]}\n`)).length, 1);
+});
+
 test("Wissensseite 2026 sagt, dass Gründer ab 2027 wieder jeden Monat melden", () => {
   const seite = readFileSync(join(wurzel, "docs/steuerwissen/umsatzsteuer-voranmeldung-monatlich-oder-vierteljaehrlich-2026.md"), "utf8");
   assert.match(seite, /Ab 2027 melden Gründer wieder jeden Monat[^\n]*auch, wenn du 2026 angefangen hast[^\n]*Ausgenommen sind Kleinunternehmer/);

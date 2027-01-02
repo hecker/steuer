@@ -50,13 +50,8 @@ function ausGit(wurzel: string): Herkunft | null {
   }
 }
 
-export const ARCHIVDATEI = "packages/umgebung/archiv.txt";
-
-/** Inhalt von archiv.txt in Paketen ohne Git. Im Repo selbst steht dort „unbekannt“. */
-export const archivtext = (s: Stand): string => `commit ${s.geaendert ? "unbekannt" : s.commit ?? "unbekannt"}\nnamen ${s.freigegeben ? `tag: v${s.version}` : ""}\n`;
-
 function ausArchiv(wurzel: string): Herkunft {
-  const text = readFileSync(join(wurzel, ARCHIVDATEI), "utf8");
+  const text = readFileSync(join(wurzel, "packages/umgebung/archiv.txt"), "utf8");
   const namen = /^namen (.*)$/m.exec(text)?.[1] ?? "";
   // Claude kopiert das Plugin ohne Git in einen Ordner, der wie der Commit heißt: „…/cache/steuer-so/steuern/0123456789ab“.
   const ausPlugin = /[\\/]plugins[\\/]cache[\\/][^\\/]+[\\/]steuern[\\/]([0-9a-f]{12})$/.exec(wurzel)?.[1];

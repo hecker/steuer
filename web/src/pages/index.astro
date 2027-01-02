@@ -10,29 +10,22 @@ import breit from '../bilder/app-breit.webp'
 import breitDunkel from '../bilder/app-breit-dunkel.webp'
 import schmal from '../bilder/app-schmal.webp'
 import schmalDunkel from '../bilder/app-schmal-dunkel.webp'
-import { adresse, autor, feste, website } from '../lib/seiten'
+import { feste, programm, website } from '../lib/seiten'
 ---
 
 <Seite titel={feste.start.titel} beschreibung={feste.start.beschreibung}>
   <Daten slot="head" graph={[
       website,
-      {
-        '@type': 'SoftwareApplication',
-        '@id': adresse('/#programm'),
-        name: config.name,
-        url: adresse('/'),
-        description: feste.start.beschreibung,
-        applicationCategory: 'FinanceApplication',
-        operatingSystem: 'macOS, Windows, Linux',
-        inLanguage: 'de',
-        author: autor,
-        license: `${config.githubUrl}/blob/main/LICENSE.md`,
-        downloadUrl: config.githubUrl,
-        offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
-      },
+      { ...programm, description: feste.start.beschreibung, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } },
     ]} />
 
-  <Kopf />
+  <Kopf>
+    <h1>Steuern, so einfach <br />wie auf dem Bierdeckel.</h1>
+    <p>
+      Für Selbstständige und kleine Firmen: Eine KI liest deine Belege, feste Regeln rechnen, und du gibst die Zahlen in
+      ELSTER ab.
+    </p>
+  </Kopf>
 
   <FehlerhafteVersionen />
 

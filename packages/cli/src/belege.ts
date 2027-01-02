@@ -155,7 +155,7 @@ export function nimmAuf(eingang: string, nach: string, { aufnehmen, heute }: { a
   const neu = lstatSync(ziel, { throwIfNoEntry: false }) === undefined;
   const ablage = neu ? join(oeffne(dirname(ziel), "Der Ordner über der Ablage"), basename(ziel)) : oeffne(ziel, "Die Ablage");
   const programm = resolve(import.meta.dirname, "../../..");
-  if (aufnehmen && enthaelt(programm, neu ? dirname(ablage) : ablage)) throw new SteuernFehler("Die Ablage läge im Ordner des Programms. Echte Belege gehören in einen eigenen Ordner, z. B. ~/Steuern/2026/belege.");
+  if (aufnehmen && enthaelt(programm, neu ? dirname(ablage) : ablage)) throw new SteuernFehler("Die Ablage läge im Ordner des Programms. Echte Belege gehören in einen eigenen Ordner, z. B. ~/Steuerunterlagen/2026/belege.");
   if (!neu && enthaelt(ablage, quelle)) throw new SteuernFehler("Der Eingang ist die Ablage selbst oder liegt darin. Leg neue Belege in einen eigenen Ordner, z. B. „eingang“.");
 
   const vorher = neu ? null : liesListe(ablage);

@@ -49,12 +49,13 @@ Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im R
 
 ## Ins Plugin-Verzeichnis von Claude
 
-Noch nicht eingereicht, das macht nur der Eigentümer. Das [Plugin](plugin.md) lässt sich auch ohne Verzeichnis aus diesem Repo einrichten. Ein Paket bei npm braucht es nicht.
+Vorerst nicht geplant. Einreichen darf nur der Eigentümer. Das [Plugin](plugin.md) lässt sich auch ohne Verzeichnis aus diesem Repo einrichten. Ein Paket bei npm braucht es nicht.
 
 Gelesen am 02.01.2027: [Einreichen](https://code.claude.com/docs/en/plugins/publish), [Prüfliste](https://claude.com/docs/plugins/pre-submission-checklist), [Angaben im Plugin](https://code.claude.com/docs/en/plugins/manifest-reference), [Richtlinie](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) vom 27.10.2026 und [Bedingungen](https://support.claude.com/en/articles/13145338-anthropic-software-directory-terms) vom 16.03.2026. Vor dem Einreichen neu lesen.
 
 **Fehlt noch:**
 
+- **`export-subst` entfernen.** Die Prüfung des Verzeichnisses lehnt ein Repo ab, wenn es in `.gitattributes` steht. Für die Einrichtung aus diesem Repo stört es nicht. Hier trägt es den Commit in Archive ein und bleibt deshalb. Vor dem Einreichen muss die Freigabe ihn selbst eintragen, und „Download ZIP“ auf GitHub zeigt dann „Commit unbekannt“.
 - **Status „Verified“.** Ohne ihn lehnt das Verzeichnis jedes Plugin mit lokalem MCP-Server ab. Er wird unter <https://claude.ai/directory/manage> beantragt. Nötig sind ein bezahltes Claude-Konto und eine nachgewiesene Domain. Darüber entscheidet ein Mensch bei Anthropic.
 - **Name.** `steuern` ist ein allgemeines Wort, das kann bei der Prüfung auffallen.
 - **Datenschutz.** Die Erklärung auf der Website beschreibt nur Website und E-Mail. Das Formular fragt, welche Daten das Plugin liest, speichert und weitergibt.
@@ -66,7 +67,7 @@ Gelesen am 02.01.2027: [Einreichen](https://code.claude.com/docs/en/plugins/publ
 
 **Lizenz:** Die Seiten verlangen keine bestimmte. PolyForm Shield spricht nach ihnen nicht dagegen. Rechtlich geprüft ist das nicht.
 
-**Vor dem Einreichen prüfen:** `claude plugin validate . --profile directory`. Zwei Warnungen sind gewollt: Ohne `version` zählt jeder Commit auf `main` als Update, und `CLAUDE.md` im Hauptordner gehört zum Repo. In `.gitattributes` darf weder `export-subst` noch `export-ignore` stehen. Das prüft `scripts/plugin.test.ts`.
+**Vor dem Einreichen prüfen:** `claude plugin validate . --profile directory`. Zwei Warnungen sind gewollt: Ohne `version` zählt jeder Commit auf `main` als Update, und `CLAUDE.md` im Hauptordner gehört zum Repo. Dass `export-subst` stört, meldet der Befehl nicht.
 
 ## Fehler nach einer Freigabe
 
@@ -78,7 +79,7 @@ Gelesen am 02.01.2027: [Einreichen](https://code.claude.com/docs/en/plugins/publ
      ```
 
    - In `CHANGELOG.md` direkt unter der Überschrift dieser Version: `> **Fehlerhaft, bitte nicht verwenden:** ` und dahinter `fehler` und `wasTun` im gleichen Wortlaut. Ein Test prüft das.
-   - Die Startseite der Website warnt nur mit `"website": true` im Eintrag, gedacht für Versionen, die viele nutzen. Sie zeigt dann `kurz`, höchstens 300 Zeichen. Davor setzt die Seite „Version … bitte nicht verwenden.“, dahinter den Link zu diesem Abschnitt im CHANGELOG. Programm, CHANGELOG und Freigabe zeigen immer die ausführliche Fassung.
+   - Die Startseite der Website warnt nur mit `"website": true` im Eintrag, gedacht für Versionen, die viele nutzen. Sie zeigt dann `kurz`, höchstens 300 Zeichen. Davor setzt die Seite „Version … bitte nicht verwenden.“, dahinter den Link zu diesem Abschnitt im CHANGELOG. Die englische Seite `/en` warnt mit einem festen Satz und demselben Link. Programm, CHANGELOG und Freigabe zeigen immer die ausführliche Fassung.
    - `main` trägt schon die nächste Nummer und warnt deshalb nicht selbst. Sag am Anfang von `fehler`, ob auch der aktuelle Stand von `main` betroffen ist. Wenn ja, behebe den Fehler dort sofort oder rate ausdrücklich auch von `main` ab.
 2. **Warnung in die Freigabe schreiben,** nach dem Merge auf dem aktuellen `main`:
 

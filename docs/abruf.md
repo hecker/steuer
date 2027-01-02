@@ -50,8 +50,8 @@ Entfernen: `pnpm abruf zugang qonto --loeschen`. Lösch den Schlüssel danach au
 ## 3. Holen
 
 ```sh
-pnpm abruf qonto --von 2026-01 --bis 2026-03 --ziel ~/Steuern/2026/konto
-pnpm abruf stripe --von 2026-03 --ziel ~/Steuern/2026/konto
+pnpm abruf qonto --von 2026-01 --bis 2026-03 --ziel ~/Steuerunterlagen/2026/konto
+pnpm abruf stripe --von 2026-03 --ziel ~/Steuerunterlagen/2026/konto
 ```
 
 Der Ordner muss schon da sein und außerhalb dieses Programms liegen. Es entstehen:
