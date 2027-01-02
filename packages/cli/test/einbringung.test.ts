@@ -11,7 +11,10 @@ test("Einbringung: Text, JSON und Vorlagen", () => {
   const { status, stdout, stderr } = cli("einbringung", beispiel("einbringung-2027.json"));
   assert.equal(status, 0, stderr);
   assert.match(stdout, /Ansatz bei der GmbH +29\.600,00 €/);
-  assert.match(stdout, /Gewinn aus der Einbringung +147\.000,00 €/);
+  assert.match(stdout, /Gewinn aus der Einbringung +148\.000,00 €/);
+  assert.match(stdout, /Anschaffungskosten deiner neuen Anteile +54\.600,00 €/);
+  assert.match(stdout, /Einkommensteuer und Soli darauf, ohne Gewerbesteuer +1\.811,00 €/);
+  assert.match(stdout, /nur wenn die GmbH unter dem vollen Wert ansetzt/);
   assert.match(stdout, /01\.01\.2028 bis 31\.12\.2028 +6 +126\.000,00 €/);
   assert.match(stdout, /UNTER WERT: 40\.000,00 €/);
   assert.match(stdout, /Wer: Notariat/);

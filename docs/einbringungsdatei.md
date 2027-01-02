@@ -26,7 +26,7 @@ Füll einen Weg aus oder beide Abschnitte zum Vergleich.
 | --- | --- |
 | `format` | `"steuern-einbringung/1"` |
 | `person`, `betrieb`, `gesellschaft` | du, dein Einzelunternehmen und die GmbH oder UG |
-| `rechtsform` | `"gmbh"` oder `"ug"`. Bei einer UG sind Sacheinlagen ausgeschlossen ([§ 5a Abs. 2 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__5a.html)), deshalb gibt es dort nur `einzeln` |
+| `rechtsform` | `"gmbh"` oder `"ug"`. Bei einer UG sind Sacheinlagen ausgeschlossen ([§ 5a Abs. 2 GmbHG](https://www.gesetze-im-internet.de/gmbhg/__5a.html)), deshalb gibt es dort nur `einzeln`. Ausnahme: Eine bestehende UG erhöht ihr Stammkapital mit dem Betrieb auf mindestens 25.000 € (Abs. 5). Dann hier `"gmbh"` und bei `weg` `sachkapitalerhoehung` eintragen |
 | `gewinnermittlung` | `"euer"` oder `"bilanz"`, so wie dein Betrieb bisher rechnet |
 | `beschaeftigte` | `true`, wenn jemand bei dir angestellt ist |
 | `dinge`, `schulden` | alles, was zum Betrieb gehört, siehe unten |
@@ -69,13 +69,16 @@ Je Schuld `name`, `betrag` und `art`: `kredit`, `rechnung` (offene Rechnungen un
 | `vertragAm`, `uebergangAm` | Tag beim Notariat und Tag, ab dem Nutzen und Lasten bei der GmbH liegen. Beide dürfen geplant sein |
 | `anmeldungAm` | nur bei `ausgliederung`: Anmeldung zum Handelsregister |
 | `neueAnteile` | Nennbetrag der neuen Anteile |
+| `neueGmbh` | nur bei `aufgeld` und `ausgliederung`: `true`, wenn die GmbH mit diesem Vertrag erst entsteht |
+| `alteAnteile` | nur bei einer bestehenden GmbH: Nennbetrag deiner Anteile davor. Auch sie können mitgesperrt sein ([§ 22 Abs. 7 UmwStG](https://www.gesetze-im-internet.de/umwstg_2006/__22.html)) |
+| `bareinlage` | nur bei `aufgeld`: Geld, das du für die neuen Anteile einzahlst, mindestens der Nennbetrag |
 | `wertBetrieb` | Wert des ganzen Betriebs am `stichtag`, nach Schulden. Nicht bekannt: `null` |
 | `kosten` | Kosten der Einbringung, die du selbst trägst, z. B. Notariat und Beratung |
 | `sonstigeGegenleistung` | was du neben den Anteilen bekommst, z. B. Geld oder ein Darlehen der GmbH an dich |
 | `entnahmen`, `einlagen` | Geld zwischen `stichtag` und `uebergangAm` |
 | `bleibt` | Dinge, die bei dir bleiben, je Eintrag `{ "name": "…" }` |
 | `antragGestellt` | Tag, an dem der Antrag auf den Buchwert beim Finanzamt der GmbH ankam. Noch nicht: `null` |
-| `schlussbilanzAbgegeben` | Tag, an dem die GmbH ihre erste Steuerbilanz mit dem Betrieb abgegeben hat. Noch nicht: `null` |
+| `schlussbilanzAbgegeben` | Tag, an dem die GmbH ihre erste Steuerbilanz mit dem Betrieb abgegeben hat. Das ist die für das Wirtschaftsjahr, in dem der `stichtag` liegt, beim Stichtag 31.12.2026 also die für 2026. Noch nicht: `null` |
 | `nachweise` | abgegebene Nachweise wie in der [Anteilstauschdatei](anteilstauschdatei.md) |
 | `imSelbenSchritt` | nur bei `aufgeld`: `true`, wenn der Betrieb im selben Vertrag oder Beschluss zugesagt wird |
 | `imHandelsregister` | nur bei `ausgliederung`: `true`, wenn dein Einzelunternehmen dort steht |
@@ -85,6 +88,7 @@ Je Schuld `name`, `betrag` und `art`: `kredit`, `rechnung` (offene Rechnungen un
 | Feld | Bedeutung |
 | --- | --- |
 | `am` | Tag der Übergabe |
+| `gruendungAm` | Tag beim Notariat, wenn die GmbH oder UG dafür neu gegründet wird. Gibt es sie schon oder steht der Tag nicht fest: `null` |
 | `uebertragungen` | je Ding `ding` (Name aus `dinge`) und `weg`: `verkauf` mit `preis`, `ohne-geld` oder `ueberlassen`. Bei den ersten beiden auch `inDreiJahren`: in den letzten drei Jahren gekauft oder gebaut? Neuanfang: `[]` |
 | `gleicheKunden` | Arbeitet die GmbH mit deinen bisherigen Kunden weiter? |
 | `einkommen` | zu versteuerndes Einkommen in diesem Jahr ohne den Wechsel. Nicht bekannt: `null`, dann fehlt die Steuer |
@@ -108,7 +112,8 @@ Sollen die Anteile später unter deine Holding: `name` und `am` (Tag des Tauschs
 
 - **Buchwert:** Dinge minus Schulden, ohne das, was bei dir bleibt. Höher muss die GmbH ansetzen, wenn die Schulden größer sind als das Vermögen, oder wenn du neben den Anteilen zu viel bekommst. Erlaubt sind 25 % des Buchwerts oder 500.000 €, aber nie mehr als der Buchwert (§ 20 Abs. 2 UmwStG).
 - **Übergang von der EÜR:** Offene Rechnungen, Ware und Schulden werden so gezählt, als hättest du zur Bilanz gewechselt (R 4.5 Abs. 6 und R 4.6 EStR). Das ist auch beim Buchwert sofort Gewinn oder Verlust.
-- **Voller Wert:** `wertBetrieb` minus Kosten minus Buchwert. Der Freibetrag von 45.000 € gilt ab 55 oder bei dauernder Berufsunfähigkeit und schmilzt über 136.000 € Gewinn ab ([§ 16 Abs. 4 EStG](https://www.gesetze-im-internet.de/estg/__16.html)). Dazu die Fünftelregelung und der ermäßigte Satz ([§ 34 EStG](https://www.gesetze-im-internet.de/estg/__34.html)).
+- **Voller Wert:** `wertBetrieb` minus Kosten minus Buchwert, dazu der Gewinn aus dem, was bei dir bleibt (Umwandlungssteuererlass Rn. 20.27). Der Freibetrag von 45.000 € gilt ab 55 oder bei dauernder Berufsunfähigkeit und schmilzt über 136.000 € Gewinn ab ([§ 16 Abs. 4 EStG](https://www.gesetze-im-internet.de/estg/__16.html)). Dazu die Fünftelregelung und der ermäßigte Satz ([§ 34 EStG](https://www.gesetze-im-internet.de/estg/__34.html)). Sperrfrist und Nachweise gibt es dann nicht.
+- **Anschaffungskosten der Anteile:** Ansatz der GmbH plus `bareinlage`, minus Gegenleistung und Entnahmen, plus Einlagen.
 - **Verkauf in der Sperrfrist:** Wert minus Kosten minus Ansatz, je vollem Jahr ein Siebtel weniger. Versteuert wird er rückwirkend im Jahr des Stichtags, ohne Freibetrag und ohne ermäßigten Satz (§ 22 Abs. 1 UmwStG).
 - **Einzelne Dinge:** Es zählt immer der volle Wert. Liegt der Preis darunter, ist der Rest eine verdeckte Einlage ([§ 6 Abs. 6 EStG](https://www.gesetze-im-internet.de/estg/__6.html)). Liegt er darüber, bricht das Programm ab.
 - **Steuer:** Einkommensteuer und Soli mit dem Wechsel minus ohne ihn. Gewerbesteuer und Kirchensteuer fehlen.
@@ -122,7 +127,7 @@ Sollen die Anteile später unter deine Holding: `name` und `am` (Tag des Tauschs
 | `mehrerePersonen` | Der Betrieb gehört nicht dir allein, sondern z. B. einer GbR, OHG oder Erbengemeinschaft. |
 | `nurTeil` | Es geht um einen Teil eines Betriebs, der für sich allein laufen kann (Teilbetrieb), oder du hast mehrere Betriebe. |
 | `ausland` | Du, der Betrieb oder die GmbH sitzt im Ausland, oder zum Betrieb gehört dort etwas. |
-| `grundstueck` | Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Teil davon, auch ein Arbeitszimmer im eigenen Haus. |
+| `grundstueck` | Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Teil davon, auch ein Arbeitszimmer im eigenen Haus. Nicht gemeint ist ein Raum bis 30 m² oder bis 40.000 € Wert, den du nie in den Betrieb aufgenommen hast (§ 8 EStDV). |
 | `beteiligungen` | Zum Betrieb gehören Anteile an Firmen, Wertpapiere oder Kryptowerte. |
 | `andereGesellschafter` | An der GmbH ist oder wird noch jemand anderes beteiligt. |
 | `gehoertHolding` | Die GmbH gehört schon deiner Holding oder einer anderen Firma. Dann bekommst nicht du die neuen Anteile, und der Weg hier passt nicht. |

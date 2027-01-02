@@ -191,10 +191,13 @@ function persoenlich(a: Aufgabedatei, wissen: Wissen): "ja" | "nein" | "offen" {
   return ab === plusTage(a.aufgabe, 1) ? "offen" : "nein";
 }
 
+/** Was vom Freibetrag nach § 16 Abs. 4 EStG bei diesem Gewinn höchstens bleibt */
+export const hoechsterFreibetrag = (gewinn: Cent, wissen: Wissen): Cent => Math.min(Math.max(0, gewinn), Math.max(0, wissen.wert("freibetrag") - Math.max(0, gewinn - wissen.wert("freibetragGrenze"))));
+
 function pruefeFreibetrag(a: Aufgabedatei, gewinn: Cent, erster: Tag, wissen: Wissen): Freibetrag {
   const { geburtstag, dauerndBerufsunfaehig, schonGenutzt } = a.freibetrag;
   const alter = wissen.wert("freibetragAlter");
-  const voll = Math.max(0, wissen.wert("freibetrag") - Math.max(0, gewinn - wissen.wert("freibetragGrenze")));
+  const voll = hoechsterFreibetrag(gewinn, wissen);
   const nein = (grund: string): Freibetrag => ({ moeglich: "nein", betragCent: 0, grund });
   if (gewinn <= 0) return nein("Es gibt keinen Gewinn aus der Aufgabe.");
   if (schonGenutzt) return nein("Du hast ihn schon einmal genutzt. Es gibt ihn nur einmal im Leben.");
@@ -203,7 +206,7 @@ function pruefeFreibetrag(a: Aufgabedatei, gewinn: Cent, erster: Tag, wissen: Wi
   if (person === "nein") return nein(`Du bist bei der Aufgabe noch nicht ${alter} und nicht dauernd berufsunfähig. Später im selben Jahr ${alter} zu werden, reicht nicht (BMF vom 20.12.2005, Abschnitt IV).`);
   if (voll === 0) return nein(`Der Gewinn ist zu hoch. Ab ${alsText(wissen.wert("freibetragGrenze") + wissen.wert("freibetrag"))} bleibt vom Freibetrag nichts übrig.`);
   if (person === "offen") return { moeglich: "offen", betragCent: null, grund: `Dein ${alter}. Geburtstag ist der Tag nach der Aufgabe. Ob das reicht, haben wir in keiner amtlichen Quelle gefunden. Frag das Finanzamt.` };
-  return { moeglich: "ja", betragCent: Math.min(voll, gewinn), grund: dauerndBerufsunfaehig ? "Du bist dauernd berufsunfähig. Das Finanzamt will dafür einen Nachweis, z. B. vom Amtsarzt oder der Rentenversicherung." : ab > erster ? `Du wirst ${alter}, bevor die Auflösung endet. Das reicht (BMF vom 20.12.2005, Abschnitt IV).` : `Du bist ${alter} oder älter.` };
+  return { moeglich: "ja", betragCent: voll, grund: dauerndBerufsunfaehig ? "Du bist dauernd berufsunfähig. Das Finanzamt will dafür einen Nachweis, z. B. vom Amtsarzt oder der Rentenversicherung." : ab > erster ? `Du wirst ${alter}, bevor die Auflösung endet. Das reicht (BMF vom 20.12.2005, Abschnitt IV).` : `Du bist ${alter} oder älter.` };
 }
 
 function bestimmeSchritte(a: Aufgabedatei, b: Buchhaltung, wissen: Wissen, offen: boolean): Aufgabeschritt[] {

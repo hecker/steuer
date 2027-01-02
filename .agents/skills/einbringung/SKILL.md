@@ -31,7 +31,7 @@ Frag zuerst:
 
 - Ist schon etwas unterschrieben? Wenn nein, rate, bis zur Klärung nichts zu unterschreiben.
 - Soll der ganze Betrieb in die GmbH, nur einzelne Dinge, oder fängt die GmbH neu an?
-- GmbH oder UG? Gibt es sie schon, und wem gehört sie?
+- GmbH oder UG? Gibt es sie schon, und wem gehört sie? Neu: Wann ist der Termin beim Notariat? Bestehend: Welchen Nennbetrag haben die Anteile bisher?
 - Soll sie später unter eine eigene Holding?
 
 Liegen die Anteile schon in der GmbH und geht es nur um die Holding, nimm `.agents/skills/anteilstausch/SKILL.md`. Hört der Betrieb ohne GmbH auf, nimm `.agents/skills/aufgabe/SKILL.md`.
@@ -63,7 +63,7 @@ pnpm steuern einbringung ~/Steuerunterlagen/2027/einbringung-2027.json
 
 1. **Wo es ohne andere nicht geht:** was unter „Hier brauchst du jemanden“ steht.
 2. **Was sofort kostet**, zum Buchwert und mit vollem Wert. Sag dazu: Auch zum Buchwert kann der Übergang von der EÜR Steuer kosten, obwohl kein Geld fließt.
-3. **Sieben Jahre Sperrfrist:** was ein Verkauf in welchem Jahr kostet, und der Nachweis jedes Jahr. Fehlt er, gelten die Anteile als verkauft.
+3. **Sieben Jahre Sperrfrist:** was ein Verkauf in welchem Jahr kostet, und der Nachweis jedes Jahr. Fehlt er, gelten die Anteile als verkauft. Beides gilt nur, wenn die GmbH unter dem vollen Wert ansetzt.
 4. **Einzelne Dinge:** der Gewinn je Ding und jede Warnung, vor allem „UNTER WERT“.
 5. **Holding:** was der zweite Schritt in der Sperrfrist bedeutet. Den Tausch selbst begleitet `.agents/skills/anteilstausch/SKILL.md`.
 6. **Schritte:** als Liste mit Frist und wer es macht.
@@ -71,6 +71,6 @@ pnpm steuern einbringung ~/Steuerunterlagen/2027/einbringung-2027.json
 
 ## 5. Nach dem Notartermin
 
-- `--schreiben` zeigt den Antrag auf den Buchwert. Er muss spätestens mit der ersten Steuerbilanz der GmbH beim Finanzamt sein. Die GmbH lässt ihn prüfen und schickt ihn selbst.
+- `--schreiben` zeigt den Antrag auf den Buchwert. Er muss spätestens mit der ersten Steuerbilanz der GmbH, in der der Betrieb steht, beim Finanzamt sein. Das ist die für das Wirtschaftsjahr, in dem der Stichtag liegt, oft also für das Jahr vor dem Notartermin. Die GmbH lässt ihn prüfen und schickt ihn selbst.
 - Jedes Jahr im Frühjahr neu rechnen. `--schreiben` zeigt dann den Nachweis, er muss bis zum 31. Mai ankommen. Trag den Eingang unter `nachweise` ein.
 - Die GmbH meldet sich selbst an: `.agents/skills/anmeldung/SKILL.md`. Was vom alten Betrieb übrig bleibt: `.agents/skills/aufgabe/SKILL.md`.

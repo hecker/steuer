@@ -10,7 +10,7 @@ export const EINBRINGUNG_AUSSCHLUESSE = {
   mehrerePersonen: "Der Betrieb gehört nicht dir allein, sondern z. B. einer GbR, OHG oder Erbengemeinschaft.",
   nurTeil: "Es geht um einen Teil eines Betriebs, der für sich allein laufen kann (Teilbetrieb), oder du hast mehrere Betriebe.",
   ausland: "Du, der Betrieb oder die GmbH sitzt im Ausland, oder zum Betrieb gehört dort etwas.",
-  grundstueck: "Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Teil davon, auch ein Arbeitszimmer im eigenen Haus.",
+  grundstueck: "Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Teil davon, auch ein Arbeitszimmer im eigenen Haus. Nicht gemeint ist ein Raum bis 30 m² oder bis 40.000 € Wert, den du nie in den Betrieb aufgenommen hast (§ 8 EStDV).",
   beteiligungen: "Zum Betrieb gehören Anteile an Firmen, Wertpapiere oder Kryptowerte.",
   andereGesellschafter: "An der GmbH ist oder wird noch jemand anderes beteiligt.",
   gehoertHolding: "Die GmbH gehört schon deiner Holding oder einer anderen Firma. Dann bekommst nicht du die neuen Anteile, und der Weg hier passt nicht.",
@@ -60,6 +60,12 @@ export interface Betriebseinbringung {
   anmeldungAm: Tag | null;
   /** Nennbetrag der neuen Anteile, die es für den Betrieb oder zusammen mit ihm gibt */
   neueAnteile: Cent;
+  /** Nur beim Aufgeld: Geld, das du für die neuen Anteile einzahlst */
+  bareinlage: Cent;
+  /** Entsteht die GmbH erst mit diesem Vertrag? */
+  neueGmbh: boolean;
+  /** Nennbetrag der Anteile, die du an einer bestehenden GmbH schon hast */
+  alteAnteile: Cent;
   /** Wert des ganzen Betriebs, der übergeht, mit Kunden und Schulden. null: noch nicht bewertet */
   wertBetrieb: Cent | null;
   kosten: Cent;
@@ -88,6 +94,8 @@ export interface Uebertragung {
 /** Einzelne Dinge gehen auf die GmbH über. Eine leere Liste heißt: neu anfangen und den alten Betrieb auslaufen lassen. */
 export interface Einzeln {
   am: Tag;
+  /** Tag beim Notariat, wenn die GmbH für den Wechsel neu gegründet wird. null: gibt es schon, oder noch kein Tag */
+  gruendungAm: Tag | null;
   uebertragungen: Uebertragung[];
   /** Arbeitet die GmbH mit deinen bisherigen Kunden weiter? */
   gleicheKunden: Antwort;

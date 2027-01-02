@@ -4,7 +4,7 @@ import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const WEG = { sachgruendung: "Gründung der GmbH mit dem Betrieb", sachkapitalerhoehung: "Kapitalerhöhung gegen den Betrieb", aufgeld: "Bareinlage mit dem Betrieb als Aufgeld", ausgliederung: "Ausgliederung nach dem Umwandlungsgesetz" } as const;
 const UEBERTRAGUNG = { verkauf: "Verkauf", "ohne-geld": "ohne Geld", ueberlassen: "überlassen" } as const;
-const SATZ = { normal: "Steuer", fuenftelregelung: "Steuer mit Fünftelregelung", ermaessigt: "Steuer mit ermäßigtem Satz (nur auf Antrag, einmal im Leben)" } as const;
+const SATZ = { normal: "Einkommensteuer und Soli", fuenftelregelung: "Einkommensteuer und Soli mit Fünftelregelung", ermaessigt: "Einkommensteuer und Soli mit ermäßigtem Satz (auf Antrag, nur einmal)" } as const;
 
 const zeilen = (z: readonly Betragszeile[]): string[][] => z.map((x) => [x.text, alsText(x.betragCent)]);
 const offen = (cent: number | null): string => (cent === null ? "offen" : alsText(cent));
@@ -22,7 +22,7 @@ function einbringung(r: Einbringungsrechnung): string[] {
       ["Geld oder Darlehen neben den Anteilen, höchstens ohne Folgen", alsText(b.erlaubteGegenleistungCent)],
       ...zeilen(b.sofort),
       ["Gewinn, der sofort zählt", offen(b.sofortCent)],
-      ["Steuer darauf", steuer(b.steuer)],
+      ["Einkommensteuer und Soli darauf, ohne Gewerbesteuer", steuer(b.steuer)],
       ["Anschaffungskosten deiner neuen Anteile", alsText(b.anschaffungskostenCent)],
     ], [1]),
     ...(v === null ? [] : [
@@ -30,15 +30,17 @@ function einbringung(r: Einbringungsrechnung): string[] {
         ["Wert des Betriebs", alsText(v.wertCent)],
         ["Buchwert", alsText(-b.buchwertCent)],
         ["Kosten der Einbringung, die du trägst", alsText(-r.kostenCent)],
-        ["Gewinn aus der Einbringung", alsText(v.gewinnCent)],
+        ...zeilen(v.bleibt),
+        ["Gewinn aus der Einbringung", offen(v.gewinnCent)],
         ["Freibetrag", alsText(-v.freibetragCent)],
-        ["Gewinn nach Freibetrag", alsText(v.nachFreibetragCent)],
+        ["Gewinn nach Freibetrag", offen(v.nachFreibetragCent)],
         ...zeilen(v.laufend),
         ...v.varianten.map((x) => [SATZ[x.satz], alsText(x.steuer.gesamtCent)]),
-      ], [1]), `Freibetrag: ${v.freibetragGrund}`,
+      ], [1]), `Freibetrag: ${v.freibetragGrund}`, `${v.gewerbesteuer}.`,
     ]),
-    "", `Sperrfrist für die neuen Anteile: ${tagAlsText(r.sperrfrist.beginn)} bis ${tagAlsText(r.sperrfrist.ende)}${r.sperrfrist.stand === "vorbei" ? ", vorbei" : ""}. Sicher frei ab ${tagAlsText(r.sperrfrist.sicherFreiAb)}.`,
-    "", ...tabelle(["Verkauf aller Anteile", "Siebtel", "Einbringungsgewinn I", "Steuer darauf"], r.jahre.map((j) => [
+    "", `Sperrfrist für die neuen Anteile, nur wenn die GmbH unter dem vollen Wert ansetzt: ${tagAlsText(r.sperrfrist.beginn)} bis ${tagAlsText(r.sperrfrist.ende)}${r.sperrfrist.stand === "vorbei" ? ", vorbei" : ""}. Sicher frei ab ${tagAlsText(r.sperrfrist.sicherFreiAb)}.`,
+    ...(r.alteAnteileCent > 0 ? [`Auch deine alten Anteile (${alsText(r.alteAnteileCent)}) können mitgesperrt sein: soweit die neuen weniger wert sind, als du dafür gegeben hast, und der Wert auf die alten übergeht (§ 22 Abs. 7 UmwStG).`] : []),
+    "", ...tabelle(["Verkauf aller Anteile", "Siebtel", "Einbringungsgewinn I", "Einkommensteuer und Soli"], r.jahre.map((j) => [
       `${tagAlsText(j.von)} bis ${tagAlsText(j.bis)}`, String(j.siebtel), offen(j.gewinnCent), steuer(j.steuer),
     ]), [1, 2, 3]),
     `Zu versteuern ist er rückwirkend für ${r.stichtag.slice(0, 4)}.`,
@@ -55,7 +57,7 @@ function einzeln(e: Einzelrechnung): string[] {
       : ["", ...tabelle(["Ding", "Weg", "Wert", "Preis", "Buchwert", "Gewinn"], [
         ...e.posten.map((p) => [p.name, UEBERTRAGUNG[p.weg], offen(p.wertCent), alsText(p.preisCent), alsText(p.buchwertCent), offen(p.gewinnCent)]),
         ["zusammen", "", "", "", "", offen(e.gewinnCent)],
-        ["Steuer darauf", "", "", "", "", steuer(e.steuer)],
+        ["Einkommensteuer und Soli, ohne Gewerbesteuer", "", "", "", "", steuer(e.steuer)],
       ], [2, 3, 4, 5]), ...e.posten.map((p) => `- ${p.name}: ${p.text}`)]),
     ...liste("Achtung:", e.warnungen),
   ];

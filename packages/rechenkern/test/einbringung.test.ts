@@ -20,8 +20,8 @@ const ding = (name: string, art: string, buchwert: string, wert: string | null, 
 /** Nur die Einbringung, mit Bilanz, einem Gerät und ohne Steuer. Buchwert und Wert in Euro */
 const schlicht = (buchwert: number, wert: number, aendere: (d: Roh) => void = () => {}): Roh => beispiel((d) => {
   Object.assign(d, { gewinnermittlung: "bilanz", dinge: [ding("Maschine", "anlage", `${buchwert},00`, `${buchwert},00`)], schulden: [], einzeln: null, steuer: null, holding: null });
-  Object.assign(d.einbringung, { weg: "sachkapitalerhoehung", neueAnteile: "1000,00", wertBetrieb: `${wert},00`, kosten: "0,00", bleibt: [] });
-  delete d.einbringung.imSelbenSchritt;
+  Object.assign(d.einbringung, { weg: "sachkapitalerhoehung", neueAnteile: "1000,00", wertBetrieb: `${wert},00`, kosten: "0,00", bleibt: [], alteAnteile: "25000,00" });
+  for (const feld of ["imSelbenSchritt", "neueGmbh", "bareinlage"]) delete d.einbringung[feld];
   aendere(d);
 });
 const einbringung = (d: Roh, heute = HEUTE) => {
@@ -34,9 +34,10 @@ const tage = (stichtag: string, vertragAm: string, uebergangAm: string) => (d: R
 
 test("Einbringung: Beispiel zum Buchwert", () => {
   const { buchwert: b, reservenCent } = einbringung(beispiel());
+  // Die Anteile kosten den Buchwert und 25.000 Bareinlage.
   // 6.000 + 11.900 + 15.000 - 1.900 - 1.400. Das Lastenrad bleibt, Software, Domain und Kunden stehen mit 0 da.
   assert.equal(b.buchwertCent, 2_960_000);
-  assert.deepEqual([b.ansatzCent, b.aufstockungCent, b.aufstockungWegen, b.anschaffungskostenCent], [2_960_000, 0, null, 2_960_000]);
+  assert.deepEqual([b.ansatzCent, b.aufstockungCent, b.aufstockungWegen, b.anschaffungskostenCent], [2_960_000, 0, null, 5_460_000]);
   // Übergang 11.900 - 1.400 - 1.900 = 8.600, Lastenrad 1.500 - 500 = 1.000, Kosten -5.000
   assert.deepEqual(b.sofort.map((z) => z.betragCent), [1_190_000, -140_000, -190_000, 100_000, -500_000]);
   assert.equal(b.sofortCent, 460_000);
@@ -49,14 +50,39 @@ test("Einbringung: Beispiel zum Buchwert", () => {
 test("Einbringung: Beispiel mit vollem Wert, Freibetrag und beiden Steuersätzen", () => {
   const { voll } = einbringung(beispiel());
   assert.ok(voll);
-  // Freibetrag 45.000 - (147.000 - 136.000)
-  assert.deepEqual([voll.gewinnCent, voll.freibetragCent, voll.nachFreibetragCent, voll.laufendCent], [14_700_000, 3_400_000, 11_300_000, 960_000]);
+  // 181.600 - 29.600 - 5.000 + 1.000 Lastenrad. Freibetrag 45.000 - (148.000 - 136.000). Laufend nur der Übergang
+  assert.deepEqual([voll.gewinnCent, voll.freibetragCent, voll.nachFreibetragCent, voll.laufendCent], [14_800_000, 3_300_000, 11_500_000, 860_000]);
   assert.deepEqual(voll.varianten, [
-    // 69.600 → 18.096. Plus ein Fünftel, 92.200 → 27.588. 18.096 + 5 × 9.492 = 65.556. Soli 5,5 % = 3.605,58
-    { satz: "fuenftelregelung", steuer: { einkommensteuerCent: 5_132_300, soliCent: 360_558, gesamtCent: 5_492_858 } },
-    // 182.600 → 65.556. 113.000 × 65.556 / 182.600 × 56 % = 22.718,42. Zusammen 40.814,42, Soli 2.244,79
-    { satz: "ermaessigt", steuer: { einkommensteuerCent: 2_658_142, soliCent: 224_479, gesamtCent: 2_882_621 } },
+    // 68.600 → 17.679. Plus ein Fünftel, 91.600 → 27.336. 17.679 + 5 × 9.657 = 65.964. Soli 5,5 % = 3.628,02
+    { satz: "fuenftelregelung", steuer: { einkommensteuerCent: 5_173_100, soliCent: 362_802, gesamtCent: 5_535_902 } },
+    // 183.600 → 65.976. 115.000 × 65.976 / 183.600 × 56 % = 23.141,90. Zusammen 40.820,90, Soli 2.245,14
+    { satz: "ermaessigt", steuer: { einkommensteuerCent: 2_658_790, soliCent: 224_514, gesamtCent: 2_883_304 } },
   ]);
+});
+
+test("Einbringung: Was bei dir bleibt, zählt beim vollen Wert für Grenze und Steuersatz mit", () => {
+  const { voll } = einbringung(beispiel((d) => {
+    d.dinge[4] = ding("Auto", "anlage", "0,00", "40000,00", "nein");
+    d.dinge[1].wert = "40000,00";
+    Object.assign(d.einbringung, { wertBetrieb: "165600,00", bleibt: [{ name: "Auto" }] });
+    d.einzeln = null;
+  }));
+  // 165.600 - 29.600 - 5.000 + 40.000 = 171.000. Freibetrag 45.000 - 35.000
+  assert.deepEqual([voll?.gewinnCent, voll?.freibetragCent, voll?.nachFreibetragCent], [17_100_000, 1_000_000, 16_100_000]);
+  assert.deepEqual(voll?.varianten.map((v) => v.steuer.gesamtCent), [7_574_162, 3_975_481]);
+});
+
+test("Einbringung: bestehende GmbH, alte Anteile können mitgesperrt sein (§ 22 Abs. 7 UmwStG)", () => {
+  const d = schlicht(100_000, 170_000);
+  assert.equal(einbringung(d).alteAnteileCent, 2_500_000);
+  const n = rechne(d, "2028-02-01").schreiben?.nachweis;
+  assert.match(n?.brief ?? "", /1\.000,00 €\. Schon vorher hatte ich Anteile im Nennbetrag von zusammen 25\.000,00 €\..*§ 22 Abs\. 7 UmwStG/);
+  assert.match(n?.bestaetigung ?? "", /zusammen 26\.000,00 €\. Davon stammen 1\.000,00 € aus der Einbringung/);
+  // Beim Aufgeld einer neuen GmbH gibt es keine alten Anteile, bei einer bestehenden schon.
+  assert.equal(einbringung(beispiel()).alteAnteileCent, 0);
+  const alt = beispiel((x) => Object.assign(x.einbringung, { neueGmbh: false, alteAnteile: "25000,00", neueAnteile: "100,00", bareinlage: "300,00" }));
+  assert.deepEqual([einbringung(alt).alteAnteileCent, einbringung(alt).buchwert.anschaffungskostenCent], [2_500_000, 2_990_000]);
+  bricht(() => rechne(beispiel((x) => { x.einbringung.neueGmbh = false; })), /alteAnteile/);
 });
 
 test("Einbringung: Verkauf in der Sperrfrist, je Jahr ein Siebtel weniger", () => {
@@ -121,7 +147,7 @@ test("Einbringung: acht Monate nach dem Stichtag, auf den Tag", () => {
 
 test("Einbringung: Ausgliederung, es zählt die Anmeldung zum Handelsregister", () => {
   const aus = (anmeldungAm: string, imHandelsregister = true) => schlicht(100_000, 170_000, (d) => {
-    Object.assign(d.einbringung, { weg: "ausgliederung", vertragAm: "2027-08-01", uebergangAm: "2027-10-15", anmeldungAm, imHandelsregister });
+    Object.assign(d.einbringung, { weg: "ausgliederung", vertragAm: "2027-08-01", uebergangAm: "2027-10-15", anmeldungAm, imHandelsregister, neueGmbh: false });
   });
   const schritt = rechne(aus("2027-08-31")).schritte[0]?.schritte.find((s) => s.was.startsWith("Zum Handelsregister"));
   assert.equal(schritt?.bis, "2027-08-31");
@@ -139,13 +165,43 @@ test("Einbringung: Fristen der Nachweise am Wochenende und an Pfingsten", () => 
 });
 
 test("Einbringung: Anzeige beim Finanzamt am Feiertag und Wochenende", () => {
-  // Übergang 01.04.2027, ein Monat danach ist Samstag und 1. Mai
-  const schritte = rechne(beispiel()).schritte[0]?.schritte ?? [];
-  assert.equal(schritte.find((s) => s.was === "GmbH beim Finanzamt anmelden")?.bis, "2027-05-03");
+  const e = rechne(beispiel());
+  const schritte = e.schritte[0]?.schritte ?? [];
+  const anmeldung = (d: Roh, weg = 0) => rechne(d).schritte[weg]?.schritte.find((s) => s.was === "GmbH beim Finanzamt anmelden")?.bis;
+  // Alter Betrieb: Übergang 01.04.2027, ein Monat danach ist Samstag und 1. Mai
+  assert.equal(schritte.find((s) => s.was === "Ende des alten Betriebs beim Finanzamt anzeigen")?.bis, "2027-05-03");
+  // Neue GmbH: ein Monat ab dem Notartermin 15.03.2027 (§ 137 Abs. 2 AO), auf beiden Wegen
+  assert.deepEqual([anmeldung(beispiel()), anmeldung(beispiel(), 1)], ["2027-04-15", "2027-04-15"]);
+  const sach = (vertragAm: string) => schlicht(100_000, 170_000, (d) => { tage("2026-12-31", vertragAm, "2027-04-01")(d); delete d.einbringung.alteAnteile; Object.assign(d.einbringung, { weg: "sachgruendung", neueAnteile: "25000,00" }); });
+  // 26.02. → 26.03.2027 ist Karfreitag, also Dienstag nach Ostern
+  assert.deepEqual([anmeldung(sach("2027-03-15")), anmeldung(sach("2027-02-26"))], ["2027-04-15", "2027-03-30"]);
+  // Bestehende GmbH oder Tag offen: kein Datum
+  assert.equal(anmeldung(schlicht(100_000, 170_000)), null);
+  assert.equal(anmeldung(beispiel((d) => { d.einzeln.gruendungAm = null; }), 1), null);
   assert.equal(schritte.find((s) => s.was === "Vertrag beurkunden")?.wer, "Notariat");
   assert.ok(schritte.every((s) => s.wer && s.wann && s.quellen.length > 0));
   assert.ok(!schritte.some((s) => s.was === "Beschäftigte informieren"));
   assert.ok(rechne(beispiel((d) => { d.beschaeftigte = true; })).schritte[0]?.schritte.some((s) => s.was === "Beschäftigte informieren"));
+});
+
+test("Einbringung: Sachen erst übergeben, dann beim Handelsregister anmelden", () => {
+  const folge = (d: Roh) => (rechne(d).schritte[0]?.schritte ?? []).map((s) => s.was).filter((w) => w === "Betrieb übergeben" || w === "Zum Handelsregister anmelden");
+  // § 7 Abs. 3, § 56a GmbHG. Ein Aufgeld muss vor der Anmeldung noch nicht übergeben sein.
+  assert.deepEqual(folge(schlicht(100_000, 170_000)), ["Betrieb übergeben", "Zum Handelsregister anmelden"]);
+  assert.deepEqual(folge(beispiel()), ["Zum Handelsregister anmelden", "Betrieb übergeben"]);
+});
+
+test("Einbringung: Der Antrag nennt die Bilanz für das Jahr des Stichtags", () => {
+  const antrag = (d: Roh) => rechne(d).schritte[0]?.schritte.find((s) => s.was.startsWith("Antrag"))?.text ?? "";
+  assert.match(antrag(beispiel()), /beim Kalenderjahr die für 2026/);
+  assert.match(antrag(beispiel(tage("2027-04-01", "2027-03-15", "2027-04-01"))), /beim Kalenderjahr die für 2027/);
+});
+
+test("Einbringung: nur die passenden Quellen", () => {
+  const titel = (d: Roh) => rechne(d).quellen.map((q) => q.titel).join("\n");
+  assert.doesNotMatch(titel(beispiel()), /UmwG|613a|§ 56/);
+  assert.match(titel(schlicht(100_000, 170_000, (d) => { d.beschaeftigte = true; })), /§ 56a GmbHG[\s\S]*613a/);
+  assert.doesNotMatch(titel(beispiel((d) => { Object.assign(d, { einbringung: null, holding: null }); })), /UmwStG|Umwandlungssteuererlass/);
 });
 
 test("Einbringung: fehlender Nachweis warnt mit dem Betrag des Jahres", () => {
@@ -195,20 +251,33 @@ test("Einbringung: fehlende Werte bleiben offen", () => {
   assert.ok(e.einbringung?.jahre.every((j) => j.gewinnCent === null && j.steuer === null));
   assert.deepEqual([e.einzeln?.gewinnCent, e.einzeln?.steuer], [null, null]);
   assert.match(e.offeneAngaben.join("\n"), /„wertBetrieb“ fehlt[\s\S]*Lastenrad[\s\S]*Einkommen 2027/);
-  // Weder Kunden noch Eigenes: nachfragen
-  assert.match(rechne(schlicht(100_000, 170_000)).offeneAngaben.join("\n"), /weder ein Kundenstamm noch etwas selbst Geschaffenes/);
+  const voll = einbringung(beispiel((d) => { d.dinge[4].wert = null; })).voll;
+  assert.deepEqual([voll?.gewinnCent, voll?.nachFreibetragCent, voll?.varianten], [null, null, []]);
+  // Nach Kunden und nach selbst Geschaffenem wird getrennt gefragt
+  const fragen = (d: Roh) => rechne(d).offeneAngaben.join("\n");
+  assert.match(fragen(schlicht(100_000, 170_000)), /fehlen Kunden und Ruf[\s\S]*fehlt selbst Geschaffenes/);
+  const ohne = (art: string) => fragen(beispiel((d) => { d.einzeln = null; d.dinge = d.dinge.filter((x: Roh) => x.art !== art); }));
+  assert.match(ohne("kunden"), /fehlen Kunden/);
+  assert.doesNotMatch(ohne("kunden"), /selbst Geschaffenes/);
+  assert.match(ohne("selbst-geschaffen"), /fehlt selbst Geschaffenes/);
+  assert.doesNotMatch(ohne("selbst-geschaffen"), /fehlen Kunden/);
 });
 
 test("Einbringung: was den Buchwert ausschließt, bricht ab", () => {
+  const ohneAufgeld = (d: Roh) => { for (const feld of ["imSelbenSchritt", "neueGmbh", "bareinlage"]) delete d.einbringung[feld]; };
   const ab = (muster: RegExp, aendere: (d: Roh) => void) => bricht(() => rechne(beispiel(aendere)), muster);
   ab(/Domain“ ist wesentlich und soll bei dir bleiben/, (d) => d.einbringung.bleibt.push({ name: "Domain" }));
-  ab(/§ 5a Abs\. 2/, (d) => { d.rechtsform = "ug"; });
+  ab(/§ 5a Abs\. 2 und 5 GmbHG[\s\S]*"weg": "sachkapitalerhoehung"/, (d) => { d.rechtsform = "ug"; });
+  ab(/mindestens 25\.000,00 € Stammkapital/, (d) => { Object.assign(d.einbringung, { neueAnteile: "24999,99" }); });
+  ab(/So wenig hat nur eine UG/, (d) => { Object.assign(d.einbringung, { neueGmbh: false, alteAnteile: "1000,00", neueAnteile: "23999,99" }); });
+  ab(/„bareinlage“ ist kleiner/, (d) => { d.einbringung.bareinlage = "24999,99"; });
+  ab(/„gruendungAm“ liegt nach/, (d) => { d.einzeln.gruendungAm = "2027-04-02"; });
   ab(/Rn\. 01\.44/, (d) => { d.einbringung.imSelbenSchritt = false; });
   ab(/Dann gilt der volle Wert/, (d) => { d.einbringung.schlussbilanzAbgegeben = "2027-01-01"; });
   ab(/Untergrenze/, (d) => { d.einbringung.wertBetrieb = "176599,99"; });
   ab(/hat keinen Buchwert/, (d) => { d.dinge[1].buchwert = "1,00"; });
-  ab(/mindestens 25\.000,00 € Stammkapital/, (d) => { Object.assign(d.einbringung, { weg: "sachgruendung", neueAnteile: "24999,99" }); delete d.einbringung.imSelbenSchritt; });
-  ab(/§ 9 GmbHG/, (d) => { Object.assign(d.einbringung, { weg: "sachgruendung", neueAnteile: "181600,01" }); delete d.einbringung.imSelbenSchritt; });
+  ab(/mindestens 25\.000,00 € Stammkapital/, (d) => { Object.assign(d.einbringung, { weg: "sachgruendung", neueAnteile: "24999,99" }); ohneAufgeld(d); });
+  ab(/§ 9 GmbHG/, (d) => { Object.assign(d.einbringung, { weg: "sachgruendung", neueAnteile: "181600,01" }); ohneAufgeld(d); });
   ab(/ohne Sperrfrist prüft der Befehl/, (d) => { d.einbringung = null; });
   for (const [frage, text] of Object.entries(EINBRINGUNG_AUSSCHLUESSE)) bricht(() => rechne(beispiel((d) => { d.ausschluss[frage] = true; })), new RegExp(text.slice(0, 20).replace(/[.*+?()]/g, "\\$&")));
 });
@@ -255,6 +324,9 @@ test("Neu anfangen: auch mit UG, ohne Gewinn, mit Warnung bei gleichen Kunden", 
   const e = neu("nein");
   assert.deepEqual([e.einzeln?.neuanfang, e.einzeln?.gewinnCent, e.einzeln?.warnungen], [true, 0, []]);
   assert.match(e.schritte[0]?.weg ?? "", /^Neu anfangen/);
+  // Was die GmbH nutzen könnte, wird trotzdem gefragt. Geld, offene Rechnungen und das Lastenrad nicht
+  assert.ok(e.offeneAngaben.some((a) => a.startsWith("Nutzt die GmbH es trotzdem: Laptop und Kamera, Kursplattform (eigene Software), Domain?")));
+  assert.ok(!rechne(beispiel()).offeneAngaben.some((a) => a.startsWith("Nutzt")));
   assert.match(neu("ja").einzeln?.warnungen.join("\n") ?? "", /Firmenwert/);
 });
 

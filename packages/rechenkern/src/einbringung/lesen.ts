@@ -39,9 +39,11 @@ function leseEinbringung(l: HoldingLeser): Betriebseinbringung {
   const stichtag = l.tag("stichtag");
   const vertragAm = l.tag("vertragAm");
   const uebergangAm = l.tag("uebergangAm");
+  const neueGmbh = weg === "sachgruendung" || (weg !== "sachkapitalerhoehung" && l.antwort("neueGmbh"));
   const e = {
     weg, stichtag, vertragAm, uebergangAm, anmeldungAm: weg === "ausgliederung" ? l.tag("anmeldungAm") : null,
-    neueAnteile: l.groesserNull("neueAnteile"), wertBetrieb: wertOderNull(l, "wertBetrieb"), kosten: l.positiv("kosten"), sonstigeGegenleistung: l.positiv("sonstigeGegenleistung"),
+    neueAnteile: l.groesserNull("neueAnteile"), bareinlage: weg === "aufgeld" ? l.groesserNull("bareinlage") : 0, neueGmbh, alteAnteile: neueGmbh ? 0 : l.groesserNull("alteAnteile"),
+    wertBetrieb: wertOderNull(l, "wertBetrieb"), kosten: l.positiv("kosten"), sonstigeGegenleistung: l.positiv("sonstigeGegenleistung"),
     entnahmen: l.positiv("entnahmen"), einlagen: l.positiv("einlagen"), bleibt: l.liste("bleibt", (b) => b.text("name")),
     antragGestellt: zeitangabe(l, "antragGestellt"), schlussbilanzAbgegeben: zeitangabe(l, "schlussbilanzAbgegeben"), nachweise: l.liste("nachweise", leseNachweis),
   };
@@ -55,12 +57,17 @@ const leseUebertragung = (l: HoldingLeser): Uebertragung => {
   return { ding: l.text("ding"), weg, preis: weg === "verkauf" ? l.groesserNull("preis") : 0, inDreiJahren: weg === "ueberlassen" ? "nein" : l.auswahl("inDreiJahren", ANTWORTEN) };
 };
 
+function tagOderNull(l: HoldingLeser, feld: string): Tag | null {
+  if (!l.hat(feld)) l.melde(`Das Feld „${feld}“ fehlt: der Tag beim Notariat, wenn die GmbH oder UG neu gegründet wird. Gibt es sie schon oder steht der Tag nicht fest: null eintragen.`);
+  return !l.hat(feld) || l.roh(feld) === null ? null : l.tag(feld);
+}
+
 function einkommenOderNull(l: HoldingLeser): number | null {
   if (!l.hat("einkommen")) l.melde("Das Feld „einkommen“ fehlt: das zu versteuernde Einkommen in diesem Jahr ohne den Wechsel. Noch nicht bekannt: null eintragen.");
   return !l.hat("einkommen") || l.roh("einkommen") === null ? null : l.positiv("einkommen");
 }
 
-const leseEinzeln = (l: HoldingLeser): Einzeln => ({ am: l.tag("am"), uebertragungen: l.liste("uebertragungen", leseUebertragung), gleicheKunden: l.auswahl("gleicheKunden", ANTWORTEN), einkommen: einkommenOderNull(l) });
+const leseEinzeln = (l: HoldingLeser): Einzeln => ({ am: l.tag("am"), gruendungAm: tagOderNull(l, "gruendungAm"), uebertragungen: l.liste("uebertragungen", leseUebertragung), gleicheKunden: l.auswahl("gleicheKunden", ANTWORTEN), einkommen: einkommenOderNull(l) });
 
 const leseSteuer = (l: HoldingLeser): Steuerangaben => ({
   einkommen: l.positiv("einkommen"), zusammen: l.antwort("zusammen"), geburtstag: l.tag("geburtstag"), dauerndBerufsunfaehig: l.antwort("dauerndBerufsunfaehig"),
@@ -77,7 +84,7 @@ const WESENTLICH_FEHLT = "ist wesentlich und soll bei dir bleiben. Dann geht nic
 function pruefeEinbringung(d: Einbringungsdatei, e: Betriebseinbringung, heute: Tag, wissen: Wissen): string[] {
   const fehler: string[] = [];
   const nenne = tagAlsText;
-  if (d.rechtsform === "ug") fehler.push("Bei einer UG sind Sacheinlagen ausgeschlossen (§ 5a Abs. 2 Satz 2 GmbHG). Ob der Betrieb dort als Aufgeld gehen kann, ist für uns nicht amtlich belegt. Nimm eine GmbH mit mindestens 25.000 € Stammkapital, oder setz „einbringung“ auf null.");
+  if (d.rechtsform === "ug") fehler.push(`${wissen.datei.werte["ugOhneSachen"]?.text}. Dann trag "rechtsform": "gmbh" und "weg": "sachkapitalerhoehung" ein. Ob der Betrieb als Aufgeld in eine UG gehen kann, ist für uns nicht amtlich belegt. Für eine neue UG setz „einbringung“ auf null.`);
   for (const name of e.bleibt) {
     const ding = d.dinge.find((x) => x.name === name);
     if (!ding) fehler.push(`„bleibt“: „${name}“ steht nicht unter „dinge“.`);
@@ -114,7 +121,9 @@ function pruefeEinbringung(d: Einbringungsdatei, e: Betriebseinbringung, heute: 
     if (e.weg !== "aufgeld" && e.wertBetrieb - e.sonstigeGegenleistung < e.neueAnteile) fehler.push(`Der Betrieb bringt nach Abzug der Gegenleistung ${alsText(e.wertBetrieb - e.sonstigeGegenleistung)} ein, die neuen Anteile haben aber einen Nennbetrag von ${alsText(e.neueAnteile)}. Den Unterschied müsstest du in Geld einzahlen (§ 9 GmbHG). Senk den Nennbetrag oder klär das mit dem Notariat.`);
     if (e.sonstigeGegenleistung >= e.wertBetrieb) fehler.push("Die Gegenleistung ist mindestens so hoch wie der Wert des Betriebs. Das ist ein Verkauf und keine Einbringung gegen Anteile.");
   }
-  if (e.weg === "sachgruendung" && e.neueAnteile < wissen.wert("mindestkapital")) fehler.push(`Eine neue GmbH braucht mindestens ${alsText(wissen.wert("mindestkapital"))} Stammkapital (§ 5 Abs. 1 GmbHG).`);
+  const mindestens = wissen.wert("mindestkapital");
+  if (e.neueAnteile + e.alteAnteile < mindestens) fehler.push(e.neueGmbh ? `Eine neue GmbH braucht mindestens ${alsText(mindestens)} Stammkapital (§ 5 Abs. 1 GmbHG).` : `Alte und neue Anteile ergeben zusammen weniger als ${alsText(mindestens)} Stammkapital. So wenig hat nur eine UG, und dort ist diese Einlage nicht möglich oder nicht belegt (§ 5a GmbHG).`);
+  if (e.weg === "aufgeld" && e.bareinlage < e.neueAnteile) fehler.push("„bareinlage“ ist kleiner als der Nennbetrag der neuen Anteile. Beim Aufgeld bezahlst du sie ganz mit Geld.");
   const fristen = nachweisfristen(e.stichtag, [], heute, wissen);
   for (const n of e.nachweise) {
     const frist = fristen.find((f) => f.stichtag === n.stichtag)?.frist;
@@ -127,6 +136,7 @@ function pruefeEinbringung(d: Einbringungsdatei, e: Betriebseinbringung, heute: 
 
 function pruefeEinzeln(d: Einbringungsdatei, e: Einzeln): string[] {
   const fehler: string[] = [];
+  if (e.gruendungAm !== null && e.gruendungAm > e.am) fehler.push("„gruendungAm“ liegt nach „am“. Vor dem Termin beim Notariat gibt es keine GmbH, die etwas übernehmen kann.");
   for (const u of e.uebertragungen) {
     const ding = d.dinge.find((x) => x.name === u.ding);
     if (!ding) fehler.push(`„uebertragungen“: „${u.ding}“ steht nicht unter „dinge“.`);

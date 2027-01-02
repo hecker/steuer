@@ -1361,7 +1361,7 @@
 - Der Betrieb gehört nicht dir allein, sondern z. B. einer GbR, OHG oder Erbengemeinschaft.
 - Es geht um einen Teil eines Betriebs, der für sich allein laufen kann (Teilbetrieb), oder du hast mehrere Betriebe.
 - Du, der Betrieb oder die GmbH sitzt im Ausland, oder zum Betrieb gehört dort etwas.
-- Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Teil davon, auch ein Arbeitszimmer im eigenen Haus.
+- Zum Betrieb gehört ein Grundstück, ein Gebäude oder ein Teil davon, auch ein Arbeitszimmer im eigenen Haus. Nicht gemeint ist ein Raum bis 30 m² oder bis 40.000 € Wert, den du nie in den Betrieb aufgenommen hast (§ 8 EStDV).
 - Zum Betrieb gehören Anteile an Firmen, Wertpapiere oder Kryptowerte.
 - An der GmbH ist oder wird noch jemand anderes beteiligt.
 - Die GmbH gehört schon deiner Holding oder einer anderen Firma. Dann bekommst nicht du die neuen Anteile, und der Weg hier passt nicht.

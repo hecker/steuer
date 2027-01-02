@@ -39,7 +39,8 @@ ${d.gesellschaft}
 
 export function nachweisbrief(d: Einbringungsdatei, e: Betriebseinbringung, n: Nachweisfrist): NonNullable<Einbringungsschreiben["nachweis"]> {
   const zum = tagAlsText(n.stichtag);
-  const anteile = `Anteile an der ${d.gesellschaft} im Nennbetrag von zusammen ${alsText(e.neueAnteile)}`;
+  const neue = `neue Anteile an der ${d.gesellschaft} im Nennbetrag von zusammen ${alsText(e.neueAnteile)}`;
+  const alte = `Anteile im Nennbetrag von zusammen ${alsText(e.alteAnteile)}`;
   return {
     stichtag: n.stichtag, fruehestens: plusTage(n.stichtag, 1), spaetestens: n.frist,
     brief: `An das Finanzamt [Finanzamt deiner Einkommensteuer]
@@ -51,7 +52,7 @@ Nachweis nach § 22 Abs. 3 UmwStG zum Stichtag ${zum}
 
 Sehr geehrte Damen und Herren,
 
-zum ${tagAlsText(e.stichtag)} habe ich mein Einzelunternehmen „${d.betrieb}“ gegen neue Anteile in die ${d.gesellschaft} eingebracht (Sacheinlage, § 20 UmwStG). Erhalten habe ich ${anteile}.
+zum ${tagAlsText(e.stichtag)} habe ich mein Einzelunternehmen „${d.betrieb}“ gegen neue Anteile in die ${d.gesellschaft} eingebracht (Sacheinlage, § 20 UmwStG). Erhalten habe ich ${neue}.${e.alteAnteile > 0 ? ` Schon vorher hatte ich ${alte}. Soweit stille Reserven auf sie übergegangen sind, gilt dieser Nachweis auch für sie (§ 22 Abs. 7 UmwStG).` : ""}
 
 Mit Ablauf des ${zum} waren diese und alle darauf beruhenden Anteile unverändert mir zuzurechnen.
 
@@ -71,7 +72,7 @@ Steuernummer der GmbH: [Steuernummer]
 
 Zur Vorlage beim Finanzamt von ${d.person}, Nachweis nach § 22 Abs. 3 UmwStG zum ${zum}
 
-Mit Ablauf des ${zum} war ${d.person} Gesellschafter oder Gesellschafterin der ${d.gesellschaft} mit ${anteile}.
+Mit Ablauf des ${zum} war ${d.person} Gesellschafter oder Gesellschafterin der ${d.gesellschaft} mit ${e.alteAnteile > 0 ? `Anteilen im Nennbetrag von zusammen ${alsText(e.neueAnteile + e.alteAnteile)}. Davon stammen ${alsText(e.neueAnteile)} aus der Einbringung vom ${tagAlsText(e.stichtag)}, ${alsText(e.alteAnteile)} bestanden schon vorher` : `Anteilen im Nennbetrag von zusammen ${alsText(e.neueAnteile)}`}.
 
 [Ort, Datum, Unterschrift der Geschäftsführung]
 `,

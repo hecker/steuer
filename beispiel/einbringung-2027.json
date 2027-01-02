@@ -25,7 +25,9 @@
     "stichtag": "2026-12-31",
     "vertragAm": "2027-03-15",
     "uebergangAm": "2027-04-01",
+    "neueGmbh": true,
     "neueAnteile": "25000,00",
+    "bareinlage": "25000,00",
     "wertBetrieb": "181600,00",
     "kosten": "5000,00",
     "sonstigeGegenleistung": "0,00",
@@ -40,6 +42,7 @@
   },
   "einzeln": {
     "am": "2027-04-01",
+    "gruendungAm": "2027-03-15",
     "gleicheKunden": "ja",
     "einkommen": "60000,00",
     "uebertragungen": [
