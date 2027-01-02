@@ -538,7 +538,8 @@ export function berechneJahreserklaerung(buchhaltung: Buchhaltung): Umsatzsteuer
     }
     const schon = summe(zeitraeume.filter(({ v }) => v.betrag !== null).map(({ z }) => alsVoranmeldung(firma, z, eigene).vorauszahlungCent));
     const rest = teile(restCent, vermietung - schon);
-    hinweise.push(teilungshinweis(rest, "Rest der Jahreserklärung"), "Das gilt, wenn bei den Zahlungen der Voranmeldungen der Teil der Vermietung aus „ustva“ steht und bei einer Sondervorauszahlung \"0,00\".");
+    hinweise.push(teilungshinweis(rest, "Rest der Jahreserklärung"));
+    if (rest.vermietungCent !== 0 || rest.betriebCent !== 0) hinweise.push("Das gilt, wenn bei den Zahlungen der Voranmeldungen der Teil der Vermietung aus „ustva“ steht und bei einer Sondervorauszahlung \"0,00\".");
     return { jahressteuer, rest };
   }
 

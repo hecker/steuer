@@ -59,6 +59,8 @@ export interface SelbstGeschuldet {
   steuerCent: Cent;
   /** Davon als Vorsteuer abziehbar */
   vorsteuerCent: Cent;
+  /** Gehört zur privaten Vermietung, nicht zum Betrieb */
+  vermietung: boolean;
 }
 
 /** Alle Buchungen eines Jahres, bevor sie Konten der Kanzlei bekommen */

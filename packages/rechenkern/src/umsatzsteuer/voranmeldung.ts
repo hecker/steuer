@@ -2,7 +2,7 @@ import { FAHRZEUG_UMSATZSTEUER_NICHT_UNTERSTUETZT } from "../fahrzeug/format.ts"
 import { fahrzeugwertabgaben } from "../fahrzeug/umsatzsteuer.ts";
 import { ueberlassungsumsaetze } from "../fahrzeug/ueberlassung.ts";
 import type { Buchhaltung, Firma } from "../buchungen/format.ts";
-import { type Bereichsteilung, hatVermietung, istVermietung, teile, teilungshinweis } from "../buchungen/bereich.ts";
+import { type Bereichsteilung, hatVermietung, istVermietung, teile, teilungshinweis, vermietungshinweis } from "../buchungen/bereich.ts";
 import { entnahmesteuer } from "../buchungen/abgang.ts";
 import { summeWertabgaben, wertabgaben } from "../buchungen/gemischt.ts";
 import { type Tag, tagAlsText } from "../gemeinsam/datum.ts";
@@ -105,6 +105,7 @@ export function berechneVoranmeldung(buchhaltung: Buchhaltung, zeitraumText: str
     ergebnis.hinweise.push(teilungshinweis(ergebnis.bereiche, "Kennzahl 83"));
     if (ergebnis.positionen.some((p) => p.kennzahl === "39")) ergebnis.hinweise.push("Die abgezogene Sondervorauszahlung zählt hier ganz zum Betrieb. Das passt nur, wenn bei ihrer Zahlung „davonVermietung“: \"0,00\" steht.");
   }
+  ergebnis.hinweise.push(...vermietungshinweis(buchhaltung));
   const beginn = buchhaltung.firma.gruendung;
   const ende = buchhaltung.firma.ende ?? null;
   if ((beginn !== null && zeitraum.bis < beginn) || (ende !== null && zeitraum.von > ende)) {

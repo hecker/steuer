@@ -2,7 +2,8 @@
  * Betrieb und private Ferienwohnung einer Person in einer Buchungsdatei. Für die Umsatzsteuer ist beides ein Unternehmen (§ 2 Abs. 1 Satz 2 UStG, UStAE Abschnitt 2.7 Abs. 1).
  * In der Einkommensteuer bleibt es getrennt: EÜR für den Betrieb, Anlage V für die Vermietung.
  */
-import { type Cent, alsEingabe, alsText } from "../gemeinsam/geld.ts";
+import { jahrVon } from "../gemeinsam/datum.ts";
+import { type Cent, alsEingabe, alsText, summe } from "../gemeinsam/geld.ts";
 import type { Buchhaltung, Buchung, Firma, Rechtsform } from "./format.ts";
 import type { Leser } from "./lesen.ts";
 
@@ -39,9 +40,23 @@ export function pruefeBereich(buchhaltung: Buchhaltung, fehler: string[], hinwei
     if (b.art !== "umsatzsteuer" || b.davonVermietung != null) continue;
     fehler.push(`Buchung „${b.id}“: „davonVermietung“ fehlt. In der Datei stehen Betrieb und Vermietung, die Zahlung gilt für beides. Welcher Teil gehört zur Vermietung? „ustva“ und „ust-jahr“ nennen ihn. Betrifft sie nur den Betrieb, trag "0,00" ein, auch bei „sondervorauszahlung“.`);
   }
-  hinweise.push("Betrieb und Vermietung sind für die Umsatzsteuer ein Unternehmen (§ 2 Abs. 1 UStG). Diese Datei gilt für beides zusammen. In der EÜR zählt nur der Betrieb, den Überschuss der Wohnung rechnet „anlage-v“. Gehört die Wohnung mehreren, auch als Ehepaar, und vermietet ihr sie zusammen, ist die Gemeinschaft ein anderer Unternehmer: Dann gehört sie nicht hierher, sondern in eine eigene Datei mit „rechtsform“: \"vermieter\".");
+  hinweise.push("Betrieb und Vermietung sind für die Umsatzsteuer ein Unternehmen (§ 2 Abs. 1 UStG). In der EÜR zählt nur der Betrieb, den Überschuss der Wohnung rechnet „anlage-v“.");
   if (firma.umsatzsteuer === "kleinunternehmer") hinweise.push(`Die Grenzen für Kleinunternehmer gelten für Betrieb und Vermietung zusammen (§ 19 Abs. 1 und 2 UStG). ${firma.gesamtumsatzVorjahr === null ? "" : `Enthält „gesamtumsatzVorjahr“ auch die kurzen Vermietungen aus ${jahr - 1}? Bitte prüfen.`}`.trim());
   if (firma.umsatzsteuer === "ist" && firma.rechtsform === "freiberufler") hinweise.push("Gerechnet ist mit Ist-Versteuerung für Betrieb und Vermietung. Hat das Finanzamt sie nur für einen freien Beruf erlaubt, gilt sie für die Vermietung nicht (§ 20 Satz 1 Nr. 3 UStG). Das wird nicht unterstützt. Bitte die Genehmigung prüfen.");
+}
+
+/** Mehr Kennungen liest niemand. Dann hilft der Vergleich der Summen. */
+const HOECHSTENS = 12;
+
+/** Ohne „bereich“ zählt eine Buchung still zum Betrieb. Liste und Summen zeigen, ob eine fehlt. */
+export function vermietungshinweis({ jahr, buchungen }: Pick<Buchhaltung, "jahr" | "buchungen">): string[] {
+  const eigene = buchungen.filter(istVermietung);
+  if (eigene.length === 0) return [];
+  const bezahlt = (art: "einnahme" | "ausgabe" | "anlage"): Cent => summe(eigene.map((b) =>
+    b.art === art && b.zahlungsdatum !== null && jahrVon(b.zahlungsdatum) === jahr ? (b.art === "einnahme" ? null : b.zahlbetrag) ?? b.netto + b.steuer : 0));
+  const moebel = bezahlt("anlage");
+  const ids = eigene.slice(0, HOECHSTENS).map((b) => b.id).join(", ") + (eigene.length > HOECHSTENS ? ` und ${eigene.length - HOECHSTENS} weitere` : "");
+  return [`Zur Vermietung ${eigene.length === 1 ? "zählt 1 Buchung" : `zählen ${eigene.length} Buchungen`}: ${ids}. Fehlt eine, trag dort „bereich“: "vermietung" ein, sonst zählt sie zum Betrieb. ${jahr} bezahlt, mit Umsatzsteuer: Einnahmen ${alsText(bezahlt("einnahme"))}, Ausgaben ${alsText(bezahlt("ausgabe"))}${moebel === 0 ? "" : `, Möbel und andere Anschaffungen ${alsText(moebel)}`}. Vergleich das mit der Vermietungsdatei.`];
 }
 
 /** Die Buchhaltung ohne die Vermietung, für alles in der Einkommensteuer des Betriebs. Ein negativer Betrag heißt: Für den Betrieb allein fließt die Umsatzsteuer andersherum. */

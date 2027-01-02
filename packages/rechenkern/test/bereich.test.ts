@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { berechneEuer, berechneJahreserklaerung, berechneVoranmeldung, leseBuchhaltung, pruefeAbgabe } from "../src/index.ts";
+import { ausEuer, berechneEuer, berechneJahreserklaerung, berechneVoranmeldung, leseBuchhaltung, pruefeAbgabe } from "../src/index.ts";
 import { IST, KLEIN, am, anlage, ausgabe, bricht, datei, einnahme, euer, kz, kzEuer, ustva } from "./hilfe.ts";
 
 type Felder = Record<string, unknown>;
@@ -49,6 +49,7 @@ test("Beispiel, Jahreserklärung: eine Erklärung, Frist am Samstag", () => {
   // Wohnung: 75,65 − 9,50 = 66,15
   assert.deepEqual([j.bereiche?.jahressteuer.vermietungCent, j.bereiche?.jahressteuer.betriebCent, j.bereiche?.rest], [6615, 85500, { vermietungCent: 0, betriebCent: 0, eintrag: null }]);
   assert.equal(j.frist?.faellig, "2027-08-02"); // der 31.07.2027 ist ein Samstag
+  assert.ok(!j.hinweise.some((h) => h.startsWith("Das gilt, wenn")));
 });
 
 test("Rest der Jahreserklärung: Runden nur bei der Wohnung", () => {
@@ -59,6 +60,7 @@ test("Rest der Jahreserklärung: Runden nur bei der Wohnung", () => {
   }));
   assert.equal(j.restCent, 7);
   assert.deepEqual(j.bereiche?.rest, { vermietungCent: 7, betriebCent: 0, eintrag: "0,07" });
+  assert.ok(j.hinweise.some((h) => h.startsWith("Das gilt, wenn")));
 });
 
 test("Jahreserklärung: Passt eine Voranmeldung nicht, wird der Rest nicht geteilt", () => {
@@ -114,6 +116,47 @@ test("Möbel der Wohnung: Vorsteuer ja, Abschreibung in der EÜR nein", () => {
   assert.equal(kz(ustva("2026-Q1", IST, [sofa]))["83"], "-190,00");
   const e = euer(2026, IST, [sofa]);
   assert.deepEqual([e.gewinnCent, e.anlageverzeichnis.length], [0, 0]);
+});
+
+test("DATEV-Stapel: Möbel, Kosten und Steuer der Wohnung fehlen, die Vorschau nennt sie", () => {
+  const sofa = wohnung({ id: "s1", text: "Sofa", ...anlage("2026-08-10", { gruppe: "andere", abschreibung: "linear", nutzungsdauerJahre: 10, netto: "1000,00", steuer: "190,00" }) });
+  const ohne = ausEuer(lies()), mit = ausEuer(lies((d) => d.buchungen.push(sofa)));
+  assert.deepEqual([mit.saetze, mit.konten, mit.fehlt], [ohne.saetze, ohne.konten, ohne.fehlt]);
+  // Betrieb: 2.380 + 3.570 kommen herein, 119 + 476 + 361 + 494 gehen hinaus.
+  const geld = mit.konten.find((k) => k.konto === "geld");
+  assert.deepEqual([geld?.sollCent, geld?.habenCent], [595000, 145000]);
+  const zeile = mit.hinweise.filter((h) => h.includes("s1"));
+  assert.deepEqual(zeile, ["Vermietung, nicht im Stapel des Betriebs: w1, w1-extras, w2, w3, w4, s1. Von diesen Zahlungen der Umsatzsteuer fehlt der Teil der Vermietung: u2 (75,65 €)."]);
+  assert.deepEqual(mit.selbstGeschuldet.map((x) => [x.id, x.steuerCent, x.vermietung]), [["w2", 3800, true]]);
+
+  // Beim Kleinunternehmer stand das Sofa mit 1.190 € still im Stapel.
+  const buch = leseBuchhaltung(datei(2026, KLEIN, [einnahme("kleinunternehmer", "2026-03-10", { netto: "500,00" }), sofa])).buchhaltung;
+  assert.deepEqual(ausEuer(buch).saetze.map((s) => [s.id, s.betragCent]), [["b1", 50000]]);
+  // Eine Zahlung nur für die Wohnung, ohne ihre Buchungen in diesem Jahr
+  const alt = leseBuchhaltung(datei(2026, IST, [zahlung({ davonVermietung: "300,00" })])).buchhaltung;
+  assert.deepEqual([ausEuer(alt).saetze, ausEuer(alt).hinweise.filter((h) => h.includes("b1")).length], [[], 1]);
+});
+
+test("Buchungen und Summen der Vermietung stehen in EÜR und Voranmeldung", () => {
+  const liste = (h: readonly string[]): string[] => h.filter((x) => x.startsWith("Zur Vermietung"));
+  // Ausgaben: 200 + 119 + 59,50 = 378,50
+  const erwartet = "Zur Vermietung zählen 5 Buchungen: w1, w1-extras, w2, w3, w4. Fehlt eine, trag dort „bereich“: \"vermietung\" ein, sonst zählt sie zum Betrieb. 2026 bezahlt, mit Umsatzsteuer: Einnahmen 1.190,00 €, Ausgaben 378,50 €. Vergleich das mit der Vermietungsdatei.";
+  assert.deepEqual(liste(berechneEuer(lies()).hinweise), [erwartet]);
+  assert.deepEqual(liste(berechneVoranmeldung(lies(), "2026-Q3").hinweise), [erwartet]);
+  // Vergessen bei w3: 119 weniger, und die Buchung fehlt in der Liste.
+  const ohne = liste(berechneEuer(lies((d) => { delete d.buchungen.find((b: Felder) => b["id"] === "w3").bereich; })).hinweise)[0] ?? "";
+  assert.ok(ohne.includes("4 Buchungen: w1, w1-extras, w2, w4.") && ohne.includes("Ausgaben 259,50 €"));
+  // Viele Gäste: zwölf Kennungen, dann nur die Zahl. Nicht bezahlt und im Jahr danach bezahlt zählt nicht zur Summe.
+  const gaeste = Array.from({ length: 14 }, () => gast("2026-05-10", "107,00"));
+  const viele = liste(euer(2026, IST, [...gaeste, { ...gast("2026-12-30", "107,00"), zahlungsdatum: "2027-01-20" }, { ...gast("2026-12-30", "107,00"), zahlungsdatum: null }]).hinweise)[0] ?? "";
+  assert.ok(viele.includes("b11, b12 und 4 weitere") && viele.includes("Einnahmen 1.498,00 €"), viele);
+  assert.deepEqual(liste(euer(2026, IST, [einnahme("regel-19", "2026-03-10", { netto: "100,00", steuer: "19,00" })]).hinweise), []);
+});
+
+test("Fahrtkosten der Wohnung lösen keine Frage nach dem Auto aus", () => {
+  const tanken = ausgabe("inland-19", "2026-02-11", { kategorie: "fahrtkosten", text: "Tanken", netto: "50,00", steuer: "9,50" });
+  const fragen = (b: Felder): number => leseBuchhaltung(datei(2026, IST, [{ art: "kilometer", kilometer: 10 }, b])).hinweise.filter((h) => h.includes("zählen sie neben den Kilometersätzen doppelt")).length;
+  assert.deepEqual([fragen(tanken), fragen(wohnung(tanken))], [1, 0]);
 });
 
 test("Fehlende und falsche Angaben brechen ab", () => {
