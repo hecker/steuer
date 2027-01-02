@@ -341,7 +341,7 @@ Werte und Quellen stehen in [`wertpapiere.json`](../packages/rechenkern/wissen/2
 | 1720, 1730 | Umlaufvermögen: Wertpapiere, Kryptowerte |
 | 1740 | Zinsen aus Anleihen, noch nicht gezahlt |
 
-Die Salden im `vorjahr` müssen zu `anfang` passen, sonst bricht das Programm ab. Mit Depot gibt es keine `--ebilanz`. Die Konten gibt `--saldenliste` aus, die Überleitung zur Steuerbilanz gehört im E-Bilanz-Programm dazu.
+Die Salden im `vorjahr` müssen zu `anfang` passen, sonst bricht das Programm ab. Gewinne, Verluste, Zuschreibungen und Abschreibungen haben eigene Konten, je für Anlage- und Umlaufvermögen. Wie sie in die E-Bilanz kommen, steht [unten](#e-bilanz-mit-depot).
 
 ## `ebilanz`
 
@@ -368,11 +368,21 @@ Nur für `--ebilanz` nötig.
 pnpm -s steuern holding <datei> --ebilanz --ohne-auszug "Konto von Hand verglichen" > ebilanz.xml
 ```
 
-Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
+Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, mit Depot auch die Überleitung zur Steuerbilanz, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
 
 Saldenliste und E-Bilanz entstehen erst, wenn [nichts mehr offen ist](abgabe.md). Den Kontoauszug kann das Programm bei einer Holding nicht abgleichen, deshalb nennst du einen Grund.
 
-**Sie ist ein Entwurf.** Schema und Rechenregeln der Taxonomie sind geprüft, das Prüfprogramm ERiC der Finanzverwaltung noch nicht. Das Programm versendet nichts. Weicht die Steuer bei der Abgrenzung von der Handelsbilanz ab, bricht `--ebilanz` ab: Dafür fehlt die Überleitungsrechnung.
+**Sie ist ein Entwurf.** Schema und Rechenregeln der Taxonomie sind geprüft, das Prüfprogramm ERiC der Finanzverwaltung noch nicht. Das Programm versendet nichts. Weicht die Steuer bei der Abgrenzung von der Handelsbilanz ab, bricht `--ebilanz` ab: Die Überleitungsrechnung gibt es nur für das Depot.
+
+### E-Bilanz mit Depot
+
+- **Positionen:** Wertpapiere und Kryptowerte stehen getrennt nach Anlage- und Umlaufvermögen, ebenso Gewinne, Verluste, Abschreibungen und Zuschreibungen.
+- **Kryptowerte** haben keine eigene Position. Im Anlagevermögen zählen sie zu den Finanzanlagen, im Umlaufvermögen zu den sonstigen Vermögensgegenständen ([BMF-Schreiben vom 06.03.2025](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), Rn. 41).
+- **Überleitung:** Hat die Steuerbilanz andere Werte, enthält die Datei die Handelsbilanz und dazu jede Abweichung, getrennt nach diesem Jahr und den Vorjahren ([§ 60 Abs. 2 EStDV](https://www.gesetze-im-internet.de/estdv_1955/__60.html)). Dazu gehören nur handelsrechtliche Abschreibungen und Zuschreibungen und die Vorabpauschalen der Fonds.
+- **Anlagenspiegel und Betriebsvermögensvergleich** zeigen die Werte der Steuerbilanz.
+- **Nicht in der Datei:** die Steuerbefreiung für Aktien (§ 8b KStG) und die Teilfreistellung der Fonds. Sie ändern die Bilanz nicht und gehören in die Steuererklärungen. Die Beträge zeigt `holding`.
+
+Die Fundstelle jeder Position steht unter `belege` in [`2026/ebilanz.json`](../packages/rechenkern/wissen/2026/ebilanz.json) und [`2027/ebilanz.json`](../packages/rechenkern/wissen/2027/ebilanz.json). Offen ist nur die Position für die Abschreibung auf Kryptowerte im Umlaufvermögen. Auf die Steuer wirkt sie nicht, das Programm weist darauf hin.
 
 ## Saldenliste für die E-Bilanz
 

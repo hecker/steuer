@@ -5,9 +5,12 @@ import { test } from "node:test";
 import { DEPOT_AUSSCHLUESSE, type Holdingabschluss, berechneHolding, erstelleEBilanz, leseHolding, umfang } from "../src/index.ts";
 import { vorabpauschale } from "../src/holding/depot/vorabpauschale.ts";
 import { auslandsanrechnung } from "../src/holding/depot/rechnen.ts";
+import { ladeWissen } from "../src/gemeinsam/wissen.ts";
+import { tag } from "../src/gemeinsam/datum.ts";
+import { DEPOTKONTEN } from "../src/holding/depot/konten.ts";
 import { leseMenge } from "../src/krypto/menge.ts";
 import { zielkonto } from "../src/vorjahr/abschluss.ts";
-import { bricht } from "./hilfe.ts";
+import { bricht, nachweise, werte } from "./hilfe.ts";
 
 // Testdaten werden frei verändert, auch zu ungültigen Dateien.
 type Datei = any;
@@ -33,6 +36,7 @@ function leer(wertpapiere: Datei[], bewegungen: Datei[], bank: string, jahr = 20
   const vermoegen = Object.entries(salden).reduce((a, [k, c]) => a + (k === "2000" ? 0 : c), 0);
   salden["2010"] = vermoegen - 2_500_000;
   d.jahr = jahr;
+  d.ebilanz.vorjahrBeginn = `${jahr - 1}-01-01`;
   d.vorjahr = { ...d.vorjahr, feststellung: `${jahr}-06-10`, einlagekonto: euro(salden["2010"]), salden: Object.fromEntries(Object.entries(salden).map(([k, c]) => [k, euro(c)])) };
   d.beteiligungen = [];
   d.vorgaenge = [];
@@ -54,7 +58,7 @@ const verkauf = (wertpapier: string, kurswert: string, menge = "100", rest: Date
 test("Beispiel: von der ersten Buchung bis zu Bilanz und Steuern, von Hand gerechnet", () => {
   const a = rechne(beispiel());
   // Bitcoin: (40.100 + 9.020) × 0,2 ÷ 0,6 = 16.373,33 verkauft, Rest 32.746,67. Gewinn 19.950 − 16.373,33 = 3.576,67.
-  assert.equal(saldo(a, "3440"), -357_667);
+  assert.equal(saldo(a, "3445"), -357_667);
   // Aktien: 6.990 − 5.000 = 1.990. Fonds: 23.980 − 20.000 = 3.980.
   assert.equal(saldo(a, "3430"), -597_000);
   // Anleihe: −149,59 + 300 + 74,79
@@ -130,7 +134,7 @@ test("Aktien: Durchschnitt aus mehreren Käufen, Gebühren beim Kauf und Verkauf
   const kauf = b("kauf", "Probe AG", { datum: "2026-03-02", menge: "50", kurswert: "8000,00", gebuehren: "30,00" });
   const a = rechne(leer([aktie({ ende: { menge: "90", kurswert: "20000,00" } })], [kauf, verkauf("Probe AG", "9000,00", "60", { gebuehren: "20,00" })], "100950,00"));
   // (10.000 + 8.030) × 60/150 = 7.212, Gewinn 8.980 − 7.212
-  assert.equal(saldo(a, "3430"), -176_800);
+  assert.equal(saldo(a, "3435"), -176_800);
   assert.equal(saldo(a, "1720"), 1_081_800);
 });
 
@@ -377,6 +381,7 @@ test("Nächstes Jahr: Die Ausgabe ist der Anfang der neuen Datei", () => {
   const a = rechne(beispiel());
   const d = beispiel();
   d.jahr = 2027;
+  d.ebilanz.vorjahrBeginn = "2026-01-01";
   d.vorjahr = { ...a.folgejahr.vorjahr, feststellung: "2027-06-15" };
   d.vorgaenge = [];
   d.depot = { ...JSON.parse(JSON.stringify(a.folgejahr.depot)), angaben: d.depot.angaben, bewegungen: [] };
@@ -387,7 +392,7 @@ test("Nächstes Jahr: Die Ausgabe ist der Anfang der neuen Datei", () => {
   delete etf.vorjahr.steuerbescheinigung;
   const n = rechne({ ...d, jahresende: { ...d.jahresende, bank: a.folgejahr.vorjahr.salden ? (a.folgejahr.vorjahr.salden as Record<string, string>)["1500"] : "" } });
   // Die Kurse sind zurück: Zuschreibung 1.015 und 2.746,67 nur in der Handelsbilanz, steuerlich war nichts abgeschrieben. Es bleiben 500 € Rückstellung.
-  assert.equal(saldo(n, "3450"), -376_167);
+  assert.equal(saldo(n, "3455"), -376_167);
   assert.equal(n.koerperschaftsteuer.einkommenVorVerlustabzug, -50_000);
   assert.equal(n.depot?.positionen.find((p) => p.art === "fonds")?.vorabpauschalenCent, 57_530);
 });
@@ -411,8 +416,125 @@ test("Gründungsjahr: Käufe erst ab dem Beginn der Gewerbesteuer", () => {
   bricht(() => rechne(kauf(d.gruendung.vertrag)), /schon nach außen tätig/);
 });
 
-test("E-Bilanz bricht mit Depot ab, Zielkonten für die Übernahme gibt es", () => {
-  const d = beispiel();
-  bricht(() => erstelleEBilanz(leseHolding(JSON.stringify(d)), rechne(d), "2027-03-01"), /E-Bilanz-Datei mit Depot wird nicht unterstützt/);
+test("Zielkonten für die Übernahme gibt es auch für das Depot", () => {
   assert.deepEqual(zielkonto("holding", "1720"), { seite: "aktiva", posten: "B.III", name: "Wertpapiere im Umlaufvermögen" });
+});
+
+const ebilanz = (d: Datei): string => erstelleEBilanz(leseHolding(JSON.stringify(d)), rechne(d), tag(d.jahr + 1, 3, 1));
+/** Überleitung: Position zu [dieses Jahr, Vorjahre], ohne die Oberpositionen */
+function ueberleitung(datei: string): Record<string, string[]> {
+  const alle = [...datei.matchAll(/transfer\.\w+\.name [^>]*>de-gaap-ci:([^<]+)<[^\n]*\n\s*<[^>]*changeValueActualPeriod [^>]*>([^<]+)<[^\n]*\n(?:\s*<[^>]*changeValuePreviousPeriod [^>]*>([^<]+)<)?/g)];
+  const ober = new Set(Object.values(ladeWissen("ebilanz", 2027).datei.ebilanz?.summen ?? {}).map(([name]) => name));
+  return Object.fromEntries(alle.filter(([, name = ""]) => !ober.has(name)).map(([, name = "", jahr = "", vorjahre]) => [name, [jahr, ...(vorjahre ? [vorjahre] : [])]]));
+}
+function stimmt(datei: string, erwartet: Record<string, string | null | undefined>): void {
+  const w = werte(datei);
+  for (const [position, betrag] of Object.entries(erwartet)) assert.equal(w(position), betrag, position);
+}
+const TC = "is.netIncome.regular.operatingTC";
+const FIN = "is.netIncome.regular.fin";
+const STB = "bs.eqLiab.equity.netIncome.taxBalanceGenerally";
+const bitcoin = (rest: Datei = {}) => ({ name: "Bitcoin", art: "krypto", zuordnung: "umlauf", kaeufeZuordenbar: false, anfang: bestand("10000,00", { menge: "1", handelswert: "6000,00" }), ende: { menge: "1", kurswert: "9000,00" }, ...rest });
+
+test("E-Bilanz: Beispiel vom Depot bis zur Überleitung, von Hand gerechnet", () => {
+  const datei = ebilanz(beispiel());
+  stimmt(datei, {
+    // Handelsbilanz. 10.000 Beteiligung, 45.000 Wertpapiere, 30.000 Bitcoin im Umlaufvermögen mit 74,79 Zinsforderung
+    "bs.ass.fixAss.fin.securities": "45000.00", "bs.ass.fixAss": "55000.00", "bs.ass.currAss.receiv.other.other": "30074.79", "bs.ass.currAss.securities.other": "18905.00",
+    "bs.ass": "156055.51", "bs.eqLiab": "156055.51", "is.netIncome": "4753.03",
+    // Aktien 1.990 und Fonds 3.980 im Anlagevermögen, Bitcoin 3.576,67 im Umlaufvermögen
+    [`${TC}.otherOpRevenue.disposFixAss`]: "5970.00", [`${TC}.otherOpRevenue.disposCurrAss`]: "3576.67",
+    [`${FIN}.netParticipation.amortFinanc.secCurrAss`]: "1015.00", [`${TC}.otherCost.miscellaneous`]: "2746.67",
+    "is.netIncome.tax.deductableForeignIncomeTaxes": "45.00",
+    // Steuerbilanz: 149.500 Eigenkapital und 400 Ausgleichsposten, 4.753,03 + 3.761,67 + 558,83 − 383,53 = 8.690,00
+    "BVV.profitLoss.assetsPreviousYear": "149900.00", "BVV.profitLoss.assetsCurrentYear": "158590.00", "BVV.profitLoss": "8690.00",
+    // 10.000 + 70.000, verkauft 5.000 Aktien und 20.000 Fonds
+    "grossCost.beginning": "80000.00", "gross.release": "25000.00", all: "55000.00",
+  });
+  assert.deepEqual(ueberleitung(datei), {
+    "bs.ass.currAss.receiv.other.other": ["2746.67", "0.00"], "bs.ass.currAss.securities.other": ["1015.00", "0.00"],
+    "bs.ass.InvStG": ["175.30", "400.00"], // + 558,83 − 383,53
+    [`${STB}.finalPrev`]: ["0.00", "400.00"], [`${STB}.transferDiffTaxAccounts`]: ["3936.97", "0.00"],
+    [`${FIN}.netParticipation.earningSecurities.investmentShares`]: ["558.83"], [`${FIN}.netParticipation.amortFinanc.secCurrAss`]: ["-1015.00"],
+    [`${TC}.otherCost.miscellaneous`]: ["-2746.67"], [`${TC}.otherCost.investmentShares`]: ["383.53"],
+  });
+  assert.match(datei, /accountingStandard\.HGBM /);
+  assert.match(datei, /reportElements\.STU contextRef="D-AKTJAHR">/);
+  assert.deepEqual(nachweise(datei).map((x) => x.split(" ")[0]), rechne(beispiel()).saldenliste.map((x) => x.konto));
+  // § 8b KStG und Teilfreistellung ändern die Bilanz nicht: kein Eintrag mit 1.990 oder 3.585,04
+  assert.doesNotMatch(datei, />-?(1990\.00|1890\.50|3585\.04)</);
+});
+
+test("E-Bilanz: Zuschreibung nur in der Handelsbilanz, in allen drei Jahren", () => {
+  for (const [jahr, stand] of [[2025, "2025-04-01"], [2026, "2025-04-01"], [2027, "2026-04-01"]] as const) {
+    const datei = ebilanz(leer([bitcoin()], [], "100000,00", jahr));
+    // Handelsbilanz 6.000, jetzt 9.000. Steuerbilanz immer 10.000: aus den Vorjahren + 4.000, in diesem Jahr − 3.000
+    stimmt(datei, { "is.netIncome": "3000.00", [`${TC}.otherOpRevenue.revalCurrAss`]: "3000.00", "bs.ass": "109000.00", "BVV.profitLoss.assetsPreviousYear": "110000.00", "BVV.profitLoss.assetsCurrentYear": "110000.00", "BVV.profitLoss": "0.00" });
+    assert.deepEqual(ueberleitung(datei), {
+      "bs.ass.currAss.receiv.other.other": ["-3000.00", "4000.00"], [`${STB}.finalPrev`]: ["0.00", "4000.00"], [`${STB}.transferDiffTaxAccounts`]: ["-3000.00", "0.00"],
+      [`${TC}.otherOpRevenue.revalCurrAss`]: ["-3000.00"],
+    });
+    assert.ok(datei.includes(`de-gaap-ci-${stand}-shell-fiscal.xsd`));
+  }
+});
+
+test("E-Bilanz: Gewinn in der Handelsbilanz, Verlust in der Steuerbilanz", () => {
+  const datei = ebilanz(leer([bitcoin({ ende: null })], [verkauf("Bitcoin", "8000,00", "1")], "108000,00"));
+  // 8.000 − 6.000 = 2.000 Gewinn, steuerlich 8.000 − 10.000 = 2.000 Verlust
+  stimmt(datei, { "is.netIncome": "2000.00", [`${TC}.otherOpRevenue.disposCurrAss`]: "2000.00", "BVV.profitLoss": "-2000.00" });
+  assert.deepEqual(ueberleitung(datei), {
+    "bs.ass.currAss.receiv.other.other": ["-4000.00", "4000.00"], [`${STB}.finalPrev`]: ["0.00", "4000.00"], [`${STB}.transferDiffTaxAccounts`]: ["-4000.00", "0.00"],
+    [`${TC}.otherOpRevenue.disposCurrAss`]: ["-2000.00"], [`${TC}.otherCost.disposCurrAss`]: ["2000.00"],
+  });
+});
+
+test("E-Bilanz: Teilverkauf nach Abschreibung, Rest wird zugeschrieben, ohne Unterschied keine Überleitung", () => {
+  const a = aktie({ zuordnung: "anlage", anfang: bestand("10000,00", { handelswert: "8000,00", steuerwert: "8000,00" }), ende: { menge: "50", kurswert: "5500,00", nebenkosten: "0,00" } });
+  const datei = ebilanz(leer([a], [verkauf("Probe AG", "5000,00", "50")], "105000,00"));
+  stimmt(datei, {
+    // Halber Buchwert 4.000, verkauft für 5.000. Der Rest steigt von 4.000 auf höchstens 5.000, obwohl der Kurs höher ist.
+    [`${TC}.otherOpRevenue.disposFixAss`]: "1000.00", [`${TC}.otherOpRevenue.revalFixAss`]: "1000.00", "bs.ass.fixAss.fin.securities": "5000.00",
+    "grossCost.beginning": "10000.00", "gross.release": "5000.00", "accDepr.beginning": "2000.00", "accDepr.release": "1000.00", all: "5000.00",
+  });
+  assert.deepEqual(ueberleitung(datei), {});
+  assert.match(datei, /accountingStandard\.HAOE /);
+  assert.match(datei, /reportElements\.STU contextRef="D-AKTJAHR" xsi:nil="true"/);
+  assert.doesNotMatch(datei, /hbst\.transfer/);
+});
+
+test("E-Bilanz: UG mit Rücklage und Depot", () => {
+  const d = leer([bitcoin()], [], "100000,00");
+  d.gesellschaft.rechtsform = "ug";
+  Object.assign(d.vorjahr.salden, { "2000": "1000,00", "2010": "105000,00" });
+  Object.assign(d.vorjahr, { stammkapitalLautVertrag: "1000,00", einlagekonto: "105000,00" });
+  const datei = ebilanz(d);
+  // Ein Viertel von 3.000 geht in die Rücklage. Die Steuerbilanz ändert daran nichts.
+  stimmt(datei, { "incomeUse.gainLoss.netIncome": "3000.00", "bs.eqLiab.equity.revenueRes.legal": "750.00", "bs.eqLiab.equity.profitLoss": "2250.00", "BVV.profitLoss": "0.00" });
+  assert.deepEqual(ueberleitung(datei)[`${STB}.transferDiffTaxAccounts`], ["-3000.00", "0.00"]);
+});
+
+test("E-Bilanz: jede Position des Depots hat eine Fundstelle, Offenes steht als offen da", () => {
+  for (const jahr of [2025, 2026, 2027]) {
+    const { ebilanz: w = assert.fail(), quellen } = ladeWissen("ebilanz", jahr).datei;
+    assert.deepEqual(Object.keys(w.belege).sort(), [...DEPOTKONTEN.map((k) => k.nummer), ...Object.keys(w.ueberleitung)].sort());
+    for (const [name, beleg] of Object.entries(w.belege)) {
+      assert.ok((w.konten[name] ?? w.ueberleitung[name as keyof typeof w.ueberleitung])?.[0], name);
+      assert.ok(quellen[beleg.quelle] && beleg.text && beleg.stelle, name);
+    }
+    assert.deepEqual(Object.entries(w.belege).filter(([, x]) => x.status !== "belegt").map(([name, x]) => [name, x.status]), [["4240", "offen"]]);
+  }
+  const offen = (d: Datei): boolean => rechne(d).hinweise.some((x) => /^Offen: .*Konto 4240/.test(x));
+  assert.equal(offen(beispiel()), true);
+  assert.equal(offen(leer([bitcoin()], [], "100000,00")), false);
+});
+
+test("E-Bilanz mit Depot: ohne Angaben und bei anderer Abgrenzung Abbruch", () => {
+  const ohne = beispiel();
+  delete ohne.ebilanz;
+  bricht(() => ebilanz(ohne), /fehlt der Abschnitt „ebilanz“/);
+  const h = leseHolding(JSON.stringify(beispiel()));
+  const a = berechneHolding(h);
+  bricht(() => erstelleEBilanz(h, { ...a, steuerbilanz: { ...a.steuerbilanz, abgrenzungHandelsbilanzCent: 100 } }, tag(2027, 3, 1)), /bei der Abgrenzung/);
+  const falsch = { ...a, depot: a.depot && { ...a.depot, korrekturen: { ...a.depot.korrekturen, andereBewertung: 0 } } };
+  bricht(() => erstelleEBilanz(h, falsch, tag(2027, 3, 1)), /Interner Fehler: E-Bilanz/);
 });

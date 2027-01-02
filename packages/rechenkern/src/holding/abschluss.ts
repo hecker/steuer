@@ -109,7 +109,7 @@ export interface AusstehendeEinlage {
 }
 
 /** Depot ohne die Teile, die an anderer Stelle im Abschluss stehen */
-export type Depotabschluss = Pick<Depotergebnis, "positionen" | "vorabpauschalen" | "korrekturen"> & { ausland: Depotergebnis["angerechnet"] };
+export type Depotabschluss = Pick<Depotergebnis, "positionen" | "vorabpauschalen" | "korrekturen" | "ueberleitung" | "anlagen"> & { ausland: Depotergebnis["angerechnet"] };
 
 /** Unterschied zwischen Handelsbilanz und Steuer bei der Abgrenzung (§ 5 Abs. 5 Satz 2 EStG) */
 export interface Steuerbilanz {
@@ -182,7 +182,7 @@ const DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
   "Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe, Kredite auf das Depot, Fremdwährungskonten, REITs, Spezialfonds, Kapitalmaßnahmen wie Aktiensplit oder Bezugsrechte",
   "Depot: Staking, Lending und Tausch von Kryptowerten, Anteile ab 10 % an einer Aktiengesellschaft, Tätigkeit als Finanzunternehmen (§ 8b Abs. 7 KStG)",
   "Depot: steuerliche Abschreibung auf Anleihen, Kryptowerte und Fonds im Umlaufvermögen, Abzug statt Anrechnung ausländischer Steuer, Käufe und Verkäufe, deren Geld erst im nächsten Jahr fließt",
-  "Depot: Umsatzlisten der Bank einlesen, E-Bilanz-Datei",
+  "Depot: Umsatzlisten der Bank einlesen",
 ];
 
 const OHNE_DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
@@ -200,7 +200,7 @@ const OHNE_DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
   "Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag",
   "Zuschreibungen auf Beteiligungen, Sachanlagen, Bestände in Fremdwährung",
   "Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten",
-  "E-Bilanz-Datei: Überleitung bei abweichender Steuerbilanz, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf nach früherer Abschreibung",
+  "E-Bilanz-Datei: Überleitung, wenn Handelsbilanz und Steuer bei der Abgrenzung abweichen, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf einer Beteiligung nach früherer Abschreibung",
 ];
 
 export const HOLDING_NICHT_UNTERSTUETZT: readonly string[] = [...OHNE_DEPOT_NICHT_UNTERSTUETZT, ...DEPOT_NICHT_UNTERSTUETZT];
@@ -538,7 +538,7 @@ export function berechneHolding(h: Holding): Holdingabschluss {
     jahr: h.jahr, bilanz, guv, ergebnisVorSteuernCent: vorSteuern, jahresergebnisCent: ergebnis, koerperschaftsteuer: kst, gewerbesteuer: gewst, steueraufwand,
     steuerlichesEinlagekontoCent: merk.einlagekonto,
     depot: merk.depot && {
-      positionen: merk.depot.positionen, vorabpauschalen: merk.depot.vorabpauschalen, korrekturen: merk.depot.korrekturen, ausland: merk.depot.angerechnet,
+      positionen: merk.depot.positionen, vorabpauschalen: merk.depot.vorabpauschalen, korrekturen: merk.depot.korrekturen, ueberleitung: merk.depot.ueberleitung, anlagen: merk.depot.anlagen, ausland: merk.depot.angerechnet,
     },
   };
   return {

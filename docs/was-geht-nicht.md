@@ -315,11 +315,11 @@
 - Zinsschranke bei sehr hohen Zinsen, Verlustrücktrag
 - Zuschreibungen auf Beteiligungen, Sachanlagen, Bestände in Fremdwährung
 - Umsatzsteuer aus der Holdingdatei: Jahreserklärung, Dauerfristverlängerung, anteiliger Vorsteuerabzug, Vorsteuer aus Abschluss- und Verkaufskosten
-- E-Bilanz-Datei: Überleitung bei abweichender Steuerbilanz, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf nach früherer Abschreibung
+- E-Bilanz-Datei: Überleitung, wenn Handelsbilanz und Steuer bei der Abgrenzung abweichen, Berichtigungen, mehrere Bankkonten einzeln, Teilverkauf einer Beteiligung nach früherer Abschreibung
 - Depot: Optionen, Futures, CFDs, Zertifikate, Leerverkäufe, Kredite auf das Depot, Fremdwährungskonten, REITs, Spezialfonds, Kapitalmaßnahmen wie Aktiensplit oder Bezugsrechte
 - Depot: Staking, Lending und Tausch von Kryptowerten, Anteile ab 10 % an einer Aktiengesellschaft, Tätigkeit als Finanzunternehmen (§ 8b Abs. 7 KStG)
 - Depot: steuerliche Abschreibung auf Anleihen, Kryptowerte und Fonds im Umlaufvermögen, Abzug statt Anrechnung ausländischer Steuer, Käufe und Verkäufe, deren Geld erst im nächsten Jahr fließt
-- Depot: Umsatzlisten der Bank einlesen, E-Bilanz-Datei
+- Depot: Umsatzlisten der Bank einlesen
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 

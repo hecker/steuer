@@ -96,6 +96,7 @@ function depotText(d: Depotabschluss | null): string[] {
       ["Verlust mit Aktien", k.nichtAbziehbarerAktienverlust],
       ["Teilfreistellung der Fonds", k.teilfreistellung],
     ], [["Zusammen", Object.values(k).reduce((a, b) => a + b, 0)]]),
+    ...(Object.values(k).some((cent) => cent !== 0) ? ["In die E-Bilanz gehören davon nur andere Werte und Vorabpauschalen, auch die verrechneten. Alles andere steht nur in den Steuererklärungen."] : []),
     ...liste("Vorabpauschalen:", d.vorabpauschalen.map((v) =>
       `${v.fonds}, für ${v.fuerJahr}: ${alsText(v.betragCent)}, zugeflossen am ${tagAlsText(v.zufluss)}, einbehaltene Kapitalertragsteuer ${alsText(v.kapitalertragsteuerCent)}`)),
     ...liste("Ausländische Quellensteuer:", d.ausland.map((a) =>

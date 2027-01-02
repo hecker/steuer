@@ -51,7 +51,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Holding: Ob ein zinsloses Darlehen von nur einem von mehreren Gesellschaftern eine Schenkung an die anderen ist (§ 7 Abs. 8 ErbStG). Das Programm weist darauf hin.
 - Holding mit Depot: Ab welchem Kursverlust Kryptowerte steuerlich dauernd weniger wert sind. Das Programm schreibt sie nur in der Handelsbilanz ab.
 - Holding mit Depot: Ob börsengehandelte Fonds im Umlaufvermögen steuerlich abgeschrieben werden dürfen. Das Programm tut es nicht.
-- Holding mit Depot: Ob in der Handelsbilanz zum Kurs am 31.12. die Kaufgebühren gehören, und in welche Posten Kryptowerte gehören. Auf die Steuer wirkt beides nicht.
+- Holding mit Depot: Ob in der Handelsbilanz zum Kurs am 31.12. die Kaufgebühren gehören. Auf die Steuer wirkt das nicht.
 - Holding mit Depot: Zeilen für Fonds und ausländische Steuern in der Körperschaftsteuererklärung. Das BMF-Schreiben zum Investmentsteuergesetz und die zum Basiszins 2025 und 2026 wurden als Kopie bei Verbänden gelesen.
 - Aktienvergleich: Welche laufenden Kosten einer Holding, die nur Fonds hält, am Fonds hängen und deshalb nur zum Teil abziehbar sind (§ 21 InvStG). Den Teil nennt der Mensch.
 - Aktienvergleich: Ob private Gewinne mit Bitcoin aus Käufen ab 2027 steuerfrei bleiben. Das BMF plant eine Änderung (Entwurf vom 30.09.2026). Das Programm rechnet nach geltendem Recht und zeigt den Entwurf getrennt.
@@ -62,6 +62,7 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - E-Bilanz: Ob ERiC, das Prüfprogramm der Finanzverwaltung, die Datei annimmt. Geprüft ist sie gegen Schema und Rechenregeln der amtlichen Taxonomie, 6.9 für 2025 und 2026, 6.10 für 2027. Die Liste der Mussfelder ist aus den Angaben der Taxonomie abgeleitet und mit einer amtlichen Beispieldatei verglichen.
 - E-Bilanz: Ob für Jahresüberschuss und Bilanzgewinn in der Bilanz ein Kontennachweis nötig ist. Sie haben kein eigenes Konto, das Programm übermittelt deshalb keinen.
 - E-Bilanz: Zu welcher Position einzelne Konten gehören, ist nicht für jedes Konto amtlich geregelt, z. B. Soli bei Forderungen und Rückstellungen. Die Zuordnung steht in `2026/ebilanz.json` und `2027/ebilanz.json`.
+- E-Bilanz mit Depot: Zu welcher Position die Abschreibung auf Kryptowerte im Umlaufvermögen gehört. Das Programm nimmt die anderen sonstigen betrieblichen Aufwendungen und weist darauf hin. Auf die Steuer wirkt das nicht. Die übrigen Positionen des Depots sind unter `belege` belegt.
 - E-Bilanz: Ob das Gehalt eines Gesellschafters in der Geschäftsführung getrennt zu übermitteln ist, wenn die Buchungsdatei es nicht trennt. Das Programm nennt es bei den übrigen Löhnen.
 - Gründungsjahr: Ob der Freibetrag für Zinsen und Mieten bei der Gewerbesteuer in einem kurzen Jahr zu kürzen ist. Kommt es darauf an, bricht das Programm ab.
 - Gründungsjahr: Ob der Umsatz für die Größenklasse hochzurechnen ist. Kommt es darauf an, sagt das Programm „nicht eindeutig“.

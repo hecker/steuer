@@ -156,7 +156,7 @@ Ohne Steuerberatung und ohne Verlängerung.
 
 **Börsengehandelte Fonds im Umlaufvermögen: Darf die Steuerbilanz abschreiben?** Das [BMF-Schreiben vom 02.09.2016](https://ao.bundesfinanzministerium.de/esth/2016/C-Anhaenge/Anhang-09/VI/inhalt.html) nennt in Rn. 17 börsengehandelte Wertpapiere des Umlaufvermögens, regelt Fonds in Rn. 24 aber nur im Anlagevermögen. *Im Werkzeug:* In der Handelsbilanz wird abgeschrieben, in der Steuerbilanz nicht. Das ist erlaubt, weil die steuerliche Abschreibung ein Wahlrecht ist.
 
-**Kryptowerte in Bilanz und GuV.** Eigene Posten gibt es nicht. *Im Werkzeug:* im Anlagevermögen ein eigener Posten bei den Finanzanlagen, im Umlaufvermögen sonstige Vermögensgegenstände, Gewinne und Verluste in den sonstigen betrieblichen Erträgen und Aufwendungen. Auf die Steuer wirkt das nicht.
+**Kryptowerte in der GuV.** In der Bilanz zählen sie im Anlagevermögen zu den Finanzanlagen, im Umlaufvermögen zu den sonstigen Vermögensgegenständen ([BMF-Schreiben vom 06.03.2025](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), Rn. 41). Zur GuV sagt das Schreiben nichts. *Im Werkzeug:* Gewinne und Verluste in den sonstigen betrieblichen Erträgen und Aufwendungen. Auf die Steuer wirkt das nicht.
 
 ## Noch nicht geprüft
 

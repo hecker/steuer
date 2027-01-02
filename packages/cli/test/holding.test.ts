@@ -92,7 +92,7 @@ test("Holding: Abbruch mit Code 1, falscher Aufruf mit Code 2", () => {
   }
 });
 
-test("Holding mit Depot: Text, Saldenliste, keine E-Bilanz", () => {
+test("Holding mit Depot: Text, Saldenliste, E-Bilanz mit Überleitung", () => {
   const depot = join(wurzel, "beispiel/holding-depot-2026.json");
   const { status, stdout } = cli("holding", depot);
   assert.equal(status, 0);
@@ -101,9 +101,11 @@ test("Holding mit Depot: Text, Saldenliste, keine E-Bilanz", () => {
   assert.match(stdout, /558,83 €, zugeflossen am 02\.01\.2026/);
   assert.match(stdout, /US: einbehalten 45,00 €, anrechenbar 45,00 €, angerechnet 44,99 €/);
   assert.match(stdout, /Halbe Teilfreistellung der Fonds +1\.792,52 €/);
+  assert.match(stdout, /In die E-Bilanz gehören davon nur andere Werte und Vorabpauschalen/);
   assert.match(cli("holding", depot, "--saldenliste", ...OHNE_AUSZUG).stdout, /\n1730;30000,00;Kryptowerte im Umlaufvermögen\n/);
   const ebilanz = cli("holding", depot, "--ebilanz", ...OHNE_AUSZUG);
-  assert.equal(ebilanz.status, 1);
-  assert.equal(ebilanz.stdout, "");
-  assert.match(ebilanz.stderr, /E-Bilanz-Datei mit Depot wird nicht unterstützt/);
+  assert.equal(ebilanz.status, 0);
+  assert.match(ebilanz.stdout, /<de-gaap-ci:hbst\.transfer>/);
+  assert.match(ebilanz.stderr, /nicht mit ERiC geprüft/);
+  assert.match(ebilanz.stderr, /Offen: .*Konto 4240/);
 });

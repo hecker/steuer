@@ -79,7 +79,7 @@ export function stimmeSteuernAb(abschluss: Gmbhabschluss | Holdingabschluss, bla
     fondsVorabpauschalen: () => ohne("Berechnet aus den Preisen des Fonds im Vorjahr. Es fließt kein Geld, deshalb gibt es kein Konto."),
     fondsVerrechnet: () => ohne("Berechnet aus schon versteuerten Vorabpauschalen. Sie stehen nur in der Steuerbilanz."),
     fondsTeilfreistellung: () => ohne("Berechnet aus den Erträgen je Fonds und seiner Art."),
-    steuernAusland: () => mit(nurHolding(["4440"]), summe(nurHolding(["4440"]).map(saldo))),
+    steuernAusland: () => mit(nurHolding(["4440", "4445"]), summe(nurHolding(["4440", "4445"]).map(saldo))),
     auslandEinkuenfte: () => ohne("Berechnet aus den Dividenden je Land, nach Kosten."),
     auslandSteuer: () => ohne("Laut Abrechnung der Bank und Steuerabkommen."),
     gewerbeTeilfreistellung: () => ohne("Die Hälfte der Teilfreistellung der Fonds."),

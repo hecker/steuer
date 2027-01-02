@@ -87,7 +87,7 @@ In der Steuerbilanz steht hier überall der Kaufpreis. Heb beide Werte für das 
 4. Für Fonds die Anlagebedingungen oder die Angabe der Fondsgesellschaft zur Art des Fonds.
 5. Für Bitcoin die Abrechnungen der Handelsplätze, Wallets und Tageskurse.
 
-Die übrigen Schritte stehen im [Ratgeber zum Jahresabschluss der Holding](/ratgeber/holding-jahresabschluss-selber-machen). Eine fertige Datei für die E-Bilanz gibt das Programm mit Depot nicht aus. Die Werte überträgst du in ein E-Bilanz-Programm.
+Die übrigen Schritte stehen im [Ratgeber zum Jahresabschluss der Holding](/ratgeber/holding-jahresabschluss-selber-machen). Für die E-Bilanz gibt das Programm einen Entwurf aus, mit der Überleitung von der Handelsbilanz zur Steuerbilanz. Prüfen und senden musst du ihn mit einem E-Bilanz-Programm.
 
 ## Häufige Fehler
 
