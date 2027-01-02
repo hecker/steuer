@@ -57,7 +57,7 @@ Dass die Ausgaben aller Beispiele im installierten Paket dieselben sind wie im R
      ```
 
    - In `CHANGELOG.md` direkt unter der Überschrift dieser Version: `> **Fehlerhaft, bitte nicht verwenden:** ` und dahinter `fehler` und `wasTun` im gleichen Wortlaut. Ein Test prüft das.
-   - Die Startseite der Website warnt nur mit `"website": true` im Eintrag, gedacht für Versionen, die viele nutzen. Sie zeigt dann `kurz`, höchstens 300 Zeichen. Davor setzt die Seite „Version … bitte nicht verwenden.“, dahinter den Link zu diesem Abschnitt im CHANGELOG. Programm, CHANGELOG und Freigabe zeigen immer die ausführliche Fassung.
+   - Die Startseite der Website warnt nur mit `"website": true` im Eintrag, gedacht für Versionen, die viele nutzen. Sie zeigt dann `kurz`, höchstens 300 Zeichen. Davor setzt die Seite „Version … bitte nicht verwenden.“, dahinter den Link zu diesem Abschnitt im CHANGELOG. Die englische Seite `/en` warnt mit einem festen Satz und demselben Link. Programm, CHANGELOG und Freigabe zeigen immer die ausführliche Fassung.
    - `main` trägt schon die nächste Nummer und warnt deshalb nicht selbst. Sag am Anfang von `fehler`, ob auch der aktuelle Stand von `main` betroffen ist. Wenn ja, behebe den Fehler dort sofort oder rate ausdrücklich auch von `main` ab.
 2. **Warnung in die Freigabe schreiben,** nach dem Merge auf dem aktuellen `main`:
 

@@ -1,0 +1,156 @@
+---
+import Abschnitt from '../components/Abschnitt.astro'
+import Auftrag from '../components/Auftrag.astro'
+import Daten from '../components/Daten.astro'
+import FehlerhafteVersionen from '../components/FehlerhafteVersionen.astro'
+import Kopf from '../components/kopf/Kopf.astro'
+import { config } from '../config'
+import Seite from '../layouts/Seite.astro'
+import { adresse, autor, feste, programm, website } from '../lib/seiten'
+import { texte } from '../lib/texte'
+
+/** Die einzige englische Seite. Deutsche Fachwörter bleiben stehen und werden erklärt. */
+const { titel, beschreibung, pfad, geaendert } = feste.en
+const { auftrag, grenzen } = texte.en
+---
+
+<Seite titel={titel} beschreibung={beschreibung} sprache="en" vorschau="en">
+  <Daten slot="head" graph={[
+      website,
+      {
+        '@type': 'WebPage',
+        '@id': adresse(pfad),
+        url: adresse(pfad),
+        name: titel,
+        description: beschreibung,
+        inLanguage: 'en',
+        dateModified: geaendert,
+        isPartOf: { '@id': website['@id'] },
+        about: { '@id': programm['@id'] },
+        author: autor,
+      },
+      { ...programm, description: beschreibung },
+    ]} />
+
+  <Kopf sprache="en">
+    <h1>Do your German taxes <br />with your AI agent.</h1>
+    <p>
+      Your agent reads your receipts and explains things in English. A program with fixed rules does the maths. You file the
+      result yourself in ELSTER, the tax office’s website.
+    </p>
+  </Kopf>
+
+  <FehlerhafteVersionen sprache="en" />
+
+  <Abschnitt titel={auftrag.titel} id={auftrag.id}>
+    <Auftrag sprache="en" />
+  </Abschnitt>
+
+  <Abschnitt titel="What it can do">
+    <dl class="paare">
+      <div>
+        <dt lang="de">Umsatzsteuer-Voranmeldung</dt>
+        <dd>The VAT return you file during the year, every month or every quarter.</dd>
+      </div>
+      <div>
+        <dt lang="de">EÜR</dt>
+        <dd>
+          <span lang="de">Einnahmenüberschussrechnung</span>: what you earned minus what you spent. Most freelancers and small sole traders
+          report their profit this way.
+        </dd>
+      </div>
+      <div>
+        <dt lang="de">Einkommensteuer</dt>
+        <dd>The yearly income tax return, with wages, self-employment, rent and investments. Alone or as a couple, with or without children.</dd>
+      </div>
+      <div>
+        <dt lang="de">Jahresabschluss</dt>
+        <dd>
+          The annual accounts of a small GmbH or UG, with <span lang="de">Körperschaftsteuer</span> (corporate tax) and <span
+            lang="de">Gewerbesteuer</span
+          > (trade tax). To send the <span lang="de">E-Bilanz</span>, the electronic balance sheet, you need another program.
+        </dd>
+      </div>
+      <div>
+        <dt lang="de">Steuerbescheid</dt>
+        <dd>The tax office’s decision on your return. The program compares the two and shows how long you have to object.</dd>
+      </div>
+    </dl>
+    {
+      config.githubSichtbar && (
+        <p>
+          EÜR and income tax work for 2025 and 2026, the other parts also for 2027. Each part has its own limits. The <a href={`${config.githubUrl}/blob/main/docs/was-geht-nicht.md`} hreflang="de">full list</a> is
+          on GitHub, in German.
+        </p>
+      )
+    }
+  </Abschnitt>
+
+  <Abschnitt titel="How it works">
+    <dl class="paare">
+      <div>
+        <dt>Set up</dt>
+        <dd>Your agent downloads the program and asks before it installs anything. It runs on macOS, Windows and Linux.</dd>
+      </div>
+      <div>
+        <dt>Add your documents</dt>
+        <dd>You put invoices and bank statements into a folder. The agent reads them and asks when something is unclear.</dd>
+      </div>
+      <div>
+        <dt>Check and file</dt>
+        <dd>
+          For the <span lang="de">Voranmeldung</span> and the EÜR, the agent tells you the field for every number. For income tax 2026 and for a GmbH or
+          UG, you often have to find the field yourself. You check everything, type it into ELSTER and send it.
+        </dd>
+      </div>
+    </dl>
+  </Abschnitt>
+
+  <Abschnitt titel="Why the rest is in German">
+    <p>
+      The tax laws, the forms and ELSTER are in German, and the <span lang="de">Finanzamt</span> (tax office) writes to you in German. The words
+      you use there have to match exactly. That is why the program, its results and the other pages of this site are in German.
+      Your agent explains them in English and keeps the German names, so you can find them in the forms.
+    </p>
+  </Abschnitt>
+
+  <Abschnitt titel={grenzen.text} id={grenzen.id}>
+    <dl class="paare">
+      <div>
+        <dt>Tax advice</dt>
+        <dd>
+          This tool does not give tax advice. Ask a <span lang="de">Steuerberater</span> (licensed tax adviser) if your company owes more than it
+          owns, if you face a tax audit, if you restructure a company or if you do business abroad.
+        </dd>
+      </div>
+      <div>
+        <dt>Moving</dt>
+        <dd>The income tax return does not work for a year in which you moved to Germany or left, for work done abroad or for pensions.</dd>
+      </div>
+      <div>
+        <dt>Review</dt>
+        <dd>
+          No tax adviser has reviewed this tool yet. Have your first return checked.
+        </dd>
+      </div>
+      <div>
+        <dt>Your data</dt>
+        <dd>
+          What your agent reads goes to the company behind it, for example Anthropic, OpenAI, xAI or Google. Their servers may be
+          in the US.
+        </dd>
+      </div>
+      {
+        config.githubSichtbar && (
+          <div>
+            <dt>Code and licence</dt>
+            <dd>
+              The <a href={config.githubUrl}>code is on GitHub</a> and source-available. You may read, use and change it for yourself and your
+              company, but you may not build a competing product with it (<a href={`${config.githubUrl}/blob/main/LICENSE.md`}>PolyForm Shield</a>).
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+  </Abschnitt>
+</Seite>

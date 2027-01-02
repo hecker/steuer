@@ -272,6 +272,7 @@ test("Ältere Fassung: Version wird ausgehandelt", async () => {
     const info = await alt.anmelden(gewuenscht);
     assert.equal(info.protocolVersion, bekommt);
     assert.match(info.instructions, /Rechne nie selbst/);
+    assert.match(info.instructions, /nicht auf Deutsch, antworte in seiner Sprache/);
     assert.deepEqual((await alt.frage("ping")).result, {});
     alt.ende();
   }

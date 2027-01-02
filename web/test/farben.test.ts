@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { logos } from '../src/lib/logos'
 
 /** Heller und dunkler Modus: genug Kontrast, dieselben Rollen, sofortiges Umschalten. */
-const SEITEN = ['/', '/ratgeber', '/ratgeber/euer-selber-machen', '/fristen', '/vorlagen', '/vorlagen/rechnung-mit-umsatzsteuer', '/warum', '/design', '/impressum', '/datenschutz', '/gibt-es-nicht']
+const SEITEN = ['/', '/en', '/ratgeber', '/ratgeber/euer-selber-machen', '/fristen', '/vorlagen', '/vorlagen/rechnung-mit-umsatzsteuer', '/warum', '/design', '/impressum', '/datenschutz', '/gibt-es-nicht']
 /** Logos anderer Anbieter behalten deren Schwarz und Weiß. */
 const LOGOS = Object.values(logos).flatMap((l) => l.farben).filter((f) => f.startsWith('#'))
 const ROLLEN = ['grund', 'text', 'leise', 'linie', 'akzent', 'strich', 'strich-leise', 'kontur']

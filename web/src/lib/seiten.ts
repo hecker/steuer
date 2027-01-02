@@ -12,6 +12,14 @@ export const feste = {
       'Ein Werkzeug für Selbstständige, UG und GmbH: Eine KI liest deine Belege, feste Regeln rechnen, du gibst in ELSTER ab. Für Voranmeldung, EÜR und kleine Holding.',
     geaendert: '2027-01-01',
   },
+  en: {
+    pfad: '/en',
+    name: 'In English',
+    titel: `Do your German taxes yourself, with your AI agent | ${config.name}`,
+    beschreibung:
+      'Prepare your German taxes in English: VAT return, EÜR, income tax, annual accounts of a small GmbH or UG. You check the numbers and file them in ELSTER.',
+    geaendert: '2027-01-02',
+  },
   ratgeber: {
     pfad: '/ratgeber',
     name: 'Ratgeber',
@@ -90,6 +98,20 @@ export const website = {
   url: adresse('/'),
   inLanguage: 'de',
   publisher: autor,
+} as const
+
+/** Das Programm selbst. Es ist deutsch, auch wenn eine Seite es auf Englisch beschreibt. */
+export const programm = {
+  '@type': 'SoftwareApplication',
+  '@id': adresse('/#programm'),
+  name: config.name,
+  url: adresse('/'),
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'macOS, Windows, Linux',
+  inLanguage: 'de',
+  author: autor,
+  license: `${config.githubUrl}/blob/main/LICENSE.md`,
+  downloadUrl: config.githubUrl,
 } as const
 
 /** Nur für Unterseiten: dieselbe Ebene darüber wie im sichtbaren Rückweg, dann die Seite selbst. */
