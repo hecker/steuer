@@ -113,7 +113,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 - **Für wen:** Betriebe, in denen Angehörige wirklich mitarbeiten. Vertrag, Aufgaben und Lohn müssen vorher feststehen und wie unter Fremden sein.
 - **Kosten und Fallen:** Abgaben, Mindestlohn und Meldungen kommen dazu. Fließt der Lohn nicht oder fehlt die Arbeit, streicht das Finanzamt den Abzug.
 - **Rechtslage:** Der Vergleich mit Fremden ist gefestigt, im Einzelfall oft strittig. Geplant, nicht beschlossen: 5 % Pauschsteuer.
-- **Rechnen:** `pnpm steuern lohn beispiel/lohn-minijob-2027.json`
+- **Rechnen:** Abgaben und Meldungen für eine Anstellung zeigt `pnpm steuern lohn beispiel/lohn-minijob-2027.json`.
 - **Quelle:** [Einkommensteuer-Handbuch 2025, H 4.8](https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/3-Gewinn-4-7i/Paragraf-4/h-4-8.html), Fremdvergleich; [§ 40a EStG](https://www.gesetze-im-internet.de/estg/__40a.html), Abs. 2; [Entwurf eines Einkommensteuerreformgesetzes 2027, Bundestags-Drucksache 21/8235](https://dserver.bundestag.de/btd/21/082/2108235.pdf), Art. 1 Nr. 7. Geprüft am 02.01.2027.
 
 ### Betrieb aufgeben oder verkaufen ab 55

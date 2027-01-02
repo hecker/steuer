@@ -106,7 +106,7 @@ Steht unten bei „Rechtslage“ nichts Geplantes, kennen wir keinen Entwurf daz
 - **Für wen:** Betriebe, in denen Angehörige wirklich mitarbeiten. Vertrag, Aufgaben und Lohn müssen vorher feststehen und wie unter Fremden sein.
 - **Kosten und Fallen:** Abgaben, Mindestlohn und Meldungen kommen dazu. Fließt der Lohn nicht oder fehlt die Arbeit, streicht das Finanzamt den Abzug.
 - **Rechtslage:** Der Vergleich mit Fremden ist gefestigt, im Einzelfall oft strittig. Geplant, nicht beschlossen: {{geplantMinijob}} Pauschsteuer.
-- **Rechnen:** `pnpm steuern lohn beispiel/lohn-minijob-2027.json`
+- **Rechnen:** Abgaben und Meldungen für eine Anstellung zeigt `pnpm steuern lohn beispiel/lohn-minijob-2027.json`.
 - **Quelle:** {{beleg:esth48 (Fremdvergleich), estg40a (Abs. 2), estreform (Art. 1 Nr. 7)}}
 
 ### Betrieb aufgeben oder verkaufen ab {{aufgabe@2026.freibetragAlter}}
