@@ -132,11 +132,19 @@ test("CI: „alles-bestanden“ wartet auf jeden anderen Job", () => {
   assert.deepEqual(wartet, namen.filter((n) => n !== "alles-bestanden"));
 });
 
-test("CI: Die zwei Hälften ergeben zusammen „pnpm test“", () => {
+test("CI: Die fünf Teile ergeben zusammen „pnpm test“", () => {
   const ci = readFileSync(join(wurzel, ".github/workflows/pruefung.yml"), "utf8");
   const ganz: string = JSON.parse(readFileSync(join(wurzel, "package.json"), "utf8")).scripts.test;
-  const teile = [...ci.matchAll(/^ {6}- run: pnpm exec (node --test .+)$/gm)].map((m) => m[1]);
-  assert.deepEqual(teile, [1, 2].map((n) => ganz.replace("node --test ", `node --test --test-shard=${n}/2 `)));
+  // Teil 1 läuft in „rechenkern“, die anderen in „rechenkern-teile“, ohne Ausnahme und ohne Bedingung.
+  const job = (name: string): string => ci.split(`\n  ${name}:\n`)[1]?.split(/\n {2}[\w-]+:\n/)[0] ?? "";
+  assert.match(job("rechenkern-teile"), /^ {6}matrix:\n {8}teil: \[2, 3, 4, 5\]\n {4}runs-on:/m);
+  const teile = [["rechenkern", "1"], ["rechenkern-teile", "${{ matrix.teil }}"]] as const;
+  for (const [name, teil] of teile) {
+    assert.doesNotMatch(job(name), /^ +(?:- )?(?:if|continue-on-error):/m);
+    const befehle = [...job(name).matchAll(/^ {6}- run: pnpm exec (node --test .+)$/gm)].map((m) => m[1]);
+    assert.deepEqual(befehle, [ganz.replace("node --test ", `node --test --test-shard=${teil}/5 `)]);
+  }
+  assert.equal(ci.match(/node --test /g)?.length, teile.length);
 });
 
 test("CI: Auch beim Paket laufen auf jedem System und jeder Node-Version alle Teile von „pnpm protokoll“", () => {
