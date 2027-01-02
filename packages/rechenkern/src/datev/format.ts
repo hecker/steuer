@@ -132,5 +132,5 @@ export const DATEV_NICHT_UNTERSTUETZT: readonly string[] = [
   "Kontonummern der Kanzlei vorschlagen. Die Zuordnung kommt von der Kanzlei",
   "Eigene Konten je Kunde oder Lieferant, offene Posten, Kostenstellen und Bilder der Belege",
   "Bei der EÜR alles, was keine Zahlung ist, z. B. Abschreibungen, Pauschalen und private Nutzung. Das Programm nennt die Beträge, die Kanzlei bucht sie",
-  "Andere Arten des DATEV-Formats, z. B. Stammdaten, und das Einlesen von Dateien aus DATEV",
+  "Andere Arten des DATEV-Formats, z. B. Stammdaten. Einen Stapel der Kanzlei liest „datev-lesen“",
 ];

@@ -36,6 +36,7 @@ import { type Firma, FORMAT } from "../buchungen/format.ts";
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt, leseBuchhaltung } from "../buchungen/lesen.ts";
 import { DATEV_FORMAT } from "../datev/format.ts";
+import { DATEV_ZUORDNUNG_FORMAT } from "../datev/zuordnung.ts";
 import { DARLEHENSFORMAT } from "../darlehen/format.ts";
 import { berechneEinkommensteuer } from "../einkommensteuer/einkommensteuer.ts";
 import { EIGNUNG_FORMAT, EIGNUNG_FORMAT_ALT } from "../eignung/format.ts";
@@ -113,6 +114,7 @@ interface Vorhaben {
 
 const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [DATEV_FORMAT]: "Die Angaben der Kanzlei sind nur für den Buchungsstapel. Dafür gibt es nichts abzugeben.",
+  [DATEV_ZUORDNUNG_FORMAT]: "Die Zuordnung der Konten ist nur zum Lesen der Buchungen der Kanzlei. Dafür gibt es nichts abzugeben.",
   [AUSZAHLUNGSVERGLEICH_FORMAT]: "Der Auszahlungsvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [FINANZIERUNG_FORMAT]: "Der Vergleich für Geld von den Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
