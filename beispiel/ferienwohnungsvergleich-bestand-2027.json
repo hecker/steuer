@@ -5,6 +5,7 @@
   "jahre": 10,
   "ausgangslage": "bestand",
   "bestand": {
+    "erwerb": "kauf",
     "vertrag": "2019-05-14",
     "anschaffungskosten": "220000.00",
     "gebaeudekosten": "176000.00",
@@ -97,6 +98,7 @@
       },
       "steuersatz": "42",
       "steuersatzVerkauf": "42",
+      "steuersatzWechsel": "42",
       "steuersatzAusschuettung": "42",
       "solidaritaetszuschlag": false,
       "freierPauschbetrag": "0.00"
@@ -110,6 +112,7 @@
       },
       "steuersatz": "24",
       "steuersatzVerkauf": "30",
+      "steuersatzWechsel": "30",
       "steuersatzAusschuettung": "30",
       "solidaritaetszuschlag": false,
       "freierPauschbetrag": "500.00"
@@ -148,7 +151,8 @@
     "andereAbschreibung": false,
     "grosseArbeiten": false,
     "kaufVonNahestehenden": false,
-    "geschenktOderGeerbt": false,
+    "teilweiseGeschenktOderGeerbt": false,
+    "ausBetrieb": false,
     "selbstGebaut": false,
     "kreditVonNahestehenden": false,
     "grundstueckshandel": false,

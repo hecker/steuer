@@ -76,8 +76,10 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 - **Ferienwohnung privat, in einer GbR, einer UG oder GmbH** (ab 2027): `ferienwohnungsvergleich <datei>` rechnet alle vier Wege bis zum Verkauf, vor dem Kauf oder wenn die Wohnung euch schon gehört. Anleitung: [Ferienwohnungsvergleichsdatei](https://github.com/hecker/steuer/blob/main/docs/ferienwohnungsvergleichsdatei.md).
   - **Ergebnis:** was mit deinen Zahlen mehr übrig lässt und aus welchen Posten der Unterschied kommt. Es ist keine Empfehlung
   - **Kippgrenze:** ab welchen Einnahmen und bei wie vielen Jahren ein anderer Weg mehr übrig lässt als privat, auch wenn es keine oder mehrere Grenzen gibt
+  - **Ganz geschenkt oder geerbt:** geht mit Kaufvertrag, Kosten und Abschreibung des Vorgängers
+  - **Verlust am Ende:** Kommt aus der Firma weniger zurück als eingezahlt, zählt der Verlust der Anteile zu 60 % (§ 17 Abs. 4, § 3c Abs. 2 EStG)
   - **Offen:** ob eine Firma mit Ferienwohnung die erweiterte Kürzung bei der Gewerbesteuer bekommt. Gerechnet ist ohne sie, die Zahl mit Kürzung steht daneben
-  - **Bricht ab:** wenn unklar ist, ob es ein Gewerbe ist, bei einer Wohnung, die schon zu einem Gewerbe gehört, bei geschenkten oder geerbten Wohnungen und bei eigener Nutzung mit normaler Umsatzsteuer
+  - **Bricht ab:** wenn unklar ist, ob es ein Gewerbe ist, bei einer Wohnung, die schon zu einem Gewerbe gehört, bei nur zum Teil geschenkten oder geerbten Wohnungen und bei eigener Nutzung mit normaler Umsatzsteuer
 - **Ergebnisse als Excel-Datei oder CSV:** `--tabelle <datei.xlsx>` oder `.csv` bei `ustva`, `euer`, `gmbh`, `holding`, `buecher`, `belege` und `export`. Die App hat dafür einen Verweis und eine bessere Druckansicht für PDF. Vorläufiges steht auch in der Datei als vorläufig. Mehr in [Tabellen](https://github.com/hecker/steuer/blob/main/docs/tabellen.md)
 - **Kontoauszug aus Excel:** `konto`, `belege` und `abgabe` lesen `.xlsx`, wenn du die Spalten unter `excel` beschreibst. Formeln, gemischte Tage oder Beträge und mehrere Blätter ohne Angabe brechen ab. Mehr in [Kontoabgleich](https://github.com/hecker/steuer/blob/main/docs/kontoabgleich.md#excel-beschreiben)
 - **`export`:** Beginnt ein Text mit `=`, `+`, `-` oder `@`, steht in der CSV jetzt ein `'` davor, damit ihn kein Programm als Formel ausführt. Beträge mit Minus bleiben unverändert

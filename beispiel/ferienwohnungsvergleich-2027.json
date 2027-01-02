@@ -32,6 +32,6 @@
   "kuerzung": { "andereTaetigkeit": false, "gewerblicheBeteiligung": false, "fuerGesellschafterbetrieb": false, "andereEinnahmen": false },
   "ausschluss": {
     "keineGanzeWohnung": false, "auchLangfristig": false, "verbilligt": false, "vorsteuerGebaeude": false, "geldAusEigenerFirma": false, "bestehendeFirma": false, "firmaAlsGesellschafter": false, "andereAbschreibung": false,
-    "grosseArbeiten": false, "kaufVonNahestehenden": false, "geschenktOderGeerbt": false, "selbstGebaut": false, "kreditVonNahestehenden": false, "grundstueckshandel": false, "kirchensteuer": false, "ausland": false
+    "grosseArbeiten": false, "kaufVonNahestehenden": false, "teilweiseGeschenktOderGeerbt": false, "ausBetrieb": false, "selbstGebaut": false, "kreditVonNahestehenden": false, "grundstueckshandel": false, "kirchensteuer": false, "ausland": false
   }
 }

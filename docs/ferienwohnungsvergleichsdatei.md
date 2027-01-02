@@ -4,7 +4,7 @@ Soll eine Ferienwohnung privat bleiben, in eine GbR oder über eine UG oder GmbH
 
 ```sh
 pnpm steuern ferienwohnungsvergleich <datei>
-pnpm steuern ferienwohnungsvergleich <datei> --json   # zur Weiterverarbeitung
+pnpm steuern ferienwohnungsvergleich <datei> --json   # alle Werte, Einzelheiten und Quellen mit Links
 ```
 
 **Es ist eine Rechnung mit Annahmen, keine Empfehlung und keine Prognose.** Die Ausgabe sagt, was mit diesen Zahlen mehr übrig lässt und warum. Für Wohnungen mit festem Mieter gibt es den [Immobilienvergleich](immobilienvergleichsdatei.md).
@@ -42,7 +42,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 | `verkauf.wertentwicklung`, `verkauf.kosten` | Annahme zur Wertänderung je Jahr und Kosten des Verkaufs, beides in Prozent |
 | `verkauf.uebergangZumJahresende` | `true`, wenn die Wohnung erst mit dem Ende des 31. Dezember übergeht. Zählt nur für die erweiterte Kürzung. |
 | `verlusteVerrechenbar` | `true`, wenn genug andere Einkünfte da sind, um Verluste im selben Jahr abzuziehen |
-| `personen` | je Person `name`, `anteile` in Prozent (`privat`, `gbr`, `firma`), `steuersatz`, `steuersatzVerkauf` im Jahr des Verkaufs, `steuersatzAusschuettung` bei der Auszahlung am Ende, `solidaritaetszuschlag` und `freierPauschbetrag` |
+| `personen` | je Person `name`, `anteile` in Prozent (`privat`, `gbr`, `firma`), `steuersatz`, `steuersatzVerkauf` im Jahr des Verkaufs, `steuersatzAusschuettung` bei der Auszahlung am Ende, `steuersatzWechsel` nur wenn die Wohnung schon euch gehört, `solidaritaetszuschlag` und `freierPauschbetrag` |
 | `gbr` | `null`, wenn du allein bist. Sonst `laufendeKosten`, `gruendungskosten` und `anteilGeschenkt` |
 | `ug`, `gmbh` | je `hebesatz` am Sitz der Firma, `laufendeKosten` im Jahr und `gruendungskosten` |
 | `auszahlung` | `"jaehrlich"` oder `"am-ende"`: Wann zahlt die Firma ihren Gewinn aus? |
@@ -63,6 +63,7 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 
 | Feld | Bedeutung |
 | --- | --- |
+| `erwerb` | `"kauf"`, `"schenkung"` oder `"erbschaft"`. Bei Schenkung und Erbschaft gehören die Werte von dem in die Datei, der zuletzt gekauft hat, siehe unten. |
 | `vertrag` | Tag des Kaufvertrags von damals. Er zählt für die zehn Jahre. |
 | `anschaffungskosten` | Kaufpreis mit Nebenkosten und Grunderwerbsteuer von damals |
 | `gebaeudekosten` | Teil davon für das Gebäude |
@@ -74,6 +75,10 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 | `uebertragung.vertrag` | Tag dieses Vertrags, höchstens ein Jahr vor dem Beginn der Rechnung |
 | `uebertragung.grunderwerbsteuersatz`, `uebertragung.nebenkosten` | Satz des Bundeslands, Notar und Grundbuch für den Wechsel |
 | `uebertragung.kreditkosten` | was die Bank für das vorzeitige Ende des privaten Kredits verlangt |
+
+**Ganz geschenkt oder geerbt:** Trag bei `vertrag`, `anschaffungskosten` und `gebaeudekosten` ein, was für den letzten Kauf davor galt, z. B. für den Kauf deiner Eltern. Der Wert am Tag der Schenkung oder Erbschaft zählt nicht ([§ 23 Abs. 1 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 11d EStDV](https://www.gesetze-im-internet.de/estdv_1955/__11d.html)). `bisherAbgeschrieben` und `davonAbgezogen` sind die Beträge des Vorgängers und deine zusammen. Wurde die Wohnung nur zum Teil geschenkt oder gab es dafür eine Gegenleistung, bricht das Programm ab.
+
+**`steuersatzWechsel`** ist der Satz im Jahr, in dem die Wohnung in die Firma wechselt. `steuersatzVerkauf` gilt erst für den Verkauf am Ende. Geht jemand bis dahin in Rente, sind beide oft verschieden.
 
 ## So rechnet das Programm
 
@@ -98,6 +103,8 @@ Beträge und Prozentsätze stehen in Anführungszeichen: `"300000,00"`, `"4,5"`.
 
 **„Plus“** ist das Geld am Ende minus alles, was ihr gezahlt habt. Darunter steht, woher der Unterschied kommt: Vom gemeinsamen Ertrag gehen je Weg Zinsen, Kosten und Steuern ab.
 
+**Verlust am Ende.** Bekommt ihr aus der Firma weniger zurück, als ihr eingezahlt habt, ist das ein Verlust eurer Anteile. 60 % davon zählen mit dem Satz bei der Auszahlung ([§ 17 Abs. 4](https://www.gesetze-im-internet.de/estg/__17.html) und [§ 3c Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__3c.html)). Das Programm rechnet diese Ersparnis ein, wenn `verlusteVerrechenbar` `true` ist, und nur für Personen mit mindestens 1 % der Anteile. Sonst steht im Ergebnis und bei der Kippgrenze, dass sie fehlt.
+
 ## Die Kippgrenze
 
 Ab wann lässt ein anderer Weg mehr übrig als privat? Das Programm sucht zweimal und lässt alles andere gleich:
@@ -105,7 +112,7 @@ Ab wann lässt ein anderer Weg mehr übrig als privat? Das Programm sucht zweima
 - **Nach Einnahmen:** von 0 € bis zum Vierfachen deiner Einnahmen. Kosten für Gäste wachsen mit. Dazu steht der private Überschuss im ersten Jahr an der Grenze.
 - **Nach Jahren:** jede Dauer von 1 bis 40 Jahren, mit dem Verkauf am selben Tag im Jahr.
 
-Es kann keine, eine oder mehrere Grenzen geben, und die Ausgabe sagt das. Ein Beispiel für zwei Grenzen: Bis zehn Jahre ist der private Verkauf steuerpflichtig, danach frei. Wo sich ein Weg nicht rechnen lässt, steht das auch da. Die Grenzen gelten nur für deine Zahlen. Andere Zinsen oder Steuersätze verschieben sie.
+Es kann keine, eine oder mehrere Grenzen geben, und die Ausgabe sagt das. Ein Beispiel für zwei Grenzen: Bis zehn Jahre ist der private Verkauf steuerpflichtig, danach frei. Wege mit denselben Grenzen stehen zusammen. Endet die Suche früher, z. B. an der Umsatzgrenze für Kleinunternehmer, steht der Grund dabei. Die Grenzen gelten nur für deine Zahlen. Andere Zinsen oder Steuersätze verschieben sie.
 
 **Rundung:** Alles kaufmännisch auf Cent. Körperschaftsteuer, Messbetrag und Grunderwerbsteuer werden auf volle Euro abgerundet, der Gewerbeertrag auf volle 100 €.
 
@@ -130,9 +137,10 @@ Ob die Vermietung ein Gewerbe ist, entscheidet das Finanzamt, nicht das Programm
 | `firmaAlsGesellschafter` | Eine Firma oder Holding ist an der GbR, UG oder GmbH beteiligt |
 | `andereAbschreibung` | Degressive Abschreibung, Sonderabschreibung (§ 7b EStG), Denkmal, Sanierungsgebiet oder kürzere Nutzungsdauer mit Gutachten |
 | `grosseArbeiten` | Umbauten, Ausbauten oder in den ersten drei Jahren Arbeiten, die netto mehr als 15 % des Gebäudes kosten |
-| `kaufVonNahestehenden` | Nur beim Kauf: Verkäufer bist du selbst, deine Firma oder Angehörige |
-| `geschenktOderGeerbt` | Nur wenn die Wohnung schon dir gehört: Sie wurde ganz oder zum Teil geschenkt oder geerbt, oder aus einem Betrieb entnommen |
-| `selbstGebaut` | Nur wenn die Wohnung schon dir gehört: Du hast selbst gebaut, ausgebaut oder nach dem Kauf erweitert |
+| `kaufVonNahestehenden` | Kauf von dir selbst, von deiner Firma oder von Angehörigen |
+| `teilweiseGeschenktOderGeerbt` | Die Wohnung, die schon dir gehört, wurde nur zum Teil geschenkt oder geerbt, oder es gab dafür eine Gegenleistung: eine Zahlung, auch an Geschwister, einen übernommenen Kredit, einen Nießbrauch oder ein Wohnrecht |
+| `ausBetrieb` | Die Wohnung, die schon dir gehört, kam bei dir oder beim Vorgänger aus einem Betrieb |
+| `selbstGebaut` | Die Wohnung, die schon dir gehört, hast du oder der Vorgänger selbst gebaut, ausgebaut oder nach dem Kauf erweitert |
 | `kreditVonNahestehenden` | Kredit von dir, von Angehörigen oder von einer eigenen Firma statt von einer Bank |
 | `grundstueckshandel` | Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren. Das kann ein gewerblicher Grundstückshandel sein |
 | `kirchensteuer` | Kirchensteuer |

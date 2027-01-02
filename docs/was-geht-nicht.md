@@ -999,9 +999,10 @@
 - Eine Firma oder Holding ist an der GbR, UG oder GmbH beteiligt
 - Degressive Abschreibung, Sonderabschreibung (§ 7b EStG), Denkmal, Sanierungsgebiet oder kürzere Nutzungsdauer mit Gutachten
 - Umbauten, Ausbauten oder in den ersten drei Jahren Arbeiten, die netto mehr als 15 % des Gebäudes kosten
-- Nur beim Kauf: Verkäufer bist du selbst, deine Firma oder Angehörige
-- Nur wenn die Wohnung schon dir gehört: Sie wurde ganz oder zum Teil geschenkt oder geerbt, oder aus einem Betrieb entnommen
-- Nur wenn die Wohnung schon dir gehört: Du hast selbst gebaut, ausgebaut oder nach dem Kauf erweitert
+- Kauf von dir selbst, von deiner Firma oder von Angehörigen
+- Die Wohnung, die schon dir gehört, wurde nur zum Teil geschenkt oder geerbt, oder es gab dafür eine Gegenleistung: eine Zahlung, auch an Geschwister, einen übernommenen Kredit, einen Nießbrauch oder ein Wohnrecht
+- Die Wohnung, die schon dir gehört, kam bei dir oder beim Vorgänger aus einem Betrieb
+- Die Wohnung, die schon dir gehört, hast du oder der Vorgänger selbst gebaut, ausgebaut oder nach dem Kauf erweitert
 - Kredit von dir, von Angehörigen oder von einer eigenen Firma statt von einer Bank
 - Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren. Das kann ein gewerblicher Grundstückshandel sein
 - Kirchensteuer

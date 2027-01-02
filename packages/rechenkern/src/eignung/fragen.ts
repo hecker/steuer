@@ -722,7 +722,7 @@ export const BLOECKE: readonly Block[] = [
     p("Miete unter 66 % der ortsüblichen Miete", { immobilienkauf: ["Miete unter"], immobilienvergleich: ["Miete unter"] }),
     p("Denkmal, Sanierungsgebiet, Sonderabschreibung oder Gutachten über eine kürzere Nutzungsdauer", { immobilienkauf: ["Erhöhte Abschreibung", "Abschreibung nach"], immobilienvergleich: ["Degressive"] }),
     p("An der vermieteten Wohnung: größere Umbauten, oder in den ersten drei Jahren Arbeiten für mehr als 15 % der Gebäudekosten", { immobilienkauf: ["Reparaturen an"], immobilienvergleich: ["Umbauten"] }),
-    p("Kauf oder Kredit von dir selbst, Angehörigen oder einer eigenen Firma", { immobilienvergleich: ["Kauf von", "Kredit von"], ferienwohnungsvergleich: ["Nur beim Kauf", "Kredit von"] }),
+    p("Kauf oder Kredit von dir selbst, Angehörigen oder einer eigenen Firma", { immobilienvergleich: ["Kauf von", "Kredit von"], ferienwohnungsvergleich: ["Kauf von", "Kredit von"] }),
     p("Mehrere Käufe und Verkäufe von Immobilien in wenigen Jahren", { immobilienvergleich: ["Mehrere Käufe"], ferienwohnungsvergleich: ["Mehrere Käufe"] }),
   ] },
   nur("immobilienkauf", "Kauf und Kredit", [
@@ -749,7 +749,7 @@ export const BLOECKE: readonly Block[] = [
     ["Vorsteuer aus Kauf oder Bau des Gebäudes", "Aus Kauf, Bau"],
     ["Die GmbH oder UG gibt es schon, tut noch etwas anderes, oder eine andere Firma ist beteiligt", "Die GmbH oder UG gibt", "Eine Firma oder Holding"],
     ["Denkmal, Sanierungsgebiet, Gutachten über eine kürzere Nutzungsdauer, Umbauten oder in den ersten drei Jahren Arbeiten für mehr als 15 % der Gebäudekosten", "Degressive", "Umbauten"],
-    ["Die Wohnung gehört schon dir, und sie wurde geschenkt, geerbt, selbst gebaut oder erweitert, oder gehört zu einem Gewerbe", "Nur wenn die Wohnung schon dir gehört: Sie", "Nur wenn die Wohnung schon dir gehört: Du", "Ferienwohnung, die schon"],
+    ["Die Wohnung gehört schon dir, und sie wurde nur zum Teil oder gegen Geld, Kredit oder Wohnrecht geschenkt oder geerbt, selbst gebaut oder erweitert, oder gehört oder gehörte zu einem Betrieb", "Die Wohnung, die schon dir gehört, wurde", "Die Wohnung, die schon dir gehört, kam", "Die Wohnung, die schon dir gehört, hast", "Ferienwohnung, die schon"],
     ["Beim Wechsel in die Firma soll kein Geld fließen, ein anderer Preis als der Marktwert gelten, die GmbH für neue Anteile einen Kredit übernehmen, oder es kommen neue Gesellschafter dazu", "Wohnung ohne", "Wohnung mit Kredit", "Beim Wechsel"],
     ["Ihr nutzt die Wohnung selbst und rechnet mit normaler Umsatzsteuer, oder ihr wechselt zwischen Kleinunternehmer und normaler Umsatzsteuer", "Umsatzsteuer: Wechsel"],
   ]),

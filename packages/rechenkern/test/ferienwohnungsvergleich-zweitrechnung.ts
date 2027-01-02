@@ -47,7 +47,8 @@ export function plusPrivatUndFirma(f: Fall): { privat: number; firma: number } {
   privat += verkauf - anschaffung - (inFrist && gewinnPrivat >= 1000 ? gewinnPrivat * f.satz : 0);
   gewinnFirma += verkauf - anschaffung;
   const aufAuszahlung = Math.min(0.25 * 1.055, 0.6 * f.satz);
-  return { privat, firma: gewinnFirma > 0 ? gewinnFirma * (1 - aufAuszahlung) : gewinnFirma };
+  // Ein Verlust der Anteile zählt zu 60 % mit dem eigenen Satz (§ 17 Abs. 4, § 3c Abs. 2 EStG).
+  return { privat, firma: gewinnFirma * (1 - (gewinnFirma > 0 ? aufAuszahlung : 0.6 * f.satz)) };
 }
 
 /** Alle Wechsel des Vorzeichens, Schritt für Schritt gesucht */

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { FEWO_VERGLEICH_AUSSCHLUESSE, type Ferienwohnungsvergleich, type Fewovergleichsweg, KUERZUNG_FRAGEN, type Wegzahlen, berechneFerienwohnungsvergleich } from "../src/index.ts";
+import { type Abschnitt, sucheNachEinnahmen } from "../src/ferienwohnungsvergleich/kippgrenze.ts";
+import type { Ferienwohnungsvergleichsdatei } from "../src/ferienwohnungsvergleich/format.ts";
 import { type Fall, plusPrivatUndFirma, wechselBei } from "./ferienwohnungsvergleich-zweitrechnung.ts";
 
 type Felder = Record<string, unknown>;
@@ -25,7 +27,7 @@ const grund: Felder = {
 };
 /** Abschnitte werden ergänzt, Listen und alles andere ersetzt, undefined lässt ein Feld weg */
 const datei = (felder: Felder = {}): string => JSON.stringify({
-  ...grund,
+  ...grund, ...(felder["ausgangslage"] === "bestand" ? { personen: [person({ steuersatzWechsel: "45" })] } : {}),
   ...Object.fromEntries(Object.entries(felder).map(([k, v]) => {
     const alt = grund[k];
     return [k, alt && typeof alt === "object" && v && typeof v === "object" && !Array.isArray(v) ? { ...alt, ...v } : v];
@@ -41,7 +43,7 @@ const ohneKredit = { betrag: "0,00" };
 const uebertragung = { art: "verkauf", vertrag: "2026-12-10", grunderwerbsteuersatz: "5", nebenkosten: "10000,00", kreditkosten: "1000,00" };
 const bestand = (felder: Felder = {}): Felder => ({
   ausgangslage: "bestand", kauf: undefined, moebel: { umsatzsteuer: "0,00" },
-  bestand: { vertrag: "2018-05-15", anschaffungskosten: "180000,00", gebaeudekosten: "135000,00", bisherAbgeschrieben: "20000,00", davonAbgezogen: "18000,00", marktwert: "200000,00", gebaeudeanteil: "75", grundbesitzwert: null, uebertragung, ...felder },
+  bestand: { erwerb: "kauf", vertrag: "2018-05-15", anschaffungskosten: "180000,00", gebaeudekosten: "135000,00", bisherAbgeschrieben: "20000,00", davonAbgezogen: "18000,00", marktwert: "200000,00", gebaeudeanteil: "75", grundbesitzwert: null, uebertragung, ...felder },
 });
 
 test("Ferienwohnung kaufen: privat, mit Verkauf in den zehn Jahren", () => {
@@ -164,7 +166,7 @@ test("Ferienwohnung gehört schon: gegen neue Anteile in die GmbH", () => {
 });
 
 test("Ferienwohnung gehört schon: GbR mit gleichen oder geschenkten Anteilen", () => {
-  const zwei = (privat: [string, string]): Felder[] => [person({ anteile: { privat: privat[0], gbr: "50", firma: privat[0] } }), person({ name: "B (erfunden)", anteile: { privat: privat[1], gbr: "50", firma: privat[1] } })];
+  const zwei = (privat: [string, string]): Felder[] => [person({ steuersatzWechsel: "45", anteile: { privat: privat[0], gbr: "50", firma: privat[0] } }), person({ name: "B (erfunden)", steuersatzWechsel: "45", anteile: { privat: privat[1], gbr: "50", firma: privat[1] } })];
   const gbr = { laufendeKosten: "0,00", gruendungskosten: "0,00", anteilGeschenkt: false };
   const gleich = rechne({ ...bestand(), personen: zwei(["50", "50"]), gbr });
   assert.deepEqual([zahlen(gleich, "gbr").plusCent, zahlen(gleich, "gbr").grunderwerbsteuerCent], [zahlen(gleich, "privat").plusCent, 0]);
@@ -195,11 +197,11 @@ test("Ferienwohnung: zehn Jahre, auch am Wochenende und am Feiertag, und die Fre
   assert.equal(verkauf("2017-11-01", "2027-11-03").zahlen!.verkauf.steuerpflichtig, false);
 
   // 228.000 + 18.000 + 2.700 − 247.700,01 = 999,99 bleibt frei, 1.000 voll steuerpflichtig: 450
-  const gewinn = (ak: string, personen = [person()]): number => zahlen(rechne({ ...bestand({ anschaffungskosten: ak }), personen }), "privat").abzuege.steuernVerkaufsjahr - 612_000;
+  const gewinn = (ak: string, personen = [person({ steuersatzWechsel: "45" })]): number => zahlen(rechne({ ...bestand({ anschaffungskosten: ak }), personen }), "privat").abzuege.steuernVerkaufsjahr - 612_000;
   assert.deepEqual([gewinn("247700,01"), gewinn("247700,00")], [0, 45_000]);
   // Zu zweit hat jeder seine Grenze: 2 × 999,99 frei, 2 × 1.000 nicht
   const halb = { privat: "50", gbr: "50", firma: "50" };
-  const beide = [person({ anteile: halb }), person({ name: "B (erfunden)", anteile: halb })];
+  const beide = [person({ steuersatzWechsel: "45", anteile: halb }), person({ name: "B (erfunden)", steuersatzWechsel: "45", anteile: halb })];
   assert.deepEqual([gewinn("246700,02", beide), gewinn("246700,00", beide)], [0, 90_000]);
 });
 
@@ -249,7 +251,7 @@ test("Ferienwohnung: Verluste sparen privat nur mit anderen Einkünften Steuern,
 });
 
 test("Ferienwohnung: Was nicht geht, bricht ab", () => {
-  for (const k of Object.keys(FEWO_VERGLEICH_AUSSCHLUESSE)) bricht({ ausschluss: { [k]: true } }, /Nicht unterstützt: /);
+  for (const k of Object.keys(FEWO_VERGLEICH_AUSSCHLUESSE)) bricht({ ausschluss: { [k]: true } }, /Diesen Fall rechnet das Programm nicht: /);
   bricht({ startjahr: 2026 }, /2026/);
   bricht({ jahre: 41 }, /jahre/);
   bricht({ verkauf: { vertrag: "2028-01-01" } }, /im letzten Jahr der Rechnung liegen, also 2027/);
@@ -332,7 +334,105 @@ test("Ferienwohnung: Die Kippgrenze nennt keine, eine und mehrere Grenzen und wa
   const text = (name: string): string => beispiel.kippgrenzen.find((k) => k.name === name)!.text.join(" ");
   assert.match(text("GmbH"), /Einnahmen: keine Grenze/);
   assert.match(text("GbR"), /Einnahmen: eine Grenze .* Ab rund 27\.500 €/);
-  assert.match(text("UG mit Kürzung"), /2 Grenzen.*bei 9 bis 10 Jahren lässt UG mit Kürzung mehr übrig/);
+  assert.match(text("UG mit Kürzung"), /3 Grenzen, bei 1 Jahr lässt dieser Weg mehr übrig.*bei 9 bis 10 Jahren lässt dieser Weg mehr übrig/);
   const gehoert = berechneFerienwohnungsvergleich(readFileSync(new URL("../../../beispiel/ferienwohnungsvergleich-bestand-2027.json", import.meta.url), "utf8"));
   assert.match(gehoert.kippgrenzen.find((k) => k.name === "GmbH")!.text.join(" "), /Nicht verglichen: 13 bis 40 Jahre/);
+});
+
+test("Ferienwohnung: Kommt am Ende weniger zurück als eingezahlt, zählt der Verlust der Anteile zu 60 %", () => {
+  const faellt = { verkauf: { wertentwicklung: "0" } };
+  const g = zahlen(rechne(faellt), "gmbh");
+  // 11.050 laufend und 190.000 − 220.000 + 4.950 = −25.050 aus dem Verkauf: keine Steuer
+  // 30.000 − 8.000 − 5.000 − 2.000 + 190.000 + 9.000 − 98.000 = 116.000, gezahlt 132.000. Verlust 16.000 × 60 % × 40 % = 3.840
+  assert.deepEqual([g.anteilsverlust, g.abzuege.verlustAnteile, g.abzuege.steuerAuszahlung, g.plusCent], [{ verlustCent: 1_600_000, gespartCent: 384_000, nichtGerechnetCent: 0 }, -384_000, 0, -1_216_000]);
+  assert.match(rechne(faellt).hinweise.join(" "), /Verlust eurer Anteile: .*GmbH 3\.840,00 €/);
+  // Es zählt der Satz bei der Auszahlung, mit Soli 3.840 + 211,20
+  assert.equal(zahlen(rechne({ ...faellt, personen: [person({ steuersatz: "10", steuersatzVerkauf: "10", solidaritaetszuschlag: true })] }), "gmbh").anteilsverlust!.gespartCent, 405_120);
+  // Mit Gewinn am Ende gibt es keinen Verlust
+  assert.equal(zahlen(rechne(), "gmbh").anteilsverlust, null);
+  // Vorher ausgeschüttet: Jahr 1 zahlt 11.314,62 aus. Jahr 2: 16.050 + 162.000 − 220.000 + 9.900 = −32.050, so viel fehlt auch am Ende
+  const vorher = zahlen(rechne({ jahre: 2, kredit: ohneKredit, verkauf: { vertrag: "2028-12-01", wertentwicklung: "-10", kosten: "0" }, gmbh: { gruendungskosten: "0,00" } }), "gmbh");
+  assert.deepEqual([vorher.abzuege.steuerAuszahlung, vorher.anteilsverlust], [271_551, { verlustCent: 3_205_000, gespartCent: 769_200, nichtGerechnetCent: 0 }]);
+});
+
+test("Ferienwohnung: Der Verlust der Anteile zählt ab 1 % und nur mit anderen Einkünften, sonst steht es da", () => {
+  const zwei = (a: string, b: string): Felder => ({ verkauf: { wertentwicklung: "0" }, personen: [person({ anteile: { privat: "100", gbr: "100", firma: a } }), person({ name: "B (erfunden)", anteile: { privat: "0", gbr: "0", firma: b }, steuersatzAusschuettung: "20" })] });
+  // 1 %: 15.840 × 60 % × 40 % = 3.801,60 und 160 × 60 % × 20 % = 19,20
+  assert.deepEqual(zahlen(rechne(zwei("99", "1")), "gmbh").anteilsverlust, { verlustCent: 1_600_000, gespartCent: 382_080, nichtGerechnetCent: 0 });
+  // 0,99 %: 15.841,60 × 60 % × 40 % = 3.801,98, und 158,40 fehlen
+  const knapp = rechne(zwei("99,01", "0,99"));
+  assert.deepEqual(zahlen(knapp, "gmbh").anteilsverlust, { verlustCent: 1_600_000, gespartCent: 380_198, nichtGerechnetCent: 15_840 });
+  assert.match(knapp.ergebnis.join(" "), /UG und GmbH: Ihr bekommt am Ende weniger zurück.*nicht für alle eingerechnet, weil jemand weniger als 1 %/);
+
+  const ohne = rechne({ verkauf: { wertentwicklung: "0" }, verlusteVerrechenbar: false });
+  assert.deepEqual([zahlen(ohne, "gmbh").anteilsverlust, zahlen(ohne, "gmbh").plusCent], [{ verlustCent: 1_600_000, gespartCent: 0, nichtGerechnetCent: 1_600_000 }, -1_600_000]);
+  assert.match(ohne.ergebnis.join(" "), /nicht eingerechnet, weil „verlusteVerrechenbar“ false ist/);
+  const k = ohne.kippgrenzen.find((x) => x.name === "GmbH")!;
+  assert.ok(k.verlustFehlt.jahre.includes(1) && k.verlustFehlt.einnahmen!.bisCent >= 3_210_000);
+  assert.match(k.text.at(-1)!, /Verlust eurer Anteile an Steuern sparen kann: bei Einnahmen zwischen .* und bei 1/);
+  assert.doesNotMatch(rechne({ verkauf: { wertentwicklung: "0" } }).kippgrenzen.map((x) => x.text.join(" ")).join(" "), /Nicht eingerechnet ist/);
+});
+
+const beispiel = (name: string): Felder => JSON.parse(readFileSync(new URL(`../../../beispiel/${name}.json`, import.meta.url), "utf8")) as Felder;
+const mit = (b: Felder, feld: string, neu: Felder): Felder => ({ ...(b[feld] as Felder), ...neu });
+
+test("Ferienwohnung: Der erste Satz nennt Wege, die nicht gerechnet sind", () => {
+  const b = beispiel("ferienwohnungsvergleich-bestand-2027");
+  // Samstag, 17.05.2036: Privat und GbR fallen aus
+  const v = berechneFerienwohnungsvergleich(JSON.stringify({ ...b, kredit: mit(b, "kredit", { betrag: "0.00" }), bestand: mit(b, "bestand", { vertrag: "2026-05-17" }), verkauf: mit(b, "verkauf", { vertrag: "2036-05-18" }) }));
+  assert.match(v.ergebnis[0]!, /^Nicht gerechnet und deshalb nicht verglichen: Privat und GbR\. Dort kann auch mehr übrig bleiben/);
+  assert.match(v.ergebnis[1]!, /am meisten übrig: UG, .* mehr als GmbH/);
+  // Wer allein ist und „gbr“ auf null setzt, vermisst keine GbR
+  assert.match(rechne().ergebnis[0]!, /^Mit diesen Zahlen/);
+});
+
+test("Ferienwohnung: Das Ergebnis sagt, wenn die offene Kürzung die Reihenfolge dreht", () => {
+  const b = beispiel("ferienwohnungsvergleich-2027");
+  const eine = { ...(b["personen"] as Felder[])[0], anteile: { privat: "100", gbr: "100", firma: "100" }, steuersatz: "42", steuersatzVerkauf: "42", steuersatzAusschuettung: "42" };
+  const v = berechneFerienwohnungsvergleich(JSON.stringify({ ...b, jahre: 8, einnahmen: mit(b, "einnahmen", { gaeste: "60000.00" }), verkauf: mit(b, "verkauf", { vertrag: "2034-11-20" }), personen: [eine], gbr: null, auszahlung: "am-ende" }));
+  assert.match(v.ergebnis[0]!, /^Mit diesen Zahlen und ohne erweiterte Kürzung lässt am meisten übrig: Privat/);
+  assert.match(v.ergebnis[1]!, /offenen Frage: .*erweiterte Kürzung bei der Gewerbesteuer, liegt UG vorn\./);
+  assert.match(v.ergebnis[1]!, /GmbH lässt dann 3\.956,41 € mehr übrig als Privat, ohne sie 23\.830,89 € weniger als Privat\./);
+  assert.doesNotMatch(berechneFerienwohnungsvergleich(JSON.stringify(b)).ergebnis.join(" "), /offenen Frage/);
+});
+
+test("Ferienwohnung gehört schon: Für den Wechsel zählt der Steuersatz dieses Jahres", () => {
+  const saetze = (felder: Felder): Felder => ({ ...bestand(), personen: [person(felder)] });
+  const v = rechne(saetze({ steuersatzWechsel: "42", steuersatzVerkauf: "20" }));
+  // Wechsel 38.000 × 42 % = 15.960. Der private Verkauf 68.700 × 20 % = 13.740 nimmt den anderen Satz
+  assert.deepEqual([zahlen(v, "gmbh").abzuege.steuerWechsel, zahlen(v, "privat").abzuege.steuernVerkaufsjahr], [1_596_000, 612_000 + 1_374_000]);
+  bricht(saetze({}), /steuersatzWechsel/);
+  bricht(saetze({ steuersatzWechsel: "45,01" }), /„steuersatzWechsel“ liegt über 45 %/);
+  bricht({ personen: [person({ steuersatzWechsel: "42" })] }, /„steuersatzWechsel“ gehört nur in die Datei, wenn die Wohnung schon euch gehört/);
+});
+
+test("Ferienwohnung ganz geerbt oder geschenkt: Es zählen die Werte des Vorgängers", () => {
+  // Kauf der Eltern am 03.03.2001: Die zehn Jahre sind vorbei, der Wechsel und der private Verkauf bleiben frei
+  const geerbt = rechne(bestand({ erwerb: "erbschaft", vertrag: "2001-03-03" }));
+  assert.deepEqual([zahlen(geerbt, "gmbh").abzuege.steuerWechsel, zahlen(geerbt, "privat").verkauf.steuerpflichtig], [0, false]);
+  assert.match(geerbt.hinweise.join(" "), /Die Wohnung ist geerbt: .*zuletzt gekauft hat, nicht der Wert bei der Erbschaft/);
+  // Kauf des Vorgängers 2018: dieselbe Steuer, als hätte man selbst gekauft
+  const geschenkt = rechne(bestand({ erwerb: "schenkung" }));
+  assert.deepEqual([zahlen(geschenkt, "privat"), zahlen(geschenkt, "gmbh")], [zahlen(rechne(bestand()), "privat"), zahlen(rechne(bestand()), "gmbh")]);
+  // Beide zusammen schreiben höchstens 135.000 ab: Es bleiben 1.000. 30.000 − 7.000 − 4.000 − 1.000 − 1.000 = 17.000
+  assert.equal(zahlen(rechne(bestand({ erwerb: "erbschaft", vertrag: "1976-03-03", bisherAbgeschrieben: "134000,00", davonAbgezogen: "134000,00" })), "privat").gewinnErstesJahrCent, 1_700_000);
+  bricht({ ...bestand({ erwerb: "schenkung" }), ausschluss: { teilweiseGeschenktOderGeerbt: true } }, /nur zum Teil geschenkt oder geerbt/);
+  bricht(bestand({ erwerb: undefined }), /erwerb/);
+});
+
+test("Ferienwohnung: Kleinunternehmer mit eigener Nutzung bekommen keinen Rat, der auch abbricht", () => {
+  const felder = { umsatzsteuer: klein, einnahmen: { gaeste: "32000,00" }, nutzung: { selbstnutzung: "jederzeit", vermietet: 200, selbst: 50, leer: 115 }, gewinnabsicht: "positiv", eigeneMiete: { angemessen: "2600,00", gezahlt: "2600,00" } };
+  bricht(felder, /32\.000,00 €.*Normale Umsatzsteuer zusammen mit eigener Nutzung rechnet das Programm auch nicht/);
+  assert.throws(() => rechne(felder), (f: Error) => !f.message.includes("Trag unter"));
+  bricht({ umsatzsteuer: klein, einnahmen: { gaeste: "32000,00" } }, /Trag unter „umsatzsteuer“ für diesen Weg „regelbesteuert“ ein/);
+});
+
+test("Ferienwohnung: Die Kippgrenze sagt, warum die Suche endet, und findet einen Wechsel gleich nach einer Lücke", () => {
+  const text = rechne({ umsatzsteuer: klein, einnahmen: { gaeste: "20000,00" } }).kippgrenzen[0]!.text.join(" ");
+  assert.match(text, /Über 25\.000 € Einnahmen ist nichts verglichen: Privat geht dann nicht\. Mit 25\.001,00 € Umsatz im Jahr 2027 .*Grenze für Kleinunternehmer/);
+  assert.doesNotMatch(rechne().kippgrenzen[0]!.text.join(" "), /nichts verglichen/);
+  // Schritte von 1.000 €. Bis 1.249 € geht nichts, bis 1.500 € liegt der Weg vorn, danach Privat
+  const d = { einnahmen: { gaeste: 4_000_000, davon19: 0, entwicklung: 0 }, kosten: { gaeste: { netto: 0, umsatzsteuer: 0 } } } as unknown as Ferienwohnungsvergleichsdatei;
+  const abstand = (x: Ferienwohnungsvergleichsdatei): number | null => (x.einnahmen.gaeste < 125_000 ? null : x.einnahmen.gaeste <= 150_000 ? 1 : -1);
+  assert.deepEqual(sucheNachEinnahmen(d, abstand, 1e12), [{ von: 125_000, bis: 150_000, mehrAls: 1 }, { von: 150_100, bis: 16_000_000, mehrAls: -1 }] satisfies Abschnitt[]);
 });

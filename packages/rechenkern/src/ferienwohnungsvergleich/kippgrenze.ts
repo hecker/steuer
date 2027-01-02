@@ -45,6 +45,9 @@ function halbiere(gut: number, schlecht: number, passt: (euro: number) => boolea
   return a;
 }
 
+/** So weit sucht das Programm, auf volle Euro abgerundet */
+export const sucheBis = (d: Datei, hoechstens: Cent): Cent => Math.trunc(Math.min(d.einnahmen.gaeste * EINNAHMEN_FAKTOR, hoechstens) / EURO) * EURO;
+
 /** Abschnitte nach Einnahmen von Gästen im ersten Jahr, in Cent. Lücken, in denen sich nichts vergleichen lässt, fehlen. */
 export function sucheNachEinnahmen(d: Datei, abstand: Abstand, hoechstens: Cent): Abschnitt[] {
   const merke = new Map<number, Vorsprung | null>();
@@ -55,7 +58,7 @@ export function sucheNachEinnahmen(d: Datei, abstand: Abstand, hoechstens: Cent)
     }
     return merke.get(euro)!;
   };
-  const ende = Math.trunc(Math.min(d.einnahmen.gaeste * EINNAHMEN_FAKTOR, hoechstens) / EURO);
+  const ende = sucheBis(d, hoechstens) / EURO;
   const punkte = [...new Set([...Array.from({ length: EINNAHMEN_SCHRITTE + 1 }, (_, i) => Math.round((ende * i) / EINNAHMEN_SCHRITTE)), Math.trunc(d.einnahmen.gaeste / EURO)])].sort((a, b) => a - b);
   const abschnitte: Abschnitt[] = [];
   let offen: { von: number; stand: Vorsprung } | null = null;
@@ -72,7 +75,15 @@ export function sucheNachEinnahmen(d: Datei, abstand: Abstand, hoechstens: Cent)
     }
     const davor = bei(vorher);
     if (davor === jetzt) return;
-    if (davor === null) offen = { von: halbiere(p, vorher, (e) => bei(e) !== null), stand: jetzt! };
+    if (davor === null) {
+      const rand = halbiere(p, vorher, (e) => bei(e) !== null);
+      offen = { von: rand, stand: bei(rand)! };
+      if (bei(rand) !== jetzt) {
+        const wechsel = halbiere(rand, p, (e) => bei(e) !== jetzt);
+        schliesse(wechsel);
+        offen = { von: wechsel + 1, stand: jetzt! };
+      }
+    }
     else if (jetzt === null) {
       const rand = halbiere(vorher, p, (e) => bei(e) !== null);
       if (bei(rand) !== davor) {

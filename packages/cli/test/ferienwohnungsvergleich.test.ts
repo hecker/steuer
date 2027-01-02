@@ -15,6 +15,10 @@ test("Ferienwohnungsvergleich: Ausgabe für den Kauf", async () => {
   assert.match(text, /Kippgrenze: Ab wann[\s\S]*GbR:\n {2}- Einnahmen: eine Grenze/);
   assert.match(text, /keine Empfehlung und keine Prognose/);
   assert.match(text, /Nicht beschlossen, nicht eingerechnet/);
+  // Das Ergebnis steht ganz oben, gleiche Kippgrenzen stehen zusammen, der Rest nur in der Ausgabe mit --json
+  assert.match(text.split("\n")[3]!, /^Mit diesen Zahlen lässt am meisten übrig/);
+  assert.match(text, /\nUG, GmbH:\n/);
+  assert.ok(text.split("\n").length < 90);
 });
 
 test("Ferienwohnungsvergleich: Ausgabe, wenn die Wohnung schon gehört, und als JSON dieselben Zahlen", async () => {

@@ -24,6 +24,7 @@ export const ABZUEGE = {
   steuernLaufend: "Steuern vor dem Verkaufsjahr",
   steuernVerkaufsjahr: "Steuern im Verkaufsjahr",
   steuerAuszahlung: "Einkommensteuer auf die Auszahlung an euch",
+  verlustAnteile: "Einkommensteuer auf den Verlust eurer Anteile (Minus: gespart)",
 } as const;
 export type Abzug = keyof typeof ABZUEGE;
 
@@ -46,6 +47,11 @@ export interface Wegzahlen {
   gewerbesteuerCent: Cent;
   /** Nur UG und GmbH: Wer fährt mit dem Antrag auf das Teileinkünfteverfahren besser? */
   antrag: { name: string; mitAntrag: boolean | null }[];
+  /**
+   * Nur UG und GmbH, wenn am Ende weniger zurückkommt als eingezahlt: Verlust nach § 17 Abs. 4 EStG, sonst null.
+   * `nichtGerechnetCent` ist der Teil des Verlusts, dessen Steuerersparnis fehlt.
+   */
+  anteilsverlust: { verlustCent: Cent; gespartCent: Cent; nichtGerechnetCent: Cent } | null;
   /** Überschuss oder Gewinn im ersten Jahr vor Steuern */
   gewinnErstesJahrCent: Cent;
 }
@@ -95,7 +101,7 @@ function rechneBetrieb(d: Datei, art: Umsatzsteuerart, weitererUmsatz: readonly 
       const umsatz = x + weitererUmsatz[i]!;
       // Im ersten Jahr gilt die niedrige Grenze schon im laufenden Jahr, danach sperrt ein Jahr darüber das nächste.
       const grenze = i === 0 || i < jahre - 1 ? vorjahr : laufend;
-      if (umsatz > grenze) throw new SteuernFehler(`Mit ${alsText(umsatz)} Umsatz im Jahr ${d.startjahr + i} liegt ihr über der Grenze für Kleinunternehmer von ${alsText(grenze)} (§ 19 Abs. 1 UStG). Ein Wechsel mitten in der Rechnung wird nicht unterstützt. Trag unter „umsatzsteuer“ für diesen Weg „regelbesteuert“ ein.`);
+      if (umsatz > grenze) throw new SteuernFehler(`Mit ${alsText(umsatz)} Umsatz im Jahr ${d.startjahr + i} liegt ihr über der Grenze für Kleinunternehmer von ${alsText(grenze)} (§ 19 Abs. 1 UStG). ${d.nutzung.selbstnutzung === "keine" ? "Ein Wechsel mitten in der Rechnung wird nicht unterstützt. Trag unter „umsatzsteuer“ für diesen Weg „regelbesteuert“ ein." : "Normale Umsatzsteuer zusammen mit eigener Nutzung rechnet das Programm auch nicht."}`);
     });
   } else if (d.nutzung.selbstnutzung !== "keine") {
     throw new SteuernFehler(`Eigene Nutzung zusammen mit normaler Umsatzsteuer wird nicht unterstützt. Vorsteuer und Miete müssten dann geteilt und geprüft werden (§ 15 Abs. 1b und § 10 Abs. 5 UStG).`);
@@ -147,8 +153,8 @@ const gebaeudesatz = (d: Datei, betriebsvermoegen: boolean, g: Grundlagen): numb
   (betriebsvermoegen && d.gebaeude.bauantragNachMaerz1985 ? g.w.wert("afaBetrieb") : linearerSatz(g.vermietung, d.gebaeude.fertigstellungsjahr));
 
 /** Steuer auf einen Gewinn aus privaten Verkäufen, je Person mit eigener Freigrenze */
-const verkaufssteuer = (gewinne: readonly Cent[], personen: readonly Vergleichsperson[], g: Grundlagen): Cent =>
-  summe(gewinne.map((x, i) => (x >= g.w.wert("freigrenzeVerkauf") ? persoenlicheSteuer(x, personen[i]!.steuersatzVerkauf, personen[i]!.solidaritaetszuschlag, g.saetze) : 0)));
+const verkaufssteuer = (gewinne: readonly Cent[], personen: readonly Vergleichsperson[], satz: (p: Vergleichsperson) => Prozent, g: Grundlagen): Cent =>
+  summe(gewinne.map((x, i) => (x >= g.w.wert("freigrenzeVerkauf") ? persoenlicheSteuer(x, satz(personen[i]!), personen[i]!.solidaritaetszuschlag, g.saetze) : 0)));
 
 /** Privat und GbR: Die Wohnung zählt anteilig zu den Personen, nur beim Gewerbe kommt Gewerbesteuer dazu. */
 export function rechnePersonen(d: Datei, weg: "privat" | "gbr", g: Grundlagen): Wegzahlen {
@@ -180,7 +186,7 @@ export function rechnePersonen(d: Datei, weg: "privat" | "gbr", g: Grundlagen): 
   const frist = gewerbe ? null : zehnjahresfrist(lage.vertrag, d.verkauf.vertrag, g.w.wert("haltefristJahre"));
   const gewinnteile = verteile(verkaufsgewinn, anteile);
   const steuerVerkauf = frist
-    ? (frist.steuerpflichtig ? verkaufssteuer(gewinnteile, personen, g) : 0)
+    ? (frist.steuerpflichtig ? verkaufssteuer(gewinnteile, personen, (p) => p.steuersatzVerkauf, g) : 0)
     : summe(gewinnteile.map((x, i) => persoenlicheSteuer(x, personen[i]!.steuersatzVerkauf, personen[i]!.solidaritaetszuschlag, g.saetze)));
   if (gewerbe && verkaufsgewinn < 0 && !d.verlusteVerrechenbar) throw new SteuernFehler(`Der Verkauf bringt einen Verlust von ${alsText(-verkaufsgewinn)}, und „verlusteVerrechenbar“ ist false. Wie ein Verlust in andere Jahre wandert, rechnet das Programm hier nicht.`);
 
@@ -217,10 +223,10 @@ export function rechnePersonen(d: Datei, weg: "privat" | "gbr", g: Grundlagen): 
     eingezahltCent: konto.eingezahlt, nachgelegtCent: konto.eingezahlt - anfang, privatGezahltCent: 0, amEndeCent: konto.stand, plusCent: konto.stand - konto.eingezahlt,
     abzuege: {
       uebergang: nebenkosten, steuerWechsel: 0, zinsen: summe(kredit.map((k) => k.zinsenCent)), umsatzsteuer: b.umsatzsteuerCent, verwaltung: gruendung + summe(verwaltung),
-      steuernLaufend: summe(steuern.slice(0, -1)), steuernVerkaufsjahr: steuern.at(-1)! + steuerVerkauf, steuerAuszahlung: 0,
+      steuernLaufend: summe(steuern.slice(0, -1)), steuernVerkaufsjahr: steuern.at(-1)! + steuerVerkauf, steuerAuszahlung: 0, verlustAnteile: 0,
     },
     grunderwerbsteuerCent: steuerKauf, abschreibungssatz: satz, verkaufsgewinnCent: verkaufsgewinn, verkauf: { steuerpflichtig: frist?.steuerpflichtig ?? true, steuerfreiAb: frist?.steuerfreiAb ?? null },
-    gewerbesteuerCent: gewerbesteuern, antrag: [], gewinnErstesJahrCent: gewinne[0]!,
+    gewerbesteuerCent: gewerbesteuern, antrag: [], anteilsverlust: null, gewinnErstesJahrCent: gewinne[0]!,
   };
 }
 
@@ -236,6 +242,21 @@ function auszahlungssteuer(laufend: readonly Cent[], schluss: Cent, d: Datei, g:
     return { steuer: Math.min(ohne, mit), antrag: { name: p.name, mitAntrag: mit < ohne } };
   });
   return { steuerCent: summe(jePerson.map((x) => x.steuer)), antrag: jePerson.filter((_, i) => anteile[i]! > 0).map((x) => x.antrag) };
+}
+
+/**
+ * Bekommt ihr am Ende weniger zurück als eingezahlt, zählt der Verlust zum Teil mit dem eigenen Satz (§ 17 Abs. 4 und § 3c Abs. 2 EStG).
+ * Die Sperre nach § 17 Abs. 2 Satz 6 EStG trifft hier nicht: Alle sind seit der Gründung mit gleichem Anteil dabei.
+ */
+function anteilsverlust(verlust: Cent, d: Datei, g: Grundlagen): Wegzahlen["anteilsverlust"] {
+  if (verlust <= 0) return null;
+  const teile = verteile(verlust, d.personen.map((p) => p.anteile.firma));
+  const zaehlt = d.personen.map((p) => d.verlusteVerrechenbar && p.anteile.firma >= g.w.wert("anteilsverlustBeteiligung") * EIN_PROZENT);
+  return {
+    verlustCent: verlust,
+    gespartCent: summe(d.personen.map((p, i) => (zaehlt[i] ? -persoenlicheSteuer(-anteil(teile[i]!, g.w.wert("anteilsverlustTeil"), 100), p.steuersatzAusschuettung, p.solidaritaetszuschlag, g.saetze) : 0))),
+    nichtGerechnetCent: summe(teile.filter((_, i) => !zaehlt[i])),
+  };
 }
 
 export function rechneFirma(d: Datei, weg: "ug" | "gmbh", kuerzung: Kuerzung, g: Grundlagen): Wegzahlen {
@@ -260,7 +281,7 @@ export function rechneFirma(d: Datei, weg: "ug" | "gmbh", kuerzung: Kuerzung, g:
     kreditkosten = u.kreditkosten;
     // Auch die Einbringung gegen neue Anteile ist ein Verkauf, nämlich ein Tausch. Der Preis ist hier immer der Marktwert.
     if (zehnjahresfrist(lage.vertrag, u.vertrag, g.w.wert("haltefristJahre")).steuerpflichtig) {
-      steuerWechsel = verkaufssteuer(verteile(summe([lage.marktwert, -lage.anschaffungskosten, lage.davonAbgezogen]), personen.map((p) => p.anteile.privat)), personen, g);
+      steuerWechsel = verkaufssteuer(verteile(summe([lage.marktwert, -lage.anschaffungskosten, lage.davonAbgezogen]), personen.map((p) => p.anteile.privat)), personen, (p) => p.steuersatzWechsel!, g);
     }
   }
   const [angemessen, gezahlt] = [d.eigeneMiete?.angemessen ?? 0, d.eigeneMiete?.gezahlt ?? 0].map((x) => reihe(x, d.kosten.entwicklung, jahre)) as [Cent[], Cent[]];
@@ -296,17 +317,18 @@ export function rechneFirma(d: Datei, weg: "ug" | "gmbh", kuerzung: Kuerzung, g:
   // Erst der Gewinn, dann die Einlagen (§ 27 Abs. 1 Satz 3 KStG).
   const schluss = Math.max(konto.stand - konto.eingezahlt, 0);
   const auszahlung = auszahlungssteuer(ausgezahlt.map((x, j) => x + verdeckt[j]!), schluss, d, g);
-  const amEnde = summe([konto.stand, ...ausgezahlt, -auszahlung.steuerCent]);
+  const verlust = anteilsverlust(konto.eingezahlt - konto.stand, d, g);
+  const amEnde = summe([konto.stand, ...ausgezahlt, -auszahlung.steuerCent, verlust?.gespartCent ?? 0]);
   const privatGezahlt = summe([steuerWechsel, kreditkosten, ...gezahlt]);
   const steuern = verlauf.map((j: Firmenjahr) => j.koerperschaftsteuerCent + j.solidaritaetszuschlagCent + j.gewerbesteuerCent);
   return {
     eingezahltCent: konto.eingezahlt, nachgelegtCent: konto.eingezahlt - anfang, privatGezahltCent: privatGezahlt, amEndeCent: amEnde, plusCent: amEnde - konto.eingezahlt - privatGezahlt,
     abzuege: {
       uebergang: uebergang + kreditkosten, steuerWechsel, zinsen: summe(verlauf.map((j) => j.zinsenCent)), umsatzsteuer: b.umsatzsteuerCent, verwaltung: f.gruendungskosten + summe(verwaltung),
-      steuernLaufend: summe(steuern.slice(0, -1)), steuernVerkaufsjahr: steuern.at(-1)!, steuerAuszahlung: auszahlung.steuerCent,
+      steuernLaufend: summe(steuern.slice(0, -1)), steuernVerkaufsjahr: steuern.at(-1)!, steuerAuszahlung: auszahlung.steuerCent, verlustAnteile: 0 - (verlust?.gespartCent ?? 0),
     },
     grunderwerbsteuerCent: grunderwerb, abschreibungssatz: satz, verkaufsgewinnCent: verkaufsgewinn, verkauf: { steuerpflichtig: true, steuerfreiAb: null },
-    gewerbesteuerCent: summe(verlauf.map((j) => j.gewerbesteuerCent)), antrag: auszahlung.antrag, gewinnErstesJahrCent: verlauf[0]!.einkommenCent - (jahre === 1 ? verkaufsgewinn : 0),
+    gewerbesteuerCent: summe(verlauf.map((j) => j.gewerbesteuerCent)), antrag: auszahlung.antrag, anteilsverlust: verlust, gewinnErstesJahrCent: verlauf[0]!.einkommenCent - (jahre === 1 ? verkaufsgewinn : 0),
   };
 }
 

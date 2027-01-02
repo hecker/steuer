@@ -17,9 +17,10 @@ export const FEWO_VERGLEICH_AUSSCHLUESSE = {
   firmaAlsGesellschafter: "Eine Firma oder Holding ist an der GbR, UG oder GmbH beteiligt",
   andereAbschreibung: IMMOBILIEN_AUSSCHLUESSE.andereAbschreibung,
   grosseArbeiten: IMMOBILIEN_AUSSCHLUESSE.grosseArbeiten,
-  kaufVonNahestehenden: "Nur beim Kauf: Verkäufer bist du selbst, deine Firma oder Angehörige",
-  geschenktOderGeerbt: "Nur wenn die Wohnung schon dir gehört: Sie wurde ganz oder zum Teil geschenkt oder geerbt, oder aus einem Betrieb entnommen",
-  selbstGebaut: "Nur wenn die Wohnung schon dir gehört: Du hast selbst gebaut, ausgebaut oder nach dem Kauf erweitert",
+  kaufVonNahestehenden: "Kauf von dir selbst, von deiner Firma oder von Angehörigen",
+  teilweiseGeschenktOderGeerbt: "Die Wohnung, die schon dir gehört, wurde nur zum Teil geschenkt oder geerbt, oder es gab dafür eine Gegenleistung: eine Zahlung, auch an Geschwister, einen übernommenen Kredit, einen Nießbrauch oder ein Wohnrecht",
+  ausBetrieb: "Die Wohnung, die schon dir gehört, kam bei dir oder beim Vorgänger aus einem Betrieb",
+  selbstGebaut: "Die Wohnung, die schon dir gehört, hast du oder der Vorgänger selbst gebaut, ausgebaut oder nach dem Kauf erweitert",
   kreditVonNahestehenden: IMMOBILIEN_AUSSCHLUESSE.kreditVonNahestehenden,
   grundstueckshandel: IMMOBILIEN_AUSSCHLUESSE.grundstueckshandel,
   kirchensteuer: IMMOBILIEN_AUSSCHLUESSE.kirchensteuer,
@@ -44,6 +45,8 @@ export const FEWO_VERGLEICH_NICHT_UNTERSTUETZT: readonly string[] = [
 ];
 
 export const AUSGANGSLAGEN = ["kauf", "bestand"] as const;
+/** Ganz geschenkt oder geerbt: Es zählen Vertrag, Kosten und Abschreibung dessen, der zuletzt gekauft hat. */
+export const ERWERBE = ["kauf", "schenkung", "erbschaft"] as const;
 export const UEBERTRAGUNGSARTEN = ["verkauf", "einbringung"] as const;
 export const AUSZAHLUNGEN = ["jaehrlich", "am-ende"] as const;
 export const EINORDNUNGEN = ["vermietung", "gewerbe"] as const;
@@ -59,6 +62,8 @@ export interface Vergleichsperson {
   name: string;
   anteile: { privat: Prozent; gbr: Prozent; firma: Prozent };
   steuersatz: Prozent; steuersatzVerkauf: Prozent; steuersatzAusschuettung: Prozent;
+  /** Im Jahr des Wechsels in die Firma. null: Die Wohnung wird erst gekauft */
+  steuersatzWechsel: Prozent | null;
   solidaritaetszuschlag: boolean; freierPauschbetrag: Cent;
 }
 
@@ -67,7 +72,7 @@ export interface Ferienwohnungsvergleichsdatei {
   lage:
     | { art: "kauf"; kaufpreis: Cent; vertrag: Tag; nebenkosten: Cent; grunderwerbsteuersatz: Prozent; gebaeudeanteil: Prozent }
     | {
-      art: "bestand"; vertrag: Tag; anschaffungskosten: Cent; gebaeudekosten: Cent;
+      art: "bestand"; erwerb: (typeof ERWERBE)[number]; vertrag: Tag; anschaffungskosten: Cent; gebaeudekosten: Cent;
       /** Abschreibung bis zum Beginn der Rechnung, und was davon die Steuer gemindert hat */
       bisherAbgeschrieben: Cent; davonAbgezogen: Cent;
       marktwert: Cent; gebaeudeanteil: Prozent;

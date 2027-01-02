@@ -12,7 +12,7 @@ import { steuersatz } from "../immobilienvergleich/lesen.ts";
 import { FEWO_UMSATZSTEUER, GEWERBE_MERKMALE, GEWINNABSICHT, type GewerbeMerkmal, MERKMAL_ANTWORTEN } from "../vermietung/ferienwohnung-format.ts";
 import { leseNutzung } from "../vermietung/ferienwohnung-lesen.ts";
 import {
-  AUSGANGSLAGEN, AUSZAHLUNGEN, EINORDNUNGEN, FERIENWOHNUNGSVERGLEICH_FORMAT, FEWO_VERGLEICH_AUSSCHLUESSE, type Ferienwohnungsvergleichsdatei, type FewoVergleichAusschluss, type Firmenangaben, type NettoUndSteuer, UEBERTRAGUNGSARTEN, type Vergleichsperson,
+  AUSGANGSLAGEN, AUSZAHLUNGEN, EINORDNUNGEN, ERWERBE, FERIENWOHNUNGSVERGLEICH_FORMAT, FEWO_VERGLEICH_AUSSCHLUESSE, type Ferienwohnungsvergleichsdatei, type FewoVergleichAusschluss, type Firmenangaben, type NettoUndSteuer, UEBERTRAGUNGSARTEN, type Vergleichsperson,
 } from "./format.ts";
 
 type Datei = Ferienwohnungsvergleichsdatei;
@@ -59,10 +59,10 @@ function leseLage(l: HoldingLeser, startjahr: number): Datei["lage"] {
     zumBeginn(a, lage.vertrag);
   } else {
     const werte = {
-      vertrag: a.tag("vertrag"), anschaffungskosten: hoechstens(a, "anschaffungskosten", a.groesserNull("anschaffungskosten")), gebaeudekosten: a.groesserNull("gebaeudekosten"),
+      erwerb: a.auswahl("erwerb", ERWERBE), vertrag: a.tag("vertrag"), anschaffungskosten: hoechstens(a, "anschaffungskosten", a.groesserNull("anschaffungskosten")), gebaeudekosten: a.groesserNull("gebaeudekosten"),
       bisherAbgeschrieben: a.positiv("bisherAbgeschrieben"), davonAbgezogen: a.positiv("davonAbgezogen"), marktwert: hoechstens(a, "marktwert", a.groesserNull("marktwert")), gebaeudeanteil: gebaeudeanteil(a),
     };
-    if (werte.vertrag >= tag(startjahr, 1, 1)) a.melde(`„vertrag“ ist der Tag, an dem du die Wohnung gekauft hast. Er muss vor dem 01.01.${startjahr} liegen.`);
+    if (werte.vertrag >= tag(startjahr, 1, 1)) a.melde(`„vertrag“ ist der Tag, an dem du die Wohnung gekauft hast, bei Schenkung oder Erbschaft der letzte Kauf davor. Er muss vor dem 01.01.${startjahr} liegen.`);
     if (werte.gebaeudekosten >= werte.anschaffungskosten) a.melde("„gebaeudekosten“ muss kleiner als „anschaffungskosten“ sein. Der Rest ist der Boden.");
     if (werte.bisherAbgeschrieben > werte.gebaeudekosten) a.melde("„bisherAbgeschrieben“ ist höher als „gebaeudekosten“.");
     if (werte.davonAbgezogen > werte.bisherAbgeschrieben) a.melde("„davonAbgezogen“ ist höher als „bisherAbgeschrieben“.");
@@ -96,17 +96,19 @@ function leseEinordnung(l: HoldingLeser, mindesthebesatz: number): Datei["gewerb
   return gewerbe;
 }
 
-function lesePersonen(l: HoldingLeser, hoechststeuersatz: number, pauschbetrag: number): Vergleichsperson[] {
+function lesePersonen(l: HoldingLeser, lage: Datei["lage"]["art"], hoechststeuersatz: number, pauschbetrag: number): Vergleichsperson[] {
   const personen = l.liste("personen", (p): Vergleichsperson => {
     const a = p.abschnitt("anteile", "personen, anteile");
     const person = {
       name: p.text("name"), anteile: { privat: a.prozent("privat", 100), gbr: a.prozent("gbr", 100), firma: a.prozent("firma", 100) },
       steuersatz: steuersatz(p, "steuersatz", 100), steuersatzVerkauf: steuersatz(p, "steuersatzVerkauf", 100), steuersatzAusschuettung: steuersatz(p, "steuersatzAusschuettung", 100),
+      steuersatzWechsel: lage === "bestand" ? steuersatz(p, "steuersatzWechsel", 100) : null,
       solidaritaetszuschlag: p.antwort("solidaritaetszuschlag"), freierPauschbetrag: p.positiv("freierPauschbetrag"),
     };
     a.unbekannteFelder();
-    for (const feld of ["steuersatz", "steuersatzVerkauf", "steuersatzAusschuettung"] as const) {
-      if (person[feld] > hoechststeuersatz * EIN_PROZENT) p.melde(`„${feld}“ liegt über ${hoechststeuersatz} %, dem höchsten Satz der Einkommensteuer nach geltendem Recht. Den Solidaritätszuschlag nicht einrechnen. Geplante Gesetze rechnet das Programm nicht.`);
+    if (lage === "kauf" && p.hat("steuersatzWechsel")) p.melde("„steuersatzWechsel“ gehört nur in die Datei, wenn die Wohnung schon euch gehört. Beim Kauf gibt es keinen Wechsel.");
+    for (const feld of ["steuersatz", "steuersatzVerkauf", "steuersatzAusschuettung", "steuersatzWechsel"] as const) {
+      if ((person[feld] ?? 0) > hoechststeuersatz * EIN_PROZENT) p.melde(`„${feld}“ liegt über ${hoechststeuersatz} %, dem höchsten Satz der Einkommensteuer nach geltendem Recht. Den Solidaritätszuschlag nicht einrechnen. Geplante Gesetze rechnet das Programm nicht.`);
     }
     if (person.freierPauschbetrag > pauschbetrag) p.melde(`„freierPauschbetrag“ darf höchstens ${alsText(pauschbetrag)} sein.`);
     return person;
@@ -184,7 +186,7 @@ export function leseFerienwohnungsvergleich(inhalt: string): Datei {
   v.unbekannteFelder();
 
   const verlusteVerrechenbar = l.antwort("verlusteVerrechenbar");
-  const personen = lesePersonen(l, ladeWissen("firmenverkauf", startjahr).wert("hoechststeuersatz"), saetze.wert("sparerPauschbetrag"));
+  const personen = lesePersonen(l, lage.art, ladeWissen("firmenverkauf", startjahr).wert("hoechststeuersatz"), saetze.wert("sparerPauschbetrag"));
   if (!l.hat("gbr")) l.melde("„gbr“ fehlt: Kosten der GbR, oder null, wenn sie nicht infrage kommt.");
   let gbr: Datei["gbr"] = null;
   if (l.roh("gbr") !== null) {
@@ -211,7 +213,7 @@ export function leseFerienwohnungsvergleich(inhalt: string): Datei {
   q.unbekannteFelder();
 
   const a = l.abschnitt("ausschluss");
-  const gruende = (Object.keys(FEWO_VERGLEICH_AUSSCHLUESSE) as FewoVergleichAusschluss[]).filter((f) => a.antwort(f)).map((f) => `Nicht unterstützt: ${FEWO_VERGLEICH_AUSSCHLUESSE[f]}`);
+  const gruende = (Object.keys(FEWO_VERGLEICH_AUSSCHLUESSE) as FewoVergleichAusschluss[]).filter((f) => a.antwort(f)).map((f) => `Diesen Fall rechnet das Programm nicht: ${FEWO_VERGLEICH_AUSSCHLUESSE[f]}. Bitte an eine Steuerberatung wenden.`);
   a.unbekannteFelder();
   l.unbekannteFelder();
   if (fehler.length + gruende.length > 0) throw new SteuernFehler([...fehler, ...gruende]);
