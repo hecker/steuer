@@ -108,7 +108,7 @@ Die App zeigt Schätzungen und offene Punkte ebenfalls. Den Kontoauszug sieht si
 
 ## 5. Voranmeldung vom KI-Programm eintragen lassen
 
-Kann dein KI-Programm einen Browser bedienen, kann es die Werte in das Formular der Umsatzsteuer-Voranmeldung eintragen. Danach liest es jede Kennzahl zurück und vergleicht sie mit dem Ergebnis. **Anmelden, prüfen und absenden tust du.** Andere Formulare füllst du von Hand aus. Den Ablauf gibt der [Skill zur Voranmeldung](../.agents/skills/umsatzsteuer-voranmeldung/SKILL.md) vor.
+Kann dein KI-Programm einen Browser bedienen, kann es die Werte in das Formular der Umsatzsteuer-Voranmeldung eintragen. Danach liest es jede Kennzahl zurück und vergleicht sie mit dem Ergebnis. **Anmelden, prüfen und absenden tust du.** Andere Formulare füllst du von Hand aus. Den Ablauf gibt der [Skill zur Voranmeldung](../.agents/skills/umsatzsteuer-voranmeldung/SKILL.md) vor. Kann dein KI-Programm das nicht, steht hier mehr zu einem [passenden Browser](browser.md).
 
 - **Noch nicht ausprobiert:** Mit dem echten Formular hat das noch niemand getestet.
 - **Dein KI-Anbieter sieht die Seite**, auch Namen und Steuernummer. Das KI-Programm muss dich vorher fragen.
