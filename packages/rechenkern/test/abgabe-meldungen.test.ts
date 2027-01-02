@@ -60,6 +60,8 @@ const KEINE_MELDUNG = [
   "nichtUnterstuetzt", "nachrichtlich", "altersentlastung", "anlageverzeichnis", "aveuer", "gwgVerzeichnis", "rechenweg", "buchungen", "gruende", "anhang", "schritte", "vorschriften", "passend", "kennzahlen", "hebtSichAuf", "erklaerung", "abweichend", "anteile", "abgaenge", "gemischteGeraete", "fahrzeuge", "beteiligungen",
   "kinder", "kinderzulagen", "pflichtgruende", "eintragungen", "zellen", "auslandsrechnungen", "voranmeldungen", "ausstehendeEinlagen", "verteilung", "typischeFehler", "stichtage", "weg", "antragsteller", "immobilien", "termine", "folgen",
   "verkaeufe", "fehlendeVorabjahre", "ausschuettungen", "ausland", "anrechnungen", "anrechnung", "annahmen", "rechnungen", "zukaeufe", "bewegungen", "abgegrenzt", "darlehen", "quellen", "arten", "einzeln", "anlagen", "auswahl",
+  // Namen der Formulare, z. B. „Anlage V-Sonstige“
+  "vermietungFormulare",
   // Teile davon stehen schon unter „offen“ und „hinweise“.
   "nichtZugeordnet", "gewinnhinweise",
   // Eine Liste von Maßnahmen, ohne Denkmal leer. Ihre Hinweise stehen unter „hinweise“.

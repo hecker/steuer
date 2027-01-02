@@ -30,7 +30,7 @@
 | **Anteilstausch: GmbH-Anteile zum Buchwert in die eigene Holding, mit Sperrfrist und jährlichem Nachweis** | Gründer, die ihre GmbH- oder UG-Anteile privat halten oder hielten, mit Holding in Deutschland | 2026, 2027 |
 | **Firmenverkauf: was nach Steuern bleibt, privat oder über die Holding, mit Prüfung der Sperrfrist** | Gesellschafter einer GmbH oder UG ab 1 % und Holdings, Verkauf gegen einen festen Preis auf einmal | 2025, 2026, 2027 |
 | **Investoren und Kapitalerhöhung: neue Anteile und was aus alten Verlusten wird** | GmbH und UG, die neue Gesellschafter aufnehmen oder Anteile verkaufen | 2025, 2026, 2027 |
-| **Anlage V: Überschuss aus der Vermietung von Wohnungen, Häusern und Ferienwohnungen, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
+| **Anlage V: Überschuss aus der Vermietung von Wohnungen, Häusern, Ferienwohnungen und einzelnen Zimmern, mit Summe für mehrere Objekte** | Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung | 2025, 2026 |
 | **Krypto privat: Gewinne aus Verkäufen, Staking und Lending, mit Haltefrist und Freigrenzen** | Privatpersonen mit Wohnsitz in Deutschland | 2025, 2026 |
 | **Geld aus der Firma privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding im Vergleich, mit Annahmen** | Gesellschafter einer GmbH oder UG, die dort auch die Geschäfte führen | 2027 |
 | **Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze** | Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb | 2025, 2026, 2027 |
@@ -709,7 +709,7 @@
 
 </details>
 
-**Anlage V: Überschuss aus der Vermietung von Wohnungen, Häusern und Ferienwohnungen, mit Summe für mehrere Objekte**
+**Anlage V: Überschuss aus der Vermietung von Wohnungen, Häusern, Ferienwohnungen und einzelnen Zimmern, mit Summe für mehrere Objekte**
 
 - Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen
 - Zinsen für die Wohnung des einen Ehepartners aus einem Darlehen, das nur der andere aufgenommen hat. Danach fragt das Programm nur in der Datei für mehrere Objekte mit zwei Personen, sonst steht nur ein Hinweis im Ergebnis
@@ -721,37 +721,46 @@
 - Büro, Arbeitszimmer und Reisen mit Übernachtung für die Verwaltung. Ist die Wohnung deine erste Tätigkeitsstätte, weil du fast täglich dort bist, gelten auch für Fahrten andere Regeln
 - Gewinn aus dem Verkauf der Wohnung innerhalb von zehn Jahren
 - Denkmal und Sanierungsgebiet: Objekte ohne Bescheinigung, gemeinsame Vermietung mit eigener Feststellungserklärung, Gebäude im Ausland, Arbeiten vor dem Kaufvertrag und der Rest nach zwölf Jahren. Die Steuerersparnis hängt am übrigen Einkommen und steht nur in der Einkommensteuer
-- Ferienwohnungen und Airbnb: einzelne Zimmer in der eigenen Wohnung, Untervermietung, Ferienwohnungen im Ausland, eigene Nutzung zusammen mit normaler Umsatzsteuer, Denkmal und die Prognose, ob sich die Vermietung auf Dauer lohnt
+- Ferienwohnungen und Airbnb: Ferienwohnungen im Ausland, eigene Nutzung zusammen mit normaler Umsatzsteuer, Denkmal und die Prognose, ob sich die Vermietung auf Dauer lohnt
 - Ob eine Ferienwohnung ein Gewerbe ist. Das Programm fragt Merkmale ab und bricht bei Ja und bei Zweifeln ab. Entscheiden kann nur das Finanzamt
+- Einzelne Zimmer: gemeinsam mit anderen als dem Ehepartner vermieten, Zimmer im Ausland, degressive Abschreibung, Denkmal, und eine gemietete Wohnung, die du ganz untervermietest
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
 - Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise, und „ferienwohnung“ steht nicht in der Datei.
-- Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll.
+- Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll, und „zimmer“ steht nicht in der Datei.
 - Die Wohnung stand leer, und es wurde nicht ernsthaft ein Mieter gesucht.
 - Die Vermietung ist umsatzsteuerpflichtig, und es ist keine Ferienwohnung mit dem Abschnitt „ferienwohnung“.
 - Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis.
-- Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung).
+- Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung), und „zimmer“ steht nicht in der Datei.
 - Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei.
 - Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung nimmt am besten die Datei für mehrere Objekte.
 - Die Wohnung gehört zu einem Betrieb.
 - Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft.
 - Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises.
-- Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. Eigene Nutzung einer Ferienwohnung zwischen den Gästen ist nicht gemeint.
-- Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert.
+- Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. Eigene Nutzung einer Ferienwohnung zwischen den Gästen ist nicht gemeint, ein Zimmer mit dem Abschnitt „zimmer“ auch nicht.
+- Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert. Das Ende der Vermietung eines Zimmers steht dort unter „bis“ und ist nicht gemeint.
 - Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet, und „denkmal“ steht nicht in der Datei.
 - Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006.
 - Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt.
 - Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück, außer Zuschüssen, die unter „denkmal“ stehen.
-- Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft und stehen nicht unter „ferienwohnung“.
+- Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft und stehen nicht unter „ferienwohnung“ oder „zimmer“.
 - Nur bei einer Ferienwohnung: Die Wohnung war im selben Jahr auch auf Dauer an einen festen Mieter vermietet.
 - Nur bei einer Ferienwohnung: Freunde, Angehörige oder andere Gäste haben weniger bezahlt als Fremde. Kostenlose Aufenthalte sind nicht gemeint, sie zählen als eigene Nutzung.
 - Nur bei einer Ferienwohnung: Aus Kauf, Bau oder Umbau des Hauses wurde Vorsteuer abgezogen, oder das ist geplant.
 - Nur bei einer Ferienwohnung: Seit dem Kauf der Wohnung oder der Möbel hast du zwischen Kleinunternehmer und normaler Umsatzsteuer gewechselt.
 - Nur bei einer Ferienwohnung: Möbel oder Geräte, die noch abgeschrieben werden, hast du vorher privat genutzt oder geschenkt bekommen.
 - Nur bei einer Ferienwohnung: Möbel oder Geräte, die noch abgeschrieben werden, wurden in diesem Jahr verkauft, weggeworfen oder privat mitgenommen.
+- Nur bei einem Zimmer: Das Zimmer geht an Partner, Angehörige oder Freunde, oder die Miete ist niedriger als für Fremde.
+- Nur bei einem Zimmer: Noch jemand vermietet das Zimmer mit dir, oder in einer gemieteten Wohnung steht noch jemand im Mietvertrag, z. B. eine Mitbewohnerin. Ein Paar mit gemeinsamer Steuererklärung, das zusammen vermietet, nimmt stattdessen die Datei für mehrere Objekte und trägt dort beide ein.
+- Nur bei einem Zimmer: In derselben Wohnung oder im selben Haus vermietest du noch etwas anderes, z. B. eine zweite Wohnung, oder zeitweise die ganze Wohnung.
+- Nur bei einem Zimmer: Zwischen dem ersten und dem letzten Tag der Vermietung haben sich die Flächen geändert, z. B. erst ein Zimmer vermietet, dann zwei.
+- Nur bei einem Zimmer: Im vermieteten Zimmer arbeitest du auch, oder du ziehst es als Arbeitszimmer ab.
+- Nur bei einem Zimmer: Zwischen zwei Mietern hast du das Zimmer selbst genutzt, oder es stand leer, und du hast niemanden gesucht.
+- Nur bei einem Zimmer: Du bietest so viele Zimmer oder Leistungen an, dass du dafür eine Organisation wie ein Hotel oder eine Pension brauchst.
+- Nur bei einem Zimmer: Möbel oder Geräte, die noch abgeschrieben werden, hast du vorher privat genutzt, geschenkt bekommen, verkauft oder danach privat behalten.
 - Nur bei einem Paar: Ihr seid nicht verheiratet oder verpartnert, oder ihr gebt keine gemeinsame Einkommensteuererklärung ab. Gehört euch etwas gemeinsam, braucht es dann eine eigene Erklärung für die Gemeinschaft (§ 180 Abs. 1 Satz 1 Nr. 2 Buchst. a AO).
-- Nur bei einem Paar: Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden.
+- Nur bei einem Paar: Ein Objekt gehört auch anderen Personen oder einer Gesellschaft, auch einer GbR nur aus euch beiden. Bei einer gemieteten Wohnung: Außer euch beiden steht noch jemand im Mietvertrag oder vermietet mit.
 - Nur bei einem Paar: Das Finanzamt stellt die Einkünfte aus einem gemeinsamen Objekt gesondert fest oder hat dafür eine eigene Erklärung verlangt.
 - Nur bei einem Paar: Ihr habt vereinbart, Miete oder Kosten eines gemeinsamen Objekts anders zu teilen als nach euren Anteilen (R 21.6 EStR).
 - Nur bei einem Paar: Bei einem gemeinsamen Objekt hat nicht jeder Kauf oder Bau nach seinem Anteil bezahlt. Die Abschreibung bekommt nur, wer die Kosten getragen hat (R 21.6 EStR).

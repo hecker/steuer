@@ -1,4 +1,4 @@
-import { type Tag, jahrVon, monatVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, monatVon, spaeterer, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
 import { DENKMAL_NICHT_UNTERSTUETZT, MIETDENKMAL_HINWEISE, type Mietdenkmaljahr, erhoehteAbschreibung, mietdenkmalRechenweg } from "../denkmal/rechnen.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
@@ -7,6 +7,7 @@ import { regelFuer, steuerfolge, type Steuerfolge } from "../ausland/staaten.ts"
 import { FERIENWOHNUNG_NICHT_UNTERSTUETZT, type FerienwohnungErgebnis, fewoEintragungen, fewoHinweise, pruefeGewinnabsicht, schreibeMoebelAb, zeitanteilErgebnis, zeitanteilText } from "./ferienwohnung.ts";
 import type { Kaufnah, Vermietung, Zuordnung } from "./format.ts";
 import { endeKaufnah } from "./lesen.ts";
+import { type Anteile, ZIMMER_NICHT_UNTERSTUETZT, type ZimmerErgebnis, kostenAnteile, pruefeZimmerverlust, zimmerErgebnis, zimmerHinweise, zimmerText } from "./zimmer.ts";
 
 export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Umbauten und Arbeiten, die die Wohnung vergrößern oder deutlich besser machen als vorher. Sie gehören unter „nachtraeglicheKosten“, das Programm erkennt sie nicht selbst. Ausnahme in den ersten drei Jahren nach dem Kauf: Bis zur 15-%-Grenze sind Verbesserungen meist normale Reparaturen",
@@ -20,6 +21,7 @@ export const VERMIETUNG_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gewinn aus dem Verkauf der Wohnung innerhalb von zehn Jahren",
   DENKMAL_NICHT_UNTERSTUETZT.vermietung,
   ...FERIENWOHNUNG_NICHT_UNTERSTUETZT,
+  ...ZIMMER_NICHT_UNTERSTUETZT,
 ];
 
 export interface VermietungPosition {
@@ -52,6 +54,8 @@ export interface AnlageV {
   denkmal: Mietdenkmaljahr[];
   /** null: keine Ferienwohnung */
   ferienwohnung: FerienwohnungErgebnis | null;
+  /** null: kein einzelnes Zimmer in der eigenen Wohnung */
+  zimmer: ZimmerErgebnis | null;
   /** Verteilte Reparaturen, auch aus Vorjahren: was danach noch bleibt (§ 82b EStDV) */
   verteilung: { ausJahr: number; betragCent: Cent; jahre: number; diesesJahrCent: Cent; restCent: Cent; letztesJahr: number }[];
   /** null nach eigenem Bau oder wenn die drei Jahre vor diesem Jahr endeten */
@@ -88,10 +92,14 @@ function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z:
   const degressiv = g.abschreibung === "degressiv";
   const satz = degressiv ? wissen.wert("afaDegressiv") : linearerSatz(wissen, g.fertigstellungsjahr);
   const bemessung = degressiv ? rest : kosten;
-  const gebaeude = jahresabschreibung(bemessung, rest, satz, monate);
+  const ganz = jahresabschreibung(bemessung, rest, satz, monate);
+  // Ein Zimmer zählt nur für die Zeit der Vermietung (R 7.4 Abs. 2 und 8 EStR). Der Rest des Jahres ist verbraucht, aber nicht abziehbar.
+  const z = v.zimmer;
+  const [dauer, moeglich] = z ? [tageZwischen(z.von, z.bis) + 1, tageZwischen(spaeterer(g.uebergang, tag(v.jahr, 1, 1)), tag(v.jahr, 12, 31)) + 1] : [1, 1];
+  const gebaeude = anteil(ganz, dauer, moeglich);
   const abziehbar = aufVermietet(gebaeude, "gemeinsam");
   const teil = monate < 12 ? `, ${monate} von 12 Monaten` : "";
-  rechenweg.push(`Abschreibung: ${alsSatz(satz)} % von ${alsText(bemessung)}${degressiv ? " Restwert" : ""}${teil} = ${alsText(gebaeude)}${gebaeude === rest ? ", mehr ist nicht übrig" : ""}${abziehbar === gebaeude ? "" : `, davon für den vermieteten Teil ${alsText(abziehbar)}`}. Der Boden zählt nicht.`);
+  rechenweg.push(`Abschreibung: ${alsSatz(satz)} % von ${alsText(bemessung)}${degressiv ? " Restwert" : ""}${teil} = ${alsText(ganz)}${ganz === rest ? ", mehr ist nicht übrig" : ""}${dauer < moeglich ? `, für ${dauer} von ${moeglich} Tagen ${alsText(gebaeude)}` : ""}${abziehbar === gebaeude ? "" : `, davon für den vermieteten Teil ${alsText(abziehbar)}`}. Der Boden zählt nicht.`);
 
   // Ohne spätere Kosten lässt sich prüfen, ob die Abschreibung der Vorjahre stimmen kann. Ein Euro je Jahr geht als Rundung durch.
   if (kaufjahr < v.jahr && g.nachtraeglich.every((n) => n.jahr === v.jahr)) {
@@ -103,7 +111,7 @@ function schreibeAb(v: Vermietung, wissen: Wissen, aufVermietet: (cent: Cent, z:
     }
     if (Math.abs(erwartet - g.bisherAbgeschrieben) > 100 * (v.jahr - kaufjahr)) hinweise.push(`„bisherAbgeschrieben“ ist ${alsText(g.bisherAbgeschrieben)}. Nach den Angaben zum Gebäude wären es ${alsText(erwartet)}. Bitte mit den letzten Steuerbescheiden vergleichen.`);
   }
-  return { methode: g.abschreibung, satzProzent: satz, monate, bemessungCent: bemessung, gebaeudeCent: gebaeude, abziehbarCent: abziehbar, restwertEndeCent: rest - gebaeude };
+  return { methode: g.abschreibung, satzProzent: satz, monate, bemessungCent: bemessung, gebaeudeCent: gebaeude, abziehbarCent: abziehbar, restwertEndeCent: rest - ganz };
 }
 
 /** Kosten Arbeiten in den drei Jahren nach dem Kauf mehr als 15 % des Gebäudes, sind sie kein Erhaltungsaufwand (§ 6 Abs. 1 Nr. 1a EStG). */
@@ -179,27 +187,29 @@ function auslandHinweise({ staat, folge }: NonNullable<AnlageV["ausland"]>, verl
 export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): AnlageV {
   const wissen = ladeWissen("vermietung", v.jahr);
   const { gesamt, vermietet } = v.flaeche;
-  const nachFlaeche = (cent: Cent, z: Zuordnung): Cent => (z === "gemeinsam" ? anteil(cent, vermietet, gesamt) : cent);
   // Nur bei einer Ferienwohnung mit eigener Nutzung ist die Zeit kleiner als das Ganze.
   const f = v.ferienwohnung;
   const zeit = f?.zeitanteil ?? { zaehler: 1, nenner: 1 };
-  const aufVermietet = (cent: Cent, z: Zuordnung): Cent => {
-    if (z === "gemeinsam") return anteil(cent, vermietet * zeit.zaehler, gesamt * zeit.nenner);
-    return z === "wohnung" ? anteil(cent, zeit.zaehler, zeit.nenner) : cent;
-  };
+  const teil = (a: Anteile) => (cent: Cent, z: Zuordnung): Cent => anteil(cent, a[z].zaehler, a[z].nenner);
+  const anteile = kostenAnteile(v, zeit);
+  const aufVermietet = teil(anteile);
+  const nachFlaeche = teil(kostenAnteile(v, { zaehler: 1, nenner: 1 }));
+  const gemietet = v.zimmer?.wohnung === "gemietet";
   const rechenweg: string[] = [];
   const hinweise = [...v.hinweise];
-  if (vermietet < gesamt) rechenweg.push(`Vermietet sind ${alsProzent(vermietet, gesamt)} % der Wohnfläche. Kosten für das ganze Haus zählen nur zu diesem Teil.`);
+  if (v.zimmer) rechenweg.push(...zimmerText(v, v.zimmer, anteile));
+  else if (vermietet < gesamt) rechenweg.push(`Vermietet sind ${alsProzent(vermietet, gesamt)} % der Wohnfläche. Kosten für das ganze Haus zählen nur zu diesem Teil.`);
 
-  if (f) rechenweg.push(zeitanteilText(f));
+  if (f) rechenweg.push(zeitanteilText(f, v.zimmer !== null));
 
   const verhaeltnis = pruefeMieten(v, wissen);
   // Die 15-%-Grenze vergleicht ganze Kosten. Der Teil für die eigene Nutzung kürzt beide Seiten gleich.
   const kaufnah = pruefeKaufnah(v, wissen, nachFlaeche, hinweise);
-  const abschreibung = schreibeAb(v, wissen, aufVermietet, rechenweg, hinweise);
+  const abschreibung = gemietet ? { methode: "linear" as const, satzProzent: 0, monate: 0, bemessungCent: 0, gebaeudeCent: 0, abziehbarCent: 0, restwertEndeCent: 0 } : schreibeAb(v, wissen, aufVermietet, rechenweg, hinweise);
 
-  const moebel = f ? schreibeMoebelAb(f, v.jahr, aufVermietet, rechenweg, hinweise) : [];
-  const moebelSumme = (sofort: boolean): Cent => summe(moebel.filter((_, i) => (f?.moebel[i]?.nutzungsdauerJahre === null) === sofort).map((m) => m.abziehbarCent));
+  const gegenstaende = f?.moebel ?? v.zimmer?.moebel ?? [];
+  const moebel = schreibeMoebelAb({ moebel: gegenstaende }, v.jahr, aufVermietet, rechenweg, hinweise);
+  const moebelSumme = (sofort: boolean): Cent => summe(moebel.filter((_, i) => (gegenstaende[i]?.nutzungsdauerJahre === null) === sofort).map((m) => m.abziehbarCent));
   const kleinunternehmer = f?.umsatzsteuer === "kleinunternehmer";
 
   const denkmal = v.denkmal.map((m) => {
@@ -214,8 +224,8 @@ export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): Anl
   const frei = ausland !== null && ausland.folge !== "steuerpflichtig";
 
   const belegt = (schluessel: string) => {
-    // Steuerfreie Miete gehört nicht in die Anlage V.
-    if (frei) return null;
+    // Steuerfreie Miete und Untervermietung gehören nicht in die Anlage V.
+    if (frei || gemietet) return null;
     const z = wissen.datei.zeilen[schluessel];
     return z?.status === "belegt" ? z : null;
   };
@@ -277,9 +287,10 @@ export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): Anl
     ["schuldzinsen", "Schuldzinsen, ohne Tilgung", kosten("schuldzinsen")] as const,
     ["geldbeschaffung", "Kosten der Finanzierung", kosten("finanzierung")] as const,
     ["erhaltungDirekt", "Reparaturen, sofort abgezogen", sofort("vermietet")] as const,
-    ["erhaltungAnteilig", f ? "Reparaturen, anteilig nach Fläche und Nutzung" : "Reparaturen am ganzen Haus, nach Fläche", sofort("gemeinsam") + sofort("wohnung")] as const,
+    ["erhaltungAnteilig", f || v.zimmer ? "Reparaturen, anteilig nach Fläche und Nutzung" : "Reparaturen am ganzen Haus, nach Fläche", sofort("gemeinsam") + sofort("wohnung") + sofort("gemeinschaft")] as const,
     ["erhaltungVerteilt", `Verteilte Reparaturen aus ${v.jahr}`, verteilt] as const,
     ...frueher,
+    ["wohnungsmiete", "Miete und Nebenkosten, die du für die Wohnung zahlst", kosten("wohnungsmiete")] as const,
     ["umgelegt", "Umgelegte Kosten", kosten("umgelegt")] as const,
     ["nichtUmgelegt", "Nicht umgelegte Kosten", kosten("nicht-umgelegt")] as const,
     ["umsatzsteuerGezahlt", "Umsatzsteuer, an das Finanzamt gezahlt", kleinunternehmer ? 0 : kosten("umsatzsteuer-gezahlt")] as const,
@@ -309,22 +320,28 @@ export function berechneAnlageV(v: Vermietung, kreditnehmerGefragt = false): Anl
   if (!kreditnehmerGefragt && kosten("schuldzinsen") + kosten("finanzierung") > 0) hinweise.push("Kredit: Das Programm zieht die Zinsen ab, ohne zu wissen, wer den Kredit aufgenommen hat. Läuft er nur auf jemand anderen als den Eigentümer, z. B. auf den Ehepartner, sind die Zinsen oft nicht abziehbar (H 21.2 EStH). Frag dann vor der Abgabe eine Steuerberatung.");
   if (v.eigentumswohnung) hinweise.push("Eigentumswohnung: Was vom Hausgeld in die Erhaltungsrücklage geht, ist noch nicht abziehbar. Es zählt erst, wenn die Verwaltung das Geld für Reparaturen ausgibt (BFH vom 14.01.2025, IX R 19/24). Dein Anteil steht in der Jahresabrechnung und gehört unter „erhaltung“.");
   if (ein("miete") === 0) hinweise.push("Es gibt keine Miete. Kosten sind bei Leerstand nur abziehbar, wenn du ernsthaft vermieten willst. Heb Anzeigen und Nachrichten an Bewerber auf.");
-  else if (ein("nebenkosten") === 0 && !f) hinweise.push("Es gibt keine Nebenkosten vom Mieter. Sind sie im Mietvertrag nicht getrennt vereinbart, gibt es dafür in der Anlage V ein eigenes Feld.");
+  else if (ein("nebenkosten") === 0 && !f && !v.zimmer) hinweise.push("Es gibt keine Nebenkosten vom Mieter. Sind sie im Mietvertrag nicht getrennt vereinbart, gibt es dafür in der Anlage V ein eigenes Feld.");
   if (angehoerige) hinweise.push("Vermietung an Angehörige: Das Finanzamt erkennt sie nur an, wenn Vertrag und Zahlungen so sind wie unter Fremden (H 21.4 EStH).");
-  if (v.gebaeude.bodenkosten === 0) hinweise.push("„bodenkosten“ ist 0. Zu fast jeder Wohnung gehört ein Anteil am Boden, und er ist nicht abschreibbar. Bitte prüfen.");
+  if (v.gebaeude.bodenkosten === 0 && !gemietet) hinweise.push("„bodenkosten“ ist 0. Zu fast jeder Wohnung gehört ein Anteil am Boden, und er ist nicht abschreibbar. Bitte prüfen.");
   const ueberschussCent = einnahmenCent - werbungskostenCent + kuerzungCent;
+  const zimmer = v.zimmer && zimmerErgebnis(v.zimmer, anteile, einnahmenCent, ueberschussCent, wissen);
+  if (v.zimmer && zimmer) {
+    pruefeZimmerverlust(v.zimmer, zimmer, einnahmenCent, ueberschussCent, f?.gewinnabsicht === "positiv");
+    hinweise.push(...zimmerHinweise(v.zimmer, zimmer, f !== null, einnahmenCent));
+  }
   if (f) {
     pruefeGewinnabsicht(f, ueberschussCent, wissen, hinweise);
     hinweise.push(...fewoHinweise(f, { gezahlt: kosten("umsatzsteuer-gezahlt") > 0 }));
   }
   if (ausland) hinweise.push(...auslandHinweise(ausland, regel?.eu === false && ueberschussCent < 0));
   if (frei) hinweise.push("Diese Rechnung zeigt nur den Überschuss nach deutschem Recht. Trag keine Zeile davon in die Anlage V ein.");
+  else if (gemietet) { /* Zeile und Kennzahl stehen schon in den Hinweisen zum Zimmer. */ }
   else if (belegt("miete") === null) hinweise.push(`Die Zeilen der Anlage V ${v.jahr} sind noch offen: Den amtlichen Vordruck haben wir nicht geprüft.`);
   else hinweise.push("In die Anlage V gehören ganze Euro, gerundet zu deinen Gunsten. Die Summen dort können deshalb um wenige Euro vom genauen Ergebnis abweichen.");
 
   return {
     art: "anlage-v", jahr: v.jahr, objekt: v.objekt, ausland, einnahmenCent, werbungskostenCent, kuerzungCent,
-    ueberschussCent, positionen, abschreibung, denkmal, ferienwohnung: f && { tage: f.tage, zeitanteil: zeitanteilErgebnis(f), moebel, eintragungen: fewoEintragungen(v, f, 1, 0) }, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
+    ueberschussCent, positionen, abschreibung, denkmal, ferienwohnung: f && { tage: f.tage, zeitanteil: zeitanteilErgebnis(f), moebel, eintragungen: gemietet ? [] : fewoEintragungen(v, f, 1, 0) }, zimmer, verteilung: verteilung.sort((x, y) => x.ausJahr - y.ausJahr), kaufnah,
     mieten: v.wohnungen.map((w) => ({ name: w.name, prozent: alsProzent(w.vereinbart, w.ortsueblich) })),
     rechenweg, hinweise, nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
   };
