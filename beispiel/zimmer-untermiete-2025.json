@@ -1,0 +1,37 @@
+{
+  "format": "steuern-vermietung/1",
+  "jahr": 2025,
+  "objekt": "Zimmer in der Wohnung Ahornweg, Beispielort",
+  "ausschluss": {
+    "keineVermietungsabsicht": false,
+    "umsatzsteuer": false,
+    "keinWohnraum": false,
+    "ausland": false,
+    "betriebsvermoegen": false,
+    "zuschuesse": false
+  },
+  "wohnflaeche": {"gesamt": "80,00", "vermietet": "20,00"},
+  "zimmer": {
+    "wohnung": "gemietet",
+    "von": "2025-01-01",
+    "bis": "2025-12-31",
+    "gemeinsameFlaeche": "24,00",
+    "belegung": [{"tage": 365, "mieter": 1, "bewohner": 1}],
+    "voruebergehend": false,
+    "ausschluss": {"angehoerige": false, "gemeinsamVermietet": false, "anderes": false, "geaendert": false, "arbeitszimmer": false, "zwischendurch": false, "hotelaehnlich": false, "moebelPrivat": false},
+    "moebel": [
+      {"text": "Bett mit Matratze", "angeschafft": "2025-01-03", "netto": "400,00", "umsatzsteuer": "76,00", "abschreibung": "sofort", "zuordnung": "zimmer"}
+    ]
+  },
+  "wohnungen": [],
+  "einnahmen": [
+    {"text": "Untermiete mit Nebenkosten", "art": "miete", "betrag": "520,00", "vonMonat": 1, "bisMonat": 12}
+  ],
+  "ausgaben": [
+    {"text": "Miete und Nebenkosten an den Vermieter", "art": "wohnungsmiete", "betrag": "1000,00", "vonMonat": 1, "bisMonat": 12, "zuordnung": "wohnung"},
+    {"text": "Strom und Internet", "art": "sonstige", "betrag": "100,00", "vonMonat": 1, "bisMonat": 12, "zuordnung": "wohnung"},
+    {"text": "Waschmaschine repariert", "art": "sonstige", "betrag": "90,00", "datum": "2025-05-14", "zuordnung": "gemeinschaft"},
+    {"text": "Anzeige für das Zimmer", "art": "sonstige", "betrag": "25,00", "datum": "2025-01-02", "zuordnung": "mieter"}
+  ],
+  "fahrten": []
+}

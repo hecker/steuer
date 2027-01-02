@@ -13,7 +13,7 @@ import {
 } from "./abzuege.ts";
 import type { Auslandsposten } from "../ausland/anrechnung.ts";
 import { regelFuer } from "../ausland/staaten.ts";
-import { type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
+import { type Mietobjekt, type Personenanlagen, ordneAnlagenZu } from "./anlagen.ts";
 import { anlageSoHinweis } from "../krypto/krypto.ts";
 import { type Altersentlastung, altersentlastung } from "./altersentlastung.ts";
 import { type EstEintragung, eintragungen } from "./eintragungen.ts";
@@ -50,6 +50,8 @@ export interface EstPersonenwerte {
   renteCent: Cent | null;
   /** Mit Anteilen an gemeinsamer Vermietung */
   vermietungCent: Cent | null;
+  /** Wohin die eigene Vermietung gehört */
+  vermietungFormulare: Mietobjekt["formular"][];
   /** Mit Immobilienverkaufsdatei nur Staking, Lending und Airdrops, die Verkäufe stehen dann in „privateVerkaeufeCent“. */
   kryptoCent: Cent | null;
   /** Alle privaten Verkäufe zusammen, auch Krypto. null ohne Immobilienverkaufsdatei */
@@ -236,6 +238,7 @@ function personenwerte(p: Personenanlagen, jahr: number, partnerverlust: Cent): 
     versorgungCent: p.lohn?.versorgung?.einkuenfteCent ?? null,
     renteCent: p.rente && einkunft(p.rente.einkuenfteCent + verkauf + leistungen) - einkunft(verkauf + leistungen),
     vermietungCent: p.vermietung.length + gemeinsam.length === 0 ? null : einkunft(summe(p.vermietung.map((v) => v.ueberschussCent))) + summe(gemeinsam.map((x) => x.einkuenfteCent)),
+    vermietungFormulare: [...new Set(p.vermietung.map((v) => v.formular))].sort(),
     // Sonstige Einkünfte werden zusammen nur einmal gerundet.
     kryptoCent: p.krypto && einkunft(verkauf + leistungen) - (privateVerkaeufeCent ?? 0),
     privateVerkaeufeCent,
@@ -571,7 +574,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
     for (const b of p.beteiligungen) weg.push(`${wer(p.name)}Anteil an „${b.name}“ ${alsText(b.anteilCent)}, in vollen Euro ${alsText(b.einkuenfteCent)}. Den Weg dorthin zeigt der Befehl „feststellung“.`);
     if (p.lohnCent !== null) weg.push(`${wer(p.name)}Lohn nach Abzug der Werbungskosten oder des Pauschbetrags ${alsText(p.lohnCent)}${p.versorgungCent === null ? "" : `, davon Pension oder Betriebsrente ${alsText(p.versorgungCent)}`} (Anlage N).`);
     if (p.renteCent !== null) weg.push(`${wer(p.name)}Renten, steuerpflichtiger Teil nach Werbungskosten oder Pauschbetrag ${alsText(p.renteCent)} (Anlage R). Den Weg dorthin zeigt der Befehl „anlage-r“.`);
-    if (p.vermietungCent !== null) weg.push(`${wer(p.name)}Vermietung ${alsText(p.vermietungCent)} (${p.beteiligungen.some((b) => b.einkunftsart === "vermietung") ? "mit Anteilen an gemeinsamer Vermietung" : "Anlage V"}).`);
+    if (p.vermietungCent !== null) weg.push(`${wer(p.name)}Vermietung ${alsText(p.vermietungCent)} (${p.beteiligungen.some((b) => b.einkunftsart === "vermietung") ? "mit Anteilen an gemeinsamer Vermietung" : p.vermietungFormulare.join(" und ")}).`);
     if (p.privateVerkaeufeCent !== null) weg.push(`${wer(p.name)}Private Verkäufe nach der Freigrenze ${alsText(p.privateVerkaeufeCent)}, auch aus Krypto (§ 23 EStG).`);
     if (p.kryptoCent !== null) weg.push(`${wer(p.name)}Krypto nach den Freigrenzen ${alsText(p.kryptoCent)} (§§ 22 und 23 EStG).`);
   }
@@ -716,7 +719,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...e.offen.filter((o) => !e.warnungen.includes(o)),
     ...anlagen.flatMap((p) => p.immobilienverkauf?.offeneRechtsfragen.map((o) => `Immobilienverkauf, offen: ${o}`) ?? []),
     ...(anlagen.some((p) => p.krypto) ? [anlageSoHinweis(e.jahr)] : []),
-    ...(anlagen.some((p) => p.lohn || p.rente || p.kapital || p.krypto || p.immobilienverkauf || p.vermietung.length > 0) ? ["Die Zeilen der Anlagen N, R, KAP, KAP-INV, V und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-r“, „anlage-kap“, „anlage-v“, „krypto“ und „immobilienverkauf“."] : []),
+    ...(anlagen.some((p) => p.lohn || p.rente || p.kapital || p.krypto || p.immobilienverkauf || p.vermietung.length > 0) ? [`Die Zeilen der Anlagen N, R, KAP, KAP-INV, V${anlagen.some((p) => p.vermietung.some((v) => v.formular === "Anlage V-Sonstige")) ? ", V-Sonstige" : ""} und SO und weitere Hinweise zeigen die eigenen Befehle: „anlage-n“, „anlage-r“, „anlage-kap“, „anlage-v“, „krypto“ und „immobilienverkauf“.`] : []),
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
     ...auslandHinweise(e, ausland),
     ...eigenheimHinweise(e.denkmal, e.jahr, e.einkommenCent),

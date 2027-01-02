@@ -6,7 +6,7 @@ import type { Ferienwohnung, Moebel } from "./ferienwohnung-format.ts";
 import type { Vermietung, Zuordnung } from "./format.ts";
 
 export const FERIENWOHNUNG_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Ferienwohnungen und Airbnb: einzelne Zimmer in der eigenen Wohnung, Untervermietung, Ferienwohnungen im Ausland, eigene Nutzung zusammen mit normaler Umsatzsteuer, Denkmal und die Prognose, ob sich die Vermietung auf Dauer lohnt",
+  "Ferienwohnungen und Airbnb: Ferienwohnungen im Ausland, eigene Nutzung zusammen mit normaler Umsatzsteuer, Denkmal und die Prognose, ob sich die Vermietung auf Dauer lohnt",
   "Ob eine Ferienwohnung ein Gewerbe ist. Das Programm fragt Merkmale ab und bricht bei Ja und bei Zweifeln ab. Entscheiden kann nur das Finanzamt",
 ];
 
@@ -42,7 +42,7 @@ export function moebelAbschreibung(m: Moebel, jahr: number): Cent {
   return imJahr > 0 && erster + imJahr === monate && rest - regulaer <= 100 * m.nutzungsdauerJahre ? rest : regulaer;
 }
 
-export function schreibeMoebelAb(f: Ferienwohnung, jahr: number, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, rechenweg: string[], hinweise: string[]): FerienwohnungErgebnis["moebel"] {
+export function schreibeMoebelAb(f: Pick<Ferienwohnung, "moebel">, jahr: number, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, rechenweg: string[], hinweise: string[]): FerienwohnungErgebnis["moebel"] {
   return f.moebel.map((m) => {
     const betrag = moebelAbschreibung(m, jahr);
     const abziehbar = aufVermietet(betrag, m.zuordnung);
@@ -85,6 +85,7 @@ export function pruefeGewinnabsicht(f: Ferienwohnung, ueberschussCent: Cent, wis
 export function fewoHinweise(f: Ferienwohnung, ust: { gezahlt: boolean }): string[] {
   return [
     "Ferienwohnung: Die Einordnung als Vermietung beruht auf deinen Antworten. Ob das Finanzamt ein Gewerbe sieht, entscheidet es nach dem Gesamtbild (H 15.7 (2) EStH).",
+    ...(f.nebenleistungen.length > 0 ? [`Frühstück und Reinigung: Wer möblierte Zimmer vermietet, hat damit noch kein Gewerbe, wenn sie nur dazugehören (H 15.7 (2) EStH, „Vermietung möblierter Zimmer“). Anders ist es, wenn du dafür eine Organisation wie ein Hotel brauchst. Andere Mahlzeiten nennt die Stelle nicht, frag dann beim Finanzamt nach. Was Gäste dafür zahlen, gehört zu den Einnahmen, deine Kosten dafür unter „ausgaben“ mit „mieter“.${f.umsatzsteuer === "regelbesteuert" && f.nebenleistungen.includes("verpflegung") ? " Die Umsatzsteuer auf Mahlzeiten teilt das Programm nicht nach Steuersätzen auf, auch „ustva“ nicht." : ""}`] : []),
     "Einnahme ist dein Preis für den Aufenthalt, bevor das Portal deine Gebühr abzieht. Deine Gebühr ist eine eigene Ausgabe. Eine Gebühr, die der Gast zusätzlich an das Portal zahlt, gehört nicht in die Datei.",
     "Buchungsportale melden deine Einnahmen, Gebühren und die Zahl der Vermietungen an die Finanzverwaltung (§§ 13 und 14 PStTG). Vergleich deine Zahlen mit der Mitteilung des Portals.",
     "Kurtaxe, Übernachtungssteuer, Registrierung und das Verbot, Wohnraum als Ferienwohnung zu nutzen, regeln Gemeinde und Land. Das prüft dieses Programm nicht. Frag bei der Gemeinde nach.",
@@ -135,7 +136,7 @@ export function fewoEintragungen(v: Pick<Vermietung, "jahr" | "objekt" | "flaech
   ];
 }
 
-export const zeitanteilText = (f: Ferienwohnung): string => {
+export const zeitanteilText = (f: Ferienwohnung, zimmer = false): string => {
   const { vermietet, selbst, leer, gesamt } = f.tage;
   const prozent = alsProzent(f.zeitanteil.zaehler, f.zeitanteil.nenner);
   const weg = {
@@ -144,7 +145,7 @@ export const zeitanteilText = (f: Ferienwohnung): string => {
     jederzeit: `Leerstand wird geteilt wie Vermietung zu eigener Nutzung, also ${vermietet} zu ${selbst} Tagen`,
     unklar: `${vermietet} vermietete Tage und die Hälfte von ${leer} leeren Tagen, von ${gesamt}`,
   }[f.selbstnutzung];
-  return `Nutzung: ${vermietet} Tage vermietet, ${selbst} selbst genutzt, ${leer} leer. Zur Vermietung gehören ${prozent} % der Kosten für die Wohnung: ${weg} (BMF-Schreiben vom 08.10.2004, Rn. 16 bis 23).`;
+  return `Nutzung: ${vermietet} Tage vermietet, ${selbst} selbst genutzt, ${leer} leer. Zur Vermietung gehören ${prozent} % der Kosten für ${zimmer ? "das Zimmer" : "die Wohnung"}: ${weg} (BMF-Schreiben vom 08.10.2004, Rn. 16 bis 23).`;
 };
 
 export const zeitanteilErgebnis = (f: Ferienwohnung): FerienwohnungErgebnis["zeitanteil"] => ({ ...f.zeitanteil, prozent: alsProzent(f.zeitanteil.zaehler, f.zeitanteil.nenner) });

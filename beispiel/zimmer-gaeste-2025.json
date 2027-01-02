@@ -1,0 +1,68 @@
+{
+  "format": "steuern-vermietung/1",
+  "jahr": 2025,
+  "objekt": "Gästezimmer im Haus Lindenhof, Beispielort",
+  "eigentumswohnung": false,
+  "ausschluss": {
+    "keineVermietungsabsicht": false,
+    "umsatzsteuer": false,
+    "keinWohnraum": false,
+    "ausland": false,
+    "miteigentum": false,
+    "betriebsvermoegen": false,
+    "unentgeltlich": false,
+    "niessbrauch": false,
+    "denkmal": false,
+    "sonderabschreibung": false,
+    "andereNutzungsdauer": false,
+    "zuschuesse": false
+  },
+  "wohnflaeche": {"gesamt": "100,00", "vermietet": "15,00"},
+  "zimmer": {
+    "wohnung": "eigentum",
+    "von": "2025-01-01",
+    "bis": "2025-12-31",
+    "gemeinsameFlaeche": "30,00",
+    "belegung": [
+      {"tage": 94, "mieter": 1, "bewohner": 2},
+      {"tage": 26, "mieter": 2, "bewohner": 2}
+    ],
+    "voruebergehend": false,
+    "ausschluss": {"angehoerige": false, "gemeinsamVermietet": false, "anderes": false, "geaendert": false, "arbeitszimmer": false}
+  },
+  "ferienwohnung": {
+    "einordnung": {"verpflegung": "nein", "service": "nein", "rezeption": "nein", "wohnanlage": "nein", "betrieb": "nein"},
+    "ausschluss": {"auchLangfristig": false, "verbilligt": false, "vorsteuerGebaeude": false, "wechsel": false, "moebelGebraucht": false, "moebelAbgang": false},
+    "umsatzsteuer": "kleinunternehmer",
+    "nutzung": {"selbstnutzung": "jederzeit", "vermietet": 120, "selbst": 40, "leer": 205},
+    "gewinnabsicht": "positiv",
+    "moebel": []
+  },
+  "gebaeude": {
+    "erwerb": "kauf",
+    "fertigstellungsjahr": 1985,
+    "uebergang": "2015-01-01",
+    "gebaeudekosten": "200000,00",
+    "bodenkosten": "60000,00",
+    "abschreibung": "linear",
+    "bisherAbgeschrieben": "40000,00",
+    "nachtraeglicheKosten": []
+  },
+  "wohnungen": [],
+  "einnahmen": [
+    {"text": "Gäste, erstes Halbjahr", "art": "miete", "betrag": "2400,00", "datum": "2025-06-28"},
+    {"text": "Gäste, zweites Halbjahr", "art": "miete", "betrag": "2400,00", "datum": "2025-11-30"}
+  ],
+  "ausgaben": [
+    {"text": "Gebühren des Buchungsportals", "art": "sonstige", "betrag": "480,00", "datum": "2025-11-30", "zuordnung": "mieter"},
+    {"text": "Umsatzsteuer auf die Gebühren, § 13b UStG", "art": "umsatzsteuer-gezahlt", "betrag": "91,20", "datum": "2025-12-20"},
+    {"text": "Zinsen Darlehen", "art": "schuldzinsen", "betrag": "200,00", "vonMonat": 1, "bisMonat": 12, "zuordnung": "wohnung"},
+    {"text": "Strom, Heizung, Grundsteuer, Versicherung", "art": "nicht-umgelegt", "betrag": "3600,00", "datum": "2025-09-15", "zuordnung": "wohnung"}
+  ],
+  "fahrten": [],
+  "erhaltung": [
+    {"text": "Bad gestrichen", "art": "instandsetzung", "bezahlt": "2025-04-10", "leistung": "2025-04-07", "betrag": "238,00", "netto": "200,00", "zuordnung": "gemeinschaft", "verteilenAufJahre": 1}
+  ],
+  "weitereArbeiten": [],
+  "erhaltungFrueher": []
+}

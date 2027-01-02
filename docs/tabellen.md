@@ -13,7 +13,7 @@ pnpm steuern euer ~/Steuerunterlagen/2026/buchungen-2026.json --tabelle ~/Steuer
 | `gmbh`, `holding` | Bilanz, Gewinn und Verlust, Journal, Ausfüllhilfe |
 | `buecher` | Bilanz, Gewinn und Verlust, Saldenliste, Kontoblätter, Journal, Belege und Prüfungen, auch als Zwischenstand mit `--stand` |
 | `belege` | jede Buchung mit Beleg und Stand |
-| `anlage-v` | Objekte mit Einnahmen, Kosten, Ergebnis und Summe, auch je Person, die Zeilen der Anlage V je Objekt und der Rechenweg. Dazu, wenn vorhanden: Angaben zur Ferienwohnung, erhöhte Abschreibung, verteilte Reparaturen, Mieten im Vergleich und das Vorjahr |
+| `anlage-v` | Objekte mit Einnahmen, Kosten, Ergebnis und Summe, auch je Person, die Zeilen der Anlage V je Objekt, bei Untervermietung die Zeile der Anlage V-Sonstige, und der Rechenweg. Dazu, wenn vorhanden: Angaben zur Ferienwohnung, erhöhte Abschreibung, verteilte Reparaturen, Mieten im Vergleich und das Vorjahr |
 | `export` | alle Buchungen mit jeder Angabe, nur als `.xlsx`. Die CSV dafür gibt es ohne `--tabelle`, siehe [Steuerordner](steuerordner.md#export-buchungen-für-eine-außenprüfung) |
 
 Hinweise, Schätzungen und nicht unterstützte Fälle stehen auf einem eigenen Blatt.
@@ -30,12 +30,11 @@ Hinweise, Schätzungen und nicht unterstützte Fälle stehen auf einem eigenen B
 - **Formeln:** Texte aus Belegen und Kontoauszügen schreiben Fremde. In der Excel-Datei sind sie fest als Text gespeichert. In der CSV steht ein `'` davor, wenn ein Text mit `=`, `+`, `-` oder `@` beginnt. So führt ihn kein Programm als Formel aus. Die Dateien enthalten keine Formeln, keine Makros und keine Verweise ins Netz.
 - **Steuerdaten:** Die Datei enthält deine Zahlen. Ob du sie weitergibst, entscheidest du. Das Programm sendet nichts.
 - **Kein amtliches Format:** Zum Abgeben sind die Dateien nicht gedacht. Dafür gibt es `--xml`, `--csv` und `--ebilanz`, siehe [Abgabe](abgabe.md).
+- **Für die Kanzlei:** Einen Buchungsstapel im DATEV-Format schreibt ein eigener Befehl, siehe [DATEV](datev.md).
 
 ## Noch nicht geprüft
 
 Die Excel-Dateien folgen dem offenen Standard. Angesehen sind sie bisher nur mit der Vorschau von macOS, nicht mit Excel, Numbers oder LibreOffice. Zeigt dein Programm eine Warnung, [melde es](https://github.com/hecker/steuer/issues/new/choose) ohne echte Daten.
-
-Einen Buchungsstapel im DATEV-Format gibt es noch nicht.
 
 ## Quellen
 

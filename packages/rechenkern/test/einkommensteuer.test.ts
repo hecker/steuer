@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  ANLAGE_AV_AUSSCHLUESSE, ANLAGE_KAP_INV_AUSSCHLUESSE, EST_AUSSCHLUESSE, type Einkommensteuer, berechneEinkommensteuer, leseEinkommensteuer, solidaritaetszuschlag, steuerMitProgression, tariflicheEinkommensteuer,
+  ANLAGE_AV_AUSSCHLUESSE, ANLAGE_KAP_INV_AUSSCHLUESSE, EST_AUSSCHLUESSE, type Einkommensteuer, PAAR_AUSSCHLUESSE, berechneEinkommensteuer, leseEinkommensteuer, solidaritaetszuschlag, steuerMitProgression, tariflicheEinkommensteuer,
 } from "../src/index.ts";
 import { besonderesKirchgeld, kirchensteuerAnstieg } from "../src/einkommensteuer/kirchensteuer.ts";
 import { KLEIN, ausgabe, bricht, datei, einnahme } from "./hilfe.ts";
@@ -1238,4 +1238,26 @@ test("Parteispenden: Nachweis, ausgeschlossene Partei, unbekannte Felder, Zeilen
   // Immer der volle Betrag
   assert.deepEqual(zeilen(2025), [[7, "127", "9000"], [8, "129", "20"]]);
   assert.deepEqual(zeilen(2026), [[null, null, "9000"], [null, null, "20"]]);
+});
+
+test("Untervermietung steht bei der Anlage V-Sonstige, nicht bei der Anlage V", () => {
+  const [zimmer, wohnung] = ["zimmer-untermiete-2025.json", "vermietung-2025.json"].map((d) => JSON.parse(lies(d)) as { objekt: string });
+  const mit = (...objekte: { objekt: string }[]) => rechne(2025, { personen: [person({ anlagen: { ...ANLAGEN, vermietung: objekte.map((o) => o.objekt) } })] }, ...objekte.map((o) => JSON.stringify(o)));
+  const text = (e: Einkommensteuer): string => [...e.rechenweg, ...e.hinweise].join("\n");
+  assert.ok(zimmer && wohnung);
+  const e = mit(zimmer);
+  assert.equal(e.personen[0]?.vermietungCent, 41400);
+  assert.match(text(e), /Vermietung 414,00 € \(Anlage V-Sonstige\)/);
+  assert.match(text(e), /V, V-Sonstige und SO/);
+  assert.match(text(mit(zimmer, wohnung)), /\(Anlage V und Anlage V-Sonstige\)/);
+  assert.doesNotMatch(text(mit(wohnung)), /V-Sonstige/);
+  // Ein Paar im selben Mietvertrag: 414 € je zur Hälfte
+  const { format: _f, jahr: _j, ...objekt } = zimmer as Felder;
+  const paar = JSON.stringify({
+    format: "steuern-vermietungen/1", jahr: 2025, personen: ["Ada", "Ben"], paar: Object.fromEntries(Object.keys(PAAR_AUSSCHLUESSE).map((k) => [k, false])), darlehen: [],
+    objekte: [{ ...objekt, eigentuemer: ["Ada", "Ben"].map((name) => ({ name, anteil: "1/2" })), vorjahr: null }],
+  });
+  const anlagen = { ...ANLAGEN, vermietung: [zimmer.objekt] };
+  const z = rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen }), person({ name: "Ben", anlagen })] }, paar);
+  assert.deepEqual(z.personen.map((p) => [p.vermietungCent, p.vermietungFormulare]), [[20700, ["Anlage V-Sonstige"]], [20700, ["Anlage V-Sonstige"]]]);
 });

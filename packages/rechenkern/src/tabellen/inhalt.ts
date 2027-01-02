@@ -224,11 +224,14 @@ export function anlageVMappe(a: AnlageV | AnlagenV, u: Umstaende): Mappe {
   const mehrere = a.art === "anlagen-v" ? a : null;
   const objekte: readonly AnlagenVObjekt[] = a.art === "anlagen-v" ? a.objekte : [{ ...a, nummer: null, anteile: [], vorjahr: null }];
   const frei = (o: AnlagenVObjekt): boolean => o.ausland !== null && o.ausland.folge !== "steuerpflichtig";
-  const nr = (o: AnlagenVObjekt): Zelle => (frei(o) ? "steuerfrei" : o.nummer === null ? null : zahl(o.nummer));
+  // Untervermietung einer gemieteten Wohnung: kein Eintrag in der Anlage V, nur eine Zahl in einem anderen Formular.
+  const unter = (o: AnlagenVObjekt) => o.zimmer?.untervermietung ?? null;
+  const nr = (o: AnlagenVObjekt): Zelle => (frei(o) ? "steuerfrei" : unter(o)?.formular ?? (o.nummer === null ? null : zahl(o.nummer)));
   const je = (zeilen: (o: AnlagenVObjekt) => Zelle[][]): Zelle[][] => objekte.flatMap((o) => zeilen(o).map((z) => [nr(o), o.objekt, ...z]));
   const [erstes] = objekte;
   const name = mehrere ? `${objekte.length} ${objekte.length === 1 ? "Objekt" : "Objekte"}` : erstes?.objekt ?? "";
-  const titel = `${!mehrere && erstes && frei(erstes) ? "Steuerfrei, keine Anlage V" : "Anlage V"} ${a.jahr}, Vermietung: ${name}`;
+  const formular = objekte.every((o) => unter(o)) ? "Anlage V-Sonstige" : "Anlage V";
+  const titel = `${!mehrere && erstes && frei(erstes) ? "Steuerfrei, keine Anlage V" : formular} ${a.jahr}, Vermietung: ${name}`;
   const betraege = (x: Pick<AnlageV, "einnahmenCent" | "werbungskostenCent" | "kuerzungCent" | "ueberschussCent">): Zelle[] => [euro(x.einnahmenCent), euro(x.werbungskostenCent - x.kuerzungCent), euro(x.ueberschussCent)];
   const personen = mehrere && mehrere.summe.personen.length > 1 ? mehrere.summe.personen : [];
   return {
@@ -246,9 +249,10 @@ export function anlageVMappe(a: AnlageV | AnlagenV, u: Umstaende): Mappe {
       {
         name: "Zeilen", titel: `${titel}: Zeilen. „offen“ heißt: nicht am amtlichen Vordruck geprüft`, kopf: ["Nr", "Objekt", "Zeile", "Kennzahl", "Bezeichnung", "Genau", "Eintragen in Euro"],
         zeilen: je((o) => [
-          ...o.positionen.map((p) => ({ ...p, genau: euro(p.betragCent) })),
-          ...o.anteile.map((t) => ({ ...t, text: `Anteil ${t.name} (${t.anteil})`, genau: null })),
-        ].map((p) => [p.zeile === null ? (frei(o) ? null : "offen") : zahl(p.zeile), p.kennzahl, p.text, p.genau, p.eintragenEuro === null ? null : zahl(p.eintragenEuro)])),
+          ...o.positionen.map((p) => ({ ...p, genau: euro(p.betragCent), ohneZeile: frei(o) || unter(o) !== null })),
+          ...o.anteile.map((t) => ({ ...t, text: `Anteil ${t.name} (${t.anteil})`, genau: null, ohneZeile: frei(o) })),
+          ...[unter(o)].flatMap((x) => (x && o.anteile.length === 0 ? [{ ...x, kennzahl: x.kennzahlA, text: `Für die ${x.formular}`, genau: euro(o.ueberschussCent), ohneZeile: false }] : [])),
+        ].map((p) => [p.zeile === null ? (p.ohneZeile ? null : "offen") : zahl(p.zeile), p.kennzahl, p.text, p.genau, p.eintragenEuro === null ? null : zahl(p.eintragenEuro)])),
       },
       ...wennDa({
         name: "Ferienwohnung", titel: `${titel}: dazu zur Ferienwohnung eintragen`, kopf: ["Nr", "Objekt", "Formular", "Zeile", "Kennzahl", "Bezeichnung", "Eintrag"],
@@ -268,7 +272,7 @@ export function anlageVMappe(a: AnlageV | AnlagenV, u: Umstaende): Mappe {
       }),
       ...wennDa({
         name: "Mieten", titel: `${titel}: Miete im Vergleich zur ortsüblichen Miete`, kopf: ["Nr", "Objekt", "Wohnung", "Prozent"],
-        zeilen: je((o) => o.mieten.map((m) => [m.name, m.prozent])),
+        zeilen: je((o) => o.mieten.map((m) => [m.name, zahl(Number(m.prozent.replace(",", ".")))])),
       }),
       ...wennDa({
         name: "Vorjahr", titel: `${titel}: Vergleich mit ${a.jahr - 1}. „Auffällig“ folgt einer eigenen Schwelle des Programms, keiner des Finanzamts`, kopf: ["Nr", "Objekt", "Bezeichnung", String(a.jahr - 1), String(a.jahr), "Auffällig"],

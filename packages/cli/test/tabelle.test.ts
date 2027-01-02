@@ -130,6 +130,56 @@ test("anlage-v: Objekte, Summe, Zeilen und Rechenweg wie im Ergebnis, als Excel 
   assert.ok(blatt(liesXlsx(join(o, "1.xlsx")), "Vorjahr").length > 4);
 });
 
+test("anlage-v: Untervermietung steht als Anlage V-Sonstige in der Datei, beim Paar je Anteil", () => {
+  const o = neu();
+  const mappe = (datei: string, n: string): Blatt[] => { ok(["anlage-v", datei, "--tabelle", join(o, n)]); return liesXlsx(join(o, n)); };
+  const zeilen = (m: readonly Blatt[]): string[][] => blatt(m, "Zeilen").slice(4).map((z) => [z[0], z[2], z[3], z[4], z[6]].map((t) => t ?? ""));
+  const roh = JSON.parse(readFileSync(b("zimmer-untermiete-2025.json"), "utf8"));
+  const einzeln = mappe(b("zimmer-untermiete-2025.json"), "e.xlsx");
+  assert.match(blatt(einzeln, "Objekte")[0]?.[0] ?? "", /^Anlage V-Sonstige 2025/);
+  const e = zeilen(einzeln);
+  // 6.240 − 5.826 = 414. Die Aufstellung selbst gehört in keine Zeile, auch nicht in eine offene.
+  assert.deepEqual(e.at(-1), ["Anlage V-Sonstige", "31", "866", "Für die Anlage V-Sonstige", "414"]);
+  assert.ok(e.length > 1 && e.slice(0, -1).every((z) => z[1] === "" && z[2] === "" && z[4] === ""));
+  // 2026 ist die Zeile offen, und das steht nur bei dem einen Eintrag.
+  writeFileSync(join(o, "j.json"), JSON.stringify(roh).replaceAll("2025", "2026"));
+  assert.deepEqual(zeilen(mappe(join(o, "j.json"), "j.xlsx")).filter((z) => z[1] === "offen").map((z) => z[3]), ["Für die Anlage V-Sonstige"]);
+  // Paar im selben Mietvertrag: 414 je zur Hälfte, dazu eine eigene Wohnung mit Anlage V Nr. 1
+  const paar = JSON.parse(readFileSync(b("vermietungen-2025.json"), "utf8"));
+  const { format: _f, jahr: _j, ...zimmer } = roh;
+  delete zimmer.ausschluss.miteigentum;
+  const mitZimmer = { ...zimmer, vorjahr: null, eigentuemer: paar.personen.map((name: string) => ({ name, anteil: "1/2" })) };
+  const halb = [["Anlage V-Sonstige", "31", "866", `Anteil ${paar.personen[0]} (1/2)`, "207"], ["Anlage V-Sonstige", "31", "867", `Anteil ${paar.personen[1]} (1/2)`, "207"]];
+  for (const [n, objekte] of [["p", [mitZimmer]], ["q", [...paar.objekte, mitZimmer]]] as const) {
+    writeFileSync(join(o, `${n}.json`), JSON.stringify({ ...paar, objekte, ...(n === "p" ? { darlehen: [] } : {}) }));
+    const m = mappe(join(o, `${n}.json`), `${n}.xlsx`);
+    assert.match(blatt(m, "Objekte")[0]?.[0] ?? "", n === "p" ? /^Anlage V-Sonstige 2025/ : /^Anlage V 2025/);
+    const z = zeilen(m);
+    assert.deepEqual(z.slice(-2), halb, n);
+    assert.ok(z.filter((x) => x[0] === "Anlage V-Sonstige").slice(0, -2).every((x) => x[1] === ""), n);
+    assert.equal(z.some((x) => x[0] === "1"), n === "q");
+  }
+});
+
+test("anlage-v: Prozente im Blatt „Mieten“ sind Zahlen", () => {
+  const o = neu();
+  const d = JSON.parse(readFileSync(b("vermietung-2025.json"), "utf8"));
+  // 950 von 1.280 sind 74,21 %, abgeschnitten wie in der Ausgabe.
+  d.wohnungen[0].ortsueblicheWarmmiete = "1280,00";
+  writeFileSync(join(o, "d.json"), JSON.stringify(d));
+  for (const n of ["m.xlsx", "m.csv"]) ok(["anlage-v", join(o, "d.json"), "--tabelle", join(o, n)]);
+  const nr = liesXlsx(join(o, "m.xlsx")).findIndex((x) => x.name === "Mieten") + 1;
+  // Ein Text stünde als t="inlineStr" in der Zelle.
+  assert.match(leseZip(readFileSync(join(o, "m.xlsx")), 1e9).lies(`xl/worksheets/sheet${nr}.xml`)?.toString() ?? "", /<c r="D6" s="\d+"><v>74\.21<\/v><\/c>/);
+  assert.match(readFileSync(join(o, "m-mieten.csv"), "utf8"), /;74,21\r\n/);
+});
+
+test("Anleitung zu Tabellen verweist auf den Befehl für das DATEV-Format", () => {
+  const text = readFileSync(join(wurzel, "docs/tabellen.md"), "utf8");
+  assert.match(text, /DATEV-Format[^\n]*\(datev\.md\)/);
+  assert.doesNotMatch(text, /DATEV-Format gibt es noch nicht/);
+});
+
 test("belege und export", () => {
   const o = neu();
   const datei = b("steuerordner/2026/buchungen-2026.json");
