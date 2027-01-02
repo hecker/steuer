@@ -97,7 +97,7 @@ export const NICHT_UNTERSTUETZT: readonly string[] = [
   "Entnahme von Waren oder Leistungen für private Zwecke (Geräte und andere Anlagegüter gehen)",
   "Gemischt genutzte Leistungen mit § 13b-Steuer, z. B. Software aus dem Ausland, die auch privat genutzt wird",
   "Häusliches Arbeitszimmer (tatsächliche Kosten oder Jahrespauschale)",
-  "Verpflegungspauschalen, doppelte Haushaltsführung",
+  "Verpflegungspauschalen",
   "Verkauf von Anlagegütern gegen Raten oder im Tausch, nachträglicher Preisnachlass, Rücklage nach Schaden oder Diebstahl (R 6.6 EStR), Verkauf unter Wert an Angehörige",
   "Entnahme von Software, aus deren Kauf Vorsteuer abziehbar war",
   "Berichtigung der Vorsteuer beim Verkauf oder nach einem Wechsel zwischen Kleinunternehmer und normaler Besteuerung (§ 15a UStG)",

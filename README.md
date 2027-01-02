@@ -74,7 +74,7 @@ Keine Steuerberatung. Website: <https://steuer.so>
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf
 
-Dazu kommen 1041 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
+Dazu kommen 1060 Sonderfälle je Meldung. **Trifft einer davon auf dich zu, stimmt das Ergebnis nicht.** Das Programm erkennt sie nicht immer selbst. Lies [die ganze Liste](docs/was-geht-nicht.md), bevor du echte Zahlen einträgst. Im Terminal zeigt sie `pnpm steuern umfang`.
 
 <!-- umfang:ende -->
 

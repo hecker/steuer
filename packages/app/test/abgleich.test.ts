@@ -33,6 +33,7 @@ function euerFelder(felder: Felder, voll: string, roh: { jahr: number; buchungen
   for (const p of [...e.einnahmen, ...e.ausgaben, ...e.nachrichtlich, ...e.aveuer, e.summeEinnahmen, e.summeAusgaben]) position(felder, `euer.${p.schluessel}`, p);
   for (const a of e.anlageverzeichnis) for (const f of ["anschaffungskostenCent", "afaCent", "buchwertEndeCent"]) felder.set(`anlage.${a.id}.${f}`, a[f]);
   for (const g of e.gemischteGeraete) for (const f of ["aufwandCent", "privatCent", "umsatzsteuerPrivatCent"]) felder.set(`gemischt.${g.id}.${f}`, g[f]);
+  for (const a of e.fahrzeuge) for (const f of ["privatCent", "wegeCent", "pauschaleCent", "umsatzsteuerCent"]) felder.set(`auto.${a.id}.${f}`, a[f]);
   verlauf(felder, e, roh);
 }
 
@@ -184,7 +185,7 @@ test("Alle Beispiele: App und Kommandozeilenwerkzeug zeigen dieselben Zahlen", a
       kopierbar++;
     }
   }
-  assert.equal(soll.size, 31);
+  assert.equal(soll.size, 32);
   assert.ok(verglichen > 400, String(verglichen));
   assert.ok(kopierbar > 40, String(kopierbar));
 });

@@ -596,7 +596,7 @@ ${e.fahrzeuge.length > 0 && abschnitt("Autos", html`<ul class="zeilen">${e.fahrz
 <div><dt>Wege zum Betrieb</dt><dd>${geld(f.wegeCent, `auto.${f.id}.wegeCent`)}</dd></div>
 <div><dt>Entfernungspauschale</dt><dd>${geld(f.pauschaleCent, `auto.${f.id}.pauschaleCent`)}</dd></div>
 <div><dt>Umsatzsteuer darauf</dt><dd>${geld(f.umsatzsteuerCent, `auto.${f.id}.umsatzsteuerCent`)}</dd></div></dl>
-${f.rechenweg.length > 0 && html`<details><summary>So ist gerechnet</summary><ul>${f.rechenweg.map((z) => html`<li>${z}</li>`)}</ul></details>`}</li>`)}</ul>`)}
+${f.rechenweg.length > 0 && html`<details><summary>So ist gerechnet</summary><div data-fremd>${punkte(f.rechenweg)}</div></details>`}</li>`)}</ul>`)}
 ${e.aveuer.length > 0 && abschnitt("Anlage AVEÜR", html`<details><summary>Zeilen für das Anlageverzeichnis in ELSTER</summary>${euerliste(d, e.aveuer)}</details>`)}
 ${hinweise(d, e.hinweise)}
 ${nichtEnthalten(e.nichtUnterstuetzt)}`);

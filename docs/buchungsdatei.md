@@ -218,7 +218,8 @@ Die Kategorie bestimmt die Zeile in der Anlage EÜR.
 | `miete`, `grundstueck` | Miete für Räume außerhalb der Wohnung, kein häusliches Arbeitszimmer; sonstige Kosten für betriebliche Räume, z. B. Strom |
 | `mieteBeweglich`, `reparatur` | Miete und Leasing von Geräten (nicht Autos); Reparaturen |
 | `telekommunikation`, `edv`, `arbeitsmittel` | Telefon und Internet; Software-Abos und Hosting; Bürobedarf und Fachbücher |
-| `reise`, `fahrtkosten` | Hotel und Nebenkosten; Bahn, Taxi, Flug |
+| `reise`, `fahrtkosten` | Hotel und Nebenkosten; Bahn, Taxi, Flug, mit `fahrzeug` auch Tanken, Strom und Werkstatt |
+| `kfzLeasing`, `kfzSteuernVersicherung` | nur mit `fahrzeug`: Leasing; Kfz-Steuer, Versicherung und Maut, siehe [Auto im Betrieb](#auto-im-betrieb-fahrzeuge) |
 | `fortbildung`, `beratung` | Kurse; Steuerberatung, Anwalt, Buchführung |
 | `beitraege` | Versicherungen, Kammer, Gebühren |
 | `werbung`, `verpackungTransport`, `entsorgung` | Werbung; Porto und Versand; Abfall |
@@ -253,7 +254,7 @@ Was vor der ersten Anstellung zu tun ist: [Lohndatei](lohndatei.md). Lohnsteuer 
 
 | Feld | Bedeutung |
 | --- | --- |
-| `gruppe` | `buero` (Computer, Möbel), `andere` (Maschinen, Werkzeug), `immateriell` (gekaufte Software) |
+| `gruppe` | `buero` (Computer, Möbel), `andere` (Maschinen, Werkzeug), `immateriell` (gekaufte Software), `kfz` (Auto, mit `fahrzeug`) |
 | `abschreibung` | `gwg`: bis 800 € netto und allein nutzbar, sofort abziehbar. `digital-1-jahr`: Computer und Software, sofort abziehbar. `linear`: über mehrere Jahre. |
 | `nutzungsdauerJahre` | Pflicht bei `linear`. Bei `gwg` nur für Geräte mit `umsatzsteuer`: `ganz` ab 500 € netto. Steht in der [amtlichen AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), z. B. Handy 5 Jahre (Nr. 6.13.2.2). |
 | `buchwertVorjahr` | optional: Restwert zum 31.12. des Vorjahres aus deinem bisherigen Verzeichnis. Ein altes Gerät mit 1 € Erinnerungswert bekommt `"1,00"`, auch bei `digital-1-jahr`. Der Euro zählt erst als Ausgabe, wenn das Gerät weg ist. Mehr darf nach Ende der Nutzungsdauer nicht übrig sein. Bei `gwg` gibt es das Feld nicht. |
@@ -263,7 +264,7 @@ Was vor der ersten Anstellung zu tun ist: [Lohndatei](lohndatei.md). Lohnsteuer 
 
 `leistungsdatum` ist der Tag, an dem du das Gerät bekommen hast.
 
-Bei Anzeichen für ein Fahrzeug, ein Gebäude oder Raten steht eine Frage bei der Buchung. Sie ändert nichts am Ergebnis. Trifft sie zu, ist der Fall nicht unterstützt.
+Bei Anzeichen für ein Fahrzeug, ein Gebäude oder Raten steht eine Frage bei der Buchung. Sie ändert nichts am Ergebnis. Ein Auto gehört in den Abschnitt [`fahrzeuge`](#auto-im-betrieb-fahrzeuge), die anderen Fälle sind nicht unterstützt.
 
 ### Kleinunternehmer geworden oder nicht mehr
 
@@ -340,7 +341,7 @@ Was das Programm daraus macht:
 
 Liegen Verkauf und Zahlung in verschiedenen Jahren, gehört das Gut mit `abgang` in beide Dateien.
 
-**Nicht unterstützt:** Fahrzeuge, Gebäude, Raten, Tausch, nachträglicher Preisnachlass, Verkauf unter Wert an Angehörige und die Entnahme von Software mit Vorsteuer.
+**Nicht unterstützt:** Fahrräder und andere Fahrzeuge außer Autos, Gebäude, Raten, Tausch, nachträglicher Preisnachlass, Verkauf unter Wert an Angehörige und die Entnahme von Software mit Vorsteuer.
 
 ## Betrieblich und privat: `gemischteNutzung`
 
@@ -383,7 +384,74 @@ Was das Programm daraus macht:
 
 `digital-1-jahr` gilt für Computer, auch für Notebooks und Tablets ab 9 Zoll. Handys nennt das [BMF-Schreiben](https://esth.bundesfinanzministerium.de/esth/2022/C-Anhaenge/Anhang-01/V/anhang-1-V.html) nicht. Für sie passt `linear`, oder `gwg` bis 800 € netto, wenn sie zum Betrieb gehören.
 
-**Nicht unterstützt** und mit klarer Meldung abgelehnt: `fahrzeug` (auch Fahrrad und E-Bike), `arbeitszimmer`, Rechnungen mit § 13b-Steuer oder aus dem EU-Ausland, UG und GmbH, Software mit `ganz`. Das Programm sieht nur, was du einträgst: Ein Fahrrad als `geraet` erkennt es nicht, das Ergebnis wäre falsch.
+**Nicht unterstützt** und mit klarer Meldung abgelehnt: `fahrzeug` (für Autos gibt es [`fahrzeuge`](#auto-im-betrieb-fahrzeuge), Fahrrad und E-Bike gehen nicht), `arbeitszimmer`, Rechnungen mit § 13b-Steuer oder aus dem EU-Ausland, UG und GmbH, Software mit `ganz`. Das Programm sieht nur, was du einträgst: Ein Fahrrad als `geraet` erkennt es nicht, das Ergebnis wäre falsch.
+
+## Auto im Betrieb: `fahrzeuge`
+
+Für ein Auto, das du beruflich und privat fährst. Der Abschnitt steht neben `firma`. Beispiel: [`auto-2026.json`](../beispiel/auto-2026.json). Geht für Einzelunternehmen und freie Berufe, in der EÜR für 2025 und 2026, in der Voranmeldung auch für 2027.
+
+**Wem gehört das Auto?** Es zählen alle Fahrten für den Betrieb, auch die Wege zwischen Wohnung und Betrieb ([BMF-Schreiben vom 18.11.2009](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-16/III/inhalt.html), Rn. 1).
+
+| Fahrten für den Betrieb | `zuordnung` | `privatnutzung` |
+| --- | --- | --- |
+| mehr als 50 % | `betrieb`, Pflicht | `pauschal` (1-%-Regel) oder `fahrtenbuch` |
+| 10 bis 50 % | `betrieb` oder `privat`, du wählst | `fahrtenbuch` oder `anteil`, keine 1-%-Regel |
+| weniger als 10 % | `privat` | keine |
+
+### Auto des Betriebs
+
+```json
+"fahrzeuge": [
+  {"id": "auto", "text": "Elektro-Kombi", "zuordnung": "betrieb", "antrieb": "elektro", "listenpreis": "48560,00", "privatnutzung": "pauschal",
+    "kilometer": {"gesamt": 16000, "privat": 4000}, "wege": {"entfernung": 15, "tage": 90}, "umsatzsteuer": "ganz", "umsatzsteuerWert": "pauschal"}
+]
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `id`, `text` | frei. Die `id` darf keine Buchung haben |
+| `antrieb` | `verbrenner`, `elektro` oder `hybrid` (lädt an der Steckdose) |
+| `hybrid` | nur bei `hybrid`: `{"co2": 45, "reichweite": 60}`, Gramm je Kilometer und elektrische Kilometer aus den Fahrzeugpapieren |
+| `listenpreis` | Preis des Herstellers am Tag der ersten Zulassung, mit Sonderausstattung und Umsatzsteuer. Nicht der Kaufpreis, auch nicht bei einem gebrauchten Auto |
+| `privatnutzung` | `pauschal`: 1 % vom Listenpreis je Monat. `fahrtenbuch`: nach den Kilometern aus einem Fahrtenbuch. `anteil`: nach geschätzten Kilometern, nur bis 50 % betrieblich |
+| `kilometer` | dieses Jahr: `gesamt` und `privat`. Bei `fahrtenbuch` und `anteil` auch `wege`: Kilometer zwischen Wohnung und Betrieb. Sie zählen nicht zu `privat` |
+| `wege` | Wege zwischen Wohnung und Betrieb: `entfernung` (volle Kilometer, einfache Strecke), `tage`, freiwillig `monate`. Ohne `monate` zählen alle, in denen es das Auto gab. Gibt es keine Wege: `null` |
+| `leasing` | nur bei Leasing: `{"beginn": "2026-01-01", "ende": "2028-12-31", "sonderzahlung": null}`. Mit Sonderzahlung: `{"kosten": "5000,00", "bezahltAm": "2026-01-01"}`, ohne abziehbare Vorsteuer |
+| `umsatzsteuer` | `ganz`: Vorsteuer wird abgezogen, private Fahrten werden versteuert. `keine`: nie Vorsteuer, auch nicht beim Tanken. Pflicht bei Kleinunternehmern |
+| `umsatzsteuerWert` | nur bei `ganz`. `pauschal`: 80 % vom Wert der 1-%-Regel. `kilometer`: privater Anteil an den Kosten mit Vorsteuer. Pflicht bei `fahrtenbuch` und `anteil` und wenn es beim Kauf keine Vorsteuer gab |
+
+**Die Kosten** sind normale Buchungen mit `"fahrzeug": "auto"`:
+
+| Was | Buchung |
+| --- | --- |
+| Kauf | `anlage` mit `"gruppe": "kfz"` und `linear`. Ein neuer Pkw hat 6 Jahre Nutzungsdauer ([AfA-Tabelle](https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Weitere_Steuerthemen/Betriebspruefung/AfA-Tabellen/Ergaenzende-AfA-Tabellen/AfA-Tabelle_AV.pdf?__blob=publicationFile), Nr. 4.2.1) |
+| Leasingraten, auch die Sonderzahlung | `ausgabe`, `kfzLeasing` |
+| Kfz-Steuer, Versicherung, Maut | `ausgabe`, `kfzSteuernVersicherung` |
+| Tanken, Strom, Werkstatt, Parken | `ausgabe`, `fahrtkosten` |
+| Zinsen für den Autokredit | `ausgabe`, `schuldzinsenAnlage` |
+
+Ohne `fahrzeug` zählt `fahrtkosten` als Bahn, Taxi oder Flug. Verkauf und Entnahme stehen wie bei anderen Gütern als [`abgang`](#verkauft-entnommen-kaputt-abgang) beim Kauf.
+
+Was das Programm daraus macht:
+
+- **1-%-Regel:** 1 % vom Listenpreis je angefangenen Monat ist Einnahme. Für Wege zum Betrieb sinken die Ausgaben um 0,03 % je Kilometer und Monat.
+- **Fahrtenbuch oder Anteil:** Die echten Kosten werden nach Kilometern geteilt.
+- **Entfernungspauschale:** Für die Wege zum Betrieb zählt sie in jedem Fall als Ausgabe.
+- **Elektroauto:** Listenpreis, Abschreibung und beim Fahrtenbuch auch Leasingraten zählen nur zu einem Viertel, über der Preisgrenze zur Hälfte. Die Grenze hängt vom Tag der Lieferung ab: 60.000 € bis Ende 2023, 70.000 € bis 30.06.2025, danach 100.000 €.
+- **Hybrid:** die Hälfte, wenn er höchstens 50 g CO2 ausstößt oder weit genug elektrisch fährt: 40 km bei Kauf bis 2021, 60 km bis 2024, 80 km ab 2025. Sonst zählt bei Kauf ab 2023 alles.
+- **Deckelung:** Sind 1-%-Regel und Wege zusammen höher als die echten Kosten, zählen nur die Kosten. Fehlen Kosten in der Datei, ist das Ergebnis falsch.
+- **Umsatzsteuer:** Private Fahrten stehen mit 19 % in Kennzahl 81. Die Kürzung für Elektroautos gilt hier nicht. Greift die Deckelung, brechen `euer` und `ust-jahr` bei `pauschal` ab: Dann brauchst du `kilometer` und prüfst deine Voranmeldungen ([Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile), Abschnitt 15.23 Abs. 5).
+- **Autowechsel im Monat:** Der Monat zählt nur für das Auto, das an mehr Tagen da war. Zwei Autos zur selben Zeit zählen beide.
+
+### Privates Auto
+
+```json
+{"id": "auto", "text": "Kleinwagen", "zuordnung": "privat", "kilometer": {"gesamt": 12000, "privat": 9000}, "wege": {"entfernung": 12, "tage": 100}}
+```
+
+Betriebliche Fahrten stehen als Buchung `kilometer` in der Datei, 0,30 € je Kilometer. Die Wege zum Betrieb gehören nicht dazu, für sie rechnet das Programm die Entfernungspauschale. Andere Kosten des Autos zählen dann nicht.
+
+**Nicht unterstützt:** Autos in GbR, UG oder GmbH und für Angestellte, ein privates Auto in den Betrieb einlegen, Kauf im Ausland, Elektroautos von vor 2019, degressive Abschreibung und die 75 % im ersten Jahr, Lastwagen, Motorräder und Fahrräder. Die ganze Liste zeigt `pnpm steuern umfang`.
 
 ## Weitere Arten
 
@@ -392,7 +460,7 @@ Was das Programm daraus macht:
 | `umsatzsteuer` | Zahlung an das Finanzamt oder zurück: `richtung` (`gezahlt`, `erstattet`), `betrag`, `zahlungsdatum`, `fuer` (`2026-03`, `2026-Q1`, `2026-jahr`, `2026-sondervorauszahlung`), `lastschrift` (`true` bei Einzug durch das Finanzamt) |
 | `privatentnahme`, `privateinlage` | `betrag`, `zahlungsdatum` |
 | `homeoffice` | `tage`: Zahl der Tage im Jahr |
-| `kilometer` | `kilometer`: betriebliche Fahrten mit dem privaten Auto im Jahr |
+| `kilometer` | `kilometer`: betriebliche Fahrten mit dem privaten Auto im Jahr, ohne Wege zwischen Wohnung und Betrieb |
 
 Einkommensteuer, Krankenkasse und andere private Zahlungen vom Geschäftskonto sind `privatentnahme`.
 
