@@ -19,7 +19,8 @@ export const DAUER: Readonly<Record<string, number>> = {
   "packages/cli/test/belege.test.ts": 100,
   "packages/cli/test/tabelle.test.ts": 94,
   "packages/abruf/test/netz.test.ts": 88,
-  "scripts/npm-paket.test.ts": 81,
+  // Dauert 81. Node startet die Dateien nach Namen, diese also zuletzt, und dann läuft neben ihr nichts mehr. Das zählt hier mit.
+  "scripts/npm-paket.test.ts": 200,
   "packages/cli/test/steuerordner.test.ts": 60,
   "packages/cli/test/abgabe.test.ts": 58,
   "packages/cli/test/konto.test.ts": 57,
