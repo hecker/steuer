@@ -122,6 +122,8 @@ test("Eigene Steuerzeile: nur mit genau einer Dividende am selben Tag", () => {
   assert.deepEqual([ertraege(d)[0]?.["betrag"], ertraege(d)[0]?.["quellensteuer"]], ["100,00", "15,00"]);
   assert.deepEqual(d.zaehlung, { zeilen: 2, uebernommen: 2, nichtNoetig: 0, vonHand: 0 });
   bricht(() => kap([pp("Dividende", "100,00"), pp("Steuern", "-15,00", { tag: "2026-03-03" })]), /Zeile 3: Steuer in einer eigenen Zeile/);
+  const spaet = kap([pp("Dividende", "100,00", { tag: "2026-12-31" }), pp("Steuern", "-15,00", { tag: "2027-01-02" })]);
+  assert.match(spaet.zeilen[1]?.text ?? "", /nicht aus 2026.*von Hand/);
   bricht(() => kap([pp("Dividende", "100,00"), pp("Dividende", "50,00"), pp("Steuern", "-15,00")]), /Zeile 4: Steuer in einer eigenen Zeile/);
   bricht(() => kap([pp("Dividende", "100,00"), pp("Steuerrückerstattung", "15,00")]), /Zeile 3: Steuer in einer eigenen Zeile/);
 });

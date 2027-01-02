@@ -65,6 +65,8 @@ const anrechenbarNach = (betrag: Cent, satz: number): Cent => anteil(betrag, sat
 const handel = (z: Rohzeile): z is Rohzeile & { art: "kauf" | "verkauf" } => z.art === "kauf" || z.art === "verkauf";
 const LAUFENDE_KOSTEN = "Laufende Kosten und gezahlte Zinsen zählen privat nicht extra, sie stecken im Sparer-Pauschbetrag (§ 20 Abs. 9 EStG). Gehört die Gebühr zu einem Kauf oder Verkauf, trag sie dort von Hand dazu.";
 const GELD = "Ein- oder Auszahlung oder Umbuchung von Geld, für die Steuer ohne Bedeutung.";
+/** Steuer wird manchmal erst im Januar gebucht. Zugeordnete Zeilen kommen hier nicht an. */
+const ANDERES_JAHR = (jahr: number): string => `Steuer in einer eigenen Zeile, nicht aus ${jahr}. Gehört sie zu einem Ertrag aus ${jahr}, trag sie dort von Hand dazu.`;
 const EIGENE_STEUER = "Steuer in einer eigenen Zeile. Zu welchem Ertrag sie gehört, ist nicht eindeutig.";
 
 /** Findet das Wertpapier über ISIN, WKN, Kürzel oder Name. */
@@ -99,9 +101,12 @@ function regelAnlageKap(a: Depotangaben, jahr: number): Regel {
   return (z, b) => {
     if (z.art === "geld") return { unnoetig: GELD };
     if (z.art === "gebuehr") return { unnoetig: LAUFENDE_KOSTEN };
+    const eigeneSteuer = z.art === "steuer" || z.art === "steuererstattung";
+    if (eigeneSteuer) return jahrVon(z.tag) === jahr ? { fehler: EIGENE_STEUER } : { unnoetig: ANDERES_JAHR(jahr) };
     if (jahrVon(z.tag) > jahr) return { unnoetig: `Liegt nach ${jahr} und gehört in die Datei des späteren Jahres.` };
     if (!handel(z) && jahrVon(z.tag) < jahr) return { unnoetig: `Liegt vor ${jahr}. Erträge zählen im Jahr der Gutschrift.` };
-    if (z.art === "steuer" || z.art === "steuererstattung") return { fehler: EIGENE_STEUER };
+    const w = finde(z, a.wertpapiere);
+    if (typeof w !== "string" && w.art === "krypto") return { unnoetig: "Kryptowerte gehören nicht in die Anlage KAP. Mach dafür einen Lauf mit \"ziel\": \"krypto\"." };
     if (b.kapitalertragsteuer + b.solidaritaetszuschlag + b.kirchensteuer !== 0) return { fehler: "Hier wurde deutsche Steuer einbehalten. Dann zählt die Jahressteuerbescheinigung, nicht die einzelne Zeile. Nimm \"ziel\": \"bescheinigung\"." };
     const g = geld(z);
     if (typeof g === "string") return { fehler: g };
@@ -110,9 +115,7 @@ function regelAnlageKap(a: Depotangaben, jahr: number): Regel {
       if (b.steuer !== 0) return { fehler: "Steuer auf Zinsen. Ob sie anrechenbar ist, steht nicht in der Datei." };
       return b.brutto <= 0 ? { fehler: "Der Betrag ist 0,00 oder kleiner." } : { name: "Zinsen", neu: { datum: z.tag, art: "zinsen", name: `Zinsen ${a.depot}`, betrag: text(b.brutto), quellensteuer: "0,00", erstattungsanspruch: "0,00", ...g.felder } };
     }
-    const w = finde(z, a.wertpapiere);
     if (typeof w === "string") return { fehler: w };
-    if (w.art === "krypto") return { unnoetig: "Kryptowerte gehören nicht in die Anlage KAP. Mach dafür einen Lauf mit \"ziel\": \"krypto\"." };
     if (w.art === "fonds") return { fehler: "Fonds in einem ausländischen Depot gehören in die Anlage KAP-INV. Das rechnet das Programm nicht." };
     if (handel(z)) {
       const f = handelsfehler(z, b);
@@ -159,8 +162,9 @@ function regelHolding(a: Depotangaben, jahr: number): Regel {
   };
   return (z, b) => {
     if (z.art === "geld") return { unnoetig: GELD };
+    const eigeneSteuer = z.art === "steuer" || z.art === "steuererstattung";
+    if (eigeneSteuer) return jahrVon(z.tag) === jahr ? { fehler: EIGENE_STEUER } : { unnoetig: ANDERES_JAHR(jahr) };
     if (jahrVon(z.tag) !== jahr) return { unnoetig: `Liegt nicht in ${jahr}. In die Holdingdatei gehören nur die Bewegungen des Jahres, der Bestand davor steht unter „anfang“.` };
-    if (z.art === "steuer" || z.art === "steuererstattung") return { fehler: EIGENE_STEUER };
     if (z.kennungen.length === 0) return { fehler: `${z.art === "zinsen" ? "Zinsen auf dem Konto" : "Eine Gebühr für das ganze Depot"} gehören in der Holdingdatei unter „vorgaenge“, nicht zum Depot.` };
     if (z.waehrung !== "EUR" || b.gebuehrenEuro !== 0) return { fehler: `Der Betrag ist in ${z.waehrung}. Bei der Holding geht nur Euro.` };
     if (b.kirchensteuer !== 0) return { fehler: "Kirchensteuer gibt es bei einer GmbH oder UG nicht." };
