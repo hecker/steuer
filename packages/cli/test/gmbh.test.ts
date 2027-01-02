@@ -59,9 +59,17 @@ test("GmbH und Holding im Gründungsjahr: Eröffnungsbilanz und kurzes Jahr im T
   assert.match(text, /Gewinn- und Verlustrechnung 10\.04\.2026 bis 31\.12\.2026/);
   assert.match(text, /Kosten vor Beginn der Gewerbesteuer +1\.900,00 €/);
   assert.match(text, /Jahresüberschuss: 12\.086,38 €/);
-  const abbruch = cli(...gmbh, "--ebilanz");
-  assert.equal(abbruch.status, 1);
-  assert.equal(abbruch.stdout, "");
+  const jahr = cli(...gmbh, "--ebilanz", ...OHNE_AUSZUG);
+  assert.match(jahr.stdout, /fiscalPreviousYearBegin contextRef="D-AKTJAHR" xsi:nil="true"/);
+  for (const args of [gmbh, ["holding", join(wurzel, "beispiel/holding-gruendung-2026.json")]]) {
+    const eroeffnung = cli(...args, "--ebilanz", "--eroeffnung");
+    assert.equal(eroeffnung.status, 0, eroeffnung.stderr);
+    assert.match(eroeffnung.stdout, /^<\?xml[^]*statementType\.EB [^]*<\/xbrli:xbrl>\n$/);
+    assert.match(eroeffnung.stderr, /nicht mit ERiC geprüft/);
+  }
+  assert.equal(cli(...gmbh, "--eroeffnung").status, 2);
+  assert.equal(cli(...gmbh, "--ebilanz", "--eroeffnung", ...OHNE_AUSZUG).status, 2);
+  assert.match(cli("gmbh", buchungen, ...angaben, "--ebilanz", "--eroeffnung").stderr, /nur im Gründungsjahr/);
   assert.match(cli("holding", join(wurzel, "beispiel/holding-gruendung-2026.json")).stdout, /Eröffnungsbilanz am 03\.08\.2026[\s\S]*Jahresfehlbetrag +-967,00 €/);
   assert.doesNotMatch(cli("gmbh", buchungen, ...angaben).stdout, /Eröffnungsbilanz am|vor Beginn der Gewerbesteuer/);
 });

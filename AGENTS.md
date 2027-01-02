@@ -126,7 +126,7 @@ pnpm steuern holding beispiel/holding-2026.json                   # auch --json,
 pnpm steuern holding beispiel/holding-gesellschafter-2026.json    # mehrere Gesellschafter
 pnpm steuern holding beispiel/holding-depot-2026.json             # mit Aktien, Fonds, Anleihe und Bitcoin
 pnpm steuern gmbh beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json  # auch --json, --saldenliste, --ebilanz
-pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-gruendung-abschluss-2026.json  # Jahr der Gründung
+pnpm steuern gmbh beispiel/gmbh-gruendung-2026.json --angaben beispiel/gmbh-gruendung-abschluss-2026.json  # Jahr der Gründung, mit --ebilanz --eroeffnung die Datei der Eröffnungsbilanz
 pnpm steuern gmbh beispiel/firmenwagen-2026.json --angaben beispiel/firmenwagen-abschluss-2026.json  # mit Firmenwagen
 pnpm steuern buecher beispiel/gmbh-2026.json --angaben beispiel/gmbh-abschluss-2026.json --stand 2026-09  # auch --json, --vorjahr, --zeige, --konto
 pnpm steuern offenlegung beispiel/offenlegung-gmbh-2026.json --anlage beispiel/gmbh-2026.json --anlage beispiel/gmbh-abschluss-2026.json  # auch --json, --rtf, --protokoll

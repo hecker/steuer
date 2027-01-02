@@ -30,6 +30,7 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `aktienvergleich-bitcoin-2027.json` | Privatperson vergleicht 50.000 € in Bitcoin über drei Jahre, dazu der geplante Gesetzentwurf |
 | `altersvorsorgedepot-2027.json` | Selbständige Person unter 25 mit einem Kind ab 2033, Altersvorsorgedepot gegen normales Depot |
 | `offenlegung-gmbh-2026.json` | Lampenladen hinterlegt seinen Abschluss, mit zwei Gesellschaftern |
+| `offenlegung-gmbh-gruendung-2026.json` | Teeschule hinterlegt ihren ersten Abschluss, ohne Vorjahr |
 | `offenlegung-holding-2026.json` | Holding veröffentlicht Bilanz und Anhang und schüttet aus |
 | `ausschuettung-2026.json` | Werkstatt schüttet 20.000 € an zwei Personen aus, eine mit Kirchensteuer, mit privatem Vergleich |
 | `schenkung-2026.json` | Nichte bekommt Geld von ihrer Tante, fünf Jahre nach einer ersten Schenkung |

@@ -85,7 +85,7 @@ import { VORAUS_FORMAT } from "../vorauszahlungen/format.ts";
 import { VORJAHR_FORMAT } from "../vorjahr/format.ts";
 import { IMMOBILIENKAUF_FORMAT } from "../immobilienkauf/format.ts";
 import { WEGZUG_FORMAT } from "../wegzug/format.ts";
-import { ABGABE_NICHT_UNTERSTUETZT, type Abgabeeingabe, type Abgabepruefung, type Abgabepunkt, type Geschaetzt, type Punktart } from "./format.ts";
+import { ABGABE_NICHT_UNTERSTUETZT, type Abgabeeingabe, type Abgabetext, type Abgabepruefung, type Abgabepunkt, type Geschaetzt, type Punktart } from "./format.ts";
 import { LIQUIDATION_FORMAT } from "../liquidation/format.ts";
 import { VERSPAETUNG_FORMAT } from "../verspaetung/format.ts";
 import { sammleMeldungen } from "./meldungen.ts";
@@ -321,6 +321,22 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
 
 /** Jahr für die Fundstellen. Ohne eigenes Jahr gilt das neueste, denn abgegeben wird heute. */
 const wissenFuer = (jahr: number | null) => ladeWissen("abgabe", jahr ?? Math.max(...unterstuetzteJahre("abgabe")));
+
+/** Kapitel, aus denen die Datei der Eröffnungsbilanz entsteht */
+const FUER_EROEFFNUNG = /^„(gruendung|ebilanz)“/;
+
+/**
+ * Was vor der Datei der Eröffnungsbilanz noch offen ist. In ihr steht nur der Anspruch laut Vertrag, kein Geld auf dem Konto.
+ * Sie braucht deshalb weder das Ende des Jahres noch einen Kontoauszug, und Schätzungen an anderen Stellen stören nicht.
+ * Offene Fragen zählen alle: Zu welcher Zahl eine gehört, sieht das Programm nicht.
+ */
+export function offenVorEroeffnungsbilanz(angaben: Abgabetext, fragen: readonly Abgabetext[], jahr: number): string[] {
+  const { datei, geschaetzt } = oeffne(angaben.name, angaben.text);
+  return [
+    ...geschaetzt.filter((s) => FUER_EROEFFNUNG.test(s.ort)).map((s) => schaetzungText(s)),
+    ...fragen.filter((f) => fragenBetreffen(f.name.split("/").at(-1) ?? f.name, jahr, new Set([datei.format]))).flatMap((f) => leseFragen(f.text).map((frage) => `${frage} (${f.name})`)),
+  ];
+}
 
 export function pruefeAbgabe(e: Abgabeeingabe): Abgabepruefung {
   if (e.dateien.length === 0) throw new SteuernFehler("Es ist keine Datei angegeben.");

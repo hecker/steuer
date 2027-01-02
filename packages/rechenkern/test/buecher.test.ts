@@ -316,6 +316,7 @@ test("Jahr der Gründung bricht ab, auch als Vorjahr", () => {
   const { folgejahr } = berechneHolding(leseHolding(JSON.stringify(text)));
   Object.assign(text, { jahr: 2027, gruendung: undefined, vorjahr: { ...folgejahr.vorjahr, feststellung: "2027-05-03" }, vorgaenge: [] });
   text.beteiligungen[0].anteilJahresbeginn = "5";
+  text.ebilanz.vorjahrBeginn = "2026-08-03";
   text.jahresende.rueckstellungAbschluss = "0,00";
   const zweites = leseJahresdateien([JSON.stringify(text)]);
   bricht(() => berechneBuecher(zweites, { vorjahr: erstes }), /2026 ist das Jahr der Gründung\..*Lass „--vorjahr“ weg: Dann rechnet „buecher“ 2027 mit den Anfangswerten aus „vorjahr“\. Ob sie .* passen, prüft das Programm dann nicht/);

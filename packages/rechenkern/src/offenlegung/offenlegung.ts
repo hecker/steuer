@@ -37,6 +37,8 @@ interface Quellabschluss {
   saldenliste: Saldo[];
   konten: Konto[];
   vorjahr: ReadonlyMap<string, Cent>;
+  /** Nur im Gründungsjahr: erster Tag des Geschäftsjahres. Dann gibt es kein Vorjahr. */
+  gruendung: Tag | null;
   offenlegung: Offenlegung;
   arbeitnehmer: number;
   stammkapitalCent: Cent;
@@ -87,11 +89,12 @@ function formatVon(inhalt: string): string {
 
 const stammkapital = (salden: readonly Saldo[]): Cent => -(salden.find((s) => s.konto === "2000")?.saldoCent ?? 0);
 
-const GRUENDUNGSJAHR = "Die Unterlagen für das Unternehmensregister gibt es für das Gründungsjahr noch nicht: Die Vorlagen zeigen ein volles Jahr und ein Vorjahr. Ob hinterlegen reicht und bis wann, sagt der Abschluss selbst.";
+/** Im Gründungsjahr beginnen die Konten mit der Eröffnung. Das ist kein Vorjahr und gehört nicht in dessen Spalte. */
+const ohneVorjahr = (gruendung: { vertrag: Tag } | null, salden: ReadonlyMap<string, Cent>): Pick<Quellabschluss, "vorjahr" | "gruendung"> =>
+  gruendung ? { vorjahr: new Map(), gruendung: gruendung.vertrag } : { vorjahr: salden, gruendung: null };
 
 function ausHolding(inhalt: string): Quellabschluss {
   const h = leseHolding(inhalt);
-  if (h.gruendung) throw new SteuernFehler(GRUENDUNGSJAHR);
   const a = berechneHolding(h);
   const vorher = (konten: string[]): Cent => summe(konten.map((k) => h.vorjahr.salden.get(k) ?? 0));
   const darlehen = (art: string): string[] => h.darlehen.filter((d) => d.art === art).map((d) => d.konto);
@@ -100,7 +103,7 @@ function ausHolding(inhalt: string): Quellabschluss {
   return {
     art: "holding", jahr: h.jahr, sitz: h.gesellschaft.sitz, rechtsform: h.gesellschaft.rechtsform,
     aktiva: a.bilanz.aktiva, passiva: a.bilanz.passiva, summeCent: a.bilanz.summeCent, jahresergebnisCent: a.jahresergebnisCent, einstellungRuecklageCent: a.einstellungRuecklageCent,
-    saldenliste: a.saldenliste, konten: [...kontenplan(h).values()], vorjahr: h.vorjahr.salden, offenlegung: a.offenlegung, arbeitnehmer: 0, stammkapitalCent: stammkapital(a.saldenliste),
+    saldenliste: a.saldenliste, konten: [...kontenplan(h).values()], ...ohneVorjahr(h.gruendung, h.vorjahr.salden), offenlegung: a.offenlegung, arbeitnehmer: 0, stammkapitalCent: stammkapital(a.saldenliste),
     forderungenGesellschafter: { jahr: a.bilanz.davonForderungenGegenGesellschafterCent, vorjahr: vorher([...darlehen("an-gesellschafter"), "1310"]) },
     schuldenGesellschafter: { jahr: a.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: vorher([...darlehen("vom-gesellschafter"), "2310"]) },
     gesellschafter: h.gesellschaft.gesellschafter.map((g) => ({ ...g, schuldetCent: schuldet(g.name) })), offeneEinlagenCent: summe(a.ausstehendeEinlagen.map((e) => e.nichtEingefordertCent)), offen: a.offen,
@@ -111,12 +114,11 @@ function ausHolding(inhalt: string): Quellabschluss {
 function ausGmbh(buchungen: string, angaben: string): Quellabschluss {
   const { buchhaltung } = leseBuchhaltung(buchungen);
   const a = leseAbschlussangaben(angaben);
-  if (a.gruendung) throw new SteuernFehler(GRUENDUNGSJAHR);
   const g = berechneGmbh(buchhaltung, a);
   return {
     art: "gmbh", jahr: g.jahr, sitz: a.sitz, rechtsform: buchhaltung.firma.rechtsform === "ug" ? "ug" : "gmbh",
     aktiva: g.bilanz.aktiva, passiva: g.bilanz.passiva, summeCent: g.bilanz.summeCent, jahresergebnisCent: g.jahresergebnisCent, einstellungRuecklageCent: g.einstellungRuecklageCent,
-    saldenliste: g.saldenliste, konten: [...GMBH_KONTEN.values()], vorjahr: a.vorjahr.salden, offenlegung: g.offenlegung, arbeitnehmer: a.arbeitnehmer, stammkapitalCent: stammkapital(g.saldenliste),
+    saldenliste: g.saldenliste, konten: [...GMBH_KONTEN.values()], ...ohneVorjahr(a.gruendung, a.vorjahr.salden), offenlegung: g.offenlegung, arbeitnehmer: a.arbeitnehmer, stammkapitalCent: stammkapital(g.saldenliste),
     forderungenGesellschafter: { jahr: 0, vorjahr: 0 },
     schuldenGesellschafter: { jahr: g.bilanz.davonVerbindlichkeitenGegenueberGesellschafterCent, vorjahr: a.vorjahr.salden.get("2300") ?? 0 },
     gesellschafter: null, offeneEinlagenCent: 0, offen: [], darlehen: a.darlehen.some((d) => d.art !== "kaution" && d.jahresende !== 0), depotbewertung: [],
@@ -169,6 +171,11 @@ function pruefeZusammenhang(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: 
     if (g.schuldetCent <= 0 || d.kredite.length > 0 || !d.geschaeftsfuehrung.some((n) => gleich(n, g.name))) continue;
     fehler.push(`${g.name} führt die Geschäfte und schuldet der Gesellschaft ${alsText(g.schuldetCent)}. Ein Kredit an die Geschäftsführung gehört in „kredite“ (§ 285 Nr. 9 Buchst. c HGB).`);
   }
+  if (q.gruendung !== null) {
+    for (const feld of ["forderungenUeberEinJahr", "schuldenUeberEinJahr", "forderungenGegenGesellschafter", "schuldenGegenueberGesellschaftern"] as const) {
+      if (d[feld].vorjahr !== 0) fehler.push(`„${feld}“: Im Jahr der Gründung gibt es kein Vorjahr. „vorjahr“ muss "0,00" sein.`);
+    }
+  }
   const schulden = summe(q.passiva.filter((p) => p.posten.startsWith("C")).map((p) => p.betragCent));
   if (d.anhang) {
     if (d.anhang.schuldenUeberFuenfJahre > d.schuldenUeberEinJahr.jahr) fehler.push("„schuldenUeberFuenfJahre“ ist höher als „schuldenUeberEinJahr“.");
@@ -189,13 +196,14 @@ function pruefeZusammenhang(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: 
 
 const betrag = (cent: Cent): string => alsText(cent).replace(/ €$/, "");
 
-function bilanztabelle(titel: string, zeilen: readonly Bilanzzeile[], gesamt: Zweijahresbetrag, jahr: number): Dokumentblock {
+function bilanztabelle(titel: string, zeilen: readonly Bilanzzeile[], gesamt: Zweijahresbetrag, jahr: number, mitVorjahr: boolean): Dokumentblock {
+  const spalten = (jetzt: string, vorher: string): string[] => (mitVorjahr ? [jetzt, vorher] : [jetzt]);
   return {
     art: "tabelle", betraege: true,
     zeilen: [
-      { zellen: [titel, `31.12.${jahr} EUR`, `31.12.${jahr - 1} EUR`], fett: true },
-      ...zeilen.map((z) => ({ zellen: [z.ebene === "vorspalte" ? z.text : z.ebene === "davon" ? `davon ${z.text}` : `${z.posten.split(".").at(-1)}. ${z.text}`, betrag(z.jahr), betrag(z.vorjahr)], fett: z.ebene === 1 })),
-      { zellen: ["Bilanzsumme", betrag(gesamt.jahr), betrag(gesamt.vorjahr)], fett: true },
+      { zellen: [titel, ...spalten(`31.12.${jahr} EUR`, `31.12.${jahr - 1} EUR`)], fett: true },
+      ...zeilen.map((z) => ({ zellen: [z.ebene === "vorspalte" ? z.text : z.ebene === "davon" ? `davon ${z.text}` : `${z.posten.split(".").at(-1)}. ${z.text}`, ...spalten(betrag(z.jahr), betrag(z.vorjahr))], fett: z.ebene === 1 })),
+      { zellen: ["Bilanzsumme", ...spalten(betrag(gesamt.jahr), betrag(gesamt.vorjahr))], fett: true },
     ],
   };
 }
@@ -228,7 +236,7 @@ function bewertungstexte(q: Quellabschluss, b: Registerbilanz): string[] {
   const aktiv = (...posten: string[]): boolean => b.aktiva.some((z) => posten.includes(z.posten));
   const passiv = (posten: string): boolean => b.passiva.some((z) => z.posten === posten);
   return [
-    "Die Bewertung geht davon aus, dass die Gesellschaft weitergeführt wird. Die Methoden sind dieselben wie im Vorjahr.",
+    "Die Bewertung geht davon aus, dass die Gesellschaft weitergeführt wird." + (q.gruendung === null ? " Die Methoden sind dieselben wie im Vorjahr." : ""),
     ...(aktiv("A.I", "A.II") ? ["Immaterielle Anlagen und Sachanlagen sind zu Anschaffungskosten bewertet, abnutzbare vermindert um lineare Abschreibungen."] : []),
     ...(q.art === "gmbh" && q.saldenliste.some((s) => s.konto === "6110") ? ["Geringwertige Anlagen sind im Jahr des Kaufs voll abgeschrieben."] : []),
     ...(aktiv("A.III") ? ["Finanzanlagen sind zu Anschaffungskosten bewertet, bei voraussichtlich dauernder Wertminderung mit dem niedrigeren Wert."] : []),
@@ -270,11 +278,11 @@ function baueDokument(d: Offenlegungsdatei, q: Quellabschluss, b: Registerbilanz
     { art: "titel", text: `Jahresabschluss zum 31.12.${d.jahr}` },
     { art: "tabelle", betraege: false, zeilen: [
       { zellen: ["Gesellschaft", d.firma], fett: true },
-      zeile("Sitz", d.sitz), zeile("Registergericht", d.registergericht), zeile("Registernummer", d.registernummer), zeile("Geschäftsjahr", `01.01.${d.jahr} bis 31.12.${d.jahr}`),
+      zeile("Sitz", d.sitz), zeile("Registergericht", d.registergericht), zeile("Registernummer", d.registernummer), zeile("Geschäftsjahr", `${tagAlsText(q.gruendung ?? tag(d.jahr, 1, 1))} bis 31.12.${d.jahr}`),
     ] },
     { art: "titel", text: `Bilanz zum 31.12.${d.jahr}` },
-    bilanztabelle("Aktiva", b.aktiva, b.summe, d.jahr),
-    bilanztabelle("Passiva", b.passiva, b.summe, d.jahr),
+    bilanztabelle("Aktiva", b.aktiva, b.summe, d.jahr, q.gruendung === null),
+    bilanztabelle("Passiva", b.passiva, b.summe, d.jahr, q.gruendung === null),
     ...(mitAnhang ? anhangbloecke(d, q, b) : [
       { art: "abschnitt" as const, text: "Angaben unter der Bilanz" },
       ...[...haftungstexte(d), ...kredittexte(d)].map((text) => ({ art: "absatz" as const, text })),
@@ -322,7 +330,9 @@ function sammleHinweise(d: Offenlegungsdatei, q: Quellabschluss, mitAnhang: bool
   const ausschuettung = d.beschluss?.ausschuettung ?? 0;
   return [
     "Die Datei ersetzt nicht den vollständigen Jahresabschluss. Den unterschreibt die Geschäftsführung, mit Gewinn- und Verlustrechnung. Er bleibt in deinen Unterlagen.",
-    `Vergleiche die Spalte 31.12.${d.jahr - 1} mit der Bilanz, die für ${d.jahr - 1} festgestellt wurde.`,
+    q.gruendung === null
+      ? `Vergleiche die Spalte 31.12.${d.jahr - 1} mit der Bilanz, die für ${d.jahr - 1} festgestellt wurde.`
+      : "Im Jahr der Gründung gibt es kein Vorjahr, deshalb steht in der Bilanz nur eine Spalte. Die Eröffnungsbilanz gehört nicht zu den Unterlagen: Eingereicht wird der festgestellte Jahresabschluss (§ 325 Abs. 1 Satz 1 Nr. 1, § 242 Abs. 3 HGB).",
     ...(d.festgestelltAm === null && heute > feststellungBis ? [`Feststellen mussten die Gesellschafter bis ${tagAlsText(feststellungBis)} (§ 42a Abs. 2 GmbHG). Holt das gleich nach. Ohne Feststellung hält auch das Einreichen die Frist nicht ein.`] : []),
     ...(d.festgestelltAm !== null && d.festgestelltAm > feststellungBis ? [`Festgestellt wurde erst am ${tagAlsText(d.festgestelltAm)}, nach der Frist am ${tagAlsText(feststellungBis)} (§ 42a Abs. 2 GmbHG). Die Frist für das Unternehmensregister ändert das nicht.`] : []),
     ...(q.offenlegung.ergebnis === "nicht-eindeutig" ? ["Ob Hinterlegen reichen würde, ist nicht eindeutig. Diese Datei zeigt deshalb mehr: Bilanz mit römischen Zahlen und Anhang."] : []),
@@ -418,7 +428,8 @@ export function bereiteOffenlegungVor(inhalt: string, anlagen: readonly string[]
     protokoll: verwendung ? protokollText(d, zahlen, verwendung) : null,
     schritte: d.uebermitteltAm === null ? baueSchritte(d, mitAnhang) : ["Leg den PDF-Beleg in deinen Steuerordner, wenn er noch fehlt. Du findest ihn auf der Plattform unter „Meine Daten“ bei den Aufträgen, sobald der Abschluss eingestellt ist."],
     hinweise: sammleHinweise(d, q, mitAnhang, feststellungBis, heute),
-    offeneRechtsfragen: Object.values(w.datei.werte).filter((x) => x.status === "offen").map((x) => `${x.text}.`),
+    // „vergleichAmErstenStichtag“ betrifft nur das Gründungsjahr.
+    offeneRechtsfragen: Object.entries(w.datei.werte).filter(([name, x]) => x.status === "offen" && (q.gruendung !== null || name !== "vergleichAmErstenStichtag")).map(([, x]) => `${x.text}.`),
     quellen: Object.values(w.datei.quellen),
     nichtUnterstuetzt: OFFENLEGUNG_NICHT_UNTERSTUETZT,
   };

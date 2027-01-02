@@ -47,5 +47,14 @@
     {"art": "anteilskauf", "datum": "2026-10-01", "text": "Kauf von 5 % der Nebelkrähe GmbH", "beteiligung": "Nebelkrähe GmbH", "anteil": "5", "betrag": "30000,00"},
     {"art": "kosten", "datum": "2026-12-31", "text": "Kontoführung September bis Dezember", "kategorie": "kontofuehrung", "betrag": "40,00", "zahlungsdatum": "2026-12-31"}
   ],
-  "jahresende": {"bank": "19433,00", "rueckstellungAbschluss": "400,00", "wertminderungen": []}
+  "jahresende": {"bank": "19433,00", "rueckstellungAbschluss": "400,00", "wertminderungen": []},
+  "ebilanz": {
+    "steuernummer": "9999012345678",
+    "strasse": "Beispielweg",
+    "hausnummer": "3",
+    "plz": "12345",
+    "ort": "Musterstadt",
+    "geschaeftstaetigkeit": "Halten von Beteiligungen",
+    "fruehereAbschreibungen": []
+  }
 }

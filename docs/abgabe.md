@@ -104,6 +104,8 @@ Diese Dateien entstehen erst, wenn die Prüfung Ja sagt: `ustva --xml`, `zm --cs
 pnpm steuern ustva packages/cli/beispiel/abgabe/buchungen-2026.json --zeitraum 2026-Q1 --xml --auszug packages/cli/beispiel/abgabe/auszug-2026-q1.xml --kontoangaben packages/cli/beispiel/abgabe/konto-2026.json
 ```
 
+Für die Datei der Eröffnungsbilanz (`--ebilanz --eroeffnung`) braucht es weder Konto noch abgelaufenes Jahr. Sie hängt nur an Schätzungen in `gruendung` und an offenen Fragen.
+
 Die App zeigt Schätzungen und offene Punkte ebenfalls. Den Kontoauszug sieht sie nicht.
 
 ## 5. Voranmeldung vom KI-Programm eintragen lassen

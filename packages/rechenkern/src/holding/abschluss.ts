@@ -188,7 +188,6 @@ const DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
 
 const OHNE_DEPOT_NICHT_UNTERSTUETZT: readonly string[] = [
   "Gründungsjahr mit Sacheinlage, mit offenen Einlagen und Aufgeld zugleich, mit Kosten aus der Zeit vor dem Notartermin oder mit höheren Gründungskosten als im Gesellschaftsvertrag",
-  "E-Bilanz-Datei und Unterlagen für die Offenlegung im Gründungsjahr, E-Bilanz-Datei der Eröffnungsbilanz",
   "Dividenden aus einer Beteiligung ab 10 % im Gründungsjahr",
   "Erhöhung des eigenen Stammkapitals. Ausschüttungen mit nicht eingefordertem Stammkapital, wenn danach Rücklagen und Gewinnvortrag kleiner sind als der Teil, der am 1. Januar nicht eingefordert war",
   "Steuern, Zinsen und Zuschläge des Finanzamts und Bußgelder unter den Kosten, wenn der Text sie nicht nennt",

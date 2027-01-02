@@ -155,7 +155,7 @@ export const NUR_HINWEIS: Deckt = {
   vorauszahlungen: ["Gewinn aus den Buchungen", "Kirchensteuer", "Kinderfreibeträge", "Kapitalerträge mit", "Einspruch, Stundung", "Ob und wann", "Sondervorauszahlung"],
   feststellung: ["Entscheiden, ob", "Prüfen, ob"],
   holding: ["Steuern, Zinsen und Zuschläge", "Umsatzsteuer aus der Holdingdatei", "E-Bilanz-Datei", "Depot: Umsatzlisten"],
-  gmbh: ["Steuern, Zinsen und Zuschläge", "Lohnabrechnung", "E-Bilanz-Datei"],
+  gmbh: ["Steuern, Zinsen und Zuschläge", "Lohnabrechnung"],
   buecher: ["Zwischenstand", "Eigene Blätter", "Umsatzsteuer ohne", "Festschreiben", "Export von"],
   offenlegung: ["Hochladen", "XML- und XBRL", "Der vollständige Jahresabschluss", "Einspruch gegen ein Ordnungsgeld"],
   ausschuettung: ["Anmeldung absenden", "Steuerbescheinigung für", "Gesellschafter mit Sperrvermerk", "Steuer des Gesellschafters", "Privater Vergleich", "Steuer der Holding"],

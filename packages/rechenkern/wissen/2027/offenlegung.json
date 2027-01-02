@@ -2,6 +2,7 @@
   "jahr": 2027,
   "thema": "offenlegung",
   "quellen": {
+    "hgb242": {"titel": "§ 242 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__242.html", "geprueft": "2027-01-02", "hinweis": "Abs. 3: Bilanz und Gewinn- und Verlustrechnung bilden den Jahresabschluss. Abs. 1 Satz 2 verweist für die Eröffnungsbilanz nur auf die Regeln zur Bilanz im Jahresabschluss."},
     "hgb245": {"titel": "§ 245 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__245.html", "geprueft": "2027-01-01"},
     "hgb251": {"titel": "§ 251 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__251.html", "geprueft": "2027-01-01"},
     "hgb264": {"titel": "§ 264 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__264.html", "geprueft": "2027-01-01"},
@@ -41,6 +42,8 @@
     "ordnungsgeldKleinstHerabgesetzt": {"wert": 50000, "einheit": "Cent", "text": "Kleinstgesellschaft: herabgesetztes Ordnungsgeld, wenn nach der Nachfrist, aber vor der Entscheidung hinterlegt wird", "quelle": "hgb335", "stelle": "Abs. 4 Satz 2 Nr. 1", "geprueft": "2027-01-01", "status": "belegt"},
     "ordnungsgeldKleinHerabgesetzt": {"wert": 100000, "einheit": "Cent", "text": "Kleine Gesellschaft: herabgesetztes Ordnungsgeld, wenn nach der Nachfrist, aber vor der Entscheidung offengelegt wird", "quelle": "hgb335", "stelle": "Abs. 4 Satz 2 Nr. 2", "geprueft": "2027-01-01", "status": "belegt"},
     "langeLaufzeit": {"wert": 5, "einheit": "Jahre", "text": "Schulden mit mehr als dieser Restlaufzeit gehören in den Anhang", "quelle": "hgb285", "stelle": "Nr. 1 Buchst. a", "geprueft": "2027-01-01", "status": "belegt"},
+    "eroeffnungsbilanzEinreichen": {"wert": 0, "einheit": "1 = ja, 0 = nein", "text": "Die Eröffnungsbilanz gehört zu den Unterlagen für das Unternehmensregister. Dort steht nur der festgestellte Jahresabschluss, und der besteht aus der Bilanz am Schluss des Geschäftsjahres und der Gewinn- und Verlustrechnung (§ 242 Abs. 3 HGB)", "quelle": "hgb325", "stelle": "Abs. 1 Satz 1", "geprueft": "2027-01-02", "status": "belegt"},
+    "vergleichAmErstenStichtag": {"wert": null, "einheit": "", "text": "Ob die Bilanz im Gründungsjahr Zahlen zum Vergleich braucht, z. B. aus der Eröffnungsbilanz. Verlangt ist der Betrag des vorhergehenden Geschäftsjahres, und das gibt es nicht. Das Programm zeigt nur eine Spalte", "quelle": "hgb265", "stelle": "Abs. 2 Satz 1, keine Aussage zum ersten Jahr", "geprueft": "2027-01-02", "status": "offen"},
     "fristAmWochenende": {"wert": null, "einheit": "", "text": "Ob sich die Frist verschiebt, wenn ihr letzter Tag ein Samstag, Sonntag oder Feiertag ist. Das Programm verschiebt sie nicht", "quelle": "bgb193", "stelle": "nennt Willenserklärungen und Leistungen, nicht die Offenlegung", "geprueft": "2027-01-01", "status": "offen"},
     "fertigeDatei": {"wert": null, "einheit": "", "text": "Aufbau der XML- oder XBRL-Datei ohne Umwandlungskosten. Die amtliche Beschreibung gibt es nur nach persönlicher Freischaltung. Das Programm schreibt eine RTF-Datei", "quelle": "bedingungen", "stelle": "§ 8 Abs. 3", "geprueft": "2027-01-01", "status": "offen"},
     "formularBeiHinterlegung": {"wert": null, "einheit": "", "text": "Ob es das Formular im Browser beim Hinterlegen genauso gibt wie beim Veröffentlichen, sagt die Anleitung nicht eindeutig", "quelle": "ablauf", "stelle": "keine Aussage", "geprueft": "2027-01-01", "status": "offen"},

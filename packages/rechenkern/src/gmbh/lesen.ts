@@ -56,8 +56,8 @@ function leseGmbhGruendung(l: HoldingLeser, jahr: number): NonNullable<Abschluss
   return { kosten, ...leseGruendung(l, jahr) };
 }
 
-function leseEBilanz(l: HoldingLeser, jahr: number): Abschlussangaben["ebilanz"] {
-  const angaben = leseGesellschaftsangaben(l, jahr);
+function leseEBilanz(l: HoldingLeser, jahr: number, gruendung: boolean): Abschlussangaben["ebilanz"] {
+  const angaben = leseGesellschaftsangaben(l, jahr, gruendung);
   l.unbekannteFelder();
   return angaben;
 }
@@ -157,7 +157,7 @@ export function leseAbschlussangaben(json: string, { laufend = false }: { laufen
       if (x.ausgezahltAm < x.beschlossenAm) l.melde("„ausgezahltAm“ liegt vor dem Beschluss.");
       return x;
     }) : [],
-    ebilanz: kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr) : null,
+    ebilanz: kopf.hat("ebilanz") ? leseEBilanz(kopf.abschnitt("ebilanz"), jahr, gruendung !== null) : null,
   };
   kopf.unbekannteFelder();
 

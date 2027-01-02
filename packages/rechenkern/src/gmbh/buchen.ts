@@ -35,14 +35,14 @@ const SACHBEZUG = /sachbez|geldwert|privatnutzung|private[nr]? (kfz-|pkw-|auto)?
 
 /** Abzüge, die wirklich an Finanzamt oder Krankenkasse gehen, und Gutscheine. Steht noch etwas anderes dabei, wird lieber nachgefragt. */
 const ECHTE_ZAHLUNG = /^(lohnsteuer|lohnsteuer-anmeldung|sozialabgaben|sozialversicherung|sozialversicherungsbeiträge|krankenkasse)\b/iu;
-/** „03/2026“ ist ein Monat und trennt nichts. */
-const MONAT = /\b(0?[1-9]|1[0-2])\/20\d\d\b/gu;
+/** „03/2026“ oder „03/26“ ist ein Monat und trennt nichts. */
+const MONAT = /\b(0?[1-9]|1[0-2])\/(20)?\d\d\b/gu;
 const nurAbzug = (text: string): boolean => ECHTE_ZAHLUNG.test(text.trim()) && !/\b(und|samt|inklusive|inkl|plus|mit)\b|[,;+&/]/iu.test(text.replace(MONAT, ""));
 const nurGutschein = (text: string): boolean => /gutschein/iu.test(text) && !/auto|wagen|kfz|pkw|fahrzeug|privat/iu.test(text) && !/\b(und|samt|inklusive|inkl|plus|mit)\b|[,;+&/]/iu.test(text);
 
 const SONDERZAHLUNG = /sonderzahlung|anzahlung|einmalzahlung/iu;
-/** „ohne Anzahlung“ sagt das Gegenteil. */
-const istSonderzahlung = (text: string): boolean => SONDERZAHLUNG.test(text.replace(/\b(ohne|keine) (leasing-?)?(sonder|an|einmal)zahlung\b/giu, ""));
+/** „ohne Anzahlung“ und „ohne weitere Anzahlung“ sagt das Gegenteil. */
+const istSonderzahlung = (text: string): boolean => SONDERZAHLUNG.test(text.replace(/\b(ohne|keine) (weitere )?(leasing-?)?(sonder|an|einmal)zahlung\b/giu, ""));
 
 /** Tanken, Strom und Werkstatt stehen in der Buchungsdatei bei den Fahrtkosten. Mit „fahrzeug“ sind es Autokosten. */
 const kostenart = (b: Ausgabe): Ausgabe["kategorie"] => (b.kategorie === "fahrtkosten" && b.fahrzeug ? "kfzSteuernVersicherung" : b.kategorie);
@@ -223,7 +223,7 @@ export class GmbhBuchhalter {
       if (abgrenzung) {
         const rest = spaeter(b.netto, abgrenzung.von, abgrenzung.bis, this.jahr);
         j.schliesse(this.ende, erloes, "2600", rest, `Erlös für die Zeit ab 01.01.${this.jahr + 1}: ${b.text}`);
-        this.abgegrenzt.push({ text: b.text, art: "umsatz", betrag: rest, von: abgrenzung.von, bis: abgrenzung.bis, beleg: b.beleg });
+        if (rest !== 0) this.abgegrenzt.push({ text: b.text, art: "umsatz", betrag: rest, von: abgrenzung.von, bis: abgrenzung.bis, beleg: b.beleg });
       }
     }
     if (zahlung !== "jahr" || b.zahlungsdatum === null) return;
@@ -436,7 +436,7 @@ export class GmbhBuchhalter {
         const nr = passt(beginn) >= 0 ? passt(beginn) : passt(null);
         if (nr >= 0) reste.splice(nr, 1);
         else if (beginn > tag(this.jahr, 1, 1) && reste.some((x) => x.bis === ende)) melde(`Am 1. Januar hatte es noch nicht begonnen. Dann muss die Sonderzahlung in „vorjahr“ unter „abgegrenzt“ noch ganz stehen, mit ${alsText(s.kosten)} und „von“: „${beginn}“.`);
-        else melde(`Der Rest aus dem Vorjahr fehlt. Er gehört in „vorjahr“ unter „abgegrenzt“, mit „art“: „kfzLeasing“, „von“: „${beginn}“ und „bis“: „${ende}“.`);
+        else melde(`Der Rest aus dem Vorjahr fehlt. Er gehört in „vorjahr“ unter „abgegrenzt“, mit „art“: „kfzLeasing“, „von“: „${beginn}“ und „bis“: „${ende}“. Jedes Auto braucht einen eigenen Eintrag.`);
         continue;
       }
       const buchung = raten.find((b) => b.zahlungsdatum === s.bezahltAm && kosten(this.b.firma, b, this.jahr) === s.kosten);

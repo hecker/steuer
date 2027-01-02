@@ -13,7 +13,7 @@ Fertiges Beispiel: [`gmbh-2026.json`](../beispiel/gmbh-2026.json) und [`gmbh-abs
 pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei>                # zum Lesen
 pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --json         # zur Weiterverarbeitung
 pnpm steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --saldenliste  # Konten für ein E-Bilanz-Programm
-pnpm -s steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --ebilanz > ebilanz.xml  # Entwurf der E-Bilanz
+pnpm -s steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --ebilanz > ebilanz.xml  # Entwurf der E-Bilanz, im Gründungsjahr mit --eroeffnung die Eröffnungsbilanz
 ```
 
 ## Was in der Buchungsdatei anders ist
@@ -130,7 +130,9 @@ Im Jahr der Gründung gibt es kein Vorjahr. Dann steht dieser Abschnitt an seine
 - **Gewerbesteuer** beginnt mit der Eintragung oder einer früheren Tätigkeit nach außen (R 2.5 Abs. 2 GewStR). Kosten davor zieht das Programm dort nicht ab. Gründung und Vorbereitung zählen für die Gewerbesteuer noch nicht (BFH, Urteil vom 24.01.2017, I R 81/15). Der Hinweis im Ergebnis nennt den Betrag.
 - **Zeitraum:** Gilt eine Rechnung für Monate vor und nach diesem Tag, trag sie unter `abgrenzungen` ein, im Jahr der Gründung auch dann, wenn der Zeitraum vor dem 31.12. endet. Sonst zählt der Tag der Leistung für den ganzen Betrag.
 - **Erst ein Teil eingezahlt?** Bei einer GmbH geht das, z. B. 12.500 von 25.000 €. Der offene Betrag ändert Gewinn und Steuern nicht, nur die Bilanz: Was nicht eingefordert ist, wird vom gezeichneten Kapital abgezogen. Was eingefordert und nicht gezahlt ist, steht als Forderung da (§ 272 Abs. 1 HGB). Kommt eingefordertes Geld zu spät, schulden die Gesellschafter Zinsen (§ 20 GmbHG). Sie erhöhen Gewinn und Steuern, das Programm rechnet sie nicht. Nennt schon der Vertrag feste Tage für spätere Zahlungen, zählt ein Teil ab seinem Tag als eingefordert. Das ist unsere Lesart, amtlich geklärt ist es nicht.
-- **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag, `--ebilanz` und der Befehl `offenlegung` für das Gründungsjahr.
+- **Abbruch:** Sacheinlage, offene Einlagen zusammen mit Aufgeld, mehr eingezahlt als eingefordert, Kosten aus der Zeit vor dem Notartermin, mehr Gründungskosten als im Vertrag.
+- **E-Bilanz:** Es gibt zwei Dateien, [die Eröffnungsbilanz und den Jahresabschluss](#ebilanz).
+- **Unternehmensregister:** `offenlegung` zeigt für das erste Jahr nur eine Spalte, ohne Vorjahr. Die Eröffnungsbilanz gehört nicht dazu.
 - **Buchungsdatei:** `firma.gruendung` ist der Tag, an dem die Gesellschaft mit ihrer Tätigkeit anfing, Vorbereitungen zählen mit. Er liegt nie vor dem Notartermin. Die Einzahlungen der Gründer gehören nicht in die Buchungsdatei.
 - **Nächstes Jahr:** `folgejahr` aus `--json` gibt das `vorjahr` für die nächste Datei aus.
 
@@ -225,6 +227,18 @@ Nur für `--ebilanz` nötig.
 
 - `steuernummer`: 13 Ziffern, so wie „Mein ELSTER“ sie zeigt. Die fünfte ist immer 0.
 - `vorjahrBeginn`: meist der 1. Januar. Begann die Gesellschaft erst im Vorjahr, der Tag des Beginns.
+
+**Im Jahr der Gründung** gehen zwei Dateien an das Finanzamt (§ 5b Abs. 1 Satz 4 EStG), jede einzeln:
+
+```sh
+pnpm -s steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --ebilanz --eroeffnung > eroeffnungsbilanz.xml
+pnpm -s steuern gmbh <buchungsdatei> --angaben <abschlussdatei> --ebilanz > ebilanz.xml
+```
+
+- Lass `vorjahrBeginn` weg, es gibt kein Vorjahr. Im Jahr danach ist es der Tag beim Notar.
+- **Eröffnungsbilanz:** Stichtag ist der Tag beim Notar. Sie zeigt nur den Anspruch auf die sofort fälligen Einlagen und das Kapital. Die Datei geht schon während des Jahres, auch ohne die Werte zum 31.12. und ohne Kontoauszug. Eine Schätzung in `gruendung` oder eine offene Frage hält sie auf.
+- **Jahresabschluss:** Er beginnt mit dem Tag beim Notar. Was erst nach der Eröffnungsbilanz eingefordert wurde, steht im Betriebsvermögensvergleich als Einlage (§ 6 Abs. 1 EStDV).
+- Beide brauchen die Steuernummer der Gesellschaft mit 13 Stellen.
 
 Die Datei enthält Stammdaten, Bilanz, Gewinn- und Verlustrechnung, jedes Konto mit Saldo, Anlagenspiegel und Betriebsvermögensvergleich, bei einer UG mit Rücklage auch die Ergebnisverwendung. Format ist die amtliche Taxonomie: 6.9 für 2025 und 2026, 6.10 für 2027. Vor dem Ende des Jahres bricht `--ebilanz` ab.
 

@@ -36,7 +36,7 @@ export { type Auslandsrechnung, type Holdingumsatzsteuer, type Umsatzsteuermeldu
 export { type AusstehendeEinlage, type Bilanz, type Holdingabschluss, type Posten, type Saldo, type Steueraufwand, type Steuerbilanz, berechneHolding, saldenlisteCsv } from "./holding/abschluss.ts";
 export { type Abgrenzung } from "./holding/buchen.ts";
 export { E_BILANZ_HINWEIS } from "./ebilanz/datei.ts";
-export { E_BILANZ_HINWEIS_HOLDING, erstelleEBilanz } from "./holding/ebilanz.ts";
+export { E_BILANZ_HINWEIS_HOLDING, erstelleEBilanz, erstelleEroeffnungsbilanz } from "./holding/ebilanz.ts";
 export * from "./rechnung/format.ts";
 export { type Rechnungsangaben, pruefeRechnung, pruefeRechnungsformat } from "./rechnung/pruefen.ts";
 export { XML_GRENZEN } from "./rechnung/xml.ts";
@@ -116,7 +116,7 @@ export { stueckText } from "./anlage-kap/handel.ts";
 export { leseAnlageKap } from "./anlage-kap/lesen.ts";
 export { type AnlageKap, type AnlageKapAuswahl, type AnlageKapEintrag, type Aktienverkauf, type Kapitalkirchensteuer, type Kapitalrechnung, berechneAnlageKap, herkunftText } from "./anlage-kap/anlage-kap.ts";
 export { type Anlagenspiegel } from "./gmbh/anlagen.ts";
-export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz } from "./gmbh/ebilanz.ts";
+export { E_BILANZ_HINWEIS_GMBH, erstelleGmbhEBilanz, erstelleGmbhEroeffnungsbilanz } from "./gmbh/ebilanz.ts";
 export * from "./verspaetung/format.ts";
 export { leseVerspaetung } from "./verspaetung/lesen.ts";
 export {
@@ -207,7 +207,7 @@ export { type Zahlungsabgleich, type Zahlungsabweichung, type Zahlungsseite, abw
 export * from "./abgabe/format.ts";
 export { FRAGENDATEI, frageAb, fragenBetreffen, leseFragen } from "./abgabe/fragen.ts";
 export { type Getrennt, type Schaetzung, schaetzungText, trenneSchaetzungen } from "./abgabe/schaetzung.ts";
-export { pruefeAbgabe } from "./abgabe/abgabe.ts";
+export { offenVorEroeffnungsbilanz, pruefeAbgabe } from "./abgabe/abgabe.ts";
 export * from "./pruefung/format.ts";
 export { type Anfragefrist, type Aufbewahrung, type Berichtigungsergebnis, type Pruefungsfristen } from "./pruefung/fristen.ts";
 export { PRUEFUNG_VORLAGEN, type Pruefungsvorlage, type Vorlagentext } from "./pruefung/vorlagen.ts";
