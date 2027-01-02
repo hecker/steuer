@@ -511,11 +511,13 @@ test("Projektvergleich: Auch bei einer neuen Firma ist Nachzahlen eine Annahme, 
   const eigene = mit({ eigeneFirma: { laufendeKosten: "1000,00" } });
   assert.deepEqual([weg(eigene, "eigene-firma").bleibtCent, weg(eigene, "eigene-firma").ungedecktCent, eigene.raenge[0]!.vorn], [-6_000_000, 3_500_000, "einzelunternehmen"]);
   assert.match(eigene.ergebnis.join(" "), /Achtung: Bei „Eigene GmbH“ ist gerechnet, dass du nachzahlst, was der Firma am Ende für ihre Schulden fehlt\..*Mehr dazu steht bei den Hinweisen/);
-  assert.match(eigene.hinweise.join(" "), /Eigene GmbH: .*Am Ende fehlen ihr 35\.000,00 € für Schulden\. Gerechnet ist, dass du nachzahlst\..*§ 26 GmbHG.*Zahlt niemand nach, ist dein Verlust kleiner/);
+  assert.match(eigene.hinweise.join(" "), /Eigene GmbH: .*Am Ende fehlen ihr 35\.000,00 € für Schulden, so viel ist der Verlust höher als das Stammkapital\. Gerechnet ist, dass du nachzahlst\..*§ 26 GmbHG.*Zahlt niemand nach, ist dein Verlust kleiner/);
+  // Sind beide Beträge gleich, steht der Verlust nur einmal da
+  assert.doesNotMatch(eigene.hinweise.join(" "), /Der Verlust am Anfang ist/);
   // Unter einer neuen Holding mit 1.000 € Kosten im Jahr deckt deren Stammkapital die 3.000
   const tochter = mit({ tochter: { laufendeKosten: "1000,00" }, holding: { mehrkosten: "1000,00" } });
   assert.equal(weg(tochter, "tochter").ungedecktCent, 3_500_000);
-  assert.match(tochter.hinweise.join(" "), /Am Ende fehlen Firma und Holding 35\.000,00 € für Schulden\. Gerechnet ist, dass du oder deine Holding nachzahlt/);
+  assert.match(tochter.hinweise.join(" "), /Am Ende fehlen Firma und Holding 35\.000,00 € für Schulden, so viel ist der Verlust höher als das Stammkapital\. Gerechnet ist, dass du oder deine Holding nachzahlt/);
   // 25.000 Verlust deckt das Kapital genau, ein Euro mehr nicht
   const verlust = (x: string): Projektvergleich => rechne([x], { tochter: null, holding: null, vorhandeneGmbh: null });
   assert.doesNotMatch([...verlust("-25000,00").ergebnis, ...verlust("-25000,00").hinweise].join(" "), /nachzahl/);

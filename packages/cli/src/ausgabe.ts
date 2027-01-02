@@ -6,7 +6,8 @@ import { KEIN_EIGENER_BETRAG } from "@steuern/umgebung";
 
 type Spalten = readonly string[];
 
-interface Kippzeile { titel: string; jetzt: number; von: number; bis: number; abschnitte: readonly { ab: number; vorn: string | null }[] }
+/** `genau`: Jeder Wert ist einzeln gerechnet, und kein kurzes Stück fehlt */
+interface Kippzeile { titel: string; jetzt: number; von: number; bis: number; genau: boolean; abschnitte: readonly { ab: number; vorn: string | null }[] }
 
 /** Eine Zeile je Abschnitt, in dem derselbe Weg am meisten übrig lässt */
 export function kippzeilen(k: Kippzeile, wert: (x: number) => string): string[] {
@@ -14,7 +15,7 @@ export function kippzeilen(k: Kippzeile, wert: (x: number) => string): string[] 
   return [
     `${k.titel}. Bei dir: ${wert(k.jetzt)}`,
     ...(k.abschnitte.length === 1
-      ? [erster.vorn === null ? "  Nicht verglichen." : `  Von ${wert(k.von)} bis ${wert(k.bis)} bleibt immer hier am meisten: ${erster.vorn}. Es kippt nicht.`]
+      ? [erster.vorn === null ? "  Nicht verglichen." : `  Von ${wert(k.von)} bis ${wert(k.bis)} bleibt ${k.genau ? "immer" : "fast überall"} hier am meisten: ${erster.vorn}.${k.genau ? " Es kippt nicht." : ""}`]
       : k.abschnitte.map((a, i) => {
         const bis = k.abschnitte[i + 1]?.ab;
         return `  ${i === 0 ? `unter ${wert(bis!)}` : bis === undefined ? `ab ${wert(a.ab)}` : `${wert(a.ab)} bis unter ${wert(bis)}`}: ${a.vorn ?? "nicht verglichen"}`;
@@ -22,12 +23,15 @@ export function kippzeilen(k: Kippzeile, wert: (x: number) => string): string[] 
   ];
 }
 
+/** Gesucht wird in Schritten, und kurze Stücke zeigt die Ausgabe nicht. Das muss dabeistehen. */
+export const KURZE_STUECKE = "Bei Beträgen kann auf kurzen Stücken ein anderer Weg etwas mehr übrig lassen.";
+
 /** Der ganze Abschnitt „Ab wann kippt es?“. `mass`: woran gemessen wird */
 export function kippgrenzenText(mass: string, suchen: readonly Kippsuche[]): string[] {
   const gruende = [...new Set(suchen.flatMap((s) => s.nichtVerglichen))];
   return [
-    "", `Ab wann kippt es? ${mass} Alle anderen Angaben bleiben gleich, die Grenzen sind rund.`,
-    ...suchen.flatMap((s) => kippzeilen(s, (x) => (s.was === "betrag" ? alsText(x) : String(x)))),
+    "", `Ab wann kippt es? ${mass} Alle anderen Angaben bleiben gleich, die Grenzen sind rund. ${KURZE_STUECKE}`,
+    ...suchen.flatMap((s) => kippzeilen({ ...s, genau: s.was === "jahre" }, (x) => (s.was === "betrag" ? alsText(x) : String(x)))),
     ...gruende.map((g) => `Nicht verglichen: ${g}`),
   ];
 }

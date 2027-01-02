@@ -34,7 +34,7 @@ export function auszahlungsvergleichText(a: Auszahlungsvergleich): string {
     "", `Jeder Weg beginnt mit ${alsText(a.betragCent)} Gewinn der Firma vor Steuern. Rechnung mit Annahmen, keine Empfehlung. Die Reihenfolge ist keine Wertung.`, "",
     ...tabelle(["Weg", ...spalten.map(([titel]) => titel)], wege.map((w) => [`${w.nr}${w.gehtNicht === null ? "" : " *"}`, ...spalten.map(([, wert]) => (w.zahlen ? alsText(wert(w.zahlen)) : "–"))]), spalten.map((_, i) => i + 1)),
     ...(wege.some((w) => w.gehtNicht !== null) ? ["", "* Geht so nicht oder ist nicht gerechnet. Der Grund steht unten beim Weg."] : []),
-    ...(a.kippgrenze ? kippgrenzenText("Gemessen nur am Geld auf dem Konto, nicht an Rente, Versicherung oder Aufwand.", [a.kippgrenze]) : ["", a.kippgrenzeFehlt!]),
+    ...(a.kippgrenze ? kippgrenzenText("Gemessen nur am Geld auf dem Konto, nicht an Rente, Versicherung oder Aufwand, bei der Ausschüttung mit der niedrigsten möglichen Steuer, oft nur auf Antrag.", [a.kippgrenze]) : ["", a.kippgrenzeFehlt!]),
     ...gruppen.flatMap((g, i) => [
       "", `${i + 1}. ${g.titel}`,
       ...gruende(g.wege),

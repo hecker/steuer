@@ -381,3 +381,16 @@ test("Auszahlungsvergleich: Wo nichts zu vergleichen ist, steht der Grund", () =
   assert.match(gruende.nichtVerglichen.join(" "), /Versicherungspflicht ist bis 2\.000,00 € im Monat nicht gerechnet/);
   assert.match(gruende.nichtVerglichen.join(" "), /Nach deinem Anteil/);
 });
+
+test("Auszahlungsvergleich: Auch ein kurzes Stück mit einer Mischung fehlt nicht, egal welcher Betrag in der Datei steht", () => {
+  const mit = (betrag: number, gewinn = "480000,00"): Auszahlungsvergleich => rechne({ firma: { gewinn } }, { betrag: euro(betrag), mischungen: [{ monatsgehalt: "5000,00" }] });
+  const MISCHUNG = "Gehalt 5.000,00 € im Monat, Rest: Ausschüttung";
+  const erwartet = [{ ab: 10_000, vorn: "Gehalt" }, { ab: 6_010_000, vorn: MISCHUNG }, { ab: 6_420_000, vorn: "Gehalt" }];
+  for (const betrag of [6_000_000, 6_160_000]) assert.deepEqual(mit(betrag).kippgrenze!.abschnitte, erwartet);
+  // Bei 61.600 € bleiben mit der Mischung 160,46 € mehr
+  const a = mit(6_160_000);
+  const beste = (art: string): number => Math.max(...wege(a, art).filter((x) => x.gehtNicht === null).map((x) => x.zahlen!.privatCent));
+  assert.deepEqual([beste("gehalt"), beste("mischung")], [4_318_096, 4_334_142]);
+  // Auch beim höchsten erlaubten Gewinn
+  assert.deepEqual(mit(6_000_000, "10000000,00").kippgrenze!.abschnitte.map((x) => x.vorn), ["Gehalt", MISCHUNG, "Gehalt"]);
+});

@@ -46,3 +46,9 @@ test("Kippgrenze: Gleichstand, Grund für eine Lücke und fehlende Angabe", () =
   assert.deepEqual(unabhaengigVon({ a: 1, b: 2 }, { a: 3, b: 4 }, "fehlt"), { a: 1, b: 2 });
   assert.equal(unabhaengigVon({ a: 1, b: 2 }, { a: 5, b: 4 }, "fehlt"), "fehlt");
 });
+
+test("Kippgrenze: Fein suchen und trotzdem kurze Stücke weglassen", () => {
+  const f = (x: number): string => ((x >= 210 && x < 230) || (x >= 410 && x < 440) ? "b" : "a");
+  assert.deepEqual(kippabschnitte(B, f), [{ ab: 0, vorn: "a" }]);
+  assert.deepEqual(kippabschnitte({ ...B, abstand: 10, mindestens: 25 }, f), [{ ab: 0, vorn: "a" }, { ab: 410, vorn: "b" }, { ab: 440, vorn: "a" }]);
+});

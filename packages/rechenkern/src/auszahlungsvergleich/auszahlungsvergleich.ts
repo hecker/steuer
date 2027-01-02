@@ -304,10 +304,16 @@ function einlagenweg(d: Datei, nachSteuern: Cent, firmensteuernCent: Cent, tarif
   return weg(`${name}${ausGewinn > 0 ? `, davon ${alsText(ausGewinn)} als Gewinn mit 25 % und Soli` : ""}`, { firmensteuernCent, privateSteuerCent: steuer, bleibtInFirmaCent: nachSteuern - betrag, privatCent: betrag - steuer });
 }
 
-/** Höchstens hundert Stellen, auf 100 € genau. Mehr als den Gewinn der Firma gibt es nicht. */
+/**
+ * Auf 100 € genau. Mehr als den Gewinn der Firma gibt es nicht. Bis 2 Millionen € Gewinn wird jede Stelle gerechnet, darüber höchstens 20.000:
+ * Eine Mischung liegt oft nur auf ein paar Tausend Euro vorn, kurz über den Kosten ihres Gehalts.
+ */
 function auszahlungsbereich(gewinn: Cent): Kippbereich {
   const schritt = Math.min(10_000, gewinn - 1);
-  return { von: schritt, bis: gewinn, schritt, abstand: schritt * Math.ceil((gewinn - schritt) / schritt / 100) };
+  const teil = (stellen: number): Cent => schritt * Math.ceil((gewinn - schritt) / schritt / stellen);
+  const abstand = teil(20_000);
+  // Was kürzer ist als ein Hundertstel des Bereichs, höchstens 1.000 €, ist keine eigene Grenze.
+  return { von: schritt, bis: gewinn, schritt, abstand, mindestens: Math.max(Math.min(teil(100), 10 * schritt), abstand) };
 }
 
 /** Nur Wege, bei denen das Geld wirklich bei der Person ankommt und ihr gehört. Bei der Ausschüttung zählt die niedrigste mögliche Steuer. */

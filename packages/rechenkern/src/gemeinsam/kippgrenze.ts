@@ -7,8 +7,10 @@ export interface Kippbereich {
   bis: number;
   /** So genau wird die Grenze gesucht */
   schritt: number;
-  /** In diesem Abstand wird zuerst gesucht. Liegt ein Weg nur auf einem kürzeren Stück vorn, zählt das nicht. */
+  /** In diesem Abstand wird zuerst gesucht. Ein kürzeres Stück kann fehlen. */
   abstand: number;
+  /** Liegt ein Weg nur auf einem kürzeren Stück vorn, zählt das nicht. Ohne Angabe wie `abstand` */
+  mindestens?: number;
 }
 
 export interface Kippabschnitt<K extends string | null> {
@@ -22,11 +24,11 @@ const TEILE = 10;
 
 /**
  * Welcher Weg liegt bei welchem Wert vorn, und wo wechselt es? `vorn` rechnet für einen Wert alles neu.
- * Durch das Abrunden der Steuern springt das Ergebnis nah an der Grenze manchmal hin und her. Gemeldet wird dann der letzte Wechsel, und ein Stück, das kürzer als `abstand` ist und von demselben Weg umgeben, fällt weg.
+ * Durch das Abrunden der Steuern springt das Ergebnis nah an der Grenze manchmal hin und her. Gemeldet wird dann der letzte Wechsel, und ein Stück, das kürzer als `mindestens` ist und von demselben Weg umgeben, fällt weg.
  * `jetzt` ist der Wert aus der Datei. Dort stimmt der Abschnitt immer mit dem Ergebnis überein.
  */
-export function kippabschnitte<K extends string | null>({ von, bis, schritt, abstand }: Kippbereich, vorn: (wert: number) => K, jetzt: number = von): Kippabschnitt<K>[] {
-  if (![von, bis, schritt, abstand, jetzt].every(Number.isSafeInteger) || schritt <= 0 || abstand <= 0 || abstand % schritt !== 0 || bis <= von) throw new SteuernFehler("Interner Fehler: Der Bereich für die Kippgrenze passt nicht.");
+export function kippabschnitte<K extends string | null>({ von, bis, schritt, abstand, mindestens = abstand }: Kippbereich, vorn: (wert: number) => K, jetzt: number = von): Kippabschnitt<K>[] {
+  if (![von, bis, schritt, abstand, mindestens, jetzt].every(Number.isSafeInteger) || schritt <= 0 || abstand <= 0 || abstand % schritt !== 0 || bis <= von) throw new SteuernFehler("Interner Fehler: Der Bereich für die Kippgrenze passt nicht.");
   const gemerkt = new Map<number, K>();
   const bei = (x: number): K => {
     if (!gemerkt.has(x)) gemerkt.set(x, vorn(x));
@@ -55,15 +57,15 @@ export function kippabschnitte<K extends string | null>({ von, bis, schritt, abs
   for (let x = von; x < bis; x += abstand) raster.add(x);
   const punkte = [...raster].sort((a, b) => a - b);
   const abschnitte = [{ ab: von, vorn: bei(von) }, ...punkte.slice(1).flatMap((p, i) => (bei(punkte[i]!) === bei(p) ? [] : wechsel(punkte[i]!, p)))];
-  return glaette(abschnitte, abstand, jetzt);
+  return glaette(abschnitte, mindestens, jetzt);
 }
 
-function glaette<K extends string | null>(abschnitte: readonly Kippabschnitt<K>[], abstand: number, jetzt: number): Kippabschnitt<K>[] {
+function glaette<K extends string | null>(abschnitte: readonly Kippabschnitt<K>[], mindestens: number, jetzt: number): Kippabschnitt<K>[] {
   const ruhig: Kippabschnitt<K>[] = [];
   for (const a of abschnitte) {
     const [vorher, kurz] = ruhig.slice(-2);
     const hierJetzt = kurz !== undefined && kurz.ab <= jetzt && jetzt < a.ab;
-    if (vorher && kurz && vorher.vorn !== null && kurz.vorn !== null && vorher.vorn === a.vorn && a.ab - kurz.ab < abstand && !hierJetzt) ruhig.pop();
+    if (vorher && kurz && vorher.vorn !== null && kurz.vorn !== null && vorher.vorn === a.vorn && a.ab - kurz.ab < mindestens && !hierJetzt) ruhig.pop();
     else ruhig.push(a);
   }
   return ruhig;
