@@ -51,6 +51,10 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - EÜR: Ob beim Verkauf, der Entnahme oder dem Verlust eines Anlageguts der angefangene Monat bei der Abschreibung zählt. Das Programm zählt ihn voll und nennt den Betrag.
 - EÜR, GmbH und UG: Ob die Abschreibung bei 1 € oder bei 0 € endet. Der BFH nennt einen Erinnerungswert von 1 € (VIII R 64/06), R 5.4 Abs. 1 EStR kennt auch voll abgeschriebene Gegenstände. Das Programm schreibt bis 0 € ab und lässt einen übernommenen Erinnerungswert stehen.
 - Erinnerungswert: Das Urteil VIII R 64/06 haben wir nur in einem Nachdruck gelesen.
+- EÜR: Ob die Jahrespauschale für ein Arbeitszimmer im eigenen Haus ab 2026 noch geht, wenn das Zimmer privat bleibt (§ 8 Satz 2 EStDV). Das Programm zieht sie ab und weist darauf hin.
+- EÜR: Ob die Miete für ein allein genutztes Arbeitszimmer bei einem unverheirateten Paar ganz zählt (FG Düsseldorf 3 K 2483/20 E, nicht vom BFH entschieden). Das Programm zieht sie ganz ab, höchstens die halbe Miete, und weist darauf hin.
+- EÜR: Das Urteil VI R 86/13 haben wir nur in einem Nachdruck gelesen.
+- EÜR: Ob Kosten eines Arbeitszimmers in einem angefangenen Monat nach Tagen zu teilen sind. Das Programm teilt nach Tagen und weist darauf hin.
 - EÜR: Ob beim Verschrotten eines auch privat genutzten Geräts der ganze Restbuchwert zählt. Das Programm zieht ihn ganz ab und nennt den strittigen Teil.
 - EÜR: Ob Kleinunternehmer den Verkauf eines Anlageguts auch in Zeile 13 (Kennzahl 119) nennen. Die Zeile führt solche Umsätze auf, ist aber ein Teil von Zeile 12, und dort gehören sie nicht hin. Das Programm füllt nur Zeile 19.
 - Umsatzsteuer: Ob beim Verkauf oder der Entnahme eines anteilig zugeordneten Geräts nur der zugeordnete Teil zählt. Der Anwendungserlass sagt das nur für Grundstücke. Das Programm überträgt es auf Geräte.

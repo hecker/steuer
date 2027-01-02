@@ -37,7 +37,7 @@ function leseVorjahr(l: HoldingLeser, jahr: number): Abschlussangaben["vorjahr"]
     umsatz: l.positiv("umsatz"),
     arbeitnehmer: l.ganzeZahl("arbeitnehmer", 0, 100_000),
     abgegrenzt: l.liste("abgegrenzt", (a) => {
-      const eintrag = { text: a.text("text"), art: a.auswahl("art", ["umsatz", ...KATEGORIEN] as const), betrag: a.groesserNull("betrag"), von: a.hat("von") ? a.tagOderNull("von") : null, bis: a.tag("bis"), beleg: a.textOderNull("beleg") };
+      const eintrag = { text: a.text("text"), art: a.auswahl("art", ["umsatz", ...KATEGORIEN.filter((k) => k !== "arbeitszimmer")] as const), betrag: a.groesserNull("betrag"), von: a.hat("von") ? a.tagOderNull("von") : null, bis: a.tag("bis"), beleg: a.textOderNull("beleg") };
       if (jahrVon(eintrag.bis) < jahr) a.melde(`„bis“ liegt vor ${jahr}. Dann gibt es nichts mehr zu verteilen.`);
       if (eintrag.von !== null && eintrag.von > eintrag.bis) a.melde("„bis“ liegt vor „von“.");
       return eintrag;

@@ -90,6 +90,10 @@ export function euerMappe(e: Euer, u: Umstaende): Mappe {
         name: "Autos", titel: `${titel}: Autos`, kopf: ["Auto", "Gehört zu", "Rechenweg"],
         zeilen: e.fahrzeuge.flatMap((f) => f.rechenweg.map((z) => [f.text, f.zuordnung === "betrieb" ? "Betrieb" : "privat", z])),
       }),
+      ...wennDa({
+        name: "Arbeitszimmer", titel: `${titel}: häusliches Arbeitszimmer`, kopf: ["Rechenweg"],
+        zeilen: (e.arbeitszimmer?.rechenweg ?? []).map((z) => [z]),
+      }),
       hinweisblatt(titel, u, e),
     ],
   };

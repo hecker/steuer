@@ -88,4 +88,4 @@ Eine Rechnung vom 20. Dezember über 2.380 Euro ist noch offen. Sie zählt erst
 
 ## Wann du Hilfe holen solltest
 
-Autos im Betrieb, ein eigenes Arbeitszimmer, Gebäude oder der Verkauf des Betriebs haben eigene Regeln. Lass solche Punkte beim ersten Mal prüfen.
+Autos im Betrieb, ein eigenes Arbeitszimmer im eigenen Haus, Gebäude oder der Verkauf des Betriebs haben eigene Regeln. Lass solche Punkte beim ersten Mal prüfen.

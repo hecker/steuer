@@ -1,3 +1,4 @@
+import { leseZeitspanne as leseTagesspanne } from "../arbeitszimmer/lesen.ts";
 import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { jahrVon, tag, tageZwischen } from "../gemeinsam/datum.ts";
@@ -99,7 +100,9 @@ export function leseAnlageN(json: string): AnlageNAngaben {
   ausschluss.unbekannteFelder();
 
   const heim = kopf.abschnitt("homeoffice");
-  const homeoffice = { tageOhneBetrieb: heim.ganzeZahl("tageOhneBetrieb", 0, jahrestage), tageOhneAnderenArbeitsplatz: heim.ganzeZahl("tageOhneAnderenArbeitsplatz", 0, jahrestage) };
+  const homeoffice = { tageOhneBetrieb: heim.ganzeZahl("tageOhneBetrieb", 0, jahrestage), tageOhneAnderenArbeitsplatz: heim.ganzeZahl("tageOhneAnderenArbeitsplatz", 0, jahrestage), tageAndereTaetigkeit: heim.hat("tageAndereTaetigkeit") ? heim.ganzeZahl("tageAndereTaetigkeit", 0, jahrestage) : 0, zeitraum: leseTagesspanne(heim, "zeitraum") };
+  if (homeoffice.zeitraum && (jahrVon(homeoffice.zeitraum.von) !== jahr || jahrVon(homeoffice.zeitraum.bis) !== jahr)) heim.melde(`„zeitraum“ muss in ${jahr} liegen.`);
+  else if (homeoffice.zeitraum && homeoffice.tageOhneBetrieb + homeoffice.tageOhneAnderenArbeitsplatz > tageZwischen(homeoffice.zeitraum.von, homeoffice.zeitraum.bis) + 1) heim.melde("Die Tage passen nicht in „zeitraum“.");
   heim.unbekannteFelder();
 
   const angaben: AnlageNAngaben = {
@@ -133,7 +136,7 @@ export function leseAnlageN(json: string): AnlageNAngaben {
     const tage = angaben.arbeitswege.filter((a) => a.name === name).reduce((s, a) => s + a.tage, 0);
     if (tage + homeoffice.tageOhneBetrieb > jahrestage) fehler.push(`arbeitswege, ${name}: ${tage} Tage im Betrieb und ${homeoffice.tageOhneBetrieb} Tage „tageOhneBetrieb“ sind mehr, als das Jahr hat.`);
   }
-  if (homeoffice.tageOhneBetrieb + homeoffice.tageOhneAnderenArbeitsplatz > jahrestage) fehler.push("homeoffice: Die Tage sind zusammen mehr, als das Jahr hat. Jeder Tag zählt nur einmal.");
+  if (homeoffice.tageOhneBetrieb + homeoffice.tageOhneAnderenArbeitsplatz + homeoffice.tageAndereTaetigkeit > jahrestage) fehler.push("homeoffice: Die Tage sind zusammen mehr, als das Jahr hat. Jeder Tag zählt nur einmal.");
   if (fehler.length > 0) throw new SteuernFehler(fehler);
   return angaben;
 }

@@ -11,8 +11,8 @@ export const ANLAGE_N_AUSSCHLUESSE = {
   ausland: "Arbeit im Ausland mit steuerfreiem Lohn, Grenzgänger oder Wohnsitz im Ausland.",
   behinderung: "Grad der Behinderung von mindestens 70, oder mindestens 50 mit Merkzeichen „G“. Statt der Entfernungspauschale sind dann die tatsächlichen Kosten möglich.",
   doppelteHaushaltsfuehrung: "Zweite Wohnung am Arbeitsort (doppelte Haushaltsführung).",
-  arbeitszimmer: "Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale.",
-  homeofficeAndereTaetigkeit: "Die Homeoffice-Tagespauschale wird auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Der Höchstbetrag gilt für alles zusammen.",
+  arbeitszimmer: "Häusliches Arbeitszimmer als Mittelpunkt der gesamten Arbeit, bei der Anstellung abgezogen mit den tatsächlichen Kosten oder der Jahrespauschale.",
+  homeofficeAndereTaetigkeit: "Dieselben Kalendertage aus „homeoffice“ werden auch bei einer anderen Tätigkeit abgezogen, z. B. bei einer Selbständigkeit. Jeder Tag zählt nur einmal. Stehen dort andere Tage, trag hier false ein und ihre Zahl unter „homeoffice“ bei „tageAndereTaetigkeit“.",
   einzelneWege: "An manchen Tagen wurde nur der Hinweg oder nur der Rückweg gefahren. Dann zählt nur die halbe Pauschale.",
   mehrereStaettenOhneRueckkehr: "An einem Tag mehrere erste Tätigkeitsstätten, ohne dazwischen nach Hause zu fahren.",
   faehreFlugSammelbefoerderung: "Arbeitsweg mit Fähre oder Flugzeug oder kostenlos mit dem Sammeltransport des Arbeitgebers.",
@@ -108,6 +108,10 @@ export interface AnlageNAngaben {
     tageOhneBetrieb: number;
     /** für die Arbeit steht dauerhaft kein anderer Platz bereit, der Betrieb darf am selben Tag aufgesucht werden */
     tageOhneAnderenArbeitsplatz: number;
+    /** andere Kalendertage, deren Tagespauschale schon bei einer anderen Tätigkeit zählt. Sie verbrauchen den Höchstbetrag zuerst. */
+    tageAndereTaetigkeit: number;
+    /** nötig, wenn für einen Teil des Jahres ein Arbeitszimmer abgezogen wird */
+    zeitraum: { von: Tag; bis: Tag } | null;
   };
   arbeitsmittel: Arbeitsmittel[];
   /** Rechnungsbetrag je Monat, höchstens einer je Monat */

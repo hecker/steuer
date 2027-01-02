@@ -113,8 +113,8 @@ export const VORFRAGEN: readonly Vorfrage[] = [
   ] },
   { id: "arbeitskosten", frage: "Willst du für deinen Beruf etwas davon absetzen?", mit: ["anlage-n"], teile: [
     ["Dienstreisen ins Ausland, über drei Monate am selben Ort, mit Schlafen im Fahrzeug oder mit Essen vom Arbeitgeber, für das du selbst etwas gezahlt hast", "Dienstreise ins Ausland", "Länger als drei Monate", "Für gestellte Mahlzeiten", "Als Berufskraftfahrer"],
-    ["Arbeitszimmer (die Tagespauschale für Homeoffice zählt nicht) oder zweite Wohnung am Arbeitsort", "Arbeitszimmer mit", "Zweite Wohnung"],
-    ["Homeoffice auch für eine andere Tätigkeit", "Die Homeoffice-Pauschale"],
+    ["Arbeitszimmer (die Tagespauschale für Homeoffice zählt nicht) oder zweite Wohnung am Arbeitsort", "Arbeitszimmer bei", "Zweite Wohnung"],
+    ["dieselben Tage im Homeoffice auch bei einer anderen Tätigkeit", "Dieselben Tage im Homeoffice"],
     ["Arbeitsmittel, die vorher privat oder geschenkt waren", "Arbeitsmittel, die"],
     ["mehr für Telefon und Internet als die Pauschale", "Telefon und Internet"],
   ] },
@@ -126,7 +126,7 @@ export const VORFRAGEN: readonly Vorfrage[] = [
   ] },
   { id: "wege", frage: "Gab es im Betrieb etwas davon, oder willst du es absetzen?", teile: [
     ["Wege zum Betrieb, zwischen mehreren Betrieben oder für andere Einkünfte", "Fahrten zu mehreren"],
-    ["Arbeitszimmer oder zweite Wohnung am Arbeitsort", "Arbeitszimmer mit", "Zweite Wohnung"],
+    ["eigenes Arbeitszimmer (Homeoffice ohne eigenes Zimmer zählt nicht) oder zweite Wohnung am Arbeitsort", "Arbeitszimmer im Betrieb", "Zweite Wohnung"],
     ["Verpflegungspauschalen auf Reisen", "Im Betrieb: Verpflegung"],
   ] },
   { id: "privat", frage: "Hast du Betrieb und Privates gemischt?", teile: [

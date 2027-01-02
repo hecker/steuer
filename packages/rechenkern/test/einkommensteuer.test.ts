@@ -1008,7 +1008,7 @@ test("Widersprüche zwischen den Dateien einer Person brechen ab", () => {
   const mitTagen = JSON.stringify({ ...JSON.parse(lohn(2025, "40000,00")), homeoffice: { tageOhneBetrieb: 200, tageOhneAnderenArbeitsplatz: 0 } });
   const eigener = (tage: number) => datei(2025, { ...FREI, name: "Test (erfunden)" }, [einnahme("steuerfrei-ohne-vorsteuer", "2025-05-05", { netto: "9000,00" }), ...(tage > 0 ? [{ id: "H1", art: "homeoffice", text: "Homeoffice", tage }] : [])]);
   const beide = { personen: [person({ anlagen: { ...mitBetrieb, lohn: true } })] };
-  bricht(() => rechne(2025, beide, mitTagen, eigener(200)), /Homeoffice.*alle Tätigkeiten zusammen/);
+  bricht(() => rechne(2025, beide, mitTagen, eigener(200)), /Tagespauschale.*alle Tätigkeiten zusammen.*200 Tage.*tageAndereTaetigkeit/);
   assert.ok(rechne(2025, beide, mitTagen, eigener(0)));
   assert.ok(rechne(2025, beide, lohn(2025, "40000,00"), eigener(200)));
   // Bei zwei Personen hat jede ihren eigenen Höchstbetrag.
@@ -1018,6 +1018,38 @@ test("Widersprüche zwischen den Dateien einer Person brechen ab", () => {
   for (const [g, m] of [[70, "nein"], [80, "nein"], [50, "G"], [60, "aG"]] as const) bricht(() => grad(g, m), /Grad der Behinderung von \d+.*tatsächlichen Kosten/);
   assert.ok(grad(60));
   assert.ok(grad(40, "G"));
+});
+
+test("Homeoffice und Arbeitszimmer in Betrieb und Lohn: ein Höchstbetrag, nichts doppelt", () => {
+  const mitLohn = (homeoffice: Felder): string => JSON.stringify({ ...JSON.parse(lohn(2025, "40000,00")), homeoffice: { tageOhneBetrieb: 0, tageOhneAnderenArbeitsplatz: 0, ...homeoffice } });
+  const einkuenfte = [einnahme("steuerfrei-ohne-vorsteuer", "2025-05-05", { netto: "9000,00" })];
+  const firma = { ...FREI, name: "Test (erfunden)" };
+  const tage = (n: number) => datei(2025, firma, [...einkuenfte, { id: "H1", art: "homeoffice", text: "Homeoffice", tage: n }]);
+  const zimmer = (von: string) => JSON.stringify({ ...JSON.parse(datei(2025, firma, einkuenfte)), arbeitszimmer: {
+    abzug: "jahrespauschale", auchAndereTaetigkeit: false, ausschluss: { auchPrivat: false, mittelpunktWoanders: false, keinBuero: false, zweitwohnung: false, ersatz: false },
+    raeume: [{ id: "zimmer", text: "Zimmer", von, bis: null, wohnen: "miete" }],
+  } });
+  const est = (n: Felder, b: string) => rechne(2025, { personen: [person({ anlagen: { ...mitBetrieb, lohn: true } })] }, mitLohn(n), b);
+  const ohne = est({}, datei(2025, firma, einkuenfte)).summeEinkuenfteCent;
+  // Betrieb 150 × 6 = 900. Lohn nur noch 360, weniger als der Pauschbetrag von 1.230: Es wirkt allein der Betrieb.
+  assert.equal(est({ tageOhneBetrieb: 100, tageAndereTaetigkeit: 150 }, tage(150)).summeEinkuenfteCent, ohne - 90000);
+  bricht(() => est({ tageOhneBetrieb: 100, tageAndereTaetigkeit: 149 }, tage(150)), /stehen 150 Tage.*dort steht 149/);
+  bricht(() => est({ tageAndereTaetigkeit: 20 }, datei(2025, firma, einkuenfte)), /keine Tage im Homeoffice/);
+  // Jahrespauschale ab 15. Juni: 7 × 105 = 735
+  assert.equal(est({}, zimmer("2025-06-15")).summeEinkuenfteCent, ohne - 73500);
+  bricht(() => est({ tageOhneBetrieb: 50 }, zimmer("2025-06-15")), /„zeitraum“ ohne Arbeitszimmer/);
+  assert.ok(est({ tageOhneBetrieb: 50, zeitraum: { von: "2025-01-01", bis: "2025-05-31" } }, zimmer("2025-06-15")));
+  bricht(() => est({ tageOhneBetrieb: 50, zeitraum: { von: "2025-01-01", bis: "2025-06-01" } }, zimmer("2025-06-15")), /überschneidet sich mit dem Arbeitszimmer.*01\.06\.2025/);
+  // Zimmer ab April: Januar bis März haben 90 Tage für Betrieb und Anstellung zusammen
+  const ersteDrei = { von: "2025-01-01", bis: "2025-03-31" };
+  const beides = (n: number) => est({ tageOhneBetrieb: n, tageAndereTaetigkeit: 60, zeitraum: ersteDrei },
+    JSON.stringify({ ...JSON.parse(zimmer("2025-04-01")), buchungen: [...JSON.parse(zimmer("2025-04-01")).buchungen, { id: "H1", art: "homeoffice", text: "Homeoffice", tage: 60, zeitraum: ersteDrei }] }));
+  // 9 × 105 + 60 × 6 = 1.305
+  assert.equal(beides(30).summeEinkuenfteCent, ohne - 130500);
+  bricht(() => beides(31), /zusammen 91 Tage im Homeoffice, möglich sind neben dem Arbeitszimmer nur 90/);
+  // Beide nur im Januar: 31 Tage, auch wenn bis März noch Platz wäre
+  bricht(() => est({ tageOhneBetrieb: 20, tageAndereTaetigkeit: 20, zeitraum: { von: "2025-01-01", bis: "2025-01-31" } },
+    JSON.stringify({ ...JSON.parse(zimmer("2025-04-01")), buchungen: [...JSON.parse(zimmer("2025-04-01")).buchungen, { id: "H1", art: "homeoffice", text: "Homeoffice", tage: 20, zeitraum: { von: "2025-01-01", bis: "2025-01-31" } }] })), /zusammen 40 Tage.*nur 31/);
 });
 
 test("§ 35a: Hinweis auf den gemeinsamen Haushalt nur bei Alleinstehenden", () => {

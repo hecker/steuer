@@ -56,7 +56,9 @@ export interface Gewerbesteuererklaerung {
   nichtUnterstuetzt: readonly string[];
 }
 
-const stand = (euer: Euer, ...kategorien: string[]): Cent => summe(euer.ausgaben.filter((p) => kategorien.includes(p.schluessel)).map((p) => p.betragCent));
+/** Miete und Zinsen für ein Arbeitszimmer stehen in einer eigenen Zeile, zählen aber wie andere (§ 8 Nr. 1 Buchst. a und e GewStG). */
+const imArbeitszimmer = (euer: Euer, kategorien: readonly string[]): Cent => (kategorien.includes("miete") ? (euer.arbeitszimmer?.mieteCent ?? 0) : 0) + (kategorien.includes("schuldzinsenUebrige") ? (euer.arbeitszimmer?.zinsenCent ?? 0) : 0);
+const stand = (euer: Euer, ...kategorien: string[]): Cent => summe(euer.ausgaben.filter((p) => kategorien.includes(p.schluessel)).map((p) => p.betragCent)) + imArbeitszimmer(euer, kategorien);
 
 /** In diesen Kategorien können Lizenzen und Mieten stecken, ohne dass die Buchungsdatei es zeigt. */
 const VERSTECKT = ["fremdleistungen", "grundstueck", "telekommunikation", "reise", "fortbildung", "edv", "werbung", "uebrige"];
