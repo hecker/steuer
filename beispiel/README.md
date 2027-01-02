@@ -29,6 +29,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `krypto-2026.json` | Privatperson mit Bitcoin, Ether und Staking, zwei Wallets, 2025 und 2026 |
 | `aktienvergleich-2027.json` | Privatperson vergleicht 200.000 € in Aktien, privat und in einer Holding, 2027 bis 2036 |
 | `auszahlungsvergleich-2027.json` | Alleingesellschafter vergleicht, wie 60.000 € Gewinn der GmbH privat ankommen: Gehalt, Ausschüttung, Rückzahlung, Darlehen, Holding und Mischung |
+| `projektvergleich-2027.json` | Angestellte vergleicht ein neues Projekt mit Verlust im ersten Jahr: selbstständig, eigene UG, GmbH unter einer neuen Holding, 2027 bis 2031 |
+| `projektvergleich-verlust-2027.json` | Dasselbe für eine vorhandene GmbH mit altem Verlust, an der 20 % anderen gehören, mit mehr Verlust als Stammkapital und einem eigenen Darlehen, 2027 bis 2029 |
 | `immobilienvergleich-2027.json` | Privatperson vergleicht eine vermietete Wohnung für 300.000 €, privat, in der Holding und in einer eigenen GmbH, 2027 bis 2038 |
 | `ferienwohnungsvergleich-2027.json` | Paar vergleicht den Kauf einer Ferienwohnung für 300.000 €, privat, in einer GbR, einer UG und einer GmbH, 2027 bis 2038 |
 | `ferienwohnungsvergleich-bestand-2027.json` | Paar mit eigenem Ferienhaus seit 2019, nutzt es auch selbst: behalten, GbR oder Verkauf an die eigene Firma |
@@ -297,6 +299,10 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 - Ausschüttung mit 25 %: (42.105 − 1.000) × 25 % = 10.276,25 €, Soli 565,19 €. Privat 31.263,56 €.
 - Teileinkünfteverfahren: 60 % sind 25.263 €, Steuer auf 35.263 € = 5.748 €. Privat 36.357 €.
 - Holding: 5 % von 42.105 € minus 2.000 € Kosten = 105,25 €, darauf 27,82 € Steuern. In der Holding bleiben 40.077,18 €.
+
+**Projektvergleich 2027:** Alle Angaben sind erfundene Annahmen. Ohne das Projekt sind 58.770 − 10.770 = 48.000 € zu versteuern, das kostet 9.852 €. Selbstständig mindert der Verlust von 20.000 € und 500 € Kosten das Einkommen auf 27.500 €, Steuer 3.523 €. Gespart sind 6.329 €. In der UG bleiben 20.000 + 3.800 = 23.800 € Verlust liegen und sparen erst 2028 und 2029 Steuern.
+
+**Projektvergleich mit altem Verlust 2027:** Die GmbH bekommt durch das Projekt 29.000, 59.000 und 89.000 € Gewinn. Der alte Verlust deckt die ersten beiden Jahre ganz. 2029 bleiben bei der Körperschaftsteuer 89.000 − 12.000 = 77.000 €: 13 % sind 10.010 €, Soli 550,55 €. Bei der Gewerbesteuer bleiben 89.000 − 2.000 = 87.000 €: 3.045 × 400 % = 12.180 €. Zusammen 22.740,55 €. Übrig sind 177.000 − 22.740,55 = 154.259,45 €. In der Bilanz fehlen aber 75.000 − 25.000 = 50.000 €: Die ersten 20.000 € helfen anderen Gläubigern, die nächsten 30.000 € decken das Darlehen der Person. Von den übrigen 104.259,45 € gehören ihr 80 %, das sind 83.407,56 €. Zusammen mit dem Darlehen sind es 113.407,56 €.
 
 **Immobilienvergleich 2027:** Miete, Zins und Wertentwicklung sind erfundene Annahmen. Die Holding arbeitet auch für Tochterfirmen und verliert deshalb die erweiterte Kürzung, die eigene GmbH nicht. Privat liegt der Verkauf nach Ablauf der zehn Jahre.
 

@@ -1,0 +1,69 @@
+{
+  "format": "steuern-projektvergleich/1",
+  "name": "Lena Hofer, Lern-App neben dem Job",
+  "startjahr": 2027,
+  "projekt": {
+    "art": "gewerbe",
+    "hebesatz": 410,
+    "gewinne": ["-20000,00", "10000,00", "40000,00", "70000,00", "100000,00"],
+    "verkauf": null
+  },
+  "person": {
+    "zusammenveranlagung": false,
+    "einkuenfte": "58770,00",
+    "abzuege": "10770,00",
+    "eigenerLohn": true,
+    "kinder": [],
+    "freierPauschbetrag": "1000,00",
+    "teileinkuenfte": false,
+    "krankenversicherung": "pflichtversichert"
+  },
+  "krankenkasse": null,
+  "vorhandenerBetrieb": null,
+  "einzelunternehmen": {
+    "laufendeKosten": "500,00"
+  },
+  "privatAnteil": "30",
+  "gehalt": {
+    "jeJahr": ["0,00", "0,00", "0,00", "0,00", "0,00"],
+    "ohneSozialversicherung": true
+  },
+  "eigeneFirma": {
+    "rechtsform": "ug",
+    "stammkapital": "5000,00",
+    "hebesatz": 410,
+    "gruendungskosten": "800,00",
+    "laufendeKosten": "3000,00"
+  },
+  "tochter": {
+    "rechtsform": "gmbh",
+    "stammkapital": "25000,00",
+    "hebesatz": 410,
+    "gruendungskosten": "1500,00",
+    "laufendeKosten": "3000,00"
+  },
+  "holding": {
+    "rechtsform": "ug",
+    "stammkapital": "1000,00",
+    "hebesatz": 410,
+    "gibtEsSchon": false,
+    "gruendungskosten": "800,00",
+    "mehrkosten": "1800,00"
+  },
+  "vorhandeneGmbh": null,
+  "ausschluss": {
+    "kirchensteuer": false,
+    "kindSonderfall": false,
+    "andererBetrieb": false,
+    "negativeEinkuenfte": false,
+    "andereKapitalertraege": false,
+    "lohnersatz": false,
+    "ausland": false,
+    "keinGewinnGeplant": false,
+    "besondererVerlust": false,
+    "mitgruender": false,
+    "grosseFinanzierung": false,
+    "andererGewinn": false,
+    "vorhandenesVermoegen": false
+  }
+}

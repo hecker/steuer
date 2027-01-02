@@ -137,6 +137,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["aktienvergleich", { datei: "aktienvergleich-2027.json" }],
     ["auszahlungsvergleich", { datei: "auszahlungsvergleich-2027.json" }],
     ["ferienwohnungsvergleich", { datei: "ferienwohnungsvergleich-2027.json" }],
+    ["projektvergleich", { datei: "projektvergleich-2027.json" }],
     ["immobilienvergleich", { datei: "immobilienvergleich-2027.json" }],
     ["aktienvergleich", { datei: "aktienvergleich-etf-2027.json" }],
     ["aktienvergleich", { datei: "aktienvergleich-ausland-2027.json" }],

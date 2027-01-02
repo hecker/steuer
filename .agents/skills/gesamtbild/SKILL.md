@@ -67,7 +67,7 @@ pnpm steuern gesamtbild ~/Steuerunterlagen --jahr 2026
 1. **Zuerst „Bitte klären“.** Bis das gelöst ist, kann etwas fehlen oder falsch sein.
 2. Dann **Überfälliges**. Was es kostet und was jetzt zu tun ist, steht im Skill `zu-spaet`.
 3. Dann je Person und Firma die Liste: was, bis wann. Nicht alles auf einmal vorlesen, sondern mit dem nächsten Tag anfangen.
-4. **Was das Programm nicht kann** und was unter „Hier nicht geprüft“ steht, sagst du genauso deutlich. Nenn dazu, wer helfen kann: Finanzamt oder Steuerberatung. Für drei Dinge gibt es eigene Skills: `verluste` (ein Verlust soll in anderen Jahren zählen), `einbringung` (aus dem Einzelunternehmen wird eine GmbH) und `darlehenskrise` (ein Darlehen an eine GmbH oder UG fällt aus, oder jemand verzichtet darauf).
+4. **Was das Programm nicht kann** und was unter „Hier nicht geprüft“ steht, sagst du genauso deutlich. Nenn dazu, wer helfen kann: Finanzamt oder Steuerberatung. Für vier Dinge gibt es eigene Skills: `neues-projekt` (ein neues Projekt ist geplant, und es ist offen, ob selbstständig, in einer neuen Firma oder in der vorhandenen GmbH), `verluste` (ein Verlust soll in anderen Jahren zählen), `einbringung` (aus dem Einzelunternehmen wird eine GmbH) und `darlehenskrise` (ein Darlehen an eine GmbH oder UG fällt aus, oder jemand verzichtet darauf).
 5. Die Hinweise, wo sich zwei Dinge berühren, einzeln und in einfachen Worten.
 6. Zutreffende Einträge aus „Nicht unterstützt“ weitergeben. Eine Summe aller Steuern gibt es noch nicht. Zähl auch nichts selbst zusammen.
 
