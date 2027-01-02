@@ -164,7 +164,7 @@ Hat dieses Programm schon das Vorjahr gerechnet, übernimm `folgejahr` aus `--js
 | `stammkapitalLautVertrag` | das ganze Stammkapital am 1. Januar, abgelesen aus Gesellschaftsvertrag oder Handelsregister, nicht von Konto 2000. Weicht Konto 2000 ab, bricht das Programm ab: Dann steht dort z. B. nur der eingezahlte Teil |
 | `verlustvortragKoerperschaftsteuer`, `verlustvortragGewerbesteuer`, `einlagekonto` | laut Bescheid |
 | `umsatz`, `arbeitnehmer` | für die Größenklasse |
-| `abgegrenzt` | was schon bezahlt war und in dieses Jahr gehört: `text`, `art` (`umsatz` oder eine Kategorie), `betrag`, `bis` |
+| `abgegrenzt` | was schon bezahlt war und in dieses Jahr gehört: `text`, `art` (`umsatz` oder eine Kategorie), `betrag`, `von`, `bis`. `von` ist der erste Tag des ganzen Zeitraums laut Rechnung, auch wenn er vor diesem Jahr liegt. Verteilt wird ab dann, frühestens ab dem 1. Januar. Endet der Zeitraum in diesem Jahr, kann `von` fehlen, sonst bricht das Programm ohne ab |
 | `steuernErledigt` | `true`, wenn alle Bescheide für frühere Jahre da und bezahlt sind. Der Unterschied zur Rückstellung ist dann Aufwand oder Ertrag dieses Jahres |
 
 ### `einlagen`

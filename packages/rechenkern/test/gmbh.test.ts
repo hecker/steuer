@@ -180,7 +180,43 @@ test("Abgrenzung: nach Tagen, wenn der Zeitraum nicht aus ganzen Monaten besteht
   // 365 Tage, 15 davon im Dezember 2026
   const a = rechne([ausgabe("ohne-umsatzsteuer", "2026-12-17", { netto: "365,00", steuer: "0,00" })], angaben("29635,00", { abgrenzungen: [{ buchung: "b1", von: "2026-12-17", bis: "2027-12-16" }] }));
   assert.deepEqual([salden(a)["1600"], salden(a)["6400"]], [35000, 1500]);
-  assert.deepEqual(a.folgejahr.vorjahr["abgegrenzt"], [{ text: "Test", art: "uebrige", betrag: "350,00", bis: "2027-12-16" }]);
+  assert.deepEqual(a.folgejahr.vorjahr["abgegrenzt"], [{ text: "Test", art: "uebrige", betrag: "350,00", von: "2026-12-17", bis: "2027-12-16" }]);
+});
+
+test("Im Voraus bezahlt, Beginn erst im nächsten Jahr: verteilt ab dem Beginn, über zwei Jahreswechsel", () => {
+  // 24 Monate ab 01.03.2026, im Dezember 2025 bezahlt: 0, dann 10, 12 und 2 Monate. Kosten 100 € und Erlös 300 € im Monat
+  const zeitraum = { von: "2026-03-01", bis: "2028-02-29" };
+  const buchungen = [
+    ausgabe("ohne-umsatzsteuer", "2025-12-10", { kategorie: "beitraege", netto: "2400,00", steuer: "0,00" }),
+    einnahme("regel-19", "2025-12-10", { netto: "7200,00", steuer: "1368,00" }),
+  ];
+  let a = rechne(buchungen, angaben("36168,00", { jahr: 2025, abgrenzungen: [{ buchung: "b1", ...zeitraum }, { buchung: "b2", ...zeitraum }] }), {}, 2025);
+  assert.equal(a.ergebnisVorSteuernCent, 0);
+  for (const [jahr, monate, rest] of [[2026, 10, 14], [2027, 12, 2]] as const) {
+    a = rechne([], angaben("36168,00", { jahr, vorjahr: { ...a.folgejahr.vorjahr, steuernErledigt: false } }), {}, jahr);
+    assert.deepEqual([salden(a)["6355"], salden(a)["4090"]], [monate * 100_00, monate * -300_00], String(jahr));
+    assert.deepEqual([salden(a)["1600"], salden(a)["2600"]], [rest * 100_00, rest * -300_00], String(jahr));
+  }
+});
+
+test("Im Voraus bezahlt ohne „von“: Abbruch nur, wenn das Ergebnis davon abhängt", () => {
+  // 1.200 € für zwölf Monate ab 1. März, wie in Issue 222 ein Jahr länger betrachtet
+  const mit = (art: string, rest: Felder): Gmbhabschluss => {
+    const konto = art === "umsatz" ? { "1500": "30000,00", "2000": "25000,00", "2020": "3800,00", "2600": "1200,00" } : { "1500": "30000,00", "1600": "1200,00", "2000": "25000,00", "2020": "6200,00" };
+    return rechne([], angaben("30000,00", {}, { salden: konto, abgegrenzt: [{ text: "Versicherung", art, betrag: "1200,00", ...rest }] }));
+  };
+  const abbruch = (was: () => unknown, muster: RegExp): void => assert.throws(was, (f) => f instanceof SteuernFehler && muster.test(f.meldungen.join("\n")), String(muster));
+  for (const [art, konto, seite] of [["beitraege", "6355", 1], ["umsatz", "4090", -1]] as const) {
+    assert.equal(salden(mit(art, { von: "2026-03-01", bis: "2027-02-28" }))[konto], seite * 1_000_00);
+    // Lief schon vorher: 12 von 14 Monaten ab Neujahr. 1.200 × 12 / 14 = 1.028,57
+    assert.equal(salden(mit(art, { von: "2025-03-01", bis: "2027-02-28" }))[konto], seite * 1_028_57);
+    abbruch(() => mit(art, { bis: "2027-02-28" }), /Nr\. 1, „Versicherung“: „von“ fehlt/);
+    abbruch(() => mit(art, { von: null, bis: "2027-02-28" }), /„von“ fehlt/);
+    for (const von of [undefined, "2026-03-01"]) assert.equal(salden(mit(art, { von, bis: "2026-12-31" }))[konto], seite * 1_200_00);
+    // Beginnt erst im Jahr danach: Alles bleibt stehen.
+    assert.equal(salden(mit(art, { von: "2027-03-01", bis: "2028-02-29" }))[konto], undefined);
+  }
+  abbruch(() => mit("beitraege", { von: "2027-03-01", bis: "2027-02-28" }), /„bis“ liegt vor „von“/);
 });
 
 test("Zwei Jahre: „folgejahr“ passt als Vorjahr, offene Rechnungen verschwinden mit der Zahlung", () => {

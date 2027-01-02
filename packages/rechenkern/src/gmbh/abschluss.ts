@@ -307,7 +307,7 @@ export function berechneGmbh(buchhaltung: Buchhaltung, a: Abschlussangaben): Gmb
         einlagekonto: alsEingabe(einlagekonto),
         umsatz: alsEingabe(Math.max(umsatz, 0)),
         arbeitnehmer: a.arbeitnehmer,
-        abgegrenzt: buchhalter.abgegrenzt.map(({ beleg, ...x }) => ({ ...x, betrag: alsEingabe(x.betrag), ...(beleg === null ? {} : { beleg }) })),
+        abgegrenzt: buchhalter.abgegrenzt.map(({ beleg, von, ...x }) => ({ ...x, betrag: alsEingabe(x.betrag), ...(von === null ? {} : { von }), ...(beleg === null ? {} : { beleg }) })),
       },
       rueckstellungen: a.rueckstellungen.filter((r) => r.jahresende !== 0).map((r) => ({ name: r.name, art: r.art, vorjahr: alsEingabe(r.jahresende) })),
       darlehen: a.darlehen.filter((d) => d.jahresende !== 0).map((d) => ({ name: d.name, art: d.art, vorjahr: alsEingabe(d.jahresende) })),

@@ -85,7 +85,7 @@ function offeneListen(v: Vorjahresabschluss, hat: (...ziele: string[]) => boolea
   if (v.fuer === "gmbh") {
     return [
       ...kapital,
-      ...(hat("1600", "2600") ? ["„abgegrenzt“: je Rechnung auf 1600 und 2600 Text, Art, Betrag und Ende des Zeitraums."] : ["„abgegrenzt“: Auf 1600 und 2600 steht nichts. Trag [] ein."]),
+      ...(hat("1600", "2600") ? ["„abgegrenzt“: je Rechnung auf 1600 und 2600 Text, Art, Betrag, Beginn und Ende des Zeitraums."] : ["„abgegrenzt“: Auf 1600 und 2600 steht nichts. Trag [] ein."]),
       ...(hat("1400", "1410", "1420", "2100", "2120", "2130") ? ["„steuernErledigt“: Sind alle Bescheide für frühere Jahre da und bezahlt?"] : []),
       ...(hat("2110") ? ["„rueckstellungen“: je Rückstellung auf 2110 ein Eintrag. Die Beträge unter „vorjahr“ ergeben zusammen den Saldo."] : []),
       ...(hat("1300", "2300", "2350") ? ["„darlehen“: je Darlehen und Kaution auf 1300, 2300 und 2350 ein Eintrag."] : []),

@@ -43,6 +43,8 @@ export interface AbgrenzungVorjahr {
   art: "umsatz" | Kategorie;
   /** Teil ab dem 1. Januar dieses Jahres */
   betrag: Cent;
+  /** Erster Tag des ganzen Zeitraums, auch vor diesem Jahr. null: nicht angegeben */
+  von: Tag | null;
   bis: Tag;
   beleg: string | null;
 }

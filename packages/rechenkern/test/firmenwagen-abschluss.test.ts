@@ -126,7 +126,7 @@ test("Leasing: Raten, verteilte Sonderzahlung und Überlassung ab dem 16.", () =
   assert.equal(saldo(a, "2410"), -3_147_62);
   assert.equal(saldo(a, "1025"), 0);
   assert.match(a.hinweise.join("\n"), /Mietkauf/);
-  assert.deepEqual(a.folgejahr.vorjahr["abgegrenzt"], [{ text: "Sonderzahlung", art: "kfzLeasing", betrag: "3000,00", bis: "2029-06-30" }]);
+  assert.deepEqual(a.folgejahr.vorjahr["abgegrenzt"], [{ text: "Sonderzahlung", art: "kfzLeasing", betrag: "3000,00", von: "2026-07-01", bis: "2029-06-30" }]);
 
   bricht(() => rechne([auto], RATEN, angaben("47374,00")), /Trag „sonder“ mit genau diesen beiden Tagen unter „abgrenzungen“ ein/);
   bricht(() => rechne([auto], RATEN, angaben("47374,00", { abgrenzungen: [{ ...VERTEILT[0], bis: "2029-05-31" }] })), /vom 01\.07\.2026 bis zum 30\.06\.2029/);
@@ -164,6 +164,11 @@ test("Sonderzahlung vor dem Jahr, in dem das Leasing beginnt: erst 0, dann ab de
   assert.equal(saldo(zwei, "1600"), 2_600_00);
   bricht(() => rechne([laeuft], [], angaben("30000,00", {}, vorjahr("3000,00"))), /noch ganz stehen, mit 3\.600,00 €/);
 
+  // Mit „von“ im Eintrag dasselbe. Ein anderer Beginn als beim Auto bricht ab.
+  const mitVon = (von: string): Felder => { const v = vorjahr("3600,00"); return { ...v, abgegrenzt: (v["abgegrenzt"] as Felder[]).map((x) => ({ ...x, von })) }; };
+  assert.equal(saldo(rechne([laeuft], [], angaben("30000,00", {}, mitVon("2026-03-01"))), "6396"), 1_000_00);
+  bricht(() => rechne([laeuft], [], angaben("30000,00", {}, mitVon("2026-01-01"))), /„von“: „2026-03-01“/);
+
   // Zahlung und Beginn im nächsten Jahr: Die Rechnung davor ist noch keine Leistung.
   const spaeter = wagen({ leasing: leasing(2027, "2027-01-10") }, { von: "2027-03-01" });
   bricht(() => rechne([spaeter], [{ ...zahlung, zahlungsdatum: null }], angaben("30000,00")), /„leistungsdatum“ ist der Beginn des Leasings/);
@@ -173,6 +178,8 @@ test("Sonderzahlung vor dem Jahr, in dem das Leasing beginnt: erst 0, dann ab de
 test("Sonderzahlung nur im Text: Abbruch, wenn bei „sonderzahlung“ null steht", () => {
   const auto = wagen({ leasing: { ...LEASING, sonderzahlung: null } }, { von: "2026-07-16" });
   bricht(() => rechne([auto], [{ ...RATEN[2], text: "Leasingsonderzahlung" }], angaben("25716,00")), /„sonder“ klingt nach einer Sonderzahlung/);
+  bricht(() => rechne([auto], [{ ...RATEN[2], text: "Leasing ohne Anzahlung, Sonderzahlung" }], angaben("25716,00")), /klingt nach einer Sonderzahlung/);
+  assert.equal(saldo(rechne([auto], [{ ...RATEN[2], text: "Leasingrate (ohne Anzahlung)" }], angaben("25716,00")), "6396"), 3_600_00);
 });
 
 test("Elektroauto: Hinweis auf 75 % nur im Jahr des Kaufs und nicht beim Verbrenner", () => {
@@ -227,8 +234,8 @@ test("Der Wert der privaten Nutzung darf nicht noch einmal gebucht sein", () => 
   for (const text of ["Sachbezug PKW", "Geldwerter Vorteil Kombi", "Private Kfz-Nutzung 2026", "Firmenwagenüberlassung"]) {
     bricht(() => rechne([wagen()], [ALT, lohn(text)], angaben("30000,00", {}, MIT_AUTO)), /Buchung „l“: .*hier wäre er doppelt/);
   }
-  for (const text of ["Lohnsteuer und Sachbezug PKW", "Sachbezug PKW, lohnsteuerpflichtig", "Sachbezug Gutschein und Auto"]) bricht(() => rechne([wagen()], [ALT, lohn(text)], angaben("30000,00", {}, MIT_AUTO)), /doppelt/);
-  for (const text of ["Lohnsteuer auf geldwerten Vorteil Auto", "Sachbezug Gutscheinkarte Team"]) assert.equal(saldo(rechne([wagen()], [ALT, lohn(text)], angaben("30000,00", {}, MIT_AUTO)), "6000"), 4_680_00, text);
+  for (const text of ["Lohnsteuer und Sachbezug PKW", "Lohnsteuer 03/2026 / Sachbezug PKW", "Sachbezug PKW, lohnsteuerpflichtig", "Sachbezug Gutschein und Auto"]) bricht(() => rechne([wagen()], [ALT, lohn(text)], angaben("30000,00", {}, MIT_AUTO)), /doppelt/);
+  for (const text of ["Lohnsteuer auf geldwerten Vorteil Auto", "Lohnsteuer 03/2026 auf geldwerten Vorteil", "Sachbezug Gutscheinkarte Team"]) assert.equal(saldo(rechne([wagen()], [ALT, lohn(text)], angaben("30000,00", {}, MIT_AUTO)), "6000"), 4_680_00, text);
   const verrechnet = { id: "s", text: "Verrechneter Sachbezug", ...einnahme("regel-19", "2026-12-31", { netto: "3932,77", steuer: "747,23" }), zahlungsdatum: null };
   bricht(() => rechne([wagen()], [ALT, verrechnet], angaben("30000,00", {}, MIT_AUTO)), /Buchung „s“/);
   assert.equal(saldo(rechne([wagen()], [ALT, lohn("Gehalt Dezember")], angaben("30000,00", {}, MIT_AUTO)), "6000"), 4_680_00);
