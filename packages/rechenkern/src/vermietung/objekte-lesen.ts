@@ -7,6 +7,7 @@ import { HoldingLeser } from "../holding/lesen.ts";
 import { type Vermietung, ZUORDNUNGEN } from "./format.ts";
 import { leseFewoZuordnung } from "./ferienwohnung-lesen.ts";
 import { NICHT_NUR_GAESTE, leseGeld, leseObjekt } from "./lesen.ts";
+import { leseZimmerZuordnung } from "./zimmer-lesen.ts";
 import {
   DARLEHEN_AUSSCHLUESSE, type Eigentuemer, type Objektdarlehen, PAAR_AUSSCHLUESSE, VERMIETUNGEN_FORMAT, VORJAHR_FELDER, type Vermietungen, type Vermietungsobjekt, type VorjahrFeld,
 } from "./objekte-format.ts";
@@ -64,6 +65,11 @@ function leseDarlehen(l: HoldingLeser, jahr: number, tage: number, objekte: Read
         if (zuordnung === "vermietet" && o.ferienwohnung.zeitanteil.zaehler < o.ferienwohnung.zeitanteil.nenner) w.melde(NICHT_NUR_GAESTE);
         return { objekt, betrag, zuordnung };
       }
+      if (o?.zimmer) {
+        const zuordnung = leseZimmerZuordnung(w);
+        if (zuordnung !== "gemeinsam") w.melde("Ein Darlehen gehört beim Zimmer zur ganzen Wohnung. Nimm „zuordnung“: \"wohnung\".");
+        return { objekt, betrag, zuordnung };
+      }
       const teilweise = o ? o.flaeche.vermietet < o.flaeche.gesamt : w.hat("zuordnung");
       return { objekt, betrag, zuordnung: teilweise || w.hat("zuordnung") ? w.auswahl("zuordnung", ZUORDNUNGEN) : "vermietet" };
     }),
@@ -91,7 +97,7 @@ function doppelte(objekte: readonly Vermietung[], darlehen: readonly Objektdarle
     o.ausgaben.filter((a) => a.betrag > 0).forEach((a) => pruefe(o.objekt, a.text, `${a.art} ${a.betrag}`));
     o.erhaltung.forEach((e) => pruefe(o.objekt, e.text, `${e.bezahlt} ${e.betrag}`));
     o.denkmal.forEach((m) => pruefe(o.objekt, m.text, `${m.beginn} ${m.kosten}`));
-    o.ferienwohnung?.moebel.forEach((m) => pruefe(o.objekt, m.text, `${m.angeschafft} ${m.kosten}`));
+    (o.ferienwohnung?.moebel ?? o.zimmer?.moebel ?? []).forEach((m) => pruefe(o.objekt, m.text, `${m.angeschafft} ${m.kosten}`));
     o.fahrten.forEach((f) => pruefe(o.objekt, f.text, `${f.datum} ${f.kilometer}`));
     const namen = new Set(darlehen.map((d) => d.text.toLowerCase()));
     o.ausgaben.filter((a) => namen.has(a.text.toLowerCase())).forEach((a) => treffer.push(`„${a.text}“ steht unter „darlehen“ und bei „${o.objekt}“. Zinsen und Kosten eines aufgeteilten Darlehens gehören nur unter „darlehen“.`));
@@ -134,6 +140,7 @@ export function leseVermietungen(json: string): Vermietungen {
     const eigentuemer = leseEigentuemer(l, personen);
     const vorjahr = leseVorjahr(l);
     const angaben = leseObjekt(l, jahr, eigentuemer.length < 2);
+    if (angaben.zimmer?.wohnung === "gemietet") eigene.push("„zimmer“: Ein Zimmer einer gemieteten Wohnung braucht eine eigene Datei mit dem Format „steuern-vermietung/1“. Es gehört in ein anderes Formular.");
     if (namen.has(name)) eigene.push("Diesen Namen gibt es mehrfach. Jedes Objekt braucht einen eigenen.");
     namen.set(name, eigene.length === 0 ? angaben : null);
     fehler.push(...eigene.map((f) => `objekte Nr. ${i + 1}${name ? ` „${name}“` : ""}, ${f}`));
@@ -147,7 +154,7 @@ export function leseVermietungen(json: string): Vermietungen {
   hinweise.push(...doppelte(objekte.map((o) => o.angaben), darlehen));
   for (const { angaben: a } of objekte) {
     const geliehen = summe(darlehen.flatMap((d) => d.verwendung.filter((w) => w.objekt === a.objekt).map((w) => w.betrag)));
-    const kosten = summe([a.gebaeude.gebaeudekosten, a.gebaeude.bodenkosten, ...a.gebaeude.nachtraeglich.map((n) => n.betrag), ...a.erhaltung.map((e) => e.betrag), ...a.erhaltungFrueher.map((e) => e.betrag), ...a.denkmal.map((m) => m.kosten), ...(a.ferienwohnung?.moebel.map((m) => m.kosten) ?? [])]);
+    const kosten = summe([a.gebaeude.gebaeudekosten, a.gebaeude.bodenkosten, ...a.gebaeude.nachtraeglich.map((n) => n.betrag), ...a.erhaltung.map((e) => e.betrag), ...a.erhaltungFrueher.map((e) => e.betrag), ...a.denkmal.map((m) => m.kosten), ...(a.ferienwohnung?.moebel ?? a.zimmer?.moebel ?? []).map((m) => m.kosten)]);
     if (geliehen > kosten) hinweise.push(`„${a.objekt}“: Aus den Darlehen sollen ${alsText(geliehen)} in das Objekt geflossen sein. Kauf und Arbeiten in der Datei kosten zusammen nur ${alsText(kosten)}. Bitte „verwendung“ prüfen.`);
   }
   return { jahr, personen, objekte, darlehen, hinweise };

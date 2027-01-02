@@ -24,6 +24,8 @@ Nehmt für eine Wohnung nur einen Weg, sonst zählt sie doppelt. `est` bricht da
 
 Gerade gekauft? Der Befehl `immobilienkauf` rechnet die Kosten von Gebäude und Boden aus Kaufpreis und Nebenkosten und gibt die Abschnitte `gebaeude` und `ausgaben` aus, siehe [Immobilienkaufdatei](immobilienkaufdatei.md).
 
+Vermietest du nur ein Zimmer der Wohnung, in der du selbst wohnst, oder wohnst du selbst zur Miete? Dann lies [Zimmer in der eigenen Wohnung](#zimmer-in-der-eigenen-wohnung).
+
 ## Kopf
 
 | Feld | Bedeutung |
@@ -123,7 +125,7 @@ Fahrten mit dem eigenen Auto: `text`, `datum`, `kilometer` (ganze Zahl, hin und 
 
 ## Ferienwohnung
 
-Für eine ganze Wohnung oder ein Haus in Deutschland, tage- oder wochenweise an Gäste vermietet. Der Abschnitt `ferienwohnung` kommt dazu, `wohnungen` bleibt `[]`, und in `ausschluss` bleiben `ferienwohnung`, `umsatzsteuer` und `einrichtung` auf `false`. Beispiel: [`ferienwohnung-2025.json`](../beispiel/ferienwohnung-2025.json). Die Umsatzsteuer rechnet eine [Buchungsdatei](buchungsdatei.md#ferienwohnung-vermieter-und-uebernachtung).
+Für eine ganze Wohnung oder ein Haus in Deutschland, tage- oder wochenweise an Gäste vermietet. Vermietest du nur ein Zimmer der Wohnung, in der du selbst wohnst, kommt der Abschnitt [`zimmer`](#zimmer-in-der-eigenen-wohnung) dazu. Der Abschnitt `ferienwohnung` kommt dazu, `wohnungen` bleibt `[]`, und in `ausschluss` bleiben `ferienwohnung`, `umsatzsteuer` und `einrichtung` auf `false`. Beispiel: [`ferienwohnung-2025.json`](../beispiel/ferienwohnung-2025.json). Die Umsatzsteuer rechnet eine [Buchungsdatei](buchungsdatei.md#ferienwohnung-vermieter-und-uebernachtung).
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -170,6 +172,47 @@ Für eine ganze Wohnung oder ein Haus in Deutschland, tage- oder wochenweise an 
 **Eigentümer:** Ein Ehepaar nimmt [die Datei für mehrere Objekte](#mehrere-objekte). Andere setzen `miteigentum` auf `true` und nehmen `feststellung`, aber nur ohne eigene Nutzung.
 
 **Abbruch** bei Ausland, Denkmal, degressiver Abschreibung, auf Jahre verteilten Reparaturen und bei eigener Nutzung zusammen mit `regelbesteuert`.
+
+## Zimmer in der eigenen Wohnung
+
+Für ein Zimmer oder mehrere in der Wohnung oder dem Haus in Deutschland, in dem du selbst wohnst, egal ob es dir gehört oder du zur Miete wohnst. Der Abschnitt `zimmer` kommt dazu, `wohnungen` bleibt `[]`. In `ausschluss` bleiben `zimmer`, `ferienwohnung`, `befristet`, `selbstGenutzt`, `endeImJahr` und `einrichtung` auf `false`, danach fragt der Abschnitt selbst.
+
+- **Fester Mieter:** nur `zimmer`. Beispiel: [`zimmer-untermiete-2025.json`](../beispiel/zimmer-untermiete-2025.json)
+- **Gäste für Tage oder Wochen**, z. B. über ein Portal: `zimmer` und dazu [`ferienwohnung`](#ferienwohnung). Die Tage dort gelten für das Zimmer und ergeben zusammen die Zeit von `von` bis `bis`. Beispiel: [`zimmer-gaeste-2025.json`](../beispiel/zimmer-gaeste-2025.json)
+
+`wohnflaeche`: `gesamt` ist die ganze Wohnung, in der du wohnst, `vermietet` nur das Zimmer.
+
+| Feld in `zimmer` | Bedeutung |
+| --- | --- |
+| `wohnung` | `eigentum` oder `gemietet` |
+| `von`, `bis` | Zeit der Vermietung in diesem Jahr. Ein Leerstand, in dem du weiter jemanden suchst, gehört dazu. Läuft sie das ganze Jahr: 01.01. und 31.12. |
+| `gemeinsameFlaeche` | Küche, Bad, Flur und andere Räume, die alle nutzen, in Quadratmetern. Keine: `"0,00"` |
+| `bewohnertage` | Alle, die mit dir dort wohnen, dich eingerechnet, mal Tage in dieser Zeit. Zwei Personen im ganzen Jahr: 730. Auch Tage im Urlaub zählen |
+| `mietertage` | Mieter oder Gäste mal ihre Tage. Zwei Gäste für drei Tage: 6 |
+| `voruebergehend` | `true`, wenn du nur vorübergehend vermietest und nicht auf Dauer |
+| `ausschluss` | eigene Fragen, siehe [unten](#ausschlussfragen) |
+| `moebel` | nur bei festen Mietern, Felder wie bei der [Ferienwohnung](#ferienwohnung), `umsatzsteuer` gehört zu den Kosten. Sonst `[]` |
+
+**`zuordnung`** bei Ausgaben, Fahrten, Reparaturen und Möbeln:
+
+| `zuordnung` | Beispiel | Was zählt |
+| --- | --- | --- |
+| `mieter` | Anzeige, Gebühr des Portals | alles |
+| `zimmer` | Bett, Anstrich des Zimmers | alles. Nutzt du das Zimmer auch selbst, nach Tagen wie bei der Ferienwohnung |
+| `gemeinschaft` | Reparatur in Bad oder Küche | nach Personen: `mietertage` ÷ (`mietertage` + `bewohnertage`) |
+| `wohnung` | Miete, Zinsen, Strom, Versicherung | nach Fläche: das Zimmer und der Teil der gemeinsamen Räume, geteilt durch die ganze Wohnung |
+
+Gemeinsame Räume nach Personen zu teilen, hat der Bundesfinanzhof für feste Mieter bestätigt ([BFH vom 22.01.2013, IX R 19/11](https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201310076/)). Für Gäste haben wir keine amtliche Aussage gefunden. Das Programm zählt sie nur an ihren Tagen.
+
+Trag Kosten der Wohnung nur für die Zeit von `von` bis `bis` ein. Das Programm kürzt eine Jahresrechnung nicht.
+
+**Wohnung gemietet:** `gebaeude` entfällt, `eigentumswohnung`, `erhaltung`, `weitereArbeiten` und `erhaltungFrueher` auch. In `ausschluss` fehlen die Fragen zu Kauf und Gebäude: `miteigentum`, `unentgeltlich`, `niessbrauch`, `denkmal`, `sonderabschreibung` und `andereNutzungsdauer`. Ausgaben haben die `art` `wohnungsmiete` (deine Miete mit Nebenkosten), `sonstige` und bei Gästen `umsatzsteuer-gezahlt`. Das Ergebnis ist eine einzige Zahl für die Anlage V-Sonstige, nicht für die Anlage V. Für die Untervermietung brauchst du die Erlaubnis deines Vermieters ([§ 540](https://www.gesetze-im-internet.de/bgb/__540.html) und [§ 553 BGB](https://www.gesetze-im-internet.de/bgb/__553.html)).
+
+**Wohnung im Eigentum:** `bisherAbgeschrieben` enthält auch die Jahre, in denen du das Zimmer selbst genutzt hast, so als wäre es immer vermietet gewesen (H 7.4 EStH). Abziehbar ist die Abschreibung nur für die Tage der Vermietung.
+
+**Kleine Einnahmen:** Vermietest du nur vorübergehend und nimmst im Jahr höchstens 520 € ein, kann das Finanzamt auf die Steuer verzichten, wenn du einverstanden bist (R 21.2 Abs. 1 EStR). Dann zählen auch die Kosten nicht. Einen Anspruch gibt es nicht. Das Programm sagt, ob die Grenze passt, und rechnet trotzdem normal. Bei mehr als 520 € zählt alles.
+
+**Umsatzsteuer:** Die Miete eines festen Mieters ist steuerfrei, wenn er länger als sechs Monate bleiben soll. Für Gäste gilt dasselbe wie bei einer Ferienwohnung, auch für die Gebühr des Portals.
 
 ## Denkmal und Sanierungsgebiet
 
@@ -267,23 +310,23 @@ Bei mehreren Objekten: `objekte` mit denselben Feldern, `anteile` und `vorjahr`,
 | Feld | `true`, wenn das zutrifft |
 | --- | --- |
 | `ferienwohnung` | Die Wohnung wird als Ferienwohnung oder nur kurz vermietet, auch zeitweise, und „ferienwohnung“ steht nicht in der Datei. |
-| `befristet` | Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll. |
+| `befristet` | Die Vermietung ist nicht auf Dauer angelegt, z. B. weil bald verkauft oder selbst eingezogen werden soll, und „zimmer“ steht nicht in der Datei. |
 | `keineVermietungsabsicht` | Die Wohnung stand leer, und es wurde nicht ernsthaft ein Mieter gesucht. |
 | `umsatzsteuer` | Die Vermietung ist umsatzsteuerpflichtig, und es ist keine Ferienwohnung mit dem Abschnitt „ferienwohnung“. |
 | `keinWohnraum` | Vermietet sind auch Räume, die nicht zum Wohnen dienen, z. B. Laden, Büro oder Praxis. |
-| `zimmer` | Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung). |
+| `zimmer` | Vermietet sind nur einzelne Zimmer der Wohnung, in der du selbst wohnst, oder du bist selbst nur Mieter (Untervermietung), und „zimmer“ steht nicht in der Datei. |
 | `ausland` | Du wohnst im Ausland, oder die Wohnung liegt im Ausland und „staat“ steht nicht in der Datei. |
 | `miteigentum` | Die Wohnung gehört auch anderen Personen oder einer Gesellschaft. Ein Ehepaar mit gemeinsamer Erklärung nimmt am besten die Datei für mehrere Objekte. |
 | `betriebsvermoegen` | Die Wohnung gehört zu einem Betrieb. |
 | `unentgeltlich` | Die Wohnung wurde geerbt, geschenkt oder unter Wert gekauft. |
 | `niessbrauch` | Es gibt Nießbrauch, ein Wohnrecht, Erbbaurecht oder eine Rente als Teil des Kaufpreises. |
-| `selbstGenutzt` | Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. Eigene Nutzung einer Ferienwohnung zwischen den Gästen ist nicht gemeint. |
-| `endeImJahr` | Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert. |
+| `selbstGenutzt` | Die vermieteten Räume wurden vor der Vermietung selbst bewohnt oder kostenlos überlassen. Eigene Nutzung einer Ferienwohnung zwischen den Gästen ist nicht gemeint, ein Zimmer mit dem Abschnitt „zimmer“ auch nicht. |
+| `endeImJahr` | Im Jahr wurde die Wohnung verkauft, verschenkt oder die Vermietung beendet, oder die selbst genutzte Fläche hat sich geändert. Das Ende der Vermietung eines Zimmers steht dort unter „bis“ und ist nicht gemeint. |
 | `denkmal` | Für das Gebäude gibt es erhöhte Abschreibungen, z. B. als Denkmal oder im Sanierungsgebiet, und „denkmal“ steht nicht in der Datei. |
 | `sonderabschreibung` | Es gibt eine Sonderabschreibung für neue Mietwohnungen (§ 7b EStG) oder eine alte degressive Abschreibung mit Bauantrag oder Kaufvertrag vor 2006. |
 | `andereNutzungsdauer` | Die Abschreibung richtet sich nach einem Gutachten über eine kürzere Nutzungsdauer, oder die Methode wurde gewechselt. |
 | `zuschuesse` | Es gab Zuschüsse, Zahlungen einer Versicherung oder Geld vom Verkäufer oder von Handwerkern zurück, außer Zuschüssen, die unter „denkmal“ stehen. |
-| `einrichtung` | Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft und stehen nicht unter „ferienwohnung“. |
+| `einrichtung` | Möbel, Einbauküche, Geräte oder Gartenanlagen sind noch abzuschreiben oder wurden gekauft und stehen nicht unter „ferienwohnung“ oder „zimmer“. |
 
 Unter `ferienwohnung`, im Abschnitt `ausschluss`:
 
@@ -295,6 +338,19 @@ Unter `ferienwohnung`, im Abschnitt `ausschluss`:
 | `wechsel` | Seit dem Kauf der Wohnung oder der Möbel hast du zwischen Kleinunternehmer und normaler Umsatzsteuer gewechselt. |
 | `moebelGebraucht` | Möbel oder Geräte, die noch abgeschrieben werden, hast du vorher privat genutzt oder geschenkt bekommen. |
 | `moebelAbgang` | Möbel oder Geräte, die noch abgeschrieben werden, wurden in diesem Jahr verkauft, weggeworfen oder privat mitgenommen. |
+
+Unter `zimmer`, im Abschnitt `ausschluss`. Steht `ferienwohnung` in der Datei, entfallen die letzten drei:
+
+| Feld | `true`, wenn das zutrifft |
+| --- | --- |
+| `angehoerige` | Das Zimmer geht an Partner, Angehörige oder Freunde, oder die Miete ist niedriger als für Fremde. |
+| `gemeinsamVermietet` | Andere vermieten mit dir, z. B. dein Ehepartner oder eine Mitbewohnerin, die auch im Mietvertrag der Wohnung steht. |
+| `anderes` | In derselben Wohnung oder im selben Haus vermietest du noch etwas anderes, z. B. eine zweite Wohnung, oder zeitweise die ganze Wohnung. |
+| `geaendert` | Zwischen dem ersten und dem letzten Tag der Vermietung haben sich die Flächen geändert, z. B. erst ein Zimmer vermietet, dann zwei. |
+| `arbeitszimmer` | Im vermieteten Zimmer arbeitest du auch, oder du ziehst es als Arbeitszimmer ab. |
+| `zwischendurch` | Zwischen zwei Mietern hast du das Zimmer selbst genutzt, oder es stand leer, und du hast niemanden gesucht. |
+| `hotelaehnlich` | Du bietest so viele Zimmer oder Leistungen an, dass du dafür eine Organisation wie ein Hotel oder eine Pension brauchst. |
+| `moebelPrivat` | Möbel oder Geräte, die noch abgeschrieben werden, hast du vorher privat genutzt, geschenkt bekommen, verkauft oder danach privat behalten. |
 
 Unter `paar`, nur bei zwei Namen:
 

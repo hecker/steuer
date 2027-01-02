@@ -6,7 +6,7 @@ import type { Ferienwohnung, Moebel } from "./ferienwohnung-format.ts";
 import type { Vermietung, Zuordnung } from "./format.ts";
 
 export const FERIENWOHNUNG_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Ferienwohnungen und Airbnb: einzelne Zimmer in der eigenen Wohnung, Untervermietung, Ferienwohnungen im Ausland, eigene Nutzung zusammen mit normaler Umsatzsteuer, Denkmal und die Prognose, ob sich die Vermietung auf Dauer lohnt",
+  "Ferienwohnungen und Airbnb: Ferienwohnungen im Ausland, eigene Nutzung zusammen mit normaler Umsatzsteuer, Denkmal und die Prognose, ob sich die Vermietung auf Dauer lohnt",
   "Ob eine Ferienwohnung ein Gewerbe ist. Das Programm fragt Merkmale ab und bricht bei Ja und bei Zweifeln ab. Entscheiden kann nur das Finanzamt",
 ];
 
@@ -42,7 +42,7 @@ export function moebelAbschreibung(m: Moebel, jahr: number): Cent {
   return imJahr > 0 && erster + imJahr === monate && rest - regulaer <= 100 * m.nutzungsdauerJahre ? rest : regulaer;
 }
 
-export function schreibeMoebelAb(f: Ferienwohnung, jahr: number, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, rechenweg: string[], hinweise: string[]): FerienwohnungErgebnis["moebel"] {
+export function schreibeMoebelAb(f: Pick<Ferienwohnung, "moebel">, jahr: number, aufVermietet: (cent: Cent, z: Zuordnung) => Cent, rechenweg: string[], hinweise: string[]): FerienwohnungErgebnis["moebel"] {
   return f.moebel.map((m) => {
     const betrag = moebelAbschreibung(m, jahr);
     const abziehbar = aufVermietet(betrag, m.zuordnung);
@@ -135,7 +135,7 @@ export function fewoEintragungen(v: Pick<Vermietung, "jahr" | "objekt" | "flaech
   ];
 }
 
-export const zeitanteilText = (f: Ferienwohnung): string => {
+export const zeitanteilText = (f: Ferienwohnung, zimmer = false): string => {
   const { vermietet, selbst, leer, gesamt } = f.tage;
   const prozent = alsProzent(f.zeitanteil.zaehler, f.zeitanteil.nenner);
   const weg = {
@@ -144,7 +144,7 @@ export const zeitanteilText = (f: Ferienwohnung): string => {
     jederzeit: `Leerstand wird geteilt wie Vermietung zu eigener Nutzung, also ${vermietet} zu ${selbst} Tagen`,
     unklar: `${vermietet} vermietete Tage und die Hälfte von ${leer} leeren Tagen, von ${gesamt}`,
   }[f.selbstnutzung];
-  return `Nutzung: ${vermietet} Tage vermietet, ${selbst} selbst genutzt, ${leer} leer. Zur Vermietung gehören ${prozent} % der Kosten für die Wohnung: ${weg} (BMF-Schreiben vom 08.10.2004, Rn. 16 bis 23).`;
+  return `Nutzung: ${vermietet} Tage vermietet, ${selbst} selbst genutzt, ${leer} leer. Zur Vermietung gehören ${prozent} % der Kosten für ${zimmer ? "das Zimmer" : "die Wohnung"}: ${weg} (BMF-Schreiben vom 08.10.2004, Rn. 16 bis 23).`;
 };
 
 export const zeitanteilErgebnis = (f: Ferienwohnung): FerienwohnungErgebnis["zeitanteil"] => ({ ...f.zeitanteil, prozent: alsProzent(f.zeitanteil.zaehler, f.zeitanteil.nenner) });

@@ -2,14 +2,16 @@ import { leseJson } from "../buchungen/json.ts";
 import { istObjekt } from "../buchungen/lesen.ts";
 import { leseMietdenkmal } from "../denkmal/lesen.ts";
 import { jahrDerZahlung } from "../euer/abfluss.ts";
-import { type Tag, istTag, jahrVon, plusMonate, tag, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, istTag, jahrVon, monatVon, plusMonate, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, leseBetrag, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { regelFuer, unbekannterStaat } from "../ausland/staaten.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import { FEWO_EINNAHMEN, FEWO_KOSTEN } from "./ferienwohnung-format.ts";
-import { leseEnthalten, leseFerienwohnung, leseFewoZuordnung } from "./ferienwohnung-lesen.ts";
+import { leseEnthalten, leseFerienwohnung, leseFewoZuordnung, leseMoebel } from "./ferienwohnung-lesen.ts";
+import { GEMIETET_KOSTEN, NUR_EIGENTUM } from "./zimmer-format.ts";
+import { leseZimmer, leseZimmerZuordnung } from "./zimmer-lesen.ts";
 import {
   EINNAHME_ARTEN, ERHALTUNG_ARTEN, type Geldbewegung, KOSTEN_ARTEN, VERMIETUNG_AUSSCHLUESSE, VERMIETUNG_FORMAT, type Kaufnah, type MietEinnahmeArt, type MietKostenArt, type Vermietung, ZUORDNUNGEN, type Zuordnung,
 } from "./format.ts";
@@ -103,9 +105,12 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   const wissen = ladeWissen("vermietung", jahr);
   const tage = wissen.wert("kurzeZeitTage");
 
+  const zimmerRoh = kopf.roh("zimmer");
+  const gemietet = istObjekt(zimmerRoh) && zimmerRoh["wohnung"] === "gemietet";
   const ausschluss = kopf.abschnitt("ausschluss");
   for (const [feld, text] of Object.entries(VERMIETUNG_AUSSCHLUESSE)) {
     if (feld === "miteigentum" && !mitMiteigentum) continue;
+    if (gemietet && NUR_EIGENTUM.has(feld) && !ausschluss.hat(feld)) continue;
     if (!ausschluss.antwort(feld) || (gemeinsam && feld === "miteigentum")) continue;
     ausschluss.melde(`„${feld}“: ${text} ${feld === "miteigentum" ? "Sonst rechnet der Befehl „feststellung“ Überschuss und Anteile, diese Datei hängst du dort mit --anlage an." : "Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden."}`);
   }
@@ -119,8 +124,17 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   // Der Übergang steht im Gebäude, das erst später gelesen wird. Fehler darin meldet es selbst.
   const gebaeudeRoh = kopf.roh("gebaeude");
   const uebergangRoh = istObjekt(gebaeudeRoh) ? gebaeudeRoh["uebergang"] : null;
-  const ferienwohnung = kopf.hat("ferienwohnung") ? leseFerienwohnung(kopf.abschnitt("ferienwohnung"), jahr, typeof uebergangRoh === "string" && istTag(uebergangRoh) && jahrVon(uebergangRoh) <= jahr ? uebergangRoh : tag(jahr, 1, 1), ganz, gemeinsam, wissen) : null;
+  const uebergangTag = typeof uebergangRoh === "string" && istTag(uebergangRoh) && jahrVon(uebergangRoh) <= jahr ? uebergangRoh : null;
+  const zimmerLeser = kopf.hat("zimmer") ? kopf.abschnitt("zimmer") : null;
+  const zimmer = zimmerLeser && leseZimmer(zimmerLeser, jahr, flaeche, uebergangTag, { mitGaesten: kopf.hat("ferienwohnung"), paar: !mitMiteigentum });
+  const ferienwohnung = kopf.hat("ferienwohnung") ? leseFerienwohnung(kopf.abschnitt("ferienwohnung"), jahr, uebergangTag ?? tag(jahr, 1, 1), ganz, gemeinsam, wissen, zimmer && { zeit: zimmer, zuordnung: leseZimmerZuordnung }) : null;
+  if (zimmerLeser && zimmer) {
+    if (!ferienwohnung) zimmer.moebel = zimmerLeser.liste("moebel", (m) => leseMoebel(m, jahr, false, leseZimmerZuordnung, wissen));
+    else if (zimmerLeser.hat("moebel")) zimmerLeser.melde("„moebel“ steht bei Gästen unter „ferienwohnung“, nicht hier.");
+    zimmerLeser.unbekannteFelder();
+  }
   const zuordnung = (l: HoldingLeser): Zuordnung => {
+    if (zimmer) return leseZimmerZuordnung(l);
     if (ferienwohnung) return leseFewoZuordnung(l, ferienwohnung, ganz);
     if (!ganz) return l.auswahl("zuordnung", ZUORDNUNGEN);
     if (l.hat("zuordnung")) l.auswahl("zuordnung", ZUORDNUNGEN);
@@ -129,13 +143,29 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
 
   const hinweise: string[] = [];
   const objekt = kopf.text("objekt");
-  const eigentumswohnung = kopf.antwort("eigentumswohnung");
+  const eigentumswohnung = gemietet && !kopf.hat("eigentumswohnung") ? false : kopf.antwort("eigentumswohnung");
   const staat = kopf.hat("staat") ? kopf.text("staat") : null;
   const regel = staat ? regelFuer(staat, jahr) : null;
   if (staat === "Deutschland") kopf.melde("„staat“ gibt es nur für Objekte im Ausland. Lass das Feld weg.");
   else if (staat && regel === null) kopf.melde(unbekannterStaat(staat, jahr));
   else if (staat && gemeinsam) kopf.melde("„staat“: Eine gemeinsame Vermietung im Ausland mit eigener Feststellungserklärung wird nicht unterstützt. Bitte an eine Steuerberatung wenden.");
-  const gebaeude = leseGebaeude(kopf.abschnitt("gebaeude"), jahr, wissen, ganz, zuordnung);
+  if (gemietet && kopf.hat("gebaeude")) kopf.melde("„gebaeude“ gibt es nur, wenn dir die Wohnung gehört. Bei einer gemieteten Wohnung zählt deine Miete, unter „ausgaben“ mit „art“: \"wohnungsmiete\".");
+  const gebaeude: Vermietung["gebaeude"] = gemietet
+    ? { erwerb: "bau", fertigstellungsjahr: jahr, uebergang: tag(jahr, 1, 1), gebaeudekosten: 0, bodenkosten: 0, abschreibung: "linear", bisherAbgeschrieben: 0, nachtraeglich: [] }
+    : leseGebaeude(kopf.abschnitt("gebaeude"), jahr, wissen, ganz, zuordnung);
+  /** Diese Listen darf weglassen, wer zur Miete wohnt. */
+  const nurEigentum = <T>(feld: string, lies: (l: HoldingLeser) => T): T[] => {
+    if (!gemietet) return kopf.liste(feld, lies);
+    const roh = kopf.hat(feld) ? kopf.roh(feld) : [];
+    if (!Array.isArray(roh) || roh.length > 0) kopf.melde(`„${feld}“ gibt es nur, wenn dir die Wohnung gehört. Hast du als Mieter Reparaturen bezahlt, gehören sie unter „ausgaben“ mit „art“: "sonstige".`);
+    return [];
+  };
+  /** Kosten der ganzen Wohnung zählen nur für die Zeit der Vermietung. */
+  const pruefeMonate = (l: HoldingLeser): void => {
+    if (!zimmer || !l.hat("vonMonat") || !l.hat("bisMonat")) return;
+    const [von, bis] = [Number(l.roh("vonMonat")), Number(l.roh("bisMonat"))];
+    if (von < monatVon(zimmer.von) || bis > monatVon(zimmer.bis)) l.melde(`„vonMonat“ und „bisMonat“ liegen außerhalb der Vermietung vom ${tagAlsText(zimmer.von)} bis ${tagAlsText(zimmer.bis)}. Kosten zählen nur für diese Zeit.`);
+  };
   const enthalten = ferienwohnung?.umsatzsteuer === "regelbesteuert" ? ferienwohnung.enthalten : null;
   /** Steuer in einem Betrag. Zahlungen für mehrere Monate nennen sie je Monat, Beträge eines anderen Jahres zählen nicht. */
   const steuerIn = (l: HoldingLeser, feld: "umsatzsteuer" | "vorsteuer", betrag: Cent): Cent => {
@@ -158,13 +188,23 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
     enthalten.vereinnahmt += steuer;
     return { ...e, betrag: e.betrag - steuer };
   };
+  const pruefeGanzeWohnung = (l: HoldingLeser, art: MietKostenArt, z: Zuordnung): void => {
+    if (["wohnungsmiete", "schuldzinsen", "finanzierung"].includes(art) && z !== "gemeinsam") l.melde(`„${art}“ gehört zur ganzen Wohnung. Nimm „zuordnung“: "wohnung".`);
+  };
   const ausgabe = (l: HoldingLeser): Vermietung["ausgaben"][number] => {
-    if (!ferienwohnung) return { ...leseGeld(l, KOSTEN_ARTEN, jahr, tage, hinweise), zuordnung: zuordnung(l) };
-    const a = leseGeld<MietKostenArt>(l, FEWO_KOSTEN, jahr, tage, hinweise);
+    pruefeMonate(l);
+    const arten: readonly MietKostenArt[] = gemietet ? [...GEMIETET_KOSTEN, ...(ferienwohnung ? ["umsatzsteuer-gezahlt"] as const : [])] : ferienwohnung ? FEWO_KOSTEN : KOSTEN_ARTEN;
+    const a = leseGeld(l, arten, jahr, tage, hinweise);
+    if (!ferienwohnung) {
+      const z = zuordnung(l);
+      if (zimmer) pruefeGanzeWohnung(l, a.art, z);
+      return { ...a, zuordnung: z };
+    }
     // Steuer auf Umsätze gehört immer zur Vermietung.
     if (a.art === "umsatzsteuer-gezahlt") return { ...a, zuordnung: "vermietet" };
     const z = zuordnung(l);
-    const geteilt = ferienwohnung.zeitanteil.zaehler < ferienwohnung.zeitanteil.nenner;
+    if (zimmer) pruefeGanzeWohnung(l, a.art, z);
+    const geteilt = !zimmer && ferienwohnung.zeitanteil.zaehler < ferienwohnung.zeitanteil.nenner;
     if (geteilt && z === "vermietet" && (a.art === "schuldzinsen" || a.art === "finanzierung")) l.melde(NICHT_NUR_GAESTE);
     if (enthalten) enthalten.vorsteuer += steuerIn(l, "vorsteuer", a.betrag);
     return { ...a, zuordnung: z };
@@ -179,7 +219,7 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
       if (jahrVon(fahrt.datum) !== jahr) l.melde(`„datum“ liegt nicht in ${jahr}.`);
       return fahrt;
     }),
-    erhaltung: kopf.liste("erhaltung", (l) => {
+    erhaltung: nurEigentum("erhaltung", (l) => {
       const e = {
         text: l.text("text"), art: l.auswahl("art", ERHALTUNG_ARTEN), bezahlt: l.tag("bezahlt"), leistung: l.tag("leistung"), betrag: l.groesserNull("betrag"), netto: l.groesserNull("netto"),
         zuordnung: zuordnung(l), verteilenAufJahre: l.ganzeZahl("verteilenAufJahre", 1, wissen.wert("verteilungHoechstens")),
@@ -193,8 +233,8 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
       }
       return e;
     }),
-    weitereArbeiten: kopf.liste("weitereArbeiten", (l) => ({ text: l.text("text"), leistung: l.tag("leistung"), netto: l.groesserNull("netto"), zuordnung: zuordnung(l) })),
-    erhaltungFrueher: kopf.liste("erhaltungFrueher", (l) => {
+    weitereArbeiten: nurEigentum("weitereArbeiten", (l) => ({ text: l.text("text"), leistung: l.tag("leistung"), netto: l.groesserNull("netto"), zuordnung: zuordnung(l) })),
+    erhaltungFrueher: nurEigentum("erhaltungFrueher", (l) => {
       const e = { jahr: l.ganzeZahl("jahr", jahr - wissen.wert("verteilungHoechstens") + 1, jahr - 1), betrag: l.groesserNull("betrag"), jahre: l.ganzeZahl("jahre", wissen.wert("verteilungMindestens"), wissen.wert("verteilungHoechstens")), netto: 0 };
       const netto = l.hat("netto") ? l.positiv("netto") : null;
       if (netto !== null && netto > e.betrag) l.melde("„netto“ ist höher als „betrag“.");
@@ -208,6 +248,7 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
     }),
     denkmal: leseMietdenkmal(kopf, jahr, gebaeude.uebergang, gebaeude.erwerb === "kauf" ? endeKaufnah(gebaeude.uebergang, wissen) : null),
     ferienwohnung,
+    zimmer,
   };
   kopf.unbekannteFelder();
   if (regel && !regel.eu && gebaeude.abschreibung === "degressiv") fehler.push("gebaeude: Die degressive Abschreibung gibt es nur für Gebäude in der EU und im EWR (§ 7 Abs. 5a EStG). Nimm „linear“.");
@@ -217,6 +258,20 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
     if (staat) kopf.melde("„denkmal“: Die erhöhte Abschreibung gibt es nur für Gebäude in Deutschland (§§ 7h und 7i EStG).");
     if (gemeinsam) kopf.melde(`„denkmal“: Erhöhte Abschreibung bei einer gemeinsamen Vermietung mit eigener Feststellungserklärung. ${nicht}`);
     if (gebaeude.abschreibung === "degressiv") kopf.melde(`„denkmal“: Erhöhte Abschreibung zusammen mit degressiver Abschreibung. ${nicht}`);
+  }
+
+  if (zimmer) {
+    const nicht = "Das wird nicht unterstützt. Bitte an eine Steuerberatung wenden.";
+    if (v.wohnungen.length > 0) kopf.melde("„wohnungen“ muss bei einem Zimmer leer sein: []. Der Vergleich mit der ortsüblichen Miete gilt für ganze Wohnungen.");
+    if (staat) kopf.melde(`„zimmer“: Ein Zimmer im Ausland. ${nicht}`);
+    if (gemeinsam) kopf.melde(`„zimmer“: Ein Zimmer in einer Wohnung, die mehreren gehört, mit eigener Feststellungserklärung. ${nicht}`);
+    if (gemietet && !mitMiteigentum) kopf.melde(`„zimmer“: Ein Paar, das ein Zimmer einer gemieteten Wohnung gemeinsam vermietet. ${nicht}`);
+    if (v.denkmal.length > 0) kopf.melde(`„zimmer“: Erhöhte Abschreibung als Denkmal oder im Sanierungsgebiet. ${nicht}`);
+    if (gebaeude.abschreibung === "degressiv") kopf.melde(`„zimmer“: Degressive Abschreibung. ${nicht}`);
+    if (gebaeude.nachtraeglich.some((n) => n.kaufnah)) kopf.melde(`„zimmer“: Arbeiten, die wegen der 15-%-Grenze über die Abschreibung laufen. ${nicht}`);
+    const moebel = ferienwohnung?.moebel ?? zimmer.moebel;
+    if (zimmer.bis < tag(jahr, 12, 31) && moebel.some((m) => m.nutzungsdauerJahre !== null)) kopf.melde(`„moebel“: Die Vermietung endete am ${tagAlsText(zimmer.bis)}, es gibt aber Möbel, die noch abgeschrieben werden. Was danach mit ihnen geschieht, rechnet das Programm nicht. ${nicht}`);
+    if (zimmer.von > tag(jahr, 1, 1) && moebel.some((m) => jahrVon(m.angeschafft) < jahr)) kopf.melde(`„moebel“: Die Vermietung begann erst am ${tagAlsText(zimmer.von)}, die Möbel sind älter. ${nicht}`);
   }
 
   if (ferienwohnung) {
@@ -241,7 +296,7 @@ export function leseObjekt(kopf: HoldingLeser, jahr: number, mitMiteigentum: boo
   const jahre = v.erhaltungFrueher.map((e) => e.jahr);
   if (new Set(jahre).size !== jahre.length) fehler.push("erhaltungFrueher: Ein Jahr steht mehrfach in der Liste. Zähle die Beträge eines Jahres zusammen.");
   if (jahre.some((j) => j < jahrVon(uebergang))) fehler.push("erhaltungFrueher: Ein Eintrag liegt vor dem Jahr des Übergangs.");
-  if (!ferienwohnung && v.wohnungen.length === 0 && v.einnahmen.length > 0) fehler.push("„wohnungen“ ist leer, es gibt aber Einnahmen. Trag jede vermietete Wohnung ein.");
+  if (!ferienwohnung && !zimmer && v.wohnungen.length === 0 && v.einnahmen.length > 0) fehler.push("„wohnungen“ ist leer, es gibt aber Einnahmen. Trag jede vermietete Wohnung ein.");
   if (new Set(v.wohnungen.map((w) => w.angehoerige)).size > 1) fehler.push("wohnungen: Ein Teil ist an Angehörige vermietet, ein Teil an andere. Das wird nicht unterstützt, weil die Einnahmen in verschiedene Zeilen gehören.");
   return v;
 }

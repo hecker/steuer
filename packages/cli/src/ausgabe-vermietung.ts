@@ -3,13 +3,17 @@ import { SCHLUSS, liste, nichtUnterstuetzt, tabelle } from "./ausgabe.ts";
 
 const ergebnis = (cent: number): string => `${cent < 0 ? "Verlust" : "Überschuss"}: ${alsText(Math.abs(cent))}`;
 const frei = (a: Pick<AnlageV, "ausland">): boolean => a.ausland !== null && a.ausland.folge !== "steuerpflichtig";
+/** Untervermietung einer gemieteten Wohnung ist nur eine Zahl in einem anderen Formular. */
+const untervermietung = (a: Pick<AnlageV, "zimmer">) => a.zimmer?.untervermietung ?? null;
 const OFFEN = "„offen“ heißt: Die Zeile ist nicht am amtlichen Vordruck geprüft.";
 
 function koerper(a: Omit<AnlageV, "art" | "jahr" | "nichtUnterstuetzt">, anteile: AnlagenV["objekte"][number]["anteile"]): string[] {
-  const zeilen = [...a.positionen, ...anteile.map((t) => ({ zeile: t.zeile, kennzahl: t.kennzahl, text: `Anteil ${t.name} (${t.anteil})`, betragCent: null, eintragenEuro: t.eintragenEuro }))];
+  const zeilen: { zeile: number | null; kennzahl: string | null; text: string; betragCent: number | null; eintragenEuro: number | null }[] = [...a.positionen, ...anteile.map((t) => ({ zeile: t.zeile, kennzahl: t.kennzahl, text: `Anteil ${t.name} (${t.anteil})`, betragCent: null, eintragenEuro: t.eintragenEuro }))];
+  const u = untervermietung(a);
+  if (u) zeilen.push({ zeile: u.zeile, kennzahl: u.kennzahlA, text: `Für die ${u.formular}`, betragCent: a.ueberschussCent, eintragenEuro: u.eintragenEuro });
   return [
-    ...tabelle(["Zeile", "Kz", "Was", "Genau", "Eintragen"], zeilen.map((p) => [p.zeile === null ? (frei(a) ? "–" : "offen") : String(p.zeile), p.kennzahl ?? "", p.text, p.betragCent === null ? "" : alsText(p.betragCent), p.eintragenEuro === null ? "" : `${p.eintragenEuro} €`]), [0, 1, 3, 4]),
-    ...(a.ferienwohnung ? ["", "Dazu zur Ferienwohnung eintragen:", ...tabelle(["Formular", "Zeile", "Kz", "Was", "Eintrag"], a.ferienwohnung.eintragungen.map((e) => [e.formular, e.zeile === null ? "offen" : String(e.zeile), e.kennzahl ?? "", e.text, e.eingabe]), [1, 2])] : []),
+    ...tabelle(["Zeile", "Kz", "Was", "Genau", "Eintragen"], zeilen.map((p, i) => [p.zeile === null ? (frei(a) || (u && i < zeilen.length - 1) ? "–" : "offen") : String(p.zeile), p.kennzahl ?? "", p.text, p.betragCent === null ? "" : alsText(p.betragCent), p.eintragenEuro === null ? "" : `${p.eintragenEuro} €`]), [0, 1, 3, 4]),
+    ...(a.ferienwohnung && a.ferienwohnung.eintragungen.length > 0 ? ["", "Dazu zur Ferienwohnung eintragen:", ...tabelle(["Formular", "Zeile", "Kz", "Was", "Eintrag"], a.ferienwohnung.eintragungen.map((e) => [e.formular, e.zeile === null ? "offen" : String(e.zeile), e.kennzahl ?? "", e.text, e.eingabe]), [1, 2])] : []),
     ...liste("Rechenweg:", a.rechenweg),
     ...liste("Erhöhte Abschreibung, so geht es weiter:", a.denkmal.map((d) => `${d.text}: ${d.plan.length > 0 ? d.plan.map((p) => `${p.jahr} ${alsText(p.betragCent)}`).join(", ") : "damit fertig"}`)),
     ...liste("Verteilte Reparaturen, so geht es weiter:", a.verteilung.map((v) => `aus ${v.ausJahr}: ${alsText(v.betragCent)} auf ${v.jahre} Jahre, jetzt ${alsText(v.diesesJahrCent)}, ${v.restCent > 0 ? `danach noch ${alsText(v.restCent)} bis ${v.letztesJahr}` : "damit fertig"}`)),
@@ -19,7 +23,7 @@ function koerper(a: Omit<AnlageV, "art" | "jahr" | "nichtUnterstuetzt">, anteile
 
 export function anlageVText(a: AnlageV): string {
   return [
-    `${frei(a) ? "Steuerfrei, keine Anlage V" : "Anlage V"} ${a.jahr}, Vermietung: ${a.objekt}`,
+    `${frei(a) ? "Steuerfrei, keine Anlage V" : untervermietung(a)?.formular ?? "Anlage V"} ${a.jahr}, Vermietung: ${a.objekt}`,
     "",
     ergebnis(a.ueberschussCent),
     "",

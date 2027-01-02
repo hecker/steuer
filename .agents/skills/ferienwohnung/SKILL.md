@@ -1,6 +1,6 @@
 ---
 name: ferienwohnung
-description: Ferienwohnung oder Wohnung auf Airbnb, Booking und ähnlichen Portalen, tage- oder wochenweise vermietet. Erst klären, ob es eine Vermietung ist oder ein Gewerbe sein kann, dann Überschuss für die Anlage V und V-FeWo und die Umsatzsteuer rechnen, auch für Ehepaare und gemeinsame Eigentümer. Verwenden bei „Ferienwohnung“, „Ferienhaus“, „Airbnb“, „Booking“, „Kurzzeitvermietung“, „Anlage V-FeWo“, „Gebühr vom Portal“, „Umsatzsteuer Ferienwohnung“, „Leerstand und eigene Nutzung“.
+description: Ferienwohnung oder Wohnung auf Airbnb, Booking und ähnlichen Portalen, tage- oder wochenweise vermietet, und einzelne Zimmer in der eigenen oder gemieteten Wohnung, auch an feste Untermieter. Erst klären, ob es eine Vermietung ist oder ein Gewerbe sein kann, dann Überschuss für die Anlage V und V-FeWo und die Umsatzsteuer rechnen, auch für Ehepaare und gemeinsame Eigentümer. Verwenden bei „Ferienwohnung“, „Ferienhaus“, „Airbnb“, „Booking“, „Kurzzeitvermietung“, „Anlage V-FeWo“, „Gebühr vom Portal“, „Zimmer untervermieten“, „Untermieter“, „Gästezimmer“, „WG-Zimmer“, „Umsatzsteuer Ferienwohnung“, „Leerstand und eigene Nutzung“.
 ---
 
 # Ferienwohnung und Airbnb
@@ -24,6 +24,8 @@ Alle Befehle laufen im Ordner dieses Repos. Fehlt `node_modules`, zuerst `pnpm i
 Will jemand nur ausprobieren, nimm `beispiel/ferienwohnung-2025.json` und für die Umsatzsteuer `beispiel/ferienwohnung-buchungen-2026.json` und geh gleich zu Schritt 4.
 
 ## 1. Vermietung oder Gewerbe?
+
+**Ganze Wohnung oder nur ein Zimmer?** Wohnt der Mensch selbst dort und vermietet nur ein Zimmer oder mehrere, lies zuerst „Einzelnes Zimmer“ am Ende. Für feste Untermieter entfallen die Fragen zum Gewerbe, zu Gästen und zu Tagen.
 
 Stell zuerst die Fragen aus `einordnung`, sie stehen in `docs/vermietungsdatei.md` unter „Ferienwohnung“: Mahlzeiten, Service während des Aufenthalts, Rezeption, Ferienanlage mit hotelähnlicher Verwaltung, Organisation wie eine Pension. Ein Ja oder ein Zweifel heißt: Hier endet die Rechnung. Sag, welches Merkmal es ist und dass eine Steuerberatung die Einordnung klären soll.
 
@@ -99,3 +101,23 @@ pnpm steuern abgabe ~/Steuerunterlagen/2025/ferienwohnung-2025.json
 Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.md`.
 
 Eintragen und absenden macht der Mensch selbst in „Mein ELSTER“.
+
+## Einzelnes Zimmer
+
+Die Datei bekommt den Abschnitt `zimmer`, siehe „Zimmer in der eigenen Wohnung“ in `docs/vermietungsdatei.md`. Bei Gästen für Tage oder Wochen kommt `ferienwohnung` dazu, bei festen Mietern nicht. Zum Ausprobieren: `beispiel/zimmer-untermiete-2025.json` und `beispiel/zimmer-gaeste-2025.json`.
+
+Frag zuerst:
+
+1. Gehört dir die Wohnung, oder wohnst du zur Miete?
+2. Bleibt jemand länger, oder kommen Gäste für Tage?
+3. Von wann bis wann war das Zimmer in diesem Jahr vermietet oder wurde angeboten?
+4. Wie groß sind die ganze Wohnung, das Zimmer und die Räume, die alle nutzen?
+5. Wer wohnt dort mit dir, und wie viele Mieter oder Gäste waren an wie vielen Tagen da?
+
+Dann die Ausschlussfragen als „Trifft davon etwas zu?“: `angehoerige`, `gemeinsamVermietet`, `anderes`, `geaendert`, `arbeitszimmer`, ohne Gäste auch `zwischendurch`, `hotelaehnlich` und `moebelPrivat`. Ein Ja heißt: Hier endet die Rechnung. Die Fragen aus Schritt 1 stellst du nur, soweit sie passen. Bei einer gemieteten Wohnung entfallen die zu Kauf und Gebäude.
+
+- **Erlaubnis:** Wohnt der Mensch zur Miete, sag ihm, dass eine Untervermietung die Erlaubnis des Vermieters braucht (§§ 540 und 553 BGB). Ob er sie bekommt, beurteilst du nicht.
+- **Kosten nur für die Zeit der Vermietung.** Gibt es nur eine Jahresrechnung und keinen Betrag für die Zeit, teil sie nicht selbst auf. Bitte um die monatlichen Abschläge und nimm `vonMonat` und `bisMonat`, sonst ist es ein offener Punkt.
+- **Kleine Einnahmen:** Frag, ob er nur vorübergehend vermietet. Bis 520 € im Jahr kann das Finanzamt dann auf die Steuer verzichten, und auch die Kosten zählen nicht (R 21.2 Abs. 1 EStR). Ob er das will, entscheidet er. Will er es, hängst du die Datei nicht an `est` an, und er klärt es mit dem Finanzamt.
+- **Wohin:** Im Eigentum in die Anlage V, bei Gästen dazu in die Anlage V-FeWo. Zur Miete ist es nur eine Zahl in der Anlage V-Sonstige.
+- **Umsatzsteuer:** Bei Gästen gilt Schritt 3. Bei einem festen Mieter ist die Miete steuerfrei, wenn er länger als sechs Monate bleiben soll. War es kürzer geplant, geh Schritt 3 durch.

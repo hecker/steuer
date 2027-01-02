@@ -66,6 +66,7 @@ import { JAHR_NICHT_UNTERSTUETZT } from "./umsatzsteuer/jahreserklaerung.ts";
 import { USTVA_NICHT_UNTERSTUETZT } from "./umsatzsteuer/voranmeldung.ts";
 import { VERMIETUNG_NICHT_UNTERSTUETZT } from "./vermietung/anlagev.ts";
 import { FERIENWOHNUNG_AUSSCHLUESSE } from "./vermietung/ferienwohnung-format.ts";
+import { ZIMMER_AUSSCHLUESSE } from "./vermietung/zimmer-format.ts";
 import { VERMIETUNG_AUSSCHLUESSE } from "./vermietung/format.ts";
 import { DARLEHEN_AUSSCHLUESSE, PAAR_AUSSCHLUESSE } from "./vermietung/objekte-format.ts";
 import { VORAUS_AUSSCHLUESSE, VORAUS_NICHT_UNTERSTUETZT } from "./vorauszahlungen/format.ts";
@@ -297,13 +298,14 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     id: "anlage-v",
-    titel: "Anlage V: Überschuss aus der Vermietung von Wohnungen, Häusern und Ferienwohnungen, mit Summe für mehrere Objekte",
+    titel: "Anlage V: Überschuss aus der Vermietung von Wohnungen, Häusern, Ferienwohnungen und einzelnen Zimmern, mit Summe für mehrere Objekte",
     fuerWen: "Menschen, denen vermietete Wohnungen oder Häuser in Deutschland oder einigen anderen Staaten privat gehören, allein oder als Ehepaar mit gemeinsamer Erklärung",
     jahre: unterstuetzteJahre("vermietung"),
     nichtUnterstuetzt: VERMIETUNG_NICHT_UNTERSTUETZT,
     ausschluesse: [
       ...Object.values(VERMIETUNG_AUSSCHLUESSE),
       ...Object.values(FERIENWOHNUNG_AUSSCHLUESSE).map((t) => `Nur bei einer Ferienwohnung: ${t}`),
+      ...Object.values(ZIMMER_AUSSCHLUESSE).map((t) => `Nur bei einem Zimmer: ${t}`),
       ...Object.values(PAAR_AUSSCHLUESSE).map((t) => `Nur bei einem Paar: ${t}`),
       ...Object.values(DARLEHEN_AUSSCHLUESSE).map((t) => `Nur bei einem Darlehen für mehrere Zwecke: ${t}`),
     ],

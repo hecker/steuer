@@ -89,6 +89,8 @@ Alles hier ist erfunden: Firmen, Kunden, Beträge, USt-IdNr. und Wechselkurse.
 | `ferienwohnung-2025.json` | Ferienwohnung auf einem Portal, auch selbst genutzt, Anlage V |
 | `ferienwohnung-buchungen-2025.json` | Umsatzsteuer dieser Wohnung als Kleinunternehmer: Gebühr des Portals |
 | `ferienwohnung-buchungen-2026.json` | andere Ferienwohnung mit normaler Umsatzsteuer: 7 %, 19 % und Gebühr des Portals |
+| `zimmer-untermiete-2025.json` | Zimmer in einer gemieteten Wohnung, fester Untermieter, Anlage V-Sonstige |
+| `zimmer-gaeste-2025.json` | Gästezimmer im eigenen Haus auf einem Portal, Anlage V |
 | `vermietung-2025.json` | vermietete Eigentumswohnung mit neuer Gastherme, Anlage V |
 | `vermietungen-2025.json` | Ehepaar mit zwei vermieteten Wohnungen, eine gehört beiden, ein Darlehen für alles |
 | `anlage-kap-2026.json` | Privatperson mit deutscher Bank und ausländischem Depot |
@@ -354,6 +356,20 @@ Der [Alterseinkünfte-Rechner](https://www.lfst.bayern.de/steuerinfos/steuerbere
 - **Ganz für Gäste:** Portal 1.380,00 €, Umsatzsteuer darauf 19 % = 262,20 €, Endreinigung 1.500,00 €, Fahrt 90 km × 0,30 € = 27,00 €.
 - **Überschuss:** 13.800,00 − 10.268,70 = **3.531,30 €**.
 - **Umsatzsteuer, 3. Quartal 2025:** Gebühr 1.380 × 19 % = **262,20 €**, ohne Vorsteuer.
+
+**Zimmer in der gemieteten Wohnung, 2025:** 80 m², Zimmer 20 m², Küche, Bad und Flur 24 m². Eine Person wohnt dort, eine ist Untermieter, beide das ganze Jahr.
+
+- **Anteil:** Gemeinsame Räume 365 / 730 = die Hälfte, also 12 m². (20 + 12) / 80 = 40 % der Kosten für die ganze Wohnung.
+- **Einnahmen:** 12 × 520 = 6.240,00 €.
+- **Kosten:** Miete 12.000 × 40 % = 4.800,00 €, Strom und Internet 1.200 × 40 % = 480,00 €, Waschmaschine 90 / 2 = 45,00 €, Anzeige 25,00 €, Bett 476,00 €. Zusammen 5.826,00 €.
+- **Überschuss:** 6.240,00 − 5.826,00 = **414,00 €**, Anlage V-Sonstige Zeile 31.
+
+**Gästezimmer im eigenen Haus, 2025:** 100 m², Zimmer 15 m², gemeinsame Räume 30 m². Zwei Personen wohnen dort, Gäste waren an 120 Tagen da, zusammen 146 Personentage. 40 Tage wurde das Zimmer selbst genutzt.
+
+- **Anteil:** Zimmer 120 / (120 + 40) = 75 %, also 11,25 m². Gemeinsame Räume 146 / (146 + 730) = ein Sechstel, also 5 m². 16,25 von 100 m² sind 16,25 %.
+- **Einnahmen:** 4.800,00 €.
+- **Kosten:** Abschreibung 4.000 × 16,25 % = 650,00 €, Zinsen 2.400 × 16,25 % = 390,00 €, Strom und Versicherung 3.600 × 16,25 % = 585,00 €, Bad 238 / 6 = 39,67 €, Portal 480,00 €, Umsatzsteuer darauf 91,20 €. Zusammen 2.235,87 €.
+- **Überschuss:** 4.800,00 − 2.235,87 = **2.564,13 €**.
 
 **Ferienwohnung mit normaler Umsatzsteuer, 3. Quartal 2026:**
 
