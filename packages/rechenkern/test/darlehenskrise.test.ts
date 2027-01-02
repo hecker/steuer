@@ -13,7 +13,7 @@ type Datei = any;
 const HEUTE = tag(2027, 1, 15);
 const lies = (name: string): Datei => JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../beispiel", name), "utf8"));
 const KRISE = { art: "stehen-gelassen", wert: "50000,00", zwischendurchErholt: false };
-const gesellschafter = (hoechsterAnteil = "100"): Datei => ({ art: "gesellschafter", name: "Test", hoechsterAnteil });
+const gesellschafter = (hoechsterAnteil = "100", mittelbar = false): Datei => ({ art: "gesellschafter", name: "Test", hoechsterAnteil, mittelbar });
 const holding = (hoechsterAnteil: string, rest: Datei = {}): Datei => ({ art: "holding", name: "Test", hoechsterAnteil, ...rest });
 const ausschluss = Object.fromEntries(Object.keys(DARLEHENSKRISE_AUSSCHLUESSE).map((k) => [k, false]));
 const basis = (ereignis: string, rest: Datei): Datei => ({
@@ -32,7 +32,8 @@ const posten = (e: Krisenergebnis): Record<string, number> => Object.fromEntries
 test("BMF vom 07.06.2022, Beispiel 1: Ausfall von 100.000 €, beim Eintritt der Krise 50.000 € wert", () => {
   const e = rechne(ausfall("beendet-ohne-rueckzahlung"));
   assert.deepEqual(posten(e), { paragraf17: 50_000, paragraf20: 50_000 });
-  assert.deepEqual(e.geber.posten.map((p) => p.jahr), [null, 2026]);
+  assert.deepEqual(e.geber.posten.map((p) => p.jahr), [2026, 2026]);
+  assert.match(e.geber.text, /Stand der Verlust schon früher fest/);
   assert.equal(e.firma.stand, "unveraendert");
   assert.equal(e.uebernahme, null);
 });
@@ -115,9 +116,63 @@ test("Rangrücktritt: Der Wortlaut entscheidet (BMF vom 08.09.2006, Rn. 6 bis 8)
 });
 
 test("Nahestehende Person: Verlust nach § 20, zinslos kein Betrag", () => {
-  const mit = (zinslos: boolean): Krisenergebnis => rechne(ohneKrise(ausfall("mangels-masse-abgelehnt", { geldgeber: { art: "nahestehende-person", name: "Test", zinslos } })));
+  const mit = (zinslos: boolean): Krisenergebnis => rechne(ohneKrise(ausfall("mangels-masse-abgelehnt", { geldgeber: { art: "nahestehende-person", name: "Test", zinslos, mittelbar: false } })));
   assert.deepEqual(posten(mit(false)), { paragraf20: 100_000 });
   assert.equal(mit(true).geber.stand, "offen");
+});
+
+test("Ausfall ohne Ende der Gesellschaft: Das Jahr für § 17 ist zu klären, für § 20 steht es fest", () => {
+  for (const grund of ["mangels-masse-abgelehnt", "masseunzulaenglich"]) {
+    const e = rechne(ausfall(grund));
+    assert.deepEqual(e.geber.posten.map((p) => [p.teil, p.jahr]), [["paragraf17", null], ["paragraf20", 2026]], grund);
+    assert.match(e.geber.text, /kann schon für 2026 zählen.*lass das Jahr jetzt klären/);
+    assert.doesNotMatch(e.geber.text, /Anteile verkaufst/);
+  }
+  const v = rechne(verzicht("20000,00"));
+  assert.deepEqual(v.geber.posten.map((p) => p.jahr), [null, null, 2026]);
+  assert.match(v.geber.text, /erst, wenn du die Anteile verkaufst/);
+});
+
+test("Anteile über die eigene Holding: Gesellschaft gerechnet, Geldgeber ohne Betrag", () => {
+  const nurHolding = { art: "nahestehende-person", name: "Test", zinslos: false, mittelbar: true };
+  for (const geldgeber of [gesellschafter("0,5", true), gesellschafter("60", true), nurHolding]) {
+    const e = rechne(ohneKrise(verzicht("9000,00", { geldgeber })));
+    assert.deepEqual([e.firma.gewinnCent, e.firma.einlageCent, e.geber.stand, e.geber.posten], [9_100_000, 900_000, "offen", []]);
+    assert.match(e.geber.text, /Ohne Betrag bleiben.*Anteile über eine andere Firma.*Für die Steuerberatung brauchst du/);
+    assert.equal(e.uebernahme?.datei, "abschlussdatei");
+  }
+  assert.equal(rechne(ohneKrise(ausfall("zahlt-nicht", { geldgeber: nurHolding }))).geber.stand, "noch-nicht");
+  const { mittelbar: _, ...fehlt } = gesellschafter();
+  bricht(() => rechne(verzicht("0,00", { geldgeber: fehlt })), /mittelbar/);
+  bricht(() => rechne(ohneKrise(verzicht("0,00", { geldgeber: gesellschafter("0") }))), /nahestehende-person.*mittelbar/);
+  bricht(() => rechne(ohneKrise(verzicht("0,00", { geldgeber: gesellschafter("0,5", true) }, { besserungsschein: true, besserungAm: "2027-01-10" }))), /beim Geldgeber ist noch etwas offen/);
+});
+
+test("Text beim Geldgeber: wogegen der Verlust zählt, und 60 % nur ab 1 % Anteil", () => {
+  const ab1 = rechne(verzicht("20000,00")).geber.text;
+  assert.match(ab1, /mindestens 10 % hältst.*Günstigerprüfung/);
+  assert.match(ab1, /nur 60 %, mit dem persönlichen Steuersatz/);
+  assert.doesNotMatch(rechne(ohneKrise(verzicht("20000,00", { geldgeber: gesellschafter("0,99") }))).geber.text, /60 %/);
+  assert.doesNotMatch(rechne(ausfall("mangels-masse-abgelehnt", { krise: { art: "keine" } })).geber.text, /60 %/);
+});
+
+test("Nahestehende Person verzichtet: Der werthaltige Teil steht als offen in der Tabelle", () => {
+  const e = rechne(ohneKrise(verzicht("9000,00", { geldgeber: { art: "nahestehende-person", name: "Test", zinslos: false, mittelbar: false } })));
+  assert.deepEqual(posten(e), { offen: 9_000, paragraf20: 91_000 });
+});
+
+test("Hinweise: geplant und geschehen, alter Verzicht, Besserung in der Zukunft, offene Zinsen", () => {
+  const hinweise = (d: Datei): string => rechne(d).hinweise.join(" ");
+  assert.match(hinweise(verzicht("0,00", { datum: "2027-03-01" })), /Ein Verzicht ist endgültig/);
+  assert.doesNotMatch(hinweise(verzicht("0,00", { datum: "2027-03-01" }, { besserungsschein: true })), /endgültig/);
+  assert.match(hinweise(verzicht("0,00")), /Beleg für den Verzicht selbst/);
+  assert.doesNotMatch(hinweise(verzicht("0,00")), /endgültig/);
+  bricht(() => rechne(verzicht("0,00", { datum: "2023-05-01" })), /vor 2025.*Abschlüssen seit 2023.*Steuerberatung/);
+  const besserung = (besserungAm: string): boolean | undefined => rechne(ohneKrise(verzicht("0,00", { geldgeber: gesellschafter("0,5") }, { besserungsschein: true, besserungAm }))).besserung?.geplant;
+  assert.deepEqual([besserung("2027-01-15"), besserung("2027-01-16")], [false, true]);
+  const text = (anteil: Datei): string => rechne(ohneKrise(ausfall("mangels-masse-abgelehnt", { geldgeber: anteil }))).uebernahmeText;
+  assert.match(text(holding("30", { gegenbeweis: "nein" })), /Zinsen offen, bricht/);
+  assert.doesNotMatch(text(holding("25", { nahestehend: false })), /Zinsen offen/);
 });
 
 test("Holding: genau 25 % abziehbar, darüber nur mit Nachweis", () => {

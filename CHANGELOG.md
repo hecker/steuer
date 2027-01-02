@@ -73,6 +73,7 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - Geldgeber: Was nach § 17 und § 20 EStG zählt und wann, bei einer Holding, ob der Verlust abziehbar ist (§ 8b Abs. 3 KStG).
   - Ganz oben steht, wann sofort rechtlicher Rat nötig ist. Ob eine Insolvenz vorliegt, prüft das Programm nicht.
   - `gmbh` bucht den Verzicht eines Gesellschafters über das neue Feld `verzicht` beim Darlehen, `holding` den Verlust über den neuen Vorgang `darlehen-verlust`, beide auch in der E-Bilanz.
+  - Hat eine Privatperson auch Anteile über eine andere Firma, z. B. die eigene Holding, wird nur die Gesellschaft gerechnet. Beim Geldgeber steht, was ohne Betrag bleibt und warum.
   - Noch nicht dabei: Wandeldarlehen und SAFE, Verzicht auf Zinsen, Rettungspläne mit mehreren Gläubigern.
 - **Ferienwohnung und Airbnb** (2025 und 2026), für eine ganze Wohnung oder ein Haus in Deutschland:
   - **Gewerbe oder Vermietung:** Das Programm fragt fünf Merkmale ab. Bei einem Ja oder einem Zweifel bricht es ab, statt zu raten.

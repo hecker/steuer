@@ -1201,11 +1201,10 @@
 
 **Darlehen an die eigene GmbH oder UG in der Krise: Verzicht, Rangrücktritt und Ausfall, Folgen für Firma und Geldgeber**
 
-- Ob die Gesellschaft zahlungsunfähig oder überschuldet ist. Das Programm stellt nie fest, dass keine Insolvenz vorliegt
+- Ob die Gesellschaft zahlungsunfähig oder überschuldet ist
 - Was das Darlehen noch wert ist. Diesen Wert gibst du an, mit Nachweis
 - Ob ein Verzicht, Rangrücktritt oder Besserungsschein wirksam ist, und der Text dafür
 - Wandeldarlehen und SAFE: Umwandlung, Abwertung, Verkauf und Ausfall
-- Ob ein Verzicht andere Gesellschafter beschenkt (§ 7 Abs. 8 ErbStG)
 - Anfechtung von Rückzahlungen nach der Insolvenzordnung
 - Kirchensteuer und die Steuer des Geldgebers auf diese Beträge
 - Die Zeilen in der Steuererklärung des Geldgebers

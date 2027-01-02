@@ -36,9 +36,10 @@ export const DARLEHENSKRISE_AUSSCHLUESSE = {
 export type DarlehenskriseAusschluss = keyof typeof DARLEHENSKRISE_AUSSCHLUESSE;
 
 export type Krisengeldgeber = { name: string } & (
-  | { art: "gesellschafter"; hoechsterAnteil: Prozent }
-  | { art: "nahestehende-person"; zinslos: boolean }
-  /** `nahestehend`: einem Gesellschafter mit mehr als 25 %, nur gefragt bis 25 % eigenem Anteil */
+  /** `hoechsterAnteil`: nur direkte Anteile. `mittelbar`: auch oder nur Anteile über eine andere Firma, z. B. die eigene Holding */
+  | { art: "gesellschafter"; hoechsterAnteil: Prozent; mittelbar: boolean }
+  | { art: "nahestehende-person"; zinslos: boolean; mittelbar: boolean }
+  /** `hoechsterAnteil`: direkt und über andere Firmen zusammen. `nahestehend`: einem Gesellschafter mit mehr als 25 %, nur gefragt bis 25 % eigenem Anteil */
   | { art: "holding"; hoechsterAnteil: Prozent; nahestehend: boolean; gegenbeweis: (typeof GEGENBEWEIS)[number] | null }
 );
 
@@ -52,7 +53,7 @@ export interface Darlehenskrise {
   /** Der Teil, um den es geht */
   betrag: Cent;
   geldgeber: Krisengeldgeber;
-  /** Nur bei einem Gesellschafter ab 1 %. `wert`: Was der Betrag beim Eintritt der Krise noch wert war, nur bei „stehen-gelassen“ */
+  /** Nur bei einem Gesellschafter ab 1 % ohne Anteile über andere Firmen. `wert`: Was der Betrag beim Eintritt der Krise noch wert war, nur bei „stehen-gelassen“ */
   krise: { art: (typeof KRISENARTEN)[number]; wert: Cent | null } | null;
   ereignis:
     | { art: "verzicht"; werthaltig: Cent | null; nachweis: string | null; kapitalruecklage: boolean; besserungsschein: boolean; besserungAm: Tag | null }
@@ -62,11 +63,10 @@ export interface Darlehenskrise {
 
 /** Erkennt das Programm nicht immer selbst */
 export const DARLEHENSKRISE_NICHT_UNTERSTUETZT: readonly string[] = [
-  "Ob die Gesellschaft zahlungsunfähig oder überschuldet ist. Das Programm stellt nie fest, dass keine Insolvenz vorliegt",
+  "Ob die Gesellschaft zahlungsunfähig oder überschuldet ist",
   "Was das Darlehen noch wert ist. Diesen Wert gibst du an, mit Nachweis",
   "Ob ein Verzicht, Rangrücktritt oder Besserungsschein wirksam ist, und der Text dafür",
   "Wandeldarlehen und SAFE: Umwandlung, Abwertung, Verkauf und Ausfall",
-  "Ob ein Verzicht andere Gesellschafter beschenkt (§ 7 Abs. 8 ErbStG)",
   "Anfechtung von Rückzahlungen nach der Insolvenzordnung",
   "Kirchensteuer und die Steuer des Geldgebers auf diese Beträge",
   "Die Zeilen in der Steuererklärung des Geldgebers",

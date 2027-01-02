@@ -12,16 +12,17 @@ function firma({ firma: f }: Krisenergebnis): string[] {
   ];
 }
 
-function geber({ geber: g, geldgeber }: Krisenergebnis): string[] {
+function geber({ geber: g, geldgeber, ereignis }: Krisenergebnis): string[] {
+  const wann = (p: Krisenergebnis["geber"]["posten"][number]): string => p.teil === "offen" ? "offen" : p.jahr !== null ? String(p.jahr) : ereignis === "ausfall" ? "Jahr klären" : "beim Verkauf oder bei der Auflösung";
   return [
     "", `Was bedeutet das für den Geldgeber ${geldgeber}?`, g.text,
-    ...(g.posten.length === 0 ? [] : ["", ...tabelle(["Geldgeber", "zählt", "Euro"], g.posten.map((p) => [p.text, p.jahr === null ? "beim Verkauf oder bei der Auflösung" : String(p.jahr), alsText(p.betragCent)]), [2])]),
+    ...(g.posten.length === 0 ? [] : ["", ...tabelle(["Geldgeber", "zählt", "Euro"], g.posten.map((p) => [p.text, wann(p), alsText(p.betragCent)]), [2])]),
   ];
 }
 
 function besserung({ besserung: b }: Krisenergebnis): string[] {
   if (b === null) return [];
-  return ["", `Die Schuld lebt am ${tagAlsText(b.datum)} wieder auf`, "", ...tabelle(["Besserung", "Euro"], [
+  return ["", `Die Schuld lebt am ${tagAlsText(b.datum)} wieder auf${b.geplant ? " (geplant)" : ""}`, "", ...tabelle(["Besserung", "Euro"], [
     ["Aufwand der Gesellschaft", alsText(b.aufwandCent)], ["Kapitalrücklage und Einlagekonto sinken um", alsText(b.einlageZurueckCent)], ["Kapitalertrag des Geldgebers", alsText(b.ertragGeldgeberCent)], ["Anschaffungskosten seiner Anteile sinken um", alsText(b.einlageZurueckCent)],
   ], [1])];
 }

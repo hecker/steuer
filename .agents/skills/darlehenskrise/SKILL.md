@@ -33,8 +33,9 @@ Will jemand nur ausprobieren, nimm `beispiel/darlehenskrise-verzicht-2026.json` 
 
 - Was ist passiert oder geplant: ein Verzicht, ein Rangrücktritt (andere Gläubiger gehen vor), oder ist das Geld verloren?
 - Wer hat das Geld geliehen: ein Gesellschafter selbst, jemand, der ihm nahesteht, oder eine Holding? Wie hoch war der höchste Anteil?
+- **Anteile über andere Firmen:** Hält oder hielt die Person auch Anteile über eine andere Firma, z. B. die eigene Holding? Frag das immer. Bei einer Holding zählen direkte Anteile und Anteile über andere Firmen zusammen.
 - Wann wurde ausgezahlt, was ist noch offen, um welchen Teil geht es?
-- **Verzicht:** Was war das Darlehen an diesem Tag noch wert, und woher kommt diese Zahl? Geht dieser Teil in die Kapitalrücklage? Gibt es einen Besserungsschein (die Schuld lebt wieder auf, wenn es der Firma besser geht)?
+- **Verzicht:** Ist er schon geschehen, lass dir den Beleg zeigen: Wann wurde er unterschrieben? Steht er in den Abschlüssen seitdem? Was war das Darlehen an diesem Tag noch wert, und woher kommt diese Zahl? Geht dieser Teil in die Kapitalrücklage? Gibt es einen Besserungsschein (die Schuld lebt wieder auf, wenn es der Firma besser geht)?
 - **Rangrücktritt:** Lass dir den Text zeigen. Woraus muss die Firma zurückzahlen? Steht es nicht klar da, nimm `unklar`.
 - **Ausfall:** Woran sieht man, dass nichts mehr kommt? Lass dir das Schreiben vom Gericht oder Insolvenzverwalter zeigen.
 - **Gesellschafter ab 1 %:** Wann begann die Krise, was war das Darlehen damals noch wert, und war vorher etwas dazu vereinbart? Im Zweifel `unklar`.
@@ -54,7 +55,7 @@ pnpm steuern darlehenskrise ~/Steuerunterlagen/darlehen/krise.json
 
 1. **Den Hinweis zur Insolvenz** zuerst, vollständig.
 2. **Die Gesellschaft:** Was ist Gewinn, was ist Einlage? Ein Gewinn ohne Geld auf dem Konto überrascht viele. Sag, dass trotzdem Steuer anfallen kann.
-3. **Der Geldgeber:** Welcher Verlust zählt, wo, und ab wann? Steht „noch nicht“ oder „offen“ da, nenn keinen Betrag.
+3. **Der Geldgeber:** Welcher Verlust zählt, wo, und ab wann? Steht „noch nicht“, „offen“ oder „Jahr klären“ da, sag den Grund und was zu klären ist, und nenn keinen eigenen Betrag und kein eigenes Jahr.
 4. **Offenes und Hinweise.**
 
 ## 4. Werte übernehmen

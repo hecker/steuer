@@ -198,7 +198,7 @@ Jeder Vorgang hat `art`, `datum` und `text`. `beleg` und `notiz` sind freie Zus�
 | `abschlusskosten-vorjahr` | `betrag`, `erledigt` (`true`: alles bezahlt, der Rest der Rückstellung wird aufgelöst) |
 | `offene-rechnung-bezahlt` | `betrag`: Rechnung, die am 31.12. des Vorjahres offen war |
 | `darlehen-auszahlung`, `darlehen-rueckzahlung`, `zinszahlung` | `darlehen`, `betrag` |
-| `darlehen-verlust` | Verzicht oder endgültiger Ausfall, nur bei `art` `darlehen`. `darlehen`, `betrag`, `anlass` (`verzicht` oder `ausfall`), `werthaltig`, `beteiligung`, `hoechsterAnteil` (der höchste Anteil in Prozent, den die Holding je hatte). Über 25 % `gegenbeweis`, sonst `nahestehend`: `false`. Den Eintrag liefert `pnpm steuern darlehenskrise`, siehe [Krisendatei](darlehenskrisedatei.md) |
+| `darlehen-verlust` | Verzicht oder endgültiger Ausfall, nur bei `art` `darlehen`. `darlehen`, `betrag`, `anlass` (`verzicht` oder `ausfall`), `werthaltig`, `beteiligung`, `hoechsterAnteil` (der höchste Anteil in Prozent, den die Holding je hatte, direkt und über andere Firmen zusammen). Über 25 % `gegenbeweis`, sonst `nahestehend`: `false`. Den Eintrag liefert `pnpm steuern darlehenskrise`, siehe [Krisendatei](darlehenskrisedatei.md) |
 | `wandlung` | `darlehen`, `beteiligung`, `anteil`, `zinsen` (`gewandelt` oder `bar`), `mitAbschlag` |
 | `bankzinsen` | `betrag`, `kapitalertragsteuer`, `solidaritaetszuschlag`, bei Steuerabzug `steuerbescheinigung` |
 | `einlage` | `betrag`: Zuzahlung in die Kapitalrücklage, bei mehreren Gesellschaftern je Person ein Vorgang mit `gesellschafter` |

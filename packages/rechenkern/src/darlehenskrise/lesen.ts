@@ -3,7 +3,7 @@ import { istObjekt } from "../buchungen/lesen.ts";
 import { type Tag, jahrVon } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
-import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { ladeWissen, unterstuetzteJahre } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT } from "../holding/format.ts";
 import { HoldingLeser } from "../holding/lesen.ts";
 import {
@@ -16,14 +16,14 @@ function leseGeldgeber(l: HoldingLeser, abzugsverbot: number): Krisengeldgeber {
   const art = l.auswahl("art", GELDGEBER_ARTEN);
   const name = l.text("name");
   if (art === "nahestehende-person") {
-    const g: Krisengeldgeber = { name, art, zinslos: l.antwort("zinslos") };
+    const g: Krisengeldgeber = { name, art, zinslos: l.antwort("zinslos"), mittelbar: l.antwort("mittelbar") };
     l.unbekannteFelder();
     return g;
   }
   const hoechsterAnteil = l.prozent("hoechsterAnteil", 100);
-  if (hoechsterAnteil === 0) l.melde("„hoechsterAnteil“ ist 0. Wer selbst keine Anteile hat, aber einem Gesellschafter nahesteht, ist eine „nahestehende-person“. Eine Holding ohne Anteile an der Gesellschaft wird nicht unterstützt.");
+  if (hoechsterAnteil === 0) l.melde("„hoechsterAnteil“ ist 0. Eine Privatperson ohne direkte Anteile ist eine „nahestehende-person“. Hält sie Anteile über eine andere Firma, kommt dort \"mittelbar\": true dazu. Eine Holding ohne Anteile an der Gesellschaft wird nicht unterstützt.");
   let g: Krisengeldgeber;
-  if (art === "gesellschafter") g = { name, art, hoechsterAnteil };
+  if (art === "gesellschafter") g = { name, art, hoechsterAnteil, mittelbar: l.antwort("mittelbar") };
   else {
     const nahestehend = hoechsterAnteil <= abzugsverbot * EIN_PROZENT && l.antwort("nahestehend");
     const streng = nahestehend || hoechsterAnteil > abzugsverbot * EIN_PROZENT;
@@ -83,12 +83,16 @@ export function leseDarlehenskrise(inhalt: string, heute: Tag): Darlehenskrise {
   l.roh("format");
   const datum = l.tag("datum");
   if (fehler.length > 0) throw new SteuernFehler(fehler);
-  const wissen = ladeWissen("darlehenskrise", jahrVon(datum)); // bricht bei einem Jahr ohne Wissen ab
   const art = l.auswahl("ereignis", Object.keys(KRISENEREIGNISSE) as Krisenereignis[]);
+  const erstes = Math.min(...unterstuetzteJahre("darlehenskrise"));
+  if (art === "verzicht" && jahrVon(datum) < erstes) {
+    throw new SteuernFehler(`Ein Verzicht vor ${erstes} wird nicht unterstützt. Such den unterschriebenen Verzicht heraus und sieh nach, ob er in den Abschlüssen seit ${jahrVon(datum)} richtig steht. Geh mit beidem zu einer Steuerberatung.`);
+  }
+  const wissen = ladeWissen("darlehenskrise", jahrVon(datum)); // bricht bei einem Jahr ohne Wissen ab
   const betrag = l.groesserNull("betrag");
   const geldgeber = leseGeldgeber(l.abschnitt("geldgeber"), wissen.wert("abzugsverbot"));
   const ereignis = leseEreignis(l, art, betrag, datum);
-  const ab1 = geldgeber.art === "gesellschafter" && geldgeber.hoechsterAnteil >= wissen.wert("wesentlicheBeteiligung") * EIN_PROZENT;
+  const ab1 = geldgeber.art === "gesellschafter" && !geldgeber.mittelbar && geldgeber.hoechsterAnteil >= wissen.wert("wesentlicheBeteiligung") * EIN_PROZENT;
   const d: Darlehenskrise = {
     gesellschaft: l.text("gesellschaft"), darlehen: l.text("darlehen"), datum, gewaehrtAm: l.tag("gewaehrtAm"), offenVorher: l.groesserNull("offenVorher"), betrag, geldgeber, ereignis,
     krise: ab1 && art !== "rangruecktritt" ? leseKrise(l.abschnitt("krise"), betrag, ereignis.art === "verzicht" ? ereignis.werthaltig ?? 0 : 0) : null,

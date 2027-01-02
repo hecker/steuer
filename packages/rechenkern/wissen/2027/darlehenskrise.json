@@ -13,10 +13,13 @@
     "bmfEinlagekonto": {"titel": "BMF-Schreiben zum steuerlichen Einlagekonto vom 04.06.2003 (Amtliches Körperschaftsteuer-Handbuch 2026, Anlage 5a)", "url": "https://ksth.bundesfinanzministerium.de/ksth/2026/B-Anlagen/Anlage-05a/inhalt.html", "geprueft": "2027-01-02"},
     "bmfRangruecktritt": {"titel": "BMF-Schreiben zum Rangrücktritt vom 08.09.2006 (Amtliches Einkommensteuer-Handbuch 2025, Anhang 9 IX)", "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-09/IX/inhalt.html", "geprueft": "2027-01-02"},
     "estg5": {"titel": "§ 5 EStG", "url": "https://www.gesetze-im-internet.de/estg/__5.html", "geprueft": "2027-01-02"},
+    "estg3c": {"titel": "§ 3c EStG", "url": "https://www.gesetze-im-internet.de/estg/__3c.html", "geprueft": "2027-01-02"},
+    "gmbhg60": {"titel": "§ 60 GmbHG", "url": "https://www.gesetze-im-internet.de/gmbhg/__60.html", "geprueft": "2027-01-02"},
+    "esth17": {"titel": "Einkommensteuer-Handbuch 2025, H 17 (7) „Auflösung und Kapitalherabsetzung“", "url": "https://esth.bundesfinanzministerium.de/esth/2025/A-Einkommensteuergesetz/II-Einkommen-2-24b/8-Die-einzelnen-Einkunftsarten-13-24b/b-Gewerbebetrieb-15-17/Paragraf-17/inhalt.html", "geprueft": "2027-01-02"},
     "estg17": {"titel": "§ 17 EStG", "url": "https://www.gesetze-im-internet.de/estg/__17.html", "geprueft": "2027-01-02"},
     "estg20": {"titel": "§ 20 EStG", "url": "https://www.gesetze-im-internet.de/estg/__20.html", "geprueft": "2027-01-02"},
     "bmfDarlehensverlust": {"titel": "BMF-Schreiben zu nachträglichen Anschaffungskosten nach § 17 Abs. 2a EStG vom 07.06.2022 (Amtliches Einkommensteuer-Handbuch 2025, Anhang 6 I)", "url": "https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-06/I/inhalt.html", "geprueft": "2027-01-02"},
-    "bmfAbgeltung": {"titel": "BMF-Schreiben „Einzelfragen zur Abgeltungsteuer“ vom 14.05.2025, Rn. 58 bis 62 und 135", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Abgeltungsteuer/2025-05-14-einzelfragen-zur-abgeltungsteuer.pdf?__blob=publicationFile&v=2", "geprueft": "2027-01-02"},
+    "bmfAbgeltung": {"titel": "BMF-Schreiben „Einzelfragen zur Abgeltungsteuer“ vom 14.05.2025, Rn. 58 bis 62, 119a und 135", "url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Abgeltungsteuer/2025-05-14-einzelfragen-zur-abgeltungsteuer.pdf?__blob=publicationFile&v=2", "geprueft": "2027-01-02"},
     "hgb272": {"titel": "§ 272 HGB", "url": "https://www.gesetze-im-internet.de/hgb/__272.html", "geprueft": "2027-01-02"}
   },
   "werte": {
@@ -25,6 +28,8 @@
     "fortfuehrung": {"wert": 12, "einheit": "Monate", "text": "Für diese Zeit muss die Fortführung überwiegend wahrscheinlich sein, sonst kann die Gesellschaft überschuldet sein", "quelle": "inso19", "stelle": "Abs. 2 Satz 1", "geprueft": "2027-01-02", "status": "belegt"},
     "wesentlicheBeteiligung": {"wert": 1, "einheit": "Prozent", "text": "Ab diesem Anteil in den letzten fünf Jahren kann ein Darlehensverlust die Anschaffungskosten der Anteile erhöhen", "quelle": "estg17", "stelle": "Abs. 1 Satz 1, Abs. 2a Satz 3", "geprueft": "2027-01-02", "status": "belegt"},
     "abzugsverbot": {"wert": 25, "einheit": "Prozent", "text": "Ist oder war die Holding mit mehr als diesem Anteil beteiligt, ist der Verlust aus dem Darlehen nicht abziehbar", "quelle": "kstg8b", "stelle": "Abs. 3 Satz 4", "geprueft": "2027-01-02", "status": "belegt"},
+    "teilParagraf17": {"wert": 60, "einheit": "Prozent", "text": "So viel zählt von den Anschaffungskosten der Anteile bei einer Privatperson", "quelle": "estg3c", "stelle": "Abs. 2 Satz 1", "geprueft": "2027-01-02", "status": "belegt"},
+    "eigenerSteuersatz": {"wert": 10, "einheit": "Prozent", "text": "Ab diesem Anteil haben Zinsen von der Gesellschaft meist den persönlichen Steuersatz. Der Verlust aus dem Darlehen zählt nicht dagegen", "quelle": "bmfAbgeltung", "stelle": "Rn. 119a und 135", "geprueft": "2027-01-02", "status": "belegt"},
     "ersterTagAbgeltung": {"wert": 20090101, "einheit": "JJJJMMTT", "text": "Erst bei Darlehen ab diesem Tag zählt der Verlust bei den Kapitalerträgen", "quelle": "bmfDarlehensverlust", "stelle": "Rn. 26", "geprueft": "2027-01-02", "status": "belegt"}
   },
   "zeilen": {}

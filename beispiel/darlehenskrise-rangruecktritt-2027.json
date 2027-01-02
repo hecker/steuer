@@ -10,7 +10,8 @@
   "geldgeber": {
     "art": "gesellschafter",
     "name": "Runa Tarn (erfunden)",
-    "hoechsterAnteil": "100"
+    "hoechsterAnteil": "100",
+    "mittelbar": false
   },
   "rangruecktritt": {
     "zahltAus": "auch-freies-vermoegen"

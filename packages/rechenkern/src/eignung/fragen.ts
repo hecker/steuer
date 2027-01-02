@@ -181,7 +181,7 @@ export const NUR_HINWEIS: Deckt = {
   "anlage-kap": ["Günstigerprüfung", "Ob die ausländische Steuer", "Kryptowährungen"],
   schenkung: ["Ermittlung von Werten", "Schulden, die der Schenker", "Wer was erbt", "Einkommensteuer und Grunderwerbsteuer", "Eine fertige", "Firmenanteil: Ein neues Urteil", "Firmenanteil: Ob", "Firmenanteil: Stundung"],
   darlehen: ["Ob ", "Die Höhe einer", "Kirchensteuer auf", "Zinsen aus diesen", "Die Zeile für"],
-  darlehenskrise: ["Ob die Gesellschaft", "Was das Darlehen", "Ob ein Verzicht, Rang", "Ob ein Verzicht andere", "Anfechtung", "Kirchensteuer und", "Die Zeilen in"],
+  darlehenskrise: ["Ob die Gesellschaft", "Was das Darlehen", "Ob ein Verzicht, Rang", "Anfechtung", "Kirchensteuer und", "Die Zeilen in"],
   finanzierungsvergleich: ["Ob ", "Um wie viel", "Steuer, wenn", "Erbschaftsteuer", "Kirchensteuer auf", "Verlustrücktrag der", "Günstigerprüfung", "Persönlicher Steuersatz", "Änderungen während", "Was die Holding", "Kosten, z. B."],
   verspaetet: ["Ob das Finanzamt", "Verspätungszuschlag bei Voranmeldung", "Ob ein Einspruch", "Zinsen zu deinen Gunsten", "Zinsen zur Gewerbesteuer", "Erlass von Zinsen", "Kirchensteuer", "Feiertage", "Zwangsgeld"],
   auskunft: ["Ob das Finanzamt", "Ob deine Rechtsansicht", "Die Steuerbeträge", "Welches Finanzamt", "Anträge, die vor", "Einspruch gegen"],

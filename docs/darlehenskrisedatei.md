@@ -25,7 +25,7 @@ Beträge stehen in Anführungszeichen, mit zwei Nachkommastellen und ohne Tausen
 | `offenVorher` | offener Betrag kurz davor, ohne Zinsen |
 | `betrag` | der Teil, um den es geht. Beim Ausfall gleich `offenVorher` |
 | `geldgeber` | siehe unten |
-| `krise` | nur beim Gesellschafter ab 1 % Anteil, nicht beim Rangrücktritt, siehe unten |
+| `krise` | nur beim Gesellschafter ab 1 % Anteil mit `mittelbar`: `false`, nicht beim Rangrücktritt, siehe unten |
 | `verzicht`, `rangruecktritt`, `ausfall` | der Abschnitt zum Ereignis, siehe unten |
 | `ausschluss` | Fragen mit `true` oder `false`, siehe [unten](#ausschlussfragen) |
 
@@ -35,9 +35,11 @@ Immer `name` und `art`:
 
 | `art` | Wer | Weitere Felder |
 | --- | --- | --- |
-| `gesellschafter` | Privatperson mit eigenen Anteilen | `hoechsterAnteil`: höchster Anteil in den letzten fünf Jahren, in Prozent |
-| `nahestehende-person` | Privatperson ohne Anteile, z. B. Ehepartner eines Gesellschafters | `zinslos` |
-| `holding` | GmbH oder UG mit Anteilen an der Gesellschaft | `hoechsterAnteil`: der höchste Anteil, den sie je hatte. Bis 25 % auch `nahestehend`: Steht sie jemandem nahe, der mehr als 25 % hält oder hielt? |
+| `gesellschafter` | Privatperson mit eigenen Anteilen | `hoechsterAnteil`: höchster direkter Anteil in den letzten fünf Jahren, in Prozent. `mittelbar`, siehe unten |
+| `nahestehende-person` | Privatperson ohne direkte Anteile, z. B. Ehepartner eines Gesellschafters | `zinslos`, `mittelbar` |
+| `holding` | GmbH oder UG mit Anteilen an der Gesellschaft | `hoechsterAnteil`: der höchste Anteil, den sie je hatte, direkt und über andere Firmen zusammen. Bis 25 % auch `nahestehend`: Steht sie jemandem nahe, der mehr als 25 % hält oder hielt? |
+
+`mittelbar`: Hat oder hatte die Person in den letzten fünf Jahren auch Anteile über eine andere Firma, z. B. die eigene Holding? Bei `true` rechnet das Programm die Gesellschaft, nennt beim Geldgeber aber keinen Betrag und sagt, warum.
 
 `gegenbeweis` braucht eine Holding über 25 % oder mit `nahestehend`: `true`. `ja`, `nein` oder `unklar`: Kannst du nachweisen, dass auch ein Fremder das Darlehen so gegeben oder noch nicht zurückverlangt hätte (§ 8b Abs. 3 Satz 7 KStG)?
 
@@ -72,7 +74,7 @@ Außer bei `keine` und `unklar` gehört `zwischendurchErholt` dazu. Nur `false` 
 | --- | --- | --- |
 | `auch-freies-vermoegen` | auch aus sonstigem freien Vermögen | Schuld bleibt |
 | `nur-rang` | nur die Reihenfolge ändert sich, von Gewinnen steht nichts da | Schuld bleibt |
-| `nur-gewinne-oder-ueberschuesse` | nur aus künftigen Gewinnen oder Überschüssen | Schuld fällt weg, der nicht werthaltige Teil ist Gewinn. Dazu `werthaltig` und `nachweis` |
+| `nur-gewinne-oder-ueberschuesse` | nur aus künftigen Gewinnen oder Überschüssen, auch aus einem Liquidationsüberschuss (was bei der Auflösung übrig bleibt) | Schuld fällt weg, der nicht werthaltige Teil ist Gewinn. Dazu `werthaltig` und `nachweis` |
 | `unklar` | der Wortlaut ist nicht klar | kein Ergebnis |
 
 ### `ausfall`
@@ -83,7 +85,7 @@ Außer bei `keine` und `unklar` gehört `zwischendurchErholt` dazu. Nur `false` 
 | --- | --- |
 | `mangels-masse-abgelehnt`: Das Gericht hat die Insolvenz abgelehnt, weil das Geld nicht für die Kosten reicht | ja |
 | `masseunzulaenglich`: Dem Insolvenzgericht ist angezeigt, dass das Geld nicht für alle Kosten reicht (§ 208 InsO) | ja |
-| `beendet-ohne-rueckzahlung`: Insolvenz oder Auflösung ist beendet | ja |
+| `beendet-ohne-rueckzahlung`: Insolvenz oder Auflösung ist beendet, die Firma macht nicht weiter | ja |
 | `insolvenz-eroeffnet` | noch nicht |
 | `zahlt-nicht` | noch nicht |
 
