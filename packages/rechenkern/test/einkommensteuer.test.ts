@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  ANLAGE_KAP_INV_AUSSCHLUESSE, EST_AUSSCHLUESSE, type Einkommensteuer, berechneEinkommensteuer, leseEinkommensteuer, solidaritaetszuschlag, steuerMitProgression, tariflicheEinkommensteuer,
+  ANLAGE_AV_AUSSCHLUESSE, ANLAGE_KAP_INV_AUSSCHLUESSE, EST_AUSSCHLUESSE, type Einkommensteuer, berechneEinkommensteuer, leseEinkommensteuer, solidaritaetszuschlag, steuerMitProgression, tariflicheEinkommensteuer,
 } from "../src/index.ts";
 import { KLEIN, ausgabe, bricht, datei, einnahme } from "./hilfe.ts";
 
@@ -486,8 +486,8 @@ const BANK = (kest: string, soli: string, kirchensteuer: string): Felder => ({ s
   ...JSON.parse(lies("anlage-kap-2026.json")).steuerbescheinigungen[0], kapitalertraege: "5090,00", verlusteAktien: "0,00", sparerPauschbetrag: "1000,00", kapitalertragsteuer: kest, solidaritaetszuschlag: soli, kirchensteuer,
 }] });
 const MIT_KAPITAL = { ...mitBetrieb, kapital: true };
-const kirchlich = (gewinn: string, kap: string, p: Felder = {}, rest: Felder = {}, firma = FREI): Einkommensteuer =>
-  rechne(2026, { personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: true, ...p })], ...rest }, betrieb(2026, gewinn, firma), kap);
+const kirchlich = (gewinn: string, kap: string, p: Felder = {}, rest: Felder = {}, firma = FREI, ...weitere: string[]): Einkommensteuer =>
+  rechne(2026, { personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: true, ...p })], ...rest }, betrieb(2026, gewinn, firma), kap, ...weitere);
 /** Ada hat die Kapitalerträge (6.090 − 2.000 = 4.090), Bo nicht. */
 const ehepaar = (ada: string, bo: string, adaKirche: boolean, boKirche: boolean, kirchensteuer: Felder | null = adaKirche ? KIRCHE.kirchensteuer : null, betrag = "6090,00"): Einkommensteuer => rechne(2026, {
   veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: adaKirche }), person({ name: "Bo", kirchensteuerpflichtig: boKirche, anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })],
@@ -596,9 +596,9 @@ const fondskapital = (rest: Felder): string => kapital("Ada", {
   ausschluss: { ...JSON.parse(lies("anlage-kap-2026.json")).ausschluss, fondsImAuslandsdepot: true }, fondsAusschluss: Object.fromEntries(Object.keys(ANLAGE_KAP_INV_AUSSCHLUESSE).map((k) => [k, false])),
 });
 const OHNE: Felder = {};
-const fondspaar = (ada: string, bo: string, rest: Felder = KIRCHE, mehr: Felder = {}): Einkommensteuer => rechne(2026, {
+const fondspaar = (ada: string, bo: string, rest: Felder = KIRCHE, mehr: Felder = {}, ...weitere: string[]): Einkommensteuer => rechne(2026, {
   veranlagung: "zusammen", personen: [person({ anlagen: MIT_KAPITAL, kirchensteuerpflichtig: rest !== OHNE }), person({ name: "Bo", anlagen: { ...ANLAGEN, betrieb: "Bo (erfunden)" } })], ...mehr,
-}, betrieb(2026, ada), betrieb(2026, bo, FREI, "Bo (erfunden)"), fondskapital(rest));
+}, betrieb(2026, ada), betrieb(2026, bo, FREI, "Bo (erfunden)"), fondskapital(rest), ...weitere);
 test("Fonds im ausländischen Depot und Kirchensteuer, Paar mit einem Kirchenmitglied", () => {
   // Fester Satz: (4.090 - 400) / 4,09 = 902,20, in vollen Euro 902. 9 % = 81,18, Soli 49,61
   const fest = fondspaar("60000,00", "60000,00");
@@ -645,6 +645,58 @@ test("Eigenes Denkmal, Kirche und Fonds im ausländischen Depot, Paar mit einem 
   // Fester Satz: Steuer, Soli und Kirchensteuer der Fonds bleiben gleich.
   const [mit, ohne] = [fondspaar("60000,00", "60000,00", KIRCHE, HAUS), fondspaar("60000,00", "60000,00")];
   assert.deepEqual([mit.kapital?.steuerCent, mit.kirchensteuerKapital?.betragCent, ohne.zuVersteuernCent - mit.zuVersteuernCent], [90200, 8118, 675000]);
+});
+
+/** Riester: 1.925 € Beitrag und 175 € Zulage, abziehbar 2.100 € */
+const riester = (jahr: number, beitrag = "1925,00", partner: string | null = "Bo", einnahmen = "53000,00", kinder: Felder[] = []): string => {
+  const wer = (name: string, rest: Felder): Felder => ({ name, geburtstag: "1985-05-05", berechtigung: "keine", vertraege: [], einnahmenVorjahr: null, bonusSchonErhalten: true, erklaerungNeuesRecht: false, ...rest });
+  return JSON.stringify({
+    format: "steuern-anlage-av/1", jahr, ausschluss: Object.fromEntries(Object.keys(ANLAGE_AV_AUSSCHLUESSE).map((k) => [k, false])), veranlagung: partner ? "zusammen" : "einzeln", zuVersteuerndesEinkommen: null, kinder: kinder.map((k) => ({ name: k["name"], geboren: k["geboren"], zulage: "Ada" })),
+    personen: [wer("Ada", { berechtigung: "pflichtversichert", vertraege: [{ abgeschlossen: "2015-04-01", beitrag }], einnahmenVorjahr: { rentenversicherung: einnahmen, besoldung: "0,00" } }), ...(partner ? [wer(partner, {})] : [])],
+  });
+};
+test("Kirche, Kapital im Tarif und Abzug für Riester zusammen: Die Zulage gehört in die Basis der Kirchensteuer", () => {
+  // 29.928 - 2.100 = 27.828, mit Kapital 31.918: Steuer 482 und 1.248, minus 100 ausländische Steuer, plus 175 Zulage = 1.323
+  // Kirche: (1.248 - 100 + 175) × 271 / (271 + 1.570) = 194,75, 9 % = 17,53. Ohne die Zulage wären es 15,21.
+  // 482 + 175 + 902 + 49,61 + 81,18 - 1.323 - 17,53 = 349,26
+  const e = fondspaar("10000,00", "20000,00", KIRCHE, {}, riester(2026));
+  assert.deepEqual([e.zuVersteuernCent, e.kapital?.besteuerung, e.kapital?.ersparnisCent, e.einkommensteuerCent, e.kirchensteuerKapital?.betragCent], [3191800, "tarif", 34926, 132300, 1753]);
+  // Verglichen wird nur die Einkommensteuer: 1.602 - 1.148 = 454, minus 175 Zulage
+  assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.anlageAv?.zusaetzlichCent], ["abzug", 45400, 27900]);
+  assert.match(e.hinweise.join(), /Zulage zählt hier auch bei der Kirchensteuer/);
+  // Mit Denkmal: Bo 26.750 statt 20.000, davon 6.750 ab. Steuer gleich, Aufteilung 1.323 × 271 / (271 + 3.319) = 99,87, 9 % = 8,99
+  const haus = fondspaar("10000,00", "26750,00", KIRCHE, HAUS, riester(2026));
+  assert.deepEqual([haus.denkmal[0]?.abzugCent, haus.anlageAv?.abzugCent, haus.zuVersteuernCent, haus.kapital?.ersparnisCent, haus.einkommensteuerCent, haus.kirchensteuerKapital?.betragCent], [675000, 210000, 3191800, 35780, 132300, 899]);
+  // Allein: 16.136 - 36 - 2.100 = 14.000 und 18.036: 256 und 1.091. Die Zulage steht auf beiden Seiten, Kirche wie ohne sie 9 % × 835 = 75,15
+  // Ohne Abzug 20.136 = 1.604. Erspart 1.604 - 1.091 = 513
+  const allein = kirchlich("16136,00", kapital("Ada", { ...KIRCHE, ...BANK("1000,00", "55,00", "90,00") }, null), {}, {}, FREI, riester(2026, "1925,00", null));
+  assert.deepEqual([allein.kapital?.besteuerung, allein.einkommensteuerCent, allein.kirchensteuerKapital?.betragCent, allein.anlageAv?.ersparnisCent], ["tarif", 126600, 7515, 51300]);
+  assert.doesNotMatch(allein.hinweise.join(), /Zulage zählt hier auch/);
+});
+
+test("Kirche und Riester: Ein Weg, dessen Kirchensteuer offen ist, hält nur auf, wenn er zählt", () => {
+  const unklar = /Günstigerprüfung.*euer Land/;
+  // Ohne Abzug 50.018 €, also Kirchgeld möglich. Mit Abzug 47.918: 5.177 + 49,61 + 81,18 fest, im Tarif 5.229 + 85,64. Der feste Satz ist besser.
+  bricht(() => fondspaar("20000,00", "26000,00"), unklar);
+  const e = fondspaar("20000,00", "26000,00", KIRCHE, {}, riester(2026));
+  assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.kapital?.besteuerung, e.einkommensteuerCent], ["abzug", 53800, "abgeltung", 517700]);
+  assert.match(e.hinweise.join(), /steht fest\. Wie viel der Abzug genau spart/);
+  // Umgekehrt: Der Weg mit Abzug ist offen. Zählt er, bricht es ab.
+  assert.equal(fondspaar("8000,00", "48000,00").kapital?.besteuerung, "abgeltung");
+  bricht(() => fondspaar("8000,00", "48000,00", KIRCHE, {}, riester(2026)), unklar);
+  // Mit drei Kindern ist die Zulage von 1.075 € besser als 574 € Ersparnis (8.398 - 7.824), dann zählt er nicht.
+  const kinder = ["Lea", "Tim", "Mia"].map((name) => kind({ name }));
+  const zulage = fondspaar("8000,00", "48000,00", { kirchensteuer: { land: "RP", ganzesJahr: true } }, { kinder }, riester(2026, "1025,00", "Bo", "53000,00", kinder));
+  assert.deepEqual([zulage.anlageAv?.guenstiger, zulage.anlageAv?.ersparnisCent, zulage.kapital?.besteuerung], ["zulage", 57400, "abgeltung"]);
+});
+
+test("Riester: Der Abzug entfällt auch wegen der Gewerbesteuer allein (§ 35 EStG)", () => {
+  // Paar 2025: 26.186 - 72 = 26.114, Steuer 286. Mit 1.561 + 175 = 1.736 weniger: 24.378, Steuer 26. Nach Tarif 260 gespart, mehr als 175.
+  // Gewerbesteuer 112 € wird angerechnet: 286 - 112 = 174. Mit Abzug 0 + 175 = 175. Der Abzug entfällt wegen 1 €.
+  const e = rechne(2025, { veranlagung: "zusammen", personen: [person({ anlagen: mitBetrieb, gewerbesteuer: { messbetrag: "56,00", zuZahlen: "112,00" } }), person({ name: "Bo" })] }, betrieb(2025, "26186,00", GEWERBE), riester(2025, "1561,00", "Bo", "30000,00"));
+  assert.deepEqual([e.tariflicheSteuerCent, e.ermaessigungGewerbesteuerCent, e.einkommensteuerCent], [28600, 11200, 17400]);
+  assert.deepEqual([e.anlageAv?.guenstiger, e.anlageAv?.ersparnisCent, e.anlageAv?.ermaessigungEntscheidet], ["zulage", 17400, true]);
+  assert.match(e.hinweise.join(), /eigener Schluss/);
 });
 
 test("Kirchensteuer: Beide Dateien müssen dasselbe sagen", () => {

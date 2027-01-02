@@ -9,6 +9,7 @@ import { ALTERSVORSORGE_AUSSCHLUESSE, ALTERSVORSORGE_NICHT_UNTERSTUETZT } from "
 import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_INV_AUSSCHLUESSE } from "./anlage-kap/fonds-format.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
+import { ANLAGE_AV_AUSSCHLUESSE, ANLAGE_AV_NICHT_UNTERSTUETZT } from "./anlage-av/format.ts";
 import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
 import { ANMELDUNG_AUSSCHLUESSE, ANMELDUNG_NICHT_UNTERSTUETZT } from "./anmeldung/format.ts";
@@ -357,6 +358,14 @@ export const umfang = (): readonly Umfang[] => [
     jahre: unterstuetzteJahre("anlage-n"),
     nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ANLAGE_N_AUSSCHLUESSE),
+  },
+  {
+    id: "anlage-av",
+    titel: "Anlage AV: Riester und Altersvorsorgedepot, Zulagen und Abzug bei der Steuer, mit Vergleich",
+    fuerWen: "Privatpersonen und Paare mit eigenem oder mittelbarem Anspruch auf die Zulage, auch mit Kindern",
+    jahre: unterstuetzteJahre("anlage-av"),
+    nichtUnterstuetzt: ANLAGE_AV_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANLAGE_AV_AUSSCHLUESSE),
   },
   {
     id: "anlage-kap",

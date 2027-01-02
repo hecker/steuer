@@ -1,6 +1,9 @@
 import bescheid2025 from "../../wissen/2025/bescheid.json" with { type: "json" };
 import bescheid2026 from "../../wissen/2026/bescheid.json" with { type: "json" };
 import bescheid2027 from "../../wissen/2027/bescheid.json" with { type: "json" };
+import anlageAv2025 from "../../wissen/2025/anlage-av.json" with { type: "json" };
+import anlageAv2026 from "../../wissen/2026/anlage-av.json" with { type: "json" };
+import anlageAv2027 from "../../wissen/2027/anlage-av.json" with { type: "json" };
 import anlageKap2025 from "../../wissen/2025/anlage-kap.json" with { type: "json" };
 import anlageKapInv2025 from "../../wissen/2025/anlage-kap-inv.json" with { type: "json" };
 import anlageKap2026 from "../../wissen/2026/anlage-kap.json" with { type: "json" };
@@ -217,7 +220,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   vorauszahlungen2026, vorauszahlungen2027,
   krypto2025, krypto2026,
   aktienvergleich2027, auszahlungsvergleich2027, immobilienvergleich2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
-  anlageN2025, anlageN2026, anlageKap2025, anlageKap2026, anlageKapInv2025, anlageKapInv2026,
+  anlageN2025, anlageN2026, anlageKap2025, anlageKap2026, anlageKapInv2025, anlageKapInv2026, anlageAv2025, anlageAv2026, anlageAv2027,
   ausland2025, ausland2026,
   // Seit 2025 unverändert: Freibeträge und Sätze, Pauschale für Erbfallkosten ab 2025 (§ 37 Abs. 21 ErbStG).
   { ...schenkung2027, jahr: 2025 }, { ...schenkung2027, jahr: 2026 }, schenkung2027,
@@ -336,7 +339,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",
-  "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP", "anlage-kap-inv": "Anlage KAP-INV",
+  "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP", "anlage-kap-inv": "Anlage KAP-INV", "anlage-av": "Anlage AV",
   koerperschaftsteuer: "Jahresabschluss", gewerbesteuer: "Jahresabschluss", jahresabschluss: "Jahresabschluss", ausschuettung: "Gewinnausschüttung", ebilanz: "E-Bilanz",
   gruendung: "Jahresabschluss im Jahr der Gründung", wertpapiere: "Depot im Jahresabschluss",
 };

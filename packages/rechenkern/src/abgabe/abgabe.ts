@@ -12,6 +12,9 @@ import { ALTERSVORSORGE_FORMAT } from "../altersvorsorgedepot/format.ts";
 import { berechneAnlageKap } from "../anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_FORMAT } from "../anlage-kap/format.ts";
 import { leseAnlageKap } from "../anlage-kap/lesen.ts";
+import { berechneAnlageAv } from "../anlage-av/anlage-av.ts";
+import { ANLAGE_AV_FORMAT } from "../anlage-av/format.ts";
+import { leseAnlageAv } from "../anlage-av/lesen.ts";
 import { berechneAnlageN } from "../anlage-n/anlage-n.ts";
 import { ANLAGE_N_FORMAT } from "../anlage-n/format.ts";
 import { leseAnlageN } from "../anlage-n/lesen.ts";
@@ -139,7 +142,7 @@ const NUR_ANLAGE: Readonly<Record<string, string>> = {
 };
 /** Jede Dateiart steht in genau einer der beiden Listen. Ein Test sucht im Quelltext nach neuen. */
 export const GEPRUEFTE_FORMATE: readonly string[] = [
-  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT, AUSLAND_FORMAT, IMMOBILIENVERKAUF_FORMAT,
+  FORMAT, HOLDING_FORMAT, GMBH_FORMAT, GEWST_FORMAT, OFFENLEGUNG_FORMAT, EST_FORMAT, ANLAGE_N_FORMAT, ANLAGE_AV_FORMAT, ANLAGE_KAP_FORMAT, VERMIETUNG_FORMAT, VERMIETUNGEN_FORMAT, KRYPTO_FORMAT, AUSLAND_FORMAT, IMMOBILIENVERKAUF_FORMAT,
   ANTEILSTAUSCH_FORMAT, SCHENKUNG_FORMAT, AUSKUNFT_FORMAT, FESTSTELLUNG_FORMAT,
 ];
 export const NICHT_GEPRUEFTE_FORMATE: readonly string[] = Object.keys(NICHT_PRUEFBAR);
@@ -275,6 +278,10 @@ function rechne(haupt: Datei, anlagen: readonly Datei[], e: Abgabeeingabe): Vorh
     case ANLAGE_N_FORMAT: {
       const r = berechneAnlageN(leseAnlageN(haupt.text));
       return { was: `Anlage N ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
+    }
+    case ANLAGE_AV_FORMAT: {
+      const r = berechneAnlageAv(leseAnlageAv(haupt.text));
+      return { was: `Anlage AV ${r.jahr}: ${r.name}`, jahr: r.jahr, zeit: ganzesJahr(r.jahr), frist: jahresfrist(r.jahr), ergebnisse: [r], hinweise: [] };
     }
     case ANLAGE_KAP_FORMAT: {
       const r = berechneAnlageKap(leseAnlageKap(haupt.text));

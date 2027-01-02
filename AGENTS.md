@@ -27,6 +27,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Jemanden anstellen, Minijob, Gehalt als Geschäftsführer der eigenen GmbH, Lohnsteuer-Anmeldung | `.agents/skills/lohn/SKILL.md` |
 | Geld aus der eigenen GmbH oder UG privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding vergleichen | `.agents/skills/auszahlungsvergleich/SKILL.md` |
 | Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
+| Anlage AV: Riester und Altersvorsorgedepot, Zulagen und Abzug bei der Steuer | `.agents/skills/anlage-av/SKILL.md` |
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot, dort auch ETFs und Fonds (Anlage KAP-INV) | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
@@ -140,6 +141,7 @@ pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json  # auch 
 pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json  # auch ausländische Aktien, Bitcoin und Geld, das schon in der Holding liegt
 pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
 pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
+pnpm steuern anlage-av beispiel/anlage-av-2025.json               # Riester und Altersvorsorgedepot, auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-inv-2025.json         # ETFs und Fonds im ausländischen Depot
 pnpm steuern anlage-kap beispiel/anlage-kap-kirche-2026.json      # mit Kirchensteuer

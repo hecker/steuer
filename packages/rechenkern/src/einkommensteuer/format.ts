@@ -18,7 +18,7 @@ export const EST_AUSSCHLUESSE = {
   alter: "Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).",
   ohneRentenversicherung: "Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht.",
   parteispenden: "Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.",
-  riester: "Du zahlst in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und willst das absetzen.",
+  riester: "Jemand von euch zahlt in einen Riester-Vertrag oder ein Altersvorsorgedepot ein, und es gibt dafür keine Datei zur Anlage AV.",
   kuenstlersozialkasse: "Du bist über die Künstlersozialkasse versichert.",
   vorausgezahlt: "Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.",
   weitereSonderausgaben: "Du willst Kosten für eine eigene erste Ausbildung, Unterhalt an geschiedene Partner oder Versorgungsleistungen absetzen.",

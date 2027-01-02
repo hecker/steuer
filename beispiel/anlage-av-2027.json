@@ -1,0 +1,35 @@
+{
+  "format": "steuern-anlage-av/1",
+  "jahr": 2027,
+  "ausschluss": {
+    "partnerOhneAngabe": false,
+    "besondereEinnahmen": false,
+    "landwirtschaft": false,
+    "erwerbsminderung": false,
+    "ausland": false,
+    "ueberBetrieb": false,
+    "auszahlung": false,
+    "abzugVerzichtet": false,
+    "einwilligungFehlt": false,
+    "kindergeldGeaendert": false
+  },
+  "veranlagung": "einzeln",
+  "zuVersteuerndesEinkommen": "60000,00",
+  "personen": [
+    {
+      "name": "Kim Beispiel (erfunden)",
+      "geburtstag": "1990-07-08",
+      "berechtigung": "selbststaendig",
+      "vertraege": [
+        {
+          "abgeschlossen": "2027-01-15",
+          "beitrag": "1800,00"
+        }
+      ],
+      "einnahmenVorjahr": null,
+      "bonusSchonErhalten": false,
+      "erklaerungNeuesRecht": false
+    }
+  ],
+  "kinder": []
+}

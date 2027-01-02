@@ -6,7 +6,7 @@ import {
   bestimmeVoranmeldungspflicht, erstelleEBilanz, erstelleGmbhEBilanz, erstelleVoranmeldungXml, erstelleZmCsv, leseAbschlussangaben, leseBetrag, leseBuchhaltung, leseHolding, istVermietungen, leseVermietung, leseVermietungen, meldungFuerCsv, pruefeRechnung, pruefeRechnungsformat, saldenlisteCsv,
   berechneAktienvergleich, berechneFinanzierungsvergleich, berechneAuszahlungsvergleich, berechneImmobilienvergleich, berechneAltersvorsorgedepot, berechneKrypto,
   berechneEinkommensteuer, berechneFeststellung, leseFeststellung, leseGrundlage, leseBescheid, leseEinkommensteuer, vergleicheBescheid,
-  berechneAnlageKap, berechneAnlageN, leseAnlageKap, leseAnlageN,
+  berechneAnlageAv, berechneAnlageKap, berechneAnlageN, leseAnlageAv, leseAnlageKap, leseAnlageN,
   berechneAufgabe, leseAufgabe,
   berechneDarlehen,
   berechneErbfall,
@@ -30,6 +30,7 @@ import { aktienvergleichText } from "./ausgabe-aktienvergleich.ts";
 import { immobilienvergleichText } from "./ausgabe-immobilienvergleich.ts";
 import { altersvorsorgedepotText } from "./ausgabe-altersvorsorgedepot.ts";
 import { anlageKapText } from "./ausgabe-anlage-kap.ts";
+import { anlageAvText } from "./ausgabe-anlage-av.ts";
 import { anlageNText } from "./ausgabe-anlage-n.ts";
 import { anmeldungBriefText, anmeldungText } from "./ausgabe-anmeldung.ts";
 import { anteilstauschText, schreibenText } from "./ausgabe-anteilstausch.ts";
@@ -105,6 +106,7 @@ const HILFE = `Aufruf:
   pnpm steuern altersvorsorgedepot <datei> [--json]
   pnpm steuern auszahlungsvergleich <datei> [--json]
   pnpm steuern anlage-n <datei> [--json]
+  pnpm steuern anlage-av <datei> [--json]
   pnpm steuern anlage-kap <datei> [--json]
   pnpm steuern schenkung <datei> [--json | --schreiben]
   pnpm steuern darlehen <datei> --jahr 2026 [--json]
@@ -170,6 +172,7 @@ firmenverkauf: Was nach Steuern bleibt, wenn eine Person oder ihre Holding GmbH-
   --anlage: die Anteilstauschdatei, wenn die Holding die Anteile aus einer Einbringung hat. Dann wird die Sperrfrist geprüft.
 beteiligungswechsel: Anteile nach Verkauf oder Kapitalerhöhung und was aus alten Verlusten der GmbH wird.
 anlage-n: Lohn und Werbungskosten von Angestellten, verglichen mit dem Pauschbetrag.
+anlage-av: Riester und Altersvorsorgedepot, mit Zulagen, nötigem Beitrag und Abzug bei der Steuer, auch für Paare und mit Kindern.
 anlage-kap: Zinsen, Dividenden und Aktien, auch aus ausländischen Depots, dort auch Fonds und ETFs (Anlage KAP-INV), mit Abgeltungsteuer.
 --schreiben: Vorlage für den Brief an das Finanzamt: jährlicher Nachweis, Anzeige der Schenkung oder Erbschaft, Antrag auf verbindliche Auskunft, Nachfrage zu Steuernummer und USt-IdNr., Ende der Tätigkeit.
 anlage-v: Überschuss aus der Vermietung von Wohnungen und Häusern, aus einer Vermietungsdatei. Mehrere Objekte gehen zusammen.
@@ -225,7 +228,7 @@ das der Vermietungsdatei in docs/vermietungsdatei.md, das der Auslandsdatei in d
 das der Kryptodatei in docs/kryptodatei.md, das für den Aktienvergleich in docs/aktienvergleichsdatei.md, das für das Altersvorsorgedepot in docs/altersvorsorgedatei.md,
 das für den Auszahlungsvergleich in docs/auszahlungsvergleichsdatei.md, das für den Immobilienvergleich in docs/immobilienvergleichsdatei.md.
 das der Einkommensteuerdatei in docs/einkommensteuerdatei.md, das der Bescheiddatei in docs/bescheiddatei.md,
-das der Dateien für die Anlagen N und KAP in docs/anlage-n-datei.md und docs/anlage-kap-datei.md,
+das der Dateien für die Anlagen N, KAP und AV in docs/anlage-n-datei.md, docs/anlage-kap-datei.md und docs/anlage-av-datei.md,
 das der Schenkungsdatei in docs/schenkungsdatei.md, das der Gewerbesteuerdatei in docs/gewerbesteuerdatei.md, das der Auskunftsdatei in docs/auskunftsdatei.md, das der Liquidationsdatei in docs/liquidationsdatei.md, das der Offenlegungsdatei in docs/offenlegungsdatei.md,
 das der Vorauszahlungsdatei in docs/vorauszahlungsdatei.md,
 das der Datei für verpasste Fristen in docs/verspaetungsdatei.md,
@@ -418,6 +421,12 @@ function anlageN(inhalt: string, json: boolean): string {
   return json ? alsJson(ergebnis) : anlageNText(ergebnis) + FUSS;
 }
 
+function anlageAv(inhalt: string, json: boolean): string {
+  const ergebnis = berechneAnlageAv(leseAnlageAv(inhalt));
+  if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG);
+  return json ? alsJson(ergebnis) : anlageAvText(ergebnis) + FUSS;
+}
+
 function anlageKap(inhalt: string, json: boolean): string {
   const ergebnis = berechneAnlageKap(leseAnlageKap(inhalt));
   if (heute() <= `${ergebnis.jahr}-12-31`) ergebnis.hinweise.unshift(VORLAEUFIG);
@@ -504,9 +513,9 @@ function starte(args: string[]): string {
   if (values.hilfe || positionals.length === 0) return `${HILFE}\n${FUSS}`;
   const [befehl, datei, ...rest] = positionals;
   if (befehl === "umfang" && args.length === 1) return `${umfangText()}\n${FUSS}`;
-  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-kap", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
+  if (!["pruefen", "eignung", "ustva", "zm", "fristen", "sondervorauszahlung", "ust-jahr", "euer", "gewerbesteuer", "vorauszahlungen", "feststellung", "holding", "gmbh", "buecher", "anteilstausch", "firmenverkauf", "beteiligungswechsel", "anlage-v", "anlage-n", "anlage-av", "anlage-kap", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "est", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "aufgabe", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "verspaetet", "uebersicht", "pruefung", "ordner", "festhalten", "export", "ablage", "belege", "rechnung", "konto", "abgabe"].includes(befehl ?? "")) throw new Aufruffehler(`Unbekannter Befehl „${befehl}“.`);
   if (befehl !== "eignung" && (values.thema || values.paket)) throw new Aufruffehler("--thema und --paket gibt es nur bei „eignung“.");
-  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-kap", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
+  if (!datei && befehl !== "eignung") throw new Aufruffehler(befehl === "uebersicht" ? "Der Ordner mit deinen Akten fehlt. Das Format steht in docs/aktendatei.md." : befehl === "ablage" ? "Der Ordner mit den neuen Belegen fehlt." : befehl === "rechnung" ? "Die Rechnungsdatei fehlt." : befehl === "anlage-v" ? "Die Vermietungsdatei fehlt." : befehl === "est" ? "Die Einkommensteuerdatei fehlt. Das Format steht in docs/einkommensteuerdatei.md." : ["anlage-n", "anlage-av", "anlage-kap", "krypto", "aktienvergleich", "finanzierungsvergleich", "auszahlungsvergleich", "immobilienvergleich", "altersvorsorgedepot", "bescheid", "schenkung", "erbfall", "auskunft", "vorjahr", "anmeldung", "liquidation", "lohn", "lohnsteuer", "immobilienverkauf", "zugewinn", "wegzug", "immobilienkauf", "offenlegung", "ausschuettung", "darlehen", "feststellung", "verspaetet", "vorauszahlungen", "firmenverkauf", "beteiligungswechsel", "abgabe", "pruefung"].includes(befehl ?? "") ? "Die Datei mit deinen Angaben fehlt." : "Die Buchungsdatei fehlt.");
   if (rest.length > 0) throw new Aufruffehler(`Zu viele Angaben: ${rest.join(" ")}. Pfade mit Leerzeichen in Anführungszeichen setzen.`);
   const mitZeitraum = befehl === "ustva" || befehl === "zm" || befehl === "lohnsteuer";
   if (mitZeitraum && !values.zeitraum) throw new Aufruffehler("Bitte den Zeitraum angeben, z. B. --zeitraum 2026-Q1.");
@@ -629,6 +638,7 @@ function starte(args: string[]): string {
     return values.json ? alsJson(ergebnis) : feststellungText(ergebnis) + FUSS;
   }
   if (befehl === "anlage-n") return anlageN(lies(datei), values.json);
+  if (befehl === "anlage-av") return anlageAv(lies(datei), values.json);
   if (befehl === "anlage-kap") return anlageKap(lies(datei), values.json);
   if (befehl === "schenkung") {
     const ergebnis = berechneSchenkung(lies(datei), heute());
