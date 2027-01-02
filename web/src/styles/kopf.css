@@ -258,7 +258,10 @@ body {
     height: 100%;
   }
 
+  /* Die Kante ist der Umriss des Deckels ohne seine Füllung. */
   .tresen .kante {
+    --flaeche: none;
+
     stroke: var(--leise);
   }
 
