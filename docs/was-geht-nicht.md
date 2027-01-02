@@ -36,6 +36,7 @@
 | **Immobilie privat verkaufen: Zehnjahresfrist, eigene Nutzung, Gewinn und Freigrenze** | Privatpersonen mit Haus, Wohnung oder Grundstück in Deutschland, allein oder gemeinsam mit dem Ehepartner, auch nach Schenkung, Erbschaft oder Entnahme aus dem Betrieb | 2025, 2026, 2027 |
 | **Zugewinnausgleich zu Lebzeiten: Anspruch, Schenkungsteuer, angerechnete Geschenke, Zahlung mit Immobilie oder GmbH-Anteilen** | Eheleute in der deutschen Zugewinngemeinschaft, bei Wechsel in die Gütertrennung oder Scheidung | 2025, 2026, 2027 |
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
+| **Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen** | Einzelne Personen, auch mit Job und gemeinsamer Steuererklärung, die ein neues Projekt allein starten | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
 | **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung, auch mit Pension oder Betriebsrente vom früheren Arbeitgeber | 2025, 2026 |
@@ -938,6 +939,46 @@
 - Nur bei ausländischen Aktien: REITs, Fonds, Aktien aus mehreren Ländern mit verschiedenen Sätzen oder eine niedrig besteuerte Gesellschaft, für die das Außensteuergesetz gilt
 - Nur bei Fonds: Immobilienfonds, andere Fonds ohne feste Aktienquote, Spezialfonds, geschlossene Fonds oder ein Fonds, dessen Art nicht belegt ist
 - Nur bei Bitcoin: Staking, Lending, Mining, Tausch in andere Kryptowerte, Bitcoin-Zertifikate oder andere private Verkäufe im selben Jahr (§ 23 EStG)
+
+</details>
+
+**Neues Projekt: selbstständig, eigene UG oder GmbH, Firma unter der Holding oder vorhandene GmbH im Vergleich, mit Annahmen**
+
+- Welcher Weg der richtige ist. Das Programm zeigt, was mit deinen Annahmen übrig bleibt, und empfiehlt nichts
+- Kranken-, Pflege- und Rentenversicherung auf den Verdienst aus dem Projekt. Wo Beiträge dazukommen können, steht es als offener Punkt beim Ergebnis
+- Ein Gehalt als Geschäftsführer, auf das Sozialversicherung anfällt
+- Ob ein Gehalt oder eine Rechnung an die eigene Firma angemessen ist. Das entscheidet das Finanzamt im Einzelfall
+- Ob ein freier Beruf oder ein Gewerbe vorliegt und ob das Finanzamt Anlaufverluste anerkennt
+- Verlustrücktrag in frühere Jahre. Gerechnet ist, dass du darauf verzichtest und der Verlust in spätere Jahre geht
+- Altersentlastungsbetrag, der durch den Verdienst aus dem Projekt dazukommt
+- Umsatzsteuer. Alle Beträge sind ohne Umsatzsteuer
+- Zinsen oder Gewinne auf Geld, das in der Firma bleibt
+- Steuerermäßigungen, z. B. für Handwerker, Hilfe im Haushalt oder Parteispenden, und der Härteausgleich bei kleinen Nebeneinkünften neben Lohn
+- Begünstigter Steuersatz für Gewinne, die in einem Einzelunternehmen bleiben (§ 34a EStG)
+- Verkauf des Projekts ab 55 Jahren oder bei dauernder Berufsunfähigkeit (§ 16 Abs. 4 und § 34 Abs. 3 EStG)
+- Wert eines Verlusts aus dem Verkauf oder dem Ende der eigenen Firma
+- Der spätere Wechsel vom Einzelunternehmen in eine GmbH und das Einbringen von Anteilen in eine Holding
+- GbR, KG und andere Personengesellschaften
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Du oder dein Ehepartner zahlen Kirchensteuer.
+- Für ein Kind gibt es nicht das ganze Jahr Kindergeld, es lebt im Ausland, oder Freibeträge für Kinder wurden zwischen den Eltern übertragen.
+- Du oder dein Ehepartner haben schon einen Betrieb, einen freien Beruf oder einen Anteil an einer GbR oder KG.
+- Ohne das Projekt gibt es bei dir oder deinem Ehepartner eine Einkunftsart mit Verlust, z. B. aus Vermietung, oder einen Verlust aus früheren Jahren.
+- Es gibt andere Zinsen, Dividenden oder Gewinne aus Geldanlagen über dem Sparer-Pauschbetrag, oder dafür gilt schon ein Antrag auf den persönlichen Steuersatz.
+- Es gibt Elterngeld, Arbeitslosengeld, Krankengeld, eine Abfindung oder andere Einkünfte mit besonderem Steuersatz.
+- Du, dein Ehepartner oder eine der Firmen wohnen oder sitzen nicht in Deutschland, ein Umzug ist geplant, oder das Projekt hat Mitarbeiter oder Räume im Ausland.
+- Das Projekt soll oder kann auf Dauer keinen Gewinn bringen, oder es ist eher ein Hobby. Dann zählen seine Verluste nicht.
+- Der Verlust unterliegt einer Sonderregel, z. B. Termingeschäfte, gewerbliche Tierzucht oder ein Steuersparmodell (§ 15 Abs. 4 und § 15b EStG).
+- An dem Projekt oder der neuen Firma sollen auch andere beteiligt sein, oder die Holding gehört nicht allein dir.
+- Eine der Firmen zahlt Zinsen, Mieten, Leasing und Lizenzen, die für die Gewerbesteuer zusammen über 200.000 € im Jahr zählen, oder hat eigene Immobilien oder Beteiligungen mit Erträgen. Anteile der Holding an diesen Firmen zählen nicht.
+- Ein Geschäftsjahr ist nicht das Kalenderjahr, es gibt einen Gewinnabführungsvertrag, oder Gewinne für Körperschaftsteuer und Gewerbesteuer weichen sonst voneinander ab.
+- In das Projekt kommt etwas Wertvolles, das es schon gibt, z. B. ein laufender Betrieb, Software, Marken, Maschinen oder Räume von dir.
+- Nur bei einer vorhandenen GmbH oder UG: Seit dem Jahr, in dem der älteste Verlust entstand, sind innerhalb von fünf Jahren mehr als 50 % der Anteile oder Stimmen auf neue Gesellschafter übergegangen, auch über eine Kapitalerhöhung oder eine Firma darüber, oder das ist geplant.
+- Nur bei einer vorhandenen GmbH oder UG: Für den alten Verlust wurde ein Antrag nach § 8d KStG gestellt. Ein zusätzlicher Geschäftsbetrieb lässt ihn dann untergehen.
+- Nur bei einer vorhandenen GmbH oder UG: Die Gesellschafter bekommen den Gewinn nicht genau nach ihren Anteilen, oder die GmbH hält eigene Anteile.
+- Nur bei einer vorhandenen GmbH oder UG: Die GmbH kann vielleicht nicht alles bezahlen, ist vielleicht überschuldet, oder ihr Vermögen deckt das Stammkapital nicht und sie soll trotzdem ausschütten.
 
 </details>
 

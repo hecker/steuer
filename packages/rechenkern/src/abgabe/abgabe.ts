@@ -7,6 +7,7 @@ import { AKTE_FORMAT } from "../akte/format.ts";
 import { FINANZIERUNG_FORMAT } from "../finanzierungsvergleich/format.ts";
 import { AUSZAHLUNGSVERGLEICH_FORMAT } from "../auszahlungsvergleich/format.ts";
 import { AKTIENVERGLEICH_FORMAT } from "../aktienvergleich/format.ts";
+import { PROJEKTVERGLEICH_FORMAT } from "../projektvergleich/format.ts";
 import { IMMOBILIENVERGLEICH_FORMAT } from "../immobilienvergleich/format.ts";
 import { ALTERSVORSORGE_FORMAT } from "../altersvorsorgedepot/format.ts";
 import { berechneAnlageKap } from "../anlage-kap/anlage-kap.ts";
@@ -115,6 +116,7 @@ const NICHT_PRUEFBAR: Readonly<Record<string, string>> = {
   [AUSZAHLUNGSVERGLEICH_FORMAT]: "Der Auszahlungsvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [AKTIENVERGLEICH_FORMAT]: "Der Aktienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [FINANZIERUNG_FORMAT]: "Der Vergleich für Geld von den Eltern ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
+  [PROJEKTVERGLEICH_FORMAT]: "Der Projektvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [IMMOBILIENVERGLEICH_FORMAT]: "Der Immobilienvergleich ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",
   [ZUGEWINN_FORMAT]: "Die Zugewinndatei rechnet nur den Ausgleich zwischen euch. Dafür gibt es nichts abzugeben.",
   [ALTERSVORSORGE_FORMAT]: "Der Vergleich zum Altersvorsorgedepot ist eine Rechnung mit Annahmen. Dafür gibt es nichts abzugeben.",

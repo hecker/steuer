@@ -1,0 +1,71 @@
+{
+  "format": "steuern-projektvergleich/1",
+  "name": "Murat Engel, Bau-Software",
+  "startjahr": 2027,
+  "projekt": {
+    "art": "gewerbe",
+    "hebesatz": 400,
+    "gewinne": ["30000,00", "60000,00", "90000,00"],
+    "verkauf": null
+  },
+  "person": {
+    "zusammenveranlagung": false,
+    "einkuenfte": "40000,00",
+    "abzuege": "8000,00",
+    "eigenerLohn": true,
+    "kinder": [],
+    "freierPauschbetrag": "0,00",
+    "teileinkuenfte": false,
+    "krankenversicherung": "privat"
+  },
+  "einzelunternehmen": {
+    "laufendeKosten": "0,00"
+  },
+  "privatAnteil": "0",
+  "gehalt": {
+    "jeJahr": ["0,00", "0,00", "0,00"],
+    "ohneSozialversicherung": true
+  },
+  "eigeneFirma": {
+    "rechtsform": "gmbh",
+    "stammkapital": "25000,00",
+    "hebesatz": 400,
+    "gruendungskosten": "2000,00",
+    "laufendeKosten": "4000,00"
+  },
+  "tochter": null,
+  "holding": null,
+  "vorhandeneGmbh": {
+    "rechtsform": "gmbh",
+    "stammkapital": "25000,00",
+    "hebesatz": 400,
+    "anteil": "80",
+    "inhaber": "ich",
+    "gewinneOhneProjekt": ["0,00", "0,00", "0,00"],
+    "verlustvortragKoerperschaftsteuer": "100000,00",
+    "verlustvortragGewerbesteuer": "90000,00",
+    "verlustInBilanz": "75000,00",
+    "mehrkosten": "1000,00",
+    "ausschluss": {
+      "gesellschafterwechsel": false,
+      "fortfuehrungsverlust": false,
+      "nichtNachAnteilen": false,
+      "zahlungsprobleme": false
+    }
+  },
+  "ausschluss": {
+    "kirchensteuer": false,
+    "kindSonderfall": false,
+    "andererBetrieb": false,
+    "negativeEinkuenfte": false,
+    "andereKapitalertraege": false,
+    "lohnersatz": false,
+    "ausland": false,
+    "keinGewinnGeplant": false,
+    "besondererVerlust": false,
+    "mitgruender": false,
+    "grosseFinanzierung": false,
+    "andererGewinn": false,
+    "vorhandenesVermoegen": false
+  }
+}

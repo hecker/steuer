@@ -48,6 +48,7 @@ import finanzierungsvergleich2027 from "../../wissen/2027/finanzierungsvergleich
 import auszahlungsvergleich2027 from "../../wissen/2027/auszahlungsvergleich.json" with { type: "json" };
 import aktienvergleich2027 from "../../wissen/2027/aktienvergleich.json" with { type: "json" };
 import immobilienvergleich2027 from "../../wissen/2027/immobilienvergleich.json" with { type: "json" };
+import projektvergleich2027 from "../../wissen/2027/projektvergleich.json" with { type: "json" };
 import altersvorsorgedepot2027 from "../../wissen/2027/altersvorsorgedepot.json" with { type: "json" };
 import wege2027 from "../../wissen/2027/wege.json" with { type: "json" };
 import auskunft2027 from "../../wissen/2027/auskunft.json" with { type: "json" };
@@ -238,7 +239,7 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...immobilienkauf2027, jahr: 2026 }, immobilienkauf2027,
   vorauszahlungen2026, vorauszahlungen2027,
   krypto2025, krypto2026,
-  aktienvergleich2027, auszahlungsvergleich2027, immobilienvergleich2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
+  aktienvergleich2027, auszahlungsvergleich2027, immobilienvergleich2027, projektvergleich2027, altersvorsorgedepot2027, finanzierungsvergleich2027,
   anlageN2025, anlageN2026, anlageKap2025, anlageKap2026, anlageKapInv2025, anlageKapInv2026, anlageAv2025, anlageAv2026, anlageAv2027,
   rente2025, rente2026,
   ausland2025, ausland2026,
@@ -367,7 +368,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   vermietung: "Anlage V", immobilienkauf: "Immobilienkauf",
   ausland: "Einkünfte aus dem Ausland",
   verspaetung: "Verspätete Steuererklärung",
-  krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
+  krypto: "Krypto", aktienvergleich: "Aktienvergleich", finanzierungsvergleich: "Vergleich für Geld von den Eltern", auszahlungsvergleich: "Auszahlungsvergleich", immobilienvergleich: "Immobilienvergleich", projektvergleich: "Projektvergleich", altersvorsorgedepot: "Altersvorsorgedepot",
   umsatzsteuerjahr: "Umsatzsteuer-Jahreserklärung", einkommensteuer: "Einkommensteuer", bescheid: "Steuerbescheid",
   gewerbesteuererklaerung: "Gewerbesteuererklärung", feststellung: "Feststellungserklärung",
   "anlage-n": "Anlage N", "anlage-kap": "Anlage KAP", "anlage-kap-inv": "Anlage KAP-INV", "anlage-av": "Anlage AV", rente: "Anlage R",

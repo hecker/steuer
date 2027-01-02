@@ -273,6 +273,8 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Alle Fristen: Ob sich die Tage für Aufstellen und Feststellen des Abschlusses an einem Wochenende verschieben (§ 264 Abs. 1 HGB, § 42a Abs. 2 GmbHG). Das Programm verschiebt nicht und weist darauf hin.
 - Alle Fristen: Ein eigener Tag für EÜR und E-Bilanz. § 60 EStDV und § 5b EStG nennen keinen. Das Programm nimmt die Frist der Steuererklärung.
 - Alle Fristen: Ob eine vom Finanzamt verlängerte Frist auf den nächsten Werktag rückt. Das hängt vom Schreiben ab (§ 108 Abs. 3 und 5 AO). Das Programm verschiebt nicht und weist darauf hin.
+- Projektvergleich: Beiträge zur Kranken- und Pflegeversicherung auf Gewinn, Gehalt und Ausschüttung. Sie hängen von der Einstufung durch die Krankenkasse ab und stehen beim Ergebnis als offen.
+- Projektvergleich: Ob das Finanzamt Verluste am Anfang anerkennt, ob ein freier Beruf vorliegt und ob ein Gehalt oder Preis angemessen ist. Das Programm nimmt die Angaben aus der Datei.
 - Immobilienvergleich: Der Satz der Grunderwerbsteuer kommt aus der Datei. Die Sätze der Länder kennt der Immobilienkauf.
 - Immobilienvergleich: Ob sich das Ende der zehn Jahre beim privaten Verkauf verschiebt, wenn es auf ein Wochenende oder einen Feiertag fällt. Kommt es darauf an, bricht das Programm ab.
 - Immobilienvergleich: Ob eine verdeckte Gewinnausschüttung aus zu niedriger Miete unter die erweiterte Kürzung fällt, und wie hoch die angemessene Miete genau ist.

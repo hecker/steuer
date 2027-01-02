@@ -56,7 +56,8 @@ export interface Verlustverrechnung {
   rest: Cent;
 }
 
-function verrechne(gewinn: Cent, vortrag: Cent, sockel: Cent, darueber: number): Verlustverrechnung {
+/** Verlustvortrag mit Mindestbesteuerung: bis zum Sockel voll, darüber nur zu einem Teil */
+export function verrechneVerlust(gewinn: Cent, vortrag: Cent, sockel: Cent, darueber: number): Verlustverrechnung {
   if (gewinn <= 0) return { abzug: 0, rest: vortrag - gewinn };
   const hoechstens = gewinn <= sockel ? gewinn : sockel + abgerundet(gewinn - sockel, darueber, 1);
   const abzug = Math.min(vortrag, hoechstens);
@@ -66,8 +67,8 @@ function verrechne(gewinn: Cent, vortrag: Cent, sockel: Cent, darueber: number):
 export function verlustabzug(steuer: "koerperschaftsteuer" | "gewerbesteuer", gewinn: Cent, vortrag: Cent, jahr: number): Verlustverrechnung {
   const w = ladeWissen(steuer, jahr);
   return steuer === "koerperschaftsteuer"
-    ? verrechne(gewinn, vortrag, w.wert("verlustvortragSockel"), w.wert("verlustvortragDarueber"))
-    : verrechne(gewinn, vortrag, w.wert("verlustSockel"), w.wert("verlustDarueber"));
+    ? verrechneVerlust(gewinn, vortrag, w.wert("verlustvortragSockel"), w.wert("verlustvortragDarueber"))
+    : verrechneVerlust(gewinn, vortrag, w.wert("verlustSockel"), w.wert("verlustDarueber"));
 }
 
 /** `auslandsanrechnung` nennt zur tariflichen Steuer, was von ausländischer Steuer angerechnet wird (§ 26 KStG). Festgesetzt wird der Rest. */

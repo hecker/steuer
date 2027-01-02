@@ -33,6 +33,7 @@ import { GMBH_AUSSCHLUESSE } from "./gmbh/format.ts";
 import { DEPOT_AUSSCHLUESSE } from "./holding/depot/format.ts";
 import { AUSSCHLUESSE } from "./holding/format.ts";
 import { IMMOBILIENKAUF_AUSSCHLUESSE, VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE } from "./immobilienkauf/format.ts";
+import { PROJEKT_AUSSCHLUESSE, VORHANDENE_AUSSCHLUESSE } from "./projektvergleich/format.ts";
 import { IMMOBILIEN_AUSSCHLUESSE, KUERZUNG_FRAGEN } from "./immobilienvergleich/format.ts";
 import { IMMOBILIENVERKAUF_AUSSCHLUESSE } from "./immobilienverkauf/format.ts";
 import { KRYPTO_AUSSCHLUESSE } from "./krypto/format.ts";
@@ -96,6 +97,7 @@ export const AUSSCHLUSSFRAGEN: Readonly<Record<string, readonly Fragentabelle[]>
   gewerbesteuerdatei: [immer(GEWST_AUSSCHLUESSE)],
   holdingdatei: [immer(AUSSCHLUESSE), nur("Unter `angaben` im `depot`", DEPOT_AUSSCHLUESSE)],
   immobilienkaufdatei: [immer(IMMOBILIENKAUF_AUSSCHLUESSE), nur("Bei der Vermietung", VERMIETUNG_BEIM_KAUF_AUSSCHLUESSE)],
+  projektvergleichsdatei: [immer(PROJEKT_AUSSCHLUESSE), nur("Dazu unter `vorhandeneGmbh`", VORHANDENE_AUSSCHLUESSE)],
   immobilienvergleichsdatei: [immer(IMMOBILIEN_AUSSCHLUESSE), nur("Unter `kuerzung` in `holding` und `eigeneGmbh`. Ein `true` bricht hier nicht ab, es heißt: keine erweiterte Kürzung", KUERZUNG_FRAGEN)],
   immobilienverkaufsdatei: [immer(IMMOBILIENVERKAUF_AUSSCHLUESSE)],
   kryptodatei: [immer(KRYPTO_AUSSCHLUESSE)],

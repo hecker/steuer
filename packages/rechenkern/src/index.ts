@@ -77,6 +77,10 @@ export * from "./auszahlungsvergleich/format.ts";
 export { AUSZAHLUNGSGRUPPEN, type Auszahlungsgruppe, type Auszahlungsvergleich, type Auszahlungsweg, type Auszahlungszahlen, berechneAuszahlungsvergleich } from "./auszahlungsvergleich/auszahlungsvergleich.ts";
 export { type Monatsbeitraege, monatsbeitraege } from "./auszahlungsvergleich/sozialversicherung.ts";
 export * from "./aktienvergleich/format.ts";
+export * from "./projektvergleich/format.ts";
+export { type AlterVerlust, type Projektkippgrenze, type Projektmass, type Projektrang, type Projektvergleich, type Projektweg, berechneProjektvergleich } from "./projektvergleich/projektvergleich.ts";
+export { PROJEKTWEGE, type Projektjahr, type Projektwegname, type Projektzahlen } from "./projektvergleich/wege.ts";
+export { type Kippabschnitt, type Kippbereich, kippabschnitte } from "./gemeinsam/kippgrenze.ts";
 export * from "./immobilienvergleich/format.ts";
 export {
   type Eigennutzung, type Firmenjahr, type Immobilienfirmenweg, type Immobilienvergleich, KUERZUNGEN, type Kuerzung, type Immobilienprivatweg, type Teileinkuenfte, type Uebertragung, berechneImmobilienvergleich,
