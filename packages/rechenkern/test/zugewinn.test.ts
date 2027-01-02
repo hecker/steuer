@@ -89,7 +89,26 @@ test("Zugewinn: Bei der Scheidung zählt der Tag des Antrags, auch für die Prei
   assert.equal(e.forderungCent, 10_000_000);
   assert.equal(e.jahr, 2026);
   assert.match(e.hinweise.join(" "), /nur mit Notar oder vor Gericht/);
+  assert.doesNotMatch(e.hinweise.join(" "), /geplant|noch nicht rechtskräftig/);
   bricht(() => rechne(einfach((d) => { d.ende = { durch: "scheidung", stichtag: "2027-03-15", beendetAm: "2027-03-15" }; })), /rechtskräftig/);
+});
+
+test("Zugewinn: Geplante Scheidung zählt das Vermögen am Tag der Zustellung, Geld davor kann eine Schenkung sein", () => {
+  const scheidung = (stichtag: string, zahlungen: Roh[] = []) => rechne(einfach((d) => {
+    Object.assign(d, { ende: { durch: "scheidung", stichtag, beendetAm: "2027-03-15" }, zahlungen });
+    if (stichtag < "2026") delete d.preisindexEnde;
+  }));
+  const zugestellt = scheidung("2025-11-10", [{ art: "geld", betrag: "50000,00" }]);
+  assert.equal(zugestellt.geplant, true);
+  const text = zugestellt.hinweise.join(" ");
+  assert.match(text, /Tag, an dem der Antrag zugestellt wird \(§ 1384 BGB\), hier der 10\.11\.2025\./);
+  assert.doesNotMatch(text, /genau an diesem Tag|Auch er ist erst geplant/);
+  assert.match(text, /erst, wenn die Scheidung rechtskräftig ist.*Geld, das vorher fließt, kann zuerst eine Schenkung sein/);
+  assert.ok(zugestellt.quellen.some((q) => q.titel.startsWith("§ 29 Abs. 1 Nr. 3 ErbStG")));
+  assert.match(scheidung("2027-02-01").hinweise.join(" "), /hier der 01\.02\.2027\. Auch er ist erst geplant/);
+  const vertrag = rechne(einfach()).hinweise.join(" ");
+  assert.match(vertrag, /genau an diesem Tag/);
+  assert.doesNotMatch(vertrag, /§ 1384|rechtskräftig/);
 });
 
 test("Zugewinn: Preisindex fehlt, ist schon bekannt oder passt nicht", () => {
@@ -106,7 +125,8 @@ test("Zugewinn: mehr oder weniger vereinbart als der Anspruch", () => {
   assert.deepEqual([mehr.ueberAnspruchCent, mehr.verzichtCent], [1, 0]);
   const weniger = rechne(einfach((d) => { d.vereinbart = "0,00"; }));
   assert.deepEqual([weniger.ueberAnspruchCent, weniger.verzichtCent], [0, 35_000_000]);
-  assert.match(weniger.hinweise.join(" "), /Verzicht kann eine Schenkung an Lena Sommer sein/);
+  assert.match(mehr.hinweise.join(" "), /grundsätzlich keine Schenkung.*in erster Linie um das Erbe/);
+  assert.match(weniger.hinweise.join(" "), /grundsätzlich keine Schenkung.*schon geltend gemacht/);
   bricht(() => rechne(beispiel((d) => { d.vereinbart = "320000,01"; })), /vielleicht geschenkt oder ein Verzicht/);
   bricht(() => rechne(beispiel((d) => { d.zahlungen[0].betrag = "120000,01"; })), /höher als der Ausgleich/);
   bricht(() => rechne(beispiel((d) => { d.zahlungen[0].betrag = "120000,00"; })), /bleibt nichts offen/);
@@ -137,6 +157,8 @@ test("Zugewinn: Anteile an der Grenze von 1 % und mit Verlust", () => {
   assert.deepEqual([mit("0,999999")?.nach, mit("0,999999")?.gewinnCent, mit("0,999999")?.steuerpflichtigCent], ["§ 20", 4_700_000, null]);
   assert.deepEqual([mit("1", "60000,00")?.gewinnCent, mit("1", "60000,00")?.steuerpflichtigCent], [-1_050_000, null]);
   bricht(() => rechne(anteile((z) => { z.hoechsterAnteil = "9,99"; })), /kleiner als der übertragene Anteil/);
+  // Vor 2009 erworben und unter 1 %: kein Gewinn nach § 20 EStG, sondern Abbruch
+  bricht(() => rechne(anteile((z) => { Object.assign(z, { nennbetrag: "247,00", hoechsterAnteil: "0,99" }); z.ausschluss.vor2009 = true; })), /vor dem 01\.01\.2009.*nicht zu den Kapitalerträgen.*§ 52 Abs\. 28 Satz 11/);
 });
 
 test("Zugewinn: Stundung und Rückkehr in die Zugewinngemeinschaft", () => {
@@ -170,6 +192,16 @@ test("Zugewinn: Sachen vor dem Ende, über den Jahreswechsel und mit falschen Fe
   bricht(() => rechne(einfach((d) => { d.beginn = "1957-01-01"; })), /01\.07\.1958/);
   bricht(() => rechne(einfach((d) => { d.personen.pop(); })), /genau zwei/);
   bricht(() => rechne(einfach((d) => { d.tippfehler = 1; })), /tippfehler/);
+});
+
+test("Zugewinn: Gerichtsurteile, Geschenke an Kinder und keine doppelten Hinweise", () => {
+  bricht(() => rechne(immobilie((z) => { z.vertragAm = "2027-03-14"; })), /FG Niedersachsen.*9 K 170\/24/);
+  bricht(() => rechne(immobilie((z) => { z.ausschluss.ohneAnrechnung = true; })), /FG Münster.*8 K 901\/23 E.*IX R 10\/26/);
+  bricht(() => rechne(beispiel((d) => { d.ausschluss.vermoegenVermindert = true; })), /ohne dass der andere einverstanden war.*gemeinsam an die Kinder, zählen nicht dazu/);
+  const { hinweise } = rechne(beispiel());
+  assert.equal(hinweise.filter((h) => h.includes("vor der Unterschrift")).length, 1);
+  assert.equal(hinweise.filter((h) => h.includes("nur mit Notar über")).length, 1);
+  assert.ok(hinweise.includes("Auch Immobilien (§ 311b BGB) und GmbH-Anteile (§ 15 Abs. 3 GmbHG) gehen nur mit Notar über."));
 });
 
 test("Zugewinn: Jeder Ausschluss bricht ab, jede Frage ist Pflicht", () => {

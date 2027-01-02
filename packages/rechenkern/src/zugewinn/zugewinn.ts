@@ -1,5 +1,5 @@
 /** Zugewinnausgleich zu Lebzeiten: Anspruch nach dem BGB, Schenkungsteuer (§§ 5, 29 ErbStG) und Einkommensteuer bei Zahlung mit Sachen. */
-import { type Tag, jahrVon, tag } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, tag, tagAlsText } from "../gemeinsam/datum.ts";
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, anteil, alsText, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, ladeWissen } from "../gemeinsam/wissen.ts";
@@ -113,10 +113,11 @@ function rechneAnteile(z: Anteilszahlung): Anteilszahlungsergebnis {
 const istSache = (z: Ausgleichszahlung): boolean => z.art !== "geld";
 /** Diese Quellen zeigt das Ergebnis nur, wenn der Fall vorkommt. */
 const NUR_WENN: Readonly<Record<string, (d: Zugewinndatei) => boolean>> = {
-  bgb1380: (d) => d.geschenke.length > 0, erbstg29: (d) => d.geschenke.length > 0, ao175: (d) => d.geschenke.length > 0, ao169: (d) => d.geschenke.length > 0,
+  bgb1380: (d) => d.geschenke.length > 0, erbstg29: (d) => d.geschenke.length > 0 || d.ende.durch === "scheidung", ao175: (d) => d.geschenke.length > 0, ao169: (d) => d.geschenke.length > 0,
   bgb1384: (d) => d.ende.durch === "scheidung", bgb1931: (d) => d.ende.danach === "guetertrennung",
   bgb364: (d) => d.zahlungen.some(istSache), bfhAnteile: (d) => d.zahlungen.some(istSache), bfhIrrtum: (d) => d.zahlungen.some(istSache),
-  estg17: (d) => d.zahlungen.some((z) => z.art === "gmbh-anteil"), estg32d: (d) => d.stundung === "verzinst" || d.zahlungen.some((z) => z.art === "gmbh-anteil"),
+  fgNiedersachsen: (d) => d.zahlungen.some(istSache), fgMuenster: (d) => d.zahlungen.some(istSache),
+  estg17: (d) => d.zahlungen.some((z) => z.art === "gmbh-anteil"), estg52: (d) => d.zahlungen.some((z) => z.art === "gmbh-anteil"), estg32d: (d) => d.stundung === "verzinst" || d.zahlungen.some((z) => z.art === "gmbh-anteil"),
   estg20: (d) => d.stundung === "verzinst" || d.zahlungen.some((z) => z.art === "gmbh-anteil"),
   bgb311b: (d) => d.zahlungen.some((z) => z.art === "immobilie"), gmbhg15: (d) => d.zahlungen.some((z) => z.art === "gmbh-anteil"),
   estg23: (d) => d.zahlungen.some((z) => z.art === "immobilie"), grestg3: (d) => d.zahlungen.some((z) => z.art === "immobilie"),
@@ -151,46 +152,51 @@ export function berechneZugewinnausgleich(inhalt: string, heute: Tag): Ausgleich
   const vertrag = d.ende.durch === "ehevertrag";
   const scheidungsausnahme = immobilien.some((o) => o.verkauf?.teile.some((t) => t.frei === "scheidung"));
 
+  const notarSachen = [...(immobilien.length > 0 ? ["Immobilien (§ 311b BGB)"] : []), ...(anteile.length > 0 ? ["GmbH-Anteile (§ 15 Abs. 3 GmbHG)"] : [])].join(" und ");
+  const geplant = d.ende.beendetAm > heute;
+
   const hinweise = [
     vertrag
       ? "Ein Ehevertrag gilt nur, wenn ihr beide gleichzeitig beim Notar wart (§ 1410 BGB). Vorher gibt es keinen Anspruch, und eine Zahlung davor kann eine Schenkung sein."
-      : "Eine Vereinbarung über den Ausgleich vor der Scheidung gilt nur mit Notar oder vor Gericht (§ 1378 Abs. 3 BGB).",
+      : "Eine Vereinbarung über den Ausgleich vor der Scheidung gilt nur mit Notar oder vor Gericht. Den Anspruch gibt es erst, wenn die Scheidung rechtskräftig ist (§ 1378 Abs. 3 BGB). Geld, das vorher fließt, kann zuerst eine Schenkung sein. Die Steuer darauf erlischt erst, wenn es auf den Ausgleich angerechnet wird (§ 29 Abs. 1 Nr. 3 ErbStG).",
     "Lasst Vertrag und Rechnung vor der Unterschrift von Notariat und Steuerberatung prüfen. Die Schritte lassen sich kaum zurücknehmen. Habt ihr verschiedene Interessen, braucht jeder eine eigene Beratung.",
     "Das Finanzamt kann die Rechnung nachprüfen. Hebt Verzeichnisse, Kontoauszüge und Gutachten für beide Stichtage auf. Ohne Verzeichnis des Anfangsvermögens wird vermutet, dass alles am Ende Zugewinn ist (§ 1377 Abs. 3 BGB).",
     "Ansprüche auf Renten und andere Versorgung gehören nicht in die Rechnung (§ 2 Abs. 4 VersAusglG).",
     ...(d.ende.danach === "wieder-zugewinn" ? ["Rückkehr in die Zugewinngemeinschaft: Steuerfrei bleibt der Ausgleich nur, wenn sie wirklich beendet und der Anspruch abgerechnet wird (BFH, II R 29/02). Steht der Wechsel nur auf dem Papier, kann das Finanzamt ihn als Schenkung oder Missbrauch behandeln (§ 42 AO). Der neue Zugewinn beginnt bei null, mit dem Vermögen nach dem Ausgleich."] : []),
     ...(d.ende.danach === "guetertrennung" ? ["Gütertrennung gilt auch im Todesfall: Der Erbteil nach dem Gesetz kann kleiner werden, der Pflichtteil der Kinder größer, und der steuerfreie Zugewinn beim Erben fällt weg (§§ 1371, 1931 BGB, § 5 Abs. 1 ErbStG)."] : []),
     ...(begrenzt ? ["Der Anspruch ist auf das Vermögen begrenzt, das am Ende da war (§ 1378 Abs. 2 BGB)."] : []),
-    ...(ueberAnspruchCent > 0 ? [`Ihr habt ${alsText(ueberAnspruchCent)} mehr vereinbart als den gesetzlichen Anspruch. Das kann eine Schenkung sein (R E 5.2 Abs. 2 ErbStR). Freibetrag und Steuer rechnet „schenkung“, mit allen Geschenken aus zehn Jahren.`] : []),
-    ...(verzichtCent > 0 ? [`Ihr habt ${alsText(verzichtCent)} weniger vereinbart als den gesetzlichen Anspruch. Der Verzicht kann eine Schenkung an ${zahlt} sein (R E 5.2 Abs. 1 ErbStR). Freibetrag und Steuer rechnet „schenkung“.`] : []),
+    ...(ueberAnspruchCent > 0 ? ["Mehr als der gesetzliche Anspruch: Ändert ein Ehevertrag oder ein Vertrag zur Scheidung den Ausgleich, ist das grundsätzlich keine Schenkung. Der höhere Teil kann aber eine sein, vor allem wenn es euch in erster Linie um das Erbe geht (R E 5.2 Abs. 2 ErbStR). Freibetrag und Steuer rechnet „schenkung“, mit allen Geschenken aus zehn Jahren."] : []),
+    ...(verzichtCent > 0 ? ["Weniger als der gesetzliche Anspruch: Ändert schon der Vertrag selbst den Ausgleich, ist das grundsätzlich keine Schenkung (R E 5.2 Abs. 2 ErbStR). Wer aber auf einen Anspruch verzichtet, den er schon geltend gemacht hat, kann damit etwas schenken (R E 5.2 Abs. 1 ErbStR). Freibetrag und Steuer rechnet „schenkung“."] : []),
     ...(geschenke ? ["Geschenke zählen nur, wenn sie angerechnet werden sollen. Im Zweifel gilt das für Geschenke, die größer sind als unter Eheleuten üblich (§ 1380 Abs. 1 BGB). Lasst die Anrechnung in den Vertrag schreiben."] : []),
     ...(geschenke?.aenderungBis ? ["Die alte Steuer kommt nicht von selbst zurück. Der Beschenkte beantragt beim Finanzamt, das den Bescheid geschickt hat, die Änderung (§ 29 Abs. 1 Nr. 3 ErbStG, § 175 Abs. 1 Satz 1 Nr. 2 AO). Hat ein angerechnetes Geschenk einen anderen Bescheid beeinflusst, rechnet das Programm das nicht neu."] : []),
     ...(sachen ? [
       "Bezahlen mit einer Immobilie oder Anteilen ist für die Einkommensteuer ein Verkauf, auch wenn kein Geld fließt (BFH, IX B 114/10). Die Steuer zahlt, wer überträgt, und dafür braucht er eigenes Geld.",
-      "Ein Irrtum über diese Steuer lässt sich nur in engen Ausnahmen rückgängig machen (BFH, IX R 4/23). Klärt sie vor der Unterschrift.",
+      "Ein Irrtum über diese Steuer lässt sich nur in engen Ausnahmen rückgängig machen (BFH, IX R 4/23).",
+      `Auch ${notarSachen} gehen nur mit Notar über.`,
     ] : []),
     ...(immobilien.length > 0 ? [
-      "Eine Immobilie geht nur mit Notar über (§ 311b BGB). Grunderwerbsteuer fällt unter Ehepartnern nicht an, nach der Scheidung nur dann nicht, wenn es um die Aufteilung des Vermögens geht (§ 3 Nr. 4 und 5 GrEStG).",
+      "Grunderwerbsteuer fällt unter Ehepartnern nicht an, nach der Scheidung nur dann nicht, wenn es um die Aufteilung des Vermögens geht (§ 3 Nr. 4 und 5 GrEStG).",
       "Wer die Immobilie bekommt, hat sie gekauft. Für einen späteren Verkauf beginnen neue zehn Jahre.",
       "Ein steuerpflichtiger Gewinn zählt mit allen privaten Verkäufen des Jahres zusammen. Die Steuer darauf rechnet das Programm nicht.",
     ] : []),
-    ...(anteile.length > 0 ? ["GmbH-Anteile gehen nur mit Notar über (§ 15 Abs. 3 GmbHG). Prüft im Gesellschaftsvertrag, ob die anderen zustimmen müssen."] : []),
+    ...(anteile.length > 0 ? ["Prüft im Gesellschaftsvertrag der GmbH, ob die anderen Gesellschafter zustimmen müssen."] : []),
     ...(anteile.some((a) => a.nach === "§ 17" && a.gewinnCent > 0) ? ["Der steuerpflichtige Teil ist vor dem Freibetrag nach § 17 Abs. 3 EStG gerechnet. Freibetrag und Steuer zeigt „firmenverkauf“ mit dem angerechneten Betrag als Kaufpreis, wenn er dem Wert der Anteile entspricht."] : []),
     ...(anteile.some((a) => a.nach === "§ 20" && a.gewinnCent > 0) ? ["Den Gewinn aus Anteilen unter 1 % muss der bisherige Eigentümer selbst in der Steuererklärung angeben, weil keine Bank Steuer abzieht (§ 32d Abs. 3 EStG)."] : []),
     ...(anteile.some((a) => a.gewinnCent < 0) ? ["Bei den Anteilen entsteht ein Verlust. Ob und womit er verrechnet werden darf, prüft das Programm nicht."] : []),
     ...(d.stundung === "verzinst" ? [`Zinsen auf den offenen Betrag muss ${andere} versteuern (§ 20 Abs. 1 Nr. 7 EStG) und selbst in der Steuererklärung angeben.`] : []),
     ...(d.stundung === "zinslos" ? ["Ohne Zinsen entstehen keine Kapitalerträge, und die Stundung allein ist keine Schenkung (BFH, VIII R 30/24). Legt fest, wann gezahlt wird."] : []),
     ...(d.stundung === null && offenCent > 0 && d.zahlungen.length > 0 ? [`${alsText(offenCent)} sind noch nicht geregelt. Legt fest, wann und wie sie gezahlt werden.`] : []),
-    ...(d.ende.beendetAm > heute ? ["Das Ende der Zugewinngemeinschaft ist erst geplant. Es zählt das Vermögen genau an diesem Tag. Rechne dann neu."] : []),
+    ...(geplant && vertrag ? ["Das Ende der Zugewinngemeinschaft ist erst geplant. Es zählt das Vermögen genau an diesem Tag. Rechne dann neu."] : []),
+    ...(geplant && !vertrag ? [`Die Scheidung ist noch nicht rechtskräftig. Für das Vermögen zählt trotzdem der Tag, an dem der Antrag zugestellt wird (§ 1384 BGB), hier der ${tagAlsText(d.ende.stichtag)}.${d.ende.stichtag > heute ? " Auch er ist erst geplant. Rechne nach der Zustellung neu." : ""}`] : []),
   ];
   const offeneRechtsfragen = [
     ...(schritte.some((s) => s.text.includes(" mal ")) ? [`Preise: Das Programm rechnet mit Jahreswerten, so wie die Finanzverwaltung im Erbfall (H E 5.1 (2) ErbStH). Ob zu Lebzeiten stattdessen Monatswerte zählen, ist nicht amtlich belegt.${d.preisindexEnde === null ? "" : " Der Wert am Ende kommt aus deiner Angabe und ist vorläufig, bis es den Jahreswert gibt."}`] : []),
     ...(d.ende.danach === "wieder-zugewinn" ? ["Wie lange die Gütertrennung vor der Rückkehr dauern muss, ist nicht amtlich belegt."] : []),
-    ...(d.zahlungen.some((z) => z.art !== "geld" && z.vertragAm < d.ende.beendetAm) ? ["Der Vertrag über die Sache ist älter als der Anspruch. Das Programm rechnet sie als Verkauf, weil sie erst danach übergeht. Ob es auf den Vertrag ankommt, ist nicht amtlich belegt. Zur Anrechnung auf einen künftigen Anspruch läuft ein Verfahren beim BFH (IX R 4/26)."] : []),
+    ...(d.zahlungen.some((z) => z.art !== "geld" && z.vertragAm < d.ende.beendetAm) ? ["Der Vertrag über die Sache ist älter als der Anspruch. Das Programm rechnet sie als Verkauf, weil sie erst danach übergeht. Ob es auf den Vertrag ankommt, ist nicht amtlich belegt. Bei einem Grundstück, das auf einen künftigen Anspruch angerechnet wurde, hat das FG Niedersachsen einen Kauf angenommen (9 K 170/24). Der BFH prüft das noch (IX R 4/26)."] : []),
     ...(scheidungsausnahme ? ["Scheidung: Ob die neue Ausnahme für selbst bewohnte Wohnungen (§ 23 Abs. 1 Satz 1 Nr. 1 Satz 4 EStG) auch gilt, wenn die Wohnung auf den Zugewinn angerechnet wird, hat das Finanzamt noch nicht veröffentlicht."] : []),
   ];
   return {
-    art: "zugewinn", namen: [d.personen[0].name, d.personen[1].name], ende: d.ende, geplant: d.ende.beendetAm > heute, jahr, schritte, zugewinnCent,
+    art: "zugewinn", namen: [d.personen[0].name, d.personen[1].name], ende: d.ende, geplant, jahr, schritte, zugewinnCent,
     zahlt: beteiligt ? zahlt : null, bekommt: beteiligt ? andere : null, forderungCent, begrenzt, vereinbartCent: d.vereinbart, ueberAnspruchCent, verzichtCent, geschenke, bezahltCent, offenCent,
     immobilien, anteile, hinweise, offeneRechtsfragen, nichtUnterstuetzt: ZUGEWINN_NICHT_UNTERSTUETZT,
     quellen: Object.entries(wissen.datei.quellen).filter(([id]) => (NUR_WENN[id] ?? (() => true))(d)).map(([, q]) => q),

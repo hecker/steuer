@@ -77,6 +77,7 @@
         "geschenktOderGeerbt": false,
         "ausEinbringung": false,
         "mitarbeiteranteile": false,
+        "vor2009": false,
         "eigeneAnteile": false,
         "einlageOffen": false,
         "geldAusEinlagen": false,

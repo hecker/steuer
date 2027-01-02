@@ -11,10 +11,10 @@ export const ZUGEWINN_FORMAT = "steuern-zugewinn/1";
 /** Jede Frage muss mit true oder false beantwortet sein. true bricht ab. */
 export const ZUGEWINN_AUSSCHLUESSE = {
   laeuftWeiter: "Ihr wollt ausgleichen, ohne die Zugewinngemeinschaft zu beenden. Dann entsteht nach dem Gesetz kein Anspruch, und die Zahlung ist eine Schenkung (§ 7 Abs. 1 Nr. 1 ErbStG, R E 5.2 Abs. 3 ErbStR). Dafür gibt es den Befehl „schenkung“.",
-  rueckwirkend: "Die Zugewinngemeinschaft wurde rückwirkend vereinbart, oder ein Vertrag soll auf einen früheren Tag wirken. Ein höherer Anspruch daraus kann eine Schenkung sein (R E 5.2 Abs. 2 ErbStR).",
-  abweichend: "Ein Ehevertrag ändert die Rechnung, z. B. mit einem anderen Anfangsvermögen, einer anderen Quote, einer Obergrenze oder Dingen, die nicht mitzählen (R E 5.2 Abs. 2 ErbStR).",
+  rueckwirkend: "Die Zugewinngemeinschaft wurde rückwirkend vereinbart, oder ein Vertrag soll auf einen früheren Tag wirken. Das allein ist noch keine Schenkung, ein höherer Anspruch daraus kann aber eine sein (R E 5.2 Abs. 2 ErbStR).",
+  abweichend: "Ein Ehevertrag ändert die Rechnung, z. B. mit einem anderen Anfangsvermögen, einer anderen Quote, einer Obergrenze oder Dingen, die nicht mitzählen. Das ist grundsätzlich keine Schenkung (R E 5.2 Abs. 2 ErbStR), aber das Programm rechnet nur den gesetzlichen Anspruch.",
   andererGueterstand: "Ihr lebt nicht in der deutschen Zugewinngemeinschaft, sondern z. B. in Gütergemeinschaft, in der deutsch-französischen Wahl-Zugewinngemeinschaft oder nach ausländischem Recht.",
-  vermoegenVermindert: "In den letzten zehn Jahren gab es große Geschenke an andere, Verschwendung oder Schritte zum Nachteil des anderen. Sie können zum Vermögen am Ende dazuzählen (§ 1375 Abs. 2 BGB).",
+  vermoegenVermindert: "In den letzten zehn Jahren gab es große Geschenke an andere oder Verschwendung, ohne dass der andere einverstanden war, oder Schritte, um dem anderen zu schaden. Das kann zum Vermögen am Ende dazuzählen. Geschenke mit Einverständnis, z. B. gemeinsam an die Kinder, zählen nicht dazu (§ 1375 Abs. 2 und 3 BGB).",
   gericht: "Ein Gericht soll die Zugewinngemeinschaft vorzeitig aufheben, oder ihr streitet über Werte oder den Anspruch (§§ 1381, 1385 bis 1387 BGB).",
   landwirtschaft: "Zum Vermögen gehört ein Betrieb der Land- oder Forstwirtschaft. Für ihn gilt ein anderer Wert (§ 1376 Abs. 4 BGB).",
   ausland: "Einer von euch wohnt im Ausland, oder es gibt Vermögen im Ausland.",
@@ -32,6 +32,7 @@ export const ZUGEWINN_IMMOBILIE_AUSSCHLUESSE = {
 };
 export const ZUGEWINN_ANTEILE_AUSSCHLUESSE = {
   ...ohne(VERKAUF_AUSSCHLUESSE_PRIVAT, "besondereSteuer"),
+  vor2009: "Die übertragenen Anteile oder ein Teil davon wurden vor dem 01.01.2009 erworben, und der bisherige Eigentümer hatte in den letzten fünf Jahren immer weniger als 1 %. Ein Gewinn daraus zählt nicht zu den Kapitalerträgen nach § 20 EStG, für ihn gilt noch altes Recht (§ 52 Abs. 28 Satz 11 und Abs. 31 Satz 2 EStG).",
   eigeneAnteile: "Die GmbH hält eigene Anteile.",
   einlageOffen: "Auf die übertragenen Anteile ist das Stammkapital nicht ganz eingezahlt.",
   geldAusEinlagen: VERKAUF_AUSSCHLUESSE.geldAusEinlagen,
@@ -45,7 +46,7 @@ export const ZUGEWINN_SACHE_AUSSCHLUESSE = {
   andererWert: "Was übertragen wird, ist mehr oder weniger wert als der Betrag, der dafür angerechnet wird. Dann ist es zum Teil geschenkt.",
   schulden: "Mit der Immobilie oder den Anteilen gehen Schulden über, z. B. ein Kredit, oder es gibt dafür noch eine andere Gegenleistung.",
   vorbehalt: "Der bisherige Eigentümer behält einen Nießbrauch, ein Wohnrecht oder ein Recht auf Rückgabe.",
-  ohneAnrechnung: "Im Vertrag steht kein Betrag, der angerechnet wird, sondern z. B. nur ein gegenseitiger Verzicht oder auch Unterhalt. Ob das ein Verkauf ist, prüft der BFH (Az. IX R 10/26).",
+  ohneAnrechnung: "Im Vertrag steht kein Betrag, der angerechnet wird, sondern z. B. nur ein gegenseitiger Verzicht oder auch Unterhalt, oder ein Ehevertrag legt die Sache selbst als Ausgleich fest. Beim gegenseitigen Verzicht hat das FG Münster einen Verkauf angenommen (Urteil vom 18.06.2026, 8 K 901/23 E). Der BFH prüft das noch (Az. IX R 10/26).",
 } as const;
 
 export const ZUGEWINN_NICHT_UNTERSTUETZT: readonly string[] = [

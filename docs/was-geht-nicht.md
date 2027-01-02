@@ -790,10 +790,10 @@
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
 - Ihr wollt ausgleichen, ohne die Zugewinngemeinschaft zu beenden. Dann entsteht nach dem Gesetz kein Anspruch, und die Zahlung ist eine Schenkung (§ 7 Abs. 1 Nr. 1 ErbStG, R E 5.2 Abs. 3 ErbStR). Dafür gibt es den Befehl „schenkung“.
-- Die Zugewinngemeinschaft wurde rückwirkend vereinbart, oder ein Vertrag soll auf einen früheren Tag wirken. Ein höherer Anspruch daraus kann eine Schenkung sein (R E 5.2 Abs. 2 ErbStR).
-- Ein Ehevertrag ändert die Rechnung, z. B. mit einem anderen Anfangsvermögen, einer anderen Quote, einer Obergrenze oder Dingen, die nicht mitzählen (R E 5.2 Abs. 2 ErbStR).
+- Die Zugewinngemeinschaft wurde rückwirkend vereinbart, oder ein Vertrag soll auf einen früheren Tag wirken. Das allein ist noch keine Schenkung, ein höherer Anspruch daraus kann aber eine sein (R E 5.2 Abs. 2 ErbStR).
+- Ein Ehevertrag ändert die Rechnung, z. B. mit einem anderen Anfangsvermögen, einer anderen Quote, einer Obergrenze oder Dingen, die nicht mitzählen. Das ist grundsätzlich keine Schenkung (R E 5.2 Abs. 2 ErbStR), aber das Programm rechnet nur den gesetzlichen Anspruch.
 - Ihr lebt nicht in der deutschen Zugewinngemeinschaft, sondern z. B. in Gütergemeinschaft, in der deutsch-französischen Wahl-Zugewinngemeinschaft oder nach ausländischem Recht.
-- In den letzten zehn Jahren gab es große Geschenke an andere, Verschwendung oder Schritte zum Nachteil des anderen. Sie können zum Vermögen am Ende dazuzählen (§ 1375 Abs. 2 BGB).
+- In den letzten zehn Jahren gab es große Geschenke an andere oder Verschwendung, ohne dass der andere einverstanden war, oder Schritte, um dem anderen zu schaden. Das kann zum Vermögen am Ende dazuzählen. Geschenke mit Einverständnis, z. B. gemeinsam an die Kinder, zählen nicht dazu (§ 1375 Abs. 2 und 3 BGB).
 - Ein Gericht soll die Zugewinngemeinschaft vorzeitig aufheben, oder ihr streitet über Werte oder den Anspruch (§§ 1381, 1385 bis 1387 BGB).
 - Zum Vermögen gehört ein Betrieb der Land- oder Forstwirtschaft. Für ihn gilt ein anderer Wert (§ 1376 Abs. 4 BGB).
 - Einer von euch wohnt im Ausland, oder es gibt Vermögen im Ausland.
@@ -802,7 +802,7 @@
 - Nur bei Zahlung mit Sachen: Was übertragen wird, ist mehr oder weniger wert als der Betrag, der dafür angerechnet wird. Dann ist es zum Teil geschenkt.
 - Nur bei Zahlung mit Sachen: Mit der Immobilie oder den Anteilen gehen Schulden über, z. B. ein Kredit, oder es gibt dafür noch eine andere Gegenleistung.
 - Nur bei Zahlung mit Sachen: Der bisherige Eigentümer behält einen Nießbrauch, ein Wohnrecht oder ein Recht auf Rückgabe.
-- Nur bei Zahlung mit Sachen: Im Vertrag steht kein Betrag, der angerechnet wird, sondern z. B. nur ein gegenseitiger Verzicht oder auch Unterhalt. Ob das ein Verkauf ist, prüft der BFH (Az. IX R 10/26).
+- Nur bei Zahlung mit Sachen: Im Vertrag steht kein Betrag, der angerechnet wird, sondern z. B. nur ein gegenseitiger Verzicht oder auch Unterhalt, oder ein Ehevertrag legt die Sache selbst als Ausgleich fest. Beim gegenseitigen Verzicht hat das FG Münster einen Verkauf angenommen (Urteil vom 18.06.2026, 8 K 901/23 E). Der BFH prüft das noch (Az. IX R 10/26).
 - Nur bei Zahlung mit Immobilien: Du hast gebaut, geteilt oder gekauft, um gleich wieder zu verkaufen, z. B. mit Makler oder Vorvertrag schon während der Bauzeit. Das kann ein Gewerbe sein, auch bei einem einzigen Objekt.
 - Nur bei Zahlung mit Immobilien: Du hast vor dem Verkauf umfassend saniert, umgebaut oder erweitert, um besser zu verkaufen. Das kann ein Gewerbe sein.
 - Nur bei Zahlung mit Immobilien: Du hast Land in Bauplätze aufgeteilt und erschließen lassen oder einen Bebauungsplan betrieben. Das kann ein Gewerbe sein.
@@ -822,6 +822,7 @@
 - Nur bei Zahlung mit GmbH-Anteilen: Die Anteile sind ganz oder teilweise geschenkt oder geerbt (§ 17 Abs. 2 Satz 5 EStG).
 - Nur bei Zahlung mit GmbH-Anteilen: Die Anteile kamen aus einer Einbringung oder Umwandlung, z. B. Anteile an einer Holding, in die eine GmbH eingebracht wurde. Dafür gilt § 22 UmwStG, siehe den Befehl „anteilstausch“.
 - Nur bei Zahlung mit GmbH-Anteilen: Die Anteile kamen verbilligt vom Arbeitgeber, oder der Gewinn kann Arbeitslohn sein.
+- Nur bei Zahlung mit GmbH-Anteilen: Die übertragenen Anteile oder ein Teil davon wurden vor dem 01.01.2009 erworben, und der bisherige Eigentümer hatte in den letzten fünf Jahren immer weniger als 1 %. Ein Gewinn daraus zählt nicht zu den Kapitalerträgen nach § 20 EStG, für ihn gilt noch altes Recht (§ 52 Abs. 28 Satz 11 und Abs. 31 Satz 2 EStG).
 - Nur bei Zahlung mit GmbH-Anteilen: Die GmbH hält eigene Anteile.
 - Nur bei Zahlung mit GmbH-Anteilen: Auf die übertragenen Anteile ist das Stammkapital nicht ganz eingezahlt.
 - Nur bei Zahlung mit GmbH-Anteilen: Die GmbH hat Einlagen zurückgezahlt, das Kapital herabgesetzt oder wird aufgelöst (§ 17 Abs. 4 EStG).

@@ -15,7 +15,8 @@ Der Befehl rechnet, was nach dem Gesetz auszugleichen ist, und zeigt die Folgen 
 
 - **Anspruch:** Jeder rechnet Vermögen am Ende minus Vermögen am Anfang. Wer mehr dazugewonnen hat, schuldet dem anderen die Hälfte des Unterschieds in Geld ([§§ 1373 bis 1378 BGB](https://www.gesetze-im-internet.de/bgb/__1378.html)).
 - **Keine Schenkung:** Dieser Anspruch löst keine Schenkungsteuer aus ([§ 5 Abs. 2 ErbStG](https://www.gesetze-im-internet.de/erbstg_1974/__5.html)). Das gilt nur, wenn die Zugewinngemeinschaft wirklich endet.
-- **Wo das aufhört:** Ein Ausgleich ohne Ende der Zugewinngemeinschaft ist eine Schenkung. Mehr als der gesetzliche Anspruch kann eine sein, auch durch einen rückwirkenden Beginn oder ein anderes Anfangsvermögen. Ein Verzicht kann eine an den anderen sein (R E 5.2 im [Erbschaftsteuer-Handbuch](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-5/inhalt.html)).
+- **Wo das aufhört:** Ein Ausgleich ohne Ende der Zugewinngemeinschaft ist eine Schenkung. Ändert ein Ehevertrag oder ein Vertrag zur Scheidung den Ausgleich, ist das grundsätzlich keine. Ein höherer Betrag kann aber eine sein, soweit es in erster Linie um das Erbe geht. Auch der Verzicht auf einen schon geltend gemachten Anspruch kann eine sein (R E 5.2 im [Erbschaftsteuer-Handbuch](https://erbsth.bundesfinanzministerium.de/erbsth/2020/A-ErbStG-ErbStDV-BewG/ErbStG/I-Steuerpflicht/Paragraf-5/inhalt.html)).
+- **Geld vorab:** Vor dem Ende der Zugewinngemeinschaft gibt es keinen Anspruch, bei der Scheidung also nicht vor der Rechtskraft. Geld, das vorher fließt, kann zuerst eine Schenkung sein. Die Steuer darauf erlischt erst mit der Anrechnung (§ 29 Abs. 1 Nr. 3 ErbStG).
 - **Gütertrennung und wieder zurück:** Das ist möglich, wenn die Zugewinngemeinschaft wirklich beendet und der Anspruch abgerechnet wurde (BFH, II R 29/02). Wie lange die Gütertrennung dauern muss, ist nicht amtlich belegt.
 - **Sachen statt Geld:** Wer mit einer Immobilie oder mit Anteilen bezahlt, verkauft sie aus Sicht der Einkommensteuer. Der Preis ist der Betrag, der damit erledigt ist (BFH, IX B 114/10).
 - **Notar:** nötig für den Ehevertrag ([§ 1410 BGB](https://www.gesetze-im-internet.de/bgb/__1410.html)), für eine Vereinbarung zum Ausgleich vor der Scheidung (oder vor Gericht, § 1378 Abs. 3 BGB), für Immobilien (§ 311b BGB) und für GmbH-Anteile (§ 15 GmbHG).
@@ -90,7 +91,7 @@ Jede Zahlung hat `art` und `betrag`, den Betrag, der damit vom Anspruch erledigt
 | Feld | Bedeutung |
 | --- | --- |
 | `gesellschaft`, `stammkapital`, `nennbetrag` | GmbH oder UG, ihr Stammkapital und der Nennbetrag der übertragenen Anteile |
-| `hoechsterAnteil` | höchster Anteil des bisherigen Eigentümers in den letzten fünf Jahren, in Prozent, z. B. `"10"`. Ab 1 % gilt § 17 EStG, darunter § 20 EStG |
+| `hoechsterAnteil` | höchster Anteil des bisherigen Eigentümers in den letzten fünf Jahren, in Prozent, z. B. `"10"`. Ab 1 % gilt § 17 EStG, darunter § 20 EStG. Anteile unter 1 % aus der Zeit vor 2009 brechen ab, für sie gilt altes Recht ([§ 52 Abs. 28 EStG](https://www.gesetze-im-internet.de/estg/__52.html)) |
 | `anschaffungskosten`, `kosten` | nur für die übertragenen Anteile |
 | `vertragAm`, `uebergangAm` | Tag beim Notar und Tag des Übergangs |
 | `ausschluss` | Fragen aus `ZUGEWINN_SACHE_AUSSCHLUESSE` und `ZUGEWINN_ANTEILE_AUSSCHLUESSE` |
@@ -99,6 +100,7 @@ Mit Aktien, Fonds, Krypto und anderen Sachen rechnet das Programm nicht.
 
 ## So rechnet das Programm
 
+- **Geschenke an andere:** Gemeinsame Geschenke, z. B. an die Kinder, ändern nichts. Nur Geschenke ohne Einverständnis des anderen brechen ab (§ 1375 Abs. 2 und 3 BGB).
 - **Preise:** Anfangsvermögen und `dazu` werden mit dem Jahreswert des Verbraucherpreisindex auf das Ende umgerechnet (H E 5.1 (2) ErbStH). Ob zu Lebzeiten Monatswerte zählen, ist offen.
 - **Nie unter null:** Wer Vermögen verloren hat, hat einen Zugewinn von null.
 - **Grenze:** Der Anspruch ist nie höher als das Vermögen des Zahlenden am `stichtag` (§ 1378 Abs. 2 BGB).
@@ -106,4 +108,4 @@ Mit Aktien, Fonds, Krypto und anderen Sachen rechnet das Programm nicht.
 - **Immobilie:** Gewinn, zehn Jahre und eigene Nutzung wie bei `immobilienverkauf`. Wer sie bekommt, hat sie gekauft, und für ihn beginnen neue zehn Jahre. Grunderwerbsteuer fällt zwischen Ehepartnern nicht an (§ 3 Nr. 4 und 5 GrEStG).
 - **Anteile:** `betrag` minus Anschaffungskosten und Kosten. Nach § 17 EStG sind 60 % davon steuerpflichtig, vor dem Freibetrag.
 - **Sachen und abweichender Betrag:** Weicht `vereinbart` vom Anspruch ab und wird mit Sachen bezahlt, bricht das Programm ab. Der Preis ist dann unklar.
-- **Sachen vor dem Anspruch oder gegen Verzicht:** bricht ab. Dazu laufen Verfahren beim BFH (IX R 4/26 und IX R 10/26).
+- **Sachen vor dem Anspruch oder gegen Verzicht:** bricht ab. Die Finanzgerichte haben beides als Kauf oder Verkauf behandelt (FG Niedersachsen, 9 K 170/24, und [FG Münster, 8 K 901/23 E](https://nrwe.justiz.nrw.de/fgs/muenster/j2026/8_K_901_23_E_Urteil_20260618.html)). Der BFH prüft das noch (IX R 4/26 und IX R 10/26).

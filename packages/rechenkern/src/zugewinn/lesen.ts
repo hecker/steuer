@@ -42,7 +42,7 @@ function leseGeschenk(l: HoldingLeser, namen: readonly string[], beginn: Tag, st
 /** Eine Sache, die auf einen noch nicht entstandenen Anspruch angerechnet wird, rechnet das Programm nicht. */
 function pruefeTage(l: HoldingLeser, vertragAm: Tag, uebergangAm: Tag, ende: Zugewinndatei["ende"]): void {
   if (uebergangAm < vertragAm) l.melde("„uebergangAm“ liegt vor „vertragAm“.");
-  if (uebergangAm < ende.beendetAm || (ende.durch === "ehevertrag" && vertragAm < ende.beendetAm)) l.melde(`Nicht unterstützt: Die Übertragung liegt vor dem Ende der Zugewinngemeinschaft am ${tagAlsText(ende.beendetAm)}. Der Anspruch ist dann noch nicht entstanden. Ob das schon ein Verkauf ist, prüft der BFH (Az. IX R 4/26), und es kann eine Schenkung sein. ${BERATUNG}`);
+  if (uebergangAm < ende.beendetAm || (ende.durch === "ehevertrag" && vertragAm < ende.beendetAm)) l.melde(`Nicht unterstützt: Die Übertragung liegt vor dem Ende der Zugewinngemeinschaft am ${tagAlsText(ende.beendetAm)}. Der Anspruch ist dann noch nicht entstanden. Das FG Niedersachsen hat eine solche Anrechnung bei einem Grundstück als Kauf behandelt (Urteil vom 16.03.2026, 9 K 170/24). Der BFH prüft das noch (Az. IX R 4/26). Außerdem kann es zuerst eine Schenkung sein. ${BERATUNG}`);
 }
 
 function leseImmobilie(l: HoldingLeser, betrag: Cent, ende: Zugewinndatei["ende"], heute: Tag): Immobilienzahlung {
@@ -121,7 +121,7 @@ export function leseZugewinnausgleich(inhalt: string, heute: Tag): Zugewinndatei
     if (z.objekteInFuenfJahren > grenze) l.melde(`Nicht unterstützt: ${z.objekteInFuenfJahren} Objekte in fünf Jahren. Mehr als ${grenze} gelten in der Regel als gewerblicher Grundstückshandel (BMF-Schreiben vom 26.03.2004, Tz. 5). ${BERATUNG}`);
     if (z.objekteInFuenfJahren < immobilien.length) l.melde(`„objekteInFuenfJahren“ ist ${z.objekteInFuenfJahren}, in der Datei stehen aber schon ${immobilien.length}. Sie zählen mit.`);
   }
-  if (summe(zahlungen.filter((z) => z.art === "gmbh-anteil").map(() => 1)) > 1) l.melde("Nicht unterstützt: mehrere Übertragungen von GmbH-Anteilen.");
+  if (zahlungen.filter((z) => z.art === "gmbh-anteil").length > 1) l.melde("Nicht unterstützt: mehrere Übertragungen von GmbH-Anteilen.");
   pruefeAusschluesse(l, ZUGEWINN_AUSSCHLUESSE);
   l.unbekannteFelder();
   if (fehler.length > 0) throw new SteuernFehler([...new Set(fehler)]);
