@@ -258,7 +258,11 @@ test('weniger Bewegung', async ({ page }) => {
   await start(page)
   const alles = () => figur(page).locator('svg').evaluate((e) => e.innerHTML)
   const vorher = await alles()
-  if (!istHandy()) await page.mouse.move(300, 600, { steps: 10 })
+  if (!istHandy()) {
+    await aufStapel(page)
+    await page.waitForTimeout(300)
+    expect(await alles()).toBe(vorher)
+  }
   await rolle(page, 300)
   await page.waitForTimeout(500)
   await rolle(page, -300)
@@ -268,4 +272,37 @@ test('weniger Bewegung', async ({ page }) => {
   // Die nächste Rechnung erscheint ohne Übergang.
   await tippe(page)
   expect(await drehungen(page)).toMatchObject({ wechsel: 1, kanten: 0, bewegt: 1 })
+})
+
+/** Ein hoher Stapel abseits des Glases und die beiden, auf denen Glas und Deckel stehen. */
+const stapel = (page: Page) => page.locator('.tresen [data-t=turm][data-ort^="-2 2 "]')
+const orte = (page: Page) => page.locator('.tresen [data-t=turm]').evaluateAll((g) => g.map((t) => [...t.querySelectorAll('[data-d]')].map((d) => d.getAttribute('transform') ?? '')))
+const hub = async (page: Page) => Number(/ (-?[\d.]+)\)/.exec((await stapel(page).locator('[data-d]').last().getAttribute('transform'))!)![1])
+const aufStapel = async (page: Page) => {
+  const b = (await stapel(page).locator('[data-d]').first().boundingBox())!
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 10 })
+}
+
+test('Stapel fächert unter dem Zeiger auf und legt sich wieder', async ({ page }) => {
+  test.skip(istHandy(), 'keine Maus')
+  await start(page)
+  const vorher = await hub(page), fest = page.locator('.tresen [data-fest]')
+  const lage = () => page.locator('h1, .start').evaluateAll((e) => e.map((x) => JSON.stringify(x.getBoundingClientRect())))
+  const text = await lage(), unterGlas = await fest.evaluateAll((e) => e.map((x) => x.innerHTML))
+  await aufStapel(page)
+  await expect.poll(() => hub(page)).toBeLessThan(vorher - 30)
+  await expect(fest).toHaveCount(2)
+  expect(await fest.evaluateAll((e) => e.map((x) => x.innerHTML))).toEqual(unterGlas)
+  expect(await lage()).toEqual(text)
+  // Steht der Zeiger still, kommt auch der Tresen zur Ruhe.
+  await page.waitForTimeout(1_500)
+  const still = await orte(page)
+  await page.waitForTimeout(300)
+  expect(await orte(page)).toEqual(still)
+  await page.mouse.move(5, 5)
+  await expect.poll(() => hub(page)).toBe(vorher)
+  // Der Deckel am Glas hat sich dabei nicht gedreht, ein Klick dreht ihn weiter.
+  await keine(page)
+  await tippe(page)
+  await genau(page, 1)
 })
