@@ -288,7 +288,7 @@ test("Text aus dem Auszug: keine Steuerzeichen in der Ausgabe, keine Wirkung", (
 
 test("Falsche Dateien und falscher Aufruf", () => {
   const mit = (datei: string) => cli("konto", BUCHUNGEN, "--auszug", datei);
-  for (const [name, inhalt, muster] of [["a.zip", "PK\u0003\u0004x", /ZIP/], ["a.pdf", "%PDF-1.7", /PDF/], ["a.sta", ":20:START", /MT940/], ["a.csv", "a;b", /docs\/kontoabgleich\.md/], ["leer.xml", "", /leer/]] as const) {
+  for (const [name, inhalt, muster] of [["a.zip", "PK\u0003\u0004x", /ZIP/], ["a.pdf", "%PDF-1.7", /PDF/], ["a.sta", ":20:START", /Das Konto fehlt/], ["a.csv", "a;b", /docs\/kontoabgleich\.md/], ["leer.xml", "", /leer/]] as const) {
     const { status, stdout, stderr } = mit(schreibe(name, inhalt));
     assert.deepEqual([status, stdout], [1, ""], name);
     assert.match(stderr, muster);

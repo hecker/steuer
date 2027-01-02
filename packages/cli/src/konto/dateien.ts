@@ -5,6 +5,7 @@ import { KEINE_ANGABEN, type Kontoabgleich, type Kontoangaben, type Kontoauszug,
 import { Lesefehler, ausFreigabe, eingabepfad } from "@steuern/umgebung";
 import { leseCamt } from "./camt.ts";
 import { leseCsv } from "./csv.ts";
+import { leseMt940 } from "./mt940.ts";
 import { istXlsx, leseXlsx } from "./xlsx.ts";
 import { HOECHSTENS_ZWECK, saeubere, zuLang } from "./text.ts";
 
@@ -66,7 +67,7 @@ function auszuege(datei: string, angaben: Kontoangaben): Kontoauszug[] {
   }
   if (anfang.startsWith("PK\u0003\u0004")) throw new SteuernFehler(`${quelle}: Das ist eine ZIP-Datei. Bitte zuerst entpacken und die Dateien darin angeben.`);
   if (anfang.startsWith("%PDF")) throw new SteuernFehler(`${quelle}: PDF wird nicht gelesen. Bitte bei der Bank als CAMT.053, CSV oder Excel herunterladen. Gibt es nur ein PDF, lass es in eine Datei übertragen, die das Programm prüft. Anleitung: docs/auszugsdatei.md`);
-  if (/^(\{1:|:20:)/.test(anfang)) throw new SteuernFehler(`${quelle}: Das sieht nach MT940 aus und wird nicht unterstützt. Bitte bei der Bank als CAMT.053, CSV oder Excel herunterladen.`);
+  if (/^(\{1:|:20:)/.test(anfang)) return leseMt940(inhalt, quelle);
   if (anfang.startsWith("<")) return leseCamt(utf8(inhalt, quelle), quelle);
   if (anfang.startsWith("{")) return [ausJson(utf8(inhalt, quelle), quelle)];
   if (angaben.csv === null) {

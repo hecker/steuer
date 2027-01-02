@@ -15,7 +15,7 @@ Mehrere Auszüge gehen zusammen: `--auszug` für jede Datei wiederholen. Mit `--
 - **Excel** (`.xlsx`) geht genauso, wenn die Bank die Datei so anbietet, siehe [Excel beschreiben](#excel-beschreiben).
 - **Nur ein PDF,** z. B. von der Kreditkarte? Lass es in eine [Auszugsdatei](auszugsdatei.md) übertragen. Das Programm prüft, ob sie aufgeht.
 - **Qonto oder Stripe?** `pnpm abruf` holt Umsätze und Belege auf deinen Befehl, siehe [Abruf](abruf.md).
-- MT940 geht noch nicht.
+- **MT940** geht, wenn es nichts Neueres gibt. Das ist das alte Format der Banken, die Datei endet oft auf `.sta`. Seit November 2025 ist CAMT.053 der Standard. MT942 mit den Umsätzen des Tages geht nicht. Mit echten Dateien einer Bank haben wir MT940 noch nicht ausprobiert, die Kontostände prüft das Programm aber bei jedem Auszug. Fehlt eine Nummer zwischen zwei Auszügen, kommt ein Hinweis.
 
 Leg die Dateien in deinen Ordner außerhalb dieses Projekts und ändere sie nicht. Unterlagen, die für die Steuer wichtig sind, musst du aufbewahren ([§ 147 AO](https://www.gesetze-im-internet.de/ao_1977/__147.html)).
 
@@ -147,7 +147,7 @@ Trag wenn möglich `anfang` und `ende` ein. Dann fällt auf, wenn ein Betrag feh
 Das Programm bricht ab, statt zu raten, wenn in einer Spalte, die du nennst,
 
 - eine Formel oder ein Fehler wie `#WERT!` steht,
-- Tage oder Beträge teils echt und teils Text sind. So sieht eine falsch geöffnete CSV aus,
+- Tage oder Beträge teils echt und teils Text sind. So sieht eine falsch geöffnete CSV aus. Auch vorgemerkte Umsätze zählen hier mit, wenn dort ein Tag steht,
 - ein Betrag mehr als zwei Stellen nach dem Komma hat oder Excel ihn mit einem Zusatz, als Uhrzeit oder in Tausend zeigt, z. B. `$`, `%` oder `S`,
 - Zellen verbunden sind.
 
@@ -170,6 +170,7 @@ Ausgeblendete Zeilen zählen mit, das Ergebnis nennt ihre Anzahl. Dateien mit Ma
 Geprüft am 31.12.2026.
 
 - CAMT.053: Deutsche Kreditwirtschaft, [Anlage 3 zum DFÜ-Abkommen](https://www.ebics.de/de/datenformate), Version 26.11 vom 09.04.2026, Kapitel 7 (Version 08). Für Version 02: [Anlage 3, Version 3.5](https://www.postbank.de/dam/postbank/pdf/firmenkunden/Postbank-DFUe-Spezifikationen-Anlage-3-20211121.pdf), Teil 4.
+- MT940: Deutsche Kreditwirtschaft, [Anlage 3 zum DFÜ-Abkommen, Version 3.5](https://www.postbank.de/dam/postbank/pdf/firmenkunden/Postbank-DFUe-Spezifikationen-Anlage-3-20211121.pdf) vom 21.11.2021, Teil 5.
 - CSV: [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180). Spalten legt jede Bank selbst fest.
 - Excel: [ECMA-376, Office Open XML](https://ecma-international.org/publications-and-standards/standards/ecma-376/), Teil 1, Kapitel 18. Ausprobiert mit selbst gebauten Dateien, nicht mit der Datei einer Bank.
 - Einen Abgleich in genau dieser Form schreibt kein Gesetz vor. Er hilft, vollständig und richtig aufzuzeichnen ([§ 146 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__146.html), [§ 22 UStG](https://www.gesetze-im-internet.de/ustg_1980/__22.html)).

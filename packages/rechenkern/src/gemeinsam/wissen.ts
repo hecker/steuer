@@ -55,6 +55,7 @@ import ausschuettung2027 from "../../wissen/2027/ausschuettung.json" with { type
 import fahrzeug2027 from "../../wissen/2027/fahrzeug.json" with { type: "json" };
 import darlehen2027 from "../../wissen/2027/darlehen.json" with { type: "json" };
 import buecher2027 from "../../wissen/2027/buecher.json" with { type: "json" };
+import datev2027 from "../../wissen/2027/datev.json" with { type: "json" };
 import ebilanz2027 from "../../wissen/2027/ebilanz.json" with { type: "json" };
 import beteiligungswechsel2027 from "../../wissen/2027/beteiligungswechsel.json" with { type: "json" };
 import firmenverkauf2027 from "../../wissen/2027/firmenverkauf.json" with { type: "json" };
@@ -274,6 +275,8 @@ export const wissensdateien: readonly Wissensdatei[] = [
   { ...abgabe2027, jahr: 2025 }, { ...abgabe2027, jahr: 2026 }, abgabe2027,
   // Buchführungspflichten sind für alle drei Jahre gleich. Acht Jahre für Belege gelten seit 2025.
   { ...buecher2027, jahr: 2025 }, { ...buecher2027, jahr: 2026 }, buecher2027,
+  // Das Format ist für alle drei Jahre gleich.
+  { ...datev2027, jahr: 2025 }, { ...datev2027, jahr: 2026 }, datev2027,
   // Eine Datei für alle Steuerjahre: Abweichungen für 2020 bis 2024 stehen dort mit der Jahreszahl im Namen (Art. 97 § 36 EGAO).
   ...[2020, 2021, 2022, 2023, 2024, 2025].map((jahr) => ({ ...verspaetung2026, jahr })), verspaetung2026,
   // Das Jahr der Auflösung. Das Recht ist 2026 und 2027 gleich, die Steuersätze stehen je Jahr des Endes darin.
@@ -360,7 +363,7 @@ const AUFGABEN: Readonly<Record<string, string>> = {
   vorjahr: "Vorjahr übernehmen",
   uebersicht: "Übersicht aller Fristen",
   anmeldung: "Anmeldung beim Finanzamt",
-  buecher: "Journal und Konten",
+  buecher: "Journal und Konten", datev: "Buchungsstapel im DATEV-Format",
   vermietung: "Anlage V", immobilienkauf: "Immobilienkauf",
   ausland: "Einkünfte aus dem Ausland",
   verspaetung: "Verspätete Steuererklärung",

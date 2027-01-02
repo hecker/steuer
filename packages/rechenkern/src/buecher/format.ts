@@ -166,5 +166,5 @@ export const BUECHER_NICHT_UNTERSTUETZT: readonly string[] = [
   "Eigene Blätter je Kunde, Lieferant oder Bankkonto. Offene Rechnungen und Geld stehen je auf einem Konto",
   "Umsatzsteuer ohne „kennzahlen“ der Voranmeldung und beim festgesetzten Betrag für das Jahr: Steuer und Vorsteuer einzeln. Verglichen ist dann nur die Summe, und zwei Fehler können sich aufheben. Mit „kennzahlen“ bleiben nur Fehler verborgen, die sich in derselben Kennzahl aufheben. Zahlungen einer Holding je Zeitraum, denn ihre Datei nennt nur das Jahr. Ob eine Meldung beim Finanzamt ankam, sieht das Programm nicht",
   "Festschreiben, Protokoll der Änderungen und Verfahrensdokumentation. Die Dateien lassen sich jederzeit ändern",
-  "Export für ein Buchhaltungsprogramm oder die Prüfsoftware des Finanzamts. Journal und Konten gibt es mit „--tabelle“ als Excel-Datei oder CSV",
+  "Export für ein Buchhaltungsprogramm oder die Prüfsoftware des Finanzamts. Für die Steuerkanzlei gibt es „datev“. Journal und Konten gibt es mit „--tabelle“ als Excel-Datei oder CSV",
 ];

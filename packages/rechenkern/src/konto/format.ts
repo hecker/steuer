@@ -29,6 +29,8 @@ export interface Kontoauszug {
   konto: string;
   /** Laufende Nummer, ordnet mehrere Auszüge vom selben Tag */
   nummer: number | null;
+  /** Nummer auf dem Auszug ohne Blatt, nur bei MT940. Dort fällt damit auf, wenn eine fehlt. */
+  auszugsnummer?: number;
   von: Tag;
   bis: Tag;
   /** false: von und bis sind nur der erste und der letzte Umsatz */

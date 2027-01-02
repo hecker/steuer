@@ -267,7 +267,7 @@ function vergleiche(): Vergleich[] {
     // Die Hinweise zum Anteilstausch hängen am heutigen Tag, siehe tausch.test.ts.
     if (JSON.parse(inhalt).format.startsWith("steuern-anteilstausch")) return [];
     // Ergänzen nur die Buchungsdatei oder haben in der App keine Seite.
-    if (/^(depotangaben|steuern-(abschluss|vermietung|vermietungen|krypto|aktienvergleich|finanzierungsvergleich|auszahlungsvergleich|immobilienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-r|anlage-av|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|immobilienverkauf|zugewinn|wegzug|immobilienkauf|offenlegung|ausschuettung|darlehen|verspaetet|eignung|vorjahr|akte|pruefung|stand|belege|feststellung|ausland))\//.test(JSON.parse(inhalt).format)) return [];
+    if (/^(depotangaben|datevangaben|steuern-(abschluss|vermietung|vermietungen|krypto|aktienvergleich|finanzierungsvergleich|auszahlungsvergleich|immobilienvergleich|altersvorsorgedepot|einkommensteuer|bescheid|anlage-n|anlage-r|anlage-av|anlage-kap|schenkung|erbfall|gewerbesteuer|vorauszahlungen|auskunft|anmeldung|aufgabe|liquidation|firmenverkauf|beteiligungswechsel|lohn|lohnsteuer|immobilienverkauf|zugewinn|wegzug|immobilienkauf|offenlegung|ausschuettung|darlehen|verspaetet|eignung|vorjahr|akte|pruefung|stand|belege|feststellung|ausland))\//.test(JSON.parse(inhalt).format)) return [];
     if (JSON.parse(inhalt).format.startsWith("steuern-holding")) return [{ seite: `/datei?${suche}`, befehl: ["holding", voll], ids: [] }];
     const { buchhaltung } = leseBuchhaltung(inhalt);
     const ids = buchhaltung.buchungen.map((b) => b.id);
