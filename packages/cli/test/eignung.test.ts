@@ -209,3 +209,10 @@ test("Eignung: falsche Aufrufe", () => {
   assert.equal(cli("eignung", "--thema", "pacht").status, 1);
   assert.match(cli("eignung", "--ja", "fahrzeug-0000").stderr, /gehören dieselben Themen/);
 });
+
+test("„Lohnt sich das?“: Schritt 1 nennt Vergleiche mit Befehl und Fragen ohne Vergleich", () => {
+  const { stdout } = cli("eignung");
+  assert.match(stdout, /Ferienwohnung privat, in einer GbR, einer UG oder GmbH: pnpm steuern ferienwohnungsvergleich\n   Fragen wie: .*\n   Passt, wenn: .*\n   Das ändert das Ergebnis am ehesten:\n   - /);
+  assert.match(stdout, /Keinen Vergleich gibt es für:\n   - Selbstständig bleiben .* Stattdessen: .*--thema euer[^]*jede andere Frage dieser Art/);
+  assert.doesNotMatch(cli("eignung", "--thema", "euer").stdout, /Keinen Vergleich/);
+});

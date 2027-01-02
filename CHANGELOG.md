@@ -20,6 +20,7 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 
 **Korrekturen an Teilen, die noch nicht freigegeben sind**
 
+- **Ferienwohnung im Vergleich:** Eine geerbte Wohnung mit Kredit bricht nicht mehr ab. Schulden aus dem Erbe sind keine Gegenleistung (BMF vom 14.03.2006, Tz. 1 und 23). Die Ausgabe nennt jetzt den angenommenen Verkaufspreis, den nötigen Antrag auf das Teileinkünfteverfahren und warum eine Kippgrenze erst ab einem Betrag beginnt. Beträge ändern sich nicht
 - **`abgabe` verschluckte Hinweise und offene Punkte.** Betroffen sind nur Stände nach 0.1.0. Hast du mit einem Ja abgegeben, prüf noch einmal:
   - Bei allen Dateiarten stehen jetzt alle Hinweise und offenen Punkte der Rechnung in der Ausgabe. Vorher fehlten sie z. B. bei Anlage V, N und KAP, Krypto, `gmbh`, `holding`, Feststellung und Offenlegung.
   - **Krypto, auch in `est`:** Ging nur ein Teil eines Bestands aus mehreren Käufen in eine andere Wallet, kam trotzdem ein Ja. Jetzt kommt ein Nein, bis du die Reihenfolge einmal oben in der Datei mit `"aeltesteBestaetigt": true` bestätigst. Die Rechnung selbst ist gleich.
@@ -81,6 +82,7 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - **Nicht dabei:** gemeinsam mit anderen als dem Ehepartner eine gemietete Wohnung untervermieten, Verlust bei nur vorübergehender Vermietung, Ausland und Denkmal
 - **Betrieb und Ferienwohnung in einer Voranmeldung und einer Jahreserklärung:** Für die Umsatzsteuer ist beides ein Unternehmen (§ 2 Abs. 1 UStG). In der Buchungsdatei von Einzelunternehmen und freien Berufen markiert `"bereich": "vermietung"` die Buchungen der Wohnung. `ustva` und `ust-jahr` rechnen alles zusammen, auch die Grenze für Kleinunternehmer, und nennen den Teil der Vermietung. `euer` und `datev` zählen nur den Betrieb. `euer` und `ustva` nennen die Buchungen und Summen der Vermietung, damit keine fehlt. Dafür braucht jede Zahlung der Umsatzsteuer das neue Feld `davonVermietung`. Mehr in [Buchungsdatei](https://github.com/hecker/steuer/blob/main/docs/buchungsdatei.md#betrieb-und-ferienwohnung-bereich)
 - **Ferienwohnung privat, in einer GbR, einer UG oder GmbH** (ab 2027): `ferienwohnungsvergleich <datei>` rechnet alle vier Wege bis zum Verkauf, vor dem Kauf oder wenn die Wohnung euch schon gehört. Anleitung: [Ferienwohnungsvergleichsdatei](https://github.com/hecker/steuer/blob/main/docs/ferienwohnungsvergleichsdatei.md).
+- **Fragen in normalen Worten:** „Lohnt sich das?“, „Privat oder Firma?“, „Was ist günstiger?“ `eignung` nennt dazu den passenden Vergleich mit den Angaben, die das Ergebnis am ehesten ändern, im Terminal und über den MCP-Server. Für häufige Fragen ohne Vergleich steht das dort auch, z. B. GmbH oder Einzelunternehmen
   - **Ergebnis:** was mit deinen Zahlen mehr übrig lässt und aus welchen Posten der Unterschied kommt. Es ist keine Empfehlung
   - **Kippgrenze:** ab welchen Einnahmen und bei wie vielen Jahren ein anderer Weg mehr übrig lässt als privat, auch wenn es keine oder mehrere Grenzen gibt
   - **Ganz geschenkt oder geerbt:** geht mit Kaufvertrag, Kosten und Abschreibung des Vorgängers

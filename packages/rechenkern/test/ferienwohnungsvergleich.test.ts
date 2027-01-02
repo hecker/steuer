@@ -362,7 +362,7 @@ test("Ferienwohnung: Der Verlust der Anteile zählt ab 1 % und nur mit anderen E
   // 0,99 %: 15.841,60 × 60 % × 40 % = 3.801,98, und 158,40 fehlen
   const knapp = rechne(zwei("99,01", "0,99"));
   assert.deepEqual(zahlen(knapp, "gmbh").anteilsverlust, { verlustCent: 1_600_000, gespartCent: 380_198, nichtGerechnetCent: 15_840 });
-  assert.match(knapp.ergebnis.join(" "), /UG und GmbH: Ihr bekommt am Ende weniger zurück.*nicht für alle eingerechnet, weil jemand weniger als 1 %/);
+  assert.match(knapp.ergebnis.join(" "), /UG und GmbH: [^.]+ hat weniger als 1 % der Anteile\. Die Regel für größere Anteile \(§ 17 EStG\) gilt dort nicht/);
 
   const ohne = rechne({ verkauf: { wertentwicklung: "0" }, verlusteVerrechenbar: false });
   assert.deepEqual([zahlen(ohne, "gmbh").anteilsverlust, zahlen(ohne, "gmbh").plusCent], [{ verlustCent: 1_600_000, gespartCent: 0, nichtGerechnetCent: 1_600_000 }, -1_600_000]);
@@ -435,4 +435,41 @@ test("Ferienwohnung: Die Kippgrenze sagt, warum die Suche endet, und findet eine
   const d = { einnahmen: { gaeste: 4_000_000, davon19: 0, entwicklung: 0 }, kosten: { gaeste: { netto: 0, umsatzsteuer: 0 } } } as unknown as Ferienwohnungsvergleichsdatei;
   const abstand = (x: Ferienwohnungsvergleichsdatei): number | null => (x.einnahmen.gaeste < 125_000 ? null : x.einnahmen.gaeste <= 150_000 ? 1 : -1);
   assert.deepEqual(sucheNachEinnahmen(d, abstand, 1e12), [{ von: 125_000, bis: 150_000, mehrAls: 1 }, { von: 150_100, bis: 16_000_000, mehrAls: -1 }] satisfies Abschnitt[]);
+});
+
+test("Ferienwohnung geerbt mit Restschuld: Der Kredit aus dem Erbe ist keine Gegenleistung", () => {
+  // BMF vom 14.03.2006, Tz. 1 und 23: dieselben Zahlen wie mit eigenem Kauf und demselben Kredit
+  const geerbt = rechne(bestand({ erwerb: "erbschaft" }));
+  assert.deepEqual(geerbt.wege.map((w) => w.zahlen), rechne(bestand()).wege.map((w) => w.zahlen));
+  assert.match(geerbt.hinweise.join(" "), /Ein Kredit, der zum Erbe gehört, ändert daran nichts/);
+  assert.doesNotMatch(rechne({ ...bestand({ erwerb: "erbschaft" }), kredit: ohneKredit }).hinweise.join(" "), /Kredit, der zum Erbe/);
+  assert.doesNotMatch(rechne(bestand({ erwerb: "schenkung" })).hinweise.join(" "), /Kredit, der zum Erbe/);
+  assert.match(FEWO_VERGLEICH_AUSSCHLUESSE.teilweiseGeschenktOderGeerbt, /bei einer Schenkung einen übernommenen Kredit\. Ein Kredit, der zum Erbe gehört, ist nicht gemeint/);
+});
+
+test("Ferienwohnung: Antrag und Verkaufspreis stehen in Hinweisen und Annahmen", () => {
+  const v = berechneFerienwohnungsvergleich(JSON.stringify(beispiel("ferienwohnungsvergleich-2027")));
+  assert.match(v.hinweise.join(" "), /Für Mia Muster und Ben Muster ist mit dem Antrag auf das Teileinkünfteverfahren gerechnet.*spätestens mit der Steuererklärung/);
+  assert.doesNotMatch(v.einzelheiten.join(" "), /spätestens mit der Steuererklärung/);
+  // 300.000 € zwölfmal mit 2 %, jedes Jahr auf Cent gerundet
+  assert.equal(v.verkaufspreisCent, 38_047_254);
+  assert.match(v.annahmen.join(" "), /Verkauft wird für 380\.472,54 €\. Das ist der Kaufpreis mit deiner Annahme/);
+  assert.match(v.annahmen.join(" "), /UG und GmbH gründet ihr neu/);
+  assert.match(rechne(bestand()).annahmen.join(" "), /Verkauft wird für 240\.000,00 €\. Das ist der heutige Wert/);
+});
+
+test("Ferienwohnung: Der Verlust der Anteile steht in einem eigenen Satz", () => {
+  // UG: 116.000 zurück, gezahlt 130.500. Verlust 14.500 × 60 % × 40 % = 3.480
+  const warum = rechne({ verkauf: { wertentwicklung: "0" } }).ergebnis.at(-1)!;
+  assert.match(warum, /^Warum, .*3\.480,00 € Einkommensteuer\.$/);
+  assert.doesNotMatch(warum, /Minus: gespart/);
+});
+
+test("Ferienwohnung: Beginnt die Kippgrenze erst ab einem Betrag, steht der Grund dabei", () => {
+  // Kein Überschuss bis netto E × 5/6 = 2.000 + 4.000 + 1.000 + 3.300 = 10.300, also 12.360, mit 7 % 13.225,20
+  for (const { name, text } of rechne({ verlusteVerrechenbar: false }).kippgrenzen) {
+    assert.match(text[0]!, /zwischen 13\.200 € und/, name);
+    assert.match(text[1]!, /^Unter 13\.200 € Einnahmen ist nichts verglichen: Privat geht dann nicht\. 2027 entsteht ein Verlust von .*„verlusteVerrechenbar“ ist false/, name);
+  }
+  assert.doesNotMatch(rechne().kippgrenzen.map((k) => k.text.join(" ")).join(" "), /^Unter| Unter /);
 });

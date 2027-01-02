@@ -1,6 +1,6 @@
 ---
 name: auszahlungsvergleich
-description: Wege vergleichen, wie Geld aus der eigenen GmbH oder UG privat ankommt, für 2027. Gehalt als Geschäftsführer, Ausschüttung mit 25 % oder Teileinkünfteverfahren, Rückzahlung von Einlagen oder Darlehen, Darlehen der Firma, Weg über die Holding und Mischungen, mit demselben Betrag, Bedingungen und Risiken. Verwenden bei „Geld aus der GmbH holen“, „Gehalt oder Ausschüttung“, „Gewinn privat nutzen“, „Geld aus der Firma entnehmen“, „Verrechnungskonto“.
+description: Wege vergleichen, wie Geld aus der eigenen GmbH oder UG privat ankommt, für 2027. Gehalt als Geschäftsführer, Ausschüttung mit 25 % oder Teileinkünfteverfahren, Rückzahlung von Einlagen oder Darlehen, Darlehen der Firma, Weg über die Holding und Mischungen, mit demselben Betrag, Bedingungen und Risiken. Verwenden bei „Geld aus der GmbH holen“, „Gehalt oder Ausschüttung“, „Was ist günstiger, Gehalt oder Dividende?“, „Gewinn privat nutzen“, „Geld aus der Firma entnehmen“, „Verrechnungskonto“.
 ---
 
 # Geld aus der Firma privat nutzen
@@ -53,7 +53,7 @@ Zeig die Angaben als kurze Tabelle und lass sie bestätigen.
 pnpm steuern auszahlungsvergleich ~/Steuerunterlagen/2027/auszahlung.json
 ```
 
-1. Sag zuerst: gleicher Betrag auf jedem Weg, Annahmen, keine Empfehlung.
+1. **Zuerst zwei Sätze:** Was ist mit diesen Zahlen der Unterschied, mit den Beträgen aus der Ausgabe? Und woher kommt er vor allem? Steht ein Abstand nicht in der Ausgabe, nenn beide Beträge und rechne ihn nicht aus. Sag dazu: gleicher Betrag auf jedem Weg, Annahmen, keine Empfehlung.
 2. Zeig die ganze Tabelle. Erklär den Stern: Dieser Weg geht so nicht oder ist nicht gerechnet, mit Grund.
 3. Erklär, was nicht vergleichbar ist: Ein Darlehen der Firma ist geschuldetes Geld. Geld in Firma oder Holding ist noch nicht privat. Bei Rückzahlungen fehlt die Steuer, die eine spätere Ausschüttung kostet.
 4. Lies zu jedem Weg Bedingungen und Risiken vor, dann Annahmen und Hinweise.

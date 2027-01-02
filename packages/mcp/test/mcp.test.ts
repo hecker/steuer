@@ -321,6 +321,23 @@ test("Skills: als Prompt und als Anleitung, aus derselben Datei", async () => {
   assert.equal((await v.frage("prompts/get", { name: "gibt-es-nicht" })).error?.code, -32602);
 });
 
+test("„Lohnt sich das?“: Der Server führt zum Vergleich, mit Werkzeug und Anleitung, und nennt Fragen ohne Vergleich", async () => {
+  const { text, isError } = await v.rufe("eignung");
+  assert.equal(isError, false);
+  const f = JSON.parse(text) as { vergleiche: { thema: string; skill: string; fragen: string[]; zuerstFragen: string[] }[]; ohneVergleich: { frage: string; stattdessen: string }[] };
+  assert.ok(f.vergleiche.length >= 6 && f.ohneVergleich.length > 0);
+  const werkzeuge = ((await v.frage("tools/list")).result.tools as { name: string; description: string }[]);
+  assert.match(werkzeuge.find((t) => t.name === "eignung")!.description, /Lohnt sich das\?.*ohneVergleich/);
+  for (const x of f.vergleiche) {
+    assert.ok(werkzeuge.some((t) => t.name === x.thema), x.thema);
+    assert.ok(x.fragen.length > 1 && x.zuerstFragen.length > 2, x.thema);
+    const anleitung = (await v.rufe("anleitung", { name: x.skill })).text;
+    assert.ok(anleitung.includes(x.thema) && anleitung.includes("Zuerst zwei Sätze"), x.skill);
+  }
+  // Mit Themen geht es um den Fragebogen, dann fehlt die Liste.
+  assert.deepEqual(JSON.parse((await v.rufe("eignung", { thema: ["euer"] })).text).vergleiche, []);
+});
+
 test("Jede Antwort bleibt unter der Grenze", async () => {
   const werkzeuge = (await v.frage("tools/list")).result.tools as { name: string; inputSchema: { properties: Record<string, { enum?: string[] }> } }[];
   assert.ok(werkzeuge.every((t) => t.inputSchema.properties["teil"]));
@@ -394,6 +411,7 @@ test("Ältere Fassung: Version wird ausgehandelt", async () => {
     const info = await alt.anmelden(gewuenscht);
     assert.equal(info.protocolVersion, bekommt);
     assert.match(info.instructions, /Rechne nie selbst/);
+    assert.match(info.instructions, /Lohnt sich das\?.*„eignung“ ohne Angaben/);
     assert.match(info.instructions, /nicht auf Deutsch, antworte in seiner Sprache/);
     assert.deepEqual((await alt.frage("ping")).result, {});
     alt.ende();

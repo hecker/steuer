@@ -50,7 +50,7 @@ Lies `docs/finanzierungsvergleichsdatei.md`. Zeig die Angaben als kurze Tabelle 
 pnpm steuern finanzierungsvergleich ~/Steuerunterlagen/eltern/vergleich.json
 ```
 
-1. Die beiden Tabellen am Anfang: erst Zinsen und Steuern, dann wer am Ende mehr oder weniger hat. Erklär, dass bei einer Schenkung das Geld der Eltern weg ist und bei einem Darlehen zurückkommt.
+1. **Zuerst zwei Sätze:** Was ist mit diesen Zahlen der Unterschied, mit den Beträgen aus der Ausgabe? Und woher kommt er vor allem? Steht ein Abstand nicht in der Ausgabe, nenn beide Beträge und rechne ihn nicht aus. Dann die beiden Tabellen am Anfang: erst Zinsen und Steuern, dann wer am Ende mehr oder weniger hat. Erklär, dass bei einer Schenkung das Geld der Eltern weg ist und bei einem Darlehen zurückkommt.
 2. Je Weg: Bedingungen, Risiken und was offen ist. Lass keinen Weg aus.
 3. Was im Todesfall passiert, und die Punkte außerhalb der Steuer.
 4. Fristen für die Anzeige beim Finanzamt.
