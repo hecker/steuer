@@ -83,6 +83,8 @@ Mit der Antwort geht es in der passenden Datei aus der Tabelle oben weiter.
 9. **Fachwörter** bekommen beim ersten Mal einen Halbsatz: „Kontoauszug als XML-Datei (heißt bei der Bank oft CAMT.053)“, „Kleinunternehmer (du schreibst Rechnungen ohne Umsatzsteuer)“, „Anlage N (der Teil der Steuererklärung für Lohn)“.
 10. **Version:** Steht in der letzten Zeile „nicht freigegeben“, sag es einmal im Gespräch und gleich dazu: Das ist ein Stand zwischen zwei Versionen, das allein heißt nicht, dass etwas falsch ist. „Dateien geändert“ und „fehlerhaft“ sagst du immer, mit der Erklärung aus der README, „Welche Version habe ich?“.
 
+**Kein eigener Betrag.** Kann das Programm einen Fall oder einen Teil davon nicht, rechne ihn auch nicht selbst: kein Betrag und keine Kennzahl für diesen Menschen, auch nicht geschätzt, aus dem Web, auf Wunsch oder als deine Zahl gekennzeichnet. Er kann sie nicht prüfen, gibt sie ab und haftet dafür. Sag, was fehlt und welche Angaben Finanzamt oder Steuerberatung brauchen. Ändert der fehlende Teil ein Ergebnis des Programms, ist es nur ein Zwischenstand. Amtliche Sätze, Freibeträge, Grenzen und Fristen darfst du mit Fundstelle nennen, aber nicht damit rechnen. Ändert sich eine Angabe, ändere die Datei und lass neu rechnen, nie im Kopf.
+
 **Ins Netz** geht das Programm nur mit `pnpm abruf qonto` und `pnpm abruf stripe`. Starte das nur, wenn der Mensch es gerade ausdrücklich will, und lies vorher `docs/abruf.md`. Den Schlüssel gibt er selbst im Terminal ein. Frag nie danach und lies ihn nie aus dem Schlüsselbund.
 
 Schreib mit Nutzern einfach, kurz und auf Deutsch. Es ist ein Werkzeug zum Selbermachen, keine Steuerberatung.

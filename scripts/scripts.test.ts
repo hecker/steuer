@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { type Anfrage, fassung, pruefeZustimmung } from "./cla.ts";
 import { istIban, istSteuerId, pruefeDateiname, pruefeInhalt } from "./daten.ts";
 import { skills } from "./skills.ts";
+import { KEIN_EIGENER_BETRAG } from "@steuern/umgebung";
 import { abweichungen, erzeuge, fasseStellen } from "./steuerwissen.ts";
 
 const wurzel = resolve(import.meta.dirname, "..");
@@ -80,16 +81,21 @@ test("Verweise: anlegen, veraltet und ohne Quelle erkennen", () => {
   const ordner = mkdtempSync(join(tmpdir(), "skills-"));
   const quelle = join(ordner, ".agents/skills/a");
   mkdirSync(quelle, { recursive: true });
-  writeFileSync(join(quelle, "SKILL.md"), "---\r\nname: a\r\ndescription: Test\r\n---\r\n\r\nInhalt\r\n");
-  // Für das Repo, für das Plugin und der Einstieg im Plugin
-  assert.equal(skills(ordner, true).length, 3);
+  writeFileSync(join(quelle, "SKILL.md"), "---\r\nname: a\r\ndescription: Test\r\n---\r\n\r\nInhalt\r\n\r\n**Kein eigener Betrag.** Alt\r\n");
+  writeFileSync(join(ordner, "AGENTS.md"), "**Kein eigener Betrag.** Alt\n");
+  // Für das Repo, für das Plugin, der Einstieg im Plugin und zweimal die gemeinsame Regel
+  assert.equal(skills(ordner, true).length, 5);
   assert.deepEqual(skills(ordner, false), []);
   assert.deepEqual(skills(ordner, true), []);
+  assert.ok(readFileSync(join(quelle, "SKILL.md"), "utf8").endsWith(`Inhalt\n\n${KEIN_EIGENER_BETRAG}\n`));
+  assert.equal(readFileSync(join(ordner, "AGENTS.md"), "utf8"), `${KEIN_EIGENER_BETRAG}\n`);
   const verweis = readFileSync(join(ordner, "plugin/skills/a/SKILL.md"), "utf8");
   assert.match(verweis, /^---\nname: a\ndescription: Test\n---\n/);
   assert.match(verweis, /`\$\{CLAUDE_PLUGIN_ROOT\}\/\.agents\/skills\/a\/SKILL\.md`/);
   mkdirSync(join(ordner, ".claude/skills/b"));
   assert.match(skills(ordner, true).join(), /b hat keine Quelle/);
+  writeFileSync(join(ordner, "AGENTS.md"), "ohne\n");
+  assert.throws(() => skills(ordner, true), /AGENTS\.md: Hier muss genau eine Zeile/);
   mkdirSync(join(ordner, ".agents/skills/start"));
   assert.throws(() => skills(ordner, true), /gehört dem Einstieg im Plugin/);
 });

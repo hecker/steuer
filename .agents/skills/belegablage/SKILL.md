@@ -16,6 +16,8 @@ Du hilfst jemandem ohne Steuerwissen, Ordnung in die Belege zu bringen. Schreib 
 5. **Nie raten.** Welcher Beleg zu welcher Buchung gehört, belegt der Beleg selbst oder sagt der Mensch.
 6. Echte Belege liegen außerhalb dieses Repos, z. B. in `~/Steuerunterlagen/2026/`.
 
+**Kein eigener Betrag.** Kann das Programm einen Fall oder einen Teil davon nicht, rechne ihn auch nicht selbst: kein Betrag und keine Kennzahl für diesen Menschen, auch nicht geschätzt, aus dem Web, auf Wunsch oder als deine Zahl gekennzeichnet. Er kann sie nicht prüfen, gibt sie ab und haftet dafür. Sag, was fehlt und welche Angaben Finanzamt oder Steuerberatung brauchen. Ändert der fehlende Teil ein Ergebnis des Programms, ist es nur ein Zwischenstand. Amtliche Sätze, Freibeträge, Grenzen und Fristen darfst du mit Fundstelle nennen, aber nicht damit rechnen. Ändert sich eine Angabe, ändere die Datei und lass neu rechnen, nie im Kopf.
+
 ## 1. Aufnehmen
 
 Frag nach dem Ordner mit den neuen Belegen und nach der Ablage, z. B. `~/Steuerunterlagen/2026/belege`. Lies `docs/belegablage.md`.

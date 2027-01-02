@@ -1,6 +1,7 @@
 /**
  * Gepflegt werden Skills nur in .agents/skills. Claude Code liest diesen Ordner nicht, deshalb entsteht
  * dort je Skill ein kurzer Verweis. Symbolische Links fallen aus: Git legt sie unter Windows oft als Textdatei an.
+ * Die Regel „Kein eigener Betrag“ steht in packages/umgebung und kommt von dort in jeden Skill und in AGENTS.md.
  * Das Plugin für Claude bekommt eigene Verweise in plugin/skills, weil dort Pfade und Befehle anders lauten.
  *
  * node scripts/skills.ts            Verweise schreiben
@@ -9,6 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { KEIN_EIGENER_BETRAG, REGELANFANG } from "@steuern/umgebung";
 
 const QUELLE = ".agents/skills";
 const ZIEL = ".claude/skills";
@@ -49,7 +51,15 @@ function verweise(name: string, skill: string): Verweise {
   };
 }
 
-/** Gibt die Abweichungen zurück. Ohne `nurPruefen` werden fehlende und veraltete Verweise geschrieben. */
+/** Setzt die gemeinsame Regel ein. Wo sie in der Anleitung steht, legt fest, wer sie schreibt. */
+function mitRegel(pfad: string, text: string): string {
+  const zeilen = text.split("\n");
+  const stellen = zeilen.flatMap((z, i) => (z.startsWith(REGELANFANG) ? [i] : []));
+  if (stellen.length !== 1) throw new Error(`${pfad}: Hier muss genau eine Zeile mit „${REGELANFANG}“ beginnen, am besten nach den festen Regeln. Den Rest schreibt „pnpm skills“.`);
+  return zeilen.with(stellen[0]!, KEIN_EIGENER_BETRAG).join("\n");
+}
+
+/** Gibt die Abweichungen zurück. Ohne `nurPruefen` werden fehlende und veraltete Verweise und die gemeinsame Regel geschrieben. */
 export function skills(wurzel: string, nurPruefen: boolean): string[] {
   const namen = (ordner: string): string[] => (existsSync(join(wurzel, ordner)) ? readdirSync(join(wurzel, ordner)) : []);
   const lies = (pfad: string): string => readFileSync(pfad, "utf8").replaceAll("\r\n", "\n");
@@ -61,6 +71,13 @@ export function skills(wurzel: string, nurPruefen: boolean): string[] {
     soll.set(`${ZIEL}/${name}`, repo).set(`${PLUGIN}/${name}`, plugin);
   }
   const meldungen = [ZIEL, PLUGIN].flatMap((ordner) => namen(ordner).map((n) => `${ordner}/${n}`)).filter((o) => !soll.has(o)).map((o) => `${o} hat keine Quelle. Skills gehören nach ${QUELLE}.`);
+  for (const pfad of [...quellen.map((name) => `${QUELLE}/${name}/SKILL.md`), "AGENTS.md"]) {
+    const ist = lies(join(wurzel, pfad));
+    const text = mitRegel(pfad, ist);
+    if (text === ist) continue;
+    if (nurPruefen) meldungen.push(`${pfad}: Die Regel „Kein eigener Betrag“ ist veraltet. Bitte „pnpm skills“ ausführen.`);
+    else writeFileSync(join(wurzel, pfad), text);
+  }
   for (const [ordner, text] of soll) {
     const ziel = join(wurzel, ordner, "SKILL.md");
     if (existsSync(ziel) && lies(ziel) === text) continue;

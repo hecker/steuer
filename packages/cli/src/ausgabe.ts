@@ -2,6 +2,7 @@ import {
   type AbgangArt, type Euer, type EuerPosition, type Frist, NIE_ENTHALTEN, type Sondervorauszahlung, type Umsatzsteuerjahreserklaerung, type Voranmeldung, type Voranmeldungspflicht, type ZusammenfassendeMeldung,
   alsText, tagAlsText, umfang, waehleThemen,
 } from "@steuern/rechenkern";
+import { KEIN_EIGENER_BETRAG } from "@steuern/umgebung";
 
 type Spalten = readonly string[];
 
@@ -20,12 +21,16 @@ export const SCHLUSS = ["", "Eigene Berechnung, keine Steuerberatung. Bitte vor 
 const jahre = (j: readonly number[]): string => j.join(", ").replace(/, (\d+)$/, " und $1");
 
 /** Kurze Liste der Themen. Die Fälle, die nicht gehen, stehen nur beim einzelnen Thema. */
+/** Die Ausgabe lesen auch Menschen, und im Terminal gibt es keine Fettschrift. */
+const FUER_KI = `Für KI-Programme: ${KEIN_EIGENER_BETRAG.replaceAll("**", "")}`;
+
 export function themenText(): string {
   return [
     "Themen des Programms", "",
     ...umfang().map((u) => `${u.id}: ${u.titel}, ${jahre(u.jahre)}`),
     ...liste("Gar nicht enthalten:", NIE_ENTHALTEN),
     "", "Bei jedem Thema gibt es Fälle, die nicht gehen. Ruf sie ab, bevor du rechnest: mit „thema“ und dem Namen vor dem Doppelpunkt, im Terminal z. B. „pnpm steuern umfang --thema euer“.",
+    "", FUER_KI,
     "",
   ].join("\n");
 }
@@ -40,6 +45,7 @@ export function umfangText(gewaehlt: readonly string[] = []): string {
       ...liste("Danach fragt das Programm. Trifft etwas davon zu, bricht es ab:", u.ausschluesse),
     ]),
     ...liste("Gar nicht enthalten:", NIE_ENTHALTEN),
+    "", FUER_KI,
     "",
   ].join("\n");
 }

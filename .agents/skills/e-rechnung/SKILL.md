@@ -17,6 +17,8 @@ Du hilfst jemandem ohne Steuerwissen, der eine Rechnung **bekommen** hat. Schrei
 6. **Echte Rechnungen liegen außerhalb dieses Repos**, z. B. in `~/Steuerunterlagen/2026/`.
 7. Sag nie „die Rechnung ist ungültig“ oder „die Vorsteuer ist verloren“. Sag, was fehlt oder nicht stimmt und was jetzt zu tun ist.
 
+**Kein eigener Betrag.** Kann das Programm einen Fall oder einen Teil davon nicht, rechne ihn auch nicht selbst: kein Betrag und keine Kennzahl für diesen Menschen, auch nicht geschätzt, aus dem Web, auf Wunsch oder als deine Zahl gekennzeichnet. Er kann sie nicht prüfen, gibt sie ab und haftet dafür. Sag, was fehlt und welche Angaben Finanzamt oder Steuerberatung brauchen. Ändert der fehlende Teil ein Ergebnis des Programms, ist es nur ein Zwischenstand. Amtliche Sätze, Freibeträge, Grenzen und Fristen darfst du mit Fundstelle nennen, aber nicht damit rechnen. Ändert sich eine Angabe, ändere die Datei und lass neu rechnen, nie im Kopf.
+
 ## 1. Prüfen
 
 ```sh

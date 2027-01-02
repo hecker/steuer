@@ -180,7 +180,7 @@ Der Skill für die Holding heißt `jahresabschluss-holding`. Getestet ist er bis
 
 **Anderer Agent?** Er muss Dateien lesen und Befehle ausführen können. Schreib ihm: „Lies `AGENTS.md` und folge der Anleitung.“
 
-**KI-Programm ohne Terminal?** Der [MCP-Server](docs/mcp.md) gibt ihm die Rechenbefehle und einen Ordner zum Lesen. Mit einem solchen Programm durchgespielt ist das noch nicht.
+**KI-Programm ohne Terminal?** Der [MCP-Server](docs/mcp.md) gibt ihm die Rechenbefehle und einen Ordner zum Lesen. Mit der Claude-App ist das erst kurz ausprobiert.
 
 ## Umsatzsteuer-Voranmeldung oder EÜR mit eigenen Zahlen
 
