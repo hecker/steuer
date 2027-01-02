@@ -20,6 +20,7 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
 
 **Korrekturen an Teilen, die noch nicht freigegeben sind**
 
+- **Ferienwohnung im Vergleich:** Eine geerbte Wohnung mit Kredit bricht nicht mehr ab. Schulden aus dem Erbe sind keine Gegenleistung (BMF vom 14.03.2006, Tz. 1 und 23). Die Ausgabe nennt jetzt den angenommenen Verkaufspreis, den nötigen Antrag auf das Teileinkünfteverfahren und warum eine Kippgrenze erst ab einem Betrag beginnt. Beträge ändern sich nicht
 - **`abgabe` verschluckte Hinweise und offene Punkte.** Betroffen sind nur Stände nach 0.1.0. Hast du mit einem Ja abgegeben, prüf noch einmal:
   - Bei allen Dateiarten stehen jetzt alle Hinweise und offenen Punkte der Rechnung in der Ausgabe. Vorher fehlten sie z. B. bei Anlage V, N und KAP, Krypto, `gmbh`, `holding`, Feststellung und Offenlegung.
   - **Krypto, auch in `est`:** Ging nur ein Teil eines Bestands aus mehreren Käufen in eine andere Wallet, kam trotzdem ein Ja. Jetzt kommt ein Nein, bis du die Reihenfolge einmal oben in der Datei mit `"aeltesteBestaetigt": true` bestätigst. Die Rechnung selbst ist gleich.
@@ -101,6 +102,7 @@ Trifft einer dieser Fälle auf dich zu, rechne neu. Dieselben Fehler hatte der n
   - **Verlust am Ende:** Kommt aus der Firma weniger zurück als eingezahlt, zählt der Verlust der Anteile zu 60 % (§ 17 Abs. 4, § 3c Abs. 2 EStG)
   - **Offen:** ob eine Firma mit Ferienwohnung die erweiterte Kürzung bei der Gewerbesteuer bekommt. Gerechnet ist ohne sie, die Zahl mit Kürzung steht daneben
   - **Bricht ab:** wenn unklar ist, ob es ein Gewerbe ist, bei einer Wohnung, die schon zu einem Gewerbe gehört, bei nur zum Teil geschenkten oder geerbten Wohnungen und bei eigener Nutzung mit normaler Umsatzsteuer
+- **Fragen in normalen Worten:** „Lohnt sich das?“, „Privat oder Firma?“, „Was ist günstiger?“ `eignung` nennt dazu den passenden Vergleich mit den Angaben, die das Ergebnis am ehesten ändern, im Terminal und über den MCP-Server. Für häufige Fragen ohne Vergleich steht das dort auch, z. B. ob ein laufender Betrieb als GmbH jedes Jahr mehr übrig lässt. Auch neues Projekt, Wechsel in die GmbH, Verluste und Darlehen in der Krise stehen in der Liste
 - **Ergebnisse als Excel-Datei oder CSV:** `--tabelle <datei.xlsx>` oder `.csv` bei `ustva`, `euer`, `gmbh`, `holding`, `buecher`, `belege`, `export` und `anlage-v`. Die App hat dafür einen Verweis und eine bessere Druckansicht für PDF. Vorläufiges steht auch in der Datei als vorläufig. Mehr in [Tabellen](https://github.com/hecker/steuer/blob/main/docs/tabellen.md)
 - **Kontoauszug aus Excel:** `konto`, `belege` und `abgabe` lesen `.xlsx`, wenn du die Spalten unter `excel` beschreibst. Formeln, gemischte Tage oder Beträge und mehrere Blätter ohne Angabe brechen ab. Mehr in [Kontoabgleich](https://github.com/hecker/steuer/blob/main/docs/kontoabgleich.md#excel-beschreiben)
 - **`export`:** Beginnt ein Text mit `=`, `+`, `-` oder `@`, steht in der CSV jetzt ein `'` davor, damit ihn kein Programm als Formel ausführt. Beträge mit Minus bleiben unverändert

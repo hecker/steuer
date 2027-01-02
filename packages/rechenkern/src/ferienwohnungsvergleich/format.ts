@@ -18,7 +18,7 @@ export const FEWO_VERGLEICH_AUSSCHLUESSE = {
   andereAbschreibung: IMMOBILIEN_AUSSCHLUESSE.andereAbschreibung,
   grosseArbeiten: IMMOBILIEN_AUSSCHLUESSE.grosseArbeiten,
   kaufVonNahestehenden: "Kauf von dir selbst, von deiner Firma oder von Angehörigen",
-  teilweiseGeschenktOderGeerbt: "Die Wohnung, die schon dir gehört, wurde nur zum Teil geschenkt oder geerbt, oder es gab dafür eine Gegenleistung: eine Zahlung, auch an Geschwister, einen übernommenen Kredit, einen Nießbrauch oder ein Wohnrecht",
+  teilweiseGeschenktOderGeerbt: "Die Wohnung, die schon dir gehört, wurde nur zum Teil geschenkt oder geerbt, oder es gab dafür eine Gegenleistung: eine Zahlung, auch an Geschwister, einen Nießbrauch, ein Wohnrecht oder bei einer Schenkung einen übernommenen Kredit. Ein Kredit, der zum Erbe gehört, ist nicht gemeint, außer du hast mehr Schulden als deinen Anteil übernommen, damit das Erbe früher geteilt wird",
   ausBetrieb: "Die Wohnung, die schon dir gehört, kam bei dir oder beim Vorgänger aus einem Betrieb",
   selbstGebaut: "Die Wohnung, die schon dir gehört, hast du oder der Vorgänger selbst gebaut, ausgebaut oder nach dem Kauf erweitert",
   kreditVonNahestehenden: IMMOBILIEN_AUSSCHLUESSE.kreditVonNahestehenden,

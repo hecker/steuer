@@ -3,6 +3,7 @@ import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { OHNE_BEFEHL, type Umfang, umfang, waehleThemen } from "../umfang.ts";
 import { EIGNUNG_FORMAT } from "./format.ts";
 import { BAUT_AUF, BLOECKE, type Deckt, EINSTIEG, type Fristpunkt, JAHRESFRIST, JAHR_GEMEINT, NUR_HINWEIS } from "./fragen.ts";
+import { type OhneVergleich, OHNE_VERGLEICH, VERGLEICHE } from "./vergleiche.ts";
 import { VORFRAGEN } from "./vorfragen.ts";
 
 export interface Antwortpunkt {
@@ -35,6 +36,10 @@ export interface Fragebogen {
   /** Schritt 1, leer wenn Themen gewählt sind */
   einstieg: Einstiegsfrage[];
   ohneBefehl: readonly string[];
+  /** Nur in Schritt 1: Fragen wie „Lohnt sich …?“ und der Vergleich, der sie beantwortet */
+  vergleiche: { thema: string; skill: string; titel: string; fragen: readonly string[]; passtWenn: string; zuerstFragen: string[] }[];
+  /** Nur in Schritt 1: Solche Fragen beantwortet das Programm nicht. */
+  ohneVergleich: readonly OhneVergleich[];
   themen: { thema: string; titel: string; fuerWen: string; jahre: readonly number[]; /** nur wenn nicht das Steuerjahr gemeint ist */ jahrGemeint: string | null; brauchtAuch: string[] }[];
   fragen: GezeigteFrage[];
   /** Nur in Schritt 2. Zum Ausfüllen. null heißt: noch nicht gefragt. So lässt sich die Datei nicht auswerten. */
@@ -133,6 +138,8 @@ export function erstelleFragebogen(gewaehlt: readonly string[], ja: readonly str
     schritt,
     einstieg: ohneWahl ? einstieg(alle) : [],
     ohneBefehl: ohneWahl ? OHNE_BEFEHL : [],
+    vergleiche: ohneWahl ? VERGLEICHE.map(({ entscheidend, ...v }) => ({ ...v, zuerstFragen: entscheidend.map((e) => e.text) })) : [],
+    ohneVergleich: ohneWahl ? OHNE_VERGLEICH : [],
     themen: teil.map((u) => ({ thema: u.id, titel: u.titel, fuerWen: u.fuerWen, jahre: u.jahre, jahrGemeint: JAHR_GEMEINT[u.id] ?? null, brauchtAuch: (BAUT_AUF[u.id] ?? []).filter((b) => !gewaehlt.includes(b)) })),
     fragen,
     vorlage: schritt !== 2 ? null : {
