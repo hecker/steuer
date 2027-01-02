@@ -90,7 +90,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["anlage-kap", { datei: "anlage-kap-2026.json" }],
     ["anlage-n", { datei: "anlage-n-2026.json" }],
     ["anlage-r", { datei: "anlage-r-2025.json" }],
-    ["est", { datei: "rente-einkommensteuer-2025.json", anlage: ["anlage-r-2025.json", "rente-betriebsrente-2025.json", "rente-lohn-2025.json"] }],
+    ["est", { datei: "rente-einkommensteuer-2025.json", anlage: ["anlage-r-2025.json", "rente-betriebsrente-2025.json", "rente-lohn-2025.json", "vermietung-2025.json"] }],
     ["est", { datei: "familie-einkommensteuer-2025.json", anlage: ["familie-anlage-n-2025.json", "atelier-2025.json", "vermietung-2025.json"] }],
     ["bescheid", { datei: "bescheid-2025.json" }],
     ["altersvorsorgedepot", { datei: "altersvorsorgedepot-2027.json" }],
