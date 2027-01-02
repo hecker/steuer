@@ -22,7 +22,7 @@ export const EST_AUSSCHLUESSE = {
   verluste: "Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.",
   alter: "Eine Person hatte spätestens am 1. Januar dieses Jahres ihren 64. Geburtstag, und bei ihr fehlt „geboren“ (Altersentlastungsbetrag). Steht „geboren“ dort, ist die Antwort false.",
   ohneRentenversicherung: "Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht, und auch nicht, wer das ganze Jahr im Ruhestand war oder nur wegen einer vollen Altersrente keine Beiträge mehr zahlt.",
-  parteispenden: "Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.",
+  parteispenden: "Du hast in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, aus einem früheren Jahr ist noch ein Spendenbetrag übrig, oder du hast an eine Partei oder Wählervereinigung gezahlt, und es steht nicht in dieser Datei im Abschnitt „parteispenden“.",
   riester: "Jemand von euch zahlt in einen Riester-Vertrag oder ein Altersvorsorgedepot ein, und es gibt dafür keine Datei zur Anlage AV.",
   kuenstlersozialkasse: "Du bist über die Künstlersozialkasse versichert.",
   vorausgezahlt: "Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.",
@@ -150,7 +150,10 @@ export interface Einkommensteuerangaben {
   /** Antwort auf die Nachfrage, ob eine Wohnung doppelt angehängt ist: Namen aus Vermietungs- und Feststellungsdatei, die verschiedene Wohnungen sind. Darf fehlen. */
   verschiedeneWohnungen: string[];
   kinder: EstKind[];
+  /** An gemeinnützige Empfänger im Inland, ohne Parteien und Wählervereinigungen */
   spenden: Cent;
+  /** Spenden und Mitgliedsbeiträge von allen Personen zusammen. null: Der Abschnitt fehlt. */
+  parteispenden: { parteien: Cent; waehlervereinigungen: Cent } | null;
   kirchensteuer: { gezahlt: Cent; erstattet: Cent };
   belastungen: Belastung[];
   pflege: Pflege[];

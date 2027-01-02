@@ -22,6 +22,7 @@ import type { Feststellung } from "../feststellung/feststellung.ts";
 import type { FeststellungArt } from "../feststellung/format.ts";
 import type { Einkommensteuerangaben, EstPerson } from "./format.ts";
 import { type Bereich, kirchensteuerAnstieg, kirchgeldMoeglichAb } from "./kirchensteuer.ts";
+import { type EstParteispenden, ermaessigungParteispenden, parteispenden, parteispendenHinweise, parteispendenRechenweg } from "./parteispenden.ts";
 import { ab, auf, einkunft } from "./runden.ts";
 import { solidaritaetszuschlag, steuerMitProgression } from "./tarif.ts";
 import { EST_NICHT_UNTERSTUETZT } from "./umfang.ts";
@@ -78,7 +79,7 @@ interface Lauf {
   alleinerziehendCent: Cent;
   gesamtbetragCent: Cent;
   /** Mindestens der Pauschbetrag */
-  uebrigeSonderausgaben: { spendenCent: Cent; kirchensteuerCent: Cent; betreuungCent: Cent; schulgeldCent: Cent; pauschbetrag: boolean; abziehbarCent: Cent };
+  uebrigeSonderausgaben: { spendenCent: Cent; /** § 10b Abs. 2 EStG */ parteispendenCent: Cent; kirchensteuerCent: Cent; betreuungCent: Cent; schulgeldCent: Cent; pauschbetrag: boolean; abziehbarCent: Cent };
   belastungen: EstBelastungen;
   einkommenCent: Cent;
   haerteausgleichCent: Cent;
@@ -95,6 +96,10 @@ interface Lauf {
   anrechnungen: Anrechnung[];
   /** § 35 EStG */
   ermaessigungGewerbesteuerCent: Cent;
+  /** § 34g EStG */
+  ermaessigungParteispendenCent: Cent;
+  /** Die Steuer reicht nicht für die ganze Ermäßigung */
+  parteispendenGekappt: boolean;
   /** § 35a EStG */
   ermaessigungHaushaltCent: Cent;
   kindergeldCent: Cent;
@@ -119,7 +124,7 @@ export interface EstKapitalkirchensteuer {
   restCent: Cent | null;
 }
 
-export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" | "anrechnungenSoli" | "kirchensteuerBasisCent" | "kirchgeldEinkommenCent" | "tariflichMitFreibetraegenCent" | "nebeneinkuenfteCent">, Omit<EstVorsorge, "gekuerztCent"> {
+export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" | "anrechnungenSoli" | "kirchensteuerBasisCent" | "kirchgeldEinkommenCent" | "tariflichMitFreibetraegenCent" | "nebeneinkuenfteCent" | "parteispendenGekappt">, Omit<EstVorsorge, "gekuerztCent"> {
   art: "einkommensteuer";
   jahr: number;
   /** Alle Personen, mit „und“ verbunden */
@@ -133,6 +138,8 @@ export interface Einkommensteuer extends Omit<Lauf, "solidaritaetszuschlagCent" 
   /** Selbst bewohntes Denkmal oder Haus im Sanierungsgebiet, je Gebäude (§ 10f EStG) */
   denkmal: Eigenheimabzug[];
   gewerbesteuer: EstGewerbesteuer[];
+  /** null ohne den Abschnitt „parteispenden“ */
+  parteispenden: EstParteispenden | null;
   /** Riester und Altersvorsorgedepot (§ 10a EStG). null ohne Datei zur Anlage AV. Beim Abzug ist „zulageCent“ in „einkommensteuerCent“ enthalten. */
   anlageAv: AvEntscheidung | null;
   /** „ersparnisCent“ zählt Soli und Kirchensteuer mit. Hängt die Kirchensteuer vom Landesrecht ab, ist es der kleinste mögliche Betrag, dann steht „ersparnisMindestens“ dabei.
@@ -270,13 +277,23 @@ interface Eingang {
   steuern: EstGewerbesteuer[];
   v: EstVorsorge;
   denkmal: Eigenheimabzug[];
+  partei: EstParteispenden | null;
+  /** Gesetzt in der Gegenprobe: gilt nur, wo die Steuer für die Ermäßigung nicht reicht */
+  parteiGegenprobe: EstParteispenden | null;
   /** Nur beim Abzug nach § 10a EStG: was vom Einkommen abgeht und was zur Steuer kommt */
   av: { abzugCent: Cent; zulageCent: Cent } | null;
   w: Wissen;
 }
 
+type ImTarif = { einkuenfteCent: Cent; auslandCent: Cent; kirchensteuerCent: Cent; ohne: Lauf };
+
 /** Vom Einkommen zur Steuer. `kapital` sind Kapitalerträge im normalen Tarif, mit der ausländischen Steuer und der einbehaltenen Kirchensteuer darauf. */
-function rechne({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang, kapital: { einkuenfteCent: Cent; auslandCent: Cent; kirchensteuerCent: Cent; ohne: Lauf } | null): Lauf {
+function rechne(x: Eingang, kapital: ImTarif | null): Lauf {
+  const lauf = rechneMit(x, x.partei, kapital);
+  return lauf.parteispendenGekappt && x.parteiGegenprobe ? rechneMit(x, x.parteiGegenprobe, kapital) : lauf;
+}
+
+function rechneMit({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang, partei: EstParteispenden | null, kapital: ImTarif | null): Lauf {
   const { jahr } = a;
   const splitting = a.veranlagung === "zusammen";
   const ohneKapital = summe(personen.flatMap(einzelne));
@@ -298,7 +315,9 @@ function rechne({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang, k
   const kirchensteuerCent = auf(a.kirchensteuer.gezahlt + (kapital?.kirchensteuerCent ?? 0)) - ab(a.kirchensteuer.erstattet);
   const betreuungCent = summe(a.kinder.map((k) => betreuung(k, w)));
   const schulgeldCent = summe(a.kinder.map((k) => schulgeld(k, w)));
-  const gezahlt = spendenCent + kirchensteuerCent + betreuungCent + schulgeldCent;
+  // Parteispenden haben eine eigene Grenze und zählen nicht zu den 20 % (§ 10b Abs. 2 EStG).
+  const parteispendenCent = partei?.sonderausgabenCent ?? 0;
+  const gezahlt = spendenCent + parteispendenCent + kirchensteuerCent + betreuungCent + schulgeldCent;
   const pausch = w.wert("sonderausgabenPauschbetrag") * a.personen.length;
   const uebrige = Math.max(gezahlt, pausch);
 
@@ -323,8 +342,9 @@ function rechne({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang, k
   // Ohne positive gewerbliche Einkünfte zählt der Messbetrag dieser Person nicht, auch nicht beim Partner (BMF zu § 35 EStG, Rn. 10).
   const anrechenbar = summe(steuern.filter((s) => personen.some((p) => p.name === s.name && gewerblicheEinkuenfte(p) > 0)).map((s) => Math.min(Math.floor(s.messbetragCent * w.wert("gewerbesteuerFaktor")), auf(s.zuZahlenCent))));
   const haushalt = haushaltsnah(a.haushalt, w);
+  const ermaessigungPartei = ermaessigungParteispenden(partei);
   const staaten = personen.flatMap((p) => p.ausland);
-  const ermaessigt = (cent: Cent, ohneKapitalSteuer: Anrechnung[] | undefined, tariflichOhneKapital: Cent): { tariflich: Cent; satz: string | null; ausland: Cent; je: Anrechnung[]; gewerbe: Cent; haushalt: Cent; rest: Cent; fuerKirche: Cent } => {
+  const ermaessigt = (cent: Cent, ohneKapitalSteuer: Anrechnung[] | undefined, tariflichOhneKapital: Cent): { tariflich: Cent; satz: string | null; ausland: Cent; je: Anrechnung[]; gewerbe: Cent; partei: Cent; haushalt: Cent; rest: Cent; fuerKirche: Cent } => {
     const { steuerCent: tariflich, satz } = tarif(cent);
     const aufKapital = kapital ? Math.min(ab(kapital.auslandCent), Math.max(0, tariflich - tariflichOhneKapital)) : 0;
     // Kapitalerträge zählen auch im normalen Tarif nicht für den Höchstbetrag (§ 34c Abs. 1 Satz 3 EStG). Er kommt deshalb aus der Rechnung ohne sie.
@@ -333,8 +353,10 @@ function rechne({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang, k
     const gemindert = tariflich - ausland;
     // Höchstbetrag: der Teil der Steuer, der auf die gewerblichen Einkünfte fällt (§ 35 Abs. 1 Satz 2 EStG).
     const gewerbe = gewerblich === 0 ? 0 : Math.min(auf(anrechenbar), auf(anteil(gemindert, gewerblich, alle)), gemindert);
-    const fuerHaushalt = Math.min(haushalt, gemindert - gewerbe);
-    return { tariflich, satz, ausland, je, gewerbe, haushalt: fuerHaushalt, rest: gemindert - gewerbe - fuerHaushalt, fuerKirche: gemindert - Math.min(haushalt, gemindert) };
+    // Reihenfolge: ausländische Steuer, § 35, § 34g, § 35a EStG (R 2 Abs. 2 EStR).
+    const fuerPartei = Math.min(ermaessigungPartei, gemindert - gewerbe);
+    const fuerHaushalt = Math.min(haushalt, gemindert - gewerbe - fuerPartei);
+    return { tariflich, satz, ausland, je, gewerbe, partei: fuerPartei, haushalt: fuerHaushalt, rest: gemindert - gewerbe - fuerPartei - fuerHaushalt, fuerKirche: Math.max(0, gemindert - ermaessigungPartei - haushalt) };
   };
 
   const zuVersteuernCent = ab(Math.max(rest, 0));
@@ -345,10 +367,10 @@ function rechne({ a, anlagen, personen, steuern, v, denkmal, av, w }: Eingang, k
   const soli = ermaessigt(mitAllenFreibetraegen, kapital?.ohne.anrechnungenSoli, kapital?.ohne.tariflichMitFreibetraegenCent ?? 0);
   return {
     summeEinkuenfteCent, altersentlastung: entlastung, altersentlastungCent, nebeneinkuenfteCent: Math.max(0, neben - nebenEntlastung), alleinerziehendCent, gesamtbetragCent, kirchensteuerBasisCent: soli.fuerKirche + (av?.zulageCent ?? 0), kirchgeldEinkommenCent: ab(Math.max(mitAllenFreibetraegen, 0)), tariflichMitFreibetraegenCent: soli.tariflich,
-    uebrigeSonderausgaben: { spendenCent, kirchensteuerCent, betreuungCent, schulgeldCent, pauschbetrag: gezahlt <= pausch, abziehbarCent: uebrige },
+    uebrigeSonderausgaben: { spendenCent, parteispendenCent, kirchensteuerCent, betreuungCent, schulgeldCent, pauschbetrag: gezahlt <= pausch, abziehbarCent: uebrige },
     belastungen: b, einkommenCent, haerteausgleichCent, kinder, zuVersteuernCent,
     progression: e.satz === null ? null : { lohnersatzCent: ersatz, auslandCent: frei, satz: e.satz },
-    tariflicheSteuerCent: e.tariflich, auslaendischeSteuerCent: e.ausland, anrechnungen: e.je, anrechnungenSoli: soli.je, ermaessigungGewerbesteuerCent: e.gewerbe, ermaessigungHaushaltCent: e.haushalt,
+    tariflicheSteuerCent: e.tariflich, auslaendischeSteuerCent: e.ausland, anrechnungen: e.je, anrechnungenSoli: soli.je, ermaessigungGewerbesteuerCent: e.gewerbe, ermaessigungParteispendenCent: e.partei, parteispendenGekappt: e.partei < ermaessigungPartei, ermaessigungHaushaltCent: e.haushalt,
     // Die Zulage kommt nach allen Ermäßigungen dazu (§ 2 Abs. 6 Satz 2 EStG, R 2 Abs. 2 EStR), auch in der Basis der Kirchensteuer (§ 51a Abs. 2 EStG). Beim Soli ist das nicht geklärt, hier zählt sie mit.
     kindergeldCent, einkommensteuerCent: e.rest + ab(kindergeldCent) + (av?.zulageCent ?? 0),
     solidaritaetszuschlagCent: solidaritaetszuschlag(soli.rest + (av?.zulageCent ?? 0), jahr, splitting),
@@ -416,8 +438,26 @@ function vergleicheAltersvorsorge(av: AnlageAv, ohne: Kapitalweg, mit: Kapitalwe
   return { entscheidung, ungefaehr: true };
 }
 
+/** Alles, was sich ändern könnte, wenn ein nicht ausgenutzter Teil der Parteispenden doch als Sonderausgabe zählt */
+const entscheidend = (e: Einkommensteuer): string => JSON.stringify([e.abschluss, e.einkommensteuerCent, e.kapital?.besteuerung, e.kirchensteuerKapital?.betragCent, e.anlageAv?.guenstiger, e.kinder.map((k) => k.freibetragBesser)]);
+
 /** Rechnet Einkommensteuer und Soli. Die Einkünfte kommen aus den Anlagen, jede wird hier mit ihren eigenen Regeln gerechnet. */
 export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte: readonly string[], heute: Tag): Einkommensteuer {
+  const { ergebnis, parteispendenGekappt } = berechne(a, anlagenTexte, heute, false);
+  if (!parteispendenGekappt || (ergebnis.parteispenden?.parteienCent ?? 0) === 0) return ergebnis;
+  // Reicht die Steuer nicht für die Ermäßigung, ist offen, welche Spenden noch als Sonderausgaben zählen (§ 10b Abs. 2 Satz 2 EStG: „gewährt“). Meist bleibt das Ergebnis gleich.
+  const unklar = (): SteuernFehler => new SteuernFehler("Parteispenden: Deine Steuer ist zu niedrig für die ganze Ermäßigung. Ob der Rest als Sonderausgabe zählt, haben wir amtlich nicht geklärt gefunden (§ 10b Abs. 2 Satz 2 EStG), und hier hängt das Ergebnis davon ab. Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.");
+  let gegenprobe: Einkommensteuer;
+  try {
+    gegenprobe = berechne(a, anlagenTexte, heute, true).ergebnis;
+  } catch (fehler) {
+    throw fehler instanceof SteuernFehler ? unklar() : fehler;
+  }
+  if (entscheidend(gegenprobe) !== entscheidend(ergebnis)) throw unklar();
+  return ergebnis;
+}
+
+function berechne(a: Einkommensteuerangaben, anlagenTexte: readonly string[], heute: Tag, gegenprobe: boolean): { ergebnis: Einkommensteuer; parteispendenGekappt: boolean } {
   const { jahr } = a;
   const w = ladeWissen("einkommensteuer", jahr);
   const { personen: anlagen, altersvorsorge } = ordneAnlagenZu(a, anlagenTexte, heute);
@@ -427,7 +467,8 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   const steuern = anlagen.flatMap((_, i) => [...(steuerJe[i] ? [steuerJe[i]] : []), ...(anteilJe[i] ?? [])]);
   const v = vorsorge(a, w, summe(anlagen.map((p) => rentenvorsorge(p.rente))));
   const denkmal = eigenheimabzuege(a.denkmal, jahr);
-  const eingang: Eingang = { a, anlagen, personen, steuern, v, denkmal, av: null, w };
+  const partei = parteispenden(a, w);
+  const eingang: Eingang = { a, anlagen, personen, steuern, v, denkmal, partei, parteiGegenprobe: gegenprobe ? parteispenden(a, w, true) : null, av: null, w };
 
   // Kapitalerträge: erst mit dem festen Satz, dann im normalen Tarif. Der kleinere Betrag zählt (§ 32d Abs. 6 EStG).
   const kap = anlagen.find((p) => p.kapital !== null);
@@ -503,11 +544,11 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
   })));
   const nichtZugeordnet = ausFeststellung(anlagen, (f) => f.nichtZugeordnet);
   const kapital = k && { besteuerung: imTarif ? "tarif" as const : "abgeltung" as const, einkuenfteCent: k.rechnung.einkuenfteCent, steuerCent: imTarif ? 0 : festSteuer, ersparnisCent: Math.max(ersparnis, 0), ...(imTarif && !ersparnisGenau ? { ersparnisMindestens: true as const } : {}) };
-  const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, kirchensteuerBasisCent: _basis, kirchgeldEinkommenCent: _kirchgeld, tariflichMitFreibetraegenCent: _tariflich, nebeneinkuenfteCent: _neben, ...werte } = lauf;
+  const { solidaritaetszuschlagCent: _, anrechnungenSoli: _soli, kirchensteuerBasisCent: _basis, kirchgeldEinkommenCent: _kirchgeld, tariflichMitFreibetraegenCent: _tariflich, nebeneinkuenfteCent: _neben, parteispendenGekappt: _gekappt, ...werte } = lauf;
   const ergebnis: Omit<Einkommensteuer, "rechenweg" | "hinweise"> = {
     art: "einkommensteuer", jahr, name: personen.map((p) => p.name).join(" und "), veranlagung: a.veranlagung, warnungen: [...doppelteWohnung(anlagen, a.verschiedeneWohnungen), ...geplanteVerkaeufe(anlagen), ...nichtZugeordnet], offen: [...nichtZugeordnet, ...offenePunkte(anlagen, steuern), ...(av?.offen ?? [])], personen, denkmal,
     ...werte, altersvorsorge: v.altersvorsorge, sonstigeVorsorge: v.sonstigeVorsorge,
-    gewerbesteuer: steuern, anlageAv: entscheidung, kapital, kirchensteuerKapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
+    gewerbesteuer: steuern, parteispenden: partei, anlageAv: entscheidung, kapital, kirchensteuerKapital, einkommensteuerCent, solidaritaetszuschlagCent: soli, angerechnet,
     abschluss: { einkommensteuerCent: estRest, solidaritaetszuschlagCent: soliRest, summeCent: estRest + soliRest + kirchenrest },
     abgabefrist: fristSteuererklaerungen(jahr),
     pflichtgruende: pflicht,
@@ -515,7 +556,9 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
     eintragungen: [...eintragungen(a, betriebe, anteile, imTarif && kap ? kap.person : null, w, anlagen.map((p) => p.rente?.vorsorge ?? null)), ...auslandEintragungen(personen, jahr), ...eigenheimEintragungen(denkmal, jahr), ...(av?.ausfuellhilfe ?? [])],
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
   };
-  return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, av, w), hinweise: [...pflichtMitRente(anlagen, weg.fest.gesamtbetragCent, weg.fest.nebeneinkuenfteCent, w), ...krankengeldHinweise(anlagen, a.jahr), ...hinweise(ergebnis, a, anlagen), ...(av ? avHinweise(ergebnis, av, vergleich?.ungefaehr === true, a) : [])] };
+  // Auch die Wege, die am Ende nicht zählen: Sie entscheiden mit, was günstiger ist.
+  const parteispendenGekappt = [ohneAbzug, mitAbzug].some((x) => x && (x.fest.parteispendenGekappt || x.tarif?.parteispendenGekappt));
+  return { parteispendenGekappt, ergebnis: { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, av, w), hinweise: [...pflichtMitRente(anlagen, weg.fest.gesamtbetragCent, weg.fest.nebeneinkuenfteCent, w), ...krankengeldHinweise(anlagen, a.jahr), ...hinweise(ergebnis, a, anlagen), ...(av ? avHinweise(ergebnis, av, vergleich?.ungefaehr === true, a) : [])] } };
 }
 
 function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVorsorge, anlagen: readonly Personenanlagen[], av: AnlageAv | null, w: Wissen): string[] {
@@ -546,7 +589,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
   if (av && e.anlageAv) weg.push(...av.rechenweg, e.anlageAv.guenstiger === "abzug"
     ? `Anlage AV: Der Abzug spart ${alsText(e.anlageAv.ersparnisCent)} Einkommensteuer, mehr als die Zulage von ${alsText(av.zulageCent)}. Abgezogen werden ${alsText(e.anlageAv.abzugCent)}, die Zulage ${alsText(e.anlageAv.zulageCent)} kommt zur Steuer dazu. Es bleiben ${alsText(e.anlageAv.zusaetzlichCent)} (§ 10a Abs. 2 EStG).`
     : `Anlage AV: Der Abzug würde ${alsText(e.anlageAv.ersparnisCent)} Einkommensteuer sparen, nach allen Ermäßigungen gerechnet. Das ist nicht mehr als die Zulage von ${alsText(av.zulageCent)}. Es bleibt bei der Zulage im Vertrag, abgezogen wird nichts (§ 10a Abs. 2 EStG).`);
-  const posten = ([["Spenden", u.spendenCent], ["Kirchensteuer", u.kirchensteuerCent], ["Kinderbetreuung", u.betreuungCent], ["Schulgeld", u.schulgeldCent]] as const).filter(([, c]) => c > 0);
+  const posten = ([["Spenden", u.spendenCent], ["Parteispenden", u.parteispendenCent], ["Kirchensteuer", u.kirchensteuerCent], ["Kinderbetreuung", u.betreuungCent], ["Schulgeld", u.schulgeldCent]] as const).filter(([, c]) => c > 0);
   weg.push(u.pauschbetrag
     ? `Spenden, Kirchensteuer, Kinderbetreuung und Schulgeld liegen nicht über dem Pauschbetrag. Es zählen ${alsText(u.abziehbarCent)} (§ 10c EStG).`
     : `Weitere Sonderausgaben: ${posten.map(([t, c]) => `${t} ${alsText(c)}`).join(", ")}. Zusammen ${alsText(u.abziehbarCent)}.`);
@@ -572,6 +615,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
   }
   for (const p of e.personen) if (gewerblicheEinkuenfte(p) <= 0 && e.gewerbesteuer.some((g) => g.name === p.name && g.messbetragCent > 0)) weg.push(`${wer(p.name)}Die gewerblichen Einkünfte sind zusammen nicht positiv. Der Messbetrag zählt deshalb nicht für die Anrechnung (BMF zu § 35 EStG, Rn. 10).`);
   if (e.gewerbesteuer.length > 0) weg.push(`Angerechnete Gewerbesteuer: ${w.wert("gewerbesteuerFaktor")} × Messbetrag, höchstens die zu zahlende Gewerbesteuer${e.gewerbesteuer.length > 1 ? ", für jeden Betrieb einzeln," : ""} und der Teil der Einkommensteuer, der auf das Gewerbe fällt: ${alsText(e.ermaessigungGewerbesteuerCent)} (§ 35 EStG).`);
+  weg.push(...parteispendenRechenweg(e.parteispenden, e.ermaessigungParteispendenCent, w));
   if (e.ermaessigungHaushaltCent > 0) weg.push(`Hilfe im Haushalt und Handwerker: ${w.wert("haushaltAnteil")} % der Arbeitskosten bis zu den Höchstbeträgen, das sind ${alsText(e.ermaessigungHaushaltCent)} weniger Steuer (§ 35a EStG).`);
   const kap = anlagen.find((p) => p.kapital)?.kapital;
   const kirche = e.kirchensteuerKapital;
@@ -589,10 +633,10 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
 function avHinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, av: AnlageAv, ungefaehr: boolean, a: Einkommensteuerangaben): string[] {
   const abzug = e.anlageAv?.guenstiger === "abzug";
   const nurEinMitglied = a.personen.some((p) => p.kirchensteuerpflichtig) && a.personen.some((p) => !p.kirchensteuerpflichtig);
-  const ohneUrteil = e.ermaessigungGewerbesteuerCent + e.auslaendischeSteuerCent > 0;
+  const ohneUrteil = e.ermaessigungGewerbesteuerCent + e.ermaessigungParteispendenCent + e.auslaendischeSteuerCent > 0;
   return [
     ...av.hinweise,
-    ...(e.anlageAv?.ermaessigungEntscheidet ? [`Altersvorsorge: Nach dem Steuertarif allein wäre der Abzug besser. Durch deine Ermäßigungen bringt er aber nicht mehr als die Zulage, deshalb entfällt er (Bundesfinanzhof, Urteil vom 09.04.2025, X R 11/21).${ohneUrteil ? " Das Urteil nennt nur Haushaltshilfen und Handwerker. Dass es auch für Gewerbesteuer und ausländische Steuer gilt, ist unser eigener Schluss." : ""}`] : []),
+    ...(e.anlageAv?.ermaessigungEntscheidet ? [`Altersvorsorge: Nach dem Steuertarif allein wäre der Abzug besser. Durch deine Ermäßigungen bringt er aber nicht mehr als die Zulage, deshalb entfällt er (Bundesfinanzhof, Urteil vom 09.04.2025, X R 11/21).${ohneUrteil ? " Das Urteil nennt nur Haushaltshilfen und Handwerker. Dass es auch für Gewerbesteuer, Parteispenden und ausländische Steuer gilt, ist unser eigener Schluss." : ""}`] : []),
     ...(abzug && e.anlageAv?.aufteilung && e.anlageAv.aufteilung.length > 1 ? [`Den Steuervorteil über die Zulage hinaus stellt das Finanzamt für jede Person fest: ${e.anlageAv.aufteilung.map((x) => `${x.name} ${alsText(x.betragCent)}`).join(", ")} (§ 10a Abs. 4 EStG). Auf die Steuer hat das keinen Einfluss.`] : []),
     ...(abzug && av.zulageCent % 100 !== 0 ? ["Ob das Finanzamt die Zulage auf volle Euro abrundet, haben wir amtlich nicht belegt. Die Steuer kann um bis zu einen Euro abweichen."] : []),
     ...(abzug && e.solidaritaetszuschlagCent > 0 && (e.anlageAv?.zulageCent ?? 0) > 0 ? ["Ob die Zulage auch beim Soli zur Steuer kommt, haben wir amtlich nicht belegt. Das Programm rechnet sie mit, der Soli kann etwas niedriger sein."] : []),
@@ -676,6 +720,7 @@ function hinweise(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, a: Einkomm
     ...(anlagen.some((p) => p.beteiligungen.length > 0) ? ["Bei gemeinsamen Einkünften zählt am Ende der Feststellungsbescheid, auch wenn er von dieser Rechnung abweicht. Kommt er erst nach deinem Steuerbescheid, ändert das Finanzamt deinen Bescheid (§ 175 Abs. 1 Satz 1 Nr. 1 AO). Weitere Hinweise zeigt der Befehl „feststellung“."] : []),
     ...auslandHinweise(e, ausland),
     ...eigenheimHinweise(e.denkmal, e.jahr, e.einkommenCent),
+    ...parteispendenHinweise(e.parteispenden, e.ermaessigungParteispendenCent, anlagen.some((p) => p.betrieb || p.beteiligungen.length > 0)),
     ...(e.gewerbesteuer.some((g) => g.geschaetzt && !ausHebesatz(anlagen, g)) ? ["Die Gewerbesteuer ist nur geschätzt oder selbst gerechnet. Sobald Messbescheid und Gewerbesteuerbescheid da sind, trag deren Werte ein und rechne neu."] : []),
     ...(a.personen.some((p) => p.kirchensteuerpflichtig) ? [e.kirchensteuerKapital && e.kirchensteuerKapital.betragCent !== null
       ? "Wer in der Kirche ist, zahlt zusätzlich Kirchensteuer auf das übrige Einkommen. Dieses Programm berechnet sie nicht, sie fehlt im Ergebnis. Enthalten ist nur die Kirchensteuer auf die Kapitalerträge."

@@ -313,7 +313,7 @@ test("Kleine Listen kommen zusammen, ohne einen Punkt zu verlieren", () => {
 test("Bricht ein Befehl ab, ist das nie nur ein Hinweis", () => {
   // Diese drei Sätze nennen den Abbruch eines anderen Befehls oder eines freiwilligen Abschnitts.
   // Den Fall mit der Anlage AV kann niemand vorher erkennen. Dafür steht er bei der Vorsicht.
-  const erlaubt = ["Gewerbesteuer bei mehreren Gemeinden", "Einkommensteuer und Gewerbesteuer selbst", "Eine fertige Steuererklärung", "Seltene Fälle mit Anlage AV"];
+  const erlaubt = ["Gewerbesteuer bei mehreren Gemeinden", "Einkommensteuer und Gewerbesteuer selbst", "Eine fertige Steuererklärung", "Seltene Fälle mit Anlage AV", "Parteispenden, wenn die Steuer"];
   assert.match(pruefe(2025, ["anlage-av"]).themen[0]!.gruende.join("\n"), /in seltenen Fällen ab/);
   const hinweise = themen().flatMap((u) => u.nichtUnterstuetzt.filter((t) => !faelle(u).includes(t)).map((t) => [u.id, t] as const));
   assert.deepEqual(hinweise.filter(([, t]) => /\b(bricht|brechen|abbricht)\b/.test(t) && !erlaubt.some((e) => t.startsWith(e))), []);

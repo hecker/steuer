@@ -48,7 +48,8 @@ Beträge stehen in Anführungszeichen, z. B. `"1234,56"`. Jedes Feld ist Pflicht
 | `personen` | eine oder zwei, siehe unten. Die erste ist „Person A“ im Formular |
 | `verschiedeneWohnungen` | nur, wenn das Programm danach fragt: Namen aus Vermietungs- und Feststellungsdatei, z. B. `["Wohnung 1", "Wohnung 2"]`. Damit bestätigst du, dass es nicht dieselbe Wohnung ist. Ohne diese Bestätigung sagt `abgabe` Nein. Sonst weglassen |
 | `kinder` | siehe unten |
-| `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung, von beiden |
+| `spenden` | Spenden und Mitgliedsbeiträge an gemeinnützige Empfänger in Deutschland, mit Bestätigung, von beiden. Ohne Parteien und Wählervereinigungen |
+| `parteispenden` | nur für Spenden und Mitgliedsbeiträge an Parteien oder unabhängige Wählervereinigungen, siehe unten. Sonst weglassen |
 | `kirchensteuer` | `gezahlt` und `erstattet` in diesem Jahr, auch vom Lohn einbehaltene. Nicht die auf Kapitalerträge mit festem Satz, egal ob die Bank sie einbehalten oder das Finanzamt sie festgesetzt hat (§ 10 Abs. 1 Nr. 4 EStG). Zählen die Erträge dieses Jahres im normalen Tarif, rechnet das Programm den Betrag der Bank selbst dazu. Zählten Erträge eines früheren Jahres im normalen Tarif und du zahlst die Kirchensteuer darauf erst jetzt nach, gehört sie hierher |
 | `belastungen` | je `art` ein Eintrag mit `aufwendungen` und `erstattet`: `krankheit`, `pflege`, `behinderung`, `sonstige` |
 | `pflege` | wen du zu Hause unbezahlt pflegst: `pflegegrad` (2 bis 5), `hilflos` (Merkzeichen H), `pflegende` (wie viele pflegen, mit dir) |
@@ -140,6 +141,30 @@ Genauer als der Hebesatz allein ist die [Gewerbesteuerdatei](gewerbesteuerdatei.
 "gewerbesteuer": { "ausDatei": true }
 ```
 
+### `parteispenden`
+
+Für Spenden und Mitgliedsbeiträge an Parteien und unabhängige Wählervereinigungen, bei einer gemeinsamen Erklärung von beiden zusammen:
+
+```json
+"parteispenden": { "parteien": "50,00", "waehlervereinigungen": "0,00", "nachweise": true, "ausgeschlosseneParteien": false }
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `parteien` | gezahlt im Steuerjahr, voller Betrag, auch über den Höchstbeträgen |
+| `waehlervereinigungen` | ebenso, nur wenn die Bestätigung § 34g EStG nennt. Das können nur Vereine sein, die bei Wahlen mit eigenen Vorschlägen antreten |
+| `nachweise` | `true`, wenn für jeden Betrag ein Nachweis da ist ([§ 50 EStDV](https://www.gesetze-im-internet.de/estdv_1955/__50.html)). Meist ist das die Bestätigung des Empfängers. Bei Parteien reicht für Mitgliedsbeiträge der Kontoauszug oder die Beitragsquittung, für Spenden bis 300 € der Zahlungsbeleg, wenn der Verwendungszweck auf einem Beleg der Partei aufgedruckt ist. Bei `false` bricht das Programm ab |
+| `ausgeschlosseneParteien` | `true`, wenn Geld an eine Partei ging, die das Bundesverfassungsgericht von der staatlichen Finanzierung ausgeschlossen hat. Das zählt nicht, das Programm bricht ab |
+
+Die Hälfte geht direkt von der Steuer ab ([§ 34g EStG](https://www.gesetze-im-internet.de/estg/__34g.html)), für Parteien und Wählervereinigungen je bis zum Höchstbetrag. Was bei Parteien darüber liegt, zählt als Sonderausgabe ([§ 10b Abs. 2 EStG](https://www.gesetze-im-internet.de/estg/__10b.html)), bei Wählervereinigungen nicht.
+
+| | 2025 | 2026 |
+| --- | --- | --- |
+| Höchstens von der Steuer, allein / zusammen | 825 € / 1.650 € | 1.650 € / 3.300 € |
+| Höchstens als Sonderausgabe, allein / zusammen | 1.650 € / 3.300 € | 3.300 € / 6.600 € |
+
+Ist die Steuer für die Ermäßigung zu niedrig, verfällt der Rest. Ob er stattdessen als Sonderausgabe zählt, ist offen. Hängt das Ergebnis davon ab, bricht das Programm ab.
+
 ### `denkmal`
 
 Für ein Haus oder eine Wohnung, die dir gehört und in der du wohnst: Zehn Jahre lang zählen bis zu 9 % der Kosten wie Sonderausgaben ([§ 10f EStG](https://www.gesetze-im-internet.de/estg/__10f.html)). Vermietete Häuser gehören in die [Vermietungsdatei](vermietungsdatei.md#denkmal-und-sanierungsgebiet).
@@ -173,6 +198,7 @@ Die Zeilen stehen in der Anlage FW, je Haus eine. Beispiel: [`denkmal-einkommens
 - **Kapitalerträge mit festem Satz oder im normalen Tarif** ([§ 32d Abs. 6 EStG](https://www.gesetze-im-internet.de/estg/__32d.html)). Ist der Tarif besser, steht der Antrag in der Liste der Einträge.
 - **Altersentlastungsbetrag** für alle, die vor dem Steuerjahr 64 wurden, bei Paaren für jede Person einzeln ([§ 24a EStG](https://www.gesetze-im-internet.de/estg/__24a.html)). Renten und Pensionen zählen dafür nicht mit, Lohn und andere Einkünfte schon.
 - **Werbungskosten oder Pauschbetrag** bei Lohn und Rente, **Sonderausgaben oder Pauschbetrag**.
+- **Reihenfolge der Abzüge von der Steuer:** ausländische Steuer, Gewerbesteuer, Parteien und Wählervereinigungen, dann Hilfe im Haushalt (R 2 Abs. 2 EStR).
 - **Lohnersatz** ist steuerfrei, erhöht aber den Steuersatz ([§ 32b EStG](https://www.gesetze-im-internet.de/estg/__32b.html)).
 
 Ob für ein Paar zwei einzelne Erklärungen besser wären, rechnet es nicht.

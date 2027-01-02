@@ -14,6 +14,7 @@ export const EST_NICHT_UNTERSTUETZT: readonly string[] = [
   "Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln",
   "Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)",
   "Spenden über 20 % der Einkünfte. Der Rest geht in spätere Jahre über (§ 10b Abs. 1 EStG)",
+  "Parteispenden, wenn die Steuer zu niedrig für die ganze Ermäßigung ist und das Ergebnis davon abhängt, ob der Rest als Sonderausgabe zählt (§ 10b Abs. 2 Satz 2 EStG). Das merkt erst die Rechnung, dann bricht sie ab",
   "Mehr Kirchensteuer, Beiträge zur Kranken- oder zur Pflegeversicherung erstattet oder bezuschusst als gezahlt (§ 10 Abs. 4b EStG)",
   DENKMAL_NICHT_UNTERSTUETZT.eigenheim,
   "Höhe der Kirchensteuer auf dein übriges Einkommen, auch Kappung, Mindestbetrag und besonderes Kirchgeld. Gezahlte Kirchensteuer wird abgezogen, die neue wird nach Landesrecht festgesetzt. Gerechnet wird nur die Kirchensteuer auf Kapitalerträge",

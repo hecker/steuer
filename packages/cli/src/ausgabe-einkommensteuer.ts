@@ -46,6 +46,7 @@ export function einkommensteuerText(e: Einkommensteuer): string {
       [`Nach dem ${zusammen ? "Splittingtarif" : "Grundtarif"}`, e.tariflicheSteuerCent],
       ["Ausländische Steuer", -e.auslaendischeSteuerCent],
       ["Angerechnete Gewerbesteuer (§ 35 EStG)", -e.ermaessigungGewerbesteuerCent],
+      ["Parteispenden und Wählervereinigungen (§ 34g EStG)", -e.ermaessigungParteispendenCent],
       ["Hilfe im Haushalt und Handwerker (§ 35a EStG)", -e.ermaessigungHaushaltCent],
       ["Kindergeld, weil der Freibetrag zählt", e.kindergeldCent],
       ["Zulage für die Altersvorsorge, weil der Abzug zählt", e.anlageAv?.zulageCent ?? 0],

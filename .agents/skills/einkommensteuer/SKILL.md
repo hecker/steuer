@@ -88,6 +88,7 @@ Bitte nur um das, was zum Fall passt:
 - Bescheinigungen über Elterngeld, Arbeitslosengeld, Krankengeld
 - Jahresbeiträge für Berufsunfähigkeit, Unfall, private Haftpflicht, Risikoleben
 - Spendenbestätigungen, gezahlte und erstattete Kirchensteuer, ohne die auf Kapitalerträge. Eine Ausnahme steht bei `kirchensteuer` in `docs/einkommensteuerdatei.md`
+- Spenden und Mitgliedsbeiträge an Parteien und Wählervereinigungen, getrennt von den anderen Spenden
 - **Kinder:** Geburtstage, Rechnungen für Kita oder Hort, Schulgeld, ab 18 Nachweis über Ausbildung und Wohnung
 - Krankheitskosten mit Erstattungen, Bescheid über den Grad der Behinderung, Pflegegrad
 - Rechnungen für Handwerker und Haushaltshilfe, Nebenkostenabrechnung mit den Anteilen nach § 35a
@@ -105,6 +106,7 @@ Frag nach:
 - **Familienversichert?** Dann gibt es keine eigenen Beiträge. Ist der Partner angestellt, ist `krankheitskostenAnspruch` trotzdem `true`.
 - **Getrennte Eltern:** Wer bekommt das Kindergeld, wo wohnt das Kind, lebt noch ein Erwachsener im Haushalt? `freibetraege` ist dann `halb`.
 - **Monate:** Kindergeld, Alleinerziehen und auswärts Wohnen zählen je Monat. Frag nach Beginn und Ende.
+- **Partei oder Wählervereinigung?** Spenden und Beiträge dorthin gehören nicht in `spenden`, sondern in den Abschnitt `parteispenden`. Gibt es für jeden Betrag einen Nachweis? Ob eine Wählervereinigung zählt, steht auf ihrer Bestätigung (§ 34g EStG). Betriebsausgaben sind sie nie.
 - **Doppelt?** Steht eine Versicherung, Spende oder Handwerkerrechnung schon in der Buchungs- oder Vermietungsdatei? Dann gehört sie nicht noch einmal hierher.
 - **Haushalt:** Wohnt jemand ohne gemeinsame Erklärung mit einer anderen alleinstehenden Person zusammen? Dann gelten die Höchstbeträge nach § 35a für beide zusammen nur einmal. Frag, was die andere Person absetzt. Zusammen über dem Höchstbetrag ist ein offener Punkt.
 - **Vorauszahlungen:** Nur Zahlungen für dieses Jahr. Eine Nachzahlung für ein früheres Jahr zählt nicht.

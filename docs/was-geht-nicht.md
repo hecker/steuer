@@ -175,6 +175,7 @@
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
 - Spenden über 20 % der Einkünfte. Der Rest geht in spätere Jahre über (§ 10b Abs. 1 EStG)
+- Parteispenden, wenn die Steuer zu niedrig für die ganze Ermäßigung ist und das Ergebnis davon abhängt, ob der Rest als Sonderausgabe zählt (§ 10b Abs. 2 Satz 2 EStG). Das merkt erst die Rechnung, dann bricht sie ab
 - Mehr Kirchensteuer, Beiträge zur Kranken- oder zur Pflegeversicherung erstattet oder bezuschusst als gezahlt (§ 10 Abs. 4b EStG)
 - Eigenes Denkmal oder Haus im Sanierungsgebiet (§ 10f EStG): Häuser ohne Bescheinigung, Kauf mit Arbeiten, die nicht erst nach dem Kaufvertrag begannen, das Jahr des Auszugs, Einzug in einem späteren Jahr als dem der Fertigstellung (nur für dieses Jahr), teilweise vermietete oder anders genutzte Häuser, Miteigentum mit anderen, geerbte Häuser, spätere Zuschüsse, Wechsel zwischen Vermietung und eigener Nutzung und der alte Satz von 10 % bei einem Bauantrag vor 2004
 - Höhe der Kirchensteuer auf dein übriges Einkommen, auch Kappung, Mindestbetrag und besonderes Kirchgeld. Gezahlte Kirchensteuer wird abgezogen, die neue wird nach Landesrecht festgesetzt. Gerechnet wird nur die Kirchensteuer auf Kapitalerträge
@@ -200,7 +201,7 @@
 - Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.
 - Eine Person hatte spätestens am 1. Januar dieses Jahres ihren 64. Geburtstag, und bei ihr fehlt „geboren“ (Altersentlastungsbetrag). Steht „geboren“ dort, ist die Antwort false.
 - Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht, und auch nicht, wer das ganze Jahr im Ruhestand war oder nur wegen einer vollen Altersrente keine Beiträge mehr zahlt.
-- Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.
+- Du hast in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, aus einem früheren Jahr ist noch ein Spendenbetrag übrig, oder du hast an eine Partei oder Wählervereinigung gezahlt, und es steht nicht in dieser Datei im Abschnitt „parteispenden“.
 - Jemand von euch zahlt in einen Riester-Vertrag oder ein Altersvorsorgedepot ein, und es gibt dafür keine Datei zur Anlage AV.
 - Du bist über die Künstlersozialkasse versichert.
 - Du hast Beiträge zur Kranken- oder Pflegeversicherung für spätere Jahre im Voraus gezahlt.
