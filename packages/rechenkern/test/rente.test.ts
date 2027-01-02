@@ -162,6 +162,18 @@ test("Pension: kleine Beträge, Teil des Jahres, eigene Werbungskosten", () => {
   bricht(() => anlageN(2025, [{ bruttoarbeitslohn: "10000,00" }], { versorgungWerbungskosten: "150,00" }), /nur mit „versorgung“/);
 });
 
+test("Gewerkschaft im Ruhestand: bis 2025 im Pauschbetrag, ab 2026 zusätzlich (§ 9a Satz 3 EStG)", () => {
+  const r = (jahr: number, werbungskosten: string, gewerkschaft: string) => anlageR(jahr, [rente()], { werbungskosten, gewerkschaft }).abzugCent;
+  const n = (jahr: number, versorgungWerbungskosten: string, versorgungGewerkschaft: string) => anlageN(jahr, [pension("9000,00", "9000,00", 2010)], { versorgungWerbungskosten, versorgungGewerkschaft }).versorgung?.abzugCent;
+  for (const abzug of [r, n]) {
+    // 2025: 90 < 102. 60 + 90 = 150. 2026: 102 + 90 = 192, auch bei 60 € anderen Kosten. Ab 102,01 € zählen die Kosten
+    assert.deepEqual([abzug(2025, "0,00", "90,00"), abzug(2025, "60,00", "90,00")], [10200, 15000]);
+    assert.deepEqual([abzug(2026, "0,00", "90,00"), abzug(2026, "60,00", "90,00"), abzug(2026, "102,01", "90,00")], [19200, 19200, 19201]);
+  }
+  // Ohne Job gibt es keine Kosten für einen Job
+  bricht(() => anlageN(2026, [pension("9000,00", "9000,00", 2010)], { gewerkschaft: "90,00" }), /„versorgungGewerkschaft“/);
+});
+
 test("Mehrere Pensionen: höchstens der Betrag für den ersten Beginn (BMF, Rz. 179)", () => {
   // 33,6 % von 4.800 = 1.613 und 35,2 % von 3.000 = 1.056, zusammen höchstens 2.640. Zuschlag 756 + 792, höchstens 792
   const v = anlageN(2025, [pension("4800,00", "4800,00", 2009), pension("3000,00", "3000,00", 2008)]);
@@ -226,6 +238,10 @@ test("Einkommensteuer mit Rente wie im amtlichen Alterseinkünfte-Rechner", () =
   ]);
   assert.deepEqual([beide.summeEinkuenfteCent, beide.altersentlastung.map((x) => x.betragCent), beide.zuVersteuernCent, beide.einkommensteuerCent], [5079600, [60800, 96000], 4415600, 418400]);
 
+  // Rente seit vor 2005: 14.000 - 102 - 2.000 - 36 = 11.862, unter dem Grundfreibetrag
+  const alt = est(2025, [person("Ada", "1936-02-02", { rente: true })], [rDatei(2025, [rente({ beginn: "1998-03-01", rentenbetrag: "20000,00", anpassungsbetrag: "8000,00" })], kasse("1700,00", "300,00"))]);
+  assert.deepEqual([alt.zuVersteuernCent, alt.einkommensteuerCent], [1186200, 0]);
+
   // 2025, Pension nur acht Monate: 14.000 - 660 - 198 - 102 = 13.040, dazu 5.000, Altersentlastung 627
   const monate = est(2025, [person("Ada", "1960-04-04", { ...PRAXIS, lohn: true })], [praxis(2025, "5000,00"), lohn(2025, [pension("14000,00", "21000,00", 2025, { ersterMonat: 5, letzterMonat: 12 })])]);
   assert.deepEqual([monate.zuVersteuernCent, monate.einkommensteuerCent], [1737700, 99900]);
@@ -277,6 +293,12 @@ test("Kapitalerträge zählen nur im normalen Tarif zur Altersentlastung", () =>
   assert.equal(e.altersentlastungCent, Math.min(Math.ceil((ertraege * 24) / 10000) * 100, 114000));
   const viel = est(2026, [person("Ada", "1950-03-10", { ...PRAXIS, rente: true, kapital: true })], [rDatei(2026, [rente()]), praxis(2026, "90000,00"), JSON.stringify(kap)]);
   assert.deepEqual([viel.kapital?.besteuerung, viel.altersentlastung[0]?.grundlageCent], ["abgeltung", 9000000]);
+});
+
+test("Beispiel: Paar mit einer Rente, Betriebsrente, Lohn und Miete", () => {
+  const e = berechneEinkommensteuer(leseEinkommensteuer(lies("rente-einkommensteuer-2025.json")), ["anlage-r-2025.json", "rente-betriebsrente-2025.json", "rente-lohn-2025.json", "vermietung-2025.json"].map(lies), HEUTE);
+  // Von Hand gerechnet in beispiel/README.md. Der amtliche Alterseinkünfte-Rechner nennt dieselben Werte.
+  assert.deepEqual([e.summeEinkuenfteCent, e.altersentlastungCent, e.zuVersteuernCent, e.einkommensteuerCent], [6007700, 11700, 4879300, 553400]);
 });
 
 test("Einkommensteuer: Hinweis zur Pflicht, fehlende Angaben und Aktivrente", () => {

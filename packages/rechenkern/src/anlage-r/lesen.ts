@@ -51,7 +51,7 @@ export function leseAnlageR(json: string): AnlageRAngaben {
   const v = kopf.abschnitt("vorsorge");
   const vorsorge = { kranken: v.positiv("kranken"), pflege: v.positiv("pflege"), erstattet: v.positiv("erstattet"), zuschuss: v.positiv("zuschuss") };
   v.unbekannteFelder();
-  const angaben: AnlageRAngaben = { jahr, name: kopf.text("name"), renten: kopf.liste("renten", (l) => leseRente(l, jahr)), werbungskosten: kopf.positiv("werbungskosten"), vorsorge };
+  const angaben: AnlageRAngaben = { jahr, name: kopf.text("name"), renten: kopf.liste("renten", (l) => leseRente(l, jahr)), werbungskosten: kopf.positiv("werbungskosten"), gewerkschaft: kopf.hat("gewerkschaft") ? kopf.positiv("gewerkschaft") : 0, vorsorge };
   kopf.unbekannteFelder();
   if (angaben.renten.length === 0) fehler.push("Anlage R: Es fehlt eine Rente.");
   const namen = angaben.renten.map((r) => r.name);

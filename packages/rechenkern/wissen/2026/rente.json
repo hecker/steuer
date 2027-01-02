@@ -3,7 +3,7 @@
   "thema": "rente",
   "quellen": {
     "estg22": {"titel": "§ 22 EStG", "url": "https://www.gesetze-im-internet.de/estg/__22.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
-    "estg9a": {"titel": "§ 9a EStG", "url": "https://www.gesetze-im-internet.de/estg/__9a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
+    "estg9a": {"titel": "§ 9a EStG in der Fassung für 2026 (Amtliches Lohnsteuer-Handbuch)", "url": "https://lsth.bundesfinanzministerium.de/lsth/2026/A-Einkommensteuergesetz/II-Einkommen-2-24b/4-Ueberschuss-d-Einnahmen-ueber-die-Werbungsk-8-9a/Paragraf-9a/inhalt.html", "geprueft": "2027-01-01"},
     "estg19": {"titel": "§ 19 EStG", "url": "https://www.gesetze-im-internet.de/estg/__19.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "estg24a": {"titel": "§ 24a EStG", "url": "https://www.gesetze-im-internet.de/estg/__24a.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
     "estg3": {"titel": "§ 3 EStG", "url": "https://www.gesetze-im-internet.de/estg/__3.html", "geprueft": "2027-01-01", "hinweis": "Geprüft wurde die am Prüfdatum geltende Fassung des Gesetzes."},
@@ -12,6 +12,7 @@
   },
   "werte": {
     "pauschbetragRente": {"wert": 10200, "einheit": "Cent", "text": "Pauschbetrag für Werbungskosten bei Renten, höchstens so hoch wie die steuerpflichtigen Einnahmen", "quelle": "estg9a", "stelle": "§ 9a Satz 1 Nr. 3 und Satz 2 EStG", "geprueft": "2027-01-01", "status": "belegt"},
+    "gewerkschaftZusaetzlich": {"wert": 1, "einheit": "1 = ja, 0 = nein", "text": "Beiträge an Gewerkschaften zählen zusätzlich zu den Pauschbeträgen für Renten und Versorgungsbezüge", "quelle": "estg9a", "stelle": "Satz 3", "geprueft": "2027-01-02", "status": "belegt"},
     "pauschbetragVersorgung": {"wert": 10200, "einheit": "Cent", "text": "Pauschbetrag für Werbungskosten bei Versorgungsbezügen", "quelle": "estg9a", "stelle": "§ 9a Satz 1 Nr. 1 Buchst. b und Satz 2 EStG", "geprueft": "2027-01-01", "status": "belegt"},
     "altersentlastungAlter": {"wert": 64, "einheit": "Jahre", "text": "Der Altersentlastungsbetrag gilt, wenn dieses Alter vor Beginn des Jahres vollendet war", "quelle": "estg24a", "stelle": "§ 24a Satz 3 EStG", "geprueft": "2027-01-01", "status": "belegt"},
     "aktivrenteAlter": {"wert": 66, "einheit": "Jahre", "text": "Ab dem Jahr, in dem jemand so alt wird, kann Lohn nach der Regelaltersgrenze bis 24.000 € im Jahr steuerfrei sein (Aktivrente)", "quelle": "sgb6", "stelle": "§ 235 Abs. 2 SGB VI, Jahrgang 1958, mit § 3 Nr. 21 EStG", "geprueft": "2027-01-01", "status": "belegt"}

@@ -120,4 +120,6 @@ export interface AnlageNAngaben {
   weitere: Kostenbeleg[];
   /** Kosten, die nur zur Pension oder Betriebsrente gehören */
   versorgungWerbungskosten: Cent;
+  /** Gewerkschaftsbeitrag, der zur Pension oder Betriebsrente gehört. Darf fehlen */
+  versorgungGewerkschaft: Cent;
 }

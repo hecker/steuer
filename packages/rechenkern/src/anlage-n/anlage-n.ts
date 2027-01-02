@@ -1,4 +1,5 @@
 import { digitaleAfa, lineareAfa } from "../euer/afa.ts";
+import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, prozent, summe } from "../gemeinsam/geld.ts";
 import { type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import type { AnlageNAngaben, Arbeitsmittel, Arbeitsweg, Reise } from "./format.ts";
@@ -166,6 +167,8 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
   ].filter((p) => p.betragCent !== 0 || p.rechenweg.length > 0);
 
   const werbungskosten = summe(posten.map((p) => p.betragCent));
+  // Kosten der Pension dürfen nicht neben deren Pauschbetrag als Kosten eines Jobs zählen.
+  if (versorgung && aktiv === 0 && werbungskosten > 0) throw new SteuernFehler("Es gibt nur Pension oder Betriebsrente und keinen Lohn aus einem Job, aber Werbungskosten für einen Job. Kosten zur Pension gehören in „versorgungWerbungskosten“, der Beitrag zur Gewerkschaft in „versorgungGewerkschaft“. Kosten für einen früheren oder künftigen Job werden hier nicht unterstützt.");
   const pauschbetrag = Math.min(w.wert("pauschbetrag"), aktiv);
   const zusaetzlich = w.wert("gewerkschaftZusaetzlich") === 1 ? a.gewerkschaft : 0;
   const mitWerbungskosten = werbungskosten > pauschbetrag + zusaetzlich;
@@ -195,7 +198,7 @@ export function berechneAnlageN(a: AnlageNAngaben): AnlageN {
     eintrag(`versorgungErster${i + 1}`, `${v.name}: erster Monat laut Nr. 31`, v.ersterMonat, "Zahl");
     eintrag(`versorgungLetzter${i + 1}`, `${v.name}: letzter Monat laut Nr. 31`, v.letzterMonat, "Zahl");
   });
-  eintrag("versorgungWerbungskosten", "Werbungskosten zu den Versorgungsbezügen", a.versorgungWerbungskosten);
+  eintrag("versorgungWerbungskosten", a.versorgungGewerkschaft > 0 ? "Werbungskosten zu den Versorgungsbezügen, mit Gewerkschaft" : "Werbungskosten zu den Versorgungsbezügen", a.versorgungWerbungskosten + a.versorgungGewerkschaft);
   eintrag("lohnersatz", "Kurzarbeitergeld und andere Leistungen laut Nr. 15", vonAllen("lohnersatz"));
   a.arbeitswege.forEach((weg, i) => {
     eintrag(`wegTage${i + 1}`, `${weg.name}: aufgesucht an`, weg.tage, "Tage");

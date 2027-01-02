@@ -115,11 +115,12 @@ export function leseAnlageN(json: string): AnlageNAngaben {
     reisen: kopf.liste("reisen", leseReise),
     weitere: kopf.liste("weitere", beleg),
     versorgungWerbungskosten: kopf.hat("versorgungWerbungskosten") ? kopf.positiv("versorgungWerbungskosten") : 0,
+    versorgungGewerkschaft: kopf.hat("versorgungGewerkschaft") ? kopf.positiv("versorgungGewerkschaft") : 0,
   };
   kopf.unbekannteFelder();
 
   if (angaben.lohnsteuerbescheinigungen.length === 0) fehler.push("Anlage N: Es fehlt eine Lohnsteuerbescheinigung.");
-  if (angaben.versorgungWerbungskosten > 0 && angaben.lohnsteuerbescheinigungen.every((b) => b.versorgung === null)) fehler.push("„versorgungWerbungskosten“ gibt es nur mit „versorgung“ in einer Lohnsteuerbescheinigung.");
+  if (angaben.versorgungWerbungskosten + angaben.versorgungGewerkschaft > 0 && angaben.lohnsteuerbescheinigungen.every((b) => b.versorgung === null)) fehler.push("„versorgungWerbungskosten“ und „versorgungGewerkschaft“ gibt es nur mit „versorgung“ in einer Lohnsteuerbescheinigung.");
   const monate = angaben.telefon.map((t) => t.monat);
   if (new Set(monate).size !== monate.length) fehler.push("telefon: Ein Monat steht mehrfach in der Liste. Die Grenze gilt je Monat, bitte die Rechnungen des Monats zusammenzählen.");
   for (const name of new Set(angaben.arbeitswege.map((a) => a.name))) {

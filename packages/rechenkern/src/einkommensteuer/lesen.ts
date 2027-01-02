@@ -107,7 +107,8 @@ function lesePerson(l: HoldingLeser, jahr: number, mindesthebesatz: number): Est
 function leseAktivrente(l: HoldingLeser, p: EstPerson, jahr: number): void {
   const grenze = ladeWissen("rente", jahr).datei.werte["aktivrenteAlter"]?.wert ?? null;
   const moeglich = grenze !== null && p.anlagen.lohn && p.geboren !== null && jahrVon(p.geboren) + grenze <= jahr;
-  if (moeglich) l.nur("aktivrente", false, "„aktivrente“: Ein Teil des Lohns ist steuerfrei, weil du nach der Regelaltersgrenze weitergearbeitet hast (§ 3 Nr. 21 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.");
+  if (moeglich && !l.hat("aktivrente")) l.melde("„aktivrente“ fehlt: Ab 2026 kann ein Teil des Lohns steuerfrei sein, wenn du nach der Regelaltersgrenze weiterarbeitest (§ 3 Nr. 21 EStG). War das so, trag true ein, sonst false. Die Lohnabrechnung zeigt es.");
+  else if (moeglich) l.nur("aktivrente", false, "„aktivrente“: Ein Teil des Lohns ist steuerfrei, weil du nach der Regelaltersgrenze weitergearbeitet hast (§ 3 Nr. 21 EStG). Das wird nicht unterstützt. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.");
   else if (l.hat("aktivrente")) l.nur("aktivrente", false, "„aktivrente“ passt nicht. Steuerfreier Lohn nach der Regelaltersgrenze setzt Lohn ab 2026 und einen passenden Geburtstag voraus.");
 }
 

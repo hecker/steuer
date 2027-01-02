@@ -1,6 +1,6 @@
 ---
 name: anlage-n
-description: Anlage N für Angestellte vorbereiten, 2025 oder 2026. Lohnsteuerbescheinigung lesen, nach Werbungskosten fragen (Arbeitsweg, Homeoffice, Arbeitsmittel, Fortbildung, Telefon, Dienstreisen), mit dem Rechenkern rechnen und mit dem Pauschbetrag vergleichen. Verwenden bei „Anlage N“, „Werbungskosten“, „Pendlerpauschale“, „Entfernungspauschale“, „Homeoffice-Pauschale als Angestellter“, „Lohnsteuerbescheinigung“. Für Selbständige gilt euer.
+description: Anlage N für Angestellte vorbereiten, 2025 oder 2026. Lohnsteuerbescheinigung lesen, nach Werbungskosten fragen (Arbeitsweg, Homeoffice, Arbeitsmittel, Fortbildung, Telefon, Dienstreisen), mit dem Rechenkern rechnen und mit dem Pauschbetrag vergleichen. Auch Pension und Betriebsrente mit Lohnsteuerbescheinigung. Verwenden bei „Anlage N“, „Werbungskosten“, „Pendlerpauschale“, „Entfernungspauschale“, „Homeoffice-Pauschale als Angestellter“, „Lohnsteuerbescheinigung“, „Pension“, „Betriebsrente“, „Versorgungsfreibetrag“. Für Selbständige gilt euer, für die gesetzliche Rente anlage-r.
 ---
 
 # Anlage N
@@ -24,7 +24,8 @@ Geh alle Punkte aus `ausschluss` durch, in Alltagssprache und in kleinen Gruppen
 
 ## 2. Unterlagen und Fragen
 
-- **Lohnsteuerbescheinigung** von jedem Arbeitgeber. Übernimm Nr. 3 bis 6, 15, 17 und 18. Steht bei Nr. 8 bis 10 oder 29 bis 32 etwas, passt das Werkzeug nicht.
+- **Lohnsteuerbescheinigung** von jedem Arbeitgeber. Übernimm Nr. 3 bis 6, 15, 17 und 18. Steht bei Nr. 9, 10 oder 32 etwas, passt das Werkzeug nicht.
+- **Pension oder Betriebsrente:** Steht bei Nr. 8 etwas, übernimm Nr. 8, 29, 30 und, wenn ausgefüllt, 31 in `versorgung`. Gibt es keinen Job daneben, frag nicht nach Arbeitsweg, Homeoffice und Arbeitsmitteln, sondern nur nach Kosten zur Pension und Gewerkschaft.
 - **Arbeitsweg:** An wie vielen Tagen warst du wirklich dort? Einfache Entfernung? Womit? Rechne Urlaub oder Krankheit nicht selbst heraus, lass dir die Tage nennen.
 - **Homeoffice:** An wie vielen Tagen überwiegend zu Hause und nicht im Betrieb? Gibt es im Betrieb einen Platz für dich? Nur wenn dauerhaft keiner da ist, gilt das zweite Feld.
 - **Arbeitsmittel:** selbst bezahlt, wann, Preis mit und ohne Umsatzsteuer, wie viel Prozent beruflich? Auch Käufe aus Vorjahren, die noch verteilt werden.

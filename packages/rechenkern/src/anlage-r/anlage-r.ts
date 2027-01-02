@@ -1,5 +1,6 @@
 import { jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
 import { type Cent, alsText, summe } from "../gemeinsam/geld.ts";
+import { werbungskostenOderPauschbetrag } from "../gemeinsam/pauschbetrag.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import type { AnlageRAngaben } from "./format.ts";
 import { ERSTES_JAHR, type Rentenwerte, rechneRente } from "./rente.ts";
@@ -21,6 +22,7 @@ export interface AnlageR {
   renten: Rentenwerte[];
   rentenbetragCent: Cent;
   steuerpflichtigCent: Cent;
+  /** Mit Gewerkschaft */
   werbungskostenCent: Cent;
   /** Höchstens so hoch wie der steuerpflichtige Teil */
   pauschbetragCent: Cent;
@@ -49,8 +51,8 @@ export function berechneAnlageR(a: AnlageRAngaben): AnlageR {
   const renten = a.renten.map((r) => rechneRente(r, w));
   const steuerpflichtig = summe(renten.map((r) => r.steuerpflichtigCent));
   const pauschbetrag = Math.min(w.wert("pauschbetragRente"), steuerpflichtig);
-  const mitKosten = a.werbungskosten > pauschbetrag;
-  const abzug = mitKosten ? a.werbungskosten : pauschbetrag;
+  const zusaetzlich = w.wert("gewerkschaftZusaetzlich") === 1;
+  const { tatsaechlich: mitKosten, abzugCent: abzug } = werbungskostenOderPauschbetrag(a.werbungskosten, a.gewerkschaft, pauschbetrag, zusaetzlich);
 
   const rechenweg = renten.flatMap((r, i) => {
     const vorher = a.renten[i]?.vorhergehende;
@@ -65,7 +67,7 @@ export function berechneAnlageR(a: AnlageRAngaben): AnlageR {
         : `${r.name}: ${alsText(r.rentenbetragCent)} × ${satz} = ${alsText(r.steuerpflichtigCent)}. Steuerfrei bleiben ${alsText(r.steuerfreiCent)}.`,
     ];
   });
-  rechenweg.push(mitKosten ? `Werbungskosten: ${alsText(abzug)}, mehr als der Pauschbetrag.` : `Pauschbetrag für Werbungskosten: ${alsText(abzug)} (§ 9a Satz 1 Nr. 3 EStG).`);
+  rechenweg.push(mitKosten ? `Werbungskosten: ${alsText(abzug)}, mehr als der Pauschbetrag.` : `Pauschbetrag für Werbungskosten: ${alsText(pauschbetrag)} (§ 9a Satz 1 Nr. 3 EStG).${abzug > pauschbetrag ? ` Die Gewerkschaft zählt zusätzlich: ${alsText(a.gewerkschaft)} (§ 9a Satz 3 EStG).` : ""}`);
 
   const ausfuellhilfe: AnlageREintrag[] = [];
   const eintrag = (schluessel: string, blatt: number, was: string, eingabe: string): void => {
@@ -83,10 +85,12 @@ export function berechneAnlageR(a: AnlageRAngaben): AnlageR {
       eintrag(`vorEnde${spalte}`, blatt, `${r.name}: Vorhergehende Rente, Ende`, tagAlsText(r.vorhergehende.ende));
     }
   });
-  if (a.werbungskosten > 0) eintrag("werbungskosten", 1, "Werbungskosten zu den Renten", alsText(a.werbungskosten));
+  const kosten = a.werbungskosten + a.gewerkschaft;
+  if (kosten > 0) eintrag("werbungskosten", 1, a.gewerkschaft > 0 ? "Werbungskosten zu den Renten, mit Gewerkschaft" : "Werbungskosten zu den Renten", alsText(kosten));
 
   const ohneAnpassung = a.renten.filter((r) => r.art !== "gesetzlich" && r.anpassungsbetrag === 0 && a.jahr > Math.max(jahrVon(r.beginn) + 1, ERSTES_JAHR));
   const hinweise = [
+    ...(zusaetzlich && a.gewerkschaft > 0 ? [`Die Gewerkschaft zählt ab 2026 zusätzlich zum Pauschbetrag. Hat das Formular dafür ein eigenes Feld, trag ${alsText(a.gewerkschaft)} dort ein. Den Vordruck für ${a.jahr} haben wir noch nicht geprüft.`] : []),
     ...(a.renten.some((r) => r.art === "gesetzlich") ? ["Nimm Rentenbetrag und Anpassungsbetrag aus der „Information über die Meldung an die Finanzverwaltung“ der Deutschen Rentenversicherung, nicht vom Kontoauszug. Dort steht nur, was nach Abzug der Krankenversicherung ankommt."] : []),
     ...ohneAnpassung.map((r) => `${r.name}: „anpassungsbetrag“ ist 0,00. Ist die Rente seit dem Jahr nach dem Beginn gestiegen, ist die Erhöhung voll steuerpflichtig und gehört dort hinein. Der Betrag steht in der Mitteilung des Rententrägers.`),
     "Der Zuschlag aus der Grundrente und Renten der gesetzlichen Unfallversicherung sind steuerfrei (§ 3 Nr. 1 und 14a EStG). Sie gehören nicht in „rentenbetrag“.",
@@ -95,7 +99,7 @@ export function berechneAnlageR(a: AnlageRAngaben): AnlageR {
   ];
   return {
     art: "anlage-r", jahr: a.jahr, name: a.name, renten, rentenbetragCent: summe(renten.map((r) => r.rentenbetragCent)), steuerpflichtigCent: steuerpflichtig,
-    werbungskostenCent: a.werbungskosten, pauschbetragCent: pauschbetrag, abzug: mitKosten ? "werbungskosten" : "pauschbetrag", abzugCent: abzug, einkuenfteCent: steuerpflichtig - abzug,
+    werbungskostenCent: kosten, pauschbetragCent: pauschbetrag, abzug: mitKosten ? "werbungskosten" : "pauschbetrag", abzugCent: abzug, einkuenfteCent: steuerpflichtig - abzug,
     vorsorge: { krankenCent: a.vorsorge.kranken, pflegeCent: a.vorsorge.pflege, erstattetCent: a.vorsorge.erstattet, zuschussCent: a.vorsorge.zuschuss },
     rechenweg, ausfuellhilfe, hinweise, nichtUnterstuetzt: ANLAGE_R_NICHT_UNTERSTUETZT,
   };

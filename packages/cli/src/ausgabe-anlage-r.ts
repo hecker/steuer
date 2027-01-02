@@ -13,7 +13,7 @@ export function anlageRText(a: AnlageR): string {
     "",
     ...tabelle(["Einkünfte aus Renten", ""], [
       ["Steuerpflichtiger Teil", alsText(a.steuerpflichtigCent)],
-      [a.abzug === "werbungskosten" ? "Werbungskosten" : "Pauschbetrag für Werbungskosten", alsText(-a.abzugCent)],
+      [a.abzug === "werbungskosten" ? "Werbungskosten" : a.abzugCent > a.pauschbetragCent ? "Pauschbetrag für Werbungskosten, dazu Gewerkschaft" : "Pauschbetrag für Werbungskosten", alsText(-a.abzugCent)],
       ["Einkünfte", alsText(a.einkuenfteCent)],
     ], [1]),
     ...liste("Rechenweg:", a.rechenweg),

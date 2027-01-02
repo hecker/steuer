@@ -259,7 +259,7 @@ test("Holding: Konto nur mit Begründung, Auszug bricht ab", () => {
 test("Alle Formate: Beispiel ohne Offenes geht durch, mit Schätzung nicht", () => {
   const faelle: [string[], Partial<Abgabeeingabe>?][] = [
     [["gmbh-2026.json", "gmbh-abschluss-2026.json"]], [["maklerin-2025.json", "gewerbesteuer-2025.json"]],
-    [["maklerin-einkommensteuer-2025.json", "maklerin-2025.json"]], [["ausland-einkommensteuer-2025.json", "maklerin-2025.json", "ausland-vermietungen-2025.json", "ausland-2025.json"]], [["vermietung-2025.json"], { konto: null }], [["vermietungen-2025.json"], { konto: null }], [["anlage-n-2026.json"], { konto: null }],
+    [["maklerin-einkommensteuer-2025.json", "maklerin-2025.json"]], [["ausland-einkommensteuer-2025.json", "maklerin-2025.json", "ausland-vermietungen-2025.json", "ausland-2025.json"]], [["vermietung-2025.json"], { konto: null }], [["vermietungen-2025.json"], { konto: null }], [["anlage-n-2026.json"], { konto: null }], [["anlage-r-2025.json"], { konto: null }],
     [["anlage-kap-2026.json"], { konto: null }], [["krypto-2026.json"], { konto: null, jahr: 2026 }], [["immobilienverkauf-2025.json"], { konto: null }], [["schenkung-2026.json"], { konto: null }], [["anteilstausch-2026.json"], { konto: null }],
   ];
   for (const [namen, mehr] of faelle) {

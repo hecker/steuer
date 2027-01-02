@@ -16,7 +16,7 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | GbR oder gemeinsame Vermietung: Gewinn aufteilen, Feststellungserklärung | `.agents/skills/feststellung/SKILL.md` |
 | Gewerbesteuererklärung eines Einzelunternehmens oder einer GbR | `.agents/skills/gewerbesteuer/SKILL.md` |
 | Vorauszahlungen senken, Steuern schätzen, Geld für Steuern zurücklegen | `.agents/skills/vorauszahlungen/SKILL.md` |
-| Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Betrieb, Vermietung, Kapital, Miete aus dem Ausland (Anlage AUS) | `.agents/skills/einkommensteuer/SKILL.md` |
+| Einkommensteuer, allein oder als Paar, mit Kindern, Lohn, Rente, Betrieb, Vermietung, Kapital, Miete aus dem Ausland (Anlage AUS) | `.agents/skills/einkommensteuer/SKILL.md` |
 | Jahresabschluss einer kleinen Holding (GmbH, UG), auch mit Aktien, Fonds oder Bitcoin | `.agents/skills/jahresabschluss-holding/SKILL.md` |
 | Jahresabschluss einer GmbH oder UG mit laufendem Geschäft | `.agents/skills/jahresabschluss-gmbh/SKILL.md` |
 | Woher eine Zahl der GmbH, UG oder Holding kommt: Journal, Konten, Belege, Zwischenstand | `.agents/skills/buecher/SKILL.md` |
@@ -25,7 +25,8 @@ Dieses Repo hilft Menschen ohne Steuerwissen, deutsche Steuermeldungen selbst zu
 | Steuerbescheid mit der Erklärung vergleichen, Einspruchsfrist | `.agents/skills/steuerbescheid/SKILL.md` |
 | Jemanden anstellen, Minijob, Gehalt als Geschäftsführer der eigenen GmbH, Lohnsteuer-Anmeldung | `.agents/skills/lohn/SKILL.md` |
 | Geld aus der eigenen GmbH oder UG privat nutzen: Gehalt, Ausschüttung, Rückzahlung, Darlehen und Holding vergleichen | `.agents/skills/auszahlungsvergleich/SKILL.md` |
-| Anlage N: Lohn und Werbungskosten von Angestellten | `.agents/skills/anlage-n/SKILL.md` |
+| Anlage N: Lohn und Werbungskosten von Angestellten, Pension und Betriebsrente vom früheren Arbeitgeber | `.agents/skills/anlage-n/SKILL.md` |
+| Anlage R: gesetzliche Rente, Versorgungswerk, Basisrente | `.agents/skills/anlage-r/SKILL.md` |
 | Anlage KAP: Zinsen, Dividenden, Aktien, ausländisches Depot | `.agents/skills/anlage-kap/SKILL.md` |
 | E-Rechnung prüfen (XRechnung, ZUGFeRD) | `.agents/skills/e-rechnung/SKILL.md` |
 | Belege ablegen, nummerieren, mit Buchungen und Konto verbinden, fehlende Belege finden | `.agents/skills/belegablage/SKILL.md` |
@@ -105,6 +106,7 @@ pnpm steuern ust-jahr beispiel/jahreserklaerung-2026.json         # auch --json
 pnpm steuern euer beispiel/atelier-2025.json                      # auch --json
 pnpm steuern est beispiel/maklerin-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json  # --anlage mehrmals möglich, auch --json
 pnpm steuern est beispiel/ausland-einkommensteuer-2025.json --anlage beispiel/maklerin-2025.json --anlage beispiel/ausland-vermietungen-2025.json --anlage beispiel/ausland-2025.json  # Ausland, auch --json
+pnpm steuern est beispiel/rente-einkommensteuer-2025.json --anlage beispiel/anlage-r-2025.json --anlage beispiel/rente-betriebsrente-2025.json --anlage beispiel/rente-lohn-2025.json --anlage beispiel/vermietung-2025.json  # Paar mit Rente und Betriebsrente
 pnpm steuern gewerbesteuer beispiel/maklerin-2025.json --angaben beispiel/gewerbesteuer-2025.json  # auch --json
 pnpm steuern gewerbesteuer beispiel/gbr-2025.json --angaben beispiel/gbr-gewerbesteuer-2025.json --anlage beispiel/gbr-feststellung-2025.json  # GbR
 pnpm steuern vorauszahlungen beispiel/vorauszahlungen-2027.json    # auch --anlage <buchungsdatei>, --json, --schreiben
@@ -136,6 +138,7 @@ pnpm steuern immobilienvergleich beispiel/immobilienvergleich-2027.json  # auch 
 pnpm steuern aktienvergleich beispiel/aktienvergleich-etf-2027.json  # auch ausländische Aktien, Bitcoin und Geld, das schon in der Holding liegt
 pnpm steuern altersvorsorgedepot beispiel/altersvorsorgedepot-2027.json  # auch --json
 pnpm steuern anlage-n beispiel/anlage-n-2026.json                 # auch --json
+pnpm steuern anlage-r beispiel/anlage-r-2025.json                 # Rente, auch --json
 pnpm steuern anlage-kap beispiel/anlage-kap-2026.json             # auch --json
 pnpm steuern schenkung beispiel/schenkung-2026.json               # auch --json, --schreiben
 pnpm steuern schenkung beispiel/schenkung-firmenanteil-2026.json  # Anteil an einer GmbH oder UG

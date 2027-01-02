@@ -101,6 +101,13 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Anlage N: Wie Beträge mit Cent in Felder für ganze Euro kommen. Das Programm zeigt Cent.
 - Anlage N: Ob bei weniger als 10 % beruflicher Nutzung eines Arbeitsmittels etwas abziehbar ist. Das Programm bricht ab.
 - Anlage N: Eine amtliche Quelle für die Pauschale von 16 € für Kontoführung. Das Programm kennt keine.
+- Anlage R: Alle Zeilen für 2026, den Vordruck haben wir am 01.01.2027 nicht gefunden. Die Zeilen für 2025 stammen aus einem Nachdruck auf der Seite eines Softwareanbieters. Offen ist auch, wie Cent auf ganze Euro zu runden sind.
+- Anlage R: Folgt eine Rente auf eine frühere mit angefangenen Monaten, sagt das BMF-Schreiben vom 19.08.2013 nicht, wie diese zählen. Hängt der Prozentsatz davon ab, bricht das Programm ab.
+- Anlage R 2026: In welches Feld der Beitrag zur Gewerkschaft gehört, der nach § 9a Satz 3 EStG zusätzlich zum Pauschbetrag zählt. Das gilt auch für Pensionen in der Anlage N.
+- Pension und Betriebsrente: Ob Freibetrag und Zuschlag auf volle Euro zu runden sind, wenn nur für einen Teil des Jahres gezahlt wurde. Das BMF-Schreiben vom 19.08.2013 (Rz. 176) nennt nur das Zwölftel. Das Programm rechnet mit Cent. Der Rechner des Bayerischen Landesamts für Steuern rundete in einem Test ab, der Unterschied lag unter 1 €.
+- Pension und Betriebsrente: Wie der Freibetrag bei mehreren Zahlungen zu kürzen ist, wenn eine davon nicht das ganze Jahr lief. Das Programm bricht ab.
+- Rente und Vorsorge: Ob der Höchstbetrag für Altersvorsorge zu kürzen ist, wenn jemand Pension oder Betriebsrente bekommt und selbst noch einzahlt (§ 10 Abs. 3 Satz 3 EStG). Das Programm bricht ab.
+- Rente und Vorsorge: Ob der Höchstbetrag von 1.900 € auch gilt, wenn nur die landwirtschaftliche Alterskasse oder ein Versorgungswerk Rente zahlt und einen Zuschuss gibt. Der Mensch antwortet bei `krankheitskostenAnspruch` selbst.
 - Anlage KAP: Alle Zeilen für 2026, und die Zeilen für 2025 nur aus einem Nachdruck. Auch hier ist offen, wie auf ganze Euro zu runden ist.
 - Anlage KAP: Ob Gewinne mit Aktien deutscher Firmen im ausländischen Depot in Zeile 18 oder 19 gehören.
 - Anlage KAP: Wie das Finanzamt die Steuer von 25 % auf Cent oder Euro rundet. Das Programm rundet kaufmännisch auf Cent.

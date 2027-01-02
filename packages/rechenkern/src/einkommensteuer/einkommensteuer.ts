@@ -39,6 +39,8 @@ export interface EstPersonenwerte {
   /** Anteile an GbR und gemeinsamer Vermietung laut Feststellungsdatei */
   beteiligungen: { name: string; einkunftsart: FeststellungArt; anteilCent: Cent; einkuenfteCent: Cent }[];
   lohnCent: Cent | null;
+  /** Davon Pension oder Betriebsrente vom früheren Arbeitgeber */
+  versorgungCent: Cent | null;
   /** Steuerpflichtiger Teil der Renten nach Werbungskosten. null ohne Datei zur Anlage R */
   renteCent: Cent | null;
   /** Mit Anteilen an gemeinsamer Vermietung */
@@ -197,6 +199,7 @@ function personenwerte(p: Personenanlagen, jahr: number, partnerverlust: Cent): 
     betrieb: b && { firma: b.buchhaltung.firma.name, freiberuf: b.buchhaltung.firma.rechtsform === "freiberufler", gewinnCent: b.euer.gewinnCent, einkuenfteCent: einkunft(b.euer.gewinnCent) },
     beteiligungen,
     lohnCent: p.lohn && einkunft(p.lohn.einkuenfteCent),
+    versorgungCent: p.lohn?.versorgung?.einkuenfteCent ?? null,
     renteCent: p.rente && einkunft(p.rente.einkuenfteCent + verkauf + leistungen) - einkunft(verkauf + leistungen),
     vermietungCent: p.vermietung.length + gemeinsam.length === 0 ? null : einkunft(summe(p.vermietung.map((v) => v.ueberschussCent))) + summe(gemeinsam.map((x) => x.einkuenfteCent)),
     // Sonstige Einkünfte werden zusammen nur einmal gerundet.
@@ -388,7 +391,7 @@ function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVor
   for (const p of e.personen) {
     if (p.betrieb) weg.push(`${wer(p.name)}Gewinn laut EÜR ${alsText(p.betrieb.gewinnCent)}, in vollen Euro ${alsText(p.betrieb.einkuenfteCent)}.`);
     for (const b of p.beteiligungen) weg.push(`${wer(p.name)}Anteil an „${b.name}“ ${alsText(b.anteilCent)}, in vollen Euro ${alsText(b.einkuenfteCent)}. Den Weg dorthin zeigt der Befehl „feststellung“.`);
-    if (p.lohnCent !== null) weg.push(`${wer(p.name)}Lohn nach Abzug der Werbungskosten oder des Pauschbetrags ${alsText(p.lohnCent)} (Anlage N).`);
+    if (p.lohnCent !== null) weg.push(`${wer(p.name)}Lohn nach Abzug der Werbungskosten oder des Pauschbetrags ${alsText(p.lohnCent)}${p.versorgungCent === null ? "" : `, davon Pension oder Betriebsrente ${alsText(p.versorgungCent)}`} (Anlage N).`);
     if (p.renteCent !== null) weg.push(`${wer(p.name)}Renten, steuerpflichtiger Teil nach Werbungskosten oder Pauschbetrag ${alsText(p.renteCent)} (Anlage R). Den Weg dorthin zeigt der Befehl „anlage-r“.`);
     if (p.vermietungCent !== null) weg.push(`${wer(p.name)}Vermietung ${alsText(p.vermietungCent)} (${p.beteiligungen.some((b) => b.einkunftsart === "vermietung") ? "mit Anteilen an gemeinsamer Vermietung" : "Anlage V"}).`);
     if (p.privateVerkaeufeCent !== null) weg.push(`${wer(p.name)}Private Verkäufe nach der Freigrenze ${alsText(p.privateVerkaeufeCent)}, auch aus Krypto (§ 23 EStG).`);

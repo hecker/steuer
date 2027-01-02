@@ -1,0 +1,33 @@
+{
+  "format": "steuern-anlage-r/1",
+  "jahr": 2025,
+  "name": "Helga Beispiel (erfunden)",
+  "ausschluss": {
+    "privateRente": false,
+    "riesterOderBetrieblich": false,
+    "ausland": false,
+    "nachzahlung": false,
+    "rueckzahlung": false,
+    "oeffnungsklausel": false,
+    "wiederaufgelebt": false,
+    "mehrereVorherige": false,
+    "versorgungsausgleich": false
+  },
+  "renten": [
+    {
+      "name": "Altersrente",
+      "art": "gesetzlich",
+      "beginn": "2018-10-01",
+      "rentenbetrag": "19200,00",
+      "anpassungsbetrag": "3600,00",
+      "vorhergehende": null
+    }
+  ],
+  "werbungskosten": "0,00",
+  "vorsorge": {
+    "kranken": "1641,60",
+    "pflege": "691,20",
+    "erstattet": "0,00",
+    "zuschuss": "0,00"
+  }
+}

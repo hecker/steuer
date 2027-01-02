@@ -1,6 +1,6 @@
 ---
 name: einkommensteuer
-description: Einkommensteuer 2025 oder 2026 vorbereiten, allein oder als Paar mit gemeinsamer Erklärung, mit Kindern, Lohn, eigenem Betrieb, Vermietung auch im Ausland, Kapitalerträgen und Krypto. Prüfen, ob der Fall passt, Unterlagen abfragen, die Einkünfte aus ihren eigenen Dateien zusammenführen, mit dem Rechenkern Einkommensteuer und Soli rechnen, Ergebnis erklären, durch „Mein ELSTER“ führen. Verwenden bei „Einkommensteuer“, „Steuererklärung“, „Splitting“, „Kinderfreibetrag“, „Elterngeld“, „Anlage Kind“, „Anlage S“, „Anlage G“, „Anlage Vorsorgeaufwand“, „Anlage AUS“, „ausländische Steuer anrechnen“, „Was bekomme ich zurück“, „Was muss ich nachzahlen“.
+description: Einkommensteuer 2025 oder 2026 vorbereiten, allein oder als Paar mit gemeinsamer Erklärung, mit Kindern, Lohn, Rente, Pension, eigenem Betrieb, Vermietung auch im Ausland, Kapitalerträgen und Krypto. Prüfen, ob der Fall passt, Unterlagen abfragen, die Einkünfte aus ihren eigenen Dateien zusammenführen, mit dem Rechenkern Einkommensteuer und Soli rechnen, Ergebnis erklären, durch „Mein ELSTER“ führen. Verwenden bei „Einkommensteuer“, „Steuererklärung“, „Splitting“, „Kinderfreibetrag“, „Elterngeld“, „Anlage Kind“, „Anlage S“, „Anlage G“, „Anlage Vorsorgeaufwand“, „Steuererklärung als Rentner“, „Altersentlastungsbetrag“, „Anlage AUS“, „ausländische Steuer anrechnen“, „Was bekomme ich zurück“, „Was muss ich nachzahlen“.
 ---
 
 # Einkommensteuer
@@ -41,7 +41,8 @@ Jede Art hat ihre eigene Datei und Anleitung. Mach sie zuerst fertig, jede mit i
 | Einkünfte | Anleitung |
 | --- | --- |
 | Betrieb | `.agents/skills/euer/SKILL.md` |
-| Lohn, je Person eine Datei | `.agents/skills/anlage-n/SKILL.md` |
+| Lohn, Pension und Betriebsrente mit Lohnsteuerbescheinigung, je Person eine Datei | `.agents/skills/anlage-n/SKILL.md` |
+| Gesetzliche Rente, Versorgungswerk, Basisrente, je Person eine Datei | `.agents/skills/anlage-r/SKILL.md` |
 | Vermietung, je Wohnung eine Datei oder eine für alle. Gehört etwas beiden, eine für alle | `.agents/skills/anlage-v/SKILL.md` |
 | Anteil an einer GbR oder gemeinsamen Vermietung | `.agents/skills/feststellung/SKILL.md` |
 | Miete oder freiberufliche Arbeit im Ausland | unten, „Ausland“ |
@@ -69,6 +70,7 @@ Bitte nur um das, was zum Fall passt:
 
 - **Angestellte:** Lohnsteuerbescheinigung. Nr. 22 bis 27 sind die Vorsorge
 - **Alle anderen:** Bescheinigung der Krankenversicherung. Privat: mit dem Anteil für den Basisschutz. Nachweise über Rentenversicherung, Versorgungswerk, Basisrente
+- **Rente:** Mitteilung der Rentenversicherung über die Meldung an das Finanzamt, auch für Kranken- und Pflegeversicherung
 - Bescheinigungen über Elterngeld, Arbeitslosengeld, Krankengeld
 - Jahresbeiträge für Berufsunfähigkeit, Unfall, private Haftpflicht, Risikoleben
 - Spendenbestätigungen, gezahlte und erstattete Kirchensteuer
@@ -81,6 +83,9 @@ Bitte nur um das, was zum Fall passt:
 Frag nach:
 
 - **Krankengeld:** Schließt der gesetzliche Beitrag einen Anspruch ein? Bei Angestellten fast immer.
+- **Geburtstag:** Wurde eine Person vor diesem Jahr 64? Dann gehört `geboren` hinein, auch ohne Rente. Sonst fehlt der Altersentlastungsbetrag.
+- **Lohn nach der Regelaltersgrenze**, ab 2026: War ein Teil davon steuerfrei? Dann passt das Werkzeug nicht.
+- **Kranken- und Pflegeversicherung mit Rente:** Was die Rentenversicherung einbehält oder dazuzahlt, steht nur in der Datei zur Anlage R. Was gehört dann noch hierher? Die Fälle stehen in `docs/einkommensteuerdatei.md`.
 - **Familienversichert?** Dann gibt es keine eigenen Beiträge. Ist der Partner angestellt, ist `krankheitskostenAnspruch` trotzdem `true`.
 - **Getrennte Eltern:** Wer bekommt das Kindergeld, wo wohnt das Kind, lebt noch ein Erwachsener im Haushalt? `freibetraege` ist dann `halb`.
 - **Monate:** Kindergeld, Alleinerziehen und auswärts Wohnen zählen je Monat. Frag nach Beginn und Ende.
@@ -108,6 +113,7 @@ pnpm steuern est ~/Steuern/2025/einkommensteuer-2025.json --anlage ~/Steuern/202
 - Dann der Weg: Einkünfte, Abzüge, zu versteuerndes Einkommen, Steuer, schon gezahlt. Nimm den Rechenweg aus der Ausgabe.
 - **Kinder:** Ob Kindergeld oder Freibetrag besser ist und warum. Kindergeld wird nicht zurückgezahlt, es wird nur gegengerechnet.
 - **Elterngeld und Arbeitslosengeld** sind steuerfrei, erhöhen aber den Steuersatz. Deshalb kann eine Nachzahlung entstehen.
+- **Rente:** Steuerpflichtig ist nur ein Teil. Erhöhungen zählen voll, deshalb kann mit jeder Rentenerhöhung Steuer entstehen. Ob die Erklärung Pflicht ist, steht in den Hinweisen.
 - **Ausland:** Was angerechnet wurde, was verfällt und warum. Steuerfreie Miete kann trotzdem den Steuersatz erhöhen.
 - **Gewerbe:** Ein großer Teil der Gewerbesteuer wird angerechnet. Ist sie geschätzt, ist auch das Ergebnis geschätzt.
 - **Kirche:** Die Kirchensteuer kommt dazu, das Programm nennt ihren Betrag nicht.
@@ -132,9 +138,9 @@ Bei Nein (Rückgabewert 3) erst die offenen Punkte klären, siehe `docs/abgabe.m
 Ein Schritt nach dem anderen. Warte jeweils auf Rückmeldung.
 
 1. Auf www.elster.de selbst anmelden und die Einkommensteuererklärung für das Jahr öffnen. Fehlt das Jahr in der Auswahl, ist das Formular noch nicht freigeschaltet.
-2. Anlagen wählen: alle, die in der Ausgabe unter „Formular“ stehen, und die zu den Einkünften (N, EÜR, V, KAP, SO). Je Kind eine Anlage Kind. Die Anlagen N und KAP gibt es je Person.
+2. Anlagen wählen: alle, die in der Ausgabe unter „Formular“ stehen, und die zu den Einkünften (N, R, EÜR, V, KAP, SO). Je Kind eine Anlage Kind. Die Anlagen N und KAP gibt es je Person.
 3. Persönliche Angaben, Steuernummern und Bankverbindung trägt der Mensch selbst ein. Die erste Person in der Datei ist Person A.
-4. Die Werte aus der Ausgabe eintragen, die der Anlagen N, V, KAP und EÜR aus ihren eigenen Befehlen. Steht bei der Zeile „offen“, sucht das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Hat „Mein ELSTER“ Werte schon geladen, vergleicht sie mit den Bescheinigungen.
+4. Die Werte aus der Ausgabe eintragen, die der Anlagen N, R, V, KAP und EÜR aus ihren eigenen Befehlen. Steht bei der Zeile „offen“, sucht das Feld nach seiner Bezeichnung und nenne keine Zeilennummer. Hat „Mein ELSTER“ Werte schon geladen, vergleicht sie mit den Bescheinigungen.
 5. Eine nur geschätzte Gewerbesteuer nicht eintragen. Wartet auf die Bescheide, oder fragt das Finanzamt, wie es den Wert haben will.
 6. Im Bereich **Prüfen** Fehler beheben. Weicht die Steuerberechnung dort um mehr als wenige Euro ab: nicht senden, den Unterschied suchen. Die Kirchensteuer rechnet nur „Mein ELSTER“.
 7. Der Mensch prüft alles und entscheidet selbst über das **Versenden**. Bei Paaren prüfen beide.

@@ -10,6 +10,8 @@ import { ANLAGE_KAP_NICHT_UNTERSTUETZT } from "./anlage-kap/anlage-kap.ts";
 import { ANLAGE_KAP_AUSSCHLUESSE } from "./anlage-kap/format.ts";
 import { ANLAGE_N_NICHT_UNTERSTUETZT } from "./anlage-n/anlage-n.ts";
 import { ANLAGE_N_AUSSCHLUESSE } from "./anlage-n/format.ts";
+import { ANLAGE_R_NICHT_UNTERSTUETZT } from "./anlage-r/anlage-r.ts";
+import { ANLAGE_R_AUSSCHLUESSE } from "./anlage-r/format.ts";
 import { ANMELDUNG_AUSSCHLUESSE, ANMELDUNG_NICHT_UNTERSTUETZT } from "./anmeldung/format.ts";
 import { TAUSCH_AUSSCHLUESSE, TAUSCH_NICHT_UNTERSTUETZT } from "./anteilstausch/format.ts";
 import { AUFGABE_AUSSCHLUESSE, AUFGABE_NICHT_UNTERSTUETZT } from "./aufgabe/format.ts";
@@ -302,10 +304,17 @@ export const umfang = (): readonly Umfang[] => [
   },
   {
     titel: "Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag",
-    fuerWen: "Angestellte mit Lohnsteuerbescheinigung",
+    fuerWen: "Angestellte mit Lohnsteuerbescheinigung, auch mit Pension oder Betriebsrente vom früheren Arbeitgeber",
     jahre: unterstuetzteJahre("anlage-n"),
     nichtUnterstuetzt: ANLAGE_N_NICHT_UNTERSTUETZT,
     ausschluesse: Object.values(ANLAGE_N_AUSSCHLUESSE),
+  },
+  {
+    titel: "Anlage R: steuerpflichtiger Teil der Rente, nach Jahr des Beginns und mit Rentenerhöhungen",
+    fuerWen: "Menschen mit gesetzlicher Rente, Rente aus einem Versorgungswerk oder Basisrente (Rürup) in Deutschland",
+    jahre: unterstuetzteJahre("rente"),
+    nichtUnterstuetzt: ANLAGE_R_NICHT_UNTERSTUETZT,
+    ausschluesse: Object.values(ANLAGE_R_AUSSCHLUESSE),
   },
   {
     titel: "Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer",
@@ -436,7 +445,7 @@ export const umfang = (): readonly Umfang[] => [
 ];
 
 export const NIE_ENTHALTEN: readonly string[] = [
-  "Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte",
+  "Einkommensteuer mit Rente aus privater Versicherung, Riester, Pensionskasse oder Direktversicherung, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte",
   "Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften",
   "KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft",
   "Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf",

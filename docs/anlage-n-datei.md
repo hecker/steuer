@@ -1,6 +1,6 @@
 # Die Datei für die Anlage N
 
-Für Angestellte, 2025 und 2026: Lohn laut Lohnsteuerbescheinigung, Werbungskosten und der Vergleich mit dem Arbeitnehmer-Pauschbetrag. Je Person eine Datei. Die Einkommensteuer selbst rechnet `est`, mit dieser Datei als `--anlage`, siehe [Einkommensteuerdatei](einkommensteuerdatei.md).
+Für Angestellte, 2025 und 2026: Lohn laut Lohnsteuerbescheinigung, Werbungskosten und der Vergleich mit dem Arbeitnehmer-Pauschbetrag. Auch für Pensionen und Betriebsrenten, für die es eine Lohnsteuerbescheinigung gibt. Die gesetzliche Rente gehört in die [Datei für die Anlage R](anlage-r-datei.md). Je Person eine Datei. Die Einkommensteuer selbst rechnet `est`, mit dieser Datei als `--anlage`, siehe [Einkommensteuerdatei](einkommensteuerdatei.md).
 
 Fertiges Beispiel: [`anlage-n-2026.json`](../beispiel/anlage-n-2026.json). Der Rechenweg steht in [`beispiel/README.md`](../beispiel/README.md).
 
@@ -30,6 +30,26 @@ Je Bescheinigung ein Eintrag. Die Nummern stehen auf der Bescheinigung.
 | `lohnsteuer`, `solidaritaetszuschlag`, `kirchensteuer` | Nr. 4, 5 und 6 |
 | `lohnersatz` | Nr. 15: Kurzarbeitergeld, Zuschuss zum Mutterschaftsgeld und Ähnliches |
 | `fahrtkostenSteuerfrei`, `fahrtkostenPauschal` | Nr. 17 und 18: Zuschüsse zum Arbeitsweg. Sie mindern die Entfernungspauschale |
+| `versorgung` | darf fehlen: nur bei einer Pension oder Betriebsrente, siehe unten |
+
+### `versorgung`
+
+Für Pension, Betriebsrente und andere Versorgungsbezüge vom früheren Arbeitgeber. Auf der Bescheinigung steht dann etwas bei Nr. 8. Der Betrag ist in Nr. 3 schon enthalten.
+
+```json
+"versorgung": { "betrag": "4800,00", "bemessungsgrundlage": "4800,00", "jahr": 2018 }
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `betrag` | Nr. 8 |
+| `bemessungsgrundlage` | Nr. 29 |
+| `jahr` | Nr. 30: Jahr, in dem die Zahlung begann |
+| `ersterMonat`, `letzterMonat` | Nr. 31, nur wenn dort etwas steht: 1 bis 12, wenn nicht das ganze Jahr gezahlt wurde. Im ersten Jahr Pflicht |
+
+Davon gehen der Versorgungsfreibetrag, ein Zuschlag und 102 € Pauschbetrag ab ([§ 19 Abs. 2](https://www.gesetze-im-internet.de/estg/__19.html) und [§ 9a EStG](https://www.gesetze-im-internet.de/estg/__9a.html)). Wie viel, hängt vom Jahr des Beginns ab und bleibt für immer gleich. Bei mehreren Pensionen gilt zusammen höchstens der Betrag für die älteste. Die 1.230 € für Angestellte gelten nur für Lohn aus einem Job.
+
+Steht etwas bei Nr. 9 oder 32, oder sind es mehrere Pensionen und eine nicht für das ganze Jahr, bricht das Programm ab.
 
 ## `arbeitswege`
 
@@ -86,9 +106,13 @@ Dienstreisen im Inland, je Reise ein Eintrag.
 | --- | --- |
 | `fortbildungen`, `berufsverbaende`, `weitere` | je Eintrag `name` und `betrag`. Nur tatsächliche, selbst bezahlte Kosten |
 | `gewerkschaft` | Beitrag im Jahr. Ab 2026 zählt er zusätzlich zum Pauschbetrag, 2025 nicht |
+| `versorgungWerbungskosten` | darf fehlen: Kosten, die nur zur Pension oder Betriebsrente gehören. Ohne Gewerkschaft |
+| `versorgungGewerkschaft` | darf fehlen: Beitrag zur Gewerkschaft im Ruhestand. Ab 2026 zählt er zusätzlich zu den 102 €. Nur an einer Stelle eintragen |
+
+Gibt es nur Pension oder Betriebsrente und keinen Job, bleiben alle anderen Kosten leer. Sonst bricht das Programm ab.
 
 Für `weitere` gibt es keine Pauschalen: Manche Programme setzen z. B. 16 € für das Konto an. Dafür haben wir keine amtliche Quelle gefunden.
 
 ## Ergebnis
 
-`abzug` sagt, ob Werbungskosten oder Pauschbetrag zählen, `einkuenfteCent` sind die Einkünfte aus nichtselbständiger Arbeit. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“.
+`abzug` sagt, ob Werbungskosten oder Pauschbetrag zählen, `einkuenfteCent` sind die Einkünfte aus nichtselbständiger Arbeit. Die Zeilen für 2025 stammen aus einem Nachdruck des amtlichen Vordrucks. Für 2026 haben wir ihn noch nicht gefunden, dort steht „offen“. Bei einer Pension steht der Rechenweg unter `versorgung`.

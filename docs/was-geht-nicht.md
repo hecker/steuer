@@ -35,7 +35,8 @@
 | **Aktien, Aktien- und Mischfonds oder Bitcoin privat oder in der Holding: Vergleich über mehrere Jahre, mit Annahmen** | Privatpersonen mit eigener Holding-GmbH oder dem Plan dazu | 2027 |
 | **Vermietete Immobilie privat, in der Holding oder in einer eigenen GmbH: Vergleich bis zum Verkauf, mit Annahmen** | Einzelne Privatpersonen vor dem Kauf einer Wohnung oder eines Wohnhauses in Deutschland | 2027 |
 | **Altersvorsorgedepot: Zulagen, Steuervorteil und Vergleich mit einem normalen Depot, mit Annahmen** | Privatpersonen mit Anspruch auf die Förderung und einem neuen Vertrag ab 2027 | 2027 |
-| **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung | 2025, 2026 |
+| **Anlage N: Lohn und Werbungskosten, mit Vergleich zum Pauschbetrag** | Angestellte mit Lohnsteuerbescheinigung, auch mit Pension oder Betriebsrente vom früheren Arbeitgeber | 2025, 2026 |
+| **Anlage R: steuerpflichtiger Teil der Rente, nach Jahr des Beginns und mit Rentenerhöhungen** | Menschen mit gesetzlicher Rente, Rente aus einem Versorgungswerk oder Basisrente (Rürup) in Deutschland | 2025, 2026 |
 | **Anlage KAP: Zinsen, Dividenden und Aktien, mit Verlusten, ausländischer Steuer und 25 % Steuer** | Privatpersonen ohne Kirchensteuer, mit Konten oder Depots im In- und Ausland | 2025, 2026 |
 | **Schenkung- und Erbschaftsteuer mit Freibetrag, Zehnjahresregel, Immobilien, Nießbrauch, GmbH-Anteil, Hausrat, Pflege, Zugewinnausgleich, Hinterbliebenenrente, Steuer im Ausland und Anzeige an das Finanzamt** | Privatpersonen, die Geld, Wertpapiere, Gegenstände, eine Immobilie oder einen Anteil an einer GmbH oder UG geschenkt bekommen oder erben | 2025, 2026, 2027 |
 | **Darlehen in der Familie und zwischen GmbH oder UG und Gesellschafter: Tilgungsplan, Zinsen, Steuer und Fremdvergleich** | Privatpersonen, die einander Geld leihen, und Gesellschafter einer GmbH oder UG | 2025, 2026, 2027 |
@@ -142,7 +143,8 @@
 
 **Einkommensteuer mit Soli, für Alleinstehende, Paare und Familien**
 
-- Renten, Pensionen und alle, die vor dem Steuerjahr 64 wurden (Altersentlastungsbetrag)
+- Renten aus privaten Versicherungen, Riester, Pensionskasse, Pensionsfonds und Direktversicherung (Anlage R-AV/bAV), Renten aus dem Ausland und Nachzahlungen für mehrere Jahre
+- Steuerfreier Lohn nach der Regelaltersgrenze ab 2026 (§ 3 Nr. 21 EStG)
 - Verluste aus anderen Jahren und ein Jahr, das insgesamt mit Verlust endet (§ 10d EStG)
 - Abfindungen und andere außerordentliche Einkünfte (§ 34 EStG), nicht entnommene Gewinne (§ 34a EStG), Verkauf oder Aufgabe eines Betriebs
 - Staaten, deren Abkommen hier nicht geprüft ist, z. B. Frankreich, Niederlande, Griechenland und Kroatien
@@ -153,7 +155,7 @@
 - Verluste aus Vermietung außerhalb der EU (§ 2a EStG)
 - Ob Anrechnung oder Abzug der ausländischen Steuer besser ist. Rechne beides mit je einer eigenen Datei
 - Private Verkäufe außer Krypto und Immobilien, Land- und Forstwirtschaft, Anteile an KG, OHG, Fonds und anderen Gesellschaften ohne Feststellungsdatei
-- Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
+- Aktive Beamte und andere ohne Rentenversicherung (gekürzte Vorsorge), Künstlersozialkasse, Riester
 - Ob sich für Paare zwei einzelne Erklärungen lohnen (§ 26a EStG)
 - Kinder: übertragene oder anders als je zur Hälfte aufgeteilte Freibeträge, Kinder im Ausland, Pflege- und Enkelkinder mit Sonderregeln
 - Unterhalt an Angehörige oder geschiedene Partner, Kosten der eigenen ersten Ausbildung, energetische Sanierung (§ 35c EStG)
@@ -170,14 +172,14 @@
 - Dein Ehe- oder Lebenspartner ist in diesem oder im letzten Jahr gestorben.
 - Ihr seid verheiratet oder verpartnert, habt in diesem Jahr zusammengelebt und wollt trotzdem zwei einzelne Erklärungen abgeben.
 - Jemand von euch oder ein Kind hat nicht das ganze Jahr in Deutschland gewohnt, oder ihr hattet Einkünfte aus dem Ausland, die weder in der Auslandsdatei noch in der Datei zur Anlage KAP stehen.
-- Du hast eine Rente, Pension oder Leistungen aus Riester, Basisrente oder betrieblicher Altersversorgung bekommen.
+- Du hast eine Rente, Pension oder Leistung aus Riester oder betrieblicher Altersversorgung bekommen, die weder in einer Datei zur Anlage R noch in einer Datei zur Anlage N steht. Steuerfreie Renten der gesetzlichen Unfallversicherung zählen nicht.
 - Du hattest Zinsen, Dividenden oder Kursgewinne ohne Abzug von deutscher Steuer, und es gibt dafür keine Datei zur Anlage KAP.
 - Du hast privat GmbH-Anteile oder andere Dinge mit Gewinn oder Verlust verkauft, Unterhalt bekommen oder hattest weitere Einkünfte, die in keiner der Dateien stehen. Kryptowerte und Immobilien stehen in ihren eigenen Dateien.
 - Eine Person hat zwei Betriebe oder zwei selbständige Tätigkeiten mit eigener Gewinnermittlung, ist an einer GbR, KG oder anderen Gemeinschaft beteiligt, für die es keine Feststellungsdatei gibt, oder betreibt Land- und Forstwirtschaft.
 - Du hast den Betrieb oder einen Teil davon in diesem Jahr verkauft, verschenkt oder aufgegeben.
 - Es gibt einen Verlust aus einem anderen Jahr, der hier abgezogen werden soll, außer einem Verlustvortrag in den Dateien zu Kapital oder Krypto.
-- Eine Person ist vor dem 1. Januar dieses Jahres 64 Jahre alt geworden (Altersentlastungsbetrag).
-- Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht.
+- Eine Person hatte spätestens am 1. Januar dieses Jahres ihren 64. Geburtstag, und bei ihr fehlt „geboren“ (Altersentlastungsbetrag). Steht „geboren“ dort, ist die Antwort false.
+- Du bist Beamter, Richter oder Soldat, Vorstand einer AG oder beherrschender Geschäftsführer einer GmbH, oder dein Lohn ist aus anderen Gründen frei von der Rentenversicherung. Ein Minijob zählt nicht, und auch nicht, wer das ganze Jahr im Ruhestand war oder nur wegen einer vollen Altersrente keine Beiträge mehr zahlt.
 - Du hast an eine Partei, eine Wählervereinigung, in das Vermögen einer Stiftung oder an Empfänger im Ausland gespendet, oder aus einem früheren Jahr ist noch ein Spendenbetrag übrig.
 - Du zahlst in einen Riester-Vertrag oder ein Altersvorsorgedepot ein und willst das absetzen.
 - Du bist über die Künstlersozialkasse versichert.
@@ -871,7 +873,7 @@
 
 <details><summary>Danach fragt das Programm und bricht dann ab</summary>
 
-- Betriebsrente, Pension oder andere Versorgungsbezüge (Nr. 8, 9 oder 29 bis 32 der Lohnsteuerbescheinigung).
+- Versorgungsbezüge mit einem Betrag bei Nr. 9 oder 32 der Lohnsteuerbescheinigung (Nachzahlung für mehrere Jahre, Sterbegeld, Kapitalauszahlung), mit mehreren Werten bei Nr. 29 bis 31 oder mit einer neuen Berechnung des Freibetrags im Jahr. Eine laufende Pension oder Betriebsrente mit Nr. 8, 29 und 30 gehört in „versorgung“ und ist hier kein Ja.
 - Abfindung, Entschädigung oder Lohn für mehrere Jahre (Nr. 10 der Lohnsteuerbescheinigung).
 - Lohn, von dem keine Lohnsteuer einbehalten wurde und der in keiner Lohnsteuerbescheinigung steht, z. B. von Arbeitgebern im Ausland. Ein pauschal versteuerter Minijob zählt nicht dazu.
 - Arbeit im Ausland mit steuerfreiem Lohn, Grenzgänger oder Wohnsitz im Ausland.
@@ -885,6 +887,26 @@
 - Kosten für die erste Ausbildung oder das erste Studium ohne Arbeitsvertrag. Das sind keine Werbungskosten.
 - Dienstreisen ins Ausland. Dort gelten andere Verpflegungspauschalen.
 - Länger als drei Monate an demselben auswärtigen Einsatzort. Die Verpflegungspauschale endet dann.
+
+</details>
+
+**Anlage R: steuerpflichtiger Teil der Rente, nach Jahr des Beginns und mit Rentenerhöhungen**
+
+- Wie viel Einkommensteuer auf die Rente zu zahlen ist. Das rechnet der Befehl „est“ mit dieser Datei
+- Ob der Rentenbetrag und der Anpassungsbetrag stimmen. Sie kommen aus der Mitteilung des Rententrägers
+- Ob eine frühere Rente aus derselben Versicherung in „vorhergehende“ fehlt
+
+<details><summary>Danach fragt das Programm und bricht dann ab</summary>
+
+- Rente aus einer privaten Rentenversicherung, private Berufsunfähigkeitsrente oder Rente einer Zusatzversorgung wie VBL oder ZVK. Dort zählt der Ertragsanteil oder eine andere Regel.
+- Leistungen aus Riester, Pensionskasse, Pensionsfonds oder Direktversicherung (Leistungsmitteilung nach § 22 Nr. 5 EStG, Anlage R-AV/bAV). Eine Betriebsrente auf einer Lohnsteuerbescheinigung gehört in die Datei zur Anlage N und ist hier kein Ja.
+- Rente aus dem Ausland oder ein Wohnsitz im Ausland.
+- Nachzahlung für mehrere frühere Jahre, Kapitalauszahlung, Abfindung oder Sterbegeld.
+- Du musstest Rente aus einem früheren Jahr zurückzahlen.
+- Dein Versorgungsträger hat einen Prozentsatz für die Öffnungsklausel bescheinigt.
+- Witwen- oder Witwerrente, die nach dem Ende einer neuen Ehe wieder gezahlt wird.
+- Einer Rente gingen mehr als eine andere Rente aus derselben Versicherung voraus.
+- Die Rente wurde nach dem Beginn wegen einer Scheidung geteilt.
 
 </details>
 
@@ -1442,7 +1464,7 @@
 
 **Gar nicht enthalten**
 
-- Einkommensteuer mit Rente, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte
+- Einkommensteuer mit Rente aus privater Versicherung, Riester, Pensionskasse oder Direktversicherung, Lohn aus dem Ausland oder Umzug ins Ausland im selben Jahr, und die Lohnabrechnung für Beschäftigte
 - Bilanz für Einzelunternehmen, Vereine und mittelgroße oder große Gesellschaften
 - KG, GmbH & Co. KG, OHG, Partnerschaftsgesellschaft und Erbengemeinschaft
 - Versand an das Finanzamt, auch der Antrag auf Dauerfristverlängerung und die E-Bilanz. Die E-Bilanz-Datei ist ein Entwurf

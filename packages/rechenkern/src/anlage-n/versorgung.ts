@@ -1,6 +1,7 @@
 import { SteuernFehler } from "../gemeinsam/fehler.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
+import { werbungskostenOderPauschbetrag } from "../gemeinsam/pauschbetrag.ts";
 import { volleEuroAuf } from "../gemeinsam/prozentsatz.ts";
 import type { AnlageNAngaben, Versorgungsbezug } from "./format.ts";
 
@@ -8,8 +9,10 @@ export interface VersorgungErgebnis {
   bezuegeCent: Cent;
   freibetragCent: Cent;
   zuschlagCent: Cent;
+  /** Mit Gewerkschaft */
   werbungskostenCent: Cent;
-  /** Werbungskosten oder Pauschbetrag von 102 € */
+  abzug: "werbungskosten" | "pauschbetrag";
+  /** Werbungskosten oder Pauschbetrag von 102 €, ab 2026 dazu die Gewerkschaft */
   abzugCent: Cent;
   einkuenfteCent: Cent;
   rechenweg: string[];
@@ -18,7 +21,7 @@ export interface VersorgungErgebnis {
 const prozentText = (satz: number): string => `${String(satz).replace(".", ",")} %`;
 
 /** Pension und Betriebsrente vom früheren Arbeitgeber: Versorgungsfreibetrag, Zuschlag und eigener Pauschbetrag (§ 19 Abs. 2, § 9a Satz 1 Nr. 1 Buchst. b EStG) */
-export function rechneVersorgung(a: Pick<AnlageNAngaben, "jahr" | "lohnsteuerbescheinigungen" | "versorgungWerbungskosten">): VersorgungErgebnis | null {
+export function rechneVersorgung(a: Pick<AnlageNAngaben, "jahr" | "lohnsteuerbescheinigungen" | "versorgungWerbungskosten" | "versorgungGewerkschaft">): VersorgungErgebnis | null {
   const bezuege = a.lohnsteuerbescheinigungen.flatMap((b) => (b.versorgung ? [{ ...b.versorgung, name: b.arbeitgeber }] : []));
   if (bezuege.length === 0) return null;
   const w = ladeWissen("rente", a.jahr);
@@ -38,14 +41,14 @@ export function rechneVersorgung(a: Pick<AnlageNAngaben, "jahr" | "lohnsteuerbes
   const freibetragCent = Math.min(anteil(voll.freibetrag, dauer, 12), bezuegeCent);
   const zuschlagCent = Math.min(anteil(voll.zuschlag, dauer, 12), bezuegeCent - freibetragCent);
   const pauschbetrag = Math.min(w.wert("pauschbetragVersorgung"), bezuegeCent - freibetragCent - zuschlagCent);
-  const abzugCent = Math.max(a.versorgungWerbungskosten, pauschbetrag);
+  const { tatsaechlich, abzugCent } = werbungskostenOderPauschbetrag(a.versorgungWerbungskosten, a.versorgungGewerkschaft, pauschbetrag, w.wert("gewerkschaftZusaetzlich") === 1);
   return {
-    bezuegeCent, freibetragCent, zuschlagCent, werbungskostenCent: a.versorgungWerbungskosten, abzugCent, einkuenfteCent: bezuegeCent - freibetragCent - zuschlagCent - abzugCent,
+    bezuegeCent, freibetragCent, zuschlagCent, werbungskostenCent: a.versorgungWerbungskosten + a.versorgungGewerkschaft, abzug: tatsaechlich ? "werbungskosten" : "pauschbetrag", abzugCent, einkuenfteCent: bezuegeCent - freibetragCent - zuschlagCent - abzugCent,
     rechenweg: [
       ...je.map((x) => `${x.v.name}: Versorgungsfreibetrag ${prozentText(x.satz)} von ${alsText(x.v.bemessungsgrundlage)}, höchstens ${alsText(x.hoechstens)}, ergibt ${alsText(x.freibetrag)}. Zuschlag ${alsText(x.zuschlag)}`),
       ...(je.length > 1 ? [`Zusammen gilt höchstens der Betrag für den ersten Beginn: Freibetrag ${alsText(voll.freibetrag)}, Zuschlag ${alsText(voll.zuschlag)}`] : []),
       ...(dauer < 12 ? [`Nur ${dauer} von 12 Monaten gezahlt: Freibetrag ${alsText(freibetragCent)}, Zuschlag ${alsText(zuschlagCent)}`] : []),
-      `${a.versorgungWerbungskosten > pauschbetrag ? "Werbungskosten" : "Pauschbetrag für Werbungskosten"}: ${alsText(abzugCent)}`,
+      `${tatsaechlich ? "Werbungskosten" : abzugCent > pauschbetrag ? "Pauschbetrag für Werbungskosten und dazu die Gewerkschaft (§ 9a Satz 3 EStG)" : "Pauschbetrag für Werbungskosten"}: ${alsText(abzugCent)}`,
     ],
   };
 }

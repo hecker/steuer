@@ -36,7 +36,10 @@ export interface AnlageRAngaben {
   jahr: number;
   name: string;
   renten: Rente[];
+  /** Ohne Gewerkschaft */
   werbungskosten: Cent;
+  /** Beitrag als Rentner. Darf fehlen */
+  gewerkschaft: Cent;
   /** Von der Rente einbehalten oder vom Rententräger dazugezahlt */
   vorsorge: { kranken: Cent; pflege: Cent; erstattet: Cent; zuschuss: Cent };
 }
