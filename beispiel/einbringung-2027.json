@@ -1,0 +1,78 @@
+{
+  "format": "steuern-einbringung/1",
+  "person": "Mara Linden (erfunden)",
+  "betrieb": "Kursbau Mara Linden",
+  "gesellschaft": "Kursbau Digital GmbH",
+  "rechtsform": "gmbh",
+  "gewinnermittlung": "euer",
+  "beschaeftigte": false,
+  "dinge": [
+    { "name": "Laptop und Kamera", "art": "anlage", "buchwert": "6000,00", "wert": "8000,00", "wesentlich": "ja" },
+    { "name": "Kursplattform (eigene Software)", "art": "selbst-geschaffen", "buchwert": "0,00", "wert": "60000,00", "wesentlich": "ja" },
+    { "name": "Domain", "art": "selbst-geschaffen", "buchwert": "0,00", "wert": "5000,00", "wesentlich": "ja" },
+    { "name": "Kunden und Ruf", "art": "kunden", "buchwert": "0,00", "wert": "80000,00", "wesentlich": "ja" },
+    { "name": "Altes Lastenrad", "art": "anlage", "buchwert": "500,00", "wert": "1500,00", "wesentlich": "nein" },
+    { "name": "Offene Rechnungen an Kunden", "art": "forderung", "buchwert": "11900,00", "wert": "11900,00", "wesentlich": "nein" },
+    { "name": "Bankkonto", "art": "geld", "buchwert": "15000,00", "wert": "15000,00", "wesentlich": "nein" }
+  ],
+  "schulden": [
+    { "name": "Umsatzsteuer aus den offenen Rechnungen", "art": "umsatzsteuer", "betrag": "1900,00" },
+    { "name": "Rechnung für Hosting", "art": "rechnung", "betrag": "1400,00" }
+  ],
+  "einbringung": {
+    "weg": "aufgeld",
+    "imSelbenSchritt": true,
+    "stichtag": "2026-12-31",
+    "vertragAm": "2027-03-15",
+    "uebergangAm": "2027-04-01",
+    "neueGmbh": true,
+    "neueAnteile": "25000,00",
+    "bareinlage": "25000,00",
+    "wertBetrieb": "181600,00",
+    "kosten": "5000,00",
+    "sonstigeGegenleistung": "0,00",
+    "entnahmen": "0,00",
+    "einlagen": "0,00",
+    "bleibt": [
+      { "name": "Altes Lastenrad" }
+    ],
+    "antragGestellt": null,
+    "schlussbilanzAbgegeben": null,
+    "nachweise": []
+  },
+  "einzeln": {
+    "am": "2027-04-01",
+    "gruendungAm": "2027-03-15",
+    "gleicheKunden": "ja",
+    "einkommen": "60000,00",
+    "uebertragungen": [
+      { "ding": "Laptop und Kamera", "weg": "verkauf", "preis": "8000,00", "inDreiJahren": "nein" },
+      { "ding": "Kursplattform (eigene Software)", "weg": "verkauf", "preis": "20000,00", "inDreiJahren": "nein" },
+      { "ding": "Domain", "weg": "ueberlassen" }
+    ]
+  },
+  "steuer": {
+    "einkommen": "60000,00",
+    "zusammen": false,
+    "geburtstag": "1970-05-20",
+    "dauerndBerufsunfaehig": false,
+    "freibetragGenutzt": false,
+    "ermaessigterSatzGenutzt": false
+  },
+  "holding": { "name": "Linden Holding GmbH", "am": "2028-02-01" },
+  "ausschluss": {
+    "mehrerePersonen": false,
+    "nurTeil": false,
+    "ausland": false,
+    "grundstueck": false,
+    "beteiligungen": false,
+    "andereGesellschafter": false,
+    "gehoertHolding": false,
+    "ruecklagen": false,
+    "pension": false,
+    "zwischenwert": false,
+    "landOderKammer": false,
+    "schuldenZurueck": false,
+    "rueckzahlung": false
+  }
+}

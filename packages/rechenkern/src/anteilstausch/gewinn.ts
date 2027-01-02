@@ -35,14 +35,19 @@ export interface Zwischenwert {
 export const hoechsteGegenleistung = (buchwert: Cent, wissen: Wissen): Cent =>
   Math.max(prozent(buchwert, wissen.wert("gegenleistungProzent")), Math.min(wissen.wert("gegenleistungBetrag"), buchwert));
 
+/** Ansatz, wenn die Gegenleistung um `uebersteigendCent` zu hoch ist (Umwandlungssteuererlass Rn. 20.19a) */
+export function ansatzMitGegenleistung(wert: Cent, buchwert: Cent, gegenleistung: Cent, uebersteigendCent: Cent): { buchwertanteilCent: Cent; ansatzCent: Cent } {
+  const buchwertanteilCent = anteil(buchwert, wert - uebersteigendCent, wert);
+  return { buchwertanteilCent, ansatzCent: Math.max(buchwertanteilCent + uebersteigendCent, gegenleistung) };
+}
+
 /** null, wenn die Gegenleistung erlaubt ist, der Wert fehlt oder die Gegenleistung ihn erreicht. Im letzten Fall passen die Angaben nicht zu einem Tausch. */
 export function zwischenwert(e: Einbringung, wissen: Wissen): Zwischenwert | null {
   const { gemeinerWert: wert, anschaffungskosten, sonstigeGegenleistung: gegenleistungCent, kosten } = e;
   const erlaubtCent = hoechsteGegenleistung(anschaffungskosten, wissen);
   const uebersteigendCent = gegenleistungCent - erlaubtCent;
   if (uebersteigendCent <= 0 || wert === null || gegenleistungCent >= wert || anschaffungskosten > wert) return null;
-  const buchwertanteilCent = anteil(anschaffungskosten, wert - uebersteigendCent, wert);
-  const ansatzCent = Math.max(buchwertanteilCent + uebersteigendCent, gegenleistungCent);
+  const { buchwertanteilCent, ansatzCent } = ansatzMitGegenleistung(wert, anschaffungskosten, gegenleistungCent, uebersteigendCent);
   const sofortVorKostenCent = ansatzCent - anschaffungskosten;
   const sofortNachKostenCent = Math.max(0, sofortVorKostenCent - kosten);
   const pflichtig = (cent: Cent) => prozent(cent, wissen.wert("steuerpflichtigerTeil"));

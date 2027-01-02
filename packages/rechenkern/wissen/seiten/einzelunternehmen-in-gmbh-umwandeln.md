@@ -2,11 +2,11 @@
 titel: Vom Einzelunternehmen in die GmbH: Was passiert steuerlich {{jahr}}?
 beschreibung: Zwei Wege vom Einzelunternehmen in eine GmbH oder UG, wann stille Reserven versteuert werden und was sieben Jahre lang gilt.
 thema: aufgabe
-quellen: umwstg20 (Abs. 1 bis 6), umwstg22 (Abs. 1 und 3), umwste (Rn. 20.06), r45 (Satz 2), ustg1 (Abs. 1a), estg16 (Abs. 3)
+quellen: umwstg20 (Abs. 1 bis 6), umwstg22 (Abs. 1 und 3), umwste (Rn. 01.44 und 20.06), r45 (Satz 2), ustg1 (Abs. 1a), estg16 (Abs. 3)
 ---
 Ein Einzelunternehmen wird nicht von selbst zur GmbH. Die GmbH ist eine neue Firma. Dein Betrieb muss hinein, und davon hängt ab, ob du sofort Steuern zahlst.
 
-Diese Seite erklärt nur. Das Programm rechnet den Wechsel nicht. Lass dich beraten, **bevor** du zum Notar gehst. Danach lässt sich vieles nicht mehr ändern.
+Die Wege rechnet der Befehl `pnpm steuern einbringung`, mit Steuer, Fristen und Schritten. Lass dich trotzdem beraten, **bevor** du zum Notar gehst. Danach lässt sich vieles nicht mehr ändern.
 
 ## Worum es geht
 
@@ -14,7 +14,7 @@ Deine Kundschaft, dein Name und alte Geräte sind oft mehr wert, als in den Büc
 
 ## Weg 1: Den Betrieb gegen neue Anteile einbringen
 
-Du gibst den ganzen Betrieb in die GmbH und bekommst dafür neue Anteile. Dann darf die GmbH auf Antrag die alten Buchwerte weiterführen, und du zahlst erst einmal keine Steuer auf die stillen Reserven. Dafür gilt unter anderem:
+Du gibst den ganzen Betrieb in die GmbH und bekommst dafür neue Anteile. Das geht auch, wenn du die Anteile mit Geld bezahlst und den Betrieb im selben Vertrag als Aufgeld zusagst. Dann darf die GmbH auf Antrag die alten Buchwerte weiterführen, und du zahlst erst einmal keine Steuer auf die stillen Reserven. Dafür gilt unter anderem:
 
 - **Der ganze Betrieb** muss übergehen, auch alles Wichtige, das du lieber privat behalten würdest. Behältst du davon etwas zurück oder überlässt es der GmbH nur zur Nutzung, gilt diese Regel für den ganzen Betrieb nicht.
 - **Der Antrag** muss beim Finanzamt der GmbH sein, spätestens wenn sie dort zum ersten Mal ihre steuerliche Schlussbilanz abgibt. Ohne Antrag zählt der volle Wert. Nur dann kommen der Freibetrag ab 55 und der niedrigere Steuersatz für eine Betriebsaufgabe infrage.

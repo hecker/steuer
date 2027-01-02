@@ -163,6 +163,7 @@ test("Gleiche Zahlen wie im Terminal", async () => {
     ["pruefung", { datei: "pruefung-2026.json" }],
     ["ordner", { datei: "steuerordner/2026/buchungen-2026.json" }],
     ["immobilienkauf", { datei: "immobilienkauf-2027.json" }],
+    ["einbringung", { datei: "einbringung-2027.json" }],
     ["zugewinn", { datei: "zugewinn-2027.json" }],
     ["immobilienverkauf", { datei: "immobilienverkauf-2025.json" }],
     ["wegzug", { datei: "wegzug-2026.json" }],

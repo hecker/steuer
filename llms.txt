@@ -64,6 +64,7 @@ Mit fertigem Prompt öffnen: [Grok Build](https://cursor.com/link/prompt?text=Ri
 - [Steuerordner](https://github.com/hecker/steuer/blob/main/docs/steuerordner.md): Belege prüfen, abgegebene Stände festhalten, Buchungen für eine Außenprüfung exportieren
 - [Immobilienkaufdatei](https://github.com/hecker/steuer/blob/main/docs/immobilienkaufdatei.md): Format der Eingabedatei für den Kauf eines Hauses oder einer Wohnung
 - [Immobilienverkaufsdatei](https://github.com/hecker/steuer/blob/main/docs/immobilienverkaufsdatei.md): Format der Eingabedatei für den privaten Verkauf von Haus, Wohnung oder Grundstück
+- [Einbringungsdatei](https://github.com/hecker/steuer/blob/main/docs/einbringungsdatei.md): Format der Eingabedatei für den Wechsel vom Einzelunternehmen in eine GmbH
 - [Zugewinndatei](https://github.com/hecker/steuer/blob/main/docs/zugewinndatei.md): Format der Eingabedatei für den Zugewinnausgleich unter Eheleuten zu Lebzeiten
 - [Wegzugsdatei](https://github.com/hecker/steuer/blob/main/docs/wegzugsdatei.md): Format der Eingabedatei für einen Umzug ins Ausland mit GmbH-Anteilen
 - [Offenlegungsdatei](https://github.com/hecker/steuer/blob/main/docs/offenlegungsdatei.md): Format der Eingabedatei für die Offenlegung beim Unternehmensregister
