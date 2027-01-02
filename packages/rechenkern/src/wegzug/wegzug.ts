@@ -1,6 +1,7 @@
 import { freibetragAnteile } from "../einkommensteuer/freibetrag.ts";
 import { steuerMitProgression, solidaritaetszuschlag, tarifjahr, mitTarifquellen, weitergeltenderTarif } from "../einkommensteuer/tarif.ts";
-import { type Tag, jahrVon, monatsende, naechsterWerktag, tag, tagAlsText } from "../gemeinsam/datum.ts";
+import { type Tag, jahrVon, tagAlsText } from "../gemeinsam/datum.ts";
+import { jahresabgabefrist } from "../gemeinsam/erklaerungsfrist.ts";
 import { type Cent, alsText, anteil, summe } from "../gemeinsam/geld.ts";
 import { type Quelle, type Wissen, ladeWissen } from "../gemeinsam/wissen.ts";
 import { EIN_PROZENT, type Prozent } from "../holding/format.ts";
@@ -224,7 +225,7 @@ export function berechneWegzug(inhalt: string): Wegzug {
     art: "wegzug", name: d.name, jahr, letzterTag: d.letzterTag, land: d.land, ergebnis, kurz: kurztext(ergebnis, zuVersteuern, steuer), anteile,
     zuVersteuernCent: betroffen.length === 0 ? 0 : zuVersteuern, steuer,
     steuerFehlt: ergebnis === "steuer-offen" ? "Die Steuer ist nicht gerechnet, weil „einkommen“ fehlt." : null,
-    steuererklaerungBis: naechsterWerktag(monatsende(tag(jahr, 12, 31), ladeWissen("fristen", jahr).wert("steuererklaerung"))),
+    steuererklaerungBis: jahresabgabefrist(jahr, false).bis,
     raten, rueckkehr, pflichten,
     leitung: d.anteile.map((a) => pruefeLeitung(a, w)),
     abkommen: [

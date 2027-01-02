@@ -1,0 +1,76 @@
+{
+  "format": "steuern-eignung/1",
+  "jahr": 2025,
+  "themen": [
+    {
+      "thema": "ustva",
+      "rechnung": {
+        "datei": "atelier-2025.json",
+        "zeitraum": "2025-Q1"
+      },
+      "fragen": [],
+      "belege": [
+        {
+          "was": "Ausgangsrechnungen 1. Quartal 2025",
+          "vorhanden": true
+        }
+      ]
+    },
+    {
+      "thema": "euer",
+      "rechnung": {
+        "datei": "atelier-2025.json"
+      },
+      "fragen": [
+        "Ist das Notebook richtig abgeschrieben?"
+      ],
+      "belege": [
+        {
+          "was": "Rechnung für das Notebook",
+          "vorhanden": true
+        },
+        {
+          "was": "Mietvertrag für den Büroplatz",
+          "vorhanden": false
+        }
+      ]
+    },
+    {
+      "thema": "anlage-v",
+      "name": "Wohnung Musterweg",
+      "fragen": [
+        "Welche Abschreibung gilt nach der Erbschaft?"
+      ],
+      "belege": [
+        {
+          "was": "Erbschein",
+          "vorhanden": true
+        }
+      ]
+    },
+    {
+      "thema": "est",
+      "fragen": [],
+      "belege": []
+    }
+  ],
+  "antworten": {
+    "ausland-a793": [],
+    "einkuenfte-35d1": [],
+    "familie-db70": [],
+    "vorsorge-0d33": [],
+    "absetzen-954a": [],
+    "betrieb-4cca": [],
+    "unterwegs-4442": [],
+    "privat-da5c": [],
+    "anschaffungen-db34": [],
+    "umsatzsteuer-553b": [],
+    "wohnung-84ae": [
+      "c"
+    ],
+    "vermietung-7117": [],
+    "paar-und-kredit-afac": [],
+    "frist-3230": []
+  },
+  "anderes": []
+}

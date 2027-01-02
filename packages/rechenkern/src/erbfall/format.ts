@@ -110,7 +110,7 @@ export const ERBFALL_NICHT_UNTERSTUETZT: readonly string[] = [
   "Wer erbt und wie viel, Testament, Pflichtteil, Erbvertrag und ob sich eine Ausschlagung lohnt. Dafür sind Notariat oder Anwalt zuständig",
   "Anfechtung einer versäumten oder falschen Ausschlagung, und eine Frist, die wegen höherer Gewalt angehalten ist (§§ 206, 1954 BGB)",
   "Ablauf einer Nachlassinsolvenz und wie du die Haftung begrenzt. Das Programm nennt nur die Pflicht, sofort zu handeln",
-  "Höhe der Steuern. Die Erbschaftsteuer rechnet `schenkung`, für Immobilien, Betriebe und GmbH-Anteile aber nicht",
+  "Höhe der Steuern. Die Erbschaftsteuer rechnet `schenkung`, auch mit Immobilien oder einem Anteil an einer GmbH oder UG. Betriebe gehen dort nicht",
   "Die letzte Einkommensteuererklärung selbst: Das Programm nennt nur, bis wann sie fällig ist. Ob sie Pflicht ist, entscheidet es nicht",
   "Steuervorteile beim Erben eines Betriebs oder von GmbH-Anteilen, ihre Bedingungen und Anträge (§§ 13a bis 13c, 19a, 28a ErbStG)",
   "Nachlass in mehreren Schritten verteilen, Ausgleichszahlungen zwischen Erben und der Verkauf geerbter Sachen",

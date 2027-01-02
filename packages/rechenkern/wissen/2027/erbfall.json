@@ -324,15 +324,6 @@
       "geprueft": "2027-01-01",
       "status": "belegt"
     },
-    "beratungMonate": {
-      "wert": 14,
-      "einheit": "Monate",
-      "text": "Abgabe der Steuererklärungen mit Steuerberatung, gerechnet ab Jahresende: Ende Februar des zweiten Jahres",
-      "quelle": "ao149",
-      "stelle": "Abs. 3",
-      "geprueft": "2027-01-01",
-      "status": "belegt"
-    },
     "aufteilungMonate": {
       "wert": 6,
       "einheit": "Monate",

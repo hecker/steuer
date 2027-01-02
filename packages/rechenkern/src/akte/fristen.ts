@@ -1,5 +1,6 @@
 /** Alle Fristen, die aus der Akte selbst folgen: Meldungen, Vorauszahlungen, Erklärungen, Abschluss, Offenlegung und eigene. */
 import { type Tag, jahrVon, keinWerktag, landesfeiertage, monatsende, naechsterWerktag, plusMonate, tag, tagAlsText, tageZwischen } from "../gemeinsam/datum.ts";
+import { jahresabgabefrist } from "../gemeinsam/erklaerungsfrist.ts";
 import { ladeWissen } from "../gemeinsam/wissen.ts";
 import { type Zeitraum, abgabefrist, zeitraeumeImJahr } from "../umsatzsteuer/zeitraum.ts";
 import { type Akte, type Aktenjahr, type Jahrespunkt, PUNKTE, type Uebersichtsfrist, VORAUSZAHLUNGEN, type Vorauszahlungssteuer } from "./format.ts";
@@ -133,10 +134,8 @@ function jahresfrist(akte: Akte, j: Aktenjahr, p: Jahrespunkt, heute: Tag): Uebe
       hinweise: ["Gilt nur, wenn keine Pflicht besteht. Sonst ist die Erklärung viel früher fällig."],
     });
   }
-  const fristen = ladeWissen("fristen", j.jahr);
-  const monate = j.steuerberatung ? fristen.wert("steuererklaerungMitBeratung") : fristen.wert("steuererklaerung");
   return frist(akte, heute, {
-    ...basis, art: "erklaerung", titel, gesetzlich: monatsende(silvester, monate),
+    ...basis, art: "erklaerung", titel, gesetzlich: jahresabgabefrist(j.jahr, j.steuerberatung).gesetzlich,
     grundlage: art.grundlage.replace("§ 149 AO", `§ 149 Abs. ${j.steuerberatung ? 3 : 2} AO, § 108 Abs. 3 AO`),
     hinweise: j.steuerberatung ? ["Gilt nur, wenn eine Steuerberatung diese Erklärung macht. Das Finanzamt kann sie früher verlangen (§ 149 Abs. 4 AO). Dann trag den Tag unter „bis“ ein."] : [],
   });

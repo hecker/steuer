@@ -54,6 +54,7 @@
 | **Nachfragen und Prüfungen des Finanzamts: Steuerordner prüfen, abgegebene Stände festhalten, Buchungen exportieren, Aufbewahrung, Fristen und Vorlagen** | Selbständige, GmbH, UG und Privatpersonen mit Post vom Finanzamt. Das Jahr meint den Stand der Regeln, nicht das Steuerjahr | 2027 |
 | **Umzug ins Ausland mit Anteilen an einer GmbH: Wegzugsteuer, Raten, Rückkehr und Ort der Geschäftsleitung** | Privatpersonen, denen mindestens 1 % einer GmbH, UG oder AG gehört oder in den letzten fünf Jahren gehört hat, auch über die eigene Holding | 2025, 2026, 2027 |
 | **Haus oder Wohnung kaufen: Grunderwerbsteuer, Nebenkosten, Kreditplan und Ergebnis der Vermietung je Jahr** | Privatpersonen, die ein fertiges Haus oder eine Wohnung in Deutschland kaufen, zum Selbstbewohnen, Vermieten oder beides. Das Jahr meint den Kaufvertrag | 2026, 2027 |
+| **Selbst machen oder prüfen lassen: Fragebogen und Unterlagen für eine einmalige Prüfung** | Alle, die vor der Arbeit wissen wollen, ob ihr Fall hier geht | 2025, 2026, 2027 |
 
 ## Was geht nicht?
 
@@ -1198,7 +1199,7 @@
 - Wer erbt und wie viel, Testament, Pflichtteil, Erbvertrag und ob sich eine Ausschlagung lohnt. Dafür sind Notariat oder Anwalt zuständig
 - Anfechtung einer versäumten oder falschen Ausschlagung, und eine Frist, die wegen höherer Gewalt angehalten ist (§§ 206, 1954 BGB)
 - Ablauf einer Nachlassinsolvenz und wie du die Haftung begrenzt. Das Programm nennt nur die Pflicht, sofort zu handeln
-- Höhe der Steuern. Die Erbschaftsteuer rechnet `schenkung`, für Immobilien, Betriebe und GmbH-Anteile aber nicht
+- Höhe der Steuern. Die Erbschaftsteuer rechnet `schenkung`, auch mit Immobilien oder einem Anteil an einer GmbH oder UG. Betriebe gehen dort nicht
 - Die letzte Einkommensteuererklärung selbst: Das Programm nennt nur, bis wann sie fällig ist. Ob sie Pflicht ist, entscheidet es nicht
 - Steuervorteile beim Erben eines Betriebs oder von GmbH-Anteilen, ihre Bedingungen und Anträge (§§ 13a bis 13c, 19a, 28a ErbStG)
 - Nachlass in mehreren Schritten verteilen, Ausgleichszahlungen zwischen Erben und der Verkauf geerbter Sachen
@@ -1439,6 +1440,16 @@
 - Haus mit eigener und vermieteter Wohnung, bei dem der Kaufpreis anders als nach der Wohnfläche verteilt werden soll
 
 </details>
+
+**Selbst machen oder prüfen lassen: Fragebogen und Unterlagen für eine einmalige Prüfung**
+
+- Beurteilen, ob deine Antworten stimmen. Was du nicht nennst, kann das Programm nicht wissen
+- Die Entscheidung für dich. „Geht mit Vorsicht“ heißt nur: Nach deinen Antworten liegt kein Fall vor, den das Programm ausschließt
+- Eine Steuerberatung auswählen, beauftragen oder ihren Preis nennen
+- Unterlagen verschicken. Das macht immer der Mensch
+- Längere Frist bei Land- und Forstwirtschaft, nach einem Schreiben des Finanzamts mit eigenem Tag und in der Umsatzsteuer, wenn die Tätigkeit im Jahr endete. Das Programm nennt dann keinen Tag
+- Ob die längere Frist auch gilt, wenn die Steuerberatung eine fertige Erklärung nur prüft
+- Fristen für freiwillige Erklärungen, Voranmeldungen, Offenlegung, Schenkung und Einspruch. Sie stehen bei den Befehlen dafür
 
 **Gar nicht enthalten**
 
