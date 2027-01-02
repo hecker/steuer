@@ -232,6 +232,12 @@ Eine Datei je Jahr und Thema: `<jahr>/<thema>.json`. Der Rechenkern liest Steuer
 - Immobilienverkauf: Wie das Finanzamt die Ausnahme bei Scheidung auslegt (§ 23 Abs. 1 Satz 1 Nr. 1 Satz 4 EStG, seit Dezember 2026). Ein BMF-Schreiben gab es am 01.01.2027 nicht. Das Programm rechnet nach dem Gesetz und weist darauf hin.
 - Immobilienverkauf: Ob eigene Kosten für eine Schenkung oder Erbschaft den Gewinn mindern, und ob ein Verkauf unter der Freigrenze in die Anlage SO gehört. Das Programm weist darauf hin.
 - Immobilienverkauf: Die Zeilen der Anlage SO für 2026 und 2027. Der Vordruck für 2025 ist in einem Nachdruck gelesen.
+- Vom Einzelunternehmen in die GmbH: Ob sich der Gewinn aus dem Übergang von der EÜR bei einer Einbringung in eine GmbH auf mehrere Jahre verteilen lässt. H 4.6 EStH schließt es für Verkauf, Aufgabe und Personengesellschaft aus. Das Programm verteilt nicht.
+- Vom Einzelunternehmen in die GmbH: Ob sich die acht Monate nach § 20 Abs. 6 UmwStG am Wochenende verlängern. Das Programm verlängert nicht.
+- Vom Einzelunternehmen in die GmbH: Ob der Betrieb als Aufgeld auch in eine UG gehen kann (§ 5a Abs. 2 Satz 2 GmbHG). Das Programm bricht ab. Dass eine bestehende UG ihr Stammkapital mit dem Betrieb auf mindestens 25.000 € erhöhen darf (BGH vom 19.04.2011, II ZB 25/10), ist nur in Zusammenfassungen gelesen.
+- Vom Einzelunternehmen in die GmbH: Ob für den Freibetrag das Alter am Stichtag oder am Übergang zählt. Liegt der 55. Geburtstag dazwischen, rechnet das Programm ohne Freibetrag und sagt es.
+- Vom Einzelunternehmen in die GmbH: Ob der Betrieb ohne Verstoß gegen die Sperrfrist zuerst in die Holding und von dort in eine Tochter gehen kann. Das Programm rechnet nur die Einbringung in die eigene GmbH.
+- Einzelne Dinge an die GmbH: Ob bei einer verdeckten Einlage der Teilwert vom gemeinen Wert abweicht, und wie Dinge aus den letzten drei Jahren zählen (§ 6 Abs. 6 Satz 3 EStG). Das Programm nimmt den genannten Wert und nennt bei jungen Dingen keinen Betrag.
 - Zugewinnausgleich zu Lebzeiten: Ob für die Preise Jahreswerte oder Monatswerte zählen. Das Programm nimmt Jahreswerte wie H E 5.1 (2) ErbStH und weist darauf hin.
 - Zugewinnausgleich zu Lebzeiten: Wie lange die Gütertrennung vor einer Rückkehr in die Zugewinngemeinschaft dauern muss. Das Programm nennt keine Zeit.
 - Zugewinnausgleich zu Lebzeiten: Wie gerechnet wird, wenn Geschenke höher sind als der Anspruch, in beide Richtungen gingen oder die Grenze nach § 1378 Abs. 2 BGB dazukommt. Das Programm bricht ab.

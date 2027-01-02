@@ -17,7 +17,7 @@ const ARTEN: readonly Schrittart[] = [
   "darlehensverzicht", "verpfaendung", "umzug", "anderer-schritt",
 ];
 
-function zeitangabe(l: HoldingLeser, feld: string): Zeitangabe {
+export function zeitangabe(l: HoldingLeser, feld: string): Zeitangabe {
   if (!l.hat(feld)) {
     l.melde(`Das Feld „${feld}“ fehlt. Noch nicht geschehen: null. Weißt du es nicht: "unklar".`);
     return null;
@@ -25,6 +25,12 @@ function zeitangabe(l: HoldingLeser, feld: string): Zeitangabe {
   const wert = l.roh(feld);
   return wert === null || wert === "unklar" ? wert : l.tag(feld);
 }
+
+export const leseNachweis = (n: HoldingLeser): Nachweis => ({
+  stichtag: n.tag("stichtag"), eingegangen: n.tag("eingegangen"),
+  beleg: n.roh("beleg") === null ? null : n.textOderNull("beleg"),
+  vomFinanzamtBeruecksichtigt: n.hat("vomFinanzamtBeruecksichtigt") ? n.auswahl("vomFinanzamtBeruecksichtigt", ANTWORTEN) : "unklar",
+});
 
 function leseSchritt(l: HoldingLeser): Schritt {
   const art = l.auswahl("art", ARTEN);
@@ -134,11 +140,7 @@ export function leseAnteilstausch(inhalt: string, heute: Tag, wissen: Wissen): A
   else if (e.roh("gemeinerWert") !== null) einbringung.gemeinerWert = e.positiv("gemeinerWert");
   e.unbekannteFelder();
 
-  const nachweise = l.liste("nachweise", (n): Nachweis => ({
-    stichtag: n.tag("stichtag"), eingegangen: n.tag("eingegangen"),
-    beleg: n.roh("beleg") === null ? null : n.textOderNull("beleg"),
-    vomFinanzamtBeruecksichtigt: n.hat("vomFinanzamtBeruecksichtigt") ? n.auswahl("vomFinanzamtBeruecksichtigt", ANTWORTEN) : "unklar",
-  }));
+  const nachweise = l.liste("nachweise", leseNachweis);
   const schritte = l.liste("schritte", leseSchritt);
 
   const a = l.abschnitt("ausschluss");
