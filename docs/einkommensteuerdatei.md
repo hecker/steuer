@@ -83,7 +83,7 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | `beitraege` | Angestellte: Nr. 25 der Lohnsteuerbescheinigung. Sonst laut Bescheinigung der Kasse. Privat: **nur der Basisschutz** |
 | `erstattet` | zurückgezahlte Beiträge, bei gesetzlich auch Prämien der Kasse laut Bescheinigung |
 | `zuschuss` | steuerfreier Zuschuss des Arbeitgebers, Nr. 24 a oder b. Freiwillig gesetzlich versicherte Angestellte tragen den vollen Beitrag und hier den Zuschuss ein |
-| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. **Mit voller Alters- oder Erwerbsminderungsrente oder Pension immer `false`, auch mit Job** ([BMF-Schreiben](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-01a/II/inhalt.html), Rz. 108). Bei `true` zählen 4 % nicht zum Basisschutz, sondern zu den weiteren Versicherungen |
+| `krankengeld` | nicht bei privat: `true`, wenn der Beitrag einen Anspruch auf Krankengeld einschließt, wie bei fast allen Angestellten. **Für Beiträge aus Monaten mit voller Alters- oder Erwerbsminderungsrente oder Pension `false`, auch mit Job. Für Beiträge aus einem Job davor bleibt es `true`** ([BMF-Schreiben](https://esth.bundesfinanzministerium.de/esth/2025/B-Anhaenge/Anhang-01a/II/inhalt.html), Rz. 103, 104 und 108). Bei `true` zählen 4 % nicht zum Basisschutz, sondern zu den weiteren Versicherungen |
 | `wahlleistungen` | alles darüber hinaus: Chefarzt, Zahnzusatz, Krankentagegeld, abzüglich Erstattungen |
 
 **Mit Rente:** Was die Rentenversicherung einbehält oder dazuzahlt, steht nur in der Datei für die Anlage R unter `vorsorge`. Hierher kommt der Rest:
@@ -91,8 +91,10 @@ Was schon in einer Buchungs- oder Vermietungsdatei steht, gehört nicht noch ein
 | Fall | `art` und `beitraege` |
 | --- | --- |
 | Alle Beiträge gehen von der gesetzlichen Rente ab | `gesetzlich`, `"0,00"`, `krankengeld` ist `false` |
-| Auch von Betriebsrente oder Lohn gehen Beiträge ab, Nr. 25 und 26 der Lohnsteuerbescheinigung | `arbeitnehmer`, diese Beträge. `krankengeld` ist bei voller Rente oder Pension `false`, auch mit Job. Nur bei einer Teilrente mit Job ist es meist `true` |
+| Auch von Betriebsrente oder Lohn gehen Beiträge ab, Nr. 25 und 26 der Lohnsteuerbescheinigung | `arbeitnehmer`, diese Beträge. `krankengeld` ist `false`, wenn sie aus Monaten mit voller Rente oder Pension stammen, auch mit Job. Es ist `true`, wenn sie aus einem Job vor der Rente stammen, und meist auch bei einer Teilrente mit Job |
 | Du zahlst selbst an die Kasse oder private Versicherung und bekommst einen Zuschuss zur Rente | `gesetzlich` oder `privat`, der volle eigene Beitrag. Der Zuschuss steht in der Datei für die Anlage R |
+
+**Das geht nicht:** Hattest du im selben Jahr einen Job vor der vollen Rente und einen Job daneben, gilt für die einen Beiträge `true` und für die anderen `false`. Das eine Feld kann das nicht trennen, und das Ergebnis ist mit beiden Werten ungenau. Wähl nicht einfach einen davon, sondern wende dich an eine Steuerberatung oder einen Lohnsteuerhilfeverein. Im Jahr, in dem Rente oder Pension beginnt, erinnert das Programm daran.
 
 ### `kinder`
 

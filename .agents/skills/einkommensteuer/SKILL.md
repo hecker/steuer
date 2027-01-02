@@ -82,7 +82,7 @@ Bitte nur um das, was zum Fall passt:
 
 Frag nach:
 
-- **Krankengeld:** Schließt der gesetzliche Beitrag einen Anspruch ein? Bei Angestellten fast immer. Mit voller Alters- oder Erwerbsminderungsrente oder Pension immer `false`, auch mit Job. Frag deshalb bei Rente und Job: Ist es eine volle Rente oder eine Teilrente?
+- **Krankengeld:** Schließt der gesetzliche Beitrag einen Anspruch ein? Bei Angestellten fast immer. Für Beiträge aus Monaten mit voller Alters- oder Erwerbsminderungsrente oder Pension `false`, auch mit Job. Für Beiträge aus einem Job davor bleibt es `true`. Frag deshalb bei Rente und Job: Ist es eine volle Rente oder eine Teilrente? War der Job vor dem Beginn, danach oder beides? Bei beidem im selben Jahr kann die Datei die Beiträge nicht trennen. Wähl dann keine Seite, sondern sag, dass das Werkzeug dafür nicht passt.
 - **Geburtstag:** Wurde eine Person vor diesem Jahr 64? Dann gehört `geboren` hinein, auch ohne Rente. Sonst fehlt der Altersentlastungsbetrag.
 - **Lohn nach der Regelaltersgrenze**, ab 2026: War ein Teil davon steuerfrei? Dann passt das Werkzeug nicht.
 - **Kranken- und Pflegeversicherung mit Rente:** Was die Rentenversicherung einbehält oder dazuzahlt, steht nur in der Datei zur Anlage R. Was gehört dann noch hierher? Die Fälle stehen in `docs/einkommensteuerdatei.md`.

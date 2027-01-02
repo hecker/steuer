@@ -360,6 +360,17 @@ test("Krankengeld neben Rente oder Pension: Hinweis bei true (BMF zu Vorsorgeauf
   assert.equal(richtig.sonstigeVorsorge.abziehbarCent - falsch.sonstigeVorsorge.abziehbarCent, 12000);
   assert.deepEqual([hinweis(falsch), hinweis(richtig)], [true, false]);
   assert.ok(hinweis(rechne(true, {}, [lohn(2025, [{ bruttoarbeitslohn: "40000,00" }, pension("9000,00", "9000,00", 2020)])])));
+  assert.ok(falsch.hinweise.some((h) => /Für Beiträge aus einem Job vor dem Beginn bleibt es true/.test(h)));
+  // Im Jahr des Beginns bei true und false, denn Beiträge aus dem Job davor werden gekürzt (Rz. 103 und 104)
+  const trennen = (e: Einkommensteuer): boolean => hinweis(e) && e.hinweise.some((h) => /kann das Programm die Beiträge nicht trennen/.test(h));
+  const neu = rDatei(2025, [rente({ beginn: "2025-07-01", rentenbetrag: "9000,00", anpassungsbetrag: "0,00" })]);
+  const neuePension = pension("9000,00", "18000,00", 2025, { ersterMonat: 7, letzterMonat: 12 });
+  for (const k of [true, false]) {
+    assert.ok(trennen(rechne(k, { rente: true }, [job, neu])));
+    assert.ok(trennen(rechne(k, {}, [lohn(2025, [{ bruttoarbeitslohn: "20000,00" }, neuePension])])));
+  }
+  assert.ok(!trennen(falsch));
+  assert.ok(!hinweis(rechne(false, {}, [lohn(2025, [neuePension])]))); // kein Job
   // Ohne Rente, nur mit Basisrente oder ohne Beitrag gibt es nichts zu prüfen
   assert.ok(!hinweis(rechne(true, {}, [job])));
   assert.ok(!hinweis(rechne(true, { rente: true }, [job, rDatei(2025, [rente({ art: "basisrente" })])])));

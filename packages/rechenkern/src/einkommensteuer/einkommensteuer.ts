@@ -380,7 +380,7 @@ export function berechneEinkommensteuer(a: Einkommensteuerangaben, anlagenTexte:
     eintragungen: [...eintragungen(a, betriebe, anteile, imTarif && kap ? kap.person : null, w, anlagen.map((p) => p.rente?.vorsorge ?? null)), ...auslandEintragungen(personen, jahr)],
     nichtUnterstuetzt: EST_NICHT_UNTERSTUETZT,
   };
-  return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, w), hinweise: [...pflichtMitRente(anlagen, lauf.gesamtbetragCent, nebeneinkuenfteCent, w), ...krankengeldHinweise(anlagen), ...hinweise(ergebnis, a, anlagen)] };
+  return { ...ergebnis, rechenweg: rechenweg(ergebnis, v, anlagen, w), hinweise: [...pflichtMitRente(anlagen, lauf.gesamtbetragCent, nebeneinkuenfteCent, w), ...krankengeldHinweise(anlagen, a.jahr), ...hinweise(ergebnis, a, anlagen)] };
 }
 
 function rechenweg(e: Omit<Einkommensteuer, "rechenweg" | "hinweise">, v: EstVorsorge, anlagen: readonly Personenanlagen[], w: Wissen): string[] {

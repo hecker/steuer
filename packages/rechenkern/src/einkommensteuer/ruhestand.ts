@@ -1,5 +1,6 @@
 import type { AnlageR } from "../anlage-r/anlage-r.ts";
 import type { Cent } from "../gemeinsam/geld.ts";
+import { jahrVon } from "../gemeinsam/datum.ts";
 import { alsText } from "../gemeinsam/geld.ts";
 import type { Wissen } from "../gemeinsam/wissen.ts";
 import type { Personenanlagen } from "./anlagen.ts";
@@ -25,7 +26,7 @@ export function pruefeRuhestand({ person: p, rente, lohn }: Pick<Personenanlagen
   const k = p.krankenversicherung;
   if (k.art === "privat" && kranken + pflege + erstattet > 0) fehler.push(`${p.name}: Von der Rente gehen Beiträge zur gesetzlichen Kranken- oder Pflegeversicherung ab, „krankenversicherung“ steht aber auf „privat“. Ein Wechsel im Jahr wird nicht unterstützt. Bei einer gesetzlichen Versicherung gehört „gesetzlich“ hinein.`);
   if (k.art === "arbeitnehmer" && zuschuss > 0) fehler.push(`${p.name}: Die Rentenversicherung zahlt einen Zuschuss zur Krankenversicherung, obwohl der Arbeitgeber die Beiträge abführt. Zahlst du sie in Wirklichkeit selbst an die Kasse, trag „gesetzlich“ ein. Die Mischung wird nicht unterstützt. Dann bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
-  if (k.krankengeld && zuschuss > 0) fehler.push(`${p.name}: Krankengeld und ein Zuschuss der Rentenversicherung zusammen werden nicht unterstützt. Mit einer vollen Rente gibt es keinen Anspruch auf Krankengeld, dann ist „krankengeld“ false.`);
+  if (k.krankengeld && zuschuss > 0) fehler.push(`${p.name}: Krankengeld und ein Zuschuss der Rentenversicherung zusammen werden nicht unterstützt. Mit einer vollen Rente im ganzen Jahr gibt es keinen Anspruch auf Krankengeld, dann ist „krankengeld“ false. Kommen Beiträge aus einem Job vor der Rente dazu, bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`);
   const eigene = auf(k.beitraege) - ab(k.erstattet) - ab(k.zuschuss);
   const eigenePflege = auf(p.pflegeversicherung.beitraege) - ab(p.pflegeversicherung.erstattet) - ab(p.pflegeversicherung.zuschuss);
   if (eigene + eigenePflege + rentenvorsorge(rente) < 0 || zuschuss > eigene + auf(kranken)) fehler.push(`${p.name}: Der Zuschuss zur Krankenversicherung (${alsText(zuschuss)}) oder die Erstattung ist höher als die Beiträge. Wer seine Krankenversicherung selbst zahlt, trägt die Beiträge in der Einkommensteuerdatei ein. Ein echter Überhang wird nicht unterstützt (§ 10 Abs. 4b EStG).`);
@@ -33,10 +34,19 @@ export function pruefeRuhestand({ person: p, rente, lohn }: Pick<Personenanlagen
   if (vomTraeger && !p.krankheitskostenAnspruch) fehler.push(`${p.name}: Die Rentenversicherung zahlt zur Krankenversicherung steuerfrei dazu. Dann ist „krankheitskostenAnspruch“ true (§ 10 Abs. 4 Satz 2 und § 3 Nr. 14 EStG).`);
 }
 
-/** Mit voller Rente oder Pension gibt es kein Krankengeld, auch nicht aus einem Job daneben (BMF zu Vorsorgeaufwendungen, Rz. 106 und 108). Ob es eine volle ist, steht in keiner Datei. */
-export const krankengeldHinweise = (anlagen: readonly Personenanlagen[]): string[] => anlagen
-  .filter(({ person: p, rente, lohn }) => p.krankenversicherung.krankengeld && p.krankenversicherung.beitraege > 0 && (lohn?.versorgung || rente?.renten.some((r) => r.art !== "basisrente")))
-  .map(({ person: p }) => `${p.name}: Prüf „krankengeld“, dort steht true. Mit einer vollen Alters- oder Erwerbsminderungsrente oder einer Pension gehört immer false hinein, auch mit einem Job daneben. Sonst kann die Steuer zu hoch sein. true passt z. B. zu einer Teilrente mit Job oder zu einem Job neben einer Witwenrente.`);
+/**
+ * In Monaten mit voller Rente oder Pension gibt es kein Krankengeld, auch nicht aus einem Job daneben. Für Beiträge aus einem Job davor bleibt es
+ * bei der Kürzung (BMF zu Vorsorgeaufwendungen, Rz. 103, 104, 106 und 108). Ob es eine volle Rente ist und aus welchen Monaten die Beiträge sind, steht in keiner Datei.
+ */
+export const krankengeldHinweise = (anlagen: readonly Personenanlagen[], jahr: number): string[] => anlagen.flatMap(({ person: p, rente, lohn }) => {
+  const { krankengeld, beitraege, art } = p.krankenversicherung;
+  const renten = rente?.renten.filter((r) => r.art !== "basisrente") ?? [];
+  if (art === "privat" || beitraege === 0 || (renten.length === 0 && !lohn?.versorgung)) return [];
+  const beginnt = renten.some((r) => jahrVon(r.beginn) === jahr) || lohn?.versorgungBeginntImJahr === true;
+  const regel = "Für Beiträge aus Monaten mit voller Alters- oder Erwerbsminderungsrente oder Pension gehört false hinein, auch mit einem Job daneben. Für Beiträge aus einem Job vor dem Beginn bleibt es true.";
+  if (beginnt && (krankengeld || (lohn !== null && !lohn.nurVersorgung))) return [`${p.name}: Prüf „krankengeld“, dort steht ${krankengeld}. ${regel} Hattest du ${jahr} beides, einen Job vor dem Beginn und einen daneben, kann das Programm die Beiträge nicht trennen. Dann ist das Ergebnis mit true und mit false ungenau. Bitte an eine Steuerberatung oder einen Lohnsteuerhilfeverein wenden.`];
+  return krankengeld ? [`${p.name}: Prüf „krankengeld“, dort steht true. ${regel} true passt auch zu einer Teilrente mit Job oder zu einem Job neben einer Witwenrente oder Betriebsrente.`] : [];
+});
 
 /**
  * Wer nur wegen der Einkünfte eine Erklärung abgeben muss. Ohne Lohn zählt der Gesamtbetrag der Einkünfte (§ 56 EStDV), mit Lohn zählen
